@@ -69,13 +69,17 @@ def main():
             else:
                 oc = o[n]
                 c = classer(oc, viol, err, panne)
+            x = "" if c in ("IDENTIQUE", "CONTRAT-REFUSE") else k.raison(n, c)
+            if x is None:
+                c = "KO " + c
             classes[c] += 1
-            if c not in ("IDENTIQUE", "CONTRAT-REFUSE") or "detail" in sys.argv:
-                lignes.append(f"{c}|{n}|oracle {sorted(oc) if oc is not None else 'aucun'}|kyverno {sorted(viol)}|erreurs {sorted(err)}|{panne[:160]}")
+            if x != "" or "detail" in sys.argv:
+                lignes.append(f"{c}|{n}|{x}|oracle {sorted(oc) if oc is not None else 'aucun'}|kyverno {sorted(viol)}|erreurs {sorted(err)}|{panne[:160]}")
     h = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
     print(f"# {quoi}, Kyverno {v}, {h} ; {len(cas)} cas, oracle : {sum(1 for x in o.values() if not x)} admis, {sum(1 for x in o.values() if x)} refusés")
     print("\n".join(sorted(lignes)))
     print("BILAN|" + "|".join(f"{a} {b}" for a, b in sorted(classes.items())))
+    sys.exit(any(a.startswith("KO") for a in classes))
 
 
 main()

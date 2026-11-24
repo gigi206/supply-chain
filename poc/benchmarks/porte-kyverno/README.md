@@ -63,3 +63,12 @@ Portage : [`regles_scan.py`](regles_scan.py) (6 codes, une politique par code, g
 - **J1-3** : l'oracle **admet** une entrée sans `statements` (son message lit `count(input.statements)`, indéfini) : échec ouvert de l'oracle, sans effet aujourd'hui puisque `scan-verifier.sh` écrit toujours la clé. Kyverno rend une erreur, donc refuse. Confiance moyenne.
 - **J1-4** : mêmes classes en 1.19.2 et 1.20.0. Confiance haute.
 - **J1-5** : quelques `PLUS-STRICT` sur les années que Rego ne sait pas compter (après 2262-04-11). Confiance moyenne.
+
+### Résultats du jalon 1, passages 1 et 2
+
+- **Passage 1** ([journal](resultats/parite-scan-1.20.0-1.log), 1304 cas) : **J1-1 non tenue**, 3 cas `PERMISSIF`, tous sur des dates. Rego lit, par Go, des formes que le CEL ne lit pas (virgule, plus de neuf décimales) : l'énoncé était ignoré et un scan plus ancien jugé à sa place. Le banc a fait son travail.
+- **Passage 2** ([journal](resultats/parite-scan-1.20.0-2.log), 1323 cas) : 0 permissif, mais 55 écarts non classés, donc **KO selon le cadre**. Le durcissement des dates de ce passage imitait l'analyseur de Go, sans prédiction : abandonné.
+- **Deux échecs ouverts de l'oracle** (constats, `scan.rego` n'est pas touché) : une KEV **sans `id`** est admise (`v.id` indéfini rend le message, donc la violation, indéfinie), et une entrée **sans `statements`** est admise. Sans effet connu aujourd'hui : le scanner écrit toujours `id`, l'enveloppe toujours `statements`.
+- La sonde de souplesse ([`sonde-souplesse-1.log`](resultats/sonde-souplesse-1.log)) a été jouée sans prédiction commitée.
+
+**Durcissement retenu, prédit avant le passage 3** : tout énoncé du bon type et du bon sujet doit avoir une date strictement lisible, sinon refus (`scan.scan_present`). Prix : un énoncé signé par le scanner mais mal daté bloque l'image jusqu'à sa purge. Écarts attendus : listés par motif dans `cas_scan.py` (`ECARTS`), avec leur raison ; tout autre écart vaut KO. Attendu : 0 `KO`, 0 `PERMISSIF`, mêmes classes en 1.19.2 et 1.20.0.

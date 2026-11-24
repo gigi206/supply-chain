@@ -145,3 +145,23 @@ def cas(reels):
         for h in (p["scannedAt"], "2026-11-30T00:00:00Z", "2027-01-01T00:00:00Z"):
             c[f"reel:{f.stem}:{h}"] = entree(enonce(p), horloge=h if isinstance(h, str) else H)
     return c
+
+
+# Écarts attendus, prédits avant le passage 3 : motif de nom -> (classes admises, raison). Un écart sans motif vaut KO.
+import re  # noqa: E402
+
+ECARTS = [
+    (r"^date_(scan|base|vex)_(an_|jour_impossible|minuscules|sans_fuseau|virgule|espace|dix_decimales|seconde_60|heure_|fuseau|vide|nombre)", {"PLUS-STRICT", "AUTRES-CODES"},
+     "durcissement : date non strictement lisible"),
+    (r"predicate/scannedAt:", {"PLUS-STRICT", "AUTRES-CODES"}, "durcissement : énoncé candidat sans date lisible"),
+    (r"^(devant|kev-devant).*:predicate:", {"PLUS-STRICT", "AUTRES-CODES"}, "durcissement : énoncé candidat sans prédicat lisible"),
+    (r"^seul:statements(:|/0:)|^statements_(absent|null|objet)$", {"PLUS-STRICT", "AUTRES-CODES"}, "échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement"),
+    (r"^kev_sans_id$|vulnerabilities/0/id:retire$", {"PLUS-STRICT", "AUTRES-CODES"}, "échec ouvert de l'oracle : KEV sans id, message indéfini"),
+]
+
+
+def raison(nom, classe):
+    for m, c, x in ECARTS:
+        if re.search(m, nom) and classe in c:
+            return x
+    return None

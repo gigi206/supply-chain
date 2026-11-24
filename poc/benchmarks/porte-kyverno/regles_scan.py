@@ -18,12 +18,12 @@ def jours(n):
     return f"duration('{n * 24}h')"
 
 
-# Date lisible : forme stricte de RFC 3339, date réelle (format du CEL de Kubernetes), années que Rego sait compter en entier.
-DATE = (r"^(167[89]|16[89][0-9]|1[7-9][0-9]{2}|2[01][0-9]{2}|22[0-5][0-9]|226[01])-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?"
-        r"(Z|[+-][0-9]{2}:[0-9]{2})$")
-# Ce que Go (donc Rego) lit en plus : heure à un chiffre, virgule, plus de neuf décimales, fuseau hors bornes, autres années. Rego
-# garde ces scans ; les ignorer ferait juger un scan plus ancien. Un tel énoncé fait donc refuser (durcissement voulu).
-LACHE = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{1,2}:[0-9]{2}:[0-9]{2}([.,][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+# Date lisible : forme stricte de RFC 3339, date réelle (format du CEL de Kubernetes), années 1900 à 2199.
+DATE = (r"^(19|20|21)[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?"
+        r"(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$")
+# Décision de conception (conseiller, 24/11/2026) : ne pas imiter l'analyseur de dates de Go. Tout énoncé du bon type et du bon sujet
+# doit avoir une date strictement lisible, sinon refus : ignorer un énoncé ferait juger un scan plus ancien. Prix : un énoncé signé
+# par le scanner mais mal daté bloque l'image jusqu'à sa purge.
 
 
 def date(x):
@@ -38,13 +38,13 @@ VARIABLES = [
     ("horloge", "timestamp(object.horloge)"),
     ("sha", f"{genre('object', 'appelant', 'map')} && {genre('object.appelant', 'digest', 'string')}"
      " && object.appelant.digest.matches('^[0-9a-f]{64}$') ? object.appelant.digest : 'absent'"),
-    # Candidats : énoncés du bon type, sujet égal au digest jugé, date de scan au moins lâche
+    # Candidats : énoncés du bon type, sujet égal au digest jugé
     ("candidats", f"({genre('object', 'statements', 'list')} ? object.statements : []).filter(e, variables.sha != 'absent'"
      " && type(e) == map && has(e.predicateType) && e.predicateType == '" + TYPE + "'"
      " && has(e.subject) && type(e.subject) == list && e.subject.exists(s, type(s) == map && has(s.digest) && type(s.digest) == map"
      " && has(s.digest.sha256) && s.digest.sha256 == variables.sha)"
-     f" && {genre('e', 'predicate', 'map')} && {genre('e.predicate', 'scannedAt', 'string')} && e.predicate.scannedAt.matches('{LACHE}'))"),
-    ("recevables", f"variables.candidats.filter(e, {date('e.predicate.scannedAt')})"),
+     ")"),
+    ("recevables", f"variables.candidats.filter(e, {genre('e', 'predicate', 'map')} && has(e.predicate.scannedAt) && {date('e.predicate.scannedAt')})"),
     ("retenus", "variables.recevables.filter(e, variables.recevables.all(x, timestamp(x.predicate.scannedAt) <= timestamp(e.predicate.scannedAt)))"
      ".map(e, e.predicate)"),
 ]
