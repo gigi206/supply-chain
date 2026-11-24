@@ -91,6 +91,10 @@ Forgejo ──(rattrapage : relit main)──> declencheur ──crée──> Wo
 - **PR10 (kind)** : `status.storedWorkflowTemplateSpec` est égal au modèle plus les paramètres, sans autre champ, quand le contrôleur n'a pas de `workflowDefaults`. Confiance moyenne.
 - **PR11 (VM)** : sous Kata, un `main` privilégié lit le jeton d'exécuteur. Confiance moyenne.
 
+**Prédictions ajoutées après relecture du conseiller, avant les essais correspondants (24/11/2026).**
+- **PR12 (T5, à sec)** : sur un digest qui porte deux provenances de notre clé, une conforme à la politique et une non, `cosign verify-attestation --policy` refuse. Confiance faible : lecture du code non faite. C'est l'équivalent de la réserve de la décision C (quelle provenance est jugée).
+- **PR13 (T5, à sec)** : l'énoncé `cosign/sign/v1` de l'attesteur a la même forme que celui d'un vrai `cosign sign` v3.1.4 (type d'énoncé, type de prédicat, sujet, prédicat vide), au nom du sujet près. Confiance moyenne.
+
 ## Garde-fous du banc kind (pas encore lancé)
 
 - Nœud plafonné à 4 Go sans swap ; lancement refusé sous 8 Go disponibles ; cluster supprimé sous 4 Go. Motif : l'hôte n'a pas de swap, et la VM `sc-confiance` a le score d'OOM le plus haut des processus relevés.
