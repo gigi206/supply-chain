@@ -15,7 +15,7 @@ Ce qui est établi ([banc](../../poc/benchmarks/argo/README.md), 24/11/2026) :
 
 ## Principe : coexister, puis retirer
 
-La bascule est **additive** jusqu'au dernier jalon. Espaces, préfixe Zot, compte Zot, clé et rôle OpenBao neufs ; Tekton reste en service et n'est retiré qu'à la fin. Deux raisons mesurées ou lues :
+Espaces, préfixe Zot, compte Zot, clé et rôle OpenBao neufs ; Tekton reste en service et n'est retiré qu'à la fin. Ce n'est **pas** sans effet sur l'existant : voir « Ce que la coexistence modifie ». Deux raisons, mesurées ou lues :
 - dans `builds`, la règle `argo-pods` refuserait les pods des TaskRuns, et la règle `zone-build` de la 08 refuse tout jeton projeté ;
 - un build reproductible rend **le même digest** que Tekton. Un seul bundle Sigstore v0.3 en referrer d'une image aveugle la porte actuelle : `ec` ne lit plus `.sig` ni `.att` (mesuré, [README de la 10](../../poc/bricks/10-independent-replay/README.md), l. 291). L'attesteur ne doit donc **jamais** écrire sous `builds/**`.
 
@@ -32,11 +32,21 @@ Noms proposés : espaces `argo`, `builds-argo`, `declencheurs-argo`, `attesteur`
 | Admission | Kyverno | Règles natives, ou Kyverno (D3) | 73 cas sur l'API server (natif), au CLI (les deux) |
 | Dépendances | Hermeto | `go mod download` natif (D6) | à mesurer |
 | Porte | Conforma | `cosign` et Rego (D7) | hors cluster et kind |
-| Horodatage | CronJob qui réémet des bundles | Jeton RFC 3161 demandé par l'attesteur, dans le même bundle | à écrire |
+| Horodatage | CronJob qui réémet des bundles | Jeton RFC 3161 dans le bundle de l'attesteur (D10) | à écrire |
 | Construction | BuildKit, pod Kata privilégié | Le même, sous Argo | **non mesuré, jalon 2** |
 | Replay | Brique 10 | La 10, adaptée (D8) | à écrire |
 
 Conservés tels quels : RKE2, Cilium, Kata, Forgejo, Zot, OpenBao, TSA, Loki et Grafana, Kyverno pour ses autres règles.
+
+## Ce que la coexistence modifie
+
+Le jalon 3 serait la **première écriture de cette branche dans le cluster en service**, celui de l'autre session.
+
+- **Zot** : `zot.json` gagne un préfixe et deux comptes, et le service **redémarre**. La rétention (G7) n'efface pas `argo/**` : sa règle `**` a `deleteReferrers` et `deleteUntagged` à faux (lue dans `zot.json`).
+- **Objets existants** : liste `zone-confiance` (08), NetworkPolicy d'OpenBao (liste fermée d'espaces), `limites.tsv` et `espaces-sans-politique` (08c).
+- **Contrôles de l'autre session** : une cinquantaine de lectures à l'échelle du cluster dans les scripts de la 08 et de la 08c (52 lignes trouvées par recherche, non triées). Un espace neuf peut y faire des écarts : à trier au jalon 1, et jamais pendant R4 ou R5.
+- **Rejeu de zéro** : il efface tout ce qu'Argo a posé. Argo n'est pas dans `rejeu.sh` ; tant qu'il n'y est pas, c'est cette branche qui le repose.
+- **Branche** : celle du service a 21 commits d'avance (relevé du 24/11/2026). La fusionner ici avant de toucher un fichier partagé.
 
 ## Conflits avec l'existant, lus et non mesurés
 
@@ -60,9 +70,9 @@ Conservés tels quels : RKE2, Cilium, Kata, Forgejo, Zot, OpenBao, TSA, Loki et 
 1. **« Aucun jeton en zone build »** (docs/02) devient « **aucun jeton utile** » : l'exécuteur en porte un, supposé volé, qui ne peut qu'écrire son propre résultat (T1b, T2a).
 2. **Test 6** : le pod de construction garde une sortie vers l'API. L'hermétisme se fait dans la construction (`RUN --network=none`, déjà le cas), plus par la NetworkPolicy du pod.
 3. **Racine de confiance maison** : l'attesteur (1477 lignes de Go hors tests) remplace Chains, relu par une communauté. Il faut le relire et le rejouer à chaque version d'Argo.
-4. **Kubelet de `sc-build`** : il écrit le statut des pods que lit l'attesteur. Ce n'est **pas** nouveau : Tekton v1.15.5 tire ses résultats du message de fin par défaut (`results-from: termination-message`, lu au tag), et la plateforme ne change pas ce réglage.
+4. **Kubelet de `sc-build`** : il écrit le statut des pods que lit l'attesteur. Probablement **pas** nouveau : Tekton v1.15.5 tire par défaut ses résultats du message de fin (`results-from: termination-message`, lu au tag), et aucun réglage contraire n'a été trouvé dans les scripts de la 08 et de la 08c. Non relevé dans le cluster.
 5. **Administrateur du cluster** : il peut retirer une règle ou modifier un pod terminé. Comme avec Chains. La parade de docs/01 §2.2 est le replay dans un autre domaine : sans la 10 (D8), elle tombe.
-6. **Conforma** : la porte ne jugerait plus le scan, la VSA ni l'horodatage tant que D7 ne les reprend pas.
+6. **Conforma** : la porte ne jugerait plus le scan, la VSA ni l'horodatage tant que D7 ne les reprend pas. Et « au moins une provenance conforme » ne s'obtient pas avec `cosign --policy` (PR12) : il faut un **vérificateur maison**, seconde pièce de confiance à nous après l'attesteur.
 7. **Red Hat** : la dépendance ne baisse vraiment qu'au retrait de Tekton (jalon 8), donc après le sort du rpm et du deb (D9).
 
 ## Décisions
@@ -72,7 +82,7 @@ Conservés tels quels : RKE2, Cilium, Kata, Forgejo, Zot, OpenBao, TSA, Loki et 
 | # | Question | Options |
 |---|---|---|
 | D1 | Direction | **(a) continuer vers Argo, jalon par jalon** (recommandé : chaque jalon est réversible, et le jalon 2 décide) ; (b) repli hybride tout de suite (Argo orchestre, Tekton et Chains construisent) ; (c) rester sur Tekton |
-| D2 | Où | **(a) coexistence dans le cluster en service** (recommandé : pas assez de mémoire pour un second cluster, rien à effacer) ; (b) rejeu de zéro avec Argo seul |
+| D2 | Où | **(a) coexistence dans le cluster en service** (recommandé : pas assez de mémoire pour un second cluster ; prix : les modifications ci-dessus, et un partage du cluster avec l'autre session) ; (b) rejeu de zéro avec Argo seul |
 | D3 | Admission | **(a) règles natives pour L3, Kyverno pour le reste** (recommandé : jugées telles quelles par l'API server, sans webhook ; prix : un second mécanisme, des refus à suivre par l'audit) ; (b) tout en Kyverno |
 | D8 | Replay (10) | **(a) gardé et adapté** (recommandé : seule parade à l'administrateur) ; (b) en pause |
 
@@ -83,9 +93,9 @@ Conservés tels quels : RKE2, Cilium, Kata, Forgejo, Zot, OpenBao, TSA, Loki et 
 | D4 | 5 | Accepter « aucun jeton utile » à la place de « aucun jeton » | Oui, si T1c confirme T1b sous Kata |
 | D5 | 5 | Accepter une sortie vers l'API dans le pod de construction | Oui, avec le test 6 reformulé : aucune sortie pendant le `RUN` |
 | D6 | 1 | Dépendances sans Hermeto | `go mod download` dans une étape de préparation, au format que le Dockerfile lit déjà (`GOPROXY=file://…/pkg/mod/cache/download`) : garderait B4 et B5 pour Go. npm reste hors de la chaîne, comme aujourd'hui (ADR 0007) |
-| D7 | 4 | Quelle provenance juger, et quoi d'autre | Accepter si **au moins une** provenance valide correspond aux attentes (modèle SLSA), au lieu du refus par excès de `cosign --policy` (PR12). Reprendre scan, VSA et horodatage ensuite, un par un |
+| D7 | 4 | Quelle provenance juger, et quoi d'autre | Pour commencer, garder `cosign --policy` et son refus par excès (PR12) : sûr, sans pièce maison de plus. Passer à « au moins une provenance conforme » (modèle SLSA, vérificateur maison) seulement si le refus gêne. Scan, VSA et horodatage repris ensuite, un par un |
 | D9 | 8 | rpm et deb | Figés sur Tekton jusqu'à un portage décidé à part : 41 fichiers sur 65 (05) et 39 sur 55 (06) citent Tekton |
-| D10 | 1 | Horodatage | Dans l'attesteur, dès le jalon 1 : recommandé par SLSA, exigé par la 10 |
+| D10 | 6 | Horodatage | Au jalon 6, où la 10 l'exige ; SLSA le recommande sans l'imposer. Dans l'attesteur, il demande ASN.1 et CMS : soit un client RFC 3161 à part (`timestamp-cli`, déjà dans l'image d'horodatage), soit la fin de « bibliothèque standard seule » |
 | D11 | 3 | Identifiant Zot de la publication | Secret monté par la seule étape de publication ; OIDC de Zot reporté en S1 (08c) |
 
 ## Jalons
@@ -94,13 +104,15 @@ Chaque jalon a un seuil, un retour arrière et une estimation **proposée**, à 
 
 | # | Jalon | Seuil (go) | Retour arrière | Estimation |
 |---|---|---|---|---|
-| 1 | **À sec** : entrées épinglées et TSA dans l'attesteur, rattrapage adapté, modèle `sample-app`, fermeture native, vérificateur (D7), manifestes pour RKE2 | Tests et mutations sans écart ; captures rejouées ; **même image que le service** (`f5e6bcb0`) construite sur l'hôte, hors réseau, depuis la fermeture native | Rien n'est posé | 4 h |
-| 2 | **Pod d'essai Kata** (sans Argo), accord séparé, après R4 et R5 de la 07c | `wait` lit le volume projeté après la sortie d'`init`, **10 fois sur 10** ; `emptyDir` partagé conservé ; message de fin de `main` privilégié rendu ; T1c mesuré | Suppression du pod | 1 h 30 |
-| 3 | **Pose additive** : espaces, rôles, règles, Cilium, Zot, OpenBao, images copiées | Dry-run serveur sans refus imprévu ; porte et 8 tests de la 08 inchangés sur `f5e6bcb0` ; aucun refus anormal | Suppression des espaces ; compte, clé et préfixe laissés inertes | 4 h |
+| 1a | **À sec, attesteur** : entrées épinglées du modèle dans `resolvedDependencies`, volume `secret` nommé admis, ressources ; modèle `sample-app` | Tests et mutations sans écart ; captures rejouées | Rien n'est posé | 3 h |
+| 1b | **À sec, entrées** : fermeture native (D6), rattrapage adapté (sans TTL, nom dérivé du commit) | **Même image que le service** (`f5e6bcb0`) construite sur l'hôte, hors réseau, depuis la fermeture native ; le rattrapage ne reconstruit pas un commit attesté | Rien n'est posé | 3 h |
+| 1c | **À sec, pose** : manifestes RKE2, règles, Cilium, tri des contrôles à l'échelle du cluster | Objets jugés au CLI ; liste des écarts attendus chez l'autre session | Rien n'est posé | 3 h |
+| 2 | **Essai Kata** (sans Argo), accord séparé, après R4 et R5 de la 07c : un espace propre, sa politique Cilium, un pod dérivé de `captures-b/pods.json`, images déjà dans Zot | `wait` lit le volume projeté après la sortie d'`init`, **10 fois sur 10** ; `emptyDir` partagé conservé ; message de fin de `main` privilégié rendu ; T1c mesuré | Suppression de l'espace (aucune écriture dans Zot) | 2 h |
+| 3 | **Pose additive** : espaces, rôles, règles, Cilium, Zot, OpenBao, images copiées | Dry-run serveur sans refus imprévu ; verdict de la porte sur `f5e6bcb0` identique avant et après, en lecture (`preuves.sh` ne vaut qu'après un rejeu de zéro, note de la 07c) ; aucun refus anormal | Suppression des espaces, `zot.json` et listes remis ; clé laissée inerte | 4 h |
 | 4 | **`sample-app` par Argo** : préparer, construire sous Kata, publier | **Même digest `f5e6bcb0`**, dans `argo/sample-app` ; attesté ; accepté par le vérificateur ; porte actuelle inchangée | Suspension du rattrapage d'Argo | 4 h |
 | 5 | **Attaques sur RKE2** : T1 à T7 sous Kata, les 8 tests transposés, arrêt forcé, alertes | Tous conformes ; alertes déclenchées sur incident simulé | Idem | 4 h |
-| 6 | **Replay** (D8) | VSA de l'image d'Argo, 24 h imposées par la politique de la 10 | Sans effet sur le service | 3 h, plus 24 h |
-| 7 | **Bascule du déclencheur** de `sample-app` | 20 constructions d'affilée attestées, aucune sans attestation ; pas d'attente de calendrier | Rattrapage de Tekton réactivé | 2 h |
+| 6 | **Replay** (D8) et horodatage (D10) | VSA de l'image d'Argo, 24 h imposées par la politique de la 10 | Sans effet sur le service | 4 h, plus 24 h |
+| 7 | **Bascule du déclencheur** de `sample-app` | 20 constructions d'affilée attestées, sur un dépôt Forgejo **d'essai** (un Workflow par commit : 20 commits sur `main` de `sample-app` feraient aussi 20 constructions Tekton) ; puis la tête de `sample-app` ; pas d'attente de calendrier | Rattrapage de Tekton réactivé | 2 h |
 | 8 | **Retrait de Tekton** (D9) | Plus rien ne le lit : porte, replay, alertes, KPI, rpm, deb | Réinstallation par `rejeu.sh` | à estimer après D9 |
 
 **Arrêt.** Jalon 2 en échec sur le volume projeté : un seul essai de plus, le mode sans `init` d'Argo (bêta, désactivé par défaut), qui change la forme des pods donc l'attesteur et les règles. S'il échoue aussi : repli hybride. Jalon 4 sans le même digest : arrêt et diagnostic avant le jalon 5.
@@ -116,7 +128,7 @@ Chaque jalon a un seuil, un retour arrière et une estimation **proposée**, à 
 | 5 Webhook non signé ou rejoué | Plus de webhook : seul le déclencheur crée (T4), nom dérivé du commit | kind pour la création ; rattrapage à écrire |
 | 6 Sortie réseau | À reformuler (D5) | non joué |
 | 7 Artefact non signé | Signature exigée à part (`cosign/sign/v1`) | hors cluster (PR3) |
-| 8 Horodatage | Dans l'attesteur (D10) | à écrire |
+| 8 Horodatage | Au jalon 6 (D10) | à écrire |
 
 ## Conséquences, et plan de sortie
 
