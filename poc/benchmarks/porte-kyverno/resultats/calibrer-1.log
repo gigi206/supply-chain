@@ -1,0 +1,12 @@
+# porte-c6-reelle : 6 attestations dans le verdict, 8 en cache dont 0 du verdict ; 35 succès, 3 avertissements, 0 violations
+# porte-t7-mauvaise-revision : 2 attestations dans le verdict, 8 en cache dont 0 du verdict ; 34 succès, 3 avertissements, 1 violations
+# porte-t7-mauvaise-url : 2 attestations dans le verdict, 8 en cache dont 0 du verdict ; 34 succès, 3 avertissements, 1 violations
+# porte-ba-webhook : 6 attestations dans le verdict, 4 en cache dont 4 du verdict ; 35 succès, 3 avertissements, 0 violations
+# porte-ba-rattrapage : 8 attestations dans le verdict, 4 en cache dont 4 du verdict ; 35 succès, 3 avertissements, 0 violations
+OK   porte-c6-reelle  refus [], 3 avertissements
+OK   porte-t7-mauvaise-revision  refus ['slsa_source_correlated.expected_source_code_reference'], 3 avertissements
+OK   porte-t7-mauvaise-url  refus ['slsa_source_correlated.expected_source_code_reference'], 3 avertissements
+OK   porte-ba-webhook  refus [], 3 avertissements
+OK   porte-ba-rattrapage  refus [], 3 avertissements
+OK   temoin sans fermeture  refus ['porte.fermeture_plateforme'], 3 avertissements
+OK   temoin sans signature  refus ['porte.image_signature'], 3 avertissements

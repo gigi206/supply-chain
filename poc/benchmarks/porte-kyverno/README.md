@@ -132,3 +132,60 @@ Le service n'utilise aujourd'hui ni `exclude`, ni `volatileConfig`, ni `effectiv
 - **Écarts figés** : les motifs admettaient deux classes et n'importe quels codes ; chaque écart est maintenant comparé à son nom, sa classe et ses codes.
 
 **Reste, inscrit** : horloge unique (sans `-heure`, l'horloge de l'entrée n'est pas contrôlée ; au jalon 3 l'enveloppe écrit elle-même `appelant` et `horloge`, ce qui règle aussi la lecture laxiste de `contrat`) ; verdict complété (sha256 des réglages et des politiques, version de Kyverno, motif des exclusions), exigence d'audit du propriétaire ; témoin de bout en bout, une entrée qui porte un objet `PolicyException` n'exempte rien ; jalon 2 : collections tirées des annotations de la bibliothèque (`@slsa3`), souplesse rejouée sur plusieurs paquets.
+
+## Jalon 2 : jugement des images
+
+### Codes du service : 36, pas 35
+
+Le verdict réel `porte-c6-reelle.json` (étape 6 de la brique 08, en cache) compte 35 succès ; `trusted_task.tagged` n'y figure qu'en avertissement (3 tâches). **36 codes** : 33 viennent des règles (`@slsa3`, `trusted_task`, `porte`), 3 de `ec` lui-même.
+
+| Code | Sort ici |
+|---|---|
+| `builtin.image.signature_check`, `porte.image_signature` | cosign vérifie ; la règle exige au moins une signature |
+| `builtin.attestation.signature_check` | cosign vérifie ; la règle exige au moins un énoncé |
+| `builtin.attestation.syntax_check` (schéma JSON de `ec`, lu en v0.10.42) | porté par `image.forme`, plus strict ; schéma de `ec` gardé comme oracle (`json.match_schema`) |
+| `attestation_type.known_attestation_type`, `.pipelinerun_attestation_found` | porté |
+| `porte.construction_kata`, `.fermeture_plateforme`, `.preparation_appariee`, `.taches_vues` | porté |
+| `slsa_build_build_service.slsa_builder_id_found`, `.slsa_builder_id_accepted` | porté |
+| `slsa_build_scripted_build.build_task_image_results_found`, `.subject_build_task_matches` | porté |
+| `slsa_build_scripted_build.build_script_used` | **règle vide dans le service** (sonde ci-dessous) ; portée pour de vrai, étapes lues dans `status.steps` |
+| `slsa_provenance_available.attestation_predicate_type_accepted` | porté ; ne peut refuser qu'une v0.2, refusée avant par la forme |
+| `slsa_source_correlated.source_code_reference_provided`, `.attested_source_code_reference`, `.expected_source_code_reference` | porté |
+| `slsa_source_version_controlled.materials_format_okay`, `.materials_uri_is_git_repo`, `.materials_include_git_sha` | porté |
+| `tasks.pipeline_has_tasks`, `.successful_pipeline_tasks` | porté |
+| `trusted_task.trusted`, `.trusted_parameters`, `.valid_trusted_artifact_inputs` | porté |
+| `trusted_task.tagged`, `.pinned` | porté, en avertissement |
+| `slsa_build_build_service.allowed_builder_ids_provided`, `slsa_provenance_available.allowed_predicate_types_provided`, `slsa_source_correlated.rule_data_provided`, `trusted_task.data`, `.data_format` | sans objet : les données sont dans la politique générée, le générateur refuse une donnée vide ou illisible |
+| `trusted_task.current`, `.future_deny_rule` | sans objet : ni `expires_on` ni `trusted_task_rules` dans la liste revue, le générateur refuse tout champ autre que `ref` |
+
+### Oracle calibré (24/11/2026, 22:50 UTC)
+
+[`oracle_image.rego`](oracle_image.rego) exécute les vraies règles et n'en simule que deux fonctions d'`ec` (manifestes, vérification des fermetures). [`calibrer.py`](calibrer.py) : **5 verdicts réels sur 5 redonnés exactement**, codes et termes, refus et avertissements, plus 2 témoins ([journal](resultats/calibrer-1.log)). Limite : ce ne sont pas toutes les mêmes enveloppes (3a7ca1b1 : même image, cluster d'avant le rejeu du 23/11 ; f5e6bcb0 : quatre des six ou huit jugées).
+
+### Échecs ouverts de Conforma, mesurés sur l'oracle (22:54 UTC, [journal](resultats/sonde-conforma-1.log))
+
+[`sonde_conforma.py`](sonde_conforma.py) part de la provenance réelle de f5e6bcb0 et y ajoute une tâche hors de la liste revue. Visible, elle est refusée (`trusted_task.trusted`). Elle est **admise** si :
+
+| Ce qui la cache | Pourquoi (lu dans la bibliothèque, ebd3fbd2) |
+|---|---|
+| elle émet un résultat `X_ARTIFACT` valant `oci:…@sha256:…` | `trusted_task` passe en mode « artefacts de confiance » et ne juge plus que la chaîne de la tâche de construction |
+| son étiquette `tekton.dev/pipelineTask` manque | le message de la règle est indéfini, donc pas de violation |
+| son genre n'est pas `task` (`stepaction`, `Pipeline`) | la tâche n'est pas vue |
+
+De même, une tâche **en échec** sans cette étiquette est admise, et `build_script_used` admet des constructions **sans aucune étape**. Mesuré sur les règles, **pas sur le service** : d'autres contrôles s'appliquent avant (tâches signées exigées par Tekton, admission Kyverno `tekton-references`, un seul compte crée des PipelineRuns). Le cas le plus proche du réel est une tâche signée puis **retirée** de la liste revue. Provenances signées à la main : non essayé.
+
+### Conception
+
+- **Entrée** écrite par l'enveloppe après cosign : `appelant {digest, depot, source}`, `horloge`, `signatures`, `provenances [{enonce, taches}]`, `fermetures {référence: [{enonce, taches}]}`. L'enveloppe décode les contenus `pipelineTask` ; un contenu illisible est une panne. Les clés de l'enveloppe et le contenu signé ne se mélangent pas.
+- **Fermetures** : l'enveloppe extrait, sans juger, toute référence `{uri: oci://…, digest: sha256:…}` des résultats, vérifie sa provenance et la joint. La règle exige celle dont elle a besoin : absente, elle refuse.
+- **Forme d'abord** : `image.forme` (intouchable) contrôle les champs que les règles lisent. Si elle refuse, les autres règles rendent une liste vide : le refus est acquis. Prix : le verdict ne nomme alors que la forme.
+- **Sélection** d'`ec` à l'identique (seul candidat pris tel quel, sinon les plus récents, ex æquo gardés). Durcissements : provenances v0.2, autres `buildType` admis par Conforma, dates non strictes, résultats ou paramètres en double : refus. Pas de mode « artefacts de confiance » : toute tâche doit être approuvée.
+
+### Prédictions (avant tout essai des règles)
+
+- **I1** : aucun cas `PERMISSIF`, dans les deux versions. Confiance moyenne (le scan en avait trois au premier passage).
+- **I2** : les cinq verdicts réels sont redonnés (codes et avertissements). Confiance haute.
+- **I3** : le budget CEL suffit pour 8 enveloppes réelles, et pour 36 (plus gros dépôt en service). Confiance moyenne : la forme parcourt tout.
+- **I4** : les cinq échecs ouverts ci-dessus sont refusés. Confiance haute.
+- **I5** : sur les cas bien formés, mêmes codes que l'oracle, aux durcissements près. Confiance moyenne.
+- **I6** : mêmes classes en 1.19.2 et 1.20.0. Confiance moyenne (entiers lus en double en 1.19.2).
