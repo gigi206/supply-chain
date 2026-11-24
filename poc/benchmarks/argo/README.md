@@ -183,3 +183,5 @@ Aucun cluster, aucune image tirée, aucun Argo en marche. Attesteur en Go 1.26.1
 - **PR18** : le contrôleur tourne avec les droits réduits de `deploiement/argo.yaml`, sans erreur d'accès. Confiance faible.
 - **PR19** : les pods du banc ont un `oom_score` supérieur à celui de la VM `sc-confiance`. Confiance moyenne : c'est le garde-fou 3.
 - **PR20** : le modèle relu de l'API a le même digest que le fichier. Confiance moyenne (aucune valeur par défaut ajoutée par la CRD).
+
+**Amendements avant lancement (relecture du conseiller).** PR17 ne compare que les nœuds prêts, les transitions des baux et les VM ; les redémarrages de pods sont relevés mais non attribuables (CronJobs à la minute, autre session). PR19 est trop étroite : les pods d'étape vivent moins d'une seconde, et l'API server, etcd ou le kubelet du nœud ont sans doute un `oom_score_adj` négatif, donc seraient tués **après** la VM. Le garde-fou 3 n'est donc pas une protection : seuls le plafond et la surveillance en sont une. PR19 devient un relevé. Repli de PR9 écrit d'avance : `modeles/banc-v1s.yaml` et le Secret permanent. Mode sans init d'Argo : désactivé par défaut (`config.go`, v4.1.6).

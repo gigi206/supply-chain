@@ -1,0 +1,94 @@
+# Repli de PR9 : banc-v1 sans podSpecPatch (Secret permanent build.service-account-token, banc.sh secret-repli). La règle
+# argo-pods refuse ce modèle (volume secret) : il ne sert qu'à capturer la forme des objets.
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: banc-v1s
+  namespace: builds
+spec:
+  entrypoint: main
+  serviceAccountName: build
+  automountServiceAccountToken: false
+  executor:
+    serviceAccountName: build
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  ttlStrategy:
+    secondsAfterCompletion: 86400
+  volumeClaimGC:
+    strategy: OnWorkflowCompletion
+  volumeClaimTemplates:
+  - metadata:
+      name: travail
+    spec:
+      accessModes: [ReadWriteOnce]
+      resources:
+        requests:
+          storage: 64Mi
+  arguments:
+    parameters:
+    - name: depot
+    - name: commit
+  templates:
+  - name: main
+    dag:
+      tasks:
+      - name: preparer
+        template: preparer
+      - name: construire
+        template: construire
+        depends: preparer
+      - name: publier
+        template: publier
+        depends: construire
+  - name: preparer
+    container:
+      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      command: [/etape]
+      args: [preparer]
+      env:
+      - name: DEPOT
+        value: "{{workflow.parameters.depot}}"
+      - name: COMMIT
+        value: "{{workflow.parameters.commit}}"
+      volumeMounts:
+      - name: travail
+        mountPath: /travail
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+  - name: construire
+    container:
+      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      command: [/etape]
+      args: [construire]
+      volumeMounts:
+      - name: travail
+        mountPath: /travail
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+  - name: publier
+    container:
+      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      command: [/etape]
+      args: [publier]
+      env:
+      - name: REGISTRE
+        value: zot.registre.svc:5055
+      - name: IMAGE
+        value: builds/banc
+      volumeMounts:
+      - name: travail
+        mountPath: /travail
+        readOnly: true
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]

@@ -5,7 +5,8 @@
 #   banc.sh sante <nom>   relevé en lecture seule de RKE2 et de l'hôte, dans resultats/kind-sante-<nom>.log
 #   banc.sh prealables    heure, mémoire (8 Go), absence du cluster et du kubeconfig
 #   banc.sh surveiller    boucle : mémoire toutes les 5 s, suppression du cluster sous 4 Go disponibles (à lancer en fond)
-#   banc.sh cluster | images | argo | modele | workflow <passe> | capture <passe> | regles | etat
+#   banc.sh cluster | images | argo <namespace-install.yaml> | modele [nom] | workflow <passe> [modèle] | capture <passe> [modèle]
+#   banc.sh secret-repli | regles | etat
 #   banc.sh demonter      suppression du cluster, contrôles
 # Chaque étape s'arrête au premier écart.
 set -euo pipefail
@@ -32,8 +33,9 @@ sante)
     echo "mémoire disponible : $(dispo) Mo"
     K() { kubectl --kubeconfig "$HOME/.kube/supply-chain-poc.yaml" --request-timeout=15s "$@"; }
     K get nodes -o custom-columns=NOM:.metadata.name,PRET:'.status.conditions[?(@.type=="Ready")].status' --no-headers
-    K get pods -A -o json | jq -r '[.items[] | {p: .status.phase, r: ([.status.containerStatuses[]?.restartCount] | add // 0)}]
-      | "pods \(length) ; phases \(group_by(.p) | map("\(.[0].p)=\(length)") | join(" ")) ; redémarrages cumulés \(map(.r) | add)"'
+    # Pods : indication seulement, non attribuable au banc (CronJobs à la minute, autre session).
+    K get pods -A -o json | jq -r '[.items[] | select(.metadata.ownerReferences[0].kind != "Job") | {p: .status.phase, r: ([.status.containerStatuses[]?.restartCount] | add // 0)}]
+      | "pods hors Jobs \(length) ; phases \(group_by(.p) | map("\(.[0].p)=\(length)") | join(" ")) ; redémarrages cumulés \(map(.r) | add) (non attribuable)"'
     K get leases -n kube-system -o json | jq -r '.items[] | select(.metadata.name == "kube-controller-manager" or .metadata.name == "kube-scheduler")
       | "bail \(.metadata.name) : transitions \(.spec.leaseTransitions // 0)"'
     virsh -c qemu:///system list --state-running --name | sort | tr '\n' ' '; echo
@@ -44,12 +46,14 @@ prealables)
   [ "$h" -ne 9 ] || ko "créneau du scan quotidien (09:30 UTC)"
   [ "$j" -lt 2026112513 ] || ko "R4 de la 07c possible depuis 13:27:42Z : accord à redemander"
   m=$(dispo); [ "$m" -ge 8192 ] || ko "mémoire disponible $m Mo, moins de 8192"
+  r=$(pgrep -af '(rejeu|replay|rebuild)\.sh' | grep -v "^$$ " | cut -c1-120 || true)
+  [ -z "$r" ] || ko "rejeu ou reconstruction en cours : $r"
   existe && ko "cluster $CL déjà présent"
   [ ! -s "$KUBECONFIG" ] || ! kubectl config get-contexts -o name 2>/dev/null | grep -q . || ko "kubeconfig déjà occupé"
   echo "OK   mémoire disponible $m Mo ; aucun cluster $CL ; heure admise"
   echo "conteneurs en marche : $(docker ps -q | wc -l) ; clusters kind : $(kind get clusters 2>/dev/null | wc -l)" ;;
 surveiller)
-  mkdir -p "$C"; min=999999
+  mkdir -p "$C"; rm -f "$C/arret"; min=999999
   echo "$(heure) surveillance, seuil 4096 Mo, mémoire $(dispo) Mo"
   while [ ! -e "$C/arret" ]; do
     m=$(dispo); [ "$m" -lt "$min" ] && min=$m && echo "$(heure) minimum $min Mo"
@@ -79,12 +83,14 @@ images)
   echo "OK   image des étapes $d, celle du modèle"
   existe || { echo "(cluster absent : image contrôlée, non poussée)"; exit 0; }
   docker cp -q "$(mise which zot)" "$N:/usr/local/bin/zot"
-  docker exec "$N" sh -c 'mkdir -p /var/lib/zot /etc/containerd/certs.d/'"$REG"' && cat > /etc/zot.json' <<'FIN'
+  docker exec "$N" grep -q 'config_path = .*certs.d' /etc/containerd/config.toml || ko "config_path absent de la configuration de containerd : hosts.toml serait ignoré"
+  docker exec -i "$N" sh -c 'mkdir -p /var/lib/zot /etc/containerd/certs.d/'"$REG"' && cat > /etc/zot.json' <<'FIN'
 {"distSpecVersion":"1.1.1","storage":{"rootDirectory":"/var/lib/zot","gc":false},"http":{"address":"0.0.0.0","port":"5055"},"log":{"level":"error"}}
 FIN
   docker exec "$N" sh -c "printf 'server = \"http://127.0.0.1:5055\"\n[host.\"http://127.0.0.1:5055\"]\n  capabilities = [\"pull\", \"resolve\"]\n' > /etc/containerd/certs.d/$REG/hosts.toml"
   docker exec "$N" sh -c 'pgrep -x zot > /dev/null' || docker exec -d "$N" zot serve /etc/zot.json
   for _ in $(seq 50); do docker exec "$N" curl -sf -o /dev/null http://127.0.0.1:5055/v2/ && break; sleep 0.2; done
+  docker exec "$N" curl -sf -o /dev/null http://127.0.0.1:5055/v2/ || ko "Zot du nœud injoignable"
   ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$N")
   oras cp --no-tty --from-oci-layout "$C/etape/layout@$d" --to-plain-http "$ip:5055/outils/etape@$d" > /dev/null
   docker exec "$N" crictl pull "$REG/outils/etape@$d" | sed 's/^/     /'
@@ -121,7 +127,19 @@ argo)
   grep -iE 'level=error|forbidden|cannot (list|get|watch)' "$C/controleur.log" | cut -c1-220 | sort -u | head -10 || true
   heure ;;
 modele)
-  heure; kubectl create -f modeles/banc-v1.yaml; heure ;;
+  heure; kubectl create -f "modeles/${2:-banc-v1}.yaml"; heure ;;
+secret-repli) # repli de PR9 : Secret permanent qu'attend Argo, sans podSpecPatch (modeles/banc-v1s.yaml)
+  heure
+  kubectl create -f - <<'FIN'
+apiVersion: v1
+kind: Secret
+metadata:
+  name: build.service-account-token
+  namespace: builds
+  annotations: {kubernetes.io/service-account.name: build}
+type: kubernetes.io/service-account-token
+FIN
+  heure ;;
 regles)
   heure
   sed "s|@EXECUTEUR@|$EXEC|; s|@DEPLOYEUR@|kubernetes-admin|" admission/regles.yaml | kubectl apply -f - | sed 's/^/     /'
@@ -129,13 +147,13 @@ regles)
   kubectl get validatingadmissionpolicies -o json | jq -r '.items[] | "\(.metadata.name) : \(.status.typeChecking.expressionWarnings // [] | length) avertissement(s) de type \([.status.typeChecking.expressionWarnings[]?.warning] | join(" | ") | .[0:300])"'
   heure ;;
 workflow)
-  p=$2; heure
+  p=$2 md=${3:-banc-v1}; heure
   kubectl create --as="$DECL" -f - <<FIN
 apiVersion: argoproj.io/v1alpha1
 kind: Workflow
 metadata: {name: banc-$p, namespace: builds}
 spec:
-  workflowTemplateRef: {name: banc-v1}
+  workflowTemplateRef: {name: $md}
   arguments:
     parameters:
     - {name: depot, value: "https://forgejo.poc.test/workspace/sample-app.git"}
@@ -149,15 +167,17 @@ FIN
   kubectl -n builds get pods -l "workflows.argoproj.io/workflow=banc-$p" -o wide --no-headers | awk '{print "    ", $1, $3, $4}'
   heure; [ "$f" = Succeeded ] ;;
 capture)
-  p=$2; o=resultats/captures-$p; mkdir -p "$o"; heure
+  p=$2 md=${3:-banc-v1}; o=resultats/captures-$p; mkdir -p "$o"; heure
   kubectl -n builds get wf "banc-$p" -o json > "$o/workflow.json"
-  kubectl -n builds get workflowtemplate banc-v1 -o json > "$o/modele.json"
+  kubectl -n builds get workflowtemplate "$md" -o json > "$o/modele.json"
   kubectl -n builds get pods -o json > "$o/pods.json"
   kubectl -n builds get workflowtaskresults -o json > "$o/resultats.json"
   kubectl -n builds get secrets,pvc -o json | jq '[.items[] | {kind, nom: .metadata.name, type}]' > "$o/secrets-pvc.json"
   kubectl -n builds get events --sort-by=.lastTimestamp -o json | jq '[.items[] | {reason, message, objet: .involvedObject.name}]' > "$o/evenements.json"
-  # oom_score_adj des processus des pods de builds, lu sur l'hôte (garde-fou 3) ; le score des VM est relevé à côté
   echo "pods $(jq '.items | length' "$o/pods.json") ; résultats $(jq '.items | length' "$o/resultats.json") ; secrets $(jq '[.[] | select(.kind == "Secret")] | length' "$o/secrets-pvc.json")"
+  kubectl -n argo logs deploy/workflow-controller > "$o/controleur.log"
+  echo "contrôleur : $(wc -l < "$o/controleur.log") lignes ; erreurs ou interdictions, par motif :"
+  grep -iE 'level=error|forbidden|denied|cannot (list|get|watch)' "$o/controleur.log" | sed -E 's/^time=[^ ]* //; s/[0-9a-f]{8}-[0-9a-f-]{27}/UID/g' | cut -c1-260 | sort | uniq -c | sort -rn | head -12 || true
   wc -c "$o"/*.json | tail -1; heure ;;
 etat)
   heure
@@ -174,5 +194,5 @@ demonter)
   kind delete cluster --name "$CL" --kubeconfig "$KUBECONFIG" 2>&1 | tail -1
   echo "clusters kind : $(kind get clusters 2>/dev/null | wc -l) ; conteneurs $CL : $(docker ps -aq --filter "name=$CL" | wc -l) ; contextes : $(kubectl config get-contexts -o name 2>/dev/null | wc -l)"
   echo "mémoire disponible : $(dispo) Mo"; heure ;;
-*) sed -n '2,12p' "$0"; exit 2 ;;
+*) sed -n '2,13p' "$0"; exit 2 ;;
 esac
