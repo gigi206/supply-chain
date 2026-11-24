@@ -66,8 +66,17 @@ _paquets := {
 	"slsa_source_correlated", "slsa_source_version_controlled", "tasks", "trusted_task", "porte",
 }
 
+# Contrôles intégrés à ec : au moins un énoncé vérifié (sinon ec s'arrête là), et le schéma JSON embarqué (pkg/schema, v0.10.42)
+_integres(c) := {["builtin.attestation.signature_check", ""]} if {
+	count(c.attestations) == 0
+} else := {["builtin.attestation.syntax_check", ""] |
+	some att in c.attestations
+	schema := data.schemas[att.statement.predicateType]
+	json.match_schema(att.statement, schema)[0] == false
+}
+
 # nom du cas -> {"refus": {[code, terme]}, "avertis": {[code, terme]}}
-verdicts[nom] := {"refus": r, "avertis": w} if {
+verdicts[nom] := {"refus": r | _integres(c), "avertis": w} if {
 	some nom, c in input.cas
 	r := {[d.code, object.get(d, "term", "")] |
 		some p in _paquets

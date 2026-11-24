@@ -1,0 +1,15 @@
+oracle illisible : {
+  "errors": [
+    {
+      "message": "object keys must be unique",
+      "code": "eval_conflict_error",
+      "location": {
+        "file": "/home/gigi/.cache/supply-chain-argo-l3/conforma-policy/x/policy/lib/tekton/task.rego",
+        "row": 148,
+        "col": 13
+      }
+    }
+  ]
+}
+
+timeout 900 unshare -rn /usr/bin/python3 -I parite_image.py  1.20.0 ecrits  4,06s user 0,15s system 141% cpu 2,972 total
