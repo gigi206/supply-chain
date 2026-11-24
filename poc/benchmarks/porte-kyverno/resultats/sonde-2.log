@@ -1,0 +1,17 @@
+# 2026-11-24T21:24:06Z v1.20.0
+politique.yaml|integre|attendu admis|code 0|pass: 1, fail: 0, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+politique.yaml|trois-provenances|attendu admis|code 0|pass: 1, fail: 0, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+politique.yaml|deux-moities|attendu refus|code 1|pass: 0, fail: 1, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 0, fail: 1, warn: 0, error: 0, skip: 0
+politique.yaml|vide|attendu refus|code 1|pass: 0, fail: 1, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 0, fail: 1, warn: 0, error: 0, skip: 0
+politique.yaml|sans-signature|attendu refus|code 1|pass: 0, fail: 1, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 0, fail: 1, warn: 0, error: 0, skip: 0
+politique.yaml|autre-digest|attendu refus|code 1|pass: 0, fail: 1, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 0, fail: 1, warn: 0, error: 0, skip: 0
+politique.yaml|autre-builder|attendu refus|code 1|pass: 0, fail: 1, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 0, fail: 1, warn: 0, error: 0, skip: 0
+politique.yaml|builder-absent|attendu refus|code 1|pass: 0, fail: 1, warn: 0, error: 0, skip: 0|par code : OK|strict : OK|pass: 0, fail: 1, warn: 0, error: 0, skip: 0
+politique.yaml|tache-illisible|attendu refus|code 1|pass: 0, fail: 0, warn: 0, error: 1, skip: 0|par code : OK|strict : OK|pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+politique.yaml|objet-vide|attendu refus|code 1|pass: 0, fail: 0, warn: 0, error: 1, skip: 0|par code : OK|strict : OK|pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+politique.yaml|enonces-absents|attendu refus|code 1|pass: 0, fail: 0, warn: 0, error: 1, skip: 0|par code : OK|strict : OK|pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+politique.yaml|json-invalide|attendu refus|code 1|aucun bilan|par code : OK|strict : OK|Error: failed to load JSON payload (invalid character 'p' looking for beginning of object key string)
+politique.yaml|fichier-vide|attendu refus|code 1|aucun bilan|par code : OK|strict : OK|Error: failed to load JSON payload (unexpected end of JSON input)
+politique.yaml|fichier-absent|attendu refus|code 1|aucun bilan|par code : OK|strict : OK|Error: failed to load JSON payload (open /tmp/claude-1000/-home-gigi--claude-spares-spare-xKek5V/3776de81-f57a-4bf9-ac2a-9640164cba73/scratchpad/verif
+cassee|integre|attendu refus|code 1|aucun bilan|par code : OK|strict : OK|Error: failed to compile policy porte-sonde (spec.validations[0].expression: Invalid value: "object.signatures >": ERROR: <input>:1:20: Syntax error: 
+absente|integre|attendu refus|code 0|pass: 0, fail: 0, warn: 0, error: 0, skip: 0|par code : ECART|strict : OK|pass: 0, fail: 0, warn: 0, error: 0, skip: 0

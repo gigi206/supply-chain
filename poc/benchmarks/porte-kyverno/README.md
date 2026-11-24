@@ -36,4 +36,8 @@
 
 **S7, prédiction avant le deuxième passage** : le CLI officiel signé 1.20.0, déjà sur disque (relevé du 23/11, `~/.cache/supply-chain-poc/08/kyverno-1.20.0/bin`, lu seulement), rend les mêmes 16 lignes. Confiance haute.
 
-**Ce que la sonde ne dit pas** : 1.20.0 (option `--json` vue dans son code par une recherche, non essayée) ; les vraies provenances de Chains ; les 20 règles de `reserve-c` et la règle de fermeture ; les durées (`scan.rego` compare des dates) ; un passage dans un pod.
+**S7, résultat** (24/11/2026, 21:24:06 UTC, [`sonde-2.log`](resultats/sonde-2.log)) : tenue. CLI officiel 1.20.0 (sha256 `26054ccd42f4f1ed…`, celui du journal du 23/11), 16 lignes identiques sur les sept premiers champs.
+
+Relevés cités avec cette sonde (gestionnaires de Hermeto, langages de Syft, santé, avis de Kyverno) : [`releve-langages.log`](resultats/releve-langages.log).
+
+**Ce que la sonde ne dit pas** : les vraies provenances de Chains ; les 20 règles de `reserve-c` et la règle de fermeture ; les durées (`scan.rego` compare des dates) ; un passage dans un pod.
