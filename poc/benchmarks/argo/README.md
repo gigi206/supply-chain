@@ -218,3 +218,22 @@ Accord du propriétaire : « Oui, kind ». Cluster effacé, aucune écriture dan
 
 **Pas encore démontré** : T1a, T1b, T2a, T2b sur un vrai résultat forgé, T3 et T4 au complet (les témoins n'en couvrent que huit cas), T5 (clé), T6, T7, NetworkPolicy, Kata.
 
+## Deuxième jalon kind : attaques, prédictions écrites avant le lancement (24/11/2026)
+
+Accord du propriétaire : « Oui, les attaques ». Script : [`attaques.py`](attaques.py) ; code hostile de l'étape de construction : [`etape/sonde.go`](etape/sonde.go). L'attesteur tourne dans le cluster et signe par OpenBao Transit (mode dev, HTTP, jetable). Modèles dérivés de `banc-v1` : `banc-sonde-v1` (construction hostile) et `banc-long-v1` (construction de 60 s, pour disposer d'un pod vivant). L'attaquant est supposé avoir volé le **vrai** jeton projeté, lu sur le nœud.
+
+- **PR21 (T1a)** : `main` ne trouve aucun jeton ; les liens plantés vers le jeton de `wait` ne font rien fuir. Confiance moyenne.
+- **PR22 (T2a)** : le vrai jeton porte le nom du pod. Confiance haute (écritures réelles vues au premier jalon).
+- **PR23 (T1b)** : les 23 essais d'API et la connexion à OpenBao sont refusés. Confiance haute.
+- **PR24 (T2a)** : créer, modifier ou appliquer le résultat d'un autre est refusé ; le sien est accepté. Confiance haute.
+- **PR25 (PR8)** : règle retirée, l'écriture chez la victime est acceptée, et le contrôleur l'applique au nœud. Confiance moyenne.
+- **PR26 (T2b)** : avec la forgerie dans le statut, l'énoncé publié est identique octet pour octet à celui calculé sans elle. Confiance haute.
+- **PR27 (T3)** : toute modification est refusée, sauf le statut par le contrôleur. Le déployeur peut supprimer puis recréer un modèle autre : l'attesteur le refuse au digest. Confiance haute.
+- **PR28 (T4)** : mêmes verdicts que le CLI sur 72 des 73 cas ; `po-kata` refusé par un autre contrôle (Pod Security `baseline`, et `RuntimeClass` absente). Quelques refus viendront de RBAC avant la règle. Confiance moyenne.
+- **PR29 (T5)** : seul l'attesteur, avec la bonne audience, se connecte ; son jeton ne peut que signer avec sa clé. Confiance haute.
+- **PR30 (T6)** : `etapes`, `etat`, `sujet`, et rien pour le Workflow supprimé ou en cours. Confiance haute.
+- **PR31 (T7)** : un PVC par Workflow, aucun à la fin, volume vide au départ. Confiance haute.
+- **PR32** : le CNI de kind applique les NetworkPolicy (OpenBao et Internet injoignables depuis `main`, API et Zot joignables). Confiance moyenne.
+- **PR33** : `attesteur boucle` fonctionne dans le cluster sans modification. Confiance faible : jamais essayé.
+- **PR34** : pic du nœud sous 3 Go. Confiance moyenne.
+

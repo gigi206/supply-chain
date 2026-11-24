@@ -227,25 +227,3 @@ spec:
           readOnlyRootFilesystem: true
           capabilities:
             drop: [ALL]
----
-# Aucun service dans builds. Sortie : registre et API (l'exécuteur écrit son résultat par l'API, donc le pod de construction
-# ne peut pas être sans aucune sortie, à la différence de la 08). Adresses à remplir au banc.
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: builds
-  namespace: builds
-spec:
-  podSelector: {}
-  policyTypes: [Ingress, Egress]
-  egress:
-  - to:
-    - ipBlock:
-        cidr: "@API@/32"
-    ports:
-    - {protocol: TCP, port: 6443}
-  - to:
-    - ipBlock:
-        cidr: "@REGISTRE@/32"
-    ports:
-    - {protocol: TCP, port: 5055}

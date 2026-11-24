@@ -1,6 +1,7 @@
-# Banc Argo (kind) : attesteur, hors de l'espace de build. Écrit à sec le 24/11/2026, jamais appliqué.
+# Banc Argo (kind) : attesteur, hors de l'espace de build. Écrit à sec le 24/11/2026.
 # Il lit (get, list) trois types dans builds et n'écrit rien dans l'API. Deux jetons projetés : l'API, et OpenBao (audience
-# propre, 10 min). @IMAGE@ : binaire statique sur base vide, construit localement et chargé par kind ; @BAO@, @REGISTRE@ : au banc.
+# propre, 10 min). @IMAGE@ : binaire statique sur base vide, construit localement (construire-images.sh), servi par le
+# Zot du nœud ; @BAO@ : au banc. NetworkPolicy : reseau.yaml.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -74,7 +75,7 @@ spec:
       containers:
       - name: attesteur
         image: "@IMAGE@"
-        imagePullPolicy: Never
+        imagePullPolicy: IfNotPresent
         args:
         - boucle
         - -config=/etc/attesteur/config.json
@@ -82,9 +83,9 @@ spec:
         - -api-ca=/var/run/api/ca.crt
         - -api-jeton=/var/run/api/token
         - -bao=@BAO@
-        - -bao-ca=/etc/attesteur/bao-ca.crt
         - -bao-jwt=/var/run/openbao/token
         - -registre-http
+        - -periode=5s   # banc : 30 s par défaut
         resources:
           requests:
             cpu: 20m
@@ -118,29 +119,3 @@ spec:
           defaultMode: 0440
           sources:
           - serviceAccountToken: {path: token, audience: openbao, expirationSeconds: 600}
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: attesteur
-  namespace: attesteur
-spec:
-  podSelector: {}
-  policyTypes: [Ingress, Egress]
-  egress:
-  - to:
-    - ipBlock:
-        cidr: "@API@/32"
-    ports:
-    - {protocol: TCP, port: 6443}
-  - to:
-    - ipBlock:
-        cidr: "@REGISTRE@/32"
-    ports:
-    - {protocol: TCP, port: 5055}
-  - to:
-    - namespaceSelector:
-        matchLabels:
-          kubernetes.io/metadata.name: openbao
-    ports:
-    - {protocol: TCP, port: 8200}

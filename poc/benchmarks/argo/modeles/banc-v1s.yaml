@@ -47,7 +47,7 @@ spec:
         depends: construire
   - name: preparer
     container:
-      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      image: zot.registre.svc:5055/outils/etape@sha256:3bc9a27272580b8aaac49b16538bbf68a090d593fc6b19640cd35f3553edd92d
       command: [/etape]
       args: [preparer]
       env:
@@ -64,7 +64,7 @@ spec:
           drop: [ALL]
   - name: construire
     container:
-      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      image: zot.registre.svc:5055/outils/etape@sha256:3bc9a27272580b8aaac49b16538bbf68a090d593fc6b19640cd35f3553edd92d
       command: [/etape]
       args: [construire]
       volumeMounts:
@@ -76,7 +76,7 @@ spec:
           drop: [ALL]
   - name: publier
     container:
-      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      image: zot.registre.svc:5055/outils/etape@sha256:3bc9a27272580b8aaac49b16538bbf68a090d593fc6b19640cd35f3553edd92d
       command: [/etape]
       args: [publier]
       env:

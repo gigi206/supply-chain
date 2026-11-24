@@ -6,7 +6,7 @@
 #   banc.sh prealables    heure, mémoire (8 Go), absence du cluster et du kubeconfig
 #   banc.sh surveiller    boucle : mémoire toutes les 5 s, suppression du cluster sous 4 Go disponibles (à lancer en fond)
 #   banc.sh cluster | images | argo <namespace-install.yaml> | modele [nom] | workflow <passe> [modèle] | capture <passe> [modèle]
-#   banc.sh secret-repli | regles | etat
+#   banc.sh secret-repli | regles | etat | modeles | openbao | attesteur | reseau (deuxième jalon, attaques : attaques.sh)
 #   banc.sh demonter      suppression du cluster, contrôles
 # Chaque étape s'arrête au premier écart.
 set -euo pipefail
@@ -15,6 +15,8 @@ CL=argo-l3
 NODE=kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
 CTRL=quay.io/argoproj/workflow-controller@sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
 EXEC=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+BAO=ghcr.io/openbao/openbao@sha256:5046911075e137e154ce49ab051502f4ec7cf367d484ae4a4dce665d9b90561f
+MODELES="banc-v1 banc-sonde-v1 banc-long-v1"
 MANIFESTE_SHA=acf23714e633a9c9808e9e72550e1ce13e8cb4ea20398a4d9b540022c6469164
 REG=zot.registre.svc:5055
 C=$HOME/.cache/supply-chain-argo-l3
@@ -75,11 +77,10 @@ cluster)
   heure ;;
 images)
   heure
-  G=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64
-  rm -rf -- "${C:?}/etape"; mkdir -p "$C/etape"
-  (cd etape && GOROOT=$G GOTOOLCHAIN=local GOPROXY=off GOCACHE=$C/go-build GOPATH=$C/go CGO_ENABLED=0 "$G/bin/go" build -trimpath -ldflags='-s -w -buildid=' -o "$C/etape/etape" .)
-  d=$(python3 -I etape/image.py "$C/etape/etape" etape "$C/etape/layout")
+  bash construire-images.sh
+  d=$(cat "$C/etape/digest")
   grep -q "outils/etape@$d" modeles/banc-v1.yaml || ko "digest construit $d, autre que celui du modèle"
+  a=$(cat "$C/attesteur/digest")
   echo "OK   image des étapes $d, celle du modèle"
   existe || { echo "(cluster absent : image contrôlée, non poussée)"; exit 0; }
   docker cp -q "$(mise which zot)" "$N:/usr/local/bin/zot"
@@ -93,7 +94,8 @@ FIN
   docker exec "$N" curl -sf -o /dev/null http://127.0.0.1:5055/v2/ || ko "Zot du nœud injoignable"
   ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$N")
   oras cp --no-tty --from-oci-layout "$C/etape/layout@$d" --to-plain-http "$ip:5055/outils/etape@$d" > /dev/null
-  docker exec "$N" crictl pull "$REG/outils/etape@$d" | sed 's/^/     /'
+  oras cp --no-tty --from-oci-layout "$C/attesteur/layout@$a" --to-plain-http "$ip:5055/outils/attesteur@$a" > /dev/null
+  for i in "$REG/outils/etape@$d" "$REG/outils/attesteur@$a" "$BAO"; do docker exec "$N" crictl pull "$i" | sed 's/^/     /'; done
   for i in "$CTRL" "$EXEC"; do docker exec "$N" crictl pull "$i" | sed 's/^/     /'; done
   kubectl apply -f - > /dev/null <<FIN
 apiVersion: v1
@@ -118,8 +120,7 @@ argo)
   heure
   [ "$(sha256sum < "$2" | cut -c1-64)" = "$MANIFESTE_SHA" ] || ko "empreinte de $2"
   yq 'select(.kind == "CustomResourceDefinition")' "$2" | kubectl apply --server-side -f - | sed 's/^/     /'
-  # Les NetworkPolicy attendent le deuxième jalon (adresses à remplir, CNI à contrôler par un témoin).
-  yq 'select(.kind != "NetworkPolicy")' deploiement/argo.yaml | kubectl apply -f - | sed 's/^/     /'
+  kubectl apply -f deploiement/argo.yaml | sed 's/^/     /'
   kubectl -n argo rollout status deploy/workflow-controller --timeout=120s
   sleep 5
   kubectl -n argo logs deploy/workflow-controller > "$C/controleur.log"
@@ -128,6 +129,58 @@ argo)
   heure ;;
 modele)
   heure; kubectl create -f "modeles/${2:-banc-v1}.yaml"; heure ;;
+modeles) # les trois modèles du deuxième jalon, dérivés de banc-v1 : l'étape construire y est hostile (sonde) ou longue (attendre)
+  heure
+  kubectl create -f modeles/banc-v1.yaml
+  sed 's/^  name: banc-v1$/  name: banc-sonde-v1/; s/args: \[construire\]/args: [sonde]/' modeles/banc-v1.yaml | kubectl create -f -
+  sed 's/^  name: banc-v1$/  name: banc-long-v1/; s/args: \[construire\]/args: [attendre]/' modeles/banc-v1.yaml | kubectl create -f -
+  heure ;;
+openbao)
+  heure; umask 077
+  openssl rand -hex 24 | tr -d '\n' > "$C/bao-racine"
+  kubectl create namespace openbao > /dev/null 2>&1 || true
+  kubectl -n openbao create secret generic racine --from-file=jeton="$C/bao-racine" > /dev/null
+  kubectl apply -f deploiement/openbao.yaml | sed 's/^/     /'
+  kubectl -n openbao rollout status deploy/openbao --timeout=120s
+  docker exec "$N" cat /etc/kubernetes/pki/sa.pub > "$C/sa.pub"
+  { cat "$C/bao-racine"; echo; cat <<FIN
+set -eu
+bao secrets enable transit > /dev/null
+bao write -f transit/keys/argo-provenance type=ecdsa-p256 exportable=false allow_plaintext_backup=false > /dev/null
+bao write -f transit/keys/autre type=ecdsa-p256 > /dev/null
+printf 'path "transit/sign/argo-provenance" {\n  capabilities = ["update"]\n}\n' | bao policy write argo-attesteur - > /dev/null
+bao auth enable jwt > /dev/null
+bao write auth/jwt/config bound_issuer=https://kubernetes.default.svc.cluster.local jwt_validation_pubkeys="$(cat "$C/sa.pub")" > /dev/null
+bao write auth/jwt/role/argo-attesteur role_type=jwt user_claim=sub bound_audiences=openbao bound_subject=system:serviceaccount:attesteur:attesteur token_policies=argo-attesteur token_no_default_policy=true token_type=batch token_ttl=5m token_max_ttl=5m > /dev/null
+bao read -format=json auth/jwt/role/argo-attesteur
+bao read -format=json transit/keys/argo-provenance
+FIN
+  } | kubectl -n openbao exec -i deploy/openbao -- sh -c 'read -r BAO_TOKEN; export BAO_TOKEN; sh' > "$C/bao.json"
+  jq -rs '.[0].data | {bound_audiences, bound_subject, token_policies, token_no_default_policy, token_type, token_ttl} | tojson' "$C/bao.json"
+  jq -rs '.[1].data | {name, type, exportable, allow_plaintext_backup, latest_version} | tojson' "$C/bao.json"
+  jq -rs '.[1].data.keys["1"].public_key' "$C/bao.json" | sed '/^$/d' > "$C/cle.pub"
+  openssl pkey -pubin -in "$C/cle.pub" -noout -text | head -1; heure ;;
+attesteur)
+  heure
+  for m in $MODELES; do
+    kubectl -n builds get workflowtemplate "$m" -o json > "$C/m-$m.json"
+    printf '%s %s\n' "$m" "$("$C/attesteur/attesteur" digest -modele "$C/m-$m.json")"
+  done > "$C/modeles.txt"
+  cat "$C/modeles.txt"
+  jq -nR --arg x "$EXEC" '{constructeur: "https://supply-chain.example/builders/argo-attesteur@v1", typeConstruction: "https://supply-chain.example/buildtypes/argo-workflow/v1",
+    cluster: "argo-l3", espace: "builds", versionArgo: "v4.1.6", compteBuild: "build", imageExecuteur: $x,
+    modeles: ([inputs | split(" ") | {key: .[0], value: {specSha256: .[1], depotImage: "zot.registre.svc:5055/builds/banc", publication: "publier", source: {depot: "depot", commit: "commit"},
+      parametres: {depot: "https://forgejo\\.poc\\.test/workspace/[a-z0-9-]+\\.git", commit: "[0-9a-f]{40}"}, etapes: {preparer: {}, construire: {}, publier: {}}}}] | from_entries)}' < "$C/modeles.txt" > "$C/config.json"
+  for m in $MODELES; do "$C/attesteur/attesteur" relire -config "$C/config.json" -modele "$C/m-$m.json"; done
+  kubectl create namespace attesteur > /dev/null 2>&1 || true
+  kubectl -n attesteur create configmap attesteur --from-file=config.json="$C/config.json" --from-file=cle.pub="$C/cle.pub" > /dev/null
+  sed "s|@IMAGE@|$REG/outils/attesteur@$(cat "$C/attesteur/digest")|; s|@BAO@|http://openbao.openbao.svc:8200|" deploiement/attesteur.yaml | kubectl apply -f - | sed 's/^/     /'
+  kubectl -n attesteur rollout status deploy/attesteur --timeout=90s; sleep 5
+  echo "journal de l'attesteur : $(kubectl -n attesteur logs deploy/attesteur | wc -l) ligne(s)"; kubectl -n attesteur logs deploy/attesteur | tail -3; heure ;;
+reseau)
+  heure
+  ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$N")
+  sed "s|@IP@|$ip|" deploiement/reseau.yaml | kubectl apply -f - | sed 's/^/     /'; sleep 5; heure ;;
 secret-repli) # repli de PR9 : Secret permanent qu'attend Argo, sans podSpecPatch (modeles/banc-v1s.yaml)
   heure
   kubectl create -f - <<'FIN'

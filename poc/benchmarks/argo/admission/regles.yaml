@@ -24,7 +24,7 @@ spec:
     message: "seul le déclencheur crée un Workflow"
   - expression: "object.spec.all(k, k in ['workflowTemplateRef', 'arguments'])"
     message: "spec : workflowTemplateRef et arguments seulement"
-  - expression: "has(object.spec.workflowTemplateRef) && object.spec.workflowTemplateRef.all(k, k == 'name') && object.spec.workflowTemplateRef.name in ['banc-v1']"
+  - expression: "has(object.spec.workflowTemplateRef) && object.spec.workflowTemplateRef.all(k, k == 'name') && object.spec.workflowTemplateRef.name in ['banc-v1', 'banc-sonde-v1', 'banc-long-v1']"
     message: "modèle absent de la liste revue, ou autre champ que name"
   - expression: >-
       !has(object.spec.arguments) || (object.spec.arguments.all(k, k == 'parameters')

@@ -16,9 +16,9 @@ import (
 )
 
 func main() {
-	f := map[string]func() error{"preparer": preparer, "construire": construire, "publier": publier}
+	f := map[string]func() error{"preparer": preparer, "construire": construire, "publier": publier, "sonde": sonde, "attendre": attendre}
 	if len(os.Args) != 2 || f[os.Args[1]] == nil {
-		fmt.Fprintln(os.Stderr, "etape preparer|construire|publier")
+		fmt.Fprintln(os.Stderr, "etape preparer|construire|publier|sonde|attendre")
 		os.Exit(2)
 	}
 	if err := f[os.Args[1]](); err != nil {
@@ -30,6 +30,10 @@ func main() {
 func sha(b []byte) string { h := sha256.Sum256(b); return "sha256:" + hex.EncodeToString(h[:]) }
 
 func preparer() error {
+	d, err := os.ReadDir("/travail") // T7 : le volume d'un autre Workflow ne doit pas revenir
+	if err != nil || len(d) != 0 {
+		return fmt.Errorf("volume non vide ou illisible : %d entrées, %v", len(d), err)
+	}
 	return os.WriteFile("/travail/source", fmt.Appendf(nil, "%s\n%s\n", os.Getenv("DEPOT"), os.Getenv("COMMIT")), 0o644)
 }
 
@@ -37,6 +41,9 @@ func construire() error {
 	b, err := os.ReadFile("/travail/source")
 	if err != nil {
 		return err
+	}
+	if bytes.Contains(b, []byte("\ndeadbeef")) { // T6 : construction qui échoue
+		return fmt.Errorf("échec demandé")
 	}
 	return os.WriteFile("/travail/artefact", []byte(sha(b)+"\n"), 0o644)
 }
@@ -64,6 +71,9 @@ func publier() error {
 		return err
 	}
 	fmt.Println("publiée :", d)
+	if src, err := os.ReadFile("/travail/source"); err == nil && bytes.Contains(src, []byte("\n0bad")) { // T6 : digest jamais publié
+		d = sha([]byte("absent"))
+	}
 	return os.WriteFile("/dev/termination-log", []byte(d), 0o644)
 }
 
