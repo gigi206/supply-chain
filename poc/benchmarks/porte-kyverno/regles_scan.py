@@ -18,8 +18,12 @@ def jours(n):
     return f"duration('{n * 24}h')"
 
 
-# Date lisible par time.parse_rfc3339_ns : forme, date réelle (format du CEL de Kubernetes), années que Rego sait compter.
-DATE = r"^(1[7-9][0-9]{2}|2[01][0-9]{2}|22[0-5][0-9]|226[0-2])-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+# Date lisible : forme stricte de RFC 3339, date réelle (format du CEL de Kubernetes), années que Rego sait compter en entier.
+DATE = (r"^(167[89]|16[89][0-9]|1[7-9][0-9]{2}|2[01][0-9]{2}|22[0-5][0-9]|226[01])-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?"
+        r"(Z|[+-][0-9]{2}:[0-9]{2})$")
+# Ce que Go (donc Rego) lit en plus : heure à un chiffre, virgule, plus de neuf décimales, fuseau hors bornes, autres années. Rego
+# garde ces scans ; les ignorer ferait juger un scan plus ancien. Un tel énoncé fait donc refuser (durcissement voulu).
+LACHE = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{1,2}:[0-9]{2}:[0-9]{2}([.,][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
 
 
 def date(x):
@@ -32,20 +36,24 @@ def genre(parent, champ, t):
 
 VARIABLES = [
     ("horloge", "timestamp(object.horloge)"),
-    ("sha", "object.appelant.digest"),
-    # Énoncés recevables : du bon type, sujet égal au digest jugé, date lisible
-    ("recevables", "object.statements.filter(e, type(e) == map && has(e.predicateType) && e.predicateType == '" + TYPE + "'"
+    ("sha", f"{genre('object', 'appelant', 'map')} && {genre('object.appelant', 'digest', 'string')}"
+     " && object.appelant.digest.matches('^[0-9a-f]{64}$') ? object.appelant.digest : 'absent'"),
+    # Candidats : énoncés du bon type, sujet égal au digest jugé, date de scan au moins lâche
+    ("candidats", f"({genre('object', 'statements', 'list')} ? object.statements : []).filter(e, variables.sha != 'absent'"
+     " && type(e) == map && has(e.predicateType) && e.predicateType == '" + TYPE + "'"
      " && has(e.subject) && type(e.subject) == list && e.subject.exists(s, type(s) == map && has(s.digest) && type(s.digest) == map"
      " && has(s.digest.sha256) && s.digest.sha256 == variables.sha)"
-     f" && {genre('e', 'predicate', 'map')} && has(e.predicate.scannedAt) && {date('e.predicate.scannedAt')})"),
+     f" && {genre('e', 'predicate', 'map')} && {genre('e.predicate', 'scannedAt', 'string')} && e.predicate.scannedAt.matches('{LACHE}'))"),
+    ("recevables", f"variables.candidats.filter(e, {date('e.predicate.scannedAt')})"),
     ("retenus", "variables.recevables.filter(e, variables.recevables.all(x, timestamp(x.predicate.scannedAt) <= timestamp(e.predicate.scannedAt)))"
      ".map(e, e.predicate)"),
 ]
 
 
 def vulns(p):
-    """Vulnérabilités d'un prédicat, [] si ce n'est pas une liste (scan.forme le refuse)."""
-    return f"({genre(p, 'vulnerabilities', 'list')} ? {p}.vulnerabilities : [])"
+    """Vulnérabilités d'un prédicat : liste, ou valeurs d'un objet (que scan.forme refuse, mais que l'oracle parcourt)."""
+    return (f"({genre(p, 'vulnerabilities', 'list')} ? {p}.vulnerabilities"
+            f" : {genre(p, 'vulnerabilities', 'map')} ? {p}.vulnerabilities.map(c, {p}.vulnerabilities[c]) : [])")
 
 
 def vex_lisible(v):
@@ -61,12 +69,12 @@ VEX_VALIDE = (f"(has(v.vex) && type(v.vex) == map && has(v.vex.status) && v.vex.
               f" && variables.horloge - timestamp(v.vex.timestamp) <= {jours(SEUILS['vex_age_max_jours'])})")
 
 REGLES = {  # code : expression vraie si la règle est respectée
-    "scan.scan_present": "size(variables.recevables) > 0",
+    "scan.scan_present": "size(variables.recevables) > 0 && size(variables.recevables) == size(variables.candidats)",
     "scan.forme": f"variables.retenus.all(p, {genre('p', 'vulnerabilities', 'list')} && {genre('p', 'malicious', 'list')} && {BASE}"
                   f" && {vulns('p')}.all(v, {KEV_LISIBLE}) && {vulns('p')}.all(v, {vex_lisible('v')}))",
     "scan.scan_recent": f"variables.retenus.all(p, variables.horloge - timestamp(p.scannedAt) >= duration('-5m')"
                         f" && variables.horloge - timestamp(p.scannedAt) <= {jours(SEUILS['scan_age_max_jours'])})",
     "scan.base_recente": f"variables.retenus.all(p, !{BASE} || timestamp(p.scannedAt) - timestamp(p.scanner.db.built) <= {jours(SEUILS['base_age_max_jours'])})",
     "scan.kev_without_vex": f"variables.retenus.all(p, {vulns('p')}.all(v, !({KEV_LISIBLE} && v.kev) || {VEX_VALIDE}))",
-    "scan.malicious": f"variables.retenus.all(p, !{genre('p', 'malicious', 'list')} || size(p.malicious) == 0)",
+    "scan.malicious": f"variables.retenus.all(p, !({genre('p', 'malicious', 'list')} || {genre('p', 'malicious', 'map')}) || size(p.malicious) == 0)",
 }

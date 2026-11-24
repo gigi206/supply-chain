@@ -71,13 +71,23 @@ def ecrits():
          "deux_vulns_une_kev": entree(enonce(predicat(vulns=VULNS + KEV))), "kev_vex_et_kev_nue": entree(enonce(predicat(vulns=kev_vex({"status": "not_affected", "timestamp": "2026-11-01T00:00:00Z"}) + KEV))),
          "statements_absent": sans(entree(), "statements"), "statements_objet": {**entree(), "statements": {"a": enonce(PROPRE)}},
          "statements_null": {**entree(), "statements": None}, "enonce_texte": entree("texte", enonce(PROPRE)), "enonce_null": entree(None, enonce(predicat(vulns=KEV))),
-         "horloge_absente": sans(entree(enonce(PROPRE)), "horloge"), "horloge_illisible": entree(enonce(PROPRE), horloge="hier"),
-         "digest_absent": {**entree(enonce(PROPRE)), "appelant": {}}, "digest_vide": entree(enonce(PROPRE), digest="")}
+         "kev_sans_id": entree(enonce(predicat(vulns=[{"kev": True}]))), "digest_vide": entree(enonce(PROPRE), digest="")}
+    # Contrat de l'enveloppe : appelant et horloge n'existent pas chez l'oracle (digest à la racine, heure du système). Attendu : refus.
+    for n, v in VALEURS.items():
+        for k in ("appelant", "horloge"):
+            e = entree(enonce(PROPRE))
+            e[k] = copy.deepcopy(v)
+            c[f"contrat:{k}:{n}"] = sans(e, k) if n == "retire" else e
+        e = entree(enonce(PROPRE))
+        e["appelant"]["digest"] = copy.deepcopy(v)
+        c[f"contrat:appelant.digest:{n}"] = {**e, "appelant": {}} if n == "retire" else e
+    c["contrat:horloge:hier"] = entree(enonce(PROPRE), horloge="hier")
     # Dates aux bords
     for n, d in {"jour_impossible": "2026-02-30T00:00:00Z", "minuscules": "2026-11-09t20:40:09z", "sans_fuseau": "2026-11-09T20:40:09", "virgule": "2026-11-09T20:40:09,5Z",
                  "espace": "2026-11-09 20:40:09Z", "decalage": "2026-11-09T22:40:09+02:00", "an_9999": "9999-01-01T00:00:00Z", "an_2262_fin": "2262-12-31T00:00:00Z",
                  "an_2262_debut": "2262-01-01T00:00:00Z", "an_1600": "1600-01-01T00:00:00Z", "an_1690": "1690-01-01T00:00:00Z", "nano": "2026-11-09T20:40:09.999999999Z",
-                 "dix_decimales": "2026-11-09T20:40:09.9999999999Z", "seconde_60": "2026-11-09T20:40:60Z", "heure_24": "2026-11-09T24:00:00Z", "vide": "", "nombre": 12}.items():
+                 "dix_decimales": "2026-11-09T20:40:09.9999999999Z", "seconde_60": "2026-11-09T20:40:60Z", "heure_24": "2026-11-09T24:00:00Z", "vide": "", "nombre": 12,
+                 "heure_un_chiffre": "2026-11-09T9:40:09Z", "fuseau_hors_bornes": "2026-11-09T20:40:09+25:00", "an_1677": "1677-12-01T00:00:00Z", "an_2261": "2261-12-01T00:00:00Z"}.items():
         c[f"date_scan_{n}"] = entree(enonce({**PROPRE, "scannedAt": d}))
         c[f"date_scan_{n}_et_ancien_kev"] = entree(enonce({**PROPRE, "scannedAt": d}), enonce(predicat("2026-11-08T06:00:00Z", "2026-11-08T01:00:00Z", KEV)))
         c[f"date_scan_{n}_et_ancien_propre"] = entree(enonce({**predicat(vulns=KEV), "scannedAt": d}), enonce(predicat("2026-11-08T06:00:00Z", "2026-11-08T01:00:00Z")))
@@ -120,8 +130,8 @@ def cas(reels):
     ancien_kev = enonce(predicat("2026-11-08T06:00:00Z", "2026-11-08T01:00:00Z", KEV))
     ancien_propre = enonce(predicat("2026-11-08T06:00:00Z", "2026-11-08T01:00:00Z"))
     kev_nue = enonce(predicat(vulns=KEV, mal=["MAL-1"]))
-    for nom, e in abimes(entree(complet), "seul"):
-        c[nom] = e
+    for nom, e in abimes({"statements": [complet]}, "seul"):
+        c[nom] = {**entree(), **{"statements": None}, **e} if "statements" in e else sans(entree(), "statements")
     for nom, e in abimes(complet, "devant-ancien-propre"):     # un énoncé abîmé ne doit pas laisser passer ce que l'oracle refuse
         c[nom] = entree(e, ancien_propre)
     for nom, e in abimes(kev_nue, "kev-devant-ancien-propre"):

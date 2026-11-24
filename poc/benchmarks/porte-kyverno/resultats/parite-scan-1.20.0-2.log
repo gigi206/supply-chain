@@ -1,0 +1,57 @@
+# scan, Kyverno 1.20.0, 2026-11-24T21:49:45Z ; 1323 cas, oracle : 544 admis, 779 refusés
+AUTRES-CODES|date_base_an_1677|oracle ['scan.base_recente']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|date_scan_an_1600_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1677_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1677|oracle ['scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_kev|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_propre|oracle ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_fin_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_9999_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_dix_decimales_et_ancien_propre|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_heure_24_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_heure_un_chiffre_et_ancien_propre|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_jour_impossible_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_seconde_60_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_virgule_et_ancien_propre|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_vex_an_1677|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_2262_debut|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|kev-devant-ancien-propre:predicate/vulnerabilities/0/id:retire|oracle ['scan.malicious']|kyverno ['scan.kev_without_vex', 'scan.malicious']|erreurs []|
+ERREUR-FERMEE-ADMIS|date_scan_fuseau_hors_bornes_et_ancien_propre|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_recent']|
+ERREUR-FERMEE-REFUS|date_base_an_1690|oracle ['scan.base_recente']|kyverno []|erreurs ['scan.base_recente']|
+ERREUR-FERMEE-REFUS|date_base_fuseau_hors_bornes|oracle ['scan.forme']|kyverno []|erreurs ['scan.base_recente']|
+ERREUR-FERMEE-REFUS|date_scan_an_1690|oracle ['scan.scan_recent']|kyverno []|erreurs ['scan.base_recente', 'scan.scan_recent']|
+ERREUR-FERMEE-REFUS|date_scan_fuseau_hors_bornes_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_recent']|
+ERREUR-FERMEE-REFUS|date_scan_fuseau_hors_bornes|oracle ['scan.scan_present']|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_recent']|
+ERREUR-FERMEE-REFUS|date_vex_an_1690|oracle ['scan.kev_without_vex']|kyverno []|erreurs ['scan.kev_without_vex']|
+ERREUR-FERMEE-REFUS|date_vex_fuseau_hors_bornes|oracle ['scan.forme', 'scan.kev_without_vex']|kyverno []|erreurs ['scan.kev_without_vex']|
+PLUS-STRICT|date_base_an_2262_debut|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_dix_decimales|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_heure_un_chiffre|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_virgule|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_scan_an_1600_et_ancien_propre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_1677_et_ancien_propre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_2262_fin_et_ancien_propre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_9999_et_ancien_propre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales_et_ancien_kev|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_24_et_ancien_propre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_un_chiffre_et_ancien_kev|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_un_chiffre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_jour_impossible_et_ancien_propre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_seconde_60_et_ancien_propre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_virgule_et_ancien_kev|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_virgule|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_vex_dix_decimales|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_vex_heure_un_chiffre|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_vex_virgule|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|kev_sans_id|oracle []|kyverno ['scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|seul:statements:faux|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:nombre|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:null|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:retire|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:vrai|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_absent|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_null|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_objet|oracle []|kyverno ['scan.scan_present']|erreurs []|
+BILAN|AUTRES-CODES 18|CONTRAT-REFUSE 31|ERREUR-FERMEE-ADMIS 1|ERREUR-FERMEE-REFUS 7|IDENTIQUE 1237|PLUS-STRICT 29

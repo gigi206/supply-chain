@@ -1,0 +1,60 @@
+# scan, Kyverno 1.20.0, 2026-11-24T21:46:18Z ; 1304 cas, oracle : 538 admis, 766 refusés
+AUTRES-CODES|date_base_an_1690|oracle ['scan.base_recente']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|date_scan_an_1690|oracle ['scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_fin_et_ancien_kev|oracle ['scan.kev_without_vex']|kyverno ['scan.base_recente', 'scan.scan_recent']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_fin|oracle ['scan.scan_present']|kyverno ['scan.base_recente', 'scan.scan_recent']|erreurs []|
+AUTRES-CODES|date_vex_an_1690|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_2262_fin|oracle ['scan.forme', 'scan.kev_without_vex']|kyverno ['scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/malicious:objet1|oracle ['scan.forme', 'scan.malicious']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|devant-ancien-propre:predicate/malicious:objet1|oracle ['scan.forme', 'scan.malicious']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|kev-devant-ancien-propre:predicate/malicious:objet1|oracle ['scan.forme', 'scan.kev_without_vex', 'scan.malicious']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|kev-devant-ancien-propre:predicate/vulnerabilities/0/id:retire|oracle ['scan.malicious']|kyverno ['scan.kev_without_vex', 'scan.malicious']|erreurs []|
+AUTRES-CODES|malicious_objet|oracle ['scan.forme', 'scan.malicious']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|seul:statements/0/predicate/malicious:objet1|oracle ['scan.forme', 'scan.malicious']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|vulns_objet_kev|oracle ['scan.forme', 'scan.kev_without_vex']|kyverno ['scan.forme']|erreurs []|
+ERREUR-FERMEE-ADMIS|digest_absent|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|horloge_absente|oracle []|kyverno []|erreurs ['scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|horloge_illisible|oracle []|kyverno []|erreurs ['scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant/digest:retire|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:faux|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:liste1|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:liste|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:nombre|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:null|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:objet1|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:objet|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:retire|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:texte|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:appelant:vrai|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:faux|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:liste1|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:liste|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:null|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:objet1|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:objet|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:retire|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:texte|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:horloge:vrai|oracle []|kyverno []|erreurs ['scan.kev_without_vex', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:statements:faux|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:statements:nombre|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:statements:null|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:statements:retire|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|seul:statements:vrai|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|statements_absent|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-ADMIS|statements_null|oracle []|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+ERREUR-FERMEE-REFUS|seul:statements:texte|oracle ['scan.scan_present']|kyverno []|erreurs ['scan.base_recente', 'scan.forme', 'scan.kev_without_vex', 'scan.malicious', 'scan.scan_present', 'scan.scan_recent']|
+PERMISSIF|date_base_an_2262_fin|oracle ['scan.forme']|kyverno []|erreurs []|
+PERMISSIF|date_scan_dix_decimales_et_ancien_propre|oracle ['scan.kev_without_vex']|kyverno []|erreurs []|
+PERMISSIF|date_scan_virgule_et_ancien_propre|oracle ['scan.kev_without_vex']|kyverno []|erreurs []|
+PLUS-STRICT|date_base_dix_decimales|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_virgule|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_scan_an_2262_fin_et_ancien_propre|oracle []|kyverno ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales_et_ancien_kev|oracle []|kyverno ['scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_virgule_et_ancien_kev|oracle []|kyverno ['scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_scan_virgule|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_vex_dix_decimales|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_vex_virgule|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|seul:horloge:nombre|oracle []|kyverno ['scan.scan_recent']|erreurs []|
+PLUS-STRICT|statements_objet|oracle []|kyverno ['scan.scan_present']|erreurs []|
+BILAN|AUTRES-CODES 13|ERREUR-FERMEE-ADMIS 30|ERREUR-FERMEE-REFUS 1|IDENTIQUE 1246|PERMISSIF 3|PLUS-STRICT 11

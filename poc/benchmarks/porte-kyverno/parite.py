@@ -62,13 +62,15 @@ def main():
     classes, lignes = collections.Counter(), []
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         for n, viol, err, panne in ex.map(un, cas):
-            if n not in o:
+            if n.startswith("contrat:"):
+                c, oc = "CONTRAT-REFUSE" if viol or err or panne else "CONTRAT-ADMIS", None
+            elif n not in o:
                 c, oc = "SANS-ORACLE" if viol or err or panne else "SANS-ORACLE-ADMIS", None
             else:
                 oc = o[n]
                 c = classer(oc, viol, err, panne)
             classes[c] += 1
-            if c != "IDENTIQUE" or "detail" in sys.argv:
+            if c not in ("IDENTIQUE", "CONTRAT-REFUSE") or "detail" in sys.argv:
                 lignes.append(f"{c}|{n}|oracle {sorted(oc) if oc is not None else 'aucun'}|kyverno {sorted(viol)}|erreurs {sorted(err)}|{panne[:160]}")
     h = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
     print(f"# {quoi}, Kyverno {v}, {h} ; {len(cas)} cas, oracle : {sum(1 for x in o.values() if not x)} admis, {sum(1 for x in o.values() if x)} refusés")
