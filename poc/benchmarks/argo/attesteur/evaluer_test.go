@@ -283,6 +283,9 @@ func TestRefus(t *testing.T) {
 		}},
 		{"statut de wait absent", "pod-etat", func(k *cas) { k.pods[1].Status.ContainerStatuses[1].Name = "autre" }},
 		{"statut de main absent", "pod-etat", func(k *cas) { k.pods[1].Status.ContainerStatuses = k.pods[1].Status.ContainerStatuses[1:] }},
+		{"imageID d'un autre digest", "pod-image", func(k *cas) {
+			k.pods[1].Status.ContainerStatuses[0].ImageID = "registre.banc/outils@sha256:" + strings.Repeat("3", 64)
+		}},
 		{"imageID sans digest", "pod-etat", func(k *cas) { k.pods[1].Status.ContainerStatuses[0].ImageID = "outils:latest" }},
 		// T4, après coup : ce qu'un contournement de Strict laisserait sur le pod
 		{"autre compte", "pod-compte", func(k *cas) { k.pods[1].Spec.ServiceAccountName = "argo" }},

@@ -393,6 +393,10 @@ func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, 
 	if len(vus) != 2 || !vus["wait"] || !reImageID.MatchString(img) {
 		return nil, "", refus("pod-etat", "%s : statuts incomplets ou image sans digest", n)
 	}
+	// Le digest tiré par le nœud est celui du gabarit (à confirmer en kind sur une image multi-architecture).
+	if img[strings.Index(img, "@"):] != main.Image[strings.Index(main.Image, "@"):] {
+		return nil, "", refus("pod-image", "%s : tirée %s, gabarit %s", n, img, main.Image)
+	}
 	return &preuvePod{etape, n, p.Metadata.UID, s.NodeName, s.RuntimeClassName, main.Image, img}, msg, nil
 }
 

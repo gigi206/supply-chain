@@ -1,0 +1,251 @@
+# Banc Argo (kind) : contrôleur d'Argo Workflows v4.1.6, hors de l'espace de build, sans argo-server. Écrit à sec le
+# 24/11/2026, jamais appliqué. Les huit CRD viennent de namespace-install.yaml (release), dont rien d'autre n'est repris.
+# - contrôleur dans l'espace argo, qui ne gère que builds (--namespaced --managed-namespace, options lues dans
+#   cmd/workflow-controller/main.go) ;
+# - templateReferencing Secure, sans workflowDefaults (PR10), sans dépôt d'artefacts, sans base d'archive ;
+# - droits : ceux de argo-role (release) moins pods/exec, cronworkflows, workflowtasksets et workflowartifactgctasks en
+#   écriture, création de Workflows, ServiceAccounts en liste et Secrets. Un droit manquant se verra au premier Workflow.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argo
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: builds
+  labels:
+    pod-security.kubernetes.io/enforce: baseline   # restricted : à essayer en kind (contextes d'init et de wait)
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: declencheurs
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: argo
+  namespace: argo
+---
+# Compte des étapes : pod.spec.serviceAccountName, jamais monté d'office. L'exécuteur (wait, init) reçoit un jeton projeté.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: build
+  namespace: builds
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: declencheur
+  namespace: declencheurs
+automountServiceAccountToken: false
+---
+# T1b : tout ce que donne un jeton d'exécuteur volé. Minimum de la documentation (workflow-rbac).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: executeur
+  namespace: builds
+rules:
+- apiGroups: [argoproj.io]
+  resources: [workflowtaskresults]
+  verbs: [create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: executeur
+  namespace: builds
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: executeur
+subjects:
+- kind: ServiceAccount
+  name: build
+  namespace: builds
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: declencheur
+  namespace: builds
+rules:
+- apiGroups: [argoproj.io]
+  resources: [workflows]
+  verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: declencheur
+  namespace: builds
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: declencheur
+subjects:
+- kind: ServiceAccount
+  name: declencheur
+  namespace: declencheurs
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argo-controleur
+  namespace: builds
+rules:
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [create, get, list, watch, update, patch, delete]
+- apiGroups: [""]
+  resources: [configmaps]
+  verbs: [get, list, watch]
+- apiGroups: [""]
+  resources: [persistentvolumeclaims, persistentvolumeclaims/finalizers]
+  verbs: [create, get, update, delete]
+- apiGroups: [""]
+  resources: [serviceaccounts]
+  verbs: [get]
+- apiGroups: [""]
+  resources: [events]
+  verbs: [create, patch]
+- apiGroups: [argoproj.io]
+  resources: [workflows, workflows/finalizers]
+  verbs: [get, list, watch, update, patch, delete]
+- apiGroups: [argoproj.io]
+  resources: [workflowtemplates, workflowtasksets, workflowartifactgctasks, cronworkflows]
+  verbs: [get, list, watch]
+- apiGroups: [argoproj.io]
+  resources: [workflowtaskresults]
+  verbs: [list, watch, deletecollection]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argo-controleur
+  namespace: builds
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: argo-controleur
+subjects:
+- kind: ServiceAccount
+  name: argo
+  namespace: argo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argo-controleur
+  namespace: argo
+rules:
+- apiGroups: [coordination.k8s.io]
+  resources: [leases]
+  verbs: [create, get, update]
+- apiGroups: [""]
+  resources: [configmaps]
+  verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argo-controleur
+  namespace: argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: argo-controleur
+subjects:
+- kind: ServiceAccount
+  name: argo
+  namespace: argo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workflow-controller-configmap
+  namespace: argo
+data:
+  workflowRestrictions: |
+    templateReferencing: Secure
+  executor: |
+    securityContext:
+      allowPrivilegeEscalation: false
+      runAsNonRoot: true
+      capabilities:
+        drop: [ALL]
+      seccompProfile:
+        type: RuntimeDefault
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workflow-controller
+  namespace: argo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workflow-controller
+  template:
+    metadata:
+      labels:
+        app: workflow-controller
+    spec:
+      serviceAccountName: argo
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: workflow-controller
+        image: quay.io/argoproj/workflow-controller@sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
+        command: [workflow-controller]
+        args:
+        - --namespaced
+        - --managed-namespace=builds
+        - --configmap=workflow-controller-configmap
+        - --executor-image=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+        env:
+        - name: LEADER_ELECTION_IDENTITY
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+---
+# Aucun service dans builds. Sortie : registre et API (l'exécuteur écrit son résultat par l'API, donc le pod de construction
+# ne peut pas être sans aucune sortie, à la différence de la 08). Adresses à remplir au banc.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: builds
+  namespace: builds
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+  - to:
+    - ipBlock:
+        cidr: "@API@/32"
+    ports:
+    - {protocol: TCP, port: 6443}
+  - to:
+    - ipBlock:
+        cidr: "@REGISTRE@/32"
+    ports:
+    - {protocol: TCP, port: 5055}

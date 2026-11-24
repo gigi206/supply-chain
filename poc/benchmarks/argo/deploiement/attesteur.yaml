@@ -1,0 +1,146 @@
+# Banc Argo (kind) : attesteur, hors de l'espace de build. Écrit à sec le 24/11/2026, jamais appliqué.
+# Il lit (get, list) trois types dans builds et n'écrit rien dans l'API. Deux jetons projetés : l'API, et OpenBao (audience
+# propre, 10 min). @IMAGE@ : binaire statique sur base vide, construit localement et chargé par kind ; @BAO@, @REGISTRE@ : au banc.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: attesteur
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: attesteur
+  namespace: attesteur
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: attesteur
+  namespace: builds
+rules:
+- apiGroups: [argoproj.io]
+  resources: [workflows]
+  verbs: [list]
+- apiGroups: [argoproj.io]
+  resources: [workflowtemplates]
+  verbs: [get]
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: attesteur
+  namespace: builds
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: attesteur
+subjects:
+- kind: ServiceAccount
+  name: attesteur
+  namespace: attesteur
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: attesteur
+  namespace: attesteur
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: attesteur
+  template:
+    metadata:
+      labels:
+        app: attesteur
+    spec:
+      serviceAccountName: attesteur
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: attesteur
+        image: "@IMAGE@"
+        imagePullPolicy: Never
+        args:
+        - boucle
+        - -config=/etc/attesteur/config.json
+        - -cle=/etc/attesteur/cle.pub
+        - -api-ca=/var/run/api/ca.crt
+        - -api-jeton=/var/run/api/token
+        - -bao=@BAO@
+        - -bao-ca=/etc/attesteur/bao-ca.crt
+        - -bao-jwt=/var/run/openbao/token
+        - -registre-http
+        resources:
+          requests:
+            cpu: 20m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+        - {name: config, mountPath: /etc/attesteur, readOnly: true}
+        - {name: api, mountPath: /var/run/api, readOnly: true}
+        - {name: openbao, mountPath: /var/run/openbao, readOnly: true}
+      volumes:
+      - name: config
+        configMap:
+          name: attesteur
+      - name: api
+        projected:
+          defaultMode: 0440
+          sources:
+          - serviceAccountToken: {path: token, expirationSeconds: 3600}
+          - configMap:
+              name: kube-root-ca.crt
+              items:
+              - {key: ca.crt, path: ca.crt}
+      - name: openbao
+        projected:
+          defaultMode: 0440
+          sources:
+          - serviceAccountToken: {path: token, audience: openbao, expirationSeconds: 600}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: attesteur
+  namespace: attesteur
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+  - to:
+    - ipBlock:
+        cidr: "@API@/32"
+    ports:
+    - {protocol: TCP, port: 6443}
+  - to:
+    - ipBlock:
+        cidr: "@REGISTRE@/32"
+    ports:
+    - {protocol: TCP, port: 5055}
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: openbao
+    ports:
+    - {protocol: TCP, port: 8200}

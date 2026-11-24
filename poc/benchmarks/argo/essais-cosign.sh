@@ -85,7 +85,7 @@ M=$(jq -r '.modeles["banc-v1"].specSha256' "$T/e/config.json")
 pol() { # constructeur type dépôt commit modèle : politique rendue
   sed -e "s|@CONSTRUCTEUR@|$1|; s|@TYPE@|$2|; s|@DEPOT@|$3|; s|@COMMIT@|$4|; s|@MODELE@|$5|" verification/politique.rego > "$T/pol.rego"
 }
-vp() { verdict "$K" verify-attestation --key "$T/cle.pub" --new-bundle-format --insecure-ignore-tlog --allow-http-registry --type $P --policy "$T/pol.rego" "$A"; }
+vp() { verdict "$K" verify-attestation --key "$T/cle.pub" --new-bundle-format --insecure-ignore-tlog --allow-http-registry --type $P --policy "$T/pol.rego" "${1:-$A}"; }
 BI=https://supply-chain.example/builders/argo-attesteur@v1 BT=https://supply-chain.example/buildtypes/argo-workflow/v1
 DP=https://forgejo.poc.test/workspace/sample-app.git CM=6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 pol $BI $BT $DP $CM "$M"; dire accepté "$(vp)" "politique, attentes justes"; motif
@@ -94,6 +94,27 @@ pol $BI https://supply-chain.example/buildtypes/autre/v1 $DP $CM "$M"; dire refu
 pol $BI $BT https://forgejo.poc.test/workspace/autre.git $CM "$M"; dire refusé "$(vp)" "politique, autre dépôt"
 pol $BI $BT $DP "$(printf '0%.0s' $(seq 40))" "$M"; dire refusé "$(vp)" "politique, autre commit"
 pol $BI $BT $DP $CM "$(printf '0%.0s' $(seq 64))"; dire refusé "$(vp)" "politique, autre modèle"
+echo "## PR12 : deux provenances de notre clé sur le même digest, une conforme et une d'un autre commit"
+pol $BI $BT $DP $CM "$M"
+dire 2 "$(refs "$(cat "$T/image-c1")")" "référents de c1 (conforme puis autre commit)"
+dire refusé "$(vp "$(cat "$T/image-c1")")" "PR12 c1, politique"; motif
+dire 2 "$(refs "$(cat "$T/image-c2")")" "référents de c2 (autre commit puis conforme)"
+dire refusé "$(vp "$(cat "$T/image-c2")")" "PR12 c2, politique"; motif
+echo "## PR13 : énoncé de signature, l'attesteur face à cosign sign"
+export COSIGN_PASSWORD=
+(cd "$T" && "$K" import-key-pair --key k.pem --output-key-prefix cs > sortie 2>&1 && "$K" signing-config create --out vide.json >> sortie 2>&1)
+Q=$(cat "$T/image-d")
+dire accepté "$(verdict "$K" sign --key "$T/cs.key" --signing-config "$T/vide.json" --new-bundle-format --allow-http-registry --yes "$Q")" "cosign sign"; motif
+charge() { # référence : énoncé du referrer de type signature
+  local h=http://127.0.0.1:5055/v2/builds/banc m l
+  m=$(curl -sf "$h/referrers/${1#*@}" | jq -r '[.manifests[] | select(.annotations["dev.sigstore.bundle.predicateType"] == "https://sigstore.dev/cosign/sign/v1")][0].digest')
+  l=$(curl -sf "$h/manifests/$m" -H 'Accept: application/vnd.oci.image.manifest.v1+json' | jq -r '.layers[0].digest')
+  curl -sf "$h/blobs/$l" | jq -r '.dsseEnvelope.payload | @base64d'
+}
+forme() { jq -c '{_type, predicateType, predicate, sujets: (.subject | length), cles_du_sujet: (.subject[0] | keys), cles_du_digest: (.subject[0].digest | keys), cles: keys}'; }
+echo "     cosign    : $(charge "$Q")"
+echo "     attesteur : $(charge "$A")"
+dire "$(charge "$Q" | forme)" "$(charge "$A" | forme)" "PR13 forme de l'énoncé"
 date -u +%Y-%m-%dT%H:%M:%SZ
 echo "cas conformes : $ok ; écarts : $ko"
 [ "$ko" = 0 ]

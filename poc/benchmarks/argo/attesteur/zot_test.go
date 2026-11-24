@@ -39,7 +39,7 @@ func TestZot(t *testing.T) {
 		}
 		return d
 	}
-	a, b := pousser("a"), pousser("b")
+	a, b, c1, c2, d := pousser("a"), pousser("b"), pousser("c1"), pousser("c2"), pousser("d")
 	fin := func(d string) { m.k.pods[2].Status.ContainerStatuses[0].State.Terminated.Message = d }
 
 	fin(a)
@@ -66,6 +66,38 @@ func TestZot(t *testing.T) {
 	if _, err := m.a.r.Publier(ctx, depot, img, typeProvenance, m.k.wf.Status.FinishedAt, bd); err != nil {
 		t.Fatal(err)
 	}
+	// PR12 : deux provenances de notre clé sur le même digest, l'une d'un autre commit, dans les deux ordres.
+	provenance := func(digest, commit string) {
+		x := base(t)
+		x.c = m.k.c
+		x.pods[2].Status.ContainerStatuses[0].State.Terminated.Message = digest
+		for _, s := range []map[string]any{x.wf.Spec, x.wf.Status.Stocke} {
+			s["arguments"].(map[string]any)["parameters"].([]any)[1].(map[string]any)["value"] = commit
+		}
+		x.main(0).Env[1].Value = commit
+		k, err := Evaluer(x.c, x.wf, x.md, x.pods)
+		if err != nil {
+			t.Fatal(err)
+		}
+		charge, _ := json.Marshal(k.Provenance)
+		sig, _ := m.cl.Signer(ctx, pae(charge))
+		bd, err := assembler(&m.cl.k.PublicKey, charge, sig)
+		if err != nil {
+			t.Fatal(err)
+		}
+		img, err := m.a.r.Image(ctx, depot, digest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := m.a.r.Publier(ctx, depot, img, typeProvenance, x.wf.Status.FinishedAt, bd); err != nil {
+			t.Fatal(err)
+		}
+	}
+	autre := strings.Repeat("0", 40)
+	provenance(c1, comV)
+	provenance(c1, autre)
+	provenance(c2, autre)
+	provenance(c2, comV)
 	der, _ := x509.MarshalPKIXPublicKey(&m.cl.k.PublicKey)
 	ecrire := func(n string, c []byte) {
 		if err := os.WriteFile(dir+"/"+n, c, 0o600); err != nil {
@@ -75,6 +107,9 @@ func TestZot(t *testing.T) {
 	ecrire("cle.pub", pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der}))
 	ecrire("image-a", []byte(depot+"@"+a))
 	ecrire("image-b", []byte(depot+"@"+b))
+	ecrire("image-c1", []byte(depot+"@"+c1))
+	ecrire("image-c2", []byte(depot+"@"+c2))
+	ecrire("image-d", []byte(depot+"@"+d))
 	ecrire("provenance-b.bundle", bd)
 	ecrire("digest-b", []byte(strings.TrimPrefix(b, "sha256:")))
 }
