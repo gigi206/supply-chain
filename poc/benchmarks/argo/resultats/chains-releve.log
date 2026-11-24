@@ -106,3 +106,17 @@ base GitHub, chains : 0
 base GitHub, pipeline : 8
 == occurrence unique
 poc/bricks/07a-sbom-grype/plateforme.sh:1664:    finally: s.close()'
+== annotations.go au tag v0.30.0, reprises, 2026-11-24T20:58:45Z
+33:	ChainsAnnotation             = ChainsAnnotationPrefix + "signed"
+36:	MaxRetries                   = 3
+63:	return val == "true" || val == "failed"
+88:func MarkFailed(ctx context.Context, obj objects.TektonObject, ps versioned.Interface, annotations map[string]string) error {
+89:	return AddAnnotations(ctx, obj, ps, mergeAnnotations(annotations, ChainsAnnotation, "failed"))
+92:func RetryAvailable(obj objects.TektonObject) bool {
+101:	return val < MaxRetries
+158:func HandleRetry(ctx context.Context, obj objects.TektonObject, ps versioned.Interface, annotationsMap map[string]string) error {
+159:	if RetryAvailable(obj) {
+162:	return MarkFailed(ctx, obj, ps, annotationsMap)
+== message du commit b1c0af9
+b1c0af9a9a9a3527abc4b1b2ed29f4ed0b91879a	2026-08-13T12:00:13Z	fix(signing): aggregate no-signer-configured errors into MarkSigned decision (#1834)
+== lecture d'un pod par Chains v0.30.0 : non rejouée (sources supprimées) ; v0.29.9 seulement

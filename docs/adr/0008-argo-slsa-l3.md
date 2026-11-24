@@ -27,7 +27,7 @@ Le banc répond à « est-ce possible ? », pas à « est-ce mieux que Chains ? 
 | Objet supprimé trop tôt | Aucun finaliseur : supprimé avant jugement, jamais attesté | Finaliseurs sur TaskRun et PipelineRun | **Chains** |
 | Pod de construction | Jeton d'exécuteur, sortie vers l'API | Ni jeton, ni sortie | **Tekton et Chains** |
 | Preuves | Un banc kind, un build trivial, une exécution par attaque ; deux défauts de sécurité et un refus à tort trouvés en un jour | 8 tests tenus sous Kata (J8, 02/11), rejoués sur RKE2 le 23/11 ([journal](../../poc/bricks/08-trust-plane/resultats/rejeu-un-trait-1.log), dont le seul KO de cette partie porte sur les droits des contrôleurs, pas sur un des 8 tests) | **Chains** |
-| Relecture | Un relecteur, plus un vérificateur à écrire (D7) | Communauté ; 0 avis de sécurité publié (relevé le 24/11) | **Chains** |
+| Relecture | Un relecteur, plus un vérificateur à écrire (D7) | Communauté. Aucun avis de sécurité publié (relevé le 24/11, avec témoins), ce qui n'est pas un gage : l'échec ouvert d'O4 a été corrigé sans avis | **Chains** |
 | Couplage | Forme interne des pods d'Argo, à rejouer à chaque version | Suit Tekton, maintenu par la même communauté | **Chains** |
 | Couverture | Une image par exécution | Images, rpm, deb, fermetures, en service | **Chains** |
 
@@ -111,7 +111,7 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 
 | # | Question | Options |
 |---|---|---|
-| D1 | Direction | (a) poursuivre **l'évaluation** jusqu'au jalon 2, sans adopter ; (b) repli hybride : Argo orchestre hors de la chaîne de confiance, Tekton et Chains construisent ; (c) rester sur Tekton, et évaluer Chains v0.30.0. **Pas de recommandation d'adoption** (corrigé le 24/11) : le choix dépend du motif. Puissance : (b). Red Hat : (a), au prix d'une racine de confiance maison et sans effet avant le jalon 8. Ni l'un ni l'autre : (c). Question préalable : **quelles fonctions d'Argo veut-on dans les builds de confiance ?** |
+| D1 | Direction | (a) poursuivre **l'évaluation** jusqu'au jalon 2, sans adopter ; (b) repli hybride, **non conçu et non mesuré** : Argo orchestre hors de la chaîne de confiance, Tekton et Chains construisent ; (c) rester sur Tekton, et évaluer Chains v0.30.0. **Pas de recommandation d'adoption** (corrigé le 24/11) : le choix dépend du motif. Red Hat : (a), au prix d'une racine de confiance maison et sans effet avant le jalon 8. Puissance : cela dépend de ce qui manque dans Tekton (question posée au propriétaire). Déjà dans Tekton mais pas utilisé : (c). Structure fixe dans Argo : (a), attesteur étendu. Dépend des sorties d'étapes ou d'`argo-server` : hors de la chaîne de confiance, donc (b). |
 | D2 | Où | **(a) coexistence dans le cluster en service** (recommandé : pas assez de mémoire pour un second cluster ; prix : les modifications ci-dessus, et un partage du cluster avec l'autre session) ; (b) rejeu de zéro avec Argo seul |
 | D3 | Admission | **(a) règles natives pour L3, Kyverno pour le reste** (recommandé : jugées telles quelles par l'API server, sans webhook ; prix : un second mécanisme, des refus à suivre par l'audit) ; (b) tout en Kyverno |
 | D8 | Replay (10) | **(a) gardé et adapté** (recommandé : seule parade à l'administrateur) ; (b) en pause |
