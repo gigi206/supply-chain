@@ -223,3 +223,24 @@ De même, une tâche **en échec** sans cette étiquette est admise, et `build_s
 - Passage 2 ([journal](resultats/souplesse-image-2.log)) : **114 paires identiques sur 117, 3 plus strictes, 0 plus permissive** ; les 6 collections sont égales aux annotations. Les trois : `ec` réussit quand tous les constats sont exclus par leur terme, ou quand seule une règle non portée reste ; l'enveloppe échoue (« aucune règle jugée »).
 
 **I7 : tenue aux trois écarts près, plus stricts.** Les scores de précision, repris de mémoire, sont confirmés sur collections, paquets, règles et termes.
+
+### Provenances réelles deb et rpm (24/11/2026, 23:41 UTC, [journal](resultats/debrpm-1.log))
+
+[`debrpm.py`](debrpm.py), hors réseau, lecture seule des copies de la brique 05 :
+
+- **deb, 8 énoncés réels** : identique à l'oracle (`porte.fermeture_plateforme` seul, les fermetures n'étant pas jointes). La forme admet cette voie.
+- **rpm** : TaskRuns réels, mais squelette de banc (ni `runSpec`, ni `builder.id` du service), donc refusé par la forme. Squelette remis à la forme du service : identique à l'oracle (admis). `kata_retire` y est admis des deux côtés : dette déjà inscrite, la porte ne connaît pas `construire-rpm`.
+- **Fermeture rpm de banc** : refusée des deux côtés, ici par la forme ; cause non cherchée.
+- **Aucun verdict réel rejoué sur toutes ses enveloppes exactes** : 0 sur 6 pour 3a7ca1b1, 4 sur 6 (ou 8) pour f5e6bcb0.
+
+### Relecture du conseiller (24/11/2026) : ce qui manque pour écrire « jalon 2 tenu »
+
+1. **Écarts à classer par motif** : le passage complet compare 3337 cas, mais ses quelque 2000 écarts ne sont rangés que par classe. Reprendre `ECARTS` de `cas_scan.py` ; les 540 refus de forme que l'oracle admet d'abord, car un faux refus s'y cacherait.
+2. **Jalon 1 à rejouer** : `generer.py` (partagé) et `main.go` ont changé depuis (parité du scan, souplesse, mutations). `entree.go` n'a aucune mutation.
+3. **`image.forme` n'est pas plus strict que le schéma de `ec` partout** : `builder.id` vide est refusé par le schéma, ici par une autre règle. L'oracle du schéma est la bibliothèque d'OPA, pas le validateur d'`ec`.
+4. **Verdict trompeur quand la forme refuse** : les autres règles rendent une liste vide et sont rangées en `succes` sans avoir été jugées. À corriger avant tout usage (exigence d'audit du propriétaire).
+5. **Hors jalon 2, mais à reprendre** : `horodatage.sh` lit les signatures dans `ec.json` ; sans `ec`, l'enveloppe devra les fournir.
+
+**En cours au moment d'écrire** : passage complet en 1.19.2, puis environ 170 mutations des règles d'image.
+
+**Questions au propriétaire, ajoutées** : un réglage peut-il exclure `porte.construction_kata`, `porte.fermeture_plateforme` ou `trusted_task.trusted` ? Aujourd'hui, rien ne l'interdit dans l'enveloppe, comme chez Conforma.
