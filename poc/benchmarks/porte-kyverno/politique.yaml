@@ -1,0 +1,29 @@
+# Sonde : ValidatingPolicy en mode JSON. L'entrée est écrite par un vérificateur (cosign, hors de la sonde) : digest jugé, nombre
+# de signatures d'image vérifiées, et tous les énoncés vérifiés. Une seule provenance doit satisfaire toutes les règles.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: porte-sonde
+spec:
+  evaluation:
+    mode: JSON
+  variables:
+    - name: sha
+      expression: "object.digest.split(':')[1]"
+    - name: conformes
+      expression: >-
+        object.enonces.filter(e,
+          e.?predicateType.orValue('') == 'https://slsa.dev/provenance/v1'
+          && e.?subject.orValue([]).exists(s, s.?digest.?sha256.orValue('') == variables.sha)
+          && e.?predicate.?runDetails.?builder.?id.orValue('') == 'https://supply-chain.example/builders/tekton-chains@v1'
+          && e.?predicate.?buildDefinition.?externalParameters.?runSpec.?pipelineRef.hasValue()
+          && e.?predicate.?buildDefinition.?resolvedDependencies.orValue([]).exists(d,
+               d.?uri.orValue('') == 'git+https://forgejo/app.git' && d.?digest.?gitCommit.orValue('') == 'c0ffee')
+          && size(e.?predicate.?buildDefinition.?resolvedDependencies.orValue([]).filter(d, d.?name.orValue('') == 'pipelineTask')) > 0
+          && e.?predicate.?buildDefinition.?resolvedDependencies.orValue([]).filter(d, d.?name.orValue('') == 'pipelineTask').all(d,
+               json.unmarshal(string(base64.decode(d.content))).spec.taskRef.bundle in ['zot/tekton/tasks/construire@sha256:aaaa']))
+  validations:
+    - expression: "object.signatures > 0"
+      message: "aucune signature d'image"
+    - expression: "size(variables.conformes) > 0"
+      message: "aucune provenance ne satisfait toutes les règles"
