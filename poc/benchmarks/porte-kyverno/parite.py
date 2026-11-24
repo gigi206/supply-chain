@@ -78,7 +78,7 @@ def main():
         finally:
             f.unlink()
 
-    classes, lignes = collections.Counter(), []
+    classes, lignes, ecarts = collections.Counter(), [], {}
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for n, viol, err, panne in ex.map(un, cas):
             if n.startswith("contrat:"):
@@ -91,12 +91,24 @@ def main():
             x = "" if c in ("IDENTIQUE", "CONTRAT-REFUSE") else k.raison(n, c)
             if x is None:
                 c = "KO " + c
+            if x:
+                ecarts[n] = [c, sorted(viol), sorted(oc)]
             classes[c] += 1
             if x != "" or "detail" in sys.argv:
                 lignes.append(f"{c}|{n}|{x}|oracle {sorted(oc) if oc is not None else 'aucun'}|kyverno {sorted(viol)}|erreurs {sorted(err)}|{panne[:160]}")
     h = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
     print(f"# {quoi}, Kyverno {v}, {h} ; {len(cas)} cas, oracle : {sum(1 for x in o.values() if not x)} admis, {sum(1 for x in o.values() if x)} refusés")
     print("\n".join(sorted(lignes)))
+    # Écarts figés : même nom, même classe, mêmes codes. Les motifs disent la raison, le fichier empêche la dérive.
+    fige = ICI / f"ecarts-{quoi}.json"
+    if "figer" in sys.argv:
+        fige.write_text(json.dumps(ecarts, indent=0, sort_keys=True, ensure_ascii=False) + "\n")
+    else:
+        ref = json.loads(fige.read_text())
+        for n in sorted(set(ecarts) | (set(ref) & set(cas))):
+            if ecarts.get(n) != ref.get(n):
+                classes["KO DERIVE"] += 1
+                print(f"KO DERIVE|{n}|figé {ref.get(n)}|obtenu {ecarts.get(n)}")
     print("BILAN|" + "|".join(f"{a} {b}" for a, b in sorted(classes.items())))
     sys.exit(any(a.startswith("KO") for a in classes))
 

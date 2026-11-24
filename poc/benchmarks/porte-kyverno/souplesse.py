@@ -73,6 +73,8 @@ def comparer(nom, attendu, obtenu):
         bon = isinstance(obtenu, str) and "aucune règle jugée" in obtenu          # les deux échouent : rien n'est jugé
     else:
         bon = not isinstance(attendu, str) and not isinstance(obtenu, str) and attendu == obtenu[:3]
+    if nom.startswith("volatileConfig à l'échéance"):   # écart attendu : à l'instant exact, ec exempte encore, l'enveloppe non
+        bon = not bon and obtenu[0] - attendu[0] == {nom.rsplit(" ", 1)[1]}
     ok, ko = ok + bon, ko + (not bon)
     if not bon or "detail" in sys.argv:
         print(f"{'OK  ' if bon else 'KO  '}{nom}\n     ec    {attendu}\n     porte {obtenu}")
@@ -96,7 +98,8 @@ for nom, deb, fin, h in (("pendant", 1, 30, 10), ("avant", 20, 30, 10), ("après
         # L'horloge avancée rend le scan plus vieux pour porte seulement (ec garde l'heure du système) : mêmes codes ici, déjà en violation
         comparer(f"volatileConfig {nom}, {valeur}", o, p)
 print("volatileConfig :", ok - o1, "identiques,", ko - k1, "écarts")
-for valeur in ("scan", "scan.*", "*", "scan.forme", "scan.scan_present", "@scan", "scan.forme:x"):     # avec la garde : réglages refusés, jamais admis
+for valeur in ("scan", "scan.*", "*", "scan.forme", "scan.scan_present", "@scan", "scan.forme:x",
+               "scan.kev_without_vex", "scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q", "scan.malicious", "scan.malicious:MAL-1"):     # avec la garde : réglages refusés, jamais admis
     for genre in ({"exceptions": [{"valeur": valeur, **DEPOT, "jusquA": iso(maintenant + J), "motif": "essai", "reference": "essai"}]},
                   {"exclure": m([valeur])}, {"adoucir": [{"valeur": valeur, "jusquA": iso(maintenant + J), "motif": "essai"}]}):
         p = porte(genre, None, "gardees")

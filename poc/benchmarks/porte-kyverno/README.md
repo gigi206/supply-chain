@@ -115,12 +115,20 @@ Garde des règles intouchables : 21 réglages sur 21 refusés (exclure, exempter
 
 Le service n'utilise aujourd'hui ni `exclude`, ni `volatileConfig`, ni `effective_on` (recherche dans les briques).
 
-**Mutations.** Enveloppe : 41 vues sur 54 au premier passage ([journal](resultats/mutations-1.log), 10 nulles qui ne compilaient pas, 3 survivantes), tests complétés, puis **54 sur 54** ([journal](resultats/mutations-3.log) ; passage 2 à 52 : [journal](resultats/mutations-2.log)). Règles du scan : **33 vues sur 35**, 0 nulle, témoin passé ; les deux survivantes (forme du digest jugé) sont doublées par le contrat de l'enveloppe, gardées en défense. Liste choisie à la main.
+**Mutations.** Enveloppe : 41 vues sur 54 au premier passage ([journal](resultats/mutations-1.log), 10 nulles qui ne compilaient pas, 3 survivantes), tests complétés, puis **54 sur 54** ([journal](resultats/mutations-3.log) ; passage 2 à 52 : [journal](resultats/mutations-2.log)). Règles du scan (échantillon de 307 cas, 1.20.0 seule) : **33 vues sur 35**, 0 nulle, témoin passé ; les deux survivantes (forme du digest jugé) sont doublées par le contrat de l'enveloppe, gardées en défense. Liste choisie à la main.
 
 ## État au 24/11/2026
 
-- **Jalon 1 (scan) et 1b (souplesse) : tenus**, avec les écarts prédits et classés ci-dessus. Local, hors réseau, CLI 1.20.0 et 1.19.2.
+- **Jalon 1 (scan) : tenu**, avec les écarts prédits, classés et figés ([`ecarts-scan.json`](ecarts-scan.json)). **Jalon 1b : mesuré sur le scan seulement.** Local, hors réseau, CLI 1.20.0 et 1.19.2.
 - **Reste** : jalon 2 (les 35 codes du jugement des images ; tableau porté, tenu par cosign ou sans objet à écrire d'abord), jalon 3 (bout en bout sur un Zot local, vraies signatures), puis un pod. **« Remplaçant prêt » n'est pas écrit.**
-- **Au propriétaire** : quelle provenance juger (trois règles) ; liste des règles intouchables ; la décision C reste ce qu'elle est.
+- **Au propriétaire** : une KEV peut-elle être exemptée par réglage, hors VEX (recommandé : non, posé ainsi) ; durée maximale d'une exception ; quelle provenance juger (trois règles) ; la décision C reste ce qu'elle est.
 - **Pour l'autre session** : deux échecs ouverts de `scan.rego` (KEV sans `id`, entrée sans `statements`), sans effet connu aujourd'hui.
 - **Limite de l'enveloppe** : `encoding/json` ignore la casse des clés ; deux clés qui ne diffèrent que par la casse dans un fichier de réglages ne sont pas refusées.
+
+### Correction après relecture du conseiller (24/11/2026)
+
+- **Trou de conception fermé** : une ligne de réglages pouvait exempter ou exclure `scan.kev_without_vex`, sans signature ni durée bornée, alors que la 07b (choix 3 et 5) n'admet qu'un VEX signé, `not_affected`, de 30 jours. `scan.kev_without_vex` et `scan.malicious` sont **intouchables par défaut**. S1b-5 (exempter un terme) reste la mesure d'un mécanisme, pas une recommandation. Les tableaux ci-dessus sont d'avant cette correction ; la garde est rejouée sur onze valeurs au lieu de sept.
+- **Portée de la mesure de souplesse** : un paquet, six règles, une entrée, aucune collection ; scores de précision repris de mémoire, confirmés sur ces paires seulement.
+- **Écarts figés** : les motifs admettaient deux classes et n'importe quels codes ; chaque écart est maintenant comparé à son nom, sa classe et ses codes.
+
+**Reste, inscrit** : horloge unique (sans `-heure`, l'horloge de l'entrée n'est pas contrôlée ; au jalon 3 l'enveloppe écrit elle-même `appelant` et `horloge`, ce qui règle aussi la lecture laxiste de `contrat`) ; verdict complété (sha256 des réglages et des politiques, version de Kyverno, motif des exclusions), exigence d'audit du propriétaire ; témoin de bout en bout, une entrée qui porte un objet `PolicyException` n'exempte rien ; jalon 2 : collections tirées des annotations de la bibliothèque (`@slsa3`), souplesse rejouée sur plusieurs paquets.

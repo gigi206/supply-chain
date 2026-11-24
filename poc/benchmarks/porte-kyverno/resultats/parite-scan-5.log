@@ -1,0 +1,262 @@
+# scan, Kyverno 1.20.0, 2026-11-24T22:37:38Z ; 1323 cas, oracle : 544 admis, 779 refusés
+AUTRES-CODES|date_base_an_1677|durcissement : date non strictement lisible|oracle ['scan.base_recente']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|date_base_an_1690|durcissement : date non strictement lisible|oracle ['scan.base_recente']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|date_scan_an_1600_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1677_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1677|durcissement : date non strictement lisible|oracle ['scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1690_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1690|durcissement : date non strictement lisible|oracle ['scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2261_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2261_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2261|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_fin_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_9999_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_dix_decimales_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_espace_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_fuseau_hors_bornes_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_heure_24_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_heure_un_chiffre_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_jour_impossible_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_minuscules_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_nombre_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_sans_fuseau_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_seconde_60_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_vide_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_virgule_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_vex_an_1677|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_1690|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_2261|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_2262_debut|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:faux|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:liste1|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:liste|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:nombre|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:null|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:objet1|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:objet|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:retire|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:texte|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:vrai|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:faux|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:liste1|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:liste|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:nombre|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:null|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:objet1|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:objet|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:retire|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:texte|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:vrai|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|kev-devant-ancien-propre:predicate/vulnerabilities/0/id:retire|échec ouvert de l'oracle : KEV sans id, message indéfini|oracle ['scan.malicious']|kyverno ['scan.kev_without_vex', 'scan.malicious']|erreurs []|
+PLUS-STRICT|date_base_an_2261|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_an_2262_debut|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_dix_decimales|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_heure_un_chiffre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_virgule|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_scan_an_1600_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_1677_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_1690_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_2262_fin_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_9999_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales_et_ancien_kev|durcissement : date non strictement lisible|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_espace_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_fuseau_hors_bornes_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_24_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_un_chiffre_et_ancien_kev|durcissement : date non strictement lisible|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_un_chiffre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_jour_impossible_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_minuscules_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_nombre_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_sans_fuseau_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_seconde_60_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_vide_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_virgule_et_ancien_kev|durcissement : date non strictement lisible|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_virgule|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_vex_dix_decimales|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_vex_heure_un_chiffre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_vex_virgule|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:faux|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:liste1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:liste|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:nombre|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:null|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:objet1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:objet|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:retire|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:texte|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:vrai|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:faux|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:liste1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:liste|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:nombre|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:null|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:objet1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:objet|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:retire|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:texte|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:vrai|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:faux|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:liste1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:liste|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:nombre|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:null|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:objet1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:objet|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:retire|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:texte|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:vrai|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:faux|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:liste1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:liste|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:nombre|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:null|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:objet1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:objet|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:retire|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:texte|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:vrai|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev_sans_id|échec ouvert de l'oracle : KEV sans id, message indéfini|oracle []|kyverno ['scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|seul:statements:faux|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:nombre|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:null|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:retire|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:vrai|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_absent|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_null|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_objet|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+BILAN|AUTRES-CODES 52|CONTRAT-REFUSE 32|IDENTIQUE 1162|PLUS-STRICT 77
+# scan, Kyverno 1.19.2, 2026-11-24T22:39:39Z ; 1323 cas, oracle : 544 admis, 779 refusés
+AUTRES-CODES|date_base_an_1677|durcissement : date non strictement lisible|oracle ['scan.base_recente']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|date_base_an_1690|durcissement : date non strictement lisible|oracle ['scan.base_recente']|kyverno ['scan.forme']|erreurs []|
+AUTRES-CODES|date_scan_an_1600_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1677_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1677|durcissement : date non strictement lisible|oracle ['scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1690_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_1690|durcissement : date non strictement lisible|oracle ['scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2261_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2261_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2261|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_debut|durcissement : date non strictement lisible|oracle ['scan.base_recente', 'scan.scan_recent']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_2262_fin_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_an_9999_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_dix_decimales_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_espace_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_fuseau_hors_bornes_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_heure_24_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_heure_un_chiffre_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_jour_impossible_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_minuscules_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_nombre_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_sans_fuseau_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_seconde_60_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_vide_et_ancien_kev|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|date_scan_virgule_et_ancien_propre|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.scan_present']|erreurs []|
+AUTRES-CODES|date_vex_an_1677|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_1690|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_2261|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|date_vex_an_2262_debut|durcissement : date non strictement lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:faux|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:liste1|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:liste|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:nombre|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:null|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:objet1|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:objet|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:retire|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:texte|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:vrai|durcissement : énoncé candidat sans date lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:faux|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:liste1|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:liste|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:nombre|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:null|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:objet1|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:objet|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:retire|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:texte|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|devant-ancien-kev:predicate:vrai|durcissement : énoncé candidat sans prédicat lisible|oracle ['scan.kev_without_vex']|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+AUTRES-CODES|kev-devant-ancien-propre:predicate/vulnerabilities/0/id:retire|échec ouvert de l'oracle : KEV sans id, message indéfini|oracle ['scan.malicious']|kyverno ['scan.kev_without_vex', 'scan.malicious']|erreurs []|
+PLUS-STRICT|date_base_an_2261|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_an_2262_debut|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_dix_decimales|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_heure_un_chiffre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_base_virgule|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme']|erreurs []|
+PLUS-STRICT|date_scan_an_1600_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_1677_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_1690_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_2262_fin_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_an_9999_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales_et_ancien_kev|durcissement : date non strictement lisible|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_dix_decimales|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_espace_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_fuseau_hors_bornes_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_24_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_un_chiffre_et_ancien_kev|durcissement : date non strictement lisible|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_heure_un_chiffre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_jour_impossible_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_minuscules_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_nombre_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_sans_fuseau_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_seconde_60_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_vide_et_ancien_propre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_virgule_et_ancien_kev|durcissement : date non strictement lisible|oracle []|kyverno ['scan.kev_without_vex', 'scan.scan_present']|erreurs []|
+PLUS-STRICT|date_scan_virgule|durcissement : date non strictement lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|date_vex_dix_decimales|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_vex_heure_un_chiffre|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|date_vex_virgule|durcissement : date non strictement lisible|oracle []|kyverno ['scan.forme', 'scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:faux|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:liste1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:liste|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:nombre|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:null|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:objet1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:objet|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:retire|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:texte|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:vrai|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:faux|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:liste1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:liste|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:nombre|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:null|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:objet1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:objet|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:retire|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:texte|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|devant-ancien-propre:predicate:vrai|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:faux|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:liste1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:liste|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:nombre|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:null|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:objet1|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:objet|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:retire|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:texte|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:vrai|durcissement : énoncé candidat sans date lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:faux|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:liste1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:liste|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:nombre|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:null|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:objet1|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:objet|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:retire|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:texte|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev-devant-ancien-propre:predicate:vrai|durcissement : énoncé candidat sans prédicat lisible|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|kev_sans_id|échec ouvert de l'oracle : KEV sans id, message indéfini|oracle []|kyverno ['scan.kev_without_vex']|erreurs []|
+PLUS-STRICT|seul:statements:faux|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:nombre|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:null|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:retire|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|seul:statements:vrai|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_absent|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_null|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+PLUS-STRICT|statements_objet|échec ouvert de l'oracle : count(input.statements) indéfini ; objet : durcissement|oracle []|kyverno ['scan.scan_present']|erreurs []|
+BILAN|AUTRES-CODES 52|CONTRAT-REFUSE 32|IDENTIQUE 1162|PLUS-STRICT 77

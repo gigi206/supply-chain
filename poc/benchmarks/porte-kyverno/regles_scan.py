@@ -81,6 +81,8 @@ def texte(parent, champ):
 
 
 # code : (liste des termes en violation, métadonnées). Vide : règle respectée.
+# Intouchables par défaut : la présence et la forme du scan ; les KEV, que seul un VEX signé peut écarter (07b, choix 3 et 5) ; les
+# paquets malveillants. Les réglages ne doivent pas devenir un second chemin, non signé, vers la même exemption.
 REGLES = {
     "scan.scan_present": (si("size(variables.recevables) > 0 && size(variables.recevables) == size(variables.candidats)"),
                           {"intouchable": True}),
@@ -89,8 +91,8 @@ REGLES = {
     "scan.scan_recent": (si("variables.retenus.all(p, variables.horloge - timestamp(p.scannedAt) >= duration('-5m')"
                             f" && variables.horloge - timestamp(p.scannedAt) <= {jours(SEUILS['scan_age_max_jours'])})"), {}),
     "scan.base_recente": (si(f"variables.retenus.all(p, !{BASE} || timestamp(p.scannedAt) - timestamp(p.scanner.db.built) <= {jours(SEUILS['base_age_max_jours'])})"), {}),
-    "scan.kev_without_vex": (f"variables.retenus.map(p, {vulns('p')}.filter(v, {KEV_LISIBLE} && v.kev && !{VEX_VALIDE}).map(v, {texte('v', 'id')})).flatten()", {}),
+    "scan.kev_without_vex": (f"variables.retenus.map(p, {vulns('p')}.filter(v, {KEV_LISIBLE} && v.kev && !{VEX_VALIDE}).map(v, {texte('v', 'id')})).flatten()", {"intouchable": True}),
     "scan.malicious": (f"variables.retenus.map(p, {genre('p', 'malicious', 'list')} ? p.malicious.map(m, type(m) == string ? m : '-')"
-                       f" : {genre('p', 'malicious', 'map')} ? p.malicious.map(c, type(p.malicious[c]) == string ? p.malicious[c] : '-') : []).flatten()", {}),
+                       f" : {genre('p', 'malicious', 'map')} ? p.malicious.map(c, type(p.malicious[c]) == string ? p.malicious[c] : '-') : []).flatten()", {"intouchable": True}),
 }
 COLLECTIONS = {"scan": list(REGLES)}

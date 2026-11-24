@@ -1,0 +1,1064 @@
+{
+"date_base_an_1677": [
+"AUTRES-CODES",
+[
+"scan.forme"
+],
+[
+"scan.base_recente"
+]
+],
+"date_base_an_1690": [
+"AUTRES-CODES",
+[
+"scan.forme"
+],
+[
+"scan.base_recente"
+]
+],
+"date_base_an_2261": [
+"PLUS-STRICT",
+[
+"scan.forme"
+],
+[]
+],
+"date_base_an_2262_debut": [
+"PLUS-STRICT",
+[
+"scan.forme"
+],
+[]
+],
+"date_base_dix_decimales": [
+"PLUS-STRICT",
+[
+"scan.forme"
+],
+[]
+],
+"date_base_heure_un_chiffre": [
+"PLUS-STRICT",
+[
+"scan.forme"
+],
+[]
+],
+"date_base_virgule": [
+"PLUS-STRICT",
+[
+"scan.forme"
+],
+[]
+],
+"date_scan_an_1600_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_an_1600_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_an_1677": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.scan_recent"
+]
+],
+"date_scan_an_1677_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_an_1677_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_an_1690": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.scan_recent"
+]
+],
+"date_scan_an_1690_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_an_1690_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_an_2261": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.base_recente",
+"scan.scan_recent"
+]
+],
+"date_scan_an_2261_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.base_recente",
+"scan.scan_recent"
+]
+],
+"date_scan_an_2261_et_ancien_propre": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.base_recente",
+"scan.kev_without_vex",
+"scan.scan_recent"
+]
+],
+"date_scan_an_2262_debut": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.base_recente",
+"scan.scan_recent"
+]
+],
+"date_scan_an_2262_debut_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.base_recente",
+"scan.scan_recent"
+]
+],
+"date_scan_an_2262_debut_et_ancien_propre": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.base_recente",
+"scan.kev_without_vex",
+"scan.scan_recent"
+]
+],
+"date_scan_an_2262_fin_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_an_2262_fin_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_an_9999_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_an_9999_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_dix_decimales": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_dix_decimales_et_ancien_kev": [
+"PLUS-STRICT",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[]
+],
+"date_scan_dix_decimales_et_ancien_propre": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_espace_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_espace_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_fuseau_hors_bornes_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_fuseau_hors_bornes_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_heure_24_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_heure_24_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_heure_un_chiffre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_heure_un_chiffre_et_ancien_kev": [
+"PLUS-STRICT",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[]
+],
+"date_scan_heure_un_chiffre_et_ancien_propre": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_jour_impossible_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_jour_impossible_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_minuscules_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_minuscules_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_nombre_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_nombre_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_sans_fuseau_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_sans_fuseau_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_seconde_60_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_seconde_60_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_vide_et_ancien_kev": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_scan_vide_et_ancien_propre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_virgule": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"date_scan_virgule_et_ancien_kev": [
+"PLUS-STRICT",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[]
+],
+"date_scan_virgule_et_ancien_propre": [
+"AUTRES-CODES",
+[
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_vex_an_1677": [
+"AUTRES-CODES",
+[
+"scan.forme",
+"scan.kev_without_vex"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_vex_an_1690": [
+"AUTRES-CODES",
+[
+"scan.forme",
+"scan.kev_without_vex"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_vex_an_2261": [
+"AUTRES-CODES",
+[
+"scan.forme",
+"scan.kev_without_vex"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_vex_an_2262_debut": [
+"AUTRES-CODES",
+[
+"scan.forme",
+"scan.kev_without_vex"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"date_vex_dix_decimales": [
+"PLUS-STRICT",
+[
+"scan.forme",
+"scan.kev_without_vex"
+],
+[]
+],
+"date_vex_heure_un_chiffre": [
+"PLUS-STRICT",
+[
+"scan.forme",
+"scan.kev_without_vex"
+],
+[]
+],
+"date_vex_virgule": [
+"PLUS-STRICT",
+[
+"scan.forme",
+"scan.kev_without_vex"
+],
+[]
+],
+"devant-ancien-kev:predicate/scannedAt:faux": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:liste": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:liste1": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:nombre": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:null": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:objet": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:objet1": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:retire": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:texte": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate/scannedAt:vrai": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:faux": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:liste": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:liste1": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:nombre": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:null": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:objet": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:objet1": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:retire": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:texte": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-kev:predicate:vrai": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.scan_present"
+],
+[
+"scan.kev_without_vex"
+]
+],
+"devant-ancien-propre:predicate/scannedAt:faux": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:liste": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:liste1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:nombre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:null": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:objet": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:objet1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:retire": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:texte": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate/scannedAt:vrai": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:faux": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:liste": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:liste1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:nombre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:null": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:objet": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:objet1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:retire": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:texte": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"devant-ancien-propre:predicate:vrai": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:faux": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:liste": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:liste1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:nombre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:null": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:objet": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:objet1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:retire": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:texte": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/scannedAt:vrai": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate/vulnerabilities/0/id:retire": [
+"AUTRES-CODES",
+[
+"scan.kev_without_vex",
+"scan.malicious"
+],
+[
+"scan.malicious"
+]
+],
+"kev-devant-ancien-propre:predicate:faux": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:liste": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:liste1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:nombre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:null": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:objet": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:objet1": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:retire": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:texte": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev-devant-ancien-propre:predicate:vrai": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"kev_sans_id": [
+"PLUS-STRICT",
+[
+"scan.kev_without_vex"
+],
+[]
+],
+"seul:statements:faux": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"seul:statements:nombre": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"seul:statements:null": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"seul:statements:retire": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"seul:statements:vrai": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"statements_absent": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"statements_null": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+],
+"statements_objet": [
+"PLUS-STRICT",
+[
+"scan.scan_present"
+],
+[]
+]
+}
