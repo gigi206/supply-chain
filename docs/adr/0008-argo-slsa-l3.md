@@ -92,7 +92,7 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 |---|---|---|---|
 | D4 | 5 | Accepter « aucun jeton utile » à la place de « aucun jeton » | Oui, si T1c confirme T1b sous Kata |
 | D5 | 5 | Accepter une sortie vers l'API dans le pod de construction | Oui, avec le test 6 reformulé : aucune sortie pendant le `RUN` |
-| D6 | 1 | Dépendances sans Hermeto | `go mod download` dans une étape de préparation, au format que le Dockerfile lit déjà (`GOPROXY=file://…/pkg/mod/cache/download`) : garderait B4 et B5 pour Go. npm reste hors de la chaîne, comme aujourd'hui (ADR 0007) |
+| D6 | 1b | Dépendances sans Hermeto | `go mod download` dans une étape de préparation, au format que le Dockerfile lit déjà (`GOPROXY=file://…/pkg/mod/cache/download`) : garderait B4 et B5 pour Go. npm reste hors de la chaîne, comme aujourd'hui (ADR 0007) |
 | D7 | 4 | Quelle provenance juger, et quoi d'autre | Pour commencer, garder `cosign --policy` et son refus par excès (PR12) : sûr, sans pièce maison de plus. Passer à « au moins une provenance conforme » (modèle SLSA, vérificateur maison) seulement si le refus gêne. Scan, VSA et horodatage repris ensuite, un par un |
 | D9 | 8 | rpm et deb | Figés sur Tekton jusqu'à un portage décidé à part : 41 fichiers sur 65 (05) et 39 sur 55 (06) citent Tekton |
 | D10 | 6 | Horodatage | Au jalon 6, où la 10 l'exige ; SLSA le recommande sans l'imposer. Dans l'attesteur, il demande ASN.1 et CMS : soit un client RFC 3161 à part (`timestamp-cli`, déjà dans l'image d'horodatage), soit la fin de « bibliothèque standard seule » |
