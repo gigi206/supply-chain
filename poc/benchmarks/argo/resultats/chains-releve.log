@@ -1,0 +1,108 @@
+2026-11-24T20:54:04Z
+== releases de tektoncd/chains depuis le 2026-07-01
+v0.26.12	2026-11-19T10:37:32Z	false
+v0.30.0	2026-11-05T11:31:55Z	false
+v0.28.11	2026-11-05T10:58:06Z	false
+v0.26.11	2026-11-05T10:56:26Z	false
+v0.26.10	2026-10-26T07:31:58Z	false
+v0.29.9	2026-10-22T12:14:25Z	false
+v0.28.10	2026-10-26T06:41:35Z	false
+v0.27.9	2026-10-22T12:23:29Z	false
+v0.27.8	2026-10-12T07:05:59Z	false
+v0.28.9	2026-10-08T10:18:53Z	false
+v0.29.7	2026-10-01T10:15:35Z	false
+v0.28.8	2026-10-01T10:28:21Z	false
+v0.29.6	2026-09-24T10:24:56Z	false
+v0.28.7	2026-09-24T10:21:53Z	false
+v0.29.5	2026-09-17T10:26:51Z	false
+v0.28.6	2026-09-17T10:17:26Z	false
+v0.29.4	2026-09-10T10:19:42Z	false
+v0.28.5	2026-09-10T10:31:05Z	false
+v0.28.4	2026-09-03T10:24:10Z	false
+v0.29.3	2026-09-03T10:16:14Z	false
+v0.28.3	2026-08-27T13:49:37Z	false
+v0.29.2	2026-08-20T10:21:06Z	false
+v0.29.1	2026-08-13T10:40:37Z	false
+v0.28.2	2026-08-13T10:35:17Z	false
+v0.26.9	2026-08-06T11:05:15Z	false
+v0.29.0	2026-08-04T10:33:40Z	false
+v0.27.6	2026-08-03T08:16:23Z	false
+v0.26.8	2026-08-03T08:16:40Z	false
+v0.27.5	2026-07-28T14:42:01Z	false
+v0.26.7	2026-07-28T14:46:36Z	false
+v0.28.1	2026-07-17T08:33:53Z	false
+v0.27.4	2026-07-17T08:34:09Z	false
+v0.28.0	2026-07-10T12:08:53Z	false
+v0.27.3	2026-07-10T03:28:25Z	false
+v0.26.6	2026-07-10T03:27:51Z	false
+v0.27.2	2026-07-02T09:03:11Z	false
+v0.26.5	2026-07-02T09:03:40Z	false
+== b1c0af9 (#1834) et #2096 (b59bced) dans v0.30.0 (compare base...tag : behind_by 0 = contenu)
+b1c0af9	ahead	70	0
+b59bced	identical	0	0
+== témoin : les mêmes dans v0.29.9
+b1c0af9	diverged	32	10
+b59bced	diverged	32	80
+== PR 2112 (correctif du compteur)
+open	non fusionnée	2026-11-02T23:37:00Z
+== avis de sécurité publiés sur le dépôt, et dans la base GitHub (écosystème Go)
+0
+0
+== go.mod v0.29.9 : directs, indirects
+47 439
+== lignes Go hors tests, hors vendor, hors test/ (v0.29.9)
+10478
+== pkg/chains/signing.go v0.29.9, signataire absent
+			// Sign it!
+			signerType := signableType.Signer(cfg)
+			signer, ok := signers[signerType]
+			if !ok {
+				logger.Warnf("No signer %s configured for %s", signerType, signableType.Type())
+				continue
+			}
+
+			if payloader.Wrap() {
+== pkg/chains/signing.go v0.30.0, signataire absent
+			// Sign it!
+			signerType := signableType.Signer(cfg)
+			signer, ok := signers[signerType]
+			if !ok {
+				logger.Warnf("No signer %s configured for %s", signerType, signableType.Type())
+				merr = multierror.Append(merr, fmt.Errorf("no signer %s configured for %s", signerType, signableType.Type()))
+				break
+			}
+
+			if payloader.Wrap() {
+== v0.30.0 : sortie en erreur avant MarkSigned
+		if merr.ErrorOrNil() != nil {
+			if retryErr := annotations.HandleRetry(ctx, tektonObj, o.Pipelineclientset, extraAnnotations); retryErr != nil {
+				logger.Warnf("error handling retry: %v", retryErr)
+				merr = multierror.Append(merr, retryErr)
+			}
+			return merr
+		}
+	}
+
+	// Now mark the TektonObject as signed
+	if err := annotations.MarkSigned(ctx, tektonObj, o.Pipelineclientset, extraAnnotations); err != nil {
+== sujet : lu dans les résultats de l'objet (extract.go v0.29.9)
+func subjectsFromTektonObject(ctx context.Context, obj objects.TektonObject) []*intoto.ResourceDescriptor {
+	logger := logging.FromContext(ctx)
+	var subjects []*intoto.ResourceDescriptor
+
+	imgs := artifacts.ExtractOCIImagesFromResults(ctx, obj.GetResults())
+== lecture d'un pod par Chains v0.29.9 (cmd, pkg, hors tests) : clients CoreV1 et types Pod
+(fin)
+== finaliseur
+tektoncd-chains-89219ea/pkg/reconciler/taskrun/taskrun.go:40:	taskRunFinalizerName    = "chains.tekton.dev/taskrun"
+tektoncd-chains-89219ea/pkg/reconciler/taskrun/controller.go:89:				FinalizerName:                   "chains.tekton.dev/taskrun",
+tektoncd-chains-89219ea/pkg/reconciler/pipelinerun/pipelinerun.go:44:	pipelineRunFinalizerName = "chains.tekton.dev/pipelinerun"
+tektoncd-chains-89219ea/pkg/reconciler/pipelinerun/controller.go:93:				FinalizerName:                   "chains.tekton.dev/pipelinerun", // TODO: unique name required?
+== témoins des requêtes d'avis (le même appel sur deux autres dépôts), 2026-11-24T20:55:34Z
+tektoncd/chains avis du dépôt : 0
+tektoncd/pipeline avis du dépôt : 8
+argoproj/argo-workflows avis du dépôt : 24
+base GitHub, chains : 0
+base GitHub, pipeline : 8
+== occurrence unique
+poc/bricks/07a-sbom-grype/plateforme.sh:1664:    finally: s.close()'

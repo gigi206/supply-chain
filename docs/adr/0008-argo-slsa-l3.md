@@ -1,6 +1,6 @@
 # ADR 0008 : Argo Workflows et un attesteur maison pour SLSA Build L3 (plan de bascule)
 
-- **Statut** : **Proposé**. Aucune décision d'adoption n'est prise ; rien n'est modifié ailleurs (ni les autres ADR, ni l'index, ni la plateforme en service).
+- **Statut** : **Proposé**. Aucune décision d'adoption n'est prise ; rien n'est modifié ailleurs (ni les autres ADR, ni l'index, ni la plateforme en service). **Précision du propriétaire (24/11/2026)** : « on a prouvé que c'était possible, pas qu'on devait encore l'adopter ». Ce plan dit comment faire **si** Argo est retenu ; il ne recommande plus de le retenir.
 - **Date** : 2026-11-24 (demandé par le propriétaire : « Plan de bascule »)
 - **Décideurs** : propriétaire du projet
 
@@ -12,6 +12,35 @@ Ce qui est établi ([banc](../../poc/benchmarks/argo/README.md), 24/11/2026) :
 - Argo v4.1.6 n'a pas d'équivalent de Chains. Un **attesteur** maison (Go, bibliothèque standard seule) lit les pods, jamais les sorties d'Argo, et signe par OpenBao Transit.
 - En kind, les attaques T1a, T1b, T2a, T2b et T3 à T7 sont tenues ; verdict du banc : Go par la règle fixée d'avance. Limites : build trivial, un nœud, une exécution par attaque, ni Kata ni BuildKit.
 - La plateforme Tekton a déjà ses 8 tests négatifs tenus (clôture J8, 02/11/2026). La bascule ne crée pas L3 : elle le refait avec un autre moteur.
+
+## L'attesteur comparé à Chains (24/11/2026, avis du conseiller demandé par le propriétaire)
+
+Le banc répond à « est-ce possible ? », pas à « est-ce mieux que Chains ? ». Comparaison entre le code de l'attesteur et celui de Chains v0.29.9 (en service) et v0.30.0 ; relevé : [`chains-releve.log`](../../poc/benchmarks/argo/resultats/chains-releve.log). Aucun des deux n'a été essayé dans les conditions de l'autre.
+
+| Point | Attesteur | Chains | Avantage |
+|---|---|---|---|
+| Signataire injoignable | Panne : rien de publié, reprise au passage suivant (lu ; OpenBao scellé non joué) | v0.29.9 : marque `signed=true` sans signature (**mesuré**, brique 19, O4). v0.30.0 : n'est plus marqué signé, trois reprises puis `signed=failed`, échec toujours pas compté (lu) | Attesteur contre v0.29.9 ; faible contre v0.30.0 |
+| Ce qui est attesté | Les pods exécutés : RuntimeClass, nœud, digest tiré (mesuré en kind, sans RuntimeClass) | L'objet Tekton et ses résultats ; aucune lecture de pod trouvée dans `pkg` et `cmd` (lu) ; la porte juge la RuntimeClass déclarée (mesuré, J6 et J8) | Attesteur |
+| Nom du sujet | Configuration | Résultat de la tâche, borné par les tâches signées | Attesteur |
+| Publication | Referrer par digest, sans droit `update` (écrit ; concurrence non mesurée) | Tags réécrits en `dsse` : deux envois simultanés, une enveloppe perdue (**mesuré**, 08). v0.30.0 contient le correctif des bundles (#2096, lu) | Attesteur contre v0.29.9 ; à mesurer contre v0.30.0 |
+| Taille | 1477 lignes, bibliothèque standard seule | 10 478 lignes, 47 dépendances directes et 439 indirectes ; mais bien plus de formats et de stockages | Attesteur |
+| Objet supprimé trop tôt | Aucun finaliseur : supprimé avant jugement, jamais attesté | Finaliseurs sur TaskRun et PipelineRun | **Chains** |
+| Pod de construction | Jeton d'exécuteur, sortie vers l'API | Ni jeton, ni sortie | **Tekton et Chains** |
+| Preuves | Un banc kind, un build trivial, une exécution par attaque ; deux défauts de sécurité et un refus à tort trouvés en un jour | 8 tests tenus sous Kata (J8, 02/11), rejoués sur RKE2 le 23/11 ([journal](../../poc/bricks/08-trust-plane/resultats/rejeu-un-trait-1.log), dont le seul KO de cette partie porte sur les droits des contrôleurs, pas sur un des 8 tests) | **Chains** |
+| Relecture | Un relecteur, plus un vérificateur à écrire (D7) | Communauté ; 0 avis de sécurité publié (relevé le 24/11) | **Chains** |
+| Couplage | Forme interne des pods d'Argo, à rejouer à chaque version | Suit Tekton, maintenu par la même communauté | **Chains** |
+| Couverture | Une image par exécution | Images, rpm, deb, fermetures, en service | **Chains** |
+
+Le jugement des pods, la règle `argo-resultats` et le jeton lié **compensent une faiblesse d'Argo** (l'exécuteur a un jeton dans le pod) : ce n'est pas un gain sur Chains.
+
+**Avis du conseiller** : pièce contre pièce, l'attesteur est mieux conçu ; système contre système, rien de mesuré ne justifie encore d'adopter.
+
+**Deux faits changent la balance depuis la première version de ce plan :**
+
+1. **Chains v0.30.0** (05/11/2026) contient les deux correctifs attendus, `b1c0af9` (#1834) et #2096, absents de v0.29.9 (comparaison de commits, avec témoin). Lu, non mesuré. La branche de service ne cite pas cette version. Rester sur Tekton vaut donc mieux que ce plan ne le disait.
+2. **La puissance d'Argo, premier motif du propriétaire, n'est pas utilisable dans ce montage.** L'attesteur et `Relire` interdisent `outputs`, `inputs`, `when`, `steps`, boucles, `retryStrategy`, `onExit`, `hooks`, `templateRef`, `containerSet`, `sidecars` : il reste un DAG fixe d'un conteneur par étape. Les rouvrir n'a pas le même prix partout (lu, rien d'essayé) : `steps`, boucles fixes, relances et `onExit` sont déterminés par le modèle revu, il faudrait apprendre à l'attesteur à énumérer plus de pods, dont des pods en échec ; `outputs`, `when` sur une sortie et `withParam` font dépendre l'exécution de valeurs que le jeton d'exécuteur peut écrire, et rouvriraient T2b. À l'inverse, la plateforme Tekton n'utilise aujourd'hui ni `when`, ni `finally`, ni `retries`, ni `matrix`, ni `onError`, ni `sidecars` : 9 pipelines et 36 tâches lues ([`fonctions-tekton.log`](../../poc/benchmarks/argo/resultats/fonctions-tekton.log)), et aucune occurrence par recherche de texte dans les YAML et scripts des briques (un seul résultat, du Python), dont les 4 pipelines que l'analyse n'a pas pu lire.
+
+**Défaut trouvé en comparant (lu, à corriger au jalon 1a si le plan continue)** : l'énoncé porte la version d'Argo et celle de l'attesteur, prises dans la configuration **au moment du jugement**, et `Deja` compare l'énoncé octet pour octet. Après une montée de version, un Workflow encore présent recevrait une seconde provenance, qui nommerait une version d'Argo qui ne l'a pas construit.
 
 ## Principe : coexister, puis retirer
 
@@ -73,15 +102,16 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 4. **Kubelet de `sc-build`** : il écrit le statut des pods que lit l'attesteur. Probablement **pas** nouveau : Tekton v1.15.5 tire par défaut ses résultats du message de fin (`results-from: termination-message`, lu au tag), et aucun réglage contraire n'a été trouvé dans les scripts de la 08 et de la 08c. Non relevé dans le cluster.
 5. **Administrateur du cluster** : il peut retirer une règle ou modifier un pod terminé. Comme avec Chains. La parade de docs/01 §2.2 est le replay dans un autre domaine : sans la 10 (D8), elle tombe.
 6. **Conforma** : la porte ne jugerait plus le scan, la VSA ni l'horodatage tant que D7 ne les reprend pas. Et « au moins une provenance conforme » ne s'obtient pas avec `cosign --policy` (PR12) : il faut un **vérificateur maison**, seconde pièce de confiance à nous après l'attesteur.
-7. **Red Hat** : la dépendance ne baisse vraiment qu'au retrait de Tekton (jalon 8), donc après le sort du rpm et du deb (D9).
+7. **Expressivité** : DAG fixe, un conteneur par étape, aucune sortie Argo (voir la comparaison). Une tâche Tekton à plusieurs étapes (jusqu'à trois aujourd'hui) devient plusieurs pods, et le digest passé de `construire` à `publier` par un résultat passe par un fichier du PVC.
+8. **Red Hat** : la dépendance ne baisse vraiment qu'au retrait de Tekton (jalon 8), donc après le sort du rpm et du deb (D9).
 
 ## Décisions
 
-À trancher **avant** le jalon 1 (recommandation entre parenthèses) :
+À trancher **avant** le jalon 1. D2, D3 et D8 n'ont de sens que si D1 = (a) ; leur recommandation est entre parenthèses :
 
 | # | Question | Options |
 |---|---|---|
-| D1 | Direction | **(a) continuer vers Argo, jalon par jalon** (recommandé : chaque jalon est réversible, et le jalon 2 décide) ; (b) repli hybride tout de suite (Argo orchestre, Tekton et Chains construisent) ; (c) rester sur Tekton |
+| D1 | Direction | (a) poursuivre **l'évaluation** jusqu'au jalon 2, sans adopter ; (b) repli hybride : Argo orchestre hors de la chaîne de confiance, Tekton et Chains construisent ; (c) rester sur Tekton, et évaluer Chains v0.30.0. **Pas de recommandation d'adoption** (corrigé le 24/11) : le choix dépend du motif. Puissance : (b). Red Hat : (a), au prix d'une racine de confiance maison et sans effet avant le jalon 8. Ni l'un ni l'autre : (c). Question préalable : **quelles fonctions d'Argo veut-on dans les builds de confiance ?** |
 | D2 | Où | **(a) coexistence dans le cluster en service** (recommandé : pas assez de mémoire pour un second cluster ; prix : les modifications ci-dessus, et un partage du cluster avec l'autre session) ; (b) rejeu de zéro avec Argo seul |
 | D3 | Admission | **(a) règles natives pour L3, Kyverno pour le reste** (recommandé : jugées telles quelles par l'API server, sans webhook ; prix : un second mécanisme, des refus à suivre par l'audit) ; (b) tout en Kyverno |
 | D8 | Replay (10) | **(a) gardé et adapté** (recommandé : seule parade à l'administrateur) ; (b) en pause |
