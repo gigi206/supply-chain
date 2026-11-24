@@ -111,10 +111,10 @@ charge() { # référence : énoncé du referrer de type signature
   l=$(curl -sf "$h/manifests/$m" -H 'Accept: application/vnd.oci.image.manifest.v1+json' | jq -r '.layers[0].digest')
   curl -sf "$h/blobs/$l" | jq -r '.dsseEnvelope.payload | @base64d'
 }
-forme() { jq -c '{_type, predicateType, predicate, sujets: (.subject | length), cles_du_sujet: (.subject[0] | keys), cles_du_digest: (.subject[0].digest | keys), cles: keys}'; }
 echo "     cosign    : $(charge "$Q")"
 echo "     attesteur : $(charge "$A")"
-dire "$(charge "$Q" | forme)" "$(charge "$A" | forme)" "PR13 forme de l'énoncé"
+dire '{"annotations":{}}' "$(diff <(charge "$Q" | jq -S 'del(.subject[0].digest)') <(charge "$A" | jq -S 'del(.subject[0].digest)') > /dev/null && echo identique || charge "$Q" | jq -c '.subject[0] | del(.digest)')" "PR13, constat connu : seul écart, cosign écrit annotations vide et pas de nom"
+dire "$(charge "$Q" | jq -c '[._type, .predicateType, .predicate, (.subject | length), (.subject[0].digest | keys)]')" "$(charge "$A" | jq -c '[._type, .predicateType, .predicate, (.subject | length), (.subject[0].digest | keys)]')" "PR13, le reste de l'énoncé"
 date -u +%Y-%m-%dT%H:%M:%SZ
 echo "cas conformes : $ok ; écarts : $ko"
 [ "$ko" = 0 ]

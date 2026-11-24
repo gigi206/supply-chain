@@ -179,7 +179,7 @@ func specSoumise(spec map[string]any) (string, map[string]string, error) {
 // specFigee : la spec que le contrôleur dit avoir exécutée est le modèle revu, plus les valeurs soumises.
 func specFigee(stocke, modele map[string]any, valeurs map[string]string) error {
 	for k, v := range stocke {
-		if k != "arguments" && k != "workflowTemplateRef" && (modele[k] == nil || !memeSpec(v, modele[k])) {
+		if k != "arguments" && k != "workflowTemplateRef" && !memeSpec(v, modele[k]) {
 			return refus("fige", "champ %q différent du modèle", k)
 		}
 	}

@@ -1,0 +1,3811 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/default-container": "main",
+                    "workflows.argoproj.io/node-id": "banc-a-1184227209",
+                    "workflows.argoproj.io/node-name": "banc-a.construire",
+                    "workflows.argoproj.io/span-id": "111de67e0a09289a",
+                    "workflows.argoproj.io/trace-id": "ee9cb67e20d78f1ec9c2aa6dcb409d2a"
+                },
+                "creationTimestamp": "2026-11-24T19:40:52Z",
+                "generation": 1,
+                "labels": {
+                    "workflows.argoproj.io/completed": "true",
+                    "workflows.argoproj.io/workflow": "banc-a"
+                },
+                "name": "banc-a-construire-1184227209",
+                "namespace": "builds",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "argoproj.io/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Workflow",
+                        "name": "banc-a",
+                        "uid": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                    }
+                ],
+                "resourceVersion": "669",
+                "uid": "2d8d4673-9aac-4f4c-99b6-8e7aeb7a6fd0"
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "wait",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                            },
+                            {
+                                "name": "ARGO_ARTIFACT_PLUGIN_NAMES"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "wait"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-1184227209"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-111de67e0a09289a-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo",
+                                "subPath": "0"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "construire"
+                        ],
+                        "command": [
+                            "/var/run/argo/argoexec",
+                            "emissary",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0",
+                            "--",
+                            "/etape"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "main"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-1184227209"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-111de67e0a09289a-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "main",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "init",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "init"
+                            },
+                            {
+                                "name": "ARGO_TEMPLATE",
+                                "value": "{\"name\":\"construire\",\"inputs\":{},\"outputs\":{},\"metadata\":{},\"container\":{\"name\":\"\",\"image\":\"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\",\"command\":[\"/etape\"],\"args\":[\"construire\"],\"resources\":{},\"volumeMounts\":[{\"name\":\"travail\",\"mountPath\":\"/travail\"}],\"securityContext\":{\"capabilities\":{\"drop\":[\"ALL\"]},\"allowPrivilegeEscalation\":false}}}"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-1184227209"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-111de67e0a09289a-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "init",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "argo-l3-control-plane",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 65532,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65532,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "build",
+                "serviceAccountName": "build",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "var-run-argo"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp-dir-argo"
+                    },
+                    {
+                        "name": "exec-sa-token",
+                        "projected": {
+                            "defaultMode": 292,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "travail",
+                        "persistentVolumeClaim": {
+                            "claimName": "banc-a-travail"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:57Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:54Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:56Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:56Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:52Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://d6ac200857a207e7429d495ac48265a1feab1f447e5daf3b3ac3fb53d4efb7ef",
+                        "image": "sha256:5523c2635c36f64586bf7424942bd3ff4cf3a379acc0be5c03c34ff722f6e3fb",
+                        "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "lastState": {},
+                        "name": "main",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://d6ac200857a207e7429d495ac48265a1feab1f447e5daf3b3ac3fb53d4efb7ef",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:40:55Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:40:54Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "containerd://f2a7283c10d8d33f780a36bc450d02b09d23343b68d655db53cab5e1941e41c1",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "wait",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://f2a7283c10d8d33f780a36bc450d02b09d23343b68d655db53cab5e1941e41c1",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:40:55Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:40:54Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.19.0.2",
+                "hostIPs": [
+                    {
+                        "ip": "172.19.0.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "containerd://3f7285a9b07c15b16a09d8aef3d0ba3011a706760d6b70e2470740cf86ca9136",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "init",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://3f7285a9b07c15b16a09d8aef3d0ba3011a706760d6b70e2470740cf86ca9136",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:40:53Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:40:53Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.0.8",
+                "podIPs": [
+                    {
+                        "ip": "10.244.0.8"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-11-24T19:40:52Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/default-container": "main",
+                    "workflows.argoproj.io/node-id": "banc-a-3867999366",
+                    "workflows.argoproj.io/node-name": "banc-a.preparer",
+                    "workflows.argoproj.io/span-id": "30dfc96a8413c80f",
+                    "workflows.argoproj.io/trace-id": "ee9cb67e20d78f1ec9c2aa6dcb409d2a"
+                },
+                "creationTimestamp": "2026-11-24T19:40:42Z",
+                "generation": 1,
+                "labels": {
+                    "workflows.argoproj.io/completed": "true",
+                    "workflows.argoproj.io/workflow": "banc-a"
+                },
+                "name": "banc-a-preparer-3867999366",
+                "namespace": "builds",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "argoproj.io/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Workflow",
+                        "name": "banc-a",
+                        "uid": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                    }
+                ],
+                "resourceVersion": "630",
+                "uid": "14a733c1-a893-4492-968b-7182542fa05c"
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "wait",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                            },
+                            {
+                                "name": "ARGO_ARTIFACT_PLUGIN_NAMES"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "wait"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-3867999366"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-30dfc96a8413c80f-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo",
+                                "subPath": "0"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "preparer"
+                        ],
+                        "command": [
+                            "/var/run/argo/argoexec",
+                            "emissary",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0",
+                            "--",
+                            "/etape"
+                        ],
+                        "env": [
+                            {
+                                "name": "DEPOT",
+                                "value": "https://forgejo.poc.test/workspace/sample-app.git"
+                            },
+                            {
+                                "name": "COMMIT",
+                                "value": "6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "main"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-3867999366"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-30dfc96a8413c80f-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "main",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "init",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "init"
+                            },
+                            {
+                                "name": "ARGO_TEMPLATE",
+                                "value": "{\"name\":\"preparer\",\"inputs\":{},\"outputs\":{},\"metadata\":{},\"container\":{\"name\":\"\",\"image\":\"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\",\"command\":[\"/etape\"],\"args\":[\"preparer\"],\"env\":[{\"name\":\"DEPOT\",\"value\":\"https://forgejo.poc.test/workspace/sample-app.git\"},{\"name\":\"COMMIT\",\"value\":\"6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"resources\":{},\"volumeMounts\":[{\"name\":\"travail\",\"mountPath\":\"/travail\"}],\"securityContext\":{\"capabilities\":{\"drop\":[\"ALL\"]},\"allowPrivilegeEscalation\":false}}}"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-3867999366"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-30dfc96a8413c80f-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "init",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "argo-l3-control-plane",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 65532,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65532,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "build",
+                "serviceAccountName": "build",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "var-run-argo"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp-dir-argo"
+                    },
+                    {
+                        "name": "exec-sa-token",
+                        "projected": {
+                            "defaultMode": 292,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "travail",
+                        "persistentVolumeClaim": {
+                            "claimName": "banc-a-travail"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:51Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:48Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:50Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:50Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:40:46Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://fec2a7aee817ce242054bfbad55fe04b5d6540cd853f1b4325ed66e34ce24c18",
+                        "image": "sha256:5523c2635c36f64586bf7424942bd3ff4cf3a379acc0be5c03c34ff722f6e3fb",
+                        "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "lastState": {},
+                        "name": "main",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://fec2a7aee817ce242054bfbad55fe04b5d6540cd853f1b4325ed66e34ce24c18",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:40:49Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:40:48Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "containerd://106a2b72c94ebf3563bb5f51414d5c75b2950704b3a195f66d9c5783c6b6d18d",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "wait",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://106a2b72c94ebf3563bb5f51414d5c75b2950704b3a195f66d9c5783c6b6d18d",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:40:49Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:40:48Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.19.0.2",
+                "hostIPs": [
+                    {
+                        "ip": "172.19.0.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "containerd://367846d225ff9792c9d2ea87b43e60f961a9f81f62c6fab45eced9a4071d94d5",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "init",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://367846d225ff9792c9d2ea87b43e60f961a9f81f62c6fab45eced9a4071d94d5",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:40:47Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:40:47Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.0.7",
+                "podIPs": [
+                    {
+                        "ip": "10.244.0.7"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-11-24T19:40:46Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/default-container": "main",
+                    "workflows.argoproj.io/node-id": "banc-a-2972598828",
+                    "workflows.argoproj.io/node-name": "banc-a.publier",
+                    "workflows.argoproj.io/span-id": "4a324a260a44392f",
+                    "workflows.argoproj.io/trace-id": "ee9cb67e20d78f1ec9c2aa6dcb409d2a"
+                },
+                "creationTimestamp": "2026-11-24T19:41:02Z",
+                "generation": 1,
+                "labels": {
+                    "workflows.argoproj.io/completed": "true",
+                    "workflows.argoproj.io/workflow": "banc-a"
+                },
+                "name": "banc-a-publier-2972598828",
+                "namespace": "builds",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "argoproj.io/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Workflow",
+                        "name": "banc-a",
+                        "uid": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                    }
+                ],
+                "resourceVersion": "714",
+                "uid": "27f9b0e8-4a4a-4935-962e-c6ddef0920ba"
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "wait",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                            },
+                            {
+                                "name": "ARGO_ARTIFACT_PLUGIN_NAMES"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "wait"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-2972598828"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-4a324a260a44392f-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo",
+                                "subPath": "0"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "publier"
+                        ],
+                        "command": [
+                            "/var/run/argo/argoexec",
+                            "emissary",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0",
+                            "--",
+                            "/etape"
+                        ],
+                        "env": [
+                            {
+                                "name": "REGISTRE",
+                                "value": "zot.registre.svc:5055"
+                            },
+                            {
+                                "name": "IMAGE",
+                                "value": "builds/banc"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "main"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-2972598828"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-4a324a260a44392f-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "main",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "init",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "3246379a-1a18-4cc7-8d6f-2f51904e6ec2"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "init"
+                            },
+                            {
+                                "name": "ARGO_TEMPLATE",
+                                "value": "{\"name\":\"publier\",\"inputs\":{},\"outputs\":{},\"metadata\":{},\"container\":{\"name\":\"\",\"image\":\"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\",\"command\":[\"/etape\"],\"args\":[\"publier\"],\"env\":[{\"name\":\"REGISTRE\",\"value\":\"zot.registre.svc:5055\"},{\"name\":\"IMAGE\",\"value\":\"builds/banc\"}],\"resources\":{},\"volumeMounts\":[{\"name\":\"travail\",\"readOnly\":true,\"mountPath\":\"/travail\"}],\"securityContext\":{\"capabilities\":{\"drop\":[\"ALL\"]},\"allowPrivilegeEscalation\":false}}}"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-a-2972598828"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-a"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-a"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-ee9cb67e20d78f1ec9c2aa6dcb409d2a-4a324a260a44392f-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "init",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "argo-l3-control-plane",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 65532,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65532,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "build",
+                "serviceAccountName": "build",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "var-run-argo"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp-dir-argo"
+                    },
+                    {
+                        "name": "exec-sa-token",
+                        "projected": {
+                            "defaultMode": 292,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "travail",
+                        "persistentVolumeClaim": {
+                            "claimName": "banc-a-travail"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:07Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:04Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:06Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:06Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:02Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://950b422198e4560f4a3ca64e6959ac9b6a906bf140960e683f1ce2594e7cb18f",
+                        "image": "sha256:5523c2635c36f64586bf7424942bd3ff4cf3a379acc0be5c03c34ff722f6e3fb",
+                        "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "lastState": {},
+                        "name": "main",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://950b422198e4560f4a3ca64e6959ac9b6a906bf140960e683f1ce2594e7cb18f",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:05Z",
+                                "message": "sha256:09fccf18f2ea73222d8b491e47af6bfe1a41dea7d2e6de00eb4f1914ef048ce8",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:04Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "containerd://f2b989df95f4fd8bfd276a4818fabc6c65d6622f0ac24814ca4f8deaaa425da9",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "wait",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://f2b989df95f4fd8bfd276a4818fabc6c65d6622f0ac24814ca4f8deaaa425da9",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:05Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:04Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.19.0.2",
+                "hostIPs": [
+                    {
+                        "ip": "172.19.0.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "containerd://7fc176583c194f6f8e7a389f81c9261dd395c863537954c167c1a3a3ccf4c174",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "init",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://7fc176583c194f6f8e7a389f81c9261dd395c863537954c167c1a3a3ccf4c174",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:03Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:03Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.0.9",
+                "podIPs": [
+                    {
+                        "ip": "10.244.0.9"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-11-24T19:41:02Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/default-container": "main",
+                    "workflows.argoproj.io/node-id": "banc-b-1807433234",
+                    "workflows.argoproj.io/node-name": "banc-b.construire",
+                    "workflows.argoproj.io/span-id": "c0fe4f5092d9ec7c",
+                    "workflows.argoproj.io/trace-id": "15e3707ea5550de6902bb8e039fdbdb9"
+                },
+                "creationTimestamp": "2026-11-24T19:41:40Z",
+                "generation": 1,
+                "labels": {
+                    "workflows.argoproj.io/completed": "true",
+                    "workflows.argoproj.io/workflow": "banc-b"
+                },
+                "name": "banc-b-construire-1807433234",
+                "namespace": "builds",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "argoproj.io/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Workflow",
+                        "name": "banc-b",
+                        "uid": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                    }
+                ],
+                "resourceVersion": "873",
+                "uid": "a8477812-cd08-49c2-b9c2-a01365dbc18b"
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "wait",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                            },
+                            {
+                                "name": "ARGO_ARTIFACT_PLUGIN_NAMES"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "wait"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-1807433234"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-c0fe4f5092d9ec7c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo",
+                                "subPath": "0"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "construire"
+                        ],
+                        "command": [
+                            "/var/run/argo/argoexec",
+                            "emissary",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0",
+                            "--",
+                            "/etape"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "main"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-1807433234"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-c0fe4f5092d9ec7c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "main",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "init",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "init"
+                            },
+                            {
+                                "name": "ARGO_TEMPLATE",
+                                "value": "{\"name\":\"construire\",\"inputs\":{},\"outputs\":{},\"metadata\":{},\"container\":{\"name\":\"\",\"image\":\"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\",\"command\":[\"/etape\"],\"args\":[\"construire\"],\"resources\":{},\"volumeMounts\":[{\"name\":\"travail\",\"mountPath\":\"/travail\"}],\"securityContext\":{\"capabilities\":{\"drop\":[\"ALL\"]},\"allowPrivilegeEscalation\":false}}}"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-1807433234"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-c0fe4f5092d9ec7c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "init",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "argo-l3-control-plane",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 65532,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65532,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "build",
+                "serviceAccountName": "build",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "var-run-argo"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp-dir-argo"
+                    },
+                    {
+                        "name": "exec-sa-token",
+                        "projected": {
+                            "defaultMode": 292,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "travail",
+                        "persistentVolumeClaim": {
+                            "claimName": "banc-b-travail"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:44Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:41Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:43Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:43Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:40Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://c0e77852b658a60cc539b73ac83d40293682ac4da57b96b16b404b8e8efcead8",
+                        "image": "sha256:5523c2635c36f64586bf7424942bd3ff4cf3a379acc0be5c03c34ff722f6e3fb",
+                        "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "lastState": {},
+                        "name": "main",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://c0e77852b658a60cc539b73ac83d40293682ac4da57b96b16b404b8e8efcead8",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:42Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:41Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "containerd://81833dcf8850bf679fc774e843411ede38f80e32fcb17e0e8e327563235336b7",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "wait",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://81833dcf8850bf679fc774e843411ede38f80e32fcb17e0e8e327563235336b7",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:42Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:41Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.19.0.2",
+                "hostIPs": [
+                    {
+                        "ip": "172.19.0.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "containerd://a0e327dcb4e6830ed405c680f0b106015ef32200b55ae5661e7729930737fc88",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "init",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://a0e327dcb4e6830ed405c680f0b106015ef32200b55ae5661e7729930737fc88",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:41Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:40Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.0.13",
+                "podIPs": [
+                    {
+                        "ip": "10.244.0.13"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-11-24T19:41:40Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/default-container": "main",
+                    "workflows.argoproj.io/node-id": "banc-b-3596263109",
+                    "workflows.argoproj.io/node-name": "banc-b.preparer",
+                    "workflows.argoproj.io/span-id": "1da93cb5c9b3d67c",
+                    "workflows.argoproj.io/trace-id": "15e3707ea5550de6902bb8e039fdbdb9"
+                },
+                "creationTimestamp": "2026-11-24T19:41:30Z",
+                "generation": 1,
+                "labels": {
+                    "workflows.argoproj.io/completed": "true",
+                    "workflows.argoproj.io/workflow": "banc-b"
+                },
+                "name": "banc-b-preparer-3596263109",
+                "namespace": "builds",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "argoproj.io/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Workflow",
+                        "name": "banc-b",
+                        "uid": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                    }
+                ],
+                "resourceVersion": "834",
+                "uid": "4009a687-9e6f-4fb7-9ffa-f2ac969ff1c5"
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "wait",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                            },
+                            {
+                                "name": "ARGO_ARTIFACT_PLUGIN_NAMES"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "wait"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-3596263109"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-1da93cb5c9b3d67c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo",
+                                "subPath": "0"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "preparer"
+                        ],
+                        "command": [
+                            "/var/run/argo/argoexec",
+                            "emissary",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0",
+                            "--",
+                            "/etape"
+                        ],
+                        "env": [
+                            {
+                                "name": "DEPOT",
+                                "value": "https://forgejo.poc.test/workspace/sample-app.git"
+                            },
+                            {
+                                "name": "COMMIT",
+                                "value": "6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "main"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-3596263109"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-1da93cb5c9b3d67c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "main",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "init",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "init"
+                            },
+                            {
+                                "name": "ARGO_TEMPLATE",
+                                "value": "{\"name\":\"preparer\",\"inputs\":{},\"outputs\":{},\"metadata\":{},\"container\":{\"name\":\"\",\"image\":\"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\",\"command\":[\"/etape\"],\"args\":[\"preparer\"],\"env\":[{\"name\":\"DEPOT\",\"value\":\"https://forgejo.poc.test/workspace/sample-app.git\"},{\"name\":\"COMMIT\",\"value\":\"6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}],\"resources\":{},\"volumeMounts\":[{\"name\":\"travail\",\"mountPath\":\"/travail\"}],\"securityContext\":{\"capabilities\":{\"drop\":[\"ALL\"]},\"allowPrivilegeEscalation\":false}}}"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-3596263109"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-1da93cb5c9b3d67c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "init",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "argo-l3-control-plane",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 65532,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65532,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "build",
+                "serviceAccountName": "build",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "var-run-argo"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp-dir-argo"
+                    },
+                    {
+                        "name": "exec-sa-token",
+                        "projected": {
+                            "defaultMode": 292,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "travail",
+                        "persistentVolumeClaim": {
+                            "claimName": "banc-b-travail"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:37Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:34Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:36Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:36Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:33Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://667d5b1c8019d4c2dd64de9926900d61afbc1efe8e66bd733714245289cd9a1f",
+                        "image": "sha256:5523c2635c36f64586bf7424942bd3ff4cf3a379acc0be5c03c34ff722f6e3fb",
+                        "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "lastState": {},
+                        "name": "main",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://667d5b1c8019d4c2dd64de9926900d61afbc1efe8e66bd733714245289cd9a1f",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:35Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:34Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "containerd://40a91c4bbd894fb632519e4c0af06d46eaa72e94860ce425ef88adc1c4a6f0c3",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "wait",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://40a91c4bbd894fb632519e4c0af06d46eaa72e94860ce425ef88adc1c4a6f0c3",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:35Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:34Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.19.0.2",
+                "hostIPs": [
+                    {
+                        "ip": "172.19.0.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "containerd://7348760a5b14c63462f43909e786ed1a716b8ceeea8d1d59fa6bda6019b56211",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "init",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://7348760a5b14c63462f43909e786ed1a716b8ceeea8d1d59fa6bda6019b56211",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:34Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:33Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.0.12",
+                "podIPs": [
+                    {
+                        "ip": "10.244.0.12"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-11-24T19:41:33Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/default-container": "main",
+                    "workflows.argoproj.io/node-id": "banc-b-1969418513",
+                    "workflows.argoproj.io/node-name": "banc-b.publier",
+                    "workflows.argoproj.io/span-id": "4631603eafcd625c",
+                    "workflows.argoproj.io/trace-id": "15e3707ea5550de6902bb8e039fdbdb9"
+                },
+                "creationTimestamp": "2026-11-24T19:41:50Z",
+                "generation": 1,
+                "labels": {
+                    "workflows.argoproj.io/completed": "true",
+                    "workflows.argoproj.io/workflow": "banc-b"
+                },
+                "name": "banc-b-publier-1969418513",
+                "namespace": "builds",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "argoproj.io/v1alpha1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "Workflow",
+                        "name": "banc-b",
+                        "uid": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                    }
+                ],
+                "resourceVersion": "918",
+                "uid": "3bf9250c-3ec7-4434-9c46-5c6597f2a693"
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "wait",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                            },
+                            {
+                                "name": "ARGO_ARTIFACT_PLUGIN_NAMES"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "wait"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-1969418513"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-4631603eafcd625c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "wait",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo",
+                                "subPath": "0"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "publier"
+                        ],
+                        "command": [
+                            "/var/run/argo/argoexec",
+                            "emissary",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0",
+                            "--",
+                            "/etape"
+                        ],
+                        "env": [
+                            {
+                                "name": "REGISTRE",
+                                "value": "zot.registre.svc:5055"
+                            },
+                            {
+                                "name": "IMAGE",
+                                "value": "builds/banc"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "main"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-1969418513"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-4631603eafcd625c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "main",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "initContainers": [
+                    {
+                        "command": [
+                            "argoexec",
+                            "init",
+                            "--loglevel",
+                            "info",
+                            "--log-format",
+                            "text",
+                            "--gloglevel",
+                            "0"
+                        ],
+                        "env": [
+                            {
+                                "name": "ARGO_POD_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_POD_UID",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.uid"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_UID",
+                                "value": "152dacaf-34a9-4708-98b9-2234bc8e195a"
+                            },
+                            {
+                                "name": "ARGO_CONTAINER_NAME",
+                                "value": "init"
+                            },
+                            {
+                                "name": "ARGO_TEMPLATE",
+                                "value": "{\"name\":\"publier\",\"inputs\":{},\"outputs\":{},\"metadata\":{},\"container\":{\"name\":\"\",\"image\":\"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\",\"command\":[\"/etape\"],\"args\":[\"publier\"],\"env\":[{\"name\":\"REGISTRE\",\"value\":\"zot.registre.svc:5055\"},{\"name\":\"IMAGE\",\"value\":\"builds/banc\"}],\"resources\":{},\"volumeMounts\":[{\"name\":\"travail\",\"readOnly\":true,\"mountPath\":\"/travail\"}],\"securityContext\":{\"capabilities\":{\"drop\":[\"ALL\"]},\"allowPrivilegeEscalation\":false}}}"
+                            },
+                            {
+                                "name": "ARGO_NODE_ID",
+                                "value": "banc-b-1969418513"
+                            },
+                            {
+                                "name": "ARGO_INCLUDE_SCRIPT_OUTPUT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "ARGO_DEADLINE",
+                                "value": "0001-01-01T00:00:00Z"
+                            },
+                            {
+                                "name": "ARGO_WORKFLOW_NAME",
+                                "value": "banc-b"
+                            },
+                            {
+                                "name": "TRACESTATE",
+                                "value": "workflow=builds/banc-b"
+                            },
+                            {
+                                "name": "TRACEPARENT",
+                                "value": "00-15e3707ea5550de6902bb8e039fdbdb9-4631603eafcd625c-01"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE",
+                                "value": "/var/run/argo/progress"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_PATCH_TICK_DURATION",
+                                "value": "1m0s"
+                            },
+                            {
+                                "name": "ARGO_PROGRESS_FILE_TICK_DURATION",
+                                "value": "3s"
+                            }
+                        ],
+                        "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "init",
+                        "resources": {},
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "nodeName": "argo-l3-control-plane",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 65532,
+                    "runAsNonRoot": true,
+                    "runAsUser": 65532,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "build",
+                "serviceAccountName": "build",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "var-run-argo"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp-dir-argo"
+                    },
+                    {
+                        "name": "exec-sa-token",
+                        "projected": {
+                            "defaultMode": 292,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "travail",
+                        "persistentVolumeClaim": {
+                            "claimName": "banc-b-travail"
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:54Z",
+                        "observedGeneration": 1,
+                        "status": "False",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:51Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:53Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:53Z",
+                        "observedGeneration": 1,
+                        "reason": "PodCompleted",
+                        "status": "False",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-11-24T19:41:50Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://533b0fe6e3209d9e365ab7d71903799eb9f4167e14137a0e534aefa18a173d91",
+                        "image": "sha256:5523c2635c36f64586bf7424942bd3ff4cf3a379acc0be5c03c34ff722f6e3fb",
+                        "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                        "lastState": {},
+                        "name": "main",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://533b0fe6e3209d9e365ab7d71903799eb9f4167e14137a0e534aefa18a173d91",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:52Z",
+                                "message": "sha256:09fccf18f2ea73222d8b491e47af6bfe1a41dea7d2e6de00eb4f1914ef048ce8",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:51Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/travail",
+                                "name": "travail",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    },
+                    {
+                        "containerID": "containerd://cab64cdae96f199d54b7742d56d6011419bb26706726ea6ddc6173e324c28409",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "wait",
+                        "ready": false,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://cab64cdae96f199d54b7742d56d6011419bb26706726ea6ddc6173e324c28409",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:52Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:51Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/mainctrfs/travail",
+                                "name": "travail"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp-dir-argo"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.19.0.2",
+                "hostIPs": [
+                    {
+                        "ip": "172.19.0.2"
+                    }
+                ],
+                "initContainerStatuses": [
+                    {
+                        "containerID": "containerd://6d2e1224bfe3cf67a43a3d01f0ac40f5f304446660a820498080117120813c9f",
+                        "image": "sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b",
+                        "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+                        "lastState": {},
+                        "name": "init",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": false,
+                        "state": {
+                            "terminated": {
+                                "containerID": "containerd://6d2e1224bfe3cf67a43a3d01f0ac40f5f304446660a820498080117120813c9f",
+                                "exitCode": 0,
+                                "finishedAt": "2026-11-24T19:41:51Z",
+                                "reason": "Completed",
+                                "startedAt": "2026-11-24T19:41:50Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 65532,
+                                "supplementalGroups": [
+                                    65532
+                                ],
+                                "uid": 65532
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "exec-sa-token",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/var/run/argo",
+                                "name": "var-run-argo"
+                            }
+                        ]
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Succeeded",
+                "podIP": "10.244.0.14",
+                "podIPs": [
+                    {
+                        "ip": "10.244.0.14"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "startTime": "2026-11-24T19:41:50Z"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

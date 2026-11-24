@@ -145,7 +145,7 @@ func capture(t *testing.T, passe string) *cas {
 	t.Helper()
 	k := base(t)
 	lire := func(n string, v any) {
-		if err := lireFichier("../resultats/captures-"+passe+"/"+n, v); err != nil {
+		if err := lireFichier("testdata/captures-"+passe+"/"+n, v); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -193,21 +193,27 @@ Accord du propriétaire : « Oui, kind ». Cluster effacé, aucune écriture dan
 | Prédiction | Verdict |
 |---|---|
 | PR7 | Tenue : le digest écrit par `main` dans `/dev/termination-log` arrive dans le statut du pod |
-| PR9 | Tenue : `podSpecPatch` remplace le Secret permanent par un jeton projeté ; aucun Secret dans `builds` |
+| PR9 | Tenue : `podSpecPatch` remplace le Secret permanent par un jeton projeté ; aucun Secret dans `builds`. Le journal du contrôleur montre trois `WorkflowTaskResult` par Workflow (`numObjs` de 0 à 3, passes `a` et `b`) : sous la règle `argo-resultats`, posée avant la passe `b`, des écritures réelles de l'exécuteur ont été admises |
 | PR10 | Non tenue à la lettre : mêmes champs à la racine, mais le contrôleur ajoute des valeurs **vides** dans les gabarits (`inputs`, `outputs`, `metadata`, `arguments`, `resources`, `status` en `{}`, `name` en `""`) |
 | PR14 | **Non tenue** : refus `fige` sur les deux captures ([`rejeu-a-1.log`](resultats/rejeu-a-1.log)), conséquence de PR10. Un refus, pas une attestation fausse |
-| PR15 | Tenue : la passe `b` réussit, règles en vigueur (8 témoins sur 8 : [`kind-temoins.log`](resultats/kind-temoins.log)), dont trois modifications refusées et un pod de `default` admis |
-| PR16 | Nœud : tenue (pic 2 159 Mo sur 4 096, aucun OOM). Hôte : **non tenue**, minimum 6 882 Mo. Au même moment, une compilation Rust d'un autre projet tournait et le nœud prenait 1,3 Go ; part du banc non séparable au Mo près |
+| PR15 | Tenue : la passe `b` réussit, règles posées de 19:41:19 à 19:41:30, Workflow créé à 19:41:30. Les 8 témoins sur 8 ([`kind-temoins.log`](resultats/kind-temoins.log)), dont trois modifications refusées et un pod de `default` admis, datent de 19:42:32, **31 s après la fin de la passe** : l'effet des règles pendant la passe n'est pas constaté |
+| PR16 | Nœud : tenue (pic 2 159 Mo sur 4 096, aucun OOM). Hôte : **non tenue**, minimum 6 882 Mo, environ vingt secondes sous 8 Go (ce seuil ne valait qu'au lancement). Relevés : 13 091 Mo avant, 6 882 au minimum, 9 525 après démontage ; soit environ 2,6 Go rendus par le démontage et 3,6 Go dus au reste de l'hôte (une compilation Rust d'un autre projet tournait) |
 | PR17 | Tenue : nœuds, baux et VM identiques avant et après ; les redémarrages cumulés aussi (non attribuable) |
 | PR18 | Tenue à une erreur près : le contrôleur ne peut pas écrire l'évènement de son bail dans l'espace `argo` (sans effet constaté) |
 | PR19 (relevé) | Pods du nœud 1 332 à 1 333, VM `sc-confiance` 794, API server 10, etcd 3, kubelet 2 : en cas d'OOM global, la VM serait tuée **avant** l'API server et etcd du banc. La protection est le plafond et la surveillance |
 | PR20 | Tenue : même digest relu et dans le fichier |
 
-**Une seule correction** : `memeSpec` tolère ces sept champs, et seulement vides, et seulement du côté de la spec figée. Les deux captures sont alors acceptées ([`rejeu-a-2.log`](resultats/rejeu-a-2.log), [`provenance-captures-a.json`](resultats/provenance-captures-a.json)) et donnent le même digest d'artefact. Elles sont devenues des tests (`TestCaptures`, et 15 refus rejoués sur les objets réels) : 178 tests, 101 mutations sur 101 ([`mutations-7.log`](resultats/mutations-7.log)), cosign inchangé (31 conformes, l'écart PR13).
+**Une seule correction** : `memeSpec` tolère ces sept champs, et seulement vides, et seulement du côté de la spec figée. Les deux captures sont alors acceptées ([`rejeu-a-2.log`](resultats/rejeu-a-2.log), [`provenance-captures-a.json`](resultats/provenance-captures-a.json)) et donnent le même digest d'artefact. Elles sont devenues des tests (`TestCaptures`, et 15 refus rejoués sur les objets réels) : 178 tests, 100 mutations sur 100 ([`mutations-9.log`](resultats/mutations-9.log)), cosign 33 sur 33, l'écart de PR13 rangé en constat connu ([`cosign-4.log`](resultats/cosign-4.log)). **Les passages 6 et 7 des mutations sont nuls** : les captures manquaient dans la copie mutée, donc tout y échouait ; le message du commit `7354b1db` annonçait à tort 101 sur 101. Un témoin (copie non modifiée) les aurait arrêtés ; il est ajouté. Le passage 8 a montré une garde redondante, retirée.
 
 **Constats pour la suite.**
 - `wait` monte les volumes de `main` sous `/mainctrfs` et partage `/var/run/argo` avec lui, tout en portant le jeton : un chemin d'attaque de `main` vers `wait` à essayer en T1.
-- Les `WorkflowTaskResult` sont supprimés par le contrôleur à la fin du Workflow : T2 devra agir pendant l'exécution.
+- Trois `WorkflowTaskResult` vus par le contrôleur pour chaque Workflow, aucun à la capture : ils disparaissent à la fin (suppression déduite, pas observée). T2 devra agir pendant l'exécution.
+- `attesteur boucle` n'a jamais tourné dans un cluster : seule la fonction pure a vu des objets réels.
+- Les images d'Argo étaient dans le nœud : chaque recréation les retélécharge (environ 120 Mo). `kindest/node` reste sur l'hôte.
+- Règles natives : admises par un vrai API server, sans avertissement de type.
+
+**Pour le deuxième jalon** : un témoin de refus avant chaque Workflow ; les journaux de `wait` et `init` dans la capture ; un jeton d'exécuteur volé, demandé par `kubectl create token build` lié à un pod vivant, donc une étape qui dure (nouveau modèle).
+
 - Les évènements et l'API montrent un pod par étape, nommé comme prévu ; l'attesteur ne dépend d'aucun champ de `status.nodes`.
 
 **Pas encore démontré** : T1a, T1b, T2a, T2b sur un vrai résultat forgé, T3 et T4 au complet (les témoins n'en couvrent que huit cas), T5 (clé), T6, T7, NetworkPolicy, Kata.

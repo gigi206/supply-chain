@@ -1,9 +1,10 @@
-2026-11-24T19:44:41Z
+2026-11-24T19:51:24Z
 OK   testdata/banc-v1.json = modeles/banc-v1.yaml
+OK   testdata/captures-* = resultats/captures-*
 go version go1.26.11 linux/amd64
 OK   gofmt
 OK   vet
 OK   bibliothèque standard seule
-ok  	supply-chain.example/argo-attesteur	0.131s	coverage: 72.2% of statements
+ok  	supply-chain.example/argo-attesteur	0.107s	coverage: 72.2% of statements
 OK   tests et sous-tests réussis : 178
-2026-11-24T19:44:42Z
+2026-11-24T19:51:25Z

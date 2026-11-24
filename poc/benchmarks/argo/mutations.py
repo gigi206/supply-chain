@@ -34,8 +34,7 @@ mutations = [
     (E, "len(p) != 2 || !ok1", "!ok1"),
     (E, " || double || strings.Contains(v", " || double && false || strings.Contains(v"),
     (E, ' || strings.Contains(v, "{{")', ""),
-    (E, "!memeSpec(v, modele[k]))", "v == nil)"),
-    (E, "(modele[k] == nil || ", "("),
+    (E, " && !memeSpec(v, modele[k]) {", " && v == nil {"),
     (E, "present && !memeSpec(v, w) || ", "present && w == nil || "),
     (E, "!(vide && slices.Contains(ajoutsVides, k))", "!vide"),
     (E, "!(vide && slices.Contains(ajoutsVides, k))", "!(vide || slices.Contains(ajoutsVides, k))"),
@@ -118,6 +117,13 @@ mutations = [
     (M, "if err != nil || deja {", "if err != nil || deja && false {"),
 ]
 survivantes, absentes = [], []
+# Témoin : la copie non modifiée doit passer. Sans lui, un fichier absent de la copie « tue » toutes les mutations (passages 6 et 7).
+with tempfile.TemporaryDirectory(dir=pathlib.Path.home() / ".cache/supply-chain-argo-l3") as t:
+    shutil.copytree(ici, pathlib.Path(t) / "a")
+    r = subprocess.run([go, "test", "-count=1", "./..."], cwd=pathlib.Path(t) / "a", capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit("KO   témoin : la copie non modifiée échoue\n" + (r.stdout + r.stderr)[:600])
+    print("témoin : copie non modifiée, tests réussis", flush=True)
 for n, (f, avant, apres) in enumerate(mutations, 1):
     with tempfile.TemporaryDirectory(dir=pathlib.Path.home() / ".cache/supply-chain-argo-l3") as t:
         d = pathlib.Path(t) / "a"
