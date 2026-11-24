@@ -29,4 +29,11 @@
 
 **Conséquence** : le code de sortie ne suffit pas. La porte devra exiger le bilan exact (`pass: 1, fail: 0, warn: 0, error: 0, skip: 0`) ; par ce critère, 16 cas sur 16.
 
+**Règle jugée par la sonde, et son prix** (conseiller) : « au moins une provenance entièrement conforme ». Ce n'est **pas** la règle de Conforma, qui juge la plus récente : le test 7 de la 08 refuse un digest dont la provenance la plus récente n'est pas approuvée, et la règle de la sonde l'admettrait. Trois règles possibles, au choix du propriétaire :
+1. aucune provenance non conforme (la plus sévère ; une seule provenance refusée bloque l'image) ;
+2. la plus récente est entièrement conforme (celle de Conforma, sans son mélange de deux provenances) ;
+3. au moins une est entièrement conforme (modèle SLSA, celle de la sonde).
+
+**S7, prédiction avant le deuxième passage** : le CLI officiel signé 1.20.0, déjà sur disque (relevé du 23/11, `~/.cache/supply-chain-poc/08/kyverno-1.20.0/bin`, lu seulement), rend les mêmes 16 lignes. Confiance haute.
+
 **Ce que la sonde ne dit pas** : 1.20.0 (option `--json` vue dans son code par une recherche, non essayée) ; les vraies provenances de Chains ; les 20 règles de `reserve-c` et la règle de fermeture ; les durées (`scan.rego` compare des dates) ; un passage dans un pod.
