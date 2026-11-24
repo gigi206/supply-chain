@@ -57,6 +57,9 @@ func TestLireRapport(t *testing.T) {
 		{"aucun résultat", sortie(`{"pass":0,"fail":0,"warn":0,"error":0,"skip":0}`), 0, ""},
 		{"politique inconnue", sortie(`{"pass":6,"fail":0,"warn":0,"error":0,"skip":0}`, append(avec(0, ok[0]), res("z", "pass", ""))...), 0, ""},
 		{"politique en double", sortie(r0, avec(1, ok[0])...), 0, ""},
+		{"politique inconnue à la place d'une autre", sortie(r0, avec(4, res("z", "pass", ""))...), 0, ""},
+		{"liste de termes mêlée", sortie(r1, avec(0, res("a-un", "fail", `["x",7]`))...), 1, ""},
+		{"toutes présentes, et une en double", sortie(`{"pass":6,"fail":0,"warn":0,"error":0,"skip":0}`, append(avec(0, ok[0]), ok[0])...), 0, ""},
 		{"erreur", sortie(`{"pass":4,"fail":0,"warn":0,"error":1,"skip":0}`, avec(0, res("a-un", "error", "no such key"))...), 1, ""},
 		{"erreur, code 0", sortie(`{"pass":4,"fail":0,"warn":0,"error":1,"skip":0}`, avec(0, res("a-un", "error", "no such key"))...), 0, ""},
 		{"ignorée", sortie(`{"pass":4,"fail":0,"warn":0,"error":0,"skip":1}`, avec(0, res("a-un", "skip", "skip"))...), 0, ""},
@@ -164,6 +167,8 @@ func TestClasser(t *testing.T) {
 		{"exclure un terme", `{"exclure":[{"valeur":"a.un:y","motif":"m"}]}`, img, "[a.un:x b.trois:-]/[b.info:-]/[]/[a.un:y]/[a.deux b.garde]/[]"},
 		{"exclure, inclusion plus précise", `{"inclure":[{"valeur":"*","motif":"m"},{"valeur":"a.un","motif":"m"}],"exclure":[{"valeur":"a","motif":"m"}]}`, img, "[a.un:x a.un:y b.trois:-]/[b.info:-]/[]/[a.deux:]/[b.garde]/[]"},
 		{"à égalité, exclue", `{"inclure":[{"valeur":"a.un","motif":"m"},{"valeur":"b","motif":"m"}],"exclure":[{"valeur":"a.un","motif":"m"}]}`, img, "[b.trois:-]/[b.info:-]/[]/[a.un:x a.un:y a.deux:]/[b.garde]/[]"},
+		{"un terme inclus malgré la règle exclue", `{"inclure":[{"valeur":"*","motif":"m"},{"valeur":"a.un:x","motif":"m"}],"exclure":[{"valeur":"a.un","motif":"m"}]}`, img, "[a.un:x b.trois:-]/[b.info:-]/[]/[a.un:y]/[a.deux b.garde]/[]"},
+		{"paquet étoile", `{"exclure":[{"valeur":"a.*","motif":"m"}],"inclure":[{"valeur":"*","motif":"m"}]}`, img, "[b.trois:-]/[b.info:-]/[]/[a.un:x a.un:y a.deux:]/[b.garde]/[]"},
 		{"adoucie", `{"adoucir":[{"valeur":"a.un:x","jusquA":"2027-01-01T00:00:00Z","motif":"m"}]}`, img, "[a.un:y b.trois:-]/[a.un:x b.info:-]/[]/[]/[a.deux b.garde]/[]"},
 		{"adoucie, échue", `{"adoucir":[{"valeur":"a.un","jusquA":"2026-11-24T12:00:00Z","motif":"m"}]}`, img, "[a.un:x a.un:y b.trois:-]/[b.info:-]/[]/[]/[a.deux b.garde]/[]"},
 	} {
@@ -227,6 +232,7 @@ func TestContrat(t *testing.T) {
 		{"autre image", bonne, "reg/app@" + autre, h, false}, {"autre heure", bonne, img, "2026-11-24T12:00:01Z", false},
 		{"image sans digest", bonne, "reg/app", h, false}, {"image sans dépôt", bonne, "@" + dg, h, false}, {"image par étiquette", bonne, "reg/app:v1@" + dg, h, false},
 		{"digest absent", `{"horloge":"` + h + `"}`, img, h, false}, {"horloge absente", `{"appelant":{"digest":"` + strings.Repeat("a", 64) + `"}}`, img, h, false},
+		{"digest égal mais mal formé", `{"appelant":{"digest":"zz"},"horloge":"` + h + `"}`, "reg/app@sha256:zz", h, false},
 		{"digest nombre", `{"appelant":{"digest":7}}`, img, "", false}, {"pas du JSON", "x", img, h, false}, {"vide", "", img, h, false},
 	} {
 		if err := contrat(ecrire(c.s), c.image, c.heure); (err == nil) != c.ok {

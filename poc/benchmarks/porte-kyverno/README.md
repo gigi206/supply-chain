@@ -88,3 +88,39 @@ Portage : [`regles_scan.py`](regles_scan.py) (6 codes, une politique par code, g
 - **S1b-3** : `volatileConfig` (avant, pendant, après, aux bornes) : mêmes violations. Confiance moyenne, faible aux bornes.
 - **S1b-4** : `effective_on` de Conforma et `adoucir` de l'enveloppe donnent un avertissement avant la date, un refus après. Confiance haute.
 - **S1b-5** : exempter une seule CVE : possible ici, pas avec `scan.rego` (aucun terme). Confiance haute.
+
+### Jalon 1b, résultats (24/11/2026, 22:05 à 22:11 UTC)
+
+| Prédiction | Verdict |
+|---|---|
+| S1b-1 | Tenue ([`parite-scan-4.log`](resultats/parite-scan-4.log)) : 1162 identiques, 129 écarts prédits, 0 `KO`, 0 `PERMISSIF`, contrat 32 sur 32, mêmes classes dans les deux versions |
+| S1b-2 | **Tenue au deuxième passage seulement.** Passage 1 ([journal](resultats/souplesse-1.log)) : `ec` échoue quand les réglages excluent toutes les règles, l'enveloppe **admettait** : défaut corrigé (rien de jugé = panne). Passage 2 ([journal](resultats/souplesse-2.log)) : 49 paires sur 49 |
+| S1b-3 | Tenue avant, pendant et après ; 3 écarts **à l'instant exact de l'échéance** : `ec` exempte encore, l'enveloppe non (plus stricte d'un instant, classé) |
+| S1b-4 | Tenue : avertissement avant la date, refus après, des deux côtés |
+| S1b-5 | Tenue : une seule CVE exemptée ici ; `ec` ignore le terme, car `scan.rego` n'en rend pas |
+
+Garde des règles intouchables : 21 réglages sur 21 refusés (exclure, exempter ou adoucir `scan`, `scan.*`, `*`, `@scan`, `scan.forme`, `scan.forme:x`, `scan.scan_present`).
+
+| Souplesse de Conforma | Ici | Statut |
+|---|---|---|
+| Choisir les règles : `*`, `@collection`, `paquet`, `paquet.*`, `paquet.règle`, `paquet.règle:terme`, le plus précis l'emporte | `inclure`, `exclure` | Mesuré : 49 paires identiques ; collections et termes par tests Go |
+| `volatileConfig` : dates, digest, URL d'image, référence | `exceptions` : mêmes portées, **échéance, motif et référence obligatoires** | Mesuré sur les dates ; digest et dépôt par tests Go ; `componentNames` non repris |
+| `effective_on` : avertir puis refuser | `adoucir` | Mesuré |
+| Règles en avertissement | niveau de la règle | Tests Go |
+| `ruleData`, `data` | données du générateur | Fait (seuils) |
+| `--effective-time` | `-heure`, `horloge` | Fait |
+| Plusieurs sources de règles, chacune ses réglages | un seul jeu de réglages | Non repris |
+| Bibliothèque de règles prêtes, fonctions de Rego, budget libre | règles à écrire, CEL, budget fixe par expression | **Perdu** |
+| Formats de sortie (junit, VSA…) | JSON | Non repris |
+
+Le service n'utilise aujourd'hui ni `exclude`, ni `volatileConfig`, ni `effective_on` (recherche dans les briques).
+
+**Mutations.** Enveloppe : 41 vues sur 54 au premier passage ([journal](resultats/mutations-1.log), 10 nulles qui ne compilaient pas, 3 survivantes), tests complétés, puis **54 sur 54** ([journal](resultats/mutations-3.log) ; passage 2 à 52 : [journal](resultats/mutations-2.log)). Règles du scan : **33 vues sur 35**, 0 nulle, témoin passé ; les deux survivantes (forme du digest jugé) sont doublées par le contrat de l'enveloppe, gardées en défense. Liste choisie à la main.
+
+## État au 24/11/2026
+
+- **Jalon 1 (scan) et 1b (souplesse) : tenus**, avec les écarts prédits et classés ci-dessus. Local, hors réseau, CLI 1.20.0 et 1.19.2.
+- **Reste** : jalon 2 (les 35 codes du jugement des images ; tableau porté, tenu par cosign ou sans objet à écrire d'abord), jalon 3 (bout en bout sur un Zot local, vraies signatures), puis un pod. **« Remplaçant prêt » n'est pas écrit.**
+- **Au propriétaire** : quelle provenance juger (trois règles) ; liste des règles intouchables ; la décision C reste ce qu'elle est.
+- **Pour l'autre session** : deux échecs ouverts de `scan.rego` (KEV sans `id`, entrée sans `statements`), sans effet connu aujourd'hui.
+- **Limite de l'enveloppe** : `encoding/json` ignore la casse des clés ; deux clés qui ne diffèrent que par la casse dans un fichier de réglages ne sont pas refusées.

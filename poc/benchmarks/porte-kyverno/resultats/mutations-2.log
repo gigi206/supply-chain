@@ -1,0 +1,5 @@
+# 2026-11-24T22:30:58Z
+témoin enveloppe, copie non modifiée : passe 
+SURVIT porte/juger.go : 'if !ok || vus[x.Policy] {' -> 'if (!ok && false) || vus[x.Policy] {'
+SURVIT porte/juger.go : 'err != nil || len(l) == 0 {' -> '(err != nil && false) || len(l) == 0 {'
+BILAN enveloppe : 52 vues sur 54, 0 nulles

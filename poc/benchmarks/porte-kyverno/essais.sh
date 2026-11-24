@@ -24,6 +24,6 @@ case ${1:-} in
   parite)
     for v in 1.20.0 1.19.2; do $PY parite.py "$2" "$C" $v; done ;;
   souplesse) $PY souplesse.py "$C" ;;
-  mutations) $PY mutations.py "$C" "$GO" ;;
+  mutations) $PY mutations.py "$C" "$GO" ${2:-} ;;
   *) sed -n '2,8p' "$R/essais.sh"; exit 2 ;;
 esac

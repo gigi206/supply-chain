@@ -1,0 +1,20 @@
+# 2026-11-24T22:11:18Z
+témoin enveloppe, copie non modifiée : passe 
+SURVIT porte/juger.go : 'if !ok || vus[x.Policy] {' -> 'if !ok {'
+NULLE porte/juger.go : ne compile pas : 'if !ok || vus[x.Policy] {'
+NULLE porte/juger.go : ne compile pas : 'err != nil || len(l) == 0 {'
+NULLE porte/juger.go : ne compile pas : 'if r.Summary[k] != n[k] {'
+NULLE porte/juger.go : ne compile pas : '|| !i.Mode().IsRegular()'
+NULLE porte/reglages.go : ne compile pas : 'if avecTerme && !large && t != terme {'
+NULLE porte/reglages.go : ne compile pas : 'if vp != "*" && vp != paquet {'
+NULLE porte/reglages.go : ne compile pas : 'return !avecRegle || vr == "*" || vr == regle'
+NULLE porte/reglages.go : ne compile pas : 'return i > meilleur(r.Exclure, x, terme)'
+SURVIT porte/reglages.go : 'if t != "" {\n\t\ts += 100' -> 'if t != "" {\n\t\ts += 0'
+NULLE porte/reglages.go : ne compile pas : 'if avecRegle && vr != "*" && vr != "" {'
+NULLE porte/main.go : ne compile pas : '!reDepot.MatchString(depot) || '
+SURVIT porte/main.go : '|| !reDigest.MatchString(digest) ' -> ''
+BILAN enveloppe : 41 vues sur 54, 10 nulles
+témoin règles du scan, copie non modifiée : passe BILAN|AUTRES-CODES 31|CONTRAT-REFUSE 32|IDENTIQUE 210|PLUS-STRICT 34
+SURVIT regles_scan.py : "&& object.appelant.digest.matches('^[0-9a-f]{64}$') ?" -> '?'
+SURVIT regles_scan.py : '.filter(e, variables.sha != \'absent\'"' -> '.filter(e, true"'
+BILAN règles du scan : 33 vues sur 35, 0 nulles
