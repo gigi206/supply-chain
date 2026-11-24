@@ -1,0 +1,6 @@
+2026-11-24T19:42:01Z
+pods 6 ; résultats 0 ; secrets 0
+contrôleur : 148 lignes ; erreurs ou interdictions, par motif :
+      1 level=ERROR msg="Server rejected event (will not retry!)" event="&Event{ObjectMeta:{workflow-controller.18eb128480da5633  argo    0 0001-01-01 00:00:00 +0000 UTC <nil> <nil> map[] map[] [] [] []},InvolvedObject:ObjectReference{Kind:Lease,Namespace:argo,Name:wo
+212800 total
+2026-11-24T19:42:01Z

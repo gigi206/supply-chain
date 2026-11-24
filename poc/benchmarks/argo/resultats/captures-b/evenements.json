@@ -1,0 +1,442 @@
+[
+  {
+    "reason": "WorkflowRunning",
+    "message": "Workflow Running",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-a",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "WaitForFirstConsumer",
+    "message": "waiting for first consumer to be created before binding",
+    "objet": "banc-a-travail"
+  },
+  {
+    "reason": "ExternalProvisioning",
+    "message": "Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.",
+    "objet": "banc-a-travail"
+  },
+  {
+    "reason": "Provisioning",
+    "message": "External provisioner is provisioning volume for claim \"builds/banc-a-travail\"",
+    "objet": "banc-a-travail"
+  },
+  {
+    "reason": "ProvisioningSucceeded",
+    "message": "Successfully provisioned volume pvc-877e3c0b-7678-4ff4-89ce-0e8b6699f10e",
+    "objet": "banc-a-travail"
+  },
+  {
+    "reason": "Scheduled",
+    "message": "Successfully assigned builds/banc-a-preparer-3867999366 to argo-l3-control-plane",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-preparer-3867999366"
+  },
+  {
+    "reason": "Scheduled",
+    "message": "Successfully assigned builds/banc-a-construire-1184227209 to argo-l3-control-plane",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-a.preparer",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-a.preparer",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-construire-1184227209"
+  },
+  {
+    "reason": "Scheduled",
+    "message": "Successfully assigned builds/banc-a-publier-2972598828 to argo-l3-control-plane",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-a.construire",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-a.construire",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-a-publier-2972598828"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-a",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "WorkflowSucceeded",
+    "message": "Workflow completed",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-a.publier",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-a.publier",
+    "objet": "banc-a"
+  },
+  {
+    "reason": "ExternalProvisioning",
+    "message": "Waiting for a volume to be created either by the external provisioner 'rancher.io/local-path' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.",
+    "objet": "banc-b-travail"
+  },
+  {
+    "reason": "WaitForFirstConsumer",
+    "message": "waiting for first consumer to be created before binding",
+    "objet": "banc-b-travail"
+  },
+  {
+    "reason": "WorkflowRunning",
+    "message": "Workflow Running",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "Provisioning",
+    "message": "External provisioner is provisioning volume for claim \"builds/banc-b-travail\"",
+    "objet": "banc-b-travail"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-b",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "ProvisioningSucceeded",
+    "message": "Successfully provisioned volume pvc-93b89821-d2b1-4ab0-994a-1ed3bc58a107",
+    "objet": "banc-b-travail"
+  },
+  {
+    "reason": "Scheduled",
+    "message": "Successfully assigned builds/banc-b-preparer-3596263109 to argo-l3-control-plane",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-preparer-3596263109"
+  },
+  {
+    "reason": "Scheduled",
+    "message": "Successfully assigned builds/banc-b-construire-1807433234 to argo-l3-control-plane",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-b.preparer",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-b.preparer",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-construire-1807433234"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-b.construire",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-b.construire",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "Scheduled",
+    "message": "Successfully assigned builds/banc-b-publier-1969418513 to argo-l3-control-plane",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Pulled",
+    "message": "Container image \"zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa\" already present on machine and can be accessed by the pod",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Started",
+    "message": "Container started",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "Created",
+    "message": "Container created",
+    "objet": "banc-b-publier-1969418513"
+  },
+  {
+    "reason": "WorkflowSucceeded",
+    "message": "Workflow completed",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-b",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "WorkflowNodeRunning",
+    "message": "Running node banc-b.publier",
+    "objet": "banc-b"
+  },
+  {
+    "reason": "WorkflowNodeSucceeded",
+    "message": "Succeeded node banc-b.publier",
+    "objet": "banc-b"
+  }
+]

@@ -1,0 +1,9 @@
+2026-11-24T19:38:59Z
+mémoire disponible : 13091 Mo
+sc-build       True
+sc-confiance   True
+sc-stockage    True
+pods hors Jobs 98 ; phases Failed=1 Running=29 Succeeded=68 ; redémarrages cumulés 8 (non attribuable)
+bail kube-controller-manager : transitions 1
+bail kube-scheduler : transitions 1
+ sc-build sc-confiance sc-replay sc-stockage 

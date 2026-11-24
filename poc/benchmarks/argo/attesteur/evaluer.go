@@ -179,7 +179,7 @@ func specSoumise(spec map[string]any) (string, map[string]string, error) {
 // specFigee : la spec que le contrôleur dit avoir exécutée est le modèle revu, plus les valeurs soumises.
 func specFigee(stocke, modele map[string]any, valeurs map[string]string) error {
 	for k, v := range stocke {
-		if k != "arguments" && k != "workflowTemplateRef" && !reflect.DeepEqual(v, modele[k]) {
+		if k != "arguments" && k != "workflowTemplateRef" && (modele[k] == nil || !memeSpec(v, modele[k])) {
 			return refus("fige", "champ %q différent du modèle", k)
 		}
 	}
@@ -207,6 +207,38 @@ func specFigee(stocke, modele map[string]any, valeurs map[string]string) error {
 		}
 	}
 	return nil
+}
+
+// ajoutsVides : champs que le contrôleur v4.1.6 ajoute, vides, en réécrivant la spec par ses types Go (captures du 24/11/2026).
+var ajoutsVides = []string{"arguments", "inputs", "metadata", "name", "outputs", "resources", "status"}
+
+// memeSpec : égalité stricte, aux ajouts vides près, et seulement du côté de la spec figée.
+func memeSpec(fige, modele any) bool {
+	switch f := fige.(type) {
+	case map[string]any:
+		m, ok := modele.(map[string]any)
+		if !ok {
+			return false
+		}
+		for k, v := range f {
+			w, present := m[k]
+			o, objet := v.(map[string]any)
+			vide := v == "" || objet && len(o) == 0
+			if present && !memeSpec(v, w) || !present && !(vide && slices.Contains(ajoutsVides, k)) {
+				return false
+			}
+		}
+		for k := range m {
+			if _, ok := f[k]; !ok {
+				return false
+			}
+		}
+		return true
+	case []any:
+		m, ok := modele.([]any)
+		return ok && slices.EqualFunc(f, m, memeSpec)
+	}
+	return reflect.DeepEqual(fige, modele)
 }
 
 // nomPod : nom v2 d'un pod d'Argo (workflow/util/pod_name.go, v4.1.6). Un identifiant élargi (collision) ou un nom tronqué

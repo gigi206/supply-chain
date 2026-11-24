@@ -1,0 +1,184 @@
+{
+    "apiVersion": "argoproj.io/v1alpha1",
+    "kind": "WorkflowTemplate",
+    "metadata": {
+        "creationTimestamp": "2026-11-24T19:40:42Z",
+        "generation": 1,
+        "name": "banc-v1",
+        "namespace": "builds",
+        "resourceVersion": "561",
+        "uid": "67d99988-62a6-4f2d-9d27-b2d229fe6c54"
+    },
+    "spec": {
+        "arguments": {
+            "parameters": [
+                {
+                    "name": "depot"
+                },
+                {
+                    "name": "commit"
+                }
+            ]
+        },
+        "automountServiceAccountToken": false,
+        "entrypoint": "main",
+        "executor": {
+            "serviceAccountName": "build"
+        },
+        "podSpecPatch": "{\"volumes\":[{\"$retainKeys\":[\"name\",\"projected\"],\"name\":\"exec-sa-token\",\"projected\":{\"defaultMode\":292,\"sources\":[\n  {\"serviceAccountToken\":{\"path\":\"token\",\"expirationSeconds\":3600}},\n  {\"configMap\":{\"name\":\"kube-root-ca.crt\",\"items\":[{\"key\":\"ca.crt\",\"path\":\"ca.crt\"}]}},\n  {\"downwardAPI\":{\"items\":[{\"path\":\"namespace\",\"fieldRef\":{\"fieldPath\":\"metadata.namespace\"}}]}}]}}]}\n",
+        "securityContext": {
+            "fsGroup": 65532,
+            "runAsNonRoot": true,
+            "runAsUser": 65532,
+            "seccompProfile": {
+                "type": "RuntimeDefault"
+            }
+        },
+        "serviceAccountName": "build",
+        "templates": [
+            {
+                "dag": {
+                    "tasks": [
+                        {
+                            "name": "preparer",
+                            "template": "preparer"
+                        },
+                        {
+                            "depends": "preparer",
+                            "name": "construire",
+                            "template": "construire"
+                        },
+                        {
+                            "depends": "construire",
+                            "name": "publier",
+                            "template": "publier"
+                        }
+                    ]
+                },
+                "name": "main"
+            },
+            {
+                "container": {
+                    "args": [
+                        "preparer"
+                    ],
+                    "command": [
+                        "/etape"
+                    ],
+                    "env": [
+                        {
+                            "name": "DEPOT",
+                            "value": "{{workflow.parameters.depot}}"
+                        },
+                        {
+                            "name": "COMMIT",
+                            "value": "{{workflow.parameters.commit}}"
+                        }
+                    ],
+                    "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                    "securityContext": {
+                        "allowPrivilegeEscalation": false,
+                        "capabilities": {
+                            "drop": [
+                                "ALL"
+                            ]
+                        }
+                    },
+                    "volumeMounts": [
+                        {
+                            "mountPath": "/travail",
+                            "name": "travail"
+                        }
+                    ]
+                },
+                "name": "preparer"
+            },
+            {
+                "container": {
+                    "args": [
+                        "construire"
+                    ],
+                    "command": [
+                        "/etape"
+                    ],
+                    "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                    "securityContext": {
+                        "allowPrivilegeEscalation": false,
+                        "capabilities": {
+                            "drop": [
+                                "ALL"
+                            ]
+                        }
+                    },
+                    "volumeMounts": [
+                        {
+                            "mountPath": "/travail",
+                            "name": "travail"
+                        }
+                    ]
+                },
+                "name": "construire"
+            },
+            {
+                "container": {
+                    "args": [
+                        "publier"
+                    ],
+                    "command": [
+                        "/etape"
+                    ],
+                    "env": [
+                        {
+                            "name": "REGISTRE",
+                            "value": "zot.registre.svc:5055"
+                        },
+                        {
+                            "name": "IMAGE",
+                            "value": "builds/banc"
+                        }
+                    ],
+                    "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+                    "securityContext": {
+                        "allowPrivilegeEscalation": false,
+                        "capabilities": {
+                            "drop": [
+                                "ALL"
+                            ]
+                        }
+                    },
+                    "volumeMounts": [
+                        {
+                            "mountPath": "/travail",
+                            "name": "travail",
+                            "readOnly": true
+                        }
+                    ]
+                },
+                "name": "publier"
+            }
+        ],
+        "ttlStrategy": {
+            "secondsAfterCompletion": 86400
+        },
+        "volumeClaimGC": {
+            "strategy": "OnWorkflowCompletion"
+        },
+        "volumeClaimTemplates": [
+            {
+                "metadata": {
+                    "name": "travail"
+                },
+                "spec": {
+                    "accessModes": [
+                        "ReadWriteOnce"
+                    ],
+                    "resources": {
+                        "requests": {
+                            "storage": "64Mi"
+                        }
+                    }
+                }
+            }
+        ]
+    }
+}

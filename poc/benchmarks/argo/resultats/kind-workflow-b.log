@@ -1,0 +1,7 @@
+2026-11-24T19:41:30Z
+workflow.argoproj.io/banc-b created
+phase : Succeeded ; 
+     banc-b-construire-1807433234 Completed 0
+     banc-b-preparer-3596263109 Completed 0
+     banc-b-publier-1969418513 Completed 0
+2026-11-24T19:42:01Z

@@ -1,0 +1,93 @@
+time=2026-11-24T19:40:36.731Z level=INFO msg="index config" indexWorkflowSemaphoreKeys=true
+time=2026-11-24T19:40:36.731Z level=INFO msg="cron config" cronSyncPeriod=10s
+time=2026-11-24T19:40:36.731Z level=INFO msg="Memoization caches will be garbage-collected if they have not been hit after" gcAfterNotHitDuration=30s
+time=2026-11-24T19:40:36.731Z level=INFO msg="not enabling pprof debug endpoints"
+time=2026-11-24T19:40:36.739Z level=INFO msg="Configuration updated"
+time=2026-11-24T19:40:36.739Z level=INFO msg="Persistence configuration disabled"
+time=2026-11-24T19:40:36.739Z level=INFO msg="" executorImage=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00 executorImagePullPolicy="" managedNamespace=builds initlessPod=false
+time=2026-11-24T19:40:36.739Z level=INFO msg="Starting Prometheus metrics exporter"
+time=2026-11-24T19:40:36.740Z level=INFO msg="Generating Self Signed TLS Certificates for Telemetry Servers"
+time=2026-11-24T19:40:36.740Z level=INFO msg="Attempting to acquire leader lease..." lock=argo/workflow-controller
+time=2026-11-24T19:40:36.741Z level=INFO msg="Starting prometheus server" port=9090 path=/metrics name="dummy metrics server"
+time=2026-11-24T19:40:36.744Z level=INFO msg="Successfully acquired lease" lock=argo/workflow-controller
+time=2026-11-24T19:40:36.744Z level=INFO msg="new leader" leader=workflow-controller-bf67fd5b9-x8dd2
+time=2026-11-24T19:40:36.744Z level=INFO msg="Event occurred" kind=Lease apiVersion=coordination.k8s.io/v1 type=Normal reason=LeaderElection message="workflow-controller-bf67fd5b9-x8dd2 became leader" object.name=workflow-controller object.namespace=argo fieldPath=""
+time=2026-11-24T19:40:36.744Z level=INFO msg="Successfully shutdown prometheus server" port=9090 path=/metrics name="dummy metrics server"
+time=2026-11-24T19:40:36.744Z level=INFO msg="Generating Self Signed TLS Certificates for Telemetry Servers"
+time=2026-11-24T19:40:36.744Z level=INFO msg="Starting prometheus server" port=9090 path=/metrics name="prometheus metrics server"
+time=2026-11-24T19:40:36.744Z level=ERROR msg="Server rejected event (will not retry!)" event="&Event{ObjectMeta:{workflow-controller.18eb128480da5633  argo    0 0001-01-01 00:00:00 +0000 UTC <nil> <nil> map[] map[] [] [] []},InvolvedObject:ObjectReference{Kind:Lease,Namespace:argo,Name:workflow-controller,UID:5a97bdc7-2edd-4adc-a0df-a7120f4ae406,APIVersion:coordination.k8s.io/v1,ResourceVersion:547,FieldPath:,},Reason:LeaderElection,Message:workflow-controller-bf67fd5b9-x8dd2 became leader,Source:EventSource{Component:workflow-controller,Host:,},FirstTimestamp:2026-11-24 19:40:36.744050227 +0000 UTC m=+0.022747573,LastTimestamp:2026-11-24 19:40:36.744050227 +0000 UTC m=+0.022747573,Count:1,Type:Normal,EventTime:0001-01-01 00:00:00 +0000 UTC,Series:nil,Action:,Related:nil,ReportingController:workflow-controller,ReportingInstance:,}" error="events is forbidden: User \"system:serviceaccount:argo:argo\" cannot create resource \"events\" in API group \"\" in the namespace \"argo\""
+time=2026-11-24T19:40:36.747Z level=INFO msg="Received Workflow Controller config map creation" component=config_watcher namespace=argo name=workflow-controller-configmap
+time=2026-11-24T19:40:36.747Z level=INFO msg="Configuration updated" component=config_watcher
+time=2026-11-24T19:40:36.747Z level=INFO msg="Persistence configuration disabled" component=config_watcher
+time=2026-11-24T19:40:36.747Z level=INFO msg="" component=config_watcher executorImage=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00 executorImagePullPolicy="" managedNamespace=builds initlessPod=false
+time=2026-11-24T19:40:36.846Z level=INFO msg="DB migration is disabled"
+time=2026-11-24T19:40:36.846Z level=INFO msg="Starting Workflow Controller" gitTreeState=clean goVersion=go1.26.10 version=v4.1.6 buildDate=2026-10-22T08:12:58Z gitCommit=43021573c5a35cbafae009043c132dfcef43a112 gitTag=v4.1.6 instanceID="" defaultRequeueTime=10s
+time=2026-11-24T19:40:36.846Z level=INFO msg="Current Worker Numbers" cronWorkflowWorkers=8 workflowArchive=8 workflowWorkers=32 workflowTtlWorkers=4 podCleanup=4
+time=2026-11-24T19:40:36.847Z level=WARN msg="was unable to get permissions for get/watch/list verbs on the namespace resource, per-namespace parallelism will not work" component=ns_watcher
+time=2026-11-24T19:40:36.847Z level=INFO msg="Watching task results" labelSelector=!workflows.argoproj.io/controller-instanceid,workflows.argoproj.io/workflow
+time=2026-11-24T19:40:36.848Z level=INFO msg=Plugins executorPlugins=false component=config_map_informer
+time=2026-11-24T19:40:36.848Z level=INFO msg="Sync manager ttl" syncLimitCacheTTL=0s component=lock_manager
+time=2026-11-24T19:40:36.848Z level=INFO msg="Sync manager initialized" component=lock_manager dbConfigured=false
+time=2026-11-24T19:40:36.998Z level=INFO msg="Sync manager initialized successfully" component=lock_manager
+time=2026-11-24T19:40:37.002Z level=WARN msg="Controller doesn't have RBAC access for ClusterWorkflowTemplates"
+time=2026-11-24T19:40:38.303Z level=INFO msg="Persistence disabled - so archived workflow GC disabled - you must restart the controller if you enable this" component=archived_wf_garbage_collector
+time=2026-11-24T19:40:38.303Z level=INFO msg="Starting workflow garbage collector controller" component=gc_controller workers=4
+time=2026-11-24T19:40:38.303Z level=INFO msg="Performing periodic GC" component=wf_garbage_collector periodicity=5m0s
+time=2026-11-24T19:40:38.303Z level=INFO msg="Started workflow garbage collection" component=gc_controller
+time=2026-11-24T19:40:38.303Z level=INFO msg="Starting CronWorkflow controller" component=cron instanceID=""
+time=2026-11-24T19:40:38.303Z level=INFO msg="Warning: the sharedIndexInformer has started, run more than once is not allowed"
+time=2026-11-24T19:40:42.726Z level=INFO msg="Processing workflow" component=workflow_worker workflow=banc-a namespace=builds phase="" resourceVersion=562
+time=2026-11-24T19:40:42.742Z level=INFO msg="resolved artifact repository" artifactRepositoryRef=default-artifact-repository namespace=builds component=workflow_worker workflow=banc-a
+time=2026-11-24T19:40:42.742Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=banc-a namespace=builds numObjs=0
+time=2026-11-24T19:40:42.742Z level=INFO msg="updated phase" component=workflow_worker workflow=banc-a namespace=builds fromPhase="" toPhase=Running
+time=2026-11-24T19:40:42.742Z level=INFO msg="creating pvc" component=workflow_worker workflow=banc-a namespace=builds pvcName=banc-a-travail
+time=2026-11-24T19:40:42.742Z level=INFO msg="Event occurred" reason=WorkflowRunning component=workflow_worker message="Workflow Running" object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T19:40:42.746Z level=INFO msg="node initialized" phase=Running message="" component=workflow_worker workflow=banc-a namespace=builds node=banc-a
+time=2026-11-24T19:40:42.746Z level=INFO msg="All of node dependencies completed" nodeName=banc-a.preparer dependencies=[] component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:40:42.746Z level=INFO msg="node initialized" message="" node=banc-a-3867999366 component=workflow_worker workflow=banc-a namespace=builds phase=Pending
+time=2026-11-24T19:40:42.753Z level=INFO msg="Created pod" component=workflow_worker workflow=banc-a namespace=builds nodeName=banc-a.preparer nodeID=banc-a-3867999366 podName=banc-a-preparer-3867999366
+time=2026-11-24T19:40:42.753Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:40:42.753Z level=INFO msg=reconcileAgentPod workflow=banc-a namespace=builds component=workflow_worker
+time=2026-11-24T19:40:42.759Z level=INFO msg="Workflow update successful" namespace=builds component=workflow_worker workflow=banc-a resourceVersion=567 phase=Running
+time=2026-11-24T19:40:42.759Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeRunning message="Running node banc-a" component=workflow_worker object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T19:40:52.754Z level=INFO msg="Processing workflow" component=workflow_worker workflow=banc-a namespace=builds phase=Running resourceVersion=567
+time=2026-11-24T19:40:52.762Z level=INFO msg="Task-result reconciliation" workflow=banc-a namespace=builds numObjs=1 component=workflow_worker
+time=2026-11-24T19:40:52.763Z level=INFO msg="All of node dependencies completed" nodeName=banc-a.construire dependencies=[preparer] component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:40:52.766Z level=INFO msg="node initialized" component=workflow_worker workflow=banc-a namespace=builds node=banc-a-1184227209 phase=Pending message=""
+time=2026-11-24T19:40:52.772Z level=INFO msg="Created pod" namespace=builds nodeName=banc-a.construire nodeID=banc-a-1184227209 podName=banc-a-construire-1184227209 component=workflow_worker workflow=banc-a
+time=2026-11-24T19:40:52.772Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:40:52.772Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:40:52.778Z level=INFO msg="Workflow update successful" namespace=builds component=workflow_worker workflow=banc-a resourceVersion=626 phase=Running
+time=2026-11-24T19:40:52.779Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node banc-a.preparer" object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker
+time=2026-11-24T19:40:52.779Z level=INFO msg="Event occurred" component=workflow_worker message="Succeeded node banc-a.preparer" object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T19:40:52.784Z level=INFO msg="cleaning up pod" component=pod_controller action=labelPodCompleted namespace=builds podName=banc-a-preparer-3867999366 key=builds/banc-a-preparer-3867999366/labelPodCompleted
+time=2026-11-24T19:41:02.773Z level=INFO msg="Processing workflow" component=workflow_worker workflow=banc-a phase=Running resourceVersion=626 namespace=builds
+time=2026-11-24T19:41:02.774Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=banc-a namespace=builds numObjs=2
+time=2026-11-24T19:41:02.775Z level=INFO msg="All of node dependencies completed" workflow=banc-a namespace=builds nodeName=banc-a.publier dependencies=[construire] component=workflow_worker
+time=2026-11-24T19:41:02.776Z level=INFO msg="node initialized" namespace=builds component=workflow_worker workflow=banc-a node=banc-a-2972598828 phase=Pending message=""
+time=2026-11-24T19:41:02.792Z level=INFO msg="Created pod" workflow=banc-a namespace=builds nodeName=banc-a.publier nodeID=banc-a-2972598828 podName=banc-a-publier-2972598828 component=workflow_worker
+time=2026-11-24T19:41:02.792Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=banc-a
+time=2026-11-24T19:41:02.792Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:41:02.800Z level=INFO msg="Workflow update successful" namespace=builds component=workflow_worker workflow=banc-a resourceVersion=665 phase=Running
+time=2026-11-24T19:41:02.800Z level=INFO msg="Event occurred" message="Running node banc-a.construire" object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning component=workflow_worker
+time=2026-11-24T19:41:02.800Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded message="Succeeded node banc-a.construire" component=workflow_worker object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T19:41:02.805Z level=INFO msg="cleaning up pod" component=pod_controller podName=banc-a-construire-1184227209 key=builds/banc-a-construire-1184227209/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T19:41:12.793Z level=INFO msg="Processing workflow" resourceVersion=665 workflow=banc-a namespace=builds component=workflow_worker phase=Running
+time=2026-11-24T19:41:12.793Z level=INFO msg="Task-result reconciliation" namespace=builds component=workflow_worker numObjs=3 workflow=banc-a
+time=2026-11-24T19:41:12.794Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=banc-a namespace=builds nodeID=banc-a outbound=[banc-a-2972598828]
+time=2026-11-24T19:41:12.794Z level=INFO msg="node phase changed" namespace=builds component=workflow_worker workflow=banc-a node=banc-a fromPhase=Running toPhase=Succeeded
+time=2026-11-24T19:41:12.794Z level=INFO msg="node finished" node=banc-a finishedAt=2026-11-24T19:41:12.794280435Z component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:41:12.794Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:41:12.794Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=banc-a
+time=2026-11-24T19:41:12.794Z level=INFO msg="updated phase" fromPhase=Running toPhase=Succeeded component=workflow_worker workflow=banc-a namespace=builds
+time=2026-11-24T19:41:12.794Z level=INFO msg="Marking workflow completed" workflow=banc-a namespace=builds component=workflow_worker
+time=2026-11-24T19:41:12.794Z level=INFO msg="deleting pvc" component=workflow_worker workflow=banc-a namespace=builds pvcName=banc-a-travail
+time=2026-11-24T19:41:12.794Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded message="Workflow completed" component=workflow_worker object.name=banc-a object.namespace=builds
+time=2026-11-24T19:41:12.806Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" namespace=builds claimName=banc-a-travail component=workflow_worker workflow=banc-a
+time=2026-11-24T19:41:12.810Z level=INFO msg="deleted pvc" total=1 component=workflow_worker workflow=banc-a namespace=builds deleted=1
+time=2026-11-24T19:41:12.819Z level=INFO msg="Workflow update successful" namespace=builds phase=Succeeded resourceVersion=705 component=workflow_worker workflow=banc-a
+time=2026-11-24T19:41:12.819Z level=INFO msg="Event occurred" component=workflow_worker message="Succeeded node banc-a" object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T19:41:12.819Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node banc-a.publier" object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker
+time=2026-11-24T19:41:12.819Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeSucceeded message="Succeeded node banc-a.publier" object.name=banc-a object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker
+time=2026-11-24T19:41:12.820Z level=INFO msg="Queueing workflow for delete due to TTL" phase=Succeeded workflow=builds/banc-a addAfter=24h0m0s component=gc_controller
+time=2026-11-24T19:41:12.831Z level=INFO msg="cleaning up pod" action=labelPodCompleted namespace=builds podName=banc-a-publier-2972598828 key=builds/banc-a-publier-2972598828/labelPodCompleted component=pod_controller

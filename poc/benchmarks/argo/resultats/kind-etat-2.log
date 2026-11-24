@@ -1,0 +1,19 @@
+2026-11-24T19:41:18Z
+nœud : 1.556GiB / 4GiB ; pic 2094 Mo ; hôte 11642 Mo
+low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 1120 
+     score 1333 adj 1000 local-path-prov
+     score 1332 adj 999 coredns
+     score 1332 adj 999 coredns
+     score 1332 adj 998 workflow-contro
+     score 668 adj 0 zot
+     score 666 adj 0 systemd
+     score 500 adj -250 systemd-journal
+     score 10 adj -997 kube-apiserver
+     score 3 adj -997 kube-controller
+     score 3 adj -997 etcd
+     score 2 adj -999 kubelet
+     score 2 adj -999 containerd
+     guest=sc-confiance score 794 adj 0
+     guest=sc-build score 774 adj 0
+     guest=sc-stockage score 730 adj 0
+     guest=sc-replay score 732 adj 0

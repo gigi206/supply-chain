@@ -1,0 +1,7 @@
+2026-11-24T19:42:57Z
+PR20 digest du modèle : relu 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea ; fichier 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea ; identiques
+banc-v1 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea : 0 point(s) interdit(s)
+PR10 spec figée, champs : arguments,automountServiceAccountToken,entrypoint,executor,podSpecPatch,securityContext,serviceAccountName,templates,ttlStrategy,volumeClaimGC,volumeClaimTemplates,workflowTemplateRef ; modèle : arguments,automountServiceAccountToken,entrypoint,executor,podSpecPatch,securityContext,serviceAccountName,templates,ttlStrategy,volumeClaimGC,volumeClaimTemplates ; soumise : arguments,workflowTemplateRef
+KO   fige : champ "templates" différent du modèle
+PR14 refus
+2026-11-24T19:42:57Z

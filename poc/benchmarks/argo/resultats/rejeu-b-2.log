@@ -1,0 +1,6 @@
+2026-11-24T19:44:38Z
+PR20 digest du modèle : relu 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea ; fichier 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea ; identiques
+banc-v1 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea : 0 point(s) interdit(s)
+PR10 spec figée, champs : arguments,automountServiceAccountToken,entrypoint,executor,podSpecPatch,securityContext,serviceAccountName,templates,ttlStrategy,volumeClaimGC,volumeClaimTemplates,workflowTemplateRef ; modèle : arguments,automountServiceAccountToken,entrypoint,executor,podSpecPatch,securityContext,serviceAccountName,templates,ttlStrategy,volumeClaimGC,volumeClaimTemplates ; soumise : arguments,workflowTemplateRef
+ENONCE|k8s://argo-l3/builds/workflows/banc-b?uid=152dacaf-34a9-4708-98b9-2234bc8e195a|zot.registre.svc:5055/builds/banc@sha256:09fccf18f2ea73222d8b491e47af6bfe1a41dea7d2e6de00eb4f1914ef048ce8
+2026-11-24T19:44:38Z

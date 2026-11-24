@@ -1,0 +1,20 @@
+2026-11-24T19:41:19Z
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-workflows created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-workflows created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-modeles created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-modeles created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-types-inutilises created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-types-inutilises created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-resultats created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-resultats created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-pods created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-pods created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-pods-entree created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-pods-entree created
+argo-modeles : 0 avertissement(s) de type 
+argo-pods : 0 avertissement(s) de type 
+argo-pods-entree : 0 avertissement(s) de type 
+argo-resultats : 0 avertissement(s) de type 
+argo-types-inutilises : 0 avertissement(s) de type 
+argo-workflows : 0 avertissement(s) de type 
+2026-11-24T19:41:30Z

@@ -1,0 +1,8 @@
+2026-11-24T19:39:50Z
+You can now use your cluster with:
+kubectl cluster-info --context kind-argo-l3 --kubeconfig /home/gigi/.kube/supply-chain-argo-l3.yaml
+Thanks for using kind! 😊
+créé en 29 s ; plafond 4294967296 octets ; ports 6443/tcp -> 127.0.0.1:37209 
+client v1.35.10 ; serveur v1.35.8
+contexte par défaut de l'hôte : error: current-context is not set
+2026-11-24T19:40:19Z

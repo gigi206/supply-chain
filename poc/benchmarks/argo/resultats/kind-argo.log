@@ -1,0 +1,30 @@
+2026-11-24T19:40:31Z
+     customresourcedefinition.apiextensions.k8s.io/clusterworkflowtemplates.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/cronworkflows.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowartifactgctasks.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workfloweventbindings.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflows.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowtaskresults.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowtasksets.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowtemplates.argoproj.io serverside-applied
+     namespace/argo created
+     namespace/builds created
+     namespace/declencheurs created
+     serviceaccount/argo created
+     serviceaccount/build created
+     serviceaccount/declencheur created
+     role.rbac.authorization.k8s.io/executeur created
+     rolebinding.rbac.authorization.k8s.io/executeur created
+     role.rbac.authorization.k8s.io/declencheur created
+     rolebinding.rbac.authorization.k8s.io/declencheur created
+     role.rbac.authorization.k8s.io/argo-controleur created
+     rolebinding.rbac.authorization.k8s.io/argo-controleur created
+     role.rbac.authorization.k8s.io/argo-controleur created
+     rolebinding.rbac.authorization.k8s.io/argo-controleur created
+     configmap/workflow-controller-configmap created
+     deployment.apps/workflow-controller created
+Waiting for deployment "workflow-controller" rollout to finish: 0 of 1 updated replicas are available...
+deployment "workflow-controller" successfully rolled out
+contrôleur : 38 lignes, erreurs ou interdictions : 1
+time=2026-11-24T19:40:36.744Z level=ERROR msg="Server rejected event (will not retry!)" event="&Event{ObjectMeta:{workflow-controller.18eb128480da5633  argo    0 0001-01-01 00:00:00 +0000 UTC <nil> <nil> map[] map[] [] [
+2026-11-24T19:40:42Z

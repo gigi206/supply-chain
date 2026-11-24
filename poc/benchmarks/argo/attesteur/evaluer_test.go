@@ -140,6 +140,107 @@ func TestIntegre(t *testing.T) {
 	}
 }
 
+// capture : objets relus d'un vrai Argo v4.1.6 (kind, 24/11/2026, resultats/captures-a et -b), sans Kata ni privilège.
+func capture(t *testing.T, passe string) *cas {
+	t.Helper()
+	k := base(t)
+	lire := func(n string, v any) {
+		if err := lireFichier("../resultats/captures-"+passe+"/"+n, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var lp listePods
+	k.wf, k.md = &Workflow{}, &Modele{}
+	lire("workflow.json", k.wf)
+	lire("modele.json", k.md)
+	lire("pods.json", &lp)
+	k.pods = lp.Items
+	m := k.c.Modeles["banc-v1"]
+	m.SpecSha256, _ = digestSpec(k.md.Spec)
+	m.Etapes = map[string]ConfigEtape{"preparer": {}, "construire": {}, "publier": {}}
+	k.c.Modeles["banc-v1"] = m
+	return k
+}
+
+func TestCaptures(t *testing.T) {
+	for _, p := range []string{"a", "b"} {
+		k := capture(t, p)
+		if l := Relire(k.md, k.c); len(l) != 0 {
+			t.Errorf("%s, relecture : %v", p, l)
+		}
+		r, err := Evaluer(k.c, k.wf, k.md, k.pods)
+		if err != nil {
+			t.Fatalf("%s : %v", p, err)
+		}
+		if r.Digest != "sha256:09fccf18f2ea73222d8b491e47af6bfe1a41dea7d2e6de00eb4f1914ef048ce8" {
+			t.Errorf("%s : %s", p, r.Digest)
+		}
+	}
+}
+
+// Les refus valent aussi sur les objets réels : mêmes attaques que TestRefus, sur la capture b (six pods, deux Workflows).
+func TestRefusCaptures(t *testing.T) {
+	pod := func(k *cas, etape string) *Pod {
+		for i := range k.pods {
+			if strings.HasPrefix(k.pods[i].Metadata.Name, "banc-b-"+etape) {
+				return &k.pods[i]
+			}
+		}
+		t.Fatal("pod absent")
+		return nil
+	}
+	conteneur := func(p *Pod, n string) *Conteneur {
+		for i := range p.Spec.Containers {
+			if p.Spec.Containers[i].Name == n {
+				return &p.Spec.Containers[i]
+			}
+		}
+		return nil
+	}
+	vrai := true
+	gabarit := func(k *cas, i int) map[string]any { return k.wf.Status.Stocke["templates"].([]any)[i].(map[string]any) }
+	l := map[string]struct {
+		code string
+		f    func(*cas)
+	}{
+		"spec figée, ajout non vide":    {"fige", func(k *cas) { gabarit(k, 2)["outputs"] = map[string]any{"parameters": []any{}} }},
+		"spec figée, ajout hors liste":  {"fige", func(k *cas) { gabarit(k, 2)["hostAliases"] = map[string]any{} }},
+		"spec figée, ajout à la racine": {"fige", func(k *cas) { k.wf.Status.Stocke["metadata"] = map[string]any{} }},
+		"spec figée, nom donné":         {"fige", func(k *cas) { gabarit(k, 2)["container"].(map[string]any)["name"] = "x" }},
+		"spec figée, champ retiré":      {"fige", func(k *cas) { delete(gabarit(k, 2)["container"].(map[string]any), "securityContext") }},
+		"spec figée, gabarit retiré":    {"fige", func(k *cas) { k.wf.Status.Stocke["templates"] = k.wf.Status.Stocke["templates"].([]any)[:3] }},
+		"spec figée, liste en objet":    {"fige", func(k *cas) { k.wf.Status.Stocke["templates"] = map[string]any{} }},
+		"spec figée, objet en texte":    {"fige", func(k *cas) { gabarit(k, 2)["container"] = "" }},
+		"jeton dans main": {"pod-montage", func(k *cas) {
+			m := conteneur(pod(k, "construire"), "main")
+			m.VolumeMounts = append(m.VolumeMounts, Montage{Name: "exec-sa-token", MountPath: "/x"})
+		}},
+		"main privilégié": {"pod-privilege", func(k *cas) { conteneur(pod(k, "construire"), "main").SecurityContext = &Contexte{Privileged: &vrai} }},
+		"autre commande":  {"pod-commande", func(k *cas) { m := conteneur(pod(k, "construire"), "main"); m.Command[len(m.Command)-1] = "/hostile" }},
+		"variable ajoutée": {"pod-env", func(k *cas) {
+			m := conteneur(pod(k, "construire"), "main")
+			m.Env = append(m.Env, Variable{Name: "LD_PRELOAD"})
+		}},
+		"pod de l'autre Workflow adopté": {"pod-etranger", func(k *cas) { p := &k.pods[0]; p.Metadata.Labels[etiquetteWF] = "banc-b" }},
+		"digest de l'autre étape":        {"sujet", func(k *cas) { pod(k, "publier").Status.ContainerStatuses[0].State.Terminated.Message = "" }},
+		"pod de construction supprimé":   {"etapes", func(k *cas) { pod(k, "construire").Metadata = Meta{Namespace: "builds"} }},
+	}
+	for nom, x := range l {
+		t.Run(nom, func(t *testing.T) {
+			k := capture(t, "b")
+			if n := k.pods[0].Metadata.Labels[etiquetteWF]; n != "banc-a" {
+				t.Fatalf("témoin : premier pod de %s", n)
+			}
+			x.f(k)
+			r, err := Evaluer(k.c, k.wf, k.md, k.pods)
+			var rf *Refus
+			if r != nil || !errors.As(err, &rf) || rf.Code != x.code {
+				t.Fatalf("attendu %s, obtenu %v", x.code, err)
+			}
+		})
+	}
+}
+
 // T2b : des sorties forgées (status.nodes, WorkflowTaskResult) ne changent pas un octet des énoncés.
 func TestSortiesForgees(t *testing.T) {
 	enonces := func(brut []byte) string {

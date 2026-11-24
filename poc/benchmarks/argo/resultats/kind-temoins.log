@@ -1,0 +1,10 @@
+2026-11-24T19:42:32Z
+OK   Workflow intègre, par le déclencheur : accepté
+OK   Workflow intègre, par l'administrateur : refusé (denied request: seul le déclencheur crée un Workflow)
+OK   podSpecPatch, par le déclencheur : refusé (denied request: spec : workflowTemplateRef et arguments seulement)
+OK   pod dans builds, par l'administrateur : refusé (denied request: seul le contrôleur d'Argo crée un pod dans builds)
+OK   pod dans default, par l'administrateur (témoin du sélecteur d'espace) : accepté
+OK   statut de banc-b modifié, par l'administrateur : refusé (denied request: seul le contrôleur écrit le statut)
+OK   spec de banc-b modifiée, par l'administrateur : refusé (denied request: spec : workflowTemplateRef et arguments seulement)
+OK   modèle revu modifié, par le déployeur : refusé (denied request: un modèle revu ne change pas)
+2026-11-24T19:42:33Z

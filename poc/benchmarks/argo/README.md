@@ -185,3 +185,30 @@ Aucun cluster, aucune image tirée, aucun Argo en marche. Attesteur en Go 1.26.1
 - **PR20** : le modèle relu de l'API a le même digest que le fichier. Confiance moyenne (aucune valeur par défaut ajoutée par la CRD).
 
 **Amendements avant lancement (relecture du conseiller).** PR17 ne compare que les nœuds prêts, les transitions des baux et les VM ; les redémarrages de pods sont relevés mais non attribuables (CronJobs à la minute, autre session). PR19 est trop étroite : les pods d'étape vivent moins d'une seconde, et l'API server, etcd ou le kubelet du nœud ont sans doute un `oom_score_adj` négatif, donc seraient tués **après** la VM. Le garde-fou 3 n'est donc pas une protection : seuls le plafond et la surveillance en sont une. PR19 devient un relevé. Repli de PR9 écrit d'avance : `modeles/banc-v1s.yaml` et le Secret permanent. Mode sans init d'Argo : désactivé par défaut (`config.go`, v4.1.6).
+
+## Résultats du premier jalon kind (24/11/2026, cluster de 19:39:50 à 19:42:33 UTC)
+
+Accord du propriétaire : « Oui, kind ». Cluster effacé, aucune écriture dans la plateforme en service. Premier cluster (19:39:05 à 19:39:50) recréé : le nœud kind n'avait pas de `config_path`, et containerd aurait ignoré `hosts.toml` ([`kind-images-1.log`](resultats/kind-images-1.log)).
+
+| Prédiction | Verdict |
+|---|---|
+| PR7 | Tenue : le digest écrit par `main` dans `/dev/termination-log` arrive dans le statut du pod |
+| PR9 | Tenue : `podSpecPatch` remplace le Secret permanent par un jeton projeté ; aucun Secret dans `builds` |
+| PR10 | Non tenue à la lettre : mêmes champs à la racine, mais le contrôleur ajoute des valeurs **vides** dans les gabarits (`inputs`, `outputs`, `metadata`, `arguments`, `resources`, `status` en `{}`, `name` en `""`) |
+| PR14 | **Non tenue** : refus `fige` sur les deux captures ([`rejeu-a-1.log`](resultats/rejeu-a-1.log)), conséquence de PR10. Un refus, pas une attestation fausse |
+| PR15 | Tenue : la passe `b` réussit, règles en vigueur (8 témoins sur 8 : [`kind-temoins.log`](resultats/kind-temoins.log)), dont trois modifications refusées et un pod de `default` admis |
+| PR16 | Nœud : tenue (pic 2 159 Mo sur 4 096, aucun OOM). Hôte : **non tenue**, minimum 6 882 Mo. Au même moment, une compilation Rust d'un autre projet tournait et le nœud prenait 1,3 Go ; part du banc non séparable au Mo près |
+| PR17 | Tenue : nœuds, baux et VM identiques avant et après ; les redémarrages cumulés aussi (non attribuable) |
+| PR18 | Tenue à une erreur près : le contrôleur ne peut pas écrire l'évènement de son bail dans l'espace `argo` (sans effet constaté) |
+| PR19 (relevé) | Pods du nœud 1 332 à 1 333, VM `sc-confiance` 794, API server 10, etcd 3, kubelet 2 : en cas d'OOM global, la VM serait tuée **avant** l'API server et etcd du banc. La protection est le plafond et la surveillance |
+| PR20 | Tenue : même digest relu et dans le fichier |
+
+**Une seule correction** : `memeSpec` tolère ces sept champs, et seulement vides, et seulement du côté de la spec figée. Les deux captures sont alors acceptées ([`rejeu-a-2.log`](resultats/rejeu-a-2.log), [`provenance-captures-a.json`](resultats/provenance-captures-a.json)) et donnent le même digest d'artefact. Elles sont devenues des tests (`TestCaptures`, et 15 refus rejoués sur les objets réels) : 178 tests, 101 mutations sur 101 ([`mutations-7.log`](resultats/mutations-7.log)), cosign inchangé (31 conformes, l'écart PR13).
+
+**Constats pour la suite.**
+- `wait` monte les volumes de `main` sous `/mainctrfs` et partage `/var/run/argo` avec lui, tout en portant le jeton : un chemin d'attaque de `main` vers `wait` à essayer en T1.
+- Les `WorkflowTaskResult` sont supprimés par le contrôleur à la fin du Workflow : T2 devra agir pendant l'exécution.
+- Les évènements et l'API montrent un pod par étape, nommé comme prévu ; l'attesteur ne dépend d'aucun champ de `status.nodes`.
+
+**Pas encore démontré** : T1a, T1b, T2a, T2b sur un vrai résultat forgé, T3 et T4 au complet (les témoins n'en couvrent que huit cas), T5 (clé), T6, T7, NetworkPolicy, Kata.
+
