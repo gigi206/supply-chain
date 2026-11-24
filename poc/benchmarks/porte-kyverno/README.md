@@ -189,3 +189,13 @@ De même, une tâche **en échec** sans cette étiquette est admise, et `build_s
 - **I4** : les cinq échecs ouverts ci-dessus sont refusés. Confiance haute.
 - **I5** : sur les cas bien formés, mêmes codes que l'oracle, aux durcissements près. Confiance moyenne.
 - **I6** : mêmes classes en 1.19.2 et 1.20.0. Confiance moyenne (entiers lus en double en 1.19.2).
+
+### Passages 1 et 2 (cas écrits, 1.20.0, 24/11/2026, 23:01 et 23:05 UTC)
+
+- **Passage 1** ([journal](resultats/parite-image-1.log)) : arrêté par l'oracle. Un paramètre en double est un conflit de Rego, qui interrompt toute l'évaluation (chez `ec`, un échec). L'oracle évalue désormais par lots et note ces cas `ERREUR-REGO`.
+- **Passage 2** ([journal](resultats/parite-image-2.log)) : 372 cas, **0 `PERMISSIF`**, 238 identiques (codes, avertissements et termes), 62 refus des deux côtés par la forme, 38 refus de forme que l'oracle admet (durcissements), 13 plus stricts, 10 pannes (contenus illisibles, 4 que l'oracle ignore), 10 écarts d'avertissements ou de termes (Conforma se tait quand l'étiquette `pipelineTask` manque ; 2 termes de tâche en ligne, corrigés), 1 autre code (`builder.id` vide : schéma). Les cinq échecs ouverts sont refusés (I4). Les six verdicts réels rejoués en forme sont redonnés par l'oracle.
+
+### Prédictions ajoutées (24/11/2026, avant ces essais)
+
+- **I7** : sur les 117 paires `include`/`exclude` de [`souplesse_image.py`](souplesse_image.py) (collections, paquets, règles, termes, huit paquets et `porte`), mêmes violations et avertissements qu'`ec validate input`. Confiance moyenne : les scores ont été repris de mémoire et confirmés sur un seul paquet.
+- **I8** : les mutations des règles d'image laisseront des survivantes, surtout dans la forme, doublée par d'autres gardes. Confiance haute ; chacune sera classée.

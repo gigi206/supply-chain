@@ -299,4 +299,16 @@ REGLES = {
 
 SANS_OBJET = ["slsa_build_build_service.allowed_builder_ids_provided", "slsa_provenance_available.allowed_predicate_types_provided",
               "slsa_source_correlated.rule_data_provided", "trusted_task.current", "trusted_task.data", "trusted_task.data_format", "trusted_task.future_deny_rule"]
-COLLECTIONS = {"slsa3": [c for c in REGLES if c.split(".")[0] not in ("image", "builtin", "porte", "trusted_task")]}
+# Collections de la bibliothèque (annotations, commit ebd3fbd2) : souplesse_image.py vérifie qu'elles sont égales à celles qu'il y lit.
+_SLSA3 = [c for c in REGLES if c.split(".")[0] not in ("image", "builtin", "porte", "trusted_task")]
+_TT = ["trusted_task." + x for x in ("trusted", "trusted_parameters", "valid_trusted_artifact_inputs", "tagged", "pinned")]
+COLLECTIONS = {
+    "slsa3": _SLSA3,
+    "redhat": _SLSA3 + _TT,
+    "minimal": ["attestation_type.known_attestation_type", "attestation_type.pipelinerun_attestation_found", "slsa_provenance_available.attestation_predicate_type_accepted",
+                "slsa_source_correlated.source_code_reference_provided", "slsa_source_correlated.attested_source_code_reference", "slsa_source_correlated.expected_source_code_reference",
+                "tasks.pipeline_has_tasks", "tasks.successful_pipeline_tasks"],
+    "redhat_rpms": [c for c in _SLSA3 if c not in ("slsa_build_build_service.slsa_builder_id_found", "slsa_source_correlated.attested_source_code_reference", "slsa_source_correlated.expected_source_code_reference")]
+    + ["trusted_task.valid_trusted_artifact_inputs", "trusted_task.tagged", "trusted_task.pinned"],
+    "redhat_security": _SLSA3 + [c for c in _TT if c != "trusted_task.tagged"],
+}
