@@ -1,0 +1,34 @@
+2026-11-24T23:20:36Z
+KO   collection @minimal : 11 codes portés, 4 non portés (['attestation_type.deprecated_policy_attestation_format', 'attestation_type.known_attestation_types_provided'])
+# témoin sans réglage | ec [('porte.construction_kata', ''), ('porte.fermeture_plateforme', ''), ('porte.image_signature', ''), ('slsa_build_build_service.slsa_builder_id_accepted', ''), ('slsa_source_correlated.expected_source_code_reference', 'git+https://sc-stockage.poc.test:3000/workspace/sample-app.git@sha1:6391fd437f26696847041be3226bbbf633f55a2f'), ('tasks.successful_pipeline_tasks', 'intruse'), ('trusted_task.trusted', 'intruse')] | 4 avertissements | porte [('porte.construction_kata', ''), ('porte.fermeture_plateforme', ''), ('porte.image_signature', ''), ('slsa_build_build_service.slsa_builder_id_accepted', ''), ('slsa_source_correlated.expected_source_code_reference', 'git+https://sc-stockage.poc.test:3000/workspace/sample-app.git@sha1:6391fd437f26696847041be3226bbbf633f55a2f'), ('tasks.successful_pipeline_tasks', 'intruse'), ('trusted_task.trusted', 'intruse')] | 4 avertissements
+KO   include ['@slsa3', 'trusted_task', 'porte'], exclude ['porte']
+      ec    ILLISIBLE lesse-image/donnees"],"ruleData":{"allowed_builder_ids":["https://supply-chain.example/builders/tekton-chains@v1"]},"config":{"exclude":["porte"],"include":["@slsa3","trusted_task","porte"]}}]},"ec-version":"v0.10.42","effective-time":"2026-11-24T23:22:47.665193151Z"}
+Error: success criteria not met
+      porte [[('slsa_build_build_service.slsa_builder_id_accepted', ''), ('slsa_source_correlated.expected_source_code_reference', 'git+https://sc-stockage.poc.test:3000/workspace/sample-app.git@sha1:6391fd437f26696847041be3226bbbf633f55a2f'), ('tasks.successful_pipeline_tasks', 'intruse'), ('trusted_task.trusted', 'intruse')], [('trusted_task.tagged', 'construire-image'), ('trusted_task.tagged', 'intruse'), ('trusted_task.tagged', 'preparer-entrees'), ('trusted_task.tagged', 'publier-image')]]
+KO   include ['@slsa3', 'trusted_task', 'porte'], exclude ['trusted_task']
+      ec    ILLISIBLE mage/donnees"],"ruleData":{"allowed_builder_ids":["https://supply-chain.example/builders/tekton-chains@v1"]},"config":{"exclude":["trusted_task"],"include":["@slsa3","trusted_task","porte"]}}]},"ec-version":"v0.10.42","effective-time":"2026-11-24T23:22:51.970893463Z"}
+Error: success criteria not met
+      porte [[('porte.construction_kata', ''), ('porte.fermeture_plateforme', ''), ('porte.image_signature', ''), ('slsa_build_build_service.slsa_builder_id_accepted', ''), ('slsa_source_correlated.expected_source_code_reference', 'git+https://sc-stockage.poc.test:3000/workspace/sample-app.git@sha1:6391fd437f26696847041be3226bbbf633f55a2f'), ('tasks.successful_pipeline_tasks', 'intruse')], []]
+KO   include ['@slsa3', 'trusted_task', 'porte'], exclude ['@slsa3']
+      ec    ILLISIBLE esse-image/donnees"],"ruleData":{"allowed_builder_ids":["https://supply-chain.example/builders/tekton-chains@v1"]},"config":{"exclude":["@slsa3"],"include":["@slsa3","trusted_task","porte"]}}]},"ec-version":"v0.10.42","effective-time":"2026-11-24T23:23:13.382035565Z"}
+Error: success criteria not met
+      porte [[('porte.construction_kata', ''), ('porte.fermeture_plateforme', ''), ('porte.image_signature', ''), ('trusted_task.trusted', 'intruse')], [('trusted_task.tagged', 'construire-image'), ('trusted_task.tagged', 'intruse'), ('trusted_task.tagged', 'preparer-entrees'), ('trusted_task.tagged', 'publier-image')]]
+KO   include ['@minimal'], exclude ['@slsa3']
+      ec    [[], []]
+      porte PANNE aucune règle jugée : tout est exclu ou exempté
+KO   include ['@redhat_rpms', 'porte'], exclude ['porte']
+      ec    ILLISIBLE vail-souplesse-image/donnees"],"ruleData":{"allowed_builder_ids":["https://supply-chain.example/builders/tekton-chains@v1"]},"config":{"exclude":["porte"],"include":["@redhat_rpms","porte"]}}]},"ec-version":"v0.10.42","effective-time":"2026-11-24T23:24:55.016492845Z"}
+Error: success criteria not met
+      porte [[('slsa_build_build_service.slsa_builder_id_accepted', ''), ('tasks.successful_pipeline_tasks', 'intruse')], [('trusted_task.tagged', 'construire-image'), ('trusted_task.tagged', 'intruse'), ('trusted_task.tagged', 'preparer-entrees'), ('trusted_task.tagged', 'publier-image')]]
+KO   include ['trusted_task.trusted'], exclude ['trusted_task.trusted:intruse']
+      ec    [[], []]
+      porte PANNE aucune règle jugée : tout est exclu ou exempté
+KO   include ['trusted_task.trusted'], exclude ['trusted_task:intruse']
+      ec    [[], []]
+      porte PANNE aucune règle jugée : tout est exclu ou exempté
+KO   include ['tasks.*', 'porte.construction_kata'], exclude ['slsa_build_build_service.slsa_builder_id_accepted', 'porte.construction_kata']
+      ec    ILLISIBLE hain.example/builders/tekton-chains@v1"]},"config":{"exclude":["slsa_build_build_service.slsa_builder_id_accepted","porte.construction_kata"],"include":["tasks.*","porte.construction_kata"]}}]},"ec-version":"v0.10.42","effective-time":"2026-11-24T23:28:47.331842447Z"}
+Error: success criteria not met
+      porte [[('tasks.successful_pipeline_tasks', 'intruse')], []]
+include/exclude : 109 identiques sur 117
+BILAN|identiques 114 |écarts 9

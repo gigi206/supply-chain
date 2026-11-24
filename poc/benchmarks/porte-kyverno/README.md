@@ -199,3 +199,27 @@ De même, une tâche **en échec** sans cette étiquette est admise, et `build_s
 
 - **I7** : sur les 117 paires `include`/`exclude` de [`souplesse_image.py`](souplesse_image.py) (collections, paquets, règles, termes, huit paquets et `porte`), mêmes violations et avertissements qu'`ec validate input`. Confiance moyenne : les scores ont été repris de mémoire et confirmés sur un seul paquet.
 - **I8** : les mutations des règles d'image laisseront des survivantes, surtout dans la forme, doublée par d'autres gardes. Confiance haute ; chacune sera classée.
+
+### Passage 3 : complet, 1.20.0 (24/11/2026, 23:07 à 23:33 UTC, [journal](resultats/parite-image-3.log))
+
+3337 cas : 372 écrits (dont 10 sur les provenances réelles entières, jusqu'à 40 énoncés et 1,8 Mo) et 2965 altérations (chaque champ d'une provenance, de ses tâches signées ou d'une fermeture, retiré ou changé de type). Oracle : 1343 admis, 1994 refusés.
+
+| Classe | Cas | Lecture |
+|---|---|---|
+| **`PERMISSIF`** (l'oracle refuse, ici admis) | **0** | |
+| Identique (codes, avertissements, termes) | 1339 | dont les 10 cas réels |
+| Refusés des deux côtés, ici par la forme ou par une panne | 1300 | le refus est acquis ; le verdict nomme la forme |
+| Refusés ici, admis par l'oracle : forme | 540 | champ d'un autre type, date non stricte, tâche portant des champs que la plateforme n'émet pas… |
+| Refusés ici, admis par l'oracle : règle | 126 | 106 fermetures altérées, échecs ouverts de Conforma, constructions sans étapes |
+| Refusés ici, admis par l'oracle : panne | 8 | contenus illisibles, énoncés sans le sujet jugé (que cosign écarte avant) |
+| Autres codes, avertissements ou termes | 24 | `builder.id` vide (schéma) ; étiquette `pipelineTask` absente (Conforma se tait) |
+
+**Prix mesuré d'un jugement** : 2,0 s en 1.20.0 et 2,4 s en 1.19.2 pour 40 énoncés réels (28 politiques), 210 à 230 Mo.
+
+### Souplesse sur neuf paquets (I7)
+
+- Passage 0 ([journal](resultats/souplesse-image-0-interrompu.log)) : interrompu, vide. Hors réseau, `ec` réessaie chaque appel au registre (48 s par jugement) ; les deux fonctions simulées par l'oracle le sont depuis dans la copie des règles.
+- Passage 1 ([journal](resultats/souplesse-image-1.log)) : 109 paires sur 117. Cinq écarts venaient de mon lecteur (un avertissement d'`ec` sans code, « Include criterion … doesn't match »), trois sont classés plus stricts. La collection `@minimal` était incomplète chez moi (8 codes sur 11) : corrigée, vue par le contrôle des annotations.
+- Passage 2 ([journal](resultats/souplesse-image-2.log)) : **114 paires identiques sur 117, 3 plus strictes, 0 plus permissive** ; les 6 collections sont égales aux annotations. Les trois : `ec` réussit quand tous les constats sont exclus par leur terme, ou quand seule une règle non portée reste ; l'enveloppe échoue (« aucune règle jugée »).
+
+**I7 : tenue aux trois écarts près, plus stricts.** Les scores de précision, repris de mémoire, sont confirmés sur collections, paquets, règles et termes.

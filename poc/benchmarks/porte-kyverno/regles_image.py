@@ -307,6 +307,7 @@ COLLECTIONS = {
     "redhat": _SLSA3 + _TT,
     "minimal": ["attestation_type.known_attestation_type", "attestation_type.pipelinerun_attestation_found", "slsa_provenance_available.attestation_predicate_type_accepted",
                 "slsa_source_correlated.source_code_reference_provided", "slsa_source_correlated.attested_source_code_reference", "slsa_source_correlated.expected_source_code_reference",
+                "slsa_source_version_controlled.materials_format_okay", "slsa_source_version_controlled.materials_uri_is_git_repo", "slsa_source_version_controlled.materials_include_git_sha",
                 "tasks.pipeline_has_tasks", "tasks.successful_pipeline_tasks"],
     "redhat_rpms": [c for c in _SLSA3 if c not in ("slsa_build_build_service.slsa_builder_id_found", "slsa_source_correlated.attested_source_code_reference", "slsa_source_correlated.expected_source_code_reference")]
     + ["trusted_task.valid_trusted_artifact_inputs", "trusted_task.tagged", "trusted_task.pinned"],

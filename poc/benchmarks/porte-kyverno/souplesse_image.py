@@ -53,6 +53,16 @@ for p in PAQUETS:
 for f in d.rglob("*_test.rego"):
     f.unlink()
 shutil.copy(cal.BRIQUE / "porte.rego", d / "porte.rego")
+# Hors réseau, ec réessaie chaque appel (48 s par jugement) : les deux fonctions simulées par l'oracle le sont ici dans la copie des règles.
+SIMULES = {"ec.oci.image_manifests(lib.pipelinerun_bundle_refs)": "{}", "ec.sigstore.verify_attestation(ref, sigstore.opts)": '{"success": false, "errors": [ref, sigstore.opts.public_key], "attestations": []}'}
+vus = 0
+for f in d.rglob("*.rego"):
+    x = f.read_text()
+    for a, b in SIMULES.items():
+        vus += x.count(a)
+        x = x.replace(a, b)
+    f.write_text(x)
+assert vus == 4, f"{vus} appels simulés"
 (t / "donnees").mkdir()
 shutil.copy(cal.BRIQUE / "taches.yml", t / "donnees/taches.yml")
 CAS = k.cas([k.modifie(k.prov([k.preparer(), k.construire(kata=False), k.publier(), k.modifie(k.intruse(), lambda x: x["status"]["conditions"][0].__setitem__("status", "False"))]),
@@ -71,8 +81,7 @@ def ec(inc, exc):
                        env={"PATH": "/usr/bin:/bin", "HOME": str(t), "TMPDIR": str(t)})
     try:
         x = json.loads(r.stdout)["filepaths"][0]
-        # ec ne met pas le terme dans le code : (code, terme)
-        l = lambda q: {(v["metadata"]["code"], v["metadata"].get("term", "")) for v in x.get(q) or [] if v["metadata"]["code"] in CODES}
+        l = lambda q: {(v["metadata"]["code"], v["metadata"].get("term", "")) for v in x.get(q) or [] if v.get("metadata", {}).get("code") in CODES}   # sans code : « Include criterion … »
         return l("violations"), l("warnings")
     except (ValueError, KeyError, IndexError):
         return f"ILLISIBLE {(r.stdout + r.stderr).strip()[-300:]}"
@@ -102,14 +111,18 @@ EXC = [[], ["porte"], ["trusted_task"], ["trusted_task.trusted"], ["trusted_task
        ["slsa_source_correlated.*"], ["slsa_build_build_service.slsa_builder_id_accepted", "porte.construction_kata"], ["*"]]
 o, p = ec([], []), porte([], [])
 print("# témoin sans réglage | ec", sorted(norme(o[0])) if not isinstance(o, str) else o, "|", len(o[1]), "avertissements | porte", sorted(norme(p[0])), "|", len(p[1]), "avertissements")
-n0 = ok
+n0, stricts = ok, 0
 for i, e in itertools.product(INC, EXC):
     o, p = ec(i, e), porte(i, e)
+    if isinstance(p, str) and not isinstance(o, str) and o == (set(), set()) and "aucune règle jugée" in p:
+        stricts += 1   # plus strict, classé : ec réussit (une règle non portée passe, ou tous les constats sont exclus par leur terme), l'enveloppe échoue
+        print("STRICT", f"include {i}, exclude {e}")
+        continue
     if isinstance(o, str) or isinstance(p, str):
         bon = isinstance(o, str) and isinstance(p, str) and "no successes, warnings, or failures" in o and "aucune règle jugée" in p
     else:
         bon = all(norme(x) == norme(y) for x, y in zip(o, p))
     compte(bon, f"include {i}, exclude {e}\n      ec    {o if isinstance(o, str) else [sorted(norme(x)) for x in o]}\n      porte {p if isinstance(p, str) else [sorted(norme(x)) for x in p]}")
-print(f"include/exclude : {ok - n0} identiques sur {len(INC) * len(EXC)}")
+print(f"include/exclude : {ok - n0} identiques sur {len(INC) * len(EXC)}, {stricts} plus strictes")
 print("BILAN|identiques", ok, "|écarts", ko)
 sys.exit(ko > 0)
