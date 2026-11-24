@@ -15,3 +15,18 @@
 - **S5** : `json-invalide`, `fichier-vide` et `fichier-absent` donnent un code non nul. Confiance faible : le CLI ignore sans erreur un fichier `.json` passé comme ressource (banc Argo).
 - **S6** : une politique cassée (CEL invalide) ou absente donne un code non nul. Confiance moyenne.
 - **Règle** : si le code de sortie ne suffit pas, la porte devra exiger le bilan exact (`pass: 1` et tout le reste à 0). La sonde mesure les deux.
+
+## Résultats (24/11/2026, 21:17:41 UTC, CLI 1.19.2, [`sonde-1.log`](resultats/sonde-1.log))
+
+| Prédiction | Verdict |
+|---|---|
+| S1 | Tenue : mode JSON, `json.unmarshal` et `base64.decode` fonctionnent |
+| S2 | Tenue, 8 cas sur 8 : trois provenances jugées d'un coup ; source et tâche prises dans deux provenances différentes : **refus** (la porte actuelle peut les mélanger, ADR 0000 l. 154) |
+| S3 | Tenue : un refus rend le code 1. L'article lu avant l'essai disait le contraire |
+| S4 | Tenue : `error: 1`, code 1 |
+| S5 | Tenue : code 1 |
+| S6 | **Non tenue pour la politique absente** : code **0**, bilan tout à zéro. Politique cassée : code 1 |
+
+**Conséquence** : le code de sortie ne suffit pas. La porte devra exiger le bilan exact (`pass: 1, fail: 0, warn: 0, error: 0, skip: 0`) ; par ce critère, 16 cas sur 16.
+
+**Ce que la sonde ne dit pas** : 1.20.0 (option `--json` vue dans son code par une recherche, non essayée) ; les vraies provenances de Chains ; les 20 règles de `reserve-c` et la règle de fermeture ; les durées (`scan.rego` compare des dates) ; un passage dans un pod.
