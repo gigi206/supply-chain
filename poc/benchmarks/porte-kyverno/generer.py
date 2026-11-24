@@ -1,5 +1,6 @@
 """Politiques Kyverno générées, une ValidatingPolicy par code (le CLI ne rend que la première validation refusée d'une politique).
-Usage : generer.py <module de règles> <dossier de sortie> ; écrit <code>.yaml et codes.json (nom de politique -> code)."""
+Une règle est une expression qui rend la liste des termes en violation (vide : respectée) ; le message la rend en JSON.
+Usage : generer.py <module de règles> <dossier de sortie> ; écrit <code>.yaml et codes.json (nom de politique -> règle)."""
 import importlib.util, json, pathlib, sys
 
 
@@ -20,17 +21,18 @@ def bloc(texte, marge):
 
 
 def rendre(m, code):
-    v = "".join(f"    - name: {n}\n      expression: >-\n{bloc(e, 8)}\n" for n, e in m.VARIABLES)
+    v = "".join(f"    - name: {n}\n      expression: >-\n{bloc(e, 8)}\n" for n, e in [*m.VARIABLES, ("termes", m.REGLES[code][0])])
     return ("apiVersion: policies.kyverno.io/v1\nkind: ValidatingPolicy\nmetadata:\n"
             f"  name: {nom(code)}\n  annotations:\n    porte/code: {code}\nspec:\n  evaluation:\n    mode: JSON\n"
-            f"  variables:\n{v}  validations:\n    - expression: >-\n{bloc(m.REGLES[code], 8)}\n      message: {code}\n")
+            f"  variables:\n{v}  validations:\n    - expression: size(variables.termes) == 0\n      messageExpression: json.marshal(variables.termes)\n")
 
 
 def generer(module, sortie):
     m = charger(module)
     d = pathlib.Path(sortie)
     d.mkdir(parents=True, exist_ok=True)
-    codes = {nom(c): c for c in m.REGLES}
+    codes = {nom(c): {"code": c, "niveau": x.get("niveau", "refus"), "intouchable": x.get("intouchable", False),
+                      "collections": sorted(k for k, l in m.COLLECTIONS.items() if c in l)} for c, (_, x) in m.REGLES.items()}
     assert len(codes) == len(m.REGLES), "deux codes donnent le même nom de politique"
     for f in d.glob("*.yaml"):
         f.unlink()

@@ -68,13 +68,29 @@ VEX_VALIDE = (f"(has(v.vex) && type(v.vex) == map && has(v.vex.status) && v.vex.
               f" && timestamp(v.vex.timestamp) <= timestamp(p.scannedAt) + {DERIVE}"
               f" && variables.horloge - timestamp(v.vex.timestamp) <= {jours(SEUILS['vex_age_max_jours'])})")
 
-REGLES = {  # code : expression vraie si la règle est respectée
-    "scan.scan_present": "size(variables.recevables) > 0 && size(variables.recevables) == size(variables.candidats)",
-    "scan.forme": f"variables.retenus.all(p, {genre('p', 'vulnerabilities', 'list')} && {genre('p', 'malicious', 'list')} && {BASE}"
-                  f" && {vulns('p')}.all(v, {KEV_LISIBLE}) && {vulns('p')}.all(v, {vex_lisible('v')}))",
-    "scan.scan_recent": f"variables.retenus.all(p, variables.horloge - timestamp(p.scannedAt) >= duration('-5m')"
-                        f" && variables.horloge - timestamp(p.scannedAt) <= {jours(SEUILS['scan_age_max_jours'])})",
-    "scan.base_recente": f"variables.retenus.all(p, !{BASE} || timestamp(p.scannedAt) - timestamp(p.scanner.db.built) <= {jours(SEUILS['base_age_max_jours'])})",
-    "scan.kev_without_vex": f"variables.retenus.all(p, {vulns('p')}.all(v, !({KEV_LISIBLE} && v.kev) || {VEX_VALIDE}))",
-    "scan.malicious": f"variables.retenus.all(p, !({genre('p', 'malicious', 'list')} || {genre('p', 'malicious', 'map')}) || size(p.malicious) == 0)",
+
+
+def si(condition, terme="'-'"):
+    """Règle sans terme : respectée, ou violée une fois."""
+    return f"(({condition}) ? [] : [{terme}])"
+
+
+def texte(parent, champ):
+    """Terme lisible ; « - » si le champ n'est pas un texte (la violation, elle, ne dépend jamais de lui)."""
+    return f"({genre(parent, champ, 'string')} ? {parent}.{champ} : '-')"
+
+
+# code : (liste des termes en violation, métadonnées). Vide : règle respectée.
+REGLES = {
+    "scan.scan_present": (si("size(variables.recevables) > 0 && size(variables.recevables) == size(variables.candidats)"),
+                          {"intouchable": True}),
+    "scan.forme": (si(f"variables.retenus.all(p, {genre('p', 'vulnerabilities', 'list')} && {genre('p', 'malicious', 'list')} && {BASE}"
+                      f" && {vulns('p')}.all(v, {KEV_LISIBLE}) && {vulns('p')}.all(v, {vex_lisible('v')}))"), {"intouchable": True}),
+    "scan.scan_recent": (si("variables.retenus.all(p, variables.horloge - timestamp(p.scannedAt) >= duration('-5m')"
+                            f" && variables.horloge - timestamp(p.scannedAt) <= {jours(SEUILS['scan_age_max_jours'])})"), {}),
+    "scan.base_recente": (si(f"variables.retenus.all(p, !{BASE} || timestamp(p.scannedAt) - timestamp(p.scanner.db.built) <= {jours(SEUILS['base_age_max_jours'])})"), {}),
+    "scan.kev_without_vex": (f"variables.retenus.map(p, {vulns('p')}.filter(v, {KEV_LISIBLE} && v.kev && !{VEX_VALIDE}).map(v, {texte('v', 'id')})).flatten()", {}),
+    "scan.malicious": (f"variables.retenus.map(p, {genre('p', 'malicious', 'list')} ? p.malicious.map(m, type(m) == string ? m : '-')"
+                       f" : {genre('p', 'malicious', 'map')} ? p.malicious.map(c, type(p.malicious[c]) == string ? p.malicious[c] : '-') : []).flatten()", {}),
 }
+COLLECTIONS = {"scan": list(REGLES)}

@@ -71,7 +71,7 @@ def ecrits():
          "deux_vulns_une_kev": entree(enonce(predicat(vulns=VULNS + KEV))), "kev_vex_et_kev_nue": entree(enonce(predicat(vulns=kev_vex({"status": "not_affected", "timestamp": "2026-11-01T00:00:00Z"}) + KEV))),
          "statements_absent": sans(entree(), "statements"), "statements_objet": {**entree(), "statements": {"a": enonce(PROPRE)}},
          "statements_null": {**entree(), "statements": None}, "enonce_texte": entree("texte", enonce(PROPRE)), "enonce_null": entree(None, enonce(predicat(vulns=KEV))),
-         "kev_sans_id": entree(enonce(predicat(vulns=[{"kev": True}]))), "digest_vide": entree(enonce(PROPRE), digest="")}
+         "kev_sans_id": entree(enonce(predicat(vulns=[{"kev": True}]))), "contrat:digest_vide": entree(enonce(PROPRE), digest="")}
     # Contrat de l'enveloppe : appelant et horloge n'existent pas chez l'oracle (digest à la racine, heure du système). Attendu : refus.
     for n, v in VALEURS.items():
         for k in ("appelant", "horloge"):

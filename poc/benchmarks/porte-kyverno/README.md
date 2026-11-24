@@ -72,3 +72,19 @@ Portage : [`regles_scan.py`](regles_scan.py) (6 codes, une politique par code, g
 - La sonde de souplesse ([`sonde-souplesse-1.log`](resultats/sonde-souplesse-1.log)) a été jouée sans prédiction commitée.
 
 **Durcissement retenu, prédit avant le passage 3** : tout énoncé du bon type et du bon sujet doit avoir une date strictement lisible, sinon refus (`scan.scan_present`). Prix : un énoncé signé par le scanner mais mal daté bloque l'image jusqu'à sa purge. Écarts attendus : listés par motif dans `cas_scan.py` (`ECARTS`), avec leur raison ; tout autre écart vaut KO. Attendu : 0 `KO`, 0 `PERMISSIF`, mêmes classes en 1.19.2 et 1.20.0.
+
+### Passage 3, et conception élargie
+
+**Passage 3** ([1.20.0](resultats/parite-scan-1.20.0-3.log), [1.19.2](resultats/parite-scan-1.19.2-3.log)) : 0 `KO`, 0 `PERMISSIF`, 0 erreur d'évaluation ; 1163 identiques, 129 écarts tous prédits par motif, mêmes classes dans les deux versions ; contrat 31 sur 31 refusés.
+
+**Question du propriétaire (24/11)** : « conforma est entièrement paramétrable, on peut ignorer des rules dans konflux, etc. […] Peut-on arriver au niveau de flexibilité de conforma ? » Conception retenue (conseiller) : **Kyverno juge toujours tout, l'enveloppe range**. Une règle rend désormais la liste de ses **termes** en violation (une CVE, un paquet), en JSON dans le message ; l'enveloppe ([`porte/`](porte), Go, bibliothèque standard seule) range chaque constat en violation, avertissement, exemptée ou exclue, d'après un fichier revu. Comme chez Conforma, où ce tri est du Go hors des règles ; mais ici une règle exemptée reste évaluée et visible dans le verdict. Échéance, portée (digest ou dépôt), motif et référence sont obligatoires ; une règle « intouchable » ne peut être ni exclue, ni exemptée, ni adoucie ; un réglage qui ne désigne aucune règle est refusé.
+
+**Écarté : `PolicyException` de Kyverno**, mesurée ([`sonde-souplesse-1.log`](resultats/sonde-souplesse-1.log)), gardée en repli. Pièges : `reportResult: pass` fait ressortir une règle exemptée en `pass` ; sans condition, elle exempte tout, sans échéance ; sur une règle inconnue, elle est ignorée en silence ; granularité d'une politique, pas d'un terme. `validationActions` est sans effet en mode JSON, et `--audit-warn` diffère entre les deux versions. L'enveloppe refuse tout résultat autre que `pass` ou `fail`, et tout résultat marqué d'une exception.
+
+### Jalon 1b : souplesse sur le scan, prédictions (avant le premier passage)
+
+- **S1b-1** : la parité du scan par l'enveloppe en Go donne le bilan du passage 3 (au digest vide près, devenu un cas de contrat). Confiance haute.
+- **S1b-2** : sur toutes les paires `include`/`exclude` de [`souplesse.py`](souplesse.py), l'enveloppe rend les mêmes violations qu'`ec validate input` (scores de précision repris de mémoire du code de Conforma). Confiance moyenne.
+- **S1b-3** : `volatileConfig` (avant, pendant, après, aux bornes) : mêmes violations. Confiance moyenne, faible aux bornes.
+- **S1b-4** : `effective_on` de Conforma et `adoucir` de l'enveloppe donnent un avertissement avant la date, un refus après. Confiance haute.
+- **S1b-5** : exempter une seule CVE : possible ici, pas avec `scan.rego` (aucun terme). Confiance haute.

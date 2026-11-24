@@ -28,6 +28,24 @@ def oracle(C, t, quoi, cas):
     return {n: set(c) for n, c in v.items()}
 
 
+def juger(C, t, v, f, e, *opts):
+    """Appel de l'enveloppe. Rend (codes en violation, avertis, exemptés, exclus, panne)."""
+    a = e.get("appelant") if isinstance(e.get("appelant"), dict) else {}
+    g = a.get("digest") if isinstance(a.get("digest"), str) else ""
+    p = subprocess.run([str(C / "bin/porte"), "juger", "-kyverno", str(C / f"bin/kyverno-{v}"), "-politiques", str(t / "politiques"), "-entree", str(f),
+                        "-image", f"reg/builds/app@sha256:{g}", "-heure", e["horloge"] if isinstance(e.get("horloge"), str) else "absente", *opts],
+                       capture_output=True, text=True, timeout=180, env={"PATH": "/usr/bin:/bin", "HOME": str(t), "TMPDIR": str(t)})
+    try:
+        r = json.loads(p.stdout)
+        if {"admis": 0, "refus": 1, "panne": 3}[r["verdict"]] != p.returncode:
+            return set(), set(), set(), set(), f"code {p.returncode} pour {r['verdict']}", {}
+        if r["verdict"] == "panne":
+            return set(), set(), set(), set(), r["motif"], r
+        return *({x["code"] for x in r[k]} for k in ("violations", "avertissements", "exemptees", "exclues")), "", r
+    except (ValueError, KeyError) as x:
+        return set(), set(), set(), set(), f"verdict illisible : {x} {(p.stdout + p.stderr)[-200:]}", {}
+
+
 def classer(o, viol, err, panne):
     refus = bool(viol or err or panne)
     if not panne and not err and viol == o:
@@ -43,7 +61,7 @@ def main():
     quoi, C, v = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3]
     t = C / f"travail-parite-{quoi}-{v}"
     t.mkdir(exist_ok=True)
-    j, g, k = charger("juger"), charger("generer"), charger(f"cas_{quoi}")
+    g, k = charger("generer"), charger(f"cas_{quoi}")
     g.generer(f"regles_{quoi}", t / "politiques")
     cas = k.cas(C / f"reel-{quoi}")
     o = oracle(C, t, quoi, cas)
@@ -52,15 +70,13 @@ def main():
         f = t / f"e-{abs(hash(n))}.json"
         f.write_text(json.dumps(cas[n]))
         try:
-            viol, err = j.juger(C / f"bin/kyverno-{v}", t / "politiques", f, t)
-            return n, viol, err, ""
-        except j.Panne as e:
-            return n, set(), set(), str(e)
+            viol, _, _, _, panne, _ = juger(C, t, v, f, cas[n])
+            return n, viol, set(), panne
         finally:
             f.unlink()
 
     classes, lignes = collections.Counter(), []
-    with concurrent.futures.ThreadPoolExecutor(6) as ex:
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for n, viol, err, panne in ex.map(un, cas):
             if n.startswith("contrat:"):
                 c, oc = "CONTRAT-REFUSE" if viol or err or panne else "CONTRAT-ADMIS", None
@@ -82,4 +98,5 @@ def main():
     sys.exit(any(a.startswith("KO") for a in classes))
 
 
-main()
+if __name__ == "__main__":
+    main()
