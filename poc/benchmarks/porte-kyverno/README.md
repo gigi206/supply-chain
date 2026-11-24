@@ -41,3 +41,13 @@
 Relevés cités avec cette sonde (gestionnaires de Hermeto, langages de Syft, santé, avis de Kyverno) : [`releve-langages.log`](resultats/releve-langages.log).
 
 **Ce que la sonde ne dit pas** : les vraies provenances de Chains ; les 20 règles de `reserve-c` et la règle de fermeture ; les durées (`scan.rego` compare des dates) ; un passage dans un pod.
+
+## Sondes préalables, résultats ([`sondes-1.log`](resultats/sondes-1.log))
+
+Écart de méthode : les prédictions étaient écrites dans ce fichier avant le passage, mais le commit prévu avant lui a été refusé par la garde d'isolation du worktree ; elles sont donc commitées **avec** le premier passage (`5289be89`). Pour T3b ci-dessous, la prédiction est commitée avant.
+
+- **T1 : tenue.** Une seule validation refusée est rendue par politique (la première), donc **une règle par politique**. `--policy-report --output-format json` rend un résultat par politique (`pass`, `fail`, `error`) et son message, dans les deux versions.
+- **T2 : tenue.** `time.now()` existe dans les deux versions. L'horloge est tout de même lue dans l'entrée : les essais doivent pouvoir la fixer.
+- **T3 : non tenue.** Dès 4 enveloppes, décoder en CEL dépasse le budget par expression (1 000 000 d'unités, fixe, [documenté](https://github.com/kyverno/kyverno/blob/v1.20.0/docs/user/cel-cost-limits.md)). Le refus est une **erreur**, donc fermé. Le décodage passe dans l'enveloppe.
+
+**T3b, prédiction (avant passage)** : énoncés et TaskRuns décodés par l'enveloppe, accès par `has()` ; 18 enveloppes passent sans erreur en moins de 10 s. Confiance moyenne. `.?champ` sur un gros objet le mesure en entier et coûte plus cher ; confiance moyenne.
