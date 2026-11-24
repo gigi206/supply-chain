@@ -1,0 +1,21 @@
+2026-11-24T19:17:24Z
+73 cas
+== wf-integre (attendu : accepté)
+
+Applying 6 policy rule(s) to 1 resource(s)...
+Error: failed to apply policies on resource banc-abcde (failed to map gvk to gvr argoproj.io/v1alpha1, Kind=Workflow: no matches for kind "Workflow" in version "argoproj.io/v1alpha1")
+== tr-integre (attendu : accepté)
+
+Applying 6 policy rule(s) to 1 resource(s)...
+Error: failed to apply policies on resource banc-abcde-123 (failed to map gvk to gvr argoproj.io/v1alpha1, Kind=WorkflowTaskResult: no matches for kind "WorkflowTaskResult" in version "argoproj.io/v1alpha1")
+== po-integre (attendu : accepté)
+1 - argo-workflows seul le déclencheur crée un Workflow
+policy argo-modeles -> resource builds/Pod/banc-abcde-construire-123 failed:
+1 - argo-modeles seul le déployeur pose un modèle, dans l'espace builds
+policy argo-types-inutilises -> resource builds/Pod/banc-abcde-construire-123 failed:
+1 - argo-types-inutilises type d'Argo inutilisé
+policy argo-resultats -> resource builds/Pod/banc-abcde-construire-123 failed:
+1 - argo-resultats seul l'exécuteur écrit un résultat, dans l'espace builds
+
+pass: 0, fail: 4, warn: 0, error: 0, skip: 0 
+2026-11-24T19:17:26Z

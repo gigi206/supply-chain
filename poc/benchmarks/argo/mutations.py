@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Banc Argo : chaque garde de l'attesteur, retirée seule, doit faire échouer au moins un test.
+
+Usage : mutations.py <go>. Une mutation qui survit est une garde non testée (ou redondante), listée en fin de journal.
+"""
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+go = sys.argv[1]
+os.environ["GOROOT"] = str(pathlib.Path(go).parent.parent)   # le lanceur python de mise remet GOROOT en 1.24.7
+ici = pathlib.Path(__file__).resolve().parent / "attesteur"
+E, D, C, M = "evaluer.go", "dsse.go", "clients.go", "main.go"
+mutations = [
+    (E, 'wf.APIVersion != "argoproj.io/v1alpha1" || wf.Kind != "Workflow"', "false"),
+    (E, "m.Namespace != c.Espace {", "false {"),
+    (E, "!reNom.MatchString(m.Name) || ", ""),
+    (E, " || !reUID.MatchString(m.UID)", ""),
+    (E, 'wf.Status.Phase != "Succeeded" || ', ""),
+    (E, ' || wf.Status.FinishedAt == ""', ""),
+    (E, ' || m.DeletionTimestamp != ""', ""),
+    (E, "len(valeurs) != len(cm.Parametres)", "false"),
+    (E, "!ok || !r.MatchString(v)", "!ok || r == nil || len(v) < 0"),
+    (E, "md == nil || ", ""),
+    (E, " || md.Metadata.Name != nomModele", ""),
+    (E, " || md.Metadata.Namespace != c.Espace", ""),
+    (E, "err != nil || d != cm.SpecSha256", "err != nil"),
+    (E, 'k != "workflowTemplateRef" && k != "arguments"', "false"),
+    (E, 'len(ref) != 1 || nom == ""', 'nom == ""'),
+    (E, '\t\tif k != "parameters" {\n\t\t\treturn "", nil, refus("spec"', '\t\tif false {\n\t\t\treturn "", nil, refus("spec"'),
+    (E, "len(p) != 2 || !ok1", "!ok1"),
+    (E, " || double || strings.Contains(v", " || double && false || strings.Contains(v"),
+    (E, ' || strings.Contains(v, "{{")', ""),
+    (E, " && !reflect.DeepEqual(v, modele[k])", " && reflect.DeepEqual(v, 0)"),
+    (E, 'k != "arguments" && !ok {', "!ok && false {"),
+    (E, '\t\tif k != "parameters" {\n\t\t\treturn refus("fige"', '\t\tif false {\n\t\t\treturn refus("fige"'),
+    (E, " || len(l) != len(valeurs)", ""),
+    (E, "figes[n] != v || ", "len(v) < 0 || "),
+    (E, "if !etiq && !proprio {", "if _ = proprio; !etiq {"),
+    (E, "if !etiq && !proprio {", "if !proprio {"),
+    (E, "p.Metadata.Namespace != c.Espace || !etiq", "!etiq"),
+    (E, " || !etiq || len(o) != 1", " || len(o) != 1"),
+    (E, "len(o) != 1 ||\n", "len(o) < 1 ||\n"),
+    (E, 'wf.Metadata.UID, true})', 'wf.Metadata.UID, o[0].Controller})'),
+    (E, "if !ok || !attendue {", "if _ = attendue; !ok {"),
+    (E, "_, double := par[etape]; double", "_, double := par[etape]; double && false"),
+    (E, 'p.Metadata.Name != nomPod(', '"" == nomPod('),
+    (E, "if _, ok := par[e]; !ok {", "if false {"),
+    (E, "!reDigest.MatchString(digest)", "false"),
+    (E, "if etape == cm.Publication {", 'if msg != "" {'),
+    (E, "s.ServiceAccountName != c.CompteBuild || s.Automount", "s.Automount"),
+    (E, "s.Automount == nil || *s.Automount", "s.Automount != nil && *s.Automount"),
+    (E, " || *s.Automount {", " {"),
+    (E, "s.HostNetwork || ", ""),
+    (E, "s.HostPID || ", ""),
+    (E, "s.HostIPC || ", ""),
+    (E, "s.ShareProcess || ", ""),
+    (E, " || len(s.EphemeralContainers) > 0", ""),
+    (E, "s.RuntimeClassName != ce.RuntimeClass", "false"),
+    (E, 'v["hostPath"] != nil', "v == nil"),
+    (E, 'k.Name == "main" && main == nil', 'k.Name == "main"'),
+    (E, 'k.Name == "wait" && k.Image == c.ImageExecuteur', 'k.Name == "wait"'),
+    (E, 'ImageExecuteur && !privilegie(k):', "ImageExecuteur:"),
+    (E, 'k.Name != "init" || k.Image != c.ImageExecuteur', 'k.Name != "init"'),
+    (E, 'c.ImageExecuteur || privilegie(k) {', "c.ImageExecuteur {"),
+    (E, " || len(s.Containers) != 2", ""),
+    (E, " || len(s.InitContainers) != 1", ""),
+    (E, "main.Image != img || ", ""),
+    (E, "privilegie(main) && !ce.Privilegie", "false"),
+    (E, " || main.Command[0] != argoexec", ""),
+    (E, ' || main.Command[1] != "emissary"', ""),
+    (E, " || !slices.Equal(main.Command[i+1:], cmd)", ""),
+    (E, '!slices.Equal(main.Args, textes(ct["args"], valeurs))', "false"),
+    (E, "len(main.EnvFrom) > 0", "false"),
+    (E, 'e.ValueFrom != nil && e.ValueFrom["fieldRef"] == nil || ', ""),
+    (E, "!argo && !envDuGabarit(ct, e, valeurs)", "!argo && ct == nil"),
+    (E, " && substituer(val, valeurs) == v.Value", " && len(val) >= 0"),
+    (E, "!montageDuGabarit(ct, v) || ", ""),
+    (E, ' || v.Name == "exec-sa-token"', ""),
+    (E, ' && v.MountPath == "/var/run/argo"', ""),
+    (E, " && sous == m.SubPath", " && len(sous) >= 0"),
+    (E, " && ro == m.ReadOnly", " && (ro || !ro)"),
+    (E, 'p.Status.Phase != "Succeeded"', "false"),
+    (E, "t == nil || t.ExitCode != 0", "t == nil"),
+    (E, " || st.RestartCount != 0", ""),
+    (E, ' || !vus["wait"]', ""),
+    (E, ' || strings.HasPrefix(v.MountPath, "/var/run/secrets")', ""),
+    (E, ' || strings.HasPrefix(v.MountPath, "/run/secrets")', ""),
+    (E, " || vus[st.Name] {", " {"),
+    (E, "len(vus) != 2 || ", ""),
+    (E, " || !reImageID.MatchString(img)", ""),
+    (E, "s.Privileged != nil && *s.Privileged || ", ""),
+    (E, " || s.Capabilities != nil && len(s.Capabilities.Add) > 0", ""),
+    (D, "if !verifier(k, charge, sig) {", "if false {"),
+    (D, "err != nil || !verifier(k, charge, sig)", "err != nil || len(sig) == 0"),
+    (C, 'st != 200 || "sha256:"+sha(b) != digest', "st != 200"),
+    (C, "err == nil && bytes.Equal(c, charge)", "err == nil || c != nil || true"),
+    (C, "err != nil || u.Host != base.Host", "err != nil"),
+    (C, "return http.ErrUseLastResponse", "return nil"),
+    (M, "if err != nil || deja {", "if err != nil || deja && false {"),
+]
+survivantes, absentes = [], []
+for n, (f, avant, apres) in enumerate(mutations, 1):
+    with tempfile.TemporaryDirectory(dir=pathlib.Path.home() / ".cache/supply-chain-argo-l3") as t:
+        d = pathlib.Path(t) / "a"
+        shutil.copytree(ici, d)
+        s = (d / f).read_text()
+        if s.count(avant) != 1:
+            absentes.append((n, f, avant, s.count(avant)))
+            continue
+        (d / f).write_text(s.replace(avant, apres, 1))
+        r = subprocess.run([go, "test", "-count=1", "./..."], cwd=d, capture_output=True, text=True)
+        tuee = r.returncode != 0
+        compile_ko = "[build failed]" in r.stdout + r.stderr
+        etat = "COMPILE" if compile_ko else ("tuée" if tuee else "SURVIT")
+        if etat != "tuée":
+            survivantes.append((n, etat, f, avant, (r.stdout + r.stderr)[:200] if compile_ko else ""))
+        print(f"{n:3} {etat:8} {f} : {avant[:90]!r} -> {apres[:40]!r}", flush=True)
+print(f"mutations : {len(mutations)} ; non tuées : {len(survivantes)} ; motif introuvable ou multiple : {len(absentes)}")
+for x in survivantes + absentes:
+    print("    ", x)
+sys.exit(1 if survivantes or absentes else 0)

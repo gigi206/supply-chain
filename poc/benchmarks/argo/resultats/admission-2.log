@@ -1,0 +1,79 @@
+2026-11-24T19:16:36Z
+Version: 1.19.2
+73 cas
+règles converties : 6
+OK   wf-integre             pass  modèle revu, paramètres nommés, par le déclencheur
+OK   wf-sans-arguments      pass  sans arguments (refusé ensuite par l'attesteur)
+OK   wf-createur            fail  créé par l'administrateur → seul le déclencheur crée un Workflow
+OK   wf-createur-build      fail  créé par le compte des étapes → seul le déclencheur crée un Workflow
+OK   wf-createur-ctrl       fail  créé par le contrôleur → seul le déclencheur crée un Workflow
+OK   wf-espace              fail  hors de builds → Workflow seulement dans l'espace builds
+OK   wf-en-ligne            fail  templates en ligne → spec : workflowTemplateRef et arguments seulement
+OK   wf-sans-ref            fail  sans workflowTemplateRef → modèle absent de la liste revue, ou autre champ que name
+OK   wf-entrypoint          fail  entrypoint → spec : workflowTemplateRef et arguments seulement
+OK   wf-podspecpatch        fail  podSpecPatch (GHSA-3wf5-g532-rcrr) → spec : workflowTemplateRef et arguments seulement
+OK   wf-hostnetwork         fail  hostNetwork (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-compte              fail  serviceAccountName (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-contexte            fail  securityContext (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-artifactgc          fail  artifactGC.podSpecPatch (GHSA-48p8-g2fx-3wwm) → spec : workflowTemplateRef et arguments seulement
+OK   wf-podgc               fail  podGC → spec : workflowTemplateRef et arguments seulement
+OK   wf-ttlstrategy         fail  ttlStrategy → spec : workflowTemplateRef et arguments seulement
+OK   wf-shutdown            fail  shutdown → spec : workflowTemplateRef et arguments seulement
+OK   wf-suspend             fail  suspend → spec : workflowTemplateRef et arguments seulement
+OK   wf-onexit              fail  onExit → spec : workflowTemplateRef et arguments seulement
+OK   wf-hooks               fail  hooks → spec : workflowTemplateRef et arguments seulement
+OK   wf-workflowmetadata    fail  workflowMetadata → spec : workflowTemplateRef et arguments seulement
+OK   wf-volumes             fail  volumes → spec : workflowTemplateRef et arguments seulement
+OK   wf-metrics             fail  metrics → spec : workflowTemplateRef et arguments seulement
+OK   wf-archivelogs         fail  archiveLogs → spec : workflowTemplateRef et arguments seulement
+OK   wf-priority            fail  priority → spec : workflowTemplateRef et arguments seulement
+OK   wf-executor            fail  executor → spec : workflowTemplateRef et arguments seulement
+OK   wf-cluster             fail  clusterScope → modèle absent de la liste revue, ou autre champ que name
+OK   wf-autre-modele        fail  modèle absent de la liste → modèle absent de la liste revue, ou autre champ que name
+OK   wf-artefacts           fail  arguments.artifacts → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-parametre           fail  paramètre inconnu → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-valuefrom           fail  paramètre par valueFrom → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-expression          fail  expression dans une valeur → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-statut              fail  statut posé à la création → seul le contrôleur écrit le statut
+OK   md-integre             pass  modèle posé par le déployeur
+OK   md-build               fail  modèle posé par le compte des étapes → seul le déployeur pose un modèle, dans l'espace builds
+OK   md-ctrl                fail  modèle posé par le contrôleur → seul le déployeur pose un modèle, dans l'espace builds
+OK   md-espace              fail  modèle hors de builds → seul le déployeur pose un modèle, dans l'espace builds
+OK   ty-cronworkflow        fail  CronWorkflow, par le déployeur → type d'Argo inutilisé
+OK   ty-clusterworkflowtemplate fail  ClusterWorkflowTemplate, par le déployeur → type d'Argo inutilisé
+OK   ty-workfloweventbinding fail  WorkflowEventBinding, par le déployeur → type d'Argo inutilisé
+OK   ty-workflowtaskset     fail  WorkflowTaskSet, par le déployeur → type d'Argo inutilisé
+OK   ty-workflowartifactgctask fail  WorkflowArtifactGCTask, par le déployeur → type d'Argo inutilisé
+OK   tr-integre             pass  résultat de son propre pod
+OK   tr-autre-noeud         fail  résultat d'un autre nœud du même Workflow → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-wf            fail  résultat d'un autre Workflow (T2a) → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-label         fail  son nom, label d'un autre Workflow → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-sans-label          fail  sans label → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-sans-pod            fail  jeton permanent, sans nom de pod → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-compte        fail  par l'administrateur → seul l'exécuteur écrit un résultat, dans l'espace builds
+OK   tr-espace              fail  hors de builds → seul l'exécuteur écrit un résultat, dans l'espace builds
+OK   po-integre             pass  pod de l'étape, par le contrôleur
+OK   po-kata                pass  main privilégié sous Kata
+OK   po-createur            fail  créé par l'administrateur → seul le contrôleur d'Argo crée un pod dans builds
+OK   po-createur-build      fail  créé par le compte des étapes → seul le contrôleur d'Argo crée un pod dans builds
+OK   po-compte              fail  autre compte → compte build, sans jeton monté d'office
+OK   po-jeton               fail  jeton monté d'office → compte build, sans jeton monté d'office
+OK   po-jeton-absent        fail  automountServiceAccountToken absent → compte build, sans jeton monté d'office
+OK   po-hote                fail  hostNetwork → aucun espace de l'hôte, aucun partage de processus
+OK   po-pid                 fail  hostPID → aucun espace de l'hôte, aucun partage de processus
+OK   po-processus           fail  shareProcessNamespace → aucun espace de l'hôte, aucun partage de processus
+OK   po-hostpath            fail  hostPath → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-secret              fail  volume secret (jeton permanent d'Argo) → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-projete             fail  jeton projeté sous un autre nom → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-jeton-main          fail  jeton d'exécuteur dans main → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-tag                 fail  image de main par tag → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-executeur           fail  autre image d'exécuteur → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-init                fail  autre image d'init → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-annexe              fail  conteneur annexe → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-privilege           fail  main privilégié hors Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-capacite            fail  capacité ajoutée hors Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-wait-privilege      fail  wait privilégié sous Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-envfrom             fail  envFrom → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-env-secret          fail  variable lue d'un Secret → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+2026-11-24T19:17:02Z
+cas conformes : 73 ; écarts : 0

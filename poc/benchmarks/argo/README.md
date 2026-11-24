@@ -107,3 +107,44 @@ Forgejo ──(rattrapage : relit main)──> declencheur ──crée──> Wo
 - Sur au plus 300 commits depuis le 26/08/2026, hors robots : 145, dont 0 en `@redhat.com` et 66 d'un seul domaine. Comparaison : Pipelines 26 sur 85, Chains 7 sur 9, Triggers 27 sur 35, Conforma 117 sur 133, Hermeto 88 sur 124. Le domaine d'adresse n'est qu'un indicateur.
 - Aucun équivalent maintenu de Chains trouvé. [ARGO-SLSA](https://arxiv.org/abs/2503.20079) : prototype, dernier envoi le 03/05/2025, niveau 2 annoncé, niveau 3 en travaux futurs.
 - **Verdict de santé non rendu** : il suit les critères du [docs/04](../../../docs/04-sante-projets.md) et revient au propriétaire avant toute adoption.
+
+## Résultats à sec (24/11/2026, 19:01 à 19:17 UTC)
+
+Aucun cluster, aucune image tirée, aucun Argo en marche. Attesteur : 1 441 lignes de Go hors tests, Go 1.26.11, bibliothèque standard seule.
+
+| Essai | Résultat | Journal |
+|---|---|---|
+| Tests unitaires | 160 tests et sous-tests réussis, dont un par cas de refus | [`go.log`](resultats/go.log) |
+| Mutations | 86 gardes retirées une à une, 86 détectées | [`mutations-3.log`](resultats/mutations-3.log) |
+| Cosign et Zot local, espace réseau vide | 26 cas sur 26 | [`cosign.log`](resultats/cosign.log) |
+| Admission en création | 73 cas sur 73 ; chaque refus porte le motif de la règle visée (relu ligne à ligne) | [`admission-2.log`](resultats/admission-2.log) |
+
+| Prédiction | Verdict |
+|---|---|
+| PR1, PR2, PR3 | Tenues |
+| PR4 | Tenue : énoncés identiques octet pour octet, avec un témoin qui vérifie que la forgerie change bien le Workflow |
+| PR5 | **Non tenue** pour les règles natives : le CLI échoue sur les CRD d'Argo, et sur un pod il applique les règles sans lire leurs critères de ressource ([`admission-vap.log`](resultats/admission-vap.log)). Contournement : mêmes expressions, converties en `ValidatingPolicy` de Kyverno. Modifications (`oldObject`) : aucune option du CLI, donc kind |
+| PR6 | Tenue : `--userinfo` évalue le compte et `extra` |
+| PR7 à PR11 | Non jouées (kind, VM) |
+
+**Ce que les essais ont corrigé.**
+- **Défaut de l'attesteur** : un paramètre figé en double passait (`storedWorkflowTemplateSpec`). Trouvé parce que sa garde survivait aux mutations ; corrigé, avec son test.
+- **Douze gardes sans test** au premier passage des mutations, plus une au deuxième ; de 143 à 160 tests, deux gardes redondantes retirées.
+- **Deux erreurs d'outillage** : le lanceur Python de mise remet `GOROOT` en 1.24.7 (toutes les mutations échouaient à la compilation) ; le CLI de Kyverno ignore sans erreur un fichier de règle en `.json` (73 écarts au premier passage).
+- Les journaux de ces premiers passages (`mutations-1.log`, `admission-1.log`) ont été supprimés par erreur ; leur contenu n'est connu que par cette note.
+
+**Ce que le sec ne prouve pas.**
+- Les objets Argo viennent de la lecture du code : le format réel d'un pod, de la spec figée et du message de fin reste à capturer (PR7, PR10). Un écart de forme donnerait un refus, pas une attestation fausse, mais il peut imposer de revoir les gardes.
+- Les règles d'admission n'ont été évaluées ni par un API server, ni sur une modification, ni sur `pods/exec`. Leur sélecteur d'espace n'est pas essayé.
+- T1, T2a, T3 (admission), T7 et la clé d'OpenBao : rien.
+- Le réel ne tourne pas sur des digests factices : `modeles/banc-v1.yaml` et la configuration sont à remplir.
+
+**Limites de conception connues.**
+- Le digest du sujet est déclaré par l'étape de publication (exception admise par SLSA). Elle pourrait déclarer une autre image du même dépôt : c'est le modèle revu qui l'en empêche, pas l'attesteur.
+- `startedOn`, `finishedOn` et la phase viennent du statut du Workflow : leur intégrité repose sur la règle `argo-workflows`.
+- Un administrateur du cluster qui retire les règles ou écrit un pod et son statut peut tromper l'attesteur, comme il le pouvait avec Chains.
+- La règle `argo-pods` exige le jeton projeté (PR9) : si PR9 échoue, elle refuse tous les pods et devra être revue.
+- `argo-pods` n'admet aucun volume `secret` : l'identifiant d'écriture de Zot de l'étape de publication n'est pas traité (le banc écrit sans identifiant).
+- L'horodatage RFC 3161 (recommandé par SLSA) n'est pas émis.
+
+**Verdict provisoire** : T2b, T4, T5 et T6 sont tenus dans leur partie à sec ; T1b, T3 et T7 sont « non démontrés ». Aucune décision sur Argo.

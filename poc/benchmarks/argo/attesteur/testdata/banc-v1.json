@@ -1,0 +1,173 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "WorkflowTemplate",
+  "metadata": {
+    "name": "banc-v1",
+    "namespace": "builds"
+  },
+  "spec": {
+    "arguments": {
+      "parameters": [
+        {
+          "name": "depot"
+        },
+        {
+          "name": "commit"
+        }
+      ]
+    },
+    "automountServiceAccountToken": false,
+    "entrypoint": "main",
+    "executor": {
+      "serviceAccountName": "build"
+    },
+    "podSpecPatch": "{\"volumes\":[{\"$retainKeys\":[\"name\",\"projected\"],\"name\":\"exec-sa-token\",\"projected\":{\"defaultMode\":292,\"sources\":[\n  {\"serviceAccountToken\":{\"path\":\"token\",\"expirationSeconds\":3600}},\n  {\"configMap\":{\"name\":\"kube-root-ca.crt\",\"items\":[{\"key\":\"ca.crt\",\"path\":\"ca.crt\"}]}},\n  {\"downwardAPI\":{\"items\":[{\"path\":\"namespace\",\"fieldRef\":{\"fieldPath\":\"metadata.namespace\"}}]}}]}}]}\n",
+    "securityContext": {
+      "fsGroup": 65532,
+      "runAsNonRoot": true,
+      "runAsUser": 65532,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "serviceAccountName": "build",
+    "templates": [
+      {
+        "dag": {
+          "tasks": [
+            {
+              "name": "preparer",
+              "template": "preparer"
+            },
+            {
+              "depends": "preparer",
+              "name": "construire",
+              "template": "construire"
+            },
+            {
+              "depends": "construire",
+              "name": "publier",
+              "template": "publier"
+            }
+          ]
+        },
+        "name": "main"
+      },
+      {
+        "container": {
+          "args": [
+            "printf '%s\\n%s\\n' \"$DEPOT\" \"$COMMIT\" > /travail/source\n"
+          ],
+          "command": [
+            "/bin/sh",
+            "-ec"
+          ],
+          "env": [
+            {
+              "name": "DEPOT",
+              "value": "{{workflow.parameters.depot}}"
+            },
+            {
+              "name": "COMMIT",
+              "value": "{{workflow.parameters.commit}}"
+            }
+          ],
+          "image": "registre.banc/outils@sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "securityContext": {
+            "allowPrivilegeEscalation": false,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "volumeMounts": [
+            {
+              "mountPath": "/travail",
+              "name": "travail"
+            }
+          ]
+        },
+        "name": "preparer"
+      },
+      {
+        "container": {
+          "args": [
+            "sha256sum < /travail/source | cut -c1-64 > /travail/artefact\n"
+          ],
+          "command": [
+            "/bin/sh",
+            "-ec"
+          ],
+          "image": "registre.banc/outils@sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "securityContext": {
+            "allowPrivilegeEscalation": false,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "volumeMounts": [
+            {
+              "mountPath": "/travail",
+              "name": "travail"
+            }
+          ]
+        },
+        "name": "construire"
+      },
+      {
+        "container": {
+          "args": [
+            "cd /travail\noras push --plain-http --format json registre.banc:5000/builds/banc artefact:application/octet-stream > /tmp/sortie.json\nsed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' /tmp/sortie.json | head -1 | tr -d '\\n' > /dev/termination-log\n"
+          ],
+          "command": [
+            "/bin/sh",
+            "-ec"
+          ],
+          "image": "registre.banc/oras@sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "securityContext": {
+            "allowPrivilegeEscalation": false,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "volumeMounts": [
+            {
+              "mountPath": "/travail",
+              "name": "travail",
+              "readOnly": true
+            }
+          ]
+        },
+        "name": "publier"
+      }
+    ],
+    "ttlStrategy": {
+      "secondsAfterCompletion": 86400
+    },
+    "volumeClaimGC": {
+      "strategy": "OnWorkflowCompletion"
+    },
+    "volumeClaimTemplates": [
+      {
+        "metadata": {
+          "name": "travail"
+        },
+        "spec": {
+          "accessModes": [
+            "ReadWriteOnce"
+          ],
+          "resources": {
+            "requests": {
+              "storage": "64Mi"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
