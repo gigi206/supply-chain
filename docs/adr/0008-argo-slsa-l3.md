@@ -1,0 +1,127 @@
+# ADR 0008 : Argo Workflows et un attesteur maison pour SLSA Build L3 (plan de bascule)
+
+- **Statut** : **Proposé**. Aucune décision d'adoption n'est prise ; rien n'est modifié ailleurs (ni les autres ADR, ni l'index, ni la plateforme en service).
+- **Date** : 2026-11-24 (demandé par le propriétaire : « Plan de bascule »)
+- **Décideurs** : propriétaire du projet
+
+## Contexte
+
+Le propriétaire veut réduire l'objectif à SLSA Build L3, remplacer Tekton par Argo Workflows, se passer de Hermeto et si possible de Conforma, et dépendre moins de Red Hat. Le reste (rpm, deb, VEX, licences…) viendra ensuite.
+
+Ce qui est établi ([banc](../../poc/benchmarks/argo/README.md), 24/11/2026) :
+- Argo v4.1.6 n'a pas d'équivalent de Chains. Un **attesteur** maison (Go, bibliothèque standard seule) lit les pods, jamais les sorties d'Argo, et signe par OpenBao Transit.
+- En kind, les attaques T1a, T1b, T2a, T2b et T3 à T7 sont tenues ; verdict du banc : Go par la règle fixée d'avance. Limites : build trivial, un nœud, une exécution par attaque, ni Kata ni BuildKit.
+- La plateforme Tekton a déjà ses 8 tests négatifs tenus (clôture J8, 02/11/2026). La bascule ne crée pas L3 : elle le refait avec un autre moteur.
+
+## Principe : coexister, puis retirer
+
+La bascule est **additive** jusqu'au dernier jalon. Espaces, préfixe Zot, compte Zot, clé et rôle OpenBao neufs ; Tekton reste en service et n'est retiré qu'à la fin. Deux raisons mesurées ou lues :
+- dans `builds`, la règle `argo-pods` refuserait les pods des TaskRuns, et la règle `zone-build` de la 08 refuse tout jeton projeté ;
+- un build reproductible rend **le même digest** que Tekton. Un seul bundle Sigstore v0.3 en referrer d'une image aveugle la porte actuelle : `ec` ne lit plus `.sig` ni `.att` (mesuré, [README de la 10](../../poc/bricks/10-independent-replay/README.md), l. 291). L'attesteur ne doit donc **jamais** écrire sous `builds/**`.
+
+Noms proposés : espaces `argo`, `builds-argo`, `declencheurs-argo`, `attesteur` ; préfixe Zot `argo/**` ; clé Transit `argo-provenance` ; rôle `argo-attesteur`.
+
+## Ce qui remplace quoi
+
+| Rôle | Aujourd'hui | Proposé | Établi |
+|---|---|---|---|
+| Orchestration | Tekton Pipelines | Argo Workflows, contrôleur seul, sans `argo-server` | kind |
+| Provenance | Chains | Attesteur | kind |
+| Tâches approuvées | Trusted Resources et `trusted_task` | Digest du modèle dans la liste de l'attesteur, plus pods jugés un à un | kind |
+| Déclenchement | EventListener, HMAC, anti-rejeu, rattrapage | Rattrapage seul, adapté (il relit déjà `main` chaque minute) | à écrire |
+| Admission | Kyverno | Règles natives, ou Kyverno (D3) | 73 cas sur l'API server (natif), au CLI (les deux) |
+| Dépendances | Hermeto | `go mod download` natif (D6) | à mesurer |
+| Porte | Conforma | `cosign` et Rego (D7) | hors cluster et kind |
+| Horodatage | CronJob qui réémet des bundles | Jeton RFC 3161 demandé par l'attesteur, dans le même bundle | à écrire |
+| Construction | BuildKit, pod Kata privilégié | Le même, sous Argo | **non mesuré, jalon 2** |
+| Replay | Brique 10 | La 10, adaptée (D8) | à écrire |
+
+Conservés tels quels : RKE2, Cilium, Kata, Forgejo, Zot, OpenBao, TSA, Loki et Grafana, Kyverno pour ses autres règles.
+
+## Conflits avec l'existant, lus et non mesurés
+
+| Existant | Conflit | Traitement proposé |
+|---|---|---|
+| **Constat Kata** (ADR 0001, l. 142) : une ConfigMap partagée disparaît quand un conteneur se termine ; non reproduit le 03/11, cause inconnue | Un pod Argo a un `init` qui se termine, puis `wait` et `main` qui partagent ses volumes, dont le **jeton projeté** | **Jalon 2, avant tout le reste** |
+| Pod Security `restricted` par défaut (`08b-rke2/config/pod-security.yaml`) | Le banc était en `baseline`. Les contextes capturés (non root, seccomp, capacités retirées) y répondent à la lecture ; `main` privilégié sous Kata passe par l'exemption existante | Contrôler en dry-run serveur |
+| `images-zot-par-digest` (08c) | Images d'Argo venues de quay.io | Copie dans Zot au même digest, signatures revérifiées |
+| `limites-obligatoires` (08c) | `wait` et `main` capturés ont des `resources` vides | `executor.resources` dans la configuration, `resources` dans les modèles, lignes dans `limites.tsv` |
+| `zone-build` et `zone-confiance` (08) | Pas de `nodeSelector` ni de tolérance de zone ; espaces neufs hors des listes | Champs dans les modèles ; `argo` et `attesteur` ajoutés à `zone-confiance` ; règle propre pour `builds-argo` |
+| Cilium (08c) : espaces à liste fermée | `reseau.yaml` du banc (ipBlock) ne se transpose pas : l'API se désigne par `toEntities` | Politiques Cilium écrites pour les quatre espaces |
+| Identifiant d'écriture de Zot | `argo-pods` et `Relire` refusent tout volume `secret` | Compte `poc-argo` (création par digest dans `argo/**`), Secret admis par son nom dans la seule étape de publication, règle et attesteur adaptés |
+| Rattrapage « crée s'il manque » | Avec `ttlStrategy` d'un jour, la tête de `main` serait **reconstruite chaque jour** | Pas de TTL sur le Workflow ; purge explicite qui garde la tête et les exécutions non attestées |
+| `argo-pods-entree` | Interdit `pods/exec` au contrôleur aussi : arrêt forcé non mesuré | Mesurer ; sinon exempter le contrôleur |
+| Brique 10 : `vsa.py`, `verifier_entrees.py`, politique | `builder.id`, `buildType` et les entrées exigées (fermeture, `web/dist`, image de build) sont ceux de Chains | L'attesteur inscrit les entrées épinglées du modèle revu dans `resolvedDependencies` ; la 10 accepte un second `builder.id` |
+| Brique 19 : `ChainsEchecSignature`, `ChainsMarqueSansSignature` | Métriques de Chains | Deux alertes depuis Loki : refus ou panne de l'attesteur, et **Workflow réussi sans attestation** |
+| Audit | Les refus natifs n'alimentent pas `KyvernoRefusAnormaux` | Ils sont dans l'audit de l'API (règle finale `Metadata`), déjà collecté par la 19b : alerte Loki à écrire |
+
+## Ce qui régresse ou change de nature
+
+1. **« Aucun jeton en zone build »** (docs/02) devient « **aucun jeton utile** » : l'exécuteur en porte un, supposé volé, qui ne peut qu'écrire son propre résultat (T1b, T2a).
+2. **Test 6** : le pod de construction garde une sortie vers l'API. L'hermétisme se fait dans la construction (`RUN --network=none`, déjà le cas), plus par la NetworkPolicy du pod.
+3. **Racine de confiance maison** : l'attesteur (1477 lignes de Go hors tests) remplace Chains, relu par une communauté. Il faut le relire et le rejouer à chaque version d'Argo.
+4. **Kubelet de `sc-build`** : il écrit le statut des pods que lit l'attesteur. Ce n'est **pas** nouveau : Tekton v1.15.5 tire ses résultats du message de fin par défaut (`results-from: termination-message`, lu au tag), et la plateforme ne change pas ce réglage.
+5. **Administrateur du cluster** : il peut retirer une règle ou modifier un pod terminé. Comme avec Chains. La parade de docs/01 §2.2 est le replay dans un autre domaine : sans la 10 (D8), elle tombe.
+6. **Conforma** : la porte ne jugerait plus le scan, la VSA ni l'horodatage tant que D7 ne les reprend pas.
+7. **Red Hat** : la dépendance ne baisse vraiment qu'au retrait de Tekton (jalon 8), donc après le sort du rpm et du deb (D9).
+
+## Décisions
+
+À trancher **avant** le jalon 1 (recommandation entre parenthèses) :
+
+| # | Question | Options |
+|---|---|---|
+| D1 | Direction | **(a) continuer vers Argo, jalon par jalon** (recommandé : chaque jalon est réversible, et le jalon 2 décide) ; (b) repli hybride tout de suite (Argo orchestre, Tekton et Chains construisent) ; (c) rester sur Tekton |
+| D2 | Où | **(a) coexistence dans le cluster en service** (recommandé : pas assez de mémoire pour un second cluster, rien à effacer) ; (b) rejeu de zéro avec Argo seul |
+| D3 | Admission | **(a) règles natives pour L3, Kyverno pour le reste** (recommandé : jugées telles quelles par l'API server, sans webhook ; prix : un second mécanisme, des refus à suivre par l'audit) ; (b) tout en Kyverno |
+| D8 | Replay (10) | **(a) gardé et adapté** (recommandé : seule parade à l'administrateur) ; (b) en pause |
+
+À trancher **au jalon** qui en dépend :
+
+| # | Jalon | Question | Recommandation |
+|---|---|---|---|
+| D4 | 5 | Accepter « aucun jeton utile » à la place de « aucun jeton » | Oui, si T1c confirme T1b sous Kata |
+| D5 | 5 | Accepter une sortie vers l'API dans le pod de construction | Oui, avec le test 6 reformulé : aucune sortie pendant le `RUN` |
+| D6 | 1 | Dépendances sans Hermeto | `go mod download` dans une étape de préparation, au format que le Dockerfile lit déjà (`GOPROXY=file://…/pkg/mod/cache/download`) : garderait B4 et B5 pour Go. npm reste hors de la chaîne, comme aujourd'hui (ADR 0007) |
+| D7 | 4 | Quelle provenance juger, et quoi d'autre | Accepter si **au moins une** provenance valide correspond aux attentes (modèle SLSA), au lieu du refus par excès de `cosign --policy` (PR12). Reprendre scan, VSA et horodatage ensuite, un par un |
+| D9 | 8 | rpm et deb | Figés sur Tekton jusqu'à un portage décidé à part : 41 fichiers sur 65 (05) et 39 sur 55 (06) citent Tekton |
+| D10 | 1 | Horodatage | Dans l'attesteur, dès le jalon 1 : recommandé par SLSA, exigé par la 10 |
+| D11 | 3 | Identifiant Zot de la publication | Secret monté par la seule étape de publication ; OIDC de Zot reporté en S1 (08c) |
+
+## Jalons
+
+Chaque jalon a un seuil, un retour arrière et une estimation **proposée**, à confirmer (règle du 2×). Seul repère mesuré : la préparation à sec et les deux passages kind ont pris 1 h 28 min, de `9459f95b` (19:01:03 UTC) à `fce4c0b3` (20:29:05 UTC) ; c'est un temps de session sans attente de décision.
+
+| # | Jalon | Seuil (go) | Retour arrière | Estimation |
+|---|---|---|---|---|
+| 1 | **À sec** : entrées épinglées et TSA dans l'attesteur, rattrapage adapté, modèle `sample-app`, fermeture native, vérificateur (D7), manifestes pour RKE2 | Tests et mutations sans écart ; captures rejouées ; **même image que le service** (`f5e6bcb0`) construite sur l'hôte, hors réseau, depuis la fermeture native | Rien n'est posé | 4 h |
+| 2 | **Pod d'essai Kata** (sans Argo), accord séparé, après R4 et R5 de la 07c | `wait` lit le volume projeté après la sortie d'`init`, **10 fois sur 10** ; `emptyDir` partagé conservé ; message de fin de `main` privilégié rendu ; T1c mesuré | Suppression du pod | 1 h 30 |
+| 3 | **Pose additive** : espaces, rôles, règles, Cilium, Zot, OpenBao, images copiées | Dry-run serveur sans refus imprévu ; porte et 8 tests de la 08 inchangés sur `f5e6bcb0` ; aucun refus anormal | Suppression des espaces ; compte, clé et préfixe laissés inertes | 4 h |
+| 4 | **`sample-app` par Argo** : préparer, construire sous Kata, publier | **Même digest `f5e6bcb0`**, dans `argo/sample-app` ; attesté ; accepté par le vérificateur ; porte actuelle inchangée | Suspension du rattrapage d'Argo | 4 h |
+| 5 | **Attaques sur RKE2** : T1 à T7 sous Kata, les 8 tests transposés, arrêt forcé, alertes | Tous conformes ; alertes déclenchées sur incident simulé | Idem | 4 h |
+| 6 | **Replay** (D8) | VSA de l'image d'Argo, 24 h imposées par la politique de la 10 | Sans effet sur le service | 3 h, plus 24 h |
+| 7 | **Bascule du déclencheur** de `sample-app` | 20 constructions d'affilée attestées, aucune sans attestation ; pas d'attente de calendrier | Rattrapage de Tekton réactivé | 2 h |
+| 8 | **Retrait de Tekton** (D9) | Plus rien ne le lit : porte, replay, alertes, KPI, rpm, deb | Réinstallation par `rejeu.sh` | à estimer après D9 |
+
+**Arrêt.** Jalon 2 en échec sur le volume projeté : un seul essai de plus, le mode sans `init` d'Argo (bêta, désactivé par défaut), qui change la forme des pods donc l'attesteur et les règles. S'il échoue aussi : repli hybride. Jalon 4 sans le même digest : arrêt et diagnostic avant le jalon 5.
+
+## Correspondance avec les 8 tests de docs/01
+
+| Test | Sous Argo | État |
+|---|---|---|
+| 1 Jeton ou clé OpenBao | T1b, T5 | kind |
+| 2 Spec en ligne | T4 | kind |
+| 3 Statut modifié | T3 ; l'attesteur ignore les sorties | kind |
+| 4 Privilégié hors Kata, `hostPath` | T4, et règles de la 08 | kind, hors Kata |
+| 5 Webhook non signé ou rejoué | Plus de webhook : seul le déclencheur crée (T4), nom dérivé du commit | kind pour la création ; rattrapage à écrire |
+| 6 Sortie réseau | À reformuler (D5) | non joué |
+| 7 Artefact non signé | Signature exigée à part (`cosign/sign/v1`) | hors cluster (PR3) |
+| 8 Horodatage | Dans l'attesteur (D10) | à écrire |
+
+## Conséquences, et plan de sortie
+
+- **Santé d'Argo** : à auditer au doc 04 avant le jalon 3 (relevé du banc : Scorecard 7,4, images signées vérifiées, 14 avis en 2026, un mainteneur principal). L'attesteur est un composant interne : il y entre avec sa propre ligne.
+- **Plan de sortie** : jusqu'au jalon 7, arrêter Argo n'affecte pas le service. Après le jalon 8, la sortie est le repli hybride, donc garder les scripts Tekton dans l'historique et dans `rejeu.sh` jusqu'à une décision contraire.
+- **Suivi d'Argo** : à chaque version, rejouer les captures (forme des pods et de la spec figée) et les 73 cas d'admission. Trois contournements de Strict en 2026 : ne jamais s'y fier seul.
+- **Modèle de menace** (docs/01) : à compléter si le plan est adopté (jeton d'exécuteur, kubelet de la zone build, administrateur, attesteur).
+- **Ce plan ne couvre pas** : rpm, deb, OpenPGP, licences, VEX, KPI, l'interface web, le multi-projets. Ils restent sur l'existant.
