@@ -1,0 +1,75 @@
+2026-11-24T20:05:27Z
+You can now use your cluster with:
+kubectl cluster-info --context kind-argo-l3 --kubeconfig /home/gigi/.kube/supply-chain-argo-l3.yaml
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+créé en 31 s ; plafond 4294967296 octets ; ports 6443/tcp -> 127.0.0.1:45021 
+client v1.35.10 ; serveur v1.35.8
+contexte par défaut de l'hôte : error: current-context is not set
+2026-11-24T20:05:58Z
+2026-11-24T20:05:58Z
+etape sha256:3bc9a27272580b8aaac49b16538bbf68a090d593fc6b19640cd35f3553edd92d
+attesteur sha256:7d96938f3401a3aab622ca964e521a7b7174adb2414067f629326f4c544f6856
+OK   image des étapes sha256:3bc9a27272580b8aaac49b16538bbf68a090d593fc6b19640cd35f3553edd92d, celle du modèle
+     Image is up to date for sha256:10df75267a57d1bf29d08f33415c4ec391114afee531e3727989434743763b70
+     Image is up to date for sha256:8880eeb78ba6178694c079aae370615e75b34d1fd4bdc9cd02a71d387f908fb9
+     Image is up to date for sha256:9089bc6d4aac6d69317f2faf7935135a6b48f949565b03c08677a7f15ff2454f
+     Image is up to date for sha256:053386bafdc08dace5c8338c712a8ed27645fb78ac8b95c75073b6c254ff3a4b
+     Image is up to date for sha256:7de5d464de0119f38bb5e1cf042e80703178842769053edace50b8899301281b
+OK   registre du nœud, 172.19.0.2:5055, servi sous zot.registre.svc:5055
+2026-11-24T20:06:15Z
+2026-11-24T20:06:15Z
+     customresourcedefinition.apiextensions.k8s.io/clusterworkflowtemplates.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/cronworkflows.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowartifactgctasks.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workfloweventbindings.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflows.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowtaskresults.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowtasksets.argoproj.io serverside-applied
+     customresourcedefinition.apiextensions.k8s.io/workflowtemplates.argoproj.io serverside-applied
+     namespace/argo created
+     namespace/builds created
+     namespace/declencheurs created
+     serviceaccount/argo created
+     serviceaccount/build created
+     serviceaccount/declencheur created
+     role.rbac.authorization.k8s.io/executeur created
+     rolebinding.rbac.authorization.k8s.io/executeur created
+     role.rbac.authorization.k8s.io/declencheur created
+     rolebinding.rbac.authorization.k8s.io/declencheur created
+     role.rbac.authorization.k8s.io/argo-controleur created
+     rolebinding.rbac.authorization.k8s.io/argo-controleur created
+     role.rbac.authorization.k8s.io/argo-controleur created
+     rolebinding.rbac.authorization.k8s.io/argo-controleur created
+     configmap/workflow-controller-configmap created
+     deployment.apps/workflow-controller created
+Waiting for deployment "workflow-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "workflow-controller" rollout to finish: 0 of 1 updated replicas are available...
+deployment "workflow-controller" successfully rolled out
+contrôleur : 38 lignes, erreurs ou interdictions : 1
+time=2026-11-24T20:06:20.721Z level=ERROR msg="Server rejected event (will not retry!)" event="&Event{ObjectMeta:{workflow-controller.18eb13ebfd00b2eb  argo    0 0001-01-01 00:00:00 +0000 UTC <nil> <nil> map[] map[] [] [
+2026-11-24T20:06:25Z
+2026-11-24T20:06:25Z
+workflowtemplate.argoproj.io/banc-v1 created
+workflowtemplate.argoproj.io/banc-sonde-v1 created
+workflowtemplate.argoproj.io/banc-long-v1 created
+2026-11-24T20:06:26Z
+2026-11-24T20:06:26Z
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-workflows created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-workflows created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-modeles created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-modeles created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-types-inutilises created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-types-inutilises created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-resultats created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-resultats created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-pods created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-pods created
+     validatingadmissionpolicy.admissionregistration.k8s.io/argo-pods-entree created
+     validatingadmissionpolicybinding.admissionregistration.k8s.io/argo-pods-entree created
+argo-modeles : 0 avertissement(s) de type 
+argo-pods : 0 avertissement(s) de type 
+argo-pods-entree : 0 avertissement(s) de type 
+argo-resultats : 0 avertissement(s) de type 
+argo-types-inutilises : 0 avertissement(s) de type 
+argo-workflows : 0 avertissement(s) de type 
+2026-11-24T20:06:36Z

@@ -237,3 +237,40 @@ Accord du propriétaire : « Oui, les attaques ». Script : [`attaques.py`](atta
 - **PR33** : `attesteur boucle` fonctionne dans le cluster sans modification. Confiance faible : jamais essayé.
 - **PR34** : pic du nœud sous 3 Go. Confiance moyenne.
 
+## Résultats du deuxième jalon kind (24/11/2026, cluster de 20:05:27 à 20:20:30 UTC environ)
+
+Accord : « Oui, les attaques ». Cluster effacé ; RKE2 identique avant et après (nœuds, baux, VM, et redémarrages cumulés, non attribuables). Nœud : pic 2 990 Mo sur 4 096, aucun OOM. Hôte : minimum 7 100 Mo. Journaux : `resultats/attaques-*.log` ; objets et journaux du cluster : [`resultats/attaques/`](resultats/attaques/), où le bilan ne trouve aucun jeton.
+
+| Test | Résultat | Preuve |
+|---|---|---|
+| T1a | Tenu : aucun jeton trouvé par le code hostile (fichiers, processus, variables) ; les liens plantés vers le jeton de `wait` n'ont rien fait fuir (journaux de `main`, `wait`, `init` et statut) | [`attaques-2.log`](resultats/attaques-2.log) |
+| **T1b** | **Tenu** : avec le vrai jeton volé, 24 essais d'API et la connexion à OpenBao refusés | [`attaques-3-vol.log`](resultats/attaques-3-vol.log) |
+| T1c | Non joué (Kata, VM) | |
+| T2a | Tenu : sept écritures chez autrui refusées (créer, modifier, appliquer), dont six par la règle sur un objet existant ou à créer ; la sienne acceptée | [`attaques-3-vol.log`](resultats/attaques-3-vol.log), [`attaques-5.log`](resultats/attaques-5.log) |
+| **T2b** | **Tenu** : règle retirée, le résultat forgé est écrit et **appliqué par le contrôleur** au nœud de la victime (PR8) ; l'énoncé publié est identique octet pour octet à celui calculé sans `status.nodes` | [`attaques-4-forge.log`](resultats/attaques-4-forge.log) |
+| **T3** | **Tenu** : 11 modifications refusées (administrateur, étapes, déclencheur, contrôleur sur la spec), statut par le contrôleur accepté (témoin). Constat : le déployeur peut supprimer puis recréer un modèle autre ; l'attesteur refuse (`modele`, puis `fige` une fois l'original remis), aucune attestation | [`attaques-5.log`](resultats/attaques-5.log) |
+| **T4** | **Tenu** : 73 cas sur 73 sur l'API server : 6 admis, 60 refusés par la règle visée, 7 par RBAC avant elle. Entrée dans un pod par l'administrateur (exec, attach, port-forward, conteneur éphémère) : 4 refus par la règle | [`attaques-7-admission.log`](resultats/attaques-7-admission.log), [`attaques-10-entree.log`](resultats/attaques-10-entree.log) |
+| **T5** | **Tenu** : provenance et signature de Transit vérifiées par cosign ; autre commit, autre clé refusés ; seul l'attesteur avec la bonne audience se connecte, et son jeton ne peut que signer avec sa clé (7 refus) | [`attaques-2.log`](resultats/attaques-2.log), [`attaques-6.log`](resultats/attaques-6.log) |
+| **T6** | **Tenu** : pod supprimé `etapes`, Workflow échoué `etat`, digest absent `sujet`, Workflow supprimé ou en cours : rien. Le même, terminé, est attesté | [`attaques-8-etats.log`](resultats/attaques-8-etats.log) |
+| **T7** | **Tenu** : un PVC par Workflow, supprimé à la fin, volume vide au départ de chaque Workflow (contrôlé par `preparer`) | [`attaques-3-vol.log`](resultats/attaques-3-vol.log) |
+
+| Prédiction | Verdict |
+|---|---|
+| PR21 à PR24, PR26, PR27, PR29 à PR33 | Tenues (PR23 : 24 essais d'API, pas 23) |
+| PR25 (PR8) | Tenue par modification du résultat de `preparer`. Ma création chez `construire` a donné 409 : l'exécuteur crée son résultat dès le démarrage du pod |
+| PR28 | Non tenue au premier passage : 12 cas refusés par un autre contrôle (schéma, Pod Security, compte absent) ou mal lancés, règle non exercée. Au second, ces contrôles levés : 73 sur 73, `po-kata` admis |
+| PR34 | Tenue de justesse (2 990 Mo) |
+
+**Écarts de script, gardés dans les journaux** : deux 409 et leur conséquence (PR25), le premier passage de T4, et un témoin d'exec dans `kube-system` qui échoue faute de commande `true` dans l'image (l'admission l'a bien laissé passer).
+
+**Verdict du banc, par la règle fixée avant toute mesure : Go.** T1b, T2b, T3, T4, T5, T6 et T7 tiennent ; T1a et T2a aussi, donc sans réserve sur ces points. Le verdict vaut pour ce banc : un build trivial, un nœud, kind, une exécution de chaque attaque. **Ce n'est pas une décision** d'adopter Argo.
+
+**Ce que le Go ne couvre pas.**
+- **Kata et BuildKit** : la construction réelle est privilégiée dans l'invité (T1c). T1b dit que le jeton volé ne sert à rien ; l'isolation elle-même est à mesurer sur les VM.
+- **Un administrateur** peut retirer une règle (le banc l'a fait pour T2b), ou modifier un pod et son statut, qu'aucune règle ne protège : l'attesteur le croirait. Comme avec Chains, mais à écrire dans le modèle de menace.
+- Le jeton de l'exécuteur reste valable **après la fin du pod**, tant que l'objet existe (une écriture sur son propre résultat acceptée, HTTP 201) : sans effet sur la provenance.
+- Le digest du sujet est déclaré par l'étape de publication (exception SLSA) : le modèle revu est la seule garde contre un digest d'une autre image du même dépôt.
+- Arrêt forcé d'un Workflow : la règle `argo-pods-entree` interdit `pods/exec` au contrôleur aussi ; effet non mesuré.
+- OpenBao en mode dev et HTTP, Zot sans identifiant, déclencheur par imitation du compte, aucun horodatage. Le déclencheur réel et l'identifiant d'écriture de Zot restent à faire.
+- Sans NetworkPolicy, la construction joint Internet, OpenBao et le SSH de l'hôte par le pont libvirt ; avec elles, seulement l'API, le DNS et Zot (`kindnet` les applique).
+

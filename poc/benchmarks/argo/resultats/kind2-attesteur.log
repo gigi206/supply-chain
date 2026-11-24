@@ -1,0 +1,29 @@
+2026-11-24T20:06:36Z
+Warning: resource namespaces/openbao is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+     namespace/openbao configured
+     deployment.apps/openbao created
+     service/openbao created
+Waiting for deployment "openbao" rollout to finish: 0 of 1 updated replicas are available...
+deployment "openbao" successfully rolled out
+{"bound_audiences":["openbao"],"bound_subject":"system:serviceaccount:attesteur:attesteur","token_policies":["argo-attesteur"],"token_no_default_policy":true,"token_type":"batch","token_ttl":300}
+{"name":"argo-provenance","type":"ecdsa-p256","exportable":false,"allow_plaintext_backup":false,"latest_version":1}
+Public-Key: (256 bit field, 128 bit security level)
+2026-11-24T20:06:39Z
+2026-11-24T20:06:39Z
+banc-v1 23aa3301c8be5c2c261642f2161edc984b76938f0587f46f819574f5d3af91c8
+banc-sonde-v1 b2c75716d1e7f5143b41520047a3a879284025e6f351c3622e97610f1e624444
+banc-long-v1 a0732be55318535315d2d975dba81f34fb8c94c379d082ae3648e0e1564dd728
+banc-v1 23aa3301c8be5c2c261642f2161edc984b76938f0587f46f819574f5d3af91c8 : 0 point(s) interdit(s)
+banc-sonde-v1 b2c75716d1e7f5143b41520047a3a879284025e6f351c3622e97610f1e624444 : 0 point(s) interdit(s)
+banc-long-v1 a0732be55318535315d2d975dba81f34fb8c94c379d082ae3648e0e1564dd728 : 0 point(s) interdit(s)
+Warning: resource namespaces/attesteur is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+     namespace/attesteur configured
+     serviceaccount/attesteur created
+     role.rbac.authorization.k8s.io/attesteur created
+     rolebinding.rbac.authorization.k8s.io/attesteur created
+     deployment.apps/attesteur created
+Waiting for deployment "attesteur" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "attesteur" rollout to finish: 0 of 1 updated replicas are available...
+deployment "attesteur" successfully rolled out
+journal de l'attesteur : 0 ligne(s)
+2026-11-24T20:06:45Z

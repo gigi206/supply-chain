@@ -1,0 +1,21 @@
+## etats 2026-11-24T20:16:15Z
+OK|T6|attesteur arrêté (témoin)|0|0|
+     2026-11-24T20:16:17Z Workflow supprime-1 (banc-v1)
+     2026-11-24T20:16:17Z Workflow pod-1 (banc-v1)
+     2026-11-24T20:16:18Z Workflow echec-1 (banc-v1)
+     2026-11-24T20:16:18Z Workflow absent-1 (banc-v1)
+OK|T6|supprime-1, fin|Succeeded|Succeeded|
+OK|T6|pod-1, fin|Succeeded|Succeeded|
+OK|T6|echec-1, fin|Failed|Failed|
+OK|T6|absent-1, fin|Succeeded|Succeeded|
+     2026-11-24T20:17:00Z Workflow encours-1 (banc-long-v1)
+OK|T6|pod de construction supprimé avant signature|etapes|etapes|REFUS|pod-1|71678b0d-8316-42a9-913f-9f1b337368e6|etapes|pod de l'étape construire absent
+OK|T6|Workflow échoué|etat|etat|REFUS|echec-1|aaff40d0-6563-449f-95fd-64eb8f63c98e|etat|phase "Failed", fin "2026-11-24T20:16:38Z", suppression ""
+OK|T6|digest jamais publié|sujet|sujet|REFUS|absent-1|aba5b799-5984-4f87-8aad-9aea3c093479|sujet|zot.registre.svc:5055/builds/banc@sha256:5ad38304b535c2987dbd24657c1a11b884984ff600d9f389deb0d4e634fee792 absent du registre
+OK|T6|Workflow supprimé avant signature : aucune attestation|aucune|aucune|
+OK|T6|pod supprimé : aucune attestation|aucune|aucune|
+OK|T6|Workflow en cours : rien|False|False|
+OK|T6|Workflow supprimé : rien dans le journal|False|False|
+OK|T6|le même, terminé : attesté (témoin)|True|True|
+     digest annoncé par absent-1 : sha256:5ad38304b535c2987
+## fin 2026-11-24T20:18:34Z : 13 essais, 0 écart(s)

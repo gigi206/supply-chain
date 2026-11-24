@@ -1,0 +1,6 @@
+REFUS|absent-1|aba5b799-5984-4f87-8aad-9aea3c093479|sujet|zot.registre.svc:5055/builds/banc@sha256:5ad38304b535c2987dbd24657c1a11b884984ff600d9f389deb0d4e634fee792 absent du registre
+REFUS|echec-1|aaff40d0-6563-449f-95fd-64eb8f63c98e|etat|phase "Failed", fin "2026-11-24T20:16:38Z", suppression ""
+REFUS|mutant-1|1a5146d2-210b-4edc-9af0-cf9387a391ab|fige|champ "templates" différent du modèle
+REFUS|pod-1|71678b0d-8316-42a9-913f-9f1b337368e6|etapes|pod de l'étape construire absent
+ATTESTE|k8s://argo-l3/builds/workflows/encours-1?uid=5c7433b2-abd5-42d8-a675-bf24b914809f|zot.registre.svc:5055/builds/banc@sha256:1afe2ef0a17f7ab393661e04a4e5bcd8580dfeb199040102b183fbddecfa5b83|https://sigstore.dev/cosign/sign/v1|referrer sha256:2475ad6f1da1601b1b8d329f0427381bcf4a46fe8b6111ce699b5025e1fab0ca
+ATTESTE|k8s://argo-l3/builds/workflows/encours-1?uid=5c7433b2-abd5-42d8-a675-bf24b914809f|zot.registre.svc:5055/builds/banc@sha256:1afe2ef0a17f7ab393661e04a4e5bcd8580dfeb199040102b183fbddecfa5b83|https://slsa.dev/provenance/v1|referrer sha256:5ecf823b7a0763e7424f0ccc443122e8123d14c727c9ca15c75c7c5be7bb39a7

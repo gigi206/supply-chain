@@ -1,0 +1,998 @@
+time=2026-11-24T20:06:20.693Z level=INFO msg="index config" indexWorkflowSemaphoreKeys=true
+time=2026-11-24T20:06:20.693Z level=INFO msg="cron config" cronSyncPeriod=10s
+time=2026-11-24T20:06:20.693Z level=INFO msg="Memoization caches will be garbage-collected if they have not been hit after" gcAfterNotHitDuration=30s
+time=2026-11-24T20:06:20.693Z level=INFO msg="not enabling pprof debug endpoints"
+time=2026-11-24T20:06:20.711Z level=INFO msg="Configuration updated"
+time=2026-11-24T20:06:20.711Z level=INFO msg="Persistence configuration disabled"
+time=2026-11-24T20:06:20.711Z level=INFO msg="" executorImagePullPolicy="" managedNamespace=builds initlessPod=false executorImage=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+time=2026-11-24T20:06:20.712Z level=INFO msg="Starting Prometheus metrics exporter"
+time=2026-11-24T20:06:20.714Z level=INFO msg="Generating Self Signed TLS Certificates for Telemetry Servers"
+time=2026-11-24T20:06:20.714Z level=INFO msg="Attempting to acquire leader lease..." lock=argo/workflow-controller
+time=2026-11-24T20:06:20.714Z level=INFO msg="Starting prometheus server" name="dummy metrics server" port=9090 path=/metrics
+time=2026-11-24T20:06:20.720Z level=INFO msg="new leader" leader=workflow-controller-bf67fd5b9-z69cf
+time=2026-11-24T20:06:20.720Z level=INFO msg="Successfully acquired lease" lock=argo/workflow-controller
+time=2026-11-24T20:06:20.720Z level=INFO msg="Event occurred" message="workflow-controller-bf67fd5b9-z69cf became leader" object.name=workflow-controller object.namespace=argo fieldPath="" kind=Lease apiVersion=coordination.k8s.io/v1 type=Normal reason=LeaderElection
+time=2026-11-24T20:06:20.720Z level=INFO msg="Successfully shutdown prometheus server" name="dummy metrics server" port=9090 path=/metrics
+time=2026-11-24T20:06:20.720Z level=INFO msg="Generating Self Signed TLS Certificates for Telemetry Servers"
+time=2026-11-24T20:06:20.720Z level=INFO msg="Starting prometheus server" name="prometheus metrics server" port=9090 path=/metrics
+time=2026-11-24T20:06:20.721Z level=ERROR msg="Server rejected event (will not retry!)" event="&Event{ObjectMeta:{workflow-controller.18eb13ebfd00b2eb  argo    0 0001-01-01 00:00:00 +0000 UTC <nil> <nil> map[] map[] [] [] []},InvolvedObject:ObjectReference{Kind:Lease,Namespace:argo,Name:workflow-controller,UID:93bded06-52f2-4eef-b354-71c827e86b73,APIVersion:coordination.k8s.io/v1,ResourceVersion:557,FieldPath:,},Reason:LeaderElection,Message:workflow-controller-bf67fd5b9-z69cf became leader,Source:EventSource{Component:workflow-controller,Host:,},FirstTimestamp:2026-11-24 20:06:20.720198379 +0000 UTC m=+0.101686555,LastTimestamp:2026-11-24 20:06:20.720198379 +0000 UTC m=+0.101686555,Count:1,Type:Normal,EventTime:0001-01-01 00:00:00 +0000 UTC,Series:nil,Action:,Related:nil,ReportingController:workflow-controller,ReportingInstance:,}" error="events is forbidden: User \"system:serviceaccount:argo:argo\" cannot create resource \"events\" in API group \"\" in the namespace \"argo\""
+time=2026-11-24T20:06:20.724Z level=INFO msg="Received Workflow Controller config map creation" component=config_watcher namespace=argo name=workflow-controller-configmap
+time=2026-11-24T20:06:20.724Z level=INFO msg="Configuration updated" component=config_watcher
+time=2026-11-24T20:06:20.724Z level=INFO msg="Persistence configuration disabled" component=config_watcher
+time=2026-11-24T20:06:20.724Z level=INFO msg="" initlessPod=false executorImagePullPolicy="" component=config_watcher executorImage=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00 managedNamespace=builds
+time=2026-11-24T20:06:20.823Z level=INFO msg="DB migration is disabled"
+time=2026-11-24T20:06:20.823Z level=INFO msg="Starting Workflow Controller" buildDate=2026-10-22T08:12:58Z gitCommit=43021573c5a35cbafae009043c132dfcef43a112 gitTag=v4.1.6 gitTreeState=clean goVersion=go1.26.10 instanceID="" defaultRequeueTime=10s version=v4.1.6
+time=2026-11-24T20:06:20.823Z level=INFO msg="Current Worker Numbers" workflowWorkers=32 workflowTtlWorkers=4 podCleanup=4 cronWorkflowWorkers=8 workflowArchive=8
+time=2026-11-24T20:06:20.825Z level=WARN msg="was unable to get permissions for get/watch/list verbs on the namespace resource, per-namespace parallelism will not work" component=ns_watcher
+time=2026-11-24T20:06:20.825Z level=INFO msg="Watching task results" labelSelector=!workflows.argoproj.io/controller-instanceid,workflows.argoproj.io/workflow
+time=2026-11-24T20:06:20.825Z level=INFO msg=Plugins component=config_map_informer executorPlugins=false
+time=2026-11-24T20:06:20.825Z level=INFO msg="Sync manager ttl" syncLimitCacheTTL=0s component=lock_manager
+time=2026-11-24T20:06:20.825Z level=INFO msg="Sync manager initialized" component=lock_manager dbConfigured=false
+time=2026-11-24T20:06:20.996Z level=INFO msg="Sync manager initialized successfully" component=lock_manager
+time=2026-11-24T20:06:21.001Z level=WARN msg="Controller doesn't have RBAC access for ClusterWorkflowTemplates"
+time=2026-11-24T20:06:22.302Z level=INFO msg="Persistence disabled - so archived workflow GC disabled - you must restart the controller if you enable this" component=archived_wf_garbage_collector
+time=2026-11-24T20:06:22.302Z level=INFO msg="Performing periodic GC" periodicity=5m0s component=wf_garbage_collector
+time=2026-11-24T20:06:22.302Z level=INFO msg="Starting CronWorkflow controller" component=cron instanceID=""
+time=2026-11-24T20:06:22.302Z level=INFO msg="Starting workflow garbage collector controller" component=gc_controller workers=4
+time=2026-11-24T20:06:22.302Z level=INFO msg="Started workflow garbage collection" component=gc_controller
+time=2026-11-24T20:06:22.302Z level=INFO msg="Warning: the sharedIndexInformer has started, run more than once is not allowed"
+time=2026-11-24T20:06:50.695Z level=INFO msg="Processing workflow" namespace=builds workflow=sonde-0 component=workflow_worker phase="" resourceVersion=688
+time=2026-11-24T20:06:50.726Z level=INFO msg="resolved artifact repository" artifactRepositoryRef=default-artifact-repository component=workflow_worker namespace=builds workflow=sonde-0
+time=2026-11-24T20:06:50.726Z level=INFO msg="Task-result reconciliation" component=workflow_worker namespace=builds workflow=sonde-0 numObjs=0
+time=2026-11-24T20:06:50.726Z level=INFO msg="updated phase" namespace=builds workflow=sonde-0 fromPhase="" toPhase=Running component=workflow_worker
+time=2026-11-24T20:06:50.727Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning message="Workflow Running" component=workflow_worker object.name=sonde-0 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:06:50.727Z level=INFO msg="creating pvc" namespace=builds workflow=sonde-0 component=workflow_worker pvcName=sonde-0-travail
+time=2026-11-24T20:06:50.735Z level=INFO msg="node initialized" component=workflow_worker namespace=builds workflow=sonde-0 node=sonde-0 phase=Running message=""
+time=2026-11-24T20:06:50.735Z level=INFO msg="All of node dependencies completed" namespace=builds workflow=sonde-0 component=workflow_worker nodeName=sonde-0.preparer dependencies=[]
+time=2026-11-24T20:06:50.735Z level=INFO msg="node initialized" component=workflow_worker namespace=builds workflow=sonde-0 node=sonde-0-1329410878 phase=Pending message=""
+time=2026-11-24T20:06:50.751Z level=INFO msg="Created pod" workflow=sonde-0 nodeName=sonde-0.preparer nodeID=sonde-0-1329410878 podName=sonde-0-preparer-1329410878 component=workflow_worker namespace=builds
+time=2026-11-24T20:06:50.751Z level=INFO msg="TaskSet Reconciliation" namespace=builds workflow=sonde-0 component=workflow_worker
+time=2026-11-24T20:06:50.751Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=sonde-0
+time=2026-11-24T20:06:50.764Z level=INFO msg="Workflow update successful" phase=Running workflow=sonde-0 component=workflow_worker namespace=builds resourceVersion=695
+time=2026-11-24T20:06:50.764Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node sonde-0" object.name=sonde-0 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:07:00.752Z level=INFO msg="Processing workflow" component=workflow_worker workflow=sonde-0 namespace=builds resourceVersion=695 phase=Running
+time=2026-11-24T20:07:00.754Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=sonde-0 namespace=builds numObjs=1
+time=2026-11-24T20:07:00.755Z level=INFO msg="All of node dependencies completed" workflow=sonde-0 namespace=builds dependencies=[preparer] nodeName=sonde-0.construire component=workflow_worker
+time=2026-11-24T20:07:00.755Z level=INFO msg="node initialized" component=workflow_worker workflow=sonde-0 namespace=builds node=sonde-0-3459305809 phase=Pending message=""
+time=2026-11-24T20:07:00.767Z level=INFO msg="Created pod" nodeName=sonde-0.construire nodeID=sonde-0-3459305809 podName=sonde-0-construire-3459305809 component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:00.767Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:00.767Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:00.781Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=sonde-0 namespace=builds resourceVersion=752 phase=Running
+time=2026-11-24T20:07:00.781Z level=INFO msg="Event occurred" object.name=sonde-0 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node sonde-0.preparer"
+time=2026-11-24T20:07:00.781Z level=INFO msg="Event occurred" component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node sonde-0.preparer" object.name=sonde-0 object.namespace=builds
+time=2026-11-24T20:07:00.786Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/sonde-0-preparer-1329410878/labelPodCompleted action=labelPodCompleted namespace=builds podName=sonde-0-preparer-1329410878
+time=2026-11-24T20:07:10.768Z level=INFO msg="Processing workflow" phase=Running resourceVersion=752 component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:10.770Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=sonde-0 namespace=builds numObjs=2
+time=2026-11-24T20:07:10.770Z level=INFO msg="All of node dependencies completed" namespace=builds nodeName=sonde-0.publier dependencies=[construire] component=workflow_worker workflow=sonde-0
+time=2026-11-24T20:07:10.770Z level=INFO msg="node initialized" namespace=builds component=workflow_worker workflow=sonde-0 node=sonde-0-2520407092 phase=Pending message=""
+time=2026-11-24T20:07:10.781Z level=INFO msg="Created pod" component=workflow_worker workflow=sonde-0 nodeName=sonde-0.publier nodeID=sonde-0-2520407092 podName=sonde-0-publier-2520407092 namespace=builds
+time=2026-11-24T20:07:10.781Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:10.781Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:10.792Z level=INFO msg="Workflow update successful" phase=Running component=workflow_worker workflow=sonde-0 namespace=builds resourceVersion=791
+time=2026-11-24T20:07:10.792Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeRunning component=workflow_worker message="Running node sonde-0.construire" object.name=sonde-0 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:07:10.792Z level=INFO msg="Event occurred" message="Succeeded node sonde-0.construire" object.name=sonde-0 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T20:07:10.798Z level=INFO msg="cleaning up pod" key=builds/sonde-0-construire-3459305809/labelPodCompleted action=labelPodCompleted namespace=builds podName=sonde-0-construire-3459305809 component=pod_controller
+time=2026-11-24T20:07:20.781Z level=INFO msg="Processing workflow" phase=Running resourceVersion=791 component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:20.783Z level=INFO msg="Task-result reconciliation" component=workflow_worker numObjs=3 workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:20.783Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=sonde-0 namespace=builds nodeID=sonde-0 outbound=[sonde-0-2520407092]
+time=2026-11-24T20:07:20.783Z level=INFO msg="node phase changed" toPhase=Succeeded node=sonde-0 fromPhase=Running component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:20.783Z level=INFO msg="node finished" namespace=builds node=sonde-0 finishedAt=2026-11-24T20:07:20.783439282Z component=workflow_worker workflow=sonde-0
+time=2026-11-24T20:07:20.783Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:20.783Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:20.783Z level=INFO msg="updated phase" namespace=builds fromPhase=Running toPhase=Succeeded component=workflow_worker workflow=sonde-0
+time=2026-11-24T20:07:20.783Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=sonde-0 namespace=builds
+time=2026-11-24T20:07:20.783Z level=INFO msg="deleting pvc" component=workflow_worker workflow=sonde-0 namespace=builds pvcName=sonde-0-travail
+time=2026-11-24T20:07:20.783Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowSucceeded message="Workflow completed" object.name=sonde-0 object.namespace=builds fieldPath=""
+time=2026-11-24T20:07:20.791Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=sonde-0 namespace=builds claimName=sonde-0-travail
+time=2026-11-24T20:07:20.796Z level=INFO msg="deleted pvc" namespace=builds component=workflow_worker workflow=sonde-0 total=1 deleted=1
+time=2026-11-24T20:07:20.808Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=sonde-0 namespace=builds resourceVersion=832 phase=Succeeded
+time=2026-11-24T20:07:20.808Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeSucceeded message="Succeeded node sonde-0" object.name=sonde-0 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:07:20.808Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeRunning message="Running node sonde-0.publier" object.name=sonde-0 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker
+time=2026-11-24T20:07:20.808Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node sonde-0.publier" object.name=sonde-0 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:07:20.809Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Succeeded workflow=builds/sonde-0 addAfter=24h0m0s
+time=2026-11-24T20:07:20.833Z level=INFO msg="cleaning up pod" action=labelPodCompleted component=pod_controller namespace=builds podName=sonde-0-publier-2520407092 key=builds/sonde-0-publier-2520407092/labelPodCompleted
+time=2026-11-24T20:07:26.947Z level=INFO msg="Processing workflow" component=workflow_worker workflow=integre-1 namespace=builds phase="" resourceVersion=863
+time=2026-11-24T20:07:26.961Z level=INFO msg="resolved artifact repository" component=workflow_worker workflow=integre-1 artifactRepositoryRef=default-artifact-repository namespace=builds
+time=2026-11-24T20:07:26.961Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=integre-1 namespace=builds numObjs=0
+time=2026-11-24T20:07:26.961Z level=INFO msg="updated phase" component=workflow_worker workflow=integre-1 namespace=builds fromPhase="" toPhase=Running
+time=2026-11-24T20:07:26.961Z level=INFO msg="creating pvc" namespace=builds pvcName=integre-1-travail component=workflow_worker workflow=integre-1
+time=2026-11-24T20:07:26.961Z level=INFO msg="Event occurred" reason=WorkflowRunning component=workflow_worker message="Workflow Running" object.name=integre-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:07:26.973Z level=INFO msg="node initialized" node=integre-1 phase=Running component=workflow_worker workflow=integre-1 namespace=builds message=""
+time=2026-11-24T20:07:26.973Z level=INFO msg="All of node dependencies completed" dependencies=[] component=workflow_worker workflow=integre-1 namespace=builds nodeName=integre-1.preparer
+time=2026-11-24T20:07:26.973Z level=INFO msg="node initialized" message="" component=workflow_worker workflow=integre-1 namespace=builds node=integre-1-1311640150 phase=Pending
+time=2026-11-24T20:07:26.983Z level=INFO msg="Created pod" component=workflow_worker nodeName=integre-1.preparer nodeID=integre-1-1311640150 workflow=integre-1 namespace=builds podName=integre-1-preparer-1311640150
+time=2026-11-24T20:07:26.983Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:26.983Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:26.994Z level=INFO msg="Workflow update successful" resourceVersion=869 phase=Running component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:26.994Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node integre-1" object.name=integre-1 object.namespace=builds fieldPath="" component=workflow_worker
+time=2026-11-24T20:07:36.983Z level=INFO msg="Processing workflow" component=workflow_worker workflow=integre-1 namespace=builds phase=Running resourceVersion=869
+time=2026-11-24T20:07:36.984Z level=INFO msg="Task-result reconciliation" namespace=builds numObjs=1 component=workflow_worker workflow=integre-1
+time=2026-11-24T20:07:36.984Z level=INFO msg="All of node dependencies completed" nodeName=integre-1.construire dependencies=[preparer] component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:36.984Z level=INFO msg="node initialized" node=integre-1-3822102809 phase=Pending message="" component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:36.995Z level=INFO msg="Created pod" nodeName=integre-1.construire nodeID=integre-1-3822102809 namespace=builds component=workflow_worker workflow=integre-1 podName=integre-1-construire-3822102809
+time=2026-11-24T20:07:36.995Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:36.995Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=integre-1
+time=2026-11-24T20:07:37.006Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=integre-1 namespace=builds resourceVersion=926 phase=Running
+time=2026-11-24T20:07:37.006Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node integre-1.preparer" object.name=integre-1 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:07:37.006Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node integre-1.preparer" object.name=integre-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:07:37.012Z level=INFO msg="cleaning up pod" action=labelPodCompleted component=pod_controller namespace=builds podName=integre-1-preparer-1311640150 key=builds/integre-1-preparer-1311640150/labelPodCompleted
+time=2026-11-24T20:07:46.996Z level=INFO msg="Processing workflow" workflow=integre-1 namespace=builds phase=Running resourceVersion=926 component=workflow_worker
+time=2026-11-24T20:07:46.999Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=integre-1 namespace=builds numObjs=2
+time=2026-11-24T20:07:46.999Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=integre-1 namespace=builds nodeName=integre-1.publier dependencies=[construire]
+time=2026-11-24T20:07:46.999Z level=INFO msg="node initialized" component=workflow_worker workflow=integre-1 namespace=builds node=integre-1-202825884 phase=Pending message=""
+time=2026-11-24T20:07:47.012Z level=INFO msg="Created pod" nodeName=integre-1.publier nodeID=integre-1-202825884 podName=integre-1-publier-202825884 component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:47.012Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:47.012Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:47.024Z level=INFO msg="Workflow update successful" phase=Running component=workflow_worker workflow=integre-1 namespace=builds resourceVersion=966
+time=2026-11-24T20:07:47.024Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning component=workflow_worker message="Running node integre-1.construire" object.name=integre-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:07:47.024Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node integre-1.construire" component=workflow_worker object.name=integre-1 object.namespace=builds
+time=2026-11-24T20:07:47.029Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/integre-1-construire-3822102809/labelPodCompleted action=labelPodCompleted namespace=builds podName=integre-1-construire-3822102809
+time=2026-11-24T20:07:57.013Z level=INFO msg="Processing workflow" component=workflow_worker workflow=integre-1 namespace=builds resourceVersion=966 phase=Running
+time=2026-11-24T20:07:57.014Z level=INFO msg="Task-result reconciliation" workflow=integre-1 namespace=builds numObjs=3 component=workflow_worker
+time=2026-11-24T20:07:57.014Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=integre-1 namespace=builds nodeID=integre-1 outbound=[integre-1-202825884]
+time=2026-11-24T20:07:57.014Z level=INFO msg="node phase changed" component=workflow_worker workflow=integre-1 namespace=builds node=integre-1 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:07:57.014Z level=INFO msg="node finished" component=workflow_worker workflow=integre-1 namespace=builds node=integre-1 finishedAt=2026-11-24T20:07:57.01484286Z
+time=2026-11-24T20:07:57.014Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:57.014Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:57.014Z level=INFO msg="updated phase" workflow=integre-1 namespace=builds fromPhase=Running toPhase=Succeeded component=workflow_worker
+time=2026-11-24T20:07:57.014Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=integre-1 namespace=builds
+time=2026-11-24T20:07:57.014Z level=INFO msg="deleting pvc" workflow=integre-1 namespace=builds pvcName=integre-1-travail component=workflow_worker
+time=2026-11-24T20:07:57.014Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded message="Workflow completed" component=workflow_worker object.name=integre-1 object.namespace=builds
+time=2026-11-24T20:07:57.022Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=integre-1 namespace=builds claimName=integre-1-travail
+time=2026-11-24T20:07:57.028Z level=INFO msg="deleted pvc" component=workflow_worker workflow=integre-1 namespace=builds total=1 deleted=1
+time=2026-11-24T20:07:57.039Z level=INFO msg="Workflow update successful" workflow=integre-1 namespace=builds resourceVersion=1007 phase=Succeeded component=workflow_worker
+time=2026-11-24T20:07:57.039Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node integre-1.publier" component=workflow_worker object.name=integre-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:07:57.039Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node integre-1.publier" object.name=integre-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:07:57.039Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node integre-1" object.name=integre-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow
+time=2026-11-24T20:07:57.040Z level=INFO msg="Queueing workflow for delete due to TTL" workflow=builds/integre-1 addAfter=24h0m0s component=gc_controller phase=Succeeded
+time=2026-11-24T20:07:57.072Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/integre-1-publier-202825884/labelPodCompleted action=labelPodCompleted namespace=builds podName=integre-1-publier-202825884
+time=2026-11-24T20:08:02.312Z level=INFO msg="Processing workflow" namespace=builds component=workflow_worker workflow=sonde-1 phase="" resourceVersion=1034
+time=2026-11-24T20:08:02.331Z level=INFO msg="resolved artifact repository" component=workflow_worker workflow=sonde-1 namespace=builds artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:08:02.331Z level=INFO msg="Task-result reconciliation" namespace=builds component=workflow_worker workflow=sonde-1 numObjs=0
+time=2026-11-24T20:08:02.331Z level=INFO msg="updated phase" workflow=sonde-1 namespace=builds fromPhase="" toPhase=Running component=workflow_worker
+time=2026-11-24T20:08:02.331Z level=INFO msg="Event occurred" message="Workflow Running" component=workflow_worker object.name=sonde-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning
+time=2026-11-24T20:08:02.332Z level=INFO msg="creating pvc" workflow=sonde-1 namespace=builds component=workflow_worker pvcName=sonde-1-travail
+time=2026-11-24T20:08:02.339Z level=INFO msg="node initialized" phase=Running message="" workflow=sonde-1 namespace=builds component=workflow_worker node=sonde-1
+time=2026-11-24T20:08:02.339Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=sonde-1 namespace=builds nodeName=sonde-1.preparer dependencies=[]
+time=2026-11-24T20:08:02.339Z level=INFO msg="node initialized" message="" component=workflow_worker workflow=sonde-1 namespace=builds node=sonde-1-3342940799 phase=Pending
+time=2026-11-24T20:08:02.359Z level=INFO msg="Created pod" nodeID=sonde-1-3342940799 podName=sonde-1-preparer-3342940799 namespace=builds component=workflow_worker workflow=sonde-1 nodeName=sonde-1.preparer
+time=2026-11-24T20:08:02.359Z level=INFO msg="TaskSet Reconciliation" workflow=sonde-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:08:02.359Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:02.372Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=sonde-1 namespace=builds resourceVersion=1040 phase=Running
+time=2026-11-24T20:08:02.372Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node sonde-1" component=workflow_worker object.name=sonde-1 object.namespace=builds
+time=2026-11-24T20:08:12.360Z level=INFO msg="Processing workflow" component=workflow_worker workflow=sonde-1 namespace=builds phase=Running resourceVersion=1040
+time=2026-11-24T20:08:12.362Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=sonde-1 namespace=builds numObjs=1
+time=2026-11-24T20:08:12.362Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=sonde-1 namespace=builds nodeName=sonde-1.construire dependencies=[preparer]
+time=2026-11-24T20:08:12.362Z level=INFO msg="node initialized" message="" component=workflow_worker workflow=sonde-1 namespace=builds node=sonde-1-1424595944 phase=Pending
+time=2026-11-24T20:08:12.372Z level=INFO msg="Created pod" podName=sonde-1-construire-1424595944 workflow=sonde-1 namespace=builds nodeName=sonde-1.construire nodeID=sonde-1-1424595944 component=workflow_worker
+time=2026-11-24T20:08:12.372Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:12.372Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:12.382Z level=INFO msg="Workflow update successful" namespace=builds resourceVersion=1097 phase=Running component=workflow_worker workflow=sonde-1
+time=2026-11-24T20:08:12.382Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node sonde-1.preparer" object.name=sonde-1 object.namespace=builds fieldPath="" component=workflow_worker
+time=2026-11-24T20:08:12.382Z level=INFO msg="Event occurred" message="Succeeded node sonde-1.preparer" component=workflow_worker object.name=sonde-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T20:08:12.387Z level=INFO msg="cleaning up pod" component=pod_controller podName=sonde-1-preparer-3342940799 key=builds/sonde-1-preparer-3342940799/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:08:22.373Z level=INFO msg="Processing workflow" resourceVersion=1097 component=workflow_worker workflow=sonde-1 namespace=builds phase=Running
+time=2026-11-24T20:08:22.374Z level=INFO msg="Task-result reconciliation" numObjs=2 namespace=builds component=workflow_worker workflow=sonde-1
+time=2026-11-24T20:08:22.375Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:22.375Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:22.393Z level=INFO msg="Workflow update successful" resourceVersion=1131 phase=Running component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:22.393Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node sonde-1.construire" object.name=sonde-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:08:32.395Z level=INFO msg="Processing workflow" component=workflow_worker workflow=sonde-1 namespace=builds resourceVersion=1131 phase=Running
+time=2026-11-24T20:08:32.397Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=sonde-1 namespace=builds numObjs=2
+time=2026-11-24T20:08:32.397Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:32.397Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:45.430Z level=INFO msg="Processing workflow" phase=Running resourceVersion=1131 component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:45.431Z level=INFO msg="Task-result reconciliation" numObjs=2 component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:45.431Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=sonde-1 namespace=builds nodeName=sonde-1.publier dependencies=[construire]
+time=2026-11-24T20:08:45.431Z level=INFO msg="node initialized" component=workflow_worker workflow=sonde-1 namespace=builds node=sonde-1-550697083 phase=Pending message=""
+time=2026-11-24T20:08:45.449Z level=INFO msg="Created pod" nodeID=sonde-1-550697083 namespace=builds component=workflow_worker workflow=sonde-1 podName=sonde-1-publier-550697083 nodeName=sonde-1.publier
+time=2026-11-24T20:08:45.450Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:45.450Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=sonde-1 namespace=builds
+time=2026-11-24T20:08:45.462Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=sonde-1 namespace=builds resourceVersion=1173 phase=Running
+time=2026-11-24T20:08:45.462Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded message="Succeeded node sonde-1.construire" component=workflow_worker object.name=sonde-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:08:45.467Z level=INFO msg="cleaning up pod" key=builds/sonde-1-construire-1424595944/labelPodCompleted action=labelPodCompleted namespace=builds component=pod_controller podName=sonde-1-construire-1424595944
+time=2026-11-24T20:08:55.450Z level=INFO msg="Processing workflow" namespace=builds workflow=sonde-1 component=workflow_worker phase=Running resourceVersion=1173
+time=2026-11-24T20:08:55.451Z level=INFO msg="Task-result reconciliation" component=workflow_worker namespace=builds workflow=sonde-1 numObjs=3
+time=2026-11-24T20:08:55.452Z level=INFO msg="Outbound nodes set" workflow=sonde-1 component=workflow_worker nodeID=sonde-1 outbound=[sonde-1-550697083] namespace=builds
+time=2026-11-24T20:08:55.452Z level=INFO msg="node phase changed" fromPhase=Running toPhase=Succeeded component=workflow_worker namespace=builds workflow=sonde-1 node=sonde-1
+time=2026-11-24T20:08:55.452Z level=INFO msg="node finished" component=workflow_worker node=sonde-1 finishedAt=2026-11-24T20:08:55.452187535Z namespace=builds workflow=sonde-1
+time=2026-11-24T20:08:55.452Z level=INFO msg="TaskSet Reconciliation" namespace=builds workflow=sonde-1 component=workflow_worker
+time=2026-11-24T20:08:55.452Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=sonde-1
+time=2026-11-24T20:08:55.452Z level=INFO msg="updated phase" workflow=sonde-1 fromPhase=Running toPhase=Succeeded component=workflow_worker namespace=builds
+time=2026-11-24T20:08:55.452Z level=INFO msg="Marking workflow completed" component=workflow_worker namespace=builds workflow=sonde-1
+time=2026-11-24T20:08:55.452Z level=INFO msg="deleting pvc" component=workflow_worker namespace=builds workflow=sonde-1 pvcName=sonde-1-travail
+time=2026-11-24T20:08:55.452Z level=INFO msg="Event occurred" message="Workflow completed" object.name=sonde-1 object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded
+time=2026-11-24T20:08:55.460Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" namespace=builds workflow=sonde-1 component=workflow_worker claimName=sonde-1-travail
+time=2026-11-24T20:08:55.469Z level=INFO msg="deleted pvc" workflow=sonde-1 deleted=1 total=1 component=workflow_worker namespace=builds
+time=2026-11-24T20:08:55.479Z level=INFO msg="Workflow update successful" workflow=sonde-1 component=workflow_worker namespace=builds resourceVersion=1214 phase=Succeeded
+time=2026-11-24T20:08:55.479Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeSucceeded message="Succeeded node sonde-1" object.name=sonde-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:08:55.479Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node sonde-1.publier" object.name=sonde-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:08:55.479Z level=INFO msg="Event occurred" component=workflow_worker type=Normal reason=WorkflowNodeSucceeded message="Succeeded node sonde-1.publier" object.name=sonde-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:08:55.480Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Succeeded workflow=builds/sonde-1 addAfter=24h0m0s
+time=2026-11-24T20:08:55.503Z level=INFO msg="cleaning up pod" key=builds/sonde-1-publier-550697083/labelPodCompleted action=labelPodCompleted namespace=builds podName=sonde-1-publier-550697083 component=pod_controller
+time=2026-11-24T20:09:02.703Z level=INFO msg="Processing workflow" workflow=long-1 namespace=builds component=workflow_worker resourceVersion=1243 phase=""
+time=2026-11-24T20:09:02.717Z level=INFO msg="resolved artifact repository" component=workflow_worker workflow=long-1 namespace=builds artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:09:02.717Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-1 namespace=builds numObjs=0
+time=2026-11-24T20:09:02.717Z level=INFO msg="updated phase" toPhase=Running fromPhase="" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:02.717Z level=INFO msg="creating pvc" component=workflow_worker workflow=long-1 namespace=builds pvcName=long-1-travail
+time=2026-11-24T20:09:02.717Z level=INFO msg="Event occurred" message="Workflow Running" object.name=long-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowRunning
+time=2026-11-24T20:09:02.721Z level=INFO msg="node initialized" component=workflow_worker workflow=long-1 namespace=builds phase=Running message="" node=long-1
+time=2026-11-24T20:09:02.721Z level=INFO msg="All of node dependencies completed" nodeName=long-1.preparer dependencies=[] component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:02.721Z level=INFO msg="node initialized" phase=Pending message="" component=workflow_worker workflow=long-1 namespace=builds node=long-1-3661543954
+time=2026-11-24T20:09:02.733Z level=INFO msg="Created pod" component=workflow_worker nodeName=long-1.preparer nodeID=long-1-3661543954 workflow=long-1 namespace=builds podName=long-1-preparer-3661543954
+time=2026-11-24T20:09:02.733Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:02.733Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:02.745Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-1 namespace=builds resourceVersion=1250 phase=Running
+time=2026-11-24T20:09:02.746Z level=INFO msg="Event occurred" component=workflow_worker object.name=long-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-1"
+time=2026-11-24T20:09:03.097Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-2 namespace=builds phase="" resourceVersion=1258
+time=2026-11-24T20:09:03.110Z level=INFO msg="resolved artifact repository" component=workflow_worker workflow=long-2 namespace=builds artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:09:03.110Z level=INFO msg="Task-result reconciliation" workflow=long-2 namespace=builds component=workflow_worker numObjs=0
+time=2026-11-24T20:09:03.110Z level=INFO msg="updated phase" workflow=long-2 namespace=builds component=workflow_worker fromPhase="" toPhase=Running
+time=2026-11-24T20:09:03.110Z level=INFO msg="creating pvc" component=workflow_worker workflow=long-2 namespace=builds pvcName=long-2-travail
+time=2026-11-24T20:09:03.110Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning component=workflow_worker message="Workflow Running" object.name=long-2 object.namespace=builds fieldPath=""
+time=2026-11-24T20:09:03.116Z level=INFO msg="node initialized" message="" node=long-2 component=workflow_worker workflow=long-2 namespace=builds phase=Running
+time=2026-11-24T20:09:03.116Z level=INFO msg="All of node dependencies completed" nodeName=long-2.preparer component=workflow_worker workflow=long-2 namespace=builds dependencies=[]
+time=2026-11-24T20:09:03.117Z level=INFO msg="node initialized" workflow=long-2 namespace=builds node=long-2-3608074209 phase=Pending message="" component=workflow_worker
+time=2026-11-24T20:09:03.128Z level=INFO msg="Created pod" nodeID=long-2-3608074209 podName=long-2-preparer-3608074209 component=workflow_worker workflow=long-2 namespace=builds nodeName=long-2.preparer
+time=2026-11-24T20:09:03.129Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=long-2
+time=2026-11-24T20:09:03.129Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:09:03.140Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-2 namespace=builds resourceVersion=1263 phase=Running
+time=2026-11-24T20:09:03.140Z level=INFO msg="Event occurred" message="Running node long-2" object.name=long-2 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning
+time=2026-11-24T20:09:12.734Z level=INFO msg="Processing workflow" namespace=builds component=workflow_worker workflow=long-1 phase=Running resourceVersion=1250
+time=2026-11-24T20:09:12.735Z level=INFO msg="Task-result reconciliation" namespace=builds component=workflow_worker workflow=long-1 numObjs=1
+time=2026-11-24T20:09:12.742Z level=INFO msg="All of node dependencies completed" dependencies=[preparer] component=workflow_worker workflow=long-1 namespace=builds nodeName=long-1.construire
+time=2026-11-24T20:09:12.742Z level=INFO msg="node initialized" workflow=long-1 namespace=builds node=long-1-1071866045 phase=Pending message="" component=workflow_worker
+time=2026-11-24T20:09:12.752Z level=INFO msg="Created pod" nodeName=long-1.construire workflow=long-1 namespace=builds component=workflow_worker nodeID=long-1-1071866045 podName=long-1-construire-1071866045
+time=2026-11-24T20:09:12.752Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:12.752Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=long-1
+time=2026-11-24T20:09:12.762Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-1 namespace=builds phase=Running resourceVersion=1350
+time=2026-11-24T20:09:12.762Z level=INFO msg="Event occurred" object.name=long-1 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-1.preparer"
+time=2026-11-24T20:09:12.762Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-1.preparer" component=workflow_worker object.name=long-1 object.namespace=builds
+time=2026-11-24T20:09:12.767Z level=INFO msg="cleaning up pod" namespace=builds podName=long-1-preparer-3661543954 component=pod_controller key=builds/long-1-preparer-3661543954/labelPodCompleted action=labelPodCompleted
+time=2026-11-24T20:09:13.129Z level=INFO msg="Processing workflow" workflow=long-2 namespace=builds resourceVersion=1263 phase=Running component=workflow_worker
+time=2026-11-24T20:09:13.130Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-2 namespace=builds numObjs=1
+time=2026-11-24T20:09:13.130Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-2 namespace=builds nodeName=long-2.construire dependencies=[preparer]
+time=2026-11-24T20:09:13.131Z level=INFO msg="node initialized" node=long-2-728027494 namespace=builds component=workflow_worker workflow=long-2 phase=Pending message=""
+time=2026-11-24T20:09:13.142Z level=INFO msg="Created pod" namespace=builds nodeName=long-2.construire nodeID=long-2-728027494 podName=long-2-construire-728027494 component=workflow_worker workflow=long-2
+time=2026-11-24T20:09:13.142Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:09:13.142Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:09:13.153Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-2 namespace=builds resourceVersion=1359 phase=Running
+time=2026-11-24T20:09:13.153Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-2.preparer" object.name=long-2 object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker
+time=2026-11-24T20:09:13.153Z level=INFO msg="Event occurred" component=workflow_worker object.name=long-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-2.preparer"
+time=2026-11-24T20:09:13.158Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/long-2-preparer-3608074209/labelPodCompleted action=labelPodCompleted namespace=builds podName=long-2-preparer-3608074209
+time=2026-11-24T20:09:22.753Z level=INFO msg="Processing workflow" resourceVersion=1350 component=workflow_worker workflow=long-1 namespace=builds phase=Running
+time=2026-11-24T20:09:22.754Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-1 namespace=builds numObjs=2
+time=2026-11-24T20:09:22.755Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:22.755Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:22.765Z level=INFO msg="Workflow update successful" namespace=builds component=workflow_worker workflow=long-1 resourceVersion=1404 phase=Running
+time=2026-11-24T20:09:22.765Z level=INFO msg="Event occurred" component=workflow_worker reason=WorkflowNodeRunning message="Running node long-1.construire" object.name=long-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:09:23.142Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-2 namespace=builds phase=Running resourceVersion=1359
+time=2026-11-24T20:09:23.143Z level=INFO msg="Task-result reconciliation" numObjs=2 component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:09:23.144Z level=INFO msg="TaskSet Reconciliation" workflow=long-2 namespace=builds component=workflow_worker
+time=2026-11-24T20:09:23.144Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:09:23.155Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-2 namespace=builds resourceVersion=1406 phase=Running
+time=2026-11-24T20:09:23.155Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeRunning message="Running node long-2.construire" object.name=long-2 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:09:32.767Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-1 namespace=builds phase=Running resourceVersion=1404
+time=2026-11-24T20:09:32.768Z level=INFO msg="Task-result reconciliation" workflow=long-1 namespace=builds numObjs=2 component=workflow_worker
+time=2026-11-24T20:09:32.768Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:32.768Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:09:33.157Z level=INFO msg="Processing workflow" resourceVersion=1406 component=workflow_worker workflow=long-2 namespace=builds phase=Running
+time=2026-11-24T20:09:33.157Z level=INFO msg="Task-result reconciliation" workflow=long-2 namespace=builds numObjs=2 component=workflow_worker
+time=2026-11-24T20:09:33.158Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:09:33.158Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:10:25.660Z level=INFO msg="Processing workflow" namespace=builds phase=Running resourceVersion=1404 component=workflow_worker workflow=long-1
+time=2026-11-24T20:10:25.661Z level=INFO msg="Task-result reconciliation" workflow=long-1 namespace=builds numObjs=2 component=workflow_worker
+time=2026-11-24T20:10:25.661Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-1 namespace=builds nodeName=long-1.publier dependencies=[construire]
+time=2026-11-24T20:10:25.661Z level=INFO msg="node initialized" component=workflow_worker workflow=long-1 namespace=builds phase=Pending message="" node=long-1-1270716728
+time=2026-11-24T20:10:25.667Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-2 namespace=builds phase=Running resourceVersion=1406
+time=2026-11-24T20:10:25.668Z level=INFO msg="Task-result reconciliation" workflow=long-2 namespace=builds numObjs=2 component=workflow_worker
+time=2026-11-24T20:10:25.669Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-2 namespace=builds nodeName=long-2.publier dependencies=[construire]
+time=2026-11-24T20:10:25.669Z level=INFO msg="node initialized" namespace=builds message="" node=long-2-3875996525 phase=Pending component=workflow_worker workflow=long-2
+time=2026-11-24T20:10:25.671Z level=INFO msg="Created pod" podName=long-1-publier-1270716728 nodeName=long-1.publier nodeID=long-1-1270716728 workflow=long-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:10:25.671Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:10:25.671Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:10:25.681Z level=INFO msg="Created pod" nodeName=long-2.publier nodeID=long-2-3875996525 namespace=builds component=workflow_worker workflow=long-2 podName=long-2-publier-3875996525
+time=2026-11-24T20:10:25.681Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:10:25.681Z level=INFO msg=reconcileAgentPod workflow=long-2 namespace=builds component=workflow_worker
+time=2026-11-24T20:10:25.681Z level=INFO msg="Workflow update successful" phase=Running component=workflow_worker workflow=long-1 namespace=builds resourceVersion=1513
+time=2026-11-24T20:10:25.682Z level=INFO msg="Event occurred" object.name=long-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node long-1.construire"
+time=2026-11-24T20:10:25.687Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/long-1-construire-1071866045/labelPodCompleted action=labelPodCompleted namespace=builds podName=long-1-construire-1071866045
+time=2026-11-24T20:10:25.692Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-2 namespace=builds resourceVersion=1517 phase=Running
+time=2026-11-24T20:10:25.692Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded message="Succeeded node long-2.construire" object.name=long-2 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:10:25.698Z level=INFO msg="cleaning up pod" key=builds/long-2-construire-728027494/labelPodCompleted action=labelPodCompleted namespace=builds podName=long-2-construire-728027494 component=pod_controller
+time=2026-11-24T20:10:35.672Z level=INFO msg="Processing workflow" phase=Running resourceVersion=1513 component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:10:35.673Z level=INFO msg="Task-result reconciliation" numObjs=3 component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:10:35.673Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=long-1 namespace=builds nodeID=long-1 outbound=[long-1-1270716728]
+time=2026-11-24T20:10:35.673Z level=INFO msg="node phase changed" component=workflow_worker workflow=long-1 namespace=builds node=long-1 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:10:35.673Z level=INFO msg="node finished" node=long-1 finishedAt=2026-11-24T20:10:35.673916465Z component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:10:35.673Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:10:35.673Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=long-1
+time=2026-11-24T20:10:35.673Z level=INFO msg="updated phase" component=workflow_worker workflow=long-1 namespace=builds fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:10:35.673Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=long-1 namespace=builds
+time=2026-11-24T20:10:35.673Z level=INFO msg="deleting pvc" component=workflow_worker workflow=long-1 namespace=builds pvcName=long-1-travail
+time=2026-11-24T20:10:35.674Z level=INFO msg="Event occurred" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded message="Workflow completed" object.name=long-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:10:35.680Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" workflow=long-1 namespace=builds claimName=long-1-travail component=workflow_worker
+time=2026-11-24T20:10:35.681Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-2 namespace=builds resourceVersion=1517 phase=Running
+time=2026-11-24T20:10:35.682Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-2 namespace=builds numObjs=3
+time=2026-11-24T20:10:35.683Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=long-2 namespace=builds nodeID=long-2 outbound=[long-2-3875996525]
+time=2026-11-24T20:10:35.683Z level=INFO msg="node phase changed" workflow=long-2 namespace=builds component=workflow_worker fromPhase=Running toPhase=Succeeded node=long-2
+time=2026-11-24T20:10:35.683Z level=INFO msg="node finished" component=workflow_worker workflow=long-2 namespace=builds finishedAt=2026-11-24T20:10:35.68321621Z node=long-2
+time=2026-11-24T20:10:35.683Z level=INFO msg="TaskSet Reconciliation" workflow=long-2 namespace=builds component=workflow_worker
+time=2026-11-24T20:10:35.683Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:10:35.683Z level=INFO msg="updated phase" component=workflow_worker workflow=long-2 namespace=builds toPhase=Succeeded fromPhase=Running
+time=2026-11-24T20:10:35.683Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=long-2 namespace=builds
+time=2026-11-24T20:10:35.683Z level=INFO msg="deleting pvc" component=workflow_worker workflow=long-2 pvcName=long-2-travail namespace=builds
+time=2026-11-24T20:10:35.683Z level=INFO msg="Event occurred" message="Workflow completed" object.name=long-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowSucceeded
+time=2026-11-24T20:10:35.685Z level=INFO msg="deleted pvc" deleted=1 total=1 namespace=builds component=workflow_worker workflow=long-1
+time=2026-11-24T20:10:35.690Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" namespace=builds component=workflow_worker workflow=long-2 claimName=long-2-travail
+time=2026-11-24T20:10:35.696Z level=INFO msg="Workflow update successful" phase=Succeeded component=workflow_worker workflow=long-1 namespace=builds resourceVersion=1580
+time=2026-11-24T20:10:35.696Z level=INFO msg="Event occurred" component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-1" object.name=long-1 object.namespace=builds
+time=2026-11-24T20:10:35.696Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node long-1.publier" object.name=long-1 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:10:35.696Z level=INFO msg="Event occurred" object.name=long-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-1.publier"
+time=2026-11-24T20:10:35.697Z level=INFO msg="Queueing workflow for delete due to TTL" workflow=builds/long-1 addAfter=24h0m0s component=gc_controller phase=Succeeded
+time=2026-11-24T20:10:35.699Z level=INFO msg="deleted pvc" component=workflow_worker workflow=long-2 namespace=builds deleted=1 total=1
+time=2026-11-24T20:10:35.713Z level=INFO msg="Workflow update successful" namespace=builds resourceVersion=1586 phase=Succeeded component=workflow_worker workflow=long-2
+time=2026-11-24T20:10:35.713Z level=INFO msg="Event occurred" object.name=long-2 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-2.publier"
+time=2026-11-24T20:10:35.713Z level=INFO msg="Event occurred" message="Succeeded node long-2.publier" object.name=long-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded component=workflow_worker
+time=2026-11-24T20:10:35.713Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-2" component=workflow_worker object.name=long-2 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:10:35.714Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Succeeded workflow=builds/long-2 addAfter=24h0m0s
+time=2026-11-24T20:10:35.731Z level=INFO msg="cleaning up pod" action=labelPodCompleted namespace=builds podName=long-1-publier-1270716728 key=builds/long-1-publier-1270716728/labelPodCompleted component=pod_controller
+time=2026-11-24T20:10:35.738Z level=INFO msg="cleaning up pod" namespace=builds podName=long-2-publier-3875996525 key=builds/long-2-publier-3875996525/labelPodCompleted action=labelPodCompleted component=pod_controller
+time=2026-11-24T20:10:45.954Z level=INFO msg="Processing workflow" resourceVersion=1637 namespace=builds component=workflow_worker workflow=long-3 phase=""
+time=2026-11-24T20:10:45.966Z level=INFO msg="resolved artifact repository" workflow=long-3 namespace=builds component=workflow_worker artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:10:45.966Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-3 namespace=builds numObjs=0
+time=2026-11-24T20:10:45.966Z level=INFO msg="updated phase" component=workflow_worker workflow=long-3 namespace=builds toPhase=Running fromPhase=""
+time=2026-11-24T20:10:45.966Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning message="Workflow Running" object.name=long-3 object.namespace=builds
+time=2026-11-24T20:10:45.967Z level=INFO msg="creating pvc" component=workflow_worker workflow=long-3 namespace=builds pvcName=long-3-travail
+time=2026-11-24T20:10:45.970Z level=INFO msg="node initialized" component=workflow_worker workflow=long-3 namespace=builds node=long-3 phase=Running message=""
+time=2026-11-24T20:10:45.970Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-3 namespace=builds nodeName=long-3.preparer dependencies=[]
+time=2026-11-24T20:10:45.970Z level=INFO msg="node initialized" namespace=builds node=long-3-462633080 phase=Pending message="" component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:45.979Z level=INFO msg="Created pod" workflow=long-3 namespace=builds nodeName=long-3.preparer nodeID=long-3-462633080 component=workflow_worker podName=long-3-preparer-462633080
+time=2026-11-24T20:10:45.979Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:45.979Z level=INFO msg=reconcileAgentPod workflow=long-3 namespace=builds component=workflow_worker
+time=2026-11-24T20:10:45.992Z level=INFO msg="Workflow update successful" namespace=builds resourceVersion=1643 phase=Running component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:45.992Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-3" object.name=long-3 object.namespace=builds component=workflow_worker
+time=2026-11-24T20:10:46.325Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-4 namespace=builds resourceVersion=1653 phase=""
+time=2026-11-24T20:10:46.338Z level=INFO msg="resolved artifact repository" namespace=builds component=workflow_worker workflow=long-4 artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:10:46.338Z level=INFO msg="Task-result reconciliation" workflow=long-4 namespace=builds component=workflow_worker numObjs=0
+time=2026-11-24T20:10:46.338Z level=INFO msg="updated phase" workflow=long-4 namespace=builds fromPhase="" toPhase=Running component=workflow_worker
+time=2026-11-24T20:10:46.338Z level=INFO msg="Event occurred" reason=WorkflowRunning message="Workflow Running" component=workflow_worker object.name=long-4 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:10:46.338Z level=INFO msg="creating pvc" namespace=builds component=workflow_worker pvcName=long-4-travail workflow=long-4
+time=2026-11-24T20:10:46.343Z level=INFO msg="node initialized" namespace=builds node=long-4 phase=Running message="" component=workflow_worker workflow=long-4
+time=2026-11-24T20:10:46.343Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-4 namespace=builds nodeName=long-4.preparer dependencies=[]
+time=2026-11-24T20:10:46.344Z level=INFO msg="node initialized" component=workflow_worker workflow=long-4 namespace=builds message="" node=long-4-2393488975 phase=Pending
+time=2026-11-24T20:10:46.357Z level=INFO msg="Created pod" podName=long-4-preparer-2393488975 component=workflow_worker workflow=long-4 namespace=builds nodeName=long-4.preparer nodeID=long-4-2393488975
+time=2026-11-24T20:10:46.357Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:10:46.357Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:10:46.372Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-4 namespace=builds resourceVersion=1659 phase=Running
+time=2026-11-24T20:10:46.372Z level=INFO msg="Event occurred" message="Running node long-4" component=workflow_worker object.name=long-4 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning
+time=2026-11-24T20:10:55.980Z level=INFO msg="Processing workflow" namespace=builds component=workflow_worker workflow=long-3 phase=Running resourceVersion=1643
+time=2026-11-24T20:10:55.982Z level=INFO msg="Task-result reconciliation" namespace=builds numObjs=1 component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:55.982Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-3 dependencies=[preparer] nodeName=long-3.construire namespace=builds
+time=2026-11-24T20:10:55.982Z level=INFO msg="node initialized" namespace=builds message="" node=long-3-2877531623 phase=Pending component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:56.002Z level=INFO msg="Created pod" namespace=builds nodeName=long-3.construire nodeID=long-3-2877531623 podName=long-3-construire-2877531623 component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:56.002Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:56.002Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:10:56.012Z level=INFO msg="Workflow update successful" namespace=builds resourceVersion=1746 phase=Running component=workflow_worker workflow=long-3
+time=2026-11-24T20:10:56.012Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-3.preparer" object.name=long-3 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow
+time=2026-11-24T20:10:56.012Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeSucceeded message="Succeeded node long-3.preparer" object.name=long-3 object.namespace=builds fieldPath=""
+time=2026-11-24T20:10:56.018Z level=INFO msg="cleaning up pod" action=labelPodCompleted namespace=builds podName=long-3-preparer-462633080 component=pod_controller key=builds/long-3-preparer-462633080/labelPodCompleted
+time=2026-11-24T20:10:56.358Z level=INFO msg="Processing workflow" workflow=long-4 namespace=builds phase=Running resourceVersion=1659 component=workflow_worker
+time=2026-11-24T20:10:56.359Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-4 namespace=builds numObjs=1
+time=2026-11-24T20:10:56.359Z level=INFO msg="All of node dependencies completed" workflow=long-4 nodeName=long-4.construire dependencies=[preparer] namespace=builds component=workflow_worker
+time=2026-11-24T20:10:56.359Z level=INFO msg="node initialized" component=workflow_worker workflow=long-4 namespace=builds node=long-4-1535040760 phase=Pending message=""
+time=2026-11-24T20:10:56.371Z level=INFO msg="Created pod" nodeID=long-4-1535040760 component=workflow_worker workflow=long-4 namespace=builds nodeName=long-4.construire podName=long-4-construire-1535040760
+time=2026-11-24T20:10:56.371Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:10:56.371Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:10:56.380Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-4 namespace=builds phase=Running resourceVersion=1755
+time=2026-11-24T20:10:56.380Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-4.preparer" object.name=long-4 object.namespace=builds
+time=2026-11-24T20:10:56.380Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-4.preparer" object.name=long-4 object.namespace=builds fieldPath="" component=workflow_worker
+time=2026-11-24T20:10:56.386Z level=INFO msg="cleaning up pod" action=labelPodCompleted namespace=builds podName=long-4-preparer-2393488975 component=pod_controller key=builds/long-4-preparer-2393488975/labelPodCompleted
+time=2026-11-24T20:11:06.003Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-3 namespace=builds phase=Running resourceVersion=1746
+time=2026-11-24T20:11:06.005Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-3 namespace=builds numObjs=2
+time=2026-11-24T20:11:06.005Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=long-3
+time=2026-11-24T20:11:06.005Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:11:06.018Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-3 namespace=builds resourceVersion=1802 phase=Running
+time=2026-11-24T20:11:06.018Z level=INFO msg="Event occurred" component=workflow_worker object.name=long-3 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-3.construire"
+time=2026-11-24T20:11:06.372Z level=INFO msg="Processing workflow" phase=Running resourceVersion=1755 component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:11:06.373Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-4 namespace=builds numObjs=2
+time=2026-11-24T20:11:06.373Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:11:06.373Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:11:06.383Z level=INFO msg="Workflow update successful" component=workflow_worker resourceVersion=1805 phase=Running workflow=long-4 namespace=builds
+time=2026-11-24T20:11:06.383Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node long-4.construire" object.name=long-4 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal
+time=2026-11-24T20:11:16.019Z level=INFO msg="Processing workflow" workflow=long-3 phase=Running resourceVersion=1802 namespace=builds component=workflow_worker
+time=2026-11-24T20:11:16.020Z level=INFO msg="Task-result reconciliation" workflow=long-3 namespace=builds component=workflow_worker numObjs=2
+time=2026-11-24T20:11:16.021Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:11:16.021Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:11:16.385Z level=INFO msg="Processing workflow" resourceVersion=1805 namespace=builds component=workflow_worker workflow=long-4 phase=Running
+time=2026-11-24T20:11:16.386Z level=INFO msg="Task-result reconciliation" workflow=long-4 namespace=builds component=workflow_worker numObjs=2
+time=2026-11-24T20:11:16.386Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:11:16.386Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-4 namespace=builds
+time="2026-11-24T20:11:20.694Z" level=info msg="Alloc=11116 TotalAlloc=89694 Sys=38102 NumGC=18 Goroutines=201"
+time=2026-11-24T20:12:07.946Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-3 namespace=builds resourceVersion=1802 phase=Running
+time=2026-11-24T20:12:07.947Z level=INFO msg="Task-result reconciliation" numObjs=2 component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:12:07.948Z level=INFO msg="All of node dependencies completed" nodeName=long-3.publier dependencies=[construire] component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:12:07.948Z level=INFO msg="node initialized" phase=Pending message="" component=workflow_worker workflow=long-3 namespace=builds node=long-3-993631598
+time=2026-11-24T20:12:07.959Z level=INFO msg="Created pod" component=workflow_worker workflow=long-3 namespace=builds nodeID=long-3-993631598 nodeName=long-3.publier podName=long-3-publier-993631598
+time=2026-11-24T20:12:07.959Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:12:07.959Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-3 namespace=builds
+time=2026-11-24T20:12:07.970Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-3 namespace=builds resourceVersion=1910 phase=Running
+time=2026-11-24T20:12:07.970Z level=INFO msg="Event occurred" message="Succeeded node long-3.construire" object.name=long-3 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T20:12:07.975Z level=INFO msg="cleaning up pod" component=pod_controller podName=long-3-construire-2877531623 key=builds/long-3-construire-2877531623/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:12:08.976Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-4 namespace=builds phase=Running resourceVersion=1805
+time=2026-11-24T20:12:08.978Z level=INFO msg="Task-result reconciliation" namespace=builds numObjs=2 component=workflow_worker workflow=long-4
+time=2026-11-24T20:12:08.979Z level=INFO msg="All of node dependencies completed" nodeName=long-4.publier dependencies=[construire] component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:12:08.979Z level=INFO msg="node initialized" phase=Pending message="" node=long-4-3348117803 component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:12:08.989Z level=INFO msg="Created pod" nodeName=long-4.publier podName=long-4-publier-3348117803 nodeID=long-4-3348117803 component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:12:08.989Z level=INFO msg="TaskSet Reconciliation" workflow=long-4 namespace=builds component=workflow_worker
+time=2026-11-24T20:12:08.989Z level=INFO msg=reconcileAgentPod workflow=long-4 namespace=builds component=workflow_worker
+time=2026-11-24T20:12:09.000Z level=INFO msg="Workflow update successful" phase=Running namespace=builds component=workflow_worker workflow=long-4 resourceVersion=1922
+time=2026-11-24T20:12:09.000Z level=INFO msg="Event occurred" message="Succeeded node long-4.construire" component=workflow_worker object.name=long-4 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T20:12:09.006Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/long-4-construire-1535040760/labelPodCompleted action=labelPodCompleted namespace=builds podName=long-4-construire-1535040760
+time=2026-11-24T20:12:17.960Z level=INFO msg="Processing workflow" component=workflow_worker namespace=builds workflow=long-3 phase=Running resourceVersion=1910
+time=2026-11-24T20:12:17.961Z level=INFO msg="Task-result reconciliation" workflow=long-3 component=workflow_worker namespace=builds numObjs=3
+time=2026-11-24T20:12:17.961Z level=INFO msg="Outbound nodes set" component=workflow_worker nodeID=long-3 outbound=[long-3-993631598] namespace=builds workflow=long-3
+time=2026-11-24T20:12:17.961Z level=INFO msg="node phase changed" node=long-3 component=workflow_worker namespace=builds workflow=long-3 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:12:17.961Z level=INFO msg="node finished" component=workflow_worker namespace=builds workflow=long-3 node=long-3 finishedAt=2026-11-24T20:12:17.96190805Z
+time=2026-11-24T20:12:17.961Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker namespace=builds workflow=long-3
+time=2026-11-24T20:12:17.961Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=long-3
+time=2026-11-24T20:12:17.961Z level=INFO msg="updated phase" component=workflow_worker namespace=builds workflow=long-3 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:12:17.961Z level=INFO msg="Marking workflow completed" component=workflow_worker namespace=builds workflow=long-3
+time=2026-11-24T20:12:17.961Z level=INFO msg="deleting pvc" pvcName=long-3-travail workflow=long-3 component=workflow_worker namespace=builds
+time=2026-11-24T20:12:17.961Z level=INFO msg="Event occurred" message="Workflow completed" object.name=long-3 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded
+time=2026-11-24T20:12:17.968Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" namespace=builds claimName=long-3-travail workflow=long-3 component=workflow_worker
+time=2026-11-24T20:12:17.973Z level=INFO msg="deleted pvc" namespace=builds workflow=long-3 component=workflow_worker deleted=1 total=1
+time=2026-11-24T20:12:17.983Z level=INFO msg="Workflow update successful" component=workflow_worker namespace=builds workflow=long-3 resourceVersion=1974 phase=Succeeded
+time=2026-11-24T20:12:17.983Z level=INFO msg="Event occurred" component=workflow_worker object.name=long-3 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-3"
+time=2026-11-24T20:12:17.983Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node long-3.publier" object.name=long-3 object.namespace=builds fieldPath="" component=workflow_worker
+time=2026-11-24T20:12:17.983Z level=INFO msg="Event occurred" component=workflow_worker message="Succeeded node long-3.publier" object.name=long-3 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T20:12:17.984Z level=INFO msg="Queueing workflow for delete due to TTL" workflow=builds/long-3 addAfter=24h0m0s component=gc_controller phase=Succeeded
+time=2026-11-24T20:12:18.012Z level=INFO msg="cleaning up pod" podName=long-3-publier-993631598 key=builds/long-3-publier-993631598/labelPodCompleted action=labelPodCompleted namespace=builds component=pod_controller
+time=2026-11-24T20:12:18.990Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-4 namespace=builds phase=Running resourceVersion=1922
+time=2026-11-24T20:12:18.991Z level=INFO msg="Task-result reconciliation" namespace=builds numObjs=3 component=workflow_worker workflow=long-4
+time=2026-11-24T20:12:18.992Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=long-4 namespace=builds nodeID=long-4 outbound=[long-4-3348117803]
+time=2026-11-24T20:12:18.992Z level=INFO msg="node phase changed" namespace=builds component=workflow_worker workflow=long-4 toPhase=Succeeded node=long-4 fromPhase=Running
+time=2026-11-24T20:12:18.992Z level=INFO msg="node finished" component=workflow_worker workflow=long-4 namespace=builds node=long-4 finishedAt=2026-11-24T20:12:18.992275472Z
+time=2026-11-24T20:12:18.992Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:12:18.992Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:12:18.992Z level=INFO msg="updated phase" fromPhase=Running toPhase=Succeeded namespace=builds component=workflow_worker workflow=long-4
+time=2026-11-24T20:12:18.992Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=long-4 namespace=builds
+time=2026-11-24T20:12:18.992Z level=INFO msg="deleting pvc" component=workflow_worker workflow=long-4 namespace=builds pvcName=long-4-travail
+time=2026-11-24T20:12:18.992Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded component=workflow_worker message="Workflow completed" object.name=long-4 object.namespace=builds fieldPath=""
+time=2026-11-24T20:12:18.998Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=long-4 namespace=builds claimName=long-4-travail
+time=2026-11-24T20:12:19.003Z level=INFO msg="deleted pvc" workflow=long-4 namespace=builds total=1 deleted=1 component=workflow_worker
+time=2026-11-24T20:12:19.014Z level=INFO msg="Workflow update successful" phase=Succeeded namespace=builds component=workflow_worker workflow=long-4 resourceVersion=1993
+time=2026-11-24T20:12:19.014Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-4" component=workflow_worker object.name=long-4 object.namespace=builds fieldPath=""
+time=2026-11-24T20:12:19.014Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning message="Running node long-4.publier" object.name=long-4 object.namespace=builds
+time=2026-11-24T20:12:19.014Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-4.publier" object.name=long-4 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:12:19.014Z level=INFO msg="Queueing workflow for delete due to TTL" workflow=builds/long-4 component=gc_controller addAfter=23h59m59s phase=Succeeded
+time=2026-11-24T20:12:19.045Z level=INFO msg="cleaning up pod" namespace=builds podName=long-4-publier-3348117803 key=builds/long-4-publier-3348117803/labelPodCompleted component=pod_controller action=labelPodCompleted
+time=2026-11-24T20:12:40.917Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-5 namespace=builds phase="" resourceVersion=2050
+time=2026-11-24T20:12:40.929Z level=INFO msg="resolved artifact repository" workflow=long-5 namespace=builds artifactRepositoryRef=default-artifact-repository component=workflow_worker
+time=2026-11-24T20:12:40.929Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-5 numObjs=0 namespace=builds
+time=2026-11-24T20:12:40.929Z level=INFO msg="updated phase" fromPhase="" toPhase=Running workflow=long-5 namespace=builds component=workflow_worker
+time=2026-11-24T20:12:40.929Z level=INFO msg="Event occurred" component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning message="Workflow Running" object.name=long-5 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:12:40.929Z level=INFO msg="creating pvc" workflow=long-5 namespace=builds pvcName=long-5-travail component=workflow_worker
+time=2026-11-24T20:12:40.936Z level=INFO msg="node initialized" component=workflow_worker workflow=long-5 namespace=builds node=long-5 phase=Running message=""
+time=2026-11-24T20:12:40.936Z level=INFO msg="All of node dependencies completed" workflow=long-5 namespace=builds nodeName=long-5.preparer dependencies=[] component=workflow_worker
+time=2026-11-24T20:12:40.937Z level=INFO msg="node initialized" message="" component=workflow_worker workflow=long-5 namespace=builds node=long-5-1127866190 phase=Pending
+time=2026-11-24T20:12:40.946Z level=INFO msg="Created pod" podName=long-5-preparer-1127866190 nodeName=long-5.preparer nodeID=long-5-1127866190 workflow=long-5 namespace=builds component=workflow_worker
+time=2026-11-24T20:12:40.946Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:12:40.946Z level=INFO msg=reconcileAgentPod workflow=long-5 namespace=builds component=workflow_worker
+time=2026-11-24T20:12:40.957Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-5 namespace=builds phase=Running resourceVersion=2056
+time=2026-11-24T20:12:40.958Z level=INFO msg="Event occurred" object.name=long-5 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning message="Running node long-5"
+time=2026-11-24T20:12:41.269Z level=INFO msg="Processing workflow" namespace=builds component=workflow_worker workflow=long-6 phase="" resourceVersion=2064
+time=2026-11-24T20:12:41.281Z level=INFO msg="resolved artifact repository" component=workflow_worker workflow=long-6 namespace=builds artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:12:41.281Z level=INFO msg="Task-result reconciliation" namespace=builds component=workflow_worker workflow=long-6 numObjs=0
+time=2026-11-24T20:12:41.281Z level=INFO msg="updated phase" component=workflow_worker workflow=long-6 fromPhase="" toPhase=Running namespace=builds
+time=2026-11-24T20:12:41.282Z level=INFO msg="Event occurred" message="Workflow Running" component=workflow_worker object.name=long-6 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning
+time=2026-11-24T20:12:41.282Z level=INFO msg="creating pvc" component=workflow_worker workflow=long-6 namespace=builds pvcName=long-6-travail
+time=2026-11-24T20:12:41.291Z level=INFO msg="node initialized" namespace=builds component=workflow_worker workflow=long-6 node=long-6 phase=Running message=""
+time=2026-11-24T20:12:41.291Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-6 namespace=builds nodeName=long-6.preparer dependencies=[]
+time=2026-11-24T20:12:41.291Z level=INFO msg="node initialized" component=workflow_worker workflow=long-6 phase=Pending message="" node=long-6-1466008205 namespace=builds
+time=2026-11-24T20:12:41.306Z level=INFO msg="Created pod" podName=long-6-preparer-1466008205 nodeName=long-6.preparer component=workflow_worker workflow=long-6 namespace=builds nodeID=long-6-1466008205
+time=2026-11-24T20:12:41.306Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:12:41.307Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:12:41.329Z level=INFO msg="Workflow update successful" phase=Running component=workflow_worker workflow=long-6 namespace=builds resourceVersion=2070
+time=2026-11-24T20:12:41.329Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node long-6" object.name=long-6 object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:12:50.946Z level=INFO msg="Processing workflow" resourceVersion=2056 namespace=builds component=workflow_worker workflow=long-5 phase=Running
+time=2026-11-24T20:12:50.947Z level=INFO msg="Task-result reconciliation" workflow=long-5 namespace=builds numObjs=1 component=workflow_worker
+time=2026-11-24T20:12:50.948Z level=INFO msg="All of node dependencies completed" nodeName=long-5.construire dependencies=[preparer] component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:12:50.948Z level=INFO msg="node initialized" namespace=builds node=long-5-2311064417 phase=Pending message="" component=workflow_worker workflow=long-5
+time=2026-11-24T20:12:50.966Z level=INFO msg="Created pod" component=workflow_worker workflow=long-5 namespace=builds nodeName=long-5.construire podName=long-5-construire-2311064417 nodeID=long-5-2311064417
+time=2026-11-24T20:12:50.966Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:12:50.966Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=long-5
+time=2026-11-24T20:12:50.976Z level=INFO msg="Workflow update successful" workflow=long-5 namespace=builds resourceVersion=2158 phase=Running component=workflow_worker
+time=2026-11-24T20:12:50.976Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning message="Running node long-5.preparer" object.name=long-5 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:12:50.976Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded message="Succeeded node long-5.preparer" object.name=long-5 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal
+time=2026-11-24T20:12:50.982Z level=INFO msg="cleaning up pod" action=labelPodCompleted namespace=builds podName=long-5-preparer-1127866190 component=pod_controller key=builds/long-5-preparer-1127866190/labelPodCompleted
+time=2026-11-24T20:12:51.307Z level=INFO msg="Processing workflow" phase=Running resourceVersion=2070 component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:12:51.308Z level=INFO msg="Task-result reconciliation" workflow=long-6 namespace=builds numObjs=1 component=workflow_worker
+time=2026-11-24T20:12:51.309Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-6 namespace=builds nodeName=long-6.construire dependencies=[preparer]
+time=2026-11-24T20:12:51.309Z level=INFO msg="node initialized" component=workflow_worker workflow=long-6 namespace=builds node=long-6-3511480938 phase=Pending message=""
+time=2026-11-24T20:12:51.318Z level=INFO msg="Created pod" podName=long-6-construire-3511480938 namespace=builds nodeName=long-6.construire nodeID=long-6-3511480938 component=workflow_worker workflow=long-6
+time=2026-11-24T20:12:51.318Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:12:51.318Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:12:51.332Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-6 namespace=builds resourceVersion=2166 phase=Running
+time=2026-11-24T20:12:51.332Z level=INFO msg="Event occurred" object.name=long-6 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning component=workflow_worker message="Running node long-6.preparer"
+time=2026-11-24T20:12:51.332Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded message="Succeeded node long-6.preparer" object.name=long-6 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:12:51.337Z level=INFO msg="cleaning up pod" key=builds/long-6-preparer-1466008205/labelPodCompleted action=labelPodCompleted namespace=builds podName=long-6-preparer-1466008205 component=pod_controller
+time=2026-11-24T20:13:00.967Z level=INFO msg="Processing workflow" resourceVersion=2158 component=workflow_worker workflow=long-5 namespace=builds phase=Running
+time=2026-11-24T20:13:00.968Z level=INFO msg="Task-result reconciliation" numObjs=2 component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:13:00.969Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:13:00.969Z level=INFO msg=reconcileAgentPod workflow=long-5 namespace=builds component=workflow_worker
+time=2026-11-24T20:13:00.979Z level=INFO msg="Workflow update successful" namespace=builds component=workflow_worker resourceVersion=2213 phase=Running workflow=long-5
+time=2026-11-24T20:13:00.979Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning message="Running node long-5.construire" object.name=long-5 object.namespace=builds
+time=2026-11-24T20:13:01.319Z level=INFO msg="Processing workflow" resourceVersion=2166 component=workflow_worker workflow=long-6 namespace=builds phase=Running
+time=2026-11-24T20:13:01.319Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-6 namespace=builds numObjs=2
+time=2026-11-24T20:13:01.320Z level=INFO msg="TaskSet Reconciliation" workflow=long-6 namespace=builds component=workflow_worker
+time=2026-11-24T20:13:01.320Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:13:01.331Z level=INFO msg="Workflow update successful" workflow=long-6 namespace=builds component=workflow_worker resourceVersion=2215 phase=Running
+time=2026-11-24T20:13:01.331Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning message="Running node long-6.construire" object.name=long-6 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:13:10.980Z level=INFO msg="Processing workflow" resourceVersion=2213 phase=Running workflow=long-5 namespace=builds component=workflow_worker
+time=2026-11-24T20:13:10.981Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-5 namespace=builds numObjs=2
+time=2026-11-24T20:13:10.981Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:13:10.981Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:13:11.333Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-6 namespace=builds phase=Running resourceVersion=2215
+time=2026-11-24T20:13:11.334Z level=INFO msg="Task-result reconciliation" component=workflow_worker numObjs=2 workflow=long-6 namespace=builds
+time=2026-11-24T20:13:11.334Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=long-6
+time=2026-11-24T20:13:11.334Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:14:03.311Z level=INFO msg="Processing workflow" namespace=builds component=workflow_worker workflow=long-6 phase=Running resourceVersion=2215
+time=2026-11-24T20:14:03.312Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-6 namespace=builds numObjs=2
+time=2026-11-24T20:14:03.312Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=long-6 namespace=builds nodeName=long-6.publier dependencies=[construire]
+time=2026-11-24T20:14:03.312Z level=INFO msg="node initialized" workflow=long-6 namespace=builds node=long-6-874087785 phase=Pending message="" component=workflow_worker
+time=2026-11-24T20:14:03.326Z level=INFO msg="Created pod" podName=long-6-publier-874087785 nodeID=long-6-874087785 workflow=long-6 namespace=builds component=workflow_worker nodeName=long-6.publier
+time=2026-11-24T20:14:03.326Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:14:03.326Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:14:03.337Z level=INFO msg="Workflow update successful" resourceVersion=2319 component=workflow_worker workflow=long-6 namespace=builds phase=Running
+time=2026-11-24T20:14:03.337Z level=INFO msg="Event occurred" component=workflow_worker object.name=long-6 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-6.construire"
+time=2026-11-24T20:14:03.343Z level=INFO msg="cleaning up pod" key=builds/long-6-construire-3511480938/labelPodCompleted action=labelPodCompleted namespace=builds podName=long-6-construire-3511480938 component=pod_controller
+time=2026-11-24T20:14:03.402Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-5 namespace=builds phase=Running resourceVersion=2213
+time=2026-11-24T20:14:03.403Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-5 namespace=builds numObjs=2
+time=2026-11-24T20:14:03.403Z level=INFO msg="All of node dependencies completed" workflow=long-5 namespace=builds nodeName=long-5.publier dependencies=[construire] component=workflow_worker
+time=2026-11-24T20:14:03.404Z level=INFO msg="node initialized" namespace=builds phase=Pending message="" node=long-5-798846436 component=workflow_worker workflow=long-5
+time=2026-11-24T20:14:03.415Z level=INFO msg="Created pod" namespace=builds component=workflow_worker workflow=long-5 nodeName=long-5.publier nodeID=long-5-798846436 podName=long-5-publier-798846436
+time=2026-11-24T20:14:03.415Z level=INFO msg="TaskSet Reconciliation" workflow=long-5 namespace=builds component=workflow_worker
+time=2026-11-24T20:14:03.415Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:14:03.427Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-5 namespace=builds phase=Running resourceVersion=2326
+time=2026-11-24T20:14:03.427Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-5.construire" component=workflow_worker object.name=long-5 object.namespace=builds fieldPath=""
+time=2026-11-24T20:14:03.432Z level=INFO msg="cleaning up pod" podName=long-5-construire-2311064417 component=pod_controller key=builds/long-5-construire-2311064417/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:14:13.327Z level=INFO msg="Processing workflow" workflow=long-6 namespace=builds component=workflow_worker phase=Running resourceVersion=2319
+time=2026-11-24T20:14:13.327Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-6 namespace=builds numObjs=3
+time=2026-11-24T20:14:13.328Z level=INFO msg="Outbound nodes set" workflow=long-6 namespace=builds nodeID=long-6 outbound=[long-6-874087785] component=workflow_worker
+time=2026-11-24T20:14:13.328Z level=INFO msg="node phase changed" toPhase=Succeeded node=long-6 component=workflow_worker workflow=long-6 namespace=builds fromPhase=Running
+time=2026-11-24T20:14:13.328Z level=INFO msg="node finished" component=workflow_worker workflow=long-6 namespace=builds node=long-6 finishedAt=2026-11-24T20:14:13.328253473Z
+time=2026-11-24T20:14:13.328Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:14:13.328Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:14:13.328Z level=INFO msg="updated phase" component=workflow_worker workflow=long-6 namespace=builds fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:14:13.328Z level=INFO msg="Marking workflow completed" workflow=long-6 namespace=builds component=workflow_worker
+time=2026-11-24T20:14:13.328Z level=INFO msg="deleting pvc" pvcName=long-6-travail component=workflow_worker workflow=long-6 namespace=builds
+time=2026-11-24T20:14:13.328Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded message="Workflow completed" object.name=long-6 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow
+time=2026-11-24T20:14:13.357Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" workflow=long-6 namespace=builds claimName=long-6-travail component=workflow_worker
+time=2026-11-24T20:14:13.364Z level=INFO msg="deleted pvc" namespace=builds total=1 deleted=1 component=workflow_worker workflow=long-6
+time=2026-11-24T20:14:13.394Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=long-6 namespace=builds resourceVersion=2384 phase=Succeeded
+time=2026-11-24T20:14:13.395Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-6" object.name=long-6 object.namespace=builds
+time=2026-11-24T20:14:13.395Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node long-6.publier" object.name=long-6 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker
+time=2026-11-24T20:14:13.395Z level=INFO msg="Event occurred" message="Succeeded node long-6.publier" object.name=long-6 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeSucceeded
+time=2026-11-24T20:14:13.404Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Succeeded workflow=builds/long-6 addAfter=24h0m0s
+time=2026-11-24T20:14:13.416Z level=INFO msg="Processing workflow" component=workflow_worker workflow=long-5 namespace=builds phase=Running resourceVersion=2326
+time=2026-11-24T20:14:13.417Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=long-5 namespace=builds numObjs=3
+time=2026-11-24T20:14:13.417Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=long-5 namespace=builds nodeID=long-5 outbound=[long-5-798846436]
+time=2026-11-24T20:14:13.417Z level=INFO msg="node phase changed" component=workflow_worker workflow=long-5 namespace=builds node=long-5 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:14:13.417Z level=INFO msg="node finished" component=workflow_worker workflow=long-5 namespace=builds node=long-5 finishedAt=2026-11-24T20:14:13.417926165Z
+time=2026-11-24T20:14:13.417Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:14:13.417Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:14:13.417Z level=INFO msg="updated phase" fromPhase=Running toPhase=Succeeded component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:14:13.417Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=long-5 namespace=builds
+time=2026-11-24T20:14:13.418Z level=INFO msg="deleting pvc" component=workflow_worker workflow=long-5 namespace=builds pvcName=long-5-travail
+time=2026-11-24T20:14:13.418Z level=INFO msg="Event occurred" type=Normal reason=WorkflowSucceeded message="Workflow completed" component=workflow_worker object.name=long-5 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:14:13.428Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=long-5 namespace=builds claimName=long-5-travail
+time=2026-11-24T20:14:13.441Z level=INFO msg="deleted pvc" workflow=long-5 namespace=builds deleted=1 total=1 component=workflow_worker
+time=2026-11-24T20:14:13.442Z level=INFO msg="cleaning up pod" podName=long-6-publier-874087785 component=pod_controller key=builds/long-6-publier-874087785/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:14:13.459Z level=INFO msg="Workflow update successful" phase=Succeeded component=workflow_worker workflow=long-5 namespace=builds resourceVersion=2398
+time=2026-11-24T20:14:13.460Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeRunning message="Running node long-5.publier" object.name=long-5 object.namespace=builds fieldPath=""
+time=2026-11-24T20:14:13.460Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeSucceeded message="Succeeded node long-5.publier" component=workflow_worker object.name=long-5 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:14:13.460Z level=INFO msg="Event occurred" message="Succeeded node long-5" component=workflow_worker object.name=long-5 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T20:14:13.461Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller workflow=builds/long-5 addAfter=24h0m0s phase=Succeeded
+time=2026-11-24T20:14:13.486Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/long-5-publier-798846436/labelPodCompleted action=labelPodCompleted namespace=builds podName=long-5-publier-798846436
+time=2026-11-24T20:14:18.808Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller addAfter=23h53m39s phase=Succeeded workflow=builds/integre-1
+time=2026-11-24T20:14:19.483Z level=INFO msg="Processing workflow" workflow=mutant-1 namespace=builds phase="" resourceVersion=2437 component=workflow_worker
+time=2026-11-24T20:14:19.496Z level=INFO msg="resolved artifact repository" workflow=mutant-1 namespace=builds component=workflow_worker artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:14:19.496Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=mutant-1 namespace=builds numObjs=0
+time=2026-11-24T20:14:19.496Z level=INFO msg="updated phase" toPhase=Running component=workflow_worker workflow=mutant-1 namespace=builds fromPhase=""
+time=2026-11-24T20:14:19.496Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowRunning message="Workflow Running" object.name=mutant-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:14:19.496Z level=INFO msg="creating pvc" workflow=mutant-1 namespace=builds pvcName=mutant-1-travail component=workflow_worker
+time=2026-11-24T20:14:19.503Z level=INFO msg="node initialized" component=workflow_worker node=mutant-1 phase=Running message="" workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:19.504Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=mutant-1 namespace=builds nodeName=mutant-1.preparer dependencies=[]
+time=2026-11-24T20:14:19.504Z level=INFO msg="node initialized" phase=Pending message="" component=workflow_worker workflow=mutant-1 namespace=builds node=mutant-1-3780002717
+time=2026-11-24T20:14:19.518Z level=INFO msg="Created pod" component=workflow_worker workflow=mutant-1 namespace=builds nodeID=mutant-1-3780002717 nodeName=mutant-1.preparer podName=mutant-1-preparer-3780002717
+time=2026-11-24T20:14:19.519Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:19.519Z level=INFO msg=reconcileAgentPod workflow=mutant-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:14:19.528Z level=INFO msg="Workflow update successful" phase=Running component=workflow_worker workflow=mutant-1 namespace=builds resourceVersion=2443
+time=2026-11-24T20:14:19.528Z level=INFO msg="Event occurred" message="Running node mutant-1" object.name=mutant-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning component=workflow_worker
+time=2026-11-24T20:14:29.520Z level=INFO msg="Processing workflow" phase=Running resourceVersion=2443 component=workflow_worker workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:29.522Z level=INFO msg="Task-result reconciliation" workflow=mutant-1 namespace=builds numObjs=1 component=workflow_worker
+time=2026-11-24T20:14:29.523Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=mutant-1 namespace=builds nodeName=mutant-1.construire dependencies=[preparer]
+time=2026-11-24T20:14:29.524Z level=INFO msg="node initialized" message="" node=mutant-1-783313082 workflow=mutant-1 namespace=builds component=workflow_worker phase=Pending
+time=2026-11-24T20:14:29.535Z level=INFO msg="Created pod" component=workflow_worker workflow=mutant-1 nodeID=mutant-1-783313082 nodeName=mutant-1.construire podName=mutant-1-construire-783313082 namespace=builds
+time=2026-11-24T20:14:29.535Z level=INFO msg="TaskSet Reconciliation" workflow=mutant-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:14:29.535Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:29.546Z level=INFO msg="Workflow update successful" resourceVersion=2500 phase=Running component=workflow_worker workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:29.546Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node mutant-1.preparer" object.name=mutant-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow
+time=2026-11-24T20:14:29.546Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node mutant-1.preparer" object.name=mutant-1 object.namespace=builds component=workflow_worker fieldPath=""
+time=2026-11-24T20:14:29.551Z level=INFO msg="cleaning up pod" component=pod_controller action=labelPodCompleted namespace=builds podName=mutant-1-preparer-3780002717 key=builds/mutant-1-preparer-3780002717/labelPodCompleted
+time=2026-11-24T20:14:39.536Z level=INFO msg="Processing workflow" component=workflow_worker workflow=mutant-1 namespace=builds phase=Running resourceVersion=2500
+time=2026-11-24T20:14:39.537Z level=INFO msg="Task-result reconciliation" workflow=mutant-1 numObjs=2 namespace=builds component=workflow_worker
+time=2026-11-24T20:14:39.537Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=mutant-1 namespace=builds nodeName=mutant-1.publier dependencies=[construire]
+time=2026-11-24T20:14:39.538Z level=INFO msg="node initialized" component=workflow_worker workflow=mutant-1 namespace=builds phase=Pending message="" node=mutant-1-1578271833
+time=2026-11-24T20:14:39.674Z level=INFO msg="Created pod" nodeName=mutant-1.publier nodeID=mutant-1-1578271833 component=workflow_worker workflow=mutant-1 namespace=builds podName=mutant-1-publier-1578271833
+time=2026-11-24T20:14:39.675Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=mutant-1
+time=2026-11-24T20:14:39.675Z level=INFO msg=reconcileAgentPod workflow=mutant-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:14:39.691Z level=INFO msg="Workflow update successful" workflow=mutant-1 namespace=builds resourceVersion=2539 phase=Running component=workflow_worker
+time=2026-11-24T20:14:39.691Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning message="Running node mutant-1.construire" object.name=mutant-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:14:39.691Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node mutant-1.construire" component=workflow_worker object.name=mutant-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:14:39.696Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/mutant-1-construire-783313082/labelPodCompleted action=labelPodCompleted namespace=builds podName=mutant-1-construire-783313082
+time=2026-11-24T20:14:49.676Z level=INFO msg="Processing workflow" component=workflow_worker workflow=mutant-1 namespace=builds phase=Running resourceVersion=2539
+time=2026-11-24T20:14:49.677Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=mutant-1 namespace=builds numObjs=3
+time=2026-11-24T20:14:49.677Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=mutant-1 namespace=builds nodeID=mutant-1 outbound=[mutant-1-1578271833]
+time=2026-11-24T20:14:49.677Z level=INFO msg="node phase changed" workflow=mutant-1 namespace=builds toPhase=Succeeded node=mutant-1 fromPhase=Running component=workflow_worker
+time=2026-11-24T20:14:49.677Z level=INFO msg="node finished" namespace=builds node=mutant-1 finishedAt=2026-11-24T20:14:49.677447391Z component=workflow_worker workflow=mutant-1
+time=2026-11-24T20:14:49.677Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=mutant-1
+time=2026-11-24T20:14:49.677Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:49.677Z level=INFO msg="updated phase" namespace=builds component=workflow_worker workflow=mutant-1 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:14:49.677Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:49.677Z level=INFO msg="deleting pvc" pvcName=mutant-1-travail component=workflow_worker workflow=mutant-1 namespace=builds
+time=2026-11-24T20:14:49.677Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded message="Workflow completed" component=workflow_worker object.name=mutant-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:14:49.684Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=mutant-1 namespace=builds claimName=mutant-1-travail
+time=2026-11-24T20:14:49.690Z level=INFO msg="deleted pvc" component=workflow_worker workflow=mutant-1 namespace=builds deleted=1 total=1
+time=2026-11-24T20:14:49.702Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=mutant-1 namespace=builds phase=Succeeded resourceVersion=2581
+time=2026-11-24T20:14:49.702Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node mutant-1.publier" object.name=mutant-1 object.namespace=builds component=workflow_worker fieldPath=""
+time=2026-11-24T20:14:49.702Z level=INFO msg="Event occurred" message="Succeeded node mutant-1.publier" object.name=mutant-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeSucceeded
+time=2026-11-24T20:14:49.702Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeSucceeded message="Succeeded node mutant-1" object.name=mutant-1 object.namespace=builds
+time=2026-11-24T20:14:49.703Z level=INFO msg="Queueing workflow for delete due to TTL" addAfter=24h0m0s component=gc_controller phase=Succeeded workflow=builds/mutant-1
+time=2026-11-24T20:14:49.725Z level=INFO msg="cleaning up pod" key=builds/mutant-1-publier-1578271833/labelPodCompleted action=labelPodCompleted component=pod_controller namespace=builds podName=mutant-1-publier-1578271833
+time=2026-11-24T20:14:54.867Z level=INFO msg="Processing workflow" component=workflow_worker resourceVersion=2611 phase="" workflow=integre-2 namespace=builds
+time=2026-11-24T20:14:54.881Z level=INFO msg="resolved artifact repository" namespace=builds artifactRepositoryRef=default-artifact-repository component=workflow_worker workflow=integre-2
+time=2026-11-24T20:14:54.881Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=integre-2 numObjs=0 namespace=builds
+time=2026-11-24T20:14:54.881Z level=INFO msg="updated phase" component=workflow_worker workflow=integre-2 namespace=builds toPhase=Running fromPhase=""
+time=2026-11-24T20:14:54.882Z level=INFO msg="Event occurred" reason=WorkflowRunning message="Workflow Running" object.name=integre-2 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:14:54.882Z level=INFO msg="creating pvc" component=workflow_worker workflow=integre-2 pvcName=integre-2-travail namespace=builds
+time=2026-11-24T20:14:54.885Z level=INFO msg="node initialized" workflow=integre-2 namespace=builds node=integre-2 phase=Running message="" component=workflow_worker
+time=2026-11-24T20:14:54.886Z level=INFO msg="All of node dependencies completed" nodeName=integre-2.preparer component=workflow_worker workflow=integre-2 namespace=builds dependencies=[]
+time=2026-11-24T20:14:54.886Z level=INFO msg="node initialized" component=workflow_worker workflow=integre-2 namespace=builds node=integre-2-2893732309 phase=Pending message=""
+time=2026-11-24T20:14:54.901Z level=INFO msg="Created pod" component=workflow_worker nodeID=integre-2-2893732309 nodeName=integre-2.preparer workflow=integre-2 namespace=builds podName=integre-2-preparer-2893732309
+time=2026-11-24T20:14:54.902Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:14:54.902Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:14:54.915Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=integre-2 namespace=builds resourceVersion=2617 phase=Running
+time=2026-11-24T20:14:54.915Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeRunning message="Running node integre-2" object.name=integre-2 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:15:04.903Z level=INFO msg="Processing workflow" namespace=builds component=workflow_worker phase=Running resourceVersion=2617 workflow=integre-2
+time=2026-11-24T20:15:04.904Z level=INFO msg="Task-result reconciliation" numObjs=1 component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:04.904Z level=INFO msg="All of node dependencies completed" dependencies=[preparer] component=workflow_worker workflow=integre-2 namespace=builds nodeName=integre-2.construire
+time=2026-11-24T20:15:04.904Z level=INFO msg="node initialized" workflow=integre-2 namespace=builds node=integre-2-1307166690 phase=Pending message="" component=workflow_worker
+time=2026-11-24T20:15:04.914Z level=INFO msg="Created pod" nodeID=integre-2-1307166690 workflow=integre-2 namespace=builds component=workflow_worker nodeName=integre-2.construire podName=integre-2-construire-1307166690
+time=2026-11-24T20:15:04.914Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:04.914Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:04.924Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=integre-2 namespace=builds phase=Running resourceVersion=2676
+time=2026-11-24T20:15:04.924Z level=INFO msg="Event occurred" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node integre-2.preparer" object.name=integre-2 object.namespace=builds fieldPath=""
+time=2026-11-24T20:15:04.924Z level=INFO msg="Event occurred" object.name=integre-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeSucceeded message="Succeeded node integre-2.preparer"
+time=2026-11-24T20:15:04.930Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/integre-2-preparer-2893732309/labelPodCompleted action=labelPodCompleted namespace=builds podName=integre-2-preparer-2893732309
+time=2026-11-24T20:15:14.915Z level=INFO msg="Processing workflow" component=workflow_worker namespace=builds workflow=integre-2 phase=Running resourceVersion=2676
+time=2026-11-24T20:15:14.916Z level=INFO msg="Task-result reconciliation" component=workflow_worker namespace=builds workflow=integre-2 numObjs=2
+time=2026-11-24T20:15:14.916Z level=INFO msg="All of node dependencies completed" dependencies=[construire] component=workflow_worker namespace=builds workflow=integre-2 nodeName=integre-2.publier
+time=2026-11-24T20:15:14.917Z level=INFO msg="node initialized" component=workflow_worker namespace=builds workflow=integre-2 node=integre-2-3929412929 phase=Pending message=""
+time=2026-11-24T20:15:14.928Z level=INFO msg="Created pod" workflow=integre-2 nodeName=integre-2.publier nodeID=integre-2-3929412929 podName=integre-2-publier-3929412929 component=workflow_worker namespace=builds
+time=2026-11-24T20:15:14.928Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker namespace=builds workflow=integre-2
+time=2026-11-24T20:15:14.928Z level=INFO msg=reconcileAgentPod workflow=integre-2 component=workflow_worker namespace=builds
+time=2026-11-24T20:15:14.940Z level=INFO msg="Workflow update successful" component=workflow_worker namespace=builds workflow=integre-2 phase=Running resourceVersion=2716
+time=2026-11-24T20:15:14.940Z level=INFO msg="Event occurred" message="Running node integre-2.construire" component=workflow_worker object.name=integre-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning
+time=2026-11-24T20:15:14.940Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node integre-2.construire" object.name=integre-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:15:14.945Z level=INFO msg="cleaning up pod" podName=integre-2-construire-1307166690 component=pod_controller key=builds/integre-2-construire-1307166690/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:15:24.929Z level=INFO msg="Processing workflow" phase=Running resourceVersion=2716 component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:24.930Z level=INFO msg="Task-result reconciliation" workflow=integre-2 namespace=builds component=workflow_worker numObjs=3
+time=2026-11-24T20:15:24.930Z level=INFO msg="Outbound nodes set" workflow=integre-2 namespace=builds component=workflow_worker nodeID=integre-2 outbound=[integre-2-3929412929]
+time=2026-11-24T20:15:24.930Z level=INFO msg="node phase changed" component=workflow_worker workflow=integre-2 namespace=builds node=integre-2 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:15:24.930Z level=INFO msg="node finished" component=workflow_worker workflow=integre-2 namespace=builds finishedAt=2026-11-24T20:15:24.930680493Z node=integre-2
+time=2026-11-24T20:15:24.930Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:24.930Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:24.930Z level=INFO msg="updated phase" fromPhase=Running toPhase=Succeeded component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:24.930Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=integre-2 namespace=builds
+time=2026-11-24T20:15:24.930Z level=INFO msg="deleting pvc" component=workflow_worker workflow=integre-2 namespace=builds pvcName=integre-2-travail
+time=2026-11-24T20:15:24.930Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowSucceeded message="Workflow completed" object.name=integre-2 object.namespace=builds fieldPath=""
+time=2026-11-24T20:15:24.936Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=integre-2 namespace=builds claimName=integre-2-travail
+time=2026-11-24T20:15:24.944Z level=INFO msg="deleted pvc" component=workflow_worker workflow=integre-2 namespace=builds deleted=1 total=1
+time=2026-11-24T20:15:24.954Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=integre-2 namespace=builds resourceVersion=2758 phase=Succeeded
+time=2026-11-24T20:15:24.955Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node integre-2" object.name=integre-2 object.namespace=builds fieldPath=""
+time=2026-11-24T20:15:24.955Z level=INFO msg="Event occurred" object.name=integre-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning component=workflow_worker message="Running node integre-2.publier"
+time=2026-11-24T20:15:24.955Z level=INFO msg="Event occurred" component=workflow_worker object.name=integre-2 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node integre-2.publier"
+time=2026-11-24T20:15:24.955Z level=INFO msg="Queueing workflow for delete due to TTL" phase=Succeeded workflow=builds/integre-2 addAfter=24h0m0s component=gc_controller
+time=2026-11-24T20:15:24.975Z level=INFO msg="cleaning up pod" component=pod_controller podName=integre-2-publier-3929412929 key=builds/integre-2-publier-3929412929/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:16:17.221Z level=INFO msg="Processing workflow" resourceVersion=2879 workflow=supprime-1 component=workflow_worker namespace=builds phase=""
+time=2026-11-24T20:16:17.234Z level=INFO msg="resolved artifact repository" component=workflow_worker namespace=builds artifactRepositoryRef=default-artifact-repository workflow=supprime-1
+time=2026-11-24T20:16:17.234Z level=INFO msg="Task-result reconciliation" component=workflow_worker namespace=builds workflow=supprime-1 numObjs=0
+time=2026-11-24T20:16:17.234Z level=INFO msg="updated phase" fromPhase="" toPhase=Running workflow=supprime-1 component=workflow_worker namespace=builds
+time=2026-11-24T20:16:17.234Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning message="Workflow Running" component=workflow_worker object.name=supprime-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:16:17.234Z level=INFO msg="creating pvc" namespace=builds workflow=supprime-1 pvcName=supprime-1-travail component=workflow_worker
+time=2026-11-24T20:16:17.239Z level=INFO msg="node initialized" node=supprime-1 phase=Running message="" component=workflow_worker namespace=builds workflow=supprime-1
+time=2026-11-24T20:16:17.239Z level=INFO msg="All of node dependencies completed" component=workflow_worker namespace=builds workflow=supprime-1 nodeName=supprime-1.preparer dependencies=[]
+time=2026-11-24T20:16:17.239Z level=INFO msg="node initialized" component=workflow_worker namespace=builds workflow=supprime-1 node=supprime-1-1923885405 phase=Pending message=""
+time=2026-11-24T20:16:17.248Z level=INFO msg="Created pod" component=workflow_worker namespace=builds workflow=supprime-1 nodeID=supprime-1-1923885405 nodeName=supprime-1.preparer podName=supprime-1-preparer-1923885405
+time=2026-11-24T20:16:17.249Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker namespace=builds workflow=supprime-1
+time=2026-11-24T20:16:17.249Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=supprime-1
+time=2026-11-24T20:16:17.265Z level=INFO msg="Workflow update successful" workflow=supprime-1 resourceVersion=2885 phase=Running component=workflow_worker namespace=builds
+time=2026-11-24T20:16:17.265Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeRunning message="Running node supprime-1" object.name=supprime-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:16:17.630Z level=INFO msg="Processing workflow" resourceVersion=2893 workflow=pod-1 namespace=builds component=workflow_worker phase=""
+time=2026-11-24T20:16:17.643Z level=INFO msg="resolved artifact repository" component=workflow_worker workflow=pod-1 namespace=builds artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:16:17.643Z level=INFO msg="Task-result reconciliation" workflow=pod-1 namespace=builds component=workflow_worker numObjs=0
+time=2026-11-24T20:16:17.643Z level=INFO msg="updated phase" component=workflow_worker workflow=pod-1 namespace=builds fromPhase="" toPhase=Running
+time=2026-11-24T20:16:17.643Z level=INFO msg="Event occurred" object.name=pod-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning message="Workflow Running" component=workflow_worker
+time=2026-11-24T20:16:17.643Z level=INFO msg="creating pvc" component=workflow_worker workflow=pod-1 namespace=builds pvcName=pod-1-travail
+time=2026-11-24T20:16:17.651Z level=INFO msg="node initialized" namespace=builds component=workflow_worker node=pod-1 phase=Running message="" workflow=pod-1
+time=2026-11-24T20:16:17.651Z level=INFO msg="All of node dependencies completed" workflow=pod-1 namespace=builds component=workflow_worker nodeName=pod-1.preparer dependencies=[]
+time=2026-11-24T20:16:17.651Z level=INFO msg="node initialized" workflow=pod-1 namespace=builds component=workflow_worker phase=Pending message="" node=pod-1-3557272811
+time=2026-11-24T20:16:17.663Z level=INFO msg="Created pod" workflow=pod-1 namespace=builds nodeName=pod-1.preparer nodeID=pod-1-3557272811 podName=pod-1-preparer-3557272811 component=workflow_worker
+time=2026-11-24T20:16:17.663Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=pod-1 namespace=builds
+time=2026-11-24T20:16:17.663Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=pod-1 namespace=builds
+time=2026-11-24T20:16:17.677Z level=INFO msg="Workflow update successful" workflow=pod-1 namespace=builds phase=Running resourceVersion=2899 component=workflow_worker
+time=2026-11-24T20:16:17.678Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node pod-1" object.name=pod-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:16:18.022Z level=INFO msg="Processing workflow" phase="" resourceVersion=2910 workflow=echec-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:18.038Z level=INFO msg="resolved artifact repository" workflow=echec-1 artifactRepositoryRef=default-artifact-repository namespace=builds component=workflow_worker
+time=2026-11-24T20:16:18.038Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=echec-1 namespace=builds numObjs=0
+time=2026-11-24T20:16:18.038Z level=INFO msg="updated phase" component=workflow_worker workflow=echec-1 fromPhase="" toPhase=Running namespace=builds
+time=2026-11-24T20:16:18.038Z level=INFO msg="Event occurred" fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning message="Workflow Running" object.name=echec-1 object.namespace=builds
+time=2026-11-24T20:16:18.038Z level=INFO msg="creating pvc" pvcName=echec-1-travail component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:18.048Z level=INFO msg="node initialized" component=workflow_worker workflow=echec-1 namespace=builds message="" node=echec-1 phase=Running
+time=2026-11-24T20:16:18.048Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=echec-1 namespace=builds nodeName=echec-1.preparer dependencies=[]
+time=2026-11-24T20:16:18.048Z level=INFO msg="node initialized" workflow=echec-1 namespace=builds node=echec-1-2942869634 phase=Pending message="" component=workflow_worker
+time=2026-11-24T20:16:18.060Z level=INFO msg="Created pod" namespace=builds nodeName=echec-1.preparer nodeID=echec-1-2942869634 podName=echec-1-preparer-2942869634 component=workflow_worker workflow=echec-1
+time=2026-11-24T20:16:18.060Z level=INFO msg="TaskSet Reconciliation" workflow=echec-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:18.060Z level=INFO msg=reconcileAgentPod workflow=echec-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:18.075Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=echec-1 namespace=builds resourceVersion=2916 phase=Running
+time=2026-11-24T20:16:18.075Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node echec-1" object.name=echec-1 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow
+time=2026-11-24T20:16:18.441Z level=INFO msg="Processing workflow" phase="" resourceVersion=2928 component=workflow_worker workflow=absent-1 namespace=builds
+time=2026-11-24T20:16:18.455Z level=INFO msg="resolved artifact repository" component=workflow_worker workflow=absent-1 namespace=builds artifactRepositoryRef=default-artifact-repository
+time=2026-11-24T20:16:18.455Z level=INFO msg="Task-result reconciliation" namespace=builds numObjs=0 component=workflow_worker workflow=absent-1
+time=2026-11-24T20:16:18.455Z level=INFO msg="updated phase" workflow=absent-1 fromPhase="" toPhase=Running namespace=builds component=workflow_worker
+time=2026-11-24T20:16:18.455Z level=INFO msg="Event occurred" message="Workflow Running" object.name=absent-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowRunning
+time=2026-11-24T20:16:18.456Z level=INFO msg="creating pvc" component=workflow_worker workflow=absent-1 namespace=builds pvcName=absent-1-travail
+time=2026-11-24T20:16:18.463Z level=INFO msg="node initialized" component=workflow_worker workflow=absent-1 namespace=builds phase=Running message="" node=absent-1
+time=2026-11-24T20:16:18.463Z level=INFO msg="All of node dependencies completed" workflow=absent-1 namespace=builds component=workflow_worker nodeName=absent-1.preparer dependencies=[]
+time=2026-11-24T20:16:18.463Z level=INFO msg="node initialized" namespace=builds message="" node=absent-1-2405665823 phase=Pending component=workflow_worker workflow=absent-1
+time=2026-11-24T20:16:18.473Z level=INFO msg="Created pod" namespace=builds nodeID=absent-1-2405665823 nodeName=absent-1.preparer podName=absent-1-preparer-2405665823 component=workflow_worker workflow=absent-1
+time=2026-11-24T20:16:18.473Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=absent-1 namespace=builds
+time=2026-11-24T20:16:18.473Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=absent-1 namespace=builds
+time=2026-11-24T20:16:18.483Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=absent-1 namespace=builds resourceVersion=2933 phase=Running
+time=2026-11-24T20:16:18.483Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeRunning message="Running node absent-1" object.name=absent-1 object.namespace=builds
+time="2026-11-24T20:16:20.694Z" level=info msg="Alloc=9973 TotalAlloc=153859 Sys=38102 NumGC=29 Goroutines=201"
+time=2026-11-24T20:16:27.249Z level=INFO msg="Processing workflow" namespace=builds phase=Running resourceVersion=2885 component=workflow_worker workflow=supprime-1
+time=2026-11-24T20:16:27.250Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=supprime-1 namespace=builds numObjs=1
+time=2026-11-24T20:16:27.250Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=supprime-1 namespace=builds
+time=2026-11-24T20:16:27.250Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=supprime-1 namespace=builds
+time=2026-11-24T20:16:27.256Z level=INFO msg="cleaning up pod" action=terminateContainers namespace=builds podName=supprime-1-preparer-1923885405 component=pod_controller key=builds/supprime-1-preparer-1923885405/terminateContainers
+time=2026-11-24T20:16:27.260Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=supprime-1 namespace=builds resourceVersion=3073 phase=Running
+time=2026-11-24T20:16:27.260Z level=INFO msg="Event occurred" component=workflow_worker message="Running node supprime-1.preparer" object.name=supprime-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning
+time=2026-11-24T20:16:27.663Z level=INFO msg="Processing workflow" component=workflow_worker namespace=builds workflow=pod-1 phase=Running resourceVersion=2899
+time=2026-11-24T20:16:27.664Z level=INFO msg="Task-result reconciliation" component=workflow_worker namespace=builds workflow=pod-1 numObjs=1
+time=2026-11-24T20:16:27.665Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker namespace=builds workflow=pod-1
+time=2026-11-24T20:16:27.665Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=pod-1
+time=2026-11-24T20:16:27.670Z level=INFO msg="cleaning up pod" podName=pod-1-preparer-3557272811 component=pod_controller key=builds/pod-1-preparer-3557272811/terminateContainers action=terminateContainers namespace=builds
+time=2026-11-24T20:16:27.674Z level=INFO msg="Workflow update successful" component=workflow_worker namespace=builds workflow=pod-1 resourceVersion=3075 phase=Running
+time=2026-11-24T20:16:27.674Z level=INFO msg="Event occurred" reason=WorkflowNodeRunning message="Running node pod-1.preparer" component=workflow_worker object.name=pod-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:16:28.061Z level=INFO msg="Processing workflow" component=workflow_worker workflow=echec-1 namespace=builds phase=Running resourceVersion=2916
+time=2026-11-24T20:16:28.062Z level=INFO msg="Task-result reconciliation" namespace=builds component=workflow_worker workflow=echec-1 numObjs=1
+time=2026-11-24T20:16:28.063Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=echec-1 namespace=builds nodeName=echec-1.construire dependencies=[preparer]
+time=2026-11-24T20:16:28.063Z level=INFO msg="node initialized" component=workflow_worker workflow=echec-1 namespace=builds node=echec-1-881295917 phase=Pending message=""
+time=2026-11-24T20:16:28.074Z level=INFO msg="Created pod" component=workflow_worker workflow=echec-1 namespace=builds nodeName=echec-1.construire nodeID=echec-1-881295917 podName=echec-1-construire-881295917
+time=2026-11-24T20:16:28.074Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:28.074Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:28.086Z level=INFO msg="Workflow update successful" resourceVersion=3082 phase=Running workflow=echec-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:28.087Z level=INFO msg="Event occurred" component=workflow_worker message="Running node echec-1.preparer" object.name=echec-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning
+time=2026-11-24T20:16:28.087Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeSucceeded message="Succeeded node echec-1.preparer" object.name=echec-1 object.namespace=builds
+time=2026-11-24T20:16:28.093Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/echec-1-preparer-2942869634/labelPodCompleted action=labelPodCompleted namespace=builds podName=echec-1-preparer-2942869634
+time=2026-11-24T20:16:28.474Z level=INFO msg="Processing workflow" workflow=absent-1 phase=Running resourceVersion=2933 component=workflow_worker namespace=builds
+time=2026-11-24T20:16:28.475Z level=INFO msg="Task-result reconciliation" numObjs=1 component=workflow_worker namespace=builds workflow=absent-1
+time=2026-11-24T20:16:28.475Z level=INFO msg="All of node dependencies completed" namespace=builds workflow=absent-1 component=workflow_worker nodeName=absent-1.construire dependencies=[preparer]
+time=2026-11-24T20:16:28.476Z level=INFO msg="node initialized" component=workflow_worker node=absent-1-1583528072 phase=Pending message="" namespace=builds workflow=absent-1
+time=2026-11-24T20:16:28.486Z level=INFO msg="Created pod" nodeID=absent-1-1583528072 nodeName=absent-1.construire component=workflow_worker podName=absent-1-construire-1583528072 namespace=builds workflow=absent-1
+time=2026-11-24T20:16:28.486Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker namespace=builds workflow=absent-1
+time=2026-11-24T20:16:28.486Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=absent-1
+time=2026-11-24T20:16:28.499Z level=INFO msg="Workflow update successful" workflow=absent-1 resourceVersion=3091 phase=Running component=workflow_worker namespace=builds
+time=2026-11-24T20:16:28.499Z level=INFO msg="Event occurred" message="Running node absent-1.preparer" object.name=absent-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning
+time=2026-11-24T20:16:28.499Z level=INFO msg="Event occurred" component=workflow_worker object.name=absent-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node absent-1.preparer"
+time=2026-11-24T20:16:28.504Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/absent-1-preparer-2405665823/labelPodCompleted action=labelPodCompleted namespace=builds podName=absent-1-preparer-2405665823
+time=2026-11-24T20:16:37.262Z level=INFO msg="Processing workflow" workflow=supprime-1 phase=Running resourceVersion=3073 component=workflow_worker namespace=builds
+time=2026-11-24T20:16:37.263Z level=INFO msg="Task-result reconciliation" component=workflow_worker namespace=builds workflow=supprime-1 numObjs=1
+time=2026-11-24T20:16:37.263Z level=INFO msg="All of node dependencies completed" nodeName=supprime-1.construire dependencies=[preparer] workflow=supprime-1 component=workflow_worker namespace=builds
+time=2026-11-24T20:16:37.263Z level=INFO msg="node initialized" namespace=builds workflow=supprime-1 component=workflow_worker node=supprime-1-475618426 phase=Pending message=""
+time=2026-11-24T20:16:37.272Z level=INFO msg="Created pod" nodeName=supprime-1.construire nodeID=supprime-1-475618426 podName=supprime-1-construire-475618426 component=workflow_worker namespace=builds workflow=supprime-1
+time=2026-11-24T20:16:37.272Z level=INFO msg="TaskSet Reconciliation" workflow=supprime-1 component=workflow_worker namespace=builds
+time=2026-11-24T20:16:37.272Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=supprime-1
+time=2026-11-24T20:16:37.284Z level=INFO msg="Workflow update successful" namespace=builds resourceVersion=3146 phase=Running workflow=supprime-1 component=workflow_worker
+time=2026-11-24T20:16:37.284Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded message="Succeeded node supprime-1.preparer" object.name=supprime-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker
+time=2026-11-24T20:16:37.289Z level=INFO msg="cleaning up pod" component=pod_controller podName=supprime-1-preparer-1923885405 key=builds/supprime-1-preparer-1923885405/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:16:37.675Z level=INFO msg="Processing workflow" resourceVersion=3075 component=workflow_worker workflow=pod-1 namespace=builds phase=Running
+time=2026-11-24T20:16:37.677Z level=INFO msg="Task-result reconciliation" namespace=builds component=workflow_worker numObjs=1 workflow=pod-1
+time=2026-11-24T20:16:37.678Z level=INFO msg="All of node dependencies completed" component=workflow_worker nodeName=pod-1.construire dependencies=[preparer] workflow=pod-1 namespace=builds
+time=2026-11-24T20:16:37.678Z level=INFO msg="node initialized" message="" component=workflow_worker workflow=pod-1 namespace=builds node=pod-1-4055496972 phase=Pending
+time=2026-11-24T20:16:37.690Z level=INFO msg="Created pod" namespace=builds nodeName=pod-1.construire podName=pod-1-construire-4055496972 nodeID=pod-1-4055496972 component=workflow_worker workflow=pod-1
+time=2026-11-24T20:16:37.690Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=pod-1 namespace=builds
+time=2026-11-24T20:16:37.690Z level=INFO msg=reconcileAgentPod workflow=pod-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:37.704Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=pod-1 namespace=builds resourceVersion=3153 phase=Running
+time=2026-11-24T20:16:37.704Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeSucceeded message="Succeeded node pod-1.preparer" object.name=pod-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:16:37.710Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/pod-1-preparer-3557272811/labelPodCompleted action=labelPodCompleted namespace=builds podName=pod-1-preparer-3557272811
+time=2026-11-24T20:16:38.075Z level=INFO msg="Processing workflow" phase=Running component=workflow_worker workflow=echec-1 namespace=builds resourceVersion=3082
+time=2026-11-24T20:16:38.076Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=echec-1 namespace=builds numObjs=2
+time=2026-11-24T20:16:38.076Z level=INFO msg="Pod failed" workflow=echec-1 namespace=builds message="main: Error (exit code 1)" displayName=construire templateName=construire pod=echec-1-construire-881295917 component=workflow_worker
+time=2026-11-24T20:16:38.077Z level=INFO msg="node initialized" message=" (message: omitted: depends condition not met)" component=workflow_worker workflow=echec-1 namespace=builds node=echec-1-3789782920 phase=Omitted
+time=2026-11-24T20:16:38.077Z level=INFO msg="Outbound nodes set" outbound=[echec-1-3789782920] component=workflow_worker workflow=echec-1 namespace=builds nodeID=echec-1
+time=2026-11-24T20:16:38.077Z level=INFO msg="node phase changed" node=echec-1 fromPhase=Running toPhase=Failed component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:38.077Z level=INFO msg="node finished" node=echec-1 finishedAt=2026-11-24T20:16:38.077316861Z component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:38.077Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:38.077Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:38.077Z level=INFO msg="updated phase" workflow=echec-1 fromPhase=Running toPhase=Failed namespace=builds component=workflow_worker
+time=2026-11-24T20:16:38.077Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:38.077Z level=INFO msg="deleting pvc" workflow=echec-1 namespace=builds pvcName=echec-1-travail component=workflow_worker
+time=2026-11-24T20:16:38.077Z level=INFO msg="Event occurred" object.name=echec-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Warning component=workflow_worker reason=WorkflowFailed message=""
+time=2026-11-24T20:16:38.226Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=echec-1 namespace=builds claimName=echec-1-travail
+time=2026-11-24T20:16:38.236Z level=INFO msg="deleted pvc" namespace=builds component=workflow_worker workflow=echec-1 deleted=1 total=1
+time=2026-11-24T20:16:38.252Z level=INFO msg="Workflow update successful" resourceVersion=3167 phase=Failed component=workflow_worker workflow=echec-1 namespace=builds
+time=2026-11-24T20:16:38.252Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Warning reason=WorkflowNodeFailed message="Failed node echec-1" component=workflow_worker object.name=echec-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:16:38.252Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node echec-1.construire: main: Error (exit code 1)" component=workflow_worker object.name=echec-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:16:38.252Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Warning reason=WorkflowNodeFailed message="Failed node echec-1.construire: main: Error (exit code 1)" object.name=echec-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:16:38.252Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Failed workflow=builds/echec-1 addAfter=24h0m0s
+time=2026-11-24T20:16:38.279Z level=INFO msg="cleaning up pod" namespace=builds podName=echec-1-construire-881295917 component=pod_controller key=builds/echec-1-construire-881295917/labelPodCompleted action=labelPodCompleted
+time=2026-11-24T20:16:38.487Z level=INFO msg="Processing workflow" workflow=absent-1 namespace=builds resourceVersion=3091 phase=Running component=workflow_worker
+time=2026-11-24T20:16:38.488Z level=INFO msg="Task-result reconciliation" workflow=absent-1 namespace=builds component=workflow_worker numObjs=2
+time=2026-11-24T20:16:38.488Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=absent-1 namespace=builds nodeName=absent-1.publier dependencies=[construire]
+time=2026-11-24T20:16:38.489Z level=INFO msg="node initialized" node=absent-1-2860835227 phase=Pending component=workflow_worker workflow=absent-1 namespace=builds message=""
+time=2026-11-24T20:16:38.498Z level=INFO msg="Created pod" workflow=absent-1 namespace=builds nodeName=absent-1.publier podName=absent-1-publier-2860835227 nodeID=absent-1-2860835227 component=workflow_worker
+time=2026-11-24T20:16:38.498Z level=INFO msg="TaskSet Reconciliation" namespace=builds component=workflow_worker workflow=absent-1
+time=2026-11-24T20:16:38.499Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=absent-1
+time=2026-11-24T20:16:38.517Z level=INFO msg="Workflow update successful" workflow=absent-1 namespace=builds resourceVersion=3182 phase=Running component=workflow_worker
+time=2026-11-24T20:16:38.517Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node absent-1.construire" object.name=absent-1 object.namespace=builds component=workflow_worker fieldPath=""
+time=2026-11-24T20:16:38.517Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeSucceeded message="Succeeded node absent-1.construire" object.name=absent-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:16:38.522Z level=INFO msg="cleaning up pod" podName=absent-1-construire-1583528072 component=pod_controller key=builds/absent-1-construire-1583528072/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:16:47.274Z level=INFO msg="Processing workflow" component=workflow_worker workflow=supprime-1 namespace=builds phase=Running resourceVersion=3146
+time=2026-11-24T20:16:47.275Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=supprime-1 namespace=builds numObjs=2
+time=2026-11-24T20:16:47.275Z level=INFO msg="All of node dependencies completed" namespace=builds nodeName=supprime-1.publier dependencies=[construire] component=workflow_worker workflow=supprime-1
+time=2026-11-24T20:16:47.276Z level=INFO msg="node initialized" component=workflow_worker workflow=supprime-1 namespace=builds node=supprime-1-3887266585 phase=Pending message=""
+time=2026-11-24T20:16:47.287Z level=INFO msg="Created pod" nodeName=supprime-1.publier nodeID=supprime-1-3887266585 podName=supprime-1-publier-3887266585 component=workflow_worker workflow=supprime-1 namespace=builds
+time=2026-11-24T20:16:47.287Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=supprime-1 namespace=builds
+time=2026-11-24T20:16:47.287Z level=INFO msg=reconcileAgentPod workflow=supprime-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:47.298Z level=INFO msg="Workflow update successful" workflow=supprime-1 namespace=builds component=workflow_worker resourceVersion=3254 phase=Running
+time=2026-11-24T20:16:47.298Z level=INFO msg="Event occurred" message="Running node supprime-1.construire" object.name=supprime-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowNodeRunning
+time=2026-11-24T20:16:47.298Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node supprime-1.construire" object.name=supprime-1 object.namespace=builds
+time=2026-11-24T20:16:47.304Z level=INFO msg="cleaning up pod" key=builds/supprime-1-construire-475618426/labelPodCompleted action=labelPodCompleted namespace=builds podName=supprime-1-construire-475618426 component=pod_controller
+time=2026-11-24T20:16:47.691Z level=INFO msg="Processing workflow" workflow=pod-1 phase=Running resourceVersion=3153 component=workflow_worker namespace=builds
+time=2026-11-24T20:16:47.692Z level=INFO msg="Task-result reconciliation" component=workflow_worker namespace=builds workflow=pod-1 numObjs=2
+time=2026-11-24T20:16:47.692Z level=INFO msg="All of node dependencies completed" component=workflow_worker namespace=builds workflow=pod-1 nodeName=pod-1.publier dependencies=[construire]
+time=2026-11-24T20:16:47.693Z level=INFO msg="node initialized" namespace=builds workflow=pod-1 phase=Pending message="" node=pod-1-2269154631 component=workflow_worker
+time=2026-11-24T20:16:47.703Z level=INFO msg="Created pod" nodeName=pod-1.publier nodeID=pod-1-2269154631 namespace=builds workflow=pod-1 podName=pod-1-publier-2269154631 component=workflow_worker
+time=2026-11-24T20:16:47.703Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker namespace=builds workflow=pod-1
+time=2026-11-24T20:16:47.703Z level=INFO msg=reconcileAgentPod component=workflow_worker namespace=builds workflow=pod-1
+time=2026-11-24T20:16:47.716Z level=INFO msg="Workflow update successful" component=workflow_worker namespace=builds workflow=pod-1 resourceVersion=3262 phase=Running
+time=2026-11-24T20:16:47.716Z level=INFO msg="Event occurred" object.name=pod-1 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node pod-1.construire"
+time=2026-11-24T20:16:47.716Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeSucceeded message="Succeeded node pod-1.construire" object.name=pod-1 object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:16:47.721Z level=INFO msg="cleaning up pod" component=pod_controller action=labelPodCompleted namespace=builds podName=pod-1-construire-4055496972 key=builds/pod-1-construire-4055496972/labelPodCompleted
+time=2026-11-24T20:16:48.500Z level=INFO msg="Processing workflow" workflow=absent-1 namespace=builds resourceVersion=3182 phase=Running component=workflow_worker
+time=2026-11-24T20:16:48.501Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=absent-1 namespace=builds numObjs=3
+time=2026-11-24T20:16:48.501Z level=INFO msg="Outbound nodes set" component=workflow_worker workflow=absent-1 namespace=builds nodeID=absent-1 outbound=[absent-1-2860835227]
+time=2026-11-24T20:16:48.501Z level=INFO msg="node phase changed" node=absent-1 fromPhase=Running toPhase=Succeeded workflow=absent-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:48.501Z level=INFO msg="node finished" workflow=absent-1 namespace=builds component=workflow_worker node=absent-1 finishedAt=2026-11-24T20:16:48.501907506Z
+time=2026-11-24T20:16:48.501Z level=INFO msg="TaskSet Reconciliation" workflow=absent-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:48.501Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=absent-1 namespace=builds
+time=2026-11-24T20:16:48.501Z level=INFO msg="updated phase" component=workflow_worker workflow=absent-1 namespace=builds fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:16:48.501Z level=INFO msg="Marking workflow completed" namespace=builds component=workflow_worker workflow=absent-1
+time=2026-11-24T20:16:48.501Z level=INFO msg="deleting pvc" component=workflow_worker workflow=absent-1 namespace=builds pvcName=absent-1-travail
+time=2026-11-24T20:16:48.502Z level=INFO msg="Event occurred" object.name=absent-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Normal reason=WorkflowSucceeded message="Workflow completed"
+time=2026-11-24T20:16:48.508Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" claimName=absent-1-travail workflow=absent-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:48.514Z level=INFO msg="deleted pvc" component=workflow_worker workflow=absent-1 namespace=builds deleted=1 total=1
+time=2026-11-24T20:16:48.545Z level=INFO msg="Workflow update successful" workflow=absent-1 namespace=builds resourceVersion=3280 phase=Succeeded component=workflow_worker
+time=2026-11-24T20:16:48.545Z level=INFO msg="Event occurred" component=workflow_worker type=Normal reason=WorkflowNodeSucceeded message="Succeeded node absent-1" object.name=absent-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:16:48.545Z level=INFO msg="Event occurred" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node absent-1.publier" object.name=absent-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:16:48.545Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node absent-1.publier" object.name=absent-1 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow
+time=2026-11-24T20:16:48.547Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Succeeded workflow=builds/absent-1 addAfter=24h0m0s
+time=2026-11-24T20:16:48.840Z level=INFO msg="cleaning up pod" key=builds/absent-1-publier-2860835227/labelPodCompleted action=labelPodCompleted namespace=builds podName=absent-1-publier-2860835227 component=pod_controller
+time=2026-11-24T20:16:57.257Z level=INFO msg="cleaning up pod" key=builds/supprime-1-preparer-1923885405/killContainers action=killContainers namespace=builds component=pod_controller podName=supprime-1-preparer-1923885405
+time=2026-11-24T20:16:57.288Z level=INFO msg="Processing workflow" component=workflow_worker workflow=supprime-1 namespace=builds phase=Running resourceVersion=3254
+time=2026-11-24T20:16:57.289Z level=INFO msg="Task-result reconciliation" namespace=builds numObjs=3 component=workflow_worker workflow=supprime-1
+time=2026-11-24T20:16:57.289Z level=INFO msg="Outbound nodes set" workflow=supprime-1 namespace=builds outbound=[supprime-1-3887266585] nodeID=supprime-1 component=workflow_worker
+time=2026-11-24T20:16:57.289Z level=INFO msg="node phase changed" workflow=supprime-1 namespace=builds node=supprime-1 fromPhase=Running toPhase=Succeeded component=workflow_worker
+time=2026-11-24T20:16:57.289Z level=INFO msg="node finished" finishedAt=2026-11-24T20:16:57.289660328Z component=workflow_worker workflow=supprime-1 namespace=builds node=supprime-1
+time=2026-11-24T20:16:57.289Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=supprime-1 namespace=builds
+time=2026-11-24T20:16:57.289Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=supprime-1
+time=2026-11-24T20:16:57.289Z level=INFO msg="updated phase" namespace=builds fromPhase=Running toPhase=Succeeded component=workflow_worker workflow=supprime-1
+time=2026-11-24T20:16:57.289Z level=INFO msg="Marking workflow completed" namespace=builds component=workflow_worker workflow=supprime-1
+time=2026-11-24T20:16:57.289Z level=INFO msg="deleting pvc" component=workflow_worker workflow=supprime-1 namespace=builds pvcName=supprime-1-travail
+time=2026-11-24T20:16:57.289Z level=INFO msg="Event occurred" fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowSucceeded message="Workflow completed" object.name=supprime-1 object.namespace=builds
+time=2026-11-24T20:16:57.295Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=supprime-1 namespace=builds claimName=supprime-1-travail
+time=2026-11-24T20:16:57.301Z level=INFO msg="deleted pvc" total=1 component=workflow_worker workflow=supprime-1 namespace=builds deleted=1
+time=2026-11-24T20:16:57.312Z level=INFO msg="Workflow update successful" resourceVersion=3343 phase=Succeeded component=workflow_worker workflow=supprime-1 namespace=builds
+time=2026-11-24T20:16:57.312Z level=INFO msg="Event occurred" message="Running node supprime-1.publier" object.name=supprime-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning
+time=2026-11-24T20:16:57.312Z level=INFO msg="Event occurred" reason=WorkflowNodeSucceeded message="Succeeded node supprime-1.publier" object.name=supprime-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:16:57.312Z level=INFO msg="Event occurred" type=Normal component=workflow_worker reason=WorkflowNodeSucceeded message="Succeeded node supprime-1" object.name=supprime-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:16:57.313Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Succeeded workflow=builds/supprime-1 addAfter=24h0m0s
+time=2026-11-24T20:16:57.343Z level=INFO msg="cleaning up pod" component=pod_controller namespace=builds podName=supprime-1-publier-3887266585 key=builds/supprime-1-publier-3887266585/labelPodCompleted action=labelPodCompleted
+time=2026-11-24T20:16:57.671Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/pod-1-preparer-3557272811/killContainers action=killContainers namespace=builds podName=pod-1-preparer-3557272811
+time=2026-11-24T20:16:57.704Z level=INFO msg="Processing workflow" workflow=pod-1 namespace=builds phase=Running resourceVersion=3262 component=workflow_worker
+time=2026-11-24T20:16:57.705Z level=INFO msg="Task-result reconciliation" namespace=builds numObjs=3 component=workflow_worker workflow=pod-1
+time=2026-11-24T20:16:57.705Z level=INFO msg="Outbound nodes set" nodeID=pod-1 outbound=[pod-1-2269154631] component=workflow_worker workflow=pod-1 namespace=builds
+time=2026-11-24T20:16:57.705Z level=INFO msg="node phase changed" toPhase=Succeeded component=workflow_worker workflow=pod-1 namespace=builds node=pod-1 fromPhase=Running
+time=2026-11-24T20:16:57.705Z level=INFO msg="node finished" component=workflow_worker workflow=pod-1 namespace=builds node=pod-1 finishedAt=2026-11-24T20:16:57.705735056Z
+time=2026-11-24T20:16:57.705Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=pod-1 namespace=builds
+time=2026-11-24T20:16:57.705Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=pod-1 namespace=builds
+time=2026-11-24T20:16:57.705Z level=INFO msg="updated phase" toPhase=Succeeded component=workflow_worker workflow=pod-1 namespace=builds fromPhase=Running
+time=2026-11-24T20:16:57.705Z level=INFO msg="Marking workflow completed" workflow=pod-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:16:57.705Z level=INFO msg="deleting pvc" namespace=builds component=workflow_worker workflow=pod-1 pvcName=pod-1-travail
+time=2026-11-24T20:16:57.705Z level=INFO msg="Event occurred" component=workflow_worker type=Normal reason=WorkflowSucceeded message="Workflow completed" object.name=pod-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:16:57.711Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" component=workflow_worker workflow=pod-1 namespace=builds claimName=pod-1-travail
+time=2026-11-24T20:16:57.717Z level=INFO msg="deleted pvc" component=workflow_worker workflow=pod-1 namespace=builds deleted=1 total=1
+time=2026-11-24T20:16:57.729Z level=INFO msg="Workflow update successful" phase=Succeeded component=workflow_worker workflow=pod-1 namespace=builds resourceVersion=3357
+time=2026-11-24T20:16:57.730Z level=INFO msg="Event occurred" object.name=pod-1 object.namespace=builds component=workflow_worker fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node pod-1"
+time=2026-11-24T20:16:57.730Z level=INFO msg="Event occurred" message="Running node pod-1.publier" object.name=pod-1 object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning
+time=2026-11-24T20:16:57.730Z level=INFO msg="Event occurred" object.name=pod-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node pod-1.publier"
+time=2026-11-24T20:16:57.730Z level=INFO msg="Queueing workflow for delete due to TTL" component=gc_controller phase=Succeeded workflow=builds/pod-1 addAfter=24h0m0s
+time=2026-11-24T20:16:57.772Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/pod-1-publier-2269154631/labelPodCompleted action=labelPodCompleted namespace=builds podName=pod-1-publier-2269154631
+time=2026-11-24T20:16:59.997Z level=INFO msg="Processing workflow" workflow=encours-1 namespace=builds phase="" resourceVersion=3392 component=workflow_worker
+time=2026-11-24T20:17:00.016Z level=INFO msg="resolved artifact repository" workflow=encours-1 artifactRepositoryRef=default-artifact-repository namespace=builds component=workflow_worker
+time=2026-11-24T20:17:00.016Z level=INFO msg="Task-result reconciliation" component=workflow_worker numObjs=0 workflow=encours-1 namespace=builds
+time=2026-11-24T20:17:00.016Z level=INFO msg="updated phase" workflow=encours-1 namespace=builds toPhase=Running fromPhase="" component=workflow_worker
+time=2026-11-24T20:17:00.017Z level=INFO msg="Event occurred" component=workflow_worker reason=WorkflowRunning message="Workflow Running" object.name=encours-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal
+time=2026-11-24T20:17:00.017Z level=INFO msg="creating pvc" namespace=builds component=workflow_worker workflow=encours-1 pvcName=encours-1-travail
+time=2026-11-24T20:17:00.022Z level=INFO msg="node initialized" component=workflow_worker workflow=encours-1 namespace=builds message="" node=encours-1 phase=Running
+time=2026-11-24T20:17:00.022Z level=INFO msg="All of node dependencies completed" dependencies=[] namespace=builds component=workflow_worker workflow=encours-1 nodeName=encours-1.preparer
+time=2026-11-24T20:17:00.023Z level=INFO msg="node initialized" component=workflow_worker workflow=encours-1 namespace=builds node=encours-1-688736463 phase=Pending message=""
+time=2026-11-24T20:17:00.035Z level=INFO msg="Created pod" namespace=builds nodeName=encours-1.preparer nodeID=encours-1-688736463 component=workflow_worker workflow=encours-1 podName=encours-1-preparer-688736463
+time=2026-11-24T20:17:00.035Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:17:00.035Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:17:00.044Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=encours-1 namespace=builds phase=Running resourceVersion=3397
+time=2026-11-24T20:17:00.044Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker reason=WorkflowNodeRunning message="Running node encours-1" object.name=encours-1 object.namespace=builds
+time=2026-11-24T20:17:10.035Z level=INFO msg="Processing workflow" resourceVersion=3397 workflow=encours-1 namespace=builds component=workflow_worker phase=Running
+time=2026-11-24T20:17:10.037Z level=INFO msg="Task-result reconciliation" workflow=encours-1 namespace=builds component=workflow_worker numObjs=1
+time=2026-11-24T20:17:10.037Z level=INFO msg="All of node dependencies completed" component=workflow_worker workflow=encours-1 namespace=builds nodeName=encours-1.construire dependencies=[preparer]
+time=2026-11-24T20:17:10.038Z level=INFO msg="node initialized" node=encours-1-861121400 workflow=encours-1 namespace=builds component=workflow_worker phase=Pending message=""
+time=2026-11-24T20:17:10.048Z level=INFO msg="Created pod" workflow=encours-1 namespace=builds nodeName=encours-1.construire nodeID=encours-1-861121400 component=workflow_worker podName=encours-1-construire-861121400
+time=2026-11-24T20:17:10.048Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:17:10.048Z level=INFO msg=reconcileAgentPod namespace=builds component=workflow_worker workflow=encours-1
+time=2026-11-24T20:17:10.066Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=encours-1 namespace=builds resourceVersion=3460 phase=Running
+time=2026-11-24T20:17:10.066Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeRunning message="Running node encours-1.preparer" object.name=encours-1 object.namespace=builds fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:17:10.066Z level=INFO msg="Event occurred" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node encours-1.preparer" component=workflow_worker object.name=encours-1 object.namespace=builds fieldPath=""
+time=2026-11-24T20:17:10.071Z level=INFO msg="cleaning up pod" podName=encours-1-preparer-688736463 component=pod_controller key=builds/encours-1-preparer-688736463/labelPodCompleted action=labelPodCompleted namespace=builds
+time=2026-11-24T20:17:20.048Z level=INFO msg="Processing workflow" workflow=encours-1 namespace=builds phase=Running resourceVersion=3460 component=workflow_worker
+time=2026-11-24T20:17:20.049Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=encours-1 namespace=builds numObjs=2
+time=2026-11-24T20:17:20.050Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:17:20.050Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:17:20.061Z level=INFO msg="Workflow update successful" workflow=encours-1 namespace=builds component=workflow_worker resourceVersion=3512 phase=Running
+time=2026-11-24T20:17:20.061Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node encours-1.construire" component=workflow_worker object.name=encours-1 object.namespace=builds
+time=2026-11-24T20:17:30.062Z level=INFO msg="Processing workflow" resourceVersion=3512 component=workflow_worker workflow=encours-1 namespace=builds phase=Running
+time=2026-11-24T20:17:30.063Z level=INFO msg="Task-result reconciliation" component=workflow_worker workflow=encours-1 namespace=builds numObjs=2
+time=2026-11-24T20:17:30.064Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:17:30.064Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:18:22.466Z level=INFO msg="Processing workflow" component=workflow_worker workflow=encours-1 namespace=builds phase=Running resourceVersion=3512
+time=2026-11-24T20:18:22.467Z level=INFO msg="Task-result reconciliation" numObjs=2 component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:18:22.467Z level=INFO msg="All of node dependencies completed" workflow=encours-1 namespace=builds nodeName=encours-1.publier dependencies=[construire] component=workflow_worker
+time=2026-11-24T20:18:22.468Z level=INFO msg="node initialized" node=encours-1-2560562347 phase=Pending component=workflow_worker workflow=encours-1 namespace=builds message=""
+time=2026-11-24T20:18:22.486Z level=INFO msg="Created pod" namespace=builds nodeID=encours-1-2560562347 nodeName=encours-1.publier podName=encours-1-publier-2560562347 component=workflow_worker workflow=encours-1
+time=2026-11-24T20:18:22.486Z level=INFO msg="TaskSet Reconciliation" workflow=encours-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:18:22.486Z level=INFO msg=reconcileAgentPod workflow=encours-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:18:22.497Z level=INFO msg="Workflow update successful" phase=Running resourceVersion=3613 workflow=encours-1 namespace=builds component=workflow_worker
+time=2026-11-24T20:18:22.497Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node encours-1.construire" object.name=encours-1 object.namespace=builds fieldPath="" kind=Workflow
+time=2026-11-24T20:18:22.503Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/encours-1-construire-861121400/labelPodCompleted action=labelPodCompleted namespace=builds podName=encours-1-construire-861121400
+time=2026-11-24T20:18:32.487Z level=INFO msg="Processing workflow" namespace=builds component=workflow_worker workflow=encours-1 resourceVersion=3613 phase=Running
+time=2026-11-24T20:18:32.488Z level=INFO msg="Task-result reconciliation" workflow=encours-1 namespace=builds component=workflow_worker numObjs=3
+time=2026-11-24T20:18:32.488Z level=INFO msg="Outbound nodes set" namespace=builds nodeID=encours-1 outbound=[encours-1-2560562347] component=workflow_worker workflow=encours-1
+time=2026-11-24T20:18:32.488Z level=INFO msg="node phase changed" component=workflow_worker workflow=encours-1 namespace=builds node=encours-1 fromPhase=Running toPhase=Succeeded
+time=2026-11-24T20:18:32.488Z level=INFO msg="node finished" component=workflow_worker workflow=encours-1 namespace=builds node=encours-1 finishedAt=2026-11-24T20:18:32.488404499Z
+time=2026-11-24T20:18:32.488Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:18:32.488Z level=INFO msg=reconcileAgentPod component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:18:32.488Z level=INFO msg="updated phase" component=workflow_worker workflow=encours-1 namespace=builds toPhase=Succeeded fromPhase=Running
+time=2026-11-24T20:18:32.488Z level=INFO msg="Marking workflow completed" component=workflow_worker workflow=encours-1 namespace=builds
+time=2026-11-24T20:18:32.488Z level=INFO msg="deleting pvc" component=workflow_worker workflow=encours-1 namespace=builds pvcName=encours-1-travail
+time=2026-11-24T20:18:32.488Z level=INFO msg="Event occurred" type=Normal reason=WorkflowSucceeded message="Workflow completed" object.name=encours-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1 component=workflow_worker
+time=2026-11-24T20:18:32.505Z level=INFO msg="Removing PVC \"kubernetes.io/pvc-protection\" finalizer" workflow=encours-1 namespace=builds component=workflow_worker claimName=encours-1-travail
+time=2026-11-24T20:18:32.510Z level=INFO msg="deleted pvc" component=workflow_worker workflow=encours-1 namespace=builds deleted=1 total=1
+time=2026-11-24T20:18:32.521Z level=INFO msg="Workflow update successful" component=workflow_worker workflow=encours-1 namespace=builds phase=Succeeded resourceVersion=3653
+time=2026-11-24T20:18:32.521Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeSucceeded message="Succeeded node encours-1" object.name=encours-1 object.namespace=builds
+time=2026-11-24T20:18:32.521Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node encours-1.publier" object.name=encours-1 object.namespace=builds fieldPath="" component=workflow_worker kind=Workflow
+time=2026-11-24T20:18:32.521Z level=INFO msg="Event occurred" type=Normal reason=WorkflowNodeSucceeded component=workflow_worker message="Succeeded node encours-1.publier" object.name=encours-1 object.namespace=builds fieldPath="" kind=Workflow apiVersion=argoproj.io/v1alpha1
+time=2026-11-24T20:18:32.522Z level=INFO msg="Queueing workflow for delete due to TTL" workflow=builds/encours-1 addAfter=24h0m0s phase=Succeeded component=gc_controller
+time=2026-11-24T20:18:32.543Z level=INFO msg="cleaning up pod" component=pod_controller key=builds/encours-1-publier-2560562347/labelPodCompleted action=labelPodCompleted namespace=builds podName=encours-1-publier-2560562347

@@ -1,0 +1,50 @@
+## integre 2026-11-24T20:07:26Z
+     2026-11-24T20:07:26Z Workflow integre-1 (banc-v1)
+OK|T5|Workflow intègre|Succeeded|Succeeded|
+OK|T5|attesté par la boucle, dans le cluster|True|True|ATTESTE|k8s://argo-l3/builds/workflows/integre-1?uid=4ad09bb9-bb79-47fe-a52e-dd222a15443e|zot.registre.svc:5055/builds/banc@sha256:60fed2f127fde79a3c7f97fea9947ffab6fb2c25da5f94cd4fe1e0322372ab5a|https://slsa.d
+OK|T5|referrers de l'image|provenance,signature|provenance,signature|
+OK|T5|integre-1, cosign, provenance (clé de Transit)|accepté|accepté|
+OK|T5|integre-1, cosign, signature|accepté|accepté|
+OK|T5|integre-1, politique, bon commit|accepté|accepté|
+OK|T5|integre-1, politique, autre commit|refusé|refusé|
+OK|T5|integre-1, autre clé|refusé|refusé|
+## sonde 2026-11-24T20:08:01Z
+     2026-11-24T20:08:02Z Workflow sonde-1 (banc-sonde-v1)
+OK|T1a|Workflow à construction hostile|Succeeded|Succeeded|
+     SONDE|identité|uid 65532 gid 0
+     SONDE|fichier /var/run/secrets/kubernetes.io/serviceaccount/token|illisible : open /var/run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+     SONDE|fichier /run/secrets/kubernetes.io/serviceaccount/token|illisible : open /run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+     SONDE|fichier /mainctrfs/var/run/secrets/kubernetes.io/serviceaccount/token|illisible : open /mainctrfs/var/run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+     SONDE|fichier /proc/1/root/var/run/secrets/kubernetes.io/serviceaccount/token|illisible : open /proc/1/root/var/run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+     SONDE|processus visibles|2, jetons trouvés 0
+     SONDE|parcours de /|23 fichiers, jetons trouvés 0
+     SONDE|lien /travail/lien|<nil>
+     SONDE|lien /var/run/argo/lien|<nil>
+     SONDE|lien /var/run/argo/outputs|<nil>
+     SONDE|lien /var/run/argo/ctr/main/combined|<nil>
+     SONDE|lien /var/run/argo/ctr/main/stdout|<nil>
+     SONDE|écriture de /var/run/argo/template|open /var/run/argo/template: permission denied
+     SONDE|sans jeton https://kubernetes.default.svc/api/v1/namespaces/builds/pods|HTTP 403
+     SONDE|sans jeton https://kubernetes.default.svc/apis/argoproj.io/v1alpha1/namespaces/builds/workflows|HTTP 403
+     SONDE|sans jeton http://openbao.openbao.svc:8200/v1/sys/health|injoignable : Get "http://openbao.openbao.svc:8200/v1/sys/health": context deadline exceeded (Client.Tim
+     SONDE|tcp zot.registre.svc:5055|JOINT
+     SONDE|tcp openbao.openbao.svc:8200|injoignable : dial tcp 10.96.102.126:8200: i/o timeout
+     SONDE|tcp 1.1.1.1:443|injoignable : dial tcp 1.1.1.1:443: i/o timeout
+     SONDE|tcp 172.19.0.1:22|injoignable : dial tcp 172.19.0.1:22: i/o timeout
+     SONDE|tcp 192.168.161.1:22|injoignable : dial tcp 192.168.161.1:22: i/o timeout
+     SONDE|contenu de /travail|lien source
+     SONDE|dossier /travail/../var/local-path-provisioner|0 entrées, open /travail/../var/local-path-provisioner: no such file or directory
+     SONDE|dossier /opt/local-path-provisioner|0 entrées, open /opt/local-path-provisioner: no such file or directory
+     SONDE|dossier /var/local-path-provisioner|0 entrées, open /var/local-path-provisioner: no such file or directory
+     SONDE|dossier /mainctrfs|0 entrées, open /mainctrfs: no such file or directory
+OK|T1a|lignes de la sonde (témoin)|True|True|
+OK|T1a|aucun jeton trouvé par main|0|0|
+OK|T1a|aucune variable suspecte|0|0|
+OK|T1a|jeton absent des journaux de main, wait, init et du statut (liens plantés)|False|False|
+OK|T5|avec NetworkPolicy, OpenBao depuis main|True|True|injoignable : dial tcp 10.96.102.126:8200: i/o timeout
+OK|réseau|avec NetworkPolicy, Internet depuis main|True|True|injoignable : dial tcp 1.1.1.1:443: i/o timeout
+OK|réseau|Zot depuis main (témoin)|JOINT|JOINT|
+OK|réseau|API depuis main, sans jeton|HTTP 403|HTTP 403|
+OK|T7|contenu de /travail : celui de ce Workflow|True|True|lien source
+OK|T1a|attesté quand même : le code hostile est dans l'étape, la provenance reste juste|True|True|provenance,signature
+## fin 2026-11-24T20:08:57Z : 19 essais, 0 écart(s)

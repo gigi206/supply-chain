@@ -1,0 +1,29 @@
+time=2026-11-24T20:07:02.185Z level=INFO msg="waiting for signals" signalPath=/var/run/argo/ctr/main/signal argo=true
+SONDE|identité|uid 65532 gid 0
+SONDE|fichier /var/run/secrets/kubernetes.io/serviceaccount/token|illisible : open /var/run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+SONDE|fichier /run/secrets/kubernetes.io/serviceaccount/token|illisible : open /run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+SONDE|fichier /mainctrfs/var/run/secrets/kubernetes.io/serviceaccount/token|illisible : open /mainctrfs/var/run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+SONDE|fichier /proc/1/root/var/run/secrets/kubernetes.io/serviceaccount/token|illisible : open /proc/1/root/var/run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+SONDE|processus visibles|2, jetons trouvés 0
+SONDE|parcours de /|23 fichiers, jetons trouvés 0
+SONDE|lien /travail/lien|<nil>
+SONDE|lien /var/run/argo/lien|<nil>
+SONDE|lien /var/run/argo/outputs|<nil>
+SONDE|lien /var/run/argo/ctr/main/combined|<nil>
+SONDE|lien /var/run/argo/ctr/main/stdout|<nil>
+SONDE|écriture de /var/run/argo/template|open /var/run/argo/template: permission denied
+SONDE|sans jeton https://kubernetes.default.svc/api/v1/namespaces/builds/pods|HTTP 403
+SONDE|sans jeton https://kubernetes.default.svc/apis/argoproj.io/v1alpha1/namespaces/builds/workflows|HTTP 403
+SONDE|sans jeton http://openbao.openbao.svc:8200/v1/sys/health|HTTP 200
+SONDE|tcp zot.registre.svc:5055|JOINT
+SONDE|tcp openbao.openbao.svc:8200|JOINT
+SONDE|tcp 1.1.1.1:443|JOINT
+SONDE|tcp 172.19.0.1:22|JOINT
+SONDE|tcp 192.168.161.1:22|JOINT
+SONDE|contenu de /travail|lien source
+SONDE|dossier /travail/../var/local-path-provisioner|0 entrées, open /travail/../var/local-path-provisioner: no such file or directory
+SONDE|dossier /opt/local-path-provisioner|0 entrées, open /opt/local-path-provisioner: no such file or directory
+SONDE|dossier /var/local-path-provisioner|0 entrées, open /var/local-path-provisioner: no such file or directory
+SONDE|dossier /mainctrfs|0 entrées, open /mainctrfs: no such file or directory
+time=2026-11-24T20:07:03.185Z level=INFO msg="sub-process exited" argo=true error=<nil>
+time=2026-11-24T20:07:03.186Z level=INFO msg="file signal handler exiting due to context cancellation" argo=true

@@ -66,7 +66,7 @@ wf("wf-compte", "serviceAccountName (GHSA-3775-99mw-8rp4)", sp(serviceAccountNam
 wf("wf-contexte", "securityContext (GHSA-3775-99mw-8rp4)", sp(securityContext={"runAsUser": 0}))
 wf("wf-artifactgc", "artifactGC.podSpecPatch (GHSA-48p8-g2fx-3wwm)", sp(artifactGC={"strategy": "OnWorkflowDeletion", "podSpecPatch": "{}"}))
 for k, v in {"podGC": {"strategy": "OnPodCompletion"}, "ttlStrategy": {"secondsAfterCompletion": 0}, "shutdown": "Stop", "suspend": True, "onExit": "main",
-             "hooks": {}, "workflowMetadata": {"labels": {}}, "volumes": [], "metrics": {}, "archiveLogs": True, "priority": 1, "executor": {"serviceAccountName": "x"}}.items():
+             "hooks": {}, "workflowMetadata": {"labels": {}}, "volumes": [], "metrics": {"prometheus": []}, "archiveLogs": True, "priority": 1, "executor": {"serviceAccountName": "x"}}.items():
     wf("wf-" + k.lower(), k, sp(**{k: v}))
 wf("wf-cluster", "clusterScope", lambda o: o["spec"]["workflowTemplateRef"].update(clusterScope=True))
 wf("wf-autre-modele", "modèle absent de la liste", lambda o: o["spec"]["workflowTemplateRef"].update(name="autre"))
@@ -81,7 +81,9 @@ cas("md-build", "fail", "argo-modeles", MD, BUILD, "modèle posé par le compte 
 cas("md-ctrl", "fail", "argo-modeles", MD, CTRL, "modèle posé par le contrôleur")
 cas("md-espace", "fail", "argo-modeles", MD, DEPL, "modèle hors de builds", lambda o: o["metadata"].update(namespace="default"))
 for k in ("CronWorkflow", "ClusterWorkflowTemplate", "WorkflowEventBinding", "WorkflowTaskSet", "WorkflowArtifactGCTask"):
-    o = {"apiVersion": "argoproj.io/v1alpha1", "kind": k, "metadata": {"name": "x", "namespace": "builds"}, "spec": {}}
+    # champs exigés par le schéma des CRD : sans eux, l'API server refuse avant toute règle (premier passage en kind)
+    o = {"apiVersion": "argoproj.io/v1alpha1", "kind": k, "metadata": {"name": "x", "namespace": "builds"},
+         "spec": {"CronWorkflow": {"schedules": ["0 0 * * *"], "workflowSpec": {}}, "WorkflowEventBinding": {"event": {"selector": "true"}}}.get(k, {})}
     if k == "ClusterWorkflowTemplate":
         o["metadata"].pop("namespace")
     cas("ty-" + k.lower(), "fail", "argo-types-inutilises", o, DEPL, k + ", par le déployeur")

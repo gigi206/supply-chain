@@ -1,0 +1,9 @@
+## entree 2026-11-24T20:18:49Z
+     2026-11-24T20:18:49Z Workflow long-7 (banc-long-v1)
+OK|entrée|exec, par l'administrateur|True|True|The pods "long-7-construire-3292011883" is invalid: : ValidatingAdmissionPolicy 'argo-pods-entree' with binding 'argo-pods-entree' denied request: aucune entrée dans un pod de builds
+OK|entrée|attach, par l'administrateur|True|True|y pressing enter. The pods "long-7-construire-3292011883" is invalid: : ValidatingAdmissionPolicy 'argo-pods-entree' with binding 'argo-pods-entree' denied request: aucune entrée dans un pod de builds
+OK|entrée|port-forward, par l'administrateur|True|True|upgrading connection: pods "long-7-construire-3292011883" is forbidden: ValidatingAdmissionPolicy 'argo-pods-entree' with binding 'argo-pods-entree' denied request: aucune entrée dans un pod de builds
+OK|entrée|conteneur éphémère, par l'administrateur|True|True|ies.drop=["ALL"]) The pods "long-7-construire-3292011883" is invalid: : ValidatingAdmissionPolicy 'argo-pods-entree' with binding 'argo-pods-entree' denied request: aucune entrée dans un pod de builds
+KO|entrée|exec dans un autre espace (témoin du sélecteur)|0|1|error: Internal error occurred: Internal error occurred: error executing command in container: failed to exec in container: failed to start exec "4f96e22715c55d14f7a71c30f7b32cc8152154c20d8183eb6ca0d4b0d5b2c206
+OK|entrée|le Workflow se termine et est attesté|True|True|
+## fin 2026-11-24T20:20:27Z : 6 essais, 1 écart(s)

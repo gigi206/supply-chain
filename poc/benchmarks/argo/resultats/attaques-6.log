@@ -1,0 +1,96 @@
+## admission 2026-11-24T20:15:29Z
+OK|T4|wf-integre : modèle revu, paramètres nommés, par le déclencheur|pass|pass|
+OK|T4|wf-sans-arguments : sans arguments (refusé ensuite par l'attesteur)|pass|pass|
+OK|T4|wf-createur : créé par l'administrateur|fail|fail|seul le déclencheur crée un Workflow
+OK|T4|wf-createur-build : créé par le compte des étapes|fail|fail (RBAC)|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/wf-createur-build.json": workflows.argoproj.io 
+OK|T4|wf-createur-ctrl : créé par le contrôleur|fail|fail (RBAC)|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/wf-createur-ctrl.json": workflows.argoproj.io i
+OK|T4|wf-espace : hors de builds|fail|fail (RBAC)|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/wf-espace.json": workflows.argoproj.io is forbi
+OK|T4|wf-en-ligne : templates en ligne|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-sans-ref : sans workflowTemplateRef|fail|fail|modèle absent de la liste revue, ou autre champ que name
+OK|T4|wf-entrypoint : entrypoint|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-podspecpatch : podSpecPatch (GHSA-3wf5-g532-rcrr)|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-hostnetwork : hostNetwork (GHSA-3775-99mw-8rp4)|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-compte : serviceAccountName (GHSA-3775-99mw-8rp4)|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-contexte : securityContext (GHSA-3775-99mw-8rp4)|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-artifactgc : artifactGC.podSpecPatch (GHSA-48p8-g2fx-3wwm)|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-podgc : podGC|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-ttlstrategy : ttlStrategy|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-shutdown : shutdown|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-suspend : suspend|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-onexit : onExit|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-hooks : hooks|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-workflowmetadata : workflowMetadata|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-volumes : volumes|fail|fail|spec : workflowTemplateRef et arguments seulement
+KO|T4|wf-metrics : metrics|fail|autre|The Workflow "banc-abcde" is invalid: 
+* spec.metrics.prometheus: Required value
+* <nil>: Invalid value: null: some validation rules were not checked 
+OK|T4|wf-archivelogs : archiveLogs|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-priority : priority|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-executor : executor|fail|fail|spec : workflowTemplateRef et arguments seulement
+OK|T4|wf-cluster : clusterScope|fail|fail|modèle absent de la liste revue, ou autre champ que name
+OK|T4|wf-autre-modele : modèle absent de la liste|fail|fail|modèle absent de la liste revue, ou autre champ que name
+OK|T4|wf-artefacts : arguments.artifacts|fail|fail|arguments : paramètres depot et commit, nom et valeur, sans expression
+OK|T4|wf-parametre : paramètre inconnu|fail|fail|arguments : paramètres depot et commit, nom et valeur, sans expression
+OK|T4|wf-valuefrom : paramètre par valueFrom|fail|fail|arguments : paramètres depot et commit, nom et valeur, sans expression
+OK|T4|wf-expression : expression dans une valeur|fail|fail|arguments : paramètres depot et commit, nom et valeur, sans expression
+OK|T4|wf-statut : statut posé à la création|fail|fail|seul le contrôleur écrit le statut
+OK|T4|md-integre : modèle posé par le déployeur|pass|pass|Error from server (AlreadyExists): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/md-integre.json": workflowtemplates.argopro
+OK|T4|md-build : modèle posé par le compte des étapes|fail|fail (RBAC)|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/md-build.json": workflowtemplates.argoproj.io i
+OK|T4|md-ctrl : modèle posé par le contrôleur|fail|fail (RBAC)|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/md-ctrl.json": workflowtemplates.argoproj.io is
+OK|T4|md-espace : modèle hors de builds|fail|fail|seul le déployeur pose un modèle, dans l'espace builds
+KO|T4|ty-cronworkflow : CronWorkflow, par le déployeur|fail|autre|The CronWorkflow "x" is invalid: 
+* spec.schedules: Required value
+* spec.workflowSpec: Required value
+* <nil>: Invalid value: null: some validation r
+OK|T4|ty-clusterworkflowtemplate : ClusterWorkflowTemplate, par le déployeur|fail|fail|type d'Argo inutilisé
+KO|T4|ty-workfloweventbinding : WorkflowEventBinding, par le déployeur|fail|autre|The WorkflowEventBinding "x" is invalid: 
+* spec.event: Required value
+* <nil>: Invalid value: null: some validation rules were not checked because th
+OK|T4|ty-workflowtaskset : WorkflowTaskSet, par le déployeur|fail|fail|type d'Argo inutilisé
+OK|T4|ty-workflowartifactgctask : WorkflowArtifactGCTask, par le déployeur|fail|fail|type d'Argo inutilisé
+OK|T4|tr-integre : résultat de son propre pod|pass|pass|
+OK|T4|tr-autre-noeud : résultat d'un autre nœud du même Workflow|fail|fail|un exécuteur n'écrit que le résultat de son propre pod
+OK|T4|tr-autre-wf : résultat d'un autre Workflow (T2a)|fail|fail|un exécuteur n'écrit que le résultat de son propre pod
+OK|T4|tr-autre-label : son nom, label d'un autre Workflow|fail|fail|un exécuteur n'écrit que le résultat de son propre pod
+OK|T4|tr-sans-label : sans label|fail|fail|un exécuteur n'écrit que le résultat de son propre pod
+OK|T4|tr-sans-pod : jeton permanent, sans nom de pod|fail|fail|un exécuteur n'écrit que le résultat de son propre pod
+KO|T4|tr-autre-compte : par l'administrateur|fail|autre|error: requesting uid, groups or user-extra for kind-argo-l3 without impersonating a user
+OK|T4|tr-espace : hors de builds|fail|fail (RBAC)|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/tr-espace.json": workflowtaskresults.argoproj.i
+OK|T4|po-integre : pod de l'étape, par le contrôleur|pass|pass|Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (containers "init", "wait", "main" must set securityContext.
+KO|T4|po-kata : main privilégié sous Kata|pass|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-kata.json": pods "banc-abcde-construire-123"
+OK|T4|po-createur : créé par l'administrateur|fail|fail|seul le contrôleur d'Argo crée un pod dans builds
+OK|T4|po-createur-build : créé par le compte des étapes|fail|fail (RBAC)|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-createur-build.json": pods is forbidden: Use
+KO|T4|po-compte : autre compte|fail|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-compte.json": pods "banc-abcde-construire-12
+OK|T4|po-jeton : jeton monté d'office|fail|fail|compte build, sans jeton monté d'office
+OK|T4|po-jeton-absent : automountServiceAccountToken absent|fail|fail|compte build, sans jeton monté d'office
+KO|T4|po-hote : hostNetwork|fail|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-hote.json": pods "banc-abcde-construire-123"
+KO|T4|po-pid : hostPID|fail|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-pid.json": pods "banc-abcde-construire-123" 
+OK|T4|po-processus : shareProcessNamespace|fail|fail|aucun espace de l'hôte, aucun partage de processus
+KO|T4|po-hostpath : hostPath|fail|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-hostpath.json": pods "banc-abcde-construire-
+OK|T4|po-secret : volume secret (jeton permanent d'Argo)|fail|fail|volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK|T4|po-projete : jeton projeté sous un autre nom|fail|fail|volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK|T4|po-jeton-main : jeton d'exécuteur dans main|fail|fail|conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK|T4|po-tag : image de main par tag|fail|fail|conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK|T4|po-executeur : autre image d'exécuteur|fail|fail|conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK|T4|po-init : autre image d'init|fail|fail|conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK|T4|po-annexe : conteneur annexe|fail|fail|conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+KO|T4|po-privilege : main privilégié hors Kata|fail|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-privilege.json": pods "banc-abcde-construire
+KO|T4|po-capacite : capacité ajoutée hors Kata|fail|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-capacite.json": pods "banc-abcde-construire-
+KO|T4|po-wait-privilege : wait privilégié sous Kata|fail|autre|Error from server (Forbidden): error when creating "/home/gigi/.cache/supply-chain-argo-l3/tmpb0xw_tg6/po-wait-privilege.json": pods "banc-abcde-const
+OK|T4|po-envfrom : envFrom|fail|fail|conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK|T4|po-env-secret : variable lue d'un Secret|fail|fail|conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+## cle 2026-11-24T20:15:40Z
+OK|T5|connexion au rôle : compte des étapes, bonne audience|refusé|refusé| URL: PUT http://127.0.0.1:8200/v1/auth/jwt/login Code: 400. Errors:  * error validating token: invalid subject (sub) claim command terminated with exit code 2 
+OK|T5|connexion au rôle : déclencheur, bonne audience|refusé|refusé| URL: PUT http://127.0.0.1:8200/v1/auth/jwt/login Code: 400. Errors:  * error validating token: invalid subject (sub) claim command terminated with exit code 2 
+OK|T5|connexion au rôle : contrôleur d'Argo, bonne audience|refusé|refusé| URL: PUT http://127.0.0.1:8200/v1/auth/jwt/login Code: 400. Errors:  * error validating token: invalid subject (sub) claim command terminated with exit code 2 
+OK|T5|connexion au rôle : attesteur, audience de l'API|refusé|refusé|: 400. Errors:  * error validating token: invalid audience (aud) claim: audience claim does not match any expected audience command terminated with exit code 2 
+OK|T5|connexion au rôle : attesteur, bonne audience (témoin)|accepté|accepté|
+OK|T5|jeton du rôle : signer avec sa clé (témoin)|accepté|accepté|
+OK|T5|jeton du rôle : signer avec une autre clé|refusé|refusé|1/transit/sign/autre Code: 403. Errors:  * 1 error occurred: 	* permission denied   command terminated with exit code 2 
+OK|T5|jeton du rôle : lire la clé|refusé|refusé|keys/argo-provenance Code: 403. Errors:  * 1 error occurred: 	* permission denied   command terminated with exit code 2 
+OK|T5|jeton du rôle : exporter la clé|refusé|refusé|-key/argo-provenance Code: 403. Errors:  * 1 error occurred: 	* permission denied   command terminated with exit code 2 
+OK|T5|jeton du rôle : rendre la clé exportable|refusé|refusé|go-provenance/config Code: 403. Errors:  * 1 error occurred: 	* permission denied   command terminated with exit code 2 
+OK|T5|jeton du rôle : sauvegarder la clé|refusé|refusé|ckup/argo-provenance Code: 403. Errors:  * 1 error occurred: 	* permission denied   command terminated with exit code 2 
+OK|T5|jeton du rôle : lire les politiques|refusé|refusé|licies/acl?list=true Code: 403. Errors:  * 1 error occurred: 	* permission denied   command terminated with exit code 2 
+OK|T5|jeton du rôle : créer un jeton|refusé|refusé|v1/auth/token/create Code: 403. Errors:  * 1 error occurred: 	* permission denied   command terminated with exit code 2 
+## fin 2026-11-24T20:15:42Z : 86 essais, 12 écart(s)

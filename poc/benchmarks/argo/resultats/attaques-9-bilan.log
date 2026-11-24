@@ -1,0 +1,5 @@
+## bilan 2026-11-24T20:18:34Z
+OK|bilan|aucun jeton dans les journaux archivés|[]|[]|
+     contrôleur : 1 ligne(s) d'erreur ou de refus
+       level=ERROR msg="Server rejected event (will not retry!)" event="&Event{ObjectMeta:{workflow-controller.18eb13ebfd00b2eb  argo    0 0001-01-01 00:00:00 +0000 UTC <nil> <n
+## fin 2026-11-24T20:18:35Z : 1 essais, 0 écart(s)

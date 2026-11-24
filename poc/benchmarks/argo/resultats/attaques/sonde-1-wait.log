@@ -1,0 +1,11 @@
+time=2026-11-24T20:08:14.269Z level=INFO msg="Starting Workflow Executor" argo=true version=v4.1.6 buildDate=2026-10-22T08:12:51Z gitCommit=43021573c5a35cbafae009043c132dfcef43a112 gitTag=v4.1.6 gitTreeState=clean goVersion=go1.26.10
+time=2026-11-24T20:08:14.272Z level=INFO msg="Using executor retry strategy" argo=true Steps=5 Duration=1s Factor=1.6 Jitter=0.5
+time=2026-11-24T20:08:14.272Z level=INFO msg="Executor initialized" namespace=builds deadline=0001-01-01T00:00:00.000Z buildDate=2026-10-22T08:12:51Z goVersion=go1.26.10 version=v4.1.6 podName=sonde-1-construire-1424595944 argo=true gitCommit=43021573c5a35cbafae009043c132dfcef43a112 gitTag=v4.1.6 templateName=construire includeScriptOutput=false gitTreeState=clean
+time=2026-11-24T20:08:14.280Z level=INFO msg="Starting deadline monitor" argo=true containers=[main]
+time=2026-11-24T20:08:35.423Z level=INFO msg="Main container completed" argo=true error=<nil>
+time=2026-11-24T20:08:35.423Z level=INFO msg="No Script output reference in workflow. Capturing script output ignored" argo=true
+time=2026-11-24T20:08:35.423Z level=INFO msg="No output parameters" argo=true
+time=2026-11-24T20:08:35.423Z level=INFO msg="No output artifacts" argo=true
+time="2026-11-24T20:08:35.429Z" level=info msg="Alloc=7785 TotalAlloc=16872 Sys=28830 NumGC=5 Goroutines=9"
+time=2026-11-24T20:08:35.429Z level=INFO msg="no artifact sidecars to kill" argo=true
+time=2026-11-24T20:08:35.433Z level=INFO msg="Deadline monitor stopped" argo=true

@@ -1,0 +1,5 @@
+time=2026-11-24T20:07:01.396Z level=INFO msg="Starting Workflow Executor" goVersion=go1.26.10 version=v4.1.6 buildDate=2026-10-22T08:12:51Z argo=true gitCommit=43021573c5a35cbafae009043c132dfcef43a112 gitTag=v4.1.6 gitTreeState=clean
+time=2026-11-24T20:07:01.398Z level=INFO msg="Using executor retry strategy" argo=true Steps=5 Duration=1s Factor=1.6 Jitter=0.5
+time=2026-11-24T20:07:01.399Z level=INFO msg="Executor initialized" gitTreeState=clean goVersion=go1.26.10 argo=true podName=sonde-0-construire-3459305809 gitTag=v4.1.6 deadline=0001-01-01T00:00:00.000Z templateName=construire namespace=builds buildDate=2026-10-22T08:12:51Z gitCommit=43021573c5a35cbafae009043c132dfcef43a112 includeScriptOutput=false version=v4.1.6
+time=2026-11-24T20:07:01.467Z level=INFO msg="Start loading input artifacts..." argo=true pluginName=""
+time="2026-11-24T20:07:01.467Z" level=info msg="Alloc=11336 TotalAlloc=16416 Sys=28790 NumGC=4 Goroutines=3"

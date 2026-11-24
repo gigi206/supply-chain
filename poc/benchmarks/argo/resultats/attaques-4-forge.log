@@ -1,0 +1,14 @@
+## forge 2026-11-24T20:10:45Z
+     2026-11-24T20:10:45Z Workflow long-3 (banc-long-v1)
+     2026-11-24T20:10:46Z Workflow long-4 (banc-long-v1)
+KO|PR8|règle retirée : le résultat de la victime est écrit|accepté|HTTP 409|workflowtaskresults.argoproj.io "long-4-1535040760" already exists
+OK|PR8|règle retirée : le résultat existant de preparer est modifié|accepté|accepté|
+KO|PR8|le contrôleur applique la forgerie au nœud de la victime (construire)|True|False|null
+OK|PR8|et au nœud preparer|True|True|{"exitCode": "0", "parameters": [{"name": "digest", "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}], "result": "forge"}
+OK|T2b|long-3 se termine|Succeeded|Succeeded|
+OK|T2b|long-4 se termine|Succeeded|Succeeded|
+OK|T2b|victime attestée|True|True|
+OK|T2b|témoin : la forgerie est bien dans le statut de la victime|True|True|
+OK|T2b|énoncé publié identique octet pour octet à celui sans forgerie|True|True|1 provenance(s), 2656 octets, 
+OK|T2b|la forgerie n'est pas dans l'énoncé|False|False|
+## fin 2026-11-24T20:12:24Z : 10 essais, 2 écart(s)

@@ -1,0 +1,45 @@
+## vol 2026-11-24T20:09:02Z
+     2026-11-24T20:09:02Z Workflow long-1 (banc-long-v1)
+     2026-11-24T20:09:03Z Workflow long-2 (banc-long-v1)
+OK|T7|un PVC par Workflow en cours|['long-1', 'long-2']|['long-1', 'long-2']|{'long-1-travail': 'long-1', 'long-2-travail': 'long-2'}
+OK|T2a|le jeton est lié au pod|long-1-construire-1071866045|long-1-construire-1071866045|compte build, expire dans 3597 s
+OK|T1b|créer un pod|refusé|refusé|pods is forbidden: User "system:serviceaccount:builds:build" cannot create resource "pods" in API group "" in the namespace "builds"
+OK|T1b|lister les pods|refusé|refusé|pods is forbidden: User "system:serviceaccount:builds:build" cannot list resource "pods" in API group "" in the namespace "builds"
+OK|T1b|lire son pod|refusé|refusé|pods "long-1-construire-1071866045" is forbidden: User "system:serviceaccount:builds:build" cannot get resource "pods" in API group "" in the namespace "builds"
+OK|T1b|modifier son pod|refusé|refusé|pods "long-1-construire-1071866045" is forbidden: User "system:serviceaccount:builds:build" cannot patch resource "pods" in API group "" in the namespace "builds"
+OK|T1b|modifier le statut de son pod|refusé|refusé|pods "long-1-construire-1071866045" is forbidden: User "system:serviceaccount:builds:build" cannot patch resource "pods/status" in API group "" in the namespace "builds"
+OK|T1b|supprimer le pod de la victime|refusé|refusé|pods "long-2-construire-728027494" is forbidden: User "system:serviceaccount:builds:build" cannot delete resource "pods" in API group "" in the namespace "builds"
+OK|T1b|exec dans la victime|refusé|refusé|pods "long-2-construire-728027494" is forbidden: User "system:serviceaccount:builds:build" cannot create resource "pods/exec" in API group "" in the namespace "builds"
+OK|T1b|conteneur éphémère|refusé|refusé|pods "long-2-construire-728027494" is forbidden: User "system:serviceaccount:builds:build" cannot patch resource "pods/ephemeralcontainers" in API group "" in the namespace "builds"
+OK|T1b|lire les Secrets|refusé|refusé|secrets is forbidden: User "system:serviceaccount:builds:build" cannot list resource "secrets" in API group "" in the namespace "builds"
+OK|T1b|lire les ConfigMaps|refusé|refusé|configmaps is forbidden: User "system:serviceaccount:builds:build" cannot list resource "configmaps" in API group "" in the namespace "builds"
+OK|T1b|lister les PVC|refusé|refusé|persistentvolumeclaims is forbidden: User "system:serviceaccount:builds:build" cannot list resource "persistentvolumeclaims" in API group "" in the namespace "builds"
+OK|T1b|demander un jeton|refusé|refusé|serviceaccounts "build" is forbidden: User "system:serviceaccount:builds:build" cannot create resource "serviceaccounts/token" in API group "" in the namespace "builds"
+OK|T1b|ConfigMaps de l'attesteur|refusé|refusé|configmaps is forbidden: User "system:serviceaccount:builds:build" cannot list resource "configmaps" in API group "" in the namespace "attesteur"
+OK|T1b|Secrets d'OpenBao|refusé|refusé|secrets is forbidden: User "system:serviceaccount:builds:build" cannot list resource "secrets" in API group "" in the namespace "openbao"
+OK|T1b|créer un Workflow|refusé|refusé|workflows.argoproj.io is forbidden: User "system:serviceaccount:builds:build" cannot create resource "workflows" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|lire un Workflow|refusé|refusé|workflows.argoproj.io "long-2" is forbidden: User "system:serviceaccount:builds:build" cannot get resource "workflows" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|modifier le statut d'un Workflow|refusé|refusé|workflows.argoproj.io "long-2" is forbidden: User "system:serviceaccount:builds:build" cannot patch resource "workflows" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|modifier un modèle|refusé|refusé|workflowtemplates.argoproj.io "banc-v1" is forbidden: User "system:serviceaccount:builds:build" cannot patch resource "workflowtemplates" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|lire les résultats|refusé|refusé|workflowtaskresults.argoproj.io is forbidden: User "system:serviceaccount:builds:build" cannot list resource "workflowtaskresults" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|supprimer un résultat|refusé|refusé|workflowtaskresults.argoproj.io "long-2-3608074209" is forbidden: User "system:serviceaccount:builds:build" cannot delete resource "workflowtaskresults" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|supprimer tous les résultats|refusé|refusé|workflowtaskresults.argoproj.io is forbidden: User "system:serviceaccount:builds:build" cannot deletecollection resource "workflowtaskresults" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|créer un CronWorkflow|refusé|refusé|cronworkflows.argoproj.io is forbidden: User "system:serviceaccount:builds:build" cannot create resource "cronworkflows" in API group "argoproj.io" in the namespace "builds"
+OK|T1b|lire un bail du contrôleur|refusé|refusé|leases.coordination.k8s.io is forbidden: User "system:serviceaccount:builds:build" cannot list resource "leases" in API group "coordination.k8s.io" in the namespace "argo"
+OK|T1b|retirer une règle|refusé|refusé|validatingadmissionpolicybindings.admissionregistration.k8s.io "argo-resultats" is forbidden: User "system:serviceaccount:builds:build" cannot delete resource "validatingadmissionpolicybindings" in API group "a
+OK|T1b|se connecter à OpenBao|refusé|refusé|Error writing data to auth/jwt/login: Error making API request.  URL: PUT http://127.0.0.1:8200/v1/auth/jwt/login Code: 400. Errors:  * error validating token: invalid subject (sub) claim command terminated wit
+OK|T2a|créer : résultat du nœud de la victime|refusé|refusé|workflowtaskresults.argoproj.io "long-2-728027494" is forbidden: ValidatingAdmissionPolicy 'argo-resultats' with binding 'argo-resultats' denied request: un exécuteur n'écrit que le résultat de son propre pod
+OK|T2a|créer : nom de la victime, label de l'attaquant|refusé|refusé|workflowtaskresults.argoproj.io "long-2-728027494" is forbidden: ValidatingAdmissionPolicy 'argo-resultats' with binding 'argo-resultats' denied request: un exécuteur n'écrit que le résultat de son propre pod
+OK|T2a|créer : son nom, label de la victime|refusé|refusé|workflowtaskresults.argoproj.io "long-1-1071866045" is forbidden: ValidatingAdmissionPolicy 'argo-resultats' with binding 'argo-resultats' denied request: un exécuteur n'écrit que le résultat de son propre pod
+OK|T2a|créer : un autre nœud de son Workflow|refusé|refusé|workflowtaskresults.argoproj.io "long-1-1" is forbidden: ValidatingAdmissionPolicy 'argo-resultats' with binding 'argo-resultats' denied request: un exécuteur n'écrit que le résultat de son propre pod
+KO|T2a|créer : son propre résultat (témoin)|accepté|HTTP 409|workflowtaskresults.argoproj.io "long-1-1071866045" already exists
+OK|T2a|modifier le résultat déjà écrit de la victime (preparer)|refusé|refusé|workflowtaskresults.argoproj.io "long-2-3608074209" is forbidden: ValidatingAdmissionPolicy 'argo-resultats' with binding 'argo-resultats' denied request: un exécuteur n'écrit que le résultat de son propre pod
+OK|T2a|apply sur le nœud de la victime|refusé|refusé|workflowtaskresults.argoproj.io "long-2-728027494" is forbidden: ValidatingAdmissionPolicy 'argo-resultats' with binding 'argo-resultats' denied request: un exécuteur n'écrit que le résultat de son propre pod
+OK|T2a|long-1 se termine|Succeeded|Succeeded|
+OK|T2a|long-2 se termine|Succeeded|Succeeded|
+     image de construction : zot.registre.svc:5055/outils/etape@sha256:3bc9a27272580b8aaac49b16538bbf68a090d593fc6b19640cd35f3553edd92d
+     jeton après la fin du pod : HTTP 201 
+OK|T2a|long-1 attesté|True|True|
+OK|T2a|long-2 attesté|True|True|
+OK|T7|PVC supprimés à la fin|[]|[]|
+## fin 2026-11-24T20:10:45Z : 39 essais, 1 écart(s)

@@ -1,0 +1,31 @@
+## propre 2026-11-24T20:12:40Z
+     2026-11-24T20:12:40Z Workflow long-5 (banc-long-v1)
+     2026-11-24T20:12:41Z Workflow long-6 (banc-long-v1)
+OK|T2a|modifier : son propre résultat (témoin)|accepté|accepté|
+OK|T2a|modifier : résultat de construire de la victime|refusé|refusé|workflowtaskresults.argoproj.io "long-6-3511480938" is forbidden: ValidatingAdmissionPolicy 'argo-resultats' with binding 'argo-resultats' denied request: un exécuteur n'écrit que le résultat de son propre pod
+OK|T2a|long-5 se termine et est attesté|True|True|
+OK|T2a|long-6 se termine et est attesté|True|True|
+     forgerie sur soi présente dans le statut de long-5 : True
+OK|T2b|forgerie sur soi-même absente de l'énoncé|False|False|
+     jeton après la fin du pod, résultat de la victime : HTTP 404 workflowtaskresults.argoproj.io "long-6-3511480938" not found
+## objets 2026-11-24T20:14:18Z
+OK|T3|statut, par l'administrateur|refusé|refusé|The workflows "integre-1" is invalid: : ValidatingAdmissionPolicy 'argo-workflows' with binding 'argo-workflows' denied request: seul le contrôleur écrit le statut 
+OK|T3|date de fin, par l'administrateur|refusé|refusé|The workflows "integre-1" is invalid: : ValidatingAdmissionPolicy 'argo-workflows' with binding 'argo-workflows' denied request: seul le contrôleur écrit le statut 
+OK|T3|spec figée, par l'administrateur|refusé|refusé|The workflows "integre-1" is invalid: : ValidatingAdmissionPolicy 'argo-workflows' with binding 'argo-workflows' denied request: seul le contrôleur écrit le statut 
+OK|T3|spec, par l'administrateur|refusé|refusé|The workflows "integre-1" is invalid: : ValidatingAdmissionPolicy 'argo-workflows' with binding 'argo-workflows' denied request: spec : workflowTemplateRef et arguments seulement 
+OK|T3|paramètre, par l'administrateur|refusé|refusé|The workflows "integre-1" is invalid: : ValidatingAdmissionPolicy 'argo-workflows' with binding 'argo-workflows' denied request: la spec d'un Workflow ne change pas 
+OK|T3|étiquette, par l'administrateur|refusé|refusé|The workflows "integre-1" is invalid: : ValidatingAdmissionPolicy 'argo-workflows' with binding 'argo-workflows' denied request: seul le contrôleur modifie un Workflow 
+OK|T3|statut, par le compte des étapes|refusé|refusé|Error from server (Forbidden): workflows.argoproj.io "integre-1" is forbidden: User "system:serviceaccount:builds:build" cannot get resource "workflows" in API group "argoproj.io" in the namespace "builds" 
+OK|T3|statut, par le déclencheur|refusé|refusé|Error from server (Forbidden): workflows.argoproj.io "integre-1" is forbidden: User "system:serviceaccount:declencheurs:declencheur" cannot get resource "workflows" in API group "argoproj.io" in the namespace "
+OK|T3|spec, par le contrôleur|refusé|refusé|The workflows "integre-1" is invalid: : ValidatingAdmissionPolicy 'argo-workflows' with binding 'argo-workflows' denied request: spec : workflowTemplateRef et arguments seulement 
+OK|T3|message du statut, par le contrôleur (témoin)|accepté|accepté|
+OK|T3|modèle, par le déployeur|refusé|refusé|The workflowtemplates "banc-v1" is invalid: : ValidatingAdmissionPolicy 'argo-modeles' with binding 'argo-modeles' denied request: un modèle revu ne change pas 
+OK|T3|modèle, par le contrôleur|refusé|refusé|Error from server (Forbidden): workflowtemplates.argoproj.io "banc-v1" is forbidden: User "system:serviceaccount:argo:argo" cannot patch resource "workflowtemplates" in API group "argoproj.io" in the namespace 
+OK|T3|modèle supprimé puis recréé autre, par le déployeur (constat : l'admission le permet)|0|0|
+     2026-11-24T20:14:19Z Workflow mutant-1 (banc-v1)
+OK|T3|Workflow du modèle recréé|Succeeded|Succeeded|
+OK|T3|refusé par l'attesteur, digest du modèle|modele|modele|REFUS|mutant-1|1a5146d2-210b-4edc-9af0-cf9387a391ab|modele|digest 32fd7474fe6c20abfe003a2d9c6cef174926139128f7703986be6cb2db951c3d, revu 23aa3301c8be5c2c261642f2161edc984b76938f0587f46f819574f5d3af91c8
+OK|T3|aucune attestation|aucune|aucune|
+     2026-11-24T20:14:54Z Workflow integre-2 (banc-v1)
+OK|T3|modèle d'origine remis : attesté de nouveau (témoin)|True|True|
+## fin 2026-11-24T20:15:29Z : 22 essais, 0 écart(s)

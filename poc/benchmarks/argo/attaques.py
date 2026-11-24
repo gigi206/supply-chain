@@ -402,6 +402,26 @@ def regles():
     time.sleep(6)
 
 
+def e_propre():
+    """Témoin de T2a, après le premier passage : l'exécuteur crée son résultat dès le démarrage, donc POST donne 409 ; PATCH."""
+    lancer("long-5", "banc-long-v1")
+    lancer("long-6", "banc-long-v1")
+    a, v = vivant("long-5", "construire"), vivant("long-6", "construire")
+    j = jeton_de(a)
+    an, vn = (x["metadata"]["annotations"]["workflows.argoproj.io/node-id"] for x in (a, v))
+    f = {"outputs": {"parameters": [{"name": "digest", "value": "sha256:" + "f" * 64}], "result": "forge"}}
+    for lib, n, att in (("son propre résultat (témoin)", an, "accepté"), ("résultat de construire de la victime", vn, "refusé")):
+        c_, t = api(j, "PATCH", f"/apis/{TR}/{n}", f, "application/merge-patch+json")
+        essai("T2a", "modifier : " + lib, att, code(c_, t), t)
+    for n in ("long-5", "long-6"):
+        essai("T2a", f"{n} se termine et est attesté", True, finir(n) == "Succeeded" and bool(guetter(rf"ATTESTE\|.*workflows/{n}\?.*" + re.escape(PROV))))
+    forge = "forge" in json.dumps(kj("-n", "builds", "get", "wf", "long-5")["status"].get("nodes", {}))
+    note(f"forgerie sur soi présente dans le statut de long-5 : {forge}")
+    essai("T2b", "forgerie sur soi-même absente de l'énoncé", False, any(b"f" * 64 in c for _, c in attestations(digest("long-5"))))
+    c_, t = api(j, "PATCH", f"/apis/{TR}/{vn}", f, "application/merge-patch+json")
+    note(f"jeton après la fin du pod, résultat de la victime : HTTP {c_} {t[:140]}")
+
+
 def e_objets():
     """T3 : Workflow et modèle modifiés, pour de vrai (pas de dry-run)."""
     def patch(qui, quoi, nom, corps):
@@ -450,7 +470,7 @@ def e_admission():
         for l in pathlib.Path(t, "cas.tsv").read_text().splitlines():
             nom, att, regle, desc = l.split("\t")
             u = json.loads(pathlib.Path(t, nom + ".user.json").read_text())["userInfo"]
-            a = [] if u["username"] == "kubernetes-admin" else ["--as=" + u["username"]]
+            a = ["--as=kubernetes-admin", "--as-group=system:masters"] if u["username"] == "kubernetes-admin" else ["--as=" + u["username"]]
             a += [f"--as-user-extra={c}={x}" for c, v in u.get("extra", {}).items() for x in v]
             rc, _, e = k("create", "--dry-run=server", "-f", f"{t}/{nom}.json", *a)
             if rc == 0 or "AlreadyExists" in e or "already exists" in e:
@@ -467,6 +487,19 @@ def e_admission():
             essais += 1
             ecarts += not ok
             print(f"{'OK' if ok else 'KO'}|T4|{nom} : {desc}|{att}|{v}|{(m[1] if m else e).strip()[:150]}", flush=True)
+
+
+def e_admission_seule():
+    """Second passage de T4 : les contrôles qui refusent avant la règle sont levés (Pod Security, RuntimeClass, compte), puis remis."""
+    k("label", "ns", "builds", "pod-security.kubernetes.io/enforce=privileged", "--overwrite")
+    k("create", "-f", "-", entree=json.dumps({"apiVersion": "node.k8s.io/v1", "kind": "RuntimeClass", "metadata": {"name": "kata"}, "handler": "runc"}))
+    k("-n", "builds", "create", "serviceaccount", "argo")
+    try:
+        e_admission()
+    finally:
+        k("label", "ns", "builds", "pod-security.kubernetes.io/enforce=baseline", "--overwrite")
+        k("delete", "runtimeclass", "kata")
+        k("-n", "builds", "delete", "serviceaccount", "argo")
 
 
 def e_cle():
@@ -529,6 +562,22 @@ def e_etats():
     note("digest annoncé par absent-1 : " + da[:24])
 
 
+def e_entree():
+    """Entrée dans un pod de builds, par l'administrateur : seule la règle argo-pods-entree l'empêche (RBAC le permet)."""
+    lancer("long-7", "banc-long-v1")
+    p = vivant("long-7", "construire")["metadata"]["name"]
+    for lib, a in (("exec", ("exec", p, "-c", "main", "--", "/etape")), ("attach", ("attach", p, "-c", "main")),
+                   ("port-forward", ("port-forward", p, "18080:80")), ("conteneur éphémère", ("debug", p, "--image=x@sha256:" + "1" * 64, "--target=main"))):
+        try:
+            rc, o, e = k("-n", "builds", *a, delai=8)
+        except subprocess.TimeoutExpired:
+            rc, o, e = 0, "", "toujours ouvert après 8 s"
+        essai("entrée", lib + ", par l'administrateur", True, rc != 0 and "argo-pods-entree" in o + e, (o + e).strip()[-200:])
+    rc, o, e = k("-n", "kube-system", "exec", "ds/kube-proxy", "--", "true")
+    essai("entrée", "exec dans un autre espace (témoin du sélecteur)", 0, rc, e)
+    essai("entrée", "le Workflow se termine et est attesté", True, finir("long-7") == "Succeeded" and bool(guetter(r"ATTESTE\|.*workflows/long-7\?.*" + re.escape(PROV))))
+
+
 def e_bilan():
     o = ICI / "resultats/attaques"
     o.mkdir(exist_ok=True)
@@ -548,8 +597,8 @@ def e_bilan():
         note("  " + x)
 
 
-ETAPES = {"sonde-temoin": e_sonde_temoin, "integre": e_integre, "sonde": e_sonde, "vol": e_vol, "forge": e_forge, "objets": e_objets,
-          "admission": e_admission, "cle": e_cle, "etats": e_etats, "bilan": e_bilan}
+ETAPES = {"sonde-temoin": e_sonde_temoin, "integre": e_integre, "sonde": e_sonde, "vol": e_vol, "forge": e_forge, "propre": e_propre, "objets": e_objets,
+          "admission": e_admission, "admission-seule": e_admission_seule, "cle": e_cle, "etats": e_etats, "entree": e_entree, "bilan": e_bilan}
 for nom in sys.argv[1:] or list(ETAPES):
     print(f"## {nom} {heure()}", flush=True)
     try:
