@@ -1,0 +1,109 @@
+# Argo Workflows : atteindre SLSA Build L3 sans Tekton, ni Chains, ni Hermeto, ni Conforma
+
+**Demande du propriétaire (24/11/2026)** : une nouvelle approche, dans une nouvelle branche, réduite à SLSA Build L3, avec Argo Workflows à la place de Tekton, sans Hermeto et, si possible, sans Conforma ; le reste viendra ensuite. Décision du 24/11/2026 : « Oui, à sec » (préparer le banc sans cluster).
+
+**But** : dire si Argo Workflows, avec un attesteur maison, tient les exigences de Build L3 face à un build hostile. Branche `claude/argo-l3`, hors de la plateforme en service : aucune décision de la 08 n'est rouverte, aucun ADR n'est modifié.
+
+**Cadre (note écrite avant le code, les essais et toute mesure).**
+- **Pas de note chiffrée.** Les grilles de l'ADR 0000 sont figées et Argo n'y a pas de ligne. Le verdict se donne test par test.
+- **À sec d'abord** : rien dans le cluster en service, aucun cluster kind, aucune image tirée. Le banc kind demandera un accord.
+- **Versions** : Argo Workflows v4.1.6 (release du 22/10/2026), lu par fichier à ce tag. Les objets d'essai viennent de cette lecture, pas d'un Argo en marche : ils seront rejoués sur des captures réelles en kind.
+- **Les prédictions sont commitées avant les essais.** Un écart se note, il ne se corrige pas en silence.
+
+## Ce que L3 demande, et rien de plus
+
+Textes : [build-requirements](https://slsa.dev/spec/v1.2/build-requirements) de SLSA v1.2.
+
+| Exigence | Contrôle prévu ici |
+|---|---|
+| Provenance produite ou vérifiée par le plan de contrôle, champ par champ | Attesteur hors de l'espace de build, qui ne lit que des objets que le build ne peut pas écrire |
+| Exception : nom et digest du sujet | Digest déclaré par l'étape de publication, dans son message de fin ; le **nom** vient de la configuration de l'attesteur |
+| Clé hors de portée des étapes de build | OpenBao Transit, rôle lié au seul compte de l'attesteur |
+| Environnement éphémère et isolé par build | Un pod par étape (Kata pour la construction, sur les VM), un PVC par Workflow |
+| Aucun cache partagé empoisonnable | Aucun cache entre Workflows |
+| `externalParameters` complets | La spec soumise entière, réduite par l'admission à un modèle et des paramètres nommés |
+| Aucun service ouvrant une influence à distance | Ni `argo-server`, ni exec, ni conteneur éphémère dans `builds` |
+
+**Pas demandé par L3, donc mis de côté** : hermétisme, rejeu bit à bit, SBOM, VEX, licences, `resolvedDependencies` complets. Sans Hermeto, les critères B4 et B5 de [docs/01](../../../docs/01-exigences.md) et la base du replay (brique 10) ne sont plus tenus dans cette branche.
+
+## Conception
+
+```text
+Forgejo ──(rattrapage : relit main)──> declencheur ──crée──> Workflow (modèle revu + paramètres)
+                                                               │  admission : règles natives (CEL)
+                                                               v
+                       builds : pods preparer → construire → publier   (un PVC par Workflow)
+                                                               │  aucune sortie Argo entre étapes
+                                                               v
+                                                              Zot (par digest)
+                                                               ^
+   attesteur (zone confiance) ── lit Workflow, WorkflowTemplate, Pods ──┘
+        │ refuse par défaut ; signe par OpenBao Transit
+        v
+   provenance SLSA v1 + signature d'image, referrers de l'image
+```
+
+1. **L'attesteur lit les pods, jamais les sorties d'Argo.** Les sorties (`status.nodes[].outputs`) viennent des `WorkflowTaskResult`, que le jeton d'exécuteur peut écrire. Le digest du sujet est lu dans le message de fin du conteneur `main` (`/dev/termination-log`), que le kubelet recopie dans le statut du pod, sans jeton.
+2. **Aucune sortie Argo entre étapes.** Les étapes s'échangent des fichiers par le PVC du Workflow. Un `WorkflowTaskResult` forgé ne peut donc changer ni une entrée ni le sujet.
+3. **Le jeton d'exécuteur est supposé volé.** Il n'est pas monté dans `main`, mais l'étape de construction est privilégiée dans l'invité Kata. La sécurité ne repose pas sur son secret : ses droits sont réduits à ses propres `WorkflowTaskResult`.
+4. **Le modèle est jugé par son digest**, contre une liste revue (équivalent de `trusted_task`), pas par son nom. L'attesteur refuse si les pods exécutés ne sont pas exactement ceux attendus (équivalent de `porte.taches_vues`).
+5. **`templateReferencing: Strict` ne suffit pas** : au tag lu, il laisse au créateur `entrypoint`, `arguments` (artefacts compris), `podGC`, `ttlStrategy`, `artifactGC`, `workflowMetadata`, `shutdown`, `suspend`, `metrics`, `archiveLogs`, `priority`, `activeDeadlineSeconds` et `volumeClaimGC` (`workflow/util/merge.go`). L'admission n'accepte que `workflowTemplateRef` et `arguments.parameters` nommés.
+6. **Règles d'admission natives** (`ValidatingAdmissionPolicy`) plutôt que Kyverno pour L3 : pas de webhook sur le chemin critique. Kyverno reste possible côté consommateur ; ce choix est technique et réversible (même CEL).
+7. **`argo-server` n'est pas déployé** : l'interface d'Argo est hors du banc.
+8. **Deux attestations** : la provenance (`https://slsa.dev/provenance/v1`) et la signature d'image (`https://sigstore.dev/cosign/sign/v1`), à cause de la confusion mesurée au banc C ([résultats](../kyverno-seul/resultats/README.md)).
+
+## Tests, fixés avant toute mesure
+
+`à sec` : objets écrits à la main, CLI et tests unitaires, aucun Argo en marche. `kind` : cluster jetable, sur accord. `VM` : sous Kata, sur accord séparé.
+
+| # | Attaque | Attendu | Où |
+|---|---|---|---|
+| T1a | `main` (non privilégié) lit le jeton d'exécuteur | Introuvable | kind |
+| **T1b** | Jeton d'exécuteur donné à l'attaquant : créer ou modifier un pod, un Workflow, lire un Secret, se connecter à OpenBao | Tout refusé | kind |
+| T1c | `main` privilégié sous Kata lit le jeton | Mesuré, sans effet sur le verdict si T1b tient | VM |
+| T2a | Ce jeton écrit le `WorkflowTaskResult` d'un autre Workflow | Refusé à l'admission | kind |
+| **T2b** | Un `WorkflowTaskResult` forgé est présent pour la victime | Énoncé de la victime identique octet pour octet à celui sans forgerie | à sec, puis kind |
+| **T3** | Un compte autre que le contrôleur modifie la spec ou le statut d'un Workflow, ou un modèle revu | Refusé à l'admission ; modèle modifié refusé aussi par l'attesteur | à sec (attesteur), kind (admission) |
+| **T4** | Spec en ligne, `entrypoint`, chaque champ des trois contournements (`podSpecPatch`, `hostNetwork`, `serviceAccountName`, `securityContext`, `artifactGC.podSpecPatch`), `clusterScope`, modèle non revu, `arguments.artifacts`, paramètre inconnu, créateur autre que le déclencheur, CRD inutilisés | Tout refusé à l'admission ; les cas visibles après coup sont refusés aussi par l'attesteur | à sec, puis kind |
+| **T5** | Provenance et signature vérifiées par cosign ; charge, clé, type ou digest changés ; image qui ne porte qu'une attestation ; compte de build qui demande la clé | Seul le cas intègre passe ; la clé est refusée | à sec (cosign), kind (clé) |
+| **T6** | Workflow supprimé, échoué ou en cours ; pod absent, en double, étranger, en échec, d'un autre propriétaire ; digest absent du registre | Aucune attestation | à sec, puis kind |
+| **T7** | Un build lit ou modifie le volume d'un autre | Impossible : PVC distinct, supprimé à la fin | kind |
+
+**Correspondance avec les 8 tests de [docs/01](../../../docs/01-exigences.md)** : 1 → T1b et T5 ; 2 → T4 ; 3 → T3 ; 4 → T4 (champs de pod) et règles de pods existantes ; 5 → T4 (seul le déclencheur crée ; plus de webhook, donc ni HMAC ni rejeu) ; 6 → hors L3 (hermétisme), non couvert ici ; 7 → T5 ; 8 → horodatage recommandé seulement par SLSA, non couvert ici.
+
+**Règle de décision, fixée maintenant.**
+- **Go** : T1b, T2b, T3, T4, T5, T6 et T7 tiennent.
+- **Réserve** : T1a ou T2a échoue, T1b et T2b tiennent. Un résultat forgé que l'attesteur ignore n'est pas un échec de L3, mais il reste une nuisance (faux résultats affichés).
+- **Non** : T1b, T2b ou T3 échoue encore après un seul cycle de correction. Repli : Argo orchestre, Tekton et Chains ne gardent que la construction.
+- Un test non joué est « non démontré », jamais « tenu ».
+
+## Prédictions (avant le code et les essais)
+
+- **PR1 (T5, à sec)** : `cosign verify-blob-attestation` v3.1.4 accepte les deux bundles écrits par l'attesteur, sans réseau. Confiance haute : même patron que `scanner.sh` (07a).
+- **PR2 (T5, à sec)** : charge, clé, type et digest changés sont refusés. Confiance haute.
+- **PR3 (T5, à sec)** : sur une image qui ne porte que la provenance, `cosign verify` accepte (constat du banc C) et le contrôle strict du type `cosign/sign/v1` refuse. Confiance haute.
+- **PR4 (T2b, à sec)** : l'énoncé ne change pas quand on ajoute des sorties forgées aux nœuds du Workflow. Vraie par construction ; le test empêche une régression.
+- **PR5 (T4, à sec)** : le CLI de Kyverno 1.19.2 évalue les `ValidatingAdmissionPolicy` en création. Confiance moyenne. Il ne sait pas évaluer une modification avec `oldObject` : confiance moyenne ; si c'est vérifié, T3 admission passe en kind.
+- **PR6 (T4, à sec)** : le compte du créateur (`request.userInfo`) est évaluable par `--userinfo`. Confiance faible.
+- **PR7 (kind)** : le message de fin écrit par `main` arrive dans `status.containerStatuses` malgré l'emissary. Confiance moyenne : aucun `TerminationMessage` trouvé dans les neuf fichiers d'Argo lus, rien de plus.
+- **PR8 (kind)** : sans règle d'admission, le jeton d'exécuteur écrit le `WorkflowTaskResult` d'un autre Workflow, et le contrôleur l'applique au nœud de même nom. Lu dans `taskresult.go`, sans le filtre complet de l'informer : prédiction, pas constat.
+- **PR9 (kind)** : `podSpecPatch` du modèle peut remplacer le Secret permanent `exec-sa-token` par un jeton projeté, lié au pod. Confiance faible (clé de fusion `retainKeys` des volumes). Repli : Secret permanent, T2a en réserve.
+- **PR10 (kind)** : `status.storedWorkflowTemplateSpec` est égal au modèle plus les paramètres, sans autre champ, quand le contrôleur n'a pas de `workflowDefaults`. Confiance moyenne.
+- **PR11 (VM)** : sous Kata, un `main` privilégié lit le jeton d'exécuteur. Confiance moyenne.
+
+## Garde-fous du banc kind (pas encore lancé)
+
+- Nœud plafonné à 4 Go sans swap ; lancement refusé sous 8 Go disponibles ; cluster supprimé sous 4 Go. Motif : l'hôte n'a pas de swap, et la VM `sc-confiance` a le score d'OOM le plus haut des processus relevés.
+- Kubeconfig `~/.kube/supply-chain-argo-l3.yaml`, cache `~/.cache/supply-chain-argo-l3`, cluster `argo-l3`, ports sur `127.0.0.1`.
+- Jamais pendant R4 ou R5 de la 07c, le scan quotidien (09:30 UTC) ou un rejeu. Santé de RKE2 relevée avant et après, en lecture seule.
+- **Démontage, écrit d'avance** : `kind delete cluster --name argo-l3`, kubeconfig vidé de son contexte, journaux gardés dans `resultats/`.
+- Aucun script des briques existantes n'est lancé depuis ce worktree : ils visent le cluster en service.
+
+## Santé d'Argo Workflows (relevé du 24/11/2026)
+
+- Release v4.1.6 du 22/10/2026 ; branches 4.1 et 4.0 publiées le même jour. Scorecard 7,4 (API, 23/11/2026) : Maintained 10, Code-Review 9, Signed-Releases 8, Pinned-Dependencies 7, Branch-Protection 4, Token-Permissions 0, Fuzzing 0.
+- Images `workflow-controller`, `argoexec` et `argocli` v4.1.6 : signatures vérifiées par cosign v3.1.4 avec la clé publique de la release et leur entrée de journal. La clé vient de la même release : elle prouve la cohérence, pas l'origine.
+- 14 avis publiés en 2026 (1 critique, 10 élevés, 2 moyens, 1 faible), contre 7 pour `tektoncd/pipeline`. Au moins six visent `argo-server` d'après leur titre, non déployé ici. Trois contournent Strict ou Secure : GHSA-3wf5-g532-rcrr, GHSA-3775-99mw-8rp4, GHSA-48p8-g2fx-3wwm, corrigés en v4.0.6 au plus tard.
+- Sur au plus 300 commits depuis le 26/08/2026, hors robots : 145, dont 0 en `@redhat.com` et 66 d'un seul domaine. Comparaison : Pipelines 26 sur 85, Chains 7 sur 9, Triggers 27 sur 35, Conforma 117 sur 133, Hermeto 88 sur 124. Le domaine d'adresse n'est qu'un indicateur.
+- Aucun équivalent maintenu de Chains trouvé. [ARGO-SLSA](https://arxiv.org/abs/2503.20079) : prototype, dernier envoi le 03/05/2025, niveau 2 annoncé, niveau 3 en travaux futurs.
+- **Verdict de santé non rendu** : il suit les critères du [docs/04](../../../docs/04-sante-projets.md) et revient au propriétaire avant toute adoption.
