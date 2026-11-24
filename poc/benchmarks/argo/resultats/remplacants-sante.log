@@ -1,0 +1,20 @@
+# 2026-11-24T21:04:51Z commits depuis 2026-08-26, au plus 300 par dépôt
+conforma/cli|Apache-2.0|archive=False|release snapshot 2026-11-24|redhat 117/133|domaines [('redhat.com', 117), ('users.noreply.github.com', 12), ('dheerajs-macbook-pro.local', 4)]|auteurs 10, premier 31|avis 2026 {}
+conforma/policy|Apache-2.0|archive=False|release v1.0.28 2026-08-26|redhat 94/117|domaines [('redhat.com', 94), ('users.noreply.github.com', 20), ('bu.edu', 1), ('gmail.com', 1)]|auteurs 13, premier 35|avis 2026 {}
+hermetoproject/hermeto|GPL-3.0|archive=False|release 0.64.0 2026-10-27|redhat 88/124|domaines [('redhat.com', 88), ('gmail.com', 36)]|auteurs 17, premier 19|avis 2026 {'medium': 1, 'critical': 3}
+open-policy-agent/opa|Apache-2.0|archive=False|release v1.22.4 2026-11-12|redhat 0/263|domaines [('gmail.com', 161), ('apple.com', 61), ('users.noreply.github.com', 13), ('jbpros.com', 10)]|auteurs 33, premier 85|avis 2026 {'high': 2}
+open-policy-agent/conftest|NOASSERTION|archive=False|release v0.71.1 2026-10-06|redhat 0/19|domaines [('jalseth.me', 8), ('users.noreply.github.com', 7), ('gmail.com', 4)]|auteurs 10, premier 8|avis 2026 {}
+sigstore/cosign|Apache-2.0|archive=False|release v3.1.5 2026-11-24|redhat 1/64|domaines [('users.noreply.github.com', 48), ('gmail.com', 7), ('github.com', 2), ('chainguard.dev', 1)]|auteurs 21, premier 30|avis 2026 {'high': 1, 'medium': 2, 'low': 1}
+kyverno/kyverno|Apache-2.0|archive=False|release v1.20.0 2026-11-12|redhat 0/282|domaines [('gmail.com', 149), ('nirmata.com', 71), ('users.noreply.github.com', 44), ('knit.ac.in', 4)]|auteurs 65, premier 41|avis 2026 {'critical': 15, 'high': 27, 'medium': 2}
+carabiner-dev/ampel|Apache-2.0|archive=False|release v1.5.0 2026-11-01|redhat 0/82|domaines [('carabiner.dev', 79), ('gmail.com', 2), ('users.noreply.github.com', 1)]|auteurs 3, premier 79|avis 2026 {}
+sigstore/policy-controller|NOASSERTION|archive=False|release v0.15.1 2026-03-26|redhat 0/27|domaines [('github.com', 9), ('users.noreply.github.com', 7), ('gmail.com', 7), ('chainguard.dev', 4)]|auteurs 6, premier 12|avis 2026 {}
+in-toto/witness|Apache-2.0|archive=False|release v0.12.0 2026-07-10|redhat 0/2|domaines [('users.noreply.github.com', 1), ('gmail.com', 1)]|auteurs 2, premier 1|avis 2026 {'high': 1, 'critical': 1}
+anchore/syft|Apache-2.0|archive=False|release v1.57.2 2026-11-16|redhat 0/96|domaines [('users.noreply.github.com', 65), ('gmail.com', 20), ('hotmail.co.uk', 2), ('outlook.com', 1)]|auteurs 48, premier 37|avis 2026 {'medium': 2}
+CycloneDX/cyclonedx-gomod|Apache-2.0|archive=False|release v1.12.0 2026-08-22|redhat 0/5|domaines [('protonmail.com', 5)]|auteurs 1, premier 5|avis 2026 {}
+gomods/athens|MIT|archive=False|release v0.20.0 2026-10-22|redhat 0/10|domaines [('users.noreply.github.com', 4), ('protonmail.com', 3), ('gmail.com', 2), ('nexthop.ai', 1)]|auteurs 8, premier 3|avis 2026 {}
+verdaccio/verdaccio|MIT|archive=False|release v7.1.2 2026-11-18|redhat 0/137|domaines [('users.noreply.github.com', 127), ('gmail.com', 8), ('soundstep.com', 1), ('bennycode.com', 1)]|auteurs 13, premier 32|avis 2026 {'high': 1}
+Azure/dalec|Apache-2.0|archive=False|release v0.22.4 2026-10-29|redhat 0/48|domaines [('gmail.com', 28), ('users.noreply.github.com', 13), ('microsoft.com', 7)]|auteurs 8, premier 24|avis 2026 {}
+moby/buildkit|Apache-2.0|archive=False|release v0.35.1 2026-11-19|redhat 0/284|domaines [('gmail.com', 136), ('users.noreply.github.com', 103), ('gone.nl', 27), ('docker.com', 5)]|auteurs 27, premier 126|avis 2026 {'medium': 14, 'high': 4, 'low': 3}
+oracle/macaron|UPL-1.0|archive=False|release v0.26.0 2026-11-14|redhat 0/7|domaines [('oracle.com', 5), ('users.noreply.github.com', 2)]|auteurs 2, premier 6|avis 2026 {}
+notaryproject/ratify|Apache-2.0|archive=False|release v1.4.8 2026-10-23|redhat 0/29|domaines [('microsoft.com', 20), ('users.noreply.github.com', 9)]|auteurs 3, premier 20|avis 2026 {}
+slsa-framework/slsa-verifier|Apache-2.0|archive=False|release v2.7.1 2025-06-27|redhat 0/0|domaines []|auteurs 0, premier 0|avis 2026 {}
