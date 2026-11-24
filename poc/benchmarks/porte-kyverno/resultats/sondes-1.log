@@ -1,0 +1,172 @@
+## version 1.19.2
+-- options () : code 1, 0.35 s
+
+Applying 3 policy rule(s) to 1 resource(s)...
+policy code-un -> resource JSON payload failed:
+1 -  code.un vaut 1
+
+pass: 1, fail: 1, warn: 0, error: 1, skip: 0 
+
+stderr: 
+-- options ('--detailed-results',) : code 1, 0.33 s
+
+Applying 3 policy rule(s) to 1 resource(s)...
+policy code-un -> resource JSON payload failed:
+1 -  code.un vaut 1
+
+pass: 1, fail: 1, warn: 0, error: 1, skip: 0 
+
+stderr: 
+-- options ('--policy-report',) : code 1, 0.35 s
+apiVersion: openreports.io/v1alpha1
+kind: ClusterReport
+metadata:
+  name: merged
+results:
+- message: success
+  policy: code-trois
+  properties:
+    process: background scan
+  resources:
+  - {}
+  result: pass
+  scored: true
+  source: KyvernoValidatingPolicy
+  timestamp:
+    nanos: 0
+    seconds: 1795556319
+- message: 'error: no such key: absent'
+  policy: code-erreur
+  properties:
+    cel.validationIndex: "0"
+    process: background scan
+  resources:
+  - {}
+  result: error
+  scored: true
+  source: KyvernoValidatingPolicy
+  timestamp:
+    nanos: 0
+    seconds: 1795556319
+- message: code.un vaut 1
+  policy: code-un
+  properties:
+    cel.validationIndex: "0"
+    process: background scan
+  resources:
+  - {}
+  result: fail
+  scored: true
+  source: KyvernoValidatingPolicy
+  timestamp:
+    nanos: 0
+    seconds: 1795556319
+source: ""
+summary:
+  error: 1
+  fail: 1
+  pass: 1
+  skip: 0
+  warn: 0
+
+
+stderr: 
+-- options ('--policy-report', '--output-format', 'json') : code 1, 0.33 s
+{"kind":"ClusterReport","apiVersion":"openreports.io/v1alpha1","metadata":{"name":"merged"},"source":"","summary":{"pass":1,"fail":1,"warn":0,"error":1,"skip":0},"results":[{"source":"KyvernoValidatingPolicy","policy":"code-trois","timestamp":{"seconds":1795556319,"nanos":0},"result":"pass","scored":true,"resources":[{}],"message":"success","properties":{"process":"background scan"}},{"source":"KyvernoValidatingPolicy","policy":"code-erreur","timestamp":{"seconds":1795556319,"nanos":0},"result":"error","scored":true,"resources":[{}],"message":"error: no such key: absent","properties":{"cel.validationIndex":"0","process":"background scan"}},{"source":"KyvernoValidatingPolicy","policy":"code-un","timestamp":{"seconds":1795556319,"nanos":0},"result":"fail","scored":true,"resources":[{}],"message":"code.un vaut 1","properties":{"cel.validationIndex":"0","process":"background scan"}}]}
+
+stderr: 
+-- horloge time.now : code 0 ; pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+-- horloge now : code 1 ;  | ...^))
+-- horloge timestamp : code 0 ; pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+-- horloge duree : code 0 ; pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+-- taille 4 enveloppes, 137161 octets : code 1, 0.33 s ; pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+-- taille 12 enveloppes, 408745 octets : code 1, 0.33 s ; pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+-- taille 18 enveloppes, 614473 octets : code 1, 0.33 s ; pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+## version 1.20.0
+-- options () : code 1, 0.30 s
+
+Applying 3 policy rule(s) to 1 resource(s)...
+policy code-un -> resource JSON payload failed:
+1 - validation code.un vaut 1
+
+pass: 1, fail: 1, warn: 0, error: 1, skip: 0 
+
+stderr: 
+-- options ('--detailed-results',) : code 1, 0.30 s
+
+Applying 3 policy rule(s) to 1 resource(s)...
+policy code-un -> resource JSON payload failed:
+1 - validation code.un vaut 1
+
+pass: 1, fail: 1, warn: 0, error: 1, skip: 0 
+
+stderr: Warning: --detailed-results has no effect without table output
+
+-- options ('--policy-report',) : code 1, 0.30 s
+apiVersion: openreports.io/v1alpha1
+kind: ClusterReport
+metadata:
+  name: merged
+results:
+- message: code.un vaut 1
+  policy: code-un
+  properties:
+    cel.validationIndex: "0"
+    process: background scan
+  resources:
+  - {}
+  result: fail
+  rule: validation
+  scored: true
+  source: KyvernoValidatingPolicy
+  timestamp:
+    nanos: 171645324
+    seconds: 1795556323
+- message: success
+  policy: code-trois
+  properties:
+    process: background scan
+  resources:
+  - {}
+  result: pass
+  rule: validation
+  scored: true
+  source: KyvernoValidatingPolicy
+  timestamp:
+    nanos: 171648554
+    seconds: 1795556323
+- message: 'error: no such key: absent'
+  policy: code-erreur
+  properties:
+    cel.validationIndex: "0"
+    process: background scan
+  resources:
+  - {}
+  result: error
+  rule: validation
+  scored: true
+  source: KyvernoValidatingPolicy
+  timestamp:
+    nanos: 171649974
+    seconds: 1795556323
+source: ""
+summary:
+  error: 1
+  fail: 1
+  pass: 1
+  skip: 0
+  warn: 0
+
+
+stderr: 
+-- options ('--policy-report', '--output-format', 'json') : code 1, 0.29 s
+{"kind":"ClusterReport","apiVersion":"openreports.io/v1alpha1","metadata":{"name":"merged"},"source":"","summary":{"pass":1,"fail":1,"warn":0,"error":1,"skip":0},"results":[{"source":"KyvernoValidatingPolicy","policy":"code-trois","rule":"validation","timestamp":{"seconds":1795556323,"nanos":466485779},"result":"pass","scored":true,"resources":[{}],"message":"success","properties":{"process":"background scan"}},{"source":"KyvernoValidatingPolicy","policy":"code-erreur","rule":"validation","timestamp":{"seconds":1795556323,"nanos":466486401},"result":"error","scored":true,"resources":[{}],"message":"error: no such key: absent","properties":{"cel.validationIndex":"0","process":"background scan"}},{"source":"KyvernoValidatingPolicy","policy":"code-un","rule":"validation","timestamp":{"seconds":1795556323,"nanos":466483943},"result":"fail","scored":true,"resources":[{}],"message":"code.un vaut 1","properties":{"cel.validationIndex":"0","process":"background scan"}}]}
+
+stderr: 
+-- horloge time.now : code 0 ; pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+-- horloge now : code 1 ;  | ...^)
+-- horloge timestamp : code 0 ; pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+-- horloge duree : code 0 ; pass: 1, fail: 0, warn: 0, error: 0, skip: 0
+-- taille 4 enveloppes, 137161 octets : code 1, 0.30 s ; pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+-- taille 12 enveloppes, 408745 octets : code 1, 0.31 s ; pass: 0, fail: 0, warn: 0, error: 1, skip: 0
+-- taille 18 enveloppes, 614473 octets : code 1, 0.30 s ; pass: 0, fail: 0, warn: 0, error: 1, skip: 0
