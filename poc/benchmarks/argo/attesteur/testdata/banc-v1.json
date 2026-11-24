@@ -56,11 +56,10 @@
       {
         "container": {
           "args": [
-            "printf '%s\\n%s\\n' \"$DEPOT\" \"$COMMIT\" > /travail/source\n"
+            "preparer"
           ],
           "command": [
-            "/bin/sh",
-            "-ec"
+            "/etape"
           ],
           "env": [
             {
@@ -72,7 +71,7 @@
               "value": "{{workflow.parameters.commit}}"
             }
           ],
-          "image": "registre.banc/outils@sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
           "securityContext": {
             "allowPrivilegeEscalation": false,
             "capabilities": {
@@ -93,13 +92,12 @@
       {
         "container": {
           "args": [
-            "sha256sum < /travail/source | cut -c1-64 > /travail/artefact\n"
+            "construire"
           ],
           "command": [
-            "/bin/sh",
-            "-ec"
+            "/etape"
           ],
-          "image": "registre.banc/outils@sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
           "securityContext": {
             "allowPrivilegeEscalation": false,
             "capabilities": {
@@ -120,13 +118,22 @@
       {
         "container": {
           "args": [
-            "cd /travail\noras push --plain-http --format json registre.banc:5000/builds/banc artefact:application/octet-stream > /tmp/sortie.json\nsed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' /tmp/sortie.json | head -1 | tr -d '\\n' > /dev/termination-log\n"
+            "publier"
           ],
           "command": [
-            "/bin/sh",
-            "-ec"
+            "/etape"
           ],
-          "image": "registre.banc/oras@sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "env": [
+            {
+              "name": "REGISTRE",
+              "value": "zot.registre.svc:5055"
+            },
+            {
+              "name": "IMAGE",
+              "value": "builds/banc"
+            }
+          ],
+          "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
           "securityContext": {
             "allowPrivilegeEscalation": false,
             "capabilities": {

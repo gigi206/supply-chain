@@ -4,7 +4,7 @@
 # - le digest publié sort par le message de fin de main (/dev/termination-log), recopié par le kubelet dans le statut du pod ;
 # - paramètres passés par variables d'environnement, jamais substitués dans un script ;
 # - pas de podGC : l'attesteur a besoin des pods ; ttlStrategy les garde un jour.
-# Images : digests factices (0…01, 0…02), à remplacer par les vrais avant le banc kind.
+# Image : etape/ (binaire statique local, digest reproductible, contrôlé par banc.sh images), servie par le Zot du nœud kind.
 # Nom versionné : un modèle revu ne change pas (règle d'admission), une révision est un nouveau nom.
 apiVersion: argoproj.io/v1alpha1
 kind: WorkflowTemplate
@@ -58,11 +58,9 @@ spec:
         depends: construire
   - name: preparer
     container:
-      image: registre.banc/outils@sha256:0000000000000000000000000000000000000000000000000000000000000001
-      command: [/bin/sh, -ec]
-      args:
-      - |
-        printf '%s\n%s\n' "$DEPOT" "$COMMIT" > /travail/source
+      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      command: [/etape]
+      args: [preparer]
       env:
       - name: DEPOT
         value: "{{workflow.parameters.depot}}"
@@ -77,11 +75,9 @@ spec:
           drop: [ALL]
   - name: construire
     container:
-      image: registre.banc/outils@sha256:0000000000000000000000000000000000000000000000000000000000000001
-      command: [/bin/sh, -ec]
-      args:
-      - |
-        sha256sum < /travail/source | cut -c1-64 > /travail/artefact
+      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      command: [/etape]
+      args: [construire]
       volumeMounts:
       - name: travail
         mountPath: /travail
@@ -91,13 +87,14 @@ spec:
           drop: [ALL]
   - name: publier
     container:
-      image: registre.banc/oras@sha256:0000000000000000000000000000000000000000000000000000000000000002
-      command: [/bin/sh, -ec]
-      args:
-      - |
-        cd /travail
-        oras push --plain-http --format json registre.banc:5000/builds/banc artefact:application/octet-stream > /tmp/sortie.json
-        sed -n 's/.*"digest": *"\(sha256:[0-9a-f]\{64\}\)".*/\1/p' /tmp/sortie.json | head -1 | tr -d '\n' > /dev/termination-log
+      image: zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa
+      command: [/etape]
+      args: [publier]
+      env:
+      - name: REGISTRE
+        value: zot.registre.svc:5055
+      - name: IMAGE
+        value: builds/banc
       volumeMounts:
       - name: travail
         mountPath: /travail

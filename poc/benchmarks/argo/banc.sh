@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# Banc Argo en kind, premier jalon : captures d'un Workflow intègre (accord du propriétaire du 24/11/2026 : « Oui, kind »).
+# Cluster jetable argo-l3, un nœud plafonné à 4 Go sans swap. Isolation : kubeconfig dédié, jamais fusionné ; cache dédié ; API sur
+# 127.0.0.1 ; registre Zot dans le nœud, donc effacé avec lui. Le cluster en service n'est que lu (etape sante).
+#   banc.sh sante <nom>   relevé en lecture seule de RKE2 et de l'hôte, dans resultats/kind-sante-<nom>.log
+#   banc.sh prealables    heure, mémoire (8 Go), absence du cluster et du kubeconfig
+#   banc.sh surveiller    boucle : mémoire toutes les 5 s, suppression du cluster sous 4 Go disponibles (à lancer en fond)
+#   banc.sh cluster | images | argo | modele | workflow <passe> | capture <passe> | regles | etat
+#   banc.sh demonter      suppression du cluster, contrôles
+# Chaque étape s'arrête au premier écart.
+set -euo pipefail
+cd "$(dirname "$0")"
+CL=argo-l3
+NODE=kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
+CTRL=quay.io/argoproj/workflow-controller@sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
+EXEC=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+MANIFESTE_SHA=acf23714e633a9c9808e9e72550e1ce13e8cb4ea20398a4d9b540022c6469164
+REG=zot.registre.svc:5055
+C=$HOME/.cache/supply-chain-argo-l3
+export KUBECONFIG=$HOME/.kube/supply-chain-argo-l3.yaml
+N=$CL-control-plane
+DECL=system:serviceaccount:declencheurs:declencheur
+heure() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+dispo() { awk '/MemAvailable/ {print int($2 / 1024)}' /proc/meminfo; }
+ko() { echo "KO   $*" >&2; exit 1; }
+existe() { kind get clusters 2>/dev/null | grep -qx "$CL"; }
+
+case ${1:-} in
+sante)
+  {
+    heure
+    echo "mémoire disponible : $(dispo) Mo"
+    K() { kubectl --kubeconfig "$HOME/.kube/supply-chain-poc.yaml" --request-timeout=15s "$@"; }
+    K get nodes -o custom-columns=NOM:.metadata.name,PRET:'.status.conditions[?(@.type=="Ready")].status' --no-headers
+    K get pods -A -o json | jq -r '[.items[] | {p: .status.phase, r: ([.status.containerStatuses[]?.restartCount] | add // 0)}]
+      | "pods \(length) ; phases \(group_by(.p) | map("\(.[0].p)=\(length)") | join(" ")) ; redémarrages cumulés \(map(.r) | add)"'
+    K get leases -n kube-system -o json | jq -r '.items[] | select(.metadata.name == "kube-controller-manager" or .metadata.name == "kube-scheduler")
+      | "bail \(.metadata.name) : transitions \(.spec.leaseTransitions // 0)"'
+    virsh -c qemu:///system list --state-running --name | sort | tr '\n' ' '; echo
+  } 2>&1 | tee "resultats/kind-sante-$2.log" ;;
+prealables)
+  heure
+  h=$(date -u +%-H); j=$(date -u +%Y%m%d%H)
+  [ "$h" -ne 9 ] || ko "créneau du scan quotidien (09:30 UTC)"
+  [ "$j" -lt 2026112513 ] || ko "R4 de la 07c possible depuis 13:27:42Z : accord à redemander"
+  m=$(dispo); [ "$m" -ge 8192 ] || ko "mémoire disponible $m Mo, moins de 8192"
+  existe && ko "cluster $CL déjà présent"
+  [ ! -s "$KUBECONFIG" ] || ! kubectl config get-contexts -o name 2>/dev/null | grep -q . || ko "kubeconfig déjà occupé"
+  echo "OK   mémoire disponible $m Mo ; aucun cluster $CL ; heure admise"
+  echo "conteneurs en marche : $(docker ps -q | wc -l) ; clusters kind : $(kind get clusters 2>/dev/null | wc -l)" ;;
+surveiller)
+  mkdir -p "$C"; min=999999
+  echo "$(heure) surveillance, seuil 4096 Mo, mémoire $(dispo) Mo"
+  while [ ! -e "$C/arret" ]; do
+    m=$(dispo); [ "$m" -lt "$min" ] && min=$m && echo "$(heure) minimum $min Mo"
+    if [ "$m" -lt 4096 ]; then
+      echo "$(heure) ALERTE $m Mo : suppression du cluster"; kind delete cluster --name "$CL" --kubeconfig "$KUBECONFIG"; break
+    fi
+    sleep 5
+  done
+  echo "$(heure) fin, minimum $min Mo" ;;
+cluster)
+  existe && ko "cluster $CL déjà présent"
+  heure; t0=$(date +%s)
+  kind create cluster --config deploiement/kind.yaml --kubeconfig "$KUBECONFIG" --wait 180s 2>&1 | grep -v '^ *$' | tail -3
+  docker update --memory=4g --memory-swap=4g "$N" > /dev/null
+  echo "créé en $(($(date +%s) - t0)) s ; plafond $(docker inspect -f '{{.HostConfig.Memory}}' "$N") octets ; ports $(docker port "$N" | tr '\n' ' ')"
+  [ "$(docker inspect -f '{{.Config.Image}}' "$N")" = "$NODE" ] || ko "autre image de nœud"
+  kubectl version -o json | jq -r '"client \(.clientVersion.gitVersion) ; serveur \(.serverVersion.gitVersion)"'
+  echo "contexte par défaut de l'hôte : $(kubectl config current-context --kubeconfig "$HOME/.kube/config" 2>&1 | tail -1)"
+  heure ;;
+images)
+  heure
+  G=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64
+  rm -rf -- "${C:?}/etape"; mkdir -p "$C/etape"
+  (cd etape && GOROOT=$G GOTOOLCHAIN=local GOPROXY=off GOCACHE=$C/go-build GOPATH=$C/go CGO_ENABLED=0 "$G/bin/go" build -trimpath -ldflags='-s -w -buildid=' -o "$C/etape/etape" .)
+  d=$(python3 -I etape/image.py "$C/etape/etape" etape "$C/etape/layout")
+  grep -q "outils/etape@$d" modeles/banc-v1.yaml || ko "digest construit $d, autre que celui du modèle"
+  echo "OK   image des étapes $d, celle du modèle"
+  existe || { echo "(cluster absent : image contrôlée, non poussée)"; exit 0; }
+  docker cp -q "$(mise which zot)" "$N:/usr/local/bin/zot"
+  docker exec "$N" sh -c 'mkdir -p /var/lib/zot /etc/containerd/certs.d/'"$REG"' && cat > /etc/zot.json' <<'FIN'
+{"distSpecVersion":"1.1.1","storage":{"rootDirectory":"/var/lib/zot","gc":false},"http":{"address":"0.0.0.0","port":"5055"},"log":{"level":"error"}}
+FIN
+  docker exec "$N" sh -c "printf 'server = \"http://127.0.0.1:5055\"\n[host.\"http://127.0.0.1:5055\"]\n  capabilities = [\"pull\", \"resolve\"]\n' > /etc/containerd/certs.d/$REG/hosts.toml"
+  docker exec "$N" sh -c 'pgrep -x zot > /dev/null' || docker exec -d "$N" zot serve /etc/zot.json
+  for _ in $(seq 50); do docker exec "$N" curl -sf -o /dev/null http://127.0.0.1:5055/v2/ && break; sleep 0.2; done
+  ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$N")
+  oras cp --no-tty --from-oci-layout "$C/etape/layout@$d" --to-plain-http "$ip:5055/outils/etape@$d" > /dev/null
+  docker exec "$N" crictl pull "$REG/outils/etape@$d" | sed 's/^/     /'
+  for i in "$CTRL" "$EXEC"; do docker exec "$N" crictl pull "$i" | sed 's/^/     /'; done
+  kubectl apply -f - > /dev/null <<FIN
+apiVersion: v1
+kind: Namespace
+metadata: {name: registre}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: zot, namespace: registre}
+spec:
+  ports: [{port: 5055, targetPort: 5055}]
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata: {name: zot, namespace: registre, labels: {kubernetes.io/service-name: zot}}
+addressType: IPv4
+ports: [{port: 5055, protocol: TCP}]
+endpoints: [{addresses: ["$ip"]}]
+FIN
+  echo "OK   registre du nœud, $ip:5055, servi sous $REG"; heure ;;
+argo)
+  heure
+  [ "$(sha256sum < "$2" | cut -c1-64)" = "$MANIFESTE_SHA" ] || ko "empreinte de $2"
+  yq 'select(.kind == "CustomResourceDefinition")' "$2" | kubectl apply --server-side -f - | sed 's/^/     /'
+  # Les NetworkPolicy attendent le deuxième jalon (adresses à remplir, CNI à contrôler par un témoin).
+  yq 'select(.kind != "NetworkPolicy")' deploiement/argo.yaml | kubectl apply -f - | sed 's/^/     /'
+  kubectl -n argo rollout status deploy/workflow-controller --timeout=120s
+  sleep 5
+  kubectl -n argo logs deploy/workflow-controller > "$C/controleur.log"
+  echo "contrôleur : $(wc -l < "$C/controleur.log") lignes, erreurs ou interdictions : $(grep -ciE 'level=error|forbidden|cannot (list|get|watch)' "$C/controleur.log" || true)"
+  grep -iE 'level=error|forbidden|cannot (list|get|watch)' "$C/controleur.log" | cut -c1-220 | sort -u | head -10 || true
+  heure ;;
+modele)
+  heure; kubectl create -f modeles/banc-v1.yaml; heure ;;
+regles)
+  heure
+  sed "s|@EXECUTEUR@|$EXEC|; s|@DEPLOYEUR@|kubernetes-admin|" admission/regles.yaml | kubectl apply -f - | sed 's/^/     /'
+  sleep 10
+  kubectl get validatingadmissionpolicies -o json | jq -r '.items[] | "\(.metadata.name) : \(.status.typeChecking.expressionWarnings // [] | length) avertissement(s) de type \([.status.typeChecking.expressionWarnings[]?.warning] | join(" | ") | .[0:300])"'
+  heure ;;
+workflow)
+  p=$2; heure
+  kubectl create --as="$DECL" -f - <<FIN
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata: {name: banc-$p, namespace: builds}
+spec:
+  workflowTemplateRef: {name: banc-v1}
+  arguments:
+    parameters:
+    - {name: depot, value: "https://forgejo.poc.test/workspace/sample-app.git"}
+    - {name: commit, value: "6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+FIN
+  for _ in $(seq 90); do
+    f=$(kubectl -n builds get wf "banc-$p" -o jsonpath='{.status.phase}')
+    case $f in Succeeded|Failed|Error) break ;; esac; sleep 2
+  done
+  echo "phase : ${f:-aucune} ; $(kubectl -n builds get wf "banc-$p" -o jsonpath='{.status.message}')"
+  kubectl -n builds get pods -l "workflows.argoproj.io/workflow=banc-$p" -o wide --no-headers | awk '{print "    ", $1, $3, $4}'
+  heure; [ "$f" = Succeeded ] ;;
+capture)
+  p=$2; o=resultats/captures-$p; mkdir -p "$o"; heure
+  kubectl -n builds get wf "banc-$p" -o json > "$o/workflow.json"
+  kubectl -n builds get workflowtemplate banc-v1 -o json > "$o/modele.json"
+  kubectl -n builds get pods -o json > "$o/pods.json"
+  kubectl -n builds get workflowtaskresults -o json > "$o/resultats.json"
+  kubectl -n builds get secrets,pvc -o json | jq '[.items[] | {kind, nom: .metadata.name, type}]' > "$o/secrets-pvc.json"
+  kubectl -n builds get events --sort-by=.lastTimestamp -o json | jq '[.items[] | {reason, message, objet: .involvedObject.name}]' > "$o/evenements.json"
+  # oom_score_adj des processus des pods de builds, lu sur l'hôte (garde-fou 3) ; le score des VM est relevé à côté
+  echo "pods $(jq '.items | length' "$o/pods.json") ; résultats $(jq '.items | length' "$o/resultats.json") ; secrets $(jq '[.[] | select(.kind == "Secret")] | length' "$o/secrets-pvc.json")"
+  wc -c "$o"/*.json | tail -1; heure ;;
+etat)
+  heure
+  echo "nœud : $(docker stats --no-stream --format '{{.MemUsage}}' "$N") ; pic $(docker exec "$N" cat /sys/fs/cgroup/memory.peak 2>/dev/null | awk '{printf "%d Mo", $1 / 1048576}') ; hôte $(dispo) Mo"
+  docker exec "$N" sh -c 'cat /sys/fs/cgroup/memory.events' | tr '\n' ' '; echo
+  for c in $(docker top "$N" -eo pid,comm | awk 'NR > 1 {print $1 ":" $2}'); do
+    echo "$(cat "/proc/${c%%:*}/oom_score" 2>/dev/null) $(cat "/proc/${c%%:*}/oom_score_adj" 2>/dev/null) ${c#*:}"
+  done | sort -rn | awk '{print "     score", $1, "adj", $2, $3}' | head -12
+  for p in $(pgrep -f 'qemu-system'); do
+    g=$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -o 'guest=sc-[a-z]*' | head -1) && echo "     $g score $(cat "/proc/$p/oom_score") adj $(cat "/proc/$p/oom_score_adj")"
+  done; true ;;
+demonter)
+  heure; touch "$C/arret"
+  kind delete cluster --name "$CL" --kubeconfig "$KUBECONFIG" 2>&1 | tail -1
+  echo "clusters kind : $(kind get clusters 2>/dev/null | wc -l) ; conteneurs $CL : $(docker ps -aq --filter "name=$CL" | wc -l) ; contextes : $(kubectl config get-contexts -o name 2>/dev/null | wc -l)"
+  echo "mémoire disponible : $(dispo) Mo"; heure ;;
+*) sed -n '2,12p' "$0"; exit 2 ;;
+esac

@@ -170,3 +170,16 @@ Aucun cluster, aucune image tirée, aucun Argo en marche. Attesteur en Go 1.26.1
 4. Ensuite seulement : T1 à T7.
 
 **Images à télécharger** (tailles compressées, amd64, relevées le 24/11/2026 à 19:28 et 19:29 UTC), environ 590 Mo, aucune présente sur l'hôte : `kindest/node:v1.35.8` 378 Mo, OpenBao 2.7.2 80 Mo, `argoexec` 70 Mo, `workflow-controller` 50 Mo, `oras` v1.3.6 12 Mo (présence d'un shell à vérifier ; sinon une image de plus).
+
+**Téléchargement réduit pour ce jalon** : ni OpenBao ni `oras`. Les étapes sont un binaire local ([`etape/`](etape/), image reproductible de digest contrôlé, sans shell), et le registre est le Zot de `mise.toml`, lancé dans le nœud. Restent `kindest/node`, `workflow-controller` et `argoexec`, environ 500 Mo.
+
+**Deux passes**, par [`banc.sh`](banc.sh) : `a` sans les règles d'admission (forme réelle des objets), `b` avec elles.
+
+**Prédictions du jalon, écrites avant le lancement (24/11/2026)**, en plus de PR7, PR9 et PR10 :
+- **PR14** : `attesteur enonce` accepte la capture de la passe `a` sans changer le code. Confiance faible : la forme des objets vient d'une lecture.
+- **PR15** : les règles `argo-pods` et `argo-workflows` laissent passer la passe `b`. Confiance faible.
+- **PR16** : pic du nœud sous 2,5 Go ; mémoire disponible de l'hôte jamais sous 8 Go. Confiance moyenne.
+- **PR17** : RKE2 inchangé (nœuds prêts, redémarrages cumulés et transitions des baux identiques avant et après). Confiance haute.
+- **PR18** : le contrôleur tourne avec les droits réduits de `deploiement/argo.yaml`, sans erreur d'accès. Confiance faible.
+- **PR19** : les pods du banc ont un `oom_score` supérieur à celui de la VM `sc-confiance`. Confiance moyenne : c'est le garde-fou 3.
+- **PR20** : le modèle relu de l'API a le même digest que le fichier. Confiance moyenne (aucune valeur par défaut ajoutée par la CRD).
