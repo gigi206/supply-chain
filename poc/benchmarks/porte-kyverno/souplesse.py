@@ -19,6 +19,7 @@ def charger(nom):
 
 cas, g, parite = charger("cas_scan"), charger("generer"), charger("parite")
 g.generer("regles_scan", t / "politiques")
+shutil.copytree(t / "politiques", t / "gardees")
 j = t / "politiques/codes.json"
 libres = {n: {**x, "intouchable": False} for n, x in json.loads(j.read_text()).items()}   # comparaison de sémantique : sans la garde
 j.write_text(json.dumps(libres))
@@ -54,12 +55,12 @@ def ec(config=None, volatile=None, heure="now", regles="regles"):
         return f"ILLISIBLE {(r.stdout + r.stderr).strip()[-300:]}"
 
 
-def porte(reglages, heure=None):
+def porte(reglages, heure=None, dossier="politiques"):
     rg = t / "reglages.json"
     rg.write_text(json.dumps(reglages))
     e = {**ENTREE, "horloge": heure or ENTREE["horloge"]}
     f.write_text(json.dumps(e))
-    v, a, x, o, panne, r = parite.juger(C, t, "1.20.0", f, e, "-reglages", str(rg))
+    v, a, x, o, panne, r = parite.juger(C, t, "1.20.0", f, e, "-reglages", str(rg), "-politiques", str(t / dossier))
     return f"PANNE {panne}" if panne else (v, a, r["verdict"] == "admis", x, o)
 
 
@@ -68,7 +69,10 @@ ok = ko = 0
 
 def comparer(nom, attendu, obtenu):
     global ok, ko
-    bon = not isinstance(attendu, str) and not isinstance(obtenu, str) and attendu == obtenu[:3]
+    if isinstance(attendu, str) and "no successes, warnings, or failures" in attendu:
+        bon = isinstance(obtenu, str) and "aucune règle jugée" in obtenu          # les deux échouent : rien n'est jugé
+    else:
+        bon = not isinstance(attendu, str) and not isinstance(obtenu, str) and attendu == obtenu[:3]
     ok, ko = ok + bon, ko + (not bon)
     if not bon or "detail" in sys.argv:
         print(f"{'OK  ' if bon else 'KO  '}{nom}\n     ec    {attendu}\n     porte {obtenu}")
@@ -77,7 +81,7 @@ def comparer(nom, attendu, obtenu):
 m = lambda l: [{"valeur": x, "motif": "essai"} for x in l]
 print("#", iso(maintenant), "; témoin :", ec(), porte({}))
 INC = [[], ["*"], ["scan"], ["scan.*"], ["scan.kev_without_vex"], ["scan.kev_without_vex", "scan.malicious"], ["*", "scan.base_recente"]]
-EXC = [[], ["*"], ["scan"], ["scan.*"], ["scan.kev_without_vex"], ["scan.malicious", "scan.scan_recent"], ["scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q"]]
+EXC = [[], ["*"], ["scan"], ["scan.*"], ["scan.kev_without_vex"], ["scan.malicious", "scan.scan_recent"], ["scan.kev_without_vex", "scan.*"]]
 for i, e in itertools.product(INC, EXC):
     c = ({"include": i} if i else {}) | ({"exclude": e} if e else {})
     comparer(f"include {i}, exclude {e}", ec(c or None), porte(({"inclure": m(i)} if i else {}) | ({"exclure": m(e)} if e else {})))
@@ -85,13 +89,22 @@ print("include/exclude :", ok, "identiques,", ko, "écarts")
 o1, k1 = ok, ko
 DEPOT = {"depot": "reg/builds/app"}
 for nom, deb, fin, h in (("pendant", 1, 30, 10), ("avant", 20, 30, 10), ("après", 1, 5, 10), ("à l'échéance", 1, 10, 10), ("au début", 10, 30, 10)):
-    for valeur in ("scan.kev_without_vex", "scan", "scan.*", "*"):
+    for valeur in ("scan.kev_without_vex", "scan.malicious", "scan.base_recente"):
         a, b, x = iso(maintenant + deb * J), iso(maintenant + fin * J), iso(maintenant + h * J)
         o = ec(None, {"exclude": [{"value": valeur, "effectiveOn": a, "effectiveUntil": b, "reference": "essai"}]}, x)
         p = porte({"exceptions": [{"valeur": valeur, **DEPOT, "aPartirDe": a, "jusquA": b, "motif": "essai", "reference": "essai"}]}, x)
         # L'horloge avancée rend le scan plus vieux pour porte seulement (ec garde l'heure du système) : mêmes codes ici, déjà en violation
         comparer(f"volatileConfig {nom}, {valeur}", o, p)
 print("volatileConfig :", ok - o1, "identiques,", ko - k1, "écarts")
+for valeur in ("scan", "scan.*", "*", "scan.forme", "scan.scan_present", "@scan", "scan.forme:x"):     # avec la garde : réglages refusés, jamais admis
+    for genre in ({"exceptions": [{"valeur": valeur, **DEPOT, "jusquA": iso(maintenant + J), "motif": "essai", "reference": "essai"}]},
+                  {"exclure": m([valeur])}, {"adoucir": [{"valeur": valeur, "jusquA": iso(maintenant + J), "motif": "essai"}]}):
+        p = porte(genre, None, "gardees")
+        bon = isinstance(p, str) and "intouchable" in p
+        ok, ko = ok + bon, ko + (not bon)
+        if not bon:
+            print("KO  garde", valeur, list(genre), p)
+print("garde :", ok - o1, "cumulés (volatileConfig et garde)")
 (t / "regles-futur").mkdir()
 (t / "regles-futur/r.rego").write_text("""package futur
 import rego.v1

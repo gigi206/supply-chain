@@ -59,11 +59,14 @@ def classer(o, viol, err, panne):
 
 def main():
     quoi, C, v = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3]
-    t = C / f"travail-parite-{quoi}-{v}"
+    t = C / (f"travail-parite-{quoi}-{v}" + ("-ech" if "echantillon" in sys.argv else ""))
     t.mkdir(exist_ok=True)
     g, k = charger("generer"), charger(f"cas_{quoi}")
     g.generer(f"regles_{quoi}", t / "politiques")
     cas = k.cas(C / f"reel-{quoi}")
+    if "echantillon" in sys.argv:   # pour les mutations : cas écrits, contrat, et un abîme « seul » sur trois
+        seuls = [n for n in cas if n.startswith("seul:")]
+        cas = {n: c for n, c in cas.items() if ":" not in n or n.startswith(("contrat:", "reel:")) or n in set(seuls[::3])}
     o = oracle(C, t, quoi, cas)
 
     def un(n):

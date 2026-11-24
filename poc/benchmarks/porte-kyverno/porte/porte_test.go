@@ -195,7 +195,17 @@ func TestClasser(t *testing.T) {
 			t.Errorf("%s : verdict %s", c.nom, v.Verdict)
 		}
 	}
-	// Un jugement sans violation, avec seulement des avertissements, est admis ; tout exempté aussi.
+	// Tout exclu, ou tout exempté et le reste exclu : rien n'est jugé, donc panne (jamais admis).
+	for _, s := range []string{`{"exclure":[{"valeur":"a","motif":"m"}]}`, `{"exclure":[{"valeur":"a.deux","motif":"m"}],"exceptions":[{"valeur":"a.un","digest":"` + dg + `","jusquA":"` + J + `","motif":"m","reference":"r"}]}`} {
+		r, err := lire(t, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v := r.Classer(regles[:2], map[string][]string{"a.un": {"x"}}, img, t0); v.Verdict != "panne" {
+			t.Errorf("rien de jugé : %s", v.Verdict)
+		}
+	}
+	// Un jugement sans violation, avec seulement des avertissements, est admis.
 	if v := (&Reglages{}).Classer(regles, map[string][]string{"b.info": {"-"}}, img, t0); v.Verdict != "admis" || len(v.Avertissements) != 1 {
 		t.Error("avertissement seul :", v)
 	}

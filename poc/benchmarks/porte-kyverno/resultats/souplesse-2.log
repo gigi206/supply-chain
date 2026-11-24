@@ -1,0 +1,17 @@
+# 2026-11-24T22:06:02Z ; témoin : ({'scan.malicious', 'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente'}, set(), False) ({'scan.malicious', 'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente'}, set(), False, set(), set())
+include/exclude : 49 identiques, 0 écarts
+KO  volatileConfig à l'échéance, scan.kev_without_vex
+     ec    ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente'}, set(), False, set(), set())
+KO  volatileConfig à l'échéance, scan.malicious
+     ec    ({'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente'}, set(), False, set(), set())
+KO  volatileConfig à l'échéance, scan.base_recente
+     ec    ({'scan.scan_recent', 'scan.kev_without_vex', 'scan.malicious'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente'}, set(), False, set(), set())
+volatileConfig : 12 identiques, 3 écarts
+garde : 33 cumulés (volatileConfig et garde)
+effective_on à 2029-12-31T23:59:59Z : ec violation=False avertissement=True | porte (adoucir) violation=False avertissement=True
+effective_on à 2030-01-01T00:00:01Z : ec violation=True avertissement=False | porte (adoucir) violation=True avertissement=False
+au-delà de ec, un terme :  ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False, {'scan.kev_without_vex'}, set())
+BILAN|identiques 82 |écarts 3

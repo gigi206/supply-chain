@@ -1,0 +1,111 @@
+"""Mutations : chaque garde retirée une à une doit être vue, dans l'enveloppe (tests Go) et dans les règles (parité sur un échantillon).
+Témoin d'abord : la copie non modifiée passe. Usage : unshare -rn /usr/bin/python3 -I mutations.py <cache> <go> [go|scan]"""
+import os, pathlib, shutil, subprocess, sys
+
+ICI, C, GO = pathlib.Path(__file__).resolve().parent, pathlib.Path(sys.argv[1]), sys.argv[2]
+QUOI = sys.argv[3:] or ["go", "scan"]
+M = C / "travail-mutations"
+shutil.rmtree(M, ignore_errors=True)
+(M / "x").mkdir(parents=True)
+(M / "bricks").symlink_to(ICI.parents[1] / "bricks")
+env = {**os.environ, "PATH": "/usr/bin:/bin"}
+
+GO_MUT = {
+    "juger.go": [
+        ('if !ok || vus[x.Policy] {', 'if !ok {'), ('if !ok || vus[x.Policy] {', 'if vus[x.Policy] {'),
+        ('if _, ex := x.Properties["exceptions"]; ex {', 'if _, ex := x.Properties["exceptions"]; ex && false {'),
+        ('err != nil || len(l) == 0 {', 'err != nil {'), ('err != nil || len(l) == 0 {', 'len(l) == 0 {'),
+        ('if len(vus) != len(codes) {', 'if false {'), ('if r.Summary[k] != n[k] {', 'if false {'), ('if (code == 0) != (n["fail"] == 0) {', 'if false {'),
+        ('default:\n\t\t\treturn nil', 'case "zut":\n\t\t\treturn nil'), ('|| !i.Mode().IsRegular()', ''), ('if len(m) == 0 {', 'if false {'),
+        ('x.Niveau != "refus" && x.Niveau != "avertissement" ||', ''), ('|| !strings.Contains(x.Code, ".")', ''), ('\td.DisallowUnknownFields()\n', ''),
+    ],
+    "reglages.go": [
+        ('\td.DisallowUnknownFields() // une faute de frappe ne doit pas passer pour un réglage\n', ''), ('if d.More() {', 'if false {'),
+        ('if strings.TrimSpace(motif) == "" {', 'if false {'), ('if touche && x.Intouchable {', 'if false {'), ('if n == 0 {', 'if false {'),
+        ('if x.Intouchable && meilleur(r.Inclure, x, "") == 0 {', 'if false {'), ('if (e.Digest == "") == (e.Depot == "") {', 'if false {'),
+        ('e.Digest != "" && !reDigest.MatchString(e.Digest) ||', ''), ('|| e.Depot != "" && !reDepot.MatchString(e.Depot)', ''),
+        ('e.JusquA.IsZero() ||', ''), ('|| !e.APartirDe.IsZero() && !e.APartirDe.Before(e.JusquA)', ''), ('if strings.TrimSpace(e.Reference) == "" {', 'if false {'),
+        ('if a.JusquA.IsZero() {', 'if false {'), ('"exclure", c.Valeur, c.Motif, true', '"exclure", c.Valeur, c.Motif, false'),
+        ('"exception", e.Valeur, e.Motif, true', '"exception", e.Valeur, e.Motif, false'), ('"adoucir", a.Valeur, a.Motif, true', '"adoucir", a.Valeur, a.Motif, false'),
+        ('if avecTerme && !large && t != terme {', 'if false {'), ('if avecTerme && !large && t != terme {', 'if avecTerme && t != terme {'),
+        ('if vp != "*" && vp != paquet {', 'if false {'), ('return !avecRegle || vr == "*" || vr == regle', 'return true'),
+        ('return i > meilleur(r.Exclure, x, terme)', 'return i >= meilleur(r.Exclure, x, terme)'), ('return i > meilleur(r.Exclure, x, terme)', 'return true'),
+        ('(e.Digest != "" && e.Digest == digest || e.Depot != "" && e.Depot == depot) &&', ''), ('!heure.Before(e.APartirDe) && ', ''), (' && heure.Before(e.JusquA)\n', '\n'),
+        ('heure.Before(a.JusquA)', 'true'), ('if !r.retenue(x, t) {', 'if false {'), ('if len(v.Violations) > 0 {', 'if false {'),
+        ('if len(v.Succes)+len(v.Violations)+len(v.Avertissements) == 0 {', 'if false {'), ('x.Niveau == "avertissement" ||', ''),
+        ('if !heure.Before(e.JusquA) {', 'if false {'), ('l = slices.Compact(l)', ''),
+        ('`\\Asha256:[0-9a-f]{64}\\z`', '`sha256:[0-9a-f]+`'), ('`\\A[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9._-]+)+\\z`', '`.`'),
+        ('if t != "" {\n\t\ts += 100', 'if t != "" {\n\t\ts += 0'), ('if avecRegle && vr != "*" && vr != "" {', 'if false {'),
+    ],
+    "main.go": [
+        ('!reDepot.MatchString(depot) || ', ''), ('|| !reDigest.MatchString(digest) ', ''), ('|| "sha256:"+e.Appelant.Digest != digest', ''),
+        ('if heure != "" && e.Horloge != heure {', 'if false {'),
+    ],
+}
+SCAN_MUT = [
+    ('(19|20|21)[0-9]{2}-', '[0-9]{4}-'), (' && !format.datetime().validate({x}).hasValue()', ''), ('([01][0-9]|2[0-3]):[0-5][0-9])$', '[0-9]{2}:[0-9]{2})$'),
+    ("&& object.appelant.digest.matches('^[0-9a-f]{64}$') ?", '?'), (".filter(e, variables.sha != 'absent'\"", '.filter(e, true"'),
+    ("has(e.predicateType) && e.predicateType == '\" + TYPE + \"'\"", 'has(e.predicateType)"'), (" && s.digest.sha256 == variables.sha)\"", ')"'),
+    ('timestamp(x.predicate.scannedAt) <= timestamp(e.predicate.scannedAt)', 'true'), ('timestamp(x.predicate.scannedAt) <= timestamp(e.predicate.scannedAt)', 'timestamp(x.predicate.scannedAt) < timestamp(e.predicate.scannedAt) || x == e'),
+    ('"size(variables.recevables) > 0 && size', '"size'), (' && size(variables.recevables) == size(variables.candidats)', ''),
+    ("{genre('p', 'vulnerabilities', 'list')} && {genre('p', 'malicious', 'list')} && {BASE}", "{genre('p', 'malicious', 'list')} && {BASE}"),
+    ("{genre('p', 'vulnerabilities', 'list')} && {genre('p', 'malicious', 'list')} && {BASE}", "{genre('p', 'vulnerabilities', 'list')} && {BASE}"),
+    ("&& {genre('p', 'malicious', 'list')} && {BASE}", "&& {genre('p', 'malicious', 'list')}"),
+    (".all(v, {KEV_LISIBLE}) && {vulns('p')}", ""), (" && {vulns('p')}.all(v, {vex_lisible('v')})", ""), (" && type({v}.vex.status) == string", ""),
+    ("variables.horloge - timestamp(p.scannedAt) >= duration('-5m')", "true"), ("duration('-5m')", "duration('-5h')"), ("{jours(SEUILS['scan_age_max_jours'])}", "duration('999999h')"),
+    ("{jours(SEUILS['base_age_max_jours'])}", "duration('999999h')"), ("{jours(SEUILS['vex_age_max_jours'])}", "duration('999999h')"), ('"scan_age_max_jours": 7', '"scan_age_max_jours": 8'),
+    ('"base_age_max_jours": 3', '"base_age_max_jours": 4'), ('"vex_age_max_jours": 30', '"vex_age_max_jours": 31'), ("DERIVE = \"duration('5m')\"", "DERIVE = \"duration('6m')\""),
+    ("has(v.vex.status) && v.vex.status in {STATUTS} && ", ""), ("\"vex_statuts_acceptes\": [\"not_affected\"]", "\"vex_statuts_acceptes\": [\"not_affected\", \"fixed\"]"),
+    (" && timestamp(v.vex.timestamp) <= timestamp(p.scannedAt) + {DERIVE}", ""), (" && v.kev && !{VEX_VALIDE}", " && !{VEX_VALIDE}"), (" && v.kev && !{VEX_VALIDE}", " && v.kev"),
+    ("{KEV_LISIBLE} && v.kev && !{VEX_VALIDE}", "false"), ("p.malicious.map(m, type(m) == string ? m : '-')", "[]"), ("p.malicious.map(c, type(p.malicious[c]) == string ? p.malicious[c] : '-')", "[]"),
+    (" : {genre(p, 'vulnerabilities', 'map')} ? {p}.vulnerabilities.map(c, {p}.vulnerabilities[c]) : [])", " : [])"),
+]
+
+
+def copie():
+    d = M / "x/porte-kyverno"
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(ICI, d, ignore=shutil.ignore_patterns("resultats"))
+    return d
+
+
+def tests_go(d):
+    p = subprocess.run([GO, "test", "-count=1", "./..."], cwd=d / "porte", capture_output=True, text=True, env=env)
+    return p.returncode == 0, "compilation" if "build failed" in p.stdout + p.stderr else ""
+
+
+def parite(d):
+    p = subprocess.run(["/usr/bin/python3", "-I", str(d / "parite.py"), "scan", str(C), "1.20.0", "echantillon"], capture_output=True, text=True, env=env)
+    return p.returncode == 0, (p.stdout + p.stderr).strip().splitlines()[-1][:150]
+
+
+def serie(nom, essai, mutations):
+    bon, m = essai(copie())
+    print(f"témoin {nom}, copie non modifiée : {'passe' if bon else 'ECHOUE'} {m}", flush=True)
+    if not bon:
+        sys.exit(1)
+    vues = nulles = 0
+    for f, a, b in mutations:
+        d = copie()
+        t = (d / f).read_text()
+        if a not in t:
+            print(f"NULLE {f} : motif absent : {a[:90]!r}", flush=True)
+            nulles += 1
+            continue
+        (d / f).write_text(t.replace(a, b, 1))
+        bon, m = essai(d)
+        if bon:
+            print(f"SURVIT {f} : {a[:100]!r} -> {b[:60]!r}", flush=True)
+        elif m == "compilation":
+            print(f"NULLE {f} : ne compile pas : {a[:90]!r}", flush=True)
+            nulles += 1
+        else:
+            vues += 1
+    print(f"BILAN {nom} : {vues} vues sur {len(mutations)}, {nulles} nulles", flush=True)
+
+
+print("#", subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip())
+if "go" in QUOI:
+    serie("enveloppe", tests_go, [(f"porte/{f}", a, b) for f, l in GO_MUT.items() for a, b in l])
+if "scan" in QUOI:
+    serie("règles du scan", parite, [("regles_scan.py", a, b) for a, b in SCAN_MUT])

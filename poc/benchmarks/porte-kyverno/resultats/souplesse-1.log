@@ -1,0 +1,111 @@
+# 2026-11-24T22:05:07Z ; témoin : ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False) ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), set())
+KO  include [], exclude ['*']
+     ec    ILLISIBLE time="2026-11-24T23:05:08+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include [], exclude ['scan']
+     ec    ILLISIBLE time="2026-11-24T23:05:08+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include [], exclude ['scan.*']
+     ec    ILLISIBLE time="2026-11-24T23:05:09+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include [], exclude ['scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q']
+     ec    ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), {'scan.kev_without_vex'})
+KO  include ['*'], exclude ['*']
+     ec    ILLISIBLE time="2026-11-24T23:05:11+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['*'], exclude ['scan']
+     ec    ILLISIBLE time="2026-11-24T23:05:11+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['*'], exclude ['scan.*']
+     ec    ILLISIBLE time="2026-11-24T23:05:12+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['*'], exclude ['scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q']
+     ec    ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), {'scan.kev_without_vex'})
+KO  include ['scan'], exclude ['scan']
+     ec    ILLISIBLE time="2026-11-24T23:05:14+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['scan'], exclude ['scan.*']
+     ec    ILLISIBLE time="2026-11-24T23:05:15+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['scan'], exclude ['scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q']
+     ec    ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), {'scan.kev_without_vex'})
+KO  include ['scan.*'], exclude ['scan']
+     ec    ILLISIBLE time="2026-11-24T23:05:17+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['scan.*'], exclude ['scan.*']
+     ec    ILLISIBLE time="2026-11-24T23:05:18+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['scan.*'], exclude ['scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q']
+     ec    ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), {'scan.kev_without_vex'})
+KO  include ['scan.kev_without_vex'], exclude ['scan.kev_without_vex']
+     ec    ILLISIBLE time="2026-11-24T23:05:21+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['scan.kev_without_vex'], exclude ['scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q']
+     ec    ({'scan.kev_without_vex'}, set(), False)
+     porte (set(), set(), True, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present', 'scan.malicious'})
+KO  include ['scan.kev_without_vex', 'scan.malicious'], exclude ['scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q']
+     ec    ({'scan.malicious', 'scan.kev_without_vex'}, set(), False)
+     porte ({'scan.malicious'}, set(), False, set(), {'scan.scan_recent', 'scan.kev_without_vex', 'scan.base_recente', 'scan.forme', 'scan.scan_present'})
+KO  include ['*', 'scan.base_recente'], exclude ['scan.kev_without_vex:GHSA-jfh8-c2jp-5v3q']
+     ec    ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), {'scan.kev_without_vex'})
+include/exclude : 31 identiques, 18 écarts
+KO  volatileConfig pendant, scan
+     ec    ILLISIBLE time="2026-11-24T23:05:28+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, {'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set())
+KO  volatileConfig pendant, scan.*
+     ec    ILLISIBLE time="2026-11-24T23:05:29+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, {'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set())
+KO  volatileConfig pendant, *
+     ec    ILLISIBLE time="2026-11-24T23:05:29+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, {'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set())
+KO  volatileConfig à l'échéance, scan.kev_without_vex
+     ec    ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False)
+     porte ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), set())
+KO  volatileConfig à l'échéance, scan
+     ec    ILLISIBLE time="2026-11-24T23:05:33+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), set())
+KO  volatileConfig à l'échéance, scan.*
+     ec    ILLISIBLE time="2026-11-24T23:05:34+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), set())
+KO  volatileConfig à l'échéance, *
+     ec    ILLISIBLE time="2026-11-24T23:05:34+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte ({'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set(), False, set(), set())
+KO  volatileConfig au début, scan
+     ec    ILLISIBLE time="2026-11-24T23:05:35+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, {'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set())
+KO  volatileConfig au début, scan.*
+     ec    ILLISIBLE time="2026-11-24T23:05:36+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, {'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set())
+KO  volatileConfig au début, *
+     ec    ILLISIBLE time="2026-11-24T23:05:36+01:00" level=error msg="no successes, warnings, or failures, check input"
+Error: error validating file /home/gigi/.cache/supply-chain-argo-l3/porte/travail-souplesse/entree-ec.json: evaluating policy: no successes, warnings, or failures, check input
+     porte (set(), set(), True, {'scan.malicious', 'scan.kev_without_vex', 'scan.scan_recent', 'scan.base_recente'}, set())
+volatileConfig : 10 identiques, 10 écarts
+effective_on à 2029-12-31T23:59:59Z : ec violation=False avertissement=True | porte (adoucir) violation=False avertissement=True
+effective_on à 2030-01-01T00:00:01Z : ec violation=True avertissement=False | porte (adoucir) violation=True avertissement=False
+au-delà de ec, un terme :  ({'scan.malicious', 'scan.scan_recent', 'scan.base_recente'}, set(), False, {'scan.kev_without_vex'}, set())
+BILAN|identiques 41 |écarts 28

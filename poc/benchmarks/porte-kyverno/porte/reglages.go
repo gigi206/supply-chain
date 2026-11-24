@@ -275,5 +275,8 @@ func (r *Reglages) Classer(regles []Regle, termes map[string][]string, image str
 	if len(v.Violations) > 0 {
 		v.Verdict = "refus"
 	}
+	if len(v.Succes)+len(v.Violations)+len(v.Avertissements) == 0 { // rien de jugé (ec échoue de même)
+		v.Verdict, v.Motif = "panne", "aucune règle jugée : tout est exclu ou exempté"
+	}
 	return v
 }
