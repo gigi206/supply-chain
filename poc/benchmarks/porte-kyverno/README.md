@@ -51,3 +51,15 @@ Relevés cités avec cette sonde (gestionnaires de Hermeto, langages de Syft, sa
 - **T3 : non tenue.** Dès 4 enveloppes, décoder en CEL dépasse le budget par expression (1 000 000 d'unités, fixe, [documenté](https://github.com/kyverno/kyverno/blob/v1.20.0/docs/user/cel-cost-limits.md)). Le refus est une **erreur**, donc fermé. Le décodage passe dans l'enveloppe.
 
 **T3b, prédiction (avant passage)** : énoncés et TaskRuns décodés par l'enveloppe, accès par `has()` ; 18 enveloppes passent sans erreur en moins de 10 s. Confiance moyenne. `.?champ` sur un gros objet le mesure en entier et coûte plus cher ; confiance moyenne.
+
+**T3b : tenue** ([`sonde-taille-2.log`](resultats/sonde-taille-2.log) ; premier passage nul, politique non typée, [`sonde-taille-1.log`](resultats/sonde-taille-1.log)). 36 enveloppes, 1,5 Mo, six règles ensemble : 0,5 s, aucune erreur, dans les deux versions. `.?champ` n'a pas posé problème à cette taille. **Constat** : 1.19.2 lit un entier JSON comme `double`, 1.20.0 comme `int` ; aucune règle ne dépend du type d'un nombre.
+
+## Jalon 1 : contrôle 7 (scan), prédictions (avant le premier passage)
+
+Portage : [`regles_scan.py`](regles_scan.py) (6 codes, une politique par code, générées par [`generer.py`](generer.py)) ; lecture stricte du rapport : [`juger.py`](juger.py) ; oracle : [`oracle_scan.rego`](oracle_scan.rego) ; 1304 cas : [`cas_scan.py`](cas_scan.py) (ceux de `scan_test.rego`, dates aux bords, prédicats réels, et chaque champ d'un énoncé retiré ou remplacé par une valeur d'un autre type).
+
+- **J1-1** : aucun cas `PERMISSIF` (oracle refuse, Kyverno admet). Confiance moyenne au premier passage.
+- **J1-2** : les cas repris de `scan_test.rego` donnent les mêmes codes. Confiance haute.
+- **J1-3** : l'oracle **admet** une entrée sans `statements` (son message lit `count(input.statements)`, indéfini) : échec ouvert de l'oracle, sans effet aujourd'hui puisque `scan-verifier.sh` écrit toujours la clé. Kyverno rend une erreur, donc refuse. Confiance moyenne.
+- **J1-4** : mêmes classes en 1.19.2 et 1.20.0. Confiance haute.
+- **J1-5** : quelques `PLUS-STRICT` sur les années que Rego ne sait pas compter (après 2262-04-11). Confiance moyenne.

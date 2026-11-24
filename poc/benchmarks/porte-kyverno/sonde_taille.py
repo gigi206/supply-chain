@@ -18,7 +18,7 @@ COMMUN = [
     ("dates", "variables.pr.map(a, a.statement.predicate.runDetails.metadata.finishedOn)"),
     ("derniere", "variables.pr.filter(a, variables.dates.all(d, d <= a.statement.predicate.runDetails.metadata.finishedOn))"),
     ("t", "variables.derniere.map(a, a.taches).flatten()"),
-    ("compactes", "variables.t.map(k, {'nom': k.metadata.labels['tekton.dev/task'], 'b': k.spec.taskRef.params.filter(p, p.name == 'bundle').map(p, p.value)})"),
+    ("compactes", "variables.t.map(k, {'nom': dyn(k.metadata.labels['tekton.dev/task']), 'b': dyn(k.spec.taskRef.params.filter(p, p.name == 'bundle').map(p, p.value))})"),
     ("approuvees", APPR),
 ]
 REGLES = {
@@ -53,5 +53,5 @@ for v in ("1.19.2", "1.20.0"):
                 r = json.loads(p.stdout)
                 res = {x["policy"]: x["result"] + ("" if x["result"] == "pass" else " : " + x["message"][:90]) for x in r["results"]}
             except ValueError:
-                res = (p.stdout + p.stderr)[-200:]
+                res = (p.stdout + p.stderr)[-200:].replace('\n', ' ')
             print(f"{v}|{n} enveloppes|{f.stat().st_size} octets|{lot}|code {p.returncode}|{time.monotonic() - d:.2f} s|{res}")

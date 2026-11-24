@@ -1,0 +1,79 @@
+"""Parité Kyverno / oracle Rego, en ensembles de codes. Local, espace réseau vide.
+Usage : unshare -rn /usr/bin/python3 -I parite.py <scan|image> <dossier du cache> <version de Kyverno> [détail]"""
+import collections, concurrent.futures, importlib.util, json, pathlib, subprocess, sys
+
+ICI = pathlib.Path(__file__).resolve().parent
+
+
+def charger(nom):
+    s = importlib.util.spec_from_file_location(nom, ICI / f"{nom}.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def oracle(C, t, quoi, cas):
+    f = t / "oracle-entree.json"
+    f.write_text(json.dumps({"cas": cas}))
+    fichiers = {"scan": [ICI.parents[1] / "bricks/07a-sbom-grype/politique/porte/scan.rego", ICI / "oracle_scan.rego"],
+                "image": [C / "biblio", ICI.parents[1] / "bricks/08-trust-plane/politique/porte/porte.rego",
+                          ICI.parents[1] / "bricks/08-trust-plane/politique/porte/taches.yml", ICI / "oracle_image.rego"]}[quoi]
+    d = [x for g in fichiers for x in ("-d", str(g))]
+    p = subprocess.run([str(C / "bin/ec"), "opa", "eval", "-f", "json", "-i", str(f), *d, "data.oracle.verdicts"], capture_output=True, text=True,
+                       timeout=900, env={"PATH": "/usr/bin:/bin", "HOME": str(t)})
+    try:
+        v = json.loads(p.stdout)["result"][0]["expressions"][0]["value"]
+    except (ValueError, KeyError, IndexError):
+        sys.exit(f"oracle illisible : {(p.stdout + p.stderr)[-1500:]}")
+    return {n: set(c) for n, c in v.items()}
+
+
+def classer(o, viol, err, panne):
+    refus = bool(viol or err or panne)
+    if not panne and not err and viol == o:
+        return "IDENTIQUE"
+    if o and not refus:
+        return "PERMISSIF"
+    if not o:
+        return "ERREUR-FERMEE-ADMIS" if (err or panne) and not viol else "PLUS-STRICT"
+    return "ERREUR-FERMEE-REFUS" if err or panne else "AUTRES-CODES"
+
+
+def main():
+    quoi, C, v = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3]
+    t = C / f"travail-parite-{quoi}-{v}"
+    t.mkdir(exist_ok=True)
+    j, g, k = charger("juger"), charger("generer"), charger(f"cas_{quoi}")
+    g.generer(f"regles_{quoi}", t / "politiques")
+    cas = k.cas(C / f"reel-{quoi}")
+    o = oracle(C, t, quoi, cas)
+
+    def un(n):
+        f = t / f"e-{abs(hash(n))}.json"
+        f.write_text(json.dumps(cas[n]))
+        try:
+            viol, err = j.juger(C / f"bin/kyverno-{v}", t / "politiques", f, t)
+            return n, viol, err, ""
+        except j.Panne as e:
+            return n, set(), set(), str(e)
+        finally:
+            f.unlink()
+
+    classes, lignes = collections.Counter(), []
+    with concurrent.futures.ThreadPoolExecutor(6) as ex:
+        for n, viol, err, panne in ex.map(un, cas):
+            if n not in o:
+                c, oc = "SANS-ORACLE" if viol or err or panne else "SANS-ORACLE-ADMIS", None
+            else:
+                oc = o[n]
+                c = classer(oc, viol, err, panne)
+            classes[c] += 1
+            if c != "IDENTIQUE" or "detail" in sys.argv:
+                lignes.append(f"{c}|{n}|oracle {sorted(oc) if oc is not None else 'aucun'}|kyverno {sorted(viol)}|erreurs {sorted(err)}|{panne[:160]}")
+    h = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
+    print(f"# {quoi}, Kyverno {v}, {h} ; {len(cas)} cas, oracle : {sum(1 for x in o.values() if not x)} admis, {sum(1 for x in o.values() if x)} refusés")
+    print("\n".join(sorted(lignes)))
+    print("BILAN|" + "|".join(f"{a} {b}" for a, b in sorted(classes.items())))
+
+
+main()

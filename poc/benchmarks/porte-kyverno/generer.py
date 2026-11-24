@@ -1,0 +1,44 @@
+"""Politiques Kyverno générées, une ValidatingPolicy par code (le CLI ne rend que la première validation refusée d'une politique).
+Usage : generer.py <module de règles> <dossier de sortie> ; écrit <code>.yaml et codes.json (nom de politique -> code)."""
+import importlib.util, json, pathlib, sys
+
+
+def charger(module):
+    chemin = pathlib.Path(__file__).resolve().parent / f"{module}.py"
+    s = importlib.util.spec_from_file_location(module, chemin)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+def nom(code):
+    return code.replace(".", "-").replace("_", "-")
+
+
+def bloc(texte, marge):
+    return "\n".join(" " * marge + l for l in texte.split("\n"))
+
+
+def rendre(m, code):
+    v = "".join(f"    - name: {n}\n      expression: >-\n{bloc(e, 8)}\n" for n, e in m.VARIABLES)
+    return ("apiVersion: policies.kyverno.io/v1\nkind: ValidatingPolicy\nmetadata:\n"
+            f"  name: {nom(code)}\n  annotations:\n    porte/code: {code}\nspec:\n  evaluation:\n    mode: JSON\n"
+            f"  variables:\n{v}  validations:\n    - expression: >-\n{bloc(m.REGLES[code], 8)}\n      message: {code}\n")
+
+
+def generer(module, sortie):
+    m = charger(module)
+    d = pathlib.Path(sortie)
+    d.mkdir(parents=True, exist_ok=True)
+    codes = {nom(c): c for c in m.REGLES}
+    assert len(codes) == len(m.REGLES), "deux codes donnent le même nom de politique"
+    for f in d.glob("*.yaml"):
+        f.unlink()
+    for c in m.REGLES:
+        (d / f"{nom(c)}.yaml").write_text(rendre(m, c))
+    (d / "codes.json").write_text(json.dumps(codes, indent=1, sort_keys=True) + "\n")
+    return codes
+
+
+if __name__ == "__main__":
+    print(len(generer(sys.argv[1], sys.argv[2])), "politiques")

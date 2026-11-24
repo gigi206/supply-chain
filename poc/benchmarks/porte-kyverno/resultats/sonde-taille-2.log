@@ -1,0 +1,56 @@
+1.19.2|4 enveloppes|169250 octets|ensemble|code 0|0.47 s|{'materiaux': 'pass', 'approuvees': 'pass', 'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass', 'statut': 'pass'}
+1.19.2|4 enveloppes|169250 octets|has|code 0|0.42 s|{'has': 'pass'}
+1.19.2|4 enveloppes|169250 octets|compactes|code 0|0.41 s|{'compactes': 'pass'}
+1.19.2|4 enveloppes|169250 octets|optionnel|code 0|0.47 s|{'optionnel': 'pass'}
+1.19.2|4 enveloppes|169250 octets|statut|code 0|0.41 s|{'statut': 'pass'}
+1.19.2|4 enveloppes|169250 octets|materiaux|code 0|0.40 s|{'materiaux': 'pass'}
+1.19.2|4 enveloppes|169250 octets|approuvees|code 0|0.39 s|{'approuvees': 'pass'}
+1.19.2|12 enveloppes|504739 octets|ensemble|code 0|0.47 s|{'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass', 'statut': 'pass', 'materiaux': 'pass', 'approuvees': 'pass'}
+1.19.2|12 enveloppes|504739 octets|has|code 0|0.45 s|{'has': 'pass'}
+1.19.2|12 enveloppes|504739 octets|compactes|code 0|0.45 s|{'compactes': 'pass'}
+1.19.2|12 enveloppes|504739 octets|optionnel|code 0|0.45 s|{'optionnel': 'pass'}
+1.19.2|12 enveloppes|504739 octets|statut|code 0|0.43 s|{'statut': 'pass'}
+1.19.2|12 enveloppes|504739 octets|materiaux|code 0|0.41 s|{'materiaux': 'pass'}
+1.19.2|12 enveloppes|504739 octets|approuvees|code 0|0.44 s|{'approuvees': 'pass'}
+1.19.2|18 enveloppes|758564 octets|ensemble|code 0|0.46 s|{'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass', 'statut': 'pass', 'materiaux': 'pass', 'approuvees': 'pass'}
+1.19.2|18 enveloppes|758564 octets|has|code 0|0.44 s|{'has': 'pass'}
+1.19.2|18 enveloppes|758564 octets|compactes|code 0|0.48 s|{'compactes': 'pass'}
+1.19.2|18 enveloppes|758564 octets|optionnel|code 0|0.48 s|{'optionnel': 'pass'}
+1.19.2|18 enveloppes|758564 octets|statut|code 0|0.43 s|{'statut': 'pass'}
+1.19.2|18 enveloppes|758564 octets|materiaux|code 0|0.46 s|{'materiaux': 'pass'}
+1.19.2|18 enveloppes|758564 octets|approuvees|code 0|0.46 s|{'approuvees': 'pass'}
+1.19.2|36 enveloppes|1514181 octets|ensemble|code 0|0.50 s|{'approuvees': 'pass', 'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass', 'statut': 'pass', 'materiaux': 'pass'}
+1.19.2|36 enveloppes|1514181 octets|has|code 0|0.44 s|{'has': 'pass'}
+1.19.2|36 enveloppes|1514181 octets|compactes|code 0|0.44 s|{'compactes': 'pass'}
+1.19.2|36 enveloppes|1514181 octets|optionnel|code 0|0.43 s|{'optionnel': 'pass'}
+1.19.2|36 enveloppes|1514181 octets|statut|code 0|0.42 s|{'statut': 'pass'}
+1.19.2|36 enveloppes|1514181 octets|materiaux|code 0|0.43 s|{'materiaux': 'pass'}
+1.19.2|36 enveloppes|1514181 octets|approuvees|code 0|0.42 s|{'approuvees': 'pass'}
+1.20.0|4 enveloppes|169250 octets|ensemble|code 0|0.41 s|{'statut': 'pass', 'materiaux': 'pass', 'approuvees': 'pass', 'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass'}
+1.20.0|4 enveloppes|169250 octets|has|code 0|0.38 s|{'has': 'pass'}
+1.20.0|4 enveloppes|169250 octets|compactes|code 0|0.41 s|{'compactes': 'pass'}
+1.20.0|4 enveloppes|169250 octets|optionnel|code 0|0.43 s|{'optionnel': 'pass'}
+1.20.0|4 enveloppes|169250 octets|statut|code 0|0.42 s|{'statut': 'pass'}
+1.20.0|4 enveloppes|169250 octets|materiaux|code 0|0.40 s|{'materiaux': 'pass'}
+1.20.0|4 enveloppes|169250 octets|approuvees|code 0|0.40 s|{'approuvees': 'pass'}
+1.20.0|12 enveloppes|504739 octets|ensemble|code 0|0.43 s|{'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass', 'statut': 'pass', 'materiaux': 'pass', 'approuvees': 'pass'}
+1.20.0|12 enveloppes|504739 octets|has|code 0|0.38 s|{'has': 'pass'}
+1.20.0|12 enveloppes|504739 octets|compactes|code 0|0.39 s|{'compactes': 'pass'}
+1.20.0|12 enveloppes|504739 octets|optionnel|code 0|0.42 s|{'optionnel': 'pass'}
+1.20.0|12 enveloppes|504739 octets|statut|code 0|0.38 s|{'statut': 'pass'}
+1.20.0|12 enveloppes|504739 octets|materiaux|code 0|0.40 s|{'materiaux': 'pass'}
+1.20.0|12 enveloppes|504739 octets|approuvees|code 0|0.44 s|{'approuvees': 'pass'}
+1.20.0|18 enveloppes|758564 octets|ensemble|code 0|0.45 s|{'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass', 'statut': 'pass', 'materiaux': 'pass', 'approuvees': 'pass'}
+1.20.0|18 enveloppes|758564 octets|has|code 0|0.41 s|{'has': 'pass'}
+1.20.0|18 enveloppes|758564 octets|compactes|code 0|0.38 s|{'compactes': 'pass'}
+1.20.0|18 enveloppes|758564 octets|optionnel|code 0|0.43 s|{'optionnel': 'pass'}
+1.20.0|18 enveloppes|758564 octets|statut|code 0|0.42 s|{'statut': 'pass'}
+1.20.0|18 enveloppes|758564 octets|materiaux|code 0|0.38 s|{'materiaux': 'pass'}
+1.20.0|18 enveloppes|758564 octets|approuvees|code 0|0.38 s|{'approuvees': 'pass'}
+1.20.0|36 enveloppes|1514181 octets|ensemble|code 0|0.46 s|{'approuvees': 'pass', 'has': 'pass', 'compactes': 'pass', 'optionnel': 'pass', 'statut': 'pass', 'materiaux': 'pass'}
+1.20.0|36 enveloppes|1514181 octets|has|code 0|0.40 s|{'has': 'pass'}
+1.20.0|36 enveloppes|1514181 octets|compactes|code 0|0.39 s|{'compactes': 'pass'}
+1.20.0|36 enveloppes|1514181 octets|optionnel|code 0|0.44 s|{'optionnel': 'pass'}
+1.20.0|36 enveloppes|1514181 octets|statut|code 0|0.39 s|{'statut': 'pass'}
+1.20.0|36 enveloppes|1514181 octets|materiaux|code 0|0.40 s|{'materiaux': 'pass'}
+1.20.0|36 enveloppes|1514181 octets|approuvees|code 0|0.41 s|{'approuvees': 'pass'}
