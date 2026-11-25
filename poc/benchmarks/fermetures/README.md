@@ -493,3 +493,47 @@ Journaux : PHP [1](resultats/img-1-php.log) [2](resultats/img-2-php.log) [3](res
 **Ce qui change dans la liste de corrections de l'outil** (5 points plus haut, plus) : 6. filtre de plateforme pour les roues (2,8 Go pour `sigstore`) ; 7. nouvel essai sur `git fetch` (une coupure réseau a fait refuser un paquet) ; 8. `.pom` des jars Maven par complément, et les sommes de confiance à livrer ; 9. deux formes pour une dépendance git : l'archive (PHP, par `dist`) **et** le dépôt superficiel (les autres).
 
 **Réserves de ce passage.** 1. Un à deux projets par langage : ce n'est pas « le langage ». 2. `trustLockfile=true` coupe aussi la politique de confiance du projet : elle devrait être jouée au prefetch, ce n'est pas fait. 3. Le mandataire de rejeu demande une autorité de certification dans l'image de construction. 4. `composer` sans scripts ni plugins. 5. Java : un seul scénario, sans tests, aucun vrai projet. 6. conan : rien construit. 7. Rien dans un pod, ni Kata, ni Tekton.
+
+## Corrections de l'outil, prédictions avant passage (25/11/2026, 22:05 UTC)
+
+Les neuf corrections consignées plus haut entrent dans `fermer.py` et `verrous/`. Le code est ensuite gelé (empreinte relevée au début et à la fin), puis **un seul repassage** de tous les bancs. Les bancs neufs sont rebranchés **avant le gel** sur la forme que livre l'outil, et non sur ce que le banc fabrique lui-même (`depots()` de `hors_reseau_git.py`, `fermeture()` de `hors_reseau_images.py`, `archives()` de `vendor_go.py`). Les six images ont été retirées : leurs bancs les retireront par les mêmes digests (accord du 25/11), puis les retireront de nouveau.
+
+**Vérifié avant de prédire** (sonde en lecture seule, 12 paquets de `bitwarden/server`) : le `contentHash` de `packages.lock.json` n'est **pas** le sha512 du `.nupkg` téléchargé (0 sur 12) ; il l'est quand on retire l'entrée `.signature.p7s` du zip et qu'on recale les en-têtes (12 sur 12). C'est le piège du zip de yarn, en plus simple : la forme vérifiée est calculée à partir du fichier téléchargé, sans rien exécuter.
+
+**Contrat de sortie** (décidé avant le code) :
+
+1. **Dépendance git** (sauf PHP) : `deps/git/<dépôt>-<commit>.git.tar`, un dépôt nu superficiel **écrit par l'outil** : chaque objet atteint depuis le commit (commit, arbres, blobs) est relu, son nom recalculé (sha1 de `type taille\0contenu`), puis écrit en objet libre, compressé sans perte de déterminisme (deflate « stocké », écrit par l'outil, sans dépendre de la version de zlib), avec `shallow`, `HEAD` détaché sur le commit et aucune référence. Ni pack, ni configuration. Tar trié, dates à 0, propriétaires à 0. Un fichier par dépôt et commit.
+2. **Les noms de références** (`?branch=`, `?tag=` de `Cargo.lock`, `#ref` de `package.json`, `branch:` et `tag:` de `Gemfile.lock`) vont dans `fermeture.json`, pas dans le tar. Une fonction de l'outil, `deballer`, fait à la construction un dépôt nu par adresse (plusieurs commits d'un même dépôt réunis), pose ces références, et écrit le réglage git `insteadOf`. Un nom qui viserait deux commits est refusé.
+3. **Sous-modules d'une dépendance git** : comptés et notés (`fermeture.json`, propriété du SBOM), pas rapatriés. Une construction qui en aurait besoin échoue hors réseau, elle ne prend rien d'autre.
+4. **PHP par git** : `deps/git/<dépôt>-<commit>.tar`, archive (`git archive`) faite **depuis les objets vérifiés**, comme aujourd'hui : c'est le contenu de la distribution (`dist`), égal au zipball. Un seul fichier par composant ; pas de dépôt en plus.
+5. **`vendor/` de Go** : comparé en mémoire aux archives contrôlées par `go.sum`, aucune archive écrite. Règle stricte, écrite avant de mesurer : tout fichier de `vendor/` est identique à celui de l'archive de son module, tout fichier que copie `go mod vendor` est présent (règle du banc `vendor_go.py`, qui a donné exactement les écarts de `go mod vendor` sur deux projets). Un écart refuse le module concerné.
+6. **Maven** : le `.pom` de chaque jar ou plugin absent du verrou devient une entrée dérivée, sans empreinte, refusée sans complément. Sa PURL prend `type=pom` quand elle est partagée avec le jar. `maven/checksums.sha256` (format des sommes de confiance de Maven) est écrit **hors de `deps/`**, recalculé depuis `fermeture.json`.
+7. **Réglage relu** (`--reglage f.json`, refusé s'il est dans les sources) : hôtes en plus, dépôts Maven pour Gradle, cible des roues. Il est recopié dans `fermeture.json`.
+8. **Roues** : sans cible, `--roues` garde tout (inchangé). Avec une cible (Python, machine), le filtre garde un **sur-ensemble** : toutes les archives source, les roues `any`, et les roues `manylinux` ou `linux` de la machine dont la balise Python convient. Un paquet sans aucun fichier gardé est refusé.
+9. **Reprise de `git fetch`** : trois essais sur erreur de transport seulement ; jamais sur `not our ref`, référence absente ou commit inattendu.
+10. **Partie B** : `composer`, `conan`, `meson`, `cmake`, `sousmodules`, `poetry`, `pipfile`, `gradle`, `nuget` entrent dans les lecteurs de `fermer.py`. conan reste dans le SBOM et est refusé au téléchargement (révision md5 seulement). Gradle n'a pas de dépôt dans son verrou : refusé sans dépôts Maven donnés par le réglage. NuGet : `api.nuget.org` entre dans la liste d'hôtes.
+11. **Empreintes** : SHA3 (224 à 512) et SHA-224 lues et vérifiées ; seules SHA3-256, 384 et 512 vont dans le SBOM (les autres n'existent pas en CycloneDX 1.6).
+
+| Prédiction | Confiance |
+|---|---|
+| **R1** Sans option nouvelle, corpus (50 sans écart, 5 motivés, 2 refus plus stricts), vrais projets (3295 identiques, 0 absente, 0 désaccord ; fichiers de Hermeto 25 192 retrouvés, 0 absent, une fois la lecture des dépendances git adaptée au dépôt), `sample-app` (`99ddc97c`, 6 altérations refusées), schéma (0 non conforme) et hors réseau (9 sur 10) : **inchangés** | moyenne |
+| **R2** Classe 2 (fichier sans composant) reste à 0 sur les vrais projets | moyenne |
+| **G1** Deux rapatriements de chacun des 9 dépôts de `git-5-determinisme` donnent le **même sha256** du `.git.tar`, `ratatui` compris (9 sur 9) | moyenne |
+| **G2** Chaque dépôt déballé passe `git fsck --full --strict` (9 sur 9) | moyenne |
+| **G3** Depuis les dépôts déballés par l'outil (plus de dépôt fabriqué par le banc) : mêmes résultats que `git-6` en B, 7 cas sur 8 construits, le 8e (`fecha`) avec `_PACOTE_NO_PREPARE_`, et les deux altérations refusées par git (28 sur 28) | moyenne |
+| **G4** Un objet faussé, un objet manquant ou un commit inattendu sont refusés **au prefetch** par l'outil (essai sans réseau) | haute |
+| **G5** Ruby (`json-schema` par git) et pip (`itsdangerous` par git) s'installent depuis le dépôt déballé ; autre commit refusé | moyenne |
+| **V1** `vendor/` : `go-containerregistry` **refusé** (4 fichiers en trop), `tektoncd/chains` **refusé** (5 fichiers absents, aucun source) ; les 28 altérations du banc sont toutes refusées par l'outil ; un projet sans `vendor/` ne change pas | haute |
+| **S1** `postsrsd` (`URL_HASH SHA3_256`) n'est plus refusé à la lecture ; son archive est vérifiée par SHA3-256 | moyenne |
+| **H1** `spz` : `zlib.net` refusé sans réglage ; accepté avec un réglage hors des sources ; un réglage posé dans les sources est refusé | haute |
+| **B1** PHP (`composer/composer`, `phpunit`) : les tars sont **identiques à l'octet** à ceux du banc précédent (même `git archive`, mêmes objets) | moyenne |
+| **B2** meson (`glib`), CMake (`ninja`, `spz` avec réglage, `Hexi`), poetry, Pipfile : fermés par `fermer.py`, sans refus autre que les entrées sans empreinte déjà comptées par la partie B | basse |
+| **B3** NuGet (`bitwarden`, 159 paquets à `contentHash`) : 159 vérifiés par la forme sans signature, 0 refus | moyenne |
+| **B4** Gradle sans réglage : tout refusé (aucun dépôt) ; conan : tout refusé, tout dans le SBOM | haute |
+| **W1** `sigstore` (uv) avec la cible `cp313`, x86_64 : la fermeture passe de 2,8 Go à **moins de 300 Mo** ; `uv sync --frozen` hors réseau réussit toujours (image uv) | basse |
+| **P1** Reprise : un échec de transport suivi d'un succès donne la fermeture ; `not our ref` n'est essayé qu'une fois (essai sans réseau) | haute |
+| **J1** `maven_e2e` : **372** `.pom` dérivés ; sans complément, 372 refus ; avec le complément converti, 0 refus ; `checksums.sha256` a les mêmes lignes que le fichier fait par le banc (1008) ; la construction en image avec les sommes de confiance refuse jar et `.pom` changés, comme avant | moyenne |
+| **M1** Mutations : chaque refus neuf est tué par au moins un essai (N sur N vus, N connu après le gel) | moyenne |
+| **E1** Commandes lancées : toujours `python3`, plus `git` (et `git-remote-https`) pour les dépendances git ; rien d'autre | haute |
+
+**Ce qui ne sera pas fait** : téléchargement des recettes conan ; références git déduites d'un fichier autre que ceux nommés au point 2 ; zip PHP fait par l'outil (le zip reste fait à la construction depuis le tar, comme mesuré) ; contrôle de la signature `.signature.p7s` de NuGet (non couverte par `contentHash`).
