@@ -302,3 +302,14 @@ La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est p
 3. **Signature d'image** : `critical.type` exigé, pour qu'une attestation ne passe pas pour une signature.
 4. **Verdict** : signatures de chaque enveloppe jugée, écrites comme dans la sortie d'`ec`, pour que `horodatage.sh` les lise sans changer ; sha256 des politiques, des réglages et du CLI ; motif de chaque exclusion.
 
+### Bout en bout local : prédictions (25/11/2026, après un essai de mise au point sur 5 cas, avant le passage)
+
+[`bout.py`](bout.py) : chaque cas est signé (clé d'essai) et écrit dans Zot comme le fait Chains (`.att`, `.sig`) ; **le vrai `ec` 0.10.42** (politique du service, chemins locaux) et l'enveloppe ([`collecte.go`](porte/collecte.go), vrai cosign, vrai Kyverno 1.20.0) jugent la même image. Essai de mise au point : 4 cas identiques sur 5, le cinquième (`aucun_enonce`) parce qu'`ec` s'arrête à la première règle.
+
+- **L1** : aucun cas admis ici que le vrai `ec` refuse, sur les 408 cas écrits. Confiance moyenne.
+- **L2** : l'oracle Rego donne les mêmes codes que le vrai `ec`, sauf sans aucune attestation (`ec` s'arrête), sur le schéma (bibliothèque d'OPA contre validateur d'`ec`) et sur les conflits de Rego (`ec` en erreur). Aucun `ORACLE-PERMISSIF` hors de ces cas. Confiance moyenne : c'est lui qui a servi d'attendu aux 3337 cas.
+- **L3** : partout où l'enveloppe ne tombe pas en panne, les signatures lues par le motif de `horodatage.sh` sont les mêmes dans la sortie d'`ec` et dans notre verdict. Confiance haute.
+- **L4** : un énoncé sans le sujet jugé est tu par cosign : les cas correspondants, en panne avec une entrée brute, deviennent des refus ou des admissions comme chez `ec`. Confiance moyenne.
+- **L5** (bundles) : `ec` aussi ne lit que le bundle signé par la clé, et admet une image dont le `.att` plus récent est mauvais ; l'enveloppe tombe en panne. Confiance moyenne.
+- **L6** (réel) : l'image 3a7ca1b1 avec ses vraies signatures (copie de la brique 10, clé d'alors) : mêmes codes que le vrai `ec` au même moment, et les signatures de l'enveloppe sont celles du `.att`. Confiance moyenne.
+

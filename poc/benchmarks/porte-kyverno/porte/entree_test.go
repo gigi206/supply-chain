@@ -151,7 +151,7 @@ func TestJugerBout(t *testing.T) {
 		`echo '{"summary":{"pass":1,"fail":0,"warn":0,"error":0,"skip":0},"results":[{"policy":"a-un","result":"pass","message":"success"}]}'`+"\n", 0o700)
 	f := ecrire("b.json", brutTest(gitTest, `{}`, enonceTest(dg, depTest(`{}`))), 0o600)
 	t.Setenv("PORTE_ESSAI", "ne doit pas passer")
-	v := juger(bin, d, "", "", "", "", f)
+	v := juger(Options{Kyverno: bin, Politiques: d, Brut: f})
 	if v.Verdict != "admis" || v.Image != img || v.Heure.Format("2006-01-02T15:04:05Z") != "2026-11-24T12:00:00Z" || fmt.Sprint(v.Succes) != "[a.un]" {
 		t.Fatalf("%+v", v)
 	}
@@ -170,16 +170,18 @@ func TestJugerBout(t *testing.T) {
 func TestJugerBrut(t *testing.T) {
 	d := t.TempDir()
 	f := filepath.Join(d, "b.json")
-	if err := os.WriteFile(f, []byte(brutTest(gitTest, `{}`, enonceTest(autre, ""))), 0o600); err != nil {
-		t.Fatal(err)
+	for n, s := range map[string]string{"b.json": brutTest(gitTest, `{}`, enonceTest(autre, "")), "codes.json": `{"a-un":{"code":"a.un","niveau":"refus"}}`, "a-un.yaml": "x"} {
+		if err := os.WriteFile(filepath.Join(d, n), []byte(s), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if v := juger("/bin/true", d, "", "", "", "", f); v.Verdict != "panne" || !strings.Contains(v.Motif, "sans le sujet") {
+	if v := juger(Options{Kyverno: "/bin/true", Politiques: d, Brut: f}); v.Verdict != "panne" || !strings.Contains(v.Motif, "sans le sujet") {
 		t.Errorf("%+v", v)
 	}
-	if v := juger("/bin/true", d, "e", "", "", "", f); v.Verdict != "panne" || !strings.Contains(v.Motif, "-brut") {
+	if v := juger(Options{Kyverno: "/bin/true", Politiques: d, Entree: "e", Brut: f}); v.Verdict != "panne" || !strings.Contains(v.Motif, "-brut") {
 		t.Errorf("%+v", v)
 	}
-	if v := juger("/bin/true", d, "", "", "", "", filepath.Join(d, "absent")); v.Verdict != "panne" {
+	if v := juger(Options{Kyverno: "/bin/true", Politiques: d, Brut: filepath.Join(d, "absent")}); v.Verdict != "panne" {
 		t.Errorf("%+v", v)
 	}
 	if _, err := references(filepath.Join(d, "absent")); err == nil {

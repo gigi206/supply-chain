@@ -192,7 +192,14 @@ func TestClasser(t *testing.T) {
 				t.Errorf("%s : exemptée sans motif, référence ou échéance", c.nom)
 			}
 		}
-		o := strings.Join([]string{f(v.Violations), f(v.Avertissements), f(e), f(v.Exclues), fmt.Sprint(v.Succes), "[" + strings.Join(v.Alertes, ", ") + "]"}, "/")
+		x := []Constat{}
+		for _, y := range v.Exclues {
+			x = append(x, y.Constat)
+			if (y.Motif == "non incluse") != (!strings.Contains(c.reglages, "exclure") || c.nom == "à égalité, exclue" && y.Code == "a.deux") || y.Motif == "" {
+				t.Errorf("%s : %s exclue, motif %q", c.nom, y.Code, y.Motif)
+			}
+		}
+		o := strings.Join([]string{f(v.Violations), f(v.Avertissements), f(e), f(x), fmt.Sprint(v.Succes), "[" + strings.Join(v.Alertes, ", ") + "]"}, "/")
 		if o != c.attendu {
 			t.Errorf("%s\n  obtenu  %s\n  attendu %s", c.nom, o, c.attendu)
 		}

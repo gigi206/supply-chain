@@ -200,9 +200,33 @@ func (r *Reglages) retenue(x Regle, terme string) bool {
 	return i > meilleur(r.Exclure, x, terme)
 }
 
+// motif : celui de l'exclusion la plus précise, ou l'absence d'inclusion.
+func (r *Reglages) motif(x Regle, terme string) string {
+	m, s := "non incluse", 0
+	for _, c := range r.Exclure {
+		if correspond(c.Valeur, x, terme, false) && score(c.Valeur) > s {
+			m, s = c.Motif, score(c.Valeur)
+		}
+	}
+	return m
+}
+
 type Constat struct {
 	Code  string `json:"code"`
 	Terme string `json:"terme,omitempty"`
+}
+
+// Exclue : écartée par un réglage, dont le motif reste dans le verdict.
+type Exclue struct {
+	Constat
+	Motif string `json:"motif"`
+}
+
+// Juge : ce qui a rendu le verdict.
+type Juge struct {
+	Kyverno    string `json:"kyverno"`
+	Politiques string `json:"politiques"`
+	Reglages   string `json:"reglages,omitempty"`
 }
 
 type Exemptee struct {
@@ -220,15 +244,17 @@ type Verdict struct {
 	Violations     []Constat  `json:"violations"`
 	Avertissements []Constat  `json:"avertissements"`
 	Exemptees      []Exemptee `json:"exemptees"`
-	Exclues        []Constat  `json:"exclues"`
+	Exclues        []Exclue   `json:"exclues"`
 	Succes         []string   `json:"succes"`
 	NonJugees      []string   `json:"nonJugees"` // préalable refusé : ni réussies, ni en violation
 	Alertes        []string   `json:"alertes"`
+	Attestations   []Attestee `json:"attestations"`
+	Juge           Juge       `json:"juge"`
 }
 
 // Classer : tout a été jugé par Kyverno ; les réglages ne font que ranger les constats, et chaque rangement reste dans le verdict.
 func (r *Reglages) Classer(regles []Regle, termes map[string][]string, image string, heure time.Time) *Verdict {
-	v := &Verdict{Image: image, Heure: heure, Violations: []Constat{}, Avertissements: []Constat{}, Exemptees: []Exemptee{}, Exclues: []Constat{}, Succes: []string{}, NonJugees: []string{}, Alertes: []string{}}
+	v := &Verdict{Image: image, Heure: heure, Violations: []Constat{}, Avertissements: []Constat{}, Exemptees: []Exemptee{}, Exclues: []Exclue{}, Succes: []string{}, NonJugees: []string{}, Alertes: []string{}, Attestations: []Attestee{}}
 	depot, digest, _ := strings.Cut(image, "@")
 	servies := make([]bool, len(r.Exceptions))
 	for _, x := range regles {
@@ -241,14 +267,14 @@ func (r *Reglages) Classer(regles []Regle, termes map[string][]string, image str
 			} else if r.retenue(x, "") {
 				v.Succes = append(v.Succes, x.Code)
 			} else {
-				v.Exclues = append(v.Exclues, Constat{x.Code, ""})
+				v.Exclues = append(v.Exclues, Exclue{Constat{x.Code, ""}, r.motif(x, "")})
 			}
 			continue
 		}
 		for _, t := range l {
 			c := Constat{x.Code, t}
 			if !r.retenue(x, t) {
-				v.Exclues = append(v.Exclues, c)
+				v.Exclues = append(v.Exclues, Exclue{c, r.motif(x, t)})
 				continue
 			}
 			if i := slices.IndexFunc(r.Exceptions, func(e Exception) bool {
