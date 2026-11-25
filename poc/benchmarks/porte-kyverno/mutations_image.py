@@ -26,7 +26,7 @@ MUT = [
     ("{a(RD + '.builder', 'id', 'string')} && ", ""), ("{descripteurs(RD + '.builder', 'builderDependencies')} && ", ""), (" && {si_a(RD + '.builder', 'version', 'map')}", ""), (" && {si_a(RD + '.metadata', 'invocationId', 'string')}", ""),
     ("{ou(RD + '.metadata', 'invocationId', chr(39) + '-' + chr(39))} != ''", "true"), ("{date(RD + '.metadata.startedOn')}", "true"), ("{date(RD + '.metadata.finishedOn')}", "true"),
     (" && !format.datetime().validate({x}).hasValue()", ""), ("[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?Z$"), ("&& {d}[k].matches('^[a-f0-9]+$')", ""), ("k in {cel(ALGOS)} && ", ""),
-    (" && {RD}.builder.id.matches('{URI_BUILDER}')", ""),
+    (" && {RD}.builder.id.matches('{URI_BUILDER}')", ""), (" && {RD}.builder.id.matches('{URI_BUILDER}')", " && {RD}.builder.id != ''"),
     # Candidats et sélection
     (" && !has({BD}.externalParameters.runSpec.pipelineRef)", ""), (" && !has({BD}.externalParameters.runSpec.pipelineSpec)", ""), ("cel.bind(e, p.enonce, {BD}.buildType == '{TEKTON}' && ", "cel.bind(e, p.enonce, "),
     ("{BD}.buildType == '{TEKTON}' && {a(BD + '.externalParameters', 'runSpec', 'map')}\"", "{BD}.buildType == '{TEKTON}'\""), ("e.predicate.all(k, k in ['buildDefinition', 'runDetails'])", "true"), ("e.subject.all(s, size(s.digest) == 1)", "true"),

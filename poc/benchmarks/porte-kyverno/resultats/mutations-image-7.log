@@ -1,0 +1,73 @@
+# 2026-11-25T10:15:00Z
+référence : 486 cas écrits × 28 politiques, 1365 abîmés × image.forme, 396 fermetures abîmées
+vue   ' && e.predicate.buildType in {cel(BUILD_TYPES)})"' par selection_buildType_v02_autre_predicat
+vue   'size(e.subject) > 0 && ' par directe:sujet vide
+vue   'f" && has(s.digest) && {digests(\'s.digest\')})"' par sujet_second_sans_digest
+vue   " && {si_a(BD, 'internalParameters', 'map')}" par seule:predicate/buildDefinition/internalParameters:texte
+vue   " && {descripteurs(RD, 'byproducts')}" par seule:predicate/runDetails/byproducts:texte
+vue   "{descripteurs(RD + '.builder', 'builderDependencies')} && " par builder_dependances_texte
+vue   " && {si_a(RD + '.metadata', 'invocationId', 'string')}" par seule:predicate/runDetails/metadata/invocationId:nombre
+vue   "{date(RD + '.metadata.startedOn')}" par lecture_seconde_60
+vue   ' && !format.datetime().validate({x}).hasValue()' par selection_date_impossible
+vue   "&& {d}[k].matches('^[a-f0-9]+$')" par materiau_digest_majuscule
+vue   " && {RD}.builder.id.matches('{URI_BUILDER}')" par builder_vide
+vue   ' && !has({BD}.externalParameters.runSpec.pipelineSpec)' par selection_pipelineSpec
+vue   "{BD}.buildType == '{TEKTON}' && {a(BD + '.externalParameters', 'runSpec', 'map')" par selection_sans_runSpec
+vue   'e.subject.all(s, size(s.digest) == 1)' par sujet_deux_algos
+vue   ' && !has({RD}.metadata.buildFinishedOn)' par selection_buildFinishedOn
+vue   'metadata.finishedOn"\n              " <= p.' par selection_recente_bonne
+vue   'variables.cand.filter(p, variables.cand.all(' par selection_recente_bonne
+vue   "x.all(k, k in ['apiVersion', 'kind', 'metadata', 'spec', 'status'])" par tache_preparer_nom_au_sommet
+vue   " && (!has(x.spec.podTemplate) || {est('x.spec.podTemplate', 'map')})" par seule:predicate/buildDefinition/resolvedDependencies/2/_tache/spec/podTemplate:texte
+vue   " && {si_a('x.spec.taskRef', 'name', 'string')}" par ref_nom_nombre
+vue   " && {si_a('x.spec.taskRef', 'resolver', 'string')}" par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/spec/taskRef/resolver:nombre
+vue   " && {unique('x.spec.taskRef.params')}" par ref_bundle_en_double
+vue   "x.spec.taskRef.params.exists(q, q.name == 'bundle'" par bundle_deux_digests
+vue   ' && {VALEUR}' par resultats_type_menteur
+vue   'f" && cel.bind(l, x.status.results, {FORME_SORTIES})))"' par resultats_sans_url
+vue   ' && (!has(x.status.conditions) || (type(x.status.conditions) == list && x.status' par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/status/conditions:texte
+vue   'type(r.value) == string && r.value.trim() != \'\'"\n            f" && l.exists(s, s' par resultats_url_vide
+vue   'f" && !l.exists(s, s.name != r.name && s.name.endsWith(\'{u}\') && s.name.startsWi' par resultats_prefixe_ambigu
+vue   ' size(i.split(\'@\')) == 2 && i.split(\'@\').all(x, x.trim() != \'\'))))"' par resultats_images_sans_digest
+vue   "size(f) == 0 ? '<NAMELESS>' : " par kata_en_ligne_etiquetee
+vue   'size(nq) > 0 ? nq[0] : ' par kata_nom_par_parametre
+vue   ').lowerAscii()' par ref_nom_genre
+vue   "bd ? dg != '' : has(f.resolver)" par normale
+vue   ': size(f) == 0),' par ref_vide
+vue   "dyn(bd && ('oci://' + u) in variables.liste && dg in variables.liste['oci://' + " par bundle_etiquette_et_digest
+vue   " && r.value != '').map(r, r.value.split(',')" par resultats_images_vide
+vue   'r.value.trim() + \'@\' + s.value.trim()))"\n          " + l.filter(r, r.name.endsWi' par resultats_espaces
+vue   '|| (k.bundle && k.depot == \'" + REG + "/tekton/tasks/{n}\'))' par tache_preparer_task_menteuse
+vue   ".startsWith('oci://')" par preparer_uri_autre_schema
+vue   'q.enonce.predicateType == \'" + V1 + "\' && ' par fermeture_predicat_inconnu
+SURVIT ' && " + RD + ".builder.id in variables.builders"' -> '"'
+vue   's.name == f.depot && ' par fermeture_sujet_autre_nom
+vue   'size(c) == 2 && ' par fermeture_deux_fois_la_meme
+vue   "c.all(k, k.sure && k.genre == 'task')" par fermeture_publier_genre_stepaction
+vue   ' + resultat("k", "IMAGE_URL") + " == f.depot && "' par fermeture_url_publiee_autre
+vue   "f.git != '' && " par preparer_git_vide
+vue   ' + resultat("k", "CHAINS-GIT_URL") + " == f.git)"' par fermeture_autre_depot_git
+vue   "(f.forme == 'gomod' ? " par deb
+vue   'exists(q, cel.bind(e, q.enonce, {FORME_ENONCE}) && {PREFETCH})' par fermeture:_type:retire
+vue   '(size(variables.fermes) == 0 ? variables.t.filter(k, {CONSTRUCTION}' par preparer_absente
+vue   "f.prep == '{n}' && f.res == '{r}'" par deb_sans_deb
+vue   "[!variables.formeE ? 'enonce'" par materiau_digest_majuscule
+vue   'size(object.signatures) > 0 ? []' par aucune_signature
+vue   '!(y.e.predicate.runDetails.builder.id in variables.builders)' par builder_autre
+vue   "!y.t.exists(k, size(k.paires) > 0)).map(y, '-')" par resultats_aucun
+vue   "z.lastIndexOf(':') > z.lastIndexOf('/') ? z.substring(0, z.lastIndexOf(':')) : z" par sujet_etiquette
+vue   "w.matches('{REF}') && " par resultats_url_digest
+vue   "!d.uri.startsWith('git+')" par materiau_hg
+vue   "'^[a-f0-9]{40}$'" par materiau_sha1_41
+vue   'si("size(variables.refs) > 0")' par aucun_enonce
+vue   "[u, u.endsWith('.git') ? u.substring(0, size(u) - 4) : u, u + '.git', b, b + '.g" par source_sans_git
+vue   '.exists(v, d.uri.startsWith(v)))' par taskrun_seul
+vue   '!has(k.run.status.conditions) || cel' par tache_preparer_conditions_absentes
+vue   "size(c) == 0 || c.exists(x, x.status != 'True')" par tache_preparer_echec
+vue   'variables.t.filter(k, !k.sure).map(k, k.nom)' par bundle_autre_digest
+vue   "!p.name.endsWith('_ARTIFACT')" par artifact_chaine
+vue   " + ['sha256:' + object.appelant.digest]" par resultats_autre_digest
+vue   'k.bundle && !k.etiquette' par normale
+vue   'si("size(variables.t) > 0")' par aucun_enonce
+vue   " || k.run.spec.podTemplate.runtimeClassName != 'kata')" par kata_runc
+BILAN règles d'image : 69 vues sur 70, 0 par un terme seul, 0 nulles
