@@ -462,3 +462,13 @@ Dans le Job en service, `scan-verifier.sh` écrit `{digest, statements}` et `ec 
 **Défaut du script en service, mesuré** (M6) : deux scans signés par la bonne clé, l'ancien propre, le plus récent avec une KEV et un sujet illisible. cosign 3.1.4 tait le second sans erreur, `scan-verifier.sh` écrit `LECTURE|1`, et `ec` comme l'enveloppe admettent l'ancien. Il faut la clé du scanner pour l'écrire : c'est une panne du scanner qui passerait inaperçue, pas une attaque. Le correctif (contrôle des sujets coupé, comme dans l'enveloppe) appartient à la 07a.
 
 **I17 tenue pour les mutations** (11:34:30 UTC, [journal](resultats/mutations-image-8.log)) : la survivante vue par `fermeture_builder_adresse`, la mutation fine par `lecture_taskrun_uri_relative`. Mutations d'image au total : **141 vues par le résultat d'une règle sur 143, 2 gardes équivalentes**.
+
+## Rejeu sur le binaire final (conseiller, 25/11/2026 ; prédictions avant lecture)
+
+Les 449, 586 et 513 cas face au vrai `ec` ont été mesurés sur `6b716aa0` et `17a3135a`. Le code qui juge n'a pas changé depuis, mais `main.go` si (empreinte de cosign, `conclure`, `-scan`, qui a réécrit `entreeDe`) : `porte/` est gelé à `3c53a957` et ces passages sont rejoués. Ce qui ne finit pas avant 13:15 UTC garde son ancienne empreinte, écrite.
+
+- **L16** : `bundles`, `reel`, `devant`, écrits (450, un cas de plus), `admis` : mêmes classes cas par cas, 0 `PERMISSIF`, 0 `KO COMPTE`.
+
+**Réserve sur le scan** : `-scan` lit le fichier de `scan-verifier.sh`, donc hérite du silence de cosign (M6) ; l'image le ferme (`--check-claims=false`), le scan non. C'est une parité avec Conforma, pas un durcissement. Faire collecter le scan par l'enveloppe le corrigerait sans toucher à la 07a : question au propriétaire, rien n'est construit.
+
+**Reste pour un vrai pod** : image poussée dans Zot, résolution de noms et politique réseau, plafonds de mémoire ; ConfigMap de 502 Kio par `create` ou `--server-side` (un `kubectl apply` côté client recopie le contenu dans une annotation bornée à 256 Kio) ; `juger()` de `politique.sh` lit la forme JSON d'`ec` (`.components[].violations`), à adapter dans un fichier partagé.
