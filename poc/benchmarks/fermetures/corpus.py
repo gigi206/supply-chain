@@ -1,0 +1,67 @@
+"""Corpus de référence : les scénarios d'intégration de Hermeto au tag 0.64.0 (GPL-3.0, lus, jamais copiés dans le dépôt).
+
+Chaque scénario a ses sources (in/) et, quand Hermeto réussit, le SBOM attendu (out/bom.json), contrôlé par la CI de Hermeto.
+Les paramètres (chemins et types donnés à Hermeto, options, erreur attendue) sont lus dans test_*.py par ast : aucun code de
+Hermeto n'est exécuté. L'archive est contrôlée par son sha256.
+
+Usage : corpus.py [racine]   (défaut : ~/.cache/supply-chain-argo-l3/hermeto)   imprime un scénario par ligne.
+"""
+import ast
+import hashlib
+import json
+import pathlib
+import sys
+
+RACINE = pathlib.Path.home() / ".cache/supply-chain-argo-l3/hermeto"
+ARCHIVE = "b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc"  # gh api repos/hermetoproject/hermeto/tarball/0.64.0
+
+
+def controler(racine=RACINE):
+    h = hashlib.sha256((racine / "src.tgz").read_bytes()).hexdigest()
+    if h != ARCHIVE:
+        raise SystemExit(f"archive de Hermeto inattendue : {h}")
+
+
+def _litteral(n):
+    """Valeur d'un littéral, ou le nom de l'attribut (ExitError.ERR_X), ou None."""
+    try:
+        return ast.literal_eval(n)
+    except ValueError:
+        return n.attr if isinstance(n, ast.Attribute) else None
+
+
+def parametres(racine=RACINE):
+    """{(famille, scénario): paramètres} d'après les pytest.param(utils.TestParameters(...), id=...)."""
+    r = {}
+    for f in sorted((racine / "src/tests/integration").glob("*/test_*.py")):
+        for n in ast.walk(ast.parse(f.read_text())):
+            if not (isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "param"):
+                continue
+            nom = next((_litteral(k.value) for k in n.keywords if k.arg == "id"), None)
+            tp = [a for a in n.args if isinstance(a, ast.Call) and getattr(a.func, "attr", "") == "TestParameters"]
+            if not nom or not tp:
+                continue
+            r[(f.parent.name, nom)] = {k.arg: _litteral(k.value) for k in tp[0].keywords}
+    return r
+
+
+def scenarios(racine=RACINE):
+    """Liste de (famille, nom, dossier, paramètres, SBOM attendu ou None)."""
+    p, r = parametres(racine), []
+    for d in sorted((racine / "src/tests/integration").glob("*/scenarios/*")):
+        fam = d.parts[-3]
+        bom = d / "out/bom.json"
+        r.append((fam, d.name, d, p.get((fam, d.name)), json.loads(bom.read_text()) if bom.exists() else None))
+    return r
+
+
+if __name__ == "__main__":
+    racine = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else RACINE
+    controler(racine)
+    n = {"sbom": 0, "refus": 0, "sans paramètres": 0}
+    for fam, nom, d, p, bom in scenarios(racine):
+        n["sbom" if bom else "refus"] += 1
+        n["sans paramètres"] += p is None
+        print("|".join([fam, nom, f"{len(bom['components'])} composants" if bom else "sans SBOM",
+                        json.dumps((p or {}).get("packages")), str((p or {}).get("expected_error"))]))
+    print("BILAN|" + json.dumps(n, ensure_ascii=False))
