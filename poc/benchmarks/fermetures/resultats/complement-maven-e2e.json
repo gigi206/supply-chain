@@ -1,0 +1,1490 @@
+{
+ "https://maven-central.storage-download.googleapis.com/maven2/aopalliance/aopalliance/1.0/aopalliance-1.0.pom": {
+  "chemin": "maven/aopalliance/aopalliance/1.0/aopalliance-1.0.pom",
+  "sha256": "26e82330157d6b844b67a8064945e206581e772977183e3e31fec6058aa9a59b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.pom": {
+  "chemin": "maven/ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.pom",
+  "sha256": "d8bfb6e50c41458778b0097b6e06ad5e07391e96e4323b894a305a6681d565b1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.pom": {
+  "chemin": "maven/ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.pom",
+  "sha256": "92e61d86293e58f48e6cef57bb9e6ac77b2a779edac9a43f182f186142742143"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/fasterxml/jackson/core/jackson-annotations/2.20/jackson-annotations-2.20.pom": {
+  "chemin": "maven/com/fasterxml/jackson/core/jackson-annotations/2.20/jackson-annotations-2.20.pom",
+  "sha256": "4d740c4478dd08d089ecdc6d063228a55a11a7e8e497da4338f872f8115794a4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/github/luben/zstd-jni/1.5.5-11/zstd-jni-1.5.5-11.pom": {
+  "chemin": "maven/com/github/luben/zstd-jni/1.5.5-11/zstd-jni-1.5.5-11.pom",
+  "sha256": "a0152b1897c4a6e7dd36e5f686f0e631c3839b5db208b38daa11a4f6dc9b25ff"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom": {
+  "chemin": "maven/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom",
+  "sha256": "19889dbdf1b254b2601a5ee645b8147a974644882297684c798afe5d63d78dfe"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/collections/google-collections/1.0/google-collections-1.0.pom": {
+  "chemin": "maven/com/google/collections/google-collections/1.0/google-collections-1.0.pom",
+  "sha256": "893d56afcea1b22f83220fd7e49a6668c5b8901e39bd59dc57b42f55673721ce"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.pom": {
+  "chemin": "maven/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.pom",
+  "sha256": "19ebc6f4bdb4edbb3d07b6ee994f846b54ef295582a9b5634719ffa9f31d03b2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.pom": {
+  "chemin": "maven/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.pom",
+  "sha256": "c54beff37f6d42d43e14722d54a522c9ad51ef97fc5b79277e62a3ebf882f3bb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/guava/guava/16.0.1/guava-16.0.1.pom": {
+  "chemin": "maven/com/google/guava/guava/16.0.1/guava-16.0.1.pom",
+  "sha256": "c676575845fc8ad6dcfeca0827f405066a140f5fa5434715598179c8ba1c0817"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/guava/guava/25.1-android/guava-25.1-android.pom": {
+  "chemin": "maven/com/google/guava/guava/25.1-android/guava-25.1-android.pom",
+  "sha256": "4d1ee286df4a545f3b97858c147cef015a2f58f29b1e4e89e689bea216195f63"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/guava/guava/33.2.1-jre/guava-33.2.1-jre.pom": {
+  "chemin": "maven/com/google/guava/guava/33.2.1-jre/guava-33.2.1-jre.pom",
+  "sha256": "42817bdc1c0c8c737d6b411cfaf4a84769e7d271e879b016fd0850248a06dab5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.pom": {
+  "chemin": "maven/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.pom",
+  "sha256": "04365d4b6ef22c8cf9349fe628069fc3e81a2c838351402ef4e95f9e757beebc"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/inject/guice/4.2.1/guice-4.2.1.pom": {
+  "chemin": "maven/com/google/inject/guice/4.2.1/guice-4.2.1.pom",
+  "sha256": "7da64219c875d7396bca45683eb74518d646ce4a16f4d2e583b6e99f00cede04"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/google/inject/guice/5.1.0/guice-5.1.0.pom": {
+  "chemin": "maven/com/google/inject/guice/5.1.0/guice-5.1.0.pom",
+  "sha256": "b3b8dc65213d623fb70ed7958dbdd616324256ba836a31652560c388999fd9cd"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.pom": {
+  "chemin": "maven/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.pom",
+  "sha256": "0c2537dde9bf9dc2a2c7967300fc13bc5229d192677fcb88b6fd89966936643f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/thoughtworks/qdox/qdox/2.2.0/qdox-2.2.0.pom": {
+  "chemin": "maven/com/thoughtworks/qdox/qdox/2.2.0/qdox-2.2.0.pom",
+  "sha256": "c850fbad0b05eada85ca1bce22409a75f758aea0ca1e47a828c6a505ad361fab"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.pom": {
+  "chemin": "maven/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.pom",
+  "sha256": "2ff6c17d9c060b89cd7ef18fa480ae2446eba86855a633f3892837fc3b848fef"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-all/0.42.14/flexmark-all-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-all/0.42.14/flexmark-all-0.42.14.pom",
+  "sha256": "012682ac92c1d65963c77cb86a4ac41bb29a9d7d3f8d46a47920e2cc8bfb8eb4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-abbreviation/0.42.14/flexmark-ext-abbreviation-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-abbreviation/0.42.14/flexmark-ext-abbreviation-0.42.14.pom",
+  "sha256": "cc8ee9be82ea7ba12b8ea50d470e82482b1efb3ebc3242ad1d8eb94815025c70"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-admonition/0.42.14/flexmark-ext-admonition-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-admonition/0.42.14/flexmark-ext-admonition-0.42.14.pom",
+  "sha256": "b721146794cd70067282c80a6717fd0d5a554be89c733753762af70871ff4ede"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-anchorlink/0.42.14/flexmark-ext-anchorlink-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-anchorlink/0.42.14/flexmark-ext-anchorlink-0.42.14.pom",
+  "sha256": "1801d4095d1c3217184c1da4ab7f49978f1af5abd0aac2df52cacee8a683bf15"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-aside/0.42.14/flexmark-ext-aside-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-aside/0.42.14/flexmark-ext-aside-0.42.14.pom",
+  "sha256": "dc11fae82921f799dc4facad04fdc11589167bbaae3ed38edf5e34239e93a51d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-attributes/0.42.14/flexmark-ext-attributes-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-attributes/0.42.14/flexmark-ext-attributes-0.42.14.pom",
+  "sha256": "757209ad04df4609e394d0789746893cb1741dddaa36694f7f0b12d0bb6e6afc"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-autolink/0.42.14/flexmark-ext-autolink-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-autolink/0.42.14/flexmark-ext-autolink-0.42.14.pom",
+  "sha256": "2c833260f0492318fb165fe646c22c0a1fd45d656f6ce10a4e15f3ac2cb8abd7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-definition/0.42.14/flexmark-ext-definition-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-definition/0.42.14/flexmark-ext-definition-0.42.14.pom",
+  "sha256": "dedb9bb500e308ec82cd9d0fc048d473cb6eeb86a3969cb543b47555599406d0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-emoji/0.42.14/flexmark-ext-emoji-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-emoji/0.42.14/flexmark-ext-emoji-0.42.14.pom",
+  "sha256": "7b351cd9d7e0de6a272f1929268fe02edcade3b8901d56feae3031c88fbb8ceb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-enumerated-reference/0.42.14/flexmark-ext-enumerated-reference-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-enumerated-reference/0.42.14/flexmark-ext-enumerated-reference-0.42.14.pom",
+  "sha256": "04c9f4d06de4f4338a101d94698867c3887ba6a34ef82481022f18ea20363338"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-escaped-character/0.42.14/flexmark-ext-escaped-character-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-escaped-character/0.42.14/flexmark-ext-escaped-character-0.42.14.pom",
+  "sha256": "b8cab029ebdea4b8871f5bd97712a820319447f6621e993d0c2b5d5549a8c30f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-footnotes/0.42.14/flexmark-ext-footnotes-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-footnotes/0.42.14/flexmark-ext-footnotes-0.42.14.pom",
+  "sha256": "f77c39fbf160fc060b80a050540290be50786f38233dd54b8008223ad20f383a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-gfm-issues/0.42.14/flexmark-ext-gfm-issues-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-gfm-issues/0.42.14/flexmark-ext-gfm-issues-0.42.14.pom",
+  "sha256": "18a72d312dd61483f17667e7a72bbf7b5bd216d3dc8779072e7026f98adf0161"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-gfm-strikethrough/0.42.14/flexmark-ext-gfm-strikethrough-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-gfm-strikethrough/0.42.14/flexmark-ext-gfm-strikethrough-0.42.14.pom",
+  "sha256": "5e57293770c47a8ebaf882c9a2e0798ad834d0110034142d5e440ae3c2326299"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-gfm-tables/0.42.14/flexmark-ext-gfm-tables-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-gfm-tables/0.42.14/flexmark-ext-gfm-tables-0.42.14.pom",
+  "sha256": "98b119fb9b02f56c7cf641694f562305a8f8981b924d90a398441a02769b34bf"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-gfm-tasklist/0.42.14/flexmark-ext-gfm-tasklist-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-gfm-tasklist/0.42.14/flexmark-ext-gfm-tasklist-0.42.14.pom",
+  "sha256": "b44fde69e7f266b5b1b3d9412d86419d6a99ca65f682df68a5ebc45b91359766"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-gfm-users/0.42.14/flexmark-ext-gfm-users-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-gfm-users/0.42.14/flexmark-ext-gfm-users-0.42.14.pom",
+  "sha256": "d02a66d549ccfef9e672f88fb32935f4976e5c64443e424d5543503948f262af"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-gitlab/0.42.14/flexmark-ext-gitlab-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-gitlab/0.42.14/flexmark-ext-gitlab-0.42.14.pom",
+  "sha256": "35d932e6bd7b837f61688243f85e39ffaa592ef96777e259861d0111d9acbc36"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-ins/0.42.14/flexmark-ext-ins-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-ins/0.42.14/flexmark-ext-ins-0.42.14.pom",
+  "sha256": "14d9003ffe46c11bf89882072c10ed252e7f6cf882bfa0a32da23fb9c2d68b6c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-jekyll-front-matter/0.42.14/flexmark-ext-jekyll-front-matter-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-jekyll-front-matter/0.42.14/flexmark-ext-jekyll-front-matter-0.42.14.pom",
+  "sha256": "4c8d3b57574e99f9491b70535a134b1f5985e040fdb135fa9e879b2964f5d27c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-jekyll-tag/0.42.14/flexmark-ext-jekyll-tag-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-jekyll-tag/0.42.14/flexmark-ext-jekyll-tag-0.42.14.pom",
+  "sha256": "0f07b311d7808c5860280943dbf7b978665a4aba28c3dfa6e30dc70c5a8bef4f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-macros/0.42.14/flexmark-ext-macros-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-macros/0.42.14/flexmark-ext-macros-0.42.14.pom",
+  "sha256": "e722196c75eafabb7978b322a769dbc750752eb8986802496c5b39f52bc7f482"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-media-tags/0.42.14/flexmark-ext-media-tags-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-media-tags/0.42.14/flexmark-ext-media-tags-0.42.14.pom",
+  "sha256": "3997f1ad945a7dd38b9bc9cba06a5e787494090afbfd8917592db03261f898a7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-superscript/0.42.14/flexmark-ext-superscript-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-superscript/0.42.14/flexmark-ext-superscript-0.42.14.pom",
+  "sha256": "9417e7c64a85fe77854c238dde39f54ae13da4e10d4adfaf7212c0706d6b38af"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-tables/0.42.14/flexmark-ext-tables-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-tables/0.42.14/flexmark-ext-tables-0.42.14.pom",
+  "sha256": "8755db14f5235fca17156ab5d837e18ebfed788127873002c1f376f3615a4e2a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-toc/0.42.14/flexmark-ext-toc-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-toc/0.42.14/flexmark-ext-toc-0.42.14.pom",
+  "sha256": "88842f9f25c714c9b2c8e500395074bfbdc0a896bbbd8e81d3557f7d00a15667"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-typographic/0.42.14/flexmark-ext-typographic-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-typographic/0.42.14/flexmark-ext-typographic-0.42.14.pom",
+  "sha256": "9fa16321cdc656f51c912ab062e55a146d6dfe4c516fecc2b10e3aac6f9f2d2a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-wikilink/0.42.14/flexmark-ext-wikilink-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-wikilink/0.42.14/flexmark-ext-wikilink-0.42.14.pom",
+  "sha256": "3e1e60ced3cdcc9fb5cf8e50fdfa63dc9f36607f2960e7e7e391e6cbd1012114"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-xwiki-macros/0.42.14/flexmark-ext-xwiki-macros-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-xwiki-macros/0.42.14/flexmark-ext-xwiki-macros-0.42.14.pom",
+  "sha256": "f5509f7d252947fc14c3f594a5beeed42eaf0f6dfc688efbf4f8b839f99d3dc4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-yaml-front-matter/0.42.14/flexmark-ext-yaml-front-matter-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-yaml-front-matter/0.42.14/flexmark-ext-yaml-front-matter-0.42.14.pom",
+  "sha256": "04e0ea1abb22ffdc3aba548e233c94c76da4fbf83e6a3bae40ba9a20cd4b2009"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-ext-youtube-embedded/0.42.14/flexmark-ext-youtube-embedded-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-ext-youtube-embedded/0.42.14/flexmark-ext-youtube-embedded-0.42.14.pom",
+  "sha256": "1e2e2bc72d3f1a34f85164ecfaec1342e5355a802fe7bb2d7a8aa175d9667d66"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-formatter/0.42.14/flexmark-formatter-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-formatter/0.42.14/flexmark-formatter-0.42.14.pom",
+  "sha256": "4fc5ea098827d9620a5410e7bdc6b816ede746358f21ff45a63f8eef01fb43c4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-html-parser/0.42.14/flexmark-html-parser-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-html-parser/0.42.14/flexmark-html-parser-0.42.14.pom",
+  "sha256": "d8fb093d9480e391094705d31224fc187a1dbe96dc5823bd2229695551ce0a0f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-jira-converter/0.42.14/flexmark-jira-converter-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-jira-converter/0.42.14/flexmark-jira-converter-0.42.14.pom",
+  "sha256": "9d3b5dc67c2b3ffc1f9d64a66094c58f69ad973695347da69dadba47b6beda6e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-profile-pegdown/0.42.14/flexmark-profile-pegdown-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-profile-pegdown/0.42.14/flexmark-profile-pegdown-0.42.14.pom",
+  "sha256": "b74df938c0ffdc1317130e59a2c88c6ad020d4a76e0e19c96461cb324d9ce0ed"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-util/0.42.14/flexmark-util-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-util/0.42.14/flexmark-util-0.42.14.pom",
+  "sha256": "6922fa9bf36ad6eb0ed22433aa7d2d17a49aea33a55501d48b617c899d67a0e1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark-youtrack-converter/0.42.14/flexmark-youtrack-converter-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark-youtrack-converter/0.42.14/flexmark-youtrack-converter-0.42.14.pom",
+  "sha256": "33e4f996d19ec5a311bbdaa1afa788d37ad077ac983e5b102c7b05c2060a6c0e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/com/vladsch/flexmark/flexmark/0.42.14/flexmark-0.42.14.pom": {
+  "chemin": "maven/com/vladsch/flexmark/flexmark/0.42.14/flexmark-0.42.14.pom",
+  "sha256": "0f8b86a0e790bd8c254d5107baa1a80bdbe1068d116173e08faf0a10b0142670"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-beanutils/commons-beanutils/1.7.0/commons-beanutils-1.7.0.pom": {
+  "chemin": "maven/commons-beanutils/commons-beanutils/1.7.0/commons-beanutils-1.7.0.pom",
+  "sha256": "b6aca6465a28b027686f025d57702f90ad0d128e14d1cfceca0bd871f0084ad9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-chain/commons-chain/1.1/commons-chain-1.1.pom": {
+  "chemin": "maven/commons-chain/commons-chain/1.1/commons-chain-1.1.pom",
+  "sha256": "cf0c15c4e843507d95be11114039794494d6fc6259118581a90e03b2db5f5acb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-codec/commons-codec/1.11/commons-codec-1.11.pom": {
+  "chemin": "maven/commons-codec/commons-codec/1.11/commons-codec-1.11.pom",
+  "sha256": "c1e7140d1dea8fdf3528bc1e3c5444ac0b541297311f45f9806c213ec3ee9a10"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-codec/commons-codec/1.16.1/commons-codec-1.16.1.pom": {
+  "chemin": "maven/commons-codec/commons-codec/1.16.1/commons-codec-1.16.1.pom",
+  "sha256": "b826ddd92f9d7cc64371a02fa0830c154d67c98370ea54a2d196e72eb590ad28"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.pom": {
+  "chemin": "maven/commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.pom",
+  "sha256": "7fa0db4d8150daf932958b8aea89ee24abb4d18e2316a5de535278fc131512a0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-collections/commons-collections/3.1/commons-collections-3.1.pom": {
+  "chemin": "maven/commons-collections/commons-collections/3.1/commons-collections-3.1.pom",
+  "sha256": "59c9e5fc75e5790e56976c166a89f2cbdad99f76c49b92f74a1749689af726a2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-collections/commons-collections/3.2.1/commons-collections-3.2.1.pom": {
+  "chemin": "maven/commons-collections/commons-collections/3.2.1/commons-collections-3.2.1.pom",
+  "sha256": "1f9626cbaa584ed5d86021866e4e367e26fe5efc248382652be68beeb43e7416"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.pom": {
+  "chemin": "maven/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.pom",
+  "sha256": "d5d81fcc288c0d8c711c302007cada4aa9a226ed1a112d4baa64cb1d6322170b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-collections/commons-collections/3.2/commons-collections-3.2.pom": {
+  "chemin": "maven/commons-collections/commons-collections/3.2/commons-collections-3.2.pom",
+  "sha256": "6da6d5e61be60d77a7eea6c7d0b8ac3cc35ca73cef3cbff97d5982006553786d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-digester/commons-digester/1.6/commons-digester-1.6.pom": {
+  "chemin": "maven/commons-digester/commons-digester/1.6/commons-digester-1.6.pom",
+  "sha256": "9ef0db04ffe98d03eb9a921337364be7d123d58d66dcaff3eac763f0b0c63d48"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-digester/commons-digester/1.8/commons-digester-1.8.pom": {
+  "chemin": "maven/commons-digester/commons-digester/1.8/commons-digester-1.8.pom",
+  "sha256": "c10144f223d7ab697ccea7da0e753b75603ea7fbc4e35570068e6c477068e9b5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-io/commons-io/2.11.0/commons-io-2.11.0.pom": {
+  "chemin": "maven/commons-io/commons-io/2.11.0/commons-io-2.11.0.pom",
+  "sha256": "2e016fd7e3244b5f2c20acad834d93aa4790486ee1e4564641361a3e831eef59"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom": {
+  "chemin": "maven/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom",
+  "sha256": "5777d292251c7895c04a4c57015683ec3b353a12486c9b3e7178e9b0b3c38fff"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-io/commons-io/2.6/commons-io-2.6.pom": {
+  "chemin": "maven/commons-io/commons-io/2.6/commons-io-2.6.pom",
+  "sha256": "0c23863893a2291f5a7afdbd8d15923b3948afd87e563fa341cdcf6eae338a60"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-lang/commons-lang/2.4/commons-lang-2.4.pom": {
+  "chemin": "maven/commons-lang/commons-lang/2.4/commons-lang-2.4.pom",
+  "sha256": "90306278d39ed5a50dafa468adee4d272b635d54c4f7295e293e42bbdb8ad666"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-logging/commons-logging/1.0.3/commons-logging-1.0.3.pom": {
+  "chemin": "maven/commons-logging/commons-logging/1.0.3/commons-logging-1.0.3.pom",
+  "sha256": "8c23c6e92f1df7f58b455cd2caa009dcc87a2fe64976e6ce461522e635aea41e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-logging/commons-logging/1.1/commons-logging-1.1.pom": {
+  "chemin": "maven/commons-logging/commons-logging/1.1/commons-logging-1.1.pom",
+  "sha256": "1f68425fce1007c3343343a27c27057f1427970682cb6d33e493c111721f7cb6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.pom": {
+  "chemin": "maven/commons-logging/commons-logging/1.2/commons-logging-1.2.pom",
+  "sha256": "c91ab5aa570d86f6fd07cc158ec6bc2c50080402972ee9179fe24100739fbb20"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/commons-logging/commons-logging/1.3.5/commons-logging-1.3.5.pom": {
+  "chemin": "maven/commons-logging/commons-logging/1.3.5/commons-logging-1.3.5.pom",
+  "sha256": "ccf4a30346f5027b9496abd56290ac26d159abf2be64df1265611dc9400b9d68"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/dom4j/dom4j/1.1/dom4j-1.1.pom": {
+  "chemin": "maven/dom4j/dom4j/1.1/dom4j-1.1.pom",
+  "sha256": "03c18c93b1df85cbce3a21a17d9b27e399e27478c1421071f5348c58bd0ab61f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.pom": {
+  "chemin": "maven/io/micrometer/micrometer-commons/1.16.0/micrometer-commons-1.16.0.pom",
+  "sha256": "89dcdfcc02c44fff3e14de697684b42308f1cddfb7621392a42bd597b4293222"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.pom": {
+  "chemin": "maven/io/micrometer/micrometer-observation/1.16.0/micrometer-observation-1.16.0.pom",
+  "sha256": "c76043d2cce09dd2fea0fef3a56625c78b1b61709a5657d030fb6b4b71d1f265"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.pom": {
+  "chemin": "maven/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.pom",
+  "sha256": "7577970dc09f1131a4a42769e1771ed062f08d22f40da3041ff3e16d5b2fdea8"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0.pom": {
+  "chemin": "maven/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0.pom",
+  "sha256": "9fc66a87375df8443aba6bdcc1d4ff07f126542583785a482a9262a19bfe8eae"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.pom": {
+  "chemin": "maven/jakarta/xml/bind/jakarta.xml.bind-api/4.0.4/jakarta.xml.bind-api-4.0.4.pom",
+  "sha256": "40a66db6fd21c235d6280ed4f59297a2d9d57bb8c6dee218227d2dd5006048da"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.pom": {
+  "chemin": "maven/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.pom",
+  "sha256": "52d73f35f7e638ce3cb56546f879c20e7f7019f72aa20cde1fa80e97865dfd40"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/javax/enterprise/cdi-api/1.2/cdi-api-1.2.pom": {
+  "chemin": "maven/javax/enterprise/cdi-api/1.2/cdi-api-1.2.pom",
+  "sha256": "d7d713c993363764ba1667296b835ee914e19b2e70921eafe96b37f0d5b4088f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/javax/inject/javax.inject/1/javax.inject-1.pom": {
+  "chemin": "maven/javax/inject/javax.inject/1/javax.inject-1.pom",
+  "sha256": "943e12b100627804638fa285805a0ab788a680266531e650921ebfe4621a8bfa"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.pom": {
+  "chemin": "maven/javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.pom",
+  "sha256": "b31109e22ea3f2df1ad7955432e718a35def50ae6c19698034afa8a0cf9e9069"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.pom": {
+  "chemin": "maven/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.pom",
+  "sha256": "03943459d48df7578bcaab2ba7943f73e338f8d54d5f6edf49f1cef5e571bb15"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.pom": {
+  "chemin": "maven/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.pom",
+  "sha256": "33224d3f4e414dd991556233851e855259336e66e29fa8b800fc94a9e93195b7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.pom": {
+  "chemin": "maven/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.pom",
+  "sha256": "0a30b797adb6822147ef98cb249ef3fbf4a243542aa86bf9f42fad9e68305a44"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.pom": {
+  "chemin": "maven/net/java/dev/jna/jna/5.17.0/jna-5.17.0.pom",
+  "sha256": "501a0ff05d84a4ad10f6de25be94f49398b70a31be8f3a0ed9f4c6b44fbefee4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/net/minidev/accessors-smart/2.6.0/accessors-smart-2.6.0.pom": {
+  "chemin": "maven/net/minidev/accessors-smart/2.6.0/accessors-smart-2.6.0.pom",
+  "sha256": "268315791ec661e28614f461212c06181c06a042733428d8ba711f0aad56e9f9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/net/minidev/json-smart/2.6.0/json-smart-2.6.0.pom": {
+  "chemin": "maven/net/minidev/json-smart/2.6.0/json-smart-2.6.0.pom",
+  "sha256": "83f193cfaef334ee79a249453042ed5f084db8cd9c916a2387b436e9a8fb73a7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/antlr/antlr4-runtime/4.7.2/antlr4-runtime-4.7.2.pom": {
+  "chemin": "maven/org/antlr/antlr4-runtime/4.7.2/antlr4-runtime-4.7.2.pom",
+  "sha256": "dc09cba98c25d3c06e4aec516885d4c3af03062ba55f4fe6283fc9cf176a60fb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-compress/1.20/commons-compress-1.20.pom": {
+  "chemin": "maven/org/apache/commons/commons-compress/1.20/commons-compress-1.20.pom",
+  "sha256": "d95678e3af56b17c7db6cff9645efad5eb59be9f3c1caaaf5f0146edf04691d7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom": {
+  "chemin": "maven/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom",
+  "sha256": "675bb023c9beedde3232949979b9742a5fea946280a55a1b462d4ca7801088cd"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-compress/1.26.1/commons-compress-1.26.1.pom": {
+  "chemin": "maven/org/apache/commons/commons-compress/1.26.1/commons-compress-1.26.1.pom",
+  "sha256": "5f448a021d88c96f3840dfe619128d62e5cfb62712cd6e66dca8a7704945b06e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-compress/1.26.2/commons-compress-1.26.2.pom": {
+  "chemin": "maven/org/apache/commons/commons-compress/1.26.2/commons-compress-1.26.2.pom",
+  "sha256": "1428719895cd0a913aee33e2424b9a804b10f1197e5d35a9ce99cf2a1174cb0e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-compress/1.27.1/commons-compress-1.27.1.pom": {
+  "chemin": "maven/org/apache/commons/commons-compress/1.27.1/commons-compress-1.27.1.pom",
+  "sha256": "df8cc1a8387d4ce842363b7209fdc6d35df9763839fd3fcab558a0f83f9d841c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.pom": {
+  "chemin": "maven/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.pom",
+  "sha256": "82d31f1dcc4583effd744e979165b16da64bf86bca623fc5d1b03ed94f45c85a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom": {
+  "chemin": "maven/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.pom",
+  "sha256": "110438863bad37c28f906bf87016e38c7a8c758ba321e09d11dc5a2363a8e79e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-lang3/3.16.0/commons-lang3-3.16.0.pom": {
+  "chemin": "maven/org/apache/commons/commons-lang3/3.16.0/commons-lang3-3.16.0.pom",
+  "sha256": "e280383956c2e72c1deb3a307b3b75f05ee43649b7d43f0215f7b6c7b15eea2c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.pom": {
+  "chemin": "maven/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.pom",
+  "sha256": "aa254b373b6f6d46bc9dca86331b072a8ab86eb25ea9921fd439618392e98a16"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-lang3/3.7/commons-lang3-3.7.pom": {
+  "chemin": "maven/org/apache/commons/commons-lang3/3.7/commons-lang3-3.7.pom",
+  "sha256": "16bf63e86f5ea0404e89ed0f654b0915bea0030129aea9531d74369b71f764da"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-lang3/3.8.1/commons-lang3-3.8.1.pom": {
+  "chemin": "maven/org/apache/commons/commons-lang3/3.8.1/commons-lang3-3.8.1.pom",
+  "sha256": "ec8e09f75411685205bd0d9d7872cc3622e67c76df44a0a227b278bea04458d5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/commons/commons-text/1.3/commons-text-1.3.pom": {
+  "chemin": "maven/org/apache/commons/commons-text/1.3/commons-text-1.3.pom",
+  "sha256": "deeb2ba9701e495dc31d32633eb86b94b24b0a96e0dc67fb87e7062f153027aa"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/client5/httpclient5/5.5.1/httpclient5-5.5.1.pom": {
+  "chemin": "maven/org/apache/httpcomponents/client5/httpclient5/5.5.1/httpclient5-5.5.1.pom",
+  "sha256": "f381d1bde581bb36992f14674a9ac88f7362b3e35c48a99805bc56e1df931647"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/core5/httpcore5-h2/5.3.6/httpcore5-h2-5.3.6.pom": {
+  "chemin": "maven/org/apache/httpcomponents/core5/httpcore5-h2/5.3.6/httpcore5-h2-5.3.6.pom",
+  "sha256": "95812c2bfbcf3ec1d67228a5407179a89852a14afd8d32184059ea9d25424d5b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/core5/httpcore5/5.3.6/httpcore5-5.3.6.pom": {
+  "chemin": "maven/org/apache/httpcomponents/core5/httpcore5/5.3.6/httpcore5-5.3.6.pom",
+  "sha256": "8e37043c6fc40289fe3f0cafd33d0d7e1a10ace4f74495bbc5be39586614718f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.pom": {
+  "chemin": "maven/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.pom",
+  "sha256": "78eb9ada74929fcd63d07adc4f49236841a45cc29d5f817bf45801f513fd7e6c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/httpcore/4.4.13/httpcore-4.4.13.pom": {
+  "chemin": "maven/org/apache/httpcomponents/httpcore/4.4.13/httpcore-4.4.13.pom",
+  "sha256": "8f812d9fa7b72a3d4aa7f825278932a5df344b42a6d8398905879431a1bf9a97"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/httpcore/4.4.14/httpcore-4.4.14.pom": {
+  "chemin": "maven/org/apache/httpcomponents/httpcore/4.4.14/httpcore-4.4.14.pom",
+  "sha256": "55716398a978f10203f9e25c8aefc0580daf7f0907c6ed0aead81ec5fb6b7fd8"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/logging/log4j/log4j-api/2.25.2/log4j-api-2.25.2.pom": {
+  "chemin": "maven/org/apache/logging/log4j/log4j-api/2.25.2/log4j-api-2.25.2.pom",
+  "sha256": "0956096a2502408c958a83174f2b6a57dcb2e5b07bb914c848732b44b8abbdc3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/logging/log4j/log4j-to-slf4j/2.25.2/log4j-to-slf4j-2.25.2.pom": {
+  "chemin": "maven/org/apache/logging/log4j/log4j-to-slf4j/2.25.2/log4j-to-slf4j-2.25.2.pom",
+  "sha256": "83745ca9a894ee41fcef5e714308e74a8162ec7bd68d5fa8eaff1a91646d6eac"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-core/1.11.1/doxia-core-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-core/1.11.1/doxia-core-1.11.1.pom",
+  "sha256": "d22567378e3481adfa8d06ee2a6e882533c2c270c5b8653f1c159fd2de05b168"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-decoration-model/1.11.1/doxia-decoration-model-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-decoration-model/1.11.1/doxia-decoration-model-1.11.1.pom",
+  "sha256": "fd2040e074d6b00c595562c7fc8117f4d378038aa0c5c2bc8fb84c2b8e6246fb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-integration-tools/1.11.1/doxia-integration-tools-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-integration-tools/1.11.1/doxia-integration-tools-1.11.1.pom",
+  "sha256": "1ad03814f59e835fbe6ba81d214b7f27cc6a8a688ac80791c2baa036ca53ec12"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-logging-api/1.11.1/doxia-logging-api-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-logging-api/1.11.1/doxia-logging-api-1.11.1.pom",
+  "sha256": "89001fcd98d29ab1c3102b14e7ddf5a3eb8cc3fce38558b485772bfc694c8600"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-apt/1.11.1/doxia-module-apt-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-apt/1.11.1/doxia-module-apt-1.11.1.pom",
+  "sha256": "64dbc0f530a89df1da15999a21d955565d3e62dcdcc66d621a281e21a37f28ca"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-confluence/1.11.1/doxia-module-confluence-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-confluence/1.11.1/doxia-module-confluence-1.11.1.pom",
+  "sha256": "f0218c6e205a013fb212e149b79c889e7a5ef6fc929061c28445f4ff59d75338"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-docbook-simple/1.11.1/doxia-module-docbook-simple-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-docbook-simple/1.11.1/doxia-module-docbook-simple-1.11.1.pom",
+  "sha256": "e5aa29219b8ce2d4805d6bd90a1468aaf90301b67b0e295235191a25b626caed"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-fml/1.11.1/doxia-module-fml-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-fml/1.11.1/doxia-module-fml-1.11.1.pom",
+  "sha256": "20fb68018577e94c76a76e370cb1e862d1eca02727620a52973b93a1531f4042"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-markdown/1.11.1/doxia-module-markdown-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-markdown/1.11.1/doxia-module-markdown-1.11.1.pom",
+  "sha256": "de3f025da056c788a45dd52d11e8477684613f3d16a2508bab4f6bdd4d8355d9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-twiki/1.11.1/doxia-module-twiki-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-twiki/1.11.1/doxia-module-twiki-1.11.1.pom",
+  "sha256": "5cc7957f70ccfe4320c25c7aabaf72b23c6facf2dc5c28990183ba05ad628417"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-xdoc/1.11.1/doxia-module-xdoc-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-xdoc/1.11.1/doxia-module-xdoc-1.11.1.pom",
+  "sha256": "eb9f2f54d306f2ea807d7745245bf10ac5972758cdfc9f26885916751f1d075b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-xhtml/1.11.1/doxia-module-xhtml-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-xhtml/1.11.1/doxia-module-xhtml-1.11.1.pom",
+  "sha256": "9613c4b89005fa005c0f57e37a5b4129a345f55250ef951cdca1b4deb3d9336b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-module-xhtml5/1.11.1/doxia-module-xhtml5-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-module-xhtml5/1.11.1/doxia-module-xhtml5-1.11.1.pom",
+  "sha256": "a322ee9d8b5b300f337994c710be006dd8b05f2d83e07a9bef64c2530ac9282b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-sink-api/1.11.1/doxia-sink-api-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-sink-api/1.11.1/doxia-sink-api-1.11.1.pom",
+  "sha256": "780f9b25ba1a38ef6494f32236a59f1ba5b5298724ab4ff3419e9aa3195b9858"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-site-renderer/1.11.1/doxia-site-renderer-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-site-renderer/1.11.1/doxia-site-renderer-1.11.1.pom",
+  "sha256": "bd9ac2f023c8fbf7fc2ab00cee25dffbc18249870ce0da2ec46ba6689066184f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/doxia/doxia-skin-model/1.11.1/doxia-skin-model-1.11.1.pom": {
+  "chemin": "maven/org/apache/maven/doxia/doxia-skin-model/1.11.1/doxia-skin-model-1.11.1.pom",
+  "sha256": "358009924c031e858910e19dcfee1eddb9c352add9e3172e09a06f2afdcbf201"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-aether-provider/3.2.5/maven-aether-provider-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-aether-provider/3.2.5/maven-aether-provider-3.2.5.pom",
+  "sha256": "317d515c5c69278a980c6219901d327efb4210ca44ae1f07c2a304d487ec7cae"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-archiver/3.5.2/maven-archiver-3.5.2.pom": {
+  "chemin": "maven/org/apache/maven/maven-archiver/3.5.2/maven-archiver-3.5.2.pom",
+  "sha256": "437e59037792c8c7300666f720b2fc44e069e3161b8f1a331e1c755ef6f6965e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-archiver/3.6.2/maven-archiver-3.6.2.pom": {
+  "chemin": "maven/org/apache/maven/maven-archiver/3.6.2/maven-archiver-3.6.2.pom",
+  "sha256": "8b117b0dc205a71abda33463f8c7ff891513cfb92241d8a011f9e8ac5ea21e77"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-artifact/2.2.1/maven-artifact-2.2.1.pom": {
+  "chemin": "maven/org/apache/maven/maven-artifact/2.2.1/maven-artifact-2.2.1.pom",
+  "sha256": "f658a628efd6e0efe416b977638ba144af660fe6413f3637a4d03feb6a1ce806"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-artifact/3.0/maven-artifact-3.0.pom": {
+  "chemin": "maven/org/apache/maven/maven-artifact/3.0/maven-artifact-3.0.pom",
+  "sha256": "c56a0dbd90cea691f83e58fa9a6388fb3ac6bc3c14b8c04d2e112544651fa528"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-artifact/3.1.1/maven-artifact-3.1.1.pom": {
+  "chemin": "maven/org/apache/maven/maven-artifact/3.1.1/maven-artifact-3.1.1.pom",
+  "sha256": "fc2f1304677f0eb6ba58cd305357f62c013488b364bff9a8ba13b97553bcd980"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-artifact/3.2.5/maven-artifact-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-artifact/3.2.5/maven-artifact-3.2.5.pom",
+  "sha256": "4e7f1161d5e955492198699b47a413ae1059e9ba187de2970a75aa655a8cfd21"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-artifact/3.6.3/maven-artifact-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-artifact/3.6.3/maven-artifact-3.6.3.pom",
+  "sha256": "47a615f91a888503a17859cadcbe6e8641976f8c08bf9b7b2ac508910f1a7471"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-artifact/3.9.11/maven-artifact-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-artifact/3.9.11/maven-artifact-3.9.11.pom",
+  "sha256": "cbece09715ae8a67cbe712f8667e28c194000c5c4f3b86864c2a2b4178e1b538"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-artifact/3.9.9/maven-artifact-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-artifact/3.9.9/maven-artifact-3.9.9.pom",
+  "sha256": "65ddf76b92a707b9f1240eccbb4774b30d4c77778671291fd355e06d4d3a96df"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-builder-support/3.6.3/maven-builder-support-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-builder-support/3.6.3/maven-builder-support-3.6.3.pom",
+  "sha256": "94cf970a862d6601294f4837b46791da5eb9180fb2b3a17d6826aafffc7a7429"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-builder-support/3.9.11/maven-builder-support-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-builder-support/3.9.11/maven-builder-support-3.9.11.pom",
+  "sha256": "50e37657465341146697bd7f5cbcff2ce1f7eb99b0b56143d1d99edb01960e6b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-builder-support/3.9.9/maven-builder-support-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-builder-support/3.9.9/maven-builder-support-3.9.9.pom",
+  "sha256": "0ac318002f110571baa571ecf20697fec4767048d297e2688455b914d5030ffe"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-compat/3.2.5/maven-compat-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-compat/3.2.5/maven-compat-3.2.5.pom",
+  "sha256": "e2d3f25b2293f7f4ec3a0eb198330054b5172c7e337d0c276ade99e6dbb3fb07"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-core/3.1.1/maven-core-3.1.1.pom": {
+  "chemin": "maven/org/apache/maven/maven-core/3.1.1/maven-core-3.1.1.pom",
+  "sha256": "8b420bd2a6df3a945846c65759efc5c536a0dcb671c7c2086027aa9b7087adb3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-core/3.2.5/maven-core-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-core/3.2.5/maven-core-3.2.5.pom",
+  "sha256": "88ffe6ab7548bda1a711d434a67cfb1599bfb38497f65b36d106a6e98f6eb955"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-core/3.6.3/maven-core-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-core/3.6.3/maven-core-3.6.3.pom",
+  "sha256": "89b16f37a5de565bd8a811a1098a3b1ed80997332f78602752aeb72676f9e88e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-core/3.9.11/maven-core-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-core/3.9.11/maven-core-3.9.11.pom",
+  "sha256": "dffdee6851fc9f961493a982af5a62902ddd7dfc450e296263175fb7a0cc5e85"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-core/3.9.9/maven-core-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-core/3.9.9/maven-core-3.9.9.pom",
+  "sha256": "4516294fcb821d5b9a4b995ad6e5f66540304c0defffb02cc7f37b7a06ccf217"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model-builder/3.2.5/maven-model-builder-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-model-builder/3.2.5/maven-model-builder-3.2.5.pom",
+  "sha256": "ebf1341d424e9faa3e8d02c5e91a30868be6583ecb753c72208634f5c05f0738"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model-builder/3.6.3/maven-model-builder-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-model-builder/3.6.3/maven-model-builder-3.6.3.pom",
+  "sha256": "4f8e2ca31e65d56be9d8585449ba0b3ec0aa35dadf80dccb9a643e7894445ba7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model-builder/3.9.11/maven-model-builder-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-model-builder/3.9.11/maven-model-builder-3.9.11.pom",
+  "sha256": "799254bead4b47346f3de3117238f23660840dee6b1548c624922c3dfe1dbf5d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model-builder/3.9.9/maven-model-builder-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-model-builder/3.9.9/maven-model-builder-3.9.9.pom",
+  "sha256": "9d23af0e0f23224c203209d11b76ac6090a5a967d3d887a920a7a47b260c0bd8"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model/2.2.1/maven-model-2.2.1.pom": {
+  "chemin": "maven/org/apache/maven/maven-model/2.2.1/maven-model-2.2.1.pom",
+  "sha256": "62dd8e35a2c4432bb22f8250bbfe08639635599b4064d5d747bd24cf3c02fac5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model/3.1.1/maven-model-3.1.1.pom": {
+  "chemin": "maven/org/apache/maven/maven-model/3.1.1/maven-model-3.1.1.pom",
+  "sha256": "6c8cea0b1892cb11ee242ddf8ffc6f0edf757a993492945d104da2d101a2eff2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model/3.2.5/maven-model-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-model/3.2.5/maven-model-3.2.5.pom",
+  "sha256": "b789b821c0b7a436d9dc4c167c1947188a18194c7d41ed5e59b0f5db3dbaaca9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model/3.6.3/maven-model-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-model/3.6.3/maven-model-3.6.3.pom",
+  "sha256": "7c720e8cb03d285c71cd6e334d9c9e596062bdd310ee0ad15f5c479a993154f0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model/3.9.11/maven-model-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-model/3.9.11/maven-model-3.9.11.pom",
+  "sha256": "d433602623b3f422e5c92eb0560d10f1872a4976d4500a0a8d57702c24885aa6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-model/3.9.9/maven-model-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-model/3.9.9/maven-model-3.9.9.pom",
+  "sha256": "1b48062b15387c1c4204157ae19a560919dfb5728b3e92a11e5503f222faab4a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-plugin-api/2.2.1/maven-plugin-api-2.2.1.pom": {
+  "chemin": "maven/org/apache/maven/maven-plugin-api/2.2.1/maven-plugin-api-2.2.1.pom",
+  "sha256": "c10d0460c2d5c5076304598965991d6257d1bf31bdef921a17ce3d059bce654e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-plugin-api/3.2.5/maven-plugin-api-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-plugin-api/3.2.5/maven-plugin-api-3.2.5.pom",
+  "sha256": "2c3ba62ee26ffc694cfb2fc6132e4ccd7b4acf553aa86d9143dc0f77822f68ec"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-plugin-api/3.6.3/maven-plugin-api-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-plugin-api/3.6.3/maven-plugin-api-3.6.3.pom",
+  "sha256": "44fc59eb0780d3f024064432469bd6c09c907635ea94cd19b8c0390f481eb933"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-plugin-api/3.9.11/maven-plugin-api-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-plugin-api/3.9.11/maven-plugin-api-3.9.11.pom",
+  "sha256": "982b253265d0ba0a175e5688f6886950f6920400a5aa38db958711df2cabb72a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-plugin-api/3.9.9/maven-plugin-api-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-plugin-api/3.9.9/maven-plugin-api-3.9.9.pom",
+  "sha256": "67f687c379200435b20a20af7c0f784635ba30bf578298072d5c77c8fd28cb37"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-repository-metadata/3.2.5/maven-repository-metadata-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-repository-metadata/3.2.5/maven-repository-metadata-3.2.5.pom",
+  "sha256": "171c98a1e2a5a2445b0ddd83ee15cb53122b82c44bec045fd00d817c72948b1e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-repository-metadata/3.6.3/maven-repository-metadata-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-repository-metadata/3.6.3/maven-repository-metadata-3.6.3.pom",
+  "sha256": "5398b22da433ace2c836f76773d8ff48fa53fa09e2e7a1eba65ff922b03c665e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-repository-metadata/3.9.11/maven-repository-metadata-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-repository-metadata/3.9.11/maven-repository-metadata-3.9.11.pom",
+  "sha256": "c7e5ae0f7f03ec65ef5d89f8d38db768f5eb76b992459d52ea035979e76b829e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-repository-metadata/3.9.9/maven-repository-metadata-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-repository-metadata/3.9.9/maven-repository-metadata-3.9.9.pom",
+  "sha256": "982a32cd758f422e6ef86b57a8119fb1ca3ce8fb629cae76c70761a3d4c63bfb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-resolver-provider/3.6.3/maven-resolver-provider-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-resolver-provider/3.6.3/maven-resolver-provider-3.6.3.pom",
+  "sha256": "88e5f4ae59f8bb734d62ae7d754fd8d2d00f5531e1bbf96de0a2f74b42b343d0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-resolver-provider/3.9.11/maven-resolver-provider-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-resolver-provider/3.9.11/maven-resolver-provider-3.9.11.pom",
+  "sha256": "727eaaa3fd3aaf8be1a7e1f26af332a863a8b59cbfcef77533bfad81633cdab9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-resolver-provider/3.9.9/maven-resolver-provider-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-resolver-provider/3.9.9/maven-resolver-provider-3.9.9.pom",
+  "sha256": "5b470be63ea8f13e79feff3febe9bf5af9cab5d470704937f8843b2f40629a6f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings-builder/3.2.5/maven-settings-builder-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings-builder/3.2.5/maven-settings-builder-3.2.5.pom",
+  "sha256": "c1837d6691e39a614c9179bbafaa2c4327457763cf71ffd8f67b7f81ce3084eb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings-builder/3.6.3/maven-settings-builder-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings-builder/3.6.3/maven-settings-builder-3.6.3.pom",
+  "sha256": "a3bf0954c08e3d36aa73527bf3abe1d4efde4f55718eb55964a10bf7ebdcb61e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings-builder/3.9.11/maven-settings-builder-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings-builder/3.9.11/maven-settings-builder-3.9.11.pom",
+  "sha256": "03835d1ac5abbe8f1b4d95d2afa3092cc555e75ced99c95cccbc665a93f63a3b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings-builder/3.9.9/maven-settings-builder-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings-builder/3.9.9/maven-settings-builder-3.9.9.pom",
+  "sha256": "e9a33374b906539a5d9fdb4b8700e25dee540f7b5bc1272074ff22bf55053c5c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings/3.2.5/maven-settings-3.2.5.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings/3.2.5/maven-settings-3.2.5.pom",
+  "sha256": "244564951300444c0c4c4a1a3f870756a110cb9a40405aed4ceccc3e33f5182f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings/3.6.3/maven-settings-3.6.3.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings/3.6.3/maven-settings-3.6.3.pom",
+  "sha256": "0cb89b851238be9c3832e14ca795e7ba56c0a7d15bb6cf9a4d91e633391a42f3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings/3.9.11/maven-settings-3.9.11.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings/3.9.11/maven-settings-3.9.11.pom",
+  "sha256": "306d9044deedd33318c63257cc749faebfbb9643506997fc5f4bd9bb0f02850a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/maven-settings/3.9.9/maven-settings-3.9.9.pom": {
+  "chemin": "maven/org/apache/maven/maven-settings/3.9.9/maven-settings-3.9.9.pom",
+  "sha256": "0746eae9f9fac11aefccd6b1b3e93238b2f28add79baa8e0656604949620fe11"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugin-tools/maven-plugin-annotations/3.12.0/maven-plugin-annotations-3.12.0.pom": {
+  "chemin": "maven/org/apache/maven/plugin-tools/maven-plugin-annotations/3.12.0/maven-plugin-annotations-3.12.0.pom",
+  "sha256": "210f6be4d3200f79263d020b0e90aa5565e92669e906cd5983dad4e4c65da83a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugin-tools/maven-plugin-annotations/3.13.1/maven-plugin-annotations-3.13.1.pom": {
+  "chemin": "maven/org/apache/maven/plugin-tools/maven-plugin-annotations/3.13.1/maven-plugin-annotations-3.13.1.pom",
+  "sha256": "2e26b1d75e9bb581bd25fe583f1c87a78b59fc135bd89cab099ffa0e340fdba1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugin-tools/maven-plugin-annotations/3.15.1/maven-plugin-annotations-3.15.1.pom": {
+  "chemin": "maven/org/apache/maven/plugin-tools/maven-plugin-annotations/3.15.1/maven-plugin-annotations-3.15.1.pom",
+  "sha256": "672153410b4093dae58b4ce819d37e1e0163b686ce7ba871cf233a18622b261b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugin-tools/maven-plugin-annotations/3.6.4/maven-plugin-annotations-3.6.4.pom": {
+  "chemin": "maven/org/apache/maven/plugin-tools/maven-plugin-annotations/3.6.4/maven-plugin-annotations-3.6.4.pom",
+  "sha256": "0c5d1a0e54b55d8c56f0e8888640b5d428e65f4ca95df4565ef6279ffbdf2af1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugin-tools/maven-plugin-annotations/3.7.0/maven-plugin-annotations-3.7.0.pom": {
+  "chemin": "maven/org/apache/maven/plugin-tools/maven-plugin-annotations/3.7.0/maven-plugin-annotations-3.7.0.pom",
+  "sha256": "86d9eb200680426ae1788d9e23c63d39d723c423804060466637a2ab7100729d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-clean-plugin/3.5.0/maven-clean-plugin-3.5.0.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-clean-plugin/3.5.0/maven-clean-plugin-3.5.0.pom",
+  "sha256": "9dc0a3f49b582aa36d2617c69034a66cdf5b1ec789f7e6ff506df962551fde89"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-compiler-plugin/3.14.1/maven-compiler-plugin-3.14.1.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-compiler-plugin/3.14.1/maven-compiler-plugin-3.14.1.pom",
+  "sha256": "e8cb177ff488bb127b8e519d29c67456288deea5609a66f891cff99573c72af2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-deploy-plugin/3.1.4/maven-deploy-plugin-3.1.4.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-deploy-plugin/3.1.4/maven-deploy-plugin-3.1.4.pom",
+  "sha256": "b81d54db3ae12c9d0986313aa5f754b26a76b595a295a55cf02618027f66f89c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-install-plugin/3.1.4/maven-install-plugin-3.1.4.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-install-plugin/3.1.4/maven-install-plugin-3.1.4.pom",
+  "sha256": "c7e7938dd8c118c09c1f732ffa52a20dc9f0ea7c1640c29fdaa5ce0385ea4825"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-jar-plugin/3.4.2/maven-jar-plugin-3.4.2.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-jar-plugin/3.4.2/maven-jar-plugin-3.4.2.pom",
+  "sha256": "1b6e93c9c1d87b893808d9efc07f56638e60909d501558b11838659b937157af"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-resources-plugin/3.3.1/maven-resources-plugin-3.3.1.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-resources-plugin/3.3.1/maven-resources-plugin-3.3.1.pom",
+  "sha256": "3269d0a6e3cd614a29486f57fc86488b0f1e458a11bebc61f9408fd6c7cf85ae"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-shade-plugin/3.6.0/maven-shade-plugin-3.6.0.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-shade-plugin/3.6.0/maven-shade-plugin-3.6.0.pom",
+  "sha256": "8fdf596c3cc0a728f1b244566c9621f4cb79204d5b0c396c02545ff24cd29e5f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-site-plugin/3.12.1/maven-site-plugin-3.12.1.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-site-plugin/3.12.1/maven-site-plugin-3.12.1.pom",
+  "sha256": "6ca9fd4c6bb967bdb44ba03b3de42a79f81ea71dd13404d08fd7a72e3f5d1219"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/plugins/maven-surefire-plugin/3.5.4/maven-surefire-plugin-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/plugins/maven-surefire-plugin/3.5.4/maven-surefire-plugin-3.5.4.pom",
+  "sha256": "8163596b9d88c343e077050b76d3965700d2c60c4c59e01b9b40e5ed9e20c237"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/reporting/maven-reporting-api/3.0/maven-reporting-api-3.0.pom": {
+  "chemin": "maven/org/apache/maven/reporting/maven-reporting-api/3.0/maven-reporting-api-3.0.pom",
+  "sha256": "efaa4fc4832aad9703df46b89cb02845dbf4db6f6ac88534b7824c4956a3a5fb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/reporting/maven-reporting-api/3.1.0/maven-reporting-api-3.1.0.pom": {
+  "chemin": "maven/org/apache/maven/reporting/maven-reporting-api/3.1.0/maven-reporting-api-3.1.0.pom",
+  "sha256": "51890c95e76678446989fc0b5fb46546ed5782fab4dd814846fa47e2f1c7f70e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/reporting/maven-reporting-api/3.1.1/maven-reporting-api-3.1.1.pom": {
+  "chemin": "maven/org/apache/maven/reporting/maven-reporting-api/3.1.1/maven-reporting-api-3.1.1.pom",
+  "sha256": "74903e91bafbc97bfd43a73daf64e2ee86045563cef43ee8713b588946b1a16c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/reporting/maven-reporting-exec/1.6.0/maven-reporting-exec-1.6.0.pom": {
+  "chemin": "maven/org/apache/maven/reporting/maven-reporting-exec/1.6.0/maven-reporting-exec-1.6.0.pom",
+  "sha256": "bea77c68cd5203a7dc0f023414797188a01556ac08a85766a3cfc5f6022c93c6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-api/1.4.1/maven-resolver-api-1.4.1.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-api/1.4.1/maven-resolver-api-1.4.1.pom",
+  "sha256": "335513ce1dd2cf4c7d1dbfa1b8aa14656d9be5f9f3f0d0875ac528893c9f0f06"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-api/1.9.22/maven-resolver-api-1.9.22.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-api/1.9.22/maven-resolver-api-1.9.22.pom",
+  "sha256": "df75d06bfae02394214c2db08dae6615c53f84b456487a28ea722de3f708860c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-api/1.9.23/maven-resolver-api-1.9.23.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-api/1.9.23/maven-resolver-api-1.9.23.pom",
+  "sha256": "c3174c617715faf583d55bdbcf7928e4ee71a8a78eedbfca775e23de28304086"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-api/1.9.24/maven-resolver-api-1.9.24.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-api/1.9.24/maven-resolver-api-1.9.24.pom",
+  "sha256": "97c497208afe007e11696c9deaa2e3022eb7de5ba9f20167e459aeb77d62cce7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-impl/1.4.1/maven-resolver-impl-1.4.1.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-impl/1.4.1/maven-resolver-impl-1.4.1.pom",
+  "sha256": "006eb4bd0d860af52e5b94f17ad761305ef6d267022f2f2e212cac28052d9cfd"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-impl/1.9.22/maven-resolver-impl-1.9.22.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-impl/1.9.22/maven-resolver-impl-1.9.22.pom",
+  "sha256": "d0c50192ef6ac99fe44e02c59b700816c45017b37adb7c6e7cf42ddc61c28264"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-impl/1.9.24/maven-resolver-impl-1.9.24.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-impl/1.9.24/maven-resolver-impl-1.9.24.pom",
+  "sha256": "cbca1b4895fe10ecf1cc448967d22999ce7b2dc43e5f92484e68479aa5f71ac8"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-named-locks/1.9.22/maven-resolver-named-locks-1.9.22.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-named-locks/1.9.22/maven-resolver-named-locks-1.9.22.pom",
+  "sha256": "00730f0fd33d55c28d00b417decee720b00cae4d27530819b0713a5c5d9d9f37"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-named-locks/1.9.24/maven-resolver-named-locks-1.9.24.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-named-locks/1.9.24/maven-resolver-named-locks-1.9.24.pom",
+  "sha256": "f22c1ba8b7c15816c8085f12c64024b03cbacb2a908588c267647dd067ee541a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-spi/1.4.1/maven-resolver-spi-1.4.1.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-spi/1.4.1/maven-resolver-spi-1.4.1.pom",
+  "sha256": "fa99243a28a19b7bbe2fe55a07070abf2295b987a9c6949eed1f529729d93633"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-spi/1.9.22/maven-resolver-spi-1.9.22.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-spi/1.9.22/maven-resolver-spi-1.9.22.pom",
+  "sha256": "84196413a153692543dc65bd19f0a75dc50a0dcb42a2d416f4d0a973fd6e0ed5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-spi/1.9.24/maven-resolver-spi-1.9.24.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-spi/1.9.24/maven-resolver-spi-1.9.24.pom",
+  "sha256": "f6f693f85df3f94695b2b7a1ce0ff89ca9b4b1f1861d8f54bdd52bfc053d7a49"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-util/1.4.1/maven-resolver-util-1.4.1.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-util/1.4.1/maven-resolver-util-1.4.1.pom",
+  "sha256": "a58c932e967e85e7bcb8d4adaedd14a5221a1750a1d089c5086c4d73df505155"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-util/1.9.22/maven-resolver-util-1.9.22.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-util/1.9.22/maven-resolver-util-1.9.22.pom",
+  "sha256": "aa610507a50f3547b0810c18f3718ac41c636c6e0ba8445f1611a3c6e883fed3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/resolver/maven-resolver-util/1.9.24/maven-resolver-util-1.9.24.pom": {
+  "chemin": "maven/org/apache/maven/resolver/maven-resolver-util/1.9.24/maven-resolver-util-1.9.24.pom",
+  "sha256": "72fb9203656c9fcf187b59968f6c76a3532009fe8f240d4ad11764f4ba3e9df3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/file-management/3.1.0/file-management-3.1.0.pom": {
+  "chemin": "maven/org/apache/maven/shared/file-management/3.1.0/file-management-3.1.0.pom",
+  "sha256": "5e93a63b3042023e558dcbeb19914ce82e6a6fbccdbd68797f80b135121a8bde"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/maven-common-artifact-filters/3.4.0/maven-common-artifact-filters-3.4.0.pom": {
+  "chemin": "maven/org/apache/maven/shared/maven-common-artifact-filters/3.4.0/maven-common-artifact-filters-3.4.0.pom",
+  "sha256": "c93581d69b337c1fcc0957c727c430180b6387276ef1d3c2976c175e93765eb1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/maven-filtering/3.3.1/maven-filtering-3.3.1.pom": {
+  "chemin": "maven/org/apache/maven/shared/maven-filtering/3.3.1/maven-filtering-3.3.1.pom",
+  "sha256": "a1d90278a9c3effef6c45db86c660749d2910d8d7361ed81983565950f667e85"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/maven-shared-incremental/1.1/maven-shared-incremental-1.1.pom": {
+  "chemin": "maven/org/apache/maven/shared/maven-shared-incremental/1.1/maven-shared-incremental-1.1.pom",
+  "sha256": "f21d19eb49b4a66cd85354a9ee7335439ea92a368173760a202766008cc19924"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/maven-shared-utils/3.2.1/maven-shared-utils-3.2.1.pom": {
+  "chemin": "maven/org/apache/maven/shared/maven-shared-utils/3.2.1/maven-shared-utils-3.2.1.pom",
+  "sha256": "ebfec96908fd4ff54d29df33e5b0d8ddd113272dc5c1c34402de8ea8a9f7bf66"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/maven-shared-utils/3.3.3/maven-shared-utils-3.3.3.pom": {
+  "chemin": "maven/org/apache/maven/shared/maven-shared-utils/3.3.3/maven-shared-utils-3.3.3.pom",
+  "sha256": "34564d462b074de2650b855be723de8f5593e590cb9132bae34d9db1dffb5be7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/maven-shared-utils/3.3.4/maven-shared-utils-3.3.4.pom": {
+  "chemin": "maven/org/apache/maven/shared/maven-shared-utils/3.3.4/maven-shared-utils-3.3.4.pom",
+  "sha256": "bf83482d96f76d63699d63e125e64f4ac73c8178985733662dbd69af9c60339e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/shared/maven-shared-utils/3.4.2/maven-shared-utils-3.4.2.pom": {
+  "chemin": "maven/org/apache/maven/shared/maven-shared-utils/3.4.2/maven-shared-utils-3.4.2.pom",
+  "sha256": "a941745d7faeb8dc9a75edc2c330c994b7440b9a44d21142716b6053967a41c1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/surefire/maven-surefire-common/3.5.4/maven-surefire-common-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/surefire/maven-surefire-common/3.5.4/maven-surefire-common-3.5.4.pom",
+  "sha256": "6c9f545bcd2c0ec74dfba6afb542455de44b665656b35614b2055be8e0db656e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/surefire/surefire-api/3.5.4/surefire-api-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/surefire/surefire-api/3.5.4/surefire-api-3.5.4.pom",
+  "sha256": "599f23931f427ca0f2b0f4e9581f79f51f89435c44e1a1479d6d14e60d75810c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/surefire/surefire-booter/3.5.4/surefire-booter-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/surefire/surefire-booter/3.5.4/surefire-booter-3.5.4.pom",
+  "sha256": "a7e0d7d24997e5df159f7746c036c3787ee9caa7404f340bfcce69d38c05c2db"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/surefire/surefire-extensions-api/3.5.4/surefire-extensions-api-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/surefire/surefire-extensions-api/3.5.4/surefire-extensions-api-3.5.4.pom",
+  "sha256": "24738bdd9db0da0c90394020e56f197b60018666556a0a2bc85bbcc20d16e679"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/surefire/surefire-extensions-spi/3.5.4/surefire-extensions-spi-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/surefire/surefire-extensions-spi/3.5.4/surefire-extensions-spi-3.5.4.pom",
+  "sha256": "c0811e33b690e845e07d2fbd1c6c2dd3638036dc458c29bc47af4e0e3e93a7fd"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/surefire/surefire-logger-api/3.5.4/surefire-logger-api-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/surefire/surefire-logger-api/3.5.4/surefire-logger-api-3.5.4.pom",
+  "sha256": "c1233d2f02f7d9bd9a4df7d3ee6315c29f0c46d271e484e70c168df0e2fb1eba"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/surefire/surefire-shared-utils/3.5.4/surefire-shared-utils-3.5.4.pom": {
+  "chemin": "maven/org/apache/maven/surefire/surefire-shared-utils/3.5.4/surefire-shared-utils-3.5.4.pom",
+  "sha256": "8f4f05569579d4ecf3240fc684d04f0fcdd50eaeb86ad4ed778474c53edc7d87"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/wagon/wagon-provider-api/2.8/wagon-provider-api-2.8.pom": {
+  "chemin": "maven/org/apache/maven/wagon/wagon-provider-api/2.8/wagon-provider-api-2.8.pom",
+  "sha256": "d323a79406a6767b70ab821daaca6257d1eac67f8b161ce62e249fe229cbee10"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/wagon/wagon-provider-api/3.5.1/wagon-provider-api-3.5.1.pom": {
+  "chemin": "maven/org/apache/maven/wagon/wagon-provider-api/3.5.1/wagon-provider-api-3.5.1.pom",
+  "sha256": "851a125b44b3d7dbed75087b64a4c1420164d02d7c65a49911c3a03263e81ee6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/tomcat/embed/tomcat-embed-core/11.0.14/tomcat-embed-core-11.0.14.pom": {
+  "chemin": "maven/org/apache/tomcat/embed/tomcat-embed-core/11.0.14/tomcat-embed-core-11.0.14.pom",
+  "sha256": "151874811bb9cfb9a52a2168038abcc246b59ef58bf30051ac23a4dcd83f1474"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/tomcat/embed/tomcat-embed-el/11.0.14/tomcat-embed-el-11.0.14.pom": {
+  "chemin": "maven/org/apache/tomcat/embed/tomcat-embed-el/11.0.14/tomcat-embed-el-11.0.14.pom",
+  "sha256": "ae0c1f211e217e28282db297625cc125ecf7c1dc6823f03c9f947fa1d14f6694"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/tomcat/embed/tomcat-embed-websocket/11.0.14/tomcat-embed-websocket-11.0.14.pom": {
+  "chemin": "maven/org/apache/tomcat/embed/tomcat-embed-websocket/11.0.14/tomcat-embed-websocket-11.0.14.pom",
+  "sha256": "4ef3ef1ce96b842e3d15f5241e65c953ccef0005821f5b3ee2bb9799e274487d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/velocity/velocity-tools/2.0/velocity-tools-2.0.pom": {
+  "chemin": "maven/org/apache/velocity/velocity-tools/2.0/velocity-tools-2.0.pom",
+  "sha256": "b12f13ab462281d48c573acabf124e067a9d49e65ec72b27597db9e91f721b95"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/velocity/velocity/1.6.2/velocity-1.6.2.pom": {
+  "chemin": "maven/org/apache/velocity/velocity/1.6.2/velocity-1.6.2.pom",
+  "sha256": "f663422e0b92069dcb30d58a2652660b727252ae94e40e8616e710723c64cdec"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/velocity/velocity/1.7/velocity-1.7.pom": {
+  "chemin": "maven/org/apache/velocity/velocity/1.7/velocity-1.7.pom",
+  "sha256": "a3f97ceab5f073ed93ef8fe6304e35252d83ecf2442c83fe0492b8b73da3b40b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7.pom": {
+  "chemin": "maven/org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7.pom",
+  "sha256": "9795c15322c5d19af336eebd9e164fa7d5897c4b004a7d66e21635a173e748a9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.pom": {
+  "chemin": "maven/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.pom",
+  "sha256": "32355081d109095c3d5d374d5a43b4f4c1b75d549e983ef50723e2772e5302a0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.pom": {
+  "chemin": "maven/org/assertj/assertj-core/3.27.6/assertj-core-3.27.6.pom",
+  "sha256": "b0f80945c79d63c3c33d610bd8754d5e9a5436955f7afd683d0160d8612baaec"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/awaitility/awaitility/4.3.0/awaitility-4.3.0.pom": {
+  "chemin": "maven/org/awaitility/awaitility/4.3.0/awaitility-4.3.0.pom",
+  "sha256": "ec817516c83141a33f695ff8f4d73ca6df3af268c3ab377e5cee7effccca8140"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-archiver/4.2.7/plexus-archiver-4.2.7.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-archiver/4.2.7/plexus-archiver-4.2.7.pom",
+  "sha256": "2f8d25a75154d59d3469484320e254f5cc863b8255e470c1a1eb8898ff5ae821"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-archiver/4.9.2/plexus-archiver-4.9.2.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-archiver/4.9.2/plexus-archiver-4.9.2.pom",
+  "sha256": "7b4a569c92f60c859ae69594f8935d11bcbb940d86c518742c30f0925a48ba9f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-cipher/2.0/plexus-cipher-2.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-cipher/2.0/plexus-cipher-2.0.pom",
+  "sha256": "04842f331b0225b85a5e20439710d228ea7a6302abe6d53c9c9846fbc5bf99ff"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-classworlds/2.2.3/plexus-classworlds-2.2.3.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-classworlds/2.2.3/plexus-classworlds-2.2.3.pom",
+  "sha256": "a2d14b6752e30a100a6cb03c040d0160b71b61928daf8ea97cabfb4a3335b213"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-classworlds/2.5.2/plexus-classworlds-2.5.2.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-classworlds/2.5.2/plexus-classworlds-2.5.2.pom",
+  "sha256": "89811897b815beefa094c39b4603e3f60c42276a2cd5d80b924ab19183629925"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.pom",
+  "sha256": "469a6c59f92effa62c0797ce7d52d2c03cf8ee1034b923c360dd78a9f505a7ba"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-classworlds/2.8.0/plexus-classworlds-2.8.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-classworlds/2.8.0/plexus-classworlds-2.8.0.pom",
+  "sha256": "648841a60891a12123b4f39c1562a8622b7e28849af5f1b58448113dbde358f9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-classworlds/2.9.0/plexus-classworlds-2.9.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-classworlds/2.9.0/plexus-classworlds-2.9.0.pom",
+  "sha256": "d9a3fe6374558b88948a96382b6b8a7ad75c23bed754994ea6f002586bb35f27"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-compiler-api/2.15.0/plexus-compiler-api-2.15.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-compiler-api/2.15.0/plexus-compiler-api-2.15.0.pom",
+  "sha256": "4c89cab0505b0ac901197d2dd1363fe5e26bcbfd43e99dd21a8ae023b443cc4e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-compiler-javac/2.15.0/plexus-compiler-javac-2.15.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-compiler-javac/2.15.0/plexus-compiler-javac-2.15.0.pom",
+  "sha256": "bbe796c5fe109736980aff79860548d828abd27b36872b80a0e831642b65f328"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-compiler-manager/2.15.0/plexus-compiler-manager-2.15.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-compiler-manager/2.15.0/plexus-compiler-manager-2.15.0.pom",
+  "sha256": "12bd3bfb803d2004ed8318583ac7b272115a8b9303eabcd100808c54d44d2017"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-component-annotations/1.5.5/plexus-component-annotations-1.5.5.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-component-annotations/1.5.5/plexus-component-annotations-1.5.5.pom",
+  "sha256": "815f3ec316b8c5fa701385fdf4009bfb51e07d780e8f6a6e2afe720c52d7e292"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom",
+  "sha256": "0670b605255f7dc9a454daaec7912918ccf1b5475cbfca374363b51fcfd4ea00"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-component-annotations/2.1.1/plexus-component-annotations-2.1.1.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-component-annotations/2.1.1/plexus-component-annotations-2.1.1.pom",
+  "sha256": "2389d533bb8e0bc90f45016342cf8af9ec80caa28b44922a91ebcccceef8a51d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-component-annotations/2.2.0/plexus-component-annotations-2.2.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-component-annotations/2.2.0/plexus-component-annotations-2.2.0.pom",
+  "sha256": "c5483fc9c8e1a7ef6b0f899e37aaa6ce2f8afae54955bfa559fd63a33dbb065b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-container-default/1.0-alpha-30/plexus-container-default-1.0-alpha-30.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-container-default/1.0-alpha-30/plexus-container-default-1.0-alpha-30.pom",
+  "sha256": "8858248de2cab772fa26741b8972137058a6f4457b0a2b3e7cd8771d03d9373b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-container-default/1.0-alpha-9-stable-1/plexus-container-default-1.0-alpha-9-stable-1.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-container-default/1.0-alpha-9-stable-1/plexus-container-default-1.0-alpha-9-stable-1.pom",
+  "sha256": "ef71d45a49edfe76be0f520312a76bc2aae73ec0743a5ffffe10d30122c6e2b2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-container-default/2.1.0/plexus-container-default-2.1.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-container-default/2.1.0/plexus-container-default-2.1.0.pom",
+  "sha256": "8b8c20e630bdcc795cc985024c4c1045c147be116052c2c975e30c608f7f3b45"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-i18n/1.0-beta-10/plexus-i18n-1.0-beta-10.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-i18n/1.0-beta-10/plexus-i18n-1.0-beta-10.pom",
+  "sha256": "4073a94aadf4d511d85bce597c09f8e9355a458ccbb07f2ed82f4c39303fe374"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-interpolation/1.21/plexus-interpolation-1.21.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-interpolation/1.21/plexus-interpolation-1.21.pom",
+  "sha256": "e078ac8780c6f2da5c11c5d2164bf2c2262112a89a82884de9c9886333267f7d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-interpolation/1.25/plexus-interpolation-1.25.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-interpolation/1.25/plexus-interpolation-1.25.pom",
+  "sha256": "9eb551c0ca3ec1354f10bbc5a037a89809d4e32bac9f55a4431e4be0eb8f0d8f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-interpolation/1.26/plexus-interpolation-1.26.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-interpolation/1.26/plexus-interpolation-1.26.pom",
+  "sha256": "e1c10b3a6335641eb74a668daa9ee86ae4ab06610174e59ba07c8c68042327f7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-interpolation/1.27/plexus-interpolation-1.27.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-interpolation/1.27/plexus-interpolation-1.27.pom",
+  "sha256": "d54fbcbc4399e352322874a4128b9d28fe9fe1583f89ec361de242ea38d33f9b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-interpolation/1.28/plexus-interpolation-1.28.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-interpolation/1.28/plexus-interpolation-1.28.pom",
+  "sha256": "0f4665c943df2692d75e28b6b24923ab18ff00369b8c7f5eba4bedef07e4ecd4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-io/3.2.0/plexus-io-3.2.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-io/3.2.0/plexus-io-3.2.0.pom",
+  "sha256": "726b07803e7aea9e03cc1da166b7c5d90d681b5b0c292f57a93cf5b07eaf7f80"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-io/3.4.2/plexus-io-3.4.2.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-io/3.4.2/plexus-io-3.4.2.pom",
+  "sha256": "aafc90ce29fe79bc6a0aeafb2bf6bdeaf979a1b8211493428a2290228170355d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-java/1.5.0/plexus-java-1.5.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-java/1.5.0/plexus-java-1.5.0.pom",
+  "sha256": "1133991af570f16d65af64b4269869ad2f7acd13513c28303f153eeb699acbc1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-sec-dispatcher/2.0/plexus-sec-dispatcher-2.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-sec-dispatcher/2.0/plexus-sec-dispatcher-2.0.pom",
+  "sha256": "9b28bb307017938a94d06c85b2b099bc46912b859d084fb293e569f432eadb7c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-utils/3.3.0/plexus-utils-3.3.0.pom",
+  "sha256": "79c9792073fdee3cdbebd61a76ba8c2dd11624a9f85d128bae56bda19e20475c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-utils/3.4.2/plexus-utils-3.4.2.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-utils/3.4.2/plexus-utils-3.4.2.pom",
+  "sha256": "0515626f5abaa0bdb5ad87d291953eae358b97e2d10d6ecab84aca0d486063bf"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-utils/3.5.0/plexus-utils-3.5.0.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-utils/3.5.0/plexus-utils-3.5.0.pom",
+  "sha256": "aa4ea451bb6fa92e9cc96654eef53e334ff4d36a946633e01765fed41e845e03"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-utils/3.5.1/plexus-utils-3.5.1.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-utils/3.5.1/plexus-utils-3.5.1.pom",
+  "sha256": "94ff68edeb48204d12c99189c767164d3a9f778a1372d1dce11a41462e6236f2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-utils/4.0.1/plexus-utils-4.0.1.pom",
+  "sha256": "bc4235a95cd1ebae42644c81ebba9c1d4c52565f81e96ab204b6e56e3e378cc1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-utils/4.0.2/plexus-utils-4.0.2.pom",
+  "sha256": "5151c13bdd7cc3a5569583a7f4267392f013ffd3115eab8db5f86de420a366af"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-velocity/1.2/plexus-velocity-1.2.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-velocity/1.2/plexus-velocity-1.2.pom",
+  "sha256": "508a1682a95da8220e9bd582e2a9e1629d016cfe67c4769ee0b1755279ff5fd6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/plexus/plexus-xml/3.0.1/plexus-xml-3.0.1.pom": {
+  "chemin": "maven/org/codehaus/plexus/plexus-xml/3.0.1/plexus-xml-3.0.1.pom",
+  "sha256": "3242ddc20873f71b381c333b22afb9cf3596d6a63b6683036a16bd51bc8721a4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/aether/aether-api/1.0.0.v20140518/aether-api-1.0.0.v20140518.pom": {
+  "chemin": "maven/org/eclipse/aether/aether-api/1.0.0.v20140518/aether-api-1.0.0.v20140518.pom",
+  "sha256": "2cbb6b666dd1518153afd4939b126c2336506cf3b1bc4541263c09ba87c34b96"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/aether/aether-impl/1.0.0.v20140518/aether-impl-1.0.0.v20140518.pom": {
+  "chemin": "maven/org/eclipse/aether/aether-impl/1.0.0.v20140518/aether-impl-1.0.0.v20140518.pom",
+  "sha256": "5a80a73241d6cf2e982688b0fe0dacd238d920d81d84fa9435d6d2dd595184e4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/aether/aether-spi/1.0.0.v20140518/aether-spi-1.0.0.v20140518.pom": {
+  "chemin": "maven/org/eclipse/aether/aether-spi/1.0.0.v20140518/aether-spi-1.0.0.v20140518.pom",
+  "sha256": "7d547087459c89b8717ec5081aa45922d605299da39e32a811041db1b7e2514e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/aether/aether-util/1.0.0.v20140518/aether-util-1.0.0.v20140518.pom": {
+  "chemin": "maven/org/eclipse/aether/aether-util/1.0.0.v20140518/aether-util-1.0.0.v20140518.pom",
+  "sha256": "5c8b507a80901fcdaef89f50c639176b516e8866c6bf07be1ab8ab9da5a4877f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-http/9.4.46.v20220331/jetty-http-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-http/9.4.46.v20220331/jetty-http-9.4.46.v20220331.pom",
+  "sha256": "fddfe6a316a6b772e739ad914428efe3e0855f11dd9de3a8fbb1e06092694718"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-io/9.4.46.v20220331/jetty-io-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-io/9.4.46.v20220331/jetty-io-9.4.46.v20220331.pom",
+  "sha256": "1be579f3e68fbe1aca8c22f03e2adc22b8c3490fa445f9abeaed047dcb612fc0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-security/9.4.46.v20220331/jetty-security-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-security/9.4.46.v20220331/jetty-security-9.4.46.v20220331.pom",
+  "sha256": "63a34cf8b989189490d8a478bbd9de3e83037da644420d7d45a190deb128e16c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-server/9.4.46.v20220331/jetty-server-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-server/9.4.46.v20220331/jetty-server-9.4.46.v20220331.pom",
+  "sha256": "37c649cadb98948df82d525964498a2639e65bc38d9dd30d4a640c0e29d4f779"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-servlet/9.4.46.v20220331/jetty-servlet-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-servlet/9.4.46.v20220331/jetty-servlet-9.4.46.v20220331.pom",
+  "sha256": "3e34b550753cd881eb2d1a09d9c58ee2411b41aa2ee9c6c95422a269e2683d11"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-util-ajax/9.4.46.v20220331/jetty-util-ajax-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-util-ajax/9.4.46.v20220331/jetty-util-ajax-9.4.46.v20220331.pom",
+  "sha256": "3cfa51dbeaf386377b1628882c6cb67112d1316949f70f5f19bff466afcd90c5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-util/9.4.46.v20220331/jetty-util-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-util/9.4.46.v20220331/jetty-util-9.4.46.v20220331.pom",
+  "sha256": "fb55b3fdd238b867ea096f348987cccfd1988e97046e518d724740995c9baa34"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-webapp/9.4.46.v20220331/jetty-webapp-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-webapp/9.4.46.v20220331/jetty-webapp-9.4.46.v20220331.pom",
+  "sha256": "37d14d2674bc8d119486bd48f2a7d6a00387a5a1573221d051c6dbc6faa37ef6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/jetty/jetty-xml/9.4.46.v20220331/jetty-xml-9.4.46.v20220331.pom": {
+  "chemin": "maven/org/eclipse/jetty/jetty-xml/9.4.46.v20220331/jetty-xml-9.4.46.v20220331.pom",
+  "sha256": "ded2ff4c9db9f10ac24bf34dfd8675afab692277424a78f02c68200d06ee3a7e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.inject/0.3.5/org.eclipse.sisu.inject-0.3.5.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.inject/0.3.5/org.eclipse.sisu.inject-0.3.5.pom",
+  "sha256": "c2976972b4242ffd8604716d8475f56755da0fa28618344ec4e5327810696d71"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M2/org.eclipse.sisu.inject-0.9.0.M2.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M2/org.eclipse.sisu.inject-0.9.0.M2.pom",
+  "sha256": "05666f27941117ccadfab6329118c1c348f8b838ce89ed23182c151cb2943ee9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M3/org.eclipse.sisu.inject-0.9.0.M3.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M3/org.eclipse.sisu.inject-0.9.0.M3.pom",
+  "sha256": "57ed17e057ba716cc1f1e5b2d4e014a68c3d50bd33498227a90f712519334dd4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M4/org.eclipse.sisu.inject-0.9.0.M4.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M4/org.eclipse.sisu.inject-0.9.0.M4.pom",
+  "sha256": "33966b3abd12908001b707688dfb7c09908b1e86556dc3fac1e85122a686f059"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.plexus/0.3.5/org.eclipse.sisu.plexus-0.3.5.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.plexus/0.3.5/org.eclipse.sisu.plexus-0.3.5.pom",
+  "sha256": "786523c9d78258a74aa13447a1676c2172acfdf432165d7adae2b7876d2d83d3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M2/org.eclipse.sisu.plexus-0.9.0.M2.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M2/org.eclipse.sisu.plexus-0.9.0.M2.pom",
+  "sha256": "8feb5693e2d2b2379f9f9f483f2d2b47ab54f0f0ed22cb232e968c544f778752"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M3/org.eclipse.sisu.plexus-0.9.0.M3.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M3/org.eclipse.sisu.plexus-0.9.0.M3.pom",
+  "sha256": "70596c950b0b5e99ef7942a5cfbd07dc3e76475b3332be3400a0741a7eb77458"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M4/org.eclipse.sisu.plexus-0.9.0.M4.pom": {
+  "chemin": "maven/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M4/org.eclipse.sisu.plexus-0.9.0.M4.pom",
+  "sha256": "90b4be7a71c979d0c4dea20c20a28eb9e76a29df68ab9018cf011019a3e4f562"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/hamcrest/hamcrest/3.0/hamcrest-3.0.pom": {
+  "chemin": "maven/org/hamcrest/hamcrest/3.0/hamcrest-3.0.pom",
+  "sha256": "4a04a68133bf32461f47b8a53c8ee9df4ce2f49a0dad9794bce8717bee5bac31"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/iq80/snappy/snappy/0.4/snappy-0.4.pom": {
+  "chemin": "maven/org/iq80/snappy/snappy/0.4/snappy-0.4.pom",
+  "sha256": "a709ce17111e4149d9b79a5295644e0cd5a8355aec4b2ef4c0436aba7b25d08a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom": {
+  "chemin": "maven/org/jdom/jdom2/2.0.6.1/jdom2-2.0.6.1.pom",
+  "sha256": "55795e1018b8ae647b937967cf810a99b08582c2374e7873c128734c8c914bf3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/jooq/jooq-bom/3.19.28/jooq-bom-3.19.28.pom": {
+  "chemin": "maven/org/jooq/jooq-bom/3.19.28/jooq-bom-3.19.28.pom",
+  "sha256": "54e5fa0d93773bcd5ac4dd58bed180fe191dacc5bdbfcb2bd42924fb6c28a339"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/jsoup/jsoup/1.10.2/jsoup-1.10.2.pom": {
+  "chemin": "maven/org/jsoup/jsoup/1.10.2/jsoup-1.10.2.pom",
+  "sha256": "01a3888febaafeddfc9ce65ca696554a013abf927bfb555a502f367a6d7ec113"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom": {
+  "chemin": "maven/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
+  "sha256": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/junit/jupiter/junit-jupiter-api/6.0.1/junit-jupiter-api-6.0.1.pom": {
+  "chemin": "maven/org/junit/jupiter/junit-jupiter-api/6.0.1/junit-jupiter-api-6.0.1.pom",
+  "sha256": "3633570299cb8e5bfc28161e7661d211f383ab1e109dd40d0566c6afa143971a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.1/junit-jupiter-engine-6.0.1.pom": {
+  "chemin": "maven/org/junit/jupiter/junit-jupiter-engine/6.0.1/junit-jupiter-engine-6.0.1.pom",
+  "sha256": "c349fa40d80fb49fdbfb44f2625476cd26b8be959040ffa8af88a7fdb1e248f6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/junit/jupiter/junit-jupiter-params/6.0.1/junit-jupiter-params-6.0.1.pom": {
+  "chemin": "maven/org/junit/jupiter/junit-jupiter-params/6.0.1/junit-jupiter-params-6.0.1.pom",
+  "sha256": "b1f51329890ab75a0f47e90140d64e25feb3e7b74ce4a10745983d6158906e73"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/junit/jupiter/junit-jupiter/6.0.1/junit-jupiter-6.0.1.pom": {
+  "chemin": "maven/org/junit/jupiter/junit-jupiter/6.0.1/junit-jupiter-6.0.1.pom",
+  "sha256": "5480abcf66111b863078fffe38530a4dcaed2682bd802b4ed9505daf35657933"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/junit/platform/junit-platform-commons/6.0.1/junit-platform-commons-6.0.1.pom": {
+  "chemin": "maven/org/junit/platform/junit-platform-commons/6.0.1/junit-platform-commons-6.0.1.pom",
+  "sha256": "13a97763b089d0fd24cabac613f779a721269bee551f3e5c1dbafe9a1cd0ead2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/junit/platform/junit-platform-engine/6.0.1/junit-platform-engine-6.0.1.pom": {
+  "chemin": "maven/org/junit/platform/junit-platform-engine/6.0.1/junit-platform-engine-6.0.1.pom",
+  "sha256": "a2245ef270652c07d596ce71d8d670d0a8a99251cdcef454f3965199ac9c4e9a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/mockito/mockito-core/5.20.0/mockito-core-5.20.0.pom": {
+  "chemin": "maven/org/mockito/mockito-core/5.20.0/mockito-core-5.20.0.pom",
+  "sha256": "9903e20755c0c4887aab9c4f10061fb7f11151d3a9fadd964e9fba427226d135"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/mockito/mockito-junit-jupiter/5.20.0/mockito-junit-jupiter-5.20.0.pom": {
+  "chemin": "maven/org/mockito/mockito-junit-jupiter/5.20.0/mockito-junit-jupiter-5.20.0.pom",
+  "sha256": "81a549ffc9c84a879fc1ee64d63007ab00a53a4ef96afb53690f2845691eaf98"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/nibor/autolink/autolink/0.6.0/autolink-0.6.0.pom": {
+  "chemin": "maven/org/nibor/autolink/autolink/0.6.0/autolink-0.6.0.pom",
+  "sha256": "916755647a34ccb367e11834d28380198c834adfcf660e0d983e375b8f5c28f2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/objenesis/objenesis/3.3/objenesis-3.3.pom": {
+  "chemin": "maven/org/objenesis/objenesis/3.3/objenesis-3.3.pom",
+  "sha256": "ba0c40da2669a048b6e24ef7066a471f0fbcbfcc509e6a3e856ca4ddfa614ad3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.pom": {
+  "chemin": "maven/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.pom",
+  "sha256": "9bf7cffc410f3e8372c2522578df9ca56d9d43bd937e30948706c232a943b355"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-commons/9.7/asm-commons-9.7.pom": {
+  "chemin": "maven/org/ow2/asm/asm-commons/9.7/asm-commons-9.7.pom",
+  "sha256": "5acee3ee7252ed90b8074c755d022787499a95fafff98ac4a685107c4da409b4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm-tree/9.7/asm-tree-9.7.pom": {
+  "chemin": "maven/org/ow2/asm/asm-tree/9.7/asm-tree-9.7.pom",
+  "sha256": "a34ea1e3e4128c01038db43c6976e88c779cf5af84b0505da266dfe6965668ec"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom": {
+  "chemin": "maven/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom",
+  "sha256": "7229b03b30a73ee91008072d9e4569a51d8547fae8c50f527841aef4c1b0baa8"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.7/asm-9.7.pom": {
+  "chemin": "maven/org/ow2/asm/asm/9.7/asm-9.7.pom",
+  "sha256": "de00115f1d84f3a0b2ee3a4b6f6192d066f86d185d67b9d1522f2c80feac5f00"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/ow2/asm/asm/9.8/asm-9.8.pom": {
+  "chemin": "maven/org/ow2/asm/asm/9.8/asm-9.8.pom",
+  "sha256": "c1367c3bb383d7619e7f797e38df7513885f2eef04ae7b5908f68222657b5baa"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.pom": {
+  "chemin": "maven/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.pom",
+  "sha256": "c6a880737b6b3c8a27d9a05c6048536a7a70bb350cb91dce2336b6710a2ba628"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.pom": {
+  "chemin": "maven/org/slf4j/jul-to-slf4j/2.0.17/jul-to-slf4j-2.0.17.pom",
+  "sha256": "38c330a0ab5f093e562b52fb61aec630ae1c1f91406e3cf54775045e5ccf6c03"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.pom": {
+  "chemin": "maven/org/slf4j/slf4j-api/1.7.25/slf4j-api-1.7.25.pom",
+  "sha256": "7cd9d7a0b5d93dfd461a148891b43509cf403a9c7f9fb49060d3554df1c81e1e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/1.7.29/slf4j-api-1.7.29.pom": {
+  "chemin": "maven/org/slf4j/slf4j-api/1.7.29/slf4j-api-1.7.29.pom",
+  "sha256": "9d9e0a1ee8cd9d13a41a0f1b3592b6175a83d0b9b12a908d219da4a5b942875b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom": {
+  "chemin": "maven/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom",
+  "sha256": "fb046a9c229437928bb11c2d27c8b5d773eb8a25e60cbd253d985210dedc2684"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.pom": {
+  "chemin": "maven/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.pom",
+  "sha256": "150c40287f7cecdc21b9380caac98e928c4f33c023db6b348df1c5ac977026bf"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/plexus/plexus-build-api/0.0.7/plexus-build-api-0.0.7.pom": {
+  "chemin": "maven/org/sonatype/plexus/plexus-build-api/0.0.7/plexus-build-api-0.0.7.pom",
+  "sha256": "e067317a47ed9e84b2ba85a76d3cf72980e2b0dc873a90b9cbfe74fe80c37c17"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/plexus/plexus-cipher/1.4/plexus-cipher-1.4.pom": {
+  "chemin": "maven/org/sonatype/plexus/plexus-cipher/1.4/plexus-cipher-1.4.pom",
+  "sha256": "a63a2e23988cca7fac6c93886d6f0506fd26d88d7e8cc0cb89b9c6e0d6c994ad"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/plexus/plexus-sec-dispatcher/1.3/plexus-sec-dispatcher-1.3.pom": {
+  "chemin": "maven/org/sonatype/plexus/plexus-sec-dispatcher/1.3/plexus-sec-dispatcher-1.3.pom",
+  "sha256": "d5e650c50ef6958c028ed024b59af04cf3d38e1453a77d542b6b484bc0f4ca0b"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/plexus/plexus-sec-dispatcher/1.4/plexus-sec-dispatcher-1.4.pom": {
+  "chemin": "maven/org/sonatype/plexus/plexus-sec-dispatcher/1.4/plexus-sec-dispatcher-1.4.pom",
+  "sha256": "b4d6f1e2b9172fb7510e18b14aea4ca5a0646fc8b3a2d70a2ebffa6fe48787dc"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/sisu/sisu-guice/2.1.7/sisu-guice-2.1.7.pom": {
+  "chemin": "maven/org/sonatype/sisu/sisu-guice/2.1.7/sisu-guice-2.1.7.pom",
+  "sha256": "2b3f02f2d0ec3e95884f9ab415596ce627492469c2d8fd75e3fb00fb69532c44"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/sisu/sisu-guice/3.2.3/sisu-guice-3.2.3.pom": {
+  "chemin": "maven/org/sonatype/sisu/sisu-guice/3.2.3/sisu-guice-3.2.3.pom",
+  "sha256": "4a14ec03fa5fdfef34b595d3fabb83832423a5d6e9b31571e44c8a48304014df"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/sisu/sisu-inject-bean/1.4.2/sisu-inject-bean-1.4.2.pom": {
+  "chemin": "maven/org/sonatype/sisu/sisu-inject-bean/1.4.2/sisu-inject-bean-1.4.2.pom",
+  "sha256": "06d75dd6f2a0dc9ea6bf73a67491ba4790f92251c654bf4925511e5e4f48f1df"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/sonatype/sisu/sisu-inject-plexus/1.4.2/sisu-inject-plexus-1.4.2.pom": {
+  "chemin": "maven/org/sonatype/sisu/sisu-inject-plexus/1.4.2/sisu-inject-plexus-1.4.2.pom",
+  "sha256": "e302200cf462cf1af9f3e870738253cdf90d7abc8279b9d3b507a5d0d3b9f289"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-autoconfigure/4.0.0/spring-boot-autoconfigure-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-autoconfigure/4.0.0/spring-boot-autoconfigure-4.0.0.pom",
+  "sha256": "d5600c51c4b8f7a9336b455908865ac5dc6c74b2df592445efc7ceae79fe99b9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-buildpack-platform/4.0.0/spring-boot-buildpack-platform-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-buildpack-platform/4.0.0/spring-boot-buildpack-platform-4.0.0.pom",
+  "sha256": "d44c5be42828ba72822f2363bde5a90588a21aa36a7ce402797ad160d6bd4019"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-http-client/4.0.0/spring-boot-http-client-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-http-client/4.0.0/spring-boot-http-client-4.0.0.pom",
+  "sha256": "3c65bb01cb7bb2c4648f75a7c6480b9e0e5d1145cb6da6ba1838834d96169333"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-http-converter/4.0.0/spring-boot-http-converter-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-http-converter/4.0.0/spring-boot-http-converter-4.0.0.pom",
+  "sha256": "8484c799e6a242c093c92d6184c333b98c8145882b1cb62eeb0f46641fd26933"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-jackson/4.0.0/spring-boot-jackson-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-jackson/4.0.0/spring-boot-jackson-4.0.0.pom",
+  "sha256": "d55b31103f83419e637970cd1dbc5a9b7a2eaccb04e7ebd489da9f9cda8d137a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-loader-tools/4.0.0/spring-boot-loader-tools-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-loader-tools/4.0.0/spring-boot-loader-tools-4.0.0.pom",
+  "sha256": "43875f8d0ab955f7b100f9fa7a8bb7a3fc33e505218f88fd511c9a837d94e7b3"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-maven-plugin/4.0.0/spring-boot-maven-plugin-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-maven-plugin/4.0.0/spring-boot-maven-plugin-4.0.0.pom",
+  "sha256": "ec11f96ddeae2351d2a480ff0181fa22c3ae74c1788a664755a803503f9832c5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-restclient/4.0.0/spring-boot-restclient-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-restclient/4.0.0/spring-boot-restclient-4.0.0.pom",
+  "sha256": "58bbfbfc1db15d129b210ccef9b10f38f22b8200c350549c60a76a15d7c16d10"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-resttestclient/4.0.0/spring-boot-resttestclient-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-resttestclient/4.0.0/spring-boot-resttestclient-4.0.0.pom",
+  "sha256": "96bd65d16609dc279d7c746cb09304b157bef10b7aae1ddcb8c80af1a201dc67"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-servlet/4.0.0/spring-boot-servlet-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-servlet/4.0.0/spring-boot-servlet-4.0.0.pom",
+  "sha256": "523ae0632e436a04cde37ab13267e7576331817fc988bc31be0717dd3f39c78a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-jackson-test/4.0.0/spring-boot-starter-jackson-test-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-jackson-test/4.0.0/spring-boot-starter-jackson-test-4.0.0.pom",
+  "sha256": "5f3714e2dcf20eb054aee96d77b9e600d7bd435ec11f9ba48f85348279ec1855"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-jackson/4.0.0/spring-boot-starter-jackson-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-jackson/4.0.0/spring-boot-starter-jackson-4.0.0.pom",
+  "sha256": "49215a537aa2395627e770f7f7e0586ae4f5458c7b58217cbab4f3f16a6bb496"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-logging/4.0.0/spring-boot-starter-logging-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-logging/4.0.0/spring-boot-starter-logging-4.0.0.pom",
+  "sha256": "b8cc0b6fd03cc0fe368dca5f8e9b2bdf0eb7685add0619b45ccbe7aa95d49a96"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-test/4.0.0/spring-boot-starter-test-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-test/4.0.0/spring-boot-starter-test-4.0.0.pom",
+  "sha256": "1ab3fa1af6bc67162907a35ac0ee69a92940af5f3516bfed9c880dab8177a591"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-tomcat-runtime/4.0.0/spring-boot-starter-tomcat-runtime-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-tomcat-runtime/4.0.0/spring-boot-starter-tomcat-runtime-4.0.0.pom",
+  "sha256": "6556f88c18748471c65c3e9117f439c44e62eb2cee0d7683dca8d6ce1b35fcc0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-tomcat/4.0.0/spring-boot-starter-tomcat-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-tomcat/4.0.0/spring-boot-starter-tomcat-4.0.0.pom",
+  "sha256": "db1bf30dea2a94ac76b4e416c45b1b95f41976abae61d62c46d16eb823890168"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-webmvc-test/4.0.0/spring-boot-starter-webmvc-test-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-webmvc-test/4.0.0/spring-boot-starter-webmvc-test-4.0.0.pom",
+  "sha256": "beea20ce201977adadcaaea5a896ba249ff27fc0899171f6a33b0896296beba2"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter-webmvc/4.0.0/spring-boot-starter-webmvc-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter-webmvc/4.0.0/spring-boot-starter-webmvc-4.0.0.pom",
+  "sha256": "dbed7d9ee5ba70310b14bafceed1b14fc88c65d01e7a861010b9c559c7cb7ce7"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-starter/4.0.0/spring-boot-starter-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-starter/4.0.0/spring-boot-starter-4.0.0.pom",
+  "sha256": "bb57772cf4589e72b196b6e79cf6139b056c49025c7a8cb86718b827cba09bd9"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-test-autoconfigure/4.0.0/spring-boot-test-autoconfigure-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-test-autoconfigure/4.0.0/spring-boot-test-autoconfigure-4.0.0.pom",
+  "sha256": "e011b975d331c733cf0a6bf9e58df54717d51d6c1818d39e37375375431eda69"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-test/4.0.0/spring-boot-test-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-test/4.0.0/spring-boot-test-4.0.0.pom",
+  "sha256": "cf9d1cfdbb262a66be6e0e7b69878dea14041d3e657286a0228b1795093d49ee"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-tomcat/4.0.0/spring-boot-tomcat-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-tomcat/4.0.0/spring-boot-tomcat-4.0.0.pom",
+  "sha256": "5481238b16619cca10f730faa4f8da821f29d45f982d857abfafc239502cbab1"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-web-server/4.0.0/spring-boot-web-server-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-web-server/4.0.0/spring-boot-web-server-4.0.0.pom",
+  "sha256": "12db6db3fb504d4230fc87d1ba01e57382401fadf20ca6b455b44b3aa68efeb4"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-webmvc-test/4.0.0/spring-boot-webmvc-test-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-webmvc-test/4.0.0/spring-boot-webmvc-test-4.0.0.pom",
+  "sha256": "92009478693536ab8bdf7dc5286e0abdaaef7750a13d8748897e137b2fda0eeb"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot-webmvc/4.0.0/spring-boot-webmvc-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot-webmvc/4.0.0/spring-boot-webmvc-4.0.0.pom",
+  "sha256": "292bd611e0ff0cf90849968b106886486e2eb38c6fb39b5cf9e741d20f42d060"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/boot/spring-boot/4.0.0/spring-boot-4.0.0.pom": {
+  "chemin": "maven/org/springframework/boot/spring-boot/4.0.0/spring-boot-4.0.0.pom",
+  "sha256": "ee151e803736dd4040a2ab554af149d3f616496ca227d9af646d3c0f571dc004"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-aop/7.0.1/spring-aop-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-aop/7.0.1/spring-aop-7.0.1.pom",
+  "sha256": "d7a5fbaf41a023ca1dcc4fc97b8c56ba034c91abff5d9a83536d37a55ad49d5e"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-beans/7.0.1/spring-beans-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-beans/7.0.1/spring-beans-7.0.1.pom",
+  "sha256": "05d2b492a757ab2d86063e48619d45cfee587422e07452c14c47a0ef9535a2c6"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-context/7.0.1/spring-context-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-context/7.0.1/spring-context-7.0.1.pom",
+  "sha256": "96f7eb1c69b588708d91ba0aadda1aa682d140e7f409f3789e7ee15c4ff4e93d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-core/7.0.1/spring-core-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-core/7.0.1/spring-core-7.0.1.pom",
+  "sha256": "5fbc177b0dfc937ed65c5db794048015445cbfbc4365bbed57c7e1290287a902"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-expression/7.0.1/spring-expression-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-expression/7.0.1/spring-expression-7.0.1.pom",
+  "sha256": "75f8213060597fc35b6efdceecc866f8b1790ba38b460608ed7300f7008220d0"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-test/7.0.1/spring-test-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-test/7.0.1/spring-test-7.0.1.pom",
+  "sha256": "f625390374be2a37c84c1836a97fe2f607c1a1b069eadb49630aef4faf70076c"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-web/7.0.1/spring-web-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-web/7.0.1/spring-web-7.0.1.pom",
+  "sha256": "41c8eb3a39264635029eaf3792668a4cc603e8dc63fb4ae0f136f839cc9fe1f8"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/springframework/spring-webmvc/7.0.1/spring-webmvc-7.0.1.pom": {
+  "chemin": "maven/org/springframework/spring-webmvc/7.0.1/spring-webmvc-7.0.1.pom",
+  "sha256": "2baf3510b10f5e29399d6aa288db3563337551ed7943edabc93a2e33a723aea5"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/tomlj/tomlj/1.0.0/tomlj-1.0.0.pom": {
+  "chemin": "maven/org/tomlj/tomlj/1.0.0/tomlj-1.0.0.pom",
+  "sha256": "ad8192007f73450c51c880305f14dd22ac551449b721b585fc51231422cb0913"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/tukaani/xz/1.9/xz-1.9.pom": {
+  "chemin": "maven/org/tukaani/xz/1.9/xz-1.9.pom",
+  "sha256": "093be1b03331bce2932d6825c37e98272d7621e6a9e9fb93289a002518b8dd5a"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/vafer/jdependency/2.10/jdependency-2.10.pom": {
+  "chemin": "maven/org/vafer/jdependency/2.10/jdependency-2.10.pom",
+  "sha256": "ab53f259ab5f6483d3dbb0235469e078d4a22cfd890771ab04f87db3a5b46067"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.pom": {
+  "chemin": "maven/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.pom",
+  "sha256": "40c5517103cf152f087a3b6dcaaa530ece61f03d7f294491ff882d936bad065f"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/org/yaml/snakeyaml/2.5/snakeyaml-2.5.pom": {
+  "chemin": "maven/org/yaml/snakeyaml/2.5/snakeyaml-2.5.pom",
+  "sha256": "ba01ae7a744cb52fe8ecf3b023cbc32e0ccc8c6beef9f26de77a47808239447d"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/oro/oro/2.0.8/oro-2.0.8.pom": {
+  "chemin": "maven/oro/oro/2.0.8/oro-2.0.8.pom",
+  "sha256": "9aa9dfeb2e85e1d5e7932c87140697cecc2b0fadd933d679fd420a2e43831a82"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/tools/jackson/core/jackson-core/3.0.2/jackson-core-3.0.2.pom": {
+  "chemin": "maven/tools/jackson/core/jackson-core/3.0.2/jackson-core-3.0.2.pom",
+  "sha256": "3343e862983126c52ad4b195855fdf2989707001534561d1e5c1f70dbacce523"
+ },
+ "https://maven-central.storage-download.googleapis.com/maven2/tools/jackson/core/jackson-databind/3.0.2/jackson-databind-3.0.2.pom": {
+  "chemin": "maven/tools/jackson/core/jackson-databind/3.0.2/jackson-databind-3.0.2.pom",
+  "sha256": "324ea1965ad24f23d053fce4409d2505ac59724246729d502e972de9fd1fc48c"
+ }
+}

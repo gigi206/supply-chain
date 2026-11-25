@@ -1,0 +1,13 @@
+2026-11-25T21:30:32Z
+2026-11-25T21:30:32Z
+php-phpunit|fermeture|25 fichiers|1 refus [('pkg:composer/sebastian/environment@9.3.3?vcs_url=git%2Bhttps://github.com/sebastianbergmann/environment.git%40d4dd10267a11055066a2a78ae04583d8ddd4f595', "git fetch : fatal: unable to access 'https://github.com/sebastianbergmann/enviro")]
+Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/hors_reseau_images.py", line 483, in <module>
+    {"php": php, "java": java, "uv": uv, "yarn": yarn, "pnpm": pnpm, "ruby": ruby, "meson": meson}[sys.argv[1]](sys.argv[2] if len(sys.argv) > 2 else "")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/hors_reseau_images.py", line 158, in php
+    gros = max(adr, key=lambda n: sum(len(x) for x in ts[adr[n][1]].values()))
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/hors_reseau_images.py", line 158, in <lambda>
+    gros = max(adr, key=lambda n: sum(len(x) for x in ts[adr[n][1]].values()))
+                                                      ~~^^^^^^^^^^^
+KeyError: 'd4dd10267a11055066a2a78ae04583d8ddd4f595'

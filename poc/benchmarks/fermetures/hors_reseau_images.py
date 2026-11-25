@@ -191,24 +191,61 @@ def php(motif):
 
 # --- Java ---
 
+def poms(base, fs):
+    """Le verrou de maven-lockfile n'a pas le .pom de chaque jar (Hermeto les télécharge sans empreinte). Complément au premier relevé :
+    {adresse: sha256}, écrit à part ; les fichiers vont à côté des jars."""
+    f = base / "poms.json"
+    d = base / "poms"
+    if not f.exists():
+        import concurrent.futures
+        a = {x["chemin"] for x in fs}
+        voulus = {}
+        for x in fs:
+            if x["chemin"].endswith(".jar"):
+                g = x["chemin"].split("/")
+                nom = f"{g[-3]}-{g[-2]}.pom"
+                rel = "/".join([*g[:-1], nom])
+                if rel not in a:
+                    voulus[rel] = x["url"].rsplit("/", 1)[0] + "/" + nom
+
+        def un(i):
+            try:
+                return i[0], i[1], F.get(i[1])
+            except Exception as e:
+                return i[0], i[1], None
+        r = {}
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            for rel, u, b in pool.map(un, sorted(voulus.items())):
+                if b is not None:
+                    (d / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (d / rel).write_bytes(b)
+                    r[u] = {"chemin": rel, "sha256": hashlib.sha256(b).hexdigest()}
+        f.write_text(json.dumps(r, indent=1, sort_keys=True))
+        print(f"{base.name}|complément : {len(r)} .pom relevés sur {len(voulus)} voulus, aucun n'a d'empreinte dans le verrou", flush=True)
+    return json.loads(f.read_text())
+
+
 def java(motif):
-    for nom, src, opts in (("e2e", ("maven", "maven_e2e"), ""), ("maven-lockfile", ("chains-project/maven-lockfile", "7cac3db05cd8861984af463613976297d08ac240"), "-DskipTests")):
+    for nom, src, opts in (("e2e", ("maven", "maven_e2e"), "-Dmaven.test.skip=true"), ("maven-lockfile", ("chains-project/maven-lockfile", "7cac3db05cd8861984af463613976297d08ac240"), "-Dmaven.test.skip=true")):
         if motif not in nom:
             continue
         base = T / ("java-" + nom)
         src0 = R.sources("img/java-" + nom, *src) if "/" in src[0] else corpus.arbre(next(x for x in corpus.scenarios() if x[0] == src[0] and x[1] == src[1])[2], base / "src")
         fs = fermer(base, src0, [{"type": "maven"}])
+        comp = poms(base, fs)
         env = {"HOME": "/t/maison", "MAVEN_CONFIG": "/t/maison/.m2", "MAVEN_OPTS": "-Duser.home=/t/maison"}
         mvn = f"mvn -v | head -1; mvn -o -B -ntp -Dmaven.repo.local=/t/m2 {opts} "
         sommes = ("-Daether.artifactResolver.postProcessor.trustedChecksums=true -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-256 "
                   "-Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true -Daether.trustedChecksumsSource.summaryFile=true -Daether.trustedChecksumsSource.summaryFile.basedir=/t/sommes "
                   "-Daether.trustedChecksumsSource.summaryFile.originAware=false ")
         cible = None
-        for genre in ("saine", "sommes de confiance, saine", "jar changé, sans réglage", "jar changé, sommes de confiance"):
+        for genre in ("verrou seul", "saine", "sommes de confiance, saine", "jar changé, sans réglage", "jar changé, sommes de confiance", "pom changé, sans réglage", "pom changé, sommes de confiance"):
             t, avant = neuf(base, src0)
             shutil.copytree(base / "nous/deps/maven", t / "m2")
+            if genre != "verrou seul":
+                shutil.copytree(base / "poms/maven", t / "m2", dirs_exist_ok=True)
             (t / "sommes").mkdir()
-            (t / "sommes/checksums.sha256").write_text("".join(f"{f['sha256']}  {f['chemin'].removeprefix('maven/')}\n" for f in fs))
+            (t / "sommes/checksums.sha256").write_text("".join(f"{x['sha256']}  {x['chemin'].removeprefix('maven/')}\n" for x in [*fs, *comp.values()]))
             quoi = ""
             if genre.startswith("jar changé"):
                 if not cible:
@@ -216,6 +253,12 @@ def java(motif):
                 with zipfile.ZipFile(t / "m2" / cible, "a") as z:
                     z.writestr("ALTERE.txt", "altere")
                 quoi = f" ({pathlib.Path(cible).name})"
+            elif genre.startswith("pom changé"):
+                if not cible:
+                    break
+                q = t / "m2" / (cible.rsplit("/", 1)[0] + "/" + "-".join(cible.split("/")[-3:-1]) + ".pom")
+                q.write_bytes(q.read_bytes() + b"\n<!-- altere -->\n")
+                quoi = f" ({q.name})"
             code, s = K.lancer("maven", t, mvn + (sommes if "sommes" in genre else "") + "package", env)
             jars = sorted((t / "src").rglob("target/*.jar"), key=lambda p: -p.stat().st_size)
             plus = f"{len(jars)} jar, plus gros {jars[0].stat().st_size if jars else 0}"
@@ -380,7 +423,7 @@ def outils():
 def meson(motif):
     d, ninja, v = outils()
     print("outils|", v)
-    for nom, depot, commit, opts in (("sqlitecpp", "SRombauts/SQLiteCpp", "7302cd30b853e2d3d4f2ae1456b01180d068681e", "-DSQLITECPP_BUILD_TESTS=true"), ("cli11", "CLIUtils/CLI11", "e0081476ab5ce61a4efc2d8e7f3196a9cb3f137f", "-Dtests=true")):
+    for nom, depot, commit, opts in (("sqlitecpp", "SRombauts/SQLiteCpp", "7302cd30b853e2d3d4f2ae1456b01180d068681e", "-DSQLITECPP_BUILD_TESTS=true"), ("cli11", "CLIUtils/CLI11", "e0081476ab5ce61a4efc2d8e7f3196a9cb3f137f", "-Dtests=enabled")):
         if motif not in nom:
             continue
         base = T / ("meson-" + nom)

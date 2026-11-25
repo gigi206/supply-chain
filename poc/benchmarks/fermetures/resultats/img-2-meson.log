@@ -1,0 +1,8 @@
+2026-11-25T21:32:21Z
+2026-11-25T21:32:21Z
+outils| {'meson': 'meson-1.12.1-py3-none-any.whl sha256:930bc7542cbd9f57…', 'ninja': 'ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl sha256:65a24341b5ac09fc…'}
+meson-cli11 | [('Catch2-2.13.7.zip', 'url', 'github.com', ['sha256']), ('catch2_2.13.7-1_patch.zip', 'url', 'wrapdb.mesonbuild.com', ['sha256'])]
+meson-cli11|fermeture|2 fichiers|0 refus []
+meson-cli11|saine|interfaces lo resolution non|code 0|sources inchangées||[1/2] Compiling C++ object tests/libcatch_main.a.p/main.cpp.o / [2/2] Linking static target tests/libcatch_main.a
+meson-cli11|rien déposé|interfaces lo resolution non|code 30|sources inchangées||self._download(what, cache_path, packagename) / File "/outils/meson/mesonbuild/wrap/wrap.py", line 934, in _download / dhash, tmpfile = self.get_data_with_backoff(srcurl) / newline=newline, encoding=encoding, errors=errors,
+meson-cli11|archive changée (Catch2-2.13.7.zip)|interfaces lo resolution non|code 1|sources inchangées||ERROR: Subproject catch2 is buildable: NO / meson.build:125:13: ERROR: Incorrect hash for source:

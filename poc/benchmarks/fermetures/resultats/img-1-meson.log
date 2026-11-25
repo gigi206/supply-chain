@@ -1,0 +1,11 @@
+2026-11-25T21:30:33Z
+2026-11-25T21:30:33Z
+outils| {'meson': 'meson-1.12.1-py3-none-any.whl sha256:930bc7542cbd9f57…', 'ninja': 'ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl sha256:65a24341b5ac09fc…'}
+meson-sqlitecpp | [('gtest-1.15.0.tar.gz', 'url', 'github.com', ['sha256']), ('gtest_1.15.0-1_patch.zip', 'url', 'wrapdb.mesonbuild.com', ['sha256']), ('sqlite-amalgamation-3530200.zip', 'url', 'www.sqlite.org', ['sha256']), ('sqlite3_3.53.2-1_patch.zip', 'url', 'wrapdb.mesonbuild.com', ['sha256'])]
+meson-sqlitecpp|fermeture|4 fichiers|0 refus []
+meson-sqlitecpp|saine|interfaces lo resolution non|code 0|sources inchangées||[33/34] Linking target column_metadata_consumer / [34/34] Linking target testexe
+meson-sqlitecpp|rien déposé|interfaces lo resolution non|code 30|sources inchangées||self._download(what, cache_path, packagename) / File "/outils/meson/mesonbuild/wrap/wrap.py", line 934, in _download / dhash, tmpfile = self.get_data_with_backoff(srcurl) / newline=newline, encoding=encoding, errors=errors,
+meson-sqlitecpp|archive changée (sqlite-amalgamation-3530200.zip)|interfaces lo resolution non|code 1|sources inchangées||ERROR: Subproject sqlite3 is buildable: NO / meson.build:35:14: ERROR: Incorrect hash for source:
+meson-cli11 | [('Catch2-2.13.7.zip', 'url', 'github.com', ['sha256']), ('catch2_2.13.7-1_patch.zip', 'url', 'wrapdb.mesonbuild.com', ['sha256'])]
+meson-cli11|fermeture|2 fichiers|0 refus []
+meson-cli11|saine|interfaces lo resolution non|code 1|sources inchangées||meson.build:1:0: ERROR: Value "true" (of type "string") for option "tests" is not one of the choices. Possible choices are (as string): "enabled", "disabled", "auto".
