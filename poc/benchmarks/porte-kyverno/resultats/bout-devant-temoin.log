@@ -1,0 +1,21 @@
+# 2026-11-25T06:42:47Z ; 21 cas, enveloppe 44f86f47435a22f1
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject:retire|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject:texte|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject:objet|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0:retire|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0:texte|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0:objet|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|devant:subject/0/name:retire|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0/name:objet|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0/digest:retire|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0/digest:texte|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0/digest/sha256:texte|ec [] (1 att, 1 sig)|ici []|oracle ['slsa_build_scripted_build.subject_build_task_matches']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|devant:subject/0/digest/sha256:objet|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/1||
+PANNE-ADMIS|ORACLE-EGAL|devant:predicateType:retire|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 1/0|cosign verify-attestation, type "" : Error: converting to consumable policy validation: missing predicate type|
+PERMISSIF|ORACLE-PERMISSIF|devant:predicateType:objet|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|devant:predicate:retire|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+PANNE-ADMIS|ORACLE-PLUS-STRICT|devant:predicate:texte|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 1/0|cosign verify-attestation, type "" : Error: converting to consumable policy validation: missing predicate type|
+FORME-REFUS|ORACLE-AUTRES-CODES|devant:predicate:objet|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+BILAN|FORME-REFUS 3|IDENTIQUE 15|PANNE-ADMIS 2|PERMISSIF 1
+BILAN|ORACLE-AUTRES-CODES 3|ORACLE-EGAL 5|ORACLE-PERMISSIF 1|ORACLE-PLUS-STRICT 12
+BILAN|signatures pour l'horodatage : différentes 4|panne 2|égales 15
