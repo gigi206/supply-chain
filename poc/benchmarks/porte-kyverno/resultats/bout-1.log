@@ -1,0 +1,2 @@
+# 2026-11-25T03:26:26Z ; 408 cas, enveloppe 7ab0978b13f5aac6
+AUTRES-CODES|ORACLE-AUTRES-CODES|aucun_enonce|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|horodatage 0/0||

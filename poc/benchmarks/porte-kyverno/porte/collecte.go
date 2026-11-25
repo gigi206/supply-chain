@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/base64"
@@ -86,36 +87,54 @@ func (c *Collecte) lancer(ctx context.Context, sous, ref string, opts ...string)
 	return s.Bytes(), e.String(), err == nil, nil
 }
 
-// sansBundle : aucun referrer au format bundle. Mêlé aux attestations classiques, il les cache à cosign (sonde K6, K6 bis).
-func (c *Collecte) sansBundle(ctx context.Context, ref string) error {
+// lire : une ressource du registre, en lecture anonyme.
+func (c *Collecte) lire(ctx context.Context, ref, chemin string, accepte ...string) (int, []byte, http.Header, error) {
 	depot, digest, _ := strings.Cut(ref, "@")
 	hote, nom, ok := strings.Cut(depot, "/")
 	if !ok || !reDepot.MatchString(depot) || !reDigest.MatchString(digest) {
-		return fmt.Errorf("référence illisible : %.120q", ref)
+		return 0, nil, nil, fmt.Errorf("référence illisible : %.120q", ref)
 	}
-	lire := func(chemin, accepte string) (int, []byte, http.Header, error) {
-		r, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://"+hote+"/v2/"+nom+chemin, nil)
-		if err != nil {
-			return 0, nil, nil, err
-		}
-		r.Header.Set("Accept", accepte)
-		x, err := c.client.Do(r)
-		if err != nil {
-			return 0, nil, nil, err
-		}
-		defer x.Body.Close()
-		b, err := io.ReadAll(io.LimitReader(x.Body, 4<<20))
-		return x.StatusCode, b, x.Header, err
+	r, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://"+hote+"/v2/"+nom+"/"+chemin, nil)
+	if err != nil {
+		return 0, nil, nil, err
 	}
+	r.Header.Set("Accept", strings.Join(accepte, ", "))
+	x, err := c.client.Do(r)
+	if err != nil {
+		return 0, nil, nil, err
+	}
+	defer x.Body.Close()
+	b, err := io.ReadAll(io.LimitReader(x.Body, 4<<20))
+	return x.StatusCode, b, x.Header, err
+}
+
+// accessible : l'image jugée est dans le registre, et c'est bien elle. cosign se contente des attestations d'une image absente ; ec non
+// (builtin.image.accessible).
+func (c *Collecte) accessible(ctx context.Context, ref string) error {
+	_, digest, _ := strings.Cut(ref, "@")
+	code, b, _, err := c.lire(ctx, ref, "manifests/"+digest, "application/vnd.oci.image.manifest.v1+json", "application/vnd.oci.image.index.v1+json",
+		"application/vnd.docker.distribution.manifest.v2+json", "application/vnd.docker.distribution.manifest.list.v2+json")
+	if err != nil {
+		return fmt.Errorf("image : %w", err)
+	}
+	if code != http.StatusOK || fmt.Sprintf("sha256:%x", sha256.Sum256(b)) != digest {
+		return fmt.Errorf("image absente du registre, ou d'un autre digest (code %d)", code)
+	}
+	return nil
+}
+
+// sansBundle : aucun referrer au format bundle. Mêlé aux attestations classiques, il les cache à cosign (sonde K6, K6 bis).
+func (c *Collecte) sansBundle(ctx context.Context, ref string) error {
+	_, digest, _ := strings.Cut(ref, "@")
 	const index = "application/vnd.oci.image.index.v1+json"
-	code, b, h, err := lire("/referrers/"+digest, index)
+	code, b, h, err := c.lire(ctx, ref, "referrers/"+digest, index)
 	if err != nil {
 		return fmt.Errorf("referrers : %w", err)
 	}
 	switch code {
 	case http.StatusOK:
 	case http.StatusNotFound: // sans l'API, cosign lit l'étiquette de repli : elle doit manquer aussi
-		if code, _, _, err := lire("/manifests/"+strings.Replace(digest, ":", "-", 1), index); err != nil || code != http.StatusNotFound {
+		if code, _, _, err := c.lire(ctx, ref, "manifests/"+strings.Replace(digest, ":", "-", 1), index); err != nil || code != http.StatusNotFound {
 			return fmt.Errorf("referrers : étiquette de repli, code %d %v", code, err)
 		}
 		return nil
@@ -268,8 +287,10 @@ func (c *Collecte) collecter(ctx context.Context, image string, source map[strin
 			notes = append(notes, quoi+" : "+s)
 		}
 	}
-	if err := c.sansBundle(ctx, image); err != nil {
-		return nil, nil, nil, err
+	for _, f := range []func(context.Context, string) error{c.accessible, c.sansBundle} {
+		if err := f(ctx, image); err != nil {
+			return nil, nil, nil, err
+		}
 	}
 	s, n, err := c.signatures(ctx, image)
 	if err != nil {

@@ -22,9 +22,9 @@ BRIQUE = ICI.parents[1] / "bricks/08-trust-plane/politique/porte"
 
 
 class Banc:
-    def __init__(self):
+    def __init__(self, dossier="travail-bout"):
         self.o = z.outils()
-        self.z = z.Zone(C / "travail-bout", self.o["zot"])
+        self.z = z.Zone(C / dossier, self.o["zot"])
         d = self.z.d
         for x in ("home", "tmp", "regles", "donnees"):
             (d / x).mkdir()

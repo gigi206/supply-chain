@@ -1,0 +1,11 @@
+# 2026-11-25T03:29:05Z bundles
+B0 témoin : .att bonne|IDENTIQUE|ec admis (1 att, 1 sig)|ici admis [] |signatures 1/1 égales
+B0 témoin : .att mauvaise récente et bonne ancienne|IDENTIQUE|ec refus ['trusted_task.trusted'] (2 att, 1 sig)|ici refus ['trusted_task.trusted'] |signatures 2/2 égales
+B1 .att bonne, bundle de la clé, bonne aussi|PANNE-REFUS|ec refus ['porte.image_signature'] (1 att, 0 sig)|ici panne [] bundle sha256:0a502a617e04 à côté des attestations : il les cacherait|signatures 1/0 différentes
+B2 .att mauvaise récente et bonne ancienne, bundle de la clé : bonne ancienne|PANNE-REFUS|ec refus ['porte.image_signature'] (1 att, 0 sig)|ici panne [] bundle sha256:6fa14cf93491 à côté des attestations : il les cacherait|signatures 1/0 différentes
+B3 comme B2, sans .sig|PANNE-REFUS|ec refus ['porte.image_signature'] (1 att, 0 sig)|ici panne [] bundle sha256:72cd4661074e à côté des attestations : il les cacherait|signatures 1/0 différentes
+B4 .att bonne, bundle d'une autre clé|PANNE-REFUS|ec refus ['builtin.attestation.signature_check', 'builtin.image.signature_check'] (0 att, 0 sig)|ici panne [] bundle sha256:76f9d8b4da9a à côté des attestations : il les cacherait|signatures 0/0 égales
+B5 .att bonne, fermeture avec un bundle de la clé|PANNE-ADMIS|ec admis (1 att, 1 sig)|ici panne [] sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:71beb9b3ca4b27c8c8a5d280714380420b8941ba77e701745522030b14 : bundle sha256:caecb0c8bc7c à côté des attestati|signatures 1/0 différentes
+B6 .att bonne, bundle de la clé d'un autre type|PANNE-REFUS|ec refus ['attestation_type.pipelinerun_attestation_found', 'porte.image_signature', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference'] (1 att, 0 sig)|ici panne [] bundle sha256:adcd5dc99a40 à côté des attestations : il les cacherait|signatures 1/0 différentes
+B7 bundle de la clé seul, .sig|PANNE-REFUS|ec refus ['porte.image_signature'] (1 att, 0 sig)|ici panne [] bundle sha256:504b0c68a686 à côté des attestations : il les cacherait|signatures 1/0 différentes
+B8 .att bonne, referrer d'un autre genre|IDENTIQUE|ec admis (1 att, 1 sig)|ici admis [] |signatures 1/1 égales
