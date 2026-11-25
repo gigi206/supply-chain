@@ -21,6 +21,7 @@ import (
 const usage = `porte juger -kyverno bin -politiques dir -image dépôt@digest -cosign bin -cle f.pub -ca f.crt [-url u -revision r] [-reglages f.json]
 porte juger -kyverno bin -politiques dir -entree f.json -image dépôt@digest [-heure RFC3339] [-reglages f.json]
 porte juger -kyverno bin -politiques dir -brut f.json [-reglages f.json]
+porte juger -kyverno bin -politiques dir -image dépôt@digest -scan f.json [-reglages f.json]      f.json : {digest, statements}, de scan-verifier.sh
   écrit le verdict en JSON ; code 0 : admis, 1 : refus, 3 : panne (refus aussi)
   -a-conclure f.json : l'écrit aussi là, et rend 0 sur un refus (les autres contrôles du Job tournent) ; à conclure ensuite
 porte conclure -verdict f.json -image ref          code 0 si ce verdict admet cette image, 1 sinon, 3 s'il est illisible
@@ -29,7 +30,7 @@ porte reglages -politiques dir -reglages f.json    contrôle d'un fichier de ré
 `
 
 type Options struct {
-	Kyverno, Politiques, Entree, Image, Heure, Reglages, Brut, Cosign, Cle, CA, URL, Revision, AConclure, Verdict string
+	Kyverno, Politiques, Entree, Image, Heure, Reglages, Brut, Cosign, Cle, CA, URL, Revision, AConclure, Verdict, Scan string
 }
 
 func main() {
@@ -40,7 +41,7 @@ func main() {
 	var o Options
 	fs := flag.NewFlagSet(os.Args[1], flag.ContinueOnError)
 	for n, v := range map[string]*string{"kyverno": &o.Kyverno, "politiques": &o.Politiques, "entree": &o.Entree, "image": &o.Image, "heure": &o.Heure, "reglages": &o.Reglages, "brut": &o.Brut,
-		"a-conclure": &o.AConclure, "verdict": &o.Verdict, "cosign": &o.Cosign, "cle": &o.Cle, "ca": &o.CA, "url": &o.URL, "revision": &o.Revision} {
+		"a-conclure": &o.AConclure, "scan": &o.Scan, "verdict": &o.Verdict, "cosign": &o.Cosign, "cle": &o.Cle, "ca": &o.CA, "url": &o.URL, "revision": &o.Revision} {
 		fs.StringVar(v, n, "", "")
 	}
 	if fs.Parse(os.Args[2:]) != nil || fs.NArg() > 0 {
@@ -152,13 +153,9 @@ func references(brut string) ([]string, error) {
 	return r.References()
 }
 
-// entreeDe : le fichier d'entrée de Kyverno, d'après l'une des trois sources. Une seule horloge : celle du jugement.
+// entreeDe : le fichier d'entrée de Kyverno, d'après l'une des quatre sources. Une seule horloge : celle du jugement.
 func (o *Options) entreeDe(dossier string, v *Verdict) (fichier string, err error) {
-	ecrire := func(r *Brut) (string, error) {
-		e, err := r.construire()
-		if err != nil {
-			return "", err
-		}
+	deposerEntree := func(e any) (string, error) {
 		b, err := json.Marshal(e)
 		if err != nil {
 			return "", err
@@ -166,9 +163,16 @@ func (o *Options) entreeDe(dossier string, v *Verdict) (fichier string, err erro
 		f := filepath.Join(dossier, "entree.json")
 		return f, os.WriteFile(f, b, 0o600)
 	}
+	ecrire := func(r *Brut) (string, error) {
+		e, err := r.construire()
+		if err != nil {
+			return "", err
+		}
+		return deposerEntree(e)
+	}
 	switch {
 	case o.Cosign+o.Cle+o.CA != "":
-		if o.Cosign == "" || o.Cle == "" || o.CA == "" || o.Entree+o.Brut+o.Heure != "" {
+		if o.Cosign == "" || o.Cle == "" || o.CA == "" || o.Entree+o.Brut+o.Scan+o.Heure != "" {
 			return "", errors.New("-cosign, -cle et -ca vont ensemble, et fixent l'entrée et l'heure")
 		}
 		c, err := nouvelleCollecte(o.Cosign, o.Cle, o.CA, dossier)
@@ -187,7 +191,7 @@ func (o *Options) entreeDe(dossier string, v *Verdict) (fichier string, err erro
 		v.Attestations, v.Alertes = vues, append(v.Alertes, notes...)
 		return ecrire(r)
 	case o.Brut != "":
-		if o.Entree+o.Image+o.Heure+o.URL+o.Revision != "" {
+		if o.Entree+o.Scan+o.Image+o.Heure+o.URL+o.Revision != "" {
 			return "", errors.New("-brut fixe l'entrée, l'image, la source et l'heure")
 		}
 		b, err := os.ReadFile(o.Brut)
@@ -200,6 +204,20 @@ func (o *Options) entreeDe(dossier string, v *Verdict) (fichier string, err erro
 		}
 		o.Image, o.Heure = r.Appelant.Image, r.Horloge
 		return ecrire(r)
+	case o.Scan != "":
+		if o.Entree+o.Heure+o.URL+o.Revision != "" {
+			return "", errors.New("-scan fixe l'entrée et l'heure")
+		}
+		b, err := os.ReadFile(o.Scan)
+		if err != nil {
+			return "", err
+		}
+		o.Heure = v.Heure.Format(time.RFC3339)
+		e, err := lireScan(b, o.Image, o.Heure)
+		if err != nil {
+			return "", err
+		}
+		return deposerEntree(e)
 	}
 	return o.Entree, nil
 }

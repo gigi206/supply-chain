@@ -110,6 +110,56 @@ func lireProvenance(b json.RawMessage, digest string) (provenance, error) {
 	return p, nil
 }
 
+// lireScan : ce que scan-verifier.sh écrit ({digest, statements}), et rien d'autre. Une clé en double est une panne : le scan est jugé
+// sur sa seule lecture, où la dernière valeur effacerait les autres.
+func lireScan(b []byte, image, horloge string) (any, error) {
+	var x any
+	if err := lireUn(b, &x); err != nil {
+		return nil, fmt.Errorf("scan : %w", err)
+	}
+	d := json.NewDecoder(bytes.NewReader(b))
+	if err := sansDoublon(d); err != nil {
+		return nil, fmt.Errorf("scan : %w", err)
+	}
+	m, _ := x.(map[string]any)
+	digest, _ := m["digest"].(string)
+	enonces, ok := m["statements"].([]any)
+	if _, g, _ := strings.Cut(image, "@"); !ok || len(m) != 2 || "sha256:"+digest != g {
+		return nil, errors.New("scan : {digest, statements} attendu, digest de l'image jugée")
+	}
+	return map[string]any{"appelant": map[string]any{"digest": digest}, "horloge": horloge, "statements": enonces}, nil
+}
+
+// sansDoublon : aucune clé en double, dans aucun objet de la valeur que le décodeur va lire (déjà reconnue pour du JSON).
+func sansDoublon(d *json.Decoder) error {
+	t, err := d.Token()
+	if err != nil {
+		return err
+	}
+	g, ok := t.(json.Delim)
+	if !ok {
+		return nil
+	}
+	vues := map[any]bool{}
+	for d.More() {
+		if g == '{' {
+			k, err := d.Token()
+			if err != nil {
+				return err
+			}
+			if vues[k] {
+				return fmt.Errorf("clé en double : %.80q", k)
+			}
+			vues[k] = true
+		}
+		if err := sansDoublon(d); err != nil {
+			return err
+		}
+	}
+	_, err = d.Token()
+	return err
+}
+
 func lireBrut(b []byte) (*Brut, error) {
 	var r Brut
 	d := json.NewDecoder(bytes.NewReader(b))

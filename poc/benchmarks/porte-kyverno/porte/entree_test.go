@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
@@ -193,5 +194,70 @@ func TestJugerBrut(t *testing.T) {
 	}
 	if l, err := references(f); err == nil {
 		t.Errorf("énoncé étranger : %v", l)
+	}
+}
+
+func TestLireScan(t *testing.T) {
+	_, dg, _ := strings.Cut(img, "@sha256:")
+	bon := `{"digest":"` + dg + `","statements":[{"a":{"n":1.50,"l":[1,{"a":2},{"a":3}]}},null]}`
+	e, err := lireScan([]byte(bon), img, "h")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := json.Marshal(e)
+	if s := string(b); s != `{"appelant":{"digest":"`+dg+`"},"horloge":"h","statements":[{"a":{"l":[1,{"a":2},{"a":3}],"n":1.50}},null]}` {
+		t.Errorf("entrée : %s", s)
+	}
+	for _, s := range []string{``, `null`, `[]`, `3`, `{}`, bon + `{}`, bon + ` x`, bon[:len(bon)-3], "\ufeff" + bon,
+		strings.Replace(bon, `"digest"`, `"Digest"`, 1), strings.Replace(bon, dg, "", 1), strings.Replace(bon, dg, strings.Repeat("1", 64), 1), strings.Replace(bon, `"`+dg+`"`, `3`, 1),
+		strings.Replace(bon, `{"digest"`, `{"x":1,"digest"`, 1), strings.Replace(bon, `{"digest"`, `{"digest":"x","digest"`, 1), strings.Replace(bon, `{"a":2}`, `{"a":2,"a":2}`, 1), strings.Replace(bon, `{"a":{`, `{"b":1,"c":2,"b":3,"a":{`, 1),
+		`{"digest":"` + dg + `"}`, `{"digest":"` + dg + `","x":[]}`, `{"digest":"` + dg + `","statements":null}`, `{"digest":"` + dg + `","statements":{"a":{}}}`, `{"statements":[]}`} {
+		if _, err := lireScan([]byte(s), img, "h"); err == nil {
+			t.Errorf("admis : %.200s", s)
+		}
+	}
+	if _, err := lireScan([]byte(`{"digest":"","statements":[]}`), "reg/app", "h"); err == nil {
+		t.Error("image sans digest : admise")
+	}
+}
+
+func TestJugerScan(t *testing.T) {
+	d := t.TempDir()
+	ecrire := func(n, s string, m os.FileMode) string {
+		f := filepath.Join(d, n)
+		if err := os.WriteFile(f, []byte(s), m); err != nil {
+			t.Fatal(err)
+		}
+		return f
+	}
+	ecrire("codes.json", `{"a-un":{"code":"a.un","niveau":"refus"}}`, 0o600)
+	ecrire("a-un.yaml", "x", 0o600)
+	bin := ecrire("faux", "#!/bin/sh\ncat \"$4\" > "+d+"/recu\n"+
+		`echo '{"summary":{"pass":1,"fail":0,"warn":0,"error":0,"skip":0},"results":[{"policy":"a-un","result":"pass","message":"success"}]}'`+"\n", 0o700)
+	_, dg, _ := strings.Cut(img, "@sha256:")
+	f := ecrire("s.json", `{"digest":"`+dg+`","statements":[{"a":1}]}`, 0o600)
+	o := Options{Kyverno: bin, Politiques: d, Image: img, Scan: f}
+	avant := time.Now().UTC().Truncate(time.Second)
+	v := juger(o)
+	if v.Verdict != "admis" || v.Image != img || v.Heure.Before(avant) {
+		t.Fatalf("%+v", v)
+	}
+	if b, _ := os.ReadFile(d + "/recu"); string(b) != `{"appelant":{"digest":"`+dg+`"},"horloge":"`+v.Heure.Format(time.RFC3339)+`","statements":[{"a":1}]}` {
+		t.Errorf("entrée : %s", b)
+	}
+	for nom, x := range map[string]struct {
+		f     func(*Options)
+		motif string
+	}{
+		"avec une entrée": {func(o *Options) { o.Entree = f }, "-scan"}, "avec une heure": {func(o *Options) { o.Heure = "2026-11-24T12:00:00Z" }, "-scan"}, "avec une source": {func(o *Options) { o.URL = "u" }, "-scan"},
+		"avec une révision": {func(o *Options) { o.Revision = "r" }, "-scan"}, "avec une entrée brute": {func(o *Options) { o.Brut, o.Image = f, "" }, "-brut"},
+		"avec cosign": {func(o *Options) { o.Cosign, o.Cle, o.CA = "/bin/true", f, f }, "-cosign"}, "fichier absent": {func(o *Options) { o.Scan = f + "x" }, "no such file"},
+		"autre image": {func(o *Options) { o.Image = strings.Split(img, "@")[0] + "@" + autre }, "scan :"}, "illisible": {func(o *Options) { o.Scan = d + "/a-un.yaml" }, "scan :"},
+	} {
+		y := o
+		x.f(&y)
+		if v := juger(y); v.Verdict != "panne" || !strings.Contains(v.Motif, x.motif) {
+			t.Errorf("%s : %+v", nom, v)
+		}
 	}
 }

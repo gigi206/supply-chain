@@ -433,3 +433,12 @@ Reste pour un vrai pod : ConfigMap (28 politiques et `codes.json` : 513 Ko, plaf
 **I16 tenue** (11:22:29 UTC, journaux [première](resultats/mutations-image-6.log) et [seconde moitié](resultats/mutations-image-7.log)) : 139 vues par le résultat d'une règle sur 142, les 2 gardes équivalentes déjà connues, et **une survivante** : la liste des `builder` acceptés dans une fermeture. Défaut du banc, créé par la correction `URI_BUILDER` : le seul cas (`fermeture_builder`, identifiant `x`) est désormais arrêté par la forme, plus rien n'exerçait la liste. Cas ajouté : `fermeture_builder_adresse` (`https://autre.example/x`). Détail manqué : la garde `URI_BUILDER` est vue par `builder_vide`, pas par le cas prédit ; retirer la garde entière ne prouve donc pas la sévérité du motif. Mutation ajoutée (motif remplacé par « non vide »).
 
 **Prédictions** (avant les passages) : **I17**, la survivante est vue par `fermeture_builder_adresse`, la mutation fine par un cas `lecture_taskrun_uri_*` ; ce cas est `IDENTIQUE` face à l'oracle dans les deux versions et au vrai `ec` (refus par `porte.fermeture_plateforme`) ; rien d'autre ne change de classe (3425 cas). **I18**, mutations Go avec `conclure` et `deposer` : 0 à 4 nouvelles survivantes, les 5 équivalentes inchangées.
+
+## Lecture du scan (prédictions, 25/11/2026, avant l'essai)
+
+Dans le Job en service, `scan-verifier.sh` écrit `{digest, statements}` et `ec validate input` le juge. `porte juger -scan f.json` lit ce même fichier : le Job ne change que ce conteneur. Lecture stricte : une seule valeur JSON, ces deux clés seules, digest de l'image jugée, aucune clé en double à aucune profondeur (sinon panne). [`scan_fichier.py`](scan_fichier.py) donne le même fichier au vrai `ec validate input` (la politique en service, heure du système) et à l'enveloppe : tous les cas de `cas_scan.py`, dates décalées à l'heure du passage, et des fichiers bruts malformés.
+
+- **S1** : 0 `PERMISSIF`. Confiance moyenne (textes que Go lit et qu'`ec`, qui passe par YAML, refuserait : codets isolés, octets invalides, caractère nul, profondeur).
+- **S2** : hors fichiers bruts, mêmes classes qu'à la parité du scan (`IDENTIQUE`, `AUTRES-CODES`, `PLUS-STRICT` sur les dates), aucune panne de l'enveloppe quand `ec` admet.
+- **S3** : clés en double, l'enveloppe est en panne ; `ec` en admet au moins une (dernière valeur).
+- **I18 étendue** : les mutations Go portent aussi sur `-scan` (une vingtaine de plus) ; 0 à 4 nouvelles survivantes.
