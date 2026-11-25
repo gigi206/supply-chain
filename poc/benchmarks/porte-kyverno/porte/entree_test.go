@@ -53,8 +53,15 @@ func TestConstruire(t *testing.T) {
 	if err != nil || fmt.Sprint(l) != "[reg:5000/builds/fermetures/x@"+autre+"]" {
 		t.Errorf("références : %v %v", l, err)
 	}
+	// Deux tâches, une fermeture sans énoncé vérifié, un énoncé sans tâche
+	r, _ = lireBrut([]byte(brutTest(gitTest, fmt.Sprintf(`{"reg/f@%s":[]}`, autre), enonceTest(dg, depTest(`{"t":1}`)+","+depTest(`{"t":2}`)), enonceTest(dg, ""))))
+	e, err = r.construire()
+	b, _ = json.Marshal(e)
+	if err != nil || !strings.Contains(string(b), `"taches":[{"t":1},{"t":2}]`) || !strings.Contains(string(b), `"taches":[]`) || !strings.Contains(string(b), `"fermetures":{"reg/f@`+autre+`":[]}`) {
+		t.Errorf("tâches et fermetures : %s %v", b, err)
+	}
 	// Rien de vérifié : listes vides, jamais null
-	r, _ = lireBrut([]byte(brutTest(`null`, `null`)))
+	r, _ = lireBrut([]byte(strings.Replace(brutTest(`null`, `null`), `["s"]`, "null", 1)))
 	e, err = r.construire()
 	b, _ = json.Marshal(e)
 	if err != nil || strings.Contains(string(b), "null") {
@@ -70,6 +77,10 @@ func TestConstruireRefuse(t *testing.T) {
 		"énoncé nul":                       brutTest(gitTest, `{}`, `null`),
 		"un énoncé bon, un autre étranger": brutTest(gitTest, `{}`, enonceTest(dg, ""), enonceTest(autre, "")),
 		"contenu non base64":               brutTest(gitTest, `{}`, enonceTest(dg, `{"name":"pipelineTask","content":"%%"}`)),
+		"contenu base64 puis autre chose":  brutTest(gitTest, `{}`, enonceTest(dg, `{"name":"pipelineTask","content":"e30=%%"}`)),
+		"contenu vide":                     brutTest(gitTest, `{}`, enonceTest(dg, `{"name":"pipelineTask","content":""}`)),
+		"source à url vide":                brutTest(`{"git":{"url":"","revision":"r"}}`, `{}`),
+		"image à digest court":             strings.ReplaceAll(brutTest(gitTest, `{}`, enonceTest("sha256:aa", "")), dg, "sha256:aa"),
 		"contenu nombre":                   brutTest(gitTest, `{}`, enonceTest(dg, `{"name":"pipelineTask","content":3}`)),
 		"contenu nul":                      brutTest(gitTest, `{}`, enonceTest(dg, `{"name":"pipelineTask","content":null}`)),
 		"contenu non JSON":                 brutTest(gitTest, `{}`, enonceTest(dg, depTest(`x`))),
@@ -108,12 +119,51 @@ func TestConstruireRefuse(t *testing.T) {
 }
 
 func TestReferences(t *testing.T) {
-	for nom, u := range map[string]string{"sans schéma": "reg/f", "avec étiquette": "oci://reg/f:v1", "avec digest": "oci://reg/f@" + autre, "majuscules": "oci://reg/F", "option": "oci://--reg /f", "vide": ""} {
+	for nom, u := range map[string]string{"sans schéma": "reg/f", "avec étiquette": "oci://reg/f:v1", "avec digest": "oci://reg/f@" + autre, "majuscules": "oci://reg/F", "option": "oci://--reg /f", "vide": "", "autre chose devant": "docker+oci://reg/f"} {
 		tr := fmt.Sprintf(`{"status":{"results":[{"value":{"uri":%q,"digest":%q}}]}}`, u, autre)
 		r, _ := lireBrut([]byte(brutTest(gitTest, `{}`, enonceTest(dg, depTest(tr)))))
 		if l, err := r.References(); err != nil || len(l) != 0 {
 			t.Errorf("%s : %v %v", nom, l, err)
 		}
+	}
+	for _, g := range []string{"sha256:aa", "", autre + "x"} {
+		tr := fmt.Sprintf(`{"status":{"results":[{"value":{"uri":"oci://reg/f","digest":%q}}]}}`, g)
+		r, _ := lireBrut([]byte(brutTest(gitTest, `{}`, enonceTest(dg, depTest(tr)))))
+		if l, err := r.References(); err != nil || len(l) != 0 {
+			t.Errorf("digest %q : %v %v", g, l, err)
+		}
+	}
+}
+
+// Faux Kyverno : ce qu'il reçoit (arguments, environnement, entrée) et ce que l'enveloppe fait de son rapport.
+func TestJugerBout(t *testing.T) {
+	d := t.TempDir()
+	ecrire := func(n, s string, m os.FileMode) string {
+		f := filepath.Join(d, n)
+		if err := os.WriteFile(f, []byte(s), m); err != nil {
+			t.Fatal(err)
+		}
+		return f
+	}
+	ecrire("codes.json", `{"a-un":{"code":"a.un","niveau":"refus"}}`, 0o600)
+	ecrire("a-un.yaml", "x", 0o600)
+	bin := ecrire("faux", "#!/bin/sh\necho \"$@\" > "+d+"/args\nenv > "+d+"/env\ncat \"$4\" > "+d+"/recu\n"+
+		`echo '{"summary":{"pass":1,"fail":0,"warn":0,"error":0,"skip":0},"results":[{"policy":"a-un","result":"pass","message":"success"}]}'`+"\n", 0o700)
+	f := ecrire("b.json", brutTest(gitTest, `{}`, enonceTest(dg, depTest(`{}`))), 0o600)
+	t.Setenv("PORTE_ESSAI", "ne doit pas passer")
+	v := juger(bin, d, "", "", "", "", f)
+	if v.Verdict != "admis" || v.Image != img || v.Heure.Format("2006-01-02T15:04:05Z") != "2026-11-24T12:00:00Z" || fmt.Sprint(v.Succes) != "[a.un]" {
+		t.Fatalf("%+v", v)
+	}
+	lu := func(n string) string { b, _ := os.ReadFile(filepath.Join(d, n)); return string(b) }
+	if a := strings.Fields(lu("args")); len(a) != 7 || a[0] != "apply" || a[1] != filepath.Join(d, "a-un.yaml") || a[2] != "--json" || strings.Join(a[4:], " ") != "--policy-report --output-format json" {
+		t.Errorf("arguments : %v", a)
+	}
+	if strings.Contains(lu("env"), "PORTE_ESSAI") || !strings.Contains(lu("env"), "KUBECONFIG=/dev/null") {
+		t.Errorf("environnement : %s", lu("env"))
+	}
+	if !strings.Contains(lu("recu"), `"taches":[{}]`) || !strings.Contains(lu("recu"), `"horloge":"2026-11-24T12:00:00Z"`) {
+		t.Errorf("entrée : %s", lu("recu"))
 	}
 }
 

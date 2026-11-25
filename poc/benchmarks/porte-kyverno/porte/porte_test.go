@@ -12,8 +12,8 @@ import (
 
 var (
 	regles = []Regle{
-		{"a.un", []string{"col"}, "refus", false}, {"a.deux", []string{"col"}, "refus", false}, {"b.trois", nil, "refus", false},
-		{"b.garde", nil, "refus", true}, {"b.info", nil, "avertissement", false},
+		{"a.un", []string{"col"}, "refus", false, ""}, {"a.deux", []string{"col"}, "refus", false, ""}, {"b.trois", nil, "refus", false, "b.garde"},
+		{"b.garde", nil, "refus", true, ""}, {"b.info", nil, "avertissement", false, ""},
 	}
 	t0    = time.Date(2026, 11, 24, 12, 0, 0, 0, time.UTC)
 	dg    = "sha256:" + strings.Repeat("a", 64)
@@ -210,6 +210,21 @@ func TestClasser(t *testing.T) {
 			t.Errorf("rien de jugé : %s", v.Verdict)
 		}
 	}
+	// Préalable refusé : ce qui en dépend n'est ni réussi ni en violation ; un préalable écarté laisserait tout passer, donc panne.
+	v := (&Reglages{}).Classer(regles, map[string][]string{"b.garde": {"x"}}, img, t0)
+	if v.Verdict != "refus" || fmt.Sprint(v.Succes) != "[a.un a.deux b.info]" || fmt.Sprint(v.NonJugees) != "[b.trois]" {
+		t.Error("préalable refusé :", v)
+	}
+	if v := (&Reglages{}).Classer(regles, map[string][]string{}, img, t0); v.Verdict != "admis" || len(v.NonJugees) != 0 || len(v.Succes) != 5 {
+		t.Error("préalable respecté :", v)
+	}
+	if v := (&Reglages{}).Classer(regles, map[string][]string{"b.garde": {"x"}, "b.trois": {"y"}}, img, t0); len(v.NonJugees) != 0 || len(v.Violations) != 2 {
+		t.Error("préalable refusé et règle refusée :", v)
+	}
+	libres := []Regle{{"p.un", nil, "refus", false, ""}, {"q.deux", nil, "refus", false, "p.un"}, {"r.trois", nil, "refus", false, ""}}
+	if v := (&Reglages{Exclure: []Choix{{"p.un", "m"}}}).Classer(libres, map[string][]string{"p.un": {"x"}}, img, t0); v.Verdict != "panne" {
+		t.Error("préalable écarté :", v)
+	}
 	// Un jugement sans violation, avec seulement des avertissements, est admis.
 	if v := (&Reglages{}).Classer(regles, map[string][]string{"b.info": {"-"}}, img, t0); v.Verdict != "admis" || len(v.Avertissements) != 1 {
 		t.Error("avertissement seul :", v)
@@ -268,4 +283,18 @@ func TestLireCodes(t *testing.T) {
 	essai("champ inconnu", false)
 	ecrire("codes.json", `{"a-un":{"code":"sanspoint","niveau":"refus"}}`)
 	essai("code sans paquet", false)
+	ecrire("b-un.yaml", "x")
+	deux := func(p, b string) {
+		ecrire("codes.json", `{"a-un":{"code":"a.un","niveau":"refus","intouchable":true,"prealable":"`+p+`"},"b-un":{"code":"b.un",`+b+`}}`)
+	}
+	deux("b.un", `"niveau":"refus","intouchable":true`)
+	essai("préalable intouchable", true)
+	deux("b.un", `"niveau":"refus"`)
+	essai("préalable qui peut être écarté", false)
+	deux("b.un", `"niveau":"avertissement","intouchable":true`)
+	essai("préalable qui ne refuse pas", false)
+	deux("b.zut", `"niveau":"refus","intouchable":true`)
+	essai("préalable inconnu", false)
+	deux("b.un", `"niveau":"refus","intouchable":true,"prealable":"a.un"`)
+	essai("préalables en boucle", false)
 }

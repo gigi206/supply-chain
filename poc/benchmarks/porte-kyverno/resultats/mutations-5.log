@@ -1,0 +1,4 @@
+# 2026-11-25T02:56:58Z
+témoin enveloppe, copie non modifiée : passe 
+SURVIT porte/entree.go : 'if err := lireUn(b, &p.Enonce); err != nil {' -> 'if err := lireUn(b, &p.Enonce); err != nil && false {'
+BILAN enveloppe : 98 vues sur 99, 0 nulles

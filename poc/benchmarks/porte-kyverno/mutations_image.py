@@ -1,6 +1,6 @@
 """Mutations des règles d'image : chaque garde retirée doit changer le verdict d'au moins un cas, par rapport aux règles non modifiées (dont
 les verdicts sont figés par la parité). Seules les politiques dont le texte change sont rejouées. Témoin : sans mutation, aucun changement.
-Local. Usage : unshare -rn /usr/bin/python3 -I mutations_image.py <cache>"""
+Local. Usage : unshare -rn /usr/bin/python3 -I mutations_image.py <cache> [journal dont seules les survivantes sont rejouées]"""
 import concurrent.futures, importlib.util, json, pathlib, shutil, subprocess, sys
 
 ICI, C, V = pathlib.Path(__file__).resolve().parent, pathlib.Path(sys.argv[1]), "1.20.0"
@@ -26,6 +26,7 @@ MUT = [
     ("{a(RD + '.builder', 'id', 'string')} && ", ""), ("{descripteurs(RD + '.builder', 'builderDependencies')} && ", ""), (" && {si_a(RD + '.builder', 'version', 'map')}", ""), (" && {si_a(RD + '.metadata', 'invocationId', 'string')}", ""),
     ("{ou(RD + '.metadata', 'invocationId', chr(39) + '-' + chr(39))} != ''", "true"), ("{date(RD + '.metadata.startedOn')}", "true"), ("{date(RD + '.metadata.finishedOn')}", "true"),
     (" && !format.datetime().validate({x}).hasValue()", ""), ("[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?Z$"), ("&& {d}[k].matches('^[a-f0-9]+$')", ""), ("k in {cel(ALGOS)} && ", ""),
+    (" && {RD}.builder.id != ''", ""),
     # Candidats et sélection
     (" && !has({BD}.externalParameters.runSpec.pipelineRef)", ""), (" && !has({BD}.externalParameters.runSpec.pipelineSpec)", ""), ("cel.bind(e, p.enonce, {BD}.buildType == '{TEKTON}' && ", "cel.bind(e, p.enonce, "),
     ("{BD}.buildType == '{TEKTON}' && {a(BD + '.externalParameters', 'runSpec', 'map')}\"", "{BD}.buildType == '{TEKTON}'\""), ("e.predicate.all(k, k in ['buildDefinition', 'runDetails'])", "true"), ("e.subject.all(s, size(s.digest) == 1)", "true"),
@@ -71,29 +72,9 @@ def une(politiques, f):
     p = subprocess.run([str(C / f"bin/kyverno-{V}"), "apply", *politiques, "--json", str(f), "--policy-report", "--output-format", "json"], capture_output=True, text=True, timeout=240,
                        env={"PATH": "/usr/bin:/bin", "HOME": str(M), "KUBECONFIG": "/dev/null"})
     try:
-        return {x["policy"]: x["result"] for x in json.loads(p.stdout)["results"]}
+        return {x["policy"]: (x["result"], x["message"] if x["result"] == "fail" else "") for x in json.loads(p.stdout)["results"]}
     except (ValueError, KeyError):
-        return {"illisible": "?"}
-
-
-def preparer(c):
-    """Entrée de Kyverno, comme l'enveloppe la construit ; None si elle aurait refusé (contenu illisible, sujet absent)."""
-    import base64
-
-    def prov(e, d):
-        if not any(isinstance(s, dict) and isinstance(s.get("digest"), dict) and s["digest"].get("sha256") == d for s in (e.get("subject") if isinstance(e, dict) and isinstance(e.get("subject"), list) else [])):
-            raise ValueError
-        b = e.get("predicate")
-        b = b.get("buildDefinition") if isinstance(b, dict) else None
-        l = b.get("resolvedDependencies") if isinstance(b, dict) else None
-        return {"enonce": e, "taches": [json.loads(base64.b64decode(x["content"], validate=True)) for x in (l if isinstance(l, list) else []) if isinstance(x, dict) and x.get("name") == "pipelineTask" and "content" in x]}
-    b = k.entree_brute(c)
-    depot, d = b["appelant"]["image"].split("@sha256:")
-    try:
-        return {"appelant": {"digest": d, "depot": depot, "source": b["appelant"]["source"]}, "horloge": b["horloge"], "signatures": b["signatures"], "provenances": [prov(e, d) for e in b["enonces"]],
-                "fermetures": {r: [prov(e, r.split("@sha256:")[1]) for e in l] for r, l in b["fermetures"].items()}}
-    except (ValueError, TypeError):
-        return None
+        return {"illisible": ("?", "")}
 
 
 def generer(d, sortie):
@@ -104,11 +85,13 @@ def generer(d, sortie):
 def main():
     print("#", subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip())
     tous = k.tous(C, cal.enonces)
-    ecrits = {n: e for n, c in tous.items() if (":" not in n or n == "reel:f5e6bcb0") and (e := preparer(c)) is not None}
-    abimes = {n: e for n, c in tous.items() if n.startswith("seule:") and (e := preparer(c)) is not None}
+    ecrits = {n: e for n, c in tous.items() if (":" not in n or n == "reel:f5e6bcb0") and (e := k.entree_directe(c)) is not None}
+    abimes = {n: e for n, c in tous.items() if n.startswith("seule:") and (e := k.entree_directe(c)) is not None}
+    ferm = {n: e for n, c in tous.items() if n.startswith("fermeture:") and (e := k.entree_directe(c)) is not None}
+    ecrits |= {"directe:" + n: e for n, e in k.directes().items()}
     (M / "e").mkdir()
     fichiers = {}
-    for i, (n, e) in enumerate({**ecrits, **abimes}.items()):
+    for i, (n, e) in enumerate({**ecrits, **abimes, **ferm}.items()):
         fichiers[n] = M / f"e/{i}.json"
         fichiers[n].write_text(json.dumps(e))
     d = M / "x/porte-kyverno"
@@ -123,21 +106,29 @@ def main():
             ref[n] = r
         for n, r in zip(abimes, ex.map(lambda n: une([str(M / "base/image-forme.yaml")], fichiers[n]), abimes)):
             ref[n] = r
-        print(f"référence : {len(ecrits)} cas écrits × {len(base)} politiques, {len(abimes)} abîmés × image.forme", flush=True)
+        for n, r in zip(ferm, ex.map(lambda n: une([str(M / "base/porte-fermeture-plateforme.yaml")], fichiers[n]), ferm)):
+            ref[n] = r
+        print(f"référence : {len(ecrits)} cas écrits × {len(base)} politiques, {len(abimes)} abîmés × image.forme, {len(ferm)} fermetures abîmées", flush=True)
 
         def differe(noms, chemins):
+            """Premier cas dont une règle change de résultat ; à défaut, le premier dont seul un terme change."""
+            terme = None
             for i in range(0, len(noms), 64):
                 for n, r in zip(noms[i:i + 64], ex.map(lambda n: une(chemins, fichiers[n]), noms[i:i + 64])):
-                    if any(ref[n].get(p) != x for p, x in r.items()) or len(r) != len(chemins):
-                        return n
-            return None
+                    if len(r) != len(chemins) or any(ref[n].get(p, "")[0] != x[0] for p, x in r.items()):
+                        return n, "resultat"
+                    if terme is None and any(ref[n].get(p) != x for p, x in r.items()):
+                        terme = n
+            return (terme, "terme") if terme else None
 
         assert differe(list(ecrits)[:64], tout) is None, "témoin : les règles non modifiées diffèrent d'elles-mêmes"
-        vues = nulles = 0
+        vues = nulles = total = termes = 0
+        seules = [x for x in pathlib.Path(sys.argv[2]).read_text().splitlines() if x.startswith("SURVIT ")] if len(sys.argv) > 2 else None
         src = (ICI / "regles_image.py").read_text()
         for a, b in MUT:
-            if a == b:
+            if a == b or (seules is not None and f"SURVIT {a[:130]!r} -> {b[:70]!r}" not in seules):
                 continue
+            total += 1
             if a not in src:
                 print(f"NULLE motif absent : {a[:110]!r}", flush=True)
                 nulles += 1
@@ -154,16 +145,25 @@ def main():
                 print(f"NULLE sans effet sur les politiques : {a[:110]!r}", flush=True)
                 nulles += 1
                 continue
-            n = None
+            l = []
             if "image-forme.yaml" in ch:
-                n = differe(list(ecrits), [str(M / "mut/image-forme.yaml")]) or differe(list(abimes), [str(M / "mut/image-forme.yaml")])
-            n = n or differe(list(ecrits), [str(M / "mut" / f) for f in ch])
-            if n:
+                l += [(ecrits, ["image-forme.yaml"]), (abimes, ["image-forme.yaml"])]
+            l += [(ecrits, ch)] + [(ferm, ["porte-fermeture-plateforme.yaml"])] * ("porte-fermeture-plateforme.yaml" in ch)
+            n = None
+            for noms, f in l:
+                x = differe(list(noms), [str(M / "mut" / y) for y in f])
+                n = x if x and (n is None or x[1] == "resultat") else n
+                if n and n[1] == "resultat":
+                    break
+            if n and n[1] == "resultat":
                 vues += 1
-                print(f"vue   {a[:80]!r} par {n}", flush=True)
+                print(f"vue   {a[:80]!r} par {n[0]}", flush=True)
+            elif n:
+                termes += 1
+                print(f"TERME {a[:130]!r} -> {b[:70]!r} : seul un terme change, cas {n[0]}", flush=True)
             else:
                 print(f"SURVIT {a[:130]!r} -> {b[:70]!r}", flush=True)
-    print(f"BILAN règles d'image : {vues} vues sur {sum(1 for a, b in MUT if a != b)}, {nulles} nulles")
+    print(f"BILAN règles d'image : {vues} vues sur {total}, {termes} par un terme seul, {nulles} nulles")
 
 
 main()

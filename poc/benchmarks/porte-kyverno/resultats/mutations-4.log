@@ -1,0 +1,19 @@
+# 2026-11-25T02:55:19Z
+témoin enveloppe, copie non modifiée : passe 
+SURVIT porte/juger.go : 'return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""' -> 'return x.Intouchable && x.Niveau == "refus"'
+SURVIT porte/main.go : 'return fichier, r.Appelant.Image, r.Horloge, os' -> 'return fichier, r.Appelant.Image, "", os'
+SURVIT porte/main.go : 'return fichier, r.Appelant.Image, r.Horloge, os' -> 'return fichier, "", r.Horloge, os'
+NULLE porte/entree.go : ne compile pas : '!ok || !a || m'
+SURVIT porte/entree.go : 't, ok := c.(string); !ok {' -> 't, ok := c.(string); !ok && false {'
+SURVIT porte/entree.go : 'DecodeString(t); err != nil {' -> 'DecodeString(t); err != nil && false {'
+SURVIT porte/entree.go : 'if err := lireUn(b, &p.Enonce); err != nil {' -> 'if err := lireUn(b, &p.Enonce); err != nil && false {'
+SURVIT porte/entree.go : 'p.Taches = append(p.Taches, v)' -> 'p.Taches = append(p.Taches[:0], v)'
+SURVIT porte/entree.go : 'p := provenance{Taches: []any{}}' -> 'p := provenance{}'
+SURVIT porte/entree.go : ' || !reDigest.MatchString(digest) {' -> ' {'
+NULLE porte/entree.go : ne compile pas : 'if k != "git" || '
+SURVIT porte/entree.go : 'v["url"] == "" || ' -> ''
+SURVIT porte/entree.go : 'append([]string{}, r.Signatures...)' -> 'r.Signatures'
+SURVIT porte/entree.go : 'e.Fermetures[ref] = []provenance{}\n' -> ''
+SURVIT porte/entree.go : '`\\Aoci://' -> '`oci://'
+SURVIT porte/entree.go : 'm != nil && reDigest.MatchString(g) {' -> 'm != nil {'
+BILAN enveloppe : 84 vues sur 100, 2 nulles

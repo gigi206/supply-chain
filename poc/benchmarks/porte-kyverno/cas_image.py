@@ -234,11 +234,19 @@ def ecrits():
                    "sans_prefetch": [fermeture([tr("prefetch-deb", "prefetch", [R("CHAINS-GIT_URL", GIT)]), pu])], "deux_publier": [fermeture([pu, modifie(pu, lambda x: x["metadata"].__setitem__("name", "z"))])], "deux_fois_la_meme": [fermeture([pf, pf, pu])],
                    "deux_prefetch": [fermeture([pf, modifie(pf, lambda x: x["metadata"].__setitem__("name", "z"))])], "git_absent": [fermeture([modifie(pf, lambda x: x["status"].__setitem__("results", [R("X", "y")])), pu])], "mauvaise_et_bonne": [fermeture(git="https://x/autre.git"), fermeture()],
                    "bonne_et_abimee": [fermeture(), {"predicateType": 3, "subject": [{"name": DF, "digest": {"sha256": F}}]}], "abimee_et_bonne": [{"predicateType": 3, "subject": [{"name": DF, "digest": {"sha256": F}}]}, fermeture()],
+                   "predicat_inconnu": [modifie(fermeture(), lambda e: e.__setitem__("predicateType", "https://x/y"))],
+                   "sujets_croises": [modifie(fermeture(), lambda e: e.__setitem__("subject", [{"name": DF, "digest": {"sha256": AUTRE}}, {"name": DF + "x", "digest": {"sha256": F}}]))],
+                   "deux_sujets": [modifie(fermeture(), lambda e: e["subject"].append({"name": "x", "digest": {"sha256": AUTRE}}))],
+                   "publier_genre_stepaction": [fermeture([pf, modifie(pu, lambda x: x["spec"]["taskRef"]["params"][2].__setitem__("value", "stepaction"))])],
+                   "prefetch_genre_pipeline": [fermeture([modifie(pf, lambda x: x["spec"]["taskRef"]["params"][2].__setitem__("value", "Pipeline")), pu])],
+                   "troisieme_genre_cache": [fermeture([pf, pu, modifie(pu, lambda x: x["spec"]["taskRef"]["params"][2].__setitem__("value", "stepaction"))])],
+                   "publiee_par_prefetch": [fermeture([modifie(pf, lambda x: x["status"]["results"].extend([R("IMAGE_URL", DF), R("IMAGE_DIGEST", f"sha256:{F}")])), tr("publier-essai", "publier")])],
+                   "sans_metadata": [modifie(fermeture(), lambda e: e["predicate"]["runDetails"].pop("metadata"))], "sans_date": [modifie(fermeture(), lambda e: e["predicate"]["runDetails"]["metadata"].pop("finishedOn"))],
                    "genre_cache": [fermeture([pf, pu, modifie(intruse(), lambda x: x["spec"]["taskRef"]["params"][2].__setitem__("value", "stepaction"))])],
                    "prefetch_en_echec": [fermeture([modifie(pf, lambda x: x["status"]["conditions"][0].__setitem__("status", "False")), pu])], "sans_runspec": [modifie(fermeture(), lambda e: e["predicate"]["buildDefinition"]["externalParameters"].pop("runSpec"))]}.items():
         c[f"fermeture_{nom}"] = seule(*n, fermetures={} if l is None else {ref: l})
     for nom, v in {"sans_resultat": None, "uri_sans_oci": {"uri": DF, "digest": f"sha256:{F}"}, "digest_court": {"uri": f"oci://{DF}", "digest": "sha256:abc"}, "texte": f"oci://{DF}@sha256:{F}", "sans_digest": {"uri": f"oci://{DF}"}, "hors_fermetures": oci(f"{REG}/entrees/sample-app/fermeture", F),
-                   "autre_registre": oci("reg.example/builds/fermetures/sample-app", F), "uri_vide": {"uri": "oci://", "digest": f"sha256:{F}"}, "digest_suivi": {"uri": f"oci://{DF}", "digest": f"sha256:{F}\n"}, "sous_dossier": oci(f"{REG}/x/builds/fermetures/sample-app", F)}.items():
+                   "autre_registre": oci("reg.example/builds/fermetures/sample-app", F), "uri_vide": {"uri": "oci://", "digest": f"sha256:{F}"}, "uri_autre_schema": {"uri": "https:" + DF, "digest": f"sha256:{F}"}, "uri_majuscules": {"uri": "OCI://" + DF, "digest": f"sha256:{F}"}, "digest_suivi": {"uri": f"oci://{DF}", "digest": f"sha256:{F}\n"}, "sous_dossier": oci(f"{REG}/x/builds/fermetures/sample-app", F)}.items():
         x = modifie(preparer(), lambda y: y["status"].__setitem__("results", [r for r in y["status"]["results"] if r["name"] != "FERMETURE_ARTIFACT_INPUTS"] + ([R("FERMETURE_ARTIFACT_INPUTS", v)] if v else [])))
         fs = dict(FERMES)
         if isinstance(v, dict) and re.fullmatch("sha256:[0-9a-f]{64}", v.get("digest", "")) and v["uri"].startswith("oci://") and len(v["uri"]) > 6:
@@ -284,6 +292,29 @@ def ecrits():
                    "trente_six": [bonne(f"2026-11-24T{h:02d}:00:00Z") for h in range(12)] + [taskrun() for _ in range(24)], "trente_six_egales": [bonne("2026-11-24T10:00:00Z") for _ in range(12)] + [taskrun() for _ in range(24)],
                    "egales_une_mauvaise": [bonne("2026-11-24T10:00:00Z")] * 3 + [mauvaise("2026-11-24T10:00:00Z")]}.items():
         c[f"selection_{nom}"] = cas(l)
+    # Gardes que le premier passage des mutations n'avait pas vues (25/11)
+    PR = "tekton.dev/v1/PipelineRun"
+    for nom, e in {"buildType_v02_autre_predicat": {"_type": "https://in-toto.io/Statement/v0.1", "subject": [{"name": DEPOT, "digest": {"sha256": D}}], "predicateType": "https://x/y",
+                                                    "predicate": {"buildType": PR, "builder": {"id": BUILDER}, "buildConfig": {"tasks": []}, "invocation": {}}},
+                   "buildType_v02_dans_taskrun": modifie(taskrun(), lambda e: e["predicate"].__setitem__("buildType", PR)), "buildType_vide": modifie(mauvaise("2026-11-24T11:00:00Z"), lambda e: e["predicate"]["buildDefinition"].__setitem__("buildType", ""))}.items():
+        c[f"selection_{nom}"] = cas([bonne("2026-11-24T10:00:00Z"), e])
+    S0 = {"name": DEPOT, "digest": {"sha256": D}}
+    for nom, s in {"nom_vide": [{**S0, "name": ""}], "second_nom_vide": [S0, {"name": "", "digest": {"sha256": AUTRE}}], "second_sans_digest": [S0, {"name": DEPOT}], "second_digest_vide": [S0, {"name": DEPOT, "digest": {}}], "second_digest_texte": [S0, {"name": DEPOT, "digest": "x"}],
+                   "second_algo_inconnu": [S0, {"name": DEPOT, "digest": {"zut": "ab"}}], "second_digest_nombre": [S0, {"name": DEPOT, "digest": {"sha256": 7}}], "second_texte": [S0, "x"], "arobase": [{**S0, "name": f"{DEPOT}@sha256:{D}"}],
+                   "arobase_autre": [{**S0, "name": f"{DEPOT}@sha256:{AUTRE}"}], "etiquette_invalide": [{**S0, "name": DEPOT + ":é"}], "etiquette_vide": [{**S0, "name": DEPOT + ":"}], "schema": [{**S0, "name": "oci://" + DEPOT}], "registre_seul": [{**S0, "name": REG}]}.items():
+        c[f"sujet_{nom}"] = cas([modifie(prov(n), lambda e: e.__setitem__("subject", s))])
+    for nom, (champ, v) in {"dependances_texte": ("builderDependencies", "x"), "dependances_nombres": ("builderDependencies", [3]), "dependances_bonnes": ("builderDependencies", [{"uri": "x"}]), "version_texte": ("version", "1"), "version_bonne": ("version", {"a": "1"})}.items():
+        c[f"builder_{nom}"] = cas([modifie(prov(n), lambda e: e["predicate"]["runDetails"]["builder"].__setitem__(champ, v))])
+    c["invocation_vide"] = cas([modifie(prov(n), lambda e: e["predicate"]["runDetails"]["metadata"].__setitem__("invocationId", ""))])
+    for nom, f in {"nom_nombre": {"name": 7}, "nom_nombre_resolveur": {"name": 7, "resolver": "hub"}, "genre_nombre": {"name": "publier-image", "kind": 7}, "genre_nul": {"name": "publier-image", "kind": None}}.items():
+        c[f"ref_{nom}"] = seule(n[0], n[1], ref_tache(**f))
+        c[f"ref_{nom}_sans_task"] = seule(n[0], n[1], modifie(ref_tache(**f), lambda x: x["metadata"]["labels"].pop("tekton.dev/task")))
+    sans_task = lambda x: modifie(x, lambda y: y["metadata"]["labels"].pop("tekton.dev/task"))
+    ailleurs = tr("construire-image", "construire", kata=False, bundle=f"{REG}/tekton/tasks/zut@sha256:{AUTRE}")
+    c["kata_nom_par_parametre"] = seule(n[0], sans_task(ailleurs), n[2])
+    c["kata_nom_par_taskref"] = seule(n[0], sans_task(modifie(ailleurs, lambda x: x["spec"].__setitem__("taskRef", {"name": "construire-image"}))), n[2])
+    c["kata_en_ligne_etiquetee"] = seule(n[0], modifie(ailleurs, lambda x: x["spec"].pop("taskRef")), n[2])
+    c["kata_ref_vide_etiquetee"] = seule(n[0], modifie(ailleurs, lambda x: x["spec"].__setitem__("taskRef", {})), n[2])
     # Contenus
     for nom, v in {"non_base64": "%%", "non_json": base64.b64encode(b"x").decode(), "vide": "", "texte": base64.b64encode(b'"x"').decode(), "liste": base64.b64encode(b"[]").decode(), "nul": base64.b64encode(b"null").decode(), "nombre": 3, "base64_url": "-_-_"}.items():
         for k, l in (("en_plus", [*n, v]), ("a_la_place", [n[0], n[1], v])):
@@ -376,6 +407,83 @@ def pret(e):
         if isinstance(d, dict) and "_tache" in d:
             d["content"] = base64.b64encode(json.dumps(d.pop("_tache")).encode()).decode()
     return e
+
+
+# Motif de chaque écart avec l'oracle : (classes, noms de cas, raison). Le premier qui convient ; sans motif, la parité échoue.
+_A = r"^(seule|devant|intruse):"
+ECARTS = [
+    ("FORME-REFUS|PANNE-REFUS", r"", "refusé des deux côtés : ici la forme (ou l'enveloppe) se prononce d'abord"),
+    # Refus de forme que l'oracle admet
+    ("FORME-ADMIS", _A + r".*/digest/sha256:texte$", "digest qui n'est pas hexadécimal"),
+    ("FORME-ADMIS", _A + r"predicate/buildDefinition/externalParameters(/runSpec)?:|^selection_sans_runSpec$", "runSpec absent ou d'un autre type : Chains l'émet toujours en slsa-tekton (relevé : 27 sur 27)"),
+    ("FORME-ADMIS", _A + r"predicate/runDetails/metadata(/finishedOn)?:|^selection_(sans_date_seule|sans_metadata)$", "date de fin absente : sans elle, la plus récente ne se choisit pas"),
+    ("FORME-ADMIS", r"^selection_(an_1999|fraction)$", "date qui n'a pas la forme stricte émise par Chains (l'ordre du texte doit être celui des dates)"),
+    ("FORME-ADMIS", _A + r"predicateType:", "énoncé dont le type n'est pas un texte, à côté d'une bonne provenance"),
+    ("FORME-ADMIS", _A + r".*/taskRef/params/\d+/value:texte$|^bundle_(deux_digests|espace|etiquette_vide)$", "référence de bundle illisible ou ambiguë"),
+    ("FORME-ADMIS", _A + r".*/_tache(/metadata|/spec/params/\d+/(name|value)|/spec/taskRef/params/\d+/(name|value)|/status/results/\d+/(name|type|value)):retire$",
+     "champ que Tekton émet toujours (relevé : 106 TaskRuns, 214 résultats, 267 paramètres)"),
+    ("FORME-ADMIS", _A + r".*/_tache(/.*)?:(faux|nombre|nul|liste|objet|texte)$", "type que les structures Go de Tekton n'émettent pas"),
+    ("FORME-ADMIS", r"^sujet_second_digest_vide$", "sujet sans digest : un exactement par sujet"),
+    ("FORME-ADMIS", r"^contenu_(liste|nul|texte)_en_plus$", "contenu pipelineTask qui n'est pas un TaskRun"),
+    ("FORME-ADMIS", r"^ref_bundle_ancien$", "taskRef.bundle, retiré de l'API v1 de Tekton"),
+    ("FORME-ADMIS", r"^(ref_bundle_en_double_egal|resultats_doublon|resultats_doublon_egal)$", "nom en double : la valeur lue dépendrait du lecteur"),
+    ("FORME-ADMIS", r"^resultats_prefixe_ambigu_2$", "préfixes ambigus : la bibliothèque apparie par rang après tri, pas par nom"),
+    ("FORME-ADMIS", r"^resultats_(sans_type|type_menteur)$", "type du résultat absent, ou contraire à sa valeur"),
+    ("FORME-ADMIS", r"^selection_(buildFinishedOn_ancien|buildType_v02_autre|buildType_v02_dans_v1|builder_v02_dans_v1|v02_taskrun|buildType_v02_dans_taskrun)$", "champs de la v0.2, que Chains n'émet pas ici et que la bibliothèque lirait"),
+    ("FORME-ADMIS", r"^tache_\w+_(nom|ref|taskRef|params|results|steps)_au_sommet$|^tache_\w+_statut_texte$", "clé hors d'un TaskRun, que la bibliothèque lirait à la place de la vraie"),
+    # Refus d'une règle que l'oracle admet
+    ("PLUS-STRICT", r"^intruse|^tache_intruse_sans_(etiquettes|pipelineTask)$", "échec ouvert de Conforma : tâche non approuvée cachée"),
+    ("PLUS-STRICT", r"^(tache_\w+_(etapes_vides|sans_etapes)|seule:.*/status/steps(/0)?:(liste|retire))$", "échec ouvert de Conforma : build_script_used ne lit pas status.steps"),
+    ("PLUS-STRICT", r"^fermeture:", "fermeture altérée : son énoncé et ses tâches doivent avoir la forme attendue, la règle Rego ne lit que les champs utiles"),
+    ("PLUS-STRICT", r"^fermeture_(deux_fois_la_meme|genre_cache|troisieme_genre_cache)$", "tâche de fermeture en double ou d'un genre que Conforma ne voit pas : deux tâches exactement"),
+    ("PLUS-STRICT", r"^preparer_git_vide$", "origine git vide des deux côtés : la règle Rego les trouve égales"),
+    ("PLUS-STRICT", r"^resultats_url_digest$|^sujet_(espace|arobase|etiquette_invalide|etiquette_vide)$", "référence qui n'est pas dépôt[:étiquette]@digest : la bibliothèque la normalise"),
+    ("PANNE-ADMIS", r"^contenu_\w+_en_plus$", "contenu pipelineTask illisible : l'oracle ignore la tâche, l'enveloppe s'arrête"),
+    ("PANNE-ADMIS", r"^(seule|devant):subject/0/digest", "énoncé sans le sujet jugé : cosign l'écarte avant"),
+    ("AUTRES-CODES", r"builder/id:texte$", "builder qui n'est pas une URI : le schéma le dit en plus de la règle"),
+    ("AVERTIS|TERMES", r"", "étiquette pipelineTask absente : Conforma se tait, ici la tâche est nommée"),
+]
+
+
+def raison(n, classe):
+    return next((m for c, r, m in ECARTS if re.fullmatch(c, classe) and re.search(r, n)), None)
+
+
+def entree_directe(c):
+    """Entrée de Kyverno, comme l'enveloppe la construit ; None si elle aurait refusé (contenu illisible, sujet absent)."""
+    def p(e, d):
+        if not any(isinstance(s, dict) and isinstance(s.get("digest"), dict) and s["digest"].get("sha256") == d for s in (e.get("subject") if isinstance(e, dict) and isinstance(e.get("subject"), list) else [])):
+            raise ValueError
+        b = e.get("predicate")
+        b = b.get("buildDefinition") if isinstance(b, dict) else None
+        l = b.get("resolvedDependencies") if isinstance(b, dict) else None
+        return {"enonce": e, "taches": [json.loads(base64.b64decode(x["content"], validate=True)) for x in (l if isinstance(l, list) else []) if isinstance(x, dict) and x.get("name") == "pipelineTask" and "content" in x]}
+    b = entree_brute(c)
+    depot, d = b["appelant"]["image"].split("@sha256:")
+    try:
+        return {"appelant": {"digest": d, "depot": depot, "source": b["appelant"]["source"]}, "horloge": b["horloge"], "signatures": b["signatures"], "provenances": [p(e, d) for e in b["enonces"]],
+                "fermetures": {r: [p(e, r.split("@sha256:")[1]) for e in l] for r, l in b["fermetures"].items()}}
+    except (ValueError, TypeError):
+        return None
+
+
+def directes():
+    """Entrées malformées données sans l'enveloppe qui les construit : aucune ne doit être admise. « témoin » : l'entrée normale, admise."""
+    base = entree_directe(cas([prov(NORMALE)]))
+    r = {"temoin": base}
+    for k in ("appelant", "signatures", "provenances", "fermetures"):
+        r[f"{k}:absent"] = {a: b for a, b in base.items() if a != k}
+        for nom, v in (("texte", "x"), ("nul", None), ("nombre", 7), ("liste", []), ("objet", {}), ("textes", ["x"]), ("vides", [{}])):
+            if not (k == "signatures" and nom in ("textes", "vides")):
+                r[f"{k}:{nom}"] = {**base, k: v}
+    for nom, f in {"source absente": lambda e: e["appelant"].pop("source"), "digest absent": lambda e: e["appelant"].pop("digest"), "taches absentes": lambda e: e["provenances"][0].pop("taches"), "taches vides": lambda e: e["provenances"][0].__setitem__("taches", []),
+                   "taches texte": lambda e: e["provenances"][0].__setitem__("taches", "x"), "tache en moins": lambda e: e["provenances"][0]["taches"].pop(), "tache nulle": lambda e: e["provenances"][0]["taches"].__setitem__(0, None),
+                   "tache en plus": lambda e: e["provenances"][0]["taches"].append(e["provenances"][0]["taches"][0]), "enonce absent": lambda e: e["provenances"][0].pop("enonce"), "enonce nul": lambda e: e["provenances"][0].__setitem__("enonce", None),
+                   "sujet vide": lambda e: e["provenances"][0]["enonce"].__setitem__("subject", []), "fermeture texte": lambda e: e["fermetures"].update({k: "x" for k in e["fermetures"]}), "fermeture nulle": lambda e: e["fermetures"].update({k: None for k in e["fermetures"]}),
+                   "fermeture sans taches": lambda e: [x.pop("taches") for l in e["fermetures"].values() for x in l], "fermeture, tache en moins": lambda e: [x["taches"].pop() for l in e["fermetures"].values() for x in l],
+                   "fermeture, taches vides": lambda e: [x.__setitem__("taches", []) for l in e["fermetures"].values() for x in l]}.items():
+        r[nom] = modifie(base, f)
+    return r
 
 
 def entree_oracle(c):

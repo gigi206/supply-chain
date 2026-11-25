@@ -36,10 +36,23 @@ func lireCodes(dossier string) (map[string]Regle, []Regle, error) {
 		if i, err := os.Stat(filepath.Join(dossier, n+".yaml")); err != nil || !i.Mode().IsRegular() {
 			return nil, nil, fmt.Errorf("politique absente : %s", n)
 		}
+		if x.Prealable != "" && !intouchable(m, x.Prealable) {
+			return nil, nil, fmt.Errorf("codes.json : préalable de %s inconnu, ou qui peut être écarté", n)
+		}
 		l = append(l, x)
 	}
 	sort.Slice(l, func(i, j int) bool { return l[i].Code < l[j].Code })
 	return m, l, nil
+}
+
+// intouchable : la règle existe, elle refuse et ne peut être écartée par un réglage.
+func intouchable(m map[string]Regle, code string) bool {
+	for _, x := range m {
+		if x.Code == code {
+			return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""
+		}
+	}
+	return false
 }
 
 type rapport struct {

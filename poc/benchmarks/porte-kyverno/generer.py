@@ -42,7 +42,9 @@ def generer(module, sortie):
     m = charger(module)
     d = pathlib.Path(sortie)
     d.mkdir(parents=True, exist_ok=True)
+    prealable, variable = getattr(m, "PREALABLE", ("", ""))
     codes = {nom(c): {"code": c, "niveau": x.get("niveau", "refus"), "intouchable": x.get("intouchable", False),
+                      "prealable": prealable if c != prealable and variable in dict(utiles(m, c)) else "",
                       "collections": sorted(k for k, l in m.COLLECTIONS.items() if c in l)} for c, (_, x) in m.REGLES.items()}
     assert len(codes) == len(m.REGLES), "deux codes donnent le même nom de politique"
     for f in d.glob("*.yaml"):

@@ -17,6 +17,7 @@ type Regle struct {
 	Collections []string `json:"collections"`
 	Niveau      string   `json:"niveau"`      // refus ou avertissement
 	Intouchable bool     `json:"intouchable"` // ni exclue, ni exemptée, ni adoucie
+	Prealable   string   `json:"prealable"`   // règle sans laquelle celle-ci ne juge pas
 }
 
 // Choix : exclusion ou inclusion permanente, avec son motif.
@@ -221,12 +222,13 @@ type Verdict struct {
 	Exemptees      []Exemptee `json:"exemptees"`
 	Exclues        []Constat  `json:"exclues"`
 	Succes         []string   `json:"succes"`
+	NonJugees      []string   `json:"nonJugees"` // préalable refusé : ni réussies, ni en violation
 	Alertes        []string   `json:"alertes"`
 }
 
 // Classer : tout a été jugé par Kyverno ; les réglages ne font que ranger les constats, et chaque rangement reste dans le verdict.
 func (r *Reglages) Classer(regles []Regle, termes map[string][]string, image string, heure time.Time) *Verdict {
-	v := &Verdict{Image: image, Heure: heure, Violations: []Constat{}, Avertissements: []Constat{}, Exemptees: []Exemptee{}, Exclues: []Constat{}, Succes: []string{}, Alertes: []string{}}
+	v := &Verdict{Image: image, Heure: heure, Violations: []Constat{}, Avertissements: []Constat{}, Exemptees: []Exemptee{}, Exclues: []Constat{}, Succes: []string{}, NonJugees: []string{}, Alertes: []string{}}
 	depot, digest, _ := strings.Cut(image, "@")
 	servies := make([]bool, len(r.Exceptions))
 	for _, x := range regles {
@@ -234,7 +236,9 @@ func (r *Reglages) Classer(regles []Regle, termes map[string][]string, image str
 		sort.Strings(l)
 		l = slices.Compact(l)
 		if len(l) == 0 {
-			if r.retenue(x, "") {
+			if len(termes[x.Prealable]) > 0 {
+				v.NonJugees = append(v.NonJugees, x.Code)
+			} else if r.retenue(x, "") {
 				v.Succes = append(v.Succes, x.Code)
 			} else {
 				v.Exclues = append(v.Exclues, Constat{x.Code, ""})
@@ -277,6 +281,9 @@ func (r *Reglages) Classer(regles []Regle, termes map[string][]string, image str
 	}
 	if len(v.Succes)+len(v.Violations)+len(v.Avertissements) == 0 { // rien de jugé (ec échoue de même)
 		v.Verdict, v.Motif = "panne", "aucune règle jugée : tout est exclu ou exempté"
+	}
+	if len(v.NonJugees) > 0 && len(v.Violations) == 0 { // un préalable est intouchable : son refus est une violation
+		v.Verdict, v.Motif = "panne", "règles non jugées sans refus"
 	}
 	return v
 }

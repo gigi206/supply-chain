@@ -93,11 +93,12 @@ func lireProvenance(b json.RawMessage, digest string) (provenance, error) {
 		m, ok := d.(map[string]any)
 		if c, a := m["content"]; !ok || !a || m["name"] != "pipelineTask" {
 			continue
-		} else if t, ok := c.(string); !ok {
-			return p, errors.New("contenu pipelineTask illisible")
-		} else if x, err := base64.StdEncoding.DecodeString(t); err != nil {
-			return p, fmt.Errorf("contenu pipelineTask : %w", err)
 		} else {
+			t, _ := c.(string) // autre chose qu'un texte : vide, donc illisible
+			x, err := base64.StdEncoding.DecodeString(t)
+			if err != nil {
+				return p, fmt.Errorf("contenu pipelineTask : %w", err)
+			}
 			var v any
 			if err := lireUn(x, &v); err != nil {
 				return p, fmt.Errorf("contenu pipelineTask : %w", err)

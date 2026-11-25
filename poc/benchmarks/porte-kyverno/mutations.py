@@ -39,9 +39,25 @@ GO_MUT = {
     ],
     "main.go": [
         ('!reDepot.MatchString(depot) || ', 'depot == "zut" || '), ('|| !reDigest.MatchString(digest) ', ''), ('|| "sha256:"+e.Appelant.Digest != digest', ''),
-        ('if heure != "" && e.Horloge != heure {', 'if false {'),
+        ('if heure != "" && e.Horloge != heure {', 'if false {'), ('if entree+image+heure != "" {', 'if false {'), ('if entree, image, heure, err = ecrire(brut, d); err != nil {', 'if entree, image, heure, err = ecrire(brut, d); err != nil && false {'),
+        ('return fichier, r.Appelant.Image, r.Horloge, os', 'return fichier, r.Appelant.Image, "", os'), ('return fichier, r.Appelant.Image, r.Horloge, os', 'return fichier, "", r.Horloge, os'),
+    ],
+    "entree.go": [
+        ('\td.UseNumber()\n', ''), ('if _, err := d.Token(); err != io.EOF {\n\t\treturn errors', 'if false {\n\t\treturn errors'), ('"sha256:"+x == digest {', '"sha256:"+x != "" {'), ('if !porteSujet(p.Enonce, digest) {', 'if false {'),
+        (' || m["name"] != "pipelineTask" {', ' {'), ('!ok || !a || m', '!ok || (!a && false) || m'), ('DecodeString(t)\n\t\t\tif err != nil {', 'DecodeString(t)\n\t\t\tif err != nil && false {'),
+        ('if err := lireUn(x, &v); err != nil {', 'if err := lireUn(x, &v); err != nil && false {'), ('if err := lireUn(b, &p.Enonce); err != nil {', 'if err := lireUn(b, &p.Enonce); err != nil && false {'), ('p.Taches = append(p.Taches, v)', 'p.Taches = append(p.Taches[:0], v)'),
+        ('p := provenance{Taches: []any{}}', 'p := provenance{}'), ('\td.DisallowUnknownFields()\n', ''), ('if _, err := d.Token(); err != io.EOF {\n\t\treturn nil', 'if false {\n\t\treturn nil'),
+        ('if !reDepot.MatchString(depot) || ', 'if '), (' || !reDigest.MatchString(digest) {', ' {'), ('if _, err := time.Parse(time.RFC3339, r.Horloge); err != nil {', 'if _, err := time.Parse(time.RFC3339, r.Horloge); err != nil && false {'),
+        ('if k != "git" || ', 'if k == "zut" || '), ('len(v) != 2 || ', ''), ('v["url"] == "" || ', ''), (' || v["revision"] == "" {', ' {'), ('append([]string{}, r.Signatures...)', 'r.Signatures'), ('Provenances: []provenance{}, ', ''),
+        ('if e.Appelant.Source == nil {', 'if false {'), ('if !reDigest.MatchString(g) {', 'if false {'), ('p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\te.', 'p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\tcontinue\n\t\t}\n\t\te.'),
+        ('p, err := lireProvenance(b, g)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, fmt.Errorf("fermeture : %w", err)', 'p, err := lireProvenance(b, g)\n\t\t\tif err != nil {\n\t\t\t\tcontinue'), ('lireProvenance(b, g)', 'lireProvenance(b, digest)'), ('e.Fermetures[ref] = []provenance{}\n', ''),
+        ('`\\Aoci://', '`oci://'), ('(?:/[a-z0-9._-]+)+)\\z`', '(?:/[a-z0-9._-]+)+)`'), ('m != nil && reDigest.MatchString(g) {', 'm != nil {'), ('p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tfor', 'p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\tcontinue\n\t\t}\n\t\tfor'),
+        ('strings.TrimPrefix(digest, "sha256:"), depot, r.Appelant.Source', 'strings.TrimPrefix(digest, "sha256:"), "", r.Appelant.Source'), ('depot, r.Appelant.Source\n', 'depot, nil\n'), ('Horloge: r.Horloge, ', ''),
     ],
 }
+GO_MUT["juger.go"] += [('if x.Prealable != "" && !intouchable(m, x.Prealable) {', 'if false {'), ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Niveau == "refus" && x.Prealable == ""'),
+                       ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Intouchable && x.Prealable == ""'), ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Intouchable && x.Niveau == "refus"')]
+GO_MUT["reglages.go"] += [('if len(termes[x.Prealable]) > 0 {', 'if false {'), ('if len(v.NonJugees) > 0 && len(v.Violations) == 0 {', 'if false {')]
 SCAN_MUT = [
     ('(19|20|21)[0-9]{2}-', '[0-9]{4}-'), (' && !format.datetime().validate({x}).hasValue()', ''), ('([01][0-9]|2[0-3]):[0-5][0-9])$', '[0-9]{2}:[0-9]{2})$'),
     ("&& object.appelant.digest.matches('^[0-9a-f]{64}$') ?", '?'), (".filter(e, variables.sha != 'absent'\"", '.filter(e, true"'),
