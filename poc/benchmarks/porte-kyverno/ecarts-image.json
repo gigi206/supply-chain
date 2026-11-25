@@ -2283,9 +2283,9 @@
 ]
 ],
 "devant:predicate/runDetails/builder/id:texte": [
-"AUTRES-CODES",
+"FORME-REFUS",
 [
-"slsa_build_build_service.slsa_builder_id_accepted"
+"image.forme"
 ],
 [
 "builtin.attestation.syntax_check",
@@ -6953,10 +6953,9 @@
 ]
 ],
 "intruse:predicate/runDetails/builder/id:texte": [
-"AUTRES-CODES",
+"FORME-REFUS",
 [
-"slsa_build_build_service.slsa_builder_id_accepted",
-"trusted_task.trusted"
+"image.forme"
 ],
 [
 "builtin.attestation.syntax_check",
@@ -8068,6 +8067,74 @@
 ],
 [
 "builtin.attestation.syntax_check"
+]
+],
+"lecture_casse_details": [
+"FORME-ADMIS",
+[
+"image.forme"
+],
+[]
+],
+"lecture_seconde_60": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"lecture_taskrun_fuseau": [
+"FORME-ADMIS",
+[
+"image.forme"
+],
+[]
+],
+"lecture_taskrun_uri_espace": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"lecture_taskrun_uri_ipv6": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"lecture_taskrun_uri_relative": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"lecture_tue_autre_sujet": [
+"PANNE-REFUS",
+"énoncé sans le sujet sha256:f5e6bcb0e0fb",
+[
+"slsa_build_scripted_build.subject_build_task_matches",
+"trusted_task.trusted"
+]
+],
+"lecture_tue_second_sujet": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check",
+"trusted_task.trusted"
 ]
 ],
 "materiau_algo_inconnu": [
@@ -15847,9 +15914,9 @@
 ]
 ],
 "seule:predicate/runDetails/builder/id:texte": [
-"AUTRES-CODES",
+"FORME-REFUS",
 [
-"slsa_build_build_service.slsa_builder_id_accepted"
+"image.forme"
 ],
 [
 "builtin.attestation.syntax_check",
