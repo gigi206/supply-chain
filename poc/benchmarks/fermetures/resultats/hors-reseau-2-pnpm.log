@@ -1,0 +1,6 @@
+2026-11-25T14:42:22Z
+KO|pnpm-ni|saine|code 1|sources inchangées|typescript is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+KO|pnpm-ni|altérée (typescript-6.0.3.tgz)|code 1|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+OK|pnpm-defu|saine|code 0|sources inchangées| / Done in 1s using pnpm v11.0.9 / 420
+OK|pnpm-defu|altérée (typescript-6.0.3.tgz)|code 1|[WARN] GET http://127.0.0.1:4873/typescript/-/typescript-6.0.3.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+BILAN|{"construits": 1, "altérés refusés": 1, "KO": 2}

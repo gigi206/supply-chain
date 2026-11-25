@@ -176,6 +176,21 @@ class Empreintes(Base):
         f, _, _, _, _ = self.un(sri(tgz("autre")), b, complement=bon)
         self.assertIn("fausse", f.refus[0]["raison"])
 
+    def test_complement_sur_empreinte_faible(self):
+        import base64
+        b = tgz("vrai-nom", "8.0.0")
+        faible = "sha1-" + base64.b64encode(hashlib.sha1(b).digest()).decode()
+        u = "https://registry.npmjs.org/x/-/x-1.0.0.tgz"
+        f, _, _, _, _ = self.un(faible, b, complement={u: {"sha256": hashlib.sha256(b).hexdigest()}})
+        self.assertFalse(f.refus)
+        f, _, _, _, _ = self.un(faible, b, complement={u: {"sha1": "0" * 40, "sha256": hashlib.sha256(b).hexdigest()}})
+        self.assertIn("contredit", f.refus[0]["raison"])
+        # une archive par URL prend le nom écrit dans son package.json
+        v = "https://github.com/x/y/archive/z.tar.gz"
+        e = {"node_modules/alias": {"version": "1.0.0", "resolved": v, "integrity": sri(b)}}
+        f, _, bom, _, _ = self.fermer(self.projet_npm(e), {v: b})
+        self.assertEqual((bom["components"][0]["name"], bom["components"][0]["version"]), ("vrai-nom", "8.0.0"))
+
     def test_deux_empreintes(self):
         b = tgz()
         f, _, _, _, _ = self.un(sri(b) + " sha256-" + "A" * 43 + "=", b)

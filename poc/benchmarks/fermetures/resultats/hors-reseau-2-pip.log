@@ -1,0 +1,4 @@
+2026-11-25T14:43:46Z
+OK|pip-sigstore|saine|code 0|sources inchangées|28
+OK|pip-sigstore|altérée (pygments-2.21.0-py3-none-any.whl)|code 1|ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone
+BILAN|{"construits": 1, "altérés refusés": 1, "KO": 0}

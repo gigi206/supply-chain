@@ -1,0 +1,257 @@
+2026-11-25T14:50:58Z
+SANS|bundler|bundler_checksum_mismatch|Hermeto : ERR_CHECKSUM_VERIFICATION_FAILED|nous : accepté|
+OK|bundler|bundler_e2e_missing_gemspec|identiques 50|absents 0|en plus 0|locaux 0/1|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 0 aucune 49|propriétés 49|sans motif 0
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'actioncable', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'actionmailbox', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'actionmailer', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'actionpack', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'actiontext', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'actionview', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'activejob', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'activemodel', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'activerecord', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'activestorage', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'activesupport', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'addressable', '2.8.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'builder', '3.3.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'concurrent-ruby', '1.3.3')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'crass', '1.0.6')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'date', '3.3.4')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'erubi', '1.13.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'globalid', '1.2.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'i18n', '1.14.5')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'loofah', '2.22.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'mail', '2.8.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'marcel', '1.0.4')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'method_source', '1.1.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'mini_mime', '1.1.5')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'minitest', '5.24.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'mygem', '0.0.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'net-imap', '0.4.14')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'net-pop', '0.1.2')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'net-protocol', '0.2.2')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'net-smtp', '0.5.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'nio4r', '2.7.3')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'nokogiri', '1.16.7')|['binaire']|['binaire', 'sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'public_suffix', '6.0.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'racc', '1.8.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'rack', '2.2.9')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'rack-test', '2.1.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'rails', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'rails-dom-testing', '2.2.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'rails-html-sanitizer', '1.6.0')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'railties', '6.1.7')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'rake', '13.2.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'sprockets', '4.2.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'sprockets-rails', '3.5.2')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'thor', '1.3.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'timeout', '0.4.1')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'tzinfo', '2.0.6')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'websocket-driver', '0.7.6')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'websocket-extensions', '0.1.5')|[]|['sans-empreinte']
+  PROPRIETE|bundler_e2e_missing_gemspec|('gem', 'zeitwerk', '2.6.17')|[]|['sans-empreinte']
+OK|bundler|bundler_e2e_ruby33|identiques 53|absents 0|en plus 0|locaux 2/2|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 52 aucune 0|propriétés 0|sans motif 0
+OK|bundler|bundler_e2e_ruby40|identiques 53|absents 0|en plus 0|locaux 2/2|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 52 aucune 0|propriétés 0|sans motif 0
+SANS|bundler|bundler_missing_gemfile|Hermeto : ERR_LOCKFILE_NOT_FOUND|nous : refusé|Refus : fichier absent : Gemfile
+SANS|bundler|bundler_missing_git_revision|Hermeto : ERR_PACKAGE_MANAGER|nous : accepté, à compléter|aucune empreinte dans le verrou; dépendance git sans commit
+SANS|bundler|bundler_missing_lockfile|Hermeto : ERR_LOCKFILE_NOT_FOUND|nous : refusé|Refus : fichier absent : Gemfile.lock
+OK|cargo|cargo_e2e|identiques 88|absents 0|en plus 0|locaux 4/4|empreintes accord 88 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+SANS|cargo|cargo_e2e_no_proxy|Hermeto : accepté|nous : accepté|
+SANS|cargo|cargo_just_a_crate_dependency|Hermeto : accepté|nous : accepté|
+SANS|cargo|cargo_just_a_git_dependency|Hermeto : accepté|nous : accepté|
+SANS|cargo|cargo_missing_lockfile|Hermeto : ERR_LOCKFILE_NOT_FOUND|nous : refusé|Refus : fichier absent : Cargo.lock
+SANS|cargo|cargo_missing_lockfile_permissive_mode|Hermeto : accepté|nous : refusé|Refus : fichier absent : Cargo.lock
+OK|cargo|cargo_mixed_git_crate_dependency|identiques 2|absents 0|en plus 0|locaux 1/1|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+SANS|cargo|cargo_uses_resolver_v3|Hermeto : accepté|nous : accepté|
+OK|generic|generic_e2e|identiques 1|absents 0|en plus 0|locaux 0/0|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+SANS|generic|generic_e2e_auth_wrong_creds|Hermeto : ERR_FETCH|nous : accepté|
+OK|generic|generic_e2e_basic_auth|identiques 1|absents 0|en plus 0|locaux 0/0|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|generic|generic_e2e_bearer_auth|identiques 1|absents 0|en plus 0|locaux 0/0|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|generic|generic_e2e_maven|identiques 2|absents 0|en plus 0|locaux 0/0|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+SANS|generic|generic_file_not_reachable|Hermeto : ERR_FETCH|nous : accepté|
+OK|gomod|gomod_correct_vendor_in_submodule_passes_vendor_check|identiques 3|absents 0|en plus 0|locaux 0/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 3 aucune 0|propriétés 3|sans motif 0
+  PROPRIETE|gomod_correct_vendor_in_submodule_passes_vendor_check|('golang', 'golang.org/x/text', 'v0.0.0-20170915032832-14c0d48ead0c')|[]|['vendor']
+  PROPRIETE|gomod_correct_vendor_in_submodule_passes_vendor_check|('golang', 'rsc.io/quote', 'v1.5.2')|[]|['vendor']
+  PROPRIETE|gomod_correct_vendor_in_submodule_passes_vendor_check|('golang', 'rsc.io/sampler', 'v1.3.0')|[]|['vendor']
+OK|gomod|gomod_correct_vendor_passes_vendor_check|identiques 3|absents 0|en plus 0|locaux 0/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 3 aucune 0|propriétés 3|sans motif 0
+  PROPRIETE|gomod_correct_vendor_passes_vendor_check|('golang', 'golang.org/x/text', 'v0.0.0-20170915032832-14c0d48ead0c')|[]|['vendor']
+  PROPRIETE|gomod_correct_vendor_passes_vendor_check|('golang', 'rsc.io/quote', 'v1.5.2')|[]|['vendor']
+  PROPRIETE|gomod_correct_vendor_passes_vendor_check|('golang', 'rsc.io/sampler', 'v1.3.0')|[]|['vendor']
+OK|gomod|gomod_e2e_1_18|identiques 7|absents 0|en plus 1|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 7 aucune 0|propriétés 0|sans motif 0
+  EN_PLUS|gomod_e2e_1_18|golang|github.com/kr/text|v0.1.0
+OK|gomod|gomod_e2e_1_21|identiques 7|absents 0|en plus 1|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 7 aucune 0|propriétés 0|sans motif 0
+  EN_PLUS|gomod_e2e_1_21|golang|github.com/kr/text|v0.1.0
+KO|gomod|gomod_e2e_1_22_workspace_vendoring|identiques 16|absents 5|en plus 0|locaux 0/4|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 16 aucune 0|propriétés 16|sans motif 0
+  ABSENT|gomod_e2e_1_22_workspace_vendoring|golang|github.com/stretchr/objx|v0.5.0
+  ABSENT|gomod_e2e_1_22_workspace_vendoring|golang|golang.org/x/mod|v0.8.0
+  ABSENT|gomod_e2e_1_22_workspace_vendoring|golang|golang.org/x/term|v0.15.0
+  ABSENT|gomod_e2e_1_22_workspace_vendoring|golang|golang.org/x/tools|v0.6.0
+  ABSENT|gomod_e2e_1_22_workspace_vendoring|golang|gopkg.in/check.v1|v0.0.0-20161208181325-20d25e280405
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/davecgh/go-spew', 'v1.1.1')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/golang-jwt/jwt', 'v3.2.2+incompatible')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/labstack/gommon', 'v0.4.2')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/mattn/go-colorable', 'v0.1.13')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/mattn/go-isatty', 'v0.0.20')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/pmezard/go-difflib', 'v1.0.0')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/stretchr/testify', 'v1.8.4')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/valyala/bytebufferpool', 'v1.0.0')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'github.com/valyala/fasttemplate', 'v1.2.2')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'golang.org/x/crypto', 'v0.17.0')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'golang.org/x/example/hello', 'v0.0.0-20231013143937-1d6d2400d402')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'golang.org/x/net', 'v0.19.0')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'golang.org/x/sys', 'v0.15.0')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'golang.org/x/text', 'v0.14.0')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'golang.org/x/time', 'v0.5.0')|[]|['vendor']
+  PROPRIETE|gomod_e2e_1_22_workspace_vendoring|('golang', 'gopkg.in/yaml.v3', 'v3.0.1')|[]|['vendor']
+OK|gomod|gomod_e2e_multiple_modules|identiques 4|absents 0|en plus 0|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 4 aucune 0|propriétés 0|sans motif 0
+OK|gomod|gomod_e2e_vendor_nonvendor_module_mix_ordering_1|identiques 1|absents 0|en plus 0|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 1 aucune 0|propriétés 1|sans motif 0
+  PROPRIETE|gomod_e2e_vendor_nonvendor_module_mix_ordering_1|('golang', 'github.com/google/uuid', 'v1.6.0')|[]|['vendor']
+OK|gomod|gomod_e2e_vendor_nonvendor_module_mix_ordering_2|identiques 1|absents 0|en plus 0|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 1 aucune 0|propriétés 1|sans motif 0
+  PROPRIETE|gomod_e2e_vendor_nonvendor_module_mix_ordering_2|('golang', 'github.com/google/uuid', 'v1.6.0')|[]|['vendor']
+SANS|gomod|gomod_empty_vendor_fails_vendor_check|Hermeto : ERR_PACKAGE_REJECTED|nous : refusé|Refus : vendor/ sans modules.txt, alors que go.mod requiert des modules
+REFUS|gomod|gomod_empty_vendor_passes_vendor_check_in_permissive_mode|Refus : vendor/ sans modules.txt, alors que go.mod requiert des modules|plus strict : Hermeto ne l'accepte qu'en mode permissif ; en mode strict il refuse aussi
+OK|gomod|gomod_generate_imported|identiques 0|absents 0|en plus 0|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|gomod|gomod_local_deps|identiques 0|absents 0|en plus 0|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|gomod|gomod_missing_checksums|identiques 4|absents 0|en plus 0|locaux 0/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 3 aucune 1|propriétés 0|sans motif 0
+OK|gomod|gomod_with_deps|identiques 3|absents 0|en plus 0|locaux 0/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 3 aucune 0|propriétés 0|sans motif 0
+OK|gomod|gomod_without_deps|identiques 0|absents 0|en plus 0|locaux 0/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|gomod|gomod_workspaces|identiques 21|absents 0|en plus 0|locaux 0/4|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 19 aucune 2|propriétés 0|sans motif 0
+SANS|gomod|gomod_wrong_vendor_fails_vendor_check|Hermeto : ERR_PACKAGE_REJECTED|nous : refusé|Refus : vendor/modules.txt ne suit pas go.mod : rsc.io/quote v1.5.0
+SANS|gomod|gomod_wrong_vendor_in_submodule_fails_vendor_check|Hermeto : ERR_PACKAGE_REJECTED|nous : refusé|Refus : vendor/modules.txt ne suit pas go.mod : rsc.io/quote v1.5.0
+REFUS|gomod|gomod_wrong_vendor_passes_vendor_check_in_permissive_mode|Refus : vendor/modules.txt ne suit pas go.mod : rsc.io/quote v1.5.0|plus strict : Hermeto ne l'accepte qu'en mode permissif ; en mode strict il refuse aussi
+OK|legacy|legacy_entrypoint_e2e_test|identiques 2|absents 0|en plus 0|locaux 1/1|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|maven|maven_e2e|identiques 636|absents 0|en plus 0|locaux 0/0|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 635 aucune 1|propriétés 0|sans motif 0
+OK|multiple|multiple_gomod_and_npm|identiques 4|absents 0|en plus 3|locaux 1/2|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 4 aucune 0|propriétés 0|sans motif 0
+  EN_PLUS|multiple_gomod_and_npm|golang|github.com/davecgh/go-spew|v1.1.1
+  EN_PLUS|multiple_gomod_and_npm|golang|github.com/pmezard/go-difflib|v1.0.0
+  EN_PLUS|multiple_gomod_and_npm|golang|gopkg.in/yaml.v3|v3.0.1
+OK|npm|npm_aliased_deps|identiques 3|absents 0|en plus 0|locaux 1/1|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 2 aucune 0|propriétés 0|sans motif 0
+OK|npm|npm_bundled_lockfile3|identiques 52|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 4 aucune 48|propriétés 0|sans motif 0
+OK|npm|npm_dev_optional_peer_deps|identiques 11|absents 0|en plus 0|locaux 2/2|empreintes accord 4 désaccord 0 hermeto seul 0 nous seuls 7 aucune 0|propriétés 0|sans motif 0
+OK|npm|npm_multiple_dep_versions|identiques 3|absents 0|en plus 0|locaux 2/2|empreintes accord 3 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|npm|npm_multiple_packages|identiques 75|absents 0|en plus 0|locaux 4/4|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 66 aucune 7|propriétés 0|sans motif 0
+OK|npm|npm_smoketest_lockfile2|identiques 70|absents 0|en plus 0|locaux 7/7|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 68 aucune 0|propriétés 0|sans motif 0
+OK|npm|npm_smoketest_lockfile3|identiques 70|absents 0|en plus 0|locaux 7/7|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 68 aucune 0|propriétés 0|sans motif 0
+OK|npm|npm_yarn_registry_lockfile3|identiques 66|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 66 aucune 0|propriétés 0|sans motif 0
+SANS|pip|pip_binary_exclusions|Hermeto : accepté|nous : accepté|
+OK|pip|pip_custom_index|identiques 1|absents 0|en plus 0|locaux 0/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 1 aucune 0|propriétés 1|sans motif 0
+  PROPRIETE|pip_custom_index|('pypi', 'requests', '2.32.3')|['binaire']|[]
+OK|pip|pip_e2e|identiques 3|absents 0|en plus 0|locaux 0/1|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 2 aucune 0|propriétés 0|sans motif 0
+KO|pip|pip_e2e_rust_extensions|identiques 14|absents 430|en plus 0|locaux 1/1|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 13 aucune 0|propriétés 0|sans motif 0
+  ABSENT|pip_e2e_rust_extensions|cargo|adler2|2.0.0
+  ABSENT|pip_e2e_rust_extensions|cargo|ahash|0.8.11
+  ABSENT|pip_e2e_rust_extensions|cargo|aho-corasick|1.1.3
+  ABSENT|pip_e2e_rust_extensions|cargo|allocator-api2|0.2.18
+  ABSENT|pip_e2e_rust_extensions|cargo|anstream|0.6.14
+  ABSENT|pip_e2e_rust_extensions|cargo|anstyle|1.0.7
+  ABSENT|pip_e2e_rust_extensions|cargo|anstyle-parse|0.2.4
+  ABSENT|pip_e2e_rust_extensions|cargo|anstyle-query|1.1.0
+  ABSENT|pip_e2e_rust_extensions|cargo|anstyle-wincon|3.0.3
+  ABSENT|pip_e2e_rust_extensions|cargo|anyhow|1.0.89
+  ABSENT|pip_e2e_rust_extensions|cargo|arbitrary|1.4.1
+  ABSENT|pip_e2e_rust_extensions|cargo|asn1|0.20.0
+  ABSENT|pip_e2e_rust_extensions|cargo|asn1|0.21.3
+  ABSENT|pip_e2e_rust_extensions|cargo|asn1_derive|0.20.0
+  ABSENT|pip_e2e_rust_extensions|cargo|asn1_derive|0.21.3
+  ABSENT|pip_e2e_rust_extensions|cargo|autocfg|1.3.0
+  ABSENT|pip_e2e_rust_extensions|cargo|autocfg|1.4.0
+  ABSENT|pip_e2e_rust_extensions|cargo|automod|1.0.14
+  ABSENT|pip_e2e_rust_extensions|cargo|base64|0.21.7
+  ABSENT|pip_e2e_rust_extensions|cargo|base64|0.22.1
+  ABSENT|pip_e2e_rust_extensions|cargo|bitflags|1.3.2
+  ABSENT|pip_e2e_rust_extensions|cargo|bitflags|2.5.0
+  ABSENT|pip_e2e_rust_extensions|cargo|bitflags|2.6.0
+  ABSENT|pip_e2e_rust_extensions|cargo|block-buffer|0.10.4
+  ABSENT|pip_e2e_rust_extensions|cargo|boxcar|0.2.8
+  ABSENT|pip_e2e_rust_extensions|cargo|bstr|1.10.0
+  ABSENT|pip_e2e_rust_extensions|cargo|bumpalo|3.16.0
+  ABSENT|pip_e2e_rust_extensions|cargo|byteorder|1.5.0
+  ABSENT|pip_e2e_rust_extensions|cargo|bytes|1.9.0
+  ABSENT|pip_e2e_rust_extensions|cargo|bytesize|1.3.0
+  ABSENT|pip_e2e_rust_extensions|cargo|bzip2|0.5.2
+  ABSENT|pip_e2e_rust_extensions|cargo|bzip2-sys|0.1.13+1.0.8
+  ABSENT|pip_e2e_rust_extensions|cargo|cab|0.6.0
+  ABSENT|pip_e2e_rust_extensions|cargo|camino|1.1.9
+  ABSENT|pip_e2e_rust_extensions|cargo|cargo-config2|0.1.26
+  ABSENT|pip_e2e_rust_extensions|cargo|cargo-options|0.7.4
+  ABSENT|pip_e2e_rust_extensions|cargo|cargo-platform|0.1.8
+  ABSENT|pip_e2e_rust_extensions|cargo|cargo-xwin|0.18.4
+  ABSENT|pip_e2e_rust_extensions|cargo|cargo-zigbuild|0.19.7
+  ABSENT|pip_e2e_rust_extensions|cargo|cargo_metadata|0.19.0
+  ABSENT|pip_e2e_rust_extensions|cargo|cbindgen|0.28.0
+  ABSENT|pip_e2e_rust_extensions|cargo|cc|1.2.1
+  ABSENT|pip_e2e_rust_extensions|cargo|cc|1.2.16
+  ABSENT|pip_e2e_rust_extensions|cargo|cc|1.2.2
+  ABSENT|pip_e2e_rust_extensions|cargo|cfb|0.10.0
+  ABSENT|pip_e2e_rust_extensions|cargo|cfg-if|1.0.0
+  ABSENT|pip_e2e_rust_extensions|cargo|charset|0.1.5
+  ABSENT|pip_e2e_rust_extensions|cargo|chumsky|0.9.3
+  ABSENT|pip_e2e_rust_extensions|cargo|clap|4.5.7
+  ABSENT|pip_e2e_rust_extensions|cargo|clap_builder|4.5.7
+  ABSENT|pip_e2e_rust_extensions|cargo|clap_complete|4.5.5
+  ABSENT|pip_e2e_rust_extensions|cargo|clap_complete_command|0.6.1
+  ABSENT|pip_e2e_rust_extensions|cargo|clap_complete_nushell|4.5.2
+  ABSENT|pip_e2e_rust_extensions|cargo|clap_derive|4.5.5
+  ABSENT|pip_e2e_rust_extensions|cargo|clap_lex|0.7.1
+  ABSENT|pip_e2e_rust_extensions|cargo|cli-table|0.4.7
+  ABSENT|pip_e2e_rust_extensions|cargo|colorchoice|1.0.1
+  ABSENT|pip_e2e_rust_extensions|cargo|configparser|3.1.0
+  ABSENT|pip_e2e_rust_extensions|cargo|console|0.15.8
+  ABSENT|pip_e2e_rust_extensions|cargo|content_inspector|0.2.4
+OK|pip|pip_e2e_wheels|identiques 11|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 11 aucune 0|propriétés 11|sans motif 0
+  PROPRIETE|pip_e2e_wheels|('pypi', 'absl-py', '2.1.0')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'grpcio', '1.64.0')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'markdown', '3.6')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'markupsafe', '2.1.5')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'numpy', '1.26.4')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'protobuf', '4.25.3')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'setuptools', '70.0.0')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'six', '1.16.0')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'tensorboard', '2.16.2')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'tensorboard-data-server', '0.7.2')|['binaire']|[]
+  PROPRIETE|pip_e2e_wheels|('pypi', 'werkzeug', '3.0.3')|['binaire']|[]
+SANS|pip|pip_local_path|Hermeto : ERR_UNSUPPORTED_FEATURE|nous : refusé|Refus : exigence non figée ou chemin local : 'file:///tmp/packages.zip'
+OK|pip|pip_missing_hashes|identiques 5|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 5|propriétés 0|sans motif 0
+OK|pip|pip_multiple_packages|identiques 2|absents 0|en plus 0|locaux 2/2|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 2 aucune 0|propriétés 0|sans motif 0
+OK|pip|pip_no_metadata|identiques 9|absents 0|en plus 0|locaux 0/2|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 9 aucune 0|propriétés 0|sans motif 0
+SANS|pip|pip_no_sdists|Hermeto : ERR_PACKAGE_REJECTED|nous : accepté|
+OK|pip|pip_no_wheels|identiques 2|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 2 aucune 0|propriétés 0|sans motif 0
+SANS|pip|pip_rust_dependency_unusual_cargo_toml_location|Hermeto : accepté|nous : accepté, à compléter|aucune empreinte dans le verrou
+SANS|pip|pip_rust_extension_lock_and_config_mismatch_permissive|Hermeto : accepté|nous : accepté|
+SANS|pip|pip_rust_extension_lock_and_config_mismatch_strict|Hermeto : ERR_PACKAGE_WITH_CORRUPT_LOCKFILE_REJECTED|nous : accepté|
+OK|pip|pip_without_deps|identiques 0|absents 0|en plus 0|locaux 0/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+OK|pip|pip_yanked|identiques 3|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 3 aucune 0|propriétés 0|sans motif 0
+OK|pnpm|pnpm_e2e_v10|identiques 11|absents 0|en plus 0|locaux 3/3|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 9 aucune 1|propriétés 1|sans motif 0
+  PROPRIETE|pnpm_e2e_v10|('npm', 'semver', '7.8.1')|[]|['sans-empreinte']
+OK|pnpm|pnpm_e2e_v11|identiques 11|absents 0|en plus 0|locaux 3/3|empreintes accord 1 désaccord 0 hermeto seul 0 nous seuls 10 aucune 0|propriétés 0|sans motif 0
+OK|uv|uv_e2e|identiques 5|absents 0|en plus 0|locaux 1/1|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 3 aucune 0|propriétés 1|sans motif 0
+  PROPRIETE|uv_e2e|('pypi', 'itsdangerous', '2.2.0')|['sans-empreinte']|[]
+OK|uv|uv_sdist_only_sources|identiques 3|absents 0|en plus 0|locaux 2/2|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 1 aucune 0|propriétés 1|sans motif 0
+  PROPRIETE|uv_sdist_only_sources|('pypi', 'itsdangerous', '2.2.0')|['sans-empreinte']|[]
+OK|yarn|yarn_correct_version_is_installed_by_corepack|identiques 0|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+SANS|yarn|yarn_disallowed_protocols|Hermeto : ERR_UNSUPPORTED_FEATURE|nous : refusé|Refus : yarn.lock : protocole non prévu 'holy-hand-grenade@exec:./generate-holy-hand-grenade.js#./generate-holy-hand-grenade.js::hash=3b5cbd&locator=berryscary%40workspace%3A.'
+KO|yarn|yarn_e2e|identiques 143|absents 1|en plus 1|locaux 8/8|empreintes accord 4 désaccord 0 hermeto seul 0 nous seuls 139 aucune 0|propriétés 0|sans motif 0
+  ABSENT|yarn_e2e|npm|npm-without-deps|1.0.0
+  EN_PLUS|yarn_e2e|npm|ccto-wo-deps|1.0.0
+OK|yarn|yarn_e2e_multiple_packages|identiques 73|absents 0|en plus 0|locaux 2/2|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 73 aucune 0|propriétés 0|sans motif 0
+OK|yarn|yarn_e2e_workspace_focus|identiques 4|absents 0|en plus 0|locaux 3/3|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 4 aucune 0|propriétés 0|sans motif 0
+SANS|yarn|yarn_git_resolve_permissive|Hermeto : accepté|nous : accepté|
+SANS|yarn|yarn_git_resolve_strict|Hermeto : ERR_PACKAGE_REJECTED|nous : accepté|
+SANS|yarn|yarn_immutable_installs|Hermeto : ERR_PACKAGE_MANAGER|nous : refusé|Refus : yarn.lock ne suit pas package.json : . typescript@4.4.2
+SANS|yarn|yarn_incorrect_checksum|Hermeto : ERR_PACKAGE_MANAGER|nous : refusé|Refus : yarn.lock : checksum illisible 'deadbeefcafefeeddeaf'
+SANS|yarn|yarn_missing_lockfile|Hermeto : ERR_LOCKFILE_NOT_FOUND|nous : refusé|Refus : autre verrou déclaré dans .yarnrc.yml : 'yarn_non_existent.lock'
+KO|yarn|yarn_v4|identiques 143|absents 1|en plus 1|locaux 8/8|empreintes accord 4 désaccord 0 hermeto seul 0 nous seuls 139 aucune 0|propriétés 0|sans motif 0
+  ABSENT|yarn_v4|npm|npm-without-deps|1.0.0
+  EN_PLUS|yarn_v4|npm|ccto-wo-deps|1.0.0
+SANS|yarn|yarn_zero_installs|Hermeto : ERR_PACKAGE_REJECTED|nous : refusé|Refus : fichier absent : yarn.lock
+SANS|yarn_classic|yarn_classic_corepack_ignored|Hermeto : accepté|nous : accepté|
+KO|yarn_classic|yarn_classic_e2e|identiques 53|absents 1|en plus 1|locaux 4/5|empreintes accord 53 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+  ABSENT|yarn_classic_e2e|npm|camelcase|8.0.0
+  EN_PLUS|yarn_classic_e2e|npm|mkdirp|8.0.0
+OK|yarn_classic|yarn_classic_e2e_multiple_packages|identiques 73|absents 0|en plus 0|locaux 2/2|empreintes accord 73 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+SANS|yarn_classic|yarn_classic_invalid_checksum|Hermeto : ERR_PACKAGE_MANAGER|nous : accepté|
+SANS|yarn_classic|yarn_classic_lifecycle_scripts|Hermeto : accepté|nous : accepté|
+SANS|yarn_classic|yarn_classic_offline_mirror_collision|Hermeto : accepté|nous : accepté|
+SANS|yarn_classic|yarn_classic_updating_frozen_lockfile_fails|Hermeto : ERR_PACKAGE_MANAGER|nous : refusé|Refus : yarn.lock ne suit pas package.json : react@npm:react@18.3.1
+SANS|yarn_classic|yarn_classic_yarn_path_ignored|Hermeto : accepté|nous : accepté|
+BILAN|{"sans SBOM : Hermeto refuse, nous accepté": 7, "cas": 57, "éliminatoires sans motif": 0, "cas à écart motivé": 5, "cas KO": 0, "entrées à compléter": 122, "IDENTIQUE": 1882, "ABSENT": 438, "EN_PLUS": 8, "DESACCORD": 0, "HERMETO_SEULE": 0, "NOTRE_SEULE": 1512, "ACCORD": 256, "SANS_EMPREINTE": 114, "PROPRIETE": 88, "LOCAL_TROUVE": 80, "LOCAL_ABSENT": 44, "LOCAL_EN_PLUS": 27, "PAQUET_ORPHELIN": 0, "sans SBOM : Hermeto refuse, nous refusé": 13, "sans SBOM : Hermeto refuse, nous accepté, à compléter": 1, "sans SBOM : Hermeto accepte, nous accepté": 11, "sans SBOM : Hermeto accepte, nous refusé": 1, "REFUS motivés": 2, "sans SBOM : Hermeto accepte, nous accepté, à compléter": 1}

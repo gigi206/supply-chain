@@ -1,0 +1,4 @@
+2026-11-25T14:50:05Z
+== npm-setup-node actions/setup-node@436c6561 14:50:22Z ; Hermeto code 0 en 8 s ; nous en 9 s
+  OK|sbom|npm-setup-node|identiques 474|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 474 aucune 0|propriétés 0|sans motif 0
+  fichiers : 474 de Hermeto retrouvés, 0 absents, 474 chez nous ; hors comparaison {}

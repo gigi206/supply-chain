@@ -38,6 +38,7 @@ HOTES = {"proxy.golang.org", "storage.googleapis.com", "registry.npmjs.org", "re
          "maven-central.storage-download.googleapis.com", "github.com", "codeload.github.com", "objects.githubusercontent.com",
          "release-assets.githubusercontent.com", "api.github.com", "center2.conan.io", "gitlab.com"}
 TAILLE = 1 << 30
+FORTES = {"sha256", "sha384", "sha512", "h1"}
 OPT = ("requirements_files", "requirements_build_files", "workspaces")
 
 
@@ -98,7 +99,7 @@ def verifier(b, hashes):
         if calc != v:
             raise X.Refus(f"empreinte {alg} fausse : attendu {v[:24]}…, reçu {calc[:24]}…")
         ok.append(alg)
-    if not set(ok) & {"sha256", "sha384", "sha512", "h1"}:
+    if not set(ok) & FORTES:
         raise X.Refus(f"aucune empreinte forte vérifiée ({ok or 'aucune'})")
     return ok
 
@@ -242,12 +243,17 @@ class Fermeture:
             return {**e, "sha256": None}
         if e["source"] == "fichier":
             return {**e, "sha256": None}
-        if not e["hashes"] and not e["commit"]:
-            # complément relu, hors du dépôt du projet : il donne l'empreinte que le verrou n'a pas
+        faible = not set(e["hashes"]) & FORTES or e["forme"] == X.YARN_ZIP
+        if faible and not e["commit"]:
+            # complément relu, hors du dépôt du projet : il donne l'empreinte forte que le verrou n'a pas (il s'ajoute à une faible)
             c = self.complement.get(cle_complement(e))
-            if not c:
+            if c:
+                h = {k: v for a, x in c.items() for k, v in X.hexa(a, x).items()}
+                if e["forme"] != X.YARN_ZIP and any(e["hashes"].get(a, v) != v for a, v in h.items()):
+                    raise X.Refus("le complément contredit le verrou")
+                e = {**e, "hashes": h if e["forme"] == X.YARN_ZIP else {**e["hashes"], **h}, "motif": None, "forme": None}
+            elif not e["hashes"]:
                 raise X.Refus(e["motif"] or X.SANS_EMPREINTE)
-            e = {**e, "hashes": {k: v for a, x in c.items() for k, v in X.hexa(a, x).items()}, "motif": None, "forme": None}
         if e["source"] == "git":
             return self.git(e)
         if e["forme"] == X.YARN_ZIP:

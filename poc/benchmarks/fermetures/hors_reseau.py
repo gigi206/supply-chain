@@ -64,14 +64,14 @@ def lancer(src, script, env, delai=900):
 def npm(src, deps, tmp, outil):
     (tmp / "serveur.py").write_text(SERVEUR)
     commande = {"npm": "npm ci --ignore-scripts --no-audit --no-fund --replace-registry-host=always --registry=http://127.0.0.1:4873/",
-                "pnpm": f"node {HOME}/.local/share/mise/installs/pnpm/11.0.9/pnpm install --frozen-lockfile --ignore-scripts --registry=http://127.0.0.1:4873/"}[outil]
+                "pnpm": f"node {HOME}/.local/share/mise/installs/pnpm/11.0.9/pnpm install --frozen-lockfile --ignore-scripts --config.trustPolicy=off --config.minimumReleaseAge=0 --registry=http://127.0.0.1:4873/"}[outil]
     if outil == "pnpm":
         x = HOME / ".local/share/mise/installs/pnpm/11.0.9"
         commande = commande.replace(f"node {x}/pnpm", str(next(p for p in (x / "pnpm", x / "bin/pnpm") if p.exists())))
     return lancer(src, f"{PY} -I {tmp}/serveur.py {deps}/npm 4873 & sleep 1; {commande}; find node_modules -name package.json | wc -l",
                   {"PATH": f"{NODE}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "npm_config_cache": str(tmp / "cache"), "npm_config_update_notifier": "false",
                    "XDG_DATA_HOME": str(tmp / "data"), "XDG_CACHE_HOME": str(tmp / "xcache"), "XDG_STATE_HOME": str(tmp / "etat"), "npm_config_fetch_retries": "0",
-                   "npm_config_manage_package_manager_versions": "false", "pnpm_config_pm_on_fail": "ignore", "npm_config_pm_on_fail": "ignore", "CI": "1"})
+                   "npm_config_manage_package_manager_versions": "false", "pnpm_config_pm_on_fail": "ignore", "pnpm_config_trust_policy": "off", "pnpm_config_minimum_release_age": "0", "npm_config_pm_on_fail": "ignore", "CI": "1"})
 
 
 def go(src, deps, tmp, version):
@@ -106,7 +106,7 @@ CAS = [("npm-setup-node", "", npm, "npm", "npm/*/-/*.tgz", "EINTEGRITY"), ("npm-
        ("pnpm-ni", "", npm, "pnpm", "npm/*/-/*.tgz", "TARBALL_INTEGRITY|integrity"), ("pnpm-defu", "", npm, "pnpm", "npm/*/-/*.tgz", "TARBALL_INTEGRITY|integrity"),
        ("go-oras", "", go, "1.27.3", "go/**/*.zip", "checksum mismatch"), ("go-yq", "", go, "1.27.3", "go/**/*.zip", "checksum mismatch"),
        ("cargo-ripgrep", "", cargo, None, "cargo/*.crate", "checksum"), ("cargo-fd", "", cargo, None, "cargo/*.crate", "checksum"),
-       ("pip-sigstore", "install", pip, None, "pip/*.whl", "hash")]
+       ("pip-sigstore", "install", pip, None, "pip/*-py3-none-any.whl", "hash")]
 
 
 def modifier_valide(b, nom):

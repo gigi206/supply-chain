@@ -1,0 +1,4 @@
+2026-11-25T14:48:06Z
+KO|pnpm-ni|saine|code 1|sources inchangées|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+KO|pnpm-ni|altérée (typescript-6.0.3.tgz)|code 1|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+BILAN|{"construits": 0, "altérés refusés": 0, "KO": 2}

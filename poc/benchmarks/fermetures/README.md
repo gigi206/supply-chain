@@ -208,3 +208,26 @@ B1 **tenue** (les 5 de conan vérifiés un à un dans `overrides`), B2 **tenue**
 | R3 | **Tenue** |
 | R4 durée | **Non tenue** : npm à égalité, Go plus rapide, pnpm et uv plus lents (55 s contre 42, 40 s contre 22) |
 | R5 | **Tenue** (Traefik lu au deuxième passage) |
+
+## Constructions hors réseau et commandes lancées, résultats (25/11/2026, 14:39 à 14:50 UTC)
+
+**Hors réseau** ([passage 1](resultats/hors-reseau-1.log), puis [pnpm](resultats/hors-reseau-2-pnpm.log) et [pip](resultats/hors-reseau-2-pip.log) après corrections du banc ; essais pnpm [3](resultats/hors-reseau-3-pnpm.log) et [4](resultats/hors-reseau-4-pnpm.log)) :
+
+| Projet | Depuis notre fermeture, sans réseau | Archive valide au contenu changé |
+|---|---|---|
+| npm : setup-node, cache | installés, sources et verrou inchangés | refusée (`EINTEGRITY`), 2 sur 2 |
+| pnpm : defu | installé | refusée (`ERR_PNPM_TARBALL_INTEGRITY`) |
+| pnpm : ni | **échec non expliqué** : pnpm 11.0.9 redemande l'index du registre ; le projet exige pnpm 11.20.0, absent du poste. Sans sa politique de confiance, même échec. Non conclu | non conclu |
+| Go : oras, yq | construits (Go 1.27.3) | refusée (`checksum mismatch`), 2 sur 2 |
+| cargo : ripgrep, fd | construits (8 s et 43 s) | refusée (`checksum … changed between lock files`), 2 sur 2 |
+| pip : sigstore, roues | 27 paquets installés | refusée (empreinte) |
+
+H1 **en partie tenue** (8 sur 9, l'échec attendu est bien pnpm), H2 **tenue** sur les 8 conclus.
+
+**Commandes lancées** ([`execs-1`](resultats/execs-1.log), strace) : `fermer.py` ne lance que `python3`, plus `git` et `git-remote-https` quand il y a des dépendances git. Hermeto lance `git` partout, `cargo` pour cargo et pip, `go` (10 fois) et `sh` pour Go. H3 **tenue**.
+
+**Dépôt hostile** : H4 **en partie tenue**. Aucune marque chez nous ni chez Hermeto. Mais le témoin ne sert qu'à moitié : `cargo vendor` lancé seul dans ce dépôt ne lance pas non plus le faux `rustc` ; seul `cargo build` le fait. L'essai ne prouve donc pas que la précaution de Hermeto était nécessaire ici. Chez nous, rien n'est lancé par construction.
+
+**Défauts du banc corrigés** : altération d'une roue d'une autre plateforme (donc inutilisée), pnpm qui veut se mettre à jour lui-même. Le dernier point est un fait à retenir : **l'outil de construction lui-même** (pnpm, yarn, Go, cargo) est une entrée, que le projet épingle souvent (`packageManager`, `toolchain`). Il doit venir de l'image de construction ou de la fermeture.
+
+**Complément, suite** : il vaut maintenant aussi quand le verrou n'a qu'une empreinte faible (sha1 de yarn 1) ou celle d'un zip de yarn ; il s'ajoute au verrou et ne peut pas le contredire. Une archive par URL prend le nom écrit dans son `package.json` (essai) : c'est le motif des 3 `ABSENT` de noms réels. Mutations rejouées : [120 refus, 120 tenus](resultats/mutations-3.log) ([33 sur 119](resultats/mutations-1.log) avant la table d'essais).
