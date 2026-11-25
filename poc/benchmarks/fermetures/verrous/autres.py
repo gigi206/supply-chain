@@ -74,8 +74,11 @@ CRATES = ("registry+https://github.com/rust-lang/crates.io-index", "sparse+https
 
 
 def cargo(racine, sous=".", options=None):
-    base = X.dans(racine, sous)
-    d = lire_toml(X.texte(base / "Cargo.lock"))
+    return cargo_texte(X.texte(X.dans(racine, sous) / "Cargo.lock"))
+
+
+def cargo_texte(t):
+    d = lire_toml(t)
     if d.get("version", 1) not in (3, 4):
         raise X.Refus(f"Cargo.lock de version {d.get('version')!r} non prévue")
     r = []

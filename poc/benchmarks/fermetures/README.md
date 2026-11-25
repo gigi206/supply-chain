@@ -129,3 +129,15 @@ Passage retenu ([`lecteurs-5`](resultats/lecteurs-5.log)), 57 scénarios :
 | V5 | **Tenue** |
 
 **Réserve principale** : ces lecteurs ont été mis au point en regardant le corpus. Ils lui sont ajustés ; il faut des verrous qu'ils n'ont jamais vus.
+
+## Téléchargement et vrais projets, prédictions (avant le premier passage)
+
+[`fermer.py`](fermer.py) : télécharge d'après les verrous, vérifie avant d'écrire, écrit un SBOM CycloneDX 1.6 dont chaque composant téléchargé porte le sha256 du fichier reçu. https et liste d'hôtes revue, redirections comprises ; une entrée sans empreinte est refusée, sauf complément relu. Pour pip, l'index ne sert qu'à trouver quel fichier porte une empreinte du verrou. Pour Go, les archives et les `go.mod` de `go.sum`, vérifiés par leur `h1` recalculé, sans lancer `go`. Les crates cachées dans des archives source Python sont lues après coup.
+
+[`reel.py`](reel.py) : 12 vrais projets à un commit fixé, jamais vus par les lecteurs, vrai Hermeto 0.64.0 d'un côté, `fermer.py` de l'autre. Les fichiers sont comparés par leur contenu. [`inedits.py`](inedits.py) : 4 grands verrous (bundler, yarn) face à une extraction indépendante et à Syft, sans télécharger.
+
+- **R1** (SBOM) : npm, pnpm, cargo, uv, pip à empreintes : 0 écart éliminatoire. Go : 0 `ABSENT`, des `EN_PLUS` (modules de `go.sum` inutilisés). Confiance moyenne ; j'attends au moins un `REFUS` pour une forme non prévue.
+- **R2** (fichiers) : toutes les archives de Hermeto (npm, pip, uv, pnpm, `.zip` et `.mod` de Go, fichiers des crates) sont chez nous, au même contenu. Confiance moyenne.
+- **R3** : aucune empreinte fausse ; un refus de pip si un paquet n'a pas d'archive source (Hermeto refuse aussi). Confiance haute.
+- **R4** : nous ne sommes pas plus lents que Hermeto. Confiance moyenne.
+- **R5** (verrous inédits) : 0 absent chez nous face à l'extraction indépendante ; Syft en manque sur yarn 2+ (Traefik). Confiance moyenne.
