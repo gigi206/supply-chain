@@ -290,3 +290,34 @@ Tous les bancs ont été repassés sur le même code : empreinte `61d86e3bd08f9f
 9. **Tout est local** : ni tâche Tekton, ni BuildKit, ni publication du SBOM signé, ni image d'outils. Aucune brique en service n'est touchée, aucun ADR rouvert. Faisable n'est pas adopté.
 
 **À signaler aux briques en service** (rien n'y est modifié) : Syft 1.38.0 est instable sur yarn 2+ et en manque 31 paquets sur Traefik ; il écarte par défaut les dépendances de développement (npm, composer) ; il lance `go list` si `go` est dans le PATH ; le SBOM de Hermeto n'a pas d'empreinte et n'est pas publié ; Hermeto accepte des gems et des archives sans empreinte sans le noter dans son SBOM.
+
+## Suite sans image ni outil téléchargé, prédictions avant passage (25/11/2026, 18:10:38 UTC)
+
+Le propriétaire n'a pas encore répondu sur les images podman. Ce passage n'utilise que ce qui est **déjà sur le poste** : cargo 1.99.1, npm (node 22.22.0), ruby 3.3.8 avec bundler 2.5.22, cmake 4.2.3, gcc, git. Rien n'est téléchargé comme outil, y compris par un chemin détourné (corepack, changement de version automatique de bundler, wrapper Maven). Restent donc hors de ce passage : **Java, uv, PHP, conan, meson, yarn 1, pnpm 11.20.0**, et les archives par URL de yarn 2+.
+
+Le code final (`61d86e3b`) n'est pas touché : les bancs sont des fichiers neufs. Un essai qui montre qu'il faut changer un format est un résultat consigné, pas une correction au fil de l'eau.
+
+**Lu avant de prédire** (code installé sur le poste, rien d'exécuté) :
+- npm (`pacote/lib/git.js`) : pour un dépôt GitHub, il télécharge d'abord l'archive de `codeload.github.com` **sans contrôler d'empreinte** (`integrity: null`), et ne passe à `git clone` que sur une erreur HTTP.
+- CMake (`ExternalProject/download.cmake.in`) : une archive déjà présente dans le dossier de téléchargement est reprise si son empreinte est bonne, sinon supprimée puis retéléchargée.
+- bundler 2.5.22 : il calcule l'empreinte de chaque gem installé et la compare à `CHECKSUMS` (`ChecksumMismatchError`). Les projets Ruby actifs relevés qui ont `CHECKSUMS` demandent bundler 4.0.x : l'écart de version est connu d'avance (piège de pnpm-ni), et le résultat vaut pour 2.5.22.
+- Notre fermeture livre une dépendance git en tar (`git archive`), qui ne peut pas répondre à un `git fetch` et qui suit `export-ignore` et `export-subst`.
+
+**Trois formes d'une dépendance git sont mesurées**, verrou et manifestes inchangés : A le tar de la fermeture ; B un dépôt superficiel au commit du verrou (`git fetch --depth 1`) ; C un dépôt avec tout l'historique. B et C sont servis par `insteadOf` (réglage git de l'environnement), hors réseau. Deux altérations : un autre commit sous les mêmes noms de références, et un objet git au contenu changé sous son ancien nom.
+
+| Prédiction | Confiance |
+|---|---|
+| **D1** Le tar (A) ne suffit que pour cargo, et seulement quand le paquet n'est pas dans un espace de travail (`uuid` non plus s'il en a un) ; npm et bundler ne peuvent rien en faire | basse |
+| **D2** Avec A, une altération du tar n'est **pas** refusée par cargo (aucun commit contrôlé à la construction) ; seul le sha256 de `fermeture.json` la voit | moyenne |
+| **D3** Le dépôt superficiel (B) suffit à npm et bundler, mais pas à cargo (racine superficielle refusée) ; l'historique entier (C) suffit aux trois | basse |
+| **D4** Avec B ou C, les deux altérations sont refusées par git lui-même | moyenne |
+| **D5** `git archive` perd ou change au moins un fichier sur au moins un des dépôts essayés (`export-ignore`, `export-subst`) | moyenne |
+| **D6** Au moins un des deux vrais projets Rust (`cosmic-randr`, `yazi`) se construit hors réseau avec C | moyenne |
+| **U1** Ruby avec `CHECKSUMS` (`propshaft`, `arturo`) : installés hors réseau par `bundle install --local`, verrou gelé | moyenne |
+| **U2** Un gem au contenu changé, sommes internes refaites, est refusé par bundler quand `CHECKSUMS` existe (`ChecksumMismatchError`) | moyenne |
+| **U3** Sans `CHECKSUMS` (`bundler_e2e_missing_gemspec`, `kamal`), le même gem altéré est **installé sans refus** : seul le complément, au prefetch, le voit | moyenne |
+| **U4** Le gem par git (`json-schema`) est installé depuis B | basse |
+| **M1** CMake, `ninja`, `spz`, `Hexi` : construits hors réseau, CMakeLists inchangé, par l'archive déposée d'avance ou par un fournisseur de dépendances | moyenne |
+| **M2** `FETCHCONTENT_SOURCE_DIR_<NOM>` contourne `URL_HASH` : une altération passe | haute |
+| **M3** Archive déposée d'avance et fournisseur : une altération est refusée par CMake | moyenne |
+| **N1** `vendor/` de `go-containerregistry` : chaque fichier est identique à celui de l'archive contrôlée par `go.sum` ; un fichier changé, ajouté ou retiré est vu par comparaison, alors que `go build -mod=vendor` n'en voit aucun | moyenne |
