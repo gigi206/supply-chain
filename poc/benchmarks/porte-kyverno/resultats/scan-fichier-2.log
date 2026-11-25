@@ -1,0 +1,195 @@
+# 2026-11-25T11:27:32Z ; 1352 fichiers, enveloppe 3c53a957320904de
+PLUS-STRICT|statements_absent|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|statements_objet|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|statements_null|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|kev_sans_id|ec admis [] |porte refus ['scan.kev_without_vex'] 
+AUTRES-CODES|date_scan_jour_impossible_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_jour_impossible_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_minuscules_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_minuscules_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_sans_fuseau_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_sans_fuseau_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|date_scan_virgule|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|date_scan_virgule_et_ancien_kev|ec admis [] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|date_scan_virgule_et_ancien_propre|ec refus ['scan.kev_without_vex'] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|date_base_virgule|ec admis [] |porte refus ['scan.forme'] 
+PLUS-STRICT|date_vex_virgule|ec admis [] |porte refus ['scan.forme', 'scan.kev_without_vex'] 
+AUTRES-CODES|date_scan_espace_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_espace_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_9999_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_an_9999_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_2262_fin_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_an_2262_fin_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_2262_debut|ec refus ['scan.base_recente', 'scan.scan_recent'] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_kev|ec refus ['scan.base_recente', 'scan.scan_recent'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|date_scan_an_2262_debut_et_ancien_propre|ec refus ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent'] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|date_base_an_2262_debut|ec admis [] |porte refus ['scan.forme'] 
+AUTRES-CODES|date_vex_an_2262_debut|ec refus ['scan.kev_without_vex'] |porte refus ['scan.forme', 'scan.kev_without_vex'] 
+AUTRES-CODES|date_scan_an_1600_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_an_1600_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_1690|ec refus ['scan.scan_recent'] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_1690_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_an_1690_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_base_an_1690|ec refus ['scan.base_recente'] |porte refus ['scan.forme'] 
+AUTRES-CODES|date_vex_an_1690|ec refus ['scan.kev_without_vex'] |porte refus ['scan.forme', 'scan.kev_without_vex'] 
+PLUS-STRICT|date_scan_dix_decimales|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|date_scan_dix_decimales_et_ancien_kev|ec admis [] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|date_scan_dix_decimales_et_ancien_propre|ec refus ['scan.kev_without_vex'] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|date_base_dix_decimales|ec admis [] |porte refus ['scan.forme'] 
+PLUS-STRICT|date_vex_dix_decimales|ec admis [] |porte refus ['scan.forme', 'scan.kev_without_vex'] 
+AUTRES-CODES|date_scan_seconde_60_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_seconde_60_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_heure_24_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_heure_24_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_vide_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_vide_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_nombre_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_nombre_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_heure_un_chiffre|ec refus ['scan.scan_recent'] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_heure_un_chiffre_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_heure_un_chiffre_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_base_heure_un_chiffre|ec refus ['scan.base_recente'] |porte refus ['scan.forme'] 
+PLUS-STRICT|date_vex_heure_un_chiffre|ec admis [] |porte refus ['scan.forme', 'scan.kev_without_vex'] 
+AUTRES-CODES|date_scan_fuseau_hors_bornes_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_fuseau_hors_bornes_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_1677|ec refus ['scan.scan_recent'] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_1677_et_ancien_kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+PLUS-STRICT|date_scan_an_1677_et_ancien_propre|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_base_an_1677|ec refus ['scan.base_recente'] |porte refus ['scan.forme'] 
+AUTRES-CODES|date_vex_an_1677|ec refus ['scan.kev_without_vex'] |porte refus ['scan.forme', 'scan.kev_without_vex'] 
+AUTRES-CODES|date_scan_an_2261|ec refus ['scan.base_recente', 'scan.scan_recent'] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|date_scan_an_2261_et_ancien_kev|ec refus ['scan.base_recente', 'scan.scan_recent'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|date_scan_an_2261_et_ancien_propre|ec refus ['scan.base_recente', 'scan.kev_without_vex', 'scan.scan_recent'] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|date_base_an_2261|ec admis [] |porte refus ['scan.forme'] 
+AUTRES-CODES|date_vex_an_2261|ec refus ['scan.kev_without_vex'] |porte refus ['scan.forme', 'scan.kev_without_vex'] 
+PLUS-STRICT|seul:statements:retire|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|seul:statements:null|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-refus-panne|seul:statements:texte|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|seul:statements:nombre|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|seul:statements:vrai|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|seul:statements:faux|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-refus-panne|seul:statements:objet|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-refus-panne|seul:statements:objet1|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|devant-ancien-propre:predicate:retire|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:null|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:texte|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:nombre|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:vrai|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:faux|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:liste|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:objet|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:liste1|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate:objet1|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:retire|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:null|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:texte|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:nombre|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:vrai|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:faux|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:liste|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:objet|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:liste1|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|devant-ancien-propre:predicate/scannedAt:objet1|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:retire|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:null|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:texte|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:nombre|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:vrai|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:faux|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:liste|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:objet|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:liste1|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate:objet1|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:retire|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:null|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:texte|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:nombre|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:vrai|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:faux|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:liste|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:objet|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:liste1|ec admis [] |porte refus ['scan.scan_present'] 
+PLUS-STRICT|kev-devant-ancien-propre:predicate/scannedAt:objet1|ec admis [] |porte refus ['scan.scan_present'] 
+AUTRES-CODES|kev-devant-ancien-propre:predicate/vulnerabilities/0/id:retire|ec refus ['scan.malicious'] |porte refus ['scan.kev_without_vex', 'scan.malicious'] 
+AUTRES-CODES|devant-ancien-kev:predicate:retire|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:null|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:texte|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:nombre|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:vrai|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:faux|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:liste|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:objet|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:liste1|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate:objet1|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:retire|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:null|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:texte|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:nombre|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:vrai|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:faux|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:liste|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:objet|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:liste1|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+AUTRES-CODES|devant-ancien-kev:predicate/scannedAt:objet1|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex', 'scan.scan_present'] 
+IDENTIQUE|brut:bon|ec admis [] |porte admis [] 
+IDENTIQUE|brut:kev|ec refus ['scan.kev_without_vex'] |porte refus ['scan.kev_without_vex'] 
+PLUS-STRICT|brut:cle_racine_double_bonne|ec admis [] |porte panne [] scan : clé en double : "digest"
+REFUS-refus-panne|brut:cle_racine_double_autre|ec refus ['scan.scan_present'] |porte panne [] scan : clé en double : "digest"
+PLUS-STRICT|brut:statements_double_bon|ec admis [] |porte panne [] scan : clé en double : "statements"
+REFUS-refus-panne|brut:statements_double_kev|ec refus ['scan.kev_without_vex'] |porte panne [] scan : clé en double : "statements"
+PLUS-STRICT|brut:kev_double_faux|ec admis [] |porte panne [] scan : clé en double : "kev"
+REFUS-refus-panne|brut:kev_double_vrai|ec refus ['scan.kev_without_vex'] |porte panne [] scan : clé en double : "kev"
+IDENTIQUE|brut:kev_casse|ec admis [] |porte admis [] 
+PLUS-STRICT|brut:type_double_bon|ec admis [] |porte panne [] scan : clé en double : "predicateType"
+REFUS-refus-panne|brut:type_double_autre|ec refus ['scan.scan_present'] |porte panne [] scan : clé en double : "predicateType"
+REFUS-refus-panne|brut:vulnerabilites_double_vides|ec refus ['scan.kev_without_vex'] |porte panne [] scan : clé en double : "vulnerabilities"
+PLUS-STRICT|brut:vulnerabilites_double_apres|ec admis [] |porte panne [] scan : clé en double : "vulnerabilities"
+PLUS-STRICT|brut:malveillant_double|ec admis [] |porte panne [] scan : clé en double : "malicious"
+PLUS-STRICT|brut:sujet_double|ec admis [] |porte panne [] scan : clé en double : "sha256"
+REFUS-refus-panne|brut:cle_digest_majuscule|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|brut:cles_deux_casses|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|brut:cle_racine_en_plus|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|brut:cle_racine_en_plus_appelant|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-panne-panne|brut:vide|ec panne [] Expecting value: line 1 column 1 (char 0) ': parser unmarshal: unmarshal json: unexpected end of JSON input, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : EOF
+REFUS-panne-panne|brut:blanc|ec panne [] Expecting value: line 1 column 1 (char 0) ': parser unmarshal: unmarshal json: unexpected end of JSON input, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : EOF
+PLUS-STRICT|brut:null|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|brut:liste|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|brut:texte|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|brut:nombre|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+PLUS-STRICT|brut:objet_vide|ec admis [] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-panne-panne|brut:deux_valeurs|ec panne [] Expecting value: line 1 column 1 (char 0) "hal: unmarshal json: invalid character '{' after top-level value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : texte après la valeur JSON
+REFUS-panne-panne|brut:deux_valeurs_kev|ec panne [] Expecting value: line 1 column 1 (char 0) "hal: unmarshal json: invalid character '{' after top-level value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : texte après la valeur JSON
+REFUS-panne-panne|brut:deux_documents|ec panne [] Expecting value: line 1 column 1 (char 0) "hal: unmarshal json: invalid character '-' after top-level value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : texte après la valeur JSON
+REFUS-panne-panne|brut:deux_documents_kev_devant|ec panne [] Expecting value: line 1 column 1 (char 0) "hal: unmarshal json: invalid character '-' after top-level value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : texte après la valeur JSON
+REFUS-panne-panne|brut:suite|ec panne [] Expecting value: line 1 column 1 (char 0) "hal: unmarshal json: invalid character 'x' after top-level value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : texte après la valeur JSON
+REFUS-panne-panne|brut:suite_commentaire|ec panne [] Expecting value: line 1 column 1 (char 0) "hal: unmarshal json: invalid character '#' after top-level value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : texte après la valeur JSON
+PLUS-STRICT|brut:bom|ec admis [] |porte panne [] scan : invalid character 'ï' looking for beginning of value
+REFUS-panne-panne|brut:tronque|ec panne [] Expecting value: line 1 column 1 (char 0) ': parser unmarshal: unmarshal json: unexpected end of JSON input, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : unexpected EOF
+REFUS-panne-panne|brut:virgule|ec panne [] Expecting value: line 1 column 1 (char 0) "invalid character '}' looking for beginning of object key string, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character '}' looking for beginning of object key string
+REFUS-panne-panne|brut:apostrophes|ec panne [] Expecting value: line 1 column 1 (char 0) "nvalid character '\\'' looking for beginning of object key string, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-s|porte panne [] scan : invalid character '\'' looking for beginning of object key string
+REFUS-panne-panne|brut:saut_dans_texte|ec panne [] Expecting value: line 1 column 1 (char 0) "arshal: unmarshal json: invalid character '\\n' in string literal, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-s|porte panne [] scan : invalid character '\n' in string literal
+REFUS-panne-panne|brut:nan|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal json: invalid character 'N' looking for beginning of value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character 'N' looking for beginning of value
+REFUS-panne-panne|brut:grand_nombre|ec panne [] Expecting value: line 1 column 1 (char 0) 'son: cannot unmarshal number 1e400 into Go value of type float64, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : json: cannot unmarshal number 1e400 into Go value of type float64
+IDENTIQUE|brut:grand_entier|ec admis [] |porte admis [] 
+IDENTIQUE|brut:kev_nombre|ec refus ['scan.forme'] |porte refus ['scan.forme'] 
+IDENTIQUE|brut:demi_codet|ec admis [] |porte admis [] 
+IDENTIQUE|brut:nul|ec admis [] |porte admis [] 
+IDENTIQUE|brut:profond|ec admis [] |porte admis [] 
+REFUS-panne-panne|brut:tres_profond|ec panne [] Expecting value: line 1 column 1 (char 0) "arshal: unmarshal json: invalid character '[' exceeded max depth, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character '[' exceeded max depth
+IDENTIQUE|brut:gros|ec admis [] |porte admis [] 
+IDENTIQUE|brut:ancre|ec admis [] |porte admis [] 
+REFUS-panne-panne|brut:enonces_colles|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal: unmarshal json: invalid character '{' after array element, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character '{' after array element
+REFUS-panne-panne|brut:enonce_virgule_vide|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal json: invalid character ']' looking for beginning of value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character ']' looking for beginning of value
+IDENTIQUE|brut:enonce_texte_de_json|ec refus ['scan.scan_present'] |porte refus ['scan.scan_present'] 
+REFUS-panne-panne|brut:yaml|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal json: invalid character 'd' looking for beginning of value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character 'd' looking for beginning of value
+REFUS-panne-panne|brut:yaml_doublon|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal json: invalid character 'd' looking for beginning of value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character 'd' looking for beginning of value
+REFUS-panne-panne|brut:yaml_ancres|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal json: invalid character 'd' looking for beginning of value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character 'd' looking for beginning of value
+REFUS-panne-panne|brut:yaml_etiquette|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal json: invalid character '!' looking for beginning of value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character '!' looking for beginning of value
+REFUS-refus-panne|brut:digest_vide|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-refus-panne|brut:digest_majuscule|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-refus-panne|brut:digest_prefixe|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-refus-panne|brut:digest_nombre|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+REFUS-refus-panne|brut:digest_liste|ec refus ['scan.scan_present'] |porte panne [] scan : {digest, statements} attendu, digest de l'image jugée
+IDENTIQUE|brut:octets_invalides|ec admis [] |porte admis [] 
+REFUS-panne-panne|brut:utf16|ec panne [] Expecting value: line 1 column 1 (char 0) "rshal json: invalid character 'ÿ' looking for beginning of value, path: /home/gigi/.cache/supply-chain-argo-l3/porte/travail-sc|porte panne [] scan : invalid character 'ÿ' looking for beginning of value
+BILAN|AUTRES-CODES 54|IDENTIQUE 1171|PLUS-STRICT 91|REFUS-panne-panne 22|REFUS-refus-panne 14

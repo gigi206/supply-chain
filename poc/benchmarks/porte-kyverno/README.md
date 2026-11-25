@@ -443,6 +443,10 @@ Dans le Job en service, `scan-verifier.sh` écrit `{digest, statements}` et `ec 
 - **S3** : clés en double, l'enveloppe est en panne ; `ec` en admet au moins une (dernière valeur).
 - **I18 étendue** : les mutations Go portent aussi sur `-scan` (une vingtaine de plus) ; 0 à 4 nouvelles survivantes.
 
+**S1 et S3 tenues, S2 en partie** (11:27 UTC, enveloppe `3c53a957`, journaux [bruts](resultats/scan-fichier-1.log) et [complet](resultats/scan-fichier-2.log)) : **1352 fichiers, 0 `PERMISSIF`** ; 1171 identiques, 54 mêmes refus sous d'autres codes, 91 plus stricts, 36 pannes là où `ec` refuse ou tombe aussi. Clés en double : `ec` garde la dernière valeur et admet 7 fichiers sur 12 ; l'enveloppe, panne. Hors bruts, mêmes classes que la parité du scan, sauf 4 dates à un chiffre que le banc ne décale pas (aucune permissive) et 3 refus devenus pannes. S2 manquée : 8 pannes de l'enveloppe quand `ec` admet, toutes des entrées sans liste `statements`.
+
+**Échec ouvert de Conforma, élargi** : `ec validate input` admet aussi `null`, `[]`, `3`, `"x"`, `{}` et `statements` absent, nul, nombre ou booléen (`count(input.statements)` indéfini, la règle `scan_present` se tait). `scan-verifier.sh` écrit toujours une liste ; seule une faute du script ou un autre auteur du fichier l'atteindrait.
+
 ## Le Job, à sec (prédictions, 25/11/2026, avant l'essai)
 
 [`pod.py`](pod.py) assemble la couche (trois binaires, 404 Mo, deux assemblages identiques) et dérive le Job de [celui en service](../../bricks/08-trust-plane/politique/porte-job.yaml) : seuls changent les deux conteneurs qui appelaient `ec`, plus un conteneur `conclure`. Le verdict va dans `/partage/ec.json`, que `horodatage.sh` lit tel quel. Politiques dans deux ConfigMaps **immuables** au nom lié au contenu (502 Kio, 49 % du plafond, et 15 Kio) : rien ne change entre l'empreinte et le jugement. Rien n'est appliqué, aucun registre touché.

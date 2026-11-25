@@ -1,0 +1,94 @@
+# 2026-11-25T11:31:29Z ; couche 404 Mo, conteneurs ['porte', 'scan-verifier', 'horodatage', 'vsa', 'scan', 'conclure']
+témoin sans shell dans l'image de la porte : code 127 unshare: failed to execute /bin/sh: No such file or directory ; avec, dans les outils : 0
+témoin racine en lecture seule : code 3 KO   open /verdict.json: read-only file system
+témoin configuration en lecture seule : code 3 KO   open /etc/porte/verdict.json: read-only file system
+témoin politiques en lecture seule : code 3 KO   open /politiques/verdict.json: read-only file system
+-- jugement de l'image, horodatage, conclusion
+OK|normale|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|8.5 s|/tmp []|
+OK|deb|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|8.5 s|/tmp []|
+OK|deb_fermeture_deb_absente|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|8.2 s|/tmp []|
+OK|taskrun_seul|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 1 sur 1|7.4 s|/tmp []|
+OK|selection_trente_six|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|signatures lues par horodatage.sh 36 sur 36|4.8 s|/tmp []|
+OK|sujet_autre_depot|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 1 sur 1|4.2 s|/tmp []|
+KO|aucune_signature|absent ([Errno 2] No such file or directory: '/home/gigi/.cache/supply-chain-argo-l3/porte/travail-repetition/noeud/v/partage/ec.json') |codes (-15, 3, 3) attendus None|même verdict False|signatures lues par horodatage.sh -1 sur 0|0.3 s|/tmp ['porte1473551609']|
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/urllib/request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1367, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1413, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1362, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1122, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1066, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/client.py", line 1501, in connect
+    super().connect()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/client.py", line 1032, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 870, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.14/socket.py", line 855, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/repetition.py", line 205, in <module>
+    main()
+    ~~~~^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/repetition.py", line 160, in main
+    banc.preparer(c)
+    ~~~~~~~~~~~~~^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/bout.py", line 71, in preparer
+    self.poser(c["ref"], c["enonces"], 1 if c["signatures"] else 0)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/bout.py", line 61, in poser
+    self.z.att(nom, d, [x if isinstance(x, dict) and "payloadType" in x else self.enveloppe(x) for x in l]) if suffixe == "att" else self.z.sig(nom, d, ["chains"])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/zone.py", line 109, in att
+    self.couches(depot, digest, "att", [(e if isinstance(e, bytes) else json.dumps(e).encode(), DSSE, vide) for e in enveloppes])
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/zone.py", line 103, in couches
+    x = [{"mediaType": t, **self.blob(depot, b), "annotations": a} for b, t, a in l]
+                            ~~~~~~~~~^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/zone.py", line 65, in blob
+    l = self.http("POST", f"/v2/{depot}/blobs/uploads/", b"")[1]["Location"]
+        ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/zone.py", line 61, in http
+    with urllib.request.urlopen(r, context=self.ctx, timeout=30) as f:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 1369, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 1324, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
