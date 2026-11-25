@@ -1,0 +1,48 @@
+2026-11-25T14:02:44Z
+KO|bundler|bundler_e2e_missing_gemspec|identiques 48|absents 1|en plus 6|locaux 0/1|empreintes accord 0 désaccord 0 hermeto seul 1 nous seuls 0 aucune 48|propriétés 0
+  ABSENT|bundler_e2e_missing_gemspec|gem|nokogiri|1.16.7
+  HERMETO_SEULE|bundler_e2e_missing_gemspec|gem|json-schema|3.0.0
+  EN_PLUS|bundler_e2e_missing_gemspec|gem|nokogiri|1.16.7-aarch64-linux
+  EN_PLUS|bundler_e2e_missing_gemspec|gem|nokogiri|1.16.7-arm-linux
+  EN_PLUS|bundler_e2e_missing_gemspec|gem|nokogiri|1.16.7-arm64-darwin
+  EN_PLUS|bundler_e2e_missing_gemspec|gem|nokogiri|1.16.7-x86-linux
+  EN_PLUS|bundler_e2e_missing_gemspec|gem|nokogiri|1.16.7-x86_64-darwin
+  EN_PLUS|bundler_e2e_missing_gemspec|gem|nokogiri|1.16.7-x86_64-linux
+KO|bundler|bundler_e2e_ruby33|identiques 52|absents 0|en plus 6|locaux 2/2|empreintes accord 0 désaccord 0 hermeto seul 1 nous seuls 0 aucune 52|propriétés 1
+  HERMETO_SEULE|bundler_e2e_ruby33|gem|json-schema|3.0.0
+  EN_PLUS|bundler_e2e_ruby33|gem|nokogiri|1.16.7-aarch64-linux
+  EN_PLUS|bundler_e2e_ruby33|gem|nokogiri|1.16.7-arm-linux
+  EN_PLUS|bundler_e2e_ruby33|gem|nokogiri|1.16.7-arm64-darwin
+  EN_PLUS|bundler_e2e_ruby33|gem|nokogiri|1.16.7-x86-linux
+  EN_PLUS|bundler_e2e_ruby33|gem|nokogiri|1.16.7-x86_64-darwin
+  EN_PLUS|bundler_e2e_ruby33|gem|nokogiri|1.16.7-x86_64-linux
+KO|bundler|bundler_e2e_ruby40|identiques 52|absents 0|en plus 6|locaux 2/2|empreintes accord 0 désaccord 0 hermeto seul 1 nous seuls 0 aucune 52|propriétés 1
+  HERMETO_SEULE|bundler_e2e_ruby40|gem|json-schema|3.0.0
+  EN_PLUS|bundler_e2e_ruby40|gem|nokogiri|1.16.7-aarch64-linux
+  EN_PLUS|bundler_e2e_ruby40|gem|nokogiri|1.16.7-arm-linux
+  EN_PLUS|bundler_e2e_ruby40|gem|nokogiri|1.16.7-arm64-darwin
+  EN_PLUS|bundler_e2e_ruby40|gem|nokogiri|1.16.7-x86-linux
+  EN_PLUS|bundler_e2e_ruby40|gem|nokogiri|1.16.7-x86_64-darwin
+  EN_PLUS|bundler_e2e_ruby40|gem|nokogiri|1.16.7-x86_64-linux
+OK|cargo|cargo_e2e|identiques 88|absents 0|en plus 0|locaux 4/4|empreintes accord 88 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0
+OK|cargo|cargo_e2e_no_proxy|identiques 88|absents 0|en plus 0|locaux 4/4|empreintes accord 88 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0
+OK|cargo|cargo_mixed_git_crate_dependency|identiques 2|absents 0|en plus 0|locaux 1/1|empreintes accord 2 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0
+KO|generic|generic_e2e|identiques 0|absents 1|en plus 0|locaux 0/0|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0
+  ABSENT|generic_e2e|generic|is-number-7.0.0.tgz|None
+KO|generic|generic_e2e_basic_auth|identiques 0|absents 1|en plus 0|locaux 0/0|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0
+  ABSENT|generic_e2e_basic_auth|generic|six-1.17.0-py2.py3-none-any.whl|None
+KO|generic|generic_e2e_bearer_auth|identiques 0|absents 1|en plus 0|locaux 0/0|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0
+  ABSENT|generic_e2e_bearer_auth|generic|six-1.17.0-py2.py3-none-any.whl|None
+KO|generic|generic_e2e_maven|identiques 0|absents 2|en plus 0|locaux 0/0|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0
+  ABSENT|generic_e2e_maven|maven|org.apache.ant/ant|1.10.14
+  ABSENT|generic_e2e_maven|maven|org.apache.ant/ant-launcher|1.10.14
+Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/syft_source.py", line 106, in <module>
+    comps, _ = composants(portee(mode, d, p))
+                          ~~~~~~^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/syft_source.py", line 82, in portee
+    arts += syft((d / "in" / pk.get("path", ".")).resolve(), [cat])
+            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/syft_source.py", line 35, in syft
+    raise RuntimeError(p.stderr[-400:])
+RuntimeError

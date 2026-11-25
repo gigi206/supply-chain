@@ -10,6 +10,8 @@ import ast
 import hashlib
 import json
 import pathlib
+import re
+import shutil
 import sys
 
 RACINE = pathlib.Path.home() / ".cache/supply-chain-argo-l3/hermeto"
@@ -43,6 +45,21 @@ def parametres(racine=RACINE):
                 continue
             r[(f.parent.name, nom)] = {k.arg: _litteral(k.value) for k in tp[0].keywords}
     return r
+
+
+def arbre(d, dest):
+    """Arbre de sources d'un scénario, assemblé dans dest : in/ (ou source_dir de repo.yaml) et les sous-modules."""
+    conf = (d / "repo.yaml").read_text() if (d / "repo.yaml").exists() else ""
+    haut = re.search(r"^source_dir: (\S+)$", conf, re.M)
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(d / (haut.group(1) if haut else "in"), dest, symlinks=True)
+    sous = re.findall(r"^  - path_in_parent: (\S+)\n    source_dir: (\S+)$", conf, re.M)
+    if conf.count("path_in_parent") != len(sous):
+        raise SystemExit(f"repo.yaml non lu en entier : {d}")
+    for chemin, source in sous:
+        shutil.copytree(d / source, dest / chemin, symlinks=True)
+    return dest
 
 
 def scenarios(racine=RACINE):

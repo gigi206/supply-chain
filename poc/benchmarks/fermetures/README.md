@@ -20,7 +20,7 @@
 
 rpm et deb sont hors périmètre : la plateforme les traite déjà sans Hermeto (05 et 06).
 
-**Corpus** ([`corpus.py`](corpus.py)) : les scénarios d'intégration de Hermeto au tag 0.64.0 (archive contrôlée par sha256, lue dans le cache, jamais copiée ici : GPL-3.0). 103 scénarios : 68 avec un SBOM attendu, dont 8 rpm exclus, et 35 sans (refus attendus, ou réussite sans SBOM contrôlé). Les SBOM attendus sont ceux que la CI de Hermeto compare à sa sortie, à l'ordre près (`fetch_deps_and_check_output`) ; Hermeto n'est donc pas relancé pour la partie SBOM. Son code n'est ni exécuté, ni porté.
+**Corpus** ([`corpus.py`](corpus.py)) : les scénarios d'intégration de Hermeto au tag 0.64.0 (archive contrôlée par sha256, lue dans le cache, jamais copiée ici : GPL-3.0). 103 scénarios : 68 avec un SBOM attendu, dont 9 rpm exclus, et 35 sans (refus attendus, ou réussite sans SBOM contrôlé). Les SBOM attendus sont ceux que la CI de Hermeto compare à sa sortie, à l'ordre près (`fetch_deps_and_check_output`) ; Hermeto n'est donc pas relancé pour la partie SBOM. Son code n'est ni exécuté, ni porté.
 
 **Comparateur** ([`comparer.py`](comparer.py)), figé avant la mesure : clé (type, nom, version), une variante par commit git ; catégories LOCAL, PAQUET (Go), RPM, DEP ; verdicts éliminatoires `ABSENT`, `DESACCORD`, `HERMETO_SEULE`, sauf motif écrit ; `EN_PLUS`, `NOTRE_SEULE` et `PROPRIETE` comptés et à expliquer. Éprouvé par [`mutations_comparateur.py`](mutations_comparateur.py) : 16 838 altérations, une à la fois, 0 non vue ; **0 paquet Go orphelin**, donc chaque paquet Go listé par Hermeto appartient à un module présent ou à la bibliothèque standard.
 
@@ -38,7 +38,7 @@ La classe 4 départage « outil natif » et « lecteur de verrou maison », par 
 
 ## Prédictions, candidat Syft (commitées avant le premier passage)
 
-Syft 1.38.0, sans réseau ([`syft_source.py`](syft_source.py)), portées `entier` (comme en service) et `chemin` (mêmes chemins et types que Hermeto). 60 scénarios.
+Syft 1.38.0, sans réseau ([`syft_source.py`](syft_source.py)), portées `entier` (comme en service) et `chemin` (mêmes chemins et types que Hermeto). 59 scénarios (« 60 » et « 8 rpm » dans le commit des prédictions : mauvais compte, corrigé).
 
 - **F1 (cargo)** : 0 `ABSENT` sur les crates du registre, empreintes en accord ; les dépendances git sont trouvées, leur commit aussi. Confiance haute pour le registre, moyenne pour git.
 - **F2 (npm, verrous v2 et v3)** : 0 `ABSENT` sur les paquets du registre. Les alias sont nommés par l'alias et non par le vrai paquet : `ABSENT` sur `npm_aliased_deps`. Confiance moyenne.
@@ -51,3 +51,37 @@ Syft 1.38.0, sans réseau ([`syft_source.py`](syft_source.py)), portées `entier
 - **F9 (empreintes)** : `NOTRE_SEULE` > 0 pour npm, cargo et Go (Syft lit `integrity`, `checksum`, `h1`) là où Hermeto n'a pas d'empreinte ; `DESACCORD` = 0 partout. Confiance moyenne.
 - **F10** : en portée `entier`, plus d'`EN_PLUS` et pas moins d'`ABSENT` qu'en portée `chemin`, sauf pour les fichiers de construction de pip. Confiance moyenne.
 - **F11** : Syft seul ne suffit pas (au moins un `ABSENT` sans motif dans pip, maven et les fichiers divers), et suffit pour cargo. Confiance haute.
+
+## Résultats, candidat Syft (25/11/2026, 14:03 à 14:06 UTC)
+
+Premier passage [arrêté](resultats/syft-chemin-1-arrete.log) au premier scénario à sous-module (arbre non assemblé ; corrigé). Deuxième ([`syft-chemin-2`](resultats/syft-chemin-2.log)) : 125 `DESACCORD`, tous dus à mon lecteur (le sha1 d'une URL yarn 1 lu comme un commit ; corrigé). Passages retenus :
+
+| Portée | Scénarios en écart | `IDENTIQUE` | `ABSENT` | `HERMETO_SEULE` | `DESACCORD` | `NOTRE_SEULE` |
+|---|---|---|---|---|---|---|
+| [`chemin`](resultats/syft-chemin-3.log) (défauts de Syft) | 26 sur 59 | 1182 | 1230 | 12 | 0 | 312 |
+| [`dev`](resultats/syft-dev-1.log) | 23 sur 59 | 1236 | 1176 | 12 | 0 | 315 |
+| [`entier`](resultats/syft-entier-1.log) (comme en service) | 26 sur 59 | 1213 | 1199 | 13 | 0 | 340 |
+
+Sur les 1176 `ABSENT` de la portée `dev`, 635 viennent de maven et 431 des crates cachées dans des sdists Python ; les 110 autres touchent yarn, Go (espaces de travail), pnpm, pip, fichiers divers et bundler.
+
+**Constat, à signaler : Syft 1.38.0 n'est pas stable sur yarn 2+.** Huit passages sur le même `yarn.lock` donnent huit listes différentes ([journal](resultats/syft-stabilite-1.log)) : 136 paquets à chaque fois, alors que le verrou en a 139 du registre, dont 14 noms à plusieurs versions. Il garde une version par nom, pas toujours la même. Les CVE de la version perdue ne sont donc pas vues. Stable sur cargo, npm, pnpm et yarn 1 (8 passages identiques). En service, seul npm est utilisé : pas touché aujourd'hui.
+
+**Autres constats** :
+- **Dépendances de développement** : Syft écarte par défaut celles de JavaScript (49 absentes sur `npm_bundled_lockfile3`). Or ce sont elles qui construisent l'interface : elles sont dans la fermeture. En service, `scanner.sh` ne les demande pas.
+- **Go** : Syft 1.38.0 appelle `go list` (`packages.Load`) quand un `go` est dans le PATH ; sans `go`, il lit `go.mod`. Le SBOM dépend donc de l'environnement. Banc fait sans `go`.
+- **Empreintes** : là où les deux en ont, elles sont toutes égales. Syft en a 312 à 340 que Hermeto n'a pas (`integrity`, `h1`) ; il n'en a aucune pour pip, uv, pnpm, yarn 2+ et bundler.
+
+| Prédiction | Verdict |
+|---|---|
+| F1 cargo | **Tenue** |
+| F2 npm | **Non tenue** : 0 absent du registre seulement avec les dépendances de développement ; l'alias, lui, est bien nommé |
+| F3 bundler | **En partie** : gems trouvés, mais variantes par plateforme nommées autrement (6 en plus), commit git perdu |
+| F4 Go | **En partie** : peu d'`EN_PLUS` ; espaces de travail et vendoring vide manqués, comme prévu |
+| F5 pip, uv | **Tenue** |
+| F6 yarn, pnpm | **En partie** : l'instabilité sur yarn n'était pas prédite |
+| F7 maven, F8 fichiers divers | **Tenues** |
+| F9 empreintes | **Tenue** |
+| F10 portées | **Non tenue** : la portée `entier` a moins d'`ABSENT` (1199 contre 1230) |
+| F11 | **Tenue** |
+
+**Suite** : des lecteurs de verrou à nous pour tous les formats de la partie A. Syft reste le second avis (il confirme cargo et npm), et le seul disponible pour une partie de B.
