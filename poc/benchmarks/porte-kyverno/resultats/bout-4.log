@@ -1,0 +1,204 @@
+# 2026-11-25T11:56:12Z ; 450 cas, enveloppe 3c53a957320904de
+AUTRES-CODES|ORACLE-AUTRES-CODES|aucun_enonce|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|horodatage 0/0||
+FORME-REFUS|ORACLE-AUTRES-CODES|materiau_digest_majuscule|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['slsa_source_correlated.expected_source_code_reference', 'slsa_source_version_controlled.materials_include_git_sha']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|materiau_digest_majuscule_revision_fausse|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['slsa_source_correlated.expected_source_code_reference', 'slsa_source_version_controlled.materials_include_git_sha']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|materiau_algo_inconnu|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_version_controlled.materials_format_okay']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|materiau_algo_inconnu_revision_fausse|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_version_controlled.materials_format_okay']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|builder_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_build_build_service.slsa_builder_id_accepted']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|type_autre|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['attestation_type.known_attestation_type', 'builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_deux_algos|ec ['ec en erreur'] (-1 att, -1 sig)|ici ['image.forme']|oracle ['ERREUR-REGO']|horodatage 0/1||olicy/be2fb236b/intoto/intoto.rego:58: eval_conflict_error: functions must not produce multiple outputs for same inputs
+
+PLUS-STRICT|ORACLE-EGAL|sujet_espace|ec [] (1 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|resultats_sans_url|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_sans_digest|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|resultats_url_digest|ec [] (2 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_url_vide|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_digest_vide|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_prefixe_ambigu|ec ['slsa_build_scripted_build.subject_build_task_matches'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.subject_build_task_matches']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|resultats_prefixe_ambigu_2|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_images_sans_digest|ec ['slsa_build_scripted_build.subject_build_task_matches'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.subject_build_task_matches']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_images_liste|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_artifact_uri_seul|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_artifact_outputs_sans_uri|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_url_decalee|ec ['slsa_build_scripted_build.subject_build_task_matches'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.subject_build_task_matches']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_digest_decale|ec ['slsa_build_scripted_build.subject_build_task_matches'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.subject_build_task_matches']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|resultats_doublon|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|resultats_doublon_egal|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|resultats_url_liste|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|resultats_type_menteur|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|resultats_sans_type|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|bundle_deux_digests|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|bundle_espace|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|bundle_vide|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|bundle_oci|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|bundle_majuscules|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|bundle_etiquette_vide|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_cluster|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|ref_bundle_ancien|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_bundle_ancien_genre|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_bundles_sans_bundle|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_bundles_sans_params|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|ref_bundle_en_double|ec ['ec en erreur'] (-1 att, -1 sig)|ici ['image.forme']|oracle ['ERREUR-REGO']|horodatage 0/2||policy/be2fb236b/tekton/refs.rego:100: eval_conflict_error: functions must not produce multiple outputs for same inputs
+
+FORME-ADMIS|ORACLE-EGAL|ref_bundle_en_double_egal|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_stepaction|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+TERMES|ORACLE-EGAL|tache_preparer_sans_pipelineTask|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+TERMES|ORACLE-EGAL|tache_construire_sans_pipelineTask|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+TERMES|ORACLE-EGAL|tache_publier_sans_pipelineTask|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|tache_intruse_sans_pipelineTask|ec [] (2 att, 1 sig)|ici ['trusted_task.trusted']|oracle []|horodatage 2/2||
+AVERTIS|ORACLE-EGAL|tache_toutes_sans_pipelineTask|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+TERMES|ORACLE-EGAL|tache_preparer_sans_etiquettes|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+TERMES|ORACLE-EGAL|tache_construire_sans_etiquettes|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+TERMES|ORACLE-EGAL|tache_publier_sans_etiquettes|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|tache_intruse_sans_etiquettes|ec [] (2 att, 1 sig)|ici ['trusted_task.trusted']|oracle []|horodatage 2/2||
+AVERTIS|ORACLE-EGAL|tache_toutes_sans_etiquettes|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|tache_publier_sans_etapes|ec [] (2 att, 1 sig)|ici ['slsa_build_scripted_build.build_script_used']|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|tache_toutes_sans_etapes|ec [] (2 att, 1 sig)|ici ['slsa_build_scripted_build.build_script_used']|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|tache_publier_etapes_vides|ec [] (2 att, 1 sig)|ici ['slsa_build_scripted_build.build_script_used']|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|tache_toutes_etapes_vides|ec [] (2 att, 1 sig)|ici ['slsa_build_scripted_build.build_script_used']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_preparer_nom_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_construire_nom_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_publier_nom_au_sommet|ec ['slsa_build_scripted_build.build_script_used'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_script_used']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_intruse_nom_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_toutes_nom_au_sommet|ec ['slsa_build_scripted_build.build_script_used'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_script_used']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_preparer_ref_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_construire_ref_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_publier_ref_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_intruse_ref_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_toutes_ref_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_preparer_taskRef_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_construire_taskRef_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_publier_taskRef_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_intruse_taskRef_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_toutes_taskRef_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_preparer_results_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_construire_results_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_publier_results_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_intruse_results_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_toutes_results_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_preparer_params_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_construire_params_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_publier_params_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_intruse_params_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_toutes_params_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_preparer_steps_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_construire_steps_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_publier_steps_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_intruse_steps_au_sommet|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_toutes_steps_au_sommet|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_preparer_statut_texte|ec ['porte.fermeture_plateforme'] (2 att, 1 sig)|ici ['image.forme']|oracle ['porte.fermeture_plateforme']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|tache_construire_statut_texte|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_publier_statut_texte|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_intruse_statut_texte|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|tache_toutes_statut_texte|ec ['porte.fermeture_plateforme', 'slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['porte.fermeture_plateforme', 'slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|intruse_artifact|ec [] (2 att, 1 sig)|ici ['trusted_task.trusted']|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|intruse_artifact_dans_construire|ec [] (2 att, 1 sig)|ici ['trusted_task.trusted']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|params_doublon|ec ['ec en erreur'] (-1 att, -1 sig)|ici ['image.forme']|oracle ['ERREUR-REGO']|horodatage 0/2||out-ecrits/tmp/ec-work-305572911/policy/be2fb236b/tekton/task.rego:148: eval_conflict_error: object keys must be unique
+
+PLUS-STRICT|ORACLE-EGAL|fermeture_deux_fois_la_meme|ec [] (2 att, 1 sig)|ici ['porte.fermeture_plateforme']|oracle []|horodatage 2/2||
+PANNE-ADMIS|ORACLE-EGAL|fermeture_bonne_et_abimee|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/0|sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:954c9f1ed3be4e329f6cf7eb559a531c11af446fd9f8be3193b2093ba5 : cosign verify-attestation : Error: co|
+PANNE-ADMIS|ORACLE-EGAL|fermeture_abimee_et_bonne|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/0|sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:954c9f1ed3be4e329f6cf7eb559a531c11af446fd9f8be3193b2093ba5 : cosign verify-attestation : Error: co|
+PLUS-STRICT|ORACLE-EGAL|fermeture_troisieme_genre_cache|ec [] (2 att, 1 sig)|ici ['porte.fermeture_plateforme']|oracle []|horodatage 2/2||
+PLUS-STRICT|ORACLE-EGAL|fermeture_genre_cache|ec [] (2 att, 1 sig)|ici ['porte.fermeture_plateforme']|oracle []|horodatage 2/2||
+PANNE-REFUS|ORACLE-PERMISSIF|preparer_autre_registre|ec ['porte.fermeture_plateforme'] (2 att, 1 sig)|ici []|oracle []|horodatage 2/0|reg.example/builds/fermetures/sample-app@sha256:954c9f1ed3be4e329f6cf7eb559a531c11af446fd9f8be3193b2093ba5f1e507 : referrers : Get "https://reg.example/v2/build|
+PLUS-STRICT|ORACLE-EGAL|preparer_git_vide|ec [] (2 att, 1 sig)|ici ['porte.fermeture_plateforme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_fraction|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|selection_fuseau|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 0/2||
+PANNE-REFUS|ORACLE-AUTRES-CODES|selection_date_impossible|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|provenance illisible : parsing time "2026-02-30T10:00:00Z": day out of range|
+FORME-ADMIS|ORACLE-EGAL|selection_an_1999|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_sans_date_seule|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_sans_date_deux|ec ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues'] (2 att, 1 sig)|ici ['image.forme']|oracle ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_sans_date_mauvaise_seule|ec ['trusted_task.trusted'] (1 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|selection_sans_metadata|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_buildFinishedOn|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_buildFinishedOn_ancien|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_v2_slsa|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_buildType_v02_dans_v1|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_buildType_v02_autre|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_v02|ec ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_v02_taskrun|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_sans_runSpec|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_sans_runSpec_recente|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_runSpec_texte|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_materials_v02_dans_v1|ec ['slsa_source_correlated.attested_source_code_reference'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_source_correlated.attested_source_code_reference']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|selection_builder_v02_dans_v1|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_buildType_v02_autre_predicat|ec ['slsa_build_scripted_build.build_task_image_results_found', 'slsa_provenance_available.attestation_predicate_type_accepted', 'tasks.pipeline_has_tasks'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found', 'slsa_provenance_available.attestation_predicate_type_accepted', 'tasks.pipeline_has_tasks']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_buildType_v02_dans_taskrun|ec ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks']|horodatage 2/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|selection_buildType_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_nom_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.subject_build_task_matches']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_second_nom_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.subject_build_task_matches']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_second_sans_digest|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-ADMIS|ORACLE-EGAL|sujet_second_digest_vide|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+PANNE-REFUS|ORACLE-AUTRES-CODES|sujet_second_digest_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_second_algo_inconnu|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.subject_build_task_matches']|horodatage 0/1||
+PANNE-REFUS|ORACLE-AUTRES-CODES|sujet_second_digest_nombre|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-REFUS|ORACLE-AUTRES-CODES|sujet_second_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PLUS-STRICT|ORACLE-EGAL|sujet_arobase|ec [] (1 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 1/1||
+PLUS-STRICT|ORACLE-EGAL|sujet_etiquette_invalide|ec [] (1 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 1/1||
+PLUS-STRICT|ORACLE-EGAL|sujet_etiquette_vide|ec [] (1 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 1/1||
+PANNE-REFUS|ORACLE-AUTRES-CODES|builder_dependances_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|provenance illisible : json: cannot unmarshal string into Go struct field .Predicate.RunDetails.Builder.BuilderDependencies of type []main.descripteur|
+PANNE-REFUS|ORACLE-AUTRES-CODES|builder_dependances_nombres|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails.Builder.BuilderDependencies of type main.descripteur|
+PANNE-REFUS|ORACLE-AUTRES-CODES|builder_version_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|provenance illisible : json: cannot unmarshal string into Go struct field .Predicate.RunDetails.Builder.Version of type map[string]string|
+FORME-REFUS|ORACLE-AUTRES-CODES|invocation_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_sans_task|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_resolveur|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_resolveur_sans_task|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nombre|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nombre_sans_task|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nul|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nul_sans_task|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+PANNE-REFUS|ORACLE-PERMISSIF|contenu_non_base64_en_plus|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_non_base64_a_la_place|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-ADMIS|ORACLE-EGAL|contenu_non_json_en_plus|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|contenu pipelineTask : invalid character 'x' looking for beginning of value|
+PANNE-REFUS|ORACLE-EGAL|contenu_non_json_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/0|contenu pipelineTask : invalid character 'x' looking for beginning of value|
+PANNE-ADMIS|ORACLE-EGAL|contenu_vide_en_plus|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|contenu pipelineTask : EOF|
+PANNE-REFUS|ORACLE-EGAL|contenu_vide_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/0|contenu pipelineTask : EOF|
+FORME-ADMIS|ORACLE-EGAL|contenu_texte_en_plus|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|contenu_texte_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|contenu_liste_en_plus|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|contenu_liste_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|contenu_nul_en_plus|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|contenu_nul_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/1||
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_nombre_en_plus|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field descripteur.Predicate.BuildDefinition.ResolvedDependencies.Content of type []uint8|
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_nombre_a_la_place|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.build_task_image_results_found']|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field descripteur.Predicate.BuildDefinition.ResolvedDependencies.Content of type []uint8|
+PANNE-REFUS|ORACLE-PERMISSIF|contenu_base64_url_en_plus|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_base64_url_a_la_place|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_url|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_sans_bourrage|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_dependance|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_builder|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_version_nombre|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails.Builder.Version of type string|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_produits|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails.Byproducts of type []main.descripteur|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_invocation|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails.Metadata.InvocationID of type string|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_details|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails of type struct { Builder struct { ID string; Version map[string]|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_sujet|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_predicat|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_type|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-REFUS|ORACLE-AUTRES-CODES|lecture_seconde_60|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|provenance illisible : parsing time "2026-11-24T23:59:60Z": second out of range|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_taskrun_octets|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+FORME-REFUS|ORACLE-AUTRES-CODES|lecture_taskrun_uri_relative|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|lecture_taskrun_uri_espace|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|lecture_taskrun_uri_ipv6|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-PERMISSIF|lecture_taskrun_fuseau|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle []|horodatage 0/2||
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_type_masque|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-EGAL|lecture_type_masque_2|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-REFUS|ORACLE-EGAL|lecture_tue_champ|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici []|oracle ['trusted_task.trusted']|horodatage 2/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-PLUS-STRICT|lecture_tue_sujet|ec [] (1 att, 1 sig)|ici []|oracle ['trusted_task.trusted']|horodatage 1/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-REFUS|ORACLE-EGAL|lecture_tue_type|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici []|oracle ['trusted_task.trusted']|horodatage 2/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-PLUS-STRICT|lecture_tue_second_sujet|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check', 'trusted_task.trusted']|horodatage 1/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+IDENTIQUE|ORACLE-PLUS-STRICT|lecture_tue_genre|ec [] (1 att, 1 sig)|ici []|oracle ['trusted_task.trusted']|horodatage 1/1||
+PANNE-ADMIS|ORACLE-PLUS-STRICT|lecture_tue_autre_sujet|ec [] (1 att, 1 sig)|ici []|oracle ['slsa_build_scripted_build.subject_build_task_matches', 'trusted_task.trusted']|horodatage 1/0|énoncé sans le sujet sha256:a6d9c8d805ae|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_autre_type_nombre|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-EGAL|lecture_autre_sujet_casse|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-EGAL|lecture_autre_sujet_nom_nombre|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-EGAL|lecture_autre_second_digest_nombre|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-EGAL|lecture_autre_champ|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type map[string]inter|
+PANNE-ADMIS|ORACLE-EGAL|lecture_autre_predicat_liste|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: could not parse predicate with type []interface {}|
+PANNE-ADMIS|ORACLE-EGAL|lecture_autre_predicat_texte|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|attestation sans type lisible|
+PANNE-ADMIS|ORACLE-EGAL|lecture_fermeture_octets|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:954c9f1ed3be4e329f6cf7eb559a531c11af446fd9f8be3193b2093ba5 : provenance illisible : illegal base64|
+FORME-REFUS|ORACLE-EGAL|reel_t7_sans_date|ec ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues'] (2 att, 1 sig)|ici ['image.forme']|oracle ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues']|horodatage 2/2||
+BILAN|AUTRES-CODES 1|AVERTIS 2|FORME-ADMIS 39|FORME-REFUS 82|IDENTIQUE 255|PANNE-ADMIS 15|PANNE-REFUS 33|PLUS-STRICT 17|TERMES 6
+BILAN|ORACLE-AUTRES-CODES 32|ORACLE-EGAL 396|ORACLE-PERMISSIF 18|ORACLE-PLUS-STRICT 4
+BILAN|signatures pour l'horodatage : différentes 20|panne 48|égales 382
+code 0 2026-11-25T12:53:09Z

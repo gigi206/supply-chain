@@ -1,0 +1,8 @@
+# 2026-11-25T13:03:41Z ; témoin : ({'scan.kev_without_vex', 'scan.base_recente', 'scan.malicious', 'scan.scan_recent'}, set(), False) ({'scan.kev_without_vex', 'scan.base_recente', 'scan.malicious', 'scan.scan_recent'}, set(), False, set(), set())
+include/exclude : 49 identiques, 0 écarts
+volatileConfig : 15 identiques, 0 écarts
+garde : 48 cumulés (volatileConfig et garde)
+effective_on à 2029-12-31T23:59:59Z : ec violation=False avertissement=True | porte (adoucir) violation=False avertissement=True
+effective_on à 2030-01-01T00:00:01Z : ec violation=True avertissement=False | porte (adoucir) violation=True avertissement=False
+au-delà de ec, un terme :  ({'scan.base_recente', 'scan.malicious', 'scan.scan_recent'}, set(), False, {'scan.kev_without_vex'}, set())
+BILAN|identiques 97 |écarts 0

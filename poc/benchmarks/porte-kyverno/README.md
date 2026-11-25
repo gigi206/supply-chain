@@ -120,7 +120,7 @@ Le service n'utilise aujourd'hui ni `exclude`, ni `volatileConfig`, ni `effectiv
 ## État au 24/11/2026
 
 - **Jalon 1 (scan) : tenu**, avec les écarts prédits, classés et figés ([`ecarts-scan.json`](ecarts-scan.json)). **Jalon 1b : mesuré sur le scan seulement.** Local, hors réseau, CLI 1.20.0 et 1.19.2.
-- **Reste** : jalon 2 (les 35 codes du jugement des images ; tableau porté, tenu par cosign ou sans objet à écrire d'abord), jalon 3 (bout en bout sur un Zot local, vraies signatures), puis un pod. **« Remplaçant prêt » n'est pas écrit.**
+- **Reste** : jalon 2 (les 35 codes du jugement des images ; tableau porté, tenu par cosign ou sans objet à écrire d'abord), jalon 3 (bout en bout sur un Zot local, vraies signatures), puis un pod. **« Remplaçant prêt » n'est pas écrit.** (État du 24/11 ; clôture des jalons 2 et 3 local en fin de fichier.)
 - **Au propriétaire** : une KEV peut-elle être exemptée par réglage, hors VEX (recommandé : non, posé ainsi) ; durée maximale d'une exception ; quelle provenance juger (trois règles) ; la décision C reste ce qu'elle est.
 - **Pour l'autre session** : deux échecs ouverts de `scan.rego` (KEV sans `id`, entrée sans `statements`), sans effet connu aujourd'hui.
 - **Limite de l'enveloppe** : `encoding/json` ignore la casse des clés ; deux clés qui ne diffèrent que par la casse dans un fichier de réglages ne sont pas refusées.
@@ -476,3 +476,27 @@ Les 449, 586 et 513 cas face au vrai `ec` ont été mesurés sur `6b716aa0` et `
 **I18 tenue** (passage [13](resultats/mutations-13.log), départ 11:41:43 UTC ; [12](resultats/mutations-12.log) : 4 mutations ne compilaient pas, réécrites) : **211 vues sur 216**, aucune nouvelle survivante ; les 5 sont les équivalentes déjà connues.
 
 **I17 tenue** (binaire `3c53a957`, [image](resultats/parite-image-10.log) 12:40:02 UTC, [scan](resultats/parite-scan-7.log) 12:46:05 UTC) : 3425 cas d'image et 47 directes, 1323 de scan, **0 `PERMISSIF`, 0 `KO`**, mêmes classes cas par cas en 1.20.0 et 1.19.2 et qu'aux passages précédents ; un `IDENTIQUE` de plus, `fermeture_builder_adresse`, identique aussi face au vrai `ec` ([journal](resultats/bout-fermeture-1.log)).
+
+**L16 tenue** : `3c53a957`, mêmes classes, mêmes codes et même rapport à l'oracle, cas par cas, que sur `6b716aa0` et `17a3135a`. Écrits [450](resultats/bout-4.log) (12:53:09 UTC), devant [513](resultats/bout-devant-2.log) (12:55:45), altérés [586](resultats/bout-admis-3.log) (13:03:25) : **0 `PERMISSIF`, 0 `KO COMPTE`**. [Bundles](resultats/bout-bundles-4.log) et [images réelles](resultats/bout-reel-5.log) inchangés. Souplesse : scan [97 sur 97](resultats/souplesse-5.log), image [114 sur 117, 3 plus strictes, 0 plus permissive](resultats/souplesse-image-5.log), comme avant.
+
+## Clôture des jalons 2 et 3 local (25/11/2026, binaire `3c53a957`)
+
+**Tenus, avec réserves.** Aucune recommandation d'adoption, « remplaçant prêt » reste interdit avant un vrai pod, et la décision C (ADR 0000) n'est pas rouverte.
+
+| Mesure, binaire final | Résultat |
+|---|---|
+| Face au vrai `ec`, de bout en bout (registre jetable, vraies signatures d'essai) | 1549 cas, 0 admis à tort, 0 attestation lue par `ec` seul |
+| Images réelles (`f5e6bcb0`, `3a7ca1b1`) | mêmes verdicts que `ec` |
+| Hors registre, face aux règles Rego, Kyverno 1.20.0 et 1.19.2 | 3425 cas d'image, 47 entrées directes, 1323 cas de scan, 0 admis à tort |
+| Fichier de scan, face à `ec validate input` (binaire identique) | 1352 fichiers, 0 admis à tort |
+| Mutations | règles d'image 141 sur 143, enveloppe 211 sur 216, règles de scan 33 sur 35 (25/11 04:32, règles inchangées depuis) ; les autres sont équivalentes, ou arrêtées par le contrat de l'enveloppe |
+| Conteneurs du Job répétés sans cluster | 12 images et 9 scans, 0 écart |
+
+**Réserves.**
+1. Les trois défauts trouvés de bout en bout (image absente, décodage, attestation tue) étaient dans la **collecte autour de cosign**, aucun dans les règles : c'est la partie à surveiller à chaque montée de cosign.
+2. Plus strict que Conforma par choix (dates, forme, clés en double, tâches en double) : une provenance inhabituelle est refusée, pas admise.
+3. Scan : parité avec Conforma, non durci (M6).
+4. Rien n'est mesuré dans un vrai pod ; l'oracle est `ec` 0.10.42 et la bibliothèque v1.0.28, une version plus récente n'est pas couverte.
+5. Deux passages du banc avaient un angle mort (le motif `admis` filtrait par l'admission hors registre ; `URI_BUILDER` cachait un cas) : trouvés par relecture et par mutation. Il peut en rester.
+
+**À signaler aux briques en service** (rien n'y est modifié) : `ec` ignore une provenance signée plus récente au sujet illisible ou d'une autre image ; tâche non approuvée admise par un résultat `X_ARTIFACT`, sans étiquette `pipelineTask`, ou de genre autre que `task` ; `build_script_used` vide ; KEV sans identifiant ; entrée de scan sans liste `statements` ; scan plus récent tu par cosign (M6) ; `scan-verifier.sh` et `vsa.sh` gardent le contrôle des sujets de cosign 3.1.4.
