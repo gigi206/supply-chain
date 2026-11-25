@@ -136,9 +136,12 @@ def main():
 
         assert differe(list(ecrits)[:64], tout) is None, "témoin : les règles non modifiées diffèrent d'elles-mêmes"
         vues = nulles = total = termes = 0
-        seules = [x for x in pathlib.Path(sys.argv[2]).read_text().splitlines() if x.startswith("SURVIT ")] if len(sys.argv) > 2 else None
+        part = [int(x) for x in sys.argv[2].split("/")] if len(sys.argv) > 2 and re.fullmatch(r"[0-9]+/[0-9]+", sys.argv[2]) else None   # i/n : une mutation sur n
+        seules = [x for x in pathlib.Path(sys.argv[2]).read_text().splitlines() if x.startswith("SURVIT ")] if len(sys.argv) > 2 and not part else None
         src = (ICI / "regles_image.py").read_text()
-        for a, b in MUT:
+        for j, (a, b) in enumerate(MUT):
+            if part and j % part[1] != part[0] - 1:
+                continue
             if a == b or (seules is not None and a != " && {RD}.builder.id.matches('{URI_BUILDER}')" and f"SURVIT {a[:130]!r} -> {b[:70]!r}" not in seules):
                 continue
             total += 1

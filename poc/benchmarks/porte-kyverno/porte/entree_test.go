@@ -116,6 +116,10 @@ func TestConstruireRefuse(t *testing.T) {
 	if _, err := r.References(); err == nil {
 		t.Error("références d'un contenu illisible : admises")
 	}
+	// Un énoncé collecté n'est pas passé par lireBrut
+	if _, err := lireProvenance([]byte(enonceTest(dg, "")+" {}"), dg); err == nil {
+		t.Error("énoncé à deux valeurs : admis")
+	}
 }
 
 func TestReferences(t *testing.T) {

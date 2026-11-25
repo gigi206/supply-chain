@@ -384,6 +384,9 @@ func TestLectureV1(t *testing.T) {
 	if _, err := enveloppe([]byte(enveloppeTest(`{"predicateType":"https://x/y","predicate":3}`)), "https://x/y"); err != nil {
 		t.Error(err)
 	}
+	if _, err := enveloppe([]byte(enveloppeTest(`{"predicateType":"https://x/y"} {}`)), "https://x/y"); err == nil {
+		t.Error("énoncé d'un autre type à deux valeurs : admis")
+	}
 }
 
 func TestCollecter(t *testing.T) {
