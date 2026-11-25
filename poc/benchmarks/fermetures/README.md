@@ -141,3 +141,11 @@ Passage retenu ([`lecteurs-5`](resultats/lecteurs-5.log)), 57 scénarios :
 - **R3** : aucune empreinte fausse ; un refus de pip si un paquet n'a pas d'archive source (Hermeto refuse aussi). Confiance haute.
 - **R4** : nous ne sommes pas plus lents que Hermeto. Confiance moyenne.
 - **R5** (verrous inédits) : 0 absent chez nous face à l'extraction indépendante ; Syft en manque sur yarn 2+ (Traefik). Confiance moyenne.
+
+## Partie B, prédictions (avant le premier passage ; écrites pendant le passage des vrais projets)
+
+[`verrous/au_dela.py`](verrous/au_dela.py), [`partie_b.py`](partie_b.py) : 14 vrais verrous (PHP, conan, meson, CMake, sous-modules, poetry, Pipfile, Gradle, NuGet), face à une extraction indépendante et à Syft. Pas de SBOM de Hermeto ici.
+
+- **B1** : 0 absent chez nous face à l'extraction indépendante, sauf formes calculées par CMake. Confiance moyenne.
+- **B2** (ce que le format épingle) : PHP est épinglé par commit git, presque jamais par une empreinte d'archive (`shasum` vide pour GitHub) ; conan n'épingle que la révision de recette (md5) : 100 % « à compléter » ; meson, Pipfile, poetry, NuGet : empreinte forte partout ; Gradle : forte en majorité, PGP seul pour une partie ; sous-modules et CMake : commit pour les uns, étiquette pour d'autres. Confiance moyenne.
+- **B3** : Syft lit les mêmes paquets que nous pour composer, conan, poetry, NuGet. Confiance moyenne.

@@ -1,0 +1,6 @@
+2026-11-25T14:23:35Z
+Homebrew/brew|bundler|nous 73|indépendant 73|absents chez nous 0 []|en plus 0 []|Syft 73, absents chez Syft 0 []|avec empreinte 79 sur 79|à compléter 0
+mastodon/mastodon|bundler|nous 347|indépendant 347|absents chez nous 0 []|en plus 0 []|Syft 347, absents chez Syft 0 []|avec empreinte 0 sur 347|à compléter 346
+traefik/traefik|yarn|REFUS : yarn.lock de version '10' non prévue
+facebook/react|yarn|nous 2041|indépendant 2042|absents chez nous 1 [('eslint-plugin-react-internal', '0.0.0')]|en plus 0 []|Syft 2042, absents chez Syft 0 []|avec empreinte 2041 sur 2042|à compléter 0
+BILAN|{"absents": 1, "en plus": 0, "refus": 1}
