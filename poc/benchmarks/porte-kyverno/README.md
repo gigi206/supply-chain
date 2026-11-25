@@ -260,3 +260,20 @@ De même, une tâche **en échec** sans cette étiquette est admise, et `build_s
 - **I11** : aucune entrée malformée donnée directement aux règles (sans l'enveloppe qui la construit) n'est admise. Confiance haute.
 - **I12** : jalon 1 rejoué : mêmes classes, aucune dérive. Confiance haute.
 - **I13** : les mutations d'`entree.go` laisseront des survivantes au premier passage. Confiance haute.
+
+## Jalon 3 : de bout en bout, sonde de cosign d'abord
+
+La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est pas jugée. Conforma lit toutes les attestations signées par la clé ; la sonde mesure si cosign 3.1.4 (celui de la porte en service) en fait autant. Zot 2.1.22 local en TLS sous le nom `sc-stockage.poc.test:5000`, dans un espace réseau et de montage vide ; clés d'essai jetables ; outils déjà épinglés par `mise`.
+
+### Prédictions (25/11/2026, avant la sonde)
+
+- **K1** : `cosign verify-attestation` sans `--type` ne rend pas les provenances SLSA (le type par défaut, `custom`, filtre) : un appel par type. Confiance moyenne.
+- **K2** : `--type slsaprovenance1` rend **toutes** les provenances v1 signées par la clé, code 0. Confiance haute.
+- **K3** : une attestation signée par une autre clé à côté d'une bonne : seule la bonne est rendue, code 0. Confiance haute.
+- **K4** : le contenu rendu est, octet pour octet, l'énoncé signé. Confiance haute.
+- **K5** : le nom du sujet n'est pas comparé au dépôt (seul le digest l'est). Confiance haute : c'est à la règle de le faire.
+- **K6** : **masquage** : une attestation au nouveau format (bundle, referrer) à côté des attestations classiques (`.att`, celles de Chains) les cache. Confiance moyenne. Si c'est le cas, quiconque peut pousser un referrer pourrait cacher une provenance plus récente et mauvaise.
+- **K7** : aucun accès réseau hors du registre (clé publique, `--insecure-ignore-tlog`). Confiance haute : la porte en service fonctionne ainsi.
+- **K8** : aucune attestation, ou registre injoignable : code non nul, et l'un se distingue de l'autre. Confiance moyenne.
+- **K9** : dans la sortie d'`ec`, les signatures des attestations servent au contrôle d'horodatage ; celle de cosign les porte aussi (`signatures[].sig`). Confiance haute.
+
