@@ -105,3 +105,39 @@ FORME-REFUS|ORACLE-AUTRES-CODES|selection_fuseau|ec ['builtin.attestation.signat
 FORME-REFUS|ORACLE-AUTRES-CODES|selection_date_impossible|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
 FORME-ADMIS|ORACLE-EGAL|selection_an_1999|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
 FORME-ADMIS|ORACLE-EGAL|selection_sans_date_seule|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_sans_date_deux|ec ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues'] (2 att, 1 sig)|ici ['image.forme']|oracle ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_sans_date_mauvaise_seule|ec ['trusted_task.trusted'] (1 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|selection_sans_metadata|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_buildFinishedOn|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_buildFinishedOn_ancien|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_v2_slsa|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_buildType_v02_dans_v1|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_buildType_v02_autre|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_v02|ec ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks']|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_v02_taskrun|ec [] (2 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 2/2||
+FORME-ADMIS|ORACLE-EGAL|selection_sans_runSpec|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_sans_runSpec_recente|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_runSpec_texte|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_materials_v02_dans_v1|ec ['slsa_source_correlated.attested_source_code_reference'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_source_correlated.attested_source_code_reference']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|selection_builder_v02_dans_v1|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|selection_buildType_v02_autre_predicat|ec ['slsa_build_scripted_build.build_task_image_results_found', 'slsa_provenance_available.attestation_predicate_type_accepted', 'tasks.pipeline_has_tasks'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found', 'slsa_provenance_available.attestation_predicate_type_accepted', 'tasks.pipeline_has_tasks']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|selection_buildType_v02_dans_taskrun|ec ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found', 'tasks.pipeline_has_tasks']|horodatage 2/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|selection_buildType_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_nom_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.subject_build_task_matches']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_second_nom_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.subject_build_task_matches']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_second_sans_digest|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-ADMIS|ORACLE-EGAL|sujet_second_digest_vide|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+AUTRES-CODES|ORACLE-AUTRES-CODES|sujet_second_digest_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle ['builtin.attestation.syntax_check']|horodatage 0/0||
+FORME-REFUS|ORACLE-AUTRES-CODES|sujet_second_algo_inconnu|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.subject_build_task_matches']|horodatage 0/1||
+AUTRES-CODES|ORACLE-AUTRES-CODES|sujet_second_digest_nombre|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle ['builtin.attestation.syntax_check']|horodatage 0/0||
+AUTRES-CODES|ORACLE-AUTRES-CODES|sujet_second_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle ['builtin.attestation.syntax_check']|horodatage 0/0||
+PLUS-STRICT|ORACLE-EGAL|sujet_arobase|ec [] (1 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 1/1||
+PLUS-STRICT|ORACLE-EGAL|sujet_etiquette_invalide|ec [] (1 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 1/1||
+PLUS-STRICT|ORACLE-EGAL|sujet_etiquette_vide|ec [] (1 att, 1 sig)|ici ['slsa_build_scripted_build.subject_build_task_matches']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|builder_dependances_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|builder_dependances_nombres|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|builder_version_texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-REFUS|ORACLE-AUTRES-CODES|invocation_vide|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/1||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_sans_task|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_resolveur|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||

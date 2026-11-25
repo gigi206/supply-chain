@@ -19,13 +19,23 @@ print("#", subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=
 B = b.Banc(f"travail-bout-{QUOI}")
 
 
+def extraction(texte):
+    """Le vrai horodatage.sh, jusqu'à son appel à cosign : signatures qu'il lit dans le verdict, ou son refus."""
+    s = (ICI.parents[1] / "bricks/08-trust-plane/politique/porte/horodatage.sh").read_text()
+    f, i = B.z.d / "verdict.json", s.index("COSIGN_REPOSITORY=$BUNDLES cosign")
+    f.write_text(texte)
+    assert s.count("EC=/partage/ec.json") == 1
+    r = subprocess.run(["sh", "-c", s[:i].replace("EC=/partage/ec.json", f"EC={f}") + "cat sigs-ec"], capture_output=True, text=True, env=B.env())
+    return r.stdout.split() if r.returncode == 0 else r.stdout.strip()
+
+
 def dire(nom, c, cle="chains.pub"):
     e, r = B.ec(c, cle), B.porte(c, cle)
     refus = {x[0] for x in e["refus"]} - b.INTEGRES
     cl = p.classer({"refus": {x for x in e["refus"] if x[0] not in b.INTEGRES}, "avertis": e["avertis"]}, *r[:4])
-    s1, s2 = sorted(b.horodatage(e["json"])), sorted(b.horodatage(json.dumps(r[4], separators=(",", ":"))))
+    s1, s2 = (sorted(x) if isinstance(x := extraction(y), list) else x for y in (e["json"], r[5] if len(r) > 5 else ""))
     ici = "panne" if r[3] else "refus" if r[0] else "admis"
-    print(f"{nom}|{cl}|ec {'refus ' + str(sorted(x[0] for x in e['refus'])) if e['refus'] else 'admis'} ({e['att']} att, {e['sig']} sig)|ici {ici} {sorted(r[0])} {r[3][:170]}|signatures {len(s1)}/{len(s2)} {'égales' if s1 == s2 else 'différentes'}"
+    print(f"{nom}|{cl}|ec {'refus ' + str(sorted(x[0] for x in e['refus'])) if e['refus'] else 'admis'} ({e['att']} att, {e['sig']} sig)|ici {ici} {sorted(r[0])} {r[3][:170]}|horodatage.sh : {len(s1) if isinstance(s1, list) else s1} / {len(s2) if isinstance(s2, list) else s2} {'égales' if s1 == s2 else 'différentes'}"
           + (f"|{e['err'][-200:]}" if "ec en erreur" in refus else ""), flush=True)
     return e, r
 
@@ -35,6 +45,13 @@ def bundles():
     bonne = lambda fin: k.prov(k.NORMALE, fin=fin)
     mauvaise = lambda fin: k.prov([*k.NORMALE, k.intruse()], fin=fin)
     n = 0
+    d = B.z.image("builds/sample-app", "deux signatures")
+    c = b.substituer(k.cas([bonne("2026-11-24T10:00:00Z")]), {k.D: d[7:], k.F: f["F"], k.FD: f["FD"]})
+    B.preparer(c)
+    B.z.att("builds/sample-app", d, [B.z.dsse(["chains", "autre"], json.dumps(k.pret(c["enonces"][0])).encode())])
+    dire("H1 enveloppe à deux signatures (clé, autre)", c)
+    B.z.att("builds/sample-app", d, [B.z.dsse(["autre", "chains"], json.dumps(k.pret(c["enonces"][0])).encode())])
+    dire("H2 enveloppe à deux signatures (autre, clé)", c)
     for nom, att, bun, sig, ferm in (
             ("B0 témoin : .att bonne", [bonne("2026-11-24T10:00:00Z")], [], 1, 0),
             ("B0 témoin : .att mauvaise récente et bonne ancienne", [mauvaise("2026-11-24T12:00:00Z"), bonne("2026-11-24T10:00:00Z")], [], 1, 0),
@@ -93,7 +110,7 @@ def reel():
     # Le verdict archivé de la brique 10 : mêmes signatures d'enveloppes que le .att, et que notre verdict ?
     a = json.load(open(H / "10/essais/referrer-porte/ec-avant-source.json"))["components"][0]
     arch = sorted(s["sig"] for x in a["attestations"] for s in x["signatures"])
-    nous = sorted(b.horodatage(json.dumps(r[4], separators=(",", ":"))))
+    nous = sorted(extraction(r[5]))
     print(f"R1 verdict archivé du 03/11 : {len(arch)} signatures, les mêmes que les nôtres : {arch == nous} ; violations archivées {sorted(v['metadata']['code'] for v in a.get('violations') or [])}, succès {len(a.get('successes') or [])}")
     # f5e6bcb0 : image réelle, enveloppes réelles, signature d'image reprise du verdict archivé (charge utile de Chains reconstruite)
     DF5 = "sha256:" + k.D

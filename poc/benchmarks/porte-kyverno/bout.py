@@ -108,7 +108,7 @@ class Banc:
         for j in ("violations", "avertissements"):
             for y in v[j]:
                 t[y["code"]].add(y.get("terme", ""))
-        return {y["code"] for y in v["violations"]}, {y["code"] for y in v["avertissements"]}, t, "", v
+        return {y["code"] for y in v["violations"]}, {y["code"] for y in v["avertissements"]}, t, "", v, r.stdout
 
 
 def substituer(c, rep):

@@ -313,3 +313,27 @@ La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est p
 - **L5** (bundles) : `ec` aussi ne lit que le bundle signé par la clé, et admet une image dont le `.att` plus récent est mauvais ; l'enveloppe tombe en panne. Confiance moyenne.
 - **L6** (réel) : l'image 3a7ca1b1 avec ses vraies signatures (copie de la brique 10, clé d'alors) : mêmes codes que le vrai `ec` au même moment, et les signatures de l'enveloppe sont celles du `.att`. Confiance moyenne.
 
+### Rejeux du jalon 1 et mutations (25/11/2026, 02:55 à 04:04 UTC)
+
+- **Verdict quand la forme refuse** (réserve 4 du conseiller) : une règle qui dépend d'`image.forme` et n'a pas jugé est rangée en `nonJugees`, jamais en `succes`. Un préalable doit être intouchable (contrôlé à la lecture de `codes.json`) ; des règles non jugées sans refus : panne. La parité vérifie que **chaque code est rangé une fois et une seule**.
+- **Jalon 1 : mêmes chiffres** (I12 tenue). Parité [1323 cas, 1162 identiques](resultats/parite-scan-6.log) dans les deux versions, aucune dérive ; souplesse [97 sur 97](resultats/souplesse-4.log) ; mutations des règles [33 sur 35](resultats/mutations-6.log), les deux survivantes d'avant (contrat de l'enveloppe). Le code 2 de ce dernier passage vient de `essais.sh`, modifié pendant qu'il tournait.
+- **Souplesse des images** : le passage 3 s'est arrêté ([journal](resultats/souplesse-image-3.log)) : la nouvelle garde refusait le banc, qui rend toutes les règles écartables ; banc adapté, [passage 4](resultats/souplesse-image-4.log) inchangé (114 sur 117, 3 plus strictes, 0 plus permissive).
+- **Mutations d'image, survivantes rejouées** ([journal](resultats/mutations-image-4.log) ; deux départs interrompus, trop lents ou trop indulgents) : sur 25 (24 et `builder.id`), **23 vues par le résultat d'une règle, 2 par un terme seul** (gardes équivalentes : une fermeture sans origine git ou au digest mal formé est refusée plus loin). **I9 tenue.**
+- **Mutations Go** : `entree.go` et le préalable, premier passage 84 sur 100 ([journal](resultats/mutations-4.log), **I13 tenue**), puis [98 sur 99](resultats/mutations-5.log). Avec la collecte, premier passage [139 sur 160](resultats/mutations-7.log), puis [156 sur 163](resultats/mutations-9.log) : 7 équivalentes (un autre contrôle échoue juste après : fichier absent, cosign absent, énoncé non JSON, options vides).
+- **I10 et I11 tenues** sur les cas écrits ([journal](resultats/parite-image-5.log)) : 418 cas, 0 `PERMISSIF` ; 46 entrées malformées données directement, toutes refusées, témoin admis.
+- **Trouvé par ces tests** : un nom de dépôt contenant `..` était accepté (image jugée, fermetures, exceptions des réglages). Forme resserrée à celle de la spécification OCI.
+
+### Bout en bout, résultats (25/11/2026)
+
+**Images et enveloppes réelles** (L6, 03:30 puis 04:05 UTC, [journal 2](resultats/bout-reel-2.log), [journal 3](resultats/bout-reel-3.log) ; [journal 1](resultats/bout-reel-1.log), copie des images ratée) : **L6 tenue**.
+
+- **`f5e6bcb0`, l'image en service** (image réelle, 4 enveloppes réelles, fermeture réelle, **clé publique actuelle de Chains**, vrai cosign ; signature d'image reprise d'un verdict archivé, vérifiée par openssl sur la charge utile reconstruite) : **admise par `ec` et par l'enveloppe** ; refusée par les deux, avec les mêmes codes, sans source, avec une mauvaise révision, sans attestation de fermeture, sans signature d'image, avec une autre clé.
+- **`3a7ca1b1`** (copie de la brique 10, `.sig` et `.att` réels, clé du cluster d'alors) : mêmes codes que le vrai `ec` au même moment (refusée : liste revue d'aujourd'hui). **Premier verdict archivé retrouvé avec toutes ses enveloppes** : les 6 signatures du verdict du 03/11 sont exactement celles que l'enveloppe a vérifiées.
+- **`horodatage.sh` (le vrai script, jusqu'à son appel à cosign) lit notre verdict sans être modifié** : mêmes signatures que dans la sortie d'`ec`, y compris une enveloppe à deux signatures.
+
+**Permissif trouvé par le premier passage réel, corrigé** : `ec` refuse une image absente du registre (`builtin.image.accessible`, un 37ᵉ code, absent du verdict archivé) ; l'enveloppe l'admettait sur ses seules attestations. Elle lit désormais le manifeste et compare son digest. Aucun des 3337 cas sans registre ne pouvait le voir.
+
+**Bundles** (L5, 03:29 puis 04:06 UTC, [journal 1](resultats/bout-bundles-1.log), [journal 2](resultats/bout-bundles-2.log)) : **L5 non tenue, en mieux**. `ec` ne lit bien que le bundle signé par la clé (le `.att` plus récent et mauvais est caché), mais il **refuse** : le bundle lui cache aussi la signature d'image, et `porte.image_signature` l'exige. L'attaque échoue donc sur la porte en service ; cette règle est indispensable. `cosign verify`, lui, accepte alors l'image : ne pas s'y fier seul. L'enveloppe tombe en panne dès qu'un bundle est là ; plus stricte sur une fermeture (`ec` admet).
+
+**Premier passage de la parité** : voir plus bas.
+
