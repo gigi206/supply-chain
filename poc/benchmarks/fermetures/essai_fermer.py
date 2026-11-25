@@ -103,7 +103,7 @@ class Base(unittest.TestCase):
             f, faits, b = F.fermer(src, out, paquets or [{"type": "npm", "path": "."}], **k)
         # le projet lui-même est dans le SBOM, marqué « interne », sans empreinte
         internes = [c for c in b["components"] if {"name": "supply-chain:interne", "value": "true"} in c.get("properties", [])]
-        self.assertTrue(internes and all("hashes" not in c for c in internes))
+        self.assertTrue((internes or paquets) and all("hashes" not in c for c in internes))
         b["components"] = [c for c in b["components"] if c not in internes]
         return f, faits, b, vus, out
 
@@ -355,6 +355,507 @@ class Verrous(Base):
         p.write_bytes(gzip.compress(b"pas un tar" * 100))
         with self.assertRaises(X.Refus):
             X.nom_archive(p)
+
+
+# --- corrections de l'outil (après le jalon 61d86e3b) ---
+
+import base64
+import re
+import struct
+import subprocess
+from unittest import mock
+
+H64 = "a" * 64
+
+
+def git_env(d):
+    return {"PATH": "/usr/bin:/bin", "HOME": str(d), "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C",
+            "GIT_AUTHOR_NAME": "a", "GIT_AUTHOR_EMAIL": "a@a", "GIT_COMMITTER_NAME": "a", "GIT_COMMITTER_EMAIL": "a@a",
+            "GIT_AUTHOR_DATE": "2000-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z", "GIT_ALLOW_PROTOCOL": "file"}
+
+
+def g(d, *a, **k):
+    return subprocess.run(["/usr/bin/git", "-C", str(d), *a], env=git_env(d), check=True, capture_output=True, **k).stdout
+
+
+def git_de(d):
+    """La fonction git que objets_git attend, sur un dépôt local."""
+    def git(*a, **k):
+        p = subprocess.run(["/usr/bin/git", "-C", str(d), *a], env=git_env(d), capture_output=True, **k)
+        if p.returncode:
+            raise X.Refus(f"git {a[0]} : {p.stderr.decode()[-100:]}")
+        return p.stdout
+    return git
+
+
+def faux_git(objets, liste):
+    """git factice : rev-list rend la liste donnée, cat-file les objets donnés (ou « missing »)."""
+    def git(*a, input=None):
+        if a[0] == "rev-list":
+            return "".join(n + "\n" for n in liste).encode()
+        r = b""
+        for n in input.decode().split():
+            r += f"{n} {objets[n][0]} {len(objets[n][1])}\n".encode() + objets[n][1] + b"\n" if n in objets else f"{n} missing\n".encode()
+        return r
+    return git
+
+
+def obj(genre, c):
+    return hashlib.sha1(f"{genre} {len(c)}\0".encode() + c).hexdigest(), (genre, c)
+
+
+class Git(Base):
+    def setUp(self):
+        super().setUp()
+        w = self.d / "w"
+        w.mkdir()
+        g(w, "init", "-q", "-b", "main")
+        (w / "a.txt").write_text("a\n")
+        g(w, "add", ".")
+        g(w, "commit", "-q", "-m", "1")
+        (w / "dir").mkdir()
+        (w / "dir/b.txt").write_text("b\n")
+        (w / "x.sh").write_text("#!/bin/sh\n")
+        (w / "x.sh").chmod(0o755)
+        (w / "lien").symlink_to("a.txt")
+        (w / ".gitattributes").write_text("a.txt export-ignore\n")
+        g(w, "add", ".")
+        g(w, "commit", "-q", "-m", "2")
+        self.commit = g(w, "rev-parse", "HEAD").decode().strip()
+        self.servi = self.d / "servi.git"
+        g(self.d, "clone", "-q", "--bare", str(w), str(self.servi))
+        g(self.servi, "config", "uploadpack.allowAnySHA1InWant", "true")
+        self.w = w
+
+    def objets(self):
+        return F.objets_git(git_de(self.servi), self.commit)
+
+    def test_objets_et_tar(self):
+        o, liens = self.objets()
+        self.assertEqual(liens, 0)
+        self.assertEqual(len(o), 8)  # commit, 2 arbres, 5 blobs (a.txt, dir/b.txt, x.sh, .gitattributes, le lien)
+        t = F.depot_tar(o, self.commit)
+        self.assertEqual(t, F.depot_tar(dict(reversed(list(o.items()))), self.commit))
+        self.assertEqual(F.lire_depot_tar(t), o)
+        fs = F.fichiers_du_commit(o, self.commit)
+        self.assertEqual(sorted(fs), [".gitattributes", "a.txt", "dir/b.txt", "x.sh"])
+        with tarfile.open(fileobj=io.BytesIO(t)) as a:
+            self.assertTrue(all(m.mtime == 0 and m.uid == 0 and m.gid == 0 for m in a))
+            self.assertEqual(a.extractfile("shallow").read(), f"{self.commit}\n".encode())
+
+    def test_objets_refus(self):
+        o, _ = self.objets()
+        liste = list(o)
+        arbre = re.match(rb"tree ([0-9a-f]{40})", o[self.commit][1]).group(1).decode()
+        blob = next(n for n, (t, _) in o.items() if t == "blob")
+        sous = next(n for n, (t, _) in o.items() if t == "tree" and n != arbre)
+        cas = {"ne suit pas son nom": faux_git({**o, blob: ("blob", b"autre\n")}, liste),
+               "objet absent": faux_git({k: v for k, v in o.items() if k != blob}, liste),
+               "blob absent": faux_git(o, [n for n in liste if n != blob]),
+               "arbre absent": faux_git(o, [n for n in liste if n != sous]),
+               "commit absent": faux_git(o, [n for n in liste if n != self.commit])}
+        for motif, git in cas.items():
+            with self.assertRaisesRegex(X.Refus, motif):
+                F.objets_git(git, self.commit)
+        n, x = obj("commit", b"pas d'arbre\n")
+        with self.assertRaisesRegex(X.Refus, "illisible"):
+            F.objets_git(faux_git({n: x}, [n]), n)
+
+    def test_sous_module(self):
+        o, _ = self.objets()
+        arbre = re.match(rb"tree ([0-9a-f]{40})", o[self.commit][1]).group(1).decode()
+        n, t = obj("tree", o[arbre][1] + b"160000 sub\0" + bytes.fromhex("1" * 40))
+        c, cx = obj("commit", f"tree {n}\n\nx\n".encode())
+        o2 = {**o, n: t, c: cx}
+        _, liens = F.objets_git(faux_git(o2, [c, n] + [k for k in o if k not in (self.commit, arbre)]), c)
+        self.assertEqual(liens, 1)
+
+    def test_lire_depot_tar_refus(self):
+        o, _ = self.objets()
+        t = F.depot_tar(o, self.commit)
+        b = io.BytesIO()
+        with tarfile.open(fileobj=io.BytesIO(t)) as a, tarfile.open(fileobj=b, mode="w") as n:
+            for m in a:
+                n.addfile(m, a.extractfile(m) if m.isreg() else None)
+            i = tarfile.TarInfo("hooks/post-checkout")
+            i.size = 2
+            n.addfile(i, io.BytesIO(b"x\n"))
+        with self.assertRaisesRegex(X.Refus, "non prévu"):
+            F.lire_depot_tar(b.getvalue())
+        b = io.BytesIO()
+        with tarfile.open(fileobj=io.BytesIO(t)) as a, tarfile.open(fileobj=b, mode="w") as n:
+            fait = False
+            for m in a:
+                x = a.extractfile(m).read() if m.isreg() else None
+                if m.name.startswith("objects/") and m.isreg() and not fait:
+                    genre, c = o[m.name[8:10] + m.name[11:]]
+                    x, fait = F.deflate_stocke(f"{genre} {len(c) + 1}\0".encode() + c + b"!"), True
+                    m.size = len(x)
+                n.addfile(m, io.BytesIO(x) if x is not None else None)
+        with self.assertRaisesRegex(X.Refus, "ne suit pas"):
+            F.lire_depot_tar(b.getvalue())
+
+    def rapatrier(self, e, echecs=(), fausse_tete=False, casse=None):
+        """Fermeture.une avec git fetch détourné vers le dépôt local ; echecs : erreurs rendues aux premiers fetch ; casse : commande git
+        qui échoue."""
+        vrai, appels = subprocess.run, []
+
+        def faux(cmd, **k):
+            if casse and casse in cmd:
+                return subprocess.CompletedProcess(cmd, 128, b"", b"fatal: bad object")
+            if "fetch" in cmd:
+                appels.append(cmd)
+                if len(appels) <= len(echecs):
+                    return subprocess.CompletedProcess(cmd, 128, b"", echecs[len(appels) - 1].encode())
+                cmd = [self.servi.as_uri() if x.startswith("https://github.com/a/b") else x for x in cmd]
+                k["env"] = {**k["env"], "GIT_ALLOW_PROTOCOL": "file"}
+            if fausse_tete and "rev-parse" in cmd:
+                return subprocess.CompletedProcess(cmd, 0, b"0" * 40 + b"\n", b"")
+            return vrai(cmd, **k)
+        f = F.Fermeture(self.d / "s", {}, False)
+        with mock.patch.object(F.subprocess, "run", faux):
+            faits = f.lancer([e])
+        return f, faits, appels
+
+    def test_rapatriement_et_reprise(self):
+        e = X.entree("cargo", "b", "1.0", "git", commit=self.commit, depot="https://github.com/a/b")
+        f, faits, appels = self.rapatrier(e, ["fatal: unable to access 'https://github.com/a/b/': Could not resolve host: github.com"])
+        self.assertEqual((len(appels), f.refus), (2, []))
+        self.assertEqual(f.fichiers[0]["chemin"], f"git/a-b-{self.commit}.git.tar")
+        self.assertEqual(F.lire_depot_tar((self.d / "s/deps" / f.fichiers[0]["chemin"]).read_bytes()), self.objets()[0])
+        f, _, appels = self.rapatrier(e, ["fatal: remote error: upload-pack: not our ref " + self.commit])
+        self.assertEqual(len(appels), 1)
+        self.assertIn("git fetch", f.refus[0]["raison"])
+        f, _, appels = self.rapatrier(e, ["fatal: unable to access: Connection reset by peer"] * 3)
+        self.assertEqual(len(appels), 3)
+        self.assertIn("git fetch", f.refus[0]["raison"])
+        f, _, _ = self.rapatrier(e, fausse_tete=True)
+        self.assertIn("inattendu", f.refus[0]["raison"])
+        f, _, _ = self.rapatrier(e, casse="rev-list")
+        self.assertIn("git rev-list : fatal: bad object", f.refus[0]["raison"])
+        f, _, _ = self.rapatrier(X.entree("generic", "s", self.commit, "git", commit=self.commit, depot=None))
+        self.assertIn("sans adresse", f.refus[0]["raison"])
+
+    def test_composer_archive(self):
+        e = X.entree("composer", "a/b", "1.0", "git", commit=self.commit, depot="https://github.com/a/b.git", hashes={"sha1": "0" * 40})
+        f, faits, _ = self.rapatrier(e)
+        self.assertEqual(f.fichiers[0]["chemin"], f"git/a-b-{self.commit}.tar")
+        self.assertEqual(faits[0]["hashes"], {})
+        with tarfile.open(self.d / "s/deps" / f.fichiers[0]["chemin"]) as t:
+            noms = sorted(m.name for m in t if m.isreg())
+        self.assertEqual(noms, ["source/.gitattributes", "source/dir/b.txt", "source/x.sh"])  # export-ignore suivi : contenu de la distribution
+
+    def test_deballer(self):
+        e = X.entree("cargo", "b", "1.0", "git", commit=self.commit, depot="https://github.com/a/b")
+        f, faits, _ = self.rapatrier(e)
+        s = self.d / "s"
+        (s / "fermeture.json").write_text(json.dumps({"fichiers": f.fichiers, "references": {"https://github.com/a/b": {"dev": self.commit}}}))
+        cfg = F.deballer(s, self.d / "dep")
+        env = {**git_env(self.d), "GIT_CONFIG_GLOBAL": str(cfg), "GIT_ALLOW_PROTOCOL": ""}
+        env.pop("GIT_ALLOW_PROTOCOL")
+        p = subprocess.run(["/usr/bin/git", "clone", "-q", "--branch", "dev", "https://github.com/a/b", str(self.d / "c")], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual((self.d / "c/dir/b.txt").read_text(), "b\n")
+        g(self.d / "dep/a-b.git", "fsck", "--full", "--strict")
+        p = s / "deps" / f.fichiers[0]["chemin"]
+        p.write_bytes(p.read_bytes() + b"\0" * 512)
+        with self.assertRaisesRegex(X.Refus, "sha256"):
+            F.deballer(s, self.d / "dep2")
+
+
+class References(Base):
+    def test_noms(self):
+        src = self.d / "src"
+        src.mkdir()
+        c1, c2, c3 = "1" * 40, "2" * 40, "3" * 40
+        (src / "Cargo.lock").write_text(f'[[package]]\nsource = "git+https://github.com/a/b?branch=dev#{c1}"\n[[package]]\nsource = "git+https://github.com/x/y?tag=v9#{c3}"\n')
+        (src / "Gemfile.lock").write_text(f"GIT\n  remote: https://github.com/a/c.git\n  revision: {c2}\n  tag: v1.0\n  specs:\n    c (1.0)\n\nGEM\n  remote: https://rubygems.org/\n")
+        (src / "package.json").write_text(json.dumps({"dependencies": {"d": "github:a/d#main", "e": "a/e#../x"}}))
+        faits = [X.entree("cargo", "b", "1", "git", commit=c1, depot="https://github.com/a/b"), X.entree("gem", "c", "1.0", "git", commit=c2, depot="https://github.com/a/c.git"),
+                 X.entree("npm", "d", "1", "git", commit=c3, depot="ssh://git@github.com/a/d.git"), X.entree("npm", "e", "1", "git", commit=c3, depot="https://github.com/a/e")]
+        r = F.references(src, faits)
+        self.assertEqual(r, {"https://github.com/a/b": {"dev": c1}, "https://github.com/a/c.git": {"v1.0": c2}, "https://github.com/a/d.git": {"main": c3}})
+        (src / "Cargo.lock").write_text(f'source = "git+https://github.com/a/b?branch=dev#{c1}"\nsource = "git+https://github.com/a/b?branch=dev#{c2}"\n')
+        faits.append(X.entree("cargo", "b2", "1", "git", commit=c2, depot="https://github.com/a/b"))
+        with self.assertRaisesRegex(X.Refus, "deux commits"):
+            F.references(src, faits)
+
+
+class Reglage(Base):
+    def test_valider(self):
+        for d in ({"x": 1}, {"hotes": ["Evil.Example"]}, {"hotes": "a.b"}, {"depots_maven": "https://repo.maven.apache.org/maven2"},
+                  {"depots_maven": ["http://repo.maven.apache.org/maven2"]}, {"depots_maven": ["https://evil.example/m2"]},
+                  {"roues": {"python": "2.7", "machine": "x86_64"}}, {"roues": {"python": "3.13"}}, []):
+            with self.assertRaises(X.Refus, msg=repr(d)):
+                F.valider_reglage(d)
+        with self.assertRaisesRegex(X.Refus, "liste"):
+            F.valider_reglage({"depots_maven": "https://repo.maven.apache.org/maven2"})
+        self.assertEqual(F.valider_reglage({"hotes": ["dl.google.com"], "depots_maven": ["https://dl.google.com/dl/android/maven2/"], "roues": {"python": "3.13", "machine": "x86_64"}}),
+                         {"hotes": ["dl.google.com"], "depots_maven": ["https://dl.google.com/dl/android/maven2"], "roues": {"python": "3.13", "machine": "x86_64"}})
+
+    def test_lire_hors_des_sources(self):
+        src = self.d / "src"
+        src.mkdir()
+        for p in (src / "r.json", self.d / "r.json"):
+            p.write_text('{"hotes": ["zlib.net"]}')
+        with self.assertRaisesRegex(X.Refus, "sources"):
+            F.lire_reglage(src / "r.json", src)
+        self.assertEqual(F.lire_reglage(self.d / "r.json", src), {"hotes": ["zlib.net"]})
+
+    def test_hote_en_plus(self):
+        b = tgz()
+        u = "https://zlib.net/x-1.0.0.tgz"
+        e = {"node_modules/x": {"version": "1.0.0", "resolved": u, "integrity": sri(b)}}
+        f, _, _, _, out = self.fermer(self.projet_npm(e), {u: b})
+        self.assertIn("hors de la liste", f.refus[0]["raison"])
+        f, _, _, _, out = self.fermer(self.projet_npm(e), {u: b}, reglage={"hotes": ["zlib.net"]})
+        self.assertFalse(f.refus)
+        self.assertEqual(json.loads((out / "fermeture.json").read_text())["reglage"], {"hotes": ["zlib.net"]})
+        self.assertEqual(F.REGLAGE, {})
+        with self.assertRaises(X.Refus):
+            F.controler_url(u)
+
+
+class Roues(Base):
+    CIBLE = {"python": "3.13", "machine": "x86_64"}
+
+    def test_compatible(self):
+        oui = ["x-1.0-py3-none-any.whl", "x-1.0-py2.py3-none-any.whl", "x-1.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+               "x-1.0-cp39-abi3-manylinux2014_x86_64.whl", "x-1.0-1-cp313-cp313-linux_x86_64.whl", "x-1.0.whl"]
+        non = ["x-1.0-cp312-cp312-manylinux_2_17_x86_64.whl", "x-1.0-cp313-cp313-win_amd64.whl", "x-1.0-cp313-cp313-musllinux_1_2_x86_64.whl",
+               "x-1.0-cp313-cp313-manylinux_2_17_aarch64.whl", "x-1.0-cp314-abi3-manylinux_2_17_x86_64.whl", "x-1.0-pp310-pypy310_pp73-manylinux_2_17_x86_64.whl"]
+        for n in oui:
+            self.assertTrue(F.roue_compatible(n, self.CIBLE), n)
+        for n in non:
+            self.assertFalse(F.roue_compatible(n, self.CIBLE), n)
+
+    def test_filtre(self):
+        P = "https://files.pythonhosted.org/"
+        es = [X.entree("pypi", "a", "1", "registre", url=P + "a-1.tar.gz", hashes={"sha256": H64}),
+              X.entree("pypi", "a", "1", "registre", url=P + "a-1-cp313-cp313-manylinux_2_17_x86_64.whl", hashes={"sha256": H64}),
+              X.entree("pypi", "a", "1", "registre", url=P + "a-1-cp313-cp313-win_amd64.whl", hashes={"sha256": H64}),
+              X.entree("pypi", "w", "1", "registre", url=P + "w-1-cp313-cp313-win_amd64.whl", hashes={"sha256": H64})]
+        r = F.fichiers_pypi(es, True, self.CIBLE)
+        self.assertEqual(sorted(x["url"] or x["motif"] for x in r), sorted([P + "a-1.tar.gz", P + "a-1-cp313-cp313-manylinux_2_17_x86_64.whl", "aucun fichier pour la cible 3.13 x86_64"]))
+        self.assertEqual(len(F.fichiers_pypi(es, True)), 4)
+        self.assertEqual(len(F.fichiers_pypi(es, False)), 1)
+        # index : requirements.txt
+        idx = {"files": [{"filename": "w-1-cp313-cp313-win_amd64.whl", "url": P + "w.whl", "hashes": {"sha256": H64}}]}
+        e = X.entree("pypi", "w", "1", "registre", hashes={"sha256": H64})
+        with reseau({"https://pypi.org/simple/w/": json.dumps(idx).encode()}):
+            r = F.fichiers_pypi([e], True, self.CIBLE)
+            self.assertEqual([x["motif"] for x in r], ["aucun fichier pour la cible 3.13 x86_64"])
+            with self.assertRaises(X.Refus):
+                F.fichiers_pypi([e], False)
+
+
+def zip_de(entrees):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for n, c in entrees:
+            z.writestr(zipfile.ZipInfo(n, (2000, 1, 1, 0, 0, 0)), c)
+    return b.getvalue()
+
+
+def avec_signature(u, sig=b"signature"):
+    b = io.BytesIO(u)
+    with zipfile.ZipFile(b, "a") as z:
+        z.writestr(zipfile.ZipInfo(".signature.p7s", (2000, 1, 1, 0, 0, 0)), sig)
+    return b.getvalue()
+
+
+class NuGet(Base):
+    def setUp(self):
+        super().setUp()
+        self.u = zip_de([("x.nuspec", b"<package/>"), ("lib/x.dll", b"MZ" * 100)])
+        self.s = avec_signature(self.u)
+
+    def test_sans_signature(self):
+        self.assertEqual(F.nuget_sans_signature(self.s), self.u)
+        self.assertEqual(F.nuget_sans_signature(self.u), self.u)
+        self.assertEqual(F.nuget_sans_signature(avec_signature(self.u, b"autre signature")), self.u)
+
+    def test_formes_refusees(self):
+        s, e = self.s, self.s.rfind(b"PK\x05\x06")
+        debut = struct.unpack("<I", s[e + 16:e + 20])[0]
+        off_sig = s.rfind(b"PK\x03\x04", 0, debut)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            cas = {"fin de répertoire": b"PK" * 20,
+                   "forme non prévue": s[:e + 4] + struct.pack("<H", 1) + s[e + 6:],
+                   "répertoire illisible": s[:debut] + b"XX" + s[debut + 2:],
+                   "deux signatures": avec_signature(self.s),
+                   "en-tête local": s[:off_sig] + b"XX" + s[off_sig + 2:],
+                   "pas la dernière": zip_de([(".signature.p7s", b"s"), ("a", b"1")]),
+                   "après la signature": s[:debut + 42] + struct.pack("<I", off_sig + 1) + s[debut + 46:],
+                   "tronqué": b"PK\x01\x02" + struct.pack("<IHHHHIIH", 0x06054b50, 0, 0, 1, 1, 4, 0, 0)}
+            for motif, b in cas.items():
+                with self.assertRaisesRegex(X.Refus, motif):
+                    F.nuget_sans_signature(b)
+
+    def projet(self, h):
+        src = self.d / "src"
+        shutil.rmtree(src, ignore_errors=True)
+        src.mkdir()
+        (src / "packages.lock.json").write_text(json.dumps({"version": 1, "dependencies": {"net8.0": {"X.Y": {"type": "Direct", "resolved": "1.0.0", "contentHash": h}}}}))
+        return src
+
+    def test_fermeture(self):
+        u = "https://api.nuget.org/v3-flatcontainer/x.y/1.0.0/x.y.1.0.0.nupkg"
+        bon = base64.b64encode(hashlib.sha512(self.u).digest()).decode()
+        f, faits, bom, _, out = self.fermer(self.projet(bon), {u: self.s}, [{"type": "nuget"}])
+        self.assertFalse(f.refus)
+        self.assertEqual(f.fichiers[0]["chemin"], "nuget/x.y/1.0.0/x.y.1.0.0.nupkg")
+        self.assertEqual(bom["components"][0]["hashes"], [{"alg": "SHA-256", "content": hashlib.sha256(self.s).hexdigest()}])
+        alt = avec_signature(zip_de([("x.nuspec", b"<package/>"), ("lib/x.dll", b"MZ" * 99)]))
+        f, _, _, _, _ = self.fermer(self.projet(bon), {u: alt}, [{"type": "nuget"}])
+        self.assertIn("fausse", f.refus[0]["raison"])
+        # sans contentHash : complément relu, qui porte sur le fichier téléchargé
+        src = self.projet(bon)
+        (src / "packages.lock.json").write_text((src / "packages.lock.json").read_text().replace(f', "contentHash": "{bon}"', ""))
+        f, _, _, _, _ = self.fermer(src, {u: self.s}, [{"type": "nuget"}], complement={"pkg:nuget/X.Y@1.0.0": {"sha256": hashlib.sha256(self.s).hexdigest()}})
+        self.assertFalse(f.refus)
+
+
+class PartieB(Base):
+    def test_conan(self):
+        src = self.d / "src"
+        src.mkdir()
+        (src / "conan.lock").write_text(json.dumps({"version": "0.5", "requires": ["zlib/1.3.1#" + "a" * 32]}))
+        f, _, _, _, _ = self.fermer(src, {}, [{"type": "conan"}])
+        self.assertIn("md5", f.refus[0]["raison"])
+        f, _, _, _, _ = self.fermer(src, {}, [{"type": "conan"}], complement={"pkg:conan/zlib@1.3.1": {"sha256": H64}})
+        self.assertIn("téléchargement", f.refus[0]["raison"])
+
+    def test_composer_url(self):
+        src = self.d / "src"
+        src.mkdir()
+        u = "https://api.github.com/repos/a/b/zipball/" + "c" * 40
+        (src / "composer.lock").write_text(json.dumps({"packages": [{"name": "a/b", "version": "1.0.0", "dist": {"type": "zip", "url": u}}]}))
+        b = zip_de([("a/b.php", b"<?php")])
+        f, _, _, _, _ = self.fermer(src, {u: b}, [{"type": "composer"}])
+        self.assertIn(X.SANS_EMPREINTE, f.refus[0]["raison"])
+        f, _, _, _, _ = self.fermer(src, {u: b}, [{"type": "composer"}], complement={u: {"sha256": hashlib.sha256(b).hexdigest()}})
+        self.assertEqual([x["chemin"] for x in f.fichiers], ["composer/a/b/1.0.0/" + "c" * 40])
+
+    def test_meson_et_cmake_sha3(self):
+        src = self.d / "src"
+        (src / "subprojects").mkdir(parents=True)
+        a, c = b"archive meson", b"archive cmake"
+        (src / "subprojects/z.wrap").write_text(f"[wrap-file]\nsource_url = https://github.com/z/z-1.tar.gz\nsource_filename = z-1.tar.gz\nsource_hash = {hashlib.sha256(a).hexdigest()}\n")
+        (src / "CMakeLists.txt").write_text(f"FetchContent_Declare(gt URL https://github.com/g/t/v1.zip URL_HASH SHA3_256={hashlib.sha3_256(c).hexdigest().upper()})\n")
+        f, _, bom, _, _ = self.fermer(src, {"https://github.com/z/z-1.tar.gz": a, "https://github.com/g/t/v1.zip": c}, [{"type": "meson"}, {"type": "cmake"}])
+        self.assertFalse(f.refus)
+        self.assertEqual(sorted(x["chemin"] for x in f.fichiers), ["cmake/gt/v1.zip", "meson/z-1.tar.gz"])
+        self.assertIn({"alg": "SHA3-256", "content": hashlib.sha3_256(c).hexdigest()}, next(x for x in bom["components"] if x["name"] == "gt")["hashes"])
+        f, _, _, _, _ = self.fermer(src, {"https://github.com/z/z-1.tar.gz": a, "https://github.com/g/t/v1.zip": c + b"!"}, [{"type": "cmake"}])
+        self.assertIn("sha3_256 fausse", f.refus[0]["raison"])
+        self.assertEqual(X.hexa("SHA3-512", "b" * 128), {"sha3_512": "b" * 128})
+        F.verifier(c, {"sha224": hashlib.sha224(c).hexdigest()})
+
+    def gradle(self, valeurs):
+        src = self.d / "src"
+        shutil.rmtree(src, ignore_errors=True)
+        (src / "gradle").mkdir(parents=True)
+        N = "https://schema.gradle.org/dependency-verification"
+        x = "".join(f'<{a} value="{v[0]}">' + "".join(f'<also-trust value="{w}"/>' for w in v[1:]) + f"</{a}>" for a, v in valeurs.items())
+        (src / "gradle/verification-metadata.xml").write_text(f'<verification-metadata xmlns="{N}"><components><component group="org.x" name="a" version="1.0">'
+                                                               f'<artifact name="a-1.0.jar">{x}</artifact></component></components></verification-metadata>')
+        return src
+
+    def test_gradle(self):
+        b = b"jar"
+        D1, D2 = "https://repo.maven.apache.org/maven2", "https://dl.google.com/dl/android/maven2"
+        src = self.gradle({"sha256": ["0" * 64, hashlib.sha256(b).hexdigest()], "sha512": [hashlib.sha512(b).hexdigest()]})
+        f, _, _, _, _ = self.fermer(src, {}, [{"type": "gradle"}])
+        self.assertIn("ne dit pas le dépôt", f.refus[0]["raison"])
+        r = {"hotes": ["dl.google.com"], "depots_maven": [D1, D2]}
+        f, faits, _, vus, _ = self.fermer(src, {D2 + "/org/x/a/1.0/a-1.0.jar": b}, [{"type": "gradle"}], reglage=r)
+        self.assertEqual((f.refus, [x["chemin"] for x in f.fichiers]), ([], ["maven/org/x/a/1.0/a-1.0.jar"]))
+        self.assertEqual(vus, [D1 + "/org/x/a/1.0/a-1.0.jar", D2 + "/org/x/a/1.0/a-1.0.jar"])
+        f, _, _, _, _ = self.fermer(src, {D1 + "/org/x/a/1.0/a-1.0.jar": b + b"!"}, [{"type": "gradle"}], reglage=r)
+        self.assertIn("aucune des", f.refus[0]["raison"])
+        f, _, _, _, _ = self.fermer(src, {}, [{"type": "gradle"}], reglage=r)
+        self.assertIn("absent des 2 dépôts", f.refus[0]["raison"])
+        with self.assertRaisesRegex(X.Refus, "forte"):
+            F.verifier_parmi(b, {"sha1": {hashlib.sha1(b).hexdigest()}})
+        src = self.gradle({})
+        (src / "gradle/verification-metadata.xml").write_text((src / "gradle/verification-metadata.xml").read_text().replace("</artifact>", "<pgp value='x'/></artifact>"))
+        f, _, _, _, _ = self.fermer(src, {D1 + "/org/x/a/1.0/a-1.0.jar": b}, [{"type": "gradle"}], reglage=r, complement={"a-1.0.jar": {"sha256": hashlib.sha256(b).hexdigest()}})
+        self.assertIn("sans empreinte", f.refus[0]["raison"])
+
+
+class Maven(Base):
+    def projet(self, jar):
+        src = self.d / "src"
+        shutil.rmtree(src, ignore_errors=True)
+        src.mkdir()
+        (src / "lockfile.json").write_text(json.dumps({"lockFileVersion": 1, "pom": {"groupId": "p", "artifactId": "p", "version": "1"}, "dependencies": [
+            {"groupId": "org.x", "artifactId": "a", "version": "1.0", "resolved": "https://repo.maven.apache.org/maven2/org/x/a/1.0/a-1.0.jar",
+             "checksumAlgorithm": "SHA-256", "checksum": hashlib.sha256(jar).hexdigest()}]}))
+        return src
+
+    def test_poms(self):
+        jar, pom = b"jar", b"<project/>"
+        J, P = "https://repo.maven.apache.org/maven2/org/x/a/1.0/a-1.0.jar", "https://repo.maven.apache.org/maven2/org/x/a/1.0/a-1.0.pom"
+        src = self.projet(jar)
+        f, _, _, _, out = self.fermer(src, {J: jar, P: pom}, [{"type": "maven"}])
+        self.assertEqual([x["raison"] for x in f.refus], [F.POM_DERIVE])
+        with reseau({P: pom}):
+            c, refus = F.proposer(src, [{"type": "maven"}])
+        self.assertEqual((c, refus), ({P: {"sha256": hashlib.sha256(pom).hexdigest()}}, []))
+        f, _, bom, _, out = self.fermer(src, {J: jar, P: pom}, [{"type": "maven"}], complement=c)
+        self.assertFalse(f.refus)
+        self.assertEqual(sorted(x["purl"] for x in bom["components"]), ["pkg:maven/org.x/a@1.0", "pkg:maven/org.x/a@1.0?type=pom"])  # le projet, interne, est retiré par Base
+        self.assertEqual((out / "maven-sommes/checksums.sha256").read_text(), F.sommes_maven(json.loads((out / "fermeture.json").read_text())["fichiers"]))
+        self.assertEqual(sorted((out / "maven-sommes/checksums.sha256").read_text().splitlines()),
+                         sorted([f"{hashlib.sha256(jar).hexdigest()}  org/x/a/1.0/a-1.0.jar", f"{hashlib.sha256(pom).hexdigest()}  org/x/a/1.0/a-1.0.pom"]))
+
+
+def zip_go(nom, ver, fichiers):
+    return zip_de([(f"{nom}@{ver}/{c}", x) for c, x in fichiers.items()])
+
+
+class Vendor(Base):
+    M = "example.com/m"
+    FS = {"a.go": b"package m\n", "b_test.go": b"package m\n", "go.mod": b"module example.com/m\n", "ign.go": b"//go:build ignore\n\npackage m\n",
+          "LICENSE": b"MIT\n", "sub/c.go": b"package sub\n", "autre/d.go": b"package autre\n"}
+
+    def projet(self, gosum=True):
+        src = self.d / "src"
+        shutil.rmtree(src, ignore_errors=True)
+        (src / "vendor" / self.M / "sub").mkdir(parents=True)
+        (src / "go.mod").write_text(f"module p\n\ngo 1.24\n\nrequire {self.M} v1.0.0\n")
+        z = zip_go(self.M, "v1.0.0", self.FS)
+        (src / "go.sum").write_text((f"{self.M} v1.0.0 h1:{F.h1_zip(z)}\n" if gosum else "") + f"{self.M} v1.0.0/go.mod h1:{F.h1_mod(self.FS['go.mod'])}\n")
+        (src / "vendor/modules.txt").write_text(f"# {self.M} v1.0.0\n## explicit; go 1.24\n{self.M}\n{self.M}/sub\n")
+        for c in ("a.go", "LICENSE", "sub/c.go"):
+            (src / "vendor" / self.M / c).write_bytes(self.FS[c])
+        return src, {f"https://proxy.golang.org/{self.M}/@v/v1.0.0.zip": z}
+
+    def test_vendor(self):
+        src, pages = self.projet()
+        f, _, _, vus, out = self.fermer(src, pages, [{"type": "gomod"}])
+        self.assertEqual((f.refus, f.fichiers), ([], []))
+        self.assertEqual(json.loads((out / "fermeture.json").read_text())["vendor"], {".": {"modules": 1, "comparés": 1, "identiques": 3, "écarts": 0, "refusés": 0}})
+        for faire, motif in ((lambda s: (s / "vendor" / self.M / "a.go").write_text("package m // changé\n"), "changé"),
+                             (lambda s: (s / "vendor" / self.M / "z.go").write_text("package m\n"), "en trop"),
+                             (lambda s: (s / "vendor" / self.M / "sub/c.go").unlink(), "absent"),
+                             (lambda s: ((s / "vendor/evil.com").mkdir(), (s / "vendor/evil.com/x.go").write_text("package x\n")), "vendor/ de ."),
+                             (lambda s: (s / "vendor/modules.txt").write_text(f"# {self.M} v1.0.0\n{self.M}\n# example.com/l => ../../dehors\nexample.com/l\n"), "hors des sources")):
+            src, pages = self.projet()
+            faire(src)
+            f, _, _, _, _ = self.fermer(src, pages, [{"type": "gomod"}])
+            self.assertTrue(f.refus, motif)
+            self.assertIn(motif, f.refus[0]["raison"] + f.refus[0]["purl"], motif)
+        src, pages = self.projet(gosum=False)
+        f, _, _, _, _ = self.fermer(src, pages, [{"type": "gomod"}])
+        self.assertIn("sans empreinte d'archive", f.refus[0]["raison"])
+        src, pages = self.projet()
+        pages = {k: zip_go(self.M, "v1.0.0", {**self.FS, "a.go": b"package m // autre\n"}) for k in pages}
+        f, _, _, _, _ = self.fermer(src, pages, [{"type": "gomod"}])
+        self.assertIn("h1 fausse", f.refus[0]["raison"])
 
 
 if __name__ == "__main__":

@@ -1,10 +1,11 @@
 """Dépendances git et par URL, consommées hors réseau, verrou et manifestes inchangés (réserve 1 du bilan).
 
-Trois formes d'une dépendance git : A le tar de la fermeture, B un dépôt superficiel au commit du verrou, C un dépôt avec tout
-l'historique. B et C sont servis par insteadOf (réglage git de l'environnement). Deux altérations de B et C : un autre commit sous les
-mêmes noms de références, un objet au contenu changé sous son ancien nom. Pour A, un fichier du tar changé.
+Depuis les corrections de l'outil : la seule forme mesurée est celle que livre fermer.py (dépôt nu superficiel écrit par l'outil,
+.git.tar), déballée par fermer.deballer, servie par insteadOf. Deux altérations du dépôt déballé : un autre commit sous les mêmes
+noms, un objet au contenu changé sous son ancien nom. (Les formes A, tar, et C, tout l'historique, sont dans les journaux git-1 à git-8.)
 
 Usage : hors_reseau_git.py [motif]
+        hors_reseau_git.py determinisme|archive|raisons|d2|sans_mandataire
 """
 import hashlib
 import io
@@ -176,6 +177,11 @@ def autre_commit(ds, es, d):
         for l in git(t, "for-each-ref", "--format=%(objectname) %(refname)").decode().splitlines():
             c, ref = l.split()
             git(n, "fetch", "-q", "--depth", "1", t.as_uri(), f"{carte[c]}:{ref}") if c in carte and not ref.startswith("refs/commits/") else None
+        tete = git(t, "rev-parse", "HEAD").decode().strip()
+        for c in carte.values():
+            git(n, "fetch", "-q", "--depth", "1", t.as_uri(), f"{c}:refs/altere/{c}")
+        if tete in carte:
+            (n / "HEAD").write_text(carte[tete] + "\n")
         shutil.rmtree(t)
         r[u] = n
     return r
@@ -214,10 +220,27 @@ def reglage(tmp, ds):
     return {"GIT_CONFIG_GLOBAL": str(tmp / "gitconfig"), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
 
 
+def depots_outil(nous, dest):
+    """(réglage git, {adresse: dépôt nu}) depuis la fermeture, par fermer.deballer (sha256 et objets recontrôlés)."""
+    vider(dest)
+    dest.mkdir(parents=True)
+    cfg = F.deballer(nous, dest)
+    ds = {}
+    for x in json.loads((nous / "fermeture.json").read_text())["fichiers"]:
+        m = re.fullmatch(r"git/(.+)-[0-9a-f]{40}\.git\.tar", x["chemin"])
+        if m:
+            ds[x["url"]] = dest / (m.group(1) + ".git")
+    return cfg, ds
+
+
+def env_outil(cfg):
+    return {"GIT_CONFIG_GLOBAL": str(cfg), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
+
+
 def tars(deps):
-    """{commit: {chemin: contenu}} des tars de la fermeture."""
+    """{commit: {chemin: contenu}} des tars (git archive) de la fermeture : PHP seulement depuis les corrections."""
     r = {}
-    for f in sorted((deps / "git").glob("*.tar")):
+    for f in sorted(x for x in (deps / "git").glob("*.tar") if not x.name.endswith(".git.tar")):
         with tarfile.open(f) as t:
             r[f.stem.rsplit("-", 1)[1]] = {m.name.removeprefix("source/"): t.extractfile(m).read() for m in t if m.isreg()}
     return r
@@ -286,49 +309,60 @@ def objets(g, commit):
 
 
 def determinisme():
-    """Deux rapatriements superficiels du même commit : paquets identiques à l'octet ? objets identiques ?"""
+    """G1 et G2 : deux fermetures de l'outil, faites l'une après l'autre : chaque .git.tar a-t-il le même sha256 ? chaque dépôt déballé
+    passe-t-il git fsck --full --strict ?"""
     for nom, ou, outil in CAS:
         base = T / nom
         if not (base / "src").exists():
             continue
-        es = git_de(base / "src", outil)
         r = []
         for k in "12":
             d = base / ("det-" + k)
             vider(d)
-            ds = depots(base / "src", es, d, False)
-            r.append(({u: sorted(hashlib.sha256(f.read_bytes()).hexdigest()[:12] for f in g.glob("objects/pack/*.pack")) for u, g in ds.items()},
-                      {e["commit"][:8]: objets(ds[https(e["depot"])], e["commit"]) for e in es}))
-        for u in r[0][0]:
-            print(f"{nom}|{nom_depot(u)}|paquet identique à l'octet : {r[0][0][u] == r[1][0][u]}")
-        print(f"{nom}|objets identiques : {r[0][1] == r[1][1]}|{r[0][1]}", flush=True)
-        for k in "12":
-            vider(base / ("det-" + k))
+            f, _, _ = F.fermer(base / "src", d, [{"type": outil}])
+            r.append({x["chemin"]: x["sha256"] for x in f.fichiers if x["chemin"].endswith(".git.tar")})
+        cfg, ds = depots_outil(base / "det-1", base / "det-depots")
+        for c in sorted(r[0]):
+            print(f"{nom}|{c[4:-48]}|sha256 identique : {r[0][c] == r[1].get(c)}|{r[0][c][:16]}", flush=True)
+        for u, g in sorted(ds.items()):
+            p = subprocess.run(["/usr/bin/git", "-C", str(g), "fsck", "--full", "--strict"], env=ENV, capture_output=True, text=True)
+            print(f"{nom}|{nom_depot(u)}|fsck --full --strict : code {p.returncode} {(p.stdout + p.stderr).strip()[-200:]}", flush=True)
+        for k in ("det-1", "det-2", "det-depots"):
+            vider(base / k)
 
 
 def archive():
-    """Témoin de D5 : fermer.py (git archive) sur un dépôt qui a export-ignore et export-subst."""
+    """Témoin de D5, refait sur la forme de l'outil : le dépôt livré a-t-il tous les fichiers du commit (export-ignore et export-subst sans
+    effet) ? Comparaison à l'arbre d'un rapatriement à part."""
     for depot, commit in TEMOINS:
         d = T / "temoin"
         vider(d)
-        d.mkdir()
-        e = X.entree("generic", depot, None, "git", commit=commit, depot=f"https://github.com/{depot}")
-        f = F.Fermeture(d / "nous", {}, False)
-        (d / "nous").mkdir()
-        f.git(e)
-        ds = depots(d, [e], d / "depots", False)
-        for c, (n, abs_, diff) in ecarts_archive(ds, [e], d / "nous/deps").items():
-            print(f"{depot}|{c}|{n} fichiers au commit|absents du tar {len(abs_)} {abs_[:5]}|différents {len(diff)} {diff[:5]}", flush=True)
+        (d / "src").mkdir(parents=True)
+        (d / "src/requirements.txt").write_text(f"x @ git+https://github.com/{depot}@{commit}\n")
+        f, _, _ = F.fermer(d / "src", d / "nous", [{"type": "pip"}])
+        b = (d / "nous/deps" / f.fichiers[0]["chemin"]).read_bytes()
+        nous = {c: hashlib.sha1(b"blob %d\0" % len(x) + x).hexdigest() for c, x in F.fichiers_du_commit(F.lire_depot_tar(b), commit).items()}
+        g = d / "ref.git"
+        g.mkdir()
+        git(g, "init", "-q", "--bare")
+        git(g, "fetch", "-q", "--depth", "1", f"https://github.com/{depot}", commit)
+        arbre = {}
+        for l in git(g, "ls-tree", "-r", "-z", commit).decode(errors="replace").split("\0"):
+            if l:
+                m, genre, h, chemin = re.fullmatch(r"(\d+) (\w+) (\w+)\t(.*)", l, re.S).groups()
+                if genre == "blob" and m != "120000":
+                    arbre[chemin] = h
+        print(f"{depot}|{commit[:8]}|{len(arbre)} fichiers au commit|absents du dépôt livré {len(set(arbre) - set(nous))}|différents {sum(nous.get(c) != h for c, h in arbre.items())}|en trop {len(set(nous) - set(arbre))}", flush=True)
         vider(d)
 
 
 def d2():
-    """Un fichier changé dans le tar de la fermeture : sha256 face à fermeture.json et à bom.json."""
+    """Un octet changé dans le dépôt livré (.git.tar) : sha256 face à fermeture.json et à bom.json, puis deballer."""
     for nom, ou, outil in CAS:
         n = T / nom / "nous"
         fs = {f["chemin"]: f for f in json.loads((n / "fermeture.json").read_text())["fichiers"]}
         bom = (n / "bom.json").read_text()
-        for f in sorted((n / "deps/git").glob("*.tar")):
+        for f in sorted((n / "deps/git").glob("*.git.tar")):
             b = bytearray(f.read_bytes())
             sain = hashlib.sha256(b).hexdigest()
             with tarfile.open(f) as t:
@@ -336,7 +370,17 @@ def d2():
             b[m.offset_data] ^= 1
             x = hashlib.sha256(b).hexdigest()
             att = fs["git/" + f.name]["sha256"]
-            print(f"{nom}|{f.name[-20:]}|sain : fermeture.json {sain == att}, bom.json {sain in bom}|altéré : fermeture.json {x == att}, bom.json {x in bom}", flush=True)
+            c = n.parent / "d2"
+            vider(c)
+            shutil.copytree(n, c / "nous")
+            (c / "nous/deps/git" / f.name).write_bytes(bytes(b))
+            try:
+                F.deballer(c / "nous", c / "dep")
+                deb = "déballé sans refus"
+            except X.Refus as e:
+                deb = f"deballer refuse : {e}"
+            vider(c)
+            print(f"{nom}|{f.name[-28:]}|sain : fermeture.json {sain == att}, bom.json {sain in bom}|altéré : fermeture.json {x == att}, bom.json {x in bom}|{deb}", flush=True)
 
 
 def sans_mandataire():
@@ -349,16 +393,15 @@ def sans_mandataire():
         vider(t)
         (t / "maison").mkdir(parents=True)
         shutil.copytree(base / "src", t / "src", symlinks=True)
-        es = git_de(base / "src", outil)
-        ds = depots(base / "src", es, base / "depots-B", False)
+        cfg, ds = depots_outil(base / "nous", base / "depots-O")
         (t / "serveur.py").write_text(H.SERVEUR)
         code, sortie = H.lancer(t / "src", f"{H.PY} -I {t}/serveur.py {base}/nous/deps/npm 4873 & sleep 1; npm ci --ignore-scripts --no-audit --no-fund --registry=http://127.0.0.1:4873/",
-                                {"PATH": f"{H.NODE}:/usr/bin:/bin", "HOME": str(t / "maison"), "npm_config_cache": str(t / "cache"), "npm_config_update_notifier": "false", "npm_config_fetch_retries": "0", **reglage(t, ds)})
+                                {"PATH": f"{H.NODE}:/usr/bin:/bin", "HOME": str(t / "maison"), "npm_config_cache": str(t / "cache"), "npm_config_update_notifier": "false", "npm_config_fetch_retries": "0", **env_outil(cfg)})
         print(f"{nom}|sans mandataire|code {code}|{' / '.join(x.strip() for x in sortie.splitlines() if 'error' in x)[:300]}", flush=True)
         vider(t)
 
 
-def cargo(src, deps, tmp, forme, ds, altere):
+def cargo(src, deps, tmp, envg):
     v = tmp / "vendor"
     v.mkdir()
     conf = '[source.crates-io]\nreplace-with = "fermeture"\n'
@@ -371,63 +414,28 @@ def cargo(src, deps, tmp, forme, ds, altere):
         with tarfile.open(c) as t:
             t.extractall(v, filter="data")
         poser(v / c.name.removesuffix(".crate"), hashlib.sha256(c.read_bytes()).hexdigest())
-    env = {"PATH": f"{R.CARGO}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "CARGO_HOME": str(tmp / "cargo"), "CARGO_TERM_COLOR": "never"}
-    if forme == "A":
-        ts = tars(deps)
-        for k, (u, q, c) in enumerate(sorted(set(re.findall(r'source = "git\+([^?"#]+)(?:\?([^"#]*))?#([0-9a-f]{40})"', (src / "Cargo.lock").read_text())))):
-            conf += f'[source."g{k}"]\ngit = "{u}"\nreplace-with = "fermeture"\n' + (re.sub(r"(\w+)=(.*)", r'\1 = "\2"', q) + "\n" if q else "")
-            noms = {p["name"] for p in tomllib.loads((src / "Cargo.lock").read_text())["package"] if p.get("source", "").endswith("#" + c)}
-            for chemin, x in ts[c].items():
-                if chemin.rsplit("/", 1)[-1] != "Cargo.toml":
-                    continue
-                n = tomllib.loads(x.decode()).get("package", {}).get("name")
-                if n in noms:
-                    sous = chemin.removesuffix("Cargo.toml")
-                    utiles = [y for y in ts[c] if y.startswith(sous + "src/") and y.endswith(".rs")]
-                    gros = max(utiles, key=lambda y: len(ts[c][y])) if utiles else None
-                    for y, z in ts[c].items():
-                        if y.startswith(sous):
-                            p = v / f"{n}-git" / y.removeprefix(sous)
-                            p.parent.mkdir(parents=True, exist_ok=True)
-                            p.write_bytes(z + (b"\n// altere\n" if altere and y == gros else b""))
-                    poser(v / f"{n}-git", None)
-    else:
-        env |= {"CARGO_NET_GIT_FETCH_WITH_CLI": "true", **reglage(tmp, ds)}
+    env = {"PATH": f"{R.CARGO}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "CARGO_HOME": str(tmp / "cargo"), "CARGO_TERM_COLOR": "never",
+           "CARGO_NET_GIT_FETCH_WITH_CLI": "true", **envg}
     conf += f'[source.fermeture]\ndirectory = "{v}"\n'
     (tmp / "cargo").mkdir(parents=True)
     (tmp / "cargo/config.toml").write_text(conf)
-    return H.lancer(src, f"cargo build --locked {'--offline ' if forme == 'A' else ''}--target-dir {tmp}/target -j 6", env, delai=1800)
+    return H.lancer(src, f"cargo build --locked --target-dir {tmp}/target -j 6", env, delai=1800)
 
 
-def npm(src, deps, tmp, forme, ds, altere):
+def npm(src, deps, tmp, envg):
     """Serveur de la boucle locale pour le registre (replace-registry-host par défaut : npmjs) ; mandataire https de rejeu, qui ne sert que
     les adresses de la fermeture et répond 404 au reste (npm passe alors à git clone)."""
     (tmp / "serveur.py").write_text(SERVEUR)
     fs = json.loads((deps.parent / "fermeture.json").read_text())["fichiers"]
     carte = {f["url"]: str(deps / f["chemin"]) for f in fs if f["chemin"].startswith("npm-url/")}
     es = git_de(src, "npm")
-    if forme == "A":
-        # le tar de la fermeture, servi à l'adresse de codeload que npm demande d'abord
-        ts = tars(deps)
-        (tmp / "codeload").mkdir()
-        for e in es:
-            m = re.fullmatch(r"https://github\.com/([^/]+)/([^/]+?)(?:\.git)?", https(e["depot"]))
-            f = tmp / "codeload" / (e["commit"] + ".tar.gz")
-            gros = max((c for c in ts[e["commit"]] if c.endswith(".js")), key=lambda c: len(ts[e["commit"]][c]))
-            with tarfile.open(f, "w:gz") as t:
-                for c, x in ts[e["commit"]].items():
-                    x += b"\n// altere\n" if altere and c == gros else b""
-                    i = tarfile.TarInfo("source/" + c)
-                    i.size = len(x)
-                    t.addfile(i, io.BytesIO(x))
-            carte[f"https://codeload.github.com/{m.group(1)}/{m.group(2)}/tar.gz/{e['commit']}"] = str(f)
     (tmp / "carte.json").write_text(json.dumps(carte))
     sans = {"_PACOTE_NO_PREPARE_": "\n".join(sorted({e["depot_verrou"] for e in es}))} if SANS_PREPARATION else {}
     cert, ac = certificat(tmp, {u.split("/")[2] for u in carte} or {"banc.invalid"})
     code, sortie = H.lancer(src, f"{H.PY} -I {tmp}/serveur.py {deps} 4873 {tmp}/carte.json {cert} & sleep 1; "
                          "npm ci --ignore-scripts --no-audit --no-fund --registry=http://127.0.0.1:4873/",
                     {"PATH": f"{H.NODE}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "npm_config_cache": str(tmp / "cache"), "npm_config_update_notifier": "false", "NODE_EXTRA_CA_CERTS": str(ac),
-                     "npm_config_fetch_retries": "0", "npm_config_https_proxy": "http://127.0.0.1:4873/", "npm_config_noproxy": "127.0.0.1", **sans, **reglage(tmp, ds)})
+                     "npm_config_fetch_retries": "0", "npm_config_https_proxy": "http://127.0.0.1:4873/", "npm_config_noproxy": "127.0.0.1", **sans, **envg})
     for j in sorted((tmp / "cache/_logs").glob("*.log")):
         sortie += "".join(l for l in j.read_text(errors="replace").splitlines(True) if re.search(r"fatal|pathspec|reference is not a tree|unable to read", l))
     return code, sortie
@@ -485,22 +493,14 @@ if __name__ == "__main__":
         src0, deps = base / "src", base / "nous/deps"
         es = git_de(src0, outil)
         SANS_PREPARATION = False
-        vider(base / "depots-B")
-        arbres = depots(src0, es, base / "depots-B", False)
+        cfg, ds = depots_outil(base / "nous", base / "depots-O")
+        arbres, forme = ds, "outil"
+        po = sum(f.stat().st_size for f in (base / "depots-O").rglob("*") if f.is_file())
+        refs = json.loads((base / "nous/fermeture.json").read_text()).get("references", {})
         print(f"{nom}|dépendances git|{len(es)} : " + ", ".join(f"{e['nom']} {nom_depot(e['depot'])}@{e['commit'][:8]}" for e in es[:6]))
-        for forme in "ABC":
-            ds = {}
-            if forme != "A":
-                dd = base / ("depots-" + forme)
-                if forme == "C":
-                    vider(dd)
-                ds = depots(src0, es, dd, True) if forme == "C" else arbres
-                po = sum(f.stat().st_size for f in dd.rglob("*") if f.is_file())
-                print(f"{nom}|{forme}|{len(ds)} dépôts, {po} octets")
-                if forme == "B":
-                    for c, (n, abs_, diff) in ecarts_archive(ds, es, deps).items():
-                        print(f"{nom}|D5 {c}|{n} fichiers au commit|absents du tar {len(abs_)} {abs_[:4]}|différents {len(diff)} {diff[:4]}")
-            genres = ["saine", "fichier changé"] if forme == "A" else ["saine", "autre commit", "objet faussé"]
+        print(f"{nom}|outil|{len(ds)} dépôts, {po} octets déballés, {sum(f.stat().st_size for f in (deps / 'git').glob('*.git.tar'))} octets livrés|références {refs}", flush=True)
+        if True:
+            genres = ["saine", "autre commit", "objet faussé"]
             while genres:
                 genre = genres.pop(0)
                 t = base / "t"
@@ -509,12 +509,13 @@ if __name__ == "__main__":
                 src = t / "src"
                 shutil.copytree(src0, src, symlinks=True)
                 avant = H.empreinte_sources(src)
-                d2, pourquoi = ds, ""
+                d2, pourquoi, envg = ds, "", env_outil(cfg)
                 if genre in ("autre commit", "objet faussé"):
                     (t / "dep").mkdir()
                     d2 = (autre_commit if genre == "autre commit" else objet_fausse)(ds, es, t / "dep")
                     pourquoi = f"|git : {raison(d2, es, t)}"
-                code, sortie = {"cargo": cargo, "npm": npm}[outil](src, deps, t, forme, d2, genre != "saine")
+                    envg = reglage(t, d2)
+                code, sortie = {"cargo": cargo, "npm": npm}[outil](src, deps, t, envg)
                 meme = H.empreinte_sources(src) == avant
                 plus = f"|installés {installes(src, arbres, es)}" if outil == "npm" and code == 0 else ""
                 l = [x.strip() for x in sortie.splitlines() if x.strip() and "SERVEUR" not in x]

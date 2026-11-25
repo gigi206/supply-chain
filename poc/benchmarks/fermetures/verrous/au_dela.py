@@ -237,7 +237,8 @@ def nuget(racine, sous=".", options=None):
                 r.append(X.entree("nuget", nom, None, "local"))
                 continue
             h = {"sha512": base64.b64decode(p["contentHash"], validate=True).hex()} if p.get("contentHash") else {}
-            r.append(X.entree("nuget", nom, p["resolved"], "registre", hashes=h))
+            # contentHash : sha512 du paquet sans sa signature de dépôt (mesuré sur 12 paquets de nuget.org), pas du fichier téléchargé
+            r.append(X.entree("nuget", nom, p["resolved"], "registre", hashes=h, forme=X.NUGET_SANS_SIGNATURE if h else None))
     return r
 
 

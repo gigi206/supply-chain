@@ -74,23 +74,37 @@ if __name__ == "__main__":
     print(subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip())
     motif = sys.argv[1] if len(sys.argv) > 1 else ""
     if motif in TEMOIN[0]:
+        src = R.sources("cmake/postsrsd", *TEMOIN[1])
         try:
-            print("postsrsd|lu", len(au_dela.LECTEURS["cmake"](R.sources("cmake/postsrsd", *TEMOIN[1]), ".", {})))
+            es = au_dela.LECTEURS["cmake"](src, ".", {})
+            print("postsrsd|lu", len(es), [(e["nom"], sorted(e["hashes"]), e["url"], e["motif"]) for e in es])
+            G.vider(T / "postsrsd-nous")
+            f, _, _ = F.fermer(src, T / "postsrsd-nous", [{"type": "cmake"}])
+            print("postsrsd|fermeture", [(x["chemin"], x["preuve"]) for x in f.fichiers], [(x["purl"], x["raison"][:100]) for x in f.refus], flush=True)
+            G.vider(T / "postsrsd-nous")
         except X.Refus as e:
-            print("postsrsd|REFUS du lecteur :", e)
+            print("postsrsd|REFUS :", e)
     for nom, ou, opts, ecartes in CAS:
         if motif.removesuffix("-systeme") not in nom:
             continue
         base = T / nom
         src0 = R.sources("cmake/" + nom, *ou)
         es = [e for e in X.fusion(au_dela.LECTEURS["cmake"](src0, ".", {})) if e["source"] == "url"]
-        for essai in ("liste d'hôtes du code", "avec zlib.net"):
-            if essai == "avec zlib.net":
-                F.HOTES.add("zlib.net")
+        # réglage relu, hors des sources ; le même posé dans les sources est refusé
+        base.mkdir(parents=True, exist_ok=True)
+        (base / "reglage.json").write_text(json.dumps({"hotes": ["zlib.net"]}))
+        G.vider(base / "dans-src")
+        shutil.copytree(src0, base / "dans-src", symlinks=True)
+        (base / "dans-src/reglage.json").write_text(json.dumps({"hotes": ["zlib.net"]}))
+        try:
+            F.lire_reglage(base / "dans-src/reglage.json", base / "dans-src")
+            print(f"{nom}|réglage dans les sources|ACCEPTÉ", flush=True)
+        except X.Refus as e:
+            print(f"{nom}|réglage dans les sources|refusé : {e}", flush=True)
+        G.vider(base / "dans-src")
+        for essai in ("liste d'hôtes du code", "avec le réglage relu (zlib.net)"):
             G.vider(base / "nous")
-            (base / "nous").mkdir(parents=True)
-            f = F.Fermeture(base / "nous", {}, False)
-            f.lancer(es)
+            f, _, _ = F.fermer(src0, base / "nous", [{"type": "cmake"}], reglage=F.lire_reglage(base / "reglage.json", src0) if "réglage" in essai else None)
             print(f"{nom}|fermeture, {essai}|{len(f.fichiers)} fichiers|{len(f.refus)} refus", [(x["purl"], x["raison"][:80]) for x in f.refus[:3]], flush=True)
             if not f.refus:
                 break

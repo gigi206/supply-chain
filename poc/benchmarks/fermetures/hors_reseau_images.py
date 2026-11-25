@@ -54,25 +54,13 @@ def dire(nom, genre, code, sortie, t, avant, plus="", motif=r"error|fail|mismatc
     (t.parent / f"sortie-{re.sub('[^a-z0-9é]+', '-', genre.lower())}.txt").write_text(sortie)
 
 
-def fermeture(base, es, hotes=(), complement=None):
-    """Formats de la partie B : entrées lues, puis Fermeture, sans fermer.py en ligne de commande."""
-    G.vider(base / "nous")
-    (base / "nous").mkdir(parents=True)
-    F.HOTES.update(hotes)
-    f = F.Fermeture(base / "nous", complement or {}, False)
-    faits = f.lancer(es)
-    F.HOTES.difference_update(hotes)
-    (base / "nous/fermeture.json").write_text(json.dumps({"fichiers": f.fichiers, "refus": f.refus}, indent=1))
-    print(f"{base.name}|fermeture|{len(f.fichiers)} fichiers|{len(f.refus)} refus", [(x["purl"], x["raison"][:80]) for x in f.refus[:3]], flush=True)
-    return faits
-
-
-def fermer(base, src, paquets, roues=False, complement=None):
-    if not (base / "nous/bom.json").exists():
-        G.vider(base / "nous")
-        f, faits, b = F.fermer(src, base / "nous", paquets, roues=roues, complement=complement)
-        print(f"{base.name}|fermeture|{len(f.fichiers)} fichiers, {sum(x['taille'] for x in f.fichiers)} octets|{len(f.refus)} refus", [(x["purl"], x["raison"][:80]) for x in f.refus[:3]], flush=True)
-    return json.loads((base / "nous/fermeture.json").read_text())["fichiers"]
+def fermer(base, src, paquets, roues=False, complement=None, reglage=None, nom="nous"):
+    """F.fermer, une fois par sortie ; reglage : chemin d'un réglage relu, hors des sources (lu par F.lire_reglage)."""
+    if not (base / nom / "bom.json").exists():
+        G.vider(base / nom)
+        f, faits, b = F.fermer(src, base / nom, paquets, roues=roues, complement=complement, reglage=F.lire_reglage(reglage, src) if reglage else None)
+        print(f"{base.name}|fermeture {nom}|{len(f.fichiers)} fichiers, {sum(x['taille'] for x in f.fichiers)} octets|{len(f.refus)} refus", [(x["purl"], x["raison"][:80]) for x in f.refus[:3]], flush=True)
+    return json.loads((base / nom / "fermeture.json").read_text())["fichiers"]
 
 
 def sources(nom, depot, commit):
@@ -113,11 +101,14 @@ def php(motif):
         base = T / ("php-" + nom)
         src0 = sources("php-" + nom, depot, commit)
         tous = [e for e in X.fusion(au_dela.LECTEURS["composer"](src0, ".", {})) if e["source"] in ("git", "url")]
-        fermeture(base, tous)  # sans complément : un paquet sans source ni empreinte est refusé
+        P = [{"type": "composer"}]
+        fermer(base, src0, P, nom="nous-sans-complement")  # sans complément : un paquet sans source ni empreinte est refusé
         # complément au premier relevé pour les paquets livrés par une adresse seule (ni commit contrôlable ni empreinte)
-        comp = {F.cle_complement(e): {"sha256": hashlib.sha256(F.get(e["url"])).hexdigest()} for e in tous if e["source"] == "url"}
-        if comp:
-            fermeture(base, tous, complement=comp)
+        fc = base / "complement.json"
+        if not fc.exists():
+            fc.write_text(json.dumps({F.cle_complement(e): {"sha256": hashlib.sha256(F.get(e["url"])).hexdigest()} for e in tous if e["source"] == "url"}, indent=1, sort_keys=True))
+        comp = json.loads(fc.read_text())
+        fermer(base, src0, P, complement=comp)
         es = [e for e in tous if e["source"] == "git"]
         fs = {f["url"]: f for f in json.loads((base / "nous/fermeture.json").read_text())["fichiers"]}
         lock = json.loads((src0 / "composer.lock").read_text())
@@ -125,9 +116,13 @@ def php(motif):
         adr = {p["name"]: (p["dist"]["url"], p["source"]["reference"]) for p in paquets if "source" in p}
         seuls = {p["dist"]["url"]: fs[p["dist"]["url"]] for p in paquets if "source" not in p}
         ts = G.tars(base / "nous/deps")
-        arbres = {}
+        # B1 : chaque tar de l'outil face à git archive d'un rapatriement indépendant, fait par le banc (même commande, mêmes objets)
         G.vider(base / "depots")
         ds = G.depots(src0, es, base / "depots", False)
+        sha = {x["chemin"][-44:-4]: x["sha256"] for x in json.loads((base / "nous/fermeture.json").read_text())["fichiers"] if x["chemin"].startswith("git/")}
+        egaux = {e["commit"]: hashlib.sha256(G.git(ds[G.https(e["depot"])], "archive", "--format=tar", "--prefix=source/", e["commit"])).hexdigest() == sha.get(e["commit"]) for e in es}
+        print(f"php-{nom}|B1|tars de l'outil identiques à git archive d'un rapatriement indépendant : {sum(egaux.values())} sur {len(egaux)}", flush=True)
+        G.vider(base / "depots")
 
         def zips(t, change=None):
             (t / "zips").mkdir()
@@ -163,67 +158,10 @@ def php(motif):
             code, s = K.lancer("composer", t, cmd, env, carte=carte)
             n = installes(t / "src", "dist") if code == 0 else ""
             dire("php-" + nom, genre, code, s, t, avant, f"fichiers identiques, différents, absents : {n}")
-        cmd = cmd.replace("--prefer-dist", "--prefer-source")
-        G.vider(base / "depots-C")
-        dc = G.depots(src0, es, base / "depots-C", True)
-        print(f"php-{nom}|dépôts|B {sum(f.stat().st_size for f in (base / 'depots').rglob('*') if f.is_file())} octets, C {sum(f.stat().st_size for f in (base / 'depots-C').rglob('*') if f.is_file())} octets")
-        for genre, d2, cache in (("source, dépôt superficiel", ds, "/t/cc"), ("source, dépôt superficiel, cache de composer coupé", ds, "/dev/null"), ("source, historique entier", dc, "/t/cc"),
-                                 ("source, autre commit, cache coupé", None, "/dev/null"), ("source, autre commit, cache", None, "/t/cc")):
-            t, avant = neuf(base, src0)
-            env["COMPOSER_CACHE_DIR"] = cache
-            if d2 is None:
-                (t / "dep").mkdir()
-                d2 = G.autre_commit({u: g for u, g in ds.items() if u == G.https(next(e for e in es if e["nom"] == gros)["depot"])}, [e for e in es if e["nom"] == gros], t / "dep")
-                d2 = {**ds, **d2}
-            G.reglage(t, {u: pathlib.Path("/" + g.relative_to(t).as_posix()) if t in g.parents else pathlib.Path("/depots-C" if "depots-C" in g.parts else "/depots") / g.name for u, g in d2.items()})
-            x = (t / "gitconfig").read_text().replace('file:///dep/', 'file:///t/dep/')
-            (t / "gitconfig").write_text(x)
-            carte = {}
-            (t / "zips").mkdir()
-            for k, (u, f) in enumerate(seuls.items()):
-                shutil.copy(base / "nous/deps" / f["chemin"], t / f"zips/seul-{k}.zip")
-                carte[u] = f"/t/zips/seul-{k}.zip"
-            code, s = K.lancer("composer", t, cmd, {**env, "GIT_CONFIG_GLOBAL": "/t/gitconfig", "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}, montages=[f"{base}/depots:/depots:ro", f"{base}/depots-C:/depots-C:ro"], carte=carte or None)
-            n = installes(t / "src", "source") if code == 0 else ""
-            dire("php-" + nom, genre, code, s, t, avant, f"fichiers identiques, différents, absents : {n}", r"fatal|not our ref|reference is not|unable to read|RuntimeException|shallow|scan for")
         G.vider(base / "t")
 
 
 # --- Java ---
-
-def poms(base, fs):
-    """Le verrou de maven-lockfile n'a pas le .pom de chaque jar (Hermeto les télécharge sans empreinte). Complément au premier relevé :
-    {adresse: sha256}, écrit à part ; les fichiers vont à côté des jars."""
-    f = base / "poms.json"
-    d = base / "poms"
-    if not f.exists():
-        import concurrent.futures
-        a = {x["chemin"] for x in fs}
-        voulus = {}
-        for x in fs:
-            if x["chemin"].endswith(".jar"):
-                g = x["chemin"].split("/")
-                nom = f"{g[-3]}-{g[-2]}.pom"
-                rel = "/".join([*g[:-1], nom])
-                if rel not in a:
-                    voulus[rel] = x["url"].rsplit("/", 1)[0] + "/" + nom
-
-        def un(i):
-            try:
-                return i[0], i[1], F.get(i[1])
-            except Exception as e:
-                return i[0], i[1], None
-        r = {}
-        with concurrent.futures.ThreadPoolExecutor(8) as pool:
-            for rel, u, b in pool.map(un, sorted(voulus.items())):
-                if b is not None:
-                    (d / rel).parent.mkdir(parents=True, exist_ok=True)
-                    (d / rel).write_bytes(b)
-                    r[u] = {"chemin": rel, "sha256": hashlib.sha256(b).hexdigest()}
-        f.write_text(json.dumps(r, indent=1, sort_keys=True))
-        print(f"{base.name}|complément : {len(r)} .pom relevés sur {len(voulus)} voulus, aucun n'a d'empreinte dans le verrou", flush=True)
-    return json.loads(f.read_text())
-
 
 def java(motif):
     for nom, src, opts in (("e2e", ("maven", "maven_e2e"), "-Dmaven.test.skip=true"), ("maven-lockfile", ("chains-project/maven-lockfile", "7cac3db05cd8861984af463613976297d08ac240"), "-Dmaven.test.skip=true")):
@@ -231,8 +169,26 @@ def java(motif):
             continue
         base = T / ("java-" + nom)
         src0 = R.sources("img/java-" + nom, *src) if "/" in src[0] else corpus.arbre(next(x for x in corpus.scenarios() if x[0] == src[0] and x[1] == src[1])[2], base / "src")
-        fs = fermer(base, src0, [{"type": "maven"}])
-        comp = poms(base, fs)
+        P = [{"type": "maven"}]
+        fs0 = fermer(base, src0, P, nom="nous-sans-complement")  # .pom dérivés par l'outil, refusés sans complément
+        r0 = json.loads((base / "nous-sans-complement/fermeture.json").read_text())["refus"]
+        print(f"java-{nom}|sans complément|{sum(x['raison'] == F.POM_DERIVE for x in r0)} .pom dérivés refusés, {len(r0)} refus en tout", flush=True)
+        fc = base / "complement.json"
+        if not fc.exists():
+            propose, _ = F.proposer(src0, P)
+            arch = H.ICI / "resultats/complement-maven-e2e.json"
+            if nom == "e2e":
+                # complément du premier relevé (archivé), converti à la forme de l'outil ; le relevé de l'outil lui est comparé
+                comp = {u: {"sha256": v["sha256"]} for u, v in json.loads(arch.read_text()).items()}
+                print(f"java-{nom}|complément|archivé {len(comp)}, proposé par l'outil {len(propose)}, égaux {sum(propose.get(u) == v for u, v in comp.items())}", flush=True)
+            else:
+                comp = propose
+            fc.write_text(json.dumps(comp, indent=1, sort_keys=True))
+        comp = json.loads(fc.read_text())
+        fs = fermer(base, src0, P, complement=comp)
+        sommes_outil = (base / "nous/maven-sommes/checksums.sha256").read_text()
+        banc = {f"{x['sha256']}  {x['chemin'].removeprefix('maven/')}" for x in fs0} | {f"{v['sha256']}  {u.split('/maven2/', 1)[1]}" for u, v in comp.items()}
+        print(f"java-{nom}|sommes de confiance|outil {len(sommes_outil.splitlines())} lignes, formule du banc {len(banc)}, égales {set(sommes_outil.splitlines()) == banc}", flush=True)
         env = {"HOME": "/t/maison", "MAVEN_CONFIG": "/t/maison/.m2", "MAVEN_OPTS": "-Duser.home=/t/maison"}
         mvn = f"mvn -v | head -1; mvn -o -B -ntp -Dmaven.repo.local=/t/m2 {opts} "
         sommes = ("-Daether.artifactResolver.postProcessor.trustedChecksums=true -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-256 "
@@ -241,11 +197,8 @@ def java(motif):
         cible = None
         for genre in ("verrou seul", "saine", "sommes de confiance, saine", "jar changé, sans réglage", "jar changé, sommes de confiance", "pom changé, sans réglage", "pom changé, sommes de confiance"):
             t, avant = neuf(base, src0)
-            shutil.copytree(base / "nous/deps/maven", t / "m2")
-            if genre != "verrou seul":
-                shutil.copytree(base / "poms/maven", t / "m2", dirs_exist_ok=True)
-            (t / "sommes").mkdir()
-            (t / "sommes/checksums.sha256").write_text("".join(f"{x['sha256']}  {x['chemin'].removeprefix('maven/')}\n" for x in [*fs, *comp.values()]))
+            shutil.copytree(base / ("nous-sans-complement" if genre == "verrou seul" else "nous") / "deps/maven", t / "m2")
+            shutil.copytree(base / "nous/maven-sommes", t / "sommes")  # écrit par l'outil
             quoi = ""
             if genre.startswith("jar changé"):
                 if not cible:
@@ -293,7 +246,9 @@ def uv(motif):
             continue
         base = T / ("uv-" + nom)
         src0 = R.sources("img/uv-" + nom, depot, commit)
-        fs = fermer(base, src0, [{"type": "x-uv"}], roues=True)
+        base.mkdir(parents=True, exist_ok=True)
+        (base / "reglage.json").write_text(json.dumps({"roues": {"python": "3.13", "machine": "x86_64"}}))  # l'image uv : python3.13, trixie
+        fs = fermer(base, src0, [{"type": "x-uv"}], roues=True, reglage=base / "reglage.json")
         env = {"HOME": "/t/maison", "UV_CACHE_DIR": "/t/uvc", "UV_PYTHON_DOWNLOADS": "never", "UV_LINK_MODE": "copy", "UV_HTTP_RETRIES": "0", "UV_PROJECT_ENVIRONMENT": "/t/venv"}
         cles = set()
         for genre, cmd in (("--frozen --no-install-project", "--frozen --no-install-project"), ("--locked --no-install-project", "--locked --no-install-project"), ("--frozen complet", "--frozen"),
@@ -430,9 +385,10 @@ def meson(motif):
         src0 = R.sources("img/meson-" + nom, depot, commit)
         es = [e for e in X.fusion(au_dela.LECTEURS["meson"](src0, ".", {}))]
         print("meson-" + nom, "|", [(e["nom"], e["source"], (e["url"] or e.get("depot") or "").split("/")[2] if (e["url"] or e.get("depot")) else None, sorted(e["hashes"])) for e in es])
-        fermeture(base, es, {"wrapdb.mesonbuild.com", "sqlite.org", "www.sqlite.org"})
-        fs = json.loads((base / "nous/fermeture.json").read_text())["fichiers"]
-        env = {"HOME": "/t/maison", "PYTHONPATH": "/outils/meson", "NINJA": "/outils/" + ninja, "PYTHONDONTWRITEBYTECODE": "1", "MESON_PACKAGE_CACHE_DIR": "/deps/fichiers"}
+        base.mkdir(parents=True, exist_ok=True)
+        (base / "reglage.json").write_text(json.dumps({"hotes": ["sqlite.org", "wrapdb.mesonbuild.com", "www.sqlite.org"]}))
+        fs = fermer(base, src0, [{"type": "meson"}], reglage=base / "reglage.json")
+        env = {"HOME": "/t/maison", "PYTHONPATH": "/outils/meson", "NINJA": "/outils/" + ninja, "PYTHONDONTWRITEBYTECODE": "1", "MESON_PACKAGE_CACHE_DIR": "/deps/meson"}
         m = "python3 -m mesonbuild.mesonmain"
         for genre in ("saine", "rien déposé", "archive changée"):
             t, avant = neuf(base, src0)
@@ -448,7 +404,7 @@ def meson(motif):
                 quoi = f" ({p.name})"
             elif genre == "rien déposé":
                 x = t / "vide"
-                (x / "fichiers").mkdir(parents=True)
+                (x / "meson").mkdir(parents=True)
             code, s = K.lancer("node", t, f"{m} --version; {m} setup /t/build /src --wrap-mode=forcefallback {opts} 2>&1 && $NINJA -C /t/build 2>&1 | tail -3", env, montages=[f"{x}:/deps:ro", f"{d}:/outils:ro"])
             dire("meson-" + nom, genre + quoi, code, s, t, avant, "", r"ERROR|hash|mismatch|Incorrect|failed|download")
             if genre == "saine" and code:

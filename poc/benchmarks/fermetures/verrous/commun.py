@@ -2,7 +2,8 @@
 
 Entrée (dict) : type (de PURL), nom, version (ou None), source, url, hashes {alg: hex}, commit, depot, props, motif.
   source : registre | git | url | local | fichier (fichier : archive posée dans le dépôt du projet)
-  forme  : ce que l'empreinte du verrou mesure, quand ce n'est pas le fichier téléchargé (YARN_ZIP : l'archive convertie par yarn)
+  forme  : ce que l'empreinte du verrou mesure, quand ce n'est pas le fichier téléchargé (YARN_ZIP : l'archive convertie par yarn ;
+           NUGET_SANS_SIGNATURE : le .nupkg sans son entrée .signature.p7s, en-têtes recalés)
   motif  : pourquoi l'entrée ne peut pas être téléchargée telle quelle (empreinte absente, par exemple). Une entrée avec un
            motif est dans le SBOM, mais la fermeture la refuse tant qu'un complément relu ne lui donne pas d'empreinte.
 Un verrou mal formé ou d'une forme non prévue lève Refus : on ne devine pas.
@@ -16,6 +17,7 @@ from urllib.parse import quote
 
 SANS_EMPREINTE = "aucune empreinte dans le verrou"
 YARN_ZIP = "zip de yarn"
+NUGET_SANS_SIGNATURE = "paquet NuGet sans sa signature de dépôt"
 EMBARQUE = "embarqué dans l'archive de son parent"
 
 
@@ -37,11 +39,11 @@ def entree(type_, nom, version, source, url=None, hashes=None, commit=None, depo
             "depot": depot, "props": sorted(set(props)), "motif": motif, "forme": forme}
 
 
-TAILLES = {"md5": 32, "sha1": 40, "sha256": 64, "sha384": 96, "sha512": 128}
+TAILLES = {"md5": 32, "sha1": 40, "sha224": 56, "sha256": 64, "sha384": 96, "sha512": 128, "sha3_224": 56, "sha3_256": 64, "sha3_384": 96, "sha3_512": 128}
 
 
 def hexa(alg, h):
-    alg = alg.lower().replace("sha-", "sha")
+    alg = alg.lower().replace("sha3-", "sha3_").replace("sha-", "sha")
     if alg not in TAILLES or not re.fullmatch(r"[0-9a-f]+", h or "") or len(h) != TAILLES[alg]:
         raise Refus(f"empreinte illisible : {alg}:{h!r}")
     return {alg: h}

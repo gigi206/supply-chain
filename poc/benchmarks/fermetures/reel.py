@@ -132,11 +132,16 @@ def crates(d):
 
 
 def contenus_git(d):
-    """{nom du paquet de Cargo.toml: {chemin dans le paquet: sha256}} de nos archives git."""
+    """{nom du paquet de Cargo.toml: {chemin dans le paquet: sha256}} de nos dépendances git : fichiers du commit, lus dans le dépôt
+    livré (.git.tar, depuis les corrections de l'outil), ou dans le tar de git archive (PHP)."""
     r = {}
     for f in sorted((d / "deps/git").glob("*.tar")):
-        with tarfile.open(f) as t:
-            fs = {m.name: t.extractfile(m).read() for m in t if m.isreg()}
+        if f.name.endswith(".git.tar"):
+            commit = f.name[-48:-8]
+            fs = {"source/" + c: x for c, x in F.fichiers_du_commit(F.lire_depot_tar(f.read_bytes()), commit).items()}
+        else:
+            with tarfile.open(f) as t:
+                fs = {m.name: t.extractfile(m).read() for m in t if m.isreg()}
         for n, b in fs.items():
             if n.endswith("/Cargo.toml"):
                 try:

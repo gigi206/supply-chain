@@ -1,13 +1,13 @@
-"""Contenu de vendor/ (Go) face aux archives contrôlées par go.sum (réserve 8 du bilan), puis trois altérations face à go build -mod=vendor.
+"""Contenu de vendor/ (Go) face aux archives contrôlées par go.sum (réserve 8 du bilan), puis altérations face à go build -mod=vendor.
 
-Règle : tout fichier de vendor/ est identique à celui de l'archive de son module ; tout fichier du dossier d'un paquet listé dans
-modules.txt est présent, sauf les essais, go.mod, go.sum et les fichiers .go à contrainte « ignore » (ce que copie go mod vendor).
+Depuis les corrections de l'outil, la comparaison mesurée est celle de fermer.py (vendor_go), lancée par fermer() comme pour un vrai
+projet. Les archives des modules sont gardées dans un cache du banc (rien de plus n'est cru : l'outil contrôle chaque h1).
 
 Usage : vendor_go.py [motif]
         vendor_go.py reference   face à go mod vendor (réseau, copie jetable)
 """
-import pathlib
 import hashlib
+import json
 import pathlib
 import re
 import shutil
@@ -26,74 +26,29 @@ CAS = [("ggcr", ("google/go-containerregistry", "bc0638f2d1730249dfef1f0230f3143
 GO = H.TC / "toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go"
 
 
-def modules(t):
-    """[(chemin, version, remplaçant ou None, version ou None, [paquets])] de modules.txt."""
-    r = []
-    for l in t.split("\n"):
-        m = re.fullmatch(r"# (\S+)(?: (v\S+))?(?: => (\S+)(?: (v\S+))?)?", l.rstrip())
-        if m:
-            r.append((*m.groups(), []))
-        elif l and not l.startswith("#"):
-            r[-1][4].append(l.strip())
-    return r
+PROXY = T / "proxy"
+_get = F.get
 
 
-def archives(src, sortie):
-    """{chemin du module dans vendor/: {fichier: contenu}} depuis les archives dont le h1 est celui de go.sum, ou le dossier local."""
-    z, _ = autres._gosum((src / "go.sum").read_text())
-    f = F.Fermeture(sortie, {}, False)
-    r, sans = {}, []
-    for chemin, v, rc, rv, paquets in modules((src / "vendor/modules.txt").read_text()):
-        if not paquets:
-            continue
-        if rc and rv is None:
-            d = X.dans(src, rc)
-            r[chemin] = ({p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()}, paquets)
-            continue
-        nom, ver = (rc, rv) if rc else (chemin, v)
-        if (nom, ver) not in z:
-            sans.append(f"{nom}@{ver}")
-            continue
-        e = X.entree("golang", nom, ver, "registre", url=f"https://proxy.golang.org/{F.echappe(nom)}/@v/{F.echappe(ver)}.zip", hashes={"h1": z[(nom, ver)]})
-        f.lancer([e])
-        p = sortie / "deps/go" / F.echappe(nom) / "@v" / f"{F.echappe(ver)}.zip"
-        if not p.exists():
-            sans.append(f"{nom}@{ver}")
-            continue
-        with zipfile.ZipFile(p) as a:
-            tete = f"{nom}@{ver}/"
-            r[chemin] = ({i.filename.removeprefix(tete): a.read(i) for i in a.infolist() if not i.is_dir()}, paquets)
-    return r, sans, f.refus
+def get_cache(u, accept=None):
+    """Archives du proxy Go gardées par le banc entre deux passages de l'outil ; l'outil contrôle chaque h1."""
+    p = PROXY / hashlib.sha256(u.encode()).hexdigest()
+    if not p.exists():
+        PROXY.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(_get(u, accept))
+    return p.read_bytes()
 
 
-def comparer(src, arc):
-    """(identiques, changés, ajoutés, retirés)"""
-    ident, change, ajout, retire = 0, [], [], []
-    noms = sorted(arc, key=len, reverse=True)
-    for f in sorted((src / "vendor").rglob("*")):
-        if not f.is_file() and not f.is_symlink():
-            continue
-        c = f.relative_to(src / "vendor").as_posix()
-        if c == "modules.txt":
-            continue
-        m = next((n for n in noms if c.startswith(n + "/")), None)
-        x = arc[m][0].get(c.removeprefix(m + "/")) if m else None
-        if x is None or f.is_symlink():
-            ajout.append(c)
-        elif x == f.read_bytes():
-            ident += 1
-        else:
-            change.append(c)
-    for m, (fichiers, paquets) in arc.items():
-        for p in paquets:
-            sous = p.removeprefix(m).lstrip("/")
-            for c, x in fichiers.items():
-                d, _, n = c.rpartition("/")
-                if d != sous or n.endswith("_test.go") or n in ("go.mod", "go.sum") or (n.endswith(".go") and re.search(rb"^//(go:build|\s*\+build).*\bignore\b", x, re.M)):
-                    continue
-                if not (src / "vendor" / m / c).exists():
-                    retire.append(f"{m}/{c}")
-    return ident, change, ajout, retire
+def outil(src, t):
+    """(résumé de vendor/ de fermeture.json, refus) de l'outil sur ces sources."""
+    F.get = get_cache
+    try:
+        G.vider(t / "nous")
+        f, _, _ = F.fermer(src, t / "nous", [{"type": "gomod"}])
+    finally:
+        F.get = _get
+    v = json.loads((t / "nous/fermeture.json").read_text()).get("vendor", {}).get(".", {})
+    return v, f.refus
 
 
 def env_go(t):
@@ -142,11 +97,10 @@ if __name__ == "__main__":
         commit = commit or subprocess.run(["gh", "api", f"repos/{depot}/commits/HEAD", "--jq", ".sha"], capture_output=True, text=True, check=True).stdout.strip()
         base = T / nom
         src0 = R.sources("vendor/" + nom, depot, commit)
-        G.vider(base / "nous")
-        (base / "nous").mkdir(parents=True)
-        arc, sans, refus = archives(src0, base / "nous")
-        i, c, a, d = comparer(src0, arc)
-        print(f"{nom}|{depot}@{commit[:12]}|{len(arc)} modules|sans empreinte d'archive {len(sans)} {sans[:3]}|refus {len(refus)}|identiques {i}|changés {len(c)} {c[:3]}|ajoutés {len(a)} {a[:3]}|retirés {len(d)} {d[:5]}", flush=True)
+        G.vider(base / "o")
+        (base / "o").mkdir(parents=True)
+        v0, refus0 = outil(src0, base / "o")
+        print(f"{nom}|{depot}@{commit[:12]}|outil : {v0}|{len(refus0)} refus|{[x['raison'][:160] for x in refus0[:5]]}", flush=True)
         t = base / "t"
         G.vider(t)
         (t / "maison").mkdir(parents=True)
@@ -170,9 +124,10 @@ if __name__ == "__main__":
                 (src / cible).with_name("zz_altere.go").write_bytes(b"package " + paquet + b"\n\nfunc init() { println(\"altere\") }\n")
             elif genre.startswith("fichier retiré"):
                 (src / "vendor" / genre.split(" ", 2)[2]).unlink()
-            i, c, a, d = comparer(src, arc)
+            v, refus = outil(src, t)
             code, h, mot = construire(src, t)
             if genre == "saine":
                 h0 = h
-            print(f"{nom}|{genre}|comparaison : identiques {i}, changés {len(c)} {c[:1]}, ajoutés {len(a)}, retirés {len(d)}|go build -mod=vendor : code {code}, binaires {'inchangés' if h == h0 else 'CHANGÉS' if h else '-'}|{mot}", flush=True)
+            vu = v.get("écarts", 0) - v0.get("écarts", 0)
+            print(f"{nom}|{genre}|outil : identiques {v.get('identiques')}, écarts {v.get('écarts')} ({vu:+d} face au dépôt sain), {len(refus)} refus|go build -mod=vendor : code {code}, binaires {'inchangés' if h == h0 else 'CHANGÉS' if h else '-'}|{mot}", flush=True)
             G.vider(t)

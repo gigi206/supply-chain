@@ -1,14 +1,21 @@
 """Télécharge la fermeture d'un projet d'après ses verrous, vérifie chaque fichier, écrit le SBOM (CycloneDX 1.6, avec empreintes).
 
-Usage : fermer.py <sources> <sortie> '<[{"type": …, "path": …, …}]>' [--complement f.json] [--roues]
+Usage : fermer.py <sources> <sortie> '<[{"type": …, "path": …, …}]>' [--complement f.json] [--reglage f.json] [--roues]
         fermer.py --proposer <sources> '<[…]>'   (complément à relire, sur la sortie standard)
+        fermer.py --deballer <sortie> <dossier>   (à la construction : dépôts git nus et réglage git ; écrit le chemin du réglage)
 
-Règles : https seulement ; hôtes de HOTES seulement, redirections comprises ; rien n'est écrit avant d'avoir été vérifié ; une
+Règles : https seulement ; hôtes de HOTES et du réglage relu seulement, redirections comprises ; rien n'est écrit avant d'avoir été vérifié ; une
 entrée sans empreinte est refusée, sauf si le complément relu (f.json : {adresse ou purl: {"sha256": hex}}) en donne une. Aucun code du projet
 ni d'une dépendance n'est exécuté ; aucun gestionnaire de paquets n'est lancé. git sert aux dépendances git, sans configuration
-du poste, sans crochet, sans sous-module, en https, à un commit entier vérifié.
+du poste, sans crochet, sans sous-module, en https, à un commit entier ; chaque objet atteint est relu et son nom recalculé.
 
-Sortie : deps/<format>/…, bom.json, fermeture.json (adresse, taille, sha256 et preuve de chaque fichier).
+Réglage relu (f.json, hors des sources du projet) : {"hotes": [nom d'hôte], "depots_maven": [adresse https], "roues": {"python": "3.13",
+"machine": "x86_64"}}. Il est recopié dans fermeture.json.
+
+Sortie : deps/<format>/…, bom.json, fermeture.json (adresse, taille, sha256 et preuve de chaque fichier ; noms de références git ; vendor/ de Go ;
+réglage), maven-sommes/checksums.sha256 (sommes de confiance de Maven, recalculées de fermeture.json).
+Dépendance git : deps/git/<dépôt>-<commit>.git.tar, dépôt nu superficiel écrit par l'outil (objets libres, deflate « stocké », tar trié,
+dates et propriétaires à 0) ; PHP : deps/git/<dépôt>-<commit>.tar (git archive : contenu de la distribution).
 """
 import base64
 import concurrent.futures
@@ -19,6 +26,7 @@ import os
 import pathlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
@@ -27,6 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 
 import verrous
 from verrous import commun as X
@@ -36,10 +45,15 @@ from verrous.autres import echappe
 HOTES = {"proxy.golang.org", "storage.googleapis.com", "registry.npmjs.org", "registry.yarnpkg.com", "npm.jsr.io", "pypi.org",
          "files.pythonhosted.org", "static.crates.io", "rubygems.org", "repo.maven.apache.org", "repo1.maven.org",
          "maven-central.storage-download.googleapis.com", "github.com", "codeload.github.com", "objects.githubusercontent.com",
-         "release-assets.githubusercontent.com", "api.github.com", "center2.conan.io", "gitlab.com"}
+         "release-assets.githubusercontent.com", "api.github.com", "center2.conan.io", "gitlab.com", "api.nuget.org"}
 TAILLE = 1 << 30
-FORTES = {"sha256", "sha384", "sha512", "h1"}
-OPT = ("requirements_files", "requirements_build_files", "workspaces")
+FORTES = {"sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "h1"}
+OPT = ("requirements_files", "requirements_build_files", "workspaces", "arbre")
+REGLAGE = {}  # réglage relu du passage en cours (posé et retiré par fermer)
+POM_DERIVE = ".pom absent du verrou (dérivé de l'artefact)"
+TRANSPORT = re.compile(r"could not resolve host|failed to connect|connection (?:reset|refused|timed out)|timed out|early eof|rpc failed|"
+                       r"unexpected disconnect|remote end hung up|gnutls|ssl|tls|transfer closed|recv failure|empty reply|http/2 stream|"
+                       r"returned error: (?:5\d\d|429)", re.I)
 
 
 class _Redir(urllib.request.HTTPRedirectHandler):
@@ -50,7 +64,7 @@ class _Redir(urllib.request.HTTPRedirectHandler):
 
 def controler_url(u):
     p = urllib.parse.urlsplit(u)
-    if p.scheme != "https" or p.username or p.port not in (None, 443) or p.hostname not in HOTES:
+    if p.scheme != "https" or p.username or p.port not in (None, 443) or p.hostname not in HOTES | set(REGLAGE.get("hotes", ())):
         raise X.Refus(f"adresse hors de la liste revue : {u[:160]}")
 
 
@@ -74,6 +88,45 @@ def get(u, accept=None):
         raise X.Refus(f"{u[:160]} : trop gros")
     return b
 
+
+# --- réglage relu ---
+
+def valider_reglage(d):
+    X.est_dict(d, "réglage")
+    if set(d) - {"hotes", "depots_maven", "roues"}:
+        raise X.Refus(f"réglage : clés non prévues {sorted(set(d) - {'hotes', 'depots_maven', 'roues'})}")
+    r, hotes = {}, d.get("hotes") or []
+    if not isinstance(hotes, list) or not all(isinstance(h, str) and re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", h) for h in hotes):
+        raise X.Refus(f"réglage : hôte illisible {hotes!r}"[:200])
+    if hotes:
+        r["hotes"] = sorted(set(hotes))
+    depots = d.get("depots_maven") or []
+    if not isinstance(depots, list):
+        raise X.Refus("réglage : depots_maven doit être une liste")
+    for u in depots:
+        p = urllib.parse.urlsplit(u) if isinstance(u, str) else None
+        if not p or p.scheme != "https" or p.username or p.port not in (None, 443) or p.query or p.fragment or p.hostname not in HOTES | set(hotes):
+            raise X.Refus(f"réglage : dépôt Maven non prévu {u!r}"[:200])
+    if depots:
+        r["depots_maven"] = [u.rstrip("/") for u in depots]
+    c = d.get("roues")
+    if c is not None:
+        X.est_dict(c, "réglage, roues")
+        if set(c) != {"python", "machine"} or not re.fullmatch(r"3\.\d{1,2}", str(c["python"])) or c["machine"] not in ("x86_64", "aarch64"):
+            raise X.Refus(f"réglage : cible des roues illisible {c!r}"[:200])
+        r["roues"] = {"python": c["python"], "machine": c["machine"]}
+    return r
+
+
+def lire_reglage(f, src):
+    """Le réglage est relu à part : un fichier posé dans les sources du projet est refusé."""
+    p, src = pathlib.Path(f).resolve(), pathlib.Path(src).resolve()
+    if p == src or src in p.parents:
+        raise X.Refus("réglage posé dans les sources du projet")
+    return valider_reglage(X.lire_json(X.texte(p)))
+
+
+# --- empreintes ---
 
 def h1_zip(b):
     """dirhash « h1 » de Go d'une archive de module."""
@@ -104,6 +157,64 @@ def verifier(b, hashes):
     return ok
 
 
+def verifier_parmi(b, valeurs):
+    """Gradle : pour chaque algorithme, la valeur calculée doit être l'une des admises (also-trust). Renvoie {alg: valeur}."""
+    ok = {}
+    for alg, vs in sorted(valeurs.items()):
+        calc = hashlib.new(alg, b).hexdigest()
+        if calc not in vs:
+            raise X.Refus(f"empreinte {alg} fausse : reçu {calc[:24]}…, aucune des {len(vs)} admises")
+        ok[alg] = calc
+    if not set(ok) & FORTES:
+        raise X.Refus("aucune empreinte forte vérifiée")
+    return ok
+
+
+def nuget_sans_signature(b):
+    """Le .nupkg sans son entrée .signature.p7s (la dernière), en-têtes recalés : c'est ce que mesure contentHash. Sans signature : inchangé."""
+    try:
+        return _nuget_sans_signature(b)
+    except struct.error:
+        raise X.Refus("nupkg : zip tronqué")
+
+
+def _nuget_sans_signature(b):
+    e = b.rfind(b"PK\x05\x06")
+    if e < 0 or len(b) - e < 22:
+        raise X.Refus("nupkg : fin de répertoire absente")
+    _, disque, disque_cd, n_ici, n, taille_cd, debut_cd, lcom = struct.unpack("<IHHHHIIH", b[e:e + 22])
+    if n == 0xFFFF or debut_cd == 0xFFFFFFFF or disque or disque_cd or n_ici != n or debut_cd + taille_cd != e:
+        raise X.Refus("nupkg : forme non prévue (zip64, multidisque ou répertoire décalé)")
+    recs, i = [], debut_cd
+    for _ in range(n):
+        if b[i:i + 4] != b"PK\x01\x02":
+            raise X.Refus("nupkg : répertoire illisible")
+        ln, lx, lc = struct.unpack("<HHH", b[i + 28:i + 34])
+        recs.append((i, 46 + ln + lx + lc, b[i + 46:i + 46 + ln], struct.unpack("<I", b[i + 42:i + 46])[0]))
+        i += 46 + ln + lx + lc
+    sig = [r for r in recs if r[2] == b".signature.p7s"]
+    if not sig:
+        return b
+    if len(sig) > 1:
+        raise X.Refus("nupkg : deux signatures")
+    _, lr, _, off = sig[0]
+    if b[off:off + 4] != b"PK\x03\x04":
+        raise X.Refus("nupkg : en-tête local de la signature illisible")
+    taille_c = struct.unpack("<I", b[off + 18:off + 22])[0]
+    ln, lx = struct.unpack("<HH", b[off + 26:off + 30])
+    if off + 30 + ln + lx + taille_c != debut_cd:
+        raise X.Refus("nupkg : la signature n'est pas la dernière entrée")
+    lg = debut_cd - off
+    r = bytearray(b[:off])
+    for i, l, nom, o in recs:
+        if nom != b".signature.p7s":
+            x = bytearray(b[i:i + l])
+            if o > off:
+                raise X.Refus("nupkg : entrée après la signature")
+            r += x
+    return bytes(r + struct.pack("<IHHHHIIH", 0x06054b50, 0, 0, n - 1, n - 1, taille_cd - lr, debut_cd - lg, lcom) + b[e + 22:])
+
+
 def sur(nom):
     if not re.fullmatch(r"[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/-]*", nom) or ".." in pathlib.PurePosixPath(nom).parts:
         raise X.Refus(f"nom de fichier non prévu : {nom!r}")
@@ -115,10 +226,232 @@ def cle_complement(e):
     return e["url"] or X.purl(e)
 
 
+# --- git : dépôt superficiel écrit par l'outil ---
+
+def https_de(depot):
+    return re.sub(r"^ssh://git@|^git@([^:]+):", lambda m: "https://" + (m.group(1) + "/" if m.group(1) else ""), depot)
+
+
+def objets_git(git, commit):
+    """({nom: (type, contenu)}, sous-modules) des objets atteints depuis le commit. Chaque nom est recalculé (sha1 de « type taille\\0contenu ») ;
+    la fermeture (commit, arbres, blobs) est parcourue par l'outil, sans croire rev-list. Refus si un objet manque ou ne suit pas son nom."""
+    noms = [l.split()[0] for l in git("rev-list", "--objects", "--no-walk", commit).decode(errors="replace").splitlines() if l.strip()]
+    s, lu, i = git("cat-file", "--batch", input="".join(n + "\n" for n in noms).encode()), {}, 0
+    while i < len(s):
+        j = s.index(b"\n", i)
+        t = s[i:j].decode(errors="replace").split()
+        if len(t) != 3:
+            raise X.Refus(f"git : objet absent {t[0][:12] if t else '?'}")
+        nom, genre, taille = t[0], t[1], int(t[2])
+        c = s[j + 1:j + 1 + taille]
+        i = j + 2 + taille
+        if hashlib.sha1(f"{genre} {taille}\0".encode() + c).hexdigest() != nom:
+            raise X.Refus(f"git : objet {nom[:12]} ne suit pas son nom")
+        lu[nom] = (genre, c)
+    if lu.get(commit, ("",))[0] != "commit":
+        raise X.Refus("git : commit absent")
+    m = re.match(rb"tree ([0-9a-f]{40})\n", lu[commit][1])
+    if not m:
+        raise X.Refus("git : commit illisible")
+    pile, vus, liens = [m.group(1).decode()], {commit}, 0
+    while pile:
+        a = pile.pop()
+        if a in vus:
+            continue
+        if lu.get(a, ("",))[0] != "tree":
+            raise X.Refus(f"git : arbre absent {a[:12]}")
+        vus.add(a)
+        x, k = lu[a][1], 0
+        while k < len(x):
+            sp, nul = x.index(b" ", k), x.index(b"\0", k)
+            mode, nom, k = x[k:sp], x[nul + 1:nul + 21].hex(), nul + 21
+            if mode == b"160000":
+                liens += 1
+            elif mode == b"40000":
+                pile.append(nom)
+            elif lu.get(nom, ("",))[0] == "blob":
+                vus.add(nom)
+            else:
+                raise X.Refus(f"git : blob absent {nom[:12]}")
+    return {n: lu[n] for n in vus}, liens
+
+
+def deflate_stocke(x):
+    """zlib sans compression (blocs « stockés »), écrit ici : le même octet pour octet, quelle que soit la bibliothèque zlib."""
+    r = bytearray(b"\x78\x01")
+    blocs = [x[i:i + 0xFFFF] for i in range(0, len(x), 0xFFFF)] or [b""]
+    for k, b in enumerate(blocs):
+        r += bytes([k == len(blocs) - 1]) + struct.pack("<HH", len(b), len(b) ^ 0xFFFF) + b
+    return bytes(r + struct.pack(">I", zlib.adler32(x)))
+
+
+CONFIG_DEPOT = "[core]\n\trepositoryformatversion = 0\n\tbare = true\n"
+
+
+def depot_tar(objets, commit):
+    """Dépôt nu superficiel : objets libres, shallow, HEAD détaché sur le commit, aucune référence ni configuration du poste."""
+    f = {"HEAD": f"{commit}\n".encode(), "config": CONFIG_DEPOT.encode(), "shallow": f"{commit}\n".encode()}
+    for n, (genre, c) in objets.items():
+        f[f"objects/{n[:2]}/{n[2:]}"] = deflate_stocke(f"{genre} {len(c)}\0".encode() + c)
+    dossiers = {"objects", "refs", "refs/heads", "refs/tags"} | {f"objects/{n[:2]}" for n in objets}
+    b = io.BytesIO()
+    with tarfile.open(fileobj=b, mode="w", format=tarfile.USTAR_FORMAT) as t:
+        for nom in sorted(dossiers | set(f)):
+            i = tarfile.TarInfo(nom)
+            i.mtime, i.uid, i.gid, i.uname, i.gname = 0, 0, 0, "", ""
+            if nom in dossiers:
+                i.type, i.mode = tarfile.DIRTYPE, 0o755
+                t.addfile(i)
+            else:
+                i.mode, i.size = 0o644, len(f[nom])
+                t.addfile(i, io.BytesIO(f[nom]))
+    return b.getvalue()
+
+
+def lire_depot_tar(b):
+    """{nom: (type, contenu)} d'un .git.tar de l'outil, chaque nom recalculé ; refus de tout membre non prévu."""
+    r = {}
+    with tarfile.open(fileobj=io.BytesIO(b)) as t:
+        for m in t:
+            if m.isdir() and m.name in ("objects", "refs", "refs/heads", "refs/tags") or m.isdir() and re.fullmatch(r"objects/[0-9a-f]{2}", m.name):
+                continue
+            if not m.isreg() or not re.fullmatch(r"objects/[0-9a-f]{2}/[0-9a-f]{38}|HEAD|config|shallow", m.name):
+                raise X.Refus(f".git.tar : membre non prévu {m.name!r}")
+            if m.name.startswith("objects/"):
+                x = zlib.decompress(t.extractfile(m).read())
+                tete, _, c = x.partition(b"\0")
+                genre, taille = tete.decode().split()
+                n = m.name[8:10] + m.name[11:]
+                if int(taille) != len(c) or hashlib.sha1(x).hexdigest() != n:
+                    raise X.Refus(f".git.tar : objet {n[:12]} ne suit pas son nom")
+                r[n] = (genre, c)
+    return r
+
+
+def fichiers_du_commit(objets, commit):
+    """{chemin: contenu} des fichiers ordinaires du commit (ni liens symboliques ni sous-modules), lus dans les objets."""
+    r, pile = {}, [("", re.match(rb"tree ([0-9a-f]{40})", objets[commit][1]).group(1).decode())]
+    while pile:
+        pre, a = pile.pop()
+        x, k = objets[a][1], 0
+        while k < len(x):
+            sp, nul = x.index(b" ", k), x.index(b"\0", k)
+            mode, nom, h, k = x[k:sp], x[sp + 1:nul].decode(errors="surrogateescape"), x[nul + 1:nul + 21].hex(), nul + 21
+            if mode == b"40000":
+                pile.append((pre + nom + "/", h))
+            elif mode in (b"100644", b"100755"):
+                r[pre + nom] = objets[h][1]
+    return r
+
+
+def norm_depot(d):
+    """Forme comparable d'une adresse de dépôt : hôte/chemin, en minuscules, sans .git (formes courtes de npm comprises)."""
+    d = d.strip().lower()
+    d = re.sub(r"^git\+", "", d)
+    d = re.sub(r"^github:", "github.com/", d)
+    d = re.sub(r"^(?:https?|ssh|git)://(?:[^@/]+@)?", "", d)
+    d = re.sub(r"^[^@/:]+@([^:]+):", r"\1/", d)
+    if re.fullmatch(r"[a-z0-9_.-]+/[a-z0-9_.-]+", d):
+        d = "github.com/" + d
+    return d.rstrip("/").removesuffix(".git")
+
+
+NOM_REF = re.compile(r"[A-Za-z0-9._][A-Za-z0-9._/-]{0,200}")
+
+
+def references(src, faits):
+    """{adresse https: {nom: commit}} : noms de branche ou d'étiquette donnés pour un commit rapatrié par Cargo.lock (?branch=, ?tag=, ?rev=),
+    Gemfile.lock (branch:, tag:, ref:) et package.json (#ref). Rien n'est deviné : un nom absent de ces fichiers n'est pas posé."""
+    voulus = {}
+    for e in faits:
+        if e["source"] == "git" and e["commit"] and e["type"] != "composer" and isinstance(e["depot"], str):
+            voulus.setdefault(norm_depot(e["depot"]), {})[e["commit"]] = https_de(e["depot"])
+    r = {}
+
+    def ajouter(depot, nom, commit):
+        u = voulus.get(norm_depot(depot), {}).get(commit)
+        if not u or not NOM_REF.fullmatch(nom) or ".." in nom or nom.endswith((".lock", "/")) or re.fullmatch(r"[0-9a-f]{40}", nom):
+            return
+        if r.setdefault(u, {}).setdefault(nom, commit) != commit:
+            raise X.Refus(f"référence {nom} de {u} vers deux commits")
+
+    if not voulus:
+        return r
+    for f in sorted(src.rglob("Cargo.lock")):
+        for m in re.finditer(r'"git\+([^"?#]+)\?([^"#]*)#([0-9a-f]{40})"', X.texte(f)):
+            for k, v in urllib.parse.parse_qsl(m.group(2)):
+                if k in ("branch", "tag", "rev"):
+                    ajouter(m.group(1), v, m.group(3))
+    for f in sorted(src.rglob("Gemfile.lock")):
+        for bloc in re.split(r"\n(?=\S)", X.texte(f)):
+            if bloc.startswith("GIT\n"):
+                c = dict(re.findall(r"^  (remote|revision|branch|tag|ref): (\S+)$", bloc, re.M))
+                for k in ("branch", "tag", "ref"):
+                    if k in c and "remote" in c and "revision" in c:
+                        ajouter(c["remote"], c[k], c["revision"])
+    for f in sorted(src.rglob("package.json")):
+        if "node_modules" in f.parts:
+            continue
+        try:
+            d = X.lire_json(X.texte(f))
+        except X.Refus:
+            continue
+        for k in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+            for v in (d.get(k) or {}).values() if isinstance(d, dict) and isinstance(d.get(k), dict) else ():
+                if isinstance(v, str) and "#" in v:
+                    depot, _, nom = v.partition("#")
+                    commits = voulus.get(norm_depot(depot), {})
+                    if len(commits) == 1 and not nom.startswith("semver:"):
+                        ajouter(depot, nom, next(iter(commits)))
+    return r
+
+
+CONFIG_SERVI = CONFIG_DEPOT + "[gc]\n\tauto = 0\n[uploadpack]\n\tallowAnySHA1InWant = true\n\tallowFilter = true\n"
+
+
+def deballer(sortie, dest):
+    """À la construction : un dépôt nu par adresse depuis les .git.tar de la fermeture (sha256 et objets recontrôlés), plusieurs commits
+    d'un même dépôt réunis, références de fermeture.json posées ; puis le réglage git (insteadOf, file seulement). Renvoie le réglage."""
+    sortie, dest = pathlib.Path(sortie), pathlib.Path(dest)
+    f = json.loads((sortie / "fermeture.json").read_text())
+    depots = {}
+    for x in sorted(f["fichiers"], key=lambda x: x["chemin"]):
+        m = re.fullmatch(r"git/(.+)-([0-9a-f]{40})\.git\.tar", x["chemin"])
+        if not m:
+            continue
+        b = (sortie / "deps" / x["chemin"]).read_bytes()
+        if hashlib.sha256(b).hexdigest() != x["sha256"]:
+            raise X.Refus(f"{x['chemin']} : sha256 différent de fermeture.json")
+        g, commits = depots.setdefault(x["url"], (dest / (m.group(1) + ".git"), []))
+        commits.append(m.group(2))
+        for n, (genre, c) in lire_depot_tar(b).items():
+            p = g / "objects" / n[:2] / n[2:]
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(deflate_stocke(f"{genre} {len(c)}\0".encode() + c))
+    t = "[safe]\n\tdirectory = *\n[protocol]\n\tallow = never\n[protocol \"file\"]\n\tallow = always\n"
+    for u, (g, commits) in sorted(depots.items()):
+        for d in ("refs/heads", "refs/tags"):
+            (g / d).mkdir(parents=True, exist_ok=True)
+        (g / "HEAD").write_text(commits[0] + "\n")
+        (g / "shallow").write_text("".join(c + "\n" for c in sorted(set(commits))))
+        (g / "config").write_text(CONFIG_SERVI)
+        for nom, c in sorted((f.get("references") or {}).get(u, {}).items()):
+            for d in ("refs/heads", "refs/tags"):
+                (g / d / nom).parent.mkdir(parents=True, exist_ok=True)
+                (g / d / nom).write_text(c + "\n")
+        base = u.removesuffix(".git")
+        ssh = re.sub(r"^https://([^/]+)/", r"git@\1:", base)
+        formes = [base, base + ".git", re.sub(r"^https://", "ssh://git@", base), re.sub(r"^https://", "ssh://git@", base) + ".git", ssh, ssh + ".git"]
+        t += f'[url "{g.resolve().as_uri()}"]\n' + "".join(f"\tinsteadOf = {x}\n" for x in formes)
+    (dest / "gitconfig").write_text(t)
+    return dest / "gitconfig"
+
+
 class Fermeture:
     def __init__(self, sortie, complement, roues):
         self.sortie, self.complement, self.roues = pathlib.Path(sortie), complement, roues
         self.fichiers, self.refus, self.vus, self.git_faits, self.verrou = [], [], {}, {}, threading.Lock()
+        self.git_notes = {}
 
     def ecrire(self, rel, b, url, preuve, purls=()):
         p = self.sortie / "deps" / sur(rel)
@@ -190,53 +523,117 @@ class Fermeture:
         return {**e, "sha256": self.ecrire("gem/" + pathlib.PurePosixPath(url).name, b, url, verifier(b, e["hashes"]), [X.purl(e)])}
 
     def maven(self, e):
+        if "://" not in (e["url"] or ""):
+            return self.gradle(e)
         b = get(e["url"])
         g, a = e["nom"].split("/")
         rel = f"maven/{g.replace('.', '/')}/{a}/{e['version']}/{pathlib.PurePosixPath(urllib.parse.urlsplit(e['url']).path).name}"
         return {**e, "sha256": self.ecrire(rel, b, e["url"], verifier(b, e["hashes"]), [X.purl(e)])}
 
+    def gradle(self, e):
+        """verification-metadata.xml donne le nom du fichier, pas le dépôt : seuls les dépôts Maven du réglage relu sont essayés, dans l'ordre."""
+        depots = REGLAGE.get("depots_maven") or []
+        if not depots:
+            raise X.Refus("Gradle : le verrou ne dit pas le dépôt, et le réglage relu n'en donne aucun")
+        if "valeurs" not in e:
+            raise X.Refus("Gradle : entrée sans empreinte")
+        g, a = e["nom"].split("/")
+        rel = sur(f"maven/{g.replace('.', '/')}/{a}/{e['version']}/{e['url']}")
+        for d in depots:
+            u = f"{d}/{g.replace('.', '/')}/{a}/{e['version']}/{e['url']}"
+            try:
+                b = get(u)
+            except X.Refus:
+                continue
+            ok = verifier_parmi(b, e["valeurs"])
+            r = {k: v for k, v in e.items() if k != "valeurs"}
+            return {**r, "url": u, "hashes": ok, "sha256": self.ecrire(rel, b, u, sorted(ok), [X.purl(e)])}
+        raise X.Refus(f"Gradle : {e['url']} absent des {len(depots)} dépôts du réglage")
+
+    def nuget(self, e):
+        i, v = e["nom"].lower(), e["version"].lower()
+        url = f"https://api.nuget.org/v3-flatcontainer/{i}/{v}/{i}.{v}.nupkg"
+        b = get(url)
+        if e["forme"] == X.NUGET_SANS_SIGNATURE:
+            ok = verifier(nuget_sans_signature(b), e["hashes"])
+            # l'empreinte du verrou n'est pas celle du fichier : elle n'entre pas dans le SBOM (comme le zip de yarn)
+            return {**e, "hashes": {}, "note": "contentHash du verrou vérifié (sha512 du paquet sans sa signature de dépôt)",
+                    "sha256": self.ecrire(sur(f"nuget/{i}/{v}/{i}.{v}.nupkg"), b, url, ok + ["sans signature de dépôt"], [X.purl(e)])}
+        return {**e, "sha256": self.ecrire(sur(f"nuget/{i}/{v}/{i}.{v}.nupkg"), b, url, verifier(b, e["hashes"]), [X.purl(e)])}
+
+    def composer(self, e):
+        """Distribution par adresse (zip ou tar) : ces verrous n'ont au mieux qu'un sha1 ; il faut un complément relu (refus avant sinon)."""
+        b = get(e["url"])
+        f = urllib.parse.unquote(pathlib.PurePosixPath(urllib.parse.urlsplit(e["url"]).path).name) or "dist"
+        return {**e, "sha256": self.ecrire(f"composer/{e['nom']}/{e['version']}/{f}", b, e["url"], verifier(b, e["hashes"]), [X.purl(e)])}
+
+    def conan(self, e):
+        raise X.Refus("conan : téléchargement des recettes non prévu (révision md5 seulement)")
+
     def generic(self, e):
         b = get(e["url"])
-        return {**e, "sha256": self.ecrire("fichiers/" + e["nom"], b, e["url"], verifier(b, e["hashes"]), [X.purl(e)])}
-
-    composer = conan = generic
+        if "cmake" in e["props"]:
+            rel = f"cmake/{e['nom']}/{urllib.parse.unquote(pathlib.PurePosixPath(urllib.parse.urlsplit(e['url']).path).name) or 'archive'}"
+        elif "meson" in e["props"]:
+            rel = "meson/" + e["nom"]
+        else:
+            rel = "fichiers/" + e["nom"]
+        return {**e, "sha256": self.ecrire(rel, b, e["url"], verifier(b, e["hashes"]), [X.purl(e)])}
 
     def git(self, e):
-        depot = re.sub(r"^ssh://git@|^git@([^:]+):", lambda m: "https://" + (m.group(1) + "/" if m.group(1) else ""), e["depot"])
+        if not isinstance(e["depot"], str):
+            raise X.Refus("dépendance git sans adresse")
+        depot = https_de(e["depot"])
         controler_url(depot)
         # plusieurs paquets d'un même dépôt et d'un même commit : un seul rapatriement
         with self.verrou:
-            v = self.git_faits.setdefault((depot, e["commit"]), threading.Lock())
+            v = self.git_faits.setdefault((depot, e["commit"], e["type"] == "composer"), threading.Lock())
         with v:
             return self._git(e, depot)
 
     def _git(self, e, depot):
         nom = re.sub(r"[^A-Za-z0-9._-]", "-", urllib.parse.urlsplit(depot).path.strip("/").removesuffix(".git"))
-        rel = f"git/{nom}-{e['commit']}.tar"
+        archive = e["type"] == "composer"
+        rel = f"git/{nom}-{e['commit']}" + (".tar" if archive else ".git.tar")
+        r = {**e, "hashes": {}} if archive else e  # composer : le sha1 du verrou est celui du zip de la distribution, non vérifié ici
         if rel in self.vus:
             for f in self.fichiers:
                 if f["chemin"] == rel:
                     f["purls"] = sorted(set(f["purls"]) | {X.purl(e)})
-            return {**e, "sha256": self.vus[rel]}
+            return {**r, "sha256": self.vus[rel], **({"note": self.git_notes[rel]} if rel in self.git_notes else {})}
         env = {"PATH": "/usr/bin:/bin", "HOME": str(self.sortie), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
                "GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "https", "LC_ALL": "C"}
-        d = self.sortie / "tmp-git" / hashlib.sha256((depot + e["commit"]).encode()).hexdigest()[:16]
+        d = self.sortie / "tmp-git" / hashlib.sha256((depot + e["commit"] + str(archive)).encode()).hexdigest()[:16]
+
+        def lancer(*a, **k):
+            return subprocess.run(["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-C", str(d), *a], env=env, capture_output=True, timeout=600, **k)
 
         def git(*a, **k):
-            p = subprocess.run(["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-C", str(d), *a], env=env, capture_output=True, timeout=600, **k)
+            p = lancer(*a, **k)
             if p.returncode:
                 raise X.Refus(f"git {a[0]} : {p.stderr.decode(errors='replace')[-160:].strip()}")
             return p.stdout
 
         d.mkdir(parents=True, exist_ok=True)
         git("init", "-q", "--bare")
-        git("fetch", "-q", "--depth", "1", depot, e["commit"])
+        # reprise sur erreur de transport seulement ; jamais sur une référence refusée ou un commit inattendu
+        for essai in range(3):
+            p = lancer("fetch", "-q", "--depth", "1", depot, e["commit"])
+            if p.returncode == 0:
+                break
+            err = p.stderr.decode(errors="replace")
+            if essai == 2 or not TRANSPORT.search(err):
+                raise X.Refus(f"git fetch : {err[-160:].strip()}")
         if git("rev-parse", "FETCH_HEAD").decode().strip() != e["commit"]:
             raise X.Refus(f"git : commit inattendu pour {depot}")
-        b = git("archive", "--format=tar", "--prefix=source/", e["commit"])
-        s = self.ecrire(rel, b, depot, ["commit"], [X.purl(e)])
+        objets, liens = objets_git(git, e["commit"])
+        b = git("archive", "--format=tar", "--prefix=source/", e["commit"]) if archive else depot_tar(objets, e["commit"])
+        s = self.ecrire(rel, b, depot, ["commit", "objets recalculés"], [X.purl(e)])
+        note = {}
+        if liens:
+            self.git_notes[rel] = note["note"] = f"{liens} sous-modules non rapatriés"
         shutil.rmtree(d)
-        return {**e, "sha256": s}
+        return {**r, "sha256": s, **note}
 
     def une(self, e):
         if e["source"] == "local" or "vendor" in e["props"] or e["motif"] == X.EMBARQUE:
@@ -280,17 +677,83 @@ def nom_npm(b):
     return None, None
 
 
-def fichiers_pypi(es, roues):
-    """requirements.txt ne donne que des empreintes : l'index dit quel fichier les porte. L'index n'est pas cru, l'empreinte si."""
-    r, par = [], {}
+# --- lecture des verrous ---
+
+def poms_derives(es):
+    """Maven lit le .pom de chaque artefact qu'il résout ; le verrou de maven-lockfile ne l'a pas pour les jars et les plugins. Une entrée
+    dérivée par .pom manquant, sans empreinte : refusée sans complément relu."""
+    urls, r = {e["url"] for e in es if e["type"] == "maven"}, []
+    for e in es:
+        if e["type"] != "maven" or e["source"] != "registre" or not (e["url"] or "").startswith("https://") or e["url"].endswith(".pom"):
+            continue
+        a = e["nom"].split("/")[1]
+        u = e["url"].rsplit("/", 1)[0] + f"/{a}-{e['version']}.pom"
+        if u not in urls:
+            urls.add(u)
+            r.append(X.entree("maven", e["nom"], e["version"], "registre", url=u, motif=POM_DERIVE))
+    return r
+
+
+def lire(src, paquets):
+    es = []
+    for pk in paquets:
+        l = verrous.LECTEURS[pk["type"]](src, pk.get("path", "."), {k: pk[k] for k in OPT if k in pk})
+        if pk["type"] in ("maven", "x-maven"):
+            l += poms_derives(l)
+        es += l
+    return X.fusion(es)
+
+
+def gradle_groupes(es):
+    """verification-metadata.xml : une entrée par valeur (also-trust compris) ; ici une seule par fichier, avec les valeurs admises."""
+    r, g = [], {}
+    for e in es:
+        if e["type"] == "maven" and e["url"] and "://" not in e["url"] and e["hashes"]:
+            k = (e["nom"], e["version"], e["url"])
+            if k not in g:
+                g[k] = {**e, "valeurs": {}}
+                r.append(g[k])
+            for a, v in e["hashes"].items():
+                g[k]["valeurs"].setdefault(a, set()).add(v)
+        else:
+            r.append(e)
+    for x in g.values():
+        x["hashes"] = {a: min(v) for a, v in x["valeurs"].items()}
+    return r
+
+
+def roue_compatible(nom, cible):
+    """Sur-ensemble : balise Python py3, py3X, cp3X de la cible, ou cp3Y ≤ cible avec abi3 ; plateforme any, ou manylinux/linux de la machine."""
+    t = nom[:-4].split("-")
+    if len(t) < 5:
+        return True
+    py, abi, plat = (x.split(".") for x in t[-3:])
+    maj, mineur = cible["python"].split(".")
+    ok_py = any(p in (f"py{maj}", f"py{maj}{mineur}", f"cp{maj}{mineur}") or (re.fullmatch(rf"cp{maj}\d+", p) and "abi3" in abi and int(p[2 + len(maj):]) <= int(mineur)) for p in py)
+    ok_plat = any(x == "any" or (x.startswith(("manylinux", "linux")) and x.endswith("_" + cible["machine"])) for x in plat)
+    return bool(ok_py and ok_plat)
+
+
+def garder(nom, roues, cible):
+    return not nom.endswith(".whl") or (roues and (cible is None or roue_compatible(nom, cible)))
+
+
+def fichiers_pypi(es, roues, cible=None):
+    """requirements.txt ne donne que des empreintes : l'index dit quel fichier les porte. L'index n'est pas cru, l'empreinte si.
+    Avec une cible (réglage relu), seules les roues qui peuvent servir sur elle sont gardées ; un paquet sans aucun fichier gardé est refusé."""
+    r, par, direct = [], {}, {}
     for e in es:
         if e["type"] == "pypi" and e["source"] == "registre" and not (e["url"] or "").startswith("https://files.pythonhosted.org/"):
             par.setdefault((e["nom"], e["version"]), []).append(e)
         elif e["type"] == "pypi" and e["source"] == "registre":
-            if roues or not e["url"].endswith(".whl"):
+            pris = garder(urllib.parse.unquote(e["url"].rsplit("/", 1)[-1]), roues, cible)
+            direct.setdefault((e["nom"], e["version"]), [e, False])[1] |= pris
+            if pris:
                 r.append(e)
         else:
             r.append(e)
+    if cible:
+        r += [{**e, "url": None, "hashes": {}, "motif": f"aucun fichier pour la cible {cible['python']} {cible['machine']}"} for e, pris in direct.values() if not pris]
     for (nom, ver), l in sorted(par.items()):
         index = l[0]["url"]
         if index not in (None, "https://pypi.org/simple", "https://pypi.org/simple/"):
@@ -300,7 +763,11 @@ def fichiers_pypi(es, roues):
             r += l
             continue
         d = X.lire_json(get(f"https://pypi.org/simple/{nom}/", "application/vnd.pypi.simple.v1+json").decode("utf-8"))
-        pris = [f for f in d["files"] if f.get("hashes", {}).get("sha256") in voulues and (roues or not f["filename"].endswith(".whl"))]
+        avec = [f for f in d["files"] if f.get("hashes", {}).get("sha256") in voulues]
+        pris = [f for f in avec if garder(f["filename"], roues, cible)]
+        if not pris and cible and avec:
+            r.append({**l[0], "url": None, "hashes": {}, "motif": f"aucun fichier pour la cible {cible['python']} {cible['machine']}"})
+            continue
         if not pris:
             raise X.Refus(f"{nom} {ver} : aucun fichier de l'index n'a une empreinte du verrou" + ("" if roues else " (archives source seulement)"))
         for f in pris:
@@ -349,24 +816,25 @@ def plateforme_gem(e):
 
 
 def proposer(src, paquets):
-    """Complément à relire : pour chaque entrée sans empreinte, celle que le registre publie. Confiance au premier relevé, dite comme telle."""
+    """Complément à relire : pour chaque entrée sans empreinte, celle que le registre publie. Confiance au premier relevé, dite comme telle.
+    .pom de Maven : aucun registre ne publie de sha256 sûr ; le fichier est relevé et haché (premier relevé, de même)."""
     src, r, refus = pathlib.Path(src).resolve(), {}, []
-    es = []
-    for pk in paquets:
-        es += verrous.LECTEURS[pk["type"]](src, pk.get("path", "."), {k: pk[k] for k in OPT if k in pk})
+    es = lire(src, paquets)
 
     def une(e):
         try:
+            if e["motif"] == POM_DERIVE:
+                return cle_complement(e), {"sha256": hashlib.sha256(get(e["url"])).hexdigest()}
             if e["type"] not in REGISTRE_DIT or e["source"] != "registre" or (e["type"] == "npm" and e["url"]):
                 raise X.Refus("pas de registre connu pour cette entrée")
-            u, lire = REGISTRE_DIT[e["type"]](e)
-            return cle_complement(e), lire(X.lire_json(get(u).decode("utf-8")))
+            u, lire_ = REGISTRE_DIT[e["type"]](e)
+            return cle_complement(e), lire_(X.lire_json(get(u).decode("utf-8")))
         except (X.Refus, KeyError, StopIteration) as x:
             refus.append({"purl": X.purl(e), "raison": str(x)})
             return None
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
-        for x in pool.map(une, [e for e in X.fusion(es) if e["source"] in ("registre", "url") and not e["hashes"] and e["motif"] not in (None, X.EMBARQUE)]):
+        for x in pool.map(une, [e for e in es if e["source"] in ("registre", "url") and not e["hashes"] and e["motif"] not in (None, X.EMBARQUE)]):
             if x:
                 r[x[0]] = x[1]
     return r, refus
@@ -403,18 +871,131 @@ def mods_go(ferm, src, paquets):
     return n
 
 
-ALG = {"md5": "MD5", "sha1": "SHA-1", "sha256": "SHA-256", "sha384": "SHA-384", "sha512": "SHA-512"}
+# --- vendor/ de Go ---
+
+def paquets_vendor(t):
+    """[(chemin, version, remplaçant ou None, version ou None, [paquets])] de vendor/modules.txt."""
+    r = []
+    for l in t.split("\n"):
+        m = re.fullmatch(r"# (\S+)(?: (v\S+))?(?: => (\S+)(?: (v\S+))?)?", l.rstrip())
+        if m:
+            r.append((*m.groups(), []))
+        elif l and not l.startswith("#") and r:
+            r[-1][4].append(l.strip())
+    return r
+
+
+IGNORE = re.compile(rb"^//(go:build|\s*\+build).*\bignore\b", re.M)
+
+
+def vendor_go(ferm, src, paquets):
+    """vendor/ face aux archives que go.sum contrôle. Règle (celle de go mod vendor, mesurée sur deux projets) : tout fichier de vendor/ est
+    identique à celui de l'archive de son module ; tout fichier du dossier d'un paquet de modules.txt est présent, sauf les essais, go.mod,
+    go.sum et les .go à contrainte « ignore ». Un écart refuse le module ; rien n'est écrit. Renvoie {dossier: résumé}."""
+    r = {}
+    for pk in paquets:
+        if pk["type"] != "gomod":
+            continue
+        base = X.dans(src, pk.get("path", "."))
+        w = verrous.autres._gowork(base, src)
+        racine = w[0] if w else base
+        vend = racine / "vendor"
+        cle = racine.relative_to(src).as_posix()
+        if not (vend / "modules.txt").is_file() or cle in r:
+            continue
+        dossiers = [X.dans(w[0], u) for u in w[1]] if w else [base]
+        z = {}
+        for f in [d / "go.sum" for d in dossiers if (d / "go.sum").is_file()] + ([w[0] / "go.work.sum"] if w and (w[0] / "go.work.sum").is_file() else []):
+            z |= verrous.autres._gosum(X.texte(f))[0]
+        mods = [m for m in paquets_vendor(X.texte(vend / "modules.txt")) if m[4]]
+
+        def un(m):
+            chemin, v, rc, rv, pqs = m
+            if rc and rv is None:
+                d = (racine / rc).resolve()
+                if d != src and src not in d.parents:
+                    raise X.Refus(f"vendor/ : remplacement local hors des sources {rc}")
+                return {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file() and not p.is_symlink()}
+            nom, ver = (rc, rv) if rc else (chemin, v)
+            if (nom, ver) not in z:
+                raise X.Refus("sans empreinte d'archive dans go.sum")
+            b = get(f"https://proxy.golang.org/{echappe(nom)}/@v/{echappe(ver)}.zip")
+            if h1_zip(b) != z[(nom, ver)]:
+                raise X.Refus("archive : empreinte h1 fausse")
+            with zipfile.ZipFile(io.BytesIO(b)) as a:
+                return {i.filename.removeprefix(f"{nom}@{ver}/"): a.read(i) for i in a.infolist() if not i.is_dir()}
+
+        def resume(m):
+            try:
+                fs = un(m)
+                return m, {c: (hashlib.sha256(x).hexdigest(), c.endswith(".go") and bool(IGNORE.search(x))) for c, x in fs.items()}, None
+            except (X.Refus, zipfile.BadZipFile, OSError) as x:
+                return m, None, str(x)
+
+        arc, refuses = {}, set()
+        purl = {}
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            for m, fs, err in pool.map(resume, mods):
+                nom, ver = (m[2], m[3]) if m[2] and m[3] else (m[0], m[1])
+                purl[m[0]] = X.purl(X.entree("golang", nom, ver, "fichier", hashes={"h1": "x"}))
+                if err:
+                    refuses.add(m[0])
+                    ferm.refus.append({"purl": purl[m[0]], "raison": f"vendor/ : {err}"})
+                else:
+                    arc[m[0]] = (fs, m[4])
+        noms = sorted(set(arc) | refuses, key=len, reverse=True)
+        ecarts, ident = {}, 0
+        for f in sorted(vend.rglob("*")):
+            if not f.is_file() and not f.is_symlink():
+                continue
+            c = f.relative_to(vend).as_posix()
+            if c == "modules.txt":
+                continue
+            m = next((n for n in noms if c.startswith(n + "/")), None)
+            if m in refuses:
+                continue
+            x = arc[m][0].get(c[len(m) + 1:]) if m else None
+            if x is None or f.is_symlink():
+                ecarts.setdefault(m, []).append("en trop : " + c)
+            elif hashlib.sha256(f.read_bytes()).hexdigest() == x[0]:
+                ident += 1
+            else:
+                ecarts.setdefault(m, []).append("changé : " + c)
+        for m, (fs, pqs) in arc.items():
+            for p in pqs:
+                sous = p.removeprefix(m).lstrip("/")
+                for c, (_, ign) in sorted(fs.items()):
+                    d, _, n = c.rpartition("/")
+                    if d != sous or n.endswith("_test.go") or n in ("go.mod", "go.sum") or ign:
+                        continue
+                    if not (vend / m / c).exists():
+                        ecarts.setdefault(m, []).append(f"absent : {m}/{c}")
+        for m, l in sorted(ecarts.items(), key=lambda x: x[0] or ""):
+            ferm.refus.append({"purl": purl.get(m, f"vendor/ de {cle}"), "raison": f"vendor/ ne suit pas l'archive contrôlée par go.sum : {len(l)} écarts ({' ; '.join(l[:3])})"})
+        r[cle] = {"modules": len(mods), "comparés": len(arc), "identiques": ident, "écarts": sum(len(l) for l in ecarts.values()), "refusés": len(ecarts) + len(refuses)}
+    return r
+
+
+def sommes_maven(fichiers):
+    """Sommes de confiance de Maven (fichier checksums.sha256 d'un summaryFile) : « sha256  chemin » par fichier Maven de la fermeture."""
+    return "".join(f"{x['sha256']}  {x['chemin'].removeprefix('maven/')}\n" for x in sorted(fichiers, key=lambda x: x["chemin"]) if x["chemin"].startswith("maven/"))
+
+
+ALG = {"md5": "MD5", "sha1": "SHA-1", "sha256": "SHA-256", "sha384": "SHA-384", "sha512": "SHA-512", "sha3_256": "SHA3-256", "sha3_384": "SHA3-384", "sha3_512": "SHA3-512"}
 CDX = {"dev": "cdx:npm:package:development", "bundled": "cdx:npm:package:bundled"}
 
 
 def purls(es):
-    """PURL de chaque entrée, distincte par fichier : un gem par plateforme, une archive Python par fichier."""
+    """PURL de chaque entrée, distincte par fichier : un gem par plateforme, une archive Python par fichier ; le .pom d'un artefact Maven
+    prend type=pom."""
+    base = [X.purl(e) for e in es]
+    autres_fichiers = {p for e, p in zip(es, base) if e["type"] == "maven" and not (e["url"] or "").endswith(".pom")}
+    base = [p + "?type=pom" if e["type"] == "maven" and (e["url"] or "").endswith(".pom") and p in autres_fichiers else p for e, p in zip(es, base)]
     par = {}
-    for e in es:
-        par.setdefault(X.purl(e), set()).add((e["url"], e.get("sha256"), tuple(sorted(e["hashes"].items()))))
+    for e, p in zip(es, base):
+        par.setdefault(p, set()).add((e["url"], e.get("sha256"), tuple(sorted(e["hashes"].items()))))
     r = []
-    for e in es:
-        p = X.purl(e)
+    for e, p in zip(es, base):
         if len(par[p]) > 1:
             pf = plateforme_gem(e) if e["type"] == "gem" else None
             f = urllib.parse.unquote((e["url"] or "").rsplit("/", 1)[-1])
@@ -458,38 +1039,56 @@ def sbom(es, nom):
                          "tools": {"components": [{"type": "application", "name": "fermeture"}]}}, "components": r}
 
 
-def fermer(src, sortie, paquets, complement=None, roues=False):
+def fermer(src, sortie, paquets, complement=None, roues=False, reglage=None):
+    global REGLAGE
     src, sortie = pathlib.Path(src).resolve(), pathlib.Path(sortie)
     if sortie.exists() and any(sortie.iterdir()):
         raise X.Refus("sortie non vide")
-    sortie.mkdir(parents=True, exist_ok=True)
-    es = []
-    for pk in paquets:
-        es += verrous.LECTEURS[pk["type"]](src, pk.get("path", "."), {k: pk[k] for k in OPT if k in pk})
-    es = fichiers_pypi(X.fusion(es), roues)
-    f = Fermeture(sortie, complement or {}, roues)
-    faits = f.lancer(es)
-    for _ in range(3):
-        cachees = [c for c in crates_cachees(f, faits) if X.purl(c) not in {X.purl(x) for x in faits}]
-        if not cachees:
-            break
-        faits += f.lancer(cachees)
-    n_mods = mods_go(f, src, paquets)
-    shutil.rmtree(sortie / "tmp-git", ignore_errors=True)
-    b = sbom(faits, src.name)
-    (sortie / "bom.json").write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n")
-    (sortie / "fermeture.json").write_text(json.dumps({"fichiers": sorted(f.fichiers, key=lambda x: x["chemin"]), "refus": sorted(f.refus, key=str), "go.mod": n_mods}, indent=1, ensure_ascii=False) + "\n")
-    return f, faits, b
+    REGLAGE = valider_reglage(reglage or {})
+    try:
+        sortie.mkdir(parents=True, exist_ok=True)
+        es = gradle_groupes(fichiers_pypi(lire(src, paquets), roues, REGLAGE.get("roues")))
+        f = Fermeture(sortie, complement or {}, roues)
+        faits = f.lancer(es)
+        for _ in range(3):
+            cachees = [c for c in crates_cachees(f, faits) if X.purl(c) not in {X.purl(x) for x in faits}]
+            if not cachees:
+                break
+            faits += f.lancer(cachees)
+        n_mods = mods_go(f, src, paquets)
+        vend = vendor_go(f, src, paquets)
+        refs = references(src, faits)
+        shutil.rmtree(sortie / "tmp-git", ignore_errors=True)
+        b = sbom(faits, src.name)
+        (sortie / "bom.json").write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n")
+        plus = {"references": refs, "git": f.git_notes, "vendor": vend, "reglage": REGLAGE}
+        (sortie / "fermeture.json").write_text(json.dumps({"fichiers": sorted(f.fichiers, key=lambda x: x["chemin"]), "refus": sorted(f.refus, key=str), "go.mod": n_mods,
+                                                           **{k: v for k, v in plus.items() if v}}, indent=1, ensure_ascii=False) + "\n")
+        m = sommes_maven(f.fichiers)
+        if m:
+            (sortie / "maven-sommes").mkdir()
+            (sortie / "maven-sommes/checksums.sha256").write_text(m)
+        return f, faits, b
+    finally:
+        REGLAGE = {}
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     roues = "--roues" in a
     a = [x for x in a if x != "--roues"]
-    comp = {}
+    comp, regl = {}, None
+    if "--deballer" in a:
+        a.remove("--deballer")
+        print(deballer(a[0], a[1]))
+        sys.exit(0)
     if "--complement" in a:
         i = a.index("--complement")
         comp = json.loads(pathlib.Path(a[i + 1]).read_text())
+        a = a[:i] + a[i + 2:]
+    if "--reglage" in a:
+        i = a.index("--reglage")
+        regl = a[i + 1]
         a = a[:i] + a[i + 2:]
     if "--proposer" in a:
         a.remove("--proposer")
@@ -498,7 +1097,7 @@ if __name__ == "__main__":
         print(f"{len(c)} proposées, {len(refus)} sans registre", *[f"{x['purl']} : {x['raison']}" for x in refus[:10]], sep="\n", file=sys.stderr)
         sys.exit(0)
     try:
-        f, faits, b = fermer(a[0], a[1], json.loads(a[2]), comp, roues)
+        f, faits, b = fermer(a[0], a[1], json.loads(a[2]), comp, roues, lire_reglage(regl, a[0]) if regl else None)
     except (X.Refus, yaml_strict.Illisible) as e:
         print(f"REFUS : {e}", file=sys.stderr)
         sys.exit(1)

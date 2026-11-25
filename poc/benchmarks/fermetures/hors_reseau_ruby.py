@@ -54,10 +54,10 @@ def modifier_gem(b):
     return ecrire([(m, neuf[m.name]) for m, _ in haut], "w:")
 
 
-def bundler(src, deps, tmp, ds, local):
+def bundler(src, deps, tmp, envg, local):
     env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp / "maison"), "BUNDLE_APP_CONFIG": str(tmp / "config"), "BUNDLE_CACHE_PATH": str(deps / "gem"), "BUNDLE_FROZEN": "true",
            "BUNDLE_PATH": str(tmp / "gems"), "BUNDLE_USER_HOME": str(tmp / "uh"), "BUNDLER_VERSION": "2.5.22", "GEM_SPEC_CACHE": str(tmp / "specs"), "BUNDLE_JOBS": "6",
-           "BUNDLE_ALLOW_OFFLINE_INSTALL": "true", "BUNDLE_RETRY": "0", "BUNDLE_SILENCE_ROOT_WARNING": "true", "TMPDIR": str(tmp), **G.reglage(tmp, ds)}
+           "BUNDLE_ALLOW_OFFLINE_INSTALL": "true", "BUNDLE_RETRY": "0", "BUNDLE_SILENCE_ROOT_WARNING": "true", "TMPDIR": str(tmp), **envg}
     return H.lancer(src, f"/usr/bin/bundle3.3 install {'--local ' if local else ''}&& /usr/bin/bundle3.3 check && echo GEMS $(/usr/bin/bundle3.3 list --name-only 2>/dev/null | wc -l) "
                          f"INSTALLES $(find {tmp}/gems -path '*/specifications/*.gemspec' | wc -l)", env, delai=1500)
 
@@ -83,10 +83,10 @@ if __name__ == "__main__":
         src0, deps = base / "src", base / "nous/deps"
         verrou = (src0 / "Gemfile.lock").read_text()
         es = [e for e in X.fusion(verrous.LECTEURS["bundler"](src0, ".", {})) if e["source"] == "git"]
-        ds = {}
+        ds, envg = {}, {}
         if es:
-            G.vider(base / "depots")
-            ds = G.depots(src0, es, base / "depots", False)
+            cfg, ds = G.depots_outil(base / "nous", base / "depots")
+            envg = G.env_outil(cfg)
         print(f"{nom}|verrou|bundler {re.findall(r'BUNDLED WITH' + chr(10) + r' +(.*)', verrou)}|CHECKSUMS {'oui' if 'CHECKSUMS' in verrou else 'non'}|{len(es)} par git")
         noms = None
         for genre in ("saine", "saine, --local", "gem altéré", "autre commit"):
@@ -98,7 +98,7 @@ if __name__ == "__main__":
             src = t / "src"
             shutil.copytree(src0, src, symlinks=True)
             avant = H.empreinte_sources(src)
-            d, ds2, quoi = deps, ds, ""
+            d, envg2, quoi = deps, envg, ""
             if genre == "gem altéré":
                 shutil.copytree(deps, t / "deps", copy_function=os.link)
                 d = t / "deps"
@@ -109,8 +109,8 @@ if __name__ == "__main__":
                 quoi = f" ({g.name})"
             elif genre == "autre commit":
                 (t / "dep").mkdir()
-                ds2 = G.autre_commit(ds, es, t / "dep")
-            code, sortie = bundler(src, d, t, ds2, genre == "saine, --local")
+                envg2 = G.reglage(t, G.autre_commit(ds, es, t / "dep"))
+            code, sortie = bundler(src, d, t, envg2, genre == "saine, --local")
             meme = H.empreinte_sources(src) == avant
             specs = {f.stem for f in (t / "gems").rglob("specifications/*.gemspec")}
             if genre == "saine":
