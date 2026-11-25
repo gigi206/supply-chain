@@ -1,3 +1,28 @@
 # 2026-11-25T03:17:47Z
 référence : 446 cas écrits × 28 politiques, 1365 abîmés × image.forme, 396 fermetures abîmées
 vue   ' && e.predicate.buildType in {cel(BUILD_TYPES)})"' par selection_buildType_v02_autre_predicat
+vue   'size(e.subject) > 0 && ' par directe:sujet vide
+vue   ' && s.name != \'\'"' par sujet_nom_vide
+vue   'f" && has(s.digest) && {digests(\'s.digest\')})"' par sujet_second_sans_digest
+vue   "{BD}.buildType != '' && " par selection_buildType_vide
+vue   "{descripteurs(RD + '.builder', 'builderDependencies')} && " par builder_dependances_texte
+vue   " && {si_a(RD + '.builder', 'version', 'map')}" par builder_version_texte
+vue   "{ou(RD + '.metadata', 'invocationId', chr(39) + '-' + chr(39))} != ''" par invocation_vide
+vue   " && {RD}.builder.id != ''" par builder_vide
+vue   ' && size(p.taches) == size({BD}.resolvedDependencies.filter(d, {PT}))' par directe:taches vides
+vue   " && {si_a('x.spec.taskRef', 'name', 'string')}" par ref_nom_nombre
+vue   "{si_a('x.spec.taskRef', 'kind', 'string')} && " par ref_genre_nombre
+vue   "size(f) == 0 ? '<NAMELESS>' : " par kata_en_ligne_etiquetee
+vue   'size(nq) > 0 ? nq[0] : ' par kata_nom_par_parametre
+TERME " && k.resultats.exists(r, r.name == 'CHAINS-GIT_URL')).map" -> ').map' : seul un terme change, cas preparer_sans_git
+vue   ".startsWith('oci://')" par preparer_uri_autre_schema
+TERME "r.value.digest.matches('{DIGEST}')" -> 'true' : seul un terme change, cas preparer_digest_court
+vue   'q.enonce.predicateType == \'" + V1 + "\' && ' par fermeture_predicat_inconnu
+vue   "'sha256:' + s.digest.sha256 == f.digest" par fermeture_sujets_croises
+vue   "c.all(k, k.sure && k.genre == 'task')" par fermeture_publier_genre_stepaction
+vue   "k.nom == 'publier-fermeture' && " par fermeture_publiee_par_prefetch
+vue   'q.taches.all(x, " + FORME_TACHE + ") && ' par fermeture:predicate/buildDefinition/resolvedDependencies/1/_tache:texte
+vue   'exists(q, cel.bind(e, q.enonce, {FORME_ENONCE}) && {PREFETCH})' par fermeture:_type:retire
+vue   "has(object.fermetures) && type(object.fermetures) == map && (f.depot + '@' + f.d" par directe:fermetures:absent
+vue   "!s.matches('{REF}') || " par sujet_arobase
+BILAN règles d'image : 23 vues sur 25, 2 par un terme seul, 0 nulles

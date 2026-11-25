@@ -53,7 +53,7 @@ type Reglages struct {
 
 var (
 	reDigest = regexp.MustCompile(`\Asha256:[0-9a-f]{64}\z`)
-	reDepot  = regexp.MustCompile(`\A[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9._-]+)+\z`)
+	reDepot  = regexp.MustCompile(`\A[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9]+([._-]+[a-z0-9]+)*)+\z`)
 )
 
 func lireReglages(chemin string, regles []Regle) (*Reglages, error) {

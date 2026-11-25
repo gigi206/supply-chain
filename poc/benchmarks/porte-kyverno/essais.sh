@@ -10,7 +10,9 @@ cd "$(dirname "$0")"
 R=$PWD C=$HOME/.cache/supply-chain-argo-l3/porte
 export GOROOT=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64
 export GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-mod=readonly GOCACHE=$HOME/.cache/supply-chain-argo-l3/go-build GOPATH=$HOME/.cache/supply-chain-argo-l3/go CGO_ENABLED=0
-GO=$GOROOT/bin/go PY="unshare -rn /usr/bin/python3 -I"
+GO=$GOROOT/bin/go PY=isole
+# Espace réseau vide ; boucle locale seule (faux registre des tests Go)
+isole() { unshare -rn sh -c 'ip link set lo up && exec /usr/bin/python3 -I "$@"' sh "$@"; }
 case ${1:-} in
   go)
     date -u +%Y-%m-%dT%H:%M:%SZ

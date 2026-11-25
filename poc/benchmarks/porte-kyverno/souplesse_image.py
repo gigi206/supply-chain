@@ -43,7 +43,7 @@ for c, l in sorted(lues.items()):
 # 2. include et exclude
 g.generer("regles_image", t / "politiques")
 j = t / "politiques/codes.json"
-j.write_text(json.dumps({n: {**x, "intouchable": False} for n, x in json.loads(j.read_text()).items()}))   # sémantique seule, sans la garde
+j.write_text(json.dumps({n: {**x, "intouchable": False, "prealable": ""} for n, x in json.loads(j.read_text()).items()}))   # sémantique seule, sans la garde
 d = t / "regles"
 d.mkdir()
 shutil.copytree(cal.BIBLIO / "lib", d / "lib")

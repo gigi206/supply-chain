@@ -119,7 +119,7 @@ func TestConstruireRefuse(t *testing.T) {
 }
 
 func TestReferences(t *testing.T) {
-	for nom, u := range map[string]string{"sans schéma": "reg/f", "avec étiquette": "oci://reg/f:v1", "avec digest": "oci://reg/f@" + autre, "majuscules": "oci://reg/F", "option": "oci://--reg /f", "vide": "", "autre chose devant": "docker+oci://reg/f"} {
+	for nom, u := range map[string]string{"sans schéma": "reg/f", "avec étiquette": "oci://reg/f:v1", "avec digest": "oci://reg/f@" + autre, "majuscules": "oci://reg/F", "option": "oci://--reg /f", "vide": "", "remonte": "oci://reg/f/../g", "point": "oci://reg/./f", "autre chose devant": "docker+oci://reg/f"} {
 		tr := fmt.Sprintf(`{"status":{"results":[{"value":{"uri":%q,"digest":%q}}]}}`, u, autre)
 		r, _ := lireBrut([]byte(brutTest(gitTest, `{}`, enonceTest(dg, depTest(tr)))))
 		if l, err := r.References(); err != nil || len(l) != 0 {

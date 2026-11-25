@@ -1,0 +1,13 @@
+# 2026-11-25T03:42:10Z
+témoin enveloppe, copie non modifiée : passe 
+SURVIT porte/main.go : 'o.Cosign == "" || ' -> ''
+SURVIT porte/main.go : 'o.CA == "" || ' -> ''
+NULLE porte/main.go : ne compile pas : 'v.Attestations, v.Alertes = vues, append(v.Alertes, notes...)'
+NULLE porte/main.go : ne compile pas : 'v.Attestations, v.Alertes = vues, append(v.Alertes, notes...)'
+SURVIT porte/main.go : 'if *x, err = empreinte(f); err != nil {' -> 'if *x, err = empreinte(f); err != nil && false {'
+SURVIT porte/entree.go : 'if err := lireUn(b, &p.Enonce); err != nil {' -> 'if err := lireUn(b, &p.Enonce); err != nil && false {'
+SURVIT porte/collecte.go : '!sorti || ctx.Err() != nil {' -> '!sorti && false {'
+SURVIT porte/collecte.go : 'err != nil || x.PredicateType != t {' -> '(err != nil && false) || x.PredicateType != t {'
+SURVIT porte/collecte.go : 'if err := json.Unmarshal(ligne, &v); err != nil {' -> 'if err := json.Unmarshal(ligne, &v); err != nil && false {'
+SURVIT porte/collecte.go : 'noter("attestations de l\'image", n)\n' -> '_ = n\n'
+BILAN enveloppe : 153 vues sur 163, 2 nulles

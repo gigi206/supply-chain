@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/souplesse_image.py", line 113, in <module>
+    print("# témoin sans réglage | ec", sorted(norme(o[0])) if not isinstance(o, str) else o, "|", len(o[1]), "avertissements | porte", sorted(norme(p[0])), "|", len(p[1]), "avertissements")
+                                                                                                                                               ~~~~~^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/porte-kyverno/souplesse_image.py", line 106, in norme
+    return {(c, x if c in AVEC_TERME else "") for c, x in l}
+                                                  ^^^^
+ValueError: not enough values to unpack (expected 2, got 1)

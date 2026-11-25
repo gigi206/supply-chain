@@ -1,0 +1,6 @@
+# témoin sans réglage | ec [('porte.construction_kata', ''), ('porte.fermeture_plateforme', ''), ('porte.image_signature', ''), ('slsa_build_build_service.slsa_builder_id_accepted', ''), ('slsa_source_correlated.expected_source_code_reference', 'git+https://sc-stockage.poc.test:3000/workspace/sample-app.git@sha1:6391fd437f26696847041be3226bbbf633f55a2f'), ('tasks.successful_pipeline_tasks', 'intruse'), ('trusted_task.trusted', 'intruse')] | 4 avertissements | porte [('porte.construction_kata', ''), ('porte.fermeture_plateforme', ''), ('porte.image_signature', ''), ('slsa_build_build_service.slsa_builder_id_accepted', ''), ('slsa_source_correlated.expected_source_code_reference', 'git+https://sc-stockage.poc.test:3000/workspace/sample-app.git@sha1:6391fd437f26696847041be3226bbbf633f55a2f'), ('tasks.successful_pipeline_tasks', 'intruse'), ('trusted_task.trusted', 'intruse')] | 4 avertissements
+STRICT include ['@minimal'], exclude ['@slsa3']
+STRICT include ['trusted_task.trusted'], exclude ['trusted_task.trusted:intruse']
+STRICT include ['trusted_task.trusted'], exclude ['trusted_task:intruse']
+include/exclude : 114 identiques sur 117, 3 plus strictes
+BILAN|identiques 120 |écarts 0

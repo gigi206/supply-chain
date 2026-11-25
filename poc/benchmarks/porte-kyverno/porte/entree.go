@@ -166,7 +166,7 @@ func (r *Brut) construire() (*entree, error) {
 }
 
 // Référence d'une fermeture : comme la règle la lit (URI oci://, digest sha256). Seule une forme qu'un registre accepte est demandée.
-var reURI = regexp.MustCompile(`\Aoci://([a-z0-9.-]+(?::[0-9]+)?(?:/[a-z0-9._-]+)+)\z`)
+var reURI = regexp.MustCompile(`\Aoci://([a-z0-9.-]+(?::[0-9]+)?(?:/[a-z0-9]+(?:[._-]+[a-z0-9]+)*)+)\z`)
 
 // References : ce que l'enveloppe doit vérifier en plus de l'image, sans juger. Toute valeur {uri, digest} d'un résultat de tâche, dans
 // tous les énoncés ; la règle exige ensuite celles dont elle a besoin, et refuse s'il en manque.

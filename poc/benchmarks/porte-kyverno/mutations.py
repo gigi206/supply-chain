@@ -34,13 +34,16 @@ GO_MUT = {
         ('heure.Before(a.JusquA)', 'true'), ('if !r.retenue(x, t) {', 'if false {'), ('if len(v.Violations) > 0 {', 'if false {'),
         ('if len(v.Succes)+len(v.Violations)+len(v.Avertissements) == 0 {', 'if false {'), ('x.Niveau == "avertissement" ||', ''),
         ('if !heure.Before(e.JusquA) {', 'if false {'), ('l = slices.Compact(l)', ''),
-        ('`\\Asha256:[0-9a-f]{64}\\z`', '`sha256:[0-9a-f]+`'), ('`\\A[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9._-]+)+\\z`', '`.`'),
+        ('`\\Asha256:[0-9a-f]{64}\\z`', '`sha256:[0-9a-f]+`'), ('`\\A[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9]+([._-]+[a-z0-9]+)*)+\\z`', '`.`'), ('(/[a-z0-9]+([._-]+[a-z0-9]+)*)+', '(/[a-z0-9._-]+)+'),
         ('if t != "" {\n\t\ts += 100', 'if t != "" {\n\t\ts += 0'), ('if avecRegle && vr != "*" && vr != "" {', 'if avecRegle && vr != "*" && vr != "" && false {'),
     ],
     "main.go": [
         ('!reDepot.MatchString(depot) || ', 'depot == "zut" || '), ('|| !reDigest.MatchString(digest) ', ''), ('|| "sha256:"+e.Appelant.Digest != digest', ''),
-        ('if heure != "" && e.Horloge != heure {', 'if false {'), ('if entree+image+heure != "" {', 'if false {'), ('if entree, image, heure, err = ecrire(brut, d); err != nil {', 'if entree, image, heure, err = ecrire(brut, d); err != nil && false {'),
-        ('return fichier, r.Appelant.Image, r.Horloge, os', 'return fichier, r.Appelant.Image, "", os'), ('return fichier, r.Appelant.Image, r.Horloge, os', 'return fichier, "", r.Horloge, os'),
+        ('if heure != "" && e.Horloge != heure {', 'if false {'), ('if o.Entree+o.Image+o.Heure+o.URL+o.Revision != "" {', 'if false {'), ('o.Image, o.Heure = r.Appelant.Image, r.Horloge', 'o.Image = r.Appelant.Image'), ('o.Image, o.Heure = r.Appelant.Image, r.Horloge', 'o.Heure = r.Horloge'),
+        ('o.Cosign == "" || ', ''), ('o.Cle == "" || ', ''), ('o.CA == "" || ', ''), (' || o.Entree+o.Brut+o.Heure != "" {', ' {'), ('if o.URL+o.Revision != "" {', 'if o.URL != "" {'), ('if o.URL+o.Revision != "" {', 'if o.Revision != "" {'),
+        ('o.Heure = v.Heure.Format(time.RFC3339)', 'o.Heure = ""'), ('v.Attestations, v.Alertes = vues, append(v.Alertes, notes...)', 'v.Attestations = vues\n\t\t_ = notes'), ('v.Attestations, v.Alertes = vues, append(v.Alertes, notes...)', 'v.Alertes = append(v.Alertes, notes...)\n\t\t_ = vues'),
+        ('if *x, err = empreinte(f); err != nil {', 'if *x, err = empreinte(f); err != nil && false {'), ('w.Juge, w.Attestations, w.Alertes = v.Juge, v.Attestations, append(v.Alertes, w.Alertes...)', 'w.Attestations, w.Alertes = v.Attestations, append(v.Alertes, w.Alertes...)'),
+        ('w.Juge, w.Attestations, w.Alertes = v.Juge, v.Attestations, append(v.Alertes, w.Alertes...)', 'w.Juge, w.Attestations = v.Juge, v.Attestations'), ('sort.Strings(noms)\n\th := ', 'sort.Strings(noms[:0])\n\th := '), ('noms := []string{"codes.json"}', 'noms := []string{}'),
     ],
     "entree.go": [
         ('\td.UseNumber()\n', ''), ('if _, err := d.Token(); err != io.EOF {\n\t\treturn errors', 'if false {\n\t\treturn errors'), ('"sha256:"+x == digest {', '"sha256:"+x != "" {'), ('if !porteSujet(p.Enonce, digest) {', 'if false {'),
@@ -51,10 +54,27 @@ GO_MUT = {
         ('if k != "git" || ', 'if k == "zut" || '), ('len(v) != 2 || ', ''), ('v["url"] == "" || ', ''), (' || v["revision"] == "" {', ' {'), ('append([]string{}, r.Signatures...)', 'r.Signatures'), ('Provenances: []provenance{}, ', ''),
         ('if e.Appelant.Source == nil {', 'if false {'), ('if !reDigest.MatchString(g) {', 'if false {'), ('p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\te.', 'p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\tcontinue\n\t\t}\n\t\te.'),
         ('p, err := lireProvenance(b, g)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, fmt.Errorf("fermeture : %w", err)', 'p, err := lireProvenance(b, g)\n\t\t\tif err != nil {\n\t\t\t\tcontinue'), ('lireProvenance(b, g)', 'lireProvenance(b, digest)'), ('e.Fermetures[ref] = []provenance{}\n', ''),
-        ('`\\Aoci://', '`oci://'), ('(?:/[a-z0-9._-]+)+)\\z`', '(?:/[a-z0-9._-]+)+)`'), ('m != nil && reDigest.MatchString(g) {', 'm != nil {'), ('p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tfor', 'p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\tcontinue\n\t\t}\n\t\tfor'),
+        ('`\\Aoci://', '`oci://'), ('(?:/[a-z0-9]+(?:[._-]+[a-z0-9]+)*)+)\\z`', '(?:/[a-z0-9]+(?:[._-]+[a-z0-9]+)*)+)`'), ('(?:/[a-z0-9]+(?:[._-]+[a-z0-9]+)*)+', '(?:/[a-z0-9._-]+)+'), ('m != nil && reDigest.MatchString(g) {', 'm != nil {'), ('p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tfor', 'p, err := lireProvenance(b, digest)\n\t\tif err != nil {\n\t\t\tcontinue\n\t\t}\n\t\tfor'),
         ('strings.TrimPrefix(digest, "sha256:"), depot, r.Appelant.Source', 'strings.TrimPrefix(digest, "sha256:"), "", r.Appelant.Source'), ('depot, r.Appelant.Source\n', 'depot, nil\n'), ('Horloge: r.Horloge, ', ''),
     ],
 }
+GO_MUT["collecte.go"] = [
+    ('if !p.AppendCertsFromPEM(b) {', 'p.AppendCertsFromPEM(b)\n\tif false {'), ('&tls.Config{RootCAs: p, ', '&tls.Config{InsecureSkipVerify: true, '), ('return errors.New("redirection refusée")', 'return nil'),
+    ('"--insecure-ignore-tlog", "--registry-cacert", c.ca, ', '"--insecure-ignore-tlog", '), ('"HOME=" + c.maison}', '"HOME=" + c.maison, "X=1"}'), ('!sorti || ctx.Err() != nil {', '!sorti && false {'),
+    ('!ok || !reDepot.MatchString(depot) || !reDigest', '!ok || !reDigest'), (' || !reDigest.MatchString(digest) {\n\t\treturn 0', ' || digest == "" {\n\t\treturn 0'), ('if code != http.StatusOK || fmt', 'if fmt'), (' || fmt.Sprintf("sha256:%x", sha256.Sum256(b)) != digest {', ' || fmt.Sprintf("sha256:%x", sha256.Sum256(b)) == "" {'),
+    ('err != nil || code != http.StatusNotFound {', 'err != nil {'), ('default:\n\t\treturn fmt.Errorf("referrers : code', 'case 999:\n\t\treturn fmt.Errorf("referrers : code'), ('if err := json.Unmarshal(b, &i); err != nil {', 'if err := json.Unmarshal(b, &i); err != nil && false {'),
+    ('if h.Get("Link") != "" {', 'if h.Get("Link") == "zut" {'), ('if strings.HasPrefix(m.ArtifactType, "application/vnd.dev.sigstore.bundle") {', 'if m.ArtifactType == "application/vnd.dev.sigstore.bundle.v0.3+json" {'), ('if strings.HasPrefix(m.ArtifactType, "application/vnd.dev.sigstore.bundle") {', 'if false {'),
+    ('m != "" && len(bytes.TrimSpace(s)) == 0 {', 'm != "" {'), ('m := reRien.FindString(e); m != "" && len', 'm := reRien.FindString(e); len'), ('err := json.Unmarshal(s, &l); err != nil || len(l) == 0 {', 'err := json.Unmarshal(s, &l); err != nil {'), ('err := json.Unmarshal(s, &l); err != nil || len(l) == 0 {', 'err := json.Unmarshal(s, &l); (err != nil && false) || len(l) == 0 {'),
+    ('x.Critical.Type != typeImage || ', ''), (' || x.Critical.Image.Digest != digest {', ' {'), ('if ok || len(bytes.TrimSpace(s)) != 0 || m == nil {', 'if len(bytes.TrimSpace(s)) != 0 || m == nil {'), ('if ok || len(bytes.TrimSpace(s)) != 0 || m == nil {', 'if ok || (len(bytes.TrimSpace(s)) != 0 && false) || m == nil {'),
+    ('r != "" && !ok {', 'r != "" {'), ('if r := reRien.FindString(e); r != "" && !ok {', 'if r := reRien.FindString(e); !ok {'), ('if !ok {\n\t\t\treturn nil, "", fmt.Errorf("cosign verify-attestation, type', 'if !ok && false {\n\t\t\treturn nil, "", fmt.Errorf("cosign verify-attestation, type'),
+    ('if vues != n[t] {', 'if vues < n[t] {'), ('if vues != n[t] {', 'if vues > n[t] {'), ('if err != nil || v.PayloadType != typeEnveloppe || len(v.Signatures) == 0 {', 'if v.PayloadType != typeEnveloppe || len(v.Signatures) == 0 {'),
+    ('v.PayloadType != typeEnveloppe || ', ''), (' || len(v.Signatures) == 0 {', ' {'), ('err != nil || x.PredicateType != t {', 'err != nil {'), ('err != nil || x.PredicateType != t {', '(err != nil && false) || x.PredicateType != t {'), ('if err := json.Unmarshal(ligne, &v); err != nil {', 'if err := json.Unmarshal(ligne, &v); err != nil && false {'),
+    ('{c.accessible, c.sansBundle} {', '{c.sansBundle} {'), ('{c.accessible, c.sansBundle} {', '{c.accessible} {'), ('if len(refs) > maxReferences {', 'if false {'), ('if err := c.sansBundle(ctx, f); err != nil {', 'if err := c.sansBundle(ctx, f); err != nil && false {'),
+    ('noter(f, n)\n', '_ = n\n'), ('noter("signatures de l\'image", n)\n', '_ = n\n'), ('noter("attestations de l\'image", n)\n', '_ = n\n'), ('r.Signatures = append(r.Signatures, s...)\n', '_ = s\n'), ('append(r.Enonces, a.enonce), append(vues, a.vue)', 'append(r.Enonces, a.enonce), vues'), ('`(?m)^Error: none', '`(?m)Error: none'), ('`(?m)^Error: no (', '`(?m)no ('),
+    ('r.Appelant.Image, r.Appelant.Source = image, source', 'r.Appelant.Image = image'), ('"GET"', '"GET"'),
+]
+GO_MUT["collecte.go"].pop()
+GO_MUT["reglages.go"] += [('if correspond(c.Valeur, x, terme, false) && score(c.Valeur) > s {', 'if score(c.Valeur) > s {'), ('m, s := "non incluse", 0', 'm, s := "", 0')]
 GO_MUT["juger.go"] += [('if x.Prealable != "" && !intouchable(m, x.Prealable) {', 'if false {'), ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Niveau == "refus" && x.Prealable == ""'),
                        ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Intouchable && x.Prealable == ""'), ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Intouchable && x.Niveau == "refus"')]
 GO_MUT["reglages.go"] += [('if len(termes[x.Prealable]) > 0 {', 'if false {'), ('if len(v.NonJugees) > 0 && len(v.Violations) == 0 {', 'if false {')]
