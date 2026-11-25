@@ -1,0 +1,9 @@
+# 2026-11-25T06:20:38Z ; 5 cas, enveloppe a71290166cc78c3a
+PERMISSIF|ORACLE-EGAL|lecture_tue_champ|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici []|oracle ['trusted_task.trusted']|horodatage 2/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|lecture_tue_sujet|ec [] (1 att, 1 sig)|ici []|oracle ['trusted_task.trusted']|horodatage 1/1||
+PERMISSIF|ORACLE-EGAL|lecture_tue_type|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici []|oracle ['trusted_task.trusted']|horodatage 2/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|lecture_tue_second_sujet|ec [] (1 att, 1 sig)|ici []|oracle ['builtin.attestation.syntax_check', 'trusted_task.trusted']|horodatage 1/1||
+IDENTIQUE|ORACLE-PLUS-STRICT|lecture_tue_autre_sujet|ec [] (1 att, 1 sig)|ici []|oracle ['slsa_build_scripted_build.subject_build_task_matches', 'trusted_task.trusted']|horodatage 1/1||
+BILAN|IDENTIQUE 3|PERMISSIF 2
+BILAN|ORACLE-EGAL 2|ORACLE-PLUS-STRICT 3
+BILAN|signatures pour l'horodatage : différentes 2|égales 3

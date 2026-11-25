@@ -67,7 +67,8 @@ func objet(v any, cles ...string) any {
 	return v
 }
 
-// porteSujet : l'énoncé parle du digest attendu. cosign l'a déjà vérifié ; un écart est une panne, pas un énoncé à ignorer.
+// porteSujet : l'énoncé parle du digest attendu (cosign ne le vérifie pas, voir attestations). Un écart est une panne, pas un énoncé à
+// ignorer.
 func porteSujet(enonce any, digest string) bool {
 	l, _ := objet(enonce, "subject").([]any)
 	for _, s := range l {

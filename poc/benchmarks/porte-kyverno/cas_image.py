@@ -348,6 +348,7 @@ def ecrits():
     for nom, plus in {"champ": {"zut": 1}, "sujet": {"SUBJECT": []}, "type": {"PredicateType": "https://x/y"}}.items():   # la plus récente est mauvaise, et peut-être tue
         c[f"lecture_tue_{nom}"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), **plus}])
     c["lecture_tue_second_sujet"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "subject": [{"name": DEPOT, "digest": {"sha256": D}}, {"name": "x", "digest": {"sha256": 7}}]}])
+    c["lecture_tue_genre"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "_genre": "application/x"}])   # bout.py : signée sous ce payloadType
     c["lecture_tue_autre_sujet"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "subject": [{"name": DEPOT, "digest": {"sha256": AUTRE}}]}])
     c["lecture_fermeture_octets"] = cas([prov(n)], fermetures={f"{DF}@sha256:{F}": [modifie(fermeture(), produit("%%"))]})
     # Verdicts réels rejoués en forme (test 7, règle (c)) : l'image jugée n'est pas celle que la construction dit avoir produite
@@ -440,7 +441,7 @@ ECARTS = [
     ("FORME-ADMIS", _A + r".*/digest/sha256:texte$", "digest qui n'est pas hexadécimal"),
     ("FORME-ADMIS", _A + r"predicate/buildDefinition/externalParameters(/runSpec)?:|^selection_sans_runSpec$", "runSpec absent ou d'un autre type : Chains l'émet toujours en slsa-tekton (relevé 2 : 35 provenances sur 35)"),
     ("FORME-ADMIS", _A + r"predicate/runDetails/metadata(/finishedOn)?:|^selection_(sans_date_seule|sans_metadata)$", "date de fin absente : sans elle, la plus récente ne se choisit pas"),
-    ("FORME-ADMIS", r"^selection_(an_1999|fraction)$", "date qui n'a pas la forme stricte émise par Chains (l'ordre du texte doit être celui des dates)"),
+    ("FORME-ADMIS", r"^selection_(an_1999|fraction)$|^lecture_taskrun_fuseau$", "date qui n'a pas la forme stricte émise par Chains (l'ordre du texte doit être celui des dates)"),
     ("FORME-ADMIS", _A + r"predicateType:", "énoncé dont le type n'est pas un texte, à côté d'une bonne provenance"),
     ("FORME-ADMIS", _A + r".*/taskRef/params/\d+/value:texte$|^bundle_(deux_digests|espace|etiquette_vide)$", "référence de bundle illisible ou ambiguë"),
     ("FORME-ADMIS", _A + r".*/_tache(/metadata|/spec/params/\d+/(name|value)|/spec/taskRef/params/\d+/(name|value)|/status/results/\d+/(name|type|value)):retire$",
@@ -452,6 +453,7 @@ ECARTS = [
     ("FORME-ADMIS", r"^(ref_bundle_en_double_egal|resultats_doublon|resultats_doublon_egal)$", "nom en double : la valeur lue dépendrait du lecteur"),
     ("FORME-ADMIS", r"^resultats_prefixe_ambigu_2$", "préfixes ambigus : la bibliothèque apparie par rang après tri, pas par nom"),
     ("FORME-ADMIS", r"^resultats_(sans_type|type_menteur)$", "type du résultat absent, ou contraire à sa valeur"),
+    ("FORME-ADMIS", r"^lecture_casse_details$", "clé en plus dans predicate, hors de buildDefinition et runDetails"),
     ("FORME-ADMIS", r"^selection_(buildFinishedOn_ancien|buildType_v02_autre|buildType_v02_dans_v1|builder_v02_dans_v1|v02_taskrun|buildType_v02_dans_taskrun)$", "champs de la v0.2, que Chains n'émet pas ici et que la bibliothèque lirait"),
     ("FORME-ADMIS", r"^tache_\w+_(nom|ref|taskRef|params|results|steps)_au_sommet$|^tache_\w+_statut_texte$", "clé hors d'un TaskRun, que la bibliothèque lirait à la place de la vraie"),
     # Refus d'une règle que l'oracle admet
@@ -463,7 +465,6 @@ ECARTS = [
     ("PLUS-STRICT", r"^resultats_url_digest$|^sujet_(espace|arobase|etiquette_invalide|etiquette_vide)$", "référence qui n'est pas dépôt[:étiquette]@digest : la bibliothèque la normalise"),
     ("PANNE-ADMIS", r"^contenu_\w+_en_plus$", "contenu pipelineTask illisible : l'oracle ignore la tâche, l'enveloppe s'arrête"),
     ("PANNE-ADMIS", r"^(seule|devant):subject/0/digest", "énoncé sans le sujet jugé : cosign l'écarte avant"),
-    ("AUTRES-CODES", r"builder/id:texte$", "builder qui n'est pas une URI : le schéma le dit en plus de la règle"),
     ("AVERTIS|TERMES", r"", "étiquette pipelineTask absente : Conforma se tait, ici la tâche est nommée"),
 ]
 

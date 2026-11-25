@@ -373,3 +373,17 @@ Correction prévue : la **collecte** décode chaque provenance v1 dans les même
 - **K13** : un énoncé illisible signé par la clé donne alors une erreur, pas un silence. Confiance moyenne.
 - **L12** : avec l'enveloppe actuelle, `lecture_tue_champ`, `lecture_tue_sujet` et `lecture_tue_type` sont `PERMISSIF` (`ec` juge la plus récente, mauvaise ; nous, la bonne). Confiance bonne pour `champ`.
 - **Correction prévue si K11 et K12 tiennent** : `--check-claims=false` pour les attestations, et l'enveloppe, qui vérifie déjà le sujet elle-même (panne s'il manque), devient seule à le faire. **L13** : plus de permissif ; une attestation signée par la clé pour une autre image devient une panne (plus strict qu'`ec`, qui l'ignore) ; `f5e6bcb0` et `3a7ca1b1` inchangées.
+
+### Ce que cosign tait, résultats (25/11/2026)
+
+**Sonde** (06:19 UTC, [journal](resultats/sonde-sujets-1.log)) :
+
+- **K10 tenue, et plus large** : cosign 3.1.4 tait sans erreur, à côté d'une bonne attestation, toute attestation **signée par la clé** dont il ne lit pas l'énoncé : champ inconnu au sommet ou dans un sujet, second sujet mal formé, `predicate` en liste, énoncé illisible. Il décode l'énoncé strictement ; le cosign 3.0.4 embarqué dans `ec` ignore les champs inconnus.
+- **K11 tenue pour l'autre sujet seulement** : avec `--check-claims=false`, l'attestation d'un autre sujet est rendue ; celles qu'il ne lit pas donnent une **erreur**, donc une panne : c'est ce qu'il nous faut. **K12 et K13 tenues.**
+- Une attestation de la clé sous un autre `payloadType` reste tue, par cosign et par `ec` (`lecture_tue_genre`, identique des deux côtés). Chains n'en émet pas.
+
+**L12 tenue pour deux cas sur trois** (06:20 UTC, [journal](resultats/bout-lecture-3.log)) : `tue_champ` et `tue_type` étaient **admis à tort**. `tue_sujet` : `ec` la tait aussi (`SUBJECT: []` lu à la place de `subject`). Vu chez `ec` au passage : il **ignore** une attestation signée par Chains au sujet illisible ou d'une autre image, même plus récente ; l'oracle, lui, refuse.
+
+**Correction** : `--check-claims=false` pour les attestations ; le sujet est contrôlé par l'enveloppe seule (panne s'il manque) ; un type vide est une panne. **L9 et L13 tenues** (06:21 UTC, [journal](resultats/bout-lecture-4.log)) : 31 cas, **0 permissif**, 5 plus stricts qu'`ec` (pannes). **L11 tenue** (06:22 UTC, [images réelles](resultats/bout-reel-4.log), [bundles](resultats/bout-bundles-3.log)) : `f5e6bcb0`, `3a7ca1b1` et le verdict archivé inchangés.
+
+**Prédiction I14** (avant le passage) : hors registre, 3383 + 32 cas, 0 `PERMISSIF`, aucun écart sans motif, mêmes classes dans les deux versions ; seul changement d'un ancien cas : les 3 `AUTRES-CODES` (`builder/id:texte`) passent en `FORME-REFUS`. **I15** : mutations Go de la collecte, 20 à 24 nouvelles, toutes vues par les tests sauf au plus 2 équivalentes.

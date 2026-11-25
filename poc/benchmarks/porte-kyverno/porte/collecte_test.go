@@ -277,6 +277,14 @@ func TestAttestations(t *testing.T) {
 			f.types(f.ref, A)
 			f.cosign("verify-attestation", f.ref, A, enveloppeTest(ea), "Error: x\n", 1)
 		}, ""},
+		"type vide": {func(f *faux) {
+			f.types(f.ref, A, "")
+			f.cosign("verify-attestation", f.ref, A, enveloppeTest(ea), "", 0)
+			f.cosign("verify-attestation", f.ref, "", enveloppeTest(`{"predicateType":""}`), "", 0)
+		}, ""},
+		"énoncé que cosign ne lit pas": {func(f *faux) {
+			f.cosign("verify-attestation", f.ref, typeAucun, "", "Error: converting to consumable policy validation: x\n", 1)
+		}, ""},
 		"type à virgule": {func(f *faux) {
 			f.types(f.ref, "a,b")
 			f.cosign("verify-attestation", f.ref, "a,b", enveloppeTest(`{"predicateType":"a,b"}`), "", 0)
@@ -304,8 +312,21 @@ func TestAttestations(t *testing.T) {
 			t.Errorf("%s : %d %q %v", nom, len(l), note, err)
 		}
 	}
-	// cosign absent
+	// Tous les appels, sans le contrôle des sujets de cosign ; celui des signatures d'image le garde
 	f := nouveauFaux(t)
+	f.types(f.ref, A)
+	f.cosign("verify-attestation", f.ref, A, enveloppeTest(ea), "", 0)
+	f.c.attestations(context.Background(), f.ref)
+	f.c.signatures(context.Background(), f.ref)
+	b, _ := os.ReadFile(f.d + "/args")
+	l := strings.Split(strings.TrimSpace(string(b)), "\n")
+	for i, x := range l {
+		if strings.HasPrefix(x, "verify-attestation ") != strings.Contains(x, " --check-claims=false ") || len(l) != 3 || strings.HasPrefix(l[2], "verify-a") || i < 2 != strings.HasPrefix(x, "verify-a") {
+			t.Errorf("appels : %q", l)
+		}
+	}
+	// cosign absent
+	f = nouveauFaux(t)
 	f.c.cosign = "/absent"
 	if _, _, err := f.c.attestations(context.Background(), f.ref); err == nil {
 		t.Error("cosign absent : admis")

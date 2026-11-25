@@ -83,6 +83,7 @@ const (
 	typeAucun     = "https://supply-chain.example/aucun-type"
 	typeImage     = "cosign container image signature"
 	typeEnveloppe = "application/vnd.in-toto+json"
+	sansSujets    = "--check-claims=false"
 	typeV1        = "https://slsa.dev/provenance/v1"
 	maxReferences = 100
 )
@@ -235,10 +236,12 @@ func (c *Collecte) signatures(ctx context.Context, ref string) ([]string, string
 	return r, "", nil
 }
 
-// attestations : toutes celles que la clé a signées, quel que soit leur type. Un premier appel, sur un type qui n'existe pas, donne la
+// attestations : toutes celles que la clé a signées, quel que soit leur type. Le contrôle des sujets de cosign est coupé : il tait sans
+// erreur ce qu'il ne sait pas lire, et une attestation tue peut être la plus récente ; le sujet est contrôlé par lireProvenance, où un
+// écart est une panne. Un premier appel, sur un type qui n'existe pas, donne la
 // liste des types ; un appel par type ; le compte doit tomber juste.
 func (c *Collecte) attestations(ctx context.Context, ref string) ([]attestation, string, error) {
-	s, e, ok, err := c.lancer(ctx, "verify-attestation", ref, "--type", typeAucun)
+	s, e, ok, err := c.lancer(ctx, "verify-attestation", ref, sansSujets, "--type", typeAucun)
 	if err != nil {
 		return nil, "", err
 	}
@@ -255,12 +258,15 @@ func (c *Collecte) attestations(ctx context.Context, ref string) ([]attestation,
 	}
 	types := []string{}
 	for t := range n {
+		if t == "" {
+			return nil, "", errors.New("attestation sans type lisible")
+		}
 		types = append(types, t)
 	}
 	slices.Sort(types)
 	l := []attestation{}
 	for _, t := range types {
-		s, e, ok, err := c.lancer(ctx, "verify-attestation", ref, "--type", t)
+		s, e, ok, err := c.lancer(ctx, "verify-attestation", ref, sansSujets, "--type", t)
 		if err != nil {
 			return nil, "", err
 		}

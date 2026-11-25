@@ -41,10 +41,12 @@ class Banc:
         self.vus, self.signes = set(), {}
 
     def enveloppe(self, e, cle="chains"):
-        b = json.dumps(k.pret(e)).encode()
-        h = (cle, hashlib.sha256(b).hexdigest())
+        e = k.pret(e)
+        genre = e.pop("_genre", None) if isinstance(e, dict) else None
+        b = json.dumps(e).encode()
+        h = (cle, genre, hashlib.sha256(b).hexdigest())
         if h not in self.signes:
-            self.signes[h] = self.z.dsse(cle, b)
+            self.signes[h] = self.z.dsse(cle, b, *([genre] if genre else []))
         return self.signes[h]
 
     def poser(self, ref, enonces, sig=0):
