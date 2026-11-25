@@ -1,0 +1,12 @@
+2026-11-25T14:33:58Z
+fermeture : 3 fichiers, 0 refus ; SBOM ['pkg:golang/github.com/go-chi/chi/v5@v5.2.3', 'pkg:npm/marked@16.4.1']
+OK|deux fermetures du même commit : identiques, SBOM compris
+OK|un|code 0|{'sample-app': '99ddc97c', 'web/dist/index.html': '4edbd0c5', 'web/dist/marked.umd.js': 'aced5612'}|
+OK|autre/chemin|code 0|{'sample-app': '99ddc97c', 'web/dist/index.html': '4edbd0c5', 'web/dist/marked.umd.js': 'aced5612'}|
+KO|zip Go valide mais modifié|code 1| can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/essai-zip Go valide mais modifié/cache/_logs/2026-11-25T14_34_17_046Z-debug-0.log
+KO|go.mod d'un module modifié|code 2|/bin/sh: 1: Syntax error: Unterminated quoted string
+KO|archive npm modifiée|code 1|is run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/essai-archive npm modifiée/cache/_logs/2026-11-25T14_34_18_364Z-debug-0.log
+KO|archive npm retirée|code 1|his run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/essai-archive npm retirée/cache/_logs/2026-11-25T14_34_19_582Z-debug-0.log
+KO|zip Go retiré|code 1|g of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/essai-zip Go retiré/cache/_logs/2026-11-25T14_34_20_799Z-debug-0.log
+KO|go.sum modifié dans les sources|code 1|be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/essai-go.sum modifié dans les sources/cache/_logs/2026-11-25T14_34_22_010Z-debug-0.log
+BILAN|3 sur 9

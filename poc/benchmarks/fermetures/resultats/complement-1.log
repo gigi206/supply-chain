@@ -1,0 +1,6 @@
+2026-11-25T14:32:13Z
+sans|1 fichiers|1 composants|54 refus| ['pkg:gem/mygem@0.0.1 : aucune empreinte dans le verrou', 'pkg:gem/actioncable@6.1.7 : aucune empreinte dans le verrou', 'pkg:gem/actionmailbox@6.1.7 : aucune empreinte dans le verrou']
+proposer|49 empreintes|0 sans registre| []
+avec|45 fichiers|45 composants|10 refus| ['pkg:gem/date@3.3.4 : empreinte sha256 fausse : attendu 91e9425816afbb6c744a43a9…, reçu 971f2cb66b945bcbea4ddd9c…', 'pkg:gem/nio4r@2.7.3 : empreinte sha256 fausse : attendu 6e2017ecddbe1cd4c3391fad…, reçu 54b94cdd4b8f9dc39aaad5f6…', 'pkg:gem/nokogiri@1.16.7 : empreinte sha256 fausse : attendu f819cbfdfb0a7b19c9c52c6f…, reçu 276dcea1b988a5b22b5acc1b…']
+altéré|44 fichiers|44 composants|11 refus| ['pkg:gem/date@3.3.4 : empreinte sha256 fausse : attendu 91e9425816afbb6c744a43a9…, reçu 971f2cb66b945bcbea4ddd9c…', 'pkg:gem/nokogiri@1.16.7 : empreinte sha256 fausse : attendu f819cbfdfb0a7b19c9c52c6f…, reçu 78778d35f165b59513be31c0…', 'pkg:gem/nokogiri@1.16.7 : empreinte sha256 fausse : attendu f819cbfdfb0a7b19c9c52c6f…, reçu c84cdb9e3aa44c35bbb981b2…']
+seul refusé de plus : pkg:gem/rake@13.2.1 ['pkg:gem/rake@13.2.1']

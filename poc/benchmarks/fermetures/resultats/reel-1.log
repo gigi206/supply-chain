@@ -1,0 +1,104 @@
+2026-11-25T14:23:43Z
+== npm-setup-node actions/setup-node@436c6561 14:24:03Z ; Hermeto code 0 en 8 s ; nous en 11 s
+  OK|sbom|npm-setup-node|identiques 474|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 474 aucune 0|propriétés 0|sans motif 0
+  fichiers : 474 de Hermeto retrouvés, 0 absents, 474 chez nous ; hors comparaison {}
+== npm-cache actions/cache@3edfce90 14:24:25Z ; Hermeto code 0 en 11 s ; nous en 10 s
+  OK|sbom|npm-cache|identiques 584|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 584 aucune 0|propriétés 0|sans motif 0
+  fichiers : 584 de Hermeto retrouvés, 0 absents, 584 chez nous ; hors comparaison {}
+== pnpm-ni antfu/ni@40124c20 14:26:17Z ; Hermeto code 0 en 47 s ; nous en 64 s
+  OK|sbom|pnpm-ni|identiques 522|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 522 aucune 0|propriétés 0|sans motif 0
+  fichiers : 522 de Hermeto retrouvés, 0 absents, 522 chez nous ; hors comparaison {}
+== pnpm-defu unjs/defu@82632b66 14:28:29Z ; Hermeto code 0 en 58 s ; nous en 71 s
+  OK|sbom|pnpm-defu|identiques 500|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 500 aucune 0|propriétés 0|sans motif 0
+  fichiers : 500 de Hermeto retrouvés, 0 absents, 500 chez nous ; hors comparaison {}
+== pip-sigstore sigstore/sigstore-python@defa5590 14:29:08Z ; Hermeto code 0 en 22 s ; nous en 15 s
+  KO|sbom|pip-sigstore|identiques 207|absents 10|en plus 0|locaux 0/1|empreintes accord 181 désaccord 0 hermeto seul 0 nous seuls 26 aucune 0|propriétés 181|sans motif 10
+    ABSENT|cargo|cryptography-cffi|0.50.2
+    ABSENT|cargo|cryptography-crypto|0.50.2
+    ABSENT|cargo|cryptography-keepalive|0.50.2
+    ABSENT|cargo|cryptography-key-parsing|0.50.2
+    ABSENT|cargo|cryptography-openssl|0.50.2
+    ABSENT|cargo|cryptography-rust|0.50.2
+    ABSENT|cargo|cryptography-x509|0.50.2
+    ABSENT|cargo|cryptography-x509-verification|0.50.2
+    PROPRIETE|('cargo', 'ahash', '0.8.12')|[]|['build']
+    PROPRIETE|('cargo', 'aho-corasick', '1.1.3')|[]|['build']
+    PROPRIETE|('cargo', 'anyhow', '1.0.102')|[]|['build']
+    PROPRIETE|('cargo', 'arrayvec', '0.7.8')|[]|['build']
+    PROPRIETE|('cargo', 'asn1', '0.24.1')|[]|['build']
+    PROPRIETE|('cargo', 'asn1_derive', '0.24.1')|[]|['build']
+    PROPRIETE|('cargo', 'autocfg', '1.3.0')|[]|['build']
+    PROPRIETE|('cargo', 'base64', '0.23.0')|[]|['build']
+  fichiers : 26 de Hermeto retrouvés, 10154 absents, 207 chez nous ; hors comparaison {}
+    FICHIER_ABSENT|cargo/ahash-0.8.12/.cargo-checksum.json
+    FICHIER_ABSENT|cargo/ahash-0.8.12/.cargo_vcs_info.json
+    FICHIER_ABSENT|cargo/ahash-0.8.12/.github/workflows/rust.yml
+    FICHIER_ABSENT|cargo/ahash-0.8.12/Cargo.toml
+    FICHIER_ABSENT|cargo/ahash-0.8.12/Cargo.toml.orig
+    FICHIER_ABSENT|cargo/ahash-0.8.12/FAQ.md
+    FICHIER_ABSENT|cargo/ahash-0.8.12/LICENSE-APACHE
+    FICHIER_ABSENT|cargo/ahash-0.8.12/LICENSE-MIT
+== pip-certbot certbot/certbot@097e8409 14:29:23Z ; Hermeto code 5 en 12 s ; nous en 0 s
+  nos refus : 214
+    pkg:pypi/alabaster@1.0.0 : aucune empreinte dans le verrou
+    pkg:pypi/annotated-types@0.8.0 : aucune empreinte dans le verrou
+    pkg:pypi/anyio@4.16.0 : aucune empreinte dans le verrou
+    pkg:pypi/apacheconfig@0.3.2 : aucune empreinte dans le verrou
+    pkg:pypi/asttokens@3.0.2 : aucune empreinte dans le verrou
+    pkg:pypi/astroid@4.0.4 : aucune empreinte dans le verrou
+  Hermeto : Could not resolve version for package at /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pip-certbot/depot/tmpe0j7dh4z.hermeto-source-copy/tools 2026-11-25 15:29:23,377 ERROR PackageRejected: No distributions found for package pywin32==312 Error: PackageRejected: No distributions found for package pywin32==312   Please check that the package exists and that the name and version are correct.
+== uv-sigstore sigstore/sigstore-python@cee37635 14:30:16Z ; Hermeto code 0 en 8 s ; nous en 44 s
+  OK|sbom|uv-sigstore|identiques 85|absents 0|en plus 1072|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 85 aucune 0|propriétés 0|sans motif 0
+    EN_PLUS|cargo|adler2|2.0.1
+    EN_PLUS|cargo|aes|0.8.4
+    EN_PLUS|cargo|ahash|0.8.12
+    EN_PLUS|cargo|aho-corasick|1.1.3
+    EN_PLUS|cargo|aho-corasick|1.1.4
+    EN_PLUS|cargo|aho-corasick|1.1.5
+    EN_PLUS|cargo|alloca|0.4.0
+    EN_PLUS|cargo|allocator-api2|0.2.21
+  fichiers : 85 de Hermeto retrouvés, 0 absents, 1157 chez nous ; hors comparaison {}
+== uv-docker astral-sh/uv-docker-example@694c26ad 14:30:40Z ; Hermeto code 0 en 2 s ; nous en 20 s
+  nos refus : 3
+    pkg:cargo/salsa@0.23.0?vcs_url=git%2Bhttps://github.com/salsa-rs/salsa.git%4029ab321b45d00daa4315fa2a06f7207759a8c87e : git init : it-msg.sample' to '/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/uv-docker/nous/tmp-git/00f82ab4960dedab/hooks/prepare-commit-msg.sample': File exists
+    pkg:cargo/salsa-macro-rules@0.23.0?vcs_url=git%2Bhttps://github.com/salsa-rs/salsa.git%4029ab321b45d00daa4315fa2a06f7207759a8c87e : git fetch : fatal: unable to get current working directory: No such file or directory
+    pkg:cargo/salsa@0.23.0?vcs_url=git%2Bhttps://github.com/salsa-rs/salsa.git%4029ab321b45d00daa4315fa2a06f7207759a8c87e : git init : /git-core/templates/info/exclude' to '/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/uv-docker/nous/tmp-git/00f82ab4960dedab/info/exclude': File exists
+  OK|sbom|uv-docker|identiques 43|absents 0|en plus 574|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 43 aucune 0|propriétés 0|sans motif 0
+    EN_PLUS|cargo|adler2|2.0.1
+    EN_PLUS|cargo|ahash|0.8.11
+    EN_PLUS|cargo|aho-corasick|1.1.3
+    EN_PLUS|cargo|allocator-api2|0.2.21
+    EN_PLUS|cargo|android_system_properties|0.1.5
+    EN_PLUS|cargo|anes|0.1.6
+    EN_PLUS|cargo|annotate-snippets|0.11.5
+    EN_PLUS|cargo|anstream|0.6.20
+  fichiers : 43 de Hermeto retrouvés, 0 absents, 615 chez nous ; hors comparaison {}
+== cargo-ripgrep BurntSushi/ripgrep@669cb4c7 14:30:45Z ; Hermeto code 0 en 3 s ; nous en 1 s
+  OK|sbom|cargo-ripgrep|identiques 61|absents 0|en plus 0|locaux 3/3|empreintes accord 54 désaccord 0 hermeto seul 0 nous seuls 0 aucune 7|propriétés 0|sans motif 0
+  fichiers : 2936 de Hermeto retrouvés, 0 absents, 54 chez nous ; hors comparaison {'cargo-checksum.json': 54}
+== cargo-fd sharkdp/fd@817a5bef 14:30:53Z ; Hermeto code 0 en 2 s ; nous en 4 s
+  OK|sbom|cargo-fd|identiques 88|absents 0|en plus 0|locaux 1/1|empreintes accord 88 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+  fichiers : 7881 de Hermeto retrouvés, 0 absents, 88 chez nous ; hors comparaison {'cargo-checksum.json': 88}
+== go-oras oras-project/oras@2b622631 14:31:19Z ; Hermeto code 0 en 17 s ; nous en 7 s
+  OK|sbom|go-oras|identiques 27|absents 0|en plus 8|locaux 0/51|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 27 aucune 0|propriétés 0|sans motif 0
+    EN_PLUS|golang|github.com/frankban/quicktest|v1.14.6
+    EN_PLUS|golang|github.com/google/go-cmp|v0.6.0
+    EN_PLUS|golang|github.com/kr/pretty|v0.3.1
+    EN_PLUS|golang|github.com/kr/text|v0.2.0
+    EN_PLUS|golang|github.com/rogpeppe/go-internal|v1.9.0
+    EN_PLUS|golang|github.com/stretchr/testify|v1.12.1
+    EN_PLUS|golang|go.yaml.in/yaml/v3|v3.0.5
+    EN_PLUS|golang|gopkg.in/check.v1|v0.0.0-20161208181325-20d25e280405
+  fichiers : 58 de Hermeto retrouvés, 0 absents, 74 chez nous ; hors comparaison {'list': 26, 'info': 27, 'lock': 1, 'ziphash': 27, 'sumdb': 7}
+== go-yq mikefarah/yq@c6afd2fa 14:31:38Z ; Hermeto code 0 en 14 s ; nous en 3 s
+  OK|sbom|go-yq|identiques 33|absents 0|en plus 8|locaux 0/5|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 33 aucune 0|propriétés 0|sans motif 0
+    EN_PLUS|golang|github.com/alecthomas/assert/v2|v2.11.0
+    EN_PLUS|golang|github.com/davecgh/go-spew|v1.1.1
+    EN_PLUS|golang|github.com/go-test/deep|v1.0.3
+    EN_PLUS|golang|github.com/hexops/gotextdiff|v1.0.3
+    EN_PLUS|golang|github.com/pmezard/go-difflib|v1.0.0
+    EN_PLUS|golang|github.com/stretchr/testify|v1.7.0
+    EN_PLUS|golang|github.com/zclconf/go-cty-debug|v0.0.0-20240509010212-0d6042c53940
+    EN_PLUS|golang|gopkg.in/yaml.v3|v3.0.0-20200313102051-9f266ea9e77c
+  fichiers : 75 de Hermeto retrouvés, 0 absents, 89 chez nous ; hors comparaison {'list': 40, 'info': 33, 'lock': 1, 'ziphash': 33, 'sumdb': 7}
+BILAN|{"cas": 11, "cas KO": 1, "fichiers retrouvés": 13184, "fichiers absents": 10154, "refus": 3, "IDENTIQUE": 2624, "ABSENT": 10, "EN_PLUS": 1662, "DESACCORD": 0, "HERMETO_SEULE": 0, "NOTRE_SEULE": 2294, "ACCORD": 323, "SANS_EMPREINTE": 7, "PROPRIETE": 181, "LOCAL_TROUVE": 10, "LOCAL_ABSENT": 57, "LOCAL_EN_PLUS": 2, "PAQUET_ORPHELIN": 0, "Hermeto refuse": 1, "cas non comparés": 1}

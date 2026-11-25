@@ -1,4 +1,5 @@
-"""Construction hors réseau depuis notre fermeture, sources inchangées, puis fermeture altérée d'un octet (refus attendu).
+"""Construction hors réseau depuis notre fermeture, sources inchangées, puis fermeture altérée (une archive
+valide au contenu changé ; refus attendu).
 
 Chaque commande tourne dans unshare -rnmp, sans réseau (seule la boucle locale), avec HOME et caches vierges. Pour npm et pnpm, un
 petit serveur de fichiers sur la boucle locale sert deps/npm : le verrou n'est pas réécrit. Les sources sont comparées avant et
@@ -7,6 +8,7 @@ après (fichiers suivis : verrous et manifestes) ; un écart est un échec.
 Usage : hors_reseau.py [motif]
 """
 import hashlib
+import io
 import json
 import os
 import pathlib
@@ -14,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import zipfile
 
 import reel as R
 
@@ -106,17 +109,40 @@ CAS = [("npm-setup-node", "", npm, "npm", "npm/*/-/*.tgz", "EINTEGRITY"), ("npm-
        ("pip-sigstore", "install", pip, None, "pip/*.whl", "hash")]
 
 
+def modifier_valide(b, nom):
+    """Archive valide, un fichier changé : le refus doit venir de l'empreinte, pas d'une archive cassée."""
+    s = io.BytesIO()
+    if nom.endswith((".zip", ".whl")):
+        with zipfile.ZipFile(io.BytesIO(b)) as a, zipfile.ZipFile(s, "w", zipfile.ZIP_DEFLATED) as n:
+            change = False
+            for i in a.infolist():
+                c = a.read(i)
+                if not change and c and i.filename.endswith((".go", ".py", ".txt", ".md")):
+                    c, change = c + b"\n", True
+                n.writestr(i.filename, c)
+    else:
+        with tarfile.open(fileobj=io.BytesIO(b), mode="r:gz") as a, tarfile.open(fileobj=s, mode="w:gz") as n:
+            change = False
+            for m in a:
+                c = a.extractfile(m).read() if m.isreg() else None
+                if c and not change and m.name.endswith((".js", ".rs", ".md", ".mjs", ".ts", ".txt", "LICENSE")):
+                    c, change = c + b"\n", True
+                    m.size = len(c)
+                n.addfile(m, io.BytesIO(c) if c is not None else None)
+    assert change, nom
+    return s.getvalue()
+
+
 def alterer(deps, motif):
-    """Copie par liens, une archive réécrite avec un octet changé au milieu : la plus grosse, donc sûrement utile."""
+    """Copie par liens, une archive réécrite, valide, un fichier changé : la plus grosse, donc sûrement utile."""
     d = deps.parent.parent / "altere"
     if d.exists():
         shutil.rmtree(d)
     shutil.copytree(deps, d / "deps", copy_function=os.link)
     f = max((d / "deps").glob(motif), key=lambda p: p.stat().st_size)
-    b = bytearray(f.read_bytes())
-    b[len(b) // 2] ^= 1
+    b = modifier_valide(f.read_bytes(), f.name)
     f.unlink()
-    f.write_bytes(bytes(b))
+    f.write_bytes(b)
     return d / "deps", f.name
 
 

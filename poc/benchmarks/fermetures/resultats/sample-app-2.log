@@ -1,0 +1,12 @@
+2026-11-25T14:34:31Z
+fermeture : 3 fichiers, 0 refus ; SBOM ['pkg:golang/github.com/go-chi/chi/v5@v5.2.3', 'pkg:npm/marked@16.4.1']
+OK|deux fermetures du même commit : identiques, SBOM compris
+OK|un|code 0|{'sample-app': '99ddc97c', 'web/dist/index.html': '4edbd0c5', 'web/dist/marked.umd.js': 'aced5612'}|
+OK|autre/chemin|code 0|{'sample-app': '99ddc97c', 'web/dist/index.html': '4edbd0c5', 'web/dist/marked.umd.js': 'aced5612'}|
+OK|zip Go valide mais modifié|code 1|verifying github.com/go-chi/chi/v5@v5.2.3: checksum mismatch
+OK|go.mod d'un module modifié|code 1|verifying github.com/go-chi/chi/v5@v5.2.3/go.mod: checksum mismatch
+KO|archive npm modifiée|code 253|is run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/essai-archive-npm-modifi-e/cache/_logs/2026-11-25T14_34_49_910Z-debug-0.log
+OK|archive npm retirée|code 1|npm error code E404
+OK|zip Go retiré|code 1|main.go:13:2: github.com/go-chi/chi/v5@v5.2.3: reading file:///home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/alt-absent-go/deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip: no su
+OK|go.sum modifié dans les sources|code 1|verifying github.com/go-chi/chi/v5@v5.2.3: checksum mismatch
+BILAN|8 sur 9

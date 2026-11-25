@@ -4,7 +4,7 @@ Usage : fermer.py <sources> <sortie> '<[{"type": …, "path": …, …}]>' [--co
         fermer.py --proposer <sources> '<[…]>'   (complément à relire, sur la sortie standard)
 
 Règles : https seulement ; hôtes de HOTES seulement, redirections comprises ; rien n'est écrit avant d'avoir été vérifié ; une
-entrée sans empreinte est refusée, sauf si le complément relu (f.json : {purl: {"sha256": hex}}) en donne une. Aucun code du projet
+entrée sans empreinte est refusée, sauf si le complément relu (f.json : {adresse ou purl: {"sha256": hex}}) en donne une. Aucun code du projet
 ni d'une dépendance n'est exécuté ; aucun gestionnaire de paquets n'est lancé. git sert aux dépendances git, sans configuration
 du poste, sans crochet, sans sous-module, en https, à un commit entier vérifié.
 
@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -103,29 +104,39 @@ def verifier(b, hashes):
 
 
 def sur(nom):
-    if not re.fullmatch(r"[A-Za-z0-9@!+._~-][A-Za-z0-9@!+._~/-]*", nom) or ".." in pathlib.PurePosixPath(nom).parts:
+    if not re.fullmatch(r"[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/-]*", nom) or ".." in pathlib.PurePosixPath(nom).parts:
         raise X.Refus(f"nom de fichier non prévu : {nom!r}")
     return nom
+
+
+def cle_complement(e):
+    """Un complément porte sur un fichier : son adresse quand le verrou la donne (un gem a un fichier par plateforme), sinon la PURL."""
+    return e["url"] or X.purl(e)
 
 
 class Fermeture:
     def __init__(self, sortie, complement, roues):
         self.sortie, self.complement, self.roues = pathlib.Path(sortie), complement, roues
-        self.fichiers, self.refus, self.entrees, self.vus = [], [], [], {}
+        self.fichiers, self.refus, self.vus, self.git_faits, self.verrou = [], [], {}, {}, threading.Lock()
 
     def ecrire(self, rel, b, url, preuve, purls=()):
         p = self.sortie / "deps" / sur(rel)
         s = hashlib.sha256(b).hexdigest()
-        if rel in self.vus:
-            if self.vus[rel] != s:
-                raise X.Refus(f"deux contenus pour {rel}")
-            return s
-        self.vus[rel] = s
+        with self.verrou:
+            if rel in self.vus:
+                if self.vus[rel] != s:
+                    raise X.Refus(f"deux contenus pour {rel}")
+                for f in self.fichiers:
+                    if f["chemin"] == rel:
+                        f["purls"] = sorted(set(f["purls"]) | set(purls))
+                return s
+            self.vus[rel] = s
         p.parent.mkdir(parents=True, exist_ok=True)
         t = p.with_name(p.name + ".partiel")
         t.write_bytes(b)
         os.replace(t, p)
-        self.fichiers.append({"chemin": rel, "url": url, "taille": len(b), "sha256": s, "preuve": preuve, "purls": sorted(purls)})
+        with self.verrou:
+            self.fichiers.append({"chemin": rel, "url": url, "taille": len(b), "sha256": s, "preuve": preuve, "purls": sorted(purls)})
         return s
 
     # une méthode par source : renvoie l'entrée complétée (sha256 du fichier, nom réel…), ou lève Refus
@@ -182,6 +193,20 @@ class Fermeture:
     def git(self, e):
         depot = re.sub(r"^ssh://git@|^git@([^:]+):", lambda m: "https://" + (m.group(1) + "/" if m.group(1) else ""), e["depot"])
         controler_url(depot)
+        # plusieurs paquets d'un même dépôt et d'un même commit : un seul rapatriement
+        with self.verrou:
+            v = self.git_faits.setdefault((depot, e["commit"]), threading.Lock())
+        with v:
+            return self._git(e, depot)
+
+    def _git(self, e, depot):
+        nom = re.sub(r"[^A-Za-z0-9._-]", "-", urllib.parse.urlsplit(depot).path.strip("/").removesuffix(".git"))
+        rel = f"git/{nom}-{e['commit']}.tar"
+        if rel in self.vus:
+            for f in self.fichiers:
+                if f["chemin"] == rel:
+                    f["purls"] = sorted(set(f["purls"]) | {X.purl(e)})
+            return {**e, "sha256": self.vus[rel]}
         env = {"PATH": "/usr/bin:/bin", "HOME": str(self.sortie), "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
                "GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "https", "LC_ALL": "C"}
         d = self.sortie / "tmp-git" / hashlib.sha256((depot + e["commit"]).encode()).hexdigest()[:16]
@@ -198,8 +223,7 @@ class Fermeture:
         if git("rev-parse", "FETCH_HEAD").decode().strip() != e["commit"]:
             raise X.Refus(f"git : commit inattendu pour {depot}")
         b = git("archive", "--format=tar", "--prefix=source/", e["commit"])
-        nom = re.sub(r"[^A-Za-z0-9._-]", "-", urllib.parse.urlsplit(depot).path.strip("/").removesuffix(".git"))
-        s = self.ecrire(f"git/{nom}-{e['commit']}.tar", b, depot, ["commit"], [X.purl(e)])
+        s = self.ecrire(rel, b, depot, ["commit"], [X.purl(e)])
         shutil.rmtree(d)
         return {**e, "sha256": s}
 
@@ -210,7 +234,7 @@ class Fermeture:
             return {**e, "sha256": None}
         if not e["hashes"] and not e["commit"]:
             # complément relu, hors du dépôt du projet : il donne l'empreinte que le verrou n'a pas
-            c = self.complement.get(X.purl(e))
+            c = self.complement.get(cle_complement(e))
             if not c:
                 raise X.Refus(e["motif"] or X.SANS_EMPREINTE)
             e = {**e, "hashes": {k: v for a, x in c.items() for k, v in X.hexa(a, x).items()}, "motif": None}
@@ -295,10 +319,14 @@ def locks_dans(p):
 
 
 REGISTRE_DIT = {
-    "gem": lambda e: ("https://rubygems.org/api/v2/rubygems/{nom}/versions/{version}.json".format(**e), lambda d: {"sha256": d["sha"]}),
+    "gem": lambda e: ("https://rubygems.org/api/v2/rubygems/{nom}/versions/{version}.json?platform=".format(**e) + (plateforme_gem(e) or "ruby"), lambda d: {"sha256": d["sha"]}),
     "npm": lambda e: ("https://registry.npmjs.org/{nom}/{version}".format(**e), lambda d: X.sri(d["dist"]["integrity"])),
     "pypi": lambda e: ("https://pypi.org/pypi/{nom}/{version}/json".format(**e), lambda d: {"sha256": next(u["digests"]["sha256"] for u in d["urls"] if u["packagetype"] == "sdist")}),
 }
+
+
+def plateforme_gem(e):
+    return (e["url"] or "").rsplit("/", 1)[-1].removesuffix(".gem").removeprefix(f"{e['nom']}-{e['version']}").removeprefix("-")
 
 
 def proposer(src, paquets):
@@ -313,7 +341,7 @@ def proposer(src, paquets):
             if e["type"] not in REGISTRE_DIT or e["source"] != "registre":
                 raise X.Refus("pas de registre connu pour cette entrée")
             u, lire = REGISTRE_DIT[e["type"]](e)
-            return X.purl(e), lire(X.lire_json(get(u).decode("utf-8")))
+            return cle_complement(e), lire(X.lire_json(get(u).decode("utf-8")))
         except (X.Refus, KeyError, StopIteration) as x:
             refus.append({"purl": X.purl(e), "raison": str(x)})
             return None
