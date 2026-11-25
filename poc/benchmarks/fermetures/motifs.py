@@ -10,6 +10,9 @@ MOTIFS = {
     ("yarn_classic_e2e", "ABSENT", "npm|camelcase|"): "nom réel écrit dans l'archive d'une URL : lu après téléchargement seulement",
 }
 
+# Vrais projets (reel.py) : en plus, non éliminatoires. Go : modules de go.sum que la construction n'utilise pas (essais). uv : crates des
+# Cargo.lock cachés dans les archives source, que Hermeto ne lit que pour pip.
+
 REFUS = {
     "gomod_empty_vendor_passes_vendor_check_in_permissive_mode": "plus strict : Hermeto ne l'accepte qu'en mode permissif ; en mode strict il refuse aussi",
     "gomod_wrong_vendor_passes_vendor_check_in_permissive_mode": "plus strict : Hermeto ne l'accepte qu'en mode permissif ; en mode strict il refuse aussi",

@@ -1,0 +1,5 @@
+== pip-sigstore sigstore/sigstore-python@defa5590 14:39:34Z ; Hermeto code 0 en 6 s ; nous en 13 s
+  OK|sbom|pip-sigstore|identiques 217|absents 0|en plus 1|locaux 0/1|empreintes accord 181 désaccord 0 hermeto seul 0 nous seuls 26 aucune 10|propriétés 0|sans motif 0
+    EN_PLUS|cargo|pydantic-core|2.50.5
+  fichiers : 12034 de Hermeto retrouvés, 0 absents, 207 chez nous ; hors comparaison {'cargo-checksum.json': 181, "Cargo.toml d'un paquet git, réécrit par cargo vendor": 1}
+BILAN|{"cas": 1, "cas KO": 0, "fichiers retrouvés": 12034, "fichiers absents": 0, "refus": 0, "IDENTIQUE": 217, "ABSENT": 0, "EN_PLUS": 1, "DESACCORD": 0, "HERMETO_SEULE": 0, "NOTRE_SEULE": 26, "ACCORD": 181, "SANS_EMPREINTE": 10, "PROPRIETE": 0, "LOCAL_TROUVE": 0, "LOCAL_ABSENT": 1, "LOCAL_EN_PLUS": 0, "PAQUET_ORPHELIN": 0}

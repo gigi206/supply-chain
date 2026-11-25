@@ -71,7 +71,7 @@ def npm(src, deps, tmp, outil):
     return lancer(src, f"{PY} -I {tmp}/serveur.py {deps}/npm 4873 & sleep 1; {commande}; find node_modules -name package.json | wc -l",
                   {"PATH": f"{NODE}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "npm_config_cache": str(tmp / "cache"), "npm_config_update_notifier": "false",
                    "XDG_DATA_HOME": str(tmp / "data"), "XDG_CACHE_HOME": str(tmp / "xcache"), "XDG_STATE_HOME": str(tmp / "etat"), "npm_config_fetch_retries": "0",
-                   "npm_config_manage_package_manager_versions": "false", "pnpm_config_manage_package_manager_versions": "false", "CI": "1"})
+                   "npm_config_manage_package_manager_versions": "false", "pnpm_config_pm_on_fail": "ignore", "npm_config_pm_on_fail": "ignore", "CI": "1"})
 
 
 def go(src, deps, tmp, version):

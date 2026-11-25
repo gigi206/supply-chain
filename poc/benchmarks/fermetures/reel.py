@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tarfile
 import time
+import tomllib
 
 import comparer as C
 import fermer as F
@@ -123,13 +124,31 @@ def crates(d):
     return r
 
 
+def contenus_git(d):
+    """{nom du paquet de Cargo.toml: {chemin dans le paquet: sha256}} de nos archives git."""
+    r = {}
+    for f in sorted((d / "deps/git").glob("*.tar")):
+        with tarfile.open(f) as t:
+            fs = {m.name: t.extractfile(m).read() for m in t if m.isreg()}
+        for n, b in fs.items():
+            if n.endswith("/Cargo.toml"):
+                try:
+                    paquet = tomllib.loads(b.decode()).get("package") or {}
+                except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+                    continue
+                if paquet.get("name"):
+                    pre = n[:-len("Cargo.toml")]
+                    r[paquet["name"]] = {x[len(pre):]: hashlib.sha256(c).hexdigest() for x, c in fs.items() if x.startswith(pre)}
+    return r
+
+
 def fichiers(nom, h, nous, paquets):
     """Archives de Hermeto absentes chez nous, par nature ; nombre de retrouvées ; chez nous seuls."""
     la = {f["sha256"] for f in json.loads((nous / "fermeture.json").read_text())["fichiers"]}
     abs_, trouve, ignore = [], 0, collections.Counter()
     genres = {p["type"] for p in paquets}
     if (h / "deps/cargo").is_dir():
-        c = crates(nous)
+        c, g = crates(nous), contenus_git(nous)
         for f in sorted((h / "deps/cargo").rglob("*")):
             if not f.is_file():
                 continue
@@ -138,8 +157,12 @@ def fichiers(nom, h, nous, paquets):
                 ignore["cargo-checksum.json"] += 1
                 continue
             k = (rel.parts[0], "/".join(rel.parts[1:]))
-            if c.get(k) == hashlib.sha256(f.read_bytes()).hexdigest():
+            s = hashlib.sha256(f.read_bytes()).hexdigest()
+            paquet = next((x for x in g if rel.parts[0].startswith(x + "-") and rel.parts[0][len(x) + 1:len(x) + 2].isdigit()), None)
+            if c.get(k) == s or (paquet and g[paquet].get(k[1]) == s):
                 trouve += 1
+            elif paquet and k[1] == "Cargo.toml":
+                ignore["Cargo.toml d'un paquet git, réécrit par cargo vendor"] += 1
             else:
                 abs_.append("/".join(k))
     for s, chemins in contenus(h / "deps").items():

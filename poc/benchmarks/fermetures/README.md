@@ -186,3 +186,25 @@ B1 **tenue** (les 5 de conan vérifiés un à un dans `overrides`), B2 **tenue**
 **Complément** ([`complement.py`](complement.py), [passage retenu](resultats/complement-2.log)) : 54 fichiers de gems refusés sans complément ; 54 empreintes relevées sur rubygems.org ; 0 refus avec ; une empreinte faussée, un seul refus. H5 **tenue au deuxième passage** : [au premier](resultats/complement-1.log), la clé était la PURL, alors qu'un gem a un fichier par plateforme (10 refus à tort). La clé est maintenant l'adresse du fichier. Ce complément est une **confiance au premier relevé** : il doit être relu et rangé hors du dépôt du projet.
 
 **Essais du téléchargeur** ([`essai_fermer.py`](essai_fermer.py), [journal](resultats/essai-fermer-1.log)) : 26 sans réseau (adresses et redirections hors liste, http, empreintes fausses, faibles, absentes, doubles ; noms et chemins hostiles ; verrous hostiles ou pas à jour). Un défaut trouvé et corrigé : un nom de fichier commençant par `-`.
+
+## Vrais projets face à Hermeto, résultats (25/11/2026, 14:23 à 14:40 UTC)
+
+[Premier passage](resultats/reel-1.log), [deuxième](resultats/reel-2.log) après quatre corrections (crates internes d'un sdist, propriété `build` retirée des crates, un seul rapatriement par dépôt git et commit, fichiers cargo comparés aussi sous pip), [pip-sigstore seul](resultats/reel-pip-1.log) après une correction du banc (paquets Rust pris par dépôt git). 12 projets, 11 comparés.
+
+| | Deuxième passage |
+|---|---|
+| Dépendances identiques à Hermeto | **2634** ; 0 `ABSENT`, 0 `DESACCORD`, 0 `HERMETO_SEULE` |
+| Empreintes : en accord / chez nous seuls | 323 / **2294** |
+| Fichiers de Hermeto retrouvés chez nous, même contenu | **tous** (25 178, plus 15 d'un paquet git comparés au passage suivant) ; un `Cargo.toml` réécrit par `cargo vendor` mis à part |
+| `EN_PLUS` | 1853 crates cachées dans des sdists pris par uv (Hermeto ne les lit que pour pip), 16 modules Go d'essais, 1 crate interne |
+| `pip-certbot` | Hermeto refuse (`pywin32` sans archive source) ; nous aussi (214 sans empreinte) |
+
+**Verrous inédits, deuxième passage** ([journal](resultats/inedits-2.log)) : Traefik (yarn 4, verrou version 10), 661 paquets, 0 écart avec l'extraction indépendante. **Syft en manque 31.** 45 paquets n'ont pas de checksum (paquets à `conditions`) : ce sont les 45 relevés en F1 de la 03 ; ils demandent un complément.
+
+| Prédiction | Verdict |
+|---|---|
+| R1 SBOM | **Tenue au deuxième passage** (au premier : 10 crates internes d'un sdist) ; le `REFUS` attendu est venu de Traefik |
+| R2 fichiers | **Tenue** |
+| R3 | **Tenue** |
+| R4 durée | **Non tenue** : npm à égalité, Go plus rapide, pnpm et uv plus lents (55 s contre 42, 40 s contre 22) |
+| R5 | **Tenue** (Traefik lu au deuxième passage) |
