@@ -7,6 +7,8 @@ Usage : lecteurs.py [motif]
 """
 import collections
 import json
+import os
+import shutil
 import sys
 
 import comparer as C
@@ -17,6 +19,7 @@ import verrous
 from verrous import commun as X
 from verrous import yaml_strict
 
+ARBRES = S.CACHE / "arbre" / str(os.getpid())
 OPT = ("requirements_files", "requirements_build_files", "workspaces")
 
 
@@ -41,7 +44,7 @@ if __name__ == "__main__":
     for fam, nom, d, p, bom in corpus.scenarios():
         if fam == "rpm" or motif not in nom:
             continue
-        src = corpus.arbre(d, S.CACHE / "arbre" / nom)
+        src = corpus.arbre(d, ARBRES / nom)
         try:
             es = X.fusion(lire(src, p))
             refus = None
@@ -73,3 +76,4 @@ if __name__ == "__main__":
         for k in r:
             tot[k] += len(r[k])
     print("BILAN|" + json.dumps(tot, ensure_ascii=False))
+    shutil.rmtree(ARBRES, ignore_errors=True)

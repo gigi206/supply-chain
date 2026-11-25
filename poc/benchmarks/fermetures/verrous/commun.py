@@ -2,6 +2,7 @@
 
 Entrée (dict) : type (de PURL), nom, version (ou None), source, url, hashes {alg: hex}, commit, depot, props, motif.
   source : registre | git | url | local | fichier (fichier : archive posée dans le dépôt du projet)
+  forme  : ce que l'empreinte du verrou mesure, quand ce n'est pas le fichier téléchargé (YARN_ZIP : l'archive convertie par yarn)
   motif  : pourquoi l'entrée ne peut pas être téléchargée telle quelle (empreinte absente, par exemple). Une entrée avec un
            motif est dans le SBOM, mais la fermeture la refuse tant qu'un complément relu ne lui donne pas d'empreinte.
 Un verrou mal formé ou d'une forme non prévue lève Refus : on ne devine pas.
@@ -14,6 +15,7 @@ import re
 from urllib.parse import quote
 
 SANS_EMPREINTE = "aucune empreinte dans le verrou"
+YARN_ZIP = "zip de yarn"
 EMBARQUE = "embarqué dans l'archive de son parent"
 
 
@@ -21,7 +23,7 @@ class Refus(ValueError):
     pass
 
 
-def entree(type_, nom, version, source, url=None, hashes=None, commit=None, depot=None, props=(), motif=None):
+def entree(type_, nom, version, source, url=None, hashes=None, commit=None, depot=None, props=(), motif=None, forme=None):
     if not nom or (version is not None and not isinstance(version, str)):
         raise Refus(f"entrée sans nom ou de version illisible : {type_} {nom!r} {version!r}")
     if commit is not None and not re.fullmatch(r"[0-9a-f]{40}", commit):
@@ -32,7 +34,7 @@ def entree(type_, nom, version, source, url=None, hashes=None, commit=None, depo
     if motif is None and source == "git" and not commit:
         motif = "dépendance git sans commit"
     return {"type": type_, "nom": nom, "version": version, "source": source, "url": url, "hashes": hashes, "commit": commit,
-            "depot": depot, "props": sorted(set(props)), "motif": motif}
+            "depot": depot, "props": sorted(set(props)), "motif": motif, "forme": forme}
 
 
 TAILLES = {"md5": 32, "sha1": 40, "sha256": 64, "sha384": 96, "sha512": 128}

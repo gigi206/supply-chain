@@ -156,7 +156,17 @@ class Fermeture:
         return {**e, "sha256": self.ecrire(rel, b, url, ok, [X.purl(e)])}
 
     def yarn(self, e):
-        raise X.Refus("yarn 2+ : l'empreinte est celle de l'archive convertie par yarn, à vérifier par yarn (étape non faite)")
+        """yarn 2+ : le verrou donne l'empreinte de l'archive zip que yarn fabrique. Le .tgz est contrôlé ici par l'empreinte que publie le
+        registre (confiance au relevé), et à la construction par yarn lui-même (preuve « différée »). Sans checksum dans le verrou
+        (paquets à conditions), rien ne le contrôlerait ensuite : il faut un complément."""
+        if e["source"] != "registre" or e["url"]:
+            raise X.Refus("yarn 2+ : archive par URL, l'empreinte du verrou est celle du zip de yarn")
+        d = X.lire_json(get(f"https://registry.npmjs.org/{e['nom']}/{e['version']}").decode("utf-8"))
+        base = e["nom"].rsplit("/", 1)[-1]
+        url = f"https://registry.npmjs.org/{e['nom']}/-/{base}-{e['version']}.tgz"
+        b = get(url)
+        ok = verifier(b, X.sri(d["dist"]["integrity"]))
+        return {**e, "hashes": {}, "sha256": self.ecrire(f"npm/{e['nom']}/-/{base}-{e['version']}.tgz", b, url, ok + ["registre", "différée : checksum de yarn.lock"], [X.purl(e)])}
 
     def pypi(self, e):
         if e["source"] in ("url",) or (e["url"] or "").startswith("https://files.pythonhosted.org/"):
@@ -237,9 +247,11 @@ class Fermeture:
             c = self.complement.get(cle_complement(e))
             if not c:
                 raise X.Refus(e["motif"] or X.SANS_EMPREINTE)
-            e = {**e, "hashes": {k: v for a, x in c.items() for k, v in X.hexa(a, x).items()}, "motif": None}
+            e = {**e, "hashes": {k: v for a, x in c.items() for k, v in X.hexa(a, x).items()}, "motif": None, "forme": None}
         if e["source"] == "git":
             return self.git(e)
+        if e["forme"] == X.YARN_ZIP:
+            return self.yarn(e)
         return getattr(self, e["type"])(e)
 
     def lancer(self, es):

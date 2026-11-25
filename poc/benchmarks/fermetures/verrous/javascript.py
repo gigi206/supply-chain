@@ -304,20 +304,20 @@ def yarn2(racine, sous=".", options=None):
                 r.append(_local(base, p) or X.entree("npm", nom, ver, "local", url=p.as_posix()))
             else:
                 n, v = X.nom_archive(f) if f.is_file() else (None, None)
-                r.append(X.entree("npm", n or nom, v or ver, "fichier", url=p.as_posix(), hashes=_yarn_checksum(c), props=props))
+                r.append(X.entree("npm", n or nom, v or ver, "fichier", url=p.as_posix(), hashes=_yarn_checksum(c), props=props, forme=X.YARN_ZIP))
         elif genre == "npm":
             v, _, reste = ref[4:].partition("::")
             if v != ver or (reste and not reste.startswith("__archiveUrl=")):
                 raise X.Refus(f"yarn.lock : résolution non prévue {res!r}")
             motif = None if c.get("checksum") else ("sans empreinte, paquet à conditions" if c.get("conditions") else None)
-            r.append(X.entree("npm", _nom(nom), ver, "registre", url=unquote(reste[13:]) or None, hashes=_yarn_checksum(c), props=props, motif=motif))
+            r.append(X.entree("npm", _nom(nom), ver, "registre", url=unquote(reste[13:]) or None, hashes=_yarn_checksum(c), props=props, motif=motif, forme=X.YARN_ZIP))
         elif genre in ("https", "http", "git", "git+ssh", "git+https", "ssh") or ref.startswith("git@"):
             m = re.search(r"#(?:.*&)?commit=([0-9a-f]{40})", ref)
             if m:
                 r.append(X.entree("npm", nom, ver, "git", commit=m.group(1), depot=ref.partition("#")[0], props=props))
             else:
                 source, url, com = _url(ref)
-                r.append(X.entree("npm", nom, ver, source, url=url, commit=com, hashes=_yarn_checksum(c), props=props))
+                r.append(X.entree("npm", nom, ver, source, url=url, commit=com, hashes=_yarn_checksum(c), props=props, forme=X.YARN_ZIP))
         else:
             raise X.Refus(f"yarn.lock : protocole non prévu {res!r}")
     return r

@@ -28,14 +28,15 @@ TYPES = {"gomod": "go-module-file-cataloger", "npm": "javascript-lock-cataloger"
          "x-maven": "java-pom-cataloger", "generic": None}
 
 
-SYFT = subprocess.run(["mise", "which", "syft"], capture_output=True, text=True, check=True).stdout.strip()
+def chemin_syft():
+    return subprocess.run(["mise", "which", "syft"], capture_output=True, text=True, check=True, cwd=pathlib.Path(__file__).resolve().parent).stdout.strip()
 
 
 DEV = {}
 
 
 def syft(dossier, catalogueurs=None):
-    cmd = ["/usr/bin/unshare", "-rn", SYFT, "scan", f"dir:{dossier}", "-o", "syft-json", "-q"]
+    cmd = ["/usr/bin/unshare", "-rn", chemin_syft(), "scan", f"dir:{dossier}", "-o", "syft-json", "-q"]
     if catalogueurs:
         cmd += ["--override-default-catalogers", ",".join(catalogueurs)]
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=300,
