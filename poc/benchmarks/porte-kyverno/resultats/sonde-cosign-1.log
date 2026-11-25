@@ -1,0 +1,36 @@
+# 2026-11-25T03:20:50Z v3.1.4
+K1 sans --type (6 attestations : v1 ×3, v0.2, autre, v1.1)|code 1|rendus []|Error: none of the attestations matched the predicate type: custom, found: https://slsa.dev/provenance/v1,https://slsa.dev/provenance/v1,https://slsa.dev/provenance/v1,https://slsa.dev/provenance/v0.2,https://x.example/y,https://s
+K2 slsaprovenance1|code 0|rendus ['1', '2', '3']|
+K1 --type slsaprovenance02|code 0|rendus ['4']|
+K1 --type slsaprovenance|code 0|rendus ['4']|
+K1 --type https://slsa.dev/provenance/v1|code 0|rendus ['1', '2', '3']|
+K1 --type https://slsa.dev/provenance/v0.2|code 0|rendus ['4']|
+K1 --type https://x.example/y|code 0|rendus ['5']|
+K1 --type custom|code 1|rendus []|Error: none of the attestations matched the predicate type: custom, found: https://slsa.dev/provenance/v1,https://slsa.dev/provenance/v1,https://slsa.dev/provenance/v1,https://slsa.dev/provenance/v0.2,https://x.example/y,https://s
+K3 autre clé 1, altérée 2, bonne 3, deux signatures 4 et 5, payloadType json 6|code 0|rendus ['3', '4', '5']|
+K3 autre clé seule|code 1|rendus []|Error: no matching attestations: accepted signatures do not match threshold, Found: 0, Expected 1
+K4 octets|code 0|rendus ['1']|
+K4 contenu rendu égal aux octets signés : True ; clés de la ligne : ['payload', 'payloadType', 'signatures'] ; signature rendue : True
+K5 autre nom 1, autre digest 2, deux sujets 3, aucun sujet 4, sha512 5|code 0|rendus ['1', '3']|
+K3 couche non JSON à côté d'une bonne|code 0|rendus ['1']|
+K3 énoncé non JSON à côté d'une bonne|code 0|rendus ['1']|
+K3 énoncé liste à côté d'une bonne|code 0|rendus ['1']|
+K3 sans signatures à côté d'une bonne|code 0|rendus ['1']|
+K3 couche vide à côté d'une bonne|code 0|rendus ['1']|
+K3 couche d'un autre type (1) à côté d'une bonne (2)|code 1|rendus []|Error: no matching attestations: signature layer sha256:a82d1c2989495d9ca045a5a349eb69cc5c42a41a49e1de548b8fac607b32305f is missing "dev.cosignproject.cosign/signature" annotation
+K6 .att seul|code 0|rendus ['att']|
+K6 .att et bundle d'une autre clé|code 1|rendus []|Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+K6 bis .att, bundle d'une autre clé et bundle de Chains|code 0|rendus ['bundle-chains']|
+signature d'image, .sig seul : 0
+K6 bis .att récent et bundle de Chains|code 0|rendus ['bundle-ancien']|
+signature d'image, .sig et bundle d'attestation : 0 
+K6 .att v1 et bundle de Chains d'un autre type, --type v1|code 1|rendus []|Error: none of the attestations matched the predicate type: slsaprovenance1, found: https://x.example/y
+K8 aucune attestation|code 1|rendus []|Error: no matching attestations:
+K8 attestation d'un autre type seulement|code 1|rendus []|Error: none of the attestations matched the predicate type: slsaprovenance1, found: https://slsa.dev/provenance/v0.2
+K8 image absente|code 1|rendus []|Error: no matching attestations:
+K8 image absente, .att présent|code 0|rendus ['1']|
+K8 registre injoignable|code 1|Error: Get "https://sc-stockage.poc.test:5001/v2/": dial tcp 127.0.0.1:5001: connect: connection refused
+K8 nom inconnu|code 1|Error: Get "https://inconnu.example:5000/v2/": dial tcp: lookup inconnu.example on 127.0.0.53:53: read udp 127.0.0.1:42196->127.0.0.53:53: read: connection refused
+signature d'image pour un autre nom de dépôt : 0  [[{"critical": {"identity": {"docker-reference": "autre.example/depot"}, "image": {"docker-manifest-digest": "sha256:53dbf3dfc474a6c75e486b0bb98813a1a761aae02eaaa8737dbd1942450c2a9b"}, "type": "cosign
+signature d'image d'une autre clé : 12 Error: no matching signatures: invalid signature when validating ASN.1 encoded signature
+signature d'image, autre clé et bonne : 0 1 rendue(s)

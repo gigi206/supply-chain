@@ -280,3 +280,25 @@ La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est p
 - **K8** : aucune attestation, ou registre injoignable : code non nul, et l'un se distingue de l'autre. Confiance moyenne.
 - **K9** : dans la sortie d'`ec`, les signatures des attestations servent au contrôle d'horodatage ; celle de cosign les porte aussi (`signatures[].sig`). Confiance haute.
 
+### Sonde de cosign, résultats (25/11/2026, 03:20 UTC, [journal](resultats/sonde-cosign-1.log) ; trois départs manqués du banc, certificat d'essai)
+
+| Prédiction | Verdict |
+|---|---|
+| K1 | Tenue : sans `--type`, code 1 ; un appel par type. Le message d'erreur **liste les types de toutes les attestations vérifiées** |
+| K2 | Tenue : 3 sur 3 |
+| K3 | Tenue : autre clé, contenu altéré, `payloadType` étranger, couche illisible sont **tus**, code 0. Une couche sans l'annotation de signature fait tout échouer (fermé) |
+| K4 | Tenue : octets identiques, sans espace ni nombre retouché |
+| K5 | Tenue : le nom n'est pas comparé ; sans sujet au bon digest, l'énoncé est tu |
+| K6 | Connu (brique 10), revu : un bundle d'une autre clé cache les `.att`, refus |
+| **K6 bis** | **Tenue pour cosign** : avec un bundle signé par la clé de Chains, seul ce bundle est rendu, le `.att` plus récent est **caché**, et `cosign verify` accepte l'image. Reste à mesurer chez `ec`, et sans `.sig` du tout |
+| K7 | Tenue : espace réseau vide |
+| K8 | Tenue : code 1 partout ; « aucune attestation » et « image absente » ont le même message, registre injoignable et nom inconnu en ont un autre. cosign accepte les attestations d'une image **absente** du registre |
+| K9 | Tenue : `signatures` (clé, signature) dans chaque ligne |
+
+**Ce que l'enveloppe en fait (conception, avant de l'écrire)** :
+
+1. **Types** : un premier appel avec un type qui n'existe pas donne la liste des types vérifiés ; un appel par type ; le compte doit tomber juste, sinon panne. Conforma tient compte d'un énoncé de type inconnu qui porte un `buildType` Tekton (cas `selection_buildType_v02_autre_predicat`) : n'en lire que deux serait plus permissif que lui.
+2. **Bundles** : tout referrer au format bundle sur l'image ou une fermeture est une **panne** (le mélange cache des attestations). Aujourd'hui aucun en service sur `builds/sample-app` (les bundles horodatés, la VSA et le scan ont leur dépôt).
+3. **Signature d'image** : `critical.type` exigé, pour qu'une attestation ne passe pas pour une signature.
+4. **Verdict** : signatures de chaque enveloppe jugée, écrites comme dans la sortie d'`ec`, pour que `horodatage.sh` les lise sans changer ; sha256 des politiques, des réglages et du CLI ; motif de chaque exclusion.
+

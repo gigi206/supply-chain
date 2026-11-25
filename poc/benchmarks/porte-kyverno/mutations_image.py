@@ -1,7 +1,7 @@
 """Mutations des règles d'image : chaque garde retirée doit changer le verdict d'au moins un cas, par rapport aux règles non modifiées (dont
 les verdicts sont figés par la parité). Seules les politiques dont le texte change sont rejouées. Témoin : sans mutation, aucun changement.
 Local. Usage : unshare -rn /usr/bin/python3 -I mutations_image.py <cache> [journal dont seules les survivantes sont rejouées]"""
-import concurrent.futures, importlib.util, json, pathlib, shutil, subprocess, sys
+import concurrent.futures, importlib.util, json, pathlib, re, shutil, subprocess, sys
 
 ICI, C, V = pathlib.Path(__file__).resolve().parent, pathlib.Path(sys.argv[1]), "1.20.0"
 M = C / "travail-mutations-image"
@@ -77,6 +77,19 @@ def une(politiques, f):
         return {"illisible": ("?", "")}
 
 
+def changees(a, b):
+    """Variables (et autres textes) qui diffèrent entre deux versions d'une politique."""
+    def v(t):
+        l = re.split(r"^    - name: (\w+)\n", t, flags=re.M)
+        return {"": l[0], **dict(zip(l[1::2], l[2::2]))}
+    x, y = v(a), v(b)
+    return {n for n in {*x, *y} if x.get(n) != y.get(n)}
+
+
+# Le terme d'image.forme dit laquelle de ces variables refuse : si elle ne change sur aucun cas, les règles qui les lisent ne changent pas.
+VUES_PAR_LA_FORME = {"formeE", "formeC", "ok"}
+
+
 def generer(d, sortie):
     subprocess.run(["/usr/bin/python3", "-I", str(d / "generer.py"), "regles_image", str(sortie)], check=True, capture_output=True, text=True)
     return {f.name: f.read_text() for f in sortie.glob("*.yaml")}
@@ -140,7 +153,7 @@ def main():
                 print(f"NULLE ne génère pas : {a[:90]!r} {x.stderr[-120:]!r}", flush=True)
                 nulles += 1
                 continue
-            ch = [f for f in base if p.get(f) != base[f]]
+            ch = [f for f in base if p.get(f) != base[f] and (f == "image-forme.yaml" or changees(base[f], p.get(f, "")) - VUES_PAR_LA_FORME)]
             if not ch:
                 print(f"NULLE sans effet sur les politiques : {a[:110]!r}", flush=True)
                 nulles += 1
@@ -148,7 +161,8 @@ def main():
             l = []
             if "image-forme.yaml" in ch:
                 l += [(ecrits, ["image-forme.yaml"]), (abimes, ["image-forme.yaml"])]
-            l += [(ecrits, ch)] + [(ferm, ["porte-fermeture-plateforme.yaml"])] * ("porte-fermeture-plateforme.yaml" in ch)
+            reste = [f for f in ch if f != "image-forme.yaml"]
+            l += [(ecrits, reste)] * bool(reste) + [(ferm, ["porte-fermeture-plateforme.yaml"])] * ("porte-fermeture-plateforme.yaml" in ch)
             n = None
             for noms, f in l:
                 x = differe(list(noms), [str(M / "mut" / y) for y in f])
