@@ -472,3 +472,5 @@ Les 449, 586 et 513 cas face au vrai `ec` ont été mesurés sur `6b716aa0` et `
 **Réserve sur le scan** : `-scan` lit le fichier de `scan-verifier.sh`, donc hérite du silence de cosign (M6) ; l'image le ferme (`--check-claims=false`), le scan non. C'est une parité avec Conforma, pas un durcissement. Faire collecter le scan par l'enveloppe le corrigerait sans toucher à la 07a : question au propriétaire, rien n'est construit.
 
 **Reste pour un vrai pod** : image poussée dans Zot, résolution de noms et politique réseau, plafonds de mémoire ; ConfigMap de 502 Kio par `create` ou `--server-side` (un `kubectl apply` côté client recopie le contenu dans une annotation bornée à 256 Kio) ; `juger()` de `politique.sh` lit la forme JSON d'`ec` (`.components[].violations`), à adapter dans un fichier partagé.
+
+**I18 tenue** (passage [13](resultats/mutations-13.log), départ 11:41:43 UTC ; [12](resultats/mutations-12.log) : 4 mutations ne compilaient pas, réécrites) : **211 vues sur 216**, aucune nouvelle survivante ; les 5 sont les équivalentes déjà connues.
