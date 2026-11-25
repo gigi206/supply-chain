@@ -101,6 +101,10 @@ class Base(unittest.TestCase):
         shutil.rmtree(out, ignore_errors=True)
         with reseau(pages) as vus:
             f, faits, b = F.fermer(src, out, paquets or [{"type": "npm", "path": "."}], **k)
+        # le projet lui-même est dans le SBOM, marqué « interne », sans empreinte
+        internes = [c for c in b["components"] if {"name": "supply-chain:interne", "value": "true"} in c.get("properties", [])]
+        self.assertTrue(internes and all("hashes" not in c for c in internes))
+        b["components"] = [c for c in b["components"] if c not in internes]
         return f, faits, b, vus, out
 
 

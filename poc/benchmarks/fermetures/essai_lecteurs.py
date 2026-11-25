@@ -79,7 +79,7 @@ POETRY = f'[[package]]\nname = "x"\nversion = "1.0"\nfiles = [{{file = "x.tar.gz
 GRADLE = f'<?xml version="1.0"?>\n<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"><components><component group="g" name="n" version="1"><artifact name="n-1.jar"><sha256 value="{H64}"/></artifact></component></components></verification-metadata>\n'
 NUGET = {"version": 1, "dependencies": {"net8.0": {"X": {"type": "Direct", "resolved": "1.0.0", "contentHash": "A" * 86 + "=="}}}}
 
-JUSTES = [("npm", npm(n())), ("yarn", y1()), ("yarn", y2()), ("pnpm", p9()), ("pip", {"requirements.txt": f"x==1.0 --hash=sha256:{H64}\n"}), ("uv", {"uv.lock": UV}), ("bundler", {"Gemfile": "", "Gemfile.lock": GEM}),
+JUSTES = [("npm", npm(n())), ("yarn", y1()), ("yarn", y2()), ("pnpm", p9()), ("pnpm", {**p9(P9.replace("importers:", "catalogs:\n  default:\n    x:\n      specifier: ^1.0.0\n      version: 1.0.0\n\nimporters:", 1)), "pnpm-workspace.yaml": "catalog:\n  x: ^1.0.0 # suivi\n"}), ("pip", {"requirements.txt": f"x==1.0 --hash=sha256:{H64}\n"}), ("uv", {"uv.lock": UV}), ("bundler", {"Gemfile": "", "Gemfile.lock": GEM}),
           ("cargo", {"Cargo.lock": CARGO}), ("gomod", {"go.mod": GOMOD, "go.sum": GOSUM}), ("maven", mvn()), ("generic", art()), ("composer", comp()), ("conan", {"conan.lock": J(CONAN)}),
           ("meson", {"subprojects/x.wrap": f"[wrap-file]\nsource_url = https://github.com/x.tar.gz\nsource_filename = x.tar.gz\nsource_hash = {H64}\n"}), ("poetry", {"poetry.lock": POETRY}),
           ("pipfile", {"Pipfile.lock": J({"_meta": {"pipfile-spec": 6}, "default": {"x": {"version": "==1.0", "hashes": [f"sha256:{H64}"]}}})}), ("gradle", {"gradle/verification-metadata.xml": GRADLE}),
@@ -132,6 +132,7 @@ FAUTES = [
     ("pnpm", p9(P9.replace("{integrity:", "{inconnu: x, integrity:")), {}, "résolution non prévue"),
     ("pnpm", p9(P9.replace("{integrity:", "{type: binary, integrity:")), {}, "résolution non prévue"),
     ("pnpm", p9(P9.replace("  x@1.0.0:\n    res", "  x@latest:\n    res")), {}, "version 'latest'"),
+    ("pnpm", {**p9(P9.replace("importers:", "catalogs:\n  default:\n    x:\n      specifier: ^1.0.0\n      version: 1.0.0\n\nimporters:", 1)), "pnpm-workspace.yaml": "catalog:\n  x: ^2.0.0\n"}, {}, "catalogue default, x"),
     # Python
     ("pip", {"requirements.txt": "x==1.0 \\"}, {}, "continuation"),
     ("pip", {"requirements.txt": f"git+https://github.com/a/b@{H40}\n"}, {}, "git sans nom"),
@@ -302,6 +303,7 @@ class Cas(unittest.TestCase):
                 (src / f).write_text(c)
             F.get = lambda u, a=None, i=integrity: b if u.endswith(".tgz") else J({"dist": {"integrity": i}}).encode()
             f, faits, bom = F.fermer(src, self.d / f"s{k}", [{"type": "yarn", "path": "."}])
+            bom["components"] = [c for c in bom["components"] if c["name"] != "p"]
             if refus:
                 self.assertIn(refus, f.refus[0]["raison"])
                 self.assertEqual(bom["components"], [])
@@ -348,6 +350,22 @@ class Cas(unittest.TestCase):
         f = F.Fermeture(self.d / "s2", {}, False)
         with self.assertRaisesRegex(X.Refus, "commit inattendu"):
             f._git(bon, "https://github.com/a/b.git")
+
+    def test_sbom_un_composant_par_fichier(self):
+        # un gem par plateforme, une archive Python par fichier, un paquet interne au nom d'un paquet public : jamais confondus
+        es = [X.entree("gem", "x", "1.0", "registre", url="https://rubygems.org/downloads/x-1.0.gem", hashes={"sha256": H64}),
+              X.entree("gem", "x", "1.0", "registre", url="https://rubygems.org/downloads/x-1.0-x86_64-linux.gem", hashes={"sha256": "c" * 64}),
+              X.entree("pypi", "y", "1.0", "registre", url="https://files.pythonhosted.org/y-1.0.tar.gz", hashes={"sha256": H64}),
+              X.entree("pypi", "y", "1.0", "registre", url="https://files.pythonhosted.org/y-1.0-py3-none-any.whl", hashes={"sha256": "c" * 64}),
+              X.entree("npm", "z", "1.0.0", "registre", url="https://registry.npmjs.org/z/-/z-1.0.0.tgz", hashes={"sha512": "d" * 128}),
+              X.entree("npm", "z", "1.0.0", "local", url="packages/z")]
+        b = F.sbom(es, "p")
+        self.assertEqual(len(b["components"]), 6)
+        self.assertEqual(len({c["purl"] for c in b["components"]}), 6)
+        for c in b["components"]:
+            self.assertLessEqual(len(c.get("hashes", [])), 1)
+        self.assertEqual([c["purl"] for c in b["components"] if {"name": "supply-chain:interne", "value": "true"} in c.get("properties", [])], ["pkg:npm/z@1.0.0?file_name=z"])
+        self.assertIn("pkg:gem/x@1.0?platform=x86_64-linux", [c["purl"] for c in b["components"]])
 
     def test_proposer_sans_registre(self):
         src = self.d / "src"

@@ -318,7 +318,8 @@ def crates_cachees(ferm, es):
             p = ferm.sortie / "deps" / f["chemin"]
             for lock in locks_dans(p):
                 # les crates internes sont dans l'archive elle-même : dans le SBOM, sans téléchargement
-                r += [{**c, "source": "registre", "motif": X.EMBARQUE} if c["source"] == "local" else c for c in verrous.autres.cargo_texte(lock)]
+                note = {"note": f"crate du Cargo.lock de {p.name}"}
+                r += [{**c, "source": "registre", "motif": X.EMBARQUE, **note} if c["source"] == "local" else {**c, **note} for c in verrous.autres.cargo_texte(lock)]
     return X.fusion(r)
 
 
@@ -356,7 +357,7 @@ def proposer(src, paquets):
 
     def une(e):
         try:
-            if e["type"] not in REGISTRE_DIT or e["source"] != "registre":
+            if e["type"] not in REGISTRE_DIT or e["source"] != "registre" or (e["type"] == "npm" and e["url"]):
                 raise X.Refus("pas de registre connu pour cette entrée")
             u, lire = REGISTRE_DIT[e["type"]](e)
             return cle_complement(e), lire(X.lire_json(get(u).decode("utf-8")))
@@ -365,7 +366,7 @@ def proposer(src, paquets):
             return None
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
-        for x in pool.map(une, [e for e in X.fusion(es) if e["motif"] == X.SANS_EMPREINTE and not e["hashes"]]):
+        for x in pool.map(une, [e for e in X.fusion(es) if e["source"] in ("registre", "url") and not e["hashes"] and e["motif"] not in (None, X.EMBARQUE)]):
             if x:
                 r[x[0]] = x[1]
     return r, refus
@@ -395,28 +396,51 @@ def mods_go(ferm, src, paquets):
             b = get(u)
             if h1_mod(b) != h:
                 raise X.Refus(f"go.mod de {m} {v} : empreinte fausse")
-            ferm.ecrire(f"go/{echappe(m)}/@v/{echappe(v)}.mod", b, u, ["h1"])
+            ferm.ecrire(f"go/{echappe(m)}/@v/{echappe(v)}.mod", b, u, ["h1", "métadonnées du graphe"])
         with concurrent.futures.ThreadPoolExecutor(8) as pool:
             list(pool.map(un, sorted(mods.items())))
         n += len(mods)
     return n
 
 
-def sbom(es, nom):
-    """CycloneDX 1.6 : une entrée par composant, hashes du verrou et sha256 calculé du fichier reçu."""
-    alg = {"md5": "MD5", "sha1": "SHA-1", "sha256": "SHA-256", "sha384": "SHA-384", "sha512": "SHA-512"}
-    comps = {}
+ALG = {"md5": "MD5", "sha1": "SHA-1", "sha256": "SHA-256", "sha384": "SHA-384", "sha512": "SHA-512"}
+CDX = {"dev": "cdx:npm:package:development", "bundled": "cdx:npm:package:bundled"}
+
+
+def purls(es):
+    """PURL de chaque entrée, distincte par fichier : un gem par plateforme, une archive Python par fichier."""
+    par = {}
     for e in es:
-        if e["source"] == "local":
-            continue
+        par.setdefault(X.purl(e), set()).add((e["url"], e.get("sha256"), tuple(sorted(e["hashes"].items()))))
+    r = []
+    for e in es:
         p = X.purl(e)
+        if len(par[p]) > 1:
+            pf = plateforme_gem(e) if e["type"] == "gem" else None
+            f = urllib.parse.unquote((e["url"] or "").rsplit("/", 1)[-1])
+            q = f"platform={pf}" if pf else (f"file_name={urllib.parse.quote(f, safe='')}" if f and e["type"] != "gem" else "")
+            p += (("&" if "?" in p else "?") + q) if q else ""
+        r.append(p)
+    return r
+
+
+def sbom(es, nom):
+    """CycloneDX 1.6 : une entrée par composant, empreintes du verrou et sha256 calculé du fichier reçu. Les paquets internes du projet y
+    sont, comme chez Hermeto, marqués « interne » : sans empreinte, ils viennent du commit et leur nom peut être celui d'un paquet public."""
+    alg = ALG
+    comps = {}
+    for e, p in zip(es, purls(es)):
         c = comps.setdefault(p, {"type": "library", "bom-ref": p, "name": e["nom"], "purl": p, "hashes": set(), "props": set()})
         if e["version"]:
             c["version"] = e["version"]
         c["hashes"] |= {(alg[a], h) for a, h in e["hashes"].items() if a in alg and e["type"] != "golang"}
         if e.get("sha256"):
             c["hashes"].add(("SHA-256", e["sha256"]))
-        c["props"] |= {("supply-chain:" + x, "true") for x in e["props"]}
+        c["props"] |= {(CDX[x] if x in CDX and e["type"] == "npm" else "supply-chain:" + x, "true") for x in e["props"]}
+        if e["source"] == "local":
+            c["props"].add(("supply-chain:interne", "true"))
+        if e.get("note"):
+            c["props"].add(("supply-chain:note", e["note"]))
         if e["hashes"].get("h1"):
             c["props"].add(("supply-chain:go:h1", e["hashes"]["h1"]))
         if e["commit"]:

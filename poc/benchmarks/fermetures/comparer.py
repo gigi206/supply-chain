@@ -146,6 +146,32 @@ def comparer(bom, comps):
     return r
 
 
+def candidat_bom(bom):
+    """Composants du candidat relus dans un bom.json CycloneDX écrit par fermer.sbom : c'est lui qu'on compare, pas les entrées internes."""
+    alg = {"MD5": "md5", "SHA-1": "sha1", "SHA-256": "sha256", "SHA-384": "sha384", "SHA-512": "sha512"}
+    cdx = {"cdx:npm:package:development": "dev", "cdx:npm:package:bundled": "bundled"}
+    r = []
+    for c in bom["components"]:
+        props = {p["name"]: p["value"] for p in c.get("properties", [])}
+        x = {"purl": c["purl"], "hashes": {}, "props": [], "local": props.pop("supply-chain:interne", None) == "true"}
+        for h in c.get("hashes", []):
+            x["hashes"][alg[h["alg"]]] = h["content"]
+        if "supply-chain:go:h1" in props:
+            x["hashes"]["h1"] = props["supply-chain:go:h1"]
+        if "supply-chain:commit" in props:
+            x["commit"] = props["supply-chain:commit"]
+        for n, v in props.items():
+            if n in cdx:
+                x["props"].append(cdx[n])
+            elif v == "true" and n.startswith("supply-chain:"):
+                x["props"].append(n[13:])
+        motif = props.get("supply-chain:a-completer")
+        if motif and motif != "embarqué dans l'archive de son parent" and not x["hashes"] and not x.get("commit"):
+            x["props"].append("sans-empreinte")
+        r.append(x)
+    return r
+
+
 ELIMINATOIRES = ("ABSENT", "DESACCORD", "HERMETO_SEULE")
 
 

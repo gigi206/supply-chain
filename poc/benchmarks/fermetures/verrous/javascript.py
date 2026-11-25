@@ -365,6 +365,14 @@ def pnpm(racine, sous=".", options=None):
     d = X.est_dict(yaml_strict.lire(X.texte(base / "pnpm-lock.yaml")), "pnpm-lock.yaml")
     if d.get("lockfileVersion") != "9.0":
         raise X.Refus(f"pnpm-lock.yaml de version {d.get('lockfileVersion')!r} non prévue")
+    w = base / "pnpm-workspace.yaml"
+    if d.get("catalogs"):
+        ws = X.est_dict(yaml_strict.lire(X.texte(w)) or {}, "pnpm-workspace.yaml")
+        voulus = {"default": ws.get("catalog") or {}, **X.est_dict(ws.get("catalogs") or {}, "catalogs")}
+        for c, ps in X.est_dict(d["catalogs"], "catalogs").items():
+            for n, v in X.est_dict(ps, c).items():
+                if X.est_dict(voulus.get(c) or {}, c).get(n) != X.est_dict(v, n).get("specifier"):
+                    raise X.Refus(f"pnpm-lock.yaml ne suit pas pnpm-workspace.yaml : catalogue {c}, {n}")
     sans_pairs = lambda k: re.sub(r"\(.*\)$", "", k)
     snaps = d.get("snapshots") or {}
     graphe = {}

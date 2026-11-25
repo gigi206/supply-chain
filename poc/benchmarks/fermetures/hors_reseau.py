@@ -74,6 +74,15 @@ def npm(src, deps, tmp, outil):
                    "npm_config_manage_package_manager_versions": "false", "pnpm_config_pm_on_fail": "ignore", "pnpm_config_trust_policy": "off", "pnpm_config_minimum_release_age": "0", "npm_config_pm_on_fail": "ignore", "CI": "1"})
 
 
+def yarn(src, deps, tmp, _):
+    """yarn convertit lui-même les .tgz servis par la boucle locale et contrôle le checksum de yarn.lock : la preuve différée."""
+    (tmp / "serveur.py").write_text(SERVEUR)
+    return lancer(src, f"{PY} -I {tmp}/serveur.py {deps}/npm 4873 & sleep 1; node {R.YARN} install --immutable --mode=skip-build; find node_modules -name package.json | wc -l",
+                  {"PATH": f"{NODE}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "YARN_NPM_REGISTRY_SERVER": "http://127.0.0.1:4873", "YARN_UNSAFE_HTTP_WHITELIST": "127.0.0.1",
+                   "YARN_ENABLE_GLOBAL_CACHE": "false", "YARN_CACHE_FOLDER": str(tmp / "cache"), "YARN_GLOBAL_FOLDER": str(tmp / "global"), "YARN_INSTALL_STATE_PATH": str(tmp / "etat.gz"),
+                   "YARN_ENABLE_TELEMETRY": "0", "YARN_HTTP_RETRY": "0", "YARN_COMPRESSION_LEVEL": "0"})
+
+
 def go(src, deps, tmp, version):
     g = {"1.24.7": R.GO / "go"}.get(version) or TC / f"toolchain@v0.0.1-go{version}.linux-amd64/bin/go"
     return lancer(src, f"{g} version; {g} build -trimpath -buildvcs=false -o {tmp}/sortie/ ./... && sha256sum {tmp}/sortie/* | cut -c1-16",
@@ -104,6 +113,7 @@ def pip(src, deps, tmp, _):
 
 CAS = [("npm-setup-node", "", npm, "npm", "npm/*/-/*.tgz", "EINTEGRITY"), ("npm-cache", "", npm, "npm", "npm/*/-/*.tgz", "EINTEGRITY"),
        ("pnpm-ni", "", npm, "pnpm", "npm/*/-/*.tgz", "TARBALL_INTEGRITY|integrity"), ("pnpm-defu", "", npm, "pnpm", "npm/*/-/*.tgz", "TARBALL_INTEGRITY|integrity"),
+       ("yarn-traefik", "webui", yarn, None, "npm/typescript/-/*.tgz", "YN0018"),
        ("go-oras", "", go, "1.27.3", "go/**/*.zip", "checksum mismatch"), ("go-yq", "", go, "1.27.3", "go/**/*.zip", "checksum mismatch"),
        ("cargo-ripgrep", "", cargo, None, "cargo/*.crate", "checksum"), ("cargo-fd", "", cargo, None, "cargo/*.crate", "checksum"),
        ("pip-sigstore", "install", pip, None, "pip/*-py3-none-any.whl", "hash")]

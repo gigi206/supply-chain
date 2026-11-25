@@ -1,0 +1,6 @@
+2026-11-25T14:57:18Z
+Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/mutations.py", line 72, in <module>
+    assert ref, "les essais échouent sans mutation"
+           ^^^
+AssertionError: les essais échouent sans mutation

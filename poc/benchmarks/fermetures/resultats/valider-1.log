@@ -1,0 +1,79 @@
+2026-11-25T14:56:43Z
+SYFT|bundler_e2e_missing_gemspec.json|56 relus sur 55|
+SYFT|bundler_e2e_ruby33.json|60 relus sur 59|
+SYFT|bundler_e2e_ruby40.json|60 relus sur 59|
+SYFT|cargo_e2e.json|89 relus sur 88|
+SYFT|cargo_mixed_git_crate_dependency.json|3 relus sur 2|
+SYFT|generic_e2e.json|2 relus sur 1|
+SYFT|generic_e2e_basic_auth.json|2 relus sur 1|
+SYFT|generic_e2e_bearer_auth.json|2 relus sur 1|
+SYFT|generic_e2e_maven.json|3 relus sur 2|
+SYFT|gomod_correct_vendor_in_submodule_passes_vendor_check.json|4 relus sur 3|
+SYFT|gomod_correct_vendor_passes_vendor_check.json|4 relus sur 3|
+SYFT|gomod_e2e_1_18.json|9 relus sur 8|
+SYFT|gomod_e2e_1_21.json|9 relus sur 8|
+SYFT|gomod_e2e_1_22_workspace_vendoring.json|17 relus sur 16|
+SYFT|gomod_e2e_multiple_modules.json|5 relus sur 4|
+SYFT|gomod_e2e_vendor_nonvendor_module_mix_ordering_1.json|3 relus sur 2|
+SYFT|gomod_e2e_vendor_nonvendor_module_mix_ordering_2.json|3 relus sur 2|
+SYFT|gomod_generate_imported.json|1 relus sur 0|
+SYFT|gomod_local_deps.json|1 relus sur 0|
+SYFT|gomod_missing_checksums.json|6 relus sur 5|
+SYFT|gomod_with_deps.json|4 relus sur 3|
+SYFT|gomod_without_deps.json|1 relus sur 0|
+SYFT|gomod_workspaces.json|22 relus sur 21|
+SYFT|legacy_entrypoint_e2e_test.json|3 relus sur 2|
+SYFT|maven_e2e.json|637 relus sur 636|
+SYFT|multiple_gomod_and_npm.json|8 relus sur 7|
+SYFT|npm_aliased_deps.json|4 relus sur 3|
+SYFT|npm_bundled_lockfile3.json|55 relus sur 54|
+SYFT|npm_dev_optional_peer_deps.json|12 relus sur 11|
+SYFT|npm_multiple_dep_versions.json|4 relus sur 3|
+SYFT|npm_multiple_packages.json|77 relus sur 76|
+SYFT|npm_smoketest_lockfile2.json|72 relus sur 71|
+SYFT|npm_smoketest_lockfile3.json|72 relus sur 71|
+SYFT|npm_yarn_registry_lockfile3.json|67 relus sur 66|
+KO|pip_custom_index.json|SHA-256 en double : pkg:pypi/requests@2.32.3?file_name=simple
+SYFT|pip_custom_index.json|2 relus sur 1|
+KO|pip_e2e.json|SHA-256 en double : pkg:pypi/flit-core@3.12.0
+KO|pip_e2e.json|SHA-256 en double : pkg:pypi/packaging@24.2
+SYFT|pip_e2e.json|4 relus sur 3|
+KO|pip_e2e_rust_extensions.json|SHA-256 en double : pkg:pypi/cffi@1.17.1
+KO|pip_e2e_rust_extensions.json|SHA-256 en double : pkg:pypi/flit-core@3.12.0
+KO|pip_e2e_rust_extensions.json|SHA-256 en double : pkg:pypi/maturin@1.8.3
+KO|pip_e2e_rust_extensions.json|SHA-256 en double : pkg:pypi/packaging@24.2
+KO|pip_e2e_rust_extensions.json|SHA-256 en double : pkg:pypi/pycparser@2.22
+SYFT|pip_e2e_rust_extensions.json|15 relus sur 14|
+KO|pip_e2e_wheels.json|SHA-256 en double : pkg:pypi/absl-py@2.1.0
+KO|pip_e2e_wheels.json|SHA-256 en double : pkg:pypi/grpcio@1.64.0
+KO|pip_e2e_wheels.json|SHA-256 en double : pkg:pypi/markdown@3.6
+KO|pip_e2e_wheels.json|SHA-256 en double : pkg:pypi/markupsafe@2.1.5
+KO|pip_e2e_wheels.json|SHA-256 en double : pkg:pypi/numpy@1.26.4
+SYFT|pip_e2e_wheels.json|12 relus sur 11|
+SYFT|pip_missing_hashes.json|6 relus sur 5|
+KO|pip_multiple_packages.json|SHA-256 en double : pkg:pypi/click@8.2.1
+KO|pip_multiple_packages.json|SHA-256 en double : pkg:pypi/packaging@25.0
+SYFT|pip_multiple_packages.json|3 relus sur 2|
+KO|pip_no_metadata.json|SHA-256 en double : pkg:pypi/aiowsgi@0.8
+KO|pip_no_metadata.json|SHA-256 en double : pkg:pypi/certifi@2023.7.22
+KO|pip_no_metadata.json|SHA-256 en double : pkg:pypi/charset-normalizer@3.2.0
+KO|pip_no_metadata.json|SHA-256 en double : pkg:pypi/idna@3.4
+KO|pip_no_metadata.json|SHA-256 en double : pkg:pypi/requests@2.31.0
+SYFT|pip_no_metadata.json|10 relus sur 9|
+SYFT|pip_no_wheels.json|3 relus sur 2|
+SYFT|pip_without_deps.json|1 relus sur 0|
+SYFT|pip_yanked.json|4 relus sur 3|
+SYFT|pnpm_e2e_v10.json|13 relus sur 12|
+SYFT|pnpm_e2e_v11.json|13 relus sur 12|
+KO|uv_e2e.json|SHA-256 en double : pkg:pypi/flit-core@3.12.0
+KO|uv_e2e.json|SHA-256 en double : pkg:pypi/flit-core@4.0.2
+SYFT|uv_e2e.json|7 relus sur 6|
+SYFT|uv_sdist_only_sources.json|6 relus sur 5|
+SYFT|yarn_classic_e2e.json|57 relus sur 56|
+SYFT|yarn_classic_e2e_multiple_packages.json|74 relus sur 73|
+SYFT|yarn_correct_version_is_installed_by_corepack.json|1 relus sur 0|
+SYFT|yarn_e2e.json|146 relus sur 145|
+SYFT|yarn_e2e_multiple_packages.json|74 relus sur 73|
+SYFT|yarn_e2e_workspace_focus.json|5 relus sur 4|
+SYFT|yarn_v4.json|146 relus sur 145|
+BILAN|55 SBOM, 1924 composants, 7 non conformes, 0 relus en entier par Syft

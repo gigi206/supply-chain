@@ -42,7 +42,10 @@ CAS = [
     ("cargo-fd", "sharkdp/fd", "817a5befa6ec449ca8bcc326604187295d2004fa", [{"type": "cargo"}]),
     ("go-oras", "oras-project/oras", "2b62263133476bf102d6d3437a2e657421852834", [{"type": "gomod"}]),
     ("go-yq", "mikefarah/yq", "c6afd2face8b63d3c194feb626e1963a6ae1ce76", [{"type": "gomod"}]),
+    ("yarn-traefik", "traefik/traefik", "1267c74a119e2117c8a950b360503983ec8fed8a", [{"type": "yarn", "path": "webui"}]),
 ]
+NODE = pathlib.Path.home() / ".local/share/mise/installs/node/22.22.0/bin"
+YARN = pathlib.Path.home() / ".cache/supply-chain-poc/outils/corepack/v1/yarn/4.18.0/yarn.js"  # lu dans le cache de la brique 03, jamais modifié
 
 
 def heure():
@@ -97,8 +100,12 @@ def hermeto(nom, depot, paquets):
     tmp = W / "tmp"
     tmp.mkdir(exist_ok=True)
     t = time.time()
+    # yarn : un script qui lance la version exacte demandée par le projet (packageManager), sans installation
+    (W / "outils").mkdir(exist_ok=True)
+    (W / "outils/yarn").write_text(f'#!/bin/sh\nexec {NODE}/node {YARN} "$@"\n')
+    (W / "outils/yarn").chmod(0o755)
     p = subprocess.run([str(HERMETO), "--log-level", "warning", "fetch-deps", "--source", str(depot), "--output", str(out), json.dumps(paquets)],
-                       env={"PATH": f"{GO}:{CARGO}:/usr/bin:/bin", "HOME": str(W / "maison"), "TMPDIR": str(tmp), "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C.UTF-8"},
+                       env={"PATH": f"{W}/outils:{GO}:{CARGO}:{NODE}:/usr/bin:/bin", "HOME": str(W / "maison"), "TMPDIR": str(tmp), "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C.UTF-8"},
                        capture_output=True, text=True, timeout=1500)
     return out, p.returncode, (p.stderr or p.stdout)[-600:], time.time() - t
 
@@ -179,6 +186,13 @@ def fichiers(nom, h, nous, paquets):
     return abs_, trouve, dict(ignore)
 
 
+def sans_composant(nous, bom):
+    """Classe éliminatoire 2 : fichier de la fermeture dont aucun composant ne porte le sha256, hors go.mod du graphe (métadonnées)."""
+    la = {h["content"] for c in bom["components"] for h in c.get("hashes", []) if h["alg"] == "SHA-256"}
+    return [f["chemin"] for f in json.loads((nous / "fermeture.json").read_text())["fichiers"]
+            if f["sha256"] not in la and "métadonnées du graphe" not in f["preuve"]]
+
+
 if __name__ == "__main__":
     motif = sys.argv[1] if len(sys.argv) > 1 else ""
     W.mkdir(parents=True, exist_ok=True)
@@ -195,7 +209,15 @@ if __name__ == "__main__":
             shutil.rmtree(nous)
         t = time.time()
         try:
-            f, faits, b = F.fermer(src, nous, paquets)
+            comp = {}
+            if "yarn" in {p["type"] for p in paquets}:
+                # paquets à conditions, sans checksum dans le verrou : complément relevé une fois (confiance au relevé), puis figé
+                fc = W / nom / "complement.json"
+                if not fc.exists():
+                    fc.write_text(json.dumps(F.proposer(src, paquets)[0]))
+                comp = json.loads(fc.read_text())
+                print(f"  complément : {len(comp)} entrées")
+            f, faits, b = F.fermer(src, nous, paquets, complement=comp)
             refus = [f"{x['purl']} : {x['raison']}" for x in f.refus]
         except (X.Refus, yaml_strict.Illisible) as e:
             refus, faits = [f"REFUS : {e}"], None
@@ -210,19 +232,25 @@ if __name__ == "__main__":
             tot["cas non comparés"] += 1
             continue
         bom = json.loads((out / "bom.json").read_text())
-        r = C.comparer(bom, X.candidat([{**e} for e in faits]))
+        # le SBOM comparé est celui qui est écrit, relu du disque
+        ecrit = json.loads((nous / "bom.json").read_text())
+        r = C.comparer(bom, C.candidat_bom(ecrit))
+        orphelins = sans_composant(nous, ecrit)
         sans = [(k, x) for k in C.ELIMINATOIRES for x in r[k] if not M.motif(nom, k, x)]
         print("  " + S.ligne("sbom", nom, r) + f"|sans motif {len(sans)}")
         for k in C.ELIMINATOIRES + ("EN_PLUS", "PROPRIETE"):
             for x in r[k][:8]:
                 print(f"    {k}|{'|'.join(str(y) for y in x)}")
-        abs_, trouve, ign = fichiers(nom, out, nous, paquets)
+        # yarn : Hermeto garde les zips convertis par yarn, nous les .tgz du registre ; pas comparables par contenu
+        abs_, trouve, ign = ([], 0, {"zips de yarn": len(list((out / "deps").rglob("*.zip")))}) if "yarn" in {p["type"] for p in paquets} else fichiers(nom, out, nous, paquets)
         n = len(json.loads((nous / "fermeture.json").read_text())["fichiers"])
         print(f"  fichiers : {trouve} de Hermeto retrouvés, {len(abs_)} absents, {n} chez nous ; hors comparaison {ign}")
         for x in abs_[:8]:
             print(f"    FICHIER_ABSENT|{x}")
+        print(f"  fichiers de notre fermeture sans composant : {len(orphelins)} {orphelins[:3]}")
         tot["cas"] += 1
-        tot["cas KO"] += bool(sans or abs_)
+        tot["cas KO"] += bool(sans or abs_ or orphelins)
+        tot["fichiers sans composant"] += len(orphelins)
         tot["fichiers retrouvés"] += trouve
         tot["fichiers absents"] += len(abs_)
         tot["refus"] += len(refus)

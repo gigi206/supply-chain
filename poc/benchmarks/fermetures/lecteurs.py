@@ -13,6 +13,7 @@ import sys
 
 import comparer as C
 import corpus
+import fermer as F
 import motifs as M
 import syft_source as S
 import verrous
@@ -32,15 +33,10 @@ def lire(d, p):
     return r
 
 
-def prop_manquante(e):
-    manque = e["motif"] and not e["hashes"] and e["source"] in ("registre", "url", "fichier") and e["motif"] != X.EMBARQUE
-    return {**e, "props": e["props"] + (["sans-empreinte"] if manque else [])}
-
-
 if __name__ == "__main__":
     motif = sys.argv[1] if len(sys.argv) > 1 else ""
     corpus.controler()
-    tot = collections.Counter()
+    tot, n_bom = collections.Counter(), {}
     for fam, nom, d, p, bom in corpus.scenarios():
         if fam == "rpm" or motif not in nom:
             continue
@@ -63,7 +59,9 @@ if __name__ == "__main__":
             tot["REFUS motivés" if nom in M.REFUS else "REFUS sans motif"] += 1
             print("|".join(["REFUS", fam, nom, refus[:220], M.REFUS.get(nom, "SANS MOTIF")]))
             continue
-        r = C.comparer(bom, X.candidat([prop_manquante(e) for e in es]))
+        ecrit = F.sbom(es, nom)
+        r = C.comparer(bom, C.candidat_bom(ecrit))
+        n_bom[nom] = ecrit
         sans = [(k, x) for k in C.ELIMINATOIRES for x in r[k] if not M.motif(nom, k, x)]
         print(S.ligne(fam, nom, r) + f"|sans motif {len(sans)}")
         tot["éliminatoires sans motif"] += len(sans)
@@ -77,3 +75,8 @@ if __name__ == "__main__":
             tot[k] += len(r[k])
     print("BILAN|" + json.dumps(tot, ensure_ascii=False))
     shutil.rmtree(ARBRES, ignore_errors=True)
+    if os.environ.get("BOMS"):
+        d = S.CACHE / "boms"
+        d.mkdir(exist_ok=True)
+        for nom, b in n_bom.items():
+            (d / f"{nom}.json").write_text(json.dumps(b))

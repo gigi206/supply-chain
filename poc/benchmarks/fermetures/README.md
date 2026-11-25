@@ -220,7 +220,7 @@ B1 **tenue** (les 5 de conan vérifiés un à un dans `overrides`), B2 **tenue**
 | pnpm : ni | **échec non expliqué** : pnpm 11.0.9 redemande l'index du registre ; le projet exige pnpm 11.20.0, absent du poste. Sans sa politique de confiance, même échec. Non conclu | non conclu |
 | Go : oras, yq | construits (Go 1.27.3) | refusée (`checksum mismatch`), 2 sur 2 |
 | cargo : ripgrep, fd | construits (8 s et 43 s) | refusée (`checksum … changed between lock files`), 2 sur 2 |
-| pip : sigstore, roues | 27 paquets installés | refusée (empreinte) |
+| pip : sigstore, roues | 26 paquets installés | refusée (empreinte) |
 
 H1 **en partie tenue** (8 sur 9, l'échec attendu est bien pnpm), H2 **tenue** sur les 8 conclus.
 
@@ -231,3 +231,14 @@ H1 **en partie tenue** (8 sur 9, l'échec attendu est bien pnpm), H2 **tenue** s
 **Défauts du banc corrigés** : altération d'une roue d'une autre plateforme (donc inutilisée), pnpm qui veut se mettre à jour lui-même. Le dernier point est un fait à retenir : **l'outil de construction lui-même** (pnpm, yarn, Go, cargo) est une entrée, que le projet épingle souvent (`packageManager`, `toolchain`). Il doit venir de l'image de construction ou de la fermeture.
 
 **Complément, suite** : il vaut maintenant aussi quand le verrou n'a qu'une empreinte faible (sha1 de yarn 1) ou celle d'un zip de yarn ; il s'ajoute au verrou et ne peut pas le contredire. Une archive par URL prend le nom écrit dans son `package.json` (essai) : c'est le motif des 3 `ABSENT` de noms réels. Mutations rejouées : [120 refus, 120 tenus](resultats/mutations-3.log) ([33 sur 119](resultats/mutations-1.log) avant la table d'essais).
+
+## Après l'avis du conseiller (25/11/2026, 14:53 UTC), prédictions avant passage
+
+Trois corrections de méthode : comparer **le `bom.json` écrit** (et non les entrées internes), contrôler la classe 2 (fichier sans composant), et mesurer la preuve différée de yarn au lieu de la supposer.
+
+- **Déjà mesuré en préparant** : relu dans le SBOM écrit, le corpus donne les mêmes classes (50 / 5 / 2, 0 sans motif, [`lecteurs-9`](resultats/lecteurs-9.log)) une fois les paquets internes remis dans le SBOM, marqués « interne » ; sans eux, un `ABSENT` apparaissait ([`lecteurs-8`](resultats/lecteurs-8.log) : le projet maven lui-même). Un composant par fichier désormais (gems par plateforme, archives Python), et les noms de propriétés CycloneDX de npm. Les catalogues pnpm sont comparés à `pnpm-workspace.yaml`.
+- **Y1** : sur Traefik (`webui`, yarn 4.18.0, la version exacte demandée, lue dans le cache de la 03), le SBOM est identique à celui de Hermeto (0 écart éliminatoire), avec un complément pour les 45 paquets à conditions. Confiance moyenne.
+- **Y2** : `yarn install --immutable` hors réseau, depuis nos `.tgz`, réussit sans réécrire de verrou ; une archive valide au contenu changé est refusée par yarn (`YN0018`). Confiance moyenne : le niveau de compression du cache (`10c0`) doit être le bon.
+- **Y3** : classe 2, 0 fichier sans composant sur tous les vrais projets, `go.mod` du graphe mis à part (métadonnées sans composant). Confiance moyenne.
+- **Y4** : les SBOM écrits des vrais projets sont conformes au schéma CycloneDX 1.6, un `purl` unique par composant, une empreinte au plus par algorithme, et Syft les relit en entier. Confiance moyenne.
+- **Y5** : `lecteurs.py` sur tout le corpus, sous strace : `python3` seulement. Confiance haute.

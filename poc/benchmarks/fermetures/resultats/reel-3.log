@@ -1,0 +1,10 @@
+2026-11-25T14:51:04Z
+== npm-setup-node actions/setup-node@436c6561 14:51:24Z ; Hermeto code 0 en 9 s ; nous en 11 s
+  OK|sbom|npm-setup-node|identiques 474|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 474 aucune 0|propriétés 0|sans motif 0
+  fichiers : 474 de Hermeto retrouvés, 0 absents, 474 chez nous ; hors comparaison {}
+== npm-cache actions/cache@3edfce90 14:51:44Z ; Hermeto code 0 en 10 s ; nous en 10 s
+  OK|sbom|npm-cache|identiques 584|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 584 aucune 0|propriétés 0|sans motif 0
+  fichiers : 584 de Hermeto retrouvés, 0 absents, 584 chez nous ; hors comparaison {}
+== pnpm-ni antfu/ni@40124c20 14:53:35Z ; Hermeto code 0 en 53 s ; nous en 57 s
+  OK|sbom|pnpm-ni|identiques 522|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 522 aucune 0|propriétés 0|sans motif 0
+  fichiers : 522 de Hermeto retrouvés, 0 absents, 522 chez nous ; hors comparaison {}
