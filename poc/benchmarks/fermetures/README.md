@@ -85,3 +85,13 @@ Sur les 1176 `ABSENT` de la portée `dev`, 635 viennent de maven et 431 des crat
 | F11 | **Tenue** |
 
 **Suite** : des lecteurs de verrou à nous pour tous les formats de la partie A. Syft reste le second avis (il confirme cargo et npm), et le seul disponible pour une partie de B.
+
+## Candidat 2 : nos lecteurs de verrou, prédictions (avant le premier passage)
+
+[`verrous/`](verrous) : un lecteur par format (npm 2 et 3, yarn 1, yarn 2 et suivants, pnpm 9, pip, uv, bundler, cargo, Go, maven-lockfile, fichiers divers), Python, bibliothèque standard seule, sans réseau ni commande. Tout ce qui n'est pas prévu est refusé. Le YAML est lu par un lecteur strict à nous ([`yaml_strict.py`](verrous/yaml_strict.py)), éprouvé face à PyYAML ([journal](resultats/yaml-strict-1.log)) : 131 fichiers du corpus égaux, 4 refusés (blocs `|2` et `|+` des sorties de Hermeto, hors de nos entrées), 12 769 altérations, 0 acceptée avec une valeur différente. Deux scénarios mal lus par `corpus.py` sont corrigés (`legacy_…` réutilise les sources de cargo, `pip_binary_exclusions` n'est pas dans un `pytest.param`) : Syft y était jugé à tort.
+
+- **V1** : cargo, npm, fichiers divers, maven, yarn 1, pip, uv, bundler, pnpm : 0 `ABSENT`, sauf les noms réels d'archives par URL (`npm-without-deps`, connu seulement après téléchargement) et les crates cachées dans des sdists Python. Confiance moyenne ; j'attends quelques formes non prévues, donc des `REFUS`.
+- **V2** : yarn 2 et suivants, espaces de travail choisis compris : 0 `ABSENT` hors ces mêmes noms. Confiance moyenne.
+- **V3** : Go : `ABSENT` sur les espaces de travail et les vendorings incomplets, parce que Hermeto suit `go list` et que nous lisons `go.sum` ; `EN_PLUS` sur les modules de `go.sum` non utilisés. Confiance haute.
+- **V4** : `DESACCORD` = 0 partout ; `HERMETO_SEULE` = 0. Confiance haute.
+- **V5** : dans les 35 cas sans SBOM (hors rpm), nous refusons ou demandons un complément partout où Hermeto refuse pour une raison visible dans le verrou (fichier absent, git sans commit, protocole interdit) ; pas quand il faut télécharger (empreinte fausse, fichier inaccessible) ou lancer l'outil (vendoring faux, verrou à mettre à jour). Confiance moyenne.

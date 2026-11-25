@@ -24,6 +24,11 @@ def controler(racine=RACINE):
         raise SystemExit(f"archive de Hermeto inattendue : {h}")
 
 
+# Scénarios dont les paramètres ne sont pas dans un pytest.param, ou dont les sources sont celles d'un autre (lus dans test_*.py)
+PARAMETRES = {("pip", "pip_binary_exclusions"): {"packages": [{"type": "pip"}]}}
+SOURCES = {("legacy", "legacy_entrypoint_e2e_test"): ("cargo", "cargo_mixed_git_crate_dependency")}
+
+
 def _litteral(n):
     """Valeur d'un littéral, ou le nom de l'attribut (ExitError.ERR_X), ou None."""
     try:
@@ -68,7 +73,9 @@ def scenarios(racine=RACINE):
     for d in sorted((racine / "src/tests/integration").glob("*/scenarios/*")):
         fam = d.parts[-3]
         bom = d / "out/bom.json"
-        r.append((fam, d.name, d, p.get((fam, d.name)), json.loads(bom.read_text()) if bom.exists() else None))
+        s = SOURCES.get((fam, d.name))
+        src = racine / "src/tests/integration" / s[0] / "scenarios" / s[1] if s else d
+        r.append((fam, d.name, src, p.get((fam, d.name)) or PARAMETRES.get((fam, d.name)), json.loads(bom.read_text()) if bom.exists() else None))
     return r
 
 
