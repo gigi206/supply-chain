@@ -260,7 +260,7 @@ Tous les bancs ont été repassés sur le même code : empreinte `61d86e3bd08f9f
 | Refus neutralisés un à un | 121 sur 121 vus | [mutations-6](resultats/mutations-6.log) |
 | Complément relu | 54 gems ; 45 paquets de Traefik, [archivé](resultats/complement-traefik.json) | [complement-3](resultats/complement-3.log) |
 
-**pnpm-ni, expliqué en partie** : pnpm 11.0.9 fait 23 demandes d'index et aucune d'archive : il recalcule la résolution. Le projet exige pnpm 11.20.0. Pas un trou de fermeture (les 522 fichiers sont ceux de Hermeto), mais non vérifié avec la bonne version.
+**pnpm-ni, expliqué en partie** : pnpm 11.0.9 fait 23 demandes d'index et aucune d'archive : il recalcule la résolution. Le projet exige pnpm 11.20.0. Pas un trou de fermeture (les 522 fichiers sont ceux de Hermeto), mais non vérifié avec la bonne version. *(**Explication fausse**, vérifiée depuis avec pnpm 11.20.0 : c'est un contrôle de politique qui interroge le registre, voir « Images officielles jetables, résultats ».)*
 
 **Matrice par langage** (✔ mesuré et conforme ; partiel ; – rien) :
 
@@ -437,7 +437,7 @@ Mandataire de rejeu : un second conteneur partage la boucle locale et ne sert, e
 | **K1** meson (`SQLiteCpp`, `CLI11`) : `meson setup --wrap-mode=forcefallback` hors réseau par un cache de paquets hors des sources ; archive changée refusée (`source_hash`) | moyenne |
 | **K2** conan : le verrou (`choll/xtr`) ne permet aucune fermeture sans exécuter de recette ; décision de conception à demander, pas de bricolage | moyenne |
 
-## Images officielles jetables, état intermédiaire (25/11/2026, 19:33 à 20:21:56 UTC, passage non terminé)
+## Images officielles jetables, état intermédiaire, **remplacé par la section suivante** (25/11/2026, 19:33 à 20:21:56 UTC, passage non terminé)
 
 Sans réseau dans chaque essai (témoin : seule interface `lo`, aucune résolution). Sources et verrous inchangés partout.
 
@@ -453,3 +453,43 @@ Sans réseau dans chaque essai (témoin : seule interface `lo`, aucune résoluti
 | meson, conan | pas encore passés | – |
 
 **Reste de ce passage** : comprendre Java (comment Hermeto livre ce `.pom` ?) puis sommes de confiance ; finir PHP (historique entier, autre commit, `phpunit`) ; meson ; conan borné ; pip par git ; verdicts P, J, W, Z, Q, K ; matrice ; retirer les six images par digest.
+
+## Images officielles jetables, résultats (25/11/2026, 19:33 à 22:00:05 UTC)
+
+Code inchangé (`61d86e3b`). Tous les essais en conteneur ont leur témoin de réseau coupé (seule interface `lo`, aucune résolution) ; sources et verrous inchangés partout. Bancs : `conteneurs.py`, `hors_reseau_images.py`, `hors_reseau_pip_git.py` (poste), `conan_sonde.py` (lecture seule).
+
+| Sujet | Construit hors réseau, verrou intact | Contenu changé |
+|---|---|---|
+| **PHP**, composer 2.11.3 : `composer/composer`, `phpunit` | 2 sur 2 par rejeu de zips faits de nos tars (915 et 831 fichiers identiques). `--prefer-source` : le dépôt superficiel **échoue avec le cache de composer** (`reference repository … is shallow`), réussit cache coupé (2 sur 2) ou avec l'historique entier (2 sur 2) | zip changé : **installé sans refus** (2 sur 2, aucun `shasum` dans ces verrous). Autre commit : refusé par git (`unable to read tree`, 2 sur 2, cache coupé ; avec cache, l'échec vient de la copie superficielle et ne prouve rien) |
+| **Java**, Maven 3.9.16 : `maven_e2e` (scénario de Hermeto) | verrou seul : **échec**, maven-lockfile ne donne pas le `.pom` de chaque jar (372 ici ; Hermeto les télécharge sans empreinte). Avec ces `.pom` en [complément au premier relevé](resultats/complement-maven-e2e.json) et les tests sautés (comme Hermeto : le moteur de tests est choisi à l'exécution, hors verrou) : construit, 33 jars de la fermeture dans l'archive | sans réglage : jar changé **embarqué sans refus**, `.pom` changé accepté. Avec les **sommes de confiance de Maven** tirées de notre fermeture (1008) : les deux refusés |
+| **Java**, vrai projet `maven-lockfile` | **échec** : son extension `.mvn` n'est pas dans son propre verrou. Sur 5 autres verrous relevés chez GitHub, aucun ne verrouille les plugins | – |
+| **Python**, uv 0.13.10 : `uv-docker-example`, `sigstore-python` | dépendances : 2 sur 2, `--frozen` et `--locked`. Projet compris : 1 sur 2 (`hatchling` est hors verrou ; `uv_build` est dans uv) | roue changée refusée (2 sur 2) |
+| **Python**, pip et dépendance git (cas écrit ici) | installé depuis le dépôt superficiel | autre commit refusé ; objet faussé refusé, mais par épuisement (`Argument list too long`), pas par un message clair |
+| **JavaScript**, yarn 1.22.22 : `loader-utils`, `webpack` | 2 sur 2 par rejeu (554 et 1342 archives) | refusée (2 sur 2) |
+| **JavaScript**, pnpm 11.20.0 : `antfu/ni` | seulement avec `trustLockfile=true` : sinon pnpm vérifie le verrou contre les politiques du projet en interrogeant le registre (980 demandes) | refusée ; **paquet optionnel changé : omis en silence**, code 0, non installé |
+| **Ruby** 4.0.10, bundler 4.0.20 : `propshaft`, `arturo` | 2 sur 2 (82 et 77 gems) | refusé (2 sur 2), témoin sans contrôle : installé |
+| **C, C++**, meson 1.12.1 : `SQLiteCpp`, `CLI11` | 2 sur 2, cache de paquets hors des sources, repli forcé ; rien déposé : échec. **Pas une image officielle de meson** : roues de PyPI montées dans l'image node | refusée (2 sur 2, `Incorrect hash`) |
+| **C, C++**, conan : `xtr`, `clio` | pas construit. Le verrou ne donne ni adresse ni empreinte, mais la révision est le md5 du manifeste de la recette : vérifié sur **35 recettes sur 35** présentes dans ConanCenter (11 entrées de `clio` viennent d'un dépôt privé) | – |
+
+Journaux : PHP [1](resultats/img-1-php.log) [2](resultats/img-2-php.log) [3](resultats/img-3-php.log) [4 composer](resultats/img-4-php-composer.log) [4 phpunit, coupure réseau](resultats/img-4-php-phpunit.log) [5 phpunit](resultats/img-5-php-phpunit.log) ; Java [1](resultats/img-1-java.log) [2](resultats/img-2-java.log) [3](resultats/img-3-java.log) ; uv [1](resultats/img-1-uv.log) ; yarn 1 [1](resultats/img-1-yarn.log) [2](resultats/img-2-yarn.log) ; pnpm [1](resultats/img-1-pnpm.log) [2](resultats/img-2-pnpm.log) [3](resultats/img-3-pnpm.log) ; Ruby [1](resultats/img-1-ruby.log) [2](resultats/img-2-ruby.log) ; meson [1](resultats/img-1-meson.log) [2](resultats/img-2-meson.log) ; [pip](resultats/pip-git-1.log) ; [conan](resultats/conan-1.log).
+
+| Prédiction | Verdict |
+|---|---|
+| P1 | **Tenue** (2 sur 2 ; `phpunit` au second essai, mon banc prenait une archive amputée des `tests`) |
+| P2 | **En partie** : pas avec le cache de composer |
+| P3 | **Tenue** |
+| J1 | **Non tenue** avec le verrou seul ; tenue avec 372 `.pom` en complément, sans les tests |
+| J2 | **Non tenue** |
+| J3 | **Tenue**, et vraie aussi pour un `.pom` (1 projet) |
+| W1 | **Tenue** |
+| W2 | **En partie** : le projet complet échoue pour un seul des deux ; `--locked` **réussit** hors réseau |
+| Z1 | **Tenue** |
+| Z2 | **Non tenue** : pnpm interroge encore le registre à la bonne version ; l'explication « mauvaise version » était fausse |
+| Q1 | **Tenue** ; `arturo` au second essai (mon conteneur) |
+| Q2 | **Non tenue** : bundler essaie la version du verrou, échoue, et continue avec la sienne |
+| K1 | **Tenue**, hors image officielle |
+| K2 | **Non tenue, en mieux** : une fermeture des recettes sans rien exécuter paraît possible (md5, à renforcer par complément) ; les sources et les binaires restent une décision de conception |
+
+**Ce qui change dans la liste de corrections de l'outil** (5 points plus haut, plus) : 6. filtre de plateforme pour les roues (2,8 Go pour `sigstore`) ; 7. nouvel essai sur `git fetch` (une coupure réseau a fait refuser un paquet) ; 8. `.pom` des jars Maven par complément, et les sommes de confiance à livrer ; 9. deux formes pour une dépendance git : l'archive (PHP, par `dist`) **et** le dépôt superficiel (les autres).
+
+**Réserves de ce passage.** 1. Un à deux projets par langage : ce n'est pas « le langage ». 2. `trustLockfile=true` coupe aussi la politique de confiance du projet : elle devrait être jouée au prefetch, ce n'est pas fait. 3. Le mandataire de rejeu demande une autorité de certification dans l'image de construction. 4. `composer` sans scripts ni plugins. 5. Java : un seul scénario, sans tests, aucun vrai projet. 6. conan : rien construit. 7. Rien dans un pod, ni Kata, ni Tekton.
