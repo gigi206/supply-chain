@@ -322,6 +322,42 @@ def archive():
         vider(d)
 
 
+def d2():
+    """Un fichier changé dans le tar de la fermeture : sha256 face à fermeture.json et à bom.json."""
+    for nom, ou, outil in CAS:
+        n = T / nom / "nous"
+        fs = {f["chemin"]: f for f in json.loads((n / "fermeture.json").read_text())["fichiers"]}
+        bom = (n / "bom.json").read_text()
+        for f in sorted((n / "deps/git").glob("*.tar")):
+            b = bytearray(f.read_bytes())
+            sain = hashlib.sha256(b).hexdigest()
+            with tarfile.open(f) as t:
+                m = max((m for m in t if m.isreg()), key=lambda m: m.size)
+            b[m.offset_data] ^= 1
+            x = hashlib.sha256(b).hexdigest()
+            att = fs["git/" + f.name]["sha256"]
+            print(f"{nom}|{f.name[-20:]}|sain : fermeture.json {sain == att}, bom.json {sain in bom}|altéré : fermeture.json {x == att}, bom.json {x in bom}", flush=True)
+
+
+def sans_mandataire():
+    """npm hors réseau, dépôt superficiel servi par insteadOf, sans mandataire : npm passe-t-il à git clone ?"""
+    for nom, ou, outil in CAS:
+        if outil != "npm":
+            continue
+        base = T / nom
+        t = base / "t"
+        vider(t)
+        (t / "maison").mkdir(parents=True)
+        shutil.copytree(base / "src", t / "src", symlinks=True)
+        es = git_de(base / "src", outil)
+        ds = depots(base / "src", es, base / "depots-B", False)
+        (t / "serveur.py").write_text(H.SERVEUR)
+        code, sortie = H.lancer(t / "src", f"{H.PY} -I {t}/serveur.py {base}/nous/deps/npm 4873 & sleep 1; npm ci --ignore-scripts --no-audit --no-fund --registry=http://127.0.0.1:4873/",
+                                {"PATH": f"{H.NODE}:/usr/bin:/bin", "HOME": str(t / "maison"), "npm_config_cache": str(t / "cache"), "npm_config_update_notifier": "false", "npm_config_fetch_retries": "0", **reglage(t, ds)})
+        print(f"{nom}|sans mandataire|code {code}|{' / '.join(x.strip() for x in sortie.splitlines() if 'error' in x)[:300]}", flush=True)
+        vider(t)
+
+
 def cargo(src, deps, tmp, forme, ds, altere):
     v = tmp / "vendor"
     v.mkdir()
@@ -429,8 +465,8 @@ def installes(src, ds, es):
 if __name__ == "__main__":
     print(subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip())
     motif = sys.argv[1] if len(sys.argv) > 1 else ""
-    if motif in ("determinisme", "archive", "raisons"):
-        {"determinisme": determinisme, "archive": archive, "raisons": raisons}[motif]()
+    if motif in ("determinisme", "archive", "raisons", "d2", "sans_mandataire"):
+        {"determinisme": determinisme, "archive": archive, "raisons": raisons, "d2": d2, "sans_mandataire": sans_mandataire}[motif]()
         sys.exit(0)
     for nom, ou, outil in CAS:
         if motif not in nom:

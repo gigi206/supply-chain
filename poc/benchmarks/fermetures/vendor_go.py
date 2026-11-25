@@ -8,6 +8,7 @@ Usage : vendor_go.py [motif]
 """
 import pathlib
 import hashlib
+import pathlib
 import re
 import shutil
 import subprocess
@@ -95,10 +96,23 @@ def comparer(src, arc):
     return ident, change, ajout, retire
 
 
-def construire(src, t):
-    return H.lancer(src, f"{GO} build -mod=vendor -trimpath -buildvcs=false -o {t}/sortie/ ./cmd/... && ls {t}/sortie | wc -l",
-                    {"PATH": "/usr/bin:/bin", "HOME": str(t / "maison"), "GOPATH": str(t / "gopath"), "GOMODCACHE": str(t / "mod"), "GOCACHE": str(T / "cache"), "GOPROXY": "off", "GOSUMDB": "off",
-                     "GOTOOLCHAIN": "local", "CGO_ENABLED": "0"}, delai=1500)
+def env_go(t):
+    return {"PATH": "/usr/bin:/bin", "HOME": str(t / "maison"), "GOPATH": str(t / "gopath"), "GOMODCACHE": str(t / "mod"), "GOCACHE": str(T / "cache"), "GOPROXY": "off", "GOSUMDB": "off",
+            "GOTOOLCHAIN": "local", "CGO_ENABLED": "0"}
+
+
+def construire(src, t, cible="./cmd/..."):
+    """(code, empreinte des binaires, première et dernière ligne de la sortie)"""
+    code, s = H.lancer(src, f"{GO} build -mod=vendor -trimpath -buildvcs=false -o {t}/sortie/ {cible}", env_go(t), delai=1500)
+    h = hashlib.sha256(b"".join(f.read_bytes() for f in sorted((t / "sortie").glob("*")))).hexdigest()[:12] if code == 0 else None
+    l = [x.strip() for x in s.splitlines() if x.strip()]
+    return code, h, " … ".join([l[0][:110], l[-1][:80]]) if l else ""
+
+
+def compiles(src, t):
+    """Fichiers .go de vendor/ que la construction sous Linux compile vraiment."""
+    code, s = H.lancer(src, f"{GO} list -mod=vendor -deps -f '{{{{$d := .Dir}}}}{{{{range .GoFiles}}}}{{{{$d}}}}/{{{{.}}}}{{{{println}}}}{{{{end}}}}' ./cmd/...", env_go(t))
+    return [pathlib.Path(x) for x in s.split() if "/vendor/" in x and x.endswith(".go") and pathlib.Path(x).exists() and src in pathlib.Path(x).parents]
 
 
 def reference():
@@ -133,24 +147,32 @@ if __name__ == "__main__":
         arc, sans, refus = archives(src0, base / "nous")
         i, c, a, d = comparer(src0, arc)
         print(f"{nom}|{depot}@{commit[:12]}|{len(arc)} modules|sans empreinte d'archive {len(sans)} {sans[:3]}|refus {len(refus)}|identiques {i}|changés {len(c)} {c[:3]}|ajoutés {len(a)} {a[:3]}|retirés {len(d)} {d[:5]}", flush=True)
-        cible = max((x for x in (src0 / "vendor").rglob("*.go") if not x.name.endswith("_test.go")), key=lambda x: x.stat().st_size)
-        doc = next(x for x in sorted((src0 / "vendor").rglob("doc.go")))
-        for genre in ("saine", "fichier changé", "fichier ajouté", "fichier retiré"):
+        t = base / "t"
+        G.vider(t)
+        (t / "maison").mkdir(parents=True)
+        src = t / "src"
+        shutil.copytree(src0, src, symlinks=True)
+        fichiers = compiles(src, t)
+        # cible : dans un paquet compilé sous Linux et lié à tous les binaires du projet ou presque
+        cible = min((x for x in fichiers if "/golang.org/x/sys/unix/" in str(x)), key=lambda x: x.stat().st_size).relative_to(src)
+        petits = [x.relative_to(src) for x in sorted(fichiers, key=lambda x: (x.stat().st_size, str(x)))[:12]]
+        print(f"{nom}|{len(fichiers)} fichiers de vendor/ compilés sous Linux|cible {cible}", flush=True)
+        for genre in ("saine", "fichier changé", "fichier ajouté", *(f"fichier retiré {x.relative_to('vendor')}" for x in petits)):
             t = base / "t"
             G.vider(t)
             (t / "maison").mkdir(parents=True)
             src = t / "src"
             shutil.copytree(src0, src, symlinks=True)
             if genre == "fichier changé":
-                p = src / cible.relative_to(src0)
-                p.write_bytes(p.read_bytes() + b"\nfunc init() { println(\"altere\") }\n")
+                (src / cible).write_bytes((src / cible).read_bytes() + b"\nfunc init() { println(\"altere\") }\n")
             elif genre == "fichier ajouté":
-                p = src / cible.relative_to(src0)
-                paquet = re.search(rb"^package (\w+)", p.read_bytes(), re.M).group(1)
-                (p.parent / "zz_altere.go").write_bytes(b"package " + paquet + b"\n\nfunc init() { println(\"altere\") }\n")
-            elif genre == "fichier retiré":
-                (src / doc.relative_to(src0)).unlink()
+                paquet = re.search(rb"^package (\w+)", (src / cible).read_bytes(), re.M).group(1)
+                (src / cible).with_name("zz_altere.go").write_bytes(b"package " + paquet + b"\n\nfunc init() { println(\"altere\") }\n")
+            elif genre.startswith("fichier retiré"):
+                (src / "vendor" / genre.split(" ", 2)[2]).unlink()
             i, c, a, d = comparer(src, arc)
-            code, sortie = construire(src, t)
-            print(f"{nom}|{genre}|comparaison : identiques {i}, changés {c[:2]}, ajoutés {a[:2]}, retirés {d[:2]}|go build -mod=vendor : code {code} {sortie.strip().splitlines()[-1][:160] if sortie.strip() else ''}", flush=True)
+            code, h, mot = construire(src, t)
+            if genre == "saine":
+                h0 = h
+            print(f"{nom}|{genre}|comparaison : identiques {i}, changés {len(c)} {c[:1]}, ajoutés {len(a)}, retirés {len(d)}|go build -mod=vendor : code {code}, binaires {'inchangés' if h == h0 else 'CHANGÉS' if h else '-'}|{mot}", flush=True)
             G.vider(t)

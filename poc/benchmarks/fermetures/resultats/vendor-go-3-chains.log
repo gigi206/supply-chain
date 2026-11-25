@@ -1,0 +1,19 @@
+2026-11-25T19:09:25Z
+2026-11-25T19:09:25Z
+chains|tektoncd/chains@12d15b602dd5|485 modules|sans empreinte d'archive 0 []|refus 0|identiques 16030|changés 0 []|ajoutés 0 []|retirés 5 ['github.com/tommy-muehle/go-mnd/v2/.editorconfig', 'github.com/tommy-muehle/go-mnd/v2/.gitattributes', 'github.com/tommy-muehle/go-mnd/v2/.gitignore', 'github.com/tommy-muehle/go-mnd/v2/.goreleaser.yml', 'github.com/tommy-muehle/go-mnd/v2/Makefile']
+chains|9847 fichiers de vendor/ compilés sous Linux|cible vendor/golang.org/x/sys/unix/syscall_linux_amd64_gc.go
+chains|saine|comparaison : identiques 16030, changés 0 [], ajoutés 0, retirés 5|go build -mod=vendor : code 0, binaires inchangés|
+chains|fichier changé|comparaison : identiques 16029, changés 1 ['golang.org/x/sys/unix/syscall_linux_amd64_gc.go'], ajoutés 0, retirés 5|go build -mod=vendor : code 0, binaires CHANGÉS|
+chains|fichier ajouté|comparaison : identiques 16030, changés 0 [], ajoutés 1, retirés 5|go build -mod=vendor : code 0, binaires CHANGÉS|
+chains|fichier retiré github.com/aws/smithy-go/transport/http/protocol/internal/json/scanner.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 0, binaires inchangés|
+chains|fichier retiré github.com/fsnotify/fsnotify/internal/internal.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 0, binaires inchangés|
+chains|fichier retiré github.com/spf13/viper/internal/features/finder_default.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 1, binaires -|# github.com/spf13/viper … vendor/github.com/spf13/viper/viper.go:216:34: undefined: features.Finder
+chains|fichier retiré github.com/ProtonMail/go-crypto/openpgp/packet/config_v5.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 0, binaires CHANGÉS|
+chains|fichier retiré github.com/sagikazarmark/locafero/glob.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 1, binaires -|# github.com/sagikazarmark/locafero … vendor/github.com/sagikazarmark/locafero/finder.go:53:40: undefined: globMatch
+chains|fichier retiré github.com/spf13/viper/internal/features/bind_struct_default.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 1, binaires -|# github.com/spf13/viper … vendor/github.com/spf13/viper/viper.go:217:38: undefined: features.BindStruct
+chains|fichier retiré github.com/pelletier/go-toml/v2/doc.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 0, binaires inchangés|
+chains|fichier retiré github.com/aws/smithy-go/io/doc.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 0, binaires inchangés|
+chains|fichier retiré github.com/aws/smithy-go/doc.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 0, binaires inchangés|
+chains|fichier retiré github.com/rcrowley/go-metrics/runtime_no_cgo.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 1, binaires -|# github.com/rcrowley/go-metrics … vendor/github.com/rcrowley/go-metrics/runtime.go:138:24: undefined: numCgoCall
+chains|fichier retiré github.com/pelletier/go-toml/v2/internal/tracker/tracker.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 0, binaires inchangés|
+chains|fichier retiré github.com/kelseyhightower/envconfig/env_os.go|comparaison : identiques 16029, changés 0 [], ajoutés 0, retirés 6|go build -mod=vendor : code 1, binaires -|# github.com/kelseyhightower/envconfig … vendor/github.com/kelseyhightower/envconfig/envconfig.go:195:16: undefined: look

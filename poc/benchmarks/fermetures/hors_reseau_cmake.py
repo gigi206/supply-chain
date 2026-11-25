@@ -79,7 +79,7 @@ if __name__ == "__main__":
         except X.Refus as e:
             print("postsrsd|REFUS du lecteur :", e)
     for nom, ou, opts, ecartes in CAS:
-        if motif not in nom:
+        if motif.removesuffix("-systeme") not in nom:
             continue
         base = T / nom
         src0 = R.sources("cmake/" + nom, *ou)
@@ -96,6 +96,17 @@ if __name__ == "__main__":
                 break
         fs = {x["url"]: base / "nous/deps" / x["chemin"] for x in f.fichiers}
         (base / "nous/fichiers.json").write_text(json.dumps(sorted((x["url"], x["sha256"]) for x in f.fichiers), indent=1))
+        for opt, ec in (("paquets du système écartés", ecartes), ("paquets du système permis", [])):
+            t = base / "t"
+            G.vider(t)
+            (t / "maison").mkdir(parents=True)
+            shutil.copytree(src0, t / "src", symlinks=True)
+            code, sortie = construire(t / "src", t, [], fs, "b", opts, ec)
+            vus = sorted(set(re.findall(r"Found (\w+): (\S+)", sortie)))
+            print(f"{nom}|rien déposé, {opt}|code {code}|trouvés sur le poste {vus}|{[x.strip() for x in sortie.splitlines() if 'not found' in x][:3]}", flush=True)
+            G.vider(t)
+        if motif == "spz-systeme":
+            continue
         for voie in "abc":
             for genre in ("rien déposé", "saine", "altérée") if voie == "b" else ("saine", "altérée"):
                 t = base / "t"

@@ -279,14 +279,14 @@ Tous les bancs ont été repassés sur le même code : empreinte `61d86e3bd08f9f
 | PHP, C, C++ (et poetry, Pipfile, Gradle, NuGet) | **pas d'oracle** : verrou lu, face à une extraction indépendante | – | – | – |
 
 **Réserves.**
-1. **Dépendances git ou par URL** : rapatriées et contrôlées (commit), mais jamais consommées par une construction hors réseau. C'est là que « verrou non réécrit » sera le plus difficile.
+1. **Dépendances git ou par URL** : rapatriées et contrôlées (commit), mais jamais consommées par une construction hors réseau. C'est là que « verrou non réécrit » sera le plus difficile. *(Mesuré depuis, voir « Suite sans image ni outil téléchargé » : le tar livré ne suffit pas.)*
 2. **yarn 2+** : le `.tgz` est contrôlé au prefetch par ce que publie le registre ; le contrôle fort est fait par yarn à la construction (mesuré : `YN0018`). Un paquet sans checksum n’a que son complément.
 3. **La liste de formats « contrôlés sans rien ajouter »** plus haut vaut pour les empreintes que porte le verrou ; pour poetry, Pipfile, Gradle, NuGet et meson, aucune fermeture n'a été faite.
 4. **Complément** : confiance au premier relevé, à relire et à ranger hors du projet. Hermeto n'en a pas ; il accepte sans vérifier.
 5. **Outil de construction** : il fait partie des entrées et doit être à la version que le projet demande (pnpm-ni).
 6. **uv** : 1853 crates de `Cargo.lock` cachés dans des archives source sont dans le SBOM (notées par archive). Un scan signalera leurs CVE même si le projet installe des roues.
 7. **Propriétés** (89 différences sur le corpus, non éliminatoires) : 49 gems que nous disons sans empreinte et pas Hermeto, 24 modules Go marqués « vendor », 12 paquets Python « binaire » (connu au téléchargement), 2 dépendances git d'uv, 1 archive pnpm et 1 paquet npm à deux verrous. **Internes absents** (44) : 36 modules Go que Hermeto nomme d’après l’origine git, et 8 autres (5 projets Python sans nom déclaré, 1 Ruby, 1 Go, 1 yarn).
-8. **Dépôt hostile** : témoin incomplet (voir plus haut). Vendoring Go : `modules.txt` est comparé à `go.mod`, le contenu de `vendor/` ne l'est pas aux archives.
+8. **Dépôt hostile** : témoin incomplet (voir plus haut). Vendoring Go : `modules.txt` est comparé à `go.mod`, le contenu de `vendor/` ne l'est pas aux archives. *(Confirmé depuis, et une comparaison mesurée existe hors de l'outil, voir la suite.)*
 9. **Tout est local** : ni tâche Tekton, ni BuildKit, ni publication du SBOM signé, ni image d'outils. Aucune brique en service n'est touchée, aucun ADR rouvert. Faisable n'est pas adopté.
 
 **À signaler aux briques en service** (rien n'y est modifié) : Syft 1.38.0 est instable sur yarn 2+ et en manque 31 paquets sur Traefik ; il écarte par défaut les dépendances de développement (npm, composer) ; il lance `go list` si `go` est dans le PATH ; le SBOM de Hermeto n'a pas d'empreinte et n'est pas publié ; Hermeto accepte des gems et des archives sans empreinte sans le noter dans son SBOM.
@@ -339,7 +339,8 @@ Code inchangé (`61d86e3b`). Les bancs sont neufs : `hors_reseau_git.py`, `hors_
 | npm `chalk`, avec deux archives par URL | installé ; **altération acceptée** | installé ; 2 altérations refusées | idem |
 | bundler `json-schema` | – | installé ; autre commit refusé (`Revision … does not exist`) | – |
 
-- **La bonne forme est le dépôt superficiel (B)** : 8 cas sur 8, verrou et manifestes intacts, altérations refusées par git. Cargo avertit (`rejected … shallow roots`) mais construit (cargo 1.99.1, git 2.53.0).
+- **La bonne forme est le dépôt superficiel (B)** : 7 cas sur 8, verrou et manifestes intacts, altérations refusées par git ; le 8e (`fecha`) seulement avec `_PACOTE_NO_PREPARE_`, variable interne de npm. Cargo avertit (`rejected … shallow roots`) mais construit (cargo 1.99.1, git 2.53.0).
+- **Ce que B demande à la construction** : un réglage git `insteadOf` pour chaque dépôt ; pour cargo `CARGO_NET_GIT_FETCH_WITH_CLI=true` ; pour npm un mandataire de la boucle locale qui répond 404 à codeload, sinon npm échoue ([3 sur 3, `ENOTFOUND`](resultats/git-8-sans-mandataire.log)) et ne passe jamais à git. Si codeload est servi, npm prend l'archive **sans contrôle** (forme A).
 - **Pourquoi git refuse** ([`git-7-raisons`](resultats/git-7-raisons.log), avec témoin sain) : `not our ref` pour l'autre commit ; pour l'objet faussé, la copie en miroir échoue, mais **un simple `git fetch` du commit l'accepte** : l'objet manquant n'est vu qu'à l'extraction. Notre propre contrôle devra recalculer chaque objet. La colonne « git : » de `git-6` est fausse (ma sonde échouait sur elle-même) ; ce journal-ci la remplace.
 - **npm ne contrôle pas les dépendances git** : il le dit (`skipping integrity check for git dependency`) et ignore l'empreinte du verrou. Servi par codeload, un contenu changé est installé sans refus.
 - **Archives par URL de npm** : servies par un petit mandataire de rejeu TLS de la boucle locale (autorité jetable), sans réécrire le verrou ; npm contrôle leur `integrity`.
@@ -365,21 +366,21 @@ Sans `CHECKSUMS`, seul le complément relu (au prefetch) protège. Les versions 
 | `spz` (zlib, zstd) | construit ; **altération acceptée** | construit ; refusée ; rien déposé : échec | **échec** : la déclaration posée d'avance perd `SOURCE_SUBDIR` |
 | `Hexi` (googletest, SHA512) | construit ; **altération acceptée** | construit ; refusée ; rien déposé : échec | construit ; refusée |
 
-- **La bonne voie est b** : c'est CMake qui contrôle l'`URL_HASH` du projet, et le `CMakeLists.txt` ne change pas.
-- **CMake prend les paquets du système s'ils sont là** (`find_package(ZLIB)`), sans rien dire : il a fallu les écarter (`CMAKE_DISABLE_FIND_PACKAGE_*`). C'est une entrée hors de tout verrou.
+- **La bonne voie est b** : c'est CMake qui contrôle l'`URL_HASH` du projet, et le `CMakeLists.txt` ne change pas. Le refus ne tient que **hors réseau** : CMake supprime l'archive fautive puis la retélécharge.
+- **CMake prend les paquets du système s'ils sont là**, sans rien dire : mesuré sur `spz` ([journal](resultats/cmake-2-systeme.log)), rien de déposé, `zlib` du poste est prise et seul `zstd` manque. C'est une entrée hors de tout verrou ; les autres passages l'écartent (`CMAKE_DISABLE_FIND_PACKAGE_*`).
 - **Limites de notre outil** : `zlib.net` hors de la liste d'hôtes (refus voulu, mais la liste est dans le code) ; `URL_HASH SHA3_256` de `postsrsd` fait refuser tout le projet ; les formats de la partie B ne sont pas branchés sur `fermer.py`.
 
-**Contenu de `vendor/` (Go)** ([ggcr](resultats/vendor-go-1.log), [chains](resultats/vendor-go-1-chains.log), [référence](resultats/vendor-go-2-reference.log)) :
+**Contenu de `vendor/` (Go)** ([ggcr](resultats/vendor-go-3.log), [chains](resultats/vendor-go-3-chains.log), [référence](resultats/vendor-go-2-reference.log) ; les deux premiers passages, [ggcr](resultats/vendor-go-1.log) et [chains](resultats/vendor-go-1-chains.log), altéraient en partie des fichiers non compilés sous Linux : **témoins vides, remplacés**) :
 
 - Notre comparaison, sans rien exécuter, donne **exactement les écarts de `go mod vendor`** sur deux vrais projets (1330 et 16 036 fichiers) : `go-containerregistry` a 4 fichiers en trop, `tektoncd/chains` 5 fichiers en moins (aucun source).
-- Altérations (changé, ajouté, retiré) : la comparaison voit les 3 ; `go build -mod=vendor` compile sans rien dire le fichier changé et le fichier ajouté (retiré : sans rien dire sur l'un, échec de compilation sur l'autre).
+- Altérations, dans des fichiers que `go list` dit compilés sous Linux, sur les deux projets : la comparaison les voit toutes (28 sur 28). `go build -mod=vendor` compile **sans rien dire** le fichier changé et le fichier ajouté (binaires changés, 4 sur 4). Pour 24 retraits d'un seul fichier : 13 échecs de compilation, **11 silencieux, dont 4 changent le binaire** (par exemple `openpgp/packet/config_v5.go` de `chains`).
 - **`fermer.py` n'en voit aucune** (réserve 8 confirmée) : il faut y mettre cette comparaison.
 
 | Prédiction | Verdict |
 |---|---|
 | D1 | **Non tenue** : le tar suffit à cargo même pour un espace de travail sans héritage (`rand`), et à npm par rejeu de codeload ; il échoue sur l'héritage (`yazi`) |
-| D2 | **Tenue** (3 sur 3), et vraie aussi pour npm |
-| D3 | **Non tenue, en mieux** : le dépôt superficiel suffit aussi à cargo ; l'historique entier n'apporte rien |
+| D2 | **Tenue** : cargo ne refuse pas (3 sur 3), npm non plus (3 sur 3) ; un octet changé dans un tar n'est plus l'empreinte de `fermeture.json` ni de `bom.json` ([10 sur 10](resultats/git-8-d2.log)) |
+| D3 | **Non tenue, en mieux** : le dépôt superficiel suffit aussi à cargo ; l'historique entier n'apporte rien. `fecha` demande une variable interne dans les deux cas |
 | D4 | **Tenue** (28 refus sur 28 : 7 projets, B et C, 2 altérations), avec la réserve du simple `git fetch` |
 | D5 | **Non tenue** sur les dépôts essayés, **vraie** sur les témoins |
 | D6 | **Tenue** (2 sur 2, et avec B) |
@@ -387,9 +388,21 @@ Sans `CHECKSUMS`, seul le complément relu (au prefetch) protège. Les versions 
 | U2 | **Tenue** (1 projet) |
 | U3 | **Tenue** (2 projets) |
 | U4 | **Tenue** |
-| M1, M2, M3 | **Tenues** (b sur les 3 projets) |
-| N1 | **En partie** : `vendor/` de `go-containerregistry` n'est pas propre (4 fichiers en trop) ; les trois altérations sont vues ; un fichier retiré casse la compilation de `chains` |
+| M1, M2 | **Tenues** (M1 : b sur les 3 projets) |
+| M3 | **Tenue pour b (3 sur 3) ; c : 2 sur 3**, son passage sain échoue sur `spz` |
+| N1 | **En partie** : `vendor/` de `go-containerregistry` n'est pas propre (4 fichiers en trop) ; les altérations sont toutes vues par comparaison ; `go build` n'en voit aucune de changée ou d'ajoutée, mais 13 retraits sur 24 cassent la compilation |
 
 **Ce qu'il faut changer dans l'outil** (consigné, non fait dans ce passage) : 1. dépendances git livrées en dépôt superficiel, sous une forme reproductible, objets recalculés par nous ; 2. contenu de `vendor/` comparé aux archives ; 3. empreintes SHA3 ; 4. hôtes ajoutés par réglage relu, hors du projet ; 5. formats de la partie B branchés sur `fermer.py`.
 
 **Toujours pas fait** : Java, uv, PHP, conan, meson, yarn 1, pnpm 11.20.0, archives par URL de yarn 2+, pip par git (images ou outils : réponse du propriétaire attendue).
+
+**Matrice, lignes changées par cette suite** (cases mesurées seulement ; les autres lignes du Bilan restent valables) :
+
+| | Construit hors réseau, verrou intact | Altération refusée à la construction |
+|---|---|---|
+| Go, `vendor/` | 2 vrais projets (sans fermeture : le code est dans le dépôt) | **non** par `go build` ; oui par notre comparaison, **pas encore dans l'outil** |
+| JavaScript npm, dépendances git | 3 scénarios de Hermeto, dont 1 avec une variable interne ; **hors de la forme livrée par l'outil** (tar) | ✔ avec le dépôt superficiel ; **non** avec le tar servi par codeload |
+| JavaScript npm, archives par URL | 1 scénario (2 archives), par rejeu TLS | non mesurée |
+| Rust cargo, dépendances git | 2 scénarios et 2 vrais projets, **hors de la forme livrée par l'outil** | ✔ avec le dépôt superficiel ; **non** avec le tar |
+| Ruby bundler | 2 vrais projets et 1 scénario (dont 1 gem par git) | 1 sur 3 (celui qui a `CHECKSUMS`) |
+| C et C++, CMake FetchContent | 3 vrais projets, par un banc (format non branché sur `fermer.py`) | ✔ hors réseau, voie b (3 sur 3) |
