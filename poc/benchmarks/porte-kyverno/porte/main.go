@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -21,12 +22,14 @@ const usage = `porte juger -kyverno bin -politiques dir -image dépôt@digest -c
 porte juger -kyverno bin -politiques dir -entree f.json -image dépôt@digest [-heure RFC3339] [-reglages f.json]
 porte juger -kyverno bin -politiques dir -brut f.json [-reglages f.json]
   écrit le verdict en JSON ; code 0 : admis, 1 : refus, 3 : panne (refus aussi)
+  -a-conclure f.json : l'écrit aussi là, et rend 0 sur un refus (les autres contrôles du Job tournent) ; à conclure ensuite
+porte conclure -verdict f.json -image ref          code 0 si ce verdict admet cette image, 1 sinon, 3 s'il est illisible
 porte references -brut f.json                      références à vérifier en plus de l'image (fermetures)
 porte reglages -politiques dir -reglages f.json    contrôle d'un fichier de réglages, sans juger
 `
 
 type Options struct {
-	Kyverno, Politiques, Entree, Image, Heure, Reglages, Brut, Cosign, Cle, CA, URL, Revision string
+	Kyverno, Politiques, Entree, Image, Heure, Reglages, Brut, Cosign, Cle, CA, URL, Revision, AConclure, Verdict string
 }
 
 func main() {
@@ -37,7 +40,7 @@ func main() {
 	var o Options
 	fs := flag.NewFlagSet(os.Args[1], flag.ContinueOnError)
 	for n, v := range map[string]*string{"kyverno": &o.Kyverno, "politiques": &o.Politiques, "entree": &o.Entree, "image": &o.Image, "heure": &o.Heure, "reglages": &o.Reglages, "brut": &o.Brut,
-		"cosign": &o.Cosign, "cle": &o.Cle, "ca": &o.CA, "url": &o.URL, "revision": &o.Revision} {
+		"a-conclure": &o.AConclure, "verdict": &o.Verdict, "cosign": &o.Cosign, "cle": &o.Cle, "ca": &o.CA, "url": &o.URL, "revision": &o.Revision} {
 		fs.StringVar(v, n, "", "")
 	}
 	if fs.Parse(os.Args[2:]) != nil || fs.NArg() > 0 {
@@ -46,18 +49,38 @@ func main() {
 	switch os.Args[1] {
 	case "juger":
 		v := juger(o)
-		e := json.NewEncoder(os.Stdout)
+		var b bytes.Buffer
+		e := json.NewEncoder(&b)
 		e.SetEscapeHTML(false)
 		if err := e.Encode(v); err != nil {
 			os.Exit(3)
 		}
-		switch v.Verdict {
-		case "admis":
-		case "refus":
+		if _, err := os.Stdout.Write(b.Bytes()); err != nil {
+			os.Exit(3)
+		}
+		if o.AConclure != "" {
+			if err := deposer(o.AConclure, b.Bytes()); err != nil {
+				fmt.Fprintln(os.Stderr, "KO  ", err)
+				os.Exit(3)
+			}
+		}
+		switch {
+		case v.Verdict == "admis", v.Verdict == "refus" && o.AConclure != "":
+		case v.Verdict == "refus":
 			os.Exit(1)
 		default:
 			os.Exit(3)
 		}
+	case "conclure":
+		admis, err := conclure(o.Verdict, o.Image)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "KO  ", err)
+			os.Exit(3)
+		}
+		if !admis {
+			os.Exit(1)
+		}
+		fmt.Println("OK   admise")
 	case "references":
 		l, err := references(o.Brut)
 		if err != nil {
@@ -81,6 +104,40 @@ func main() {
 		fmt.Fprint(os.Stderr, usage)
 		os.Exit(3)
 	}
+}
+
+// deposer : jamais par-dessus un verdict déjà là.
+func deposer(f string, b []byte) error {
+	x, err := os.OpenFile(f, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = x.Write(b)
+	return errors.Join(err, x.Close())
+}
+
+// conclure : le verdict déposé admet cette image, sans rien qui le contredise. Seul « admis » conclut.
+func conclure(f, image string) (bool, error) {
+	b, err := os.ReadFile(f)
+	if err != nil {
+		return false, err
+	}
+	var v Verdict
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&v); err != nil {
+		return false, err
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return false, errors.New("verdict : texte après la valeur JSON")
+	}
+	if image == "" || v.Image != image {
+		return false, fmt.Errorf("verdict d'une autre image : %.120q", v.Image)
+	}
+	if v.Verdict == "admis" && (len(v.Violations) > 0 || len(v.NonJugees) > 0 || v.Motif != "" || len(v.Succes) == 0) {
+		return false, errors.New("verdict admis qui se contredit")
+	}
+	return v.Verdict == "admis", nil
 }
 
 func references(brut string) ([]string, error) {

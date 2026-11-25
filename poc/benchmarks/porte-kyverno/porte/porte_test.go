@@ -305,3 +305,45 @@ func TestLireCodes(t *testing.T) {
 	deux("b.un", `"niveau":"refus","intouchable":true,"prealable":"a.un"`)
 	essai("préalables en boucle", false)
 }
+
+func TestConclure(t *testing.T) {
+	const img = "reg/app@sha256:1"
+	f := filepath.Join(t.TempDir(), "v.json")
+	for i, x := range []struct {
+		verdict string
+		admis   bool
+		panne   bool
+	}{
+		{`{"verdict":"admis","image":"reg/app@sha256:1","succes":["a.b"]}`, true, false},
+		{`{"verdict":"refus","image":"reg/app@sha256:1","succes":["a.b"],"violations":[{"code":"a.b"}]}`, false, false},
+		{`{"verdict":"panne","image":"reg/app@sha256:1","motif":"x"}`, false, false},
+		{`{"verdict":"","image":"reg/app@sha256:1","succes":["a.b"]}`, false, false},
+		{`{"verdict":"admis","image":"reg/app@sha256:2","succes":["a.b"]}`, false, true},
+		{`{"verdict":"admis","image":"reg/app@sha256:1","succes":[]}`, false, true},
+		{`{"verdict":"admis","image":"reg/app@sha256:1","succes":["a.b"],"violations":[{"code":"a.b"}]}`, false, true},
+		{`{"verdict":"admis","image":"reg/app@sha256:1","succes":["a.b"],"nonJugees":["a.c"]}`, false, true},
+		{`{"verdict":"admis","image":"reg/app@sha256:1","succes":["a.b"],"motif":"x"}`, false, true},
+		{`{"verdict":"admis","image":"reg/app@sha256:1","succes":["a.b"],"x":1}`, false, true},
+		{`{"verdict":"admis","image":"reg/app@sha256:1","succes":["a.b"]} {}`, false, true},
+		{``, false, true},
+	} {
+		os.Remove(f)
+		if err := deposer(f, []byte(x.verdict)); err != nil {
+			t.Fatal(err)
+		}
+		admis, err := conclure(f, img)
+		if admis != x.admis || (err != nil) != x.panne {
+			t.Errorf("%d : %v %v", i, admis, err)
+		}
+	}
+	if err := deposer(f, nil); err == nil {
+		t.Error("verdict écrasé")
+	}
+	if _, err := conclure(f+"x", img); err == nil {
+		t.Error("verdict absent : lu")
+	}
+	os.WriteFile(f, []byte(`{"verdict":"admis","image":"","succes":["a.b"]}`), 0o600)
+	if _, err := conclure(f, ""); err == nil {
+		t.Error("sans image : lu")
+	}
+}

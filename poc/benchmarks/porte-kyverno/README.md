@@ -417,3 +417,11 @@ Prédictions, avant les passages :
 **Mutations d'image sur les règles finales** (prédiction, avant le passage, en deux moitiés autour du scan de 09:30 UTC) : **I16**, toutes vues par le résultat d'une règle, sauf les 2 gardes équivalentes déjà connues (vues par un terme) et au plus 2 autres ; la garde `URI_BUILDER` est vue par un cas `lecture_taskrun_uri_*`.
 
 **Tous les cas écrits, enveloppe corrigée** (07:46 à 08:29 UTC, [journal](resultats/bout-3.log)) : 449 cas face au vrai `ec`, **0 `PERMISSIF`, 0 `KO COMPTE`** ; 254 identiques, 115 refusés des deux côtés, 54 refusés ici et admis par `ec` (39 par la forme, 15 pannes), 17 plus stricts, 9 autres codes, avertissements ou termes. Neuf anciens cas changent de classe, tous vers une panne : sept étaient déjà refusés ; `fermeture_abimee_et_bonne` et `fermeture_bonne_et_abimee` étaient admis et bloquent désormais (une attestation illisible à côté d'une bonne, que cosign taisait) : plus strict qu'`ec`, voulu.
+
+## Répétition locale de l'essai dans un pod (prédictions, 25/11/2026, avant l'essai)
+
+Aucun cluster. [`repetition.py`](repetition.py) met l'enveloppe, Kyverno et cosign dans une racine vide en lecture seule (trois binaires statiques, politiques en fichiers), utilisateur 65532, `/tmp` de 256 Mo, environnement réduit à `HOME` et `TMPDIR`, comme le Job de la porte en service. Nouveau dans l'enveloppe : `juger -a-conclure` dépose le verdict et rend 0 sur un refus, pour que les autres contrôles du Job tournent ; `conclure` ne rend 0 que si ce verdict admet **cette** image (aujourd'hui, le succès d'`ec` se lit dans ses journaux ; là, un conteneur échoue). Les plafonds de mémoire, la résolution de noms du cluster et la ConfigMap restent à mesurer dans un vrai pod.
+
+- **M1** : les verdicts sont ceux de `bout.py`, au champ près (hors heure), codes de sortie compris. Confiance moyenne (Kyverno ou cosign peuvent écrire hors de `/tmp`).
+- **M2** : rien ne reste dans `/tmp` après un jugement. Confiance moyenne.
+- **M3** : moins de 512 Mo par processus. Confiance bonne (230 Mo mesurés pour Kyverno).
