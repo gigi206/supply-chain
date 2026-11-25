@@ -1,0 +1,18 @@
+# 2026-11-25T11:54:18Z reel
+R1 3a7ca1b1, clé d'alors, source attendue|IDENTIQUE|ec refus ['porte.fermeture_plateforme', 'trusted_task.trusted'] (6 att, 1 sig)|ici refus ['porte.fermeture_plateforme', 'trusted_task.trusted'] |horodatage.sh : 6 / 6 égales
+R1 3a7ca1b1, clé d'alors, sans source|IDENTIQUE|ec refus ['porte.fermeture_plateforme', 'slsa_source_correlated.source_code_reference_provided', 'trusted_task.trusted'] (6 att, 1 sig)|ici refus ['porte.fermeture_plateforme', 'slsa_source_correlated.source_code_reference_provided', 'trusted_task.trusted'] |horodatage.sh : 6 / 6 égales
+R1 3a7ca1b1, clé d'alors, mauvaise révision|IDENTIQUE|ec refus ['porte.fermeture_plateforme', 'slsa_source_correlated.expected_source_code_reference', 'trusted_task.trusted'] (6 att, 1 sig)|ici refus ['porte.fermeture_plateforme', 'slsa_source_correlated.expected_source_code_reference', 'trusted_task.trusted'] |horodatage.sh : 6 / 6 égales
+R1 3a7ca1b1, clé actuelle|AUTRES-CODES|ec refus ['builtin.attestation.signature_check', 'builtin.image.signature_check'] (0 att, 0 sig)|ici refus ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.image_signature', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference'] |horodatage.sh : HORODATAGE|refus|aucune attestation vérifiée par ec / HORODATAGE|refus|aucune attestation vérifiée par ec égales
+R1 verdict archivé du 03/11 : 6 signatures, les mêmes que les nôtres : True ; violations archivées [], succès 33
+f5e6bcb0 dans le layout : None
+porte-ba-webhook : 1 signature(s) d'image, 6 attestations
+  signature d'image vérifiée sur la charge reconstruite : Verified OK
+porte-ba-rattrapage : 1 signature(s) d'image, 8 attestations
+  signature d'image vérifiée sur la charge reconstruite : Verified OK
+R2 f5e6bcb0, clé actuelle, source attendue|IDENTIQUE|ec admis (4 att, 1 sig)|ici admis [] |horodatage.sh : 4 / 4 égales
+R2 f5e6bcb0, clé actuelle, sans source|IDENTIQUE|ec refus ['slsa_source_correlated.source_code_reference_provided'] (4 att, 1 sig)|ici refus ['slsa_source_correlated.source_code_reference_provided'] |horodatage.sh : 4 / 4 égales
+R2 f5e6bcb0, clé actuelle, mauvaise révision|IDENTIQUE|ec refus ['slsa_source_correlated.expected_source_code_reference'] (4 att, 1 sig)|ici refus ['slsa_source_correlated.expected_source_code_reference'] |horodatage.sh : 4 / 4 égales
+R2 f5e6bcb0, clé d'alors|AUTRES-CODES|ec refus ['builtin.attestation.signature_check', 'builtin.image.signature_check'] (0 att, 0 sig)|ici refus ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.image_signature', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference'] |horodatage.sh : HORODATAGE|refus|aucune attestation vérifiée par ec / HORODATAGE|refus|aucune attestation vérifiée par ec égales
+R2 f5e6bcb0, fermeture sans attestation|IDENTIQUE|ec refus ['porte.fermeture_plateforme'] (4 att, 1 sig)|ici refus ['porte.fermeture_plateforme'] |horodatage.sh : 4 / 4 égales
+R2 f5e6bcb0, sans signature d'image ni fermeture|IDENTIQUE|ec refus ['builtin.image.signature_check', 'porte.fermeture_plateforme', 'porte.image_signature'] (4 att, 0 sig)|ici refus ['porte.fermeture_plateforme', 'porte.image_signature'] |horodatage.sh : 4 / 4 égales
+code 0 2026-11-25T11:55:33Z

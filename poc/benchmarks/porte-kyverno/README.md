@@ -474,3 +474,5 @@ Les 449, 586 et 513 cas face au vrai `ec` ont été mesurés sur `6b716aa0` et `
 **Reste pour un vrai pod** : image poussée dans Zot, résolution de noms et politique réseau, plafonds de mémoire ; ConfigMap de 502 Kio par `create` ou `--server-side` (un `kubectl apply` côté client recopie le contenu dans une annotation bornée à 256 Kio) ; `juger()` de `politique.sh` lit la forme JSON d'`ec` (`.components[].violations`), à adapter dans un fichier partagé.
 
 **I18 tenue** (passage [13](resultats/mutations-13.log), départ 11:41:43 UTC ; [12](resultats/mutations-12.log) : 4 mutations ne compilaient pas, réécrites) : **211 vues sur 216**, aucune nouvelle survivante ; les 5 sont les équivalentes déjà connues.
+
+**I17 tenue** (binaire `3c53a957`, [image](resultats/parite-image-10.log) 12:40:02 UTC, [scan](resultats/parite-scan-7.log) 12:46:05 UTC) : 3425 cas d'image et 47 directes, 1323 de scan, **0 `PERMISSIF`, 0 `KO`**, mêmes classes cas par cas en 1.20.0 et 1.19.2 et qu'aux passages précédents ; un `IDENTIQUE` de plus, `fermeture_builder_adresse`, identique aussi face au vrai `ec` ([journal](resultats/bout-fermeture-1.log)).
