@@ -1,0 +1,7 @@
+2026-11-25T11:28:04Z
+OK   gofmt
+OK   vet
+OK   bibliothèque standard seule
+ok  	supply-chain.example/porte	5.326s	coverage: 90.0% of statements
+OK   binaire 3c53a957320904de
+code 0 2026-11-25T11:28:12Z

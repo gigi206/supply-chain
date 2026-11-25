@@ -82,10 +82,10 @@ GO_MUT["main.go"] += [('os.O_EXCL', '0'), ('d.DisallowUnknownFields()\n\tif err 
                       (' || len(v.Succes) == 0) {', ') {'), ('return v.Verdict == "admis", nil', 'return v.Verdict != "refus", nil')]
 GO_MUT["main.go"].append(('o.Cosign: &v.Juge.Cosign, ', ''))
 GO_MUT["main.go"].append(('o.Heure = v.Heure.Format(time.RFC3339)\n\t\te, err := lireScan', 'o.Heure = ""\n\t\te, err := lireScan'))
-GO_MUT["entree.go"] += [('if err := lireUn(b, &x); err != nil {\n\t\treturn nil, fmt.Errorf("scan', 'if err := lireUn(b, &x); err != nil && false {\n\t\treturn nil, fmt.Errorf("scan'), ('if err := sansDoublon(d); err != nil {\n\t\treturn nil', 'if false {\n\t\treturn nil'),
-                       ('!ok || len(m) != 2 ||', 'len(m) != 2 ||'), ('!ok || len(m) != 2 ||', '!ok ||'), (' || "sha256:"+digest != g {', ' {'), ('if vues[k] {', 'if false {'), ('vues[k] = true', 'vues[k] = false'),
+GO_MUT["entree.go"] += [('if err := lireUn(b, &x); err != nil {\n\t\treturn nil, fmt.Errorf("scan', 'if err := lireUn(b, &x); err != nil && false {\n\t\treturn nil, fmt.Errorf("scan'), ('if err := sansDoublon(d); err != nil {\n\t\treturn nil', 'if err := sansDoublon(d); err != nil && false {\n\t\treturn nil'),
+                       ('!ok || len(m) != 2 ||', '(!ok && false) || len(m) != 2 ||'), ('!ok || len(m) != 2 ||', '!ok ||'), (' || "sha256:"+digest != g {', ' || digest+g == "zut" {'), ('if vues[k] {', 'if false {'), ('vues[k] = true', 'vues[k] = false'),
                        ('if err := sansDoublon(d); err != nil {\n\t\t\treturn err', 'if err := sansDoublon(d); err != nil && false {\n\t\t\treturn err'), ("if g == '{' {", "if g == '[' {"), ('"horloge": horloge, "statements": enonces}', '"horloge": "2026-11-24T12:00:00Z", "statements": enonces}'),
-                       ('"statements": enonces}', '"statements": []any{}}'), ('vues := map[any]bool{}\n\tfor d.More() {', 'for d.More() {\n\t\tvues := map[any]bool{}')]
+                       ('"statements": enonces}', '"statements": enonces[:0]}'), ('vues := map[any]bool{}\n\tfor d.More() {', 'for d.More() {\n\t\tvues := map[any]bool{}')]
 GO_MUT["reglages.go"] += [('if len(termes[x.Prealable]) > 0 {', 'if false {'), ('if len(v.NonJugees) > 0 && len(v.Violations) == 0 {', 'if false {')]
 SCAN_MUT = [
     ('(19|20|21)[0-9]{2}-', '[0-9]{4}-'), (' && !format.datetime().validate({x}).hasValue()', ''), ('([01][0-9]|2[0-3]):[0-5][0-9])$', '[0-9]{2}:[0-9]{2})$'),

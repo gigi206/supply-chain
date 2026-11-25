@@ -1,0 +1,13 @@
+# 2026-11-25T11:28:12Z
+témoin enveloppe, copie non modifiée : passe 
+SURVIT porte/main.go : 'o.Cosign == "" || ' -> ''
+SURVIT porte/main.go : 'o.CA == "" || ' -> ''
+SURVIT porte/main.go : 'if *x, err = empreinte(f); err != nil {' -> 'if *x, err = empreinte(f); err != nil && false {'
+NULLE porte/entree.go : ne compile pas : 'if err := sansDoublon(d); err != nil {\n\t\treturn nil'
+NULLE porte/entree.go : ne compile pas : '!ok || len(m) != 2 ||'
+NULLE porte/entree.go : ne compile pas : ' || "sha256:"+digest != g {'
+NULLE porte/entree.go : ne compile pas : '"statements": enonces}'
+SURVIT porte/collecte.go : '!sorti || ctx.Err() != nil {' -> '!sorti && false {'
+SURVIT porte/collecte.go : 'if err := json.Unmarshal(ligne, &v); err != nil {' -> 'if err := json.Unmarshal(ligne, &v); err != nil && false {'
+BILAN enveloppe : 207 vues sur 216, 4 nulles
+code 0 2026-11-25T11:38:05Z
