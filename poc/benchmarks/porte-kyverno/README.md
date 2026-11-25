@@ -335,5 +335,13 @@ La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est p
 
 **Bundles** (L5, 03:29 puis 04:06 UTC, [journal 1](resultats/bout-bundles-1.log), [journal 2](resultats/bout-bundles-2.log)) : **L5 non tenue, en mieux**. `ec` ne lit bien que le bundle signé par la clé (le `.att` plus récent et mauvais est caché), mais il **refuse** : le bundle lui cache aussi la signature d'image, et `porte.image_signature` l'exige. L'attaque échoue donc sur la porte en service ; cette règle est indispensable. `cosign verify`, lui, accepte alors l'image : ne pas s'y fier seul. L'enveloppe tombe en panne dès qu'un bundle est là ; plus stricte sur une fermeture (`ec` admet).
 
-**Premier passage de la parité** : voir plus bas.
+**Parité sur les 408 cas écrits** (03:26 à 04:13 UTC, [journal](resultats/bout-1.log), enveloppe d'avant le contrôle de l'image) :
 
+- **L1 tenue : 0 cas admis ici que le vrai `ec` refuse.** 247 identiques (codes, avertissements, termes), 91 refusés des deux côtés (forme ou panne), 41 refusés ici et admis par `ec` (forme ou panne, motifs déjà classés), 17 plus stricts, 12 autres codes, avertissements ou termes.
+- **L2 non tenue telle quelle** : l'oracle donne les codes du vrai `ec` dans 377 cas sur 408. Les 31 autres : schéma (le vrai `ec` rejette l'attestation entière, `builtin.attestation.signature_check`, zéro attestation), conflits de Rego (`ec` en erreur, 3), aucune attestation (1). **Trois cas où l'oracle admet et où `ec` refuse** : deux contenus en base64 illisible (schéma) et un registre inexistant dans ce banc ; l'enveloppe les refuse aussi. L'oracle était donc **moins strict que le vrai `ec` sur le schéma** : c'est ce que le passage suivant vérifie sur les cas altérés.
+- **L3 tenue là où l'enveloppe admet** : mêmes signatures dans 377 cas ; 20 diffèrent, tous refusés ou en panne (17 où `ec` a rejeté l'attestation par le schéma ou s'est arrêté en erreur, 3 en panne ici).
+- **L4 tenue** : `sujet_second_*` mal formés sont tus par cosign et deviennent « aucune provenance », refus comme chez `ec` ; les contenus illisibles restent des pannes.
+
+### Cas altérés admis des deux côtés, face au vrai `ec` (prédiction, 25/11/2026, avant le passage)
+
+**L7** : un cas permissif n'est possible que si l'enveloppe admet. Parmi les cas altérés que l'oracle et l'enveloppe admettent tous deux, le vrai `ec` (schéma plus sévère) en refusera quelques-uns : formats d'URI, encodages. Confiance moyenne. Chacun serait un `PERMISSIF`, à corriger dans `image.forme`.

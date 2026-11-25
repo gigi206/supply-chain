@@ -127,11 +127,17 @@ INTEGRES = {"builtin.image.signature_check"}   # ici : porte.image_signature
 
 
 def main():
-    b = Banc()
+    b = Banc("travail-bout-admis" if MOTIF == "admis" else "travail-bout")
     img = {n: b.z.image(depot.split("/", 1)[1], f"image {n}")[7:] for n, depot in (("D", k.DEPOT), ("F", k.DF), ("FD", k.DFD))}
     rep = {k.D: img["D"], k.F: img["F"], k.FD: img["FD"]}
-    cas = {n: substituer(c, rep) for n, c in k.ecrits().items() if re.search(MOTIF, n)}
+    if MOTIF == "admis":   # cas altérés que l'oracle et l'enveloppe admettent : les seuls où le vrai ec pourrait être plus strict qu'elle
+        fige = json.loads((ICI / "ecarts-image.json").read_text())
+        cas = {n: substituer(c, rep) for n, c in k.tous(C, cal.enonces).items() if ":" in n and not n.startswith("reel:") and fige.get(n, ["IDENTIQUE"])[0] in ("IDENTIQUE", "AVERTIS", "TERMES")}
+    else:
+        cas = {n: substituer(c, rep) for n, c in k.ecrits().items() if re.search(MOTIF, n)}
     oracle = cal.oracle({n: k.entree_oracle(c) for n, c in cas.items()}, b.z.d)
+    if MOTIF == "admis":
+        cas = {n: c for n, c in cas.items() if not oracle[n]["refus"]}
     h = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip()
     print(f"# {h} ; {len(cas)} cas, enveloppe {hashlib.sha256(pathlib.Path(BIN).read_bytes()).hexdigest()[:16]}", flush=True)
     classes, versus, horo = collections.Counter(), collections.Counter(), collections.Counter()

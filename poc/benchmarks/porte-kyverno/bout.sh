@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Jalon 3, registre jetable : aucun cluster, aucune sortie réseau, clés d'essai jetables, outils épinglés par mise (rien d'installé).
 #   bout.sh sonde             ce que cosign rend (K1 à K9)
-#   bout.sh parite [motif]    vrai ec et enveloppe (vrai cosign, vrai Kyverno) sur les mêmes images signées
+#   bout.sh parite [motif]    vrai ec et enveloppe (vrai cosign, vrai Kyverno) sur les mêmes images signées ; motif « admis » : cas altérés admis
 #   bout.sh bundles|reel      bundles à côté des attestations ; images et enveloppes réelles
 set -euo pipefail
 cd "$(dirname "$0")"

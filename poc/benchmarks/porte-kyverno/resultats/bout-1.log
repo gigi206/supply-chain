@@ -141,3 +141,28 @@ FORME-REFUS|ORACLE-AUTRES-CODES|invocation_vide|ec ['builtin.attestation.signatu
 FORME-REFUS|ORACLE-EGAL|ref_nom_nombre|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
 FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_sans_task|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
 FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_resolveur|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_nom_nombre_resolveur_sans_task|ec ['trusted_task.trusted'] (2 att, 1 sig)|ici ['image.forme']|oracle ['trusted_task.trusted']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nombre|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nombre_sans_task|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nul|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+FORME-REFUS|ORACLE-EGAL|ref_genre_nul_sans_task|ec ['slsa_build_scripted_build.build_task_image_results_found'] (2 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 2/2||
+PANNE-REFUS|ORACLE-PERMISSIF|contenu_non_base64_en_plus|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|contenu pipelineTask : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_non_base64_a_la_place|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 0/0|contenu pipelineTask : illegal base64 data at input byte 0|
+PANNE-ADMIS|ORACLE-EGAL|contenu_non_json_en_plus|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|contenu pipelineTask : invalid character 'x' looking for beginning of value|
+PANNE-REFUS|ORACLE-EGAL|contenu_non_json_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/0|contenu pipelineTask : invalid character 'x' looking for beginning of value|
+PANNE-ADMIS|ORACLE-EGAL|contenu_vide_en_plus|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|contenu pipelineTask : EOF|
+PANNE-REFUS|ORACLE-EGAL|contenu_vide_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/0|contenu pipelineTask : EOF|
+FORME-ADMIS|ORACLE-EGAL|contenu_texte_en_plus|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|contenu_texte_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|contenu_liste_en_plus|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|contenu_liste_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/1||
+FORME-ADMIS|ORACLE-EGAL|contenu_nul_en_plus|ec [] (1 att, 1 sig)|ici ['image.forme']|oracle []|horodatage 1/1||
+FORME-REFUS|ORACLE-EGAL|contenu_nul_a_la_place|ec ['slsa_build_scripted_build.build_task_image_results_found'] (1 att, 1 sig)|ici ['image.forme']|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 1/1||
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_nombre_en_plus|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|contenu pipelineTask : EOF|
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_nombre_a_la_place|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check', 'slsa_build_scripted_build.build_task_image_results_found']|horodatage 0/0|contenu pipelineTask : EOF|
+PANNE-REFUS|ORACLE-PERMISSIF|contenu_base64_url_en_plus|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|contenu pipelineTask : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-AUTRES-CODES|contenu_base64_url_a_la_place|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['slsa_build_scripted_build.build_task_image_results_found']|horodatage 0/0|contenu pipelineTask : illegal base64 data at input byte 0|
+FORME-REFUS|ORACLE-EGAL|reel_t7_sans_date|ec ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues'] (2 att, 1 sig)|ici ['image.forme']|oracle ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues']|horodatage 2/2||
+BILAN|AUTRES-CODES 4|AVERTIS 2|FORME-ADMIS 39|FORME-REFUS 82|IDENTIQUE 247|PANNE-ADMIS 2|PANNE-REFUS 9|PLUS-STRICT 17|TERMES 6
+BILAN|ORACLE-AUTRES-CODES 28|ORACLE-EGAL 377|ORACLE-PERMISSIF 3
+BILAN|signatures pour l'horodatage : différentes 20|panne 11|égales 377
