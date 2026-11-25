@@ -1,0 +1,43 @@
+# 2026-11-25T02:47:00Z ; 67 énoncés v1 distincts, 67 à sujet sha256, 106 TaskRuns signés
+    170  conditions
+      2  date de forme autre
+    132  date de forme stricte
+    267  paramètre, valeur str
+    267  paramètres
+     73  résultat de type object, valeur dict
+    141  résultat de type string, valeur str
+    214  résultats
+     20  tâche sans metadata
+     20  tâche sans status
+     39  tâche, clé apiVersion
+     39  tâche, clé kind
+     86  tâche, clé metadata
+    106  tâche, clé spec
+     86  tâche, clé status
+     20  étiquette absente tekton.dev/pipelineTask
+     20  étiquette absente tekton.dev/task
+banc|60298d05af53|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/aucune/enveloppes.json (+27)|
+banc|a9a44c6b0fe5|forme refusée (provenance)|slsa sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/buildtype/enveloppes.json (+1)|
+banc|8b2b8366671f|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/commit_faux/enveloppes.json (+1)|
+banc|b84feb24de5f|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/dep_en_trop/enveloppes.json (+1)|
+banc|8b87d3f4f340|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/deux/enveloppes.json (+5)|
+banc|2ae94c5bf52f|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'trusted_task.trusted_parameters']|banc-m4c-provenance-copie/digest_publier/enveloppes.json (+1)|
+banc|ea3afb467151|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/entree_digest/enveloppes.json (+1)|
+banc|6c4163c48249|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/epoque/enveloppes.json (+1)|
+banc|9ee5d1545e66|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-m4c-provenance-copie/git_absente/enveloppes.json (+1)|
+banc|fd4e61627875|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/image_pas/enveloppes.json (+1)|
+banc|e6070be99091|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/kata_ailleurs/enveloppes.json (+1)|
+banc|5d4c35ebbbeb|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted']|banc-m4c-provenance-copie/kata_retire/enveloppes.json (+1)|
+banc|e49aa2b09c00|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.subject_build_task_matches']|banc-m4c-provenance-copie/sujet/enveloppes.json (+1)|
+banc|fa68c39acec1|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/aucune/enveloppes.json (+21)|
+banc|3c4a38a66f54|forme refusée (provenance)|slsa sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/buildtype/enveloppes.json (+1)|
+banc|63a16f588896|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/dep_digest/enveloppes.json (+1)|
+banc|301d5c1051ef|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/dep_en_trop/enveloppes.json (+1)|
+banc|4dd6d6083c9b|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/dep_retiree/enveloppes.json (+1)|
+banc|4010dd8946a3|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/deux/enveloppes.json (+5)|
+banc|0d2ec95b2fe9|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/ligne_vide/enveloppes.json (+1)|
+banc|8cd4e3cf5131|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/liste/enveloppes.json (+1)|
+banc|3044b145cdc8|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/param_en_trop/enveloppes.json (+1)|
+banc|d03a2bfff5eb|forme refusée (provenance)|slsa-tekton sans runSpec|oracle ['slsa_build_build_service.slsa_builder_id_accepted', 'slsa_build_scripted_build.build_task_image_results_found', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided', 'slsa_source_version_controlled.materials_format_okay']|banc-provenance/sujet/enveloppes.json (+1)|
+PLATEFORME|4dab2c4b3d04|panne|slsa-definitions.md sans runSpec|oracle ['attestation_type.pipelinerun_attestation_found', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference', 'slsa_source_correlated.source_code_reference_provided']|buildkit/provenance.json (+0)|image sans digest, ou référence illisible
+BILAN|banc forme admise 16|banc forme refusée (provenance) 23|plateforme forme admise 27|plateforme panne 1

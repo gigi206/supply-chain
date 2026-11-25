@@ -241,6 +241,22 @@ De même, une tâche **en échec** sans cette étiquette est admise, et `build_s
 4. **Verdict trompeur quand la forme refuse** : les autres règles rendent une liste vide et sont rangées en `succes` sans avoir été jugées. À corriger avant tout usage (exigence d'audit du propriétaire).
 5. **Hors jalon 2, mais à reprendre** : `horodatage.sh` lit les signatures dans `ec.json` ; sans `ec`, l'enveloppe devra les fournir.
 
-**En cours au moment d'écrire** : passage complet en 1.19.2, puis environ 170 mutations des règles d'image.
 
 **Questions au propriétaire, ajoutées** : un réglage peut-il exclure `porte.construction_kata`, `porte.fermeture_plateforme` ou `trusted_task.trusted` ? Aujourd'hui, rien ne l'interdit dans l'enveloppe, comme chez Conforma.
+
+### Passage 4 (1.19.2) et mutations, premier passage (25/11/2026)
+
+- **Passage 4** ([journal](resultats/parite-image-4.log)) : mêmes classes **et mêmes codes** qu'en 1.20.0 sur les 3337 cas (I6 tenue), écarts figés dans [`ecarts-image.json`](ecarts-image.json).
+- **Mutations** ([journal](resultats/mutations-image-1.log)) : **117 vues sur 141, 24 survivantes** (I8 tenue). Trois causes : cas manquants (deuxième sujet, champs du builder, sujets croisés d'une fermeture…), gardes que l'enveloppe rend inatteignables (entrée malformée), et un banc trop grossier (il compare réussi ou échoué, pas les termes). Aucune n'est écartée sans essai : voir le passage suivant.
+
+### Relevé des formes réelles (25/11/2026, 02:47 UTC, [journal](resultats/releve-formes-1.log))
+
+[`releve_formes.py`](releve_formes.py) lit toutes les provenances v1 des caches (05, 06, 08, 10, 03 et cas réels), dédoublonnées : 67 énoncés, 106 TaskRuns signés. **Les 27 de la plateforme sont admises par la forme, aucune refusée**, et chacune, jugée seule, donne le verdict de l'oracle. Refusées : 23 squelettes de banc (sans `runSpec`). En panne : une provenance BuildKit, dont le sujet n'est pas une référence d'image. Le champ `type` d'un résultat est facultatif dans l'API de Tekton (`omitempty`) et exigé ici : présent dans les 214 résultats lus.
+
+### Prédictions avant les passages suivants (25/11/2026)
+
+- **I9** : avec les termes comparés, les cas ajoutés, les altérations de fermetures et les entrées directes, au plus **deux** des 24 mutations survivent encore. Confiance moyenne.
+- **I10** : cas ajoutés : 0 `PERMISSIF`. Confiance moyenne ; le nom de sujet qui contient une arobase est le plus risqué.
+- **I11** : aucune entrée malformée donnée directement aux règles (sans l'enveloppe qui la construit) n'est admise. Confiance haute.
+- **I12** : jalon 1 rejoué : mêmes classes, aucune dérive. Confiance haute.
+- **I13** : les mutations d'`entree.go` laisseront des survivantes au premier passage. Confiance haute.
