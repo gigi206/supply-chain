@@ -251,7 +251,9 @@ De même, une tâche **en échec** sans cette étiquette est admise, et `build_s
 
 ### Relevé des formes réelles (25/11/2026, 02:47 UTC, [journal](resultats/releve-formes-1.log))
 
-[`releve_formes.py`](releve_formes.py) lit toutes les provenances v1 des caches (05, 06, 08, 10, 03 et cas réels), dédoublonnées : 67 énoncés, 106 TaskRuns signés. **Les 27 de la plateforme sont admises par la forme, aucune refusée**, et chacune, jugée seule, donne le verdict de l'oracle. Refusées : 23 squelettes de banc (sans `runSpec`). En panne : une provenance BuildKit, dont le sujet n'est pas une référence d'image. Le champ `type` d'un résultat est facultatif dans l'API de Tekton (`omitempty`) et exigé ici : présent dans les 214 résultats lus.
+[`releve_formes.py`](releve_formes.py) lit toutes les provenances v1 des caches (05, 06, 08, 10, 03 et cas réels), dédoublonnées : 67 énoncés, 106 TaskRuns. **Aucune provenance de la plateforme n'est refusée par la forme**, et chacune, jugée seule, donne le verdict de l'oracle. Refusés : 23 squelettes de banc (sans `runSpec`). En panne : une provenance BuildKit, dont le sujet n'est pas une référence d'image.
+
+**Portée exacte** (conseiller, puis [relevé 2](resultats/releve-formes-2.log), 03:12 UTC) : des 27 provenances de la plateforme admises, **13 sont des provenances de PipelineRun (27 TaskRuns contrôlés)** et 14 des provenances de TaskRun, que la forme laisse passer sans rien y lire. S'y ajoutent 8 provenances de PipelineRun réelles copiées dans un banc (voie deb, 20 TaskRuns) : **21 provenances et 47 TaskRuns réellement contrôlés, 0 refus**. Les 20 TaskRuns sans `metadata` ni `status` viennent tous d'un banc écrit à la main (`banc-provenance`), refusé avant par la forme de la provenance : ils ne disent rien de ce qu'émet Tekton. Le champ `type` d'un résultat est facultatif dans l'API de Tekton (`omitempty`) et exigé ici : présent dans tous les résultats réels lus.
 
 ### Prédictions avant les passages suivants (25/11/2026)
 
@@ -272,7 +274,8 @@ La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est p
 - **K3** : une attestation signée par une autre clé à côté d'une bonne : seule la bonne est rendue, code 0. Confiance haute.
 - **K4** : le contenu rendu est, octet pour octet, l'énoncé signé. Confiance haute.
 - **K5** : le nom du sujet n'est pas comparé au dépôt (seul le digest l'est). Confiance haute : c'est à la règle de le faire.
-- **K6** : **masquage** : une attestation au nouveau format (bundle, referrer) à côté des attestations classiques (`.att`, celles de Chains) les cache. Confiance moyenne. Si c'est le cas, quiconque peut pousser un referrer pourrait cacher une provenance plus récente et mauvaise.
+- **K6** : **masquage** : une attestation au nouveau format (bundle, referrer) à côté des attestations classiques (`.att`, celles de Chains) les cache. **Ce n'est plus une prédiction** : lu après le commit de K1 à K9, la brique 10 l'a mesuré le 03/11/2026 ([banc](../../bricks/10-independent-replay/essais/referrer-porte.sh)) : un seul bundle v0.3 d'une autre clé, et `ec` comme cosign ne trouvent plus rien, donc refusent (fermé).
+- **K6 bis** (prédiction, non mesurée) : un bundle signé **par la clé de Chains** (provenance conforme plus ancienne du même digest) cache un `.att` plus récent et non conforme, chez cosign **et** chez `ec` : jugement ouvert des deux côtés si la signature d'image est elle aussi trouvée. Confiance moyenne. Une parité, à signaler à l'autre session, pas une régression.
 - **K7** : aucun accès réseau hors du registre (clé publique, `--insecure-ignore-tlog`). Confiance haute : la porte en service fonctionne ainsi.
 - **K8** : aucune attestation, ou registre injoignable : code non nul, et l'un se distingue de l'autre. Confiance moyenne.
 - **K9** : dans la sortie d'`ec`, les signatures des attestations servent au contrôle d'horodatage ; celle de cosign les porte aussi (`signatures[].sig`). Confiance haute.

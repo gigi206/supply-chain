@@ -60,7 +60,7 @@ def main():
                     h = hashlib.sha256(json.dumps(e, sort_keys=True).encode()).hexdigest()[:12]
                     vus[h] = e
                     ou[h].append(str(f.relative_to(d)))
-    cas, champs, n_taches, genre = {}, collections.Counter(), 0, {}
+    cas, champs, n_taches, genre, sans_meta, nt = {}, collections.Counter(), 0, {}, collections.Counter(), collections.Counter()
     for h, e in vus.items():
         s = next((s for s in e["subject"] if isinstance(s.get("digest"), dict) and "sha256" in s["digest"]), None)
         if not s:
@@ -73,6 +73,9 @@ def main():
             if d.get("name") == "pipelineTask" and "content" in d:
                 x = json.loads(base64.b64decode(d["content"]))
                 n_taches += 1
+                nt[h] += 1
+                if "metadata" not in x:
+                    sans_meta[h] += 1
                 champs.update("tâche sans " + k for k in ("metadata", "spec", "status") if k not in x)
                 champs.update("tâche, clé " + k for k in x)
                 champs.update("étiquette absente " + k for k in ("tekton.dev/pipelineTask", "tekton.dev/task") if k not in x.get("metadata", {}).get("labels", {}))
@@ -92,19 +95,26 @@ def main():
     print(f"# {h} ; {len(vus)} énoncés v1 distincts, {len(cas)} à sujet sha256, {n_taches} TaskRuns signés")
     for k, n in sorted(champs.items()):
         print(f"  {n:5}  {k}")
+    for h, n in sorted(sans_meta.items()):
+        print(f"  SANS METADATA|{n} tâche(s) sur {nt[h]}|{h}|{genre[h]}|{ou[h][0]} (+{len(ou[h]) - 1})")
     o = p.cal.oracle({n: p.k.entree_oracle(c) for n, c in cas.items()}, t)
-    b = collections.Counter()
+    b, detail = collections.Counter(), collections.Counter()
     for n, c in cas.items():
         r = p.juger(t, n, c)
         viol, _, termes, panne = r[:4]
         f = "forme refusée (" + "".join(sorted(termes["image.forme"])) + ")" if "image.forme" in viol else "panne" if panne else "forme admise"
         banc = all("banc-" in x for x in ou[n])
         b["banc" if banc else "plateforme", f] += 1
+        detail["banc" if banc else "plateforme", genre[n], f, p.classer(o[n], *r[:4])] += 1
+        detail["banc" if banc else "plateforme", genre[n], f, "tâches contrôlées"] += nt[n] if f == "forme admise" else 0
         refus = sorted(x[0] for x in o[n]["refus"])
         if f != "forme admise":
             print(f"{'banc' if banc else 'PLATEFORME'}|{n}|{f}|{genre[n]}|oracle {refus}|{ou[n][0]} (+{len(ou[n]) - 1})|{panne[:120]}")
         elif p.classer(o[n], *r[:4]) != "IDENTIQUE":
             print(f"ECART {p.classer(o[n], *r[:4])}|{n}|{genre[n]}|oracle {refus}|ici {sorted(viol)}|{ou[n][0]}")
+    for k, n in sorted(detail.items()):
+        if n:
+            print(f"DETAIL|{'|'.join(k)}|{n}")
     print("BILAN|" + "|".join(f"{a} {f} {n}" for (a, f), n in sorted(b.items())))
 
 

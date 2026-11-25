@@ -115,7 +115,7 @@ def main():
             terme = None
             for i in range(0, len(noms), 64):
                 for n, r in zip(noms[i:i + 64], ex.map(lambda n: une(chemins, fichiers[n]), noms[i:i + 64])):
-                    if len(r) != len(chemins) or any(ref[n].get(p, "")[0] != x[0] for p, x in r.items()):
+                    if len(r) != len(chemins) or any(ref[n].get(p, ("", ""))[0] != x[0] for p, x in r.items()):
                         return n, "resultat"
                     if terme is None and any(ref[n].get(p) != x for p, x in r.items()):
                         terme = n
@@ -126,7 +126,7 @@ def main():
         seules = [x for x in pathlib.Path(sys.argv[2]).read_text().splitlines() if x.startswith("SURVIT ")] if len(sys.argv) > 2 else None
         src = (ICI / "regles_image.py").read_text()
         for a, b in MUT:
-            if a == b or (seules is not None and f"SURVIT {a[:130]!r} -> {b[:70]!r}" not in seules):
+            if a == b or (seules is not None and a != " && {RD}.builder.id != ''" and f"SURVIT {a[:130]!r} -> {b[:70]!r}" not in seules):
                 continue
             total += 1
             if a not in src:

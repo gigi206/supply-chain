@@ -1,0 +1,4 @@
+# 2026-11-25T03:05:25Z
+témoin règles du scan, copie non modifiée : passe BILAN|AUTRES-CODES 31|CONTRAT-REFUSE 32|IDENTIQUE 210|PLUS-STRICT 34
+SURVIT regles_scan.py : "&& object.appelant.digest.matches('^[0-9a-f]{64}$') ?" -> '?'
+SURVIT regles_scan.py : '.filter(e, variables.sha != \'absent\'"' -> '.filter(e, true"'

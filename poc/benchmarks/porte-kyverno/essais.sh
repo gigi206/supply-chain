@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Banc de la porte Kyverno : aucun cluster, aucune image tirée, aucune sortie réseau.
 #   essais.sh go                      enveloppe (porte/) : format, vet, tests, binaire dans le cache
-#   essais.sh parite scan|image       parité avec l'oracle, en 1.19.2 et 1.20.0
-#   essais.sh souplesse               réglages : enveloppe face à ec validate input (include, exclude, volatileConfig)
-#   essais.sh mutations               règles et enveloppe : chaque garde retirée doit être vue
+#   essais.sh parite scan|image       parité avec l'oracle, en 1.20.0 et 1.19.2
+#   essais.sh souplesse [image]       réglages : enveloppe face à ec validate input (include, exclude, volatileConfig)
+#   essais.sh mutations [go|scan|image]  règles et enveloppe : chaque garde retirée doit être vue
 # Lecture seule du cache de Go de la plateforme ; tout le reste sous ~/.cache/supply-chain-argo-l3.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -22,8 +22,8 @@ case ${1:-} in
     "$GO" test -count=1 -cover ./...
     "$GO" build -trimpath -o "$C/bin/porte" . && echo "OK   binaire $(sha256sum < "$C/bin/porte" | cut -c1-16)" ;;
   parite)
-    for v in 1.20.0 1.19.2; do $PY parite.py "$2" "$C" $v; done ;;
-  souplesse) $PY souplesse.py "$C" ;;
-  mutations) $PY mutations.py "$C" "$GO" ${2:-} ;;
+    for v in 1.20.0 1.19.2; do if [ "$2" = image ]; then $PY parite_image.py "$C" $v; else $PY parite.py "$2" "$C" $v; fi; done ;;
+  souplesse) if [ "${2:-}" = image ]; then $PY souplesse_image.py "$C"; else $PY souplesse.py "$C"; fi ;;
+  mutations) if [ "${2:-}" = image ]; then $PY mutations_image.py "$C"; else $PY mutations.py "$C" "$GO" ${2:-}; fi ;;
   *) sed -n '2,8p' "$R/essais.sh"; exit 2 ;;
 esac
