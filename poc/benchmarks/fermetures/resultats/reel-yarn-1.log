@@ -1,0 +1,15 @@
+2026-11-25T14:59:27Z
+  complément : 45 entrées
+== yarn-traefik traefik/traefik@1267c74a 15:00:44Z ; Hermeto code 0 en 19 s ; nous en 54 s
+  OK|sbom|yarn-traefik|identiques 661|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 661 aucune 0|propriétés 9|sans motif 0
+    PROPRIETE|('npm', '@emotion/hash', '0.9.2')|[]|['dev']
+    PROPRIETE|('npm', '@vanilla-extract/css', '1.21.3')|[]|['dev']
+    PROPRIETE|('npm', 'css-what', '6.2.2')|[]|['dev']
+    PROPRIETE|('npm', 'dedent', '1.7.0')|[]|['dev']
+    PROPRIETE|('npm', 'deep-object-diff', '1.1.9')|[]|['dev']
+    PROPRIETE|('npm', 'deepmerge-ts', '8.0.2')|[]|['dev']
+    PROPRIETE|('npm', 'lru-cache', '10.4.3')|[]|['dev']
+    PROPRIETE|('npm', 'media-query-parser', '2.0.2')|[]|['dev']
+  fichiers : 0 de Hermeto retrouvés, 0 absents, 661 chez nous ; hors comparaison {'zips de yarn': 622}
+  fichiers de notre fermeture sans composant : 0 []
+BILAN|{"cas": 1, "cas KO": 0, "fichiers sans composant": 0, "fichiers retrouvés": 0, "fichiers absents": 0, "refus": 0, "IDENTIQUE": 661, "ABSENT": 0, "EN_PLUS": 0, "DESACCORD": 0, "HERMETO_SEULE": 0, "NOTRE_SEULE": 661, "ACCORD": 0, "SANS_EMPREINTE": 0, "PROPRIETE": 9, "LOCAL_TROUVE": 1, "LOCAL_ABSENT": 0, "LOCAL_EN_PLUS": 0, "PAQUET_ORPHELIN": 0}

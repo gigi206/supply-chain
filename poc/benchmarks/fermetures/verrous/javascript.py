@@ -246,7 +246,13 @@ def yarn2(racine, sous=".", options=None):
         return None
 
     graphe = {cle: [k for n, v in {**(c.get("dependencies") or {})}.items() if (k := cible(n, v))] for cle, c in d.items()}
+    par_nom = {}
     for cle, c in d.items():
+        par_nom.setdefault(_desc(c.get("resolution", ""))[0], []).append(cle)
+    for cle, c in d.items():
+        # dépendance de pair : le verrou ne dit pas laquelle est prise ; toutes celles de ce nom servent (sens prudent pour « dev »)
+        if cle not in espaces:
+            graphe[cle] += [k for n in (c.get("peerDependencies") or {}) for k in par_nom.get(n, [])]
         # un paquet corrigé (patch:) dépend du paquet de base, qui a sa propre entrée
         m = re.fullmatch(r"(.+?)@patch:([^#]+)#.*", c.get("resolution", ""))
         if m:

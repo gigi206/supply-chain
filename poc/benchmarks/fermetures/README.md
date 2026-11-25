@@ -242,3 +242,51 @@ Trois corrections de méthode : comparer **le `bom.json` écrit** (et non les en
 - **Y3** : classe 2, 0 fichier sans composant sur tous les vrais projets, `go.mod` du graphe mis à part (métadonnées sans composant). Confiance moyenne.
 - **Y4** : les SBOM écrits des vrais projets sont conformes au schéma CycloneDX 1.6, un `purl` unique par composant, une empreinte au plus par algorithme, et Syft les relit en entier. Confiance moyenne.
 - **Y5** : `lecteurs.py` sur tout le corpus, sous strace : `python3` seulement. Confiance haute.
+
+## Bilan du jalon, code final (25/11/2026, 15:01:24 à 15:17:19 UTC)
+
+Tous les bancs ont été repassés sur le même code : empreinte `61d86e3bd08f9ffd` (sha256 de `fermer.py` et de `verrous/*.py`, concaténés), relevée au début et à la fin. Y1 à Y5 **tenues**.
+
+| Mesure | Résultat | Journal |
+|---|---|---|
+| Corpus de Hermeto, SBOM **écrit** relu et comparé | 57 scénarios : 50 sans écart, 5 motivés, 2 refus plus stricts ; 0 écart sans motif | [lecteurs-11](resultats/lecteurs-11.log) |
+| Vrais projets face à Hermeto | 13 projets, 12 comparés : **3295 dépendances identiques, 0 absente, 0 désaccord** ; 2955 empreintes que Hermeto n'a pas | [reel-4](resultats/reel-4.log) |
+| Fichiers de Hermeto, par contenu | **25 192 retrouvés, 0 absent** (hors yarn, dont Hermeto garde des zips convertis) | idem |
+| Classe 2, fichier sans composant | 0 (`go.mod` du graphe à part) | idem |
+| Schéma CycloneDX 1.6 | 13 SBOM, 5178 composants, 0 non conforme, tous relus en entier par Syft | [valider-2](resultats/valider-2.log) |
+| Construits hors réseau, sources et verrous inchangés | 9 sur 10 ; les 9 refusent une archive valide au contenu changé | [hors-reseau-7](resultats/hors-reseau-7.log) |
+| `sample-app` | `99ddc97c` retrouvé, deux fermetures identiques, 6 altérations refusées | [sample-app-4](resultats/sample-app-4.log) |
+| Commandes lancées | `python3`, plus `git` pour les dépendances git ; corpus entier sous strace : `python3` seul, 0 connexion | [execs-2](resultats/execs-2.log), [execs-corpus-1](resultats/execs-corpus-1.log) |
+| Refus neutralisés un à un | 121 sur 121 vus | [mutations-6](resultats/mutations-6.log) |
+| Complément relu | 54 gems ; 45 paquets de Traefik, [archivé](resultats/complement-traefik.json) | [complement-3](resultats/complement-3.log) |
+
+**pnpm-ni, expliqué en partie** : pnpm 11.0.9 fait 23 demandes d'index et aucune d'archive : il recalcule la résolution. Le projet exige pnpm 11.20.0. Pas un trou de fermeture (les 522 fichiers sont ceux de Hermeto), mais non vérifié avec la bonne version.
+
+**Matrice par langage** (✔ mesuré et conforme ; partiel ; – rien) :
+
+| | SBOM face à Hermeto | Fichiers face à Hermeto | Construit hors réseau | Altération refusée |
+|---|---|---|---|---|
+| Go | ✔ 2 projets, corpus | ✔ | ✔ 2 et `sample-app` | ✔ |
+| JavaScript npm | ✔ 2, corpus | ✔ | ✔ 2 et `sample-app` | ✔ |
+| JavaScript pnpm | ✔ 2, corpus | ✔ | 1 sur 2 | ✔ sur 1 |
+| JavaScript yarn 2+ | ✔ 1, corpus | non comparable (zips) | ✔ 1 | ✔ (par yarn) |
+| JavaScript yarn 1 | ✔ corpus | – | – | – |
+| Rust cargo | ✔ 2, corpus | ✔ | ✔ 2 | ✔ |
+| Python pip | ✔ 1, corpus | ✔ (archives source) | ✔ 1 (**roues**, pas les mêmes fichiers) | ✔ |
+| Python uv | ✔ 2, corpus | ✔ | – | – |
+| Ruby bundler | ✔ corpus ; 2 verrous inédits lus | – (55 gems téléchargés par complément) | – | – |
+| Java maven | ✔ 1 scénario (636 composants) | – | – | – |
+| PHP, C, C++ (et poetry, Pipfile, Gradle, NuGet) | **pas d'oracle** : verrou lu, face à une extraction indépendante | – | – | – |
+
+**Réserves.**
+1. **Dépendances git ou par URL** : rapatriées et contrôlées (commit), mais jamais consommées par une construction hors réseau. C'est là que « verrou non réécrit » sera le plus difficile.
+2. **yarn 2+** : le `.tgz` est contrôlé au prefetch par ce que publie le registre ; le contrôle fort est fait par yarn à la construction (mesuré : `YN0018`). Un paquet sans checksum n’a que son complément.
+3. **La liste de formats « contrôlés sans rien ajouter »** plus haut vaut pour les empreintes que porte le verrou ; pour poetry, Pipfile, Gradle, NuGet et meson, aucune fermeture n'a été faite.
+4. **Complément** : confiance au premier relevé, à relire et à ranger hors du projet. Hermeto n'en a pas ; il accepte sans vérifier.
+5. **Outil de construction** : il fait partie des entrées et doit être à la version que le projet demande (pnpm-ni).
+6. **uv** : 1853 crates de `Cargo.lock` cachés dans des archives source sont dans le SBOM (notées par archive). Un scan signalera leurs CVE même si le projet installe des roues.
+7. **Propriétés** (89 différences sur le corpus, non éliminatoires) : 49 gems que nous disons sans empreinte et pas Hermeto, 24 modules Go marqués « vendor », 12 paquets Python « binaire » (connu au téléchargement), 2 dépendances git d'uv, 1 archive pnpm et 1 paquet npm à deux verrous. **Internes absents** (44) : 36 modules Go que Hermeto nomme d’après l’origine git, et 8 autres (5 projets Python sans nom déclaré, 1 Ruby, 1 Go, 1 yarn).
+8. **Dépôt hostile** : témoin incomplet (voir plus haut). Vendoring Go : `modules.txt` est comparé à `go.mod`, le contenu de `vendor/` ne l'est pas aux archives.
+9. **Tout est local** : ni tâche Tekton, ni BuildKit, ni publication du SBOM signé, ni image d'outils. Aucune brique en service n'est touchée, aucun ADR rouvert. Faisable n'est pas adopté.
+
+**À signaler aux briques en service** (rien n'y est modifié) : Syft 1.38.0 est instable sur yarn 2+ et en manque 31 paquets sur Traefik ; il écarte par défaut les dépendances de développement (npm, composer) ; il lance `go list` si `go` est dans le PATH ; le SBOM de Hermeto n'a pas d'empreinte et n'est pas publié ; Hermeto accepte des gems et des archives sans empreinte sans le noter dans son SBOM.
