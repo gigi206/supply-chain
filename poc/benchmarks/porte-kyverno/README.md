@@ -402,6 +402,6 @@ Prédictions, avant les passages :
 - **L14** : `devant`, enveloppe corrigée : 0 `PERMISSIF`, 0 `KO COMPTE`. Confiance bonne. Témoin : avec l'enveloppe d'avant (`44f86f47`), `devant:predicate` et `devant:subject` en donnent au moins un. Confiance bonne.
 - **L15** : les 9 cas `lecture_autre_*` (attestation d'un autre type à l'en-tête illisible) : 0 permissif ; le témoin admis des deux côtés, les en-têtes illisibles en panne. Confiance bonne.
 
-**L15 tenue** (06:42 UTC, [journal](resultats/bout-lecture-5.log)) : 9 cas, 0 permissif ; témoin et `_type` inconnu admis des deux côtés, les 7 en-têtes illisibles en panne. Chez `ec` : un en-tête non décodable rejette tout (`type_nombre`), un sujet illisible fait **ignorer** l'attestation (4 cas).
+**L15 tenue** (06:42 UTC, [journal](resultats/bout-lecture-5.log)) : 9 cas, 0 permissif ; témoin et `_type` inconnu admis des deux côtés, les 7 en-têtes illisibles en panne. Chez `ec` : un en-tête non décodable rejette tout (`type_nombre`), un sujet ou un prédicat illisible fait **ignorer** l'attestation (5 cas).
 
 **Témoin de L14 tenu** (06:42 UTC, [journal](resultats/bout-devant-temoin.log)) : avec l'enveloppe d'avant, `devant:predicateType:objet` est `PERMISSIF` ; le motif `devant` voit bien la classe que `admis` ne voyait pas. Au passage, 11 cas `devant:subject…` : `ec` admet, parce qu'il ignore une provenance signée par Chains, plus récente et au sujet illisible.
