@@ -224,6 +224,7 @@ type Exclue struct {
 
 // Juge : ce qui a rendu le verdict.
 type Juge struct {
+	Cosign     string `json:"cosign,omitempty"` // ce qu'il tait dépend de sa version
 	Kyverno    string `json:"kyverno"`
 	Politiques string `json:"politiques"`
 	Reglages   string `json:"reglages,omitempty"`

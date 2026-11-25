@@ -477,7 +477,8 @@ func TestJugerCollecte(t *testing.T) {
 		t.Fatalf("%+v", v)
 	}
 	h := func(s string) string { return fmt.Sprintf("sha256:%x", sha256.Sum256([]byte(s))) }
-	if b, _ := os.ReadFile(kyv); v.Juge.Kyverno != h(string(b)) || v.Juge.Politiques != h(h("x")+"  a-un.yaml\n"+h(`{"a-un":{"code":"a.un","niveau":"refus"}}`)+"  codes.json\n") || v.Juge.Reglages != "" {
+	cos, _ := os.ReadFile(f.c.cosign)
+	if b, _ := os.ReadFile(kyv); v.Juge.Kyverno != h(string(b)) || v.Juge.Cosign != h(string(cos)) || v.Juge.Politiques != h(h("x")+"  a-un.yaml\n"+h(`{"a-un":{"code":"a.un","niveau":"refus"}}`)+"  codes.json\n") || v.Juge.Reglages != "" {
 		t.Errorf("juge : %+v", v.Juge)
 	}
 	b, _ := os.ReadFile(f.d + "/recu")

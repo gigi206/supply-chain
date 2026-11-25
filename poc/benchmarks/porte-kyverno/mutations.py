@@ -77,6 +77,7 @@ GO_MUT["collecte.go"].pop()
 GO_MUT["reglages.go"] += [('if correspond(c.Valeur, x, terme, false) && score(c.Valeur) > s {', 'if score(c.Valeur) > s {'), ('m, s := "non incluse", 0', 'm, s := "", 0')]
 GO_MUT["juger.go"] += [('if x.Prealable != "" && !intouchable(m, x.Prealable) {', 'if false {'), ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Niveau == "refus" && x.Prealable == ""'),
                        ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Intouchable && x.Prealable == ""'), ('return x.Intouchable && x.Niveau == "refus" && x.Prealable == ""', 'return x.Intouchable && x.Niveau == "refus"')]
+GO_MUT.setdefault("main.go", []).append(('o.Cosign: &v.Juge.Cosign, ', ''))
 GO_MUT["reglages.go"] += [('if len(termes[x.Prealable]) > 0 {', 'if false {'), ('if len(v.NonJugees) > 0 && len(v.Violations) == 0 {', 'if false {')]
 SCAN_MUT = [
     ('(19|20|21)[0-9]{2}-', '[0-9]{4}-'), (' && !format.datetime().validate({x}).hasValue()', ''), ('([01][0-9]|2[0-3]):[0-5][0-9])$', '[0-9]{2}:[0-9]{2})$'),

@@ -1,0 +1,70 @@
+# 2026-11-25T05:01:27Z
+référence : 446 cas écrits × 28 politiques, 1365 abîmés × image.forme, 396 fermetures abîmées
+vue   ' && e.predicateType != \'{V02}\'"' par selection_v02_taskrun
+vue   ' && e.predicate.buildType in {cel(BUILD_TYPES)})"' par selection_buildType_v02_autre_predicat
+vue   ' && e._type in {cel(TYPES)}' par type_autre
+vue   'size(e.subject) > 0 && ' par directe:sujet vide
+vue   ' && s.name != \'\'"' par sujet_nom_vide
+vue   'f" && has(s.digest) && {digests(\'s.digest\')})"' par sujet_second_sans_digest
+vue   "{BD}.buildType != '' && " par selection_buildType_vide
+vue   " && {si_a(BD, 'internalParameters', 'map')}" par seule:predicate/buildDefinition/internalParameters:texte
+vue   "{descripteurs(BD, 'resolvedDependencies')} && " par materiau_digest_majuscule
+vue   " && {descripteurs(RD, 'byproducts')}" par seule:predicate/runDetails/byproducts:texte
+vue   "{a(RD + '.builder', 'id', 'string')} && " par seule:predicate/runDetails/builder:objet
+vue   "{descripteurs(RD + '.builder', 'builderDependencies')} && " par builder_dependances_texte
+vue   " && {si_a(RD + '.builder', 'version', 'map')}" par builder_version_texte
+vue   " && {si_a(RD + '.metadata', 'invocationId', 'string')}" par seule:predicate/runDetails/metadata/invocationId:nombre
+vue   "{ou(RD + '.metadata', 'invocationId', chr(39) + '-' + chr(39))} != ''" par invocation_vide
+vue   "{date(RD + '.metadata.startedOn')}" par seule:predicate/runDetails/metadata/startedOn:texte
+vue   "{date(RD + '.metadata.finishedOn')}" par selection_fraction
+vue   ' && !format.datetime().validate({x}).hasValue()' par selection_date_impossible
+vue   '[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' par selection_fraction
+vue   "&& {d}[k].matches('^[a-f0-9]+$')" par materiau_digest_majuscule
+vue   'k in {cel(ALGOS)} && ' par materiau_algo_inconnu
+vue   " && {RD}.builder.id != ''" par builder_vide
+vue   ' && !has({BD}.externalParameters.runSpec.pipelineRef)' par sujet_deux_algos
+vue   ' && !has({BD}.externalParameters.runSpec.pipelineSpec)' par selection_pipelineSpec
+vue   "cel.bind(e, p.enonce, {BD}.buildType == '{TEKTON}' && " par selection_v2_slsa
+vue   "{BD}.buildType == '{TEKTON}' && {a(BD + '.externalParameters', 'runSpec', 'map')" par selection_sans_runSpec
+vue   "e.predicate.all(k, k in ['buildDefinition', 'runDetails'])" par selection_buildFinishedOn_ancien
+vue   'e.subject.all(s, size(s.digest) == 1)' par sujet_deux_algos
+vue   ' && has({RD}.metadata) && has({RD}.metadata.finishedOn)' par selection_sans_date_seule
+vue   ' && !has({RD}.metadata.buildFinishedOn)' par selection_buildFinishedOn
+vue   ' && size(p.taches) == size({BD}.resolvedDependencies.filter(d, {PT}))' par directe:taches vides
+vue   'metadata.finishedOn"\n              " <= p.' par selection_recente_bonne
+vue   'variables.cand.all(q, q.enonce' par selection_recente_bonne
+vue   'variables.cand.filter(p, variables.cand.all(' par selection_recente_bonne
+vue   ', k.genre == \'task\')))"' par ref_cluster
+vue   "x.all(k, k in ['apiVersion', 'kind', 'metadata', 'spec', 'status'])" par tache_preparer_nom_au_sommet
+vue   '" && x.metadata.labels.all(k, type(x.metadata.labels[k]) == string)))"' par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/metadata/labels/tekton.dev/pipelineTask:nombre
+vue   " && (!has(x.spec.podTemplate) || {est('x.spec.podTemplate', 'map')})" par seule:predicate/buildDefinition/resolvedDependencies/2/_tache/spec/podTemplate:texte
+vue   ' && !has(x.spec.taskRef.bundle)' par ref_bundle_ancien
+vue   " && {si_a('x.spec.taskRef', 'name', 'string')}" par ref_nom_nombre
+vue   "{si_a('x.spec.taskRef', 'kind', 'string')} && " par ref_genre_nombre
+vue   " && {si_a('x.spec.taskRef', 'resolver', 'string')}" par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/spec/taskRef/resolver:nombre
+vue   ' && (!(q.name in {TEXTE_PARAM}) || type(q.value) == string)' par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/spec/taskRef/params/0/value:nombre
+vue   " && {unique('x.spec.taskRef.params')}" par ref_bundle_en_double
+vue   " && q.value.matches('{BUNDLE}')" par bundle_deux_digests
+vue   "x.spec.taskRef.params.exists(q, q.name == 'bundle'" par bundle_deux_digests
+vue   " && {unique('x.spec.params')}" par params_doublon
+vue   ' && {VALEUR}' par resultats_type_menteur
+vue   " && {unique('x.status.results')}" par resultats_doublon
+vue   'f" && cel.bind(l, x.status.results, {FORME_SORTIES})))"' par resultats_sans_url
+vue   'has(r.type) && ' par resultats_sans_type
+vue   ' && (!has(x.status.conditions) || (type(x.status.conditions) == list && x.status' par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/status/conditions:texte
+vue   " && {si_a('x.status', 'steps', 'list')}" par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/status/steps:texte
+vue   'type(r.value) == string && r.value.trim() != \'\'"\n            f" && l.exists(s, s' par resultats_url_vide
+vue   'f" && l.exists(s, s.name == r.name.substring(0, size(r.name) - {nu}) + \'{d}\')"' par resultats_sans_digest
+vue   'f" && !l.exists(s, s.name != r.name && s.name.endsWith(\'{u}\') && s.name.startsWi' par resultats_prefixe_ambigu
+vue   'f" && l.exists(s, s.name == r.name.substring(0, size(r.name) - {nd}) + \'{u}\'))"' par resultats_sans_url
+vue   ' size(i.split(\'@\')) == 2 && i.split(\'@\').all(x, x.trim() != \'\'))))"' par resultats_images_sans_digest
+vue   ' && has(r.value.uri) && type(r.value.uri) == string"' par resultats_artifact_outputs_sans_uri
+vue   "size(f) == 0 ? '<NAMELESS>' : " par kata_en_ligne_etiquetee
+vue   "'tekton.dev/task' in g ? g['tekton.dev/task'] : size(nq)" par tache_preparer_task_menteuse
+vue   'size(nq) > 0 ? nq[0] : ' par kata_nom_par_parametre
+vue   "q.filter(w, w.name == 'kind')[0].value : 'task'" par ref_genre_stepaction
+vue   ').lowerAscii()' par ref_nom_genre
+vue   "u.lastIndexOf(':') > u.lastIndexOf('/'))," par normale
+vue   "bd ? dg != '' : has(f.resolver)" par normale
+vue   " && w.value.matches('^[0-9a-f]{40}$')" par ref_git_branche
+vue   ': size(f) == 0),' par ref_vide

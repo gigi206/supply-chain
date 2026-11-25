@@ -129,12 +129,14 @@ INTEGRES = {"builtin.image.signature_check"}   # ici : porte.image_signature
 
 
 def main():
-    b = Banc("travail-bout-admis" if MOTIF == "admis" else "travail-bout")
+    b = Banc("travail-bout-" + (MOTIF[:6] if re.match("admis|devant|lecture", MOTIF.lstrip("^")) else "ecrits"))
     img = {n: b.z.image(depot.split("/", 1)[1], f"image {n}")[7:] for n, depot in (("D", k.DEPOT), ("F", k.DF), ("FD", k.DFD))}
     rep = {k.D: img["D"], k.F: img["F"], k.FD: img["FD"]}
     if MOTIF == "admis":   # cas altérés que l'oracle et l'enveloppe admettent : les seuls où le vrai ec pourrait être plus strict qu'elle
         fige = json.loads((ICI / "ecarts-image.json").read_text())
         cas = {n: substituer(c, rep) for n, c in k.tous(C, cal.enonces).items() if ":" in n and not n.startswith("reel:") and fige.get(n, ["IDENTIQUE"])[0] in ("IDENTIQUE", "AVERTIS", "TERMES")}
+    elif MOTIF.startswith("devant"):   # abîmée et plus récente, devant une bonne, admise ou non par l'oracle : une attestation tue ne se voit qu'ici
+        cas = {n: substituer(c, rep) for n, c in k.tous(C, cal.enonces).items() if n.startswith("devant:") and re.search(MOTIF[7:], n)}
     else:
         cas = {n: substituer(c, rep) for n, c in k.ecrits().items() if re.search(MOTIF, n)}
     oracle = cal.oracle({n: k.entree_oracle(c) for n, c in cas.items()}, b.z.d)
@@ -149,6 +151,8 @@ def main():
         r = b.porte(c)
         refus = {x[0] for x in e["refus"]} - INTEGRES
         cl = p.classer({"refus": {x for x in e["refus"] if x[0] not in INTEGRES}, "avertis": e["avertis"]}, *r[:4])
+        if not r[3] and e["att"] > len(r[4].get("attestations") or []):
+            cl = f"KO COMPTE ({cl})"   # ec lit une attestation que nous n'avons pas vue
         # L'oracle face au vrai ec : codes
         oc = {x[0] for x in oracle[n]["refus"]}
         v = "ORACLE-EGAL" if oc == refus else "ORACLE-PLUS-STRICT" if oc and not refus else "ORACLE-PERMISSIF" if refus and not oc else "ORACLE-AUTRES-CODES"

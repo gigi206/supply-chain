@@ -350,6 +350,10 @@ def ecrits():
     c["lecture_tue_second_sujet"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "subject": [{"name": DEPOT, "digest": {"sha256": D}}, {"name": "x", "digest": {"sha256": 7}}]}])
     c["lecture_tue_genre"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "_genre": "application/x"}])   # bout.py : signée sous ce payloadType
     c["lecture_tue_autre_sujet"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "subject": [{"name": DEPOT, "digest": {"sha256": AUTRE}}]}])
+    autre = {**taskrun(), "predicateType": "https://x/y"}
+    for nom, plus in {"temoin": {}, "type_nombre": {"_type": 7}, "type_inconnu": {"_type": "x"}, "sujet_casse": {"SUBJECT": 3}, "sujet_nom_nombre": {"subject": [{**S0, "name": 7}]}, "second_digest_nombre": {"subject": [S0, {"name": "x", "digest": {"sha256": 7}}]},
+                      "champ": {"zut": 1}, "predicat_liste": {"predicate": []}, "predicat_texte": {"predicate": "x"}}.items():
+        c[f"lecture_autre_{nom}"] = cas([prov(n), {**autre, **plus}])   # une attestation d'un autre type, en-tête illisible, à côté d'une bonne provenance
     c["lecture_fermeture_octets"] = cas([prov(n)], fermetures={f"{DF}@sha256:{F}": [modifie(fermeture(), produit("%%"))]})
     # Verdicts réels rejoués en forme (test 7, règle (c)) : l'image jugée n'est pas celle que la construction dit avoir produite
     c["reel_t7_non_listee"] = cas([modifie(prov([preparer(), construire(digest=AUTRE), publier()]), lambda e: e["subject"][0].__setitem__("name", f"{REG}/builds/test7"))], fermetures={})
@@ -464,7 +468,7 @@ ECARTS = [
     ("PLUS-STRICT", r"^preparer_git_vide$", "origine git vide des deux côtés : la règle Rego les trouve égales"),
     ("PLUS-STRICT", r"^resultats_url_digest$|^sujet_(espace|arobase|etiquette_invalide|etiquette_vide)$", "référence qui n'est pas dépôt[:étiquette]@digest : la bibliothèque la normalise"),
     ("PANNE-ADMIS", r"^contenu_\w+_en_plus$", "contenu pipelineTask illisible : l'oracle ignore la tâche, l'enveloppe s'arrête"),
-    ("PANNE-ADMIS", r"^(seule|devant):subject/0/digest", "énoncé sans le sujet jugé : cosign l'écarte avant"),
+    ("PANNE-ADMIS", r"^(seule|devant):subject/0/digest", "énoncé sans le sujet jugé : l'enveloppe s'arrête, ec l'ignore"),
     ("AVERTIS|TERMES", r"", "étiquette pipelineTask absente : Conforma se tait, ici la tâche est nommée"),
 ]
 

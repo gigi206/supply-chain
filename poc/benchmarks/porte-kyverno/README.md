@@ -340,7 +340,7 @@ La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est p
 - **L1 tenue : 0 cas admis ici que le vrai `ec` refuse.** 247 identiques (codes, avertissements, termes), 91 refusés des deux côtés (forme ou panne), 41 refusés ici et admis par `ec` (forme ou panne, motifs déjà classés), 17 plus stricts, 12 autres codes, avertissements ou termes.
 - **L2 non tenue telle quelle** : l'oracle donne les codes du vrai `ec` dans 377 cas sur 408. Les 31 autres : schéma (le vrai `ec` rejette l'attestation entière, `builtin.attestation.signature_check`, zéro attestation), conflits de Rego (`ec` en erreur, 3), aucune attestation (1). **Trois cas où l'oracle admet et où `ec` refuse** : deux contenus en base64 illisible (schéma) et un registre inexistant dans ce banc ; l'enveloppe les refuse aussi. L'oracle était donc **moins strict que le vrai `ec` sur le schéma** : c'est ce que le passage suivant vérifie sur les cas altérés.
 - **L3 tenue là où l'enveloppe admet** : mêmes signatures dans 377 cas ; 20 diffèrent, tous refusés ou en panne (17 où `ec` a rejeté l'attestation par le schéma ou s'est arrêté en erreur, 3 en panne ici).
-- **L4 tenue** : `sujet_second_*` mal formés sont tus par cosign et deviennent « aucune provenance », refus comme chez `ec` ; les contenus illisibles restent des pannes.
+- **L4 tenue** pour cette enveloppe : `sujet_second_*` mal formés sont tus par cosign et deviennent « aucune provenance », refus comme chez `ec` ; les contenus illisibles restent des pannes. (Depuis `--check-claims=false`, plus bas, les premiers sont aussi des pannes.)
 
 ### Cas altérés admis des deux côtés, face au vrai `ec` (prédiction, 25/11/2026, avant le passage)
 
@@ -363,7 +363,7 @@ Correction prévue : la **collecte** décode chaque provenance v1 dans les même
 - **L10** : les 586 cas altérés, rejoués après : 0 permissif, 2 `PANNE-REFUS`, le reste inchangé. Confiance très bonne.
 - **L11** : `f5e6bcb0` et `3a7ca1b1` gardent leurs verdicts (provenances réelles toutes lues). Confiance très bonne.
 
-**L8 tenue** (06:13 UTC, [journal](resultats/bout-lecture-1.log), enveloppe d'avant) : **12 permissifs sur 26**. **L9 non tenue** (06:16 UTC, [journal](resultats/bout-lecture-2.log), décodage ajouté) : 11 corrigés, **il en reste 1, `type_masque`**, et il dit autre chose que ce que j'attendais : notre porte n'a vu **qu'une** attestation sur deux. cosign 3.1.4 en a tu une que le cosign 3.0.4 embarqué dans `ec` lit. Une attestation tue peut être la plus récente et la mauvaise.
+**L8 tenue** (06:13 UTC, [journal](resultats/bout-lecture-1.log), enveloppe d'avant) : **12 permissifs sur 26**. **L9 non tenue** (06:16 UTC, [journal](resultats/bout-lecture-2.log), décodage ajouté) : 11 corrigés, **il en reste 1, `type_masque`**, et il dit autre chose que ce que j'attendais : notre porte n'a vu **qu'une** attestation sur deux. cosign 3.1.4 en a tu une qu'`ec` lit. Une attestation tue peut être la plus récente et la mauvaise.
 
 ### Ce que cosign tait (prédictions, 25/11/2026, avant la sonde et le rejeu)
 
@@ -378,7 +378,7 @@ Correction prévue : la **collecte** décode chaque provenance v1 dans les même
 
 **Sonde** (06:19 UTC, [journal](resultats/sonde-sujets-1.log)) :
 
-- **K10 tenue, et plus large** : cosign 3.1.4 tait sans erreur, à côté d'une bonne attestation, toute attestation **signée par la clé** dont il ne lit pas l'énoncé : champ inconnu au sommet ou dans un sujet, second sujet mal formé, `predicate` en liste, énoncé illisible. Il décode l'énoncé strictement ; le cosign 3.0.4 embarqué dans `ec` ignore les champs inconnus.
+- **K10 tenue, et plus large** : cosign 3.1.4 tait sans erreur, à côté d'une bonne attestation, toute attestation **signée par la clé** dont il ne lit pas l'énoncé : champ inconnu au sommet ou dans un sujet, second sujet mal formé, `predicate` en liste, énoncé illisible. Constat, sans la cause lue : la commande cosign 3.1.4 rend une attestation là où `ec` 0.10.42, qui appelle la bibliothèque cosign 3.0.4, en lit deux.
 - **K11 tenue pour l'autre sujet seulement** : avec `--check-claims=false`, l'attestation d'un autre sujet est rendue ; celles qu'il ne lit pas donnent une **erreur**, donc une panne : c'est ce qu'il nous faut. **K12 et K13 tenues.**
 - Une attestation de la clé sous un autre `payloadType` reste tue, par cosign et par `ec` (`lecture_tue_genre`, identique des deux côtés). Chains n'en émet pas.
 
@@ -387,3 +387,17 @@ Correction prévue : la **collecte** décode chaque provenance v1 dans les même
 **Correction** : `--check-claims=false` pour les attestations ; le sujet est contrôlé par l'enveloppe seule (panne s'il manque) ; un type vide est une panne. **L9 et L13 tenues** (06:21 UTC, [journal](resultats/bout-lecture-4.log)) : 31 cas, **0 permissif**, 5 plus stricts qu'`ec` (pannes). **L11 tenue** (06:22 UTC, [images réelles](resultats/bout-reel-4.log), [bundles](resultats/bout-bundles-3.log)) : `f5e6bcb0`, `3a7ca1b1` et le verdict archivé inchangés.
 
 **Prédiction I14** (avant le passage) : hors registre, 3383 + 32 cas, 0 `PERMISSIF`, aucun écart sans motif, mêmes classes dans les deux versions ; seul changement d'un ancien cas : les 3 `AUTRES-CODES` (`builder/id:texte`) passent en `FORME-REFUS`. **I15** : mutations Go de la collecte, 20 à 24 nouvelles, toutes vues par les tests sauf au plus 2 équivalentes.
+
+### Toute la famille « devant une bonne » et le compte des attestations (25/11/2026, demandes du conseiller)
+
+Le passage `admis` ne garde que les cas admis **hors registre**, où l'enveloppe voit les deux énoncés ; une attestation tue transforme justement un refus hors registre en admission en ligne. Il ne pouvait donc pas voir cette classe. Deux ajouts :
+
+- motif `devant` de `bout.sh parite` : les 513 cas « énoncé abîmé et plus récent, devant une bonne provenance », **admis ou non** ; les familles à un seul énoncé ne risquent rien (tu = refus) ;
+- classe éliminatoire `KO COMPTE` : sans panne, `ec` lit plus d'attestations que nous. `lecture_type_masque_2` sortait `IDENTIQUE` avec 2 contre 1 : le signal existait, il n'était pas lu.
+
+Le verdict porte désormais l'empreinte de **cosign** (`juge.cosign`) : il dépend de ce que cosign tait. Les mutations d'image du passage 5 ont été arrêtées ([journal](resultats/mutations-image-5-interrompu.log), 68 vues sur 68 à ce stade) : elles portaient sur les règles d'avant `URI_BUILDER`.
+
+Prédictions, avant les passages :
+
+- **L14** : `devant`, enveloppe corrigée : 0 `PERMISSIF`, 0 `KO COMPTE`. Confiance bonne. Témoin : avec l'enveloppe d'avant (`44f86f47`), `devant:predicate` et `devant:subject` en donnent au moins un. Confiance bonne.
+- **L15** : les 9 cas `lecture_autre_*` (attestation d'un autre type à l'en-tête illisible) : 0 permissif ; le témoin admis des deux côtés, les en-têtes illisibles en panne. Confiance bonne.

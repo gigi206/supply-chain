@@ -167,7 +167,7 @@ func juger(o Options) *Verdict {
 		return panne(err)
 	}
 	// Ce qui a jugé : lu avant le jugement, des fichiers mêmes
-	for f, x := range map[string]*string{o.Kyverno: &v.Juge.Kyverno, o.Reglages: &v.Juge.Reglages} {
+	for f, x := range map[string]*string{o.Kyverno: &v.Juge.Kyverno, o.Cosign: &v.Juge.Cosign, o.Reglages: &v.Juge.Reglages} {
 		if f != "" {
 			if *x, err = empreinte(f); err != nil {
 				return panne(err)
