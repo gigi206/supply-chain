@@ -1,0 +1,7 @@
+2026-11-25T18:42:18Z
+2026-11-25T18:42:18Z
+chains|tektoncd/chains@12d15b602dd5|485 modules|sans empreinte d'archive 0 []|refus 0|identiques 16030|changés 0 []|ajoutés 0 []|retirés 5 ['github.com/tommy-muehle/go-mnd/v2/.editorconfig', 'github.com/tommy-muehle/go-mnd/v2/.gitattributes', 'github.com/tommy-muehle/go-mnd/v2/.gitignore', 'github.com/tommy-muehle/go-mnd/v2/.goreleaser.yml', 'github.com/tommy-muehle/go-mnd/v2/Makefile']
+chains|saine|comparaison : identiques 16030, changés [], ajoutés [], retirés ['github.com/tommy-muehle/go-mnd/v2/.editorconfig', 'github.com/tommy-muehle/go-mnd/v2/.gitattributes']|go build -mod=vendor : code 0 1
+chains|fichier changé|comparaison : identiques 16029, changés ['k8s.io/api/core/v1/generated.pb.go'], ajoutés [], retirés ['github.com/tommy-muehle/go-mnd/v2/.editorconfig', 'github.com/tommy-muehle/go-mnd/v2/.gitattributes']|go build -mod=vendor : code 0 1
+chains|fichier ajouté|comparaison : identiques 16030, changés [], ajoutés ['k8s.io/api/core/v1/zz_altere.go'], retirés ['github.com/tommy-muehle/go-mnd/v2/.editorconfig', 'github.com/tommy-muehle/go-mnd/v2/.gitattributes']|go build -mod=vendor : code 0 1
+chains|fichier retiré|comparaison : identiques 16029, changés [], ajoutés [], retirés ['cel.dev/cel-go/common/doc.go', 'github.com/tommy-muehle/go-mnd/v2/.editorconfig']|go build -mod=vendor : code 1 vendor/cel.dev/cel-go/parser/macro.go:397:11: too many errors

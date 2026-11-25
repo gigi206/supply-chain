@@ -1,0 +1,18 @@
+2026-11-25T18:22:22Z
+2026-11-25T18:22:22Z
+cargo-uuid|github.com-uuid-rs-uuid|paquet identique à l'octet : True
+cargo-uuid|objets identiques : True|{'70831d21': (89, 'a3a4126a9c920ce6')}
+cargo-rand|github.com-rust-random-rand|paquet identique à l'octet : True
+cargo-rand|objets identiques : True|{'8792268d': (140, 'd290eab12105f81f')}
+cargo-randr|github.com-pop-os-cosmic-protocols|paquet identique à l'octet : True
+cargo-randr|objets identiques : True|{'815b2c5d': (49, 'e08422f930da2710')}
+cargo-yazi|github.com-yazi-rs-ratatui|paquet identique à l'octet : False
+cargo-yazi|objets identiques : True|{'dde5e05e': (559, 'b411c3d75e1f4149')}
+npm-positif|github.com-kevva-is-positive|paquet identique à l'octet : True
+npm-positif|github.com-hermetoproject-integration-tests|paquet identique à l'octet : True
+npm-positif|objets identiques : True|{'75dd3a18': (12, '834f47d71c9a6ff8'), '1187a61f': (12, '4c9fbdca4e20ecb0'), 'b7dacdbf': (6, '81cd5f2628bb7289')}
+npm-fecha|github.com-taylorhakes-fecha|paquet identique à l'octet : True
+npm-fecha|objets identiques : True|{'91680e4d': (30, 'd407d425bc169857')}
+npm-chalk|github.com-chalk-chalk|paquet identique à l'octet : True
+npm-chalk|github.com-sindresorhus-is-interactive|paquet identique à l'octet : True
+npm-chalk|objets identiques : True|{'f399cd0f': (46, '5c12f1370d7e8517'), '8bf082e0': (18, '33685eef186d4422')}

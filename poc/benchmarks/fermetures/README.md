@@ -321,3 +321,75 @@ Le code final (`61d86e3b`) n'est pas touché : les bancs sont des fichiers neufs
 | **M2** `FETCHCONTENT_SOURCE_DIR_<NOM>` contourne `URL_HASH` : une altération passe | haute |
 | **M3** Archive déposée d'avance et fournisseur : une altération est refusée par CMake | moyenne |
 | **N1** `vendor/` de `go-containerregistry` : chaque fichier est identique à celui de l'archive contrôlée par `go.sum` ; un fichier changé, ajouté ou retiré est vu par comparaison, alors que `go build -mod=vendor` n'en voit aucun | moyenne |
+
+## Suite sans image ni outil téléchargé, résultats (25/11/2026, 18:12 à 18:58 UTC)
+
+Code inchangé (`61d86e3b`). Les bancs sont neufs : `hors_reseau_git.py`, `hors_reseau_ruby.py`, `hors_reseau_cmake.py`, `vendor_go.py`.
+
+**Dépendances git** ([passage final](resultats/git-6.log) ; mises au point [1](resultats/git-1.log), [2 npm](resultats/git-2-npm.log), [2 rand](resultats/git-2-rand.log), [2 yazi](resultats/git-2-yazi.log), [3](resultats/git-3-npm.log), [4](resultats/git-4-npm.log)) :
+
+| Projet | A : tar de la fermeture | B : dépôt superficiel | C : tout l'historique |
+|---|---|---|---|
+| cargo `uuid` | construit ; **altération acceptée** | construit ; 2 altérations refusées | idem |
+| cargo `rand` (espace de travail) | construit ; **altération acceptée** | idem | idem |
+| cargo `cosmic-randr` (vrai projet, 76 paquets) | construit ; **altération acceptée** | idem (90 Ko) | idem (**239 Mo**) |
+| cargo `yazi` (vrai projet, 546 paquets) | **échec** : héritage d'espace de travail (`failed to find a workspace root`) | construit ; 2 altérations refusées (1,1 Mo) | idem (10,8 Mo) |
+| npm `is-positive` | installé (tar servi à l'adresse de codeload) ; **altération acceptée** | installé ; 2 altérations refusées | idem |
+| npm `fecha` (scripts de construction) | **échec** : npm veut installer les dépendances de développement du paquet git, hors du verrou. Avec la variable interne `_PACOTE_NO_PREPARE_` : installé ; altération acceptée | même échec, puis installé et altérations refusées avec cette variable | idem |
+| npm `chalk`, avec deux archives par URL | installé ; **altération acceptée** | installé ; 2 altérations refusées | idem |
+| bundler `json-schema` | – | installé ; autre commit refusé (`Revision … does not exist`) | – |
+
+- **La bonne forme est le dépôt superficiel (B)** : 8 cas sur 8, verrou et manifestes intacts, altérations refusées par git. Cargo avertit (`rejected … shallow roots`) mais construit (cargo 1.99.1, git 2.53.0).
+- **Pourquoi git refuse** ([`git-7-raisons`](resultats/git-7-raisons.log), avec témoin sain) : `not our ref` pour l'autre commit ; pour l'objet faussé, la copie en miroir échoue, mais **un simple `git fetch` du commit l'accepte** : l'objet manquant n'est vu qu'à l'extraction. Notre propre contrôle devra recalculer chaque objet. La colonne « git : » de `git-6` est fausse (ma sonde échouait sur elle-même) ; ce journal-ci la remplace.
+- **npm ne contrôle pas les dépendances git** : il le dit (`skipping integrity check for git dependency`) et ignore l'empreinte du verrou. Servi par codeload, un contenu changé est installé sans refus.
+- **Archives par URL de npm** : servies par un petit mandataire de rejeu TLS de la boucle locale (autorité jetable), sans réécrire le verrou ; npm contrôle leur `integrity`.
+
+**D5, défaut de `fermer.py`** ([`git-5-archive`](resultats/git-5-archive.log)) : aucun écart sur les 10 commits des projets essayés, mais le témoin `symfony/console` **perd 435 fichiers sur 623** (`export-ignore`) et `versioneer` change un fichier (`export-subst`). Le tar n'est donc pas le contenu du commit. **Déterminisme** ([journal](resultats/git-5-determinisme.log)) : deux rapatriements donnent des paquets git différents à l'octet pour 1 dépôt sur 9 (`ratatui`), et les mêmes objets pour les 9.
+
+**Ruby** ([`ruby-1`](resultats/ruby-1.log), bundler 2.5.22) :
+
+| Projet | Verrou | Hors réseau, verrou gelé | Gem valide au contenu changé |
+|---|---|---|---|
+| `rails/propshaft` | bundler 4.0.16, `CHECKSUMS` | 82 gems installés | **refusé** (`mismatched checksums`) |
+| `zendesk/arturo` | bundler 4.0.8, `CHECKSUMS` | **non conclu** : `psych` demande `yaml.h`, absent du poste (pas un trou de fermeture) | non conclu |
+| `basecamp/kamal` | bundler 2.6.5, sans `CHECKSUMS` | 68 gems installés | **installé sans refus** |
+| `bundler_e2e_missing_gemspec` | bundler 2.5.16, sans `CHECKSUMS`, un gem par git | 49 gems installés | **installé sans refus** |
+
+Sans `CHECKSUMS`, seul le complément relu (au prefetch) protège. Les versions de bundler demandées par ces projets ne sont pas celle du poste.
+
+**C et C++ par CMake** ([`cmake-1`](resultats/cmake-1.log), cmake 4.2.3) :
+
+| Projet | a : `FETCHCONTENT_SOURCE_DIR` | b : archive déposée d'avance | c : déclaration posée d'avance |
+|---|---|---|---|
+| `ninja` (googletest) | construit ; **altération acceptée** | construit ; altération refusée ; rien déposé : échec | construit ; refusée |
+| `spz` (zlib, zstd) | construit ; **altération acceptée** | construit ; refusée ; rien déposé : échec | **échec** : la déclaration posée d'avance perd `SOURCE_SUBDIR` |
+| `Hexi` (googletest, SHA512) | construit ; **altération acceptée** | construit ; refusée ; rien déposé : échec | construit ; refusée |
+
+- **La bonne voie est b** : c'est CMake qui contrôle l'`URL_HASH` du projet, et le `CMakeLists.txt` ne change pas.
+- **CMake prend les paquets du système s'ils sont là** (`find_package(ZLIB)`), sans rien dire : il a fallu les écarter (`CMAKE_DISABLE_FIND_PACKAGE_*`). C'est une entrée hors de tout verrou.
+- **Limites de notre outil** : `zlib.net` hors de la liste d'hôtes (refus voulu, mais la liste est dans le code) ; `URL_HASH SHA3_256` de `postsrsd` fait refuser tout le projet ; les formats de la partie B ne sont pas branchés sur `fermer.py`.
+
+**Contenu de `vendor/` (Go)** ([ggcr](resultats/vendor-go-1.log), [chains](resultats/vendor-go-1-chains.log), [référence](resultats/vendor-go-2-reference.log)) :
+
+- Notre comparaison, sans rien exécuter, donne **exactement les écarts de `go mod vendor`** sur deux vrais projets (1330 et 16 036 fichiers) : `go-containerregistry` a 4 fichiers en trop, `tektoncd/chains` 5 fichiers en moins (aucun source).
+- Altérations (changé, ajouté, retiré) : la comparaison voit les 3 ; `go build -mod=vendor` compile sans rien dire le fichier changé et le fichier ajouté (retiré : sans rien dire sur l'un, échec de compilation sur l'autre).
+- **`fermer.py` n'en voit aucune** (réserve 8 confirmée) : il faut y mettre cette comparaison.
+
+| Prédiction | Verdict |
+|---|---|
+| D1 | **Non tenue** : le tar suffit à cargo même pour un espace de travail sans héritage (`rand`), et à npm par rejeu de codeload ; il échoue sur l'héritage (`yazi`) |
+| D2 | **Tenue** (3 sur 3), et vraie aussi pour npm |
+| D3 | **Non tenue, en mieux** : le dépôt superficiel suffit aussi à cargo ; l'historique entier n'apporte rien |
+| D4 | **Tenue** (28 refus sur 28 : 7 projets, B et C, 2 altérations), avec la réserve du simple `git fetch` |
+| D5 | **Non tenue** sur les dépôts essayés, **vraie** sur les témoins |
+| D6 | **Tenue** (2 sur 2, et avec B) |
+| U1 | **En partie** : `propshaft` oui, `arturo` non conclu |
+| U2 | **Tenue** (1 projet) |
+| U3 | **Tenue** (2 projets) |
+| U4 | **Tenue** |
+| M1, M2, M3 | **Tenues** (b sur les 3 projets) |
+| N1 | **En partie** : `vendor/` de `go-containerregistry` n'est pas propre (4 fichiers en trop) ; les trois altérations sont vues ; un fichier retiré casse la compilation de `chains` |
+
+**Ce qu'il faut changer dans l'outil** (consigné, non fait dans ce passage) : 1. dépendances git livrées en dépôt superficiel, sous une forme reproductible, objets recalculés par nous ; 2. contenu de `vendor/` comparé aux archives ; 3. empreintes SHA3 ; 4. hôtes ajoutés par réglage relu, hors du projet ; 5. formats de la partie B branchés sur `fermer.py`.
+
+**Toujours pas fait** : Java, uv, PHP, conan, meson, yarn 1, pnpm 11.20.0, archives par URL de yarn 2+, pip par git (images ou outils : réponse du propriétaire attendue).

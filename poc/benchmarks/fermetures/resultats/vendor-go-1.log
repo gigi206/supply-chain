@@ -1,0 +1,7 @@
+2026-11-25T18:41:40Z
+2026-11-25T18:41:41Z
+ggcr|google/go-containerregistry@bc0638f2d173|37 modules|sans empreinte d'archive 0 []|refus 0|identiques 1329|changés 0 []|ajoutés 4 ['github.com/moby/moby/client/client_responsehook.go', 'golang.org/x/tools/internal/aliases/aliases.go', 'golang.org/x/tools/internal/typesinternal/varkind.go']|retirés 0 []
+ggcr|saine|comparaison : identiques 1329, changés [], ajoutés ['github.com/moby/moby/client/client_responsehook.go', 'golang.org/x/tools/internal/aliases/aliases.go'], retirés []|go build -mod=vendor : code 0 4
+ggcr|fichier changé|comparaison : identiques 1328, changés ['golang.org/x/sys/windows/zerrors_windows.go'], ajoutés ['github.com/moby/moby/client/client_responsehook.go', 'golang.org/x/tools/internal/aliases/aliases.go'], retirés []|go build -mod=vendor : code 0 4
+ggcr|fichier ajouté|comparaison : identiques 1329, changés [], ajoutés ['github.com/moby/moby/client/client_responsehook.go', 'golang.org/x/sys/windows/zz_altere.go'], retirés []|go build -mod=vendor : code 0 4
+ggcr|fichier retiré|comparaison : identiques 1328, changés [], ajoutés ['github.com/moby/moby/client/client_responsehook.go', 'golang.org/x/tools/internal/aliases/aliases.go'], retirés ['github.com/Microsoft/go-winio/doc.go']|go build -mod=vendor : code 0 4

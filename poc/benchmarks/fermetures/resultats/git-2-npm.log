@@ -1,0 +1,29 @@
+2026-11-25T18:12:53Z
+2026-11-25T18:12:53Z
+npm-positif|fermeture|3 fichiers|0 refus []
+npm-positif|dépendances git|3 : is-positive github.com-kevva-is-positive@75dd3a18, is-positive github.com-kevva-is-positive@1187a61f, npm-without-deps github.com-hermetoproject-integration-tests@b7dacdbf
+npm-positif|A|saine|code 99|sources inchangées|forme A : npm ne lit pas de tar git sans réécrire le verrou / forme A : npm ne lit pas de tar git sans réécrire le verrou
+npm-positif|B|2 dépôts, 57899 octets
+npm-positif|D5 75dd3a18|10 fichiers au commit|absents du tar 0 []|différents 0 []
+npm-positif|D5 1187a61f|10 fichiers au commit|absents du tar 0 []|différents 0 []
+npm-positif|D5 b7dacdbf|4 fichiers au commit|absents du tar 0 []|différents 0 []
+npm-positif|B|saine|code 1|sources inchangées|npm error code E404 / npm error 404 Not Found - GET http://127.0.0.1:4873/kevva/is-positive.git / npm error 404 / npm error 404  'is-positive@http://127.0.0.1:4873/kevva/is-positive.git' is not in this registry. / npm error A complete log of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-positif/t/cache/_logs/2026-11-25T18_12_57_092Z-debug-0.log
+npm-positif|C|2 dépôts, 27659332 octets
+npm-positif|C|saine|code 1|sources inchangées|npm error code E404 / npm error 404 Not Found - GET http://127.0.0.1:4873/kevva/is-positive.git / npm error 404 / npm error 404  'is-positive@http://127.0.0.1:4873/kevva/is-positive.git' is not in this registry. / npm error A complete log of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-positif/t/cache/_logs/2026-11-25T18_13_01_166Z-debug-0.log
+npm-fecha|fermeture|3 fichiers|0 refus []
+npm-fecha|dépendances git|1 : fecha github.com-taylorhakes-fecha@91680e4d
+npm-fecha|A|saine|code 99|sources inchangées|forme A : npm ne lit pas de tar git sans réécrire le verrou / forme A : npm ne lit pas de tar git sans réécrire le verrou
+npm-fecha|B|1 dépôts, 115162 octets
+npm-fecha|D5 91680e4d|25 fichiers au commit|absents du tar 0 []|différents 0 []
+npm-fecha|B|saine|code 1|sources inchangées|npm error code E404 / npm error 404 Not Found - GET http://127.0.0.1:4873/taylorhakes/fecha.git / npm error 404 / npm error 404  'fecha-4.2.0@http://127.0.0.1:4873/taylorhakes/fecha.git' is not in this registry. / npm error A complete log of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-fecha/t/cache/_logs/2026-11-25T18_13_03_702Z-debug-0.log
+npm-fecha|C|1 dépôts, 534459 octets
+npm-fecha|C|saine|code 1|sources inchangées|npm error code E404 / npm error 404 Not Found - GET http://127.0.0.1:4873/taylorhakes/fecha.git / npm error 404 / npm error 404  'fecha-4.2.0@http://127.0.0.1:4873/taylorhakes/fecha.git' is not in this registry. / npm error A complete log of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-fecha/t/cache/_logs/2026-11-25T18_13_05_620Z-debug-0.log
+npm-chalk|fermeture|11 fichiers|0 refus []
+npm-chalk|dépendances git|2 : chalk github.com-chalk-chalk@f399cd0f, is-interactive github.com-sindresorhus-is-interactive@8bf082e0
+npm-chalk|A|saine|code 99|sources inchangées|forme A : npm ne lit pas de tar git sans réécrire le verrou / forme A : npm ne lit pas de tar git sans réécrire le verrou
+npm-chalk|B|2 dépôts, 376311 octets
+npm-chalk|D5 f399cd0f|35 fichiers au commit|absents du tar 0 []|différents 0 []
+npm-chalk|D5 8bf082e0|14 fichiers au commit|absents du tar 0 []|différents 0 []
+npm-chalk|B|saine|code 1|sources inchangées|npm error code E404 / npm error 404 Not Found - GET http://127.0.0.1:4873/chalk/chalk.git / npm error 404 / npm error 404  'chalk@http://127.0.0.1:4873/chalk/chalk.git' is not in this registry. / npm error A complete log of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-chalk/t/cache/_logs/2026-11-25T18_13_08_998Z-debug-0.log
+npm-chalk|C|2 dépôts, 1256128 octets
+npm-chalk|C|saine|code 1|sources inchangées|npm error code E404 / npm error 404 Not Found - GET http://127.0.0.1:4873/chalk/chalk.git / npm error 404 / npm error 404  'chalk@http://127.0.0.1:4873/chalk/chalk.git' is not in this registry. / npm error A complete log of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-chalk/t/cache/_logs/2026-11-25T18_13_12_306Z-debug-0.log

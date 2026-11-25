@@ -1,0 +1,4 @@
+2026-11-25T18:46:26Z
+2026-11-25T18:46:27Z
+ggcr|go mod vendor code 0|dépôt 1334 fichiers, référence 1330|en trop ['github.com/moby/moby/client/client_responsehook.go', 'golang.org/x/tools/internal/aliases/aliases.go', 'golang.org/x/tools/internal/typesinternal/varkind.go', 'golang.org/x/tools/internal/typesinternal/varkind_go124.go']|absents []|différents []
+chains|go mod vendor code 0|dépôt 16031 fichiers, référence 16036|en trop []|absents ['github.com/tommy-muehle/go-mnd/v2/.editorconfig', 'github.com/tommy-muehle/go-mnd/v2/.gitattributes', 'github.com/tommy-muehle/go-mnd/v2/.gitignore', 'github.com/tommy-muehle/go-mnd/v2/.goreleaser.yml', 'github.com/tommy-muehle/go-mnd/v2/Makefile']|différents []
