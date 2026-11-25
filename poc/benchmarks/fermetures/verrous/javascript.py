@@ -226,7 +226,7 @@ def yarn2(racine, sous=".", options=None):
             raise X.Refus(f"autre verrou déclaré dans .yarnrc.yml : {rc['lockfileFilename']!r}")
     d = X.est_dict(yaml_strict.lire(X.texte(base / "yarn.lock")), "yarn.lock")
     meta = X.est_dict(d.pop("__metadata", None), "__metadata")
-    if meta.get("version") not in ("6", "7", "8", "9"):
+    if meta.get("version") not in ("6", "7", "8", "9", "10"):
         raise X.Refus(f"yarn.lock de version {meta.get('version')!r} non prévue")
     par_desc, espaces = {}, {}
     for cle, c in d.items():

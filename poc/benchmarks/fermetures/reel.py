@@ -128,7 +128,7 @@ def fichiers(nom, h, nous, paquets):
     la = {f["sha256"] for f in json.loads((nous / "fermeture.json").read_text())["fichiers"]}
     abs_, trouve, ignore = [], 0, collections.Counter()
     genres = {p["type"] for p in paquets}
-    if "cargo" in genres:
+    if (h / "deps/cargo").is_dir():
         c = crates(nous)
         for f in sorted((h / "deps/cargo").rglob("*")):
             if not f.is_file():
@@ -142,8 +142,9 @@ def fichiers(nom, h, nous, paquets):
                 trouve += 1
             else:
                 abs_.append("/".join(k))
-        return abs_, trouve, dict(ignore)
     for s, chemins in contenus(h / "deps").items():
+        if chemins[0].startswith("cargo/"):
+            continue
         ext = chemins[0].rsplit("/", 1)[-1]
         if "gomod" in genres and (not ext.endswith((".zip", ".mod"))):
             ignore[".".join(ext.rsplit(".", 1)[-1:]) if "sumdb" not in chemins[0] else "sumdb"] += 1

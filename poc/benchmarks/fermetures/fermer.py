@@ -1,6 +1,7 @@
 """Télécharge la fermeture d'un projet d'après ses verrous, vérifie chaque fichier, écrit le SBOM (CycloneDX 1.6, avec empreintes).
 
 Usage : fermer.py <sources> <sortie> '<[{"type": …, "path": …, …}]>' [--complement f.json] [--roues]
+        fermer.py --proposer <sources> '<[…]>'   (complément à relire, sur la sortie standard)
 
 Règles : https seulement ; hôtes de HOTES seulement, redirections comprises ; rien n'est écrit avant d'avoir été vérifié ; une
 entrée sans empreinte est refusée, sauf si le complément relu (f.json : {purl: {"sha256": hex}}) en donne une. Aucun code du projet
@@ -208,6 +209,7 @@ class Fermeture:
         if e["source"] == "fichier":
             return {**e, "sha256": None}
         if not e["hashes"] and not e["commit"]:
+            # complément relu, hors du dépôt du projet : il donne l'empreinte que le verrou n'a pas
             c = self.complement.get(X.purl(e))
             if not c:
                 raise X.Refus(e["motif"] or X.SANS_EMPREINTE)
@@ -273,9 +275,8 @@ def crates_cachees(ferm, es):
         for f in [x for x in ferm.fichiers if x["sha256"] == e["sha256"]]:
             p = ferm.sortie / "deps" / f["chemin"]
             for lock in locks_dans(p):
-                for c in verrous.autres.cargo_texte(lock):
-                    if c["source"] != "local":
-                        r.append({**c, "props": sorted(set(c["props"] + ["build"]))})
+                # les crates internes sont dans l'archive elle-même : dans le SBOM, sans téléchargement
+                r += [{**c, "source": "registre", "motif": X.EMBARQUE} if c["source"] == "local" else c for c in verrous.autres.cargo_texte(lock)]
     return X.fusion(r)
 
 
@@ -291,6 +292,37 @@ def locks_dans(p):
     except (tarfile.TarError, zipfile.BadZipFile, UnicodeDecodeError, OSError) as x:
         raise X.Refus(f"{n} : {x}")
     return []
+
+
+REGISTRE_DIT = {
+    "gem": lambda e: ("https://rubygems.org/api/v2/rubygems/{nom}/versions/{version}.json".format(**e), lambda d: {"sha256": d["sha"]}),
+    "npm": lambda e: ("https://registry.npmjs.org/{nom}/{version}".format(**e), lambda d: X.sri(d["dist"]["integrity"])),
+    "pypi": lambda e: ("https://pypi.org/pypi/{nom}/{version}/json".format(**e), lambda d: {"sha256": next(u["digests"]["sha256"] for u in d["urls"] if u["packagetype"] == "sdist")}),
+}
+
+
+def proposer(src, paquets):
+    """Complément à relire : pour chaque entrée sans empreinte, celle que le registre publie. Confiance au premier relevé, dite comme telle."""
+    src, r, refus = pathlib.Path(src).resolve(), {}, []
+    es = []
+    for pk in paquets:
+        es += verrous.LECTEURS[pk["type"]](src, pk.get("path", "."), {k: pk[k] for k in OPT if k in pk})
+
+    def une(e):
+        try:
+            if e["type"] not in REGISTRE_DIT or e["source"] != "registre":
+                raise X.Refus("pas de registre connu pour cette entrée")
+            u, lire = REGISTRE_DIT[e["type"]](e)
+            return X.purl(e), lire(X.lire_json(get(u).decode("utf-8")))
+        except (X.Refus, KeyError, StopIteration) as x:
+            refus.append({"purl": X.purl(e), "raison": str(x)})
+            return None
+
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        for x in pool.map(une, [e for e in X.fusion(es) if e["motif"] == X.SANS_EMPREINTE and not e["hashes"]]):
+            if x:
+                r[x[0]] = x[1]
+    return r, refus
 
 
 def mods_go(ferm, src, paquets):
@@ -389,6 +421,12 @@ if __name__ == "__main__":
         i = a.index("--complement")
         comp = json.loads(pathlib.Path(a[i + 1]).read_text())
         a = a[:i] + a[i + 2:]
+    if "--proposer" in a:
+        a.remove("--proposer")
+        c, refus = proposer(a[0], json.loads(a[1]))
+        print(json.dumps(c, indent=1, sort_keys=True))
+        print(f"{len(c)} proposées, {len(refus)} sans registre", *[f"{x['purl']} : {x['raison']}" for x in refus[:10]], sep="\n", file=sys.stderr)
+        sys.exit(0)
     try:
         f, faits, b = fermer(a[0], a[1], json.loads(a[2]), comp, roues)
     except (X.Refus, yaml_strict.Illisible) as e:

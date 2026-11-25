@@ -149,3 +149,32 @@ Passage retenu ([`lecteurs-5`](resultats/lecteurs-5.log)), 57 scénarios :
 - **B1** : 0 absent chez nous face à l'extraction indépendante, sauf formes calculées par CMake. Confiance moyenne.
 - **B2** (ce que le format épingle) : PHP est épinglé par commit git, presque jamais par une empreinte d'archive (`shasum` vide pour GitHub) ; conan n'épingle que la révision de recette (md5) : 100 % « à compléter » ; meson, Pipfile, poetry, NuGet : empreinte forte partout ; Gradle : forte en majorité, PGP seul pour une partie ; sous-modules et CMake : commit pour les uns, étiquette pour d'autres. Confiance moyenne.
 - **B3** : Syft lit les mêmes paquets que nous pour composer, conan, poetry, NuGet. Confiance moyenne.
+
+## Verrous inédits et partie B, résultats (25/11/2026, 14:23 et 14:26 UTC)
+
+**Verrous inédits** ([`inedits-1`](resultats/inedits-1.log)) : Homebrew (73 gems) et Mastodon (347 gems) identiques à l'extraction indépendante et à Syft ; React (yarn 1, 2041 paquets), un seul écart : un paquet interne (`link:`), compté comme local chez nous. Traefik : refusé, `yarn.lock` de version 10 inconnue. La forme est la même que la 8 (champs comparés), acceptée ensuite. **Mastodon n'a aucune empreinte dans son verrou** : 346 entrées à compléter. C'est le cas courant en Ruby tant que `CHECKSUMS` n'est pas activé.
+
+**Partie B** ([`partie-b-1`](resultats/partie-b-1.log)) :
+
+| Langage, format | Vrais verrous | Absents chez nous | Ce que le verrou épingle | Syft 1.38.0 |
+|---|---|---|---|---|
+| PHP, composer | 3 (36, 155 et 236 paquets) | 0 | **commit git** (425 sur 427), jamais d'empreinte d'archive | manque les paquets de développement (6, 54 et 54) |
+| C++, conan | 3 (36, 26 et 82) | 5, tous des versions **remplacées** (`overrides`), jamais construites | **rien de fort** : révision de recette (md5) | manque les outils de construction (8, 12 et 20) |
+| C, meson (wraps) | 1 (glib, 11) | 0 | sha256 (7), commit (2), **rien** (2, git par branche) | format non lu |
+| C++, CMake | 1 (SFML, 9) | 0 | sha256 (2), **rien** (7 : étiquettes git, valeurs calculées) | format non lu |
+| C++, sous-modules git | 1 (gRPC, 20) | 0 | commit (20) | format non lu |
+| Python, poetry et Pipfile | 2 (77 et 85) | 0 | sha256 partout | poetry complet ; Pipfile : 8 sur 85 |
+| Java, Gradle (vérification) | 2 (106 et 1178) | 0 | sha256 (7 entrées par PGP seul) | format non lu |
+| .NET, NuGet | 1 (159) | 0 | sha512 partout | complet |
+
+B1 **tenue** (les 5 de conan vérifiés un à un dans `overrides`), B2 **tenue**, B3 **non tenue** (Syft écarte les dépendances de développement et de construction).
+
+**Ce que cela change pour le propriétaire** : « tous les langages » n'a pas le même sens partout. Là où le verrou porte une empreinte forte (Go, npm, pnpm, yarn, cargo, pip à `--hash`, uv, poetry, Pipfile, Gradle vérifié, NuGet, meson), la fermeture est contrôlée sans rien ajouter. Là où il n'en porte pas (gems sans `CHECKSUMS`, conan, CMake par étiquette, Maven sans maven-lockfile, `requirements.txt` sans `--hash`), **Hermeto n'en invente pas non plus** : il faut un complément relu, hors du dépôt du projet (ADR 0007).
+
+## Construction hors réseau, commandes lancées, complément : prédictions (avant tout passage)
+
+- **H1** ([`hors_reseau.py`](hors_reseau.py)) : les 9 cas (npm 2, pnpm 2, Go 2, cargo 2, pip 1 avec roues) se construisent ou s'installent sans réseau depuis notre fermeture, sources inchangées, sans réécrire de verrou. Confiance moyenne : j'attends au moins un échec de banc (pnpm ou l'outil Go demandé par un projet).
+- **H2** : la même fermeture avec un octet changé dans sa plus grosse archive est refusée par l'outil de construction, pour chaque format. Confiance haute.
+- **H3** ([`execs.py`](execs.py)) : pendant le prefetch, `fermer.py` ne lance rien d'autre que `python3` (et `git` s'il y a des dépendances git) ; Hermeto lance `git` partout, `go` et `cargo` selon le type. Confiance haute.
+- **H4** (dépôt hostile, `.cargo/config.toml` qui désigne un faux `rustc`) : marque absente chez nous et chez Hermeto (il neutralise cette configuration), présente avec `cargo` lancé tel quel dans le dépôt (témoin). Confiance haute pour nous, moyenne pour les deux autres.
+- **H5** (complément) : sur les gems de `bundler_e2e_missing_gemspec` (49 sans empreinte), `fermer.py` refuse tout ; `--proposer` relève les empreintes publiées par rubygems.org ; avec ce complément, 0 refus ; une empreinte du complément changée, refus de ce seul gem. `mygem`, absent de rubygems.org ou non, est laissé tel quel. Confiance moyenne.
