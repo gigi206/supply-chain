@@ -1,0 +1,5 @@
+2026-11-25T19:50:01Z
+2026-11-25T19:50:01Z
+pnpm-ni trustLockfile=true|saine|interfaces lo resolution non|code 0|sources inchangées|rejeu : 396 servies, 0 refusées []|Done in 1.2s using pnpm v11.20.0 / 420
+pnpm-ni trustLockfile=true|archive changée (binding-linux-x64-gnu-1.0.0-rc.9.tgz)|interfaces lo resolution non|code 0|sources inchangées|rejeu : 396 servies, 0 refusées []|Done in 1.1s using pnpm v11.20.0 / 419
+pnpm-ni trustLockfile=true|rien servi|interfaces lo resolution non|code 1|sources inchangées|rejeu : 0 servies, 334 refusées ['/@antfu/eslint-config/-/eslint-config-9.2.0.tgz', '/@antfu/install-pkg/-/install-pkg-1.1.0.tgz', '/@antfu/ni/-/ni-30.3.0.tgz']|[ERR_PNPM_FETCH_404] GET https://registry.npmjs.org/tinyexec/-/tinyexec-1.3.0.tgz: Not Found - 404

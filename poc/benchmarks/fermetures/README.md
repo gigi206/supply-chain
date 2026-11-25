@@ -436,3 +436,20 @@ Mandataire de rejeu : un second conteneur partage la boucle locale et ne sert, e
 | **Q2** Sans réglage, bundler 4.0.20 veut changer de version (4.0.16, 4.0.8) et échoue hors réseau | moyenne |
 | **K1** meson (`SQLiteCpp`, `CLI11`) : `meson setup --wrap-mode=forcefallback` hors réseau par un cache de paquets hors des sources ; archive changée refusée (`source_hash`) | moyenne |
 | **K2** conan : le verrou (`choll/xtr`) ne permet aucune fermeture sans exécuter de recette ; décision de conception à demander, pas de bricolage | moyenne |
+
+## Images officielles jetables, état intermédiaire (25/11/2026, 19:33 à 20:21:56 UTC, passage non terminé)
+
+Sans réseau dans chaque essai (témoin : seule interface `lo`, aucune résolution). Sources et verrous inchangés partout.
+
+| Sujet | Mesuré | Journal |
+|---|---|---|
+| Ruby 4, bundler 4.0.20 | `propshaft` (82 gems) et `arturo` (77 gems) installés, verrou gelé ; gem altéré refusé (2 sur 2), témoin sans contrôle : installé. Sans réglage, bundler essaie la version du verrou, échoue et **continue** avec 4.0.20. `arturo` au premier passage : échec dû à mon conteneur (`tar` sans droit de changer de propriétaire), corrigé | [1](resultats/img-1-ruby.log), [2](resultats/img-2-ruby.log) |
+| yarn 1.22.22 | `loader-utils` (554 archives) et `webpack` (1342) installés par rejeu ; archive altérée refusée (2 sur 2) | [1](resultats/img-1-yarn.log), [2](resultats/img-2-yarn.log) |
+| pnpm 11.20.0, `antfu/ni` | **L'explication « mauvaise version » était fausse.** 396 archives servies, puis refus : pnpm vérifie le verrou contre ses politiques (`trustPolicy: no-downgrade` du projet) et demande 980 métadonnées au registre. Surcharger `trustPolicy` ou `minimumReleaseAge` n'y change rien. Avec `trustLockfile=true` : construit ; archive altérée refusée ; **un paquet optionnel altéré est omis en silence** (code 0, non installé) | [1](resultats/img-1-pnpm.log), [2](resultats/img-2-pnpm.log), [3](resultats/img-3-pnpm.log) |
+| uv 0.13.10 | `uv-docker` (42 roues) et `sigstore` (83) : `--frozen` **et `--locked`** sans le projet : installés ; roue altérée refusée (2 sur 2). Complet : échec pour `uv-docker` (`hatchling`, hors verrou), réussi pour `sigstore` (`uv_build` est dans uv). Fermeture avec **toutes** les roues : 2,8 Go pour `sigstore`, il faut un filtre de plateforme | [1](resultats/img-1-uv.log) |
+| PHP, `composer/composer` | `install` par rejeu de zips faits de nos tars : 915 fichiers identiques ; zip altéré **installé sans refus**. `--prefer-source` : le dépôt superficiel échoue avec le cache de composer (`reference repository … is shallow`) et **réussit cache coupé** (915 fichiers identiques). Un paquet (`phpstan`) n'a ni source ni empreinte : refusé sans complément | [1](resultats/img-1-php.log) (arrêté sur erreur), [2](resultats/img-2-php.log), [3](resultats/img-3-php.log) (**arrêté par moi**) |
+| PHP, `phpunit` | non conclu : l'archive de GitHub avait perdu les `tests` du projet (`export-ignore`) ; le banc prend désormais l'arbre du commit | [2](resultats/img-2-php.log) |
+| Java | **non conclu**, deux échecs à expliquer : `maven_e2e`, le verrou donne `jooq-bom` en `.jar` alors que Maven demande le `.pom` ; `maven-lockfile`, son extension 5.19.0 n'est pas dans son propre verrou | [1](resultats/img-1-java.log) |
+| meson, conan | pas encore passés | – |
+
+**Reste de ce passage** : comprendre Java (comment Hermeto livre ce `.pom` ?) puis sommes de confiance ; finir PHP (historique entier, autre commit, `phpunit`) ; meson ; conan borné ; pip par git ; verdicts P, J, W, Z, Q, K ; matrice ; retirer les six images par digest.

@@ -1,0 +1,6 @@
+2026-11-25T19:39:59Z
+2026-11-25T19:39:59Z
+ruby-arturo|sans réglage de version|interfaces lo resolution non|code 0|sources inchangées|77 gems installés|+ mocks and stubs: moving minitest/mock.rb to its own gem / The Gemfile's dependencies are satisfied
+ruby-arturo|BUNDLE_VERSION=system|interfaces lo resolution non|code 0|sources inchangées|77 gems installés|+ mocks and stubs: moving minitest/mock.rb to its own gem / The Gemfile's dependencies are satisfied
+ruby-arturo|gem altéré (nokogiri-1.19.2.gem)|interfaces lo resolution non|code 37|sources inchangées|18 gems installés, fichiers altérés installés 0|Bundler found mismatched checksums. This is a potential security risk.
+ruby-arturo|gem altéré, contrôle coupé (témoin) (nokogiri-1.19.2.gem)|interfaces lo resolution non|code 0|sources inchangées|77 gems installés, fichiers altérés installés 1|+ mocks and stubs: moving minitest/mock.rb to its own gem / The Gemfile's dependencies are satisfied

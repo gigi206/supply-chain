@@ -1,0 +1,7 @@
+2026-11-25T19:48:02Z
+2026-11-25T19:48:02Z
+pnpm-ni|fermeture|522 fichiers, 497887671 octets|0 refus []
+pnpm-ni sans surcharge|saine|interfaces lo resolution non|code 1|sources inchangées|rejeu : 396 servies, 980 refusées ['/-/npm/v1/attestations/@antfu/eslint-config@9.2.0', '/-/npm/v1/attestations/@antfu/install-pkg@1.1.0', '/-/npm/v1/attestations/@antfu/ni@30.3.0']|[ERR_PNPM_FETCH_404] GET https://registry.npmjs.org/@esbuild%2Flinux-ppc64: Not Found - 404
+pnpm-ni trustPolicy=off|saine|interfaces lo resolution non|code 1|sources inchangées|rejeu : 396 servies, 980 refusées ['/-/npm/v1/attestations/@antfu/eslint-config@9.2.0', '/-/npm/v1/attestations/@antfu/install-pkg@1.1.0', '/-/npm/v1/attestations/@antfu/ni@30.3.0']|[ERR_PNPM_FETCH_404] GET https://registry.npmjs.org/@babel%2Ftypes: Not Found - 404
+pnpm-ni minimumReleaseAge=0|saine|interfaces lo resolution non|code 1|sources inchangées|rejeu : 396 servies, 980 refusées ['/-/npm/v1/attestations/@antfu/eslint-config@9.2.0', '/-/npm/v1/attestations/@antfu/install-pkg@1.1.0', '/-/npm/v1/attestations/@antfu/ni@30.3.0']|[ERR_PNPM_FETCH_404] GET https://registry.npmjs.org/@antfu%2Fni: Not Found - 404
+pnpm-ni les deux|saine|interfaces lo resolution non|code 1|sources inchangées|rejeu : 396 servies, 980 refusées ['/-/npm/v1/attestations/@antfu/eslint-config@9.2.0', '/-/npm/v1/attestations/@antfu/install-pkg@1.1.0', '/-/npm/v1/attestations/@antfu/ni@30.3.0']|[ERR_PNPM_FETCH_404] GET https://registry.npmjs.org/@babel%2Fhelper-validator-identifier: Not Found - 404

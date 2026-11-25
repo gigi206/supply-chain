@@ -1,0 +1,11 @@
+2026-11-25T19:58:15Z
+2026-11-25T19:58:15Z
+php-composer|fermeture|35 fichiers|0 refus []
+Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/hors_reseau_images.py", line 407, in <module>
+    {"php": php, "java": java, "uv": uv, "yarn": yarn, "pnpm": pnpm, "ruby": ruby, "meson": meson}[sys.argv[1]](sys.argv[2] if len(sys.argv) > 2 else "")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/hors_reseau_images.py", line 106, in php
+    adr = {p["name"]: (p["dist"]["url"], p["source"]["reference"]) for p in lock["packages"] + (lock.get("packages-dev") or [])}
+                                         ~^^^^^^^^^^
+KeyError: 'source'

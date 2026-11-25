@@ -1,0 +1,6 @@
+2026-11-25T20:14:06Z
+2026-11-25T20:14:06Z
+java-e2e|fermeture|636 fichiers, 114169985 octets|0 refus []
+java-e2e|saine|interfaces lo resolution non|code 1|sources inchangées|0 jar, plus gros 0|[ERROR] [ERROR] Some problems were encountered while processing the POMs: / [ERROR] Non-resolvable import POM: The following artifacts could not be resolved: org.jooq:jooq-bom:pom:3.19.28 (absent): Cannot access google-maven-central (https://maven-central.storage-download.googleapis.com/maven2) in offline mode and the artifact org.jooq:jooq-bom:pom:3.19.28 has not been downloaded from it before. @ org.springframework
+java-maven-lockfile|fermeture|668 fichiers, 202312112 octets|0 refus []
+java-maven-lockfile|saine|interfaces lo resolution non|code 1|sources inchangées|0 jar, plus gros 0|[ERROR] Error executing Maven. / [ERROR] Extension io.github.chains-project:maven-lockfile:5.19.0 or one of its dependencies could not be resolved: Plugin io.github.chains-project:maven-lockfile:5.19.0 or one of its dependencies could not be resolved: / [ERROR] Caused by: Plugin io.github.chains-project:maven-lockfile:5.19.0 or one of its dependencies could not be resolved:

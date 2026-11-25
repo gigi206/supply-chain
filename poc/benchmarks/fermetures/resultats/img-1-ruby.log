@@ -1,0 +1,10 @@
+2026-11-25T19:33:26Z
+2026-11-25T19:33:26Z
+ruby-propshaft|fermeture|86 fichiers, 31547392 octets|0 refus []
+ruby-propshaft|sans réglage de version|interfaces lo resolution non|code 0|sources inchangées|82 gems installés|Bundled gems are installed into `/t/gems` / The Gemfile's dependencies are satisfied
+ruby-propshaft|BUNDLE_VERSION=system|interfaces lo resolution non|code 0|sources inchangées|82 gems installés|Bundled gems are installed into `/t/gems` / The Gemfile's dependencies are satisfied
+ruby-propshaft|gem altéré (rbs-4.0.3.gem)|interfaces lo resolution non|code 37|sources inchangées|33 gems installés, fichiers altérés installés 0|Bundler found mismatched checksums. This is a potential security risk.
+ruby-propshaft|gem altéré, contrôle coupé (témoin) (rbs-4.0.3.gem)|interfaces lo resolution non|code 0|sources inchangées|82 gems installés, fichiers altérés installés 1|Bundled gems are installed into `/t/gems` / The Gemfile's dependencies are satisfied
+ruby-arturo|fermeture|77 fichiers, 14267392 octets|0 refus []
+ruby-arturo|sans réglage de version|interfaces lo resolution non|code 5|sources inchangées|75 gems installés|Bundler 4.0.20 is running, but your lockfile was generated with 4.0.8. Installing Bundler 4.0.8 and restarting using that version. / There was an error installing the locked bundler version (4.0.8), rerun with the `--verbose` flag for more details. Going on using bundler 4.0.20. / Gem::Ext::BuildError: ERROR: Failed to build gem native extension. / tmp/x86_64-linux-gnu/ports/sqlite3/3.45.2... ERROR. Please review log
+ruby-arturo|BUNDLE_VERSION=system|interfaces lo resolution non|code 5|sources inchangées|75 gems installés|Gem::Ext::BuildError: ERROR: Failed to build gem native extension. / tmp/x86_64-linux-gnu/ports/sqlite3/3.45.2... ERROR. Please review logs to see / tar: Exiting with failure status due to previous errors / *** extconf.rb failed ***

@@ -1,0 +1,10 @@
+2026-11-25T20:04:16Z
+2026-11-25T20:04:16Z
+php-composer|fermeture|35 fichiers|1 refus [('pkg:composer/phpstan/phpstan@1.12.33?download_url=https://api.github.com/repos/phpstan/phpstan/zipball/37982d6fc7cbb746dda7773530cda557cdf119e1', 'aucune empreinte dans le verrou')]
+php-composer|fermeture|36 fichiers|0 refus []
+php-composer|dist par rejeu, saine|interfaces lo resolution non|code 0|sources inchangées|fichiers identiques, différents, absents : [915, 0, 0]|PHP version 8.5.13 (/usr/local/bin/php) / Run the "diagnose" command to get more detailed diagnostics output.
+php-composer|dist par rejeu, rien servi|interfaces lo resolution non|code 100|sources inchangées|fichiers identiques, différents, absents : |Composer could not detect the root package (composer/composer) version, defaulting to '1.0.0'. See https://getcomposer.org/root-version / Filter list data could not be fetched from some sources (ignored per policy.ignore-unreachable); matches may be incomplete: / - curl error 7 while downloading https://repo.packagist.org/packages.json: CONNECT tunnel failed, response 404 / Failed to download composer/ca-bundle from 
+php-composer|dist par rejeu, zip changé (symfony/console)|interfaces lo resolution non|code 0|sources inchangées|fichiers identiques, différents, absents : [914, 1, 0]|PHP version 8.5.13 (/usr/local/bin/php) / Run the "diagnose" command to get more detailed diagnostics output.
+php-composer|dépôts|B 3374496 octets, C 28382113 octets
+php-composer|source, dépôt superficiel|interfaces lo resolution non|code 1|sources inchangées|fichiers identiques, différents, absents : |fatal: reference repository '/t/cc/vcs/https---github.com-composer-ca-bun / dle.git/' is shallow / fatal: reference repository '/t/cc/vcs/https---github.com-composer-ca-bun / dle.git/' is shallow
+php-composer|source, dépôt superficiel, cache de composer coupé|interfaces lo resolution non|code 0|sources inchangées|fichiers identiques, différents, absents : [915, 0, 0]|PHP version 8.5.13 (/usr/local/bin/php) / Run the "diagnose" command to get more detailed diagnostics output.
