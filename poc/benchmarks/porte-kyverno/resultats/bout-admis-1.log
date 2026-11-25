@@ -1,0 +1,18 @@
+# 2026-11-25T04:14:33Z ; 586 cas, enveloppe 44f86f47435a22f1
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/1/_tache/metadata:objet|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/1/_tache/metadata/labels:retire|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/1/_tache/metadata/labels:objet|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/1/_tache/metadata/labels/tekton.dev/pipelineTask:retire|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/2/_tache/metadata:objet|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/2/_tache/metadata/labels:retire|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/2/_tache/metadata/labels:objet|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/2/_tache/metadata/labels/tekton.dev/pipelineTask:retire|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/3/_tache/metadata:objet|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/3/_tache/metadata/labels:retire|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/3/_tache/metadata/labels:objet|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+TERMES|ORACLE-EGAL|seule:predicate/buildDefinition/resolvedDependencies/3/_tache/metadata/labels/tekton.dev/pipelineTask:retire|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/1||
+PERMISSIF|ORACLE-PERMISSIF|seule:predicate/runDetails/byproducts/0/content:texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/1||
+PERMISSIF|ORACLE-PERMISSIF|devant:predicate/runDetails/byproducts/0/content:texte|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/2||
+BILAN|IDENTIQUE 572|PERMISSIF 2|TERMES 12
+BILAN|ORACLE-EGAL 584|ORACLE-PERMISSIF 2
+BILAN|signatures pour l'horodatage : différentes 2|égales 584

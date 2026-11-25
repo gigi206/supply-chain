@@ -1,8 +1,35 @@
 {
-"builder_vide": [
-"AUTRES-CODES",
+"builder_dependances_nombres": [
+"FORME-REFUS",
 [
-"slsa_build_build_service.slsa_builder_id_accepted"
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"builder_dependances_texte": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"builder_version_texte": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"builder_vide": [
+"FORME-REFUS",
+[
+"image.forme"
 ],
 [
 "builtin.attestation.syntax_check",
@@ -87,7 +114,7 @@
 ],
 "contenu_nombre_a_la_place": [
 "PANNE-REFUS",
-"contenu pipelineTask illisible",
+"contenu pipelineTask : EOF",
 [
 "builtin.attestation.syntax_check",
 "slsa_build_scripted_build.build_task_image_results_found"
@@ -95,7 +122,7 @@
 ],
 "contenu_nombre_en_plus": [
 "PANNE-REFUS",
-"contenu pipelineTask illisible",
+"contenu pipelineTask : EOF",
 [
 "builtin.attestation.syntax_check"
 ]
@@ -3441,6 +3468,13 @@
 []
 ],
 "fermeture_genre_cache": [
+"PLUS-STRICT",
+[
+"porte.fermeture_plateforme"
+],
+[]
+],
+"fermeture_troisieme_genre_cache": [
 "PLUS-STRICT",
 [
 "porte.fermeture_plateforme"
@@ -8027,6 +8061,15 @@
 ],
 []
 ],
+"invocation_vide": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
 "materiau_algo_inconnu": [
 "FORME-REFUS",
 [
@@ -8154,6 +8197,42 @@
 "slsa_build_scripted_build.build_task_image_results_found"
 ]
 ],
+"ref_genre_nombre": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"slsa_build_scripted_build.build_task_image_results_found"
+]
+],
+"ref_genre_nombre_sans_task": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"slsa_build_scripted_build.build_task_image_results_found"
+]
+],
+"ref_genre_nul": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"slsa_build_scripted_build.build_task_image_results_found"
+]
+],
+"ref_genre_nul_sans_task": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"slsa_build_scripted_build.build_task_image_results_found"
+]
+],
 "ref_genre_stepaction": [
 "FORME-REFUS",
 [
@@ -8161,6 +8240,42 @@
 ],
 [
 "slsa_build_scripted_build.build_task_image_results_found"
+]
+],
+"ref_nom_nombre": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"trusted_task.trusted"
+]
+],
+"ref_nom_nombre_resolveur": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"trusted_task.trusted"
+]
+],
+"ref_nom_nombre_resolveur_sans_task": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"trusted_task.trusted"
+]
+],
+"ref_nom_nombre_sans_task": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"trusted_task.trusted"
 ]
 ],
 "resultats_artifact_outputs_sans_uri": [
@@ -8343,12 +8458,42 @@
 ],
 []
 ],
+"selection_buildType_v02_autre_predicat": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"slsa_build_scripted_build.build_task_image_results_found",
+"slsa_provenance_available.attestation_predicate_type_accepted",
+"tasks.pipeline_has_tasks"
+]
+],
+"selection_buildType_v02_dans_taskrun": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"slsa_build_scripted_build.build_task_image_results_found",
+"tasks.pipeline_has_tasks"
+]
+],
 "selection_buildType_v02_dans_v1": [
 "FORME-ADMIS",
 [
 "image.forme"
 ],
 []
+],
+"selection_buildType_vide": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
 ],
 "selection_builder_v02_dans_v1": [
 "FORME-ADMIS",
@@ -16691,6 +16836,13 @@
 "builtin.attestation.syntax_check"
 ]
 ],
+"sujet_arobase": [
+"PLUS-STRICT",
+[
+"slsa_build_scripted_build.subject_build_task_matches"
+],
+[]
+],
 "sujet_deux_algos": [
 "FORME-REFUS",
 [
@@ -16706,6 +16858,93 @@
 "slsa_build_scripted_build.subject_build_task_matches"
 ],
 []
+],
+"sujet_etiquette_invalide": [
+"PLUS-STRICT",
+[
+"slsa_build_scripted_build.subject_build_task_matches"
+],
+[]
+],
+"sujet_etiquette_vide": [
+"PLUS-STRICT",
+[
+"slsa_build_scripted_build.subject_build_task_matches"
+],
+[]
+],
+"sujet_nom_vide": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check",
+"slsa_build_scripted_build.subject_build_task_matches"
+]
+],
+"sujet_second_algo_inconnu": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check",
+"slsa_build_scripted_build.subject_build_task_matches"
+]
+],
+"sujet_second_digest_nombre": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"sujet_second_digest_texte": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"sujet_second_digest_vide": [
+"FORME-ADMIS",
+[
+"image.forme"
+],
+[]
+],
+"sujet_second_nom_vide": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check",
+"slsa_build_scripted_build.subject_build_task_matches"
+]
+],
+"sujet_second_sans_digest": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
+],
+"sujet_second_texte": [
+"FORME-REFUS",
+[
+"image.forme"
+],
+[
+"builtin.attestation.syntax_check"
+]
 ],
 "tache_construire_nom_au_sommet": [
 "FORME-ADMIS",

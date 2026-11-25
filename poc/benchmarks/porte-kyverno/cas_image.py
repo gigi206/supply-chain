@@ -327,6 +327,25 @@ def ecrits():
     e = prov(n)
     del e["predicate"]["buildDefinition"]["resolvedDependencies"][3]["_tache"]
     c["contenu_absent"] = cas([e])
+    # Lecture par in-toto (ec décode toute provenance v1 dans des structures Go, sans tenir compte de la casse des clés, avant son schéma)
+    rd = lambda e: e["predicate"]["runDetails"]
+    produit = lambda v: lambda e: rd(e)["byproducts"][0].__setitem__("content", v)
+    for nom, f in {"octets_url": produit("-_-_"), "octets_sans_bourrage": produit("eA"), "octets_ligne": produit("eA==\n"), "octets_vides": produit(""), "octets_reste": produit("eB=="),
+                   "octets_dependance": lambda e: e["predicate"]["buildDefinition"]["resolvedDependencies"][0].__setitem__("content", "%%"),
+                   "octets_builder": lambda e: rd(e)["builder"].__setitem__("builderDependencies", [{"uri": "x", "content": "%%"}]),
+                   "version_nombre": lambda e: rd(e)["builder"].__setitem__("version", {"a": 1}), "version_nulle": lambda e: rd(e)["builder"].__setitem__("version", {"a": None}),
+                   "casse_produits": lambda e: rd(e).__setitem__("BYPRODUCTS", 3), "casse_produits_bons": lambda e: rd(e).__setitem__("BYPRODUCTS", []),
+                   "casse_invocation": lambda e: rd(e)["metadata"].__setitem__("invocationID", 3), "casse_details": lambda e: e["predicate"].__setitem__("RunDetails", 3),
+                   "casse_sujet": lambda e: e.__setitem__("SUBJECT", 3), "casse_predicat": lambda e: e.__setitem__("Predicate", 3), "casse_type": lambda e: e.__setitem__("_TYPE", "x"),
+                   "seconde_60": lambda e: rd(e)["metadata"].__setitem__("startedOn", "2026-11-24T23:59:60Z")}.items():
+        c[f"lecture_{nom}"] = cas([modifie(prov(n), f)])
+    for nom, f in {"octets": produit("%%"), "uri_relative": lambda e: rd(e)["builder"].__setitem__("id", "x"), "uri_espace": lambda e: rd(e)["builder"].__setitem__("id", "https://a b/"),
+                   "uri_ipv6": lambda e: rd(e)["builder"].__setitem__("id", "https://[::zz]/"), "uri_autre": lambda e: rd(e)["builder"].__setitem__("id", "https://autre.example/x"),
+                   "fuseau": lambda e: rd(e)["metadata"].__setitem__("startedOn", "2026-11-24T13:00:00+00:00")}.items():
+        c[f"lecture_taskrun_{nom}"] = cas([modifie(taskrun(), f), prov(n)])
+    c["lecture_type_masque"] = cas([bonne("2026-11-24T10:00:00Z"), {**prov(n), "predicateType": "https://x/y", "PredicateType": V1}])
+    c["lecture_type_masque_2"] = cas([bonne("2026-11-24T10:00:00Z"), {**prov(n), "PredicateType": "https://x/y"}])
+    c["lecture_fermeture_octets"] = cas([prov(n)], fermetures={f"{DF}@sha256:{F}": [modifie(fermeture(), produit("%%"))]})
     # Verdicts réels rejoués en forme (test 7, règle (c)) : l'image jugée n'est pas celle que la construction dit avoir produite
     c["reel_t7_non_listee"] = cas([modifie(prov([preparer(), construire(digest=AUTRE), publier()]), lambda e: e["subject"][0].__setitem__("name", f"{REG}/builds/test7"))], fermetures={})
     c["reel_t7_listee"] = cas([modifie(prov(n), lambda e: e["subject"][0].__setitem__("name", f"{REG}/builds/test7"))], fermetures={})

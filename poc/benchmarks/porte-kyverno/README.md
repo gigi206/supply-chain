@@ -345,3 +345,20 @@ La porte reposera sur ce que cosign **rend** : une provenance qu'il tait n'est p
 ### Cas altérés admis des deux côtés, face au vrai `ec` (prédiction, 25/11/2026, avant le passage)
 
 **L7** : un cas permissif n'est possible que si l'enveloppe admet. Parmi les cas altérés que l'oracle et l'enveloppe admettent tous deux, le vrai `ec` (schéma plus sévère) en refusera quelques-uns : formats d'URI, encodages. Confiance moyenne. Chacun serait un `PERMISSIF`, à corriger dans `image.forme`.
+
+**L7 tenue, 2 permissifs** (04:14 à 05:24 UTC, [journal](resultats/bout-admis-1.log)) : sur 586 cas altérés que l'oracle et l'enveloppe admettent, le vrai `ec` en refuse 2 (572 identiques, 12 termes) : un contenu de `byproducts` qui n'est pas du base64, seul puis devant une bonne provenance. `ec` rejette alors toute l'attestation (`builtin.attestation.signature_check`) ; l'enveloppe ne décodait que les contenus `pipelineTask`.
+
+Cause lue dans les sources d'`ec` 0.10.42 (commit 5d22a0b5, `internal/attestation/slsa_provenance_v1.go`) et d'in-toto-golang v0.11.0 : `ec` décode toute provenance v1 dans `ProvenanceStatementSLSA1`, **des structures Go** (`content` en octets, `builder.version` en table de textes, clés lues sans tenir compte de la casse), puis valide le schéma (`format: uri` de `builder.id` compris). Ce n'est donc pas le schéma seul : `image.forme` ne peut pas tout voir.
+
+**Les 408 cas avec l'enveloppe finale** (05:24 à 06:09 UTC, [journal](resultats/bout-2.log)) : mêmes classes qu'au premier passage, **0 permissif**.
+
+**Passage complet figé** (04:32 et 05:01 UTC, [1.20.0](resultats/parite-image-6.log), [1.19.2](resultats/parite-image-7.log)) : 3383 cas et 47 entrées directes, 0 `PERMISSIF` face à l'oracle, **aucun écart sans motif, aucune dérive** entre les deux versions.
+
+### Lecture comme in-toto (prédictions, 25/11/2026, avant les essais)
+
+Correction prévue : la **collecte** décode chaque provenance v1 dans les mêmes structures Go, exige un `builder.id` absolu et un `predicateType` lu pareil avec et sans la casse ; sinon panne. Elle est placée dans la collecte, comme chez `ec`, pour que les essais sans registre continuent à juger `image.forme` seule.
+
+- **L8** : avant la correction, plusieurs des 26 cas `lecture_*` sont `PERMISSIF` (au moins `version_nombre`, `octets_dependance`, `octets_builder`, `casse_produits`, `taskrun_octets`, `taskrun_uri_relative`, `type_masque`). Confiance bonne.
+- **L9** : après, 0 permissif sur les `lecture_*` ; `octets_ligne`, `octets_vides`, `octets_reste`, `version_nulle`, `casse_produits_bons` et `taskrun_uri_autre` restent admis des deux côtés. Confiance bonne.
+- **L10** : les 586 cas altérés, rejoués après : 0 permissif, 2 `PANNE-REFUS`, le reste inchangé. Confiance très bonne.
+- **L11** : `f5e6bcb0` et `3a7ca1b1` gardent leurs verdicts (provenances réelles toutes lues). Confiance très bonne.
