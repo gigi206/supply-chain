@@ -1,0 +1,12 @@
+# 2026-11-25T08:58:33Z ; racine 405 Mo, 29 fichiers de politique
+absents de cas_image : ['deb_complete', 'trente_six', 'sujet_autre', 'sans_signature', 'source_vide']
+témoin écriture à la racine : code 1 KO   open /absent: no such file or directory
+témoin binaire inconnu : code 127 unshare: failed to execute /bin/sh: No such file or directory
+OK|normale|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|1.8 s|/tmp []|
+OK|taskrun_seul|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|1.8 s|/tmp []|
+OK|resultats_url_vide|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|1.8 s|/tmp []|
+OK|lecture_tue_champ|panne|codes (3, 1, 3) attendus (3, 1, 3)|même verdict True|0.3 s|/tmp []|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal in-toto statement: co
+OK|lecture_octets_url|panne|codes (3, 1, 3) attendus (3, 1, 3)|même verdict True|0.3 s|/tmp []|provenance illisible : illegal base64 data at input byte 0
+OK|fermeture_absente|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|1.8 s|/tmp []|
+OK|sans_construction|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|1.8 s|/tmp []|
+BILAN 7 sur 7 ; mémoire maximale d'un processus 193 Mo (Zot compris)

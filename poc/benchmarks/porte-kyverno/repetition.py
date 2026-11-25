@@ -4,7 +4,7 @@ utilisateur 65532, /tmp borné, configuration montée en lecture seule, environn
 import importlib.util, json, os, pathlib, resource, shutil, subprocess, sys, time
 
 ICI, C = pathlib.Path(__file__).resolve().parent, pathlib.Path(sys.argv[1])
-CAS = ["normale", "deb_complete", "taskrun_seul", "trente_six", "sujet_autre", "sans_signature", "resultats_url_vide", "lecture_tue_champ", "lecture_octets_url", "fermeture_absente", "source_vide"]
+CAS = ["normale", "deb", "deb_fermeture_deb_absente", "taskrun_seul", "selection_trente_six", "sujet_autre_depot", "aucune_signature", "source_absente", "resultats_url_vide", "lecture_tue_champ", "lecture_octets_url", "fermeture_absente"]
 s = importlib.util.spec_from_file_location("bout", ICI / "bout.py")
 b = importlib.util.module_from_spec(s)
 s.loader.exec_module(b)
@@ -50,12 +50,17 @@ def main():
     r, taille = racine(banc)
     print("#", subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True).stdout.strip(), f"; racine {taille / 1e6:.0f} Mo, {sum(1 for _ in (r / 'politiques').iterdir())} fichiers de politique", flush=True)
     ecrits, ko = k.ecrits(), 0
-    noms = [n for n in CAS if n in ecrits] + [n for n in ecrits if n.startswith("sans_")][:1]
-    print("absents de cas_image :", [n for n in CAS if n not in ecrits])
+    noms = CAS   # un nom inconnu arrête
     # Témoins du confinement
-    for nom, a in (("écriture à la racine", ["/porte", "reglages", "-politiques", "/politiques", "-reglages", "/absent"]), ("binaire inconnu", ["/bin/sh", "-c", "true"])):
-        p = pod(r, *a)
-        print(f"témoin {nom} : code {p.returncode} {(p.stdout + p.stderr).strip()[:120]}")
+    p = pod(r, "/bin/sh", "-c", "true")
+    print(f"témoin sans shell : code {p.returncode} {p.stderr.strip()[:100]}")
+    c = b.substituer(ecrits["normale"], rep)
+    banc.preparer(c)
+    base = ["/porte", "juger", "-kyverno", "/kyverno", "-politiques", "/politiques", "-image", c["ref"], "-cosign", "/cosign", "-cle", "/etc/porte/chains.pub", "-ca", "/etc/porte/ca-poc.crt"]
+    for nom, f in (("racine en lecture seule", "/verdict.json"), ("configuration en lecture seule", "/etc/porte/verdict.json")):
+        p = pod(r, *base, "-a-conclure", f)
+        ko += p.returncode != 3 or "read-only" not in p.stderr
+        print(f"témoin {nom} : code {p.returncode} {p.stderr.strip()[-100:]}")
     for n in noms:
         c = b.substituer(ecrits[n], rep)
         banc.preparer(c)
@@ -80,7 +85,7 @@ def main():
         bon = pareil and codes == prevu and not reste
         ko += not bon
         print(f"{'OK' if bon else 'KO'}|{n}|{v['verdict']}|codes {codes} attendus {prevu}|même verdict {pareil}|{t:.1f} s|/tmp {reste}|{v.get('motif', '')[:110]}", flush=True)
-    print(f"BILAN {len(noms) - ko} sur {len(noms)} ; mémoire maximale d'un processus {resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024} Mo (Zot compris)")
+    print(f"BILAN {ko} KO sur {len(noms)} cas et 2 témoins ; mémoire maximale d'un processus {resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024} Mo (Zot compris)")
     banc.z.fin()
     sys.exit(ko > 0)
 
