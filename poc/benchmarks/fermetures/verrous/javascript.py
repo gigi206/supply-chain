@@ -1,7 +1,7 @@
 """npm (verrou v2 et v3), yarn 1, yarn 2 et suivants, pnpm 9 : lecture seule, rien n'est exécuté."""
 import pathlib
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from . import commun as X
 from . import yaml_strict
@@ -54,6 +54,14 @@ def npm(racine, sous=".", options=None):
     r, paquets = [], d["packages"]
     for chemin, p in paquets.items():
         X.est_dict(p, chemin)
+        if "node_modules" not in chemin.split("/"):
+            f = X.dans(base, chemin or ".") / "package.json"
+            if not f.is_file():
+                raise X.Refus(f"package-lock.json : {chemin or '.'} sans package.json")
+            pj = X.est_dict(X.lire_json(X.texte(f)), "package.json")
+            for s in ("dependencies", "devDependencies", "optionalDependencies"):
+                if (pj.get(s) or {}) != (p.get(s) or {}):
+                    raise X.Refus(f"package-lock.json ne suit pas package.json : {chemin or '.'} {s}")
         if "node_modules/" not in chemin and not chemin.startswith("node_modules"):
             nom = p.get("name") or (chemin.rsplit("/", 1)[-1] if chemin else d.get("name"))
             r.append(X.entree("npm", _nom(nom), p.get("version"), "local", url=chemin or "."))
@@ -65,11 +73,9 @@ def npm(racine, sous=".", options=None):
             continue
         nom = _nom(p.get("name") or chemin.rsplit("node_modules/", 1)[1])
         props = ["dev"] if p.get("dev") is True else []
-        if p.get("inBundle") is True:
-            if "resolved" in p:
-                raise X.Refus(f"paquet embarqué avec une adresse : {chemin}")
-            r.append(X.entree("npm", nom, p.get("version"), "registre", props=props + ["bundled"],
-                              motif="embarqué dans l'archive de son parent"))
+        if p.get("inBundle") is True and "resolved" not in p:
+            # avec une adresse, npm peut aussi le télécharger : il suit alors la voie normale
+            r.append(X.entree("npm", nom, p.get("version"), "registre", props=props + ["bundled"], motif=X.EMBARQUE))
             continue
         h = X.sri(p["integrity"]) if "integrity" in p else {}
         if "resolved" not in p:
@@ -173,6 +179,11 @@ def yarn1(racine, sous=".", options=None):
                      if f"{n}@{v}" in par_desc]
     prod = [par_desc[f"{n}@{v}"] for p in [pj] + [e for _, e in esp] for n, v in _deps(p, "dependencies", "optionalDependencies").items()
             if f"{n}@{v}" in par_desc]
+    internes = {e.get("name") for _, e in esp} | {pj.get("name")}
+    for p in [pj] + [e for _, e in esp]:
+        for n, v in _deps(p, "dependencies", "devDependencies", "optionalDependencies").items():
+            if n not in internes and f"{n}@{v}" not in par_desc:
+                raise X.Refus(f"yarn.lock ne suit pas package.json : {n}@{v}")
     servent = X.atteints(graphe, prod)
     r = [e for e in [_local(racine, pathlib.PurePosixPath(sous))] + [_local(racine, pathlib.PurePosixPath(sous) / c) for c, _ in esp] if e]
     for i, (descs, c) in enumerate(blocs):
@@ -180,6 +191,12 @@ def yarn1(racine, sous=".", options=None):
         for d in descs:
             n, portee = _desc(d)
             noms.add(_desc(portee[4:])[0] if portee.startswith("npm:") else n)
+        portees = {_desc(d)[1].partition(":")[0] for d in descs}
+        if portees == {"link"}:
+            for d in descs:
+                chemin = _desc(d)[1][5:]
+                r.append(_local(racine, pathlib.PurePosixPath(sous) / chemin) or X.entree("npm", _desc(d)[0], None, "local", url=chemin))
+            continue
         if len(noms) != 1 or "version" not in c or "resolved" not in c:
             raise X.Refus(f"yarn.lock : entrée non prévue {descs!r}")
         props = [] if i in servent else ["dev"]
@@ -188,10 +205,14 @@ def yarn1(racine, sous=".", options=None):
         fin = c["resolved"].partition("#")[2]
         if source != "git" and re.fullmatch(r"[0-9a-f]{40}", fin):
             h = {"sha1": fin, **h}
+        nom = _nom(noms.pop())
         if source == "git":
-            r.append(X.entree("npm", _nom(noms.pop()), c["version"], "git", commit=com, depot=url, props=props))
+            r.append(X.entree("npm", nom, c["version"], "git", commit=com, depot=url, props=props))
         else:
-            r.append(X.entree("npm", _nom(noms.pop()), c["version"], source, url=url, hashes=h, props=props))
+            if source == "fichier":
+                f = X.dans(base, url)
+                nom = (X.nom_archive(f)[0] if f.is_file() else None) or nom
+            r.append(X.entree("npm", nom, c["version"], source, url=url, hashes=h, props=props))
     return r
 
 
@@ -199,6 +220,10 @@ def yarn1(racine, sous=".", options=None):
 
 def yarn2(racine, sous=".", options=None):
     base = X.dans(racine, sous)
+    if (base / ".yarnrc.yml").is_file():
+        rc = X.est_dict(yaml_strict.lire(X.texte(base / ".yarnrc.yml")) or {}, ".yarnrc.yml")
+        if rc.get("lockfileFilename") not in (None, "yarn.lock"):
+            raise X.Refus(f"autre verrou déclaré dans .yarnrc.yml : {rc['lockfileFilename']!r}")
     d = X.est_dict(yaml_strict.lire(X.texte(base / "yarn.lock")), "yarn.lock")
     meta = X.est_dict(d.pop("__metadata", None), "__metadata")
     if meta.get("version") not in ("6", "7", "8", "9"):
@@ -213,13 +238,20 @@ def yarn2(racine, sous=".", options=None):
         if m:
             espaces[cle] = (m.group(1), m.group(2))
 
-    def cible(n, v):
-        for x in (f"{n}@{v}", f"{n}@npm:{v}"):
+    def cible(n, v, espace=None):
+        loc = "::locator=" + quote(f"{espace[0]}@workspace:{espace[1]}", safe=".-_") if espace else ""
+        for x in (f"{n}@{v}", f"{n}@npm:{v}", f"{n}@{v}{loc}"):
             if x in par_desc:
                 return par_desc[x]
         return None
 
     graphe = {cle: [k for n, v in {**(c.get("dependencies") or {})}.items() if (k := cible(n, v))] for cle, c in d.items()}
+    for cle, c in d.items():
+        # un paquet corrigé (patch:) dépend du paquet de base, qui a sa propre entrée
+        m = re.fullmatch(r"(.+?)@patch:([^#]+)#.*", c.get("resolution", ""))
+        if m:
+            bn, bv = _desc(unquote(m.group(2)))
+            graphe[cle] += [k for k, x in d.items() if x.get("resolution") == f"{bn}@{bv}"]
     # le verrou mêle dépendances et dépendances de développement des espaces : le package.json les départage
     prod, tout = [], []
     choisis = (options or {}).get("workspaces")
@@ -228,8 +260,14 @@ def yarn2(racine, sous=".", options=None):
         pj = X.est_dict(X.lire_json(X.texte(X.dans(base, chemin) / "package.json")), "package.json")
         dev = set(pj.get("devDependencies") or {}) - set(pj.get("dependencies") or {})
         deps = d[cle].get("dependencies") or {}
-        graphe[cle] = [k for n, v in deps.items() if n not in dev and (k := cible(n, v))]
-        graphe[("dev", cle)] = [k for n, v in deps.items() if n in dev and (k := cible(n, v))]
+        voulu = _deps(pj, "optionalDependencies", "devDependencies", "dependencies")
+        if set(voulu) != set(deps):
+            raise X.Refus(f"yarn.lock ne suit pas package.json : {chemin} {sorted(set(voulu) ^ set(deps))[:3]}")
+        for n, v in voulu.items():
+            if re.fullmatch(r"[\^~]?\d[0-9A-Za-z.+-]*", v) and deps[n] not in (v, f"npm:{v}"):
+                raise X.Refus(f"yarn.lock ne suit pas package.json : {chemin} {n}@{v}")
+        graphe[cle] = [k for n, v in deps.items() if n not in dev and (k := cible(n, v, (nom, chemin)))]
+        graphe[("dev", cle)] = [k for n, v in deps.items() if n in dev and (k := cible(n, v, (nom, chemin)))]
         pour.append((cle, nom))
     if choisis is not None:
         gardes = [cle for cle, nom in pour if nom in choisis]
@@ -259,11 +297,14 @@ def yarn2(racine, sous=".", options=None):
             e = _local(base, _depuis(ref) / chemin)
             r.append(e or X.entree("npm", nom, None, "local", url=chemin))
         elif genre == "file":
-            chemin = unquote(ref[5:].partition("#")[0])
+            chemin = unquote(re.split("#|::", ref[5:])[0])
             p = _depuis(ref) / chemin
-            e = _local(base, p) if X.dans(base, p).is_dir() else None
-            h = _yarn_checksum(c)
-            r.append(e or X.entree("npm", nom, ver, "fichier", url=p.as_posix(), hashes=h, props=props))
+            f = X.dans(base, p)
+            if f.is_dir():
+                r.append(_local(base, p) or X.entree("npm", nom, ver, "local", url=p.as_posix()))
+            else:
+                n, v = X.nom_archive(f) if f.is_file() else (None, None)
+                r.append(X.entree("npm", n or nom, v or ver, "fichier", url=p.as_posix(), hashes=_yarn_checksum(c), props=props))
         elif genre == "npm":
             v, _, reste = ref[4:].partition("::")
             if v != ver or (reste and not reste.startswith("__archiveUrl=")):
@@ -338,6 +379,11 @@ def pnpm(racine, sous=".", options=None):
     prod, r = [], []
     for chemin, imp in X.est_dict(d.get("importers"), "importers").items():
         imp = X.est_dict(imp or {}, chemin)
+        f = X.dans(base, chemin) / "package.json"
+        pj = X.est_dict(X.lire_json(X.texte(f)), "package.json")
+        for s in ("dependencies", "devDependencies", "optionalDependencies"):
+            if {n: v["specifier"] for n, v in (imp.get(s) or {}).items()} != (pj.get(s) or {}):
+                raise X.Refus(f"pnpm-lock.yaml ne suit pas package.json : {chemin} {s}")
         prod += [ref(n, X.est_dict(v, n)["version"]) for n, v in _deps(imp, "dependencies", "optionalDependencies").items()]
         e = _local(racine, pathlib.PurePosixPath(sous) / chemin)
         if e:

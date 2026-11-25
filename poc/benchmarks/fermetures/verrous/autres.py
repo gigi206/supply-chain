@@ -170,8 +170,10 @@ def _modules_txt(t):
 
 
 def gomod(racine, sous=".", options=None):
+    racine = pathlib.Path(racine).resolve()
     base = X.dans(racine, sous)
-    module, req, rempl = _gomod(X.texte(base / "go.mod"))
+    _, _, rempl = _gomod(X.texte(base / "go.mod"))
+    rempl = {}
     w = _gowork(base, racine)
     tetes = [base]
     sommes = []
@@ -183,9 +185,13 @@ def gomod(racine, sous=".", options=None):
             sommes.append(w[0] / "go.work.sum")
     zips, mods = {}, {}
     r = []
+    req = []
     for d in tetes:
-        m, _, rp = _gomod(X.texte(d / "go.mod"))
-        rempl |= rp
+        m, rq, rp = _gomod(X.texte(d / "go.mod"))
+        req += rq
+        for k, (c, v) in rp.items():
+            # un chemin de remplacement est relatif au go.mod qui le porte
+            rempl[k] = ((d / c).as_posix(), None) if v is None else (c, v)
         r.append(X.entree("golang", m, None, "local", url=d.relative_to(pathlib.Path(racine).resolve()).as_posix()))
         if (d / "go.sum").is_file():
             sommes.append(d / "go.sum")
@@ -197,11 +203,19 @@ def gomod(racine, sous=".", options=None):
                     raise X.Refus(f"go.sum : deux empreintes pour {k}")
     for (g, _), (c, v) in rempl.items():
         if v is None:
-            d = X.dans(base, c) if c.startswith(".") else None
-            if d and (d / "go.mod").is_file():
-                r.append(X.entree("golang", g, None, "local", url=c))
+            d = X.dans(racine, c)
+            if not (d / "go.mod").is_file():
+                raise X.Refus(f"go.mod : remplacement de {g} sans go.mod")
+            r.append(X.entree("golang", g, None, "local", url=d.relative_to(pathlib.Path(racine).resolve()).as_posix()))
     vend = (w[0] if w else base) / "vendor/modules.txt"
+    if (vend.parent.is_dir() and not vend.is_file()) and any((rempl.get(k) or rempl.get((k[0], None)) or (None, True))[1] for k in req):
+        raise X.Refus("vendor/ sans modules.txt, alors que go.mod requiert des modules")
     if vend.is_file():
+        # même contrôle que go build -mod=vendor : les versions requises sont celles de modules.txt
+        la = {(c, v) for c, v, _, _ in _modules_txt(X.texte(vend))}
+        for k in sorted(set(req)):
+            if k not in la:
+                raise X.Refus(f"vendor/modules.txt ne suit pas go.mod : {k[0]} {k[1]}")
         # dépendances dans le dépôt : leur contenu est celui du commit, sans téléchargement
         for chemin, ver, cible, cver in _modules_txt(X.texte(vend)):
             nom, v = (cible, cver) if cible else (chemin, ver)

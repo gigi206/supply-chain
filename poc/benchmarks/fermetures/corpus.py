@@ -25,7 +25,7 @@ def controler(racine=RACINE):
 
 
 # Scénarios dont les paramètres ne sont pas dans un pytest.param, ou dont les sources sont celles d'un autre (lus dans test_*.py)
-PARAMETRES = {("pip", "pip_binary_exclusions"): {"packages": [{"type": "pip"}]}}
+PARAMETRES = {("pip", "pip_binary_exclusions"): {"packages": [{"type": "pip"}], "check_output": False}}
 SOURCES = {("legacy", "legacy_entrypoint_e2e_test"): ("cargo", "cargo_mixed_git_crate_dependency")}
 
 
@@ -58,12 +58,12 @@ def arbre(d, dest):
     haut = re.search(r"^source_dir: (\S+)$", conf, re.M)
     if dest.exists():
         shutil.rmtree(dest)
-    shutil.copytree(d / (haut.group(1) if haut else "in"), dest, symlinks=True)
+    shutil.copytree(d / (haut.group(1) if haut else "in"), dest)  # liens suivis, comme create_synthetic_repo
     sous = re.findall(r"^  - path_in_parent: (\S+)\n    source_dir: (\S+)$", conf, re.M)
     if conf.count("path_in_parent") != len(sous):
         raise SystemExit(f"repo.yaml non lu en entier : {d}")
     for chemin, source in sous:
-        shutil.copytree(d / source, dest / chemin, symlinks=True)
+        shutil.copytree(d / source, dest / chemin)
     return dest
 
 
@@ -75,7 +75,10 @@ def scenarios(racine=RACINE):
         bom = d / "out/bom.json"
         s = SOURCES.get((fam, d.name))
         src = racine / "src/tests/integration" / s[0] / "scenarios" / s[1] if s else d
-        r.append((fam, d.name, src, p.get((fam, d.name)) or PARAMETRES.get((fam, d.name)), json.loads(bom.read_text()) if bom.exists() else None))
+        param = p.get((fam, d.name)) or PARAMETRES.get((fam, d.name))
+        # check_output=False : le bom.json présent n'est pas comparé par la CI de Hermeto, ce n'est pas un oracle (il peut être périmé)
+        oracle = bom.exists() and (param or {}).get("check_output") is not False
+        r.append((fam, d.name, src, param, json.loads(bom.read_text()) if oracle else None))
     return r
 
 

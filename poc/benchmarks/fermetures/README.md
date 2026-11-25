@@ -95,3 +95,37 @@ Sur les 1176 `ABSENT` de la portée `dev`, 635 viennent de maven et 431 des crat
 - **V3** : Go : `ABSENT` sur les espaces de travail et les vendorings incomplets, parce que Hermeto suit `go list` et que nous lisons `go.sum` ; `EN_PLUS` sur les modules de `go.sum` non utilisés. Confiance haute.
 - **V4** : `DESACCORD` = 0 partout ; `HERMETO_SEULE` = 0. Confiance haute.
 - **V5** : dans les 35 cas sans SBOM (hors rpm), nous refusons ou demandons un complément partout où Hermeto refuse pour une raison visible dans le verrou (fichier absent, git sans commit, protocole interdit) ; pas quand il faut télécharger (empreinte fausse, fichier inaccessible) ou lancer l'outil (vendoring faux, verrou à mettre à jour). Confiance moyenne.
+
+## Résultats, lecteurs de verrou (25/11/2026)
+
+Premier passage ([`lecteurs-1`](resultats/lecteurs-1.log), 14:15:44 UTC) : 48 scénarios sans écart éliminatoire sur 59, 6 en écart, 5 refus. Corrections ([`lecteurs-2`](resultats/lecteurs-2.log), [`-3`](resultats/lecteurs-3.log), [`-4`](resultats/lecteurs-4-arrete.log) arrêté par une erreur du banc) : liens suivis dans l'arbre (comme Hermeto), chemins de remplacement de Go relatifs à leur `go.mod`, `link:` de yarn 1, paquets embarqués de npm, archives locales nommées par leur `package.json`, verrou comparé à `package.json` (npm, yarn, pnpm), `vendor/modules.txt` comparé à `go.mod`. Deux scénarios retirés de l'oracle : leur `bom.json` n'est pas comparé par la CI de Hermeto (`check_output=False`), et l'un est périmé. Comparateur : un composant local du candidat n'est plus `EN_PLUS` ; mutations rejouées, [16 028 altérations, 0 non vue](resultats/mutations-comparateur-2.log).
+
+Passage retenu ([`lecteurs-5`](resultats/lecteurs-5.log)), 57 scénarios :
+
+| | Nombre |
+|---|---|
+| Aucun écart éliminatoire | **50** |
+| Écart motivé ([`motifs.py`](motifs.py)) | 5 |
+| Refus plus strict que Hermeto (il ne les accepte qu'en mode permissif) | 2 |
+| **Écart éliminatoire sans motif** | **0** |
+| Dépendances identiques | 1882 |
+| `ABSENT` motivés | 438 : 430 crates cachées dans des archives source Python, 5 modules Go non vendorés, 3 noms réels écrits dans une archive d'URL |
+| `DESACCORD`, `HERMETO_SEULE` | 0 et 0 |
+| Empreintes en accord | 256 |
+| **Empreintes que Hermeto n'a pas dans son SBOM** (`NOTRE_SEULE`) | **1512** |
+| Composants sans empreinte chez les deux | 114 |
+| En plus chez nous | 8 (5 modules de `go.sum`, 3 noms d'alias des mêmes archives d'URL) |
+
+**Refus attendus** (34 scénarios sans SBOM, hors rpm) : Hermeto en refuse 21. Nous en refusons 13 sur le verrou seul et demandons un complément pour 1 ; les 7 autres ne se voient qu'au téléchargement (empreinte fausse, fichier inaccessible, pas d'archive source, crates incohérentes), sauf `yarn_git_resolve_strict`, refus de principe de Hermeto que nous n'avons pas repris (une dépendance git épinglée par commit est acceptée). À l'inverse, nous refusons `cargo_missing_lockfile_permissive_mode`, où Hermeto fabrique le verrou lui-même.
+
+**Ce que Hermeto accepte sans vérifier et que nous marquons « à compléter »** (122 entrées du corpus) : gems sans `CHECKSUMS` (49 dans `bundler_e2e_missing_gemspec` : Hermeto avertit et ne le note pas dans son SBOM), archive d'URL sans `integrity` (`semver` de `pnpm_e2e_v10`, non signalée), `requirements.txt` sans `--hash`, modules Go sans empreinte.
+
+| Prédiction | Verdict |
+|---|---|
+| V1 | **Tenue au passage retenu**, pas au premier : 5 refus par formes non prévues (annoncés), et crates cachées comme prévu |
+| V2 yarn 2+ | **Tenue** |
+| V3 Go | **En partie** : espaces de travail trouvés ; 5 `ABSENT` motivés par le vendoring |
+| V4 | **Tenue** : 0 et 0 (le `HERMETO_SEULE` du premier passage venait d'un `bom.json` périmé) |
+| V5 | **Tenue** |
+
+**Réserve principale** : ces lecteurs ont été mis au point en regardant le corpus. Ils lui sont ajustés ; il faut des verrous qu'ils n'ont jamais vus.

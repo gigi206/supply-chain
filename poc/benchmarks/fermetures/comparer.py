@@ -17,7 +17,8 @@ Comptés, non éliminatoires, à expliquer : EN_PLUS (candidat seul), NOTRE_SEUL
 
 Une même clé peut avoir plusieurs variantes (registre, et dépôt git à un commit) : elles sont comparées une à une, par le commit.
 
-Composant d'un candidat : {"purl": …, "hashes": {"sha512": hex, …}, "commit": hex ou absent, "props": [noms]}.
+Composant d'un candidat : {"purl": …, "hashes": {"sha512": hex, …}, "commit": hex ou absent, "props": [noms], "local": bool ou absent}.
+Un composant local du candidat (le projet et ses paquets internes) n'est jamais EN_PLUS : il est compté dans LOCAL_EN_PLUS.
 """
 import base64
 import re
@@ -92,11 +93,12 @@ def candidat(comps):
     r = {}
     for c in comps:
         t, nom, ver, _, _ = lire_purl(c["purl"])
-        e = r.setdefault((t, nom, ver), {}).setdefault(c.get("commit"), {"hashes": {}, "props": set(), "n": 0})
+        e = r.setdefault((t, nom, ver), {}).setdefault(c.get("commit"), {"hashes": {}, "props": set(), "n": 0, "local": True})
         for alg, h in c.get("hashes", {}).items():
             e["hashes"].setdefault(alg, set()).add(h)
         e["props"] |= set(c.get("props", []))
         e["n"] += 1
+        e["local"] &= c.get("local") is True
     return r
 
 
@@ -110,7 +112,7 @@ def paquets_orphelins(h):
 def comparer(bom, comps):
     h, c = hermeto(bom), candidat(comps)
     r = {k: [] for k in ("IDENTIQUE", "ABSENT", "EN_PLUS", "DESACCORD", "HERMETO_SEULE", "NOTRE_SEULE", "ACCORD", "SANS_EMPREINTE",
-                         "PROPRIETE", "LOCAL_TROUVE", "LOCAL_ABSENT", "PAQUET_ORPHELIN")}
+                         "PROPRIETE", "LOCAL_TROUVE", "LOCAL_ABSENT", "LOCAL_EN_PLUS", "PAQUET_ORPHELIN")}
     for k, variantes in sorted(h["DEP"].items(), key=str):
         for com, e in sorted(variantes.items(), key=str):
             if k not in c:
@@ -137,7 +139,9 @@ def comparer(bom, comps):
     for k in sorted(h["LOCAL"], key=str):
         trop = sum(v["n"] for v in c.get(k, {}).values()) > len(h["DEP"].get(k, {}))
         r["LOCAL_TROUVE" if trop else "LOCAL_ABSENT"].append(k)
-    r["EN_PLUS"] = [k for k in sorted(c, key=str) if k not in h["DEP"] and k not in h["LOCAL"]]
+    seuls = [k for k in sorted(c, key=str) if k not in h["DEP"] and k not in h["LOCAL"]]
+    r["EN_PLUS"] = [k for k in seuls if not all(v["local"] for v in c[k].values())]
+    r["LOCAL_EN_PLUS"] = [k for k in seuls if k not in r["EN_PLUS"]]
     r["PAQUET_ORPHELIN"] = paquets_orphelins(h)
     return r
 

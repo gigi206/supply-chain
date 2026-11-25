@@ -14,6 +14,7 @@ import re
 from urllib.parse import quote
 
 SANS_EMPREINTE = "aucune empreinte dans le verrou"
+EMBARQUE = "embarqué dans l'archive de son parent"
 
 
 class Refus(ValueError):
@@ -118,11 +119,43 @@ def candidat(entrees):
     """Forme du comparateur."""
     r = []
     for e in entrees:
-        x = {"purl": purl(e), "hashes": e["hashes"], "props": e["props"]}
+        x = {"purl": purl(e), "hashes": e["hashes"], "props": e["props"], "local": e["source"] == "local"}
         if e["commit"]:
             x["commit"] = e["commit"]
         r.append(x)
     return r
+
+
+def fusion(entrees):
+    """Une entrée par (type, nom, version, commit, empreintes, adresse) ; « dev », « build » et « bundled » ne restent que si toutes les portent."""
+    portees = {}
+    for e in entrees:
+        c = (e["type"], e["nom"], e["version"], e["commit"])
+        ici = set(e["props"]) & {"dev", "build", "bundled"}
+        portees[c] = portees[c] & ici if c in portees else ici
+    r, vus = [], {}
+    for e in entrees:
+        c = (e["type"], e["nom"], e["version"], e["commit"])
+        e = {**e, "props": sorted((set(e["props"]) - {"dev", "build", "bundled"}) | portees[c])}
+        k = c + (e["source"], e["url"], tuple(sorted(e["hashes"].items())))
+        if k not in vus:
+            vus[k] = e
+            r.append(e)
+    return r
+
+
+def nom_archive(f):
+    """Nom et version d'une archive npm posée dans le dépôt, lus dans son package.json (sans extraction)."""
+    import tarfile
+    try:
+        with tarfile.open(f, "r:gz") as t:
+            for n in t:
+                if n.isreg() and n.name.count("/") == 1 and n.name.endswith("/package.json") and n.size < 1 << 20:
+                    d = est_dict(lire_json(t.extractfile(n).read().decode("utf-8")), "package.json")
+                    return d.get("name"), d.get("version")
+    except (OSError, tarfile.TarError, UnicodeDecodeError) as e:
+        raise Refus(f"archive illisible : {f.name} : {e}")
+    return None, None
 
 
 def nom_pypi(n):

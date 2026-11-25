@@ -11,6 +11,7 @@ import sys
 
 import comparer as C
 import corpus
+import motifs as M
 import syft_source as S
 import verrous
 from verrous import commun as X
@@ -29,7 +30,8 @@ def lire(d, p):
 
 
 def prop_manquante(e):
-    return {**e, "props": e["props"] + (["sans-empreinte"] if e["motif"] == X.SANS_EMPREINTE else [])}
+    manque = e["motif"] and not e["hashes"] and e["source"] in ("registre", "url", "fichier") and e["motif"] != X.EMBARQUE
+    return {**e, "props": e["props"] + (["sans-empreinte"] if manque else [])}
 
 
 if __name__ == "__main__":
@@ -41,7 +43,7 @@ if __name__ == "__main__":
             continue
         src = corpus.arbre(d, S.CACHE / "arbre" / nom)
         try:
-            es = lire(src, p)
+            es = X.fusion(lire(src, p))
             refus = None
         except (X.Refus, yaml_strict.Illisible) as e:
             es, refus = [], f"{type(e).__name__} : {e}"
@@ -55,15 +57,18 @@ if __name__ == "__main__":
             continue
         tot["cas"] += 1
         if refus:
-            tot["REFUS"] += 1
-            print("|".join(["REFUS", fam, nom, refus[:220]]))
+            tot["REFUS motivés" if nom in M.REFUS else "REFUS sans motif"] += 1
+            print("|".join(["REFUS", fam, nom, refus[:220], M.REFUS.get(nom, "SANS MOTIF")]))
             continue
         r = C.comparer(bom, X.candidat([prop_manquante(e) for e in es]))
-        print(S.ligne(fam, nom, r))
+        sans = [(k, x) for k in C.ELIMINATOIRES for x in r[k] if not M.motif(nom, k, x)]
+        print(S.ligne(fam, nom, r) + f"|sans motif {len(sans)}")
+        tot["éliminatoires sans motif"] += len(sans)
         for k in C.ELIMINATOIRES + ("EN_PLUS", "PROPRIETE"):
             for x in r[k][:60]:
                 print(f"  {k}|{nom}|{'|'.join(str(y) for y in x)}")
-        tot["cas KO"] += any(r[k] for k in C.ELIMINATOIRES)
+        tot["cas à écart motivé"] += bool(not sans and any(r[k] for k in C.ELIMINATOIRES))
+        tot["cas KO"] += bool(sans)
         tot["entrées à compléter"] += sum(1 for e in es if e["motif"])
         for k in r:
             tot[k] += len(r[k])
