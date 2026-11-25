@@ -2,7 +2,7 @@
 # Jalon 3, registre jetable : aucun cluster, aucune sortie réseau, clés d'essai jetables, outils épinglés par mise (rien d'installé).
 #   bout.sh sonde|sujets      ce que cosign rend (K1 à K9), et ce qu'il tait (K10 à K13)
 #   bout.sh parite [motif]    vrai ec et enveloppe (vrai cosign, vrai Kyverno) sur les mêmes images signées ; motif « admis » : cas altérés admis
-#   bout.sh repetition        contraintes du pod, sans cluster
+#   bout.sh repetition        les conteneurs du Job de pod.py, sans cluster
 #   bout.sh bundles|reel      bundles à côté des attestations ; images et enveloppes réelles
 set -euo pipefail
 cd "$(dirname "$0")"

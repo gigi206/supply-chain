@@ -442,3 +442,13 @@ Dans le Job en service, `scan-verifier.sh` écrit `{digest, statements}` et `ec 
 - **S2** : hors fichiers bruts, mêmes classes qu'à la parité du scan (`IDENTIQUE`, `AUTRES-CODES`, `PLUS-STRICT` sur les dates), aucune panne de l'enveloppe quand `ec` admet.
 - **S3** : clés en double, l'enveloppe est en panne ; `ec` en admet au moins une (dernière valeur).
 - **I18 étendue** : les mutations Go portent aussi sur `-scan` (une vingtaine de plus) ; 0 à 4 nouvelles survivantes.
+
+## Le Job, à sec (prédictions, 25/11/2026, avant l'essai)
+
+[`pod.py`](pod.py) assemble la couche (trois binaires, 404 Mo, deux assemblages identiques) et dérive le Job de [celui en service](../../bricks/08-trust-plane/politique/porte-job.yaml) : seuls changent les deux conteneurs qui appelaient `ec`, plus un conteneur `conclure`. Le verdict va dans `/partage/ec.json`, que `horodatage.sh` lit tel quel. Politiques dans deux ConfigMaps **immuables** au nom lié au contenu (502 Kio, 49 % du plafond, et 15 Kio) : rien ne change entre l'empreinte et le jugement. Rien n'est appliqué, aucun registre touché.
+
+[`repetition.py`](repetition.py) rejoue ces conteneurs, avec leurs arguments, variables et montages (ConfigMaps montées comme par kubelet, par liens), et les scripts du service sans retouche (`scan-verifier.sh`, `horodatage.sh`), dans des racines en lecture seule.
+
+- **M4** : 12 cas, mêmes verdicts que `bout.py` ; `horodatage.sh` extrait autant de signatures que d'attestations jugées. Confiance moyenne (Kyverno et les liens des ConfigMaps).
+- **M5** : scan, 9 cas, le conteneur `scan` rend le verdict et les codes d'`ec validate input` sur le fichier écrit par `scan-verifier.sh`.
+- **M6** : `recent_illisible_kev` (scan plus récent, signé, avec une KEV, au sujet illisible) : `scan-verifier.sh` n'en lit qu'un sur deux, et **les deux** admettent l'ancien. Ce serait un défaut du script en service, pas de la porte Kyverno ; jusqu'ici lu, non mesuré.

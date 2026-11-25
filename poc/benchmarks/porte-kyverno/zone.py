@@ -112,10 +112,10 @@ class Zone:
         b = json.dumps({"critical": {"identity": {"docker-reference": reference or f"{REG}/{depot}"}, "image": {"docker-manifest-digest": digest}, "type": "cosign container image signature"}, "optional": None}).encode()
         self.couches(depot, digest, "sig", [(b, "application/vnd.dev.cosign.simplesigning.v1+json", {"dev.cosignproject.cosign/signature": self.signe(c, b)}) for c in cles])
 
-    def bundle(self, depot, digest, cle, enveloppe, type_predicat):
+    def bundle(self, depot, digest, cle, enveloppe, type_predicat, sujet=None):   # sujet : dépôt de l'image, si ce n'est pas celui-ci
         der = lance("openssl", "pkey", "-pubin", "-in", str(self.d / f"{cle}.pub"), "-outform", "DER")
         b = json.dumps({"mediaType": BUNDLE, "verificationMaterial": {"publicKey": {"hint": base64.b64encode(hashlib.sha256(der).digest()).decode()}}, "dsseEnvelope": enveloppe}).encode()
-        n = len(self.http("GET", f"/v2/{depot}/manifests/{digest}")[2])
+        n = len(self.http("GET", f"/v2/{sujet or depot}/manifests/{digest}")[2])
         return self.manifeste(depot, {"schemaVersion": 2, "mediaType": MANIFESTE, "artifactType": BUNDLE, "config": {"mediaType": "application/vnd.oci.empty.v1+json", **self.blob(depot, b"{}")},
                                       "layers": [{"mediaType": BUNDLE, **self.blob(depot, b)}], "subject": {"mediaType": MANIFESTE, "digest": digest, "size": n},
                                       "annotations": {"dev.sigstore.bundle.content": "dsse-envelope", "dev.sigstore.bundle.predicateType": type_predicat}})
