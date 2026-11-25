@@ -1,0 +1,75 @@
+# 2026-11-25T07:52:37Z
+référence : 486 cas écrits × 28 politiques, 1365 abîmés × image.forme, 396 fermetures abîmées
+vue   ' && e.predicateType != \'{V02}\'"' par selection_v02_taskrun
+vue   ' && e._type in {cel(TYPES)}' par type_autre
+vue   ' && s.name != \'\'"' par sujet_nom_vide
+vue   "{BD}.buildType != '' && " par selection_buildType_vide
+vue   "{descripteurs(BD, 'resolvedDependencies')} && " par materiau_digest_majuscule
+vue   "{a(RD + '.builder', 'id', 'string')} && " par seule:predicate/runDetails/builder:objet
+vue   " && {si_a(RD + '.builder', 'version', 'map')}" par builder_version_texte
+vue   "{ou(RD + '.metadata', 'invocationId', chr(39) + '-' + chr(39))} != ''" par invocation_vide
+vue   "{date(RD + '.metadata.finishedOn')}" par selection_fraction
+vue   '[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' par selection_fraction
+vue   'k in {cel(ALGOS)} && ' par materiau_algo_inconnu
+vue   ' && !has({BD}.externalParameters.runSpec.pipelineRef)' par sujet_deux_algos
+vue   "cel.bind(e, p.enonce, {BD}.buildType == '{TEKTON}' && " par selection_v2_slsa
+vue   "e.predicate.all(k, k in ['buildDefinition', 'runDetails'])" par selection_buildFinishedOn_ancien
+vue   ' && has({RD}.metadata) && has({RD}.metadata.finishedOn)' par selection_sans_date_seule
+vue   ' && size(p.taches) == size({BD}.resolvedDependencies.filter(d, {PT}))' par directe:taches vides
+vue   'variables.cand.all(q, q.enonce' par selection_recente_bonne
+vue   ', k.genre == \'task\')))"' par ref_cluster
+vue   '" && x.metadata.labels.all(k, type(x.metadata.labels[k]) == string)))"' par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/metadata/labels/tekton.dev/pipelineTask:nombre
+vue   ' && !has(x.spec.taskRef.bundle)' par ref_bundle_ancien
+vue   "{si_a('x.spec.taskRef', 'kind', 'string')} && " par ref_genre_nombre
+vue   ' && (!(q.name in {TEXTE_PARAM}) || type(q.value) == string)' par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/spec/taskRef/params/0/value:nombre
+vue   " && q.value.matches('{BUNDLE}')" par bundle_deux_digests
+vue   " && {unique('x.spec.params')}" par params_doublon
+vue   " && {unique('x.status.results')}" par resultats_doublon
+vue   'has(r.type) && ' par resultats_sans_type
+vue   " && {si_a('x.status', 'steps', 'list')}" par seule:predicate/buildDefinition/resolvedDependencies/1/_tache/status/steps:texte
+vue   'f" && l.exists(s, s.name == r.name.substring(0, size(r.name) - {nu}) + \'{d}\')"' par resultats_sans_digest
+vue   'f" && l.exists(s, s.name == r.name.substring(0, size(r.name) - {nd}) + \'{u}\'))"' par resultats_sans_url
+vue   ' && has(r.value.uri) && type(r.value.uri) == string"' par resultats_artifact_outputs_sans_uri
+vue   "'tekton.dev/task' in g ? g['tekton.dev/task'] : size(nq)" par tache_preparer_task_menteuse
+vue   "q.filter(w, w.name == 'kind')[0].value : 'task'" par ref_genre_stepaction
+vue   "u.lastIndexOf(':') > u.lastIndexOf('/'))," par normale
+vue   " && w.value.matches('^[0-9a-f]{40}$')" par ref_git_branche
+vue   "dyn(bd && ('oci://' + u) in variables.liste && dg in variables.liste['oci://' + " par bundle_autre_digest
+vue   'dyn(has(x.status.results) ? ' par artifact_entree_sans_resultats
+vue   " + l.filter(r, r.name.endsWith('ARTIFACT_URI')).map(r, l.filter(s, s.name == r.n" par resultats_artifact_uri
+vue   '" + {r}.filter(r, r.name.endsWith(\'ARTIFACT_OUTPUTS\')).map(r, r.value.uri.trim()' par resultats_artifact_outputs
+vue   "(k.nom == '{n}' || (k.bundle" par tache_preparer_task_menteuse
+TERME " && k.resultats.exists(r, r.name == 'CHAINS-GIT_URL')).map" -> ').map' : seul un terme change, cas preparer_sans_git
+TERME "r.value.digest.matches('{DIGEST}')" -> 'true' : seul un terme change, cas preparer_digest_court
+vue   'cel.bind(e, q.enonce, " + BD + ".buildType == \'" + TEKTON + "\' && ' par fermeture_autre_type
+vue   "f.depot.matches('^[^/]+/builds/fermetures/') && " par preparer_hors_fermetures
+vue   "'sha256:' + s.digest.sha256 == f.digest" par fermeture_sujets_croises
+vue   "c.all(k, k.sure && k.genre == 'task')" par fermeture_prefetch_non_approuve
+vue   "k.nom == 'publier-fermeture' && " par fermeture_publiee_par_prefetch
+vue   ' + resultat("k", "IMAGE_DIGEST") + " == f.digest)"' par fermeture_digest_publie_autre
+vue   "k.nom == 'prefetch-gomod' && " par fermeture_sans_prefetch
+vue   "c.exists(k, k.nom == 'prefetch-deb')" par deb_prefetch_gomod
+vue   'q.taches.all(x, " + FORME_TACHE + ") && ' par fermeture:predicate/buildDefinition/resolvedDependencies/1/_tache:texte
+vue   "has(object.fermetures) && type(object.fermetures) == map && (f.depot + '@' + f.d" par directe:fermetures:absent
+vue   "f.prep == '{n}' && f.res == '{r}'" par deb_sans_deb
+vue   '("preparer-deb", "FERMETURE_SOURCES_ARTIFACT_INPUTS", "gomod")' par deb
+vue   'size(variables.prov) > 0 ? []' par aucun_enonce
+vue   'si("size(variables.j) > 0")' par aucun_enonce
+vue   'filter(k, size(" + ou("k.run.status", "steps", "[]") + ") == 0)' par tache_publier_sans_etapes
+vue   "({sans('w')}) == ({sans('s')})" par sujet_autre_depot
+vue   "!s.matches('{REF}') || " par sujet_arobase
+vue   'size(variables.j) == 0 || size(variables.materiaux) > 0' par materiau_aucun
+vue   "!d.digest.sha1.matches('^[a-f0-9]{40}$')" par materiau_sha1_court
+vue   'si("size(variables.source) > 0")' par source_absente
+vue   'variables.attendues.exists(x, x in variables.refs) ? []' par source_revision
+vue   "['sha1', 'gitCommit']" par materiau_gitCommit
+vue   "size(y.t) == 0).map(y, '-')" par aucune_tache
+vue   "c.type == 'Succeeded' && has(c.status)" par tache_preparer_inconnu
+vue   "size(c) == 0 || c.exists(x, x.status != 'True')" par tache_preparer_conditions_vides
+vue   '.filter(d, !(d in variables.sures))' par params_digest_inconnu
+vue   'variables.build.filter(k, k.sure).map(k, k.resultats' par params_digest_d_un_resultat_non_approuve
+vue   "!y.t.exists(k, k.resultats.exists(r, r.type == 'string' && r.name.endsWith('_ART" par artifact_entree_inconnue
+vue   'variables.t.filter(k, !k.epingle).map(k, k.nom)' par bundle_etiquette
+vue   'variables.t.filter(k, {CONSTRUCTION} && (!has(k.run.spec.podTemplate)' par tache_preparer_task_menteuse
+vue   'f"variables.t.exists(k, {tache(\'construire-deb\')}) && !variables.t.exists' par deb_sans_preparer
+BILAN règles d'image : 70 vues sur 72, 2 par un terme seul, 0 nulles
