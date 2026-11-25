@@ -345,6 +345,10 @@ def ecrits():
         c[f"lecture_taskrun_{nom}"] = cas([modifie(taskrun(), f), prov(n)])
     c["lecture_type_masque"] = cas([bonne("2026-11-24T10:00:00Z"), {**prov(n), "predicateType": "https://x/y", "PredicateType": V1}])
     c["lecture_type_masque_2"] = cas([bonne("2026-11-24T10:00:00Z"), {**prov(n), "PredicateType": "https://x/y"}])
+    for nom, plus in {"champ": {"zut": 1}, "sujet": {"SUBJECT": []}, "type": {"PredicateType": "https://x/y"}}.items():   # la plus récente est mauvaise, et peut-être tue
+        c[f"lecture_tue_{nom}"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), **plus}])
+    c["lecture_tue_second_sujet"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "subject": [{"name": DEPOT, "digest": {"sha256": D}}, {"name": "x", "digest": {"sha256": 7}}]}])
+    c["lecture_tue_autre_sujet"] = cas([bonne("2026-11-24T10:00:00Z"), {**mauvaise("2026-11-24T11:00:00Z"), "subject": [{"name": DEPOT, "digest": {"sha256": AUTRE}}]}])
     c["lecture_fermeture_octets"] = cas([prov(n)], fermetures={f"{DF}@sha256:{F}": [modifie(fermeture(), produit("%%"))]})
     # Verdicts réels rejoués en forme (test 7, règle (c)) : l'image jugée n'est pas celle que la construction dit avoir produite
     c["reel_t7_non_listee"] = cas([modifie(prov([preparer(), construire(digest=AUTRE), publier()]), lambda e: e["subject"][0].__setitem__("name", f"{REG}/builds/test7"))], fermetures={})

@@ -38,6 +38,42 @@ type Attestee struct {
 	Signatures    []signature `json:"signatures"`
 }
 
+// provenanceV1 : les structures où ec décode toute provenance v1 (in-toto-golang v0.11.0). Un champ qui n'y entre pas rejette
+// l'attestation, quelle que soit la casse de sa clé : image.forme, qui lit des clés exactes, ne peut pas le voir.
+type provenanceV1 struct {
+	Type          string `json:"_type"`
+	PredicateType string
+	Subject       []struct {
+		Name   string
+		Digest map[string]string
+	}
+	Predicate struct {
+		BuildDefinition struct {
+			BuildType            string
+			ResolvedDependencies []descripteur
+		}
+		RunDetails struct {
+			Builder struct {
+				ID                  string
+				Version             map[string]string
+				BuilderDependencies []descripteur
+			}
+			Metadata struct {
+				InvocationID          string
+				StartedOn, FinishedOn *time.Time
+			}
+			Byproducts []descripteur
+		}
+	}
+}
+
+type descripteur struct {
+	URI, Name, DownloadLocation, MediaType string
+	Digest                                 map[string]string
+	Content                                []byte
+	Annotations                            map[string]any
+}
+
 type attestation struct {
 	enonce json.RawMessage
 	vue    Attestee
@@ -47,6 +83,7 @@ const (
 	typeAucun     = "https://supply-chain.example/aucun-type"
 	typeImage     = "cosign container image signature"
 	typeEnveloppe = "application/vnd.in-toto+json"
+	typeV1        = "https://slsa.dev/provenance/v1"
 	maxReferences = 100
 )
 
@@ -246,7 +283,8 @@ func (c *Collecte) attestations(ctx context.Context, ref string) ([]attestation,
 	return l, "", nil
 }
 
-// enveloppe : une ligne de cosign, dont l'énoncé est bien du type demandé.
+// enveloppe : une ligne de cosign. La clé exacte predicateType, que les règles lisent, porte bien le type que cosign a lu sans tenir
+// compte de la casse.
 func enveloppe(ligne []byte, t string) (attestation, error) {
 	var v struct {
 		PayloadType string      `json:"payloadType"`
@@ -260,11 +298,14 @@ func enveloppe(ligne []byte, t string) (attestation, error) {
 	if err != nil || v.PayloadType != typeEnveloppe || len(v.Signatures) == 0 {
 		return attestation{}, fmt.Errorf("enveloppe illisible (%.60q, %d signature(s)) %v", v.PayloadType, len(v.Signatures), err)
 	}
-	var x struct {
-		PredicateType string `json:"predicateType"`
+	var x any
+	if err := lireUn(b, &x); err != nil || objet(x, "predicateType") != t {
+		return attestation{}, fmt.Errorf("énoncé de type %.80q, %.80q demandé %v", objet(x, "predicateType"), t, err)
 	}
-	if err := json.Unmarshal(b, &x); err != nil || x.PredicateType != t {
-		return attestation{}, fmt.Errorf("énoncé de type %.80q, %.80q demandé %v", x.PredicateType, t, err)
+	if t == typeV1 {
+		if err := json.Unmarshal(b, new(provenanceV1)); err != nil {
+			return attestation{}, fmt.Errorf("provenance illisible : %.200s", err)
+		}
 	}
 	return attestation{b, Attestee{t, v.Signatures}}, nil
 }

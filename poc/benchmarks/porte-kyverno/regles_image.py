@@ -99,6 +99,8 @@ def unique(l):
     return f"{l}.all(n1, {l}.exists_one(n2, n2.name == n1.name))"
 
 
+# Plus étroit que « URI absolue » (schéma de ec) : aucun lecteur d'URI à imiter
+URI_BUILDER = "^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~@/-]*)?$"
 BD, RD = "e.predicate.buildDefinition", "e.predicate.runDetails"
 # Schéma des provenances v1 de ec, et : v0.2 refusée, pas de predicate.buildType admis par Conforma hors d'une v1.
 FORME_ENONCE = (f"({est('e', 'map')} && {a('e', 'predicateType', 'string')} && e.predicateType != '{V02}'"
@@ -110,7 +112,7 @@ FORME_ENONCE = (f"({est('e', 'map')} && {a('e', 'predicateType', 'string')} && e
                 f" && {a('e', 'predicate', 'map')} && {a('e.predicate', 'buildDefinition', 'map')} && {a('e.predicate', 'runDetails', 'map')}"
                 f" && {a(BD, 'buildType', 'string')} && {BD}.buildType != '' && {a(BD, 'externalParameters', 'map')} && {si_a(BD, 'internalParameters', 'map')}"
                 f" && {descripteurs(BD, 'resolvedDependencies')} && {descripteurs(RD, 'byproducts')}"
-                f" && {a(RD, 'builder', 'map')} && {a(RD + '.builder', 'id', 'string')} && {RD}.builder.id != '' && {descripteurs(RD + '.builder', 'builderDependencies')} && {si_a(RD + '.builder', 'version', 'map')}"
+                f" && {a(RD, 'builder', 'map')} && {a(RD + '.builder', 'id', 'string')} && {RD}.builder.id.matches('{URI_BUILDER}') && {descripteurs(RD + '.builder', 'builderDependencies')} && {si_a(RD + '.builder', 'version', 'map')}"
                 f" && (!has({RD}.metadata) || ({est(RD + '.metadata', 'map')} && {si_a(RD + '.metadata', 'invocationId', 'string')}"
                 f" && {ou(RD + '.metadata', 'invocationId', chr(39) + '-' + chr(39))} != ''"
                 f" && (!has({RD}.metadata.startedOn) || {date(RD + '.metadata.startedOn')}) && (!has({RD}.metadata.finishedOn) || {date(RD + '.metadata.finishedOn')})))"

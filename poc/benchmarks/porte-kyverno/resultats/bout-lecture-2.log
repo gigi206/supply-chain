@@ -1,0 +1,24 @@
+# 2026-11-25T06:16:51Z ; 26 cas, enveloppe a71290166cc78c3a
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_url|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_sans_bourrage|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_dependance|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_octets_builder|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_version_nombre|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails.Builder.Version of type string|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_produits|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails.Byproducts of type []main.descripteur|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_invocation|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails.Metadata.InvocationID of type string|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_casse_details|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : json: cannot unmarshal number into Go struct field .Predicate.RunDetails of type struct { Builder struct { ID string; Version map[string]|
+AUTRES-CODES|ORACLE-PERMISSIF|lecture_casse_sujet|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle []|horodatage 0/0||
+AUTRES-CODES|ORACLE-PERMISSIF|lecture_casse_predicat|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle []|horodatage 0/0||
+AUTRES-CODES|ORACLE-PERMISSIF|lecture_casse_type|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['attestation_type.pipelinerun_attestation_found', 'builtin.attestation.signature_check', 'porte.taches_vues', 'slsa_source_correlated.attested_source_code_reference']|oracle []|horodatage 0/0||
+PANNE-REFUS|ORACLE-AUTRES-CODES|lecture_seconde_60|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle ['builtin.attestation.syntax_check']|horodatage 0/0|provenance illisible : parsing time "2026-11-24T23:59:60Z": second out of range|
+PANNE-REFUS|ORACLE-PERMISSIF|lecture_taskrun_octets|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/0|provenance illisible : illegal base64 data at input byte 0|
+FORME-REFUS|ORACLE-AUTRES-CODES|lecture_taskrun_uri_relative|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|lecture_taskrun_uri_espace|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-AUTRES-CODES|lecture_taskrun_uri_ipv6|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle ['builtin.attestation.syntax_check']|horodatage 0/2||
+FORME-REFUS|ORACLE-PERMISSIF|lecture_taskrun_fuseau|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici ['image.forme']|oracle []|horodatage 0/2||
+PERMISSIF|ORACLE-PERMISSIF|lecture_type_masque|ec ['builtin.attestation.signature_check'] (0 att, 0 sig)|ici []|oracle []|horodatage 0/1||
+IDENTIQUE|ORACLE-EGAL|lecture_type_masque_2|ec [] (2 att, 1 sig)|ici []|oracle []|horodatage 2/1||
+PANNE-ADMIS|ORACLE-EGAL|lecture_fermeture_octets|ec [] (1 att, 1 sig)|ici []|oracle []|horodatage 1/0|sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:954c9f1ed3be4e329f6cf7eb559a531c11af446fd9f8be3193b2093ba5 : provenance illisible : illegal base64|
+BILAN|AUTRES-CODES 3|FORME-REFUS 4|IDENTIQUE 7|PANNE-ADMIS 1|PANNE-REFUS 10|PERMISSIF 1
+BILAN|ORACLE-AUTRES-CODES 4|ORACLE-EGAL 8|ORACLE-PERMISSIF 14
+BILAN|signatures pour l'horodatage : différentes 6|panne 11|égales 9

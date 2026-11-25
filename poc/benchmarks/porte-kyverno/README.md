@@ -362,3 +362,14 @@ Correction prévue : la **collecte** décode chaque provenance v1 dans les même
 - **L9** : après, 0 permissif sur les `lecture_*` ; `octets_ligne`, `octets_vides`, `octets_reste`, `version_nulle`, `casse_produits_bons` et `taskrun_uri_autre` restent admis des deux côtés. Confiance bonne.
 - **L10** : les 586 cas altérés, rejoués après : 0 permissif, 2 `PANNE-REFUS`, le reste inchangé. Confiance très bonne.
 - **L11** : `f5e6bcb0` et `3a7ca1b1` gardent leurs verdicts (provenances réelles toutes lues). Confiance très bonne.
+
+**L8 tenue** (06:13 UTC, [journal](resultats/bout-lecture-1.log), enveloppe d'avant) : **12 permissifs sur 26**. **L9 non tenue** (06:16 UTC, [journal](resultats/bout-lecture-2.log), décodage ajouté) : 11 corrigés, **il en reste 1, `type_masque`**, et il dit autre chose que ce que j'attendais : notre porte n'a vu **qu'une** attestation sur deux. cosign 3.1.4 en a tu une que le cosign 3.0.4 embarqué dans `ec` lit. Une attestation tue peut être la plus récente et la mauvaise.
+
+### Ce que cosign tait (prédictions, 25/11/2026, avant la sonde et le rejeu)
+
+- **K10** : avec son contrôle des sujets (par défaut), cosign 3.1.4 tait sans erreur toute attestation dont l'énoncé a un champ inconnu au sommet, dès qu'une autre est vérifiée. Confiance bonne.
+- **K11** : avec `--check-claims=false`, il rend tout ce que la clé a signé, autre sujet compris. Confiance moyenne (le filtre de type lit aussi l'énoncé).
+- **K12** : une attestation d'une autre clé reste tue avec `--check-claims=false`. Confiance bonne.
+- **K13** : un énoncé illisible signé par la clé donne alors une erreur, pas un silence. Confiance moyenne.
+- **L12** : avec l'enveloppe actuelle, `lecture_tue_champ`, `lecture_tue_sujet` et `lecture_tue_type` sont `PERMISSIF` (`ec` juge la plus récente, mauvaise ; nous, la bonne). Confiance bonne pour `champ`.
+- **Correction prévue si K11 et K12 tiennent** : `--check-claims=false` pour les attestations, et l'enveloppe, qui vérifie déjà le sujet elle-même (panne s'il manque), devient seule à le faire. **L13** : plus de permissif ; une attestation signée par la clé pour une autre image devient une panne (plus strict qu'`ec`, qui l'ignore) ; `f5e6bcb0` et `3a7ca1b1` inchangées.

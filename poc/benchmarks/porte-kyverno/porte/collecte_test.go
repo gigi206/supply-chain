@@ -315,6 +315,56 @@ func TestAttestations(t *testing.T) {
 	}
 }
 
+// Chaque champ des structures d'in-toto : une valeur qui n'y entre pas est une panne, quelle que soit la casse de sa clé.
+func TestLectureV1(t *testing.T) {
+	const avant, rd = `{"_type":"x","predicateType":"https://slsa.dev/provenance/v1",`, `"predicate":{"runDetails":{`
+	for _, x := range []struct {
+		enonce string
+		bon    bool
+	}{
+		{avant + `"subject":[{"name":"a","digest":{"sha256":"b"}}],"predicate":{"buildDefinition":{"buildType":"x","externalParameters":{},"internalParameters":[],"resolvedDependencies":[{"uri":"a","name":"b","downloadLocation":"c","mediaType":"d","digest":{"a":"b"},"content":"eA==","annotations":{"a":1}}]},"runDetails":{"builder":{"id":"x","version":{"a":"1","b":null},"builderDependencies":[]},"metadata":{"invocationId":"i","startedOn":"2026-11-24T13:00:00Z","finishedOn":null},"byproducts":[{"content":"eA==\n"}]}}}`, true},
+		{avant + `"zut":3}`, true},
+		{avant + rd + `"BYPRODUCTS":[]}}}`, true},
+		{avant + `"_TYPE":3}`, false},
+		{avant + `"subject":{}}`, false},
+		{avant + `"subject":[{"name":3}]}`, false},
+		{avant + `"subject":[{"digest":{"a":3}}]}`, false},
+		{avant + `"predicate":3}`, false},
+		{avant + `"Predicate":3}`, false},
+		{avant + `"predicate":{"buildDefinition":{"buildType":3}}}`, false},
+		{avant + `"predicate":{"buildDefinition":{"resolvedDependencies":{}}}}`, false},
+		{avant + `"predicate":{"buildDefinition":{"resolvedDependencies":[{"content":"%%"}]}}}`, false},
+		{avant + rd + `"byproducts":[{"content":"-_-_"}]}}}`, false},
+		{avant + rd + `"byproducts":[{"content":"eA"}]}}}`, false},
+		{avant + rd + `"byproducts":[{"Content":3}]}}}`, false},
+		{avant + rd + `"byproducts":[{"uri":3}]}}}`, false},
+		{avant + rd + `"byproducts":[{"name":3}]}}}`, false},
+		{avant + rd + `"byproducts":[{"downloadLocation":3}]}}}`, false},
+		{avant + rd + `"byproducts":[{"mediaType":3}]}}}`, false},
+		{avant + rd + `"byproducts":[{"digest":{"a":3}}]}}}`, false},
+		{avant + rd + `"byproducts":[{"annotations":[]}]}}}`, false},
+		{avant + rd + `"BYPRODUCTS":3}}}`, false},
+		{avant + rd + `"builder":{"id":3}}}}`, false},
+		{avant + rd + `"builder":{"version":{"a":1}}}}}`, false},
+		{avant + rd + `"builder":{"builderDependencies":[{"content":"%%"}]}}}}`, false},
+		{avant + rd + `"metadata":{"invocationID":3}}}}`, false},
+		{avant + rd + `"metadata":{"startedOn":"x"}}}}`, false},
+		{avant + rd + `"metadata":{"finishedOn":"x"}}}}`, false},
+		// Même type pour cosign (sans la casse) et pour les règles (clé exacte)
+		{`{"predicateType":"https://x/y","PredicateType":"https://slsa.dev/provenance/v1"}`, false},
+		{`{"PredicateType":"https://slsa.dev/provenance/v1"}`, false},
+		{`{"predicateType":"https://slsa.dev/provenance/v1"} {}`, false},
+	} {
+		if _, err := enveloppe([]byte(enveloppeTest(x.enonce)), typeV1); (err == nil) != x.bon {
+			t.Errorf("%s : %v", x.enonce, err)
+		}
+	}
+	// Un autre type n'est pas décodé ainsi
+	if _, err := enveloppe([]byte(enveloppeTest(`{"predicateType":"https://x/y","predicate":3}`)), "https://x/y"); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestCollecter(t *testing.T) {
 	const A = "https://slsa.dev/provenance/v1"
 	f := nouveauFaux(t)
