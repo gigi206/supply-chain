@@ -1,0 +1,29 @@
+# 2026-11-25T11:33:29Z ; couche 404 Mo, conteneurs ['porte', 'scan-verifier', 'horodatage', 'vsa', 'scan', 'conclure']
+témoin sans shell dans l'image de la porte : code 127 unshare: failed to execute /bin/sh: No such file or directory ; avec, dans les outils : 0
+témoin racine en lecture seule : code 3 KO   open /verdict.json: read-only file system
+témoin configuration en lecture seule : code 3 KO   open /etc/porte/verdict.json: read-only file system
+témoin politiques en lecture seule : code 3 KO   open /politiques/verdict.json: read-only file system
+-- jugement de l'image, horodatage, conclusion
+OK|normale|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|4.3 s|/tmp []|
+OK|deb|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|4.9 s|/tmp []|
+OK|deb_fermeture_deb_absente|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|4.6 s|/tmp []|
+OK|taskrun_seul|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 1 sur 1|4.2 s|/tmp []|
+OK|selection_trente_six|admis|codes (0, 0, 3) attendus (0, 0, 3)|même verdict True|signatures lues par horodatage.sh 36 sur 36|4.6 s|/tmp []|
+OK|sujet_autre_depot|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 1 sur 1|2.5 s|/tmp []|
+OK|aucune_signature|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|2.4 s|/tmp []|
+OK|source_absente|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|2.2 s|/tmp []|
+OK|resultats_url_vide|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|2.2 s|/tmp []|
+OK|lecture_tue_champ|panne|codes (3, 1, 3) attendus (3, 1, 3)|même verdict True|signatures lues par horodatage.sh 0 sur 0|0.4 s|/tmp []|cosign verify-attestation : Error: converting to consumable policy validation: unmarshal i
+OK|lecture_octets_url|panne|codes (3, 1, 3) attendus (3, 1, 3)|même verdict True|signatures lues par horodatage.sh 0 sur 0|0.4 s|/tmp []|provenance illisible : illegal base64 data at input byte 0
+OK|fermeture_absente|refus|codes (0, 1, 3) attendus (0, 1, 3)|même verdict True|signatures lues par horodatage.sh 2 sur 2|2.2 s|/tmp []|
+-- scan : scan-verifier.sh du service, puis ec validate input et le conteneur scan sur le même fichier
+OK|propre|1 signé(s), 1 lu(s)|ec ('admis', [])|porte ('admis', []) code 0|0.6 s|LECTURE|1|sc-stockage.poc.test:5000/builds/scan/sample-app|
+OK|kev|1 signé(s), 1 lu(s)|ec ('refus', ['scan.kev_without_vex'])|porte ('refus', ['scan.kev_without_vex']) code 1|0.5 s|LECTURE|1|sc-stockage.poc.test:5000/builds/scan/sample-app|
+OK|aucun|0 signé(s), 0 lu(s)|ec ('refus', ['scan.scan_present'])|porte ('refus', ['scan.scan_present']) code 1|0.6 s|LECTURE|0|sc-stockage.poc.test:5000/builds/scan/sample-app|cosign : no matching attestations:
+OK|ancien_kev_recent_propre|2 signé(s), 2 lu(s)|ec ('admis', [])|porte ('admis', []) code 0|0.5 s|LECTURE|2|sc-stockage.poc.test:5000/builds/scan/sample-app|
+OK|ancien_propre_recent_kev|2 signé(s), 2 lu(s)|ec ('refus', ['scan.kev_without_vex'])|porte ('refus', ['scan.kev_without_vex']) code 1|0.6 s|LECTURE|2|sc-stockage.poc.test:5000/builds/scan/sample-app|
+OK|malveillant|1 signé(s), 1 lu(s)|ec ('refus', ['scan.malicious'])|porte ('refus', ['scan.malicious']) code 1|0.6 s|LECTURE|1|sc-stockage.poc.test:5000/builds/scan/sample-app|
+OK|trop_vieux|1 signé(s), 1 lu(s)|ec ('refus', ['scan.scan_recent'])|porte ('refus', ['scan.scan_recent']) code 1|0.7 s|LECTURE|1|sc-stockage.poc.test:5000/builds/scan/sample-app|
+OK|autre_digest|1 signé(s), 0 lu(s)|ec ('refus', ['scan.scan_present'])|porte ('refus', ['scan.scan_present']) code 1|0.6 s|LECTURE|0|sc-stockage.poc.test:5000/builds/scan/sample-app|cosign : no matching attestations: failed to verify signature
+OK|recent_illisible_kev|2 signé(s), 1 lu(s)|ec ('admis', [])|porte ('admis', []) code 0|0.7 s|LECTURE|1|sc-stockage.poc.test:5000/builds/scan/sample-app|
+BILAN 0 KO ; mémoire maximale d'un processus 413 Mo (Zot compris)

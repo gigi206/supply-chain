@@ -1,0 +1,7 @@
+# 2026-11-25T11:23:51Z
+référence : 487 cas écrits × 28 politiques, 1365 abîmés × image.forme, 396 fermetures abîmées
+vue   " && {RD}.builder.id.matches('{URI_BUILDER}')" par builder_vide
+vue   " && {RD}.builder.id.matches('{URI_BUILDER}')" par lecture_taskrun_uri_relative
+vue   ' && " + RD + ".builder.id in variables.builders"' par fermeture_builder_adresse
+BILAN règles d'image : 3 vues sur 3, 0 par un terme seul, 0 nulles
+code 0 2026-11-25T11:34:30Z

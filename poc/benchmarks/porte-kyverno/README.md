@@ -456,3 +456,9 @@ Dans le Job en service, `scan-verifier.sh` écrit `{digest, statements}` et `ec 
 - **M4** : 12 cas, mêmes verdicts que `bout.py` ; `horodatage.sh` extrait autant de signatures que d'attestations jugées. Confiance moyenne (Kyverno et les liens des ConfigMaps).
 - **M5** : scan, 9 cas, le conteneur `scan` rend le verdict et les codes d'`ec validate input` sur le fichier écrit par `scan-verifier.sh`.
 - **M6** : `recent_illisible_kev` (scan plus récent, signé, avec une KEV, au sujet illisible) : `scan-verifier.sh` n'en lit qu'un sur deux, et **les deux** admettent l'ancien. Ce serait un défaut du script en service, pas de la porte Kyverno ; jusqu'ici lu, non mesuré.
+
+**M4 à M6 tenues** (11:33 UTC, [journal 4](resultats/repetition-4.log) ; [journal 3](resultats/repetition-3.log), arrêté par mon délai de 118 s) : 0 écart. 12 images : verdicts de `bout.py` au champ près, `horodatage.sh` extrait 2, 1 ou 36 signatures, autant que d'attestations jugées, et 0 pour les deux pannes. 9 scans : verdict et codes d'`ec validate input` sur le même fichier. Les politiques montées par liens, comme par kubelet, sont lues.
+
+**Défaut du script en service, mesuré** (M6) : deux scans signés par la bonne clé, l'ancien propre, le plus récent avec une KEV et un sujet illisible. cosign 3.1.4 tait le second sans erreur, `scan-verifier.sh` écrit `LECTURE|1`, et `ec` comme l'enveloppe admettent l'ancien. Il faut la clé du scanner pour l'écrire : c'est une panne du scanner qui passerait inaperçue, pas une attaque. Le correctif (contrôle des sujets coupé, comme dans l'enveloppe) appartient à la 07a.
+
+**I17 tenue pour les mutations** (11:34:30 UTC, [journal](resultats/mutations-image-8.log)) : la survivante vue par `fermeture_builder_adresse`, la mutation fine par `lecture_taskrun_uri_relative`. Mutations d'image au total : **141 vues par le résultat d'une règle sur 143, 2 gardes équivalentes**.
