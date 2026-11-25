@@ -406,3 +406,33 @@ Sans `CHECKSUMS`, seul le complément relu (au prefetch) protège. Les versions 
 | Rust cargo, dépendances git | 2 scénarios et 2 vrais projets, **hors de la forme livrée par l'outil** | ✔ avec le dépôt superficiel ; **non** avec le tar |
 | Ruby bundler | 2 vrais projets et 1 scénario (dont 1 gem par git) | 1 sur 3 (celui qui a `CHECKSUMS`) |
 | C et C++, CMake FetchContent | 3 vrais projets, par un banc (format non branché sur `fermer.py`) | ✔ hors réseau, voie b (3 sur 3) |
+
+## Images officielles jetables, prédictions avant passage (25/11/2026, 19:31:42 UTC)
+
+Accord du propriétaire le 25/11/2026 : « Oui pour les images podman ». Six images, épinglées par digest dans [`conteneurs.py`](conteneurs.py), tirées puis lancées sans réseau (`--network=none`, `--pull=never`, sans capacité, sources copiées, fermeture en lecture seule) : ruby 4.0.10 avec bundler 4.0.20, node 22.23.5 avec yarn 1.22.22, pnpm 11.20.0, uv 0.13.10, composer 2.11.3 avec PHP 8.5.13, Maven 3.9.16 avec Java 21. Témoin de réseau coupé dans chaque passage. Le code de l'outil reste gelé (`61d86e3b`).
+
+**Limite** : il n'y a pas d'image officielle de meson ni de conan. Pour meson, l'outil (deux roues de PyPI, par version et empreinte) est monté dans l'image node : ce n'est pas « une image officielle », et c'est dit ici.
+
+**Vérifié avant de prédire** :
+- **composer** : aucun `shasum` dans les verrous relevés, adresses `api.github.com/…/zipball/<commit>`. Sur 4 paquets de `composer/composer`, notre tar a **exactement** les fichiers du zipball (21, 14, 12 et 111), et l'arbre du commit en a 38 à 279 de plus (`export-ignore`). **D5 n'est donc pas un défaut pour PHP** : le tar est le contenu de la distribution ; le dépôt superficiel est celui de `--prefer-source`.
+- **Maven** : le verrou de maven-lockfile contient les plugins et les POM (263 et 268 `.pom`) ; seul le `pom.xml` du projet est sans empreinte.
+- **uv** : `uv.lock` ne contient pas les dépendances de construction (`hatchling`, `uv_build`).
+
+Mandataire de rejeu : un second conteneur partage la boucle locale et ne sert, en TLS avec une autorité jetable, que les adresses de la fermeture. C'est le même pour composer, uv, yarn 1 et pnpm.
+
+| Prédiction | Confiance |
+|---|---|
+| **P1** PHP (`composer/composer`, `phpunit`) : `composer install` hors réseau, verrou intact, par rejeu de zips faits de nos tars | moyenne |
+| **P2** Même installation par `--prefer-source` et dépôts superficiels (`insteadOf`) | moyenne |
+| **P3** Un zip au contenu changé est **installé sans refus** (pas d'empreinte) ; avec `--prefer-source`, un autre commit est refusé | haute, moyenne |
+| **J1** Java, scénario `maven_e2e` de Hermeto : `mvn -o package` depuis notre fermeture posée en dépôt local | moyenne |
+| **J2** Java, vrai projet `chains-project/maven-lockfile` : `mvn -o package -DskipTests` | basse |
+| **J3** Un jar changé, réellement utilisé, est accepté par Maven sans réglage ; refusé avec les sommes de confiance de Maven 3.9 (`trustedChecksums`) tirées de notre fermeture | moyenne |
+| **W1** uv (`uv-docker-example`, `sigstore-python`) : `uv sync --frozen --no-install-project` par rejeu de roues, verrou intact ; une roue changée est refusée | moyenne |
+| **W2** `uv sync --frozen` complet échoue : la construction du projet demande `hatchling` ou `uv_build`, hors verrou. `--locked` échoue aussi hors réseau | moyenne, basse |
+| **Z1** yarn 1 (`webpack/loader-utils`, `webpack/webpack`) : `yarn install --frozen-lockfile` par rejeu ; archive changée refusée (`integrity`) | moyenne |
+| **Z2** pnpm 11.20.0 sur `antfu/ni`, sans aucune surcharge : construit par rejeu. Si pnpm redemande l'index, l'explication « mauvaise version » est fausse | moyenne |
+| **Q1** Ruby 4, bundler 4.0.20 : `propshaft` et `arturo` installés hors réseau, verrou gelé ; gem altéré refusé | moyenne |
+| **Q2** Sans réglage, bundler 4.0.20 veut changer de version (4.0.16, 4.0.8) et échoue hors réseau | moyenne |
+| **K1** meson (`SQLiteCpp`, `CLI11`) : `meson setup --wrap-mode=forcefallback` hors réseau par un cache de paquets hors des sources ; archive changée refusée (`source_hash`) | moyenne |
+| **K2** conan : le verrou (`choll/xtr`) ne permet aucune fermeture sans exécuter de recette ; décision de conception à demander, pas de bricolage | moyenne |
