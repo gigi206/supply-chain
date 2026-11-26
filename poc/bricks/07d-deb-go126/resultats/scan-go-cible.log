@@ -1,0 +1,20 @@
+# scan-go.sh cible, 2026-11-26T23:07:49Z, d2c3836c, journal scan-go-cible.log
+accord du propriétaire, recopié : « J'autorise »
+OK   C0 cible en place : 60f25f5c,60f25f5c,60f25f5c
+OK   C1 différences hors IMAGE : 0
+OK   C1 IMAGE rendues : 734e2abd,734e2abd,734e2abd
+OK   C1 autres variables des conteneurs d'init inchangées : 0
+replace : code 0
+OK   C4 cible après : 734e2abd,734e2abd,734e2abd
+job scan-sample-app-deb-07d-230749 : code 0
+Job : début 2026-11-26T23:07:49Z, fin 2026-11-26T23:10:01Z, réussi 1
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:8c5af2983e2d35bff94e7679081375aaacc4032a5b7a0068a369dfdb9714069a, referrer de sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-deb|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 3 s
+OK   C5 Job réussi : 1
+OK   C5 VEX| : aucun document pour 734e2abd : 1
+OK   C6 SCAN| : deb neuf, 5 vulnérabilités, 0 KEV, 0 écartée par un VEX : 1
+OK   C6 PUBLIE| : scan publié, referrer de 734e2abd : 1
+OK   C7 referrers de scan de 734e2abd dans Zot (anonyme) : 1
+C7 dernier scan de 734e2abd dans Zot : 2026-11-26T23:09:56Z
+écarts : 0

@@ -737,3 +737,17 @@ copie et dépôt publiés dans `signes/**`, attestations de lien signées par la
 ne juge pas l'attestation de lien (09) ; jetons d'horodatage des attestations non vérifiés (09) ; le rpm, le dépôt rpm et l'ancien
 deb restent absents de `signes/**` ; `essai_attest` non rejoué ; secret `lien` laissé jusqu'à son échéance (2026-11-29T23:04:16Z).
 Reste de l'étape 7 : scan (accord de `scan-go.sh cible` non donné), fraîcheur, déclencheurs, VEX, lecteurs.
+
+## Additif (note de 2026-11-26T23:10:20Z) : CronJob de scan porté sur le deb neuf, scan fait (accord)
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu scan-go.sh cible : CronJob vers 734e2abd et un
+Job du scanner ? ». [`scan-go.sh cible`](resultats/scan-go-cible.log) **conforme à C4-C7**, 0 écart : CronJob
+`scan/scan-sample-app-deb` remplacé (seules les trois `IMAGE` changent, `60f25f5c` → `734e2abd`) ; Job manuel
+`scan-sample-app-deb-07d-230749` réussi (23:07:49Z à 23:10:01Z) ; `VEX|0 énoncé(s) vérifié(s)` (aucun VEX pour ce digest) ;
+**`SCAN|…/builds/sample-app-deb@sha256:734e2abd…, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX`** ; scan publié
+(`builds/scan/sample-app-deb@sha256:8c5af298…`, referrer de `734e2abd`, créé à 23:09:56Z). Élément du seuil « scanné par le
+CronJob sans entrée `stdlib@1.24.4` » : tenu sur le compte (5 = les 5 chi de l'hôte) ; la liste des entrées sera lue avec le VEX.
+Le calendrier (`15 11 * * *`) prendra ce digest au prochain passage. Retour arrière possible par `avant.json` (sans
+`resourceVersion`). Réserve : le `kubectl replace` ne laisse aucune trace dans Loki ; le Job, si. Entre maintenant et la pose de
+`fraicheur-scan`, l'âge du scan du deb vu par Grafana suit encore `60f25f5c`. Suite : `scan-go.sh fraicheur` (sc-stockage, accord),
+puis `entrees-scan.sh pose` et `verif`.
