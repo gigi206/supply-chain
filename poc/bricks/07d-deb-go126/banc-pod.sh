@@ -80,7 +80,7 @@ t = t[:i].rstrip("\n") + "\n# Banc 07d : override_dh_gencontrol (Static-Built-Us
 open(p, "w").write(t)
 PY
   attendu "variante G : PATH vers Go amont dans rules" "$(grep -c '^export PATH := /usr/local/go/bin:\$(PATH)$' "$T/G/debian/rules")" 1
-  attendu "variante G : override_dh_gencontrol absent" "$(grep -c 'override_dh_gencontrol' "$T/G/debian/rules" || true)" 0
+  attendu "variante G : override_dh_gencontrol absent" "$(grep -c '^override_dh_gencontrol' "$T/G/debian/rules" || true)" 0
   echo "variante G : différences de debian/ avec l'original :"
   diff -r "$T/T/debian" "$T/G/debian" | sed 's/^/  /' || true
   for v in T G; do tar -C "$T/$v" --sort=name -cf "$T/entrees-$v.tar" debian fermeture src verrou-deb.txt; echo "entrees-$v.tar : $(stat -c %s "$T/entrees-$v.tar") octets, sha256 $(sha "$T/entrees-$v.tar")"; done

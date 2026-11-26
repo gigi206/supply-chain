@@ -1,0 +1,13 @@
+# banc-pod.sh prealables, 2026-11-26T14:57:18Z, 1e7032a9
+entrees.tar gardé du rejeu du 23/11 : 227266560 octets, sha256 5d5230a0a3ef0f7c9ef2b4406125b337f8172968340467119bb55fc11f949220
+OK   verrou des entrées égal à celui du dépôt : 89d648b50bcf3864102726bb0bf06713b3888566fa4313b5d0c85877695ce7ca
+OK   debian/ des entrées égal à poc/packaging/debian : égal
+OK   paquets du pool : 162
+OK   archive Go (sha256 de la 07c) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   image de builder du gabarit rendu : 1
+OK   lignes Go du verrou : 4
+OK   variante G : lignes du verrou : 158
+OK   variante G : paquets du pool : 158
+OK   variante G : Build-Depends sans golang : 1
+OK   variante G : PATH vers Go amont dans rules : 1
+KO   variante G : override_dh_gencontrol absent : 1 (attendu : 0)

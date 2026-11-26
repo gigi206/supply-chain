@@ -14,3 +14,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 14:35:34 (26/11) | 14:38:39Z | lectures hors ligne (gorebuild, releases, backports), chiffrage de la voie (a) |
 | 14:46:30 (26/11) | 14:47:25Z | décision Go amont consignée, constat sur le banc |
 | 14:47:25 (26/11) | 14:52:56Z | `.asc` préparé, carte du banc, sonde P0 |
+| 14:54:19 (26/11) | 14:59:11Z | banc en pod : script, prédictions, prealables |

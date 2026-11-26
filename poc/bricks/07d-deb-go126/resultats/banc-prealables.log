@@ -1,0 +1,39 @@
+# banc-pod.sh prealables, 2026-11-26T14:57:25Z, 1e7032a9
+entrees.tar gardé du rejeu du 23/11 : 227266560 octets, sha256 5d5230a0a3ef0f7c9ef2b4406125b337f8172968340467119bb55fc11f949220
+OK   verrou des entrées égal à celui du dépôt : 89d648b50bcf3864102726bb0bf06713b3888566fa4313b5d0c85877695ce7ca
+OK   debian/ des entrées égal à poc/packaging/debian : égal
+OK   paquets du pool : 162
+OK   archive Go (sha256 de la 07c) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   image de builder du gabarit rendu : 1
+OK   lignes Go du verrou : 4
+OK   variante G : lignes du verrou : 158
+OK   variante G : paquets du pool : 158
+OK   variante G : Build-Depends sans golang : 1
+OK   variante G : PATH vers Go amont dans rules : 1
+OK   variante G : override_dh_gencontrol absent : 0
+variante G : différences de debian/ avec l'original :
+  diff -r ~/.cache/supply-chain-poc/07d/banc-pod/T/debian/control ~/.cache/supply-chain-poc/07d/banc-pod/G/debian/control
+  5c5
+  < Build-Depends: debhelper-compat (= 13), golang-go (>= 2:1.24~), nodejs
+  ---
+  > Build-Depends: debhelper-compat (= 13), nodejs
+  diff -r ~/.cache/supply-chain-poc/07d/banc-pod/T/debian/rules ~/.cache/supply-chain-poc/07d/banc-pod/G/debian/rules
+  3a4,5
+  > # Banc 07d (voie a) : Go amont dans la racine de sbuild, hors dpkg
+  > export PATH := /usr/local/go/bin:$(PATH)
+  28,34c30
+  < 
+  < # Axe 1 (13a) : Static-Built-Using, paquet source et version de la bibliothèque standard de Go compilée dans le binaire.
+  < # Variable misc:Static-Built-Using, celle de dh_golang et du tag lintian (compat 13) ; golang-1.24-src en dur : si la
+  < # version de Go change, dpkg-query échoue et le build aussi (voulu, le verrou épingle la fermeture).
+  < override_dh_gencontrol:
+  < 	sbu=$$(dpkg-query -W -f='$${source:Package} (= $${source:Version})' golang-1.24-src) && test -n "$$sbu" \
+  < 	  && dh_gencontrol -- "-Vmisc:Static-Built-Using=$$sbu"
+  ---
+  > # Banc 07d : override_dh_gencontrol (Static-Built-Using tiré de golang-1.24-src) retiré, Go amont n'a pas de paquet source Debian
+entrees-T.tar : 227266560 octets, sha256 5d5230a0a3ef0f7c9ef2b4406125b337f8172968340467119bb55fc11f949220
+entrees-G.tar : 177367040 octets, sha256 f9d91987c4c18c0431c86fd97ee87c8c35395d378ac6b178e54353114c417ce8
+OK   script T : variables Tekton restantes : 0
+OK   script T : appel de sbuild sur la racine de l'image : 1
+OK   script G : appel de sbuild sur la racine avec Go : 1
+scripts : T 7e42c3219a552e8d86e129346e3ac9438c94b055764217bb55b1b923faae8412, G e5c2541b711331ed125df32f428cb7d3d6151059dccd3b109b37d8ec0867b94b

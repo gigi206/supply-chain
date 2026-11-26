@@ -84,3 +84,19 @@ de sbuild, par `tar -r`), `negatif` (variante G, racine inchangée).
 
 Issues (rappel de la carte) : B3 et B4 tenues → **tenu** ; B3 tenue, B4 non tenue pour une cause liée à Go amont →
 **infaisable, témoin tenu** (repli sur backports) ; B3 non tenue → **non concluant** (ni repli ni relance sans question).
+
+## Résultat de l'étape prealables (note de 2026-11-26T14:59:11Z)
+
+Premier passage ([journal](banc-prealables-1.log), 14:57:18Z) : KO sur « override_dh_gencontrol absent », **faute du
+script** : le commentaire laissé dans `rules` de la variante G contient ce mot. Contrôle restreint aux lignes de règle
+(`^override_dh_gencontrol`), étape relancée, hôte seul et hors ligne : [journal](banc-prealables.log), code 0.
+
+- **B1 tenue** : verrou (`89d648b5`) et `debian/` des entrées égaux au dépôt ; 162 paquets ; archive Go `9849f4e0…` ; image
+  `749d746c` dans le gabarit.
+- **B2 tenue** : 158 lignes, 158 paquets, `Build-Depends` sans golang, `PATH` posé, plus de règle `override_dh_gencontrol`.
+- Le tar T refait sur l'hôte est identique à `entrees.tar` (`5d5230a0`) ; tar G `f9d91987` ; scripts T `7e42c321`,
+  G `e5c2541b`.
+- Lu en plus : `debian/control` garde `Static-Built-Using: ${misc:Static-Built-Using}` ; sans la règle, la variable n'est
+  pas définie. B9 dira si le champ disparaît.
+
+L'étape `builds` attend l'accord nommé du propriétaire.
