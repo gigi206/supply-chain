@@ -111,3 +111,8 @@ Grype sous `unshare -rn` sur l'arbre extrait du deb de l'essai.
 - **S2.** Les mêmes 5 identifiants que le deb go-1 du banc (le binaire est le même) : `GHSA-3fxj-6jh8-hvhx GHSA-j6qf-3m9c-vwj3
   GHSA-mqqf-5wvp-8fh8 GO-2026-5775 GO-2026-5777`, tous sur `github.com/go-chi/chi/v5@v5.2.3`. Ce sont les entrées qu'un VEX du
   nouveau deb devra traiter (étape 7) ; le VEX en service est lié au digest `60f25f5c`.
+
+## Additif du 2026-11-26T21:01:19Z : scan
+
+S1 et S2 tenues, 0 écart (`deb-go-scan.log`) : Grype 0.104.1, base du 26/11 (couche `2e9c096b…`) ; 0 `stdlib`, `GO-2026-6859`
+absente ; 5 entrées, toutes sur `github.com/go-chi/chi/v5@v5.2.3`, mêmes identifiants que le deb go-1 du banc.

@@ -1,0 +1,15 @@
+# deb-go.sh scan, 2026-11-26T20:59:25Z, 0710c4fa, journal deb-go-scan.log
+OK   S0 arbre extrait : binaire de l'essai : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+OK   S0 sha256 de la couche de la base : sha256:2e9c096bc66d4a8b766ee2d228230440ecd34c5d59714fc92a334cb8567da2c2
+OK   S0 base construite le : 2026-11-26T06:22:34Z
+grype : 0.104.1
+  github.com/go-chi/chi/v5@v5.2.3 GHSA-mqqf-5wvp-8fh8
+  github.com/go-chi/chi/v5@v5.2.3 GHSA-j6qf-3m9c-vwj3
+  github.com/go-chi/chi/v5@v5.2.3 GHSA-3fxj-6jh8-hvhx
+  github.com/go-chi/chi/v5@v5.2.3 GO-2026-5775
+  github.com/go-chi/chi/v5@v5.2.3 GO-2026-5777
+OK   S1 entrées stdlib : 0
+OK   S1 GO-2026-6859 : 0
+OK   S2 identifiants égaux à ceux du deb go-1 du banc (même base) : GHSA-3fxj-6jh8-hvhx GHSA-j6qf-3m9c-vwj3 GHSA-mqqf-5wvp-8fh8 GO-2026-5775 GO-2026-5777
+OK   S2 composants : github.com/go-chi/chi/v5@v5.2.3
+écarts : 0

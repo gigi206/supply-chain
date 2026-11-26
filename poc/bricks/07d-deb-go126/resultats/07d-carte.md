@@ -52,3 +52,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 20:25:36 (26/11) | 20:29:16Z | étape 6 : avis du conseiller, étape admission et rapatriement ajoutés à deb-go.sh, additif des prédictions, admission tenue, note du README (début = fin de la tranche précédente) |
 | 20:34:26 (26/11) | 20:57:50Z | étape 6 : pod d'essai (accord « J'autorise »), analyse, relevé des phases de sbuild et des pods de sc-build, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 20:57:50 (26/11) | 20:58:45Z | étape 6 : étape lintian écrite, prédictions L1-L2, lancement, écart de forme consigné (début = fin de la tranche précédente) |
+| 20:58:45 (26/11) | 21:01:19Z | étape 6 : étape scan écrite, prédictions S1-S2, lancement, consignation (début = fin de la tranche précédente) |
