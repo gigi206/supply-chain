@@ -1,0 +1,11 @@
+2026-11-26T14:50:37Z
+commande du Dockerfile (sha256 d56985c1 contrôlé) : GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache go build -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.Version=1.0.0" -o /out/sample-app .
+variables de l'image de build (Dockerfile.builder de cette branche) : {'PATH': '/usr/local/go/bin:/bin', 'HOME': '/tmp', 'CGO_ENABLED': '0', 'GOTOOLCHAIN': 'local', 'GOFLAGS': '-mod=readonly', 'GOSUMDB': 'off'}
+zip valide changé : github.com/go-chi/chi/v5@v5.2.3/_examples/custom-handler/main.go
+CONSTRUCTION|Hermeto (f-1 du service, 03/11)|code 0|binaire e3749c68b6babe6d91a0d8af35aa9bddfe42f09dedafa6877d5ce702c5a69f11|go: downloading github.com/go-chi/chi/v5 v5.2.3
+CONSTRUCTION|fermer.py (passage 1)|code 0|binaire e3749c68b6babe6d91a0d8af35aa9bddfe42f09dedafa6877d5ce702c5a69f11|go: downloading github.com/go-chi/chi/v5 v5.2.3
+CONSTRUCTION|fermer.py, zip altéré d'un bit|code 1|binaire None|go: downloading github.com/go-chi/chi/v5 v5.2.3 / main.go:13:2: zip: checksum error
+CONSTRUCTION|fermer.py, zip valide au contenu changé|code 1|binaire None|:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE= / SECURITY ERROR / This download does NOT match an earlier download recorded in go.sum. / The bits may have been replaced on the origin server, or an attacker may / have intercepted the download attempt. / For more information, see 'go help module-auth'.
+zip et mod : Hermeto {'github.com/go-chi/chi/v5/@v/v5.2.3.zip': '4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e', 'github.com/go-chi/chi/v5/@v/v5.2.3.mod': 'a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae'} ; nous {'github.com/go-chi/chi/v5/@v/v5.2.3.zip': '4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e', 'github.com/go-chi/chi/v5/@v/v5.2.3.mod': 'a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae'} ; ÉGAUX
+CODE DE SORTIE 0
+2026-11-26T14:50:49Z
