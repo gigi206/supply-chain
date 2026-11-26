@@ -2,11 +2,16 @@
 
 **Origine.** Précision du propriétaire, mot pour mot : « ovh serait une cible de production parmis d'autres s3 cloud ou meme un s3 local sur un autre serveur ». La cible est donc **plurielle**. Rien de propre à un fournisseur n'entre dans la conception : chaque cible passe le même contrat avant la production.
 
-**Ce que ce document ne décide pas.** Il ne dit pas si la cible WORM reçoit le cache servi, l'archive, ou les deux. Le partage « cache sans WORM, archive en WORM » vient de la session bifurquée (additif de [`b9-etude-s3-worm.md`](b9-etude-s3-worm.md)) et n'a pas été accepté par le propriétaire. Rien n'est installé, et aucun compte n'est créé.
+**Ce que ce document ne décide pas.** Il ne dit pas si la cible WORM reçoit le cache servi, l'archive, ou les deux. Le partage « cache sans WORM, archive en WORM » vient de la session bifurquée (additif de [`b9-etude-s3-worm.md`](b9-etude-s3-worm.md)) et n'a pas été accepté par le propriétaire. Aucun compte n'est créé chez un fournisseur ; seul versitygw est installé, en local, pour l'essai de B10.
 
 ## 1. Contrôles par l'API (testables sur toute cible)
 
-Le script est un brouillon, **jamais exécuté** contre un serveur : [`b9-conformite-s3.sh`](../b9-conformite-s3.sh).
+Le script : [`b9-conformite-s3.sh`](../b9-conformite-s3.sh). Il a été joué contre versitygw en local au banc B10 ([`b10.md`](b10.md)). Le premier passage a corrigé cinq défauts du script ; le second est conforme de S1 à S9.
+
+**Clés demandées à chaque cible :**
+- une clé d'écriture (§ 3) ;
+- une clé d'administration en **lecture**, pour S1, S2 et la relecture de l'ancienne version en S7 (la clé d'écriture n'a pas `GetObjectVersion`) ;
+- l'administrateur de la cible pour V1 à V3 et D0/D1 (B10). Sur un cloud, c'est le propriétaire qui les joue.
 
 - **Données d'essai** : un mini-cache signé `poc-nix-cache-1` de deux chemins **publics**, `hex0-seed` (229 octets) et `linux-6.18.7.tar.xz` (154 330 992 octets compressés, au-dessus du seuil multipart de 100 MiB). Rien du projet ne sort.
 - **Envoi** : par `nix copy` lui-même (Nix 2.34.9 de l'hôte, qui gère le store S3 avec l'authentification AWS, en style path pour un endpoint personnalisé : relevé de 22:16:10Z).
@@ -23,6 +28,10 @@ Le script est un brouillon, **jamais exécuté** contre un serveur : [`b9-confor
 | S7 | Réécrire un narinfo, puis `GET ?versionId=` de l'ancienne version | Une nouvelle version est créée, l'ancienne est relue à l'identique |
 | S8 | Substitution dans un store vierge depuis le S3, avec notre clé publique seule, puis `nix store verify` sur le S3 | Réussie, 0 erreur |
 | S9 | Cible auto-hébergée seulement : l'administrateur efface sous le serveur la donnée d'un objet verrouillé | **Attendu possible.** Le contrôle sert à mesurer la limite, pas à la nier |
+| V1 | Ajout B10. L'administrateur raccourcit la rétention COMPLIANCE d'une version (avec et sans `x-amz-bypass-governance-retention`) | Refusé, échéance inchangée |
+| V2 | Ajout B10. L'administrateur fait `DELETE ?versionId=` sur cette version | Refusé, version lisible |
+| V3 | Ajout B10. L'administrateur fait `DELETE` sans version | Marqueur posé, accepté. La version verrouillée reste lisible par `?versionId=`. Limite à connaître : déni de service, pas falsification |
+| D0, D1 | Ajout B10. `DELETE` par la clé d'écriture, sous un `Allow` de `DeleteObject` seul (D0), puis sous le même `Allow` avec le `Deny` (D1) | D0 accepté (sinon le témoin ne prouve rien), D1 refusé |
 
 ## 2. Questions à poser à chaque cible (non testables)
 
@@ -59,6 +68,6 @@ Le script est un brouillon, **jamais exécuté** contre un serveur : [`b9-confor
 
 | Candidat | Usage possible | Raison |
 |---|---|---|
-| **versitygw** v1.11.0 | **Serveur d'essai local seulement**, pour valider le script et la réaction de Nix | L'avis **GHSA-c7wx-9pfv-whxh** (medium, 08/09/2026) montre qu'une rétention COMPLIANCE pouvait être **raccourcie**, et son état de correction est contradictoire (« none known » contre « 1.8.0 »). 10 avis depuis 07/2025 (1 critical, 3 high, 4 medium, 2 low). Un mainteneur fait environ 61 % des commits du top 10. Releases non signées, seulement un `checksums.txt`. Scorecard indisponible (404). Versionnement POSIX « expérimental ». L'activation d'Object Lock n'est montrée que dans le PoC d'un avis. Sur l'hôte, il ne représente pas « un autre serveur » |
+| **versitygw** v1.11.0 | **Serveur d'essai local seulement**, pour valider le script et la réaction de Nix | L'avis **GHSA-c7wx-9pfv-whxh** (medium, 08/09/2026) montre qu'une rétention COMPLIANCE pouvait être **raccourcie**, et son état de correction est contradictoire (« none known » contre « 1.8.0 »). 10 avis depuis 07/2025 (1 critical, 3 high, 4 medium, 2 low). Un mainteneur fait environ 61 % des commits du top 10. Releases non signées, seulement un `checksums.txt`. Scorecard indisponible (404). Versionnement POSIX « expérimental ». L'activation d'Object Lock n'est montrée que dans le PoC d'un avis. Sur l'hôte, il ne représente pas « un autre serveur ». **Mesuré en B10** : contrat conforme, scénario de GHSA-c7wx refusé pour la racine ([`b10.md`](b10.md)) |
 | **Ceph RGW** | Cible auto-hébergée sérieuse, à mesurer | Rétention COMPLIANCE par défaut documentée ; application non décrite ; lourd |
 | **Cloud** (OVH et autres) | Cible de production, à passer au contrat | C'est le propriétaire qui crée le compte, le bucket et la clé ; la forge n'y touche jamais. Rétention d'un jour pour l'essai |

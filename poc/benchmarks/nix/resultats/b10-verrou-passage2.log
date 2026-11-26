@@ -1,0 +1,31 @@
+début : 2026-11-26T22:36:31Z ; bucket : nix-essai-2 ; objet : bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo
+versions avant :
+
+  version dernière=true id=01M8D008E5S6CQRY35W46AGBVN
+  version dernière=false id=01M8D007AS221943FC3HKVBQ58
+version visée (la plus ancienne, envoyée par nix copy) : 01M8D007AS221943FC3HKVBQ58
+rétention avant : <Mode>COMPLIANCE <RetainUntilDate>2026-11-27T22:35:44.857Z 
+V1 PUT ?retention raccourcie à 2026-11-26T23:36:31Z (racine) : HTTP 403 AccessDenied 
+V1 rétention après : <Mode>COMPLIANCE <RetainUntilDate>2026-11-27T22:35:44.857Z 
+V1b même requête avec x-amz-bypass-governance-retention (racine) : HTTP 403 AccessDenied 
+V2 DELETE ?versionId (racine) : HTTP 403 AccessDenied 
+V2b DELETE ?versionId avec contournement (racine) : HTTP 403 AccessDenied 
+V2 version encore lisible : HTTP 200
+V3 DELETE sans version (racine) : HTTP 204 ; x-amz-version-id: 01M8D01MMT1QNM6SSZ33RQ865X x-amz-delete-marker: true 
+V3 GET courant (forge) : HTTP 404
+V3 GET ?versionId=01M8D007AS221943FC3HKVBQ58 (racine) : HTTP 200
+versions après V3 :
+
+  marqueur dernière=true id=01M8D01MMT1QNM6SSZ33RQ865X
+  version dernière=false id=01M8D008E5S6CQRY35W46AGBVN
+  version dernière=false id=01M8D007AS221943FC3HKVBQ58
+S9 fichiers de l'objet sous le serveur : 3
+  donnees/nix-essai-2/bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo
+  versions/nix-essai-2/b7/fa/08/b7fa0880610f3350415c9a2f218f97afed401a76ddc2fd4a906ac7e5431c873f/01M8D007AS221943FC3HKVBQ58
+  versions/nix-essai-2/b7/fa/08/b7fa0880610f3350415c9a2f218f97afed401a76ddc2fd4a906ac7e5431c873f/01M8D008E5S6CQRY35W46AGBVN
+S9 rm : code 0
+S9 GET ?versionId=01M8D007AS221943FC3HKVBQ58 (racine) : HTTP 404
+S9 GET courant (forge) : HTTP 404
+versions après S9 :
+
+fin : 2026-11-26T22:36:31Z

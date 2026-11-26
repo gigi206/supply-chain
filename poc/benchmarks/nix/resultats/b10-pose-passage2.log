@@ -1,0 +1,11 @@
+début : 2026-11-26T22:35:44Z ; versitygw 1.11.0
+1 create-user poc-forge : <?xml version="1.0" encoding="UTF-8"?> <Error><Code>XAdminUserExists</Code><Message>A user with the provided access key ID already exists.</Message><RequestId>FUZRAFBXDJFGRE7E</RequestId><HostId>rI+dEyWXBitieUnM1YvIasDj4evUekcMfCaxF0xvbZaWbKFRekmc9dzKSOpgMFOsJq7qhpmd6wg2RwYHMLabWo8=</HostId></Error> 409 
+1 list-users : <Access>poc-forge <Role>user 
+2 PUT bucket (object lock) :  200 
+3 PUT ?versioning :  200 
+4 PUT ?object-lock :  200 
+5 PUT ?policy :  204 
+5 GET ?policy : {"Version":"2012-10-17","Statement":[ {"Sid":"ForgeEcrit","Effect":"Allow","Principal":{"AWS":["poc-forge"]},"Action":["s3:PutObject","s3:GetObject","s3:ListBucket"],"Resource":["arn:aws:s3:::nix-essai-2","arn:aws:s3:::nix-essai-2/*"]}, {"Sid":"ForgeSansSuppression","Effect":"Deny","Principal":{"AWS":["poc-forge"]},"Action":["s3:DeleteObject","s3:DeleteObjectVersion","s3:PutObjectRetention","s3:BypassGovernanceRetention"],"Resource":["arn:aws:s3:::nix-essai-2","arn:aws:s3:::nix-essai-2/*"]}]}200
+relecture ?object-lock : <?xml version="1.0" encoding="UTF-8"?><ObjectLockConfiguration><ObjectLockEnabled>Enabled</ObjectLockEnabled><Rule><DefaultRetention><Days>1</Days><Mode>COMPLIANCE</Mode></DefaultRetention></Rule></ObjectLockConfiguration>200
+relecture ?versioning : <?xml version="1.0" encoding="UTF-8"?><VersioningConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Status>Enabled</Status></VersioningConfiguration>200
+fin : 2026-11-26T22:35:44Z

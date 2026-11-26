@@ -1,0 +1,11 @@
+début : 2026-11-26T22:37:03Z ; bucket : nix-essai-2 ; objet : nix-cache-info
+D1 Allow de DeleteObject plus Deny
+  PUT ?policy (Allow+Deny) : HTTP 204
+D1 DELETE sans version (forge) : HTTP 403 AccessDenied
+D0 Allow de DeleteObject sans Deny
+  PUT ?policy (Allow) : HTTP 204
+D0 DELETE sans version (forge) : HTTP 204 ; x-amz-delete-marker: true
+Politique de B10 reposée
+  PUT ?policy (B10) : HTTP 204
+contrôle DELETE sans version (forge, politique de B10) : HTTP 403
+fin : 2026-11-26T22:37:03Z

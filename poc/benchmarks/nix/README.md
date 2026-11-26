@@ -38,4 +38,6 @@ Jalon B8 (26/11/2026) : cache signé poc-nix-cache-1 rempli depuis B7 ; Go récu
 
 Relevé B9 (26/11/2026, lecture) : S3 avec Object Lock et clé du cache dans OpenBao : [resultats/b9-etude-s3-worm.md](resultats/b9-etude-s3-worm.md).
 
-Contrat S3 indépendant de la cible (26/11/2026) : [resultats/b9-contrat-s3.md](resultats/b9-contrat-s3.md) ; brouillon de contrôle jamais exécuté : [b9-conformite-s3.sh](b9-conformite-s3.sh).
+Contrat S3 indépendant de la cible (26/11/2026) : [resultats/b9-contrat-s3.md](resultats/b9-contrat-s3.md) ; contrôle : [b9-conformite-s3.sh](b9-conformite-s3.sh).
+
+Banc B10 (26/11/2026) : contrat joué contre versitygw 1.11.0 en local, conforme au second passage (S1 à S9, V1 à V3, D0/D1) : [resultats/b10.md](resultats/b10.md).

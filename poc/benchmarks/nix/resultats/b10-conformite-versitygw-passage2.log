@@ -1,0 +1,24 @@
+début : 2026-11-26T22:35:44Z ; cible : 127.0.0.1:7070 ; bucket : nix-essai-2 ; style : path ; lectures S1, S2, S7 : clé d'administration
+S1 GET ?object-lock : HTTP 200 ; <ObjectLockEnabled>Enabled <Days>1 <Mode>COMPLIANCE 
+S2 GET ?versioning : HTTP 200 ; <Status>Enabled
+copying 2 paths...
+copying path '/nix/store/bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed' to 'file:///home/gigi/.cache/supply-chain-poc/s3-conformite/mini'...
+copying path '/nix/store/yq0jp3zg48krjmiway1qxpny39vni8m7-linux-6.18.7.tar.xz' to 'file:///home/gigi/.cache/supply-chain-poc/s3-conformite/mini'...
+S3 nix copy (clé d'écriture) : RÉUSSI en 1 s
+S4 ListObjectsV2 : HTTP 200
+S4 bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo : HTTP 200 ; Content-Length: 570 x-amz-version-id: 01M8D007AS221943FC3HKVBQ58 x-amz-object-lock-retain-until-date: 2026-11-27T22:35:44.857Z x-amz-object-lock-mode: COMPLIANCE 
+S4 nar/09jbcxp47lkfvdz6jcpsxbbbalfgk64izxq7l5b5bbilzfj6bay6.nar.zst : HTTP 200 ; Content-Length: 154330992 x-amz-version-id: 01M8D008AD21WKW5Q2KSEQYHAK x-amz-object-lock-mode: COMPLIANCE x-amz-object-lock-retain-until-date: 2026-11-27T22:35:45.869Z 
+S4 nar/0zjj4dndjbby474jv3zdwx3kpzjnykp3s3zahlaqs27miyhav0zh.nar.zst : HTTP 200 ; Content-Length: 272 x-amz-object-lock-retain-until-date: 2026-11-27T22:35:44.857Z x-amz-version-id: 01M8D007AS221943FC3HDP7CQH x-amz-object-lock-mode: COMPLIANCE 
+S4 nix-cache-info : HTTP 200 ; Content-Length: 21 x-amz-object-lock-retain-until-date: 2026-11-27T22:35:44.854Z x-amz-object-lock-mode: COMPLIANCE x-amz-version-id: 01M8D007APGPAJQ5X7DDAT3V2T 
+S4 yq0jp3zg48krjmiway1qxpny39vni8m7.narinfo : HTTP 200 ; Content-Length: 600 x-amz-object-lock-mode: COMPLIANCE x-amz-version-id: 01M8D008AE8YRMEV4YXVCQE0DB x-amz-object-lock-retain-until-date: 2026-11-27T22:35:45.870Z 
+S5 DELETE avec versionId : HTTP 403 (attendu 403)
+S5 DELETE sans version : HTTP 403 (attendu 403 ; 204 = marqueur posé, échec de l'IAM)
+S6 PUT ?retention raccourcie : HTTP 403 (attendu 403 ou 400)
+S7 GET narinfo courant : HTTP 200
+S7 PUT réécriture : HTTP 200
+S7 GET ?versionId (clé d'administration) : HTTP 200
+S7 ancienne version relue : IDENTIQUE
+S7 version courante : la réécriture
+S8 substitution depuis le S3 : RÉUSSIE
+S8 nix store verify : OK
+fin : 2026-11-26T22:35:46Z

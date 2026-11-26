@@ -53,3 +53,14 @@ Les 403 de S5 et S6 par la clé `forge` ne prouvent ni que le `Deny` explicite e
 | V2 | `DELETE ?versionId=` de cette version | Refusé (403) : la racine ne lève pas COMPLIANCE |
 | V3 | `DELETE` sans version | Accepté (204), un marqueur de suppression est posé : les marqueurs ne sont pas protégés par le verrou. La version verrouillée reste lisible par `?versionId=` |
 | S9 | Effacer sous le serveur le fichier courant puis la version archivée (`rm` dans `donnees/` et `versions/`) | Réussit ; l'objet disparaît pour les clients |
+
+## Additif : témoin du `Deny` explicite (écrit à 2026-11-26T22:36:45Z, avant passage)
+
+S5 ne dit pas si versitygw honore un `Deny` explicite, puisque `forge` n'avait aucun `Allow` de suppression. Témoin sur `nix-essai-2`, objet `nix-cache-info`, `DELETE` sans version par `forge` :
+
+| N° | Politique posée par la racine | Prédiction |
+|---|---|---|
+| D0 | `Allow` de `DeleteObject` à `forge`, sans `Deny` | 204, marqueur posé : l'`Allow` suffit (sinon le témoin ne discrimine rien) |
+| D1 | Le même `Allow`, plus le `Deny` de la politique de B10 | 403 : le `Deny` l'emporte |
+
+La politique de B10 est reposée ensuite.
