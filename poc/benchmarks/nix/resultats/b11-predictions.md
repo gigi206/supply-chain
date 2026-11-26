@@ -52,3 +52,15 @@ T7 a vérifié 2 382 chemins en 2 s, durée qui fait douter d'une relecture du c
 |---|---|---|
 | T7c | Un octet du NAR de `kaem-unwrapped` modifié, puis `nix store verify --all` avec la clé `poc-nix-bao-1` | Échec : le chemin est signalé comme modifié (hash différent), code non nul |
 | T7t | Somme des `NarSize` du cache de B8 | Relevée, pour juger si 2 s est plausible |
+
+## Additif : réversibilité de la pose (écrit à 2026-11-26T22:56:44Z, avant passage)
+
+Avant de demander la pose sur le cluster, il faut savoir comment la défaire. Banc à part, [`b11-reversibilite.sh`](../b11-reversibilite.sh), sur un OpenBao 2.7.2 jetable **neuf** : `b11-banc.sh` n'est pas relancé. La pose de P1 y est refaite, avec `transit/` et sa clé `vex` comme témoins.
+
+| N° | Contrôle | Prédiction |
+|---|---|---|
+| R1 | `DELETE nix-transit/keys/cache` avec `deletion_allowed=false` | Refusé (400), clé intacte |
+| R2 | `deletion_allowed=true` par `keys/cache/config`, puis `DELETE` | Config 200 (ou 204), suppression 204, puis lecture 404 |
+| R3 | Clé `cache` recréée, puis `secrets disable nix-transit/` | Réussi : `nix-transit/` absent des montages, `sign/cache` impossible |
+| R4 | `nix-transit/` et `cache` recréés | Nouvelle clé publique, **différente** : une clé supprimée ne revient pas |
+| R5 | Témoin, à chaque étape : `transit/keys/vex` | Clé publique et version inchangées ; signature par la racine toujours acceptée |

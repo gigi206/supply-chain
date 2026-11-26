@@ -1,0 +1,92 @@
+# Extrait de l'audit de l'OpenBao jetable de B11 : heure, type, opération, chemin, identité, erreur ; pour nix-transit/sign/cache, début de l'empreinte en clair (input ou batch_input[0].input décodé). Aucun jeton.
+22:52:26	request	update	sys/audit/test	-	-	-
+22:52:26	request	update	sys/mounts/secret	root	-	-
+22:52:26	response	update	sys/mounts/secret	root	-	-
+22:52:27	request	read	sys/audit	root	-	-
+22:52:27	response	read	sys/audit	root	-	-
+22:52:27	request	update	sys/mounts/nix-transit	root	-	-
+22:52:27	response	update	sys/mounts/nix-transit	root	-	-
+22:52:27	request	update	sys/mounts/nix-transit/tune	root	-	-
+22:52:27	response	update	sys/mounts/nix-transit/tune	root	-	-
+22:52:27	request	read	sys/mounts/nix-transit/tune	root	-	-
+22:52:27	response	read	sys/mounts/nix-transit/tune	root	-	-
+22:52:27	request	update	nix-transit/keys/cache	root	-	-
+22:52:27	response	update	nix-transit/keys/cache	root	-	-
+22:52:27	request	update	sys/policies/acl/nix-signature	root	-	-
+22:52:27	response	update	sys/policies/acl/nix-signature	root	-	-
+22:52:27	request	update	auth/token/create	root	-	-
+22:52:27	response	update	auth/token/create	root	-	-
+22:52:27	request	read	nix-transit/keys/cache	root	-	-
+22:52:27	response	read	nix-transit/keys/cache	root	-	-
+22:52:27	request	update	auth/token/lookup	root	-	-
+22:52:27	response	update	auth/token/lookup	root	-	-
+22:52:27	request	update	nix-transit/keys/autre	root	-	-
+22:52:27	response	update	nix-transit/keys/autre	root	-	-
+22:52:27	request	update	sys/mounts/transit	root	-	-
+22:52:27	response	update	sys/mounts/transit	root	-	-
+22:52:27	request	update	transit/keys/vex	root	-	-
+22:52:27	response	update	transit/keys/vex	root	-	-
+22:52:27	request	list	nix-transit/keys/	root	-	-
+22:52:27	response	list	nix-transit/keys/	root	-	-
+22:52:28	request	list	transit/keys/	root	-	-
+22:52:28	response	list	transit/keys/	root	-	-
+22:52:28	request	read	nix-transit/keys/cache	root	-	-
+22:52:28	response	read	nix-transit/keys/cache	root	-	-
+22:52:28	request	update	nix-transit/sign/cache	token	-	1;/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1;sha
+22:52:28	response	update	nix-transit/sign/cache	token	-	-
+22:52:28	request	update	nix-transit/sign/cache	token	-	1;/nix/store/bwd1jdkgmfxhqz5j6jgd6s6mr1kk5izj-binutils-2.46-info;sha25
+22:52:28	response	update	nix-transit/sign/cache	token	-	-
+22:52:28	request	update	nix-transit/sign/cache	token	-	1;/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1;sha
+22:52:28	response	update	nix-transit/sign/cache	token	-	-
+22:52:28	request	update	nix-transit/sign/cache	token	-	1;/nix/store/bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed;sha256:1jz8d9r
+22:52:28	response	update	nix-transit/sign/cache	token	-	-
+22:52:28	request	update	nix-transit/sign/cache	token	-	1;/nix/store/bwd1jdkgmfxhqz5j6jgd6s6mr1kk5izj-binutils-2.46-info;sha25
+22:52:28	response	update	nix-transit/sign/cache	token	-	-
+22:52:28	request	update	nix-transit/sign/cache	token	-	1;/nix/store/qd5zppkjc817wx17spby6qd053gvkb9d-binutils-wrapper-2.46-in
+22:52:28	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/30vp5c32rqb6zhishsl4jz4bphdyg4w9-gnumake-musl-get-version
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/6m787rnz2jxrhfs50cl2yq0kk8mg0f3x-oputs;sha256:0cn91qqwbcx
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/9rdcjdvbn3i58jki3bvrmyypl4vpaaph-acl-2.4.0.tar.gz.drv;sha
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/d94yn96jq23x38zs9ckz9fvy6v3k4rxs-gc;sha256:0yadsbr0mrqmzc
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/hsw0bb8jg0nzvdf6bq2223ik4vcmic15-tinycc-boot0-libs-unstab
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/l4xhnq4jk2fxh396c3ksnlg7rbljlr5j-libgetopt.a.drv;sha256:0
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/pa83jbilxjpv5d4f62l3as4wg2fri7r7-always-search-rpath.patc
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/v1vgxxnnfy5vc22x4fqc210l5p8w5q6m-libidn2-2.3.8.drv;sha256
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:30	request	update	nix-transit/sign/cache	token	-	1;/nix/store/y6awmf9mmvvi656lxyyh4h6203ixnmax-ed-1.22.5.tar.lz;sha256:
+22:52:30	response	update	nix-transit/sign/cache	token	-	-
+22:52:39	request	read	nix-transit/keys/cache	token	-	-
+22:52:39	response	read	nix-transit/keys/cache	token	-	-
+22:52:39	request	update	nix-transit/sign/cache	token	-	banc B11
+22:52:39	response	update	nix-transit/sign/cache	token	-	-
+22:52:39	request	update	nix-transit/sign/autre	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	response	update	nix-transit/sign/autre	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	update	transit/sign/vex	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	response	update	transit/sign/vex	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	read	nix-transit/export/signing-key/cache	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	response	read	nix-transit/export/signing-key/cache	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	update	nix-transit/keys/cache/config	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	response	update	nix-transit/keys/cache/config	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	read	nix-transit/backup/cache	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	response	read	nix-transit/backup/cache	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	update	nix-transit/keys/cache/rotate	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	response	update	nix-transit/keys/cache/rotate	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	update	auth/token/create	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	response	update	auth/token/create	token	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	update	auth/token/revoke-self	token	-	-
+22:52:39	response	update	auth/token/revoke-self	token	-	-
+22:52:39	request	update	nix-transit/sign/cache	-	permission denied	banc B11
+22:52:39	response	update	nix-transit/sign/cache	-	1 error occurred:\n\t* permission denied\n\n	-
+22:52:39	request	read	nix-transit/keys/cache	root	-	-
+22:52:39	response	read	nix-transit/keys/cache	root	-	-
+22:52:39	request	update	transit/sign/vex	root	-	-
+22:52:39	response	update	transit/sign/vex	root	-	-
