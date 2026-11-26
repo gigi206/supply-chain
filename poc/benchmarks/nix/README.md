@@ -27,3 +27,5 @@ Nix est rouvert par le propriétaire pour les binaires statiques et les images d
 Relevé B3 (26/11/2026, lecture seule) : voie x86_64 depuis les sources pour le stdenv et pour Go : [resultats/b3-voie-x86_64.md](resultats/b3-voie-x86_64.md).
 
 Jalon B4 (26/11/2026, à sec) : sample-app sur nixos-26.05 épinglé sur git (stdenv depuis hex0) : [resultats/b4.md](resultats/b4.md).
+
+Jalon B5 (26/11/2026, à sec) : Go amorcé par gccgo, plus de binaire go.dev dans la fermeture : [resultats/b5.md](resultats/b5.md).

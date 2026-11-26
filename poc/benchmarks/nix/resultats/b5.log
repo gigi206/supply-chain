@@ -1,0 +1,74 @@
+début : 2026-11-26T17:34:34Z
+nix (Nix) 2.34.9
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+warning: creating lock file "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b5/flake.lock": 
+• Added input 'nixpkgs':
+    'git+https://github.com/NixOS/nixpkgs?ref=nixos-26.05&rev=0dc498bfe49baeb18b0f9891e800b53bb2603193&shallow=1' (2026-11-22)
+verrou : git https://github.com/NixOS/nixpkgs nixos-26.05 0dc498bfe49baeb18b0f9891e800b53bb2603193 sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY=
+narHash identique à B4 : True
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+H5 avertissements ou erreurs pour .#app : 0
+== B5 .#app
+M1 dérivations : 1805 ; FOD : 542 ; à compiler : 1263
+M2 graines exécutées comme builder (nom : nombre de dérivations qui l'exécutent) :
+   hex0-1.9.1 : 1
+   hex0-seed : 1
+M2 FOD téléchargées comme exécutables : hex0-seed
+M2 FOD reconnues par leur nom : hex0-seed, rust-1.95.0-x86_64-unknown-linux-gnu.tar.gz
+M2 chemin : hex0-seed <- hex0-1.9.1 <- hex1-1.9.1 <- hex2-1.9.1 <- M2-1.9.1 <- mescc-tools-1.9.1 <- stdenv-linux <- sample-app-1.0.0
+M2 chemin : rust-1.95.0-x86_64-unknown-linux-gnu.tar.gz <- cargo-bootstrap-1.95.0 <- cargo-1.95.0 <- prefetch-npm-deps-0.1.0 <- sample-app-web-1.0.0-npm-deps <- sample-app-web-1.0.0 <- sample-app-1.0.0
+M2 builders internes à Nix : builtin:fetchurl (144)
+M3 origine des FOD :
+   autre archive : 317 (58.5 %)
+   archive d'un hébergeur git : 153 (28.2 %)
+   archive de miroir (gnu) : 29 (5.4 %)
+   archive de miroir (pypi) : 26 (4.8 %)
+   FOD sans URL (vendoring, npm, autre) : 6 (1.1 %)
+   archive de miroir (sourceforge) : 5 (0.9 %)
+   archive de miroir (kernel) : 2 (0.4 %)
+   archive de miroir (xorg) : 1 (0.2 %)
+   archive de miroir (savannah) : 1 (0.2 %)
+   archive de miroir (gnome) : 1 (0.2 %)
+   archive de miroir (cpan) : 1 (0.2 %)
+M3 hôtes des « autres archives » (10 premiers) : static.crates.io (177), ftpmirror.gnu.org (70), lore.kernel.org (5), download.savannah.gnu.org (4), go.dev (4), downloads.sourceforge.net (3), cdn.kernel.org (3), www.python.org (3), static.rust-lang.org (2), sourceware.org (2)
+H5 avertissements ou erreurs pour .#gccgo : 0
+== B5 .#gccgo
+M1 dérivations : 922 ; FOD : 127 ; à compiler : 795
+M2 graines exécutées comme builder (nom : nombre de dérivations qui l'exécutent) :
+   hex0-1.9.1 : 1
+   hex0-seed : 1
+M2 FOD téléchargées comme exécutables : hex0-seed
+M2 FOD reconnues par leur nom : hex0-seed
+M2 chemin : hex0-seed <- hex0-1.9.1 <- hex1-1.9.1 <- hex2-1.9.1 <- M2-1.9.1 <- mescc-tools-1.9.1 <- stdenv-linux <- gccgo-wrapper-15.3.0
+M2 builders internes à Nix : builtin:fetchurl (125)
+M3 origine des FOD :
+   autre archive : 93 (73.2 %)
+   archive d'un hébergeur git : 32 (25.2 %)
+   FOD sans URL (vendoring, npm, autre) : 2 (1.6 %)
+M3 hôtes des « autres archives » (10 premiers) : ftpmirror.gnu.org (70), download.savannah.gnu.org (4), downloads.sourceforge.net (3), cdn.kernel.org (2), sourceware.org (2), www.python.org (2), gcc.gnu.org (1), ftp.gnu.org (1), musl.libc.org (1), pkg-config.freedesktop.org (1)
+H4 dérivations de .#app : B4 1799, B5 1805
+H4 ajoutées par B5 : 11 ; retirées : 5
+H4 noms ajoutés :
+         1 gccgo-15.3.0
+         1 gccgo-wrapper-15.3.0
+         1 go1.20.14.src.tar.gz
+         1 go1.22.12.src.tar.gz
+         1 go1.24.13.src.tar.gz
+         1 go-1.26.10
+         1 go-amorce-1.20.14
+         1 go-amorce-1.22.12
+         1 go-amorce-1.24.13
+         1 sample-app-1.0.0
+         1 sample-app-1.0.0-go-modules
+H4 noms retirés :
+         1 go-1.24.13-linux-amd64-bootstrap
+         1 go1.24.13.linux-amd64.tar.gz
+         1 go-1.26.10
+         1 sample-app-1.0.0
+         1 sample-app-1.0.0-go-modules
+H1 GOROOT_BOOTSTRAP de go-1.26.10 : /nix/store/vc8wgykwxak0mpk3cfqc09lnz3maix3i-go-amorce-1.24.13/share/go
+H2 paquets non source tracés pour .#app :
+         1 NONSOURCE cargo-bootstrap
+         1 NONSOURCE rustc-bootstrap
+         1 NONSOURCE rustc-bootstrap-wrapper-1.95.0
+fin : 2026-11-26T17:34:38Z

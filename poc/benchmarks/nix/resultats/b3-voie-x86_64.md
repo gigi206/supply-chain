@@ -53,7 +53,7 @@ Précision du propriétaire pendant le relevé : **glibc de préférence, pas mu
 
 ## 3. Ce que le relevé permet de dire
 
-- **Avec nixpkgs 26.05** (dernière version publiée ; la branche 26.11 est ouverte), la chaîne C de x86_64 part de `hex0`, en glibc, sans réglage. La graine `bootstrap-tools` et `busybox` de B2 disparaissent (lu, non évalué).
+- **Avec nixpkgs 26.05** (dernière version publiée ; la branche 26.11 est ouverte), la chaîne C de x86_64 part de `hex0`, en glibc, sans réglage. Les graines `bootstrap-tools` et `busybox` de B2 disparaissent (lu ici, puis **évalué** dans [B4](b4.md) le 26/11 : 0 dérivation).
 - **Go reste une graine binaire dans nixpkgs**, sur toutes les branches lues. La voie depuis les sources est connue et documentée par Go (gccgo, ou Go 1.4 en C). En amont, elle est proposée mais non fusionnée : la PR est ouverte depuis le 20/08/2025 et en brouillon au relevé.
 - **Rust** (graine de B2, par `prefetch-npm-deps`) n'a pas été relu ici.
 - `allowNonSource` existe bien (`pkgs/stdenv/generic/check-meta.nix` du nixpkgs épinglé, lignes 62 à 191). Il refuse à l'évaluation les paquets dont `meta.sourceProvenance` contient un type non source.
