@@ -7,7 +7,10 @@ Seuls ajouts du banc : le dépôt Forgejo est un dépôt nu local (GIT_CONFIG_CO
 /dev et /proc sont ceux du poste (kubelet les fournit au pod).
 
 Usage : par tache.sh (espaces de noms) ; sous-commandes : rendre, racine, passage <n>, cas, comparer <n> <n>, consommer, essais,
-comparer_rendus <rendu a> <rendu b> (ConfigMap et tâche de deux rendus : chemins des champs qui diffèrent).
+comparer_rendus <rendu a> <rendu b> (ConfigMap et tâche de deux rendus : chemins des champs qui diffèrent),
+passage_forgejo <n> (le pas sur un miroir nu de Forgejo au commit des prefetch en service : prédiction du pod d'essai),
+pod (ConfigMap, PVC et pod d'essai rendus, comparés au pod en service ; lancés par pod.sh, sur accord),
+repetition_pod <n> (les conteneurs du pod rendu rejoués comme le pas, volumes partagés).
 """
 import hashlib
 import json
@@ -283,9 +286,10 @@ def demande_s4b():
     return re.search(r"^PAQUETS='(\[.*\])'$", t, re.M).group(1)
 
 
-def pas(nom, commit, depot_=DEPOT, cm_items=None, avant=None, reseau=True, paquets=None):
+def pas(nom, commit, depot_=DEPOT, cm_items=None, avant=None, reseau=True, paquets=None, depots=None):
     """Le pas tel que Tekton le lancerait. Rend (code, sortie, erreur, résultats, dossier de sortie, /tmp).
-    paquets (ajout du banc, correction 15) : remplace la demande Go seule du script, comme le paramètre paquets de la version 2 (06)."""
+    paquets (ajout du banc, correction 15) : remplace la demande Go seule du script, comme le paramètre paquets de la version 2 (06).
+    depots (pod d'essai) : dossier monté sur /depots à la place des dépôts du banc (miroir de Forgejo)."""
     cm, tache, _ = rendre()
     n = Noeud(nom, reseau)
     try:
@@ -305,7 +309,7 @@ def pas(nom, commit, depot_=DEPOT, cm_items=None, avant=None, reseau=True, paque
         n.lier(sortie, "workspace/sortie")
         n.lier(res, "tekton/results")
         n.lier(scr, "tekton/scripts", ro=True)
-        n.lier(C / "depots", "depots", ro=True)
+        n.lier(depots or C / "depots", "depots", ro=True)
         p = tache["spec"]["steps"][0]
         env = env_image() | {v["name"]: v["value"].replace("$(params.depot)", depot_).replace("$(params.commit)", commit) for v in p["env"]}
         env |= {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "url.file:///depots/sample-app.git.insteadOf", "GIT_CONFIG_VALUE_0": DEPOT}
@@ -327,9 +331,7 @@ def arbre(d):
     return r
 
 
-def passage(k):
-    c1, _ = depot()
-    code, out, err, res, sortie, tmp = pas(f"passage-{k}", c1)
+def rapport(titre, c1, code, out, err, res, sortie, entier=False):
     print(f"commit {c1} ; code {code}")
     for l in (out + err).strip().split("\n"):
         print("  |", l)
@@ -337,8 +339,171 @@ def passage(k):
     print(f"résultats attendus : {res == {'CHAINS-GIT_URL': DEPOT, 'CHAINS-GIT_COMMIT': c1}}")
     a = arbre(sortie / "fermeture")
     for p, h in a.items():
-        print(f"  {p} {h[:16]}")
-    print(f"BILAN|passage {k}|code {code}|{len(a)} fichiers|empreinte de l'arbre {sha(json.dumps(a, sort_keys=True).encode())[:16]}")
+        print(f"  {p} {h if entier else h[:16]}")
+    print(f"BILAN|{titre}|code {code}|{len(a)} fichiers|empreinte de l'arbre {sha(json.dumps(a, sort_keys=True).encode())[:16]}")
+
+
+def passage(k):
+    c1, _ = depot()
+    code, out, err, res, sortie, tmp = pas(f"passage-{k}", c1)
+    rapport(f"passage {k}", c1, code, out, err, res, sortie)
+
+
+# --- pod d'essai (prédiction et rendu ; le pod lui-même est lancé par pod.sh, sur accord) ---
+
+TETE = "6391fd437f26696847041be3226bbbf633f55a2f"   # bricks/03-deps-closure/prefetch.sh TETE_J2 : commit des 4 TaskRuns de prefetch-gomod en service
+MIROIR = C / "forgejo"                              # miroir nu de workspace/sample-app (pod.sh miroir), monté en lecture seule sur /depots
+NOM_POD = "essai-prefetch-gomod"                    # aucun objet de ce nom au relevé (pod-releve-1)
+NOM_PVC = "essai-prefetch-gomod-sortie"
+RESSOURCES = {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "1", "memory": "512Mi"}}   # config-defaults en service (pod-releve-1)
+PVC_TAILLE = "1Gi"                                  # volumeClaimTemplate du PipelineRun de prefetch.sh (pr_f2)
+
+
+def passage_forgejo(k):
+    """Le pas sur le vrai dépôt (miroir nu de Forgejo) au commit des prefetch en service : la prédiction du pod d'essai, empreintes entières."""
+    assert (MIROIR / "sample-app.git").is_dir(), "miroir absent : pod.sh miroir"
+    code, out, err, res, sortie, tmp = pas(f"passage-forgejo-{k}", TETE, depots=MIROIR)
+    rapport(f"passage forgejo {k}", TETE, code, out, err, res, sortie, entier=True)
+
+
+BILAN_POD = '''"""Bilan du pod d'essai, après le script inchangé de la tâche : empreintes de la fermeture comme arbre() de tache.py, résultats, mémoire."""
+import hashlib, json, os, pathlib, sys
+d = pathlib.Path("/workspace/sortie/fermeture")
+a = {}
+for f in sorted(d.rglob("*")) if d.is_dir() else []:
+    rel = f.relative_to(d).as_posix()
+    if f.is_symlink():
+        a[rel] = "lien " + os.readlink(f)
+    elif f.is_file():
+        a[rel] = hashlib.sha256(f.read_bytes()).hexdigest()
+for p, h in a.items():
+    print(f"  {p} {h}")
+print("bom.json : " + ("présent" if "bom.json" in a else "ABSENT"))
+r = pathlib.Path("/tekton/results")
+print("résultats : " + json.dumps({f.name: f.read_text() for f in sorted(r.iterdir())}, sort_keys=True))
+for m in ("memory.peak", "memory.max"):
+    p = pathlib.Path("/sys/fs/cgroup") / m
+    print(f"{m} : {p.read_text().strip() if p.exists() else 'illisible'}")
+print(f"BILAN|pod|code {sys.argv[1]}|{len(a)} fichiers|empreinte de l'arbre {hashlib.sha256(json.dumps(a, sort_keys=True).encode()).hexdigest()[:16]}")
+'''
+
+
+def pod():
+    """ConfigMap du code, PVC du workspace et pod d'essai, rendus depuis la tâche (même script que le banc, mêmes montages).
+    Un pod nu, car tekton-references (Deny) n'admet que des bundles signés : il fournit lui-même ce que Tekton ajouterait (script placé
+    par un conteneur d'initialisation, /tekton/results, /workspace/sortie). Écrit dans ~/.cache/supply-chain-argo-l3/tache/pod."""
+    import base64
+    cm, tache, _ = rendre()
+    s = script_tekton(tache)
+    p = tache["spec"]["steps"][0]
+    gt = tache["spec"]["stepTemplate"]
+    env = [{"name": v["name"], "value": v["value"].replace("$(params.depot)", DEPOT).replace("$(params.commit)", TETE)} for v in p["env"]]
+    assert not any("$(" in v["value"] for v in env)
+    sc = gt["securityContext"]
+    montages = gt["volumeMounts"] + [{"name": "sortie", "mountPath": "/workspace/sortie"}, {"name": "resultats", "mountPath": "/tekton/results"},
+                                     {"name": "scripts", "mountPath": "/tekton/scripts", "readOnly": True}]
+    volumes = tache["spec"]["volumes"] + [{"name": "sortie", "persistentVolumeClaim": {"claimName": NOM_PVC}},
+                                          {"name": "resultats", "emptyDir": {}}, {"name": "scripts", "emptyDir": {}}]
+    placer = ('echo "$SCRIPT" | base64 -d > /tekton/scripts/script-0 && echo "$BILAN" | base64 -d > /tekton/scripts/bilan.py'
+              ' && chmod 555 /tekton/scripts/script-0 && sha256sum /tekton/scripts/script-0 /tekton/scripts/bilan.py')
+    lancer = f"/tekton/scripts/script-0; c=$?; {PY_NIX} -I -B /tekton/scripts/bilan.py $c; exit $c"
+    for x in (placer, lancer):
+        assert "$(" not in x, "substitution de kubelet possible"
+    pod_ = {"apiVersion": "v1", "kind": "Pod",
+            "metadata": {"name": NOM_POD, "namespace": "builds", "labels": {"tekton.dev/task": "prefetch-gomod"}},
+            "spec": {"restartPolicy": "Never", "serviceAccountName": "build", "activeDeadlineSeconds": 900,
+                     "nodeSelector": {"zone": "build"},
+                     "tolerations": [{"effect": "NoSchedule", "key": "zone", "operator": "Equal", "value": "build"}],
+                     "securityContext": {"runAsNonRoot": True, "runAsUser": 65532, "seccompProfile": {"type": "RuntimeDefault"}},
+                     "initContainers": [{"name": "placer", "image": p["image"], "command": ["/bin/sh", "-c", placer],
+                                         "env": [{"name": "SCRIPT", "value": base64.b64encode(s.encode()).decode()},
+                                                 {"name": "BILAN", "value": base64.b64encode(BILAN_POD.encode()).decode()}],
+                                         "resources": RESSOURCES, "securityContext": sc,
+                                         "volumeMounts": [{"name": "scripts", "mountPath": "/tekton/scripts"}]}],
+                     "containers": [{"name": "step-" + p["name"], "image": p["image"], "command": ["/bin/sh", "-c", lancer],
+                                     "env": env, "resources": RESSOURCES, "securityContext": sc, "volumeMounts": montages}],
+                     "volumes": volumes}}
+    pvc = {"apiVersion": "v1", "kind": "PersistentVolumeClaim", "metadata": {"name": NOM_PVC, "namespace": "builds"},
+           "spec": {"accessModes": ["ReadWriteOnce"], "resources": {"requests": {"storage": PVC_TAILLE}}}}
+    o = C / "pod"
+    o.mkdir(parents=True, exist_ok=True)
+    for n, x in (("configmap", cm), ("pvc", pvc), ("pod", pod_)):
+        (o / f"{n}.json").write_text(json.dumps(x, indent=1, ensure_ascii=False) + "\n")
+        print(f"{n}.json : {x['kind']} {x['metadata']['name']}, sha256 {sha((o / f'{n}.json').read_bytes())[:16]}")
+    print(f"script placé (script_tekton de la tâche rendue) : sha256 {sha(s.encode())}")
+    print(f"bilan.py : sha256 {sha(BILAN_POD.encode())}")
+    print(f"env du pas : {json.dumps(env, ensure_ascii=False)}")
+    for l in comparer_pod(pod_):
+        print(" ", l)
+
+
+def repetition_pod(k):
+    """Les conteneurs du pod rendu (pod/pod.json) rejoués l'un après l'autre comme le pas : mêmes commandes, variables et montages,
+    volumes non ConfigMap partagés entre eux comme dans le pod (PVC compris). Seuls ajouts du banc : ceux de pas() (miroir de Forgejo
+    par insteadOf, monté sur /depots) ; /sys n'est pas monté (memory.peak illisible ici, lu dans le pod)."""
+    pd = json.loads((C / "pod/pod.json").read_text())
+    cm = json.loads((C / "pod/configmap.json").read_text())
+    assert (MIROIR / "sample-app.git").is_dir(), "miroir absent : pod.sh miroir"
+    base = C / f"repetition-{k}"
+    if base.exists():
+        shutil.rmtree(base)
+    vols = {}
+    for v in pd["spec"]["volumes"]:
+        if "configMap" not in v:
+            assert set(v) - {"name"} <= {"emptyDir", "persistentVolumeClaim"}, v
+            vols[v["name"]] = base / v["name"]
+            vols[v["name"]].mkdir(parents=True)
+            vols[v["name"]].chmod(0o777)
+
+    def items(v):
+        if v["configMap"]["name"] == "ca-poc":
+            assert "items" not in v["configMap"]
+            return {"ca.crt": (pathlib.Path.home() / ".cache/supply-chain-poc/08/pki/ca-poc.crt").read_bytes()}
+        assert v["configMap"]["name"] == cm["metadata"]["name"], v
+        return {i["path"]: cm["data"][i["key"]] for i in v["configMap"]["items"]}
+    for c in pd["spec"]["initContainers"] + pd["spec"]["containers"]:
+        n = Noeud(f"repetition-{k}-{c['name']}")
+        try:
+            for m in c["volumeMounts"]:
+                v = next(x for x in pd["spec"]["volumes"] if x["name"] == m["name"])
+                n.lier(n.configmap(m["name"], items(v)) if "configMap" in v else vols[m["name"]], m["mountPath"].lstrip("/"), ro=m.get("readOnly", False))
+            env = env_image() | {e["name"]: e["value"] for e in c.get("env", [])}
+            if c["name"].startswith("step-"):
+                n.lier(MIROIR, "depots", ro=True)
+                env |= {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "url.file:///depots/sample-app.git.insteadOf", "GIT_CONFIG_VALUE_0": DEPOT}
+            q = n.lancer(c["command"], env)
+            print(f"## {c['name']} : code {q.returncode}")
+            for l in (q.stdout + q.stderr).decode().strip().split("\n"):
+                print("  |", l)
+        finally:
+            n.fin()
+
+
+def comparer_pod(pod_):
+    """Champs du pod d'essai face au pod de la version 1 en service (f2-prefetch-1-prefetch-pod, copie de pod-releve-1)."""
+    s = json.loads((C / "pod/service-pod.json").read_text())
+    e, t = pod_["spec"], s["spec"]
+    pas_ = next(c for c in t["containers"] if c["name"] == "step-prefetch")
+    mien = e["containers"][0]
+    r = []
+    for k in ("serviceAccountName", "nodeSelector", "tolerations", "securityContext", "runtimeClassName", "hostNetwork", "hostPID", "hostIPC",
+              "automountServiceAccountToken", "restartPolicy", "activeDeadlineSeconds", "affinity"):
+        a, b = e.get(k), t.get(k)
+        if k == "tolerations":
+            b = [x for x in b if x.get("key") == "zone"]
+        r.append(f"spec.{k} : {'égal' if a == b else f'essai {json.dumps(a)} ; service {json.dumps(b)}'}")
+    for k in ("image", "securityContext", "workingDir"):
+        a, b = mien.get(k), pas_.get(k)
+        r.append(f"pas.{k} : {'égal' if a == b else f'essai {json.dumps(a)} ; service {json.dumps(b)}'}")
+    noms = lambda c: sorted(v["name"] for v in c.get("env", []))
+    r.append(f"pas.env (noms) : essai {noms(mien)} ; service {noms(pas_)}")
+    m = lambda c: sorted((v["mountPath"], bool(v.get("readOnly"))) for v in c["volumeMounts"])
+    r.append(f"pas.volumeMounts absents de l'essai : {sorted(set(m(pas_)) - set(m(mien)))}")
+    r.append(f"pas.volumeMounts ajoutés par l'essai : {sorted(set(m(mien)) - set(m(pas_)))}")
+    r.append(f"pas.resources : essai {json.dumps(mien['resources'])} ; service {json.dumps(pas_.get('resources'))}")
+    r.append(f"images du pod : essai {sorted({c['image'] for c in e['initContainers'] + e['containers']})}")
+    r.append(f"labels : essai {pod_['metadata']['labels']} ; service tekton.dev/task={s['metadata']['labels'].get('tekton.dev/task')}")
+    return r
 
 
 # --- refus attendus ---
@@ -694,6 +859,12 @@ if __name__ == "__main__":
         racine()
     elif a[0] == "passage":
         passage(a[1])
+    elif a[0] == "passage_forgejo":
+        passage_forgejo(a[1])
+    elif a[0] == "pod":
+        pod()
+    elif a[0] == "repetition_pod":
+        repetition_pod(a[1])
     elif a[0] == "cas":
         cas()
     elif a[0] == "comparer":

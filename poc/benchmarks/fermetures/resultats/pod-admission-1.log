@@ -1,0 +1,39 @@
+2026-11-26T21:04:54Z
+configmap.json : ConfigMap fermer-49f060449a, sha256 54e219bf294d9493
+pvc.json : PersistentVolumeClaim essai-prefetch-gomod-sortie, sha256 6c2e8af427c8d75d
+pod.json : Pod essai-prefetch-gomod, sha256 3abb40a7e05aa321
+script placé (script_tekton de la tâche rendue) : sha256 7d13a8f40fc28469c81137dcd177a135851bfc55dc2dcea9406facd27b4e0f27
+bilan.py : sha256 d8c9b86fe8dfe3a9dc1fbd690e2f4a70aa4e15c6fe6f05871809f18257e3f8fb
+env du pas : [{"name": "DEPOT", "value": "https://sc-stockage.poc.test:3000/workspace/sample-app.git"}, {"name": "COMMIT", "value": "6391fd437f26696847041be3226bbbf633f55a2f"}, {"name": "FERMER_GIT", "value": "/nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2/bin/git"}]
+  spec.serviceAccountName : égal
+  spec.nodeSelector : égal
+  spec.tolerations : égal
+  spec.securityContext : égal
+  spec.runtimeClassName : égal
+  spec.hostNetwork : égal
+  spec.hostPID : égal
+  spec.hostIPC : égal
+  spec.automountServiceAccountToken : égal
+  spec.restartPolicy : égal
+  spec.activeDeadlineSeconds : essai 900 ; service 5400
+  spec.affinity : essai null ; service {"podAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [{"labelSelector": {"matchLabels": {"app.kubernetes.io/component": "affinity-assistant", "app.kubernetes.io/instance": "affinity-assistant-fa0b8928b6"}}, "topologyKey": "kubernetes.io/hostname"}]}}
+  pas.image : égal
+  pas.securityContext : égal
+  pas.workingDir : égal
+  pas.env (noms) : essai ['COMMIT', 'DEPOT', 'FERMER_GIT'] ; service ['COMMIT', 'DEPOT', 'HERMETO_GOMOD__PROXY_URL']
+  pas.volumeMounts absents de l'essai : [('/tekton/artifacts', False), ('/tekton/bin', True), ('/tekton/creds', False), ('/tekton/downward', True), ('/tekton/home', False), ('/tekton/run/0', False), ('/tekton/steps', True), ('/workspace', False)]
+  pas.volumeMounts ajoutés par l'essai : [('/etc/fermer', True)]
+  pas.resources : essai {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "1", "memory": "512Mi"}} ; service {}
+  images du pod : essai ['sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc']
+  labels : essai {'tekton.dev/task': 'prefetch-gomod'} ; service tekton.dev/task=prefetch-gomod
+ConfigMap : 148139 octets de données (plafond d'un objet : 1 Mio)
+politiques de builds qui sélectionnent le pod d'essai (ses labels) : CiliumNetworkPolicy prefetch-sortie
+configmap : kubectl create --dry-run=server, code 0 ; avertissements : 0
+pvc : kubectl create --dry-run=server, code 0 ; avertissements : 0
+pod : kubectl create --dry-run=server, code 0 ; avertissements : 0
+pod admis : volumes ca-poc,tmp,code,sortie,resultats,scripts ; jeton monté : 0
+pod admis face au rendu (labels, conteneurs, volumes) : égal, hors defaultMode des volumes configMap ([420,420], défaut du serveur)
+défauts du serveur : {"imagePullPolicy":["IfNotPresent","IfNotPresent"],"enableServiceLinks":true,"dnsPolicy":"ClusterFirst","priority":0,"terminationGracePeriodSeconds":30}
+hubble dans l'agent de sc-build : lisible (verdict du dernier flux du nœud : DROPPED)
+2026-11-26T21:04:55Z
+CODE DE SORTIE 0

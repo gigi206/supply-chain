@@ -1247,3 +1247,63 @@ Le passage tourne sur le banc commité avec les prédictions (`c42369e3`), de 20
 **Brouillon effacé** : `~/.cache/supply-chain-argo-l3/tache/passage-5` (et `passage-r0` de l'essai). Gardé : `rendu/avant-renommage.yaml` (173 Ko), la référence de N2.
 
 **Suite** : le pod d'essai, sous accord. Il demande d'écrire dans le cluster (ConfigMap dans `builds`, puis le pod) ; son lot commencera par un relevé de l'état en service et ses prédictions, dont la présence de `bom.json`.
+
+## Pod d'essai de `prefetch-gomod` (premier pod) : relevé, préparation à sec et prédictions avant passage (21:07:22)
+
+Levier (e) du 10/11/2026 : une tâche neuve est d'abord mise au point dans un pod d'essai, puis signée. Ce premier pod lance l'étape `fermer` dans le cluster, sous la politique réseau du service. Le second pod, `publier-fermeture`, viendra ensuite : il écrit dans Zot, ce qui est définitif, et demandera un accord à part.
+
+**Relevé de l'état déployé**, en lecture seule ([pod-releve-1](resultats/pod-releve-1.log), 20:59:54 UTC). Il est écrit par un script du brouillon, repris tel quel dans `pod.sh releve`.
+- **Espace `builds`.** Pod Security `restricted` en enforce. Ni LimitRange ni ResourceQuota. Le compte `build` a `automountServiceAccountToken: false`. Aucune ConfigMap `fermer-*`, aucun PVC `essai-*`.
+- **Pods.** Rien ne tourne. À 20:52:33 UTC, un premier relevé, non journalisé, montrait le pod Kata `essai-07d-deb` de l'autre session en cours ; il avait fini à 20:59:54.
+- **Réseau.** `prefetch-sortie` déployée est identique à `08-trust-plane/politique/prefetch-sortie.yaml`. `builds-sans-internet` est identique au dépôt de la 08c, avec un NotIn de quatre labels dont `prefetch-gomod`. Avec le seul label `tekton.dev/task=prefetch-gomod`, une seule politique de `builds` sélectionne le pod, `prefetch-sortie` (`selecteurs.jq`) ; avec les labels complets du pod en service, la même.
+- **Admission.** Neuf ValidatingPolicies Kyverno et une ImageValidatingPolicy (`horodatage-livraison`), **toutes en Deny**. Le fichier de la 08c dit Audit pour quatre d'entre elles, mais le cluster fait foi : on ne raisonne pas sur le dépôt, le `--dry-run=server` juge. Parmi elles, `tekton-references` n'admet que des bundles signés ; elle exclut un TaskRun d'essai, d'où un pod nu. `zone-build` exige `nodeSelector zone=build` ; `limites-obligatoires` exige des limites ; `images-zot-par-digest` exige une image de Zot épinglée.
+- **Tekton.** `config-defaults` donne à tout conteneur sans ressources 50m/64Mi demandés et 1 CPU/512Mi au plus. Le pod de la version 1 du 23/11 (21:38) n'a aucune ressource ; celui de s4b (22:50) porte exactement ces valeurs. Une TaskRun d'aujourd'hui les recevrait.
+- **Pod de référence** : `f2-prefetch-1-prefetch-pod`, version 1 en service, Hermeto. Sa copie est dans `~/.cache/supply-chain-argo-l3/tache/pod/service-pod.json` (sha256 `95423395…`), et la comparaison champ par champ se fait contre elle. Les quatre TaskRuns de `prefetch-gomod` encore présents ont tous le commit `6391fd43` (`TETE_J2` de `prefetch.sh`).
+- **Ailleurs.** `ca-poc` de `builds` est égale à la pki de l'hôte. Classe de stockage par défaut `local-path`, en WaitForFirstConsumer. Image `68e0ae70` lisible sans compte dans Zot.
+
+**Ce qui change**, commité avec cette section, sans rien dans le cluster :
+- [`pod.sh`](pod.sh) (neuf). Étapes `releve`, `miroir` et `admission` en lecture seule ; `essai` et `nettoyer`, qui écrivent, exigent `ACCORD`.
+- `tache.py pod`. Il rend la ConfigMap du code (`fermer-49f060449a`, celle de la décision), un PVC de 1Gi (`essai-prefetch-gomod-sortie`, la taille du `volumeClaimTemplate` du service) et le pod `essai-prefetch-gomod`.
+  - **Le script** est `script_tekton()` de la tâche rendue, celui du banc (sha256 `7d13a8f4…`). Un conteneur d'initialisation, `placer`, le pose depuis du base64 dans `/tekton/scripts`, comme `place-scripts` de Tekton. Ni le base64 ni les commandes ne contiennent `$(` : kubelet n'y substitue rien.
+  - **Le conteneur `step-fermer`** lance le script inchangé, puis un `bilan.py` (sha256 `d8c9b86f…`) qui imprime les empreintes entières de la fermeture comme `arbre()`, les résultats et la mémoire de son cgroup. Il garde le code du script.
+- `tache.py passage_forgejo` : le pas sur un miroir nu du vrai dépôt de Forgejo, au commit `6391fd43`. Le miroir est écrit par `pod.sh miroir`. Le paramètre `depots` de `pas()` est ajouté, et l'affichage de `passage` est mis en commun (`rapport()`) sans changer ses lignes.
+- `tache.py repetition_pod` : les deux conteneurs du pod rendu, rejoués l'un après l'autre comme le pas. Mêmes commandes, variables et montages ; le PVC et les emptyDir sont partagés entre eux.
+
+**Le pod face au pod en service** ([pod-admission-1](resultats/pod-admission-1.log)). Égaux : compte `build`, `nodeSelector`, tolérance de zone, `securityContext` du pod et du pas, image, absence de `runtimeClassName` et de `host*`, jeton non monté, `restartPolicy`. Écarts, chacun voulu :
+
+| Champ | Essai | Service | Raison |
+|---|---|---|---|
+| `activeDeadlineSeconds` | 900 | 5400 | Borne de l'essai |
+| `affinity` | aucune | assistant d'affinité de Tekton | Un seul pod ; `local-path` attache le PVC au nœud |
+| variables du pas | `FERMER_GIT` | `HERMETO_GOMOD__PROXY_URL` | La tâche neuve |
+| ressources | 50m/64Mi, 1/512Mi | aucune (23/11, avant `config-defaults`) | Valeurs que Tekton donnerait aujourd'hui ; `limites-obligatoires` les exige |
+| montages | `/etc/fermer` en plus ; sans `/tekton/{bin,steps,downward,run/0,creds,home,artifacts}` ni `/workspace` | ceux de Tekton | Pas d'entrypoint de Tekton : le script est lancé directement |
+| labels | `tekton.dev/task=prefetch-gomod` seul | ceux de Tekton | Le seul label lu par une politique (relevé) ; précédent : `f2-sonde-avec` de la brique 03 |
+
+**Essai à sec** (21:03:21 à 21:03:54 UTC, brouillon, puis la répétition des conteneurs), et ensuite les journaux, de 21:04:53 à 21:04:56 UTC. Quatre journaux n'ont pas de ligne d'heure, par défaut de l'enveloppe du brouillon, corrigée ensuite : `tache-passage-forgejo-1`, `-repetition-pod-1`, `-passage-6` et `-rendre-4`. Leur heure d'écriture (`date -u -r`) va de 21:04:54 à 21:04:56.
+- [pod-miroir-1](resultats/pod-miroir-1.log) : `main` de Forgejo est à `6391fd43`. À ce commit, `go.mod` et `go.sum` sont égaux à ceux de `poc/sample-app`, que le banc copie ; 12 fichiers.
+- [tache-passage-forgejo-1](resultats/tache-passage-forgejo-1.log) : sur le vrai commit, la même fermeture qu'au banc. 4 fichiers, arbre `bd1ff52e15ab54a2` ; les empreintes entières sont dans le journal.
+- [pod-admission-1](resultats/pod-admission-1.log) : `kubectl create --dry-run=server` rend le code 0 et aucun avertissement, pour la ConfigMap (148139 octets de données), le PVC et le pod. Le pod admis est égal au rendu, sauf `defaultMode: 420` que le serveur ajoute aux volumes ConfigMap : aucune mutation. Aucun jeton monté. Hubble lisible dans l'agent de `sc-build`.
+- [tache-repetition-pod-1](resultats/tache-repetition-pod-1.log) : `placer` rend code 0, avec les deux empreintes ; `step-fermer` rend code 0, `bom.json` présent, arbre `bd1ff52e15ab54a2`. `/sys` n'est pas monté au banc, donc la mémoire y est illisible.
+- Non-régression : [tache-passage-6](resultats/tache-passage-6.log) est égal à `passage 5` au numéro près, et [tache-rendre-4](resultats/tache-rendre-4.log) égal à `tache-rendre-3`.
+
+**Prédictions** du passage : `ACCORD='…' ./pod.sh essai`, journal `pod-essai-1`.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **PD1** Les trois `kubectl create` réussissent : ConfigMap `fermer-49f060449a` (immuable), PVC `essai-prefetch-gomod-sortie`, pod `essai-prefetch-gomod`. Aucun objet de ces noms avant | sortie de `create` ; garde de `pod.sh` | haute |
+| **PD2** Le pod est placé sur `sc-build`. Le PVC est lié (Bound, 1Gi). Les deux conteneurs tournent sur l'image `68e0ae70` (imageID) | état final du pod | haute |
+| **PD3** `placer` : code 0, `script-0` sha256 `7d13a8f40fc28469…` et `bilan.py` sha256 `d8c9b86fe8dfe3a9…`, comme la répétition | journal de `placer` | haute |
+| **PD4** `step-fermer` : code 0 et pod Succeeded. Le clone TLS depuis Forgejo et les modules de `proxy.golang.org` passent. Les deux premières lignes sont celles de la répétition : « fermer.py 2c396824aaefa862 ; Python 3.13.12 ; git version 2.51.2 ; commit 6391fd43… », puis « 2 fichiers, 111454 octets, 2 composants, 0 refusés ». La taille en Kio de la troisième n'est pas prédite (système de fichiers du volume) | journal de `step-fermer` | haute |
+| **PD5** La fermeture compte 4 fichiers, **`bom.json : présent`** (la prédiction promise par « Plus tard »), arbre `bd1ff52e15ab54a2`. Les sha256 entiers sont ceux de `tache-passage-forgejo-1` : `bom.json` `1e31d954…c835`, `v5.2.3.mod` `a8921a2e…97ae`, `v5.2.3.zip` `4d7cceff…846e`, `fermeture.json` `9a851a54…8611`. Le `.mod` et le `.zip` sont aussi ceux de la fermeture de Hermeto en service (`f-1`, `74c265e7`) | bilan | haute |
+| **PD6** Résultats : `CHAINS-GIT_URL` = `https://sc-stockage.poc.test:3000/workspace/sample-app.git`, `CHAINS-GIT_COMMIT` = `6391fd437f26696847041be3226bbbf633f55a2f` | bilan | haute |
+| **PD7** `memory.max` = 536870912 (512 Mi). `memory.peak` est lisible et reste sous 256 Mi. Pas d'OOMKilled | bilan ; état final | moyenne (lecture du cgroup jamais faite dans ce cluster ; pic jamais mesuré) |
+| **PD8** Flux de Hubble émis par l'IP du pod : rien que FORWARDED, vers trois destinations seulement : le DNS du cluster (53), `192.168.161.13:3000` et des adresses publiques en 443. 0 DROPPED | `flux` de `pod.sh` | moyenne (Hubble peut perdre des flux, ou ne plus les avoir en mémoire à la lecture) |
+| **PD9** Le pod finit en moins de 60 s après sa création (les TaskRuns de Hermeto : 10 à 11 s) | heures de `pod.sh` | moyenne |
+| **PD10** Après le passage : le pod est supprimé ; le PVC (Bound) et la ConfigMap restent, gardés pour le second pod. Rien d'autre ne change dans `builds` | fin de `pod.sh essai` ; relevé `pod-releve-2` | haute |
+
+**Réserves, écrites d'avance.**
+- **Un pod nu, pas une TaskRun.** Ni entrypoint de Tekton, ni résultats en message de fin, ni Chains, ni bundle signé, ni porte. Le label `tekton.dev/task` est posé à la main pour que `prefetch-sortie` choisisse le pod. Ce que le pod mesure, c'est l'étape dans le cluster : kubelet, ConfigMap, PVC, réseau, mémoire.
+- **La signature vient après**, avec la troisième version de `taches.yml` et la pipeline `prefetch-sample-app` rendue de nouveau ; chacune demande son accord. Elle ne remplace toujours que la version 1 (réserve de 6e7b9b8d).
+- **Le second pod** (`publier-fermeture`, variante à deux lignes qui garde `bom.json`) lira ce PVC et écrira dans Zot : accord à part. `pod.sh nettoyer` supprime le PVC et la ConfigMap par leur nom, sur accord.
+- **Fichiers du service qui écartent `bom.json`** (`s4b.sh`, `s5.sh`, `prefetch.sh`, `closure.sh`) : non traités ici.

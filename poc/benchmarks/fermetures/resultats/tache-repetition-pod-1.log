@@ -1,0 +1,17 @@
+## placer : code 0
+  | 7d13a8f40fc28469c81137dcd177a135851bfc55dc2dcea9406facd27b4e0f27  /tekton/scripts/script-0
+  | d8c9b86fe8dfe3a9dc1fbd690e2f4a70aa4e15c6fe6f05871809f18257e3f8fb  /tekton/scripts/bilan.py
+## step-fermer : code 0
+  | fermer.py 2c396824aaefa862 ; Python 3.13.12 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f
+  | 2 fichiers, 111454 octets, 2 composants, 0 refusés
+  | fermeture : 2 fichiers, 160 Kio
+  |   bom.json 1e31d95407bda56e2cd44e86328b5f66555beb097e45bfd98d19314f6537c835
+  |   deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+  |   deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+  |   fermeture.json 9a851a54e9de2b25dadffe09988b55c62ab955c3828320c1a88999f45af08611
+  | bom.json : présent
+  | résultats : {"CHAINS-GIT_COMMIT": "6391fd437f26696847041be3226bbbf633f55a2f", "CHAINS-GIT_URL": "https://sc-stockage.poc.test:3000/workspace/sample-app.git"}
+  | memory.peak : illisible
+  | memory.max : illisible
+  | BILAN|pod|code 0|4 fichiers|empreinte de l'arbre bd1ff52e15ab54a2
+CODE DE SORTIE 0
