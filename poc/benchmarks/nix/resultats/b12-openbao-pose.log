@@ -1,0 +1,41 @@
+étape pose commencée : 2026-11-26T23:03:44Z ; b12-openbao.sh 28f7a027d158202b…
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage raft
+OK   OpenBao initialisé et descellé
+OK   montage nix-transit/ absent
+OK   politique nix-signature absente
+OK   cle-publique-openbao.txt absent
+### avant
+montages : cubbyhole/ cubbyhole;identity/ identity;kv/ kv;sys/ system;transit/ transit
+politiques : chains-signature chains-zot default horodatage-zot root scan-zot scanner-signature tsa-signature vex-signature
+clés de transit/ (nom type version exportable suppression empreinte) :
+     chains ecdsa-p256 1 false false 01321cbd7068807f
+     lien ecdsa-p256 1 false false 6ec12e37bf64d2e7
+     scanner ecdsa-p256 1 false false 4eca6fbfba799639
+     tsa ecdsa-p256 1 false false bd259aef001a8a76
+     vex ecdsa-p256 1 false false b2d8f35287680989
+### écritures (les cinq de l'accord)
+1    Success! Enabled the transit secrets engine at: nix-transit/
+2    Success! Tuned the secrets engine at: nix-transit/
+3    Key                       Value
+4    Success! Uploaded policy: nix-signature
+5    cle-publique-openbao.txt écrit : supply-chain-nix-1:UYUqaYNOLzXA2KrfDPM0y++pijb+qPwuBaUnWLpPgBo=
+### relecture
+     nix-transit/ : nix-transit/ transit ; audit_non_hmac_request_keys = ["input"]
+OK   réglage d'audit du moteur
+     clé : type=ed25519 exportable=false allow_plaintext_backup=false deletion_allowed=false latest_version=1 supports_signing=true
+OK   attributs de la clé cache
+OK   politique nix-signature identique à b11/nix-signature.hcl (hors commentaires)
+### après
+montages : cubbyhole/ cubbyhole;identity/ identity;kv/ kv;nix-transit/ transit;sys/ system;transit/ transit
+politiques : chains-signature chains-zot default horodatage-zot nix-signature root scan-zot scanner-signature tsa-signature vex-signature
+clés de transit/ (nom type version exportable suppression empreinte) :
+     chains ecdsa-p256 1 false false 01321cbd7068807f
+     lien ecdsa-p256 1 false false 6ec12e37bf64d2e7
+     scanner ecdsa-p256 1 false false 4eca6fbfba799639
+     tsa ecdsa-p256 1 false false bd259aef001a8a76
+     vex ecdsa-p256 1 false false b2d8f35287680989
+OK   clés de transit/ inchangées (type, version, exportable, suppression, empreinte)
+OK   seul montage ajouté : nix-transit/ transit
+OK   seule politique ajoutée : nix-signature
+étape pose finie : 2026-11-26T23:03:52Z
+OK   K4 : valeur du jeton root absente du journal

@@ -43,3 +43,5 @@ Contrat S3 indépendant de la cible (26/11/2026) : [resultats/b9-contrat-s3.md](
 Banc B10 (26/11/2026) : contrat joué contre versitygw 1.11.0 en local, conforme au troisième passage (S1 à S9, S8n, V1+, V1 à V3, D0/D1) : [resultats/b10.md](resultats/b10.md).
 
 Banc B11 (26/11/2026) : signature du cache par Transit sur un OpenBao jetable, conforme (clé ed25519 non exportable, signature hors de Nix, audit des empreintes en clair sur un moteur dédié) ; pose sur le cluster à un accord nommé : [resultats/b11.md](resultats/b11.md).
+
+Jalon B12 (26/11/2026) : clé du cache posée dans l'OpenBao du cluster (accord « Oui, pose-les »), moteur `nix-transit/`, clé publique `supply-chain-nix-1` dans [cache/cle-publique-openbao.txt](cache/cle-publique-openbao.txt) ; rien encore signé : [resultats/b12.md](resultats/b12.md).

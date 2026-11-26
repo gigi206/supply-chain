@@ -1,0 +1,5 @@
+# Audit du cluster (/openbao/data/audit.log), réponses hors lecture entre 23:03:44Z et 23:03:53Z (fenêtre de l étape pose) : heure, opération, chemin, identité, erreur.
+23:03:47.728	update	sys/mounts/nix-transit	root	-
+23:03:48.030	update	sys/mounts/nix-transit/tune	root	-
+23:03:48.334	update	nix-transit/keys/cache	root	-
+23:03:48.619	update	sys/policies/acl/nix-signature	root	-
