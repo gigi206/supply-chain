@@ -30,3 +30,18 @@ sur la primaire (`…7721F63BD38B4796`). Limites : go.dev ne nomme pas cette cl�
 lecture (même éditeur, mêmes serveurs `dl.google.com`) ; la clé est un trousseau d'entreprise partagé avec d'autres
 produits Google ; aucune provenance (in-toto, SLSA) n'accompagne l'archive. La vérification vaut aussi pour l'archive de
 l'image `f5e6bcb0` en service (07c).
+
+Retouche (note de 2026-11-26T15:37:08Z) : « la vérification vaut aussi pour l'archive de l'image `f5e6bcb0` » dépasse ce qui est lu.
+L'archive vérifiée est celle du domaine de rejeu (07c, étape 7), recoupée par la 07c avec le module
+`golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64` que l'image de build utilise ; l'image n'a pas utilisé cette archive.
+
+Additif après relecture du conseiller (note de 2026-11-26T15:39:54Z), lectures hors ligne du cache :
+- **K1 relue** : le fichier de keys.openpgp.org contient la même primaire `EB4C1BFD…7721F63BD38B4796` et la sous-clé
+  `0E225917…C264648F` (paquets lus par `gpg --list-packets` et `--show-keys`), sans identité. C'est une **présence**, pas une
+  liaison vérifiée : l'identité « Google Inc. » ne vient que de la seconde source.
+- La clé de Google vient du **même hôte** (`dl.google.com`) que l'archive et le `.asc`.
+- Une sous-clé plus récente existe (`B8DBE9CC…006FEAB8`, créée le 2026-03-10) : tout épinglage futur porte sur la **primaire**.
+- Portée pour l'image en service : la 07c a recoupé cette archive avec le module de toolchain de l'image
+  ([go-domaine.log](../../07c-reconstruction-go/resultats/go-domaine.log)) : 0 fichier commun de contenu différent, et
+  `bin/go`, `bin/gofmt`, `compile`, `link`, `VERSION` identiques. La signature couvre donc ces fichiers-là de l'image, par
+  ce recoupement.

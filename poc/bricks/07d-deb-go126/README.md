@@ -224,3 +224,10 @@ Signature `.asc` de go1.26.11 **vérifiée** ([résultat](resultats/asc-cle-pred
 de la clé « Google Inc. (Linux Packages Signing Authority) », GOODSIG et VALIDSIG sur l'archive de la 07c. Rattachement à
 l'équipe Go lu, pas prouvé (go.dev ne nomme pas la clé). Restent : verdict de Go amont au doc 04 (condition 3), axe 1 de la
 13a (condition 4), estimation et seuil (condition 6), rpm en question ouverte (condition 5).
+
+## Additif (note de 2026-11-26T15:39:54Z) : verdict de Go amont proposé, ADR 0004
+
+[Proposition](resultats/verdict-go-amont.md) : grille case par case ; deux options, « À surveiller, chemin critique » (règle,
+plan de sortie backports qui vieillit) et « Sain, mais un seul éditeur » (précédent de Grafana et Loki). Délai de correction
+des CVE et employeurs non mesurés. Rien d'inscrit au doc 04 avant la réponse du propriétaire. Additif daté à l'ADR 0004.
+Suite prévue avant la question sur l'axe 1 : lintian sur le deb de go-1, sur l'hôte avec la racine de la 06.
