@@ -1,0 +1,45 @@
+2026-11-26T21:46:45Z
+2026-11-26T21:46:45Z
+pod.json : Pod essai-publier-fermeture, sha256 e71086088633c0b2
+variante : poc/benchmarks/fermetures/tache/publier-fermeture.yaml, sha256 0a020fa66cc5c415 ; image sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+script placé (script_tekton de la variante) : sha256 71c1946af975ac04d6c5d1951600c87e55080b0275181287df1e8938a02b7785
+bilan.sh : sha256 160f39d23478aa62fd413e881029a138c37e29b43649c6f9392fedd6ac15c138
+env du pas : [{"name": "DEPOT", "value": "sc-stockage.poc.test:5000/builds/fermetures/essai"}]
+  spec.serviceAccountName : égal
+  spec.nodeSelector : égal
+  spec.tolerations : égal
+  spec.securityContext : égal
+  spec.runtimeClassName : égal
+  spec.hostNetwork : égal
+  spec.hostPID : égal
+  spec.hostIPC : égal
+  spec.automountServiceAccountToken : égal
+  spec.restartPolicy : égal
+  spec.activeDeadlineSeconds : essai 900 ; service 5400
+  spec.affinity : essai null ; service {"podAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": [{"labelSelector": {"matchLabels": {"app.kubernetes.io/component": "affinity-assistant", "app.kubernetes.io/instance": "affinity-assistant-fa0b8928b6"}}, "topologyKey": "kubernetes.io/hostname"}]}}
+  spec.hostAliases : égal
+  spec.dnsPolicy : essai null ; service "ClusterFirst"
+  pas.image : égal
+  pas.securityContext : égal
+  pas.workingDir : égal
+  placer face à place-scripts : image égale ; securityContext égal
+  pas.env : essai [('DEPOT', 'sc-stockage.poc.test:5000/builds/fermetures/essai')] ; service [('DEPOT', 'sc-stockage.poc.test:5000/builds/fermetures/sample-app')]
+  pas.volumeMounts absents de l'essai : [('/tekton/artifacts', False), ('/tekton/bin', True), ('/tekton/creds', False), ('/tekton/downward', True), ('/tekton/home', False), ('/tekton/run/0', False), ('/tekton/steps', True), ('/workspace', False)]
+  pas.volumeMounts ajoutés par l'essai : []
+  volume ca-poc : essai {"configMap": {"name": "ca-poc"}} ; service {"configMap": {"defaultMode": 420, "name": "ca-poc"}}
+  volume zot : essai {"secret": {"secretName": "zot-fermetures"}} ; service {"secret": {"defaultMode": 420, "secretName": "zot-fermetures"}}
+  volume layout : égal
+  workspace sortie : essai PVC essai-prefetch-gomod-sortie (readOnly True) ; service PVC pvc-815214f7e5 (readOnly None), montage du pas en lecture seule True
+  pas.resources : essai {"requests": {"cpu": "50m", "memory": "64Mi"}, "limits": {"cpu": "1", "memory": "512Mi"}} ; service {}
+  labels : essai {'tekton.dev/task': 'publier-fermeture'} ; service tekton.dev/task=publier-fermeture
+politiques de builds qui sélectionnent le second pod (ses labels) : CiliumNetworkPolicy builds-sans-internet
+pod : kubectl create --dry-run=server, code 0 ; avertissements : 0
+pod admis : volumes ca-poc(configMap) zot(secret) layout(emptyDir) sortie(persistentVolumeClaim) resultats(emptyDir) scripts(emptyDir) ; jeton monté : 0
+pod admis face au rendu (labels, conteneurs, volumes) : égal, hors defaultMode des volumes configMap et secret ([420,420], défaut du serveur)
+défauts du serveur : {"imagePullPolicy":["IfNotPresent","IfNotPresent"],"enableServiceLinks":true,"dnsPolicy":"ClusterFirst","priority":0,"terminationGracePeriodSeconds":30}
+dépôt de publication : builds/fermetures/essai ; manifeste prévu sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235 : HTTP 404 (404 attendu : pas encore écrit)
+tags de builds/fermetures/essai : ["chains"] ; catalogue : 157 dépôts
+hubble dans l'agent de sc-build : lisible (verdict du dernier flux du nœud : DROPPED)
+2026-11-26T21:46:46Z
+CODE DE SORTIE 0
+2026-11-26T21:46:46Z

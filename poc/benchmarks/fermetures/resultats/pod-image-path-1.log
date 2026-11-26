@@ -1,0 +1,10 @@
+2026-11-26T21:50:53Z
+PATH de l'image : /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox:/ko-app
+fichiers des dossiers du PATH, hors /busybox :
+  /ko-app/cosign
+  usr/local/bin/oras
+  usr/local/bin/timestamp-cli
+applets du script et du bilan sous /busybox :
+ sh:oui find:oui sed:oui sort:oui cut:oui cat:oui printf:oui sha256sum:oui grep:oui ls:oui tr:oui wc:oui base64:oui
+CODE DE SORTIE 0
+2026-11-26T21:50:53Z

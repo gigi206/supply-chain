@@ -506,6 +506,128 @@ def comparer_pod(pod_):
     return r
 
 
+# --- second pod d'essai : publier-fermeture (variante qui garde bom.json) ; lit le PVC du premier, écrit dans Zot (pod.sh, sur accord) ---
+
+VARIANTE_PUBLIER = ICI / "tache/publier-fermeture.yaml"
+SIGNEE_PUBLIER = POC / "bricks/08-trust-plane/politique/taches/publier-fermeture.signee.yaml"
+NOM_POD2 = "essai-publier-fermeture"                              # absent au relevé (pod-releve-publier-1)
+DEPOT_ESSAI = "sc-stockage.poc.test:5000/builds/fermetures/essai"   # dépôt d'essai de la brique 03 (prefetch.sh compte) : 1 tag (chains) au relevé
+IMAGE_PLACE = ("sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox"   # place-scripts du pod de référence (pod-releve-publier-1)
+               "@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f")
+
+BILAN_POD2 = r'''# Bilan du second pod d'essai, avant puis après le script inchangé de la variante. Dans /etc/zot, seuls les noms sont lus.
+f=/workspace/sortie/fermeture
+case $1 in
+avant)
+  echo "avant : montage de /workspace/sortie : $(grep ' /workspace/sortie ' /proc/self/mounts | cut -d' ' -f4 | cut -d, -f1)"
+  echo "avant : fichiers de la fermeture (sha256) :"
+  cd "$f" || exit 1
+  find . -type f | sed 's#^\./##' | LC_ALL=C sort | while read -r p; do echo "  $p $(sha256sum < "$p" | cut -c1-64)"; done
+  echo "avant : /etc/zot : $(ls /etc/zot | tr '\n' ' '); /layout : $(ls -A /layout | wc -l) entrée(s) ; /tekton/results : $(ls -A /tekton/results | wc -l) fichier(s)"
+  ;;
+apres)
+  for r in IMAGE_URL IMAGE_DIGEST; do echo "après : résultat $r : $(cat /tekton/results/$r 2>/dev/null || echo absent)"; done
+  echo "après : index du layout local : $(cat /layout/f/index.json 2>/dev/null || echo absent)"
+  for m in memory.peak memory.max; do echo "après : $m : $(cat /sys/fs/cgroup/$m 2>/dev/null || echo illisible)"; done
+  echo "BILAN|pod2|code $2"
+  ;;
+esac
+'''
+
+
+def tache_publier():
+    """La variante, @OUTILS@ remplacé par l'image de la tâche signée du service (une seule référence)."""
+    import yaml
+    img = sorted(set(re.findall(r"sc-stockage\.poc\.test:5000/plateforme/outils-horodatage@sha256:[0-9a-f]{64}", SIGNEE_PUBLIER.read_text())))
+    assert len(img) == 1, img
+    t = yaml.safe_load(VARIANTE_PUBLIER.read_text().replace("@OUTILS@", img[0]))
+    assert [p["name"] for p in t["spec"]["steps"]] == ["publier"]
+    return t
+
+
+def pod_publier():
+    """Second pod d'essai, rendu depuis la variante comme le premier depuis sa tâche : script placé par un conteneur d'initialisation
+    (image de place-scripts du service), /tekton/results, PVC du premier pod en lecture seule sur /workspace/sortie (workspace
+    readOnly de la tâche), secret zot-fermetures et ca-poc comme la tâche. Écrit dans ~/.cache/supply-chain-argo-l3/tache/pod2."""
+    import base64
+    t = tache_publier()
+    s = script_tekton(t)
+    p, gt = t["spec"]["steps"][0], t["spec"]["stepTemplate"]
+    env = [{"name": v["name"], "value": v["value"].replace("$(params.depot)", DEPOT_ESSAI)} for v in p["env"]]
+    assert not any("$(" in v["value"] for v in env) and [v["name"] for v in env] == ["DEPOT"]
+    montages = p["volumeMounts"] + [{"name": "sortie", "mountPath": "/workspace/sortie", "readOnly": True},
+                                    {"name": "resultats", "mountPath": "/tekton/results"},
+                                    {"name": "scripts", "mountPath": "/tekton/scripts", "readOnly": True}]
+    volumes = t["spec"]["volumes"] + [{"name": "sortie", "persistentVolumeClaim": {"claimName": NOM_PVC, "readOnly": True}},
+                                      {"name": "resultats", "emptyDir": {}}, {"name": "scripts", "emptyDir": {}}]
+    placer = ('echo "$SCRIPT" | base64 -d > /tekton/scripts/script-0 && echo "$BILAN" | base64 -d > /tekton/scripts/bilan.sh'
+              ' && chmod 555 /tekton/scripts/script-0 && sha256sum /tekton/scripts/script-0 /tekton/scripts/bilan.sh')
+    lancer = "/busybox/sh /tekton/scripts/bilan.sh avant; /tekton/scripts/script-0; c=$?; /busybox/sh /tekton/scripts/bilan.sh apres $c; exit $c"
+    for x in (placer, lancer):
+        assert "$(" not in x, "substitution de kubelet possible"
+    sc_place = {"allowPrivilegeEscalation": False, "capabilities": {"drop": ["ALL"]}, "runAsNonRoot": True, "seccompProfile": {"type": "RuntimeDefault"}}
+    pod_ = {"apiVersion": "v1", "kind": "Pod",
+            "metadata": {"name": NOM_POD2, "namespace": "builds", "labels": {"tekton.dev/task": "publier-fermeture"}},
+            "spec": {"restartPolicy": "Never", "serviceAccountName": "build", "activeDeadlineSeconds": 900,
+                     "nodeSelector": {"zone": "build"},
+                     "tolerations": [{"effect": "NoSchedule", "key": "zone", "operator": "Equal", "value": "build"}],
+                     "securityContext": {"runAsNonRoot": True, "runAsUser": 65532, "seccompProfile": {"type": "RuntimeDefault"}},
+                     "initContainers": [{"name": "placer", "image": IMAGE_PLACE, "command": ["sh", "-c", placer],
+                                         "env": [{"name": "SCRIPT", "value": base64.b64encode(s.encode()).decode()},
+                                                 {"name": "BILAN", "value": base64.b64encode(BILAN_POD2.encode()).decode()}],
+                                         "resources": RESSOURCES, "securityContext": sc_place,
+                                         "volumeMounts": [{"name": "scripts", "mountPath": "/tekton/scripts"}]}],
+                     "containers": [{"name": "step-" + p["name"], "image": p["image"], "command": ["/busybox/sh", "-c", lancer],
+                                     "env": env, "resources": RESSOURCES, "securityContext": gt["securityContext"], "volumeMounts": montages}],
+                     "volumes": volumes}}
+    o = C / "pod2"
+    o.mkdir(parents=True, exist_ok=True)
+    (o / "pod.json").write_text(json.dumps(pod_, indent=1, ensure_ascii=False) + "\n")
+    print(f"pod.json : Pod {NOM_POD2}, sha256 {sha((o / 'pod.json').read_bytes())[:16]}")
+    print(f"variante : {VARIANTE_PUBLIER.relative_to(POC.parent)}, sha256 {sha(VARIANTE_PUBLIER.read_bytes())[:16]} ; image {p['image']}")
+    print(f"script placé (script_tekton de la variante) : sha256 {sha(s.encode())}")
+    print(f"bilan.sh : sha256 {sha(BILAN_POD2.encode())}")
+    print(f"env du pas : {json.dumps(env, ensure_ascii=False)}")
+    for l in comparer_pod_publier(pod_):
+        print(" ", l)
+
+
+def comparer_pod_publier(pod_):
+    """Champs du second pod face au pod de publier-fermeture en service (f2-prefetch-1-publier-pod, copie de pod-releve-publier-1)."""
+    s = json.loads((C / "pod2/service-pod.json").read_text())
+    e, t = pod_["spec"], s["spec"]
+    pas_ = next(c for c in t["containers"] if c["name"] == "step-publier")
+    place = next(c for c in t["initContainers"] if c["name"] == "place-scripts")
+    mien, pl = e["containers"][0], e["initContainers"][0]
+    r = []
+    for k in ("serviceAccountName", "nodeSelector", "tolerations", "securityContext", "runtimeClassName", "hostNetwork", "hostPID", "hostIPC",
+              "automountServiceAccountToken", "restartPolicy", "activeDeadlineSeconds", "affinity", "hostAliases", "dnsPolicy"):
+        a, b = e.get(k), t.get(k)
+        if k == "tolerations":
+            b = [x for x in b if x.get("key") == "zone"]
+        r.append(f"spec.{k} : {'égal' if a == b else f'essai {json.dumps(a)} ; service {json.dumps(b)}'}")
+    for k in ("image", "securityContext", "workingDir"):
+        a, b = mien.get(k), pas_.get(k)
+        r.append(f"pas.{k} : {'égal' if a == b else f'essai {json.dumps(a)} ; service {json.dumps(b)}'}")
+    r.append(f"placer face à place-scripts : image {'égale' if pl['image'] == place['image'] else 'DIFFÉRENTE'} ; securityContext "
+             f"{'égal' if pl['securityContext'] == place.get('securityContext') else 'DIFFÉRENT'}")
+    r.append(f"pas.env : essai {[(v['name'], v['value']) for v in mien['env']]} ; service {[(v['name'], v.get('value')) for v in pas_.get('env', [])]}")
+    m = lambda c: sorted((v["mountPath"], bool(v.get("readOnly"))) for v in c["volumeMounts"])
+    r.append(f"pas.volumeMounts absents de l'essai : {sorted(set(m(pas_)) - set(m(mien)))}")
+    r.append(f"pas.volumeMounts ajoutés par l'essai : {sorted(set(m(mien)) - set(m(pas_)))}")
+    src = lambda v: {k: x for k, x in v.items() if k != "name"}
+    vs, ve = {v["name"]: src(v) for v in t["volumes"]}, {v["name"]: src(v) for v in e["volumes"]}
+    for n in ("ca-poc", "zot", "layout"):
+        r.append(f"volume {n} : {'égal' if vs.get(n) == ve.get(n) else f'essai {json.dumps(ve.get(n))} ; service {json.dumps(vs.get(n))}'}")
+    ws = next(v for v in t["volumes"] if "persistentVolumeClaim" in v)
+    r.append(f"workspace sortie : essai PVC {NOM_PVC} (readOnly {ve['sortie']['persistentVolumeClaim'].get('readOnly')}) ; service PVC "
+             f"{ws['persistentVolumeClaim']['claimName']} (readOnly {ws['persistentVolumeClaim'].get('readOnly')}), montage du pas en lecture seule "
+             f"{next(x.get('readOnly') for x in pas_['volumeMounts'] if x['mountPath'] == '/workspace/sortie')}")
+    r.append(f"pas.resources : essai {json.dumps(mien['resources'])} ; service {json.dumps(pas_.get('resources'))}")
+    r.append(f"labels : essai {pod_['metadata']['labels']} ; service tekton.dev/task={s['metadata']['labels'].get('tekton.dev/task')}")
+    return r
+
+
 # --- refus attendus ---
 
 def cas():
@@ -863,6 +985,8 @@ if __name__ == "__main__":
         passage_forgejo(a[1])
     elif a[0] == "pod":
         pod()
+    elif a[0] == "pod_publier":
+        pod_publier()
     elif a[0] == "repetition_pod":
         repetition_pod(a[1])
     elif a[0] == "cas":

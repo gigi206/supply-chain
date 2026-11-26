@@ -538,9 +538,108 @@ def tout(k):
     shutil.rmtree(C / "run", ignore_errors=True)
 
 
+# --- répétition du second pod d'essai (publier-fermeture, tache.py pod_publier) contre le Zot jetable ---
+
+POD2 = A / "tache/pod2"
+SORTIE_POD = A / "tache/passage-forgejo-2/v/sortie/fermeture"   # même arbre que le PVC du premier pod (bd1ff52e) : tache.sh passage_forgejo 2
+BUSYBOX_IMAGE = "6203589853db19ddb3ee95feaa707b73e1037d022379765a6ca973fc341b4672"   # /busybox/busybox de c7bebae2 (pod-releve-publier-1)
+ORAS_IMAGE = "2be7e2b668fc32329408ca17f104021bdb93407266537b6410668ed7d05c4611"      # /usr/local/bin/oras de c7bebae2 (idem)
+
+
+def busybox_image(dest):
+    """Busybox de l'image c7bebae2 et noms de ses applets (liens /busybox/* vers /busybox/busybox), tirés du layout local écrit par
+    pod.sh releve_publier ; empreinte contrôlée."""
+    import tarfile
+    lay = POD2 / "image-etape/l"
+    m = json.loads((lay / "blobs/sha256" / json.loads((lay / "index.json").read_text())["manifests"][0]["digest"][7:]).read_text())
+    applets, binaire = [], None
+    for c in m["layers"]:
+        with tarfile.open(lay / "blobs/sha256" / c["digest"][7:]) as t:
+            for i in t.getmembers():
+                n = i.name.removeprefix("./")
+                if n == "busybox/busybox" and i.isfile():
+                    binaire = t.extractfile(i).read()
+                elif n.startswith("busybox/") and i.issym() and i.linkname == "/busybox/busybox":
+                    applets.append(n.split("/", 1)[1])
+    assert binaire and sha(binaire) == BUSYBOX_IMAGE, "busybox de l'image : empreinte"
+    dest.write_bytes(binaire)
+    dest.chmod(0o755)
+    return sorted(applets)
+
+
+def repetition_pod2(k):
+    """Les conteneurs du second pod rendu, rejoués contre le Zot jetable : script et bilan décodés de l'env de placer (les octets que
+    le pod placera), busybox de l'image avec les applets de son /busybox, oras de mise (même binaire que l'image), fermeture de
+    tache.sh passage_forgejo 2 montée en lecture seule. Chemins fixes du pod remplacés (liste imprimée). config.json jetable, sans
+    authentification : le compte poc-fermetures et sa condition CEL ne sont pas rejoués (mesurés par la brique 03, f2-compte)."""
+    pd = json.loads((POD2 / "pod.json").read_text())
+    pl, pas_ = pd["spec"]["initContainers"][0], pd["spec"]["containers"][0]
+    ev = {e["name"]: e["value"] for e in pl["env"]}
+    script, bilan = base64.b64decode(ev["SCRIPT"]).decode(), base64.b64decode(ev["BILAN"]).decode()
+    depot = next(e["value"] for e in pas_["env"] if e["name"] == "DEPOT")
+    nom = depot.split("/", 1)[1]
+    print(f"pod rendu : sha256 {sha((POD2 / 'pod.json').read_bytes())[:16]} ; script placé {sha(script.encode())[:16]} ; bilan.sh {sha(bilan.encode())[:16]} ; DEPOT {depot}")
+    b = Banc()
+    try:
+        assert sha(pathlib.Path(b.o["oras"]).read_bytes()) == ORAS_IMAGE, "oras de mise : pas celui de l'image"
+        bb = b.run / "busybox"
+        applets = busybox_image(bb)
+        bin_ = b.run / "bin-image"
+        bin_.mkdir()
+        for a in applets:
+            (bin_ / a).symlink_to(bb)
+        (bin_ / "oras").symlink_to(b.o["oras"])
+        print(f"busybox de l'image : {BUSYBOX_IMAGE[:16]}, {len(applets)} applets ; oras {ORAS_IMAGE[:16]} ; PATH : ces liens seuls")
+        ws = b.run / "pod2"
+        sortie = ws / "workspace-sortie"
+        shutil.copytree(SORTIE_POD, sortie / "fermeture")
+        b.z.lance("mount", "--bind", str(sortie), str(sortie))
+        b.z.lance("mount", "-o", "remount,bind,ro", str(sortie))
+        for d in ("results", "layout", "scripts", "etc-zot", "sans-cgroup"):
+            (ws / d).mkdir()
+        (ws / "etc-zot/config.json").write_text('{"auths": {}}')
+        table = {"/workspace/sortie": str(sortie), "/tekton/results": str(ws / "results"), "/etc/ca-poc/ca.crt": str(b.zone.ca),
+                 "/etc/zot": str(ws / "etc-zot"), "/layout": str(ws / "layout"), "HOME=/tmp": f"HOME={b.home}", "/sys/fs/cgroup/": str(ws / "sans-cgroup") + "/"}
+        motif = re.compile("|".join(re.escape(x) for x in sorted(table, key=len, reverse=True)))
+        vus = set()
+
+        def remplacer(t):
+            return motif.sub(lambda m: vus.add(m.group(0)) or table[m.group(0)], t)
+        (ws / "scripts/script-0").write_text(remplacer(script))
+        (ws / "scripts/bilan.sh").write_text(remplacer(bilan))
+        assert vus == set(table), f"chemins absents des textes : {set(table) - vus}"
+        lt = {"/busybox/sh": f"{bb} sh", "/tekton/scripts/script-0": f"{bb} sh {ws}/scripts/script-0", "/tekton/scripts/bilan.sh": f"{ws}/scripts/bilan.sh"}
+        lancer = re.sub("|".join(re.escape(x) for x in sorted(lt, key=len, reverse=True)), lambda m: lt[m.group(0)], pas_["command"][2])
+        print(f"substitutions (passe unique) : {', '.join(sorted(table))} ; commande : /busybox/sh, /tekton/scripts/script-0 (lancé par sh, pas par son #!), /tekton/scripts/bilan.sh")
+        p = subprocess.run([str(bb), "sh", "-c", lancer], capture_output=True, text=True, timeout=900, cwd=ws, env={"PATH": str(bin_), "DEPOT": depot})
+        print(f"## pas : code {p.returncode}")
+        for l in (p.stdout + p.stderr).strip().splitlines():
+            print("  |", l.replace(str(ws), "<ws>").replace(str(b.run), "<banc>"))
+        d = (ws / "results/IMAGE_DIGEST").read_text() if (ws / "results/IMAGE_DIGEST").exists() else None
+        if not d:
+            dire("BILAN", f"répétition pod2 {k}", f"code {p.returncode}", "aucun digest")
+            return
+        brut = b.zone.http("GET", f"/v2/{nom}/manifests/{d}")[2]
+        m = json.loads(brut)
+        print(f"manifeste relu du Zot jetable : sha256:{sha(brut)} ({'= IMAGE_DIGEST' if 'sha256:' + sha(brut) == d else 'DIFFÉRENT'}) ; artifactType {m.get('artifactType')} ; "
+              f"annotations {m.get('annotations')} ; config {m['config']['mediaType']} {m['config']['size']} o")
+        f = {x.relative_to(sortie / "fermeture").as_posix(): sha(x.read_bytes()) for x in sorted((sortie / "fermeture").rglob("*")) if x.is_file()}
+        for c in m["layers"]:
+            t = c.get("annotations", {}).get(TITRE)
+            print(f"  couche {t} {c['digest']} {c['size']} o {c['mediaType']} : {'= fichier' if f.get(t) == c['digest'][7:] else 'DIFFÉRENTE du fichier'}")
+        tags = json.loads(b.zone.http("GET", f"/v2/{nom}/tags/list")[2]).get("tags")
+        titres = [c.get("annotations", {}).get(TITRE) for c in m["layers"]]
+        dire("BILAN", f"répétition pod2 {k}", f"code {p.returncode}", d, f"{len(m['layers'])} couches", f"bom.json en couche {'oui' if 'bom.json' in titres else 'NON'}",
+             f"couches = fichiers {sorted(titres) == sorted(f)}", f"tags du dépôt {tags}")
+    finally:
+        b.fin()
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["rendre"]:
         rendre()
+    elif sys.argv[1:2] == ["pod2"] and len(sys.argv) == 3:
+        repetition_pod2(int(sys.argv[2]))
     elif sys.argv[1:2] == ["passage"] and len(sys.argv) == 3:
         passage(int(sys.argv[2]))
     elif sys.argv[1:2] == ["tout"] and len(sys.argv) == 3:

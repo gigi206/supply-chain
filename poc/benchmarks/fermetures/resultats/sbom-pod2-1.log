@@ -1,0 +1,27 @@
+2026-11-26T21:45:54Z
+pod rendu : sha256 e71086088633c0b2 ; script placé 71c1946af975ac04 ; bilan.sh 160f39d23478aa62 ; DEPOT sc-stockage.poc.test:5000/builds/fermetures/essai
+busybox de l'image : 6203589853db19dd, 381 applets ; oras 2be7e2b668fc3232 ; PATH : ces liens seuls
+substitutions (passe unique) : /etc/ca-poc/ca.crt, /etc/zot, /layout, /sys/fs/cgroup/, /tekton/results, /workspace/sortie, HOME=/tmp ; commande : /busybox/sh, /tekton/scripts/script-0 (lancé par sh, pas par son #!), /tekton/scripts/bilan.sh
+## pas : code 0
+  | avant : montage de <ws>/workspace-sortie : ro
+  | avant : fichiers de la fermeture (sha256) :
+  |   bom.json 1e31d95407bda56e2cd44e86328b5f66555beb097e45bfd98d19314f6537c835
+  |   deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+  |   deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+  |   fermeture.json 9a851a54e9de2b25dadffe09988b55c62ab955c3828320c1a88999f45af08611
+  | avant : <ws>/etc-zot : config.json ; <ws>/layout : 0 entrée(s) ; <ws>/results : 0 fichier(s)
+  | publiée : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235 (4 couches, relue en lecture anonyme) ; SBOM en couche : 1e31d95407bda56e2cd44e86328b5f66555beb097e45bfd98d19314f6537c835
+  | après : résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/fermetures/essai
+  | après : résultat IMAGE_DIGEST : sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235
+  | après : index du layout local : {"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{"mediaType":"application/vnd.oci.image.manifest.v1+json","digest":"sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235","size":1406,"annotations":{"org.opencontainers.image.created":"1970-01-01T00:00:00Z","org.opencontainers.image.ref.name":"fermeture"},"artifactType":"application/vnd.supply-chain.deps-closure.v1"}]}
+  | après : memory.peak : illisible
+  | après : memory.max : illisible
+  | BILAN|pod2|code 0
+manifeste relu du Zot jetable : sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235 (= IMAGE_DIGEST) ; artifactType application/vnd.supply-chain.deps-closure.v1 ; annotations {'org.opencontainers.image.created': '1970-01-01T00:00:00Z'} ; config application/vnd.oci.empty.v1+json 2 o
+  couche bom.json sha256:1e31d95407bda56e2cd44e86328b5f66555beb097e45bfd98d19314f6537c835 1252 o application/vnd.supply-chain.deps-closure.file.v1 : = fichier
+  couche deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod sha256:a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae 149 o application/vnd.supply-chain.deps-closure.file.v1 : = fichier
+  couche deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip sha256:4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e 111305 o application/vnd.supply-chain.deps-closure.file.v1 : = fichier
+  couche fermeture.json sha256:9a851a54e9de2b25dadffe09988b55c62ab955c3828320c1a88999f45af08611 764 o application/vnd.supply-chain.deps-closure.file.v1 : = fichier
+BILAN|répétition pod2 1|code 0|sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235|4 couches|bom.json en couche oui|couches = fichiers True|tags du dépôt []
+CODE DE SORTIE 0
+2026-11-26T21:45:55Z

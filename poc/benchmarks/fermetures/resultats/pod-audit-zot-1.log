@@ -1,0 +1,25 @@
+2026-11-26T21:50:53Z
+success
+1
+{"time":"2026-11-26T21:09:42.206353859Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/manifests/sha256-e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7.att","status":201}
+{"time":"2026-11-26T21:09:41.930794908Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/14c743b3-9e6b-4684-a622-8741b06b222c?digest=sha256%3A78d5701838dfcec331fa87bf77fe6d04ee8b306965bad4ed7c83c66e61543e35","status":201}
+{"time":"2026-11-26T21:09:41.651939671Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/f431edf0-1c52-421e-ba87-e85911f40868?digest=sha256%3A5b78c07f2040008dfb1103f12d12daaf10d58da2da8a040f782182aa1a73f5d8","status":201}
+{"time":"2026-11-26T21:09:41.640249194Z","subject":"poc-build","action":"PATCH","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/14c743b3-9e6b-4684-a622-8741b06b222c","status":202}
+{"time":"2026-11-26T21:09:41.377421423Z","subject":"poc-build","action":"POST","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/","status":202}
+{"time":"2026-11-26T21:09:41.372709594Z","subject":"poc-build","action":"PATCH","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/f431edf0-1c52-421e-ba87-e85911f40868","status":202}
+{"time":"2026-11-26T21:09:41.111449728Z","subject":"poc-build","action":"POST","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/","status":202}
+{"time":"2026-11-26T21:09:38.135260707Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/manifests/sha256-e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7.att","status":201}
+{"time":"2026-11-26T21:09:37.845966204Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/db8b06fc-70eb-42a7-8ebd-e2dba784fd36?digest=sha256%3Ae6d38c99a5e0fcbbd62ef8c3f72bac9d11d1243470f769cbfef4e65dff003997","status":201}
+{"time":"2026-11-26T21:09:37.836001376Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/4abd6aa0-11ca-4972-a92f-d4dc48d1fb78?digest=sha256%3A8882063aac49fc5fce3c25df82674d8a9a2ef390e69a43eee1864f99a3c4965d","status":201}
+{"time":"2026-11-26T21:09:37.562191992Z","subject":"poc-build","action":"PATCH","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/4abd6aa0-11ca-4972-a92f-d4dc48d1fb78","status":202}
+{"time":"2026-11-26T21:09:37.55688841Z","subject":"poc-build","action":"PATCH","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/db8b06fc-70eb-42a7-8ebd-e2dba784fd36","status":202}
+{"time":"2026-11-26T21:09:37.310131885Z","subject":"poc-build","action":"POST","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/","status":202}
+{"time":"2026-11-26T21:09:37.305357313Z","subject":"poc-build","action":"POST","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/","status":202}
+{"time":"2026-11-26T21:09:34.541400649Z","subject":"poc-fermetures","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/manifests/sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7","status":201}
+{"time":"2026-11-26T21:09:05.424929412Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/manifests/sha256-e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7.att","status":201}
+{"time":"2026-11-26T21:09:05.107122102Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/08205b5d-49a0-4ac5-a8b6-7f9fc66f42de?digest=sha256%3A3b3bc796443f692c636dcc85db373beefcabe44309cf977d999549daa71dec82","status":201}
+{"time":"2026-11-26T21:09:05.093708541Z","subject":"poc-build","action":"PUT","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/5cd66880-889c-401c-9fb2-b0987cfbd24e?digest=sha256%3A7f8e58527239f9820deb0abf923aba64b7806eac4a45ca4ef0b387aace792d2d","status":201}
+{"time":"2026-11-26T21:09:04.741671433Z","subject":"poc-build","action":"PATCH","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/08205b5d-49a0-4ac5-a8b6-7f9fc66f42de","status":202}
+{"time":"2026-11-26T21:09:04.737178192Z","subject":"poc-build","action":"PATCH","object":"/v2/builds/fermetures/sample-app-deb/blobs/uploads/5cd66880-889c-401c-9fb2-b0987cfbd24e","status":202}
+CODE DE SORTIE 0
+2026-11-26T21:50:53Z

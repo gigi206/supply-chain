@@ -1349,3 +1349,72 @@ Faisable n'est pas adopté : c'est un pod nu, sans Tekton, sans Chains, sans sig
 - Deux lignes sont ajoutées : la portée du pic mémoire, et ce qui reste sur le poste.
 
 **Suite** : le second pod, `publier-fermeture` (variante à deux lignes qui garde `bom.json`), qui lira ce PVC et écrira dans Zot. Il demande un relevé de ce qu'il touche (compte `poc-fermetures`, secret `zot-fermetures`, politique de sortie de ses pods), ses prédictions, puis un accord à part, puisque l'écriture est définitive.
+
+## Second pod d'essai, `publier-fermeture` : relevé, préparation à sec et prédictions avant passage (21:51:14)
+
+Le second pod lance l'étape `publier` de la variante à deux lignes ([`tache/publier-fermeture.yaml`](tache/publier-fermeture.yaml), décision « A : couche ») sur la fermeture que le premier pod a laissée dans le PVC. Il pousse dans Zot avec le compte `poc-fermetures`. C'est une écriture définitive, d'où un accord à part, sur l'objet rendu ci-dessous.
+
+**Relevé de l'état déployé**, en lecture seule ([pod-releve-publier-1](resultats/pod-releve-publier-1.log), 21:41 UTC).
+- **Pods de `publier-fermeture`.** Neuf, tous réussis. Le pod de référence est `f2-prefetch-1-publier-pod`, celui du PipelineRun qui a servi de référence au premier pod ; sa copie est dans `~/.cache/supply-chain-argo-l3/tache/pod2/service-pod.json`. Sa TaskRun a publié `builds/fermetures/sample-app@sha256:74c265e7…`.
+- **Réseau.** Avec ses labels complets comme avec le seul `tekton.dev/task=publier-fermeture`, une seule politique de `builds` le sélectionne : `builds-sans-internet`. Elle refuse les adresses publiques et laisse passer les plages privées, donc Zot sur `192.168.161.13:5000`.
+- **Secret `zot-fermetures`.** Seuls les noms de clés sont lus : une clé, `config.json`. Les neuf pods qui le montent sont tous des pods de `publier-fermeture`.
+- **Admission et droits.** Une seule expression déployée nomme un secret : `tekton-references` refuse un workspace de type secret dans une TaskRun. **Rien ne refuse un pod qui monte `zot-fermetures`.** Le commentaire de la tâche (« monté par cette seule tâche signée ») tient par les droits, pas par l'admission. Le compte `build` ne peut ni créer de pod dans `builds` ni lire le secret ; le contrôleur de Tekton et le kubeconfig du poste peuvent les deux.
+- **Image de l'étape.** `outils-horodatage@c7bebae2`, la même dans la tâche signée et dans le pod de référence. Elle porte un busybox statique 1.37.0 sous `/busybox` (sha256 `62035898…`, 381 applets) et `oras` sous `/usr/local/bin` (`2be7e2b6…`, le binaire de mise). Hors de `/busybox`, le PATH de l'image ne porte que `cosign`, `oras` et `timestamp-cli` : rien ne masque les applets du script et du bilan, tous présents ([pod-image-path-1](resultats/pod-image-path-1.log)). Le busybox du banc SBOM était un autre binaire (nixpkgs 1.36.1, `49227c02…`) : la répétition ci-dessous prend celui de l'image.
+- **Image de `place-scripts`** : `mirrored-library-busybox@ad9fa4d0`, avec `sh`, `base64` et `sha256sum`.
+- **Zot**, en lecture anonyme. 157 dépôts, dont 5 sous `builds/fermetures/`. `builds/fermetures/essai` existe, le dépôt d'essai de la brique 03 (`prefetch.sh compte`), avec un tag, `chains`.
+- **`zot.json` du dépôt.** Aucune règle n'accorde `delete`, et il n'y a pas d'`adminPolicy`. Sous `builds/fermetures/**`, `poc-fermetures` lit, et ne crée que par digest (condition CEL `req.referenceType != "tag"`). La rétention de `**` garde les manifestes sans tag (`deleteUntagged=false`). Le fichier fait 8068 octets, comme le `config.json` posé le 23/11 à 21:37:28 par `stockage.sh`, et il n'a pas changé depuis (`1dd1b59e`, 13:19:57 UTC le même jour). La configuration déployée n'est pas relue, il faudrait `sudo`.
+- **Objets gardés.** Le PVC `essai-prefetch-gomod-sortie` est Bound, sur `sc-build`, et aucun pod ne le monte ; `configmap/fermer-49f060449a` est immuable.
+- **Autre session (07d).** `s6-07d-fermeture-1` et `-2` ont publié dans `builds/fermetures/sample-app-deb` (21:08 à 21:09 UTC), puis `s6-07d-deb-1` et `-2` ont tourné de 21:25 à 21:38 UTC. Aucun nom ne recoupe ceux de l'essai.
+- **Exportateur des KPI** (brique 20, branche principale, `recalcul.py` l. 196 à 227) : il ne lit que le catalogue et les tags de `builds/sample-app`, `-deb` et `-rpm`. Un manifeste sans tag sous `builds/fermetures/` ne lui parvient pas.
+- **Audit dans Loki.** Le journal d'audit de Zot (`{source="audit-zot"}`) montre chaque écriture avec son sujet, son action, son objet et son code. Exemple relu : le PUT du manifeste `e47f8719` par `poc-fermetures` à 21:09:34, pour la 07d ([pod-audit-zot-1](resultats/pod-audit-zot-1.log)).
+
+**Ce qui change**, commité avec cette section, sans rien dans le cluster ni dans Zot :
+- `pod.sh`, quatre étapes neuves. `releve_publier` et `admission_publier` lisent seulement ; `essai_publier` exige `ACCORD`.
+  - **La garde d'`essai_publier`** : pod absent, PVC Bound et monté par personne, manifeste prévu absent de Zot (404).
+  - **Après le pod, quel que soit son code**, l'étape relit Zot depuis le poste : écrit ou non, couches face aux fichiers du PVC, tags, catalogue. Elle relit aussi l'audit de Zot dans Loki, avec le client de contrôle de la 19b.
+- `tache.py pod_publier` rend le pod `essai-publier-fermeture` depuis la variante, avec l'image de la tâche signée.
+  - **`placer`** pose le script (`script_tekton`, sha256 `71c1946a…`) et un `bilan.sh` (`160f39d2…`) depuis du base64, avec l'image et le securityContext de `place-scripts`.
+  - **`step-publier`** imprime l'état d'avant (montage du PVC, empreintes, noms des fichiers de `/etc/zot`), lance le script inchangé, puis imprime les résultats, l'index du layout et la mémoire.
+  - **Rien n'imprime le contenu de `/etc/zot`.**
+- `sbom.sh pod2` (`sbom_publie.py repetition_pod2`) rejoue les conteneurs rendus contre le Zot jetable : octets du script et du bilan décodés de l'env de `placer`, busybox de l'image (empreinte contrôlée) avec ses applets, `oras` de mise, et la fermeture de `tache.sh passage_forgejo 2` montée en lecture seule.
+
+**Le pod face au pod en service** ([pod-admission-publier-1](resultats/pod-admission-publier-1.log)). Égaux : compte `build`, `nodeSelector`, tolérance de zone, `securityContext` du pod et du pas, image du pas, image et securityContext de `placer` face à `place-scripts`, absence de `runtimeClassName`, de `host*` et de `hostAliases`, jeton non monté, volumes `ca-poc`, `zot` et `layout`. Écarts, chacun voulu :
+
+| Champ | Essai | Service | Raison |
+|---|---|---|---|
+| `DEPOT` | `sc-stockage.poc.test:5000/builds/fermetures/essai` | `…/builds/fermetures/sample-app` | Dépôt d'essai ; le choix fait partie de l'accord |
+| `activeDeadlineSeconds` | 900 | 5400 | Borne de l'essai |
+| `affinity` | aucune | assistant d'affinité de Tekton | Un seul pod ; `local-path` attache le PVC à `sc-build` |
+| ressources | 50m/64Mi, 1/512Mi | aucune (23/11) | `config-defaults` d'aujourd'hui ; `limites-obligatoires` |
+| montages | sans `/tekton/{bin,steps,downward,run/0,creds,home,artifacts}` ni `/workspace` | ceux de Tekton | Script lancé directement, sans entrypoint |
+| PVC | `readOnly` au volume et au montage | `readOnly` au montage | Double garde : le pod ne peut pas changer la preuve |
+| labels | `tekton.dev/task=publier-fermeture` seul | ceux de Tekton | La même politique les sélectionne, `builds-sans-internet` |
+
+**Essai à sec et journaux.** Les étapes sont d'abord essayées dans le brouillon (dès 21:40:02 UTC), puis journalisées de 21:41:34 à 21:50:53 UTC, deux lectures du brouillon comprises (`pod-image-path-1`, `pod-audit-zot-1`).
+- [tache-passage-forgejo-2](resultats/tache-passage-forgejo-2.log) : la fermeture du miroir de Forgejo, refaite. Arbre `bd1ff52e15ab54a2`, celui du PVC, avec les mêmes quatre sha256 que `pod-essai-1`.
+- [sbom-pod2-1](resultats/sbom-pod2-1.log) : la répétition rend code 0. Le PVC rejoué est monté `ro`. Le pas publie `builds/fermetures/essai@sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235`, 4 couches, `bom.json` en couche, chaque couche égale à son fichier. Le dépôt n'a aucun tag. C'est le digest de SB3 (`51a822e6`), recalculé ici depuis les octets du PVC.
+- [pod-admission-publier-1](resultats/pod-admission-publier-1.log) : `kubectl create --dry-run=server` rend code 0, sans avertissement. Le pod admis est égal au rendu, sauf le `defaultMode: 420` que le serveur ajoute aux volumes ConfigMap et secret. Aucun jeton monté. Le manifeste prévu répond 404. Hubble est lisible dans l'agent de `sc-build`.
+
+**Prédictions** du passage : `ACCORD='…' ./pod.sh essai_publier`, journal `pod-essai-publier-1`. Le rendu est le pod `e7108608…`.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **PP1** La garde passe : pod absent, PVC Bound monté par personne, `essai@51a822e6` en 404, tags `["chains"]`, 157 dépôts. Puis `pod/essai-publier-fermeture created` | sortie de `essai_publier` | haute |
+| **PP2** Pod placé sur `sc-build`. `placer` tourne sur `ad9fa4d0` et `step-publier` sur `c7bebae2` (imageID). Pod Succeeded moins de 60 s après sa création | état final, heures | haute |
+| **PP3** `placer` : code 0, `script-0` `71c1946af975ac04…`, `bilan.sh` `160f39d23478aa62…` | journal de `placer` | haute |
+| **PP4** Avant le script : `/workspace/sortie` monté `ro`, 4 fichiers aux sha256 de `pod-essai-1` (`bom.json` `1e31d954…`, `.mod` `a8921a2e…`, `.zip` `4d7cceff…`, `fermeture.json` `9a851a54…`), `/etc/zot` ne contient que `config.json`, `/layout` et `/tekton/results` sont vides | journal du pas | haute |
+| **PP5** Le pas rend code 0 et la ligne « publiée : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:51a822e6… (4 couches, relue en lecture anonyme) ; SBOM en couche : 1e31d954… ». `IMAGE_URL` et `IMAGE_DIGEST` sont ceux de la répétition, et l'index du layout est le même (manifeste de 1406 octets) | journal du pas | haute (mêmes binaires et mêmes octets ; seuls le compte et le réseau diffèrent) |
+| **PP6** Zot relu depuis le poste : `essai@51a822e6` répond 200, le sha256 du manifeste est le digest, `artifactType` `application/vnd.supply-chain.deps-closure.v1`. Ses 4 couches sont les 4 fichiers du PVC, chemins et sha256, `bom.json` compris | fin de `essai_publier` | haute |
+| **PP7** Aucun tag ni signature : les tags de `builds/fermetures/essai` restent `["chains"]`, il n'y a ni `.sig` ni `.att` pour `51a822e6` (pas de TaskRun, donc pas de Chains), et le catalogue ne change pas. Ce sont les seules entrées de Zot que lit l'exportateur des KPI | fin de `essai_publier` | haute |
+| **PP8** Audit dans Loki : les écritures sur `/v2/builds/fermetures/essai/` depuis la création du pod sont toutes du sujet `poc-fermetures`. On y trouve les envois de couches et un PUT du manifeste par digest `sha256:51a822e6…`, en 201, sans aucun PUT de tag | fin de `essai_publier` | moyenne (délai d'expédition par Alloy, borné à 60 s) |
+| **PP9** Flux de Hubble émis par l'IP du pod : rien que FORWARDED, vers deux destinations seulement, le DNS du cluster (53) et `192.168.161.13:5000`. Aucune adresse publique, 0 DROPPED | `flux` de `pod.sh` | moyenne (Hubble peut perdre des flux) |
+| **PP10** `memory.max` = 536870912. `memory.peak` est lisible et reste sous 128 Mi. Pas d'OOMKilled | journal du pas, état final | moyenne |
+| **PP11** Après le passage : le pod est supprimé ; le PVC (Bound, monté par personne) et la ConfigMap restent. Face à `pod-releve-publier-1`, le relevé suivant (`pod-releve-publier-2`) ne change que par les heures et par les PipelineRuns d'autres sessions | relevé `pod-releve-publier-2` | haute |
+
+**Réserves, écrites d'avance.**
+- **L'écriture est définitive.** Aucun compte de `zot.json` ne peut supprimer, et la rétention garde les manifestes sans tag. Seul un rejeu de zéro l'effacerait (perte acceptée en démo). La configuration déployée n'est pas relue (voir le relevé).
+- **Le pod monte `zot-fermetures` hors de la tâche signée.** L'accord porte aussi sur cela. L'admission ne l'empêche pas ; seuls les droits le font (constat du relevé).
+- **Un pod nu, pas une TaskRun** : ni Chains, ni signature, ni porte. La fermeture publiée reste **non signée**. La forme A dit « Chains signe le SBOM avec la fermeture » : ce pod ne l'exerce pas.
+- **Le dépôt est un choix.** `builds/fermetures/essai`, le dépôt d'essai de la 03, est rendu ici ; il porte déjà un artefact de test et le tag `chains`. Un autre dépôt demande un nouveau rendu et une nouvelle admission. Le digest ne change pas, puisqu'il ne dépend pas du dépôt. Les prédictions PP1, PP6 et PP7 nommeraient alors ce dépôt, et un dépôt neuf ajouterait une entrée au catalogue.
+- **La répétition ne rejoue ni le compte ni la condition CEL** : le Zot jetable est ouvert. Ces deux points sont mesurés par la brique 03 (`f2-compte`). Le script y est lancé par `sh`, pas par son `#!`.
+- **`pod.sh nettoyer` reste hors de cet accord** : le PVC sert de preuve jusqu'aux verdicts.
