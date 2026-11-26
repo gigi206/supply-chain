@@ -44,7 +44,7 @@ done
 ZB="$HOME"/.cache/supply-chain-poc/nix-b11/secrets
 for f in "$ZB"/bao-home/.vault-token "$ZB"/signature.token "$HOME"/.cache/supply-chain-poc/nix-b11-rev/secrets/bao-home/.vault-token; do
   [ -f "$f" ] || continue
-  grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-nix-b11-${f##*/}" || true
+  r=${f#"$HOME"/.cache/supply-chain-poc/}; grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-${r//\//-}" || true   # nom tiré du chemin : deux .vault-token ne s'écrasent pas
 done
 mapfile -t fichiers < <({ git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 n=$(find "$M" -name 'motif-*' | wc -l)
