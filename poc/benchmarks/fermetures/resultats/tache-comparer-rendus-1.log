@@ -1,0 +1,8 @@
+2026-11-26T20:39:59Z
+rendus : /home/gigi/.cache/supply-chain-argo-l3/tache/rendu/avant-renommage.yaml sha256 a7e266f323a17b50 ; /home/gigi/.cache/supply-chain-argo-l3/tache/rendu/fermer-gomod.yaml sha256 d264312614bd4623
+ConfigMap fermer-49f060449a / ConfigMap fermer-49f060449a : 0 écart(s)
+Task fermer-gomod / Task prefetch-gomod : 1 écart(s)
+  .metadata.name : 'fermer-gomod' -> 'prefetch-gomod'
+script de l'étape : identique (sha256 5f0d52b95849e6b1 et 5f0d52b95849e6b1)
+CODE DE SORTIE 0
+2026-11-26T20:40:00Z

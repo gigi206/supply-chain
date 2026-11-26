@@ -1228,3 +1228,20 @@ Rien n'est appliqué. La tâche `tache/fermer-gomod.yaml` doit d'abord prendre l
 - **Rien du service n'est rejoué.** Ni le libellé `tekton.dev/task` posé sur le pod, ni la résolution du bundle par son nom, ni la politique `prefetch-sortie` qui choisit ses pods. Ce sera le pod d'essai.
 - **La troisième version de `taches.yml`** n'a pas encore de digest : il viendra à la signature. Les pipelines qui citent la tâche par digest (`prefetch-sample-app`) seront rendues à nouveau.
 - **Prédiction promise au lot du pod** (décision « Plus tard ») : la présence de `bom.json` dans la fermeture de sample-app, puisqu'aucun lecteur ne la verra en service.
+
+## Tâche renommée `prefetch-gomod` : résultats (26/11/2026, 20:39 à 20:40 UTC)
+
+Le passage tourne sur le banc commité avec les prédictions (`c42369e3`), de 20:39:59 à 20:40:03 UTC. Verdicts rendus le 26/11 à 20:40:24 UTC.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| **N1** | **Tenue.** ConfigMap `fermer-49f060449a`, empreinte `2c396824` dans le script, image `68e0ae70`, script `5f0d52b95849e6b1`. Face à `tache-rendre-2`, seules s'ajoutent la ligne du script et celle du nom (« prefetch-gomod -> prefetch-gomod (égal) ») | [tache-rendre-3](resultats/tache-rendre-3.log) |
+| **N2** | **Tenue.** ConfigMap : 0 écart. Tâche : 1 écart, `.metadata.name`. Script identique. Nouveau rendu `d2643126…` | [tache-comparer-rendus-1](resultats/tache-comparer-rendus-1.log) |
+| **N3** | **Tenue.** `passage 5` égal à `passage 4` au numéro près : `bom.json` `1e31d954`, arbre `bd1ff52e15ab54a2` | [tache-passage-5](resultats/tache-passage-5.log) |
+| **N4** | **Tenue.** Les 9 cas de `tache-cas-2`, à l'identique | [tache-cas-3](resultats/tache-cas-3.log) |
+
+**Constat.** La tâche à sec porte désormais le nom des deux versions de Hermeto, sans autre changement : même ConfigMap, même script, même fermeture, mêmes refus. Les sections « Tâche `fermer-gomod` reprise » restent donc valables pour elle. Faisable n'est pas adopté : rien n'a tourné dans un pod ni dans le cluster.
+
+**Brouillon effacé** : `~/.cache/supply-chain-argo-l3/tache/passage-5` (et `passage-r0` de l'essai). Gardé : `rendu/avant-renommage.yaml` (173 Ko), la référence de N2.
+
+**Suite** : le pod d'essai, sous accord. Il demande d'écrire dans le cluster (ConfigMap dans `builds`, puis le pod) ; son lot commencera par un relevé de l'état en service et ses prédictions, dont la présence de `bom.json`.
