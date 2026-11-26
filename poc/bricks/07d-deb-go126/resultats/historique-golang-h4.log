@@ -1,0 +1,10 @@
+# H4, lecture ciblée après la faute du filtre du premier passage, 2026-11-26T14:10:29Z, 590a45bf
+--- golang-X.Y-go.links : HTTP 200 ; lignes avec bin/go :
+--- golang-X.Y-go.install : HTTP 200 ; lignes avec bin/go :
+--- rules : substitution de X.Y
+11:export GOVER := $(shell echo $(DEB_VERSION_UPSTREAM) | grep -oP '^([0-9]+\.[0-9]+)')
+14:export GOROOT_FINAL := /usr/lib/go-$(GOVER)
+44:			sed -e 's/X.Y/$(GOVER)/g' debian/$$file.in; \
+60:	@set -e; cd debian; for x in golang-X.Y-*; do \
+61:		rm -f -v golang-$(GOVER)-$${x##golang-X.Y-}; \
+66:	@set -e; cd debian; for x in golang-X.Y-*; do \

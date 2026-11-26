@@ -1,0 +1,50 @@
+# historique de golang-1.26, 2026-11-26T14:10:11Z, 590a45bf
+## versions connues de snapshot.debian.org, première apparition du .dsc
+  20260209T023536Z  1.26~rc2-1
+  20260209T144207Z  1.26~rc3-1
+  20260210T022610Z  1.26~rc3-2
+  20260211T203213Z  1.26.0-1
+  20260307T022716Z  1.26.1-1
+  20260408T144019Z  1.26.2-1
+  20260424T204105Z  1.26.2-2
+  20260426T145058Z  1.26.2-3
+  20260508T024741Z  1.26.3-1
+  20260519T022437Z  1.26.3-1~bpo13+1
+  20260521T143147Z  1.26.3-2
+  20260525T202636Z  1.26.3-2~bpo13+1
+  20260604T143258Z  1.26.4-1
+  20260607T203107Z  1.26.4-1~bpo13+1
+  20260708T022644Z  1.26.5-1
+  20260710T142757Z  1.26.5-1~bpo13+1
+  20260817T022225Z  1.26.6-1
+  20260819T142328Z  1.26.6-2
+  20260821T205206Z  1.26.7-1
+  20260826T203905Z  1.26.7-1~bpo13+1
+  20260906T023042Z  1.26.8-1
+  20260912T203535Z  1.26.8-1~bpo13+1
+  20261007T023130Z  1.26.8-2
+  20261009T022920Z  1.26.9-1
+  20261017T143910Z  1.26.9-1~bpo13+1
+  20261024T023136Z  1.26.10-1
+  20261027T143223Z  1.26.10-1~bpo13+1
+  20261111T023651Z  1.26.11-1
+  20261113T203523Z  1.26.11-1~bpo13+1
+versions : 29 ; dont backports (~bpo) : 9
+## délai unstable -> backports (version Go égale)
+  1.26.0 : unstable 2026-02-11, jamais dans backports
+  1.26.1 : unstable 2026-03-07, jamais dans backports
+  1.26.2 : unstable 2026-04-08, jamais dans backports
+  1.26~rc2 : unstable 2026-02-09, jamais dans backports
+  1.26~rc3 : unstable 2026-02-09, jamais dans backports
+  1.26.3 : unstable 2026-05-08, backports 2026-05-19, 10 j
+  1.26.4 : unstable 2026-06-04, backports 2026-06-07, 3 j
+  1.26.5 : unstable 2026-07-08, backports 2026-07-10, 2 j
+  1.26.6 : unstable 2026-08-17, jamais dans backports
+  1.26.7 : unstable 2026-08-21, backports 2026-08-26, 4 j
+  1.26.8 : unstable 2026-09-06, backports 2026-09-12, 6 j
+  1.26.9 : unstable 2026-10-09, backports 2026-10-17, 8 j
+  1.26.10 : unstable 2026-10-24, backports 2026-10-27, 3 j
+  1.26.11 : unstable 2026-11-11, backports 2026-11-13, 2 j
+## chemin du go 1.26 dans le paquet source 1.26.11-1~bpo13+1
+changelog control control.in copyright docs gbp.conf gbp.conf.in golang-X.Y-doc.dirs golang-X.Y-doc.install golang-X.Y-doc.links golang-X.Y-go.dirs golang-X.Y-go.install golang-X.Y-go.links golang-X.Y-src.install golang-X.Y-src.lintian-overrides helpers lrc.config patches rules source tests upstream watch watch.in
+## bilan : 0 KO

@@ -118,5 +118,13 @@ balayage des épinglages de l'instantané.
 
 [Résultat](resultats/sante-golang-bpo-predictions.md) : paquet actif (21 entrées en 12 mois, équipe et au moins 5
 Uploaders `@debian.org`), mais backports ne reçoit Go 1.26 que par paliers (3 versions sur au moins 12) et le
-security-tracker n'y suit pas trixie-backports. Verdict proposé : **À surveiller**, avec plan de sortie. Réponse du
+security-tracker n'y suit pas trixie-backports. *(Corrigé par l'additif suivant : le compte « 3 sur 12 » est faux.)* Verdict proposé : **À surveiller**, avec plan de sortie. Réponse du
 propriétaire attendue avant toute inscription au doc 04 et avant les correctifs de `debian/`.
+
+## Additif (note de 2026-11-26T14:10:58Z) : historique de golang-1.26, correction
+
+[Résultat](resultats/historique-golang-predictions.md) : backports a reçu **9 versions** de golang-1.26 depuis mai, toutes
+les versions mineures de Go sauf 1.26.6, en 2 à 10 jours après unstable. Le « par paliers, 3 sur au moins 12 » de
+l'additif précédent est faux. Signataires distincts : 2 sur 6 mois, 3 sur 12. `go` sous `/usr/lib/go-1.26/bin/` (lu dans
+`rules` et `.install`, nom du binaire déduit). Aucun paquet restant du verrou ne dépend de Go ; `porte.rego` ne lit pas
+l'URI de l'instantané. Verdict proposé maintenu : **À surveiller**, avec plan de sortie ; choix du propriétaire attendu.

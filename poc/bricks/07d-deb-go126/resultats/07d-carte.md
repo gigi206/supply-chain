@@ -9,3 +9,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 13:53:06 (26/11) | 13:57:21Z | étape 1 (accord, passage, note) |
 | 14:00:20 (26/11) | 14:05:00Z | sonde (accord, passage, note) |
 | 14:05:00 (26/11) | 14:06:51Z | relevé de santé de golang-1.26 (backports) |
+| 14:06:51 (26/11) | 14:10:58Z | retouche du relevé, contrôles hors ligne, historique de golang-1.26 |
