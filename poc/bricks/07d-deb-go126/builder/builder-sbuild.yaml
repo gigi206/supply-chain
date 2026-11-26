@@ -1,0 +1,124 @@
+# Brique 06, S4a (décision du propriétaire du 10/11/2026, 22:52:55 UTC) : pipeline de la plateforme qui construit l'image de build
+# sbuild-debian13 et la publie dans builds/builders/sbuild-debian13. Signée par la clé des tâches et publiée en bundle
+# (tekton/pipelines/builder-sbuild) ; ses tâches sont tirées de leurs bundles signés, épinglés par digest. Toutes ses entrées sont
+# fixées ici (instantané, sha256 de l'InRelease, liste des paquets, paquets de l'amorce, SOURCE_DATE_EPOCH, paquets inclus,
+# dépôt de sortie) : la signature de la pipeline couvre ces choix, que le créateur du PipelineRun ne peut pas changer. Le créateur
+# (s4a.sh, depuis l'hôte : ni webhook ni rattrapage, aucun commit de Forgejo en jeu) fournit le workspace sortie (PVC) et le
+# runtimeClassName de la tâche construire (taskRunSpecs). Un seul workspace, lié par sous-dossier (comme sample-app) : prefetch
+# écrit miroir/, construire le lit en lecture seule et écrit image/, publier lit image/.
+# @PREFETCH_DEB@, @CONSTRUIRE_BUILDER@, @PUBLIER@, @INSTANTANE@, @INRELEASE@, @LISTE@, @AMORCE_PAQUETS@, @SDE@, @INCLURE@,
+# @IMAGE@ : s4a.sh taches.
+#
+# Brique 07d, étapes 4 et 5 de la carte (variante écrite à sec le 26/11/2026, gabarit de la 06 inchangé) : Go amont go1.26.11
+# ajouté au chroot de sbuild. Tâche preparer-builder (tirage par digest de l'archive sous entrees/builders/go, résultat
+# GO_ARCHIVE_ARTIFACT_INPUTS lu par Chains), en parallèle de prefetch ; elle écrit go/ dans le même workspace, que construire lit
+# en lecture seule (subPath go). Référence et sha256 de l'archive fixés ici (@GO_ARCHIVE@, @GO_SHA256@), couverts par la
+# signature de la pipeline. construire attend prefetch et preparer (runAfter).
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: builder-sbuild
+spec:
+  workspaces:
+  - name: sortie
+  results:
+  - name: IMAGE_URL
+    value: $(tasks.publier.results.IMAGE_URL)
+  - name: IMAGE_DIGEST
+    value: $(tasks.publier.results.IMAGE_DIGEST)
+  tasks:
+  - name: prefetch
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PREFETCH_DEB@
+      - name: name
+        value: prefetch-deb
+      - name: kind
+        value: task
+    params:
+    - name: instantane
+      value: @INSTANTANE@
+    - name: inrelease
+      value: @INRELEASE@
+    - name: liste
+      value: |
+@LISTE@
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: preparer
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PREPARER_BUILDER@
+      - name: name
+        value: preparer-builder
+      - name: kind
+        value: task
+    params:
+    - name: go-archive
+      value: @GO_ARCHIVE@
+    - name: go-sha256
+      value: "@GO_SHA256@"
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: construire
+    runAfter: [prefetch, preparer]
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @CONSTRUIRE_BUILDER@
+      - name: name
+        value: construire-builder
+      - name: kind
+        value: task
+    params:
+    - name: instantane
+      value: @INSTANTANE@
+    - name: inrelease
+      value: @INRELEASE@
+    - name: liste
+      value: |
+@LISTE@
+    - name: amorce
+      value: @AMORCE_PAQUETS@
+    - name: sde
+      value: "@SDE@"
+    - name: inclure
+      value: @INCLURE@
+    - name: go-sha256
+      value: "@GO_SHA256@"
+    workspaces:
+    - name: entrees
+      workspace: sortie
+      subPath: miroir
+    - name: go
+      workspace: sortie
+      subPath: go
+    - name: sortie
+      workspace: sortie
+      subPath: image
+  - name: publier
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PUBLIER@
+      - name: name
+        value: publier-image
+      - name: kind
+        value: task
+    params:
+    - name: image
+      value: @IMAGE@
+    - name: digest
+      value: $(tasks.construire.results.DIGEST_CONSTRUIT)
+    workspaces:
+    - name: sortie
+      workspace: sortie
+      subPath: image

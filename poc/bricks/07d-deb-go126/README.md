@@ -337,3 +337,9 @@ Décision du propriétaire « Je valide », verbatim, sur la question « Valides
 
 Archive Go amont publiée dans Zot sur accord : `entrees/builders/go@sha256:2dfbca42…` (couche `9849f4e0…`, le sha256 de
 go.dev) ; [résultat](resultats/entree-go-predictions.md). Suite : étape 4.
+
+## Étape 4 préparée à sec (note de 2026-11-26T16:22:30Z)
+
+Écart à la carte : le tirage ne peut pas se faire dans `construire-builder` (sans réseau, témoins Zot, pas d'oras). Une
+tâche `preparer-builder` tire l'archive et la passe par le workspace `go` ; `construire-builder` revérifie le sha256 et ajoute Go
+comme le banc. Variante dans [builder/](builder/), gabarits de la 06 inchangés ; [prédictions](resultats/builder-go-predictions.md).

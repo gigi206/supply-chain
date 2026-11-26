@@ -1,0 +1,74 @@
+# Étape 4 : tâches de la variante Go amont, essais avant signature, prédictions (2026-11-26T16:22:30Z)
+
+Écrites et commitées avant tout lancement de [builder-go.sh](../builder-go.sh). Rien n'est signé, rien n'est écrit dans Zot.
+
+## Écart à la carte (lu, avant toute écriture de gabarit)
+
+La carte disait « `construire-builder` modifiée (tirage par digest…) ». Ce n'est pas possible tel quel :
+- `construire-builder` est sélectionnée par la NetworkPolicy `builder-sans-sortie` ;
+- ses propres témoins exigent que Zot (5000) soit injoignable ;
+- son image (l'amorce Debian) n'a pas oras.
+
+Forme retenue, sur avis du conseiller :
+- **nouvelle tâche `preparer-builder`** ([gabarit](../builder/preparer-builder.yaml)), sur le modèle de l'étape `entrees` de
+  `preparer-deb` : pod runc restreint (UID 65532), sans secret, image d'outils (oras) ; tirage par digest, garde
+  `sc-stockage.poc.test:5000/entrees/*@sha256:*`, un seul fichier, sha256 égal au paramètre fixé par la pipeline, résultat
+  `GO_ARCHIVE_ARTIFACT_INPUTS` ;
+- **`construire-builder`** ([gabarit 07d](../builder/construire-builder.yaml)) : même nom (sélection de `builder-sans-sortie`),
+  second workspace `go` en lecture seule, paramètre `go-sha256` revérifié avant usage ; ajout de Go par les commandes du banc
+  entre `mm chroot buildd` et le sha256 du chroot ; arbre extrait retiré avant la couche ;
+- **pipeline** ([gabarit 07d](../builder/builder-sbuild.yaml), étape 5) : `preparer` en parallèle de `prefetch`, `construire`
+  après les deux ;
+- gabarits de la 06 **inchangés** (la 06 est close, ses signatures versionnées restent comparables).
+
+Conséquence à porter au propriétaire **avec la demande de signature, pas avant** : une tâche signée de plus et une ligne de plus
+dans la liste revue de la porte ; et le sort de l'ancienne référence de `construire-builder` dans la liste (gardée ou retirée).
+
+## Lu avant prédiction
+
+- Zot, configuration versionnée (`08-trust-plane/stockage/zot.json`, commit `1dd1b59e`) : motif `**` avec `anonymousPolicy`
+  `read` ; aucun motif plus précis pour `entrees/`. Lecture anonyme de `entrees/builders/go` **attendue, jamais mesurée** (la
+  relecture de l'étape 3 passait par l'identifiant d'écriture).
+- `builds-sans-internet` (08c) n'exclut que les `prefetch-*` : `preparer-builder` garde l'accès à Zot, sans adresse publique.
+- Archive go1.26.11 : 16 715 entrées, toutes en 0/0 ; 1 667 répertoires 0755, 14 994 fichiers 0644, 54 fichiers 0755. Aucun mode
+  touché par un umask 022 : l'extraction en root (tâche) et celle sous l'UID 1000 (banc) donnent les mêmes modes ; `tar -r` force
+  le propriétaire 0 et le mtime 0.
+- tar 1.35+dfsg-3.1 dans les relevés de la racine (06) ; version dans l'amorce non relevée : imprimée par l'essai.
+- Chroot de l'image en service `749d746c` : `aec1c7a9…` (deux passages de S4a), égal à la « racine de sbuild » du banc.
+- Arbre Go extrait sur l'hôte : 232 821 816 octets. S4a : pic de `/w` 397 à 403 Mo (échantillonné), `memory.peak` 1,80 G.
+
+## Prédictions
+
+**prealables** (hôte seul) :
+- P1. Aucune variable `@…@` restante hors commentaires ; les deux gabarits rendus se lisent comme `Task` de leur nom.
+- P2. `construire-builder` 07d contre 06 : **0 ligne retirée ou modifiée** ; 33 lignes ajoutées en 6 blocs (en-tête,
+  paramètre, workspace, env, contrôle de l'archive, ajout au chroot).
+- P3. Paramètres, workspaces (`entrees=true go=true sortie=false`), variables Tekton des scripts, `GO_SHA256` lu de
+  `go-sha256`, image de `preparer-builder` = image d'outils : conformes ; `bash -n` et `sh -n` passent ; ajout avant le sha256 du
+  chroot ; options de `tar -r` identiques au banc.
+
+**essai-tirer** (cluster : deux pods runc restreints, étiquette `tekton.dev/task=preparer-builder`) :
+- T1. Pod `essai-07d-tirer` en `Succeeded`, sur sc-build, sans runtimeClassName. Risque nommé : lecture anonyme refusée par Zot
+  (alors T1 échoue, `unauthorized` attendu dans le journal).
+- T2. Résultat `GO_ARCHIVE_ARTIFACT_INPUTS` = `{"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go","digest":"sha256:2dfbca42…"}`.
+- T3. Workspace : `./go` et `./go/go1.26.11.linux-amd64.tar.gz` seulement ; sha256 `9849f4e0…` ; 66 999 944 octets.
+- T4. Témoin négatif `essai-07d-tirer-faux` (sha256 faux) : pod en `Failed`, message « archive différente du sha256 fixé par
+  la pipeline », aucun résultat.
+
+**essai-construire** (cluster : un pod Kata privilégié root, étiquette `tekton.dev/task=construire-builder`, image amorce) :
+- C1. Pod prêt sur sc-build, runtimeClassName kata ; initContainer (image `749d746c`, copie du chroot) en code 0 ; deux copies
+  depuis l'hôte à sha256 conforme.
+- C2. Archive revérifiée par le script de la tâche (66 999 944 octets, `9849f4e0…`).
+- C3. Chroot sans Go : `aec1c7a9…`.
+- C4. **Chroot avec Go : `6e91a3c7…`, 696 913 920 octets** (égal au banc). Risque nommé : un tar de l'amorce différent de celui du
+  builder ; l'écart serait alors consigné, et la racine prédite de l'étape 5 serait la valeur mesurée ici.
+- C5. `go version go1.26.11 linux/amd64` ; `tar (GNU tar) 1.35`.
+- C6. Arbre Go retiré ; `/w` ne contient plus que `couche-chroot.tar`.
+- C7. Couche du chroot : valeur **nouvelle**, relevée ; elle donne la configuration et le manifeste **prédits pour l'étape 5**
+  (couche racine `999a0ae4…` inchangée).
+- C8. Pic de `/w` sous 4 096 Mo ; `memory.peak` sous 6 Gio (environ 1,5 G attendus : chroot 697 Mo, plus la couche, 697 Mo).
+
+Non couvert par ces essais : mmdebstrap (inchangé depuis la 06, miroir absent de l'hôte) ; lecture seule des workspaces ;
+résolution des bundles et provenance de Chains (étape 5).
+
+Accords : `prealables` est hôte seul. `essai-tirer` et `essai-construire` créent trois pods dans le cluster : accord demandé.

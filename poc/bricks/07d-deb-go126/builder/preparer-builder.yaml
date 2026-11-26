@@ -1,0 +1,75 @@
+# Brique 07d, étape 4 de la carte (écrite à sec le 26/11/2026) : tirage de l'archive Go amont pour la pipeline builder-sbuild.
+# construire-builder n'a aucune sortie réseau (NetworkPolicy builder-sans-sortie, témoins Zot et Forgejo) : l'archive lui arrive
+# par le workspace, comme le miroir de prefetch-deb. Sur le modèle de l'étape entrees de preparer-deb (06, S4d1) :
+#   - pod runc restreint (UID 65532), sans secret ; seule sortie : Zot, par builds-sans-internet de la 08c (adresses publiques
+#     refusées), lecture anonyme (motif ** de la configuration de Zot) ;
+#   - archive tirée par digest (oras vérifie le manifeste puis la couche), référence fixée par la pipeline signée ; garde
+#     sc-stockage.poc.test:5000/entrees/*@sha256:* ;
+#   - un seul fichier attendu (go*.linux-amd64.tar.gz), sha256 égal au paramètre go-sha256 fixé par la pipeline (sha256 publié
+#     par go.dev, 07c ; signature .asc vérifiée sur l'hôte, 07d) ;
+#   - entrée déclarée à Chains (GO_ARCHIVE_ARTIFACT_INPUTS, digest du manifeste), qui l'inscrit dans resolvedDependencies.
+# Écrit go/ à la racine du workspace (refusé s'il existe), lu par construire-builder par subPath go, en lecture seule.
+# @OUTILS@ (oras) : script de la 07d. Signée une fois, versionnée (preparer-builder.signee.yaml), digest dans la liste revue.
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: preparer-builder
+spec:
+  params:
+  - name: go-archive
+    type: string
+  - name: go-sha256
+    type: string
+  workspaces:
+  - name: sortie
+  results:
+  - name: GO_ARCHIVE_ARTIFACT_INPUTS
+    type: object
+    properties:
+      uri:
+        type: string
+      digest:
+        type: string
+  volumes:
+  - name: ca-poc
+    configMap:
+      name: ca-poc
+  - name: tmp
+    emptyDir: {}
+  stepTemplate:
+    securityContext:
+      runAsUser: 65532
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+    volumeMounts:
+    - name: ca-poc
+      mountPath: /etc/ca-poc
+      readOnly: true
+    - name: tmp
+      mountPath: /tmp
+  steps:
+  - name: tirer
+    image: @OUTILS@
+    env:
+    - name: GO_ARCHIVE
+      value: $(params.go-archive)
+    - name: GO_SHA256
+      value: $(params.go-sha256)
+    script: |
+      #!/busybox/sh
+      set -eu
+      case $GO_ARCHIVE in sc-stockage.poc.test:5000/entrees/*@sha256:*) ;; *) echo "référence hors de entrees/ de Zot ou sans digest : $GO_ARCHIVE" >&2; exit 1 ;; esac
+      case $GO_SHA256 in *[!0-9a-f]*|"") echo "sha256 de l'archive Go invalide" >&2; exit 1 ;; esac
+      [ ${#GO_SHA256} = 64 ] || { echo "sha256 de l'archive Go invalide" >&2; exit 1; }
+      export HOME=/tmp
+      g=$(workspaces.sortie.path)/go
+      [ ! -e "$g" ] || { echo "workspace déjà rempli : $g" >&2; exit 1; }
+      oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$g" "$GO_ARCHIVE" > /dev/null
+      [ "$(find "$g" -mindepth 1 | wc -l)" = 1 ] || { echo "artefact : un seul fichier attendu, $(find "$g" -mindepth 1 | wc -l) objets" >&2; exit 1; }
+      f=$(find "$g" -mindepth 1 -maxdepth 1 -type f -name 'go*.linux-amd64.tar.gz')
+      [ -n "$f" ] && [ ! -L "$f" ] || { echo "artefact : archive go*.linux-amd64.tar.gz absente" >&2; exit 1; }
+      [ "$(sha256sum < "$f" | cut -c1-64)" = "$GO_SHA256" ] || { echo "archive différente du sha256 fixé par la pipeline" >&2; exit 1; }
+      echo "archive Go tirée par digest : ${f##*/}, $(wc -c < "$f") octets, sha256 $GO_SHA256 (fixé par la pipeline) ; manifeste ${GO_ARCHIVE#*@}"
+      printf '{"uri":"oci://%s","digest":"%s"}' "${GO_ARCHIVE%@*}" "${GO_ARCHIVE#*@}" > $(results.GO_ARCHIVE_ARTIFACT_INPUTS.path)
