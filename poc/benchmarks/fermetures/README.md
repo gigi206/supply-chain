@@ -873,3 +873,65 @@ Ce qui reste à mesurer :
 **Ce que demande chaque voie :**
 - **A. `fermer.py` adopte l'arborescence de Hermeto pour ce que le service consomme** (Go sous `deps/gomod/pkg/mod/cache/download`, npm à plat). Aucun consommateur ne change. Prix : un dégel de `fermer.py`, les bancs qui lisent `deps/go` ou `deps/npm/<nom>/-/` (`sample_app.py`, `hors_reseau.py`…) rebranchés avant le gel, prédictions, puis un repassage complet (environ 100 min, comme le repassage 4). Ce dégel peut porter aussi `/usr/bin/git`, absent de l'image. Le nom racine du SBOM se règle dans la tâche.
 - **B. Les consommateurs changent de chemin.** Les tâches signées de 05, 06 et 08 sont touchées, avec leurs empreintes épinglées (Dockerfile `d56985c1`), ainsi que 04, 10 et 13a. Tout cela est sous `poc/bricks/**`, terrain de l'autre session.
+
+## Correction 15 (arborescence de Hermeto pour ce que le service consomme, git nommé) : prédictions avant passage (26/11/2026, 15:56:06 UTC)
+
+**Décision du propriétaire (26/11)** : « A : celle de Hermeto ». `fermer.py` adopte l'arborescence de Hermeto pour ce que le service consomme, Go et npm ; aucun consommateur du service ne change. Code de départ : `304aea5b`. Base de comparaison : le relevé `apres-c14`, pris à la fin du repassage 4.
+
+**15. Arborescence de Hermeto 0.64.0**, lue dans son code (`npm/resolver.py`, `npm/utils.py`) et mesurée côté consommateurs (T6, T7) :
+- **Go** : `deps/gomod/pkg/mod/cache/download/<module échappé>/@v/<version>.zip` et `.mod`, au lieu de `deps/go/…`. Ni `.info`, ni `.ziphash`, ni `list`, ni `.lock` : T6 et T7 ont montré qu'aucun des deux consommateurs n'en a besoin.
+- **npm** : les archives du registre lues dans un `package-lock`, sur les deux hôtes que Hermeto classe « registry » (`registry.npmjs.org`, `registry.yarnpkg.com`, pas `npm.jsr.io`), deviennent `deps/npm/<nom>-<version>.tgz`, avec le `@` de tête ôté et `/` changé en `-`. La règle, lue dans le code de Hermeto, a été observée à l'essai à sec sur deux vrais projets, paquets à portée compris (voir plus bas).
+- **Inchangé** : yarn 1, yarn 2+, pnpm, JSR, adresses https et dépendances git gardent leur arborescence. Hermeto les range autrement ou ne les a pas, et aucun consommateur du service ne les lit.
+- **Collision** : deux archives différentes pour un même nom à plat sont toutes refusées, avant tout téléchargement, avec une raison triée qui ne dépend pas de l'ordre (« nom à plat de Hermeto partagé : … »). Relevé à sec sur le cache : 0 collision sur 5 167 noms à plat, tous verrous confondus.
+- Le nom npm passe le même contrôle qu'avant la mise à plat : un nom `..` reste refusé.
+
+**git nommé** (porté par ce dégel, comme l'annonçait la description de A dans la section précédente) : `fermer.py` lance `FERMER_GIT` (chemin absolu) ou, à défaut, `/usr/bin/git`, jamais une recherche dans le `PATH`. Un chemin relatif ou absent donne un refus, et non plus un plantage. Les aides des essais lancent le même git.
+
+**SBOM** : `bom.json` ne porte aucun chemin de fichier, il ne change pas.
+
+**Bancs rebranchés avant le gel** :
+- le serveur npm de `hors_reseau.py`, `sample_app.py` et `hors_reseau_git.py` sert par une table adresse → archive lue dans `fermeture.json`, et ne suppose plus que l'arborescence recopie les adresses du registre ;
+- `GOPROXY` suit le nouveau chemin, et les motifs d'altération de `hors_reseau.py` aussi ;
+- `empreintes.py --comparer` compare aussi `deps/` par contenu, chemins ignorés ;
+- `comparer_fermetures.py`, neuf, compare `fermeture.json` d'avant et d'après en ignorant les chemins, et classe les chemins changés.
+
+**Essais** : 61 dans `essai_fermer` (5 neufs : `test_binaire_git`, et `Arborescence` pour Go, npm, yarn inchangé et collision). Vus rouges sur `304aea5b` : 3 échecs, et 9 erreurs, faute de `F.GIT`. Verts sur le brouillon, avec le Python 3.13.12 du dépôt. Un essai ancien a servi : la mise à plat rendait anodin le nom hostile `..`, d'où le contrôle gardé. Mutations : 177 refus sur 177, dont 3 neufs.
+
+**Essai à sec du brouillon** (empreinte `2c396824`, 26/11 de 15:27:19 à 15:41:03 UTC). Les bancs du brouillon ont tourné avec un **cache fantôme** : `syft_source.CACHE` était fixé avant leur import, et seules les sources des sept projets touchés y avaient été recopiées. Le cache des bancs n'a été que lu. Journaux archivés : `essai-sec-c15-*`.
+- **Vrais projets** (`reel.py`, Hermeto relancé) : npm et pnpm 4 cas, 2 080 fichiers retrouvés ; Go et cargo 4 cas, 10 950 ; yarn 661 identiques. 0 KO, 0 absent.
+- **Arborescence observée face à Hermeto** : pour `npm-setup-node` et `npm-cache`, nos `deps/npm` et les siens sont identiques, chemins et octets, 474 sur 474 et 584 sur 584, dont 22 paquets à portée. Pour Go, chaque chemin commun a les mêmes octets (59 pour `go-oras`, 76 pour `go-yq`). Nos fichiers en plus sont des modules de `go.sum` que Hermeto ne télécharge pas, comme avant. Hermeto a en plus `.info`, `.ziphash`, `list`, `.lock` et les tuiles sumdb. Il range pnpm sous `deps/pnpm/npm/` à plat ; c'est hors de la décision, et rien ne change pour pnpm.
+- **Hors réseau, sample-app, dépôts git** : verdicts identiques au repassage 4. Ne diffèrent que des messages déjà variables (paquet cité par `pnpm-ni`, ordre de compilation), les chemins du cache fantôme et le nouveau chemin Go dans le message de sample-app. La taille déballée du banc git augmente de 9 octets par dépôt : c'est l'écart de longueur entre `brouillon-c15-cache` et `fermetures`, que le réglage git écrit en chemin absolu.
+- **Faux départ** : le premier lancement de sample-app a échoué, parce que le banc calcule ses sources depuis son propre emplacement, et cet emplacement ne tient pas depuis un brouillon placé dans `~/.cache`. Relancé avec ce seul chemin fixé : 9 sur 9, binaire `99ddc97c`.
+- **Contrôles** :
+  - `comparer_fermetures` (cache des bancs face au cache fantôme) : 8 fermetures égales hors chemins avec chemins changés, Go 167 et npm à plat 1 069 ; 6 égales avec les mêmes chemins (pnpm, yarn, `npm-positif`, cargo) ;
+  - `bom.json` égal à l'octet pour les 14 fermetures refaites ;
+  - le marqueur interne de mise à plat ne paraît dans aucune sortie ;
+  - `empreintes --comparer` a été essayé sur `apres-c12` face à `apres-c14` : le détail par contenu rend 66 « deps par contenu égal ».
+- **Deux défauts du rebranchement, trouvés en relisant ce premier tour**, puis corrigés dans le brouillon :
+  - `comparer_fermetures` rendait 14 dossiers « sans avant ». C'étaient de **fausses fermetures** : pour servir sa table au serveur npm, le banc recopiait `fermeture.json` à côté des `deps/` altérés (9 dossiers `altere` du banc hors réseau, 5 `alt-*` de sample-app). Les contrôles comptent tout dossier qui porte un `fermeture.json` ; au repassage, ils en auraient vu 15 de trop. Désormais, la table d'une copie altérée est lue dans la fermeture d'origine, et aucun `fermeture.json` n'est recopié.
+  - `conteneurs.py` fabrique le mandataire des bancs d'images en remplaçant une ligne du serveur du banc git. Ma première version faisait disparaître cette ligne et changeait la forme de la carte : le remplacement aurait été sans effet, sans erreur, et le mandataire des images aurait cessé de fonctionner. Désormais, le serveur du banc git garde cette ligne mot pour mot, ainsi que la carte plate des images ; la table du registre passe sous une clé à part, absente pour les images. `conteneurs.py` n'est pas modifié.
+- **Second tour** (15:46:30 à 15:55:23 UTC, même cache fantôme). Il a repris le hors réseau npm, Go et yarn, sample-app et, cette fois, le banc git **entier**, avec ses cinq sous-étapes :
+  - mêmes verdicts qu'au premier tour ;
+  - les cinq sous-étapes git sont identiques ligne à ligne au repassage 4 ; dans le banc principal, ne diffèrent que les chemins du cache fantôme (9 octets par dépôt, chemin cité par cargo) ;
+  - aucun `fermeture.json` sans `bom.json` ;
+  - `comparer_fermetures` : 8 fermetures aux chemins changés (Go 167, npm à plat 1 069), 10 aux mêmes chemins, 0 sans avant ;
+  - `sbom_complet` sur le cache fantôme : 18 fermetures, 0 KO.
+
+**Repassage** : le même script de bout en bout (`repassage-5`, journaux neufs), avec `mettre_de_cote.py c15` au départ.
+
+| Prédiction | Énoncé |
+|---|---|
+| A1 | Essais : `essai_fermer` 61 OK, `essai_lecteurs` 13 OK ; mutations 177 sur 177 |
+| A2 | `empreintes` (`apres-c14` face à `apres-c15`) : 66 et 66, **58 égales à l'octet** (57 si Signal change de route, voir la réserve), 8 différentes (9 dans ce cas), 0 absente. Les 8 : `reel/npm-setup-node`, `reel/npm-cache`, `reel/git/npm-chalk`, `reel/git/npm-fecha`, `reel/go-oras`, `reel/go-yq`, `sample-app/fermeture`, `sample-app/fermeture-2`. Pour elles, `bom.json` égal et `deps/` égal par contenu ; seuls les chemins de `deps/` et `fermeture.json` changent. `--reecrites` : 66 sur 66. Réserve : Signal peut changer d'une adresse dans `fermeture.json` si Maven Central limite encore ses clients (constat de H4) |
+| A3 | `comparer_fermetures` : toutes égales hors chemins (Signal excepté si la route change, voir A2) ; chemins changés : **Go 167** (74 `go-oras`, 89 `go-yq`, 2 et 2 sample-app), **npm à plat 1069** (584 `npm-cache`, 474 `npm-setup-node`, 7 `npm-chalk`, 2 `npm-fecha`, 1 et 1 sample-app), autre 0 |
+| A4 | `comparer_boms` : 0 fermeture aux fermés différents ; 16 avec refus aux fermés égaux, 50 sans refus aux composants égaux (Signal, complète depuis la 14, passe chez les sans refus) |
+| A5 | Fermetures yarn et pnpm inchangées à l'octet : `reel/pnpm-ni`, `reel/pnpm-defu`, `reel/yarn-traefik`, `reel/img/pnpm-ni`, `reel/img/yarn1-loader-utils`, `reel/img/yarn1-webpack` |
+| A6 | Vrais projets (`reel`) : même bilan qu'au repassage 4 (12 cas, 0 KO, 3295 identiques, 25 192 fichiers retrouvés, 0 absent, 2955 empreintes que Hermeto n'a pas) ; `valider` 14 SBOM, 0 non conforme |
+| A7 | Hors réseau : même bilan (9 construits, 9 altérés refusés, 2 KO, les mêmes qu'au repassage 4). Pour les archives npm à portée, seul le nom de l'archive altérée peut changer dans le journal (`types-…` au lieu de `…`) ; `sample-app` 9 sur 9 ; dépôts git (`hors_reseau_git` et ses cinq sous-étapes) : mêmes verdicts ligne à ligne qu'au repassage 4, hormis ce qui variait déjà |
+| A8 | Ailleurs, mêmes bilans qu'au repassage 4 : corpus, inédits, partie B, comparateur (16 028 essais, 0 KO), YAML (0 accepté à tort), complément, commandes lancées, partie B fermée (13 cas, 3542 fichiers, 65 refus), Ruby, CMake, vendor/, pip par git, conan, images ; corpus sous strace : `python3` seul, 0 connexion |
+| A9 | `sbom_complet` : 66 fermetures, 0 KO, 1110 refus portés, 47 « complètes » ; `valider` sur les SBOM à refus : 22 SBOM, 6490 composants, 0 non conforme |
+
+**Réserves écrites d'avance** :
+- La collision est jugée sur (nom, version, adresse, empreintes) : une même archive déclarée sous deux registres serait refusée, plutôt que de laisser l'ordre des téléchargements choisir l'adresse notée dans `fermeture.json`.
+- Les autres fichiers de Hermeto (`.info`, `.ziphash`, `list`, `.lock` pour Go ; `.build-config.json`) ne sont pas produits. Aucun consommateur du service ne les lit.
+- Après ce repassage, la tâche `fermer-gomod` doit être reprise : empreinte épinglée, nom racine du SBOM, `FERMER_GIT`. Ses passages dans l'image, avec la demande de `s4b` (Go et npm) et l'étape `assemblage` de deb rejouée entière, viendront ensuite, avec leurs propres prédictions.
