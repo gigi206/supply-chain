@@ -82,3 +82,14 @@ rapatriés dans le cache. Analyse (`deb-go-analyse.log`) : **A1 à A7 tenues, 0 
 Phases lues dans le `.build` : mise en place du chroot et copie des 158 paquets de 20:40:22Z à 20:48:53Z, installation des
 dépendances jusqu'à 20:52:09Z, build proprement dit 70 s (`Build-Time`). Aucun autre pod démarré sur `sc-build` après 20:30Z
 (lecture du cluster). Cause non lue ; à surveiller au PipelineRun (délai de Tekton non approché).
+
+## Additif du 2026-11-26T20:58:23Z : prédictions de lintian (étape `lintian`, hôte seul), avant son lancement
+
+lintian 2.122.0 de la racine de la 06, `-I --show-overrides`, sur le `.dsc` et le deb rapatriés de l'essai (contrôlés par leur
+sha256 avant). Base : `lintian-go.log` du banc (deb go-1 : `E: statically-linked-binary` et `W: no-manual-page` ; source G :
+deux `I:`).
+- **L1.** deb : code 0 ; exactement deux lignes, `O: sample-app: statically-linked-binary [usr/bin/sample-app]` (l'erreur du banc,
+  maintenant dérogée) et `W: sample-app: no-manual-page [usr/bin/sample-app]` (comme le deb en service).
+- **L2.** source : code 0 ; exactement `I: … debian-rules-parses-dpkg-parsechangelog [debian/rules:12]` et
+  `I: … debian-watch-file-is-missing`, comme la source G du banc.
+- **Risque.** Une étiquette sur la dérogation elle-même (par exemple un motif mal formé) donnerait une ligne de plus : écart compté.

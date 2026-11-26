@@ -17,6 +17,8 @@
 #               construction suffixé comme celui de l'étape ; pod supprimé
 #   analyse     hôte seul : valeurs du journal de l'essai, deb extrait de image.tar, binaire, .buildinfo, contenu du deb,
 #               comparés aux prédictions (écarts comptés, KO à la fin) ; digest attendu de l'artefact écrit pour la suite
+#   lintian     hôte seul, hors réseau : lintian 2.122.0 de la racine de la 06 (comme lintian-go.sh) sur le paquet source et le
+#               deb rapatriés de l'essai, avec --show-overrides
 # Prédictions : resultats/deb-go-predictions.md, commitées avant tout lancement.
 # Usage (racine du dépôt) : [ACCORD='…'] DISTRO=rke2 mise exec -- bash poc/bricks/07d-deb-go126/deb-go.sh <étape>   (journal : resultats/deb-go-<étape>.log)
 set -euo pipefail
@@ -263,11 +265,45 @@ PY
   [ "$ECARTS" = 0 ]
 }
 
+etape_lintian() { # lintian 2.122.0 de la racine de la 06 (comme lintian-go.sh), sur le paquet source et le deb rapatriés de l'essai
+  local x=$T/essai X=$T/lintian C=$HOME/.cache/supply-chain-poc/06/lintian/chroot r f
+  local NS=(/usr/bin/unshare --map-auto --map-root-user --mount --pid --fork --net)
+  dans() {
+    "${NS[@]}" --mount-proc="$C/proc" /bin/sh -c 'c=$1; shift; /usr/bin/mount --rbind /dev "$c/dev" && exec /usr/bin/chroot "$c" \
+      /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive "$@"' sh "$C" "$@" < /dev/null
+  }
+  [ -s "$x/w.tar" ] && [ -s "$T/digest-attendu" ] || { echo "KO   lancer d'abord essai et analyse" >&2; exit 1; }
+  find ~/.cache/supply-chain-poc/07d/deb-go/lintian -delete 2> /dev/null || true
+  [ ! -e ~/.cache/supply-chain-poc/06/lintian/chroot/tmp/07d-deb ] || "${NS[@]}" find ~/.cache/supply-chain-poc/06/lintian/chroot/tmp/07d-deb -delete
+  mkdir -p "$X"; tar -xf "$x/w.tar" -C "$X"
+  attendu "L0 deb rapatrié égal au deb de la couche" "$(sha "$X/sortie/sample-app_1.0.0-3_amd64.deb")" 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+  attendu "L0 .dsc rapatrié égal au journal" "$(sha "$X/src/sample-app_1.0.0-3.dsc")" 793d29fdf0c1a7e2db52949c1010cd178d66ee917abd14daf645d9251d012bee
+  echo "lintian dans la racine : $(dans dpkg-query -W -f '${Version}' lintian)"
+  "${NS[@]}" /bin/sh -c "mkdir -p '$C/tmp/07d-deb' && cp '$X'/src/* '$X'/sortie/sample-app_1.0.0-3_amd64.deb '$C/tmp/07d-deb/'"
+  for f in "source /tmp/07d-deb/sample-app_1.0.0-3.dsc" "deb /tmp/07d-deb/sample-app_1.0.0-3_amd64.deb"; do
+    set -- $f
+    r=0; dans lintian -I --show-overrides "$2" > "$X/$1.out" 2> "$X/$1.err" || r=$?
+    echo "## lintian -I --show-overrides $1 : code $r"
+    sed 's/^/  /' "$X/$1.out"; sed 's/^/  err : /' "$X/$1.err" | head -5
+    echo "$r" > "$X/$1.code"
+  done
+  "${NS[@]}" find ~/.cache/supply-chain-poc/06/lintian/chroot/tmp/07d-deb -delete
+  attendu "L0 copies retirées de la racine" "$(test -e "$C/tmp/07d-deb" && echo non || echo oui)" oui
+  mesure "L1 deb : code de lintian" "$(cat "$X/deb.code")" 0
+  mesure "L1 deb : étiquettes" "$(sort "$X/deb.out" | paste -sd'|')" \
+    "O: sample-app: statically-linked-binary [usr/bin/sample-app]|W: sample-app: no-manual-page [usr/bin/sample-app]"
+  mesure "L2 source : code de lintian" "$(cat "$X/source.code")" 0
+  mesure "L2 source : étiquettes" "$(sort "$X/source.out" | paste -sd'|')" \
+    "I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]|I: sample-app source: debian-watch-file-is-missing"
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
 for e in "$@"; do
   j=$R/deb-go-$e.log; k=2; SUF=
   while [ -e "$j" ]; do j=$R/deb-go-$e-$k.log; SUF=-$k; k=$((k + 1)); done
   case $e in
-    prealables|admission|essai|analyse) { echo "# deb-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+    prealables|admission|essai|analyse|lintian) { echo "# deb-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;
