@@ -1,0 +1,11 @@
+# construction-go.sh signer_tache, 2026-11-26T21:16:07Z, 6ad5acba, journal construction-go-signer_tache.log
+accord du propriétaire, recopié : « J'autorise »
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+signée une fois à 21:16:07
+OK   T1 signature vérifiée : acceptée
+OK   T2 contenu signé = rendu : égal
+OK   T3 : la copie altérée diffère : oui
+OK   T3 : négatif, copie altérée : refusée
+OK   T4 deux poussées dans le Zot jetable, même digest : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+signature versionnée : poc/bricks/07d-deb-go126/deb/construire-deb.signee.yaml, sha256 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+BUNDLE PRÉDIT : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb

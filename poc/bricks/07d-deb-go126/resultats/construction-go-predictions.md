@@ -50,3 +50,9 @@ valeurs changées (fermeture `e47f8719`, packaging `b11c99a9`, `construire-deb`)
 `b11c99a9` et `e47f8719` tirés par digest, et comparer l'arbre aux entrées de l'essai (chercher une constante dans
 `preparer-deb.yaml`) ; lire l'effet d'un digest neuf sans VSA ni scan sur les alertes et les KPI ; écrire `e47f8719` et les bundles
 publiés en constantes du script ; comparaison sur le verrou de la variante ; dry-run serveur du PipelineRun.
+
+## Additif du 2026-11-26T21:16:19Z : signer_tache
+
+T1 à T4 tenues (`construction-go-signer_tache.log`, accord « J'autorise ») : `construire-deb` 07d signée une fois à 21:16:07Z,
+contenu signé égal au rendu, copie altérée (image) refusée ; signature versionnée `deb/construire-deb.signee.yaml` (`73ca03a5…`).
+**BUNDLE PRÉDIT : `tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb`.**
