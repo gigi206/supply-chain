@@ -10,6 +10,8 @@
 # S1 et S2 lus par la clé d'écriture (403) ; NAR recompressés en xz par Nix (URI sans compression=) et
 # donc absents de S4 ; S7 réécrit à partir du narinfo du mini-cache local, ancienne version lue sans le
 # droit GetObjectVersion et comparée au mauvais fichier ; S8 servi par le cache disque des narinfo de Nix.
+# Passage 2 : les deux chemins d'origine portent CA: (auto-vérifiants), S8 ne testait pas les signatures. D'où le
+# troisième chemin, adressé par ses entrées (kaem-unwrapped), cible de S7, et le témoin négatif S8n (clé d'Hydra seule).
 #
 # Entrées (variables d'environnement) :
 #   S3_ENDPOINT   ex. https://s3.example.net     S3_REGION   ex. us-east-1
@@ -20,7 +22,9 @@
 #   S3_CLES_ADMIN facultatif, même format : clé de l'administrateur de la cible, pour LIRE la
 #                 configuration (S1, S2) et l'ancienne version (S7). Sans elle, ces lectures se font
 #                 avec la clé d'écriture (403 attendu si elle n'a pas ces droits). Aucune écriture.
-# Données : mini-cache de deux chemins publics (hex0-seed, linux-6.18.7.tar.xz), rien du projet.
+# Données : mini-cache de trois chemins publics, rien du projet : hex0-seed et linux-6.18.7.tar.xz (CA:, le second
+# au-dessus du seuil multipart), kaem-unwrapped-1.9.1 (stage0-posix, adressé par ses entrées, sans CA: : seul
+# chemin dont la substitution dépend de la signature).
 # Usage : poc/benchmarks/nix/b9-conformite-s3.sh > poc/benchmarks/nix/resultats/<banc>-conformite-<cible>.log 2>&1
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
@@ -38,7 +42,8 @@ SEC="$HOME/.cache/supply-chain-poc/nix-cache/secrets/cle-cache.sec"
 PUB=$(cat cache/cle-publique.txt)
 W="$HOME/.cache/supply-chain-poc/s3-conformite"
 [ -d "$W/racine" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine"
-rm -rf --one-file-system -- "$HOME/.cache/supply-chain-poc/s3-conformite"; mkdir -p "$W/xdg"
+[ -d "$W/racine-n" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine-n"
+rm -rf --one-file-system -- "$HOME/.cache/supply-chain-poc/s3-conformite"; mkdir -p "$W/xdg" "$W/xdg-n"
 HOTE=${S3_ENDPOINT#*://}
 SCHEME=${S3_ENDPOINT%%://*}
 if [ "$S3_STYLE" = virtual ]; then BASE="$SCHEME://$S3_BUCKET.$HOTE"; else BASE="$S3_ENDPOINT/$S3_BUCKET"; fi
@@ -63,9 +68,11 @@ s3a GET '?versioning' > "$W/s2.xml"; echo "S2 GET ?versioning : HTTP $(code < "$
 # S3 : mini-cache signé de deux chemins publics, envoyé par nix copy.
 P1=$(nix path-info --store "$B7" --all | grep -E -- '-hex0-seed$' | tail -1)
 P2=$(nix path-info --store "$B7" --all | grep -E -- '-linux-6\.18\.7\.tar\.xz$' | tail -1)
-nix copy --from "$B7" --to "file://$W/mini?compression=zstd&secret-key=$SEC" --no-recursive "$P1" "$P2"
+P3=$(nix path-info --store "$B7" --all | grep -E -- '-kaem-unwrapped-1\.9\.1$' | tail -1)
+HYDRA=cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=
+nix copy --from "$B7" --to "file://$W/mini?compression=zstd&secret-key=$SEC" --no-recursive "$P1" "$P2" "$P3"
 t0=$(date +%s)
-if nix copy --from "file://$W/mini" --to "$URI" "$P1" "$P2" 2> "$W/s3.err"; then echo "S3 nix copy (clé d'écriture) : RÉUSSI en $(( $(date +%s) - t0 )) s"
+if nix copy --from "file://$W/mini" --to "$URI" "$P1" "$P2" "$P3" 2> "$W/s3.err"; then echo "S3 nix copy (clé d'écriture) : RÉUSSI en $(( $(date +%s) - t0 )) s"
 else echo "S3 nix copy : ÉCHEC : $(grep -m1 -i error "$W/s3.err" | cut -c1-200)"; fi
 
 # S4 : verrou appliqué par défaut, sans en-tête à l'envoi ; toutes les clés listées dans le bucket.
@@ -76,7 +83,8 @@ for f in $(grep -o -E '<Key>[^<]*' "$W/liste.xml" | sed 's/<Key>//'); do
 done
 
 # S5 : suppressions refusées pour la clé d'écriture.
-N=$(cd "$W/mini" && ls *.narinfo | head -1)
+N=$(basename "$P3" | cut -d- -f1).narinfo   # kaem-unwrapped : sans CA:, la signature compte
+echo "S5 à S7 sur $N ($(basename "$P3")) ; $(grep -c "^CA:" "$W/mini/$N") ligne CA:"
 V=$(s3 HEAD "$N" -I | tr -d '\r' | sed -n 's/^x-amz-version-id: //Ip')
 echo "S5 DELETE avec versionId : HTTP $(s3 DELETE "$N?versionId=$V" | code) (attendu 403)"
 echo "S5 DELETE sans version : HTTP $(s3 DELETE "$N" | code) (attendu 403 ; 204 = marqueur posé, échec de l'IAM)"
@@ -99,8 +107,14 @@ s3 GET "$N" -o "$W/apres.narinfo" > /dev/null; cmp -s "$W/apres.narinfo" "$W/n7.
 # S8 : substitution dans un store vierge, notre clé seule, puis vérification sur le S3.
 # XDG_CACHE_HOME vide : Nix ne doit pas servir les narinfo depuis son cache disque (passage 1 de B10).
 R="$W/racine"
-if XDG_CACHE_HOME="$W/xdg" nix copy --from "$URI" --to "local?root=$R" --option trusted-public-keys "$PUB" --option require-sigs true "$P1" "$P2" 2> "$W/s8.err"; then
+if XDG_CACHE_HOME="$W/xdg" nix copy --from "$URI" --to "local?root=$R" --option trusted-public-keys "$PUB" --option require-sigs true "$P1" "$P2" "$P3" 2> "$W/s8.err"; then
   echo "S8 substitution depuis le S3 : RÉUSSIE"; else echo "S8 substitution : ÉCHEC : $(grep -m1 -i error "$W/s8.err" | cut -c1-200)"; fi
-XDG_CACHE_HOME="$W/xdg" nix store verify --store "$URI" --trusted-public-keys "$PUB" "$P1" "$P2" 2> "$W/s8v.err" && echo "S8 nix store verify : OK" || echo "S8 nix store verify : ÉCHEC : $(head -c 300 "$W/s8v.err")"
+XDG_CACHE_HOME="$W/xdg" nix store verify --store "$URI" --trusted-public-keys "$PUB" "$P1" "$P2" "$P3" 2> "$W/s8v.err" && echo "S8 nix store verify : OK" || echo "S8 nix store verify : ÉCHEC : $(head -c 300 "$W/s8v.err")"
+# S8n : témoin négatif, store vierge et cache disque distincts, clé d'Hydra seule.
+for p in "$P3" "$P1"; do
+  if XDG_CACHE_HOME="$W/xdg-n" nix copy --from "$URI" --to "local?root=$W/racine-n" --option trusted-public-keys "$HYDRA" --option require-sigs true "$p" 2> "$W/s8n.err"; then
+    echo "S8n $(basename "$p"), clé d'Hydra seule : ACCEPTÉE"; else echo "S8n $(basename "$p"), clé d'Hydra seule : REFUSÉE : $(grep -m1 -i -E "error|signature" "$W/s8n.err" | cut -c1-200)"; fi
+done
+[ -d "$W/racine-n" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine-n"
 [ -d "$R" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine"
 echo "fin : $(date -u +%FT%TZ)"

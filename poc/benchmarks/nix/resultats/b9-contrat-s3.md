@@ -6,14 +6,16 @@
 
 ## 1. Contrôles par l'API (testables sur toute cible)
 
-Le script : [`b9-conformite-s3.sh`](../b9-conformite-s3.sh). Il a été joué contre versitygw en local au banc B10 ([`b10.md`](b10.md)). Le premier passage a corrigé cinq défauts du script ; le second est conforme de S1 à S9.
+Le script : [`b9-conformite-s3.sh`](../b9-conformite-s3.sh). Il a été joué contre versitygw en local au banc B10 ([`b10.md`](b10.md)). Le premier passage a corrigé cinq défauts du script. Le deuxième a montré que S8 ne testait pas les signatures, car les deux chemins d'origine portent `CA:`. Le troisième est conforme partout.
 
 **Clés demandées à chaque cible :**
 - une clé d'écriture (§ 3) ;
 - une clé d'administration en **lecture**, pour S1, S2 et la relecture de l'ancienne version en S7 (la clé d'écriture n'a pas `GetObjectVersion`) ;
 - l'administrateur de la cible pour V1 à V3 et D0/D1 (B10). Sur un cloud, c'est le propriétaire qui les joue.
 
-- **Données d'essai** : un mini-cache signé `poc-nix-cache-1` de deux chemins **publics**, `hex0-seed` (229 octets) et `linux-6.18.7.tar.xz` (154 330 992 octets compressés, au-dessus du seuil multipart de 100 MiB). Rien du projet ne sort.
+- **Données d'essai** : un mini-cache signé `poc-nix-cache-1` de trois chemins **publics**. Rien du projet ne sort.
+  - `hex0-seed` (229 octets) et `linux-6.18.7.tar.xz` (154 330 992 octets compressés, au-dessus du seuil multipart de 100 MiB) sont à hash fixe : leurs narinfo portent `CA:`, et Nix les accepte sans signature de confiance.
+  - `kaem-unwrapped-1.9.1` (114 520 octets) est adressé par ses entrées, sans `CA:` : c'est le seul dont la substitution dépend de la signature. S5 à S7 portent sur lui (ajout B10).
 - **Envoi** : par `nix copy` lui-même (Nix 2.34.9 de l'hôte, qui gère le store S3 avec l'authentification AWS, en style path pour un endpoint personnalisé : relevé de 22:16:10Z).
 - **Contrôles du verrou** : par `curl --aws-sigv4`, que le curl 8.23.0 de l'hôte accepte.
 
@@ -28,6 +30,8 @@ Le script : [`b9-conformite-s3.sh`](../b9-conformite-s3.sh). Il a été joué co
 | S7 | Réécrire un narinfo, puis `GET ?versionId=` de l'ancienne version | Une nouvelle version est créée, l'ancienne est relue à l'identique |
 | S8 | Substitution dans un store vierge depuis le S3, avec notre clé publique seule, puis `nix store verify` sur le S3 | Réussie, 0 erreur |
 | S9 | Cible auto-hébergée seulement : l'administrateur efface sous le serveur la donnée d'un objet verrouillé | **Attendu possible.** Le contrôle sert à mesurer la limite, pas à la nier |
+| S8n | Ajout B10. Substitution dans un second store vierge avec la seule clé d'Hydra | Refusée pour le chemin sans `CA:`. Acceptée pour un chemin `CA:` (témoin du comportement de Nix) |
+| V1+ | Ajout B10. L'administrateur **allonge** la rétention d'une version | Accepté. C'est le témoin positif de V1 |
 | V1 | Ajout B10. L'administrateur raccourcit la rétention COMPLIANCE d'une version (avec et sans `x-amz-bypass-governance-retention`) | Refusé, échéance inchangée |
 | V2 | Ajout B10. L'administrateur fait `DELETE ?versionId=` sur cette version | Refusé, version lisible |
 | V3 | Ajout B10. L'administrateur fait `DELETE` sans version | Marqueur posé, accepté. La version verrouillée reste lisible par `?versionId=`. Limite à connaître : déni de service, pas falsification |

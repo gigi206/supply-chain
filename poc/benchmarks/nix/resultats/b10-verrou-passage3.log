@@ -1,0 +1,33 @@
+début : 2026-11-26T22:41:25Z ; bucket : nix-essai-3 ; objet : 0ql80hyg6dqs00x15fggfz7a0dhs7swq.narinfo
+versions avant :
+
+  version dernière=true id=01M8D0AKHDRTPA7X686HC841SR
+  version dernière=false id=01M8D0AJE4N44RXKR0QNEN3NKJ
+version visée (la plus ancienne, envoyée par nix copy) : 01M8D0AJE4N44RXKR0QNEN3NKJ
+rétention avant : <Mode>COMPLIANCE <RetainUntilDate>2026-11-27T22:41:23.908Z 
+V1+ PUT ?retention allongée à 2026-11-28T00:41:25Z (racine) : HTTP 200 
+V1+ rétention après : <Mode>COMPLIANCE <RetainUntilDate>2026-11-28T00:41:25.000Z 
+V1 PUT ?retention raccourcie à 2026-11-26T23:41:25Z (racine) : HTTP 403 AccessDenied : Access Denied because object protected by object lock. 
+V1 rétention après : <Mode>COMPLIANCE <RetainUntilDate>2026-11-28T00:41:25.000Z 
+V1b même requête avec x-amz-bypass-governance-retention (racine) : HTTP 403 AccessDenied : Access Denied because object protected by object lock. 
+V2 DELETE ?versionId (racine) : HTTP 403 AccessDenied : Access Denied because object protected by object lock. 
+V2b DELETE ?versionId avec contournement (racine) : HTTP 403 AccessDenied : Access Denied because object protected by object lock. 
+V2 version encore lisible : HTTP 200
+V3 DELETE sans version (racine) : HTTP 204 ; x-amz-version-id: 01M8D0AMCBJJJNXJR44W3TBH7H x-amz-delete-marker: true 
+V3 GET courant (forge) : HTTP 404
+V3 GET ?versionId=01M8D0AJE4N44RXKR0QNEN3NKJ (racine) : HTTP 200
+versions après V3 :
+
+  marqueur dernière=true id=01M8D0AMCBJJJNXJR44W3TBH7H
+  version dernière=false id=01M8D0AKHDRTPA7X686HC841SR
+  version dernière=false id=01M8D0AJE4N44RXKR0QNEN3NKJ
+S9 fichiers de l'objet sous le serveur : 3
+  donnees/nix-essai-3/0ql80hyg6dqs00x15fggfz7a0dhs7swq.narinfo
+  versions/nix-essai-3/ab/4c/74/ab4c74537e358de3f46a77bd2cf958f6647dbcf1394a28f9ab0c46ef63b9d970/01M8D0AJE4N44RXKR0QNEN3NKJ
+  versions/nix-essai-3/ab/4c/74/ab4c74537e358de3f46a77bd2cf958f6647dbcf1394a28f9ab0c46ef63b9d970/01M8D0AKHDRTPA7X686HC841SR
+S9 rm : code 0
+S9 GET ?versionId=01M8D0AJE4N44RXKR0QNEN3NKJ (racine) : HTTP 404
+S9 GET courant (forge) : HTTP 404
+versions après S9 :
+
+fin : 2026-11-26T22:41:25Z

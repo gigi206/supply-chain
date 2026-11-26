@@ -64,3 +64,22 @@ S5 ne dit pas si versitygw honore un `Deny` explicite, puisque `forge` n'avait a
 | D1 | Le même `Allow`, plus le `Deny` de la politique de B10 | 403 : le `Deny` l'emporte |
 
 La politique de B10 est reposée ensuite.
+
+## Additif du passage 3 (écrit à 2026-11-26T22:40:41Z, avant passage)
+
+**Constat après le passage 2.** Les deux chemins d'essai sont des sorties à hash fixe : leurs narinfo portent `CA: fixed:…`. Nix tient un tel chemin pour auto-vérifiant et n'exige pas de signature. S8 n'a donc prouvé ni « notre seule clé », ni « la signature ne couvre pas le champ ajouté ».
+
+**Passage 3**, bucket neuf `nix-essai-3`, posé à l'identique :
+- le mini-cache reçoit un troisième chemin public, adressé par ses entrées, sans `CA:` et sans références : `kaem-unwrapped-1.9.1` (stage0-posix, 114 520 octets, store de B7) ;
+- S7 réécrit son narinfo à lui ;
+- un témoin négatif S8n est joué dans un second store vierge, avec la seule clé d'Hydra.
+
+| N° | Prédiction |
+|---|---|
+| S1 à S7 | Comme au passage 2 |
+| S8 | Substitution des trois chemins réussie avec notre seule clé, **y compris `kaem-unwrapped`, dont le narinfo réécrit porte la ligne ajoutée** ; `verify` OK |
+| S8n (kaem) | Seule la clé d'Hydra : **refusée** (aucune signature valable) |
+| S8n (hex0-seed) | Seule la clé d'Hydra : **acceptée**, car le chemin est auto-vérifiant par `CA:` |
+| V1+ | La racine **allonge** la rétention de la version d'origine de `kaem-unwrapped` à J+1 plus 2 h : accepté (200). C'est le témoin positif de V1 |
+| V1 | La racine la raccourcit ensuite à +1 h : 403, échéance inchangée ; le `<Message>` du refus est consigné |
+| V2, V3, S9 | Comme au passage 2, sur `kaem-unwrapped` |

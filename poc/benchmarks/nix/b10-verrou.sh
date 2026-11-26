@@ -3,26 +3,34 @@
 # dans resultats/b10-predictions.md, écrites avant). À lancer après b9-conformite-s3.sh sur nix-essai-2.
 # V1 raccourcir la rétention COMPLIANCE (GHSA-c7wx), V2 DELETE ?versionId=, V3 DELETE sans version,
 # S9 effacement sous le serveur (rm dans les dossiers de données et de versions).
-# Usage : poc/benchmarks/nix/b10-verrou.sh > poc/benchmarks/nix/resultats/b10-verrou-passage2.log 2>&1
+# Passage 3 : témoin positif V1+ (la racine ALLONGE la rétention, 200 attendu) avant V1, et <Message> des refus.
+# Usage : poc/benchmarks/nix/b10-verrou.sh [bucket] [objet] > poc/benchmarks/nix/resultats/b10-verrou-<passage>.log 2>&1
 set -uo pipefail
 B="$HOME/.cache/supply-chain-poc/s3/versitygw-essai"
 E=http://127.0.0.1:7070
 R=us-east-1
-BK=nix-essai-2
-N=bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo   # hex0-seed
+BK=${1:-nix-essai-2}
+N=${2:-bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo}   # passage 2 : hex0-seed ; passage 3 : kaem-unwrapped (0ql80hyg…)
 cle() { sed -n "s/^AWS_$2=//p" "$B/secrets/$1.env"; }
 req() { local k=$1 m=$2 p=$3; shift 3
   curl -s -S -X "$m" --aws-sigv4 "aws:amz:$R:s3" \
     -K <(printf 'user = "%s:%s"\n' "$(cle "$k" ACCESS_KEY_ID)" "$(cle "$k" SECRET_ACCESS_KEY)") \
     -w '\n%{http_code}\n' "$@" "$E/$BK/$p"; }
 code() { tail -1; }
-erreur() { grep -o -E '<Code>[^<]*' | sed 's/<Code>//' | tr '\n' ' '; }
+erreur() { grep -o -E '<(Code|Message)>[^<]*' | sed 's/<Code>//; s/<Message>/: /' | tr '\n' ' '; }
 versions() { req racine GET "?versions&prefix=$N" | grep -o -E '<(Version|DeleteMarker)>|<(VersionId|IsLatest)>[^<]*' | sed 's/<VersionId>/ id=/; s/<IsLatest>/ dernière=/' | tr -d '\n' | sed 's/<Version>/\n  version/g; s/<DeleteMarker>/\n  marqueur/g'; echo; }
 echo "début : $(date -u +%FT%TZ) ; bucket : $BK ; objet : $N"
 echo "versions avant :"; versions
 V=$(req racine GET "?versions&prefix=$N" | grep -o -E '<VersionId>[^<]*' | sed 's/<VersionId>//' | sort | head -1)   # identifiants ULID : la plus ancienne en premier
 echo "version visée (la plus ancienne, envoyée par nix copy) : $V"
 echo "rétention avant : $(req racine GET "$N?retention&versionId=$V" | grep -o -E '<(Mode|RetainUntilDate)>[^<]*' | tr '\n' ' ')"
+
+# V1+ : témoin positif, allonger à J+1 plus 2 heures par la racine (sinon le refus de V1 ne dit rien du raccourcissement).
+L=$(date -u -d '+1 day +2 hours' +%Y-%m-%dT%H:%M:%SZ)
+X="<Retention xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Mode>COMPLIANCE</Mode><RetainUntilDate>$L</RetainUntilDate></Retention>"
+r=$(req racine PUT "$N?retention&versionId=$V" -H "Content-MD5: $(printf %s "$X" | openssl md5 -binary | base64)" --data-binary "$X")
+echo "V1+ PUT ?retention allongée à $L (racine) : HTTP $(code <<< "$r") $(erreur <<< "$r")"
+echo "V1+ rétention après : $(req racine GET "$N?retention&versionId=$V" | grep -o -E '<(Mode|RetainUntilDate)>[^<]*' | tr '\n' ' ')"
 
 # V1 : raccourcir à +1 heure par la racine.
 H=$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)
