@@ -39,3 +39,20 @@ dans `~/.cache/supply-chain-poc/07d/banc/racine`, `/etc/subuid` et `/etc/subgid`
 
 Critère : `0` → forme « hôte » pour le banc. Échec → pas d'autre essai ; la forme « pod » (modèle de S3, Kata, accord
 nommé, plus « à sec ») est posée au propriétaire.
+
+## Résultat de P0 (note de 2026-11-26T14:52:56Z)
+
+Passage unique : [journal](banc-p0.log), 14:52:31Z à 14:52:34Z, dépôt `1de02683`. Copie de la racine faite (468 Mo, sous
+`~/.cache/supply-chain-poc/07d/banc/racine`) ; `constructeur` (uid 1000) y tourne ; `unshare --map-auto --map-root-user`
+échoue : « unshare failed: Operation not permitted », code 1.
+
+**P0 non tenue : l'imbrication échoue sous cette forme.** Selon le critère, pas d'autre essai sur l'hôte sous cette forme.
+
+Cause **déduite, non vérifiée** : la racine est entrée par `chroot` (fonction `dans` de `lintian.sh`), et le noyau refuse
+la création d'un espace de noms utilisateur à un processus dont la racine n'est pas celle de son espace de montage. Un pod
+(ou un conteneur rootless qui fait `pivot_root`, comme podman) n'a pas cette limite ; ce n'est pas mesuré ici.
+
+Ce résultat ne dit rien de la voie (a) : c'est un échec de la forme du banc, pas un « infaisable » (le témoin n'a pas
+tourné). Il n'ouvre donc pas le repli sur backports. Forme du banc posée au propriétaire.
+
+Heures : 14:47:25Z à 14:52:56Z (lectures, `.asc` préparé, carte du banc, P0, note).

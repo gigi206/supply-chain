@@ -200,3 +200,11 @@ des trois » n'est pas établi (archive de sécurité de Debian non lue).
 **Constat pour la condition 1 (lu le 26/11)** : l'hôte n'a ni sbuild ni mmdebstrap ; la racine de S1 (`racine.tar`), que
 l'étape lintian de la 06 extrayait, n'est plus dans le cache (seuls `Packages` et `hote/` restent sous `s1-06/`). Le banc
 demande donc soit l'image de builder de la plateforme, soit un pod, soit une installation : forme à choisir.
+
+## Additif (note de 2026-11-26T14:52:56Z) : banc de faisabilité, sonde P0 non tenue
+
+Le banc ne peut pas tourner sur l'hôte sous la forme `chroot` : sbuild en mode unshare n'y crée pas son espace de noms
+([résultat](resultats/banc-go-amont-predictions.md), cause déduite). Ni repli (le témoin n'a pas tourné) ni relance.
+Formes possibles : pod sous Kata sur le modèle de S3 (fidèle, accord nommé, plus « à sec ») ; conteneur rootless sur l'hôte
+qui fait `pivot_root` (podman, non mesuré, nouvelle sonde). Préparé aussi : l'émetteur de la signature `.asc`
+(condition 2), accord de téléchargement à demander. Estimation, verdict au doc 04 et axe 1 de la 13a : après le banc.
