@@ -1,0 +1,8 @@
+2026-11-26T22:01:35Z
+commits de zot.json, toutes branches, depuis 2026-11-23 :
+  1dd1b59e 2026-11-23T14:19:57+01:00  Brique 07b, pièce 4 préparée (choix du propriétaire « Oui, compte seul ») : entrée builds/vex/** de zot.json (lecture anonyme, poc-vex seul écrivain, création par
+taille sur claude/focused-fermi-ul5y20 : 8068 octets ; sur claude/argo-l3 : 8068 octets
+égaux entre les deux branches : oui
+dernier commit de stockage.sh, toutes branches : e61a4da6 2026-11-24T15:37:19+01:00 07c, étape 7 : publier-essai à sec conforme (5 cas, 0 écart) ; images d'essai, J2, J4, J5, J6, Kyverno, cibles du scan (07a, 
+CODE DE SORTIE 0
+2026-11-26T22:01:35Z

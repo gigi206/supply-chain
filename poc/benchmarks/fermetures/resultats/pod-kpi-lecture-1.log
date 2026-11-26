@@ -1,0 +1,30 @@
+2026-11-26T22:01:35Z
+## exportateur-zot.sh
+29:export REG=192.168.161.13:5000 CA=$HOME/.cache/supply-chain-poc/08/pki/ca-poc.crt PRODUITS="sample-app sample-app-deb sample-app-rpm"
+## kpi.py
+20:    Rend [(clé, ouverture, fermeture ou None)], une ligne par ouverture : une KEV qui revient rouvre une ligne."""
+## recalcul.py
+5:  - dénominateur : sample-app, sample-app-deb et sample-app-rpm, tous les digests présents dans Zot (vus par un tag) ;
+41:PRODUITS = tuple(os.environ["PRODUITS"].split()) if BANC else ("sample-app", "sample-app-deb", "sample-app-rpm")
+99:                        "--registry-cacert", CA, *plus, f"{REG}/builds/{nom}@{digest}"],
+146:    if "/builds/fermetures/" in dep["uri"]:
+147:        return "fermeture"
+196:    catalogue = set(zot("_catalog")["repositories"])
+208:    for nom in PRODUITS:
+209:        tags = zot(f"builds/{nom}/tags/list")["tags"]
+213:                req = urllib.request.Request(f"https://{REG}/v2/builds/{nom}/manifests/{t}", method="HEAD", headers={"Accept": ACC})
+217:                    arret(f"Zot builds/{nom}:{t} : {e}")
+219:            s = {"nom": nom, "digest": digest, "depot": f"builds/{nom}"}
+221:            couches = len(zot(f"builds/{nom}/manifests/sha256-{h}.att")["layers"]) if f"sha256-{h}.att" in tags else 0
+226:                d = f"builds/{f}/{nom}"
+227:                n = len(zot(f"{d}/referrers/{digest}").get("manifests") or []) if d in catalogue else 0
+240:                                    "--registry-cacert", CA, f"{REG}/builds/{nom}@{digest}"], capture_output=True, text=True, timeout=120)
+306:        for depot, nb, date in re.findall(r"(builds/scan/\S+?)=(\d+)@(\S+) \(liste émise\)", ligne):
+321:        kpi("kev_delais", depot.replace("builds/scan/", "builds/"), "-", lignes or "sans objet (0 KEV vue)")
+342:        trouve = [s for s in sujets if s["depot"] == depot.replace("builds/scan/", "builds/") and s["dernier"]
+## systemd
+poc/bricks/20-kpi/systemd/kpi-journal.service
+poc/bricks/20-kpi/systemd/kpi.service
+poc/bricks/20-kpi/systemd/kpi.timer
+CODE DE SORTIE 0
+2026-11-26T22:01:35Z
