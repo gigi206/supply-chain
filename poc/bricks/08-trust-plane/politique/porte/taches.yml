@@ -62,6 +62,22 @@ trusted_tasks:
   # pré-dépendances de python3, échec du premier passage), toutes deux retirées de la liste
   oci://sc-stockage.poc.test:5000/tekton/tasks/construire-builder:
     - ref: sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+    # Brique 07d, étape 4 (signée le 26/11/2026 à 17:03:54 UTC, builder-go-signer-2.log ; accord du propriétaire « J'autorise ») :
+    # 07d-deb-go126/builder/construire-builder.signee.yaml, variante du gabarit de la 06 (même nom, donc même NetworkPolicy
+    # builder-sans-sortie ; 33 lignes ajoutées, aucune retirée) : second workspace go en lecture seule, archive Go amont
+    # go1.26.11 revérifiée par le sha256 fixé par la pipeline (9849f4e0), ajoutée au chroot de sbuild par les commandes du banc
+    # de la 07d. Jouée dans un pod d'essai Kata root avant signature (16:31:18 UTC) : chroot 6e91a3c7, égal au banc. La version
+    # de la 06 reste listée : elle a construit l'image de builder en service (749d746c)
+    - ref: sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  # Brique 07d, étape 4 (signée le 26/11/2026 à 17:01:20 UTC, builder-go-signer.log, reprise sans re-signature dans
+  # builder-go-signer-2.log ; accord du propriétaire « J'autorise ») : 07d-deb-go126/builder/preparer-builder.signee.yaml, pod runc
+  # restreint (UID 65532, capacités retirées, sans élévation) sans secret, image d'outils plateforme/outils-horodatage@c7bebae2 ;
+  # sortie limitée par builds-sans-internet de la 08c (adresses privées : Zot). Tire par digest, en lecture anonyme, l'archive Go
+  # amont sous entrees/ fixée par la pipeline builder-sbuild de la 07d ; un seul fichier, sha256 égal au paramètre ; déclare
+  # l'entrée à Chains (GO_ARCHIVE_ARTIFACT_INPUTS). Jouée dans un pod d'essai avant signature (16:31:03 UTC), témoin à sha256 faux
+  # refusé
+  oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-builder:
+    - ref: sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
   # Brique 06, S4d1 (décisions du propriétaire du 11/11/2026, 17:54:35 UTC) : 06-deb-sbuild/deb/preparer-deb.signee.yaml, pod runc
   # restreint (UID 65532) sans secret, images d'outils plateforme/outils-prefetch@68e0ae70 et plateforme/outils-horodatage@c7bebae2 ;
   # sortie limitée par builds-sans-internet de la 08c (adresses privées : Forgejo, Zot). Clone le commit ; tire par digest la
