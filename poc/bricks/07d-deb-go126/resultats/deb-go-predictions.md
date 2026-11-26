@@ -93,3 +93,12 @@ deux `I:`).
 - **L2.** source : code 0 ; exactement `I: … debian-rules-parses-dpkg-parsechangelog [debian/rules:12]` et
   `I: … debian-watch-file-is-missing`, comme la source G du banc.
 - **Risque.** Une étiquette sur la dérogation elle-même (par exemple un motif mal formé) donnerait une ligne de plus : écart compté.
+
+## Additif du 2026-11-26T20:58:45Z : lintian, 1 écart de forme
+
+`deb-go-lintian.log` (journal gardé, non relancé) : L2 tenue ; L1 : code 0, et les seules étiquettes sont
+`O: sample-app: statically-linked-binary [usr/bin/sample-app]` et `W: sample-app: no-manual-page [usr/bin/sample-app]`, comme
+prédit. **Écart compté** : la prédiction disait « exactement deux lignes », or `--show-overrides` imprime aussi le commentaire de
+la dérogation, en 6 lignes `N:` (les 3 lignes `#` du fichier, remises en forme par lintian). C'est une erreur de ma prédiction sur
+la sortie de lintian, pas du paquet : la justification de la dérogation est visible dans le rapport. Première mesure de la
+dérogation sur un deb construit : l'erreur `statically-linked-binary` du banc (`E:`, code 2) devient `O:` (code 0).

@@ -1,0 +1,24 @@
+# deb-go.sh lintian, 2026-11-26T20:58:24Z, 781b7e20, journal deb-go-lintian.log
+OK   L0 deb rapatrié égal au deb de la couche : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+OK   L0 .dsc rapatrié égal au journal : 793d29fdf0c1a7e2db52949c1010cd178d66ee917abd14daf645d9251d012bee
+lintian dans la racine : 2.122.0
+## lintian -I --show-overrides source : code 0
+  I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]
+  I: sample-app source: debian-watch-file-is-missing
+  err : running with root privileges is not recommended!
+## lintian -I --show-overrides deb : code 0
+  W: sample-app: no-manual-page [usr/bin/sample-app]
+  N: Brique 07d, décision du propriétaire « Sans champ, dérogation »
+  N: (26/11/2026) : binaire Go statique compilé par Go amont (go1.26.11,
+  N: archive de go.dev vérifiée par sha256 et signature) ; aucun paquet Go de
+  N: Debian ne sert, donc pas de Static-Built-Using ; le compilateur se
+  N: retrouve par la provenance de l'image de builder et par le binaire (go
+  N: version -m).
+  O: sample-app: statically-linked-binary [usr/bin/sample-app]
+  err : running with root privileges is not recommended!
+OK   L0 copies retirées de la racine : oui
+OK   L1 deb : code de lintian : 0
+ÉCART L1 deb : étiquettes : N: (26/11/2026) : binaire Go statique compilé par Go amont (go1.26.11,|N: Brique 07d, décision du propriétaire « Sans champ, dérogation »|N: Debian ne sert, donc pas de Static-Built-Using ; le compilateur se|N: archive de go.dev vérifiée par sha256 et signature) ; aucun paquet Go de|N: retrouve par la provenance de l'image de builder et par le binaire (go|N: version -m).|O: sample-app: statically-linked-binary [usr/bin/sample-app]|W: sample-app: no-manual-page [usr/bin/sample-app] (attendu : O: sample-app: statically-linked-binary [usr/bin/sample-app]|W: sample-app: no-manual-page [usr/bin/sample-app])
+OK   L2 source : code de lintian : 0
+OK   L2 source : étiquettes : I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]|I: sample-app source: debian-watch-file-is-missing
+écarts : 1
