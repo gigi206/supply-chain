@@ -146,13 +146,22 @@ class Empreintes(Base):
         self.assertIn({"alg": "SHA-256", "content": s}, c["hashes"])
         self.assertIn({"alg": "SHA-512", "content": hashlib.sha512(b).hexdigest()}, c["hashes"])
         self.assertEqual((out / "deps" / f.fichiers[0]["chemin"]).read_bytes(), b)
+        t = {x["name"]: x["value"] for x in bom["metadata"]["properties"]}
+        self.assertEqual((t["supply-chain:fermeture-complete"], t["supply-chain:refus"]), ("oui", "0"))
 
     def test_fausse(self):
         f, _, bom, _, out = self.un(sri(tgz()), tgz("x", "6.6.6"))
         self.assertEqual(len(f.refus), 1)
         self.assertIn("fausse", f.refus[0]["raison"])
         self.assertEqual(list(out.rglob("*.tgz*")), [])
-        self.assertEqual(bom["components"], [])
+        # SBOM complet : le refusé y est, marqué, sans hashes ; la valeur du verrou en propriété ; la tête dit « non »
+        c, = bom["components"]
+        p = {x["name"]: x["value"] for x in c["properties"]}
+        self.assertNotIn("hashes", c)
+        self.assertIn("fausse", p["supply-chain:non-ferme"])
+        self.assertEqual(p["supply-chain:verrou:sha512"], hashlib.sha512(tgz()).hexdigest())
+        t = {x["name"]: x["value"] for x in bom["metadata"]["properties"]}
+        self.assertEqual((t["supply-chain:fermeture-complete"], t["supply-chain:refus"]), ("non", "1"))
 
     def test_sha1_seul(self):
         b = tgz()
@@ -402,6 +411,50 @@ def faux_git(objets, liste):
 
 def obj(genre, c):
     return hashlib.sha1(f"{genre} {len(c)}\0".encode() + c).hexdigest(), (genre, c)
+
+
+class SbomComplet(unittest.TestCase):
+    def test_refusees_autres_manques(self):
+        H = "a" * 64
+        ferme = {**X.entree("golang", "m", "v1.0.0", "registre", hashes={"h1": "h1:x"}), "sha256": H}
+        gem = {**X.entree("gem", "g", "1.0", "registre", hashes={"sha256": H}), "sha256": H}
+        refusees = [(X.entree("gem", "g", "1.0", "registre", hashes={"sha256": "b" * 64}), "empreinte sha256 fausse"),
+                    (X.entree("nuget", "n", "1.0", "registre", hashes={"sha512": "c" * 128}, forme=X.NUGET_SANS_SIGNATURE), "404"),
+                    (X.entree("golang", "r", "v2.0.0", "registre", hashes={"h1": "h1:y"}), "absent")]
+        autres = [("pkg:golang/m@v1.0.0", "vendor/ ne suit pas l'archive"), ("vendor/ de .", "vendor/ ne suit pas l'archive")]
+        b = F.sbom([ferme, gem], "p", refusees, autres, ["git/a.git.tar : 1 sous-modules non rapatriés"])
+        cs = {c["bom-ref"]: c for c in b["components"]}
+        # même PURL, fermé et refusé : deux composants, jamais un composant à la fois fermé et refusé
+        self.assertEqual(sorted(cs), ["pkg:gem/g@1.0", "pkg:gem/g@1.0#non-ferme", "pkg:golang/m@v1.0.0", "pkg:golang/r@v2.0.0", "pkg:nuget/n@1.0"])
+        for c in b["components"]:
+            n = {x["name"] for x in c.get("properties", [])}
+            self.assertFalse("hashes" in c and "supply-chain:non-ferme" in n, c["bom-ref"])
+            self.assertEqual("hashes" in c, "supply-chain:non-ferme" not in n, c["bom-ref"])
+        g = {**X.entree("maven", "a/b", "1.0", "registre", url="b-1.0.jar", hashes={"sha256": "1" * 64}), "valeurs": {"sha256": {"1" * 64, "2" * 64}}}
+        v = [x["value"] for x in F.sbom([], "p", [(g, "ne dit pas le dépôt")])["components"][0]["properties"] if x["name"] == "supply-chain:verrou:sha256"]
+        self.assertEqual(sorted(v), ["1" * 64, "2" * 64])
+        p = {x["name"]: x["value"] for x in cs["pkg:nuget/n@1.0"]["properties"]}
+        self.assertEqual((p["supply-chain:verrou-forme"], p["supply-chain:verrou:sha512"]), (X.NUGET_SANS_SIGNATURE, "c" * 128))
+        self.assertEqual({x["name"]: x["value"] for x in cs["pkg:golang/m@v1.0.0"]["properties"]}["supply-chain:vendor-refuse"], "vendor/ ne suit pas l'archive")
+        self.assertNotIn("supply-chain:go:h1", {x["name"] for x in cs["pkg:golang/r@v2.0.0"]["properties"]})
+        t = [(x["name"], x["value"]) for x in b["metadata"]["properties"]]
+        self.assertEqual(t[:3], [("supply-chain:fermeture-complete", "non"), ("supply-chain:refus", "5"), ("supply-chain:manque", "git/a.git.tar : 1 sous-modules non rapatriés")])
+        self.assertIn(("supply-chain:refus-hors-composant", "vendor/ de . : vendor/ ne suit pas l'archive"), t)
+        # un manque seul suffit à dire « non »
+        t = {x["name"]: x["value"] for x in F.sbom([ferme], "p", (), (), ["x"])["metadata"]["properties"]}
+        self.assertEqual(t["supply-chain:fermeture-complete"], "non")
+        t = {x["name"]: x["value"] for x in F.sbom([ferme], "p")["metadata"]["properties"]}
+        self.assertEqual(t["supply-chain:fermeture-complete"], "oui")
+
+    def test_garde_fermé_et_refusé(self):
+        # le garde-fou de sbom : si un même bom-ref recevait un sha256 et la marque de refus, refus
+        H = "a" * 64
+        e = {**X.entree("gem", "g", "1.0", "registre", hashes={"sha256": H}), "sha256": H}
+        vrai = F.purls
+        self.addCleanup(setattr, F, "purls", vrai)
+        F.purls = lambda es: ["pkg:gem/g@1.0", "pkg:gem/g@1.0#non-ferme", "pkg:gem/g@1.0"][:len(es)]
+        with self.assertRaisesRegex(X.Refus, "à la fois fermé et refusé"):
+            F.sbom([e, e], "p", [(X.entree("gem", "g", "1.0", "registre"), "x")])
 
 
 class Git(Base):
@@ -737,16 +790,175 @@ class NuGet(Base):
         self.assertFalse(f.refus)
 
 
-class PartieB(Base):
-    def test_conan(self):
-        src = self.d / "src"
-        src.mkdir()
-        (src / "conan.lock").write_text(json.dumps({"version": "0.5", "requires": ["zlib/1.3.1#" + "a" * 32]}))
-        f, _, _, _, _ = self.fermer(src, {}, [{"type": "conan"}])
-        self.assertIn("md5", f.refus[0]["raison"])
-        f, _, _, _, _ = self.fermer(src, {}, [{"type": "conan"}], complement={"pkg:conan/zlib@1.3.1": {"sha256": H64}})
-        self.assertIn("téléchargement", f.refus[0]["raison"])
+def md5(b):
+    return hashlib.md5(b).hexdigest()
 
+
+def tgz_de(membres, lien=None):
+    b = io.BytesIO()
+    with tarfile.open(fileobj=b, mode="w:gz") as a:
+        for n, c in membres:
+            i = tarfile.TarInfo(n)
+            i.size = len(c)
+            a.addfile(i, io.BytesIO(c))
+        if lien:
+            i = tarfile.TarInfo(lien)
+            i.type, i.linkname = tarfile.SYMTYPE, "conanfile.py"
+            a.addfile(i)
+    return b.getvalue()
+
+
+SOURCE = b"source de zlib\n"
+CD = 'sources:\n  "1.3.1":\n    url: "https://github.com/z/z/z-1.3.1.tar.gz"\n    sha256: "' + hashlib.sha256(SOURCE).hexdigest() + '"\n'
+
+
+def recette(conandata=CD, exp=None, srcs=None, man=None, conanfile=b"from conan import ConanFile\n", noms=None, tete=b"1777558775"):
+    """(révision, {adresse: octets}) d'une recette servie par le faux ConanCenter, plus la source de conandata."""
+    exp = [("conandata.yml", conandata.encode())] if exp is None else exp
+    srcs = [("patches/0001.patch", b"p\n")] if srcs is None else srcs
+    if man is None:
+        lignes = sorted([(n, md5(c)) for n, c in exp] + [("conanfile.py", md5(conanfile))] + [("export_source/" + n, md5(c)) for n, c in srcs])
+        man = "".join(f"{n}: {h}\n" for n, h in lignes).encode()
+    rev = md5(man)
+    fs = {"conanmanifest.txt": tete + b"\n" + man, "conanfile.py": conanfile, "conan_export.tgz": tgz_de(exp), "conan_sources.tgz": tgz_de(srcs)}
+    base = f"https://center2.conan.io/v2/conans/zlib/1.3.1/_/_/revisions/{rev}/files"
+    pages = {base: json.dumps({"files": {n: {} for n in (noms or fs)}}).encode(), **{f"{base}/{n}": c for n, c in fs.items()},
+             "https://github.com/z/z/z-1.3.1.tar.gz": SOURCE}
+    return rev, pages
+
+
+class Conan(Base):
+    def projet(self, ref):
+        src = self.d / "src"
+        shutil.rmtree(src, ignore_errors=True)
+        src.mkdir()
+        (src / "conan.lock").write_text(json.dumps({"version": "0.5", "requires": [ref]}))
+        return src
+
+    def complement(self, src, pages):
+        with reseau(pages):
+            c, refus = F.proposer(src, [{"type": "conan"}])
+        self.assertEqual(refus, [])
+        return c
+
+    def test_recette_et_sources(self):
+        rev, pages = recette()
+        src = self.projet(f"zlib/1.3.1#{rev}%1782392402.12")
+        c = self.complement(src, pages)
+        self.assertEqual(len(c), 4)
+        f, faits, bom, _, out = self.fermer(src, pages, [{"type": "conan"}], complement=c)
+        self.assertEqual(f.refus, [])
+        self.assertEqual(sorted(x["chemin"] for x in f.fichiers), sorted([f"conan/zlib/1.3.1/{rev}/{n}" for n in F.CONAN_FICHIERS] + ["conan-sources/zlib/1.3.1/z-1.3.1.tar.gz"]))
+        self.assertEqual((out / "deps/conan-sources/zlib/1.3.1/z-1.3.1.tar.gz").read_bytes(), SOURCE)
+        purls = sorted(x["purl"] for x in bom["components"])
+        self.assertEqual(len(purls), 5)
+        self.assertTrue(all(f"rrev={rev}" in p for p in purls if p.startswith("pkg:conan/")))
+        self.assertIn("pkg:generic/zlib@1.3.1?download_url=https://github.com/z/z/z-1.3.1.tar.gz", purls)
+        t = {x["name"]: x["value"] for x in bom["metadata"]["properties"]}
+        self.assertEqual(t["supply-chain:fermeture-complete"], "oui")
+        # sans complément : refus de la recette entière, rien d'écrit, la recette reste dans le SBOM
+        f, _, bom, _, out = self.fermer(src, pages, [{"type": "conan"}])
+        self.assertIn("sha256 relu absent", f.refus[0]["raison"])
+        self.assertEqual(list((out / "deps").rglob("*")) if (out / "deps").exists() else [], [])
+        self.assertIn("supply-chain:non-ferme", {x["name"] for x in bom["components"][0]["properties"]})
+        # complément faux
+        u = next(iter(c))
+        f, _, _, _, _ = self.fermer(src, pages, [{"type": "conan"}], complement={**c, u: {"sha256": "0" * 64}})
+        self.assertIn("fausse", f.refus[0]["raison"])
+
+    def test_deux_revisions(self):
+        r1, p1 = recette()
+        r2, p2 = recette(conanfile=b"# autre\n")
+        src = self.projet(f"zlib/1.3.1#{r1}")
+        (src / "conan.lock").write_text(json.dumps({"version": "0.5", "requires": [f"zlib/1.3.1#{r1}", f"zlib/1.3.1#{r2}"]}))
+        es = X.fusion(verrous.LECTEURS["conan"](src, ".", {}))
+        self.assertEqual(sorted(X.purl(e) for e in es), sorted(f"pkg:conan/zlib@1.3.1?rrev={r}" for r in (r1, r2)))
+
+    def test_refus_recette(self):
+        rev, pages = recette()
+        bon = pages[f"https://center2.conan.io/v2/conans/zlib/1.3.1/_/_/revisions/{rev}/files/conanmanifest.txt"]
+        cas = [("md5 du manifeste", recette(tete=b"x")),
+               ("désaccord", recette(exp=[("conandata.yml", CD.encode()), ("en-plus.py", b"x")], man=bon.split(b"\n", 1)[1])),
+               ("désaccord", recette(exp=[("conandata.yml", CD.encode() + b"#")], man=bon.split(b"\n", 1)[1])),
+               ("désaccord", recette(conanfile=b"autre\n", man=bon.split(b"\n", 1)[1])),
+               ("manifeste illisible", recette(man=b"conanfile.py sans deux-points\n")),
+               ("non prévus", recette(noms=["conanmanifest.txt", "conanfile.py", "conan_export.tgz", "autre.txt"])),
+               ("non prévus", recette(noms=["conanmanifest.txt", "conan_export.tgz"]))]
+        for motif, (r, p) in cas:
+            with self.subTest(motif=motif):
+                f, _, _, _, out = self.fermer(self.projet(f"zlib/1.3.1#{r}"), p, [{"type": "conan"}])
+                self.assertIn(motif, f.refus[0]["raison"])
+                self.assertFalse((out / "deps").exists() and any((out / "deps").rglob("*.*")))
+        r, p = recette()
+        base = f"https://center2.conan.io/v2/conans/zlib/1.3.1/_/_/revisions/{r}/files"
+        for motif, alt in (("liste des fichiers", {base: b'{"files": []}'}), ("non ordinaire", {f"{base}/conan_export.tgz": tgz_de([("conandata.yml", CD.encode())], lien="l")}),
+                           ("en double", {f"{base}/conan_export.tgz": tgz_de([("conandata.yml", CD.encode())] * 2)}),
+                           ("illisible : ", {f"{base}/conan_sources.tgz": b"pas un tgz"})):
+            with self.subTest(motif=motif):
+                f, _, _, _, _ = self.fermer(self.projet(f"zlib/1.3.1#{r}"), {**p, **alt}, [{"type": "conan"}])
+                self.assertIn(motif, f.refus[0]["raison"])
+        # export_source/x dans l'archive de la recette et x dans celle des sources : le même nom deux fois
+        r, p = recette(exp=[("conandata.yml", CD.encode()), ("export_source/patches/0001.patch", b"p\n")], man=b"x: " + b"0" * 32 + b"\n")
+        f, _, _, _, _ = self.fermer(self.projet(f"zlib/1.3.1#{r}"), p, [{"type": "conan"}])
+        self.assertIn("en double", f.refus[0]["raison"])
+        # manifeste : clé en double, ou sans fin de ligne
+        for man in (b"conanfile.py: " + b"0" * 32 + b"\nconanfile.py: " + b"0" * 32 + b"\n", b"conanfile.py: " + b"0" * 32):
+            r, p = recette(man=man)
+            f, _, _, _, _ = self.fermer(self.projet(f"zlib/1.3.1#{r}"), p, [{"type": "conan"}])
+            self.assertIn("manifeste illisible", f.refus[0]["raison"])
+        for ref, motif in ((f"zlib/1.3.1@u/c#{r}", "hors de ConanCenter"), ("zlib/1.3.1", "sans révision")):
+            with reseau({}):
+                e, = verrous.LECTEURS["conan"](self.projet(ref), ".", {})
+            with self.assertRaisesRegex(X.Refus, motif):
+                F.recette_conan(e)
+
+    def test_sources(self):
+        rev, pages = recette(exp=[("autre.txt", b"x")])
+        src = self.projet(f"zlib/1.3.1#{rev}")
+        c = self.complement(src, pages)
+        f, _, bom, _, _ = self.fermer(src, pages, [{"type": "conan"}], complement=c)
+        self.assertTrue(any(x["name"] == "supply-chain:manque" and "pas de conandata.yml" in x["value"] for x in bom["metadata"]["properties"]))
+
+        def fermer(conandata, autres=None):
+            rev, pages = recette(conandata=conandata)
+            pages.update(autres or {})
+            src = self.projet(f"zlib/1.3.1#{rev}")
+            c = self.complement(src, pages)
+            f, faits, bom, _, out = self.fermer(src, pages, [{"type": "conan"}], complement=c)
+            t = [(x["name"], x["value"]) for x in bom["metadata"]["properties"]]
+            return f, bom, t
+        h = hashlib.sha256(SOURCE).hexdigest()
+        for cd, motif in (("sources:\n\t- x\n", "conandata.yml illisible"), ('sources:\n  "9.9": {}\n', "version absente"),
+                          ('sources:\n  "1.3.1": {}\n', "aucune adresse"), ('sources:\n  "1.3.1":\n    url: []\n    sha256: "' + h + '"\n', "adresse de source illisible")):
+            with self.subTest(motif=motif):
+                f, bom, t = fermer(cd)
+                self.assertEqual(f.refus, [])
+                self.assertIn(("supply-chain:fermeture-complete", "non"), t)
+                self.assertTrue(any(n == "supply-chain:manque" and motif in v for n, v in t), t)
+        # sans sha256 : entrée refusée, dans le SBOM
+        f, bom, t = fermer('sources:\n  "1.3.1":\n    url: "https://github.com/z/z/z-1.3.1.tar.gz"\n')
+        self.assertEqual(f.refus[0]["raison"], X.SANS_EMPREINTE)
+        # miroirs : la première adresse dont l'hôte est revu ; aucune : la première, refusée ; plateformes : tous les blocs
+        cd = ('sources:\n  "1.3.1":\n    Linux:\n      url:\n        - "http://ftp.example/z.tar.gz"\n        - "https://evil.example/z.tar.gz"\n'
+              '        - "https://github.com/z/z/z-1.3.1.tar.gz"\n      sha256: "' + h + '"\n    Windows:\n      url: "https://evil.example/w.zip"\n      sha256: "' + h + '"\n')
+        f, bom, t = fermer(cd)
+        self.assertEqual([x["raison"] for x in f.refus], ["adresse hors de la liste revue : https://evil.example/w.zip"])
+        self.assertIn("conan-sources/zlib/1.3.1/z-1.3.1.tar.gz", [x["chemin"] for x in f.fichiers])
+        # conandata sans sources : la recette (du code) peut télécharger sans le dire : manque connu, fermeture non complète
+        f, bom, t = fermer("patches: {}\n")
+        self.assertEqual((f.refus, ("supply-chain:fermeture-complete", "non") in t), ([], True))
+        self.assertTrue(any(n == "supply-chain:manque" and "sans sources" in v for n, v in t))
+        # sha256 en majuscules : même valeur, accepté ; illisible ou source git : refusés avec leur raison
+        f, bom, t = fermer('sources:\n  "1.3.1":\n    url: "https://github.com/z/z/z-1.3.1.tar.gz"\n    sha256: "' + h.upper() + '"\n')
+        self.assertEqual((f.refus, ("supply-chain:fermeture-complete", "oui") in t), ([], True))
+        for cd, motif in (('sources:\n  "1.3.1":\n    url: "https://github.com/z/z/z-1.3.1.tar.gz"\n    sha256: "zz"\n', "sha256 illisible"),
+                          ('sources:\n  "1.3.1":\n    url: "https://github.com/z/z/z-1.3.1.tar.gz"\n    sha256: []\n', "sha256 illisible"),
+                          ('sources:\n  "1.3.1":\n    url: "https://github.com/z/z.git"\n    commit: "abc"\n', "source git")):
+            f, bom, t = fermer(cd)
+            self.assertIn(motif, f.refus[0]["raison"])
+
+
+class PartieB(Base):
     def test_composer_url(self):
         src = self.d / "src"
         src.mkdir()

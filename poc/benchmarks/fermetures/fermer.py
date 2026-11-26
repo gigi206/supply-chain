@@ -18,6 +18,7 @@ Dépendance git : deps/git/<dépôt>-<commit>.git.tar, dépôt nu superficiel é
 dates et propriétaires à 0) ; PHP : deps/git/<dépôt>-<commit>.tar (git archive : contenu de la distribution).
 """
 import base64
+import collections
 import concurrent.futures
 import hashlib
 import io
@@ -451,11 +452,144 @@ def deballer(sortie, dest):
     return dest / "gitconfig"
 
 
+# --- conan : recettes de ConanCenter et sources de conandata.yml ---
+
+CONAN = "https://center2.conan.io/v2/conans"
+CONAN_FICHIERS = ("conanmanifest.txt", "conanfile.py", "conan_export.tgz", "conan_sources.tgz")
+
+
+def membres_tgz(b):
+    """{nom: md5} des fichiers ordinaires d'un .tgz de recette ; tout autre membre (lien, périphérique) refusé."""
+    r = {}
+    try:
+        with tarfile.open(fileobj=io.BytesIO(b), mode="r:gz") as t:
+            for m in t:
+                if m.isdir():
+                    continue
+                if not m.isreg():
+                    raise X.Refus(f"conan : membre non ordinaire {m.name[:80]!r}")
+                if m.name in r:
+                    raise X.Refus(f"conan : membre en double {m.name[:80]!r}")
+                r[m.name] = hashlib.md5(t.extractfile(m).read()).hexdigest()
+    except (tarfile.TarError, OSError, EOFError, zlib.error) as x:
+        raise X.Refus(f"conan : archive illisible : {x}")
+    return r
+
+
+def recette_conan(e):
+    """Recette conan à la révision du verrou, depuis ConanCenter, contrôlée en entier : {fichier: (adresse, octets)}. Relevé du 26/11 sur
+    112 recettes : la révision est le md5 du manifeste sans sa première ligne (heure) ; chaque fichier et chaque membre des archives a le
+    md5 du manifeste (ceux de conan_sources.tgz sous export_source/) ; aucun membre en plus, aucune entrée du manifeste sans fichier. md5
+    est faible : ces contrôles disent que les fichiers vont ensemble, le sha256 relu dit que ce sont les bons."""
+    q = e.get("qualif") or {}
+    if "user" in q or "channel" in q:
+        raise X.Refus("conan : user/channel, recette hors de ConanCenter")
+    if "rrev" not in q:
+        raise X.Refus("conan : entrée sans révision de recette")
+    base = f"{CONAN}/{urllib.parse.quote(e['nom'], safe='')}/{urllib.parse.quote(e['version'], safe='')}/_/_/revisions/{q['rrev']}/files"
+    d = X.lire_json(get(base).decode("utf-8", "replace"))
+    if not isinstance(d, dict) or not isinstance(d.get("files"), dict):
+        raise X.Refus("conan : liste des fichiers illisible")
+    noms = sorted(f for f in d["files"] if not f.startswith("metadata/"))
+    if set(noms) - set(CONAN_FICHIERS) or not set(CONAN_FICHIERS[:3]) <= set(noms):
+        raise X.Refus(f"conan : fichiers de recette non prévus {noms[:6]}")
+    bs = {f: (f"{base}/{f}", get(f"{base}/{f}")) for f in noms}
+    tete, sep, corps = bs["conanmanifest.txt"][1].partition(b"\n")
+    if not sep or not re.fullmatch(rb"[0-9]+", tete) or hashlib.md5(corps).hexdigest() != q["rrev"]:
+        raise X.Refus("conan : la révision n'est pas le md5 du manifeste")
+    attendu = {}
+    for l in corps.decode("utf-8", "replace").split("\n")[:-1] if corps.endswith(b"\n") else [None]:
+        m = re.fullmatch(r"(\S+): ([0-9a-f]{32})", l or "")
+        if not m or m.group(1) in attendu:
+            raise X.Refus("conan : manifeste illisible")
+        attendu[m.group(1)] = m.group(2)
+    vus = {"conanfile.py": hashlib.md5(bs["conanfile.py"][1]).hexdigest()}
+    for f, pre in (("conan_export.tgz", ""), ("conan_sources.tgz", "export_source/")):
+        for n, h in (membres_tgz(bs[f][1]) if f in bs else {}).items():
+            if pre + n in vus:
+                raise X.Refus(f"conan : {pre + n} en double")
+            vus[pre + n] = h
+    if vus != attendu:
+        diff = sorted(k for k in set(vus) | set(attendu) if vus.get(k) != attendu.get(k))
+        raise X.Refus(f"conan : fichiers et manifeste en désaccord ({len(diff)} : {diff[:3]})")
+    return bs
+
+
+def admise(u):
+    try:
+        controler_url(u)
+        return True
+    except X.Refus:
+        return False
+
+
+def sources_conan(ferm, faits):
+    """Sources de conandata.yml des recettes fermées (décision du propriétaire, 26/11/2026) : une entrée par bloc url/sha256 de la version
+    du verrou (tous les blocs, toutes plateformes) ; adresse = la première https dont l'hôte est revu, sinon la première (elle sera refusée) ;
+    bloc sans sha256 : entrée sans empreinte (refusée). conandata.yml illisible, version absente : manque connu, dit dans le SBOM."""
+    r, vus = [], set()
+    for e in faits:
+        if e["type"] != "conan" or not (e["url"] or "").endswith("/conan_export.tgz"):
+            continue
+        quoi = f"conan {e['nom']}/{e['version']}#{e['qualif']['rrev'][:8]}"
+        b = next((ferm.sortie / "deps" / x["chemin"]).read_bytes() for x in ferm.fichiers if x["sha256"] == e["sha256"])
+        with tarfile.open(fileobj=io.BytesIO(b), mode="r:gz") as t:
+            if "conandata.yml" not in t.getnames():
+                # une recette est du code : sans l'exécuter, rien ne dit qu'elle ne télécharge rien
+                ferm.manques.append(f"{quoi} : pas de conandata.yml, sources inconnues sans exécuter la recette")
+                continue
+            texte = t.extractfile("conandata.yml").read().decode("utf-8", "replace")
+        try:
+            d = yaml_strict.lire(texte)
+        except yaml_strict.Illisible as x:
+            ferm.manques.append(f"{quoi} : conandata.yml illisible ({x}), sources non fermées")
+            continue
+        s = d.get("sources") if isinstance(d, dict) else None
+        if s is None:
+            ferm.manques.append(f"{quoi} : conandata.yml sans sources, sources inconnues sans exécuter la recette")
+            continue
+        if not isinstance(s, dict) or e["version"] not in s:
+            ferm.manques.append(f"{quoi} : version absente des sources de conandata.yml, sources non fermées")
+            continue
+        blocs, pile = [], [s[e["version"]]]
+        while pile:
+            x = pile.pop()
+            if isinstance(x, dict) and "url" in x:
+                blocs.append(x)
+            elif isinstance(x, dict):
+                pile += [x[k] for k in sorted(x, reverse=True)]
+            elif isinstance(x, list):
+                pile += reversed(x)
+        if not blocs:
+            ferm.manques.append(f"{quoi} : aucune adresse de source lisible dans conandata.yml")
+        for x in blocs:
+            us = x["url"] if isinstance(x["url"], list) else [x["url"]]
+            if not us or not all(isinstance(u, str) and u for u in us):
+                ferm.manques.append(f"{quoi} : adresse de source illisible")
+                continue
+            u = next((u for u in us if admise(u)), us[0])
+            h, motif = {}, None
+            if isinstance(x.get("sha256"), str):
+                try:
+                    h = X.hexa("sha256", x["sha256"].lower())  # la casse de l'hexadécimal ne change pas la valeur (conan l'ignore)
+                except X.Refus:
+                    motif = f"sha256 illisible dans conandata.yml : {x['sha256'][:24]!r}"
+            elif x.get("sha256") is not None:
+                motif = "sha256 illisible dans conandata.yml"
+            elif "commit" in x:
+                motif = "source git (commit) dans conandata.yml : non prévue"
+            k = (u, tuple(h.items()), motif)
+            if k not in vus:
+                vus.add(k)
+                r.append(X.entree("generic", e["nom"], e["version"], "url", url=u, hashes=h, motif=motif, props=["conan"] + [p for p in e["props"] if p == "build"]))
+    return r
+
+
 class Fermeture:
     def __init__(self, sortie, complement, roues):
         self.sortie, self.complement, self.roues = pathlib.Path(sortie), complement, roues
         self.fichiers, self.refus, self.vus, self.git_faits, self.verrou = [], [], {}, {}, threading.Lock()
-        self.git_notes = {}
+        self.git_notes, self.refusees, self.manques = {}, [], []
 
     def ecrire(self, rel, b, url, preuve, purls=()):
         p = self.sortie / "deps" / sur(rel)
@@ -572,11 +706,26 @@ class Fermeture:
         return {**e, "sha256": self.ecrire(f"composer/{e['nom']}/{e['version']}/{f}", b, e["url"], verifier(b, e["hashes"]), [X.purl(e)])}
 
     def conan(self, e):
-        raise X.Refus("conan : téléchargement des recettes non prévu (révision md5 seulement)")
+        """Recette conan (décision du propriétaire, 26/11/2026) : contrôlée en entier (recette_conan), puis, md5 étant faible, un sha256 relu
+        (complément, clé = adresse du fichier) exigé pour chaque fichier, avant la première écriture. Un composant par fichier."""
+        bs = recette_conan(e)
+        sans = [u for u, _ in bs.values() if u not in self.complement]
+        if sans:
+            raise X.Refus(f"conan : sha256 relu absent du complément pour {len(sans)} fichiers de la recette")
+        hs = {f: {k: v for a, x in self.complement[u].items() for k, v in X.hexa(a, x).items()} for f, (u, _) in bs.items()}
+        ok = {f: verifier(b, hs[f]) for f, (_, b) in bs.items()}
+        r = []
+        for f, (u, b) in sorted(bs.items()):
+            fait = {**e, "url": u, "hashes": hs[f], "motif": None}
+            s = self.ecrire(f"conan/{e['nom']}/{e['version']}/{e['qualif']['rrev']}/{f}", b, u, ok[f] + ["révision et manifeste (md5)"], [X.purl(fait)])
+            r.append({**fait, "sha256": s})
+        return r
 
     def generic(self, e):
         b = get(e["url"])
-        if "cmake" in e["props"]:
+        if "conan" in e["props"]:
+            rel = f"conan-sources/{e['nom']}/{e['version']}/{urllib.parse.unquote(pathlib.PurePosixPath(urllib.parse.urlsplit(e['url']).path).name) or 'archive'}"
+        elif "cmake" in e["props"]:
             rel = f"cmake/{e['nom']}/{urllib.parse.unquote(pathlib.PurePosixPath(urllib.parse.urlsplit(e['url']).path).name) or 'archive'}"
         elif "meson" in e["props"]:
             rel = "meson/" + e["nom"]
@@ -644,6 +793,8 @@ class Fermeture:
             return {**e, "sha256": None}
         if e["source"] == "fichier":
             return {**e, "sha256": None}
+        if e["type"] == "conan":
+            return self.conan(e)
         faible = not set(e["hashes"]) & FORTES or e["forme"] == X.YARN_ZIP
         if faible and not e["commit"]:
             # complément relu, hors du dépôt du projet : il donne l'empreinte forte que le verrou n'a pas (il s'ajoute à une faible)
@@ -667,9 +818,14 @@ class Fermeture:
                 try:
                     return self.une(e)
                 except (X.Refus, yaml_strict.Illisible, zipfile.BadZipFile, KeyError, ValueError) as x:
-                    self.refus.append({"purl": X.purl(e), "raison": f"{x}"})
+                    with self.verrou:
+                        self.refus.append({"purl": X.purl(e), "raison": f"{x}"})
+                        self.refusees.append((e, f"{x}"))
                     return None
-            return [x for x in pool.map(un, es) if x]
+            r = []
+            for x in pool.map(un, es):
+                r += x if isinstance(x, list) else [x] if x else []
+            return r
 
 
 def nom_npm(b):
@@ -827,6 +983,8 @@ def proposer(src, paquets):
 
     def une(e):
         try:
+            if e["type"] == "conan":
+                return [(u, {"sha256": hashlib.sha256(b).hexdigest()}) for u, b in recette_conan(e).values()]
             if e["motif"] == POM_DERIVE:
                 return cle_complement(e), {"sha256": hashlib.sha256(get(e["url"])).hexdigest()}
             if e["type"] not in REGISTRE_DIT or e["source"] != "registre" or (e["type"] == "npm" and e["url"]):
@@ -839,8 +997,8 @@ def proposer(src, paquets):
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         for x in pool.map(une, [e for e in es if e["source"] in ("registre", "url") and not e["hashes"] and e["motif"] not in (None, X.EMBARQUE)]):
-            if x:
-                r[x[0]] = x[1]
+            for k, v in x if isinstance(x, list) else [x] if x else []:
+                r[k] = v
     return r, refus
 
 
@@ -1009,38 +1167,65 @@ def purls(es):
     return r
 
 
-def sbom(es, nom):
+def sbom(es, nom, refusees=(), autres=(), manques=()):
     """CycloneDX 1.6 : une entrée par composant, empreintes du verrou et sha256 calculé du fichier reçu. Les paquets internes du projet y
-    sont, comme chez Hermeto, marqués « interne » : sans empreinte, ils viennent du commit et leur nom peut être celui d'un paquet public."""
+    sont, comme chez Hermeto, marqués « interne » : sans empreinte, ils viennent du commit et leur nom peut être celui d'un paquet public.
+    SBOM complet (décision du propriétaire, 26/11/2026) : une entrée refusée y est aussi, marquée supply-chain:non-ferme (sa raison), sans
+    hashes : les valeurs du verrou y sont en propriétés supply-chain:verrou:<alg>, jamais données pour l'empreinte d'un fichier reçu. Un
+    refus sans entrée (vendor/ de Go) marque le composant de même PURL (supply-chain:vendor-refuse), sinon la tête. La tête dit toujours si
+    la fermeture est complète : oui seulement sans refus ni manque connu (sous-modules non rapatriés, sources absentes)."""
     alg = ALG
+    tous = list(es) + [e for e, _ in refusees]
+    raisons = [None] * len(es) + [r for _, r in refusees]
+    fermes = {p for p, r in zip(purls(tous), raisons) if r is None}
     comps = {}
-    for e, p in zip(es, purls(es)):
-        c = comps.setdefault(p, {"type": "library", "bom-ref": p, "name": e["nom"], "purl": p, "hashes": set(), "props": set()})
+    for e, p, raison in zip(tous, purls(tous), raisons):
+        ref = p if raison is None or p not in fermes else p + "#non-ferme"
+        c = comps.setdefault(ref, {"type": "library", "bom-ref": ref, "name": e["nom"], "purl": p, "hashes": set(), "props": set()})
         if e["version"]:
             c["version"] = e["version"]
-        c["hashes"] |= {(alg[a], h) for a, h in e["hashes"].items() if a in alg and e["type"] != "golang"}
-        if e.get("sha256"):
-            c["hashes"].add(("SHA-256", e["sha256"]))
+        if raison is None:
+            c["hashes"] |= {(alg[a], h) for a, h in e["hashes"].items() if a in alg and e["type"] != "golang"}
+            if e.get("sha256"):
+                c["hashes"].add(("SHA-256", e["sha256"]))
+            if e["hashes"].get("h1"):
+                c["props"].add(("supply-chain:go:h1", e["hashes"]["h1"]))
+        else:
+            c["props"].add(("supply-chain:non-ferme", raison))
+            c["props"] |= {("supply-chain:verrou:" + a, h) for a, h in e["hashes"].items()}
+            c["props"] |= {("supply-chain:verrou:" + a, v) for a, vs in (e.get("valeurs") or {}).items() for v in vs}
+            if e["forme"]:
+                c["props"].add(("supply-chain:verrou-forme", e["forme"]))
         c["props"] |= {(CDX[x] if x in CDX and e["type"] == "npm" else "supply-chain:" + x, "true") for x in e["props"]}
         if e["source"] == "local":
             c["props"].add(("supply-chain:interne", "true"))
         if e.get("note"):
             c["props"].add(("supply-chain:note", e["note"]))
-        if e["hashes"].get("h1"):
-            c["props"].add(("supply-chain:go:h1", e["hashes"]["h1"]))
         if e["commit"]:
             c["props"].add(("supply-chain:commit", e["commit"]))
         if e["motif"]:
             c["props"].add(("supply-chain:a-completer", e["motif"]))
+    tete = []
+    for p, raison in autres:
+        if p in comps and raison.startswith("vendor/"):
+            comps[p]["props"].add(("supply-chain:vendor-refuse", raison))
+        else:
+            tete.append(("supply-chain:refus-hors-composant", f"{p} : {raison}"))
     r = []
-    for p in sorted(comps):
-        c = comps[p]
+    for k in sorted(comps):
+        c = comps[k]
+        if c["hashes"] and any(n == "supply-chain:non-ferme" for n, _ in c["props"]):
+            raise X.Refus(f"SBOM : {k} à la fois fermé et refusé")
         c["hashes"] = [{"alg": a, "content": h} for a, h in sorted(c["hashes"])]
         c["properties"] = [{"name": n, "value": v} for n, v in sorted(c.pop("props"))]
-        r.append({k: v for k, v in c.items() if v})
+        r.append({k2: v for k2, v in c.items() if v})
+    complet = not refusees and not autres and not manques
+    tete = [("supply-chain:fermeture-complete", "oui" if complet else "non"), ("supply-chain:refus", str(len(refusees) + len(autres)))] + \
+        [("supply-chain:manque", m) for m in sorted(manques)] + sorted(tete)
     return {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
             "metadata": {"component": {"type": "application", "name": nom, "bom-ref": "racine"},
-                         "tools": {"components": [{"type": "application", "name": "fermeture"}]}}, "components": r}
+                         "tools": {"components": [{"type": "application", "name": "fermeture"}]},
+                         "properties": [{"name": n, "value": v} for n, v in tete]}, "components": r}
 
 
 def fermer(src, sortie, paquets, complement=None, roues=False, reglage=None):
@@ -1059,11 +1244,24 @@ def fermer(src, sortie, paquets, complement=None, roues=False, reglage=None):
             if not cachees:
                 break
             faits += f.lancer(cachees)
+        srcs = sources_conan(f, faits)
+        if srcs:
+            faits += f.lancer(srcs)
         n_mods = mods_go(f, src, paquets)
         vend = vendor_go(f, src, paquets)
         refs = references(src, faits)
         shutil.rmtree(sortie / "tmp-git", ignore_errors=True)
-        b = sbom(faits, src.name)
+        # SBOM complet : les refus de lancer avec leur entrée, les autres (vendor/) par PURL, les manques connus
+        restants = collections.Counter((X.purl(e), r) for e, r in f.refusees)
+        autres = []
+        for x in f.refus:
+            k = (x["purl"], x["raison"])
+            if restants[k]:
+                restants[k] -= 1
+            else:
+                autres.append(k)
+        manques = [f"{rel} : {n}" for rel, n in sorted(f.git_notes.items())] + f.manques
+        b = sbom(faits, src.name, sorted(f.refusees, key=lambda x: (X.purl(x[0]), x[1], str(x[0]))), autres, manques)
         (sortie / "bom.json").write_text(json.dumps(b, indent=1, ensure_ascii=False) + "\n")
         plus = {"references": refs, "git": f.git_notes, "vendor": vend, "reglage": REGLAGE}
         (sortie / "fermeture.json").write_text(json.dumps({"fichiers": sorted(f.fichiers, key=lambda x: x["chemin"]), "refus": sorted(f.refus, key=str), "go.mod": n_mods,

@@ -79,7 +79,9 @@ if __name__ == "__main__":
             es = au_dela.LECTEURS["cmake"](src, ".", {})
             print("postsrsd|lu", len(es), [(e["nom"], sorted(e["hashes"]), e["url"], e["motif"]) for e in es])
             G.vider(T / "postsrsd-nous")
-            f, _, _ = F.fermer(src, T / "postsrsd-nous", [{"type": "cmake"}])
+            # réglage du projet (décision du propriétaire, 26/11/2026) : sqlite.org, écrit hors des sources et relu
+            (T / "postsrsd-reglage.json").write_text(json.dumps({"hotes": ["sqlite.org"]}))
+            f, _, _ = F.fermer(src, T / "postsrsd-nous", [{"type": "cmake"}], reglage=F.lire_reglage(T / "postsrsd-reglage.json", src))
             print("postsrsd|fermeture", [(x["chemin"], x["preuve"]) for x in f.fichiers], [(x["purl"], x["raison"][:100]) for x in f.refus], flush=True)
             G.vider(T / "postsrsd-nous")
         except X.Refus as e:

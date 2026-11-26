@@ -65,7 +65,11 @@ def conan(racine, sous=".", options=None):
             m = re.fullmatch(r"([a-z0-9_+.-]+)/([^@#%\s]+)(?:@([^#%\s]+))?(?:#([0-9a-f]{32}))?(?:%[0-9.]+)?", x)
             if not m:
                 raise X.Refus(f"conan.lock : {x!r}")
-            r.append(X.entree("conan", m.group(1), m.group(2), "registre", hashes={}, props=props,
+            q = {"rrev": m.group(4)} if m.group(4) else {}
+            if m.group(3):
+                u, _, ch = m.group(3).partition("/")
+                q |= {"user": u, **({"channel": ch} if ch else {})}
+            r.append(X.entree("conan", m.group(1), m.group(2), "registre", hashes={}, props=props, qualif=q,
                               motif="révision de recette (md5) seulement" if m.group(4) else "sans révision"))
     return r
 

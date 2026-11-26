@@ -306,7 +306,10 @@ class Cas(unittest.TestCase):
             bom["components"] = [c for c in bom["components"] if c["name"] != "p"]
             if refus:
                 self.assertIn(refus, f.refus[0]["raison"])
-                self.assertEqual(bom["components"], [])
+                # SBOM complet : le refusé y est, sans hashes ; la valeur du verrou (zip de yarn) dite comme telle
+                c, = bom["components"]
+                self.assertNotIn("hashes", c)
+                self.assertIn(refus, {x["name"]: x["value"] for x in c["properties"]}["supply-chain:non-ferme"])
             else:
                 self.assertFalse(f.refus)
                 self.assertEqual(bom["components"][0]["hashes"], [{"alg": "SHA-256", "content": hashlib.sha256(b).hexdigest()}])

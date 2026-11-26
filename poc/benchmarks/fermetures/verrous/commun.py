@@ -25,7 +25,7 @@ class Refus(ValueError):
     pass
 
 
-def entree(type_, nom, version, source, url=None, hashes=None, commit=None, depot=None, props=(), motif=None, forme=None):
+def entree(type_, nom, version, source, url=None, hashes=None, commit=None, depot=None, props=(), motif=None, forme=None, qualif=None):
     if not nom or (version is not None and not isinstance(version, str)):
         raise Refus(f"entrée sans nom ou de version illisible : {type_} {nom!r} {version!r}")
     if commit is not None and not re.fullmatch(r"[0-9a-f]{40}", commit):
@@ -35,8 +35,11 @@ def entree(type_, nom, version, source, url=None, hashes=None, commit=None, depo
         motif = SANS_EMPREINTE
     if motif is None and source == "git" and not commit:
         motif = "dépendance git sans commit"
-    return {"type": type_, "nom": nom, "version": version, "source": source, "url": url, "hashes": hashes, "commit": commit,
-            "depot": depot, "props": sorted(set(props)), "motif": motif, "forme": forme}
+    r = {"type": type_, "nom": nom, "version": version, "source": source, "url": url, "hashes": hashes, "commit": commit,
+         "depot": depot, "props": sorted(set(props)), "motif": motif, "forme": forme}
+    if qualif:
+        r["qualif"] = dict(sorted(qualif.items()))
+    return r
 
 
 TAILLES = {"md5": 32, "sha1": 40, "sha224": 56, "sha256": 64, "sha384": 96, "sha512": 128, "sha3_224": 56, "sha3_256": 64, "sha3_384": 96, "sha3_512": 128}
@@ -114,6 +117,7 @@ def purl(e):
         q["vcs_url"] = f"git+{e['depot']}@{e['commit']}" if e["commit"] else f"git+{e['depot']}"
     elif e["source"] == "url" and e["url"]:
         q["download_url"] = e["url"]
+    q.update(e.get("qualif") or {})
     nom = quote(e["nom"], safe="/")
     p = f"pkg:{e['type']}/{nom}" + (f"@{quote(e['version'], safe='')}" if e["version"] else "")
     return p + ("?" + "&".join(f"{k}={quote(v, safe=':/')}" for k, v in sorted(q.items())) if q else "")
@@ -134,12 +138,12 @@ def fusion(entrees):
     """Une entrée par (type, nom, version, commit, empreintes, adresse) ; « dev », « build » et « bundled » ne restent que si toutes les portent."""
     portees = {}
     for e in entrees:
-        c = (e["type"], e["nom"], e["version"], e["commit"])
+        c = (e["type"], e["nom"], e["version"], e["commit"], tuple((e.get("qualif") or {}).items()))
         ici = set(e["props"]) & {"dev", "build", "bundled"}
         portees[c] = portees[c] & ici if c in portees else ici
     r, vus = [], {}
     for e in entrees:
-        c = (e["type"], e["nom"], e["version"], e["commit"])
+        c = (e["type"], e["nom"], e["version"], e["commit"], tuple((e.get("qualif") or {}).items()))
         e = {**e, "props": sorted((set(e["props"]) - {"dev", "build", "bundled"}) | portees[c])}
         k = c + (e["source"], e["url"], tuple(sorted(e["hashes"].items())))
         if k not in vus:
