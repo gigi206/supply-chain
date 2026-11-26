@@ -1,0 +1,72 @@
+début : 2026-11-26T22:52:26Z
+OK   bao : sha256 9c5f36287c673f386e1533e9c044169a248e4ee50dd54810fa766e95bd41b788 ; OpenBao v2.7.2 (9e0a0d3c3504a0a00b45e61355afac5e35c78379), committed 2026-10-26T20:32:27Z
+OpenBao du banc : version 2.7.2, scellé false, stockage inmem ; audit : banc/
+## P1 : pose (la liste qui serait soumise pour le cluster)
+Success! Enabled the transit secrets engine at: nix-transit/
+Success! Tuned the secrets engine at: nix-transit/
+     nix-transit/ : audit_non_hmac_request_keys = ["input"]
+Success! Uploaded policy: nix-signature
+     clé cache : type=ed25519 exportable=false allow_plaintext_backup=false deletion_allowed=false latest_version=1 supports_signing=true
+     jeton signataire : politiques=nix-signature ttl=1799 utilisations=0
+     témoins : nix-transit/keys = ["autre","cache"] ; transit/keys = ["vex"]
+## T1 : clé publique
+     public_key : Z/GV9d1NkDCYzYeIvpJDIlYEGoTwxQ7EPsGXuNzXQVo= (32 octets décodés)
+## Données : mini-cache sans signature, depuis le store de B7
+copying path '/nix/store/qd5zppkjc817wx17spby6qd053gvkb9d-binutils-wrapper-2.46-info' to 'file:///home/gigi/.cache/supply-chain-poc/nix-b11/mini'...
+     narinfo : 4 ; lignes Sig : 0 ; lignes CA : 1
+     kaem-unwrapped-1.9.1 : références 0
+     hex0-seed : références 0
+     binutils-2.46-info : références 0
+     binutils-wrapper-2.46-info : références 1
+## T2b puis T2 : signature par lot (sans écrire), puis unitaire (écrite)
+signer lot : 4 narinfo, 2 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets
+signer unitaire : 4 narinfo, 4 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+T2b signatures par lot : IDENTIQUES aux unitaires
+verifier OpenSSL : clé poc-nix-bao-1 de 32 octets ; 4 signature(s) vérifiée(s), 0 en échec
+témoin altéré (0ql80hyg6dqs00x15fggfz7a0dhs7swq.narinfo, NarSize + 1) : refusé
+## T3 : nix store verify du mini-cache
+checking '/nix/store/bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed'...
+checking '/nix/store/bwd1jdkgmfxhqz5j6jgd6s6mr1kk5izj-binutils-2.46-info'...
+checking '/nix/store/qd5zppkjc817wx17spby6qd053gvkb9d-binutils-wrapper-2.46-info'...
+     clé poc-nix-bao-1 seule : code 0
+     | checking '/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1'...
+     | checking '/nix/store/bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed'...
+     | checking '/nix/store/bwd1jdkgmfxhqz5j6jgd6s6mr1kk5izj-binutils-2.46-info'...
+     | checking '/nix/store/qd5zppkjc817wx17spby6qd053gvkb9d-binutils-wrapper-2.46-info'...
+     | path '/nix/store/qd5zppkjc817wx17spby6qd053gvkb9d-binutils-wrapper-2.46-info' is untrusted
+     | path '/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1' is untrusted
+     | path '/nix/store/bwd1jdkgmfxhqz5j6jgd6s6mr1kk5izj-binutils-2.46-info' is untrusted
+     clé poc-nix-cache-1 seule : code 2
+## T4 : substitution dans un store vierge
+     clé poc-nix-bao-1 seule : RÉUSSIE ; chemins dans le store : 4
+     clé poc-nix-cache-1 seule, kaem-unwrapped : REFUSÉE : error: cannot add path '/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1' because it lacks a signature by a trusted key
+## T7 : re-signature d'une copie du cache de B8
+     copie : 2382 narinfo sans Sig (0 ligne Sig), NAR par liens physiques
+signer lot : 2382 narinfo, 10 requête(s), 0.1 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+verifier OpenSSL : clé poc-nix-bao-1 de 32 octets ; 2382 signature(s) vérifiée(s), 0 en échec
+témoin altéré (001gp43bjqzx60cg345n2slzg7131za8.narinfo, NarSize + 1) : refusé
+     nix store verify --all, clé poc-nix-bao-1 seule : code 0 en 2 s ; 4 ligne(s) d'erreur
+     | checking '/nix/store/zz672n76bl9azpizsrv6cv61jfrip397-gettimeofday'...
+     | checking '/nix/store/zzpghyckmljy4pzbmnj5vnbigmjv4a3d-write.drv'...
+     cache de B8 inchangé (narinfo 65a6da47d2ee9f8b)
+## T5 : ce que permet le jeton nix-signature
+     lecture de nix-transit/keys/cache : HTTP 200
+     signature par cache : HTTP 200
+     signature par nix-transit/autre : HTTP 403
+     signature par transit/vex : HTTP 403
+     export de cache : HTTP 403
+     configuration de cache (exportable) : HTTP 403
+     sauvegarde de cache : HTTP 403
+     rotation de cache : HTTP 403
+     création d'un jeton fils : HTTP 403
+     révocation de soi : HTTP 204
+     signature par cache après révocation : HTTP 403
+     clé cache après T5 : exportable=false latest_version=1
+## T6 : journal d'audit du banc
+     témoin : signature de transit/vex par la racine : HTTP 200
+     requête unitaire, input : EN CLAIR, décodé égal à une empreinte du mini-cache (1;/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped…)
+     requête par lot, batch_input[0].input : EN CLAIR (1;/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped…)
+     réponse unitaire, signature : HMAC
+     témoin transit/sign/vex (racine), input : HMAC
+     signatures réussies de nix-transit/sign/cache par identité : token 17
+fin : 2026-11-26T22:52:39Z

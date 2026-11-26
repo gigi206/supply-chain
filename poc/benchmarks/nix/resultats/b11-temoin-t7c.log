@@ -1,0 +1,8 @@
+début : 2026-11-26T22:53:38Z ; nproc : 16
+liens physiques du NAR copié : 1
+octet 60000 : 00 -> ff
+NAR compressé : différent
+T7c nix store verify --all (NAR altéré) : code 1
+path '/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1' was modified! expected hash 'sha256:1wkvv83kimb3f36zcjka4blvlbbbc9sz6y6jjag64lyq93629d7n', got 'sha256:07mpa51xfy3j5sqv28218clhcfcpmh6qycmrp648jns2jsc2qm6y'
+témoin : mini-cache d'origine, même commande : code 0
+fin : 2026-11-26T22:53:38Z

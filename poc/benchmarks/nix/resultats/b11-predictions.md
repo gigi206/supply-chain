@@ -43,3 +43,12 @@ Les signatures sont posées hors de Nix (schéma de B9) : empreinte `1;chemin;Na
 Script : [`b11-banc.sh`](../b11-banc.sh), outil [`b11-signer.py`](../b11-signer.py), politique [`b11/nix-signature.hcl`](../b11/nix-signature.hcl), commités avec ces prédictions.
 
 Ce banc ne mesure qu'un OpenBao 2.7.2 en mode dev. Il ne prouve rien du stockage raft, du scellement ni de l'audit vers Loki du cluster.
+
+## Additif : témoin du contenu pour T7 (écrit à 2026-11-26T22:53:09Z, après le passage, avant ce témoin)
+
+T7 a vérifié 2 382 chemins en 2 s, durée qui fait douter d'une relecture du contenu des NAR. Témoin, sur une copie du mini-cache dont les NAR sont des fichiers propres (aucun lien vers le cache de B8) :
+
+| N° | Contrôle | Prédiction |
+|---|---|---|
+| T7c | Un octet du NAR de `kaem-unwrapped` modifié, puis `nix store verify --all` avec la clé `poc-nix-bao-1` | Échec : le chemin est signalé comme modifié (hash différent), code non nul |
+| T7t | Somme des `NarSize` du cache de B8 | Relevée, pour juger si 2 s est plausible |
