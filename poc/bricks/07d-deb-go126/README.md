@@ -568,6 +568,6 @@ Accord « J'autorise » (Jobs de la porte). Le deb neuf `734e2abd` passe `ec` sa
 est refusé sur la VSA et le scan, absents jusqu'aux étapes 7 et 9, comme prévu. Le deb en service `60f25f5c` garde son verdict
 (tout `ok`). **Étape 6 de la carte faite** : packaging `b11c99a9`, fermeture `e47f8719`, `construire-deb@fc29f221`, pipelines
 `prefetch-deb-sample-app@83169ee0` et `sample-app-deb@517161f1`, deb `734e2abd` (deux passages, égal à l'essai), liste revue
-posée dans la porte. Écarts consignés : lintian (forme de la prédiction), deux dossiers vides dans les entrées de l'essai, trois
-erreurs de script corrigées avant mesure. **Reste ouverte** : la bascule des déclencheurs (défaut proposé : étape 7, avec la cible du
+posée dans la porte. Écarts consignés : lintian (forme de la prédiction), deux dossiers vides dans les entrées de l'essai, deux
+erreurs de script corrigées avant mesure (`construction-go.sh prealables`). **Reste ouverte** : la bascule des déclencheurs (défaut proposé : étape 7, avec la cible du
 scanner). Suite : étape 7 (signature OpenPGP de la 09, cible du CronJob de scan, scan, VEX du deb).
