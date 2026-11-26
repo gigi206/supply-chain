@@ -1,0 +1,7 @@
+# pipeline-go.sh admission, 2026-11-26T19:00:33Z, c3ead4a1, journal pipeline-go-admission.log
+OK   paquets de la liste, de l'amorce : 199 20
+OK   liste et amorce égales au cache de s4a : égales
+OK   builder-sbuild.yaml : variables @…@ restantes hors commentaires : 0
+OK   Pipeline builder-sbuild dans builds, avant : 
+OK   dry-run serveur (webhook de Tekton) : pipeline.tekton.dev/builder-sbuild
+OK   Pipeline builder-sbuild dans builds, après : 

@@ -379,3 +379,10 @@ jetable. Par rapport à la 06 : 31 lignes ajoutées, 2 modifiées (`runAfter` et
 (second passage, après correction du script) et `reseau` (lecture seule) sont tenus ; rien n'est signé ni poussé. Prédictions du
 PipelineRun écrites d'avance, dont le manifeste `627a3614…` ; un seul passage prévu. [Résultats](resultats/pipeline-go-predictions.md).
 Suite : signature de la pipeline, puis bundle, puis PipelineRun, chacun sur accord nommé.
+
+## Additif (note de 2026-11-26T19:00:58Z) : dry-run serveur, E8 réécrite
+
+Sur avis du conseiller : étape `admission` ajoutée, la pipeline rendue passe le webhook de Tekton en dry-run serveur, et rien
+n'est créé (P7 tenue). E8 est réécrite avant tout lancement : l'échantillonneur de fond de `/w` sous-estime le pic (06 : 397 Mo
+contre 1 137 Mo en mesure ponctuelle) ; la prédiction porte maintenant sur les mesures ponctuelles (1 203 et 1 604 Mo).
+[Résultats](resultats/pipeline-go-predictions.md).

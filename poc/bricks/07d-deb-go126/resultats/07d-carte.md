@@ -39,3 +39,6 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 17:07:02 (26/11) | 17:09:51Z | étape 4 : liste revue écrite (avis du conseiller), docs/03, README (début = fin de la tranche précédente ; 17:07:20 écrit d abord à la main, corrigé) |
 | 17:43:50 (26/11) | 17:43:50Z | étape 4 : décision « Garde les deux » consignée (attente du propriétaire de 17:09:51 à la reprise non comptée ; heure de reprise non relevée) |
 | 18:51:34 (26/11) | 18:56:24Z | étape 5 à sec : conseiller, pipeline-go.sh, prédictions, prealables (2 passages), reseau, consignation (début relevé par date -u à la reprise ; lecture de s4a.sh d avant le redémarrage de l hôte sans heure relevée, non comptée ; reprise de l hôte de 18:43:40 à 18:49:07 comptée à la 08, pas ici) |
+| 18:40:50 (26/11) | 18:43:33Z | étape 5 : lecture de s4a.sh et des gabarits avant le redémarrage de l hôte (bornes : messages « continue » et « ça a reboot » du journal de session ; ajoutée après coup, la tranche de 18:51:34 la disait non comptée) |
+| 18:49:25 (26/11) | 18:51:34Z | étape 5 : reprise, plan et lecture (début : message « continue » du journal de session) |
+| 18:56:24 (26/11) | 19:00:58Z | étape 5 : avis du conseiller, contrôles de reprise manquants (lecture seule), E8 réécrite, P7, admission (début = fin de la tranche précédente) |
