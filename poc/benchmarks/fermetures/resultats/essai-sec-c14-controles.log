@@ -1,0 +1,9 @@
+tour 1 : code 0
+tour 2 : code 0
+java-gradle|fermeture.json|égal entre les deux tours
+java-gradle|bom.json|égal entre les deux tours
+java-signal|fermeture.json|égal entre les deux tours
+java-signal|bom.json|égal entre les deux tours
+cpp-memgraph|fermeture.json|égal entre les deux tours
+cpp-memgraph|bom.json|égal entre les deux tours
+BILAN|{"fermetures": 6, "refus": 86, "fermetures KO": 0, "complètes": 2}

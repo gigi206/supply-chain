@@ -1,0 +1,9 @@
+2026-11-26T12:51:08Z
+2026-11-26T12:51:08Z
+sans|1 fichiers|55 composants|54 refus| ['pkg:gem/mygem@0.0.1 : aucune empreinte dans le verrou', 'pkg:gem/actioncable@6.1.7 : aucune empreinte dans le verrou', 'pkg:gem/actionmailbox@6.1.7 : aucune empreinte dans le verrou']
+proposer|54 empreintes|0 sans registre| []
+avec|55 fichiers|55 composants|0 refus| []
+altéré|54 fichiers|55 composants|1 refus| ['pkg:gem/rake@13.2.1 : empreinte sha256 fausse : attendu 000000000000000000000000…, reçu 46cb38dae65d7d74b6020a4a…']
+altérée : https://rubygems.org/downloads/rake-13.2.1.gem ; refus : ['pkg:gem/rake@13.2.1']
+CODE DE SORTIE 0
+2026-11-26T12:51:17Z

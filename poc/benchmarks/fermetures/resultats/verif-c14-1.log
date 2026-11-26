@@ -1,0 +1,16 @@
+2026-11-26T14:20:43Z
+--- H6 mesuré à part : fermés d'avant face aux fermés d'après
+partie-b-fermer/java-signal DIFFÉRENTS (1647 -> 1830 fermés, 183 nouveaux, 0 disparus)
+BILAN fermés {'égaux': 65, 'DIFFÉRENTS': 1}
+--- H4 : face à l'essai à sec (tour 1)
+java-gradle fermeture.json égal à l'essai à sec
+java-gradle bom.json égal à l'essai à sec
+java-signal fermeture.json DIFFÉRENT
+java-signal bom.json égal à l'essai à sec
+cpp-memgraph fermeture.json égal à l'essai à sec
+cpp-memgraph bom.json égal à l'essai à sec
+--- H3 : memgraph, lignes changées face à la copie d'avant
+fermeture.json 2 lignes : ['-   "raison": "adresse hors de la liste revue : https://altushost-bul.dl.sourceforge.net/project/libuuid/libuuid-1.0.3.tar.gz?viasf=1&fid=ffb2234bf097', '+   "raison": "redirection hors de la liste revue depuis https://downloads.sourceforge.net/project/libuuid/libuuid-1.0.3.tar.gz"']
+bom.json 2 lignes : ['-     "value": "adresse hors de la liste revue : https://altushost-bul.dl.sourceforge.net/project/libuuid/libuuid-1.0.3.tar.gz?viasf=1&fid=ffb2234bf09', '+     "value": "redirection hors de la liste revue depuis https://downloads.sourceforge.net/project/libuuid/libuuid-1.0.3.tar.gz"']
+CODE DE SORTIE 0
+2026-11-26T14:20:44Z

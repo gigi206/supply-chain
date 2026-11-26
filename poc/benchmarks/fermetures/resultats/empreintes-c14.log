@@ -1,0 +1,7 @@
+2026-11-26T14:16:36Z
+BILAN|66 fermetures avant, 66 après : 64 égales à l'octet, 2 différentes, 0 absentes après, 0 nouvelles
+DIFFÉRENTE partie-b-fermer/cpp-memgraph 2 fichiers : ['bom.json', 'fermeture.json']
+DIFFÉRENTE partie-b-fermer/java-signal 3 fichiers : ['bom.json', 'fermeture.json', 'maven-sommes/checksums.sha256']
+DÉTAIL|{"bom.json différent": 2, "bom.json égal": 64, "deps différent": 1, "deps égal": 65, "fermeture.json différent": 2, "fermeture.json égal": 64}
+CODE DE SORTIE 0
+2026-11-26T14:16:36Z

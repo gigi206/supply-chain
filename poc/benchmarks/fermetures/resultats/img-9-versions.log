@@ -1,0 +1,10 @@
+2026-11-26T13:46:51Z
+ruby 0 TEMOIN interfaces lo resolution non | ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [x86_64-linux] | 4.0.20 
+node 0 TEMOIN interfaces lo resolution non | v22.23.5 | 1.22.22 | Python 3.13.5 | gcc (Debian 14.2.0-19) 14.2.0 
+pnpm 127 TEMOIN interfaces lo resolution non | 11.20.0 /bin/sh: 1: node: not found
+uv 0 TEMOIN interfaces lo resolution non | uv 0.13.10 (x86_64-unknown-linux-musl) | Python 3.13.18 
+composer 0 TEMOIN interfaces lo resolution non | Composer version 2.11.3 2026-11-24 10:14:18 | git version 2.54.1 PHP version 8.5.13 (/usr/local/bin/php)
+Run the "diagnose" command to get more detailed diagnostics output.
+maven 0 TEMOIN interfaces lo resolution non | Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5) | openjdk version "21.0.12.1" 2026-08-18 LTS 
+CODE DE SORTIE 0
+2026-11-26T13:47:03Z

@@ -1,0 +1,19 @@
+2026-11-26T14:20:44Z
+img-6-uv|uv-docker|--frozen complet|rejeu : 6 servies, 
+img-7-uv|uv-docker|--frozen complet|rejeu : 7 servies, 
+img-8-uv|uv-docker|--frozen complet|rejeu : 20 servies, 
+img-9-uv|uv-docker|--frozen complet|rejeu : 0 servies, 
+img-6-uv|uv-docker|rien servi|rejeu : 0 servies, 
+img-7-uv|uv-docker|rien servi|rejeu : 0 servies, 
+img-8-uv|uv-docker|rien servi|rejeu : 0 servies, 
+img-9-uv|uv-docker|rien servi|rejeu : 0 servies, 
+img-6-pnpm|pnpm-ni trustLockfile=true|rien servi|rejeu : 0 servies, 348 refusées 
+img-7-pnpm|pnpm-ni trustLockfile=true|rien servi|rejeu : 0 servies, 296 refusées 
+img-8-pnpm|pnpm-ni trustLockfile=true|rien servi|rejeu : 0 servies, 174 refusées 
+img-9-pnpm|pnpm-ni trustLockfile=true|rien servi|rejeu : 0 servies, 164 refusées 
+H1 : 183 par le .module ; 3 dans le dossier d'une autre version : ['maven/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.jar', 'maven/com/google/guava/guava/33.4.8-android/guava-33.4.8-android.jar', 'maven/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar']
+Maven Central 200 https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.pom
+Maven Central 200 https://repo.maven.apache.org/maven2/org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.pom
+Maven Central 429 https://repo.maven.apache.org/maven2/org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.jar
+CODE DE SORTIE 0
+2026-11-26T14:20:44Z

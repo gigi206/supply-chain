@@ -1,0 +1,8 @@
+2026-11-26T12:37:13Z
+REFUS bundler/scenarios/bundler_e2e_missing_gemspec/out/.build-config.yaml ligne 16 : construction non prévue : '|2'
+REFUS bundler/scenarios/bundler_e2e_ruby33/out/.build-config.yaml ligne 16 : construction non prévue : '|2'
+REFUS bundler/scenarios/bundler_e2e_ruby40/out/.build-config.yaml ligne 16 : construction non prévue : '|2'
+REFUS pip/scenarios/pip_e2e_rust_extensions/out/.build-config.yaml ligne 10 : construction non prévue : '|+'
+BILAN|135 fichiers : 131 égaux, 0 KO, 4 refusés ; 22243 altérations : 12022 acceptées à l'identique, 0 acceptées à tort ; 15 cas fixes : 5 acceptés à l'identique, 0 acceptés à tort
+CODE DE SORTIE 0
+2026-11-26T12:37:39Z

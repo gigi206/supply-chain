@@ -1,0 +1,49 @@
+2026-11-26T12:28:21Z
+empreinte du brouillon 304aea5bfef31bea
+java-gradle|88 fichiers, 150566367 octets|preuves {'sha256': 88}|116 composants|complète non|28 refus {'signature PGP ou empreinte faible seulement': 7, 'absent des': 20, 'fausse': 1}
+java-gradle|refus|pkg:maven/at.yawk.lz4/lz4-java@1.11.4|signature PGP ou empreinte faible seulement
+java-gradle|refus|pkg:maven/com.andreapivetta.kolor/kolor@0.0.2|Gradle : kolor-0.0.2.jar absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/com.google.protobuf/protobuf-java@3.21.12|signature PGP ou empreinte faible seulement
+java-gradle|refus|pkg:maven/com.google.android.studio/android-studio@2026.2.2.8|Gradle : android-studio-2026.2.2.8-rabbit2-linux.tar.gz absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/com.google.android.studio/android-studio@2026.2.2.8|Gradle : android-studio-2026.2.2.8-rabbit2-windows.zip absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/com.burgstaller/okhttp-digest@1.10|Gradle : okhttp-digest-1.10.jar absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/com.google.android.studio/android-studio@2026.2.2.8|Gradle : android-studio-2026.2.2.8-rabbit2-mac.dmg absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/com.google.android.studio/android-studio@2026.2.2.8|Gradle : android-studio-2026.2.2.8-rabbit2-mac_arm.dmg absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/idea/ideaIU@2026.2.1|Gradle : ideaIU-2026.2.1-aarch64.dmg absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/idea/ideaIU@2026.2.1|Gradle : ideaIU-2026.2.1.dmg absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/idea/ideaIU@2026.2.1|Gradle : ideaIU-2026.2.1.tar.gz absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/idea/ideaIU@2026.2.1|Gradle : ideaIU-2026.2.1.win.zip absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/idea/ideaIU@2026.2.1|Gradle : ideaIU-2026.2.1-aarch64.tar.gz absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/itext/itext@2.0.8|Gradle : itext-2.0.8.jar absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/jquery/jquery.min@3.7.1|Gradle : jquery.min-3.7.1.js absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/net.swiftzer.semver/semver@1.1.1|empreinte sha256 fausse : reçu f028546d70326b93314a4f44…, aucune des 1 admises
+java-gradle|refus|pkg:maven/org.asciidoctor/asciidoctorj-groovy-dsl@2.0.0|Gradle : asciidoctorj-groovy-dsl-2.0.0.jar absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/org.codehaus.groovy.modules.http-builder/http-builder@0.7.2|Gradle : http-builder-0.7.2.jar absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/org.reactivestreams/reactive-streams@1.0.4|signature PGP ou empreinte faible seulement
+java-gradle|refus|pkg:maven/org.safere/safere@1.1.0|signature PGP ou empreinte faible seulement
+java-gradle|refus|pkg:maven/org.nodejs/node@16.13.2|Gradle : node-16.13.2-darwin-arm64.tar.gz absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/org.nodejs/node@16.13.2|Gradle : node-16.13.2-darwin-x64.tar.gz absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/org.ysb33r.gradle.jruby/jrubygradle-resolver@3.0.0|signature PGP ou empreinte faible seulement
+java-gradle|refus|pkg:maven/xalan/serializer@2.7.3|signature PGP ou empreinte faible seulement
+java-gradle|refus|pkg:maven/xalan/xalan@2.7.3|signature PGP ou empreinte faible seulement
+java-gradle|refus|pkg:maven/org.nodejs/node@16.13.2|Gradle : node-16.13.2-linux-x64.tar.gz absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/org.nodejs/node@16.13.2|Gradle : node-16.13.2-win-x64.zip absent des 6 dépôts du réglage
+java-gradle|refus|pkg:maven/xhtmlrenderer/xhtmlrenderer@R8rc1|Gradle : xhtmlrenderer-R8rc1.jar absent des 6 dépôts du réglage
+java-signal|1830 fichiers, 1906848096 octets|preuves {'sha256': 1647, 'sha256+adresse du .module': 183}|1830 composants|complète oui|0 refus {}
+cpp-memgraph|318 fichiers, 2101308086 octets|preuves {'sha256+révision et manifeste (md5)': 236, 'sha256': 82}|333 composants|complète non|15 refus {': 404': 12, 'hors de la liste': 1, 'redirection hors de la liste': 1, 'source git (commit) dans conandata.yml : non prévue': 1}
+cpp-memgraph|refus|pkg:conan/usearch@2.21.4?rrev=4a0f33f70c1d90409ead8fd562bbf19a|https://center2.conan.io/v2/conans/usearch/2.21.4/_/_/revisions/4a0f33f70c1d90409ead8fd562bbf19a/files : 404
+cpp-memgraph|refus|pkg:conan/rocksdb@8.1.1-memgraph?rrev=f94dcb36f7f96ad5fbe0c80fc0b70605|https://center2.conan.io/v2/conans/rocksdb/8.1.1-memgraph/_/_/revisions/f94dcb36f7f96ad5fbe0c80fc0b70605/files : 404
+cpp-memgraph|refus|pkg:conan/pulsar-client-cpp@4.0.0-memgraph?rrev=acac5957d514941d014f8d81383c7300|https://center2.conan.io/v2/conans/pulsar-client-cpp/4.0.0-memgraph/_/_/revisions/acac5957d514941d014f8d81383c7300/files : 404
+cpp-memgraph|refus|pkg:conan/nlohmann_json@3.11.3-memgraph?rrev=1e8fcaac68492f80bee0a61148cd0287|https://center2.conan.io/v2/conans/nlohmann_json/3.11.3-memgraph/_/_/revisions/1e8fcaac68492f80bee0a61148cd0287/files : 404
+cpp-memgraph|refus|pkg:conan/nuraft@2.1.0-memgraph?rrev=2a88bf75ba1665067733dfa3c420d27b|https://center2.conan.io/v2/conans/nuraft/2.1.0-memgraph/_/_/revisions/2a88bf75ba1665067733dfa3c420d27b/files : 404
+cpp-memgraph|refus|pkg:conan/libseccomp@2.6.0?rrev=3c6152149170a989c76792d2483e4be3|https://center2.conan.io/v2/conans/libseccomp/2.6.0/_/_/revisions/3c6152149170a989c76792d2483e4be3/files : 404
+cpp-memgraph|refus|pkg:conan/librdtsc@0.3-memgraph?rrev=8a9ccebd98e335028fc8acd6c613f7f0|https://center2.conan.io/v2/conans/librdtsc/0.3-memgraph/_/_/revisions/8a9ccebd98e335028fc8acd6c613f7f0/files : 404
+cpp-memgraph|refus|pkg:conan/libbcrypt@1.0-memgraph?rrev=91f85d9bbcc9f41e727f388b22af8dca|https://center2.conan.io/v2/conans/libbcrypt/1.0-memgraph/_/_/revisions/91f85d9bbcc9f41e727f388b22af8dca/files : 404
+cpp-memgraph|refus|pkg:conan/jemalloc@5.2.1-memgraph?rrev=de329b2d16385cf693644a380748f3ce|https://center2.conan.io/v2/conans/jemalloc/5.2.1-memgraph/_/_/revisions/de329b2d16385cf693644a380748f3ce/files : 404
+cpp-memgraph|refus|pkg:conan/gflags@2.2.0-memgraph?rrev=f3a215076f339b20ab3605c8a8a7ca72|https://center2.conan.io/v2/conans/gflags/2.2.0-memgraph/_/_/revisions/f3a215076f339b20ab3605c8a8a7ca72/files : 404
+cpp-memgraph|refus|pkg:conan/boost@1.91.0-memgraph?rrev=02b22d31305b14d0fa6289a698422f70|https://center2.conan.io/v2/conans/boost/1.91.0-memgraph/_/_/revisions/02b22d31305b14d0fa6289a698422f70/files : 404
+cpp-memgraph|refus|pkg:conan/ccache@4.12.3-memgraph?rrev=05bce7d7acb37a34e62b7ba1ccd14584|https://center2.conan.io/v2/conans/ccache/4.12.3-memgraph/_/_/revisions/05bce7d7acb37a34e62b7ba1ccd14584/files : 404
+cpp-memgraph|refus|pkg:generic/thrift@0.21.0?download_url=http://archive.apache.org/dist/thrift/0.21.0/thrift|adresse hors de la liste revue : http://archive.apache.org/dist/thrift/0.21.0/thrift-0.21.0.tar.gz
+cpp-memgraph|refus|pkg:generic/libuuid@1.0.3?download_url=https://downloads.sourceforge.net/project/libuuid/l|redirection hors de la liste revue depuis https://downloads.sourceforge.net/project/libuuid/libuuid-1.0.3.tar.gz
+cpp-memgraph|refus|pkg:generic/gnu-config@cci.20210814?download_url=https://https.git.savannah.gnu.org/git/co|source git (commit) dans conandata.yml : non prévue
+2026-11-26T12:35:06Z
