@@ -1,0 +1,27 @@
+# Étape 6, troisième partie : construire-deb et pipeline sample-app-deb sur l'image 627a3614, prédictions (2026-11-26T21:10:40Z)
+
+Écrites avant tout lancement de [`construction-go.sh`](../construction-go.sh), et commitées avant lui. Gabarits de la 06 inchangés ;
+le cache de s4d est lu sans y écrire ; les déclencheurs en service ne sont pas touchés. Accords nommés : signature de
+`construire-deb` ; son bundle dans Zot ; signature de la pipeline ; son bundle ; puis (étapes à écrire) les PipelineRuns.
+
+## prealables (hôte, Zot jetable 127.0.0.1:5080)
+
+- **C1.** Témoins des tâches de la 06 : `construire-deb` versionnée de la 06 égale au rendu du cache de s4d (signature exceptée) et
+  vérifiée ; `preparer-deb` versionnée vérifiée ; leurs bundles reproduits dans le Zot jetable : `3726ff0b` et `588617b8`.
+- **C2.** Témoin de la pipeline de la 06 : rendu avec les références de la 06 identique octet pour octet au rendu du cache ;
+  `pipeline.ref` du cache = `ed471138` (celui du TriggerTemplate) ; signature vérifiée ; contenu = rendu ; copie altérée refusée ;
+  bundle `ed471138` reproduit.
+- **C3.** `construire-deb` 07d (rendu de `deb-go.sh`) : image `627a3614` ; 2 lignes de différence avec le rendu de la 06 (l'image).
+- **C4.** Pipeline 07d rendue avec un `construire-deb` factice : exactement 3 valeurs changées par rapport à la 06, fermeture deb
+  (`bb7599a2` → `e47f8719`), packaging (`f0ed7a71` → `b11c99a9`) et `construire-deb` (`3726ff0b` → factice).
+
+## signer_tache, bundle_tache, signer_pipeline, bundle_pipeline (accords)
+
+- **T1-T4.** `construire-deb` 07d signée une fois, vérifiée, contenu = rendu, copie altérée (image) refusée, deux poussées dans le
+  Zot jetable au même digest : BUNDLE PRÉDIT ; signature versionnée `deb/construire-deb.signee.yaml` de la 07d.
+- **U1-U2.** Deux poussées sous `tekton/tasks/construire-deb:07d`, digest prédit.
+- **Liste revue (à la main, entre U et Q).** Référence ajoutée sous `construire-deb` dans `08-trust-plane/politique/porte/taches.yml`,
+  commit à relire par le propriétaire ; `signer_pipeline` refuse une `construire-deb` absente de la liste.
+- **Q0-Q4.** Pipeline rendue avec ce bundle (2 lignes de différence avec le rendu factice), signée une fois, vérifiée, contenu =
+  rendu, copie altérée (packaging) refusée, BUNDLE PRÉDIT ; signature versionnée `deb/sample-app-deb.signee.yaml`.
+- **V1-V2.** Deux poussées sous `tekton/pipelines/sample-app-deb:07d`, digest prédit.

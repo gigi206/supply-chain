@@ -1,0 +1,236 @@
+#!/usr/bin/env bash
+# Brique 07d, étape 6 de la carte, troisième partie : construire-deb re-signée sur l'image de builder 627a3614 (seule la ligne image
+# change, deb-go.sh P3), puis pipeline sample-app-deb de la 06 (gabarit inchangé) rendue avec construire-deb 07d, le packaging
+# corrigé (b11c99a9, deb-go-publier.log) et la fermeture à 158 paquets (fermeture-go.sh) ; preparer-deb@588617b8,
+# publier-image@d21931f3 et la fermeture applicative 50dc73f7 inchangées. Écrit à sec le 26/11/2026 ; s4d.sh n'est pas modifié et
+# son cache (s4d-06) est lu sans y écrire. Les déclencheurs (TriggerTemplate declencheurs/sample-app-deb, CronJob rattrapage-deb)
+# ne sont pas touchés : les PipelineRuns de ce script portent leur propre nom (s6-07d-deb-1, -2).
+#   prealables  hôte, Zot JETABLE (127.0.0.1:5080) : références de la liste revue ; témoins de la 06 (construire-deb et
+#               preparer-deb versionnées : bundles 3726ff0b et 588617b8 reproduits ; pipeline du cache de s4d : rendu identique,
+#               signature vérifiée, contenu = rendu, bundle ed471138 reproduit) ; construire-deb 07d = rendu de deb-go.sh ;
+#               pipeline 07d rendue (construire-deb factice) : écart avec la 06 limité aux lignes attendues
+#   signer_tache  hôte seul, ACCORD NOMMÉ : construire-deb 07d signée une fois (reprise si signée), vérifiée, contenu = rendu,
+#               négatif, bundle prédit (Zot jetable, deux poussées), signature versionnée deb/construire-deb.signee.yaml
+#   bundle_tache  ÉCRITURE dans le vrai Zot, ACCORD NOMMÉ : tekton/tasks/construire-deb:07d, deux poussées, digest prédit
+#   signer_pipeline  hôte seul, ACCORD NOMMÉ : pipeline rendue avec le bundle de construire-deb 07d, signée une fois, contrôles,
+#               bundle prédit, signature versionnée deb/sample-app-deb.signee.yaml
+#   bundle_pipeline  ÉCRITURE dans le vrai Zot, ACCORD NOMMÉ : tekton/pipelines/sample-app-deb:07d, deux poussées, digest prédit
+# Le PipelineRun, la comparaison et la provenance seront ajoutés avant leur accord. La liste revue (08) reçoit la référence de
+# construire-deb 07d à la main, après signer_tache et avant bundle_pipeline (commit relu par le propriétaire).
+# Prédictions : resultats/construction-go-predictions.md, commitées avant tout lancement.
+# Usage (racine du dépôt) : [ACCORD='…'] DISTRO=rke2 mise exec -- bash poc/bricks/07d-deb-go126/construction-go.sh <étape>   (journal : resultats/construction-go-<étape>.log)
+set -euo pipefail
+export LC_ALL=C
+h=$(cd "$(dirname "$0")" && pwd)
+here=$h/../08-trust-plane
+. "$here/commun.sh"   # repo, REG, REG_HOTE, W, S, P, bundle, listee, auth_zot
+R=$h/resultats
+D06=$h/../06-deb-sbuild/deb
+S4D=$W/s4d-06                                       # cache de s4d (reprise du 23/11) : lu, jamais écrit
+TD=$HOME/.cache/supply-chain-poc/07d/deb-go          # deb-go.sh : rendu de construire-deb 07d
+TF=$HOME/.cache/supply-chain-poc/07d/fermeture-go    # fermeture-go.sh : fermeture publiée
+T=$HOME/.cache/supply-chain-poc/07d/construction-go
+SIG_CD=$h/deb/construire-deb.signee.yaml
+SIG_PIPE=$h/deb/sample-app-deb.signee.yaml
+mkdir -p "$T" "$R" "$h/deb"
+
+PREPARER=$REG/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+CD06=$REG/tekton/tasks/construire-deb@sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a
+PUBLIER=$REG/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+FERM06=$REG/builds/fermetures/sample-app-deb@sha256:bb7599a2e1cde30770fdb4405a5f9cce94de5ea5b12c358e512dfbe7d5b9f290
+SOURCES=$REG/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+PKG06=$REG/entrees/sample-app/packaging-deb@sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f
+PKGGO=$REG/entrees/sample-app/packaging-deb@sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db
+IMAGE=$REG/builds/sample-app-deb
+PIPE06=sha256:ed471138e467430295079b4cbbafbc9213626d0c4804f34c6e329763122ccda6   # TriggerTemplate declencheurs/sample-app-deb
+FACTICE=sha256:$(printf '0%.0s' {1..64})
+CLE=$S/taches.key   # jamais lue ni affichée : passée à tkn
+PUB=$P/taches.pub
+ZJ=127.0.0.1:5080
+
+attendu() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "KO   $1 : $2 (attendu : $3)" >&2; exit 1; }; }
+sha() { sha256sum < "$1" | cut -c1-64; }
+remplacer() { # source destination clé=valeur… : comme s4d.sh
+  python3 -I - "$@" <<'FIN'
+import sys
+src, dst, *kv = sys.argv[1:]
+paires = [a.split('=', 1) for a in kv]
+r = []
+for ligne in open(src, encoding='utf-8').read().split('\n'):
+    if not ligne.lstrip().startswith('#'):
+        for k, v in paires:
+            ligne = ligne.replace(f'@{k}@', v)
+    r.append(ligne)
+open(dst, 'w', encoding='utf-8').write('\n'.join(r))
+FIN
+  ! grep -n '@[A-Z_]*@' "$2" | grep -v '^[0-9]*:#' || { echo "KO   variable non rendue dans ${2##*/}" >&2; exit 1; }
+}
+rendre_pipeline() { # destination construire fermeture packaging
+  remplacer "$D06/sample-app-deb.yaml" "$1" "PREPARER=$PREPARER" "CONSTRUIRE=$2" "PUBLIER=$PUBLIER" \
+    "FERMETURE_DEB=$3" "FERMETURE_SOURCES=$SOURCES" "PACKAGING=$4" "IMAGE=$IMAGE"
+}
+fermeture() { # fermeture à 158 publiée deux fois par fermeture-go.sh, égale à la prédite
+  local a b c
+  a=$(cat "$TF/fermeture-predite"); b=$(cat "$TF/s6-07d-fermeture-1.digest"); c=$(cat "$TF/s6-07d-fermeture-2.digest")
+  [ "$a" = "$b" ] && [ "$a" = "$c" ] || { echo "KO   fermeture à 158 non publiée ou différente de la prédite ($a $b $c)" >&2; exit 1; }
+  echo "$REG/builds/fermetures/sample-app-deb@$a"
+}
+verifie() { tkn "$1" verify "$2" -K "$PUB" > "$T/verif.out" 2>&1 && echo acceptée || echo "refusée ($(grep -m1 '^Error' "$T/verif.out" | cut -c1-120))"; }
+norme() { # comme pipeline-go.sh et builder-go.sh
+  yq -o=json '.' "$1" | jq -S 'del(.metadata.annotations["tekton.dev/signature"]) | if (.metadata.annotations // {}) == {} then del(.metadata.annotations) else . end
+    | walk(if type == "object" and has("resources") and .resources == {} then del(.resources) else . end)
+    | if .spec.results then .spec.results |= map(if .description == "" then del(.description) else . end) else . end'
+}
+egal() { if cmp -s <(norme "$1") <(norme "$2"); then echo égal; else diff <(norme "$1") <(norme "$2") | head -n 10 | sed 's/^/     /' >&2; echo différent; fi; }
+negatif() { # genre nom fichier-signé motif remplacement : copie altérée, refusée
+  sed "0,/$4/s//$5/" "$3" > "$T/alteree.yaml"
+  attendu "$2 : la copie altérée diffère" "$(cmp -s "$3" "$T/alteree.yaml" && echo non || echo oui)" oui
+  case $(verifie "$1" "$T/alteree.yaml") in refusée*) attendu "$2 : négatif, copie altérée" refusée refusée ;;
+    *) attendu "$2 : négatif, copie altérée" acceptée refusée ;; esac
+}
+ZJPID=""
+zj_demarrer() {
+  [ ! -e "$T/zot" ] || find ~/.cache/supply-chain-poc/07d/construction-go/zot -delete
+  mkdir -p "$T/zot/data"
+  jq --arg d "$T/zot/data" '.storage.rootDirectory = $d | .http.port = "5080" | .http.compat = ["docker2s2"]' "$repo/poc/bricks/03-deps-closure/zot-config.json" > "$T/zot/config.json"
+  zot serve "$T/zot/config.json" > "$T/zot/zot.log" 2>&1 &
+  ZJPID=$!
+  trap 'kill $ZJPID 2> /dev/null || true' EXIT
+  for _ in $(seq 1 30); do curl -fsS "http://$ZJ/v2/" > /dev/null 2>&1 && break; sleep 1; done
+}
+zj_arreter() { kill "$ZJPID" 2> /dev/null || true; wait "$ZJPID" 2> /dev/null || true; find ~/.cache/supply-chain-poc/07d/construction-go/zot -delete; }
+zj_pousser() { # fichier dépôt étiquette : digest du bundle dans le Zot jetable
+  tkn bundle push "$ZJ/$2:$3" -f "$1" > "$T/tkn.out" 2>&1 || cat "$T/tkn.out" >&2
+  crane digest --insecure "$ZJ/$2:$3"
+}
+
+etape_prealables() {
+  local d f
+  echo "$(tkn version | head -1)"
+  for t in "$PREPARER" "$CD06" "$PUBLIER"; do listee "$t" && echo "OK   dans la liste revue : ${t#"$REG"/}" || { echo "KO   absente de la liste revue : $t" >&2; exit 1; }; done
+  f=$(fermeture); echo "fermeture à 158 (fermeture-go.sh, deux passages) : $f"
+  # C1 : témoins des tâches de la 06 (signatures versionnées)
+  attendu "C1 06 : rendu de construire-deb (749d746c) du cache de s4d = signature versionnée de la 06, signature exceptée" \
+    "$(egal "$D06/construire-deb.signee.yaml" "$S4D/construire-deb.yaml")" égal
+  attendu "C1 06 : construire-deb versionnée vérifiée" "$(verifie task "$D06/construire-deb.signee.yaml")" acceptée
+  attendu "C1 06 : preparer-deb versionnée vérifiée" "$(verifie task "$D06/preparer-deb.signee.yaml")" acceptée
+  zj_demarrer
+  attendu "C1 06 : bundle de construire-deb versionnée (Zot jetable)" "$(zj_pousser "$D06/construire-deb.signee.yaml" tekton/tasks/construire-deb temoin)" "${CD06#*@}"
+  attendu "C1 06 : bundle de preparer-deb versionnée (Zot jetable)" "$(zj_pousser "$D06/preparer-deb.signee.yaml" tekton/tasks/preparer-deb temoin)" "${PREPARER#*@}"
+  # C2 : témoin de la pipeline de la 06
+  rendre_pipeline "$T/sample-app-deb-06.yaml" "$CD06" "$FERM06" "$PKG06"
+  attendu "C2 06 : pipeline rendue identique au rendu du cache de s4d" "$(cmp -s "$T/sample-app-deb-06.yaml" "$S4D/sample-app-deb.yaml" && echo identique || echo différent)" identique
+  attendu "C2 06 : pipeline.ref du cache = bundle du TriggerTemplate" "$(cut -d@ -f2 "$S4D/pipeline.ref")" "$PIPE06"
+  attendu "C2 06 : signature du cache vérifiée" "$(verifie pipeline "$S4D/sample-app-deb-signee.yaml")" acceptée
+  attendu "C2 06 : contenu signé = rendu" "$(egal "$S4D/sample-app-deb-signee.yaml" "$T/sample-app-deb-06.yaml")" égal
+  negatif pipeline "C2 06" "$S4D/sample-app-deb-signee.yaml" 'f0ed7a71' '00ed7a71'
+  attendu "C2 06 : bundle de la pipeline du cache (Zot jetable)" "$(zj_pousser "$S4D/sample-app-deb-signee.yaml" tekton/pipelines/sample-app-deb temoin)" "$PIPE06"
+  zj_arreter
+  # C3 : construire-deb 07d
+  cp "$TD/construire-deb.yaml" "$T/construire-deb.yaml"
+  attendu "C3 construire-deb 07d : image" "$(yq '.spec.steps[0].image' "$T/construire-deb.yaml")" "$REG/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e"
+  d=$(diff "$S4D/construire-deb.yaml" "$T/construire-deb.yaml" | grep -c '^[<>]' || true)
+  attendu "C3 construire-deb 07d contre 06 : lignes différentes" "$d" 2
+  # C4 : pipeline 07d (construire-deb factice)
+  rendre_pipeline "$T/sample-app-deb-factice.yaml" "$REG/tekton/tasks/construire-deb@$FACTICE" "$f" "$PKGGO"
+  d=$(diff "$T/sample-app-deb-06.yaml" "$T/sample-app-deb-factice.yaml" | grep '^[<>]' | sed 's/^\([<>]\) *value: .*\/\([a-z-]*\)@sha256:\(.\{8\}\).*/\1 \2@\3/' | paste -sd' ')
+  attendu "C4 pipeline 07d contre 06 : lignes changées" "$d" \
+    "< sample-app-deb@bb7599a2 < packaging-deb@f0ed7a71 < construire-deb@3726ff0b > sample-app-deb@${f##*sha256:} > packaging-deb@b11c99a9 > construire-deb@00000000"
+  echo "pipeline 07d (factice) : $(sha "$T/sample-app-deb-factice.yaml")"
+}
+
+etape_signer_tache() {
+  local s d1 d2
+  [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
+  echo "accord du propriétaire, recopié : « $ACCORD »"
+  [ -s "$T/construire-deb.yaml" ] || { echo "KO   lancer d'abord prealables" >&2; exit 1; }
+  if [ -s "$SIG_CD" ]; then echo "signature versionnée présente : reprise, non refaite"; s=$SIG_CD
+  elif [ -s "$T/construire-deb-candidate.yaml" ]; then echo "signature du cache (passage arrêté) : reprise, non refaite"; s=$T/construire-deb-candidate.yaml
+  else
+    [ -s "$CLE" ] || { echo "KO   clé des tâches absente" >&2; exit 1; }
+    tkn task sign "$T/construire-deb.yaml" -K "$CLE" -f "$T/construire-deb-candidate.yaml" > /dev/null
+    echo "signée une fois à $(date -u +%H:%M:%S)"; s=$T/construire-deb-candidate.yaml
+  fi
+  attendu "T1 signature vérifiée" "$(verifie task "$s")" acceptée
+  attendu "T2 contenu signé = rendu" "$(egal "$s" "$T/construire-deb.yaml")" égal
+  negatif task T3 "$s" '627a3614' '027a3614'
+  zj_demarrer
+  d1=$(zj_pousser "$s" tekton/tasks/construire-deb 07d-1); d2=$(zj_pousser "$s" tekton/tasks/construire-deb 07d-2)
+  zj_arreter
+  attendu "T4 deux poussées dans le Zot jetable, même digest" "$d1" "$d2"
+  [ -s "$SIG_CD" ] || cp "$s" "$SIG_CD"
+  echo "signature versionnée : ${SIG_CD#"$repo"/}, sha256 $(sha "$SIG_CD")"
+  echo "$d1" > "$T/construire-deb-predit"
+  echo "BUNDLE PRÉDIT : $REG/tekton/tasks/construire-deb@$d1"
+}
+
+etape_bundle_tache() {
+  local d1 d2
+  [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
+  echo "accord du propriétaire, recopié : « $ACCORD »"
+  [ -s "$SIG_CD" ] && [ -s "$T/construire-deb-predit" ] || { echo "KO   lancer d'abord signer_tache" >&2; exit 1; }
+  attendu "U1 signature versionnée vérifiée, égale au rendu" "$(verifie task "$SIG_CD") $(egal "$SIG_CD" "$T/construire-deb.yaml")" "acceptée égal"
+  find ~/.cache/supply-chain-poc/07d/construction-go/auth -delete 2> /dev/null || true
+  (umask 077 && mkdir -p "$T/auth/docker")
+  trap 'find ~/.cache/supply-chain-poc/07d/construction-go/auth -delete 2> /dev/null || true' EXIT
+  auth_zot "$T/auth/docker/config.json"
+  d1=$(bundle "$SIG_CD" tekton/tasks/construire-deb 07d); d2=$(bundle "$SIG_CD" tekton/tasks/construire-deb 07d)
+  attendu "U2 deux poussées sous :07d, digest prédit" "$d1 $d2" "$(cat "$T/construire-deb-predit") $(cat "$T/construire-deb-predit")"
+  echo "$REG/tekton/tasks/construire-deb@$d1" | tee "$T/construire-deb.ref"
+}
+
+etape_signer_pipeline() {
+  local s d1 d2 cd f
+  [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
+  echo "accord du propriétaire, recopié : « $ACCORD »"
+  [ -s "$T/construire-deb.ref" ] || { echo "KO   lancer d'abord bundle_tache" >&2; exit 1; }
+  cd=$(cat "$T/construire-deb.ref"); f=$(fermeture)
+  listee "$cd" && echo "OK   construire-deb 07d dans la liste revue : $cd" || { echo "KO   construire-deb 07d absente de la liste revue : $cd" >&2; exit 1; }
+  rendre_pipeline "$T/sample-app-deb.yaml" "$cd" "$f" "$PKGGO"
+  attendu "Q0 rendu = rendu factice au bundle de construire-deb près" \
+    "$(diff "$T/sample-app-deb-factice.yaml" "$T/sample-app-deb.yaml" | grep -c '^[<>]')" 2
+  if [ -s "$SIG_PIPE" ]; then echo "signature versionnée présente : reprise, non refaite"; s=$SIG_PIPE
+  elif [ -s "$T/sample-app-deb-candidate.yaml" ]; then echo "signature du cache (passage arrêté) : reprise, non refaite"; s=$T/sample-app-deb-candidate.yaml
+  else
+    [ -s "$CLE" ] || { echo "KO   clé des tâches absente" >&2; exit 1; }
+    tkn pipeline sign "$T/sample-app-deb.yaml" -K "$CLE" -f "$T/sample-app-deb-candidate.yaml" > /dev/null
+    echo "signée une fois à $(date -u +%H:%M:%S)"; s=$T/sample-app-deb-candidate.yaml
+  fi
+  attendu "Q1 signature vérifiée" "$(verifie pipeline "$s")" acceptée
+  attendu "Q2 contenu signé = rendu" "$(egal "$s" "$T/sample-app-deb.yaml")" égal
+  negatif pipeline Q3 "$s" 'b11c99a9' '011c99a9'
+  zj_demarrer
+  d1=$(zj_pousser "$s" tekton/pipelines/sample-app-deb 07d-1); d2=$(zj_pousser "$s" tekton/pipelines/sample-app-deb 07d-2)
+  zj_arreter
+  attendu "Q4 deux poussées dans le Zot jetable, même digest" "$d1" "$d2"
+  [ -s "$SIG_PIPE" ] || cp "$s" "$SIG_PIPE"
+  echo "signature versionnée : ${SIG_PIPE#"$repo"/}, sha256 $(sha "$SIG_PIPE")"
+  echo "$d1" > "$T/pipeline-predit"
+  echo "BUNDLE PRÉDIT : $REG/tekton/pipelines/sample-app-deb@$d1"
+}
+
+etape_bundle_pipeline() {
+  local d1 d2
+  [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
+  echo "accord du propriétaire, recopié : « $ACCORD »"
+  [ -s "$SIG_PIPE" ] && [ -s "$T/pipeline-predit" ] || { echo "KO   lancer d'abord signer_pipeline" >&2; exit 1; }
+  attendu "V1 signature versionnée vérifiée, égale au rendu" "$(verifie pipeline "$SIG_PIPE") $(egal "$SIG_PIPE" "$T/sample-app-deb.yaml")" "acceptée égal"
+  find ~/.cache/supply-chain-poc/07d/construction-go/auth -delete 2> /dev/null || true
+  (umask 077 && mkdir -p "$T/auth/docker")
+  trap 'find ~/.cache/supply-chain-poc/07d/construction-go/auth -delete 2> /dev/null || true' EXIT
+  auth_zot "$T/auth/docker/config.json"
+  d1=$(bundle "$SIG_PIPE" tekton/pipelines/sample-app-deb 07d); d2=$(bundle "$SIG_PIPE" tekton/pipelines/sample-app-deb 07d)
+  attendu "V2 deux poussées sous :07d, digest prédit" "$d1 $d2" "$(cat "$T/pipeline-predit") $(cat "$T/pipeline-predit")"
+  echo "$REG/tekton/pipelines/sample-app-deb@$d1" | tee "$T/pipeline.ref"
+}
+
+for e in "$@"; do
+  j=$R/construction-go-$e.log; k=2
+  while [ -e "$j" ]; do j=$R/construction-go-$e-$k.log; k=$((k + 1)); done
+  case $e in
+    prealables|signer_tache|bundle_tache|signer_pipeline|bundle_pipeline) { echo "# construction-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+      | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
+      rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
+    *) echo "étape inconnue : $e" >&2; exit 2 ;;
+  esac
+done
