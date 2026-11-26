@@ -1,0 +1,25 @@
+début : 2026-11-26T22:57:19Z
+OpenBao du banc : version 2.7.2, scellé false
+## Pose (P1 de b11-banc.sh, sans jeton du signataire) et témoins
+     clé cache : type=ed25519 deletion_allowed=false ; clé publique AIb8BNT3g501UXXcNmeFPjLxPvkJYXgZQBgDsPsWgFw=
+     R5 témoin vex : version 1, clé publique sha256 ebb28e90a54bf219 ; signature : HTTP 200
+## R1 : suppression avec deletion_allowed=false
+     DELETE nix-transit/keys/cache : HTTP 400 error deleting policy cache: deletion is not allowed for this key
+     clé après R1 : intacte
+## R2 : deletion_allowed=true, puis suppression
+     config deletion_allowed=true : HTTP 200
+     DELETE nix-transit/keys/cache : HTTP 204 
+     lecture après R2 : HTTP 404
+     R5 témoin vex : version 1, clé publique sha256 ebb28e90a54bf219 ; signature : HTTP 200
+## R3 : clé recréée, puis moteur nix-transit/ désactivé
+     clé recréée : rVRm8/OurEGjGTKX57+BGNxrKS9wGfCWk0MtpBvnz8w=
+     | Success! Disabled the secrets engine (if it existed) at: nix-transit/
+     montages après R3 : cubbyhole/,identity/,secret/,sys/,transit/
+     signature par nix-transit/cache : HTTP 404 no handler for route "nix-transit/sign/cache". route entry not found.
+     R5 témoin vex : version 1, clé publique sha256 ebb28e90a54bf219 ; signature : HTTP 200
+## R4 : moteur et clé recréés
+     clé recréée : ApIBknfzHUJTN1t23swdFZ7i+T5uWy9Yt2DsrA6/hfI=
+     différente de P0
+     différente de P1
+     R5 témoin vex : version 1, clé publique sha256 ebb28e90a54bf219 ; signature : HTTP 200
+fin : 2026-11-26T22:57:21Z
