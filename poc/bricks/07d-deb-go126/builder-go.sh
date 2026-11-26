@@ -234,8 +234,14 @@ etape_essai_construire() {
 verifie() { tkn task verify "$1" -K "$PUB" > "$T/verif.out" 2>&1 && echo acceptée || echo "refusée ($(grep -m1 '^Error' "$T/verif.out" | cut -c1-120))"; }
 # Comparaison sémantique (corrigée à sec le 26/11/2026, avis du conseiller : tkn task sign réécrit le YAML, champs réordonnés et
 # commentaires perdus ; la signature de la 06 a 169 lignes contre 188 pour son gabarit) : JSON trié, annotation de signature exceptée
-norme() { yq -o=json '.' "$1" | jq -S 'del(.metadata.annotations["tekton.dev/signature"]) | if (.metadata.annotations // {}) == {} then del(.metadata.annotations) else . end'; }
+# Corrigée le 26/11/2026 après le premier passage de signer (builder-go-signer.log : tkn ajoute « resources: {} » au stepTemplate
+# et à l'étape qui n'en déclarent pas ; risque R2 réalisé) : les seules clés « resources » valant exactement {} sont retirées des deux
+# côtés, rien d'autre (emptyDir: {} garde son sens). norme_brute est la comparaison du premier passage, gardée pour la répétition.
+norme_brute() { yq -o=json '.' "$1" | jq -S 'del(.metadata.annotations["tekton.dev/signature"]) | if (.metadata.annotations // {}) == {} then del(.metadata.annotations) else . end'; }
+norme() { norme_brute "$1" | jq -S 'walk(if type == "object" and has("resources") and .resources == {} then del(.resources) else . end)'; }
+vides() { yq -o=json '.' "$1" | jq '[.. | objects | select(has("resources") and .resources == {})] | length'; }
 egal() { if cmp -s <(norme "$1") <(norme "$2"); then echo égal; else diff <(norme "$1") <(norme "$2") | head -n 10 | sed 's/^/     /' >&2; echo différent; fi; }
+egal_brut() { cmp -s <(norme_brute "$1") <(norme_brute "$2") && echo égal || echo différent; }
 alterer() { sed '0,/set -eu/s//set -e/' "$1" > "$2"; }
 negatif() { # nom fichier-signé : copie altérée, qui doit différer et être refusée
   alterer "$2" "$T/alteree.yaml"
@@ -268,6 +274,14 @@ etape_repetition() { # hôte seul, sans la clé privée : tous les contrôles de
   attendu "06 : contenu signé = gabarit rendu (comparaison sémantique)" "$(egal "$B06/construire-builder.signee.yaml" "$T/construire-builder-06.yaml")" égal
   attendu "06 : comparaison octet pour octet (pour mémoire : différente)" "$(cmp -s "$B06/construire-builder.signee.yaml" "$T/construire-builder-06.yaml" && echo égal || echo différent)" différent
   negatif 06 "$B06/construire-builder.signee.yaml"
+  # Paire prefetch-deb de la 06 (ajoutée après le premier passage de signer, avis du conseiller) : stepTemplate et aucune ressource
+  # déclarée, comme preparer-builder ; la signature de la 06 doit porter les « resources: {} » de tkn
+  sed -e "s#@AMORCE@#$AMORCE#g" "$B06/prefetch-deb.yaml" > "$T/prefetch-deb-06.yaml"
+  attendu "prefetch-deb 06 : resources vides (signature, gabarit rendu)" "$(vides "$B06/prefetch-deb.signee.yaml") $(vides "$T/prefetch-deb-06.yaml")" "2 0"
+  attendu "prefetch-deb 06 : signature versionnée vérifiée" "$(verifie "$B06/prefetch-deb.signee.yaml")" acceptée
+  attendu "prefetch-deb 06 : comparaison du premier passage" "$(egal_brut "$B06/prefetch-deb.signee.yaml" "$T/prefetch-deb-06.yaml")" différent
+  attendu "prefetch-deb 06 : comparaison corrigée" "$(egal "$B06/prefetch-deb.signee.yaml" "$T/prefetch-deb-06.yaml")" égal
+  attendu "construire-builder 06 : resources vides (signature, gabarit rendu)" "$(vides "$B06/construire-builder.signee.yaml") $(vides "$T/construire-builder-06.yaml")" "0 0"
   zj_demarrer; zj_temoin; zj_arreter
 }
 
@@ -282,7 +296,15 @@ etape_signer() {
   attendu "témoin : signature versionnée de la 06 (construire-builder) vérifiée" "$(verifie "$B06/construire-builder.signee.yaml")" acceptée
   for n in $TACHES; do
     s=$T/$n-signee.yaml
-    tkn task sign "$T/$n.yaml" -K "$CLE" -f "$s" > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn task sign $n" >&2; exit 1; }
+    # Une tâche n'est signée que si sa signature n'existe pas déjà dans le cache (corrigé après le premier passage : jamais de
+    # re-signature sous le même accord) ; sinon elle est reprise telle quelle, sha256 et date journalisés
+    if [ -s "$s" ]; then
+      echo "$n : signature REPRISE (non refaite) du $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
+    else
+      tkn task sign "$T/$n.yaml" -K "$CLE" -f "$s" > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn task sign $n" >&2; exit 1; }
+      echo "$n : signée à $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
+    fi
+    echo "$n : resources vides (signature, gabarit rendu) : $(vides "$s") $(vides "$T/$n.yaml")"
     attendu "$n : signature vérifiée par la clé publique" "$(verifie "$s")" acceptée
     attendu "$n : contenu signé = gabarit rendu (comparaison sémantique)" "$(egal "$s" "$T/$n.yaml")" égal
     negatif "$n" "$s"
@@ -322,13 +344,13 @@ etape_bundles() {
 }
 
 for e in "$@"; do
-  case $e in   # signer et bundles portent l'accord verbatim : leur journal n'est jamais écrasé (corrigé à sec, avis du conseiller)
-    signer|bundles) [ ! -e "$R/builder-go-$e.log" ] || { echo "journal déjà présent : resultats/builder-go-$e.log (jamais écrasé)" >&2; exit 1; } ;;
-  esac
+  # Journaux jamais écrasés (corrigé après le premier passage de signer) : passage suivant en -2, -3…
+  j=$R/builder-go-$e.log; k=2
+  while [ -e "$j" ]; do j=$R/builder-go-$e-$k.log; k=$((k + 1)); done
   case $e in
-    prealables|essai-tirer|essai-construire|repetition|signer|bundles) { echo "# builder-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD)"; "etape_${e/-/_}"; } 2>&1 \
-      | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$R/builder-go-$e.log"
-      rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$R/builder-go-$e.log"; [ "$rc" = 0 ] || exit 1 ;;
+    prealables|essai-tirer|essai-construire|repetition|signer|bundles) { echo "# builder-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_${e/-/_}"; } 2>&1 \
+      | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
+      rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;
   esac
 done

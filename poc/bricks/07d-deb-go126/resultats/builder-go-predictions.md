@@ -166,3 +166,33 @@ Corrections :
 [repetition](builder-go-repetition.log) (16:36:50Z) : R1 à R5 tenus, 0 écart. Le gabarit rendu de la 06 a 188 lignes et sa
 signature versionnée 169 : la comparaison octet pour octet les dit différents, la comparaison sémantique les dit égaux. Le Zot
 jetable redonne `746c2e11…`, puis il est arrêté et effacé. `signer` peut être lancé sur accord nommé.
+
+## Additif (2026-11-26T17:03:44Z) : premier passage de signer arrêté (risque R2 réalisé), reprise sans re-signature
+
+Décision du propriétaire « J'autorise », verbatim, sur la question « J'autorise la signature de preparer-builder et de
+construire-builder 07d par la clé des tâches ? ».
+
+[Premier passage](builder-go-signer.log) (17:01:20Z) :
+- signature de `preparer-builder` **produite à 17:01:20Z** et acceptée par la clé publique ;
+- puis arrêt sur S2 (contenu signé contre gabarit rendu). `tkn task sign` a ajouté `resources: {}` au `stepTemplate` et à
+  l'étape, qui n'en déclarent pas. C'est le risque nommé en R2. La répétition ne pouvait pas le montrer : la paire de la 06
+  (`construire-builder`) déclare ses ressources et n'a pas de `stepTemplate`.
+- Écart complet relevé hors journal : ces deux clés et une annotation vide, rien d'autre.
+- `construire-builder` n'a pas été signée ; aucune signature versionnée n'a été écrite.
+
+Corrections, sur avis du conseiller :
+- **Normalisation étroite** : seules les clés `resources` valant exactement `{}` sont retirées, des deux côtés (`emptyDir: {}`
+  garde son sens). Le nombre de clés retirées est journalisé.
+- **Reprise sans re-signature** : une tâche n'est signée que si sa signature est absente du cache. Sinon elle est reprise telle
+  quelle, avec sa date et son sha256. La signature de `preparer-builder` du premier passage (sha256 `8fc4c421…`) est donc
+  reprise, non refaite ; `construire-builder` est signée une seule fois, sous le même accord.
+- **Journaux jamais écrasés** : chaque nouveau passage écrit `-2`, `-3`…
+
+Prédictions :
+- **repetition, second passage** : R1 à R5 inchangés. R6, paire `prefetch-deb` de la 06 (même forme que `preparer-builder`) :
+  2 `resources` vides dans la signature, 0 dans le gabarit rendu ; signature acceptée ; ancienne comparaison « différent »,
+  comparaison corrigée « égal ». Pour `construire-builder` de la 06 : 0 et 0.
+- **signer, second passage** :
+  - `preparer-builder` reprise (17:01:20Z, `8fc4c421…`), resources vides 2 et 0 ;
+  - `construire-builder` signée, resources vides 0 et 0 ;
+  - S1 à S5 tenus pour les deux tâches.

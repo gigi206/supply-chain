@@ -1,0 +1,10 @@
+# builder-go.sh signer, 2026-11-26T17:01:20Z, 7dbf36ae
+accord du propriétaire (verbatim) : « J'autorise »
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+OK   témoin : signature versionnée de la 06 (construire-builder) vérifiée : acceptée
+OK   preparer-builder : signature vérifiée par la clé publique : acceptée
+     33d32
+     <       "resources": {},
+     70d68
+     <         "resources": {},
+KO   preparer-builder : contenu signé = gabarit rendu (comparaison sémantique) : différent (attendu : égal)
