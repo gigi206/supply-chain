@@ -17,8 +17,11 @@
 #                   anonyme), PVC et ConfigMap gardés, PipelineRuns récents de builds
 #   admission_publier  rendu (tache.sh pod_publier), kubectl create --dry-run=server du pod ; manifeste prévu absent de Zot
 #   essai_publier   ÉCRIT DANS ZOT, DÉFINITIVEMENT, sur accord (ACCORD=…) : crée le pod, attend, garde journaux et flux, supprime le
-#                   pod, puis relit Zot depuis le poste quel que soit le code du pod (écrit ou non, couches, tags, catalogue)
-# Sortie sur stdout (journaux sous resultats/ par l'appelant) ; heures par date -u. Aucune valeur de secret n'est lue ni affichée.
+#                   pod, relit l'audit de Zot dans Loki, puis Zot depuis le poste quel que soit le code du pod : chaque digest
+#                   connu (prévu, imprimé par le pas, PUT de l'audit) écrit ou non, couches, tags, catalogue. Plus de 6 min au
+#                   pire : à lancer en arrière-plan
+# Sortie sur stdout (journaux sous resultats/ par l'appelant) ; heures par date -u. Aucune valeur de secret n'est affichée
+# (kubectl lit l'objet secret entier ; seuls les noms de clés sont imprimés).
 set -euo pipefail
 export LC_ALL=C
 export KUBECONFIG=$HOME/.kube/supply-chain-poc.yaml
@@ -254,7 +257,7 @@ etape_releve_publier() {
   k get taskrun -n builds "$tr" -o json | jq -r '"TaskRun \(.metadata.name) : \(.status.conditions[0].reason) ; params \(.spec.params | map(.name + "=" + (.value | tostring)) | join(" ")) ; résultats \(.status.results // [] | map(.name + "=" + (.value | tostring)) | join(" "))"'
   echo "politiques de builds qui sélectionnent ce pod (ses labels complets) : $(selection "$(jq .metadata.labels "$O2/service-pod.json")")"
   echo "politiques de builds qui sélectionnent un pod au seul label tekton.dev/task=publier-fermeture : $(selection '{"tekton.dev/task": "publier-fermeture"}')"
-  echo "## secret zot-fermetures (noms de clés seulement, aucune valeur lue)"
+  echo "## secret zot-fermetures (objet lu par kubectl ; seuls les noms de clés sont affichés)"
   k get secret -n builds zot-fermetures -o json | jq -r '"\(.metadata.name) : type \(.type), clés \(.data | keys | join(",")), créé \(.metadata.creationTimestamp)"'
   echo "pods de builds qui le montent, par tâche : $(k get pods -n builds -o json | jq -r '[.items[] | select(any(.spec.volumes[]?; .secret.secretName? == "zot-fermetures")) | .metadata.labels["tekton.dev/task"] // "sans label"] | group_by(.) | map("\(.[0])=\(length)") | join(" ")')"
   echo "## admission : politiques déployées dont une expression nomme un secret"
@@ -316,7 +319,7 @@ etape_admission_publier() {
 }
 
 etape_essai_publier() {
-  local ip="" ph="" t0 x r c tags0 cat0 m
+  local ip="" ph="" t0 x r c tags0 cat0 m ds d e img
   [ -n "${ACCORD:-}" ] || { echo "KO   ACCORD absent : l'essai écrit dans Zot, définitivement" >&2; exit 2; }
   echo "accord du propriétaire : $ACCORD"
   [ -s "$O2/pod.dry.json" ] || { echo "KO   admission non jouée" >&2; exit 1; }
@@ -355,27 +358,37 @@ etape_essai_publier() {
   [ -z "$ip" ] || flux "$(jq -r .spec.nodeName "$O2/pod-fin.json")" "$t0" "$ip" | sed 's/^/  /'
   k delete pod -n builds "$NOM_POD2" --wait=true --timeout=120s
   echo "pod supprimé : $(date -u +%Y-%m-%dT%H:%M:%SZ) ($(k get pod -n builds "$NOM_POD2" -o name 2>&1 | head -1)) ; PVC et ConfigMap gardés"
+  echo "## journal d'audit de Zot dans Loki : écritures sur $r depuis $t0 (attente de l'expédition par Alloy, 60 s au plus)"
+  for _ in $(seq 12); do
+    x=$(audit_zot "/v2/$r/" "$(date -u -d "$t0" +%s)"); echo "$x" | grep -q '/manifests/sha256:' && break; sleep 5
+  done
+  echo "$x" | sed 's/^/  /'
+  echo "lu à $(date -u +%Y-%m-%dT%H:%M:%SZ) : $(echo "$x" | grep -c . || true) écriture(s) ; sujets $(echo "$x" | awk 'NF {print $2}' | sort -u | paste -sd' ' -)"
   echo "## Zot après, relu depuis le poste en lecture anonyme (quel que soit le code du pod)"
-  c=$(zot_code "$r/manifests/$DIGEST_PREVU")
-  echo "$r@$DIGEST_PREVU : HTTP $c : $([ "$c" = 200 ] && echo ÉCRIT || echo 'non écrit')"
-  echo "IMAGE_DIGEST rendu par le pas : $(sed -n 's/^après : résultat IMAGE_DIGEST : //p' "$O2/step-publier.log")"
-  if [ "$c" = 200 ]; then
-    zot "$r/manifests/$DIGEST_PREVU" > "$O2/manifeste.json"
-    echo "manifeste : sha256:$(sha256sum < "$O2/manifeste.json" | cut -c1-64) ; artifactType $(jq -r .artifactType "$O2/manifeste.json") ; $(jq '.layers | length' "$O2/manifeste.json") couches"
+  # Un manifeste sans tag n'apparaît ni dans tags/list ni dans le catalogue : chaque digest connu est relu, le prévu, ceux que
+  # le pas a imprimés (IMAGE_DIGEST, index du layout) et ceux des PUT de manifeste de l'audit.
+  ds=$( { echo "$DIGEST_PREVU"; sed -n 's/^après : résultat IMAGE_DIGEST : //p' "$O2/step-publier.log"
+          grep -oE '"digest":"sha256:[0-9a-f]{64}"' "$O2/step-publier.log" | sed 's/^"digest":"//; s/"$//'
+          echo "$x" | grep -oE '/manifests/sha256:[0-9a-f]{64}' | sed 's#^/manifests/##'; } | grep -xE 'sha256:[0-9a-f]{64}' | sort -u)
+  e=""; img=$(sed -n 's/^après : résultat IMAGE_DIGEST : //p' "$O2/step-publier.log")
+  echo "IMAGE_DIGEST rendu par le pas : ${img:-absent}"
+  for d in $ds; do
+    c=$(zot_code "$r/manifests/$d")
+    echo "$r@$d : HTTP $c : $([ "$c" = 200 ] && echo ÉCRIT || echo 'non écrit') ; $([ "$d" = "$DIGEST_PREVU" ] && echo prévu || echo 'NON PRÉVU')"
+    if [ "$c" = 200 ] && { [ -z "$e" ] || [ "$d" = "$img" ]; }; then e=$d; fi   # écrit : celui du pas l'emporte
+  done
+  if [ -n "$e" ]; then
+    zot "$r/manifests/$e" > "$O2/manifeste.json"
+    echo "manifeste relu ($e) : sha256:$(sha256sum < "$O2/manifeste.json" | cut -c1-64) ; artifactType $(jq -r .artifactType "$O2/manifeste.json") ; $(jq '.layers | length' "$O2/manifeste.json") couches"
     jq -r '.layers[] | "  \(.annotations["org.opencontainers.image.title"]) \(.digest | sub("^sha256:"; "")) \(.size) o"' "$O2/manifeste.json" | sort > "$O2/couches"
     grep -E '^  [^ ]+ [0-9a-f]{64}$' "$O2/step-publier.log" | awk '{print "  " $1 " " $2}' | sort > "$O2/pvc"
     cat "$O2/couches"
     cmp -s <(awk '{print $1, $2}' "$O2/couches") <(awk '{print $1, $2}' "$O2/pvc") && echo "couches = fichiers du PVC (chemin et sha256, liste du pas)" || echo "couches DIFFÉRENTES des fichiers du PVC"
-  fi
+  else echo "aucun manifeste écrit parmi les digests connus"; fi
   m=$(zot "$r/tags/list" | jq -c '.tags // [] | sort')
-  echo "tags de $r : $m ($([ "$m" = "$tags0" ] && echo inchangés || echo CHANGÉS)) ; .sig/.att du digest : $(echo "$m" | jq -r --arg h "sha256-${DIGEST_PREVU#sha256:}" '[.[] | select(startswith($h))] | length')"
+  echo "tags de $r : $m ($([ "$m" = "$tags0" ] && echo inchangés || echo CHANGÉS))"
+  for d in $ds; do echo "  .sig/.att de ${d:0:19}… : $(echo "$m" | jq -r --arg h "sha256-${d#sha256:}" '[.[] | select(startswith($h))] | length')"; done
   echo "catalogue : $([ "$(zot _catalog | jq -c '.repositories | sort')" = "$cat0" ] && echo inchangé || echo CHANGÉ)"
-  echo "## journal d'audit de Zot dans Loki : écritures sur $r depuis $t0 (attente de l'expédition par Alloy, 60 s au plus)"
-  for _ in $(seq 12); do
-    x=$(audit_zot "/v2/$r/" "$(date -u -d "$t0" +%s)"); echo "$x" | grep -q "manifests/$DIGEST_PREVU" && break; sleep 5
-  done
-  echo "$x" | sed 's/^/  /'
-  echo "lu à $(date -u +%Y-%m-%dT%H:%M:%SZ) : $(echo "$x" | grep -c . || true) écriture(s) ; sujets $(echo "$x" | awk 'NF {print $2}' | sort -u | paste -sd' ' -)"
   set -e -o pipefail
   [ "$ph" = Succeeded ]
 }
@@ -387,7 +400,7 @@ etape_nettoyer() {
   k delete -n builds configmap "$(cm_nom)" --ignore-not-found
 }
 
-[ $# = 1 ] && declare -F "etape_$1" > /dev/null || { sed -n '4,21p' "$0"; exit 2; }
+[ $# = 1 ] && declare -F "etape_$1" > /dev/null || { sed -n '4,24p' "$0"; exit 2; }
 date -u +%Y-%m-%dT%H:%M:%SZ
 "etape_$1"
 date -u +%Y-%m-%dT%H:%M:%SZ

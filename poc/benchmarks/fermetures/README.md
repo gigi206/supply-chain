@@ -1357,7 +1357,7 @@ Le second pod lance l'étape `publier` de la variante à deux lignes ([`tache/pu
 **Relevé de l'état déployé**, en lecture seule ([pod-releve-publier-1](resultats/pod-releve-publier-1.log), 21:41 UTC).
 - **Pods de `publier-fermeture`.** Neuf, tous réussis. Le pod de référence est `f2-prefetch-1-publier-pod`, celui du PipelineRun qui a servi de référence au premier pod ; sa copie est dans `~/.cache/supply-chain-argo-l3/tache/pod2/service-pod.json`. Sa TaskRun a publié `builds/fermetures/sample-app@sha256:74c265e7…`.
 - **Réseau.** Avec ses labels complets comme avec le seul `tekton.dev/task=publier-fermeture`, une seule politique de `builds` le sélectionne : `builds-sans-internet`. Elle refuse les adresses publiques et laisse passer les plages privées, donc Zot sur `192.168.161.13:5000`.
-- **Secret `zot-fermetures`.** Seuls les noms de clés sont lus : une clé, `config.json`. Les neuf pods qui le montent sont tous des pods de `publier-fermeture`.
+- **Secret `zot-fermetures`.** Seuls les noms de clés sont affichés : une clé, `config.json`. Les neuf pods qui le montent sont tous des pods de `publier-fermeture`.
 - **Admission et droits.** Une seule expression déployée nomme un secret : `tekton-references` refuse un workspace de type secret dans une TaskRun. **Rien ne refuse un pod qui monte `zot-fermetures`.** Le commentaire de la tâche (« monté par cette seule tâche signée ») tient par les droits, pas par l'admission. Le compte `build` ne peut ni créer de pod dans `builds` ni lire le secret ; le contrôleur de Tekton et le kubeconfig du poste peuvent les deux.
 - **Image de l'étape.** `outils-horodatage@c7bebae2`, la même dans la tâche signée et dans le pod de référence. Elle porte un busybox statique 1.37.0 sous `/busybox` (sha256 `62035898…`, 381 applets) et `oras` sous `/usr/local/bin` (`2be7e2b6…`, le binaire de mise). Hors de `/busybox`, le PATH de l'image ne porte que `cosign`, `oras` et `timestamp-cli` : rien ne masque les applets du script et du bilan, tous présents ([pod-image-path-1](resultats/pod-image-path-1.log)). Le busybox du banc SBOM était un autre binaire (nixpkgs 1.36.1, `49227c02…`) : la répétition ci-dessous prend celui de l'image.
 - **Image de `place-scripts`** : `mirrored-library-busybox@ad9fa4d0`, avec `sh`, `base64` et `sha256sum`.
@@ -1418,3 +1418,15 @@ Le second pod lance l'étape `publier` de la variante à deux lignes ([`tache/pu
 - **Le dépôt est un choix.** `builds/fermetures/essai`, le dépôt d'essai de la 03, est rendu ici ; il porte déjà un artefact de test et le tag `chains`. Un autre dépôt demande un nouveau rendu et une nouvelle admission. Le digest ne change pas, puisqu'il ne dépend pas du dépôt. Les prédictions PP1, PP6 et PP7 nommeraient alors ce dépôt, et un dépôt neuf ajouterait une entrée au catalogue.
 - **La répétition ne rejoue ni le compte ni la condition CEL** : le Zot jetable est ouvert. Ces deux points sont mesurés par la brique 03 (`f2-compte`). Le script y est lancé par `sh`, pas par son `#!`.
 - **`pod.sh nettoyer` reste hors de cet accord** : le PVC sert de preuve jusqu'aux verdicts.
+
+**Additif avant l'accord (21:55:50).** Après une relecture du conseiller, le lanceur est corrigé sans que le rendu change : pod `e7108608…`, comme dans `pod-admission-publier-1`. Les prédictions tiennent, avec la précision de PP6.
+- **La relecture de Zot ne teste plus le seul digest prévu.** Un manifeste sans tag n'apparaît ni dans `tags/list` ni dans le catalogue. `essai_publier` lit donc d'abord l'audit, puis relit chaque digest connu :
+  - le digest prévu ;
+  - ceux que le pas imprime (`IMAGE_DIGEST`, index du layout) ;
+  - ceux des PUT de manifeste de l'audit.
+  
+  Les couches sont comparées sur le digest écrit, celui du pas d'abord. L'extraction a été essayée hors cluster, sur les lignes de `sbom-pod2-1` plus une ligne d'audit inventée.
+- **Le passage tourne en arrière-plan.** Au pire, l'attente (240 tours), la suppression (120 s) et l'audit (60 s) dépassent la limite d'une commande au premier plan.
+- **Le digest est prévu, pas imposé.** Le pod publie ce que contient le PVC, et rien ne l'arrête si une empreinte diffère. PP6 compare les couches aux fichiers que le pas a lus.
+- **PP6 précisée** : aucun autre digest connu n'est écrit, c'est-à-dire aucune ligne « NON PRÉVU » en 200.
+- **Un mot corrigé dans le relevé.** `kubectl` lit l'objet secret entier ; seuls les noms de clés sont affichés. « Lus » devient « affichés » plus haut et dans `pod.sh`. Le journal `pod-releve-publier-1` garde son titre d'origine.
