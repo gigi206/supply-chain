@@ -25,6 +25,20 @@ def base(chemin):
     return chemin.rsplit("/", 1)[-1]
 
 
+def variables(drv):
+    """Variables d'une dérivation : env, et structuredAttrs (nixpkgs 26.05 met
+    les variables des fetchers, dont urls en liste, hors de env). Les listes
+    de chaînes sont jointes par des espaces, comme dans env."""
+    res = dict(drv.get("env", {}))
+    for k, v in (drv.get("structuredAttrs") or {}).items():
+        if isinstance(v, list) and all(isinstance(x, str) for x in v):
+            v = " ".join(v)
+        elif isinstance(v, bool):
+            v = "1" if v else ""
+        res.setdefault(k, v)
+    return res
+
+
 def est_fod(drv):
     sorties = drv.get("outputs", {})
     if len(sorties) != 1:
@@ -38,14 +52,14 @@ def chemins_sortie(drv):
     # on le lit aussi dans l'environnement (variable du nom de la sortie).
     res = []
     for nom_sortie, s in drv.get("outputs", {}).items():
-        p = s.get("path") or drv.get("env", {}).get(nom_sortie)
+        p = s.get("path") or variables(drv).get(nom_sortie)
         if p:
             res.append(base(p))
     return res
 
 
 def nom(cle, drv):
-    n = drv.get("name") or drv.get("env", {}).get("name")
+    n = drv.get("name") or variables(drv).get("name")
     if n:
         return n
     return re.sub(r"^[a-z0-9]{32}-", "", cle).removesuffix(".drv")
@@ -58,7 +72,7 @@ HOTES_GIT = re.compile(
 
 
 def origine(drv):
-    env = drv.get("env", {})
+    env = variables(drv)
     # Clone réel : variables propres à fetchgit. Le passage de 16:39:23Z testait
     # « rev », que portent aussi les archives de fetchFromGitHub : 48 archives
     # .tar.gz y avaient été comptées comme clones.
@@ -109,7 +123,7 @@ def main():
         print(f"   {n} : {c}")
     if not graines_builder:
         print("   aucune")
-    execs = sorted({nom(k, v) for k, v in fods.items() if v.get("env", {}).get("executable") == "1"})
+    execs = sorted({nom(k, v) for k, v in fods.items() if variables(v).get("executable") == "1"})
     print("M2 FOD téléchargées comme exécutables : " + (", ".join(execs) if execs else "aucune"))
     print("M2 FOD reconnues par leur nom : " + (", ".join(graines_nom) if graines_nom else "aucune"))
     # Chemin le plus court de la racine (dérivation dont personne ne dépend) à chaque graine.
@@ -145,7 +159,7 @@ def main():
     hotes = Counter()
     for v in fods.values():
         if origine(v) == "autre archive":
-            env = v.get("env", {})
+            env = variables(v)
             u = (env.get("urls") or env.get("url") or "").split()[0]
             hotes[u.split("/")[2] if "://" in u else u[:40]] += 1
     print("M3 hôtes des « autres archives » (10 premiers) : "

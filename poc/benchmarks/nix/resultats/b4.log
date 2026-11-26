@@ -1,0 +1,75 @@
+début : 2026-11-26T17:29:02Z
+nix (Nix) 2.34.9
+G1 verrou déjà présent : le clone n'est pas refait (mesure du premier passage, 17:26:26Z, consignée dans resultats/b4.md : ce journal ne la contient pas)
+G1 durée du verrouillage : 0 s
+G1 croissance de ~/.cache/nix : 0 Mio (total 2598 Mio)
+G1 verrou : git https://github.com/NixOS/nixpkgs 0dc498bfe49baeb18b0f9891e800b53bb2603193 sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY= shallow=True
+G1 source dans le store : /nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source, 207328320 octets
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+== 26.05 .#app
+M1 dérivations : 1799 ; FOD : 540 ; à compiler : 1259
+M2 graines exécutées comme builder (nom : nombre de dérivations qui l'exécutent) :
+   hex0-1.9.1 : 1
+   hex0-seed : 1
+M2 FOD téléchargées comme exécutables : hex0-seed
+M2 FOD reconnues par leur nom : go1.24.13.linux-amd64.tar.gz, hex0-seed, rust-1.95.0-x86_64-unknown-linux-gnu.tar.gz
+M2 chemin : hex0-seed <- hex0-1.9.1 <- hex1-1.9.1 <- hex2-1.9.1 <- M2-1.9.1 <- mescc-tools-1.9.1 <- stdenv-linux <- sample-app-1.0.0
+M2 chemin : rust-1.95.0-x86_64-unknown-linux-gnu.tar.gz <- cargo-bootstrap-1.95.0 <- cargo-1.95.0 <- prefetch-npm-deps-0.1.0 <- sample-app-web-1.0.0-npm-deps <- sample-app-web-1.0.0 <- sample-app-1.0.0
+M2 chemin : go1.24.13.linux-amd64.tar.gz <- go-1.24.13-linux-amd64-bootstrap <- go-1.26.10 <- sample-app-1.0.0
+M2 builders internes à Nix : builtin:fetchurl (144)
+M3 origine des FOD :
+   autre archive : 315 (58.3 %)
+   archive d'un hébergeur git : 153 (28.3 %)
+   archive de miroir (gnu) : 29 (5.4 %)
+   archive de miroir (pypi) : 26 (4.8 %)
+   FOD sans URL (vendoring, npm, autre) : 6 (1.1 %)
+   archive de miroir (sourceforge) : 5 (0.9 %)
+   archive de miroir (kernel) : 2 (0.4 %)
+   archive de miroir (xorg) : 1 (0.2 %)
+   archive de miroir (savannah) : 1 (0.2 %)
+   archive de miroir (gnome) : 1 (0.2 %)
+   archive de miroir (cpan) : 1 (0.2 %)
+M3 hôtes des « autres archives » (10 premiers) : static.crates.io (177), ftpmirror.gnu.org (70), lore.kernel.org (5), download.savannah.gnu.org (4), downloads.sourceforge.net (3), cdn.kernel.org (3), www.python.org (3), static.rust-lang.org (2), sourceware.org (2), sqlite.org (2)
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+== 26.05 .#image
+M1 dérivations : 2032 ; FOD : 655 ; à compiler : 1377
+M2 graines exécutées comme builder (nom : nombre de dérivations qui l'exécutent) :
+   hex0-1.9.1 : 1
+   hex0-seed : 1
+M2 FOD téléchargées comme exécutables : hex0-seed
+M2 FOD reconnues par leur nom : go1.24.13.linux-amd64.tar.gz, hex0-seed, rust-1.95.0-x86_64-unknown-linux-gnu.tar.gz
+M2 chemin : hex0-seed <- hex0-1.9.1 <- hex1-1.9.1 <- hex2-1.9.1 <- M2-1.9.1 <- mescc-tools-1.9.1 <- stdenv-linux <- sample-app.tar.gz
+M2 chemin : rust-1.95.0-x86_64-unknown-linux-gnu.tar.gz <- cargo-bootstrap-1.95.0 <- cargo-1.95.0 <- prefetch-npm-deps-0.1.0 <- sample-app-web-1.0.0-npm-deps <- sample-app-web-1.0.0 <- sample-app-1.0.0 <- sample-app-base.json <- sample-app-conf.json <- stream-sample-app <- sample-app.tar.gz
+M2 chemin : go1.24.13.linux-amd64.tar.gz <- go-1.24.13-linux-amd64-bootstrap <- go-1.26.10 <- sample-app-1.0.0 <- sample-app-base.json <- sample-app-conf.json <- stream-sample-app <- sample-app.tar.gz
+M2 builders internes à Nix : builtin:fetchurl (144)
+M3 origine des FOD :
+   autre archive : 328 (50.1 %)
+   archive d'un hébergeur git : 182 (27.8 %)
+   archive de miroir (cpan) : 60 (9.2 %)
+   archive de miroir (gnu) : 32 (4.9 %)
+   archive de miroir (pypi) : 31 (4.7 %)
+   archive de miroir (sourceforge) : 6 (0.9 %)
+   FOD sans URL (vendoring, npm, autre) : 6 (0.9 %)
+   archive de miroir (kernel) : 4 (0.6 %)
+   clone git : 2 (0.3 %)
+   archive de miroir (savannah) : 2 (0.3 %)
+   archive de miroir (xorg) : 1 (0.2 %)
+   archive de miroir (gnome) : 1 (0.2 %)
+M3 hôtes des « autres archives » (10 premiers) : static.crates.io (177), ftpmirror.gnu.org (70), www.oasis-open.org (6), lore.kernel.org (5), download.savannah.gnu.org (4), downloads.sourceforge.net (3), cdn.kernel.org (3), www.python.org (3), static.rust-lang.org (2), sourceware.org (2)
+G3 .#image ajoute 233 dérivations à .#app
+G2 dérivations de .#image dont le nom contient bootstrap-tools : 0
+G2 dérivations de .#image dont le nom contient busybox : 0
+G2 dérivations de .#image dont le nom contient hex0-seed : 1
+G4 paquets non source tracés pour .#app (nombre d'évaluations : nom) :
+         1 NONSOURCE cargo-bootstrap
+         1 NONSOURCE go-1.24.13-linux-amd64-bootstrap
+         1 NONSOURCE rustc-bootstrap
+         1 NONSOURCE rustc-bootstrap-wrapper-1.95.0
+G4 paquets non source tracés pour .#image (nombre d'évaluations : nom) :
+         1 NONSOURCE cargo-bootstrap
+         1 NONSOURCE go-1.24.13-linux-amd64-bootstrap
+         1 NONSOURCE rustc-bootstrap
+         1 NONSOURCE rustc-bootstrap-wrapper-1.95.0
+G5 dérivations de build de .#image dont le nom contient musl : 21
+G5 noms : bootstrap-coreutils-musl-9.10 bootstrap-coreutils-musl-get-version-9.10 gnumake-musl-4.4.1 gnumake-musl-get-version-4.4.1 gnutar-musl-1.12 gnutar-musl-get-version-1.12 musl-1.2.6 musl-1.2.6.tar.gz musl.patch musl-simple-program-1.2.6 opensp-1.5.2-gcc15-musl.patch tinycc-musl-simple-program-unstable-2025-12-03 tinycc-musl-unstable-2025-12-03 tinycc-musl-unstable-2025-12-03-compiler tinycc-musl-unstable-2025-12-03-libs 
+fin : 2026-11-26T17:29:08Z

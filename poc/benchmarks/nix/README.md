@@ -25,3 +25,5 @@
 Nix est rouvert par le propriétaire pour les binaires statiques et les images distroless, en SLSA Build L3 (spec 1.2). Les deb et les rpm gardent leur chaîne. Prédictions : [resultats/b2-predictions.md](resultats/b2-predictions.md). Résultats : [resultats/b2.md](resultats/b2.md). Script : [b2.sh](b2.sh).
 
 Relevé B3 (26/11/2026, lecture seule) : voie x86_64 depuis les sources pour le stdenv et pour Go : [resultats/b3-voie-x86_64.md](resultats/b3-voie-x86_64.md).
+
+Jalon B4 (26/11/2026, à sec) : sample-app sur nixos-26.05 épinglé sur git (stdenv depuis hex0) : [resultats/b4.md](resultats/b4.md).
