@@ -1,0 +1,95 @@
+2026-11-26T09:44:42Z|empreinte début|3096d9215e69de10
+2026-11-26T09:44:42Z|départ des réécritures
+2026-11-26T09:44:42Z|1|début|mettre_de_cote.py c12|mettre-de-cote-c12.log
+2026-11-26T09:44:49Z|1|fin|CODE DE SORTIE 0|BILAN|71 copiés, 33 dossiers mis de côté
+2026-11-26T09:44:49Z|2|début|essai_fermer.py |essai-fermer-7.log
+2026-11-26T09:44:49Z|2|fin|CODE DE SORTIE 0|
+2026-11-26T09:44:49Z|3|début|essai_lecteurs.py |essai-lecteurs-6.log
+2026-11-26T09:44:49Z|3|fin|CODE DE SORTIE 0|
+2026-11-26T09:44:49Z|4|début|essai_yaml.py |yaml-strict-4.log
+2026-11-26T09:45:16Z|4|fin|CODE DE SORTIE 0|BILAN|135 fichiers : 131 égaux, 0 KO, 4 refusés ; 22243 altérations : 12022 acceptées à l'identique, 0 acceptées à tort ; 15 cas fixes : 5 acceptés à l'identiqu
+2026-11-26T09:45:16Z|5|début|lecteurs.py |lecteurs-14.log
+2026-11-26T09:45:17Z|5|fin|CODE DE SORTIE 0|BILAN|{"sans SBOM : Hermeto refuse, nous accepté": 7, "cas": 57, "éliminatoires sans motif": 0, "cas à écart motivé": 5, "cas KO": 0, "entrées à compléter": 122
+2026-11-26T09:45:17Z|6|début|inedits.py |inedits-6.log
+2026-11-26T09:45:21Z|6|fin|CODE DE SORTIE 0|BILAN|{"absents": 1, "en plus": 0}
+2026-11-26T09:45:21Z|7|début|partie_b.py |partie-b-6.log
+2026-11-26T09:45:31Z|7|fin|CODE DE SORTIE 0|BILAN|{"cas": 14, "absents": 5, "en plus": 1}
+2026-11-26T09:45:31Z|8|début|mutations_comparateur.py |mutations-comparateur-6.log
+2026-11-26T09:46:39Z|8|fin|CODE DE SORTIE 0|BILAN|16028 essais, 0 KO
+2026-11-26T09:46:39Z|9|début|mutations.py |mutations-9.log
+2026-11-26T09:47:12Z|9|fin|CODE DE SORTIE 0|BILAN|168 refus, 168 tenus, 0 sans essai
+2026-11-26T09:47:12Z|10|début|reel.py |reel-7.log
+2026-11-26T09:54:39Z|10|fin|CODE DE SORTIE 0|BILAN|{"cas": 12, "cas KO": 0, "fichiers sans composant": 0, "fichiers retrouvés": 25192, "fichiers absents": 0, "refus": 0, "IDENTIQUE": 3295, "ABSENT": 0, "EN
+2026-11-26T09:54:39Z|11|début|valider.py /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/cargo-fd/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/cargo-ripgrep/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/go-oras/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/go-yq/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/npm-cache/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/npm-setup-node/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pip-certbot/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pip-git/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pip-sigstore/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pnpm-defu/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pnpm-ni/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/uv-docker/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/uv-sigstore/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/yarn-traefik/nous/bom.json|valider-5.log
+2026-11-26T09:54:43Z|11|fin|CODE DE SORTIE 0|BILAN|14 SBOM, 5394 composants, 0 non conformes, 14 relus en entier par Syft
+2026-11-26T09:54:43Z|12|début|hors_reseau.py |hors-reseau-10.log
+2026-11-26T09:59:01Z|12|fin|CODE DE SORTIE 0|BILAN|{"construits": 9, "altérés refusés": 9, "KO": 2}
+2026-11-26T09:59:01Z|13|début|sample_app.py |sample-app-7.log
+2026-11-26T09:59:24Z|13|fin|CODE DE SORTIE 0|BILAN|9 sur 9
+2026-11-26T09:59:24Z|14|début|complement.py |complement-6.log
+2026-11-26T09:59:34Z|14|fin|CODE DE SORTIE 0|
+2026-11-26T09:59:34Z|15|début|execs.py |execs-5.log
+2026-11-26T10:02:40Z|15|fin|CODE DE SORTIE 0|
+2026-11-26T10:02:40Z|16|début|strace lecteurs.py|execs-corpus-4.log
+2026-11-26T10:02:41Z|16|fin
+2026-11-26T10:02:41Z|17|début|partie_b_fermer.py |partie-b-fermer-3.log
+2026-11-26T10:14:39Z|17|fin|CODE DE SORTIE 0|BILAN|{"cas": 13, "fichiers": 1624, "refus": 1983}
+2026-11-26T10:14:39Z|18|début|hors_reseau_git.py |git-11.log
+2026-11-26T10:18:17Z|18|fin|CODE DE SORTIE 0|
+2026-11-26T10:18:17Z|19|début|hors_reseau_git.py determinisme|git-11-determinisme.log
+2026-11-26T10:18:56Z|19|fin|CODE DE SORTIE 0|
+2026-11-26T10:18:56Z|20|début|hors_reseau_git.py archive|git-11-archive.log
+2026-11-26T10:18:59Z|20|fin|CODE DE SORTIE 0|
+2026-11-26T10:18:59Z|21|début|hors_reseau_git.py raisons|git-11-raisons.log
+2026-11-26T10:19:11Z|21|fin|CODE DE SORTIE 0|
+2026-11-26T10:19:11Z|22|début|hors_reseau_git.py d2|git-11-d2.log
+2026-11-26T10:19:11Z|22|fin|CODE DE SORTIE 0|
+2026-11-26T10:19:11Z|23|début|hors_reseau_git.py sans_mandataire|git-11-sans-mandataire.log
+2026-11-26T10:19:15Z|23|fin|CODE DE SORTIE 0|
+2026-11-26T10:19:15Z|24|début|hors_reseau_ruby.py |ruby-4.log
+2026-11-26T10:25:20Z|24|fin|CODE DE SORTIE 0|
+2026-11-26T10:25:20Z|25|début|hors_reseau_cmake.py |cmake-5.log
+2026-11-26T10:44:43Z|25|fin|CODE DE SORTIE 0|
+2026-11-26T10:44:43Z|26|début|vendor_go.py |vendor-go-6.log
+2026-11-26T10:50:08Z|26|fin|CODE DE SORTIE 0|
+2026-11-26T10:50:08Z|27|début|vendor_go.py reference|vendor-go-6-reference.log
+2026-11-26T10:50:59Z|27|fin|CODE DE SORTIE 0|
+2026-11-26T10:50:59Z|28|début|hors_reseau_pip_git.py |pip-git-4.log
+2026-11-26T10:53:11Z|28|fin|CODE DE SORTIE 0|
+2026-11-26T10:53:11Z|29|début|conan_sonde.py |conan-4.log
+2026-11-26T10:53:16Z|29|fin|CODE DE SORTIE 0|
+2026-11-26T10:53:16Z|empreinte fin de la partie 1|3096d9215e69de10
+2026-11-26T10:53:16Z|30|début|conteneurs.py tirer|img-8-tirer.log
+2026-11-26T10:54:59Z|30|fin|CODE DE SORTIE 0|
+2026-11-26T10:54:59Z|31|début|conteneurs.py versions|img-8-versions.log
+2026-11-26T10:55:11Z|31|fin|CODE DE SORTIE 0|
+2026-11-26T10:55:11Z|32|début|hors_reseau_images.py php|img-8-php.log
+2026-11-26T11:00:32Z|32|fin|CODE DE SORTIE 0|
+2026-11-26T11:00:32Z|33|début|hors_reseau_images.py java|img-8-java.log
+2026-11-26T11:02:20Z|33|fin|CODE DE SORTIE 0|
+2026-11-26T11:02:20Z|34|début|hors_reseau_images.py uv|img-8-uv.log
+2026-11-26T11:04:11Z|34|fin|CODE DE SORTIE 0|
+2026-11-26T11:04:11Z|35|début|hors_reseau_images.py yarn|img-8-yarn.log
+2026-11-26T11:06:53Z|35|fin|CODE DE SORTIE 0|
+2026-11-26T11:06:53Z|36|début|hors_reseau_images.py pnpm|img-8-pnpm.log
+2026-11-26T11:08:24Z|36|fin|CODE DE SORTIE 0|
+2026-11-26T11:08:24Z|37|début|hors_reseau_images.py ruby|img-8-ruby.log
+2026-11-26T11:19:54Z|37|fin|CODE DE SORTIE 0|
+2026-11-26T11:19:54Z|38|début|hors_reseau_images.py meson|img-8-meson.log
+2026-11-26T11:21:43Z|38|fin|CODE DE SORTIE 0|
+2026-11-26T11:21:43Z|39|début|conteneurs.py retirer|img-8-retirer.log
+2026-11-26T11:21:45Z|39|fin|CODE DE SORTIE 0|
+2026-11-26T11:21:45Z|empreinte fin|3096d9215e69de10
+2026-11-26T11:21:45Z|40|début|empreintes.py apres-c12|empreintes-apres-c12.log
+2026-11-26T11:22:02Z|40|fin|CODE DE SORTIE 0|
+2026-11-26T11:22:02Z|41|début|empreintes.py --comparer apres-c10 apres-c12|empreintes-c12.log
+2026-11-26T11:22:02Z|41|fin|CODE DE SORTIE 0|BILAN|67 fermetures avant, 66 après : 0 égales à l'octet, 66 différentes, 1 absentes après, 0 nouvelles
+2026-11-26T11:22:02Z|42|début|empreintes.py --reecrites 2026-11-26T09:44:42Z|reecrites-c12.log
+2026-11-26T11:22:04Z|42|fin|CODE DE SORTIE 0|BILAN|66 fermetures : 66 réécrites après 2026-11-26T09:44:42Z, 0 non réécrites
+2026-11-26T11:22:04Z|43|début|comparer_boms.py c12|comparer-boms-c12.log
+2026-11-26T11:22:05Z|43|fin|CODE DE SORTIE 0|BILAN|{"absentes après": 5, "avec refus : fermés DIFFÉRENTS": 4, "avec refus : fermés mêmes empreintes, PURL changées": 2, "avec refus : fermés égaux": 11, "san
+2026-11-26T11:22:05Z|44|début|sbom_complet.py |sbom-complet-1.log
+2026-11-26T11:22:05Z|44|fin|CODE DE SORTIE 0|BILAN|{"fermetures": 66, "refus": 3028, "fermetures KO": 0, "complètes": 46}
+2026-11-26T11:22:05Z|45|début|valider.py /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/c-glib/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/cpp-memgraph/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/cpp-openvino/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/cpp-rippled/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/cpp-sfml/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/dotnet-bitwarden/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/java-gradle/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/java-signal/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/php-bagisto/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/php-composer/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/php-symfony-demo/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/py-pipenv/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/py-poetry/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/img/java-e2e/nous-sans-complement/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/img/java-maven-lockfile/nous-sans-complement/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/img/php-composer/nous-sans-complement/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/img/php-phpunit/nous-sans-complement/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/complement/altéré/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/complement/avec/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/complement/sans/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/vendor/chains/o/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/vendor/ggcr/o/nous/bom.json|valider-formes-1.log
+2026-11-26T11:22:11Z|45|fin|CODE DE SORTIE 0|BILAN|22 SBOM, 6490 composants, 0 non conformes, 22 relus en entier par Syft
+2026-11-26T11:22:11Z|TERMINÉ

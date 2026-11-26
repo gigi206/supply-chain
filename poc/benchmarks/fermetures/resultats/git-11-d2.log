@@ -1,0 +1,14 @@
+2026-11-26T10:19:11Z
+2026-11-26T10:19:11Z
+cargo-uuid|5e8aec18c9084ac918c3.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/uuid-rs-uuid-70831d21b373a06149885e8aec18c9084ac918c3.git.tar : sha256 différent de fermeture.json
+cargo-rand|8190bf4fe66176759a44.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/rust-random-rand-8792268dfe57e49bb4518190bf4fe66176759a44.git.tar : sha256 différent de fermeture.json
+cargo-randr|b505343f8ebde6aefc38.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/pop-os-cosmic-protocols-815b2c5df84a4a82eb8fb505343f8ebde6aefc38.git.tar : sha256 différent de fermeture.json
+cargo-yazi|2b4bdf76edd0c2cd1f25.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/yazi-rs-ratatui-dde5e05eccfe5b7cb7712b4bdf76edd0c2cd1f25.git.tar : sha256 différent de fermeture.json
+npm-positif|5c389e9e0f2f70f5be81.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/hermetoproject-integration-tests-b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.git.tar : sha256 différent de fermeture.json
+npm-positif|3d61a1bd52b9fa6a5fdf.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/kevva-is-positive-1187a61f2e18cf7c11c23d61a1bd52b9fa6a5fdf.git.tar : sha256 différent de fermeture.json
+npm-positif|4984f2decc663199b09e.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/kevva-is-positive-75dd3a181375162eda014984f2decc663199b09e.git.tar : sha256 différent de fermeture.json
+npm-fecha|c878cfd889c80a7b55c7.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/taylorhakes-fecha-91680e4db1415fea33eac878cfd889c80a7b55c7.git.tar : sha256 différent de fermeture.json
+npm-chalk|89d43a49f1cc9ba2efd5.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/chalk-chalk-f399cd0ff69841e88cca89d43a49f1cc9ba2efd5.git.tar : sha256 différent de fermeture.json
+npm-chalk|b9cbddde2db11223806b.git.tar|sain : fermeture.json True, bom.json True|altéré : fermeture.json False, bom.json False|deballer refuse : git/sindresorhus-is-interactive-8bf082e07e144a196a27b9cbddde2db11223806b.git.tar : sha256 différent de fermeture.json
+CODE DE SORTIE 0
+2026-11-26T10:19:11Z
