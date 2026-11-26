@@ -41,8 +41,8 @@ DEPOTS_MAVEN = {"java-gradle": ["https://repo.gradle.org/gradle/public", "https:
 def raison(x):
     """Raison ramenée à sa famille, pour compter."""
     r = x["raison"]
-    for k in ("hors de la liste", "aucune empreinte", "sha1 seulement", "md5", "ne dit pas le dépôt", "fausse", "valeur calculée", "sans commit", ": 404", "sans révision",
-              "sha256 relu absent"):
+    for k in ("redirection hors de la liste", "hors de la liste", "aucune empreinte", "sha1 seulement", "md5", "ne dit pas le dépôt", "fausse", "valeur calculée",
+              "sans commit", ": 404", "sans révision", "sha256 relu absent", "non servi par", "absent des", "module Gradle"):
         if k in r:
             return k
     return r[:60]

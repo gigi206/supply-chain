@@ -25,6 +25,7 @@ import io
 import json
 import os
 import pathlib
+import posixpath
 import re
 import shutil
 import struct
@@ -57,9 +58,16 @@ TRANSPORT = re.compile(r"could not resolve host|failed to connect|connection (?:
                        r"returned error: (?:5\d\d|429)", re.I)
 
 
+class HorsListe(X.Refus):
+    """Redirection vers une adresse hors de la liste revue : levée par _Redir, reprise par get avec l'adresse demandée (correction 14)."""
+
+
 class _Redir(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        controler_url(newurl)
+        try:
+            controler_url(newurl)
+        except X.Refus as x:
+            raise HorsListe(f"{x}") from None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -70,6 +78,8 @@ def controler_url(u):
 
 
 def get(u, accept=None):
+    """Une redirection hors de la liste est refusée sous l'adresse demandée, sans la cible : un miroir tiré au hasard et ses paramètres de
+    session rendraient la raison différente à chaque passage (correction 14). Un refus HTTP garde l'erreur reçue en cause (__cause__.code)."""
     controler_url(u)
     req = urllib.request.Request(u, headers={"User-Agent": "fermeture", **({"Accept": accept} if accept else {})})
     for essai in range(3):
@@ -77,9 +87,12 @@ def get(u, accept=None):
             with urllib.request.build_opener(_Redir()).open(req, timeout=60) as r:
                 b = r.read(TAILLE + 1)
             break
+        except HorsListe:
+            raise X.Refus(f"redirection hors de la liste revue depuis {u[:160]}") from None
         except urllib.error.HTTPError as e:
             if e.code < 500 and e.code != 429 or essai == 2:
-                raise X.Refus(f"{u[:160]} : {e.code}")
+                e.close()
+                raise X.Refus(f"{u[:160]} : {e.code}") from e
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if isinstance(getattr(e, "reason", None), X.Refus):
                 raise e.reason
@@ -590,6 +603,7 @@ class Fermeture:
         self.sortie, self.complement, self.roues = pathlib.Path(sortie), complement, roues
         self.fichiers, self.refus, self.vus, self.git_faits, self.verrou = [], [], {}, {}, threading.Lock()
         self.git_notes, self.refusees, self.manques = {}, [], []
+        self.modules = {}  # Gradle : (nom, version) -> entrée du .module du composant (modules_gradle)
 
     def ecrire(self, rel, b, url, preuve, purls=()):
         p = self.sortie / "deps" / sur(rel)
@@ -676,17 +690,49 @@ class Fermeture:
         if "valeurs" not in e:
             raise X.Refus("Gradle : entrée sans empreinte")
         g, a = e["nom"].split("/")
-        rel = sur(f"maven/{g.replace('.', '/')}/{a}/{e['version']}/{e['url']}")
+        dossier = f"{g.replace('.', '/')}/{a}/{e['version']}"
+        rel = sur(f"maven/{dossier}/{e['url']}")
+        echecs = []
         for d in depots:
-            u = f"{d}/{g.replace('.', '/')}/{a}/{e['version']}/{e['url']}"
+            u = f"{d}/{dossier}/{e['url']}"
             try:
                 b = get(u)
-            except X.Refus:
+            except X.Refus as x:
+                echecs.append(x)
                 continue
             ok = verifier_parmi(b, e["valeurs"])
             r = {k: v for k, v in e.items() if k != "valeurs"}
             return {**r, "url": u, "hashes": ok, "sha256": self.ecrire(rel, b, u, sorted(ok), [X.purl(e)])}
+        if any(getattr(x.__cause__, "code", None) != 404 for x in echecs):
+            # pas seulement « absent » : la raison dit ce que chaque dépôt a répondu (correction 14)
+            vu = collections.Counter(f"{x.__cause__.code}" if getattr(x.__cause__, "code", None) else f"{x}" for x in echecs)
+            raise X.Refus(f"Gradle : {e['url']} non servi par les {len(depots)} dépôts du réglage ({' ; '.join(f'{k} : {n}' for k, n in sorted(vu.items()))})"[:400])
+        m = self.modules.get((e["nom"], e["version"]))
+        if m and m["url"] != e["url"]:
+            return self.gradle_module(e, m, depots, dossier)
         raise X.Refus(f"Gradle : {e['url']} absent des {len(depots)} dépôts du réglage")
+
+    def gradle_module(self, e, m, depots, dossier):
+        """Correction 14 : le verrou de Gradle nomme parfois un fichier comme le fait le module Gradle (<artefact>-<version>.module) de son
+        composant, et non comme le dépôt (artefacts multiplateformes : « animation.aar », « annotation-metadata-1.10.0.jar »). L'adresse est
+        alors dans files[] de ce .module, qui est lui-même dans le verrou : il est lu seulement après vérification de son empreinte, sur le
+        premier dépôt qui le sert, et le fichier est pris sur ce même dépôt. Son empreinte à lui reste celle du verrou."""
+        for d in depots:
+            try:
+                bm = get(f"{d}/{dossier}/{m['url']}")
+            except X.Refus:
+                continue
+            verifier_parmi(bm, m["valeurs"])
+            cible = adresse_module(bm, e["url"])
+            chemin = posixpath.normpath(f"{dossier}/{cible}")
+            rel = sur(f"maven/{chemin}")
+            u = f"{d}/{chemin}"
+            b = get(u)
+            ok = verifier_parmi(b, e["valeurs"])
+            r = {k: v for k, v in e.items() if k != "valeurs"}
+            return {**r, "url": u, "hashes": ok, "note": f"adresse lue dans {m['url']} vérifié : {e['url']} -> {cible}",
+                    "sha256": self.ecrire(rel, b, u, sorted(ok) + ["adresse du .module"], [X.purl(e)])}
+        raise X.Refus(f"Gradle : {e['url']} absent des {len(depots)} dépôts du réglage, et {m['url']} aussi")
 
     def nuget(self, e):
         i, v = e["nom"].lower(), e["version"].lower()
@@ -880,6 +926,39 @@ def gradle_groupes(es):
     for x in g.values():
         x["hashes"] = {a: min(v) for a, v in x["valeurs"].items()}
     return r
+
+
+def modules_gradle(es):
+    """Correction 14 : pour chaque composant Gradle, l'entrée de son module (<artefact>-<version>.module, nom exact) si le verrou la donne
+    une seule fois, avec des valeurs admises."""
+    r = collections.defaultdict(list)
+    for e in es:
+        if e["type"] == "maven" and "valeurs" in e:
+            a = e["nom"].split("/")[1]
+            if e["url"] == f"{a}-{e['version']}.module":
+                r[(e["nom"], e["version"])].append(e)
+    return {k: v[0] for k, v in r.items() if len(v) == 1}
+
+
+FORME_MODULE = re.compile(r"(?:\.\./([A-Za-z0-9+._~-]+)/)?([A-Za-z0-9@!+._~-]+)")
+
+
+def adresse_module(b, nom):
+    """files[] d'un module Gradle (JSON) : l'adresse du fichier nommé, une seule. Deux formes seulement, celles mesurées sur Signal-Android
+    (26/11/2026) : nom nu (même dossier) ou ../<version>/<fichier> (autre version du même artefact). Tout le reste est refusé."""
+    j = X.est_dict(X.lire_json(b), "module Gradle")
+    vs = j.get("variants")
+    if not isinstance(vs, list) or not all(isinstance(v, dict) and isinstance(v.get("files", []), list) for v in vs) or \
+            not all(isinstance(f, dict) and isinstance(f.get("name"), str) and isinstance(f.get("url"), str) for v in vs for f in v.get("files", [])):
+        raise X.Refus("module Gradle : forme non prévue (variants, files, name, url)")
+    urls = {f["url"] for v in vs for f in v.get("files", []) if f["name"] == nom}
+    if len(urls) != 1:
+        raise X.Refus(f"module Gradle : {len(urls)} adresses pour {nom}")
+    u = urls.pop()
+    m = FORME_MODULE.fullmatch(u)
+    if not m or {m.group(1), m.group(2)} & {".", ".."}:
+        raise X.Refus(f"module Gradle : adresse non prévue {u!r}"[:200])
+    return u
 
 
 def roue_compatible(nom, cible):
@@ -1238,6 +1317,7 @@ def fermer(src, sortie, paquets, complement=None, roues=False, reglage=None):
         sortie.mkdir(parents=True, exist_ok=True)
         es = gradle_groupes(fichiers_pypi(lire(src, paquets), roues, REGLAGE.get("roues")))
         f = Fermeture(sortie, complement or {}, roues)
+        f.modules = modules_gradle(es)
         faits = f.lancer(es)
         for _ in range(3):
             cachees = [c for c in crates_cachees(f, faits) if X.purl(c) not in {X.purl(x) for x in faits}]

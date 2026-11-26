@@ -35,7 +35,7 @@ class Reponse(io.BytesIO):
 
 @contextlib.contextmanager
 def reseau(pages):
-    """pages : {url: octets | ("redir", url)}. Les redirections passent par le vrai gestionnaire de fermer."""
+    """pages : {url: octets | ("redir", url) | ("code", n)}. Les redirections passent par le vrai gestionnaire de fermer."""
     vus = []
 
     class Ouvreur:
@@ -49,6 +49,8 @@ def reseau(pages):
                 p = pages.get(u)
                 if p is None:
                     raise urllib.error.HTTPError(u, 404, "absent", {}, None)
+                if isinstance(p, tuple) and p[0] == "code":
+                    raise urllib.error.HTTPError(u, p[1], "erreur", {}, None)
                 if isinstance(p, tuple):
                     r = self.h[0].redirect_request(urllib.request.Request(u), None, 302, "", {}, p[1])
                     u = r.full_url
@@ -122,12 +124,13 @@ class Adresses(Base):
         u = e["node_modules/x"]["resolved"]
         f, _, _, _, _ = self.fermer(self.projet_npm(e), {u: ("redir", "https://github.com/x.tgz"), "https://github.com/x.tgz": b})
         self.assertFalse(f.refus)
-        f, _, _, vus, out = self.fermer(self.projet_npm(e), {u: ("redir", "https://evil.example/x.tgz"), "https://evil.example/x.tgz": b})
-        self.assertEqual(len(f.refus), 1)
-        self.assertNotIn("https://evil.example/x.tgz", vus)
+        f, _, _, vus, out = self.fermer(self.projet_npm(e), {u: ("redir", "https://evil.example/x.tgz?st=jeton"), "https://evil.example/x.tgz?st=jeton": b})
+        # correction 14 : la raison cite l'adresse demandée, jamais la cible (miroir tiré au hasard, paramètres de session)
+        self.assertEqual([x["raison"] for x in f.refus], [f"redirection hors de la liste revue depuis {u}"])
+        self.assertNotIn("https://evil.example/x.tgz?st=jeton", vus)
         self.assertEqual(list(out.rglob("*.tgz")), [])
         f, _, _, vus, _ = self.fermer(self.projet_npm(e), {u: ("redir", "http://registry.npmjs.org/x.tgz"), "http://registry.npmjs.org/x.tgz": b})
-        self.assertEqual(len(f.refus), 1)
+        self.assertEqual([x["raison"] for x in f.refus], [f"redirection hors de la liste revue depuis {u}"])
         self.assertEqual(len(vus), 1)
 
 
@@ -1015,6 +1018,86 @@ class PartieB(Base):
         (src / "gradle/verification-metadata.xml").write_text((src / "gradle/verification-metadata.xml").read_text().replace("</artifact>", "<pgp value='x'/></artifact>"))
         f, _, _, _, _ = self.fermer(src, {D1 + "/org/x/a/1.0/a-1.0.jar": b}, [{"type": "gradle"}], reglage=r, complement={"a-1.0.jar": {"sha256": hashlib.sha256(b).hexdigest()}})
         self.assertIn("sans empreinte", f.refus[0]["raison"])
+
+    def gradle_verrou(self, composants):
+        """composants : [(groupe, nom, version, [(fichier, sha256)])]"""
+        src = self.d / "src"
+        shutil.rmtree(src, ignore_errors=True)
+        (src / "gradle").mkdir(parents=True)
+        N = "https://schema.gradle.org/dependency-verification"
+        c = "".join(f'<component group="{g}" name="{n}" version="{v}">' + "".join(f'<artifact name="{f}"><sha256 value="{h}"/></artifact>' for f, h in fs) +
+                    "</component>" for g, n, v, fs in composants)
+        (src / "gradle/verification-metadata.xml").write_text(f'<verification-metadata xmlns="{N}"><components>{c}</components></verification-metadata>')
+        return src
+
+    def test_gradle_module(self):
+        """Correction 14 : nom de fichier du module Gradle, adresse lue dans le .module vérifié du composant."""
+        D1, D2 = "https://repo.maven.apache.org/maven2", "https://dl.google.com/dl/android/maven2"
+        r = {"hotes": ["dl.google.com"], "depots_maven": [D1, D2]}
+        jar = b"jar multiplateforme"
+
+        def h(b):
+            return hashlib.sha256(b).hexdigest()
+
+        def module(fichiers):
+            return json.dumps({"formatVersion": "1.1", "variants": [{"name": "v", "files": fichiers}]}).encode()
+
+        def cas(mod, pages, h_mod=None):
+            src = self.gradle_verrou([("org.x", "a", "1.0", [("a-1.0.module", h_mod or h(mod)), ("a-metadata-1.0.jar", h(jar))])])
+            return self.fermer(src, {D2 + "/org/x/a/1.0/a-1.0.module": mod, **pages}, [{"type": "gradle"}], reglage=r)
+
+        bon = module([{"name": "a-metadata-1.0.jar", "url": "a-1.0.jar"}])
+        # nom nu : pris sur le dépôt qui sert le .module, à son nom réel, empreinte du verrou
+        f, _, bom, vus, _ = cas(bon, {D2 + "/org/x/a/1.0/a-1.0.jar": jar, D1 + "/org/x/a/1.0/a-1.0.jar": b"autre"})
+        self.assertEqual(f.refus, [])
+        self.assertEqual(sorted(x["chemin"] for x in f.fichiers), ["maven/org/x/a/1.0/a-1.0.jar", "maven/org/x/a/1.0/a-1.0.module"])
+        x = next(x for x in f.fichiers if x["chemin"].endswith(".jar"))
+        self.assertEqual((x["url"], x["preuve"]), (D2 + "/org/x/a/1.0/a-1.0.jar", ["sha256", "adresse du .module"]))
+        self.assertNotIn(D1 + "/org/x/a/1.0/a-1.0.jar", vus)
+        self.assertIn({"name": "supply-chain:fermeture-complete", "value": "oui"}, bom["metadata"]["properties"])
+        self.assertIn("a-metadata-1.0.jar -> a-1.0.jar", json.dumps(bom))
+        # ../<version>/<fichier> : autre version du même artefact
+        f, _, _, _, _ = cas(module([{"name": "a-metadata-1.0.jar", "url": "../1.1/a-1.1.jar"}]), {D2 + "/org/x/a/1.1/a-1.1.jar": jar})
+        self.assertEqual((f.refus, sorted(x["chemin"] for x in f.fichiers)), ([], ["maven/org/x/a/1.0/a-1.0.module", "maven/org/x/a/1.1/a-1.1.jar"]))
+        # empreinte fausse au nom réel : refusé
+        f, _, _, _, _ = cas(bon, {D2 + "/org/x/a/1.0/a-1.0.jar": jar + b"!"})
+        self.assertIn("aucune des", f.refus[0]["raison"])
+        # toute autre forme d'adresse est refusée
+        for u in ("https://evil.example/a.jar", "../../b/1.0/b.jar", "/a.jar", "..", "../../a.jar", "a.jar?x=1", "a%2F.jar", "../1.1/../a.jar", "./a.jar", ""):
+            f, _, _, vus, _ = cas(module([{"name": "a-metadata-1.0.jar", "url": u}]), {})
+            self.assertEqual(len(f.refus), 1, u)
+            self.assertIn("adresse non prévue", f.refus[0]["raison"], u)
+        # forme du .module
+        for m in (b'{"variants": {}}', b'{"variants": [1]}', b'{"variants": [{"files": {}}]}', b'{"variants": [{"files": [1]}]}',
+                  b'{"variants": [{"files": [{"name": "a-metadata-1.0.jar", "url": 1}]}]}', b'{"variants": [{"files": [{"url": "a.jar"}]}]}'):
+            f, _, _, _, _ = cas(m, {})
+            self.assertIn("forme non prévue", f.refus[0]["raison"], m)
+        # aucune adresse, ou deux, pour ce nom
+        f, _, _, _, _ = cas(module([{"name": "b.jar", "url": "b.jar"}]), {})
+        self.assertIn("0 adresses pour a-metadata-1.0.jar", f.refus[0]["raison"])
+        f, _, _, _, _ = cas(module([{"name": "a-metadata-1.0.jar", "url": "a-1.0.jar"}, {"name": "a-metadata-1.0.jar", "url": "a-1.0-x.jar"}]), {})
+        self.assertIn("2 adresses pour a-metadata-1.0.jar", f.refus[0]["raison"])
+        # .module à l'empreinte fausse : jamais lu, et le fichier n'est pas cherché
+        f, _, _, vus, _ = cas(bon, {D2 + "/org/x/a/1.0/a-1.0.jar": jar}, h_mod=h(bon + b" "))
+        self.assertEqual(len(f.refus), 2)
+        self.assertTrue(all("aucune des" in x["raison"] for x in f.refus))
+        self.assertNotIn(D2 + "/org/x/a/1.0/a-1.0.jar", vus)
+        # .module absent des dépôts : deux refus, celui du fichier le dit
+        src = self.gradle_verrou([("org.x", "a", "1.0", [("a-1.0.module", h(bon)), ("a-metadata-1.0.jar", h(jar))])])
+        f, _, _, _, _ = self.fermer(src, {D2 + "/org/x/a/1.0/a-1.0.jar": jar}, [{"type": "gradle"}], reglage=r)
+        self.assertEqual(sorted(x["raison"] for x in f.refus), ["Gradle : a-1.0.module absent des 2 dépôts du réglage",
+                                                               "Gradle : a-metadata-1.0.jar absent des 2 dépôts du réglage, et a-1.0.module aussi"])
+        # pas de repli sur le .module après une empreinte fausse au nom du verrou
+        f, _, _, vus, _ = cas(bon, {D1 + "/org/x/a/1.0/a-metadata-1.0.jar": b"faux", D2 + "/org/x/a/1.0/a-1.0.jar": jar})
+        self.assertIn("aucune des", f.refus[0]["raison"])
+        self.assertNotIn(D2 + "/org/x/a/1.0/a-1.0.jar", vus)
+        # ni quand un dépôt répond autre chose que 404 : la raison dit ce que chacun a répondu
+        f, _, _, vus, _ = cas(bon, {D1 + "/org/x/a/1.0/a-metadata-1.0.jar": ("code", 503), D2 + "/org/x/a/1.0/a-1.0.jar": jar})
+        self.assertEqual([x["raison"] for x in f.refus], ["Gradle : a-metadata-1.0.jar non servi par les 2 dépôts du réglage (404 : 1 ; 503 : 1)"])
+        self.assertNotIn(D2 + "/org/x/a/1.0/a-1.0.jar", vus)
+        f, _, _, _, _ = cas(bon, {D1 + "/org/x/a/1.0/a-metadata-1.0.jar": ("redir", "https://evil.example/a.jar"), D2 + "/org/x/a/1.0/a-1.0.jar": jar})
+        self.assertEqual([x["raison"] for x in f.refus], ["Gradle : a-metadata-1.0.jar non servi par les 2 dépôts du réglage (404 : 1 ; redirection hors de la liste "
+                                                          f"revue depuis {D1}/org/x/a/1.0/a-metadata-1.0.jar : 1)"])
 
 
 class Maven(Base):
