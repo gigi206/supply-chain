@@ -69,3 +69,8 @@ propriétaire avant toute poussée git ; la ConfigMap `porte` du cluster n'est p
 Q0 à Q4 tenues (`construction-go-signer_pipeline.log`, accord « J'autorise ») : `construire-deb@fc29f221` lue dans la liste revue ;
 pipeline 07d signée une fois à 21:19:52Z, contenu égal au rendu, copie altérée (packaging) refusée ; signature versionnée
 `deb/sample-app-deb.signee.yaml` (`1e38dfd4…`). **BUNDLE PRÉDIT : `tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b`.**
+
+## Additif du 2026-11-26T21:20:50Z : bundle_pipeline
+
+V1 et V2 tenues (`construction-go-bundle_pipeline.log`, accord « J'autorise ») : `tekton/pipelines/sample-app-deb@sha256:517161f1…`
+sous `:07d`, deux poussées, égal au BUNDLE PRÉDIT. Le TriggerTemplate `declencheurs/sample-app-deb` reste sur `ed471138`.

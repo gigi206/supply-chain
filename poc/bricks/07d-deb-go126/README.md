@@ -530,3 +530,9 @@ Accords « J'autorise » : `construire-deb` 07d signée (21:16:07Z) et poussée,
 (`:07d`), égale au digest prédit. Liste revue (`08-trust-plane/politique/porte/taches.yml`) : référence ajoutée à la main,
 `3726ff0b` gardée ; **commit à relire par le propriétaire** ; ConfigMap `porte` inchangée. Suite : signature de la pipeline
 `sample-app-deb` 07d (accord nommé).
+
+## Additif (note de 2026-11-26T21:20:50Z) : pipeline sample-app-deb 07d dans Zot
+
+Accords « J'autorise » : pipeline signée (21:19:52Z) et poussée, `tekton/pipelines/sample-app-deb@sha256:517161f1…` (`:07d`),
+égale au digest prédit. Déclencheurs inchangés (`ed471138`). Suite, à sec : rejeu de `preparer-deb` sur l'hôte sur les artefacts
+publiés, effet d'un deb neuf sur alertes et KPI, PipelineRuns (dry-run), puis accord nommé des PipelineRuns.

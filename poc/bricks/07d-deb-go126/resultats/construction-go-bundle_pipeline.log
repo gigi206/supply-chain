@@ -1,0 +1,5 @@
+# construction-go.sh bundle_pipeline, 2026-11-26T21:20:34Z, 993fa853, journal construction-go-bundle_pipeline.log
+accord du propriétaire, recopié : « J'autorise »
+OK   V1 signature versionnée vérifiée, égale au rendu : acceptée égal
+OK   V2 deux poussées sous :07d, digest prédit : sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
