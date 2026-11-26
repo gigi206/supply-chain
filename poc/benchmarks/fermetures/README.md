@@ -935,3 +935,25 @@ Ce qui reste à mesurer :
 - La collision est jugée sur (nom, version, adresse, empreintes) : une même archive déclarée sous deux registres serait refusée, plutôt que de laisser l'ordre des téléchargements choisir l'adresse notée dans `fermeture.json`.
 - Les autres fichiers de Hermeto (`.info`, `.ziphash`, `list`, `.lock` pour Go ; `.build-config.json`) ne sont pas produits. Aucun consommateur du service ne les lit.
 - Après ce repassage, la tâche `fermer-gomod` doit être reprise : empreinte épinglée, nom racine du SBOM, `FERMER_GIT`. Ses passages dans l'image, avec la demande de `s4b` (Go et npm) et l'étape `assemblage` de deb rejouée entière, viendront ensuite, avec leurs propres prédictions.
+
+## Tâche `fermer-gomod` reprise sur le code de la correction 15 : prédictions avant passage (26/11/2026, 15:57:18 UTC)
+
+La tâche épingle désormais l'empreinte du code gelé `2c396824aaefa862`. Elle clone sous `/tmp/src/<nom du dépôt>`, après avoir refusé un nom vide, commençant par un point ou hors de `[A-Za-z0-9._-]`, et le SBOM prend ce nom pour racine. Elle nomme son git par `FERMER_GIT`, le git nix de l'image. Le banc gagne trois choses :
+- `passage_s4b`, la demande de la version 2 de `prefetch-gomod` (06, `s4b.sh` l. 43 : Go et npm `web`), substituée à la demande Go seule du script, comme son paramètre `paquets` ;
+- `assemblage`, l'étape de `preparer-deb` **entière**, script du YAML, empaquetage `poc/packaging` ;
+- un cas de refus de plus, le dépôt au nom vide.
+
+`consommer` et `cachemod` lisent la fermeture telle quelle, sans retouche ni rangement du banc. Les essais dans l'image ne montent plus `/usr/bin/git`.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **T8** Rendu : face à `prefetch-gomod`, params, workspaces, résultats et `securityContext` égaux ; env en plus `FERMER_GIT`, en moins `HERMETO_GOMOD__PROXY_URL` ; l'empreinte du script est celle du code gelé | `tache.sh rendre` | haute |
+| **T9** Passages 3 et 4 (Go) : code 0, `fermer.py 2c396824aaefa862 ; Python 3.13.12 ; git version 2.51.2`, 2 fichiers, 2 composants, 0 refus. Fermeture : `bom.json`, `fermeture.json`, `deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip` et `.mod`, aux mêmes octets qu'au passage 1 (`4d7cceff`, `a8921a2e`). `metadata.component` vaut `sample-app`. Les deux passages sont égaux à l'octet, avec le même digest de publication | `passage 3`, `passage 4`, `comparer 3 4`, `verif` | haute |
+| **T10** Refus du script : les 8 cas d'avant, mêmes codes et mêmes messages. Le nouveau cas, « dépôt au nom vide », sort avec le code 1, « nom de dépôt invalide », sans clone | `tache.sh cas` | haute |
+| **T11** Demande de `s4b` (Go et npm) : code 0, 0 refus ; `deps/npm/marked-16.4.1.tgz` à plat, sha256 `9144f0e2…`, le même que chez Hermeto | `passage_s4b 1` | haute |
+| **T12** Consommateur proxy fichier, commande **sans retouche** : Hermeto et nous, même binaire `e3749c68`, code 0 ; zip altéré d'un bit refusé (`zip: checksum error`), zip valide changé refusé (`SECURITY ERROR`) | `consommer passage-3` | haute |
+| **T13** Cache de modules, copie **telle quelle** : Hermeto et nous, code 0, `vendor/` de 17 fichiers, empreinte `4f45e31b` | `cachemod passage-3` | haute |
+| **T14** Étape `assemblage` de deb **entière**, hors réseau : avec la fermeture de Hermeto (`f-hote`) et avec la nôtre (`passage-s4b-1`), code 0, « marked 16.4.1 : integrity conforme au lockfile », `sources/` retiré, et des entrées égales à l'octet entre les deux | `assemblage passage-s4b-1` | moyenne à haute (première fois entière) |
+| **T15** Essais dans l'image, sans `/usr/bin/git` (git de l'image par `FERMER_GIT`) : 61 OK, 13 OK, mutations 177 sur 177 | `tache.sh essais` | moyenne à haute |
+
+Réserves : ces passages tournent pendant le repassage 5, sur le code gelé `2c396824` ; si ce repassage impose un autre dégel, leurs verdicts tombent avec lui. Rien de tout cela ne tourne dans un pod ni dans le cluster, et l'étape `assemblage` est rejouée avec l'empaquetage du dépôt, non avec celui que le service tire de Zot.

@@ -246,8 +246,18 @@ def script_tekton(tache):
     return s
 
 
-def pas(nom, commit, depot_=DEPOT, cm_items=None, avant=None, reseau=True):
-    """Le pas tel que Tekton le lancerait. Rend (code, sortie, erreur, résultats, dossier de sortie, /tmp)."""
+DEMANDE = """'[{"type": "gomod", "path": "."}]'"""
+
+
+def demande_s4b():
+    """La demande de la version 2 de prefetch-gomod (06, s4b.sh l. 43) : Go et npm (web)."""
+    t = (POC / "bricks/06-deb-sbuild/s4b.sh").read_text()
+    return re.search(r"^PAQUETS='(\[.*\])'$", t, re.M).group(1)
+
+
+def pas(nom, commit, depot_=DEPOT, cm_items=None, avant=None, reseau=True, paquets=None):
+    """Le pas tel que Tekton le lancerait. Rend (code, sortie, erreur, résultats, dossier de sortie, /tmp).
+    paquets (ajout du banc, correction 15) : remplace la demande Go seule du script, comme le paramètre paquets de la version 2 (06)."""
     cm, tache, _ = rendre()
     n = Noeud(nom, reseau)
     try:
@@ -257,7 +267,11 @@ def pas(nom, commit, depot_=DEPOT, cm_items=None, avant=None, reseau=True):
         tmp, sortie, res, scr = n.vide("tmp"), n.vide("sortie"), n.vide("results"), n.vide("scripts")
         if avant:
             avant(sortie)
-        (scr / "script-0").write_text(script_tekton(tache))
+        s = script_tekton(tache)
+        if paquets:
+            assert s.count(DEMANDE) == 1, "demande du script introuvable"
+            s = s.replace(DEMANDE, f"'{paquets}'")
+        (scr / "script-0").write_text(s)
         (scr / "script-0").chmod(0o755)
         n.lier(tmp, "tmp")
         n.lier(sortie, "workspace/sortie")
@@ -312,12 +326,13 @@ def cas():
          ("dépôt hors de Forgejo", c1, "https://github.com/go-chi/chi.git", None, None, False),
          ("dépôt Forgejo sans .git", c1, "https://sc-stockage.poc.test:3000/workspace/sample-app", None, None, False),
          ("workspace déjà rempli", c1, DEPOT, None, lambda s: (s / "fermeture").mkdir(), False),
+         ("dépôt au nom vide (ajout de la correction 15)", c1, "https://sc-stockage.poc.test:3000/.git", None, None, False),
          ("code altéré d'un octet", c1, DEPOT, altere, None, False),
          ("commit absent du dépôt", "0" * 40, DEPOT, None, None, False),
          ("go.sum altéré (h1 du zip)", c2, DEPOT, None, None, True)]
     for i, (quoi, commit, dep, it, avant, reseau) in enumerate(L):
         code, out, err, res, sortie, tmp = pas(f"cas-{i}", commit, dep, it, avant, reseau)
-        clone = (tmp / "depot").exists()
+        clone = (tmp / "depot").exists() or (tmp / "src").exists()   # /tmp/depot jusqu'à la correction 15, /tmp/src/<nom> ensuite
         f = sortie / "fermeture"
         ecrits = sorted(p.relative_to(f).as_posix() for p in f.rglob("*") if p.is_file()) if f.exists() else []
         der = [l for l in (out + err).strip().split("\n") if l][-3:]
@@ -400,15 +415,17 @@ def construire(nom, fermeture, commande, c1):
         n.fin()
 
 
-def consommer():
+def consommer(ref="passage-1"):
     c1, _ = depot()
     cmd = dockerfile()
     print(f"commande du Dockerfile (sha256 d56985c1 contrôlé) : {cmd}")
     print(f"variables de l'image de build (Dockerfile.builder de cette branche) : {env_builder()}")
-    notre = C / "passage-1/v/sortie/fermeture"
+    notre = C / ref / "v/sortie/fermeture"
     gp = "GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download"
     assert cmd.count(gp) == 1
-    nous = cmd.replace(gp, "GOPROXY=file:///deps/deps/go")
+    hermeto = (notre / "deps/gomod").is_dir()   # correction 15 : arborescence de Hermeto, commande sans retouche
+    nous = cmd if hermeto else cmd.replace(gp, "GOPROXY=file:///deps/deps/go")
+    print(f"notre fermeture : {ref}, {'arborescence de Hermeto, commande sans retouche' if hermeto else 'deps/go, GOPROXY retouché'}")
     alt = C / "fermeture-alteree"
     if alt.exists():
         shutil.rmtree(alt)
@@ -434,12 +451,12 @@ def consommer():
             w.writestr(i, x)
     z.write_bytes(d.getvalue())
     print(f"zip valide changé : {change}")
-    for quoi, f, c in (("Hermeto (f-1 du service, 23/11 ; « 03/11 » dans consommer-1 et -2 : erreur d'étiquette)", HERMETO_F, cmd), ("fermer.py (passage 1)", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous),
+    for quoi, f, c in (("Hermeto (f-1 du service, 23/11 ; « 03/11 » dans consommer-1 et -2 : erreur d'étiquette)", HERMETO_F, cmd), (f"fermer.py ({ref})", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous),
                        ("fermer.py, zip valide au contenu changé", val, nous)):
         code, sortie, h = construire("consommer", f, c, c1)
         print(f"CONSTRUCTION|{quoi}|code {code}|binaire {h}|{' / '.join(l for l in sortie.strip().split(chr(10)) if l)[-300:]}")
     zh = {p.relative_to(HERMETO_F / "deps/gomod/pkg/mod/cache/download").as_posix(): sha(p.read_bytes()) for p in HERMETO_F.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
-    zn = {p.relative_to(notre / "deps/go").as_posix(): sha(p.read_bytes()) for p in notre.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
+    zn = {p.relative_to(notre / ("deps/gomod/pkg/mod/cache/download" if hermeto else "deps/go")).as_posix(): sha(p.read_bytes()) for p in notre.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
     print(f"zip et mod : Hermeto {zh} ; nous {zn} ; {'ÉGAUX' if zh == zn else 'DIFFÉRENTS'}")
 
 
@@ -483,16 +500,19 @@ def lignes_assemblage(f):
     return [s[1], s[2]] + s[i:j + 1]   # set -eu ; e=… ; export… … echo
 
 
-def cachemod():
+def cachemod(ref="passage-1"):
     c1, _ = depot()
     a, b = lignes_assemblage(DEB), lignes_assemblage(RPM)
     print(f"lignes de preparer-deb et de preparer-rpm : {'identiques' if a == b else 'DIFFÉRENTES'}")
     script = "#!/bin/sh\n" + "\n".join(a).replace("$(workspaces.sortie.path)", "/workspace/sortie") + "\n"
     assert "$(" not in script.replace("$(go version)", "").replace("$(find ", ""), script
     print(script)
-    notre = C / "passage-1/v/sortie/fermeture/deps/go"
-    for quoi, remplir in (("Hermeto (f-1 du service, 23/11)", lambda d: shutil.copytree(HERMETO_F / "deps/gomod/pkg/mod", d)),
-                          ("fermer.py au chemin de Hermeto (deps/go/* sous cache/download)", lambda d: shutil.copytree(notre, d / "cache/download"))):
+    f = C / ref / "v/sortie/fermeture"
+    if (f / "deps/gomod").is_dir():   # correction 15 : copie telle quelle, aucun rangement du banc
+        nous = (f"fermer.py ({ref}), deps/gomod/pkg/mod tel quel", lambda d: shutil.copytree(f / "deps/gomod/pkg/mod", d))
+    else:
+        nous = ("fermer.py au chemin de Hermeto (deps/go/* sous cache/download)", lambda d: shutil.copytree(f / "deps/go", d / "cache/download"))
+    for quoi, remplir in (("Hermeto (f-1 du service, 23/11)", lambda d: shutil.copytree(HERMETO_F / "deps/gomod/pkg/mod", d)), nous):
         n = Noeud("cachemod", reseau=False)
         try:
             sortie = n.vide("sortie")
@@ -518,9 +538,9 @@ def cachemod():
             n.fin()
 
 
-def verif():
-    """Lectures des sorties déjà produites (passage 1, cas 7), journalisées au lieu d'être faites à la main."""
-    for nom in ("passage-1", "cas-7"):
+def verif(*noms):
+    """Lectures des sorties déjà produites (par défaut passage 1 et cas 7), journalisées au lieu d'être faites à la main."""
+    for nom in noms or ("passage-1", "cas-7"):
         f = C / nom / "v/sortie/fermeture"
         b = json.loads((f / "bom.json").read_text())
         j = json.loads((f / "fermeture.json").read_text())
@@ -529,6 +549,68 @@ def verif():
         print(f"{nom} : propriétés de metadata {json.dumps(b['metadata'].get('properties'), ensure_ascii=False)}")
         print(f"{nom} : composants {[(c.get('purl'), [p['value'][:90] for p in c.get('properties', [])]) for c in b['components']]}")
         print(f"{nom} : refus de fermeture.json {j['refus']}")
+
+
+# --- après la correction 15 : demande de s4b (Go et npm), et l'étape assemblage de deb entière ---
+
+PACKAGING = POC / "packaging"
+HERMETO_HOTE = HERMETO_F.parent / "f-hote"   # Hermeto sur l'hôte, gomod et npm (service, 23/11)
+
+
+def passage_s4b(k):
+    c1, _ = depot()
+    q = demande_s4b()
+    code, out, err, res, sortie, tmp = pas(f"passage-s4b-{k}", c1, paquets=q)
+    print(f"demande : {q} ; commit {c1} ; code {code}")
+    for l in (out + err).strip().split("\n"):
+        print("  |", l)
+    print(f"résultats attendus : {res == {'CHAINS-GIT_URL': DEPOT, 'CHAINS-GIT_COMMIT': c1}}")
+    a = arbre(sortie / "fermeture")
+    for p, h in a.items():
+        print(f"  {p} {h[:16]}")
+    print(f"BILAN|passage s4b {k}|code {code}|{len(a)} fichiers|empreinte de l'arbre {sha(json.dumps(a, sort_keys=True).encode())[:16]}")
+
+
+def assemblage(ref="passage-s4b-1"):
+    """L'étape assemblage de preparer-deb, entière (script du YAML, substitution Tekton), dans la racine de l'image @PREFETCH@, hors réseau,
+    utilisateur 65532. Entrées : sources = la fermeture comme oras la tire (tous ses fichiers sauf bom.json), src = commit c1 du dépôt local,
+    packaging = poc/packaging (debian/ et verrou-deb.txt). Une fois avec la fermeture de Hermeto (f-hote), une fois avec la nôtre."""
+    import yaml
+    c1, _ = depot()
+    t = yaml.safe_load(DEB.read_text().replace("@PREFETCH@", "x").replace("@OUTILS@", "x"))
+    s = next(p for p in t["spec"]["steps"] if p["name"] == "assemblage")["script"].replace("$(workspaces.sortie.path)", "/workspace/sortie")
+    assert not re.search(r"\$\((params|workspaces|results|context|steps)\.", s), "substitution Tekton manquante"
+    print(f"étape assemblage de preparer-deb : {len(s.splitlines())} lignes, sha256 {sha(s.encode())[:16]}")
+    for quoi, f in (("Hermeto (f-hote du service, 23/11, gomod et npm)", HERMETO_HOTE), (f"fermer.py ({ref})", C / ref / "v/sortie/fermeture")):
+        n = Noeud("assemblage", reseau=False)
+        try:
+            sortie = n.vide("sortie")
+            e = sortie / "entrees"
+            for p in sorted(f.rglob("*")):
+                if p.is_file() and p.name != "bom.json":
+                    q = e / "sources" / p.relative_to(f)
+                    q.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(p, q)
+            src = e / "src"
+            src.mkdir(parents=True)
+            subprocess.run(f"/usr/bin/git --git-dir={C / 'depots/sample-app.git'} archive {c1} | tar -x -C {src}", shell=True, check=True,
+                           env={"HOME": str(C / "githome"), "GIT_CONFIG_NOSYSTEM": "1", "PATH": "/usr/bin:/bin"})
+            shutil.copytree(PACKAGING / "debian", e / "packaging/debian")
+            shutil.copy2(PACKAGING / "verrou-deb.txt", e / "packaging/verrou-deb.txt")
+            subprocess.run(["chmod", "-R", "a+rwX", str(sortie)], check=True)
+            scr = n.vide("scripts")
+            (scr / "script-0").write_text(s)
+            (scr / "script-0").chmod(0o755)
+            n.lier(n.vide("tmp"), "tmp")
+            n.lier(sortie, "workspace/sortie")
+            n.lier(scr, "tekton/scripts", ro=True)
+            q = n.lancer(["/tekton/scripts/script-0"], env_image())
+            arb = arbre(e)
+            fin = " / ".join(l for l in (q.stdout + q.stderr).decode().strip().split("\n") if l)[-400:]
+            print(f"ASSEMBLAGE|{quoi}|code {q.returncode}|entrées après l'étape : {len(arb)} fichiers, empreinte {sha(json.dumps(arb, sort_keys=True).encode())[:16]}|"
+                  f"sources/ {'retiré' if not (e / 'sources').exists() else 'PRÉSENT'}|{fin}")
+        finally:
+            n.fin()
 
 
 # --- essais dans l'image ---
@@ -542,8 +624,12 @@ def essais():
         n.lier(tmp, "tmp")
         n.lier(CORPUS, "tmp/.cache/supply-chain-argo-l3/hermeto", ro=True)
         n.lier(ICI, "banc", ro=True)
-        n.lier(n.R / GIT_NIX.lstrip("/"), "usr/bin/git", ro=True)
         env = env_image() | {"HOME": "/tmp", "PYTHONDONTWRITEBYTECODE": "1"}
+        if "FERMER_GIT" in (ICI / "fermer.py").read_text():
+            env["FERMER_GIT"] = GIT_NIX   # correction 15 : le git de l'image, nommé ; plus de /usr/bin/git monté par le banc
+            print(f"git : FERMER_GIT={GIT_NIX} ; /usr/bin/git non monté")
+        else:
+            n.lier(n.R / GIT_NIX.lstrip("/"), "usr/bin/git", ro=True)
         for e in ("essai_fermer.py", "essai_lecteurs.py", "mutations.py"):
             q = n.lancer([PY_NIX, "-E", "-s", "-B", e], env, wd="/banc", timeout=7200)
             s = (q.stdout + q.stderr).decode().strip().split("\n")
@@ -578,12 +664,16 @@ if __name__ == "__main__":
     elif a[0] == "comparer":
         comparer(a[1], a[2])
     elif a[0] == "consommer":
-        consommer()
+        consommer(*a[1:])
     elif a[0] == "essais":
         essais()
     elif a[0] == "cachemod":
-        cachemod()
+        cachemod(*a[1:])
     elif a[0] == "chemin":
         chemin()
+    elif a[0] == "passage_s4b":
+        passage_s4b(a[1])
+    elif a[0] == "assemblage":
+        assemblage(*a[1:])
     elif a[0] == "verif":
-        verif()
+        verif(*a[1:])

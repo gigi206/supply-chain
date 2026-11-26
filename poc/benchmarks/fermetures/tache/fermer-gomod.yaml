@@ -8,6 +8,8 @@
 # prefetch-gomod (prefetch-sortie.yaml) ouvre tout le 443 public et sélectionne les pods par le nom de la tâche.
 # Sortie : <sortie>/fermeture (deps/go/…, bom.json, fermeture.json, maven-sommes/), un refus fait échouer la tâche (fermer.py rend 2).
 # Rejouée sans cluster par tache.py (même script, valeurs réelles, racine de l'image 68e0ae70, utilisateur 65532).
+# Correction 15 (26/11) : empreinte du code gelé suivant ; Go et npm (package-lock) rangés comme chez Hermeto ; git nommé par FERMER_GIT (celui de
+# l'image) ; clone sous /tmp/src/<nom du dépôt>, que le SBOM prend pour nom racine (et non plus « depot »).
 apiVersion: tekton.dev/v1beta1
 kind: Task
 metadata:
@@ -75,6 +77,8 @@ spec:
       value: $(params.depot)
     - name: COMMIT
       value: $(params.commit)
+    - name: FERMER_GIT
+      value: /nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2/bin/git
     script: |
       #!/bin/sh
       set -eu
@@ -84,14 +88,18 @@ spec:
       f=$(workspaces.sortie.path)/fermeture
       [ ! -e "$f" ] || { echo "workspace déjà rempli : $f" >&2; exit 1; }
       e=$(cd /etc/fermer && cat fermer.py verrous/au_dela.py verrous/autres.py verrous/commun.py verrous/__init__.py verrous/javascript.py verrous/python.py verrous/yaml_strict.py | sha256sum | cut -c1-64)
-      [ "$e" = 304aea5bfef31bea3bd62f90136fb055e1c95ecc621a08333008e4e88b33349f ] || { echo "code de fermer.py différent : $e" >&2; exit 1; }
+      [ "$e" = 2c396824aaefa8625bf6de92a64e93f78b913d440045d19b7c1099bcc3e33147 ] || { echo "code de fermer.py différent : $e" >&2; exit 1; }
       py=/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12/bin/python3
       export HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_SSL_CAINFO=/etc/ca-poc/ca.crt GIT_TERMINAL_PROMPT=0
-      git clone --quiet --no-checkout "$DEPOT" /tmp/depot
-      git -C /tmp/depot checkout --quiet --detach "$COMMIT"
-      [ "$(git -C /tmp/depot rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demandé" >&2; exit 1; }
+      n=${DEPOT##*/}
+      n=${n%.git}
+      case $n in ""|.*|*[!A-Za-z0-9._-]*) echo "nom de dépôt invalide : $n" >&2; exit 1 ;; esac
+      s=/tmp/src/$n
+      git clone --quiet --no-checkout "$DEPOT" "$s"
+      git -C "$s" checkout --quiet --detach "$COMMIT"
+      [ "$(git -C "$s" rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demandé" >&2; exit 1; }
       echo "fermer.py $(echo "$e" | cut -c1-16) ; $($py --version) ; $(git --version) ; commit $COMMIT"
-      $py -E -s -B /etc/fermer/fermer.py /tmp/depot "$f" '[{"type": "gomod", "path": "."}]'
+      $py -E -s -B /etc/fermer/fermer.py "$s" "$f" '[{"type": "gomod", "path": "."}]'
       echo "fermeture : $(find "$f/deps" -type f | wc -l) fichiers, $(du -sk "$f/deps" | cut -f1) Kio"
       printf '%s' "$DEPOT" > $(results.CHAINS-GIT_URL.path)
       printf '%s' "$COMMIT" > $(results.CHAINS-GIT_COMMIT.path)
