@@ -600,3 +600,22 @@ Décision du propriétaire « À l'étape 7 », verbatim, sur la question « Qua
 `sample-app-deb@517161f1`, puis purge du PipelineRun `sample-app-deb-6391fd43…` et passage du rattrapage, chacun sur accord) se fait
 à l'étape 7, avec la cible du CronJob `scan/scan-sample-app-deb`, de `fraicheur-scan` et d'`entrees-scan`. D'ici là, un push sur
 Forgejo reconstruirait le deb 1.0.0-2 (réserve acceptée). Suite : étape 7, préparée à sec.
+
+## Additif (note de 2026-11-26T22:40:00Z) : étape 7 à sec, OpenPGP et scan
+
+**Constat (lecture anonyme de Zot)** : aucun dépôt `signes/**` dans le Zot en service (`signes/sample-app-deb` : `NAME_UNKNOWN`).
+Seule l'absence est mesurée. La cause est déduite, non mesurée : `rejeu.sh` (08) ne rejoue pas la 09, et le rejeu de zéro du
+23/11 a recréé Zot et OpenBao. L'état de la clé Transit `lien`, de la politique `lien-signature` et du compte `poc-lien` n'est
+pas mesuré. Le deb en service `60f25f5c` n'a donc plus de copie signée ni d'attestation de lien dans Zot.
+
+**Variante d'O4** ([`openpgp-go.sh`](openpgp-go.sh), [`openpgp-interne.sh`](openpgp-interne.sh), [prédictions](resultats/openpgp-go-predictions.md)) :
+copie d'`o4.sh` et d'`o4-interne.sh` de la 09, qui ne sont pas modifiés (65 et 2 lignes d'écart, au journal). Le deb est tiré
+de Zot par digest (`734e2abd`, couche unique, deb `7d39e428`). [Préalables](resultats/openpgp-go-prealables.log) et
+[répétition à clé jetable](resultats/openpgp-go-repetition.log) **conformes** (hôte seul, sans réseau) : 66 lignes OK, 0 KO ;
+strophe `sample-app 1.0.0-3`, apt de la racine et de l'amorce accepte le dépôt et refuse les sept témoins, par sqv ; deb
+téléchargé égal à `7d39e428`. Dossiers de la répétition effacés (clé jetable comprise). La signature par la clé du PoC
+(`signer`) attend un accord nommé. La publication dans `signes/**` et l'attestation de lien (O5) ne sont pas dans ce script.
+
+**Scan** ([`scan-go.sh`](scan-go.sh), [prédictions](resultats/scan-go-predictions.md)), dans cet ordre : `sec` (lecture),
+`cible` (CronJob et Job du scanner, accord nommé), `fraicheur` (sc-stockage, ssh et sudo, accord nommé), puis `entrees-scan.sh`
+pose et verif de la 07a. Prédit : 5 vulnérabilités chi, 0 KEV, 0 écartée. Déclencheurs, VEX et lecteurs : à écrire ensuite.

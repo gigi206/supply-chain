@@ -1,0 +1,41 @@
+étape prealables commencée : 2026-11-26T22:37:19Z ; 11ae4dec ; openpgp-go.sh 2f5563bf96b553ce… ; openpgp-interne.sh efb8a329ffa3720b… ; o2-interne.sh 7c91e50fd7921f89… ; journal openpgp-go-prealables.log
+écarts avec la 09 (diff, lignes < et >) : o4.sh 65 ; o4-interne.sh 2
+  14c14
+  < DEB=sample-app_1.0.0-2_amd64.deb
+  ---
+  > DEB=sample-app_1.0.0-3_amd64.deb   # 07d : deb de builds/sample-app-deb@734e2abd (seule ligne changée depuis o4-interne.sh de la 09)
+OK   manifeste relu au digest demandé (734e2abd6ea8db3c…)
+OK   couche 69a4e2474752c514… : le deb seul (sample-app_1.0.0-3_amd64.deb)
+OK   deb tiré de Zot égal à 7d39e4281891213f… (2047832 octets)
+OK   o2/racine-debian13/usr/bin/gpg présent
+OK   o2/racine-debian13/usr/bin/apt-ftparchive présent
+OK   o2/racine-debian13/usr/bin/gzip présent
+OK   o2/racine-debian13/usr/bin/gpgconf présent
+paquets de la racine Debian (dpkg-query dans la racine, sans réseau) :
+  apt 3.0.3
+  apt-utils 3.0.3
+  gnupg 2.4.7-21+deb13u1
+  gpg 2.4.7-21+deb13u1+b5
+  gpgv 2.4.7-21+deb13u1+b5
+  gzip 1.13-1+deb13u1
+  sqv 1.3.0-3+b2
+OK   manifeste 7378260c0a09 et couche 37fb86c2a767 de l'amorce Debian 13 contrôlés par sha256
+amorce Debian 13, entrées de la couche (tar -t, sans extraction ; liste lue en entier, sans grep -q dans un tube) :
+  3271 entrées
+  usr/bin/sqv : présent
+  usr/bin/gpgv : absent
+  usr/bin/gpg : absent
+  usr/share/apt/default-sequoia.config : présent
+  etc/apt/apt.conf.d/docker-clean : présent
+chaînes de libapt-pkg.so.7.0 de la racine Debian (grep -a, relevé du choix du vérificateur) :
+        1 /usr/bin/gpgv
+        1 /usr/bin/sqv
+        1 APT::Key::GPGVCommand
+        1 Debug::Acquire::gpgv
+        1 Preparing to exec: 
+utilisateur _apt dans la racine Debian : 1 ligne(s) ; dans la couche de l'amorce : 1 fichier passwd
+OK   clé publique du PoC présente (test -f, dossier non listé)
+place libre sous /home/gigi/.cache/supply-chain-poc/09 : 53087 Mo
+OK   /home/gigi/.cache/supply-chain-poc/07d/openpgp-go absent
+étape prealables finie : 2026-11-26T22:37:20Z
+OK   K3 : aucune ligne de bloc OpenPGP armuré dans le journal
