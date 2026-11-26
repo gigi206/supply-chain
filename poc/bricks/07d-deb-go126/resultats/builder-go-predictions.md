@@ -140,3 +140,23 @@ Deux étapes de plus dans [builder-go.sh](../builder-go.sh), copiées sur `signe
   (`08-trust-plane/politique/porte/taches.yml`) est modifiée à la main, puis relue par le propriétaire.
 
 Rien n'est déployé dans le cluster. La pipeline 07d (étape 5) n'est pas signée ici.
+
+## Additif (2026-11-26T16:36:48Z) : défaut de `signer` corrigé à sec, répétition sans clé
+
+Le conseiller a relevé un défaut avant toute demande d'accord. `tkn task sign` réécrit le YAML : champs réordonnés,
+commentaires perdus. La signature versionnée de la 06 a 169 lignes, contre 188 pour son gabarit. La comparaison octet pour
+octet de S2 et de `bundles` aurait donc échoué juste après la signature, et l'accord aurait été perdu.
+
+Corrections :
+- la comparaison passe par `yq -o=json` puis `jq -S`, sans l'annotation de signature ;
+- les journaux de `signer` et de `bundles` ne sont jamais écrasés, puisqu'ils portent l'accord ;
+- une étape `repetition` est ajoutée.
+
+**repetition** (hôte seul, sans la clé privée) : tous les contrôles de `signer` sauf `tkn task sign`, sur la paire de la 06
+(gabarit rendu contre `construire-builder.signee.yaml`) :
+- R1. Signature versionnée de la 06 acceptée par la clé publique.
+- R2. Comparaison sémantique : **égal**. Risque nommé : des champs ajoutés par tkn (valeurs par défaut) ; il faudrait alors
+  normaliser, et l'écart serait consigné.
+- R3. Comparaison octet pour octet : différente (pour mémoire, c'est le défaut corrigé).
+- R4. Copie altérée : elle diffère du fichier signé et elle est refusée.
+- R5. Zot jetable : bundle `746c2e11…`.
