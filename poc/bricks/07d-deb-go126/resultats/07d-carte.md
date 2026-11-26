@@ -53,4 +53,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 20:34:26 (26/11) | 20:57:50Z | étape 6 : pod d'essai (accord « J'autorise »), analyse, relevé des phases de sbuild et des pods de sc-build, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 20:57:50 (26/11) | 20:58:45Z | étape 6 : étape lintian écrite, prédictions L1-L2, lancement, écart de forme consigné (début = fin de la tranche précédente) |
 | 20:58:45 (26/11) | 21:01:19Z | étape 6 : étape scan écrite, prédictions S1-S2, lancement, consignation (début = fin de la tranche précédente) |
-| 20:59:57 (26/11) | 21:02:02Z | étape 6 : lecture des tags du packaging dans Zot (anonyme), étape publier écrite à sec, prédictions U0-U3, notes du README (début = fin de la tranche précédente) |
+| 21:01:19 (26/11) | 21:02:02Z | étape 6 : lecture des tags du packaging dans Zot (anonyme), étape publier écrite à sec, prédictions U0-U3, notes du README (début = fin de la tranche précédente ; corrigé : 20:59:57 avait été écrit à la main) |
