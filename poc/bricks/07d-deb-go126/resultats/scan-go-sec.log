@@ -1,0 +1,11 @@
+# scan-go.sh sec, 2026-11-26T22:40:08Z, 35380298, journal scan-go-sec.log
+OK   C0 cible en place (analyser, attester, publier) : 60f25f5c,60f25f5c,60f25f5c
+calendrier : 15 11 * * * suspendu=false dernier=2026-11-26T11:15:00Z
+OK   C1 différences hors IMAGE : 0
+OK   C1 IMAGE rendues : 734e2abd,734e2abd,734e2abd
+OK   C1 autres variables des conteneurs d'init inchangées : 0
+C2 replace à blanc (serveur) : code 0
+OK   C3 referrers de scan de 734e2abd dans Zot : 0
+C3 dernier scan de 60f25f5c dans Zot : 2026-11-26T11:17:16Z
+C3 manifestes de builds/vex/sample-app-deb référant 734e2abd : 0
+C3 Jobs du CronJob présents : scan-sample-app-deb-29926755 scan-sample-app-deb-29928195 scan-sample-app-deb-vex-134037
