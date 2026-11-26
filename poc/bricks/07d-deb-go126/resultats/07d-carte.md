@@ -78,3 +78,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 22:55:13 (26/11) | 22:55:43Z | étape 7 : relevé d'OpenBao et clé Transit lien (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 22:55:43 (26/11) | 23:00:31Z | étape 7 : variante d'O5, partie Zot (signes-go.sh, lien-go.py, banc), prédictions, trois passages du banc, construire, note du README (début = fin de la tranche précédente) |
 | 23:04:08 (26/11) | 23:04:36Z | étape 7 : accès lien (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
+| 23:05:20 (26/11) | 23:05:43Z | étape 7 : publication dans signes/** (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |

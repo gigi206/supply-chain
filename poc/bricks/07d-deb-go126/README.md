@@ -711,3 +711,11 @@ seule, 72 h, non renouvelable, nom `brique07d-lien`, écrit dans `07d/secrets` (
 politique ajoutée ; clés Transit inchangées ; K3, K4, K5 tenus. Dossier d'essai effacé. Relevé en passant : l'OpenBao en service
 porte une politique `nix-signature` (travail Nix d'une autre session), non lue ici. Suite : `signes-go.sh publier` puis
 `attester` (accords), refusés de 23:30 à 08:00 UTC.
+
+## Additif (note de 2026-11-26T23:05:43Z) : deb neuf et dépôt apt publiés dans `signes/**` (accord)
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu la publication du deb neuf et de son dépôt apt
+dans signes/** ? ». [`signes-go.sh publier`](resultats/signes-go-publier.log) (23:05 UTC) **conforme à P1-P2**, 0 KO : `poc-lien`
+accepté par le Zot recréé ; deb tiré en anonyme et contrôlé ; `signes/sample-app-deb@sha256:734e2abd…` (copie du manifeste non
+signé) et `signes/depot-apt@sha256:9764a8ad…` poussés, relus en anonyme, sans tag ; K3, K5, K6 tenus. Écritures définitives
+(`poc-lien` ne peut rien supprimer). Dossier de l'étape effacé. Suite : `attester` (accord), puis `verifier`.
