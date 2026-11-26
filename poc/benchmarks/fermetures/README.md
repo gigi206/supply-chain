@@ -1133,3 +1133,43 @@ Ces passages tournent sur le banc commité avec les prédictions (`b1761a51`). L
 | **SB9** | **Tenue.** Avec `bom.json` dans `/deps` : Hermeto et nous donnent `e3749c68`, code 0. Le zip altéré d'un bit est refusé (`zip: checksum error`), le zip valide changé aussi (`SECURITY ERROR`) | [tache-consommer-4](resultats/tache-consommer-4.log) |
 
 **Constat, corrigé par l'erratum.** Avec la forme A, `bom.json` arrive à la racine des fermetures tirées. Il ne change ni la construction de l'image (SB9) ni l'étape `assemblage` de deb (SB7), qui rendent ce qu'elles rendent avec la fermeture de Hermeto. Le lecteur modèle tient désormais ses cinq branches d'inventaire, en plus des autres codes de refus. Ses deux contrôles de cohérence, empreintes et inventaire, n'ont tourné que sur 6 fermetures sur 66. Les archives notées par archive, comme les crates d'uv, sont les plus susceptibles de faire refuser `EMPREINTE` ailleurs.
+
+## SBOM signé publié, forme A : le lecteur sur les 66 fermetures, prédictions avant passage (20:04:33)
+
+**Erratum (dénominateur).** Le constat ci-dessus dit que les contrôles d'empreintes et d'inventaire n'ont tourné que « sur 6 fermetures sur 66 ». Trois seulement des six sont parmi les 66 du repassage 5 : `npm-cache`, `go-oras` et `php-composer` sans complément. Les trois autres sont des sorties de la tâche (passages 3, 4 et `s4b`), hors des 66. `java-gradle` n'y était qu'un négatif. Le lecteur avait donc tourné sur 3 des 66.
+
+**But.** Lever la réserve « 6 sur 66 » sans retoucher ni `lire()` ni `fermer.py` (gelé à `2c396824`) : un refus d'`EMPREINTE` ou d'algorithme serait un constat sur la règle du lecteur, pas un défaut à faire passer au vert dans ce lot.
+
+**Relevé, en lecture seule** (script hors du dépôt, 26/11 de 19:53:12 à 19:53:42 UTC) :
+- **Population.** 66 dossiers portent un `fermeture.json` sous `~/.cache/supply-chain-argo-l3/fermetures`. Tous ont été écrits pendant le repassage 5 : le fichier le plus récent date de 18:01:08 UTC, le repassage a fini à 18:02:17 UTC, et A2 compte 66 réécrites sur 66 (code gelé `2c396824`).
+- **13 fermetures de la partie B n'ont plus leurs fichiers.** `partie_b_fermer.py` efface `deps/` après sa mesure (l. 92) : il reste `bom.json`, `fermeture.json`, et `maven-sommes/` pour les deux Java. Elles ne peuvent pas être lues en positif ; `java-gradle` est déjà le négatif de ce cas.
+- **Les 3 fermetures CMake portent un fichier du banc à leur racine.** `fichiers.json` est écrit par `hors_reseau_cmake.py` (l. 114), pas par `fermer.py`, et le lecteur n'admet hors de `deps/` que `bom.json`, `fermeture.json` et `maven-sommes/`. Le banc les lit telles quelles, puis dans une copie sans ce fichier.
+- **3 fermetures ne déclarent aucun fichier** : `pip-certbot` (214 refus, « aucune empreinte dans le verrou »), `vendor/chains` (1 refus) et `vendor/ggcr` (2 refus), dont `vendor/` ne suit pas l'archive contrôlée par `go.sum`. Ces deux-là jugent le `vendor/` du dépôt et n'ont aucun fichier sous `deps/`. Aucun de leurs composants ne porte d'empreinte.
+- **`complement/altéré`** est le complément relu à l'empreinte fausse pour `rake` : 1 refus, porté par le SBOM. Son nom de dépôt perd l'accent.
+- **Algorithmes** : SHA-1 (yarn 1), SHA-256 et SHA-512, aucun inconnu. Rejoués à plat sur les dossiers, les deux contrôles passent pour les 50 autres fermetures, crates d'uv comprises.
+- **Disque** : 11,9 Go de fermetures, 58 Go libres. Le premier passage, sur 6 fermetures, avait occupé 450 Mo pour environ 115 Mo de sources.
+
+**Ajouts au banc**, commités avec cette section :
+- `sbom.sh tout <n>` : chaque fermeture dans un banc neuf (Zot, clés, copies et vue tirée effacés avant la suivante), publiée par la variante, signée par la clé jetable et lue par `lire()`, inchangé. Le disque occupé est mesuré juste après la lecture ;
+- à la fin, les 4 énoncés réels de Chains de `74c265e7` (2 de TaskRun, 2 de PipelineRun, relevés le 24/11 dans `~/.cache/supply-chain-argo-l3/porte/reel`) sont re-signés tels quels par la clé jetable sur `f-1`, puis, sujet remplacé, sur la fermeture du passage 3 ;
+- `passage` n'est pas changé.
+
+**Trois essais à sec ont précédé**, journaux archivés avec cette section :
+- [essai 1](resultats/sbom-tout-essai-1.log) : un défaut du banc. La zone monte `/etc/hosts` depuis son dossier, que le banc suivant efface, et le second montage échoue. `tout` démonte désormais `/etc/hosts` entre deux bancs ;
+- [essai 2](resultats/sbom-tout-essai-2.log) et [essai 3](resultats/sbom-tout-essai-3.log) : 74 lignes chacun, identiques sauf le champ « disque » de `pip-sigstore/nous-roues` et du bilan (3103 et 3104 Mio). Ils redonnent exactement le relevé à plat ;
+- avant l'essai 2, `sbom.sh passage 0` a rendu les 42 lignes de [sbom-passage-3](resultats/sbom-passage-3.log) à l'identique.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **ST1** Population : 66 fermetures, fichier le plus récent à 18:01:08 UTC, outils ceux du passage 3 (cosign v3.1.4, oras 1.3.6 `2be7e2b6`, zot 2.1.22, busybox `49227c02`). 69 cas : les 66, plus les 3 copies CMake sans `fichiers.json`. Publication à code 0 partout | `sbom.sh tout 1` (`POPULATION`, `OUTILS`, `BILAN`) | haute |
+| **ST2** 53 cas lus : les 50 fermetures lisibles telles quelles, plus les 3 copies CMake. Pour chacun, le SBOM tiré a les octets du passage, la vue tirée égale la sortie de `fermer.py` (moins `fichiers.json` pour les copies), 1 attestation, toutes les empreintes sont retrouvées et tout `deps/` est déclaré. 43 sont lus `complète oui` et 10 `complète non`, avec les refus que porte leur SBOM. Parmi eux : yarn 1 à trois algorithmes (`SHA-1`, `SHA-256`, `SHA-512` : 1662/1662 et 4017/4017), pnpm et npm à deux (`pnpm-ni` 1044/1044), les deux uv (1157/1157 et 1253/1253, 617/617 et 664/664), Java à plus de 1000 couches (`java-maven-lockfile` 1071), et 3 fermetures sans aucune empreinte (`pip-certbot`, `vendor/chains`, `vendor/ggcr` : 0/0, 0 fichier). Les digests déjà publiés au lot précédent reviennent : `go-oras` `6167b8ae`, `npm-cache` `e8b6f600`, `php-composer` sans complément `8c81c277` | `LU … OK` | haute |
+| **ST3** 16 refus, 0 admis à tort. Les 13 fermetures de la partie B, sans leurs fichiers : `EMPREINTE`, la première empreinte du SBOM étant absente des couches. Les 3 CMake telles quelles : `INVENTAIRE`, « hors deps/ ['fichiers.json'] », rien d'autre | `LU … REFUSÉ` | haute |
+| **ST4** Quatre enveloppes réelles. `f-1` publié par la variante rend `74c265e7`, le digest du service ; ses 4 énoncés, tous de sujet `74c265e7`, re-signés par la clé jetable, passent la signature, le compte (4 attestations pour 4 couches `.att`) et le sujet, puis sont refusés en `SBOM_ABSENT` (« aucune couche bom.json parmi 7 ») : `f-1` est la sortie de Hermeto, sans `bom.json`. Les mêmes énoncés, sujet remplacé par la fermeture du passage 3 (`51a822e6`) : lue, 4 attestations, SBOM `1e31d954` | `QUATRE` | haute |
+| **ST5** Le passage rend les 74 lignes de l'essai 3, à l'identique hors des champs « disque ». Pic de disque d'environ 3,1 Go (`pip-sigstore/nous-roues`), cache du banc vide à la fin | `tout 1` face à l'essai 3 | haute |
+| **ST6** `passage` est inchangé : `sbom.sh passage 4` rend les 42 lignes de `sbom-passage-3` à l'identique | `passage 4` | haute |
+
+**Réserves, écrites d'avance.**
+- **Toujours rien du service.** Ce sont les sorties du banc, publiées dans un Zot jetable et signées par une clé jetable. Les 4 énoncés de Chains sont re-signés : leur vraie signature n'est pas vérifiée ici.
+- **Le lecteur tourne en positif sur 50 des 66 telles quelles**, plus 3 copies. Les 13 de la partie B n'ont plus leurs fichiers et ne peuvent être que refusées.
+- **La règle hors de `deps/` est stricte.** Un fichier à la racine qui ne vient pas de `fermer.py`, comme `fichiers.json` du banc CMake, fait refuser la fermeture entière. Tout nouveau fichier que `fermer.py` écrirait à la racine demanderait d'élargir la règle.
+- **Une seule famille d'attestations est comptée** (`slsaprovenance1`). Les 4 énoncés réels de `74c265e7` en sont tous ; une autre famille dans `.att` ferait refuser en `COMPTE`.

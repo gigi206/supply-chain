@@ -1,0 +1,6 @@
+POPULATION|66 fermetures sous /home/gigi/.cache/supply-chain-argo-l3/fermetures|fichier le plus récent 2026-11-26T18:01:08Z
+OUTILS|cosign v3.1.4|oras 1.3.6 sha256 2be7e2b668fc3232|zot 2.1.22|busybox sha256 49227c027f9b972f
+LU|complement/altéré|OK|sha256:4832b1baaf0314285d02b1b3d455bec0a3a7a91f744645952e54f0f35ea59635|56 couches|SBOM 18304 octets sha256 cf566465c46abee8|octets du passage|55 composants|complète non|refus 1|empreintes 54/54 (SHA-256)|inventaire 54 fichiers sous deps/ déclarés|1 attestation(s)|vue tirée = sortie de fermer.py|disque 131 Mio
+KO   ('mount', '--bind', '/home/gigi/.cache/supply-chain-argo-l3/sbom/run/zone/hosts') : mount: /etc/hosts: échec de move_mount() : Aucun fichier ou dossier de ce nom.
+       dmesg(1) peut avoir plus d'informations après un échec de l'appel système du montage.
+

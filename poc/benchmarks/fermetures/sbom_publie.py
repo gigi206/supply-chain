@@ -6,8 +6,10 @@ bom.json devient une couche de la fermeture ; Chains la signe avec elle. Ici, ri
   - Chains remplacé par une clé jetable qui écrit .sig et .att comme lui (format de cosign avant les bundles) ;
   - lecture du SBOM par lire(), modèle d'un consommateur : cosign 3.1.4 vérifie (.sig, puis .att comptées), le manifeste est tiré par
     digest, la couche bom.json par digest, et chaque empreinte du SBOM est retrouvée dans les couches tirées comme preparer-entrees.
-Usage : par sbom.sh rendre | passage <n>   (passage : unshare -rnmpf ; SBOM_ZOT, SBOM_COSIGN, SBOM_ORAS donnés par mise)."""
-import base64, difflib, hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, sys
+Usage : par sbom.sh rendre | passage <n> | tout <n>   (passage et tout : unshare -rnmpf ; SBOM_ZOT, SBOM_COSIGN, SBOM_ORAS donnés par mise).
+  tout : les 66 fermetures du repassage 5, chacune dans un banc neuf (Zot, clés, dossier de travail effacés entre deux), puis les
+  4 énoncés réels de Chains de 74c265e7 re-signés par la clé jetable."""
+import base64, difflib, hashlib, importlib.util, json, os, pathlib, re, shutil, subprocess, sys, unicodedata
 
 ICI = pathlib.Path(__file__).resolve().parent
 POC = ICI.parents[1]
@@ -30,6 +32,9 @@ ENTREES = [
 ]
 F2 = pathlib.Path.home() / ".cache/supply-chain-poc/03/f2"   # f-1 : fermeture de Hermeto publiée par le service (74c265e7), lue seulement
 SANS_FICHIERS = A / "fermetures/partie-b-fermer/java-gradle"   # partie_b_fermer.py efface deps/ après mesure (l. 92) : SBOM et fermeture.json seuls
+TOUT = A / "fermetures"   # mode tout : chaque dossier qui porte un fermeture.json (66 au repassage 5, code gelé 2c396824), lu seulement
+REELLE = A / "porte/reel/fermeture-74c265e7.att.jsonl"   # les 4 enveloppes de Chains de la vraie fermeture, relevées le 24/11, lues seulement
+DU_BANC = {"fichiers.json"}   # écrit à la racine de la fermeture par hors_reseau_cmake.py (l. 114), pas par fermer.py
 
 
 def sha(b):
@@ -439,10 +444,106 @@ def _passage(b):
     cas("fermeture signée sans ses fichiers, SBOM qui les déclare", "builds/fermetures/n-sans-fichiers", dg)
 
 
+def occupe(d):
+    """Octets réellement occupés sous d (blocs alloués), liens compris."""
+    return sum(os.lstat(os.path.join(p, f)).st_blocks * 512 for p, _, fs in os.walk(d) for f in fs)
+
+
+def depot_tout(rel):
+    s = unicodedata.normalize("NFKD", rel).encode("ascii", "ignore").decode().lower()
+    return "builds/fermetures/tout/" + re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def tout(k):
+    """Chaque fermeture dans un banc neuf : publiée par la variante, signée par la clé jetable, lue par lire(). Le banc précédent
+    (Zot, clés, copies, vue tirée) est effacé avant le suivant ; le pic de disque est mesuré juste après la lecture."""
+    fermetures = sorted(f.parent for f in TOUT.rglob("fermeture.json"))
+    recent = max(os.lstat(os.path.join(p, f)).st_mtime for d in fermetures for p, _, fs in os.walk(d) for f in fs)
+    import datetime
+    dire("POPULATION", f"{len(fermetures)} fermetures sous {TOUT}", "fichier le plus récent " +
+         datetime.datetime.fromtimestamp(recent, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    cas = []
+    for src in fermetures:
+        rel = src.relative_to(TOUT).as_posix()
+        cas.append((rel, src, None, set()))
+        extra = {p.name for p in src.iterdir()} - {"bom.json", "fermeture.json", "deps", "maven-sommes"}
+        if extra and extra <= DU_BANC:
+            cas.append((f"{rel} sans {','.join(sorted(extra))} (fichier du banc)", src, lambda f, e=extra: [(f / n).unlink() for n in e], extra))
+    pic, bilan = 0, {}
+    for i, (nom, src, rt, retire) in enumerate(cas):
+        b = Banc()
+        try:
+            if i == 0:
+                v = lambda *a: subprocess.run(a, capture_output=True, text=True, env={"HOME": str(b.home), "PATH": "/usr/bin:/bin"}).stdout
+                dire("OUTILS", f"cosign {v(b.o['cosign'], 'version').split('GitVersion:')[-1].split()[0]}", f"oras {v(b.o['oras'], 'version').split()[1]} sha256 {sha(pathlib.Path(b.o['oras']).read_bytes())[:16]}",
+                     f"zot {pathlib.Path(b.o['zot']).parent.name}", f"busybox sha256 {sha(pathlib.Path(BUSYBOX).read_bytes())[:16]}")
+            depot = depot_tout(nom)
+            c, s, d, m, _ = b.publier("f", src, depot, retouche=rt)
+            if c:
+                dire("LU", nom, "PUBLICATION KO", f"code {c}", s[-300:])
+                bilan["publication KO"] = bilan.get("publication KO", 0) + 1
+                continue
+            b.signer(depot, d)
+            try:
+                r = b.lire(depot, d)
+            except Refus as x:
+                o = occupe(b.run)
+                pic = max(pic, o)
+                dire("LU", nom, "REFUSÉ", d, f"{len(m['layers'])} couches", x, f"disque {o // 2**20} Mio")
+                bilan[f"refusé {x.code}"] = bilan.get(f"refusé {x.code}", 0) + 1
+                continue
+            o = occupe(b.run)
+            pic = max(pic, o)
+            ref = {p: h for p, h in arbre(src).items() if p not in retire}
+            dire("LU", nom, "OK", d, f"{r['couches']} couches", f"SBOM {r['octets']} octets sha256 {r['sha256'][:16]}",
+                 "octets du passage" if sha((src / "bom.json").read_bytes()) == r["sha256"] else "OCTETS DIFFÉRENTS DU PASSAGE",
+                 f"{r['composants']} composants", f"complète {r['complete']}", f"refus {r['refus']}", f"empreintes {r['empreintes']}", f"inventaire {r['inventaire']}",
+                 f"{r['attestations']} attestation(s)", ("vue tirée = sortie de fermer.py" + (f" moins {','.join(sorted(retire))}" if retire else "")) if arbre(r["tire"]) == ref else "VUE TIRÉE DIFFÉRENTE",
+                 f"disque {o // 2**20} Mio")
+            bilan["OK"] = bilan.get("OK", 0) + 1
+        finally:
+            b.fin()
+            b.z.lance("umount", "/etc/hosts")   # la zone monte /etc/hosts depuis son dossier, que le banc suivant efface
+    # quatre enveloppes : les énoncés réels de Chains de 74c265e7 (2 de TaskRun, 2 de PipelineRun), re-signés tels quels par la clé jetable
+    b = Banc()
+    try:
+        pl = [base64.b64decode(json.loads(l)["payload"]) for l in REELLE.read_text().splitlines() if l.strip()]
+        reel = (F2 / "fermeture-1.digest").read_text().strip()
+        c, s, do, m, _ = b.publier("f-1", F2 / "f-1", "builds/fermetures/oracle-variante")
+        b.signer("builds/fermetures/oracle-variante", do, enveloppes=[b.zone.dsse(b.chains, p) for p in pl])
+        sujets = sorted({x["digest"]["sha256"][:16] for p in pl for x in json.loads(p)["subject"]})
+        try:
+            r = b.lire("builds/fermetures/oracle-variante", do)
+            dire("QUATRE", "f-1, énoncés réels", "ADMIS", r["attestations"])
+        except Refus as x:
+            dire("QUATRE", "f-1, énoncés réels", f"{len(pl)} énoncés, sujets {sujets}", do, "= digest publié par le service" if do == reel else f"≠ {reel}", "refusé", x)
+        # mêmes énoncés, sujet remplacé par la fermeture de sample-app (passage 3 de la tâche) : lecture complète à 4 attestations
+        src3 = ENTREES[0][1]
+        c, s, d3, m, _ = b.publier("sample-app-3", src3, "builds/fermetures/quatre")
+        env = []
+        for p in pl:
+            e = json.loads(p)
+            e["subject"] = [{"name": f"{b.z.REG}/builds/fermetures/quatre", "digest": {"sha256": d3[7:]}}]
+            env.append(b.zone.dsse(b.chains, json.dumps(e).encode()))
+        b.signer("builds/fermetures/quatre", d3, enveloppes=env)
+        try:
+            r = b.lire("builds/fermetures/quatre", d3)
+            dire("QUATRE", "sample-app-3, sujet remplacé", "OK", d3, f"{r['attestations']} attestation(s)", f"SBOM sha256 {r['sha256'][:16]}", f"empreintes {r['empreintes']}", f"inventaire {r['inventaire']}")
+        except Refus as x:
+            dire("QUATRE", "sample-app-3, sujet remplacé", "REFUSÉ", d3, x)
+    finally:
+        b.fin()
+        b.z.lance("umount", "/etc/hosts")
+    dire("BILAN", f"{len(cas)} cas", " ; ".join(f"{k} {v}" for k, v in sorted(bilan.items())), f"pic de disque {pic // 2**20} Mio")
+    shutil.rmtree(C / "run", ignore_errors=True)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["rendre"]:
         rendre()
     elif sys.argv[1:2] == ["passage"] and len(sys.argv) == 3:
         passage(int(sys.argv[2]))
+    elif sys.argv[1:2] == ["tout"] and len(sys.argv) == 3:
+        tout(int(sys.argv[2]))
     else:
         raise SystemExit(__doc__)
