@@ -859,3 +859,17 @@ Après la correction 14, la suite prévue était : la tâche Tekton, puis le SBO
 | Prédiction | Contrôle | Confiance |
 |---|---|---|
 | **T7** Proxy fichier, commande du Dockerfile sans retouche, nos fichiers au chemin de Hermeto : code 0 et binaire `e3749c68`, celui de `consommer-2` | `tache.sh chemin` | haute |
+
+**T7 : Tenue** (26/11/2026, 14:59:56 à 15:00:01 UTC, [chemin-1](resultats/tache-chemin-1.log)). Nos `.zip` et `.mod` sont rangés au chemin de Hermeto, et la commande du Dockerfile reste sans retouche : code 0, binaire `e3749c68`, le même que celui de Hermeto. Lecture du même journal : `marked-16.4.1.tgz` a les mêmes octets chez Hermeto (`f-hote`, à plat) et chez nous (`deps/npm/marked/-/`, fermeture sample-app en cache, faite par un code antérieur à `304aea5b`).
+
+**Constat corrigé** (il remplace celui des résultats ci-dessus). Une tâche Tekton qui garde l'interface, l'image et le pod de `prefetch-gomod` produit avec `fermer.py`, dans les conditions du pod, une fermeture Go stable d'un passage à l'autre. Rangée au chemin de Hermeto, elle donne le même résultat que Hermeto avec les deux consommateurs Go du service, sans toucher à ces consommateurs :
+- proxy fichier, commande sans retouche : T7 ;
+- cache de modules, lignes Go de deb et rpm : T6.
+
+Ce qui reste à mesurer :
+- **npm.** Les étapes de deb et rpm, `rebuild_deb.sh` et `licences.py` lisent npm à plat (`deps/npm/<nom>-<version>.tgz`), alors que `fermer.py` le range sous `deps/npm/<nom>/-/`. Le nom à plat d'un paquet à portée (`@scope/nom`) chez Hermeto n'est pas relevé.
+- **Pod et cluster.** Rien n'a tourné dans un pod ni dans le cluster.
+
+**Ce que demande chaque voie :**
+- **A. `fermer.py` adopte l'arborescence de Hermeto pour ce que le service consomme** (Go sous `deps/gomod/pkg/mod/cache/download`, npm à plat). Aucun consommateur ne change. Prix : un dégel de `fermer.py`, les bancs qui lisent `deps/go` ou `deps/npm/<nom>/-/` (`sample_app.py`, `hors_reseau.py`…) rebranchés avant le gel, prédictions, puis un repassage complet (environ 100 min, comme le repassage 4). Ce dégel peut porter aussi `/usr/bin/git`, absent de l'image. Le nom racine du SBOM se règle dans la tâche.
+- **B. Les consommateurs changent de chemin.** Les tâches signées de 05, 06 et 08 sont touchées, avec leurs empreintes épinglées (Dockerfile `d56985c1`), ainsi que 04, 10 et 13a. Tout cela est sous `poc/bricks/**`, terrain de l'autre session.
