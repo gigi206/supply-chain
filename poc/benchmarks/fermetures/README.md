@@ -1122,3 +1122,14 @@ Un essai à sec a précédé : ses 38 premières lignes sont celles du passage 2
 |---|---|---|
 | **SB8** Passage 3 : 42 lignes. Les 38 lignes du passage 2 s'y retrouvent à l'identique, et 4 négatifs s'ajoutent, tous refusés en `INVENTAIRE`, chacun par sa branche : `.mod` retiré (« absents »), `.mod` aux octets changés (« empreinte différente »), `notes.txt` à la racine (« hors deps/ »), `fermeture.json` illisible. Au total, 22 négatifs et 0 admis à tort | `sbom.sh passage 3` | haute |
 | **SB9** Construction de l'image, `bom.json` compris dans `/deps`, commande du Dockerfile sans retouche. Hermeto et nous (passage 3) donnent le binaire `e3749c68`, code 0. Le zip altéré d'un bit est refusé (`zip: checksum error`), le zip valide changé aussi (`SECURITY ERROR`), comme en T12 | `tache.sh consommer passage-3 avec-bom` | haute |
+
+## SBOM signé publié, forme A : résultats de SB8 et SB9 (26/11/2026, 19:20 à 19:21 UTC)
+
+Ces passages tournent sur le banc commité avec les prédictions (`b1761a51`). Le banc SBOM a tourné de 19:20:53 à 19:21:09 UTC, la construction de 19:21:09 à 19:21:40 UTC. Verdicts rendus le 26/11 à 19:22:01 UTC. Le dossier de travail du banc est effacé après le passage.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| **SB8** | **Tenue.** 42 lignes. Les 38 du passage 2 sont à l'identique, et les 4 négatifs neufs sont refusés en `INVENTAIRE`, chacun par sa branche : « absents » pour le `.mod` retiré, « empreinte différente » pour le `.mod` changé, « hors deps/ » pour `notes.txt`, « fermeture.json illisible ». Au total, 22 négatifs et 0 admis à tort | [sbom-passage-3](resultats/sbom-passage-3.log) |
+| **SB9** | **Tenue.** Avec `bom.json` dans `/deps` : Hermeto et nous donnent `e3749c68`, code 0. Le zip altéré d'un bit est refusé (`zip: checksum error`), le zip valide changé aussi (`SECURITY ERROR`) | [tache-consommer-4](resultats/tache-consommer-4.log) |
+
+**Constat, corrigé par l'erratum.** Avec la forme A, `bom.json` arrive à la racine des fermetures tirées. Il ne change ni la construction de l'image (SB9) ni l'étape `assemblage` de deb (SB7), qui rendent ce qu'elles rendent avec la fermeture de Hermeto. Le lecteur modèle tient désormais ses cinq branches d'inventaire, en plus des autres codes de refus. Ses deux contrôles de cohérence, empreintes et inventaire, n'ont tourné que sur 6 fermetures sur 66. Les archives notées par archive, comme les crates d'uv, sont les plus susceptibles de faire refuser `EMPREINTE` ailleurs.
