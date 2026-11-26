@@ -69,7 +69,7 @@ etape_releve() {
   k get ciliumclusterwidenetworkpolicy -o json | jq -r '.items[] | "  \(.metadata.name) : endpointSelector=\(.spec.endpointSelector // "-" | tojson) nodeSelector=\(.spec.nodeSelector // "-" | tojson)"'
   echo "## admission : Kyverno"
   for r in validatingpolicies.policies.kyverno.io imagevalidatingpolicies.policies.kyverno.io mutatingpolicies.policies.kyverno.io generatingpolicies.policies.kyverno.io clusterpolicies.kyverno.io policies.kyverno.io; do
-    k get "$r" -A -o json 2>/dev/null | jq -r --arg r "${r%%.*}" '.items[] | "\($r) \(.metadata.namespace // "-")/\(.metadata.name) actions=\(.spec.validationActions // [.spec.validationFailureAction // "-"] | join(","))"'
+    k get "$r" -A -o json 2>/dev/null | jq -r --arg r "${r%%.*}" '.items[] | "\($r) \(.metadata.namespace // "-")/\(.metadata.name) actions=\(.spec.validationActions // [.spec.validationFailureAction // "-"] | join(","))"' || true   # type absent : rien
   done
   echo "## admission : webhooks"
   k get validatingwebhookconfigurations -o name | sed 's#.*/##' | paste -sd' ' -
@@ -153,26 +153,31 @@ etape_essai() {
   k create -f "$O/pvc.json"
   t0=$(date -u +%Y-%m-%dT%H:%M:%SZ); echo "pod créé à $t0"
   k create -f "$O/pod.json"
-  for _ in $(seq 900); do
-    x=$(k get pod -n builds "$NOM_POD" -o jsonpath='{.status.podIP}' 2>/dev/null || true); [ -z "$x" ] || ip=$x
-    ph=$(k get pod -n builds "$NOM_POD" -o jsonpath='{.status.phase}')
+  # À partir d'ici, aucune erreur de collecte n'arrête l'étape : elle va toujours jusqu'à la suppression du pod.
+  set +e +o pipefail
+  for _ in $(seq 240); do   # au plus 4 min environ, sous la limite d'une commande au premier plan ; le pod a 900 s (activeDeadlineSeconds)
+    x=$(k get pod -n builds "$NOM_POD" -o jsonpath='{.status.podIP}' 2>/dev/null); [ -z "$x" ] || ip=$x
+    ph=$(k get pod -n builds "$NOM_POD" -o jsonpath='{.status.phase}' 2>/dev/null)
     case $ph in Succeeded|Failed) break ;; esac
     sleep 1
   done
-  echo "fin : $(date -u +%Y-%m-%dT%H:%M:%SZ), phase $ph, IP relevée ${ip:--}"
+  echo "fin de l'attente : $(date -u +%Y-%m-%dT%H:%M:%SZ), phase ${ph:--}, IP relevée ${ip:--}"
   k get pod -n builds "$NOM_POD" -o json > "$O/pod-fin.json"
   jq -r '"nœud \(.spec.nodeName)",
     (.status.initContainerStatuses[]?, .status.containerStatuses[]? | "conteneur \(.name) : \(.state | to_entries[0] | "\(.key) code=\(.value.exitCode // "-") raison=\(.value.reason // "-") \(.value.startedAt // "") → \(.value.finishedAt // "")") ; image \(.imageID | sub(".*@"; ""))")' "$O/pod-fin.json"
+  echo "## événements du pod"
+  k get events -n builds --field-selector "involvedObject.name=$NOM_POD" -o json | jq -r '.items | sort_by(.lastTimestamp // .eventTime) | .[] | "  \(.lastTimestamp // .eventTime) \(.type) \(.reason) : \(.message | .[0:200])"'
   echo "## journal du conteneur placer"
-  k logs -n builds "$NOM_POD" -c placer | sed 's/^/  | /'
+  k logs -n builds "$NOM_POD" -c placer 2>&1 | sed 's/^/  | /'
   echo "## journal du conteneur step-fermer"
-  k logs -n builds "$NOM_POD" -c step-fermer | sed 's/^/  | /'
-  echo "## flux Hubble émis par $ip depuis $t0"
+  k logs -n builds "$NOM_POD" -c step-fermer 2>&1 | sed 's/^/  | /'
+  echo "## flux Hubble émis par ${ip:--} depuis $t0 (liste vide ou destination manquante : PD8 non tenue)"
   [ -z "$ip" ] || flux "$(jq -r .spec.nodeName "$O/pod-fin.json")" "$t0" "$ip" | sed 's/^/  /'
   echo "## PVC"
   k get pvc -n builds "$NOM_PVC" -o json | jq -r '"\(.metadata.name) \(.status.phase) volume \(.spec.volumeName) \(.status.capacity.storage)"'
-  k delete pod -n builds "$NOM_POD" --wait=true
-  echo "pod supprimé : $(date -u +%Y-%m-%dT%H:%M:%SZ) ; gardés pour le second pod : pvc/$NOM_PVC, configmap/$cm"
+  k delete pod -n builds "$NOM_POD" --wait=true --timeout=120s
+  echo "pod supprimé : $(date -u +%Y-%m-%dT%H:%M:%SZ) ($(k get pod -n builds "$NOM_POD" -o name 2>&1 | head -1)) ; gardés pour le second pod : pvc/$NOM_PVC, configmap/$cm"
+  set -e -o pipefail
   [ "$ph" = Succeeded ]
 }
 
