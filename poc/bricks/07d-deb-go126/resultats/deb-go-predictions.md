@@ -128,3 +128,8 @@ Lu avant (Zot en anonyme, 20:59Z) : le dépôt `entrees/sample-app/packaging-deb
 - **U2.** Tirés par digest, les 7 fichiers sont égaux à la variante.
 - **U3.** `s4c` vaut toujours `f0ed7a71` après : le packaging en service, la 06 et le rejeu ne changent pas.
 Rien n'est supprimé dans Zot (pas de droit de suppression) : le tag `07d` et `b11c99a9` sont définitifs.
+
+## Additif du 2026-11-26T21:03:13Z : publication du packaging
+
+U0 à U3 tenues (`deb-go-publier.log`, accord « J'autorise ») : `entrees/sample-app/packaging-deb@sha256:b11c99a9…` sous `:07d`,
+deux poussées, égal aux layouts locaux ; fichiers tirés par digest égaux à la variante ; `s4c` vaut toujours `f0ed7a71`.

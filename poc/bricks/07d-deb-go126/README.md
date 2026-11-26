@@ -494,3 +494,9 @@ service ; un écart de forme de ma prédiction (6 lignes `N:` du commentaire de 
 Scan hors ligne (base du 26/11) : 0 `stdlib`, `GO-2026-6859` absente, les 5 mêmes entrées chi que le banc (VEX à faire à l'étape
 7). Étape `publier` écrite à sec (packaging corrigé sous `entrees/sample-app/packaging-deb:07d`, `s4c` intact) : accord nommé
 demandé. [Résultats](resultats/deb-go-predictions.md).
+
+## Additif (note de 2026-11-26T21:03:13Z) : packaging corrigé dans Zot
+
+Accord « J'autorise » : `entrees/sample-app/packaging-deb@sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db`
+(tag `07d`), relu par digest ; le tag `s4c` (`f0ed7a71`, en service) est inchangé. Suite : fermeture deb à 158 paquets (pipeline
+`prefetch-deb-sample-app` rendue avec la liste de la variante, re-signée), à sec puis sur accords nommés.

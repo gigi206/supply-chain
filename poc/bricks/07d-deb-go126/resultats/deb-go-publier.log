@@ -1,0 +1,9 @@
+# deb-go.sh publier, 2026-11-26T21:02:55Z, 23bfa59e, journal deb-go-publier.log
+accord du propriétaire, recopié : « J'autorise »
+OK   U0 variante sans modification hors commit : 0
+OK   U0 tag s4c avant (packaging en service) : sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f
+OK   U0 tag 07d absent avant : 0
+OK   U1 deux poussées sous :07d, même digest, égal au layout local : sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db
+OK   U2 fichiers tirés par digest égaux à la variante : 3e9645b3fab7cde2f714462049011962f3dfe377386241a6495cb61c25d7b785
+OK   U3 tag s4c après (inchangé) : sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f
+PACKAGING_GO=sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db
