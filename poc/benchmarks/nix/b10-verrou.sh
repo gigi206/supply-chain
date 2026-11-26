@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Banc B10, passage 2 (26/11/2026) : le verrou éprouvé par la clé RACINE de versitygw (prédictions V1 à V3 et S9
-# dans resultats/b10-predictions.md, écrites avant). À lancer après b9-conformite-s3.sh sur nix-essai-2.
+# dans resultats/b10-predictions.md, écrites avant). À lancer après b9-conformite-s3.sh, sur le même bucket (passage 2 : nix-essai-2 ; passage 3 : nix-essai-3).
 # V1 raccourcir la rétention COMPLIANCE (GHSA-c7wx), V2 DELETE ?versionId=, V3 DELETE sans version,
 # S9 effacement sous le serveur (rm dans les dossiers de données et de versions).
 # Passage 3 : témoin positif V1+ (la racine ALLONGE la rétention, 200 attendu) avant V1, et <Message> des refus.

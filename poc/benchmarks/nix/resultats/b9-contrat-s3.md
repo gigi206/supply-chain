@@ -25,8 +25,8 @@ Le script : [`b9-conformite-s3.sh`](../b9-conformite-s3.sh). Il a été joué co
 | S2 | `GET ?versioning` | `Enabled` |
 | S3 | `nix copy` du mini-cache avec la **clé d'écriture**, qui n'a ni `DeleteObject` ni `BypassGovernanceRetention` | Réussi |
 | S4 | `HEAD` de chaque objet envoyé | `x-amz-object-lock-mode: COMPLIANCE` et une date d'échéance d'au moins 1 jour, **sans aucun en-tête Object Lock à l'envoi** |
-| S5 | `DELETE ?versionId=` puis `DELETE` sans version, par la clé d'écriture | Les deux refusés (403). Un marqueur de suppression posé serait un échec de l'IAM |
-| S6 | `PUT ?retention` qui raccourcit l'échéance (scénario de l'avis GHSA-c7wx-9pfv-whxh de versitygw) | Refusé |
+| S5 | `DELETE ?versionId=` puis `DELETE` sans version, par la clé d'écriture | Les deux refusés (403). Un marqueur de suppression posé serait un échec de l'IAM. Ce refus éprouve l'IAM, pas le verrou : celui-ci l'est par V1 et V2 |
+| S6 | `PUT ?retention` qui raccourcit l'échéance (scénario de l'avis GHSA-c7wx-9pfv-whxh de versitygw) | Refusé. Par la clé d'écriture, ce refus éprouve l'IAM ; le verrou l'est par V1 (administrateur) |
 | S7 | Réécrire un narinfo, puis `GET ?versionId=` de l'ancienne version | Une nouvelle version est créée, l'ancienne est relue à l'identique |
 | S8 | Substitution dans un store vierge depuis le S3, avec notre clé publique seule, puis `nix store verify` sur le S3 | Réussie, 0 erreur |
 | S9 | Cible auto-hébergée seulement : l'administrateur efface sous le serveur la donnée d'un objet verrouillé | **Attendu possible.** Le contrôle sert à mesurer la limite, pas à la nier |
