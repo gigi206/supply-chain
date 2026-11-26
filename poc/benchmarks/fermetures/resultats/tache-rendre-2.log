@@ -1,0 +1,16 @@
+2026-11-26T15:57:35Z
+ConfigMap fermer-49f060449a : 8 fichiers, 148139 octets (14 % du plafond)
+empreinte du code (ordre fr_FR) : 2c396824aaefa8625bf6de92a64e93f78b913d440045d19b7c1099bcc3e33147 ; dans le script : oui
+image : sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+  params : égaux
+  workspaces : égaux
+  results : égaux
+  stepTemplate.securityContext : égal
+  stepTemplate.volumeMounts : en plus [{'name': 'code', 'mountPath': '/etc/fermer', 'readOnly': True}], en moins []
+  volumes : en plus ['code'], en moins []
+  pas : nom prefetch -> fermer ; env en moins ['HERMETO_GOMOD__PROXY_URL'], en plus ['FERMER_GIT']
+  script : 5 lignes ôtées : ['git clone --quiet --no-checkout "$DEPOT" /tmp/depot', 'git -C /tmp/depot checkout --quiet --detach "$COMMIT"', '[ "$(git -C /tmp/depot rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demandé" >&2; exit 1; }', 'echo "$(hermeto --version | head -1) ; $(go version) ; $(git --version) ; commit $COMMIT"', 'hermeto fetch-deps --source /tmp/depot --output "$f" \'{"type": "gomod"}\'']
+  script : 12 lignes ajoutées : ['e=$(cd /etc/fermer && cat fermer.py verrous/au_dela.py verrous/autres.py verrous/commun.py', '[ "$e" = 2c396824aaefa8625bf6de92a64e93f78b913d440045d19b7c1099bcc3e33147 ] || { echo "cod', 'py=/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12/bin/python3', 'n=${DEPOT##*/}', 'n=${n%.git}', 'case $n in ""|.*|*[!A-Za-z0-9._-]*) echo "nom de dépôt invalide : $n" >&2; exit 1 ;; esac', 's=/tmp/src/$n', 'git clone --quiet --no-checkout "$DEPOT" "$s"', 'git -C "$s" checkout --quiet --detach "$COMMIT"', '[ "$(git -C "$s" rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demand', 'echo "fermer.py $(echo "$e" | cut -c1-16) ; $($py --version) ; $(git --version) ; commit $', '$py -E -s -B /etc/fermer/fermer.py "$s" "$f" \'[{"type": "gomod", "path": "."}]\'']
+rendu : /home/gigi/.cache/supply-chain-argo-l3/tache/rendu/fermer-gomod.yaml
+CODE DE SORTIE 0
+2026-11-26T15:57:35Z

@@ -1,0 +1,14 @@
+2026-11-26T15:57:38Z
+demande : [{"type": "gomod"}, {"type": "npm", "path": "web"}] ; commit 16194d0ce74792f5b25a429458823673a0fd84af ; code 0
+  | fermer.py 2c396824aaefa862 ; Python 3.13.12 ; git version 2.51.2 ; commit 16194d0ce74792f5b25a429458823673a0fd84af
+  | 3 fichiers, 218905 octets, 4 composants, 0 refusés
+  | fermeture : 3 fichiers, 272 Kio
+résultats attendus : True
+  bom.json 2d6e864821faf753
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d34
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438
+  deps/npm/marked-16.4.1.tgz 9144f0e2a4cea783
+  fermeture.json 6d4e0741071ba9f7
+BILAN|passage s4b 1|code 0|5 fichiers|empreinte de l'arbre b11224981a51841d
+CODE DE SORTIE 0
+2026-11-26T15:57:38Z

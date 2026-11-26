@@ -1,0 +1,18 @@
+2026-11-26T15:58:40Z
+passage-3 : fichiers ['bom.json', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'fermeture.json']
+passage-3 : metadata.component {"type": "application", "name": "sample-app", "bom-ref": "racine"}
+passage-3 : propriétés de metadata [{"name": "supply-chain:fermeture-complete", "value": "oui"}, {"name": "supply-chain:refus", "value": "0"}]
+passage-3 : composants [('pkg:golang/example.com/supply-chain/sample-app', ['true']), ('pkg:golang/github.com/go-chi/chi/v5@v5.2.3', ['WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE='])]
+passage-3 : refus de fermeture.json []
+passage-s4b-1 : fichiers ['bom.json', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'deps/npm/marked-16.4.1.tgz', 'fermeture.json']
+passage-s4b-1 : metadata.component {"type": "application", "name": "sample-app", "bom-ref": "racine"}
+passage-s4b-1 : propriétés de metadata [{"name": "supply-chain:fermeture-complete", "value": "oui"}, {"name": "supply-chain:refus", "value": "0"}]
+passage-s4b-1 : composants [('pkg:golang/example.com/supply-chain/sample-app', ['true']), ('pkg:golang/github.com/go-chi/chi/v5@v5.2.3', ['WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE=']), ('pkg:npm/marked@16.4.1', []), ('pkg:npm/sample-app-web@1.0.0', ['true'])]
+passage-s4b-1 : refus de fermeture.json []
+cas-8 : fichiers ['bom.json', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'fermeture.json']
+cas-8 : metadata.component {"type": "application", "name": "sample-app", "bom-ref": "racine"}
+cas-8 : propriétés de metadata [{"name": "supply-chain:fermeture-complete", "value": "non"}, {"name": "supply-chain:refus", "value": "1"}]
+cas-8 : composants [('pkg:golang/example.com/supply-chain/sample-app', ['true']), ('pkg:golang/github.com/go-chi/chi/v5@v5.2.3', ['empreinte h1 fausse : attendu AAAt9uxdsAbgIYgid+BpYc+l…, reçu WQIt9uxdsAbgIYgid+BpYc+l…', 'AAAt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE='])]
+cas-8 : refus de fermeture.json [{'purl': 'pkg:golang/github.com/go-chi/chi/v5@v5.2.3', 'raison': 'empreinte h1 fausse : attendu AAAt9uxdsAbgIYgid+BpYc+l…, reçu WQIt9uxdsAbgIYgid+BpYc+l…'}]
+CODE DE SORTIE 0
+2026-11-26T15:58:40Z

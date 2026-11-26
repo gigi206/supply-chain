@@ -1,0 +1,14 @@
+2026-11-26T15:57:35Z
+commit 16194d0ce74792f5b25a429458823673a0fd84af ; code 0
+  | fermer.py 2c396824aaefa862 ; Python 3.13.12 ; git version 2.51.2 ; commit 16194d0ce74792f5b25a429458823673a0fd84af
+  | 2 fichiers, 111454 octets, 2 composants, 0 refusés
+  | fermeture : 2 fichiers, 160 Kio
+résultats : {'CHAINS-GIT_COMMIT': '16194d0ce74792f5b25a429458823673a0fd84af', 'CHAINS-GIT_URL': 'https://sc-stockage.poc.test:3000/workspace/sample-app.git'}
+résultats attendus : True
+  bom.json 1e31d95407bda56e
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d34
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438
+  fermeture.json 9a851a54e9de2b25
+BILAN|passage 3|code 0|4 fichiers|empreinte de l'arbre bd1ff52e15ab54a2
+CODE DE SORTIE 0
+2026-11-26T15:57:36Z

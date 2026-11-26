@@ -1,0 +1,7 @@
+2026-11-26T15:57:51Z
+git : FERMER_GIT=/nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2/bin/git ; /usr/bin/git non monté
+ESSAI|essai_fermer.py|code 0|---------------------------------------------------------------------- / Ran 61 tests in 0.793s /  / OK
+ESSAI|essai_lecteurs.py|code 0|---------------------------------------------------------------------- / Ran 13 tests in 0.126s /  / OK
+ESSAI|mutations.py|code 0|BILAN|177 refus, 177 tenus, 0 sans essai
+CODE DE SORTIE 0
+2026-11-26T15:58:40Z
