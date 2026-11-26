@@ -1,0 +1,4 @@
+# Brique 07d, décision du propriétaire « Sans champ, dérogation » (26/11/2026) : binaire Go statique compilé par Go amont
+# (go1.26.11, archive de go.dev vérifiée par sha256 et signature) ; aucun paquet Go de Debian ne sert, donc pas de
+# Static-Built-Using ; le compilateur se retrouve par la provenance de l'image de builder et par le binaire (go version -m).
+sample-app: statically-linked-binary [usr/bin/sample-app]

@@ -458,3 +458,13 @@ gabarits de la 06 rendus avec les nouvelles références, témoins de la 06 repr
 `s4b-06`, `s4c-06` ni `s4d-06`) et prédictions. Questions à poser avant la signature de `construire-deb` : sort de
 `construire-deb@3726ff0b` dans la liste revue, et bascule des déclencheurs (`sample-app-deb-push`, `rattrapage-deb`) vers la
 nouvelle pipeline.
+
+## Décision (note de 2026-11-26T20:20:12Z) : correctif en variante dans la 07d
+
+Décision du propriétaire « Variante dans la 07d », verbatim, sur la question « Où appliquer le correctif Go amont du packaging deb
+pendant la 07d ? » (recommandation du conseiller). `poc/packaging/debian` et `poc/packaging/verrou-deb.txt` restent ceux de la
+révision 1.0.0-2 ; la 06 et le rejeu de zéro ne changent pas. Le packaging corrigé vit dans
+[`packaging/`](packaging/) (correctif appliqué à une copie de HEAD, même digest prédit `b11c99a9`). Écart à la carte : le
+correctif n'est pas « appliqué » à `poc/packaging` à l'étape 6. **Réserves** : deux copies de `debian/` pendant la brique ; les
+étapes 7 et 8 (09, 13a, lintian) liront la variante ; un rejeu de zéro reconstruit le deb 1.0.0-2 exposé tant que la bascule
+n'est pas faite. La bascule en place (même digest) revient à la clôture de la 07d.

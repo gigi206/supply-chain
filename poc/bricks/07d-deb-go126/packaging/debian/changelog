@@ -1,0 +1,23 @@
+sample-app (1.0.0-3) trixie; urgency=medium
+
+  * Compilation par Go amont go1.26.11, hors paquet Debian (brique 07d).
+  * Static-Built-Using retiré, dérogation lintian statically-linked-binary
+    (décision du propriétaire du 26/11/2026).
+  * debian/copyright : notices de la bibliothèque standard de Go amont.
+
+ -- Contributeurs de gigi206/supply-chain <poc@supply-chain.invalid>  Thu, 26 Nov 2026 16:06:19 +0000
+
+sample-app (1.0.0-2) trixie; urgency=medium
+
+  * Static-Built-Using : paquet source et version de la bibliothèque standard
+    de Go liée dans le binaire (golang-1.24-src, lu par dpkg-query).
+  * debian/copyright : notices de golang-1.24-src en Comment d'en-tête
+    (brique 13a, axes 1 et 2, décision du 12/11/2026).
+
+ -- Contributeurs de gigi206/supply-chain <poc@supply-chain.invalid>  Sat, 14 Nov 2026 21:55:32 +0000
+
+sample-app (1.0.0-1) trixie; urgency=medium
+
+  * Paquet du banc A2 (OBS) et des briques 05 et 06.
+
+ -- Contributeurs de gigi206/supply-chain <poc@supply-chain.invalid>  Wed, 28 Oct 2026 23:19:26 +0000
