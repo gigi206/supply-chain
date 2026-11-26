@@ -1,0 +1,25 @@
+# lintian sur les sources et les deb du banc, 2026-11-26T15:43:24Z, c42ef776
+lintian dans la racine : 2.122.0
+source T : sample-app_1.0.0-2.dsc sha256 b284bd608b53295ed49890374ff5c165d0a31cda6ec4cef5d0074d0079e659d1
+source G : sample-app_1.0.0-2.dsc sha256 b44a39eaacfdaba44a2144342a77f17220dfc114cacc7e48e71ca6c4176ea206
+## lintian -I source-T : code 0, 3 ligne(s), 1 ligne(s) d'erreur
+  I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:10]
+  I: sample-app source: debian-watch-file-is-missing
+  I: sample-app source: missing-xs-go-import-path-for-golang-package
+  err : running with root privileges is not recommended!
+  tag missing-static-built-using-field-for-golang-package : 0
+## lintian -I source-G : code 0, 2 ligne(s), 1 ligne(s) d'erreur
+  I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]
+  I: sample-app source: debian-watch-file-is-missing
+  err : running with root privileges is not recommended!
+  tag missing-static-built-using-field-for-golang-package : 0
+## lintian -I deb-temoin : code 0, 1 ligne(s), 1 ligne(s) d'erreur
+  W: sample-app: no-manual-page [usr/bin/sample-app]
+  err : running with root privileges is not recommended!
+  tag missing-static-built-using-field-for-golang-package : 0
+## lintian -I deb-go-1 : code 2, 2 ligne(s), 1 ligne(s) d'erreur
+  E: sample-app: statically-linked-binary [usr/bin/sample-app]
+  W: sample-app: no-manual-page [usr/bin/sample-app]
+  err : running with root privileges is not recommended!
+  tag missing-static-built-using-field-for-golang-package : 0
+copies retirées de la racine : oui

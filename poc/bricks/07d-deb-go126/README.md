@@ -236,3 +236,9 @@ Suite prévue avant la question sur l'axe 1 : lintian sur le deb de go-1, sur l'
 
 Verdict de Go amont inscrit au doc 04 : **À surveiller, chemin critique** (décision du propriétaire « À surveiller », verbatim, sur la question « Quel verdict pour Go amont au doc 04 ? »), avec son plan de sortie (backports,
 voie (ii), qui vieillit ; aucun pour l'image). Suite : lintian sur le deb de go-1, puis la question de l'axe 1.
+
+## Additif (note de 2026-11-26T15:43:53Z) : lintian sur le banc
+
+[Résultat](resultats/lintian-go-predictions.md) : sources T et G refaites sur l'hôte à l'identique des pods ; deb go-1 :
+**`E: statically-linked-binary`** (absent pour le témoin) ; source G non reconnue comme paquet Go par lintian ; le champ
+`Static-Built-Using` vide n'est pas signalé. Question suivante : l'axe 1 de la 13a (condition 4).
