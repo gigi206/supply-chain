@@ -1,0 +1,47 @@
+# Étape 6, deuxième partie : fermeture deb à 158 paquets, prédictions (2026-11-26T21:06:07Z)
+
+Écrites avant tout lancement de [`fermeture-go.sh`](../fermeture-go.sh), et commitées avant lui. Gabarit de la 06 inchangé,
+tâches de la liste revue inchangées (`prefetch-deb@4dac0609`, `publier-fermeture@7fa92ad3`) ; seule la liste change. Le cache de
+s4b est lu sans y écrire.
+
+Accords nommés, un par geste : signature de la pipeline (`signer`) ; bundle dans le vrai Zot (`bundle`) ; deux PipelineRuns
+(`pipeline` : pods, téléchargement des 158 paquets depuis snapshot.debian.org par `prefetch-deb`, écriture de la fermeture dans
+`builds/fermetures/sample-app-deb` par `publier-fermeture`, signatures de Chains). `prealables` et `provenance` ne font que lire.
+
+## prealables (hôte, Zot jetable 127.0.0.1:5079, lecture anonyme du vrai Zot)
+
+- **F1.** La liste de HEAD est celle du cache de s4b (162 lignes) ; celle de la variante a 158 lignes : exactement les 4 `.deb`
+  Go en moins, rien d'ajouté.
+- **F2.** Témoin de la 06 : rendu avec la liste de HEAD identique octet pour octet au rendu du cache ; signature du cache vérifiée
+  par la clé publique ; contenu signé égal au rendu (normalisation de `pipeline-go.sh`) ; copie altérée (sha256 d'une ligne de la
+  liste) refusée ; bundle `bb18243b` reproduit dans le Zot jetable.
+- **F3.** Rendu 07d contre rendu 06 : 4 lignes retirées (les 4 lignes Go de la liste), aucune ajoutée.
+- **F4.** Fermeture en service `bb7599a2` tirée par digest (167 fichiers, 162 `.deb`) et repoussée en layout local par la commande
+  de `publier-fermeture` : **`bb7599a2` reproduit** (même commande dans la tâche, oras de l'image d'outils ; si le témoin échoue,
+  la prédiction de la fermeture n'est pas faite et je m'arrête). Sans les 4 paquets Go : 163 fichiers, 158 `.deb`, pool égal à la
+  liste ; deux layouts, même digest : la **FERMETURE PRÉDITE**. Elle suppose que `prefetch-deb` écrit le même InRelease, les mêmes
+  index et les mêmes copies `by-hash` qu'en 06, ce que fixe l'instantané.
+
+## signer (accord), bundle (accord)
+
+- **S1-S4.** Signée une seule fois (reprise d'une signature existante, jamais refaite) ; vérifiée ; contenu signé égal au rendu ;
+  copie altérée refusée ; deux poussées dans le Zot jetable, même digest : le **BUNDLE PRÉDIT** ; signature versionnée
+  `fermetures/prefetch-deb-sample-app.signee.yaml` dans la 07d.
+- **Risque.** tkn pourrait réécrire un autre champ que les `description: ""` des résultats : S2 s'arrêterait, la normalisation
+  serait corrigée à sec, la signature reprise.
+- **B1-B2.** Signature versionnée vérifiée et égale au rendu ; deux poussées sous `tekton/pipelines/prefetch-deb-sample-app:07d`,
+  digest égal au BUNDLE PRÉDIT.
+
+## pipeline (accord), provenance (lecture)
+
+- **P1.** `s6-07d-fermeture-1` puis `-2` réussissent, en runc sur `sc-build` (podTemplate de s4b.sh).
+- **P2.** Les deux publient la FERMETURE PRÉDITE.
+- **P3.** Chains signe les deux.
+- **V1-V4.** Provenance du premier vérifiée par cosign (clé de Chains), une enveloppe de ce PipelineRun ; sujet = la fermeture ;
+  `resolvedDependencies` contient les deux bundles de tâches, le bundle de la pipeline et l'InRelease `0584fba3` ; la clé des
+  tâches est refusée.
+
+**Risques**
+- snapshot.debian.org en panne : échec sans publication.
+- La fermeture `bb7599a2` en service et la pipeline `bb18243b` restent dans Zot et ne sont pas touchées ; rien n'est supprimé (pas
+  de droit de suppression).
