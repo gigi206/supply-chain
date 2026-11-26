@@ -59,7 +59,10 @@ HOTES_GIT = re.compile(
 
 def origine(drv):
     env = drv.get("env", {})
-    if env.get("rev") or "git" in env.get("fetcher", "") or env.get("leaveDotGit") is not None:
+    # Clone réel : variables propres à fetchgit. Le passage de 16:39:23Z testait
+    # « rev », que portent aussi les archives de fetchFromGitHub : 48 archives
+    # .tar.gz y avaient été comptées comme clones.
+    if "deepClone" in env or "leaveDotGit" in env:
         return "clone git"
     urls = (env.get("urls") or env.get("url") or "").split()
     if not urls:
