@@ -1,0 +1,46 @@
+# Étape 6, première partie : packaging, entrées et pod d'essai du deb en Go amont, prédictions (2026-11-26T20:25:03Z)
+
+Écrites avant tout lancement de [`deb-go.sh`](../deb-go.sh), et commitées avant lui. Le script lit les caches de la 06
+(`s4d-06`) et du banc de la 07d sans y écrire. Rien n'est signé ni écrit dans Zot dans cette partie. Les valeurs du packaging
+(`f0ed7a71`, `b11c99a9`) ont déjà été mesurées à la main (note du README de 20:17:39Z) : P1 et P2 les rejouent avec journal.
+
+Accord nommé : le pod d'essai (`essai`). `prealables` et `analyse` n'utilisent que l'hôte.
+
+## prealables (hôte seul)
+
+- **P1.** Une copie de `poc/packaging` de HEAD, poussée en layout local par la commande de `s4c.sh`, donne `f0ed7a71` deux fois.
+- **P2.** La variante `packaging/` est sans modification hors commit et égale au correctif appliqué à la copie (aucun `.orig` ni
+  `.rej`). Son verrou a 158 lignes : celui de HEAD moins exactement `golang-1.24-go golang-1.24-src golang-go golang-src`, rien
+  d'ajouté, égal à celui de la variante G du banc. Packaging corrigé : `sha256:b11c99a9…` dans deux layouts.
+- **P3.** `construire-deb` de la 06 rendu avec `749d746c` est égal octet pour octet au rendu du cache de s4d ; rendu avec
+  `627a3614`, il n'en diffère que par la ligne `image` (`< 749d746c > 627a3614`).
+- **P4.** Entrées de s4d (reprise du 23/11) : `debian/` égal à `poc/packaging/debian`, verrou égal à HEAD, 162 paquets. Entrées
+  d'essai : 4 chemins Go retirés du pool, `debian/` et verrou de la variante, modes de `preparer-deb` (fichiers en 0644, `rules`
+  en 0755, dossiers en 0755) ; 158 paquets, chacun conforme au verrou ; fermeture égale à celle de la variante G du banc ; `src/`
+  égal à celui du banc. Taille et sha256 de `entrees.tar` relevés, non prédits.
+- **P5.** Script de l'essai sans variable Tekton, `sbuild --chroot=/opt/sbuild/trixie-amd64.tar` une fois, égal au script
+  témoin du banc au libellé de la lecture seule près (le texte de `construire-deb` ne dépend pas de l'image).
+
+## essai (cluster, accord nommé) et analyse (hôte)
+
+- **A1.** Pod `essai-07d-deb` en `kata` sur `sc-build` ; racine de sbuild de l'image `6e91a3c7…` (étape 5).
+- **A2.** Les 4 témoins réseau échouent ; fermeture revérifiée : 158 paquets.
+- **A3.** Paquet source `sample-app 1.0.0-3`, `SOURCE_DATE_EPOCH 1795709179` (26/11/2026 16:06:19 UTC, changelog du correctif) ;
+  sbuild en code 0, aucune ligne apt en http(s). Sommes de l'archive amont, du `.dsc` et de `debian.tar.xz` relevées.
+- **A4.** `image.tar` : manifeste égal au journal, une couche qui contient le seul `sample-app_1.0.0-3_amd64.deb`, égal au
+  journal, différent de `f66bbeb2` (en service) et de `c665ebea` (banc). Son sha256 n'est pas prédit.
+- **A5.** `/usr/bin/sample-app` **égal à celui du deb go-1 du banc** (`ce1a6502…`) : mêmes sources, même Go, même racine,
+  `-trimpath`, `-buildid=`, et `main.Version` vaut la version amont `1.0.0` dans les deux. Compilé par `go1.26.11`. Ni
+  `Static-Built-Using` ni `Built-Using` ; version `1.0.0-3`.
+- **A6.** Le deb contient 4 fichiers : le binaire, `changelog.Debian.gz`, `copyright` (égal à la variante) et
+  `usr/share/lintian/overrides/sample-app` (égal à la dérogation de la variante). C'est la première mesure de l'installation de la
+  dérogation par `dh_lintian` (non vérifiée jusqu'ici).
+- **A7.** `.buildinfo` : aucune ligne qui nomme `golang` ou `/usr/local/go`, pas de `Build-Tainted-By`, 158
+  `Installed-Build-Depends` égaux au verrou (extraction essayée sur le journal go-1 du banc : 158, 0 différence).
+- **Suite.** Le manifeste de l'essai devient le digest attendu de l'artefact (`digest-attendu`), comme `s4d.sh prealables` en
+  06. Ensuite, à part : lintian et scan hors ligne du deb de l'essai (sur le modèle de `lintian-go.sh` et `scan-hote.sh`), puis les
+  écritures (packaging dans Zot, fermeture à 158, signatures), chacune sur accord nommé.
+
+**Risques**
+- A5 : si le binaire diffère, la cause est à lire (chemin de build, `web/dist`) avant toute signature ; l'essai ne s'arrête pas.
+- Le pod copie environ 180 Mo d'entrées par morceaux, comme le banc (`entrees-G.tar` : 177 367 040 octets ; 4 pods tenus le 26/11).
