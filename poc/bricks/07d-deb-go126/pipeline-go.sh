@@ -12,6 +12,7 @@
 #   reseau      cluster, LECTURE SEULE : politiques qui sélectionnent preparer-builder (builds-sans-internet seule) et
 #               construire-builder (builder-sans-sortie et builds-sans-internet) ; coschedule de Tekton (affinity assistant :
 #               prefetch et preparer en parallèle sur le même PVC) ; VerificationPolicy qui couvre pipeline et tâches
+#   admission   cluster, dry-run serveur (rien créé) : pipeline rendue acceptée par le webhook de Tekton
 #   signer      hôte seul, ACCORD NOMMÉ (ACCORD='<réponse>') : pipeline 07d signée une seule fois par la clé des tâches (lue par
 #               tkn, jamais affichée), reprise du cache si elle existe ; vérifiée par la clé publique, témoin négatif ;
 #               contenu signé = gabarit rendu ; digest du bundle prédit dans le Zot jetable ; signature versionnée
@@ -185,6 +186,15 @@ etape_reseau() { # lecture seule
   done
 }
 
+etape_admission() { # ajoutée le 26/11/2026 avant signature (avis du conseiller) : pipeline rendue passée au webhook de Tekton en
+  # dry-run serveur, rien créé ; aucune Pipeline builder-sbuild dans builds avant ni après
+  entrees
+  rendre "$G/builder-sbuild.yaml" "$T/builder-sbuild.yaml" "$CB" "$PB"
+  attendu "Pipeline builder-sbuild dans builds, avant" "$(kubectl get pipeline -n builds builder-sbuild -o name --ignore-not-found < /dev/null)" ""
+  attendu "dry-run serveur (webhook de Tekton)" "$(kubectl create --dry-run=server -n builds -f "$T/builder-sbuild.yaml" -o name < /dev/null 2>&1)" "pipeline.tekton.dev/builder-sbuild"
+  attendu "Pipeline builder-sbuild dans builds, après" "$(kubectl get pipeline -n builds builder-sbuild -o name --ignore-not-found < /dev/null)" ""
+}
+
 etape_signer() {
   local s a b
   : "${ACCORD:?accord nommé du propriétaire requis (ACCORD=…)}"
@@ -237,7 +247,7 @@ for e in "$@"; do
   j=$R/pipeline-go-$e.log; k=2
   while [ -e "$j" ]; do j=$R/pipeline-go-$e-$k.log; k=$((k + 1)); done
   case $e in
-    prealables|reseau|signer|bundle) { echo "# pipeline-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+    prealables|reseau|admission|signer|bundle) { echo "# pipeline-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;

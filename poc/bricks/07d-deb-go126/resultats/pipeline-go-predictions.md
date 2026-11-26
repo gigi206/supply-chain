@@ -81,3 +81,14 @@ Un seul passage est prévu : son digest se compare à une prédiction tirée d'u
 ## Additif du 2026-11-26T18:55:39Z : premier passage de prealables
 
 `pipeline-go-prealables.log` s'arrête au premier contrôle par tâche (P5), sur une erreur du script : la boucle découpait ses champs sur « : », caractère présent aussi dans `sha256:<digest>`. Le bundle rendu est bien `prefetch-deb@sha256:4dac0609…`. P1 à P4 sont tenues, nombre de lignes et de blocs compris. Le séparateur devient « | ». Aucune prédiction ne change ; le passage suivant s'écrit en `-2`.
+
+## Additif du 2026-11-26T19:00:31Z : P7 et E8 réécrite (avis du conseiller), avant tout lancement des étapes concernées
+
+- **P7 (`admission`, ajoutée au script).** La pipeline rendue passe le webhook de Tekton en dry-run serveur (`pipeline.tekton.dev/builder-sbuild`). Rien n'est créé : aucune Pipeline `builder-sbuild` dans `builds`, ni avant ni après.
+- **E8 réécrite.** L'échantillonneur de fond de la tâche n'est pas fiable. En 06, il donne un pic de 397 Mo sur 65 relevés, alors que la mesure ponctuelle « couche du chroot écrite » de la même tâche vaut 1 137 Mo (racine, chroot et couche, `s4a-builder-1-construire.log`). La borne « au-dessus de 1 330 Mo » comparait donc deux mesures différentes. Nouvelles prédictions, sur les mesures ponctuelles (`du -sm /w`) :
+  - « Go amont ajouté au chroot » : 1 203 Mo, à 5 Mo près. C'est la racine (275) plus les 928 Mo de l'essai, qui n'avait pas la racine ;
+  - « couche du chroot écrite » : 1 604 Mo, à 5 Mo près. C'est la racine (275), plus le chroot avec Go (665) et sa couche (665) ;
+  - les deux restent sous les 4 Gi du tmpfs ;
+  - `memory.peak` dépasse 1,80 G (la 06) et reste sous 6 Gi ;
+  - la valeur de l'échantillonneur est seulement relevée, sans prédiction.
+
