@@ -11,7 +11,9 @@ set -uo pipefail
 export LC_ALL=C
 J=$1
 test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
-SNAP2=20261126T000000Z
+SNAP2=${SNAP2:-20261126T000000Z}   # sonde du 26/11 (note de la seconde prédiction) : instantané en paramètre
+CLES_DE=${CLES_DE:-}               # dossier d'un passage précédent : cles.gpg réutilisé au lieu d'être retéléchargé
+INRELEASE_ATTENDU=${INRELEASE_ATTENDU:-}   # sha256 attendu de l'InRelease de trixie, s'il est donné
 MIROIR=https://snapshot.debian.org/archive/debian/$SNAP2
 CLES="B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8 04B54C3CDCA79751B16BC6B5225629DF75B188BD 41587F7DB8C774BCCF131416762F67A0B2C39DE4"
 V=poc/packaging/verrou-deb.txt
@@ -26,10 +28,12 @@ champ() { # paquet champ fichier-Packages : valeur du champ pour chaque strophe 
 {
 echo "# index Debian à l'instantané $SNAP2, $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD)"
 echo "## clés de ftp-master"
+if [ -n "$CLES_DE" ]; then cp "$CLES_DE/cles.gpg" "$D/cles.gpg"; echo "trousseau repris de $CLES_DE"; else
 for n in archive-key-12 archive-key-13 release-13; do
   curl -fsS --max-time 60 -o "$D/$n.asc" "https://ftp-master.debian.org/keys/$n.asc" || echo "KO   téléchargement $n.asc"
   gpg --no-default-keyring --keyring "$D/cles.gpg" --batch --quiet --import "$D/$n.asc" 2>/dev/null
 done
+fi
 e=$(gpg --no-default-keyring --keyring "$D/cles.gpg" --with-colons --fingerprint 2>/dev/null | awk -F: '$1 == "pub" {p = 1; next} p && $1 == "fpr" {print $10; p = 0}' | sort | paste -sd' ')
 attendu "empreintes primaires des clés" "$e" "$(tr ' ' '\n' <<<"$CLES" | sort | paste -sd' ')"
 for s in trixie trixie-backports; do
@@ -41,7 +45,8 @@ for s in trixie trixie-backports; do
   hors=0; for k in $sig; do grep -qw "$k" <<<"$CLES" || hors=$((hors + 1)); done
   attendu "$s : signataires valides, tous parmi CLES (nombre, hors CLES)" "$(wc -w <<<"$sig" | tr -d ' ')>0,$hors" "$(wc -w <<<"$sig" | tr -d ' ')>0,0"
   attendu "$s : au moins un signataire valide" "$([ -n "$sig" ] && echo oui || echo non)" oui
-  echo "InRelease : sha256 $(sha256sum < "$D/$s/InRelease" | cut -c1-64), $(sed -n 's/^Date: //p' "$D/$s/InRelease"), Valid-Until $(sed -n 's/^Valid-Until: //p' "$D/$s/InRelease")"
+  [ "$s" != trixie ] || [ -z "$INRELEASE_ATTENDU" ] || attendu "trixie : sha256 de l'InRelease" "$(sha256sum < "$D/$s/InRelease" | cut -c1-64)" "$INRELEASE_ATTENDU"
+  echo "InRelease : sha256 $(sha256sum < "$D/$s/InRelease" | cut -c1-64), version $(sed -n 's/^Version: //p' "$D/$s/InRelease"), $(sed -n 's/^Date: //p' "$D/$s/InRelease"), Valid-Until $(sed -n 's/^Valid-Until: //p' "$D/$s/InRelease")"
   l=$(awk '/^SHA256:/ {f = 1; next} /^[A-Z]/ {f = 0} f && $3 == "main/binary-amd64/Packages.xz" {print $1, $2}' "$D/$s/InRelease")
   curl -fsSL --max-time 300 -o "$D/$s/Packages.xz" "$MIROIR/dists/$s/main/binary-amd64/Packages.xz" || echo "KO   téléchargement Packages.xz de $s"
   attendu "$s : Packages.xz contrôlé par InRelease (sha256)" "$(sha256sum < "$D/$s/Packages.xz" | cut -c1-64)" "${l% *}"

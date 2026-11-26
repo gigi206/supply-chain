@@ -88,8 +88,18 @@ Ce qui précède n'est pas réécrit ; ces points le corrigent ou le complètent
 
 ## Additif (note de 2026-11-26T13:57:21Z) : étape 1 faite, voie (ii) impossible
 
+*Retouche (note de 2026-11-26T14:00:20Z) : impossible **à `20261126T000000Z`** seulement ; sonde à un instantané antérieur au 21/11 préparée, voir l'additif suivant.*
+
 [Résultat](resultats/index-instantane-predictions.md) : index vérifiés (10 cas, 0 écart) ; `golang-1.26-go` et
 `golang-1.26-src` 1.26.11-1~bpo13+1 présents, `golang-1.26-go` ne dépend que de `golang-1.26-src`. Mais 17 des 158
 lignes hors Go du verrou ont changé dans trixie depuis le 05/11 : un seul instantané récent ne suffit pas. Choix posé au
 propriétaire entre (i) deux instantanés (tâche `prefetch-deb` modifiée et re-signée, reste du verrou inchangé) et (iii)
 tout résoudre à nouveau (verrou, racine de sbuild, fermeture). Dans backports, `golang-go` pointe vers Go 1.27.
+
+## Additif (note de 2026-11-26T14:00:20Z) : sonde avant la version ponctuelle 13.8
+
+L'InRelease de trixie ne change qu'aux versions ponctuelles : 13.7 à l'instantané du verrou, 13.8 depuis le 21/11/2026
+à 09:15:44 UTC. Si `golang-1.26-go` 1.26.11-1~bpo13+1 était déjà dans backports avant ce changement, un instantané pris
+juste avant contient les 162 lignes du verrou et le paquet Go : la voie (ii) tiendrait, tâche `prefetch-deb` intacte et
+peut-être `INRELEASE` inchangé. Sonde à `20261121T080000Z` préparée, [prédictions](resultats/index-sonde-predictions.md) ;
+elle demande un nouvel accord de téléchargement (4 fichiers, aucun `.deb`, clés reprises du passage du 26/11).

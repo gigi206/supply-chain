@@ -63,3 +63,9 @@ Conséquences, selon le critère :
 - Le choix entre (i) deux instantanés et (iii) tout résoudre à nouveau est posé au propriétaire.
 
 Heures : 13:53:06Z à 13:57:21Z (accord, passage, note).
+
+Retouche après relecture du conseiller (note de 2026-11-26T14:00:20Z) : « voie (ii) impossible » ne vaut que **pour l'instantané
+`20261126T000000Z`**. La cause des 17 lignes (« sécurité ou version mineure ») est **déduite** des numéros de version ; ce
+qui est lu, c'est le champ `Version:` de l'InRelease de trixie : 13.7 (`0584fba3`, daté du 12/09/2026, gardé de S1 dans
+`~/.cache/supply-chain-poc/08/travail/s1-06/hote/`) contre 13.8 (`bfacad4c`, daté du 21/11/2026 09:15:44 UTC). Une
+version ponctuelle les sépare. Une sonde à un instantané antérieur au 21/11 est préparée : [prédictions](index-sonde-predictions.md).
