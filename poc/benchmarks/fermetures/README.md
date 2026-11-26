@@ -1029,3 +1029,55 @@ Code gelé `2c396824` (commit `e6c6ea3b`), empreinte identique au début, à la 
 Les négatifs : SBOM altéré après signature, autre sujet, clé étrangère, attestation absente, attestation plus récente illisible. Les prédictions seront commitées avant le passage.
 
 Question laissée à la 07a, non posée ici : le scan pourrait lire ce SBOM au lieu de refaire celui de la source par Syft.
+
+## SBOM signé publié, forme A (couche de la fermeture), à sec : prédictions avant passage (26/11/2026, 19:14:23 UTC)
+
+**Décision du propriétaire (26/11/2026)** : « A : couche ». `bom.json` devient une couche de la fermeture, et Chains le signe avec elle : même digest, mêmes `.sig` et `.att`. Rien n'est appliqué, ni dans le cluster ni dans Zot, et aucune tâche signée n'est touchée. `fermer.py` reste gelé à `2c396824`.
+
+**Ce qui est rejoué.**
+- [`tache/publier-fermeture.yaml`](tache/publier-fermeture.yaml) : variante à sec de la tâche du service. Hors commentaires, deux lignes changent : `find` n'écarte plus `bom.json`, et le message le dit.
+- [`sbom_publie.py`](sbom_publie.py), lancé par [`sbom.sh`](sbom.sh) dans un espace réseau vide :
+  - Zot jetable en TLS sous `sc-stockage.poc.test:5000` (`zone.py` de la porte Kyverno) ;
+  - le vrai script de l'étape `publier`, sous le busybox statique du nixpkgs épinglé, avec l'oras de mise. C'est le même binaire que dans l'image d'outils (`2be7e2b6`, journaux de la 08) ;
+  - les chemins fixes du pod sont remplacés, la liste est imprimée ;
+  - à la place de Chains, une clé jetable écrit `.sig` et `.att` au format de cosign d'avant les bundles.
+- `lire()` modélise un consommateur, dans cet ordre :
+  1. cosign 3.1.4 vérifie `.sig`, puis `.att` avec `--check-claims=false`. Les attestations rendues sont comptées face aux couches `.att`, et leur sujet est contrôlé ;
+  2. le manifeste est tiré par digest, et son `artifactType` contrôlé ;
+  3. la seule couche `bom.json` est tirée par digest ;
+  4. le document doit être un CycloneDX 1.6 ;
+  5. la fermeture est tirée comme le fait `preparer-entrees` (`oras pull -o`). Chaque empreinte du SBOM doit s'y retrouver. Dans l'autre sens, chaque fichier sous `deps/` doit être déclaré dans `fermeture.json`, avec son sha256 ; hors de `deps/`, seuls `bom.json`, `fermeture.json` et `maven-sommes/` sont admis.
+- Fermetures : sample-app (passages 3, 4 et `s4b` de la tâche), et trois fermetures du repassage 5 : `npm-cache`, `go-oras`, et `php-composer` sans complément, incomplète avec 1 refus.
+- `tache.sh assemblage passage-s4b-1 avec-bom` : l'étape `assemblage` de deb, avec notre fermeture telle qu'oras la tire sous la forme A, `bom.json` compris.
+
+Quatre essais à sec ont précédé, dans un brouillon hors du dépôt :
+- un défaut du banc corrigé : `--no-tty` est refusé par `oras manifest fetch` ;
+- `java-gradle` est passé des positifs aux négatifs. `partie_b_fermer.py` efface `deps/` après sa mesure (l. 92), donc cette fermeture n'a plus ses fichiers ;
+- des cas ajoutés pour que chaque code de refus soit tenu ;
+- le contrôle d'inventaire ajouté.
+
+Les deux derniers essais sont identiques ligne à ligne.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **SB1** Rendu : hors commentaires, 65 lignes de chaque côté et 2 changées (`find` et le message). Script de l'étape : service `c0b524ea7204031f`, variante `2e5e874af5898f39` | `sbom.sh rendre` | haute |
+| **SB2** Oracle réel : le script du service, rejoué par ce banc sur `f-1` (les 7 fichiers publiés par le service le 23/11), rend `sha256:74c265e7…`, le digest publié en service, en 7 couches. La variante, sur cette sortie sans `bom.json`, rend le même digest avec le code 0, et journalise sans refuser `can't open bom.json` | `sbom.sh passage 1` (`ORACLE`) | haute |
+| **SB3** Publication en forme A, code 0 partout. sample-app 3 et 4 : `sha256:51a822e6…` tous les deux, 4 couches (`bom.json`, `.mod`, `.zip`, `fermeture.json`), un seul type de couche. Le script du service sur le passage 3 rend `f1fa7a3e` en 3 couches, celui de T9. `s4b` `bb644f00` (5 couches), `npm-cache` `e8b6f600` (586), `go-oras` `6167b8ae` (76), `php-composer` `8c81c277` (37) | `PUBLIÉE`, `REPRODUCTIBLE`, `SERVICE` | haute |
+| **SB4** Lecture des 6 fermetures signées, toutes OK, 1 attestation chacune. Le SBOM tiré a les octets du passage : `1e31d954` deux fois, `2d6e8648`, `01a2a917`, `a04805f3`, `25b15b35`. Empreintes retrouvées : 1/1, 1/1, 3/3 (SHA-256 et SHA-512), 1168/1168, 35/35, 35/35. Inventaire : 2, 2, 3, 584, 74, 35 fichiers sous `deps/` déclarés. Complète `oui` partout, sauf `php-composer` (`non`, 1 refus). La vue tirée égale la sortie de `fermer.py` | `LU` | haute |
+| **SB5** 18 négatifs, chacun refusé par son code, 0 admis à tort. Le service tel quel, signé : `SBOM_ABSENT`. SBOM changé, sans signature : `SIGNATURE` (« no signatures found »). SBOM changé, avec `.sig` et `.att` recopiés : `SIGNATURE` (« invalid or missing digest in claim »). Octets de `bom.json` changés dans le stockage : `BLOB`. Clé étrangère : `SIGNATURE`. Sans attestation : `ATTESTATION` (HTTP 404). Attestation illisible : `ATTESTATION` (erreur de cosign). Autre sujet : `SUJET`. Seconde attestation d'une autre clé, puis d'un autre type : `COMPTE` (1 sur 2) deux fois. Deux couches `bom.json` : `SBOM_DOUBLE`. Autre `artifactType` : `MANIFESTE`. `.zip` changé dans le stockage : `COUCHES`. `bom.json` vide : `FORME`. Empreinte BLAKE3 : `EMPREINTE` (algorithme inconnu). Fichier non déclaré sous `deps/` : `INVENTAIRE`. Empreinte dans aucune couche : `EMPREINTE`. Fermeture sans ses fichiers (`java-gradle`) : `EMPREINTE` | `NÉGATIF` | haute |
+| **SB6** Les passages 1 et 2 rendent les mêmes 38 lignes ; seuls les horodatages d'en-tête et de fin du journal changent | `passage 1`, `passage 2` | haute |
+| **SB7** `assemblage` de deb avec `bom.json` : code 0 avec la fermeture de Hermeto et avec la nôtre, 47 fichiers d'entrées, la même empreinte `1d28969e52a92d48` qu'en T14, `sources/` retiré | `tache.sh assemblage passage-s4b-1 avec-bom` | haute |
+
+**Réserves, écrites d'avance.**
+- **Rien du service ne tourne.**
+  - Chains est remplacé par une clé jetable, qui écrit une seule enveloppe là où la vraie fermeture en porte quatre.
+  - L'image d'outils n'est pas reprise : le busybox est celui du nixpkgs épinglé (`49227c02`), pas celui de l'image ; l'oras est le même binaire.
+  - Les chemins du pod sont remplacés. SB2 montre que ces différences ne changent pas le digest.
+- **`lire()` est un modèle de banc** : aucun lecteur du SBOM n'existe en service, et sa place n'est pas décidée (porte, scan de la 07a).
+- **Une seule famille d'attestations est comptée** (`slsaprovenance1`) : toute autre couche `.att` fait refuser.
+- **D'autres fichiers du service écartent `bom.json`** et suivront à l'étape du pod :
+  - les bancs `s4b.sh` (l. 169 et 178) et `s5.sh` (l. 191) de la 06 ;
+  - `prefetch.sh` (l. 57 et 58) et `closure.sh` (l. 10, 28, 33 et 37) de la 03, cette dernière attachant le SBOM en referrer ;
+  - les README de la 06 (l. 589) et de la 07a.
+- **Rejeux partiels** : `assemblage` est rejoué pour deb seulement. Le digest de la fermeture de sample-app passe de `f1fa7a3e` à `51a822e6`, et toute référence épinglée suivra.
+- **Sortie sans `bom.json`** (la fermeture deb) : la variante publie quand même, sans refus. Faut-il refuser alors ? C'est une question pour l'étape du pod.

@@ -571,11 +571,14 @@ def passage_s4b(k):
     print(f"BILAN|passage s4b {k}|code {code}|{len(a)} fichiers|empreinte de l'arbre {sha(json.dumps(a, sort_keys=True).encode())[:16]}")
 
 
-def assemblage(ref="passage-s4b-1"):
+def assemblage(ref="passage-s4b-1", bom=""):
     """L'étape assemblage de preparer-deb, entière (script du YAML, substitution Tekton), dans la racine de l'image @PREFETCH@, hors réseau,
     utilisateur 65532. Entrées : sources = la fermeture comme oras la tire (tous ses fichiers sauf bom.json), src = commit c1 du dépôt local,
-    packaging = poc/packaging (debian/ et verrou-deb.txt). Une fois avec la fermeture de Hermeto (f-hote), une fois avec la nôtre."""
+    packaging = poc/packaging (debian/ et verrou-deb.txt). Une fois avec la fermeture de Hermeto (f-hote), une fois avec la nôtre.
+    bom = « avec-bom » (forme A du SBOM signé, 26/11) : notre fermeture telle qu'oras la tire alors, bom.json compris."""
     import yaml
+    assert bom in ("", "avec-bom"), bom
+    print(f"notre fermeture : {ref}, {'bom.json COMPRIS (forme A : couche de la fermeture)' if bom else 'sans bom.json (publier-fermeture du service)'}")
     c1, _ = depot()
     t = yaml.safe_load(DEB.read_text().replace("@PREFETCH@", "x").replace("@OUTILS@", "x"))
     s = next(p for p in t["spec"]["steps"] if p["name"] == "assemblage")["script"].replace("$(workspaces.sortie.path)", "/workspace/sortie")
@@ -587,7 +590,7 @@ def assemblage(ref="passage-s4b-1"):
             sortie = n.vide("sortie")
             e = sortie / "entrees"
             for p in sorted(f.rglob("*")):
-                if p.is_file() and p.name != "bom.json":
+                if p.is_file() and (p.name != "bom.json" or (bom and f != HERMETO_HOTE)):
                     q = e / "sources" / p.relative_to(f)
                     q.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(p, q)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tâche fermer-gomod à sec (tache.py) : espaces de noms du poste seulement, aucun cluster, aucun registre, aucun script de brique.
 #   tache.sh rendre | racine | passage <n> | passage_s4b <n> | cas | comparer <n> <n> | consommer [passage] | cachemod [passage]
-#            | assemblage [passage] | chemin | essais | verif
+#            | assemblage [passage] [avec-bom] | chemin | essais | verif
 set -euo pipefail
 cd "$(dirname "$0")"
 PY="/usr/bin/python3 -I tache.py"
