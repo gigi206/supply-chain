@@ -103,3 +103,13 @@ L'InRelease de trixie ne change qu'aux versions ponctuelles : 13.7 à l'instanta
 juste avant contient les 162 lignes du verrou et le paquet Go : la voie (ii) tiendrait, tâche `prefetch-deb` intacte et
 peut-être `INRELEASE` inchangé. Sonde à `20261121T080000Z` préparée, [prédictions](resultats/index-sonde-predictions.md) ;
 elle demande un nouvel accord de téléchargement (4 fichiers, aucun `.deb`, clés reprises du passage du 26/11).
+
+## Additif (note de 2026-11-26T14:05:00Z) : sonde faite, voie (ii) à `20261121T080000Z`
+
+[Résultat](resultats/index-sonde-predictions.md) (11 cas, 0 écart) : à cet instantané, l'InRelease de trixie est celui du
+verrou (`0584fba3`, 13.7), les 162 lignes y sont à l'identique et les deux paquets Go 1.26.11 de backports y sont, avec
+les sha256 du 26/11. La tâche `prefetch-deb` reste intacte ; ni (i) ni (iii) ne sont nécessaires.
+
+Suite, à sec : verdict docs/04 de trixie-backports ; correctifs de `debian/` (dépendre de `golang-1.26-go` nommément,
+chemin du `go` 1.26, `golang-1.26-src` dans `rules`, changelog 1.0.0-3) et du verrou (4 lignes Go remplacées par 2) ;
+balayage des épinglages de l'instantané.
