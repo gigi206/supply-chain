@@ -7,7 +7,8 @@ PY="/usr/bin/python3 -I tache.py"
 case ${1:-} in
   rendre|racine) $PY "$@" ;;
   passage|cas) /usr/bin/unshare -rmpf --kill-child $PY "$@" ;;          # réseau du poste (proxy.golang.org)
-  consommer|essais) /usr/bin/unshare -rnmpf --kill-child $PY "$@" ;;    # hors réseau
+  consommer|essais|cachemod) /usr/bin/unshare -rnmpf --kill-child $PY "$@" ;;    # hors réseau
+  verif) $PY "$@" ;;
   comparer) TACHE_ORAS=$(mise exec -- which oras) /usr/bin/unshare -rn $PY "$@" ;;
   *) sed -n '2,3p' "$0"; exit 2 ;;
 esac

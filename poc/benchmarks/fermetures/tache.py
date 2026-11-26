@@ -434,13 +434,78 @@ def consommer():
             w.writestr(i, x)
     z.write_bytes(d.getvalue())
     print(f"zip valide changé : {change}")
-    for quoi, f, c in (("Hermeto (f-1 du service, 03/11)", HERMETO_F, cmd), ("fermer.py (passage 1)", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous),
+    for quoi, f, c in (("Hermeto (f-1 du service, 23/11 ; « 03/11 » dans consommer-1 et -2 : erreur d'étiquette)", HERMETO_F, cmd), ("fermer.py (passage 1)", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous),
                        ("fermer.py, zip valide au contenu changé", val, nous)):
         code, sortie, h = construire("consommer", f, c, c1)
         print(f"CONSTRUCTION|{quoi}|code {code}|binaire {h}|{' / '.join(l for l in sortie.strip().split(chr(10)) if l)[-300:]}")
     zh = {p.relative_to(HERMETO_F / "deps/gomod/pkg/mod/cache/download").as_posix(): sha(p.read_bytes()) for p in HERMETO_F.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
     zn = {p.relative_to(notre / "deps/go").as_posix(): sha(p.read_bytes()) for p in notre.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
     print(f"zip et mod : Hermeto {zh} ; nous {zn} ; {'ÉGAUX' if zh == zn else 'DIFFÉRENTS'}")
+
+
+# --- second mode : cache de modules (preparer-deb, preparer-rpm), ajouté après consommer-2 ---
+
+DEB = POC / "bricks/06-deb-sbuild/deb/preparer-deb.yaml"
+RPM = POC / "bricks/05-rpm-mock/construction/preparer-rpm.yaml"
+
+
+def lignes_assemblage(f):
+    """Les lignes Go de l'étape assemblage, de l'export à l'écho du nombre de fichiers de vendor/, telles que dans le YAML."""
+    import yaml
+    t = yaml.safe_load(f.read_text().replace("@PREFETCH@", "x").replace("@OUTILS@", "x"))
+    s = next(p for p in t["spec"]["steps"] if p["name"] == "assemblage")["script"].split("\n")
+    i = next(k for k, l in enumerate(s) if l.startswith("export HOME=/tmp GOTOOLCHAIN=local GOPROXY=off"))
+    j = next(k for k, l in enumerate(s) if l.startswith('echo "$(go version) : vendor/ reconstitué'))
+    assert s[1] == "set -eu" and s[2] == "e=$(workspaces.sortie.path)/entrees" and i == 3, s[:4]
+    return [s[1], s[2]] + s[i:j + 1]   # set -eu ; e=… ; export… … echo
+
+
+def cachemod():
+    c1, _ = depot()
+    a, b = lignes_assemblage(DEB), lignes_assemblage(RPM)
+    print(f"lignes de preparer-deb et de preparer-rpm : {'identiques' if a == b else 'DIFFÉRENTES'}")
+    script = "#!/bin/sh\n" + "\n".join(a).replace("$(workspaces.sortie.path)", "/workspace/sortie") + "\n"
+    assert "$(" not in script.replace("$(go version)", "").replace("$(find ", ""), script
+    print(script)
+    notre = C / "passage-1/v/sortie/fermeture/deps/go"
+    for quoi, remplir in (("Hermeto (f-1 du service, 23/11)", lambda d: shutil.copytree(HERMETO_F / "deps/gomod/pkg/mod", d)),
+                          ("fermer.py au chemin de Hermeto (deps/go/* sous cache/download)", lambda d: shutil.copytree(notre, d / "cache/download"))):
+        n = Noeud("cachemod", reseau=False)
+        try:
+            sortie = n.vide("sortie")
+            e = sortie / "entrees"
+            remplir(e / "sources/deps/gomod/pkg/mod")
+            src = e / "src"
+            src.mkdir(parents=True)
+            subprocess.run(f"/usr/bin/git --git-dir={C / 'depots/sample-app.git'} archive {c1} | tar -x -C {src}", shell=True, check=True,
+                           env={"HOME": str(C / "githome"), "GIT_CONFIG_NOSYSTEM": "1", "PATH": "/usr/bin:/bin"})
+            subprocess.run(["chmod", "-R", "a+rwX", str(sortie)], check=True)
+            scr = n.vide("scripts")
+            (scr / "script-0").write_text(script)
+            (scr / "script-0").chmod(0o755)
+            n.lier(n.vide("tmp"), "tmp")
+            n.lier(sortie, "workspace/sortie")
+            n.lier(scr, "tekton/scripts", ro=True)
+            q = n.lancer(["/tekton/scripts/script-0"], env_image())
+            v = src / "vendor"
+            arb = arbre(v) if v.exists() else {}
+            print(f"CACHEMOD|{quoi}|code {q.returncode}|vendor/ {len(arb)} fichiers, empreinte {sha(json.dumps(arb, sort_keys=True).encode())[:16]}|"
+                  f"{' / '.join(l for l in (q.stdout + q.stderr).decode().strip().split(chr(10)) if l)[-300:]}")
+        finally:
+            n.fin()
+
+
+def verif():
+    """Lectures des sorties déjà produites (passage 1, cas 7), journalisées au lieu d'être faites à la main."""
+    for nom in ("passage-1", "cas-7"):
+        f = C / nom / "v/sortie/fermeture"
+        b = json.loads((f / "bom.json").read_text())
+        j = json.loads((f / "fermeture.json").read_text())
+        print(f"{nom} : fichiers {sorted(p.relative_to(f).as_posix() for p in f.rglob('*') if p.is_file())}")
+        print(f"{nom} : metadata.component {json.dumps(b['metadata'].get('component'), ensure_ascii=False)}")
+        print(f"{nom} : propriétés de metadata {json.dumps(b['metadata'].get('properties'), ensure_ascii=False)}")
+        print(f"{nom} : composants {[(c.get('purl'), [p['value'][:90] for p in c.get('properties', [])]) for c in b['components']]}")
+        print(f"{nom} : refus de fermeture.json {j['refus']}")
 
 
 # --- essais dans l'image ---
@@ -493,3 +558,7 @@ if __name__ == "__main__":
         consommer()
     elif a[0] == "essais":
         essais()
+    elif a[0] == "cachemod":
+        cachemod()
+    elif a[0] == "verif":
+        verif()

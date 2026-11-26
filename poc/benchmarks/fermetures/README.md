@@ -787,3 +787,9 @@ Après la correction 14, la suite prévue était : la tâche Tekton, puis le SBO
 - **Politique réseau.** `prefetch-sortie` sélectionne les pods par `tekton.dev/task: prefetch-gomod` et ouvre tout le 443 public. Sous un autre nom, la tâche n'a aucune sortie. Sous le même nom, la liste d'hôtes n'est tenue que par `fermer.py`.
 - **Écarts avec le service.** Le Go de la répétition (1.26.10, image de prefetch) n'est pas celui de l'image de build, qui n'a pas été relue. BuildKit n'est pas rejoué : seule la commande l'est. Le dépôt est local.
 - **Hors de ce lot.** Pod, image dans Zot, signature de la tâche, liste revue, `taches.yml` : rien de tout cela ne se fait sans l'accord du propriétaire. Faisable n'est pas adopté.
+
+**Prédiction ajoutée après `consommer-2` (26/11/2026, 14:55:10 UTC, avant son passage).** T4 ne couvre que le mode « proxy fichier » (`GOPROXY=file://…`), celui de `construire-image`, de `04/Dockerfile` et de `10/rebuild.sh`. Un second mode existe : `preparer-deb` et `preparer-rpm` copient `deps/gomod/pkg/mod` dans `/tmp/gomod`, puis lancent `go mod vendor && go mod verify` avec `GOPROXY=off GOFLAGS=-mod=mod`, dans l'image `@PREFETCH@`, celle de notre racine. Ajouté au banc : `tache.sh cachemod`, qui reprend ces lignes telles quelles dans le YAML, et `tache.sh verif`, qui journalise les lectures faites jusqu'ici à la main.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **T6** Mode « cache de modules », hors réseau, utilisateur 65532, lignes de `preparer-deb` (identiques à celles de `preparer-rpm`). La fermeture de Hermeto (`f-1`) passe avec le code 0. La nôtre, rangée au chemin de Hermeto (`deps/go/*` sous `cache/download`, donc seulement `.zip` et `.mod`, sans `.info`, `.ziphash`, `list` ni `.lock`), passe aussi avec le code 0, et son `vendor/` est égal à l'octet à celui de Hermeto | `tache.sh cachemod` | moyenne (Go doit recalculer `.ziphash` dans la copie) |
