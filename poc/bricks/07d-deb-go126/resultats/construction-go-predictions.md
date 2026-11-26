@@ -74,3 +74,15 @@ pipeline 07d signée une fois à 21:19:52Z, contenu égal au rendu, copie altér
 
 V1 et V2 tenues (`construction-go-bundle_pipeline.log`, accord « J'autorise ») : `tekton/pipelines/sample-app-deb@sha256:517161f1…`
 sous `:07d`, deux poussées, égal au BUNDLE PRÉDIT. Le TriggerTemplate `declencheurs/sample-app-deb` reste sur `ed471138`.
+
+## Additif du 2026-11-26T21:22:00Z : prédictions de l'étape `preparer` (hôte seul, lecture anonyme de Zot), avant son lancement
+
+Sur avis du conseiller : `preparer-deb` n'a jamais tourné sur `b11c99a9` et `e47f8719`. Ses sections sont jouées sur l'hôte comme
+dans `s4d.sh prealables` (outils de l'hôte, go 1.26.10 de l'image de prefetch, `unshare -rn`), sur les artefacts tirés par digest.
+- **R1.** `preparer-deb` versionnée égale au rendu du cache de s4d ; aucune constante de la 06 (162, `bb7599a2`, `f0ed7a71`,
+  `1.0.0-2`) dans son gabarit.
+- **R2.** Fermeture tirée : 163 fichiers, 158 `.deb`.
+- **R3.** Confrontation : « 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool ».
+- **R4-R5.** Après assemblage : `debian fermeture src verrou-deb.txt`, **contenu égal aux entrées du pod d'essai** (donc le deb de
+  l'essai `7d39e428` vaut pour les vraies entrées) ; fichiers de `debian/` en 0644, `rules` en 0755.
+- **Non rejoué** : les sections sous le busybox de l'image (mesurées en 06 ; `preparer-deb` et ses images ne changent pas).

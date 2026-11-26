@@ -15,6 +15,8 @@
 #   signer_pipeline  hôte seul, ACCORD NOMMÉ : pipeline rendue avec le bundle de construire-deb 07d, signée une fois, contrôles,
 #               bundle prédit, signature versionnée deb/sample-app-deb.signee.yaml
 #   bundle_pipeline  ÉCRITURE dans le vrai Zot, ACCORD NOMMÉ : tekton/pipelines/sample-app-deb:07d, deux poussées, digest prédit
+#   preparer    hôte seul, lecture anonyme de Zot : sections de preparer-deb (inchangée) jouées sur le packaging b11c99a9, la fermeture
+#               à 158 et la fermeture applicative tirés par digest ; arbre comparé aux entrées du pod d'essai (deb-go.sh)
 # Le PipelineRun, la comparaison et la provenance seront ajoutés avant leur accord. La liste revue (08) reçoit la référence de
 # construire-deb 07d à la main, après signer_tache et avant bundle_pipeline (commit relu par le propriétaire).
 # Prédictions : resultats/construction-go-predictions.md, commitées avant tout lancement.
@@ -224,11 +226,51 @@ etape_bundle_pipeline() {
   echo "$REG/tekton/pipelines/sample-app-deb@$d1" | tee "$T/pipeline.ref"
 }
 
+etape_preparer() { # hôte seul, lecture anonyme de Zot : sections de preparer-deb (inchangée) jouées sur les artefacts publiés
+  local x=$T/preparer e r GO=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/bin f a
+  chmod -R u+w "$x" 2> /dev/null || true   # cache de modules de go en lecture seule
+  find ~/.cache/supply-chain-poc/07d/construction-go/preparer -delete 2> /dev/null || true
+  mkdir -p "$x/tmp" "$x/essai"; e=$x/ws/entrees; f=$(fermeture)
+  # R1 : preparer-deb de la liste revue = celle de la 06 (gabarit et cache), aucune constante de la 06 dans le gabarit
+  attendu "R1 preparer-deb versionnée = rendu du cache de s4d" "$(egal "$D06/preparer-deb.signee.yaml" "$S4D/preparer-deb.yaml")" égal
+  attendu "R1 constantes de la 06 dans le gabarit (162, bb7599a2, f0ed7a71, 1.0.0-2)" "$(grep -cE '162|bb7599a2|f0ed7a71|1\.0\.0-2' "$D06/preparer-deb.yaml" || true)" 0
+  for a in sources entrees assemblage; do yq ".spec.steps[] | select(.name == \"$a\") | .script" "$S4D/preparer-deb.yaml" > "$x/preparer-$a.sh"; done
+  # R2 : entrées comme les tirerait l'étape entrees (s4d.sh entrees_hote), mais par digest depuis le vrai Zot (lecture anonyme)
+  mkdir -p "$e/src"
+  git -C "$repo" archive HEAD:poc/sample-app | tar -x -C "$e/src"
+  attendu "R2 arbre de poc/sample-app (commit 6391fd43)" "$(git -C "$repo" rev-parse HEAD:poc/sample-app)" 30e808ffa327288c656ddda7b6fafe4005234b77
+  for a in "fermeture|$f" "sources|$SOURCES" "packaging|$PKGGO"; do
+    oras pull --no-tty --ca-file "$P/ca-poc.crt" -o "$e/${a%%|*}" "$REG_HOTE/${a#*|"$REG"/}" > /dev/null
+    echo "tiré par digest : ${a#*|}"
+  done
+  attendu "R2 fermeture tirée : fichiers, .deb" "$(find "$e/fermeture" -type f | wc -l) $(find "$e/fermeture/miroir/pool" -type f -name '*.deb' | wc -l)" "163 158"
+  # R3 : confrontation (section de l'étape entrees, outils de l'hôte), comme s4d.sh
+  { echo 'set -eu'; echo 'e=$1'
+    sed -n '/^# Confrontation de la fermeture deb au verrou/,/^echo "fermeture deb confrontée/p' "$x/preparer-entrees.sh"
+  } | sed "s#/tmp/verrou#\$e/../verrou.tmp#g" > "$x/confrontation.sh"
+  attendu "R3 section de confrontation extraite (début, boucle, fin)" "$(grep -c '^# Confrontation\|^while read\|^echo "fermeture deb confrontée' "$x/confrontation.sh")" 3
+  r=$(sh "$x/confrontation.sh" "$e")
+  attendu "R3 confrontation" "$r" "fermeture deb confrontée au verrou : 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool"
+  # R4 : assemblage sous unshare -rn (go 1.26.10, celui de l'image de prefetch), umask 022 comme dans le pod
+  sed -e "s#\$(workspaces.sortie.path)#$x/ws#g" -e "s#/tmp/#$x/tmp/#g" "$x/preparer-assemblage.sh" > "$x/assemblage.sh"
+  attendu "R4 assemblage : variables Tekton restantes" "$(grep -c '\$(\(params\|workspaces\|results\)\.' "$x/assemblage.sh" || true)" 0
+  (umask 022 && unshare -rn env -i HOME="$x/tmp" PATH="$GO:$(dirname "$(command -v python3)"):/usr/bin:/bin" sh "$x/assemblage.sh" 2>&1 | sed 's/^/     /')
+  attendu "R4 entrees : contenu de premier niveau" "$(ls "$e" | paste -sd' ')" "debian fermeture src verrou-deb.txt"
+  # R5 : comparaison avec les entrées du pod d'essai (deb-go.sh)
+  tar -xf "$TD/entrees.tar" -C "$x/essai"
+  attendu "R5 entrées égales à celles du pod d'essai (contenu)" "$(diff -r "$x/essai" "$e" > "$x/essai.diff" 2>&1 && echo égal || echo "différent ($(wc -l < "$x/essai.diff") lignes)")" égal
+  attendu "R5 fichiers de debian/ : modes" "$(cd "$e/debian" && find . -type f -printf '%P %m\n' | sort | paste -sd,)" \
+    "changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source/format 644"
+  echo "R5 entrées obtenues, tar trié : $(tar -C "$e" --sort=name -cf - debian fermeture src verrou-deb.txt | sha256sum | cut -c1-64) (essai : 077b88a8…, modes et dates non comparés)"
+  chmod -R u+w "$x" 2> /dev/null || true
+  find ~/.cache/supply-chain-poc/07d/construction-go/preparer -delete
+}
+
 for e in "$@"; do
   j=$R/construction-go-$e.log; k=2
   while [ -e "$j" ]; do j=$R/construction-go-$e-$k.log; k=$((k + 1)); done
   case $e in
-    prealables|signer_tache|bundle_tache|signer_pipeline|bundle_pipeline) { echo "# construction-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+    prealables|signer_tache|bundle_tache|signer_pipeline|bundle_pipeline|preparer) { echo "# construction-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;
