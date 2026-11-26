@@ -1,0 +1,13 @@
+# construction-go.sh signer_pipeline, 2026-11-26T21:19:52Z, e0f94cf4, journal construction-go-signer_pipeline.log
+accord du propriétaire, recopié : « J'autorise »
+OK   construire-deb 07d dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   Q0 rendu = rendu factice au bundle de construire-deb près : 2
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+signée une fois à 21:19:52
+OK   Q1 signature vérifiée : acceptée
+OK   Q2 contenu signé = rendu : égal
+OK   Q3 : la copie altérée diffère : oui
+OK   Q3 : négatif, copie altérée : refusée
+OK   Q4 deux poussées dans le Zot jetable, même digest : sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+signature versionnée : poc/bricks/07d-deb-go126/deb/sample-app-deb.signee.yaml, sha256 1e38dfd496cefe6f0daf4115158e60850572427426ca1a59b37c962abdddfd27
+BUNDLE PRÉDIT : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b

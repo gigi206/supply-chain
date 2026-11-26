@@ -1,0 +1,84 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  annotations:
+    tekton.dev/signature: MEUCIDn4qUosr68XBfwRKALg3O1iCaAqkyn+5Gyy6SrqjyhzAiEAhuT/QnuZ2hAwUVplaX9JeMTaHWGT0vkukL5bknDq23I=
+  name: sample-app-deb
+spec:
+  params:
+  - name: commit
+    type: string
+  - name: depot
+    type: string
+  results:
+  - description: ""
+    name: IMAGE_URL
+    value: $(tasks.publier.results.IMAGE_URL)
+  - description: ""
+    name: IMAGE_DIGEST
+    value: $(tasks.publier.results.IMAGE_DIGEST)
+  tasks:
+  - name: preparer
+    params:
+    - name: depot
+      value: $(params.depot)
+    - name: commit
+      value: $(params.commit)
+    - name: fermeture-deb
+      value: sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+    - name: fermeture-sources
+      value: sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+    - name: packaging
+      value: sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+      - name: name
+        value: preparer-deb
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: construire
+    runAfter:
+    - preparer
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+      - name: name
+        value: construire-deb
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: entrees
+      subPath: entrees
+      workspace: sortie
+    - name: sortie
+      subPath: image
+      workspace: sortie
+  - name: publier
+    params:
+    - name: image
+      value: sc-stockage.poc.test:5000/builds/sample-app-deb
+    - name: digest
+      value: $(tasks.construire.results.DIGEST_CONSTRUIT)
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+      - name: name
+        value: publier-image
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: sortie
+      subPath: image
+      workspace: sortie
+  workspaces:
+  - name: sortie

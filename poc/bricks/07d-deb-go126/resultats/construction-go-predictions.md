@@ -63,3 +63,9 @@ U1 et U2 tenues (`construction-go-bundle_tache.log`, accord « J'autorise ») : 
 `:07d`, deux poussées, égal au BUNDLE PRÉDIT. Liste revue de la 08 : `fc29f221` ajoutée à la main sous `construire-deb`,
 `3726ff0b` gardée (motif en commentaire) ; lue par yq et par la fonction `listee` de `commun.sh`. Commit à relire par le
 propriétaire avant toute poussée git ; la ConfigMap `porte` du cluster n'est pas changée.
+
+## Additif du 2026-11-26T21:20:04Z : signer_pipeline
+
+Q0 à Q4 tenues (`construction-go-signer_pipeline.log`, accord « J'autorise ») : `construire-deb@fc29f221` lue dans la liste revue ;
+pipeline 07d signée une fois à 21:19:52Z, contenu égal au rendu, copie altérée (packaging) refusée ; signature versionnée
+`deb/sample-app-deb.signee.yaml` (`1e38dfd4…`). **BUNDLE PRÉDIT : `tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b`.**
