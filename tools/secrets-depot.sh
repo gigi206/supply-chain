@@ -40,6 +40,12 @@ for f in "$HOME"/.cache/supply-chain-poc/s3/*/secrets/*.env; do
   c=${f%/secrets/*}
   sed -n 's/^[A-Z_]*=//p' "$f" | awk 'length($0) >= 16' > "$M/motif-s3-${c##*/}-${f##*/}" || true
 done
+# OpenBao jetable du banc B11 (ajout du 26/11/2026) : jeton racine du mode dev et jeton du signataire, fichiers nommés.
+ZB="$HOME"/.cache/supply-chain-poc/nix-b11/secrets
+for f in "$ZB"/bao-home/.vault-token "$ZB"/signature.token; do
+  [ -f "$f" ] || continue
+  grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-nix-b11-${f##*/}" || true
+done
 mapfile -t fichiers < <({ git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 n=$(find "$M" -name 'motif-*' | wc -l)
 echo "fichiers : ${#fichiers[@]} ; motifs : $n"
