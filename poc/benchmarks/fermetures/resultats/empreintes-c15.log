@@ -1,0 +1,13 @@
+2026-11-26T18:02:07Z
+BILAN|66 fermetures avant, 66 après : 58 égales à l'octet, 8 différentes, 0 absentes après, 0 nouvelles
+DIFFÉRENTE reel/git/npm-chalk/nous 15 fichiers : ['deps/npm/ansi-regex-6.0.1.tgz', 'deps/npm/ansi-regex/-/ansi-regex-6.0.1.tgz', 'deps/npm/ansi-styles-6.2.1.tgz', 'deps/npm/ansi-styles/-/ansi-styles-6.2.1.tgz', 'deps/npm/balanced-match-2.0.0.tgz']
+DIFFÉRENTE reel/git/npm-fecha/nous 5 fichiers : ['deps/npm/fecha-4.2.2.tgz', 'deps/npm/fecha-4.2.3.tgz', 'deps/npm/fecha/-/fecha-4.2.2.tgz', 'deps/npm/fecha/-/fecha-4.2.3.tgz', 'fermeture.json']
+DIFFÉRENTE reel/go-oras/nous 149 fichiers : ['deps/go/dario.cat/mergo/@v/v1.0.2.mod', 'deps/go/dario.cat/mergo/@v/v1.0.2.zip', 'deps/go/github.com/!burnt!sushi/toml/@v/v1.6.0.mod', 'deps/go/github.com/!burnt!sushi/toml/@v/v1.6.0.zip', 'deps/go/github.com/!masterminds/goutils/@v/v1.1.1.mod']
+DIFFÉRENTE reel/go-yq/nous 179 fichiers : ['deps/go/github.com/a8m/envsubst/@v/v1.4.3.mod', 'deps/go/github.com/a8m/envsubst/@v/v1.4.3.zip', 'deps/go/github.com/agext/levenshtein/@v/v1.2.1.mod', 'deps/go/github.com/agext/levenshtein/@v/v1.2.1.zip', 'deps/go/github.com/alecthomas/assert/v2/@v/v2.11.0.mod']
+DIFFÉRENTE reel/npm-cache/nous 1169 fichiers : ['deps/npm/@actions/cache/-/cache-6.2.0.tgz', 'deps/npm/@actions/core/-/core-3.0.1.tgz', 'deps/npm/@actions/exec/-/exec-3.0.0.tgz', 'deps/npm/@actions/glob/-/glob-0.6.1.tgz', 'deps/npm/@actions/http-client/-/http-client-4.0.1.tgz']
+DIFFÉRENTE reel/npm-setup-node/nous 949 fichiers : ['deps/npm/@actions/cache/-/cache-6.3.0.tgz', 'deps/npm/@actions/core/-/core-3.0.1.tgz', 'deps/npm/@actions/exec/-/exec-3.0.0.tgz', 'deps/npm/@actions/github/-/github-9.1.1.tgz', 'deps/npm/@actions/glob/-/glob-0.7.0.tgz']
+DIFFÉRENTE sample-app/fermeture 7 fichiers : ['deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'deps/npm/marked-16.4.1.tgz']
+DIFFÉRENTE sample-app/fermeture-2 7 fichiers : ['deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'deps/npm/marked-16.4.1.tgz']
+DÉTAIL|{"bom.json égal": 66, "deps différent": 8, "deps par contenu égal": 66, "deps égal": 58, "fermeture.json différent": 8, "fermeture.json égal": 58}
+CODE DE SORTIE 0
+2026-11-26T18:02:07Z

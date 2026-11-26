@@ -1,0 +1,40 @@
+2026-11-26T17:00:51Z
+2026-11-26T17:00:51Z
+postsrsd|lu 5 [('libconfuse', ['sha3_256'], 'https://github.com/libconfuse/libconfuse/releases/download/v3.3/confuse-3.3.tar.gz', None), ('Hiredis', [], None, None), ('sqlite3', ['sha3_256'], 'https://sqlite.org/2026/sqlite-amalgamation-3530200.zip', None), ('Check', ['sha3_256'], 'https://github.com/libcheck/check/releases/download/0.15.2/check-0.15.2.tar.gz', None), ('seccomp', ['sha3_256'], 'https://github.com/seccomp/libseccomp/releases/download/v2.6.0/libseccomp-2.6.0.tar.gz', None)]
+postsrsd|fermeture [('cmake/seccomp/libseccomp-2.6.0.tar.gz', ['sha3_256']), ('cmake/libconfuse/confuse-3.3.tar.gz', ['sha3_256']), ('cmake/Check/check-0.15.2.tar.gz', ['sha3_256']), ('git/redis-hiredis-67c88a05bb97c40d5c29d0680e51828627e4f362.git.tar', ['commit', 'objets recalculés']), ('cmake/sqlite3/sqlite-amalgamation-3530200.zip', ['sha3_256'])] []
+ninja|réglage dans les sources|refusé : réglage posé dans les sources du projet
+ninja|fermeture, liste d'hôtes du code|1 fichiers|0 refus []
+ninja|rien déposé, paquets du système écartés|code 1|trouvés sur le poste []|['re2c 2 or later was not found; changes to src/*.in.cc will not affect your']
+ninja|rien déposé, paquets du système permis|code 1|trouvés sur le poste []|['re2c 2 or later was not found; changes to src/*.in.cc will not affect your']
+ninja|a|saine|code 0|sources inchangées|[ 54%] Building CXX object CMakeFiles/hash_collision_bench.dir/src/hash_collision_bench.cc.o / [ 62%] Linking CXX executable hash_collision_bench / [ 62%] Built target hash_collision_bench / build.
+ninja|a|altérée|code 0|sources inchangées|[ 54%] Building CXX object CMakeFiles/hash_collision_bench.dir/src/hash_collision_bench.cc.o / [ 61%] Linking CXX executable hash_collision_bench / [ 62%] Built target hash_collision_bench / build.
+ninja|b|rien déposé|code 1|sources inchangées|-- Configuring incomplete, errors occurred! / re2c 2 or later was not found; changes to src/*.in.cc will not affect your / CMake Error at googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/download-googletest-populate.cmake:163 (message): / CMakeLists.txt:268 (FetchContent_MakeAvailable)
+ninja|b|saine|code 0|sources inchangées|[ 55%] Building CXX object CMakeFiles/hash_collision_bench.dir/src/hash_collision_bench.cc.o / [ 61%] Linking CXX executable hash_collision_bench / [ 62%] Built target hash_collision_bench / build.
+ninja|b|altérée|code 1|sources inchangées|-- Configuring incomplete, errors occurred! / re2c 2 or later was not found; changes to src/*.in.cc will not affect your / -- SHA256 hash of / CMakeLists.txt:268 (FetchContent_MakeAvailable)
+ninja|c|saine|code 0|sources inchangées|[ 55%] Building CXX object CMakeFiles/hash_collision_bench.dir/src/hash_collision_bench.cc.o / [ 61%] Linking CXX executable hash_collision_bench / [ 62%] Built target hash_collision_bench / build.
+ninja|c|altérée|code 1|sources inchangées|-- Configuring incomplete, errors occurred! / re2c 2 or later was not found; changes to src/*.in.cc will not affect your / CMake Error at googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/verify-googletest-populate.cmake:29 (message): / CMakeLists.txt:268 (FetchContent_MakeAvailable)
+spz|réglage dans les sources|refusé : réglage posé dans les sources du projet
+spz|fermeture, liste d'hôtes du code|1 fichiers|1 refus [('pkg:generic/zlib?download_url=https://zlib.net/fossils/zlib-1.3.2.tar.gz', 'adresse hors de la liste revue : https://zlib.net/fossils/zlib-1.3.2.tar.gz')]
+spz|fermeture, avec le réglage relu (zlib.net)|2 fichiers|0 refus []
+spz|rien déposé, paquets du système écartés|code 1|trouvés sur le poste []|['-- ZLIB not found, using FetchContent to download it.']
+spz|rien déposé, paquets du système permis|code 1|trouvés sur le poste []|['-- zstd not found, using FetchContent to download it.']
+spz|a|saine|code 0|sources inchangées|-- ZLIB not found, using FetchContent to download it. / -- zstd not found, using FetchContent to download it. / [ 34%] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/cmake/spz/t/etendu/zstd/zstd-1.5.6/lib/common/error_private.c.o / to work with policies 
+spz|a|altérée|code 0|sources inchangées|-- ZLIB not found, using FetchContent to download it. / -- zstd not found, using FetchContent to download it. / [  9%] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/cmake/spz/t/etendu/zstd/zstd-1.5.6/lib/common/error_private.c.o / to work with policies 
+spz|b|rien déposé|code 1|sources inchangées|-- ZLIB not found, using FetchContent to download it. / -- Configuring incomplete, errors occurred! / CMake Error at zlib-subbuild/zlib-populate-prefix/src/zlib-populate-stamp/download-zlib-populate.cmake:163 (message): / CMakeLists.txt:42 (FetchContent_MakeAvailable)
+spz|b|saine|code 0|sources inchangées|-- ZLIB not found, using FetchContent to download it. / -- zstd not found, using FetchContent to download it. / [ 35%] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/error_private.c.o / to work with policies introduced by <max> or earlier.
+spz|b|altérée|code 1|sources inchangées|-- ZLIB not found, using FetchContent to download it. / -- zstd not found, using FetchContent to download it. / -- Configuring incomplete, errors occurred! / CMakeLists.txt:66 (FetchContent_MakeAvailable)
+spz|c|saine|code 1|sources inchangées|-- ZLIB not found, using FetchContent to download it. / -- zstd not found, using FetchContent to download it. / -- Configuring incomplete, errors occurred! / "libzstd_static" does not already exist.
+spz|c|altérée|code 1|sources inchangées|-- ZLIB not found, using FetchContent to download it. / -- zstd not found, using FetchContent to download it. / -- Configuring incomplete, errors occurred! / CMakeLists.txt:66 (FetchContent_MakeAvailable)
+hexi|réglage dans les sources|refusé : réglage posé dans les sources du projet
+hexi|fermeture, liste d'hôtes du code|1 fichiers|0 refus []
+hexi|rien déposé, paquets du système écartés|code 1|trouvés sur le poste [('Threads', 'TRUE')]|[]
+hexi|rien déposé, paquets du système permis|code 1|trouvés sur le poste [('Threads', 'TRUE')]|[]
+hexi|a|saine|code 0|sources inchangées|BINAIRES 1 / BINAIRES 1
+hexi|a|altérée|code 0|sources inchangées|BINAIRES 1 / BINAIRES 1
+hexi|b|rien déposé|code 1|sources inchangées|-- Configuring incomplete, errors occurred! / CMake Error at googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/download-googletest-populate.cmake:163 (message): / error: downloading 'https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz' failed / CMakeLists.txt:31 (Fet
+hexi|b|saine|code 0|sources inchangées|BINAIRES 24 / BINAIRES 24
+hexi|b|altérée|code 1|sources inchangées|-- Configuring incomplete, errors occurred! / -- SHA512 hash of / -- File already exists but hash mismatch. Removing... / CMakeLists.txt:31 (FetchContent_MakeAvailable)
+hexi|c|saine|code 0|sources inchangées|BINAIRES 24 / BINAIRES 24
+hexi|c|altérée|code 1|sources inchangées|-- Configuring incomplete, errors occurred! / CMake Error at googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/verify-googletest-populate.cmake:29 (message): / error: SHA512 hash of / CMakeLists.txt:31 (FetchContent_MakeAvailable)
+CODE DE SORTIE 0
+2026-11-26T17:20:21Z

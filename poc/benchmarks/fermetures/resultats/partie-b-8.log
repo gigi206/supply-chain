@@ -1,0 +1,18 @@
+2026-11-26T15:57:15Z
+php-composer|composer|nous 36|indépendant 36|absents chez nous 0 []|en plus 0 []|Syft 30, nous sans Syft 6 [('phpstan/phpstan', '1.12.33'), ('phpstan/phpstan-deprecation-rules', '1.2.1'), ('phpstan/phpstan-phpunit', '1.4.2')], Syft sans nous 0 []|épinglé par {'commit': 35, 'rien': 1}|à compléter 1 sur 36 ['aucune empreinte dans le verrou']
+php-symfony-demo|composer|nous 155|indépendant 155|absents chez nous 0 []|en plus 0 []|Syft 101, nous sans Syft 54 [('clue/ndjson-react', 'v1.3.0'), ('composer/pcre', '3.4.0'), ('composer/xdebug-handler', '3.0.5')], Syft sans nous 0 []|épinglé par {'commit': 154, 'rien': 1}|à compléter 1 sur 155 ['aucune empreinte dans le verrou']
+php-bagisto|composer|nous 236|indépendant 236|absents chez nous 0 []|en plus 0 []|Syft 182, nous sans Syft 54 [('bagisto/laravel-datafaker', 'v2.3.0'), ('barryvdh/laravel-debugbar', 'v4.4.5'), ('brianium/paratest', 'v7.29.0')], Syft sans nous 0 []|épinglé par {'commit': 236}|à compléter 0 sur 236 []
+cpp-rippled|conan|nous 36|indépendant 37|absents chez nous 1 [('boost', '1.83.0')]|en plus 0 []|Syft 28, nous sans Syft 8 [('autoconf', '2.71'), ('automake', '1.16.5'), ('b2', '5.4.2')], Syft sans nous 0 []|épinglé par {'rien': 36}|à compléter 36 sur 36 ['révision de recette (md5) seulement']
+cpp-openvino|conan|nous 26|indépendant 26|absents chez nous 0 []|en plus 0 []|Syft 14, nous sans Syft 12 [('autoconf', '2.71'), ('automake', '1.16.5'), ('cmake', '4.3.3')], Syft sans nous 0 []|épinglé par {'rien': 26}|à compléter 26 sur 26 ['révision de recette (md5) seulement']
+cpp-memgraph|conan|nous 82|indépendant 86|absents chez nous 4 [('boost', '1.88.0'), ('fmt', '12.1.0'), ('gtest', '1.12.1'), ('snappy', '1.1.9')]|en plus 0 []|Syft 62, nous sans Syft 20 [('antlr4', '4.13.1'), ('autoconf', '2.71'), ('automake', '1.16.5')], Syft sans nous 0 []|épinglé par {'rien': 82}|à compléter 82 sur 82 ['révision de recette (md5) seulement']
+c-glib|meson|nous 11|indépendant 11|absents chez nous 0 []|en plus 0 []|Syft : format non lu|épinglé par {'rien': 2, 'commit': 2, 'sha256': 7}|à compléter 2 sur 11 ['dépendance git sans commit']
+cpp-sfml|cmake|nous 9|indépendant 8|absents chez nous 0 []|en plus 1 [('${MESA3D_URL}', None)]|Syft : format non lu|épinglé par {'rien': 7, 'sha256': 2}|à compléter 7 sur 9 ['dépendance git sans commit', 'valeur calculée par CMake, non évaluée']
+cpp-grpc|sousmodules|nous 20|indépendant 20|absents chez nous 0 []|en plus 0 []|Syft : format non lu|épinglé par {'commit': 20}|à compléter 0 sur 20 []
+py-poetry|poetry|nous 77|indépendant 77|absents chez nous 0 []|en plus 0 []|Syft 77, nous sans Syft 0 [], Syft sans nous 0 []|épinglé par {'sha256': 1316}|à compléter 0 sur 1316 []
+py-pipenv|pipfile|nous 85|indépendant 85|absents chez nous 0 []|en plus 0 []|Syft 8, nous sans Syft 77 [('alabaster', '1.0.0'), ('atomicwrites', '1.4.1'), ('babel', '2.18.0')], Syft sans nous 0 []|épinglé par {'sha256': 836}|à compléter 0 sur 836 []
+java-gradle|gradle|nous 106|indépendant 106|absents chez nous 0 []|en plus 0 []|Syft : format non lu|épinglé par {'sha256': 109, 'rien': 7}|à compléter 7 sur 116 ['signature PGP ou empreinte faible seulement']
+java-signal|gradle|nous 1178|indépendant 1178|absents chez nous 0 []|en plus 0 []|Syft : format non lu|épinglé par {'sha256': 1830}|à compléter 0 sur 1830 []
+dotnet-bitwarden|nuget|nous 159|indépendant 159|absents chez nous 0 []|en plus 0 []|Syft 182, nous sans Syft 0 [], Syft sans nous 23 [('clients', 'UNKNOWN'), ('commercial.core', 'UNKNOWN'), ('commercial.infrastructure.entityframework', 'UNKNOWN')]|épinglé par {'sha512': 159}|à compléter 0 sur 182 []
+BILAN|{"cas": 14, "absents": 5, "en plus": 1}
+CODE DE SORTIE 0
+2026-11-26T15:57:25Z

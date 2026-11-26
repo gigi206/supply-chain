@@ -1,0 +1,9 @@
+2026-11-26T16:22:57Z
+BILAN|{"sans SBOM : Hermeto refuse, nous accepté": 7, "cas": 57, "éliminatoires sans motif": 0, "cas à écart motivé": 5,
+      1 execve("/home/gigi/.local/share/mise/installs/oh-my-pi/latest/python3"
+      1 execve("/home/gigi/.local/share/mise/installs/pipx/1.8.0/python3"
+      1 execve("/home/gigi/.local/share/mise/installs/pipx-semgrep/1.156.0/bin/python3"
+      1 execve("/home/gigi/.local/share/mise/installs/python/3.13.12/bin/python3"
+      1 execve("/home/gigi/.local/share/mise/shims/python3"
+      1 execve("/usr/bin/env"
+connexions : 0

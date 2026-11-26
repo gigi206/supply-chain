@@ -974,3 +974,23 @@ Les passages ont tourné sur le code gelé `2c396824`, pendant le repassage 5 : 
 | **T15** | **Tenue.** Dans l'image, sans `/usr/bin/git` monté, avec le git de l'image par `FERMER_GIT` : 61 OK, 13 OK, mutations 177 sur 177 | [essais-2](resultats/tache-essais-2.log) |
 
 **Constat.** La tâche reprise remplace `prefetch-gomod` sans qu'aucun consommateur du service ne change. Sur sample-app, avec la demande Go seule ou Go et npm, les deux consommateurs Go et l'étape `assemblage` de deb entière rendent, avec notre fermeture, exactement ce qu'ils rendent avec celle de Hermeto. Rien n'a tourné dans un pod ni dans le cluster ; l'empaquetage est celui du dépôt. Faisable n'est pas adopté.
+
+## Correction 15 : résultats du repassage (26/11/2026, 15:56 à 18:02 UTC)
+
+Code gelé `2c396824` (commit `e6c6ea3b`), empreinte identique au début, à la fin de la partie sans conteneur et à la fin ([suivi](resultats/repassage-5.log), 46 étapes, les 45 à code de sortie toutes à 0). `mettre_de_cote.py c15` au départ. Verdicts rendus le 26/11 à 18:03:41 UTC. Comparaison journal par journal au repassage 4 : script hors du dépôt, horodatages et durées neutralisés.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| A1 | **Tenue** : 61 essais OK, 13 OK ; mutations 177 sur 177 | [essai-fermer-9](resultats/essai-fermer-9.log), [essai-lecteurs-8](resultats/essai-lecteurs-8.log), [mutations-11](resultats/mutations-11.log) |
+| A2 | **Tenue**, Signal compris : 66 et 66, **58 égales à l'octet**, 8 différentes, exactement les 8 annoncées, 0 absente. `bom.json` égal 66 sur 66, `deps/` égal par contenu 66 sur 66 ; seuls les chemins de `deps/` et `fermeture.json` changent, pour ces 8. Réécrites : 66 sur 66 | [empreintes-c15](resultats/empreintes-c15.log), [reecrites-c15](resultats/reecrites-c15.log) |
+| A3 | **Tenue** : 66 égales hors chemins, 0 sans avant ; chemins changés : Go 167, npm à plat 1069, autre 0 | [comparer-fermetures-c15](resultats/comparer-fermetures-c15.log) |
+| A4 | **Tenue** : 16 avec refus aux fermés égaux, 50 sans refus aux composants égaux, 0 différente | [comparer-boms-c15](resultats/comparer-boms-c15.log) |
+| A5 | **Tenue** : les 6 fermetures yarn et pnpm sont parmi les 58 égales à l'octet | [empreintes-c15](resultats/empreintes-c15.log) |
+| A6 | **Tenue** : 12 cas, 0 KO, 3295 identiques, 25 192 fichiers retrouvés, 0 absent, 2955 empreintes que Hermeto n'a pas ; `valider` 14 SBOM, 0 non conforme | [reel-9](resultats/reel-9.log), [valider-7](resultats/valider-7.log) |
+| A7 | **Tenue** : hors réseau 9, 9, 2 KO (les mêmes) ; même nom d'archive altérée partout ; sample-app 9 sur 9, seul le chemin Go change dans un message ; le banc git et ses cinq sous-étapes sont identiques ligne à ligne au repassage 4 | [hors-reseau-12](resultats/hors-reseau-12.log), [sample-app-9](resultats/sample-app-9.log), [git-13](resultats/git-13.log) |
+| A8 | **Tenue** : corpus, YAML, comparateur, complément, partie B, Ruby, vendor/, pip par git, conan, et les images php, java, yarn, ruby et meson sont identiques ligne à ligne. Les autres journaux gardent le même bilan ; n'y changent que des messages déjà variables : liste de Syft, nom temporaire de Hermeto, ordre de téléchargement ou de compilation, requêtes de `uv-docker` (26 servies) et de `pnpm-ni` (204 refusées). Deux variations sont neuves, aucune de notre côté : Hermeto lance `go` 8 fois au lieu de 11 sur `go-oras`, et la partie B affiche les refus de `cpp-rippled` dans un autre ordre (mêmes 9 refus, `fermeture.json` égal). Corpus sous strace : `python3` seul, 0 connexion | [lecteurs-16](resultats/lecteurs-16.log), [execs-7](resultats/execs-7.log), [execs-corpus-6](resultats/execs-corpus-6.log), [partie-b-fermer-6](resultats/partie-b-fermer-6.log) |
+| A9 | **Tenue** : `sbom_complet` 66 fermetures, 0 KO, 1110 refus portés, 47 « complètes » ; `valider` 22 SBOM, 6490 composants, 0 non conforme | [sbom-complet-4](resultats/sbom-complet-4.log), [valider-formes-4](resultats/valider-formes-4.log) |
+
+**Constat.** `fermer.py` range désormais ce que le service consomme comme Hermeto : Go sous `deps/gomod/pkg/mod/cache/download`, archives npm d'un `package-lock` à plat. Sur les deux vrais projets `package-lock`, les chemins et les octets sont ceux de la sortie de Hermeto (essai à sec). Rien d'autre n'a bougé : même contenu, mêmes SBOM, mêmes verdicts de tous les bancs. Avec la tâche reprise (section suivante), aucun consommateur du service n'a à changer pour lire notre fermeture. Faisable n'est pas adopté : rien n'a tourné dans un pod ni dans le cluster.
+
+**Brouillons effacés après ces verdicts** : `brouillon-c15`, `brouillon-c15-cache`, `fermetures-c15-de-cote`. Gardé : `fermetures-c15-copie`, que relisent `comparer_boms.py c15` et `comparer_fermetures.py c15`.

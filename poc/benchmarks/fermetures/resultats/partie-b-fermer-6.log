@@ -1,0 +1,31 @@
+2026-11-26T16:22:59Z
+2026-11-26T16:22:59Z
+php-composer|composer|réglage 0 hôtes, complément 0|complète non, 0 manques []|non fermés dans le SBOM 1
+php-composer|composer|35 fichiers, 4382720 octets|{'git': 35}|preuves {'commit+objets recalculés': 35}|36 composants|1 refus {'aucune empreinte': 1}|[('pkg:composer/phpstan/phpstan@1.12.33?download_url=https://api.github.c', 'aucune empreinte dans le verrou')]
+php-symfony-demo|composer|réglage 0 hôtes, complément 0|complète non, 0 manques []|non fermés dans le SBOM 1
+php-symfony-demo|composer|154 fichiers, 83916800 octets|{'git': 154}|preuves {'commit+objets recalculés': 154}|155 composants|1 refus {'aucune empreinte': 1}|[('pkg:composer/phpstan/phpstan@2.3.1?download_url=https://api.github.com', 'aucune empreinte dans le verrou')]
+php-bagisto|composer|réglage 0 hôtes, complément 0|complète non, 1 manques ['git/awslabs-aws-crt-php-d71d9906c7bb63a28295447ba12e74723bd3730e.tar : 1 sous-modules non ']|non fermés dans le SBOM 0
+php-bagisto|composer|236 fichiers, 308469760 octets|{'git': 236}|preuves {'commit+objets recalculés': 236}|236 composants|0 refus {}|[]
+cpp-rippled|conan|réglage 7 hôtes, complément 95|complète non, 1 manques ['conan autoconf/2.71#51077f06 : conandata.yml illisible (ligne 4 : indentation), sources no']|non fermés dans le SBOM 9
+cpp-rippled|conan|126 fichiers, 923808755 octets|{'conan': 95, 'conan-sources': 31}|preuves {'sha256+révision et manifeste (md5)': 95, 'sha256': 31}|135 composants|9 refus {': 404': 9}|[('pkg:conan/secp256k1@0.7.1?rrev=f4d16a4d907dd057598954476ca6f88c', 'https://center2.conan.io/v2/conans/secp256k1/0.7.1/_/_/revisions/f4d16a4d907dd057598954476'), ('pkg:conan/snappy@1.1.10?rrev=968fef506ff261592ec30c574d4a7809', 'https://center2.conan.io/v2/conans/snappy/1.1.10/_/_/revisions/968fef506ff261592ec30c574d4')]
+cpp-openvino|conan|réglage 4 hôtes, complément 89|complète non, 2 manques ['conan autoconf/2.71#53be95d2 : conandata.yml illisible (ligne 4 : indentation), sources no', 'conan zlib/1.2.13#97d5730b : conandata.yml illisible (ligne 4 : indentation), sources non ']|non fermés dans le SBOM 1
+cpp-openvino|conan|116 fichiers, 395905265 octets|{'conan': 89, 'conan-sources': 27}|preuves {'sha256+révision et manifeste (md5)': 89, 'sha256': 27}|117 composants|1 refus {'hors de la liste': 1}|[('pkg:generic/gnu-config@cci.20210814?download_url=http://git.savannah.g', 'adresse hors de la liste revue : http://git.savannah.gnu.org/cgit/config.git/snapshot/conf')]
+cpp-memgraph|conan|réglage 10 hôtes, complément 236|complète non, 3 manques ['conan antlr4-cppruntime/4.13.2#cc924800 : conandata.yml illisible (ligne 4 : indentation),', 'conan autoconf/2.71#51077f06 : conandata.yml illisible (ligne 4 : indentation), sources no']|non fermés dans le SBOM 15
+cpp-memgraph|conan|318 fichiers, 2101308086 octets|{'conan': 236, 'conan-sources': 82}|preuves {'sha256+révision et manifeste (md5)': 236, 'sha256': 82}|333 composants|15 refus {': 404': 12, 'hors de la liste': 1, 'redirection hors de la liste': 1, 'source git (commit) dans conandata.yml : non prévue': 1}|[('pkg:conan/usearch@2.21.4?rrev=4a0f33f70c1d90409ead8fd562bbf19a', 'https://center2.conan.io/v2/conans/usearch/2.21.4/_/_/revisions/4a0f33f70c1d90409ead8fd562'), ('pkg:conan/rocksdb@8.1.1-memgraph?rrev=f94dcb36f7f96ad5fbe0c80fc0b70605', 'https://center2.conan.io/v2/conans/rocksdb/8.1.1-memgraph/_/_/revisions/f94dcb36f7f96ad5fb')]
+c-glib|meson|réglage 2 hôtes, complément 0|complète non, 0 manques []|non fermés dans le SBOM 3
+c-glib|meson|8 fichiers, 8009365 octets|{'meson': 6, 'git/.git.tar': 2}|preuves {'sha256': 6, 'commit+objets recalculés': 2}|11 composants|3 refus {'sans commit': 2, 'hors de la liste': 1}|[('pkg:generic/gi-docgen@2026.1?vcs_url=git%2Bhttps://gitlab.gnome.org/GN', 'dépendance git sans commit'), ('pkg:generic/gtk-doc@1.33.2?vcs_url=git%2Bhttps://gitlab.gnome.org/GNOM', 'dépendance git sans commit')]
+cpp-sfml|cmake|réglage 0 hôtes, complément 0|complète non, 0 manques []|non fermés dans le SBOM 7
+cpp-sfml|cmake|2 fichiers, 5956776 octets|{'cmake': 2}|preuves {'sha256': 2}|9 composants|7 refus {'valeur calculée': 1, 'sans commit': 6}|[('pkg:generic/%24%7BMESA3D_URL%7D?download_url=%24%7BMESA3D_URL%7D', 'valeur calculée par CMake, non évaluée'), ('pkg:generic/ogg@v1.3.6?vcs_url=git%2Bhttps://github.com/xiph/ogg.git', 'dépendance git sans commit')]
+py-poetry|poetry|réglage 0 hôtes, complément 0|complète oui, 0 manques []|non fermés dans le SBOM 0
+py-poetry|poetry|286 fichiers, 112649744 octets|{'pip': 77, 'cargo': 209}|preuves {'sha256': 286}|306 composants|0 refus {}|[]
+py-pipenv|pipfile|réglage 0 hôtes, complément 0|complète oui, 0 manques []|non fermés dans le SBOM 0
+py-pipenv|pipfile|184 fichiers, 57473503 octets|{'pip': 85, 'cargo': 99}|preuves {'sha256': 184}|193 composants|0 refus {}|[]
+java-gradle|gradle|réglage 5 hôtes, 6 dépôts Maven, complément 0|complète non, 0 manques []|non fermés dans le SBOM 28
+java-gradle|gradle|88 fichiers, 150566367 octets|{'maven': 88}|preuves {'sha256': 88}|116 composants|28 refus {'signature PGP ou empreinte faible seulement': 7, 'absent des': 20, 'fausse': 1}|[('pkg:maven/at.yawk.lz4/lz4-java@1.11.4', 'signature PGP ou empreinte faible seulement'), ('pkg:maven/com.andreapivetta.kolor/kolor@0.0.2', 'Gradle : kolor-0.0.2.jar absent des 6 dépôts du réglage')]
+java-signal|gradle|réglage 6 hôtes, 7 dépôts Maven, complément 0|complète oui, 0 manques []|non fermés dans le SBOM 0
+java-signal|gradle|1830 fichiers, 1906848096 octets|{'maven': 1830}|preuves {'sha256': 1647, 'sha256+adresse du .module': 183}|1830 composants|0 refus {}|[]
+dotnet-bitwarden|nuget|réglage 0 hôtes, complément 0|complète oui, 0 manques []|non fermés dans le SBOM 0
+dotnet-bitwarden|nuget|159 fichiers, 174257863 octets|{'nuget': 159}|preuves {'sha512+sans signature de dépôt': 159}|182 composants|0 refus {}|[]
+BILAN|{"cas": 13, "fichiers": 3542, "refus": 65}
+CODE DE SORTIE 0
+2026-11-26T16:49:46Z
