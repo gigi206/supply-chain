@@ -104,3 +104,7 @@ B1 et B2 tenues (`pipeline-go-bundle.log`, accord « J'autorise ») : `tekton/pi
 
 Les étapes `pipeline`, `provenance` et `comparaison` sont ajoutées à `pipeline-go.sh` pendant `kata.sh reseau`. Rien n'est lancé. Les extractions des journaux ont été essayées sur `s4a-builder-1-construire.log` (06 : valeurs de la 06 retrouvées) et sur les journaux d'essai de l'étape 4. E1 à E12 ne changent pas. Deux précisions : un écart à une valeur prédite est compté, n'arrête pas l'étape et donne un KO à la fin ; la comparaison vérifie aussi que les entrées de `usr/local/go` du chroot sont en 0/0 (`tar --numeric-owner`) et que `VERSION` vaut `go1.26.11`.
 
+## Additif du 2026-11-26T20:02:16Z : PipelineRun, provenance, comparaison
+
+E1 à E12 tenues, 0 écart (`pipeline-go-pipeline.log`, `-provenance.log`, `-comparaison.log` ; accord « J'autorise »). Digest publié `sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e`. E8 : 1 202 et 1 604 Mo (prédits 1 203 et 1 604), `memory.peak` 2 357 383 168 ; échantillonneur 395 Mo sur 69 relevés (relevé seulement, comme prévu). cosign trouve deux enveloppes valides sur l'image, dont une seule du PipelineRun (contrôlée).
+

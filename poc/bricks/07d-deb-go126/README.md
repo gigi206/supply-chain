@@ -405,3 +405,14 @@ Suite : mesure réseau Kata (`kata.sh reseau`, reste de la reprise après redém
 `pipeline`, `provenance` et `comparaison` sont écrites à sec dans `pipeline-go.sh` ; elles contrôlent E1 à E12 et ne sont pas lancées.
 La mesure réseau Kata (`kata.sh reseau`, dernier contrôle de la reprise après le redémarrage de l'hôte, accord « J'autorise »)
 donne les mêmes 25 constats qu'au 23/11 ; pods et politique de mesure retirés. Suite : PipelineRun (accord nommé).
+
+## Additif (note de 2026-11-26T20:02:16Z) : étape 5 faite, image de builder avec Go amont publiée
+
+Accord « J'autorise ». PipelineRun `s5-07d-builder-1` réussi en 3 min 46 s (19:57:37Z → 20:01:23Z), `construire` en Kata, les
+trois autres tâches en runc, toutes sur `sc-build` ; `prefetch` et `preparer` en parallèle. Image publiée :
+**`builds/builders/sbuild-debian13@sha256:627a3614…`, égale au digest prédit à l'étape 4** (pod d'essai indépendant). Racine et
+chroot sans Go identiques à la 06 ; chroot avec Go `6e91a3c7…` (go1.26.11, entrées en 0/0) ; `/w` 1 202 et 1 604 Mo aux deux
+mesures ponctuelles, `memory.peak` 2 357 383 168 octets. Chains a signé ; provenance vérifiée par cosign, archive Go
+(`entrees/builders/go@2dfbca42…`) dans `resolvedDependencies` avec l'amorce, l'InRelease et les quatre bundles ; autre clé refusée.
+Zéro écart sur E1 à E12. L'image en service `749d746c` est inchangée : aucune référence n'a encore changé. [Résultats](resultats/pipeline-go-predictions.md).
+Suite : étape 6 (packaging, `construire-deb` et pipelines re-signées sur `627a3614`, build, porte).

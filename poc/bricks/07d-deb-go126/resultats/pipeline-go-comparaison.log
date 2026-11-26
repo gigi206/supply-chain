@@ -1,0 +1,11 @@
+# pipeline-go.sh comparaison, 2026-11-26T20:01:53Z, 96a45bc8, journal pipeline-go-comparaison.log
+OK   digest du manifeste relu : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   E5 configuration (digest) : sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac
+OK   configuration (contenu) : {"architecture":"amd64","os":"linux","env":["PATH=/usr/sbin:/usr/bin:/sbin:/bin","HOME=/w/home"]}
+OK   diff_ids égaux aux digests des couches : ["sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242","sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66"]
+OK   couches du manifeste : sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66
+OK   couche du chroot : sha256 de l'archive : sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66
+OK   E4 chroot intérieur (journal de construire, essai) : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+OK   E4 Go du chroot (VERSION) : go1.26.11
+OK   E4 Go du chroot : propriétaires des entrées de usr/local/go : 0/0
+écarts : 0
