@@ -536,3 +536,11 @@ Accords « J'autorise » : `construire-deb` 07d signée (21:16:07Z) et poussée,
 Accords « J'autorise » : pipeline signée (21:19:52Z) et poussée, `tekton/pipelines/sample-app-deb@sha256:517161f1…` (`:07d`),
 égale au digest prédit. Déclencheurs inchangés (`ed471138`). Suite, à sec : rejeu de `preparer-deb` sur l'hôte sur les artefacts
 publiés, effet d'un deb neuf sur alertes et KPI, PipelineRuns (dry-run), puis accord nommé des PipelineRuns.
+
+## Additif (note de 2026-11-26T21:24:38Z) : construction préparée, PipelineRuns à l'accord
+
+Sections de `preparer-deb` rejouées sur l'hôte sur les artefacts publiés : fichiers et sha256 égaux aux entrées du pod d'essai
+(un écart consigné : deux dossiers vides dans les entrées de l'essai, sans effet sur `construire-deb`). Étapes `admission` (tenue),
+`pipeline`, `comparaison` et `provenance` écrites ; prédiction : deux PipelineRuns publient `734e2abd…` (deb `7d39e428`). Effets
+prédits : aucune alerte nouvelle, épingles non relevées dans les KPI jusqu'au relevé reposé, porte non jouée.
+[Prédictions](resultats/construction-go-predictions.md).

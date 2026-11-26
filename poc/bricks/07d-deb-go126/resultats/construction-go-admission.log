@@ -1,0 +1,9 @@
+# construction-go.sh admission, 2026-11-26T21:24:23Z, c8150335, journal construction-go-admission.log
+OK   A1 fermeture publiée = constante : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   A1 bundles publiés : construire-deb, pipeline : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+OK   A1 construire-deb 07d dans la liste revue
+OK   A2 TriggerTemplate des déclencheurs (inchangé) : sha256:ed471138e467430295079b4cbbafbc9213626d0c4804f34c6e329763122ccda6
+OK   A3 s6-07d-deb-1 absent : 
+OK   A3 s6-07d-deb-2 absent : 
+OK   A4 dry-run serveur du PipelineRun : pipelinerun.tekton.dev/s6-07d-deb-1
+OK   A4 s6-07d-deb-1 absent après : 

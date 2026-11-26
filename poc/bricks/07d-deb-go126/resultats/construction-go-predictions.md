@@ -121,3 +121,8 @@ l'essai, 0 dans les vraies entrées).
 - KPI : l'exportateur ajoute un sujet `builds/sample-app-deb` au digest `734e2abd` ; `kpi_pins_non_releves` y vaut plus de 0
   jusqu'au relevé reposé sur sc-stockage (accord) ; `kpi_signatures_refusees` reste 0.
 - Rien n'est jugé par la porte : la ConfigMap `porte` n'a pas `fc29f221`, et VSA et scan manquent (étapes 7 et 9).
+
+## Additif du 2026-11-26T21:24:38Z : admission
+
+A1 à A4 tenues (`construction-go-admission.log`) : bundles publiés relus, `fc29f221` dans la liste revue, TriggerTemplate sur
+`ed471138`, dry-run serveur du PipelineRun accepté, rien créé. Suite : deux PipelineRuns, sur accord nommé.

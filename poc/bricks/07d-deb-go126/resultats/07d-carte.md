@@ -64,3 +64,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 21:18:40 (26/11) | 21:19:19Z | étape 6 : bundle de construire-deb dans Zot (accord « J'autorise »), liste revue modifiée à la main, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 21:19:47 (26/11) | 21:20:04Z | étape 6 : signature de la pipeline sample-app-deb 07d (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 21:20:30 (26/11) | 21:20:50Z | étape 6 : bundle de la pipeline sample-app-deb dans Zot (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
+| 21:20:50 (26/11) | 21:24:38Z | étape 6 : étape preparer (deux passages, un écart consigné), lecture des alertes et des KPI, étapes admission à provenance écrites, prédictions, admission tenue, notes (début = fin de la tranche précédente) |
