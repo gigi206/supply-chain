@@ -1,0 +1,9 @@
+# pipeline-go.sh reseau, 2026-11-26T18:55:51Z, a845952f, journal pipeline-go-reseau.log
+OK   preparer-builder : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   preparer-builder : NetworkPolicy qui le sélectionnent : 
+OK   construire-builder : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   construire-builder : NetworkPolicy qui le sélectionnent : builder-sans-sortie
+OK   Tekton : coschedule (affinity assistant par workspace) : workspaces
+OK   VerificationPolicy qui couvrent tekton/pipelines/builder-sbuild : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/preparer-builder : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/construire-builder : taches-plateforme/enforce

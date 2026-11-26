@@ -38,3 +38,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 17:06:45 (26/11) | 17:07:02Z | étape 4 : bundles dans Zot (accord « Pousse ») |
 | 17:07:02 (26/11) | 17:09:51Z | étape 4 : liste revue écrite (avis du conseiller), docs/03, README (début = fin de la tranche précédente ; 17:07:20 écrit d abord à la main, corrigé) |
 | 17:43:50 (26/11) | 17:43:50Z | étape 4 : décision « Garde les deux » consignée (attente du propriétaire de 17:09:51 à la reprise non comptée ; heure de reprise non relevée) |
+| 18:51:34 (26/11) | 18:56:24Z | étape 5 à sec : conseiller, pipeline-go.sh, prédictions, prealables (2 passages), reseau, consignation (début relevé par date -u à la reprise ; lecture de s4a.sh d avant le redémarrage de l hôte sans heure relevée, non comptée ; reprise de l hôte de 18:43:40 à 18:49:07 comptée à la 08, pas ici) |

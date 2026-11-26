@@ -369,3 +369,13 @@ Décision du propriétaire « Garde les deux », verbatim, sur la question « Po
 on la garde jusqu'à l'étape 6 ? ». `746c2e11` (06) et `ee7e49ac` (07d) restent listées toutes deux jusqu'à l'étape 6, et la
 question revient à la clôture de la 07d. Étape 4 de la carte faite. Suite : étape 5 (pipeline `builder-sbuild` 07d signée,
 passage, manifeste prédit `627a3614…`).
+
+## Additif (note de 2026-11-26T18:56:24Z) : étape 5 préparée à sec
+
+[`pipeline-go.sh`](pipeline-go.sh) rend la pipeline `builder-sbuild` 07d avec les quatre tâches de la liste revue
+(`prefetch-deb@4dac0609`, `preparer-builder@b4635986`, `construire-builder@ee7e49ac`, `publier-image@d21931f3`), la référence
+de l'archive Go et son sha256. Témoin de la 06 : même rendu que `s4a.sh` octet pour octet, bundle `5b9ca419` reproduit dans un Zot
+jetable. Par rapport à la 06 : 31 lignes ajoutées, 2 modifiées (`runAfter` et bundle de `construire-builder`). `prealables`
+(second passage, après correction du script) et `reseau` (lecture seule) sont tenus ; rien n'est signé ni poussé. Prédictions du
+PipelineRun écrites d'avance, dont le manifeste `627a3614…` ; un seul passage prévu. [Résultats](resultats/pipeline-go-predictions.md).
+Suite : signature de la pipeline, puis bundle, puis PipelineRun, chacun sur accord nommé.

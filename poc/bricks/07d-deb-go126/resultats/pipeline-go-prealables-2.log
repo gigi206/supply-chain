@@ -1,0 +1,54 @@
+# pipeline-go.sh prealables, 2026-11-26T18:55:43Z, a845952f, journal pipeline-go-prealables-2.log
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+OK   dans la liste revue : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   dans la liste revue : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   dans la liste revue : tekton/tasks/construire-builder@sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+OK   dans la liste revue : tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   dans la liste revue : tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   construire-builder 07d : bundle poussé à l'étape 4 : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   preparer-builder : bundle poussé à l'étape 4 : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   paquets de la liste, de l'amorce : 199 20
+OK   liste et amorce égales au cache de s4a : égales
+OK   builder-sbuild-06.yaml : variables @…@ restantes hors commentaires : 0
+OK   06 : rendu identique, octet pour octet, au rendu de s4a.sh (cache) : identique
+OK   06 : description vide ajoutée par tkn (signature, rendu) : 2 0
+OK   06 : contenu signé = gabarit de la 06 rendu (comparaison sémantique) : égal
+OK   06 : la copie altérée diffère : oui
+OK   06 : négatif, copie altérée (sde) : refusée
+OK   06 : pipeline.ref du cache de s4a : sha256:5b9ca419d228eb67810528205313d448b6a71e23441a0284feb31fdff0e2e39e
+OK   06 : bundle de la pipeline signée du cache, poussé dans le Zot jetable : sha256:5b9ca419d228eb67810528205313d448b6a71e23441a0284feb31fdff0e2e39e
+OK   06 : signature vérifiée par la clé publique : acceptée
+OK   builder-sbuild.yaml : variables @…@ restantes hors commentaires : 0
+OK   07d : YAML lisible : Pipeline builder-sbuild
+07d contre 06 rendus : 31 lignes ajoutées, 2 retirées, en 6 blocs
+     bloc 10a11,16
+     bloc 242a249,266
+     bloc 244c268
+     bloc 249c273
+     bloc 465a490,491
+     bloc 469a496,498
+OK   lignes de la 06 retirées ou modifiées : <     runAfter: [prefetch]|<         value: sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+OK   lignes qui les remplacent : >     runAfter: [prefetch, preparer]|>         value: sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   tâches de la pipeline (par nom) : prefetch preparer construire publier
+OK   runAfter de construire : prefetch preparer
+OK   prefetch : bundle, nom, genre : bundles sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5 prefetch-deb task
+OK   prefetch : paramètres passés = paramètres déclarés par prefetch-deb signée : inrelease instantane liste
+OK   prefetch : workspaces passés = workspaces déclarés par prefetch-deb signée : sortie
+OK   preparer : bundle, nom, genre : bundles sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347 preparer-builder task
+OK   preparer : paramètres passés = paramètres déclarés par preparer-builder signée : go-archive go-sha256
+OK   preparer : workspaces passés = workspaces déclarés par preparer-builder signée : sortie
+OK   construire : bundle, nom, genre : bundles sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed construire-builder task
+OK   construire : paramètres passés = paramètres déclarés par construire-builder signée : amorce go-sha256 inclure inrelease instantane liste sde
+OK   construire : workspaces passés = workspaces déclarés par construire-builder signée : entrees go sortie
+OK   publier : bundle, nom, genre : bundles sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b publier-image task
+OK   publier : paramètres passés = paramètres déclarés par publier-image signée : digest image
+OK   publier : workspaces passés = workspaces déclarés par publier-image signée : sortie
+OK   go-sha256 de preparer et de construire (chaînes) : !!str=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec !!str=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   go-archive de preparer : sc-stockage.poc.test:5000/entrees/builders/go@sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   workspaces de construire (sous-chemins du PVC) : entrees=sortie/miroir go=sortie/go sortie=sortie/image
+OK   workspace de preparer (racine du PVC) : sortie=sortie/
+OK   prefetch : liste rendue identique à la liste : identique
+OK   construire : liste rendue identique à la liste : identique
+PVC : miroir + archive Go + image.tar ≈ 1184877276 octets sur 2147483648 (55 %)
+OK   place sur le PVC
+pipeline 07d rendue : sha256 06d9c2929643d153ec84cbec99c7a52c599aa3571b3c6ec08404679b68e9a443, 59583 octets
