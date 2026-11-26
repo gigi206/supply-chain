@@ -19,3 +19,16 @@ Objection du propriétaire, le 26/11/2026, sur B6 : « stdenv et gccgo sont pris
 | L2 | Contenu de `go-1.26.10` : NarHash du store vierge (tout depuis hex0) face à celui de B6 (stdenv et gccgo de cache.nixos.org). Même dérivation, donc même chemin de sortie | **Identique.** Go annonce des toolchains reproductibles indépendamment de l'amorce ; cette affirmation n'a pas été relue dans une source |
 | L3 | NarHash de `gccgo-15.3.0` : store vierge face au store de l'hôte (cache.nixos.org) | Pas de prédiction ferme : gcc n'est pas réputé reproductible bit à bit dans nixpkgs |
 | L4 | Durée (horloge) et taille du store vierge à la fin | Pas de prédiction chiffrée |
+
+## Additif avant le second passage : sources instables
+
+Le premier passage (17:49:44Z) a échoué en 30 s, sur une **source** et non sur une construction. L'archive tinycc `https://repo.or.cz/tinycc.git/snapshot/cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz` est générée à la demande par la forge et ne correspond plus à l'empreinte inscrite dans nixpkgs : attendu `sha256-MRuqq3TKcfIahtUWdhAcYhqDiGPkAjS8UTMsDE+/jGU=`, reçu `sha256-jLHDxBbO47Mg2N06aU2Ba5hlpC4c4lT7zJvkDTXd9UA=`. Hydra ne le voit pas, car il sert cette source depuis son cache.
+
+**Second passage, en deux temps, avant toute construction :**
+1. **S1** : télécharger toutes les sources (FOD) de la fermeture de `./b5#go` dans le store vierge, sans substitut ni miroir, avec `--keep-going`, et compter celles qui échouent.
+2. **S2** : retenter les seules sources en échec avec `hashed-mirrors = http://tarballs.nixos.org/`. C'est le miroir de nixpkgs indexé par empreinte : il ne sert que des sources, et Nix vérifie chaque fichier contre l'empreinte du verrou de nixpkgs. Ce n'est pas un substitut de construction.
+
+| N° | Prédiction |
+|---|---|
+| S1 | Entre 1 et 5 sources en échec, toutes des archives générées à la demande par une forge (`snapshot`, `archive`) |
+| S2 | Toutes récupérées par le miroir indexé par empreinte |
