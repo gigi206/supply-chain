@@ -1,0 +1,9 @@
+2026-11-26T11:22:19Z|empreinte début|3096d9215e69de10
+2026-11-26T11:22:19Z|début|partie_b_fermer.py java-|partie-b-fermer-4.log
+2026-11-26T11:25:19Z|fin|CODE DE SORTIE 0|BILAN|{"cas": 2, "fichiers": 1735, "refus": 211}
+2026-11-26T11:25:19Z|face à l'essai à sec|4 égaux sur 4
+2026-11-26T11:25:19Z|début|sbom_complet.py |sbom-complet-2.log
+2026-11-26T11:25:26Z|fin|CODE DE SORTIE 0|BILAN|{"fermetures": 66, "refus": 1293, "fermetures KO": 0, "complètes": 46}
+2026-11-26T11:25:26Z|début|valider.py /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/java-gradle/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/partie-b-fermer/java-signal/bom.json|valider-formes-2.log
+2026-11-26T11:25:28Z|fin|CODE DE SORTIE 0|BILAN|2 SBOM, 1946 composants, 0 non conformes, 2 relus en entier par Syft
+2026-11-26T11:25:28Z|empreinte fin|3096d9215e69de10

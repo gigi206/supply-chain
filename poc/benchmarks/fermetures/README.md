@@ -681,3 +681,19 @@ Code gelé `3096d921` (commit `a82d3421`), empreinte identique au début, à la 
 | D8 | **Tenue** : mutations 168 refus sur 168 ; commandes lancées par l'outil : `python3`, `git`, `git-remote-https` ; corpus sous strace : `python3` seul, 0 connexion | [mutations-9](resultats/mutations-9.log), [execs-5](resultats/execs-5.log), [execs-corpus-4](resultats/execs-corpus-4.log) |
 
 **Constat** : la raison du refus de `libuuid` (memgraph) cite l'adresse du miroir SourceForge tiré au hasard, avec ses paramètres de session (`e=`, `st=`) : le `fermeture.json` de memgraph ne se reproduira donc pas à l'octet d'un passage à l'autre, alors que ses fichiers fermés, eux, sont stables.
+
+## Gradle, dépôts relevés dans les scripts : résultats du passage (26/11/2026, 11:22 à 11:25 UTC)
+
+Lancé après la fin du repassage 3 (le script le vérifie), code gelé `3096d921`, empreinte identique avant et après ([suivi](resultats/gradle-1.log)). Verdicts rendus le 26/11 à 11:26:21 UTC.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| G1 | **Tenue** : `gradle/gradle`, réglage 5 hôtes et 6 dépôts ; 88 fichiers (150 566 367 octets), tous par sha256 ; 116 composants dont 28 non fermés ; 28 refus (7 sans empreinte forte, 20 absents des 6 dépôts, `semver` 1.1.1 à l'empreinte fausse) ; « complète : non » | [partie-b-fermer-4](resultats/partie-b-fermer-4.log) |
+| G2 | **Tenue** : `Signal-Android`, réglage 6 hôtes et 7 dépôts ; 1647 fichiers (1 825 494 425 octets), tous par sha256 ; 1830 composants dont 183 non fermés, les 183 noms de fichier tirés du module Gradle ; « complète : non » | [partie-b-fermer-4](resultats/partie-b-fermer-4.log) |
+| G3 | **Tenue** : `fermeture.json` et `bom.json` des deux projets égaux à l'octet à ceux de l'essai à sec (4 sur 4), donc mêmes refus, mêmes dépôts servants | [gradle-face-essai-1](resultats/gradle-face-essai-1.log) |
+| G4 | **Tenue** : `sbom_complet` 66 fermetures, 0 KO (1293 refus portés au lieu de 3028 : 1735 entrées Gradle de moins) ; `valider` : 2 SBOM, 1946 composants, 0 non conforme | [sbom-complet-2](resultats/sbom-complet-2.log), [valider-formes-2](resultats/valider-formes-2.log) |
+| G5 | **Tenue** : BILAN 2 cas, 1735 fichiers, 211 refus ; empreinte `3096d921` avant et après ; les 11 autres cas de la partie B non repassés | [gradle-1](resultats/gradle-1.log) |
+
+**Bilan** : des 1946 entrées des deux verrous Gradle, 1735 sont fermées (0 avant), chacune contre son sha256, depuis les seuls dépôts que déclarent les scripts du projet. Restent refusées, chacune avec sa raison dans le SBOM : 183 entrées de Signal dont le verrou donne le nom de fichier du module Gradle et non celui du dépôt (l'adresse est dans le `.module`, vérifié, mais l'outil ne le lit pas) ; 20 fichiers de `gradle/gradle` hors des dépôts Maven déclarés ; 7 entrées sans empreinte forte ; 1 fichier dont le seul contenu servi n'est pas celui du verrou.
+
+**Défaut d'affichage du banc** (sans effet sur les chiffres) : `raison()` de `partie_b_fermer.py` ne ramène pas « absent des N dépôts » à une famille : le journal compte ces refus fichier par fichier.
