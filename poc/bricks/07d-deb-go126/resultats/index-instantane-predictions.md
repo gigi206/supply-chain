@@ -1,0 +1,32 @@
+# Étape 1 de la 07d : index Debian à `20261126T000000Z`, prédictions (2026-11-26T13:49:44Z)
+
+Écrites avant tout lancement. Le passage attend l'accord de téléchargement du propriétaire.
+
+## Méthode
+
+[index-instantane.sh](../index-instantane.sh), sur l'hôte seul, un passage. Téléchargements (aucun `.deb`) :
+- `archive-key-12`, `archive-key-13`, `release-13` depuis `https://ftp-master.debian.org/keys/`, comme S1 de la 06 ;
+- à `https://snapshot.debian.org/archive/debian/20261126T000000Z/` : `dists/trixie/InRelease`,
+  `dists/trixie/main/binary-amd64/Packages.xz`, `dists/trixie-backports/InRelease`,
+  `dists/trixie-backports/main/binary-amd64/Packages.xz`.
+Tailles inconnues avant lecture. Intégrité : empreintes des clés comparées à `CLES` de s1.sh, signatures par `gpgv`,
+puis sha256 des `Packages.xz` lu dans l'InRelease vérifié. Rangés sous `~/.cache/supply-chain-poc/07d/`.
+
+## Prédictions
+
+| N° | Mesure | Prédiction |
+|---|---|---|
+| I1 | empreintes des trois clés | égales à `CLES` de s1.sh |
+| I2 | InRelease de trixie | signé, tous les signataires parmi `CLES` (S1 en trouvait trois) |
+| I3 | InRelease de trixie-backports | signé, tous les signataires parmi `CLES`. Hypothèse non tranchée : clés d'archive seules, sans la clé de release |
+| I4 | les deux `Packages.xz` | sha256 égal à celui de leur InRelease |
+| I5 | `golang-1.26-go` et `golang-1.26-src` | 1.26.11-1~bpo13+1 présents, sous `pool/main/g/golang-1.26/` (lu par la 07c le 24/11 ; une version plus récente peut les avoir remplacés) |
+| I6 | `golang-go` / `golang-defaults` dans backports, `Depends` de `golang-1.26-go` | non tranché, relevé seulement |
+| I7 | verrou en service (162 lignes) face aux index de trixie à cet instantané | non tranché : des paquets de trixie ont pu être mis à jour depuis le 05/11 |
+
+## Critère
+
+- I1 à I4 non tenues : rien n'est utilisé, l'étape s'arrête, aucune relance sans nouvel accord.
+- I5 non tenue : la version disponible est relevée, la carte est revue avant toute suite.
+- I7 : 162 lignes à l'identique → voie (ii), tâche `prefetch-deb` intacte. Sinon, la liste des lignes changées est
+  archivée et le choix entre (i) et (iii) est posé au propriétaire.

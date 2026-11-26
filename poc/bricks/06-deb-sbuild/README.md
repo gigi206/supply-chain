@@ -2147,3 +2147,8 @@ Question posée : « Je clos la 06 maintenant, avec la réserve du rejeu de zér
   - S6a `porte` : VSA et scan `ok`, Job `1/`.
   - **Bloc 06 rejoué en entier** ([résultat](resultats/reprise-06-rejeu-23-11-predictions.md)).
 - 2026-11-23T23:40:07Z : **bloc 06 rejoué de nouveau** dans la reprise du rejeu `un-trait-1` ([résultat](../08-trust-plane/resultats/rejeu-un-trait-1-predictions.md)) : `replacer` après l'effacement de `$W` par le démontage de 20:35, image de build `749d746c…`, fermetures `bb7599a2…` et `50dc73f7…`, artefact `60f25f5c…`, `s4d3.sh porte` 12 OK, VSA du deb `97b4100d…` inchangée, S6a `porte` tenue.
+
+## Additif (note de 2026-11-26T13:49:44Z) : deb en Go 1.26, chantier à part
+
+Le passage du deb à Go 1.26.11 de trixie-backports (choix du propriétaire « Deb en Go 1.26 », verbatim, sur la question « Quel chantier ensuite ? ») est mené dans la [brique 07d](../07d-deb-go126/README.md).
+La 06 reste close ; rien de ce README n'est réécrit.
