@@ -154,3 +154,20 @@ Relevé de santé : [résultat](resultats/sante-go-amont-predictions.md). Ce qui
 Comparaison (ordre de grandeur, **non mesuré en heures**) : backports = 2 lignes de verrou, le chemin du `go` dans `rules`,
 l'instantané des pipelines ; Go amont = l'une des voies (a) à (c), plus l'axe 1 et l'étape `stdlib` de la 13a et le rejeu.
 L'estimation de 16 h vaut pour backports ; Go amont la dépasserait, sans chiffre fiable avant une carte de la voie choisie.
+
+## Additif (note de 2026-11-26T14:38:39Z) : chiffrage d'une voie de Go amont, et ce qui départage
+
+- **Voie chiffrée : (a), Go amont dans la racine de sbuild.** Précédents archivés : S4a de la 06 (carte à 22:37:29Z, troisième
+  passage tenu à 23:32:33Z le 10/11, environ 1 h, sans compter provenance et comparaison faites ensuite) ; étape 3 de la 07c
+  (image de build de la voie D prédite puis poussée en quelques minutes le 24/11, sur un script existant). S'y ajoutent ici :
+  entrée vérifiée de l'archive de Go dans la pipeline des builders, `construire-builder` modifiée et re-signée, liste revue
+  de la porte, `rules` sans `Static-Built-Using` Debian, étape `stdlib` et axe 1 de la 13a, lignes de `verifier_deb.py` et de
+  `rebuild_deb.sh`. **Proposition : 6 à 12 h de plus que backports, soit 22 à 28 h pour la brique** (seuil actuel 32 h).
+- **Crédit oublié** : sans backports, l'instantané `20261105T000000Z` ne change pas ; les 13 fichiers qui le citent restent tels
+  quels. Le verrou perd seulement ses 4 lignes Go.
+- **Ce qui départage** (lecture, pas mesure) : la traçabilité du compilateur dans les métadonnées Debian du deb
+  (`.buildinfo`, `Static-Built-Using`, DEP-5 de la stdlib), retenue par le propriétaire pour la 13a. Backports la garde ; Go
+  amont la remplace par le digest de l'image de builder dans la provenance de Chains. Côté intégrité, les deux `.deb` de
+  backports passent par les mêmes clés d'archive que les 158 autres paquets ; côté suivi, backports suit Go amont en 2 à
+  10 jours. Go amont : reproductibilité de l'archive lue (gorebuild), Scorecard 6,2, aucun verdict au doc 04.
+- Les deux voies quittent Go 1.26 à la sortie de Go 1.28 : un passage à 1.27 sera à décider dans les deux cas.

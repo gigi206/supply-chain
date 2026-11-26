@@ -11,3 +11,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 14:05:00 (26/11) | 14:06:51Z | relevé de santé de golang-1.26 (backports) |
 | 14:06:51 (26/11) | 14:10:58Z | retouche du relevé, contrôles hors ligne, historique de golang-1.26 |
 | 14:32:59 (26/11) | 14:35:34Z | relevé Go amont et golang-1.24, chiffrage par lecture |
+| 14:35:34 (26/11) | 14:38:39Z | lectures hors ligne (gorebuild, releases, backports), chiffrage de la voie (a) |

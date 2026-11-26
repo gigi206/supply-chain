@@ -44,3 +44,23 @@ Passage unique : [journal](sante-go-amont.log), 14:34:09Z, dépôt `21e60ff6`, 0
 Lecture : le Go de trixie, celui du deb en service, ne reçoit pas de correctif (C1). Backports suit Go 1.26 en 2 à 10
 jours avec 2 signataires sur 6 mois. Go amont publie lui-même, avec une politique de sécurité, une reproductibilité
 vérifiée par un outil public (U6, verdict non lu) et un Scorecard de 6,2.
+
+## Additif après relecture du conseiller (note de 2026-11-26T14:38:39Z) : lectures hors ligne des fichiers en cache
+
+Aucune nouvelle requête : `rapport.html`, `release.html` et l'index de backports du 26/11, gardés sous
+`~/.cache/supply-chain-poc/07d/`.
+
+- **U6, verdict lu** : le rapport de gorebuild marque `go1.26.11.linux-amd64.tar.gz` « ✅ », avec « PASS: rebuilt with
+  GOOS=linux GOARCH=amd64 » et l'empreinte `9849f4e04ee35303` (celle de go.dev et de la 07c) ; aucune croix « ❌ » dans le
+  rapport. La reproductibilité de cette archive est donc **lue**, par l'outil public de l'équipe Go (pas refaite ici).
+  Côté Debian, la reproductibilité du paquet de backports **n'est pas lue**.
+- **U1 refait** (expression essayée sur le fichier) : 12 versions de Go 1.26 entre le 10/02 et le 10/11/2026 ; 28 versions
+  mineures publiées en 2026 toutes branches confondues, dont 22 annoncées avec des correctifs de sécurité. Politique lue :
+  chaque version majeure est supportée jusqu'à la publication de la deuxième version majeure suivante. Go 1.27.0 est
+  sortie le 19/08/2026 : **Go 1.26 sortira du support à la sortie de Go 1.28** (date non lue). Cela vaut pour backports
+  comme pour Go amont. Backports porte déjà `golang-1.27-go` **1.27.4-1~bpo13+1** (Go 1.27.4 publiée le 10/11/2026).
+  Le périmètre de la 07d (Go 1.26) ne change pas sans décision.
+- **C1 reformulé** : le changelog lu est celui de 1.24.12-1 (experimental) ; « 1 signataire sur 12 mois » ne décrit pas
+  trixie. Ce qui est établi : 1.24.4-1 est toujours la version de trixie après la 13.8 (index du 26/11 : les 4 lignes Go du
+  verrou y sont identiques). L'archive de sécurité de Debian n'est pas lue ; « 83 » est un compte de mentions de
+  « no-dsa » sur la page du tracker, pas un compte de CVE.
