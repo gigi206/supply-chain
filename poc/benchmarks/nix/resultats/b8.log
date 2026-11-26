@@ -1,0 +1,18 @@
+début : 2026-11-26T21:23:04Z
+nix (Nix) 2.34.9
+clé publique approuvée : poc-nix-cache-1:Ugua0sDY5zDucxyySn78Z9x2vi5zXPqM8KXqWdW1KBA=
+/dev/nvme0n1p6     573G    517G   51G  92% /home
+N1 copie : 7 s
+N1 narinfo : 2382 ; chemins du store de B7 : 2382
+N1 narinfo signés poc-nix-cache-1 : 2382
+N1 taille du cache : 2,3G
+N2 vérification du cache (contenu et signatures) : OK, 0 erreur
+N5 --dry-run, seule clé cache.nixos.org (sans vérification de signature) : these 9 paths will be fetched (71.0 MiB download, 257.4 MiB unpacked):
+N5 témoin : REFUSÉ ; substituts ignorés faute de signature approuvée : 844
+N3 (seule clé : poc-nix-cache-1) : these 9 paths will be fetched (71.0 MiB download, 257.4 MiB unpacked):
+N4 obtenu en 2 s : /nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10
+N4 constructions locales : 0 ; copies depuis le cache : 9
+N4 signature : /nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10	poc-nix-cache-1:V6dI1Y/Vu2St4lPTt1u/MPKTZnnqbrjut9uJGG4s3VJoTygbfk9fMnAvR3Vmeel5dVWmGJT5xs7AaB5FySKgAQ==
+N4 NarHash : sha256-1ZTqqPzXOyZtAveF3wfO1qxCvfWcvwRuvo0DUBzpMyY=
+N4 chemins dans le second store : 1202, dont hors .drv : 194 (sources des dérivations ajoutées à l'évaluation, et les 9 copies)
+fin : 2026-11-26T21:23:37Z
