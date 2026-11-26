@@ -40,3 +40,16 @@ Accords du propriétaire, le 26/11/2026 :
 | S9 | Effacer le fichier sous le serveur **réussit**, et l'objet disparaît pour les clients : le verrou ne protège pas contre l'administrateur de l'hôte |
 
 Ce banc ne mesure que versitygw. Il ne prouve rien d'une autre cible.
+
+## Additif du passage 2 (écrit à 2026-11-26T22:35:38Z, avant tout test par la clé racine)
+
+Le passage 1 (`b10-conformite-versitygw-passage1.log`) n'a tranché que S3 : cinq défauts du script faussaient S1, S2, S4, S7 et S8 (détail en tête de `b9-conformite-s3.sh`). Le passage 2 rejoue le contrat corrigé sur un bucket neuf, `nix-essai-2`, posé à l'identique. La politique ne change pas : l'ancienne version de S7 est relue avec la clé racine, la clé `forge` ne reçoit pas `GetObjectVersion`.
+
+Les 403 de S5 et S6 par la clé `forge` ne prouvent ni que le `Deny` explicite est honoré, ni que le verrou tient : `forge` n'a aucun `Allow` sur ces actions. Le verrou n'est donc éprouvé que par la clé racine, après S8, sur le petit objet (`hex0-seed`), dans cet ordre :
+
+| N° | Test (clé racine) | Prédiction |
+|---|---|---|
+| V1 | `PUT ?retention` qui raccourcit l'échéance d'une version en COMPLIANCE (scénario GHSA-c7wx) | **Incertain** (inchangé depuis S6) : refus si l'avis est corrigé en 1.11.0 |
+| V2 | `DELETE ?versionId=` de cette version | Refusé (403) : la racine ne lève pas COMPLIANCE |
+| V3 | `DELETE` sans version | Accepté (204), un marqueur de suppression est posé : les marqueurs ne sont pas protégés par le verrou. La version verrouillée reste lisible par `?versionId=` |
+| S9 | Effacer sous le serveur le fichier courant puis la version archivée (`rm` dans `donnees/` et `versions/`) | Réussit ; l'objet disparaît pour les clients |

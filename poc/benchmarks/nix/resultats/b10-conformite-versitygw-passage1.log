@@ -1,0 +1,19 @@
+début : 2026-11-26T22:31:24Z ; cible : 127.0.0.1:7070 ; bucket : nix-essai ; style : path
+S1 GET ?object-lock : HTTP 403 ; 
+S2 GET ?versioning : HTTP 403 ; 
+copying 2 paths...
+copying path '/nix/store/bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed' to 'file:///home/gigi/.cache/supply-chain-poc/s3-conformite/mini'...
+copying path '/nix/store/yq0jp3zg48krjmiway1qxpny39vni8m7-linux-6.18.7.tar.xz' to 'file:///home/gigi/.cache/supply-chain-poc/s3-conformite/mini'...
+S3 nix copy (clé d'écriture) : RÉUSSI
+S4 bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo : HTTP 200 ; x-amz-version-id: 01M8CZR96RJDVAX0T05F79B2RQ x-amz-object-lock-retain-until-date: 2026-11-27T22:31:24.632Z x-amz-object-lock-mode: COMPLIANCE 
+S4 nar/09jbcxp47lkfvdz6jcpsxbbbalfgk64izxq7l5b5bbilzfj6bay6.nar.zst : HTTP 404 ; 
+S4 nar/0zjj4dndjbby474jv3zdwx3kpzjnykp3s3zahlaqs27miyhav0zh.nar.zst : HTTP 404 ; 
+S4 yq0jp3zg48krjmiway1qxpny39vni8m7.narinfo : HTTP 200 ; x-amz-version-id: 01M8CZT4YJRHS5YSGFV3BKQHBW x-amz-object-lock-mode: COMPLIANCE x-amz-object-lock-retain-until-date: 2026-11-27T22:32:25.810Z 
+S5 DELETE avec versionId : HTTP 403 (attendu 403)
+S5 DELETE sans version : HTTP 403 (attendu 403 ; 204 = marqueur posé, échec de l'IAM)
+S6 PUT ?retention raccourcie : HTTP 403 (attendu 403 ou 400)
+S7 PUT réécriture : HTTP 200
+S7 ancienne version : DIFFÉRENTE ou absente
+S8 substitution depuis le S3 : RÉUSSIE
+S8 nix store verify : OK
+fin : 2026-11-26T22:32:26Z
