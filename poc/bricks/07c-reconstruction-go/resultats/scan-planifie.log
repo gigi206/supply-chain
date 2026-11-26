@@ -1,0 +1,32 @@
+# relevé des Jobs planifiés du scan de sample-app, 2026-11-26T13:40:44Z, 9dda3cfc
+CronJob : schedule 30 9 * * *, suspend false, succès gardés 3, échecs gardés 3, lastScheduleTime 2026-11-26T09:30:00Z, lastSuccessfulTime 2026-11-26T09:32:17Z
+Jobs de l'espace scan :
+  scan-sample-app-07c-vex-141026 | propriétaire CronJob controller=true | lancement manual | début 2026-11-24T14:10:26Z | fin 2026-11-24T14:12:37Z | réussi 1 | IMAGE f5e6bcb0,f5e6bcb0,f5e6bcb0
+  scan-sample-app-29926650 | propriétaire CronJob controller=true | lancement planifié | début 2026-11-25T09:30:00Z | fin 2026-11-25T09:32:16Z | réussi 1 | IMAGE f5e6bcb0,f5e6bcb0,f5e6bcb0
+  scan-sample-app-29928090 | propriétaire CronJob controller=true | lancement planifié | début 2026-11-26T09:30:00Z | fin 2026-11-26T09:32:17Z | réussi 1 | IMAGE f5e6bcb0,f5e6bcb0,f5e6bcb0
+  scan-sample-app-deb-29926755 | propriétaire aucun | lancement planifié | début 2026-11-25T11:15:00Z | fin 2026-11-25T11:19:04Z | réussi 1 | IMAGE 60f25f5c,60f25f5c,60f25f5c
+  scan-sample-app-deb-29928195 | propriétaire aucun | lancement planifié | début 2026-11-26T11:15:00Z | fin 2026-11-26T11:17:21Z | réussi 1 | IMAGE 60f25f5c,60f25f5c,60f25f5c
+  scan-sample-app-deb-vex-134037 | propriétaire aucun | lancement manual | début 2026-11-24T13:40:37Z | fin 2026-11-24T13:42:48Z | réussi 1 | IMAGE 60f25f5c,60f25f5c,60f25f5c
+## passage 2026-11-25T09:30:00Z : Job attendu scan-sample-app-29926650
+OK   scan-sample-app-29926650 présent : present
+OK   scan-sample-app-29926650 créé par le CronJob (controller) : 1
+OK   scan-sample-app-29926650 non manuel : planifié
+OK   scan-sample-app-29926650 réussi : 1
+OK   scan-sample-app-29926650 cible : f5e6bcb0,f5e6bcb0,f5e6bcb0
+  début 2026-11-25T09:30:00Z, fin 2026-11-25T09:32:16Z
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:1bb6d52b6a8a6103711eac6dc6a62f0a4c69b9307d2f7d7f9e89c9df174a3d45, referrer de sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX, 3 s
+OK   scan-sample-app-29926650 SCAN| sur f5e6bcb0, 5 vulnérabilités, 0 KEV : 1
+OK   scan-sample-app-29926650 PUBLIE| : 1
+## passage 2026-11-26T09:30:00Z : Job attendu scan-sample-app-29928090
+OK   scan-sample-app-29928090 présent : present
+OK   scan-sample-app-29928090 créé par le CronJob (controller) : 1
+OK   scan-sample-app-29928090 non manuel : planifié
+OK   scan-sample-app-29928090 réussi : 1
+OK   scan-sample-app-29928090 cible : f5e6bcb0,f5e6bcb0,f5e6bcb0
+  début 2026-11-26T09:30:00Z, fin 2026-11-26T09:32:17Z
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX, 2 s
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:d4863b91fd1dff65920fabd115fe84a454cafe3292c5887c69e0330c30190222, referrer de sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   scan-sample-app-29928090 SCAN| sur f5e6bcb0, 5 vulnérabilités, 0 KEV : 1
+OK   scan-sample-app-29928090 PUBLIE| : 1
+## bilan : 14 cas, 0 écart(s)

@@ -31,3 +31,23 @@ Script : [scan-planifie.sh](../scan-planifie.sh), `kubectl get` seulement, kubec
 - Q2 tenue (et Q3 si le pod existe) : la réserve est retouchée pour le 26/11, avec la preuve archivée ici.
 - Q4 : même chose pour le 25/11 s'il est présent ; sinon le 25/11 reste vu indirectement.
 - Job absent ou non créé par le CronJob : la réserve reste telle quelle. Rien n'est relancé, aucun Job n'est créé.
+
+## Résultat (note de 2026-11-26T13:41:14Z)
+
+Passage unique : [journal](scan-planifie.log), 13:40:44Z, dépôt `9dda3cfc`, **14 cas, 0 écart**. Lecture seule.
+
+| N° | Mesuré |
+|---|---|
+| Q1 | tenu : non suspendu, `lastScheduleTime` 2026-11-26T09:30:00Z (limites d'historique : 3 succès, 3 échecs) |
+| Q2 | tenu : `scan-sample-app-29928090`, créé par le CronJob, non manuel, réussi, cible `f5e6bcb0` ×3, fin 09:32:17Z |
+| Q3 | tenu : pod présent, `SCAN|` sur `f5e6bcb0` (5 vulnérabilités, 0 KEV, 5 écartées par un VEX), `PUBLIE|` (referrer `d4863b91`) |
+| Q4 | présent et conforme : `scan-sample-app-29926650`, fin 09:32:16Z, mêmes lignes (referrer `1bb6d52b`) |
+
+Conclusion selon le critère : la réserve « scan planifié » de la 07c est **levée** pour les 25 et 26/11. L'origine
+CronJob n'est plus déduite : elle est lue sur le Job (`ownerReferences`, annotation absente). Les heures de scan des
+seuils de la 20 (09:32:07Z et 09:32:09Z) précèdent la fin des Jobs de 9 et 8 s.
+
+Limite : le relevé lit l'état gardé par Kubernetes à 13:40:44Z ; ces Jobs disparaîtront avec la rotation de
+l'historique. Le journal archivé ici en est la trace.
+
+Heures : 13:37:33Z à 13:41:14Z (lecture, prédiction, script, passage, note).

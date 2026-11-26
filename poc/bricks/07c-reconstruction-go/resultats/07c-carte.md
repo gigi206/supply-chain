@@ -594,3 +594,5 @@ Accord : choix du propriétaire « Clore avec réserves », verbatim, sur la que
 **Heures de la 07c** : plus 13:21:42Z à 13:22:18Z (clôture) ; **total : au plus 2 h 13 min 01 s plus la clôture** pour 10 h estimées.
 
 **Retouche (note de 2026-11-26T13:24:09Z)** : la réserve « scan planifié » est bornée à ce qui a été lu. Les passages planifiés des 25 et 26/11 sont vus indirectement par les seuils n° 3 à 8 de la 20 (heures de scan 09:32:07Z et 09:32:09Z) ; leur origine CronJob est déduite. **Heures de la 07c** : plus 13:22:31Z à 13:24:09Z.
+
+**Réserve levée (note de 2026-11-26T13:41:14Z)** : scan planifié, par le [relevé](scan-planifie.log) des Jobs des 25 et 26/11 (14 cas, 0 écart). **Heures de la 07c** : plus 13:37:33Z à 13:41:14Z.
