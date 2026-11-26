@@ -1762,3 +1762,8 @@ Faisable n'est pas adopté. Rien ne tourne : aucune pipeline ne cite ces digests
   - **Ce qui ferait basculer vers « avant »** : quelque chose en service qui juge un run de `builds` face à la liste et qui alerte, ou une fermeture d'essai destinée à nourrir une construction. Le premier point sera contrôlé dans le relevé du PipelineRun.
   - **Aucun refus de la porte n'est promis avant la liste.** `porte.rego` l. 169 (`untrusted_task_refs`) reste non relu. S'il consulte la liste, ce sera une prédiction du lot du PipelineRun.
 - **« Se résolvent par digest »**, dans le constat et dans « Ce que cela ouvre » (prédictions), allait trop loin : aucun résolveur n'a tiré ces bundles. Les tâches peuvent être citées par digest et répondent au motif de la `VerificationPolicy`. Le constat est corrigé ; le texte des prédictions reste tel qu'il a été commité.
+
+**Décision du propriétaire sur la place de la liste revue (consignée à 23:12:10 UTC)** : « Après le PipelineRun ». La question suivait la recommandation du conseiller et l'erratum ci-dessus, qui disait que les deux briques listent avant le run.
+- **Ordre retenu.** Pipeline (dépôt `builds/fermetures/essai`), puis PipelineRun d'essai, puis ajout des deux digests à `taches.yml` sur la branche principale. Chaque étape garde son propre accord.
+- **Contrôle reporté au relevé du PipelineRun.** Rien en service ne doit juger un run de `builds` face à la liste ni alerter dessus. S'il y a un tel lecteur, la question revient avant le run.
+- **Rien n'est fait ici**, ni dans la liste, ni dans la porte, ni dans le cluster.
