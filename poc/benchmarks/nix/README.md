@@ -31,3 +31,5 @@ Jalon B4 (26/11/2026, à sec) : sample-app sur nixos-26.05 épinglé sur git (st
 Jalon B5 (26/11/2026, à sec) : Go amorcé par gccgo, plus de binaire go.dev dans la fermeture : [resultats/b5.md](resultats/b5.md).
 
 Jalons B6 (chaîne Go construite, stdenv substitué) et B7 (tout depuis hex0) : [resultats/b6.md](resultats/b6.md), [resultats/b7-predictions.md](resultats/b7-predictions.md).
+
+Jalon B7 (26/11/2026) : Go 1.26.10 reconstruit depuis hex0, sans aucun binaire tiers détecté ; gccgo identique bit à bit à cache.nixos.org : [resultats/b7.md](resultats/b7.md).
