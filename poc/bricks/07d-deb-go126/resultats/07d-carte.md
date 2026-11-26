@@ -25,3 +25,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 15:46:55 (26/11) | 15:51:20Z | décision de l'axe 1 consignée (07d, 13a, docs/03) |
 | 15:51:20 (26/11) | 15:55:55Z | lectures (pipeline builder-sbuild, voie D, banc-hote), carte de mise en œuvre, seuil réécrit, ADR 0004 |
 | 15:55:55 (26/11) | 16:02:51Z | estimation consignée, scan hôte préparé |
+| 16:02:51 (26/11) | 16:05:08Z | étape 1 : scan hors ligne |

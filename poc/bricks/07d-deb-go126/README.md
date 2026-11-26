@@ -303,3 +303,9 @@ plan de sortie mesuré pour Go amont dans l'image.
 Décision du propriétaire « 16 h, seuil 32 h », verbatim, sur la question « Quelle estimation pour la 07d (seuil de décision à 2×) ? ». **Estimation 16 h, seuil de décision 32 h** (règle des 2×), pour la brique entière depuis son
 ouverture (13:49:44Z le 26/11). Condition 6 remplie. Effort au plus 1 h 30 environ à 15:55:55Z (somme des tranches de la
 carte). Étape 1 de la carte lancée ensuite : [prédictions](resultats/scan-hote-predictions.md).
+
+## Additif (note de 2026-11-26T16:05:08Z) : étape 1 faite
+
+[Scan hors ligne](resultats/scan-hote-predictions.md) des deb du banc : témoin 145 entrées `stdlib@go1.24.4` ; deb Go amont
+**0 entrée `stdlib`**, `GO-2026-6859` absente, 5 entrées sur chi (VEX du deb à prévoir). Mesuré sur le deb du banc, pas sur le
+deb final.

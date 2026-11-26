@@ -1,0 +1,23 @@
+# scan hors ligne des deb du banc, 2026-11-26T16:02:53Z, 9ee775e2
+temoin : deb f66bbeb2aba31e5220b332ff3941697dce7660259aa182047a58e77f4f51892b, arbre extrait 3 fichiers
+go-1 : deb c665ebea47e750fbf1e2f17f191ab4e8fe9815e328f1784a08a2da5d1aa9806b, arbre extrait 3 fichiers
+## base 192.168.161.13:5000/vulndb/grype:2026-11-26
+OK   sha256 de la couche de la base : sha256:2e9c096bc66d4a8b766ee2d228230440ecd34c5d59714fc92a334cb8567da2c2
+  Built:     2026-11-26T06:22:34Z
+  Status:    valid
+grype : 0.104.1
+## temoin
+entrées : 150 ; identifiants distincts : 150
+  github.com/go-chi/chi/v5@v5.2.3 : 5
+  stdlib@go1.24.4 : 145
+  GO-2026-6859 : 1
+## go-1
+entrées : 5 ; identifiants distincts : 5
+  github.com/go-chi/chi/v5@v5.2.3 : 5
+  GO-2026-6859 : 0
+OK   témoin : entrées stdlib@1.24.4 : true
+OK   témoin : GO-2026-6859 présente : true
+OK   go-1 : 0 entrée stdlib : 0
+OK   go-1 : GO-2026-6859 absente : 0
+OK   go-1 : entrées sur chi seulement : github.com/go-chi/chi/v5
+## bilan : 6 cas, 0 écart(s)
