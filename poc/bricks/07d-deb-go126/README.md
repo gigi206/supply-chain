@@ -700,3 +700,14 @@ banc a arrêté ma propre commande (son texte contenait le motif) ; aucun effet 
 
 **Suite** : `openbao-lien-go.sh acces_lien` (politique et secret de 72 h, accord), puis `publier` et `attester` (accords), que
 `signes-go.sh` refuse de 23:30 à 08:00 UTC.
+
+## Additif (note de 2026-11-26T23:04:36Z) : accès lien créé (accord)
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu l'accès lien : politique lien-signature et secret
+borné de 72 h ? ». [`openbao-lien-go.sh acces_lien`](resultats/openbao-lien-go-acces_lien.log) **conforme à A1-A4**, 0 KO :
+politique `lien-signature` absente avant, écrite, relue égale au fichier de la 09 ; secret de service orphelin, `lien-signature`
+seule, 72 h, non renouvelable, nom `brique07d-lien`, écrit dans `07d/secrets` (0600) ; **échéance au plus tard le
+2026-11-29T23:04:16Z** ; onze essais conformes ; signature vérifiée par openssl avec la clé archivée, témoin refusé ; seule
+politique ajoutée ; clés Transit inchangées ; K3, K4, K5 tenus. Dossier d'essai effacé. Relevé en passant : l'OpenBao en service
+porte une politique `nix-signature` (travail Nix d'une autre session), non lue ici. Suite : `signes-go.sh publier` puis
+`attester` (accords), refusés de 23:30 à 08:00 UTC.
