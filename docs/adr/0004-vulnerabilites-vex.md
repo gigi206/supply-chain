@@ -153,3 +153,9 @@ go1.26.11, hors réseau) ; signature `.asc` de go1.26.11 vérifiée (sous-clé d
 n'est ni publié ni scanné : l'exposition du deb en service ne change pas. Avec Go amont, le compilateur disparaît du
 `.buildinfo` et de `Static-Built-Using`. Détail dans le [README de la 07d](../../poc/bricks/07d-deb-go126/README.md).
 Aucune note de l'ADR 0000 ne change.
+
+**Additif (brique 07d, note de 2026-11-26T15:55:55Z).** Verdict de Go amont inscrit au doc 04 (« À surveiller, chemin critique »). Axe 1 de la
+13a : décision du propriétaire « Sans champ, dérogation » (pas de `Static-Built-Using` pour un deb compilé par Go amont,
+dérogation lintian justifiée). lintian sur le deb du banc : `E: statically-linked-binary` (règle lue). Le scan lit
+`stdlib` dans le binaire (relevé S6a de la 06) : retirer le champ ne l'aveugle pas (lu). Carte de mise en œuvre écrite à
+sec ; rien de publié, l'exposition du deb en service ne change pas.

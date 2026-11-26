@@ -261,3 +261,39 @@ provenance de l'image de builder et par le binaire (`go version -m`, lu aussi pa
 Rouvert, non décidé : l'**axe 2** (notices de la stdlib en `Comment:` de `debian/copyright`) : elles devront venir de
 l'archive amont (`LICENSE`, `PATENTS`) et non plus de `golang-1.24-src`. Question ouverte, non ouverte ici (condition 5) :
 le rpm (05) reste compilé avec le Go de Rocky.
+
+## Carte de mise en œuvre de Go amont, voie (a), et seuil réécrit (note de 2026-11-26T15:55:55Z, à sec, rien lancé)
+
+**Seuil réécrit** (remplace celui de l'ouverture, qui nommait trixie-backports) : un deb de sample-app compilé par Go amont
+(go1.26.11, archive vérifiée par sha256 et `.asc`) dans la racine de sbuild de l'image de builder construite par la pipeline
+de la plateforme, signé (Chains, OpenPGP de la 09), admis par la porte, scanné par le CronJob `scan/scan-sample-app-deb`
+sans entrée `stdlib@1.24.4`.
+
+**Forme** : pipeline `builder-sbuild` de la plateforme (décision 4 du 10/11 : `builders/` construit par une pipeline, « et
+non poussé par l'hôte »). Le modèle de la voie D (image de build assemblée sur l'hôte et poussée par `crane copy`,
+`pousser-builder.sh`, sans provenance de Chains) rouvrirait cette décision et retirerait la provenance sur laquelle repose
+l'axe 1 : non retenu.
+
+**Entrée de Go dans la pipeline** (lu) : `builder-sbuild` n'a que `prefetch` (`prefetch-deb`, limité à snapshot.debian.org et
+`pool/main/*.deb`) et `construire` (`construire-builder`). Le précédent est `preparer-deb`, qui tire par digest un artefact
+`entrees/` poussé par l'hôte (`packaging-deb`) et en donne le digest en résultat `PACKAGING_ARTIFACT_INPUTS`, lu par Chains.
+Même forme ici : l'archive Go poussée par l'hôte sous `entrees/` (accord nommé), tirée par digest dans la pipeline, résultat
+`*_ARTIFACT_INPUTS` ; pas de sortie réseau nouvelle. Le digest de couche d'un fichier poussé seul par oras est le sha256 du
+fichier (par construction d'oras, **non mesuré**) : il vaudrait `9849f4e0…`.
+
+| Étape | Contenu | Écrit dans | Accord |
+|---|---|---|---|
+| 1 | Scan sur l'hôte du deb du banc `c665ebea` (Grype hors ligne, base lue dans Zot, comme `banc-hote.sh` de la 07c) : 0 `stdlib` attendu | — | aucun (lecture de Zot) |
+| 2 | `debian/` en correctif (dans le dossier de la brique) : `Build-Depends` sans golang, `PATH`, pas de `Static-Built-Using`, dérogation lintian justifiée, `copyright` (axe 2 : notices de l'archive amont, à lire), changelog 1.0.0-3 ; verrou à 158 lignes ; lintian-go.sh sur la variante finale | dépôt | — ; axe 2 : relecture du propriétaire |
+| 3 | Archive Go sous `entrees/` | Zot | nommé |
+| 4 | `construire-builder` modifiée (tirage par digest, ajout de Go à la racine comme le banc, `tar -r`), pod d'essai, puis signature ; liste revue de la porte | Zot (bundles), dépôt | nommés (signatures) |
+| 5 | Pipeline `builder-sbuild` re-signée, passage : nouvelle image de builder ; racine prédite `6e91a3c7…` si l'ajout est celui du banc | Zot, cluster | nommés |
+| 6 | Artefact de packaging (S4c), fermeture deb à 158 paquets (S4b), `construire-deb` re-signée (nouvelle image), pipelines deb re-signées, build S4d, porte | Zot, cluster | nommés |
+| 7 | Signature OpenPGP de la 09 ; cible du CronJob `scan-sample-app-deb` ; scan ; VEX neuf si des entrées restent | Zot, cluster | nommés |
+| 8 | 13a : `paquets.sh` étape `stdlib` sur la `LICENSE` de l'archive amont ; bascule M5 sans contrôle croisé | dépôt | — |
+| 9 | Rejeu de la 10 sur le deb (S6b) : racine reconstruite dans le domaine avec Go amont ; 24 h d'écart (calendrier, pas effort) ; VSA | Zot, domaine de rejeu | nommé (VSA) |
+
+**Réserves écrites d'avance** : la trace du compilateur passe par deux sauts (provenance du deb → image de builder → archive
+Go), et `porte.rego` ne lit pas la provenance de l'image de builder (aucune règle planifiée ici : cela touche la décision C) ;
+`c665ebea` n'est pas le deb final (`control`, `copyright`, dérogation et changelog changent) ; point ouvert du doc 04 : aucun
+plan de sortie mesuré pour Go amont dans l'image.
