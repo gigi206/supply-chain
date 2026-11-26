@@ -1192,3 +1192,16 @@ Le passage tourne sur le banc commité avec les prédictions (`8a8afbb2`). `tout
 Faisable n'est pas adopté. Rien n'a tourné dans un pod, ni dans le cluster, ni dans le Zot du service.
 
 **Brouillon effacé après ces verdicts** : le dossier de travail laissé par `passage 4` (`~/.cache/supply-chain-argo-l3/sbom/run`, 453 Mo). `tout` efface le sien à la fin.
+
+## Décisions du propriétaire avant le pod d'essai (26/11/2026, consignées à 20:18:30 UTC)
+
+Quatre questions posées après les verdicts ST1 à ST6, réponses reprises telles quelles :
+
+| Question | Réponse | Ce qui suit |
+|---|---|---|
+| Nom de la tâche qui remplace Hermeto pour sample-app | « Garder prefetch-gomod » | Une troisième version sous ce nom dans `taches.yml`, à côté des deux de Hermeto ; aucune politique en service touchée (`porte.rego` l. 181, `prefetch-sortie`, `builds-sans-internet` de la 08c). Les versions ne se distinguent que par leur digest |
+| Livraison du code de `fermer.py` | « ConfigMap immuable » | Celle de la tâche à sec (T8 à T15) : ConfigMap `fermer-8e5b9268b6`, empreinte contrôlée par l'étape, image d'outils `68e0ae70` inchangée |
+| Sortie sans `bom.json` (deb et rpm passent par `publier-fermeture`) | « Publier sans refus » | La variante mesurée, à deux lignes : l'absence est journalisée, la fermeture publiée. Seul un lecteur la voit (`SBOM_ABSENT`) |
+| Lecteur du SBOM en service | « que recommande l'advisor ? » | Pas encore tranché ; ne bloque pas le pod d'essai |
+
+Rien n'est appliqué. La tâche `tache/fermer-gomod.yaml` doit d'abord prendre le nom `prefetch-gomod` (son en-tête est aussi périmé), ce qui change son rendu : nouveau rendu, essai à sec et prédictions avant tout pod.
