@@ -1,0 +1,23 @@
+2026-11-26T22:56:26Z
+## prefetch-gomod : digest sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+{"mediaType":"application/vnd.docker.distribution.manifest.v2+json","config":"application/vnd.docker.container.image.v1+json","couches":[{"mediaType":"application/vnd.docker.image.rootfs.diff.tar.gzip","size":1831,"annotations":{"dev.tekton.image.apiVersion":"v1beta1","dev.tekton.image.kind":"task","dev.tekton.image.name":"prefetch-gomod"}}]}
+{"created":"1970-01-01T01:00:00+01:00","architecture":"","os":"","history":1}
+prefetch-gomod/couche: gzip compressed data, max speed, original size modulo 2^32 5120
+-rw------- 0/0            3567 1970-01-01 01:00 prefetch-gomod
+fichier prefetch-gomod/prefetch-gomod : 3567 octets, sha256 36c368232e91ffe4 ; signé 3662 octets, sha256 a90febef6895df00 ; cmp : différents
+{"apiVersion":"tekton.dev/v1beta1","kind":"Task","metadata":{"annotations":{"tekton.dev/signature":"MEUCIA4jQLdSyaJw35Jmxh14iXHMYyRdw/ZfgG0J7rfool2dAiEAkFOwC5DXL6JqszI6BOKzBaovE6biGS6ng/BC3jN3afI="},"name":"prefetch-gomod"},"spec":{"params":[{"name":"depot","type":"string"},{"name":"commit","type":"
+égaux après chargement YAML/JSON : True
+signature égale : True ; longueur 96
+## publier-fermeture : digest sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+{"mediaType":"application/vnd.docker.distribution.manifest.v2+json","config":"application/vnd.docker.container.image.v1+json","couches":[{"mediaType":"application/vnd.docker.image.rootfs.diff.tar.gzip","size":1462,"annotations":{"dev.tekton.image.apiVersion":"v1beta1","dev.tekton.image.kind":"task","dev.tekton.image.name":"publier-fermeture"}}]}
+{"created":"1970-01-01T01:00:00+01:00","architecture":"","os":"","history":1}
+publier-fermeture/couche: gzip compressed data, max speed, original size modulo 2^32 4096
+-rw------- 0/0            2468 1970-01-01 01:00 publier-fermeture
+fichier publier-fermeture/publier-fermeture : 2468 octets, sha256 04995ad8ee0195b2 ; signé 2520 octets, sha256 e3e6e070d2803255 ; cmp : différents
+{"apiVersion":"tekton.dev/v1beta1","kind":"Task","metadata":{"annotations":{"tekton.dev/signature":"MEUCIQDRhsF1my3zorqwDTfLyoS7yt2E074YtbqL71nDyoEKZwIgHIKonqwkk5cQ0GwiAfUMS3i8Ja91t+BbtlPfWqMKbWI="},"name":"publier-fermeture"},"spec":{"params":[{"name":"depot","type":"string"}],"results":[{"name":"I
+égaux après chargement YAML/JSON : True
+signature égale : True ; longueur 96
+Error: unknown flag: --insecure
+2026-11-26T22:56:28Z
+CODE DE SORTIE 0
+2026-11-26T22:56:29Z

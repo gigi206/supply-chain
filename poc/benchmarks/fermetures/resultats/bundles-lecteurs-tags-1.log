@@ -1,0 +1,35 @@
+2026-11-26T22:55:10Z
+## fichiers qui lisent tags/list ou _catalog (hors resultats/)
+./benchmarks/fermetures/pod.sh
+./benchmarks/fermetures/sbom_publie.py
+./benchmarks/fermetures/signature.sh
+./bricks/06-deb-sbuild/s6a.sh
+./bricks/06-deb-sbuild/s6b.sh
+./bricks/07a-sbom-grype/g7-etat.sh
+./bricks/07a-sbom-grype/piece4-vex-zot.sh
+./bricks/07a-sbom-grype/plateforme.sh
+./bricks/07a-sbom-grype/systemd/fraicheur-scan.py
+./bricks/08c-durcissement/essais-h5-figees.sh
+./bricks/08c-durcissement/essais-h5-planifie.sh
+./bricks/08c-durcissement/releve-secrets.sh
+./bricks/10-independent-replay/essais/referrer-depot-separe.sh
+./bricks/10-independent-replay/essais/referrer-porte.sh
+./bricks/10-independent-replay/replay.sh
+./bricks/20-kpi/releve-zot.sh
+## lignes de ces lectures qui nomment tekton/
+0
+## fichiers hors benchmarks qui citent tekton/tasks ou tekton/pipelines et un tag (crane ls, oras repo tags, tags/list)
+bricks/05-rpm-mock/m1b-pipeline.sh
+bricks/05-rpm-mock/m4b.sh
+bricks/05-rpm-mock/m4c.sh
+bricks/06-deb-sbuild/s5.sh
+bricks/06-deb-sbuild/s6b.sh
+bricks/08-trust-plane/politique.sh
+bricks/08-trust-plane/preuves.sh
+bricks/10-independent-replay/replay.sh
+## rétention et droits de Zot (stockage/zot.json de cette branche)
+{"gc":true,"gcDelay":"1h","retention":{"dryRun":false,"delay":"336h","policies":[{"repositories":["vulndb/grype"],"deleteReferrers":false,"deleteUntagged":true,"keepTags":[{"patterns":[".*"],"mostRecentlyPushedCount":11}]},{"repositories":["builds/scan/**"],"deleteReferrers":true,"deleteUntagged":false},{"repositories":["**"],"deleteReferrers":false,"deleteUntagged":false}]}}
+{"anonymousPolicy":["read"],"policies":[{"users":["poc-ecriture"],"actions":["read","create","update"]}]}
+create,read,update
+CODE DE SORTIE 0
+2026-11-26T22:55:10Z

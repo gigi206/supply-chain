@@ -1,0 +1,46 @@
+2026-11-26T22:53:09Z
+# bundles (repetition), 2026-11-26T22:53:09Z, 7992914c
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+     crane 0.20.6 ; zot {"time":"2026-11-26T23:53:09.244002119+01:00","level":"info","message":"version","distribution-spec":"1.1.1","commit":"v
+     clé publique des tâches 9e118e036265b4de (DER) ; clé jetable des négatifs 5c7fa6a0dcaf384a
+## tache/prefetch-gomod.v3.signee.yaml
+OK   sha256 du fichier : a90febef6895df00f24bab297b1b79e95ee03e49a2ff55681ae847d50162c45c
+OK   une seule ligne de signature : 1
+OK   metadata.name : prefetch-gomod
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+     références par digest du contenu signé : 1
+## tache/publier-fermeture.v2.signee.yaml
+OK   sha256 du fichier : e3e6e070d2803255548bab7cec1b7509eeddee4c2f319b33662bee555ee7643a
+OK   une seule ligne de signature : 1
+OK   metadata.name : publier-fermeture
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     références par digest du contenu signé : 1
+OK   ConfigMap fermer-49f060449a dans builds (lue par prefetch-gomod v3) : immuable, égale au rendu : nom égal|immuable True|données égales
+## vrai Zot, lecture anonyme (192.168.161.13:5000)
+OK   tag en service tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   garde de tekton/tasks/prefetch-gomod:sans-hermeto (tag et digest prévu cdcd0efbf44d absents) : libre
+     tags de tekton/tasks/prefetch-gomod : f2 s4b
+OK   garde de tekton/tasks/publier-fermeture:sans-hermeto (tag et digest prévu da8ba68af547 absents) : libre
+     tags de tekton/tasks/publier-fermeture : f2
+     tags de tekton/pipelines/prefetch-sample-app : f2
+## Zot jetable (127.0.0.1:5077, compat docker2s2 comme stockage/zot.json)
+OK   témoin : bundle de 08-trust-plane/politique/taches/prefetch-gomod.signee.yaml = liste revue : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   témoin : bundle de 06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml = liste revue : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   témoin : bundle de 08-trust-plane/politique/taches/publier-fermeture.signee.yaml = liste revue : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+## poussées au tag sans-hermeto (Zot jetable)
+OK   tekton/tasks/prefetch-gomod:sans-hermeto au Zot jetable : digest égal au prévu : égal
+       garde de tekton/tasks/prefetch-gomod:sans-hermeto juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 127.0.0.1:5077/tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+       relu en lecture anonyme : tekton/tasks/prefetch-gomod:sans-hermeto -> sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+bundles.sh: line 59: $3: unbound variable
+CODE DE SORTIE 1
+2026-11-26T22:53:12Z

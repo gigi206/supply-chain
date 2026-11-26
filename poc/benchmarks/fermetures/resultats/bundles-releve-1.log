@@ -1,0 +1,252 @@
+2026-11-26T22:51:43Z
+# relevé avant la poussée des bundles, 2026-11-26T22:51:43Z, 7992914c
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+     crane 0.20.6 ; zot {"time":"2026-11-26T23:51:43.987467784+01:00","level":"info","message":"version","distribution-spec":"1.1.1","commit":"v
+     clé publique des tâches 9e118e036265b4de (DER) ; clé jetable des négatifs 7659786606c7169c
+## tache/prefetch-gomod.v3.signee.yaml
+OK   sha256 du fichier : a90febef6895df00f24bab297b1b79e95ee03e49a2ff55681ae847d50162c45c
+OK   une seule ligne de signature : 1
+OK   metadata.name : prefetch-gomod
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+     références par digest du contenu signé : 1
+## tache/publier-fermeture.v2.signee.yaml
+OK   sha256 du fichier : e3e6e070d2803255548bab7cec1b7509eeddee4c2f319b33662bee555ee7643a
+OK   une seule ligne de signature : 1
+OK   metadata.name : publier-fermeture
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     références par digest du contenu signé : 1
+OK   ConfigMap fermer-49f060449a dans builds (lue par prefetch-gomod v3) : immuable, égale au rendu : nom égal|immuable True|données égales
+## vrai Zot, lecture anonyme (192.168.161.13:5000)
+OK   tag en service tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   garde de tekton/tasks/prefetch-gomod:sans-hermeto (tag et digest prévu cdcd0efbf44d absents) : libre
+     tags de tekton/tasks/prefetch-gomod : f2 s4b
+OK   garde de tekton/tasks/publier-fermeture:sans-hermeto (tag et digest prévu da8ba68af547 absents) : libre
+     tags de tekton/tasks/publier-fermeture : f2
+     tags de tekton/pipelines/prefetch-sample-app : f2
+## liste revue : digests prévus absents (déployée, deux branches) ; empreinte de la déployée
+     taches.yml déployé (porte/porte) : 95a9f5faa9f65411
+OK   prefetch-gomod cdcd0efbf44d dans la liste déployée : 0
+OK   prefetch-gomod cdcd0efbf44d dans taches.yml de claude/focused-fermi-ul5y20 : 0
+OK   prefetch-gomod cdcd0efbf44d dans taches.yml de claude/argo-l3 : 0
+OK   publier-fermeture da8ba68af547 dans la liste déployée : 0
+OK   publier-fermeture da8ba68af547 dans taches.yml de claude/focused-fermi-ul5y20 : 0
+OK   publier-fermeture da8ba68af547 dans taches.yml de claude/argo-l3 : 0
+## poste et stockage
+     mot de passe de poc-ecriture : présent, droits 600 (jamais lu ici)
+     port 5077 : 0 écoute(s)
+     octets libres sur / de sc-stockage (porte /var/lib/zot) : 11621744640 (seuil de la poussée : 1073741824)
+## lecteurs des deux dépôts de fermeture (choix du propriétaire)
+     builds/fermetures/sample-app, code de claude/focused-fermi-ul5y20 (git grep, hors resultats/) :
+       claude/focused-fermi-ul5y20:../../../docs/03-validation-briques.md:67:| Fermetures | ~~Tâche de build Tekton, digest de la fermeture dans `resolvedDependencies`~~ (faits en J7 de la 08) ; f
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/README.md:358:- **Provenance** : elle nomme `builds/fermetures/sample-app@74c265e7` et les sous-dossiers des workspaces.
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/bascule.sh:47:FERMETURE=$REG/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd   #
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/bascule.sh:122:  q='v := ec.sigstore.verify_attestation("'"$REG_HOTE/builds/fermetures/sample-app@$d"'", data.config.default_sigstore
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/bascule.sh:131:    echo "## clé $k : verify_attestation sur $REG_HOTE/builds/fermetures/sample-app@$d, puis _prefetch"
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:45:DEPOT_FERMETURE=$REG/builds/fermetures/sample-app
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-predictions.md:64:20. Fermeture publiée dans `builds/fermetures/sample-app`. **Mêmes fichiers gomod que la fermeture d
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-predictions.md:68:22. Chains signe le PipelineRun, et `.sig` et `.att` sont écrits dans `builds/fermetures/sample-app`.
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-predictions.md:208:    - sujet `builds/fermetures/sample-app@sha256:74c265e7…`, `slsa-tekton` ;
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-prefetch.log:14:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d6
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-prefetch.log:16:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-prefetch.log:35:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d6
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-prefetch.log:37:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-provenance.log:4:sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-provenance.log:13:OK   sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-predictions.md:81:3. Pipeline `sample-app` signée, bundle à l'étiquette `f3`, fermeture épinglée `builds/fermetures
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-predictions.md:126:    - Fermeture : `oci://…/builds/fermetures/sample-app`, digest `74c265e7`.
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-predictions.md:146:20. `verify_attestation` sur `builds/fermetures/sample-app@74c265e7` : 4 attestations vérifiées (de
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-predictions.md:200:- Pipeline `sample-app@e11fe3af` (étiquette `f3`), fermeture épinglée `builds/fermetures/sample-ap
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-predictions.md:258:  - Fermeture `builds/fermetures/sample-app@74c265e7` dans `resolvedDependencies`.
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-provenance.log:14:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74c265e703fb1ab823
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-reel-premier-passage.log:2:## clé chains : verify_attestation sur 192.168.161.13:5000/builds/fermetures/sample-app@sha2
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-reel.log:2:## clé chains : verify_attestation sur 192.168.161.13:5000/builds/fermetures/sample-app@sha256:74c265e703fb1
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-reel.log:8:## clé autre : verify_attestation sur 192.168.161.13:5000/builds/fermetures/sample-app@sha256:74c265e703fb1a
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-taches-signer.log:21:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/sample-app
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-taches.log:20:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-temoins.log:32:     Error response from registry: sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:1da4bba8
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f3-temoins.log:42:     Error response from registry: sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:1da4bba8
+       claude/focused-fermi-ul5y20:../../bricks/06-deb-sbuild/README.md:507:- Mesuré pour la voie image : F3 de la 03 ([f3-predictions.md](../03-deps-closure/resultats/f3-predictions.md)), avec `b
+       claude/focused-fermi-ul5y20:../../bricks/06-deb-sbuild/resultats/s4d2-reel.log:19:  sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a1
+       claude/focused-fermi-ul5y20:../../bricks/07a-sbom-grype/resultats/g7_sec.log:49:      4 builds/fermetures/sample-app
+       claude/focused-fermi-ul5y20:../../bricks/07c-reconstruction-go/resultats/construction-provenance.log:24:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74
+       claude/focused-fermi-ul5y20:../../bricks/07c-reconstruction-go/resultats/construction-taches.log:13:fermeture de la plateforme (brique 03, F2, 2026-11-23T21:38:57Z) : sc-stockage.poc.test:50
+       claude/focused-fermi-ul5y20:../../bricks/07c-reconstruction-go/resultats/construction-taches.log:14:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/s
+       claude/focused-fermi-ul5y20:../../bricks/07c-reconstruction-go/resultats/signer/construction-taches.log:14:fermeture de la plateforme (brique 03, F2, 2026-11-23T21:38:57Z) : sc-stockage.poc.
+       claude/focused-fermi-ul5y20:../../bricks/07c-reconstruction-go/resultats/signer/construction-taches.log:15:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/ferme
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/construction.sh:16:#               la pipeline épingle la fermeture de la plateforme (builds/fermetures/sample-app, digest lu dans
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/construction.sh:216:    echo "$REG/builds/fermetures/sample-app@$(cat "$FERMETURE_F2")" > "$T/fermeture.ref"
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/politique/porte/porte_test.rego:86:_uri_plateforme := sprintf("oci://%s/builds/fermetures/sample-app", [_reg])
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/politique/porte/porte_test.rego:88:_depot_plateforme := sprintf("%s/builds/fermetures/sample-app", [_reg])
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/chains-v0300-porte-2.log:46:      1   porte.fermeture_plateforme : fermeture REGISTRE/builds/fermetures/sample-app@sha256:74
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/chains-v0300-porte-3.log:46:      1   porte.fermeture_plateforme : fermeture REGISTRE/builds/fermetures/sample-app@sha256:74
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/chains-v0300-porte.log:46:      1   porte.fermeture_plateforme : fermeture REGISTRE/builds/fermetures/sample-app@sha256:74c2
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/construction-provenance.log:24:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74c265e70
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/construction-taches.log:13:fermeture de la plateforme (brique 03, F2, 2026-11-23T21:38:57Z) : sc-stockage.poc.test:5000/buil
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/construction-taches.log:14:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/sample-a
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-attseule.log:16:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-enveloppes.log:25:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbff
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-enveloppes.log:78:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbff
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-h5-attseule.log:16:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures/samp
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-h5-enveloppes.log:26:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdf
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-h5-enveloppes.log:81:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdf
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-h5-test8.log:321:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-h5-test8.log:324:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-test8.log:129:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures/sa
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/preuves-test8.log:132:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures/sa
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:159:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:161:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:179:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:181:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:202:sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:211:OK   sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:231:fermeture de la plateforme (brique 03, F2, 2026-11-03T21:21:24Z) : sc-stockage.poc.test:5000/
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:232:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/samp
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-3.log:36:fermeture de la plateforme (brique 03, F2, 2026-11-03T21:21:24Z) : sc-stockage.poc.test:5000/b
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-3.log:37:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/sampl
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:36:fermeture de la plateforme (brique 03, F2, 2026-11-03T21:21:24Z) : sc-stockage.poc.test:5000/b
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:37:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/sampl
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:227:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74c265e70
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:1028:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:1161:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fer
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:1164:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fer
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:1192:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-4.log:1244:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2650:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2653:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2670:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2674:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2696:sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d6
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2705:OK   sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2725:fermeture de la plateforme (brique 03, F2, 2026-11-23T15:59:12Z) : sc-stockage.poc.test:5000/bui
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2726:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/sample-
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2920:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74c265e703fb
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:3746:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures/sam
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:3879:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetu
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:3882:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetu
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:3910:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfb
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:3963:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfb
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2655:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e7
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2657:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2675:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e7
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2678:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2700:sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab8
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2709:OK   sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703f
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2729:fermeture de la plateforme (brique 03, F2, 2026-11-06T11:29:13Z) : sc-stockage.poc.tes
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2730:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetur
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2917:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-reprise-j7.log:834:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures/s
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-reprise-j7.log:967:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/ferme
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-reprise-j7.log:970:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/ferme
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-reprise-j7.log:998:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bd
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-reprise-j7.log:1051:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670b
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2654:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2656:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c26
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2675:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2677:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c26
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2699:sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2708:OK   sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2728:fermeture de la plateforme (brique 03, F2, 2026-11-06T14:22:05Z) : sc-stockage.poc.test:
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2729:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2923:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74c2
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:3746:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermet
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:3879:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:3882:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:3910:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c5
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:3963:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c5
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-j8.log:618:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-j8.log:751:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fer
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-j8.log:754:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fer
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-j8.log:782:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-j8.log:834:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:161:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e70
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:163:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c2
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:182:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e70
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:184:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c2
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:206:sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab82
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:215:OK   sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:235:fermeture de la plateforme (brique 03, F2, 2026-11-13T11:27:02Z) : sc-stockage.poc.test
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:236:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermeture
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:428:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74c
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2706:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b6
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2708:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2727:     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b6
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2729:fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2751:sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2760:OK   sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2780:fermeture de la plateforme (brique 03, F2, 2026-11-23T21:38:57Z) : sc-stockage.poc.test:5000/build
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2781:OK   fermeture épinglée dans la pipeline : sc-stockage.poc.test:5000/builds/fermetures/sample-ap
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2974:  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app sha256:74c265e703fb1a
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:3800:  motif : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermetures/sampl
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:3933:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermeture
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:3936:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fermeture
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:3964:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbff
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:4017:  builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbff
+       claude/focused-fermi-ul5y20:../../bricks/08c-durcissement/resultats/durcissement-h5_tests.log:631:  motif v3-att : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fer
+       claude/focused-fermi-ul5y20:../../bricks/08c-durcissement/resultats/durcissement-h5_tests.log:634:  motif v3-sig : porte.fermeture_plateforme : fermeture sc-stockage.poc.test:5000/builds/fer
+       claude/focused-fermi-ul5y20:../../bricks/10-independent-replay/README.md:444:- six entrées déclarées, dont la fermeture `builds/fermetures/sample-app@74c265e7…`, et digests transportés
+       claude/focused-fermi-ul5y20:../../bricks/10-independent-replay/politique-replay.md:22:   - la fermeture : `builds/fermetures/sample-app`, produite par la pipeline de prefetch de la plateform
+       claude/focused-fermi-ul5y20:../../bricks/10-independent-replay/replay.sh:57:# plateforme, builds/fermetures/sample-app) ; clé de Chains et chaîne de la TSA du rejeu (copiées du dépôt pa
+       claude/focused-fermi-ul5y20:../../bricks/10-independent-replay/resultats/f5e6bcb0/r3-transporter.log:15:copié : builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e42689
+       claude/focused-fermi-ul5y20:../../bricks/10-independent-replay/resultats/r3-transporter.log:48:copié : builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c5
+       claude/focused-fermi-ul5y20:../../bricks/10-independent-replay/resultats/vsa-rejeu-complet-predictions.md:16:  | fermeture `builds/fermetures/sample-app` | `74c265e7…` |
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:22:DEPOT|builds/fermetures/sample-app|fermeture
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:139:ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenanc
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:140:ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenanc
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:141:ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenanc
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:142:ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenanc
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:143:SUJET|builds/fermetures/sample-app|fermeture|sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfb
+     builds/fermetures/sample-app, objets du cluster qui le citent (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks) : aucun
+     builds/fermetures/sample-app, tags dans Zot : 1 .sig, 1 .att, autres : aucun
+     builds/fermetures/essai, code de claude/focused-fermi-ul5y20 (git grep, hors resultats/) :
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:152:    oras cp --no-tty --from-oci-layout "$T/essai/l@$d" "$REG_HOTE/builds/fermetures/essai@$d" --to-ca-file "$P/ca-poc
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:153:    echo "OK   poc-fermetures : push par digest n° $i dans builds/fermetures/essai"
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:155:  code=$(put "builds/fermetures/essai/manifests/essai")
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:159:  attendu "poc-fermetures : suppression" "$(put "builds/fermetures/essai/manifests/$d" DELETE)" 403
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:162:  oras cp --no-tty --from-oci-layout "$T/essai/l:essai" "$REG_HOTE/builds/fermetures/essai:chains" --to-ca-file "$P/c
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:163:    && echo "OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai" || { echo "KO   poc-build : tag refus
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/prefetch.sh:164:  attendu "lecture anonyme" "$(oras manifest fetch --descriptor --ca-file "$P/ca-poc.crt" "$REG_HOTE/builds/fermeture
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-compte.log:36:OK   poc-fermetures : push par digest n° 1 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-compte.log:37:OK   poc-fermetures : push par digest n° 2 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-compte.log:42:OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-predictions.md:41:    - pousse par digest deux fois dans `builds/fermetures/essai` ;
+       claude/focused-fermi-ul5y20:../../bricks/03-deps-closure/resultats/f2-predictions.md:88:- **Dépôts d'essai** laissés dans Zot, qui n'autorise pas la suppression : `builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:90:OK   poc-fermetures : push par digest n° 1 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:91:OK   poc-fermetures : push par digest n° 2 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-complet-partie-2.log:96:OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2581:OK   poc-fermetures : push par digest n° 1 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2582:OK   poc-fermetures : push par digest n° 2 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-plateforme-1.log:2587:OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2585:OK   poc-fermetures : push par digest n° 1 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2586:OK   poc-fermetures : push par digest n° 2 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-cinquieme-passage.log:2591:OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2584:OK   poc-fermetures : push par digest n° 1 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2585:OK   poc-fermetures : push par digest n° 2 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-rke2-sixieme-passage.log:2590:OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:91:OK   poc-fermetures : push par digest n° 1 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:92:OK   poc-fermetures : push par digest n° 2 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-s5b-plateforme-reprise.log:97:OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2636:OK   poc-fermetures : push par digest n° 1 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2637:OK   poc-fermetures : push par digest n° 2 dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/08-trust-plane/resultats/rejeu-un-trait-1.log:2642:OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:21:DEPOT|builds/fermetures/essai|fermeture
+       claude/focused-fermi-ul5y20:../../bricks/20-kpi/resultats/e1-releve-zot.log:138:SUJET|builds/fermetures/essai|fermeture|sha256:8dc5282d1b517245ef59cb08b03d9f93943aed8199aeaccfc4fdeaaf444cc43
+     builds/fermetures/essai, objets du cluster qui le citent (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks) : aucun
+     builds/fermetures/essai, tags dans Zot : 0 .sig, 0 .att, autres : chains
+## autres sessions : PipelineRuns de builds créés depuis 2026-11-26T20:00:00Z, TaskRuns non terminés
+     s6-07d-deb-1 (2026-11-26T21:25:02Z, Succeeded) ; s6-07d-deb-2 (2026-11-26T21:32:42Z, Succeeded) ; s6-07d-fermeture-1 (2026-11-26T21:08:19Z, Succeeded) ; s6-07d-fermeture-2 (2026-11-26T21:09:05Z, Succeeded)
+     TaskRuns non terminés : aucune
+## audit de Zot dans Loki (chemin de lecture d'après la poussée) : écritures sur /v2/tekton/ depuis 2026-11-26T20:00:00Z
+     21 écriture(s), sujets poc-ecriture
+     témoin du chemin : écritures sur /v2/ dans la dernière heure : 9, sujets poc-fermetures
+## bilan : 28 cas, 0 écart(s)
+CODE DE SORTIE 0
+2026-11-26T22:51:46Z

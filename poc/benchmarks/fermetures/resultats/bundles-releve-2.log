@@ -1,0 +1,84 @@
+2026-11-26T22:52:29Z
+# relevé avant la poussée des bundles, 2026-11-26T22:52:29Z, 7992914c
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+     crane 0.20.6 ; zot {"time":"2026-11-26T23:52:29.918373975+01:00","level":"info","message":"version","distribution-spec":"1.1.1","commit":"v
+     clé publique des tâches 9e118e036265b4de (DER) ; clé jetable des négatifs 8e45a640060284ca
+## tache/prefetch-gomod.v3.signee.yaml
+OK   sha256 du fichier : a90febef6895df00f24bab297b1b79e95ee03e49a2ff55681ae847d50162c45c
+OK   une seule ligne de signature : 1
+OK   metadata.name : prefetch-gomod
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+     références par digest du contenu signé : 1
+## tache/publier-fermeture.v2.signee.yaml
+OK   sha256 du fichier : e3e6e070d2803255548bab7cec1b7509eeddee4c2f319b33662bee555ee7643a
+OK   une seule ligne de signature : 1
+OK   metadata.name : publier-fermeture
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     références par digest du contenu signé : 1
+OK   ConfigMap fermer-49f060449a dans builds (lue par prefetch-gomod v3) : immuable, égale au rendu : nom égal|immuable True|données égales
+## vrai Zot, lecture anonyme (192.168.161.13:5000)
+OK   tag en service tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   garde de tekton/tasks/prefetch-gomod:sans-hermeto (tag et digest prévu cdcd0efbf44d absents) : libre
+     tags de tekton/tasks/prefetch-gomod : f2 s4b
+OK   garde de tekton/tasks/publier-fermeture:sans-hermeto (tag et digest prévu da8ba68af547 absents) : libre
+     tags de tekton/tasks/publier-fermeture : f2
+     tags de tekton/pipelines/prefetch-sample-app : f2
+## liste revue : digests prévus absents (déployée, deux branches) ; empreinte de la déployée
+     taches.yml déployé (porte/porte) : 95a9f5faa9f65411
+OK   prefetch-gomod cdcd0efbf44d dans la liste déployée : 0
+OK   prefetch-gomod cdcd0efbf44d dans taches.yml de claude/focused-fermi-ul5y20 : 0
+OK   prefetch-gomod cdcd0efbf44d dans taches.yml de claude/argo-l3 : 0
+OK   publier-fermeture da8ba68af547 dans la liste déployée : 0
+OK   publier-fermeture da8ba68af547 dans taches.yml de claude/focused-fermi-ul5y20 : 0
+OK   publier-fermeture da8ba68af547 dans taches.yml de claude/argo-l3 : 0
+## poste et stockage
+     mot de passe de poc-ecriture : présent, droits 600 (jamais lu ici)
+     port 5077 : 0 écoute(s)
+     octets libres sur / de sc-stockage (porte /var/lib/zot) : 11620380672 (seuil de la poussée : 1073741824)
+## lecteurs des deux dépôts de fermeture (choix du propriétaire)
+     builds/fermetures/sample-app, code de claude/focused-fermi-ul5y20 (git grep depuis la racine, hors resultats/ et *.md) :
+       poc/bricks/03-deps-closure/bascule.sh:47:FERMETURE=$REG/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd   # F2 : deux prefetch
+       poc/bricks/03-deps-closure/bascule.sh:122:  q='v := ec.sigstore.verify_attestation("'"$REG_HOTE/builds/fermetures/sample-app@$d"'", data.config.default_sigstore_opts)
+       poc/bricks/03-deps-closure/bascule.sh:131:    echo "## clé $k : verify_attestation sur $REG_HOTE/builds/fermetures/sample-app@$d, puis _prefetch"
+       poc/bricks/03-deps-closure/prefetch.sh:45:DEPOT_FERMETURE=$REG/builds/fermetures/sample-app
+       poc/bricks/08-trust-plane/construction.sh:16:#               la pipeline épingle la fermeture de la plateforme (builds/fermetures/sample-app, digest lu dans
+       poc/bricks/08-trust-plane/construction.sh:216:    echo "$REG/builds/fermetures/sample-app@$(cat "$FERMETURE_F2")" > "$T/fermeture.ref"
+       poc/bricks/08-trust-plane/politique/porte/porte_test.rego:86:_uri_plateforme := sprintf("oci://%s/builds/fermetures/sample-app", [_reg])
+       poc/bricks/08-trust-plane/politique/porte/porte_test.rego:88:_depot_plateforme := sprintf("%s/builds/fermetures/sample-app", [_reg])
+       poc/bricks/10-independent-replay/replay.sh:57:# plateforme, builds/fermetures/sample-app) ; clé de Chains et chaîne de la TSA du rejeu (copiées du dépôt par transporter) ;
+     builds/fermetures/sample-app, documents *.md de claude/focused-fermi-ul5y20 qui le citent : docs/03-validation-briques.md poc/bricks/03-deps-closure/README.md poc/bricks/06-deb-sbuild/README.md poc/bricks/10-independent-replay/README.md poc/bricks/10-independent-replay/politique-replay.md
+     builds/fermetures/sample-app, objets du cluster qui le citent (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks) : aucun
+     builds/fermetures/sample-app, tags dans Zot : 1 .sig, 1 .att, autres : aucun
+     builds/fermetures/essai, code de claude/focused-fermi-ul5y20 (git grep depuis la racine, hors resultats/ et *.md) :
+       poc/bricks/03-deps-closure/prefetch.sh:152:    oras cp --no-tty --from-oci-layout "$T/essai/l@$d" "$REG_HOTE/builds/fermetures/essai@$d" --to-ca-file "$P/ca-poc.crt" --to-registry-config "$T
+       poc/bricks/03-deps-closure/prefetch.sh:153:    echo "OK   poc-fermetures : push par digest n° $i dans builds/fermetures/essai"
+       poc/bricks/03-deps-closure/prefetch.sh:155:  code=$(put "builds/fermetures/essai/manifests/essai")
+       poc/bricks/03-deps-closure/prefetch.sh:159:  attendu "poc-fermetures : suppression" "$(put "builds/fermetures/essai/manifests/$d" DELETE)" 403
+       poc/bricks/03-deps-closure/prefetch.sh:162:  oras cp --no-tty --from-oci-layout "$T/essai/l:essai" "$REG_HOTE/builds/fermetures/essai:chains" --to-ca-file "$P/ca-poc.crt" --to-registry-confi
+       poc/bricks/03-deps-closure/prefetch.sh:163:    && echo "OK   poc-build (Chains) : tag écrit dans builds/fermetures/essai" || { echo "KO   poc-build : tag refusé" >&2; exit 1; }
+       poc/bricks/03-deps-closure/prefetch.sh:164:  attendu "lecture anonyme" "$(oras manifest fetch --descriptor --ca-file "$P/ca-poc.crt" "$REG_HOTE/builds/fermetures/essai@$d" | jq -r .digest)" 
+     builds/fermetures/essai, documents *.md de claude/focused-fermi-ul5y20 qui le citent : 
+     builds/fermetures/essai, objets du cluster qui le citent (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks) : aucun
+     builds/fermetures/essai, tags dans Zot : 0 .sig, 0 .att, autres : chains
+## autres sessions : PipelineRuns de builds créés depuis 2026-11-26T20:00:00Z, TaskRuns non terminés
+     s6-07d-deb-1 (2026-11-26T21:25:02Z, Succeeded) ; s6-07d-deb-2 (2026-11-26T21:32:42Z, Succeeded) ; s6-07d-fermeture-1 (2026-11-26T21:08:19Z, Succeeded) ; s6-07d-fermeture-2 (2026-11-26T21:09:05Z, Succeeded)
+     TaskRuns non terminés : aucune
+## audit de Zot dans Loki (chemin de lecture d'après la poussée) : écritures sur /v2/tekton/ depuis 2026-11-26T20:00:00Z
+     21 écriture(s), sujets poc-ecriture ; écritures de manifeste :
+       2026-11-26T21:07:42.688432108Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-deb-sample-app/manifests/07d 201
+       2026-11-26T21:18:47.852441232Z poc-ecriture PUT /v2/tekton/tasks/construire-deb/manifests/07d 201
+       2026-11-26T21:20:36.102015163Z poc-ecriture PUT /v2/tekton/pipelines/sample-app-deb/manifests/07d 201
+     dépôts écrits (toutes écritures) : /v2/tekton/pipelines/prefetch-deb-sample-app (7) /v2/tekton/pipelines/sample-app-deb (7) /v2/tekton/tasks/construire-deb (7) 
+     témoin du chemin : écritures sur /v2/ dans la dernière heure : 9, sujets poc-fermetures
+## bilan : 28 cas, 0 écart(s)
+CODE DE SORTIE 0
+2026-11-26T22:52:32Z

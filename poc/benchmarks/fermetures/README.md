@@ -1616,3 +1616,83 @@ Faisable n'est pas adopté. Rien ne tourne : aucune TaskRun, aucun bundle dans l
 - **07d.** La relecture de 22:29:24 était une commande hors journal. Ce sont les relevés 2 et 3 qui sont cités.
 - **En-têtes des gabarits.** `tache/fermer-gomod.yaml` et `tache/publier-fermeture.yaml` disaient « jamais appliqué », et « ni signée » pour la variante. Ils disent maintenant ce qui a été joué et signé. Les commentaires n'entrent pas dans le rendu : [signature-repetition-3](resultats/signature-repetition-3.log) (22:34:16) retrouve les rendus `ffb97770…` et `ebe75319…` et les deux empreintes hors signature, avec 46 cas et 0 écart.
 - **Suite.** L'ordre écrit n'est pas un plan ; la place de la liste revue est un choix du propriétaire, comme le dépôt de la fermeture.
+
+## Bundles des deux tâches dans le vrai Zot : relevé, répétition et prédictions avant passage (22:56:43)
+
+**Ce qui serait écrit.** Deux manifestes dans le vrai Zot, par le compte `poc-ecriture`, au tag neuf `sans-hermeto` :
+- `tekton/tasks/prefetch-gomod:sans-hermeto`, bundle de [`tache/prefetch-gomod.v3.signee.yaml`](tache/prefetch-gomod.v3.signee.yaml) (sha256 `a90febef…`), digest prévu `sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550` ;
+- `tekton/tasks/publier-fermeture:sans-hermeto`, bundle de [`tache/publier-fermeture.v2.signee.yaml`](tache/publier-fermeture.v2.signee.yaml) (sha256 `e3e6e070…`), digest prévu `sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e`.
+
+Rien n'est signé et aucune clé de signature n'est lue. Ni la liste revue, ni la pipeline, ni le cluster ne sont touchés. Les tags `f2` et `s4b` restent sur leurs digests.
+
+**C'est définitif.** `stockage/zot.json` n'accorde `delete` à personne. La rétention de `**` garde les manifestes, même sans tag (`deleteUntagged` à `false`). Le compte `poc-ecriture` a `update` sur `**` : il pourrait déplacer un tag, mais le script ne le fait jamais ([bundles-lecteurs-tags-1](resultats/bundles-lecteurs-tags-1.log)).
+
+**Ce que cela ouvre.** Une fois poussées, les deux tâches se résolvent par digest depuis `tekton/tasks`, dans le motif de la `VerificationPolicy` `taches-plateforme`, et leur signature est celle que cette politique exige. `tekton-references` admet tout bundle de `tekton/tasks` épinglé par digest. D'après le relevé de la signature, rien de déployé ne lie une tâche à `taches.yml`. Entre ces bundles et une exécution, il ne reste que la création d'un run dans `builds`.
+
+**Ce qui change**, commité avec cette section, sans rien dans Zot ni dans le cluster : [`bundles.sh`](bundles.sh), neuf, frère de `signature.sh` (non touché) et de `bricks/05-rpm-mock/m5b-republier.sh`, le précédent de la republication de bundles signés. Il a trois étapes :
+- **`releve`**, en lecture seule. Il ne fait que `test -s` sur le mot de passe de `poc-ecriture`.
+- **`repetition`.** Le relevé utile, puis un Zot jetable (`127.0.0.1:5077`, compat `docker2s2`). Aucune écriture dans le vrai Zot, mot de passe non lu.
+- **`pousser`**, sur accord (`ACCORD`, recopié au journal). Il rejoue d'abord la répétition entière dans le même passage, et ne touche au vrai Zot que si elle tient.
+  - **Juste avant chaque poussée**, en lecture anonyme : les tags en service sont inchangés, et le tag et le digest prévus sont absents.
+  - **Après chaque poussée**, le digest relu doit égaler le prévu, sinon le script s'arrête sans pousser le suivant. Celui qui est poussé reste.
+  - **Après les deux**, il relit les couches, la liste revue déployée, les PipelineRuns et l'audit de Zot dans Loki.
+
+  L'authentification est écrite sous le dossier de travail (0700, fichier 0600, forme d'`auth_zot` de `commun.sh` l. 49 à 53). Elle est retirée après les poussées, et le dossier est effacé à la sortie, même en échec.
+
+  `pousser` impose l'environnement de M5b : `TZ=Europe/Paris` et `SOURCE_DATE_EPOCH` absente, contrôlées comme des cas (`tkn` 0.46.2 écrit l'époque 0 en heure locale, et le digest en dépend). `signature.sh` ne fixait pas le fuseau : `cdcd0efb` et `da8ba68a` y tenaient parce que le poste est à l'heure de Paris.
+
+**Ce qu'est une couche de bundle.** Mesuré au Zot jetable par une sonde ([bundles-sonde-couche-1](resultats/bundles-sonde-couche-1.log)), puis par les répétitions : une couche, un fichier nommé comme la tâche. C'est une resérialisation JSON du fichier signé. Les octets diffèrent, mais l'objet chargé est égal, signature comprise. La date de création est `1970-01-01T01:00:00+01:00`.
+
+**Relevé** (22:52:29 à 22:52:32 UTC, [bundles-releve-2](resultats/bundles-releve-2.log), 28 cas, 0 écart). Il est égal au relevé 1 (22:51:43) sur Zot. Le relevé 1 n'excluait pas les journaux du `git grep`, et ne détaillait pas l'audit.
+- **Environnement.** Décalage `+01:00`, `SOURCE_DATE_EPOCH` absente, `tkn` 0.46.2, `crane` 0.20.6.
+- **Fichiers.** Les deux versions ont les sha256 attendus et une ligne de signature. Elles sont acceptées par `taches.pub` (`9e118e03…`) et refusées par une clé jetable.
+- **Références du contenu signé dans Zot.** `outils-prefetch@68e0ae70` et `outils-horodatage@c7bebae2` sont présentes. `fermer-49f060449a` est immuable et égale au rendu.
+- **Zot.**
+  - Les tags en service sont ceux du relevé de la signature : `prefetch-gomod` `f2` `5e7e5662` et `s4b` `170bef53`, `publier-fermeture` `f2` `7fa92ad3`, pipeline `f2` `17aff581`.
+  - Le tag `sans-hermeto` et les deux digests prévus sont absents.
+- **Liste revue.** Le `taches.yml` déployé a l'empreinte `95a9f5fa…`. Les deux digests prévus n'y sont pas, ni dans les `taches.yml` des deux branches.
+- **Poste et stockage.**
+  - Le mot de passe de `poc-ecriture` est présent (droits 600, non lu).
+  - Le port 5077 est libre.
+  - Il reste 11 621 744 640 octets libres sur `/` de `sc-stockage` ; le seuil de la poussée est 1 Gio.
+- **Autres sessions.**
+  - Les seuls PipelineRuns depuis 20:00 UTC sont les quatre `s6-07d-*`, et aucun TaskRun n'est en cours.
+  - L'audit de Zot dans Loki compte 21 écritures sous `/v2/tekton/` depuis 20:00, toutes de `poc-ecriture` et toutes de la 07d. Ses trois PUT de manifeste portent le tag `07d` (201), entre 21:07:42 et 21:20:36 : `pipelines/prefetch-deb-sample-app`, `tasks/construire-deb` et `pipelines/sample-app-deb`. Aucune n'est dans nos deux dépôts. Ce chemin de lecture sera celui d'après la poussée.
+- **Lecteurs des tags de Zot** ([bundles-lecteurs-tags-1](resultats/bundles-lecteurs-tags-1.log)). Seize fichiers lisent `tags/list` ou `_catalog`, mais aucune de ces lignes ne nomme `tekton/`. Huit scripts de brique citent à la fois `tekton/` et une lecture de tags ; ce sont des scripts de mesure, non relus un par un. L'exportateur des KPI ne lit que `builds/sample-app`, `-deb` et `-rpm` ([pod-kpi-lecture-1](resultats/pod-kpi-lecture-1.log)).
+
+**Répétition** (22:53:44 à 22:53:48 UTC, [bundles-repetition-4](resultats/bundles-repetition-4.log)) : 48 cas, 0 écart.
+- **Relecture dans le vrai Zot**, éprouvée en lecture anonyme sur le bundle en service `prefetch-gomod@5e7e5662`. Une couche, objet égal à la v1 versionnée et différent de la v3 (témoin), accepté par `taches.pub`, refusé par la clé jetable.
+- **Zot jetable.**
+  - Les trois témoins redonnent `5e7e5662`, `170bef53` et `7fa92ad3`.
+  - Au tag `sans-hermeto`, `cdcd0efb…` et `da8ba68a…`, égaux aux prévus. Les couches relues sont égales aux fichiers versionnés, différentes des v1, acceptées par `taches.pub` et refusées par la clé jetable.
+  - Témoin du fuseau : sous `TZ=UTC`, la v3 donne `73559430…`, un autre digest.
+  - Refus rejoués : un tag déjà sur le prévu est refusé, sans poussée. Un tag occupé par un autre digest est refusé aussi, et ce tag ne bouge pas. Avec un digest prévu altéré d'un caractère, la poussée s'arrête sur l'écart.
+  - Le Zot jetable est arrêté à la fin.
+- **Répétitions 1 à 3** (22:52:46 à 22:53:26) : 42, 26 et 43 cas, sans écart. La 2 s'est arrêtée sur une erreur du script : une espace perdue entre deux arguments, « $3 unbound variable », code 1. La 1 précède l'attente de l'arrêt du Zot jetable et la correction d'un libellé. La 3 précède la relecture dans le vrai Zot.
+
+Le passage ajoute, à la suite de ces 48 cas : 2 poussées, 4 tags en service relus, 2 × 6 contrôles de la poussée (tag relu, puis les cinq de la couche) et la liste revue, soit 19 cas.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **BP1** Gardes passées : accord recopié, mot de passe présent. Décalage `+01:00`, `SOURCE_DATE_EPOCH` absente, `tkn` 0.46.2 | en-tête, entrée | haute |
+| **BP2** La répétition entière tourne dans le même passage, avant toute écriture dans le vrai Zot : 48 cas, 0 écart, comme bundles-repetition-4 | « avant le vrai Zot » | haute |
+| **BP3** Avant les poussées : plus de 1 Gio libre sur `sc-stockage`, `taches.yml` déployé `95a9f5fa…`. Les PipelineRuns depuis 20:00 et les TaskRuns en cours sont nommés dans la même lecture. Le relevé 2 montre les quatre `s6-07d-*` et aucun TaskRun ; un run de plus de la 07d ne changerait pas les poussées, qui visent d'autres dépôts | avant les poussées | haute |
+| **BP4** Juste avant chaque poussée, tags en service inchangés et garde « libre » | poussées | haute |
+| **BP5** `prefetch-gomod:sans-hermeto` → `sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550`, puis `publier-fermeture:sans-hermeto` → `sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e`. `tkn bundle push` rend 0 les deux fois | poussées | haute |
+| **BP6** Après : `f2`, `s4b` et la pipeline `f2` sont inchangés. Les tags sont `f2 s4b sans-hermeto` pour `prefetch-gomod` et `f2 sans-hermeto` pour `publier-fermeture` | après | haute |
+| **BP7** Couches relues dans le vrai Zot : une couche, un fichier nommé comme la tâche. L'objet est égal au fichier versionné et différent de la v1 (témoin), accepté par `taches.pub`, refusé par la clé jetable | après | haute |
+| **BP8** `taches.yml` déployé inchangé (`95a9f5fa…`). Ce passage ne crée aucun PipelineRun ; ceux d'une autre session, s'il y en a, sont nommés | après | haute |
+| **BP9** L'audit de Zot dans Loki montre les écritures du passage sous `/v2/tekton/tasks/`, du seul `poc-ecriture`. Deux sont des PUT de manifeste par le tag `sans-hermeto`, code 201, de la même forme que les trois de la 07d | après | moyenne : Alloy expédie en 60 s au plus, et le script attend autant |
+| **BP10** Bilan : 67 cas, 0 écart, code de sortie 0. Le dossier de travail est effacé, authentification comprise. Le dépôt ne gagne que le journal du passage | bilan, `ls`, `git status` | haute |
+
+**Réserves, écrites d'avance.**
+- **L'authentification de `poc-ecriture` n'est exercée qu'au passage.** Elle n'est pas sondée avant. Un refus (401) n'écrit rien : la première poussée échoue, et le script s'arrête avant la seconde.
+- **La vérification par Tekton dans le cluster n'est toujours pas exercée.** Une poussée ne la déclenche pas, et un dry-run serveur d'une TaskRun ne la déclencherait pas non plus. Elle le sera au premier run.
+- **La configuration déployée de Zot n'est pas relue** (il faudrait `sudo`) ; c'est le `zot.json` du dépôt qui est cité.
+- **La 07d travaille en parallèle**, et ses écritures de ce soir visent d'autres dépôts. Le passage la nomme dans la même lecture que ses gardes.
+
+**Deux choix du propriétaire, posés avec l'accord.** Aucun ne change ce qui serait poussé :
+- **Le dépôt de la fermeture d'essai** (pour la pipeline, plus tard). La porte accepte les deux (`^[^/]+/builds/fermetures/`, `porte.rego` l. 164). Ce qui les distingue, d'après le relevé 2 :
+  - **`builds/fermetures/sample-app`** contient la fermeture F2 en service (`74c265e7`, 1 `.sig` et 1 `.att`). Le code de la branche principale le lit toujours par digest : `bascule.sh` l. 47 (épinglé), `construction.sh` l. 216 (digest lu dans un fichier du poste), les tests de `porte_test.rego` l. 86 et 88. `prefetch.sh` l. 45 y écrit. Aucun objet du cluster ne le cite.
+  - **`builds/fermetures/essai`** sert aux essais du compte `poc-fermetures` (`prefetch.sh` l. 152 à 164). Il a un tag, `chains`, et le second pod y a déjà écrit `51a822e6`, non signé. Aucun objet du cluster ne le cite.
+- **La place de la liste revue**, qui se modifie sur la branche principale, celle de la 07d. Pousser les bundles avant de les lister suit le précédent : `prefetch.sh` pousse le bundle, puis contrôle la liste (l. 244 à 246, `SIGNER=1` : « à ajouter … après revue, puis relancer sans SIGNER »). Reste à placer la liste avant ou après le PipelineRun d'essai.
