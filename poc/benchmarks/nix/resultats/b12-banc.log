@@ -1,0 +1,76 @@
+début : 2026-11-26T23:00:58Z
+banc prêt : transit/keys = ["chains","scanner","tsa","vex"]
+=== releve
+étape releve commencée : 2026-11-26T23:00:59Z ; b12-openbao.sh 28f7a027d158202b… ; BANC
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage inmem
+OK   OpenBao initialisé et descellé
+montages : cubbyhole/ cubbyhole;identity/ identity;secret/ kv;sys/ system;transit/ transit
+politiques : default root vex-signature
+clés de transit/ (nom type version exportable suppression empreinte) :
+     chains ecdsa-p256 1 false false 4c675c0b0de35f64
+     scanner ecdsa-p256 1 false false 2606cb25460393fd
+     tsa ecdsa-p256 1 false false 4c1d151b69ab8897
+     vex ecdsa-p256 1 false false 862aa220a504d4ac
+OK   montage nix-transit/ absent
+OK   politique nix-signature absente
+OK   cle-publique-openbao.txt absent
+étape releve finie : 2026-11-26T23:01:00Z
+OK   K4 : valeur du jeton root absente du journal
+code 0
+=== pose
+étape pose commencée : 2026-11-26T23:01:00Z ; b12-openbao.sh 28f7a027d158202b… ; BANC
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage inmem
+OK   OpenBao initialisé et descellé
+OK   montage nix-transit/ absent
+OK   politique nix-signature absente
+OK   cle-publique-openbao.txt absent
+### avant
+montages : cubbyhole/ cubbyhole;identity/ identity;secret/ kv;sys/ system;transit/ transit
+politiques : default root vex-signature
+clés de transit/ (nom type version exportable suppression empreinte) :
+     chains ecdsa-p256 1 false false 4c675c0b0de35f64
+     scanner ecdsa-p256 1 false false 2606cb25460393fd
+     tsa ecdsa-p256 1 false false 4c1d151b69ab8897
+     vex ecdsa-p256 1 false false 862aa220a504d4ac
+### écritures (les cinq de l'accord)
+1    Success! Enabled the transit secrets engine at: nix-transit/
+2    Success! Tuned the secrets engine at: nix-transit/
+3    Key                       Value
+4    Success! Uploaded policy: nix-signature
+5    cle-publique-openbao.txt écrit : supply-chain-nix-1:FkPkVtYqgiWUd1DTt2puC/jb3lTsL1m3ECjGetM/SXs=
+### relecture
+     nix-transit/ : nix-transit/ transit ; audit_non_hmac_request_keys = ["input"]
+OK   réglage d'audit du moteur
+     clé : type=ed25519 exportable=false allow_plaintext_backup=false deletion_allowed=false latest_version=1 supports_signing=true
+OK   attributs de la clé cache
+OK   politique nix-signature identique à b11/nix-signature.hcl (hors commentaires)
+### après
+montages : cubbyhole/ cubbyhole;identity/ identity;nix-transit/ transit;secret/ kv;sys/ system;transit/ transit
+politiques : default nix-signature root vex-signature
+clés de transit/ (nom type version exportable suppression empreinte) :
+     chains ecdsa-p256 1 false false 4c675c0b0de35f64
+     scanner ecdsa-p256 1 false false 2606cb25460393fd
+     tsa ecdsa-p256 1 false false 4c1d151b69ab8897
+     vex ecdsa-p256 1 false false 862aa220a504d4ac
+OK   clés de transit/ inchangées (type, version, exportable, suppression, empreinte)
+OK   seul montage ajouté : nix-transit/ transit
+OK   seule politique ajoutée : nix-signature
+étape pose finie : 2026-11-26T23:01:02Z
+OK   K4 : valeur du jeton root absente du journal
+code 0
+=== pose, seconde fois (journal du banc effacé)
+étape pose commencée : 2026-11-26T23:01:03Z ; b12-openbao.sh 28f7a027d158202b… ; BANC
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage inmem
+OK   OpenBao initialisé et descellé
+KO   montage nix-transit/ déjà présent
+KO   politique nix-signature déjà présente
+KO   cle-publique-openbao.txt existe déjà
+KO   un objet de la pose existe déjà : aucune écriture
+étape pose finie : 2026-11-26T23:01:03Z
+OK   K4 : valeur du jeton root absente du journal
+bilan : 4 ligne(s) KO
+code 1
+=== témoin : relance de releve sans effacer son journal
+REFUS : journal déjà présent : /home/gigi/.cache/supply-chain-poc/nix-b12-banc/resultats/b12-openbao-releve.log (rien n'est réécrit)
+code 1
+fin : 2026-11-26T23:01:03Z
