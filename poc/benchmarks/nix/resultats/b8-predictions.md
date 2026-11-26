@@ -28,3 +28,12 @@ Choix du propriétaire (26/11/2026) : « Cache signé ». C'est sa demande de d�
 | N3 | Second store vierge, seul substitut notre cache, seule clé approuvée la nôtre : `nix build --dry-run ./b5#go` | **0 dérivation à construire** ; seuls la sortie `go-1.26.10` et sa fermeture d'exécution sont à télécharger |
 | N4 | Construction réelle dans ce second store | Réussie sans aucune construction locale, en moins de 2 min ; chemin `…-go-1.26.10` identique à B7, NarHash `sha256-1ZTqqPzX…`, signature `poc-nix-cache-1` |
 | N5 | Témoin : même second store, avec la clé de cache.nixos.org pour seule clé approuvée | Refus de substitution : aucune signature approuvée, donc Nix devrait tout reconstruire (`--dry-run` : 0 chemin à télécharger) |
+
+## Additif avant le passage de rejeu (demandé par le conseiller)
+
+N4 ne récupère que le produit fini : il ne prouve ni qu'une construction suivante réutilise la toolchain du cache, ni qu'on peut rejouer sans les origines.
+
+| N° | Mesure | Prédiction |
+|---|---|---|
+| N6 | Store vierge, seul substitut notre cache, seule clé la nôtre : `nix build ./b5#go`, puis `nix build --rebuild ./b5#go` | Une seule dérivation construite (`go-1.26.10`), tout le reste substitué depuis notre cache ; aucune ligne « trying http » ; `--rebuild` réussit, donc la sortie reconstruite est identique |
+| N7 | Réécriture du cache, ce qui intéresse le WORM : relancer `nix copy --all` sur le même cache, puis ajouter une signature à un chemin (`nix store sign`) | Le second `nix copy` ne réécrit aucun fichier (chemins déjà présents) ; `nix store sign` réécrit un seul fichier, le narinfo du chemin. Sous Object Lock, ce serait une nouvelle version de ce narinfo |
