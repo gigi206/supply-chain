@@ -1200,7 +1200,7 @@ Quatre questions posées après les verdicts ST1 à ST6, réponses reprises tell
 | Question | Réponse | Ce qui suit |
 |---|---|---|
 | Nom de la tâche qui remplace Hermeto pour sample-app | « Garder prefetch-gomod » | Une troisième version sous ce nom dans `taches.yml`, à côté des deux de Hermeto ; aucune politique en service touchée (`porte.rego` l. 181, `prefetch-sortie`, `builds-sans-internet` de la 08c). Les versions ne se distinguent que par leur digest |
-| Livraison du code de `fermer.py` | « ConfigMap immuable » | Celle de la tâche à sec (T8 à T15) : ConfigMap `fermer-8e5b9268b6`, empreinte contrôlée par l'étape, image d'outils `68e0ae70` inchangée |
+| Livraison du code de `fermer.py` | « ConfigMap immuable » | Celle de la tâche à sec (T8 à T15) : ConfigMap `fermer-49f060449a`, rendue à la reprise pour le code `2c396824` ([tache-rendre-2](resultats/tache-rendre-2.log)), empreinte contrôlée par l'étape, image d'outils `68e0ae70` inchangée. La question posée citait `fermer-8e5b9268b6`, le nom du code `304aea5b`, périmé ; la décision ne dépend pas du nom |
 | Sortie sans `bom.json` (deb et rpm passent par `publier-fermeture`) | « Publier sans refus » | La variante mesurée, à deux lignes : l'absence est journalisée, la fermeture publiée. Seul un lecteur la voit (`SBOM_ABSENT`) |
 | Lecteur du SBOM en service | « que recommande l'advisor ? » | Pas encore tranché ; ne bloque pas le pod d'essai |
 
