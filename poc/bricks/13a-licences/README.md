@@ -173,3 +173,10 @@ des deux étapes établie par les lignes « fait » de `chrono.tsv`. B2 et B3 re
 *Note du 16/11/2026, 21:28:56 UTC* : volet rpm : la normalisation SPDX du tag `BSD and Public Domain` de golang (Rocky 9.7) lui revient, par la décision Q2 du propriétaire (« Oui, reporter ») ; voir [m2-predictions.md](../05-rpm-mock/resultats/m2-predictions.md).
 
 *Note du 16/11/2026, 21:53:30 UTC* : deux points ouverts, non décidés, relevés en portant la notice de Go au spec du rpm (brique 05) et qui touchent aussi le `Comment:` de `debian/copyright` (décision 2 du 12/11) : le texte Go du deb dit « Google Inc. », la `LICENSE` de Go 1.24.7 « Google LLC » ; l'en-tête Sun de `math/log1p.go` porte « provided that this notice is preserved », que la ligne « Based on code © » ne reproduit pas ; voir [m2-predictions.md](../05-rpm-mock/resultats/m2-predictions.md).
+
+*Note du 26/11/2026 (2026-11-26T15:51:20Z), brique 07d* : décision du propriétaire « Sans champ, dérogation », verbatim, sur la question « Que faire de l'axe 1 (Static-Built-Using) ? ». La décision du 12/11 sur l'axe 1 (`Static-Built-Using` tiré de
+`golang-1.24-src`) ne vaut plus pour un deb compilé par Go amont : pas de champ, dérogation lintian
+`statically-linked-binary` justifiée ; la bascule M5 (« champ absent = sortie inchangée ») ne fait alors plus de contrôle
+croisé avec le `.buildinfo` (lu, non mesuré). L'axe 2 (notices en `Comment:`) est rouvert : notices à tirer de l'archive de
+Go amont. Rien n'est appliqué tant que la 07d n'a pas sa carte et son estimation. Détail :
+[README de la 07d](../07d-deb-go126/README.md).

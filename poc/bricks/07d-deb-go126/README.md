@@ -250,3 +250,14 @@ un Go de Debian (`Static-Built-Using`/`Built-Using` en `golang-X.Y`, `Build-Depe
 nom `golang`) ; un champ écrit à la main serait faux, écarté ; le scan lit `stdlib` dans le binaire ; lintian ne bloque pas
 la plateforme. L'axe 2 (notices de la stdlib en `Comment:` de `debian/copyright`) est rouvert aussi. Point ouvert du doc 04 :
 aucun plan de sortie mesuré pour Go amont dans l'image.
+
+## Décision sur l'axe 1 de la 13a (note de 2026-11-26T15:51:20Z)
+
+Décision du propriétaire « Sans champ, dérogation », verbatim, sur la question « Que faire de l'axe 1 (Static-Built-Using) ? ». Pour le deb compilé par Go amont : pas de `Static-Built-Using` (ni règle
+`override_dh_gencontrol`, ni ligne `${misc:Static-Built-Using}` dans `debian/control`) ; dérogation lintian
+`statically-linked-binary` à justifier dans `debian/sample-app.lintian-overrides` ; le compilateur se retrouve par la
+provenance de l'image de builder et par le binaire (`go version -m`, lu aussi par le scan). Condition 4 remplie.
+
+Rouvert, non décidé : l'**axe 2** (notices de la stdlib en `Comment:` de `debian/copyright`) : elles devront venir de
+l'archive amont (`LICENSE`, `PATENTS`) et non plus de `golang-1.24-src`. Question ouverte, non ouverte ici (condition 5) :
+le rpm (05) reste compilé avec le Go de Rocky.
