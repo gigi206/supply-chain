@@ -86,3 +86,12 @@ dans `s4d.sh prealables` (outils de l'hôte, go 1.26.10 de l'image de prefetch, 
 - **R4-R5.** Après assemblage : `debian fermeture src verrou-deb.txt`, **contenu égal aux entrées du pod d'essai** (donc le deb de
   l'essai `7d39e428` vaut pour les vraies entrées) ; fichiers de `debian/` en 0644, `rules` en 0755.
 - **Non rejoué** : les sections sous le busybox de l'image (mesurées en 06 ; `preparer-deb` et ses images ne changent pas).
+
+## Additif du 2026-11-26T21:22:35Z : preparer, premier passage, 1 écart
+
+`construction-go-preparer.log` (gardé) : R1 à R4 tenues (confrontation : 158 paquets ; `vendor/` et `marked` reconstitués). **R5
+en écart** : les entrées de l'essai contiennent deux dossiers vides de plus, `fermeture/miroir/pool/main/g/golang-1.24` et
+`golang-defaults` (`deb-go.sh prealables` retirait les 4 fichiers Go, pas leurs dossiers). Mesuré à la main : aucun autre écart,
+liste des fichiers et de leurs sha256 identique des deux côtés (`b43c7466…`). `construire-deb` ne compte que les fichiers du pool
+(`find … -type f`) et sbuild prend les paquets dans `/w/fermeture` : le deb de l'essai (`7d39e428`) vaut pour les vraies entrées.
+Correction : R5 compare fichiers et sha256, et relève les dossiers vides. Passage suivant en `-2`.

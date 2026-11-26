@@ -258,7 +258,11 @@ etape_preparer() { # hôte seul, lecture anonyme de Zot : sections de preparer-d
   attendu "R4 entrees : contenu de premier niveau" "$(ls "$e" | paste -sd' ')" "debian fermeture src verrou-deb.txt"
   # R5 : comparaison avec les entrées du pod d'essai (deb-go.sh)
   tar -xf "$TD/entrees.tar" -C "$x/essai"
-  attendu "R5 entrées égales à celles du pod d'essai (contenu)" "$(diff -r "$x/essai" "$e" > "$x/essai.diff" 2>&1 && echo égal || echo "différent ($(wc -l < "$x/essai.diff") lignes)")" égal
+  # Corrigé après le premier passage (construction-go-preparer.log, écart consigné) : les entrées de l'essai gardaient deux dossiers
+  # vides (pool/main/g/golang-1.24 et golang-defaults) ; construire-deb ne compte que les fichiers du pool
+  attendu "R5 fichiers et sha256 égaux à ceux des entrées du pod d'essai" \
+    "$(cd "$x/essai" && find . -type f | sort | xargs sha256sum | sha256sum | cut -c1-64)" "$(cd "$e" && find . -type f | sort | xargs sha256sum | sha256sum | cut -c1-64)"
+  echo "R5 dossiers vides : essai $(find "$x/essai" -type d -empty | sed "s#$x/essai/##" | paste -sd' ') ; entrées $(find "$e" -type d -empty | wc -l)"
   attendu "R5 fichiers de debian/ : modes" "$(cd "$e/debian" && find . -type f -printf '%P %m\n' | sort | paste -sd,)" \
     "changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source/format 644"
   echo "R5 entrées obtenues, tar trié : $(tar -C "$e" --sort=name -cf - debian fermeture src verrou-deb.txt | sha256sum | cut -c1-64) (essai : 077b88a8…, modes et dates non comparés)"
