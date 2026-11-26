@@ -1242,6 +1242,8 @@ Le passage tourne sur le banc commité avec les prédictions (`c42369e3`), de 20
 
 **Constat.** La tâche à sec porte désormais le nom des deux versions de Hermeto, sans autre changement : même ConfigMap, même script, même fermeture, mêmes refus. Les sections « Tâche `fermer-gomod` reprise » restent donc valables pour elle. Faisable n'est pas adopté : rien n'a tourné dans un pod ni dans le cluster.
 
+**Réserve : elle ne remplace que la version 1.** Ses paramètres sont ceux de la version 1 (`depot`, `commit` : 08, voie image, sample-app). La version 2 (06, deb) prend en plus `paquets` ; `passage_s4b` n'en a imité la demande qu'en la substituant dans le texte du script. Sous le même nom, la troisième version ne couvre donc pas deb, qui reste sur Hermeto par la version 2. Remplacer celle-ci demanderait une quatrième version, avec `paquets`.
+
 **Brouillon effacé** : `~/.cache/supply-chain-argo-l3/tache/passage-5` (et `passage-r0` de l'essai). Gardé : `rendu/avant-renommage.yaml` (173 Ko), la référence de N2.
 
 **Suite** : le pod d'essai, sous accord. Il demande d'écrire dans le cluster (ConfigMap dans `builds`, puis le pod) ; son lot commencera par un relevé de l'état en service et ses prédictions, dont la présence de `bom.json`.
