@@ -270,3 +270,11 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Conséquence pour cet ADR** : aucune décision ne change. Ajouter un outillage hors paquet (une archive amont tirée par digest et déclarée à Chains) garde la reproductibilité au bit près de la voie deb.
 - **Portée** : un seul passage par la pipeline, comparé à une prédiction ; l'image n'a pas encore servi à construire un deb (étape 6).
 
+
+**Additif du 26/11/2026, écrit à 2026-11-26T21:14:58Z : deb sur l'image Go amont (brique 07d, étape 6, en cours)** ([détail](../../poc/bricks/07d-deb-go126/resultats/fermeture-go-predictions.md)).
+- **Mesuré** : la fermeture deb à 158 paquets, publiée deux fois par la pipeline de la plateforme (`e47f8719…`), est égale à celle
+  prédite sur l'hôte en repoussant la fermeture en service sans les 4 paquets Go (témoin : `bb7599a2` reproduit). Dans un pod
+  d'essai, `construire-deb` (seule l'image change) produit sur `627a3614` un binaire identique au banc.
+- **Conséquence pour cet ADR** : aucune décision ne change. Changer de compilateur dans la voie deb ne touche que la liste de la
+  fermeture, le packaging et l'image de la tâche ; les gabarits de la 06 servent tels quels.
+- **Portée** : la construction par la pipeline et la porte restent à faire.

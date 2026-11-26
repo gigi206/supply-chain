@@ -164,3 +164,8 @@ sec ; rien de publié, l'exposition du deb en service ne change pas.
 pipeline de la plateforme (`builds/builders/sbuild-debian13@627a3614…`, provenance signée par Chains, archive Go dans
 `resolvedDependencies`). Le deb en service n'est pas reconstruit (étape 6) : son exposition à `GO-2026-6859` ne change pas.
 Aucune note de l'ADR 0000 ne change.
+
+**Additif (brique 07d, note de 2026-11-26T21:14:58Z).** Étape 6 en cours. Deb 1.0.0-3 construit dans un pod d'essai Kata sur l'image Go amont
+(`7d39e428…`, non publié) : scan hors ligne 0 entrée `stdlib`, `GO-2026-6859` absente, 5 entrées sur chi (VEX à faire, le VEX en
+service est lié au digest `60f25f5c`). Le deb en service n'est pas encore remplacé : son exposition ne change pas. Aucune note de
+l'ADR 0000 ne change.
