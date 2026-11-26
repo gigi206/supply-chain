@@ -994,3 +994,38 @@ Code gelé `2c396824` (commit `e6c6ea3b`), empreinte identique au début, à la 
 **Constat.** `fermer.py` range désormais ce que le service consomme comme Hermeto : Go sous `deps/gomod/pkg/mod/cache/download`, archives npm d'un `package-lock` à plat. Sur les deux vrais projets `package-lock`, les chemins et les octets sont ceux de la sortie de Hermeto (essai à sec). Rien d'autre n'a bougé : même contenu, mêmes SBOM, mêmes verdicts de tous les bancs. Avec la tâche reprise (sections précédentes, « Tâche `fermer-gomod` reprise »), aucun consommateur du service n'a à changer pour lire notre fermeture. Faisable n'est pas adopté : rien n'a tourné dans un pod ni dans le cluster.
 
 **Brouillons effacés après ces verdicts** : `brouillon-c15`, `brouillon-c15-cache`, `fermetures-c15-de-cote`. Gardé : `fermetures-c15-copie`, que relisent `comparer_boms.py c15` et `comparer_fermetures.py c15`.
+
+## SBOM signé publié : relevés avant le choix de la forme (26/11/2026, 18:58:38 UTC)
+
+Étape prévue après la tâche : publier, signé, le SBOM que `fermer-gomod` écrit. Ce relevé est en lecture seule : rien n'est écrit hors de ce README, rien n'est lancé, ni dans le cluster ni dans Zot. `fermer.py` reste gelé à `2c396824`.
+
+**Relevés.**
+1. **Le service ne publie aucun SBOM.** `publier-fermeture` écarte `bom.json` des couches et n'en journalise que l'empreinte (`08-trust-plane/politique/taches/publier-fermeture.yaml`, l. 63 et 71). Le scan de la 07a (D1 a) refait un SBOM par Syft, sur l'image et sur la source, puis l'efface : seul le prédicat de scan est signé, par la clé du scanner.
+2. **Le document 02** prévoit le SBOM de la fermeture en referrer du dépôt `deps/<projet>/<type>` (§ 4), et son empreinte en `byproducts` de la provenance (`sbom-hermeto`, § 3).
+3. **Notre `bom.json` est stable.** Passages 3 et 4 de la tâche : égaux à l'octet (`1e31d954…`, 1252 octets), sans `serialNumber` ni horodatage. Son nom racine vient du dossier de clone : `sample-app`, et `depot` au passage 1. Toute empreinte qui contient le SBOM suit donc ce nom. Les plus gros du corpus font 927 437 octets (`yarn1-webpack`) et 851 458 (Signal).
+4. **Ce que Chains signe déjà autour de la fermeture.** La vraie fermeture `74c265e7` (`~/.cache/supply-chain-argo-l3/porte/reel`) a 4 enveloppes. Deux sont des provenances de TaskRun (`publier-fermeture`), sans `byproducts`. Les deux autres sont des provenances de PipelineRun (pipeline `prefetch-sample-app`) : leurs `byproducts` portent les résultats de la tâche de prefetch (`taskRunResults/f2-prefetch-1-prefetch/CHAINS-GIT_COMMIT` et `…/CHAINS-GIT_URL`), parce que `enable-deep-inspection` vaut `"true"` (`08-trust-plane/tekton/chains/chains-config.yaml`, l. 18). Lu dans Chains v0.29.9 (`results.go`, `GetResultsWithoutBuildArtifacts` ; `pipelinerun.go`, `byproducts`) : tout résultat qui n'est ni artefact ni image y entre, avec sa valeur JSON pour contenu. Un résultat `SBOM_SHA256` de la tâche serait donc signé dans la provenance de PipelineRun de la fermeture. La forme est mesurée pour `CHAINS-GIT_*`, pas pour ce nom. Un nom en `…ARTIFACT_OUTPUTS` marqué artefact en serait exclu.
+5. **La provenance de TaskRun de la tâche de prefetch n'est rangée nulle part** : le stockage est `oci` seulement (l. 13), cette tâche n'a pas de sujet, et Chains saute alors l'envoi au registre (`storage/oci/legacy.go`, l. 114 à 116, « No image subject to attest »). Les octets du SBOM doivent donc passer par `publier-fermeture`, la seule tâche qui a un compte Zot (création par digest sous `builds/fermetures/**`).
+6. **Second sujet de Chains** (lu, non mesuré) : un résultat `X_ARTIFACT_OUTPUTS` marqué `isBuildArtifact: "true"` devient un sujet signé, avec `.sig` et `.att` (`signable.go`, `ExtractOCIImagesFromResults` ; `storage/oci/legacy.go`, l. 194 à 196, une attestation par sujet). C'est la forme de résultat d'un échec ouvert de Conforma (tâche non approuvée admise si elle émet un `X_ARTIFACT`), et cela ajoute un sujet au compte d'enveloppes de la porte.
+7. **Mesuré contre tout ajout dans le dépôt d'un digest signé** : un bundle en referrer y fait ignorer `.sig` et `.att` (R5 de la 10). Et cosign tait sans erreur une attestation signée qu'il ne sait pas lire (porte Kyverno).
+8. **Consommateurs.** Si `bom.json` devient une couche, la fermeture tirée est exactement le dossier `sortie/fermeture`. Le banc `consommer` copie ce dossier entier, `bom.json` compris : la construction de l'image n'en est pas gênée (T12). `assemblage` l'écarte (« tous ses fichiers sauf `bom.json` ») : l'étape de deb avec `bom.json` n'est pas mesurée. `cachemod` ne copie que `deps/gomod/pkg/mod`.
+9. **Ce SBOM décrit la fermeture, pas l'image.** Pour sample-app (demande Go seule) : 2 composants, le module principal et chi, ni stdlib Go ni `marked` ; le SBOM fusionné de la 07a a les deux. Posé sur l'image et marqué `fermeture-complete: oui`, il se lirait comme le SBOM complet de l'image.
+
+**Formes possibles.**
+
+| Forme | Signataire et sujet | Ce qui change | Prix |
+|---|---|---|---|
+| **A. Couche de la fermeture** (recommandée) | Chains, comme aujourd'hui ; sujet : la fermeture, que la provenance de l'image nomme déjà (`resolvedDependencies`) | `publier-fermeture` : `! -name bom.json` retiré (tâche signée, liste revue) | Le digest de la fermeture change (4 couches au lieu de 3) et suit le texte du SBOM. Le document 02 et la brique 03 le tenaient hors des couches, à cause de l'instabilité du SBOM de Hermeto. L'étape `assemblage` de deb est à mesurer avec `bom.json` |
+| **B. Empreinte en `byproducts`, octets à part** (forme du document 02) | Chains, dans la provenance de PipelineRun de la fermeture | La tâche émet `SBOM_SHA256` ; `publier-fermeture` pousse `bom.json` comme artefact à part sous `builds/fermetures/**` | Digest de la fermeture inchangé. Mais la vérification doit lire l'attestation de la fermeture et y trouver le bon `byproduct` : c'est le terrain des silences mesurés de cosign |
+| **C. Attestation CycloneDX par une clé dédiée** | Nouvelle clé Transit ; sujet : l'image | Clé, rôle et job de confiance (OpenBao, Zot) ; séparation des clés de l'ADR 0003 encore « À rédiger » | Ne décrit pas l'image (relevé 9). C'est la question D1 de la 07a, pas ce lot |
+
+Écartée : le second sujet de Chains (relevé 6).
+
+**Banc à sec prévu pour la forme choisie**, sur le modèle de `bout.sh` : Zot jetable, clé jetable gardée dans le cache (jamais dans le dépôt) à la place de Chains, script réel de `publier-fermeture` rendu. La vérification se fait de l'extérieur :
+- le SBOM est tiré par digest ;
+- la signature est vérifiée, avec le compte des attestations contrôlé ;
+- ses octets sont ceux du `bom.json` du passage ;
+- chaque empreinte du SBOM est retrouvée dans les couches de la fermeture.
+
+Les négatifs : SBOM altéré après signature, autre sujet, clé étrangère, attestation absente, attestation plus récente illisible. Les prédictions seront commitées avant le passage.
+
+Question laissée à la 07a, non posée ici : le scan pourrait lire ce SBOM au lieu de refaire celui de la source par Syft.
