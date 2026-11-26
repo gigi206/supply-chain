@@ -1,0 +1,54 @@
+{
+  "chainsProvenance": {
+    "chainsPublicKeySha256": "b446c5ffe7b65d3fc39ff2e0f560c8726a4a90bc5221161ec931dfe8597edd19",
+    "envelopes": 4,
+    "timestampTokens": "non vérifiés par cette étape",
+    "transparencyLog": "non (PoC hors ligne)",
+    "verifiedAt": "2026-11-26T23:06:29Z",
+    "verifiedWith": "cosign verify-attestation --type slsaprovenance1, clé publique de Chains (brique 08)"
+  },
+  "covers": [
+    {
+      "path": "dists/poc/InRelease",
+      "sha256": "bfcc95feb09e7eefa8bd6c0b658e27274e89256042dd844ecafafa1b284b4149"
+    },
+    {
+      "path": "dists/poc/Release",
+      "sha256": "ddac5c7137694b8a626872068bccc79b2ecfdcae3a9155ac47653b599177b4c1"
+    },
+    {
+      "path": "dists/poc/Release.gpg",
+      "sha256": "688ccd9dc1ee9904e0e6c4a2b19e985db75a934acec6db5e1323341edd7ce1bb"
+    },
+    {
+      "path": "dists/poc/main/binary-amd64/Packages",
+      "sha256": "4c240107f72c0efdcc9368c0f195b6fd788e86e03bd5e85925b7a087523a7362"
+    },
+    {
+      "path": "dists/poc/main/binary-amd64/Packages.gz",
+      "sha256": "865902a8dbaca928118ed145adafde7008aa78b75c26c54b4c8c30d134f52ec2"
+    },
+    {
+      "path": "pool/main/s/sample-app/sample-app_1.0.0-3_amd64.deb",
+      "sha256": "7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048"
+    }
+  ],
+  "link": "repository",
+  "openpgp": {
+    "fingerprint": "29BA1C48A39C099B7070DCD8C0658591BCF03A86",
+    "publicKeySha256": "20bcaf436ddf28d4a6c0f69384832bb558f5ce6ddc5948da8a801bcd05b749e7"
+  },
+  "signed": {
+    "repository": "signes/depot-apt",
+    "root": "dists/poc/InRelease"
+  },
+  "tools": "apt-utils 3.0.3;gnupg 2.4.7-21+deb13u1;gpg 2.4.7-21+deb13u1+b5;gpgv 2.4.7-21+deb13u1+b5;gzip 1.13-1+deb13u1",
+  "unsigned": {
+    "file": {
+      "name": "sample-app_1.0.0-3_amd64.deb",
+      "sha256": "7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048"
+    },
+    "manifest": "sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97",
+    "repository": "builds/sample-app-deb"
+  }
+}

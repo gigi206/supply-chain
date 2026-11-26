@@ -719,3 +719,21 @@ dans signes/** ? ». [`signes-go.sh publier`](resultats/signes-go-publier.log) (
 accepté par le Zot recréé ; deb tiré en anonyme et contrôlé ; `signes/sample-app-deb@sha256:734e2abd…` (copie du manifeste non
 signé) et `signes/depot-apt@sha256:9764a8ad…` poussés, relus en anonyme, sans tag ; K3, K5, K6 tenus. Écritures définitives
 (`poc-lien` ne peut rien supprimer). Dossier de l'étape effacé. Suite : `attester` (accord), puis `verifier`.
+
+## Additif (note de 2026-11-26T23:07:05Z) : attestations de lien signées et vérifiées (accord) ; OpenPGP de l'étape 7 fait
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu les deux attestations de lien, signées par
+hashivault://lien ? ». [`signes-go.sh attester`](resultats/signes-go-attester.log) (23:06 UTC) **conforme à A1-A3**, 0 KO :
+échéance du secret relue au journal ; SPKI `b253b5ca…` ; clé publique de Chains égale au fichier de `ec784132` ; provenance de
+Chains de `734e2abd` : 4 enveloppes, SLSA v1 ; deux prédicats ACCEPTÉ avant signature ; deux `cosign attest --key
+hashivault://lien` code 0 ; une attestation de lien par objet ; redirection fermée ; K3, K5, K6 tenus.
+[`signes-go.sh verifier`](resultats/signes-go-verifier.log) (anonyme, sans secret) **conforme à V1-V2** : `cosign
+verify-attestation` avec la clé archivée accepte une enveloppe par objet ; contrôle indépendant ACCEPTÉ, **deb 17 contrôles, dépôt
+apt 23**, comme la 09 ; clé jetable refusée deux fois. Énoncés et prédicats archivés (`signes-go-enonce-*.json`,
+`signes-go-predicat-*.json`), sans adresse électronique (grep). Dossiers de travail effacés.
+
+**Pièce OpenPGP de l'étape 7 faite** (décision « Chaîne complète ») : deb `7d39e428` signé par le dépôt apt (O4, clé du PoC),
+copie et dépôt publiés dans `signes/**`, attestations de lien signées par la clé Transit `lien` et vérifiées. Réserves : la porte
+ne juge pas l'attestation de lien (09) ; jetons d'horodatage des attestations non vérifiés (09) ; le rpm, le dépôt rpm et l'ancien
+deb restent absents de `signes/**` ; `essai_attest` non rejoué ; secret `lien` laissé jusqu'à son échéance (2026-11-29T23:04:16Z).
+Reste de l'étape 7 : scan (accord de `scan-go.sh cible` non donné), fraîcheur, déclencheurs, VEX, lecteurs.
