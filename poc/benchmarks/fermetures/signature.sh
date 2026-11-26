@@ -54,8 +54,12 @@ N=0; KO=0
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 releve_ok() { echo "     $*"; }
 empreinte_pub() { openssl pkey -pubin -in "$1" -outform DER 2>/dev/null | sha256sum | cut -c1-16; }
-verifie() { # fichier clé-publique : acceptée | refusée (première ligne d'erreur de tkn)
+verifie() { # fichier clé-publique : acceptée | refusée (sortie de tkn dans $W/verif.out)
   tkn task verify "$1" -K "$2" > "$W/verif.out" 2>&1 && echo acceptée || echo "refusée"
+}
+refus() { # titre fichier clé-publique : « refusée » attendu, puis la raison donnée par tkn (première ligne d'erreur), au journal
+  attendu "$1" "$(verifie "$2" "$3")" refusée
+  echo "     raison (tkn) : $(grep -m1 -i 'error' "$W/verif.out" | cut -c1-200)"
 }
 admission() { # fichier : code de kubectl create --dry-run=server -n builds (rien n'est créé) ; message dans $W/admission.err
   local rc=0
@@ -82,11 +86,16 @@ etape_releve() {
     for c in $(git log --format=%h "$M" -- ":/$f" | head -40); do cmp -s "$w/dep" <(git show "$c:$f") && { t="$c ($(git log -1 --format=%cI "$c"))"; break; }; done
     echo "     $k : déployé $(sha256sum < "$w/dep" | cut -c1-12), $M $(git show "$M:$f" | sha256sum | cut -c1-12), $A $(git show "$A:$f" | sha256sum | cut -c1-12) ; commit de $M égal au déployé : ${t:-aucun}"
   done
-  echo "     références de $M absentes de $A :"
-  diff <(git show "$A:$F" | grep -E '^ *- ref:' | sort) <(git show "$M:$F" | grep -E '^ *- ref:' | sort) | grep '^>' | sed 's/^/       /'
-  echo "     références de $A absentes de $M : $(diff <(git show "$A:$F" | grep -E '^ *- ref:' | sort) <(git show "$M:$F" | grep -E '^ *- ref:' | sort) | grep -c '^<')"
+  for b in "$M" "$A"; do git show "$b:$F" | awk '/^  oci:/ {d = $1} /^ *- ref:/ {print d " " $3}' | sort > "$w/refs-${b##*/}"; done
+  echo "     références de $M absentes de $A (dépôt de la liste, puis digest ; commit de $M qui les ajoute) :"
+  comm -13 "$w/refs-${A##*/}" "$w/refs-${M##*/}" | while read -r d r; do
+    echo "       $d $r ; $(git log -1 -S "${r#sha256:}" --format='%h %cI %s' "$M" -- ":/$F" | cut -c1-140)"
+  done
+  echo "     références de $A absentes de $M : $(comm -23 "$w/refs-${A##*/}" "$w/refs-${M##*/}" | grep -c .)"
   echo "     références de prefetch-gomod et publier-fermeture dans la liste déployée :"
   jq -j '.data["taches.yml"]' "$w/cm.json" | awk '/^  oci:/ {d = $1} /^ *- ref:/ && d ~ /prefetch-gomod:|publier-fermeture:/ {print "       " d " " $3}'
+  echo "## ConfigMaps de tous les espaces dont une clé nomme taches ou porte"
+  kubectl get cm -A -o json | jq -r '.items[] | select((.data // {}) | keys | any(test("taches|porte"))) | "     \(.metadata.namespace)/\(.metadata.name) : clés \([.data | keys[] | select(test("taches|porte"))] | join(","))"'
   echo "## vérification des tâches par Tekton (trusted resources)"
   kubectl get verificationpolicies.tekton.dev -A -o json | jq -r '.items[] | "     \(.metadata.namespace)/\(.metadata.name) : mode \(.spec.mode), motifs \([.spec.resources[].pattern] | join(" ")), autorités \([.spec.authorities[].name] | join(","))"'
   kubectl get verificationpolicies.tekton.dev -n builds taches-plateforme -o json | jq -r '.spec.authorities[0].key.data' > "$w/vp.pub"
@@ -122,6 +131,9 @@ etape_releve() {
   echo "## autres sessions : PipelineRuns de builds créés depuis 2026-11-26T20:00:00Z, et TaskRuns en cours"
   kubectl get pipelinerun -n builds -o json | jq -r '.items[] | select(.metadata.creationTimestamp >= "2026-11-26T20:00:00Z") | "     \(.metadata.creationTimestamp) \(.metadata.name) \(.status.conditions[0].reason // "-") fin \(.status.completionTime // "-")"' | sort
   echo "     TaskRuns non terminés : $(kubectl get taskrun -n builds -o json | jq -r '[.items[] | select((.status.completionTime // "") == "") | .metadata.name] | join(",")')"
+  echo "## dépôt : lecteurs du nom de pas « prefetch » (grep de step-prefetch et \"prefetch\" sous poc/bricks et porte-kyverno, hors resultats/)"
+  grep -rn 'step-prefetch\|"prefetch"' --include='*.sh' --include='*.py' --include='*.rego' --include='*.yaml' --include='*.yml' --include='*.jq' \
+    --include='*.json' "$B" ../porte-kyverno 2>/dev/null | grep -v '/resultats/' | cut -c1-170 | sed 's/^/     /'
   echo "## poste"
   echo "     clé des tâches : $(test -s "$CLE_TACHES" && echo présente || echo ABSENTE), droits $(stat -c %a "$CLE_TACHES" 2>/dev/null) ; tkn $(tkn version --component client 2>/dev/null) ; port 5077 : $(ss -ltn | grep -c ':5077 ') écoute(s)"
   echo "     versions à écrire : $VERSION_PREFETCH $(test -e "$VERSION_PREFETCH" && echo PRÉSENTE || echo absente), $VERSION_PUBLIER $(test -e "$VERSION_PUBLIER" && echo PRÉSENTE || echo absente)"
@@ -129,7 +141,7 @@ etape_releve() {
 }
 
 passage() { # mode : repetition (clés jetables) ou signer (clé des tâches, sur accord)
-  local mode=$1 cle pub autre n f d a b x pid=
+  local mode=$1 cle pub autre n f d a b x vp vq pid=
   W=$HOME/.cache/supply-chain-argo-l3/signature-$mode
   test ! -e "$W" || { echo "existe déjà : $W"; exit 1; }
   if [ "$mode" = signer ]; then
@@ -165,12 +177,12 @@ passage() { # mode : repetition (clés jetables) ou signer (clé des tâches, su
   echo "     message : $(head -c 220 "$W/admission.err" | tr '\n' ' ')"
   echo "## 3. témoins de vérification (versions en service)"
   attendu "prefetch-gomod en service, clé publique des tâches" "$(verifie "$SERVICE_PREFETCH" "$PUB_TACHES")" acceptée
-  attendu "prefetch-gomod en service, clé jetable" "$(verifie "$SERVICE_PREFETCH" "$W/jetable-b.pub")" refusée
+  refus "prefetch-gomod en service, clé jetable" "$SERVICE_PREFETCH" "$W/jetable-b.pub"
   echo "## 4. signatures (tkn task sign), vérifications, négatifs"
   for n in $TACHES; do
     tkn task sign "$W/rendu/$n.yaml" -K "$cle" -f "$W/$n-signee.yaml" > "$W/sign.out" 2>&1; attendu "$n : tkn task sign" "$?" 0
     attendu "$n signée : vérifiée par sa clé publique" "$(verifie "$W/$n-signee.yaml" "$pub")" acceptée
-    attendu "$n signée : refusée par l'autre clé" "$(verifie "$W/$n-signee.yaml" "$autre")" refusée
+    refus "$n signée : refusée par l'autre clé" "$W/$n-signee.yaml" "$autre"
     $TACHE_PY egale_signee "$W/$n-signee.yaml" "$W/rendu/$n.yaml" > "$W/egale.txt"
     attendu "$n signée : égale au rendu, signature et champs vides exceptés" "$(cut -d'|' -f3 "$W/egale.txt" | head -1)" égale
     sed -n '1p' "$W/egale.txt" | cut -d'|' -f4- | sed 's/^/     /'
@@ -178,13 +190,13 @@ passage() { # mode : repetition (clés jetables) ou signer (clé des tâches, su
     attendu "$n signée : une seule ligne de signature" "$(grep -c 'tekton.dev/signature:' "$W/$n-signee.yaml")" 1
   done
   sed "s/fermer-49f060449a/fermer-49f060449b/" "$W/prefetch-gomod-signee.yaml" > "$W/alteree-1.yaml"
-  attendu "négatif : prefetch-gomod, ConfigMap du code renommée" "$(verifie "$W/alteree-1.yaml" "$pub")" refusée
+  refus "négatif : prefetch-gomod, ConfigMap du code renommée" "$W/alteree-1.yaml" "$pub"
   sed "s/2c396824aaefa8625bf6de92a64e93f78b913d440045d19b7c1099bcc3e33147/2c396824aaefa8625bf6de92a64e93f78b913d440045d19b7c1099bcc3e33148/" \
     "$W/prefetch-gomod-signee.yaml" > "$W/alteree-2.yaml"
-  attendu "négatif : prefetch-gomod, empreinte du code changée" "$(verifie "$W/alteree-2.yaml" "$pub")" refusée
+  refus "négatif : prefetch-gomod, empreinte du code changée" "$W/alteree-2.yaml" "$pub"
   sed "s/c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0/c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca1/" \
     "$W/publier-fermeture-signee.yaml" > "$W/alteree-3.yaml"
-  attendu "négatif : publier-fermeture, image du pas changée" "$(verifie "$W/alteree-3.yaml" "$pub")" refusée
+  refus "négatif : publier-fermeture, image du pas changée" "$W/alteree-3.yaml" "$pub"
   for x in 1 2 3; do attendu "négatif $x : le fichier altéré diffère bien de la signée" "$(cmp -s "$W/alteree-$x.yaml" "$W/$([ $x = 3 ] && echo publier-fermeture || echo prefetch-gomod)-signee.yaml" && echo identique || echo différent)" différent; done
   attendu "prefetch-gomod : empreinte hors signature égale à celle épinglée" "$(champ "$W/sans.txt" prefetch-gomod 3)" "$SANS_SIG_PREFETCH"
   attendu "publier-fermeture : empreinte hors signature égale à celle épinglée" "$(champ "$W/sans.txt" publier-fermeture 3)" "$SANS_SIG_PUBLIER"
@@ -224,13 +236,16 @@ passage() { # mode : repetition (clés jetables) ou signer (clé des tâches, su
     echo "BUNDLE|$n|$a"
   done
   kill "$pid" 2>/dev/null; pid=
-  if [ "$mode" = signer ] && [ "$KO" = 0 ]; then
-    echo "## 8. signatures versionnées"
-    cp "$W/prefetch-gomod-signee.yaml" "$VERSION_PREFETCH"; cp "$W/publier-fermeture-signee.yaml" "$VERSION_PUBLIER"
-    attendu "versions écrites, égales aux signées" "$(cmp -s "$W/prefetch-gomod-signee.yaml" "$VERSION_PREFETCH" && cmp -s "$W/publier-fermeture-signee.yaml" "$VERSION_PUBLIER" && echo oui)" oui
-    for x in "$VERSION_PREFETCH" "$VERSION_PUBLIER"; do echo "     $x : sha256 $(sha256sum < "$x" | cut -c1-64)"; done
-  elif [ "$mode" = signer ]; then echo "écart : signatures NON versionnées"; fi
+  # répétition : même étape, vers le dossier de travail (effacé) ; passage : vers tache/, seulement si tout a tenu
+  if [ "$mode" = signer ]; then vp=$VERSION_PREFETCH; vq=$VERSION_PUBLIER; else mkdir -p "$W/tache"; vp=$W/$VERSION_PREFETCH; vq=$W/$VERSION_PUBLIER; fi
+  if [ "$KO" = 0 ]; then
+    echo "## 8. signatures versionnées ($([ "$mode" = signer ] && echo "sous tache/" || echo "dans le dossier de travail, effacé"))"
+    cp "$W/prefetch-gomod-signee.yaml" "$vp"; cp "$W/publier-fermeture-signee.yaml" "$vq"
+    attendu "versions écrites, égales aux signées" "$(cmp -s "$W/prefetch-gomod-signee.yaml" "$vp" && cmp -s "$W/publier-fermeture-signee.yaml" "$vq" && echo oui)" oui
+    for x in "$vp" "$vq"; do echo "     ${x#$W/} : sha256 $(sha256sum < "$x" | cut -c1-64)"; done
+  else echo "écart : signatures NON versionnées"; fi
   echo "## bilan : $N cas, $KO écart(s)"
+  [ "$KO" = 0 ]
 }
 
 case ${1:-} in
