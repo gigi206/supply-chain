@@ -11,8 +11,8 @@
 #   fraicheur  VM sc-stockage, ACCORD NOMMÉ (ssh et sudo, changement de configuration) : drop-in s6a-deb.conf relu (attendu : celui
 #              posé par la 07c le 24/11), seul le digest du deb change, daemon-reload, un passage de fraicheur-scan ; horodatage
 #              du deb = dernier scan de 734e2abd
-# Retour arrière : CronJob de $T/avant.json (cible) et drop-in de $T/en-place.conf (fraicheur), reposés de la même façon, au choix
-# du propriétaire. Réserve écrite d'avance : un kubectl replace ne laisse aucune trace dans Loki (pas d'audit de l'API), comme le
+# Retour arrière : CronJob de $T/avant.json (cible), sans metadata.resourceVersion (kubectl replace refuse une version périmée), et
+# drop-in de $T/en-place.conf (fraicheur), reposés de la même façon, au choix du propriétaire. Réserve écrite d'avance : un kubectl replace ne laisse aucune trace dans Loki (pas d'audit de l'API), comme le
 # patch de la ConfigMap de l'étape 6 ; le Job du scanner, lui, y écrit (espace scan). Le rejeu de zéro (s6a.sh, rejeu.sh) garde
 # 60f25f5c jusqu'à la clôture (décision « Variante dans la 07d ») : il ramènerait ces cibles à 60f25f5c.
 # Prédictions : resultats/scan-go-predictions.md, commitées avant tout lancement.

@@ -72,3 +72,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 22:06:39 (26/11) | 22:06:52Z | décision « À l'étape 7 » (déclencheurs) consignée (début : message du journal de session ; attente non comptée) |
 | 22:29:45 (26/11) | 22:40:00Z | étape 7 à sec : lecture des modèles (07c, 09, 07a) et de l'état en service, avis du conseiller, variante d'O4 et prédictions, préalables et répétition OpenPGP, scan-go.sh et prédictions, note du README (début : message « continue » du journal de session) |
 | 22:45:57 (26/11) | 22:46:21Z | décision « Chaîne complète » (OpenPGP) consignée (début : message du journal de session ; attente non comptée) |
+| 22:46:13 (26/11) | 22:50:26Z | étape 7 : lecture d'O5 de la 09 (o5-openbao.sh, o5-signes.sh, o5-signes.py, o5-lien.py), avis du conseiller, lectures (clé de Chains, CronJobs, comptes d'O5), note du README (début = fin de la tranche précédente) |

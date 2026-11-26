@@ -629,3 +629,24 @@ la clé Transit `lien`). Conséquences connues : la clé `lien` est à recréer 
 configuration, accord nommé) ; les écritures dans `signes/**` sont définitives (`poc-lien` ne peut rien supprimer) ;
 `o5-signes.sh` refuse les écritures dans Zot de 23:30 à 08:00 UTC. Chaque geste garde son accord nommé (signature O4, OpenBao,
 écritures dans Zot, attestation). Suite : variante d'O5 écrite à sec.
+
+## Additif (note de 2026-11-26T22:50:26Z) : lectures avant la variante d'O5 (avis du conseiller)
+
+- **Clé publique de Chains** : `08-trust-plane/resultats/chains-cle-publique.pem` vaut `b446c5ff…` (commit `ec784132` du rejeu,
+  23/11) ; le témoin de `chains()` d'`o5-signes.sh`, lu dans `m4c-provenance.log` (05), vaut `1e7b2a03…`. Lancée telle quelle,
+  l'O5 de la 09 refuserait. La variante prendra pour témoin le fichier de `ec784132`, celui qui a vérifié les 4 enveloppes de
+  `734e2abd` à l'étape 6 (`construction-go-provenance.log`).
+- **Fenêtre 23:30-08:00 d'`o5-signes.sh`** (mesure de M1b à 00:01) : aucun CronJob du cluster à 00:01 (relevé : rattrapage,
+  rattrapage-deb, horodatage chaque minute ; scans à 09:30 et 11:15). Les timers des VM ne sont pas lus (ssh = accord). La garde
+  reste en place ; la lever est un choix du propriétaire.
+- **Comptes de la 09 à reprendre en prédiction** (`o5-signes-verifier.log`) : deb 17 contrôles, dépôt apt 23.
+- **Forme retenue** : copies d'`o5-openbao.sh` et d'`o5-signes.sh` (diff au journal, bancs de la 09 rejoués avant tout
+  accord) ; modules Python de la 09 importés, seules les données changent (attendus, fichiers, nom du deb), cas `deb` et
+  `depot-apt` seuls ; `essai_attest` non rejoué (écritures définitives). Secret `lien` et clé publique dans la 07d (dossier de
+  secrets neuf, jamais lu) ; contrôle final des clés Transit « avant + lien » (`vex` existe désormais) ; échéance du secret
+  relue dans son journal. Le relevé d'OpenBao emploie le jeton root de `08/secrets`.
+- **Ordre des accords** : signature O4 (ses lignes `produits :` et `outils :` nourrissent les valeurs attendues d'O5), puis
+  relevé et clé `lien`, politique et accès, publication des deux objets, les deux attestations.
+- **Réserve** : le rpm, le dépôt rpm et l'ancien deb restent absents de `signes/**` ; la 07d ne republie que le deb neuf et son
+  dépôt apt.
+- `scan-go.sh` : en-tête corrigé (retour arrière sans `resourceVersion`), code inchangé.
