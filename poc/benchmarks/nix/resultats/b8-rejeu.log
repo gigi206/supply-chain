@@ -1,0 +1,12 @@
+début : 2026-11-26T21:29:38Z
+N6 étape 1 (obtenir go) : /nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10 ; constructions : 0
+N6 --rebuild : RÉUSSI en 97 s (sortie reconstruite identique à celle du cache)
+N6 dérivations construites (préfixes de journal distincts) : go> 
+N6 chemins copiés depuis notre cache : 46
+N6 lignes « trying http » (téléchargement d'une origine) : 0
+N6 chemins hors .drv dans le store : 240
+N7 second nix copy --all : fichiers avant 4626, après 4626, modifiés ou ajoutés 0
+added 1 signatures
+N7 nix store sign : fichiers réécrits : bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo 
+N7 lignes Sig du narinfo après : 2
+fin : 2026-11-26T21:31:29Z
