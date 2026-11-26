@@ -100,3 +100,7 @@ P7 tenue (`pipeline-go-admission.log`). S1 à S6 tenues (`pipeline-go-signer.log
 
 B1 et B2 tenues (`pipeline-go-bundle.log`, accord « J'autorise ») : `tekton/pipelines/builder-sbuild@sha256:271dbb2f…`, deux poussées, égal au BUNDLE PRÉDIT.
 
+## Additif du 2026-11-26T19:51:13Z : code du PipelineRun écrit à sec
+
+Les étapes `pipeline`, `provenance` et `comparaison` sont ajoutées à `pipeline-go.sh` pendant `kata.sh reseau`. Rien n'est lancé. Les extractions des journaux ont été essayées sur `s4a-builder-1-construire.log` (06 : valeurs de la 06 retrouvées) et sur les journaux d'essai de l'étape 4. E1 à E12 ne changent pas. Deux précisions : un écart à une valeur prédite est compté, n'arrête pas l'étape et donne un KO à la fin ; la comparaison vérifie aussi que les entrées de `usr/local/go` du chroot sont en 0/0 (`tar --numeric-owner`) et que `VERSION` vaut `go1.26.11`.
+

@@ -19,8 +19,15 @@
 #               (builder/builder-sbuild.signee.yaml) écrite seulement sans écart, jamais refaite
 #   bundle      ÉCRITURE dans le vrai Zot (compte poc-ecriture), ACCORD NOMMÉ : tekton/pipelines/builder-sbuild:07d, deux
 #               poussées, digest égal au digest prédit
-# Le PipelineRun, la provenance et la comparaison de l'image (étape 5, suite) seront ajoutés ici, avec leurs prédictions, avant
-# tout lancement. Prédictions : resultats/pipeline-go-predictions.md.
+#   pipeline    cluster et Zot, ACCORD NOMMÉ (écrit à sec le 26/11/2026, prédictions E1 à E12 commitées avant) : un PipelineRun
+#               (s5-07d-builder-1, podTemplate de s4a.sh, Kata pour construire seule) ; journaux des TaskRuns ; runtime et nœud ;
+#               prefetch et preparer en parallèle ; valeurs des journaux comparées aux prédictions (écarts comptés, non
+#               bloquants, KO à la fin) ; digest publié ; signature de Chains ; image en service 749d746c toujours servie
+#   provenance  lecture dans Zot : provenance vérifiée par cosign (clé de Chains), sujet, archive Go, amorce, InRelease et
+#               bundles dans resolvedDependencies ; autre clé refusée
+#   comparaison lecture dans Zot, puis hôte (cache de la 07d) : manifeste, configuration et couches tirées par digest, égales
+#               aux prédictions ; chroot intérieur égal au journal de construire et à l'essai ; Go du chroot (VERSION, go)
+# Prédictions : resultats/pipeline-go-predictions.md.
 # Usage (racine du dépôt) : DISTRO=rke2 mise exec -- bash poc/bricks/07d-deb-go126/pipeline-go.sh <étape>   (journal : resultats/pipeline-go-<étape>.log)
 set -euo pipefail
 export LC_ALL=C
@@ -243,11 +250,144 @@ etape_bundle() {
   echo "$REG/tekton/pipelines/builder-sbuild@$d1" | tee "$T/pipeline.ref"
 }
 
+# --- PipelineRun, provenance et comparaison (écrits à sec le 26/11/2026, pendant kata.sh reseau ; prédictions E1 à E12)
+PR=s5-07d-builder-1
+L1=999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242   # couche racine de 749d746c (s4a-pipeline.log), inchangée (E3)
+IMAGE_HOTE=${IMAGE/$REG/$REG_HOTE}
+ECARTS=0
+mesure() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "ÉCART $1 : $2 (attendu : $3)"; ECARTS=$((ECARTS + 1)); }; }
+borne() { # libellé valeur min max (entiers)
+  if [ -n "$2" ] && [ "$2" -ge "$3" ] && [ "$2" -le "$4" ]; then echo "OK   $1 : $2 (entre $3 et $4)"
+  else echo "ÉCART $1 : ${2:-absent} (attendu entre $3 et $4)"; ECARTS=$((ECARTS + 1)); fi
+}
+pr_json() { # nom : PipelineRun de builder-sbuild 07d, même podTemplate que s4a.sh (pr_json), Kata pour la seule tâche construire
+  jq -n --arg n "$1" --arg b "$(cat "$T/pipeline.ref")" '
+    {zone: {nodeSelector: {zone: "build"}, tolerations: [{key: "zone", operator: "Equal", value: "build", effect: "NoSchedule"}],
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}}}} as $g
+    | {apiVersion: "tekton.dev/v1", kind: "PipelineRun", metadata: {name: $n, namespace: "builds"},
+      spec: {pipelineRef: {resolver: "bundles", params: [{name: "bundle", value: $b}, {name: "name", value: "builder-sbuild"}, {name: "kind", value: "pipeline"}]},
+        workspaces: [{name: "sortie", volumeClaimTemplate: {spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: "2Gi"}}}}}],
+        taskRunTemplate: {serviceAccountName: "build", podTemplate: $g.zone},
+        taskRunSpecs: [{pipelineTaskName: "construire", podTemplate: ($g.zone + {runtimeClassName: "kata"})}]}}' > "$T/pr-$1.json"
+}
+fin_pr() { # nom : attend la fin (3600 s) ; « statut|raison|message » (s4a.sh)
+  local st=""
+  for _ in $(seq 1800); do
+    st=$(kubectl get pipelinerun -n builds "$1" -o jsonpath='{.status.conditions[?(@.type=="Succeeded")].status}' < /dev/null)
+    [ -n "$st" ] && [ "$st" != Unknown ] && break; sleep 2
+  done
+  kubectl get pipelinerun -n builds "$1" -o json < /dev/null | jq -r '.status.conditions[] | select(.type == "Succeeded") | "\(.status)|\(.reason)|\(.message | gsub("\n"; " ") | .[0:300])"'
+}
+val() { sed -n "$2" "$T/$PR-$1.log" | head -n 1; }   # tâche expression-sed : première valeur extraite du journal du TaskRun
+
+etape_pipeline() {
+  local r t p d a b
+  : "${ACCORD:?accord nommé du propriétaire requis (ACCORD=…)}"
+  echo "accord du propriétaire (verbatim) : « $ACCORD »"
+  [ -s "$T/pipeline.ref" ] || { echo "KO   pipeline absente (étape bundle)" >&2; exit 1; }
+  attendu "pipeline : bundle poussé = bundle prédit" "$(cut -d@ -f2 "$T/pipeline.ref")" "$(cat "$T/builder-sbuild.bundle-predit")"
+  pr_json "$PR"; purger_pr "$PR"
+  kubectl create -f "$T/pr-$PR.json" < /dev/null > /dev/null
+  echo "## $PR créé à $(date -u +%H:%M:%S) ($(cat "$T/pipeline.ref"))"
+  r=$(fin_pr "$PR")
+  echo "## $PR terminé à $(date -u +%H:%M:%S) : $r"
+  for t in $(kubectl get taskrun -n builds -l "tekton.dev/pipelineRun=$PR" -o jsonpath='{.items[*].metadata.name}' < /dev/null); do
+    p=$(kubectl get taskrun -n builds "$t" -o jsonpath='{.status.podName}' < /dev/null)
+    kubectl logs -n builds "$p" --all-containers < /dev/null 2>&1 | grep -viE 'jeton|token' > "$T/$t.log" || true
+    echo "### TaskRun $t ($(kubectl get taskrun -n builds "$t" -o jsonpath='{.status.conditions[0].reason}, {.status.startTime} → {.status.completionTime}' < /dev/null)), pod $p"
+    grep -vE '^\s*$' "$T/$t.log" | tail -n 18 | sed 's/^/     /'
+    case $(kubectl get pod -n builds "$p" -o jsonpath='{.metadata.labels.tekton\.dev/task}' < /dev/null) in
+      construire-builder) attendu "E1 $t : runtimeClassName" "$(kubectl get pod -n builds "$p" -o jsonpath='{.spec.runtimeClassName}' < /dev/null)" kata ;;
+      *) attendu "E1 $t : runtimeClassName" "$(kubectl get pod -n builds "$p" -o jsonpath='{.spec.runtimeClassName}' < /dev/null)" "" ;;
+    esac
+    attendu "E1 $t : nœud" "$(kubectl get pod -n builds "$p" -o jsonpath='{.spec.nodeName}' < /dev/null)" sc-build
+  done
+  attendu "E1 PipelineRun $PR" "$(cut -d'|' -f1,2 <<< "$r")" "True|Succeeded"
+  # E1 : prefetch et preparer en parallèle (chacun commence avant la fin de l'autre)
+  a=$(kubectl get taskrun -n builds "$PR-prefetch" -o json < /dev/null | jq -r '[.status.startTime, .status.completionTime] | join(" ")')
+  b=$(kubectl get taskrun -n builds "$PR-preparer" -o json < /dev/null | jq -r '[.status.startTime, .status.completionTime] | join(" ")')
+  mesure "E1 prefetch ($a) et preparer ($b) en parallèle" "$([[ ${a% *} < ${b#* } && ${b% *} < ${a#* } ]] && echo oui || echo non)" oui
+  mesure "E2 archive tirée par preparer" "$(val preparer 's/^archive Go tirée par digest : \([^,]*\), \([0-9]*\) octets, sha256 \([0-9a-f]*\) .*/\1 \2 \3/p')" "go1.26.11.linux-amd64.tar.gz 66999944 $GO_SHA"
+  mesure "E3 mmdebstrap racine" "$(val construire 's/.*mmdebstrap racine : rc 0 en [0-9]* s, \([0-9]*\) octets, sha256 \([0-9a-f]*\).*/\1 \2/p')" "287874560 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242"
+  mesure "E3 chroot sans Go amont" "$(val construire 's/^chroot sans Go amont : sha256 \([0-9a-f]*\), \([0-9]*\) octets.*/\2 \1/p')" "451786240 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086"
+  mesure "E4 chroot avec Go amont" "$(val construire 's/^chroot avec Go amont : sha256 \([0-9a-f]*\), \([0-9]*\) octets ; \(go version [^;]*\) ; \(.*\)$/\2 \1 \3 ; \4/p')" \
+    "696913920 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35"
+  mesure "E5 couche du chroot, configuration" "$(val construire 's/.*couche du chroot sha256:\([0-9a-f]*\) (\([0-9]*\) octets).*configuration sha256:\([0-9a-f]*\).*/\1 \2 \3/p')" \
+    "afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 696924160 ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac"
+  d=$(kubectl get pipelinerun -n builds "$PR" -o json < /dev/null | jq -r '.status.results[] | select(.name == "IMAGE_DIGEST") | .value')
+  echo "$d" > "$T/digest"
+  echo "image publiée : $IMAGE@$d"
+  mesure "E6 digest publié" "$d" sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  mesure "E7 image.tar" "$(val construire 's/^image.tar : \([0-9]*\) octets.*/\1/p')" 984811520
+  borne "E8 tmpfs /w, Go amont ajouté au chroot (Mo)" "$(val construire 's/^tmpfs \/w : \([0-9]*\) Mo (Go amont ajouté au chroot)/\1/p')" 1198 1208
+  borne "E8 tmpfs /w, couche du chroot écrite (Mo)" "$(val construire 's/^tmpfs \/w : \([0-9]*\) Mo (couche du chroot écrite)/\1/p')" 1599 1609
+  borne "E8 memory.peak (octets)" "$(val construire 's/.*memory.peak du cgroup : \([0-9]*\).*/\1/p')" 1800613889 6442450944
+  echo "E8 pour mémoire, échantillonneur : $(val construire 's/^pic du tmpfs \/w : \([0-9]*\) Mo sur \([0-9]*\) relevés.*/\1 Mo sur \2 relevés/p')"
+  attendu "E9 PipelineRun $PR signé par Chains" "$(signe pipelinerun "$PR")" true
+  mesure "E12 image en service 749d746c toujours servie (HTTP)" "$(curl -s -o /dev/null -w '%{http_code}' -I --cacert "$P/ca-poc.crt" -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
+    "https://$REG_HOTE/v2/builds/builders/sbuild-debian13/manifests/sha256:749d746cc9e1a9cfa8c80feac8ff68eae96bd6752c73ae9e46b304c38ad0c590" )" 200
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
+etape_provenance() {
+  local d uid t
+  [ -s "$T/digest" ] || { echo "KO   lancer d'abord pipeline" >&2; exit 1; }
+  d=$(cat "$T/digest"); uid=$(kubectl get pipelinerun -n builds "$PR" -o jsonpath='{.metadata.uid}' < /dev/null)
+  cosign verify-attestation --key "$here/resultats/chains-cle-publique.pem" --type slsaprovenance1 --insecure-ignore-tlog=true \
+    --registry-cacert "$P/ca-poc.crt" "$IMAGE_HOTE@$d" > "$T/att.json" 2> "$T/cosign.err" || { cat "$T/cosign.err" >&2; exit 1; }
+  echo "OK   E10 cosign verify-attestation : $(wc -l < "$T/att.json") enveloppe(s) valide(s) sur $d"
+  jq -c --arg u "$uid" '.payload | @base64d | fromjson | select(.predicate.runDetails.metadata.invocationId == $u)' "$T/att.json" > "$T/prov.json"
+  attendu "E10 enveloppes du PipelineRun $PR" "$(wc -l < "$T/prov.json")" 1
+  jq -r '"buildType : \(.predicate.buildDefinition.buildType)", "resolvedDependencies :",
+    (.predicate.buildDefinition.resolvedDependencies[] | "  \(.name // "-") \(.uri // "-") \(.digest // {} | to_entries | map(.key + ":" + .value) | join(","))")' "$T/prov.json"
+  mesure "E10 sujet" "$(jq -r '.subject | map("\(.name)@sha256:\(.digest.sha256)") | join(",")' "$T/prov.json")" "$IMAGE@$d"
+  mesure "E10 buildType" "$(jq -r '.predicate.buildDefinition.buildType' "$T/prov.json")" https://tekton.dev/chains/v2/slsa-tekton
+  mesure "E11 archive Go" "$(jq -r --arg u "oci://${GO_ARCHIVE%@*}" '.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u) | "sha256:" + .digest.sha256' "$T/prov.json" | sort -u)" "${GO_ARCHIVE#*@}"
+  mesure "E11 amorce" "$(jq -r --arg u "oci://$REG/amont/library/debian" '.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u) | "sha256:" + .digest.sha256' "$T/prov.json" | sort -u)" \
+    sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  mesure "E11 InRelease" "$(jq -r --arg u "$INSTANTANE/dists/trixie/InRelease" '.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u) | .digest.sha256' "$T/prov.json")" "$INRELEASE"
+  for t in "preparer-builder|$PB" "construire-builder|$CB" "prefetch-deb|$PF" "publier-image|$PU"; do
+    mesure "E11 tâche ${t%%|*} (bundle)" "$(jq -r --arg u "$REG/tekton/tasks/${t%%|*}" '.predicate.buildDefinition.resolvedDependencies[]
+      | select(.name == "pipelineTask" and .uri == $u) | "sha256:" + .digest.sha256' "$T/prov.json")" "${t#*@}"
+  done
+  openssl ecparam -genkey -name prime256v1 2> /dev/null | openssl ec -pubout -out "$T/autre.pub" 2> /dev/null
+  refus "E10 provenance vérifiée avec une autre clé" "no matching attestations|invalid signature|signature" \
+    cosign verify-attestation --key "$T/autre.pub" --type slsaprovenance1 --insecure-ignore-tlog=true --registry-cacert "$P/ca-poc.crt" "$IMAGE_HOTE@$d"
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
+etape_comparaison() {
+  local d c l1 l2
+  [ -s "$T/digest" ] || { echo "KO   lancer d'abord pipeline" >&2; exit 1; }
+  d=$(cat "$T/digest"); c=$T/comparaison
+  [ ! -e "$c" ] || find ~/.cache/supply-chain-poc/07d/pipeline-go/comparaison -delete
+  mkdir -p "$c/couche2"
+  SSL_CERT_FILE=$P/ca-poc.crt crane manifest "$IMAGE_HOTE@$d" > "$c/manifeste.json"
+  attendu "digest du manifeste relu" "sha256:$(sha "$c/manifeste.json")" "$d"
+  SSL_CERT_FILE=$P/ca-poc.crt crane config "$IMAGE_HOTE@$d" > "$c/config.json"
+  mesure "E5 configuration (digest)" "sha256:$(sha "$c/config.json")" sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac
+  mesure "configuration (contenu)" "$(jq -c '{architecture, os, env: .config.Env}' "$c/config.json")" '{"architecture":"amd64","os":"linux","env":["PATH=/usr/sbin:/usr/bin:/sbin:/bin","HOME=/w/home"]}'
+  mesure "diff_ids égaux aux digests des couches" "$(jq -c '.rootfs.diff_ids' "$c/config.json")" "$(jq -c '[.layers[].digest]' "$c/manifeste.json")"
+  l1=$(jq -r '.layers[0].digest' "$c/manifeste.json"); l2=$(jq -r '.layers[1].digest' "$c/manifeste.json")
+  mesure "couches du manifeste" "$l1 $l2" "sha256:$L1 sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66"
+  SSL_CERT_FILE=$P/ca-poc.crt crane blob "$IMAGE_HOTE@$l2" > "$c/couche2.tar"
+  attendu "couche du chroot : sha256 de l'archive" "sha256:$(sha "$c/couche2.tar")" "$l2"
+  tar -xf "$c/couche2.tar" -C "$c/couche2" opt/sbuild/trixie-amd64.tar
+  mesure "E4 chroot intérieur (journal de construire, essai)" "$(sha "$c/couche2/opt/sbuild/trixie-amd64.tar")" 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+  mesure "E4 Go du chroot (VERSION)" "$(tar -xOf "$c/couche2/opt/sbuild/trixie-amd64.tar" ./usr/local/go/VERSION | head -n 1)" go1.26.11
+  mesure "E4 Go du chroot : propriétaires des entrées de usr/local/go" "$(tar --numeric-owner -tvf "$c/couche2/opt/sbuild/trixie-amd64.tar" ./usr/local/go | awk '{print $2}' | sort -u | paste -sd' ')" "0/0"
+  find ~/.cache/supply-chain-poc/07d/pipeline-go/comparaison -name '*.tar' -delete   # 1,4 Go : archives relues, non gardées
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
 for e in "$@"; do
   j=$R/pipeline-go-$e.log; k=2
   while [ -e "$j" ]; do j=$R/pipeline-go-$e-$k.log; k=$((k + 1)); done
   case $e in
-    prealables|reseau|admission|signer|bundle) { echo "# pipeline-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+    prealables|reseau|admission|signer|bundle|pipeline|provenance|comparaison) { echo "# pipeline-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;
