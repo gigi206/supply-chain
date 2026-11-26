@@ -399,3 +399,9 @@ Suite : bundle dans le vrai Zot (accord), mesure réseau Kata (accord), puis Pip
 
 Accord « J'autorise » : `tekton/pipelines/builder-sbuild:07d`, deux poussées, digest `271dbb2f…` égal au digest prédit.
 Suite : mesure réseau Kata (`kata.sh reseau`, reste de la reprise après redémarrage, accord), puis code et accord du PipelineRun.
+
+## Additif (note de 2026-11-26T19:56:33Z) : code du PipelineRun, mesure réseau Kata
+
+`pipeline`, `provenance` et `comparaison` sont écrites à sec dans `pipeline-go.sh` ; elles contrôlent E1 à E12 et ne sont pas lancées.
+La mesure réseau Kata (`kata.sh reseau`, dernier contrôle de la reprise après le redémarrage de l'hôte, accord « J'autorise »)
+donne les mêmes 25 constats qu'au 23/11 ; pods et politique de mesure retirés. Suite : PipelineRun (accord nommé).
