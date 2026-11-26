@@ -355,3 +355,10 @@ prédit pour l'étape 5 : `627a3614…`. [Résultats](resultats/builder-go-predi
 Accord « J'autorise ». Le premier passage s'est arrêté sur la comparaison, parce que tkn ajoute `resources: {}`. La signature
 de `preparer-builder` (17:01:20Z) a été gardée, non refaite ; `construire-builder` 07d a été signée une fois (17:03:54Z). Bundles
 prédits : `b4635986…` et `ee7e49ac…`. [Résultats](resultats/builder-go-predictions.md). Suite : bundles dans Zot (accord).
+
+## Additif (note de 2026-11-26T17:09:51Z) : bundles dans Zot, liste revue modifiée dans git
+
+Accord « Pousse » : bundles `preparer-builder@b4635986…` et `construire-builder@ee7e49ac…` poussés, égaux aux digests
+prédits. Liste revue (`08-trust-plane/politique/porte/taches.yml`) : les deux références ajoutées à la main (commit à relire par
+le propriétaire) ; `construire-builder@746c2e11` (06, a construit l'image en service `749d746c`) gardée **en attendant sa
+décision**. La copie de la liste dans le cluster (ConfigMap `porte`, posée par `politique.sh`) n'est pas changée.

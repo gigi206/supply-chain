@@ -36,3 +36,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 16:32:10 (26/11) | 16:37:05Z | étape 4 : signer et bundles à sec, défaut corrigé (conseiller), répétition |
 | 17:01:20 (26/11) | 17:04:12Z | étape 4 : signer (accord), arrêt S2, correction, répétition 2, signer 2 |
 | 17:06:45 (26/11) | 17:07:02Z | étape 4 : bundles dans Zot (accord « Pousse ») |
+| 17:07:20 (26/11) | 17:09:51Z | étape 4 : liste revue écrite (avis du conseiller), docs/03, README |
