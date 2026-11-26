@@ -58,3 +58,8 @@ de la pipeline, sur accord nommé.
 S1 à S4 tenues (`fermeture-go-signer.log`, accord « J'autorise ») : signée une fois à 21:07:03Z ; aucune réécriture de tkn hors
 normalisation (le risque nommé ne s'est pas réalisé). Signature versionnée `fermetures/prefetch-deb-sample-app.signee.yaml`
 (`1e02bc0b…`). **BUNDLE PRÉDIT : `tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd`.**
+
+## Additif du 2026-11-26T21:07:53Z : bundle
+
+B1 et B2 tenues (`fermeture-go-bundle.log`, accord « J'autorise ») : `tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee0…`
+sous `:07d`, deux poussées, égal au BUNDLE PRÉDIT. Suite : deux PipelineRuns, sur accord nommé.

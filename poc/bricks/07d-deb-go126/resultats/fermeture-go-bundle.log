@@ -1,0 +1,5 @@
+# fermeture-go.sh bundle, 2026-11-26T21:07:40Z, aaba8f28, journal fermeture-go-bundle.log
+accord du propriétaire, recopié : « J'autorise »
+OK   B1 signature versionnée vérifiée, égale au rendu : acceptée égal
+OK   B2 deux poussées sous :07d, digest égal au digest prédit : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
