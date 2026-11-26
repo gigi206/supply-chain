@@ -1103,3 +1103,22 @@ Pour les consommateurs du service, la vue tirée est le dossier de sortie de `fe
 Faisable n'est pas adopté. Rien n'a tourné dans un pod, ni dans le cluster, ni dans le Zot du service, et la signature est celle d'une clé jetable, pas celle de Chains. Les réserves de la section des prédictions tiennent.
 
 **Brouillon effacé après ces verdicts** : le dossier de travail du banc (`~/.cache/supply-chain-argo-l3/sbom/run`, 450 Mo : Zot jetable, clés d'essai, copies). Chaque passage le recrée.
+
+## SBOM signé publié, forme A : erratum et compléments SB8 et SB9, prédictions avant passage (26/11/2026, 19:20:41 UTC)
+
+**Erratum.** Le relevé 8 de la section « relevés avant le choix de la forme » et le constat des résultats ci-dessus sont faux sur un point. Ils disent que le banc `consommer` copie la fermeture entière, `bom.json` compris, et que T12 couvre donc la construction de l'image avec `bom.json`. En réalité, `construire()` de `tache.py` copie la fermeture **sans** `bom.json`. T12 ne dit rien de `bom.json` à la racine de `/deps`. SB9 le mesure.
+
+**Relu après les verdicts.**
+- **Le busybox du banc est bien celui du nixpkgs épinglé.** C'est le lien de sortie de la tâche mise `outils:nix` (`nixpkgs#pkgsStatic.busybox`, entrées de `poc/benchmarks/nix`) : `~/.cache/supply-chain-poc/outils/busybox` pointe vers `/nix/store/md5ikacq…-busybox-static-x86_64-unknown-linux-musl-1.36.1`, le chemin qu'emploie le banc.
+- **Une seule branche de l'inventaire était tenue**, le fichier non déclaré. Le `.mod` n'a pas de purl : aucune empreinte du SBOM ne le couvre, et l'inventaire est son seul contrôle.
+
+**Ajouts au banc**, déjà commités avec cette section :
+- `sbom_publie.py` gagne quatre négatifs d'inventaire, insérés avant le cas `java-gradle` ;
+- `tache.sh consommer <passage> avec-bom` construit avec `bom.json` dans `/deps`.
+
+Un essai à sec a précédé : ses 38 premières lignes sont celles du passage 2, plus 4 lignes neuves.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **SB8** Passage 3 : 42 lignes. Les 38 lignes du passage 2 s'y retrouvent à l'identique, et 4 négatifs s'ajoutent, tous refusés en `INVENTAIRE`, chacun par sa branche : `.mod` retiré (« absents »), `.mod` aux octets changés (« empreinte différente »), `notes.txt` à la racine (« hors deps/ »), `fermeture.json` illisible. Au total, 22 négatifs et 0 admis à tort | `sbom.sh passage 3` | haute |
+| **SB9** Construction de l'image, `bom.json` compris dans `/deps`, commande du Dockerfile sans retouche. Hermeto et nous (passage 3) donnent le binaire `e3749c68`, code 0. Le zip altéré d'un bit est refusé (`zip: checksum error`), le zip valide changé aussi (`SECURITY ERROR`), comme en T12 | `tache.sh consommer passage-3 avec-bom` | haute |

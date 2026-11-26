@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tâche fermer-gomod à sec (tache.py) : espaces de noms du poste seulement, aucun cluster, aucun registre, aucun script de brique.
-#   tache.sh rendre | racine | passage <n> | passage_s4b <n> | cas | comparer <n> <n> | consommer [passage] | cachemod [passage]
+#   tache.sh rendre | racine | passage <n> | passage_s4b <n> | cas | comparer <n> <n> | consommer [passage] [avec-bom] | cachemod [passage]
 #            | assemblage [passage] [avec-bom] | chemin | essais | verif
 set -euo pipefail
 cd "$(dirname "$0")"

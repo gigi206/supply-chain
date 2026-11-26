@@ -409,6 +409,29 @@ def _passage(b):
     b.signer("builds/fermetures/n-incoherent", dx)
     cas("SBOM signé dont une empreinte n'est dans aucune couche", "builds/fermetures/n-incoherent", dx)
 
+    # inventaire, branches ajoutées après la première passe (SB8) : le .mod n'a pas de purl, aucune empreinte du SBOM ne le couvre
+    MOD = "deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod"
+
+    def sans_mod(f):
+        (f / MOD).unlink()
+
+    def mod_change(f):
+        (f / MOD).write_bytes((f / MOD).read_bytes() + b"// ajout\n")
+
+    def racine(f):
+        (f / "notes.txt").write_text("hors deps/\n")
+
+    def fj_illisible(f):
+        (f / "fermeture.json").write_text("pas du json")
+
+    for nom, dep, rt in (("fichier déclaré retiré (le .mod), signé", "builds/fermetures/n-sans-mod", sans_mod),
+                         ("fichier déclaré aux octets changés (le .mod), signé", "builds/fermetures/n-mod-change", mod_change),
+                         ("fichier ajouté hors de deps/ (notes.txt), signé", "builds/fermetures/n-racine", racine),
+                         ("fermeture.json illisible, signé", "builds/fermetures/n-fj", fj_illisible)):
+        c, s, dr, m, _ = b.publier(dep.rsplit("/", 1)[1], src3, dep, retouche=rt)
+        b.signer(dep, dr)
+        cas(nom, dep, dr)
+
     c, s, dg, m, _ = b.publier("sans-fichiers", SANS_FICHIERS, "builds/fermetures/n-sans-fichiers")
     b.signer("builds/fermetures/n-sans-fichiers", dg)
     dire("NÉGATIF-PRÉPARÉ", "fermeture sans ses fichiers (java-gradle, deps/ effacé par partie_b_fermer.py)", f"code {c}", f"{len(m['layers'])} couches",

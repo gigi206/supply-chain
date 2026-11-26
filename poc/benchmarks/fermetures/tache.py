@@ -383,12 +383,13 @@ def env_builder():
     return dict(re.findall(r"([A-Z_]+)=(\S+)", bloc))
 
 
-def construire(nom, fermeture, commande, c1):
+def construire(nom, fermeture, commande, c1, bom=False):
+    """bom : fermeture comme oras la tire sous la forme A du SBOM signé (26/11), bom.json compris à la racine de /deps."""
     n = Noeud(nom, reseau=False)
     try:
         deps = n.T / "deps"
         for p in fermeture.rglob("*"):
-            if p.is_file() and p.name != "bom.json":
+            if p.is_file() and (bom or p.name != "bom.json"):
                 q = deps / p.relative_to(fermeture)
                 q.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, q)
@@ -415,7 +416,9 @@ def construire(nom, fermeture, commande, c1):
         n.fin()
 
 
-def consommer(ref="passage-1"):
+def consommer(ref="passage-1", bom=""):
+    assert bom in ("", "avec-bom"), bom
+    print(f"/deps : {'bom.json COMPRIS (forme A : couche de la fermeture)' if bom else 'sans bom.json (publier-fermeture du service)'}")
     c1, _ = depot()
     cmd = dockerfile()
     print(f"commande du Dockerfile (sha256 d56985c1 contrôlé) : {cmd}")
@@ -453,7 +456,7 @@ def consommer(ref="passage-1"):
     print(f"zip valide changé : {change}")
     for quoi, f, c in (("Hermeto (f-1 du service, 23/11 ; « 03/11 » dans consommer-1 et -2 : erreur d'étiquette)", HERMETO_F, cmd), (f"fermer.py ({ref})", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous),
                        ("fermer.py, zip valide au contenu changé", val, nous)):
-        code, sortie, h = construire("consommer", f, c, c1)
+        code, sortie, h = construire("consommer", f, c, c1, bom=bool(bom))
         print(f"CONSTRUCTION|{quoi}|code {code}|binaire {h}|{' / '.join(l for l in sortie.strip().split(chr(10)) if l)[-300:]}")
     zh = {p.relative_to(HERMETO_F / "deps/gomod/pkg/mod/cache/download").as_posix(): sha(p.read_bytes()) for p in HERMETO_F.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
     zn = {p.relative_to(notre / ("deps/gomod/pkg/mod/cache/download" if hermeto else "deps/go")).as_posix(): sha(p.read_bytes()) for p in notre.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
