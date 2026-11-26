@@ -1,0 +1,23 @@
+# clé 0E225917414670F4442C250DFD533C07C264648F et vérification de go1.26.11.linux-amd64.tar.gz, 2026-11-26T15:36:30Z, 2ccafd69
+archive : sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec ; .asc : sha256 4ac6cc78a90556fe0cbf35c6298b1e496382c63c28188a6e29e7b721b5ab5137
+## source openpgp
+téléchargement : HTTP 200 ; 26351 octets ; sha256 4f9494d1113f812b701693485c166cc0e21c3b48646f18a8c5c107e68a83e2b0
+  gpg: key 7721F63BD38B4796: new key but contains no user ID - skipped
+empreintes (clés et sous-clés) et identités :
+empreinte du .asc présente : 0
+gpgv : code 2 ; ERRSIG FD533C07C264648F NO_PUBKEY FD533C07C264648F
+## source google
+téléchargement : HTTP 200 ; 19640 octets ; sha256 54dea5f6c2a26091578cf52a999cebc6b64df478d37ad4dce96376b711e3b27c
+empreintes (clés et sous-clés) et identités :
+  pub EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 (algo 1, créée 2016-04-12, expire -)
+  uid Google Inc. (Linux Packages Signing Authority) <linux-packages-keymaster@google.com>
+  sub 3B068FB4789ABE4AEFA3BB491397BC53640DB551 (algo 1, créée 2016-04-12, expire 2019-04-12)
+  sub 3E50F6D3EC278FDEB655C8CA6494C6D6997C215E (algo 1, créée 2017-01-24, expire 2020-01-24)
+  sub 2F528D36D67B69EDF998D85778BD65473CB3BD13 (algo 1, créée 2019-07-22, expire 2022-07-21)
+  sub 8461EFA0E74ABAE010DE66994EB27DB2A3B88B8B (algo 1, créée 2021-10-26, expire 2024-10-25)
+  sub A5F483CD733A4EBAEA378B2AE88979FB9B30ACF2 (algo 1, créée 2023-02-15, expire 2026-02-14)
+  sub 0F06FF86BEEAF4E71866EE5232EE5355A6BC6E42 (algo 1, créée 2024-01-30, expire 2027-01-29)
+  sub 0E225917414670F4442C250DFD533C07C264648F (algo 1, créée 2025-01-07, expire 2028-01-07)
+  sub B8DBE9CCAF2116F84A084BD61D09C015006FEAB8 (algo 1, créée 2026-03-10, expire 2029-03-09)
+empreinte du .asc présente : 1
+gpgv : code 0 ; GOODSIG FD533C07C264648F VALIDSIG 0E225917414670F4442C250DFD533C07C264648F

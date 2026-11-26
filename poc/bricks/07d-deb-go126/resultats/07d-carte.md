@@ -17,3 +17,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 14:54:19 (26/11) | 14:59:11Z | banc en pod : script, prédictions, prealables |
 | 14:59:11 (26/11) | 15:27:31Z | banc en pod : builds (accord), comparaison, note |
 | 15:27:31 (26/11) | 15:30:40Z | relecture des métadonnées, formulations bornées ; total des tranches : 1 h 06 min 42 s (attentes du propriétaire non comptées) |
+| 15:30:40 (26/11) | 15:36:54Z | `.asc` : émetteur, clé, vérification (deux accords) |

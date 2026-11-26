@@ -217,3 +217,10 @@ négatif en échec, cause non lue. Condition 1 remplie : pas de repli. Restent l
 téléchargement), 3 (verdict de Go amont au doc 04), 4 (axe 1 de la 13a), 6 (estimation et seuil). À noter pour la
 suite : `porte.rego` ne juge pas la provenance de l'image de builder, qui porterait Go amont (bibliothèque
 Conforma non relue sur ce point).
+
+## Additif (note de 2026-11-26T15:36:54Z) : condition 2 remplie
+
+Signature `.asc` de go1.26.11 **vérifiée** ([résultat](resultats/asc-cle-predictions.md)) : sous-clé `0E225917…C264648F`
+de la clé « Google Inc. (Linux Packages Signing Authority) », GOODSIG et VALIDSIG sur l'archive de la 07c. Rattachement à
+l'équipe Go lu, pas prouvé (go.dev ne nomme pas la clé). Restent : verdict de Go amont au doc 04 (condition 3), axe 1 de la
+13a (condition 4), estimation et seuil (condition 6), rpm en question ouverte (condition 5).
