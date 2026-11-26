@@ -116,3 +116,15 @@ Grype sous `unshare -rn` sur l'arbre extrait du deb de l'essai.
 
 S1 et S2 tenues, 0 écart (`deb-go-scan.log`) : Grype 0.104.1, base du 26/11 (couche `2e9c096b…`) ; 0 `stdlib`, `GO-2026-6859`
 absente ; 5 entrées, toutes sur `github.com/go-chi/chi/v5@v5.2.3`, mêmes identifiants que le deb go-1 du banc.
+
+## Additif du 2026-11-26T21:02:02Z : prédictions de la publication du packaging (étape `publier`, accord nommé), avant son lancement
+
+Lu avant (Zot en anonyme, 20:59Z) : le dépôt `entrees/sample-app/packaging-deb` n'a que le tag `s4c` (`f0ed7a71`) ;
+`b11c99a9` est absent. Aucun script ne lit un tag de ce dépôt : `s4b.sh`, `s4d.sh`, `s6b.sh`, `rejeu/verifier_deb.py` et
+`rejeu/rebuild_deb.sh` le lisent par digest (`git grep`).
+- **U0.** Variante sans modification hors commit ; `s4c` vaut `f0ed7a71` et `07d` est absent, avant.
+- **U1.** Deux poussées sous `:07d` (compte `poc-ecriture`, identifiant dans un fichier 0600 effacé à la fin), même digest,
+  `b11c99a9…`, égal aux layouts locaux de `prealables`.
+- **U2.** Tirés par digest, les 7 fichiers sont égaux à la variante.
+- **U3.** `s4c` vaut toujours `f0ed7a71` après : le packaging en service, la 06 et le rejeu ne changent pas.
+Rien n'est supprimé dans Zot (pas de droit de suppression) : le tag `07d` et `b11c99a9` sont définitifs.

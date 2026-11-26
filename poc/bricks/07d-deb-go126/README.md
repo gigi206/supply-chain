@@ -486,3 +486,11 @@ du banc (`go1.26.11`), sans `Static-Built-Using`, dérogation lintian installée
 attendu de l'artefact `734e2abd…`. A1 à A7, 0 écart. sbuild 3,6 fois plus lent que dans le banc, cause non lue.
 [Résultats](resultats/deb-go-predictions.md). Suite à sec : lintian et scan hors ligne du deb de l'essai, puis écritures sur
 accord (packaging sous `entrees/sample-app/packaging-deb:07d`, fermeture à 158, signatures).
+
+## Additif (note de 2026-11-26T21:02:02Z) : lintian, scan, publication du packaging préparée
+
+lintian du deb de l'essai : code 0, `statically-linked-binary` dérogée (`O:`, l'`E:` du banc), `no-manual-page` comme le deb en
+service ; un écart de forme de ma prédiction (6 lignes `N:` du commentaire de la dérogation, affichées par `--show-overrides`).
+Scan hors ligne (base du 26/11) : 0 `stdlib`, `GO-2026-6859` absente, les 5 mêmes entrées chi que le banc (VEX à faire à l'étape
+7). Étape `publier` écrite à sec (packaging corrigé sous `entrees/sample-app/packaging-deb:07d`, `s4c` intact) : accord nommé
+demandé. [Résultats](resultats/deb-go-predictions.md).
