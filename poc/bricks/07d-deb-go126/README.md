@@ -416,3 +416,45 @@ mesures ponctuelles, `memory.peak` 2 357 383 168 octets. Chains a signé ; prove
 (`entrees/builders/go@2dfbca42…`) dans `resolvedDependencies` avec l'amorce, l'InRelease et les quatre bundles ; autre clé refusée.
 Zéro écart sur E1 à E12. L'image en service `749d746c` est inchangée : aucune référence n'a encore changé. [Résultats](resultats/pipeline-go-predictions.md).
 Suite : étape 6 (packaging, `construire-deb` et pipelines re-signées sur `627a3614`, build, porte).
+
+## Étape 6, recensement à sec (note de 2026-11-26T20:17:39Z)
+
+Rien n'est lancé dans le cluster ni écrit dans Zot ; lectures seules du cluster et calculs sur l'hôte, dans `~/.cache/supply-chain-poc/07d/`.
+
+**Épingles de la chaîne deb en service** (lues dans le cache de la reprise du 23/11 et dans le cluster) : packaging
+`f0ed7a71`, fermeture deb `bb7599a2` (162 paquets), pipeline `prefetch-deb-sample-app@bb18243b`, `preparer-deb@588617b8`,
+`construire-deb@3726ff0b` (image `749d746c`), pipeline `sample-app-deb@ed471138` (celle du TriggerTemplate
+`declencheurs/sample-app-deb`, donc du webhook et du CronJob `rattrapage-deb`, chaque minute), artefact `60f25f5c` (deb
+`f66bbeb2`), cible du CronJob `scan/scan-sample-app-deb` par digest (`60f25f5c`). Le PipelineRun
+`sample-app-deb-6391fd43…` du rattrapage existe : ceux de l'étape 6 porteront un autre nom.
+
+**Correctif en place ou en variante** (mesuré à la main, à rejouer par le script de l'étape 6 avec journal) :
+- témoin : une copie de `poc/packaging` de HEAD, poussée depuis un autre dossier par la commande de `s4c.sh`, redonne
+  `f0ed7a71` deux fois. Le digest ne dépend pas de l'emplacement des fichiers ;
+- `correctif-go-amont.patch` s'applique à une copie sans reste (`patch --dry-run`, puis 0 `.orig` ni `.rej`) ; verrou de 158
+  lignes, égal au verrou actuel moins exactement `golang-1.24-go`, `golang-1.24-src`, `golang-go` et `golang-src` (`comm`),
+  et égal octet pour octet à celui de la variante G du banc (`18272eb3…`) ;
+- digest prédit de l'artefact de packaging corrigé : **`sha256:b11c99a9…`**, deux fois, quel que soit l'emplacement ;
+- appliqué en place, le correctif arrêterait le rejeu de zéro à « 06 (S4c) » (`s4c.sh` : verrou recalculé du `.buildinfo` de S2,
+  162 lignes, comparé au verrou du dépôt) ; `s4b.sh` (verrou tiré de `f0ed7a71` contre le dépôt) et `s4d.sh prealables`
+  (`debian/` et verrou contre le dépôt) échoueraient ensuite (lu dans le code, non lancé), et `lintian.sh`, hors rejeu,
+  mesurerait un `control` différent de HEAD. En variante, le rejeu reconstruit le deb 1.0.0-2,
+  exposé à GO-2026-6859, tant que la bascule n'est pas faite : aucune étape de la carte ne la couvre.
+
+**Porte** : `porte.rego` du cluster égal au dépôt. La liste de la ConfigMap `porte/porte` n'a pas trois références du dépôt :
+`publier-essai@17b50c7c` (réserve écrite de la 07c), `construire-builder@ee7e49ac` et `preparer-builder@b4635986`. La poser
+(comme `porte-taches.sh` de la 07c, clé `taches.yml` seule) ajouterait ces trois-là avec la nouvelle `construire-deb` : accord
+de politique, à nommer. Le Job jugera le nouveau deb avec `ec` et refusera sur VSA et scan (contrôles 6 et 7) jusqu'aux étapes 7
+et 9 : prédiction à écrire.
+
+**KPI** : `releve-dates.py verifier` à 20:16:19Z : relevé identique à git (l'image de builder n'est pas un produit). Après le
+nouveau deb, l'exportateur comptera ses épingles absentes du relevé (`kpi_pins_non_releves`, aujourd'hui 0 partout, sans alerte)
+jusqu'au relevé réécrit et reposé sur sc-stockage (action sur la VM, accord). `627a3614` sera daté du premier commit qui l'écrit
+hors résultats : `c351f016` (19:51:15Z, `pipeline-go.sh`), avant la publication de l'image (20:01:23Z) ; définition de la 20
+inchangée, réserve.
+
+**Suite** : question au propriétaire sur l'emplacement du correctif ; puis script de l'étape 6 (frère de `pipeline-go.sh`,
+gabarits de la 06 rendus avec les nouvelles références, témoins de la 06 reproduits dans le Zot jetable, rien écrit sous
+`s4b-06`, `s4c-06` ni `s4d-06`) et prédictions. Questions à poser avant la signature de `construire-deb` : sort de
+`construire-deb@3726ff0b` dans la liste revue, et bascule des déclencheurs (`sample-app-deb-push`, `rattrapage-deb`) vers la
+nouvelle pipeline.
