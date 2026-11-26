@@ -1,0 +1,11 @@
+2026-11-26T14:49:31Z
+CAS|commit court|code 1|cloné non|résultats []|écrits 0|commit invalide : abc
+CAS|commit non hexadécimal|code 1|cloné non|résultats []|écrits 0|commit invalide : gggggggggggggggggggggggggggggggggggggggg
+CAS|dépôt hors de Forgejo|code 1|cloné non|résultats []|écrits 0|dépôt hors de Forgejo : https://github.com/go-chi/chi.git
+CAS|dépôt Forgejo sans .git|code 1|cloné non|résultats []|écrits 0|dépôt hors de Forgejo : https://sc-stockage.poc.test:3000/workspace/sample-app
+CAS|workspace déjà rempli|code 1|cloné non|résultats []|écrits 0|workspace déjà rempli : /workspace/sortie/fermeture
+CAS|code altéré d'un octet|code 1|cloné non|résultats []|écrits 0|code de fermer.py différent : 90d16005630f7844eaf76d9b9b7ac42fbab0d3e619ddd1ff934db46ceab2d330
+CAS|commit absent du dépôt|code 128|cloné oui|résultats []|écrits 0|fatal: unable to read tree (0000000000000000000000000000000000000000)
+CAS|go.sum altéré (h1 du zip)|code 2|cloné oui|résultats []|écrits 3|fermer.py 304aea5bfef31bea ; Python 3.13.12 ; git version 2.51.2 ; commit ba612c1b4a9756bdb12d9910c6d524b926020544 / 1 fichiers, 149 octets, 2 composants, 1 refusés / REFUS pkg:golang/github.com/go-chi/chi/v5@v5.2.3 empreinte h1 fausse : attendu AAAt9uxdsAbgIYgid+BpYc+l…, reçu WQIt9uxdsAbgIYgid+BpYc
+CODE DE SORTIE 0
+2026-11-26T14:49:32Z

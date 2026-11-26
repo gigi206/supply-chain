@@ -1,0 +1,8 @@
+2026-11-26T14:49:28Z
+arbres : 4 et 4 fichiers, ÉGAUX ; différents : []
+digest publié (1) : sha256:91683b1edf23477b941e434dd180e3cb5b70c1add21265d7daa073f1c2e9384e ; 3 couches : ['deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'fermeture.json']
+digest publié (2) : sha256:91683b1edf23477b941e434dd180e3cb5b70c1add21265d7daa073f1c2e9384e ; 3 couches : ['deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'fermeture.json']
+oras : Version:        1.3.6
+fermeture.json : clés ['fichiers', 'go.mod', 'refus'] ; adresses ['https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.2.3.zip'] ; refus []
+CODE DE SORTIE 0
+2026-11-26T14:49:28Z

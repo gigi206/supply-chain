@@ -28,6 +28,9 @@ MODELE = ICI / "tache/fermer-gomod.yaml"
 SERVICE = POC / "bricks/08-trust-plane/politique/taches/prefetch-gomod.yaml"
 CONSTRUIRE = POC / "bricks/08-trust-plane/politique/taches/construire-image.signee.yaml"
 BUILDER = POC / "bricks/04-hermetic-repro/Dockerfile.builder"
+WEB_DIST_SOURCE = pathlib.Path.home() / ".cache/supply-chain-argo-l3/fermetures/sample-app/un/src/web/dist"
+WEB_DIST = {"index.html": "4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9",      # sample_app.REF
+            "marked.umd.js": "aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097"}
 DEPOT = "https://sc-stockage.poc.test:3000/workspace/sample-app.git"
 CODE = ["fermer.py", "verrous/__init__.py", "verrous/au_dela.py", "verrous/autres.py", "verrous/commun.py", "verrous/javascript.py",
         "verrous/python.py", "verrous/yaml_strict.py"]
@@ -378,6 +381,13 @@ def construire(nom, fermeture, commande, c1):
         src.mkdir()
         subprocess.run(f"/usr/bin/git --git-dir={C / 'depots/sample-app.git'} archive {c1} | tar -x -C {src}", shell=True, check=True,
                        env={"HOME": str(C / "githome"), "GIT_CONFIG_NOSYSTEM": "1", "PATH": "/usr/bin:/bin"})
+        # Correction du banc après le passage consommer-1 (T4) : en service, web/dist vient d'un autre artefact (preparer-entrees le tire
+        # de Zot) et main.go l'embarque. Ici : le web/dist construit par sample_app.py, contrôlé par ses empreintes de référence (REF).
+        (src / "web/dist").mkdir(parents=True)
+        for nom, h in WEB_DIST.items():
+            b = (WEB_DIST_SOURCE / nom).read_bytes()
+            assert sha(b) == h, f"web/dist/{nom} : {sha(b)}"
+            (src / "web/dist" / nom).write_bytes(b)
         tmp, out = n.vide("tmp"), n.vide("out")
         n.lier(deps, "deps", ro=True)
         n.lier(src, "src", ro=True)
@@ -407,7 +417,25 @@ def consommer():
     b = bytearray(z.read_bytes())
     b[len(b) // 2] ^= 1
     z.write_bytes(bytes(b))
-    for quoi, f, c in (("Hermeto (f-1 du service, 03/11)", HERMETO_F, cmd), ("fermer.py (passage 1)", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous)):
+    # Ajout après consommer-1 : un zip valide au contenu changé (un octet ajouté à un .go), que seul go.sum peut refuser.
+    import io, zipfile
+    val = C / "fermeture-zip-valide"
+    if val.exists():
+        shutil.rmtree(val)
+    shutil.copytree(notre, val, symlinks=True)
+    z = next(val.rglob("*.zip"))
+    s, d = zipfile.ZipFile(io.BytesIO(z.read_bytes())), io.BytesIO()
+    with zipfile.ZipFile(d, "w", zipfile.ZIP_DEFLATED) as w:
+        change = None
+        for i in s.infolist():
+            x = s.read(i)
+            if change is None and i.filename.endswith(".go"):
+                change, x = i.filename, x + b"\n"
+            w.writestr(i, x)
+    z.write_bytes(d.getvalue())
+    print(f"zip valide changé : {change}")
+    for quoi, f, c in (("Hermeto (f-1 du service, 03/11)", HERMETO_F, cmd), ("fermer.py (passage 1)", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous),
+                       ("fermer.py, zip valide au contenu changé", val, nous)):
         code, sortie, h = construire("consommer", f, c, c1)
         print(f"CONSTRUCTION|{quoi}|code {code}|binaire {h}|{' / '.join(l for l in sortie.strip().split(chr(10)) if l)[-300:]}")
     zh = {p.relative_to(HERMETO_F / "deps/gomod/pkg/mod/cache/download").as_posix(): sha(p.read_bytes()) for p in HERMETO_F.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
