@@ -650,3 +650,13 @@ configuration, accord nommé) ; les écritures dans `signes/**` sont définitive
 - **Réserve** : le rpm, le dépôt rpm et l'ancien deb restent absents de `signes/**` ; la 07d ne republie que le deb neuf et son
   dépôt apt.
 - `scan-go.sh` : en-tête corrigé (retour arrière sans `resourceVersion`), code inchangé.
+
+## Additif (note de 2026-11-26T22:51:31Z) : signature O4 du deb neuf faite (accord)
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu la signature O4 du deb neuf par la clé du PoC ? ».
+[`openpgp-go.sh signer`](resultats/openpgp-go-signer.log), lancé à 22:51:10Z sur `da3177cb`, script inchangé depuis la
+répétition (`2f5563bf…`) : **conforme à PS1-PS4**, 63 lignes OK, 0 KO ; clé `C0658591BCF03A86`, SHA-512 (condensat 10) ; strophe
+unique portant `7d39e428` ; apt de la racine (3.0.3) et de l'amorce (3.0.4) accepte le dépôt et refuse les sept témoins, par sqv ;
+deb téléchargé égal à `7d39e428` dans les quatre cas ; deb inchangé (D1 a) ; aucun en-tête de clé privée. Dépôt signé et clé
+publique gardés dans `07d/openpgp-go/signer/` pour O5 ; dossiers de vérification jetables effacés. Rien n'est encore dans Zot.
+L'accord ne portait que sur la signature : `scan-go.sh cible` reste sans accord. Suite : variante d'O5 à sec.
