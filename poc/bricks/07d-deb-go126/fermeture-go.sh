@@ -147,7 +147,8 @@ etape_prealables() {
   oras pull --no-tty --ca-file "$P/ca-poc.crt" -o "$p/f06" "$REG_HOTE/builds/fermetures/sample-app-deb@$FERM06" > /dev/null
   attendu "F4 fermeture en service : fichiers, .deb" "$(find "$p/f06" -type f | wc -l) $(find "$p/f06/miroir/pool" -type f -name '*.deb' | wc -l)" "167 162"
   attendu "F4 témoin : fermeture en service repoussée (commande de publier-fermeture)" "$(pousser_fermeture "$p/f06" "$p/l06")" "$FERM06"
-  while read -r _ _ g; do rm -- "$p/f06/miroir/$g"; done < <(comm -23 <(sort "$B4B/liste.txt") <(sort "$T/liste.txt"))
+  # Corrigé le 26/11/2026 après les mesures (règle du dépôt : pas de rm sur une expansion de variable) : find à racine littérale
+  find ~/.cache/supply-chain-poc/07d/fermeture-go/p/f06/miroir/pool -type f \( $(comm -23 <(sort "$B4B/liste.txt") <(sort "$T/liste.txt") | awk '{n = split($3, c, "/"); printf "-name %s -o ", c[n]}') -false \) -delete
   attendu "F4 sans les 4 paquets Go : fichiers, .deb" "$(find "$p/f06" -type f | wc -l) $(find "$p/f06/miroir/pool" -type f -name '*.deb' | wc -l)" "163 158"
   attendu "F4 pool égal à la liste de la variante (sha256 taille chemin)" \
     "$(cd "$p/f06/miroir" && find pool -type f | sort | while read -r f; do echo "$(sha256sum < "$f" | cut -c1-64) $(stat -c %s "$f") $f"; done | sha256sum | cut -c1-64)" \

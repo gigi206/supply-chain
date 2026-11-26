@@ -1,0 +1,27 @@
+# relevé 2026-11-26T21:58:24Z
+## alertes actives
+ null
+ 0
+## disque
+__name__=disque_utilise_ratio,instance=127.0.0.1:9101,job=fichiers,point=/ 0.5872
+## Loki : lignes citant les objets de l'étape 6 (2 h)
+-- essai-07d-deb
+job=evenements-k8s 6
+job=loki.source.journal.journal 18
+-- s6-07d-fermeture
+job=evenements-k8s 107
+job=loki.source.journal.journal 40
+-- s6-07d-deb
+job=evenements-k8s 148
+job=loki.source.journal.journal 51
+-- porte-07d-deb
+job=evenements-k8s 36
+job=loki.source.journal.journal 24
+-- ConfigMap porte/porte (patch, 1 h)
+job=loki.source.journal.journal 10
+## sources de Loki (1 h)
+job=evenements-k8s 1663
+job=loki.source.journal.journal 75304
+## disque des nœuds (kubelet)
+ null
+ null

@@ -145,7 +145,9 @@ etape_prealables() {
   attendu "P4 entrées de s4d : paquets du pool" "$(find "$p/E/fermeture/miroir/pool" -type f | wc -l)" 162
   grep -v '^#' "$p/head/verrou-deb.txt" | awk '$1 ~ /^golang-/ {print $6}' > "$p/go-retires"
   attendu "P4 chemins Go du verrou" "$(wc -l < "$p/go-retires")" 4
-  while read -r go; do rm -- "$p/E/fermeture/miroir/$go"; done < "$p/go-retires"
+  # Corrigé le 26/11/2026 après les mesures (règle du dépôt : pas de rm sur une expansion de variable) : find à racine littérale,
+  # sur les seuls noms des 4 paquets Go ; même effet (fichiers retirés, dossiers gardés)
+  find ~/.cache/supply-chain-poc/07d/deb-go/p/E/fermeture/miroir/pool -type f \( $(sed 's#.*/##; s#.*#-name & -o#' "$p/go-retires" | paste -sd' ') -false \) -delete
   find ~/.cache/supply-chain-poc/07d/deb-go/p/E/debian -delete; cp -r "$PKGV/debian" "$p/E/debian"; cp "$PKGV/verrou-deb.txt" "$p/E/verrou-deb.txt"
   find "$p/E/debian" -type d -exec chmod 0755 {} \;
   find "$p/E/debian" -type f -exec chmod 0644 {} \; ; chmod 0755 "$p/E/debian/rules"; chmod 0644 "$p/E/verrou-deb.txt"   # preparer-deb

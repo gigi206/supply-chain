@@ -571,3 +571,24 @@ est refusé sur la VSA et le scan, absents jusqu'aux étapes 7 et 9, comme prév
 posée dans la porte. Écarts consignés : lintian (forme de la prédiction), deux dossiers vides dans les entrées de l'essai, deux
 erreurs de script corrigées avant mesure (`construction-go.sh prealables`). **Reste ouverte** : la bascule des déclencheurs (défaut proposé : étape 7, avec la cible du
 scanner). Suite : étape 7 (signature OpenPGP de la 09, cible du CronJob de scan, scan, VEX du deb).
+
+## Additif (note de 2026-11-26T21:58:25Z) : relevés après l'étape 6, réserves, préparation de l'étape 7
+
+Relevés ([`releve-grafana.sh`](releve-grafana.sh), [journal](resultats/releve-grafana-etape6.log)) :
+- **alertes** : aucune active après la pose de la liste et les Jobs de la porte ;
+- **Loki** : lignes reçues pour tous les objets de l'étape 6 (sur 2 h : `essai-07d-deb` 10, `s6-07d-fermeture` 133, `s6-07d-deb` 185,
+  `porte-07d-deb` 46 ; Events Kubernetes et journal système) ;
+- **réserve** : la pose de la liste dans la ConfigMap `porte/porte` ne laisse **aucune trace dans Loki** (seules sources : Events
+  Kubernetes et journal système ; un patch de ConfigMap ne crée pas d'Event, et l'audit de l'API n'est pas collecté) ; elle n'est
+  consultable que dans git et dans `porte-go-poser.log` ;
+- **objets laissés** : 4 PipelineRuns (`s6-07d-fermeture-1/2`, `s6-07d-deb-1/2`) avec leurs TaskRuns, pods terminés et PVC (28 PVC
+  dans `builds`), 2 Jobs dans `porte`, comme aux passages précédents ;
+- **disque** (stats du kubelet) : `sc-build` 9 Go libres sur 31 (12 après l'étape 5), `sc-stockage` 11 Go sur 31.
+
+**Pour l'étape 7** (lu le 26/11, à reprendre dans ses prédictions) : lecteurs du deb en service `60f25f5c` ou `f66bbeb2` hors
+résultats : `s6a.sh`, `s6b.sh`, `s5.sh`, `s4d2.sh`, `s4d3.sh`, `lecture-u13.sh` (06) ; `g7-etat.sh` et les scripts du VEX de la
+07a (`vex/sample-app-deb-60f25f5c.json`) ; `o4.sh` de la 09 ; `paquets.sh` de la 13a ; `rejeu-entrees.sh`. Comme l'a montré la 07c,
+`fraicheur-scan` et `entrees-scan` sur sc-stockage ont leur propre cible, à basculer avec le CronJob `scan/scan-sample-app-deb`.
+Relevé des KPI (`20-kpi/releve/dates-git.tsv`) à réécrire puis reposer sur sc-stockage (accord) : 5 épingles non relevées pour
+`734e2abd`. Correction de forme : deux `rm` sur une expansion de variable (`deb-go.sh`, `fermeture-go.sh`) remplacés après les
+mesures par un `find` à racine littérale, même effet.
