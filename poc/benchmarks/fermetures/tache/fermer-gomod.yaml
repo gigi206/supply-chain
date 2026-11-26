@@ -1,0 +1,97 @@
+# Fermetures sans Hermeto (branche claude/argo-l3, 26/11/2026) : remplaçant À SEC de prefetch-gomod (brique 03, F2), jamais appliqué.
+# Même interface (params depot et commit, workspace sortie, résultats CHAINS-GIT_*), même image d'outils (@PREFETCH@, déjà dans la
+# liste revue), mêmes contrôles d'entrée et même pod runc restricted sans secret. Seul change l'outil : fermer.py (Python, bibliothèque
+# standard) au lieu de Hermeto. Son code vient d'une ConfigMap immuable (@CODE@, nom lié au contenu) et son empreinte est contrôlée
+# avant tout accès au réseau : elle doit valoir celle du code gelé 304aea5b (fichiers dans l'ordre où le shell du poste les a
+# concaténés, locale fr_FR). L'interpréteur est celui de la clôture nix de l'image, appelé par son chemin : pas le venv de Hermeto,
+# que le PATH de l'image met en tête. Hôtes : liste interne de fermer.py (proxy.golang.org pour Go) ; la politique réseau de
+# prefetch-gomod (prefetch-sortie.yaml) ouvre tout le 443 public et sélectionne les pods par le nom de la tâche.
+# Sortie : <sortie>/fermeture (deps/go/…, bom.json, fermeture.json, maven-sommes/), un refus fait échouer la tâche (fermer.py rend 2).
+# Rejouée sans cluster par tache.py (même script, valeurs réelles, racine de l'image 68e0ae70, utilisateur 65532).
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: fermer-gomod
+spec:
+  params:
+  - name: depot
+    type: string
+  - name: commit
+    type: string
+  workspaces:
+  - name: sortie
+  results:
+  - name: CHAINS-GIT_URL
+    type: string
+  - name: CHAINS-GIT_COMMIT
+    type: string
+  volumes:
+  - name: ca-poc
+    configMap:
+      name: ca-poc
+  - name: tmp
+    emptyDir: {}
+  - name: code
+    configMap:
+      name: @CODE@
+      items:
+      - key: fermer.py
+        path: fermer.py
+      - key: verrous.__init__.py
+        path: verrous/__init__.py
+      - key: verrous.au_dela.py
+        path: verrous/au_dela.py
+      - key: verrous.autres.py
+        path: verrous/autres.py
+      - key: verrous.commun.py
+        path: verrous/commun.py
+      - key: verrous.javascript.py
+        path: verrous/javascript.py
+      - key: verrous.python.py
+        path: verrous/python.py
+      - key: verrous.yaml_strict.py
+        path: verrous/yaml_strict.py
+  stepTemplate:
+    securityContext:
+      runAsUser: 65532
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+    volumeMounts:
+    - name: ca-poc
+      mountPath: /etc/ca-poc
+      readOnly: true
+    - name: tmp
+      mountPath: /tmp
+    - name: code
+      mountPath: /etc/fermer
+      readOnly: true
+  steps:
+  - name: fermer
+    image: @PREFETCH@
+    env:
+    - name: DEPOT
+      value: $(params.depot)
+    - name: COMMIT
+      value: $(params.commit)
+    script: |
+      #!/bin/sh
+      set -eu
+      case $COMMIT in *[!0-9a-f]*) echo "commit invalide : $COMMIT" >&2; exit 1 ;; esac
+      [ ${#COMMIT} = 40 ] || { echo "commit invalide : $COMMIT" >&2; exit 1; }
+      case $DEPOT in https://sc-stockage.poc.test:3000/*.git) ;; *) echo "dépôt hors de Forgejo : $DEPOT" >&2; exit 1 ;; esac
+      f=$(workspaces.sortie.path)/fermeture
+      [ ! -e "$f" ] || { echo "workspace déjà rempli : $f" >&2; exit 1; }
+      e=$(cd /etc/fermer && cat fermer.py verrous/au_dela.py verrous/autres.py verrous/commun.py verrous/__init__.py verrous/javascript.py verrous/python.py verrous/yaml_strict.py | sha256sum | cut -c1-64)
+      [ "$e" = 304aea5bfef31bea3bd62f90136fb055e1c95ecc621a08333008e4e88b33349f ] || { echo "code de fermer.py différent : $e" >&2; exit 1; }
+      py=/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12/bin/python3
+      export HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_SSL_CAINFO=/etc/ca-poc/ca.crt GIT_TERMINAL_PROMPT=0
+      git clone --quiet --no-checkout "$DEPOT" /tmp/depot
+      git -C /tmp/depot checkout --quiet --detach "$COMMIT"
+      [ "$(git -C /tmp/depot rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demandé" >&2; exit 1; }
+      echo "fermer.py $(echo "$e" | cut -c1-16) ; $($py --version) ; $(git --version) ; commit $COMMIT"
+      $py -E -s -B /etc/fermer/fermer.py /tmp/depot "$f" '[{"type": "gomod", "path": "."}]'
+      echo "fermeture : $(find "$f/deps" -type f | wc -l) fichiers, $(du -sk "$f/deps" | cut -f1) Kio"
+      printf '%s' "$DEPOT" > $(results.CHAINS-GIT_URL.path)
+      printf '%s' "$COMMIT" > $(results.CHAINS-GIT_COMMIT.path)

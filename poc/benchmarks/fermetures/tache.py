@@ -1,0 +1,467 @@
+"""Tâche Tekton fermer-gomod (tache/fermer-gomod.yaml), À SEC : rendu, ConfigMap du code, répétition sans cluster.
+Rien n'est appliqué : ni cluster, ni Zot, ni script de brique. Racine : l'image d'outils du prefetch (68e0ae70, déjà dans la liste revue),
+prise dans son layout OCI local (~/.cache/supply-chain-poc/03/f2/outils-a.tar, lu seulement), blobs vérifiés. Un pas se lance comme
+kubelet et Tekton le feraient : racine en lecture seule, ConfigMaps en liens ..data, /tmp et workspace inscriptibles, utilisateur 65532
+sans entrée passwd, variables de l'image puis du pas, script extrait de la tâche rendue avec ses substitutions Tekton.
+Seuls ajouts du banc : le dépôt Forgejo est un dépôt nu local (GIT_CONFIG_COUNT, url.<file>.insteadOf), et /etc/resolv.conf, /etc/hosts,
+/dev et /proc sont ceux du poste (kubelet les fournit au pod).
+
+Usage : par tache.sh (espaces de noms) ; sous-commandes : rendre, racine, passage <n>, cas, comparer <n> <n>, consommer, essais.
+"""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+
+ICI = pathlib.Path(__file__).resolve().parent
+POC = ICI.parents[1]
+C = pathlib.Path.home() / ".cache/supply-chain-argo-l3/tache"
+LAYOUT = pathlib.Path.home() / ".cache/supply-chain-poc/03/f2/outils-a.tar"
+HERMETO_F = pathlib.Path.home() / ".cache/supply-chain-poc/03/f2/f-1"
+CORPUS = pathlib.Path.home() / ".cache/supply-chain-argo-l3/hermeto"
+MODELE = ICI / "tache/fermer-gomod.yaml"
+SERVICE = POC / "bricks/08-trust-plane/politique/taches/prefetch-gomod.yaml"
+CONSTRUIRE = POC / "bricks/08-trust-plane/politique/taches/construire-image.signee.yaml"
+BUILDER = POC / "bricks/04-hermetic-repro/Dockerfile.builder"
+DEPOT = "https://sc-stockage.poc.test:3000/workspace/sample-app.git"
+CODE = ["fermer.py", "verrous/__init__.py", "verrous/au_dela.py", "verrous/autres.py", "verrous/commun.py", "verrous/javascript.py",
+        "verrous/python.py", "verrous/yaml_strict.py"]
+ORDRE = ["fermer.py", "verrous/au_dela.py", "verrous/autres.py", "verrous/commun.py", "verrous/__init__.py", "verrous/javascript.py",
+         "verrous/python.py", "verrous/yaml_strict.py"]   # ordre de « cat fermer.py verrous/*.py » sous fr_FR.UTF-8
+GIT_NIX = "/nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2/bin/git"
+PY_NIX = "/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12/bin/python3"
+POINTS = ["etc/ca-poc", "etc/fermer", "workspace/sortie", "tekton/results", "tekton/scripts", "depots", "proc", "banc", "src", "out", "deps"]
+UNSHARE = "/usr/bin/unshare"
+FICHIERS_POINTS = ["etc/resolv.conf", "etc/hosts", "dev/null", "dev/zero", "dev/random", "dev/urandom", "usr/bin/git"]
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def lance(*a):
+    subprocess.run(a, check=True)
+
+
+def prefetch_digest():
+    t = (POC / "bricks/03-deps-closure/prefetch.sh").read_text()
+    return re.search(r"^PREFETCH_DIGEST=(sha256:[0-9a-f]{64})", t, re.M).group(1)
+
+
+# --- rendu ---
+
+def configmap():
+    data = {c.replace("/", "."): (ICI / c).read_text() for c in CODE}
+    e = sha(b"".join((ICI / c).read_bytes() for c in ORDRE))
+    nom = f"fermer-{sha(json.dumps(data, sort_keys=True).encode())[:10]}"
+    return {"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": nom, "namespace": "builds"}, "immutable": True, "data": data}, e
+
+
+def rendre():
+    import yaml
+    cm, e = configmap()
+    image = f"sc-stockage.poc.test:5000/plateforme/outils-prefetch@{prefetch_digest()}"   # comme prefetch.sh taches : $REG/$DEPOT_OUTILS@…
+    t = MODELE.read_text().replace("@CODE@", cm["metadata"]["name"]).replace("@PREFETCH@", image)
+    tache = yaml.safe_load(t)
+    return cm, tache, e
+
+
+def comparer_service(tache):
+    """Champs de la tâche face à prefetch-gomod : ce qui change, et rien d'autre."""
+    import yaml
+    s = yaml.safe_load(SERVICE.read_text().replace("@PREFETCH@", "IMAGE"))
+    r = []
+    for k in ("params", "workspaces", "results"):
+        r.append(f"{k} : {'égaux' if s['spec'][k] == tache['spec'][k] else 'DIFFÉRENTS'}")
+    a, b = s["spec"]["stepTemplate"], tache["spec"]["stepTemplate"]
+    r.append(f"stepTemplate.securityContext : {'égal' if a['securityContext'] == b['securityContext'] else 'DIFFÉRENT'}")
+    r.append(f"stepTemplate.volumeMounts : en plus {[m for m in b['volumeMounts'] if m not in a['volumeMounts']]}, en moins {[m for m in a['volumeMounts'] if m not in b['volumeMounts']]}")
+    r.append(f"volumes : en plus {[v['name'] for v in tache['spec']['volumes'] if v not in s['spec']['volumes']]}, en moins {[v['name'] for v in s['spec']['volumes'] if v not in tache['spec']['volumes']]}")
+    x, y = s["spec"]["steps"][0], tache["spec"]["steps"][0]
+    r.append(f"pas : nom {x['name']} -> {y['name']} ; env en moins {[v['name'] for v in x['env'] if v not in y['env']]}, en plus {[v['name'] for v in y['env'] if v not in x['env']]}")
+    lx, ly = x["script"].split("\n"), y["script"].split("\n")
+    r.append(f"script : {len([l for l in lx if l not in ly])} lignes ôtées : {[l for l in lx if l not in ly]}")
+    r.append(f"script : {len([l for l in ly if l not in lx])} lignes ajoutées : {[l[:90] for l in ly if l not in lx]}")
+    return r
+
+
+# --- racine de l'image ---
+
+def racine():
+    """Racine de l'image depuis le layout local : index et manifeste au digest épinglé par prefetch.sh, chaque blob vérifié."""
+    R = C / "racine"
+    if R.exists():
+        subprocess.run(["chmod", "-R", "u+w", str(R)], check=True)
+        shutil.rmtree(R)
+    R.mkdir(parents=True)
+    with tarfile.open(LAYOUT) as t:
+        def blob(d):
+            b = t.extractfile(f"blobs/sha256/{d.split(':')[1]}").read()
+            assert "sha256:" + sha(b) == d, f"blob altéré : {d}"
+            return b
+        idx = json.loads(t.extractfile("index.json").read())
+        assert len(idx["manifests"]) == 1
+        d = idx["manifests"][0]["digest"]
+        assert d == prefetch_digest(), (d, prefetch_digest())
+        m = json.loads(blob(d))
+        cfg = json.loads(blob(m["config"]["digest"]))
+        (C / "racine-config.json").write_text(json.dumps(cfg["config"], indent=1))
+        liens, n = set(), 0
+        for c in m["layers"]:
+            import gzip, io
+            with tarfile.open(fileobj=io.BytesIO(gzip.decompress(blob(c["digest"])))) as l:
+                ms = l.getmembers()
+                for x in ms:
+                    p = x.name.removeprefix("./")
+                    pp = pathlib.PurePosixPath(p)
+                    assert not x.name.startswith("/") and ".." not in pp.parts, x.name
+                    assert not any(s.startswith(".wh.") for s in pp.parts), f"effacement de couche non prévu : {p}"
+                    assert not any(str(a) in liens for a in pp.parents), f"chemin sous un lien : {p}"
+                    if x.issym() or x.islnk():
+                        liens.add(p)
+                l.extractall(R, filter="tar")
+                n += len(ms)
+
+    def inscriptible(p):
+        for a in [*reversed(p.relative_to(R).parents)][1:]:
+            if (R / a).is_dir() and not (R / a).is_symlink():
+                (R / a).chmod((R / a).stat().st_mode | 0o200)
+    for p in POINTS:
+        inscriptible(R / p / "x")
+        (R / p).mkdir(parents=True, exist_ok=True)
+    for p in FICHIERS_POINTS:
+        inscriptible(R / p)
+        (R / p).parent.mkdir(parents=True, exist_ok=True)
+        (R / p).touch()
+    print(f"racine : {d[:19]}, {len(m['layers'])} couches, {n} entrées, {len(liens)} liens ; points de montage ajoutés (vides) : {POINTS + FICHIERS_POINTS}")
+    print(f"variables de l'image : {cfg['config'].get('Env')} ; utilisateur {cfg['config'].get('User')}")
+    for p in (PY_NIX, GIT_NIX, "/usr/local/go/bin/go"):
+        print(f"{p} : {'présent' if (R / p.lstrip('/')).exists() else 'ABSENT'}")
+    print(f"/usr/bin/git dans l'image : {'non (point de montage du banc seulement)' if (R / 'usr/bin/git').stat().st_size == 0 else 'oui'}")
+
+
+# --- noeud : montages comme kubelet ---
+
+class Noeud:
+    def __init__(self, nom, reseau=True):
+        self.R, self.T, self.montes = C / "racine", C / nom, []
+        if self.T.exists():
+            shutil.rmtree(self.T)
+        self.T.mkdir(parents=True)
+        self.reseau = reseau
+        lance("mount", "--bind", str(self.R), str(self.R))
+        lance("mount", "-o", "remount,bind,ro", str(self.R))
+        for f in ("etc/resolv.conf", "etc/hosts", "dev/null", "dev/zero", "dev/random", "dev/urandom"):
+            self.lier("/" + f, f, ro=f.startswith("etc"))
+        lance("mount", "-t", "proc", "proc", str(self.R / "proc"))
+
+    def lier(self, source, cible, ro=False):
+        p = self.R / cible
+        lance("mount", "--bind", str(source), str(p))
+        if ro:
+            lance("mount", "-o", "remount,bind,ro", str(p))
+        self.montes.append(p)
+
+    def configmap(self, nom, items):
+        """ConfigMap comme kubelet : ..<date>/<chemin>, lien ..data, un lien par premier composant de chemin."""
+        d = self.T / "v" / nom
+        (d / "..2026_11_26").mkdir(parents=True)
+        (d / "..data").symlink_to("..2026_11_26")
+        for chemin, texte in items.items():
+            f = d / "..2026_11_26" / chemin
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(texte if isinstance(texte, bytes) else texte.encode())
+            f.chmod(0o644)
+        for premier in sorted({c.split("/")[0] for c in items}):
+            (d / premier).symlink_to(f"..data/{premier}")
+        return d
+
+    def vide(self, nom):
+        d = self.T / "v" / nom
+        d.mkdir(parents=True)
+        d.chmod(0o777)
+        return d
+
+    def lancer(self, argv, env, wd="/", timeout=900):
+        a = [UNSHARE, "--map-user=65532", "--map-group=65532", f"--root={self.R}", f"--wd={wd}", *argv]
+        return subprocess.run(a, capture_output=True, timeout=timeout, env=env)
+
+    def fin(self):
+        for p in reversed(self.montes):
+            subprocess.run(["umount", str(p)], capture_output=True)
+        subprocess.run(["umount", str(self.R / "proc")], capture_output=True)
+        subprocess.run(["umount", str(self.R)], capture_output=True)
+
+
+def env_image():
+    cfg = json.loads((C / "racine-config.json").read_text())
+    return dict(e.split("=", 1) for e in cfg["Env"])
+
+
+# --- dépôt Forgejo local ---
+
+def git_hote(d, *a, **k):
+    env = {"HOME": str(C / "githome"), "GIT_CONFIG_NOSYSTEM": "1", "PATH": "/usr/bin:/bin", "GIT_AUTHOR_NAME": "banc", "GIT_AUTHOR_EMAIL": "banc@poc.test",
+           "GIT_COMMITTER_NAME": "banc", "GIT_COMMITTER_EMAIL": "banc@poc.test", "GIT_AUTHOR_DATE": "2026-11-26T00:00:00Z", "GIT_COMMITTER_DATE": "2026-11-26T00:00:00Z"}
+    (C / "githome").mkdir(parents=True, exist_ok=True)
+    return subprocess.run(["/usr/bin/git", "-C", str(d), *a], env=env, check=True, capture_output=True, text=True, **k).stdout.strip()
+
+
+def depot():
+    """Dépôt nu de sample-app (fichiers de poc/sample-app), deux commits : 1 tel quel, 2 avec l'empreinte h1 du zip de chi changée dans go.sum."""
+    w, nu = C / "depots/travail", C / "depots/sample-app.git"
+    for x in (w, nu):
+        if x.exists():
+            shutil.rmtree(x)
+    shutil.copytree(POC / "sample-app", w)
+    git_hote(w, "init", "-q", "-b", "main")
+    git_hote(w, "add", "-A")
+    git_hote(w, "commit", "-q", "-m", "sample-app")
+    c1 = git_hote(w, "rev-parse", "HEAD")
+    s = (w / "go.sum").read_text()
+    assert s.count(" h1:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE=") == 1
+    (w / "go.sum").write_text(s.replace(" h1:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE=", " h1:AAAt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE="))
+    git_hote(w, "commit", "-q", "-am", "go.sum altéré")
+    c2 = git_hote(w, "rev-parse", "HEAD")
+    subprocess.run(["/usr/bin/git", "clone", "-q", "--bare", str(w), str(nu)], check=True, env={"HOME": str(C / "githome"), "GIT_CONFIG_NOSYSTEM": "1", "PATH": "/usr/bin:/bin"})
+    return c1, c2
+
+
+# --- le pas « fermer » ---
+
+def script_tekton(tache):
+    s = tache["spec"]["steps"][0]["script"]
+    s = s.replace("$(workspaces.sortie.path)", "/workspace/sortie")
+    for r in tache["spec"]["results"]:
+        s = s.replace(f"$(results.{r['name']}.path)", f"/tekton/results/{r['name']}")
+    assert not re.search(r"\$\((params|workspaces|results|context|steps)\.", s), "substitution Tekton manquante"
+    return s
+
+
+def pas(nom, commit, depot_=DEPOT, cm_items=None, avant=None, reseau=True):
+    """Le pas tel que Tekton le lancerait. Rend (code, sortie, erreur, résultats, dossier de sortie, /tmp)."""
+    cm, tache, _ = rendre()
+    n = Noeud(nom, reseau)
+    try:
+        items = cm_items or {i["path"]: cm["data"][i["key"]] for i in next(v for v in tache["spec"]["volumes"] if v["name"] == "code")["configMap"]["items"]}
+        n.lier(n.configmap("code", items), "etc/fermer", ro=True)
+        n.lier(n.configmap("ca-poc", {"ca.crt": "répétition : non lu (dépôt nu local, file://)\n"}), "etc/ca-poc", ro=True)
+        tmp, sortie, res, scr = n.vide("tmp"), n.vide("sortie"), n.vide("results"), n.vide("scripts")
+        if avant:
+            avant(sortie)
+        (scr / "script-0").write_text(script_tekton(tache))
+        (scr / "script-0").chmod(0o755)
+        n.lier(tmp, "tmp")
+        n.lier(sortie, "workspace/sortie")
+        n.lier(res, "tekton/results")
+        n.lier(scr, "tekton/scripts", ro=True)
+        n.lier(C / "depots", "depots", ro=True)
+        p = tache["spec"]["steps"][0]
+        env = env_image() | {v["name"]: v["value"].replace("$(params.depot)", depot_).replace("$(params.commit)", commit) for v in p["env"]}
+        env |= {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "url.file:///depots/sample-app.git.insteadOf", "GIT_CONFIG_VALUE_0": DEPOT}
+        q = n.lancer(["/tekton/scripts/script-0"], env)
+        resultats = {f.name: f.read_text() for f in sorted(res.iterdir())}
+        return q.returncode, q.stdout.decode(), q.stderr.decode(), resultats, sortie, tmp
+    finally:
+        n.fin()
+
+
+def arbre(d):
+    r = {}
+    for f in sorted(d.rglob("*")):
+        rel = f.relative_to(d).as_posix()
+        if f.is_symlink():
+            r[rel] = "lien " + os.readlink(f)
+        elif f.is_file():
+            r[rel] = sha(f.read_bytes())
+    return r
+
+
+def passage(k):
+    c1, _ = depot()
+    code, out, err, res, sortie, tmp = pas(f"passage-{k}", c1)
+    print(f"commit {c1} ; code {code}")
+    for l in (out + err).strip().split("\n"):
+        print("  |", l)
+    print(f"résultats : {res}")
+    print(f"résultats attendus : {res == {'CHAINS-GIT_URL': DEPOT, 'CHAINS-GIT_COMMIT': c1}}")
+    a = arbre(sortie / "fermeture")
+    for p, h in a.items():
+        print(f"  {p} {h[:16]}")
+    print(f"BILAN|passage {k}|code {code}|{len(a)} fichiers|empreinte de l'arbre {sha(json.dumps(a, sort_keys=True).encode())[:16]}")
+
+
+# --- refus attendus ---
+
+def cas():
+    c1, c2 = depot()
+    cm, tache, _ = rendre()
+    items = {i["path"]: cm["data"][i["key"]] for i in next(v for v in tache["spec"]["volumes"] if v["name"] == "code")["configMap"]["items"]}
+    altere = dict(items)
+    altere["verrous/commun.py"] = altere["verrous/commun.py"] + "\n"
+    L = [("commit court", "abc", DEPOT, None, None, False),
+         ("commit non hexadécimal", "g" * 40, DEPOT, None, None, False),
+         ("dépôt hors de Forgejo", c1, "https://github.com/go-chi/chi.git", None, None, False),
+         ("dépôt Forgejo sans .git", c1, "https://sc-stockage.poc.test:3000/workspace/sample-app", None, None, False),
+         ("workspace déjà rempli", c1, DEPOT, None, lambda s: (s / "fermeture").mkdir(), False),
+         ("code altéré d'un octet", c1, DEPOT, altere, None, False),
+         ("commit absent du dépôt", "0" * 40, DEPOT, None, None, False),
+         ("go.sum altéré (h1 du zip)", c2, DEPOT, None, None, True)]
+    for i, (quoi, commit, dep, it, avant, reseau) in enumerate(L):
+        code, out, err, res, sortie, tmp = pas(f"cas-{i}", commit, dep, it, avant, reseau)
+        clone = (tmp / "depot").exists()
+        f = sortie / "fermeture"
+        ecrits = sorted(p.relative_to(f).as_posix() for p in f.rglob("*") if p.is_file()) if f.exists() else []
+        der = [l for l in (out + err).strip().split("\n") if l][-3:]
+        print(f"CAS|{quoi}|code {code}|cloné {'oui' if clone else 'non'}|résultats {sorted(res)}|écrits {len(ecrits)}|{' / '.join(der)[:300]}")
+
+
+# --- comparaison de deux passages, digest comme publier-fermeture ---
+
+def digest_publie(f, oras, layout):
+    """Commande de publier-fermeture : un fichier par couche, triés (LC_ALL=C), bom.json hors des couches, date fixe, layout OCI local."""
+    fs = sorted((p.relative_to(f).as_posix() for p in f.rglob("*") if p.is_file() and p.name != "bom.json"), key=lambda s: s.encode())
+    a = [oras, "push", "--no-tty", "--oci-layout", "--format", "go-template={{.digest}}", "--artifact-type", "application/vnd.supply-chain.deps-closure.v1",
+         "--annotation", "org.opencontainers.image.created=1970-01-01T00:00:00Z", f"{layout}:fermeture", *[f"{x}:application/vnd.supply-chain.deps-closure.file.v1" for x in fs]]
+    return subprocess.run(a, cwd=f, check=True, capture_output=True, text=True, env={"HOME": str(C / "githome"), "PATH": "/usr/bin:/bin"}).stdout.strip(), fs
+
+
+def comparer(a, b):
+    oras = os.environ["TACHE_ORAS"]
+    fa, fb = C / f"passage-{a}/v/sortie/fermeture", C / f"passage-{b}/v/sortie/fermeture"
+    x, y = arbre(fa), arbre(fb)
+    print(f"arbres : {len(x)} et {len(y)} fichiers, {'ÉGAUX' if x == y else 'DIFFÉRENTS'} ; différents : {sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k))}")
+    for k, f in ((a, fa), (b, fb)):
+        lay = C / f"layout-{k}"
+        if lay.exists():
+            shutil.rmtree(lay)
+        d, fs = digest_publie(f, oras, lay)
+        print(f"digest publié ({k}) : {d} ; {len(fs)} couches : {fs}")
+    print(f"oras : {subprocess.run([oras, 'version'], capture_output=True, text=True).stdout.split(chr(10))[0]}")
+    j = json.loads((fa / "fermeture.json").read_text())
+    print(f"fermeture.json : clés {sorted(j)} ; adresses {sorted({x['url'] for x in j['fichiers']})} ; refus {j['refus']}")
+
+
+# --- consommateur : construire-image, hors réseau ---
+
+def dockerfile():
+    import yaml
+    t = yaml.safe_load(CONSTRUIRE.read_text().replace("@OUTILS@", "x").replace("@BUILDKIT@", "x"))
+    s = next(p for p in t["spec"]["steps"] if "cat > /tmp/df/Dockerfile" in p["script"])["script"]
+    d = s.split("cat > /tmp/df/Dockerfile <<'FIN'\n", 1)[1].split("\nFIN\n", 1)[0] + "\n"
+    assert sha(d.encode()) == "d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619", "Dockerfile différent de celui que la tâche contrôle"
+    run = re.search(r"RUN --network=none --mount=type=bind,from=deps,target=/deps \\\n\s+(.*?)\n\n", d, re.S).group(1)
+    return " ".join(l.strip().rstrip("\\").strip() for l in run.split("\n"))
+
+
+def env_builder():
+    t = BUILDER.read_text()
+    bloc = t.split("ENV ", 1)[1]
+    return dict(re.findall(r"([A-Z_]+)=(\S+)", bloc))
+
+
+def construire(nom, fermeture, commande, c1):
+    n = Noeud(nom, reseau=False)
+    try:
+        deps = n.T / "deps"
+        for p in fermeture.rglob("*"):
+            if p.is_file() and p.name != "bom.json":
+                q = deps / p.relative_to(fermeture)
+                q.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, q)
+        src = n.T / "src"
+        src.mkdir()
+        subprocess.run(f"/usr/bin/git --git-dir={C / 'depots/sample-app.git'} archive {c1} | tar -x -C {src}", shell=True, check=True,
+                       env={"HOME": str(C / "githome"), "GIT_CONFIG_NOSYSTEM": "1", "PATH": "/usr/bin:/bin"})
+        tmp, out = n.vide("tmp"), n.vide("out")
+        n.lier(deps, "deps", ro=True)
+        n.lier(src, "src", ro=True)
+        n.lier(tmp, "tmp")
+        n.lier(out, "out")
+        q = n.lancer(["/bin/sh", "-c", commande], env_builder(), wd="/src")
+        b = out / "sample-app"
+        return q.returncode, (q.stdout + q.stderr).decode(), sha(b.read_bytes()) if b.exists() else None
+    finally:
+        n.fin()
+
+
+def consommer():
+    c1, _ = depot()
+    cmd = dockerfile()
+    print(f"commande du Dockerfile (sha256 d56985c1 contrôlé) : {cmd}")
+    print(f"variables de l'image de build (Dockerfile.builder de cette branche) : {env_builder()}")
+    notre = C / "passage-1/v/sortie/fermeture"
+    gp = "GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download"
+    assert cmd.count(gp) == 1
+    nous = cmd.replace(gp, "GOPROXY=file:///deps/deps/go")
+    alt = C / "fermeture-alteree"
+    if alt.exists():
+        shutil.rmtree(alt)
+    shutil.copytree(notre, alt, symlinks=True)
+    z = next(alt.rglob("*.zip"))
+    b = bytearray(z.read_bytes())
+    b[len(b) // 2] ^= 1
+    z.write_bytes(bytes(b))
+    for quoi, f, c in (("Hermeto (f-1 du service, 03/11)", HERMETO_F, cmd), ("fermer.py (passage 1)", notre, nous), ("fermer.py, zip altéré d'un bit", alt, nous)):
+        code, sortie, h = construire("consommer", f, c, c1)
+        print(f"CONSTRUCTION|{quoi}|code {code}|binaire {h}|{' / '.join(l for l in sortie.strip().split(chr(10)) if l)[-300:]}")
+    zh = {p.relative_to(HERMETO_F / "deps/gomod/pkg/mod/cache/download").as_posix(): sha(p.read_bytes()) for p in HERMETO_F.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
+    zn = {p.relative_to(notre / "deps/go").as_posix(): sha(p.read_bytes()) for p in notre.rglob("*") if p.is_file() and p.suffix in (".zip", ".mod")}
+    print(f"zip et mod : Hermeto {zh} ; nous {zn} ; {'ÉGAUX' if zh == zn else 'DIFFÉRENTS'}")
+
+
+# --- essais dans l'image ---
+
+def essais():
+    n = Noeud("essais", reseau=False)
+    try:
+        tmp = n.vide("tmp")
+        (tmp / ".cache/supply-chain-argo-l3/fermetures").mkdir(parents=True)
+        (tmp / ".cache/supply-chain-argo-l3/hermeto").mkdir(parents=True)
+        n.lier(tmp, "tmp")
+        n.lier(CORPUS, "tmp/.cache/supply-chain-argo-l3/hermeto", ro=True)
+        n.lier(ICI, "banc", ro=True)
+        n.lier(n.R / GIT_NIX.lstrip("/"), "usr/bin/git", ro=True)
+        env = env_image() | {"HOME": "/tmp", "PYTHONDONTWRITEBYTECODE": "1"}
+        for e in ("essai_fermer.py", "essai_lecteurs.py", "mutations.py"):
+            q = n.lancer([PY_NIX, "-E", "-s", "-B", e], env, wd="/banc", timeout=7200)
+            s = (q.stdout + q.stderr).decode().strip().split("\n")
+            print(f"ESSAI|{e}|code {q.returncode}|{' / '.join(s[-4:])[:400]}")
+            if q.returncode and e != "mutations.py":
+                print("\n".join(s[-60:]))
+    finally:
+        n.fin()
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[0] == "rendre":
+        cm, tache, e = rendre()
+        import yaml
+        o = C / "rendu"
+        o.mkdir(parents=True, exist_ok=True)
+        (o / "fermer-gomod.yaml").write_text(yaml.safe_dump_all([cm, tache], sort_keys=False, allow_unicode=True))
+        taille = sum(len(k.encode()) + len(v.encode()) for k, v in cm["data"].items())
+        print(f"ConfigMap {cm['metadata']['name']} : {len(cm['data'])} fichiers, {taille} octets ({taille * 100 // (1 << 20)} % du plafond)")
+        print(f"empreinte du code (ordre fr_FR) : {e} ; dans le script : {'oui' if e in tache['spec']['steps'][0]['script'] else 'NON'}")
+        print(f"image : {tache['spec']['steps'][0]['image']}")
+        for l in comparer_service(tache):
+            print(" ", l)
+        print(f"rendu : {o / 'fermer-gomod.yaml'}")
+    elif a[0] == "racine":
+        racine()
+    elif a[0] == "passage":
+        passage(a[1])
+    elif a[0] == "cas":
+        cas()
+    elif a[0] == "comparer":
+        comparer(a[1], a[2])
+    elif a[0] == "consommer":
+        consommer()
+    elif a[0] == "essais":
+        essais()

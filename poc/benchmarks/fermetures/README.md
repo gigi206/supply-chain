@@ -745,3 +745,45 @@ Code gelé `304aea5b` (commit `feefa79c`), empreinte identique au début, à la 
 **Constat** : l'adresse notée dans `fermeture.json` dépend de la route (un dépôt qui limite ses clients passe la main au suivant), pas le contenu : `bom.json` et les sha256 sont les mêmes. Signal-Android est la première fermeture Gradle complète, 1830 fichiers sur 1830, chacun vérifié contre le verrou et pris sur un dépôt que le projet déclare. Journaux de l'essai à sec archivés : [tour 1](resultats/essai-sec-c14-1.log), [tour 2](resultats/essai-sec-c14-2.log), [contrôles](resultats/essai-sec-c14-controles.log).
 
 **Contrôle corrigé après coup** (26/11, 14:22:04 UTC, commit séparé, hors des verdicts ci-dessus, qui restent tels quels) : `comparer_boms.py` compare désormais les fermés d'avant aux fermés d'après. Relancé sur `c14` ([comparer-boms-c14-2](resultats/comparer-boms-c14-2.log)) : 16 fermetures aux fermés égaux, Signal seule différente, 49 sans refus égales. Pour le lot 12, rien ne change par construction : ses SBOM d'avant n'avaient aucun composant non fermé (0 dans les 71 de la copie `c12`). Relancé sur `c12` ([comparer-boms-c12-2](resultats/comparer-boms-c12-2.log)), il rend 6 « DIFFÉRENTS » et non 4, parce que le cache a changé depuis : `java-gradle` et `java-signal` ont été refaites par le passage Gradle et par la 14 ; ce journal n'est donc pas comparable à celui du lot 12.
+
+## Tâche Tekton `fermer-gomod`, à sec : prédictions avant passage (26/11/2026, 14:49:16 UTC)
+
+Après la correction 14, la suite prévue était : la tâche Tekton, puis le SBOM signé publié. Ce lot ne fait que la tâche, pour Go seulement, et **à sec** : rien n'est appliqué, ni dans le cluster ni dans Zot, et aucun script de brique n'est lancé. `fermer.py` reste gelé à `304aea5b`. Le SBOM signé publié vient après.
+
+**Ce qui est écrit** :
+- [`tache/fermer-gomod.yaml`](tache/fermer-gomod.yaml) remplace `prefetch-gomod` (brique 03, F2). Elle garde la même interface, la même image d'outils, déjà dans la liste revue (`68e0ae70`), et le même pod runc restricted, sans secret. Seul l'outil change : `fermer.py` au lieu de Hermeto.
+  - Le code arrive par une ConfigMap immuable, nommée d'après son contenu : `fermer-8e5b9268b6`, 8 fichiers, 145 390 octets, 13 % du plafond.
+  - Le script contrôle l'empreinte du code avant tout accès au réseau.
+  - L'interpréteur est celui de la clôture nix de l'image, appelé par son chemin. Ce n'est pas le venv de Hermeto, que le `PATH` de l'image met en tête.
+- [`tache.py`](tache.py) et [`tache.sh`](tache.sh) rendent la tâche, extraient la racine de l'image et rejouent le pas sans cluster. Le pas est lancé comme kubelet et Tekton le feraient :
+  - racine en lecture seule ;
+  - ConfigMaps montées par des liens `..data` ;
+  - `/tmp` et le workspace inscriptibles ;
+  - utilisateur 65532, sans entrée passwd ;
+  - variables de l'image, puis celles du pas ;
+  - script extrait de la tâche rendue, avec ses substitutions Tekton.
+
+**Mise au point, hors chiffres** ([rendu](resultats/tache-rendre-1.log), [racine](resultats/tache-racine-1.log)) :
+- **Face à `prefetch-gomod`.** Les params, les workspaces, les résultats et le `securityContext` sont égaux. La tâche ajoute un volume et son montage (`code` sur `/etc/fermer`) et retire `HERMETO_GOMOD__PROXY_URL`. Le script perd 2 lignes, celles de Hermeto, et en gagne 5.
+- **Racine.** Elle vient du layout OCI local de l'image (`~/.cache/supply-chain-poc/03/f2/outils-a.tar`, lu sans être modifié). Le digest du manifeste est celui qu'épingle `prefetch.sh`, et chaque blob est vérifié : 6 couches, 28 418 entrées. L'image n'a pas de `/usr/bin/git`. C'est pourtant le chemin que `fermer.py` appelle pour les dépendances git ; Go n'est pas concerné.
+- **Empreinte.** `304aea5b` dépend de l'ordre des fichiers. C'est l'ordre de `cat fermer.py verrous/*.py` sous `fr_FR.UTF-8` : `au_dela`, `autres`, `commun`, `__init__`, etc. En locale C, la même commande donne `6cde236c`. La tâche nomme donc les fichiers un à un, dans cet ordre.
+- **Consommateur.** `construire-image` lit la fermeture par `GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download`. L'image de build fixe `GOFLAGS=-mod=readonly` et `GOSUMDB=off` : c'est ce que dit le `Dockerfile.builder` de cette branche, mais le digest `8c11e856` n'a pas été relu. Notre fermeture range Go sous `deps/go/…`. Le chemin diffère, mais le contenu a le même format (`<module>/@v/<version>.zip` et `.mod`), sans `.info` ni `list`.
+
+**Ajouts du banc, déclarés :**
+- Le dépôt Forgejo est remplacé par un dépôt nu local (`GIT_CONFIG_COUNT`, `url.file:///depots/sample-app.git.insteadOf`). Il est fait des fichiers de `poc/sample-app`, en deux commits datés : le premier tel quel, le second avec l'empreinte `h1` du zip de chi changée dans `go.sum`.
+- `/etc/resolv.conf`, `/etc/hosts`, `/dev` et `/proc` sont ceux du poste.
+- Pour les essais seulement, `/usr/bin/git` est le git nix de l'image, monté par le banc.
+- Les fichiers montés appartiennent à 65532, et non à root ; ils sont en lecture seule.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **T1** Passage 1, avec le réseau du poste. Code 0. Ligne `fermer.py 304aea5bfef31bea ; Python 3.13.12 ; git version 2.51.2 ; commit <c1>`, puis `2 fichiers, … octets, 1 composants, 0 refusés`. Fermeture de 4 fichiers : `bom.json`, `fermeture.json`, `deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip` et `.mod` ; pas de `maven-sommes/`. Résultats : `CHAINS-GIT_URL` vaut le dépôt, `CHAINS-GIT_COMMIT` vaut c1. Aucun échec d'écriture sur la racine en lecture seule | `tache.sh passage 1` | haute |
+| **T2** Passage 2. Arbre égal à l'octet au passage 1, `bom.json` compris. Le digest de publication est égal pour les deux passages ; il est calculé par la commande de `publier-fermeture` : un fichier par couche, `bom.json` hors des couches, date fixe, layout OCI local. 3 couches. `fermeture.json` a pour clés `fichiers`, `go.mod` et `refus`, et ses 2 adresses sont toutes sous `https://proxy.golang.org/` | `tache.sh passage 2`, `tache.sh comparer 1 2` | haute |
+| **T3** Refus du script, 8 cas. Commit court, commit non hexadécimal, dépôt hors de Forgejo, dépôt sans `.git`, workspace déjà rempli, code altéré d'un octet : code 1, message du script, rien de cloné, aucun résultat, rien d'écrit. Commit absent du dépôt : code non nul, dépôt cloné, aucun résultat, rien d'écrit. `go.sum` altéré : code 2 (rendu par `fermer.py`), une ligne `REFUS` pour chi v5.2.3, aucun résultat ; le zip n'est pas écrit, mais le `.mod`, `bom.json` et `fermeture.json` le sont | `tache.sh cas` | haute ; moyenne pour les fichiers écrits du dernier cas |
+| **T4** Consommateur, hors réseau. Commande du Dockerfile de `construire-image` (sha256 `d56985c1` contrôlé), variables de `Dockerfile.builder`, Go 1.26.10 de l'image. La fermeture de Hermeto (`f-1` du service, 03/11) et la nôtre, où seul le chemin de `GOPROXY` change, donnent **le même binaire**, avec le code 0. Zip altéré d'un bit : échec (`checksum mismatch`). Zip et `.mod` de chi égaux entre Hermeto et nous | `tache.sh consommer` | moyenne à haute (pas de `.info` ni de `list`) |
+| **T5** Essais dans l'image, hors réseau : Python 3.13.12 (le poste a 3.14.4), git 2.51.2 (le poste a 2.53.0), utilisateur 65532. `essai_fermer` : 56 OK. `essai_lecteurs` : 13 OK. Mutations : 174 refus, 174 tenus. `essai_yaml` n'est pas lancé : son témoin PyYAML n'est pas dans la clôture nix | `tache.sh essais` | moyenne (autre interpréteur, autre git) |
+
+**Réserves écrites d'avance :**
+- **Politique réseau.** `prefetch-sortie` sélectionne les pods par `tekton.dev/task: prefetch-gomod` et ouvre tout le 443 public. Sous un autre nom, la tâche n'a aucune sortie. Sous le même nom, la liste d'hôtes n'est tenue que par `fermer.py`.
+- **Écarts avec le service.** Le Go de la répétition (1.26.10, image de prefetch) n'est pas celui de l'image de build, qui n'a pas été relue. BuildKit n'est pas rejoué : seule la commande l'est. Le dépôt est local.
+- **Hors de ce lot.** Pod, image dans Zot, signature de la tâche, liste revue, `taches.yml` : rien de tout cela ne se fait sans l'accord du propriétaire. Faisable n'est pas adopté.

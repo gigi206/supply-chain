@@ -1,0 +1,9 @@
+2026-11-26T14:47:35Z
+racine : sha256:68e0ae705de5, 6 couches, 28418 entrées, 3189 liens ; points de montage ajoutés (vides) : ['etc/ca-poc', 'etc/fermer', 'workspace/sortie', 'tekton/results', 'tekton/scripts', 'depots', 'proc', 'banc', 'src', 'out', 'deps', 'etc/resolv.conf', 'etc/hosts', 'dev/null', 'dev/zero', 'dev/random', 'dev/urandom', 'usr/bin/git']
+variables de l'image : ['PATH=/opt/hermeto/bin:/usr/local/go/bin:/nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2/bin:/bin', 'HOME=/tmp', 'SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt', 'GOTOOLCHAIN=local', 'CGO_ENABLED=0'] ; utilisateur 65532:65532
+/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12/bin/python3 : présent
+/nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2/bin/git : présent
+/usr/local/go/bin/go : présent
+/usr/bin/git dans l'image : non (point de montage du banc seulement)
+CODE DE SORTIE 0
+2026-11-26T14:47:40Z

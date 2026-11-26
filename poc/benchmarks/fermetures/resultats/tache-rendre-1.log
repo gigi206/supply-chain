@@ -1,0 +1,16 @@
+2026-11-26T14:47:35Z
+ConfigMap fermer-8e5b9268b6 : 8 fichiers, 145390 octets (13 % du plafond)
+empreinte du code (ordre fr_FR) : 304aea5bfef31bea3bd62f90136fb055e1c95ecc621a08333008e4e88b33349f ; dans le script : oui
+image : sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+  params : égaux
+  workspaces : égaux
+  results : égaux
+  stepTemplate.securityContext : égal
+  stepTemplate.volumeMounts : en plus [{'name': 'code', 'mountPath': '/etc/fermer', 'readOnly': True}], en moins []
+  volumes : en plus ['code'], en moins []
+  pas : nom prefetch -> fermer ; env en moins ['HERMETO_GOMOD__PROXY_URL'], en plus []
+  script : 2 lignes ôtées : ['echo "$(hermeto --version | head -1) ; $(go version) ; $(git --version) ; commit $COMMIT"', 'hermeto fetch-deps --source /tmp/depot --output "$f" \'{"type": "gomod"}\'']
+  script : 5 lignes ajoutées : ['e=$(cd /etc/fermer && cat fermer.py verrous/au_dela.py verrous/autres.py verrous/commun.py', '[ "$e" = 304aea5bfef31bea3bd62f90136fb055e1c95ecc621a08333008e4e88b33349f ] || { echo "cod', 'py=/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12/bin/python3', 'echo "fermer.py $(echo "$e" | cut -c1-16) ; $($py --version) ; $(git --version) ; commit $', '$py -E -s -B /etc/fermer/fermer.py /tmp/depot "$f" \'[{"type": "gomod", "path": "."}]\'']
+rendu : /home/gigi/.cache/supply-chain-argo-l3/tache/rendu/fermer-gomod.yaml
+CODE DE SORTIE 0
+2026-11-26T14:47:35Z
