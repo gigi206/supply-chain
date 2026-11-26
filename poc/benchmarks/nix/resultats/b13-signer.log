@@ -1,0 +1,38 @@
+début : 2026-11-26T23:07:42Z ; b13-signer.sh e0d1bb63bf41fd5a…
+## S1 : préconditions
+OK   OpenBao 2.7.2 descellé
+OK   clé publique du cluster égale à cache/cle-publique-openbao.txt
+OK   .cache/supply-chain-poc/nix-cache/cache-openbao absent
+     cache de B8 : narinfo 65a6da47d2ee9f8b
+## Copie sans signature
+     2382 narinfo, 0 ligne Sig ; NAR par liens physiques
+## S2 : jeton fils ponctuel (racine)
+OK   jeton du signataire reçu (26 octets, valeur jamais affichée)
+OK   redirection 127.0.0.1:41841 → openbao-0:8200
+OK   lecture de la clé par le signataire : clé archivée
+## S3 : signature
+signer lot : 2382 narinfo, 10 requête(s), 0.3 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S7 : révocation
+     révocation de soi : HTTP 204
+     signature après révocation : HTTP 403
+OK   redirection fermée
+## S4 : OpenSSL
+verifier OpenSSL : clé supply-chain-nix-1 de 32 octets ; 2382 signature(s) vérifiée(s), 0 en échec
+témoin altéré (001gp43bjqzx60cg345n2slzg7131za8.narinfo, NarSize + 1) : refusé
+## S5 : nix store verify --all
+     clé supply-chain-nix-1 seule : code 0 en 1 s ; chemins 2382 ; untrusted 0 ; modifiés 0
+     clé poc-nix-cache-1 seule : code 2 ; untrusted 1034
+## S6 : substitution de Go dans un store vierge
+     /nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10 : RÉUSSIE ; chemins dans le store 9 ; NarHash sha256-1ZTqqPzXOyZtAveF3wfO1qxCvfWcvwRuvo0DUBzpMyY=
+## S8 : audit du cluster (fichier, lecture seule)
+     jeton créé (réponse de auth/token/create, nix-b13) : nom token-nix-b13, politiques nix-signature, durée null s, renouvelable null
+     signatures réussies sur nix-transit/sign/cache, par identité : token-nix-b13 10
+     refus sur nix-transit/sign/cache, par identité : null 1
+     entrées des lots dans l'audit : 2382, dont 2382 en clair
+     empreintes de l'audit égales à celles du cache : OUI
+## S9 : Loki (après 30 s)
+     signatures réussies sur nix-transit/sign/cache (1 h), par identité : token-nix-b13 10
+## S10 : cache de B8
+OK   cache de B8 inchangé (65a6da47d2ee9f8b)
+fin : 2026-11-26T23:08:34Z
+OK   K4, K5 : jeton root et jeton du signataire absents du journal

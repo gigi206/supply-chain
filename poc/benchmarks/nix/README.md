@@ -45,3 +45,5 @@ Banc B10 (26/11/2026) : contrat joué contre versitygw 1.11.0 en local, conforme
 Banc B11 (26/11/2026) : signature du cache par Transit sur un OpenBao jetable, conforme (clé ed25519 non exportable, signature hors de Nix, audit des empreintes en clair sur un moteur dédié) ; pose sur le cluster à un accord nommé : [resultats/b11.md](resultats/b11.md).
 
 Jalon B12 (26/11/2026) : clé du cache posée dans l'OpenBao du cluster (accord « Oui, pose-les »), moteur `nix-transit/`, clé publique `supply-chain-nix-1` dans [cache/cle-publique-openbao.txt](cache/cle-publique-openbao.txt) ; rien encore signé : [resultats/b12.md](resultats/b12.md).
+
+Jalon B13 (27/11/2026) : premier usage de supply-chain-nix-1 par un jeton fils ponctuel ; copie du cache de B8 re-signée (2 382 narinfo), vérifiée, Go substitué, signatures visibles dans Loki : [resultats/b13.md](resultats/b13.md).
