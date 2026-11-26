@@ -42,7 +42,7 @@ for f in "$HOME"/.cache/supply-chain-poc/s3/*/secrets/*.env; do
 done
 # OpenBao jetable du banc B11 (ajout du 26/11/2026) : jeton racine du mode dev et jeton du signataire, fichiers nommés.
 ZB="$HOME"/.cache/supply-chain-poc/nix-b11/secrets
-for f in "$ZB"/bao-home/.vault-token "$ZB"/signature.token "$HOME"/.cache/supply-chain-poc/nix-b11-rev/secrets/bao-home/.vault-token; do
+for f in "$ZB"/bao-home/.vault-token "$ZB"/signature.token "$HOME"/.cache/supply-chain-poc/nix-b12-banc/secrets/racine.token "$HOME"/.cache/supply-chain-poc/nix-b11-rev/secrets/bao-home/.vault-token; do
   [ -f "$f" ] || continue
   r=${f#"$HOME"/.cache/supply-chain-poc/}; grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-${r//\//-}" || true   # nom tiré du chemin : deux .vault-token ne s'écrasent pas
 done
