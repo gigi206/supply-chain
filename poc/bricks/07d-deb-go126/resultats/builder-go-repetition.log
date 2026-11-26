@@ -1,0 +1,9 @@
+# builder-go.sh repetition, 2026-11-26T16:36:50Z, 8e83e58b
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+construire-builder 06 : gabarit rendu 188 lignes, signature versionnée 169 lignes
+OK   06 : signature versionnée vérifiée par la clé publique : acceptée
+OK   06 : contenu signé = gabarit rendu (comparaison sémantique) : égal
+OK   06 : comparaison octet pour octet (pour mémoire : différente) : différent
+OK   06 : la copie altérée diffère : oui
+OK   06 : négatif, copie altérée (set -eu → set -e) : refusée
+OK   témoin : bundle de la signature versionnée de la 06 (liste revue) : sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce

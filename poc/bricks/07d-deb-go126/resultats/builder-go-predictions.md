@@ -160,3 +160,9 @@ Corrections :
 - R3. Comparaison octet pour octet : différente (pour mémoire, c'est le défaut corrigé).
 - R4. Copie altérée : elle diffère du fichier signé et elle est refusée.
 - R5. Zot jetable : bundle `746c2e11…`.
+
+## Additif (2026-11-26T16:37:05Z) : répétition tenue
+
+[repetition](builder-go-repetition.log) (16:36:50Z) : R1 à R5 tenus, 0 écart. Le gabarit rendu de la 06 a 188 lignes et sa
+signature versionnée 169 : la comparaison octet pour octet les dit différents, la comparaison sémantique les dit égaux. Le Zot
+jetable redonne `746c2e11…`, puis il est arrêté et effacé. `signer` peut être lancé sur accord nommé.
