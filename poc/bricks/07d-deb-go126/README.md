@@ -326,3 +326,9 @@ deb final.
 - verrou : 158 lignes (4 paquets Go retirés).
 Non mesuré : lintian sur ce correctif (le binaire demande un build) ; `dh_lintian` installe la dérogation (lu dans debhelper,
 non vérifié sur un build).
+
+## Axe 2 validé (note de 2026-11-26T16:10:10Z)
+
+Décision du propriétaire « Je valide », verbatim, sur la question « Valides-tu le copyright du correctif (axe 2) ? ». Le `copyright` de [correctif-go-amont.patch](correctif-go-amont.patch) est retenu tel quel
+(Comment pour Go amont go1.26.11, quatre notices gardées). Le correctif reste NON APPLIQUÉ jusqu'à l'étape 6.
+Étape 3 préparée : [prédictions](resultats/entree-go-predictions.md).

@@ -180,3 +180,6 @@ des deux étapes établie par les lignes « fait » de `chrono.tsv`. B2 et B3 re
 croisé avec le `.buildinfo` (lu, non mesuré). L'axe 2 (notices en `Comment:`) est rouvert : notices à tirer de l'archive de
 Go amont. Rien n'est appliqué tant que la 07d n'a pas sa carte et son estimation. Détail :
 [README de la 07d](../07d-deb-go126/README.md).
+
+*Note du 26/11/2026 (2026-11-26T16:10:10Z), brique 07d* : axe 2 pour Go amont : décision du propriétaire « Je valide », verbatim, sur la question « Valides-tu le copyright du correctif (axe 2) ? » ; `Comment:` de `debian/copyright` réécrit pour
+go1.26.11 (archive de go.dev), quatre notices gardées (présentes dans les sources de go1.26.11) ; non appliqué.

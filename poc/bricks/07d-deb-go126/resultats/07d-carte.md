@@ -27,3 +27,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 15:55:55 (26/11) | 16:02:51Z | estimation consignée, scan hôte préparé |
 | 16:02:51 (26/11) | 16:05:08Z | étape 1 : scan hors ligne |
 | 16:05:08 (26/11) | 16:06:39Z | étape 2 : lecture des notices, correctif écrit |
+| 16:09:16 (26/11) | 16:10:10Z | axe 2 consigné, étape 3 préparée |
