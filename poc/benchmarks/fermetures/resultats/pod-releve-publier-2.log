@@ -1,0 +1,129 @@
+2026-11-26T21:57:22Z
+2026-11-26T21:57:22Z
+## pods de publier-fermeture dans builds (tous)
+f2-prefetch-1-publier-pod Succeeded créé 2026-11-23T21:38:43Z pipelineRun=f2-prefetch-1 nœud=sc-build
+f2-prefetch-2-publier-pod Succeeded créé 2026-11-23T21:39:14Z pipelineRun=f2-prefetch-2 nœud=sc-build
+s4b-deb-1-publier-pod Succeeded créé 2026-11-23T22:48:07Z pipelineRun=s4b-deb-1 nœud=sc-build
+s4b-deb-2-publier-pod Succeeded créé 2026-11-23T22:49:41Z pipelineRun=s4b-deb-2 nœud=sc-build
+s4b-sources-1-publier-pod Succeeded créé 2026-11-23T22:50:05Z pipelineRun=s4b-sources-1 nœud=sc-build
+s4b-sources-2-publier-pod Succeeded créé 2026-11-23T22:50:34Z pipelineRun=s4b-sources-2 nœud=sc-build
+m5b-4-rpm-1-publier-pod Succeeded créé 2026-11-23T23:29:51Z pipelineRun=m5b-4-rpm-1 nœud=sc-build
+s6-07d-fermeture-1-publier-pod Succeeded créé 2026-11-26T21:08:49Z pipelineRun=s6-07d-fermeture-1 nœud=sc-build
+s6-07d-fermeture-2-publier-pod Succeeded créé 2026-11-26T21:09:26Z pipelineRun=s6-07d-fermeture-2 nœud=sc-build
+## pod de référence : publier-fermeture du PipelineRun f2-prefetch-1 (celui du pod de référence du premier pod)
+copie : ~/.cache/supply-chain-argo-l3/tache/pod2/service-pod.json, sha256 31fa0971f38fdd07
+f2-prefetch-1-publier-pod Succeeded créé 2026-11-23T21:38:43Z nœud sc-build
+labels : app.kubernetes.io/managed-by=tekton-pipelines tekton.dev/memberOf=tasks tekton.dev/pipeline=prefetch-sample-app tekton.dev/pipelineRun=f2-prefetch-1 tekton.dev/pipelineRunUID=db2f5258-0c56-4445-92e8-ab72dc89cf0a tekton.dev/pipelineTask=publier tekton.dev/task=publier-fermeture tekton.dev/taskRun=f2-prefetch-1-publier tekton.dev/taskRunUID=bf2cc137-accf-4a56-b601-99eecb516187
+runtimeClassName=- serviceAccount=build automount=null activeDeadlineSeconds=5400 enableServiceLinks=true dnsPolicy=ClusterFirst hostAliases=[] nodeSelector={"zone":"build"} tolerations=[{"effect":"NoSchedule","key":"zone","operator":"Equal","value":"build"}]
+securityContext du pod : {"runAsNonRoot":true,"runAsUser":65532,"seccompProfile":{"type":"RuntimeDefault"}}
+conteneur prepare : image sc-stockage.poc.test:5000/amont/tektoncd/pipeline/entrypoint-bff0a22da108bc2f16c818c97641a296@sha256:4627f27b93e236adaf4738cab53ea8bdb1a1e983dd2b74e82cfb6dd6d84092aa
+    commande /ko-app/entrypoint init /ko-app/entrypoint /tekton/bin/entrypoint step-publier
+    env  ; ressources {} ; sc {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+    montages /tekton/bin /tekton/steps
+conteneur place-scripts : image sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+    commande sh -c scriptfile="/tekton/scripts/script-0-sn9fv"
+touch ${scriptfile} && chmod +x ${scriptfile}
+cat > ${scriptfile} << '_EOF_'
+IyEvYnVzeWJveC9zaApzZXQgLWV1CmNhc2UgJERFUE9UIGluIHNjLXN0b2NrYWdlLnBvYy50ZXN0OjUwMDAvYnVpbGRzL
+    env  ; ressources {} ; sc {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+    montages /tekton/scripts /tekton/bin
+conteneur step-publier : image sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+    commande /tekton/bin/entrypoint -wait_file /tekton/downward/ready -wait_file_content -post_file /tekton/run/0/out -termination_path /tekton/termination -step_metadata_dir /tekton/run/0/status -results IMAGE_URL,IMAGE_DIGEST -entr
+    env DEPOT ; ressources {} ; sc {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}
+    montages /etc/ca-poc:ro /etc/zot:ro /layout /workspace/sortie:ro /tekton/scripts:ro /tekton/downward:ro /tekton/creds /tekton/run/0 /tekton/bin:ro /workspace /tekton/home /tekton/results /tekton/steps:ro /tekton/artifacts
+volumes : tekton-internal-workspace(emptyDir) tekton-internal-home(emptyDir) tekton-internal-results(emptyDir) tekton-internal-steps(emptyDir) tekton-internal-artifacts(emptyDir) tekton-internal-scripts(emptyDir) tekton-internal-bin(emptyDir) tekton-internal-downward(downwardAPI) tekton-creds-init-home-0(emptyDir) tekton-internal-run-0(emptyDir) ca-poc(configMap ca-poc) zot(secret zot-fermetures) layout(emptyDir) ws-9a0d3(pvc pvc-815214f7e5)
+TaskRun f2-prefetch-1-publier : Succeeded ; params depot=sc-stockage.poc.test:5000/builds/fermetures/sample-app ; résultats IMAGE_DIGEST=sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd IMAGE_URL=sc-stockage.poc.test:5000/builds/fermetures/sample-app
+politiques de builds qui sélectionnent ce pod (ses labels complets) : CiliumNetworkPolicy builds-sans-internet
+politiques de builds qui sélectionnent un pod au seul label tekton.dev/task=publier-fermeture : CiliumNetworkPolicy builds-sans-internet
+## secret zot-fermetures (objet lu par kubectl ; seuls les noms de clés sont affichés)
+zot-fermetures : type Opaque, clés config.json, créé 2026-11-23T21:37:51Z
+pods de builds qui le montent, par tâche : publier-fermeture=9
+## admission : politiques déployées dont une expression nomme un secret
+  tekton-references : variables.gabarits.all(g, !has(g.volumes) && !(has(g.hostNetwork) && g.hostNetwork) && !(has(g.hostUsers) && g.hostUsers) && !has(g.imagePullSecrets) && !(has(g.automountServiceAccountToken) && g.auto | variables.espaces.all(w, !has(w.secret) && !has(w.projected) && !has(w.csi))
+## droits (SubjectAccessReview, rien d'écrit) : créer un pod dans builds ; lire le secret zot-fermetures
+  kubeconfig du poste : pods/create yes ; secrets/get yes
+  system:serviceaccount:builds:build : pods/create no ; secrets/get no
+  system:serviceaccount:tekton-pipelines:tekton-pipelines-controller : pods/create yes ; secrets/get yes
+## image de l'étape publier : tâche signée face au pod de référence
+tâche signée : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 (1 référence)
+pod de référence : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 ; imageID sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+manifeste application/vnd.oci.image.manifest.v1+json ; digest sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+{"User":"65532","Entrypoint":["/ko-app/cosign"],"Cmd":null,"WorkingDir":"/home/nonroot","Env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox:/ko-app","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt","KO_DATA_PATH=/var/run/ko"]}
+couche a5789fc40e82 application/vnd.oci.image.layer.v1.tar+gzip : 90 entrées ; liens vers busybox : 0
+  tmp/
+couche 990a9c434e5e application/vnd.oci.image.layer.v1.tar+gzip : 17 entrées ; liens vers busybox : 0
+couche 39dc083afc39 application/vnd.oci.image.layer.v1.tar+gzip : 1325 entrées ; liens vers busybox : 0
+couche bf7a4185f015 application/vnd.oci.image.layer.v1.tar+gzip : 17 entrées ; liens vers busybox : 0
+couche 2780920e5dbf application/vnd.oci.image.layer.v1.tar+gzip : 1 entrées ; liens vers busybox : 0
+couche 7c12895b777b application/vnd.oci.image.layer.v1.tar+gzip : 2 entrées ; liens vers busybox : 0
+  ./etc/passwd
+couche 3214acf345c0 application/vnd.oci.image.layer.v1.tar+gzip : 3 entrées ; liens vers busybox : 0
+couche 52630fc75a18 application/vnd.oci.image.layer.v1.tar+gzip : 2 entrées ; liens vers busybox : 0
+couche dd64bf2dd177 application/vnd.oci.image.layer.v1.tar+gzip : 1 entrées ; liens vers busybox : 0
+  ./tmp/
+couche b839dfae01f6 application/vnd.oci.image.layer.v1.tar+gzip : 1 entrées ; liens vers busybox : 0
+couche dcaa5a89b0cc application/vnd.oci.image.layer.v1.tar+gzip : 3 entrées ; liens vers busybox : 0
+couche 96ed2737ae31 application/vnd.oci.image.layer.v1.tar+gzip : 15 entrées ; liens vers busybox : 0
+couche 61ea958ebee1 application/vnd.oci.image.layer.v1.tar+gzip : 383 entrées ; liens vers busybox : 381
+  ./busybox/busybox
+  ./busybox/base64 -> /busybox/busybox
+  ./busybox/cat -> /busybox/busybox
+  ./busybox/cut -> /busybox/busybox
+  ./busybox/find -> /busybox/busybox
+  ./busybox/printf -> /busybox/busybox
+  ./busybox/sed -> /busybox/busybox
+  ./busybox/sh -> /busybox/busybox
+  ./busybox/sha256sum -> /busybox/busybox
+  ./busybox/sort -> /busybox/busybox
+  ./busybox/touch -> /busybox/busybox
+couche 250c06f7c38e application/vnd.oci.image.layer.v1.tar+gzip : 3 entrées ; liens vers busybox : 0
+couche 39bda24bc0a9 application/vnd.oci.image.layer.v1.tar+gzip : 2 entrées ; liens vers busybox : 0
+couche 76ff4ddac1ac application/vnd.oci.image.layer.v1.tar+gzip : 5 entrées ; liens vers busybox : 0
+  usr/local/bin/oras
+membre busybox/busybox : couche 61ea958ebee1, sha256 6203589853db19ddb3ee95feaa707b73e1037d022379765a6ca973fc341b4672
+membre usr/local/bin/oras : couche 76ff4ddac1ac, sha256 2be7e2b668fc32329408ca17f104021bdb93407266537b6410668ed7d05c4611
+binaires de la répétition (sbom_publie.py) : busybox 49227c027f9b972f929780d60ee486dee5948ea7042cb7ab400690bb104418bc ; oras de mise 2be7e2b668fc32329408ca17f104021bdb93407266537b6410668ed7d05c4611
+## image de place-scripts (pod de référence) : sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+manifeste application/vnd.oci.image.manifest.v1+json ; digest sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+{"User":null,"Entrypoint":null,"Cmd":["sh"],"WorkingDir":null,"Env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]}
+couche 97e70d161e81 application/vnd.oci.image.layer.v1.tar+gzip : 442 entrées ; liens vers busybox : 404
+  bin/base64 link to bin/[
+  bin/busybox link to bin/[
+  bin/cat link to bin/[
+  bin/cut link to bin/[
+  bin/find link to bin/[
+  bin/printf link to bin/[
+  bin/sed link to bin/[
+  bin/sh link to bin/[
+  bin/sha256sum link to bin/[
+  bin/sort link to bin/[
+  bin/touch link to bin/[
+  etc/passwd
+  tmp/
+## Zot : dépôts de builds/fermetures/ et leurs tags (lecture anonyme)
+catalogue : 157 dépôts, dont 5 sous builds/fermetures/
+  builds/fermetures/essai : 1 tags : chains
+  builds/fermetures/sample-app : 2 tags : sha256-74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd.att sha256-74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd.sig
+  builds/fermetures/sample-app-deb : 4 tags : sha256-bb7599a2e1cde30770fdb4405a5f9cce94de5ea5b12c358e512dfbe7d5b9f290.att sha256-bb7599a2e1cde30770fdb4405a5f9cce94de5ea5b12c358e512dfbe7d5b9f290.sig sha256-e47f8719bf358ce1288539a5f8947d35f6809123f
+  builds/fermetures/sample-app-rpm : 2 tags : sha256-0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f.att sha256-0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f.sig
+  builds/fermetures/sample-app-sources : 2 tags : sha256-50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21.att sha256-50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21.sig
+## zot.json du dépôt (posé le 23/11 21:37:28 par stockage.sh, 8068 octets ; dernier changement du fichier : 1dd1b59e, 23/11 13:19:57 UTC)
+taille : 8068 octets
+clés de accessControl : ["metrics","repositories"] (aucune adminPolicy)
+règles qui accordent delete : 0
+builds/fermetures/** : anonyme read ; poc-ecriture,poc-build read,create,update ; poc-fermetures read ; poc-fermetures create si req.referenceType != "tag"
+stockage : gc true, gcDelay 1h ; rétention : vulndb/grype deleteUntagged=true deleteReferrers=false ; builds/scan/** deleteUntagged=false deleteReferrers=true ; ** deleteUntagged=false deleteReferrers=false
+## PVC et ConfigMap gardés par le premier pod
+essai-prefetch-gomod-sortie Bound 1Gi ReadWriteOnce volume pvc-a22fdbf4-fb20-469c-9060-dba45050cd6b
+volume : nœud sc-build
+pods qui montent le PVC : aucun
+configmap/fermer-49f060449a : true
+objet du second pod : pod absent
+## PipelineRuns de builds créés depuis 2026-11-26T20:00:00Z (autres sessions)
+  s6-07d-deb-1 Succeeded 2026-11-26T21:25:02Z → 2026-11-26T21:32:33Z
+  s6-07d-deb-2 Succeeded 2026-11-26T21:32:42Z → 2026-11-26T21:38:45Z
+  s6-07d-fermeture-1 Succeeded 2026-11-26T21:08:19Z → 2026-11-26T21:08:57Z
+  s6-07d-fermeture-2 Succeeded 2026-11-26T21:09:05Z → 2026-11-26T21:09:34Z
+2026-11-26T21:57:26Z
+CODE DE SORTIE 0
+2026-11-26T21:57:26Z

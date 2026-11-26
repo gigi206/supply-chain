@@ -1430,3 +1430,49 @@ Le second pod lance l'étape `publier` de la variante à deux lignes ([`tache/pu
 - **Le digest est prévu, pas imposé.** Le pod publie ce que contient le PVC, et rien ne l'arrête si une empreinte diffère. PP6 compare les couches aux fichiers que le pas a lus.
 - **PP6 précisée** : aucun autre digest connu n'est écrit, c'est-à-dire aucune ligne « NON PRÉVU » en 200.
 - **Un mot corrigé dans le relevé.** `kubectl` lit l'objet secret entier ; seuls les noms de clés sont affichés. « Lus » devient « affichés » plus haut et dans `pod.sh`. Le journal `pod-releve-publier-1` garde son titre d'origine.
+
+## Second pod d'essai, `publier-fermeture` : résultats (26/11/2026, 21:56 UTC)
+
+Accord du propriétaire : « J'autorise, dépôt essai (Recommandé) ». La question nommait :
+- le pod et le hash de son rendu ;
+- `builds/fermetures/essai@sha256:51a822e6…`, digest prévu et non imposé ;
+- une écriture définitive et non signée ;
+- le montage de `zot-fermetures` hors de la tâche signée ;
+- la sortie réseau ;
+- les quatre PipelineRuns de la 07d.
+
+Le passage tourne en arrière-plan, sur le lanceur de `457f98ef`, de 21:56:47 à 21:56:54 UTC ([pod-essai-publier-1](resultats/pod-essai-publier-1.log)). Il est suivi de [pod-verif-publier-1](resultats/pod-verif-publier-1.log) (21:57:20) et de [pod-releve-publier-2](resultats/pod-releve-publier-2.log) (21:57:22). Verdicts rendus le 26/11 à 21:58:25 UTC.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| **PP1** | **Tenue.** Garde : `essai@51a822e6` en 404, tags `["chains"]`, 157 dépôts ; pod absent, PVC Bound monté par personne. Puis `pod/essai-publier-fermeture created` | pod-essai-publier-1 |
+| **PP2** | **Tenue.** Pod placé sur `sc-build`. `placer` a l'imageID `ad9fa4d0…`, `step-publier` `c7bebae2…`, toutes deux déjà présentes sur le nœud. Créé à 21:56:48, Succeeded au plus tard à 21:56:54 : 6 s | pod-essai-publier-1 |
+| **PP3** | **Tenue.** `placer` : code 0, `script-0` `71c1946af975ac04…`, `bilan.sh` `160f39d23478aa62…` | pod-essai-publier-1 |
+| **PP4** | **Tenue.** `/workspace/sortie` monté `ro`. Les 4 fichiers ont les sha256 de `pod-essai-1`, arbre `bd1ff52e15ab54a2` recalculé depuis le journal. `/etc/zot` ne contient que `config.json` ; `/layout` et `/tekton/results` sont vides | pod-essai-publier-1, pod-verif-publier-1 |
+| **PP5** | **Tenue.** Code 0. La ligne est « publiée : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:51a822e6… (4 couches, relue en lecture anonyme) ; SBOM en couche : 1e31d954… ». `IMAGE_URL` et `IMAGE_DIGEST` sont ceux de la répétition, et l'index du layout est le même, au caractère près (manifeste de 1406 octets) | pod-essai-publier-1, sbom-pod2-1 |
+| **PP6** | **Tenue.** `essai@51a822e6` répond 200 ; le sha256 du manifeste relu est le digest ; `artifactType` `application/vnd.supply-chain.deps-closure.v1`. Les 4 couches sont les 4 fichiers du PVC, chemins et sha256, `bom.json` compris (1252 octets). Seul digest connu : le prévu, donc aucune ligne « NON PRÉVU » | pod-essai-publier-1 |
+| **PP7** | **Tenue.** Tags `["chains"]` inchangés ; 0 `.sig` et 0 `.att` pour `51a822e6` ; catalogue inchangé | pod-essai-publier-1 |
+| **PP8** | **Tenue.** Loki montre 9 écritures, toutes de `poc-fermetures`, de 21:56:51 à 21:56:52 : 4 POST d'envoi (202), 4 PUT de couche (201, aux digests des 4 fichiers) et le PUT du manifeste `sha256:51a822e6…` (201). Aucun PUT de tag. Le config vide n'est pas envoyé, le dépôt l'a déjà | pod-essai-publier-1 |
+| **PP9** | **Tenue.** 46 flux, tous FORWARDED, 0 DROPPED, vers deux destinations et seulement elles. 16 et 16 vers `10.42.2.238:53` et `10.42.0.109:53`, les deux pods `rke2-coredns` ; 14 vers `192.168.161.13:5000`, Zot sur `sc-stockage`. Aucune adresse publique | pod-essai-publier-1, pod-verif-publier-1 |
+| **PP10** | **Tenue.** `memory.max` 536870912 ; `memory.peak` 11595776, environ 11 Mio. Raison Completed, pas d'OOMKilled | pod-essai-publier-1 |
+| **PP11** | **Tenue.** Pod supprimé à 21:56:54 (NotFound ensuite). Le PVC reste Bound et monté par personne ; la ConfigMap reste immuable. `pod-releve-publier-2` ne diffère de `-1` que par les heures et par le titre de la ligne du secret (le mot corrigé dans l'additif). Aucun PipelineRun d'une autre session entre les deux | pod-verif-publier-1, pod-releve-publier-2 |
+
+**Constat.** L'étape `publier` de la variante tourne dans le cluster avec son script inchangé, sous `builds-sans-internet`, le compte `poc-fermetures` et l'image de la tâche signée, et tout s'y passe comme dans la répétition :
+- **la fermeture de sample-app est publiée avec son SBOM en couche**, au digest calculé d'avance depuis les octets du PVC (`51a822e6`, celui de SB3). C'est la forme A de la décision « A : couche » ;
+- **le compte ne fait que ce que `zot.json` lui permet** : création par digest, aucun tag. L'audit dans Loki, donc dans Grafana, nomme chaque écriture ;
+- **le réseau** ne va que vers le DNS du cluster et Zot ;
+- **la mémoire** reste vers 11 Mio, mesurée sur sample-app seul (4 fichiers, 111 Kio de zip).
+
+Faisable n'est pas adopté : c'est un pod nu, sans Tekton ni Chains, sans signature ni porte. La fermeture publiée **n'est pas signée**, et la promesse de la forme A, « Chains signe le SBOM avec la fermeture », reste à mesurer, avec une TaskRun signée.
+
+**Écrit dans Zot, définitivement** : `builds/fermetures/essai@sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235`, sans tag ni signature. Aucun lecteur du service ne le voit : la porte, l'exportateur des KPI et le rejeu indépendant passent par des tags ou des digests épinglés.
+
+**Gardé dans le cluster** : `configmap/fermer-49f060449a` et `pvc/essai-prefetch-gomod-sortie`. `pod.sh nettoyer` les supprime par leur nom, sur un accord à part.
+
+**Gardé sur le poste** : `~/.cache/supply-chain-argo-l3/tache/pod2`, 85 Mo. On y trouve les rendus, `service-pod.json`, `pod-fin.json`, `step-publier.log`, `manifeste.json`, et les layouts des deux images, que `sbom.sh pod2` relit. La fermeture de `passage-forgejo-2` est gardée aussi, pour la répétition.
+
+**Suite, sans décision** :
+- la signature de la tâche renommée : troisième version de `taches.yml`, pipeline `prefetch-sample-app` rendue de nouveau. Chaque étape demande son accord ;
+- le nettoyage du PVC et de la ConfigMap ;
+- le constat du relevé sur `zot-fermetures` : le secret n'est gardé que par les droits, et l'admission laisse un pod nu le monter. Aucune règle n'est proposée ici ;
+- les fichiers du service qui écartent `bom.json` (`s4b.sh`, `s5.sh`, `prefetch.sh`, `closure.sh`), toujours non traités.

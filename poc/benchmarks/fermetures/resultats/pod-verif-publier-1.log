@@ -1,0 +1,14 @@
+2026-11-26T21:57:20Z
+2026-11-26T21:57:20Z
+arbre des fichiers lus par le pas : 4 fichiers, empreinte bd1ff52e15ab54a2
+10.42.0.109 : kube-system/rke2-coredns-rke2-coredns-746f455775-j47mk k8s-app=kube-dns privée
+10.42.2.238 : kube-system/rke2-coredns-rke2-coredns-746f455775-rmr7b k8s-app=kube-dns privée
+192.168.161.13 : kube-system/cilium-zzqkh k8s-app=cilium privée
+PVC essai-prefetch-gomod-sortie : Bound 1Gi
+pods qui montent le PVC : aucun
+configmap/fermer-49f060449a immutable=true
+pod essai-publier-fermeture : Error from server (NotFound): pods "essai-publier-fermeture" not found
+manifeste builds/fermetures/essai@51a822e6, lecture anonyme : {"digest":"sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235","size":1406,"artifactType":null}
+2026-11-26T21:57:22Z
+CODE DE SORTIE 0
+2026-11-26T21:57:22Z
