@@ -32,3 +32,10 @@ le cache de s4d est lu sans y écrire ; les déclencheurs en service ne sont pas
 fichiers diffèrent) faisait échouer l'affectation et `set -e` arrêtait le script. Le diff lu à la main est celui de C4 (3 valeurs :
 fermeture, packaging, `construire-deb`). Correction : `diff … || true` dans C4 et dans Q0. C1 à C3 tenues. Aucune prédiction ne
 change ; le passage suivant s'écrit en `-2`.
+
+## Additif du 2026-11-26T21:11:16Z : deuxième passage de prealables arrêté par le script
+
+`construction-go-prealables-2.log` : C1 à C3 tenues ; C4 en KO sur la forme de la valeur attendue, écrite avec les lignes `<`
+regroupées puis les `>` (et la fermeture en digest complet), alors que `diff` alterne `<` et `>` par valeur. Les trois valeurs
+changées sont celles de C4. Correction : valeur attendue dans l'ordre de `diff`, fermeture sur 8 caractères. Aucune prédiction ne
+change ; passage suivant en `-3`.

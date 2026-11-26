@@ -135,7 +135,7 @@ etape_prealables() {
   rendre_pipeline "$T/sample-app-deb-factice.yaml" "$REG/tekton/tasks/construire-deb@$FACTICE" "$f" "$PKGGO"
   d=$({ diff "$T/sample-app-deb-06.yaml" "$T/sample-app-deb-factice.yaml" || true; } | grep '^[<>]' | sed 's/^\([<>]\) *value: .*\/\([a-z-]*\)@sha256:\(.\{8\}\).*/\1 \2@\3/' | paste -sd' ')
   attendu "C4 pipeline 07d contre 06 : lignes changées" "$d" \
-    "< sample-app-deb@bb7599a2 < packaging-deb@f0ed7a71 < construire-deb@3726ff0b > sample-app-deb@${f##*sha256:} > packaging-deb@b11c99a9 > construire-deb@00000000"
+    "< sample-app-deb@bb7599a2 > sample-app-deb@$(cut -c1-8 <<< "${f##*sha256:}") < packaging-deb@f0ed7a71 > packaging-deb@b11c99a9 < construire-deb@3726ff0b > construire-deb@00000000"
   echo "pipeline 07d (factice) : $(sha "$T/sample-app-deb-factice.yaml")"
 }
 

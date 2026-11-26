@@ -1,0 +1,21 @@
+# construction-go.sh prealables, 2026-11-26T21:11:03Z, f73a56ba, journal construction-go-prealables-2.log
+Client version: 0.46.2
+OK   dans la liste revue : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   dans la liste revue : tekton/tasks/construire-deb@sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a
+OK   dans la liste revue : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+fermeture à 158 (fermeture-go.sh, deux passages) : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   C1 06 : rendu de construire-deb (749d746c) du cache de s4d = signature versionnée de la 06, signature exceptée : égal
+OK   C1 06 : construire-deb versionnée vérifiée : acceptée
+OK   C1 06 : preparer-deb versionnée vérifiée : acceptée
+OK   C1 06 : bundle de construire-deb versionnée (Zot jetable) : sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a
+OK   C1 06 : bundle de preparer-deb versionnée (Zot jetable) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   C2 06 : pipeline rendue identique au rendu du cache de s4d : identique
+OK   C2 06 : pipeline.ref du cache = bundle du TriggerTemplate : sha256:ed471138e467430295079b4cbbafbc9213626d0c4804f34c6e329763122ccda6
+OK   C2 06 : signature du cache vérifiée : acceptée
+OK   C2 06 : contenu signé = rendu : égal
+OK   C2 06 : la copie altérée diffère : oui
+OK   C2 06 : négatif, copie altérée : refusée
+OK   C2 06 : bundle de la pipeline du cache (Zot jetable) : sha256:ed471138e467430295079b4cbbafbc9213626d0c4804f34c6e329763122ccda6
+OK   C3 construire-deb 07d : image : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   C3 construire-deb 07d contre 06 : lignes différentes : 2
+KO   C4 pipeline 07d contre 06 : lignes changées : < sample-app-deb@bb7599a2 > sample-app-deb@e47f8719 < packaging-deb@f0ed7a71 > packaging-deb@b11c99a9 < construire-deb@3726ff0b > construire-deb@00000000 (attendu : < sample-app-deb@bb7599a2 < packaging-deb@f0ed7a71 < construire-deb@3726ff0b > sample-app-deb@e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 > packaging-deb@b11c99a9 > construire-deb@00000000)
