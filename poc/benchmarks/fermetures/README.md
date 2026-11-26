@@ -851,3 +851,11 @@ Après la correction 14, la suite prévue était : la tâche Tekton, puis le SBO
 - le nom de la tâche ;
 - la livraison du code : ConfigMap immuable comme ici, ou image dérivée sans Hermeto, construite par la plateforme ;
 - le pod d'essai, puis la signature et la liste revue.
+
+**Prédiction ajoutée après les verdicts (26/11/2026, 14:59:47 UTC, avant son passage).** Le constat ci-dessus dit plus que la mesure. En mode proxy fichier, T4 a mesuré `deps/go` avec un `GOPROXY` modifié. Le chemin de Hermeto n'a été mesuré qu'en mode cache (T6). Le cas direct est ajouté : `tache.sh chemin`. Il range nos `.zip` et `.mod` sous `deps/gomod/pkg/mod/cache/download` et lance la commande du Dockerfile sans retouche. Dans le même journal, une lecture compare les octets de `marked` chez Hermeto et chez nous.
+
+**Lecture ajoutée.** Les étapes `assemblage` de deb et rpm lisent aussi npm, à plat : `$e/sources/deps/npm/marked-<version>.tgz`, chemin produit par la version 2 de `prefetch-gomod` (06, `paquets` gomod et npm). `licences.py` (l. 173) le lit aussi à plat. Le code gelé, lui, range npm sous `deps/npm/<nom>/-/<fichier>` (`fermer.py`, l. 637). T6 couvre les lignes Go de l'étape, pas l'étape entière.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **T7** Proxy fichier, commande du Dockerfile sans retouche, nos fichiers au chemin de Hermeto : code 0 et binaire `e3749c68`, celui de `consommer-2` | `tache.sh chemin` | haute |

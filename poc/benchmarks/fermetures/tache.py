@@ -443,6 +443,29 @@ def consommer():
     print(f"zip et mod : Hermeto {zh} ; nous {zn} ; {'ÉGAUX' if zh == zn else 'DIFFÉRENTS'}")
 
 
+# --- proxy fichier au chemin de Hermeto, commande sans retouche (ajouté après cachemod-1, T7) ---
+
+def chemin():
+    c1, _ = depot()
+    cmd = dockerfile()
+    notre = C / "passage-1/v/sortie/fermeture"
+    h = C / "fermeture-chemin-hermeto"
+    if h.exists():
+        shutil.rmtree(h)
+    (h / "deps/gomod/pkg/mod/cache").mkdir(parents=True)
+    shutil.copytree(notre / "deps/go", h / "deps/gomod/pkg/mod/cache/download")
+    shutil.copy2(notre / "fermeture.json", h / "fermeture.json")
+    print(f"fichiers : {sorted(p.relative_to(h).as_posix() for p in h.rglob('*') if p.is_file())}")
+    code, sortie, b = construire("consommer", h, cmd, c1)
+    print(f"CONSTRUCTION|fermer.py au chemin de Hermeto, commande du Dockerfile sans retouche|code {code}|binaire {b}|"
+          f"{' / '.join(l for l in sortie.strip().split(chr(10)) if l)[-300:]}")
+    # npm : octets de marked chez Hermeto (f-hote) et chez nous (fermeture sample-app en cache, faite par un code antérieur à 304aea5b)
+    a = HERMETO_F.parent / "f-hote/deps/npm/marked-16.4.1.tgz"
+    n = pathlib.Path.home() / ".cache/supply-chain-argo-l3/fermetures/sample-app/fermeture/deps/npm/marked/-/marked-16.4.1.tgz"
+    print(f"npm marked : Hermeto {a.relative_to(HERMETO_F.parent)} {sha(a.read_bytes())[:16]} ; nous deps/npm/marked/-/marked-16.4.1.tgz {sha(n.read_bytes())[:16]} ; "
+          f"{'mêmes octets' if a.read_bytes() == n.read_bytes() else 'DIFFÉRENTS'}")
+
+
 # --- second mode : cache de modules (preparer-deb, preparer-rpm), ajouté après consommer-2 ---
 
 DEB = POC / "bricks/06-deb-sbuild/deb/preparer-deb.yaml"
@@ -560,5 +583,7 @@ if __name__ == "__main__":
         essais()
     elif a[0] == "cachemod":
         cachemod()
+    elif a[0] == "chemin":
+        chemin()
     elif a[0] == "verif":
         verif()
