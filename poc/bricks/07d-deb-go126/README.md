@@ -500,3 +500,10 @@ demandé. [Résultats](resultats/deb-go-predictions.md).
 Accord « J'autorise » : `entrees/sample-app/packaging-deb@sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db`
 (tag `07d`), relu par digest ; le tag `s4c` (`f0ed7a71`, en service) est inchangé. Suite : fermeture deb à 158 paquets (pipeline
 `prefetch-deb-sample-app` rendue avec la liste de la variante, re-signée), à sec puis sur accords nommés.
+
+## Additif (note de 2026-11-26T21:06:29Z) : fermeture à 158 paquets préparée à sec
+
+[`fermeture-go.sh`](fermeture-go.sh) : pipeline `prefetch-deb-sample-app` de la 06 rendue avec la liste de la variante (4 lignes Go
+retirées, rien d'autre) ; témoins de la 06 reproduits (rendu, signature, bundle `bb18243b`, fermeture `bb7599a2` repoussée depuis
+l'hôte par la commande de `publier-fermeture`) ; fermeture prédite **`e47f8719…`**. [Prédictions](resultats/fermeture-go-predictions.md).
+Suite : signature, bundle et deux PipelineRuns, chacun sur accord nommé.

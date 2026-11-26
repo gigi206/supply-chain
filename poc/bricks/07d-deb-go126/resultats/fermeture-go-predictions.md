@@ -45,3 +45,10 @@ Accords nommés, un par geste : signature de la pipeline (`signer`) ; bundle dan
 - snapshot.debian.org en panne : échec sans publication.
 - La fermeture `bb7599a2` en service et la pipeline `bb18243b` restent dans Zot et ne sont pas touchées ; rien n'est supprimé (pas
   de droit de suppression).
+
+## Additif du 2026-11-26T21:06:29Z : prealables
+
+F1 à F4 tenues (`fermeture-go-prealables.log`, 0 KO). Liste : 158 lignes, 144 073 816 octets (06 : 193 978 008). Témoins : rendu,
+signature et bundle `bb18243b` de la 06 ; fermeture `bb7599a2` repoussée à l'identique depuis l'hôte. **FERMETURE PRÉDITE :
+`builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7`.** Suite : signature
+de la pipeline, sur accord nommé.
