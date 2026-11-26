@@ -1,0 +1,26 @@
+2026-11-26T14:21:33Z
+AVEC REFUS complement/altéré|refus 1 -> 1|composants 54 -> 55 (fermés 54)|égaux
+AVEC REFUS complement/sans|refus 54 -> 54|composants 1 -> 55 (fermés 1)|égaux
+ABSENTE APRÈS fumee-git/o1
+ABSENTE APRÈS fumee-git/o2
+AVEC REFUS partie-b-fermer/c-glib|refus 8 -> 3|composants 3 -> 11 (fermés 8)|DIFFÉRENTS
+AVEC REFUS partie-b-fermer/cpp-memgraph|refus 82 -> 15|composants 0 -> 333 (fermés 318)|DIFFÉRENTS
+AVEC REFUS partie-b-fermer/cpp-openvino|refus 26 -> 1|composants 0 -> 117 (fermés 116)|DIFFÉRENTS
+AVEC REFUS partie-b-fermer/cpp-rippled|refus 36 -> 9|composants 0 -> 135 (fermés 126)|DIFFÉRENTS
+AVEC REFUS partie-b-fermer/cpp-sfml|refus 7 -> 7|composants 2 -> 9 (fermés 2)|égaux
+AVEC REFUS partie-b-fermer/java-gradle|refus 116 -> 28|composants 0 -> 116 (fermés 88)|DIFFÉRENTS
+AVEC REFUS partie-b-fermer/java-signal|refus 1830 -> 0|composants 0 -> 1830 (fermés 1830)|DIFFÉRENTS
+AVEC REFUS partie-b-fermer/php-composer|refus 1 -> 1|composants 35 -> 36 (fermés 35)|égaux
+AVEC REFUS partie-b-fermer/php-symfony-demo|refus 1 -> 1|composants 154 -> 155 (fermés 154)|égaux
+ABSENTE APRÈS reel/fumee-nuget
+ABSENTE APRÈS reel/fumee-php
+AVEC REFUS reel/img/java-e2e/nous-sans-complement|refus 372 -> 372|composants 637 -> 1009 (fermés 637)|égaux
+AVEC REFUS reel/img/java-maven-lockfile/nous-sans-complement|refus 400 -> 400|composants 669 -> 1069 (fermés 669)|égaux
+AVEC REFUS reel/img/php-composer/nous-sans-complement|refus 1 -> 1|composants 35 -> 36 (fermés 35)|égaux
+AVEC REFUS reel/pip-certbot/nous|refus 214 -> 214|composants 0 -> 214 (fermés 0)|égaux
+AVEC REFUS reel/vendor/chains/o/nous|refus 1 -> 1|composants 488 -> 488 (fermés 488)|mêmes empreintes
+ABSENTE APRÈS reel/vendor/fumee/nous
+AVEC REFUS reel/vendor/ggcr/o/nous|refus 2 -> 2|composants 38 -> 38 (fermés 38)|mêmes empreintes
+BILAN|{"absentes après": 5, "avec refus : fermés DIFFÉRENTS": 6, "avec refus : fermés mêmes empreintes, PURL changées": 2, "avec refus : fermés égaux": 9, "sans refus : composants égaux": 49}
+CODE DE SORTIE 0
+2026-11-26T14:21:34Z

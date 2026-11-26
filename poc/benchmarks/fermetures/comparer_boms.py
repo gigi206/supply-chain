@@ -1,6 +1,8 @@
 """Après un repassage qui change bom.json : composants d'avant (copie de mettre_de_cote.py) face à ceux d'après, fermeture par fermeture.
-Sans refus avant ni après : composants égaux attendus. Avec refus : les composants fermés d'après (sans la marque non-ferme) face à ceux
-d'avant ; un PURL de composant fermé peut changer (qualificatif file_name quand un refusé partage sa PURL).
+Sans refus avant ni après : composants égaux attendus. Avec refus : les composants fermés d'après (sans la marque non-ferme) face aux
+fermés d'avant ; un PURL de composant fermé peut changer (qualificatif file_name quand un refusé partage sa PURL).
+Corrigé le 26/11/2026 après le repassage 4 (H6) : les fermés d'avant étaient pris comme tous les composants d'avant, ce qui ne valait que
+pour le lot 12 (SBOM d'avant sans refusés) ; pour ce lot-là, le résultat est le même.
 
 Usage : comparer_boms.py <étiquette>
 """
@@ -34,7 +36,7 @@ if __name__ == "__main__":
             if not ok:
                 print("DIFFÉRENTS SANS REFUS", rel)
         else:
-            fa, fb = a["components"], fermes(b["components"])
+            fa, fb = fermes(a["components"]), fermes(b["components"])
             egal = fa == fb
             memes_empreintes = sorted(json.dumps(c.get("hashes"), sort_keys=True) for c in fa) == sorted(json.dumps(c.get("hashes"), sort_keys=True) for c in fb)
             tot[f"avec refus : fermés {'égaux' if egal else ('mêmes empreintes, PURL changées' if memes_empreintes else 'DIFFÉRENTS')}"] += 1

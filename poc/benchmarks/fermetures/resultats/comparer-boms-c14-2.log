@@ -1,0 +1,21 @@
+2026-11-26T14:21:33Z
+AVEC REFUS complement/altéré|refus 1 -> 1|composants 55 -> 55 (fermés 54)|égaux
+AVEC REFUS complement/sans|refus 54 -> 54|composants 55 -> 55 (fermés 1)|égaux
+AVEC REFUS partie-b-fermer/c-glib|refus 3 -> 3|composants 11 -> 11 (fermés 8)|égaux
+AVEC REFUS partie-b-fermer/cpp-memgraph|refus 15 -> 15|composants 333 -> 333 (fermés 318)|égaux
+AVEC REFUS partie-b-fermer/cpp-openvino|refus 1 -> 1|composants 117 -> 117 (fermés 116)|égaux
+AVEC REFUS partie-b-fermer/cpp-rippled|refus 9 -> 9|composants 135 -> 135 (fermés 126)|égaux
+AVEC REFUS partie-b-fermer/cpp-sfml|refus 7 -> 7|composants 9 -> 9 (fermés 2)|égaux
+AVEC REFUS partie-b-fermer/java-gradle|refus 28 -> 28|composants 116 -> 116 (fermés 88)|égaux
+AVEC REFUS partie-b-fermer/java-signal|refus 183 -> 0|composants 1830 -> 1830 (fermés 1830)|DIFFÉRENTS
+AVEC REFUS partie-b-fermer/php-composer|refus 1 -> 1|composants 36 -> 36 (fermés 35)|égaux
+AVEC REFUS partie-b-fermer/php-symfony-demo|refus 1 -> 1|composants 155 -> 155 (fermés 154)|égaux
+AVEC REFUS reel/img/java-e2e/nous-sans-complement|refus 372 -> 372|composants 1009 -> 1009 (fermés 637)|égaux
+AVEC REFUS reel/img/java-maven-lockfile/nous-sans-complement|refus 400 -> 400|composants 1069 -> 1069 (fermés 669)|égaux
+AVEC REFUS reel/img/php-composer/nous-sans-complement|refus 1 -> 1|composants 36 -> 36 (fermés 35)|égaux
+AVEC REFUS reel/pip-certbot/nous|refus 214 -> 214|composants 214 -> 214 (fermés 0)|égaux
+AVEC REFUS reel/vendor/chains/o/nous|refus 1 -> 1|composants 488 -> 488 (fermés 488)|égaux
+AVEC REFUS reel/vendor/ggcr/o/nous|refus 2 -> 2|composants 38 -> 38 (fermés 38)|égaux
+BILAN|{"avec refus : fermés DIFFÉRENTS": 1, "avec refus : fermés égaux": 16, "sans refus : composants égaux": 49}
+CODE DE SORTIE 0
+2026-11-26T14:21:33Z
