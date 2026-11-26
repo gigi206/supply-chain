@@ -571,3 +571,28 @@ Inchangés face au passage précédent : yarn 1, pnpm 11.20.0 (seulement avec `t
 **Corrections suivantes** (non faites : elles remettraient les chiffres à zéro) : 10. `deballer` pose une référence par commit livré (vérifiée hors chiffres sur `is-positive`) ; 11. le lecteur YAML refuse `--- :`. **Décisions à prendre** : faut-il garder dans le SBOM d'une fermeture les entrées refusées (marquées « à compléter ») ; quels hôtes ajouter au réglage relu (`sqlite.org`, ceux de `glib`) ; Gradle a besoin d'une liste de dépôts relue ; les recettes conan ne sont toujours pas téléchargées.
 
 **Réserves** : un banc garde encore ses propres dépôts (`raisons` de `hors_reseau_git.py`, et le contrôle B1, qui le fait exprès) ; la taille d'une dépendance git grandit (dépôt non compressé : +0,4 Mo sur `pip-sigstore`) ; tout reste local, rien dans un pod ni dans Tekton ; faisable n'est pas adopté.
+
+## Corrections 10 et 11, prédictions avant passage (26/11/2026, 07:57 UTC)
+
+Demandées par le propriétaire le 26/11 (« Fais les corrections »). Écrites avant toute retouche de `fermer.py` et de `verrous/`, sur le code gelé `011a49b9`.
+
+**10. `deballer` pose une référence par commit livré.** Pour chaque commit d'un dépôt (ceux qu'il écrit dans `shallow`), une référence `refs/commits/<sha>` vers ce commit. Ce nom n'entre dans aucune règle de nom court de git (`refs/<x>`, `refs/tags/`, `refs/heads/`, `refs/remotes/`) : pas d'ambiguïté avec le sha lui-même. Cause du constat G3 : npm cherche le commit voulu dans `git ls-remote`, qui ne montrait que `HEAD`. Vérifié hors chiffres après le repassage précédent : avec ces références, `is-positive` s'installe.
+
+**11. Le lecteur YAML refuse les marqueurs de document.** Toute ligne qui commence en colonne 0 par `---` ou `...` suivi d'un blanc ou de la fin de ligne est refusée, sauf `---` nu en ligne 1 (déjà admis). Sonde hors chiffres sur le code gelé (`/usr/bin/python3`, PyYAML témoin) : **10 formes acceptées à tort, et non une** : `--- :`, `--- {a: b}`, `--- a: b`, `---<tab>:`, `... :`, `... {a: b}`, `--- :` avec CRLF, et en milieu de fichier `--- :`, `... x: y` et `--- : y` après un bloc `|`. La pire est `--- {a: b}`, que nous lisions `{'--- {a': 'b}'}` quand PyYAML lit `{a: b}`. `alterer` ne pouvait produire que la première. Les formes égales restent admises (`---` puis contenu, `---: x`, `...: x`, `--- : x` indenté).
+
+Recherche dans les YAML lus (corpus de Hermeto et caches des bancs, 2673 fichiers) : 0 ligne de marqueur suivie d'un contenu ; 915 `---` nus en ligne 1 ; 2388 marqueurs seuls ailleurs (manifestes à plusieurs documents, déjà refusés, et que l'outil ne lit pas).
+
+**Essais ajoutés**, à voir rouges sur `011a49b9` avant la retouche : deux commits d'un même dépôt livrés puis déballés, `git ls-remote` montre `refs/commits/<sha>` pour chacun et `fsck --full --strict` ne dit rien ; les dix formes ci-dessus refusées par `yaml_strict`, les quatre formes égales lues comme PyYAML. `essai_yaml.py` gagne ces cas fixes face à PyYAML, comptés à part, après le flux aléatoire : ni `alterer` ni la graine ne changent, les altérations restent comparables.
+
+**Repassage** : le même script de bout en bout (empreinte du code changée, toute la partie 1 puis les images), journaux de noms neufs, suivi dans `repassage-2.log`.
+
+| Prédiction | Énoncé |
+|---|---|
+| C1 (G3) | 7 cas sur 7 construits depuis le dépôt livré, `is-positive` compris ; altérations refusées par git, 14 sur 14 |
+| C2 (G2) | 9 dépôts déballés sur 9 passent `fsck --full --strict` sans aucune sortie (plus de « dangling commit » pour `is-positive`) |
+| C3 | Les 67 fermetures restées dans le cache après le passage précédent (14 805 fichiers : `fermeture.json`, `bom.json`, `maven-sommes/`, `deps/`) sont égales à l'octet après le repassage ; G1 inchangé (11 `.git.tar` sur 11, même sha256 sur deux fermetures) |
+| C4 | `yaml-strict-3` : 135 fichiers, 131 égaux, 0 KO, 4 refusés ; 22 243 altérations, 12 022 acceptées à l'identique, **0 acceptée à tort** ; cas fixes : 0 accepté à tort |
+| C5 | Corpus, vrais projets, `sample-app`, schéma, hors réseau (9 sur 10), complément, verrous inédits, partie B : mêmes bilans qu'au passage précédent |
+| C6 | Mêmes verdicts ailleurs : B2 toujours non tenue, B4 et W1 toujours en partie, J1, V1, S1, H1, B1, B3, G4, G5, P1 tenues comme avant |
+| C7 | Mutations : 156 refus sur 156 tenus. Réserve écrite d'avance : `mutations.py` ne lit pas `yaml_strict.py` et ne cherche que `raise Refus` ; le refus de la correction 11 est contrôlé à la main (ligne retirée, essai rouge) |
+| C8 | Commandes lancées : `python3`, plus `git` et `git-remote-https` ; corpus sous strace : `python3` seul, 0 connexion |
