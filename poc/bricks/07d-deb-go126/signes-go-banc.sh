@@ -186,7 +186,7 @@ verdict "chaîne complète, aucun membre de trop, balayage des membres" '[ "$(gr
 # ### 2. essai_attest : retiré (non rejoué par la 07d)
 echo "### 3. publier"
 lancer nominal publier
-verdict "code 0 ; deux objets poussés par poc-lien, relus en anonyme, sans tag" '[ "$RC" = 0 ] && ! grep -q "^KO" "$J" && [ "$(grep -c "^OK   poussé par poc-lien : signes/" "$J")" = 2 ] && [ "$(grep -c "^OK   relu en anonyme" "$J")" = 4 ] && [ "$(grep -c "aucun tag" "$J")" = 4 ]'
+verdict "code 0 ; deux objets poussés par poc-lien, relus en anonyme, sans tag" '[ "$RC" = 0 ] && ! grep -q "^KO" "$J" && [ "$(grep -c "^OK   poussé par poc-lien : signes/" "$J")" = 2 ] && [ "$(grep -c "^OK   relu en anonyme" "$J")" = 2 ] && [ "$(grep -c "aucun tag" "$J")" = 2 ]'
 verdict "copie du deb : même digest que le manifeste non signé" '[ -d "$N/zot/signes/sample-app-deb/$(python3 -I -c "import json; print(json.load(open(\"$B/attendus.json\"))[\"deb_manifeste\"][7:])")" ]'
 cp "$J" "$N/publier-nominal.log"
 copier corrompu; copier fuite; copier pf; copier refus

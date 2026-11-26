@@ -680,3 +680,23 @@ sans sauvegarde en clair, non supprimable, version 1 ; clé publique archivée
 [`resultats/lien-cle-publique.pem`](resultats/lien-cle-publique.pem) (SPKI sha256 `b253b5ca…`, autre que `42529342…` de la 09) ;
 seule différence : `lien` ajoutée. 0 KO ; K3 et K4 tenus. Réserve : la création ne laisse de trace que dans ce journal et dans
 OpenBao (audit d'OpenBao non relu). Suite : partie Zot d'O5 à sec et son banc ; puis accès (politique et secret, accord).
+
+## Additif (note de 2026-11-26T23:00:31Z) : variante d'O5, partie Zot, banc tenu au troisième passage ; construire faite
+
+[`signes-go.sh`](signes-go.sh) (copie d'`o5-signes.sh`, 133 lignes d'écart : cas `deb` et `depot-apt`, témoin de Chains de
+`ec784132`, secret et clé `lien` de la 07d, `essai_attest` retiré), [`lien-go.py`](lien-go.py) (importe `o5-signes.py` et
+`o5-lien.py` de la 09 tels quels ; seules les données changent), [`signes-go-banc.sh`](signes-go-banc.sh) ;
+[prédictions](resultats/signes-go-predictions.md), qui déclarent un essai à sec de `lien-go.py` fait avant elles.
+
+**Banc** : [premier passage](resultats/signes-go-banc-premier-passage.log) et [deuxième](resultats/signes-go-banc-deuxieme-passage.log)
+à 23 OK, 1 KO chacun : **erreurs d'adaptation du banc**, pas du script (deux comptes laissés à 4 sur la vérification de
+`publier`, « relu en anonyme » puis « aucun tag », alors qu'il n'y a plus que deux objets ; les journaux montrent les deux objets
+poussés, relus et sans tag). [Troisième passage](resultats/signes-go-banc.log) **conforme à B1** : 24 OK, 0 KO ; contrôle
+indépendant deb 17 contrôles, dépôt apt 23, comme la 09. Incident de forme : un `pkill -f` sur le motif de la redirection du
+banc a arrêté ma propre commande (son texte contenait le motif) ; aucun effet hors de cette commande, le banc a été relancé.
+
+**construire** ([journal](resultats/signes-go-construire.log)) **conforme à C1** : layout `depot-apt` `sha256:9764a8ad…`,
+6 membres, aucun de trop, seconde construction égale. Dossier gardé pour publier et attester.
+
+**Suite** : `openbao-lien-go.sh acces_lien` (politique et secret de 72 h, accord), puis `publier` et `attester` (accords), que
+`signes-go.sh` refuse de 23:30 à 08:00 UTC.
