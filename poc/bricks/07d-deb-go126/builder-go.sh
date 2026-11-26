@@ -10,7 +10,15 @@
 #                    tâche) : chroot de l'image de builder en service (749d746c) copié par un initContainer, archive Go copiée
 #                    de l'hôte ; contrôle de l'archive, ajout de Go et couche du chroot pris dans le gabarit rendu ; mmdebstrap
 #                    n'est pas rejoué (miroir absent de l'hôte ; inchangé depuis la 06, reproduit deux fois en S4a)
-# Rien n'est écrit dans Zot ; aucun objet du cluster ne reste (pods supprimés, même en cas d'échec).
+#   signer           hôte seul, ACCORD NOMMÉ (ACCORD='<réponse>' recopiée au journal) : les deux tâches rendues signées par la clé
+#                    des tâches (lue par tkn, jamais affichée), comme signer-publier-essai.sh (07c) ; signature vérifiée par la clé
+#                    publique, témoin négatif (copie altérée) ; contenu signé = gabarit rendu ; digest des bundles prédit dans un
+#                    Zot JETABLE (127.0.0.1:5077), méthode validée par le témoin construire-builder de la 06 (746c2e11, liste
+#                    revue) ; signatures versionnées (builder/<tâche>.signee.yaml) écrites seulement sans écart, jamais refaites
+#   bundles          ÉCRITURE dans le vrai Zot (compte poc-ecriture), ACCORD NOMMÉ : bundles des signatures versionnées sous
+#                    tekton/tasks/<tâche>:07d, deux poussées, digest égal au digest prédit ; références à ajouter à la main à la
+#                    liste revue (politique/porte/taches.yml, 08) après revue du propriétaire
+# essai-tirer et essai-construire n'écrivent rien dans Zot ; aucun objet du cluster ne reste (pods supprimés, même en cas d'échec).
 # Prédictions : resultats/builder-go-predictions.md.
 # Usage (racine du dépôt) : DISTRO=rke2 mise exec -- bash poc/bricks/07d-deb-go126/builder-go.sh <étape>   (journal : resultats/builder-go-<étape>.log)
 set -euo pipefail
@@ -58,6 +66,10 @@ rendre() { # gabarits rendus dans $T
   sed -e "s#@AMORCE@#$AMORCE#g" "$B06/construire-builder.yaml" > "$T/construire-builder-06.yaml"
   sed -e "s#@OUTILS@#$OUTILS_IMAGE#g" "$G/preparer-builder.yaml" > "$T/preparer-builder.yaml"
 }
+CLE=$S/taches.key   # jamais lue ni affichée : passée à tkn
+PUB=$P/taches.pub
+ZJ=127.0.0.1:5077
+TACHES="preparer-builder construire-builder"
 script_etape() { yq ".spec.steps[] | select(.name == \"$2\") | .script" "$1"; }
 vars_tekton() { grep -o '\$(\(params\|workspaces\|results\)\.[^)]*)' "$1" | sort -u | paste -sd' '; }
 
@@ -217,9 +229,75 @@ etape_essai_construire() {
   [ "$ECARTS" = 0 ]
 }
 
+verifie() { tkn task verify "$1" -K "$PUB" > "$T/verif.out" 2>&1 && echo acceptée || echo "refusée ($(grep -m1 '^Error' "$T/verif.out" | cut -c1-120))"; }
+signe_seule() { grep -v -e 'tekton.dev/signature:' -e '^  annotations:$' "$1"; }
+
+etape_signer() {
+  local n s pid="" a b
+  : "${ACCORD:?accord nommé du propriétaire requis (ACCORD=…)}"
+  echo "accord du propriétaire (verbatim) : « $ACCORD »"
+  test -s "$CLE" || { echo "KO   clé des tâches absente" >&2; exit 1; }
+  for n in $TACHES; do [ ! -e "$G/$n.signee.yaml" ] || { echo "KO   signature versionnée déjà présente : builder/$n.signee.yaml (jamais refaite)" >&2; exit 1; }; done
+  echo "$(tkn version | head -1) ; clé publique des tâches : sha256 $(openssl pkey -pubin -in "$PUB" -outform DER | sha256sum | cut -c1-16)… (DER)"
+  rendre
+  attendu "témoin : signature versionnée de la 06 (construire-builder) vérifiée" "$(verifie "$B06/construire-builder.signee.yaml")" acceptée
+  for n in $TACHES; do
+    s=$T/$n-signee.yaml
+    tkn task sign "$T/$n.yaml" -K "$CLE" -f "$s" > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn task sign $n" >&2; exit 1; }
+    attendu "$n : signature vérifiée par la clé publique" "$(verifie "$s")" acceptée
+    attendu "$n : contenu signé = gabarit rendu (annotation de signature exceptée)" "$(cmp -s <(signe_seule "$s") "$T/$n.yaml" && echo égal || echo différent)" égal
+    sed '0,/set -eu/s//set -e/' "$s" > "$T/$n-alteree.yaml"
+    attendu "$n : la copie altérée diffère" "$(cmp -s "$s" "$T/$n-alteree.yaml" && echo non || echo oui)" oui
+    case $(verifie "$T/$n-alteree.yaml") in refusée*) attendu "$n : négatif, copie altérée (set -eu → set -e)" refusée refusée ;;
+      *) attendu "$n : négatif, copie altérée (set -eu → set -e)" acceptée refusée ;; esac
+  done
+  # Digest des bundles prédit dans un Zot jetable (méthode de signer-publier-essai.sh, 07c)
+  [ ! -e "$T/zot" ] || find ~/.cache/supply-chain-poc/07d/builder-go/zot -delete
+  mkdir -p "$T/zot/data"
+  jq --arg d "$T/zot/data" '.storage.rootDirectory = $d | .http.port = "5077" | .http.compat = ["docker2s2"]' "$repo/poc/bricks/03-deps-closure/zot-config.json" > "$T/zot/config.json"
+  zot serve "$T/zot/config.json" > "$T/zot/zot.log" 2>&1 &
+  pid=$!
+  trap "kill $pid 2> /dev/null || true" EXIT
+  for _ in $(seq 1 30); do curl -fsS "http://$ZJ/v2/" > /dev/null 2>&1 && break; sleep 1; done
+  tkn bundle push "$ZJ/tekton/tasks/construire-builder:temoin" -f "$B06/construire-builder.signee.yaml" > "$T/tkn.out" 2>&1 || cat "$T/tkn.out"
+  attendu "témoin : bundle de la signature versionnée de la 06 (liste revue)" "$(crane digest --insecure "$ZJ/tekton/tasks/construire-builder:temoin")" \
+    sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+  for n in $TACHES; do
+    for x in a b; do tkn bundle push "$ZJ/tekton/tasks/$n:$x" -f "$T/$n-signee.yaml" > "$T/tkn.out" 2>&1 || cat "$T/tkn.out"; done
+    a=$(crane digest --insecure "$ZJ/tekton/tasks/$n:a"); b=$(crane digest --insecure "$ZJ/tekton/tasks/$n:b")
+    attendu "$n : bundle, deux poussées dans le Zot jetable, même digest" "$b" "${a:-vide}"
+    echo "$a" > "$T/$n.bundle-predit"
+    echo "BUNDLE PRÉDIT $n : $REG/tekton/tasks/$n@$a"
+  done
+  kill "$pid" 2> /dev/null || true; wait "$pid" 2> /dev/null || true
+  find ~/.cache/supply-chain-poc/07d/builder-go/zot -delete
+  for n in $TACHES; do cp "$T/$n-signee.yaml" "$G/$n.signee.yaml"; attendu "$n : signature versionnée écrite" "$(cmp -s "$T/$n-signee.yaml" "$G/$n.signee.yaml" && echo oui)" oui; done
+}
+
+etape_bundles() {
+  local n d1 d2 p
+  : "${ACCORD:?accord nommé du propriétaire requis (ACCORD=…)}"
+  echo "accord du propriétaire (verbatim) : « $ACCORD »"
+  for n in $TACHES; do [ -s "$G/$n.signee.yaml" ] && [ -s "$T/$n.bundle-predit" ] || { echo "KO   lancer d'abord signer" >&2; exit 1; }; done
+  rendre
+  (umask 077 && mkdir -p "$T/auth/docker")
+  trap 'find ~/.cache/supply-chain-poc/07d/builder-go/auth -mindepth 1 -delete 2> /dev/null || true' EXIT
+  auth_zot "$T/auth/docker/config.json"
+  for n in $TACHES; do
+    attendu "$n : signature versionnée = gabarit rendu (annotation exceptée)" "$(cmp -s <(signe_seule "$G/$n.signee.yaml") "$T/$n.yaml" && echo égal || echo différent)" égal
+    attendu "$n : signature versionnée vérifiée" "$(verifie "$G/$n.signee.yaml")" acceptée
+    d1=$(bundle "$G/$n.signee.yaml" "tekton/tasks/$n" 07d); d2=$(bundle "$G/$n.signee.yaml" "tekton/tasks/$n" 07d)
+    attendu "$n : deux poussées dans Zot, même digest" "$d2" "$d1"
+    attendu "$n : digest égal au digest prédit" "$d1" "$(cat "$T/$n.bundle-predit")"
+    p=$REG/tekton/tasks/$n@$d1
+    echo "$p" > "$T/$n.ref"
+    if listee "$p"; then echo "OK   $n déjà dans la liste revue : $p"; else echo "À AJOUTER à politique/porte/taches.yml (08), après revue du propriétaire : $p"; fi
+  done
+}
+
 for e in "$@"; do
   case $e in
-    prealables|essai-tirer|essai-construire) { echo "# builder-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD)"; "etape_${e/-/_}"; } 2>&1 \
+    prealables|essai-tirer|essai-construire|signer|bundles) { echo "# builder-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD)"; "etape_${e/-/_}"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$R/builder-go-$e.log"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$R/builder-go-$e.log"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;

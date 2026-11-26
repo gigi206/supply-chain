@@ -116,3 +116,27 @@ dans builds ? ».
 
 Non couvert : mmdebstrap, lecture seule des workspaces, bundles et provenance (étape 5). Aucun pod ne reste. Suite :
 signatures de `preparer-builder` et de `construire-builder` 07d, sur accord nommé, puis liste revue.
+
+## Additif (2026-11-26T16:33:52Z) : étapes signer et bundles écrites à sec, prédictions
+
+Deux étapes de plus dans [builder-go.sh](../builder-go.sh), copiées sur `signer-publier-essai.sh` (07c). Chacune exige
+`ACCORD`, la réponse du propriétaire, recopiée au journal.
+
+**signer** (hôte seul ; la clé des tâches est passée à tkn, jamais lue) :
+- S1. Témoin : la signature versionnée de la 06 (`construire-builder`) est acceptée par la clé publique des tâches.
+- S2. Pour `preparer-builder` et `construire-builder` 07d :
+  - `tkn task sign` réussit et la signature est acceptée ;
+  - le contenu signé égale le gabarit rendu, annotation de signature exceptée ;
+  - une copie altérée (`set -eu` → `set -e`) est refusée.
+- S3. Témoin de méthode : dans un Zot jetable (127.0.0.1:5077), le bundle de la signature versionnée de la 06 a pour digest
+  `746c2e11…`, la valeur de la liste revue.
+- S4. Pour chaque tâche, deux poussées dans le Zot jetable donnent le même digest. Valeur nouvelle, relevée (« BUNDLE PRÉDIT »).
+- S5. Les signatures versionnées `builder/preparer-builder.signee.yaml` et `builder/construire-builder.signee.yaml` ne sont
+  écrites que sans écart. Elles ne seront jamais refaites : le script refuse si elles existent.
+
+**bundles** (écriture dans le vrai Zot, compte poc-ecriture) :
+- B1. Pour chaque tâche, deux poussées sous `tekton/tasks/<tâche>:07d` donnent le même digest, égal à celui prédit en S4.
+- B2. Aucune des deux références n'est encore dans la liste revue : le script imprime « À AJOUTER ». La liste
+  (`08-trust-plane/politique/porte/taches.yml`) est modifiée à la main, puis relue par le propriétaire.
+
+Rien n'est déployé dans le cluster. La pipeline 07d (étape 5) n'est pas signée ici.
