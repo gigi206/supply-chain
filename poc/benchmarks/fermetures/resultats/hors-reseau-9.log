@@ -1,0 +1,24 @@
+2026-11-26T08:10:22Z
+OK|npm-setup-node|saine|code 0|sources inchangées|e not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+OK|npm-setup-node|altérée (typescript-6.0.3.tgz)|code 1|npm error code EINTEGRITY
+OK|npm-cache|saine|code 0|sources inchangées|rt for old versions may be purchased (at exorbitant rates) by contacting i@izs.me / npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+OK|npm-cache|altérée (typescript-5.9.3.tgz)|code 1|npm error code EINTEGRITY
+KO|pnpm-ni|saine|code 1|sources inchangées|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+KO|pnpm-ni|altérée (typescript-6.0.3.tgz)|code 1|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+OK|pnpm-defu|saine|code 0|sources inchangées| / Done in 1.1s using pnpm v11.0.9 / 420
+OK|pnpm-defu|altérée (typescript-6.0.3.tgz)|code 1|[WARN] GET http://127.0.0.1:4873/typescript/-/typescript-6.0.3.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+OK|yarn-traefik|saine|code 0|sources inchangées|➤ YN0000: └ Completed in 2s 185ms / ➤ YN0000: · Done in 5s 69ms / 729
+OK|yarn-traefik|altérée (typescript-5.8.3.tgz)|code 1|➤ YN0018: │ typescript@npm:5.8.3: The remote archive doesn't match the expected checksum
+OK|go-oras|saine|code 0|sources inchangées|go: downloading gopkg.in/yaml.v3 v3.0.1 / go: downloading github.com/mitchellh/reflectwalk v1.0.2 / go: downloading github.com/cloudflare/circl v1.6.3
+OK|go-oras|altérée (v1.6.3.zip)|code 1|verifying github.com/cloudflare/circl@v1.6.3: checksum mismatch
+OK|go-yq|saine|code 0|sources inchangées|go: downloading github.com/mitchellh/go-wordwrap v1.0.1 / go: downloading github.com/google/go-cmp v0.6.0 / go: downloading github.com/apparentlymart/go-textseg/v17 v17.0.1
+OK|go-yq|altérée (v0.43.0.zip)|code 1|verifying golang.org/x/text@v0.43.0: checksum mismatch
+OK|cargo-ripgrep|saine|code 0|sources inchangées|Compiling lexopt v0.3.2 / Compiling textwrap v0.16.4 / Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.65s
+OK|cargo-ripgrep|altérée (windows-sys-0.61.2.crate)|code 101|error: checksum for `windows-sys v0.61.2` changed between lock files
+OK|cargo-fd|saine|code 0|sources inchangées|ompiling tikv-jemallocator v0.7.0 / Compiling fd-find v10.5.2 (/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/hors-reseau/cargo-fd-saine/src) / Finished `dev` profile [unoptimized + debuginfo] target(s) in 44.12s
+OK|cargo-fd|altérée (linux-raw-sys-0.12.1.crate)|code 101|error: checksum for `linux-raw-sys v0.12.1` changed between lock files
+OK|pip-sigstore|saine|code 0|sources inchangées|28
+OK|pip-sigstore|altérée (pygments-2.21.0-py3-none-any.whl)|code 1|ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone
+BILAN|{"construits": 9, "altérés refusés": 9, "KO": 2}
+CODE DE SORTIE 0
+2026-11-26T08:13:50Z

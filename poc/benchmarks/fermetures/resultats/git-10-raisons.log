@@ -1,0 +1,25 @@
+2026-11-26T08:23:00Z
+2026-11-26T08:23:00Z
+cargo-uuid|B|sain|['miroir : copié, commit du verrou présent ; rapatriement : accepté']
+cargo-uuid|B|autre commit|['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']
+cargo-uuid|B|objet faussé|['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']
+cargo-rand|B|sain|['miroir : copié, commit du verrou présent ; rapatriement : accepté']
+cargo-rand|B|autre commit|['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']
+cargo-rand|B|objet faussé|['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']
+cargo-randr|B|sain|['miroir : copié, commit du verrou présent ; rapatriement : accepté']
+cargo-randr|B|autre commit|['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']
+cargo-randr|B|objet faussé|['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']
+cargo-yazi|B|sain|['miroir : copié, commit du verrou présent ; rapatriement : accepté']
+cargo-yazi|B|autre commit|['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']
+cargo-yazi|B|objet faussé|['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']
+npm-positif|B|sain|['miroir : copié, commit du verrou présent ; rapatriement : accepté']
+npm-positif|B|autre commit|['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: git upload-pack: not our ref …', 'miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']
+npm-positif|B|objet faussé|['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']
+npm-fecha|B|sain|['miroir : copié, commit du verrou présent ; rapatriement : accepté']
+npm-fecha|B|autre commit|['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: git upload-pack: not our ref …']
+npm-fecha|B|objet faussé|['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']
+npm-chalk|B|sain|['miroir : copié, commit du verrou présent ; rapatriement : accepté']
+npm-chalk|B|autre commit|['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: git upload-pack: not our ref …', 'miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']
+npm-chalk|B|objet faussé|['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']
+CODE DE SORTIE 0
+2026-11-26T08:23:20Z
