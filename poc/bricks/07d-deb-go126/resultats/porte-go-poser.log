@@ -1,0 +1,16 @@
+# porte-go.sh poser, 2026-11-26T21:51:07Z, 246aa204, journal porte-go-poser.log
+accord du propriétaire, recopié : « J'autorise »
+OK   P0 liste du dépôt sans modification hors commit : 0
+OK   P1 taches.yml du cluster = liste du commit ef20de14 : 8e4e1b31b5d04e14
+OK   P1 références ajoutées depuis ef20de14 (dépôt) : 17b50c7c8bfa6c61 b4635986e675e01b ee7e49ac874057de fc29f22135579b10
+OK   P1 références retirées depuis ef20de14 (dépôt) : 0
+autres clés de la ConfigMap (empreinte) : 4af753b9c73eada0
+patch : code 0
+OK   P2 taches.yml du cluster = dépôt : 95a9f5faa9f65411
+OK   P2 référence 17b50c7c8bfa6c61 présente : 1
+OK   P2 référence ee7e49ac874057de présente : 1
+OK   P2 référence b4635986e675e01b présente : 1
+OK   P2 référence fc29f22135579b10 présente : 1
+OK   P2 référence 3726ff0b116cb6f4 présente : 1
+OK   P2 référence 746c2e11858d37ae présente : 1
+OK   P2 autres clés inchangées : 4af753b9c73eada0

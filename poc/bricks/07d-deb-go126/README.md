@@ -553,3 +553,10 @@ par Chains avec la fermeture à 158, le packaging corrigé et l'image Go amont. 
 relevées pour ce digest (relevé à reposer). Le deb en service reste `60f25f5c` (scan, déclencheurs, porte).
 [Résultats](resultats/construction-go-predictions.md). Suite : porte (pose de la liste, accord de politique ; Jobs, accord) ;
 question des déclencheurs.
+
+## Additif (note de 2026-11-26T21:51:20Z) : liste revue posée dans la porte
+
+Accord de politique « J'autorise » : la clé `taches.yml` de la ConfigMap `porte/porte` est égale à la liste du dépôt ; quatre
+références ajoutées (`publier-essai@17b50c7c` de la 07c, `construire-builder@ee7e49ac`, `preparer-builder@b4635986`,
+`construire-deb@fc29f221`), aucune retirée ; autres clés inchangées. Retour arrière : liste de `ef20de14`. Question des
+déclencheurs posée au propriétaire (défaut proposé : à l'étape 7, avec la cible du scanner), sans réponse à ce jour.

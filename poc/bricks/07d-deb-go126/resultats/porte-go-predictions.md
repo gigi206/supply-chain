@@ -29,3 +29,9 @@ la porte** (pods dans `porte`).
 
 **Risque.** `taches_vues` (ou une autre règle) pourrait lire une tâche de la provenance absente de la liste du cluster si `poser`
 n'était pas fait : J0 l'empêche. Rien d'autre que `taches.yml` n'est changé ; `porte.rego` est déjà égal au dépôt (relevé du 26/11).
+
+## Additif du 2026-11-26T21:51:20Z : poser
+
+Accord de politique « J'autorise ». P0 à P2 tenues (`porte-go-poser.log`) : liste du cluster = `ef20de14` avant, = dépôt après
+(`95a9f5fa…`) ; les quatre références ajoutées, `3726ff0b` et `746c2e11` présentes ; autres clés inchangées (`4af753b9…`). La
+réserve de la 07c (« liste du dépôt en avance d'une référence sur le cluster ») est levée. Suite : Jobs de la porte, sur accord.
