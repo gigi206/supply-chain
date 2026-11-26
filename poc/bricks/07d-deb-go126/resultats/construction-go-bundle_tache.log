@@ -1,0 +1,5 @@
+# construction-go.sh bundle_tache, 2026-11-26T21:18:46Z, fa27fbdb, journal construction-go-bundle_tache.log
+accord du propriétaire, recopié : « J'autorise »
+OK   U1 signature versionnée vérifiée, égale au rendu : acceptée égal
+OK   U2 deux poussées sous :07d, digest prédit : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb

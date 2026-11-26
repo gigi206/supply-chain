@@ -523,3 +523,10 @@ consignés). **`construire-deb@3726ff0b` reste dans la liste revue**, sans quest
 dépendent ; la retirer ferait refuser par la porte ce que la plateforme produit encore. La question revient à la clôture, avec la
 bascule en place. **Déclencheurs** : non touchés ; leur bascule (gabarit, puis purge et passage du rattrapage) est un vrai choix,
 posé avant la porte. Suite : signature de `construire-deb` (accord nommé).
+
+## Additif (note de 2026-11-26T21:19:19Z) : construire-deb 07d dans Zot et dans la liste revue
+
+Accords « J'autorise » : `construire-deb` 07d signée (21:16:07Z) et poussée, `tekton/tasks/construire-deb@sha256:fc29f221…`
+(`:07d`), égale au digest prédit. Liste revue (`08-trust-plane/politique/porte/taches.yml`) : référence ajoutée à la main,
+`3726ff0b` gardée ; **commit à relire par le propriétaire** ; ConfigMap `porte` inchangée. Suite : signature de la pipeline
+`sample-app-deb` 07d (accord nommé).

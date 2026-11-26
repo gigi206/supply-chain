@@ -101,6 +101,14 @@ trusted_tasks:
   # trigger
   oci://sc-stockage.poc.test:5000/tekton/tasks/construire-deb:
     - ref: sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a
+    # Brique 07d, étape 6 (signée le 26/11/2026 à 21:16:07 UTC, construction-go-signer_tache.log ; accord du propriétaire
+    # « J'autorise ») : 07d-deb-go126/deb/construire-deb.signee.yaml, gabarit de la 06 inchangé, rendu avec l'image de builder
+    # builds/builders/sbuild-debian13@627a3614 (Go amont go1.26.11 dans le chroot de sbuild, étape 5) : seule la ligne image change
+    # (deb-go-prealables.log, P3). Même nom, donc même NetworkPolicy construction-deb-sans-sortie et même règle construction_kata.
+    # Script joué tel quel dans un pod d'essai Kata avant signature (20:37:56 à 20:56:53 UTC, deb-go-essai-construire.log) : deb
+    # 1.0.0-3 7d39e428, binaire identique au banc. La version de la 06 (3726ff0b) reste listée : la provenance du deb en service
+    # (60f25f5c), la pipeline des déclencheurs (ed471138) et le rejeu de zéro en dépendent ; à revoir à la clôture de la 07d
+    - ref: sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
   # Brique 05, M4b (signée le 18/11/2026 entre 09:57:50 et 09:57:52 UTC, chrono.tsv ; accord permanent du 18/11) :
   # 05-rpm-mock/fermeture/prefetch-rpm.signee.yaml, pod runc restreint (UID 65532, runAsNonRoot, capacités retirées, sans
   # élévation) sans aucun secret, 2 CPU et 2 Gi ; image d'outillage de M3 par digest (essais-05/mock-rocky9@99790c13,

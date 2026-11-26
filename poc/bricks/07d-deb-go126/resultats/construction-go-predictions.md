@@ -56,3 +56,10 @@ publiés en constantes du script ; comparaison sur le verrou de la variante ; dr
 T1 à T4 tenues (`construction-go-signer_tache.log`, accord « J'autorise ») : `construire-deb` 07d signée une fois à 21:16:07Z,
 contenu signé égal au rendu, copie altérée (image) refusée ; signature versionnée `deb/construire-deb.signee.yaml` (`73ca03a5…`).
 **BUNDLE PRÉDIT : `tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb`.**
+
+## Additif du 2026-11-26T21:19:19Z : bundle_tache, liste revue
+
+U1 et U2 tenues (`construction-go-bundle_tache.log`, accord « J'autorise ») : `tekton/tasks/construire-deb@sha256:fc29f221…` sous
+`:07d`, deux poussées, égal au BUNDLE PRÉDIT. Liste revue de la 08 : `fc29f221` ajoutée à la main sous `construire-deb`,
+`3726ff0b` gardée (motif en commentaire) ; lue par yq et par la fonction `listee` de `commun.sh`. Commit à relire par le
+propriétaire avant toute poussée git ; la ConfigMap `porte` du cluster n'est pas changée.
