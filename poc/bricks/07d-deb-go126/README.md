@@ -208,3 +208,11 @@ Le banc ne peut pas tourner sur l'hôte sous la forme `chroot` : sbuild en mode 
 Formes possibles : pod sous Kata sur le modèle de S3 (fidèle, accord nommé, plus « à sec ») ; conteneur rootless sur l'hôte
 qui fait `pivot_root` (podman, non mesuré, nouvelle sonde). Préparé aussi : l'émetteur de la signature `.asc`
 (condition 2), accord de téléchargement à demander. Estimation, verdict au doc 04 et axe 1 de la 13a : après le banc.
+
+## Additif (note de 2026-11-26T15:27:31Z) : banc de faisabilité tenu
+
+[Résultat](resultats/banc-go-amont-predictions.md) : témoin = deb en service (`f66bbeb2`) ; deux builds Go amont identiques
+(`c665ebea`), binaire en `go1.26.11`, hors réseau ; `.buildinfo` et `Static-Built-Using` ne nomment plus le compilateur ;
+négatif en échec, cause non lue. Condition 1 remplie : pas de repli. Restent les conditions 2 (`.asc`, accord de
+téléchargement), 3 (verdict de Go amont au doc 04), 4 (axe 1 de la 13a), 6 (estimation et seuil). À noter pour la
+suite : la porte ne juge pas la provenance de l'image de builder, qui porterait Go amont.

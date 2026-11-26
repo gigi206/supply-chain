@@ -100,3 +100,31 @@ script** : le commentaire laissé dans `rules` de la variante G contient ce mot.
   pas définie. B9 dira si le champ disparaît.
 
 L'étape `builds` attend l'accord nommé du propriétaire.
+
+## Résultat du banc (note de 2026-11-26T15:27:31Z)
+
+Accord du propriétaire, verbatim, sur « J'autorise les 4 pods de build du banc ? » : « J'autorise ». Étape `builds`
+([journal](banc-builds.log)) de 15:00:37Z à 15:26:49Z, dépôt `98236fac`, quatre pods Kata l'un après l'autre, chacun
+supprimé à la fin ; rien dans Zot, aucune signature. Étape `comparaison` ([journal](banc-comparaison.log)), 15:26:56Z, hôte
+seul : 1 écart.
+
+| N° | Mesuré |
+|---|---|
+| B3 | **tenu** : témoin réussi, deb `f66bbeb2…` (1 953 492 octets), le deb en service ; sbuild 288 s, 0 ligne apt en http(s) |
+| B4 | **tenu** : go-1 et go-2 réussis (sbuild 287 et 294 s, 0 ligne apt en http(s)) ; racine de sbuild `aec1c7a9…` + Go amont = `6e91a3c7…` (696 913 920 octets), la même dans les deux pods |
+| B5 | **tenu** : même deb `c665ebea47e750fbf1e2f17f191ab4e8fe9815e328f1784a08a2da5d1aa9806b` (2 047 380 octets) |
+| B6 | **tenu** : binaire du témoin `go1.24.4`, binaire de go-1 `go1.26.11` |
+| B7 | échec **tenu** (sbuild rc 2, « dpkg-buildpackage died with exit 2 ») ; **cause non lue** : le script ne garde que la fin de la sortie de sbuild, sans le journal de build. Seule différence avec go-1 : la racine sans Go (déduit de la forme du banc) |
+| B8 | **tenu** : `.buildinfo` de go-1 sans paquet `golang-` et sans aucune ligne qui nomme go ou golang : **le compilateur disparaît des métadonnées Debian** |
+| B9 | **tenu** : `Static-Built-Using` = `golang-1.24 (= 1.24.4-1)` pour le témoin, vide pour go-1 |
+
+**Issue selon la carte : tenu.** sbuild construit le deb hors réseau, de façon reproductible, avec Go amont dans sa racine.
+Pas de repli sur backports.
+
+Ce que le banc ne couvre pas : la pipeline signée (Tekton, Chains, porte), la provenance de la racine avec Go amont (ici
+faite dans le pod, pas par `construire-builder`), le scan du nouveau deb, lintian. Lu en plus (`porte.rego`,
+`taches.yml`) : l'image de builder est épinglée par digest dans la tâche `construire-deb`, signée et dans la liste revue ;
+**aucune règle de la porte ne juge la provenance de l'image de builder elle-même**. Avec Go amont, c'est elle qui porte le
+compilateur.
+
+Heures : 14:59:11Z à 15:27:31Z (accord, builds, comparaison, note).

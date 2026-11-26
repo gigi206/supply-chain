@@ -1,0 +1,21 @@
+# banc-pod.sh comparaison, 2026-11-26T15:26:56Z, 98236fac
+temoin : code 0
+go-1 : code 0
+go-2 : code 0
+negatif : code 1
+OK   témoin : build réussi : 0
+OK   témoin : deb égal au deb en service : f66bbeb2aba31e5220b332ff3941697dce7660259aa182047a58e77f4f51892b
+OK   go-1 : build réussi : 0
+OK   go-2 : build réussi : 0
+OK   go-1 et go-2 : même deb : c665ebea47e750fbf1e2f17f191ab4e8fe9815e328f1784a08a2da5d1aa9806b
+deb Go amont : c665ebea47e750fbf1e2f17f191ab4e8fe9815e328f1784a08a2da5d1aa9806b (2047380 octets) ; témoin : f66bbeb2aba31e5220b332ff3941697dce7660259aa182047a58e77f4f51892b
+OK   négatif : build en échec (racine sans Go) : échec
+ÉCART négatif : échec dû à l'absence de go : non (attendu : oui)
+temoin : go1.24.4
+temoin : Static-Built-Using = golang-1.24 (= 1.24.4-1)
+go-1 : go1.26.11
+go-1 : Static-Built-Using = 
+OK   go-1 : binaire compilé par go1.26.11 : go1.26.11
+go-1 : paquets golang dans Installed-Build-Depends du .buildinfo : 0
+go-1 : lignes du .buildinfo qui nomment go ou golang : 0
+écarts : 1

@@ -1,0 +1,43 @@
+# banc-pod.sh builds, 2026-11-26T15:00:37Z, 98236fac
+### temoin : pod créé à 15:00:37 (entrées T, script T)
+OK   copie de entrees-T.tar : 227266560 octets en 4 morceau(x), sha256 conforme
+OK   copie de T.sh : 5614 octets en 1 morceau(x), sha256 conforme
+fin à 15:06:51, code 0
+  fermeture revérifiée contre le verrou : 162 paquets, copiés dans /w/fermeture
+  paquet source sample-app 1.0.0-2 (SOURCE_DATE_EPOCH 1794693332) : sample-app_1.0.0.orig.tar.gz 1591a05bd1d42241ec4ad501e0c01af61368c4de0e3e374c8df0a7e7ad5b2ffa ; sample-app_1.0.0-2.dsc b284bd608b53295ed49890374ff5c165d0a
+  sbuild : rc 0 en 288 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+  deb produit : sample-app_1.0.0-2_amd64.deb f66bbeb2aba31e5220b332ff3941697dce7660259aa182047a58e77f4f51892b (1953492 octets)
+OK   temoin : image.tar rapatrié : d2fdfc4ec833cfaab83d5302ac7db50ab567efc3e6de95899b8af3f4671d51c5
+pod banc-07d-temoin supprimé
+### go-1 : pod créé à 15:06:52 (entrées G, script G)
+OK   copie de entrees-G.tar : 177367040 octets en 3 morceau(x), sha256 conforme
+OK   copie de go1.26.11.linux-amd64.tar.gz : 66999944 octets en 1 morceau(x), sha256 conforme
+OK   copie de G.sh : 6276 octets en 1 morceau(x), sha256 conforme
+fin à 15:13:45, code 0
+  racine de sbuild : aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086 ; avec Go amont : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 (696913920 octets) ; go version go1.26.11 linux/amd64
+  fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+  paquet source sample-app 1.0.0-2 (SOURCE_DATE_EPOCH 1794693332) : sample-app_1.0.0.orig.tar.gz 1591a05bd1d42241ec4ad501e0c01af61368c4de0e3e374c8df0a7e7ad5b2ffa ; sample-app_1.0.0-2.dsc b44a39eaacfdaba44a2144342a77f17220d
+  sbuild : rc 0 en 287 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+  deb produit : sample-app_1.0.0-2_amd64.deb c665ebea47e750fbf1e2f17f191ab4e8fe9815e328f1784a08a2da5d1aa9806b (2047380 octets)
+OK   go-1 : image.tar rapatrié : 4b254e9ab33aae77c47e5b013de3cabdfe93920b6580ad7369dfe16ca3dccf36
+pod banc-07d-go-1 supprimé
+### go-2 : pod créé à 15:13:46 (entrées G, script G)
+OK   copie de entrees-G.tar : 177367040 octets en 3 morceau(x), sha256 conforme
+OK   copie de go1.26.11.linux-amd64.tar.gz : 66999944 octets en 1 morceau(x), sha256 conforme
+OK   copie de G.sh : 6276 octets en 1 morceau(x), sha256 conforme
+fin à 15:20:45, code 0
+  racine de sbuild : aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086 ; avec Go amont : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 (696913920 octets) ; go version go1.26.11 linux/amd64
+  fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+  paquet source sample-app 1.0.0-2 (SOURCE_DATE_EPOCH 1794693332) : sample-app_1.0.0.orig.tar.gz 1591a05bd1d42241ec4ad501e0c01af61368c4de0e3e374c8df0a7e7ad5b2ffa ; sample-app_1.0.0-2.dsc b44a39eaacfdaba44a2144342a77f17220d
+  sbuild : rc 0 en 294 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+  deb produit : sample-app_1.0.0-2_amd64.deb c665ebea47e750fbf1e2f17f191ab4e8fe9815e328f1784a08a2da5d1aa9806b (2047380 octets)
+OK   go-2 : image.tar rapatrié : 4b254e9ab33aae77c47e5b013de3cabdfe93920b6580ad7369dfe16ca3dccf36
+pod banc-07d-go-2 supprimé
+### negatif : pod créé à 15:20:45 (entrées G, script T)
+OK   copie de entrees-G.tar : 177367040 octets en 3 morceau(x), sha256 conforme
+OK   copie de T.sh : 5614 octets en 1 morceau(x), sha256 conforme
+fin à 15:26:49, code 1
+  fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+  paquet source sample-app 1.0.0-2 (SOURCE_DATE_EPOCH 1794693332) : sample-app_1.0.0.orig.tar.gz 1591a05bd1d42241ec4ad501e0c01af61368c4de0e3e374c8df0a7e7ad5b2ffa ; sample-app_1.0.0-2.dsc b44a39eaacfdaba44a2144342a77f17220d
+  sbuild : rc 2 en 284 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+pod banc-07d-negatif supprimé

@@ -1,0 +1,18 @@
+(banc : lecture seule des entrées non testée)
+invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 1000, gid 1000 ; /w : tmpfs ; entrees : virtiofs rw,nodev,relatime, écriture refusée
+témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+paquet source sample-app 1.0.0-2 (SOURCE_DATE_EPOCH 1794693332) : sample-app_1.0.0.orig.tar.gz 1591a05bd1d42241ec4ad501e0c01af61368c4de0e3e374c8df0a7e7ad5b2ffa ; sample-app_1.0.0-2.dsc b44a39eaacfdaba44a2144342a77f17220dfc114cacc7e48e71ca6c4176ea206 ; sample-app_1.0.0-2.debian.tar.xz 5cfa223533f8b7021e5cceb352b0dded18ec0ba73aaaad04b75b56ff57b94dc5 ; 
+sbuild : rc 2 en 284 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+The Debian buildds switched to the "unshare" backend and sbuild will default to it in the future.
+To start using "unshare" add this to your `~/.config/sbuild/config.pl`:
+	$chroot_mode = "unshare";
+If you want to keep the old "schroot" mode even in the future, add the following to your `~/.config/sbuild/config.pl`:
+	$chroot_mode = "schroot";
+	$schroot = "schroot";
+E: Build failure (dpkg-buildpackage died with exit 2)
+sbuild en échec
+command terminated with exit code 1
