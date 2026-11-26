@@ -27,6 +27,13 @@ for f in "$Z7"/openbao-proprietaire.password "$Z7"/zot-poc-vex.password; do
   grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-07a-${f##*/}" || true
 done
 [ ! -f "$Z7/zot-poc-vex.password" ] || { printf 'poc-vex:'; tr -d '\n' < "$Z7/zot-poc-vex.password"; } | base64 -w0 > "$M/motif-07a-zot-poc-vex-auth"
+# Cache Nix (ajout du 26/11/2026, banc B8) : clé secrète de signature du cache (« nom:base64 » sur une ligne) ; motif = la partie
+# base64 seule, pour attraper aussi une copie sans le nom.
+ZN="$HOME"/.cache/supply-chain-poc/nix-cache/secrets
+for f in "$ZN"/*.sec; do
+  [ -f "$f" ] || continue
+  cut -d: -f2- "$f" | grep -v -e '^$' | awk 'length($0) >= 16' > "$M/motif-nix-cache-${f##*/}" || true
+done
 mapfile -t fichiers < <({ git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 n=$(find "$M" -name 'motif-*' | wc -l)
 echo "fichiers : ${#fichiers[@]} ; motifs : $n"
