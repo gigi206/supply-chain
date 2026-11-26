@@ -63,3 +63,13 @@ normalisation (le risque nommé ne s'est pas réalisé). Signature versionnée `
 
 B1 et B2 tenues (`fermeture-go-bundle.log`, accord « J'autorise ») : `tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee0…`
 sous `:07d`, deux poussées, égal au BUNDLE PRÉDIT. Suite : deux PipelineRuns, sur accord nommé.
+
+## Additif du 2026-11-26T21:10:19Z : PipelineRuns et provenance
+
+Accord « J'autorise ». P1 à P3 tenues (`fermeture-go-pipeline.log`) : `s6-07d-fermeture-1` (21:08:19Z → 21:08:58Z) et `-2`
+(21:09:05Z → 21:09:35Z) réussis en runc sur `sc-build` ; 158 paquets, 144 073 816 octets, téléchargés en 21 et 14 s ; les deux
+publient **`builds/fermetures/sample-app-deb@sha256:e47f8719…`, la fermeture prédite** (163 couches) ; Chains signe les deux.
+La ligne `can't open bom.json` de `publier-fermeture` figure déjà dans le journal de la 06 (`s4b-deb-1-publier.log`) : prefetch-deb
+n'écrit pas de SBOM. V1 à V4 tenues (`fermeture-go-provenance.log`) : 4 enveloppes valides sur la fermeture (deux par passage),
+une du premier PipelineRun ; sujet, bundles de la pipeline et des deux tâches, InRelease `0584fba3` ; la clé des tâches est refusée.
+**0 écart sur la deuxième partie.**

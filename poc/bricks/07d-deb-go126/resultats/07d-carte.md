@@ -58,3 +58,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 21:03:13 (26/11) | 21:06:29Z | étape 6 : lecture de s4b.sh et de publier-fermeture, fermeture-go.sh et prédictions à sec (commit c8446261), prealables tenu, notes (début = fin de la tranche précédente) |
 | 21:06:59 (26/11) | 21:07:15Z | étape 6 : signature de la pipeline de fermeture (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 21:07:36 (26/11) | 21:07:53Z | étape 6 : bundle de la pipeline de fermeture dans Zot (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
+| 21:08:13 (26/11) | 21:10:19Z | étape 6 : deux PipelineRuns de fermeture (accord « J'autorise »), provenance, lecture de s4d.sh et construction-go.sh écrit à sec pendant l'attente, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |

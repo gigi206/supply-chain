@@ -507,3 +507,10 @@ Accord « J'autorise » : `entrees/sample-app/packaging-deb@sha256:b11c99a972a87
 retirées, rien d'autre) ; témoins de la 06 reproduits (rendu, signature, bundle `bb18243b`, fermeture `bb7599a2` repoussée depuis
 l'hôte par la commande de `publier-fermeture`) ; fermeture prédite **`e47f8719…`**. [Prédictions](resultats/fermeture-go-predictions.md).
 Suite : signature, bundle et deux PipelineRuns, chacun sur accord nommé.
+
+## Additif (note de 2026-11-26T21:10:19Z) : fermeture à 158 paquets publiée
+
+Accords « J'autorise » (signature, bundle `prefetch-deb-sample-app@83169ee0` sous `:07d`, deux PipelineRuns). Fermeture
+**`builds/fermetures/sample-app-deb@sha256:e47f8719…`**, égale à la prédiction faite sur l'hôte, deux fois ; provenance vérifiée.
+La fermeture en service `bb7599a2` est inchangée. [Résultats](resultats/fermeture-go-predictions.md). Suite : `construire-deb`
+re-signée sur `627a3614` et pipeline `sample-app-deb` (questions sur `3726ff0b` et les déclencheurs avant la signature).
