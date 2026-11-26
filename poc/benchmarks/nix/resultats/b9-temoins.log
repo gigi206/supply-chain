@@ -1,0 +1,25 @@
+début : 2026-11-26T21:45:42Z
+OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)
+T-sig hex0-seed (bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo) :
+  empreinte : 1;/nix/store/bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed;sha256:1jz8d9r92nrnq8bbbcrc607xcgw7r5ppls7275r1z2rbwrv…
+  clé publique : 32 octets, signature : 64 octets
+  openssl : Signature Verified Successfully
+T-sig hex0-seed : SIGNATURE VALIDE hors de Nix
+T-sig go-1.26.10 (a5a84l1bvdr6vg55lrfnk5ajgpij0j5r.narinfo) :
+  empreinte : 1;/nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10;sha256:09ikx4f500wdprp09gwwynyl5b6nrq3xz1gp09njcfypzj…
+  clé publique : 32 octets, signature : 64 octets
+  openssl : Signature Verified Successfully
+T-sig go-1.26.10 : SIGNATURE VALIDE hors de Nix
+T-sig gccgo-15.3.0 (w3hzi4drv2kbqi8mq8q144d35rxm7ddn.narinfo) :
+  empreinte : 1;/nix/store/w3hzi4drv2kbqi8mq8q144d35rxm7ddn-gccgo-15.3.0;sha256:1zbplzik9isfh9q9z2rck7zpz03glifajm5rpxc9arkp…
+  clé publique : 32 octets, signature : 64 octets
+  openssl : Signature Verified Successfully
+T-sig gccgo-15.3.0 : SIGNATURE VALIDE hors de Nix
+T-sig témoin altéré (NarSize + 1) :
+  empreinte : 1;/nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10;sha256:09ikx4f500wdprp09gwwynyl5b6nrq3xz1gp09njcfypzj…
+  clé publique : 32 octets, signature : 64 octets
+  openssl : Signature Verification Failure
+T-sig témoin : REFUSÉ, comme attendu
+T-copie : 9 narinfo copiés sans clé, dont 9 portent encore la Sig poc-nix-cache-1
+T-copie : Sig de go-1.26.10 identique octet pour octet
+fin : 2026-11-26T21:45:44Z
