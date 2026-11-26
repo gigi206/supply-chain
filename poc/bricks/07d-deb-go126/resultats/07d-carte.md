@@ -46,3 +46,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 19:08:25 (26/11) | 19:08:41Z | étape 5 : bundle de la pipeline dans Zot (accord « J'autorise »), consignation (attente non comptée ; début : en-tête du journal) |
 | 19:48:48 (26/11) | 19:56:33Z | étape 5 : code du PipelineRun écrit à sec (commit à 19:51:15Z), consignation ; comprend le lancement et la lecture de kata.sh reseau (reprise de la 08 après redémarrage, accord) qui tournait en même temps (début : message « J'autorise » du journal de session ; attente depuis 19:08:44Z non comptée) |
 | 19:57:37 (26/11) | 20:02:16Z | étape 5 : PipelineRun (accord « J'autorise »), provenance, comparaison, consignation (début : en-tête du journal ; attente de la réponse non comptée) |
+| 20:02:16 (26/11) | 20:06:09Z | étape 5 : avis du conseiller, relevés en lecture seule (objets laissés, disque, enveloppes, Loki, alertes, KPI), additifs des ADR 0004 et 0007 (début = fin de la tranche précédente) |
