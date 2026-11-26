@@ -1,0 +1,5 @@
+# entree-go.sh publier, 2026-11-26T16:10:53Z, 78552b24
+OK   deux poussées dans Zot, même digest : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   digest Zot égal au digest local : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   archive tirée par digest égale à l'originale : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+GO_ARCHIVE=sc-stockage.poc.test:5000/entrees/builders/go@sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399

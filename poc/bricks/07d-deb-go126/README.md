@@ -332,3 +332,8 @@ non vérifié sur un build).
 Décision du propriétaire « Je valide », verbatim, sur la question « Valides-tu le copyright du correctif (axe 2) ? ». Le `copyright` de [correctif-go-amont.patch](correctif-go-amont.patch) est retenu tel quel
 (Comment pour Go amont go1.26.11, quatre notices gardées). Le correctif reste NON APPLIQUÉ jusqu'à l'étape 6.
 Étape 3 préparée : [prédictions](resultats/entree-go-predictions.md).
+
+## Additif (note de 2026-11-26T16:11:17Z) : étape 3 faite
+
+Archive Go amont publiée dans Zot sur accord : `entrees/builders/go@sha256:2dfbca42…` (couche `9849f4e0…`, le sha256 de
+go.dev) ; [résultat](resultats/entree-go-predictions.md). Suite : étape 4.
