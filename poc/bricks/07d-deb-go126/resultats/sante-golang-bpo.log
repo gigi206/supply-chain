@@ -1,0 +1,78 @@
+# santé de golang-1.26 (trixie-backports), 2026-11-26T14:06:20Z, b7964111
+## sources.debian.org : versions et suites
+  1.26.11-1 : forky, sid
+  1.26.11-1~bpo13+1 : trixie-backports
+  1.26.10-1 : forky, sid
+  1.26.8-1~bpo13+1 : trixie-backports
+  1.26.7-1 : forky, sid
+  1.26.6-2 : forky, sid
+  1.26.6-1 : forky, sid
+  1.26.5-1 : forky, sid, experimental
+  1.26.5-1~bpo13+1 : trixie-backports
+  1.26.4-1 : forky, sid
+  1.26.3-2 : forky, sid
+  1.26.3-1 : forky, sid
+  1.26.2-3 : forky, sid
+  1.26.2-2 : forky, sid
+  1.26.2-1 : forky, sid
+version employée 1.26.11-1~bpo13+1 : trixie-backports
+## debian/changelog de 1.26.11-1~bpo13+1
+entrées : 21
+  1.26.11-1~bpo13+1 (trixie-backports) : 2026-11-13, signataire @debian.org
+  1.26.11-1 (unstable) : 2026-11-10, signataire @debian.org
+  1.26.10-1 (unstable) : 2026-10-24, signataire @debian.org
+  1.26.9-1 (unstable) : 2026-10-08, signataire @debian.org
+  1.26.8-2 (unstable) : 2026-10-06, signataire @debian.org
+  1.26.8-1 (unstable) : 2026-09-05, signataire @debian.org
+  1.26.7-1 (unstable) : 2026-08-20, signataire @debian.org
+  1.26.6-2 (unstable) : 2026-08-19, signataire @debian.org
+  1.26.6-1 (unstable) : 2026-08-16, signataire @debian.org
+  1.26.5-1 (unstable) : 2026-07-07, signataire @debian.org
+  1.26.4-1 (unstable) : 2026-06-04, signataire @debian.org
+  1.26.3-2 (unstable) : 2026-05-21, signataire @debian.org
+sur 183 jours : 11 entrées, 1 domaine(s) de signataires : ['debian.org']
+sur 365 jours : 21 entrées, 1 domaine(s) de signataires : ['debian.org']
+entrées de backports : 1 ; plus ancienne 2026-11-13
+## debian/control de 1.26.11-1~bpo13+1
+        6 @debian.org
+        1 @tracker.debian.org
+Maintainer (domaine) : @tracker.debian.org
+## security-tracker.debian.org : golang-1.26
+entrées CVE : 66 ; TEMP : 0
+suites nommées : forky 1 ; sid 5 ; 
+## backports.debian.org : phrases sur la sécurité
+  cases, usually for security updates, backports are also created from the Debian
+  BSA-139 Security Update for incus
+  following security problems:
+  Multiple security issues were discovered in Incus, a system container
+  security/authorisation restrictions, guest to host privilege escalation
+  BSA-138 Security Update for incus
+  following security problems:
+  Multiple security issues were discovered in Incus, a system container
+  and virtual machine manager, which may result in bypass of security
+  BSA-137 Security Update for sabnzbdplus
+  following security problem:
+  com/sabnzbd/sabnzbd/security/advisories/GHSA-xrfq-jhgh-wqch
+  BSA-136 Security Update for incus
+  following security problems:
+  Multiple security issues were discovered in Incus, a system container
+  and virtual machine manager, which could result in a bypass of security
+  BSA-135 Security Update for exim4
+  following security problem:
+  EXIM-Security-2026-05-19
+  BSA-134 Security Update for jq
+  following security problems:
+  BSA-133 Security Update for incus
+  following security problems:
+  Multiple security issues were discovered in Incus, a system container
+  BSA-132 Security Update for incus
+  following security problems:
+  Two security issues were discovered in Incus, a system container and
+  BSA-131 Security Update for flatpak
+  following security problems, the same as in DSA 6207-1:
+  BSA-130 Security Update for openssh
+  following security problems:
+  https://security-tracker
+phrases : 32
+## bilan : 0 KO
+0 KO

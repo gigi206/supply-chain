@@ -113,3 +113,10 @@ les sha256 du 26/11. La tâche `prefetch-deb` reste intacte ; ni (i) ni (iii) ne
 Suite, à sec : verdict docs/04 de trixie-backports ; correctifs de `debian/` (dépendre de `golang-1.26-go` nommément,
 chemin du `go` 1.26, `golang-1.26-src` dans `rules`, changelog 1.0.0-3) et du verrou (4 lignes Go remplacées par 2) ;
 balayage des épinglages de l'instantané.
+
+## Additif (note de 2026-11-26T14:06:51Z) : santé de golang-1.26 dans backports
+
+[Résultat](resultats/sante-golang-bpo-predictions.md) : paquet actif (21 entrées en 12 mois, équipe et au moins 5
+Uploaders `@debian.org`), mais backports ne reçoit Go 1.26 que par paliers (3 versions sur au moins 12) et le
+security-tracker n'y suit pas trixie-backports. Verdict proposé : **À surveiller**, avec plan de sortie. Réponse du
+propriétaire attendue avant toute inscription au doc 04 et avant les correctifs de `debian/`.
