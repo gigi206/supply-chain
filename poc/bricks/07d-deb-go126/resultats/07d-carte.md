@@ -81,3 +81,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 23:05:20 (26/11) | 23:05:43Z | étape 7 : publication dans signes/** (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 23:06:24 (26/11) | 23:07:05Z | étape 7 : attestations de lien (accord « J'autorise ») et vérification anonyme, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 23:07:44 (26/11) | 23:10:20Z | étape 7 : cible du CronJob de scan et Job du scanner (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
+| 23:11:49 (26/11) | 23:13:06Z | étape 7 : fraicheur-scan, entrees-scan pose et verif (accord « J'autorise »), relevé Grafana, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |

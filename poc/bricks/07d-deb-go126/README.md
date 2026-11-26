@@ -751,3 +751,26 @@ Le calendrier (`15 11 * * *`) prendra ce digest au prochain passage. Retour arri
 `resourceVersion`). Réserve : le `kubectl replace` ne laisse aucune trace dans Loki ; le Job, si. Entre maintenant et la pose de
 `fraicheur-scan`, l'âge du scan du deb vu par Grafana suit encore `60f25f5c`. Suite : `scan-go.sh fraicheur` (sc-stockage, accord),
 puis `entrees-scan.sh pose` et `verif`.
+
+## Additif (note de 2026-11-26T23:13:06Z) : fraicheur-scan et entrees-scan portés sur le deb neuf (accord) ; relevé Grafana de l'étape 7
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu la bascule de fraicheur-scan et d'entrees-scan sur
+sc-stockage (ssh, sudo) ? ».
+- [`scan-go.sh fraicheur`](resultats/scan-go-fraicheur.log) **conforme à F0-F4**, 0 écart : drop-in en place égal à celui de la
+  07c (`43101977…`) ; une ligne changée (digest du deb) ; drop-in installé `b00d83b5…` ; `SCANS` = `sample-app@f5e6bcb0`,
+  `sample-app-deb@734e2abd` ; passage `success`, timer actif ; horodatage du deb = dernier scan de `734e2abd` (23:09:56Z).
+- [`entrees-scan.sh pose`](resultats/entrees-scan-pose.log) (07a) **conforme à E1** : deux artefacts, script `9a43286a…`, passage
+  `success`, timer actif ; 44 séries ; deb : Medium 3, Unknown 2, 0 écartée par un VEX, 5 avec correctif.
+- [`entrees-scan.sh verif`](resultats/entrees-scan-verif.log) **conforme à E2** : séries de Prometheus = jq pour les deux dépôts ;
+  Loki : 5 lignes du deb pour ce scan, 0 document VEX ; `sample-app` inchangé.
+
+[Relevé Grafana](resultats/releve-grafana-etape7.log) ([script](releve-grafana-etape7.sh), copie de celui de l'étape 6) :
+**aucune alerte active** ; Loki voit le Job de scan (Events et journal), les écritures dans `signes/sample-app-deb` (47 lignes),
+`signes/depot-apt` (45) et `poc-lien` (68) dans le journal de sc-stockage, `fraicheur-scan` et `entrees-scan`. **Réserves** :
+aucune ligne pour `transit/keys/lien` ni `lien-signature` (l'audit d'OpenBao n'est pas collecté : la création de la clé et de
+l'accès n'est consultable que dans git et les journaux de la 07d) ; aucune trace du `kubectl replace` du CronJob (pas d'audit de
+l'API) ; disque des nœuds par le kubelet non lu (requête vide).
+
+**Étape 7, fait** : OpenPGP (O4 et O5), scan du deb neuf par le CronJob (5 chi, 0 KEV), fraîcheur et entrées du scan. **Reste** :
+bascule des déclencheurs (TriggerTemplate, purge du PipelineRun `sample-app-deb-6391fd43…`, rattrapage), VEX des 5 entrées chi,
+lecteurs de l'ancien deb à classer. Tous à préparer à sec.
