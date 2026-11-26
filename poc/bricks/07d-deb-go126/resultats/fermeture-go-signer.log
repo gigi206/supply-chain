@@ -1,0 +1,11 @@
+# fermeture-go.sh signer, 2026-11-26T21:07:03Z, fb88de51, journal fermeture-go-signer.log
+accord du propriétaire, recopié : « J'autorise »
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+signée une fois à 21:07:03
+OK   S1 signature vérifiée par la clé publique : acceptée
+OK   S2 contenu signé = rendu (comparaison sémantique) : égal
+OK   S3 : la copie altérée diffère : oui
+OK   S3 : négatif, copie altérée (liste) : refusée
+OK   S4 deux poussées dans le Zot jetable, même digest : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+signature versionnée : poc/bricks/07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml, sha256 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+BUNDLE PRÉDIT : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd

@@ -52,3 +52,9 @@ F1 à F4 tenues (`fermeture-go-prealables.log`, 0 KO). Liste : 158 lignes, 144 0
 signature et bundle `bb18243b` de la 06 ; fermeture `bb7599a2` repoussée à l'identique depuis l'hôte. **FERMETURE PRÉDITE :
 `builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7`.** Suite : signature
 de la pipeline, sur accord nommé.
+
+## Additif du 2026-11-26T21:07:15Z : signer
+
+S1 à S4 tenues (`fermeture-go-signer.log`, accord « J'autorise ») : signée une fois à 21:07:03Z ; aucune réécriture de tkn hors
+normalisation (le risque nommé ne s'est pas réalisé). Signature versionnée `fermetures/prefetch-deb-sample-app.signee.yaml`
+(`1e02bc0b…`). **BUNDLE PRÉDIT : `tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd`.**
