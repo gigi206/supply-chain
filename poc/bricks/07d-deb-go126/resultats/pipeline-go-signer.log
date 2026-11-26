@@ -1,0 +1,18 @@
+# pipeline-go.sh signer, 2026-11-26T19:02:51Z, ca639140, journal pipeline-go-signer.log
+accord du propriétaire (verbatim) : « J'autorise »
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+OK   paquets de la liste, de l'amorce : 199 20
+OK   liste et amorce égales au cache de s4a : égales
+OK   builder-sbuild.yaml : variables @…@ restantes hors commentaires : 0
+OK   témoin : pipeline signée de la 06 vérifiée : acceptée
+builder-sbuild : signée à 2026-11-26T19:02:52Z, sha256 afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   builder-sbuild : signature vérifiée par la clé publique : acceptée
+OK   builder-sbuild : contenu signé = gabarit rendu (comparaison sémantique) : égal
+OK   builder-sbuild : la copie altérée diffère : oui
+OK   builder-sbuild : négatif, copie altérée (sde) : refusée
+OK   06 : pipeline.ref du cache de s4a : sha256:5b9ca419d228eb67810528205313d448b6a71e23441a0284feb31fdff0e2e39e
+OK   06 : bundle de la pipeline signée du cache, poussé dans le Zot jetable : sha256:5b9ca419d228eb67810528205313d448b6a71e23441a0284feb31fdff0e2e39e
+OK   06 : signature vérifiée par la clé publique : acceptée
+OK   builder-sbuild : bundle, deux poussées dans le Zot jetable, même digest : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+BUNDLE PRÉDIT : sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   signature versionnée écrite : oui

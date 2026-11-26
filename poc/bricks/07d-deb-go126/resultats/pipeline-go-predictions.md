@@ -92,3 +92,7 @@ Un seul passage est prévu : son digest se compare à une prédiction tirée d'u
   - `memory.peak` dépasse 1,80 G (la 06) et reste sous 6 Gi ;
   - la valeur de l'échantillonneur est seulement relevée, sans prédiction.
 
+## Additif du 2026-11-26T19:03:08Z : signer
+
+P7 tenue (`pipeline-go-admission.log`). S1 à S6 tenues (`pipeline-go-signer.log`, accord « J'autorise ») : signée une fois à 19:02:52Z, sha256 du fichier `afa2bf5e…` ; aucune autre réécriture de tkn que les `description: ""` des résultats (le risque nommé ne s'est pas réalisé). BUNDLE PRÉDIT : `sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8`.
+

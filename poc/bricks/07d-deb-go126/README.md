@@ -386,3 +386,11 @@ Sur avis du conseiller : étape `admission` ajoutée, la pipeline rendue passe l
 n'est créé (P7 tenue). E8 est réécrite avant tout lancement : l'échantillonneur de fond de `/w` sous-estime le pic (06 : 397 Mo
 contre 1 137 Mo en mesure ponctuelle) ; la prédiction porte maintenant sur les mesures ponctuelles (1 203 et 1 604 Mo).
 [Résultats](resultats/pipeline-go-predictions.md).
+
+## Additif (note de 2026-11-26T19:03:08Z) : pipeline de l'étape 5 signée
+
+Accord « J'autorise ». La pipeline `builder-sbuild` 07d est signée une fois (19:02:52Z) par la clé des tâches, vérifiée par la
+clé publique ; son contenu est égal au gabarit rendu, la copie altérée est refusée. Signature versionnée :
+[`builder/builder-sbuild.signee.yaml`](builder/builder-sbuild.signee.yaml). Bundle prédit dans un Zot jetable (témoin de la 06
+`5b9ca419` reproduit) : `tekton/pipelines/builder-sbuild@sha256:271dbb2f…`. [Résultats](resultats/pipeline-go-predictions.md).
+Suite : bundle dans le vrai Zot (accord), mesure réseau Kata (accord), puis PipelineRun (accord).

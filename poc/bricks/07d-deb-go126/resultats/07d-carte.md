@@ -42,3 +42,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 18:40:50 (26/11) | 18:43:33Z | étape 5 : lecture de s4a.sh et des gabarits avant le redémarrage de l hôte (bornes : messages « continue » et « ça a reboot » du journal de session ; ajoutée après coup, la tranche de 18:51:34 la disait non comptée) |
 | 18:49:25 (26/11) | 18:51:34Z | étape 5 : reprise, plan et lecture (début : message « continue » du journal de session) |
 | 18:56:24 (26/11) | 19:00:58Z | étape 5 : avis du conseiller, contrôles de reprise manquants (lecture seule), E8 réécrite, P7, admission (début = fin de la tranche précédente) |
+| 19:02:51 (26/11) | 19:03:08Z | étape 5 : signature de la pipeline (accord « J'autorise »), consignation (attente de la réponse non comptée ; début : en-tête du journal) |
