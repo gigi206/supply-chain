@@ -83,3 +83,36 @@ Gabarits rendus : `construire-builder` `f8700290…`, `preparer-builder` `7e9d39
 
 Le script d'essai de `essai-construire` a aussi été assemblé à blanc sur l'hôte, hors journal : 31 lignes, 6 marques, syntaxe
 bash correcte, aucune variable Tekton restante. `essai-tirer` et `essai-construire` attendent l'accord pour leurs trois pods.
+
+## Additif (2026-11-26T16:32:10Z) : essais en pod faits (accord « J'autorise »)
+
+Décision du propriétaire « J'autorise », verbatim, sur la question « J'autorise les trois pods d'essai (deux runc, un Kata root)
+dans builds ? ».
+
+[essai-tirer](builder-go-essai-tirer.log) (16:31:03Z), T1 à T4 tenus :
+- `essai-07d-tirer` a fini en `Succeeded` en 6 s, sur sc-build, sous runc. La **lecture anonyme** de `entrees/builders/go` est
+  mesurée pour la première fois.
+- Résultat `GO_ARCHIVE_ARTIFACT_INPUTS` exact.
+- Workspace : `./go/go1.26.11.linux-amd64.tar.gz` seul, sha256 `9849f4e0…`, 66 999 944 octets, mode 644.
+- Témoin à sha256 faux : `Failed`, avec le message de refus attendu ; le conteneur suivant n'a pas démarré et aucun résultat n'a
+  été écrit.
+
+[essai-construire](builder-go-essai-construire.log) (16:31:18Z), pod Kata root, image amorce, 0 écart :
+- C1 et C2 tenus.
+- C3 : chroot sans Go `aec1c7a9…`, 451 786 240 octets.
+- **C4 : chroot avec Go `6e91a3c7…`, 696 913 920 octets, égal au banc.**
+- C5 : `go version go1.26.11 linux/amd64`, `tar (GNU tar) 1.35`.
+- C6 : arbre retiré ; `/w` ne contient plus que `couche-chroot.tar`.
+- C7 : couche du chroot `afb00709…`, 696 924 160 octets.
+- C8 : pic de `/w` 1 330 Mo (deux relevés ponctuels du script, l'échantillonneur de la tâche n'était pas dans l'essai) ;
+  `memory.peak` 1 022 328 832, sous 6 Gio. Il est en dessous des « environ 1,5 G » annoncés : ce chiffre n'était pas un seuil.
+  Il ne compte que le conteneur d'essai, pas l'initContainer qui a copié le chroot.
+
+**Image prédite pour l'étape 5** (pipeline 07d, si mmdebstrap reproduit `aec1c7a9…` comme en S4a) :
+- couche racine `999a0ae4…` (287 874 560 octets, inchangée) ;
+- couche du chroot `afb00709…` (696 924 160 octets) ;
+- configuration `ff14a192…` ;
+- **manifeste `sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e`**.
+
+Non couvert : mmdebstrap, lecture seule des workspaces, bundles et provenance (étape 5). Aucun pod ne reste. Suite :
+signatures de `preparer-builder` et de `construire-builder` 07d, sur accord nommé, puis liste revue.

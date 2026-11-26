@@ -343,3 +343,9 @@ go.dev) ; [résultat](resultats/entree-go-predictions.md). Suite : étape 4.
 Écart à la carte : le tirage ne peut pas se faire dans `construire-builder` (sans réseau, témoins Zot, pas d'oras). Une
 tâche `preparer-builder` tire l'archive et la passe par le workspace `go` ; `construire-builder` revérifie le sha256 et ajoute Go
 comme le banc. Variante dans [builder/](builder/), gabarits de la 06 inchangés ; [prédictions](resultats/builder-go-predictions.md).
+
+## Additif (note de 2026-11-26T16:32:10Z) : essais de l'étape 4 tenus
+
+Sur accord du propriétaire. `preparer-builder` tire l'archive par lecture anonyme et refuse un sha256 faux. Dans un pod Kata
+root, `construire-builder` 07d ajoute Go au chroot de l'image en service et obtient **`6e91a3c7…`, comme le banc**. Manifeste
+prédit pour l'étape 5 : `627a3614…`. [Résultats](resultats/builder-go-predictions.md). Suite : signatures (accord nommé).

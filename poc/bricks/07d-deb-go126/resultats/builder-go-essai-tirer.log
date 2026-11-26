@@ -1,0 +1,31 @@
+# builder-go.sh essai-tirer, 2026-11-26T16:31:03Z, 893834ca
+OK   essai-07d-tirer : variables Tekton restantes : 0
+pod essai-07d-tirer créé à 16:31:04
+pod essai-07d-tirer : Succeeded à 16:31:10, sur sc-build, runtimeClassName «  »
+### tirer (code 0)
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+### liste (code 0)
+     résultat GO_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go","digest":"sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399"}
+     .
+     ./go
+     ./go/go1.26.11.linux-amd64.tar.gz
+     9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec  ./go/go1.26.11.linux-amd64.tar.gz
+     66999944 644 ./go/go1.26.11.linux-amd64.tar.gz
+pod essai-07d-tirer supprimé
+OK   pod d'essai de preparer-builder : Succeeded
+OK   résultat GO_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go","digest":"sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399"}
+OK   workspace : objets écrits : 2
+OK   workspace : archive et son sha256 : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec ./go/go1.26.11.linux-amd64.tar.gz
+OK   workspace : taille de l'archive : 66999944
+workspace : mode de l'archive 644
+OK   essai-07d-tirer-faux : variables Tekton restantes : 0
+pod essai-07d-tirer-faux créé à 16:31:10
+pod essai-07d-tirer-faux : Failed à 16:31:14, sur sc-build, runtimeClassName «  »
+### tirer (code 1)
+     archive différente du sha256 fixé par la pipeline
+### liste (code -)
+     Error from server (BadRequest): container "liste" in pod "essai-07d-tirer-faux" is waiting to start: PodInitializing
+pod essai-07d-tirer-faux supprimé
+OK   témoin négatif (sha256 faux) : pod en échec : Failed
+OK   témoin négatif : message de refus : 1
+OK   témoin négatif : aucun résultat écrit : 0

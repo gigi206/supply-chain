@@ -1,0 +1,37 @@
+# builder-go.sh essai-construire, 2026-11-26T16:31:18Z, 893834ca
+OK   script d'essai : variables Tekton restantes : 0
+OK   script d'essai : syntaxe bash : OK
+OK   script d'essai : marques et couche présentes : 6
+script d'essai : 38 lignes, sha256 4a1d4f11a1dc6f39f2d2739c4a8561bfe0417578319b6259d4ef3949dbdd12c0
+pod essai-07d-construire créé à 16:31:18 (image sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392 ; initContainer sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:749d746cc9e1a9cfa8c80feac8ff68eae96bd6752c73ae9e46b304c38ad0c590)
+pod prêt à 16:31:30 sur sc-build, runtimeClassName kata
+OK   initContainer chroot : code : 0
+Defaulted container "essai" out of: essai, chroot (init)
+Defaulted container "essai" out of: essai, chroot (init)
+Defaulted container "essai" out of: essai, chroot (init)
+Defaulted container "essai" out of: essai, chroot (init)
+OK   copie de go1.26.11.linux-amd64.tar.gz : 66999944 octets en 1 morceau(x), sha256 conforme
+Defaulted container "essai" out of: essai, chroot (init)
+Defaulted container "essai" out of: essai, chroot (init)
+Defaulted container "essai" out of: essai, chroot (init)
+Defaulted container "essai" out of: essai, chroot (init)
+OK   copie de essai.sh : 2537 octets en 1 morceau(x), sha256 conforme
+## script d'essai dans le pod (16:31:38)
+fin à 16:31:52, code 0
+pod essai-07d-construire supprimé
+     Defaulted container "essai" out of: essai, chroot (init)
+     (essai : lecture seule du workspace go non testée)
+     archive Go revérifiée : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+     chroot sans Go amont : sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086, 451786240 octets
+     chroot avec Go amont : sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8, 696913920 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+     tmpfs /w : 928 Mo (Go amont ajouté au chroot)
+     tmpfs /w : 1330 Mo (couche du chroot écrite)
+     couche du chroot : sha256 afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66, 696924160 octets ; chroot intérieur 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+     arbre Go retiré : oui ; contenu de /w : couche-chroot.tar
+     memory.peak du cgroup : 1022328832
+OK   chroot sans Go (= racine de sbuild de 749d746c) : aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+OK   chroot avec Go (= banc, racine-go.tar) : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 696913920
+OK   go version : go version go1.26.11 linux/amd64
+OK   arbre Go retiré avant la couche : oui
+prédiction pour l'étape 5 : couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets, inchangée) ; couche du chroot sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets) ; configuration sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac ; manifeste sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+écarts : 0
