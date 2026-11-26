@@ -1,0 +1,28 @@
+# deb-go.sh prealables, 2026-11-26T20:25:24Z, 2518c761, journal deb-go-prealables.log
+OK   P1 témoin : packaging de HEAD poussé depuis une copie, deux layouts : sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f
+OK   P2 variante sans modification hors commit : 0
+OK   P2 restes du correctif (.orig, .rej) : 0
+OK   P2 variante du dépôt égale à HEAD corrigée : égal
+OK   P2 lignes du verrou de la variante : 158
+OK   P2 paquets retirés du verrou de HEAD : golang-1.24-go golang-1.24-src golang-go golang-src
+OK   P2 paquets ajoutés au verrou : 0
+OK   P2 verrou égal à celui de la variante G du banc : égal
+OK   P2 packaging corrigé, deux layouts : sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db
+artefact : debian/changelog debian/control debian/copyright debian/rules debian/sample-app.lintian-overrides debian/source/format verrou-deb.txt
+OK   P3 rendu avec 749d746c égal au rendu du cache de s4d : égal
+OK   P3 différences avec le rendu de la 06 : < 749d746c > 627a3614
+entrees.tar de s4d (reprise du 23/11) : 227266560 octets, sha256 5d5230a0a3ef0f7c9ef2b4406125b337f8172968340467119bb55fc11f949220
+OK   P4 entrées de s4d : debian/ égal à poc/packaging/debian : égal
+OK   P4 entrées de s4d : verrou égal à celui de HEAD : égal
+OK   P4 entrées de s4d : paquets du pool : 162
+OK   P4 chemins Go du verrou : 4
+OK   P4 modes de debian/ (comme preparer-deb) : changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source 755,source/format 644
+OK   P4 paquets du pool : 158
+OK   P4 pool conforme au verrou (sha256 de chaque ligne) : 158 ok
+OK   P4 fermeture égale à celle de la variante G du banc : égal
+OK   P4 src égal à celui des entrées de s4d (et du banc) : égal
+entrées d'essai : 177367040 octets, sha256 077b88a861733b2926b24f10c0c9946dfd9332f5258488698254f6a125564e5b
+OK   P5 variables Tekton restantes : 0
+OK   P5 sbuild sur la racine de l'image : 1
+OK   P5 script égal à celui du témoin du banc (au libellé près) : égal
+script : b4dd3712e3c10a53fb3f04c6123feeca595201783cc0d1a06b49b8006c1c2f9b

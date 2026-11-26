@@ -44,3 +44,8 @@ Accord nommé : le pod d'essai (`essai`). `prealables` et `analyse` n'utilisent 
 **Risques**
 - A5 : si le binaire diffère, la cause est à lire (chemin de build, `web/dist`) avant toute signature ; l'essai ne s'arrête pas.
 - Le pod copie environ 180 Mo d'entrées par morceaux, comme le banc (`entrees-G.tar` : 177 367 040 octets ; 4 pods tenus le 26/11).
+
+## Additif du 2026-11-26T20:25:36Z : prealables
+
+P1 à P5 tenues (`deb-go-prealables.log`, 0 KO). Entrées d'essai : 177 367 040 octets, sha256 `077b88a8…` (même taille que
+`entrees-G.tar` du banc) ; script `b4dd3712…`. Suite : pod d'essai, sur accord nommé.
