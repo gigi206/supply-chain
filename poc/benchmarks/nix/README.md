@@ -37,3 +37,5 @@ Jalon B7 (26/11/2026) : Go 1.26.10 reconstruit depuis hex0, sans aucun binaire t
 Jalon B8 (26/11/2026) : cache signé poc-nix-cache-1 rempli depuis B7 ; Go récupéré en 2 s sans construction par un store qui ne fait confiance qu à notre clé : [resultats/b8.md](resultats/b8.md).
 
 Relevé B9 (26/11/2026, lecture) : S3 avec Object Lock et clé du cache dans OpenBao : [resultats/b9-etude-s3-worm.md](resultats/b9-etude-s3-worm.md).
+
+Contrat S3 indépendant de la cible (26/11/2026) : [resultats/b9-contrat-s3.md](resultats/b9-contrat-s3.md) ; brouillon de contrôle jamais exécuté : [b9-conformite-s3.sh](b9-conformite-s3.sh).
