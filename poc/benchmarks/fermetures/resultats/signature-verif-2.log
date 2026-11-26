@@ -1,0 +1,13 @@
+2026-11-26T22:34:02Z
+tache/prefetch-gomod.v3.signee.yaml : sha256 a90febef6895df00f24bab297b1b79e95ee03e49a2ff55681ae847d50162c45c ; hors signature f2164646a0fd11c754b651c05a977f5d8c8e835f7f14639377baa889194a7885
+  taches.pub : code 0 ; sortie : Task tache/prefetch-gomod.v3.signee.yaml passes verification  
+  témoin, clé publique jetable 1d031ba2da93e7b0 : code 1 ; sortie : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature 
+  copie altérée : 1 ligne(s) changée(s) (port de l'image du pas)
+  témoin, copie altérée, taches.pub : code 1 ; sortie : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature 
+tache/publier-fermeture.v2.signee.yaml : sha256 e3e6e070d2803255548bab7cec1b7509eeddee4c2f319b33662bee555ee7643a ; hors signature 3bf6697ec6b96d8b4f2dc52a6d67752a5098ab3e45a5b3b2042d098bc905d73a
+  taches.pub : code 0 ; sortie : Task tache/publier-fermeture.v2.signee.yaml passes verification  
+  témoin, clé publique jetable 1d031ba2da93e7b0 : code 1 ; sortie : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature 
+  copie altérée : 2 ligne(s) changée(s) (port de l'image du pas)
+  témoin, copie altérée, taches.pub : code 1 ; sortie : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature 
+CODE DE SORTIE 0
+2026-11-26T22:34:02Z

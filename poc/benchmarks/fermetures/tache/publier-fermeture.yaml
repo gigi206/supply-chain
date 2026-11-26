@@ -1,4 +1,5 @@
-# Fermetures sans Hermeto (branche claude/argo-l3, 26/11/2026) : variante À SEC de publier-fermeture, jamais appliquée ni signée.
+# Fermetures sans Hermeto (branche claude/argo-l3, 26/11/2026) : variante de publier-fermeture. Jouée par le second pod d'essai,
+# signée le 26/11 (tache/publier-fermeture.v2.signee.yaml, signature.sh), jamais poussée en bundle ni lancée par Tekton.
 # Décision du propriétaire du 26/11 (« A : couche ») : bom.json, le SBOM de fermer.py, devient une couche de la fermeture ; Chains
 # le signe avec elle (même digest, mêmes .sig et .att). Seules deux lignes du script changent : find ne l'écarte plus, et le
 # message le dit. Rejouée sans cluster par sbom_publie.py (Zot et clé jetables) ; tout le reste est le texte du service, ci-dessous.

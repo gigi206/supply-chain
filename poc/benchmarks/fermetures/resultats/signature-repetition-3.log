@@ -1,0 +1,110 @@
+2026-11-26T22:34:16Z
+# signature locale (repetition), 2026-11-26T22:34:16Z, a3d1c567, tkn 0.46.2
+clé de signature : jetable a ; publique 3d464e8aa23d4376 (DER) ; autre clé des négatifs : 9e118e036265b4de
+## 1. rendu (tache.py a_signer)
+     RENDU|prefetch-gomod|ffb9777004a5f50ef3d3c8c33e93640752c4fc46b8b5596b34ad619bdcf2080b
+     RENDU|publier-fermeture|ebe75319706350986d3c1b81f0d28afeb6dfc55462515f25d527313c0f8f8afb
+     CONFIGMAP|fermer-49f060449a|8 fichiers
+OK   rendu de prefetch-gomod égal à celui épinglé : ffb9777004a5f50ef3d3c8c33e93640752c4fc46b8b5596b34ad619bdcf2080b
+OK   rendu de publier-fermeture égal à celui épinglé : ebe75319706350986d3c1b81f0d28afeb6dfc55462515f25d527313c0f8f8afb
+OK   ConfigMap fermer-49f060449a dans builds : immuable, égale au rendu : nom égal|immuable True|données égales
+## 2. admission en dry-run serveur (rien n'est créé)
+OK   prefetch-gomod rendue admise (code de kubectl) : 0
+OK   publier-fermeture rendue admise (code de kubectl) : 0
+OK   témoin : nom de pas invalide refusé (code de kubectl non nul) : refusé
+     message : Error from server (BadRequest): error when creating "~/.cache/supply-chain-argo-l3/signature-repetition/invalide.yaml": admission webhook "validation.webhook.pipeline.tekton.dev" denied the request: validation f
+## 3. témoins de vérification (versions en service)
+OK   prefetch-gomod en service, clé publique des tâches : acceptée
+OK   prefetch-gomod en service, clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+## 4. signatures (tkn task sign), vérifications, négatifs
+OK   prefetch-gomod : tkn task sign : 0
+OK   prefetch-gomod signée : vérifiée par sa clé publique : acceptée
+OK   prefetch-gomod signée : refusée par l'autre clé : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   prefetch-gomod signée : égale au rendu, signature et champs vides exceptés : égale
+     retirés de la signée ['.metadata.annotations.tekton.dev/signature', '.metadata.annotations', '.spec.stepTemplate.resources', '.spec.steps[0].resources']|retirés du rendu []
+SANS_SIGNATURE|prefetch-gomod|f2164646a0fd11c754b651c05a977f5d8c8e835f7f14639377baa889194a7885
+OK   prefetch-gomod signée : une seule ligne de signature : 1
+OK   publier-fermeture : tkn task sign : 0
+OK   publier-fermeture signée : vérifiée par sa clé publique : acceptée
+OK   publier-fermeture signée : refusée par l'autre clé : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   publier-fermeture signée : égale au rendu, signature et champs vides exceptés : égale
+     retirés de la signée ['.metadata.annotations.tekton.dev/signature', '.metadata.annotations', '.spec.stepTemplate.resources', '.spec.steps[0].resources']|retirés du rendu []
+SANS_SIGNATURE|publier-fermeture|3bf6697ec6b96d8b4f2dc52a6d67752a5098ab3e45a5b3b2042d098bc905d73a
+OK   publier-fermeture signée : une seule ligne de signature : 1
+OK   négatif : prefetch-gomod, ConfigMap du code renommée : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   négatif : prefetch-gomod, empreinte du code changée : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   négatif : publier-fermeture, image du pas changée : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   négatif 1 : le fichier altéré diffère bien de la signée : différent
+OK   négatif 2 : le fichier altéré diffère bien de la signée : différent
+OK   négatif 3 : le fichier altéré diffère bien de la signée : différent
+OK   prefetch-gomod : empreinte hors signature égale à celle épinglée : f2164646a0fd11c754b651c05a977f5d8c8e835f7f14639377baa889194a7885
+OK   publier-fermeture : empreinte hors signature égale à celle épinglée : 3bf6697ec6b96d8b4f2dc52a6d67752a5098ab3e45a5b3b2042d098bc905d73a
+OK   prefetch-gomod : empreinte hors signature égale sous la clé b : f2164646a0fd11c754b651c05a977f5d8c8e835f7f14639377baa889194a7885
+OK   prefetch-gomod : lignes de signature différentes sous les clés a et b : différentes
+OK   publier-fermeture : empreinte hors signature égale sous la clé b : 3bf6697ec6b96d8b4f2dc52a6d67752a5098ab3e45a5b3b2042d098bc905d73a
+OK   publier-fermeture : lignes de signature différentes sous les clés a et b : différentes
+OK   prefetch-gomod signée admise (code de kubectl) : 0
+OK   publier-fermeture signée admise (code de kubectl) : 0
+## 5. signé = joué par les pods d'essai (script placé, image, ConfigMap)
+     SCRIPT|prefetch-gomod|brut 5f0d52b95849e6b1e764b7e2d7b026d6dcf66d9a582cd05884afe066ed6df235|placé 7d13a8f40fc28469c81137dcd177a135851bfc55dc2dcea9406facd27b4e0f27|image sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc|configmaps ca-poc,fermer-49f060449a
+     SCRIPT|publier-fermeture|brut 2e5e874af5898f39eee6481f17577c2077e5aebe9429cc6d0a9275729d722c73|placé 71c1946af975ac04d6c5d1951600c87e55080b0275181287df1e8938a02b7785|image sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0|configmaps ca-poc
+OK   prefetch-gomod : script brut (tache-rendre-3) : 5f0d52b95849e6b1
+OK   prefetch-gomod : script placé = script-0 de pod-essai-1 : 7d13a8f40fc28469c81137dcd177a135851bfc55dc2dcea9406facd27b4e0f27
+OK   prefetch-gomod : image : sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   prefetch-gomod : ConfigMaps montées : ca-poc,fermer-49f060449a
+OK   publier-fermeture : script placé = script-0 de pod-essai-publier-1 : 71c1946af975ac04d6c5d1951600c87e55080b0275181287df1e8938a02b7785
+OK   publier-fermeture : image : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+## 6. écarts face aux versions en service (normalisées)
+     ECARTS|prefetch-gomod|6
+       .spec.stepTemplate.volumeMounts (longueur) : 2 -> 3
+       .spec.steps[0].env[2].name : "HERMETO_GOMOD__PROXY_URL" -> "FERMER_GIT"
+       .spec.steps[0].env[2].value : "https://proxy.golang.org" -> "/nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2/bin/git"
+       .spec.steps[0].name : "prefetch" -> "fermer"
+       .spec.steps[0].script : 5 ligne(s) ôtée(s), 12 ajoutée(s)
+         - git clone --quiet --no-checkout "$DEPOT" /tmp/depot
+         - git -C /tmp/depot checkout --quiet --detach "$COMMIT"
+         - [ "$(git -C /tmp/depot rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demandé" >&2; exit 1; }
+         - echo "$(hermeto --version | head -1) ; $(go version) ; $(git --version) ; commit $COMMIT"
+         - hermeto fetch-deps --source /tmp/depot --output "$f" '{"type": "gomod"}'
+         + e=$(cd /etc/fermer && cat fermer.py verrous/au_dela.py verrous/autres.py verrous/commun.py verrous/__init__.py verrous/javascript.py verrous
+         + [ "$e" = 2c396824aaefa8625bf6de92a64e93f78b913d440045d19b7c1099bcc3e33147 ] || { echo "code de fermer.py différent : $e" >&2; exit 1; }
+         + py=/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12/bin/python3
+         + n=${DEPOT##*/}
+         + n=${n%.git}
+         + case $n in ""|.*|*[!A-Za-z0-9._-]*) echo "nom de dépôt invalide : $n" >&2; exit 1 ;; esac
+         + s=/tmp/src/$n
+         + git clone --quiet --no-checkout "$DEPOT" "$s"
+         + git -C "$s" checkout --quiet --detach "$COMMIT"
+         + [ "$(git -C "$s" rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demandé" >&2; exit 1; }
+         + echo "fermer.py $(echo "$e" | cut -c1-16) ; $($py --version) ; $(git --version) ; commit $COMMIT"
+         + $py -E -s -B /etc/fermer/fermer.py "$s" "$f" '[{"type": "gomod", "path": "."}]'
+       .spec.volumes (longueur) : 2 -> 3
+     ECARTS|publier-fermeture|1
+       .spec.steps[0].script : 2 ligne(s) ôtée(s), 2 ajoutée(s)
+         - for p in $(find . -type f ! -name bom.json | sed 's#^\./##' | LC_ALL=C sort); do
+         - echo "publiée : $DEPOT@$d ($# couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : $(sha256sum < bom.json | cut -c1-64)"
+         + for p in $(find . -type f | sed 's#^\./##' | LC_ALL=C sort); do
+         + echo "publiée : $DEPOT@$d ($# couches, relue en lecture anonyme) ; SBOM en couche : $(sha256sum < bom.json | cut -c1-64)"
+## 7. bundles dans un Zot jetable (127.0.0.1:5077, compat docker2s2 comme stockage/zot.json)
+OK   témoin : bundle de 08-trust-plane/politique/taches/prefetch-gomod.signee.yaml = liste revue : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   témoin : bundle de 06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml = liste revue : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   témoin : bundle de 08-trust-plane/politique/taches/publier-fermeture.signee.yaml = liste revue : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   prefetch-gomod : digest du bundle bien formé : 1
+OK   prefetch-gomod : deux poussées, même digest : sha256:756102cce64510ea090db8c09e2cd58265d39af4222e6abe3a513fa61e1eafac
+BUNDLE|prefetch-gomod|sha256:756102cce64510ea090db8c09e2cd58265d39af4222e6abe3a513fa61e1eafac
+OK   publier-fermeture : digest du bundle bien formé : 1
+OK   publier-fermeture : deux poussées, même digest : sha256:8600a920200cb8cfd98fc69509446c6eb391e1db45f07bb9843b3afa228fd003
+BUNDLE|publier-fermeture|sha256:8600a920200cb8cfd98fc69509446c6eb391e1db45f07bb9843b3afa228fd003
+## 8. signatures versionnées (dans le dossier de travail, effacé)
+OK   versions écrites, égales aux signées : oui
+     tache/prefetch-gomod.v3.signee.yaml : sha256 c57304133b4ff09f1d776bc7ee71b5537fe6131e0149a538fe6760a8eb6f94f3
+     tache/publier-fermeture.v2.signee.yaml : sha256 59e11e0fd1248d2d3cf26b4082544e1dfb8b52eacea52664ac464e1ecd75bfcb
+## bilan : 46 cas, 0 écart(s)
+CODE DE SORTIE 0
+2026-11-26T22:34:19Z

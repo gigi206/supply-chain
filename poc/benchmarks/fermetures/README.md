@@ -1563,7 +1563,7 @@ Accord du propriétaire : « J'autorise (Recommandé) ». La question nommait :
 - les deux fichiers écrits, et ce qui reste hors du lot (Zot, cluster, `taches.yml`, pipeline) ;
 - les deux changements acceptés face à la v1 : le pas renommé et la variable du proxy retirée ;
 - l'irrévocabilité de la signature, sauf changement de clé ;
-- l'activité de la 07d, relue à 22:29:24 UTC : aucun PipelineRun depuis 21:40, aucun TaskRun en cours, ConfigMap `porte` inchangée depuis 21:51:07.
+- l'activité de la 07d. Les relevés 2 (22:28:28) et 3 (22:30:06), qui encadrent la question, montrent les mêmes faits : les quatre PipelineRuns `s6-07d-*` et aucun autre depuis 20:00, aucun TaskRun en cours, ConfigMap `porte` modifiée pour la dernière fois à 21:51:07.
 
 Le passage tourne sur le script de `19930757`, de 22:30:03 à 22:30:06 UTC ([signature-signer-1](resultats/signature-signer-1.log)). Il est suivi de [signature-releve-3](resultats/signature-releve-3.log) (22:30:06) et de [signature-verif-1](resultats/signature-verif-1.log) (22:30:23). Verdicts rendus le 26/11 à 22:31:13 UTC.
 
@@ -1580,9 +1580,14 @@ Le passage tourne sur le script de `19930757`, de 22:30:03 à 22:30:06 UTC ([sig
 | **SG9** | **Tenue.** 6 écarts pour `prefetch-gomod` face à la v1, 1 pour `publier-fermeture` (ses 2 lignes), comme prévu |
 | **SG10** | **Tenue.** Les trois témoins redonnent `5e7e5662`, `170bef53` et `7fa92ad3`. Deux poussées, même digest : `prefetch-gomod` `sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550`, `publier-fermeture` `sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e`. Comme prévu, ce ne sont pas ceux des répétitions |
 | **SG11** | **Tenue.** Versions écrites sous `tache/` et égales aux signées. 42 cas, 0 écart, code de sortie 0 |
-| **SG12** | **Tenue.** Dossier de travail effacé. `signature-releve-3` ne diffère du relevé 2 que par les heures, la tête du dépôt (`19930757`) et la dernière ligne, où les deux versions sont « PRÉSENTE ». `git status` ne montre que les deux versions et les journaux |
+| **SG12** | **Tenue.** `signature-releve-3` ne diffère du relevé 2 que par les heures, la tête du dépôt (`19930757`) et la dernière ligne, où les deux versions sont « PRÉSENTE ». [signature-apres-1](resultats/signature-apres-1.log) (22:34:02, ajouté par l'erratum) : aucun dossier de travail de `signature.sh` ; le commit des verdicts `a3d1c567` ne contient que le README, les deux versions et trois journaux |
 
-**Vérification indépendante** ([signature-verif-1](resultats/signature-verif-1.log)). Les fichiers versionnés eux-mêmes, relus hors du script, sont acceptés par `tkn task verify` et `taches.pub` (code 0), avec les noms et les empreintes hors signature prévus :
+**Vérification indépendante** ([signature-verif-2](resultats/signature-verif-2.log), refaite par l'erratum ; signature-verif-1 ne pouvait pas échouer). Les fichiers versionnés, relus hors du script :
+- sont acceptés par `tkn task verify` et `taches.pub` : code 0, « passes verification » ;
+- ont les empreintes hors signature prévues ;
+- échouent aux deux témoins, avec le code 1 et « invalid signature » : une clé publique jetable, et une copie dont le port du registre est changé (1 ligne pour `prefetch-gomod`, 2 pour `publier-fermeture`).
+
+Les fichiers :
 - [`tache/prefetch-gomod.v3.signee.yaml`](tache/prefetch-gomod.v3.signee.yaml), sha256 `a90febef…` ;
 - [`tache/publier-fermeture.v2.signee.yaml`](tache/publier-fermeture.v2.signee.yaml), sha256 `e3e6e070…`.
 
@@ -1591,16 +1596,23 @@ Le passage tourne sur le script de `19930757`, de 22:30:03 à 22:30:06 UTC ([sig
 Faisable n'est pas adopté. Rien ne tourne : aucune TaskRun, aucun bundle dans le vrai Zot, et ni la liste revue ni la porte ne connaissent ces versions. La promesse de la forme A, « Chains signe le SBOM avec la fermeture », reste à mesurer.
 
 **Réserves.**
-- **`tkn task verify` est expérimental.** `tkn` l'annonce lui-même dans signature-verif-1. La vérification par Tekton dans le cluster, à la résolution du bundle, n'est pas exercée ; elle le sera au premier PipelineRun.
+- **`tkn task verify` est expérimental.** `tkn` l'annonce lui-même à chaque appel (signature-verif-1). La vérification par Tekton dans le cluster, à la résolution du bundle, n'est pas exercée ; elle le sera au premier PipelineRun.
 - **Les digests de bundle sont ceux d'un Zot jetable.** Les trois témoins justifient la méthode, mais la poussée dans le vrai Zot reste à mesurer. Ce sera la prédiction de ce lot.
 - **La signature ne se retire pas.** Si un défaut apparaissait plus tard, il faudrait une nouvelle signature, et celle-ci resterait valide pour Tekton.
 
 **Écrit** : les deux versions et trois journaux (passage, relevé d'après, vérification), sur cette branche, sans rien pousser. Rien dans Zot ni dans le cluster.
 
-**Suite, sans décision.** Chaque étape demande son accord :
+**Suite, sans décision ni ordre fixé.** Chaque étape demande son accord :
 - **les deux bundles dans le vrai Zot**, compte `poc-ecriture`, sous un tag neuf (jamais `f2` ni `s4b`). C'est une écriture définitive, et la prédiction porte sur `cdcd0efb` et `da8ba68a` ;
 - **la pipeline `prefetch-sample-app`**, rendue avec ces deux références, signée, puis son bundle. Il faut d'abord choisir le dépôt de la fermeture, `builds/fermetures/sample-app` ou `essai` ;
 - **un PipelineRun d'essai.** C'est la première mesure de la forme A avec Chains, et la vérification par Tekton dans le cluster ;
-- **la liste revue**, dans la branche principale, avec la porte (07d) ;
+- **la liste revue**, dans la branche principale, avec la porte (07d). Sa place dans cet ordre est à choisir : les briques la mettent avant la pipeline. `prefetch.sh` s'arrête si le digest d'une tâche n'est pas listé, et la M1b ne signe ses pipelines qu'une fois les deux tâches listées ;
 - **le nettoyage du PVC.** La ConfigMap `fermer-49f060449a` doit rester, puisque la tâche signée la monte ;
 - le constat sur `zot-fermetures`, et les fichiers du service qui écartent `bom.json`.
+
+**Erratum (22:35:07).** Après une relecture du conseiller. Les verdicts SG1 à SG12 ne changent pas :
+- **Vérification indépendante.** signature-verif-1 lisait le code de `head` et non celui de `tkn`, et ne citait que l'avertissement « experimental ». Elle ne pouvait donc pas échouer. [signature-verif-2](resultats/signature-verif-2.log) prend le code de `tkn` lui-même et ajoute deux témoins qui échouent, pour chaque fichier. Le paragraphe ci-dessus cite désormais celle-ci.
+- **SG12.** L'absence du dossier de travail et l'état du dépôt n'avaient été lus qu'au terminal. Ils sont maintenant journalisés dans [signature-apres-1](resultats/signature-apres-1.log).
+- **07d.** La relecture de 22:29:24 était une commande hors journal. Ce sont les relevés 2 et 3 qui sont cités.
+- **En-têtes des gabarits.** `tache/fermer-gomod.yaml` et `tache/publier-fermeture.yaml` disaient « jamais appliqué », et « ni signée » pour la variante. Ils disent maintenant ce qui a été joué et signé. Les commentaires n'entrent pas dans le rendu : [signature-repetition-3](resultats/signature-repetition-3.log) (22:34:16) retrouve les rendus `ffb97770…` et `ebe75319…` et les deux empreintes hors signature, avec 46 cas et 0 écart.
+- **Suite.** L'ordre écrit n'est pas un plan ; la place de la liste revue est un choix du propriétaire, comme le dépôt de la fermeture.

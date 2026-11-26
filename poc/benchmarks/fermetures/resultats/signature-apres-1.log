@@ -1,0 +1,15 @@
+2026-11-26T22:34:02Z
+dossiers de travail de signature.sh sous ~/.cache/supply-chain-argo-l3 : 0
+dossiers verif-versions restants : 0
+commit a3d1c567 : a3d1c567 2026-11-26T23:31:13+01:00
+  M	poc/benchmarks/fermetures/README.md
+  A	poc/benchmarks/fermetures/resultats/signature-releve-3.log
+  A	poc/benchmarks/fermetures/resultats/signature-signer-1.log
+  A	poc/benchmarks/fermetures/resultats/signature-verif-1.log
+  A	poc/benchmarks/fermetures/tache/prefetch-gomod.v3.signee.yaml
+  A	poc/benchmarks/fermetures/tache/publier-fermeture.v2.signee.yaml
+fichiers du dépôt modifiés ou nouveaux hors commit : 2
+  ?? poc/benchmarks/fermetures/resultats/signature-apres-1.log
+  ?? poc/benchmarks/fermetures/resultats/signature-verif-2.log
+CODE DE SORTIE 0
+2026-11-26T22:34:02Z
