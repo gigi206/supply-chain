@@ -46,6 +46,11 @@ def mien(t):
     return norme(Y.lire(t))
 
 
+# Cas fixes, hors du flux aléatoire (qui reste le même) : marqueurs de document en colonne 0, que alterer ne produit presque jamais.
+FIXES = ["--- :\n", "--- {a: b}\n", "--- a: b\n", "---\t:\n", "... :\n", "... {a: b}\n", "--- :\r\n", "a: 1\n--- :\n", "a: 1\n... x: y\n",
+         "a: |\n  x\n--- : y\n", "---\na: 1\n", "--- \r\na: 1\n", "---: x\n", "...: x\n", "a:\n  --- : x\n"]
+
+
 def alterer(t, rnd):
     l = t.split("\n")
     i = rnd.randrange(len(l))
@@ -120,5 +125,21 @@ if __name__ == "__main__":
                 if alt_ko <= 12:
                     diff = [(x, y) for x, y in zip(t.split("\n"), u.split("\n")) if x != y][:1]
                     print("KO altéré", f.relative_to(base), diff, str(b)[:120].replace("\n", " ") if not isinstance(b, (dict, list)) else "valeur différente")
-    print(f"BILAN|{len(fichiers)} fichiers : {ok} égaux, {ko} KO, {refus} refusés ; {alt} altérations : {alt_ok} acceptées à l'identique, {alt_ko} acceptées à tort")
-    sys.exit(bool(ko or alt_ko))
+    fix_ok = fix_ko = 0
+    for u in FIXES:
+        try:
+            a = mien(u)
+        except Y.Illisible:
+            continue
+        try:
+            b = temoin(u)
+        except yaml.YAMLError as e:
+            b = e
+        if a == b:
+            fix_ok += 1
+        else:
+            fix_ko += 1
+            print("KO fixe", repr(u), str(b)[:120].replace("\n", " ") if not isinstance(b, (dict, list)) else "valeur différente")
+    print(f"BILAN|{len(fichiers)} fichiers : {ok} égaux, {ko} KO, {refus} refusés ; {alt} altérations : {alt_ok} acceptées à l'identique, {alt_ko} acceptées à tort"
+          f" ; {len(FIXES)} cas fixes : {fix_ok} acceptés à l'identique, {fix_ko} acceptés à tort")
+    sys.exit(bool(ko or alt_ko or fix_ko))

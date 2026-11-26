@@ -514,7 +514,7 @@ class Git(Base):
             return vrai(cmd, **k)
         f = F.Fermeture(self.d / "s", {}, False)
         with mock.patch.object(F.subprocess, "run", faux):
-            faits = f.lancer([e])
+            faits = f.lancer(e if isinstance(e, list) else [e])
         return f, faits, appels
 
     def test_rapatriement_et_reprise(self):
@@ -561,6 +561,25 @@ class Git(Base):
         p.write_bytes(p.read_bytes() + b"\0" * 512)
         with self.assertRaisesRegex(X.Refus, "sha256"):
             F.deballer(s, self.d / "dep2")
+
+    def test_deballer_deux_commits(self):
+        """Deux commits d'un même dépôt : chacun a sa référence (npm le cherche par ls-remote), et fsck ne dit rien."""
+        premier = g(self.w, "rev-parse", "HEAD~1").decode().strip()
+        es = [X.entree("cargo", n, "1.0", "git", commit=c, depot="https://github.com/a/b") for n, c in (("b", self.commit), ("c", premier))]
+        f, _, _ = self.rapatrier(es)
+        self.assertEqual((f.refus, len(f.fichiers)), ([], 2))
+        s = self.d / "s"
+        (s / "fermeture.json").write_text(json.dumps({"fichiers": f.fichiers}))
+        cfg = F.deballer(s, self.d / "dep")
+        env = {**git_env(self.d), "GIT_CONFIG_GLOBAL": str(cfg)}
+        env.pop("GIT_ALLOW_PROTOCOL")
+        p = subprocess.run(["/usr/bin/git", "ls-remote", "https://github.com/a/b"], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        vus = dict(reversed(l.split("\t")) for l in p.stdout.splitlines())
+        for c in (self.commit, premier):
+            self.assertEqual(vus.get(f"refs/commits/{c}"), c)
+        p = subprocess.run(["/usr/bin/git", "-C", str(self.d / "dep/a-b.git"), "fsck", "--full", "--strict"], env=git_env(self.d), capture_output=True, text=True)
+        self.assertEqual((p.returncode, p.stdout + p.stderr), (0, ""))
 
 
 class References(Base):

@@ -376,6 +376,16 @@ class Cas(unittest.TestCase):
         self.assertEqual(c, {})
         self.assertIn("pas de registre", refus[0]["raison"])
 
+    def test_marqueurs_de_document(self):
+        """« --- » ou « ... » en colonne 0, suivi d'un blanc ou de la fin : marqueur de document, refusé (sauf « --- » nu en ligne 1)."""
+        for t in ("--- :\n", "--- {a: b}\n", "--- a: b\n", "---\t:\n", "... :\n", "... {a: b}\n", "--- :\r\n", "a: 1\n--- :\n", "a: 1\n... x: y\n",
+                  "a: |\n  x\n--- : y\n"):
+            with self.assertRaisesRegex(yaml_strict.Illisible, "marqueur de document", msg=repr(t)):
+                yaml_strict.lire(t)
+        for t, v in (("---\na: 1\n", {"a": "1"}), ("--- \r\na: 1\n", {"a": "1"}), ("---: x\n", {"---": "x"}), ("...: x\n", {"...": "x"}),
+                     ("a:\n  --- : x\n", {"a": {"---": "x"}})):
+            self.assertEqual(yaml_strict.lire(t), v, repr(t))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

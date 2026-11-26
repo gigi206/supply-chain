@@ -1,7 +1,8 @@
 """Lecteur YAML strict, réduit à ce qu'écrivent yarn, pnpm et les listes de fichiers : tout le reste est refusé.
 
 Lus : dictionnaires et listes en bloc, {a: b} et [a, b] sur une ligne, chaînes nues ou entre guillemets, blocs | et |-, commentaires.
-Refusés : tabulations, blocs > et |+, ancres, alias, étiquettes, clés en double, fusion <<, plusieurs documents, indentation incohérente.
+Refusés : tabulations, blocs > et |+, ancres, alias, étiquettes, clés en double, fusion <<, plusieurs documents, indentation incohérente,
+marqueurs de document (« --- » ou « ... » en colonne 0 suivi d'un blanc ou de la fin, sauf « --- » nu en ligne 1).
 Toute valeur est une chaîne, sauf {} [] et le vide (None) : aucun type n'est deviné (une version 1.10 reste « 1.10 »).
 """
 import json
@@ -179,6 +180,9 @@ def lire(texte):
         lignes.append((n, len(t) - len(t.lstrip(" ")), t.strip(), s))
     if lignes and lignes[0][3].rstrip() == "---":
         lignes[0] = (1, 0, "", "")
+    for n, _, _, s in lignes:
+        if re.match(r"(?:---|\.\.\.)(?:\s|$)", s):
+            raise Illisible(f"ligne {n} : marqueur de document")
     pos = 0
 
     def sauter():

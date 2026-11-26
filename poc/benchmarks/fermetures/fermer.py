@@ -411,7 +411,8 @@ CONFIG_SERVI = CONFIG_DEPOT + "[gc]\n\tauto = 0\n[uploadpack]\n\tallowAnySHA1InW
 
 def deballer(sortie, dest):
     """À la construction : un dépôt nu par adresse depuis les .git.tar de la fermeture (sha256 et objets recontrôlés), plusieurs commits
-    d'un même dépôt réunis, références de fermeture.json posées ; puis le réglage git (insteadOf, file seulement). Renvoie le réglage."""
+    d'un même dépôt réunis, références de fermeture.json posées, plus refs/commits/<sha> pour chaque commit livré (npm le cherche par
+    ls-remote ; ce nom n'entre dans aucune règle de nom court de git) ; puis le réglage git (insteadOf, file seulement). Renvoie le réglage."""
     sortie, dest = pathlib.Path(sortie), pathlib.Path(dest)
     f = json.loads((sortie / "fermeture.json").read_text())
     depots = {}
@@ -435,6 +436,9 @@ def deballer(sortie, dest):
         (g / "HEAD").write_text(commits[0] + "\n")
         (g / "shallow").write_text("".join(c + "\n" for c in sorted(set(commits))))
         (g / "config").write_text(CONFIG_SERVI)
+        (g / "refs/commits").mkdir(parents=True, exist_ok=True)
+        for c in sorted(set(commits)):
+            (g / "refs/commits" / c).write_text(c + "\n")
         for nom, c in sorted((f.get("references") or {}).get(u, {}).items()):
             for d in ("refs/heads", "refs/tags"):
                 (g / d / nom).parent.mkdir(parents=True, exist_ok=True)
