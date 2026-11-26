@@ -17,7 +17,12 @@
 #   bundle_pipeline  ÉCRITURE dans le vrai Zot, ACCORD NOMMÉ : tekton/pipelines/sample-app-deb:07d, deux poussées, digest prédit
 #   preparer    hôte seul, lecture anonyme de Zot : sections de preparer-deb (inchangée) jouées sur le packaging b11c99a9, la fermeture
 #               à 158 et la fermeture applicative tirés par digest ; arbre comparé aux entrées du pod d'essai (deb-go.sh)
-# Le PipelineRun, la comparaison et la provenance seront ajoutés avant leur accord. La liste revue (08) reçoit la référence de
+#   admission   cluster, dry-run serveur (rien créé) du premier PipelineRun ; bundles publiés relus ; déclencheurs inchangés
+#   pipeline    cluster et Zot, ACCORD NOMMÉ : deux PipelineRuns l'un après l'autre (s6-07d-deb-1, -2 ; podTemplate de s4d.sh, Kata
+#               pour construire) ; artefact égal au digest attendu de l'essai, deux fois ; Chains
+#   comparaison lecture dans Zot, puis hôte : deb des deux artefacts égal à celui de l'essai ; Installed-Build-Depends = verrou de la variante
+#   provenance  lecture dans Zot : provenance du premier PipelineRun vérifiée (clé de Chains), source, entrées, image, tâches, Kata ;
+#               clé des tâches refusée La liste revue (08) reçoit la référence de
 # construire-deb 07d à la main, après signer_tache et avant bundle_pipeline (commit relu par le propriétaire).
 # Prédictions : resultats/construction-go-predictions.md, commitées avant tout lancement.
 # Usage (racine du dépôt) : [ACCORD='…'] DISTRO=rke2 mise exec -- bash poc/bricks/07d-deb-go126/construction-go.sh <étape>   (journal : resultats/construction-go-<étape>.log)
@@ -46,11 +51,23 @@ PKGGO=$REG/entrees/sample-app/packaging-deb@sha256:b11c99a972a873eace24d8090ad50
 IMAGE=$REG/builds/sample-app-deb
 PIPE06=sha256:ed471138e467430295079b4cbbafbc9213626d0c4804f34c6e329763122ccda6   # TriggerTemplate declencheurs/sample-app-deb
 FACTICE=sha256:$(printf '0%.0s' {1..64})
+# Publiés par la 07d (constantes, pas lectures du cache : date_conf de la 20 ne voit que git)
+FERMGO=$REG/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7   # fermeture-go-pipeline.log
+CDGO=$REG/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb          # construction-go-bundle_tache.log
+PIPEGO=$REG/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b    # construction-go-bundle_pipeline.log
+BUILDER=$REG/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e   # étape 5
+DIGEST_ATTENDU=sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97   # manifeste du pod d'essai (deb-go-analyse.log)
+DEB_ATTENDU=7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048            # deb du pod d'essai
+COMMIT=6391fd437f26696847041be3226bbbf633f55a2f   # s4d.sh : main de workspace/sample-app (arbre 30e808ff = poc/sample-app)
+DEPOT_GIT=https://sc-stockage.poc.test:3000/workspace/sample-app.git
+PRS="s6-07d-deb-1 s6-07d-deb-2"
+ECARTS=0
 CLE=$S/taches.key   # jamais lue ni affichée : passée à tkn
 PUB=$P/taches.pub
 ZJ=127.0.0.1:5080
 
 attendu() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "KO   $1 : $2 (attendu : $3)" >&2; exit 1; }; }
+mesure() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "ÉCART $1 : $2 (attendu : $3)"; ECARTS=$((ECARTS + 1)); }; }
 sha() { sha256sum < "$1" | cut -c1-64; }
 remplacer() { # source destination clé=valeur… : comme s4d.sh
   python3 -I - "$@" <<'FIN'
@@ -270,11 +287,124 @@ etape_preparer() { # hôte seul, lecture anonyme de Zot : sections de preparer-d
   find ~/.cache/supply-chain-poc/07d/construction-go/preparer -delete
 }
 
+pr_json() { # nom : PipelineRun de s4d.sh (podTemplate du gabarit sample-app, Kata pour la seule tâche construire), bundle 07d
+  jq -n --arg n "$1" --arg b "$PIPEGO" --arg c "$COMMIT" --arg u "$DEPOT_GIT" '
+    {nodeSelector: {zone: "build"}, tolerations: [{key: "zone", operator: "Equal", value: "build", effect: "NoSchedule"}],
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}}} as $z
+    | {apiVersion: "tekton.dev/v1", kind: "PipelineRun", metadata: {name: $n, namespace: "builds"},
+      spec: {pipelineRef: {resolver: "bundles", params: [{name: "bundle", value: $b}, {name: "name", value: "sample-app-deb"}, {name: "kind", value: "pipeline"}]},
+        params: [{name: "commit", value: $c}, {name: "depot", value: $u}],
+        workspaces: [{name: "sortie", volumeClaimTemplate: {spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: "1Gi"}}}}}],
+        taskRunTemplate: {serviceAccountName: "build", podTemplate: $z},
+        taskRunSpecs: [{pipelineTaskName: "construire", podTemplate: ($z + {runtimeClassName: "kata"})}]}}' > "$T/pr-$1.json"
+}
+fin_pr() { # nom : attend la fin (3600 s) ; « statut|raison|message »
+  local st=""
+  for _ in $(seq 1800); do
+    st=$(kubectl get pipelinerun -n builds "$1" -o jsonpath='{.status.conditions[?(@.type=="Succeeded")].status}' < /dev/null)
+    [ -n "$st" ] && [ "$st" != Unknown ] && break; sleep 2
+  done
+  kubectl get pipelinerun -n builds "$1" -o json < /dev/null | jq -r '.status.conditions[] | select(.type == "Succeeded") | "\(.status)|\(.reason)|\(.message | gsub("\n"; " ") | .[0:300])"'
+}
+
+etape_admission() { # dry-run serveur du premier PipelineRun (rien créé), bundles publiés relus, déclencheurs inchangés
+  attendu "A1 fermeture publiée = constante" "$(fermeture)" "$FERMGO"
+  attendu "A1 bundles publiés : construire-deb, pipeline" "$(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/tekton/tasks/construire-deb:07d") $(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/tekton/pipelines/sample-app-deb:07d")" "${CDGO#*@} ${PIPEGO#*@}"
+  listee "$CDGO" && echo "OK   A1 construire-deb 07d dans la liste revue" || { echo "KO   construire-deb 07d absente de la liste revue" >&2; exit 1; }
+  attendu "A2 TriggerTemplate des déclencheurs (inchangé)" "$(kubectl get triggertemplate -n declencheurs sample-app-deb -o json < /dev/null | jq -r '[.. | objects | select(.name? == "bundle") | .value] | .[0]' | cut -d@ -f2)" "$PIPE06"
+  for pr in $PRS; do attendu "A3 $pr absent" "$(kubectl get pipelinerun -n builds "$pr" -o name --ignore-not-found < /dev/null)" ""; done
+  pr_json s6-07d-deb-1
+  attendu "A4 dry-run serveur du PipelineRun" "$(kubectl create --dry-run=server -f "$T/pr-s6-07d-deb-1.json" -o name < /dev/null)" "pipelinerun.tekton.dev/s6-07d-deb-1"
+  attendu "A4 s6-07d-deb-1 absent après" "$(kubectl get pipelinerun -n builds s6-07d-deb-1 -o name --ignore-not-found < /dev/null)" ""
+}
+
+etape_pipeline() {
+  local i=0 pr r t p d k
+  [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
+  echo "accord du propriétaire, recopié : « $ACCORD »"
+  for pr in $PRS; do
+    i=$((i + 1))
+    attendu "$pr absent avant" "$(kubectl get pipelinerun -n builds "$pr" -o name --ignore-not-found < /dev/null)" ""
+    pr_json "$pr"
+    kubectl create -f "$T/pr-$pr.json" < /dev/null > /dev/null
+    echo "## $pr créé à $(date -u +%H:%M:%S) ($PIPEGO)"
+    r=$(fin_pr "$pr")
+    echo "fin à $(date -u +%H:%M:%S) : $(cut -d'|' -f1,2 <<< "$r")"
+    for t in $(kubectl get taskrun -n builds -l "tekton.dev/pipelineRun=$pr" -o jsonpath='{.items[*].metadata.name}' < /dev/null); do
+      p=$(kubectl get taskrun -n builds "$t" -o jsonpath='{.status.podName}' < /dev/null)
+      kubectl logs -n builds "$p" --all-containers < /dev/null 2>&1 | grep -viE 'jeton|token' > "$T/$t.log" || true
+      k=$(kubectl get pod -n builds "$p" -o jsonpath='{.metadata.labels.tekton\.dev/task}' < /dev/null)
+      echo "### TaskRun $t ($(kubectl get taskrun -n builds "$t" -o jsonpath='{.status.conditions[0].reason}' < /dev/null)), pod $p, tâche $k"
+      grep -vE '^\s*$' "$T/$t.log" | grep -v -e '^Installed-Build-Depends:' -e '^ [a-z0-9]' | grep -vE '^(Package|Source|Binary|Architecture|Version|Checksums|Build-|Environment|Format|  )' | tail -n 14 | cut -c1-220 | sed 's/^/     /'
+      [ "$k" != construire-deb ] || cp "$T/$t.log" "$R/construction-go-pipeline$SUF-$i-construire.log"
+      case $k in
+        construire-deb) mesure "E1 $t : runtimeClassName" "$(kubectl get pod -n builds "$p" -o jsonpath='{.spec.runtimeClassName}' < /dev/null)" kata ;;
+        *) mesure "E1 $t : runtimeClassName" "$(kubectl get pod -n builds "$p" -o jsonpath='{.spec.runtimeClassName}' < /dev/null)" "" ;;
+      esac
+      mesure "E1 $t : nœud" "$(kubectl get pod -n builds "$p" -o jsonpath='{.spec.nodeName}' < /dev/null)" sc-build
+    done
+    mesure "E2 $pr réussi" "$(cut -d'|' -f1,2 <<< "$r")" "True|Succeeded"
+    d=$(kubectl get pipelinerun -n builds "$pr" -o json < /dev/null | jq -r '.status.results[]? | select(.name == "IMAGE_DIGEST") | .value')
+    echo "$d" > "$T/$pr.digest"
+    mesure "E3 $pr : artefact égal au digest attendu (pod d'essai)" "$d" "$DIGEST_ATTENDU"
+    mesure "E4 $pr signé par Chains" "$(signe pipelinerun "$pr")" true
+    grep -h '^sbuild : rc' "$R/construction-go-pipeline$SUF-$i-construire.log" | sed 's/^/     /' || true
+  done
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
+etape_comparaison() {
+  local c=$T/comparaison d m l i=0 pr
+  find ~/.cache/supply-chain-poc/07d/construction-go/comparaison -delete 2> /dev/null || true; mkdir -p "$c"
+  for pr in $PRS; do
+    i=$((i + 1)); d=$(cat "$T/$pr.digest")
+    oras cp --no-tty --from-ca-file "$P/ca-poc.crt" "$REG_HOTE/builds/sample-app-deb@$d" --to-oci-layout "$c/layout-$i:a" > /dev/null
+    m=$c/layout-$i/blobs/sha256/${d#sha256:}
+    mesure "K1 $pr : manifeste relu au digest publié" "$(sha "$m")" "${d#sha256:}"
+    l=$c/layout-$i/blobs/sha256/$(jq -r '.layers[0].digest' "$m" | cut -d: -f2)
+    mesure "K1 $pr : une couche, le deb seul" "$(jq '.layers | length' "$m") $(tar -tf "$l")" "1 sample-app_1.0.0-3_amd64.deb"
+    mkdir -p "$c/deb-$i"; tar -xf "$l" -C "$c/deb-$i"
+    mesure "K2 $pr : deb égal à celui du pod d'essai" "$(sha "$c/deb-$i/sample-app_1.0.0-3_amd64.deb")" "$DEB_ATTENDU"
+    sed -n '/^----- .*\.buildinfo -----$/,/^----- fin du .buildinfo -----$/p' "$(ls "$R"/construction-go-pipeline*-"$i"-construire.log | tail -1)" \
+      | awk '/^Installed-Build-Depends:/ {b = 1; next} b && /^[^ ]/ {b = 0} b' | sed -E 's/^ *([^ ]+) \(= ([^)]+)\),?$/\1=\2/' | sort > "$c/ibd-$i.v"
+    mesure "K3 $pr : Installed-Build-Depends (nombre, lignes d'écart avec le verrou de la variante)" \
+      "$(wc -l < "$c/ibd-$i.v") $(diff "$c/ibd-$i.v" <(grep -v '^#' "$h/packaging/verrou-deb.txt" | awk 'NF {print $1 "=" $2}' | sort) | grep -c '^[<>]' || true)" "158 0"
+  done
+  find ~/.cache/supply-chain-poc/07d/construction-go/comparaison -delete
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
+etape_provenance() {
+  local d uid pr=s6-07d-deb-1 f=$T/prov.json a r
+  d=$(cat "$T/$pr.digest")
+  uid=$(kubectl get pipelinerun -n builds "$pr" -o jsonpath='{.metadata.uid}' < /dev/null)
+  cosign verify-attestation --key "$here/resultats/chains-cle-publique.pem" --type slsaprovenance1 --insecure-ignore-tlog=true \
+    --registry-cacert "$P/ca-poc.crt" "$REG_HOTE/builds/sample-app-deb@$d" > "$T/att.json" 2> "$T/cosign.err" || { cat "$T/cosign.err" >&2; exit 1; }
+  echo "cosign verify-attestation : $(wc -l < "$T/att.json") enveloppe(s) valide(s) sur $d"
+  jq -c --arg u "$uid" '.payload | @base64d | fromjson | select(.predicate.runDetails.metadata.invocationId == $u)' "$T/att.json" > "$f"
+  mesure "V1 enveloppes du PipelineRun $pr" "$(wc -l < "$f")" 1
+  jq -r '.predicate.buildDefinition.resolvedDependencies[] | "  \(.name // "-") \(.uri // "-") \(.digest // {} | to_entries | map(.key + ":" + .value) | join(","))"' "$f" | cut -c1-200
+  mesure "V2 sujet" "$(jq -r '.subject | map("\(.name)@sha256:\(.digest.sha256)") | join(",")' "$f")" "$IMAGE@$d"
+  mesure "V2 source" "$(jq -r --arg u "git+$DEPOT_GIT" '.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u) | "sha1:" + .digest.sha1' "$f")" "sha1:$COMMIT"
+  for a in "$FERMGO" "$SOURCES" "$PKGGO" "$BUILDER" "$PIPEGO" "$CDGO" "$PREPARER" "$PUBLIER"; do
+    mesure "V3 dépendance ${a#"$REG"/}" "$(jq -r --arg u "oci://${a%@*}" --arg v "${a%@*}" '.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u or .uri == $v) | "sha256:" + .digest.sha256' "$f" | sort -u | paste -sd' ')" "${a#*@}"
+  done
+  mesure "V4 TaskRun de construire-deb : runtimeClassName kata dans la spec signée" "$(jq -r '.predicate.buildDefinition.resolvedDependencies[] | select((.name // "") | startswith("pipelineTask")) | .content | @base64d | fromjson
+    | select(.spec.taskRef.params[]? | .name == "name" and .value == "construire-deb") | .spec.podTemplate.runtimeClassName' "$f")" kata
+  cosign verify-attestation --key "$P/taches.pub" --type slsaprovenance1 --insecure-ignore-tlog=true --registry-cacert "$P/ca-poc.crt" \
+    "$REG_HOTE/builds/sample-app-deb@$d" > /dev/null 2>&1 && r=acceptée || r=refusée
+  mesure "V5 autre clé (clé des tâches) refusée" "$r" refusée
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
 for e in "$@"; do
-  j=$R/construction-go-$e.log; k=2
-  while [ -e "$j" ]; do j=$R/construction-go-$e-$k.log; k=$((k + 1)); done
+  j=$R/construction-go-$e.log; k=2; SUF=
+  while [ -e "$j" ]; do j=$R/construction-go-$e-$k.log; SUF=-$k; k=$((k + 1)); done
   case $e in
-    prealables|signer_tache|bundle_tache|signer_pipeline|bundle_pipeline|preparer) { echo "# construction-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+    prealables|signer_tache|bundle_tache|signer_pipeline|bundle_pipeline|preparer|admission|pipeline|comparaison|provenance) { echo "# construction-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;

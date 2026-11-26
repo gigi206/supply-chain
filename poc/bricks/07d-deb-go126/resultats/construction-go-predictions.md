@@ -95,3 +95,29 @@ en écart** : les entrées de l'essai contiennent deux dossiers vides de plus, `
 liste des fichiers et de leurs sha256 identique des deux côtés (`b43c7466…`). `construire-deb` ne compte que les fichiers du pool
 (`find … -type f`) et sbuild prend les paquets dans `/w/fermeture` : le deb de l'essai (`7d39e428`) vaut pour les vraies entrées.
 Correction : R5 compare fichiers et sha256, et relève les dossiers vides. Passage suivant en `-2`.
+
+## Additif du 2026-11-26T21:24:22Z : preparer tenu au second passage ; prédictions de admission, pipeline, comparaison, provenance
+
+`construction-go-preparer-2.log` : R1 à R5 tenues (fichiers et sha256 égaux à ceux de l'essai ; dossiers vides relevés : 2 dans
+l'essai, 0 dans les vraies entrées).
+
+Écrites avant le lancement des étapes ; constantes dans le script (`e47f8719`, `fc29f221`, `517161f1`, `734e2abd`, `7d39e428`).
+- **A1-A4 (`admission`, sans accord).** Fermeture publiée = constante ; `construire-deb:07d` = `fc29f221` et `sample-app-deb:07d`
+  = `517161f1` dans Zot ; `fc29f221` dans la liste revue ; TriggerTemplate des déclencheurs toujours sur `ed471138` ; les deux
+  PipelineRuns absents ; dry-run serveur accepté, rien créé.
+- **E1-E4 (`pipeline`, accord nommé).** `s6-07d-deb-1` puis `-2` réussissent ; `preparer` et `publier` en runc, `construire` en
+  `kata`, tous sur `sc-build` ; **les deux publient `builds/sample-app-deb@sha256:734e2abd…`**, le digest de l'essai ; Chains signe.
+  Durée de sbuild relevée, non prédite (essai : 1 035 s ; banc : 290 s).
+- **K1-K3 (`comparaison`).** Une couche, `sample-app_1.0.0-3_amd64.deb`, égal à `7d39e428` ; 158 `Installed-Build-Depends`, 0 ligne
+  d'écart avec le verrou de la variante.
+- **V1-V5 (`provenance`).** Une enveloppe du premier PipelineRun ; sujet ; source `6391fd43` ; dépendances : fermeture `e47f8719`,
+  fermeture applicative `50dc73f7`, packaging `b11c99a9`, image `627a3614`, pipeline `517161f1`, `construire-deb@fc29f221`,
+  `preparer-deb@588617b8`, `publier-image@d21931f3` ; `kata` dans la spec signée de `construire-deb` ; clé des tâches refusée.
+
+**Effets prédits hors du script (relevés après, non comparés automatiquement).**
+- Le deb en service `60f25f5c` reste celui que visent le scan quotidien et `fraicheur-scan` (cible par digest) : `ScanEnRetard` et
+  `ScanBientotRefuse` ne bougent pas. Aucune alerte nouvelle (lecture de `19-observabilite/config/regles/alertes.yml` : aucune règle
+  sur les épingles non relevées, la VSA ou un digest neuf).
+- KPI : l'exportateur ajoute un sujet `builds/sample-app-deb` au digest `734e2abd` ; `kpi_pins_non_releves` y vaut plus de 0
+  jusqu'au relevé reposé sur sc-stockage (accord) ; `kpi_signatures_refusees` reste 0.
+- Rien n'est jugé par la porte : la ConfigMap `porte` n'a pas `fc29f221`, et VSA et scan manquent (étapes 7 et 9).
