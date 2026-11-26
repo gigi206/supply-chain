@@ -1,0 +1,5 @@
+# deb-go.sh admission, 2026-11-26T20:29:06Z, 641edf09, journal deb-go-admission.log
+OK   D1 pod essai-07d-deb absent, avant : 
+OK   D1 dry-run serveur du pod d'essai : pod/essai-07d-deb
+OK   D1 pod essai-07d-deb absent, après : 
+pod rendu : 649463ca270521628d83f0db3210aeb779cad0b91b9864b89754f0aca7deadd4, image sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e

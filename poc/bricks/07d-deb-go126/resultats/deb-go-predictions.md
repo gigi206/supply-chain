@@ -61,3 +61,7 @@ P1 à P5 tenues (`deb-go-prealables.log`, 0 KO). Entrées d'essai : 177 367 040 
   l'hôte, pas par `preparer-deb` ; la lecture seule des entrées n'est pas testée ; un seul passage.
 - **Sous-étape suivante.** Le packaging corrigé ne sera pas poussé sous le tag `s4c` (celui de `f0ed7a71`) : tag `07d`, après
   lecture de qui lit ce tag.
+
+## Additif du 2026-11-26T20:29:16Z : admission
+
+D1 tenue (`deb-go-admission.log`) : pod rendu `649463ca…` accepté en dry-run serveur, absent avant et après.

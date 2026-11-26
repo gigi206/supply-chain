@@ -468,3 +468,13 @@ révision 1.0.0-2 ; la 06 et le rejeu de zéro ne changent pas. Le packaging cor
 correctif n'est pas « appliqué » à `poc/packaging` à l'étape 6. **Réserves** : deux copies de `debian/` pendant la brique ; les
 étapes 7 et 8 (09, 13a, lintian) liront la variante ; un rejeu de zéro reconstruit le deb 1.0.0-2 exposé tant que la bascule
 n'est pas faite. La bascule en place (même digest) revient à la clôture de la 07d.
+
+## Additif (note de 2026-11-26T20:29:16Z) : étape 6, première partie préparée à sec
+
+[`deb-go.sh`](deb-go.sh) : `prealables` (hôte) tenu, P1 à P5 : témoin du packaging `f0ed7a71` reproduit depuis une copie,
+variante = correctif appliqué à HEAD (verrou 158, moins les 4 paquets Go), packaging corrigé `b11c99a9` dans deux layouts ;
+`construire-deb` de la 06 rendu sur `627a3614` (une ligne de différence, l'image) ; entrées d'essai (fermeture `bb7599a2` moins
+4 fichiers, `debian/` et verrou de la variante, modes de `preparer-deb`) `077b88a8…`. `admission` (dry-run serveur du pod
+d'essai) tenu, D1. Rien n'est créé ni écrit dans Zot. [Prédictions et résultats](resultats/deb-go-predictions.md) ; suite : pod
+d'essai Kata sur `627a3614` (accord nommé), puis `analyse` (A1 à A7, dont le binaire égal à celui du banc et la dérogation lintian
+installée).
