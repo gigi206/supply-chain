@@ -1,0 +1,19 @@
+début : 2026-11-26T17:48:36Z
+K1-K3 construction : RÉUSSIE à 2026-11-26T17:48:37Z
+go de B5 : /nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+arbre : ├───/nix/store/bxi653lpz19kbmyhj4v11msnb6n83p7d-go-amorce-1.24.13.drv
+arbre : │   ├───/nix/store/6gjfkjwa3ixxl6k2jl3zdscnbwmi405k-go-amorce-1.22.12.drv
+arbre : │   │   ├───/nix/store/2jarlnb7qigcpq4s6gp1sp160p12h468-go-amorce-1.20.14.drv
+arbre : │   │   │   └───/nix/store/ykn0aywd4kpdp2wx39fqrj9jwj8y45kk-gccgo-wrapper-15.3.0.drv
+arbre : │   │   │       ├───/nix/store/l9226ngg3nllj557rllp3rbbk0xcrrzg-gccgo-15.3.0.drv
+chaîne dans la fermeture d'exécution de go : 0
+go version go1.26.10 linux/amd64
+this path will be fetched (59.3 MiB download, 217.0 MiB unpacked):
+  /nix/store/gh3yzw1pqfg8g8q6fmsqasrdb1gn5hvz-go-1.26.10
+copying path '/nix/store/gh3yzw1pqfg8g8q6fmsqasrdb1gn5hvz-go-1.26.10' from 'https://cache.nixos.org'...
+go de nixpkgs : /nix/store/gh3yzw1pqfg8g8q6fmsqasrdb1gn5hvz-go-1.26.10
+go version go1.26.10 linux/amd64
+K4 fichiers : B5 11587, nixpkgs 11587, communs 11587, seulement B5 0, seulement nixpkgs 0
+K4 fichiers communs différents (chemins de store neutralisés) : 0
+fin : 2026-11-26T17:48:51Z

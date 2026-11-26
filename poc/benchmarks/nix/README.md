@@ -29,3 +29,5 @@ Relevé B3 (26/11/2026, lecture seule) : voie x86_64 depuis les sources pour le 
 Jalon B4 (26/11/2026, à sec) : sample-app sur nixos-26.05 épinglé sur git (stdenv depuis hex0) : [resultats/b4.md](resultats/b4.md).
 
 Jalon B5 (26/11/2026, à sec) : Go amorcé par gccgo, plus de binaire go.dev dans la fermeture : [resultats/b5.md](resultats/b5.md).
+
+Jalons B6 (chaîne Go construite, stdenv substitué) et B7 (tout depuis hex0) : [resultats/b6.md](resultats/b6.md), [resultats/b7-predictions.md](resultats/b7-predictions.md).

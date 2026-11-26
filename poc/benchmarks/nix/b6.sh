@@ -22,7 +22,9 @@ fi
 GO_B5=$(cat "$W/go-b5.out")
 echo "go de B5 : $GO_B5"
 nix-store -q --tree "$(nix path-info --derivation ./b5#go)" | grep -E 'go-amorce|gccgo' | head -8 | sed 's/^/arbre : /'
-nix path-info -r "$GO_B5" | grep -E 'go-amorce|gccgo' | sed 's/^/chaîne : /'
+# Fermeture d'exécution : aucune trace de l'amorce attendue (disallowedReferences).
+# Premier passage (17:39:48Z) : ce grep sans résultat arrêtait le script (pipefail).
+echo "chaîne dans la fermeture d'exécution de go : $(nix path-info -r "$GO_B5" | grep -c -E 'go-amorce|gccgo' || true)"
 "$GO_B5/bin/go" version
 
 # K4 : go-1.26.10 de nixpkgs, même révision, amorcé par le binaire go.dev.
