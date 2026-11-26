@@ -43,3 +43,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 18:49:25 (26/11) | 18:51:34Z | étape 5 : reprise, plan et lecture (début : message « continue » du journal de session) |
 | 18:56:24 (26/11) | 19:00:58Z | étape 5 : avis du conseiller, contrôles de reprise manquants (lecture seule), E8 réécrite, P7, admission (début = fin de la tranche précédente) |
 | 19:02:51 (26/11) | 19:03:08Z | étape 5 : signature de la pipeline (accord « J'autorise »), consignation (attente de la réponse non comptée ; début : en-tête du journal) |
+| 19:08:25 (26/11) | 19:08:41Z | étape 5 : bundle de la pipeline dans Zot (accord « J'autorise »), consignation (attente non comptée ; début : en-tête du journal) |

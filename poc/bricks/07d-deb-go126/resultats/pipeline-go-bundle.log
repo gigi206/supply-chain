@@ -1,0 +1,10 @@
+# pipeline-go.sh bundle, 2026-11-26T19:08:25Z, 402b5e7c, journal pipeline-go-bundle.log
+accord du propriétaire (verbatim) : « J'autorise »
+OK   paquets de la liste, de l'amorce : 199 20
+OK   liste et amorce égales au cache de s4a : égales
+OK   builder-sbuild.yaml : variables @…@ restantes hors commentaires : 0
+OK   signature versionnée = gabarit rendu (comparaison sémantique) : égal
+OK   signature versionnée vérifiée : acceptée
+OK   deux poussées dans Zot, même digest : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   digest égal au digest prédit : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8

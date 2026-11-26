@@ -394,3 +394,8 @@ clé publique ; son contenu est égal au gabarit rendu, la copie altérée est r
 [`builder/builder-sbuild.signee.yaml`](builder/builder-sbuild.signee.yaml). Bundle prédit dans un Zot jetable (témoin de la 06
 `5b9ca419` reproduit) : `tekton/pipelines/builder-sbuild@sha256:271dbb2f…`. [Résultats](resultats/pipeline-go-predictions.md).
 Suite : bundle dans le vrai Zot (accord), mesure réseau Kata (accord), puis PipelineRun (accord).
+
+## Additif (note de 2026-11-26T19:08:41Z) : bundle de la pipeline dans Zot
+
+Accord « J'autorise » : `tekton/pipelines/builder-sbuild:07d`, deux poussées, digest `271dbb2f…` égal au digest prédit.
+Suite : mesure réseau Kata (`kata.sh reseau`, reste de la reprise après redémarrage, accord), puis code et accord du PipelineRun.
