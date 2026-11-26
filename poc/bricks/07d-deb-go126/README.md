@@ -215,4 +215,5 @@ qui fait `pivot_root` (podman, non mesuré, nouvelle sonde). Préparé aussi : l
 (`c665ebea`), binaire en `go1.26.11`, hors réseau ; `.buildinfo` et `Static-Built-Using` ne nomment plus le compilateur ;
 négatif en échec, cause non lue. Condition 1 remplie : pas de repli. Restent les conditions 2 (`.asc`, accord de
 téléchargement), 3 (verdict de Go amont au doc 04), 4 (axe 1 de la 13a), 6 (estimation et seuil). À noter pour la
-suite : la porte ne juge pas la provenance de l'image de builder, qui porterait Go amont.
+suite : `porte.rego` ne juge pas la provenance de l'image de builder, qui porterait Go amont (bibliothèque
+Conforma non relue sur ce point).

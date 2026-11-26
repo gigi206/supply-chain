@@ -124,7 +124,34 @@ Pas de repli sur backports.
 Ce que le banc ne couvre pas : la pipeline signée (Tekton, Chains, porte), la provenance de la racine avec Go amont (ici
 faite dans le pod, pas par `construire-builder`), le scan du nouveau deb, lintian. Lu en plus (`porte.rego`,
 `taches.yml`) : l'image de builder est épinglée par digest dans la tâche `construire-deb`, signée et dans la liste revue ;
-**aucune règle de la porte ne juge la provenance de l'image de builder elle-même**. Avec Go amont, c'est elle qui porte le
+**aucune règle de `porte.rego` ne juge la provenance de l'image de builder elle-même** (bibliothèque Conforma non relue sur ce point). Avec Go amont, c'est elle qui porte le
 compilateur.
 
 Heures : 14:59:11Z à 15:27:31Z (accord, builds, comparaison, note).
+
+## Additif après relecture du conseiller (note de 2026-11-26T15:30:40Z) : métadonnées lues champ par champ, formulations bornées
+
+**B8 relue** (les deux `.buildinfo` entiers sont dans les journaux archivés ; champs de contrôle des deux deb par
+`dpkg-deb -f`) :
+- mêmes champs dans les deux `.buildinfo` : Architecture, Binary, Build-Architecture, Build-Date, Build-Origin, Build-Path,
+  Environment, Format, Installed-Build-Depends, Source, Version ; **aucun `Build-Tainted-By`** dans l'un ni l'autre ;
+- `Environment` identique (`DEB_BUILD_OPTIONS`, `LANG`, `LC_COLLATE`, `LC_CTYPE`, `SOURCE_DATE_EPOCH`) : le `PATH` posé par
+  `rules` n'y figure pas ;
+- seules différences : les sommes du deb, `Build-Date`, et les 4 lignes `golang-1.24-go`, `golang-1.24-src`, `golang-go`,
+  `golang-src` des `Installed-Build-Depends`, absentes pour go-1 ;
+- champs de contrôle des deb : seuls diffèrent `Installed-Size` (5785 et 6067) et `Static-Built-Using`
+  (`golang-1.24 (= 1.24.4-1)` pour le témoin, absent pour go-1).
+La phrase « le compilateur disparaît des métadonnées Debian » vaut donc pour ces deux fichiers, lus en entier : ni le
+`.buildinfo` ni le contrôle du deb ne nomment Go amont ni sa version.
+
+**Formulations bornées** :
+- « aucune règle de la porte ne juge la provenance de l'image de builder » : **lu dans `porte.rego` seulement**. La politique
+  inclut aussi `@slsa3` et `trusted_task` de la bibliothèque Conforma, non relues sur ce point ;
+- « reproductible » : deux builds identiques, l'un après l'autre, sur un seul nœud ;
+- la racine avec Go amont a été assemblée dans le pod, pas par `construire-builder` ;
+- le deb `c665ebea` n'est pas scanné : `GO-2026-6859` n'est pas mesurée sur lui ;
+- négatif : cause non lue, déduite de la forme du banc ; réserve qui ne bloque pas, pas de relance ;
+- lintian : non mesuré sur le deb de go-1.
+
+Nettoyage : la copie de racine de P0 (468 Mo, `~/.cache/supply-chain-poc/07d/banc/racine`), lue par aucun script, est
+effacée.
