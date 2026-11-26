@@ -39,3 +39,14 @@ change ; le passage suivant s'écrit en `-2`.
 regroupées puis les `>` (et la fermeture en digest complet), alors que `diff` alterne `<` et `>` par valeur. Les trois valeurs
 changées sont celles de C4. Correction : valeur attendue dans l'ordre de `diff`, fermeture sur 8 caractères. Aucune prédiction ne
 change ; passage suivant en `-3`.
+
+## Additif du 2026-11-26T21:15:13Z : prealables, troisième passage
+
+C1 à C4 tenues (`construction-go-prealables-3.log`) : bundles de la 06 `3726ff0b`, `588617b8` et `ed471138` reproduits dans le Zot
+jetable depuis les signatures versionnées et le cache ; `construire-deb` 07d ne diffère que par l'image ; pipeline 07d : trois
+valeurs changées (fermeture `e47f8719`, packaging `b11c99a9`, `construire-deb`). Suite : signature de `construire-deb`, sur accord.
+
+**À faire avant l'accord du PipelineRun** (avis du conseiller) : rejouer sur l'hôte les sections de `preparer-deb` sur
+`b11c99a9` et `e47f8719` tirés par digest, et comparer l'arbre aux entrées de l'essai (chercher une constante dans
+`preparer-deb.yaml`) ; lire l'effet d'un digest neuf sans VSA ni scan sur les alertes et les KPI ; écrire `e47f8719` et les bundles
+publiés en constantes du script ; comparaison sur le verrou de la variante ; dry-run serveur du PipelineRun.

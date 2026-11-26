@@ -514,3 +514,12 @@ Accords « J'autorise » (signature, bundle `prefetch-deb-sample-app@83169ee0` s
 **`builds/fermetures/sample-app-deb@sha256:e47f8719…`**, égale à la prédiction faite sur l'hôte, deux fois ; provenance vérifiée.
 La fermeture en service `bb7599a2` est inchangée. [Résultats](resultats/fermeture-go-predictions.md). Suite : `construire-deb`
 re-signée sur `627a3614` et pipeline `sample-app-deb` (questions sur `3726ff0b` et les déclencheurs avant la signature).
+
+## Additif (note de 2026-11-26T21:15:13Z) : troisième partie préparée ; `3726ff0b` gardée
+
+[`construction-go.sh`](construction-go.sh) : prealables tenus au troisième passage (deux arrêts sur des erreurs du script,
+consignés). **`construire-deb@3726ff0b` reste dans la liste revue**, sans question au propriétaire : la provenance du deb en service
+`60f25f5c`, la pipeline `ed471138` des déclencheurs et le rejeu de zéro (resté sur la chaîne de la 06, « Variante dans la 07d ») en
+dépendent ; la retirer ferait refuser par la porte ce que la plateforme produit encore. La question revient à la clôture, avec la
+bascule en place. **Déclencheurs** : non touchés ; leur bascule (gabarit, puis purge et passage du rattrapage) est un vrai choix,
+posé avant la porte. Suite : signature de `construire-deb` (accord nommé).
