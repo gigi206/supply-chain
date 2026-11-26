@@ -46,8 +46,10 @@ for s in trixie trixie-backports; do
   curl -fsSL --max-time 300 -o "$D/$s/Packages.xz" "$MIROIR/dists/$s/main/binary-amd64/Packages.xz" || echo "KO   téléchargement Packages.xz de $s"
   attendu "$s : Packages.xz contrôlé par InRelease (sha256)" "$(sha256sum < "$D/$s/Packages.xz" | cut -c1-64)" "${l% *}"
   echo "Packages.xz : $(stat -c %s "$D/$s/Packages.xz") octets (InRelease : ${l#* })"
-  xz -dc "$D/$s/Packages.xz" > "$D/$s/Packages"
+  [ "$KO" = 0 ] && xz -dc "$D/$s/Packages.xz" > "$D/$s/Packages"
 done
+# Critère des prédictions : I1 à I4 non tenues, rien n'est lu dans les index (pas d'exit : le sed final doit passer)
+if [ "$KO" != 0 ]; then echo "ARRÊT : clés, signatures ou index non conformes ($KO écart(s)) ; index non lus"; else
 P=$D/trixie/Packages; BP=$D/trixie-backports/Packages
 echo "## Go dans trixie-backports"
 for p in golang-1.26-go golang-1.26-src golang-1.26 golang-go golang-src golang-defaults; do
@@ -66,8 +68,10 @@ awk 'BEGIN {RS = ""; FS = "\n"} {f = ""; h = ""; for (i = 1; i <= NF; i++) { if 
 grep -v '^#' "$V" | grep . | awk '{print $6, $4}' | sort -u > "$D/verrou-chemins"
 c=$(comm -12 "$D/verrou-chemins" "$D/index-chemins" | wc -l)
 echo "lignes du verrou présentes à l'identique (chemin et sha256) : $c"
+echo "dont hors Go (sans golang-1.24-go, golang-1.24-src, golang-go, golang-src, remplacées de toute façon) : $(comm -12 "$D/verrou-chemins" "$D/index-chemins" | grep -vc '^pool/main/g/golang-')"
 echo "lignes absentes ou différentes :"
 comm -23 "$D/verrou-chemins" "$D/index-chemins" | awk '{print "  " $1}'
+fi
 echo "## bilan : $N cas, $KO écart(s)"
 } > "$J" 2>&1
 sed -i "s#$HOME#~#g" "$J"

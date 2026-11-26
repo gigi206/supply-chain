@@ -30,3 +30,11 @@ puis sha256 des `Packages.xz` lu dans l'InRelease vérifié. Rangés sous `~/.ca
 - I5 non tenue : la version disponible est relevée, la carte est revue avant toute suite.
 - I7 : 162 lignes à l'identique → voie (ii), tâche `prefetch-deb` intacte. Sinon, la liste des lignes changées est
   archivée et le choix entre (i) et (iii) est posé au propriétaire.
+
+## Additif avant passage (note de 2026-11-26T13:53:06Z), après relecture du conseiller
+
+- **Garde ajoutée au script** : si I1 à I4 ne tiennent pas, aucun index n'est décompressé ni lu ; le journal dit « ARRÊT ».
+  Avant, le script continuait malgré un écart, contre le critère ci-dessus.
+- **I7 précisée** : les 4 lignes Go du verrou (`golang-1.24-go`, `golang-1.24-src`, `golang-go`, `golang-src`, lignes 43 à 46)
+  seront remplacées de toute façon. La voie (ii) tient si les **158 autres lignes** sont à l'identique ; le script les
+  compte à part (« dont hors Go »). Le critère « 162 lignes » écrit plus haut est remplacé par celui-ci.

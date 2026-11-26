@@ -64,3 +64,24 @@ de fermeture : 71 commits entre 2026-11-13T14:04:42Z et 2026-11-16T22:02:09Z (ca
 21:57:18Z à 23:11:01Z, S4d3 le 15/11 de 20:24:36Z à 20:39:34Z, S5 le 16/11 de 15:09:15Z à 15:40:27Z (heures lues dans
 les messages de commit). S'y ajoutent ici : instantané et fermeture, scan, VEX, licence, rejeu. C'est une estimation,
 pas une mesure.
+
+## Additif (note de 2026-11-26T13:53:06Z) : prix vérifié dans le dépôt, après relecture du conseiller
+
+Ce qui précède n'est pas réécrit ; ces points le corrigent ou le complètent.
+
+- **Épinglages à reprendre** : 31 fichiers de scripts ou de configuration (hors `resultats/`) citent l'instantané
+  `20261105T000000Z` (13), l'InRelease `0584fba3` (9), le deb en service `60f25f5c` (14) ou l'artefact de packaging
+  `f0ed7a71` (3) ; un fichier peut en citer plusieurs. La révision 1.0.0-2 de la 06 a demandé sept correctifs d'épinglage
+  (1, 1 bis, 2 à 5, puis 6). Chaque valeur qui change ici en appellera autant ; c'est une ligne de la carte à part entière.
+- **VEX lié au digest** : `poc/bricks/07a-sbom-grype/vex/sample-app-deb-60f25f5c.json` porte le digest du deb. Un deb
+  nouveau demande un VEX nouveau, signé (accord nommé).
+- **Origine du verrou** (lue dans l'en-tête de `s4c.sh`) : `Installed-Build-Depends` du `.buildinfo` de S2, rapprochés de
+  `Packages`. L'étape 4 (build en réseau) suit ce précédent. Alternative **non vérifiée** : compléter le verrou par les
+  `Depends` de `golang-1.26-go` relevés à l'étape 1, sans build en réseau ; rien ne dit encore que sbuild s'en contente.
+- **Témoin** : il n'est pas « sans coût », comme écrit plus haut : c'est un build de plus en pod (S3 a duré environ
+  12 à 13 min les 14/11) et il demande son accord.
+- **trixie-backports comme source** : son suivi de sécurité n'est pas celui de trixie. Un verdict au doc 04 (règle « rien
+  de Risqué ») est à établir avant tout usage dans la plateforme ; ajouté à la carte avant l'étape 3.
+- **Estimation** : les 71 commits cités comprennent des commits de la 13a et de la 05, dont la borne du 16/11 à
+  22:02:09Z. L'effort de la révision 1.0.0-2 n'est pas mesuré d'un seul chiffre. **16 h et le seuil de 32 h sont une
+  proposition**, à confirmer par le propriétaire.
