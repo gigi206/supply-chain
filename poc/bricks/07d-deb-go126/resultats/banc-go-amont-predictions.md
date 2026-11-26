@@ -56,3 +56,31 @@ Ce résultat ne dit rien de la voie (a) : c'est un échec de la forme du banc, p
 tourné). Il n'ouvre donc pas le repli sur backports. Forme du banc posée au propriétaire.
 
 Heures : 14:47:25Z à 14:52:56Z (lectures, `.asc` préparé, carte du banc, P0, note).
+
+## Forme choisie : « Pod, modèle S3 » ; prédictions du banc en pod (note de 2026-11-26T14:57:13Z)
+
+**Choix du propriétaire**, verbatim, sur « Quelle forme pour le banc de faisabilité ? » : « Pod, modèle S3 ». Ce choix fixe
+la forme ; **le lancement des pods demande encore un accord nommé** (étape `builds`). Le banc n'est plus « à sec » au sens
+du projet : il crée des pods dans le cluster (rien dans Zot, aucune signature).
+
+Script : [banc-pod.sh](../banc-pod.sh). Modèle exact : étape `essai` de `s4d.sh` (pod Kata privilégié, label
+`tekton.dev/task=construire-deb`, image de builder `749d746c` du gabarit rendu du rejeu du 23/11, script de `construire-deb`
+tiré de ce gabarit). Entrées : `entrees.tar` gardé du rejeu du 23/11, qui a produit le deb en service. Quatre pods, l'un
+après l'autre : `temoin` (tout inchangé), `go-1` et `go-2` (variante G : `debian/` sans golang ni `Static-Built-Using`,
+`PATH` vers `/usr/local/go/bin`, verrou et pool sans les 4 paquets Go ; Go amont ajouté dans le pod à une copie de la racine
+de sbuild, par `tar -r`), `negatif` (variante G, racine inchangée).
+
+| N° | Étape | Mesure | Prédiction |
+|---|---|---|---|
+| B1 | prealables | verrou et `debian/` des entrées égaux au dépôt ; 162 paquets ; archive Go `9849f4e0…` ; image du gabarit `749d746c` | tenus |
+| B2 | prealables | variante G : 158 lignes, 158 paquets, `Build-Depends` sans golang, `PATH` posé, `override_dh_gencontrol` absent | tenus |
+| B3 | builds | témoin : build réussi, deb `f66bbeb2…` | tenu (même image, mêmes entrées, même script que le rejeu du 23/11) |
+| B4 | builds | go-1 et go-2 : builds réussis | non tranché : c'est la question du banc |
+| B5 | comparaison | go-1 et go-2 : même deb | tenu si B4 tient (le deb de la 06 est reproductible ; Go amont aussi, `-trimpath`, `-buildid=`) |
+| B6 | comparaison | binaire de go-1 compilé par `go1.26.11` ; celui du témoin par `go1.24.4` | tenus |
+| B7 | comparaison | négatif : échec, `go: not found` (ou `command not found`) dans le journal | tenu |
+| B8 | comparaison | `.buildinfo` de go-1 : aucun paquet `golang-` ; aucune ligne ne nomme `/usr/local/go` | tenu : **le compilateur disparaît des métadonnées Debian** (constat attendu, pas un défaut du banc) |
+| B9 | comparaison | `Static-Built-Using` : présent pour le témoin, absent pour go-1 | tenu |
+
+Issues (rappel de la carte) : B3 et B4 tenues → **tenu** ; B3 tenue, B4 non tenue pour une cause liée à Go amont →
+**infaisable, témoin tenu** (repli sur backports) ; B3 non tenue → **non concluant** (ni repli ni relance sans question).
