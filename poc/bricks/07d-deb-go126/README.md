@@ -669,3 +669,14 @@ L'accord ne portait que sur la signature : `scan-go.sh cible` reste sans accord.
 comme celui de la 09 ; le contrôle final « clés d'avant, inchangées » et l'échéance du secret jouent. Dossier du banc effacé. Toutes
 les étapes réelles exigent un accord nommé (le relevé emploie le jeton root de `08/secrets`). Reste à écrire à sec : la partie
 Zot (publication et attestations, copie d'`o5-signes.sh` et données de la 07d pour les modules Python de la 09) et son banc.
+
+## Additif (note de 2026-11-26T22:55:43Z) : clé Transit `lien` créée dans l'OpenBao en service (accord)
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu le relevé d'OpenBao et la création de la clé
+Transit lien ? ». [Relevé](resultats/openbao-lien-go-releve.log) (22:55:19Z) **conforme à R1-R2** : OpenBao 2.7.2 initialisé et
+descellé ; clés `chains`, `scanner`, `tsa`, `vex` (ecdsa-p256, version 1, non exportables) ; `lien` absente.
+[Création](resultats/openbao-lien-go-cle_lien.log) (22:55:29Z) **conforme à C1** : `transit/keys/lien` ecdsa-p256, non exportable,
+sans sauvegarde en clair, non supprimable, version 1 ; clé publique archivée
+[`resultats/lien-cle-publique.pem`](resultats/lien-cle-publique.pem) (SPKI sha256 `b253b5ca…`, autre que `42529342…` de la 09) ;
+seule différence : `lien` ajoutée. 0 KO ; K3 et K4 tenus. Réserve : la création ne laisse de trace que dans ce journal et dans
+OpenBao (audit d'OpenBao non relu). Suite : partie Zot d'O5 à sec et son banc ; puis accès (politique et secret, accord).
