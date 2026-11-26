@@ -11,10 +11,14 @@
            une empreinte par ligne, dans l'ordre des narinfo.
 
 Le jeton est lu dans un fichier, jamais pris en argument ni affiché. À lancer par python3 -I.
+Ajout B13 : avec B11_CONNECT=<ip>:<port> et B11_TLS_NAME=<nom>, la connexion va à <ip>:<port> (redirection kubectl
+port-forward) en vérifiant le certificat pour <nom> ; <url> ne sert alors qu'au chemin.
 """
 import base64
+import http.client
 import json
 import os
+import socket
 import ssl
 import subprocess
 import sys
@@ -46,7 +50,22 @@ def signer(cache, nom, url, ca, jeton, mode, lot, liste, ecrire):
         tok = f.read().strip()
     ctx = ssl.create_default_context(cafile=ca)
 
+    connect, nom_tls = os.environ.get("B11_CONNECT"), os.environ.get("B11_TLS_NAME")
+
     def post(corps):
+        if connect:
+            hote, port = connect.rsplit(":", 1)
+
+            class C(http.client.HTTPSConnection):
+                def connect(self):
+                    self.sock = ctx.wrap_socket(socket.create_connection((hote, int(port))), server_hostname=nom_tls)
+            c = C(nom_tls, int(port), context=ctx)
+            c.request("POST", "/v1/nix-transit/sign/cache", body=json.dumps(corps),
+                      headers={"X-Vault-Token": tok, "Content-Type": "application/json"})
+            rep = c.getresponse(); donnees = rep.read()
+            if rep.status != 200:
+                raise SystemExit("ERREUR HTTP %d : %s" % (rep.status, donnees.decode()[:300]))
+            return json.loads(donnees)
         req = urllib.request.Request(url + "/v1/nix-transit/sign/cache", data=json.dumps(corps).encode(), method="POST",
                                      headers={"X-Vault-Token": tok, "Content-Type": "application/json"})
         try:
