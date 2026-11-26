@@ -5,3 +5,5 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | De | À | Quoi |
 |---|---|---|
 | 13:49:44Z (26/11) | | ouverture, carte, étape 1 préparée à sec |
+| 13:49:44 (26/11) | 13:53:06 | ouverture, additif après relecture |
+| 13:53:06 (26/11) | 13:57:21Z | étape 1 (accord, passage, note) |

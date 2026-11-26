@@ -38,3 +38,28 @@ puis sha256 des `Packages.xz` lu dans l'InRelease vérifié. Rangés sous `~/.ca
 - **I7 précisée** : les 4 lignes Go du verrou (`golang-1.24-go`, `golang-1.24-src`, `golang-go`, `golang-src`, lignes 43 à 46)
   seront remplacées de toute façon. La voie (ii) tient si les **158 autres lignes** sont à l'identique ; le script les
   compte à part (« dont hors Go »). Le critère « 162 lignes » écrit plus haut est remplacé par celui-ci.
+
+## Résultat (note de 2026-11-26T13:57:21Z)
+
+Passage unique sur l'accord « J'autorise » du propriétaire : [journal](index-instantane.log), 13:56:35Z à 13:56:45Z
+(heures lues avant et après), dépôt `88d0faee`, **10 cas, 0 écart**, code 0. Téléchargé : 3 clés, 2 InRelease, 2
+`Packages.xz` (9 679 304 et 311 792 octets), aucun `.deb`.
+
+| N° | Mesuré |
+|---|---|
+| I1 | tenu : empreintes égales à `CLES` |
+| I2 | tenu : 3 signataires, tous dans `CLES` ; InRelease `bfacad4c`, daté du 21/11/2026 09:15:44 UTC |
+| I3 | tenu, hypothèse confirmée : 2 signataires, les clés d'archive 12 et 13, sans la clé de release ; InRelease `4667ce79`, daté du 25/11/2026 20:21:01 UTC |
+| I4 | tenu pour les deux `Packages.xz` |
+| I5 | tenu : `golang-1.26-go` (20 287 060 octets) et `golang-1.26-src` (23 511 008 octets) en 1.26.11-1~bpo13+1, sous `pool/main/g/golang-1.26/` |
+| I6 | relevé : `golang-1.26-go` dépend de `golang-1.26-src` seul ; `golang-1.26-src` n'a pas de `Depends`. Dans backports, `golang-go` est en **2:1.27~1~bpo13+1** (Go 1.27) et `golang-src` en 2:1.26~1 et 2:1.27~1 ; pas de paquet binaire `golang-defaults` |
+| I7 | **voie (ii) impossible** : 145 lignes sur 162 à l'identique, dont **141 sur 158 hors Go**. 17 lignes ont changé dans trixie depuis le 05/11 (mises à jour de sécurité ou de version mineure : glibc ×4, openssl ×2, nodejs ×2, xz-utils ×2, base-files, brotli, c-ares, nghttp2, patch, pcre2, zlib) |
+
+Conséquences, selon le critère :
+- `golang-go` de backports tirerait Go 1.27, pas 1.26 : il faut dépendre de `golang-1.26-go` nommément et appeler
+  `/usr/lib/go-1.26/bin/go` (chemin à vérifier dans le paquet).
+- Les deux paquets Go n'ajoutent aucune dépendance hors d'eux-mêmes : le verrou peut sans doute être complété de deux
+  lignes sans build en réseau (déduit de l'index ; que sbuild s'en contente reste à mesurer).
+- Le choix entre (i) deux instantanés et (iii) tout résoudre à nouveau est posé au propriétaire.
+
+Heures : 13:53:06Z à 13:57:21Z (accord, passage, note).

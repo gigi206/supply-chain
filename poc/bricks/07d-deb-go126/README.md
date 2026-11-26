@@ -85,3 +85,11 @@ Ce qui précède n'est pas réécrit ; ces points le corrigent ou le complètent
 - **Estimation** : les 71 commits cités comprennent des commits de la 13a et de la 05, dont la borne du 16/11 à
   22:02:09Z. L'effort de la révision 1.0.0-2 n'est pas mesuré d'un seul chiffre. **16 h et le seuil de 32 h sont une
   proposition**, à confirmer par le propriétaire.
+
+## Additif (note de 2026-11-26T13:57:21Z) : étape 1 faite, voie (ii) impossible
+
+[Résultat](resultats/index-instantane-predictions.md) : index vérifiés (10 cas, 0 écart) ; `golang-1.26-go` et
+`golang-1.26-src` 1.26.11-1~bpo13+1 présents, `golang-1.26-go` ne dépend que de `golang-1.26-src`. Mais 17 des 158
+lignes hors Go du verrou ont changé dans trixie depuis le 05/11 : un seul instantané récent ne suffit pas. Choix posé au
+propriétaire entre (i) deux instantanés (tâche `prefetch-deb` modifiée et re-signée, reste du verrou inchangé) et (iii)
+tout résoudre à nouveau (verrou, racine de sbuild, fermeture). Dans backports, `golang-go` pointe vers Go 1.27.

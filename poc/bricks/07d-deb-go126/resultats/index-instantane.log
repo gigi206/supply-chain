@@ -1,0 +1,53 @@
+# index Debian à l'instantané 20261126T000000Z, 2026-11-26T13:56:35Z, 88d0faee
+## clés de ftp-master
+OK   empreintes primaires des clés : 04B54C3CDCA79751B16BC6B5225629DF75B188BD 41587F7DB8C774BCCF131416762F67A0B2C39DE4 B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+## trixie
+signataires (clés primaires) : 04B54C3CDCA79751B16BC6B5225629DF75B188BD 41587F7DB8C774BCCF131416762F67A0B2C39DE4 B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+OK   trixie : signataires valides, tous parmi CLES (nombre, hors CLES) : 3>0,0
+OK   trixie : au moins un signataire valide : oui
+InRelease : sha256 bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870, Sat, 21 Nov 2026 09:15:44 UTC, Valid-Until 
+OK   trixie : Packages.xz contrôlé par InRelease (sha256) : be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412
+Packages.xz : 9679304 octets (InRelease : 9679304)
+## trixie-backports
+signataires (clés primaires) : 04B54C3CDCA79751B16BC6B5225629DF75B188BD B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+OK   trixie-backports : signataires valides, tous parmi CLES (nombre, hors CLES) : 2>0,0
+OK   trixie-backports : au moins un signataire valide : oui
+InRelease : sha256 4667ce79a82886fad2ad1581e582748bbb5ce18565455c2a4f190345a1dc1e5b, Wed, 25 Nov 2026 20:21:01 UTC, Valid-Until Wed, 02 Dec 2026 20:21:01 UTC
+OK   trixie-backports : Packages.xz contrôlé par InRelease (sha256) : 97d538ac4df552c105be48b6fe4b0521d2afc25a2e41ac24961fb4747f94e884
+Packages.xz : 311792 octets (InRelease : 311792)
+## Go dans trixie-backports
+golang-1.26-go : version(s) 1.26.11-1~bpo13+1
+golang-1.26-src : version(s) 1.26.11-1~bpo13+1
+golang-1.26 : version(s) 1.26.11-1~bpo13+1
+golang-go : version(s) 2:1.27~1~bpo13+1
+golang-src : version(s) 2:1.26~1~bpo13+1 2:1.27~1~bpo13+1
+golang-defaults : version(s) 
+OK   golang-1.26-go 1.26.11-1~bpo13+1 présent : 1
+OK   golang-1.26-src 1.26.11-1~bpo13+1 présent : 1
+golang-1.26-go : Filename pool/main/g/golang-1.26/golang-1.26-go_1.26.11-1~bpo13+1_amd64.deb ; SHA256 28d26a25287b5375 ; Size 20287060
+golang-1.26-go : Depends golang-1.26-src (>= 1.26.11-1~bpo13+1)
+golang-1.26-src : Filename pool/main/g/golang-1.26/golang-1.26-src_1.26.11-1~bpo13+1_all.deb ; SHA256 0d416037937624f6 ; Size 23511008
+golang-1.26-src : Depends 
+OK   chemins des deux paquets sous pool/main/ : 2
+## verrou en service (poc/packaging/verrou-deb.txt, 162 lignes) face à trixie à 20261126T000000Z
+lignes du verrou présentes à l'identique (chemin et sha256) : 145
+dont hors Go (sans golang-1.24-go, golang-1.24-src, golang-go, golang-src, remplacées de toute façon) : 141
+lignes absentes ou différentes :
+  pool/main/b/base-files/base-files_13.8+deb13u7_amd64.deb
+  pool/main/b/brotli/libbrotli1_1.1.0-2+b7_amd64.deb
+  pool/main/c/c-ares/libcares2_1.34.5-1+deb13u1_amd64.deb
+  pool/main/g/glibc/libc-bin_2.41-12+deb13u4_amd64.deb
+  pool/main/g/glibc/libc-dev-bin_2.41-12+deb13u4_amd64.deb
+  pool/main/g/glibc/libc6-dev_2.41-12+deb13u4_amd64.deb
+  pool/main/g/glibc/libc6_2.41-12+deb13u4_amd64.deb
+  pool/main/n/nghttp2/libnghttp2-14_1.64.0-1.1+deb13u1_amd64.deb
+  pool/main/n/nodejs/libnode115_20.19.2+dfsg-1+deb13u2_amd64.deb
+  pool/main/n/nodejs/nodejs_20.19.2+dfsg-1+deb13u2_amd64.deb
+  pool/main/o/openssl/libssl3t64_3.5.7-1~deb13u2_amd64.deb
+  pool/main/o/openssl/openssl-provider-legacy_3.5.7-1~deb13u2_amd64.deb
+  pool/main/p/patch/patch_2.8-2_amd64.deb
+  pool/main/p/pcre2/libpcre2-8-0_10.46-1~deb13u2_amd64.deb
+  pool/main/x/xz-utils/liblzma5_5.8.1-1+deb13u1_amd64.deb
+  pool/main/x/xz-utils/xz-utils_5.8.1-1+deb13u1_amd64.deb
+  pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+b1_amd64.deb
+## bilan : 10 cas, 0 écart(s)
