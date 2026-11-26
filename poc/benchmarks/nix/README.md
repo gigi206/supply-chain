@@ -35,3 +35,5 @@ Jalons B6 (chaîne Go construite, stdenv substitué) et B7 (tout depuis hex0) : 
 Jalon B7 (26/11/2026) : Go 1.26.10 reconstruit depuis hex0, sans aucun binaire tiers détecté ; gccgo identique bit à bit à cache.nixos.org : [resultats/b7.md](resultats/b7.md).
 
 Jalon B8 (26/11/2026) : cache signé poc-nix-cache-1 rempli depuis B7 ; Go récupéré en 2 s sans construction par un store qui ne fait confiance qu à notre clé : [resultats/b8.md](resultats/b8.md).
+
+Relevé B9 (26/11/2026, lecture) : S3 avec Object Lock et clé du cache dans OpenBao : [resultats/b9-etude-s3-worm.md](resultats/b9-etude-s3-worm.md).
