@@ -1,0 +1,20 @@
+2026-11-26T15:27:19Z
+== npm-setup-node actions/setup-node@436c6561 15:28:09Z ; Hermeto code 0 en 18 s ; nous en 32 s
+  OK|sbom|npm-setup-node|identiques 474|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 474 aucune 0|propriétés 0|sans motif 0
+  fichiers : 474 de Hermeto retrouvés, 0 absents, 474 chez nous ; hors comparaison {}
+  fichiers de notre fermeture sans composant : 0 []
+== npm-cache actions/cache@3edfce90 15:28:40Z ; Hermeto code 0 en 13 s ; nous en 18 s
+  OK|sbom|npm-cache|identiques 584|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 584 aucune 0|propriétés 0|sans motif 0
+  fichiers : 584 de Hermeto retrouvés, 0 absents, 584 chez nous ; hors comparaison {}
+  fichiers de notre fermeture sans composant : 0 []
+== pnpm-ni antfu/ni@40124c20 15:30:57Z ; Hermeto code 0 en 65 s ; nous en 72 s
+  OK|sbom|pnpm-ni|identiques 522|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 522 aucune 0|propriétés 0|sans motif 0
+  fichiers : 522 de Hermeto retrouvés, 0 absents, 522 chez nous ; hors comparaison {}
+  fichiers de notre fermeture sans composant : 0 []
+== pnpm-defu unjs/defu@82632b66 15:33:55Z ; Hermeto code 0 en 83 s ; nous en 93 s
+  OK|sbom|pnpm-defu|identiques 500|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 500 aucune 0|propriétés 0|sans motif 0
+  fichiers : 500 de Hermeto retrouvés, 0 absents, 500 chez nous ; hors comparaison {}
+  fichiers de notre fermeture sans composant : 0 []
+BILAN|{"cas": 4, "cas KO": 0, "fichiers sans composant": 0, "fichiers retrouvés": 2080, "fichiers absents": 0, "refus": 0, "IDENTIQUE": 2080, "ABSENT": 0, "EN_PLUS": 0, "DESACCORD": 0, "HERMETO_SEULE": 0, "NOTRE_SEULE": 2080, "ACCORD": 0, "SANS_EMPREINTE": 0, "PROPRIETE": 0, "LOCAL_TROUVE": 4, "LOCAL_ABSENT": 0, "LOCAL_EN_PLUS": 0, "PAQUET_ORPHELIN": 0}
+CODE DE SORTIE 0
+2026-11-26T15:33:56Z

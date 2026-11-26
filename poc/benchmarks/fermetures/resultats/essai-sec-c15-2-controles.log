@@ -1,0 +1,8 @@
+2026-11-26T15:55:21Z
+== fermeture.json sans bom.json dans le cache fantôme (fausses fermetures)
+== comparer_fermetures : cache des bancs face au cache fantôme
+CHEMINS|{"Go": 167, "npm à plat": 1069}
+BILAN|{"égales hors chemins, chemins changés": 8, "égales hors chemins, mêmes chemins": 10}
+== sbom_complet sur le cache fantôme
+BILAN|{"fermetures": 18, "refus": 0, "fermetures KO": 0, "complètes": 18}
+2026-11-26T15:55:23Z

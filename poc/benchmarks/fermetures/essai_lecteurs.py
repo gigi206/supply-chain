@@ -326,8 +326,8 @@ class Cas(unittest.TestCase):
         d.mkdir()
         env = {"PATH": "/usr/bin:/bin", "HOME": str(self.d), "GIT_CONFIG_GLOBAL": "/dev/null", **{f"GIT_{q}_{k}": "x@x.invalid" for q in ("AUTHOR", "COMMITTER") for k in ("NAME", "EMAIL")}}
         for a in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "x"], ["config", "uploadpack.allowAnySHA1InWant", "true"]):
-            subprocess.run(["/usr/bin/git", "-C", str(d), *a], env=env, check=True)
-        h = subprocess.run(["/usr/bin/git", "-C", str(d), "rev-parse", "HEAD"], env=env, check=True, capture_output=True, text=True).stdout.strip()
+            subprocess.run([F.GIT, "-C", str(d), *a], env=env, check=True)
+        h = subprocess.run([F.GIT, "-C", str(d), "rev-parse", "HEAD"], env=env, check=True, capture_output=True, text=True).stdout.strip()
         f = F.Fermeture(self.d / "s", {}, False)
         e = X.entree("npm", "x", "1.0.0", "git", commit=H40, depot="https://github.com/a/b.git")
         vrai = subprocess.run

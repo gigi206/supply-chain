@@ -387,13 +387,13 @@ def git_env(d):
 
 
 def g(d, *a, **k):
-    return subprocess.run(["/usr/bin/git", "-C", str(d), *a], env=git_env(d), check=True, capture_output=True, **k).stdout
+    return subprocess.run([F.GIT, "-C", str(d), *a], env=git_env(d), check=True, capture_output=True, **k).stdout
 
 
 def git_de(d):
     """La fonction git que objets_git attend, sur un dépôt local."""
     def git(*a, **k):
-        p = subprocess.run(["/usr/bin/git", "-C", str(d), *a], env=git_env(d), capture_output=True, **k)
+        p = subprocess.run([F.GIT, "-C", str(d), *a], env=git_env(d), capture_output=True, **k)
         if p.returncode:
             raise X.Refus(f"git {a[0]} : {p.stderr.decode()[-100:]}")
         return p.stdout
@@ -592,6 +592,26 @@ class Git(Base):
         f, _, _ = self.rapatrier(X.entree("generic", "s", self.commit, "git", commit=self.commit, depot=None))
         self.assertIn("sans adresse", f.refus[0]["raison"])
 
+    def test_binaire_git(self):
+        # correction 15 : FERMER_GIT ou /usr/bin/git, jamais une recherche dans le PATH ; chemin relatif ou absent : un refus, pas un plantage
+        e = X.entree("cargo", "b", "1.0", "git", commit=self.commit, depot="https://github.com/a/b")
+        vrai = F.GIT
+        self.addCleanup(setattr, F, "GIT", vrai)
+        absent = str(self.d / "absent/git")
+        for chemin, raison in (("git", "git : chemin non absolu : git"), (absent, f"git absent : {absent}")):
+            F.GIT = chemin
+            f, _, _ = self.rapatrier(e)
+            self.assertEqual(([x["raison"] for x in f.refus], f.fichiers), ([raison], []))
+        F.GIT = vrai
+        f, _, _ = self.rapatrier(e)
+        self.assertEqual(f.refus, [])
+        import os
+        import sys
+        for env, attendu in (({}, "/usr/bin/git"), ({"FERMER_GIT": "/opt/x/git"}, "/opt/x/git")):
+            p = subprocess.run([sys.executable, "-B", "-c", "import fermer; print(fermer.GIT)"], cwd=pathlib.Path(F.__file__).parent,
+                               env={"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"], **env}, capture_output=True, text=True)
+            self.assertEqual(p.stdout.strip(), attendu, p.stderr)
+
     def test_composer_archive(self):
         e = X.entree("composer", "a/b", "1.0", "git", commit=self.commit, depot="https://github.com/a/b.git", hashes={"sha1": "0" * 40})
         f, faits, _ = self.rapatrier(e)
@@ -609,7 +629,7 @@ class Git(Base):
         cfg = F.deballer(s, self.d / "dep")
         env = {**git_env(self.d), "GIT_CONFIG_GLOBAL": str(cfg), "GIT_ALLOW_PROTOCOL": ""}
         env.pop("GIT_ALLOW_PROTOCOL")
-        p = subprocess.run(["/usr/bin/git", "clone", "-q", "--branch", "dev", "https://github.com/a/b", str(self.d / "c")], env=env, capture_output=True, text=True)
+        p = subprocess.run([F.GIT, "clone", "-q", "--branch", "dev", "https://github.com/a/b", str(self.d / "c")], env=env, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertEqual((self.d / "c/dir/b.txt").read_text(), "b\n")
         g(self.d / "dep/a-b.git", "fsck", "--full", "--strict")
@@ -629,12 +649,12 @@ class Git(Base):
         cfg = F.deballer(s, self.d / "dep")
         env = {**git_env(self.d), "GIT_CONFIG_GLOBAL": str(cfg)}
         env.pop("GIT_ALLOW_PROTOCOL")
-        p = subprocess.run(["/usr/bin/git", "ls-remote", "https://github.com/a/b"], env=env, capture_output=True, text=True)
+        p = subprocess.run([F.GIT, "ls-remote", "https://github.com/a/b"], env=env, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
         vus = dict(reversed(l.split("\t")) for l in p.stdout.splitlines())
         for c in (self.commit, premier):
             self.assertEqual(vus.get(f"refs/commits/{c}"), c)
-        p = subprocess.run(["/usr/bin/git", "-C", str(self.d / "dep/a-b.git"), "fsck", "--full", "--strict"], env=git_env(self.d), capture_output=True, text=True)
+        p = subprocess.run([F.GIT, "-C", str(self.d / "dep/a-b.git"), "fsck", "--full", "--strict"], env=git_env(self.d), capture_output=True, text=True)
         self.assertEqual((p.returncode, p.stdout + p.stderr), (0, ""))
 
 
@@ -1129,6 +1149,61 @@ class Maven(Base):
 
 def zip_go(nom, ver, fichiers):
     return zip_de([(f"{nom}@{ver}/{c}", x) for c, x in fichiers.items()])
+
+
+class Arborescence(Base):
+    """Correction 15 : ce que le service consomme suit l'arborescence de Hermeto 0.64.0 (lue dans son code) : Go sous
+    gomod/pkg/mod/cache/download ; archives npm du registre (registry.npmjs.org, registry.yarnpkg.com) d'un package-lock à plat,
+    « <nom>-<version>.tgz », @ ôté et / changé en -. Le reste (JSR, yarn, pnpm) garde npm/<nom>/-/<fichier>."""
+    M = "example.com/Mod"   # majuscule : chemin échappé « !mod »
+
+    def test_go(self):
+        src = self.d / "src"
+        src.mkdir()
+        fs = {"go.mod": b"module example.com/Mod\n", "a.go": b"package mod\n"}
+        z = zip_go(self.M, "v1.0.0", fs)
+        (src / "go.mod").write_text(f"module p\n\ngo 1.24\n\nrequire {self.M} v1.0.0\n")
+        (src / "go.sum").write_text(f"{self.M} v1.0.0 h1:{F.h1_zip(z)}\n{self.M} v1.0.0/go.mod h1:{F.h1_mod(fs['go.mod'])}\n")
+        e = "example.com/!mod/@v/v1.0.0"
+        f, _, _, _, out = self.fermer(src, {f"https://proxy.golang.org/{e}.zip": z, f"https://proxy.golang.org/{e}.mod": fs["go.mod"]}, [{"type": "gomod"}])
+        attendu = [f"gomod/pkg/mod/cache/download/{e}.mod", f"gomod/pkg/mod/cache/download/{e}.zip"]
+        self.assertEqual((f.refus, sorted(x["chemin"] for x in f.fichiers)), ([], attendu))
+        self.assertEqual(sorted(p.relative_to(out / "deps").as_posix() for p in (out / "deps").rglob("*") if p.is_file()), attendu)
+
+    def test_npm(self):
+        x, y, a, j = tgz("x"), tgz("@s/y", "2.0.0"), tgz("vrai"), tgz("@jsr/j")
+        U = {"x": "https://registry.npmjs.org/x/-/x-1.0.0.tgz", "y": "https://registry.npmjs.org/@s/y/-/y-2.0.0.tgz",
+             "a": "https://registry.yarnpkg.com/vrai/-/vrai-1.0.0.tgz", "j": "https://npm.jsr.io/~/11/@jsr/j/1.0.0.tgz"}
+        e = {"node_modules/x": {"version": "1.0.0", "resolved": U["x"], "integrity": sri(x)},
+             "node_modules/@s/y": {"version": "2.0.0", "resolved": U["y"], "integrity": sri(y)},
+             "node_modules/alias": {"name": "vrai", "version": "1.0.0", "resolved": U["a"], "integrity": sri(a)},
+             "node_modules/@jsr/j": {"version": "1.0.0", "resolved": U["j"], "integrity": sri(j)}}
+        f, _, _, _, out = self.fermer(self.projet_npm(e), {U["x"]: x, U["y"]: y, U["a"]: a, U["j"]: j})
+        attendu = ["npm/@jsr/j/-/1.0.0.tgz", "npm/s-y-2.0.0.tgz", "npm/vrai-1.0.0.tgz", "npm/x-1.0.0.tgz"]
+        self.assertEqual((f.refus, sorted(c["chemin"] for c in f.fichiers)), ([], attendu))
+        self.assertEqual((out / "deps/npm/s-y-2.0.0.tgz").read_bytes(), y)
+
+    def test_yarn_inchange(self):
+        import hashlib as h
+        x = tgz("x")
+        u = "https://registry.yarnpkg.com/x/-/x-1.0.0.tgz"
+        src = self.d / "src"
+        src.mkdir()
+        (src / "package.json").write_text(json.dumps({"name": "p", "version": "1.0.0", "dependencies": {"x": "^1.0.0"}}))
+        (src / "yarn.lock").write_text(f'# yarn lockfile v1\n\n\nx@^1.0.0:\n  version "1.0.0"\n  resolved "{u}#{h.sha1(x).hexdigest()}"\n  integrity {sri(x)}\n')
+        f, _, _, _, _ = self.fermer(src, {u: x}, [{"type": "yarn"}])
+        self.assertEqual((f.refus, [c["chemin"] for c in f.fichiers]), ([], ["npm/x/-/x-1.0.0.tgz"]))
+
+    def test_collision(self):
+        # deux paquets, un même nom à plat : tous deux refusés avant tout téléchargement, quel que soit l'ordre (pas de premier arrivé)
+        ab, s = tgz("a-b"), tgz("@a/b")
+        U = {"ab": "https://registry.npmjs.org/a-b/-/a-b-1.0.0.tgz", "s": "https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz"}
+        e = {"node_modules/a-b": {"version": "1.0.0", "resolved": U["ab"], "integrity": sri(ab)},
+             "node_modules/@a/b": {"version": "1.0.0", "resolved": U["s"], "integrity": sri(s)}}
+        raison = "nom à plat de Hermeto partagé : npm/a-b-1.0.0.tgz (@a/b 1.0.0, a-b 1.0.0)"
+        for ordre in (e, dict(reversed(list(e.items())))):
+            f, _, _, vus, out = self.fermer(self.projet_npm(ordre), {U["ab"]: ab, U["s"]: s})
+            self.assertEqual(([x["raison"] for x in f.refus], f.fichiers, vus), ([raison, raison], [], []))
 
 
 class Vendor(Base):

@@ -1,0 +1,12 @@
+2026-11-26T15:38:13Z
+OK|go-oras|saine|code 0|sources inchangées|go: downloading github.com/ProtonMail/go-crypto v1.5.2 / go: downloading github.com/mitchellh/reflectwalk v1.0.2 / go: downloading github.com/cloudflare/circl v1.6.3
+OK|go-oras|altérée (v1.6.3.zip)|code 1|verifying github.com/cloudflare/circl@v1.6.3: checksum mismatch
+OK|go-yq|saine|code 0|sources inchangées|go: downloading github.com/mitchellh/go-wordwrap v1.0.1 / go: downloading github.com/google/go-cmp v0.6.0 / go: downloading github.com/apparentlymart/go-textseg/v17 v17.0.1
+OK|go-yq|altérée (v0.43.0.zip)|code 1|verifying golang.org/x/text@v0.43.0: checksum mismatch
+OK|cargo-ripgrep|saine|code 0|sources inchangées|Compiling lexopt v0.3.2 / Compiling textwrap v0.16.4 / Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.16s
+OK|cargo-ripgrep|altérée (windows-sys-0.61.2.crate)|code 101|error: checksum for `windows-sys v0.61.2` changed between lock files
+OK|cargo-fd|saine|code 0|sources inchangées|tikv-jemallocator v0.7.0 / Compiling fd-find v10.5.2 (/home/gigi/.cache/supply-chain-argo-l3/brouillon-c15-cache/reel/hors-reseau/cargo-fd-saine/src) / Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.01s
+OK|cargo-fd|altérée (linux-raw-sys-0.12.1.crate)|code 101|error: checksum for `linux-raw-sys v0.12.1` changed between lock files
+BILAN|{"construits": 4, "altérés refusés": 4, "KO": 0}
+CODE DE SORTIE 0
+2026-11-26T15:39:39Z

@@ -1,0 +1,6 @@
+2026-11-26T15:39:39Z
+OK|yarn-traefik|saine|code 0|sources inchangées|➤ YN0000: └ Completed in 2s 734ms / ➤ YN0000: · Done in 5s 881ms / 729
+OK|yarn-traefik|altérée (typescript-5.8.3.tgz)|code 1|➤ YN0018: │ typescript@npm:5.8.3: The remote archive doesn't match the expected checksum
+BILAN|{"construits": 1, "altérés refusés": 1, "KO": 0}
+CODE DE SORTIE 0
+2026-11-26T15:39:56Z

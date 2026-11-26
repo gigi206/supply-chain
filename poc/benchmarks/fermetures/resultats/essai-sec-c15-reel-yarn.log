@@ -1,0 +1,9 @@
+2026-11-26T15:34:59Z
+  complément : 45 entrées
+== yarn-traefik traefik/traefik@1267c74a 15:36:27Z ; Hermeto code 0 en 22 s ; nous en 65 s
+  OK|sbom|yarn-traefik|identiques 661|absents 0|en plus 0|locaux 1/1|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 661 aucune 0|propriétés 0|sans motif 0
+  fichiers : 0 de Hermeto retrouvés, 0 absents, 661 chez nous ; hors comparaison {'zips de yarn': 622}
+  fichiers de notre fermeture sans composant : 0 []
+BILAN|{"cas": 1, "cas KO": 0, "fichiers sans composant": 0, "fichiers retrouvés": 0, "fichiers absents": 0, "refus": 0, "IDENTIQUE": 661, "ABSENT": 0, "EN_PLUS": 0, "DESACCORD": 0, "HERMETO_SEULE": 0, "NOTRE_SEULE": 661, "ACCORD": 0, "SANS_EMPREINTE": 0, "PROPRIETE": 0, "LOCAL_TROUVE": 1, "LOCAL_ABSENT": 0, "LOCAL_EN_PLUS": 0, "PAQUET_ORPHELIN": 0}
+CODE DE SORTIE 0
+2026-11-26T15:36:27Z

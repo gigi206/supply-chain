@@ -1,0 +1,18 @@
+2026-11-26T15:39:56Z
+2026-11-26T15:39:56Z
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-gigi--claude-spares-spare-xKek5V/3776de81-f57a-4bf9-ac2a-9640164cba73/scratchpad/j2/sec_c15.py", line 16, in <module>
+    runpy.run_path(str(B / script), run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/gigi/.cache/supply-chain-argo-l3/brouillon-c15/sample_app.py", line 70, in <module>
+    shutil.copytree(SOURCE, src, ignore=shutil.ignore_patterns("node_modules", "dist", "sample-app"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/shutil.py", line 591, in copytree
+    with os.scandir(src) as itr:
+         ~~~~~~~~~~^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/gigi/.cache/sample-app'
+CODE DE SORTIE 1
+2026-11-26T15:39:56Z

@@ -59,6 +59,9 @@ def comparer(a, b):
         for s, garde in (("deps", lambda c: c.split("/")[0] in ("deps", "maven-sommes")), ("fermeture.json", lambda c: c == "fermeture.json"), ("bom.json", lambda c: c == "bom.json")):
             a_, b_ = {c: h for c, h in x[n].items() if garde(c)}, {c: h for c, h in y[n].items() if garde(c)}
             sortes[f"{s} {'égal' if a_ == b_ else 'différent'}"] += 1
+        # correction 15 : deps/ par contenu, chemins ignorés (même multiensemble de sha256)
+        a_, b_ = sorted(h for c, h in x[n].items() if c.startswith("deps/")), sorted(h for c, h in y[n].items() if c.startswith("deps/"))
+        sortes[f"deps par contenu {'égal' if a_ == b_ else 'différent'}"] += 1
     print("DÉTAIL|" + json.dumps(dict(sorted(sortes.items())), ensure_ascii=False))
     for n in sorted(set(x) ^ set(y)):
         print("D'UN SEUL CÔTÉ", n, "avant" if n in x else "après")

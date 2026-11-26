@@ -12,7 +12,8 @@ du poste, sans crochet, sans sous-module, en https, à un commit entier ; chaque
 Réglage relu (f.json, hors des sources du projet) : {"hotes": [nom d'hôte], "depots_maven": [adresse https], "roues": {"python": "3.13",
 "machine": "x86_64"}}. Il est recopié dans fermeture.json.
 
-Sortie : deps/<format>/…, bom.json, fermeture.json (adresse, taille, sha256 et preuve de chaque fichier ; noms de références git ; vendor/ de Go ;
+Sortie : deps/<format>/… (Go : deps/gomod/pkg/mod/cache/download/…, et archives npm du registre d'un package-lock à plat, deps/npm/<nom>-<version>.tgz,
+comme Hermeto 0.64.0 ; correction 15), bom.json, fermeture.json (adresse, taille, sha256 et preuve de chaque fichier ; noms de références git ; vendor/ de Go ;
 réglage), maven-sommes/checksums.sha256 (sommes de confiance de Maven, recalculées de fermeture.json).
 Dépendance git : deps/git/<dépôt>-<commit>.git.tar, dépôt nu superficiel écrit par l'outil (objets libres, deflate « stocké », tar trié,
 dates et propriétaires à 0) ; PHP : deps/git/<dépôt>-<commit>.tar (git archive : contenu de la distribution).
@@ -53,6 +54,12 @@ FORTES = {"sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_
 OPT = ("requirements_files", "requirements_build_files", "workspaces", "arbre")
 REGLAGE = {}  # réglage relu du passage en cours (posé et retiré par fermer)
 POM_DERIVE = ".pom absent du verrou (dérivé de l'artefact)"
+# Correction 15 : arborescence de Hermeto 0.64.0 (lue dans son code) pour ce que le service consomme. Go : le cache de téléchargement de
+# GOMODCACHE ; npm : archives du registre (ses deux hôtes, pas npm.jsr.io) d'un package-lock, à plat.
+GO = "gomod/pkg/mod/cache/download"
+REGISTRES_HERMETO = ("registry.npmjs.org", "registry.yarnpkg.com")
+# git : /usr/bin/git, ou FERMER_GIT (chemin absolu) ; jamais une recherche dans le PATH (correction 15)
+GIT = os.environ.get("FERMER_GIT") or "/usr/bin/git"
 TRANSPORT = re.compile(r"could not resolve host|failed to connect|connection (?:reset|refused|timed out)|timed out|early eof|rpc failed|"
                        r"unexpected disconnect|remote end hung up|gnutls|ssl|tls|transfer closed|recv failure|empty reply|http/2 stream|"
                        r"returned error: (?:5\d\d|429)", re.I)
@@ -604,6 +611,7 @@ class Fermeture:
         self.fichiers, self.refus, self.vus, self.git_faits, self.verrou = [], [], {}, {}, threading.Lock()
         self.git_notes, self.refusees, self.manques = {}, [], []
         self.modules = {}  # Gradle : (nom, version) -> entrée du .module du composant (modules_gradle)
+        self.collisions = {}  # npm à plat : chemin partagé -> raison (collisions_npm, avant tout téléchargement)
 
     def ecrire(self, rel, b, url, preuve, purls=()):
         p = self.sortie / "deps" / sur(rel)
@@ -630,10 +638,16 @@ class Fermeture:
     def npm(self, e):
         base = e["nom"].rsplit("/", 1)[-1]
         url = e["url"] or f"https://registry.npmjs.org/{e['nom']}/-/{base}-{e['version']}.tgz"
+        plat = npm_plat(e)
+        if plat in self.collisions:
+            raise X.Refus(self.collisions[plat])
         b = get(url)
         ok = verifier(b, e["hashes"])
         f = urllib.parse.unquote(pathlib.PurePosixPath(urllib.parse.urlsplit(url).path).name)
-        if e["source"] == "registre":
+        if plat:
+            sur(f"npm/{e['nom']}/-/{f}")  # le nom passe le même contrôle qu'avant la mise à plat (« .. » reste refusé)
+            rel = plat
+        elif e["source"] == "registre":
             rel = f"npm/{e['nom']}/-/{f}"
         else:
             rel = f"npm-url/{hashlib.sha256(url.encode()).hexdigest()[:16]}/{f}"
@@ -667,7 +681,7 @@ class Fermeture:
 
     def golang(self, e):
         b = get(e["url"])
-        return {**e, "sha256": self.ecrire(f"go/{echappe(e['nom'])}/@v/{echappe(e['version'])}.zip", b, e["url"], verifier(b, e["hashes"]), [X.purl(e)])}
+        return {**e, "sha256": self.ecrire(f"{GO}/{echappe(e['nom'])}/@v/{echappe(e['version'])}.zip", b, e["url"], verifier(b, e["hashes"]), [X.purl(e)])}
 
     def gem(self, e):
         url = (e["url"] or "").replace("http://rubygems.org/", "https://rubygems.org/")
@@ -805,7 +819,12 @@ class Fermeture:
         d = self.sortie / "tmp-git" / hashlib.sha256((depot + e["commit"] + str(archive)).encode()).hexdigest()[:16]
 
         def lancer(*a, **k):
-            return subprocess.run(["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-C", str(d), *a], env=env, capture_output=True, timeout=600, **k)
+            if not GIT.startswith("/"):
+                raise X.Refus(f"git : chemin non absolu : {GIT}")
+            try:
+                return subprocess.run([GIT, "-c", "core.hooksPath=/dev/null", "-C", str(d), *a], env=env, capture_output=True, timeout=600, **k)
+            except FileNotFoundError:
+                raise X.Refus(f"git absent : {GIT}") from None
 
         def git(*a, **k):
             p = lancer(*a, **k)
@@ -900,14 +919,39 @@ def poms_derives(es):
     return r
 
 
+def cle_fusion(e):
+    return (e["type"], e["nom"], e["version"], e["commit"], tuple((e.get("qualif") or {}).items()), e["source"], e["url"], tuple(sorted(e["hashes"].items())))
+
+
 def lire(src, paquets):
-    es = []
+    es, plats = [], set()
     for pk in paquets:
         l = verrous.LECTEURS[pk["type"]](src, pk.get("path", "."), {k: pk[k] for k in OPT if k in pk})
         if pk["type"] in ("maven", "x-maven"):
             l += poms_derives(l)
+        if pk["type"] == "npm":
+            # correction 15 : seules les archives d'un package-lock prennent le nom à plat de Hermeto (pas yarn ni pnpm)
+            plats |= {cle_fusion(e) for e in l}
         es += l
-    return X.fusion(es)
+    return [{**e, "plat": True} if cle_fusion(e) in plats else e for e in X.fusion(es)]
+
+
+def npm_plat(e):
+    """Chemin à plat d'une archive npm du registre lue dans un package-lock, comme Hermeto (npm/resolver.py) : « <nom>-<version>.tgz »,
+    @ ôté en tête, / changé en - ; None sinon."""
+    if not e.get("plat") or e["type"] != "npm" or e["source"] != "registre" or urllib.parse.urlsplit(e["url"] or "").hostname not in REGISTRES_HERMETO:
+        return None
+    return "npm/" + f"{e['nom']}-{e['version']}.tgz".removeprefix("@").replace("/", "-")
+
+
+def collisions_npm(es):
+    """Chemins à plat partagés par plusieurs archives : toutes refusées, avec une raison qui ne dépend pas de l'ordre."""
+    r = collections.defaultdict(set)
+    for e in es:
+        p = npm_plat(e)
+        if p:
+            r[p].add((e["nom"], e["version"], e["url"], tuple(sorted(e["hashes"].items()))))
+    return {p: f"nom à plat de Hermeto partagé : {p} ({', '.join(sorted(f'{n} {v}' for n, v, _, _ in s))})" for p, s in r.items() if len(s) > 1}
 
 
 def gradle_groupes(es):
@@ -1105,7 +1149,7 @@ def mods_go(ferm, src, paquets):
             b = get(u)
             if h1_mod(b) != h:
                 raise X.Refus(f"go.mod de {m} {v} : empreinte fausse")
-            ferm.ecrire(f"go/{echappe(m)}/@v/{echappe(v)}.mod", b, u, ["h1", "métadonnées du graphe"])
+            ferm.ecrire(f"{GO}/{echappe(m)}/@v/{echappe(v)}.mod", b, u, ["h1", "métadonnées du graphe"])
         with concurrent.futures.ThreadPoolExecutor(8) as pool:
             list(pool.map(un, sorted(mods.items())))
         n += len(mods)
@@ -1318,6 +1362,7 @@ def fermer(src, sortie, paquets, complement=None, roues=False, reglage=None):
         es = gradle_groupes(fichiers_pypi(lire(src, paquets), roues, REGLAGE.get("roues")))
         f = Fermeture(sortie, complement or {}, roues)
         f.modules = modules_gradle(es)
+        f.collisions = collisions_npm(es)
         faits = f.lancer(es)
         for _ in range(3):
             cachees = [c for c in crates_cachees(f, faits) if X.purl(c) not in {X.purl(x) for x in faits}]

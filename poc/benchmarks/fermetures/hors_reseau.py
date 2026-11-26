@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import urllib.parse
 import zipfile
 
 import reel as R
@@ -28,12 +29,18 @@ ICI = pathlib.Path(__file__).resolve().parent
 T = R.W / "hors-reseau"
 
 SERVEUR = r"""
-import http.server, os, sys, urllib.parse
+import http.server, json, os, sys, urllib.parse
 racine, port = sys.argv[1], int(sys.argv[2])
+carte = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        p = os.path.realpath(os.path.join(racine, urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).lstrip("/")))
-        ok = p.startswith(os.path.realpath(racine) + os.sep) and os.path.isfile(p)
+        c = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if carte is not None:
+            p = carte.get(c, "/absent")
+            ok = os.path.isfile(p)
+        else:
+            p = os.path.realpath(os.path.join(racine, c.lstrip("/")))
+            ok = p.startswith(os.path.realpath(racine) + os.sep) and os.path.isfile(p)
         self.send_response(200 if ok else 404)
         b = open(p, "rb").read() if ok else b""
         self.send_header("Content-Length", str(len(b)))
@@ -43,6 +50,18 @@ class H(http.server.BaseHTTPRequestHandler):
         pass
 http.server.ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
 """
+
+
+ORIGINE = {}  # copie altérée de deps/ -> deps/ d'origine, dont fermeture.json donne la carte (aucun fermeture.json hors d'une vraie fermeture)
+
+
+def carte_npm(deps, tmp):
+    """Correction 15 : chemin d'adresse du registre -> archive de deps/, lu dans le fermeture.json de la fermeture (d'origine pour une copie
+    altérée). Le serveur ne suppose plus que l'arborescence recopie les adresses du registre (à plat pour un package-lock, comme chez Hermeto)."""
+    fs = json.loads((ORIGINE.get(deps, deps).parent / "fermeture.json").read_text())["fichiers"]
+    c = {urllib.parse.unquote(urllib.parse.urlsplit(f["url"]).path): str(deps / f["chemin"]) for f in fs if f["chemin"].startswith("npm/")}
+    (tmp / "carte.json").write_text(json.dumps(c, sort_keys=True))
+    return tmp / "carte.json"
 
 
 def empreinte_sources(d):
@@ -68,7 +87,7 @@ def npm(src, deps, tmp, outil):
     if outil == "pnpm":
         x = HOME / ".local/share/mise/installs/pnpm/11.0.9"
         commande = commande.replace(f"node {x}/pnpm", str(next(p for p in (x / "pnpm", x / "bin/pnpm") if p.exists())))
-    return lancer(src, f"{PY} -I {tmp}/serveur.py {deps}/npm 4873 & sleep 1; {commande}; find node_modules -name package.json | wc -l",
+    return lancer(src, f"{PY} -I {tmp}/serveur.py {deps}/npm 4873 {carte_npm(deps, tmp)} & sleep 1; {commande}; find node_modules -name package.json | wc -l",
                   {"PATH": f"{NODE}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "npm_config_cache": str(tmp / "cache"), "npm_config_update_notifier": "false",
                    "XDG_DATA_HOME": str(tmp / "data"), "XDG_CACHE_HOME": str(tmp / "xcache"), "XDG_STATE_HOME": str(tmp / "etat"), "npm_config_fetch_retries": "0",
                    "npm_config_manage_package_manager_versions": "false", "pnpm_config_pm_on_fail": "ignore", "pnpm_config_trust_policy": "off", "pnpm_config_minimum_release_age": "0", "npm_config_pm_on_fail": "ignore", "CI": "1"})
@@ -77,7 +96,7 @@ def npm(src, deps, tmp, outil):
 def yarn(src, deps, tmp, _):
     """yarn convertit lui-même les .tgz servis par la boucle locale et contrôle le checksum de yarn.lock : la preuve différée."""
     (tmp / "serveur.py").write_text(SERVEUR)
-    return lancer(src, f"{PY} -I {tmp}/serveur.py {deps}/npm 4873 & sleep 1; node {R.YARN} install --immutable --mode=skip-build; find node_modules -name package.json | wc -l",
+    return lancer(src, f"{PY} -I {tmp}/serveur.py {deps}/npm 4873 {carte_npm(deps, tmp)} & sleep 1; node {R.YARN} install --immutable --mode=skip-build; find node_modules -name package.json | wc -l",
                   {"PATH": f"{NODE}:/usr/bin:/bin", "HOME": str(tmp / "maison"), "YARN_NPM_REGISTRY_SERVER": "http://127.0.0.1:4873", "YARN_UNSAFE_HTTP_WHITELIST": "127.0.0.1",
                    "YARN_ENABLE_GLOBAL_CACHE": "false", "YARN_CACHE_FOLDER": str(tmp / "cache"), "YARN_GLOBAL_FOLDER": str(tmp / "global"), "YARN_INSTALL_STATE_PATH": str(tmp / "etat.gz"),
                    "YARN_ENABLE_TELEMETRY": "0", "YARN_HTTP_RETRY": "0", "YARN_COMPRESSION_LEVEL": "0"})
@@ -87,7 +106,7 @@ def go(src, deps, tmp, version):
     g = {"1.24.7": R.GO / "go"}.get(version) or TC / f"toolchain@v0.0.1-go{version}.linux-amd64/bin/go"
     return lancer(src, f"{g} version; {g} build -trimpath -buildvcs=false -o {tmp}/sortie/ ./... && sha256sum {tmp}/sortie/* | cut -c1-16",
                   {"PATH": "/usr/bin:/bin", "HOME": str(tmp / "maison"), "GOPATH": str(tmp / "gopath"), "GOMODCACHE": str(tmp / "mod"), "GOCACHE": str(tmp / "cache"),
-                   "GOPROXY": f"file://{deps}/go", "GOSUMDB": "off", "GOTOOLCHAIN": "local", "GOFLAGS": "-mod=readonly", "CGO_ENABLED": "0"})
+                   "GOPROXY": f"file://{deps}/gomod/pkg/mod/cache/download", "GOSUMDB": "off", "GOTOOLCHAIN": "local", "GOFLAGS": "-mod=readonly", "CGO_ENABLED": "0"})
 
 
 def cargo(src, deps, tmp, _):
@@ -111,10 +130,11 @@ def pip(src, deps, tmp, _):
                   {"PATH": "/usr/bin:/bin", "HOME": str(tmp / "maison"), "PIP_DISABLE_PIP_VERSION_CHECK": "1", "TMPDIR": str(tmp)})
 
 
-CAS = [("npm-setup-node", "", npm, "npm", "npm/*/-/*.tgz", "EINTEGRITY"), ("npm-cache", "", npm, "npm", "npm/*/-/*.tgz", "EINTEGRITY"),
+CAS = [("npm-setup-node", "", npm, "npm", "npm/*.tgz", "EINTEGRITY"), ("npm-cache", "", npm, "npm", "npm/*.tgz", "EINTEGRITY"),
        ("pnpm-ni", "", npm, "pnpm", "npm/*/-/*.tgz", "TARBALL_INTEGRITY|integrity"), ("pnpm-defu", "", npm, "pnpm", "npm/*/-/*.tgz", "TARBALL_INTEGRITY|integrity"),
        ("yarn-traefik", "webui", yarn, None, "npm/typescript/-/*.tgz", "YN0018"),
-       ("go-oras", "", go, "1.27.3", "go/**/*.zip", "checksum mismatch"), ("go-yq", "", go, "1.27.3", "go/**/*.zip", "checksum mismatch"),
+       ("go-oras", "", go, "1.27.3", "gomod/pkg/mod/cache/download/**/*.zip", "checksum mismatch"),
+       ("go-yq", "", go, "1.27.3", "gomod/pkg/mod/cache/download/**/*.zip", "checksum mismatch"),
        ("cargo-ripgrep", "", cargo, None, "cargo/*.crate", "checksum"), ("cargo-fd", "", cargo, None, "cargo/*.crate", "checksum"),
        ("pip-sigstore", "install", pip, None, "pip/*-py3-none-any.whl", "hash")]
 
@@ -149,6 +169,7 @@ def alterer(deps, motif):
     if d.exists():
         shutil.rmtree(d)
     shutil.copytree(deps, d / "deps", copy_function=os.link)
+    ORIGINE[d / "deps"] = deps  # carte du serveur npm : celle de la fermeture d'origine (correction 15)
     f = max((d / "deps").glob(motif), key=lambda p: p.stat().st_size)
     b = modifier_valide(f.read_bytes(), f.name)
     f.unlink()

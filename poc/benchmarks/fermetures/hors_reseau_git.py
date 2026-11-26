@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tarfile
 import tomllib
+import urllib.parse
 import zlib
 
 import corpus
@@ -41,6 +42,7 @@ TEMOINS = [("symfony/console", "ea1860277087a43c75a02591d71a5a217682f494"), ("py
 SERVEUR = r"""
 import http.server, json, os, ssl, sys, urllib.parse
 racine, port, carte, cert = sys.argv[1], int(sys.argv[2]), json.load(open(sys.argv[3])), sys.argv[4]
+registre = carte.pop("", None)  # correction 15 : chemin d'adresse du registre -> archive ; absente (images) : rien ne change
 hotes = {urllib.parse.urlsplit(u).hostname for u in carte}
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain(cert)
 class H(http.server.BaseHTTPRequestHandler):
@@ -63,6 +65,9 @@ class H(http.server.BaseHTTPRequestHandler):
         else:
             p = os.path.realpath(os.path.join(racine, "npm", c.lstrip("/")))
             ok = p.startswith(os.path.realpath(racine) + os.sep) and os.path.isfile(p)
+            if registre is not None:
+                p = registre.get(c, "/absent")
+                ok = os.path.isfile(p)
         b = open(p, "rb").read() if ok else b""
         self.send_response(200 if ok else 404); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def log_message(self, f, *a):
@@ -395,7 +400,7 @@ def sans_mandataire():
         shutil.copytree(base / "src", t / "src", symlinks=True)
         cfg, ds = depots_outil(base / "nous", base / "depots-O")
         (t / "serveur.py").write_text(H.SERVEUR)
-        code, sortie = H.lancer(t / "src", f"{H.PY} -I {t}/serveur.py {base}/nous/deps/npm 4873 & sleep 1; npm ci --ignore-scripts --no-audit --no-fund --registry=http://127.0.0.1:4873/",
+        code, sortie = H.lancer(t / "src", f"{H.PY} -I {t}/serveur.py {base}/nous/deps/npm 4873 {H.carte_npm(base / 'nous/deps', t)} & sleep 1; npm ci --ignore-scripts --no-audit --no-fund --registry=http://127.0.0.1:4873/",
                                 {"PATH": f"{H.NODE}:/usr/bin:/bin", "HOME": str(t / "maison"), "npm_config_cache": str(t / "cache"), "npm_config_update_notifier": "false", "npm_config_fetch_retries": "0", **env_outil(cfg)})
         print(f"{nom}|sans mandataire|code {code}|{' / '.join(x.strip() for x in sortie.splitlines() if 'error' in x)[:300]}", flush=True)
         vider(t)
@@ -428,8 +433,9 @@ def npm(src, deps, tmp, envg):
     (tmp / "serveur.py").write_text(SERVEUR)
     fs = json.loads((deps.parent / "fermeture.json").read_text())["fichiers"]
     carte = {f["url"]: str(deps / f["chemin"]) for f in fs if f["chemin"].startswith("npm-url/")}
+    registre = {urllib.parse.unquote(urllib.parse.urlsplit(f["url"]).path): str(deps / f["chemin"]) for f in fs if f["chemin"].startswith("npm/")}
     es = git_de(src, "npm")
-    (tmp / "carte.json").write_text(json.dumps(carte))
+    (tmp / "carte.json").write_text(json.dumps({**carte, "": registre}))
     sans = {"_PACOTE_NO_PREPARE_": "\n".join(sorted({e["depot_verrou"] for e in es}))} if SANS_PREPARATION else {}
     cert, ac = certificat(tmp, {u.split("/")[2] for u in carte} or {"banc.invalid"})
     code, sortie = H.lancer(src, f"{H.PY} -I {tmp}/serveur.py {deps} 4873 {tmp}/carte.json {cert} & sleep 1; "

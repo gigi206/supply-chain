@@ -1,0 +1,36 @@
+2026-11-26T15:33:56Z
+== cargo-ripgrep BurntSushi/ripgrep@669cb4c7 15:34:02Z ; Hermeto code 0 en 2 s ; nous en 3 s
+  OK|sbom|cargo-ripgrep|identiques 61|absents 0|en plus 0|locaux 3/3|empreintes accord 54 désaccord 0 hermeto seul 0 nous seuls 0 aucune 7|propriétés 0|sans motif 0
+  fichiers : 2936 de Hermeto retrouvés, 0 absents, 54 chez nous ; hors comparaison {'cargo-checksum.json': 54}
+  fichiers de notre fermeture sans composant : 0 []
+== cargo-fd sharkdp/fd@817a5bef 15:34:10Z ; Hermeto code 0 en 1 s ; nous en 6 s
+  OK|sbom|cargo-fd|identiques 88|absents 0|en plus 0|locaux 1/1|empreintes accord 88 désaccord 0 hermeto seul 0 nous seuls 0 aucune 0|propriétés 0|sans motif 0
+  fichiers : 7881 de Hermeto retrouvés, 0 absents, 88 chez nous ; hors comparaison {'cargo-checksum.json': 88}
+  fichiers de notre fermeture sans composant : 0 []
+== go-oras oras-project/oras@2b622631 15:34:34Z ; Hermeto code 0 en 13 s ; nous en 9 s
+  OK|sbom|go-oras|identiques 27|absents 0|en plus 8|locaux 0/51|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 27 aucune 0|propriétés 0|sans motif 0
+    EN_PLUS|golang|github.com/frankban/quicktest|v1.14.6
+    EN_PLUS|golang|github.com/google/go-cmp|v0.6.0
+    EN_PLUS|golang|github.com/kr/pretty|v0.3.1
+    EN_PLUS|golang|github.com/kr/text|v0.2.0
+    EN_PLUS|golang|github.com/rogpeppe/go-internal|v1.9.0
+    EN_PLUS|golang|github.com/stretchr/testify|v1.12.1
+    EN_PLUS|golang|go.yaml.in/yaml/v3|v3.0.5
+    EN_PLUS|golang|gopkg.in/check.v1|v0.0.0-20161208181325-20d25e280405
+  fichiers : 58 de Hermeto retrouvés, 0 absents, 74 chez nous ; hors comparaison {'list': 26, 'info': 27, 'lock': 1, 'ziphash': 27, 'sumdb': 7}
+  fichiers de notre fermeture sans composant : 0 []
+== go-yq mikefarah/yq@c6afd2fa 15:34:59Z ; Hermeto code 0 en 20 s ; nous en 4 s
+  OK|sbom|go-yq|identiques 33|absents 0|en plus 8|locaux 0/5|empreintes accord 0 désaccord 0 hermeto seul 0 nous seuls 33 aucune 0|propriétés 0|sans motif 0
+    EN_PLUS|golang|github.com/alecthomas/assert/v2|v2.11.0
+    EN_PLUS|golang|github.com/davecgh/go-spew|v1.1.1
+    EN_PLUS|golang|github.com/go-test/deep|v1.0.3
+    EN_PLUS|golang|github.com/hexops/gotextdiff|v1.0.3
+    EN_PLUS|golang|github.com/pmezard/go-difflib|v1.0.0
+    EN_PLUS|golang|github.com/stretchr/testify|v1.7.0
+    EN_PLUS|golang|github.com/zclconf/go-cty-debug|v0.0.0-20240509010212-0d6042c53940
+    EN_PLUS|golang|gopkg.in/yaml.v3|v3.0.0-20200313102051-9f266ea9e77c
+  fichiers : 75 de Hermeto retrouvés, 0 absents, 89 chez nous ; hors comparaison {'list': 40, 'info': 33, 'lock': 1, 'ziphash': 33, 'sumdb': 7}
+  fichiers de notre fermeture sans composant : 0 []
+BILAN|{"cas": 4, "cas KO": 0, "fichiers sans composant": 0, "fichiers retrouvés": 10950, "fichiers absents": 0, "refus": 0, "IDENTIQUE": 209, "ABSENT": 0, "EN_PLUS": 16, "DESACCORD": 0, "HERMETO_SEULE": 0, "NOTRE_SEULE": 60, "ACCORD": 142, "SANS_EMPREINTE": 7, "PROPRIETE": 0, "LOCAL_TROUVE": 4, "LOCAL_ABSENT": 56, "LOCAL_EN_PLUS": 2, "PAQUET_ORPHELIN": 0}
+CODE DE SORTIE 0
+2026-11-26T15:34:59Z

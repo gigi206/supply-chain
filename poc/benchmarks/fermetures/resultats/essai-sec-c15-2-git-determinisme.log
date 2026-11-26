@@ -1,0 +1,23 @@
+2026-11-26T15:54:01Z
+2026-11-26T15:54:01Z
+cargo-uuid|uuid-rs-uuid-|sha256 identique : True|f813235880efb7d3
+cargo-uuid|github.com-uuid-rs-uuid|fsck --full --strict : code 0 
+cargo-rand|rust-random-rand-|sha256 identique : True|a61a226966cb100d
+cargo-rand|github.com-rust-random-rand|fsck --full --strict : code 0 
+cargo-randr|pop-os-cosmic-protocols-|sha256 identique : True|abbfa9170be1324c
+cargo-randr|github.com-pop-os-cosmic-protocols|fsck --full --strict : code 0 
+cargo-yazi|yazi-rs-ratatui-|sha256 identique : True|23f41fb3d1975a70
+cargo-yazi|github.com-yazi-rs-ratatui|fsck --full --strict : code 0 
+npm-positif|hermetoproject-integration-tests-|sha256 identique : True|b52d74122bc87893
+npm-positif|kevva-is-positive-|sha256 identique : True|f5a56de0e9926318
+npm-positif|kevva-is-positive-|sha256 identique : True|1bb901682245b3bc
+npm-positif|github.com-hermetoproject-integration-tests|fsck --full --strict : code 0 
+npm-positif|github.com-kevva-is-positive|fsck --full --strict : code 0 
+npm-fecha|taylorhakes-fecha-|sha256 identique : True|ea121b57f2a77ed1
+npm-fecha|github.com-taylorhakes-fecha|fsck --full --strict : code 0 
+npm-chalk|chalk-chalk-|sha256 identique : True|755a094362df7a2d
+npm-chalk|sindresorhus-is-interactive-|sha256 identique : True|9dafea84c341a7c8
+npm-chalk|github.com-chalk-chalk|fsck --full --strict : code 0 
+npm-chalk|github.com-sindresorhus-is-interactive|fsck --full --strict : code 0 
+CODE DE SORTIE 0
+2026-11-26T15:54:57Z

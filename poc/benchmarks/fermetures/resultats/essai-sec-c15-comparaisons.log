@@ -1,0 +1,143 @@
+2026-11-26T15:41:09Z
+== comparer_fermetures (brouillon) : cache des bancs (c14) face au cache fantôme
+ÉGALE|reel/git/npm-chalk/nous|7 chemins changés|[('npm/ansi-regex/-/ansi-regex-6.0.1.tgz', 'npm/ansi-regex-6.0.1.tgz'), ('npm/ansi-styles/-/ansi-styles-6.2.1.tgz', 'npm/ansi-styles-6.2.1.tgz')]
+ÉGALE|reel/git/npm-fecha/nous|2 chemins changés|[('npm/fecha/-/fecha-4.2.2.tgz', 'npm/fecha-4.2.2.tgz'), ('npm/fecha/-/fecha-4.2.3.tgz', 'npm/fecha-4.2.3.tgz')]
+ÉGALE|reel/go-oras/nous|74 chemins changés|[('go/dario.cat/mergo/@v/v1.0.2.mod', 'gomod/pkg/mod/cache/download/dario.cat/mergo/@v/v1.0.2.mod'), ('go/dario.cat/mergo/@v/v1.0.2.zip', 'gomod/pkg/mod/cache/download/dario.cat/mergo/@v/v1.0.2.zip')]
+ÉGALE|reel/go-yq/nous|89 chemins changés|[('go/github.com/a8m/envsubst/@v/v1.4.3.mod', 'gomod/pkg/mod/cache/download/github.com/a8m/envsubst/@v/v1.4.3.mod'), ('go/github.com/a8m/envsubst/@v/v1.4.3.zip', 'gomod/pkg/mod/cache/download/github.com/a8m/envsubst/@v/v1.4.3.zip')]
+ÉGALE|reel/npm-cache/nous|584 chemins changés|[('npm/@actions/cache/-/cache-6.2.0.tgz', 'npm/actions-cache-6.2.0.tgz'), ('npm/@actions/core/-/core-3.0.1.tgz', 'npm/actions-core-3.0.1.tgz')]
+ÉGALE|reel/npm-setup-node/nous|474 chemins changés|[('npm/@actions/cache/-/cache-6.3.0.tgz', 'npm/actions-cache-6.3.0.tgz'), ('npm/@actions/core/-/core-3.0.1.tgz', 'npm/actions-core-3.0.1.tgz')]
+ÉGALE|sample-app/fermeture|3 chemins changés|[('go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod'), ('go/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip')]
+ÉGALE|sample-app/fermeture-2|3 chemins changés|[('go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod'), ('go/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip')]
+CHEMINS|{"Go": 167, "npm à plat": 1069}
+BILAN|{"sans avant": 14, "égales hors chemins, chemins changés": 8, "égales hors chemins, mêmes chemins": 6}
+== bom.json : cache des bancs face au cache fantôme (octets)
+égal ./reel/cargo-fd/nous/bom.json
+égal ./reel/cargo-ripgrep/nous/bom.json
+égal ./reel/git/npm-chalk/nous/bom.json
+égal ./reel/git/npm-fecha/nous/bom.json
+égal ./reel/git/npm-positif/nous/bom.json
+égal ./reel/go-oras/nous/bom.json
+égal ./reel/go-yq/nous/bom.json
+égal ./reel/npm-cache/nous/bom.json
+égal ./reel/npm-setup-node/nous/bom.json
+égal ./reel/pnpm-defu/nous/bom.json
+égal ./reel/pnpm-ni/nous/bom.json
+égal ./reel/yarn-traefik/nous/bom.json
+égal ./sample-app/fermeture-2/bom.json
+égal ./sample-app/fermeture/bom.json
+== marqueur interne « plat » dans les sorties du cache fantôme
+fichiers qui le portent : 0
+== nos chemins face à ceux de Hermeto relancé par reel.py
+npm-setup-node|nous 474|Hermeto 474|nos chemins chez Hermeto : 474 (mêmes octets : 474)|nos chemins absents chez Hermeto : 0 []|Hermeto en plus, par extension : []
+npm-cache|nous 584|Hermeto 584|nos chemins chez Hermeto : 584 (mêmes octets : 584)|nos chemins absents chez Hermeto : 0 []|Hermeto en plus, par extension : []
+pnpm-ni|nous 522|Hermeto 522|nos chemins chez Hermeto : 0 (mêmes octets : 0)|nos chemins absents chez Hermeto : 522 ['npm/@antfu/eslint-config/-/eslint-config-9.2.0.tgz', 'npm/@antfu/install-pkg/-/install-pkg-1.1.0.tgz', 'npm/@antfu/ni/-/ni-30.3.0.tgz']|Hermeto en plus, par extension : ['tgz']
+pnpm-defu|nous 500|Hermeto 500|nos chemins chez Hermeto : 0 (mêmes octets : 0)|nos chemins absents chez Hermeto : 500 ['npm/@babel/code-frame/-/code-frame-7.29.0.tgz', 'npm/@babel/helper-string-parser/-/helper-string-parser-7.27.1.tgz', 'npm/@babel/helper-validator-identifier/-/helper-validator-identifier-7.28.5.tgz']|Hermeto en
+go-oras|nous 74|Hermeto 178|nos chemins chez Hermeto : 59 (mêmes octets : 59)|nos chemins absents chez Hermeto : 15 ['gomod/pkg/mod/cache/download/github.com/frankban/quicktest/@v/v1.14.6.mod', 'gomod/pkg/mod/cache/download/github.com/frankban/quicktest/@v/v1.14.6.zip', 'gomod/pkg/mod/cache/download/github.com/google/go-cmp/@v/v
+go-yq|nous 89|Hermeto 224|nos chemins chez Hermeto : 76 (mêmes octets : 76)|nos chemins absents chez Hermeto : 13 ['gomod/pkg/mod/cache/download/github.com/alecthomas/assert/v2/@v/v2.11.0.mod', 'gomod/pkg/mod/cache/download/github.com/alecthomas/assert/v2/@v/v2.11.0.zip', 'gomod/pkg/mod/cache/download/github.com/davecgh/go-spew/
+yarn-traefik|nous 661|Hermeto 622|nos chemins chez Hermeto : 0 (mêmes octets : 0)|nos chemins absents chez Hermeto : 661 ['npm/@adobe/css-tools/-/css-tools-4.4.2.tgz', 'npm/@asamuzakjp/css-color/-/css-color-5.1.11.tgz', 'npm/@asamuzakjp/dom-selector/-/dom-selector-7.1.1.tgz']|Hermeto en plus, par extension : ['zip']
+== verdicts face au repassage 4 (horodatages neutralisés ; lignes OK/KO et BILAN seulement)
+-- hors-reseau-11 / sec-c15-hors-reseau-npm
+< BILAN|{"construits": 9, "altérés refusés": 9, "KO": 2}
+< KO|pnpm-ni|altérée (typescript-6.0.3.tgz)|code 1|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+< KO|pnpm-ni|saine|code 1|sources inchangées|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+< OK|cargo-fd|altérée (linux-raw-sys-0.12.1.crate)|code 101|error: checksum for `linux-raw-sys v0.12.1` changed between lock files
+< OK|cargo-fd|saine|code 0|sources inchangées|ompiling tikv-jemallocator v0.7.0 / Compiling fd-find v10.5.2 (/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/hors-reseau/cargo-fd-saine/src) / Finished `dev` profile [unoptimi
+< OK|cargo-ripgrep|altérée (windows-sys-0.61.2.crate)|code 101|error: checksum for `windows-sys v0.61.2` changed between lock files
+< OK|cargo-ripgrep|saine|code 0|sources inchangées|Compiling textwrap v0.16.4 / Compiling lexopt v0.3.2 / Finished `dev` profile [unoptimized + debuginfo] target(s) in 
+< OK|go-oras|altérée (v1.6.3.zip)|code 1|verifying github.com/cloudflare/circl@v1.6.3: checksum mismatch
+< OK|go-oras|saine|code 0|sources inchangées|go: downloading github.com/ProtonMail/go-crypto v1.5.2 / go: downloading github.com/mitchellh/reflectwalk v1.0.2 / go: downloading github.com/cloudflare/circl v1.6.3
+< OK|go-yq|altérée (v0.43.0.zip)|code 1|verifying golang.org/x/text@v0.43.0: checksum mismatch
+< OK|go-yq|saine|code 0|sources inchangées|go: downloading github.com/mitchellh/go-wordwrap v1.0.1 / go: downloading github.com/google/go-cmp v0.6.0 / go: downloading github.com/apparentlymart/go-textseg/v17 v17.0.1
+> BILAN|{"construits": 3, "altérés refusés": 3, "KO": 2}
+> KO|pnpm-ni|altérée (typescript-6.0.3.tgz)|code 1|tsx is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+> KO|pnpm-ni|saine|code 1|sources inchangées|typescript is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+< OK|pip-sigstore|altérée (pygments-2.21.0-py3-none-any.whl)|code 1|ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine t
+< OK|pip-sigstore|saine|code 0|sources inchangées|28
+< OK|yarn-traefik|altérée (typescript-5.8.3.tgz)|code 1|➤ YN0018: │ typescript@npm:5.8.3: The remote archive doesn't match the expected checksum
+< OK|yarn-traefik|saine|code 0|sources inchangées|➤ YN0000: └ Completed in   / ➤ YN0000: · Done in   / 729
+-- hors-reseau-11 / sec-c15-hors-reseau-go
+< BILAN|{"construits": 9, "altérés refusés": 9, "KO": 2}
+< KO|pnpm-ni|altérée (typescript-6.0.3.tgz)|code 1|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+< KO|pnpm-ni|saine|code 1|sources inchangées|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+> BILAN|{"construits": 4, "altérés refusés": 4, "KO": 0}
+< OK|cargo-fd|saine|code 0|sources inchangées|ompiling tikv-jemallocator v0.7.0 / Compiling fd-find v10.5.2 (/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/hors-reseau/cargo-fd-saine/src) / Finished `dev` profile [unoptimi
+> OK|cargo-fd|saine|code 0|sources inchangées|tikv-jemallocator v0.7.0 / Compiling fd-find v10.5.2 (/home/gigi/.cache/supply-chain-argo-l3/brouillon-c15-cache/reel/hors-reseau/cargo-fd-saine/src) / Finished `dev` profile [unoptimi
+< OK|cargo-ripgrep|saine|code 0|sources inchangées|Compiling textwrap v0.16.4 / Compiling lexopt v0.3.2 / Finished `dev` profile [unoptimized + debuginfo] target(s) in 
+> OK|cargo-ripgrep|saine|code 0|sources inchangées|Compiling lexopt v0.3.2 / Compiling textwrap v0.16.4 / Finished `dev` profile [unoptimized + debuginfo] target(s) in 
+< OK|npm-cache|altérée (typescript-5.9.3.tgz)|code 1|npm error code EINTEGRITY
+< OK|npm-cache|saine|code 0|sources inchangées|rt for old versions may be purchased (at exorbitant rates) by contacting i@izs.me / npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.o
+< OK|npm-setup-node|altérée (typescript-6.0.3.tgz)|code 1|npm error code EINTEGRITY
+< OK|npm-setup-node|saine|code 0|sources inchangées|e not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (a
+< OK|pip-sigstore|altérée (pygments-2.21.0-py3-none-any.whl)|code 1|ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine t
+< OK|pip-sigstore|saine|code 0|sources inchangées|28
+< OK|pnpm-defu|altérée (typescript-6.0.3.tgz)|code 1|[WARN] GET http://127.0.0.1:4873/typescript/-/typescript-6.0.3.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+< OK|pnpm-defu|saine|code 0|sources inchangées| / Done in  using pnpm v11.0.9 / 420
+< OK|yarn-traefik|altérée (typescript-5.8.3.tgz)|code 1|➤ YN0018: │ typescript@npm:5.8.3: The remote archive doesn't match the expected checksum
+< OK|yarn-traefik|saine|code 0|sources inchangées|➤ YN0000: └ Completed in   / ➤ YN0000: · Done in   / 729
+-- hors-reseau-11 / sec-c15-hors-reseau-yarn
+< BILAN|{"construits": 9, "altérés refusés": 9, "KO": 2}
+< KO|pnpm-ni|altérée (typescript-6.0.3.tgz)|code 1|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+< KO|pnpm-ni|saine|code 1|sources inchangées|tsdown is not in the npm registry, or you have no permission to fetch it. /  / No authorization header was set for the request.
+< OK|cargo-fd|altérée (linux-raw-sys-0.12.1.crate)|code 101|error: checksum for `linux-raw-sys v0.12.1` changed between lock files
+< OK|cargo-fd|saine|code 0|sources inchangées|ompiling tikv-jemallocator v0.7.0 / Compiling fd-find v10.5.2 (/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/hors-reseau/cargo-fd-saine/src) / Finished `dev` profile [unoptimi
+< OK|cargo-ripgrep|altérée (windows-sys-0.61.2.crate)|code 101|error: checksum for `windows-sys v0.61.2` changed between lock files
+< OK|cargo-ripgrep|saine|code 0|sources inchangées|Compiling textwrap v0.16.4 / Compiling lexopt v0.3.2 / Finished `dev` profile [unoptimized + debuginfo] target(s) in 
+< OK|go-oras|altérée (v1.6.3.zip)|code 1|verifying github.com/cloudflare/circl@v1.6.3: checksum mismatch
+< OK|go-oras|saine|code 0|sources inchangées|go: downloading github.com/ProtonMail/go-crypto v1.5.2 / go: downloading github.com/mitchellh/reflectwalk v1.0.2 / go: downloading github.com/cloudflare/circl v1.6.3
+< OK|go-yq|altérée (v0.43.0.zip)|code 1|verifying golang.org/x/text@v0.43.0: checksum mismatch
+< OK|go-yq|saine|code 0|sources inchangées|go: downloading github.com/mitchellh/go-wordwrap v1.0.1 / go: downloading github.com/google/go-cmp v0.6.0 / go: downloading github.com/apparentlymart/go-textseg/v17 v17.0.1
+< OK|npm-cache|altérée (typescript-5.9.3.tgz)|code 1|npm error code EINTEGRITY
+< OK|npm-cache|saine|code 0|sources inchangées|rt for old versions may be purchased (at exorbitant rates) by contacting i@izs.me / npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.o
+< OK|npm-setup-node|altérée (typescript-6.0.3.tgz)|code 1|npm error code EINTEGRITY
+< OK|npm-setup-node|saine|code 0|sources inchangées|e not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (a
+< OK|pip-sigstore|altérée (pygments-2.21.0-py3-none-any.whl)|code 1|ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine t
+< OK|pip-sigstore|saine|code 0|sources inchangées|28
+< OK|pnpm-defu|altérée (typescript-6.0.3.tgz)|code 1|[WARN] GET http://127.0.0.1:4873/typescript/-/typescript-6.0.3.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+< OK|pnpm-defu|saine|code 0|sources inchangées| / Done in  using pnpm v11.0.9 / 420
+> BILAN|{"construits": 1, "altérés refusés": 1, "KO": 0}
+-- sample-app-8 / sec-c15-sample-app-2
+< OK|zip Go retiré|code 1|main.go:13:2: github.com/go-chi/chi/v5@v5.2.3: reading file:///home/gigi/.cache/supply-chain-argo-l3/fermetures/sample-app/alt-absent-go/deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip: no su
+> OK|zip Go retiré|code 1|main.go:13:2: github.com/go-chi/chi/v5@v5.2.3: reading file:///home/gigi/.cache/supply-chain-argo-l3/brouillon-c15-cache/sample-app/alt-absent-go/deps/gomod/pkg/mod/cache/download/github.com
+-- git-12 / sec-c15-git-npm
+< cargo-rand|dépendances git|4 : rand github.com-rust-random-rand@8792268d, rand_chacha github.com-rust-random-rand@8792268d, rand_core github.com-rust-random-rand@8792268d, rand_hc github.com-rust-random-rand@8792268d
+< cargo-rand|fermeture|85 fichiers|0 refus []
+< cargo-rand|outil|1 dépôts, 776244 octets déballés, 952320 octets livrés|références {}
+< cargo-rand|outil|autre commit|code 101|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|fatal: git upload-pack: not our ref 8792268dfe57e49bb45
+< cargo-rand|outil|objet faussé|code 101|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|warning: rejected refs/commit/8792268dfe57e49bb4518190bf4fe66176759a44 because sh
+< cargo-rand|outil|saine|code 0|sources inchangées|warning: rejected refs/commit/8792268dfe57e49bb4518190bf4fe66176759a44 because shallow roots are not allowed to be updated / Finished `dev` profile [unoptimized + debuginfo] targe
+< cargo-randr|dépendances git|1 : cosmic-protocols github.com-pop-os-cosmic-protocols@815b2c5d
+< cargo-randr|fermeture|73 fichiers|0 refus []
+< cargo-randr|outil|1 dépôts, 225200 octets déballés, 296960 octets livrés|références {}
+< cargo-randr|outil|autre commit|code 101|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|fatal: git upload-pack: not our ref 815b2c5df84a4a82eb
+< cargo-randr|outil|objet faussé|code 101|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|warning: rejected refs/commit/815b2c5df84a4a82eb8fb505343f8ebde6aefc38 because s
+< cargo-randr|outil|saine|code 0|sources inchangées|warning: rejected refs/commit/815b2c5df84a4a82eb8fb505343f8ebde6aefc38 because shallow roots are not allowed to be updated / Compiling thiserror v2.0.21 / Compiling thiserror-imp
+< cargo-uuid|dépendances git|1 : uuid github.com-uuid-rs-uuid@70831d21
+< cargo-uuid|fermeture|2 fichiers|0 refus []
+< cargo-uuid|outil|1 dépôts, 316120 octets déballés, 440320 octets livrés|références {}
+< cargo-uuid|outil|autre commit|code 101|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|fatal: git upload-pack: not our ref 70831d21b373a061498
+< cargo-uuid|outil|objet faussé|code 101|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|warning: rejected refs/commit/70831d21b373a06149885e8aec18c9084ac918c3 because sh
+< cargo-uuid|outil|saine|code 0|sources inchangées|warning: rejected refs/commit/70831d21b373a06149885e8aec18c9084ac918c3 because shallow roots are not allowed to be updated / Finished `dev` profile [unoptimized + debuginfo] targe
+< cargo-yazi|dépendances git|1 : ratatui-core github.com-yazi-rs-ratatui@dde5e05e
+< cargo-yazi|fermeture|514 fichiers|0 refus []
+< cargo-yazi|outil|1 dépôts, 4082251 octets déballés, 4648960 octets livrés|références {'https://github.com/yazi-rs/ratatui.git': {'fix_buffer_diff_wide_cells': 'dde5e05eccfe5b7cb7712b4bdf76edd0c2cd1f25'}}
+< cargo-yazi|outil|autre commit|code 101|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|fatal: git upload-pack: not our ref dde5e05eccfe5b7cb77
+< cargo-yazi|outil|objet faussé|code 101|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|warning: rejected refs/commit/dde5e05eccfe5b7cb7712b4bdf76edd0c2cd1f25 because sh
+< cargo-yazi|outil|saine|code 0|sources inchangées|warning: rejected refs/commit/dde5e05eccfe5b7cb7712b4bdf76edd0c2cd1f25 because shallow roots are not allowed to be updated / Compiling errno v0.3.15 / Compiling thiserror v2.0.21 
+< npm-chalk|outil|2 dépôts, 417376 octets déballés, 522240 octets livrés|références {}
+< npm-chalk|outil|autre commit|code 128|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|npm error code 128 / npm error An unknown git error occu
+< npm-chalk|outil|objet faussé|code 128|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|npm error code 128 / npm error An unknown git error occurred / npm error command g
+> npm-chalk|outil|2 dépôts, 417394 octets déballés, 522240 octets livrés|références {}
+> npm-chalk|outil|autre commit|code 128|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|npm error code 128 / npm error An unknown git error occu
+> npm-chalk|outil|objet faussé|code 128|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|npm error code 128 / npm error An unknown git error occurred / npm error command g
+< npm-fecha|outil|1 dépôts, 273774 octets déballés, 327680 octets livrés|références {}
+< npm-fecha|outil|autre commit|code 128, sans préparation|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|npm error code 128 / npm error An unkn
+< npm-fecha|outil|objet faussé|code 128, sans préparation|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|npm error code 128 / npm error An unknown git error occurred / n
+> npm-fecha|outil|1 dépôts, 273783 octets déballés, 327680 octets livrés|références {}
+> npm-fecha|outil|autre commit|code 128, sans préparation|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|npm error code 128 / npm error An unkn
+> npm-fecha|outil|objet faussé|code 128, sans préparation|sources inchangées|git : ['miroir : fatal: fetch-pack: invalid index-pack output ; rapatriement : accepté']|npm error code 128 / npm error An unknown git error occurred / n
+< npm-fecha|outil|saine|code 1|sources inchangées|npm error code 1 / npm error git dep preparation failed / npm error command /home/gigi/.local/share/mise/installs/node/22.22.0/bin/node /home/gigi/.local/share/mise/installs/node/2
+> npm-fecha|outil|saine|code 1|sources inchangées|npm error code 1 / npm error git dep preparation failed / npm error command /home/gigi/.local/share/mise/installs/node/22.22.0/bin/node /home/gigi/.local/share/mise/installs/node/2
+< npm-positif|outil|2 dépôts, 8572 octets déballés, 81920 octets livrés|références {'https://github.com/hermetoproject/integration-tests.git': {'npm/without-deps': 'b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81'}}
+< npm-positif|outil|autre commit|code 128|sources inchangées|git : ['miroir : copié, commit du verrou ABSENT ; rapatriement : fatal: remote error: upload-pack: not our ref …']|npm error code 128 / npm error An unknown git error oc
+-- git-12-sans-mandataire / sec-c15-git-sans-mandataire
+2026-11-26T15:41:11Z

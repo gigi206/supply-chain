@@ -35,11 +35,11 @@ def construire(nom, deps, modifier=None):
         modifier(src)
     (t / "serveur.py").write_text(H.SERVEUR)
     go = R.GO / "go"
-    code, sortie = H.lancer(src, f"{H.PY} -I {t}/serveur.py {deps}/npm 4873 & sleep 1; cd web; npm ci --no-audit --no-fund --ignore-scripts --replace-registry-host=always "
+    code, sortie = H.lancer(src, f"{H.PY} -I {t}/serveur.py {deps}/npm 4873 {H.carte_npm(deps, t)} & sleep 1; cd web; npm ci --no-audit --no-fund --ignore-scripts --replace-registry-host=always "
                                  f"--registry=http://127.0.0.1:4873/ >/dev/null; npm run -s build; cd ..; "
                                  f"{go} build -trimpath -buildvcs=false -ldflags '-s -w -buildid= -X main.Version=1.0.0' -o sample-app .",
                             {"PATH": f"{H.NODE}:/usr/bin:/bin", "HOME": str(t / "maison"), "npm_config_cache": str(t / "cache"), "npm_config_update_notifier": "false", "npm_config_fetch_retries": "0",
-                             "GOPATH": str(t / "gopath"), "GOMODCACHE": str(t / "mod"), "GOCACHE": str(t / "gocache"), "GOPROXY": f"file://{deps}/go", "GOSUMDB": "off", "GOTOOLCHAIN": "local",
+                             "GOPATH": str(t / "gopath"), "GOMODCACHE": str(t / "mod"), "GOCACHE": str(t / "gocache"), "GOPROXY": f"file://{deps}/gomod/pkg/mod/cache/download", "GOSUMDB": "off", "GOTOOLCHAIN": "local",
                              "GOFLAGS": "-mod=readonly", "CGO_ENABLED": "0"})
     return code, sortie, {f: hashlib.sha256((src / f).read_bytes()).hexdigest() for f in REF if (src / f).is_file()}
 
@@ -48,6 +48,7 @@ def copie(nom):
     d = W / nom / "deps"
     shutil.rmtree(W / nom, ignore_errors=True)
     shutil.copytree(W / "fermeture/deps", d)
+    H.ORIGINE[d] = W / "fermeture/deps"  # carte du serveur npm : celle de la fermeture d'origine (correction 15)
     return d
 
 
