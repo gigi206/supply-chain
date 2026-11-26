@@ -34,3 +34,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 16:22:30 (26/11) | 16:23:14Z | étape 4 : prealables (deux passages), assemblage à blanc |
 | 16:31:03 (26/11) | 16:32:10Z | étape 4 : essais en pod (accord), consignés (début lu dans builder-go-essai-tirer.log ; 16:28:00 écrit d abord à la main, corrigé) |
 | 16:32:10 (26/11) | 16:37:05Z | étape 4 : signer et bundles à sec, défaut corrigé (conseiller), répétition |
+| 17:01:20 (26/11) | 17:04:12Z | étape 4 : signer (accord), arrêt S2, correction, répétition 2, signer 2 |

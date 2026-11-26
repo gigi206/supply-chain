@@ -1,0 +1,23 @@
+# builder-go.sh signer, 2026-11-26T17:03:54Z, f88d0deb, journal builder-go-signer-2.log
+accord du propriétaire (verbatim) : « J'autorise »
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+OK   témoin : signature versionnée de la 06 (construire-builder) vérifiée : acceptée
+preparer-builder : signature REPRISE (non refaite) du 2026-11-26T17:01:20Z, sha256 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+preparer-builder : resources vides (signature, gabarit rendu) : 2 0
+OK   preparer-builder : signature vérifiée par la clé publique : acceptée
+OK   preparer-builder : contenu signé = gabarit rendu (comparaison sémantique) : égal
+OK   preparer-builder : la copie altérée diffère : oui
+OK   preparer-builder : négatif, copie altérée (set -eu → set -e) : refusée
+construire-builder : signée à 2026-11-26T17:03:54Z, sha256 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+construire-builder : resources vides (signature, gabarit rendu) : 0 0
+OK   construire-builder : signature vérifiée par la clé publique : acceptée
+OK   construire-builder : contenu signé = gabarit rendu (comparaison sémantique) : égal
+OK   construire-builder : la copie altérée diffère : oui
+OK   construire-builder : négatif, copie altérée (set -eu → set -e) : refusée
+OK   témoin : bundle de la signature versionnée de la 06 (liste revue) : sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+OK   preparer-builder : bundle, deux poussées dans le Zot jetable, même digest : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+BUNDLE PRÉDIT preparer-builder : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   construire-builder : bundle, deux poussées dans le Zot jetable, même digest : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+BUNDLE PRÉDIT construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   preparer-builder : signature versionnée écrite : oui
+OK   construire-builder : signature versionnée écrite : oui

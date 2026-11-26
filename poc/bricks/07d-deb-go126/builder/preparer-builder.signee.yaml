@@ -1,0 +1,68 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  annotations:
+    tekton.dev/signature: MEUCIQD8L+ddcOGSKa8a25lZx06g03FnYVkuE8MDzPzI7KWjJQIgOdL3VNV4N9RzrJvv3Ho4R3thmSOhToZfxJla+Gpmw+A=
+  name: preparer-builder
+spec:
+  params:
+  - name: go-archive
+    type: string
+  - name: go-sha256
+    type: string
+  results:
+  - name: GO_ARCHIVE_ARTIFACT_INPUTS
+    properties:
+      digest:
+        type: string
+      uri:
+        type: string
+    type: object
+  stepTemplate:
+    resources: {}
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      runAsNonRoot: true
+      runAsUser: 65532
+    volumeMounts:
+    - mountPath: /etc/ca-poc
+      name: ca-poc
+      readOnly: true
+    - mountPath: /tmp
+      name: tmp
+  steps:
+  - env:
+    - name: GO_ARCHIVE
+      value: $(params.go-archive)
+    - name: GO_SHA256
+      value: $(params.go-sha256)
+    image: sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+    name: tirer
+    resources: {}
+    script: |
+      #!/busybox/sh
+      set -eu
+      case $GO_ARCHIVE in sc-stockage.poc.test:5000/entrees/*@sha256:*) ;; *) echo "référence hors de entrees/ de Zot ou sans digest : $GO_ARCHIVE" >&2; exit 1 ;; esac
+      case $GO_SHA256 in *[!0-9a-f]*|"") echo "sha256 de l'archive Go invalide" >&2; exit 1 ;; esac
+      [ ${#GO_SHA256} = 64 ] || { echo "sha256 de l'archive Go invalide" >&2; exit 1; }
+      export HOME=/tmp
+      g=$(workspaces.sortie.path)/go
+      [ ! -e "$g" ] || { echo "workspace déjà rempli : $g" >&2; exit 1; }
+      oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$g" "$GO_ARCHIVE" > /dev/null
+      [ "$(find "$g" -mindepth 1 | wc -l)" = 1 ] || { echo "artefact : un seul fichier attendu, $(find "$g" -mindepth 1 | wc -l) objets" >&2; exit 1; }
+      f=$(find "$g" -mindepth 1 -maxdepth 1 -type f -name 'go*.linux-amd64.tar.gz')
+      [ -n "$f" ] && [ ! -L "$f" ] || { echo "artefact : archive go*.linux-amd64.tar.gz absente" >&2; exit 1; }
+      [ "$(sha256sum < "$f" | cut -c1-64)" = "$GO_SHA256" ] || { echo "archive différente du sha256 fixé par la pipeline" >&2; exit 1; }
+      echo "archive Go tirée par digest : ${f##*/}, $(wc -c < "$f") octets, sha256 $GO_SHA256 (fixé par la pipeline) ; manifeste ${GO_ARCHIVE#*@}"
+      printf '{"uri":"oci://%s","digest":"%s"}' "${GO_ARCHIVE%@*}" "${GO_ARCHIVE#*@}" > $(results.GO_ARCHIVE_ARTIFACT_INPUTS.path)
+  volumes:
+  - configMap:
+      name: ca-poc
+    name: ca-poc
+  - emptyDir: {}
+    name: tmp
+  workspaces:
+  - name: sortie

@@ -196,3 +196,21 @@ Prédictions :
   - `preparer-builder` reprise (17:01:20Z, `8fc4c421…`), resources vides 2 et 0 ;
   - `construire-builder` signée, resources vides 0 et 0 ;
   - S1 à S5 tenus pour les deux tâches.
+
+## Additif (2026-11-26T17:04:12Z) : signatures faites
+
+[repetition, second passage](builder-go-repetition-2.log) (17:03:46Z) : R1 à R6 tenus. Paire `prefetch-deb` de la 06 :
+resources vides 2 et 0 ; comparaison du premier passage « différent » ; comparaison corrigée « égal ».
+
+[signer, second passage](builder-go-signer-2.log) (17:03:54Z), même accord :
+- **`preparer-builder`** : signature **reprise, non refaite** (produite à 17:01:20Z, sha256 `8fc4c421…`) ; resources vides 2 et
+  0 ; acceptée, contenu égal au gabarit rendu, copie altérée refusée.
+- **`construire-builder` 07d** : **signée une fois**, à 17:03:54Z (sha256 `069453d3…`) ; resources vides 0 et 0 ; acceptée,
+  contenu égal, copie altérée refusée.
+- Témoin du Zot jetable : `746c2e11…`. Bundles prédits, deux poussées identiques chacun :
+  - `tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347`
+  - `tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed`
+- Signatures versionnées écrites : [preparer-builder](../builder/preparer-builder.signee.yaml),
+  [construire-builder](../builder/construire-builder.signee.yaml).
+
+Rien n'est écrit dans le vrai Zot. Suite : `bundles`, sur accord nommé (écriture dans Zot), puis la liste revue.

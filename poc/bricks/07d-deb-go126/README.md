@@ -349,3 +349,9 @@ comme le banc. Variante dans [builder/](builder/), gabarits de la 06 inchangés 
 Sur accord du propriétaire. `preparer-builder` tire l'archive par lecture anonyme et refuse un sha256 faux. Dans un pod Kata
 root, `construire-builder` 07d ajoute Go au chroot de l'image en service et obtient **`6e91a3c7…`, comme le banc**. Manifeste
 prédit pour l'étape 5 : `627a3614…`. [Résultats](resultats/builder-go-predictions.md). Suite : signatures (accord nommé).
+
+## Additif (note de 2026-11-26T17:04:12Z) : tâches de l'étape 4 signées
+
+Accord « J'autorise ». Le premier passage s'est arrêté sur la comparaison, parce que tkn ajoute `resources: {}`. La signature
+de `preparer-builder` (17:01:20Z) a été gardée, non refaite ; `construire-builder` 07d a été signée une fois (17:03:54Z). Bundles
+prédits : `b4635986…` et `ee7e49ac…`. [Résultats](resultats/builder-go-predictions.md). Suite : bundles dans Zot (accord).
