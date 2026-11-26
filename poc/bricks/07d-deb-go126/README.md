@@ -619,3 +619,13 @@ téléchargé égal à `7d39e428`. Dossiers de la répétition effacés (clé je
 **Scan** ([`scan-go.sh`](scan-go.sh), [prédictions](resultats/scan-go-predictions.md)), dans cet ordre : `sec` (lecture),
 `cible` (CronJob et Job du scanner, accord nommé), `fraicheur` (sc-stockage, ssh et sudo, accord nommé), puis `entrees-scan.sh`
 pose et verif de la 07a. Prédit : 5 vulnérabilités chi, 0 KEV, 0 écartée. Déclencheurs, VEX et lecteurs : à écrire ensuite.
+
+## Décision (note de 2026-11-26T22:46:21Z) : périmètre OpenPGP de l'étape 7
+
+Décision du propriétaire « Chaîne complète », verbatim, sur la question « Quel périmètre pour la signature OpenPGP du deb neuf ? »
+(options : « Hôte seul », recommandée par le conseiller ; « Chaîne complète »). Le deb neuf passe par O4 (dépôt apt signé par la
+clé du PoC, sur l'hôte) **et** O5 (copie et dépôt apt publiés dans `signes/**` par `poc-lien`, attestations de lien signées par
+la clé Transit `lien`). Conséquences connues : la clé `lien` est à recréer dans l'OpenBao en service (changement de
+configuration, accord nommé) ; les écritures dans `signes/**` sont définitives (`poc-lien` ne peut rien supprimer) ;
+`o5-signes.sh` refuse les écritures dans Zot de 23:30 à 08:00 UTC. Chaque geste garde son accord nommé (signature O4, OpenBao,
+écritures dans Zot, attestation). Suite : variante d'O5 écrite à sec.

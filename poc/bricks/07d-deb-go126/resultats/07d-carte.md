@@ -71,3 +71,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 21:53:54 (26/11) | 21:58:25Z | étape 6 : avis du conseiller, relevés après l'étape (Grafana, Loki, objets, disque), corrections de forme des scripts, note du README (début = fin de la tranche précédente) |
 | 22:06:39 (26/11) | 22:06:52Z | décision « À l'étape 7 » (déclencheurs) consignée (début : message du journal de session ; attente non comptée) |
 | 22:29:45 (26/11) | 22:40:00Z | étape 7 à sec : lecture des modèles (07c, 09, 07a) et de l'état en service, avis du conseiller, variante d'O4 et prédictions, préalables et répétition OpenPGP, scan-go.sh et prédictions, note du README (début : message « continue » du journal de session) |
+| 22:45:57 (26/11) | 22:46:21Z | décision « Chaîne complète » (OpenPGP) consignée (début : message du journal de session ; attente non comptée) |
