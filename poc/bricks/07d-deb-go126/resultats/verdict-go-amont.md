@@ -29,3 +29,9 @@ Options :
   verrou changées, I7).
 - **Sain, mais un seul éditeur** (précédent de Grafana et Loki) : signature vérifiée, activité et Scorecard tenus ; le CLA
   et l'absence de provenance sont notés.
+
+## Décision (note de 2026-11-26T15:42:18Z)
+
+Décision du propriétaire « À surveiller », verbatim, sur la question « Quel verdict pour Go amont au doc 04 ? ». Inscrit au doc 04 (§3, ligne « À surveiller, chemin critique, ajouté le 26/11/2026 », et
+tableau des plans de sortie) et dans `tools/health/projects.tsv` (« Go (toolchain) », chemin critique). Le plan de sortie
+de l'image n'est pas mesuré : noté tel quel.

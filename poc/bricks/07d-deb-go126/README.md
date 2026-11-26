@@ -231,3 +231,8 @@ l'équipe Go lu, pas prouvé (go.dev ne nomme pas la clé). Restent : verdict de
 plan de sortie backports qui vieillit) et « Sain, mais un seul éditeur » (précédent de Grafana et Loki). Délai de correction
 des CVE et employeurs non mesurés. Rien d'inscrit au doc 04 avant la réponse du propriétaire. Additif daté à l'ADR 0004.
 Suite prévue avant la question sur l'axe 1 : lintian sur le deb de go-1, sur l'hôte avec la racine de la 06.
+
+## Additif (note de 2026-11-26T15:42:18Z) : condition 3 remplie
+
+Verdict de Go amont inscrit au doc 04 : **À surveiller, chemin critique** (décision du propriétaire « À surveiller », verbatim, sur la question « Quel verdict pour Go amont au doc 04 ? »), avec son plan de sortie (backports,
+voie (ii), qui vieillit ; aucun pour l'image). Suite : lintian sur le deb de go-1, puis la question de l'axe 1.
