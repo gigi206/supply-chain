@@ -19,3 +19,7 @@
 ## Exécutable dans l'environnement de développement actuel
 
 Étapes 1 à 4 du candidat sur un seul hôte : Nix 2.34 et cache.nixos.org sont disponibles. Le second hôte (B-1) et Tekton (B-5) demandent l'infra du PoC.
+
+## Jalon B2 à sec (26/11/2026) : bootstrap et cache signé
+
+Nix est rouvert par le propriétaire pour les binaires statiques et les images distroless, en SLSA Build L3 (spec 1.2). Les deb et les rpm gardent leur chaîne. Prédictions : [resultats/b2-predictions.md](resultats/b2-predictions.md). Résultats : [resultats/b2.md](resultats/b2.md). Script : [b2.sh](b2.sh).
