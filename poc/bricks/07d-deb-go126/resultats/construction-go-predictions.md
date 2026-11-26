@@ -25,3 +25,10 @@ le cache de s4d est lu sans y écrire ; les déclencheurs en service ne sont pas
 - **Q0-Q4.** Pipeline rendue avec ce bundle (2 lignes de différence avec le rendu factice), signée une fois, vérifiée, contenu =
   rendu, copie altérée (packaging) refusée, BUNDLE PRÉDIT ; signature versionnée `deb/sample-app-deb.signee.yaml`.
 - **V1-V2.** Deux poussées sous `tekton/pipelines/sample-app-deb:07d`, digest prédit.
+
+## Additif du 2026-11-26T21:11:02Z : premier passage de prealables arrêté par le script
+
+`construction-go-prealables.log` s'arrête après C3, sans ligne KO : sous `set -o pipefail`, le `diff` de C4 (code 1 quand les
+fichiers diffèrent) faisait échouer l'affectation et `set -e` arrêtait le script. Le diff lu à la main est celui de C4 (3 valeurs :
+fermeture, packaging, `construire-deb`). Correction : `diff … || true` dans C4 et dans Q0. C1 à C3 tenues. Aucune prédiction ne
+change ; le passage suivant s'écrit en `-2`.

@@ -133,7 +133,7 @@ etape_prealables() {
   attendu "C3 construire-deb 07d contre 06 : lignes différentes" "$d" 2
   # C4 : pipeline 07d (construire-deb factice)
   rendre_pipeline "$T/sample-app-deb-factice.yaml" "$REG/tekton/tasks/construire-deb@$FACTICE" "$f" "$PKGGO"
-  d=$(diff "$T/sample-app-deb-06.yaml" "$T/sample-app-deb-factice.yaml" | grep '^[<>]' | sed 's/^\([<>]\) *value: .*\/\([a-z-]*\)@sha256:\(.\{8\}\).*/\1 \2@\3/' | paste -sd' ')
+  d=$({ diff "$T/sample-app-deb-06.yaml" "$T/sample-app-deb-factice.yaml" || true; } | grep '^[<>]' | sed 's/^\([<>]\) *value: .*\/\([a-z-]*\)@sha256:\(.\{8\}\).*/\1 \2@\3/' | paste -sd' ')
   attendu "C4 pipeline 07d contre 06 : lignes changées" "$d" \
     "< sample-app-deb@bb7599a2 < packaging-deb@f0ed7a71 < construire-deb@3726ff0b > sample-app-deb@${f##*sha256:} > packaging-deb@b11c99a9 > construire-deb@00000000"
   echo "pipeline 07d (factice) : $(sha "$T/sample-app-deb-factice.yaml")"
@@ -188,7 +188,7 @@ etape_signer_pipeline() {
   listee "$cd" && echo "OK   construire-deb 07d dans la liste revue : $cd" || { echo "KO   construire-deb 07d absente de la liste revue : $cd" >&2; exit 1; }
   rendre_pipeline "$T/sample-app-deb.yaml" "$cd" "$f" "$PKGGO"
   attendu "Q0 rendu = rendu factice au bundle de construire-deb près" \
-    "$(diff "$T/sample-app-deb-factice.yaml" "$T/sample-app-deb.yaml" | grep -c '^[<>]')" 2
+    "$({ diff "$T/sample-app-deb-factice.yaml" "$T/sample-app-deb.yaml" || true; } | grep -c '^[<>]')" 2
   if [ -s "$SIG_PIPE" ]; then echo "signature versionnée présente : reprise, non refaite"; s=$SIG_PIPE
   elif [ -s "$T/sample-app-deb-candidate.yaml" ]; then echo "signature du cache (passage arrêté) : reprise, non refaite"; s=$T/sample-app-deb-candidate.yaml
   else
