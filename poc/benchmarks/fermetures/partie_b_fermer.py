@@ -20,7 +20,22 @@ HOTES = {"c-glib": ["wrapdb.mesonbuild.com", "gitlab.gnome.org"],
          "cpp-rippled": ["sqlite.org", "ftp.gnu.org", "sourceware.org", "archives.boost.io", "strawberryperl.com", "www.nasm.us", "cmake.org"],
          "cpp-openvino": ["download.open-mpi.org", "distfiles.ariadne.space", "ftp.gnu.org", "cmake.org"],
          "cpp-memgraph": ["archive.apache.org", "downloads.sourceforge.net", "sourceware.org", "www.apache.org", "raw.githubusercontent.com",
-                          "distfiles.ariadne.space", "download.java.net", "ftp.gnu.org", "cmake.org", "www.antlr.org"]}
+                          "distfiles.ariadne.space", "download.java.net", "ftp.gnu.org", "cmake.org", "www.antlr.org"],
+         "java-gradle": ["repo.gradle.org", "dl.google.com", "releases.usethesource.io", "plugins.gradle.org", "plugins-artifacts.gradle.org"],
+         "java-signal": ["dl.google.com", "raw.githubusercontent.com", "dl.cloudsmith.io", "build-artifacts.signal.org", "plugins.gradle.org",
+                         "plugins-artifacts.gradle.org"]}
+# Gradle (décision du propriétaire, 26/11 : « Relever les dépôts ») : dépôts Maven déclarés par les scripts de build du projet à son commit
+# fixé, dans l'ordre déclaré (dépendances, puis greffons) ; mavenLocal() ignoré (poste du développeur), dépôts Ivy non lus par l'outil.
+# Hôtes ci-dessus : ceux de ces dépôts, plus plugins-artifacts.gradle.org, où plugins.gradle.org redirige (sonde du 26/11).
+# L'adresse cloudsmith porte un jeton de lecture que Signal publie dans son propre settings.gradle.kts (dépôt public).
+DEPOTS_MAVEN = {"java-gradle": ["https://repo.gradle.org/gradle/public", "https://dl.google.com/dl/android/maven2", "https://releases.usethesource.io/maven",
+                                "https://repo.maven.apache.org/maven2", "https://repo.gradle.org/gradle/enterprise-libs-release-candidates",
+                                "https://plugins.gradle.org/m2"],
+                "java-signal": ["https://dl.google.com/dl/android/maven2", "https://repo.maven.apache.org/maven2",
+                                "https://raw.githubusercontent.com/signalapp/maven/master/sqlcipher/release",
+                                "https://raw.githubusercontent.com/signalapp/maven/master/aesgcmprovider/release",
+                                "https://dl.cloudsmith.io/qxAgwaeEE1vN8aLU/mobilecoin/mobilecoin/maven",
+                                "https://build-artifacts.signal.org/libraries/maven", "https://plugins.gradle.org/m2"]}
 
 
 def raison(x):
@@ -47,7 +62,7 @@ if __name__ == "__main__":
         if nom in HOTES:
             fr = W / f"{nom}.reglage.json"
             W.mkdir(parents=True, exist_ok=True)
-            fr.write_text(json.dumps({"hotes": HOTES[nom]}))
+            fr.write_text(json.dumps({"hotes": HOTES[nom], **({"depots_maven": DEPOTS_MAVEN[nom]} if nom in DEPOTS_MAVEN else {})}))
             reglage = F.lire_reglage(fr, d)
         comp = {}
         if genre == "conan":
@@ -66,7 +81,8 @@ if __name__ == "__main__":
         preuves = collections.Counter("+".join(x["preuve"]) for x in f.fichiers)
         tete = {x["name"]: x["value"] for x in b["metadata"]["properties"]}
         manques = [x["value"][:90] for x in b["metadata"]["properties"] if x["name"] == "supply-chain:manque"]
-        print(f"{nom}|{genre}|réglage {len((reglage or {}).get('hotes', []))} hôtes, complément {len(comp)}|complète {tete['supply-chain:fermeture-complete']}, "
+        depots = len((reglage or {}).get("depots_maven", []))
+        print(f"{nom}|{genre}|réglage {len((reglage or {}).get('hotes', []))} hôtes{f', {depots} dépôts Maven' if depots else ''}, complément {len(comp)}|complète {tete['supply-chain:fermeture-complete']}, "
               f"{len(manques)} manques {manques[:2]}|non fermés dans le SBOM {sum(1 for c in b['components'] if any(p['name'] == 'supply-chain:non-ferme' for p in c.get('properties', [])))}", flush=True)
         print(f"{nom}|{genre}|{len(f.fichiers)} fichiers, {sum(x['taille'] for x in f.fichiers)} octets|{dict(formes)}|preuves {dict(preuves)}|{len(b['components'])} composants|"
               f"{len(f.refus)} refus {dict(familles)}|{[(x['purl'][:70], x['raison'][:90]) for x in f.refus[:2]]}", flush=True)
