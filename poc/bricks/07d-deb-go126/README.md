@@ -660,3 +660,12 @@ unique portant `7d39e428` ; apt de la racine (3.0.3) et de l'amorce (3.0.4) acce
 deb téléchargé égal à `7d39e428` dans les quatre cas ; deb inchangé (D1 a) ; aucun en-tête de clé privée. Dépôt signé et clé
 publique gardés dans `07d/openpgp-go/signer/` pour O5 ; dossiers de vérification jetables effacés. Rien n'est encore dans Zot.
 L'accord ne portait que sur la signature : `scan-go.sh cible` reste sans accord. Suite : variante d'O5 à sec.
+
+## Additif (note de 2026-11-26T22:54:27Z) : variante d'O5, partie OpenBao, banc tenu
+
+[`openbao-lien-go.sh`](openbao-lien-go.sh) (copie d'`o5-openbao.sh`, 49 lignes d'écart) et
+[`openbao-lien-go-banc.sh`](openbao-lien-go-banc.sh) (copie d'`o5-openbao-banc.sh`, 30 lignes, cas nominaux avec la clé `vex`) ;
+[prédictions](resultats/openbao-lien-go-predictions.md). [Banc](resultats/openbao-lien-go-banc.log) **conforme** : 33 OK, 0 KO,
+comme celui de la 09 ; le contrôle final « clés d'avant, inchangées » et l'échéance du secret jouent. Dossier du banc effacé. Toutes
+les étapes réelles exigent un accord nommé (le relevé emploie le jeton root de `08/secrets`). Reste à écrire à sec : la partie
+Zot (publication et attestations, copie d'`o5-signes.sh` et données de la 07d pour les modules Python de la 09) et son banc.
