@@ -31,3 +31,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 16:10:10 (26/11) | 16:10:31Z | étape 3 : local, droits de Zot lus |
 | 16:10:31 (26/11) | 16:11:17Z | étape 3 : publier (accord), note |
 | 16:11:17 (26/11) | 16:22:30Z | étape 4 : lecture des tâches, gabarits et script à sec, prédictions |
+| 16:22:30 (26/11) | 16:23:14Z | étape 4 : prealables (deux passages), assemblage à blanc |

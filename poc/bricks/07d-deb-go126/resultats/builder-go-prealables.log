@@ -1,0 +1,25 @@
+# builder-go.sh prealables, 2026-11-26T16:22:58Z, f96c62ba
+OK   construire-builder : aucune variable @…@ restante hors commentaires : 0
+OK   construire-builder : YAML lisible : Task construire-builder
+OK   preparer-builder : aucune variable @…@ restante hors commentaires : 0
+OK   preparer-builder : YAML lisible : Task preparer-builder
+OK   construire-builder 07d : lignes de la 06 retirées ou modifiées : 0
+construire-builder 07d : 33 lignes ajoutées en 6 blocs
+     bloc 21a22,28
+     bloc 39a47,48
+     bloc 42a52,53
+     bloc 82a94,95
+     bloc 121a135,145
+     bloc 155a180,188
+OK   construire-builder : paramètres : instantane inrelease liste amorce sde inclure go-sha256
+OK   construire-builder : workspaces (lecture seule) : entrees=true go=true sortie=false
+OK   construire-builder : nom inchangé (sélection de builder-sans-sortie) : construire-builder
+OK   construire-builder : syntaxe bash du script : OK
+OK   preparer-builder : syntaxe sh du script : OK
+OK   construire-builder : variables Tekton du script : $(results.DIGEST_CONSTRUIT.path) $(workspaces.entrees.path) $(workspaces.go.path) $(workspaces.sortie.path)
+OK   preparer-builder : variables Tekton du script : $(results.GO_ARCHIVE_ARTIFACT_INPUTS.path) $(workspaces.sortie.path)
+OK   construire-builder : GO_SHA256 lu du paramètre go-sha256 : $(params.go-sha256)
+OK   preparer-builder : image de l'étape : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   construire-builder : ajout de Go juste avant le sha256 du chroot (lignes) : 92+1
+OK   construire-builder : options de tar -r égales au banc : 1
+gabarits rendus : construire-builder f87002901313e8774cf1a95bc4836c0f67c8c661a683ea183d0a802fda7e23ab, preparer-builder 7e9d390223b8f7cc9b6568688f79f834f5c30b00c29ef007f197ec156ed51a29

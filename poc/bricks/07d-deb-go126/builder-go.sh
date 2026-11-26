@@ -84,8 +84,12 @@ etape_prealables() {
   attendu "preparer-builder : variables Tekton du script" "$(vars_tekton "$T/tirer.sh")" '$(results.GO_ARCHIVE_ARTIFACT_INPUTS.path) $(workspaces.sortie.path)'
   attendu "construire-builder : GO_SHA256 lu du paramètre go-sha256" "$(yq '.spec.steps[0].env[] | select(.name == "GO_SHA256") | .value' "$T/construire-builder.yaml")" '$(params.go-sha256)'
   attendu "preparer-builder : image de l'étape" "$(yq '.spec.steps[0].image' "$T/preparer-builder.yaml")" "$OUTILS_IMAGE"
-  attendu "construire-builder : ajout de Go avant le sha256 du chroot" \
-    "$(grep -n -e '^# --- 07d, ajout de Go amont au chroot : fin' -e '^c=\$(sha256sum < /w/chroot.tar' "$T/construire.sh" | cut -d: -f2 | cut -c1-12 | paste -sd'|')" "# --- 07d, a|c=\$(sha256sum"
+  # corrigé le 26/11/2026 après le premier passage (builder-go-prealables-1.log : attendu de 13 caractères contre une coupe à 12,
+  # gabarit non en cause) : la ligne du sha256 du chroot suit immédiatement la marque de fin de l'ajout
+  local fin csha
+  fin=$(grep -n '^# --- 07d, ajout de Go amont au chroot : fin' "$T/construire.sh" | cut -d: -f1)
+  csha=$(grep -n '^c=\$(sha256sum < /w/chroot.tar' "$T/construire.sh" | cut -d: -f1)
+  attendu "construire-builder : ajout de Go juste avant le sha256 du chroot (lignes)" "$fin+1" "$((csha - 1))+1"
   attendu "construire-builder : options de tar -r égales au banc" \
     "$(grep -c -- "--owner=0 --group=0 --numeric-owner --sort=name --mtime=@0 -rf" "$T/construire.sh")" \
     "$(grep -c -- "--owner=0 --group=0 --numeric-owner --sort=name --mtime=@0 -rf" "$h/banc-pod.sh")"

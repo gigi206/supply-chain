@@ -72,3 +72,14 @@ Non couvert par ces essais : mmdebstrap (inchangé depuis la 06, miroir absent d
 résolution des bundles et provenance de Chains (étape 5).
 
 Accords : `prealables` est hôte seul. `essai-tirer` et `essai-construire` créent trois pods dans le cluster : accord demandé.
+
+## Additif (2026-11-26T16:23:14Z) : prealables tenu
+
+[Premier passage](builder-go-prealables-1.log) (16:22:45Z) : arrêt sur un contrôle du script lui-même. L'attendu
+avait 13 caractères, alors que la valeur relevée était coupée à 12 ; le gabarit n'était pas en cause. Le contrôle a été
+réécrit sur les numéros de ligne : la ligne du sha256 du chroot doit suivre immédiatement la marque de fin de l'ajout.
+[Second passage](builder-go-prealables.log) : P1, P2 (0 ligne retirée, 33 ajoutées en 6 blocs) et P3 tenus.
+Gabarits rendus : `construire-builder` `f8700290…`, `preparer-builder` `7e9d3902…`.
+
+Le script d'essai de `essai-construire` a aussi été assemblé à blanc sur l'hôte, hors journal : 31 lignes, 6 marques, syntaxe
+bash correcte, aucune variable Tekton restante. `essai-tirer` et `essai-construire` attendent l'accord pour leurs trois pods.
