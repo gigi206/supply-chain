@@ -10,9 +10,11 @@
 #               construire-deb de la 06 rendu avec l'image 749d746c (égal au rendu du cache de s4d) et avec 627a3614 (une ligne
 #               de différence) ; entrées d'essai : celles de s4d (reprise du 23/11) avec debian/ et verrou de la variante (modes
 #               de preparer-deb) et le pool sans les 4 paquets Go ; script de l'essai tiré du rendu
+#   admission   cluster, dry-run serveur (rien créé) : pod d'essai rendu accepté (webhooks compris), absent avant et après
 #   essai       CLUSTER, ACCORD NOMMÉ (ACCORD='<réponse>') : pod Kata privilégié comme l'étape essai de s4d.sh (label
 #               tekton.dev/task construire-deb, image 627a3614), entrées copiées par morceaux, script de construire-deb ; racine
-#               de sbuild de l'image relevée avant ; image.tar rapatrié ; pod supprimé
+#               de sbuild de l'image relevée avant ; image.tar, sbuild.out, /w/sortie et paquet source rapatriés ; journal de la
+#               construction suffixé comme celui de l'étape ; pod supprimé
 #   analyse     hôte seul : valeurs du journal de l'essai, deb extrait de image.tar, binaire, .buildinfo, contenu du deb,
 #               comparés aux prédictions (écarts comptés, KO à la fin) ; digest attendu de l'artefact écrit pour la suite
 # Prédictions : resultats/deb-go-predictions.md, commitées avant tout lancement.
@@ -87,6 +89,20 @@ copier_pod() { # pod fichier-hôte chemin-pod : morceaux de 64 Mio (banc-pod.sh,
     || { pod_retirer "$1"; echo "KO   copie de ${2##*/} : sha256 $e" >&2; exit 1; }
 }
 
+pod_json() { # fichier : pod d'essai (étape essai de s4d.sh, banc-pod.sh), image 627a3614
+  jq -n --arg n "$POD" --arg i "$BUILDER" --argjson l "$LIMITES" '{
+    apiVersion: "v1", kind: "Pod", metadata: {name: $n, namespace: "builds", labels: {"tekton.dev/task": "construire-deb"}},
+    spec: {restartPolicy: "Never", serviceAccountName: "build", automountServiceAccountToken: false, nodeSelector: {zone: "build"},
+      runtimeClassName: "kata",
+      tolerations: [{key: "zone", operator: "Equal", value: "build", effect: "NoSchedule"}],
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
+      volumes: [{name: "w", emptyDir: {medium: "Memory", sizeLimit: "4Gi"}}, {name: "e", emptyDir: {}}, {name: "o", emptyDir: {}}],
+      containers: [{name: "essai", image: $i, command: ["sleep", "7200"],
+        securityContext: {privileged: true, allowPrivilegeEscalation: true, runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true},
+        resources: {requests: $l, limits: $l},
+        volumeMounts: [{name: "w", mountPath: "/w"}, {name: "e", mountPath: "/e"}, {name: "o", mountPath: "/o"}]}]}}' > "$1"
+}
+
 etape_prealables() {
   local p=$T/p d1 d2 go
   find ~/.cache/supply-chain-poc/07d/deb-go/p ~/.cache/supply-chain-poc/07d/deb-go/layout-1 ~/.cache/supply-chain-poc/07d/deb-go/layout-2 -delete 2> /dev/null || true
@@ -147,28 +163,28 @@ etape_prealables() {
   find ~/.cache/supply-chain-poc/07d/deb-go/p -delete   # copies (quelques centaines de Mo) : seuls layouts, rendu, entrees.tar et script sont gardés
 }
 
+etape_admission() { # dry-run serveur du pod d'essai, rien créé (avis du conseiller du 26/11 : l'image 627a3614 n'a jamais tourné)
+  local x=$T/admission
+  find ~/.cache/supply-chain-poc/07d/deb-go/admission -delete 2> /dev/null || true; mkdir -p "$x"
+  pod_json "$x/pod.json"
+  attendu "D1 pod $POD absent, avant" "$(kubectl get pod -n builds "$POD" -o name --ignore-not-found < /dev/null)" ""
+  attendu "D1 dry-run serveur du pod d'essai" "$(kubectl create --dry-run=server -f "$x/pod.json" -o name < /dev/null)" "pod/$POD"
+  attendu "D1 pod $POD absent, après" "$(kubectl get pod -n builds "$POD" -o name --ignore-not-found < /dev/null)" ""
+  echo "pod rendu : $(sha "$x/pod.json"), image $(jq -r '.spec.containers[0].image' "$x/pod.json")"
+}
+
 etape_essai() {
   local x=$T/essai rc=0
   [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
   echo "accord du propriétaire, recopié : « $ACCORD »"
   [ -s "$T/entrees.tar" ] && [ -s "$T/construire.sh" ] || { echo "KO   lancer d'abord prealables" >&2; exit 1; }
   find ~/.cache/supply-chain-poc/07d/deb-go/essai -delete 2> /dev/null || true; mkdir -p "$x"
-  jq -n --arg n "$POD" --arg i "$BUILDER" --argjson l "$LIMITES" '{
-    apiVersion: "v1", kind: "Pod", metadata: {name: $n, namespace: "builds", labels: {"tekton.dev/task": "construire-deb"}},
-    spec: {restartPolicy: "Never", serviceAccountName: "build", automountServiceAccountToken: false, nodeSelector: {zone: "build"},
-      runtimeClassName: "kata",
-      tolerations: [{key: "zone", operator: "Equal", value: "build", effect: "NoSchedule"}],
-      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
-      volumes: [{name: "w", emptyDir: {medium: "Memory", sizeLimit: "4Gi"}}, {name: "e", emptyDir: {}}, {name: "o", emptyDir: {}}],
-      containers: [{name: "essai", image: $i, command: ["sleep", "7200"],
-        securityContext: {privileged: true, allowPrivilegeEscalation: true, runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true},
-        resources: {requests: $l, limits: $l},
-        volumeMounts: [{name: "w", mountPath: "/w"}, {name: "e", mountPath: "/e"}, {name: "o", mountPath: "/o"}]}]}}' > "$x/pod.json"
+  pod_json "$x/pod.json"
   kubectl delete pod -n builds "$POD" --ignore-not-found --wait=true < /dev/null > /dev/null
   trap "kubectl delete pod -n builds $POD --ignore-not-found --wait=false < /dev/null > /dev/null 2>&1 || true" EXIT
   kubectl create -f "$x/pod.json" < /dev/null > /dev/null
   echo "pod $POD créé à $(date -u +%H:%M:%S)"
-  kubectl wait -n builds "pod/$POD" --for=condition=Ready --timeout=300s < /dev/null > /dev/null \
+  kubectl wait -n builds "pod/$POD" --for=condition=Ready --timeout=600s < /dev/null > /dev/null \
     || { pod_retirer "$POD"; echo "KO   pod non prêt" >&2; exit 1; }
   echo "runtime et nœud : $(kubectl get pod -n builds "$POD" -o jsonpath='{.spec.runtimeClassName} {.spec.nodeName}' < /dev/null)" | tee "$x/runtime"
   kubectl exec -n builds "$POD" -- sha256sum /opt/sbuild/trixie-amd64.tar < /dev/null | cut -c1-64 > "$x/racine"
@@ -179,8 +195,13 @@ etape_essai() {
   echo "construction lancée à $(date -u +%H:%M:%S)"
   timeout 1800 kubectl exec -n builds "$POD" -- bash /w/construire.sh < /dev/null > "$x/construire.log" 2>&1 || rc=$?
   echo "fin à $(date -u +%H:%M:%S), code $rc"
-  grep -viE 'jeton|token' "$x/construire.log" > "$R/deb-go-essai-construire.log" || true
-  grep -E '^(témoin|fermeture revérifiée|paquet source|sbuild :|deb produit|couche|image.tar)' "$R/deb-go-essai-construire.log" | cut -c1-240 | sed 's/^/  /' || true
+  echo "$R/deb-go-essai-construire$SUF.log" > "$x/journal"
+  grep -viE 'jeton|token' "$x/construire.log" > "$(cat "$x/journal")" || true
+  echo "journal de la construction : $(basename "$(cat "$x/journal")")"
+  grep -E '^(témoin|fermeture revérifiée|paquet source|sbuild :|deb produit|couche|image.tar)' "$(cat "$x/journal")" | cut -c1-240 | sed 's/^/  /' || true
+  # Rapatriés en succès comme en échec (avis du conseiller) : sortie complète de sbuild, /w/sortie, paquet source (pour lintian)
+  kubectl exec -n builds "$POD" -- sh -c 'cd /w && tar -cf - sbuild.out sortie $(cd /w && ls src/*.dsc src/*.tar.* 2> /dev/null)' < /dev/null > "$x/w.tar" 2> "$x/w.err" \
+    && echo "rapatrié de /w : $(tar -tf "$x/w.tar" | grep -v '/$' | paste -sd' ')" || echo "rapatriement de /w incomplet : $(head -c 200 "$x/w.err")"
   if [ $rc = 0 ]; then
     kubectl exec -n builds "$POD" -- cat /o/image.tar < /dev/null > "$x/image.tar"
     attendu "image.tar rapatrié" "$(sha "$x/image.tar")" "$(kubectl exec -n builds "$POD" -- sha256sum /o/image.tar < /dev/null | cut -c1-64)"
@@ -193,8 +214,9 @@ etape_essai() {
 }
 
 etape_analyse() {
-  local x=$T/essai l=$R/deb-go-essai-construire.log d m b
-  [ -s "$x/image.tar" ] || { echo "KO   lancer d'abord essai" >&2; exit 1; }
+  local x=$T/essai l d m b
+  [ -s "$x/image.tar" ] && [ -s "$x/journal" ] || { echo "KO   lancer d'abord essai" >&2; exit 1; }
+  l=$(cat "$x/journal"); echo "journal lu : ${l##*/}"
   mesure "A1 runtime et nœud du pod" "$(sed 's/^runtime et nœud : //' "$x/runtime")" "kata sc-build"
   mesure "A1 racine de sbuild de l'image 627a3614" "$(cat "$x/racine")" "$CHROOT"
   mesure "A2 témoins réseau en échec (DNS et 3 TCP)" "$(grep -c '^témoin .*: échec, code [0-9]* (attendu)$' "$l")" 4
@@ -242,10 +264,10 @@ PY
 }
 
 for e in "$@"; do
-  j=$R/deb-go-$e.log; k=2
-  while [ -e "$j" ]; do j=$R/deb-go-$e-$k.log; k=$((k + 1)); done
+  j=$R/deb-go-$e.log; k=2; SUF=
+  while [ -e "$j" ]; do j=$R/deb-go-$e-$k.log; SUF=-$k; k=$((k + 1)); done
   case $e in
-    prealables|essai|analyse) { echo "# deb-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+    prealables|admission|essai|analyse) { echo "# deb-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;

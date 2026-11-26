@@ -49,3 +49,15 @@ Accord nommé : le pod d'essai (`essai`). `prealables` et `analyse` n'utilisent 
 
 P1 à P5 tenues (`deb-go-prealables.log`, 0 KO). Entrées d'essai : 177 367 040 octets, sha256 `077b88a8…` (même taille que
 `entrees-G.tar` du banc) ; script `b4dd3712…`. Suite : pod d'essai, sur accord nommé.
+
+## Additif du 2026-11-26T20:29:04Z : admission, rapatriement, journal suffixé (avis du conseiller), avant tout lancement de l'essai
+
+- **D1 (`admission`, ajoutée).** Le pod d'essai rendu passe l'admission en dry-run serveur (`pod/essai-07d-deb`), webhooks
+  compris ; il est absent avant et après. L'image `627a3614` n'a jamais tourné comme conteneur.
+- **Essai.** Attente du pod prêt portée à 600 s (premier tirage de `627a3614` sur `sc-build`). En succès comme en échec,
+  `/w/sbuild.out`, `/w/sortie` et le paquet source (`.dsc`, archives) sont rapatriés dans le cache avant la suppression du pod.
+  Le journal de la construction prend le suffixe du journal d'étape (`deb-go-essai-construire-2.log` pour un second passage).
+- **Ce que l'essai ne prouve pas.** La fermeture est simulée (`bb7599a2` moins 4 fichiers) ; les entrées sont assemblées sur
+  l'hôte, pas par `preparer-deb` ; la lecture seule des entrées n'est pas testée ; un seul passage.
+- **Sous-étape suivante.** Le packaging corrigé ne sera pas poussé sous le tag `s4c` (celui de `f0ed7a71`) : tag `07d`, après
+  lecture de qui lit ce tag.
