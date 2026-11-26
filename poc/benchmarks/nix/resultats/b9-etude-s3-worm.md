@@ -95,3 +95,59 @@ La ligne 245 du doc 00 écarte « MinIO, Garage, SeaweedFS » et garde « Seawee
 
 > Note du 26/11/2026 (relevé B9 du banc Nix) : SeaweedFS est écarté aussi comme repli pour un WORM. Il a publié 57 avis de sécurité en 12 mois, dont deux contournements d'Object Lock.
 
+## Additif du 2026-11-26T22:08:10Z : échange du propriétaire dans une session bifurquée
+
+**Origine.** Message de la session bifurquée « c'est quoi versitygw », relu par le conseiller de cette session-là, reçu ici et repris sans relecture des sources. Il précise qu'**aucun accord n'a été donné** : ni installation, ni compte ou bucket OVH, ni envoi de données, ni modification du doc 00 ou de l'ADR 0006.
+
+Questions du propriétaire, mot pour mot : « c'est quoi versitygw : c'est le seul que je ne connais pas » ; « penses-tu que worm est une bonne idée dans ce cas ci ? » ; « qu'en pense l'advisor ? » ; « et versitygw est bien pour tester ? » ; « le s3 d'ovh serait un bon candidat ? ».
+
+**1. Le WORM, et où le mettre** (conclusion de la bifurcation)
+
+- **Cache de travail : signé, sans WORM, nettoyable.**
+  - Ce qui le protège : la signature (intégrité), le contrôle de l'écriture, et une étape de signature hors des constructions (SLSA L3).
+  - La signature ne protège pas contre la suppression. Tant que l'archive n'existe pas, une simple copie suffit.
+- **Archive (ADR 0006, brique 15) : WORM.** Elle contient la **fermeture complète de chaque livraison**, toolchains comprises, ce qui est la leçon du banc B.
+  - Le bit à bit n'est mesuré que sur 2 chemins sur 2 382.
+  - Trier ne fait rien gagner en volume (2,3 G).
+- **Arguments mesurés contre un WORM sur le cache :**
+  - une erreur y devient irréversible (les 4 copies du dépôt de B8) ;
+  - chaque re-signature crée une nouvelle version d'un narinfo (N7, sur `file://`).
+
+  Le volume n'est pas un argument : + 9 Mo par version au banc B.
+- **Points ouverts :**
+  - a) le journal d'audit d'OpenBao garde-t-il l'entrée signée en clair, ou son HMAC ? Le conseiller pense au HMAC, sans l'avoir lu. Où part ce journal, et pour combien de temps ? Si l'on ne peut pas lister ce qui a été signé, l'historique gardé par le WORM redevient un argument ;
+  - b) le doc 02 prévoit un chemin de Zot vers le WORM. Les fermetures Nix exportées par livraison pourraient le suivre, plutôt qu'un second WORM (non mesuré, question pour l'ADR 0006).
+
+**2. versitygw.** Un banc ne mesurerait que la réaction de Nix à l'API Object Lock de versitygw lui-même. Il ne prouverait rien sur un autre serveur, et ne doit pas servir d'archive : l'administrateur de l'hôte peut effacer (déduction). Précautions :
+- au moins la v1.9.0, jamais `--nometa`, une rétention d'un jour ;
+- lire les pages `Global-Options` et `POSIX-versioning`, passer la grille du doc 04 ;
+- installer par `mise.toml`, version épinglée et vérifiée, avec l'accord du propriétaire.
+
+**3. OVHcloud Object Storage : candidat à instruire, pas encore « bon candidat ».** Lu par la bifurcation le 26/11/2026 dans les guides `docs.ovhcloud.com/en/guides/storage-and-backup/object-storage/` : `s3-managing-object-lock` (mis à jour le 05/11/2026), `s3-versioning`, `s3-s3-compliancy`, `s3-choosing-the-right-storage-class-for-your-needs`, `cold-archive-overview`, `s3-identity-and-access-management`, `s3-limitations` et `s3-location`.
+
+- **Lu :**
+  - Object Lock en GOVERNANCE et en COMPLIANCE, legal hold, rétention par défaut du bucket (DefaultRetention).
+  - Versionnement obligatoire, qui ne peut être que suspendu. Object Lock se choisit à la création du bucket, et ne s'ajoute ni ne se retire ensuite.
+  - Rétention d'un jour au minimum, sans maximum.
+  - En COMPLIANCE, le mode et la durée sont immuables pour tous les utilisateurs, selon le guide. Supprimer une version donne 403 ; supprimer sans version pose un marqueur.
+  - Rétention et legal hold par objet : dans les Régions seulement, pas dans les Local Zones.
+  - IAM par utilisateur : on peut écrire sans `s3:DeleteObject`. Mais le propriétaire du bucket garde FULL_CONTROL par ACL : il faut un **Deny explicite** sur `s3:DeleteObject` et sur `s3:BypassGovernanceRetention`. Les bucket policies ne sont pas encore disponibles.
+  - Endpoint `https://s3.<region>.io.cloud.ovh.net` (SigV4), en style virtual-host ; le style path n'est pas documenté.
+  - Régions en France : gra, rbx, sbg (1-AZ) et eu-west-par (3-AZ, seule à avoir Cold Archive).
+  - Limites : PUT simple jusqu'à 5 GiB, 100 000 versions par objet, 300 PUT/s par bucket.
+- **Déduit :** l'archive n'échapperait à un attaquant de la forge **que si** l'hôte ne porte qu'une clé S3 d'écriture, avec le Deny explicite, et jamais les identifiants du compte OVH.
+- **Non trouvé :**
+  - les classes de stockage couvertes par l'Object Lock ;
+  - si le support d'OVH peut lever une rétention COMPLIANCE ;
+  - ce que deviennent les objets verrouillés quand le projet est supprimé ou impayé ;
+  - l'exigence de `Content-MD5` ;
+  - les certifications de l'Object Storage hors Cold Archive (ISO 27001 et HDS sont cités pour Cold Archive seulement ; SecNumCloud non trouvé) ;
+  - les tarifs (stockage, sortie, requêtes) ; sous COMPLIANCE, on paie jusqu'à l'échéance ;
+  - la compatibilité de Nix avec le style d'adressage (`addressing-style=virtual` probable, non testé).
+- **Avant tout envoi externe :** trier le cache, qui contient 4 copies de l'arbre du dépôt (B8). Chez un tiers et en COMPLIANCE, l'erreur serait irréversible.
+
+**4. Question au propriétaire, reposée avec trois options, sans recommandation :**
+- aucun banc S3 maintenant : le cache n'a pas besoin de WORM, et l'archive relève de la brique 15 ;
+- versitygw en local : rien ne sort, mais on n'apprend que sa réaction à lui ;
+- un bucket d'essai sur la cible, OVH par exemple, avec une rétention d'un jour, soumis à un accord explicite (compte, coût, données).
+
