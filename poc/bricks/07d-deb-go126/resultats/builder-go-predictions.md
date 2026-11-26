@@ -214,3 +214,16 @@ resources vides 2 et 0 ; comparaison du premier passage « différent » ; compa
   [construire-builder](../builder/construire-builder.signee.yaml).
 
 Rien n'est écrit dans le vrai Zot. Suite : `bundles`, sur accord nommé (écriture dans Zot), puis la liste revue.
+
+## Additif (2026-11-26T17:07:02Z) : bundles poussés dans Zot
+
+Décision du propriétaire « Pousse », verbatim, sur la question « J'autorise la poussée des deux bundles dans le vrai Zot
+(tekton/tasks/…:07d) ? ». Prise comme l'accord pour ces bundles seuls ; aucune poussée git n'est faite.
+
+[bundles](builder-go-bundles.log) (17:06:45Z), B1 et B2 tenus :
+- contrôle avant poussée : signatures versionnées égales au gabarit rendu et acceptées ;
+- pour chaque tâche, deux poussées sous `:07d` donnent le même digest, **égal au digest prédit** :
+  `preparer-builder@sha256:b4635986…`, `construire-builder@sha256:ee7e49ac…` ;
+- les deux références sont absentes de la liste revue : « À AJOUTER ».
+
+La copie d'authentification a été effacée. Les bundles sont définitifs, car poc-ecriture n'a pas le droit de supprimer.

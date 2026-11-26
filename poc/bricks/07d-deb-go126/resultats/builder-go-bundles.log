@@ -1,0 +1,12 @@
+# builder-go.sh bundles, 2026-11-26T17:06:45Z, 399827ca, journal builder-go-bundles.log
+accord du propriétaire (verbatim) : « Pousse »
+OK   preparer-builder : signature versionnée = gabarit rendu (comparaison sémantique) : égal
+OK   preparer-builder : signature versionnée vérifiée : acceptée
+OK   preparer-builder : deux poussées dans Zot, même digest : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   preparer-builder : digest égal au digest prédit : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+À AJOUTER à politique/porte/taches.yml (08), après revue du propriétaire : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   construire-builder : signature versionnée = gabarit rendu (comparaison sémantique) : égal
+OK   construire-builder : signature versionnée vérifiée : acceptée
+OK   construire-builder : deux poussées dans Zot, même digest : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   construire-builder : digest égal au digest prédit : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+À AJOUTER à politique/porte/taches.yml (08), après revue du propriétaire : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
