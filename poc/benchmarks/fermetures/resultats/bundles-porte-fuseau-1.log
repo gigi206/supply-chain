@@ -1,0 +1,48 @@
+2026-11-26T23:01:06Z
+## poc/bricks/08-trust-plane/politique/porte/porte.rego : sha256 ici f16c81acc094, branche principale f16c81acc094, déployé (porte/porte) f16c81acc094
+## lignes qui nomment « fermetures »
+78:#   celle d'un PipelineRun : slsa-tekton, builder.id autorisé, sujet égal à la fermeture sous builds/fermetures/, tâches
+83:#   fermetures, chacune typée par le nom de son résultat. FERMETURE_DEB_ARTIFACT_INPUTS n'est prouvée que par une pipeline
+94:	count(_fermetures) == 0
+108:	some f in _fermetures
+127:_fermetures contains f if {
+148:	some f in _fermetures
+164:	regex.match(`^[^/]+/builds/fermetures/`, f.depot)
+201:#   contenir preparer-deb, seule préparation dont la porte sait juger les deux fermetures du deb. Sans elle, fermeture_plateforme
+## règle _prefetch (l. 158 à 175)
+}
+
+_prefetch(st, f) if {
+	st.predicateType == lib.slsa_provenance_predicate_type_v1
+	st.predicate.buildDefinition.buildType == lib.tekton_slsav1_pipeline_run
+	st.predicate.runDetails.builder.id in rule_data.get("allowed_builder_ids")
+	regex.match(`^[^/]+/builds/fermetures/`, f.depot)
+	some s in st.subject
+	s.name == f.depot
+	sprintf("sha256:%s", [s.digest.sha256]) == f.digest
+	taches := tekton.tasks({"statement": st})
+	count(taches) == 2
+	count(tekton.untrusted_task_refs(taches, {})) == 0
+	some p in taches
+	tekton.task_ref(p).name == "publier-fermeture"
+	tekton.task_result(p, "IMAGE_URL") == f.depot
+	tekton.task_result(p, "IMAGE_DIGEST") == f.digest
+	some q in taches
+## poc/bricks/10-independent-replay/replay.sh l. 50 à 60 (branche principale)
+# D5 (JALON=d5), compte Zot poc-replay (accord du propriétaire : « Oui, appliquer D5 ») :
+#   compte_zot       mot de passe et ligne htpasswd bcrypt dans ~/.cache/supply-chain-poc/10/secrets (la 08 ne lit que le hash)
+#   droits_zot       après « mise run confiance:stockage -- zot » : poc-replay sur le dépôt jetable builds/essai-replay (push par
+#                    digest et referrer acceptés ; tag, dépôt hors de builds/**, suppression refusés)
+#
+# Additif du 03/11/2026, 23:15 UTC (préparé à sec, pas encore joué) : VSA de la construction du rejeu complet de la 08
+# (choix du propriétaire : « VSA sur 3a7ca1b1 »). Même image, autre provenance : INVOCATION c4242a11 (J7, fermeture de la
+# plateforme, builds/fermetures/sample-app) ; clé de Chains et chaîne de la TSA du rejeu (copiées du dépôt par transporter) ;
+# entrees.py et verifier_entrees.py reconnaissent la fermeture sous builds/fermetures/ ; politique révisée (nouveau
+# POLITIQUE_COMMIT). Les journaux r3, r4 et r5 seront réécrits ; ceux de d9006af7 restent dans l'historique git.
+# Usage (racine du dépôt) : JALON=r2 mise run replay -- <étape>…   (journal : resultats/<jalon>-<étape>.log)
+## fuseau du poste, hors de tout TZ
+TZ de l'environnement : absente
+décalage de l'époque 0 sans TZ : +01:00
+/etc/localtime -> /usr/share/zoneinfo/Europe/Paris ; /etc/timezone : 
+CODE DE SORTIE 0
+2026-11-26T23:01:06Z

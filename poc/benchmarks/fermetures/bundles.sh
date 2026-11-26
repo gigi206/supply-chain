@@ -60,6 +60,7 @@ attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else ech
 arret() { echo "ARRÊT : $*"; echo "## bilan : $N cas, $KO écart(s)"; exit 1; }
 empreinte_pub() { openssl pkey -pubin -in "$1" -outform DER 2>/dev/null | sha256sum | cut -c1-16; }
 verifie() { tkn task verify "$1" -K "$2" < /dev/null > "$W/verif.out" 2>&1 && echo acceptée || echo refusée; }
+raison() { echo "     raison (tkn) : $(grep -m1 -i 'error' "$W/verif.out" | cut -c1-200)"; }   # du dernier refus (signature.sh)
 anonyme() { DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt "$@" < /dev/null; }   # entrée vide : les boucles lisent des chaînes
 digest_de() { # registre référence : digest ; « absent » sur MANIFEST_UNKNOWN ou NAME_UNKNOWN seuls ; sinon « non concluant : … »
   local rc=0
@@ -112,6 +113,7 @@ controle_relu() { # registre dépôt@digest fichier-signé témoin : couche relu
   attendu "témoin : objet relu face à ${4##*/} (autre fichier)" "$(objet "$o" "$4")" différent
   attendu "$2 : objet relu vérifié par taches.pub" "$(verifie "$o" "$PUB_TACHES")" acceptée
   attendu "$2 : objet relu refusé par la clé jetable" "$(verifie "$o" "$W/jetable.pub")" refusée
+  raison
 }
 porte_hash() { kubectl get cm -n porte porte -o json | jq -j '.data["taches.yml"]' | sha256sum | cut -c1-16; }
 runs_depuis() { # instant : PipelineRuns de builds créés depuis, et TaskRuns non terminés
@@ -141,6 +143,7 @@ fichiers() {
     attendu "metadata.name" "$(yq -r .metadata.name "$f" < /dev/null)" "$n"
     attendu "vérifié par taches.pub" "$(verifie "$f" "$PUB_TACHES")" acceptée
     attendu "refusé par la clé jetable" "$(verifie "$f" "$W/jetable.pub")" refusée
+    raison
     k=0
     for r in $(grep -v 'tekton.dev/signature:' "$f" | grep -o "$REG/[a-z0-9._/-]*@sha256:[0-9a-f]\{64\}" | sort -u); do
       attendu "référence du contenu signé dans le vrai Zot : ${r#"$REG"/}" "$(digest_de "$REG_HOTE" "${r#"$REG"/}")" "${r##*@}"
