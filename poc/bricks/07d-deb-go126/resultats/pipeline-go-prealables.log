@@ -1,0 +1,34 @@
+# pipeline-go.sh prealables, 2026-11-26T18:55:16Z, 42963c5e, journal pipeline-go-prealables.log
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+OK   dans la liste revue : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   dans la liste revue : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   dans la liste revue : tekton/tasks/construire-builder@sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+OK   dans la liste revue : tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   dans la liste revue : tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   construire-builder 07d : bundle poussé à l'étape 4 : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   preparer-builder : bundle poussé à l'étape 4 : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   paquets de la liste, de l'amorce : 199 20
+OK   liste et amorce égales au cache de s4a : égales
+OK   builder-sbuild-06.yaml : variables @…@ restantes hors commentaires : 0
+OK   06 : rendu identique, octet pour octet, au rendu de s4a.sh (cache) : identique
+OK   06 : description vide ajoutée par tkn (signature, rendu) : 2 0
+OK   06 : contenu signé = gabarit de la 06 rendu (comparaison sémantique) : égal
+OK   06 : la copie altérée diffère : oui
+OK   06 : négatif, copie altérée (sde) : refusée
+OK   06 : pipeline.ref du cache de s4a : sha256:5b9ca419d228eb67810528205313d448b6a71e23441a0284feb31fdff0e2e39e
+OK   06 : bundle de la pipeline signée du cache, poussé dans le Zot jetable : sha256:5b9ca419d228eb67810528205313d448b6a71e23441a0284feb31fdff0e2e39e
+OK   06 : signature vérifiée par la clé publique : acceptée
+OK   builder-sbuild.yaml : variables @…@ restantes hors commentaires : 0
+OK   07d : YAML lisible : Pipeline builder-sbuild
+07d contre 06 rendus : 31 lignes ajoutées, 2 retirées, en 6 blocs
+     bloc 10a11,16
+     bloc 242a249,266
+     bloc 244c268
+     bloc 249c273
+     bloc 465a490,491
+     bloc 469a496,498
+OK   lignes de la 06 retirées ou modifiées : <     runAfter: [prefetch]|<         value: sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+OK   lignes qui les remplacent : >     runAfter: [prefetch, preparer]|>         value: sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   tâches de la pipeline (par nom) : prefetch preparer construire publier
+OK   runAfter de construire : prefetch preparer
+KO   prefetch : bundle, nom, genre : bundles sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5 prefetch-deb task (attendu : bundles sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256 prefetch-deb task)

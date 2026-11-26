@@ -77,3 +77,7 @@ Un seul passage est prévu : son digest se compare à une prédiction tirée d'u
 **Risques**
 - `prefetch` dépend de snapshot.debian.org (l'instantané `20261105T000000Z`). Une panne de ce service ferait échouer le PipelineRun sans rien publier.
 - Le PVC de 2 Gi garde environ 0,96 Go de marge (P6).
+
+## Additif du 2026-11-26T18:55:39Z : premier passage de prealables
+
+`pipeline-go-prealables.log` s'arrête au premier contrôle par tâche (P5), sur une erreur du script : la boucle découpait ses champs sur « : », caractère présent aussi dans `sha256:<digest>`. Le bundle rendu est bien `prefetch-deb@sha256:4dac0609…`. P1 à P4 sont tenues, nombre de lignes et de blocs compris. Le séparateur devient « | ». Aucune prédiction ne change ; le passage suivant s'écrit en `-2`.

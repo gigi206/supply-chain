@@ -146,9 +146,10 @@ etape_prealables() {
   attendu "lignes qui les remplacent" "$(grep -A2 '^---' <<< "$d" | grep '^>' | paste -sd'|')" ">     runAfter: [prefetch, preparer]|>         value: $CB"
   attendu "tâches de la pipeline (par nom)" "$(yq '[.spec.tasks[].name] | join(" ")' "$T/builder-sbuild.yaml")" "prefetch preparer construire publier"
   attendu "runAfter de construire" "$(tache "$T/builder-sbuild.yaml" construire | jq -r '.runAfter | join(" ")')" "prefetch preparer"
-  for n in prefetch:prefetch-deb:"$PF":"$B06/prefetch-deb.signee.yaml" preparer:preparer-builder:"$PB":"$G/preparer-builder.signee.yaml" \
-      construire:construire-builder:"$CB":"$G/construire-builder.signee.yaml" publier:publier-image:"$PU":"$here/politique/taches/publier-image.signee.yaml"; do
-    IFS=: read -r t a b f <<< "${n//$REG/@R@}"; b=${b//@R@/$REG}; f=${f//@R@/$REG}
+  # Séparateur « | » (corrigé après le premier passage, pipeline-go-prealables.log : « : » coupait aussi sha256:<digest>)
+  for n in "prefetch|prefetch-deb|$PF|$B06/prefetch-deb.signee.yaml" "preparer|preparer-builder|$PB|$G/preparer-builder.signee.yaml" \
+      "construire|construire-builder|$CB|$G/construire-builder.signee.yaml" "publier|publier-image|$PU|$here/politique/taches/publier-image.signee.yaml"; do
+    IFS='|' read -r t a b f <<< "$n"
     attendu "$t : bundle, nom, genre" "$(tache "$T/builder-sbuild.yaml" "$t" | jq -r '[.taskRef.resolver, (.taskRef.params[] | .value)] | join(" ")')" "bundles $b $a task"
     attendu "$t : paramètres passés = paramètres déclarés par $a signée" "$(tache "$T/builder-sbuild.yaml" "$t" | jq -r '[.params[]?.name] | sort | join(" ")')" "$(yq -o=json '[.spec.params[]?.name] | sort | join(" ")' "$f" | tr -d '"')"
     attendu "$t : workspaces passés = workspaces déclarés par $a signée" "$(tache "$T/builder-sbuild.yaml" "$t" | jq -r '[.workspaces[]?.name] | sort | join(" ")')" "$(yq -o=json '[.spec.workspaces[]?.name] | sort | join(" ")' "$f" | tr -d '"')"
