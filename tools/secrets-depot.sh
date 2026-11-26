@@ -34,6 +34,12 @@ for f in "$ZN"/*.sec; do
   [ -f "$f" ] || continue
   cut -d: -f2- "$f" | grep -v -e '^$' | awk 'length($0) >= 16' > "$M/motif-nix-cache-${f##*/}" || true
 done
+# S3 d'essai et cibles S3 (ajout du 26/11/2026, bancs B9 et B10) : fichiers « CLÉ=valeur » de chaque cible ; motif = les valeurs.
+for f in "$HOME"/.cache/supply-chain-poc/s3/*/secrets/*.env; do
+  [ -f "$f" ] || continue
+  c=${f%/secrets/*}
+  sed -n 's/^[A-Z_]*=//p' "$f" | awk 'length($0) >= 16' > "$M/motif-s3-${c##*/}-${f##*/}" || true
+done
 mapfile -t fichiers < <({ git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 n=$(find "$M" -name 'motif-*' | wc -l)
 echo "fichiers : ${#fichiers[@]} ; motifs : $n"
