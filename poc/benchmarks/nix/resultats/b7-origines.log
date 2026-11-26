@@ -1,0 +1,18 @@
+début : 2026-11-26T18:02:29Z
+sources rejouées : 14 (stage0-posix et hex0 exclus : pas d'URL)
+CONFORME : https://github.com/madler/unzip/commit/47b3ceae397d21bf822bc2ac73052a4b1daf8e1c.patch
+CONFORME : https://github.com/InfrastructureServices/mailcap/archive/refs/tags/r2-1-54.tar.gz
+CONFORME : https://go.dev/dl/go1.26.10.src.tar.gz
+CONFORME : https://github.com/Mic92/iana-etc/releases/download/20251215/iana-etc-20251215.tar.gz
+CONFORME : mirror://sourceforge/infozip/unzip60.tar.gz
+ÉCHEC : https://repo.or.cz/tinycc.git/snapshot/cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz : error: hash mismatch in fixed-output derivation '/nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv':
+CONFORME : https://github.com/madler/unzip/commit/41beb477c5744bc396fa1162ee0c14218ec12213.patch
+CONFORME : https://github.com/madler/unzip/commit/6d351831be705cc26d897db44f878a978f4138fc.patch
+CONFORME : https://go.dev/dl/go1.22.12.src.tar.gz
+CONFORME : https://go.dev/dl/go1.20.14.src.tar.gz
+CONFORME : https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz
+CONFORME : https://go.dev/dl/go1.24.13.src.tar.gz
+ÉCHEC : https://sources.debian.org/data/main/u/unzip/6.0-31/debian/patches/cve-2018-1000035-unzip-buffer-overflow.patch : error: Cannot build '/nix/store/y5vk53pxry8g3j00q3n3b68yv624602p-CVE-2018-1000035-unzip-buffer-overflow.patch.drv'.
+CONFORME : https://data.iana.org/time-zones/releases/tzcode2026f.tar.gz
+bilan : 12 conformes, 2 en échec
+fin : 2026-11-26T18:02:56Z

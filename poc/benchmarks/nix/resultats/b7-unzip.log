@@ -1,0 +1,8 @@
+début : 2026-11-26T18:04:14Z
+commit : b4e077401dfc971e7b47498c77c2abf174c687b8 (tag debian/6.0-31)
+sha256 obtenu  : 4eabc3faeddd56ebc3d5053486b61f8758d840902725fd555d3472cffb094437
+sha256 attendu : 4eabc3faeddd56ebc3d5053486b61f8758d840902725fd555d3472cffb094437 (sha256-TqvD+u3dVuvD1QU0hrYfh1jYQJAnJf1VXTRyz/sJRDc=)
+chemin attendu : /nix/store/gv2v8ffkxfqp395wqbhf5m6d9d4hkb64-CVE-2018-1000035-unzip-buffer-overflow.patch
+chemin obtenu  : /nix/store/gv2v8ffkxfqp395wqbhf5m6d9d4hkb64-CVE-2018-1000035-unzip-buffer-overflow.patch
+correctif unzip : CONFORME
+fin : 2026-11-26T18:04:17Z

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Banc B7, sources : télécharge toutes les FOD de ./b5#go dans le store vierge
 # de B7, sans substitut ni miroir (S1), puis retente les seules FOD en échec
-# avec le miroir de nixpkgs indexé par empreinte (S2). Aucune construction.
+# avec le miroir de nixpkgs indexé par empreinte (S2). Aucune construction
+# n'est demandée, mais Nix tente celles dont dépendent les fetchers qui ont
+# besoin d'un stdenv (843 dérivations annoncées au passage de 17:51:39Z).
 # Prédictions : resultats/b7-predictions.md (additif).
 # Usage : poc/benchmarks/nix/b7-sources.sh > poc/benchmarks/nix/resultats/b7-sources.log 2>&1
 set -uo pipefail

@@ -9,7 +9,11 @@ cd "$(dirname "$0")"
 W="$HOME/.cache/supply-chain-poc/nix-b7"
 R="$W/racine"
 S="local?root=$R"
-SANS=(--store "$S" --option substituters "")
+# Bac à sable obligatoire (pas de repli sans bac à sable), constructions hors
+# de /tmp (tmpfs, en RAM), poursuite après échec pour voir tous les maillons.
+mkdir -p "$W/build"
+SANS=(--store "$S" --option substituters "" --option sandbox true --option sandbox-fallback false
+      --option build-dir "$W/build" --keep-going)
 mkdir -p "$W"
 echo "début : $(date -u +%FT%TZ)"
 nix --version
