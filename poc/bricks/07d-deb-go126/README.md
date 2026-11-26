@@ -171,3 +171,32 @@ L'estimation de 16 h vaut pour backports ; Go amont la dépasserait, sans chiffr
   backports passent par les mêmes clés d'archive que les 158 autres paquets ; côté suivi, backports suit Go amont en 2 à
   10 jours. Go amont : reproductibilité de l'archive lue (gorebuild), Scorecard 6,2, aucun verdict au doc 04.
 - Les deux voies quittent Go 1.26 à la sortie de Go 1.28 : un passage à 1.27 sera à décider dans les deux cas.
+
+## Décision : direction Go amont, sous conditions (note de 2026-11-26T14:47:25Z)
+
+**Transmise par la session forkée** « btw: quelle est la question ? » (non tapée ici). Réponses du propriétaire citées
+verbatim par elle : « ok dis le à l'autre session », puis « avant tu as raison, faisons validé par l'advisor ». Elles
+répondent à la recommandation du fork « Go amont, à trois conditions » (vérifier la signature `.asc`, inscrire un verdict
+de Go amont au doc 04, accepter de reconstruire l'image de builder à chaque version de Go). Le conseiller du fork a validé
+la direction et ajouté des conditions. **Interprétation consignée ici** : direction « Go amont » retenue pour le deb ; ce
+choix ne vaut accord pour aucun téléchargement (clé `.asc` comprise), aucune signature, aucune écriture dans Zot ou le
+cluster, aucune poussée.
+
+**Conditions avant toute re-signature** (relayées) :
+1. banc à sec de faisabilité : sbuild hors réseau avec un Go hors paquet dans la racine de sbuild (voie a), non compté dans
+   les 22 à 28 h ; s'il échoue, **repli sur backports, voie (ii) mesurée** ;
+2. signature `.asc` de go1.26.11 vérifiée (due aussi pour l'image de la 07c en service) ; la clé est un téléchargement ;
+3. verdict de Go amont au doc 04, proposé au propriétaire ;
+4. 13a : Go amont rouvre la décision du propriétaire sur l'axe 1 (`Static-Built-Using`) : question à lui poser ;
+5. question ouverte, non ouverte ici : le rpm (05) est compilé avec le Go de Rocky ;
+6. estimation et seuil à refixer par le propriétaire (16 h jamais confirmées ; chiffrage de la voie a : 22 à 28 h).
+
+**Corrections relayées, à ne pas écrire comme des faits** : le rapport de gorebuild est publié par go.dev, donc par l'équipe
+Go, son indépendance n'est pas établie ; le coût récurrent n'est mesuré pour aucune voie (pour backports, tout Go arrivé
+après le 21/11 tombe sur trixie 13.8 et ses 17 lignes changées, I7) ; « vérifiable de bout en bout » n'est pas vérifié
+(au 10/11, `porte.rego` ne jugeait pas la provenance de `BUILDER` ; état actuel à lire) ; « le Go de trixie est le pire
+des trois » n'est pas établi (archive de sécurité de Debian non lue).
+
+**Constat pour la condition 1 (lu le 26/11)** : l'hôte n'a ni sbuild ni mmdebstrap ; la racine de S1 (`racine.tar`), que
+l'étape lintian de la 06 extrayait, n'est plus dans le cache (seuls `Packages` et `hote/` restent sous `s1-06/`). Le banc
+demande donc soit l'image de builder de la plateforme, soit un pod, soit une installation : forme à choisir.
