@@ -1,0 +1,18 @@
+début : 2026-11-26T18:41:18Z
+nix (Nix) 2.34.9
+/dev/nvme0n1p6     573G    508G   59G  90% /home
+these 766 derivations will be built:
+L1 construction depuis hex0 : RÉUSSIE à 2026-11-26T21:14:00Z, 9162 s
+go : /nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10
+L1 chemins valides dans le store vierge : 2382
+L4 taille du store vierge : 4,9G
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+L2 NarHash de go-1.26.10, store vierge (depuis hex0) : sha256-1ZTqqPzXOyZtAveF3wfO1qxCvfWcvwRuvo0DUBzpMyY=
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+L2 NarHash de go-1.26.10, store de l'hôte (B6)      : sha256-1ZTqqPzXOyZtAveF3wfO1qxCvfWcvwRuvo0DUBzpMyY=
+L3 gccgo : /nix/store/w3hzi4drv2kbqi8mq8q144d35rxm7ddn-gccgo-15.3.0
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+L3 NarHash, store vierge : sha256-8tLWBa93ZpVYv7lUqVykb4B//5ksi59wgk7HNOOnd/0=
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+L3 NarHash, hôte (cache.nixos.org) : sha256-8tLWBa93ZpVYv7lUqVykb4B//5ksi59wgk7HNOOnd/0=
+fin : 2026-11-26T21:14:03Z
