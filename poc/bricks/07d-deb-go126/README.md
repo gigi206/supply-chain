@@ -560,3 +560,14 @@ Accord de politique « J'autorise » : la clé `taches.yml` de la ConfigMap `por
 références ajoutées (`publier-essai@17b50c7c` de la 07c, `construire-builder@ee7e49ac`, `preparer-builder@b4635986`,
 `construire-deb@fc29f221`), aucune retirée ; autres clés inchangées. Retour arrière : liste de `ef20de14`. Question des
 déclencheurs posée au propriétaire (défaut proposé : à l'étape 7, avec la cible du scanner), sans réponse à ce jour.
+
+## Additif (note de 2026-11-26T21:53:54Z) : étape 6 faite, porte jouée
+
+Accord « J'autorise » (Jobs de la porte). Le deb neuf `734e2abd` passe `ec` sans violation, avec les cinq règles du PoC
+(`construction_kata`, `fermeture_plateforme`, `image_signature`, `preparation_appariee`, `taches_vues`) et l'horodatage complet ; il
+est refusé sur la VSA et le scan, absents jusqu'aux étapes 7 et 9, comme prévu. Le deb en service `60f25f5c` garde son verdict
+(tout `ok`). **Étape 6 de la carte faite** : packaging `b11c99a9`, fermeture `e47f8719`, `construire-deb@fc29f221`, pipelines
+`prefetch-deb-sample-app@83169ee0` et `sample-app-deb@517161f1`, deb `734e2abd` (deux passages, égal à l'essai), liste revue
+posée dans la porte. Écarts consignés : lintian (forme de la prédiction), deux dossiers vides dans les entrées de l'essai, trois
+erreurs de script corrigées avant mesure. **Reste ouverte** : la bascule des déclencheurs (défaut proposé : étape 7, avec la cible du
+scanner). Suite : étape 7 (signature OpenPGP de la 09, cible du CronJob de scan, scan, VEX du deb).

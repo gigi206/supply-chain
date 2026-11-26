@@ -35,3 +35,11 @@ n'était pas fait : J0 l'empêche. Rien d'autre que `taches.yml` n'est changé ;
 Accord de politique « J'autorise ». P0 à P2 tenues (`porte-go-poser.log`) : liste du cluster = `ef20de14` avant, = dépôt après
 (`95a9f5fa…`) ; les quatre références ajoutées, `3726ff0b` et `746c2e11` présentes ; autres clés inchangées (`4af753b9…`). La
 réserve de la 07c (« liste du dépôt en avance d'une référence sur le cluster ») est levée. Suite : Jobs de la porte, sur accord.
+
+## Additif du 2026-11-26T21:53:54Z : juger
+
+Accord « J'autorise ». **J0 à J3 tenues, 0 écart** (`porte-go-juger.log`) : passage d'horodatage `horodatage-29928833` ; deb neuf
+`734e2abd` : `ec` en succès, sans violation, `trusted_task.tagged` seul, horodatage `ok` (4/4 enveloppes, 4 bundles), les cinq règles
+du PoC parmi les succès ; VSA `refus` (0/0, aucune attestation) et scan `refus` (`scan.scan_present`) : Job en échec, comme prédit.
+Deb en service `60f25f5c` : succès, horodatage 8/8, VSA `ok` (1/1), scan `ok` (5 énoncés) : verdict du 23/11, à l'énoncé près.
+Les Jobs `porte-07d-deb` et `porte-07d-deb06` restent dans `porte`, comme ceux des passages précédents (supprimés au passage suivant).

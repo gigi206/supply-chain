@@ -169,3 +169,7 @@ Aucune note de l'ADR 0000 ne change.
 (`7d39e428…`, non publié) : scan hors ligne 0 entrée `stdlib`, `GO-2026-6859` absente, 5 entrées sur chi (VEX à faire, le VEX en
 service est lié au digest `60f25f5c`). Le deb en service n'est pas encore remplacé : son exposition ne change pas. Aucune note de
 l'ADR 0000 ne change.
+
+**Additif (brique 07d, note de 2026-11-26T21:53:54Z).** Étape 6 faite : le deb 1.0.0-3 en Go amont est construit par la plateforme
+(`builds/sample-app-deb@734e2abd`) et passe `ec` ; la porte le refuse tant qu'il n'a ni VSA ni scan (étapes 7 et 9). Le deb en
+service, exposé à `GO-2026-6859`, reste la cible du scan et des déclencheurs jusqu'à l'étape 7. Aucune note de l'ADR 0000 ne change.

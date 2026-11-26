@@ -278,3 +278,10 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Conséquence pour cet ADR** : aucune décision ne change. Changer de compilateur dans la voie deb ne touche que la liste de la
   fermeture, le packaging et l'image de la tâche ; les gabarits de la 06 servent tels quels.
 - **Portée** : la construction par la pipeline et la porte restent à faire.
+
+**Additif du 26/11/2026, écrit à 2026-11-26T21:53:54Z : deb sur l'image Go amont construit par la plateforme (brique 07d, étape 6, faite)** ([détail](../../poc/bricks/07d-deb-go126/resultats/construction-go-predictions.md)).
+- **Mesuré** : deux PipelineRuns de `sample-app-deb` (gabarit de la 06, trois valeurs changées) publient `734e2abd…`, égal au digest
+  prédit par un pod d'essai ; la provenance nomme la fermeture à 158, le packaging corrigé et l'image Go amont ; la porte applique
+  les cinq règles du PoC sans violation.
+- **Conséquence pour cet ADR** : aucune décision ne change. Le changement de compilateur traverse la voie deb sans toucher aux
+  gabarits ni aux règles de la porte ; seule la liste revue reçoit la tâche re-signée.

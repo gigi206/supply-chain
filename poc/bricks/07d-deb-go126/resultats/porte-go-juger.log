@@ -1,0 +1,20 @@
+# porte-go.sh juger, 2026-11-26T21:52:36Z, d1a5080e, journal porte-go-juger.log
+accord du propriétaire, recopié : « J'autorise »
+OK   J0 taches.yml du cluster = dépôt (étape poser) : 95a9f5faa9f65411
+OK   J0 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29928833
+## deb neuf builds/sample-app-deb@sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 (prédiction : ec en succès, sans violation ; horodatage complet ; VSA et scan refusés ; Job en échec)
+VERDICT|07d-deb|true||trusted_task.tagged|1|ok|4/4 enveloppe(s) couverte(s), 4 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb ; cosign : no matching attestations: 
+OK   J1 deb neuf : succès de ec : true
+OK   J1 deb neuf : violations : 
+OK   J1 deb neuf : avertissements : trusted_task.tagged
+OK   J1 deb neuf : horodatage, enveloppes toutes couvertes (4/4) : ok|toutes
+OK   J1 deb neuf : règles du PoC parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   J2 deb neuf : VSA : refus
+OK   J2 deb neuf : scan : refus
+## deb en service builds/sample-app-deb@sha256:60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e (non-régression ; prédiction : verdict de s6a-porte.log du 23/11)
+VERDICT|07d-deb06|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|5 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   J3 deb en service : succès, violations, avertissements : true||trusted_task.tagged
+OK   J3 deb en service : horodatage, enveloppes toutes couvertes : ok|toutes
+OK   J3 deb en service : VSA, scan : ok|ok
+écarts : 0
