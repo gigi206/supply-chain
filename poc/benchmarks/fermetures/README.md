@@ -1732,7 +1732,7 @@ Le passage tourne sur le script de `0dbd2291`, de 23:05:26 à 23:05:35 UTC ([bun
 
 **En-têtes des gabarits.** `tache/fermer-gomod.yaml` et `tache/publier-fermeture.yaml` disaient « jamais poussé en bundle ». Ils nomment maintenant le bundle, son tag et son digest. Les commentaires n'entrent pas dans le rendu : [signature-repetition-4](resultats/signature-repetition-4.log) (23:06:02) retrouve les rendus `ffb97770…` et `ebe75319…` et les deux empreintes hors signature, avec 46 cas et 0 écart.
 
-**Constat.** Les deux tâches du remplaçant sont dans le vrai Zot, sous `tekton/tasks`, signées par la clé des tâches, aux digests prédits par le Zot jetable. Elles se résolvent par digest, dans le motif de la `VerificationPolicy` de `builds`. Les versions en service et leurs tags n'ont pas bougé.
+**Constat.** Les deux tâches du remplaçant sont dans le vrai Zot, sous `tekton/tasks`, signées par la clé des tâches, aux digests prédits par le Zot jetable. Elles peuvent être citées par digest, dans le motif de la `VerificationPolicy` de `builds` ; aucun résolveur ne les a encore tirées (voir l'erratum). Les versions en service et leurs tags n'ont pas bougé.
 
 Faisable n'est pas adopté. Rien ne tourne : aucune pipeline ne cite ces digests, et ni la liste revue ni la porte ne les connaissent.
 
@@ -1749,3 +1749,16 @@ Faisable n'est pas adopté. Rien ne tourne : aucune pipeline ne cite ces digests
 - **la liste revue**, dans la branche principale, dont la place est à décider ;
 - **le nettoyage du PVC.** La ConfigMap `fermer-49f060449a` reste ;
 - le constat sur `zot-fermetures`, et les fichiers du service qui écartent `bom.json`.
+
+**Erratum (23:10:00).** Après une relecture du conseiller. Les verdicts BP1 à BP10 ne changent pas :
+- **Ordre de la liste revue dans les briques** ([bundles-ordre-liste-1](resultats/bundles-ordre-liste-1.log), 23:09:37 UTC ; ces lignes n'avaient été lues qu'au terminal). La correction de l'additif était trop large : elle ne valait que pour `prefetch.sh`.
+  - **M1b** (`m1b-signature.sh`). Avec `SIGNER=1`, les bundles des tâches sont poussés avant la liste (l. 105 à 111). Les pipelines ne sont signées qu'une fois les deux tâches listées (l. 113). `m1b-pipeline.sh` le contrôle encore avant de lancer (l. 151 à 165).
+  - **03** (`prefetch.sh`). Avec `SIGNER=1`, la tâche et la pipeline sont poussées, puis le script demande l'ajout à la liste et un nouveau passage sans `SIGNER` (l. 247). Ce que l'étape `prefetch` (l. 288) a lancé entre les deux n'est pas relu.
+  - **Dans les deux briques, la liste précède donc le run.** L'option « Après le PipelineRun » de la question disait « comme `prefetch.sh` avec `SIGNER=1` ». Ce précédent n'existe pas : `SIGNER=1` liste après les bundles, mais avant le run.
+- **Recommandation du conseiller sur la place de la liste revue**, à la demande du propriétaire (« que recommande l'advisor ? »). C'est une recommandation, pas une décision : **après le PipelineRun d'essai**.
+  - **Elle repose sur une contrainte mesurée, pas sur un précédent.** Rien de déployé ne lie une tâche à `taches.yml` (relevé de la signature). La liste ne change que ce que la porte en service acceptera ensuite : c'est l'acte d'adoption, pas une condition de la mesure.
+  - **Lister d'abord**, ce serait modifier le fichier de la branche principale et redéployer la porte partagée avec la 07d, pour des tâches que Tekton n'a jamais vérifiées ni lancées. Et la fermeture d'essai va dans `essai`, un dépôt d'essai.
+  - **Ce que cela coûte** : aucune brique ne lance avant de lister.
+  - **Ce qui ferait basculer vers « avant »** : quelque chose en service qui juge un run de `builds` face à la liste et qui alerte, ou une fermeture d'essai destinée à nourrir une construction. Le premier point sera contrôlé dans le relevé du PipelineRun.
+  - **Aucun refus de la porte n'est promis avant la liste.** `porte.rego` l. 169 (`untrusted_task_refs`) reste non relu. S'il consulte la liste, ce sera une prédiction du lot du PipelineRun.
+- **« Se résolvent par digest »**, dans le constat et dans « Ce que cela ouvre » (prédictions), allait trop loin : aucun résolveur n'a tiré ces bundles. Les tâches peuvent être citées par digest et répondent au motif de la `VerificationPolicy`. Le constat est corrigé ; le texte des prédictions reste tel qu'il a été commité.

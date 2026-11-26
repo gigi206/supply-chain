@@ -1,0 +1,69 @@
+2026-11-26T23:09:37Z
+## 03-deps-closure/prefetch.sh l. 15 à 22 (en-tête des étapes)
+#   reseau      CiliumNetworkPolicy prefetch-sortie (politique/prefetch-sortie.yaml) ; invariant : seule politique qui sélectionne
+#               les pods de prefetch-gomod ; pod de sonde au label : adresses publiques en 443 et Forgejo joints ; port 80,
+#               API de k3s et Zot refusés ; témoin sans le label : tout joint ; flux de Hubble
+#   taches      prefetch-gomod et publier-fermeture rendues, signées (tkn), comparées à leur signature versionnée (SIGNER=1 pour
+#               la refaire), bundles, digests exigés dans la liste revue ; pipeline prefetch-sample-app signée, bundle
+#   prefetch    deux PipelineRuns du même commit (gabarit en service, pipeline remplacée) : réussite, label et nœud des pods,
+#               fermetures publiées, arbres comparés entre eux et à la fermeture de l'hôte (0ab5a507), Chains, flux de Hubble
+#   provenance  provenance du PipelineRun vérifiée par cosign (clé de Chains) sur la fermeture : sujet, buildType, source,
+## 03-deps-closure/prefetch.sh l. 236 à 250 (signer_tache)
+signer_tache() { # nom : comme construction.sh (signature versionnée dans la 08, bundle, liste revue)
+  local n=$1 v=$here/politique/taches/$1.signee.yaml r
+  tkn task sign "$T/$n.yaml" -K "$S/taches.key" -f "$T/$n-signee.yaml" > /dev/null
+  if [ -n "${SIGNER:-}" ]; then cp "$T/$n-signee.yaml" "$v"; echo "SIGNER : nouvelle signature dans politique/taches/$n.signee.yaml (liste revue à mettre à jour)"; fi
+  [ -s "$v" ] || { echo "KO   signature versionnée absente : SIGNER=1, puis revue de politique/porte/taches.yml" >&2; exit 1; }
+  cmp -s <(grep -v 'tekton.dev/signature:' "$T/$n-signee.yaml") <(grep -v 'tekton.dev/signature:' "$v") \
+    && echo "OK   $n : signature versionnée conforme au gabarit rendu, signature exceptée" \
+    || { echo "KO   $n : gabarit modifié depuis la signature versionnée (SIGNER=1, puis revue de la liste)" >&2; exit 1; }
+  r=$REG/tekton/tasks/$n@$(bundle "$v" "tekton/tasks/$n" f2)
+  echo "$r" > "$T/$n.ref"
+  if listee "$r"; then echo "OK   $n dans la liste revue : $r"
+  elif [ -n "${SIGNER:-}" ]; then echo "SIGNER : à ajouter à politique/porte/taches.yml après revue, puis relancer sans SIGNER : $r"
+  else echo "KO   $n absente de la liste revue politique/porte/taches.yml : $r" >&2; exit 1; fi
+}
+
+## 05-rpm-mock/m1b-signature.sh l. 8 à 14 (en-tête) et l. 100 à 116
+#           le sha256 doit égaler celui validé par Tekton (TD1, m1b-taches-admission.log) ; admission en dry-run serveur ;
+#           SIGNER=1 : prefetch-racine-rpm et construire-racine-rpm signées (tkn, clé des tâches), relues (égales aux tâches
+#           rendues, signature exceptée ; image de l'amorce), versionnées sous builders/, bundles poussés dans Zot (tag m1b,
+#           écritures définitives), à ajouter à la liste revue de la 08 après revue du propriétaire ; une fois les deux listées :
+#           les deux pipelines (builder-mock-rocky9, builder-rocky9-bootstrap) reçoivent les références réelles des tâches
+#           (prefetch, construire, et publier-image de la liste revue), seul changement contrôlé, sont admises, signées, relues
+#           et poussées en bundles (tekton/pipelines/<nom>, tag m1b).
+  for n in $TACHES; do controler_tache "$T/$n-signee.yaml"; done
+  libre=$(libre_zot)
+  echo "relevé : octets libres sur / de sc-stockage (porte /var/lib/zot) avant les poussées : $libre"
+  [ "$libre" -ge "$LIBRE_MIN" ] 2> /dev/null || echec "octets libres sur / de sc-stockage sous $LIBRE_MIN : $libre"
+  for n in $TACHES; do versionner "$n"; done
+  mkdir -p "$T/auth/docker" && auth_zot "$T/auth/docker/config.json"   # bundles (commun.sh), compte poc-ecriture
+  for n in $TACHES; do
+    r=$REG/tekton/tasks/$n@$(bundle "$VERSIONS/$n.signee.yaml" "tekton/tasks/$n" m1b)
+    echo "$r" > "$T/$n.ref"
+    if listee_ref "$r"; then echo "OK   $n dans la liste revue : $r"; l=$((l + 1))
+    elif [ -n "${SIGNER:-}" ]; then echo "SIGNER : à ajouter à politique/porte/taches.yml (08) après revue du propriétaire : $r"
+    else echec "$n absente de la liste revue : $r"; fi
+  done
+  [ "$l" = 2 ] || { echo "SIGNER : pipelines non signées tant que la liste revue n'a pas été acceptée"; return 0; }
+  for x in o b; do
+    nom=$(yq .metadata.name "$RENDU/pipeline-$x.yaml")
+    echo "## pipeline $nom, tâches de la liste revue"
+## 05-rpm-mock/m1b-pipeline.sh l. 151 à 165 (gardes_pipelines)
+gardes_pipelines() { # pipelines signées, relues dans Zot ; leurs tâches dans la liste revue
+  local x nom ref f r a
+  for x in o b; do
+    nom=$(v NOM "$x"); f=$SIG/$nom-signee.yaml
+    echo "## pipeline $nom"
+    [ -s "$SIG/$nom.ref" ] && [ -s "$f" ] || echec "$nom : référence ou pipeline signée absente (m1b-signature.sh, seconde passe)"
+    ref=$(cat "$SIG/$nom.ref")
+    [[ $ref =~ ^$REG/tekton/pipelines/$nom@sha256:[0-9a-f]{64}$ ]] || echec "$nom : référence de forme inattendue : $ref"
+    printf -v "REF_$x" '%s' "$ref"
+    attendu "$nom relue dans Zot au tag m1b (lecture anonyme)" "$REG/tekton/pipelines/$nom@$(descripteur "$REG/tekton/pipelines/$nom:m1b")" "$ref"
+    attendu "$nom signée : nom" "$(yq .metadata.name "$f")" "$nom"
+    a="$(cat "$SIG/prefetch-racine-rpm.ref") $(cat "$SIG/construire-racine-rpm.ref") $PUBLIER_REF"
+    attendu "$nom signée : tâches (celles de la signature et publier-image)" "$(bundles_pipeline "$f")" "$a"
+    for r in $a; do listee_ref "$r" && echo "OK   dans la liste revue : $r" || echec "absente de la liste revue : $r"; done
+    attendu "$nom signée : dépôt publié" "$(yq '.spec.tasks[2].params[] | select(.name == "image") | .value' "$f")" "$(v IMAGE "$x")"
+CODE DE SORTIE 0
+2026-11-26T23:09:37Z
