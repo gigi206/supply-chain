@@ -362,3 +362,10 @@ Accord « Pousse » : bundles `preparer-builder@b4635986…` et `construire-buil
 prédits. Liste revue (`08-trust-plane/politique/porte/taches.yml`) : les deux références ajoutées à la main (commit à relire par
 le propriétaire) ; `construire-builder@746c2e11` (06, a construit l'image en service `749d746c`) gardée **en attendant sa
 décision**. La copie de la liste dans le cluster (ConfigMap `porte`, posée par `politique.sh`) n'est pas changée.
+
+## Décision (note de 2026-11-26T17:43:50Z) : ancienne référence de `construire-builder` gardée
+
+Décision du propriétaire « Garde les deux », verbatim, sur la question « Pour construire-builder@746c2e11 dans la liste revue :
+on la garde jusqu'à l'étape 6 ? ». `746c2e11` (06) et `ee7e49ac` (07d) restent listées toutes deux jusqu'à l'étape 6, et la
+question revient à la clôture de la 07d. Étape 4 de la carte faite. Suite : étape 5 (pipeline `builder-sbuild` 07d signée,
+passage, manifeste prédit `627a3614…`).

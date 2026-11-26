@@ -68,7 +68,8 @@ trusted_tasks:
     # go1.26.11 revérifiée par le sha256 fixé par la pipeline (9849f4e0), ajoutée au chroot de sbuild par les commandes du banc
     # de la 07d. Script joué en partie dans un pod d'essai Kata root avant signature (16:31:18 UTC : contrôle de l'archive, ajout
     # de Go et couche du chroot ; mmdebstrap non rejoué) : chroot 6e91a3c7, égal au banc. La version de la 06, qui a construit
-    # l'image de builder en service (749d746c), reste listée en attendant la décision du propriétaire
+    # l'image de builder en service (749d746c), reste listée (« Garde les deux », décision du propriétaire du 26/11/2026) jusqu'à
+    # l'étape 6 de la 07d ; à revoir à la clôture de la brique
     - ref: sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
   # Brique 07d, étape 4 (signée le 26/11/2026 à 17:01:20 UTC, builder-go-signer.log, reprise sans re-signature dans
   # builder-go-signer-2.log ; accord du propriétaire « J'autorise ») : 07d-deb-go126/builder/preparer-builder.signee.yaml, pod runc
