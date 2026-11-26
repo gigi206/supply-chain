@@ -309,3 +309,20 @@ carte). Étape 1 de la carte lancée ensuite : [prédictions](resultats/scan-hot
 [Scan hors ligne](resultats/scan-hote-predictions.md) des deb du banc : témoin 145 entrées `stdlib@go1.24.4` ; deb Go amont
 **0 entrée `stdlib`**, `GO-2026-6859` absente, 5 entrées sur chi (VEX du deb à prévoir). Mesuré sur le deb du banc, pas sur le
 deb final.
+
+## Étape 2 de la carte : correctif de `debian/` écrit à sec (note de 2026-11-26T16:06:39Z), NON APPLIQUÉ
+
+[correctif-go-amont.patch](correctif-go-amont.patch) (122 lignes, contre `poc/packaging/debian` et `verrou-deb.txt`) :
+- `control` : `Build-Depends` sans golang ; ligne `Static-Built-Using` retirée (axe 1) ;
+- `rules` : `PATH` vers `/usr/local/go/bin` ; règle `override_dh_gencontrol` retirée ;
+- `sample-app.lintian-overrides` (nouveau) : dérogation `statically-linked-binary`, justifiée en commentaire ;
+- `copyright` (axe 2) : `Comment:` réécrit pour Go amont go1.26.11 (archive et sha256 nommés) ; **les quatre notices tierces
+  gardées telles quelles**, renommées « Notice 2, 3, 8, 9 », après lecture des sources de go1.26.11 : Moshier (12 fichiers,
+  `math/cmplx`, `math`), Sun Microsystems (15, `math`), Lucent, Vita Nuova, Forsyth et Ellis (69 à 70, surtout `cmd/link` et
+  `cmd/internal`, et `runtime/vlrt.go`). Quelles notices s'appliquent au binaire n'est pas refait sans le DEP-5 de Debian
+  (règle des paragraphes de la 13a) : **à relire par le propriétaire** ;
+- changelog : entrée 1.0.0-3 datée du 26/11/2026 16:06:19 UTC (donc nouveau `SOURCE_DATE_EPOCH` : le deb final ne sera pas
+  `c665ebea`) ;
+- verrou : 158 lignes (4 paquets Go retirés).
+Non mesuré : lintian sur ce correctif (le binaire demande un build) ; `dh_lintian` installe la dérogation (lu dans debhelper,
+non vérifié sur un build).
