@@ -1173,3 +1173,22 @@ Ces passages tournent sur le banc commité avec les prédictions (`b1761a51`). L
 - **Le lecteur tourne en positif sur 50 des 66 telles quelles**, plus 3 copies. Les 13 de la partie B n'ont plus leurs fichiers et ne peuvent être que refusées.
 - **La règle hors de `deps/` est stricte.** Un fichier à la racine qui ne vient pas de `fermer.py`, comme `fichiers.json` du banc CMake, fait refuser la fermeture entière. Tout nouveau fichier que `fermer.py` écrirait à la racine demanderait d'élargir la règle.
 - **Une seule famille d'attestations est comptée** (`slsaprovenance1`). Les 4 énoncés réels de `74c265e7` en sont tous ; une autre famille dans `.att` ferait refuser en `COMPTE`.
+
+## SBOM signé publié, forme A : résultats du lecteur sur les 66 fermetures (26/11/2026, 20:04 à 20:09 UTC)
+
+Le passage tourne sur le banc commité avec les prédictions (`8a8afbb2`). `tout 1` a tourné de 20:04:49 à 20:08:55 UTC, `passage 4` de 20:08:55 à 20:09:12 UTC. Verdicts rendus le 26/11 à 20:09:58 UTC.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| **ST1** | **Tenue.** 66 fermetures, fichier le plus récent à 18:01:08 UTC, les outils du passage 3, 69 cas, aucune publication en échec | [sbom-tout-1](resultats/sbom-tout-1.log) |
+| **ST2** | **Tenue.** 53 lus, 43 `complète oui` et 10 `complète non`. Les 53 ont les octets du passage, une vue tirée égale à la sortie de `fermer.py` et 1 attestation, avec les comptes d'empreintes et d'inventaire prédits. `go-oras` `6167b8ae`, `npm-cache` `e8b6f600` et `php-composer` sans complément `8c81c277` reviennent | [sbom-tout-1](resultats/sbom-tout-1.log) |
+| **ST3** | **Tenue.** 16 refus, 0 admis à tort : 13 en `EMPREINTE` (partie B), 3 en `INVENTAIRE`, « hors deps/ ['fichiers.json'] » (CMake telles quelles) | [sbom-tout-1](resultats/sbom-tout-1.log) |
+| **ST4** | **Tenue.** `f-1` rend `74c265e7`, et ses 4 énoncés re-signés sont refusés en `SBOM_ABSENT`, « aucune couche bom.json parmi 7 ». Sujet remplacé, la fermeture du passage 3 (`51a822e6`) est lue avec 4 attestations, SBOM `1e31d954` | [sbom-tout-1](resultats/sbom-tout-1.log) |
+| **ST5** | **Tenue.** Les 74 lignes sont celles de l'essai 3, champ « disque » compris (pic de 3104 Mio). Le cache du banc est vide après `tout` | [sbom-tout-1](resultats/sbom-tout-1.log), [essai 3](resultats/sbom-tout-essai-3.log) |
+| **ST6** | **Tenue.** `passage 4` rend les 42 lignes de `passage 3` à l'identique | [sbom-passage-4](resultats/sbom-passage-4.log) |
+
+**Constat.** Le lecteur modèle lit sans erreur les 50 fermetures du repassage 5 qui ont encore leurs fichiers : SBOM aux octets du passage, empreintes retrouvées, `deps/` entièrement déclaré. Elles couvrent Go, npm, pnpm, yarn 1 et 2+, pip, uv, Cargo, Ruby, PHP, Maven, meson, les dépendances git, et CMake par ses copies. Les crates d'uv ne posent pas le problème craint. Conan, NuGet et Gradle n'ont que des fermetures de la partie B : ils ne sont lus qu'en refus. Il refuse les 13 fermetures dont `deps/` est effacé, et les 3 qui portent un fichier du banc à leur racine. Il compte aussi les 4 énoncés réels de Chains d'une fermeture comme autant d'attestations. La réserve « 6 sur 66 », en réalité 3 sur 66, est levée pour ce banc ; les réserves des prédictions tiennent.
+
+Faisable n'est pas adopté. Rien n'a tourné dans un pod, ni dans le cluster, ni dans le Zot du service.
+
+**Brouillon effacé après ces verdicts** : le dossier de travail laissé par `passage 4` (`~/.cache/supply-chain-argo-l3/sbom/run`, 453 Mo). `tout` efface le sien à la fin.
