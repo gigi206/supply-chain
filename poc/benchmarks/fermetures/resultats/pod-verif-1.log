@@ -1,0 +1,10 @@
+2026-11-26T21:13:34Z
+10.42.2.238 : kube-system/rke2-coredns-rke2-coredns-746f455775-rmr7b k8s-app=kube-dns nœud=sc-stockage
+10.42.0.109 : kube-system/rke2-coredns-rke2-coredns-746f455775-j47mk k8s-app=kube-dns nœud=sc-confiance
+142.251.142.17 : publique
+ConfigMap fermer-49f060449a : immutable=true ; 8 fichiers ; créée 2026-11-26T21:13:04Z
+PVC essai-prefetch-gomod-sortie : Bound 1Gi volume pvc-a22fdbf4-fb20-469c-9060-dba45050cd6b classe local-path
+volume : nœud sc-build, récupération Delete
+pod essai-prefetch-gomod : Error from server (NotFound): pods "essai-prefetch-gomod" not found
+CODE DE SORTIE 0
+2026-11-26T21:13:35Z

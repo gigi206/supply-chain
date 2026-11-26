@@ -1,0 +1,48 @@
+2026-11-26T21:13:03Z
+2026-11-26T21:13:03Z
+accord du propriétaire : J'autorise
+rendus : configmap 54e219bf294d9493, pvc 6c2e8af427c8d75d, pod 3abb40a7e05aa321
+configmap/fermer-49f060449a created
+persistentvolumeclaim/essai-prefetch-gomod-sortie created
+pod créé à 2026-11-26T21:13:04Z
+pod/essai-prefetch-gomod created
+fin de l'attente : 2026-11-26T21:13:12Z, phase Succeeded, IP relevée 10.42.1.41
+nœud sc-build
+conteneur placer : terminated code=0 raison=Completed 2026-11-26T21:13:09Z → 2026-11-26T21:13:09Z ; image sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+conteneur step-fermer : terminated code=0 raison=Completed 2026-11-26T21:13:10Z → 2026-11-26T21:13:10Z ; image sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+## événements du pod
+  2026-11-26T21:13:08Z Normal Scheduled : Successfully assigned builds/essai-prefetch-gomod to sc-build
+  2026-11-26T21:13:09Z Normal Pulled : Container image "sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc" already present on machine and can be accessed by the pod
+  2026-11-26T21:13:09Z Normal Created : Container created
+  2026-11-26T21:13:09Z Normal Started : Container started
+  2026-11-26T21:13:10Z Normal Pulled : Container image "sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc" already present on machine and can be accessed by the pod
+  2026-11-26T21:13:10Z Normal Created : Container created
+  2026-11-26T21:13:10Z Normal Started : Container started
+## journal du conteneur placer
+  | 7d13a8f40fc28469c81137dcd177a135851bfc55dc2dcea9406facd27b4e0f27  /tekton/scripts/script-0
+  | d8c9b86fe8dfe3a9dc1fbd690e2f4a70aa4e15c6fe6f05871809f18257e3f8fb  /tekton/scripts/bilan.py
+## journal du conteneur step-fermer
+  | fermer.py 2c396824aaefa862 ; Python 3.13.12 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f
+  | 2 fichiers, 111454 octets, 2 composants, 0 refusés
+  | fermeture : 2 fichiers, 160 Kio
+  |   bom.json 1e31d95407bda56e2cd44e86328b5f66555beb097e45bfd98d19314f6537c835
+  |   deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+  |   deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+  |   fermeture.json 9a851a54e9de2b25dadffe09988b55c62ab955c3828320c1a88999f45af08611
+  | bom.json : présent
+  | résultats : {"CHAINS-GIT_COMMIT": "6391fd437f26696847041be3226bbbf633f55a2f", "CHAINS-GIT_URL": "https://sc-stockage.poc.test:3000/workspace/sample-app.git"}
+  | memory.peak : 66981888
+  | memory.max : 536870912
+  | BILAN|pod|code 0|4 fichiers|empreinte de l'arbre bd1ff52e15ab54a2
+## flux Hubble émis par 10.42.1.41 depuis 2026-11-26T21:13:04Z (liste vide ou destination manquante : PD8 non tenue)
+       18 FORWARDED 10.42.2.238:53 
+       14 FORWARDED 10.42.0.109:53 
+       11 FORWARDED 142.251.142.17:443 
+        7 FORWARDED 192.168.161.13:3000 
+## PVC
+essai-prefetch-gomod-sortie Bound volume pvc-a22fdbf4-fb20-469c-9060-dba45050cd6b 1Gi
+pod "essai-prefetch-gomod" deleted from builds namespace
+pod supprimé : 2026-11-26T21:13:12Z (Error from server (NotFound): pods "essai-prefetch-gomod" not found) ; gardés pour le second pod : pvc/essai-prefetch-gomod-sortie, configmap/fermer-49f060449a
+2026-11-26T21:13:13Z
+CODE DE SORTIE 0
+2026-11-26T21:13:13Z

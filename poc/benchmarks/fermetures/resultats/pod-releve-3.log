@@ -1,0 +1,92 @@
+2026-11-26T21:13:35Z
+2026-11-26T21:13:35Z
+## cluster
+serveur v1.35.9+rke2r1
+sc-build zone=build prêt=True taints=zone=build:NoSchedule
+sc-confiance zone=confiance prêt=True taints=
+sc-stockage zone=stockage prêt=True taints=
+## espace builds
+pod-security.kubernetes.io/audit=restricted
+pod-security.kubernetes.io/audit-version=latest
+pod-security.kubernetes.io/enforce=restricted
+pod-security.kubernetes.io/enforce-version=latest
+pod-security.kubernetes.io/warn=restricted
+pod-security.kubernetes.io/warn-version=latest
+LimitRange :  ; ResourceQuota : 
+compte build : automountServiceAccountToken=false, secrets=
+## pods présents dans builds (hors terminés)
+pods terminés : 75 réussis, 0 échoués
+objets de l'essai : pod absent, pvc persistentvolumeclaim/essai-prefetch-gomod-sortie
+## ConfigMaps
+fermer-* : 1
+ca-poc : clés ca.crt
+ca-poc/ca.crt = ~/.cache/supply-chain-poc/08/pki/ca-poc.crt
+## réseau : prefetch-sortie, déployée face au dépôt
+spec identique à 08-trust-plane/politique/prefetch-sortie.yaml
+## réseau : builds-sans-internet, déployée face au dépôt
+NotIn déployé : prefetch-gomod,prefetch-deb,prefetch-rpm,prefetch-racine-rpm
+spec identique au dépôt
+## réseau : politiques de builds qui sélectionnent un pod au label tekton.dev/task=prefetch-gomod (selecteurs.jq)
+CiliumNetworkPolicy prefetch-sortie
+toutes les politiques de builds : builder-sans-sortie builds-sans-internet construction-deb-sans-sortie construction-racine-rpm-sans-sortie construction-rpm-sans-sortie construction-sans-sortie prefetch-deb-sortie prefetch-racine-rpm-sortie prefetch-rpm-sortie prefetch-sortie
+politiques de cluster (Cilium) : espaces-sans-politique hote-commun hote-confiance hote-stockage intercepteurs-declencheurs
+  espaces-sans-politique : endpointSelector={"matchExpressions":[{"key":"k8s:io.kubernetes.pod.namespace","operator":"In","values":["tekton-chains","tekton-pipelines","tekton-pipelines-resolvers","kyverno","local-path-storage","observabilite"]}]} nodeSelector="-"
+  hote-commun : endpointSelector="-" nodeSelector={}
+  hote-confiance : endpointSelector="-" nodeSelector={"matchLabels":{"zone":"confiance"}}
+  hote-stockage : endpointSelector="-" nodeSelector={"matchLabels":{"zone":"stockage"}}
+  intercepteurs-declencheurs : endpointSelector={"matchLabels":{"k8s:app":"tekton-triggers-core-interceptors","k8s:io.kubernetes.pod.namespace":"tekton-pipelines"}} nodeSelector="-"
+## admission : Kyverno
+validatingpolicies -/espace-default-interdit actions=Deny
+validatingpolicies -/images-zot-par-digest actions=Deny
+validatingpolicies -/jeton-compte-default actions=Deny
+validatingpolicies -/limites-obligatoires actions=Deny
+validatingpolicies -/pods-isolation actions=Deny
+validatingpolicies -/stepactions-interdites actions=Deny
+validatingpolicies -/tekton-references actions=Deny
+validatingpolicies -/zone-build actions=Deny
+validatingpolicies -/zone-confiance actions=Deny
+imagevalidatingpolicies -/horodatage-livraison actions=Deny
+## admission : webhooks
+config.webhook.pipeline.tekton.dev config.webhook.triggers.tekton.dev kyverno-cel-exception-validating-webhook-cfg kyverno-cleanup-validating-webhook-cfg kyverno-exception-validating-webhook-cfg kyverno-global-context-validating-webhook-cfg kyverno-policy-validating-webhook-cfg kyverno-resource-validating-webhook-cfg kyverno-ttl-validating-webhook-cfg validation.webhook.pipeline.tekton.dev validation.webhook.triggers.tekton.dev
+kyverno-policy-mutating-webhook-cfg kyverno-resource-mutating-webhook-cfg kyverno-verify-mutating-webhook-cfg webhook.pipeline.tekton.dev webhook.triggers.tekton.dev
+## Tekton : config-defaults
+default-container-resource-requirements :
+default:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+## pod de référence : version 1 de prefetch-gomod en service (Hermeto, params depot et commit), f2-prefetch-1-prefetch-pod
+copie : ~/.cache/supply-chain-argo-l3/tache/pod/service-pod.json, sha256 9542339599795f47
+f2-prefetch-1-prefetch-pod Succeeded créé 2026-11-23T21:38:31Z nœud sc-build
+labels : app.kubernetes.io/managed-by=tekton-pipelines tekton.dev/memberOf=tasks tekton.dev/pipeline=prefetch-sample-app tekton.dev/pipelineRun=f2-prefetch-1 tekton.dev/pipelineRunUID=db2f5258-0c56-4445-92e8-ab72dc89cf0a tekton.dev/pipelineTask=prefetch tekton.dev/task=prefetch-gomod tekton.dev/taskRun=f2-prefetch-1-prefetch tekton.dev/taskRunUID=284ea3f3-7a13-4e17-82c2-5f7b9d57a2e8
+runtimeClassName=- serviceAccount=build automount=null activeDeadlineSeconds=5400 enableServiceLinks=true nodeSelector={"zone":"build"} tolerations=[{"effect":"NoSchedule","key":"zone","operator":"Equal","value":"build"}]
+securityContext du pod : {"runAsNonRoot":true,"runAsUser":65532,"seccompProfile":{"type":"RuntimeDefault"}}
+conteneur prepare : image sc-stockage.poc.test:5000/amont/tektoncd/pipeline/entrypoint-bff0a22da108bc2f16c818c97641a296@4627f27b93e2 ressources {} sc {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+conteneur place-scripts : image sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@ad9fa4d07136 ressources {} sc {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+conteneur step-prefetch : image sc-stockage.poc.test:5000/plateforme/outils-prefetch@68e0ae705de5 ressources {} sc {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsNonRoot":true,"runAsUser":65532}
+volumes : tekton-internal-workspace(emptyDir) tekton-internal-home(emptyDir) tekton-internal-results(emptyDir) tekton-internal-steps(emptyDir) tekton-internal-artifacts(emptyDir) tekton-internal-scripts(emptyDir) tekton-internal-bin(emptyDir) tekton-internal-downward(downwardAPI) tekton-creds-init-home-0(emptyDir) tekton-internal-run-0(emptyDir) ca-poc(configMap) tmp(emptyDir) ws-9a0d3(persistentVolumeClaim)
+TaskRun : f2-prefetch-1-prefetch
+politiques de builds qui sélectionnent ce pod (ses labels complets) : CiliumNetworkPolicy prefetch-sortie
+## stockage
+local-path défaut=true rancher.io/local-path WaitForFirstConsumer Delete
+PVC de builds : 26 ; nommés essai-* : 1
+## TaskRuns de prefetch-gomod présents
+f2-prefetch-1-prefetch Succeeded 2026-11-23T21:38:32Z → 2026-11-23T21:38:43Z
+f2-prefetch-2-prefetch Succeeded 2026-11-23T21:39:04Z → 2026-11-23T21:39:14Z
+s4b-sources-1-prefetch Succeeded 2026-11-23T22:49:54Z → 2026-11-23T22:50:05Z
+s4b-sources-2-prefetch Succeeded 2026-11-23T22:50:24Z → 2026-11-23T22:50:34Z
+## nœud de build : capacité et demandes
+  cpu:                6
+  ephemeral-storage:  29916549507
+  memory:             10189548Ki
+  cpu                100m (1%)  1 (16%)
+  memory             10Mi (0%)  1Gi (10%)
+## image d'outils du prefetch dans Zot (lecture anonyme depuis l'hôte)
+sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc application/vnd.oci.image.manifest.v1+json 1894 o
+2026-11-26T21:13:40Z
+CODE DE SORTIE 0
+2026-11-26T21:13:40Z

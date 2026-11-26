@@ -1313,3 +1313,32 @@ Levier (e) du 10/11/2026 : une tâche neuve est d'abord mise au point dans un po
 - **`pod.sh releve` a été lancé** ([pod-releve-2](resultats/pod-releve-2.log), 21:10:58 UTC ; la boucle Kyverno tolère un type absent). Il rend `pod-releve-1`, aux deux comptes près : 75 pods terminés au lieu de 71, et 25 PVC au lieu de 23. Ces deux PipelineRuns sont de la session de la 07d : `s6-07d-fermeture-1` et `-2`, `prefetch-deb` puis `publier-fermeture`, de 21:08:19 à 21:09:26 UTC, tous réussis. Aucun nom ne recoupe ceux de l'essai.
 - **PD8 précisée.** Une liste de flux vide, ou l'absence d'une des trois destinations, et PD8 n'est pas tenue.
 - **PD10 :** le relevé d'après le passage s'appellera `pod-releve-3`, puisque `pod-releve-2` est pris.
+
+## Pod d'essai de `prefetch-gomod` (premier pod) : résultats (26/11/2026, 21:13 UTC)
+
+Accord du propriétaire : « J'autorise », sur la question qui nommait les trois objets, leurs empreintes, la sortie vers le 443 public et Forgejo, et l'exec en lecture dans l'agent Cilium. Le passage tourne sur le lanceur de `fd646dc6`, de 21:13:03 à 21:13:13 UTC ([pod-essai-1](resultats/pod-essai-1.log)). Il est suivi de deux lectures : [pod-verif-1](resultats/pod-verif-1.log) (21:13:34) et [pod-releve-3](resultats/pod-releve-3.log). Verdicts rendus le 26/11 à 21:14:14 UTC.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| **PD1** | **Tenue.** `configmap/fermer-49f060449a created`, `persistentvolumeclaim/essai-prefetch-gomod-sortie created`, `pod/essai-prefetch-gomod created`. La garde n'a trouvé aucun objet de ces noms | pod-essai-1 |
+| **PD2** | **Tenue.** Pod placé sur `sc-build` (Scheduled à 21:13:08). PVC Bound, 1Gi, volume `local-path` attaché à `sc-build`. Les deux conteneurs ont l'imageID `68e0ae70…`, image déjà présente sur le nœud | pod-essai-1, pod-verif-1 |
+| **PD3** | **Tenue.** `placer` : code 0, `script-0` `7d13a8f40fc28469…`, `bilan.py` `d8c9b86fe8dfe3a9…` | pod-essai-1 |
+| **PD4** | **Tenue.** `step-fermer` : code 0, raison Completed ; pod Succeeded. Clone TLS depuis Forgejo et modules de `proxy.golang.org` passés. Les lignes sont celles de la répétition, y compris « fermeture : 2 fichiers, 160 Kio » (taille non prédite) | pod-essai-1 |
+| **PD5** | **Tenue.** 4 fichiers, **`bom.json : présent`**, arbre `bd1ff52e15ab54a2`. Les quatre sha256 entiers sont ceux de `tache-passage-forgejo-1` ; le `.mod` et le `.zip` sont ceux de `f-1` | pod-essai-1 |
+| **PD6** | **Tenue.** `{"CHAINS-GIT_COMMIT": "6391fd437f26696847041be3226bbbf633f55a2f", "CHAINS-GIT_URL": "https://sc-stockage.poc.test:3000/workspace/sample-app.git"}` | pod-essai-1 |
+| **PD7** | **Tenue.** `memory.max` 536870912, `memory.peak` 66981888 (64 Mio environ, un huitième de la limite). Pas d'OOMKilled | pod-essai-1 |
+| **PD8** | **Tenue.** 50 flux, tous FORWARDED, 0 DROPPED. Ils vont vers les trois destinations prévues, et seulement elles : 18 et 14 vers `10.42.2.238:53` et `10.42.0.109:53`, les deux pods `rke2-coredns` (`k8s-app=kube-dns`) ; 11 vers `142.251.142.17:443`, une adresse publique ; 7 vers `192.168.161.13:3000`, Forgejo | pod-essai-1, pod-verif-1 |
+| **PD9** | **Tenue.** Créé à 21:13:04, Succeeded au plus tard à 21:13:12, soit 8 s. Les conteneurs ont tourné de 21:13:09 à 21:13:10 | pod-essai-1 |
+| **PD10** | **Tenue.** Pod supprimé à 21:13:12 (NotFound ensuite). La ConfigMap reste (`immutable=true`, 8 fichiers), le PVC aussi (Bound). Face à `pod-releve-2`, seules changent trois lignes : la ConfigMap `fermer-*`, le PVC et le nombre de PVC, de 25 à 26 | pod-verif-1, pod-releve-3 |
+
+**Constat.** L'étape `fermer` de la tâche à sec tourne dans le cluster avec son script inchangé, sous `prefetch-sortie` et les règles d'admission en service, et tout s'y passe comme au banc :
+- **la fermeture** de sample-app au commit en service est égale, octet pour octet, à celle du banc ; sa part Go est celle de Hermeto ;
+- **`bom.json` y est**, comme promis par la décision « Plus tard » ;
+- **le réseau** ne va que vers le DNS du cluster, Forgejo et une adresse publique en 443 ;
+- **la mémoire** reste à un huitième de la limite que Tekton donnerait.
+
+Faisable n'est pas adopté : c'est un pod nu, sans Tekton, sans Chains, sans signature ni porte.
+
+**Gardé dans le cluster** pour le second pod : `configmap/fermer-49f060449a` et `pvc/essai-prefetch-gomod-sortie` (la fermeture y est). Rien n'est écrit dans Zot. `pod.sh nettoyer` les supprime par leur nom, sur accord.
+
+**Suite** : le second pod, `publier-fermeture` (variante à deux lignes qui garde `bom.json`), qui lira ce PVC et écrira dans Zot. Il demande un relevé de ce qu'il touche (compte `poc-fermetures`, secret `zot-fermetures`, politique de sortie de ses pods), ses prédictions, puis un accord à part, puisque l'écriture est définitive.
