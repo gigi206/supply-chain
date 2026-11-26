@@ -1,5 +1,6 @@
 # Fermetures sans Hermeto (branche claude/argo-l3, 26/11/2026) : remplaçant de prefetch-gomod (brique 03, F2). Joué par le premier pod
-# d'essai, signé le 26/11 (tache/prefetch-gomod.v3.signee.yaml, signature.sh), jamais poussé en bundle ni lancé par Tekton.
+# d'essai, signé le 26/11 (tache/prefetch-gomod.v3.signee.yaml, signature.sh), bundle poussé le 26/11 (tekton/tasks/prefetch-gomod,
+# tag sans-hermeto, sha256:cdcd0efb…, bundles.sh), jamais lancé par Tekton.
 # Décisions du propriétaire du 26/11 : « Garder prefetch-gomod » (même nom que les deux versions de Hermeto de la liste revue, dont
 # elle serait la troisième : les garde-fous qui exigent ce nom restent tels quels, porte.rego l. 181, prefetch-sortie, builds-sans-internet
 # de la 08c, taches.yml ; le fichier garde son nom de banc) et « ConfigMap immuable » pour le code.

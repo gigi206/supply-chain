@@ -1707,3 +1707,45 @@ Le passage ajoute, à la suite de ces 48 cas : 2 poussées, 4 tags en service re
 - **Ordre de la liste revue : une phrase incomplète, la mienne.** Elle figure dans mon dernier message et dans la « Suite » de la signature : « `prefetch.sh` s'arrête si le digest d'une tâche n'est pas listé ». C'est vrai sans `SIGNER`. Avec `SIGNER=1`, `prefetch.sh` pousse le bundle de la tâche puis celui de la pipeline, et demande l'ajout à la liste après revue (l. 236 à 269). « Les briques la mettent avant la pipeline » ne tient donc que pour un passage sans `SIGNER`.
 - **Fuseau du poste**, journalisé : sans `TZ`, l'époque 0 est à `+01:00`, et `/etc/localtime` mène à `Europe/Paris`.
 - **`bundles.sh`** journalise la raison de chaque refus de `tkn`, comme l'additif de la signature, sans ajouter de cas. [bundles-repetition-5](resultats/bundles-repetition-5.log) (23:01:28 UTC) donne 48 cas, 0 écart, et cinq refus « invalid signature when validating ASN.1 encoded signature ». BP2 renvoie désormais à cette répétition, et le passage tournera sur ce script, commité avec l'additif.
+
+## Bundles des deux tâches dans le vrai Zot : résultats (26/11/2026, 23:05 UTC)
+
+**Réponses du propriétaire**, à une question qui nommait les deux digests complets, le tag, le compte, la permanence, ce que la poussée ouvre, et les deux points non exercés (l'authentification et la vérification par Tekton dans le cluster) :
+- **Accord** : « J'autorise (Recommandé) ».
+- **Dépôt de la fermeture d'essai** : `builds/fermetures/essai`. C'est consigné pour la pipeline à venir ; rien n'en est fait ici.
+- **Place de la liste revue** : « que recommande l'advisor ? ». Il n'y a pas de décision ; la recommandation est donnée au propriétaire, hors de ce lot.
+
+Le passage tourne sur le script de `0dbd2291`, de 23:05:26 à 23:05:35 UTC ([bundles-pousser-1](resultats/bundles-pousser-1.log)). Il est suivi de [bundles-apres-1](resultats/bundles-apres-1.log) (23:05:35). Verdicts rendus le 26/11 à 23:06:35 UTC.
+
+| Prédiction | Verdict |
+|---|---|
+| **BP1** | **Tenue.** Accord recopié tel quel. Décalage `+01:00`, `SOURCE_DATE_EPOCH` absente, `tkn` 0.46.2 |
+| **BP2** | **Tenue.** 48 cas, 0 écart avant toute écriture dans le vrai Zot. Le Zot jetable redonne `cdcd0efb…` et `da8ba68a…`, et les refus rejoués tiennent |
+| **BP3** | **Tenue.** 11 617 660 928 octets libres sur `sc-stockage`, `taches.yml` déployé `95a9f5fa…`. La même lecture nomme les quatre `s6-07d-*`, et aucun TaskRun en cours |
+| **BP4** | **Tenue.** Juste avant chaque poussée, les tags en service sont inchangés, et la garde vaut « libre » |
+| **BP5** | **Tenue.** `tkn bundle push` rend 0 les deux fois. `prefetch-gomod:sans-hermeto` → `sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550`, `publier-fermeture:sans-hermeto` → `sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e`, relus en lecture anonyme |
+| **BP6** | **Tenue.** `f2` (`5e7e5662`), `s4b` (`170bef53`), `publier-fermeture:f2` (`7fa92ad3`) et la pipeline `f2` (`17aff581`) sont inchangés. Les tags sont `f2 s4b sans-hermeto` et `f2 sans-hermeto` |
+| **BP7** | **Tenue.** Pour chacun : une couche, un fichier nommé comme la tâche. L'objet est égal au fichier versionné et différent de la v1 (témoin). Il est accepté par `taches.pub` et refusé par la clé jetable (« invalid signature when validating ASN.1 encoded signature ») |
+| **BP8** | **Tenue.** `taches.yml` déployé inchangé (`95a9f5fa…`). Aucun PipelineRun créé depuis 23:05:26 dans `builds`, aucun TaskRun en cours |
+| **BP9** | **Tenue.** Loki montre 14 écritures, toutes de `poc-ecriture`, de 23:05:31 à 23:05:33. Pour chaque dépôt : deux POST, deux PATCH, deux PUT de blob (201), puis le PUT du manifeste par le tag `sans-hermeto` (201). L'expédition par Alloy a pris moins de 4 s après la dernière écriture |
+| **BP10** | **Tenue.** 67 cas, 0 écart, code de sortie 0. Aucun dossier de travail de `bundles.sh` ne reste, et le port 5077 est libre. Le dépôt ne gagne que les journaux (bundles-apres-1) |
+
+**En-têtes des gabarits.** `tache/fermer-gomod.yaml` et `tache/publier-fermeture.yaml` disaient « jamais poussé en bundle ». Ils nomment maintenant le bundle, son tag et son digest. Les commentaires n'entrent pas dans le rendu : [signature-repetition-4](resultats/signature-repetition-4.log) (23:06:02) retrouve les rendus `ffb97770…` et `ebe75319…` et les deux empreintes hors signature, avec 46 cas et 0 écart.
+
+**Constat.** Les deux tâches du remplaçant sont dans le vrai Zot, sous `tekton/tasks`, signées par la clé des tâches, aux digests prédits par le Zot jetable. Elles se résolvent par digest, dans le motif de la `VerificationPolicy` de `builds`. Les versions en service et leurs tags n'ont pas bougé.
+
+Faisable n'est pas adopté. Rien ne tourne : aucune pipeline ne cite ces digests, et ni la liste revue ni la porte ne les connaissent.
+
+**Réserves.**
+- **La vérification par Tekton dans le cluster n'est pas exercée.** Elle le sera au premier run.
+- **C'est définitif.** Les deux manifestes et le nom de tag `sans-hermeto` restent dans Zot.
+- **Entre ces bundles et une exécution**, il ne reste que la création d'un run dans `builds`.
+
+**Écrit** : deux manifestes dans Zot, puis, sur cette branche, les journaux, les deux en-têtes et ce README. Rien n'est poussé dans git. Rien dans le cluster ni dans la liste revue.
+
+**Suite, sans décision ni ordre fixé.** Chaque étape demande son accord :
+- **la pipeline**, rendue avec ces deux références et le dépôt `builds/fermetures/essai`, signée, puis son bundle ;
+- **un PipelineRun d'essai.** C'est la première mesure de la forme A avec Chains, et de la vérification par Tekton dans le cluster ;
+- **la liste revue**, dans la branche principale, dont la place est à décider ;
+- **le nettoyage du PVC.** La ConfigMap `fermer-49f060449a` reste ;
+- le constat sur `zot-fermetures`, et les fichiers du service qui écartent `bom.json`.

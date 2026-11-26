@@ -1,0 +1,138 @@
+2026-11-26T23:05:26Z
+# bundles (pousser), 2026-11-26T23:05:26Z, 0dbd2291
+accord du propriétaire (verbatim) : « J'autorise (Recommandé) »
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+     crane 0.20.6 ; zot {"time":"2026-11-27T00:05:26.739649733+01:00","level":"info","message":"version","distribution-spec":"1.1.1","commit":"v
+     clé publique des tâches 9e118e036265b4de (DER) ; clé jetable des négatifs 519d37cd6a73049f
+## tache/prefetch-gomod.v3.signee.yaml
+OK   sha256 du fichier : a90febef6895df00f24bab297b1b79e95ee03e49a2ff55681ae847d50162c45c
+OK   une seule ligne de signature : 1
+OK   metadata.name : prefetch-gomod
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+     références par digest du contenu signé : 1
+## tache/publier-fermeture.v2.signee.yaml
+OK   sha256 du fichier : e3e6e070d2803255548bab7cec1b7509eeddee4c2f319b33662bee555ee7643a
+OK   une seule ligne de signature : 1
+OK   metadata.name : publier-fermeture
+OK   vérifié par taches.pub : acceptée
+OK   refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   référence du contenu signé dans le vrai Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     références par digest du contenu signé : 1
+OK   ConfigMap fermer-49f060449a dans builds (lue par prefetch-gomod v3) : immuable, égale au rendu : nom égal|immuable True|données égales
+## vrai Zot, lecture anonyme (192.168.161.13:5000)
+OK   tag en service tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   garde de tekton/tasks/prefetch-gomod:sans-hermeto (tag et digest prévu cdcd0efbf44d absents) : libre
+     tags de tekton/tasks/prefetch-gomod : f2 s4b
+OK   garde de tekton/tasks/publier-fermeture:sans-hermeto (tag et digest prévu da8ba68af547 absents) : libre
+     tags de tekton/tasks/publier-fermeture : f2
+     tags de tekton/pipelines/prefetch-sample-app : f2
+## relecture d'une couche dans le vrai Zot (chemin d'après la poussée), éprouvée sur le bundle en service f2
+OK   tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : une seule couche, un seul fichier nommé comme la tâche : 1 prefetch-gomod
+OK   tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : objet relu égal au fichier signé prefetch-gomod.signee.yaml : égal
+OK   témoin : objet relu face à prefetch-gomod.v3.signee.yaml (autre fichier) : différent
+OK   tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : objet relu vérifié par taches.pub : acceptée
+OK   tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+## Zot jetable (127.0.0.1:5077, compat docker2s2 comme stockage/zot.json)
+OK   témoin : bundle de 08-trust-plane/politique/taches/prefetch-gomod.signee.yaml = liste revue : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   témoin : bundle de 06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml = liste revue : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   témoin : bundle de 08-trust-plane/politique/taches/publier-fermeture.signee.yaml = liste revue : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+## poussées au tag sans-hermeto (Zot jetable)
+OK   tekton/tasks/prefetch-gomod:sans-hermeto au Zot jetable : digest égal au prévu : égal
+       garde de tekton/tasks/prefetch-gomod:sans-hermeto juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 127.0.0.1:5077/tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+       relu en lecture anonyme : tekton/tasks/prefetch-gomod:sans-hermeto -> sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : une seule couche, un seul fichier nommé comme la tâche : 1 prefetch-gomod
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : objet relu égal au fichier signé prefetch-gomod.v3.signee.yaml : égal
+OK   témoin : objet relu face à prefetch-gomod.signee.yaml (autre fichier) : différent
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : objet relu vérifié par taches.pub : acceptée
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   tekton/tasks/publier-fermeture:sans-hermeto au Zot jetable : digest égal au prévu : égal
+       garde de tekton/tasks/publier-fermeture:sans-hermeto juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 127.0.0.1:5077/tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+       relu en lecture anonyme : tekton/tasks/publier-fermeture:sans-hermeto -> sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : une seule couche, un seul fichier nommé comme la tâche : 1 publier-fermeture
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : objet relu égal au fichier signé publier-fermeture.v2.signee.yaml : égal
+OK   témoin : objet relu face à publier-fermeture.signee.yaml (autre fichier) : différent
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : objet relu vérifié par taches.pub : acceptée
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   témoin du fuseau : tache/prefetch-gomod.v3.signee.yaml poussé sous TZ=UTC, digest face au prévu : différent
+     sous TZ=UTC : sha256:73559430f4c874fcae56edfe3eebbda13a810a1e13b6b476af8003acb6d0a6af
+## refus rejoués au Zot jetable
+OK   témoin : garde de tekton/tasks/prefetch-gomod:sans-hermeto une fois poussé (tag sur le prévu), une nouvelle poussée est refusée : refusée
+       garde de tekton/tasks/prefetch-gomod:sans-hermeto juste avant : tag sur : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+       refus : rien n'est poussé
+OK   témoin : tag occupé par un autre digest, la poussée est refusée : refusée
+       garde de tekton/tasks/prefetch-gomod:occupe juste avant : tag sur : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+       refus : rien n'est poussé
+OK   témoin : après le refus, le tag occupé n'a pas bougé : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   témoin : digest prévu altéré (e551), la poussée s'arrête sur l'écart : arrêt
+       garde de tekton/tasks/prefetch-gomod:altere juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 127.0.0.1:5077/tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+       relu en lecture anonyme : tekton/tasks/prefetch-gomod:altere -> sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   Zot jetable arrêté : écoutes sur 5077 : 0
+## avant le vrai Zot : 48 cas, 0 écart(s)
+     octets libres sur / de sc-stockage : 11617660928
+     taches.yml déployé : 95a9f5faa9f65411 ; autres sessions, PipelineRuns depuis 2026-11-26T20:00:00Z : s6-07d-deb-1 (2026-11-26T21:25:02Z, Succeeded) ; s6-07d-deb-2 (2026-11-26T21:32:42Z, Succeeded) ; s6-07d-fermeture-1 (2026-11-26T21:08:19Z, Succeeded) ; s6-07d-fermeture-2 (2026-11-26T21:09:05Z, Succeeded) ; TaskRuns non terminés : aucune
+## poussées dans le vrai Zot (192.168.161.13:5000, compte poc-ecriture, tag sans-hermeto, tkn 0.46.2, TZ=Europe/Paris)
+       garde de tekton/tasks/prefetch-gomod:sans-hermeto juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 192.168.161.13:5000/tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+       relu en lecture anonyme : tekton/tasks/prefetch-gomod:sans-hermeto -> sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   tekton/tasks/prefetch-gomod:sans-hermeto poussé : digest égal au prévu : égal
+       garde de tekton/tasks/publier-fermeture:sans-hermeto juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 192.168.161.13:5000/tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+       relu en lecture anonyme : tekton/tasks/publier-fermeture:sans-hermeto -> sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   tekton/tasks/publier-fermeture:sans-hermeto poussé : digest égal au prévu : égal
+## après (lecture anonyme)
+OK   tag en service inchangé : tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service inchangé : tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service inchangé : tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service inchangé : tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   tekton/tasks/prefetch-gomod:sans-hermeto : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+     tags de tekton/tasks/prefetch-gomod : f2 s4b sans-hermeto
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : une seule couche, un seul fichier nommé comme la tâche : 1 prefetch-gomod
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : objet relu égal au fichier signé prefetch-gomod.v3.signee.yaml : égal
+OK   témoin : objet relu face à prefetch-gomod.signee.yaml (autre fichier) : différent
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : objet relu vérifié par taches.pub : acceptée
+OK   tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   tekton/tasks/publier-fermeture:sans-hermeto : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+     tags de tekton/tasks/publier-fermeture : f2 sans-hermeto
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : une seule couche, un seul fichier nommé comme la tâche : 1 publier-fermeture
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : objet relu égal au fichier signé publier-fermeture.v2.signee.yaml : égal
+OK   témoin : objet relu face à publier-fermeture.signee.yaml (autre fichier) : différent
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : objet relu vérifié par taches.pub : acceptée
+OK   tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   taches.yml déployé inchangé : 95a9f5faa9f65411
+     PipelineRuns de builds créés depuis 2026-11-26T23:05:26Z : aucun ; TaskRuns non terminés : aucune
+## journal d'audit de Zot dans Loki : écritures sur tekton/tasks depuis 2026-11-26T23:05:26Z (Alloy : 60 s au plus)
+     2026-11-26T23:05:31.750798788Z poc-ecriture POST /v2/tekton/tasks/prefetch-gomod/blobs/uploads/… 202
+     2026-11-26T23:05:31.751121986Z poc-ecriture POST /v2/tekton/tasks/prefetch-gomod/blobs/uploads/… 202
+     2026-11-26T23:05:31.965748423Z poc-ecriture PATCH /v2/tekton/tasks/prefetch-gomod/blobs/uploads/… 202
+     2026-11-26T23:05:31.971512614Z poc-ecriture PATCH /v2/tekton/tasks/prefetch-gomod/blobs/uploads/… 202
+     2026-11-26T23:05:32.184750838Z poc-ecriture PUT /v2/tekton/tasks/prefetch-gomod/blobs/uploads/…?digest=sha256%3A6cca9aba7dfb586b48cb65efd96e3ac41b7e4a9c3b8d0413f96f837436ceaf11 201
+     2026-11-26T23:05:32.194211297Z poc-ecriture PUT /v2/tekton/tasks/prefetch-gomod/blobs/uploads/…?digest=sha256%3A4c361e51ee1ac6d1b49a4d172464c766dea5f1c2884268fa69032c9e2b385638 201
+     2026-11-26T23:05:32.40010826Z poc-ecriture PUT /v2/tekton/tasks/prefetch-gomod/manifests/sans-hermeto 201
+     2026-11-26T23:05:33.329647728Z poc-ecriture POST /v2/tekton/tasks/publier-fermeture/blobs/uploads/… 202
+     2026-11-26T23:05:33.330236811Z poc-ecriture POST /v2/tekton/tasks/publier-fermeture/blobs/uploads/… 202
+     2026-11-26T23:05:33.554069747Z poc-ecriture PATCH /v2/tekton/tasks/publier-fermeture/blobs/uploads/… 202
+     2026-11-26T23:05:33.557132172Z poc-ecriture PATCH /v2/tekton/tasks/publier-fermeture/blobs/uploads/… 202
+     2026-11-26T23:05:33.773263243Z poc-ecriture PUT /v2/tekton/tasks/publier-fermeture/blobs/uploads/…?digest=sha256%3A83c8c87111ce8d88868921db322e48b61ba21c979386d7efe66759a7cf1cc6cc 201
+     2026-11-26T23:05:33.775142054Z poc-ecriture PUT /v2/tekton/tasks/publier-fermeture/blobs/uploads/…?digest=sha256%3A0f052ef6908fe683de9fffaf8e1edbea4dd997af2c068d7877160509273fd9b8 201
+     2026-11-26T23:05:33.989274947Z poc-ecriture PUT /v2/tekton/tasks/publier-fermeture/manifests/sans-hermeto 201
+     lu à 2026-11-26T23:05:35Z : 14 écriture(s), dont 2 de manifeste
+## bilan : 67 cas, 0 écart(s)
+CODE DE SORTIE 0
+2026-11-26T23:05:35Z

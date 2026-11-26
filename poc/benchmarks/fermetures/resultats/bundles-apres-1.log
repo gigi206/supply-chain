@@ -1,0 +1,9 @@
+2026-11-26T23:05:35Z
+dossiers de travail de bundles.sh : 0
+écoutes sur 5077 : 0
+git status (nombre de lignes) :
+?? resultats/bundles-apres-1.log
+?? resultats/bundles-pousser-1.log
+0dbd2291 Fermetures : bundles, additif avant l'accord (porte : seule règle qui nomme le dépôt, _prefetch l. 164, préfixe builds/fermetures/, journalisée ; replay.sh l. 57 ajouté aux lecteurs de sample-app, non relu ; phrase incomplète sur prefetch.sh corrigée : avec SIGNER=1 il pousse bundle et pipeline puis demande la liste ; fuseau du poste journalisé ; raisons des refus de tkn journalisées, répétition 5 : 48 cas 0 écart)
+CODE DE SORTIE 0
+2026-11-26T23:05:35Z
