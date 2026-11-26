@@ -1,0 +1,7 @@
+2026-11-26T19:14:46Z
+notre fermeture : passage-s4b-1, bom.json COMPRIS (forme A : couche de la fermeture)
+étape assemblage de preparer-deb : 38 lignes, sha256 7485d508548fee14
+ASSEMBLAGE|Hermeto (f-hote du service, 23/11, gomod et npm)|code 0|entrées après l'étape : 47 fichiers, empreinte 1d28969e52a92d48|sources/ retiré|all modules verified / go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers / marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits / entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+ASSEMBLAGE|fermer.py (passage-s4b-1)|code 0|entrées après l'étape : 47 fichiers, empreinte 1d28969e52a92d48|sources/ retiré|all modules verified / go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers / marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits / entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou / go: downloading github.com/go-chi/chi/v5 v5.2.3
+CODE DE SORTIE 0
+2026-11-26T19:14:47Z

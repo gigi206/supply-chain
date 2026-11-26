@@ -1081,3 +1081,25 @@ Les deux derniers essais sont identiques ligne à ligne.
   - les README de la 06 (l. 589) et de la 07a.
 - **Rejeux partiels** : `assemblage` est rejoué pour deb seulement. Le digest de la fermeture de sample-app passe de `f1fa7a3e` à `51a822e6`, et toute référence épinglée suivra.
 - **Sortie sans `bom.json`** (la fermeture deb) : la variante publie quand même, sans refus. Faut-il refuser alors ? C'est une question pour l'étape du pod.
+
+## SBOM signé publié, forme A : résultats (26/11/2026, 19:14 UTC)
+
+Le passage a tourné sur le banc commité avec les prédictions (`6d1f9cd8`), de 19:14:35 à 19:14:46 UTC pour le rendu et les deux passages. Il n'a écrit que dans le cache du banc (`~/.cache/supply-chain-argo-l3/sbom`) et sous de nouveaux journaux. Verdicts rendus le 26/11 à 19:15:42 UTC.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| **SB1** | **Tenue.** 65 lignes hors commentaires de chaque côté, 2 changées : `find` et le message. Script de l'étape : service `c0b524ea7204031f`, variante `2e5e874af5898f39` | [sbom-rendre-1](resultats/sbom-rendre-1.log) |
+| **SB2** | **Tenue.** Rejoué par ce banc sur `f-1`, le script du service rend `sha256:74c265e7…`, le digest publié en service le 23/11, en 7 couches. La variante rend le même digest avec le code 0, et journalise `can't open bom.json` sans refuser | [sbom-passage-1](resultats/sbom-passage-1.log) |
+| **SB3** | **Tenue.** Code 0 partout. sample-app 3 et 4 : `sha256:51a822e6…`, 4 couches (`bom.json`, `.mod`, `.zip`, `fermeture.json`), un seul type de couche. Le script du service rend `f1fa7a3e` en 3 couches. `s4b` `bb644f00` (5), `npm-cache` `e8b6f600` (586), `go-oras` `6167b8ae` (76), `php-composer` `8c81c277` (37) | [sbom-passage-1](resultats/sbom-passage-1.log) |
+| **SB4** | **Tenue.** Les 6 fermetures sont lues, 1 attestation chacune. Les SBOM tirés ont les octets des passages : `1e31d954` deux fois, `2d6e8648`, `01a2a917`, `a04805f3`, `25b15b35`. Empreintes retrouvées : 1/1, 1/1, 3/3, 1168/1168, 35/35, 35/35. Inventaire : 2, 2, 3, 584, 74, 35 fichiers. `php-composer` est lue `complète non`, avec 1 refus, les autres `oui`. Chaque vue tirée égale la sortie de `fermer.py` | [sbom-passage-1](resultats/sbom-passage-1.log) |
+| **SB5** | **Tenue.** 18 négatifs, 18 refusés, chacun par le code prédit, 0 admis à tort | [sbom-passage-1](resultats/sbom-passage-1.log) |
+| **SB6** | **Tenue.** Les passages 1 et 2 rendent les mêmes 38 lignes ; seuls les horodatages d'en-tête et de fin changent | [sbom-passage-1](resultats/sbom-passage-1.log), [sbom-passage-2](resultats/sbom-passage-2.log) |
+| **SB7** | **Tenue.** Étape `assemblage` de deb, `bom.json` compris : code 0 avec la fermeture de Hermeto et avec la nôtre, 47 fichiers d'entrées, empreinte `1d28969e52a92d48` des deux côtés, `sources/` retiré | [tache-assemblage-2](resultats/tache-assemblage-2.log) |
+
+**Constat.** Sous la forme A, la variante de `publier-fermeture` ne change que deux lignes. Le SBOM complet de `fermer.py` est alors publié dans la fermeture, et signé avec elle par la même signature et la même attestation. Rejoué par ce banc, le script du service redonne le digest réellement publié en service. Un lecteur qui vérifie la signature, compte les attestations, tire la couche par digest et confronte le SBOM aux couches retrouve les octets du passage. Il refuse chacun des 18 cas altérés.
+
+Pour les consommateurs du service, la vue tirée est le dossier de sortie de `fermer.py` : la construction de l'image (T12) et l'étape `assemblage` de deb (SB7) n'en sont pas changées.
+
+Faisable n'est pas adopté. Rien n'a tourné dans un pod, ni dans le cluster, ni dans le Zot du service, et la signature est celle d'une clé jetable, pas celle de Chains. Les réserves de la section des prédictions tiennent.
+
+**Brouillon effacé après ces verdicts** : le dossier de travail du banc (`~/.cache/supply-chain-argo-l3/sbom/run`, 450 Mo : Zot jetable, clés d'essai, copies). Chaque passage le recrée.

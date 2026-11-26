@@ -1,0 +1,11 @@
+2026-11-26T19:14:35Z
+publier-fermeture du service : poc/bricks/08-trust-plane/politique/taches/publier-fermeture.yaml, sha256 d3935f79084c39e1
+variante à sec : poc/benchmarks/fermetures/tache/publier-fermeture.yaml, sha256 0a020fa66cc5c415
+lignes hors commentaires : 65 et 65 ; changées : 2
+  -      for p in $(find . -type f ! -name bom.json | sed 's#^\./##' | LC_ALL=C sort); do
+  +      for p in $(find . -type f | sed 's#^\./##' | LC_ALL=C sort); do
+  -      echo "publiée : $DEPOT@$d ($# couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : $(sha256sum < bom.json | cut -c1-64)"
+  +      echo "publiée : $DEPOT@$d ($# couches, relue en lecture anonyme) ; SBOM en couche : $(sha256sum < bom.json | cut -c1-64)"
+script de l'étape publier : service c0b524ea7204031f, variante 2e5e874af5898f39
+CODE DE SORTIE 0
+2026-11-26T19:14:35Z
