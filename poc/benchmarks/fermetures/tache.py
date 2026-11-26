@@ -1,4 +1,4 @@
-"""Tâche Tekton fermer-gomod (tache/fermer-gomod.yaml), À SEC : rendu, ConfigMap du code, répétition sans cluster.
+"""Tâche Tekton prefetch-gomod (tache/fermer-gomod.yaml : nom gardé, décision du 26/11), À SEC : rendu, ConfigMap du code, répétition sans cluster.
 Rien n'est appliqué : ni cluster, ni Zot, ni script de brique. Racine : l'image d'outils du prefetch (68e0ae70, déjà dans la liste revue),
 prise dans son layout OCI local (~/.cache/supply-chain-poc/03/f2/outils-a.tar, lu seulement), blobs vérifiés. Un pas se lance comme
 kubelet et Tekton le feraient : racine en lecture seule, ConfigMaps en liens ..data, /tmp et workspace inscriptibles, utilisateur 65532
@@ -6,7 +6,8 @@ sans entrée passwd, variables de l'image puis du pas, script extrait de la tâc
 Seuls ajouts du banc : le dépôt Forgejo est un dépôt nu local (GIT_CONFIG_COUNT, url.<file>.insteadOf), et /etc/resolv.conf, /etc/hosts,
 /dev et /proc sont ceux du poste (kubelet les fournit au pod).
 
-Usage : par tache.sh (espaces de noms) ; sous-commandes : rendre, racine, passage <n>, cas, comparer <n> <n>, consommer, essais.
+Usage : par tache.sh (espaces de noms) ; sous-commandes : rendre, racine, passage <n>, cas, comparer <n> <n>, consommer, essais,
+comparer_rendus <rendu a> <rendu b> (ConfigMap et tâche de deux rendus : chemins des champs qui diffèrent).
 """
 import hashlib
 import json
@@ -78,7 +79,8 @@ def comparer_service(tache):
     """Champs de la tâche face à prefetch-gomod : ce qui change, et rien d'autre."""
     import yaml
     s = yaml.safe_load(SERVICE.read_text().replace("@PREFETCH@", "IMAGE"))
-    r = []
+    a_, b_ = s["metadata"]["name"], tache["metadata"]["name"]
+    r = [f"nom : {a_} -> {b_} ({'égal' if a_ == b_ else 'DIFFÉRENT'})"]
     for k in ("params", "workspaces", "results"):
         r.append(f"{k} : {'égaux' if s['spec'][k] == tache['spec'][k] else 'DIFFÉRENTS'}")
     a, b = s["spec"]["stepTemplate"], tache["spec"]["stepTemplate"]
@@ -91,6 +93,32 @@ def comparer_service(tache):
     r.append(f"script : {len([l for l in lx if l not in ly])} lignes ôtées : {[l for l in lx if l not in ly]}")
     r.append(f"script : {len([l for l in ly if l not in lx])} lignes ajoutées : {[l[:90] for l in ly if l not in lx]}")
     return r
+
+
+def comparer_rendus(a, b):
+    """Deux rendus de tache.sh rendre (ConfigMap, puis tâche) : chaque champ qui diffère, par son chemin, avec ses deux valeurs."""
+    import yaml
+    da, db = (list(yaml.safe_load_all(pathlib.Path(x).read_text())) for x in (a, b))
+    print(f"rendus : {a} sha256 {sha(pathlib.Path(a).read_bytes())[:16]} ; {b} sha256 {sha(pathlib.Path(b).read_bytes())[:16]}")
+
+    def ecarts(x, y, ch=""):
+        if type(x) is not type(y):
+            return [(ch, x, y)]
+        if isinstance(x, dict):
+            return [e for k in sorted(set(x) | set(y)) for e in ecarts(x.get(k, "<absent>"), y.get(k, "<absent>"), f"{ch}.{k}")]
+        if isinstance(x, list):
+            if len(x) != len(y):
+                return [(f"{ch} (longueur)", len(x), len(y))]
+            return [e for i, (u, v) in enumerate(zip(x, y)) for e in ecarts(u, v, f"{ch}[{i}]")]
+        return [] if x == y else [(ch, x, y)]
+
+    for x, y in zip(da, db):
+        e = ecarts(x, y)
+        print(f"{x['kind']} {x['metadata']['name']} / {y['kind']} {y['metadata']['name']} : {len(e)} écart(s)")
+        for ch, u, v in e:
+            print(f"  {ch} : {str(u)[:120]!r} -> {str(v)[:120]!r}")
+    sa, sb = (d[1]["spec"]["steps"][0]["script"] for d in (da, db))
+    print(f"script de l'étape : {'identique' if sa == sb else 'DIFFÉRENT'} (sha256 {sha(sa.encode())[:16]} et {sha(sb.encode())[:16]})")
 
 
 # --- racine de l'image ---
@@ -658,6 +686,7 @@ if __name__ == "__main__":
         print(f"ConfigMap {cm['metadata']['name']} : {len(cm['data'])} fichiers, {taille} octets ({taille * 100 // (1 << 20)} % du plafond)")
         print(f"empreinte du code (ordre fr_FR) : {e} ; dans le script : {'oui' if e in tache['spec']['steps'][0]['script'] else 'NON'}")
         print(f"image : {tache['spec']['steps'][0]['image']}")
+        print(f"script de l'étape : sha256 {sha(tache['spec']['steps'][0]['script'].encode())[:16]}")
         for l in comparer_service(tache):
             print(" ", l)
         print(f"rendu : {o / 'fermer-gomod.yaml'}")
@@ -683,3 +712,5 @@ if __name__ == "__main__":
         assemblage(*a[1:])
     elif a[0] == "verif":
         verif(*a[1:])
+    elif a[0] == "comparer_rendus":
+        comparer_rendus(a[1], a[2])

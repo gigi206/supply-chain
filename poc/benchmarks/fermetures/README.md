@@ -1205,3 +1205,26 @@ Quatre questions posées après les verdicts ST1 à ST6, réponses reprises tell
 | Lecteur du SBOM en service | « que recommande l'advisor ? », puis « Plus tard » (20:36:07 UTC) | Aucun lecteur pour l'instant : le SBOM est publié et signé avec la fermeture, rien ne le lit en service (le scan de la 07a garde D1 (a), Syft sur l'image et la source). Plus tard, la cohérence irait dans `preparer-entrees`, qui tire déjà les octets, et l'usage dans la 07a, en rouvrant D1 après une comparaison à sec de Grype sur notre `bom.json`. Prix accepté : une fermeture de sample-app publiée sans `bom.json` passerait inaperçue en service ; le lot du pod en fera une prédiction explicite |
 
 Rien n'est appliqué. La tâche `tache/fermer-gomod.yaml` doit d'abord prendre le nom `prefetch-gomod` (son en-tête est aussi périmé), ce qui change son rendu : nouveau rendu, essai à sec et prédictions avant tout pod.
+
+## Tâche renommée `prefetch-gomod`, à sec : prédictions avant passage (20:39:44)
+
+**Ce qui change**, commité avec cette section :
+- [`tache/fermer-gomod.yaml`](tache/fermer-gomod.yaml) : `metadata.name` passe de `fermer-gomod` à `prefetch-gomod`. Le fichier garde son nom de banc, pour que les liens des sections précédentes restent justes. L'en-tête est corrigé : il citait le code `304aea5b` et `deps/go/`, et cite maintenant `2c396824`, `deps/gomod/pkg/mod/cache/download/` et les deux décisions. Les commentaires n'entrent pas dans l'objet rendu ;
+- `tache.py rendre` imprime en plus l'empreinte du script de l'étape, et sa comparaison au service commence par le nom ;
+- `tache.sh comparer_rendus <a> <b>` (neuf) liste, champ par champ, ce qui diffère entre deux rendus.
+
+**Référence** : le rendu de la reprise (15:57:35 UTC, [tache-rendre-2](resultats/tache-rendre-2.log)), copié avant tout nouveau rendu sous `~/.cache/supply-chain-argo-l3/tache/rendu/avant-renommage.yaml` (sha256 `a7e266f3…`).
+
+**Essai à sec** (20:38:54 à 20:38:58 UTC, journaux dans le brouillon) : il donne exactement ce qui suit. Le nom n'entre pas dans le script, mais `passage` et `cas` sont rejoués quand même, parce qu'ils ne coûtent que quelques secondes.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **N1** Rendu, code 0 : ConfigMap `fermer-49f060449a` (8 fichiers, 148139 octets), empreinte `2c396824` dans le script, image `68e0ae70`, script de l'étape `5f0d52b95849e6b1`. Face au service : « nom : prefetch-gomod -> prefetch-gomod (égal) », puis les lignes de `tache-rendre-2` à l'identique | `tache.sh rendre` | haute |
+| **N2** Les deux rendus : 0 écart pour la ConfigMap ; 1 seul pour la tâche, `.metadata.name`, de `fermer-gomod` à `prefetch-gomod`. Script identique (`5f0d52b95849e6b1` des deux côtés). Nouveau rendu : sha256 `d2643126…` | `tache.sh comparer_rendus` | haute |
+| **N3** `passage 5` rend les lignes de `passage 4` au numéro près : commit `16194d0c`, code 0, 4 fichiers, `bom.json` `1e31d954`, empreinte de l'arbre `bd1ff52e15ab54a2` | `tache.sh passage 5` | haute |
+| **N4** `cas` rend les 9 lignes de `tache-cas-2` à l'identique : chaque cas refusé par le même code, avec le même message | `tache.sh cas` | haute |
+
+**Réserves, écrites d'avance.**
+- **Rien du service n'est rejoué.** Ni le libellé `tekton.dev/task` posé sur le pod, ni la résolution du bundle par son nom, ni la politique `prefetch-sortie` qui choisit ses pods. Ce sera le pod d'essai.
+- **La troisième version de `taches.yml`** n'a pas encore de digest : il viendra à la signature. Les pipelines qui citent la tâche par digest (`prefetch-sample-app`) seront rendues à nouveau.
+- **Prédiction promise au lot du pod** (décision « Plus tard ») : la présence de `bom.json` dans la fermeture de sample-app, puisqu'aucun lecteur ne la verra en service.
