@@ -45,3 +45,16 @@ backports non établi comme celui de trixie, cadence par paliers). Plan de sorti
 propriétaire, pas inscrit au doc 04.
 
 Heures : 14:05:00Z à 14:06:51Z (script, prédictions, passage, note).
+
+## Retouche après relecture du conseiller (note de 2026-11-26T14:10:06Z)
+
+- **« 3 versions sur au moins 12 » n'est pas établi** : la liste de sources.debian.org n'est pas un historique (le changelog
+  nomme 1.26.9-1, 1.26.8-1 et 1.26.8-2 dans unstable, absentes de la liste, tronquée à 15 lignes), et elle compte des
+  révisions Debian, pas des versions de Go. L'historique complet est mesuré à part :
+  [prédictions](historique-golang-predictions.md). Le verdict proposé attend ce résultat.
+- **Signataires** : le critère « un seul signataire » n'était pas jugeable sur les domaines. Compté hors ligne dans le
+  changelog en cache (adresses distinctes, sans les noms) : **2 sur 183 jours, 3 sur 365 jours**. Pas « un seul », mais
+  un petit nombre.
+- **Contrôles faits hors ligne** : aucun des 158 paquets restants du verrou ne dépend d'un paquet Go dans l'index de trixie
+  à `20261121T080000Z` ; `porte.rego` ne lit pas l'URI de l'instantané (seul `porte_test.rego` la cite, en donnée de test,
+  avec `20261104T000000Z`) ; `rejeu-entrees.sh` épingle l'InRelease par digest.
