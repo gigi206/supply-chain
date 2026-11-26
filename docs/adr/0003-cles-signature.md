@@ -50,3 +50,9 @@ Phrase de passe de la clé du PoC (décision du propriétaire du 19/11/2026, « 
 aucune. Compromis : une sauvegarde de l'hôte emporte une clé utilisable ; une phrase gardée
 hors de l'hôte couvrirait ce cas, mais chaque signature la demanderait, et root sur l'hôte
 pendant une signature la lirait quand même.
+
+**Additif (brique 07d, note de 2026-11-26T23:13:45Z).** Le rejeu de zéro du 23/11 n'a pas rejoué la 09 : la clé Transit `lien` et `signes/**`
+avaient disparu (absence mesurée, cause déduite). La 07d a recréé `lien` (ecdsa-p256, non exportable, SPKI `b253b5ca…`), une
+politique `lien-signature` et un secret borné de 72 h, sur accords nommés ; la clé OpenPGP du PoC (fichier sur l'hôte, D2 a) a signé
+le dépôt apt du deb neuf. La création de la clé et de l'accès ne laisse aucune trace dans Loki (audit d'OpenBao non collecté). La
+clé de Chains a changé au rejeu (`b446c5ff`, commit `ec784132`) : tout témoin d'empreinte antérieur au rejeu est périmé.

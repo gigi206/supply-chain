@@ -173,3 +173,8 @@ l'ADR 0000 ne change.
 **Additif (brique 07d, note de 2026-11-26T21:53:54Z).** Étape 6 faite : le deb 1.0.0-3 en Go amont est construit par la plateforme
 (`builds/sample-app-deb@734e2abd`) et passe `ec` ; la porte le refuse tant qu'il n'a ni VSA ni scan (étapes 7 et 9). Le deb en
 service, exposé à `GO-2026-6859`, reste la cible du scan et des déclencheurs jusqu'à l'étape 7. Aucune note de l'ADR 0000 ne change.
+
+**Additif (brique 07d, note de 2026-11-26T23:13:45Z).** Étape 7 en cours : le CronJob `scan/scan-sample-app-deb` vise le deb neuf
+`734e2abd` ; scan : 5 vulnérabilités (les 5 chi), 0 KEV, 0 écartée par un VEX, plus d'entrée `stdlib` attendue (liste à lire avec
+le VEX) ; `fraicheur-scan` et `entrees-scan` portés, séries égales au scan relu. Le VEX des 5 entrées chi du deb reste à faire.
+Aucune note de l'ADR 0000 ne change.
