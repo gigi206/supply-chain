@@ -128,3 +128,29 @@ les versions mineures de Go sauf 1.26.6, en 2 à 10 jours après unstable. Le «
 l'additif précédent est faux. Signataires distincts : 2 sur 6 mois, 3 sur 12. `go` sous `/usr/lib/go-1.26/bin/` (lu dans
 `rules` et `.install`, nom du binaire déduit). Aucun paquet restant du verrou ne dépend de Go ; `porte.rego` ne lit pas
 l'URI de l'instantané. Verdict proposé maintenu : **À surveiller**, avec plan de sortie ; choix du propriétaire attendu.
+
+## Chiffrage de Go amont dans la chaîne deb (note de 2026-11-26T14:35:34Z, lecture du dépôt, rien mesuré)
+
+Relevé de santé : [résultat](resultats/sante-go-amont-predictions.md). Ce qui change si le deb est compilé par Go amont
+(`go1.26.11`, archive de go.dev déjà vérifiée par la 07c) au lieu d'un paquet Debian :
+
+- **Entrée dans la fermeture de sbuild** : sbuild résout les `Build-Depends` dans la fermeture de `.deb` (`--extra-package`,
+  `construire-deb.yaml`) ; une archive de Go n'est pas un `.deb`. Trois voies, toutes nouvelles :
+  - (a) Go dans la racine de sbuild : crochet de mmdebstrap dans `construire-builder` (S4a : variante buildd sans `--include`
+    aujourd'hui), donc image de builder reconstruite et re-signée ;
+  - (b) Go en composant du paquet source (`orig-go.tar.gz`, format 3.0 quilt) : le `.dsc` l'épingle par sha256, le paquet
+    source grossit d'environ 67 Mo, une tâche de prefetch doit le fournir ;
+  - (c) un `.deb` local qui emballe Go amont : un paquet de plus à construire, signer et suivre.
+- **`Static-Built-Using` (axe 1 de la 13a)** : `rules` le tire de `dpkg-query` sur `golang-1.24-src`. Go amont n'a pas de
+  paquet source Debian : le champ disparaît ou s'écrit à la main, hors de la convention de Debian. L'axe 1 est à revoir.
+- **Licence de la stdlib (13a)** : `paquets.sh` lit le copyright DEP-5 de `golang-1.24-src` dans la fermeture (ligne 16).
+  Avec Go amont, il faut lire la `LICENSE` de l'archive : étape `stdlib` de la 13a à réécrire.
+- **`.buildinfo`** : `Installed-Build-Depends` ne nomme que des paquets dpkg. Avec (a) ou (b), le compilateur n'y figure
+  plus ; sa trace passe par le digest de l'image de builder (a) ou par le `.dsc` (b), dans la provenance de Chains.
+- **Rejeu du deb (S6b, 10)** : `rebuild_deb.sh` a déjà Go officiel dans le domaine de rejeu, mais pour `vendor/` seulement
+  (ligne 77) ; il reconstruit la racine de sbuild avec les options de `construire-builder` et `verifier_deb.py` contrôle
+  les lignes clés des tâches : (a) ou (b) changent ces lignes et la racine.
+
+Comparaison (ordre de grandeur, **non mesuré en heures**) : backports = 2 lignes de verrou, le chemin du `go` dans `rules`,
+l'instantané des pipelines ; Go amont = l'une des voies (a) à (c), plus l'axe 1 et l'étape `stdlib` de la 13a et le rejeu.
+L'estimation de 16 h vaut pour backports ; Go amont la dépasserait, sans chiffre fiable avant une carte de la voie choisie.

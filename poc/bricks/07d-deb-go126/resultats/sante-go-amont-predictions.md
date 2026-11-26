@@ -25,3 +25,22 @@ Script : [sante-go-amont.sh](../sante-go-amont.sh), lectures publiques et anonym
 Critère : chaque ligne est un relevé ; aucune ne tranche seule. La comparaison et le chiffrage de Go amont dans la chaîne
 deb (fermeture de sbuild, `Static-Built-Using`, `.buildinfo`, rejeu) sont écrits ensuite, par lecture du dépôt, puis la
 décision est posée au propriétaire.
+
+## Résultat (note de 2026-11-26T14:35:34Z)
+
+Passage unique : [journal](sante-go-amont.log), 14:34:09Z, dépôt `21e60ff6`, 0 KO, code 0.
+
+| N° | Mesuré |
+|---|---|
+| U1 | tenu pour la date : go1.27.0 publiée le 2026-08-19, go1.26.0 le 2026-02-10. **Non mesuré** : le compte des versions mineures (2) et des correctifs de sécurité (0) vient d'une expression qui ne lit pas le format de la page ; ces deux nombres ne valent rien |
+| U2 | tenu : au moins 1000 commits sur 90 jours (plafond), 123 auteurs distincts |
+| U3 | domaines : google.com 384, golang.org 285, gmail.com 170, loongson.cn 31, amazon.com 26, puis d'autres. Plusieurs organisations par domaine ; l'employeur n'est pas lu |
+| U4 | SECURITY.md présent (HTTP 200) ; page de politique de sécurité présente (catégories PRIVATE et PUBLIC nommées) |
+| U5 | sha256 et taille publiés par go.dev (`9849f4e0…`, 66 999 944 octets, ceux de la 07c) ; une signature `.asc` existe (HEAD 200) ; **sa clé n'est ni lue ni vérifiée** |
+| U6 | source lue : billet « Perfectly Reproducible, Verified Go Toolchains » (go.dev/blog/rebuild, 43 phrases sur la reproductibilité, gorebuild nommé) ; rapport go.dev/rebuild présent, qui nomme go1.26.11. **Le verdict du rapport pour go1.26.11 n'est pas lu** |
+| U7 | Scorecard 6,2 (23/11/2026) : Code-Review 10, Maintained 10, Security-Policy 10, Signed-Releases -1 (sans objet : pas de release GitHub) |
+| C1 | `golang-1.24` de trixie : **1.24.4-1 seule**, aucune entrée visant trixie dans le changelog lu (1.24.12-1, experimental) ; 1 entrée et 1 signataire sur 12 mois, 0 sur 6 ; security-tracker : 102 CVE, 83 mentions « no-dsa » |
+
+Lecture : le Go de trixie, celui du deb en service, ne reçoit pas de correctif (C1). Backports suit Go 1.26 en 2 à 10
+jours avec 2 signataires sur 6 mois. Go amont publie lui-même, avec une politique de sécurité, une reproductibilité
+vérifiée par un outil public (U6, verdict non lu) et un Scorecard de 6,2.

@@ -1,0 +1,50 @@
+# santé de Go amont et signataires de golang-1.24, 2026-11-26T14:34:09Z, 21e60ff6
+## U1 releases (go.dev/doc/devel/release)
+  go1.27.0 (released 2026-08-19)
+  go1.26.0 (released 2026-02-10)
+  go1.25.0 (released 2025-08-12)
+versions mineures publiées en 2026 : 2
+dont annoncées avec des correctifs de sécurité : 0
+## U2-U3 commits de golang/go depuis 2026-08-28T00:00:00Z (API GitHub anonyme, 10 pages au plus)
+commits : au moins 1000 (plafond)
+auteurs distincts : 123
+domaines des adresses (commits) :
+      384 google.com
+      285 golang.org
+      170 gmail.com
+       31 loongson.cn
+       26 amazon.com
+       14 digital-static.net
+       12 binaryparadox.net
+       10 iscas.ac.cn
+## U4 processus de sécurité
+SECURITY.md de golang/go : HTTP 200
+page de politique de sécurité : présente ; mentions « PRIVATE » : 6, « PUBLIC » : 6
+## U5 signature et empreinte des archives
+go1.26.11.linux-amd64.tar.gz : sha256 9849f4e04ee35303…, 66999944 octets
+signature .asc de go1.26.11.linux-amd64.tar.gz (HEAD) : HTTP 200
+## U6 reproductibilité : source lue
+titre : Perfectly Reproducible, Verified Go Toolchains - The Go Programming Language
+phrases avec « reproducible » : 43
+mentions de gorebuild : 2 ; de checksum database : 0
+rapport gorebuild (go.dev/rebuild) : HTTP 200
+  go1.26.11 nommée dans le rapport : 678 ligne(s)
+## U7 OpenSSF Scorecard (API publique)
+score 6.2, date 2026-11-23
+  Code-Review : 10
+  Maintained : 10
+  Security-Policy : 10
+  Signed-Releases : -1
+## C1 golang-1.24 de Debian : versions, signataires sur 12 mois, sécurité
+  1.24.12-1 : experimental
+  1.24.9-1 : forky, sid
+  1.24.4-1 : trixie, trixie-backports
+  1.24.2-2 : experimental
+  1.24.1-1 : sid
+changelog lu : 1.24.12-1
+sur 183 jours : 0 entrées, 0 signataire(s) distinct(s)
+sur 365 jours : 1 entrées, 1 signataire(s) distinct(s)
+entrées visant trixie (suite ou version deb13) : 0 ; plus récente : None
+entrée la plus récente : 1.24.12-1 (unstable) du 2026-01-23
+security-tracker golang-1.24 : CVE 102 ; mentions « no-dsa » ou « no DSA » : 83 ; « postponed » : 0
+## bilan : 0 KO
