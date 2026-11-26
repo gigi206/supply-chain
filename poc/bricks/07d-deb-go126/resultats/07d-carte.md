@@ -69,3 +69,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 21:51:02 (26/11) | 21:51:20Z | étape 6 : liste revue posée dans la ConfigMap porte (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 21:52:32 (26/11) | 21:53:54Z | étape 6 : Jobs de la porte (accord « J'autorise »), consignation de l'étape 6 faite, docs/03 et ADR (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 21:53:54 (26/11) | 21:58:25Z | étape 6 : avis du conseiller, relevés après l'étape (Grafana, Loki, objets, disque), corrections de forme des scripts, note du README (début = fin de la tranche précédente) |
+| 22:06:39 (26/11) | 22:06:52Z | décision « À l'étape 7 » (déclencheurs) consignée (début : message du journal de session ; attente non comptée) |

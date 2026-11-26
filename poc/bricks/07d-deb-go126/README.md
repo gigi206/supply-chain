@@ -592,3 +592,11 @@ résultats : `s6a.sh`, `s6b.sh`, `s5.sh`, `s4d2.sh`, `s4d3.sh`, `lecture-u13.sh`
 Relevé des KPI (`20-kpi/releve/dates-git.tsv`) à réécrire puis reposer sur sc-stockage (accord) : 5 épingles non relevées pour
 `734e2abd`. Correction de forme : deux `rm` sur une expansion de variable (`deb-go.sh`, `fermeture-go.sh`) remplacés après les
 mesures par un `find` à racine littérale, même effet.
+
+## Décision (note de 2026-11-26T22:06:52Z) : bascule des déclencheurs à l'étape 7
+
+Décision du propriétaire « À l'étape 7 », verbatim, sur la question « Quand basculer les déclencheurs deb sur la nouvelle pipeline
+517161f1 ? » (recommandation du conseiller). La bascule (TriggerTemplate `declencheurs/sample-app-deb` vers
+`sample-app-deb@517161f1`, puis purge du PipelineRun `sample-app-deb-6391fd43…` et passage du rattrapage, chacun sur accord) se fait
+à l'étape 7, avec la cible du CronJob `scan/scan-sample-app-deb`, de `fraicheur-scan` et d'`entrees-scan`. D'ici là, un push sur
+Forgejo reconstruirait le deb 1.0.0-2 (réserve acceptée). Suite : étape 7, préparée à sec.
