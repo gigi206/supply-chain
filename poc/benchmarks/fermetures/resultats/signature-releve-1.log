@@ -1,0 +1,72 @@
+2026-11-26T22:21:44Z
+# relevé avant la signature locale, 2026-11-26T22:21:44Z, 6bf3439c, 0.46.2
+## liste revue : déployée (ConfigMap porte/porte, clés lues par jq -j comme bascule.sh l. 212) face aux deux branches
+     gestionnaire kubectl Apply 2026-11-23T22:31:20Z
+     gestionnaire kubectl-patch Update 2026-11-26T21:51:07Z
+     taches.yml : déployé 95a9f5faa9f6, claude/focused-fermi-ul5y20 95a9f5faa9f6, claude/argo-l3 12b140e2d749 ; commit de claude/focused-fermi-ul5y20 égal au déployé : e0f94cf4 (2026-11-26T22:19:20+01:00)
+     porte.rego : déployé f16c81acc094, claude/focused-fermi-ul5y20 f16c81acc094, claude/argo-l3 f16c81acc094 ; commit de claude/focused-fermi-ul5y20 égal au déployé : eecaf46c (2026-11-11T21:17:39+01:00)
+     références de claude/focused-fermi-ul5y20 absentes de claude/argo-l3 :
+       >     - ref: sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+       >     - ref: sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+       >     - ref: sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+     références de claude/argo-l3 absentes de claude/focused-fermi-ul5y20 : 0
+     références de prefetch-gomod et publier-fermeture dans la liste déployée :
+       oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod: sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+       oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod: sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+       oci://sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture: sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+## vérification des tâches par Tekton (trusted resources)
+     builds/taches-plateforme : mode enforce, motifs sc-stockage\.poc\.test:5000/tekton/(tasks|pipelines)/[a-z0-9-]+, autorités plateforme
+     clé de taches-plateforme 9e118e036265b4de ; taches.pub du poste 9e118e036265b4de
+     feature-flags : trusted-resources-verification-no-match-policy=fail
+## tekton-references (Deny) : variables et règles
+     actions : Deny
+     variable tache = '^sc-stockage\\.poc\\.test:5000/tekton/tasks/[a-z0-9-]+@sha256:[0-9a-f]{64}$'
+     variable pipeline = '^sc-stockage\\.poc\\.test:5000/tekton/pipelines/[a-z0-9-]+@sha256:[0-9a-f]{64}$'
+     variable ref = object.kind == 'TaskRun' ? (has(object.spec.taskRef) ? object.spec.taskRef : null) : (has(object.spec.pipelineRef) ? object.spec.pipelineRef : null)
+     variable espaces = has(object.spec.workspaces) ? object.spec.workspaces : []
+     variable gabarits = object.kind == 'TaskRun'   ? (has(object.spec.podTemplate) ? [object.spec.podTemplate] : [])   : (has(object.spec.taskRunTemplate) && has(object.spec.taskRunTemplate.podTemplate) ? [object.spec.taskRunTemplate.podTemplat
+     variable comptes = object.kind == 'TaskRun'   ? [has(object.spec.serviceAccountName) ? object.spec.serviceAccountName : 'default']   : [has(object.spec.taskRunTemplate) && has(object.spec.taskRunTemplate.serviceAccountName) ? object.spec.t
+     règle : test 2 : TaskRun et PipelineRun seulement dans l'espace builds
+     règle : test 2 : spec en ligne interdite (taskSpec, pipelineSpec)
+     règle : test 2 : référence obligatoire à un bundle signé de tekton/tasks (TaskRun) ou tekton/pipelines (PipelineRun), épinglé par digest, par le résolveur bundles (ni référence locale, ni autre résolveur)
+     règle : test 2 : compte de service build seulement
+     règle : test 2 : podTemplate sans volume, sans hostNetwork ni hostUsers, sans imagePullSecrets, sans jeton de compte de service
+     règle : test 2 : workspace de type secret, projected ou csi interdit
+## objets d'admission : citent-ils un dépôt de tâches ou un digest ?
+     VP espace-default-interdit : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     VP images-zot-par-digest : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     VP jeton-compte-default : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     VP limites-obligatoires : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     VP pods-isolation : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     VP stepactions-interdites : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     VP tekton-references : « tekton/tasks » 4, digest sha256 littéral 0, « taches » 0
+     VP zone-build : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     VP zone-confiance : « tekton/tasks » 0, digest sha256 littéral 0, « taches » 0
+     IVP horodatage-livraison : « tekton/tasks » 0
+     validatingadmissionpolicies.admissionregistration.k8s.io : 3 objet(s), dont 0 citant tekton/tasks
+     clusterpolicies.kyverno.io : 0 objet(s), dont 0 citant tekton/tasks
+     policies.kyverno.io : 0 objet(s), dont 0 citant tekton/tasks
+     ValidatingWebhookConfigurations : config.webhook.pipeline.tekton.dev config.webhook.triggers.tekton.dev kyverno-cel-exception-validating-webhook-cfg kyverno-cleanup-validating-webhook-cfg kyverno-exception-validating-webhook-cfg kyverno-global-context-validating-webhook-cfg kyverno-policy-validating-webhook-cfg kyverno-resource-validating-webhook-cfg kyverno-ttl-validating-webhook-cfg validation.webhook.pipeline.tekton.dev validation.webhook.triggers.tekton.dev
+## Zot (lecture anonyme) : bundles
+     tekton/tasks/prefetch-gomod : tags ["f2","s4b"]
+       f2 -> sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+       s4b -> sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+     tekton/tasks/publier-fermeture : tags ["f2"]
+       f2 -> sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+     tekton/pipelines/prefetch-sample-app : tags ["f2"]
+       f2 -> sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+## ConfigMap du code et PVC du premier pod (builds)
+     CM|fermer-49f060449a|nom égal|immuable True|données égales
+     PVC essai-prefetch-gomod-sortie : Bound, 1Gi
+     pods qui montent ce PVC : 
+## autres sessions : PipelineRuns de builds créés depuis 2026-11-26T20:00:00Z, et TaskRuns en cours
+     2026-11-26T21:08:19Z s6-07d-fermeture-1 Succeeded fin 2026-11-26T21:08:57Z
+     2026-11-26T21:09:05Z s6-07d-fermeture-2 Succeeded fin 2026-11-26T21:09:34Z
+     2026-11-26T21:25:02Z s6-07d-deb-1 Succeeded fin 2026-11-26T21:32:33Z
+     2026-11-26T21:32:42Z s6-07d-deb-2 Succeeded fin 2026-11-26T21:38:45Z
+     TaskRuns non terminés : 
+## poste
+     clé des tâches : présente, droits 600 ; tkn 0.46.2 ; port 5077 : 0 écoute(s)
+     versions à écrire : tache/prefetch-gomod.v3.signee.yaml absente, tache/publier-fermeture.v2.signee.yaml absente
+CODE DE SORTIE 0
+2026-11-26T22:21:45Z

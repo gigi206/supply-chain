@@ -628,6 +628,111 @@ def comparer_pod_publier(pod_):
     return r
 
 
+# --- signature locale des deux tâches (signature.sh : répétition à clé jetable, puis clé des tâches sur accord) ---
+
+def a_signer(dossier):
+    """Les deux objets à signer, rendus comme pour les pods d'essai : prefetch-gomod (rendre()) et la variante de publier-fermeture
+    (tache_publier()), un fichier YAML chacun ; la ConfigMap du code à côté (JSON). Imprime l'empreinte de chaque fichier."""
+    import yaml
+    d = pathlib.Path(dossier)
+    d.mkdir(parents=True, exist_ok=True)
+    cm, t1, _ = rendre()
+    for n, t in (("prefetch-gomod", t1), ("publier-fermeture", tache_publier())):
+        assert t["metadata"]["name"] == n and len(t["spec"]["steps"]) == 1
+        f = d / f"{n}.yaml"
+        f.write_text(yaml.safe_dump(t, sort_keys=False, allow_unicode=True))
+        print(f"RENDU|{n}|{sha(f.read_bytes())}")
+    (d / "configmap.json").write_text(json.dumps(cm, ensure_ascii=False, indent=1) + "\n")
+    print(f"CONFIGMAP|{cm['metadata']['name']}|{len(cm['data'])} fichiers")
+
+
+def cm_egale(deploye, rendu):
+    """ConfigMap lue dans le cluster (kubectl -o json) face au rendu : nom, immuable, données à l'octet."""
+    a, b = (json.loads(pathlib.Path(x).read_text()) for x in (deploye, rendu))
+    print(f"CM|{a['metadata']['name']}|nom {'égal' if a['metadata']['name'] == b['metadata']['name'] else 'DIFFÉRENT'}"
+          f"|immuable {a.get('immutable')}|données {'égales' if a.get('data') == b['data'] else 'DIFFÉRENTES'}")
+
+
+def normaliser(t):
+    """Tâche sans sa signature, ni les champs vides que tkn écrit (« resources: {} », « description: "" », annotations vides :
+    normaliser() de m1b-signature.sh, mesuré au banc du 18/11) ; rend aussi la liste des chemins retirés."""
+    retires = []
+
+    def net(x, ch=""):
+        if isinstance(x, dict):
+            r = {}
+            for k, v in x.items():
+                if (k == "resources" and v == {}) or (k == "description" and v == ""):
+                    retires.append(f"{ch}.{k}")
+                    continue
+                r[k] = net(v, f"{ch}.{k}")
+            return r
+        if isinstance(x, list):
+            return [net(v, f"{ch}[{i}]") for i, v in enumerate(x)]
+        return x
+
+    t = json.loads(json.dumps(t))
+    a = t["metadata"].get("annotations", {})
+    if a.pop("tekton.dev/signature", None) is not None:
+        retires.append(".metadata.annotations.tekton.dev/signature")
+    if "annotations" in t["metadata"] and not a:
+        del t["metadata"]["annotations"]
+        retires.append(".metadata.annotations")
+    return net(t), retires
+
+
+def ecarts(x, y, ch=""):
+    if type(x) is not type(y):
+        return [(ch, x, y)]
+    if isinstance(x, dict):
+        return [e for k in sorted(set(x) | set(y)) for e in ecarts(x.get(k, "<absent>"), y.get(k, "<absent>"), f"{ch}.{k}")]
+    if isinstance(x, list):
+        if len(x) != len(y):
+            return [(f"{ch} (longueur)", len(x), len(y))]
+        return [e for i, (u, v) in enumerate(zip(x, y)) for e in ecarts(u, v, f"{ch}[{i}]")]
+    return [] if x == y else [(ch, x, y)]
+
+
+def egale_signee(signee, rendu):
+    """Tâche signée par tkn face au fichier rendu qu'il a reçu : égales une fois normalisées (signature et champs vides retirés)."""
+    import yaml
+    (a, ra), (b, rb) = (normaliser(yaml.safe_load(pathlib.Path(x).read_text())) for x in (signee, rendu))
+    e = ecarts(a, b)
+    print(f"EGALE|{a['metadata']['name']}|{'égale' if not e else f'{len(e)} écart(s)'}|retirés de la signée {ra}|retirés du rendu {rb}")
+    for ch, u, v in e[:20]:
+        print(f"  {ch} : {str(u)[:100]!r} -> {str(v)[:100]!r}")
+
+
+def ecarts_taches(a_, b_):
+    """Deux tâches (version en service signée, puis la nouvelle) : chaque champ qui diffère une fois normalisées, par son chemin."""
+    import yaml
+    (a, _), (b, _) = (normaliser(yaml.safe_load(pathlib.Path(x).read_text())) for x in (a_, b_))
+    e = ecarts(a, b)
+    print(f"ECARTS|{b['metadata']['name']}|{len(e)}")
+    for ch, u, v in e:
+        if ch.endswith(".script"):
+            lu, lv = u.split("\n"), v.split("\n")
+            print(f"  {ch} : {len([l for l in lu if l not in lv])} ligne(s) ôtée(s), {len([l for l in lv if l not in lu])} ajoutée(s)")
+            for l in [l for l in lu if l not in lv]:
+                print(f"    - {l[:140]}")
+            for l in [l for l in lv if l not in lu]:
+                print(f"    + {l[:140]}")
+        else:
+            print(f"  {ch} : {json.dumps(u, ensure_ascii=False)[:140]} -> {json.dumps(v, ensure_ascii=False)[:140]}")
+
+
+def scripts(*fichiers):
+    """Pour chaque tâche : nom, script du pas (brut, puis placé comme dans les pods d'essai : script_tekton), image, ConfigMaps montées."""
+    import yaml
+    for f in fichiers:
+        t = yaml.safe_load(pathlib.Path(f).read_text())
+        assert len(t["spec"]["steps"]) == 1
+        p = t["spec"]["steps"][0]
+        cms = sorted(v["configMap"]["name"] for v in t["spec"].get("volumes", []) if "configMap" in v)
+        print(f"SCRIPT|{t['metadata']['name']}|brut {sha(p['script'].encode())}|placé {sha(script_tekton(t).encode())}|image {p['image']}"
+              f"|configmaps {','.join(cms)}")
+
+
 # --- refus attendus ---
 
 def cas():
@@ -1009,3 +1114,13 @@ if __name__ == "__main__":
         verif(*a[1:])
     elif a[0] == "comparer_rendus":
         comparer_rendus(a[1], a[2])
+    elif a[0] == "a_signer":
+        a_signer(a[1])
+    elif a[0] == "cm_egale":
+        cm_egale(a[1], a[2])
+    elif a[0] == "egale_signee":
+        egale_signee(a[1], a[2])
+    elif a[0] == "ecarts_taches":
+        ecarts_taches(a[1], a[2])
+    elif a[0] == "scripts":
+        scripts(*a[1:])

@@ -1484,3 +1484,64 @@ Faisable n'est pas adopté : c'est un pod nu, sans Tekton ni Chains, sans signat
 - **Grafana.** L'audit a été lu dans Loki avec le client de contrôle, et pas dans Grafana.
 - **Config vide.** Son absence parmi les envois est une déduction, désormais écrite comme telle.
 - **Ajout à la suite** : le nettoyage supprimerait aussi la ConfigMap que monterait la tâche signée.
+
+## Signature locale des deux tâches : relevé, répétition et prédictions avant passage (22:23:49)
+
+**Ce qui serait signé.** Deux objets, rendus comme pour les pods d'essai (`tache.py a_signer`) :
+- **`prefetch-gomod`**, troisième version sous ce nom (décision « Garder prefetch-gomod ») : rendu `ffb97770…` ;
+- **la variante de `publier-fermeture`**, qui garde `bom.json` (décision « A : couche ») : rendu `ebe75319…`. Sans elle, la forme A n'est jamais exercée, puisque la version en service écarte `bom.json`.
+
+La clé est celle des tâches (`~/.cache/supply-chain-poc/08/secrets/taches.key`), lue par `tkn` et jamais affichée. Les deux signées seraient versionnées sous `tache/` : `prefetch-gomod.v3.signee.yaml` et `publier-fermeture.v2.signee.yaml`.
+
+**Ce qui n'est pas dans ce lot** :
+- le vrai Zot : aucun bundle poussé ;
+- le cluster : admission en `--dry-run=server` seulement ;
+- la liste revue `taches.yml` ;
+- la pipeline `prefetch-sample-app`. `prefetch.sh` la signe à chaque passage, avec les références des bundles, et elle ne figure pas dans la liste.
+
+**Ce qui change**, commité avec cette section :
+- [`signature.sh`](signature.sh), neuf, avec trois étapes :
+  - `releve`, en lecture seule ;
+  - `repetition`, avec deux clés jetables P-256 créées puis effacées ;
+  - `signer`, avec la clé des tâches et sur accord (`ACCORD`, recopié au journal). Rendus et empreintes hors signature doivent égaler ceux épinglés par la répétition, et les versions doivent être absentes avant.
+
+  Sans accord, `signer` s'arrête avant de lire la moindre clé ([signature-garde-1](resultats/signature-garde-1.log)). La répétition et le passage suivent le même chemin ; seule la clé change ;
+- `tache.py` : `a_signer`, `cm_egale`, `egale_signee`, `ecarts_taches` et `scripts`. Ce sont des aides de lecture ; le rendu de la tâche et celui de la variante ne changent pas.
+
+**Relevé** (22:21:44 UTC, [signature-releve-1](resultats/signature-releve-1.log), égal au brouillon de 22:20:32 à une ligne près, corrigée : la recherche de commit prenait le chemin depuis le dossier courant) :
+- **Liste revue déployée.** La ConfigMap `porte/porte` porte le `taches.yml` de la branche principale au commit `e0f94cf4` ; elle a été modifiée par `kubectl-patch` à 21:51:07 UTC. Ce fichier a trois références que cette branche n'a pas, ajoutées ce soir par la 07d : `ee7e49ac`, `b4635986`, `fc29f221`. Cette branche n'en a aucune que la principale n'a pas. `porte.rego` est le même partout (`eecaf46c`).
+- **Vérification par Tekton.** Une seule `VerificationPolicy`, `builds/taches-plateforme`, en `enforce`, avec le motif `sc-stockage.poc.test:5000/tekton/(tasks|pipelines)/…`. Sa clé est `taches.pub` (`9e118e03…`). Le feature-flag `trusted-resources-verification-no-match-policy` vaut `fail`.
+- **`tekton-references`** (Deny) exige un bundle de `tekton/tasks` ou `tekton/pipelines` épinglé par digest, sans regarder lequel. Aucun autre objet d'admission relevé ne cite `tekton/tasks` : les 8 autres ValidatingPolicies, l'ImageValidatingPolicy, les 3 ValidatingAdmissionPolicies. Il n'y a ni ClusterPolicy ni Policy de Kyverno. Aucune des 9 ValidatingPolicies ne porte de digest littéral ni le mot « taches » (cela n'est compté que pour elles).
+- **Zot.** `tekton/tasks/prefetch-gomod` a les tags `f2` (`5e7e5662`) et `s4b` (`170bef53`), `publier-fermeture` `f2` (`7fa92ad3`) et la pipeline `f2` (`17aff581`). Les trois digests des tâches sont ceux de la liste déployée.
+- **Builds.** `fermer-49f060449a` est immuable et égale au rendu, à l'octet. Le PVC est Bound et monté par personne.
+- **Autres sessions.** Les seuls PipelineRuns depuis 20:00 UTC sont les quatre de la 07d (`s6-07d-*`), finis à 21:38:45. Aucun TaskRun en cours.
+
+**Conséquence du relevé.** D'après ce relevé, rien de déployé ne lie une tâche exécutable à `taches.yml`, que seule la ConfigMap de la porte porte. Une fois signée, `prefetch-gomod` v3 ne serait plus arrêtée que par deux choses : un bundle poussé dans `tekton/tasks`, et la création d'un PipelineRun. La liste revue ne gouverne que ce que la porte accepte ensuite. Et une signature ne se retire pas, sauf en changeant la clé des tâches.
+
+**Répétition** (22:21:45 à 22:21:48 UTC, [signature-repetition-1](resultats/signature-repetition-1.log)) : 45 cas, 0 écart. Une répétition en brouillon (22:20:58) a donné les mêmes rendus et les mêmes empreintes, avec d'autres digests de bundle. Ces deux répétitions donnent le contenu des prédictions qui suivent.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **SG1** Gardes passées, accord recopié ; clé publique de signature `9e118e036265b4de`, l'autre clé est jetable | en-tête du journal | haute |
+| **SG2** Rendus égaux aux épinglés : `prefetch-gomod` `ffb9777004a5f50e…`, `publier-fermeture` `ebe75319706350986…`. `fermer-49f060449a` immuable et égale au rendu | étape 1 | haute |
+| **SG3** Les deux rendues et les deux signées admises en dry-run serveur (code 0). Le témoin au nom de pas invalide est refusé par `validation.webhook.pipeline.tekton.dev` | étapes 2 et 4 | haute |
+| **SG4** Témoins : `prefetch-gomod` v1 en service est acceptée par `taches.pub` et refusée par une clé jetable | étape 3 | haute |
+| **SG5** Chaque `tkn task sign` rend 0. Chaque signée est acceptée par `taches.pub`, refusée par une clé jetable, a une seule ligne de signature, et est égale au rendu une fois normalisée. Sont retirés : la signature, les annotations vides, `stepTemplate.resources` et `steps[0].resources` (`{}` écrits par tkn) | étape 4 | haute |
+| **SG6** **Empreinte hors ligne de signature** : `prefetch-gomod` `f2164646a0fd11c754b651c05a977f5d8c8e835f7f14639377baa889194a7885`, `publier-fermeture` `3bf6697ec6b96d8b4f2dc52a6d67752a5098ab3e45a5b3b2042d098bc905d73a`. Ce sont les valeurs de la répétition, égales sous les clés jetables a et b | étape 4 | haute |
+| **SG7** Trois négatifs refusés : ConfigMap du code renommée, empreinte `2c396824` changée d'un caractère, image de `publier` changée d'un caractère | étape 4 | haute |
+| **SG8** Signé = joué. `prefetch-gomod` : script brut `5f0d52b95849e6b1…`, script placé `7d13a8f4…` (le `script-0` de `pod-essai-1`), image `68e0ae70`, ConfigMaps `ca-poc` et `fermer-49f060449a`. `publier-fermeture` : script placé `71c1946a…` (le `script-0` de `pod-essai-publier-1`), image `c7bebae2` | étape 5 | haute |
+| **SG9** Écarts face aux versions en service, normalisées. `prefetch-gomod` face à la v1 : 6, à savoir le volume et le montage du code, `HERMETO_GOMOD__PROXY_URL` remplacé par `FERMER_GIT` (nom et valeur, 2 écarts), le pas `prefetch` renommé `fermer`, et le script (5 lignes ôtées, 12 ajoutées). `publier-fermeture` : 1, les 2 lignes de `bom.json` | étape 6 | haute |
+| **SG10** Zot jetable : les trois témoins redonnent `5e7e5662`, `170bef53` et `7fa92ad3`. Pour chaque nouvelle signée, deux poussées donnent le même digest. Ce digest n'est pas prévisible : la signature ECDSA est aléatoire, et les deux répétitions ont donné d'autres digests (`e053a25e`/`a41cf0e0`, puis `df82163e`/`4b57f32d`) | étape 7 | haute |
+| **SG11** Versions écrites et égales aux signées ; bilan de 42 cas, 0 écart. La répétition a 45 cas : la vérification sous la clé b (4 cas) n'est pas rejouée, et la vérification des versions (1 cas) s'ajoute | étape 8 | haute |
+| **SG12** Rien d'autre. Le dossier de travail est effacé, clés jetables comprises. Un second relevé ne diffère du premier que par les heures, si aucune autre session n'écrit entre-temps. Le dépôt ne gagne que les deux versions et les journaux | `signature.sh releve`, `git status` | haute |
+
+**Réserves, écrites d'avance.**
+- **La liste revue appartient à la branche principale.** Ajouter les deux digests ici, puis déployer la ConfigMap `porte` depuis cette branche, retirerait les trois références de la 07d. L'ajout se fera dans la branche principale, ou après une fusion. Rien de tout cela n'est fait ici.
+- **Les étapes suivantes demandent chacune leur accord** :
+  - les bundles dans le vrai Zot, sous un tag neuf, jamais `f2` ni `s4b` ;
+  - la pipeline rendue avec leurs références ;
+  - un PipelineRun d'essai, avec le choix du dépôt de la fermeture (`builds/fermetures/sample-app` ou `essai`) ;
+  - la liste revue.
+- **Le pas change de nom** (`prefetch` devient `fermer`, donc `step-fermer`). Une recherche par grep ne trouve aucun lecteur de ce nom pour `prefetch-gomod` (`step-prefetch` ne vise que `prefetch-rpm`). Ce n'est pas une preuve.
+- **Le proxy Go n'est plus imposé par variable.** `HERMETO_GOMOD__PROXY_URL` disparaît, et la v3 s'en remet à la liste interne de `fermer.py` (`proxy.golang.org`). `prefetch-sortie` ouvre toujours tout le 443 public.
+- **deb reste sur Hermeto**, par la v2 qui prend `paquets`.
