@@ -19,6 +19,8 @@
 #               comparés aux prédictions (écarts comptés, KO à la fin) ; digest attendu de l'artefact écrit pour la suite
 #   lintian     hôte seul, hors réseau : lintian 2.122.0 de la racine de la 06 (comme lintian-go.sh) sur le paquet source et le
 #               deb rapatriés de l'essai, avec --show-overrides
+#   scan        hôte seul, réseau coupé pour Grype : base du 26/11 lue dans le vrai Zot en anonyme (comme scan-hote.sh), arbre
+#               du deb de l'essai ; comparé au scan du deb go-1 du banc
 # Prédictions : resultats/deb-go-predictions.md, commitées avant tout lancement.
 # Usage (racine du dépôt) : [ACCORD='…'] DISTRO=rke2 mise exec -- bash poc/bricks/07d-deb-go126/deb-go.sh <étape>   (journal : resultats/deb-go-<étape>.log)
 set -euo pipefail
@@ -299,11 +301,37 @@ etape_lintian() { # lintian 2.122.0 de la racine de la 06 (comme lintian-go.sh),
   [ "$ECARTS" = 0 ]
 }
 
+etape_scan() { # Grype hors ligne sur l'arbre du deb de l'essai, base du jour lue dans le vrai Zot en anonyme (comme scan-hote.sh)
+  local x=$T/essai S=$T/scan CA=$HOME/.cache/supply-chain-poc/08/pki/ca-poc.crt DB=192.168.161.13:5000/vulndb/grype:2026-11-26 d
+  local BANC_SCAN=$HOME/.cache/supply-chain-poc/07d/scan-hote/grype-go-1.json   # étape 1 : deb go-1 du banc, même base
+  hors() { unshare -rn env GRYPE_DB_CACHE_DIR="$S/dbcache" GRYPE_DB_AUTO_UPDATE=false GRYPE_DB_VALIDATE_AGE=false \
+    GRYPE_CHECK_FOR_APP_UPDATE=false grype "$@"; }
+  [ -x "$x/x/usr/bin/sample-app" ] || { echo "KO   lancer d'abord analyse" >&2; exit 1; }
+  find ~/.cache/supply-chain-poc/07d/deb-go/scan -delete 2> /dev/null || true; mkdir -p "$S"
+  attendu "S0 arbre extrait : binaire de l'essai" "$(sha "$x/x/usr/bin/sample-app")" "$BINBANC"
+  d=$(SSL_CERT_FILE=$CA crane manifest "$DB" | jq -r '.layers[] | select(.mediaType == "application/vnd.anchore.grype.db.v6+zstd") | .digest')
+  SSL_CERT_FILE=$CA crane blob "${DB%:*}@$d" > "$S/db.tar.zst"
+  attendu "S0 sha256 de la couche de la base" "sha256:$(sha "$S/db.tar.zst")" "$d"
+  hors db import "$S/db.tar.zst" > /dev/null 2>&1
+  attendu "S0 base construite le" "$(hors db status 2>&1 | awk '/^Built/ {print $2}')" "2026-11-26T06:22:34Z"
+  echo "grype : $(grype version 2> /dev/null | awk '/^Version:/ {print $2}')"
+  hors -q -o json "dir:$x/x" 2> /dev/null > "$S/grype.json"
+  jq -r '[.matches[] | "\(.artifact.name)@\(.artifact.version) \(.vulnerability.id)"] | .[]' "$S/grype.json" | sed 's/^/  /'
+  mesure "S1 entrées stdlib" "$(jq '[.matches[] | select(.artifact.name == "stdlib")] | length' "$S/grype.json")" 0
+  mesure "S1 GO-2026-6859" "$(jq '[.matches[] | select(.vulnerability.id == "GO-2026-6859")] | length' "$S/grype.json")" 0
+  mesure "S2 identifiants égaux à ceux du deb go-1 du banc (même base)" "$(jq -r '[.matches[].vulnerability.id] | sort | join(" ")' "$S/grype.json")" \
+    "$(jq -r '[.matches[].vulnerability.id] | sort | join(" ")' "$BANC_SCAN")"
+  mesure "S2 composants" "$(jq -r '[.matches[] | "\(.artifact.name)@\(.artifact.version)"] | unique | join(",")' "$S/grype.json")" "github.com/go-chi/chi/v5@v5.2.3"
+  find ~/.cache/supply-chain-poc/07d/deb-go/scan/db.tar.zst ~/.cache/supply-chain-poc/07d/deb-go/scan/dbcache -delete
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+
 for e in "$@"; do
   j=$R/deb-go-$e.log; k=2; SUF=
   while [ -e "$j" ]; do j=$R/deb-go-$e-$k.log; SUF=-$k; k=$((k + 1)); done
   case $e in
-    prealables|admission|essai|analyse|lintian) { echo "# deb-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+    prealables|admission|essai|analyse|lintian|scan) { echo "# deb-go.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
       | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | tee "$j"
       rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;

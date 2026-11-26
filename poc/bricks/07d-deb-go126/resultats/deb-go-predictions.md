@@ -102,3 +102,12 @@ prédit. **Écart compté** : la prédiction disait « exactement deux lignes »
 la dérogation, en 6 lignes `N:` (les 3 lignes `#` du fichier, remises en forme par lintian). C'est une erreur de ma prédiction sur
 la sortie de lintian, pas du paquet : la justification de la dérogation est visible dans le rapport. Première mesure de la
 dérogation sur un deb construit : l'erreur `statically-linked-binary` du banc (`E:`, code 2) devient `O:` (code 0).
+
+## Additif du 2026-11-26T20:59:24Z : prédictions du scan (étape `scan`, hôte seul), avant son lancement
+
+Base `vulndb/grype:2026-11-26` (construite le 2026-11-26T06:22:34Z, celle de l'étape 1), lue dans le vrai Zot en anonyme ;
+Grype sous `unshare -rn` sur l'arbre extrait du deb de l'essai.
+- **S1.** 0 entrée `stdlib`, `GO-2026-6859` absente.
+- **S2.** Les mêmes 5 identifiants que le deb go-1 du banc (le binaire est le même) : `GHSA-3fxj-6jh8-hvhx GHSA-j6qf-3m9c-vwj3
+  GHSA-mqqf-5wvp-8fh8 GO-2026-5775 GO-2026-5777`, tous sur `github.com/go-chi/chi/v5@v5.2.3`. Ce sont les entrées qu'un VEX du
+  nouveau deb devra traiter (étape 7) ; le VEX en service est lié au digest `60f25f5c`.
