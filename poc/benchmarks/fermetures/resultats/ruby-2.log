@@ -1,0 +1,23 @@
+2026-11-25T23:07:50Z
+2026-11-25T23:07:51Z
+propshaft|fermeture|86 fichiers|complément 0|0 refus []
+propshaft|verrou|bundler ['4.0.16']|CHECKSUMS oui|0 par git
+propshaft|saine|code 0|sources inchangées|82 gems installés|Bundle complete! 7 Gemfile dependencies, 84 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/propshaft/t/gems` / GEMS 83 INSTALLES 82
+propshaft|saine, --local|code 0|sources inchangées|82 gems installés|Bundle complete! 7 Gemfile dependencies, 84 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/propshaft/t/gems` / GEMS 83 INSTALLES 82
+propshaft|gem altéré (rbs-4.0.3.gem)|code 37|sources inchangées|33 gems installés|fichiers altérés installés : 0|Bundler found mismatched checksums. This is a potential security risk.
+arturo|fermeture|77 fichiers|complément 0|0 refus []
+arturo|verrou|bundler ['4.0.8']|CHECKSUMS oui|0 par git
+arturo|saine|code 5|sources inchangées|56 gems installés|Gem::Ext::BuildError: ERROR: Failed to build gem native extension. / /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/arturo/t/gems/ruby/3.3.0/gems/psych-5.3.1/ext/psych / checking for pkg-config for yaml-0.1... not found / yaml.h not found
+kamal|fermeture|72 fichiers|complément 72|0 refus []
+kamal|verrou|bundler ['2.6.5']|CHECKSUMS non|0 par git
+kamal|saine|code 0|sources inchangées|68 gems installés|Bundle complete! 6 Gemfile dependencies, 70 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/kamal/t/gems` / GEMS 69 INSTALLES 68
+kamal|saine, --local|code 0|sources inchangées|68 gems installés|Bundle complete! 6 Gemfile dependencies, 70 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/kamal/t/gems` / GEMS 69 INSTALLES 68
+kamal|gem altéré (rbs-4.1.1.gem)|code 0|sources inchangées|68 gems installés|fichiers altérés installés : 1|Bundle complete! 6 Gemfile dependencies, 70 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/kamal/t/gems` / GEMS 69 INSTALLES 68
+gemspec|fermeture|55 fichiers|complément 54|0 refus []
+gemspec|verrou|bundler ['2.5.16']|CHECKSUMS non|1 par git
+gemspec|saine|code 0|sources inchangées|49 gems installés|Bundle complete! 4 Gemfile dependencies, 51 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/gemspec/t/gems` / GEMS 50 INSTALLES 49
+gemspec|saine, --local|code 0|sources inchangées|49 gems installés|Bundle complete! 4 Gemfile dependencies, 51 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/gemspec/t/gems` / GEMS 50 INSTALLES 49
+gemspec|gem altéré (railties-6.1.7.gem)|code 0|sources inchangées|49 gems installés|fichiers altérés installés : 1|Bundle complete! 4 Gemfile dependencies, 51 gems now installed. / Bundled gems are installed into `/home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/gemspec/t/gems` / GEMS 50 INSTALLES 49
+gemspec|autre commit|code 11|sources inchangées|0 gems installés|Using cached git data because of network errors: / Git error: command `git fetch --force --quiet --no-tags --unshallow -- https://github.com/3scale/json-schema 26487618a68443e94d623bb585cb464b07d36702:refs/26487618a68443e94d623bb585cb464b07d36702-sha` in directory /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/ruby/gemspec/t/gems/ruby/3.3.0/cache/bun
+CODE DE SORTIE 0
+2026-11-25T23:13:48Z

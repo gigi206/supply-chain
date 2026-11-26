@@ -1,0 +1,80 @@
+2026-11-25T22:45:10Z|empreinte début|011a49b9448fa2ca
+2026-11-25T22:45:10Z|1|début|essai_fermer.py |essai-fermer-5.log
+2026-11-25T22:45:10Z|1|fin|CODE DE SORTIE 0|
+2026-11-25T22:45:10Z|2|début|essai_lecteurs.py |essai-lecteurs-4.log
+2026-11-25T22:45:10Z|2|fin|CODE DE SORTIE 0|
+2026-11-25T22:45:10Z|3|début|essai_yaml.py |yaml-strict-2.log
+2026-11-25T22:45:34Z|3|fin|CODE DE SORTIE 1|BILAN|135 fichiers : 131 égaux, 0 KO, 4 refusés ; 22243 altérations : 12022 acceptées à l'identique, 1 acceptées à tort
+2026-11-25T22:45:34Z|4|début|lecteurs.py |lecteurs-12.log
+2026-11-25T22:45:35Z|4|fin|CODE DE SORTIE 0|BILAN|{"sans SBOM : Hermeto refuse, nous accepté": 7, "cas": 57, "éliminatoires sans motif": 0, "cas à écart motivé": 5, "cas KO": 0, "entrées à compléter": 122
+2026-11-25T22:45:35Z|5|début|inedits.py |inedits-4.log
+2026-11-25T22:45:39Z|5|fin|CODE DE SORTIE 0|BILAN|{"absents": 1, "en plus": 0}
+2026-11-25T22:45:39Z|6|début|partie_b.py |partie-b-4.log
+2026-11-25T22:45:49Z|6|fin|CODE DE SORTIE 0|BILAN|{"cas": 14, "absents": 5, "en plus": 1}
+2026-11-25T22:45:49Z|7|début|mutations_comparateur.py |mutations-comparateur-4.log
+2026-11-25T22:46:56Z|7|fin|CODE DE SORTIE 0|BILAN|16028 essais, 0 KO
+2026-11-25T22:46:56Z|8|début|mutations.py |mutations-7.log
+2026-11-25T22:47:28Z|8|fin|CODE DE SORTIE 0|BILAN|156 refus, 156 tenus, 0 sans essai
+2026-11-25T22:47:28Z|9|début|reel.py |reel-5.log
+2026-11-25T22:53:41Z|9|fin|CODE DE SORTIE 0|BILAN|{"cas": 12, "cas KO": 0, "fichiers sans composant": 0, "fichiers retrouvés": 25192, "fichiers absents": 0, "refus": 0, "IDENTIQUE": 3295, "ABSENT": 0, "EN
+2026-11-25T22:53:41Z|10|début|valider.py /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/cargo-fd/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/cargo-ripgrep/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/go-oras/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/go-yq/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/npm-cache/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/npm-setup-node/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pip-certbot/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pip-sigstore/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pnpm-defu/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/pnpm-ni/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/uv-docker/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/uv-sigstore/nous/bom.json /home/gigi/.cache/supply-chain-argo-l3/fermetures/reel/yarn-traefik/nous/bom.json|valider-3.log
+2026-11-25T22:53:44Z|10|fin|CODE DE SORTIE 0|BILAN|13 SBOM, 5178 composants, 0 non conformes, 13 relus en entier par Syft
+2026-11-25T22:53:44Z|11|début|hors_reseau.py |hors-reseau-8.log
+2026-11-25T22:58:15Z|11|fin|CODE DE SORTIE 0|BILAN|{"construits": 9, "altérés refusés": 9, "KO": 2}
+2026-11-25T22:58:15Z|12|début|sample_app.py |sample-app-5.log
+2026-11-25T22:58:38Z|12|fin|CODE DE SORTIE 0|BILAN|9 sur 9
+2026-11-25T22:58:38Z|13|début|complement.py |complement-4.log
+2026-11-25T22:58:47Z|13|fin|CODE DE SORTIE 0|
+2026-11-25T22:58:47Z|14|début|execs.py |execs-3.log
+2026-11-25T23:01:19Z|14|fin|CODE DE SORTIE 0|
+2026-11-25T23:01:19Z|15|début|strace lecteurs.py|execs-corpus-2.log
+2026-11-25T23:01:21Z|15|fin
+2026-11-25T23:01:21Z|16|début|partie_b_fermer.py |partie-b-fermer-1.log
+2026-11-25T23:03:30Z|16|fin|CODE DE SORTIE 0|BILAN|{"cas": 13, "fichiers": 1059, "refus": 2107}
+2026-11-25T23:03:30Z|17|début|hors_reseau_git.py |git-9.log
+2026-11-25T23:07:03Z|17|fin|CODE DE SORTIE 0|
+2026-11-25T23:07:03Z|18|début|hors_reseau_git.py determinisme|git-9-determinisme.log
+2026-11-25T23:07:30Z|18|fin|CODE DE SORTIE 0|
+2026-11-25T23:07:30Z|19|début|hors_reseau_git.py archive|git-9-archive.log
+2026-11-25T23:07:34Z|19|fin|CODE DE SORTIE 0|
+2026-11-25T23:07:34Z|20|début|hors_reseau_git.py raisons|git-9-raisons.log
+2026-11-25T23:07:46Z|20|fin|CODE DE SORTIE 0|
+2026-11-25T23:07:46Z|21|début|hors_reseau_git.py d2|git-9-d2.log
+2026-11-25T23:07:46Z|21|fin|CODE DE SORTIE 0|
+2026-11-25T23:07:46Z|22|début|hors_reseau_git.py sans_mandataire|git-9-sans-mandataire.log
+2026-11-25T23:07:50Z|22|fin|CODE DE SORTIE 0|
+2026-11-25T23:07:50Z|23|début|hors_reseau_ruby.py |ruby-2.log
+2026-11-25T23:13:48Z|23|fin|CODE DE SORTIE 0|
+2026-11-25T23:13:48Z|24|début|hors_reseau_cmake.py |cmake-3.log
+2026-11-25T23:33:12Z|24|fin|CODE DE SORTIE 0|
+2026-11-25T23:33:12Z|25|début|vendor_go.py |vendor-go-4.log
+2026-11-25T23:39:54Z|25|fin|CODE DE SORTIE 0|
+2026-11-25T23:39:54Z|26|début|vendor_go.py reference|vendor-go-4-reference.log
+2026-11-25T23:40:29Z|26|fin|CODE DE SORTIE 0|
+2026-11-25T23:40:29Z|27|début|hors_reseau_pip_git.py |pip-git-2.log
+2026-11-25T23:43:43Z|27|fin|CODE DE SORTIE 0|
+2026-11-25T23:43:43Z|28|début|conan_sonde.py |conan-2.log
+2026-11-25T23:43:57Z|28|fin|CODE DE SORTIE 0|
+2026-11-25T23:43:57Z|empreinte fin de la partie 1|011a49b9448fa2ca
+2026-11-25T23:43:57Z|29|début|conteneurs.py tirer|img-6-tirer.log
+2026-11-25T23:44:51Z|29|fin|CODE DE SORTIE 0|
+2026-11-25T23:44:51Z|30|début|conteneurs.py versions|img-6-versions.log
+2026-11-25T23:45:03Z|30|fin|CODE DE SORTIE 0|
+2026-11-25T23:45:03Z|31|début|hors_reseau_images.py php|img-6-php.log
+2026-11-25T23:48:54Z|31|fin|CODE DE SORTIE 0|
+2026-11-25T23:48:54Z|32|début|hors_reseau_images.py java|img-6-java.log
+2026-11-25T23:50:25Z|32|fin|CODE DE SORTIE 0|
+2026-11-25T23:50:25Z|33|début|hors_reseau_images.py uv|img-6-uv.log
+2026-11-25T23:51:51Z|33|fin|CODE DE SORTIE 0|
+2026-11-25T23:51:51Z|34|début|hors_reseau_images.py yarn|img-6-yarn.log
+2026-11-25T23:54:26Z|34|fin|CODE DE SORTIE 0|
+2026-11-25T23:54:26Z|35|début|hors_reseau_images.py pnpm|img-6-pnpm.log
+2026-11-25T23:56:11Z|35|fin|CODE DE SORTIE 0|
+2026-11-25T23:56:11Z|36|début|hors_reseau_images.py ruby|img-6-ruby.log
+2026-11-26T00:06:57Z|36|fin|CODE DE SORTIE 0|
+2026-11-26T00:06:57Z|37|début|hors_reseau_images.py meson|img-6-meson.log
+2026-11-26T00:08:50Z|37|fin|CODE DE SORTIE 0|
+2026-11-26T00:08:50Z|38|début|conteneurs.py retirer|img-6-retirer.log
+2026-11-26T00:08:52Z|38|fin|CODE DE SORTIE 0|
+2026-11-26T00:08:52Z|empreinte fin|011a49b9448fa2ca
+2026-11-26T00:08:52Z|TERMINÉ

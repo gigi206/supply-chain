@@ -1,0 +1,19 @@
+2026-11-25T22:58:47Z
+npm-setup-node|nous|code 0|{'python3': 1}|marque non|474 fichiers, 48851498 octets, 475 composants, 0 refusés
+npm-setup-node|Hermeto|code 0|{'hermeto': 1, 'git': 3}|marque non|
+pnpm-defu|nous|code 0|{'python3': 1}|marque non|500 fichiers, 578690377 octets, 501 composants, 0 refusés
+pnpm-defu|Hermeto|code 0|{'hermeto': 1, 'git': 3}|marque non|
+pip-sigstore|nous|code 0|{'python3': 1, 'git': 9, 'git-remote-https': 1}|marque non|207 fichiers, 168539550 octets, 218 composants, 0 refusés
+pip-sigstore|Hermeto|code 0|{'hermeto': 1, 'git': 4, 'cargo': 3}|marque non|
+uv-docker|nous|code 0|{'python3': 1, 'git': 18, 'git-remote-https': 2}|marque non|615 fichiers, 91503295 octets, 663 composants, 0 refusés
+uv-docker|Hermeto|code 0|{'hermeto': 1, 'git': 3}|marque non|
+cargo-fd|nous|code 0|{'python3': 1}|marque non|88 fichiers, 21261116 octets, 89 composants, 0 refusés
+cargo-fd|Hermeto|code 0|{'hermeto': 1, 'git': 3, 'cargo': 1}|marque non|
+go-oras|nous|code 0|{'python3': 1}|marque non|74 fichiers, 58271868 octets, 36 composants, 0 refusés
+go-oras|Hermeto|code 0|{'hermeto': 1, 'git': 15, 'sh': 1, 'git-upload-pack': 1, 'go': 12}|marque non|
+hostile-cargo|nous|code 0|{'python3': 1}|marque non|1 fichiers, 10563 octets, 2 composants, 0 refusés
+hostile-cargo|Hermeto|code 0|{'hermeto': 1, 'git': 3, 'cargo': 1}|marque non|
+hostile-cargo-direct|témoin cargo vendor|code 0|{'cargo': 1}|marque non
+hostile-cargo-direct|témoin cargo build|code 101|{'cargo': 1, 'mal.sh': 1}|marque OUI
+CODE DE SORTIE 0
+2026-11-25T23:01:19Z

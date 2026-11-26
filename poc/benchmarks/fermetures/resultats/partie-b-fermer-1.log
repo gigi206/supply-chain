@@ -1,0 +1,18 @@
+2026-11-25T23:01:21Z
+2026-11-25T23:01:21Z
+php-composer|composer|35 fichiers, 4382720 octets|{'git': 35}|preuves {'commit+objets recalculés': 35}|35 composants|1 refus {'aucune empreinte': 1}|[('pkg:composer/phpstan/phpstan@1.12.33?download_url=https://api.github.c', 'aucune empreinte dans le verrou')]
+php-symfony-demo|composer|154 fichiers, 83916800 octets|{'git': 154}|preuves {'commit+objets recalculés': 154}|154 composants|1 refus {'aucune empreinte': 1}|[('pkg:composer/phpstan/phpstan@2.3.1?download_url=https://api.github.com', 'aucune empreinte dans le verrou')]
+php-bagisto|composer|236 fichiers, 308469760 octets|{'git': 236}|preuves {'commit+objets recalculés': 236}|236 composants|0 refus {}|[]
+cpp-rippled|conan|0 fichiers, 0 octets|{}|preuves {}|0 composants|36 refus {'md5': 36}|[('pkg:conan/zlib@1.3.2', 'révision de recette (md5) seulement'), ('pkg:conan/xxhash@0.8.3', 'révision de recette (md5) seulement')]
+cpp-openvino|conan|0 fichiers, 0 octets|{}|preuves {}|0 composants|26 refus {'md5': 26}|[('pkg:conan/xbyak@6.73', 'révision de recette (md5) seulement'), ('pkg:conan/snappy@1.1.10', 'révision de recette (md5) seulement')]
+cpp-memgraph|conan|0 fichiers, 0 octets|{}|preuves {}|0 composants|82 refus {'md5': 82}|[('pkg:conan/zstd@1.5.7', 'révision de recette (md5) seulement'), ('pkg:conan/zlib@1.3.1', 'révision de recette (md5) seulement')]
+c-glib|meson|3 fichiers, 3563595 octets|{'meson': 3}|preuves {'sha256': 3}|3 composants|8 refus {'sans commit': 2, 'hors de la liste': 6}|[('pkg:generic/gi-docgen@2026.1?vcs_url=git%2Bhttps://gitlab.gnome.org/GN', 'dépendance git sans commit'), ('pkg:generic/gtk-doc@1.33.2?vcs_url=git%2Bhttps://gitlab.gnome.org/GNOM', 'dépendance git sans commit')]
+cpp-sfml|cmake|2 fichiers, 5956776 octets|{'cmake': 2}|preuves {'sha256': 2}|2 composants|7 refus {'valeur calculée': 1, 'sans commit': 6}|[('pkg:generic/%24%7BMESA3D_URL%7D?download_url=%24%7BMESA3D_URL%7D', 'valeur calculée par CMake, non évaluée'), ('pkg:generic/ogg@v1.3.6?vcs_url=git%2Bhttps://github.com/xiph/ogg.git', 'dépendance git sans commit')]
+py-poetry|poetry|286 fichiers, 112649744 octets|{'pip': 77, 'cargo': 209}|preuves {'sha256': 286}|306 composants|0 refus {}|[]
+py-pipenv|pipfile|184 fichiers, 57473503 octets|{'pip': 85, 'cargo': 99}|preuves {'sha256': 184}|193 composants|0 refus {}|[]
+java-gradle|gradle|0 fichiers, 0 octets|{}|preuves {}|0 composants|116 refus {'ne dit pas le dépôt': 109, 'signature PGP ou empreinte faible seulement': 7}|[('pkg:maven/antlr/antlr@2.7.7', "Gradle : le verrou ne dit pas le dépôt, et le réglage relu n'en donne aucun"), ('pkg:maven/aopalliance/aopalliance@1.0', "Gradle : le verrou ne dit pas le dépôt, et le réglage relu n'en donne aucun")]
+java-signal|gradle|0 fichiers, 0 octets|{}|preuves {}|0 composants|1830 refus {'ne dit pas le dépôt': 1830}|[('pkg:maven/androidx.activity/activity@1.0.0', "Gradle : le verrou ne dit pas le dépôt, et le réglage relu n'en donne aucun"), ('pkg:maven/androidx.activity/activity@1.13.0', "Gradle : le verrou ne dit pas le dépôt, et le réglage relu n'en donne aucun")]
+dotnet-bitwarden|nuget|159 fichiers, 174257863 octets|{'nuget': 159}|preuves {'sha512+sans signature de dépôt': 159}|182 composants|0 refus {}|[]
+BILAN|{"cas": 13, "fichiers": 1059, "refus": 2107}
+CODE DE SORTIE 0
+2026-11-25T23:03:30Z

@@ -537,3 +537,37 @@ Les neuf corrections consignées plus haut entrent dans `fermer.py` et `verrous/
 | **E1** Commandes lancées : toujours `python3`, plus `git` (et `git-remote-https`) pour les dépendances git ; rien d'autre | haute |
 
 **Ce qui ne sera pas fait** : téléchargement des recettes conan ; références git déduites d'un fichier autre que ceux nommés au point 2 ; zip PHP fait par l'outil (le zip reste fait à la construction depuis le tar, comme mesuré) ; contrôle de la signature `.signature.p7s` de NuGet (non couverte par `contentHash`).
+
+## Corrections de l'outil, résultats du repassage unique (25/11/2026, 22:45 UTC, au 26/11/2026, 00:08 UTC)
+
+Code gelé `011a49b9` (commit `034dab21`), empreinte relevée au début, à la fin de la partie sans conteneur et à la fin : identique ([suivi](resultats/repassage-1.log), 38 étapes). Avant le gel, en mise au point : 22 essais neufs (49 en tout) et mutations à 156 refus sur 156 (deux essais ajoutés pour deux survivants). Les six images ont été retirées par leurs digests, puis retirées de nouveau ; il ne reste ni image ni conteneur.
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| R1 | **Tenue** : corpus identique au jalon (même bilan, 0 éliminatoire sans motif) ; vrais projets 3295 identiques, 0 absente, 0 désaccord, 25 192 fichiers de Hermeto retrouvés, 0 absent ; `sample-app` `99ddc97c`, 9 sur 9 ; schéma 13 SBOM, 0 non conforme ; hors réseau 9 sur 10 (pnpm-ni, comme avant) ; complément identique | [lecteurs-12](resultats/lecteurs-12.log), [reel-5](resultats/reel-5.log), [sample-app-5](resultats/sample-app-5.log), [valider-3](resultats/valider-3.log), [hors-reseau-8](resultats/hors-reseau-8.log), [complement-4](resultats/complement-4.log) |
+| R2 | **Tenue** : 0 fichier sans composant | reel-5 |
+| G1 | **Tenue** : 11 `.git.tar` sur 11 (9 dépôts, `ratatui` compris) ont le même sha256 sur deux fermetures | [git-9-determinisme](resultats/git-9-determinisme.log) |
+| G2 | **Tenue** : 9 dépôts déballés sur 9 passent `fsck --full --strict` ; un « commit sans référence » signalé (voir G3) | idem |
+| G3 | **Non tenue** : 6 cas sur 7 construits depuis le dépôt livré (cargo 4 sur 4, `chalk`, `fecha` avec `_PACOTE_NO_PREPARE_`) ; les altérations des 6 sont refusées par git (12 sur 12). **`is-positive` échoue** : deux commits du même dépôt, `deballer` ne donne de nom qu'à celui de `HEAD`, et npm ne trouve pas l'autre par `ls-remote`. Vérifié hors chiffres, après le repassage : avec une référence par commit livré, il s'installe (correction 10) | [git-9](resultats/git-9.log) |
+| G4 | **Tenue** : objet faussé, objet manquant, arbre ou blob absent, commit inattendu, échec de git : refusés au prefetch (essais sans réseau) | [essai-fermer-5](resultats/essai-fermer-5.log) |
+| G5 | **Tenue** : `json-schema` (bundler) et `itsdangerous` (pip) installés depuis le dépôt livré ; autre commit refusé (2 sur 2) | [ruby-2](resultats/ruby-2.log), [pip-git-2](resultats/pip-git-2.log) |
+| V1 | **Tenue** : l'outil refuse `go-containerregistry` (les 4 fichiers en trop) et `tektoncd/chains` (les 5 absents), les écarts exacts de `go mod vendor` ; chacune des 28 altérations ajoute un écart et un module refusé ; `go build -mod=vendor` en laisse passer plusieurs sans rien dire, dont certaines changent le binaire | [vendor-go-4](resultats/vendor-go-4.log), [référence](resultats/vendor-go-4-reference.log) |
+| S1 | **Tenue** : `postsrsd` lu ; trois archives vérifiées par SHA3-256, `hiredis` livré en dépôt ; seul `sqlite.org` est refusé (hors de la liste d'hôtes) | [cmake-3](resultats/cmake-3.log) |
+| H1 | **Tenue** : `zlib.net` refusé sans réglage, accepté avec le réglage relu ; le même réglage posé dans les sources est refusé (3 sur 3) ; voies de construction comme `cmake-1` | idem |
+| B1 | **Tenue** : tars de l'outil identiques à l'octet à un `git archive` indépendant (35 sur 35, 26 sur 26) ; installés hors réseau (915 et 831 fichiers identiques) ; zip changé toujours installé sans refus | [img-6-php](resultats/img-6-php.log) |
+| B2 | **Non tenue** : poetry et Pipfile fermés sans refus (avec 209 et 99 crates prises dans les archives source) ; ninja, spz (réglage) et Hexi fermés ; mais `glib` a 8 refus (6 hôtes hors de la liste, 2 dépendances git sans commit) et `SFML` 7 (6 dépendances git par étiquette, 1 adresse calculée par CMake) | [partie-b-fermer-1](resultats/partie-b-fermer-1.log) |
+| B3 | **Tenue** : NuGet, 159 paquets sur 159 vérifiés par la forme sans signature, 0 refus | idem |
+| B4 | **En partie** : tout est refusé (Gradle 116 et 1830, conan 36, 26 et 82), mais le SBOM de la fermeture ne garde que ce qui est fermé : rien de ces verrous n'y est | idem |
+| W1 | **En partie** : avec la cible `cp313`, x86_64, `sigstore` passe de 2,8 Go à **521 Mo** (et non moins de 300 : toutes les archives source sont gardées, avec leurs crates), `uv-docker` de 638 à 122 Mo ; constructions hors réseau comme avant, roue changée refusée (2 sur 2) | [img-6-uv](resultats/img-6-uv.log) |
+| P1 | **Tenue** : un échec de transport puis un succès donnent la fermeture ; `not our ref` n'est essayé qu'une fois | essai-fermer-5 |
+| J1 | **Tenue** : 372 `.pom` dérivés, refusés sans complément ; le relevé de l'outil est égal au complément archivé (372 sur 372) ; 0 refus avec lui ; `checksums.sha256` de l'outil égal à celui du banc (1008 lignes) ; jar et `.pom` changés refusés avec les sommes de confiance. `maven-lockfile` : 400 `.pom` dérivés, 1068 lignes, construction toujours en échec (extension hors de son verrou) | [img-6-java](resultats/img-6-java.log) |
+| M1 | **Tenue** : 156 refus sur 156 tenus | [mutations-7](resultats/mutations-7.log) |
+| E1 | **Tenue** : `python3`, plus `git` et `git-remote-https` ; corpus sous strace : `python3` seul, 0 connexion | [execs-3](resultats/execs-3.log), [execs-corpus-2](resultats/execs-corpus-2.log) |
+
+Inchangés face au passage précédent : yarn 1, pnpm 11.20.0 (seulement avec `trustLockfile=true`, paquet optionnel changé omis en silence), Ruby 4, meson (les archives vont maintenant dans `deps/meson/`, réglage relu pour trois hôtes), partie B en lecture, verrous inédits, comparateur ([img-6-yarn](resultats/img-6-yarn.log), [img-6-pnpm](resultats/img-6-pnpm.log), [img-6-ruby](resultats/img-6-ruby.log), [img-6-meson](resultats/img-6-meson.log), [partie-b-4](resultats/partie-b-4.log), [inedits-4](resultats/inedits-4.log), [mutations-comparateur-4](resultats/mutations-comparateur-4.log)).
+
+**Nouveau constat, hors des corrections** : le lecteur YAML strict (inchangé depuis le jalon) accepte une ligne `--- :` que PyYAML refuse ([yaml-strict-2](resultats/yaml-strict-2.log), 1 sur 22 243 altérations ; le premier passage en tirait 12 769 et ne l'avait pas vue).
+
+**Corrections suivantes** (non faites : elles remettraient les chiffres à zéro) : 10. `deballer` pose une référence par commit livré (vérifiée hors chiffres sur `is-positive`) ; 11. le lecteur YAML refuse `--- :`. **Décisions à prendre** : faut-il garder dans le SBOM d'une fermeture les entrées refusées (marquées « à compléter ») ; quels hôtes ajouter au réglage relu (`sqlite.org`, ceux de `glib`) ; Gradle a besoin d'une liste de dépôts relue ; les recettes conan ne sont toujours pas téléchargées.
+
+**Réserves** : un banc garde encore ses propres dépôts (`raisons` de `hors_reseau_git.py`, et le contrôle B1, qui le fait exprès) ; la taille d'une dépendance git grandit (dépôt non compressé : +0,4 Mo sur `pip-sigstore`) ; tout reste local, rien dans un pod ni dans Tekton ; faisable n'est pas adopté.

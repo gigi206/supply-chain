@@ -1,0 +1,9 @@
+2026-11-25T23:40:29Z
+2026-11-25T23:40:29Z
+fermeture|['pip/flit_core-3.12.0-py3-none-any.whl', 'git/pallets-itsdangerous-096c8d42545d3b68ea21a4f890fb2b2d8979c0bd.git.tar']|refus []
+saine|code 0|3/site-packages/itsdangerous/__init__.py
+autre commit|code 1|error: subprocess-exited-with-error / fatal: git upload-pack: not our ref 096c8d42545d3b68ea21a4f890fb2b2d8979c0bd / fatal: remote error: upload-pack: not our ref 096c8d42545d3b68ea21a4f890fb2b2d8979c0bd
+objet faussé|code 1|error: subprocess-exited-with-error / fatal: cannot exec '-c': Argument list too long / fatal: promisor-remote: unable to fork off fetch subprocess
+avec --require-hashes|code 1|ERROR: Can't verify hashes for these requirements because we don't have a way to hash version control repositories:
+CODE DE SORTIE 0
+2026-11-25T23:43:43Z
