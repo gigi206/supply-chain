@@ -1,0 +1,17 @@
+ 183 .module dans le verrou
+ 183 construite : autre (404, 404, 404, 404, 404, 404, 303)
+ 108 refus -metadata-
+  75 refus sans version
+ 180 sha256 du .module = verrou
+   3 sha256 du .module ≠ verrou
+   3 url avec / ou ..
+ 183 url différente du nom
+ 183 url du .module : 200
+ 180 url relative sans /
+--- téléchargement complet, 3 par famille :
+-metadata- | androidx.annotation/annotation@1.10.0 annotation-metadata-1.10.0.jar -> annotation-1.10.0.jar | 200 | sha256 = verrou
+-metadata- | androidx.annotation/annotation@1.7.0 annotation-metadata-1.7.0.jar -> annotation-1.7.0.jar | 200 | sha256 = verrou
+-metadata- | androidx.annotation/annotation@1.7.1 annotation-metadata-1.7.1.jar -> annotation-1.7.1.jar | 200 | sha256 = verrou
+sans version | androidx.benchmark/benchmark-traceprocessor-android@1.4.1 benchmark-traceprocessor.aar -> benchmark-traceprocessor-android-1.4.1.aar | 200 | sha256 = verrou
+sans version | androidx.compose.animation/animation-android@1.12.1 animation.aar -> animation-android-1.12.1.aar | 200 | sha256 = verrou
+sans version | androidx.compose.animation/animation-core-android@1.12.1 animation-core.aar -> animation-core-android-1.12.1.aar | 200 | sha256 = verrou
