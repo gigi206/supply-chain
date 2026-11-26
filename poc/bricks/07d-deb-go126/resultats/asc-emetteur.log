@@ -1,0 +1,11 @@
+# émetteur de la signature de go1.26.11.linux-amd64.tar.gz, 2026-11-26T15:35:28Z, a7ff6777
+téléchargement : HTTP 200 https://dl.google.com/go/go1.26.11.linux-amd64.tar.gz.asc ; 833 octets ; sha256 4ac6cc78a90556fe0cbf35c6298b1e496382c63c28188a6e29e7b721b5ab5137
+armure : -----BEGIN PGP SIGNATURE-----
+## paquets OpenPGP (sans clé)
+  gpg: keybox '~/.cache/supply-chain-poc/07d/asc/gnupg/pubring.kbx' created
+  :signature packet: algo 1, keyid FD533C07C264648F
+  	version 4, created 1793897420, md5len 0, sigclass 0x00
+  	digest algo 8, begin of digest 5a a2
+  	hashed subpkt 33 len 21 (issuer fpr v4 0E225917414670F4442C250DFD533C07C264648F)
+  	hashed subpkt 2 len 4 (sig created 2026-11-05)
+  	subpkt 16 len 8 (issuer key ID FD533C07C264648F)
