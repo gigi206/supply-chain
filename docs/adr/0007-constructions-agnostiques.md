@@ -264,3 +264,9 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - Le banc passe à 115 OK. Le bloc 05 de `rejeu.sh` est écrit, et pas encore rejoué.
 
 **Additif du 24/11/2026, écrit à 2026-11-24T18:12:17Z UTC** : la brique 05 est close, seuil atteint avec réserves (décision du propriétaire « Avec ses réserves »). La voie rpm (mock en `--isolation=simple` dans Kata, amorce figée par digest, verrou de 222 rpm, fermeture servie par Zot) est reconstruite au bit près sur une plateforme recréée de zéro (M5b). Les réserves sont listées dans le [README de la 05](../../poc/bricks/05-rpm-mock/README.md) ; celles qui touchent cette ADR sont l'amorce figée, la barrière réseau unique et `TZ` laissé à l'hôte.
+
+**Additif du 26/11/2026, écrit à 2026-11-26T20:05:55Z : variante Go amont de l'image sbuild (brique 07d, étape 5)** ([détail](../../poc/bricks/07d-deb-go126/resultats/pipeline-go-predictions.md)).
+- **Mesuré** : la pipeline de la plateforme publie `sbuild-debian13@627a3614…`, digest égal à celui prédit par un pod d'essai indépendant (étape 4). La racine et le chroot de mmdebstrap sont identiques à ceux de la 06 ; Go amont est ajouté au chroot par `tar -r` à options fixées (propriétaires 0/0, tri, `--mtime=@0`).
+- **Conséquence pour cet ADR** : aucune décision ne change. Ajouter un outillage hors paquet (une archive amont tirée par digest et déclarée à Chains) garde la reproductibilité au bit près de la voie deb.
+- **Portée** : un seul passage par la pipeline, comparé à une prédiction ; l'image n'a pas encore servi à construire un deb (étape 6).
+

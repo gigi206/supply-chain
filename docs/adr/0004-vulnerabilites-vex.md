@@ -159,3 +159,8 @@ Aucune note de l'ADR 0000 ne change.
 dérogation lintian justifiée). lintian sur le deb du banc : `E: statically-linked-binary` (règle lue). Le scan lit
 `stdlib` dans le binaire (relevé S6a de la 06) : retirer le champ ne l'aveugle pas (lu). Carte de mise en œuvre écrite à
 sec ; rien de publié, l'exposition du deb en service ne change pas.
+
+**Additif (brique 07d, note de 2026-11-26T20:05:55Z).** Étape 5 faite : image de builder avec Go amont go1.26.11 publiée par la
+pipeline de la plateforme (`builds/builders/sbuild-debian13@627a3614…`, provenance signée par Chains, archive Go dans
+`resolvedDependencies`). Le deb en service n'est pas reconstruit (étape 6) : son exposition à `GO-2026-6859` ne change pas.
+Aucune note de l'ADR 0000 ne change.
