@@ -1,0 +1,21 @@
+2026-11-26T21:16:04Z
+f-1 de Hermeto : 7 fichiers
+  .build-config.json f34e867c9aef391c129ab3292c4d24b1f6aa10a1998779fae6138437dce21f78
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/list f55b521b30ea11337b6ab56ce600adbc48f922a35e965b29552968b1b8dfa053
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info bf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.lock e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.ziphash dc3399fcb9d6e23d93eb731ae6213a640b51a0e671c7bbb212f37674cf013391
+pod d'essai : 4 fichiers
+ bom.json 1e31d95407bda56e2cd44e86328b5f66555beb097e45bfd98d19314f6537c835
+ deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+ deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+ fermeture.json 9a851a54e9de2b25dadffe09988b55c62ab955c3828320c1a88999f45af08611
+égaux (même chemin, même sha256) :
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+  deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+dans f-1 seulement : .build-config.json deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/list deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.lock deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.ziphash
+dans le pod seulement : bom.json fermeture.json
+CODE DE SORTIE 0
+2026-11-26T21:16:04Z

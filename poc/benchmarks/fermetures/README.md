@@ -1324,7 +1324,7 @@ Accord du propriétaire : « J'autorise », sur la question qui nommait les troi
 | **PD2** | **Tenue.** Pod placé sur `sc-build` (Scheduled à 21:13:08). PVC Bound, 1Gi, volume `local-path` attaché à `sc-build`. Les deux conteneurs ont l'imageID `68e0ae70…`, image déjà présente sur le nœud | pod-essai-1, pod-verif-1 |
 | **PD3** | **Tenue.** `placer` : code 0, `script-0` `7d13a8f40fc28469…`, `bilan.py` `d8c9b86fe8dfe3a9…` | pod-essai-1 |
 | **PD4** | **Tenue.** `step-fermer` : code 0, raison Completed ; pod Succeeded. Clone TLS depuis Forgejo et modules de `proxy.golang.org` passés. Les lignes sont celles de la répétition, y compris « fermeture : 2 fichiers, 160 Kio » (taille non prédite) | pod-essai-1 |
-| **PD5** | **Tenue.** 4 fichiers, **`bom.json : présent`**, arbre `bd1ff52e15ab54a2`. Les quatre sha256 entiers sont ceux de `tache-passage-forgejo-1` ; le `.mod` et le `.zip` sont ceux de `f-1` | pod-essai-1 |
+| **PD5** | **Tenue.** 4 fichiers, **`bom.json : présent`**, arbre `bd1ff52e15ab54a2`. Les quatre sha256 entiers sont ceux de `tache-passage-forgejo-1`. Le `.mod` et le `.zip` sont ceux de `f-1`, comparés en entier sur le poste (erratum ci-dessous) | pod-essai-1, [pod-f1-1](resultats/pod-f1-1.log) |
 | **PD6** | **Tenue.** `{"CHAINS-GIT_COMMIT": "6391fd437f26696847041be3226bbbf633f55a2f", "CHAINS-GIT_URL": "https://sc-stockage.poc.test:3000/workspace/sample-app.git"}` | pod-essai-1 |
 | **PD7** | **Tenue.** `memory.max` 536870912, `memory.peak` 66981888 (64 Mio environ, un huitième de la limite). Pas d'OOMKilled | pod-essai-1 |
 | **PD8** | **Tenue.** 50 flux, tous FORWARDED, 0 DROPPED. Ils vont vers les trois destinations prévues, et seulement elles : 18 et 14 vers `10.42.2.238:53` et `10.42.0.109:53`, les deux pods `rke2-coredns` (`k8s-app=kube-dns`) ; 11 vers `142.251.142.17:443`, une adresse publique ; 7 vers `192.168.161.13:3000`, Forgejo | pod-essai-1, pod-verif-1 |
@@ -1332,13 +1332,20 @@ Accord du propriétaire : « J'autorise », sur la question qui nommait les troi
 | **PD10** | **Tenue.** Pod supprimé à 21:13:12 (NotFound ensuite). La ConfigMap reste (`immutable=true`, 8 fichiers), le PVC aussi (Bound). Face à `pod-releve-2`, seules changent trois lignes : la ConfigMap `fermer-*`, le PVC et le nombre de PVC, de 25 à 26 | pod-verif-1, pod-releve-3 |
 
 **Constat.** L'étape `fermer` de la tâche à sec tourne dans le cluster avec son script inchangé, sous `prefetch-sortie` et les règles d'admission en service, et tout s'y passe comme au banc :
-- **la fermeture** de sample-app au commit en service est égale, octet pour octet, à celle du banc ; sa part Go est celle de Hermeto ;
+- **la fermeture** de sample-app au commit en service est égale, octet pour octet, à celle du banc. Face à celle de Hermeto (`f-1`), le `.mod` et le `.zip` de chi sont égaux ; Hermeto livre en plus `list`, `.info`, `.lock` et `.ziphash`, et `.build-config.json` ;
 - **`bom.json` y est**, comme promis par la décision « Plus tard » ;
 - **le réseau** ne va que vers le DNS du cluster, Forgejo et une adresse publique en 443 ;
-- **la mémoire** reste à un huitième de la limite que Tekton donnerait.
+- **la mémoire** reste à un huitième de la limite que Tekton donnerait. Ce pic de 64 Mio est mesuré sur sample-app seul, soit deux fichiers Go ; un projet plus gros n'est pas mesuré.
 
 Faisable n'est pas adopté : c'est un pod nu, sans Tekton, sans Chains, sans signature ni porte.
 
 **Gardé dans le cluster** pour le second pod : `configmap/fermer-49f060449a` et `pvc/essai-prefetch-gomod-sortie` (la fermeture y est). Rien n'est écrit dans Zot. `pod.sh nettoyer` les supprime par leur nom, sur accord.
+
+**Gardé sur le poste** : `~/.cache/supply-chain-argo-l3/tache/pod`. Il contient les rendus, `service-pod.json` et `pod-fin.json` ; `pod.sh nettoyer` y lit le nom de la ConfigMap. Le miroir `~/.cache/supply-chain-argo-l3/tache/forgejo` est gardé aussi, pour `passage_forgejo` et `repetition_pod`.
+
+**Erratum (21:16:32).** Deux phrases de la première version de ces résultats (`6f9be4e2`) allaient au-delà des journaux.
+- La clause de PD5 sur `f-1` ne s'appuyait que sur une lecture du brouillon, à 16 caractères. Elle est maintenant journalisée en entier dans [pod-f1-1](resultats/pod-f1-1.log), 21:16:04 UTC. `f-1` compte 7 fichiers, dont 6 sous `deps/`. Le `.mod` et le `.zip` sont égaux à ceux du pod, sha256 entiers ; le verdict reste « Tenue ».
+- Le constat disait « sa part Go est celle de Hermeto ». C'est faux pour les fichiers d'à côté : la phrase est corrigée plus haut.
+- Deux lignes sont ajoutées : la portée du pic mémoire, et ce qui reste sur le poste.
 
 **Suite** : le second pod, `publier-fermeture` (variante à deux lignes qui garde `bom.json`), qui lira ce PVC et écrira dans Zot. Il demande un relevé de ce qu'il touche (compte `poc-fermetures`, secret `zot-fermetures`, politique de sortie de ses pods), ses prédictions, puis un accord à part, puisque l'écriture est définitive.
