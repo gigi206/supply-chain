@@ -37,4 +37,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 17:01:20 (26/11) | 17:04:12Z | étape 4 : signer (accord), arrêt S2, correction, répétition 2, signer 2 |
 | 17:06:45 (26/11) | 17:07:02Z | étape 4 : bundles dans Zot (accord « Pousse ») |
 | 17:07:02 (26/11) | 17:09:51Z | étape 4 : liste revue écrite (avis du conseiller), docs/03, README (début = fin de la tranche précédente ; 17:07:20 écrit d abord à la main, corrigé) |
-| 17:09:51 (26/11) | 17:43:50Z | étape 4 : décision « Garde les deux » consignée |
+| 17:43:50 (26/11) | 17:43:50Z | étape 4 : décision « Garde les deux » consignée (attente du propriétaire de 17:09:51 à la reprise non comptée ; heure de reprise non relevée) |
