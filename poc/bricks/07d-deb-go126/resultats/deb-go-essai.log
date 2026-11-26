@@ -1,0 +1,23 @@
+# deb-go.sh essai, 2026-11-26T20:34:32Z, 2c354551, journal deb-go-essai.log
+accord du propriétaire, recopié : « J'autorise »
+pod essai-07d-deb créé à 20:34:32
+runtime et nœud : kata sc-build
+racine de sbuild de l'image : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+OK   copie de entrees.tar : 177367040 octets en 3 morceau(x), sha256 conforme
+OK   copie de construire.sh : 5615 octets en 1 morceau(x), sha256 conforme
+construction lancée à 20:37:56
+fin à 20:56:53, code 0
+journal de la construction : deb-go-essai-construire.log
+  témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+  témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+  témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+  témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+  fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+  paquet source sample-app 1.0.0-3 (SOURCE_DATE_EPOCH 1795709179) : sample-app_1.0.0.orig.tar.gz 4028442bc092cfcd194eec8f4391cbe33741bd53cc72dff06c0e88291d53311b ; sample-app_1.0.0-3.dsc 793d29fdf0c1a7e2db52949c1010cd178d66ee917abd14daf645d92
+  sbuild : rc 0 en 1035 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+  deb produit : sample-app_1.0.0-3_amd64.deb 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048 (2047832 octets)
+  couche sha256:69a4e2474752c5141196d63b6780eb3d5a2eb111a9923c585654a861bb06bdd2 (2058240 octets) ; configuration sha256:44ffef97e96767c337ab18e54d44ffd6b92c81afcda1fbc3f07ad65fac5033b2 ; manifeste sha256:734e2abd6ea8db3c937776b58d139a56307b9
+  image.tar : 2068480 octets
+rapatrié de /w : sbuild.out sortie/sample-app_1.0.0-3_amd64.deb sortie/sample-app_1.0.0-3_amd64.buildinfo sortie/sample-app_1.0.0-3_amd64.changes sortie/sample-app_1.0.0-3_amd64.build sortie/sample-app_1.0.0-3_amd64-2026-11-26T20:39:43Z.build src/sample-app_1.0.0-3.debian.tar.xz src/sample-app_1.0.0-3.dsc src/sample-app_1.0.0.orig.tar.gz
+OK   image.tar rapatrié : 60a814debaca425b190274b01b7e7c6b514877d8b56eaf22f5d9d01655f30622
+pod essai-07d-deb supprimé

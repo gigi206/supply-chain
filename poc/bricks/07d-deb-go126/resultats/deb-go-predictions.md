@@ -65,3 +65,20 @@ P1 à P5 tenues (`deb-go-prealables.log`, 0 KO). Entrées d'essai : 177 367 040 
 ## Additif du 2026-11-26T20:29:16Z : admission
 
 D1 tenue (`deb-go-admission.log`) : pod rendu `649463ca…` accepté en dry-run serveur, absent avant et après.
+
+## Additif du 2026-11-26T20:57:50Z : essai et analyse
+
+Accord du propriétaire « J'autorise ». Essai (`deb-go-essai.log`, `deb-go-essai-construire.log`) : pod créé à 20:34:32Z, `kata`
+sur `sc-build`, construction de 20:37:56Z à 20:56:53Z, code 0, pod supprimé ; `sbuild.out`, `/w/sortie` et le paquet source
+rapatriés dans le cache. Analyse (`deb-go-analyse.log`) : **A1 à A7 tenues, 0 écart**.
+- deb `sample-app_1.0.0-3_amd64.deb` : **`7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048`** (2 047 832 octets) ;
+- binaire égal à celui du banc (`ce1a6502…`), `go1.26.11`, ni `Static-Built-Using` ni `Built-Using` ; dérogation lintian et
+  `copyright` installés, égaux à la variante ; `.buildinfo` sans Go, 158 `Installed-Build-Depends` égaux au verrou ;
+- paquet source : `.dsc` `793d29fd…`, archive amont `4028442b…` ;
+- **digest attendu de l'artefact** (manifeste de l'essai) : `sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97`
+  (couche `69a4e247…`, configuration `44ffef97…`).
+
+**Relevé non prédit** : sbuild a duré 1 035 s, contre 284 à 294 s pour les quatre builds du banc (même nœud, même taille de racine).
+Phases lues dans le `.build` : mise en place du chroot et copie des 158 paquets de 20:40:22Z à 20:48:53Z, installation des
+dépendances jusqu'à 20:52:09Z, build proprement dit 70 s (`Build-Time`). Aucun autre pod démarré sur `sc-build` après 20:30Z
+(lecture du cluster). Cause non lue ; à surveiller au PipelineRun (délai de Tekton non approché).

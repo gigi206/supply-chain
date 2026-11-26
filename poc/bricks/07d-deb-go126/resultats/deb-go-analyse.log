@@ -1,0 +1,26 @@
+# deb-go.sh analyse, 2026-11-26T20:57:02Z, 2c354551, journal deb-go-analyse.log
+journal lu : deb-go-essai-construire.log
+OK   A1 runtime et nœud du pod : kata sc-build
+OK   A1 racine de sbuild de l'image 627a3614 : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+OK   A2 témoins réseau en échec (DNS et 3 TCP) : 4
+OK   A2 fermeture revérifiée contre le verrou : 158
+OK   A3 paquet source : paquet source sample-app 1.0.0-3 (SOURCE_DATE_EPOCH 1795709179)
+paquet source sample-app 1.0.0-3 (SOURCE_DATE_EPOCH 1795709179) : sample-app_1.0.0.orig.tar.gz 4028442bc092cfcd194eec8f4391cbe33741bd53cc72dff06c0e88291d53311b ; sample-app_1.0.0-3.dsc 793d29fdf0c1a7e2db52949c1010cd178d66ee917abd14daf645d9251d012bee ; sample-app_1.0.0-3.debian.tar.xz a1bcd92fc51741f6c58d9191ff0f92f972928e4957ab1aa797c66b8c62988124 ; 
+OK   A3 sbuild : code, lignes apt en http(s) : 0 0
+OK   A4 manifeste de image.tar égal au journal : sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+OK   A4 couche : un seul fichier : sample-app_1.0.0-3_amd64.deb
+deb : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048 (2047832 octets)
+OK   A4 deb égal au journal : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+OK   A4 deb différent du deb en service et du deb du banc : oui
+OK   A5 binaire égal à celui du deb go-1 du banc : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+OK   A5 binaire compilé par go1.26.11 : go1.26.11
+OK   A5 champs Static-Built-Using et Built-Using : 0
+OK   A5 version du paquet : 1.0.0-3
+OK   A6 contenu du deb (fichiers) : ./usr/bin/sample-app ./usr/share/doc/sample-app/changelog.Debian.gz ./usr/share/doc/sample-app/copyright ./usr/share/lintian/overrides/sample-app
+OK   A6 dérogation lintian installée, égale à la variante : égal
+OK   A6 copyright installé, égal à la variante : égal
+OK   A7 .buildinfo : lignes qui nomment golang ou /usr/local/go : 0
+OK   A7 .buildinfo : champ Build-Tainted-By : 0
+OK   A7 Installed-Build-Depends : nombre, différences avec le verrou : 158 0
+digest attendu de l'artefact (manifeste de l'essai) : sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+écarts : 0

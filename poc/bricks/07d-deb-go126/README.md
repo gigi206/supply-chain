@@ -478,3 +478,11 @@ variante = correctif appliqué à HEAD (verrou 158, moins les 4 paquets Go), pac
 d'essai) tenu, D1. Rien n'est créé ni écrit dans Zot. [Prédictions et résultats](resultats/deb-go-predictions.md) ; suite : pod
 d'essai Kata sur `627a3614` (accord nommé), puis `analyse` (A1 à A7, dont le binaire égal à celui du banc et la dérogation lintian
 installée).
+
+## Additif (note de 2026-11-26T20:57:50Z) : pod d'essai du deb tenu
+
+Accord « J'autorise ». Le pod Kata sur `627a3614` construit le deb 1.0.0-3 hors réseau : **`7d39e428…`**, binaire identique à celui
+du banc (`go1.26.11`), sans `Static-Built-Using`, dérogation lintian installée (première mesure), `.buildinfo` sans Go ; digest
+attendu de l'artefact `734e2abd…`. A1 à A7, 0 écart. sbuild 3,6 fois plus lent que dans le banc, cause non lue.
+[Résultats](resultats/deb-go-predictions.md). Suite à sec : lintian et scan hors ligne du deb de l'essai, puis écritures sur
+accord (packaging sous `entrees/sample-app/packaging-deb:07d`, fermeture à 158, signatures).
