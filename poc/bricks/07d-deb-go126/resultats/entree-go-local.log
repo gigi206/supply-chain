@@ -1,0 +1,9 @@
+# entree-go.sh local, 2026-11-26T16:10:12Z, 21cae8d0
+OK   archive (sha256 publié par go.dev, 07c) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   signature .asc (gpgv, clé Linux de Google, sous-clé 0E225917…C264648F) : 0E225917414670F4442C250DFD533C07C264648F
+OK   deux layouts locaux, même digest : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   une seule couche : 1
+OK   digest de la couche = sha256 de l'archive : sha256:9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   type de la couche : application/vnd.supply-chain.go-archive.v1.tar+gzip
+titre de la couche : go1.26.11.linux-amd64.tar.gz ; type d'artefact : application/vnd.supply-chain.go-archive.v1
+digest prédit : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
