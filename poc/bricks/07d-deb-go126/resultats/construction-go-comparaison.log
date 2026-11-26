@@ -1,0 +1,10 @@
+# construction-go.sh comparaison, 2026-11-26T21:39:01Z, a1ebd6e4, journal construction-go-comparaison.log
+OK   K1 s6-07d-deb-1 : manifeste relu au digest publié : 734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+OK   K1 s6-07d-deb-1 : une couche, le deb seul : 1 sample-app_1.0.0-3_amd64.deb
+OK   K2 s6-07d-deb-1 : deb égal à celui du pod d'essai : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+OK   K3 s6-07d-deb-1 : Installed-Build-Depends (nombre, lignes d'écart avec le verrou de la variante) : 158 0
+OK   K1 s6-07d-deb-2 : manifeste relu au digest publié : 734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+OK   K1 s6-07d-deb-2 : une couche, le deb seul : 1 sample-app_1.0.0-3_amd64.deb
+OK   K2 s6-07d-deb-2 : deb égal à celui du pod d'essai : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+OK   K3 s6-07d-deb-2 : Installed-Build-Depends (nombre, lignes d'écart avec le verrou de la variante) : 158 0
+écarts : 0

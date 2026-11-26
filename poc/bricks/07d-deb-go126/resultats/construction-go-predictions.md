@@ -126,3 +126,17 @@ l'essai, 0 dans les vraies entrées).
 
 A1 à A4 tenues (`construction-go-admission.log`) : bundles publiés relus, `fc29f221` dans la liste revue, TriggerTemplate sur
 `ed471138`, dry-run serveur du PipelineRun accepté, rien créé. Suite : deux PipelineRuns, sur accord nommé.
+
+## Additif du 2026-11-26T21:39:37Z : PipelineRuns, comparaison, provenance, effets relevés
+
+Accord « J'autorise ». **E1 à E4, K1 à K3, V1 à V5 tenues, 0 écart** (`construction-go-pipeline.log`, `-comparaison.log`,
+`-provenance.log`, journaux de `construire` `construction-go-pipeline-1-construire.log` et `-2-`).
+- `s6-07d-deb-1` (21:25:02Z → 21:32:34Z) et `-2` (21:32:42Z → 21:38:47Z) : `construire` en `kata`, `preparer` et `publier` en runc,
+  tous sur `sc-build` ; **les deux publient `builds/sample-app-deb@sha256:734e2abd…`, le digest du pod d'essai** ; Chains signe.
+- sbuild : 374 s et 288 s (relevé ; essai 1 035 s, banc 284 à 294 s) : la lenteur de l'essai ne se reproduit pas, cause non lue.
+- Deb des deux artefacts : `7d39e428…`, celui de l'essai ; 158 `Installed-Build-Depends`, 0 écart avec le verrou de la variante.
+- Provenance : 4 enveloppes valides (deux par passage), une du premier PipelineRun ; source `6391fd43`, fermeture `e47f8719`,
+  fermeture applicative `50dc73f7`, packaging `b11c99a9`, image `627a3614`, pipeline `517161f1`, `construire-deb@fc29f221`,
+  `preparer-deb@588617b8`, `publier-image@d21931f3` ; `kata` dans la spec signée ; clé des tâches refusée.
+- **Effets relevés dans Grafana à 21:39:10Z, conformes** : aucune alerte active ; nouveau sujet `builds/sample-app-deb` au digest
+  `734e2abd` avec `kpi_pins_non_releves` à 5 (attendu supérieur à 0) ; `kpi_signatures_refusees` à 0 sur ses cinq familles.

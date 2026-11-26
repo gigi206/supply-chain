@@ -1,0 +1,91 @@
+# construction-go.sh pipeline, 2026-11-26T21:25:02Z, a03531cb, journal construction-go-pipeline.log
+accord du propriétaire, recopié : « J'autorise »
+OK   s6-07d-deb-1 absent avant : 
+## s6-07d-deb-1 créé à 21:25:02 (sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b)
+fin à 21:32:34 : True|Succeeded
+### TaskRun s6-07d-deb-1-construire (Succeeded), pod s6-07d-deb-1-construire-pod, tâche construire-deb
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+     paquet source sample-app 1.0.0-3 (SOURCE_DATE_EPOCH 1795709179) : sample-app_1.0.0.orig.tar.gz 4028442bc092cfcd194eec8f4391cbe33741bd53cc72dff06c0e88291d53311b ; sample-app_1.0.0-3.dsc 793d29fdf0c1a7e2db52949c1010cd178d6
+     sbuild : rc 0 en 374 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+     deb produit : sample-app_1.0.0-3_amd64.deb 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048 (2047832 octets)
+     ----- sample-app_1.0.0-3_amd64.buildinfo -----
+      DEB_BUILD_OPTIONS="parallel=3"
+      LANG="C.UTF-8"
+      LC_COLLATE="C.UTF-8"
+      LC_CTYPE="C.UTF-8"
+      SOURCE_DATE_EPOCH="1795709179"
+     ----- fin du .buildinfo -----
+     couche sha256:69a4e2474752c5141196d63b6780eb3d5a2eb111a9923c585654a861bb06bdd2 (2058240 octets) ; configuration sha256:44ffef97e96767c337ab18e54d44ffd6b92c81afcda1fbc3f07ad65fac5033b2 ; manifeste sha256:734e2abd6ea8db3c9
+     image.tar : 2068480 octets
+OK   E1 s6-07d-deb-1-construire : runtimeClassName : kata
+OK   E1 s6-07d-deb-1-construire : nœud : sc-build
+### TaskRun s6-07d-deb-1-preparer (Succeeded), pod s6-07d-deb-1-preparer-pod, tâche preparer-deb
+     2026/11/26 21:25:08 Entrypoint initialization
+     2026/11/26 21:25:09 Decoded script /tekton/scripts/script-0-nt8r8
+     2026/11/26 21:25:09 Decoded script /tekton/scripts/script-1-lm7t2
+     2026/11/26 21:25:09 Decoded script /tekton/scripts/script-2-zn879
+     git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+     fermeture deb : 163 fichiers ; fermeture applicative : 8 fichiers ; packaging : 7 fichiers
+     fermeture deb confrontée au verrou : 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+     all modules verified
+     go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+OK   E1 s6-07d-deb-1-preparer : runtimeClassName : 
+OK   E1 s6-07d-deb-1-preparer : nœud : sc-build
+### TaskRun s6-07d-deb-1-publier (Succeeded), pod s6-07d-deb-1-publier-pod, tâche publier-image
+     2026/11/26 21:32:28 Decoded script /tekton/scripts/script-0-7jtnb
+     publiée : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 (relue en lecture anonyme)
+     2026/11/26 21:32:27 Entrypoint initialization
+OK   E1 s6-07d-deb-1-publier : runtimeClassName : 
+OK   E1 s6-07d-deb-1-publier : nœud : sc-build
+OK   E2 s6-07d-deb-1 réussi : True|Succeeded
+OK   E3 s6-07d-deb-1 : artefact égal au digest attendu (pod d'essai) : sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+OK   E4 s6-07d-deb-1 signé par Chains : true
+     sbuild : rc 0 en 374 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+OK   s6-07d-deb-2 absent avant : 
+## s6-07d-deb-2 créé à 21:32:42 (sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b)
+fin à 21:38:47 : True|Succeeded
+### TaskRun s6-07d-deb-2-construire (Succeeded), pod s6-07d-deb-2-construire-pod, tâche construire-deb
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+     paquet source sample-app 1.0.0-3 (SOURCE_DATE_EPOCH 1795709179) : sample-app_1.0.0.orig.tar.gz 4028442bc092cfcd194eec8f4391cbe33741bd53cc72dff06c0e88291d53311b ; sample-app_1.0.0-3.dsc 793d29fdf0c1a7e2db52949c1010cd178d6
+     sbuild : rc 0 en 288 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+     deb produit : sample-app_1.0.0-3_amd64.deb 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048 (2047832 octets)
+     ----- sample-app_1.0.0-3_amd64.buildinfo -----
+      DEB_BUILD_OPTIONS="parallel=3"
+      LANG="C.UTF-8"
+      LC_COLLATE="C.UTF-8"
+      LC_CTYPE="C.UTF-8"
+      SOURCE_DATE_EPOCH="1795709179"
+     ----- fin du .buildinfo -----
+     couche sha256:69a4e2474752c5141196d63b6780eb3d5a2eb111a9923c585654a861bb06bdd2 (2058240 octets) ; configuration sha256:44ffef97e96767c337ab18e54d44ffd6b92c81afcda1fbc3f07ad65fac5033b2 ; manifeste sha256:734e2abd6ea8db3c9
+     image.tar : 2068480 octets
+OK   E1 s6-07d-deb-2-construire : runtimeClassName : kata
+OK   E1 s6-07d-deb-2-construire : nœud : sc-build
+### TaskRun s6-07d-deb-2-preparer (Succeeded), pod s6-07d-deb-2-preparer-pod, tâche preparer-deb
+     2026/11/26 21:32:47 Entrypoint initialization
+     2026/11/26 21:32:48 Decoded script /tekton/scripts/script-0-sjjhl
+     2026/11/26 21:32:48 Decoded script /tekton/scripts/script-1-2rnwz
+     2026/11/26 21:32:48 Decoded script /tekton/scripts/script-2-bw4kr
+     git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+     fermeture deb : 163 fichiers ; fermeture applicative : 8 fichiers ; packaging : 7 fichiers
+     fermeture deb confrontée au verrou : 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+     all modules verified
+     go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+OK   E1 s6-07d-deb-2-preparer : runtimeClassName : 
+OK   E1 s6-07d-deb-2-preparer : nœud : sc-build
+### TaskRun s6-07d-deb-2-publier (Succeeded), pod s6-07d-deb-2-publier-pod, tâche publier-image
+     2026/11/26 21:38:41 Decoded script /tekton/scripts/script-0-wkfzx
+     publiée : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 (relue en lecture anonyme)
+     2026/11/26 21:38:40 Entrypoint initialization
+OK   E1 s6-07d-deb-2-publier : runtimeClassName : 
+OK   E1 s6-07d-deb-2-publier : nœud : sc-build
+OK   E2 s6-07d-deb-2 réussi : True|Succeeded
+OK   E3 s6-07d-deb-2 : artefact égal au digest attendu (pod d'essai) : sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+OK   E4 s6-07d-deb-2 signé par Chains : true
+     sbuild : rc 0 en 288 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+écarts : 0

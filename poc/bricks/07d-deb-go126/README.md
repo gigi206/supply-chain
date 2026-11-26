@@ -544,3 +544,12 @@ Sections de `preparer-deb` rejouées sur l'hôte sur les artefacts publiés : fi
 `pipeline`, `comparaison` et `provenance` écrites ; prédiction : deux PipelineRuns publient `734e2abd…` (deb `7d39e428`). Effets
 prédits : aucune alerte nouvelle, épingles non relevées dans les KPI jusqu'au relevé reposé, porte non jouée.
 [Prédictions](resultats/construction-go-predictions.md).
+
+## Additif (note de 2026-11-26T21:39:37Z) : deb 1.0.0-3 en Go amont construit par la plateforme
+
+Accord « J'autorise ». Deux PipelineRuns de `sample-app-deb@517161f1` publient **`builds/sample-app-deb@sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97`**,
+deux fois, égal au digest du pod d'essai ; deb `7d39e428…` (binaire en `go1.26.11`, sans Static-Built-Using) ; provenance signée
+par Chains avec la fermeture à 158, le packaging corrigé et l'image Go amont. 0 écart. Aucune alerte ; KPI : 5 épingles non
+relevées pour ce digest (relevé à reposer). Le deb en service reste `60f25f5c` (scan, déclencheurs, porte).
+[Résultats](resultats/construction-go-predictions.md). Suite : porte (pose de la liste, accord de politique ; Jobs, accord) ;
+question des déclencheurs.
