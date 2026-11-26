@@ -21,3 +21,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 15:36:54 (26/11) | 15:39:54Z | relectures hors ligne, CLA, verdict proposé, ADR 0004 |
 | 15:41:54 (26/11) | 15:42:18Z | verdict inscrit au doc 04, projects.tsv |
 | 15:42:18 (26/11) | 15:43:53Z | lintian sur le banc |
+| 15:43:53 (26/11) | 15:46:55Z | lectures pour l'axe 1 (règle lintian, scan, copyright) |

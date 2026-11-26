@@ -242,3 +242,11 @@ voie (ii), qui vieillit ; aucun pour l'image). Suite : lintian sur le deb de go-
 [Résultat](resultats/lintian-go-predictions.md) : sources T et G refaites sur l'hôte à l'identique des pods ; deb go-1 :
 **`E: statically-linked-binary`** (absent pour le témoin) ; source G non reconnue comme paquet Go par lintian ; le champ
 `Static-Built-Using` vide n'est pas signalé. Question suivante : l'axe 1 de la 13a (condition 4).
+
+## Additif (note de 2026-11-26T15:46:55Z) : axe 1 de la 13a, éléments de décision
+
+Lus ([détail](resultats/lintian-go-predictions.md)) : lintian exempte un binaire statique Go seulement si un indice désigne
+un Go de Debian (`Static-Built-Using`/`Built-Using` en `golang-X.Y`, `Build-Depends` en `golang-go | golang-any`, section ou
+nom `golang`) ; un champ écrit à la main serait faux, écarté ; le scan lit `stdlib` dans le binaire ; lintian ne bloque pas
+la plateforme. L'axe 2 (notices de la stdlib en `Comment:` de `debian/copyright`) est rouvert aussi. Point ouvert du doc 04 :
+aucun plan de sortie mesuré pour Go amont dans l'image.
