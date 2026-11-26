@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# NOTE du 27/11/2026 (B14) : la clé secrète poc-nix-cache-1 (cle-cache.sec) a été détruite sur décision du propriétaire
+# (« La retirer ») ; ce banc ne se relance plus tel quel. La clé publique reste dans cache/cle-publique.txt.
 # Banc B8 de Nix : cache binaire signé (file://, zstd) rempli depuis le store
 # vierge de B7, puis substitution dans un second store vierge qui ne fait
 # confiance qu'à notre clé. Prédictions : resultats/b8-predictions.md.

@@ -38,12 +38,16 @@ set -a
 set +a
 cle() { sed -n "s/^AWS_$2=//p" "$1"; }
 B7="local?root=$HOME/.cache/supply-chain-poc/nix-b7/racine"
-SEC="$HOME/.cache/supply-chain-poc/nix-cache/secrets/cle-cache.sec"
-PUB=$(cat cache/cle-publique.txt)
 W="$HOME/.cache/supply-chain-poc/s3-conformite"
 [ -d "$W/racine" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine"
 [ -d "$W/racine-n" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine-n"
 rm -rf --one-file-system -- "$HOME/.cache/supply-chain-poc/s3-conformite"; mkdir -p "$W/xdg" "$W/xdg-n"
+# Clé éphémère du passage (27/11/2026, B14) : la clé fichier poc-nix-cache-1 a été détruite sur décision du propriétaire
+# (« La retirer »). Le contrat n'a besoin que d'une clé de confiance distincte de celle d'Hydra ; elle est effacée à la fin.
+SEC=$W/essai.sec
+(umask 077 && nix key generate-secret --key-name poc-nix-essai-s3 > "$SEC")
+PUB=$(nix key convert-secret-to-public < "$SEC")
+echo "clé éphémère du passage : $PUB"
 HOTE=${S3_ENDPOINT#*://}
 SCHEME=${S3_ENDPOINT%%://*}
 if [ "$S3_STYLE" = virtual ]; then BASE="$SCHEME://$S3_BUCKET.$HOTE"; else BASE="$S3_ENDPOINT/$S3_BUCKET"; fi
@@ -117,4 +121,5 @@ for p in "$P3" "$P1"; do
 done
 [ -d "$W/racine-n" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine-n"
 [ -d "$R" ] && chmod -R u+w -- "$HOME/.cache/supply-chain-poc/s3-conformite/racine"
+shred -u -- "$SEC" && echo "clé éphémère détruite"
 echo "fin : $(date -u +%FT%TZ)"

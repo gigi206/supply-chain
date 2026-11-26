@@ -1,0 +1,44 @@
+début : 2026-11-26T23:11:43Z
+OK   cle-cache.sec absent ; secrets/ : 0 fichier(s)
+cache de B8, clé publique poc-nix-cache-1 seule : code 0 ; untrusted 0 ; modifiés 0
+cache-openbao, clé supply-chain-nix-1 seule : code 0 ; untrusted 0 ; modifiés 0
+Running as unit: versitygw-essai.service; invocation ID: 2e926339f28d4314a62a443e1b26f44d
+2 PUT bucket (object lock) : 200 
+3 PUT ?versioning : 200 
+4 PUT ?object-lock : 200 
+5 PUT ?policy : 204 
+clé éphémère du passage : poc-nix-essai-s3:1BP5Hog/5kTv67ynsi0X5oSNfILPtp3vI/97kClfAis=
+début : 2026-11-26T23:11:47Z ; cible : 127.0.0.1:7070 ; bucket : nix-essai-4 ; style : path ; lectures S1, S2, S7 : clé d'administration
+S1 GET ?object-lock : HTTP 200 ; <ObjectLockEnabled>Enabled <Days>1 <Mode>COMPLIANCE 
+S2 GET ?versioning : HTTP 200 ; <Status>Enabled
+copying 3 paths...
+copying path '/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1' to 'file:///home/gigi/.cache/supply-chain-poc/s3-conformite/mini'...
+copying path '/nix/store/bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed' to 'file:///home/gigi/.cache/supply-chain-poc/s3-conformite/mini'...
+copying path '/nix/store/yq0jp3zg48krjmiway1qxpny39vni8m7-linux-6.18.7.tar.xz' to 'file:///home/gigi/.cache/supply-chain-poc/s3-conformite/mini'...
+S3 nix copy (clé d'écriture) : RÉUSSI en 1 s
+S4 ListObjectsV2 : HTTP 200
+S4 0ql80hyg6dqs00x15fggfz7a0dhs7swq.narinfo : HTTP 200 ; Content-Length: 526 x-amz-object-lock-retain-until-date: 2026-11-27T23:11:47.905Z x-amz-version-id: 01M8D227P153X45X7ZJ4QPREQK x-amz-object-lock-mode: COMPLIANCE 
+S4 bq4dvl85p02x6ksj1cjn54fa75lr6wyd.narinfo : HTTP 200 ; Content-Length: 571 x-amz-version-id: 01M8D227P0XB5D1586A2N4DCXN x-amz-object-lock-mode: COMPLIANCE x-amz-object-lock-retain-until-date: 2026-11-27T23:11:47.904Z 
+S4 nar/09jbcxp47lkfvdz6jcpsxbbbalfgk64izxq7l5b5bbilzfj6bay6.nar.zst : HTTP 200 ; Content-Length: 154330992 x-amz-version-id: 01M8D228N9PKCKES7WTMCKT6YM x-amz-object-lock-mode: COMPLIANCE x-amz-object-lock-retain-until-date: 2026-11-27T23:11:48.906Z 
+S4 nar/0zjj4dndjbby474jv3zdwx3kpzjnykp3s3zahlaqs27miyhav0zh.nar.zst : HTTP 200 ; Content-Length: 272 x-amz-object-lock-mode: COMPLIANCE x-amz-version-id: 01M8D227NY2VV5PCHYE7RPZKJ3 x-amz-object-lock-retain-until-date: 2026-11-27T23:11:47.903Z 
+S4 nar/1v74hj8llnrynfaj2wwkk0w18pcwar43mq5i67fq8cwas4v7afy5.nar.zst : HTTP 200 ; Content-Length: 23429 x-amz-object-lock-retain-until-date: 2026-11-27T23:11:47.904Z x-amz-version-id: 01M8D227NZWCWAD057Q7R2V0DH x-amz-object-lock-mode: COMPLIANCE 
+S4 nix-cache-info : HTTP 200 ; Content-Length: 21 x-amz-object-lock-mode: COMPLIANCE x-amz-version-id: 01M8D227NVSGMBS6KAMKHSSA8V x-amz-object-lock-retain-until-date: 2026-11-27T23:11:47.899Z 
+S4 yq0jp3zg48krjmiway1qxpny39vni8m7.narinfo : HTTP 200 ; Content-Length: 601 x-amz-object-lock-retain-until-date: 2026-11-27T23:11:48.907Z x-amz-object-lock-mode: COMPLIANCE x-amz-version-id: 01M8D228NBQCTF5AMA95T62AE7 
+S5 à S7 sur 0ql80hyg6dqs00x15fggfz7a0dhs7swq.narinfo (0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1) ; 0 ligne CA:
+S5 DELETE avec versionId : HTTP 403 (attendu 403)
+S5 DELETE sans version : HTTP 403 (attendu 403 ; 204 = marqueur posé, échec de l'IAM)
+S6 PUT ?retention raccourcie : HTTP 403 (attendu 403 ou 400)
+S7 GET narinfo courant : HTTP 200
+S7 PUT réécriture : HTTP 200
+S7 GET ?versionId (clé d'administration) : HTTP 200
+S7 ancienne version relue : IDENTIQUE
+S7 version courante : la réécriture
+S8 substitution depuis le S3 : RÉUSSIE
+S8 nix store verify : OK
+S8n 0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1, clé d'Hydra seule : REFUSÉE : error: cannot add path '/nix/store/0ql80hyg6dqs00x15fggfz7a0dhs7swq-kaem-unwrapped-1.9.1' because it lacks a signature by a trusted key
+S8n bq4dvl85p02x6ksj1cjn54fa75lr6wyd-hex0-seed, clé d'Hydra seule : ACCEPTÉE
+clé éphémère détruite
+fin : 2026-11-26T23:11:49Z
+versitygw : inactive
+OK   clé éphémère absente après le passage
+fin : 2026-11-26T23:11:49Z

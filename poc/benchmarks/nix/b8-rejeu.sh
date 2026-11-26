@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# NOTE du 27/11/2026 (B14) : la clé secrète poc-nix-cache-1 (cle-cache.sec) a été détruite sur décision du propriétaire
+# (« La retirer ») ; ce banc ne se relance plus tel quel. La clé publique reste dans cache/cle-publique.txt.
 # Banc B8, additif : N6 (rejeu depuis le cache signé : la toolchain est-elle
 # réutilisée, les origines sont-elles inutiles ?) et N7 (quels fichiers du
 # cache sont réécrits, ce qui intéresse le WORM). Prédictions :

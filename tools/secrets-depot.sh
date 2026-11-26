@@ -30,7 +30,7 @@ done
 # Cache Nix (ajout du 26/11/2026, banc B8) : clé secrète de signature du cache (« nom:base64 » sur une ligne) ; motif = la partie
 # base64 seule, pour attraper aussi une copie sans le nom.
 ZN="$HOME"/.cache/supply-chain-poc/nix-cache/secrets
-for f in "$ZN"/*.sec; do
+for f in "$ZN"/*.sec "$HOME"/.cache/supply-chain-poc/s3-conformite/essai.sec; do
   [ -f "$f" ] || continue
   cut -d: -f2- "$f" | grep -v -e '^$' | awk 'length($0) >= 16' > "$M/motif-nix-cache-${f##*/}" || true
 done

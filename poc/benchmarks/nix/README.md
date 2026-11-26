@@ -47,3 +47,5 @@ Banc B11 (26/11/2026) : signature du cache par Transit sur un OpenBao jetable, c
 Jalon B12 (26/11/2026) : clé du cache posée dans l'OpenBao du cluster (accord « Oui, pose-les »), moteur `nix-transit/`, clé publique `supply-chain-nix-1` dans [cache/cle-publique-openbao.txt](cache/cle-publique-openbao.txt) ; rien encore signé : [resultats/b12.md](resultats/b12.md).
 
 Jalon B13 (27/11/2026) : premier usage de supply-chain-nix-1 par un jeton fils ponctuel ; copie du cache de B8 re-signée (2 382 narinfo), vérifiée, Go substitué, signatures visibles dans Loki : [resultats/b13.md](resultats/b13.md).
+
+Jalon B14 (27/11/2026) : clé fichier poc-nix-cache-1 détruite (« La retirer ») ; historique vérifiable par sa clé publique ; contrat S3 passé à une clé éphémère : [resultats/b14.md](resultats/b14.md).
