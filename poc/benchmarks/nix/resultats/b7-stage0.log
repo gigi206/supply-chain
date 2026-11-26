@@ -1,0 +1,42 @@
+début : 2026-11-26T17:57:42Z
+warning: refs/tags/Release_1.9.1 93006ab9f4a0f6f711b307eb4aac644b265febef n'est pas un commit !
+Note : basculement sur '45d90f5955b6907dc6cdea9ebafce558359edcd3'.
+
+Vous êtes dans l'état « HEAD détachée ». Vous pouvez visiter, faire des modifications
+expérimentales et les valider. Il vous suffit de faire un autre basculement pour
+abandonner les commits que vous faites dans cet état sans impacter les autres branches
+
+Si vous voulez créer une nouvelle branche pour conserver les commits que vous créez,
+il vous suffit d'utiliser l'option -c de la commande switch comme ceci :
+
+  git switch -c <nom-de-la-nouvelle-branche>
+
+Ou annuler cette opération avec :
+
+  git switch -
+
+Désactivez ce conseil en renseignant la variable de configuration advice.detachedHead à false
+
+commit : 45d90f5955b6907dc6cdea9ebafce558359edcd3
+sous-module :  9015b9e048bd969ffc7884399a17952f21d7a039 AArch64 (9015b9e)
+sous-module :  82efa0d6be1c9bb993a7a62af1cccd8d2cda91f6 AMD64 (82efa0d)
+sous-module :  4b011a85da73a7c97212468d41f17e806ba99547 M2-Mesoplanet (Release_1.13.0)
+sous-module :  68a23cfd05d5a355ba7a30c770d684cbe86fcc4e M2-Mesoplanet/M2libc (Release_0.2.1-194-g68a23cf)
+sous-module :  bd2fe4b0659fd0ad3f476a5ad0ef801bd134665d M2-Planet (Release_1.13.1)
+sous-module :  68a23cfd05d5a355ba7a30c770d684cbe86fcc4e M2-Planet/M2libc (Release_0.2.1-194-g68a23cf)
+sous-module :  68a23cfd05d5a355ba7a30c770d684cbe86fcc4e M2libc (Release_0.2.1-194-g68a23cf)
+sous-module :  4b1ff94cec0341375c788f73901f25fc1edc3ac3 armv7l (4b1ff94)
+sous-module :  cedec6b8066d1db229b6c77d42d120a23c6980ed bootstrap-seeds (Release_1.3.0-9-gcedec6b)
+sous-module :  5adfbf3364261a77109878a56b100aeeb6ef9ac4 mescc-tools (Release_1.7.0)
+sous-module :  5a7c12a7be39cbce113c5459d77467b829a1ecc5 mescc-tools/M2libc (Release_0.2.1-97-g5a7c12a)
+sous-module :  a151c245e512076971a3c85bb1502cf92cfa83b6 mescc-tools-extra (Release_1.4.0)
+sous-module :  5a7c12a7be39cbce113c5459d77467b829a1ecc5 mescc-tools-extra/M2libc (Release_0.2.1-97-g5a7c12a)
+sous-module :  261c67274cbc396dc211b06c933335c09cc35138 riscv32 (261c672)
+sous-module :  4688bc66bdfd00efd5964350c9d76bdb90a0f72e riscv64 (4688bc6)
+sous-module :  3b9c2bb6d4155e4f2e5f642b5e0f59255dfc5934 x86 (3b9c2bb)
+empreinte NAR calculée : sha256-UNoyb2teqH26VM7YoOcazyqZ0AlDae045aWc31ZHFdw=
+empreinte NAR attendue : sha256-UNoyb2teqH26VM7YoOcazyqZ0AlDae045aWc31ZHFdw=
+chemin attendu : /nix/store/4f7nm8dblrdy74gmsl62b25rjrh4jcz3-stage0-posix-1.9.1-source
+chemin obtenu  : /nix/store/4f7nm8dblrdy74gmsl62b25rjrh4jcz3-stage0-posix-1.9.1-source
+stage0-posix : CONFORME (chemin identique, donc empreinte NAR identique)
+fin : 2026-11-26T17:57:58Z

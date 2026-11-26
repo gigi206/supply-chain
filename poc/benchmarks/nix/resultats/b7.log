@@ -1,0 +1,65 @@
+début : 2026-11-26T17:49:44Z
+nix (Nix) 2.34.9
+/dev/nvme0n1p6     573G    517G   50G  92% /home
+these 1008 derivations will be built:
+L1 construction depuis hex0 : ÉCHEC à 2026-11-26T17:50:05Z, 13 s
+error: hash mismatch in fixed-output derivation '/nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv':
+error: Cannot build '/nix/store/28x04lk2i4zy13bidwmj5ylbx3v880n4-tinycc-musl-unstable-2025-12-03.drv'.
+error: Cannot build '/nix/store/p3x8835w2rwiyy79ydrjmnz7kq5nsdia-tinycc-musl-unstable-2025-12-03.drv'.
+error: Cannot build '/nix/store/5qbjq17pking8vfi5n2d1vsm6hknwdgs-tinycc-unstable-2025-12-03-source-builder.drv'.
+error: Cannot build '/nix/store/j1aiw0pfh51nyay8zavyx3adq86xdnkl-tinycc-musl-unstable-2025-12-03-compiler.drv'.
+error: Cannot build '/nix/store/kcd8hlvcamwjs3p36is87ncigh6i1zbf-tinycc-musl-unstable-2025-12-03-compiler.drv'.
+error: Cannot build '/nix/store/w5008ccs8cadyjvgpx3bzk9d387ml2dw-tinycc-unstable-2025-12-03-source.drv'.
+error: Cannot build '/nix/store/v8jl1cziqai2qqgn0axr9cv3masm5nb5-bash-5.3.drv'.
+error: Cannot build '/nix/store/jm8c5a9ysfm3fckryllnl6pd3nm1hd17-bootstrap-coreutils-musl-9.10.drv'.
+error: Cannot build '/nix/store/9gwpvw0ssr7xmfzvy97c6f493fhc2f7r-diffutils-3.8.drv'.
+error: Cannot build '/nix/store/41kp7bkyk4g0lk2xq45hiqn268nbmx8a-gawk-5.3.2.drv'.
+error: Cannot build '/nix/store/l6a6rj0gy31gp6k7k80qzn4ni0yvyzgh-gnumake-musl-4.4.1.drv'.
+error: Cannot build '/nix/store/xlhf3ibq6r6qy2myin330ay7qscfzi1g-gnused-4.2.drv'.
+error: Cannot build '/nix/store/jvn6rxfx2j66k0svyl5njyqzq2nh0v5s-gnutar-musl-1.12.drv'.
+error: Cannot build '/nix/store/ymxfm7hllmgkxfhpn62szs2gy9k025rf-libtcc1.a-builder.drv'.
+error: Cannot build '/nix/store/6fq4fcp7sbxsz1yvl05qx341zqkyq5va-tinycc-mes-boot-unstable-2025-12-03-builder.drv'.
+error: Cannot build '/nix/store/rrqrgx623i8lkf40gaw366d07m7vl3lw-tinycc-mes-unstable-2025-12-03-builder.drv'.
+error: Cannot build '/nix/store/6mq3813sfp0vm3c9nxcj10lc26kg9rgz-tinycc-musl-simple-program-unstable-2025-12-03.drv'.
+error: Cannot build '/nix/store/3zhi7fn92ym1ds0n3yybmjyjvksypi39-xz-5.8.3.drv'.
+error: Cannot build '/nix/store/zv2kqb8hbz2bhvsikii3cxh49gdsy1l9-bash-static-5.3.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/baqpv9x7jqq91mv3kq6x83qgcd9dy5x1-libtcc1.a-builder
+error: Cannot build '/nix/store/6fq4fcp7sbxsz1yvl05qx341zqkyq5va-tinycc-mes-boot-unstable-2025-12-03-builder.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/njryb5k7l6qcnqhiws6l13qcrdj9snay-tinycc-mes-boot-unstable-2025-12-03-builder
+error: Cannot build '/nix/store/rrqrgx623i8lkf40gaw366d07m7vl3lw-tinycc-mes-unstable-2025-12-03-builder.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/v72s05p63a08d4l2manmacjx7dwsa6p2-tinycc-mes-unstable-2025-12-03-builder
+error: Cannot build '/nix/store/6mq3813sfp0vm3c9nxcj10lc26kg9rgz-tinycc-musl-simple-program-unstable-2025-12-03.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/3rxw17xf4zj17bp79p3sdci0zjkl0v7p-tinycc-musl-simple-program-unstable-2025-12-03
+error: Cannot build '/nix/store/3zhi7fn92ym1ds0n3yybmjyjvksypi39-xz-5.8.3.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/vdy82rmv74lwdr5afy9c2v19na3dq7a4-xz-5.8.3
+error: Cannot build '/nix/store/zv2kqb8hbz2bhvsikii3cxh49gdsy1l9-bash-static-5.3.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/h2sg7n256bl7qy32fyc645ci5gz6xdy5-bash-static-5.3
+error: Cannot build '/nix/store/1cspisn3f1f14v92yrfhm6j42vf48s5f-stdenv-linux.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/z3mnbdxh0lxamfj98s9walfx3h4yh2qp-stdenv-linux
+error: Cannot build '/nix/store/zmsngr5aqfxfy7awpjrwv1wnligdc2i5-stdenv-linux.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/y2x4lg1q7cxywr1ikxiwxshckgh4q7z4-stdenv-linux
+building '/nix/store/zx5b0pppdvd1sja114g29zh80y1zn9f7-file-5.47.tar.gz.drv'...
+building '/nix/store/zdbga6f8g5jysvhngmnjlwmj674bzds2-gettext-1.0.tar.gz.drv'...
+building '/nix/store/z4x4wa4ahsc6xn40j847dsrnagxd41w0-gmp-6.3.0.tar.bz2.drv'...
+building '/nix/store/vsbymyzgxr2pbsbdk5zfn74nb73njni5-grep-3.12.tar.xz.drv'...
+building '/nix/store/qxz8v1gxrrw9j138k2ajl36vcajra8mb-isl-0.20.tar.xz.drv'...
+error: Cannot build '/nix/store/18z00zgnbraiv6b8gmmhc3f54f1lr2pz-go-1.26.10.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/a5a84l1bvdr6vg55lrfnk5ajgpij0j5r-go-1.26.10

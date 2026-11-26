@@ -1,0 +1,43 @@
+début : 2026-11-26T17:51:39Z
+FOD de ./b5#go : 167
+S1 FOD en échec sans miroir : 16
+   error: hash mismatch in fixed-output derivation '/nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv':
+   warning: unable to download 'https://git.savannah.gnu.org/cgit/config.git/plain/config.sub?id=948ae97ca5703224bd3eada06b7a69f40dd15a02': HTTP error 502
+   warning: unable to download 'https://git.savannah.gnu.org/cgit/config.git/plain/config.guess?id=948ae97ca5703224bd3eada06b7a69f40dd15a02': HTTP error 502
+   error: hash mismatch in fixed-output derivation '/nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv':
+S1 manquante : /nix/store/24i0likvykrzvswzvlynnkbav54ha2vl-CVE-2019-13232-2.patch.drv	https://github.com/madler/unzip/commit/47b3ceae397d21bf822bc2ac73052a4b1daf8e1c.patch
+S1 manquante : /nix/store/2kbbzfsz1hzd21yj0h989s3z40cgrp58-stage0-posix-1.9.1-source.drv	-
+S1 manquante : /nix/store/5kxqqhnajx2phfhacr0dyxranvvfcfvq-source.drv	https://github.com/InfrastructureServices/mailcap/archive/refs/tags/r2-1-54.tar.gz
+S1 manquante : /nix/store/5v76fngvgvs1yp6nd3ymc1f2nmi891pc-go1.26.10.src.tar.gz.drv	https://go.dev/dl/go1.26.10.src.tar.gz
+S1 manquante : /nix/store/awk17lfqqk66fx9fnfj1ysi5bcng4xkb-source.drv	https://github.com/Mic92/iana-etc/releases/download/20251215/iana-etc-20251215.tar.gz
+S1 manquante : /nix/store/c2gsz8jj4bna7g6ldh6rrim2iad9hvmc-unzip60.tar.gz.drv	mirror://sourceforge/infozip/unzip60.tar.gz
+S1 manquante : /nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv	https://repo.or.cz/tinycc.git/snapshot/cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz
+S1 manquante : /nix/store/f70pim6lpsqaszlmf1rz33k3nz59p58b-CVE-2019-13232-1.patch.drv	https://github.com/madler/unzip/commit/41beb477c5744bc396fa1162ee0c14218ec12213.patch
+S1 manquante : /nix/store/g9x2b8975nircjz1w9ladcj8qx4jizw2-CVE-2019-13232-3.patch.drv	https://github.com/madler/unzip/commit/6d351831be705cc26d897db44f878a978f4138fc.patch
+S1 manquante : /nix/store/nnc3fq5k6i5dxjab3kqcr2p8p7094f5j-go1.22.12.src.tar.gz.drv	https://go.dev/dl/go1.22.12.src.tar.gz
+S1 manquante : /nix/store/pi0sf8klm63ly3x6565af6rjksv36f5a-go1.20.14.src.tar.gz.drv	https://go.dev/dl/go1.20.14.src.tar.gz
+S1 manquante : /nix/store/pmjlkdwdk401fz5j3mz52xzs0gr0x028-tzdata2026f.tar.gz.drv	https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz
+S1 manquante : /nix/store/v32fii8s9im4vzf34ylbhmnw08kzzf5z-go1.24.13.src.tar.gz.drv	https://go.dev/dl/go1.24.13.src.tar.gz
+S1 manquante : /nix/store/y5vk53pxry8g3j00q3n3b68yv624602p-CVE-2018-1000035-unzip-buffer-overflow.patch.drv	https://sources.debian.org/data/main/u/unzip/6.0-31/debian/patches/cve-2018-1000035-unzip-buffer-overflow.patch
+S1 manquante : /nix/store/yllqnhx9d2m7bzf6kl9ynwzrwxws7im9-tzcode2026f.tar.gz.drv	https://data.iana.org/time-zones/releases/tzcode2026f.tar.gz
+S1 manquante : /nix/store/zf8dvv680i9z2wpggik614r20n54hyii-hex0-1.9.1.drv	-
+   error: hash mismatch in fixed-output derivation '/nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv':
+   error: hash mismatch in fixed-output derivation '/nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv':
+S2 FOD encore en échec avec le miroir : 16
+S2 manquante : /nix/store/24i0likvykrzvswzvlynnkbav54ha2vl-CVE-2019-13232-2.patch.drv	https://github.com/madler/unzip/commit/47b3ceae397d21bf822bc2ac73052a4b1daf8e1c.patch
+S2 manquante : /nix/store/2kbbzfsz1hzd21yj0h989s3z40cgrp58-stage0-posix-1.9.1-source.drv	-
+S2 manquante : /nix/store/5kxqqhnajx2phfhacr0dyxranvvfcfvq-source.drv	https://github.com/InfrastructureServices/mailcap/archive/refs/tags/r2-1-54.tar.gz
+S2 manquante : /nix/store/5v76fngvgvs1yp6nd3ymc1f2nmi891pc-go1.26.10.src.tar.gz.drv	https://go.dev/dl/go1.26.10.src.tar.gz
+S2 manquante : /nix/store/awk17lfqqk66fx9fnfj1ysi5bcng4xkb-source.drv	https://github.com/Mic92/iana-etc/releases/download/20251215/iana-etc-20251215.tar.gz
+S2 manquante : /nix/store/c2gsz8jj4bna7g6ldh6rrim2iad9hvmc-unzip60.tar.gz.drv	mirror://sourceforge/infozip/unzip60.tar.gz
+S2 manquante : /nix/store/d1simrxi41d15h88m043y00yd400fpd4-cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz.drv	https://repo.or.cz/tinycc.git/snapshot/cb41cbfe717e4c00d7bb70035cda5ee5f0ff9341.tar.gz
+S2 manquante : /nix/store/f70pim6lpsqaszlmf1rz33k3nz59p58b-CVE-2019-13232-1.patch.drv	https://github.com/madler/unzip/commit/41beb477c5744bc396fa1162ee0c14218ec12213.patch
+S2 manquante : /nix/store/g9x2b8975nircjz1w9ladcj8qx4jizw2-CVE-2019-13232-3.patch.drv	https://github.com/madler/unzip/commit/6d351831be705cc26d897db44f878a978f4138fc.patch
+S2 manquante : /nix/store/nnc3fq5k6i5dxjab3kqcr2p8p7094f5j-go1.22.12.src.tar.gz.drv	https://go.dev/dl/go1.22.12.src.tar.gz
+S2 manquante : /nix/store/pi0sf8klm63ly3x6565af6rjksv36f5a-go1.20.14.src.tar.gz.drv	https://go.dev/dl/go1.20.14.src.tar.gz
+S2 manquante : /nix/store/pmjlkdwdk401fz5j3mz52xzs0gr0x028-tzdata2026f.tar.gz.drv	https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz
+S2 manquante : /nix/store/v32fii8s9im4vzf34ylbhmnw08kzzf5z-go1.24.13.src.tar.gz.drv	https://go.dev/dl/go1.24.13.src.tar.gz
+S2 manquante : /nix/store/y5vk53pxry8g3j00q3n3b68yv624602p-CVE-2018-1000035-unzip-buffer-overflow.patch.drv	https://sources.debian.org/data/main/u/unzip/6.0-31/debian/patches/cve-2018-1000035-unzip-buffer-overflow.patch
+S2 manquante : /nix/store/yllqnhx9d2m7bzf6kl9ynwzrwxws7im9-tzcode2026f.tar.gz.drv	https://data.iana.org/time-zones/releases/tzcode2026f.tar.gz
+S2 manquante : /nix/store/zf8dvv680i9z2wpggik614r20n54hyii-hex0-1.9.1.drv	-
+fin : 2026-11-26T17:56:29Z
