@@ -1,0 +1,15 @@
+2026-11-26T14:55:14Z
+lignes de preparer-deb et de preparer-rpm : identiques
+#!/bin/sh
+set -eu
+e=/workspace/sortie/entrees
+export HOME=/tmp GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOFLAGS=-mod=mod GOMODCACHE=/tmp/gomod GOCACHE=/tmp/gocache CGO_ENABLED=0
+# vendor/ : cache de modules copié hors du workspace (go y extrait les modules en lecture seule)
+cp -r "$e/sources/deps/gomod/pkg/mod" /tmp/gomod
+(cd "$e/src" && go mod vendor && go mod verify)
+echo "$(go version) : vendor/ reconstitué, $(find "$e/src/vendor" -type f | wc -l) fichiers"
+
+CACHEMOD|Hermeto (f-1 du service, 23/11)|code 0|vendor/ 17 fichiers, empreinte 4f45e31b0d6dc4e0|all modules verified / go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+CACHEMOD|fermer.py au chemin de Hermeto (deps/go/* sous cache/download)|code 0|vendor/ 17 fichiers, empreinte 4f45e31b0d6dc4e0|all modules verified / go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers / go: downloading github.com/go-chi/chi/v5 v5.2.3
+CODE DE SORTIE 0
+2026-11-26T14:55:15Z

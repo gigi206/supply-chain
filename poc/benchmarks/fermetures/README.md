@@ -793,3 +793,61 @@ Après la correction 14, la suite prévue était : la tâche Tekton, puis le SBO
 | Prédiction | Contrôle | Confiance |
 |---|---|---|
 | **T6** Mode « cache de modules », hors réseau, utilisateur 65532, lignes de `preparer-deb` (identiques à celles de `preparer-rpm`). La fermeture de Hermeto (`f-1`) passe avec le code 0. La nôtre, rangée au chemin de Hermeto (`deps/go/*` sous `cache/download`, donc seulement `.zip` et `.mod`, sans `.info`, `.ziphash`, `list` ni `.lock`), passe aussi avec le code 0, et son `vendor/` est égal à l'octet à celui de Hermeto | `tache.sh cachemod` | moyenne (Go doit recalculer `.ziphash` dans la copie) |
+
+## Tâche Tekton `fermer-gomod`, à sec : résultats (26/11/2026, 14:49 à 14:55 UTC)
+
+`fermer.py` est resté à `304aea5b` : l'empreinte a été contrôlée par le script de la tâche à chaque passage. Le banc a été corrigé une fois, dans un commit séparé (`7dadbcde`) ; la correction est décrite à T4. Le mode « cache de modules » (T6) a été ajouté après coup, avec sa prédiction commitée avant son passage (`757fff4d`). Les lectures faites d'abord à la main sont journalisées dans [verif-1](resultats/tache-verif-1.log). Verdicts rendus le 26/11 à 14:56:20 UTC.
+
+**Erratum.** La fermeture de Hermeto prise comme témoin, `f-1`, date du passage du service du **23/11** (21:38 UTC, `f2-prefetch-1-prefetch.log`). Les prédictions et les journaux `consommer-1` et `consommer-2` disent à tort « 03/11 ».
+
+| Prédiction | Verdict | Journal |
+|---|---|---|
+| **T1** | **En partie.** Le code, la ligne des versions, les 4 fichiers, l'absence de `maven-sommes/` et les résultats sont comme prédit, et rien n'échoue sur la racine en lecture seule. Seul écart : `fermer.py` compte **2** composants, et non 1 : le module de sample-app lui-même (`pkg:golang/example.com/supply-chain/sample-app`), puis chi | [passage-1](resultats/tache-passage-1.log), [verif-1](resultats/tache-verif-1.log) |
+| **T2** | **Tenue.** Les deux arbres sont égaux (empreinte `58819554`) et le digest de publication est le même, `sha256:91683b1e…`, avec 3 couches. `fermeture.json` a les clés `fichiers`, `go.mod` et `refus`, et 2 adresses sous `proxy.golang.org`. Cela montre la stabilité d'un passage à l'autre, rien de plus. La question de la route (H4 de la correction 14) n'a pas d'objet pour Go, qui n'a qu'un hôte ; elle reste ouverte pour Maven et Gradle | [passage-2](resultats/tache-passage-2.log), [comparer-1](resultats/tache-comparer-1.log) |
+| **T3** | **Tenue**, 8 cas sur 8. Les six premiers sortent avec le code 1, avant tout clone, sans résultat ni fichier écrit. Commit absent : code 128, dépôt cloné, rien d'écrit. `go.sum` altéré : code 2, une ligne `REFUS` « empreinte h1 fausse » pour chi. Le zip n'est pas écrit ; le `.mod`, `bom.json` (« complète : non », 1 refus) et `fermeture.json` le sont | [cas-1](resultats/tache-cas-1.log), [verif-1](resultats/tache-verif-1.log) |
+| **T4** | **Non tenue.** Les deux constructions échouent au même endroit : `pattern all:web/dist: no matching files found`. `main.go` embarque `web/dist`, qu'en service `preparer-entrees` tire de Zot. Le banc ne le fournissait pas : c'est un défaut du banc. **Mesure à part, après correction** (le `web/dist` de `sample_app.py`, contrôlé par ses empreintes) : Hermeto et nous donnent le même binaire, `e3749c68`, avec le code 0. Zip altéré d'un bit : `zip: checksum error`, et non `checksum mismatch`, parce que l'altération casse le zip avant que `go.sum` soit lu. Zip valide au contenu changé (cas ajouté) : `SECURITY ERROR`, refusé par `go.sum`. Comme les zip de Hermeto et les nôtres sont identiques, cela montre seulement que `.zip` et `.mod` suffisent en mode proxy fichier | [consommer-1](resultats/tache-consommer-1.log), [consommer-2](resultats/tache-consommer-2.log) |
+| **T5** | **Tenue.** Dans l'image : `essai_fermer` 56 OK, `essai_lecteurs` 13 OK, mutations 174 sur 174 | [essais-1](resultats/tache-essais-1.log) |
+| **T6** | **Tenue.** Hermeto, et nous au chemin de Hermeto : code 0, `vendor/` de 17 fichiers, même empreinte `4f45e31b`, « all modules verified ». Go recalcule dans la copie ce qui manque (`.ziphash`, `.info`, `list`) | [cachemod-1](resultats/tache-cachemod-1.log) |
+
+**Constat.** Une tâche Tekton qui garde l'interface, l'image et le pod de `prefetch-gomod` produit avec `fermer.py`, dans les conditions du pod, une fermeture Go stable d'un passage à l'autre. Les deux modes de consommation du service la lisent sans écart avec Hermeto, **à condition qu'elle soit rangée au chemin de Hermeto** (`deps/gomod/pkg/mod/cache/download`) et non sous `deps/go`. Rien n'a été appliqué : la tâche n'a tourné ni dans un pod, ni dans le cluster. Faisable n'est pas adopté.
+
+### Carte de bascule (relevé du 26/11, rien de modifié)
+
+**Consommateurs du chemin Go de Hermeto, par mode :**
+
+| Mode | Fichier | Lu ou mesuré |
+|---|---|---|
+| Proxy fichier (`GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download`) | 08 `politique/taches/construire-image.signee.yaml` (Dockerfile contrôlé par son sha256 `d56985c1`) | lu, rejoué (T4) |
+| | 04 `Dockerfile` l. 8 | trouvé par grep : même ligne |
+| | 10 `outils/rebuild.sh` l. 109 | trouvé par grep |
+| Cache de modules (`cp deps/gomod/pkg/mod`, `GOPROXY=off`) | 06 `deb/preparer-deb.yaml` l. 162 et sa version signée | lu, rejoué (T6) |
+| | 05 `construction/preparer-rpm.yaml` l. 142 et sa version signée | lu, lignes identiques |
+| Lecture directe du zip | 13a `licences.py` l. 171 | trouvé par grep |
+| Non classés | 06 `rejeu/rebuild_deb.sh`, 07c `banc-hote.sh`, 08 `voie-d.sh`, et les bancs de 03, 04 et 13a | trouvés par grep seulement, non lus |
+
+**Garde-fous liés au nom `prefetch-gomod`.** Aucun n'a été exercé ; sous un autre nom, chacun arrête la tâche ou la prive de sortie :
+- 08 `politique/prefetch-sortie.yaml` : la CiliumNetworkPolicy sélectionne `tekton.dev/task: prefetch-gomod` ; c'est la seule sortie 443 publique ;
+- 08c `politiques/cilium-sortie/builds-sans-internet.yaml` l. 31 : l'exception au refus de toute sortie publique ;
+- 08 `politique/porte/porte.rego` l. 181 (et `porte_test.rego`) : la fermeture doit venir d'une tâche nommée exactement `prefetch-gomod`. Le banc de la porte Kyverno reprend cette règle.
+
+**À changer quel que soit le nom** :
+- 08 `porte/taches.yml` l. 39 : nouveau digest de bundle dans la liste revue ;
+- 03 `prefetch.sh`, étape `taches` : rendu et signature ;
+- 06 `fermetures/prefetch-gomod*.yaml` : copie de la version 2 pour deb ;
+- 08 `selecteurs.jq`, `preuves.sh`, 05 `s1*.patch`, 08c `sortie-builds.sh` : à relire.
+
+**Ce qui ne change pas** : `publier-fermeture` publie la fermeture telle quelle, et son digest est stable (T2). Ses couches changent : `fermeture.json` remplace le `.build-config.json` de Hermeto. Le texte « SBOM de Hermeto non publié » ne serait plus juste.
+
+**Objet neuf** : la ConfigMap `fermer-8e5b9268b6`, immuable, dans `builds`.
+
+**Réserves :**
+- `metadata.component` du SBOM vaut `depot`, le nom du dossier de clone : c'est à corriger dans la tâche avant le SBOM signé, sans retoucher `fermer.py`.
+- L'image n'a pas de `/usr/bin/git`, que `fermer.py` appelle pour les dépendances git : sans effet sur Go, bloquant pour les langages à dépendances git.
+- Pour les autres langages, il faut décider où vit le réglage relu (hôtes, dépôts Maven), qui doit rester hors des sources du projet.
+- Dans la répétition, les fichiers appartiennent à 65532 et non à root. Le Go est celui de l'image de prefetch, et non celui de l'image de build, qui n'a pas été relue. BuildKit n'est pas rejoué.
+
+**Reste à décider avant tout pod** (rien de tout cela sans accord) :
+- le chemin de Go ;
+- le nom de la tâche ;
+- la livraison du code : ConfigMap immuable comme ici, ou image dérivée sans Hermeto, construite par la plateforme ;
+- le pod d'essai, puis la signature et la liste revue.

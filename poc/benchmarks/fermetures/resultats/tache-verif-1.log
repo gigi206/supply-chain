@@ -1,0 +1,13 @@
+2026-11-26T14:55:15Z
+passage-1 : fichiers ['bom.json', 'deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'fermeture.json']
+passage-1 : metadata.component {"type": "application", "name": "depot", "bom-ref": "racine"}
+passage-1 : propriétés de metadata [{"name": "supply-chain:fermeture-complete", "value": "oui"}, {"name": "supply-chain:refus", "value": "0"}]
+passage-1 : composants [('pkg:golang/example.com/supply-chain/sample-app', ['true']), ('pkg:golang/github.com/go-chi/chi/v5@v5.2.3', ['WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE='])]
+passage-1 : refus de fermeture.json []
+cas-7 : fichiers ['bom.json', 'deps/go/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'fermeture.json']
+cas-7 : metadata.component {"type": "application", "name": "depot", "bom-ref": "racine"}
+cas-7 : propriétés de metadata [{"name": "supply-chain:fermeture-complete", "value": "non"}, {"name": "supply-chain:refus", "value": "1"}]
+cas-7 : composants [('pkg:golang/example.com/supply-chain/sample-app', ['true']), ('pkg:golang/github.com/go-chi/chi/v5@v5.2.3', ['empreinte h1 fausse : attendu AAAt9uxdsAbgIYgid+BpYc+l…, reçu WQIt9uxdsAbgIYgid+BpYc+l…', 'AAAt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE='])]
+cas-7 : refus de fermeture.json [{'purl': 'pkg:golang/github.com/go-chi/chi/v5@v5.2.3', 'raison': 'empreinte h1 fausse : attendu AAAt9uxdsAbgIYgid+BpYc+l…, reçu WQIt9uxdsAbgIYgid+BpYc+l…'}]
+CODE DE SORTIE 0
+2026-11-26T14:55:15Z
