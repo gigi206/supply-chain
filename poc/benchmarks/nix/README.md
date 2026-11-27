@@ -53,3 +53,5 @@ Jalon B14 (27/11/2026) : clé fichier poc-nix-cache-1 détruite (« La retirer �
 Jalon B15 (27/11/2026) : sample-app (binaire statique, web, image) construite depuis hex0, sans graine Rust (web par importNpmLock), dans un store nourri par cache-openbao seul ; reproductible ; fakeroot épinglé sur aa78545f (« Épingler aa78545f ») ; rien signé : [resultats/b15.md](resultats/b15.md).
 
 Jalon B16 (27/11/2026) : sample-app publiée dans cache-openbao (narinfo signés par supply-chain-nix-1) et attestée (provenance SLSA v1 sous DSSE, clé dédiée supply-chain-attestation-1 posée sur le cluster, « Clé dédiée (Recommandé) »), vérifiée aussi par cosign ; aucun niveau SLSA établi (L1 demande une provenance générée automatiquement par la plateforme) : [resultats/b16.md](resultats/b16.md).
+
+Jalon B17 (27/11/2026) : construction complète depuis un commit propre, provenance écrite par le même passage (433 sources, 148 substitutions), NarHash identiques à B15 ; non signée ; L1 tenu en auto-évaluation : [resultats/b17.md](resultats/b17.md).
