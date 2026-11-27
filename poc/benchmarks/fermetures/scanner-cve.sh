@@ -134,6 +134,7 @@ LODASH_URL=https://registry.npmjs.org/lodash/-/lodash-4.17.20.tgz
 CHI5="GHSA-3fxj-6jh8-hvhx GHSA-j6qf-3m9c-vwj3 GHSA-mqqf-5wvp-8fh8 GO-2026-5775 GO-2026-5777"   # VEX du deb 734e2abd (07d)
 ZLIB2="CVE-2018-25032 CVE-2022-37434"   # plages nvd:cpe de zlib qui contiennent 1.2.11 (scanner-cve-plages-1)
 LODASH4="GHSA-29mw-wpgm-hmr9 GHSA-35jh-r3h4-6jhm GHSA-r5fr-rjxr-66jc GHSA-xxjr-mmjv-4gpg"   # plages npm qui contiennent 4.17.20
+LODASH_CPE="CVE-2020-28500 CVE-2021-23337 CVE-2025-13465 CVE-2026-4800"   # plages nvd:cpe de lodash qui contiennent 4.17.20 (plages-2)
 
 gabarit() { # composant (JSON) : SBOM CycloneDX 1.6 de la forme de scan-outil fusion, un seul composant
   jq -n --argjson c "$1" --arg i "$IMAGE_ESSAI" '($i | capture("^(?:[^/]+/)*(?<n>[^/@:]+)@(?<d>sha256:[0-9a-f]{64})$")) as $m
@@ -219,11 +220,36 @@ passage() {
   echo "     perdus par la fusion : $(comm -23 <(tr ' ' '\n' <<< "$r1" | sort) <(tr ' ' '\n' <<< "$r2" | sort) | paste -sd' ' - | cut -c1-300)"
 }
 
+passage2() { # additif après le passage 1 : les composants de type « file » ne sont pas ingérés ; mêmes cas en type « library »
+  [ -d "$W/dbcache" ] && [ -x "$W/outil/scan-outil" ] || arret "preparer d'abord"
+  mkdir -p "$W/cas"; echo '{"components": []}' > "$W/cas/vide.json"
+  local g1 g2 g3 g4 l1
+  g1=$(jq -nc --arg p "pkg:generic/zlib-1.2.11.tar.gz?checksum=sha256:$NUL64&download_url=$ZLIB_URL" --arg u "$ZLIB_URL" \
+    '{"bom-ref": $p, externalReferences: [{type: "distribution", url: $u}], name: "zlib-1.2.11.tar.gz",
+      properties: [{name: "hermeto:found_by", value: "hermeto"}], purl: $p, type: "library"}')   # G1, seul le type change
+  g2=$(jq -c --arg p "pkg:generic/zlib@1.2.11?checksum=sha256:$NUL64&download_url=$ZLIB_URL" '.name = "zlib" | .version = "1.2.11" | .purl = $p | .["bom-ref"] = $p' <<< "$g1")
+  g3=$(jq -c '.cpe = "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*"' <<< "$g2")
+  g4=$(jq -c '.purl = "pkg:github/madler/zlib@v1.2.11" | .["bom-ref"] = .purl | .version = "v1.2.11"' <<< "$g2")
+  l1=$(jq -nc --arg p "pkg:generic/lodash@4.17.20?checksum=sha256:$NUL64&download_url=$LODASH_URL" --arg u "$LODASH_URL" \
+    '{"bom-ref": $p, externalReferences: [{type: "distribution", url: $u}], name: "lodash", version: "4.17.20",
+      properties: [{name: "hermeto:found_by", value: "hermeto"}], purl: $p, type: "library"}')
+  cas G1L "zlib, forme de Hermeto, type library" "$g1" aucun aucun
+  cas G1La "zlib, forme de Hermeto, type library" "$g1" aucun aucun --add-cpes-if-none
+  cas G2L "zlib, pkg:generic avec version, type library" "$g2" aucun aucun
+  cas G2La "zlib, pkg:generic avec version, type library" "$g2" "$ZLIB2" "$ZLIB2" --add-cpes-if-none
+  cas G3L "zlib, pkg:generic avec version et CPE, type library" "$g3" "$ZLIB2" aucun
+  cas G4L "zlib, PURL typé pkg:github, type library" "$g4" aucun aucun
+  cas L1L "lodash, pkg:generic avec version, type library" "$l1" aucun aucun
+  cas L1La "lodash, pkg:generic avec version, type library" "$l1" "$LODASH_CPE" "$LODASH_CPE" --add-cpes-if-none
+}
+
 case "${1:-}" in
   preparer) preparer ;;
   choisir) choisir ;;
   plages) plages ;;
   passage) passage ;;
+  passage2) passage2 ;;
+  plages2) plages_de "lodash (CPE)" --pkg 'cpe:2.3:a:lodash:lodash:*:*:*:*:*:*:*:*' ;;
   effacer) rm -rf -- "${W:?}"; attendu "dossier de travail effacé" "$([ -e "$W" ] && echo présent || echo absent)" absent ;;
   *) echo "usage : bash scanner-cve.sh preparer|choisir|passage|effacer" >&2; exit 2 ;;
 esac

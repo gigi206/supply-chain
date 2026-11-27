@@ -2501,3 +2501,43 @@ Les prédictions sont commitées avant le passage, et la base est effacée à la
 - **G1 tenue.** Le composant generic de Hermeto, sans version, n'est jugeable par aucun réglage. L'objection du propriétaire est alors mesurée.
 - **L2 tenue.** Un PURL typé suffit là où l'écosystème existe.
 - **D1 et D2 tenues.** Pour un deb, il faut `distro=` (ou `--distro`), ce que Syft n'écrit pas sur un `.deb` isolé.
+
+## Ce dont le scanner a besoin : verdicts du passage 1, erratum et additif (12:57:30)
+
+**Passage 1** ([scanner-cve-passage-1](resultats/scanner-cve-passage-1.log), de 12:55:49 à 12:56:17 UTC) : **24 cas, 3 écarts.**
+
+| Cas | Verdict | Mesure |
+|---|---|---|
+| **T1** | **Tenue** | Les 5 identifiants, tel quel et après la fusion (`github:language:go` et `govulndb:language:go`, correspondance directe). Le témoin est positif |
+| **G1, G1a** | Tenues, **mais à vide** | 0 artefact ingéré, tel quel comme après la fusion |
+| **G2** | Tenue, à vide | 0 artefact ingéré |
+| **G2a** | **Non tenue** (tel quel et fusion) | 0 artefact ingéré : rien à juger |
+| **G3** | **Non tenue tel quel** ; tenue à vide par la fusion | 0 artefact ingéré, même avec un CPE |
+| **G4, L1** | Tenues, à vide | 0 artefact ingéré |
+| **L2** | **Tenue** | `pkg:npm/lodash@4.17.20` est ingéré (type `npm`) et trouve les 4 avis, tel quel et après la fusion |
+| **D1** | **Tenue** | Ingéré (type `deb`, 0 CPE), rien de trouvé sans distro |
+| **D2, D3** | **Tenues** | 57 identifiants, tous `debian:distro:debian:12` en correspondance directe. Résultat égal avec `distro=` dans le PURL ou avec `--distro debian:12`, tel quel et après la fusion, qui garde le qualificatif |
+| **S1** | **Tenue** | Tel quel, 145 identifiants (`govulndb` et `nvd:cpe`) ; après la fusion, 62 (`govulndb` seul). Les 83 perdus sont exactement ceux que seul le CPE trouvait |
+
+**Erratum : la cause des trois écarts.** Mes variantes G2 à G4 et L1 avaient gardé le type `file` du composant de Hermeto. Le décodeur CycloneDX de Syft 1.38.0 (celui de Grype 0.104.1) n'ingère pas un composant de type `file` : 0 artefact, quels que soient sa version, son PURL ou son CPE. Les zéros de G1 à G4 et L1 ne disent donc rien de l'effet du PURL ou du CPE. Le relevé d'ingestion, ajouté sur avis du conseiller, l'a montré.
+
+**Ce qui est déjà acquis.**
+- **Un composant generic de Hermeto n'est pas lu du tout par Grype.** Il porte le type `file`, et c'est le type qui l'exclut, avant même la question de la version. La fusion garde le type tel quel (`t := c.Type`) : dans le service, le même composant serait exclu de la même façon. C'est mesuré.
+- **La fusion de la 07a coûte déjà des correspondances sur ce que le service scanne.** Sur la `stdlib` de go1.24.4, elle en fait perdre 83 sur 145, toutes trouvées par CPE. Cela explique l'écart « 145 par `grype dir:` contre 62 sur la plateforme » relevé par la 07d.
+- **Pour un deb, il faut la distribution**, par `distro=` dans le PURL (qui passe la fusion) ou par `--distro`.
+- **Un PURL typé suffit** là où l'écosystème existe (npm).
+
+**Additif : prédictions du passage 2** (`scanner-cve.sh passage2`, journal `scanner-cve-passage-2`). Ce sont les mêmes composants, au type près (`library` au lieu de `file`). [scanner-cve-plages-2](resultats/scanner-cve-plages-2.log) donne les plages NVD de lodash par CPE : CVE-2020-28500, CVE-2021-23337, CVE-2025-13465 et CVE-2026-4800 contiennent 4.17.20.
+
+| Cas | Composant (type `library`) | Tel quel | Par la fusion |
+|---|---|---|---|
+| **G1L** | forme de Hermeto (sans version) | aucun : ingéré sans version | aucun : écarté par la fusion |
+| **G1La** | G1L, avec `--add-cpes-if-none` | aucun | aucun |
+| **G2L** | `pkg:generic/zlib@1.2.11` | aucun : ni matcher, ni CPE | aucun |
+| **G2La** | G2L, avec `--add-cpes-if-none` | CVE-2018-25032 et CVE-2022-37434 | les mêmes 2 |
+| **G3L** | G2L avec le CPE `zlib:zlib:1.2.11` | CVE-2018-25032 et CVE-2022-37434 | **aucun** : la fusion perd le CPE |
+| **G4L** | `pkg:github/madler/zlib@v1.2.11` | aucun | aucun |
+| **L1L** | `pkg:generic/lodash@4.17.20` | aucun | aucun |
+| **L1La** | L1L, avec `--add-cpes-if-none` | les 4 CVE de NVD | les mêmes 4 |
+
+Le passage 2 compte 16 cas. Le passage 1 n'est pas rejoué : ses cas tenus restent tenus, et ses trois écarts sont expliqués par le type.
