@@ -2843,3 +2843,41 @@ Tout candidat doit donc livrer une fermeture que ces chaînes consomment, ou pay
 - **Formes exactes de Hermeto** : juger par Grype ses PURL de cargo, pypi, gem, maven et rpm, et ses PURL qualifiés de npm et golang. Il faudrait tirer la base une troisième fois, ce qui demande un accord. Cela chiffre la réécriture du SBOM, sans départager les candidats.
 
 **La PR refusée.** Le numéro n'a pas été donné. Le défaut consigné tient : la phrase sera retirée avant toute poussée.
+
+## Colonne Nix, à sec : relevé et prédictions (15:09:06)
+
+**Accord** : « Nix, à sec ».
+
+**Source** : nixpkgs épinglé par le `flake.lock` de B18 (branche `claude/nix-flake-s3-cache-b7dd5c`) :
+- révision `0dc498bfe49baeb18b0f9891e800b53bb2603193`, branche `nixos-26.05` ;
+- narHash `sha256-s/0jq8us…`.
+
+Le chemin que donne ce narHash, `/nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source`, est déjà dans le store du poste (`.version` : 26.05), relevé à 15:08 UTC.
+
+**Comment la lecture se fait** : hors réseau, sans évaluation Nix (aucun `nix eval` ni `nix build`), en lisant seulement les fichiers. Le script la journalise, et son intégrité est contrôlée d'abord (`nix-store --verify-path` et narHash comparé au `flake.lock`).
+
+**Critères** (fixés dans la section précédente, avant toute lecture) :
+- **a** : le verrou du projet est lu tel quel ; une conversion préalable vers un format Nix compte comme du code à porter ;
+- **b** : chaque dépendance a son empreinte. Une empreinte unique sur toute la fermeture (dérivation à sortie fixe) ne compte pas ;
+- **c** : rien du projet n'est exécuté au prefetch ;
+- **d** : la fermeture est consommable par la 05 et la 06. Cela ne vaut que pour Go (cache de modules, ou proxy fichier pour la 08) et npm (à plat) : ce sont les seuls types que ces chaînes consomment.
+
+**Prédictions**, écrites de mémoire **avant** la lecture. Ce ne sont pas des cases du tableau : seule la lecture remplira la colonne.
+
+| Type | Outil attendu dans nixpkgs | a | b | c | d | Confiance |
+|---|---|---|---|---|---|---|
+| `gomod` | `buildGoModule` | oui | non : un `vendorHash` unique ; `go.sum` contrôlé par go à l'intérieur | oui pour go lui-même ; les crochets de la recette peuvent passer dans la dérivation des modules | oui avec `proxyVendor` (cache de téléchargement) ; non sans (`vendor/`) | moyenne |
+| `npm` | `importNpmLock` ; `fetchNpmDeps` | oui | `importNpmLock` : oui, une par paquet ; `fetchNpmDeps` : non, empreinte unique | oui : `importNpmLock` est du Nix pur, et `prefetch-npm-deps` lit le verrou sans le projet | non sans adaptation : des chemins du store, pas le « à plat » de Hermeto | moyenne |
+| `pnpm` | `pnpm.fetchDeps` | oui | non : empreinte unique | non garanti : pnpm tourne dans le projet et lit sa configuration | — | basse |
+| `yarn` 1 | `fetchYarnDeps` | oui | non : empreinte unique | oui | — | moyenne |
+| `yarn` 2+ | un récupérateur dédié à berry | oui | non garanti | N | — | basse |
+| `cargo` | `importCargoLock` ; `fetchCargoVendor` | oui | `importCargoLock` : oui ; `fetchCargoVendor` : non | oui | — | moyenne |
+| `pip` | aucun lecteur de `requirements.txt` épinglé : les paquets viennent de l'ensemble de nixpkgs | **non** | — | — | — | moyenne |
+| `x-uv` | aucun lecteur de `uv.lock` dans nixpkgs (uv2nix est hors de nixpkgs) | **non** | — | — | — | moyenne |
+| `bundler` | `bundlerEnv`, avec un `gemset.nix` produit par bundix | **non** : conversion | oui, dans `gemset.nix` | oui | — | moyenne |
+| `x-maven` | `maven.buildMavenPackage` (`mvnHash`) | pas de verrou : le `pom.xml` | non : empreinte unique | **non** : Maven lance les plugins du projet | — | moyenne |
+| `generic` | `fetchurl` | sans objet : la recette liste les adresses | oui | oui | — | haute |
+
+**Ajouts lus au passage**, sans prédiction de case :
+- la licence de nixpkgs (`COPYING`), et celle de Nix d'après sa recette ;
+- la présence dans nixpkgs de générateurs de SBOM pour Nix (sbomnix, bombon), notée « présent » ou « absent » seulement.
