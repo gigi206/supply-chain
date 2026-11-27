@@ -222,3 +222,17 @@ lit ce dossier (`construire-deb.yaml`, `entrees.tar`). La 1.0.0-4 passe donc par
 | Id | Prédiction ([`source-lintian-4.sh`](../source-lintian-4.sh), [journal](source-lintian-4.log)) | Confiance |
 |---|---|---|
 | R2a | 8 cas, 0 écart. Le témoin (debian/ de `bf5ad049`, src du banc G) redonne le `.dsc` du pod de la 1.0.0-3 (`793d29fd…`). Le `.dsc` de la 1.0.0-4 est autre, et devient la prédiction de L0. Lintian 2.122.0 sur les deux sources : code 0, les deux mêmes étiquettes `I:` qu'en 1.0.0-3, aucune sur le copyright | Moyenne : méthode tenue pour T et G du banc (`lintian-go.sh`), jamais jouée sur un copyright de cette taille |
+
+## R2a : résultat du passage 1 (écrit à 2026-11-27T14:27:54Z)
+
+Lancé à 14:27:11Z, HEAD `8a474fb8` (celui de la prédiction) ; [journal](source-lintian-4.log) : 9 cas (8 prédits, mal comptés), **1 écart** :
+le `.dsc` du témoin vaut `bf0763ad…`, pas `793d29fd…`. **R2a : non tenue.** Cause mesurée sur les fichiers rapatriés du pod de la
+1.0.0-3 (`07d/deb-go/essai/w.tar`, lus seulement) : `orig.tar.gz` égal ; `debian.tar.xz` de même taille et de même contenu (`diff -r`
+vide), mais ses modes sont en g+w (`rw-rw-r--`, umask 002 de l'hôte), contre `rw-r--r--` dans le pod. Les modes de `preparer-deb`
+(P4 de `deb-go.sh`) n'étaient pas appliqués, et `lintian-go.sh` ne les appliquait pas non plus : il copiait le `debian/` du banc. C'est un
+oubli de ma part. Lintian rend le code 0 sur les deux sources, avec les deux mêmes étiquettes `I:`, et aucune sur le copyright :
+**lintian tenu**.
+
+Correction : modes 0755, 0644, et 0755 pour `rules` appliqués aux deux `debian/`, avec deux cas qui les mesurent. Passage `-2`
+([journal](source-lintian-4-2.log)) : **11 cas, 0 écart**. Le témoin doit valoir `793d29fd…` ; le `.dsc` de la 1.0.0-4 est autre que
+`aaa93ba3…` (modes). Confiance : haute (seule cause mesurée).

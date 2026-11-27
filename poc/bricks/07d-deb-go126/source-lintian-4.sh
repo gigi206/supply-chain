@@ -34,6 +34,13 @@ cp -a "$PKGV/debian/." "$X/deb-4/"
 attendu "packaging/ sans modification hors commit" "$(git status --porcelain -- "$PKGV" | wc -l)" 0
 attendu "copyright de la 1.0.0-4 (validé)" "$(sha "$X/deb-4/copyright")" d8a1747ffc5499ca91c50744f331c679a0c42aa9db7c7b969e7e7fec2282310f
 attendu "src du banc G (lu)" "$(test -d "$B/G/src" && echo présent)" présent
+# Modes de preparer-deb (comme P4 de deb-go.sh) : sans eux, le debian.tar.xz garde les modes g+w de l'umask de l'hôte et le .dsc
+# diffère de celui du pod, à contenu égal (passage 1, journal source-lintian-4.log, correction du 27/11/2026)
+for v in temoin 4; do
+  find "$X/deb-$v" -type d -exec chmod 0755 {} \; ; find "$X/deb-$v" -type f -exec chmod 0644 {} \; ; chmod 0755 "$X/deb-$v/rules"
+  attendu "modes de debian/ $v (comme preparer-deb)" "$(find "$X/deb-$v" -mindepth 1 -printf '%P %m\n' | sort | paste -sd',')" \
+    "changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source 755,source/format 644"
+done
 for v in temoin 4; do
   s=$X/src-$v; mkdir -p "$s"
   c=$X/deb-$v/changelog
