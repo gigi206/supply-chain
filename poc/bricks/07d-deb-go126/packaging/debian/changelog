@@ -1,3 +1,13 @@
+sample-app (1.0.0-4) trixie; urgency=medium
+
+  * debian/copyright : Comment: généré depuis l'archive go1.26.11 par
+    copyright-go-amont.sh (brique 07d), au lieu d'un texte écrit à la main :
+    go/LICENSE et go/PATENTS recopiés, notices des fichiers liés au binaire
+    (Inferno, fiat-crypto, SunPro, domaine public de Rijndael), notice 8
+    (Moshier) retirée (décision du propriétaire du 27/11/2026).
+
+ -- Contributeurs de gigi206/supply-chain <poc@supply-chain.invalid>  Fri, 27 Nov 2026 12:56:33 +0000
+
 sample-app (1.0.0-3) trixie; urgency=medium
 
   * Compilation par Go amont go1.26.11, hors paquet Debian (brique 07d).

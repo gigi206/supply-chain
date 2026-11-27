@@ -1,0 +1,37 @@
+# Comment: de debian/copyright généré depuis go1.26.11, mode verifier, 2026-11-27T12:55:53Z, 0242c824
+OK   sha256 de l'archive : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   sha256 du deb 1.0.0-3 : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+OK   table liée à l'archive : ('go1.26.11', '9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec')
+OK   entrées de la table, toutes revues : (5, True)
+OK   sha256 du binaire du deb 1.0.0-3 : ce1a6502
+OK   fichiers liés (701 comme R0) : 701
+OK   fichiers liés portant « Stephen L. Moshier » (notice 8) : []
+OK   fichiers liés portant « Lucent Technologies » (notice 3) : ['runtime/memmove_amd64.s']
+OK   fichiers liés portant « Sun Microsystems » (notice 9) : ['math/log.go']
+OK   fichiers liés portant « The fiat-crypto Authors » : ['crypto/internal/fips140/edwards25519/scalar.go']
+OK   fichiers liés portant « placed in the public domain » : ['crypto/internal/fips140/aes/aes_generic.go']
+archive : 16715 membre(s), tous sous go/
+OK   sha256 du texte de go/LICENSE (fichier) = table : 911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad
+OK   sha256 du texte de go/PATENTS (fichier) = table : 96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc
+OK   sha256 du texte de go/src/runtime/memmove_amd64.s (en-tête) = table : 5df7642a09cac101c8c1b2645b9b3f7d3b654064fceb2b71fcf7f0b3951cb25d
+OK   sha256 du texte de go/src/crypto/internal/fips140/edwards25519/scalar.go (bloc) = table : ed002e277019387dfa1ce3fd1ca894af51e3c2f8a72a1caa0e9671fc04896923
+OK   sha256 du texte de go/src/math/log.go (bloc) = table : c274c3777b8d59d6c09f8af7e6f6cb1faf37cf01870deddca1a3432a76c65c79
+OK   sha256 du texte de go/src/crypto/internal/fips140/aes/aes_generic.go (bloc) = table : ee16f079f3bb6829f925c958917e455acef4b90d2939b5a32ae495563175c4df
+OK   deux générations égales : True
+OK   décodage inverse du Comment: égal aux lignes générées : True
+OK   décodage de go/src/crypto/internal/fips140/edwards25519/scalar.go : sha256 du texte : ed002e277019387dfa1ce3fd1ca894af51e3c2f8a72a1caa0e9671fc04896923
+OK   décodage de go/src/math/log.go : sha256 du texte : c274c3777b8d59d6c09f8af7e6f6cb1faf37cf01870deddca1a3432a76c65c79
+OK   décodage de go/src/crypto/internal/fips140/aes/aes_generic.go : sha256 du texte : ee16f079f3bb6829f925c958917e455acef4b90d2939b5a32ae495563175c4df
+OK   décodage de go/LICENSE : sha256 du texte : 911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad
+OK   décodage de go/PATENTS : sha256 du texte : 96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc
+OK   décodage de go/src/runtime/memmove_amd64.s : sha256 du texte : 5df7642a09cac101c8c1b2645b9b3f7d3b654064fceb2b71fcf7f0b3951cb25d
+OK   partie qui suit l'en-tête égale à HEAD (octet pour octet) : True
+Comment: 158 lignes ; caractères non ASCII : 33 (©«»àèéê)
+  « Texte de la licence Go : » contre go/LICENSE + go/PATENTS : 420 mots contre 420, ratio 1.000, 0 écart(s)
+OK   constat « Texte de la licence Go : » : écarts : 0 écart(s)
+  « Texte de la licence X11 : » contre go/src/runtime/memmove_amd64.s : 219 mots contre 219, ratio 1.000, 0 écart(s)
+OK   constat « Texte de la licence X11 : » : écarts : 0 écart(s)
+OK   expression DEP-5 du deb inchangée : Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)
+sha256 du copyright généré : ff071ff1e21389ec3aa06966fdbbf240541cfa6b6cec12f97286ed08e205ae74 (11739 octets, 222 lignes)
+KO   poc/bricks/07d-deb-go126/packaging/debian/copyright égal au texte généré (cmp) : False (attendu True)
+## bilan : 30 cas, 1 écart(s)
