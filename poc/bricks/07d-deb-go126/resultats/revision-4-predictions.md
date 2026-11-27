@@ -467,3 +467,16 @@ TriggerTemplate sur `517161f1`. **Tenue. R5 : fait** (accord « J'autorise les d
 | Id | Prédiction (`pipeline`, accord nommé, [journal](construction-go-4-pipeline.log) ; puis `comparaison` et `provenance`, lecture) | Confiance |
 |---|---|---|
 | R6a | Deux PipelineRuns l'un après l'autre (`s6-07d-deb4-1`, `-2`), de l'ordre de 6 à 8 min chacun (21:25-21:32 et 21:32-21:38 le 26/11) ; E1 construire en Kata sur `sc-build`, les autres tâches sans runtime, sur `sc-build` ; E2 réussis ; **E3 artefact `sha256:17cc214b…` deux fois, égal à l'essai** ; E4 signés par Chains. `comparaison` : deb `b87f58bd` deux fois, 158 Installed-Build-Depends. `provenance` : une enveloppe, sujet, source `6391fd43`, dépendances dont packaging `d4b7f14c` et pipeline `8ca3739a`, Kata dans la spec signée, clé des tâches refusée. Le deb en service et les déclencheurs ne changent pas | Haute (le 26/11, la plateforme a égalé l'essai) |
+
+## R6 : PipelineRuns lancés ; porte préparée à sec (note de 2026-11-27T15:14:08Z)
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu les deux PipelineRuns qui construisent le deb 1.0.0-4
+sur la plateforme ? » (options « J'autorise » et « Un seul PipelineRun ») ; `pipeline` lancé en arrière-plan, HEAD `a819a1c1`.
+
+[`porte-go-4.sh`](../porte-go-4.sh) est une copie de `porte-go.sh`, réduite à `juger`. `poser` n'est pas rejoué : la liste revue ne
+change pas (`taches.yml` inchangé depuis `e0f94cf4`, antérieur au `poser` du 26/11 ; J0 le vérifie sur le cluster). Le deb neuf est
+`17cc214b`, les Jobs s'appellent `porte-07d-deb4` et `porte-07d-deb4-06`, et le témoin reste `60f25f5c`.
+
+| Id | Prédiction (`juger`, accord nommé, [journal](porte-go-4-juger.log)) | Confiance |
+|---|---|---|
+| R6b | J0 : `taches.yml` du cluster = dépôt, 0 PipelineRun en cours. J1 deb `17cc214b` : `ec` en succès, sans violation, avertissement `trusted_task.tagged`, horodatage complet, mêmes cinq règles du PoC parmi les succès. J2 : VSA et scan refusés (étapes 9 et R8). J3 témoin `60f25f5c` : verdict du 26/11 (`true`, ok, ok) | Haute si R6a tient |
