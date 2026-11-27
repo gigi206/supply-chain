@@ -62,7 +62,7 @@ CR3=poc/bricks/07d-deb-go126/packaging/debian/copyright                     # co
 # Révision 1.0.0-4 de la 07d (27/11/2026, pas R2) : CR3 porte désormais le copyright de la 1.0.0-4 (d8a1747f, validé) ; deb_amont
 # sur le deb 1.0.0-3 sortirait donc en « ÉCART copyright », attendu. Étapes *_amont4 : même chose sur le deb 1.0.0-4 de l'essai.
 DEB4=${DEB4:-$HOME/.cache/supply-chain-poc/07d/deb-go-4/essai/deb/sample-app_1.0.0-4_amd64.deb}
-DEB4_SHA=@DEB4_SHA@   # deb 1.0.0-4 de l'essai (deb-go-4-analyse.log)
+DEB4_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf   # deb 1.0.0-4 de l'essai (deb-go-4-analyse.log)
 GOA=${GOA:-$HOME/.cache/supply-chain-poc/10/telechargements/go1.26.11.linux-amd64.tar.gz}
 GOA_SHA=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec    # go-domaine.sh de la 07c ; .asc vérifié par la 07d
 TABLE_GOA=$here/traductions-go-amont.json
