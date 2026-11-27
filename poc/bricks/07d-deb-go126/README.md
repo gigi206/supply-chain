@@ -1052,3 +1052,13 @@ l'archive ? ». [Carte de la cascade R0 à R10 et prédictions](resultats/revisi
 - Décision « Ajouter les deux » : l'expression de Go amont devient `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`, conforme
   ([A8](../13a-licences/resultats/paquets-predictions.md)).
 - Suite : R1, le `Comment:` généré depuis l'archive, puis relu par le propriétaire.
+
+## Additif (note de 2026-11-27T12:58:04Z) : 1.0.0-4, R1 fait à sec (dépôt seulement)
+
+- [`copyright-go-amont.sh`](copyright-go-amont.sh) génère le `Comment:` de `packaging/debian/copyright` depuis l'archive go1.26.11 :
+  textes pris par la table revue de la 13a et vérifiés par sha256, et décodage inverse du fichier produit. 30 cas, 0 écart, constats
+  « Go » et « X11 » à 0 écart ([résultat](resultats/revision-4-predictions.md)).
+- Changelog 1.0.0-4 daté `Fri, 27 Nov 2026 12:56:33 +0000`. [correctif-go-amont.patch](correctif-go-amont.patch) régénéré par
+  [`correctif-go-amont.sh`](correctif-go-amont.sh) (269 lignes, contrôle P2 rejoué : 4 cas, 0 écart).
+- Le diff mesure la cause de la 1.0.0-4 : l'ancien texte « Go » portait « Google Inc. » et un texte de brevets autre que `go/PATENTS`.
+- **Rien dans Zot** : le texte entier attend la relecture du propriétaire.

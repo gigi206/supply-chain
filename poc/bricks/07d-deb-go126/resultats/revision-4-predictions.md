@@ -122,3 +122,35 @@ entre les deux) et « Texte de la licence X11 : » (en-tête entier de `memmove_
 | R1c | Changelog : entrée 1.0.0-4 en tête, datée par `LC_ALL=C date -u -R` dans la commande qui l'écrit. Si la relecture change le texte, la date est gardée (le build n'est pas fait) et seul le copyright est régénéré | — |
 | R1d | Correctif régénéré (`diff -ruN` d'une copie de `git archive HEAD poc/packaging` contre `packaging/`) ; contrôle P2 de `deb-go.sh` rejoué seul : `patch --dry-run`, 0 `.orig` ni `.rej`, `diff -r` égal. Comparé à l'ancien correctif : hunks du changelog et du copyright changés, les autres identiques aux dates d'en-tête près. `deb-go.sh` n'est pas lancé (`PKGGO` épinglé à `b11c99a9` : il échouerait ; le digest relève de R2) | Moyenne |
 | R1e | Lintian : non mesuré avant R2 | — |
+
+## R1 : résultat (écrit à 2026-11-27T12:58:04Z)
+
+- **R1a** : lancé à 12:55:53Z, HEAD `0242c824` (celui de la prédiction) ; [journal](copyright-go-amont-verifier.log) : 30 cas, 1 écart,
+  le dernier (fichier du dépôt encore en 1.0.0-3). Notice 8 : aucun fichier lié ; notices 3 et 9, fiat-crypto et domaine public : un
+  fichier lié chacune ; six sha256 égaux à la table (ou à la mesure de 12:53:54Z pour Rijndael) et au décodage inverse ; constats
+  « Go » (420 mots contre 420) et « X11 » (219 contre 219) à 0 écart ; expression DEP-5 du deb inchangée
+  (`Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)`) ; aucune ligne refusée par le codage. **Tenue.**
+- **R1b** : `ecrire` à 12:56:08Z ([journal](copyright-go-amont-ecrire.log)), puis `verifier` à 12:56:16Z ([journal](copyright-go-amont.log)) :
+  30 cas, 0 écart chacun, copyright généré sha256 `ff071ff1e21389ec…` (11 739 octets, 222 lignes ; `Comment:` de 158 lignes, 33
+  caractères non ASCII : ©, «, », à, è, é, ê). **Tenue.**
+- **R1c** : entrée 1.0.0-4 datée `Fri, 27 Nov 2026 12:56:33 +0000`, par `LC_ALL=C date -u -R` dans la commande qui l'a écrite
+  (commit `fd357008`). **Tenue.**
+- **R1d** : [`correctif-go-amont.sh`](../correctif-go-amont.sh) lancé à 12:57:13Z, HEAD `fd357008` ; [journal](correctif-go-amont.log) :
+  4 cas, 0 écart (`patch --dry-run`, 0 reste, `diff -r` égal). Correctif de 269 lignes (122 avant), sha256 `970336304c0874bc…` ; les
+  201 lignes changées sont toutes dans les hunks du changelog et du copyright. **Tenue.**
+- **R1e** : lintian non mesuré (R2).
+
+**Cause de la 1.0.0-4, mesurée par le diff** : le bloc « Texte de la licence Go » de la 1.0.0-3 n'était pas le texte de l'archive. Il
+portait « Copyright © 2009 The Go Authors. All rights reserved. » (l'archive : « Copyright 2009 The Go Authors. ») et « Google Inc. »
+(l'archive : « Google LLC »). Son texte de brevets différait aussi de `go/PATENTS` : le titre « Additional IP Rights Grant (Patents) »
+et la définition de « This implementation » manquaient, et la clause de résiliation n'avait pas la même rédaction.
+
+**À relire par le propriétaire (texte entier), avant toute écriture dans Zot :**
+- l'introduction en français, et les titres des trois notices neuves ;
+- les adresses électroniques des trois auteurs de Rijndael, recopiées telles que dans la notice de l'archive ;
+- le titre « Texte de la licence X11 : », gardé mot pour mot pour le constat de `paquets.py`, alors qu'il couvre l'en-tête entier de
+  `memmove_amd64.s` (provenance Inferno et lignes de copyright comprises) ;
+- cinq lignes de plus de 80 caractères (première ligne du `Comment:`, titre de fiat-crypto, ligne Vita Nuova de l'en-tête de memmove,
+  et deux lignes des paragraphes `Files` inchangés, relevées par `awk` après coup) : effet sur lintian non mesuré (R2) ; le copyright
+  de la 1.0.0-3 en avait quatre, et lintian y rendait le code 0.
+Si la relecture change le texte, le générateur est modifié et relancé ; la date du changelog est gardée.
