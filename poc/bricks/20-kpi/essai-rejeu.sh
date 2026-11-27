@@ -27,7 +27,8 @@ dernier() { tail -1 "$T/sortie"; }
   echo "## 3. deux clés réécrites, relevé périmé"
   clone; for f in 08-trust-plane/resultats/chains-cle-publique.pem 07a-sbom-grype/resultats/vex-cle-publique.pem; do echo >> "$T/c/$B/$f"; done
   sed -i '/\tnon-epingle$/d' "$T/c/$K/releve/dates-git.tsv"
-  attendu "lignes retirées du relevé" "$(git -C "$T/c" diff --numstat HEAD -- "$K/releve/dates-git.tsv" | cut -f1,2 | tr '\t' ' ')" "0 3"
+  # 3 lignes non-epingle jusqu'au 27/11 ; 2 depuis le relevé de la 07d (ed471138 daté par PIPE06, décision « Garder, avec réserve »)
+  attendu "lignes retirées du relevé" "$(git -C "$T/c" diff --numstat HEAD -- "$K/releve/dates-git.tsv" | cut -f1,2 | tr '\t' ' ')" "0 2"
   lancer sec; attendu "sec : clés, relevé" "$(dernier), $(grep -c '^KO' "$T/sortie") KO, $(grep -o 'différentes de HEAD : [0-9]*' "$T/sortie")" "code 1, 2 KO, différentes de HEAD : 2"
   export SANS_DATE=2; lancer sec; unset SANS_DATE; attendu "sec, SANS_DATE=2 dans l'environnement" "$(dernier), $(grep -c '^KO' "$T/sortie") KO, $(grep -o 'différentes de HEAD : [0-9]*' "$T/sortie")" "code 1, 2 KO, différentes de HEAD : 2"
   lancer sec_rejeu; attendu "sec_rejeu" "$(dernier), $(grep -o 'clés sans date : [0-9]*' "$T/sortie")" "code 0, clés sans date : 2"
