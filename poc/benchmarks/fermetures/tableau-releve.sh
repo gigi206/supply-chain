@@ -16,6 +16,42 @@ AMONT=hermetoproject/hermeto
 cd "$D" || exit 1
 echo "## début : $(date -u +%FT%TZ)"
 
+# 7. (version 4, mode « paquets », après « Image et construction ») : paquets deb et rpm installés dans une image sur la principale,
+#    chaînes de racine de la 05 et de la 06 : listes, entrées, contrôles, installation hors ligne, SBOM, porte, appelants.
+paquets() {
+  echo "## 7. paquets deb et rpm en image, sur la principale ($(git rev-parse --short "$M"))"
+  for l in poc/bricks/05-rpm-mock/builders/bootstrap-liste.txt poc/bricks/06-deb-sbuild/builder/paquets.txt; do
+    echo "  liste $l : $(git show "$M:$l" | grep -c -v -E '^(#|$)') lignes utiles ; deux premières :"
+    git show "$M:$l" | grep -v -E '^(#|$)' | head -2 | cut -c1-200 | sed 's/^/    /'
+  done
+  for f in poc/bricks/05-rpm-mock/builders/prefetch-racine-rpm.signee.yaml poc/bricks/05-rpm-mock/builders/construire-racine-rpm.signee.yaml \
+           poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml; do
+    echo "  == $f"
+    echo "    paramètres : $(git show "$M:$f" | awk '/^  params:/{p=1; next} p && /^  [a-z]/{p=0} p && /^  - name:/{print $3}' | tr '\n' ' ')"
+    echo "    résultats : $(git show "$M:$f" | awk '/^  results:/{p=1; next} p && /^  [a-z]/{p=0} p && /^  - name:/{print $3}' | tr '\n' ' ')"
+    echo "    mentions de SBOM, CycloneDX, SPDX ou PURL : $(git show "$M:$f" | grep -c -i -E 'sbom|cyclonedx|spdx|purl')"
+    git show "$M:$f" | grep -n -E 'gpgv --keyring|rpm --dbpath "\$B" -K|--installroot=|apt-get install -y|mmdebstrap --mode|download-file "\$INSTANTANE|InRelease "\$INRELEASE"|repomd\.xml : |image\.tar : ' \
+      | sed 's/^ */    /' | cut -c1-190 | head -6
+  done
+  echo "  appelants hors résultats (pipelines, scripts ; version 5 : par brique, sans les tâches elles-mêmes) :"
+  for b in 05-rpm-mock 06-deb-sbuild 07d-deb-go126 08-trust-plane; do
+    echo "    -- $b"
+    git grep -n -E 'value: (prefetch-racine-rpm|construire-racine-rpm|prefetch-deb|construire-builder)$|name: (prefetch-racine-rpm|construire-racine-rpm|prefetch-deb|construire-builder)$' "$M" -- ":/poc/bricks/$b" 2> /dev/null \
+      | grep -v -E '/resultats/|\.signee\.yaml:|/builders?/(prefetch-racine-rpm|construire-racine-rpm|prefetch-deb|construire-builder)\.yaml:' \
+      | sed "s|^$M:|       |" | cut -c1-170 | head -10
+  done
+  echo "  (version 6) en-tête de 06-deb-sbuild/fermetures/prefetch-deb-sample-app.yaml :"
+  git show "$M:poc/bricks/06-deb-sbuild/fermetures/prefetch-deb-sample-app.yaml" | grep -E '^#' | head -12 | cut -c1-200 | sed 's/^/    /'
+  echo "  (version 6) qui écrit les listes : commentaires des listes, puis fichiers qui les nomment (hors résultats) :"
+  for l in poc/bricks/05-rpm-mock/builders/bootstrap-liste.txt poc/bricks/06-deb-sbuild/builder/paquets.txt; do
+    echo "    -- $l : $(git show "$M:$l" | grep -c '^#') ligne(s) de commentaire"
+    git show "$M:$l" | grep '^#' | head -4 | cut -c1-200 | sed 's/^/       /'
+    git grep -l -F "${l##*/}" "$M" -- ":/poc/bricks/${l#poc/bricks/}" ':/poc' 2> /dev/null | sed "s|^$M:||" | grep -v -E '/resultats/' | sort -u | head -8 | sed 's/^/       nommée par : /'
+  done
+  echo "## fin : $(date -u +%FT%TZ)"
+}
+[ "${1:-}" != paquets ] || { paquets; exit 0; }
+
 echo "## 1. copie de Hermeto"
 echo "  archive : $(sha256sum < "$R/src.tgz" | cut -c1-64) (attendue par corpus.py : $(sed -n 's/^ARCHIVE = "\([0-9a-f]*\)".*/\1/p' "$F/corpus.py"))"
 echo "  licence (pyproject.toml) : $(grep -n '^license = ' "$H/pyproject.toml")"

@@ -1,0 +1,71 @@
+2026-11-27T14:53:30Z
+## début : 2026-11-27T14:53:30Z
+## 7. paquets deb et rpm en image, sur la principale (e4140eb4)
+  liste poc/bricks/05-rpm-mock/builders/bootstrap-liste.txt : 10 lignes utiles ; deux premières :
+    baseos97 dbus-libs-1.12.20-8.el9.x86_64.rpm ab81c1e16482f333aa285db120051b099b56661d4620f0f1af05f8e69126e97b
+    baseos97 python3-dateutil-2.9.0.post0-1.el9_7.noarch.rpm 1825dd1546532526d71f83acf473b2e9726074c2b18f146800d2972086df2dc8
+  liste poc/bricks/06-deb-sbuild/builder/paquets.txt : 199 lignes utiles ; deux premières :
+    adduser 3.152 all e50984d2e1ef6300e3fd51303839842189a077b10cb5cadff1923df10c61c493 190932 pool/main/a/adduser/adduser_3.152_all.deb
+    apt 3.0.3 amd64 55e341fbe92d7502c98faf1b3c235393ea0744db119cf2173603e965b658aef4 1452192 pool/main/a/apt/apt_3.0.3_amd64.deb
+  == poc/bricks/05-rpm-mock/builders/prefetch-racine-rpm.signee.yaml
+    paramètres : depots liste cles cle_sup couche 
+    résultats : BASE_ARTIFACT_INPUTS 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    156:          v=$(gpgv --keyring "/tmp/$sig.gpg" --status-fd 1 "$d/repodata/repomd.xml.asc" "$d/repodata/repomd.xml" < /dev/null 2> /dev/null \
+    228:      r=0; xargs rpm --dbpath "$B" -K < /tmp/rpms > /tmp/k.log 2>&1 || r=$?
+  == poc/bricks/05-rpm-mock/builders/construire-racine-rpm.signee.yaml
+    paramètres : depots liste cles couche dnf_conf dnf_conf_sha256 noms langue sde racine fichiers config annotations 
+    résultats : DIGEST_CONSTRUIT 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    171:          --setopt=reposdir=/m/aucun --setopt=cachedir=/m/cache --installroot=/m/i --releasever=9 install $NOMS < /dev/null ) > /w/dnf.log 2>&1 || r=$?
+    253:      echo "image.tar : $(stat -c %s "$o/image.tar") octets, sha256 $(sha256sum < "$o/image.tar" | cut -c1-64), en $(($(date +%s) - t)) s"
+  == poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml
+    paramètres : instantane inrelease liste 
+    résultats : INSTANTANE_ARTIFACT_INPUTS 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    62:        "$h" -o Debug::NoLocking=1 download-file "$INSTANTANE/$1" "$m/$1" "SHA256:$2" > /tmp/dl.log 2>&1 \
+    69:      tele dists/trixie/InRelease "$INRELEASE" ""
+  == poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml
+    paramètres : instantane inrelease liste amorce sde inclure 
+    résultats : DIGEST_CONSTRUIT 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    93:      apt-get install -y --no-install-recommends "${a[@]}" > /w/apt-amorce.log 2>&1 \
+    103:        mmdebstrap --mode=root --variant="$v" --format=tar \
+    149:      echo "image.tar : $(stat -c %s "$o/image.tar") octets en $(($(date +%s) - t)) s"
+  appelants hors résultats (pipelines, scripts ; version 5 : par brique, sans les tâches elles-mêmes) :
+    -- 05-rpm-mock
+       poc/bricks/05-rpm-mock/builders/builder-rpm.yaml:32:        value: prefetch-racine-rpm
+       poc/bricks/05-rpm-mock/builders/builder-rpm.yaml:62:        value: construire-racine-rpm
+    -- 06-deb-sbuild
+       poc/bricks/06-deb-sbuild/builder/builder-sbuild.yaml:31:        value: prefetch-deb
+       poc/bricks/06-deb-sbuild/builder/builder-sbuild.yaml:53:        value: construire-builder
+       poc/bricks/06-deb-sbuild/fermetures/prefetch-deb-sample-app.yaml:30:        value: prefetch-deb
+    -- 07d-deb-go126
+       poc/bricks/07d-deb-go126/builder/builder-sbuild.yaml:37:        value: prefetch-deb
+       poc/bricks/07d-deb-go126/builder/builder-sbuild.yaml:77:        value: construire-builder
+    -- 08-trust-plane
+  (version 6) en-tête de 06-deb-sbuild/fermetures/prefetch-deb-sample-app.yaml :
+    # Brique 06, S4b (décision du propriétaire du 11/11/2026, 16:42:27 UTC, choix A) : pipeline de la plateforme qui produit la fermeture
+    # deb de sample-app (dépendances de construction du paquet) et la publie sous builds/fermetures/. Signée par la clé des tâches et
+    # publiée en bundle (tekton/pipelines/prefetch-deb-sample-app) ; ses deux tâches sont celles de la liste revue, inchangées et tirées
+    # de leurs bundles signés : prefetch-deb (S4a) et publier-fermeture (brique 03). Toutes les entrées sont fixées ici, et couvertes par
+    # la signature : instantané, sha256 de l'InRelease, liste (colonnes 4 à 6 du verrou poc/packaging/verrou-deb.txt, lu par l'hôte dans
+    # l'artefact de packaging tiré par digest : s4b.sh), dépôt de la fermeture. Le créateur du PipelineRun ne fournit que le workspace.
+    # Un seul workspace : prefetch-deb y est lié par le sous-dossier fermeture (elle écrit fermeture/miroir/), publier-fermeture à la
+    # racine (elle publie fermeture/). La fermeture contient donc miroir/dists/... et miroir/pool/... ; aucune tâche n'est modifiée.
+    # @PREFETCH_DEB@, @PUBLIER_FERMETURE@, @INSTANTANE@, @INRELEASE@, @LISTE@, @DEPOT_FERMETURE@ : s4b.sh.
+  (version 6) qui écrit les listes : commentaires des listes, puis fichiers qui les nomment (hors résultats) :
+    -- poc/bricks/05-rpm-mock/builders/bootstrap-liste.txt : 0 ligne(s) de commentaire
+       nommée par : poc/bricks/05-rpm-mock/m1b-builders.sh
+    -- poc/bricks/06-deb-sbuild/builder/paquets.txt : 0 ligne(s) de commentaire
+       nommée par : poc/bricks/06-deb-sbuild/builder/prefetch-deb.yaml
+       nommée par : poc/bricks/06-deb-sbuild/README.md
+       nommée par : poc/bricks/06-deb-sbuild/rejeu/politique-replay-deb.md
+       nommée par : poc/bricks/06-deb-sbuild/s4a.sh
+       nommée par : poc/bricks/06-deb-sbuild/s4c.sh
+       nommée par : poc/bricks/06-deb-sbuild/s5.sh
+       nommée par : poc/bricks/06-deb-sbuild/s6b.sh
+       nommée par : poc/bricks/07d-deb-go126/pipeline-go.sh
+## fin : 2026-11-27T14:53:31Z
+CODE DE SORTIE 0
+2026-11-27T14:53:31Z

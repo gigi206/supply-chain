@@ -1,0 +1,54 @@
+2026-11-27T14:51:03Z
+## début : 2026-11-27T14:51:03Z
+## 7. paquets deb et rpm en image, sur la principale (e4140eb4)
+  liste poc/bricks/05-rpm-mock/builders/bootstrap-liste.txt : 10 lignes utiles ; deux premières :
+    baseos97 dbus-libs-1.12.20-8.el9.x86_64.rpm ab81c1e16482f333aa285db120051b099b56661d4620f0f1af05f8e69126e97b
+    baseos97 python3-dateutil-2.9.0.post0-1.el9_7.noarch.rpm 1825dd1546532526d71f83acf473b2e9726074c2b18f146800d2972086df2dc8
+  liste poc/bricks/06-deb-sbuild/builder/paquets.txt : 199 lignes utiles ; deux premières :
+    adduser 3.152 all e50984d2e1ef6300e3fd51303839842189a077b10cb5cadff1923df10c61c493 190932 pool/main/a/adduser/adduser_3.152_all.deb
+    apt 3.0.3 amd64 55e341fbe92d7502c98faf1b3c235393ea0744db119cf2173603e965b658aef4 1452192 pool/main/a/apt/apt_3.0.3_amd64.deb
+  == poc/bricks/05-rpm-mock/builders/prefetch-racine-rpm.signee.yaml
+    paramètres : 
+    résultats : 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    156:          v=$(gpgv --keyring "/tmp/$sig.gpg" --status-fd 1 "$d/repodata/repomd.xml.asc" "$d/repodata/repomd.xml" < /dev/null 2> /dev/null \
+    228:      r=0; xargs rpm --dbpath "$B" -K < /tmp/rpms > /tmp/k.log 2>&1 || r=$?
+  == poc/bricks/05-rpm-mock/builders/construire-racine-rpm.signee.yaml
+    paramètres : 
+    résultats : 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    171:          --setopt=reposdir=/m/aucun --setopt=cachedir=/m/cache --installroot=/m/i --releasever=9 install $NOMS < /dev/null ) > /w/dnf.log 2>&1 || r=$?
+    253:      echo "image.tar : $(stat -c %s "$o/image.tar") octets, sha256 $(sha256sum < "$o/image.tar" | cut -c1-64), en $(($(date +%s) - t)) s"
+  == poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml
+    paramètres : 
+    résultats : 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    62:        "$h" -o Debug::NoLocking=1 download-file "$INSTANTANE/$1" "$m/$1" "SHA256:$2" > /tmp/dl.log 2>&1 \
+    69:      tele dists/trixie/InRelease "$INRELEASE" ""
+  == poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml
+    paramètres : 
+    résultats : 
+    mentions de SBOM, CycloneDX, SPDX ou PURL : 0
+    93:      apt-get install -y --no-install-recommends "${a[@]}" > /w/apt-amorce.log 2>&1 \
+    103:        mmdebstrap --mode=root --variant="$v" --format=tar \
+    149:      echo "image.tar : $(stat -c %s "$o/image.tar") octets en $(($(date +%s) - t)) s"
+  appelants hors résultats (pipelines, scripts) :
+    poc/bricks/05-rpm-mock/builders/builder-rpm.yaml:32:        value: prefetch-racine-rpm
+    poc/bricks/05-rpm-mock/builders/builder-rpm.yaml:62:        value: construire-racine-rpm
+    poc/bricks/05-rpm-mock/builders/construire-racine-rpm.yaml:5:#   - entrées : le miroir partiel écrit par prefetch-racine-rpm, monté en lecture seule ; revérifié ici c
+    poc/bricks/05-rpm-mock/builders/construire-racine-rpm.yaml:20:# Entrées par substitution de Tekton dans le script, jamais par variable d'environnement (voir prefetch-
+    poc/bricks/05-rpm-mock/builders/construire-racine-rpm.yaml:21:# @AMORCE@ : m1b-builders.sh. Signée une fois, versionnée (construire-racine-rpm.signee.yaml), digest da
+    poc/bricks/05-rpm-mock/builders/construire-racine-rpm.yaml:25:  name: construire-racine-rpm
+    poc/bricks/05-rpm-mock/builders/prefetch-racine-rpm.yaml:21:# @AMORCE@ : m1b-builders.sh. Signée une fois, versionnée (prefetch-racine-rpm.signee.yaml), digest dans l
+    poc/bricks/05-rpm-mock/builders/prefetch-racine-rpm.yaml:25:  name: prefetch-racine-rpm
+    poc/bricks/05-rpm-mock/m1b-builders.sh:2:# Brique 05, jalon M1b (carte resultats/m1b-carte.md, points 2 à 4) : les deux tâches neuves (prefetch-racine-rpm en runc san
+    poc/bricks/05-rpm-mock/m1b-builders.sh:3:# construire-racine-rpm en Kata privilégié sans sortie) et le gabarit de pipeline builder-rpm, préparés à sec le 19/11/2026, 
+    poc/bricks/05-rpm-mock/m1b-builders.sh:121:  sed "s|@AMORCE@|$AMORCE|" "$GAB/prefetch-racine-rpm.yaml" > "$T/prefetch-racine-rpm.yaml"
+    poc/bricks/05-rpm-mock/m1b-builders.sh:122:  sed "s|@AMORCE@|$AMORCE|" "$GAB/construire-racine-rpm.yaml" > "$T/construire-racine-rpm.yaml"
+    poc/bricks/05-rpm-mock/m1b-builders.sh:127:  for f in prefetch-racine-rpm construire-racine-rpm; do
+    poc/bricks/05-rpm-mock/m1b-builders.sh:131:      "$([ $f = prefetch-racine-rpm ] && echo '[0,["HOME"]]' || echo '[0,[]]')"
+    poc/bricks/05-rpm-mock/m1b-builders.sh:134:    "$(yq '.spec.stepTemplate.securityContext | [.runAsUser, .runAsNonRoot, .capabilities.drop[0], .allowPrivilegeEscalatio
+    poc/bricks/05-rpm-mock/m1b-builders.sh:136:    "$(yq -o=json -I=0 '.spec.steps[0].securityContext | sort_keys(.)' "$T/construire-racine-rpm.yaml")" \
+## fin : 2026-11-27T14:51:04Z
+CODE DE SORTIE 0
+2026-11-27T14:51:04Z

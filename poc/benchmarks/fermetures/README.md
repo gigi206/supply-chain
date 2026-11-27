@@ -18,7 +18,7 @@
 - **A. Parité** : Go, npm, pnpm, yarn, pip, uv, bundler, cargo, maven, fichiers divers. L'oracle est Hermeto.
 - **B. Au-delà** : PHP, C, C++ (et tout langage hors de Hermeto). **Il n'y a pas de SBOM de Hermeto à comparer.** L'oracle devient le verrou, la construction hors réseau et l'altération.
 
-rpm et deb sont hors périmètre : la plateforme les traite déjà sans Hermeto (05 et 06).
+rpm et deb sont hors périmètre : la plateforme les traite déjà sans Hermeto (05 et 06). *(Révisé le 27/11 : le propriétaire exige deb et rpm, en image et en construction ; voir « Décision du propriétaire : deb et rpm, image et construction ».)*
 
 **Corpus** ([`corpus.py`](corpus.py)) : les scénarios d'intégration de Hermeto au tag 0.64.0 (archive contrôlée par sha256, lue dans le cache, jamais copiée ici : GPL-3.0). 103 scénarios : 68 avec un SBOM attendu, dont 9 rpm exclus, et 35 sans (refus attendus, ou réussite sans SBOM contrôlé). Les SBOM attendus sont ceux que la CI de Hermeto compare à sa sortie, à l'ordre près (`fetch_deps_and_check_output`) ; Hermeto n'est donc pas relancé pour la partie SBOM. Son code n'est ni exécuté, ni porté.
 
@@ -2663,7 +2663,7 @@ Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléme
 - **N** : non vérifié.
 
 **Deux sens de « rpm » et de « deb »**. Le propriétaire dira lequel il demande (« il faut deb, rpm ») :
-- **image** : des paquets de distribution préchargés, puis installés hors réseau dans une image. C'est l'usage du backend `rpm` de Hermeto, avec son verrou `rpms.lock.yaml` (C).
+- **image** : des paquets de distribution préchargés, puis installés hors réseau dans une image. C'est l'usage du backend `rpm` de Hermeto, avec son verrou `rpms.lock.yaml` (C). Sur la principale, c'est aussi celui des racines de construction de la 05 et de la 06 (voir la décision du 27/11 plus bas).
 - **construction** : les dépendances de construction d'un paquet. C'est ce que font la 05 (mock hermétique, `buildroot_lock.json`) et la 06 (sbuild, instantané daté de `snapshot.debian.org`, fermeture depuis le `.buildinfo`).
 
 ### Prise en charge, par type
@@ -2687,10 +2687,10 @@ Les colonnes :
 | `bundler` | — | oui ; un gem sans empreinte : il avertit et continue (C) | SBOM ; hors réseau 2 sur 2 ; bundler continue avec sa propre version (M, Q2) | N | N |
 | `x-maven` | — | oui, expérimental (préfixe `x-`, C) | SBOM d'un scénario ; verrou seul : échec, 372 `.pom` hors verrou ; plugins non verrouillés (M) | N | N |
 | `generic` | — | URL et empreinte, ou attributs Maven (C) | N | N | N |
-| rpm, image | — | oui, backend `rpm` (C) ; ses 9 scénarios du corpus sont exclus du banc | hors du banc | N | N |
+| rpm, image | images de construction : pipeline `builder-rpm` de la 05, tâches signées `prefetch-racine-rpm` et `construire-racine-rpm` (`dnf --installroot` hors ligne) ; exécution non relue ; 0 mention de SBOM (P) | oui, backend `rpm` (C) ; ses 9 scénarios du corpus sont exclus du banc | hors du banc | c'est la 05, pour les racines | N |
 | rpm, construction | 05, mock hermétique : tâches signées `prefetch-rpm` et `construire-rpm` ; la porte ne nomme pas `prefetch-rpm` (P). Brique CLOSE le 24/11 avec réserves | autre usage | — | c'est la 05 | N |
-| deb, image | — | **non** (C) : aucun backend ; aucun fichier des backends ne nomme `dpkg`, `apt-get` ou `debian`. Demande ouverte amont depuis le 12/03/2026 ([#1393](https://github.com/hermetoproject/hermeto/issues/1393), A) | hors du banc | N | N |
-| deb, construction | 06, sbuild, instantané daté, fermeture depuis le `.buildinfo` : tâches signées `prefetch-deb` et `construire-deb` ; la porte nomme `prefetch-deb` (P) | autre usage | — | c'est la 06 | N |
+| deb, image | images de construction : pipelines `builder-sbuild` de la 06 et de la 07d, tâches signées `prefetch-deb` et `construire-builder` (apt et mmdebstrap hors ligne) ; exécution non relue ; 0 mention de SBOM (P) | **non** (C) : aucun backend ; aucun fichier des backends ne nomme `dpkg`, `apt-get` ou `debian`. Demande ouverte amont depuis le 12/03/2026 ([#1393](https://github.com/hermetoproject/hermeto/issues/1393), A) | hors du banc | c'est la 06, pour les racines | N |
+| deb, construction | 06, sbuild, instantané daté, fermeture depuis le `.buildinfo` : tâches signées `prefetch-deb` et `construire-deb` ; la porte nomme `prefetch-deb` ; la même `prefetch-deb` que pour l'image, lancée par la pipeline `prefetch-deb-sample-app` (P) | autre usage | — | c'est la 06 | N |
 
 ### SBOM : la forme écrite par Hermeto, et ce que Grype en fait
 
@@ -2782,3 +2782,33 @@ Le tableau ci-dessus est corrigé en place. La première version est au commit `
 - **Colonne « En service »** : ses cases n'avaient pas de source pour la 05 et la 06. Elle devient « Sur la principale », sourcée par les tâches signées et par la porte (lettre P).
 - **Constat 0.65.1** : le banc F1 de la 03 (`traefik.sh`, gomod et yarn, Hermeto 0.64.0, sur l'hôte) avait échappé au relevé. Il est ajouté. Le classement des avis en classes 3 et 4 vient de leur seul résumé.
 - **Compte du corpus** : 66 est cité d'après le journal, sans arithmétique. Il y a 67 fichiers `bom.json` sous les tests, et le rapprochement avec ce compte n'est pas fait.
+
+## Décision du propriétaire : deb et rpm, image et construction (14:54:42)
+
+**Décision** : « Image et construction ». C'est le libellé proposé, choisi en réponse à la question « Pour « deb, rpm », parlez-vous de paquets installés dans une image, de construction, ou des deux ? ». Les quatre lignes rpm et deb du tableau comptent donc. Le cadre du 25/11 (« rpm et deb sont hors périmètre ») est révisé par cette exigence.
+
+**Relevé**, en lecture seule sur la principale (`e4140eb4`), par le mode `paquets` du script :
+- [tableau-releve-5](resultats/tableau-releve-5.log), à 14:51:37 UTC ;
+- [tableau-releve-6](resultats/tableau-releve-6.log), à 14:53:31 UTC ;
+- le journal [4](resultats/tableau-releve-4.log) (14:51:03 UTC) reste. Deux de ses sondes sont ratées : les paramètres sortent vides (indentation mal lue), et la liste des appelants est coupée avant ceux de la 06.
+
+**Erreur corrigée dans le tableau.** J'avais écrit « — » sur la principale pour rpm et deb en image. Or des tâches signées y installent déjà des paquets hors ligne dans des images, celles de construction (P) :
+- **deb** : les pipelines `builder-sbuild` de la 06 et de la 07d.
+  - `prefetch-deb` télécharge depuis un instantané daté : l'InRelease est fixé par son sha256, et chaque paquet d'une liste par le sien.
+  - `construire-builder` installe hors ligne par apt, puis mmdebstrap écrit l'image.
+- **rpm** : la pipeline `builder-rpm` de la 05.
+  - `prefetch-racine-rpm` vérifie `repomd.xml` par son sha256 et sa signature (gpgv), puis chaque rpm (`rpm -K`).
+  - `construire-racine-rpm` installe hors ligne par `dnf --installroot`.
+
+La même tâche `prefetch-deb` sert aussi la construction. La pipeline `prefetch-deb-sample-app` de la 06 la lance sur les dépendances de construction du deb de sample-app, avec une liste tirée de `poc/packaging/verrou-deb.txt` (en-tête lu).
+
+**Bornes de ce relevé** :
+- ce sont des images de construction : les appelants relevés sont trois pipelines de builder, aucune image livrée ;
+- ce sont des tâches signées, dont l'exécution n'est pas relue ici ;
+- ces quatre tâches ne mentionnent ni SBOM, ni CycloneDX, ni SPDX, ni PURL (0 mention) ;
+- la porte nomme `prefetch-deb`, pas `prefetch-racine-rpm` (journal 3) ;
+- `paquets.txt` (199 paquets) donne le nom, la version, l'architecture, le sha256, la taille et le chemin, mais pas le paquet source. `upstream=` ne s'écrit donc pas depuis cette liste seule ;
+- qui produit les listes n'est pas lu (N). `bootstrap-liste.txt` (10 rpm : dépôt, fichier, sha256) est nommée par `m1b-builders.sh` ; `paquets.txt`, par `prefetch-deb.yaml` et des scripts de la 06 et de la 07d. C'est une part du code à porter, quel que soit le candidat ;
+- rien ne compare ces chaînes au backend rpm de Hermeto.
+
+**Ce qui revient au propriétaire.** Ces chaînes de la 05 et de la 06 comptent-elles pour la couverture de deb et de rpm, ou le remplaçant doit-il la porter lui-même ? Restent aussi les cases à vérifier et le numéro de la PR.
