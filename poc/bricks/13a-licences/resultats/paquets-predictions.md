@@ -703,3 +703,17 @@ change. Le premier passage est mis à l'abri par `git mv` dans `paquets-stdlib_a
 
 Réserves de la revue : la table est une liste fermée ; `math/log.go` (notice SunPro, lié) reste sous `BSD-3-Clause`, comme la pratique du
 12/11.
+
+## Résultat de A6 (écrit à 2026-11-27T10:52:17Z)
+
+`paquets.sh stdlib_amont` de 10:51:53Z à 10:51:57Z (`date -u` autour du lanceur, lignes de `chrono.tsv`), code 0, HEAD `33cc0ad2`, celui
+de la prédiction ; [journal](paquets-stdlib_amont.log), [prédicat](paquets-stdlib_amont.licences.json). **A6 tenue** :
+- préalables OK et témoin refusé ;
+- trois entrées appliquées, aucune non appliquée ;
+- `pkg:generic/go@1.26.11?checksum=sha256:9849f4e0… : BSD-3-Clause AND MIT`, la même expression que `lies` sur go1.24.4 ;
+- licences.py : code 0, 0 erreur, 0 NOASSERTION, 0 invalide, deux composants ;
+- ligne « fait » dans `chrono.tsv` ;
+- constat du `Comment:` inchangé (15 et 1 écarts).
+
+**Étape `stdlib` de la 13a pour Go amont : faite**, avec deux réserves : la table est une liste fermée, et `math/log.go` (SunPro) reste
+sous `BSD-3-Clause`.

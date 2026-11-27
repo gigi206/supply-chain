@@ -1028,3 +1028,12 @@ entrées, le passage `-2`, puis l'étape 9.
 
 L'erreur sur la provenance (« texte repris du fichier LICENSE de l'archive ») vient du correctif écrit par la session sans mesure, et
 validé le 26/11 ; l'écart « Google Inc. » / « Google LLC » était ouvert depuis le 16/11 (README de la 13a).
+
+## Étape 8 terminée (note de 2026-11-27T10:52:17Z)
+
+Revue de la table par le propriétaire : « Je valide les trois », verbatim (message à 10:51:13Z), sur la question « Comment valides-tu la
+table traductions-go-amont.json ? ». Le passage `-2` de `stdlib_amont` est conforme : `BSD-3-Clause AND MIT`, 0 erreur
+([A6](../13a-licences/resultats/paquets-predictions.md)). L'étape 8 est faite : `paquets.sh`, `stdlib`, M5. Réserves : liste fermée,
+`math/log.go` sous `BSD-3-Clause`. Choix ouvert avant toute signature ou VSA de l'étape 9 : le `Comment:` du deb en service, contredit
+par l'archive (corriger par une 1.0.0-4, qui change le digest, ou garder avec réserve). Suite : étape 9 (rejeu de la 10, VSA de
+`734e2abd`).
