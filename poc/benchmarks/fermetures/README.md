@@ -3323,3 +3323,100 @@ La principale était en `b6f89e6d`, la branche Nix en `87dc8aab`. La session Nix
 - **KN7, chiffré par l'analogue mesuré** : remplacer la tâche de Hermeto par une autre, c'est le cycle que cette branche a joué. Il compte 7 étapes, 7 scripts (2 336 lignes) et 88 journaux, plus les pièces que liste la carte de bascule (liste revue, rendu et signature, copie pour la 06, sélecteurs, politique de sortie).
 - **Forme Go pour la 05 et la 06** : T7 et T13 ont mesuré que l'arborescence de Hermeto (zips et `.mod` sous `cache/download`) suffit aux deux consommateurs. Le témoin à proposer pour Nix est de comparer la sortie de `proxyVendor` à cette arborescence. Il n'est pas lancé.
 - **Nom** : `cache-openbao`, le nom lu dans l'en-tête de `b20-publier.sh`.
+
+## Natifs sur les mêmes critères et la même grille, à sec : cadrage et prédictions (16:28:22)
+
+**Accord** : « Natifs, même grille ».
+
+**Ce que juge la colonne** : l'outil de l'écosystème fait seul le prefetch, sans Hermeto. Les critères a à d et l'échelle de b sont ceux du côte-à-côte de Hermeto et de Nix. La grille de chiffrage est celle de « Hermeto + contrôles ». Le cadrage a été relu par le conseiller avant ces prédictions.
+
+**On juge une commande, pas un outil.** Les critères dépendent des options et de l'environnement. Une commande est donc fixée par type, avant toute lecture :
+- pour `gomod`, `yarn` 1, `yarn` 2+ et `cargo`, c'est celle que lance Hermeto (C). Ses réglages et ses neutralisations deviennent des parades à porter, comptées au chiffrage ;
+- pour les autres types, c'est une commande choisie ici, la plus stricte que je connaisse, sans l'avoir relue ;
+- Go : mode par défaut seulement.
+
+| Type | Commande fixée | D'où vient la commande | Outil sur le poste |
+|---|---|---|---|
+| `gomod` | `go mod download -json`. Environnement réduit à `PATH`, `HOME` et `NETRC`, plus `GOPATH`, `GOCACHE` et `GOMODCACHE` (dossiers neufs), `GO111MODULE=on`, `GOSUMDB=sum.golang.org`, `GOTOOLCHAIN=auto` et `GOPROXY=https://proxy.golang.org`. Pas de `GOFLAGS` | Hermeto : `gomod/main.py`, l. 749 à 759 et 803 ; `gomod/utils.py`, l. 15 à 22 (C). Le proxy : tâche de la 08, l. 52 et 53 (P) | Go 1.26.0 : module `golang.org/toolchain` du cache de modules, en zip. Le service a Go 1.26.10 (`Dockerfile.prefetch`, l. 5, P) : **non lu**. Go 1.24.7 (mise) est aussi là, non retenu |
+| `npm` | `npm ci --ignore-scripts --cache <dossier neuf>` | choisie ici | npm 10.9.4, avec node 22.22.0 (mise) |
+| `pnpm` | `pnpm fetch --ignore-scripts`, magasin neuf | choisie ici | pnpm 11.0.9 (mise, `dist/pnpm.mjs`) |
+| `yarn` 1 | `yarn install --frozen-lockfile --ignore-engines --no-default-rc`, avec `YARN_IGNORE_SCRIPTS`, `YARN_IGNORE_PATH` et un miroir hors ligne | Hermeto : `yarn_classic/main.py`, l. 133 à 138, 166, 167, 176 et 177 (C) | absent |
+| `yarn` 2+ | `yarn install --mode skip-build`, avec `checksumBehavior: throw`, `enableScripts: false`, et les greffons du projet retirés | Hermeto : `yarn/main.py`, l. 307 à 327, 342, 350 et 492 (C) | absent |
+| `cargo` | `cargo vendor --locked --versioned-dirs` | Hermeto : `cargo/main.py`, l. 128 et 129 (C) | cargo 1.99.1 : binaire seul, sans source |
+| `pip` | `pip download --require-hashes --no-deps -r requirements.txt -d <dossier>` | choisie ici | pip 26.0.1, Python 3.13.12 (mise) |
+| `x-uv` | à fixer si l'outil est lu | — | absent |
+| `bundler` | `bundle cache --all --no-install`, avec `BUNDLE_FROZEN=true` | choisie ici | bundler 2.5.22, gem par défaut de Ruby 3.3.8 (paquet `libruby3.3`, commande `/usr/bin/bundle3.3`) |
+| `x-maven` | `mvn dependency:go-offline` | choisie ici | absent |
+| `generic` | aucun outil natif : un téléchargeur et `sha256sum`, du code à nous | — | — |
+
+**Correction de l'orientation.** Mon message précédent, et la mémoire de la session, disaient bundler absent. C'est faux : bundler 2.5.22 est là, sous `bundle3.3`. pnpm n'est trouvé que par `mise where` : `mise which pnpm` ne rend rien, et son lancement n'est pas tenté.
+
+**Lettre de source neuve** : **L**, la source de l'outil natif lue sur le poste, à la version dite.
+
+Les mesures du 25/11 restent **M**, à leurs versions : les outils du poste pour npm, pnpm 11.0.9, cargo et pip ; les images pour yarn 1.22.22, pnpm 11.20.0, uv 0.13.10, bundler 4.0.20 et Maven 3.9.16. Elles disent ce que fait l'outil quand l'empreinte est là (contenu changé, refusé ou non). Elles ne disent pas ce qu'il fait quand elle manque.
+
+**Intégrité, en tête de chaque journal** :
+- **Go 1.26.0** : l'empreinte h1 du zip, recalculée, est comparée à son `.ziphash`. C'est la cohérence du cache, pas un contrôle contre sum.golang.org (hors réseau). Les fichiers sont lus dans le zip, pas dans l'arbre extrait.
+- **pip 26.0.1** : le sha256 de chaque fichier lu est comparé au `RECORD` de son `dist-info`.
+- **bundler 2.5.22** : `dpkg -V libruby3.3`.
+- **npm 10.9.4 et pnpm 11.0.9** : aucun fichier d'empreintes relevé. Leur source est dite **non contrôlée**.
+- **Aucun outil n'est lancé** : ni `go`, ni `npm`, ni `pnpm`, ni `pip`, ni `bundle`. Rien n'est téléchargé ni installé.
+
+**Questions lues, et seulement elles**, pour chaque outil :
+- **Q1** : une dépendance sans empreinte est-elle refusée, signalée, ou acceptée en silence ?
+- **Q2** : quand l'empreinte est là, l'outil la contrôle-t-il, et contre quoi ?
+- **Q3** : quels fichiers du projet la commande lit ou exécute (classe 4) ; pour Go, ce que fait `GOTOOLCHAIN=auto` ;
+- **Q4** : la forme de la sortie, pour Go et npm (critère d) ;
+- **Q5** : une commande qui écrit un SBOM, notée présente ou absente, sans rien mesurer.
+
+**Périmètre** : d'abord les types du service (`gomod`, `npm`), puis les autres outils lisibles (pnpm, pip, bundler). yarn 1, yarn 2+, cargo, uv et Maven restent N. Pour eux, il y a trois voies, au choix du propriétaire :
+- lire la source amont, à un tag ;
+- installer l'outil, sur accord ;
+- accepter une réserve.
+
+**Ce que la lecture de Go ne fera pas.** Hermeto lance cette même commande : la lecture peut donc toucher ses cases N (b de `gomod`, R2). Ces cases restent N, car Go 1.26.10 n'est pas lu. Seul un renvoi, borné à la version lue, sera ajouté.
+
+**Prédictions**, critères a à d, avant la lecture :
+
+| Type | a | b | c | d | Confiance |
+|---|---|---|---|---|---|
+| `gomod` | oui : `go.mod`, `go.sum` | **en partie, sans avertissement** : chaque zip et chaque `go.mod` contrôlés contre `go.sum`. Un module absent de `go.sum` est contrôlé contre sum.golang.org, puis accepté | **en partie** : `go.mod` choisit la chaîne d'outils (lignes `go` et `toolchain`). Avec `auto`, elle est téléchargée, contrôlée par sum.golang.org, puis lancée | **oui** : `GOMODCACHE/cache/download` est la sortie de la commande de Hermeto, donc sa forme. Ce que Hermeto en recopie est à relire (C) | moyenne |
+| `npm` | oui : `package-lock.json` | **en partie, sans avertissement** : `integrity` contrôlée si elle est là, sinon acceptée. Une dépendance git passe par `codeload`, sans contrôle (lu le 25/11, `pacote/lib/git.js`) | **en partie** : scripts coupés, mais le `.npmrc` du projet est lu, et une dépendance git peut lancer son `prepare` | **non** tel quel : un cache `cacache`, rangé par empreinte, pas à plat | moyenne |
+| `pnpm` | oui | contrôle si elle est là (M : `ERR_PNPM_TARBALL_INTEGRITY`, 11.0.9). Sans empreinte : N, prédit accepté | **non** sans `--ignore-pnpmfile` : le `.pnpmfile.cjs` du projet est exécuté, et le `.npmrc` lu | — | basse |
+| `yarn` 1 | N (absent) | contrôle si elle est là (M, 1.22.22) ; sans : N | N ; parades de Hermeto (C) | — | — |
+| `yarn` 2+ | N | N | N ; parades de Hermeto (C) | — | — |
+| `cargo` | N (binaire) | N | témoin H4 : le faux `rustc` n'est pas lancé (M) ; le reste N | — | — |
+| `pip` | oui | **oui** pour les lignes du verrou : `--require-hashes` refuse une ligne sans `--hash` | **non** : pour un sdist, pip prépare les métadonnées en lançant le backend de construction de la dépendance. Les dépendances de construction viennent de l'index, **sans contrôle d'empreinte** : c'est aussi une case de classe 3 | — | moyenne |
+| `x-uv` | N | contrôle si elle est là (M, 0.13.10) ; sans : N | N | — | — |
+| `bundler` | **en partie** : `Gemfile.lock`, mais aussi le `Gemfile` | contrôle si le verrou a `CHECKSUMS` (M, 4.0.20). Sans, accepté en silence (M, 4.0.20 : témoin installé). 2.5.22 à lire | **non** : le `Gemfile` est du Ruby évalué (`instance_eval`, `dsl.rb`, l. 47, **vu pendant l'orientation, avant ces prédictions**). Les `gemspec` des gems par chemin aussi | — | moyenne |
+| `x-maven` | non : pas de verrou | non par défaut (M, 3.9.16 : jar changé embarqué sans `trustedChecksums`) | non : greffons du projet lancés (N, absent) | — | — |
+| `generic` | sans objet | aucun outil | aucun outil | — | — |
+
+**Q5, SBOM** : `npm sbom` présent, en CycloneDX et en SPDX (`lib/commands/sbom.js`, vu pendant l'orientation). Prédits absents : Go, pip (`pip lock` écrit un `pylock.toml`, pas un SBOM), pnpm 11.0.9 (confiance basse) et bundler 2.5.22.
+
+**Grille de chiffrage** : celle de Hermeto, avec deux lignes de plus (KT5 et KT6).
+
+| N° | Case qu'il ferme | Où il tourne | Périmètre |
+|---|---|---|---|
+| KT1 (= K1) | npm : `integrity` sha512 pour chaque paquet, registre seul | sur le verrou ; existe dans la tâche Hermeto de la 06, à déplacer | service |
+| KT2 | dépendance sans empreinte. Aucun outil natif n'écrit de marque comme `missing_hash:in_file` : K2 n'a pas d'équivalent. Pour chaque outil, une option stricte qui refuse, ou un contrôle par format de verrou, à compter | sur le verrou | service et 10 types |
+| KT3 | classe 4 : les parades autour de la commande. Celles de Hermeto servent de référence (C). Les cas sans parade sont comptés à part | autour de la commande | service et 10 types |
+| KT4 | d : Go en cache de modules ou en proxy fichier, npm à plat | assemblage de la sortie | service |
+| KT5 | **SBOM** : un outil natif n'en écrit pas, sauf `npm sbom`. Il faut un générateur par écosystème, ou Syft (en service, limites mesurées). Hermeto en écrit un pour ses 10 types. Cette ligne **n'est pas** commune à tout candidat | après la commande | service et 10 types |
+| KT6 | installation contrôlée de chaque outil dans l'image de prefetch, comme celle de Hermeto (tag vérifié, empreintes). L'outil lui-même est une entrée que le projet épingle (`packageManager`, `toolchain` ; M, 25/11) | image de prefetch | service et 10 types |
+| KT7 | place dans la plateforme : tâche, politique de sortie, porte, publication. Même analogue que KN7 | à écrire | service |
+| RT | les N : outils absents (yarn 1, yarn 2+, uv, Maven), cargo sans source, Go 1.26.10 non lu | lire la source amont, installer (sur accord), ou accepter une réserve | — |
+
+**Erratum à venir, côté Nix et Hermeto.** La ligne KT5 manque à leurs côte-à-côte. Elle y sera ajoutée avec les verdicts. Pour Nix, seule la présence de sbomnix est relevée (X).
+
+**Prédictions du chiffrage** :
+
+| Point | Prédiction | Confiance |
+|---|---|---|
+| 1 | Sur la principale, aucune pièce de prefetch par un outil natif de langage. Go n'y est que dans l'image de Hermeto ; dnf et apt servent à la 05 et à la 06 | haute |
+| 2 | KT2 sur le service : **1 format** à contrôler (`go.sum` : chaque module de la liste de construction y a sa ligne) ; K1 existe pour npm. Sur les autres outils lisibles : pip **0** (option stricte), pnpm et bundler 1 chacun | moyenne |
+| 3 | KT3 : chaque parade de Hermeto a un équivalent à porter (au moins `GOTOOLCHAIN`, `.npmrc`, configuration de yarn, `.cargo/config.toml`, `.bundle/`). Parmi les outils lisibles, 2 cas **sans parade** : le `Gemfile` de bundler, et les backends des sdists de pip. `--only-binary` contournerait le second, mais il change la fermeture | moyenne |
+| 4 | KT5 : 1 outil sur les 5 lisibles écrit un SBOM (npm) | moyenne |
+| 5 | KT6 : 2 outils à installer et suivre sur le service (go, node avec npm), autant que Hermeto (Hermeto, go). Sur les 10 types : 10 outils, contre Hermeto et les outils qu'il lance (go, cargo, yarn 1 et 2+, Ruby pour bundler), à relire (C) | moyenne |
+
+Aucune heure n'est estimée, et aucun candidat n'est recommandé.
