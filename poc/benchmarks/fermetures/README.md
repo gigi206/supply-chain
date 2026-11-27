@@ -3268,7 +3268,7 @@ La principale était en `b6f89e6d`, la branche Nix en `87dc8aab`. La session Nix
 | Point | Verdict | Mesure |
 |---|---|---|
 | 1 | **Tenue** pour le prefetch des dépendances | Aucune tâche, politique ni porte ne fait de prefetch par Nix. Mais la principale se sert déjà de Nix pour construire l'outillage de l'image de prefetch : `nix build … --inputs-from poc/benchmarks/nix "nixpkgs#…"` (`03-deps-closure/prefetch.sh`, l. 55) |
-| 2 | **En partie** | Rien n'y vise la 05, la 06, Zot, Tekton ni la porte. Les 11 occurrences du journal 1 sont des faux positifs : « porte » au sens de « porter » (journal 2). Mais la taille est fausse : 46 fichiers, **4 056 lignes**, soit toute la forge depuis hex0, pas quelques centaines. `b20-publier.sh` publie la fermeture de construction dans le cache Nix d'OpenBao, pas dans Zot |
+| 2 | **En partie** | Rien n'y vise la 05, la 06, Zot, Tekton ni la porte. Les 11 occurrences du journal 1 sont des faux positifs : « porte » au sens de « porter » (journal 2). Mais la taille est fausse : 46 fichiers, **4 056 lignes**, soit toute la forge depuis hex0, pas quelques centaines. `b20-publier.sh` publie la fermeture de construction dans `cache-openbao`, pas dans Zot |
 | 3 | **Tenue** | bundix est dans nixpkgs (`pkgs/by-name/bu/bundix`). Aucun fichier de `maven` ni de `build-support` ne nomme maven-lockfile ou `lockfile.json` |
 | 4 | **Tenue** | nixos-26.05 épingle Go 1.26.10 (`go/1.26.nix`, l. 28). B18 le remplace par 1.26.11 par surcouche, pour GO-2026-6859, avec la source de go.dev (`b18/flake.nix`, l. 2, 3 et 60 à 66). La même surcouche porte aussi l'amorce de Go par gccgo et l'épinglage de fakeroot : c'est la forge, pas le prefetch |
 | 5 | **Tenue** | 7 récupérateurs à empreinte unique (journal 1, section 5) |
@@ -3299,10 +3299,11 @@ La principale était en `b6f89e6d`, la branche Nix en `87dc8aab`. La session Nix
 |---|---|---|
 | Service, manques lus | K1 existe ; K2 à ajouter, sans format | K1 existe, à déplacer ; aucun format |
 | Service, place dans la plateforme | **existe** : tâches signées, politique, porte, publication | **à écrire** : tâche, politique, nom dans la porte, publication ; forme pour la 05 et la 06 : N ; npm à assembler |
-| 10 types, formats à suivre pour les manques lus | **2** (pnpm, bundler) | **4** (yarn 1, pip, uv, Maven), plus bundix sans format |
+| 10 types sans récupérateur : un téléchargeur à écrire ou à trouver hors de l'outil *(ligne de l'erratum)* | **0** | **3** (pip, uv, Maven) ; bundler passe par bundix |
+| 10 types, formats de contrôle sur un verrou déjà lu *(ligne de l'erratum)* | **2** (pnpm, bundler) | **1** (yarn 1), ou 0 par le journal de `prefetch-yarn-deps` |
 | 10 types, N à lever | go, yarn 1, yarn 2+, cargo | go, pnpm, yarn 2+, bundler, Maven (`buildOffline`), refus de `fetchurl` |
-| Sans contrôle autour | `.pom` de Maven, `GOTOOLCHAIN=auto`, `cargo vendor` | Maven construit par défaut au prefetch (fermé par `buildOffline`, qui laisse un N) |
-| Entretien amont | 5 versions du 09/09 au 26/11, dont une de sécurité ; aucune montée mesurée | 7 empreintes uniques à recalculer ; épinglage de nixpkgs ; une surcouche de sécurité mesurée (B18) |
+| Sans contrôle autour | `.pom` de Maven, `GOTOOLCHAIN=auto`, `cargo vendor` | Maven construit par défaut au prefetch (fermé par `buildOffline`, qui laisse un N). `buildGoModule` pose `GOTOOLCHAIN = "local"` (l. 223), mais sa portée sur la dérivation des modules est N *(erratum)* |
+| Entretien amont | 5 versions du 09/09 au 26/11, dont une de sécurité ; aucune montée mesurée | 5 empreintes uniques à recalculer sur les 10 types, 1 sur le service (`vendorHash`) ; une surcouche de sécurité mesurée (B18). L'épinglage de nixpkgs existe déjà sur la principale *(erratum)* |
 | Licence | GPL-3.0-only | MIT (nixpkgs), LGPL-2.1+ (Nix) |
 | Commun à tout candidat | réécriture du SBOM, fusion de la 07a, SBOM de la 05 et de la 06 | idem ; sbomnix présent, non mesuré |
 
@@ -3311,3 +3312,14 @@ La principale était en `b6f89e6d`, la branche Nix en `87dc8aab`. La session Nix
 - les 4 056 lignes de la branche Nix servent la forge depuis hex0 (amorce, cache signé, provenance, publication), pas le prefetch des dépendances : elles ne sont comptées dans aucune case ;
 - les outils natifs n'ont pas encore cette grille ;
 - aucun candidat n'est recommandé. Faisable n'est pas adopté.
+
+**Erratum du chiffrage de Nix (15:59:01)**, sur relecture du conseiller ; lectures ajoutées dans [chiffrage-nix-3](resultats/chiffrage-nix-3.log) (15:58:19 UTC, mode `complements`, branche Nix alors en `fa4fa640`) :
+- **« 4 formats contre 2 » mêlait deux choses.** Les 2 formats de Hermeto sont des contrôles posés sur un verrou qu'il lit déjà. Pour pip, uv et Maven, Nix n'a pas de récupérateur : KN4 et KN5 reviennent à écrire un téléchargeur, ce que le critère du propriétaire écarte (« si c'est pour au final réécrire hermeto »). Le côte-à-côte sépare maintenant :
+  - les types sans récupérateur : 0 chez Hermeto, 3 chez Nix ;
+  - les formats de contrôle : 2 chez Hermeto, 1 ou 0 chez Nix.
+- **« 7 empreintes uniques »** comptait `fetchNpmDeps` et `fetchCargoVendor`, que le côte-à-côte n'a pas retenus (il retient `importNpmLock` et `importCargoLock`). Restent 5 sur les 10 types (gomod, pnpm, yarn 1, yarn 2+, Maven), et 1 sur le service (`vendorHash`). Le point 5 tient pour l'existence des 7 récupérateurs.
+- **L'épinglage de nixpkgs n'est pas propre à Nix.** La principale en a déjà un : le `flake.lock` de `poc/benchmarks/nix` (narHash `sha256-IWpaImuK…`, dernier commit le 28/10), que lit `prefetch.sh` (l. 55) pour l'outillage de l'image de Hermeto. Ce n'est pas la révision de B18.
+- **`GOTOOLCHAIN` chez Nix** : `buildGoModule` pose `"local"` (l. 223). Que la dérivation des modules (l. 100 à 206) le reçoive n'est pas lu : N.
+- **KN7, chiffré par l'analogue mesuré** : remplacer la tâche de Hermeto par une autre, c'est le cycle que cette branche a joué. Il compte 7 étapes, 7 scripts (2 336 lignes) et 88 journaux, plus les pièces que liste la carte de bascule (liste revue, rendu et signature, copie pour la 06, sélecteurs, politique de sortie).
+- **Forme Go pour la 05 et la 06** : T7 et T13 ont mesuré que l'arborescence de Hermeto (zips et `.mod` sous `cache/download`) suffit aux deux consommateurs. Le témoin à proposer pour Nix est de comparer la sortie de `proxyVendor` à cette arborescence. Il n'est pas lancé.
+- **Nom** : `cache-openbao`, le nom lu dans l'en-tête de `b20-publier.sh`.

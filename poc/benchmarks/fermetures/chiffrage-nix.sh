@@ -12,6 +12,17 @@ echo "## début : $(date -u +%FT%TZ) ; principale $(git rev-parse --short "$M") 
 r=0; nix-store --verify-path "$S" < /dev/null 2>&1 || r=$?
 echo "## 0. nixpkgs : $S, verify-path code $r"
 
+if [ "${1:-}" = complements ]; then  # version 3, après relecture du conseiller
+  echo "## 3b. principale : nixpkgs épinglé par poc/benchmarks/nix/flake.lock (celui que lit prefetch.sh, l. 55)"
+  git show "$M:poc/benchmarks/nix/flake.lock" | jq -c '.nodes.nixpkgs.locked | {rev, narHash, lastModified, ref}' | sed 's/^/     /'
+  echo "     dernier commit de ce flake.lock sur la principale : $(git log -1 --format='%h %cs' "$M" -- poc/benchmarks/nix/flake.lock)"
+  echo "## 4b. nixpkgs : GOTOOLCHAIN dans buildGoModule (module.nix)"
+  grep -n -E 'GOTOOLCHAIN' "$S/pkgs/build-support/go/module.nix" | cut -c1-170 | sed 's/^/     /'
+  echo "     lignes : $(grep -c -E 'GOTOOLCHAIN' "$S/pkgs/build-support/go/module.nix")"
+  echo "## fin : $(date -u +%FT%TZ)"
+  exit 0
+fi
+
 if [ "${1:-}" = details ]; then  # version 2
   echo "## 1b. principale : « nix build » dans prefetch.sh (03)"
   git show "$M:poc/bricks/03-deps-closure/prefetch.sh" | grep -n -B2 -A2 'nix build' | cut -c1-180 | sed 's/^/     /'

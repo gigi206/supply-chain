@@ -1,0 +1,12 @@
+2026-11-27T15:58:19Z
+## début : 2026-11-27T15:58:19Z ; principale b6f89e6d ; branche Nix fa4fa640
+## 0. nixpkgs : /nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source, verify-path code 0
+## 3b. principale : nixpkgs épinglé par poc/benchmarks/nix/flake.lock (celui que lit prefetch.sh, l. 55)
+     {"rev":null,"narHash":"sha256-IWpaImuKa1YVOmnuPyyzbG6/Q6ZgKaOsP4sXmfTbkdQ=","lastModified":1782901010,"ref":null}
+     dernier commit de ce flake.lock sur la principale : 8f92d7a4 2026-10-28
+## 4b. nixpkgs : GOTOOLCHAIN dans buildGoModule (module.nix)
+     223:        GOTOOLCHAIN = "local";
+     lignes : 1
+## fin : 2026-11-27T15:58:20Z
+CODE DE SORTIE 0
+2026-11-27T15:58:20Z
