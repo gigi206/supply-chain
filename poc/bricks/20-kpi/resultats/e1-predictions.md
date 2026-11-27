@@ -103,3 +103,32 @@ Le rejeu du 23/11 commence à 20:35:05 UTC (`rejeu-un-trait-1.log`). L'historiqu
 
 - Le relevé de Loki ci-dessus (`e1-loki-anciennete.log`) a été lancé **sans prédiction commitée**, contrairement à la règle du projet. Il n'a pas été présenté comme tel dans la note de 18:30:36Z.
 - Un message de clôture de la session a qualifié de « sûr » l'attendu du contrôle 6 (champ 9 à `ok`) en R5. Seule la présence de la clé de VSA dans la ConfigMap est vérifiée ; le résultat du contrôle 6 reste à mesurer.
+
+
+## Additif du 27/11, brique 07d (prédiction de 2026-11-27T09:53:07Z) : passage `e1-releve-zot-2.log` pour le deb `734e2abd`
+
+Le script est complété en place, comme le prévoit la 07d (README, tri des lecteurs) : sha256 `1895640c67d607ca…`. Lancement :
+`SUFFIXE=-2 bash poc/bricks/20-kpi/releve-zot.sh` (lecture anonyme de Zot, rien d'écrit). **17 cas** : les 13 du script corrigé du
+24/11, dont un attendu change, et 4 cas neufs. Les attendus viennent des journaux archivés, pas d'une relecture de Zot.
+
+| Cas | Attendu | Source |
+|---|---|---|
+| catalogue en anonyme | 200 | passage du 24/11 |
+| VSA de `3a7ca1b1` | 1 | passage du 24/11, rien retiré depuis |
+| VSA de `f5e6bcb0` | **1** (0 le 24/11) | R5 : VSA `f6442817` ([journal](../../10-independent-replay/resultats/f5e6bcb0/r5-pousser_vsa.log)) |
+| VSA du deb `60f25f5c` | 1 | VSA `97b4100d`, toujours publiée |
+| VEX de `3a7ca1b1`, de `f5e6bcb0`, du deb `60f25f5c` | 1 chacun | passage du 24/11 ; VEX `44f86e53` du deb toujours publié |
+| au moins un scan de `f5e6bcb0` | oui | passage du 24/11 |
+| provenance SLSA v1 dans le `.att` de `f5e6bcb0` | oui | passage du 24/11 |
+| **VEX du deb `734e2abd`** | 1 | VEX `575fe339` ([journal](../../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-734e2abd.log)) |
+| **VSA du deb `734e2abd`** | 0 | aucune VSA avant le rejeu de la 10 : attendu à inverser alors |
+| **au moins un scan du deb `734e2abd`** | oui | scans du 26/11 et du 27/11 (`e0f1363a`, [journal](../../07d-deb-go126/resultats/vex-go-apres-scan.log)) |
+| **provenance SLSA v1 dans le `.att` du deb `734e2abd`** | oui | provenance de Chains vérifiée par la porte (07d, étape 6) |
+| prédicats `licences/v1` | 0 | aucun prédicat de ce type publié depuis |
+| referrers d'un autre type que leur famille, hors témoins | 0 | correction du 24/11 |
+| énoncés qui ne nomment pas leur sujet, hors témoins | 0 | correction du 24/11 |
+| témoins négatifs défectueux | 4 | correction du 24/11 |
+
+**Cas les moins sûrs** : les trois derniers. Des dépôts sous `builds/` ont pu être créés depuis le 24/11, par cette session ou par
+l'autre (worktree `supply-chain-argo-l3`). Un témoin négatif neuf hors de la liste `TEMOINS` donnerait un écart : il serait analysé,
+sans corriger la liste après coup.

@@ -103,14 +103,21 @@ grep '^ATT|' "$T/lignes" | awk -F'|' '$4 == "referrer" && $8 != "-" {print $5 "|
 echo "## 5. cas prédits (resultats/e1-predictions.md)"
 compte() { grep -c "^ATT|$1|$2|referrer|$3|" "$T/lignes" || true; }
 attendu "VSA de 3a7ca1b1 (builds/vsa/sample-app)" "$(compte builds/sample-app 3a7ca1b14dbf builds/vsa/sample-app)" 1
-attendu "VSA de f5e6bcb0 (builds/vsa/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vsa/sample-app)" 0
+# Additif du 27/11 (07d, étape 7) : 0 au passage du 24/11, 1 depuis R5 (VSA f6442817, 10/resultats/f5e6bcb0/r5-pousser_vsa.log).
+attendu "VSA de f5e6bcb0 (builds/vsa/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vsa/sample-app)" 1
 attendu "VSA du deb 60f25f5c (builds/vsa/sample-app-deb)" "$(compte builds/sample-app-deb 60f25f5c3fb5 builds/vsa/sample-app-deb)" 1
 attendu "VEX de 3a7ca1b1 (builds/vex/sample-app)" "$(compte builds/sample-app 3a7ca1b14dbf builds/vex/sample-app)" 1
 attendu "VEX de f5e6bcb0 (builds/vex/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vex/sample-app)" 1
 attendu "VEX du deb 60f25f5c (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 60f25f5c3fb5 builds/vex/sample-app-deb)" 1
 attendu "au moins un scan de f5e6bcb0" "$([ "$(compte builds/sample-app f5e6bcb0e0fb builds/scan/sample-app)" -ge 1 ] && echo oui || echo non)" oui
 attendu "provenance SLSA v1 dans le .att de f5e6bcb0" "$(grep -c '^ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
-attendu "prédicats licences/v1" "$(grep -c '|https://supply-chain.example/licences/v1|' "$T/lignes" || true)" 0
+# Additif du 27/11 (07d, étape 7) : deb reconstruit en Go 1.26.11, 734e2abd. VEX chi 575fe339 (07a/resultats/
+# piece8-signer-signer-sample-app-deb-734e2abd.log) ; scans du 26/11 et du 27/11 ; VSA à 0 jusqu'au rejeu de la 10 (à inverser alors).
+attendu "VEX du deb 734e2abd (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 734e2abd6ea8 builds/vex/sample-app-deb)" 1
+attendu "VSA du deb 734e2abd (builds/vsa/sample-app-deb), avant le rejeu de la 10" "$(compte builds/sample-app-deb 734e2abd6ea8 builds/vsa/sample-app-deb)" 0
+attendu "au moins un scan du deb 734e2abd" "$([ "$(compte builds/sample-app-deb 734e2abd6ea8 builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
+attendu "provenance SLSA v1 dans le .att du deb 734e2abd" "$(grep -c '^ATT|builds/sample-app-deb|734e2abd6ea8|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
+attendu "prédicats licences/v1""$(grep -c '|https://supply-chain.example/licences/v1|' "$T/lignes" || true)" 0
 # Correction du 24/11 après le passage e1-releve-zot.log (2 fautes de la prédiction) : les témoins négatifs voulus (J6 :
 # essai-j6-att-illisible, essai-j6-autre-sujet ; G6 : builds/scan/essai-scan) sont attendus, et non plus comptés comme écarts.
 TEMOINS='^builds/(essai-j6-att-illisible|essai-j6-autre-sujet|essai-scan)$'
