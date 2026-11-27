@@ -54,6 +54,25 @@ if [ "${1:-}" = extraits ]; then
   exit 0
 fi
 
+# Mode « complements » (version 3, après relecture du conseiller) : défaut de buildOffline (Maven), rôle de missingHashes
+# (yarn 2+), exigence du gemset (bundler).
+if [ "${1:-}" = complements ]; then
+  echo "## C1. maven : buildOffline (insensible à la casse)"
+  grep -n -i 'buildoffline' pkgs/by-name/ma/maven/build-maven-package.nix | cut -c1-180 | sed 's/^/     /'
+  echo "## C2. yarn 2+ : missingHashes"
+  grep -n -i 'missingHashes' pkgs/by-name/ya/yarn-berry/fetcher/fetch-yarn-berry-deps.nix pkgs/by-name/ya/yarn-berry/fetcher/default.nix | cut -c1-180 | sed 's/^/     /'
+  f=$(grep -rl 'missingHashes' doc 2> /dev/null | head -1)
+  echo "  documentation : ${f:-aucun fichier de doc/ ne nomme missingHashes}"
+  [ -n "$f" ] && grep -n -i -B1 -A3 'missingHashes' "$f" | cut -c1-200 | head -30 | sed 's/^/     /'
+  echo "## C3. bundler : bundlerFiles (functions.nix)"
+  F=pkgs/development/ruby-modules/bundled-common/functions.nix
+  a=$(grep -n 'bundlerFiles =' "$F" | head -1 | cut -d: -f1)
+  echo "  -- $F ($(wc -l < "$F") lignes, sha256 $(sha256sum < "$F" | cut -c1-16)), bundlerFiles à la ligne ${a:-?}"
+  [ -n "$a" ] && sed -n "${a},$((a + 40))p" "$F" | cut -c1-180 | awk -v d="$a" '{printf "     %d: %s\n", d + NR - 1, $0}'
+  echo "## fin : $(date -u +%FT%TZ)"
+  exit 0
+fi
+
 voir() {  # voir <fichier> <motif> [max] : sha256 court, nombre de lignes, lignes qui portent le motif
   local f=$1 m=$2 k=${3:-30}
   [ -f "$f" ] || { echo "  -- $f : ABSENT"; return; }

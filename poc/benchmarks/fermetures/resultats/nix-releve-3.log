@@ -1,0 +1,66 @@
+2026-11-27T15:16:38Z
+## début : 2026-11-27T15:16:38Z
+## 0. intégrité de /nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source (révision 0dc498bfe49baeb18b0f9891e800b53bb2603193)
+  nix-store --verify-path : code 0
+  narHash du store : sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY= ; flake.lock : sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY= ; égaux
+  .version : 26.05
+## C1. maven : buildOffline (insensible à la casse)
+     14:      buildOffline ? false,
+     82:          + lib.optionalString buildOffline ''
+     99:          + lib.optionalString (!buildOffline) ''
+## C2. yarn 2+ : missingHashes
+     pkgs/by-name/ya/yarn-berry/fetcher/fetch-yarn-berry-deps.nix:56:      yarn-berry-fetcher fetch $yarnLock $missingHashes
+  documentation : doc/languages-frameworks/javascript.section.md
+     703-
+     704:  missingHashes = ./missing-hashes.json;
+     705-  offlineCache = yarn-berry.fetchYarnBerryDeps {
+     706:    inherit (finalAttrs) src missingHashes;
+     707-    hash = "...";
+     708-  };
+     709-})
+## C3. bundler : bundlerFiles (functions.nix)
+  -- pkgs/development/ruby-modules/bundled-common/functions.nix (155 lignes, sha256 0472232953073c70), bundlerFiles à la ligne 15
+     15:   bundlerFiles =
+     16:     {
+     17:       gemfile ? null,
+     18:       lockfile ? null,
+     19:       gemset ? null,
+     20:       gemdir ? null,
+     21:       ...
+     22:     }:
+     23:     {
+     24:       inherit gemdir;
+     25: 
+     26:       gemfile =
+     27:         if gemfile == null then
+     28:           assert gemdir != null;
+     29:           gemdir + "/Gemfile"
+     30:         else
+     31:           gemfile;
+     32: 
+     33:       lockfile =
+     34:         if lockfile == null then
+     35:           assert gemdir != null;
+     36:           gemdir + "/Gemfile.lock"
+     37:         else
+     38:           lockfile;
+     39: 
+     40:       gemset =
+     41:         if gemset == null then
+     42:           assert gemdir != null;
+     43:           gemdir + "/gemset.nix"
+     44:         else
+     45:           gemset;
+     46:     };
+     47: 
+     48:   filterGemset =
+     49:     { ruby, groups, ... }:
+     50:     gemset:
+     51:     let
+     52:       platformGems = filterAttrs (_: platformMatches ruby) gemset;
+     53:       directlyMatchingGems = filterAttrs (_: groupMatches groups) platformGems;
+     54: 
+     55:       expandDependencies =
+## fin : 2026-11-27T15:16:44Z
+CODE DE SORTIE 0
+2026-11-27T15:16:44Z
