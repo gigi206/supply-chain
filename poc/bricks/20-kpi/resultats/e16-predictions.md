@@ -22,3 +22,14 @@ fichiers sont réinstallés à l'identique, les unités rechargées, `kpi.servic
 - `kpi_pins_non_releves` de `734e2abd` passe de 5 à 0 ;
 - `kpi_pin_non_epingle` de `ed471138` disparaît, remplacé par un `kpi_pin_timestamp_seconds` daté de 1795727441 ;
 - `b8ff5ebb` et `da76d95b` restent non épinglés.
+
+## Résultats (note de 2026-11-27T10:07:19Z)
+
+| Id | Journal | Mesuré |
+|---|---|---|
+| R1 | (hors journal, 10:04:58Z) | conforme : « écrit : 5 clés, 32 pins », sha256 `3a4d81b699849d84…`, `git diff --numstat` `6 1`, 2 lignes `non-epingle` (`b8ff5ebb`, `da76d95b`) ; relevé commité en `ee6e41de` |
+| R2 | (hors journal, 10:05:15Z) | conforme : « relevé identique à git : 0 ligne(s) différente(s) », code 0 |
+| R3 | [e7-essai-rejeu-4.log](e7-essai-rejeu-4.log) | conforme : 12 cas, 0 écart, dont « lignes retirées du relevé : 0 2 » et « sec_rejeu, arbre propre : code 0 » (passage de l'exportateur sur l'hôte, Zot en anonyme) |
+| R4 | [e16-sec.log](e16-sec.log) | conforme : tenu, 12 fichiers, aucune clé privée ; seule l'empreinte de `dates-git.tsv` diffère de `e15-sec.log` (`282d33fb…` → `3a4d81b6…`) |
+
+**4 mesures sur 4 conformes.** La pose sur sc-stockage attend l'accord nommé du propriétaire.

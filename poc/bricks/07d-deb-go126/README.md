@@ -978,3 +978,13 @@ Le relevé n'est donc **ni réécrit ni posé** : c'est un vrai choix du propri�
   - dans le panneau 18, une barre apparaît pour `ed471138`, d'environ 13 h à 09:58Z (âge depuis 2026-11-26T21:10:41Z).
 - **Au rejeu** : `pose_rejeu` relance `ecrire`. Tant que la définition et les deux scripts restent tels quels, il donnerait la même
   ligne si `60f25f5c` revient.
+
+
+**Relevé des dates réécrit** (note de 2026-11-27T10:07:19Z) : choix du propriétaire « Garder, avec réserve », verbatim, à 2026-11-27T10:03:25Z.
+[Prédictions, réserve et résultats](../20-kpi/resultats/e16-predictions.md) :
+- relevé réécrit et commité (`ee6e41de`, 5 clés, 32 pins) ; `ed471138` y est daté du 26/11, avec réserve ;
+- `essai-rejeu.sh` attend désormais 2 lignes `non-epingle` : 12 cas, 0 écart ;
+- `kpi-pose.sh sec` tenu : seul `dates-git.tsv` diffère de la dernière pose (e15).
+
+**Reste à l'étape 7** : la pose sur sc-stockage (`kpi-pose.sh pose`, sudo sur la VM, accord nommé), puis la lecture des séries par
+l'auditeur dans Grafana.
