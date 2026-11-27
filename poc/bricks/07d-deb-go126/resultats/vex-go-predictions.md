@@ -62,3 +62,27 @@ tête du journal, un cas ajouté), journal `vex-go-brouillon-verif.log` : juge `
 (`7dde1a8ed457f254`) ; brouillon tel quel refusé (code 1) ; copie témoin (auteur témoin, heure du moment, jamais signée)
 acceptée, exemption de 5 énoncés, 5 échéances à 30 jours ; aucun VEX publié sur `734e2abd` (`PUBLIES|0` dans
 `builds/vex/sample-app-deb`, où seul `60f25f5c` en a un) ; `outil/` inchangé. **Bilan attendu : 7 cas, 0 écart.**
+
+## (c), résultat (note de 2026-11-27T09:20:46Z)
+
+[Journal](vex-go-brouillon-verif.log), 09:19:14 à 09:19:24 UTC : **7 cas, 0 écart**, conforme. Brouillon tel quel refusé
+(`REFUS|énoncés non classables … 0/5`) ; copie témoin acceptée : exemption de 5 énoncés (0 large), sujet `734e2abd`,
+5 échéances à 30 jours ; `PUBLIES|0` dans `builds/vex/sample-app-deb` ; `outil/` inchangé.
+
+**Précision sur la note de (a)** : la ligne `dep` sans somme `h1:` vient de `GOFLAGS := -mod=vendor` de
+`packaging/debian/rules` (l. 9), qui construit depuis le `vendor/` de l'archive de sources ; « vendor de la fermeture » était
+inexact.
+
+## (d) fiches OSV, prédiction (sur accord du propriétaire)
+
+[`vex-go-osv.sh`](../vex-go-osv.sh), section 5 de `vex-binaire.sh` de la 07c isolée parce qu'elle sort du PoC : 5 GET vers
+`https://api.osv.dev/v1/vulns/<id>`, rien d'autre n'est envoyé. Lancement :
+`ACCORD='<phrase>' bash poc/bricks/07d-deb-go126/vex-go-osv.sh poc/bricks/07d-deb-go126/resultats/vex-go-osv.log`.
+- 5 fiches lues, chacune à son identifiant ; aucun import hors de `github.com/go-chi/chi/v5/middleware` ;
+- `GO-2026-5775` et `GO-2026-5777` : import `chi/v5/middleware`, symbole `RealIP` (comme le 24/11) ;
+- fiches GHSA sans imports (24/11) : `RealIP` cité par `GHSA-3fxj-6jh8-hvhx`, `ClientIPFromXFF` ou `GetClientIP` par
+  `GHSA-j6qf-3m9c-vwj3`, `RedirectSlashes` par `GHSA-mqqf-5wvp-8fh8` (summary ou details). Ces trois cas ne sont pas mesurés
+  à ce jour : un « non » dirait que l'énoncé s'appuie sur une autre source que la fiche, à revoir avant validation ;
+- dates de modification et alias relevés, non prédits.
+
+**Bilan attendu : 12 cas, 0 écart.**

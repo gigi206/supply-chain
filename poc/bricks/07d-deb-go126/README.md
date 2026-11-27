@@ -833,3 +833,27 @@ Relevé Grafana ([premier passage](resultats/releve-grafana-declencheurs.log), [
 **Déclencheurs, fait** : les deux chemins visent `517161f1`. **Reste à l'étape 7** : VEX des 5 entrées chi, lecteurs de l'ancien deb.
 Réserves : chemin du webhook non exercé (admis à blanc seulement), porte non rejouée sur la provenance du rattrapage, rejeu de zéro
 ramenant `ed471138` et `60f25f5c`.
+
+### VEX des 5 entrées chi du deb `734e2abd`, à sec (note de 2026-11-27T09:20:46Z)
+
+Modèle : le VEX chi de l'image `f5e6bcb0` (07c, étape 6), texte validé et signé par le propriétaire le 24/11 ; le VEX de
+l'ancien deb n'est pas repris. Prédictions datées : [`vex-go-predictions.md`](resultats/vex-go-predictions.md).
+
+- **(a) mesure du binaire** ([`vex-go-binaire.sh`](vex-go-binaire.sh), copie de `vex-binaire.sh` de la 07c, diff au
+  [journal](resultats/vex-go-binaire.log)) : **28 cas, 0 écart**. Scan en vigueur du 2026-11-26T23:09:52Z : 5 entrées chi,
+  aucune autre, alias inchangés depuis le 24/11. Deb `7d39e428…`, binaire `ce1a6502…`, go1.26.11, seul module lié chi v5.2.3,
+  seul paquet lié le paquet racine ; 7 fichiers sources de chi (forme `chi/v5@v5.2.3/x.go`, témoin `mux.go` présent) ;
+  0 trace de `middleware`, `RealIP`, `ClientIPFromXFF`, `GetClientIP`, `RedirectSlashes`. Gabarit gardé
+  ([`vex-go-binaire-gabarit.json`](resultats/vex-go-binaire-gabarit.json)).
+- **(b) brouillon de la session, non validé** :
+  [`07a-sbom-grype/vex/sample-app-deb-734e2abd.json`](../07a-sbom-grype/vex/sample-app-deb-734e2abd.json), sha256
+  `aabc0764a09e4ac7`. Gabarit à l'octet près ; justification et impact de `f5e6bcb0`, seuls changent le binaire, l'artefact et
+  le journal cité. `author` et horodatages vides.
+- **(c) verdict de `verifier`** ([`vex-go-brouillon-verif.sh`](vex-go-brouillon-verif.sh), copie de celui de la 07c,
+  [journal](resultats/vex-go-brouillon-verif.log)) : **7 cas, 0 écart**. Tel quel refusé ; copie témoin acceptée (5 énoncés,
+  5 échéances) ; aucun VEX publié sur `734e2abd`.
+- **(d) fiches OSV** ([`vex-go-osv.sh`](vex-go-osv.sh)) : écrit, non lancé. Il interroge api.osv.dev (hors du PoC) : accord
+  du propriétaire demandé. 12 cas prédits.
+
+**Rien n'est signé.** Suite : fiches OSV (accord), validation du brouillon et de l'auteur par le propriétaire, préalables de
+`piece8-signer.sh`, signature sur accord nommé, scan après le VEX. Puis lecteurs de l'ancien deb.
