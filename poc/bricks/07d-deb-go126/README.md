@@ -951,3 +951,30 @@ rejeu de la 10), au moins un scan, provenance SLSA v1. Le cas « VSA de `f5e6bcb
   n'en a plus que 2.
 
 Le relevé n'est donc **ni réécrit ni posé** : c'est un vrai choix du propriétaire, à faire avant toute demande d'accord pour la pose.
+
+
+**Additif sur le relevé des dates** (note de 2026-11-27T09:58:21Z, après lecture des usages et de Grafana) :
+- **Correction** : la note précédente disait que les deux lignes `PIPE06` « n'épinglent rien ». C'est trop fort.
+  - Dans `construction-go.sh`, `PIPE06` ne sert qu'à des comparaisons (l. 142, 146, 314).
+  - Dans `declencheurs-go.sh`, il sert aussi à `etape_retour` (l. 292-299). Cette étape réapplique le gabarit sauvé (`avant.json`)
+    et vérifie qu'il porte `ed471138`. C'est la cible d'un retour arrière, donc une valeur attendue de configuration.
+  - La date relevée (2026-11-26T21:10:41Z) vient pourtant du premier commit : `construction-go.sh` (8aad40de), qui ne fait que
+    comparer.
+  - Ce digest est en service depuis le 23/11 (`s4d.sh`, calculé à l'exécution). La date est donc tardive, quelle que soit la
+    lecture.
+- **`517161f1`** (pipeline de `734e2abd`) : `construction-go.sh` l'utilise pour créer le PipelineRun (l. 291, 330). C'est un vrai
+  pin, daté du commit qui l'écrit (c8150335), comme les autres.
+- **Lecteurs des séries** :
+  - le tableau `kpi-supply-chain` lit `kpi_pins_non_releves` dans le panneau 3, « Contrôles de l'exportateur », attendu à 0 ;
+  - il lit `kpi_pin_non_epingle` dans le panneau 17, « Dépendances non épinglées » ;
+  - il lit `kpi_pin_timestamp_seconds` dans les panneaux 16 et 18 ;
+  - aucune alerte (`alertes-kpi.patch`) ne lit les pins.
+- **Relu dans Grafana** à 09:58:01Z (auditeur, requête instantanée, lecture seule, sans prédiction : constat) :
+  - `kpi_pins_non_releves` vaut 5 pour `734e2abd` et 0 pour les 4 autres sujets. Le panneau 3 est donc **rouge aujourd'hui** ;
+  - `kpi_pin_non_epingle` vaut 1 pour `ed471138` (`60f25f5c`), `b8ff5ebb` (`3a7ca1b1`) et `da76d95b` (`f5e6bcb0`).
+- **Effet d'une réécriture telle quelle** :
+  - le panneau 3 repasse à 0 ;
+  - dans le panneau 17, `60f25f5c` passe de 1 à 0 dépendance non épinglée ;
+  - dans le panneau 18, une barre apparaît pour `ed471138`, d'environ 13 h à 09:58Z (âge depuis 2026-11-26T21:10:41Z).
+- **Au rejeu** : `pose_rejeu` relance `ecrire`. Tant que la définition et les deux scripts restent tels quels, il donnerait la même
+  ligne si `60f25f5c` revient.
