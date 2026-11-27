@@ -1,0 +1,51 @@
+2026-11-27T16:33:29Z
+## début : 2026-11-27T16:33:29Z ; principale 28332116 ; branche 6a4cd682
+## F1. pnpm 11.0.9 : configDependencies, puis pnpmfile, au chargement de la configuration
+     pnpm.mjs:270686:   return { config, context };
+     pnpm.mjs:270687: }
+     pnpm.mjs:270688: async function installConfigDepsAndLoadHooks(config, context, opts2) {
+     pnpm.mjs:270689:   if (config.configDependencies) {
+     pnpm.mjs:270690:     const store = await createStoreController({ ...config, ...context });
+     pnpm.mjs:270691:     try {
+     pnpm.mjs:270692:       await resolveAndInstallConfigDeps(config.configDependencies, {
+     pnpm.mjs:270693:         ...config,
+     pnpm.mjs:270694:         ...context,
+     pnpm.mjs:270695:         store: store.ctrl,
+     pnpm.mjs:270696:         storeDir: store.dir,
+     pnpm.mjs:270697:         rootDir: config.lockfileDir ?? context.rootProjectManifestDir,
+     pnpm.mjs:270698:         frozenLockfile: config.frozenLockfile
+     pnpm.mjs:270699:       });
+     pnpm.mjs:270700:     } catch (err) {
+     pnpm.mjs:270701:       if (!opts2?.tolerateConfigDependenciesErrors) {
+     pnpm.mjs:270702:         throw err;
+     pnpm.mjs:270703:       }
+     pnpm.mjs:270704:       const errorMessage = util51.types.isNativeError(err) ? err.message : String(err);
+     pnpm.mjs:270705:       logger.debug({
+     pnpm.mjs:270706:         message: `Failed to install configDependencies. This is expected if authentication is not yet configured. Proceeding. Error: ${errorMessage}`,
+     pnpm.mjs:270707:         err
+     pnpm.mjs:270708:       });
+     pnpm.mjs:270709:     } finally {
+     pnpm.mjs:270710:       await store.ctrl.close();
+     pnpm.mjs:270711:     }
+     pnpm.mjs:270712:   }
+     pnpm.mjs:270713:   if (!config.ignorePnpmfile) {
+     pnpm.mjs:270714:     config.tryLoadDefaultPnpmfile = config.pnpmfile == null;
+     pnpm.mjs:270715:     const pnpmfiles = config.pnpmfile == null ? [] : Array.isArray(config.pnpmfile) ? config.pnpmfile : [config.pnpmfile];
+     pnpm.mjs:270716:     if (config.configDependencies) {
+     pnpm.mjs:270717:       const configModulesDir = path206.join(config.lockfileDir ?? context.rootProjectManifestDir, "node_modules/.pnpm-config");
+     pnpm.mjs:270718:       pnpmfiles.unshift(...calcPnpmfilePathsOfPluginDeps(configModulesDir, config.configDependencies));
+     pnpm.mjs:270719:     }
+     pnpm.mjs:270720:     const { hooks, finders, resolvedPnpmfilePaths } = await requireHooks(config.lockfileDir ?? config.dir, {
+     pnpm.mjs:270721:       globalPnpmfile: config.globalPnpmfile,
+     pnpm.mjs:270722:       pnpmfiles,
+     pnpm.mjs:270723:       tryLoadDefaultPnpmfile: config.tryLoadDefaultPnpmfile
+     pnpm.mjs:270724:     });
+     pnpm.mjs:270725:     context.hooks = hooks;
+     pnpm.mjs:270726:     context.finders = finders;
+     pnpm.mjs:270727:     config.pnpmfile = resolvedPnpmfilePaths;
+     pnpm.mjs:270728:     if (context.hooks?.updateConfig) {
+     pnpm.mjs:270729:       for (const updateConfig of context.hooks.updateConfig) {
+     pnpm.mjs:270730:         const updateConfigResult = updateConfig(config);
+## fin : 2026-11-27T16:33:29Z
+CODE DE SORTIE 0
+2026-11-27T16:33:29Z

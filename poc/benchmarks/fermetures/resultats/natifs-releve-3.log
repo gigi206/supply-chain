@@ -1,0 +1,174 @@
+2026-11-27T16:32:35Z
+## début : 2026-11-27T16:32:35Z ; principale 96f4256f ; branche 6a4cd682
+## C1. Go 1.26.0 : useSumDB (GONOSUMDB, GOPRIVATE, GOSUMDB=off)
+## C2. Hermeto (C) : ce qu'il fait du cache de téléchargement de go (mode par défaut)
+     gomod/main.py:545:             subpath_components = module_components + package_components
+     gomod/main.py:546: 
+     gomod/main.py:548:                 _update_sbom_annotations(subpath_components, annotations)
+     gomod/main.py:549: 
+     gomod/main.py:550:             components.extend(subpath_components)
+     gomod/main.py:551: 
+     gomod/main.py:552:         tmp_download_cache_dir = Path(tmp_dir.name).joinpath("pkg/mod/cache/download")
+     gomod/main.py:553:         if tmp_download_cache_dir.exists():
+     gomod/main.py:554:             log.debug(
+     gomod/main.py:555:                 "Adding dependencies from %s to %s",
+     gomod/main.py:556:                 tmp_download_cache_dir,
+     gomod/main.py:557:                 gomod_download_dir,
+     gomod/main.py:558:             )
+     gomod/main.py:559:             shutil.copytree(
+     gomod/main.py:560:                 tmp_download_cache_dir,
+## C3. npm 10.9.4 : préparation d'une dépendance git (commande et options passées)
+     fetcher.js:92: 
+     fetcher.js:93:     // command to run 'prepare' scripts on directories and git dirs
+     fetcher.js:94:     // To use pacote with yarn, for example, set npmBin to 'yarn'
+     fetcher.js:95:     // and npmCliConfig with yarn's equivalents.
+     fetcher.js:96:     this.npmBin = opts.npmBin || 'npm'
+     fetcher.js:97: 
+     fetcher.js:98:     // command to install deps for preparing
+     fetcher.js:99:     this.npmInstallCmd = opts.npmInstallCmd || ['install', '--force']
+     fetcher.js:100: 
+     fetcher.js:101:     // XXX fill more of this in based on what we know from this.opts
+     fetcher.js:102:     // we explicitly DO NOT fill in --tag, though, since we are often
+     fetcher.js:103:     // going to be packing in the context of a publish, which may set
+     fetcher.js:104:     // a dist-tag, but certainly wants to keep defaulting to latest.
+     fetcher.js:105:     this.npmCliConfig = opts.npmCliConfig || [
+     fetcher.js:106:       `--cache=${dirname(this.cache)}`,
+     fetcher.js:107:       `--prefer-offline=${!!this.preferOffline}`,
+     fetcher.js:108:       `--prefer-online=${!!this.preferOnline}`,
+     fetcher.js:109:       `--offline=${!!this.offline}`,
+     fetcher.js:110:       ...(this.before ? [`--before=${this.before.toISOString()}`] : []),
+     fetcher.js:111:       '--no-progress',
+     fetcher.js:112:       '--no-save',
+     fetcher.js:113:       '--no-audit',
+     fetcher.js:114:       // override any omit settings from the environment
+     fetcher.js:115:       '--include=dev',
+     dir.js:28:   }
+     dir.js:29: 
+     dir.js:30:   #prepareDir () {
+     dir.js:31:     return this.manifest().then(mani => {
+     dir.js:32:       if (!mani.scripts || !mani.scripts.prepare) {
+     dir.js:33:         return
+     dir.js:34:       }
+     dir.js:35: 
+     dir.js:36:       // we *only* run prepare.
+     dir.js:37:       // pre/post-pack is run by the npm CLI for publish and pack,
+     dir.js:38:       // but this function is *also* run when installing git deps
+     dir.js:39:       const stdio = this.opts.foregroundScripts ? 'inherit' : 'pipe'
+     dir.js:40: 
+     dir.js:41:       return runScript({
+     dir.js:42:         // this || undefined is because runScript will be unhappy with the default null value
+     dir.js:43:         scriptShell: this.opts.scriptShell || undefined,
+     dir.js:44:         pkg: mani,
+     dir.js:45:         event: 'prepare',
+     dir.js:46:         path: this.resolved,
+     dir.js:47:         stdio,
+     dir.js:48:         env: {
+     dir.js:49:           npm_package_resolved: this.resolved,
+     dir.js:50:           npm_package_integrity: this.integrity,
+     lib/commands/stop.js:8:    'ignore-scripts',
+     lib/commands/prune.js:14:    'ignore-scripts',
+     lib/commands/audit.js:21:    'ignore-scripts',
+     lib/commands/test.js:8:    'ignore-scripts',
+     lib/commands/update.js:21:    'ignore-scripts',
+     lib/commands/start.js:8:    'ignore-scripts',
+     lib/commands/link.js:27:    'ignore-scripts',
+     lib/commands/find-dupes.js:15:    'ignore-scripts',
+     lib/commands/restart.js:8:    'ignore-scripts',
+     lib/commands/dedupe.js:16:    'ignore-scripts',
+## C4. pnpm 11.0.9 : commande fetch (handler7)
+     pnpm.mjs:165331: async function handler7(opts2) {
+     pnpm.mjs:165332:   const store = await createStoreController(opts2);
+     pnpm.mjs:165333:   const include = {
+     pnpm.mjs:165334:     dependencies: opts2.production !== false,
+     pnpm.mjs:165335:     devDependencies: opts2.dev !== false,
+     pnpm.mjs:165336:     // when including optional deps, production is also required when perform headless install
+     pnpm.mjs:165337:     optionalDependencies: opts2.production !== false
+     pnpm.mjs:165338:   };
+     pnpm.mjs:165339:   await mutateModulesInSingleProject({
+     pnpm.mjs:165340:     manifest: {},
+     pnpm.mjs:165341:     mutation: "install",
+     pnpm.mjs:165342:     pruneDirectDependencies: true,
+     pnpm.mjs:165343:     rootDir: process.cwd()
+     pnpm.mjs:165344:   }, {
+     pnpm.mjs:165345:     ...opts2,
+     pnpm.mjs:165346:     ignorePackageManifest: true,
+     pnpm.mjs:165347:     ignoreLocalPackages: true,
+     pnpm.mjs:165348:     include,
+     pnpm.mjs:165349:     modulesCacheMaxAge: 0,
+     pnpm.mjs:165350:     pruneStore: true,
+     pnpm.mjs:165351:     storeController: store.ctrl,
+     pnpm.mjs:165352:     storeDir: store.dir,
+     pnpm.mjs:165353:     // Hoisting is skipped anyway,
+     pnpm.mjs:165354:     // so we store these empty patterns in node_modules/.modules.yaml
+     pnpm.mjs:165355:     // to let the subsequent install know that hoisting should be performed.
+     pnpm.mjs:165356:     hoistPattern: [],
+     pnpm.mjs:165357:     publicHoistPattern: [],
+     pnpm.mjs:165358:     // virtualStoreOnly skips post-import linking (symlinks, bins, hoisting)
+     pnpm.mjs:165359:     // even if ignorePackageManifest handling changes in the future.
+     pnpm.mjs:165360:     virtualStoreOnly: true,
+     pnpm.mjs:165361:     // Ensure fetch can populate the virtual store even when the user has
+     pnpm.mjs:165362:     // enable-modules-dir=false in their config — fetch always needs node_modules/.pnpm
+     pnpm.mjs:165363:     // (unless GVS is active, in which case enableModulesDir doesn't matter).
+     pnpm.mjs:165364:     enableModulesDir: true
+     pnpm.mjs:165365:   });
+     pnpm.mjs:165366: }
+     pnpm.mjs:165367: var rcOptionsTypes7, shorthands3, commandNames7;
+     pnpm.mjs:165368: var init_fetch3 = __esm({
+     pnpm.mjs:165369:   "../installing/commands/lib/fetch.js"() {
+     pnpm.mjs:165370:     "use strict";
+     pnpm.mjs:165371:     init_lib92();
+     pnpm.mjs:165372:     init_lib28();
+     pnpm.mjs:165373:     init_lib124();
+     pnpm.mjs:165374:     init_lib90();
+     pnpm.mjs:165375:     init_lib62();
+     pnpm.mjs:165376:     init_install2();
+     pnpm.mjs:165377:     rcOptionsTypes7 = cliOptionsTypes5;
+     pnpm.mjs:165378:     shorthands3 = {
+     pnpm.mjs:165379:       D: "--dev",
+     pnpm.mjs:165380:       P: "--production"
+     pnpm.mjs:165381:     };
+     pnpm.mjs:165382:     commandNames7 = ["fetch"];
+## C5. bundler 2.5.22 : --no-install
+     cli/install.rb:165: 
+     cli/install.rb:166:       Bundler.settings.set_command_option_if_given :shebang, options["shebang"]
+     cli/install.rb:167: 
+     cli/install.rb:168:       Bundler.settings.set_command_option_if_given :jobs, options["jobs"]
+     cli/install.rb:169: 
+     cli/install.rb:170:       Bundler.settings.set_command_option_if_given :no_prune, options["no-prune"]
+     cli/install.rb:171: 
+     cli/install.rb:172:       Bundler.settings.set_command_option_if_given :no_install, options["no-install"]
+     cli/install.rb:173: 
+     cli/install.rb:174:       Bundler.settings.set_command_option_if_given :clean, options["clean"]
+     cli/install.rb:175: 
+     cli/install.rb:176:       normalize_groups if options[:without] || options[:with]
+     cli/install.rb:177: 
+     cli/install.rb:178:       options[:force] = options[:redownload]
+     cli/install.rb:179:     end
+     cli/install.rb:180: 
+     cli.rb:246:      Bundler.settings.temporary(no_install: false) do
+     cli.rb:279:      Bundler.settings.temporary(no_install: false) do
+     cli.rb:669:      Bundler.settings.temporary(no_install: false) do
+     inline.rb:59:        Bundler.settings.temporary(inline: true, no_install: false) do
+     settings.rb:35:      no_install
+## C6. pip 26.0.1 : préparation appelée par le résolveur
+     resolution/resolvelib/candidates.py:315:                     source_link, link_is_in_wheel_cache=cache_entry.persistent
+     resolution/resolvelib/candidates.py:316:                 )
+     resolution/resolvelib/candidates.py:317: 
+     resolution/resolvelib/candidates.py:318:         super().__init__(
+     resolution/resolvelib/candidates.py:319:             link=link,
+     resolution/resolvelib/candidates.py:320:             source_link=source_link,
+     resolution/resolvelib/candidates.py:321:             ireq=ireq,
+     resolution/resolvelib/candidates.py:322:             factory=factory,
+     resolution/resolvelib/candidates.py:323:             name=name,
+     resolution/resolvelib/candidates.py:324:             version=version,
+     resolution/resolvelib/candidates.py:325:         )
+     resolution/resolvelib/candidates.py:326: 
+     resolution/resolvelib/candidates.py:327:     def _prepare_distribution(self) -> BaseDistribution:
+     resolution/resolvelib/candidates.py:328:         preparer = self._factory.preparer
+     resolution/resolvelib/candidates.py:329:         return preparer.prepare_linked_requirement(self._ireq, parallel_builds=True)
+     resolution/resolvelib/candidates.py:330: 
+     resolution/resolvelib/candidates.py:331: 
+     resolution/resolvelib/candidates.py:332: class EditableCandidate(_InstallRequirementBackedCandidate):
+## fin : 2026-11-27T16:32:35Z
+CODE DE SORTIE 0
+2026-11-27T16:32:35Z

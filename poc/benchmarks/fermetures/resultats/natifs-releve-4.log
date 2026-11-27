@@ -1,0 +1,84 @@
+2026-11-27T16:32:59Z
+## début : 2026-11-27T16:32:59Z ; principale 96f4256f ; branche 6a4cd682
+## D1. npm 10.9.4 : fin des options passées à la préparation d'une dépendance git
+     fetcher.js:115:       '--include=dev',
+     fetcher.js:116:       '--include=peer',
+     fetcher.js:117:       '--include=optional',
+     fetcher.js:118:       // we need the actual things, not just the lockfile
+     fetcher.js:119:       '--no-package-lock-only',
+     fetcher.js:120:       '--no-dry-run',
+     fetcher.js:121:     ]
+     fetcher.js:122:   }
+     fetcher.js:123: 
+     fetcher.js:124:   get integrity () {
+     fetcher.js:125:     return this.opts.integrity || null
+## D2. pnpm 11.0.9 : appels de requireHooks (lecture du pnpmfile)
+     163600:async function requireHooks(prefix, opts2) {
+     163783:    init_requireHooks();
+     163985:      const { hooks: pnpmfileHooks } = await requireHooks(rootDir, opts2);
+     270720:    const { hooks, finders, resolvedPnpmfilePaths } = await requireHooks(config.lockfileDir ?? config.dir, {
+  -- autour de la ligne 163600
+     pnpm.mjs:163596:   }
+     pnpm.mjs:163597: });
+     pnpm.mjs:163598: 
+     pnpm.mjs:163599: // ../hooks/pnpmfile/lib/requireHooks.js
+     pnpm.mjs:163600: async function requireHooks(prefix, opts2) {
+     pnpm.mjs:163601:   const pnpmfiles = [];
+     pnpm.mjs:163602:   if (opts2.globalPnpmfile) {
+  -- autour de la ligne 163783
+     pnpm.mjs:163779: // ../hooks/pnpmfile/lib/index.js
+     pnpm.mjs:163780: var init_lib133 = __esm({
+     pnpm.mjs:163781:   "../hooks/pnpmfile/lib/index.js"() {
+     pnpm.mjs:163782:     "use strict";
+     pnpm.mjs:163783:     init_requireHooks();
+     pnpm.mjs:163784:     init_requirePnpmfile();
+     pnpm.mjs:163785:   }
+  -- autour de la ligne 163985
+     pnpm.mjs:163981:   const allIgnoredBuilds = /* @__PURE__ */ new Set();
+     pnpm.mjs:163982:   const limitInstallation = pLimit(getWorkspaceConcurrency(opts2.workspaceConcurrency));
+     pnpm.mjs:163983:   await Promise.all(pkgPaths.map(async (rootDir) => limitInstallation(async () => {
+     pnpm.mjs:163984:     const hooks = opts2.ignorePnpmfile ? {} : await (async () => {
+     pnpm.mjs:163985:       const { hooks: pnpmfileHooks } = await requireHooks(rootDir, opts2);
+     pnpm.mjs:163986:       return {
+     pnpm.mjs:163987:         ...opts2.hooks,
+  -- autour de la ligne 270720
+     pnpm.mjs:270716:     if (config.configDependencies) {
+     pnpm.mjs:270717:       const configModulesDir = path206.join(config.lockfileDir ?? context.rootProjectManifestDir, "node_modules/.pnpm-config");
+     pnpm.mjs:270718:       pnpmfiles.unshift(...calcPnpmfilePathsOfPluginDeps(configModulesDir, config.configDependencies));
+     pnpm.mjs:270719:     }
+     pnpm.mjs:270720:     const { hooks, finders, resolvedPnpmfilePaths } = await requireHooks(config.lockfileDir ?? config.dir, {
+     pnpm.mjs:270721:       globalPnpmfile: config.globalPnpmfile,
+     pnpm.mjs:270722:       pnpmfiles,
+## D3. bundler 2.5.22 : où no_install agit
+     inline.rb:59:        Bundler.settings.temporary(inline: true, no_install: false) do
+     cli/install.rb:172:      Bundler.settings.set_command_option_if_given :no_install, options["no-install"]
+     cli.rb:246:      Bundler.settings.temporary(no_install: false) do
+     cli.rb:279:      Bundler.settings.temporary(no_install: false) do
+     cli.rb:669:      Bundler.settings.temporary(no_install: false) do
+     settings.rb:35:      no_install
+     source/git.rb:204:        return if Bundler.settings[:no_install]
+     source/rubygems.rb:165:        return if Bundler.settings[:no_install]
+## D4. Go 1.26.0 : useSumDB
+     bootstrap.go:11: func useSumDB(mod module.Version) bool {
+     bootstrap.go:12: 	return false
+     bootstrap.go:13: }
+     bootstrap.go:14: 
+     bootstrap.go:15: func lookupSumDB(mod module.Version) (string, []string, error) {
+     bootstrap.go:16: 	panic("bootstrap")
+     bootstrap.go:17: }
+     sumdb.go:35: func useSumDB(mod module.Version) bool {
+     sumdb.go:36: 	if mod.Path == "golang.org/toolchain" {
+     sumdb.go:37: 		must := true
+     sumdb.go:38: 		// Downloaded toolchains cannot be listed in go.sum,
+     sumdb.go:39: 		// so we require checksum database lookups even if
+     sumdb.go:40: 		// GOSUMDB=off or GONOSUMDB matches the pattern.
+     sumdb.go:41: 		// If GOSUMDB=off, then the eventual lookup will fail
+     sumdb.go:42: 		// with a good error message.
+     sumdb.go:43: 
+     sumdb.go:44: 		// Exception #1: using GOPROXY=file:// to test a distpack.
+     sumdb.go:45: 		if strings.HasPrefix(cfg.GOPROXY, "file://") && !strings.ContainsAny(cfg.GOPROXY, ",|") {
+     sumdb.go:46: 			must = false
+     sumdb.go:47: 		}
+## fin : 2026-11-27T16:32:59Z
+CODE DE SORTIE 0
+2026-11-27T16:32:59Z

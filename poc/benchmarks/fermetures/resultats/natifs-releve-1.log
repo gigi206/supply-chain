@@ -1,0 +1,695 @@
+2026-11-27T16:30:08Z
+## début : 2026-11-27T16:30:08Z ; principale 96f4256f ; branche 6a4cd682
+## 0. intégrité des sources
+  Go 1.26.0 : 11488 fichiers ; h1 recalculé h1:1p2G5COR51f8Q3EQ4HLJQDDL2ytLEqfL/yTawB0Jr8w= ; .ziphash h1:1p2G5COR51f8Q3EQ4HLJQDDL2ytLEqfL/yTawB0Jr8w= ; ÉGAL
+    (cohérence du cache de modules, pas un contrôle contre sum.golang.org : hors réseau)
+  pip 26.0.1 : fichiers de pip/_internal contrôlés contre RECORD : 148 égaux, 0 différents
+  bundler 2.5.22 (libruby3.3) : dpkg -V code 0, 0 ligne(s) d'écart
+  npm 10.9.4 et pnpm 11.0.9 : source NON CONTRÔLÉE (aucun fichier d'empreintes relevé) ; empreintes des fichiers lus, pour trace :
+    1a385341f75d6c77 node/22.22.0/lib/node_modules/npm/node_modules/pacote/lib/fetcher.js
+    7f9ff7edc1ae77dc node/22.22.0/lib/node_modules/npm/node_modules/pacote/lib/git.js
+    76cacc0ed9bbee8a node/22.22.0/lib/node_modules/npm/lib/commands/ci.js
+    5399da11d6b51a26 node/22.22.0/lib/node_modules/npm/lib/commands/sbom.js
+    1c055ce57f136354 pnpm/11.0.9/dist/pnpm.mjs
+  version de npm lue : "version":"10.9.4"
+## 1. gomod, Go 1.26.0 (commande de Hermeto : go mod download -json, GOFLAGS vide, GOTOOLCHAIN=auto)
+  -- Q1, Q2 : contrôle contre go.sum, module absent, sum.golang.org
+     modfetch/fetch.go:633: func HaveSum(f *Fetcher, mod module.Version) bool {
+     modfetch/fetch.go:707: base.Fatalf("verifying %v", module.VersionError(mod, err))
+     modfetch/fetch.go:711: base.Fatalf("verifying %v", module.VersionError(mod, err))
+     modfetch/fetch.go:718: base.Fatalf("verifying %v", module.VersionError(mod, err))
+     modfetch/fetch.go:722: base.Fatalf("verifying %v", module.VersionError(mod, err))
+     modfetch/fetch.go:728: base.Fatalf("verifying %v", module.VersionError(mod, fmt.Errorf("unexpected ziphash: %q", h)))
+     modfetch/fetch.go:745: func checkGoMod(f *Fetcher, path, version string, data []byte) error {
+     modfetch/fetch.go:748: return &module.ModuleError{Path: path, Version: version, Err: fmt.Errorf("verifying go.mod: %v", err)}
+     modfetch/fetch.go:758: func checkModSum(f *Fetcher, mod module.Version, h string) error {
+     modfetch/fetch.go:817: base.Fatalf("verifying %s@%s: checksum mismatch\n\tdownloaded: %v\n\t%s:     %v"+goSumMismatch, mod.Path, mod.Version, h, sumFileName, vh)
+     modfetch/fetch.go:829: base.Fatalf("verifying %s@%s: checksum mismatch\n\tdownloaded: %v\n\t%s:     %v"+goSumMismatch, mod.Path, mod.Version, h, goSumFile, vh)
+     modfetch/fetch.go:838: func addModSumLocked(f *Fetcher, mod module.Version, h string) {
+     modfetch/fetch.go:843: fmt.Fprintf(os.Stderr, "warning: verifying %s@%s: unknown hashes in go.sum: %v; adding %v"+hashVersionMismatch, mod.Path, mod.Version, strings.Join(f.sumState.m[mod], ", 
+     modfetch/fetch.go:850: func checkSumDB(mod module.Version, h string) error {
+     modfetch/fetch.go:860: return module.VersionError(modWithoutSuffix, fmt.Errorf("verifying %s: %v", noun, err))
+     modfetch/fetch.go:870: return module.VersionError(modWithoutSuffix, fmt.Errorf("verifying %s: checksum mismatch\n\tdownloaded: %v\n\t%s: %v"+sumdbMismatch, noun, h, db, line[len(prefix)-len("h1
+     modfetch/fetch.go:916: var ErrGoSumDirty = errors.New("updates to go.sum needed, disabled by -mod=readonly")
+     modfetch/fetch.go:918: // WriteGoSum writes the go.sum file if it needs to be updated.
+     modfetch/fetch.go:924: func (f *Fetcher) WriteGoSum(ctx context.Context, keep map[module.Version]bool, readonly bool) error {
+     modfetch/fetch.go:951: return ErrGoSumDirty
+     modfetch/fetch.go:977: // A missing go.sum file is treated as if empty.
+     modfetch/fetch.go:1065: SECURITY ERROR
+     modfetch/fetch.go:1075: SECURITY ERROR
+     modfetch/fetch.go:1102: GOSUMDB, GOPRIVATE, and GONOSUMDB.
+     modfetch/fetch.go:1130: and GONOSUMDB environment variables accept the same kind of glob list
+  -- Q1 : go mod download sans argument, et go.sum
+     modcmd/download.go:21: "cmd/go/internal/toolchain"
+     modcmd/download.go:58: Sum      string // checksum for path, version (as in go.sum)
+     modcmd/download.go:59: GoModSum string // checksum for go.mod (as in go.sum)
+     modcmd/download.go:104: Sum      string `json:",omitempty"`
+     modcmd/download.go:105: GoModSum string `json:",omitempty"`
+     modcmd/download.go:117: modload.ExplicitWriteGoMod = true
+     modcmd/download.go:159: // TODO(#64008): call base.Fatalf instead of toolchain.SwitchOrFatal
+     modcmd/download.go:160: // here, since we can only reach this point with an outdated toolchain
+     modcmd/download.go:162: toolchain.SwitchOrFatal(moduleLoaderState, ctx, err)
+     modcmd/download.go:204: // if any download failed due to a TooNewError, we switch toolchains and try
+     modcmd/download.go:212: // toolchain version) or only one module (as is used by the Go Module Proxy).
+     modcmd/download.go:215: sw := toolchain.NewSwitcher(moduleLoaderState)
+     modcmd/download.go:232: // TODO(#64008): In the future, report an error if go.mod or go.sum need to
+     modcmd/download.go:235: if err := modload.WriteGoMod(moduleLoaderState, ctx, modload.WriteOpts{}); err != nil {
+     modcmd/download.go:283: // check whether we need to upgrade the toolchain in order to download them.
+     modcmd/download.go:296: sw := toolchain.NewSwitcher(moduleLoaderState)
+     modcmd/download.go:334: // If there were explicit arguments, update go.mod and especially go.sum.
+     modcmd/download.go:352: if err := modload.WriteGoMod(moduleLoaderState, ctx, modload.WriteOpts{}); err != nil {
+     modcmd/download.go:378: m.GoModSum, err = f.GoModSum(ctx, m.Path, m.Version)
+     modcmd/download.go:387: m.Sum = modfetch.Sum(ctx, mod)
+     modload/init.go:746: var ErrNoModRoot = errors.New("no module root")
+     modload/init.go:762: return ErrNoModRoot
+     modload/init.go:1229: // some sums, so the next build command in -mod=readonly will likely fail.
+     modload/init.go:1531: if loaderstate.inWorkspaceMode() && cfg.BuildMod != "readonly" && cfg.BuildMod != "vendor" {
+     modload/init.go:1538: base.Fatalf("go: -mod may only be set to readonly or vendor when in workspace mode, but it is set to %q"+
+     modload/init.go:1539: "\n\tRemove the -mod flag to use the default readonly value, "+
+     modload/init.go:1563: cfg.BuildMod = "readonly"
+     modload/init.go:1570: cfg.BuildMod = "readonly"
+     modload/init.go:1632: cfg.BuildMod = "readonly"
+     modload/init.go:1858: func WriteGoMod(loaderstate *State, ctx context.Context, opts WriteOpts) error {
+     modload/init.go:1963: // In "readonly" and "vendor" modes, commitRequirements returns an error if
+     modload/init.go:1984: // If we're about to fail due to -mod=readonly,
+  -- Q3 : GOTOOLCHAIN=auto
+     toolchain/select.go:38: // We download golang.org/toolchain version v0.0.1-<gotoolchain>.<goos>-<goarch>.
+     toolchain/select.go:45: gotoolchainModule  = "golang.org/toolchain"
+     toolchain/select.go:52: targetEnv = "GOTOOLCHAIN_INTERNAL_SWITCH_VERSION"
+     toolchain/select.go:59: countEnv = "GOTOOLCHAIN_INTERNAL_SWITCH_COUNT"
+     toolchain/select.go:63: // (Perhaps one for the initial GOTOOLCHAIN dispatch,
+     toolchain/select.go:74: // FilterEnv returns a copy of env with internal GOTOOLCHAIN environment
+     toolchain/select.go:94: // the GOTOOLCHAIN environment variable or the user's configuration
+     toolchain/select.go:98: func Select() {
+     toolchain/select.go:107: // As a special case, let "go env GOTOOLCHAIN" and "go env -w GOTOOLCHAIN=..."
+     toolchain/select.go:109: // This provides an easy way out of "go env -w GOTOOLCHAIN=go1.19" and makes
+     toolchain/select.go:110: // sure that "go env GOTOOLCHAIN" always prints the local go command's interpretation of it.
+     toolchain/select.go:113: //	GOTOOLCHAIN=go1.999 go env -newflag GOTOOLCHAIN
+     toolchain/select.go:116: if (len(os.Args) == 3 && os.Args[1] == "env" && os.Args[2] == "GOTOOLCHAIN") ||
+     toolchain/select.go:117: (len(os.Args) == 4 && os.Args[1] == "env" && os.Args[2] == "-w" && strings.HasPrefix(os.Args[3], "GOTOOLCHAIN=")) {
+     toolchain/select.go:129: // Interpret GOTOOLCHAIN to select the Go toolchain to run.
+     toolchain/select.go:130: gotoolchain := cfg.Getenv("GOTOOLCHAIN")
+     toolchain/select.go:131: gover.Startup.GOTOOLCHAIN = gotoolchain
+     toolchain/select.go:135: // has deleted the GOTOOLCHAIN line from go.env.
+     toolchain/select.go:147: if gotoolchain == "auto" {
+     toolchain/select.go:148: mode = "auto"
+     toolchain/select.go:153: if min != "local" {
+     toolchain/select.go:157: base.Fatalf("invalid GOTOOLCHAIN %q: invalid minimum toolchain %q", gotoolchain, min)
+     toolchain/select.go:159: base.Fatalf("invalid GOTOOLCHAIN %q", gotoolchain)
+     toolchain/select.go:164: if plus && suffix != "auto" && suffix != "path" {
+     toolchain/select.go:165: base.Fatalf("invalid GOTOOLCHAIN %q: only version suffixes are +auto and +path", gotoolchain)
+     toolchain/select.go:169: fmt.Fprintf(&toolchainTraceBuffer, "go: default toolchain set to %s from GOTOOLCHAIN=%s\n", minToolchain, gotoolchain)
+     toolchain/select.go:174: if mode == "auto" || mode == "path" {
+     toolchain/select.go:182: // GOTOOLCHAIN=go1.30.0+auto or GOTOOLCHAIN=go1.30.0,
+     toolchain/select.go:184: // That is, default overrides the "auto" part of the calculation
+     toolchain/select.go:205: if strings.Contains(cfg.Getenv("GOTOOLCHAIN"), "+") { // go1.2.3+auto
+     toolchain/select.go:208: fmt.Fprintf(&toolchainTraceBuffer, "go: upgrading toolchain to %s (required by toolchain line in %s; upgrade allowed by GOTOOLCHAIN=%s)\n", toolchain, base.ShortPath(file
+     toolchain/select.go:229: if strings.Contains(cfg.Getenv("GOTOOLCHAIN"), "+") { // go1.2.3+auto
+     toolchain/select.go:232: fmt.Fprintf(&toolchainTraceBuffer, "go: upgrading toolchain to %s (required by go line in %s; upgrade allowed by GOTOOLCHAIN=%s)\n", gotoolchain, base.ShortPath(file), mo
+     toolchain/select.go:249: // Note: It is tempting to check that if gotoolchain != "local"
+     toolchain/select.go:253: // running Go 1.21 with GOTOOLCHAIN=go1.22+auto, which invokes
+     toolchain/select.go:271: if gotoolchain == "local" || gotoolchain == gover.LocalToolchain() {
+     toolchain/select.go:279: // Minimal sanity check of GOTOOLCHAIN setting before search.
+     toolchain/select.go:281: // We want to disallow mistakes / bad ideas like GOTOOLCHAIN=bash,
+     toolchain/select.go:284: base.Fatalf("invalid GOTOOLCHAIN %q", gotoolchain)
+     toolchain/select.go:303: // If $GOTOOLCHAIN is set to path or min+path, Exec only considers the PATH
+     toolchain/select.go:304: // as a source of Go toolchains. Otherwise Exec tries the PATH but then downloads
+     toolchain/select.go:306: func Exec(s *modload.State, gotoolchain string) {
+     toolchain/select.go:320: env := cfg.Getenv("GOTOOLCHAIN")
+     toolchain/select.go:344: // Look in PATH for the toolchain before we download one.
+     toolchain/select.go:351: // GOTOOLCHAIN=auto looks in PATH and then falls back to download.
+     toolchain/select.go:352: // GOTOOLCHAIN=path only looks in PATH.
+     toolchain/select.go:354: base.Fatalf("cannot find %q in PATH", gotoolchain)
+     toolchain/select.go:357: // Download and unpack toolchain module into module cache.
+     toolchain/select.go:364: dir, err := s.Fetcher().Download(context.Background(), m)
+     toolchain/switch.go:40: func NewSwitcher(s *modload.State) *Switcher {
+     toolchain/switch.go:48: func (s *Switcher) Error(err error) {
+     toolchain/switch.go:54: func (s *Switcher) addTooNew(err error) {
+     toolchain/switch.go:74: func (s *Switcher) NeedSwitch() bool {
+     toolchain/switch.go:91: func (s *Switcher) Switch(ctx context.Context) {
+     toolchain/switch.go:119: func SwitchOrFatal(loaderstate *modload.State, ctx context.Context, err error) {
+     toolchain/switch.go:133: func NewerToolchain(ctx context.Context, f *modfetch.Fetcher, version string) (string, error) {
+     toolchain/switch.go:135: return autoToolchains(ctx, f)
+     toolchain/switch.go:148: // autoToolchains returns the list of toolchain versions available to GOTOOLCHAIN=auto or =min+auto mode.
+     toolchain/switch.go:149: func autoToolchains(ctx context.Context, f *modfetch.Fetcher) ([]string, error) {
+     toolchain/switch.go:166: func pathToolchains(ctx context.Context) ([]string, error) {
+     toolchain/switch.go:171: // Refuse to use local directories in $PATH (hard-coding exec.ErrDot).
+     toolchain/switch.go:202: func newerToolchain(need string, list []string) (string, error) {
+     toolchain/switch.go:236: // HasAuto reports whether the GOTOOLCHAIN setting allows "auto" upgrades.
+     toolchain/switch.go:237: func HasAuto() bool {
+     toolchain/switch.go:239: return env == "auto" || strings.HasSuffix(env, "+auto")
+     toolchain/switch.go:243: func HasPath() bool {
+  -- Q4 : fichiers écrits sous GOMODCACHE
+     modfetch/fetch.go:87: // The directory has already been completely extracted (no .partial file exists).
+     modfetch/fetch.go:103: // The directory has already been completely extracted (no .partial file exists).
+     modfetch/fetch.go:139: // DownloadDirPartialError, usually because of a .partial file). This is only
+     modfetch/fetch.go:163: // create a .partial file before extracting the directory, and delete
+     modfetch/fetch.go:164: // the .partial file afterward (all while holding the lock).
+     modfetch/fetch.go:171: // Go 1.14.2 and higher respect .partial files. Older versions may use
+     modfetch/fetch.go:360: // TODO(bcmills): Should we make the .zip and .ziphash files read-only to discourage tampering?
+  -- Q4 : ce que Hermeto fait de GOMODCACHE (C, mode par défaut)
+     gomod/main.py:474:    gomod_download_dir = request.output_dir.join_within_root("deps/gomod/pkg/mod/cache/download")
+     gomod/main.py:552:        tmp_download_cache_dir = Path(tmp_dir.name).joinpath("pkg/mod/cache/download")
+     gomod/main.py:567:        "GOCACHE": "${output_dir}/deps/gomod",
+     gomod/main.py:568:        "GOPATH": "${output_dir}/deps/gomod",
+     gomod/main.py:569:        "GOMODCACHE": "${output_dir}/deps/gomod/pkg/mod",
+     gomod/main.py:570:        "GOPROXY": "file://${GOMODCACHE}/cache/download",
+     gomod/main.py:734:        # copied to the output dir, we need to set the GOMODCACHE to a different directory.
+     gomod/main.py:753:        "GOMODCACHE": gomod_cache,
+  -- Q5 : SBOM dans cmd/go
+     fichiers de cmd/go/internal qui nomment sbom, cyclonedx ou spdx : 0
+## 2. npm 10.9.4 (npm ci --ignore-scripts --cache <dossier neuf>)
+  -- Q1, Q2 : integrity
+     fetcher.js:14:const ssri = require('ssri')
+     fetcher.js:47:    // by adding/modifying the integrity value.
+     fetcher.js:57:    this.defaultIntegrityAlgorithm = opts.defaultIntegrityAlgorithm || 'sha512'
+     fetcher.js:59:    if (typeof opts.integrity === 'string') {
+     fetcher.js:60:      this.opts.integrity = ssri.parse(opts.integrity)
+     fetcher.js:124:  get integrity () {
+     fetcher.js:125:    return this.opts.integrity || null
+     fetcher.js:128:  set integrity (i) {
+     fetcher.js:133:    i = ssri.parse(i)
+     fetcher.js:134:    const current = this.opts.integrity
+     fetcher.js:141:      this.opts.integrity = i
+     fetcher.js:165:  // - _integrity
+     fetcher.js:172:  // Note that they should *not* calculate or check integrity or cache,
+     fetcher.js:181:      data.integrity = this.integrity && String(this.integrity)
+     fetcher.js:189:  // Note: cacache will raise a EINTEGRITY error if the integrity doesn't match
+     fetcher.js:192:    const stream = cacache.get.stream.byDigest(this.cache, this.integrity, this.opts)
+     fetcher.js:209:      // instead of creating a new integrity stream, we only piggyback on the
+     fetcher.js:212:        stream.on('integrity', i => this.integrity = i)
+     fetcher.js:216:      const istream = ssri.integrityStream(this.opts)
+     fetcher.js:217:      istream.on('integrity', i => this.integrity = i)
+     fetcher.js:237:    cstream.on('integrity', i => this.integrity = i)
+     fetcher.js:247:    return this.integrity ? this.integrity.pickAlgorithm(this.opts)
+     fetcher.js:248:      : this.defaultIntegrityAlgorithm
+     fetcher.js:253:    return er.code === 'EINTEGRITY' || er.code === 'Z_DATA_ERROR'
+     fetcher.js:298:      this.integrity &&
+     fetcher.js:304:        } (${this.integrity}) seems to be corrupted. Refreshing cache.`)
+     fetcher.js:325:          // Most likely data integrity.  A cache ENOENT error is unlikely
+     fetcher.js:332:            } (${this.integrity}) seems to be corrupted. Trying again.`)
+     fetcher.js:343:    return cacache.rm.content(this.cache, this.integrity, this.opts)
+     fetcher.js:369:        integrity: this.integrity && String(this.integrity),
+     fetcher.js:390:          integrity: this.integrity && String(this.integrity),
+     remote.js:38:      integrity: this.integrity,
+     remote.js:49:      res.body.on('integrity', i => {
+     remote.js:50:        this.integrity = i
+     remote.js:51:        stream.emit('integrity', i)
+     remote.js:69:      ...(this.integrity ? { 'pacote-integrity': String(this.integrity) }
+     registry.js:54:    // fetching the manifest sets resolved and (if present) integrity
+     registry.js:95:        // never check integrity for packuments themselves
+     registry.js:96:        integrity: null,
+     registry.js:144:    // add _resolved and _integrity from dist object
+     registry.js:149:      const distIntegrity = dist.integrity ? ssri.parse(dist.integrity)
+     registry.js:153:        if (this.integrity && !this.integrity.match(distIntegrity)) {
+     registry.js:161:          for (const algo of Object.keys(this.integrity)) {
+     registry.js:165:                `wanted ${this.integrity} but got ${distIntegrity}.`
+     registry.js:166:              ), { code: 'EINTEGRITY' })
+     registry.js:170:        // made it this far, the integrity is worthwhile.  accept it.
+     registry.js:173:        this.integrity = distIntegrity
+     registry.js:176:    if (this.integrity) {
+     registry.js:177:      mani._integrity = String(this.integrity)
+     registry.js:181:          const message = `${mani._id}:${mani._integrity}`
+     registry.js:214:                code: 'EINTEGRITYSIGNATURE',
+     registry.js:218:                integrity: mani._integrity,
+     registry.js:235:            // disable integrity check for attestations json payload, we check the
+     registry.js:236:            // integrity in the verification steps below
+     registry.js:237:            integrity: null,
+     registry.js:306:            // Verify the statement subject matches the tarball integrity
+     registry.js:307:            const integrityHexDigest = ssri.parse(this.integrity).hexDigest()
+     registry.js:308:            if (subject.sha512 !== integrityHexDigest) {
+     registry.js:310:                `${mani._id} package integrity (hex digest): ` +
+     registry.js:311:                `${integrityHexDigest} ` +
+     registry.js:337:                integrity: mani._integrity,
+  -- Q1 : dépendances git
+     git.js:32:    // we never want to compare integrity for git dependencies: npm/rfcs#525
+     git.js:33:    if (this.opts.integrity) {
+     git.js:34:      delete this.opts.integrity
+     git.js:35:      log.warn(`skipping integrity check for git dependency ${this.spec.fetchSpec}`)
+     git.js:152:  #prepareDir (dir) {
+     git.js:162:          scripts.prepare))) {
+     git.js:170:      // trying to run its prepare script using a dependency that has not
+     git.js:171:      // been properly prepared itself, but that edge case is smaller
+     git.js:176:        log.info('prepare', 'skip prepare, already seen', this.resolved)
+     git.js:181:      // the DirFetcher will do its own preparation to run the prepare scripts
+     git.js:199:    this.#clone(dir => this.#prepareDir(dir)
+     git.js:208:          integrity: null,
+     git.js:247:          integrity: null, // it'll always be different, if we have one
+  -- Q3 : npm ci, scripts, configuration du projet
+     ci.js:2:const runScript = require('@npmcli/run-script')
+     ci.js:6:const validateLockfile = require('../utils/validate-lockfile.js')
+     ci.js:23:    'ignore-scripts',
+     ci.js:44:      save: false, // npm ci should never modify the lockfile or package.json
+     ci.js:52:        'The `npm ci` command can only install with an existing package-lock.json or\n' +
+     ci.js:53:        'npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or\n' +
+     ci.js:54:        'later to generate a package-lock.json file, then try again.'
+     ci.js:72:        'package-lock.json or npm-shrinkwrap.json are in sync. Please ' +
+     ci.js:87:      // tree and validated the lockfile
+     ci.js:102:    const ignoreScripts = this.npm.config.get('ignore-scripts')
+     ci.js:104:    if (!ignoreScripts) {
+     ci.js:116:        await runScript({
+     rebuild.js:8:const binLinks = require('bin-links')
+     rebuild.js:39:    if (this.options.ignoreScripts && !this.options.binLinks) {
+     rebuild.js:53:    // prepare scripts and link bins in the expected order
+     rebuild.js:138:      preinstall: [],
+     rebuild.js:139:      install: [],
+     rebuild.js:140:      postinstall: [],
+     rebuild.js:141:      prepare: [],
+     rebuild.js:151:    if (!this.options.ignoreScripts) {
+     rebuild.js:152:      await this.#runScripts('preinstall')
+     rebuild.js:155:    // links should run prepare scripts and only link bins after that
+     rebuild.js:157:      await this.#runScripts('prepare')
+     rebuild.js:159:    if (this.options.binLinks) {
+     rebuild.js:163:    if (!this.options.ignoreScripts) {
+     rebuild.js:164:      await this.#runScripts('install')
+     rebuild.js:165:      await this.#runScripts('postinstall')
+     rebuild.js:202:      const { preinstall, install, postinstall, prepare } = scripts
+     rebuild.js:203:      const tests = { bin, preinstall, install, postinstall, prepare }
+     rebuild.js:216:    // the node path.  Otherwise a package can have a preinstall script
+     rebuild.js:223:    await binLinks.checkBins({ pkg, path, top: true, global: true })
+     rebuild.js:240:    const { preinstall, install, postinstall, prepare } = scripts
+     rebuild.js:241:    const anyScript = preinstall || install || postinstall || prepare
+     rebuild.js:244:      // or we have an indication that there's install scripts (but
+     rebuild.js:259:    // Rebuild node-gyp dependencies lacking an install or preinstall script
+     rebuild.js:263:      !install &&
+     rebuild.js:264:      !preinstall &&
+     rebuild.js:267:    if (bin || preinstall || install || postinstall || prepare || isGyp) {
+     rebuild.js:272:        scripts.install = defaultGypInstallScript
+     rebuild.js:386:    const p = binLinks({
+     reify.js:49:// shared by rebuild mixin
+     reify.js:53:// defined by rebuild mixin
+     reify.js:108:      const er = new Error('cannot generate lockfile for global packages')
+     reify.js:145:      // so that the lockfile is preserved
+     reify.js:163:    // save the hidden lockfile.
+     reify.js:235:    // save the ideal's meta as a hidden lockfile after we actualize it
+     reify.js:239:    this.idealTree.meta.lockfileVersion = defaultLockfileVersion
+     reify.js:246:      const ignoreScripts = !!this.options.ignoreScripts
+     reify.js:249:      if (!this.options.dryRun && !ignoreScripts && this.diff && this.diff.children.length) {
+     reify.js:399:    // hidden lockfile in there anyway.  Note that we have to load ideal
+     reify.js:752:      // however, it is possible when a lockfile is damaged, or very old,
+     reify.js:770:        const warning = 'invalid or damaged lockfile detected\n' +
+     reify.js:773:          'a fresh install with no lockfile if the problem persists.'
+     reify.js:794:        integrity: node.integrity,
+     reify.js:1231:      // likely managed by packages we installed, we only want to rebuild
+     reify.js:1239:    return this.rebuild({ nodes, handleOptionalFailure: true }).then(timeEnd)
+     reify.js:1283:    // saveIdealTree to be able to write the lockfile by default.
+     index.js:39:  'project',
+     index.js:187:    if (['global', 'user', 'project'].includes(where)) {
+     index.js:226:    if (['global', 'user', 'project'].includes(where)) {
+     index.js:381:        if (['global', 'user', 'project'].includes(entryWhere)) {
+     index.js:592:        if (type === 'project' && parsedConfig.prefix) {
+     index.js:593:          // Log error if prefix is mentioned in project .npmrc
+     index.js:620:      this.data.get('project').source = '(global mode enabled, ignored)'
+     index.js:621:      this.sources.set(this.data.get('project').source, 'project')
+     index.js:625:    const projectFile = resolve(this.localPrefix, '.npmrc')
+     index.js:632:      return this.#loadFile(projectFile, 'project')
+     index.js:634:      this.data.get('project').source = '(same as "user" config, ignored)'
+     index.js:635:      this.sources.set(this.data.get('project').source, 'project')
+     index.js:646:    const cliWorkspaces = this.#get('workspaces', 'cli')
+     index.js:662:        // if workspaces are disabled, or we're in global mode, return now
+     index.js:674:        // then we need to see if `p` is a workspace root by reading its package.json
+     index.js:677:        if (!pkg?.workspaces) {
+     index.js:681:        const mapWorkspaces = require('@npmcli/map-workspaces')
+     index.js:682:        const workspaces = await mapWorkspaces({ cwd: p, pkg })
+     index.js:683:        for (const w of workspaces.values()) {
+     index.js:685:            // see if there's a .npmrc file in the workspace, if so log a warning
+     index.js:686:            if (await fileExists(this.localPrefix, '.npmrc')) {
+     index.js:687:              log.warn('config', `ignoring workspace config at ${this.localPrefix}/.npmrc`)
+     index.js:690:            // set the workspace in the default layer, which allows it to be overridden easily
+     index.js:692:            data.workspace = [this.localPrefix]
+     index.js:695:            log.info('config', `found workspace root at ${this.localPrefix}`)
+  -- Q4 : forme du cache
+     definitions.js:303:  cache: new Definition('cache', {
+     definitions.js:313:      flatOptions.cache = join(obj.cache, '_cacache')
+  -- Q5 : npm sbom
+     sbom.js:4:const { cyclonedxOutput } = require('../utils/sbom-cyclonedx.js')
+     sbom.js:5:const { spdxOutput } = require('../utils/sbom-spdx.js')
+     sbom.js:7:const SBOM_FORMATS = ['cyclonedx', 'spdx']
+     sbom.js:17:    'omit',
+     sbom.js:18:    'package-lock-only',
+     sbom.js:19:    'sbom-format',
+     sbom.js:20:    'sbom-type',
+     sbom.js:26:    const sbomFormat = this.npm.config.get('sbom-format')
+     sbom.js:27:    const packageLockOnly = this.npm.config.get('package-lock-only')
+     sbom.js:31:      throw this.usageError(`Must specify --sbom-format flag with one of: ${SBOM_FORMATS.join(', ')}.`)
+     sbom.js:44:      throw this.usageError('A package lock or shrinkwrap file is required in package-lock-only mode')
+     sbom.js:81:    const omit = this.npm.flatOptions.omit
+     sbom.js:84:    // If omit is specified, omit all nodes and their children which match the
+     sbom.js:86:    const omits = omit.reduce((acc, o) => `${acc}:not(.${o})`, '')
+     sbom.js:89:      // If workspaces are disabled, omit all workspace nodes and their children
+     sbom.js:90:      selector = `:root > :not(.workspace)${omits},:root > :not(.workspace) *${omits},:extraneous`
+     sbom.js:93:      selector = wsNodes.map(ws => `#${ws.name},#${ws.name} *${omits}`).join(',')
+     sbom.js:95:      selector = `:root *${omits},:extraneous`
+     sbom.js:104:    const sbomFormat = this.npm.config.get('sbom-format')
+     sbom.js:105:    const packageType = this.npm.config.get('sbom-type')
+     sbom.js:106:    const packageLockOnly = this.npm.config.get('package-lock-only')
+     sbom.js:108:    this.#response = sbomFormat === 'cyclonedx'
+     sbom.js:109:      ? cyclonedxOutput({ npm: this.npm, nodes: items, packageType, packageLockOnly })
+     sbom.js:110:      : spdxOutput({ npm: this.npm, nodes: items, packageType })
+## 3. pnpm 11.0.9 (pnpm fetch --ignore-scripts), dist/pnpm.mjs (271631 lignes)
+  -- ERR_PNPM_TARBALL_INTEGRITY : 1 ligne(s)
+     159430:      "ERR_PNPM_TARBALL_INTEGRITY"
+  -- MISSING_INTEGRITY|missing integrity|without integrity : 1 ligne(s)
+     162437:"ENV_LOCKFILE_CORRUPTED", `pnpm-lock.yaml is corrupted or incomplete: missing integrity for "${pkgKey}"`);
+  -- ignorePnpmfile|ignore-pnpmfile : 8 ligne(s)
+     111495:      "ignore-pnpmfile",
+     112725:      "ignore-pnpmfile": Boolean,
+     163984:    const hooks = opts2.ignorePnpmfile ? {} : await (async () => {
+     164588:    "ignore-pnpmfile",
+  -- pnpmfile\.cjs : 3 ligne(s)
+     163625:        path: ".pnpmfile.cjs",
+     165100:            description: "Disable pnpm hooks defined in .pnpmfile.cjs",
+     270748:      yield path206.join(pluginDir, "pnpmfile.cjs");
+  -- Fetch packages from a lockfile : 2 ligne(s)
+     165308:    description: "Fetch packages from a lockfile into virtual store, package manifest is ignored. WARNING! This is an 
+     252917:          description: "Fetch packages from a lockfile into virtual store, package manifest is ignored",
+  -- ignoreScripts : 60 ligne(s)
+     75202:  if (opts2.ignoreScripts) {
+     77783:  if (opts2.ignoreScripts)
+     77874:  const ignoreScripts = createOpts.ignoreScripts ?? false;
+     77893:        ignoreScripts: createOpts.ignoreScripts,
+  -- trustLockfile : 0 ligne(s)
+  -- cyclonedx|CycloneDX|spdx|SPDX : 93 ligne(s)
+     49167:// ../../../../setup-pnpm/node_modules/.bin/store/v11/links/@/spdx-license-ids/3.0.23/b9ecf04b031822f0b7bd6fefb53e3d9a430d9952a8f772c345
+     49167:694537448bf8d5/node_modules/spdx-license-ids/index.json
+     49168:var require_spdx_license_ids = __commonJS({
+     49169:  "../../../../setup-pnpm/node_modules/.bin/store/v11/links/@/spdx-license-ids/3.0.23/b9ecf04b031822f0b7bd6fefb53e3d9a430d9952a8f772c345
+  -- "sbom"|sbom: : 3 ligne(s)
+     201684:    url: docsUrl("sbom"),
+     201790:    commandNames23 = ["sbom"];
+     271105:    if (isDlxOrCreateCommand || cmd === "sbom" || cmd === "with") {
+## 4. pip 26.0.1 (pip download --require-hashes --no-deps -r requirements.txt -d <dossier>)
+  -- Q1, Q2 : --require-hashes, --hash
+     req/req_file.py:61:    cmdoptions.require_hashes,
+     req/req_file.py:229:    if opts.hashes:
+     req/req_file.py:231:            "%s line %s has --hash but no requirement, and will be ignored.",
+     req/req_file.py:238:        if opts.require_hashes:
+     req/req_file.py:239:            options.require_hashes = opts.require_hashes
+     commands/download.py:41:        self.cmd_opts.add_option(cmdoptions.no_deps())
+     commands/download.py:43:        self.cmd_opts.add_option(cmdoptions.require_hashes())
+     commands/download.py:45:        self.cmd_opts.add_option(cmdoptions.no_build_isolation())
+     commands/download.py:47:        self.cmd_opts.add_option(cmdoptions.check_build_deps())
+     commands/download.py:111:        preparer = self.make_requirement_preparer(
+     commands/download.py:123:            preparer=preparer,
+     commands/download.py:134:        preparer.prepare_linked_requirements_more(requirement_set.requirements.values())
+     commands/download.py:140:                preparer.save_linked_requirement(req)
+     operations/prepare.py:30:from pip._internal.metadata import BaseDistribution, get_metadata_distribution
+     operations/prepare.py:47:from pip._internal.utils.hashes import Hashes, MissingHashes
+     operations/prepare.py:65:def _get_prepared_distribution(
+     operations/prepare.py:69:    build_isolation: bool,
+     operations/prepare.py:77:            abstract_dist.prepare_distribution_metadata(
+     operations/prepare.py:78:                build_env_installer, build_isolation, check_build_deps
+     operations/prepare.py:80:    return abstract_dist.get_metadata_distribution()
+     operations/prepare.py:108:    hashes: Hashes | None = None,
+     operations/prepare.py:114:        already_downloaded_path = _check_download_dir(link, download_dir, hashes)
+     operations/prepare.py:122:        if hashes:
+     operations/prepare.py:123:            hashes.check_against_path(from_path)
+     operations/prepare.py:129:    link: Link, download_dir: str | None = None, hashes: Hashes | None = None
+     operations/prepare.py:135:        already_downloaded_path = _check_download_dir(link, download_dir, hashes)
+     operations/prepare.py:142:    # If --require-hashes is off, `hashes` is either empty, the
+     operations/prepare.py:144:    # match. If --require-hashes is on, we are satisfied by any
+     operations/prepare.py:145:    # hash in `hashes` matching: a URL-based or an option-based
+     operations/prepare.py:146:    # one; no internet-sourced hash will be in `hashes`.
+     operations/prepare.py:147:    if hashes:
+     operations/prepare.py:148:        hashes.check_against_path(from_path)
+     operations/prepare.py:158:    hashes: Hashes | None = None,
+     operations/prepare.py:162:    :param hashes: A Hashes object, one of whose embedded hashes must match,
+     operations/prepare.py:176:        file = get_file_url(link, download_dir, hashes=hashes)
+     operations/prepare.py:184:            hashes=hashes,
+     operations/prepare.py:198:    hashes: Hashes | None,
+     operations/prepare.py:211:    if hashes:
+     operations/prepare.py:213:            hashes.check_against_path(download_path)
+     operations/prepare.py:234:        build_isolation: bool,
+     operations/prepare.py:235:        build_isolation_installer: BuildEnvironmentInstaller,
+     operations/prepare.py:241:        require_hashes: bool,
+     operations/prepare.py:261:        self.build_isolation = build_isolation
+     operations/prepare.py:262:        self.build_env_installer = build_isolation_installer
+     operations/prepare.py:268:        self.require_hashes = require_hashes
+     operations/prepare.py:338:    def _get_linked_req_hashes(self, req: InstallRequirement) -> Hashes:
+     operations/prepare.py:343:        # rather than HashMissing.)
+     operations/prepare.py:344:        if not self.require_hashes:
+     operations/prepare.py:345:            return req.hashes(trust_internet=True)
+     operations/prepare.py:364:        # If known-good hashes are missing for this requirement,
+     operations/prepare.py:366:        # computation and then raise a HashMissing exception
+     operations/prepare.py:368:        return req.hashes(trust_internet=False) or MissingHashes()
+     operations/prepare.py:370:    def _fetch_metadata_only(
+     operations/prepare.py:379:        if self.require_hashes:
+     operations/prepare.py:384:        # Try PEP 658 metadata first, then fall back to lazy wheel if unavailable.
+     operations/prepare.py:385:        return self._fetch_metadata_using_link_data_attr(
+     operations/prepare.py:387:        ) or self._fetch_metadata_using_lazy_wheel(req.link)
+     operations/prepare.py:389:    def _fetch_metadata_using_link_data_attr(
+     operations/prepare.py:393:        """Fetch metadata from the data-dist-info-metadata attribute, if possible."""
+     operations/prepare.py:394:        # (1) Get the link to the metadata file, if provided by the backend.
+     operations/prepare.py:395:        metadata_link = req.link.metadata_link()
+     operations/prepare.py:396:        if metadata_link is None:
+     operations/prepare.py:402:            metadata_link,
+     operations/prepare.py:405:        metadata_file = get_http_url(
+     operations/prepare.py:406:            metadata_link,
+     operations/prepare.py:408:            hashes=metadata_link.as_hashes(),
+     operations/prepare.py:410:        with open(metadata_file.path, "rb") as f:
+     operations/prepare.py:411:            metadata_contents = f.read()
+     operations/prepare.py:413:        metadata_dist = get_metadata_distribution(
+     operations/prepare.py:414:            metadata_contents,
+     operations/prepare.py:424:        if canonicalize_name(metadata_dist.raw_name) != canonicalize_name(req.req.name):
+     operations/prepare.py:426:                req, "Name", req.req.name, metadata_dist.raw_name
+     operations/prepare.py:428:        return metadata_dist
+     operations/prepare.py:430:    def _fetch_metadata_using_lazy_wheel(
+     operations/prepare.py:434:        """Fetch metadata using lazy wheel, if possible."""
+     operations/prepare.py:464:        """Download any requirements which were only fetched by metadata."""
+     operations/prepare.py:500:    def prepare_linked_requirement(
+     operations/prepare.py:511:                hashes = self._get_linked_req_hashes(req)
+     operations/prepare.py:515:                    hashes,
+     operations/prepare.py:529:                # The file is not available, attempt to fetch only metadata
+     operations/prepare.py:530:                metadata_dist = self._fetch_metadata_only(req)
+     operations/prepare.py:531:                if metadata_dist is not None:
+     operations/prepare.py:533:                    req.set_dist(metadata_dist)
+     operations/prepare.py:539:                    return metadata_dist
+     operations/prepare.py:544:    def prepare_linked_requirements_more(
+     operations/prepare.py:552:                hashes = self._get_linked_req_hashes(req)
+     operations/prepare.py:553:                file_path = _check_download_dir(req.link, self.download_dir, hashes)
+     operations/prepare.py:574:    def _prepare_linked_requirement(
+     operations/prepare.py:580:        hashes = self._get_linked_req_hashes(req)
+     operations/prepare.py:582:        if hashes and req.is_wheel_from_cache:
+     operations/prepare.py:586:            # We need to verify hashes, and we have found the requirement in the cache
+     operations/prepare.py:590:                and req.download_info.info.hashes
+     operations/prepare.py:591:                and hashes.has_one_of(req.download_info.info.hashes)
+     operations/prepare.py:595:                # artifact matches one of the hashes we expect. We don't verify hashes
+     operations/prepare.py:597:                hashes = None
+     operations/prepare.py:600:                    "The hashes of the source archive found in cache entry "
+     operations/prepare.py:619:                    hashes,
+     operations/prepare.py:628:            if hashes:
+     operations/prepare.py:629:                hashes.check_against_path(file_path)
+     operations/prepare.py:644:                and not req.download_info.info.hashes
+     operations/prepare.py:649:                # This will automatically populate info.hashes.
+     operations/prepare.py:657:        dist = _get_prepared_distribution(
+     operations/prepare.py:661:            self.build_isolation,
+     operations/prepare.py:702:            if self.require_hashes:
+     operations/prepare.py:705:                    "requiring hashes, because there is no single file to "
+     operations/prepare.py:713:            dist = _get_prepared_distribution(
+     operations/prepare.py:717:                self.build_isolation,
+     operations/prepare.py:740:            if self.require_hashes:
+     operations/prepare.py:747:            return InstalledDistribution(req).get_metadata_distribution()
+     resolution/resolvelib/factory.py:47:from pip._internal.utils.hashes import Hashes
+     resolution/resolvelib/factory.py:248:        hashes: Hashes,
+     resolution/resolvelib/factory.py:267:            hashes &= ireq.hashes(trust_internet=False)
+     resolution/resolvelib/factory.py:303:                hashes=hashes,
+     resolution/resolvelib/factory.py:453:                constraint.hashes,
+     resolution/resolvelib/factory.py:598:        If ``preparer.require_hashes`` is True, don't use the wheel cache,
+     resolution/resolvelib/factory.py:599:        because cached wheels, always built locally, have different hashes
+  -- Q3 : sdist, métadonnées, backend de construction, dépendances de construction
+     distributions/sdist.py:7:from pip._internal.build_env import BuildEnvironment
+     distributions/sdist.py:14:    from pip._internal.build_env import BuildEnvironmentInstaller
+     distributions/sdist.py:27:    def build_tracker_id(self) -> str | None:
+     distributions/sdist.py:32:    def get_metadata_distribution(self) -> BaseDistribution:
+     distributions/sdist.py:35:    def prepare_distribution_metadata(
+     distributions/sdist.py:37:        build_env_installer: BuildEnvironmentInstaller,
+     distributions/sdist.py:38:        build_isolation: bool,
+     distributions/sdist.py:44:        # Set up the build isolation, if this requirement should be isolated
+     distributions/sdist.py:45:        if build_isolation:
+     distributions/sdist.py:46:            # Setup an isolated environment and install the build backend static
+     distributions/sdist.py:48:            self._prepare_build_backend(build_env_installer)
+     distributions/sdist.py:55:            self._install_build_reqs(build_env_installer)
+     distributions/sdist.py:57:            # When not using build isolation, we still need to check that
+     distributions/sdist.py:64:            conflicting, missing = self.req.build_env.check_requirements(
+     distributions/sdist.py:71:        self.req.prepare_metadata()
+     distributions/sdist.py:73:    def _prepare_build_backend(
+     distributions/sdist.py:74:        self, build_env_installer: BuildEnvironmentInstaller
+     distributions/sdist.py:81:        self.req.build_env = BuildEnvironment(build_env_installer)
+     distributions/sdist.py:82:        self.req.build_env.install_requirements(
+     distributions/sdist.py:85:        conflicting, missing = self.req.build_env.check_requirements(
+     distributions/sdist.py:101:    def _get_build_requires_wheel(self) -> Iterable[str]:
+     distributions/sdist.py:102:        with self.req.build_env:
+     distributions/sdist.py:109:    def _get_build_requires_editable(self) -> Iterable[str]:
+     distributions/sdist.py:110:        with self.req.build_env:
+     distributions/sdist.py:119:    def _install_build_reqs(
+     distributions/sdist.py:120:        self, build_env_installer: BuildEnvironmentInstaller
+     distributions/sdist.py:133:        conflicting, missing = self.req.build_env.check_requirements(build_reqs)
+     distributions/sdist.py:136:        self.req.build_env.install_requirements(
+     distributions/sdist.py:140:    def _raise_conflicts(
+     distributions/sdist.py:157:    def _raise_missing_reqs(self, missing: set[str]) -> None:
+     build_env.py:34:from pip._internal.utils.subprocess import call_subprocess
+     build_env.py:39:    from pip._internal.index.package_finder import PackageFinder
+     build_env.py:67:    This is used to run a pip subprocess, for installing requirements into the build
+     build_env.py:118:    Install build dependencies by calling pip in a subprocess.
+     build_env.py:196:            args.extend(
+     build_env.py:207:                args.extend(("--" + attr_name.replace("_", "-"), value))
+     build_env.py:209:        index_urls = finder.index_urls
+     build_env.py:210:        if index_urls:
+     build_env.py:211:            args.extend(["-i", index_urls[0]])
+     build_env.py:212:            for extra_index in index_urls[1:]:
+     build_env.py:213:                args.extend(["--extra-index-url", extra_index])
+     build_env.py:215:            args.append("--no-index")
+     build_env.py:217:            args.extend(["--find-links", link])
+     build_env.py:220:            args.extend(["--proxy", finder.proxy])
+     build_env.py:222:            args.extend(["--trusted-host", host])
+     build_env.py:224:            args.extend(["--cert", finder.custom_cert])
+     build_env.py:226:            args.extend(["--client-cert", finder.client_cert])
+     build_env.py:232:            args.extend(["--use-feature", "build-constraint"])
+     build_env.py:239:                args.extend(["--constraint", constraint_file])
+     build_env.py:240:                args.extend(["--build-constraint", constraint_file])
+     build_env.py:250:            args.extend(["--uploaded-prior-to", finder.uploaded_prior_to.isoformat()])
+     build_env.py:252:        args.extend(requirements)
+     build_env.py:258:            call_subprocess(
+     build_env.py:314:            require_hashes=False,
+     build_env.py:346:            # Format similar to a nested subprocess error, where the
+     build_env.py:562:    def install_requirements(
+     build_env.py:598:    def install_requirements(
+  -- Q5
+     fichiers de pip/_internal qui nomment sbom, cyclonedx : 0
+     commands/lock.py:6:from pip._vendor.packaging.pylock import is_valid_pylock_path
+     commands/lock.py:20:from pip._internal.utils.pylock import pylock_from_install_requirements
+     commands/lock.py:26:class LockCommand(RequirementCommand):
+     commands/lock.py:42:    usage = """
+     commands/lock.py:56:                default="pylock.toml",
+     commands/lock.py:57:                help="Lock file name (default=pylock.toml). Use - for stdout.",
+     commands/lock.py:160:            if not is_valid_pylock_path(output_file_path):
+     commands/lock.py:166:        pylock = pylock_from_install_requirements(
+     commands/lock.py:169:        pylock_toml = tomli_w.dumps(pylock.to_dict())
+     commands/lock.py:171:            sys.stdout.write(pylock_toml)
+     commands/lock.py:173:            output_file_path.write_text(pylock_toml, encoding="utf-8")
+## 5. bundler 2.5.22 (bundle cache --all --no-install, BUNDLE_FROZEN=true)
+  -- Q3 : Gemfile, gemspec
+     dsl.rb:10:    def self.evaluate(gemfile, lockfile, unlock)
+     dsl.rb:12:      builder.eval_gemfile(gemfile)
+     dsl.rb:44:    def eval_gemfile(gemfile, contents = nil)
+     dsl.rb:47:        instance_eval(contents, current_gemfile, 1)
+     dsl.rb:49:        message = "There was an error evaluating `#{File.basename current_gemfile}`: #{e.message}"
+     dsl.rb:61:    def gemspec(opts = nil)
+     dsl.rb:69:      gemspecs = Gem::Util.glob_files_in_dir("{,*}.gemspec", expanded_path).map {|g| Bundler.load_gemspec(g) }.compact
+     dsl.rb:535:      #         evaluation of the dsl file.
+     cli/cache.rb:7:    def initialize(options)
+     cli/cache.rb:11:    def run
+     cli/cache.rb:16:      setup_cache_all
+     cli/cache.rb:17:      install
+     cli/cache.rb:19:      # TODO: move cache contents here now that all bundles are locked
+     cli/cache.rb:22:      Bundler.settings.temporary(cache_all_platforms: options["all-platforms"]) do
+     cli/cache.rb:29:    def install
+     cli/cache.rb:30:      require_relative "install"
+     cli/cache.rb:32:      options["local"] = false if Bundler.settings[:cache_all_platforms]
+     cli/cache.rb:34:      Bundler::CLI::Install.new(options).run
+     cli/cache.rb:37:    def setup_cache_all
+     cli/cache.rb:38:      all = options.fetch(:all, Bundler.feature_flag.cache_all? || nil)
+     cli/cache.rb:40:      Bundler.settings.set_command_option_if_given :cache_all, all
+     bundler.rb:532:    def load_gemspec(file, validate = false)
+     bundler.rb:541:    def load_gemspec_uncached(file, validate = false)
+     bundler.rb:658:    def eval_gemspec(path, contents)
+  -- Q1, Q2 : CHECKSUMS
+     checksum.rb:4:  class Checksum
+     checksum.rb:11:    class << self
+     checksum.rb:12:      def from_gem_package(gem_package, algo = DEFAULT_ALGORITHM)
+     checksum.rb:24:      def from_gem(io, pathname, algo = DEFAULT_ALGORITHM)
+     checksum.rb:31:      def from_api(digest, source_uri, algo = DEFAULT_ALGORITHM)
+     checksum.rb:37:      def from_lock(lock_checksum, lockfile_location)
+     checksum.rb:42:      def to_hexdigest(digest, algo = DEFAULT_ALGORITHM)
+     checksum.rb:50:          raise ArgumentError, "#{digest.inspect} is not a valid SHA256 hex or base64 digest"
+     checksum.rb:57:    def initialize(algo, digest, source)
+     checksum.rb:63:    def ==(other)
+     checksum.rb:69:    def same_source?(other)
+     checksum.rb:73:    def match?(other)
+     checksum.rb:77:    def hash
+     checksum.rb:81:    def to_s
+     checksum.rb:85:    def to_lock
+     checksum.rb:89:    def merge!(other)
+     checksum.rb:96:    def formatted_sources
+     checksum.rb:100:    def removable?
+     checksum.rb:104:    def removal_instructions
+     checksum.rb:114:    def inspect
+     checksum.rb:120:    class Source
+     checksum.rb:123:      def initialize(type, location)
+     checksum.rb:128:      def removable?
+     checksum.rb:132:      def ==(other)
+     checksum.rb:138:      def to_s
+     checksum.rb:152:      def removal
+     checksum.rb:166:    class Store
+     checksum.rb:170:      def initialize
+     checksum.rb:175:      def inspect
+     checksum.rb:190:      def replace(spec, checksum)
+     checksum.rb:204:      def register(spec, checksum)
+     checksum.rb:210:      def merge!(other)
+     checksum.rb:218:      def to_lock(spec)
+     checksum.rb:230:      def register_checksum(lock_name, checksum)
+     checksum.rb:241:      def merge_checksum(lock_name, checksum, existing)
+     checksum.rb:242:        existing.merge!(checksum) || raise(ChecksumMismatchError.new(lock_name, existing, checksum))
+     checksum.rb:245:      def store_checksum(lock_name, checksum)
+     checksum.rb:249:      def fetch_checksum(lock_name, algo)
+     lockfile_parser.rb:34:      :checksums,
+     lockfile_parser.rb:39:    CHECKSUMS    = "CHECKSUMS"
+     lockfile_parser.rb:55:      Gem::Version.create("2.5.0") => [CHECKSUMS].freeze,
+     lockfile_parser.rb:121:        elsif line == CHECKSUMS
+     lockfile_parser.rb:124:          @checksums = true
+     lockfile_parser.rb:125:          @parse_method = :parse_checksum
+     lockfile_parser.rb:195:      (?:#{space}([^ ]+))?                               # Optional checksum
+     lockfile_parser.rb:228:    def parse_checksum(line)
+     lockfile_parser.rb:233:      checksums = $6
+     lockfile_parser.rb:234:      return unless checksums
+     lockfile_parser.rb:244:      checksums.split(",") do |lock_checksum|
+     lockfile_parser.rb:245:        column = line.index(lock_checksum) + 1
+     lockfile_parser.rb:246:        checksum = Checksum.from_lock(lock_checksum, "#{@lockfile_path}:#{@pos.line}:#{column}")
+     lockfile_parser.rb:247:        spec.source.checksum_store.register(spec, checksum)
+     errors.rb:55:  class ChecksumMismatchError < SecurityError
+     errors.rb:72:          `bundle config set --local disable_checksum_validation true`
+     checksum.rb:13:        return if Bundler.settings[:disable_checksum_validation]
+     checksum.rb:32:        return if Bundler.settings[:disable_checksum_validation]
+     checksum.rb:242:        existing.merge!(checksum) || raise(ChecksumMismatchError.new(lock_name, existing, checksum))
+     settings.rb:18:      disable_checksum_validation
+  -- Q5
+     fichiers de bundler qui nomment sbom, cyclonedx : 0
+## 6. Hermeto 0.64.0 : outils qu'il lance, par backend (C, pour KT3 et KT6)
+     bundler/parser.py:72:            output = run_cmd(cmd=[str(lockfile_parser)], params={"cw
+     rpm/main.py:109:        rpm_fields = run_cmd(cmd=["rpm", *rpm_args], params={})
+     rpm/main.py:465:    stdout = run_cmd(cmd, params={})
+     gomod/go.py:291:            return run_cmd(cmd, params)
+     gomod/go.py:319:        return go(["work", "edit", "-json"], run_params)
+     gomod/go.py:538:    go_work_file = go(["env", "GOWORK"], {"cwd": app_dir}).strip()
+     gomod/utils.py:12:        go(["clean", "-modcache"], {"env": {"GOPATH": dir_, "GOCACHE": 
+     gomod/main.py:677:    telemetry = go(["env", "GOTELEMETRY"], run_params).rstrip()
+     gomod/main.py:680:        go(["telemetry", "off"], run_params)
+     gomod/main.py:803:    json_stream = go(["mod", "download", "-json"], run_params, retry=Tr
+     gomod/main.py:870:    modules_json_stream = go(["list", "-e", "-m", "-json"], run_params)
+     javascript/yarn/utils.py:38:        return run_cmd(cmd=["yarn", *cmd], params={"cwd": sou
+     javascript/yarn/utils.py:100:    yarn_version_output = run_yarn_cmd(["--version"], source
+     javascript/yarn/main.py:417:            run_yarn_cmd(["install", "--mode", "update-lockfi
+     javascript/yarn/main.py:490:            run_yarn_cmd(["workspaces", "focus", *workspaces]
+     javascript/yarn/main.py:492:            run_yarn_cmd(["install", "--mode", "skip-build"],
+     javascript/yarn/resolver.py:181:        result = run_yarn_cmd(args, source_dir)
+     javascript/yarn_classic/main.py:144:    run_yarn_cmd(cmd, source_dir, env)
+     cargo/main.py:168:        stdout = run_cmd(cmd=cmd, params=params, suppress_errors=(mode 
+     cargo/main.py:191:                    run_cmd(cmd=update_cargo_lock_cmd, params=update_cm
+     cargo/main.py:194:                stdout = run_cmd(cmd=cmd, params=params)
+## 7. principale : prefetch par un outil natif de langage (tâches et scripts, hors résultats et README)
+     npm ci|npm install : 3 fichier(s)
+        poc/bricks/03-deps-closure/bench.sh
+        poc/bricks/08-trust-plane/politique.sh
+        poc/bricks/08-trust-plane/politique/posture/package.json
+     go mod download : 1 fichier(s)
+        poc/bricks/13a-licences/bench.sh
+     pip download|pip install : 1 fichier(s)
+        poc/bricks/03-deps-closure/Dockerfile.prefetch
+     bundle (cache|package|install) : 0 fichier(s)
+     cargo vendor|cargo fetch : 0 fichier(s)
+     pnpm (fetch|install) : 0 fichier(s)
+     yarn install : 1 fichier(s)
+        poc/bricks/03-deps-closure/traefik.sh
+## fin : 2026-11-27T16:30:11Z
+CODE DE SORTIE 0
+2026-11-27T16:30:11Z
