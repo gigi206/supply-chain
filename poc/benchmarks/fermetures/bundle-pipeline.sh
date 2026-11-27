@@ -126,9 +126,10 @@ controle_relu() { # registre dépôt@digest fichier-signé témoin : couche relu
   raison
 }
 porte_hash() { kubectl get cm -n porte porte -o json < /dev/null | jq -j '.data["taches.yml"]' | sha256sum | cut -c1-16; }
-runs_depuis() { # instant : PipelineRuns de builds créés depuis, avec le label de déclencheur et le premier gestionnaire
+runs_depuis() { # instant : PipelineRuns de builds créés depuis, avec le label de déclencheur et les gestionnaires (hors sous-ressources ;
+  # l'ordre de managedFields ne désigne pas le créateur : relevé 1, sample-app-deb-6391fd43)
   kubectl get pipelinerun -n builds -o json --show-managed-fields < /dev/null | jq -r --arg t "$1" '[.items[] | select(.metadata.creationTimestamp >= $t)
-    | "\(.metadata.name) (\(.metadata.creationTimestamp), \(.status.conditions[0].reason // "-"), déclencheur \(.metadata.labels["poc.test/declencheur"] // "-"), gestionnaire \(.metadata.managedFields[0].manager // "-"), pipeline \(.metadata.labels["tekton.dev/pipeline"] // "-"))"]
+    | "\(.metadata.name) (\(.metadata.creationTimestamp), \(.status.conditions[0].reason // "-"), déclencheur \(.metadata.labels["poc.test/declencheur"] // "-"), gestionnaires \([.metadata.managedFields[]? | select(.subresource == null) | .manager] | unique | join(",")), pipeline \(.metadata.labels["tekton.dev/pipeline"] // "-"))"]
     | if length == 0 then "aucun" else join(" ; ") end'
 }
 taskruns_en_cours() { kubectl get taskrun -n builds -o json < /dev/null | jq -r '[.items[] | select((.status.completionTime // "") == "") | .metadata.name] | if length == 0 then "aucune" else join(",") end'; }
@@ -239,9 +240,14 @@ releve() {
     (cd "$(git rev-parse --show-toplevel)" && git grep -nE "pipelines/prefetch-sample-app([^-a-z0-9]|$)" "$b" -- poc tools ':(exclude)**/resultats/**' ':(exclude)*.md') \
       2> /dev/null | sed "s#^$b:##" | cut -c1-190 | sed 's/^/       /'
   done
-  attendu "objets du cluster qui le citent (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks, PipelineRuns)" "$(
-    kubectl get triggertemplates,cronjobs,configmaps,pipelines.tekton.dev,tasks.tekton.dev,pipelineruns.tekton.dev -A -o json < /dev/null 2> /dev/null \
+  attendu "objets du cluster qui le citent (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks)" "$(
+    kubectl get triggertemplates,cronjobs,configmaps,pipelines.tekton.dev,tasks.tekton.dev -A -o json < /dev/null 2> /dev/null \
       | jq -r '[.items[] | select(tostring | test("pipelines/prefetch-sample-app")) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"] | if length == 0 then "aucun" else join(", ") end')" aucun
+  # PipelineRuns : ceux de la brique 03 (f2-prefetch-*, 23/11) tirent f2 par digest (relevé 1) ; un tag neuf ne les change pas
+  kubectl get pipelineruns.tekton.dev -A -o json < /dev/null > "$W/runs.json" 2> /dev/null
+  echo "     PipelineRuns qui le citent : $(jq -r '[.items[] | select(tostring | test("pipelines/prefetch-sample-app")) | "\(.metadata.namespace)/\(.metadata.name) (\(.metadata.creationTimestamp), \(.status.conditions[0].reason // "-"))"] | if length == 0 then "aucun" else join(", ") end' "$W/runs.json")"
+  attendu "bundles de ce dépôt cités par les PipelineRuns (pipelineRef, distincts)" "$(jq -r '[.items[] | .spec.pipelineRef.params[]? | select(.name == "bundle") | .value | select(test("pipelines/prefetch-sample-app"))] | unique | map(sub(".*@"; "")) | join(" ")' "$W/runs.json")" "$BUNDLE_F2"
+  attendu "PipelineRuns qui citent le tag $TAG ou le digest prévu" "$(jq -r --arg t "prefetch-sample-app:$TAG" --arg d "${PREVU#sha256:}" '[.items[] | select(tostring | contains($t) or contains($d))] | length' "$W/runs.json")" 0
   echo "## lecteurs de tags de Zot (code de $M, hors resultats/)"
   x=$( (cd "$(git rev-parse --show-toplevel)" && git grep -nE 'tags/list|_catalog' "$M" -- poc tools ':(exclude)**/resultats/**') 2> /dev/null | sed "s#^$M:##")
   echo "     lignes qui lisent tags/list ou _catalog : $(grep -c . <<< "$x"), dans $(cut -d: -f1 <<< "$x" | sort -u | grep -c .) fichiers"

@@ -1,0 +1,96 @@
+2026-11-27T08:56:51Z
+# relevé avant la poussée du bundle de la pipeline, 2026-11-27T08:56:51Z, 09b2773e
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+     crane 0.20.6 ; zot {"time":"2026-11-27T09:56:52.306394167+01:00","level":"info","message":"version","distribution-spec":"1.1.1","commit":"v
+     clé publique des tâches 9e118e036265b4de (DER) ; clé jetable des négatifs 165a3fe693b33228
+## tache/prefetch-sample-app.sans-hermeto.signee.yaml
+OK   sha256 de la copie de travail : 983f20801b81e7113294a58cfba856e65b7eacd87f0acc460cf3c62ca4417675
+OK   sha256 du fichier dans la tête du dépôt (09b2773e) : 983f20801b81e7113294a58cfba856e65b7eacd87f0acc460cf3c62ca4417675
+OK   une seule ligne de signature : 1
+OK   kind et metadata.name : Pipeline prefetch-sample-app
+OK   empreinte hors ligne de signature (pipeline-signer-1) : c87ecbd79a3bd2d54931b5e106da789c9acc8f6a1a57b596220b36c4eb019496
+OK   vérifiée par taches.pub : acceptée
+OK   refusée par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   référence du contenu signé dans le vrai Zot : tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   référence du contenu signé dans le vrai Zot : tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   références par digest du contenu signé : 2
+OK   fichier f2 en cache (brique 03, lu seulement) : sha256 : 6295996df3aa33573b183366a353df765911d585cf30c0e441c2bf3fe5812e26
+## vrai Zot, lecture anonyme (192.168.161.13:5000)
+OK   tag en service tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service tekton/tasks/prefetch-gomod:sans-hermeto : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   tag en service tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service tekton/tasks/publier-fermeture:sans-hermeto : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   tag en service tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   garde de tekton/pipelines/prefetch-sample-app:sans-hermeto (tag et digest prévu 5820e5e7db55 absents) : libre
+     tags de tekton/pipelines/prefetch-sample-app : f2
+## relecture d'une couche dans le vrai Zot (chemin d'après la poussée), éprouvée sur le bundle en service f2
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : une seule couche, un seul fichier nommé comme la pipeline : 1 prefetch-sample-app
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : annotations de la couche : {"dev.tekton.image.apiVersion":"v1beta1","dev.tekton.image.kind":"pipeline","dev.tekton.image.name":"prefetch-sample-app"}
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : objet relu égal au fichier signé prefetch-sample-app-signee.yaml : égal
+OK   témoin : objet relu face à prefetch-sample-app.sans-hermeto.signee.yaml (autre fichier) : différent
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : objet relu vérifié par taches.pub : acceptée
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+## liste revue : digest prévu absent (déployée, deux branches) ; empreinte de la déployée
+     taches.yml déployé (porte/porte) : 95a9f5faa9f65411
+OK   5820e5e7db55 dans la liste déployée : 0
+OK   5820e5e7db55 dans taches.yml de claude/focused-fermi-ul5y20 : 0
+OK   5820e5e7db55 dans taches.yml de claude/argo-l3 : 0
+## droits et rétention de Zot (stockage/zot.json de cette branche ; la configuration déployée n'est pas relue)
+OK   règles d'accès propres à tekton/ (plus précises que **) : 0
+     ** : {"anonymousPolicy":["read"],"policies":[{"users":["poc-ecriture"],"actions":["read","create","update"]}]}
+     rétention de ** : {"repositories":["**"],"deleteReferrers":false,"deleteUntagged":false}
+## poste et stockage
+     mot de passe de poc-ecriture : présent, droits 600 (jamais lu ici)
+     port 5077 : 0 écoute(s)
+     octets libres sur / de sc-stockage (porte /var/lib/zot) : 11341021184 (seuil de la poussée : 1073741824)
+## qui cite tekton/pipelines/prefetch-sample-app
+     code de claude/focused-fermi-ul5y20 (git grep depuis la racine, hors resultats/ et *.md) :
+       poc/bricks/03-deps-closure/prefetch.sh:268:  echo "$REG/tekton/pipelines/prefetch-sample-app@$(bundle "$T/prefetch-sample-app-signee.yaml" tekton/pipelines/prefetch-sample-app f2)" | tee "$T
+       poc/bricks/08-trust-plane/politique/taches/prefetch-sample-app.yaml:2:# construction, signée par la clé des tâches et publiée en bundle (tekton/pipelines/prefetch-sample-app). Ses tâche
+     code de claude/argo-l3 (git grep depuis la racine, hors resultats/ et *.md) :
+       poc/benchmarks/fermetures/bundle-pipeline.sh:4:# tache/prefetch-sample-app.sans-hermeto.signee.yaml, au tag neuf TAG du dépôt tekton/pipelines/prefetch-sample-app (jamais f2,
+       poc/benchmarks/fermetures/bundle-pipeline.sh:43:DEPOT_PIPELINE=tekton/pipelines/prefetch-sample-app
+       poc/benchmarks/fermetures/bundle-pipeline.sh:61:tekton/pipelines/prefetch-sample-app:f2|sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e"
+       poc/benchmarks/fermetures/bundle-pipeline.sh:239:    (cd "$(git rev-parse --show-toplevel)" && git grep -nE "pipelines/prefetch-sample-app([^-a-z0-9]|$)" "$b" -- poc tools ':(exclude)**/resu
+       poc/benchmarks/fermetures/bundle-pipeline.sh:244:      | jq -r '[.items[] | select(tostring | test("pipelines/prefetch-sample-app")) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"] | 
+       poc/benchmarks/fermetures/bundle-pipeline.sh:253:  attendu "lignes des huit scripts qui nomment $DEPOT_PIPELINE" "$(for f in $LECTEURS; do (cd "$(git rev-parse --show-toplevel)" && git show 
+       poc/benchmarks/fermetures/bundles.sh:54:tekton/pipelines/prefetch-sample-app:f2|sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e"
+       poc/benchmarks/fermetures/bundles.sh:166:  echo "     tags de tekton/pipelines/prefetch-sample-app : $(anonyme crane ls "$REG_HOTE/tekton/pipelines/prefetch-sample-app" 2>&1 | paste -sd' ' -
+       poc/benchmarks/fermetures/pipeline.sh:11:#               qui citent tekton/pipelines/prefetch-sample-app, VerificationPolicy, tekton-references, liste revue déployée, clé
+       poc/benchmarks/fermetures/pipeline.sh:42:DEPOT_PIPELINE=tekton/pipelines/prefetch-sample-app
+       poc/benchmarks/fermetures/pipeline.sh:168:    (cd "$(git rev-parse --show-toplevel)" && git grep -nE "pipelines/prefetch-sample-app([^-a-z0-9]|$)" "$b" -- poc tools ':(exclude)**/resultats/*
+       poc/benchmarks/fermetures/pipeline.sh:173:      | jq -r '[.items[] | select(tostring | test("pipelines/prefetch-sample-app")) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"] | if leng
+       poc/benchmarks/fermetures/signature.sh:119:  for r in tekton/tasks/prefetch-gomod tekton/tasks/publier-fermeture tekton/pipelines/prefetch-sample-app; do
+       poc/bricks/03-deps-closure/prefetch.sh:268:  echo "$REG/tekton/pipelines/prefetch-sample-app@$(bundle "$T/prefetch-sample-app-signee.yaml" tekton/pipelines/prefetch-sample-app f2)" | tee "$T
+       poc/bricks/08-trust-plane/politique/taches/prefetch-sample-app.yaml:2:# construction, signée par la clé des tâches et publiée en bundle (tekton/pipelines/prefetch-sample-app). Ses tâche
+KO   objets du cluster qui le citent (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks, PipelineRuns) : PipelineRun builds/f2-prefetch-1, PipelineRun builds/f2-prefetch-2 (attendu aucun)
+## lecteurs de tags de Zot (code de claude/focused-fermi-ul5y20, hors resultats/)
+     lignes qui lisent tags/list ou _catalog : 31, dans 18 fichiers
+OK   lignes de ces lectures qui nomment tekton/ : 0
+     bricks/05-rpm-mock/m1b-pipeline.sh : 2 ligne(s) tekton/pipelines, dépôts tekton/pipelines/$nom
+     bricks/05-rpm-mock/m4b.sh : 4 ligne(s) tekton/pipelines, dépôts tekton/pipelines/prefetch-rpm-sample-app
+     bricks/05-rpm-mock/m4c.sh : 3 ligne(s) tekton/pipelines, dépôts tekton/pipelines/sample-app-rpm
+     bricks/06-deb-sbuild/s5.sh : 2 ligne(s) tekton/pipelines, dépôts tekton/pipelines/builder-sbuild tekton/pipelines/sample-app-deb
+     bricks/06-deb-sbuild/s6b.sh : 0 ligne(s) tekton/pipelines, dépôts 
+     bricks/08-trust-plane/politique.sh : 6 ligne(s) tekton/pipelines, dépôts tekton/pipelines/essai-modifiee tekton/pipelines/porte-$c tekton/pipelines/sample-app-essai tekton/pipelines/sans-restriction
+     bricks/08-trust-plane/preuves.sh : 3 ligne(s) tekton/pipelines, dépôts tekton/pipelines/$ tekton/pipelines/preuve-test7
+     bricks/10-independent-replay/replay.sh : 0 ligne(s) tekton/pipelines, dépôts 
+OK   lignes des huit scripts qui nomment tekton/pipelines/prefetch-sample-app : 0
+## activité du cluster : lanceurs du service, PipelineRuns de builds créés depuis 2026-11-27T08:00:00Z, TaskRuns non terminés
+     declencheurs/rattrapage : planning * * * * *, suspendu false, dernier lancement 2026-11-27T08:56:00Z
+     declencheurs/rattrapage-deb : planning * * * * *, suspendu false, dernier lancement 2026-11-27T08:56:00Z
+     PipelineRuns : sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f (2026-11-27T08:37:03Z, Running, déclencheur rattrapage, gestionnaire tekton-chains-controller/finalizers, pipeline sample-app-deb)
+     TaskRuns non terminés : sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire
+## audit de Zot dans Loki (chemin de lecture d'après la poussée) : écritures sur /v2/tekton/pipelines/ depuis 2026-11-26T20:00:00Z
+     14 écriture(s), sujets poc-ecriture ; écritures de manifeste :
+       2026-11-26T21:07:42.688432108Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-deb-sample-app/manifests/07d 201
+       2026-11-26T21:20:36.102015163Z poc-ecriture PUT /v2/tekton/pipelines/sample-app-deb/manifests/07d 201
+     témoin du chemin : écritures sur /v2/ dans la dernière heure : 5, sujets poc-vulndb
+## bilan : 34 cas, 1 écart(s)
+CODE DE SORTIE 1
+2026-11-27T08:56:58Z

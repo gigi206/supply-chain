@@ -1,0 +1,70 @@
+2026-11-27T08:56:58Z
+# bundle de la pipeline (repetition), 2026-11-27T08:56:58Z, 09b2773e
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+     crane 0.20.6 ; zot {"time":"2026-11-27T09:56:58.492487862+01:00","level":"info","message":"version","distribution-spec":"1.1.1","commit":"v
+     clé publique des tâches 9e118e036265b4de (DER) ; clé jetable des négatifs 4534443ce3d926a4
+## tache/prefetch-sample-app.sans-hermeto.signee.yaml
+OK   sha256 de la copie de travail : 983f20801b81e7113294a58cfba856e65b7eacd87f0acc460cf3c62ca4417675
+OK   sha256 du fichier dans la tête du dépôt (09b2773e) : 983f20801b81e7113294a58cfba856e65b7eacd87f0acc460cf3c62ca4417675
+OK   une seule ligne de signature : 1
+OK   kind et metadata.name : Pipeline prefetch-sample-app
+OK   empreinte hors ligne de signature (pipeline-signer-1) : c87ecbd79a3bd2d54931b5e106da789c9acc8f6a1a57b596220b36c4eb019496
+OK   vérifiée par taches.pub : acceptée
+OK   refusée par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   référence du contenu signé dans le vrai Zot : tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   référence du contenu signé dans le vrai Zot : tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   références par digest du contenu signé : 2
+OK   fichier f2 en cache (brique 03, lu seulement) : sha256 : 6295996df3aa33573b183366a353df765911d585cf30c0e441c2bf3fe5812e26
+## vrai Zot, lecture anonyme (192.168.161.13:5000)
+OK   tag en service tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service tekton/tasks/prefetch-gomod:sans-hermeto : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   tag en service tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service tekton/tasks/publier-fermeture:sans-hermeto : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   tag en service tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   garde de tekton/pipelines/prefetch-sample-app:sans-hermeto (tag et digest prévu 5820e5e7db55 absents) : libre
+     tags de tekton/pipelines/prefetch-sample-app : f2
+## relecture d'une couche dans le vrai Zot (chemin d'après la poussée), éprouvée sur le bundle en service f2
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : une seule couche, un seul fichier nommé comme la pipeline : 1 prefetch-sample-app
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : annotations de la couche : {"dev.tekton.image.apiVersion":"v1beta1","dev.tekton.image.kind":"pipeline","dev.tekton.image.name":"prefetch-sample-app"}
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : objet relu égal au fichier signé prefetch-sample-app-signee.yaml : égal
+OK   témoin : objet relu face à prefetch-sample-app.sans-hermeto.signee.yaml (autre fichier) : différent
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : objet relu vérifié par taches.pub : acceptée
+OK   tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+## Zot jetable (127.0.0.1:5077, compat docker2s2 comme stockage/zot.json)
+OK   témoin : bundle du fichier f2 en cache = bundle f2 en service : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+## poussée au tag sans-hermeto (Zot jetable), depuis la version versionnée
+OK   tekton/pipelines/prefetch-sample-app:sans-hermeto au Zot jetable : digest égal au prévu : égal
+       garde de tekton/pipelines/prefetch-sample-app:sans-hermeto juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 127.0.0.1:5077/tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597
+       relu en lecture anonyme : tekton/pipelines/prefetch-sample-app:sans-hermeto -> sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597
+OK   tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597 : une seule couche, un seul fichier nommé comme la pipeline : 1 prefetch-sample-app
+OK   tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597 : annotations de la couche : {"dev.tekton.image.apiVersion":"v1beta1","dev.tekton.image.kind":"pipeline","dev.tekton.image.name":"prefetch-sample-app"}
+OK   tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597 : objet relu égal au fichier signé prefetch-sample-app.sans-hermeto.signee.yaml : égal
+OK   témoin : objet relu face à prefetch-sample-app-signee.yaml (autre fichier) : différent
+OK   tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597 : objet relu vérifié par taches.pub : acceptée
+OK   tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597 : objet relu refusé par la clé jetable : refusée
+     raison (tkn) : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   témoin du fuseau : la version poussée sous TZ=UTC, digest face au prévu : différent
+     sous TZ=UTC : sha256:ab054088e94dfb73086d77becc55b418bba7c278d88663c23a30d5ad18a01450
+## refus rejoués au Zot jetable
+OK   témoin : garde de tekton/pipelines/prefetch-sample-app:sans-hermeto une fois poussé (tag sur le prévu), une nouvelle poussée est refusée : refusée
+       garde de tekton/pipelines/prefetch-sample-app:sans-hermeto juste avant : tag sur : sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597
+       refus : rien n'est poussé
+OK   témoin : tag occupé par un autre digest, la poussée est refusée : refusée
+       garde de tekton/pipelines/prefetch-sample-app:occupe juste avant : tag sur : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+       refus : rien n'est poussé
+OK   témoin : après le refus, le tag occupé n'a pas bougé : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   témoin : digest prévu altéré (4590), la poussée s'arrête sur l'écart : arrêt
+       garde de tekton/pipelines/prefetch-sample-app:altere juste avant : libre
+       tkn bundle push : code 0 ; Pushed Tekton Bundle to 127.0.0.1:5077/tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597
+       relu en lecture anonyme : tekton/pipelines/prefetch-sample-app:altere -> sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597
+OK   Zot jetable arrêté : écoutes sur 5077 : 0
+## avant le vrai Zot : 41 cas, 0 écart(s)
+## bilan : 41 cas, 0 écart(s) (répétition : rien n'est écrit dans le vrai Zot)
+CODE DE SORTIE 0
+2026-11-27T08:57:04Z
