@@ -1,0 +1,24 @@
+début : 2026-11-27T20:48:05Z ; b25-cache-lecture.sh 679ce88f79fa4853… ; cache /home/gigi/.cache/supply-chain-poc/nix-b25/racine/nix/store/igwafdjryxcz6sgvyv7s3y5flsmas2ic-traefik-webui-cache-yarn-3.7.16
+     NarHash : sha256-3GFweNnVvcJXmIH/DSFkTCTlRGsMmaUE8ORE00qwbUY= ; entrées : 685 ; zip : 685 ; autres : 0
+     liens symboliques : 0 ; chemins /nix/store dans les noms : 686
+## R4 : noms conditionnels du verrou
+     noms conditionnels au verrou : 46
+       présent : fsevents
+     présents dans le cache : 1
+## R4 : octets magiques dans les zips extraits
+     fichiers extraits : 29833
+     ELF, MZ, Mach-O ou wasm : 0
+     fichiers .node : 1 ; .wasm : 0
+       fsevents-npm-2.3.3-ce9fb0ffae-a1f0c44595/node_modules/fsevents/fsevents.node
+## R5 : en-tête wasm en base64 (AGFzbQ) dans le JS
+     fichiers : 9 ; paquets : 4
+       @vitest-mocker-npm-4.1.11-2317440d17-3111ea34bd/node_modules/@vitest/mocker/dist/chunk-automock.js
+       es-module-lexer-npm-2.3.2-f8ab1e4515-5e7389424c/node_modules/es-module-lexer/dist/lexer.cjs
+       es-module-lexer-npm-2.3.2-f8ab1e4515-5e7389424c/node_modules/es-module-lexer/dist/lexer.js
+       es-module-lexer-npm-2.3.2-f8ab1e4515-5e7389424c/node_modules/es-module-lexer/dist/lexer.minimal.cjs
+       es-module-lexer-npm-2.3.2-f8ab1e4515-5e7389424c/node_modules/es-module-lexer/dist/lexer.minimal.js
+       undici-npm-7.27.0-be7886d327-6fd15a81b0/node_modules/undici/lib/llhttp/llhttp-wasm.js
+       undici-npm-7.27.0-be7886d327-6fd15a81b0/node_modules/undici/lib/llhttp/llhttp_simd-wasm.js
+       vite-npm-8.2.2-000b5aacb9-94cbbbdc38/node_modules/vite/dist/node/chunks/build.js
+       vite-npm-8.2.2-000b5aacb9-94cbbbdc38/node_modules/vite/dist/node/chunks/node.js
+fin : 2026-11-27T20:49:59Z

@@ -1,0 +1,81 @@
+# Extrait de b25-vendor-liaisonRolldown-1.log (2275830 octets, sha256 61a0a16ea799337c431c6747c4cdf150d0998d6d93220e524f91508ba372a976), journal complet gardé hors dépôt dans ~/.cache/supply-chain-poc/nix-b25-journaux
+début : 2026-11-27T20:50:21Z ; b25-construire.sh 1a8ebf3a5ba8da44… ; commit e692c9f92762eda55ac3b7eefa8d82a8ba9afaa7 ; attribut liaisonRolldown.cargoDeps ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+# dérivations construites : 57 ; chemins copiés depuis cache-openbao : 20
+building cargo-build-hook.sh
+building cargo-check-hook.sh
+building cargo-install-hook.sh
+building cargo-setup-hook.sh
+building source
+building PySocks-1.7.1.tar.gz
+building source
+building source
+building source
+building source
+building source
+building source
+building source
+building CVE-2026-5222.patch
+building CVE-2026-5223.patch
+building rustc-1.95.0-src.tar.gz
+building attrs-26.1.0.tar.gz
+building remove-hatch-plugins.patch
+building rust-1.95.0-x86_64-unknown-linux-gnu.tar.gz
+building source
+building nix-prefetch-git-26.05
+building python3.13-pysocks-1.7.1
+building python3.13-tomli-2.4.0
+building python3.13-attrs-26.1.0
+building pythoncheck.sh
+building pythoncheck.sh
+building source
+building source
+building python3.13-certifi-2026.01.04
+building source
+building types_psutil-7.2.1.20260116.tar.gz
+building types_setuptools-80.9.0.20251223.tar.gz
+building python3.13-idna-3.15
+building pythoncheck.sh
+building python3.13-urllib3-2.7.0
+building pythoncheck.sh
+building python3.13-types-setuptools-80.9.0.20251223
+building python3.13-types-psutil-7.2.1.20260116
+building python3.13-mypy-extensions-1.1.0
+building python3.13-tomli-w-1.2.0
+building python3.13-librt-0.9.0
+building python3-3.13.18-env
+building replace-workspace-values
+building rustc-bootstrap-1.95.0
+building llvm-src-21.1.8
+building llvm-tblgen-src-21.1.8
+building rustc-bootstrap-wrapper-1.95.0
+building cargo-bootstrap-1.95.0
+building llvm-tblgen-21.1.8
+building python3.13-mypy-1.20.1
+building llvm-21.1.8
+building python3.13-charset-normalizer-3.4.7
+building python3.13-requests-2.33.1
+building python3-3.13.18-env
+building fetch-cargo-vendor-util
+building cargo-auditable-bootstrap-0.7.5-vendor-staging
+building rolldown-binding-1.2.6-vendor-staging
+# 20 dernières lignes
+rolldown-binding> Fetching https://static.crates.io/crates/windows_aarch64_gnullvm/0.52.6/download -> tarballs/windows_aarch64_gnullvm-0.52.6.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/windows_aarch64_msvc/0.52.6/download -> tarballs/windows_aarch64_msvc-0.52.6.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/windows_i686_gnu/0.52.6/download -> tarballs/windows_i686_gnu-0.52.6.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/oxc_sourcemap/8.1.2/download -> tarballs/oxc_sourcemap-8.1.2.tar.gz
+llvm> [3626/4810] Building CXX object utils/TableGen/CMakeFiles/llvm-tblgen.dir/FastISelEmitter.cpp.o
+rolldown-binding> Fetching https://static.crates.io/crates/windows_i686_gnullvm/0.52.6/download -> tarballs/windows_i686_gnullvm-0.52.6.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/windows_i686_msvc/0.52.6/download -> tarballs/windows_i686_msvc-0.52.6.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/oxc_span/0.147.0/download -> tarballs/oxc_span-0.147.0.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/oxc_str/0.147.0/download -> tarballs/oxc_str-0.147.0.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/oxc_syntax/0.147.0/download -> tarballs/oxc_syntax-0.147.0.tar.gz
+rolldown-binding> Fetching https://static.crates.io/crates/oxc_transform_napi/0.147.0/download -> tarballs/oxc_transform_napi-0.147.0.tar.gz
+llvm> [3627/4810] Building CXX object utils/TableGen/CMakeFiles/llvm-tblgen.dir/PseudoLoweringEmitter.cpp.o
+error: hash mismatch in fixed-output derivation '/nix/store/8avxmiaknffxz3b860hpbfis00s33bhl-rolldown-binding-1.2.6-vendor-staging.drv':
+         specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            got:    sha256-HWWb+NdYUbM5lu07i3bHGwE9sQzHa1eK9ICXL3l/ti0=
+error: Cannot build '/nix/store/mjfbb6df94jfjmbz0l69dpr483zwwn3s-rolldown-binding-1.2.6-vendor.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/7nvqmf5n0a41ddg3zrf8w3n5rq1rkf58-rolldown-binding-1.2.6-vendor
+code : 1 ; fin : 2026-11-27T22:02:16Z

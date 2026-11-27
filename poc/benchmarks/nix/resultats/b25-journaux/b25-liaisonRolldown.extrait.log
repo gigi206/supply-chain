@@ -1,0 +1,39 @@
+# Extrait de b25-liaisonRolldown.log (6222492 octets, sha256 1a0c01b46b81aa6334ba118a9d5c3857ef2a3e2d305a4255c44905d896909241), journal complet gardé hors dépôt dans ~/.cache/supply-chain-poc/nix-b25-journaux
+début : 2026-11-27T22:03:03Z ; b25-construire.sh 1a8ebf3a5ba8da44… ; commit 6d75ef6a2f2f267e7187cae55c12ee536f8dd54e ; attribut liaisonRolldown ; nix (Nix) 2.34.9 ; unité ffc026c0d91941139b1fa6207ab20bd7
+# dérivations construites : 15 ; chemins copiés depuis cache-openbao : 0
+building cargo-auditable-0.7.5-vendor-staging
+building llvm-21.1.8
+building rustc-1.95.0
+building rustc-wrapper-1.95.0
+building cargo-1.95.0
+building cargo-auditable-0.7.5-vendor
+building cargo-auditable-bootstrap-0.7.5-vendor
+building cargo-auditable-bootstrap-0.7.5
+building auditable-cargo-1.95.0
+building auditable-cargo-bootstrap-1.97.1
+building cargo-auditable-0.7.5
+building cargo-1.97.1
+building auditable-cargo-1.97.1
+building rolldown-binding-1.2.6-vendor
+building rolldown-binding-1.2.6
+# 20 dernières lignes
+rolldown-binding>    Compiling rolldown_plugin_vite_resolve v1.2.6 (/build/source/crates/rolldown_plugin_vite_resolve)
+rolldown-binding>    Compiling rolldown_plugin_vite_react_refresh_wrapper v0.1.0 (/build/source/crates/rolldown_plugin_vite_react_refresh_wrapper)
+rolldown-binding>    Compiling rolldown_plugin_vite_module_preload_polyfill v0.1.0 (/build/source/crates/rolldown_plugin_vite_module_preload_polyfill)
+rolldown-binding>    Compiling rolldown_plugin_vite_alias v0.1.0 (/build/source/crates/rolldown_plugin_vite_alias)
+rolldown-binding>    Compiling rolldown_plugin_bundle_analyzer v1.2.6 (/build/source/crates/rolldown_plugin_bundle_analyzer)
+rolldown-binding>    Compiling rolldown_plugin_vite_transform v0.1.0 (/build/source/crates/rolldown_plugin_vite_transform)
+rolldown-binding>    Compiling rolldown_watcher v1.2.6 (/build/source/crates/rolldown_watcher)
+rolldown-binding>    Compiling rolldown_dev v1.2.6 (/build/source/crates/rolldown_dev)
+rolldown-binding>     Finished `release` profile [optimized] target(s) in 4m 00s
+rolldown-binding> Finished cargoBuildHook
+rolldown-binding> buildPhase completed in 4 minutes 1 seconds
+rolldown-binding> Running phase: installPhase
+rolldown-binding> Running phase: fixupPhase
+rolldown-binding> shrinking RPATHs of ELF executables and libraries in /nix/store/wws1dm8jdvgw9d22ayj5si6cbcp4xw7r-rolldown-binding-1.2.6
+rolldown-binding> shrinking /nix/store/wws1dm8jdvgw9d22ayj5si6cbcp4xw7r-rolldown-binding-1.2.6/lib/rolldown-binding.linux-x64-gnu.node
+rolldown-binding> checking for references to /build/ in /nix/store/wws1dm8jdvgw9d22ayj5si6cbcp4xw7r-rolldown-binding-1.2.6...
+rolldown-binding> patching script interpreter paths in /nix/store/wws1dm8jdvgw9d22ayj5si6cbcp4xw7r-rolldown-binding-1.2.6
+rolldown-binding> stripping (with command strip and flags -S -p) in  /nix/store/wws1dm8jdvgw9d22ayj5si6cbcp4xw7r-rolldown-binding-1.2.6/lib
+/nix/store/wws1dm8jdvgw9d22ayj5si6cbcp4xw7r-rolldown-binding-1.2.6
+code : 0 ; fin : 2026-11-27T23:49:03Z

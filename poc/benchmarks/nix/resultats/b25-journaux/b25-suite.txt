@@ -1,0 +1,5 @@
+liaisonRolldown : OK (2026-11-27T23:49:03Z)
+liaisonLightningcss : OK (2026-11-27T23:52:37Z)
+webui : OK (2026-11-27T23:52:43Z)
+temoinSansRolldown : OK (2026-11-27T23:52:47Z)
+temoinSansLightningcss : ÉCHEC (2026-11-27T23:52:52Z)

@@ -1,0 +1,13 @@
+début : 2026-11-27T20:46:38Z ; b25-construire.sh 1a8ebf3a5ba8da44… ; commit b9ce28d576eb7ec0b7f7b531ec9d9b945283ebfa ; attribut yarnJs ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+error (ignored): SQLite database '/home/gigi/.cache/supply-chain-poc/nix-b25/xdg/nix/eval-cache-v6/0cd4c00810844dcf1706c6bff8622f74848e15f22e53b855f8eb56d6b71ef38c.sqlite' is busy
+this derivation will be built:
+  /nix/store/v7hapmck8v79gl4h0dzlj4dx5lyq1y3z-yarn.js.drv
+building '/nix/store/v7hapmck8v79gl4h0dzlj4dx5lyq1y3z-yarn.js.drv'...
+yarn.js> structuredAttrs is enabled
+yarn.js> 
+yarn.js> trying https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js
+yarn.js>   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+yarn.js>                                  Dload  Upload  Total   Spent   Left   Speed
+yarn.js> 100  3.60M 100  3.60M   0      0  1.66M      0   00:02   00:02          1.66M
+/nix/store/27py9w5lknwn1z32krwpvp635wcfq1rv-yarn.js
+code : 0 ; fin : 2026-11-27T20:46:41Z

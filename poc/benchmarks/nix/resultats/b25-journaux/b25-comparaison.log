@@ -1,0 +1,26 @@
+début : 2026-11-27T23:57:45Z ; b25-comparaison.sh d8aba1192b14d74f…
+## R6 : liaisons
+     liaisonRolldown : rolldown-binding.linux-x64-gnu.node ; 24693944 octets ; sha256 73806d87a02e7dff… ; ELF 64-bit LSB shared object, x86-64, version 1 (SYSV)
+       FLAGS_1 : NOW NODELETE ; NEEDED : libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2
+     liaisonLightningcss : lightningcss.linux-x64-gnu.node ; 11624408 octets ; sha256 c2ca18e165762290… ; ELF 64-bit LSB shared object, x86-64, version 1 (SYSV)
+       FLAGS_1 : NOW NODELETE ; NEEDED : libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2
+     chargeur installé de rolldown (archive rolldown-npm-1.2.6-9029808fe9-34f8fd335f.zip) : node_modules/rolldown/dist/shared/binding-CtPG-2KR.mjs
+## R9 : comparaison à l'archive de release
+     archive : sha256 3143af8f5e5e6244…
+     fichiers : archive 27 ; nous 26
+     (a) copies de webui/public : 23 identiques, 0 différentes
+     (b) fichiers sous assets/ : archive index-DTNwt7ba.js scriptVerificationWorker-C9wwA5Qa.js ; nous index-DTNwt7ba.js scriptVerificationWorker-C9wwA5Qa.js
+     (c) index.html : IDENTIQUE
+     (c) assets/index-DTNwt7ba.js : IDENTIQUE
+     (c) assets/scriptVerificationWorker-C9wwA5Qa.js : IDENTIQUE
+     seulement chez nous : 
+     seulement dans l'archive : ./DONT-EDIT-FILES-IN-THIS-DIRECTORY.md
+## R10 : traefik complet
+     binaire : 185016408 octets ; ELF 64-bit LSB executable, x86-64, Go BuildID=wdIuEZs1X6e3tRrfCWKM/-toDi0hg_CAl6CAcKfnH/Q1Ue9opQDaLt6Z09iEyQ/ZkzbLO1LAx-XDU6P5y1Q ; Version: 3.7.16;Codename: cheddar;Go version: go1.26.11;Built: I don't remember exactly;OS/Arch: linux/amd64
+     index.html embarqué identique au nôtre : 37422928
+     /api/version : HTTP 200 ; /dashboard/ : HTTP 200 (689 octets)
+     /dashboard/ contient le titre de l'interface : 1 ; script assets/index- : assets/index-DTNwt7ba.js
+     /dashboard/assets/index-DTNwt7ba.js : HTTP 200 ; égal au nôtre : OUI
+     journal : 0 ERR, 3 WRN
+     processus restant : 0
+fin : 2026-11-27T23:57:50Z

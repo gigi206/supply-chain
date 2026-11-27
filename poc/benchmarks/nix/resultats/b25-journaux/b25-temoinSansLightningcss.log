@@ -1,0 +1,44 @@
+début : 2026-11-27T23:52:47Z ; b25-construire.sh 1a8ebf3a5ba8da44… ; commit 6d75ef6a2f2f267e7187cae55c12ee536f8dd54e ; attribut temoinSansLightningcss ; nix (Nix) 2.34.9 ; unité ffc026c0d91941139b1fa6207ab20bd7
+this derivation will be built:
+  /nix/store/mzwqcfhzanqh45xm7f8h87hbn1ls6v92-traefik-webui-3.7.16-sans-lightningcss.drv
+building '/nix/store/mzwqcfhzanqh45xm7f8h87hbn1ls6v92-traefik-webui-3.7.16-sans-lightningcss.drv'...
+traefik-webui> Running phase: unpackPhase
+traefik-webui> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+traefik-webui> source root is traefik-webui-source-3.7.16
+traefik-webui> Running phase: patchPhase
+traefik-webui> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui> Running phase: buildPhase
+traefik-webui> ➤ YN0000: · Yarn 4.18.0
+traefik-webui> ➤ YN0000: ┌ Resolution step
+traefik-webui> ➤ YN0077: │ lightningcss-linux-x64-gnu@npm:1.33.0: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0077: │ @rolldown/binding-linux-x64-gnu@npm:1.2.6: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0077: │ @unrs/resolver-binding-linux-x64-gnu@npm:1.11.1: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0000: └ Completed
+traefik-webui> ➤ YN0000: ┌ Fetch step
+traefik-webui> ➤ YN0000: └ Completed in 0s 503ms
+traefik-webui> ➤ YN0000: ┌ Link step
+traefik-webui> ➤ YN0000: └ Completed in 2s 68ms
+traefik-webui> ➤ YN0000: · Done with warnings in 2s 780ms
+traefik-webui> B25 : paquets natifs installés : 0
+traefik-webui> B25 : chargeur de rolldown installé : buildx.Dockerfile embed.go eslint.config.mjs index.dev.html index.html node_modules package.json public readme.md src static test tsconfig.json tsconfig.node.json vite.config.ts yarn.lock
+traefik-webui> B25 : vite a RÉUSSI sans la liaison lightningcss
+traefik-webui> vite v8.2.2 building client environment for production...
+traefik-webui> transforming...
+traefik-webui> ✓ 1116 modules transformed.
+traefik-webui> rendering chunks...
+traefik-webui> computing gzip size...
+traefik-webui> static/index.html                                     0.91 kB │ gzip:   0.51 kB
+traefik-webui> static/assets/scriptVerificationWorker-C9wwA5Qa.js   15.77 kB
+traefik-webui> static/assets/index-DTNwt7ba.js                     984.25 kB │ gzip: 325.97 kB
+traefik-webui> 
+traefik-webui> ✓ built in 335ms
+traefik-webui> [plugin builtin:vite-reporter]
+traefik-webui> (!) Some chunks are larger than 500 kB after minification. Consider:
+traefik-webui> - Using dynamic import() to code-split the application
+traefik-webui> - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+traefik-webui> - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+error: Cannot build '/nix/store/mzwqcfhzanqh45xm7f8h87hbn1ls6v92-traefik-webui-3.7.16-sans-lightningcss.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/94l9px6786q64vil1q167a30ay36fgil-traefik-webui-3.7.16-sans-lightningcss
+code : 1 ; fin : 2026-11-27T23:52:52Z

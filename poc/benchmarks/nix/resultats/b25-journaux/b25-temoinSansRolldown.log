@@ -1,0 +1,36 @@
+début : 2026-11-27T23:52:43Z ; b25-construire.sh 1a8ebf3a5ba8da44… ; commit 6d75ef6a2f2f267e7187cae55c12ee536f8dd54e ; attribut temoinSansRolldown ; nix (Nix) 2.34.9 ; unité ffc026c0d91941139b1fa6207ab20bd7
+this derivation will be built:
+  /nix/store/iql7bdrj5l2j77vz3f2jbh6k0w2rwgyd-traefik-webui-3.7.16-sans-rolldown.drv
+building '/nix/store/iql7bdrj5l2j77vz3f2jbh6k0w2rwgyd-traefik-webui-3.7.16-sans-rolldown.drv'...
+traefik-webui> Running phase: unpackPhase
+traefik-webui> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+traefik-webui> source root is traefik-webui-source-3.7.16
+traefik-webui> Running phase: patchPhase
+traefik-webui> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui> Running phase: buildPhase
+traefik-webui> ➤ YN0000: · Yarn 4.18.0
+traefik-webui> ➤ YN0000: ┌ Resolution step
+traefik-webui> ➤ YN0077: │ lightningcss-linux-x64-gnu@npm:1.33.0: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0077: │ @rolldown/binding-linux-x64-gnu@npm:1.2.6: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0077: │ @unrs/resolver-binding-linux-x64-gnu@npm:1.11.1: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0000: └ Completed
+traefik-webui> ➤ YN0000: ┌ Fetch step
+traefik-webui> ➤ YN0000: └ Completed in 0s 510ms
+traefik-webui> ➤ YN0000: ┌ Link step
+traefik-webui> ➤ YN0000: └ Completed in 2s
+traefik-webui> ➤ YN0000: · Done with warnings in 2s 732ms
+traefik-webui> B25 : paquets natifs installés : 0
+traefik-webui> B25 : chargeur de rolldown installé : buildx.Dockerfile embed.go eslint.config.mjs index.dev.html index.html node_modules package.json public readme.md src static test tsconfig.json tsconfig.node.json vite.config.ts yarn.lock
+traefik-webui> B25 : vite a échoué sans la liaison rolldown, comme attendu
+traefik-webui>     }
+traefik-webui>   }
+traefik-webui> }
+traefik-webui> 
+traefik-webui> Node.js v24.22.3
+traefik-webui> Running phase: installPhase
+traefik-webui> Running phase: fixupPhase
+traefik-webui> shrinking RPATHs of ELF executables and libraries in /nix/store/0w7gxn41icfjn6rbndaaklzlil3ss7kh-traefik-webui-3.7.16-sans-rolldown
+traefik-webui> checking for references to /build/ in /nix/store/0w7gxn41icfjn6rbndaaklzlil3ss7kh-traefik-webui-3.7.16-sans-rolldown...
+traefik-webui> patching script interpreter paths in /nix/store/0w7gxn41icfjn6rbndaaklzlil3ss7kh-traefik-webui-3.7.16-sans-rolldown
+/nix/store/0w7gxn41icfjn6rbndaaklzlil3ss7kh-traefik-webui-3.7.16-sans-rolldown
+code : 0 ; fin : 2026-11-27T23:52:47Z

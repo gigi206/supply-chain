@@ -1,0 +1,83 @@
+# Extrait de b25-rustc.log (7365571 octets, sha256 ef04da00d2c50e672a0c813f5cec166d0310ff7e9eb247db605b89f2d6273b78), journal complet gardé hors dépôt dans ~/.cache/supply-chain-poc/nix-b25-journaux
+début : 2026-11-27T20:46:27Z ; b25-construire.sh 1a8ebf3a5ba8da44… ; commit b9ce28d576eb7ec0b7f7b531ec9d9b945283ebfa ; attribut rustc ; nix (Nix) 2.34.9 ; unité fd76a72dde174835bfcc9508016f2a68
+# dérivations construites : 59 ; chemins copiés depuis cache-openbao : 176
+building libbfd-plugin-api-header
+building setup-hook.sh
+building execnet-2.1.2.tar.gz
+building filelock-3.20.3.tar.gz
+building gevent-25.9.1.tar.gz
+building greenlet-3.3.0.tar.gz
+building hatch_vcs-0.5.0.tar.gz
+building importlib_metadata-9.0.0.tar.gz
+building libpfm-4.13.0.tar.gz
+building pexpect-4.9.0.tar.gz
+building ptyprocess-0.7.0.tar.gz
+building pytest-instafail-0.5.0.tar.gz
+building rust-1.97.1-x86_64-unknown-linux-gnu.tar.gz
+building rustc-1.97.1-src.tar.gz
+building source
+building source
+building source
+building source
+building source
+building source
+building source
+building source
+building 40c1ccf3432a6787be1801ced721540e34c6cd87.patch
+building a44312974bd9084aa568d2e18ce5b2a7e0e45983.patch
+building pytest9-compat-1.patch
+building pytest9-compat-2.patch
+building source
+building source
+building python3.13-greenlet-3.3.0
+building python3.13-hatch-vcs-0.5.0
+building python3.13-ptyprocess-0.7.0
+building python3.13-pytest-instafail-0.5.0
+building python3.13-pycparser-3.00
+building jemalloc-5.3.1
+building toml-0.10.2.tar.gz
+building python3.13-zope-interface-8.2
+building python3.13-toml-0.10.2
+building python3.13-zipp-3.23.1
+building python3.13-zope-event-6.1
+building python3.13-importlib-metadata-9.0.0
+building python3.13-cffi-2.0.0
+building python3.13-pexpect-4.9.0
+building python3.13-pytest-timeout-2.4.0
+building libpfm-4.13.0
+building python3.13-filelock-3.20.3
+building llvm-src-22.1.8
+building llvm-tblgen-src-22.1.8
+building rustc-bootstrap-1.97.1
+building llvm-tblgen-22.1.8
+building rustc-bootstrap-wrapper-1.97.1
+building cargo-bootstrap-1.97.1
+building python3.13-gevent-25.9.1
+building python3.13-execnet-2.1.2
+building python3.13-pytest-xdist-3.8.0
+building python3.13-psutil-7.2.2
+building python3-3.13.18-env
+building llvm-22.1.8
+building rustc-1.97.1
+building rustc-wrapper-1.97.1
+# 20 dernières lignes
+rustc> shrinking /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_driver-dbbf82f879527416.so
+rustc> shrinking /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/x86_64-unknown-linux-gnu/lib/libderive_where-cbe553201cb2747c.so
+rustc> shrinking /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/x86_64-unknown-linux-gnu/lib/libunic_langid_macros_impl-83255d06ccb6824a.so
+rustc> shrinking /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/x86_64-unknown-linux-gnu/lib/libserde_derive-f1961507e88c0081.so
+rustc> checking for references to /build/ in /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1...
+rustc> patching script interpreter paths in /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_gcc/y.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/scripts/test_bootstrap.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/scripts/test_rustc_tests.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/scripts/filter_profile.rs: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/scripts/rustup.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/.github/scripts/free-disk-space.sh: interpreter directive changed from "#!/bin/bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/y.sh: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/clean_all.sh: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/test.sh: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> stripping (with command strip and flags -S -p) in  /nix/store/shmzjc92f6kbiv8pgb3p46vzj2vwvn3x-rustc-1.97.1/bin
+building '/nix/store/lvsjkiaa73315drcza4q6nxm8q8411kq-rustc-wrapper-1.97.1.drv'...
+/nix/store/a03kdlpxw51xlkrg48a8bavwvmld8s1d-rustc-wrapper-1.97.1-man
+/nix/store/7kmykckj158xcmb0gnvvfxn64675p0sm-rustc-wrapper-1.97.1
+code : 0 ; fin : 2026-11-27T23:11:01Z
