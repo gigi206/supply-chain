@@ -1,0 +1,27 @@
+début : 2026-11-27T20:10:19Z ; b23-config.sh 21b159aba6b357a0… ; podman version 5.7.0
+     image : /nix/store/gan85dm8064p6s2ap1g7jyg4k3ycbrds-traefik.tar.gz ; identifiant e48d13608785 ; WorkingDir «  »
+## S1 : fichier /etc/traefik/traefik.yml + drapeau --entryPoints.web.address=:8003
+       /ping sur :8000 : HTTP 200 ; /ping sur :8003 : HTTP 000
+       état : running (code 0)
+       chargement : 
+       journal : 0 ERR, 2 WRN ; points d'entrée : entryPointName=web
+## S2 : drapeaux (API activée) + variable TRAEFIK_API_DASHBOARD=false
+       /api/version : HTTP 200 ; /dashboard/ : HTTP 500
+       état : running (code 0)
+       chargement : 
+       journal : 2 ERR, 3 WRN ; points d'entrée : entryPointName=traefik entryPointName=web
+         2026-11-27T20:10:23Z ERR Error appending dashboard to API router error="parsing index template: template: pattern matches no files: `index.html`"
+         2026-11-27T20:10:24Z ERR Unable to parse index template error="template: pattern matches no files: `index.html`"
+## S3 : variables seules, sans argument
+       /api/version : HTTP 200 ; /dashboard/ : HTTP 404
+       état : running (code 0)
+       chargement : 
+       journal : 0 ERR, 0 WRN ; points d'entrée : 
+## S4 : fichier /traefik.yml (répertoire de travail), sans argument
+       /ping sur :8000 : HTTP 200
+       état : running (code 0)
+       chargement : 
+       journal : 0 ERR, 2 WRN ; points d'entrée : entryPointName=web
+## S5 : nettoyage
+     conteneurs restants : 0 ; image restante : 0
+fin : 2026-11-27T20:10:26Z

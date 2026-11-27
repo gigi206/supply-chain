@@ -1,0 +1,72 @@
+début : 2026-11-27T20:10:00Z ; b23-archive.sh dc556b44002a645d… ; nix (Nix) 2.34.9
+## A1 : téléchargement et sha256
+     annoncé par GitHub : 14504255	sha256:3143af8f5e5e624477d6a5ea2dbaae656c6bd0ed700af1de671be32dab06c173
+     téléchargé : 14504255 octets ; sha256 3143af8f5e5e624477d6a5ea2dbaae656c6bd0ed700af1de671be32dab06c173 ; égal à GitHub : OUI
+## A2 : NAR du contenu dépaqueté
+     NAR sha256-gEVtpTABX8SN0ffWp9k4LXRm5mftuiDgDEDsFYSKE7U= ; nixpkgs sha256-gEVtpTABX8SN0ffWp9k4LXRm5mftuiDgDEDsFYSKE7U= ; égal : OUI
+     entrées de l'archive : 2677 ; premières : ./ ./docs/ ./docs/readme.md
+## A3 : fichier de sommes
+     lignes : 18 ; mentions de src.tar.gz : 0 ; mentions du sha256 de l'archive : 0
+     ligne linux_amd64 (témoin) : 1
+## A4 : attestations connues de GitHub pour ce sha256
+     code 1 ; réponse : {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/attestations#list-attestations","status":"404"}gh: Not Found (HTTP 404) 
+## A5 : comparaison au commit af6d927c (/home/gigi/.cache/supply-chain-poc/nix-b21/racine/nix/store/4s3ib107grz9aaf281yz5azzpr3nlkpc-source)
+     code de diff : 1
+     seulement dans le commit : 6
+       commit seul : : .gitattributes
+       commit seul : : .github
+       commit seul : : .gitignore
+       commit seul : /integration/fixtures/k8s: .gitignore
+       commit seul : /integration/resources/compose: .gitignore
+       commit seul : /webui: .gitignore
+     seulement dans l'archive : 11
+       archive seule : /webui/static: assets
+       archive seule : /webui/static: browserconfig.xml
+       archive seule : /webui/static: favicon-16x16.png
+       archive seule : /webui/static: favicon-32x32.png
+       archive seule : /webui/static: favicon.ico
+       archive seule : /webui/static: icons
+       archive seule : /webui/static: img
+       archive seule : /webui/static: index.html
+       archive seule : /webui/static: manifest.json
+       archive seule : /webui/static: mockServiceWorker.js
+       archive seule : /webui/static: robots.txt
+     contenus différents : 0
+     autres lignes de diff : 0
+     fichiers sous webui/static absents du commit : 26
+## A6 : go.mod et go.sum
+     go.mod : identique (b3713cabbac7e1fc…)
+     go.sum : identique (b3ee6631435ba948…)
+## A7 : sources de l'interface
+     webui/src : présent
+     webui/package.json : présent
+     webui/yarn.lock : présent
+     webui/vite.config.ts : présent
+     fichiers sous webui/src : archive 192 ; commit 192
+## A8 : webui/static
+     fichiers : 27 ; octets : 1483809 ; liens : 0
+     par extension (nombre, octets) :
+       js 3 1008178
+       png 16 442804
+       ico 2 25540
+       svg 1 5581
+       html 1 913
+       json 1 479
+       xml 1 246
+       md 1 42
+       txt 1 26
+     index.html : présent ; fichier d'avertissement : présent
+     cartes de sources (.map) : 0 ; commentaires sourceMappingURL : 0
+     plus gros fichiers :
+       984257 assets/index-DTNwt7ba.js
+       111619 icons/icon-512x512.png
+       74465 icons/icon-384x384.png
+       46066 img/gopher-something-went-wrong.png
+       43335 icons/icon-256x256.png
+## A9 : octets magiques sous webui/static
+     ELF 0 ; PE (MZ) 0 ; Mach-O 0 ; wasm 0
+     même lecture sur toute l'archive :
+       0061736d pkg/plugins/fixtures/withoutsocket/plugin.wasm
+## Nettoyage
+     banc restant : non
+fin : 2026-11-27T20:10:10Z
