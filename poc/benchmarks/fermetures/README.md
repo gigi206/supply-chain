@@ -2044,3 +2044,97 @@ Faisable n'est pas adopté. Rien ne tourne : aucun PipelineRun ne cite ce digest
 - **« Moins de 3 s » n'est pas établi.** La dernière écriture est à 09:11:21.271, et la lecture est notée 09:11:24, à la seconde près. L'écart est donc compris entre 2,7 et 3,8 s : il faut lire « moins de 4 s ».
 - **« La même forme que la poussée de `f2` » va trop loin.** [bundle-pipeline-sonde-2](resultats/bundle-pipeline-sonde-2.log) ne donne pour `f2` que le nombre d'écritures (7) et l'unique PUT de manifeste, sans le détail des POST, PATCH et PUT de blob. Il faut lire « le même nombre d'écritures, dont un PUT de manifeste ».
 - **L'écart attendu touche plus que les relevés.** `zot_reel` tourne aussi dans les répétitions. `pipeline.sh repetition` et `bundle-pipeline.sh repetition` ont donc le même écart attendu que leurs relevés, et un nouveau `bundle-pipeline.sh pousser` s'arrêterait sur la garde (« tag sur »), avant le vrai Zot.
+
+## PipelineRun d'essai : relevé, répétition et prédictions avant l'accord (09:45:00)
+
+**Ce qui serait créé.** Un PipelineRun, `builds/sans-hermeto-prefetch-1`, rendu comme `pr_f2` de la brique 03 (`prefetch.sh` l. 271 à 279) depuis le gabarit `sample-app` en service :
+- le bundle `tekton/pipelines/prefetch-sample-app@sha256:5820e5e7…` ;
+- `commit=6391fd437f26696847041be3226bbbf633f55a2f` et `depot=https://sc-stockage.poc.test:3000/workspace/sample-app.git`, ceux du pod d'essai 1 ;
+- le workspace `sortie` en volumeClaimTemplate de 1Gi, le compte `build`, le nœud `zone=build`, sans Kata (seule la tâche `construire` du gabarit en a) et sans label ajouté.
+
+L'empreinte de l'objet rendu (`jq -S`) est `f45e5d8d73ea03df` : c'est l'objet de l'accord. Le nom est hors du motif des lanceurs (`<gabarit>-<commit>`), et le script ne purge jamais : il s'arrête si le nom existe.
+
+**Trois écrivains définitifs dans Zot** (aucun `delete` dans `zot.json`) :
+- **`publier-fermeture`** (`poc-fermetures`) republie `builds/fermetures/essai@sha256:51a822e6…`, déjà écrit par le pod d'essai 2. Le digest prévu est le même : un PUT de manifeste, rien de neuf.
+- **Chains** (`poc-build`) écrit les tags `sha256-51a822e6….sig` (une couche) et `.att` (deux énoncés : le run et le TaskRun `-publier`). Une fermeture **signée par Chains**, construite par deux tâches absentes de la liste revue, existera donc sous `builds/fermetures/`.
+- **Le CronJob `horodatage`** (`poc-horodatage`, chaque minute, `PREFIXES=builds`) horodate ces deux énoncés : deux bundles dans `horodatage/bundles`, qui en compte 102 aujourd'hui.
+
+Dans le cluster, restent dans `builds` : le run, ses deux TaskRuns, deux pods terminés et un PVC `local-path` attaché au run (récupération `Delete`). Rien n'est nettoyé sans accord.
+
+**La question de la liste ne revient pas.** La décision `17164cdf` la faisait revenir avant le run si un service jugeait les runs de `builds` face à la liste, ou si la fermeture d'essai nourrissait une construction. Ni l'un ni l'autre n'est vrai :
+- **Mesuré par le contenu.** Les 23 digests de `taches.yml` ne sont cités que par la ConfigMap `porte/porte`, sur quinze sortes d'objets lus (ConfigMaps, politiques Kyverno et natives, gabarits, EventListener, CronJobs, Jobs, contrôleurs, Pipelines, Tasks, VerificationPolicies ; hors runs et pods).
+- **La porte ne tourne que sur une image**, en Job dans l'espace `porte`. Aucun Job n'y est présent, seul `cluster-admin` peut en créer, et aucun CronJob ni aucune minuterie des trois VM ne la lance.
+- **Les quinze sujets RBAC qui agissent sur les runs** sont Kyverno, les contrôleurs de Tekton et de Chains, `el-forgejo`, les deux rattrapages, le groupe `operateurs`, `system:masters` et des contrôleurs système. Aucun ne lit la liste.
+- **Admission.** `tekton-references` (Deny) juge la forme de la référence. `taches-plateforme` vérifie la signature par `taches.pub` (même empreinte `9e118e03…`), pas la liste.
+- **Aucune construction ne lit `essai`.** Les pipelines en service épinglent `builds/fermetures/sample-app@74c265e7`, `sample-app-deb@e47f8719` et `sample-app-sources@50dc73f7`.
+- **L'exportateur des KPI déployé** (`fc0b8e0d`, `sc-stockage`, toutes les 15 min) ne lit que `builds/sample-app`, `-deb` et `-rpm` (`PRODUITS`) et leurs familles. Sa fonction `genre()` classe une dépendance « fermeture » sans la lire.
+- **Route de la porte.** Les données déployées ont `trusted_tasks`, pas `trusted_task_rules` : `untrusted_task_refs` prend la route héritée (`trusted.rego` de conforma/policy, l. 107 à 112). La copie locale `36deb804` est identique dans quatre caches ([sonde 3](resultats/pipelinerun-essai-sonde-3.log)), mais elle n'est pas comparée à l'image en service. Si la porte jugeait un jour une image construite sur cette fermeture, la règle `_prefetch` (l. 170) la tiendrait pour non prouvée tant que `cdcd0efb` et `da8ba68a` ne sont pas listés. C'est une déduction de lecture, non exercée.
+
+L'ordre décidé (« Après le PipelineRun ») tient donc.
+
+**Ce qui est mesuré du service** ([sonde 1](resultats/pipelinerun-essai-sonde-1.log) à [sonde 7](resultats/pipelinerun-essai-sonde-7.log), en lecture seule) :
+- **Rattrapage.** `rattrapage` et `rattrapage-deb` tournent chaque minute. Ils lisent la tête de main, créent `<gabarit>-<commit>` s'il manque (gabarits `sample-app` et `sample-app-deb`, seuls permis par leur Role) et posent seuls le label `poc.test/declencheur=rattrapage`. La tête de main est `6391fd43`, et son run existe.
+- **Horodatage.** Dernier passage : 24 images, 104 enveloppes, 102 déjà horodatées, 2 refusées et 1 anomalie, toutes trois sur des dépôts d'essai de la 08.
+- **Scan.** `scan-sample-app` a tourné à 09:30 UTC ; `scan-sample-app-deb` tournera à 11:15 UTC.
+- **Chains.** Format `slsa/v2alpha4`, inspection profonde, signataire KMS. OpenBao est prêt, et le dernier run de `builds` est signé.
+- **Barrières des pods.** La VAP `tekton-controleurs-builds` n'exige que l'espace `builds`. Parmi les politiques de pods, seules `pods-isolation` (`hostPath`) et `zone-build` (jeton projeté) citent des volumes. Aucune ne refuse un volume ConfigMap. C'est prédit par lecture : aucun pod créé par le contrôleur n'a encore monté cette ConfigMap (les pods d'essai étaient nus, et f2 portait l'ancienne tâche).
+
+**Précédent f2** (23/11, même gabarit, même méthode, bundles `f2`) :
+- `Succeeded=True` et `TrustedResourcesVerified=True` sur chaque run et sur ses deux TaskRuns ; pods étiquetés `prefetch-gomod` et `publier-fermeture` ; runs de 25 s et de 17 s.
+- Sur la fermeture `74c265e7` : `.sig` à une couche, `.att` à quatre énoncés pour deux runs (le run et son TaskRun `-publier`, chaque fois), et quatre bundles d'horodatage, écrits 10 s à 70 s après chaque run.
+- La provenance du run a six dépendances : deux images d'étapes, la source (`sha1`), la pipeline et deux `pipelineTask`.
+- Audit : chaque run fait un PUT du manifeste de la fermeture par `poc-fermetures`, même déjà présente. Au premier run, `poc-build` écrit `.att`, `.sig` puis `.att` ; au second, deux `.att`.
+- **Loki date une ligne à son arrivée.** Le 23/11, l'audit de ces écritures est arrivé 41 min après ([sonde 7](resultats/pipelinerun-essai-sonde-7.log)), si bien qu'une fenêtre bornée par l'heure des écritures ne le voyait pas ([sonde 6](resultats/pipelinerun-essai-sonde-6.log)). Le relevé filtre donc sur le champ `time` de l'audit. Le passage lit sans borne de fin, depuis sa création.
+
+**Défauts des sondes**, journaux gardés :
+- [sonde 1](resultats/pipelinerun-essai-sonde-1.log) : la répartition par déclencheur a échoué dans jq, avec un code de sortie 0 ;
+- [sonde 2](resultats/pipelinerun-essai-sonde-2.log) : le gabarit est coupé à 260 colonnes ;
+- [sonde 4](resultats/pipelinerun-essai-sonde-4.log) : un `$(tt.params…)` dans un `echo` a été exécuté par le shell, sans effet (« commande introuvable »).
+
+Le relevé lit tous ces points en entier.
+
+**Ce qui change**, commité avant la répétition 3 (`9ec11c17`) : [`pipelinerun-essai.sh`](pipelinerun-essai.sh), neuf, avec les modes `releve`, `repetition` (`--dry-run=server`) et `essai` sur accord (`ACCORD`, recopié au journal). `essai` rejoue le relevé et la répétition dans le même passage, et s'arrête au premier écart. Les relevés 1 et 2 et les répétitions 1 et 2 ont tourné sur la copie de travail, avant ce commit ; leurs journaux portent la tête `3774cc18`, qui ne contient pas le script.
+
+**Garde** ([pipelinerun-essai-garde-1](resultats/pipelinerun-essai-garde-1.log), 09:42:42 UTC) : `essai` sans `ACCORD` rend le code 1, aucun run n'est créé et aucun dossier de travail ne reste.
+
+**Relevé 1** ([pipelinerun-essai-releve-1](resultats/pipelinerun-essai-releve-1.log), 09:36:23 UTC) : 55 cas, 0 écart, mais deux défauts de lecture du précédent f2, corrigés au relevé 2 :
+- l'énoncé du run, cherché par son uid, était celui du TaskRun, qui cite aussi l'uid du run (désormais `enonce_de`, sur le champ d'invocation) ;
+- la fenêtre d'audit passait par `date -d "…Z +12 min"`, qui peut lire `+12` comme un fuseau (désormais en secondes).
+
+**Relevé 2** ([pipelinerun-essai-releve-2](resultats/pipelinerun-essai-releve-2.log), 09:37:30 UTC) : 55 cas, 0 écart.
+- **Zot.** Les sept tags en service sont à leur place. La couche de `5820e5e7` est vérifiée par `taches.pub` et épingle `cdcd0efb` et `da8ba68a` ; elle fixe le dépôt `builds/fermetures/essai`. Les deux images des tâches (`outils-prefetch@68e0ae70`, `outils-horodatage@c7bebae2`) sont présentes.
+- **Code et source.** `prefetch-gomod` v3 cite la ConfigMap `fermer-49f060449a`, immuable. Le commit `6391fd43` est dans Forgejo.
+- **Cluster.** Le nom est libre, et aucun run ne cite `5820e5e7` ni le tag `sans-hermeto`.
+- **Admission et liste.** Voir plus haut, ainsi que les sujets RBAC, les lecteurs de la liste, la route de la porte, les constructions et l'exportateur.
+- **`builds/fermetures/essai`.** Le seul tag est `chains` (contrôle des droits de la brique 03). `51a822e6` est présent, sans `.sig`, sans `.att`, sans horodatage.
+- **Place.** 9 995 722 752 octets libres sur `sc-build`. La classe par défaut est `local-path`, en `Delete`.
+- **Activité.** Aucun PipelineRun depuis 09:00 UTC, aucun TaskRun en cours.
+
+**Répétition 3** ([pipelinerun-essai-repetition-3](resultats/pipelinerun-essai-repetition-3.log), 09:42:08 UTC, `9ec11c17`) : 63 cas, 0 écart. [Répétition 2](resultats/pipelinerun-essai-repetition-2.log) (copie de travail) donne de même 63 cas ; [répétition 1](resultats/pipelinerun-essai-repetition-1.log), 62, avant que l'empreinte soit figée.
+- **Rendu.** Empreinte `f45e5d8d…`, nom, aucun label, sans `taskRunSpecs` ni variable restante, `pipelineRef` et paramètres attendus, compte `build`, zone `build`, sans Kata.
+- **Dry-run serveur.** Le rendu est admis. Le témoin par tag (`prefetch-sample-app:sans-hermeto`) est refusé par `tekton-references` (« test 2 : référence obligatoire… »). Aucun run n'est créé.
+- **Hors de portée du dry-run** : la résolution des bundles, la vérification par Trusted Resources, l'admission des pods, Chains et l'horodatage. Les prédictions les couvrent.
+
+Le passage ajoute 30 cas aux 63, soit 93.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **PR1** Accord recopié. Le relevé et la répétition tournent dans le même passage : 63 cas, 0 écart, empreinte du rendu `f45e5d8d…`. La garde est libre : nom absent, ni `.sig`, ni `.att`, ni horodatage de `51a822e6` | « avant la création », garde | haute |
+| **PR2** Le run finit `Succeeded`, avec `TrustedResourcesVerified=True` sur le run et sur ses deux TaskRuns. C'est la première vérification, par Tekton dans le cluster, de `5820e5e7`, `cdcd0efb` et `da8ba68a` avec `taches.pub` | run et TaskRuns | haute : même méthode et même clé que f2, jamais exercées sur ces trois bundles |
+| **PR3** Deux TaskRuns, `-prefetch` et `-publier`, dont les pods sont étiquetés `prefetch-gomod` et `publier-fermeture`, sur `sc-build`. Le run dure moins de 2 min (f2 : 25 s ; pods d'essai : 8 s et 6 s) | run et TaskRuns | haute pour la forme, moyenne pour la durée |
+| **PR4** Résultats : `IMAGE_URL=sc-stockage.poc.test:5000/builds/fermetures/essai` et `IMAGE_DIGEST=sha256:51a822e6…`, le digest du pod d'essai 2 : même code `2c396824` par la ConfigMap, même commit, même dépôt Forgejo, donc même nom de clone et même `bom.json` | résultats | haute : seul le réseau change (proxy Go, contenu adressé par `go.sum`) |
+| **PR5** Chains : `chains.tekton.dev/signed=true` sur le run et ses deux TaskRuns. Pour `51a822e6`, `.sig` a une couche et `.att` deux. Deux enveloppes sont vérifiées par la clé de Chains (`cosign verify-attestation`) ; leurs invocations sont l'uid du run et celui du TaskRun `-publier`. Le TaskRun de prefetch, sans sujet, n'a pas d'énoncé stocké | Chains | haute : précédent f2, par run |
+| **PR6** Provenance du run : sujet `essai@51a822e6`, buildType `slsa-tekton`, builder `tekton-chains@v1`, et six dépendances : la source `sha1:6391fd43…`, la pipeline `5820e5e7`, les tâches `cdcd0efb` et `da8ba68a`, les images `outils-horodatage@c7bebae2` et `outils-prefetch@68e0ae70`. Face à f2, seuls changent les trois digests de bundles | provenance | haute |
+| **PR7** Horodatage : deux étiquettes `51a822e6…-…` dans `horodatage/bundles` en moins de 5 min (f2 : 10 à 70 s), soit deux PUT de `poc-horodatage` | horodatage, audit | haute |
+| **PR8** Audit de Zot sur `builds/fermetures/essai` depuis la création. Sujets : `poc-build` et `poc-fermetures` seuls. PUT de manifeste : `.att` deux fois et `.sig` une fois par `poc-build` ; le manifeste `sha256:51a822e6…` une fois par `poc-fermetures`. Le nombre de blobs n'est pas prédit | audit | moyenne : précédent f2. L'audit peut arriver tard dans Loki (41 min le 23/11, moins d'une minute le 27/11), et le script attend 60 s |
+| **PR9** Inchangés : les sept tags en service (les six, plus la pipeline `sans-hermeto`), `taches.yml` déployé (`95a9f5fa…`), la ConfigMap `fermer-49f060449a` (resourceVersion) et le PVC `essai-prefetch-gomod-sortie` (uid). Les tags de `essai` sont `chains` et les deux de Chains | objets inchangés | haute |
+| **PR10** Le seul PipelineRun créé dans `builds` pendant le passage est `sans-hermeto-prefetch-1`. La tête de main reste `6391fd43`, dont le run de rattrapage existe déjà | activité | moyenne : un push sur la branche main de l'un des deux dépôts lancerait un rattrapage, qui serait nommé |
+| **PR11** Bilan : 93 cas, 0 écart, code 0. Restent dans `builds` le run, ses deux TaskRuns, deux pods terminés et un PVC `local-path` attaché au run. Le dossier de travail est effacé | bilan | haute |
+
+**Réserves, écrites d'avance.**
+- **C'est définitif dans Zot** : `.sig`, `.att` et deux bundles d'horodatage. Une fermeture signée par Chains, issue de tâches absentes de la liste revue, existera sous `builds/fermetures/`. La porte ne la tiendrait pas pour prouvée (route héritée, l. 170) ; c'est déduit, non exercé.
+- **Non mesuré par le passage** : les flux réseau (Hubble, mesurés pour les pods d'essai seulement), la mémoire des pods, et l'image en service de la porte face à la copie locale de conforma/policy.
+- **Un refus Kyverno par passage** : le témoin du dry-run. L'alerte A5 demande plus de cinq refus en 5 min.
+- **Activité concurrente** : `rattrapage`, `rattrapage-deb` et `horodatage` chaque minute ; `scan-sample-app-deb` à 11:15 UTC.
+- **Pas de reprise sans nouvel accord.** Un échec du prefetch n'écrit rien dans Zot. Un échec après `publier` laisse ce que `publier` et Chains ont écrit. Dans les deux cas le run reste, et la garde refusera un nouveau passage sous ce nom.
+- **Après l'essai, `pipelinerun-essai.sh releve` aura des écarts attendus** : nom pris, tags `.sig` et `.att`, étiquettes d'horodatage.
