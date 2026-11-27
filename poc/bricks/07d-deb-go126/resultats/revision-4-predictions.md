@@ -344,3 +344,15 @@ pas `b11c99a9`. Le choix du tag tient à la lisibilité.
 | Id | Prédiction (`publier`, [journal](deb-go-4-publier.log), accord nommé) | Confiance |
 |---|---|---|
 | R3 | U0 : `s4c` = `f0ed7a71`, `07d-4` absent, `07d` = `b11c99a9`. U1 : deux poussées sous `:07d-4`, **`d4b7f14c…` deux fois** (égal au layout local). U2 : fichiers tirés par digest égaux à `packaging/`. U3 : `s4c` et `07d` inchangés. U4 : copyright tiré = `d8a1747f` | Haute |
+
+## R3 : compléments sur avis du conseiller (note de 2026-11-27T15:00:50Z)
+
+- `publier` vérifie le copyright validé (`d8a1747f`) en U0, **avant** toute écriture (U4 le revérifie sur les fichiers tirés).
+- « Seul `deb-go.sh` lit le tag `07d` » venait d'un `git grep` sur la chaîne `packaging-deb:07d`. Les lecteurs qui énumèrent ont été
+  cherchés à part : `releve-zot.sh` de la 20 n'énumère les tags que sous `builds/` (`entrees/` n'y paraît que par son nom de dépôt,
+  déjà au catalogue) ; les scripts de `entrees-scan`, `fraicheur-scan` et `plateforme.sh` de la 07a n'énumèrent que les tags de
+  `vulndb/grype`. Un tag neuf sous `entrees/sample-app/packaging-deb` ne change donc aucun relevé.
+- « Cité par la provenance de `734e2abd` » : mesuré dans `construction-go-provenance.log` (ligne 14, `inputs/result` du packaging
+  `b11c99a9` ; V3 conforme).
+- Lintian : la valeur attendue de L1 exclut désormais les lignes `N:`. Passage `-2` de `lintian` ([journal](deb-go-4-lintian-2.log)) :
+  prédiction **0 écart**, même sortie que le passage 1.
