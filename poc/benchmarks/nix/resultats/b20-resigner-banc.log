@@ -1,0 +1,33 @@
+début : 2026-11-27T16:19:28Z ; b20-resigner-banc.sh 40719ee1d56cc577…
+banc prêt : audit banc/ ; transit/keys ["chains","lien","scanner","tsa","vex"] ; nix-transit/keys ["attestation","cache"]
+copie du cache : 3302 narinfo
+=== re-signer (BANC)
+début : 2026-11-27T16:19:30Z ; b20-resigner.sh dccf863e07a8a16c… ; BANC
+## S1 : préconditions
+OK   OpenBao 2.7.2 descellé
+OK   clé attestation du serveur égale à l'archive
+OK   provenance de B19 : sha256 5f98b6cb60ac6569… égal à celui noté par la construction (b19.log)
+OK   ligne d'audit estimée à 302521 octets, sous la limite de Loki (983 040)
+## S2 : jeton fils ponctuel (racine), rôle attestation seul
+OK   jeton nix-b20-resigne reçu (26 octets, valeur jamais affichée)
+OK   banc : https://127.0.0.1:18206
+     séparation : jeton attestation sur sign/cache : HTTP 403 ; lecture de keys/attestation : HTTP 200
+## S3 : signature de la provenance (supply-chain-attestation-1)
+signer DSSE : énoncé 223819 octets (sha256 5f98b6cb60ac6569…) ; PAE sha256 7b2339af755ead00… ; préfixe vault:v1 ; signature 64 octets ; keyid supply-chain-attestation-1
+## S4 : révocation
+     révocation de soi : HTTP 204 ; signature après révocation : HTTP 403
+## S5 : vérifications
+verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 3 sujet(s)
+  sujet rmlxadavbrnq27iadlcpplak970bgxja-sample-app.tar.gz : sha256 02aac1646e67584f… présent dans l'énoncé
+  sujet sample-app : sha256 5be71d654eee2044… présent dans l'énoncé
+## S6 : audit (lecture seule)
+     jeton nix-b20-resigne : politiques nix-attestation, token_ttl 900
+     sign/attestation réussies par token-nix-b20-resigne : 1
+     PAE dans l'audit : en clair ; égal au PAE de l'énoncé : OUI
+fin : 2026-11-27T16:19:31Z
+OK   K4, K5 : jeton root et jeton du signataire absents du journal
+code 0
+=== cache réel inchangé
+     cache-openbao : 3302 narinfo ; attestations/ : 2 fichier(s)
+fin : 2026-11-27T16:19:31Z
