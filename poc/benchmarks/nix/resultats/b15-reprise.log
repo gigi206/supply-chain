@@ -1,0 +1,63 @@
+début : 2026-11-27T10:03:06Z ; b15.sh 1aee635a3442c8ec… ; REPRISE ; flake 38d9b986101c53e0…
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  521G   46G  92% /home
+## L1 : sauté (REPRISE) ; sorties valides du store
+     web /nix/store/vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0
+     app /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0
+     image 
+     chemins valides : 2809 ; taille du store : 5.0G
+## K1 : origine des chemins (P2)
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+     construits ici : 792 ; substitués : 2017 (dont 1904 à adresse de contenu)
+     substitués absents de cache-openbao : 678 ; substitués sans signature supply-chain-nix-1 (hors CA) : 0
+       /nix/store/00ff3h18jp3r7b7nlp2ii520m6df251r-perl5.42.3-HTTP-Message-7.02.drv
+       /nix/store/01yg29pr1inyslz60qm0p028xid8vvqa-source.drv
+       /nix/store/02v9a97xlml8wz2zv7yyq64dxcyqy4lz-source.drv
+       /nix/store/02vibjrm4hqch7bjgks4hcbzaj0x73di-0004-path-util.h-add-placeholder-for-DEFAULT_PATH_NORMAL.patch
+       /nix/store/03akrcvzz2vmzblpxjishvycndvdlqs2-sample-app-web-1.0.0.drv
+       /nix/store/03cy276jjblnc19p3z7g08r2zym1q52a-babel-2.17.0.tar.gz.drv
+       /nix/store/07xfig1hj5q6hwflgdr0wzx3z5npvsra-python3.13-pycodestyle-2.14.0.drv
+       /nix/store/08mkq7swdjv953xjzx4d30pq86bq148m-libssh2-1.11.1.drv
+       /nix/store/0bvvbvxbapgmqjdpz7zhh32ii40xqqzp-tcl8.6.16-src.tar.gz.drv
+       /nix/store/0krw1dn6ckk7nha4bn52qyrqshx79mdd-docbook-xml-4.2.drv
+## K2 : graines (P3)
+     noms suspects dans le store : 5
+/nix/store/9inr756l3iqkfgi5pc782mymh6bd0l70-buildcatrust-0.5.1.tar.gz.drv
+/nix/store/76l3jzsd18l6j4isj0m27f16rlfpyic3-python3.13-buildcatrust-0.5.1.drv
+/nix/store/gp7hp284p4z5wrcypb5f32245g7w0bfd-python3.13-buildcatrust-0.5.1
+/nix/store/n26jhsbl1grmldjdv0sy3yycmwai48sn-buildcatrust-0.5.1.tar.gz
+/nix/store/zg5vrpfsavl75nbl7sj3mz27496ip8v8-python3.13-buildcatrust-0.5.1-dist
+     hex0-seed : 1 chemin(s)
+     trace NONSOURCE de b15#image : 0 ligne(s)
+## K3 : miroir (P4)
+     lignes du journal vers tarballs.nixos.org : 2
+## K4 : binaire statique (P5)
+     ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped
+     PT_INTERP : 0 ; DT_NEEDED : 0 ; taille 6194928 octets
+     sha256 7f789fb8db17d461af8c4c1569b78557a4a63f4f5bf47d0a9a8ed6627f00a911
+## K5 : fermeture d'exécution de app (P6)
+     /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54
+     /nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f
+     /nix/store/wrvmw7a3xidvny7n0za9dpxhfrln8c6m-iana-etc-20251215
+     /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0
+     taille /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0 	    9015848
+## K6 : image absente du store, sauté
+## K7 : reproductibilité (P9, P10)
+     web : --rebuild identique
+     app : --rebuild identique
+## K8 : marked.umd.js (limite)
+     dans web : /nix/store/vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0/marked.umd.js ; sha256 aced561246e2cf95… ; présent dans le binaire : 1 occurrence(s) de l'en-tête
+## K9 : blobs des sources de Node (limite)
+     source nabwcfs11id2dg6jv7vdj18w1g7nqkc6-node-v24.22.3.tar.xz : 86 fichier(s) .wasm
+       node-v24.22.3/deps/undici/src/lib/llhttp/llhttp.wasm
+       node-v24.22.3/deps/undici/src/lib/llhttp/llhttp_simd.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/callback.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/finalize.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/global.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/hello.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/hostref.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/memory.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/multi.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/reflect.wasm
+     taille finale du store : 5.0G ; /dev/nvme0n1p6  573G  521G   47G  92% /home
+fin : 2026-11-27T10:03:24Z

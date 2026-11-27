@@ -1,0 +1,70 @@
+poc/benchmarks/nix/b15.sh: line 21: poc/benchmarks/nix/b15.sh: No such file or directory
+début : 2026-11-27T08:33:19Z ; b15.sh … ; flake 38d9b986101c53e0…
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  516G   52G  91% /home
+## L0 : prix dans le store neuf
+these 518 derivations will be built:
+these 147 paths will be fetched (358.6 MiB download, 921.0 MiB unpacked):
+## L1 : construction (P1)
+L1 ÉCHEC à 2026-11-27T09:58:51Z, 5125 s
+docbook> curl: (22) The requested URL returned error: 404
+docbook> curl: (22) The requested URL returned error: 404
+docbook> curl: (22) The requested URL returned error: 404
+docbook> curl: (22) The requested URL returned error: 404
+error: hash mismatch in fixed-output derivation '/nix/store/gis9w0558sfdv71jaisy7qwl3jjgyj79-source.drv':
+perl5.42.3-ExtUtils-CChecker> t/01run.t ........... 1/? test-119-1.c:1:9: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'bar'
+perl5.42.3-ExtUtils-CChecker> test-119-1.c:1:9: error: unknown type name 'bar'
+perl5.42.3-ExtUtils-CChecker> t/02assert.t ........ 1/? test-162-1.c:1:9: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'bar'
+perl5.42.3-ExtUtils-CChecker> test-162-1.c:1:9: error: unknown type name 'bar'
+openssl> test/aborttest.c:14: OpenSSL internal error: Voluntary abort
+openssl> 80F3FAF7FF7F0000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:376:Non-default library context, Algorithm (SHA2-256 : 0), Properties (<null>)
+openssl> 80F3FAF7FF7F0000:error:1C800001:Provider routines:p_test_init:reason(1):test/p_test.c:325:
+openssl> 80F3FAF7FF7F0000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:376:Non-default library context, Algorithm (SHA2-256 : 0), Properties (<null>)
+openssl> 80F3FAF7FF7F0000:error:1C800001:Provider routines:p_test_init:reason(1):test/p_test.c:325:
+openssl> 80F3FAF7FF7F0000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:376:Non-default library context, Algorithm (MD4 : 100), Properties (<null>)
+openssl> 80F3FAF7FF7F0000:error:1C800001:Provider routines:OSSL_provider_init:reason(1):test/p_test.c:325:
+openssl> 80F3FAF7FF7F0000:error:1C800001:Provider routines:OSSL_provider_init:reason(1):test/p_test.c:325:
+groff>  1057 |           fprintf(stderr, "%s: fatal error: unsafe shell character"
+openssl> 80F7E8F7FF7F0000:error:05000067:dsa routines:dsa_precheck_params:modulus too large:crypto/dsa/dsa_check.c:31:
+openssl> 80F7E8F7FF7F0000:error:05000071:dsa routines:ossl_ffc_params_full_validate:q not prime:crypto/ffc/ffc_params_validate.c:172:
+grep: write error: Broken pipe
+building '/nix/store/497z5gsd79scvks5gs4adpi8dl65qdim-sample-app-1.0.0.drv'...
+sample-app> Running phase: unpackPhase
+sample-app> unpacking source archive /nix/store/l1z52zxhk58rvgbb6ng4xm593qrydp0i-sample-app
+sample-app> source root is sample-app
+sample-app> Running phase: patchPhase
+sample-app> Running phase: updateAutotoolsGnuConfigScriptsPhase
+sample-app> Running phase: configurePhase
+sample-app> Running phase: buildPhase
+sample-app> Building subPackage .
+sample-app> Running phase: checkPhase
+sample-app> Running phase: installPhase
+sample-app> Running phase: fixupPhase
+sample-app> shrinking RPATHs of ELF executables and libraries in /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0
+sample-app> shrinking /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/bin/sample-app
+sample-app> patchelf: cannot find section '.dynamic'. The input file is most likely statically linked
+sample-app> checking for references to /build/ in /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0...
+sample-app> patchelf: cannot find section '.dynamic'. The input file is most likely statically linked
+sample-app> patching script interpreter paths in /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0
+sample-app> stripping (with command strip and flags -S -p) in  /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/bin
+building '/nix/store/mxyn4l3fgql0brpsrxvasni4p9pamlrv-sample-app-base.json.drv'...
+error: Cannot build '/nix/store/55fbcg98nzbjhcvkhlzh6vjjkq3md8dl-excludePaths.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/7071zv4rkd55fpqb1vv9y2cwv557v5jg-excludePaths
+error: Cannot build '/nix/store/ngz8jv2bnl6n2r6rzxifjcinjd1rkjpf-layers.json.drv'.
+       Reason: 2 dependencies failed.
+       Output paths:
+         /nix/store/26v42rrx4vx61v61ishspxam8fn83xnn-layers.json
+error: Cannot build '/nix/store/1jsh454z64whri7qria9dsr6cx70bd1v-sample-app-conf.json.drv'.
+       Reason: 2 dependencies failed.
+       Output paths:
+         /nix/store/a02dwny99p0s6d3y5mrgm20kznqi2wfg-sample-app-conf.json
+error: Cannot build '/nix/store/splvlbikvlfaa6pq8n044dasvf7xrf7n-stream-sample-app.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/yxw7haip6684h8lbrmadyl0q15nympss-stream-sample-app
+error: Cannot build '/nix/store/n79alizw8q38a74rxy34vcx777zm1c1x-sample-app.tar.gz.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/mk8xvvr7kiwpxcgyr3n0if47f57wrbgk-sample-app.tar.gz

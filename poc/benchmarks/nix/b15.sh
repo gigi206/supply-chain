@@ -3,24 +3,27 @@
 # Store neuf dont le SEUL substitut est notre cache cache-openbao (construit depuis hex0 en B7, re-signé en B13) et la seule
 # clé de confiance supply-chain-nix-1 ; tout ce qui n'y est pas est construit ici. Prédictions : resultats/b15-predictions.md.
 # Lancement (construction longue, survit à la session) :
-#   systemd-run --user --unit nix-b15 --collect -p WorkingDirectory=$PWD bash -c 'poc/benchmarks/nix/b15.sh > poc/benchmarks/nix/resultats/b15.log 2>&1'
+#   systemd-run --user --unit nix-b15 --collect --same-dir -E PATH="$PATH" -E HOME="$HOME" bash -c 'poc/benchmarks/nix/b15.sh > poc/benchmarks/nix/resultats/b15.log 2>&1'
+# REPRISE=1 : store déjà rempli (passage précédent) ; ni refus du store existant ni L1 ; contrôles sur les sorties valides seulement.
 set -uo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")" || exit 1
+MOI=$(sha256sum < "${BASH_SOURCE[0]##*/}" | cut -c1-16)   # après le cd : chemin relatif au dossier du script
 W=$HOME/.cache/supply-chain-poc/nix-b15
 R=$W/racine
 S="local?root=$R"
 CACHE=$HOME/.cache/supply-chain-poc/nix-cache/cache-openbao
 PUB=$(cat cache/cle-publique-openbao.txt)
-[ ! -e "$R" ] || { echo "REFUS : $R existe déjà (store neuf exigé)"; exit 1; }
+[ -n "${REPRISE:-}" ] || [ ! -e "$R" ] || { echo "REFUS : $R existe déjà (store neuf exigé)"; exit 1; }
 mkdir -p "$W/build" "$W/xdg"
 export XDG_CACHE_HOME=$W/xdg
 OPTS=(--store "$S" --option substituters "file://$CACHE" --option trusted-public-keys "$PUB" --option require-sigs true
       --option sandbox true --option sandbox-fallback false --option build-dir "$W/build" --option hashed-mirrors ""
       --keep-going)
-echo "début : $(date -u +%FT%TZ) ; b15.sh $(sha256sum < "$0" | cut -c1-16)… ; flake $(sha256sum < b15/flake.nix | cut -c1-16)…"
+echo "début : $(date -u +%FT%TZ) ; b15.sh $MOI…${REPRISE:+ ; REPRISE} ; flake $(sha256sum < b15/flake.nix | cut -c1-16)…"
 nix --version; df -h "$HOME" | tail -1
 
+if [ -z "${REPRISE:-}" ]; then
 echo "## L0 : prix dans le store neuf"
 nix build "${OPTS[@]}" --dry-run ./b15#image 2>&1 | grep -E 'will be (built|fetched)' || true
 
@@ -34,6 +37,10 @@ else
   tail -40 "$W/build.log"; exit 1
 fi
 mapfile -t OUT < "$W/sorties.txt"; WEB=${OUT[0]}; APP=${OUT[1]}; IMG=${OUT[2]}
+else
+  echo "## L1 : sauté (REPRISE) ; sorties valides du store"
+  WEB=$(nix path-info --store "$S" ./b15#web 2>/dev/null); APP=$(nix path-info --store "$S" ./b15#app 2>/dev/null); IMG=$(nix path-info --store "$S" ./b15#image 2>/dev/null)
+fi
 printf '     web %s\n     app %s\n     image %s\n' "$WEB" "$APP" "$IMG"
 echo "     chemins valides : $(nix path-info --store "$S" --all | wc -l) ; taille du store : $(du -sh "$R" | cut -f1)"
 
@@ -74,6 +81,7 @@ echo "## K5 : fermeture d'exécution de app (P6)"
 nix path-info --store "$S" -r "$APP" | sed 's/^/     /'
 nix path-info --store "$S" -rS "$APP" | sed 's/^/     taille /' | tail -1
 
+if [ -z "$IMG" ]; then echo "## K6 : image absente du store, sauté"; else
 echo "## K6 : contenu de l'image (P7, P8)"
 I=$W/image; rm -rf "$I"; mkdir -p "$I"
 tar -xzf "$R$IMG" -C "$I"
@@ -87,9 +95,10 @@ echo "     hors /nix/store : $(grep -v -c '^nix/store' "$W/image-fichiers.txt" |
 echo "     shell (bin/sh, bash) : $(grep -c -E '(^|/)(sh|bash)$' "$W/image-fichiers.txt" || true) ; libc (libc.so, ld-linux) : $(grep -c -E 'libc\.so|ld-linux' "$W/image-fichiers.txt" || true) ; etc/passwd : $(grep -c -E '(^|/)etc/passwd$' "$W/image-fichiers.txt" || true) ; certificats : $(grep -c -E 'ca-bundle|ca-certificates' "$W/image-fichiers.txt" || true)"
 echo "     utilisateur déclaré : $(jq -r '.config.User // "aucun (root)"' "$I/$C")"
 echo "     sha256 de l'archive : $(sha256sum < "$R$IMG" | cut -c1-64)"
+fi
 
 echo "## K7 : reproductibilité (P9, P10)"
-for a in web app image; do
+for a in web app ${IMG:+image}; do
   if nix build "${OPTS[@]}" --no-link --rebuild ./b15#$a > /dev/null 2> "$W/rebuild-$a.err"; then echo "     $a : --rebuild identique"
   else echo "     $a : --rebuild ÉCHEC ou DIFFÉRENT : $(grep -m1 -E 'differ|error' "$W/rebuild-$a.err" | cut -c1-200)"; fi
 done
