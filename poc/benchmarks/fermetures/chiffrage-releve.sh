@@ -15,6 +15,24 @@ M=claude/focused-fermi-ul5y20
 cd "$D" || exit 1
 echo "## début : $(date -u +%FT%TZ) ; principale $(git rev-parse --short "$M") ; branche $(git rev-parse --short HEAD)"
 
+if [ "${1:-}" = go-et-mode ]; then  # version 4, après relecture du conseiller
+  G=$P/core/package_managers/gomod/main.py
+  echo "## E1. gomod (mode par défaut) : module absent de go.sum (sha256 $(sha256sum < "$G" | cut -c1-16))"
+  for r in 118,172 312,350; do
+    echo "  -- gomod/main.py, lignes ${r%,*} à ${r#*,}"
+    sed -n "${r}p" "$G" | awk -v d="${r%,*}" '{printf "     %d: %s\n", d + NR - 1, $0}' | grep -v -i 'vendor' | cut -c1-180
+  done
+  echo "## E2. mode permissif"
+  echo "  -- interface/logging.py, lignes 78 à 100"
+  sed -n '78,100p' "$P/interface/logging.py" | awk '{printf "     %d: %s\n", 77 + NR, $0}' | cut -c1-180
+  echo "  -- interface/cli.py, lignes 185 à 205"
+  sed -n '185,205p' "$P/interface/cli.py" | awk '{printf "     %d: %s\n", 184 + NR, $0}' | cut -c1-180
+  echo "  -- docs/design/permissive-mode.md : lignes qui nomment une empreinte"
+  grep -n -i -E 'checksum|hash|integrity|missing' "$R/src/docs/design/permissive-mode.md" | cut -c1-200 | head -20 | sed 's/^/     /'
+  echo "## fin : $(date -u +%FT%TZ)"
+  exit 0
+fi
+
 if [ "${1:-}" = fichiers ]; then  # version 3 : fichiers des traces de 2b, lignes Hermeto de l'image de prefetch
   for m in 'pnpm-lock' 'require-hashes' 'h1:'; do
     echo "## $m"

@@ -2996,7 +2996,7 @@ Pour Go, seul le mode par défaut est relevé. Les numéros de ligne renvoient a
 
 | Type | a | b | c | d | Face à la prédiction |
 |---|---|---|---|---|---|
-| `gomod` | oui : `go mod download -json` (`gomod/main.py`, l. 803) | N : `GOSUMDB=sum.golang.org` (l. 754), le contrôle est celui de go | N : go est lancé. `_prepare_run_params` pose `GOSUMDB=sum.golang.org` et `GOTOOLCHAIN=auto` (l. 749 à 756, journal 4), et `go mod download -json` reçoit un `run_params` (l. 803). Ce que go fait de ces variables, chaîne d'outils comprise, n'est pas lu | **oui** : la référence en service (P) | tenue |
+| `gomod` | oui : `go mod download -json` (`gomod/main.py`, l. 803) | N : `GOSUMDB=sum.golang.org` (l. 754), le contrôle des empreintes présentes est celui de go. Un module absent de `go.sum` est relevé par Hermeto : avertissement et marque au SBOM (l. 326 à 333 et 161 à 172, journal chiffrage-releve-4) | N : go est lancé. `_prepare_run_params` pose `GOSUMDB=sum.golang.org` et `GOTOOLCHAIN=auto` (l. 749 à 756, journal 4), et `go mod download -json` reçoit un `run_params` (l. 803). Ce que go fait de ces variables, chaîne d'outils comprise, n'est pas lu | **oui** : la référence en service (P) | tenue |
 | `npm` | oui | **en partie** : contrôle après téléchargement si `integrity` est là, sinon avertissement (`npm/resolver.py`, l. 151 à 158). Une dépendance https sans `integrity` est refusée (l. 118 à 127) | **oui** pour les fichiers du backend : aucun appel direct d'outil (journal 3). Les dépendances git passent par `clone_as_tarball` (`js_utils.py`, l. 158, journal 4), non lu : N pour elles | **oui** : la référence | b démentie (prédit oui) |
 | `pnpm` | oui | **en partie** : idem (`pnpm/main.py`, l. 115 à 121) | **oui** : aucun outil lancé. Le `.npmrc` du projet est recopié dans le gabarit de construction (l. 142 à 155) | — | b démentie |
 | `yarn` 1 | oui : `--frozen-lockfile` (`yarn_classic/main.py`, l. 138 et 159) | N : Hermeto ne fait que reporter l'`integrity` au SBOM (`resolver.py`, l. 125 et 126) ; le contrôle est celui de yarn | **oui d'après les réglages** : `YARN_IGNORE_SCRIPTS`, `YARN_IGNORE_PATH` (l. 176 et 177), `--no-default-rc` (l. 134). Le reste du comportement de yarn : N | — | b démentie (prédit oui) ; c meilleure que prédite |
@@ -3128,7 +3128,7 @@ La principale était en `b6f89e6d`, et l'archive de Hermeto contrôlée.
 | 2 | **Tenue** | Sur la principale, les pièces existent : K1, le proxy Go imposé, la politique de sortie et la porte. Les traces des motifs de K2 à K6 sont toutes sans rapport (journal 3) : `pnpm-lock` vient d'une liste de fichiers de la 07a, `require-hashes` de l'installation de Hermeto lui-même, `h1:` de la 07c, du banc Traefik et d'un journal Kyverno |
 | 3 | **Tenue** | `verrous/` lit les 7 formats : pnpm, bundler, requirements, yarn 1, yarn 2+, cargo, `go.sum`. Ce code est celui gelé pour le banc (« code gelé `2c396824` », plus haut), et il est mesuré face aux SBOM de Hermeto, pas comme un refus |
 | 4 | **Tenue** | Hermeto est installé dans l'image de prefetch de la 03 (`Dockerfile.prefetch`, l. 5 à 7 et 23 à 25). Il vient du tag vérifié, avec des roues contrôlées par les empreintes de son `requirements.txt`. Sur le poste, c'est par `mise.toml` (l. 47 à 61, tag 0.64.0, commit `1f37e32d`). `Dockerfile.prefetch` n'a qu'un commit, sa création le 03/11 : aucune montée de version dans l'historique de la principale |
-| 5 | **Tenue** | 8 étapes : deux pods d'essai, signature locale, bundles, pipeline signée, bundle de la pipeline, PipelineRun, liste revue. Toutes ont des journaux (88 en tout, journal 2) |
+| 5 | **Tenue** | 7 étapes jouées : deux pods d'essai, signature locale, bundles, pipeline signée, bundle de la pipeline, PipelineRun. S'y ajoute la liste revue, répétée puis retirée, jamais posée. Toutes ont des journaux (88 en tout, journal 2) *(« 8 étapes » corrigé par l'erratum)* |
 
 **Erratum de la grille.** K5 oubliait Go, dont le b est N comme celui de yarn et de cargo. Il est étendu à `gomod` : comparer les empreintes h1 des zips de la sortie à `go.sum`.
 
@@ -3139,16 +3139,26 @@ La principale était en `b6f89e6d`, et l'archive de Hermeto contrôlée.
 | K1 | **existe** : 58 lignes de Python dans la tâche de la 06 (P) | — | — | service |
 | K2 | absent | lire un champ du SBOM de Hermeto, et refuser tout composant marqué `missing_hash:in_file`. Il couvre gomod, npm, pip et uv (et rpm). Sur le corpus, il aurait refusé 2 SBOM gomod, 1 npm, 1 pip et 2 uv. **Aucun format de verrou à suivre** | aucun : c'est la lecture d'une propriété | service et 10 types |
 | K3 | absent | un lecteur par format, refusant une entrée sans empreinte : `pnpm-lock.yaml` et `Gemfile.lock`, **2 formats** | `pnpm` 59 lignes, `bundler` 56, avec `commun.py` (183) et `yaml_strict.py` (281) (M) | 10 types |
-| K4 | absent | `--hash` sur chaque ligne de `requirements.txt` : **1 format** | `requirements` 20 lignes, `pip` 12 (M) | 10 types |
-| K5 | absent | comparer les empreintes de la sortie au verrou : yarn 1, yarn 2+, cargo, `go.sum`, **4 formats**. Pour yarn 2+, Hermeto garde des zips convertis, que le banc n'a pas su comparer (bilan du 25/11) | `yarn1` 51 lignes, `yarn2` 109, `cargo` 22, `_gosum` 11 ; h1 de Go dans `fermer.py` (`h1_zip` 10, `h1_mod` 2, `verifier` 11) (M) | 10 types ; `gomod` : service |
+| K4 | absent | *(retiré par l'erratum : K2 couvre déjà pip)* `--hash` sur chaque ligne de `requirements.txt` : 1 format | `requirements` 20 lignes, `pip` 12 (M) | 10 types |
+| K5 | absent | *(rangé avec les N par l'erratum : une lecture de l'outil les lèverait aussi)* comparer les empreintes de la sortie au verrou : yarn 1, yarn 2+, cargo, `go.sum`, 4 formats. Pour yarn 2+, Hermeto garde des zips convertis, que le banc n'a pas su comparer (bilan du 25/11) | `yarn1` 51 lignes, `yarn2` 109, `cargo` 22, `_gosum` 11 ; h1 de Go dans `fermer.py` (`h1_zip` 10, `h1_mod` 2, `verifier` 11) (M) | 10 types ; `gomod` : service |
 | K6 | absent | monter en 0.65.1 (un cycle d'entretien), ou refuser `workspaces focus` dans la demande | — | 10 types |
 | R1 | — | Maven : les `.pom` ne sont pas dans le verrou. Aucun contrôle autour : il faudrait un changement amont, ou une réserve acceptée | — | 10 types |
 | R2 | — | Go : ce que go fait de `GOTOOLCHAIN=auto`. Il faudrait lire go, ou accepter une réserve | — | service |
 | R3 | — | cargo, et pip pour le Rust : le comportement de `cargo vendor`. Il faudrait lire cargo, ou accepter une réserve | — | 10 types |
 
-**En résumé, par périmètre** :
-- **Types du service (`gomod`, `npm`)** : K1 existe. Il manque K2, qui ne demande aucun format à suivre, et le volet Go de K5 (`go.sum`, un format). R2 reste une réserve à trancher.
-- **Les 10 types** : il manque K2 à K6, soit **7 formats de verrou à suivre** (2 + 1 + 4), plus une montée de version. R1 à R3 restent sans contrôle autour.
+**En résumé, par périmètre** (version corrigée par l'erratum ci-dessous ; la première est au commit `1ce68db1`) :
+- **Types du service (`gomod`, `npm`)** :
+  - K1 existe pour npm ;
+  - K2 ajoute gomod, pour un module absent de `go.sum` ;
+  - pour fermer ces manques lus, **aucun format de verrou à suivre**.
+- **Les 10 types**, manques lus : K2 (aucun format) et K3 (**2 formats** : `pnpm-lock.yaml`, `Gemfile.lock`). Il reste aussi la montée de version : c'est la seule voie relevée pour les trois avis de la 0.65.1, et aucun analogue mesuré n'existe.
+- **Les N** (go pour les empreintes présentes, yarn 1, yarn 2+, cargo) : trois voies, à trancher par le propriétaire :
+  - lire l'outil ;
+  - accepter une réserve ;
+  - contrôler la sortie (K5, 4 formats).
+
+  La même règle vaudra pour les N de Nix.
+- **Sans contrôle autour** : R1 (les `.pom` de Maven), R2 (`GOTOOLCHAIN=auto`) et R3 (`cargo vendor`).
 
 **Déjà sur la principale autour de Hermeto** (P, journaux 1 et 3) :
 - le proxy Go imposé, `https://proxy.golang.org` (tâche de la 08, l. 52 et 53) ;
@@ -3167,7 +3177,7 @@ La principale était en `b6f89e6d`, et l'archive de Hermeto contrôlée.
   - `verifier-outils.sh` ;
   - les deux tâches et leurs versions signées ;
   - la liste revue de la porte (`porte/taches.yml`).
-- **Analogue joué par cette branche**, pour remplacer une tâche (M) : 8 étapes, 7 scripts (2 336 lignes), 88 journaux. Entre prédictions et résultats, les sections du README sont datées :
+- **Analogue joué par cette branche**, pour remplacer une tâche (M) : 7 étapes jouées, plus la liste revue répétée puis retirée ; 7 scripts (2 336 lignes) ; 88 journaux. Entre prédictions et résultats, les sections du README sont datées :
   - pods d'essai : 21:07:22 → 21:13 et 21:51:14 → 21:56 (26/11) ;
   - signature : 22:23:49 → 22:30 ;
   - bundles : 22:56:43 → 23:05 ;
@@ -3184,3 +3194,16 @@ La principale était en `b6f89e6d`, et l'archive de Hermeto contrôlée.
 - le jugement par Grype des formes exactes, N.
 
 **Ce que ce chiffrage ne dit pas** : aucune heure n'est estimée. Nix et les outils natifs n'ont pas encore cette grille. Faisable n'est pas adopté.
+
+**Erratum du chiffrage (15:48:19)**, sur relecture du conseiller ; lectures ajoutées dans [chiffrage-releve-4](resultats/chiffrage-releve-4.log) (15:47:27 UTC, mode `go-et-mode`) :
+- **« 7 formats à suivre »** additionnait trois choses différentes : des manques lus, un doublon et des N.
+  - K4 fait doublon : `pip` écrit la même propriété, et K2 le couvre (journal 1).
+  - K5 ferme des N, que la lecture de l'outil lèverait aussi. Il est rangé avec R2 et R3, comme une voie parmi trois.
+  - Il reste, pour les manques lus : aucun format sur le service, 2 sur les 10 types.
+- **K2 et Go** : la couverture de Go reposait sur des lignes vues en orientation. Elle est maintenant journalisée. Un module absent de `go.sum` reçoit `missing_hash_in_file` (l. 326 à 331), un avertissement (l. 333), et la propriété au SBOM (l. 161 à 172).
+- **K6** ne nommait qu'un avis sur trois. La 0.65.1 corrige aussi bundler et pnpm. Refuser `focus` ne ferme que yarn : sur les 10 types, la montée de version est la seule voie relevée.
+- **Mode `STRICT`** : il ne rend fatale aucune des absences d'empreinte relevées.
+  - Elles passent par `log.warning` : npm, `resolver.py` l. 158 ; pnpm, `main.py` l. 121 ; uv, `main.py` l. 162 ; bundler, `main.py` l. 159 ; Go, l. 333.
+  - Elles ne passent pas par l'enveloppe du mode (`interface/logging.py`, l. 78 à 91). L'option `--mode` traite les « violations des exigences d'entrée » (`cli.py`, l. 196 à 200).
+  - `docs/design/permissive-mode.md` ne nomme ni empreinte, ni checksum, ni integrity (0 ligne).
+- **Cycle** : 7 étapes jouées, pas 8 ; la liste revue a été répétée puis retirée.

@@ -1,0 +1,150 @@
+2026-11-27T15:47:27Z
+## début : 2026-11-27T15:47:27Z ; principale b6f89e6d ; branche 1ce68db1
+## E1. gomod (mode par défaut) : module absent de go.sum (sha256 df603c06347b7c3f)
+  -- gomod/main.py, lignes 118 à 172
+     118:     name: the resolved name for this module
+     119:     original_name: module's name as written in go.mod, before any replacement
+     120:     real_path: real path to locate the package on the Internet, which might differ from its name
+     121:     version: the resolved version for this module
+     122:     main: if this is the main module in the repository subpath that is being processed
+     123:     missing_hash_in_file: path (relative to repository root) to the go.sum file which should have
+     124:         had a checksum for this module but didn't
+     125:     proxy: the list of custom proxy URLs used to fetch this module, or None if the module was
+     126:         fetched directly from VCS or only via the canonical Go proxy (proxy.golang.org).
+     127:     repo_id: optional RepoID to carry data necessary to construct vcs_url
+     128:     local_replace: a flag to mark Modules which were obtained via a replace with a local path.
+     129:     """
+     130: 
+     131:     name: str
+     132:     original_name: str
+     133:     real_path: str
+     134:     version: str
+     135:     main: bool = False
+     136:     missing_hash_in_file: Path | None = None
+     137:     proxy: list[str] | None = None
+     138:     repo_id: RepoID | None = None
+     139:     local_replace: bool = False
+     140: 
+     141:     @property
+     142:     def purl(self) -> str:
+     143:         """Get the purl for this module."""
+     144:         purl = PackageURL(
+     145:             type="golang",
+     146:             name=self.real_path,
+     147:             version=self.version,
+     148:             qualifiers={"type": "module"} | _vcs_url_if_needed(self),
+     149:         )
+     150:         return purl.to_string()
+     151: 
+     152:     def get_external_refs(self) -> list[ExternalReference] | None:
+     153:         """Get external references for a module."""
+     154:         ref_rest = dict(type=PROXY_REF_TYPE, comment=PROXY_COMMENT)
+     155:         if self.proxy:
+     156:             return [ExternalReference(url=p, **ref_rest) for p in self.proxy]
+     157:         return None
+     158: 
+     159:     def to_component(self) -> Component:
+     160:         """Create a SBOM component for this module."""
+     161:         if self.missing_hash_in_file:
+     162:             missing_hash_in_file = frozenset([str(self.missing_hash_in_file)])
+     163:         else:
+     164:             missing_hash_in_file = frozenset()
+     165: 
+     166:         refs = self.get_external_refs()
+     167: 
+     168:         return Component(
+     169:             name=self.name,
+     170:             version=self.version,
+     171:             purl=self.purl,
+     172:             properties=PropertySet(missing_hash_in_file=missing_hash_in_file).to_properties(),
+  -- gomod/main.py, lignes 312 à 350
+     312:     go_work: GoWork | None,
+     313: ) -> list[Module]:
+     314:     def _create_module(module: ParsedModule) -> Module:
+     315:         mod_id = _get_module_id(module)
+     316:         name, version_or_path = mod_id
+     317:         original_name = module.path
+     318:         missing_hash_in_file = None
+     319: 
+     320:         repo_id, proxy, local_replace = None, None, False
+     321:         if not version_or_path.startswith("."):
+     322:             version = version_or_path
+     323:             real_path = name
+     324:             proxy = _get_proxy_for_module(module)
+     325: 
+     326:             if mod_id not in modules_in_go_sum:
+     327:                 if go_work:
+     328:                     go_work_subpath = go_work.rooted_path.subpath_from_root
+     329:                     missing_hash_in_file = go_work_subpath.parent / "go.work.sum"
+     330:                 else:
+     331:                     missing_hash_in_file = main_module_dir.subpath_from_root / "go.sum"
+     332: 
+     333:                 log.warning("checksum not found in %s: %s@%s", missing_hash_in_file, name, version)
+     334:         else:
+     335:             # module/name v1.0.0 => ./local/path
+     336:             resolved_replacement_path = main_module_dir.join_within_root(version_or_path)
+     337:             version = version_resolver.get_golang_version(module.path, resolved_replacement_path)
+     338:             real_path = _resolve_path_for_local_replacement(module)
+     339:             local_replace = True
+     340:             repo_id = get_repo_id(main_module_dir.path)
+     341: 
+     342:         return Module(
+     343:             name=name,
+     344:             version=version,
+     345:             original_name=original_name,
+     346:             real_path=real_path,
+     347:             missing_hash_in_file=missing_hash_in_file,
+     348:             proxy=proxy,
+     349:             local_replace=local_replace,
+     350:             repo_id=repo_id,
+## E2. mode permissif
+  -- interface/logging.py, lignes 78 à 100
+     78:         """
+     79:         Log an error or a warning based on the CLI enforcing mode setting.
+     80: 
+     81:         We don't want all errors converted to warnings, most of them will always
+     82:         be fatal, so this warning/error wrapper is just an addition to the standard set of logger
+     83:         methods for cases where context is the decisive factor.
+     84:         """
+     85:         # NOTE: We should probably drop the enforcing_mode argument in favour of e.g. a Singleton
+     86:         # settings instance.
+     87:         msg = f"[mode:{str(enforcing_mode).upper()}] {msg}"
+     88:         if enforcing_mode == Mode.PERMISSIVE:
+     89:             self.warning(msg, *args, **kwargs)
+     90:         else:
+     91:             self.error(msg, *args, **kwargs)
+     92: 
+     93: 
+     94: def setup_logging(
+     95:     level: LogLevel,
+     96:     color: bool | None = None,
+     97:     additional_modules: Iterable[str] = (),
+     98: ) -> None:
+     99:     """Set up logging. By default, enables only the application root logger."""
+     100:     handler = logging.StreamHandler()
+  -- interface/cli.py, lignes 185 à 205
+     185:     log_level: LogLevel = typer.Option(
+     186:         LogLevel.INFO.value,
+     187:         "--log-level",
+     188:         case_sensitive=False,
+     189:         help="Set log level.",
+     190:     ),
+     191:     color: bool | None = typer.Option(
+     192:         None,
+     193:         "--color/--no-color",
+     194:         help="Force colored log output on or off (default: auto - terminal is a TTY).",
+     195:     ),
+     196:     mode: Mode = typer.Option(  # noqa: ARG001
+     197:         Mode.STRICT,
+     198:         "--mode",
+     199:         help="Treat input requirements violations as errors or warnings (may affect SBOM accuracy).",
+     200:     ),
+     201: ) -> None:
+     202:     setup_logging(log_level, color=color)
+     203:     if config_file:
+     204:         config = set_config(config_file)
+     205:     else:
+  -- docs/design/permissive-mode.md : lignes qui nomment une empreinte
+## fin : 2026-11-27T15:47:27Z
+CODE DE SORTIE 0
+2026-11-27T15:47:27Z
