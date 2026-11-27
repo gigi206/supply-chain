@@ -1,0 +1,140 @@
+# paquets-amont-essai-local.sh, 2026-11-27T11:43:03Z, 3e94e99e, paquets.py beb692d4d552a6cd, table 8006996f6ff7be0e, python 3.13.12
+OK   sha256 de sample-app_1.0.0-3_amd64.deb
+OK   sha256 de sample-app_1.0.0-2_amd64.deb
+OK   sha256 de go1.26.11.linux-amd64.tar.gz
+archive : 16715 membre(s), tous sous go/
+archives et tables synthétiques écrites
+## cas
+KO   nominal : code 1 (attendu 0), motif « ^pkg:generic/go@1\.26\.11\?checksum=sha256:[0-9a-f]{64} : BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro$ »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+KO   sans-revue : code 1 (attendu 0), motif « ^entrées non appliquées : 5  »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+OK   version : code 1 ; REFUS : go/VERSION de l'archive : 'go1.26.10', go1.26.11 dans le binaire
+KO   licence-modifiee : code 1 (attendu 0), motif « ^entrées non appliquées : 1 \(go/LICENSE\) »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+KO   notice-modifiee : code 1 (attendu 0), motif « ^entrées non appliquées : 1 \(go/src/runtime/memmove_amd64\.s\) »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+KO   lien-absent : code 1 (attendu 0), motif « ^pkg:generic/go@1\.26\.11\?checksum=sha256:[0-9a-f]{64} : BSD-3-Clause AND BSD-1-Clause AND SunPro$ »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+OK   lien-symbolique : code 1 ; REFUS : go/LICENSE : pas un fichier ordinaire (type b'2')
+OK   membre-absent : code 1 ; REFUS : go/PATENTS : 0 entrée(s) dans l'archive, 1 attendue
+OK   hors-racine : code 1 ; REFUS : membre hors de la racine go/ : 'autre/x'
+OK   doublon : code 1 ; REFUS : go/LICENSE : 2 entrée(s) dans l'archive, 1 attendue
+OK   deb-pour-archive : code 1 ; REFUS : archive de Go illisible (tar.gz attendu) : not a gzip file
+OK   ancien-deb : code 1 ; REFUS : go/VERSION de l'archive : 'go1.26.11', go1.24.4 dans le binaire
+OK   autre-archive : code 1 ; REFUS : table pour l'archive go1.26.11 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec, pas pour go1.26.11 380d75cb86a6a20f8772fa74360107157d91ad8328323e
+OK   entree-illisible : code 1 ; REFUS : entrée de table illisible : 'go/LICENSE', forme 'autre'
+KO   bloc-debut-absent : code 1 (attendu 1), motif « ^REFUS : repère de début « fiat-crypto code comes under the following license\. » : 0 ligne »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+KO   bloc-debut-double : code 1 (attendu 1), motif « ^REFUS : repère de début « fiat-crypto code comes under the following license\. » : 2 ligne »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+KO   bloc-fin-absente : code 1 (attendu 1), motif « ^REFUS : repère de fin « is preserved\. » absent »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+KO   bloc-modifie : code 1 (attendu 0), motif « ^entrées non appliquées : 1 \(go/src/math/log\.go\) »
+       File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/13a-licences/resultats/../paquets.py", line 696, in amont
+         texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+                                                                                                   ^^^^
+     UnboundLocalError: cannot access local variable 'bloc' where it is not associated with a value
+## lignes du cas nominal (lien, application, constat)
+  OK   go1.26.11 du binaire = go/VERSION de l'archive
+  OK   table liée à cette archive (go1.26.11, sha256 380d75cb86a6a20f8772fa74360107157d91ad8328323eb657cd805d92ae0cfc)
+  OK   témoin runtime/asm_amd64.s : présent du binaire
+  OK   témoin runtime/asm_arm.s : absent du binaire
+  ## go/LICENSE (fichier) : 27 ligne(s), sha256 911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad
+    BSD-3-Clause : 218 mots contre 221, ratio 0.961, 6 écart(s)
+      replace : 2009 the go authors | c year owner
+      insert :  | 1
+      insert :  | 2
+      insert :  | 3
+      replace : google llc | the copyright holder
+      replace : owner | holder
+  appliquée : BSD-3-Clause ; revue : banc (pas une revue du propriétaire)
+  ## go/PATENTS (fichier) : 22 ligne(s), sha256 96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc
+  appliquée : hors de l expression ; revue : banc (pas une revue du propriétaire)
+  ## go/src/runtime/memmove_amd64.s (en-tête) : 24 ligne(s), sha256 5df7642a09cac101c8c1b2645b9b3f7d3b654064fceb2b71fcf7f0b3951cb25d
+    MIT : 219 mots contre 170, ratio 0.848, 3 écart(s)
+      replace : derived from inferno s libkern memmove 386 s adapted for amd64 https b | mit license
+      replace : 1994 1999 lucent technologies inc all rights reserved revisions | c year
+      replace : 2000 2007 vita nuova holdings limited www vitanuova com all rights res | holders
+  lien : « runtime/memmove_amd64.s » présent dans le binaire
+  appliquée : MIT ; revue : banc (pas une revue du propriétaire)
+## licences.py sur les SBOM du banc
+KO   licences.py nominal : code 1 (attendu 0) ; Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json, sys; d = json.load(open(sys.argv[1])); print("erreurs %d, NOASSERTION %d, invalides %d" % (d["violations"]["error"], d["noassertion"], d["invalid"]))
+                          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) (attendu « erreurs 0, NOASSERTION 0, invalides 0 »)
+KO   licences.py sans-revue : code 1 (attendu 1) ; Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json, sys; d = json.load(open(sys.argv[1])); print("erreurs %d, NOASSERTION %d, invalides %d" % (d["violations"]["error"], d["noassertion"], d["invalid"]))
+                          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) (attendu « NOASSERTION 1 »)
+KO   licences.py lien-absent : code 1 (attendu 0) ; Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json, sys; d = json.load(open(sys.argv[1])); print("erreurs %d, NOASSERTION %d, invalides %d" % (d["violations"]["error"], d["noassertion"], d["invalid"]))
+                          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0) (attendu « erreurs 0, NOASSERTION 0, invalides 0 »)
+## bilan : 21 cas, 12 écart(s)

@@ -734,3 +734,9 @@ fiat-crypto et SunPro, liées au binaire ? ». Elle rouvre « Je valide les troi
 | Id | Prédiction | Confiance |
 |---|---|---|
 | A7 | Banc : 21 cas, 0 écart. Nominal : `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`. Sans revue : 5 entrées non appliquées. Lien absent : `BSD-3-Clause AND BSD-1-Clause AND SunPro`. Cas de bloc : début absent, début répété (2 lignes), fin absente : refusés ; bloc modifié : 1 entrée non appliquée. licences.py : nominal et lien absent à 0 erreur (les deux identifiants sont dans `allow`). Comparaisons du cas nominal : fiat-crypto contre BSD-1-Clause avec quelques écarts (phrase d'introduction, noms des auteurs, « Berkeley Software Design, Inc. » contre « the copyright holders ») ; SunPro contre SunPro, écarts au plus sur la casse et les champs du modèle | Moyenne : code neuf, textes SPDX non relus mot à mot |
+
+**Banc `-2` raté (note de 2026-11-27T11:43:27Z)** : lancé à 11:43:03Z, HEAD `3e94e99e`, [journal](paquets-amont-essai-local-2.log) : 21 cas, 12 écarts.
+Tous les cas qui atteignent la lecture des entrées sortent en `UnboundLocalError`. Cause, dans mon code : `amont()` affecte plus loin
+une variable locale `bloc` (constat du `Comment:`), qui masque la fonction `bloc()`. Les 9 cas refusés avant la lecture des entrées
+sont tenus. Correction : la variable devient `blc` (trois lignes, `paquets.py` sha256 `1e1ce30efac7ded7…`) ; rien d'autre ne change. Relance en
+`-3`, même prédiction A7.

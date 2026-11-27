@@ -723,14 +723,14 @@ def amont(deb, arch, table, details=None):
     print("## constat : Comment d'en-tête du copyright du deb comparé aux textes de l'archive (pas un refus)")
     for debut, fin, chemins in (("Texte de la licence Go :", "Texte de la licence X11 :", ("go/LICENSE", "go/PATENTS")),
                                 ("Texte de la licence X11 :", None, ("go/src/runtime/memmove_amd64.s",))):
-        bloc = bloc_comment(cr, debut, fin)
-        if bloc is None:
+        blc = bloc_comment(cr, debut, fin)
+        if blc is None:
             print(f"  bloc « {debut} » absent du Comment")
             continue
         if not all(c in textes for c in chemins):
             print(f"  bloc « {debut} » : {', '.join(chemins)} hors de la table, non comparé")
             continue
-        for ligne in ecarts_mots(mots(bloc), mots("\n".join(textes[c] for c in chemins)), f"« {debut} » contre {' + '.join(chemins)}"):
+        for ligne in ecarts_mots(mots(blc), mots("\n".join(textes[c] for c in chemins)), f"« {debut} » contre {' + '.join(chemins)}"):
             print(ligne)
     comps = []
     rex, j = analyser(cr)
