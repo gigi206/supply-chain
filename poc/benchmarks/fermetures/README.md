@@ -2212,3 +2212,18 @@ Rien n'est poussé dans git, et rien n'est nettoyé.
 - **la liste revue**, sur la branche principale : ajout des deux tâches à `taches.yml`, puis redéploiement de la porte, partagée avec la 07d ;
 - **le nettoyage** de `builds` : le PVC des pods d'essai, puis le run et son PVC. La ConfigMap `fermer-49f060449a` reste ;
 - **le constat sur `zot-fermetures`**, et les fichiers du service qui écartent `bom.json`.
+
+**Erratum et état d'après (10:03:41).** Après une relecture du conseiller, en lecture seule ([pipelinerun-essai-apres-1](resultats/pipelinerun-essai-apres-1.log) à 10:02:48 UTC, [pipelinerun-essai-apres-2](resultats/pipelinerun-essai-apres-2.log) à 10:03:04 UTC). Aucun verdict ne change ; deux mesures sont mieux fondées, et trois phrases sont corrigées.
+- **PR5, « aucune alerte A2 en cours ».** L'essai l'a lue vers 09:59:13, environ 60 s après la dernière écriture de Chains, et seulement à l'état `firing`. Or `ChainsMarqueSansSignature` a un `for: 1m` : à cet instant, elle n'aurait pu être que `pending`. La lecture ne prouvait donc rien.
+  - Relue sur toute la fenêtre, de 09:57:00 à 10:02:48 UTC par pas de 30 s : aucune série `ALERTS`, ni `pending` ni `firing`. Les règles `ChainsEchecSignature`, `ChainsMarqueSansSignature` et `KyvernoRefusAnormaux` sont `inactive`, évaluées à 10:02:37.
+  - **Limite** : la fenêtre de 10 min de ces règles court jusqu'à 10:08:10 ; la relecture s'arrête à 10:02:48.
+- **PR2, « vérifié avec `taches.pub` ».** Deux choses sont mesurées : la condition `TrustedResourcesVerified=True`, posée par Tekton, et la clé de `taches-plateforme`, égale à `taches.pub`. Aucun témoin négatif n'a été rejoué dans le cluster, par exemple un bundle signé d'une autre clé. **Réserve ajoutée.**
+- **PR10.** Le journal donne quatre gestionnaires, et non trois : `controller`, `kubectl-create`, `tekton-chains-controller` et `tekton-chains-controller/finalizers`.
+- **PR11.** L'état d'après est maintenant journalisé :
+  - aucun dossier `pipelinerun-essai-*` ne reste ;
+  - la tête est `ef7a7004`, et la seule ligne de `git status` est le journal `apres-1` lui-même ;
+  - le seul run créé depuis 09:57:46 est `sans-hermeto-prefetch-1`.
+- **Horodatage, état stable.** Les trois derniers passages (10:00, 10:01, 10:02 UTC) comptent 25 images et 106 enveloppes, dont 104 déjà horodatées et 0 horodatée. Les 2 refus et l'anomalie sont les mêmes qu'avant l'essai, sur les dépôts d'essai de la 08 : la nouvelle `.att` n'en ajoute aucun.
+- **Refus Kyverno.** Le compteur donne 5 refus de `PipelineRun`, les cinq témoins (répétitions 1 à 4 et le passage), et 1 refus de `Pod`, antérieur.
+- **« De 09:57:37 »** est bien la première ligne du journal de l'essai ; le lanceur y a écrit son départ à la même seconde.
+- **Suite, « ajout des deux tâches ».** C'est désormais mesuré. Le `taches.yml` déployé ne liste que des tâches : seize dépôts `tekton/tasks/`, aucun `tekton/pipelines/`, sous la seule clé `trusted_tasks`. La pipeline `f2` (`17aff581`) n'y est pas, ni sur la branche principale. Ajouter `cdcd0efb` (`prefetch-gomod`) et `da8ba68a` (`publier-fermeture`) suffit ; la pipeline `5820e5e7` n'a pas à être listée.

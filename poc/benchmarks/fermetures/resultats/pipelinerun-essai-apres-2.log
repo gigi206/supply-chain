@@ -1,0 +1,15 @@
+2026-11-27T10:03:04Z
+## h-essai-webhook (créé 2026-11-23T20:51:29Z)
+     FIN|1 image(s), 4 enveloppe(s) : 4 horodatée(s), 0 déjà, 0 refusée(s), 0 anomalie(s)|sc-stockage.poc.test:5000/builds/essai-webhook@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 → sc-stockage.poc.test:500
+## h-essai-signature (créé 2026-11-23T20:51:48Z)
+     FIN|1 image(s), 1 enveloppe(s) : 0 horodatée(s), 1 déjà, 0 refusée(s), 0 anomalie(s)|sc-stockage.poc.test:5000/builds/essai-signature@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 → sc-stockage.poc.test:5
+## horodatage-29928634 (créé 2026-11-26T18:34:00Z)
+     FIN|21 image(s), 92 enveloppe(s) : 0 horodatée(s), 90 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## horodatage-29929560 (créé 2026-11-27T10:00:00Z)
+     FIN|25 image(s), 106 enveloppe(s) : 0 horodatée(s), 104 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## horodatage-29929561 (créé 2026-11-27T10:01:00Z)
+     FIN|25 image(s), 106 enveloppe(s) : 0 horodatée(s), 104 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## horodatage-29929562 (créé 2026-11-27T10:02:00Z)
+     FIN|25 image(s), 106 enveloppe(s) : 0 horodatée(s), 104 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+CODE DE SORTIE 0
+2026-11-27T10:03:05Z

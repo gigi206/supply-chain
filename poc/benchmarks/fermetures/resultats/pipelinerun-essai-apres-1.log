@@ -1,0 +1,40 @@
+2026-11-27T10:02:48Z
+## ALERTS de 09:57:00 UTC à maintenant (pas de 30 s), tous états : série, état, premier et dernier instant
+     séries ALERTS sur la fenêtre : 0
+     règles A2 et A5 évaluées (état actuel des règles) :
+       ChainsEchecSignature : état inactive, santé ok, dernière évaluation 2026-11-27T10:02:37.923024205Z
+       ChainsMarqueSansSignature : état inactive, santé ok, dernière évaluation 2026-11-27T10:02:37.92313955Z
+       KyvernoRefusAnormaux : état inactive, santé ok, dernière évaluation 2026-11-27T10:02:37.923337194Z
+## compteur de refus d'admission de Kyverno (request_allowed=false), par ressource
+     Pod = 1
+     PipelineRun = 5
+## dossiers de travail et dépôt
+     dossiers pipelinerun-essai-* restants : 0
+     tête : ef7a7004 Fermetures : PipelineRun d'essai FAIT (accord « J'a ; git status (lignes) : 1
+## PipelineRuns de builds créés depuis 2026-11-27T09:57:46Z
+     sans-hermeto-prefetch-1 (2026-11-27T09:57:46Z, Succeeded, déclencheur -)
+## horodatage : dernier passage réussi
+     horodatage-29929562 : ATTESTATIONS_ILLISIBLES|builds/essai-j6-att-illisible|unmarshaling payload: invalid character 'p' looking for beginning of value|REFUSEE|builds/essai-j6-autre-cle|1|signature 37828634a3552e41|failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1|REFUSEE|builds/essai-j6-autre-sujet|1|signature 104af9f96ae35de1|failed to verify signat
+## taches.yml : pipelines listées ?
+     déployé : 173 lignes ; lignes citant tekton/pipelines/ : 0 ; tekton/tasks/ : 16
+     pipeline f2 17aff581 dans le déployé : 0 ; dans celui de claude/focused-fermi-ul5y20 : 0
+     clés de premier niveau du déployé : trusted_tasks
+     entrées par dépôt (déployé) :
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/construire-builder
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/construire-deb
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/construire-image
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/construire-rpm
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-rpm
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-builder
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-deb
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-entrees
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-rpm
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/publier-essai
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture
+             1 oci://sc-stockage.poc.test:5000/tekton/tasks/publier-image
+CODE DE SORTIE 0
+2026-11-27T10:02:49Z
