@@ -45,6 +45,23 @@ fx() {  # fx <racine> <fichier relatif> <début> <fin> : passage entier d'un fic
   sed -n "$3,$4p" "$1/$2" | awk -v d="$3" -v f="$2" '{printf "     %s:%d: %s\n", f, d + NR - 1, $0}' | cut -c1-190
 }
 
+if [ "${1:-}" = complements5 ]; then  # version 7, seconde relecture du conseiller : chemins encore supposés
+  echo "## H1. npm 10.9.4 : contrôle au téléchargement (make-fetch-happen), et type du spec nom@adresse (npm-package-arg)"
+  fx "$NPM/node_modules/make-fetch-happen/lib" remote.js 34 82
+  fx "$NPM/node_modules/npm-package-arg/lib" npa.js 400 425
+  fx "$NPM/node_modules/pacote/lib" remote.js 20 30
+  echo "## H2. bundler 2.5.22 : download_gem, empreinte venue de l'index, enregistrements"
+  fx "$BU" rubygems_integration.rb 412 440
+  fx "$BU" endpoint_specification.rb 128 146
+  grep -rn -E 'checksum_store\.(register|replace)|\.checksum\b.*register|Checksum::Store' "$BU" --include='*.rb' | cut -c1-180 | sed "s|$BU/||;s|^|     |" | head -14
+  echo "## H3. Go 1.26.0 : origine de infosErr dans go mod download"
+  zx modcmd/download.go 126 194
+  echo "## H4. pnpm 11.0.9 : appel de installConfigDepsAndLoadHooks"
+  fx "$(dirname "$PNPM")" pnpm.mjs 271080 271110
+  echo "## fin : $(date -u +%FT%TZ)"
+  exit 0
+fi
+
 if [ "${1:-}" = complements4 ]; then  # version 6, après relecture du conseiller : chemins de la commande fixée, pas de l'outil
   echo "## G1. Go 1.26.0 : useSumDB entier, et changement de chaîne d'outils dans go mod download"
   zx modfetch/sumdb.go 35 80

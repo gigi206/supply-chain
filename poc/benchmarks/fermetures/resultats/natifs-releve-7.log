@@ -1,0 +1,250 @@
+2026-11-27T16:47:11Z
+## début : 2026-11-27T16:47:11Z ; principale 21b4ba4c ; branche 5504df87
+## H1. npm 10.9.4 : contrôle au téléchargement (make-fetch-happen), et type du spec nom@adresse (npm-package-arg)
+     remote.js:34: // retrying certain classes of errors as well as
+     remote.js:35: // following redirects (through the cache if necessary)
+     remote.js:36: // and verifying response integrity
+     remote.js:37: const remoteFetch = (request, options) => {
+     remote.js:38:   // options.signal is intended for the fetch itself, not the agent.  Attaching it to the agent will re-use that signal across multiple requests, which prevents any connec
+     remote.js:39:   const agent = getAgent(request.url, { ...options, signal: undefined })
+     remote.js:40:   if (!request.headers.has('connection')) {
+     remote.js:41:     request.headers.set('connection', agent ? 'keep-alive' : 'close')
+     remote.js:42:   }
+     remote.js:43: 
+     remote.js:44:   if (!request.headers.has('user-agent')) {
+     remote.js:45:     request.headers.set('user-agent', USER_AGENT)
+     remote.js:46:   }
+     remote.js:47: 
+     remote.js:48:   // keep our own options since we're overriding the agent
+     remote.js:49:   // and the redirect mode
+     remote.js:50:   const _opts = {
+     remote.js:51:     ...options,
+     remote.js:52:     agent,
+     remote.js:53:     redirect: 'manual',
+     remote.js:54:   }
+     remote.js:55: 
+     remote.js:56:   return promiseRetry(async (retryHandler, attemptNum) => {
+     remote.js:57:     const req = new fetch.Request(request, _opts)
+     remote.js:58:     try {
+     remote.js:59:       let res = await fetch(req, _opts)
+     remote.js:60:       if (_opts.integrity && res.status === 200) {
+     remote.js:61:         // we got a 200 response and the user has specified an expected
+     remote.js:62:         // integrity value, so wrap the response in an ssri stream to verify it
+     remote.js:63:         const integrityStream = ssri.integrityStream({
+     remote.js:64:           algorithms: _opts.algorithms,
+     remote.js:65:           integrity: _opts.integrity,
+     remote.js:66:           size: _opts.size,
+     remote.js:67:         })
+     remote.js:68:         const pipeline = new CachingMinipassPipeline({
+     remote.js:69:           events: ['integrity', 'size'],
+     remote.js:70:         }, res.body, integrityStream)
+     remote.js:71:         // we also propagate the integrity and size events out to the pipeline so we can use
+     remote.js:72:         // this new response body as an integrityEmitter for cacache
+     remote.js:73:         integrityStream.on('integrity', i => pipeline.emit('integrity', i))
+     remote.js:74:         integrityStream.on('size', s => pipeline.emit('size', s))
+     remote.js:75:         res = new fetch.Response(pipeline, res)
+     remote.js:76:         // set an explicit flag so we know if our response body will emit integrity and size
+     remote.js:77:         res.body.hasIntegrityEmitter = true
+     remote.js:78:       }
+     remote.js:79: 
+     remote.js:80:       res.headers.set('x-fetch-attempts', attemptNum)
+     remote.js:81: 
+     remote.js:82:       // do not retry POST requests, or requests with a streaming body
+     npa.js:400:   switch (parsedUrl.protocol) {
+     npa.js:401:     case 'git:':
+     npa.js:402:     case 'git+http:':
+     npa.js:403:     case 'git+https:':
+     npa.js:404:     case 'git+rsync:':
+     npa.js:405:     case 'git+ftp:':
+     npa.js:406:     case 'git+file:':
+     npa.js:407:     case 'git+ssh:':
+     npa.js:408:       res.type = 'git'
+     npa.js:409:       setGitAttrs(res, parsedUrl.hash.slice(1))
+     npa.js:410:       if (parsedUrl.protocol === 'git+file:' && /^git\+file:\/\/[a-z]:/i.test(rawSpec)) {
+     npa.js:411:         // URL can't handle drive letters on windows file paths, the host can't contain a :
+     npa.js:412:         res.fetchSpec = `git+file://${parsedUrl.host.toLowerCase()}:${parsedUrl.pathname}`
+     npa.js:413:       } else {
+     npa.js:414:         parsedUrl.hash = ''
+     npa.js:415:         res.fetchSpec = parsedUrl.toString()
+     npa.js:416:       }
+     npa.js:417:       if (res.fetchSpec.startsWith('git+')) {
+     npa.js:418:         res.fetchSpec = res.fetchSpec.slice(4)
+     npa.js:419:       }
+     npa.js:420:       break
+     npa.js:421:     case 'http:':
+     npa.js:422:     case 'https:':
+     npa.js:423:       res.type = 'remote'
+     npa.js:424:       res.fetchSpec = res.saveSpec
+     npa.js:425:       break
+     remote.js:20:     const nameat = this.spec.name ? `${this.spec.name}@` : ''
+     remote.js:21:     this.pkgid = opts.pkgid ? opts.pkgid : `remote:${nameat}${this.resolved}`
+     remote.js:22:   }
+     remote.js:23: 
+     remote.js:24:   // Don't need to cache tarball fetches in pacote, because make-fetch-happen
+     remote.js:25:   // will write into cacache anyway.
+     remote.js:26:   get [_.cacheFetches] () {
+     remote.js:27:     return false
+     remote.js:28:   }
+     remote.js:29: 
+     remote.js:30:   [_.tarballFromResolved] () {
+## H2. bundler 2.5.22 : download_gem, empreinte venue de l'index, enregistrements
+     rubygems_integration.rb:412:     def download_gem(spec, uri, cache_dir, fetcher)
+     rubygems_integration.rb:413:       require "rubygems/remote_fetcher"
+     rubygems_integration.rb:414:       uri = Bundler.settings.mirror_for(uri)
+     rubygems_integration.rb:415:       Bundler::Retry.new("download gem from #{uri}").attempts do
+     rubygems_integration.rb:416:         gem_file_name = spec.file_name
+     rubygems_integration.rb:417:         local_gem_path = File.join cache_dir, gem_file_name
+     rubygems_integration.rb:418:         return if File.exist? local_gem_path
+     rubygems_integration.rb:419: 
+     rubygems_integration.rb:420:         begin
+     rubygems_integration.rb:421:           remote_gem_path = uri + "gems/#{gem_file_name}"
+     rubygems_integration.rb:422: 
+     rubygems_integration.rb:423:           SharedHelpers.filesystem_access(local_gem_path) do
+     rubygems_integration.rb:424:             fetcher.cache_update_path remote_gem_path, local_gem_path
+     rubygems_integration.rb:425:           end
+     rubygems_integration.rb:426:         rescue Gem::RemoteFetcher::FetchError
+     rubygems_integration.rb:427:           raise if spec.original_platform == spec.platform
+     rubygems_integration.rb:428: 
+     rubygems_integration.rb:429:           original_gem_file_name = "#{spec.original_name}.gem"
+     rubygems_integration.rb:430:           raise if gem_file_name == original_gem_file_name
+     rubygems_integration.rb:431: 
+     rubygems_integration.rb:432:           gem_file_name = original_gem_file_name
+     rubygems_integration.rb:433:           retry
+     rubygems_integration.rb:434:         end
+     rubygems_integration.rb:435:       end
+     rubygems_integration.rb:436:     rescue Gem::RemoteFetcher::FetchError => e
+     rubygems_integration.rb:437:       raise Bundler::HTTPError, "Could not download gem from #{uri} due to underlying error <#{e.message}>"
+     rubygems_integration.rb:438:     end
+     rubygems_integration.rb:439: 
+     rubygems_integration.rb:440:     def build(spec, skip_validation = false)
+     endpoint_specification.rb:128:     def parse_metadata(data)
+     endpoint_specification.rb:129:       unless data
+     endpoint_specification.rb:130:         @required_ruby_version = nil
+     endpoint_specification.rb:131:         @required_rubygems_version = nil
+     endpoint_specification.rb:132:         return
+     endpoint_specification.rb:133:       end
+     endpoint_specification.rb:134: 
+     endpoint_specification.rb:135:       data.each do |k, v|
+     endpoint_specification.rb:136:         next unless v
+     endpoint_specification.rb:137:         case k.to_s
+     endpoint_specification.rb:138:         when "checksum"
+     endpoint_specification.rb:139:           begin
+     endpoint_specification.rb:140:             @checksum = Checksum.from_api(v.last, @spec_fetcher.uri)
+     endpoint_specification.rb:141:           rescue ArgumentError => e
+     endpoint_specification.rb:142:             raise ArgumentError, "Invalid checksum for #{full_name}: #{e.message}"
+     endpoint_specification.rb:143:           end
+     endpoint_specification.rb:144:         when "rubygems"
+     endpoint_specification.rb:145:           @required_rubygems_version = Gem::Requirement.new(v)
+     endpoint_specification.rb:146:         when "ruby"
+     plugin/api/source.rb:51:          @checksum_store = Checksum::Store.new
+     lockfile_parser.rb:247:        spec.source.checksum_store.register(spec, checksum)
+     fetcher.rb:144:            source.checksum_store.replace(es, es.checksum)
+     source/git.rb:14:        @checksum_store = Checksum::Store.new
+     source/rubygems.rb:22:        @checksum_store = Checksum::Store.new
+     source/rubygems.rb:199:        spec.source.checksum_store.register(spec, installer.gem_checksum)
+     source/path.rb:17:        @checksum_store = Checksum::Store.new
+## H3. Go 1.26.0 : origine de infosErr dans go mod download
+     modcmd/download.go:126: 				targetAtPatch := mainModule.Path + "@patch"
+     modcmd/download.go:127: 				for _, arg := range args {
+     modcmd/download.go:128: 					switch arg {
+     modcmd/download.go:129: 					case mainModule.Path, targetAtUpgrade, targetAtPatch:
+     modcmd/download.go:130: 						os.Stderr.WriteString("go: skipping download of " + arg + " that resolves to the main module\n")
+     modcmd/download.go:131: 					}
+     modcmd/download.go:132: 				}
+     modcmd/download.go:133: 			}
+     modcmd/download.go:134: 		} else if modload.WorkFilePath(moduleLoaderState) != "" {
+     modcmd/download.go:135: 			// TODO(#44435): Think about what the correct query is to download the
+     modcmd/download.go:136: 			// right set of modules. Also see code review comment at
+     modcmd/download.go:137: 			// https://go-review.googlesource.com/c/go/+/359794/comments/ce946a80_6cf53992.
+     modcmd/download.go:138: 			args = []string{"all"}
+     modcmd/download.go:139: 		} else {
+     modcmd/download.go:140: 			mainModule := moduleLoaderState.MainModules.Versions()[0]
+     modcmd/download.go:141: 			modFile := moduleLoaderState.MainModules.ModFile(mainModule)
+     modcmd/download.go:142: 			if modFile.Go == nil || gover.Compare(modFile.Go.Version, gover.ExplicitIndirectVersion) < 0 {
+     modcmd/download.go:143: 				if len(modFile.Require) > 0 {
+     modcmd/download.go:144: 					args = []string{"all"}
+     modcmd/download.go:145: 				}
+     modcmd/download.go:146: 			} else {
+     modcmd/download.go:147: 				// As of Go 1.17, the go.mod file explicitly requires every module
+     modcmd/download.go:148: 				// that provides any package imported by the main module.
+     modcmd/download.go:149: 				// 'go mod download' is typically run before testing packages in the
+     modcmd/download.go:150: 				// main module, so by default we shouldn't download the others
+     modcmd/download.go:151: 				// (which are presumed irrelevant to the packages in the main module).
+     modcmd/download.go:152: 				// See https://golang.org/issue/44435.
+     modcmd/download.go:153: 				//
+     modcmd/download.go:154: 				// However, we also need to load the full module graph, to ensure that
+     modcmd/download.go:155: 				// we have downloaded enough of the module graph to run 'go list all',
+     modcmd/download.go:156: 				// 'go mod graph', and similar commands.
+     modcmd/download.go:157: 				_, err := modload.LoadModGraph(moduleLoaderState, ctx, "")
+     modcmd/download.go:158: 				if err != nil {
+     modcmd/download.go:159: 					// TODO(#64008): call base.Fatalf instead of toolchain.SwitchOrFatal
+     modcmd/download.go:160: 					// here, since we can only reach this point with an outdated toolchain
+     modcmd/download.go:161: 					// if the go.mod file is inconsistent.
+     modcmd/download.go:162: 					toolchain.SwitchOrFatal(moduleLoaderState, ctx, err)
+     modcmd/download.go:163: 				}
+     modcmd/download.go:164: 
+     modcmd/download.go:165: 				for _, m := range modFile.Require {
+     modcmd/download.go:166: 					args = append(args, m.Mod.Path)
+     modcmd/download.go:167: 				}
+     modcmd/download.go:168: 			}
+     modcmd/download.go:169: 		}
+     modcmd/download.go:170: 	}
+     modcmd/download.go:171: 
+     modcmd/download.go:172: 	if len(args) == 0 {
+     modcmd/download.go:173: 		if moduleLoaderState.HasModRoot() {
+     modcmd/download.go:174: 			os.Stderr.WriteString("go: no module dependencies to download\n")
+     modcmd/download.go:175: 		} else {
+     modcmd/download.go:176: 			base.Errorf("go: no modules specified (see 'go help mod download')")
+     modcmd/download.go:177: 		}
+     modcmd/download.go:178: 		base.Exit()
+     modcmd/download.go:179: 	}
+     modcmd/download.go:180: 
+     modcmd/download.go:181: 	if *downloadReuse != "" && moduleLoaderState.HasModRoot() {
+     modcmd/download.go:182: 		base.Fatalf("go mod download -reuse cannot be used inside a module")
+     modcmd/download.go:183: 	}
+     modcmd/download.go:184: 
+     modcmd/download.go:185: 	var mods []*ModuleJSON
+     modcmd/download.go:186: 	type token struct{}
+     modcmd/download.go:187: 	sem := make(chan token, runtime.GOMAXPROCS(0))
+     modcmd/download.go:188: 	infos, infosErr := modload.ListModules(moduleLoaderState, ctx, args, 0, *downloadReuse)
+     modcmd/download.go:189: 
+     modcmd/download.go:190: 	// There is a bit of a chicken-and-egg problem here: ideally we need to know
+     modcmd/download.go:191: 	// which Go version to switch to download the requested modules, but if we
+     modcmd/download.go:192: 	// haven't downloaded the module's go.mod file yet the GoVersion field of its
+     modcmd/download.go:193: 	// info struct is not yet populated.
+     modcmd/download.go:194: 	//
+## H4. pnpm 11.0.9 : appel de installConfigDepsAndLoadHooks
+     pnpm.mjs:271080:     }
+     pnpm.mjs:271081:     ;
+     pnpm.mjs:271082:     ({ config, context } = await getConfig2(cliOptions, {
+     pnpm.mjs:271083:       excludeReporter: false,
+     pnpm.mjs:271084:       globalDirShouldAllowWrite,
+     pnpm.mjs:271085:       workspaceDir,
+     pnpm.mjs:271086:       onlyInheritDlxSettingsFromLocal: isDlxOrCreateCommand
+     pnpm.mjs:271087:     }));
+     pnpm.mjs:271088:     if (cmd !== "setup" && context.wantedPackageManager != null && !shouldSkipPmHandling(cmd, cliParams)) {
+     pnpm.mjs:271089:       const pm2 = context.wantedPackageManager;
+     pnpm.mjs:271090:       if (pm2.onFail !== "ignore") {
+     pnpm.mjs:271091:         if (pm2.name === "pnpm" && pm2.onFail === "download" && !isExecutedByCorepack()) {
+     pnpm.mjs:271092:           await switchCliVersion(config, context);
+     pnpm.mjs:271093:         } else if (cliOptions.global) {
+     pnpm.mjs:271094:           globalWarn("Using --global skips the package manager check for this project");
+     pnpm.mjs:271095:         } else {
+     pnpm.mjs:271096:           checkPackageManager(pm2, { underCorepack: isExecutedByCorepack() });
+     pnpm.mjs:271097:           await syncEnvLockfile(config, context);
+     pnpm.mjs:271098:         }
+     pnpm.mjs:271099:       }
+     pnpm.mjs:271100:     }
+     pnpm.mjs:271101:     ;
+     pnpm.mjs:271102:     ({ config, context } = await installConfigDepsAndLoadHooks(config, context, {
+     pnpm.mjs:271103:       tolerateConfigDependenciesErrors: cmd === "config" || cmd === "set" || cmd === "get"
+     pnpm.mjs:271104:     }));
+     pnpm.mjs:271105:     if (isDlxOrCreateCommand || cmd === "sbom" || cmd === "with") {
+     pnpm.mjs:271106:       config.useStderr = true;
+     pnpm.mjs:271107:     }
+     pnpm.mjs:271108:     config.argv = argv2;
+     pnpm.mjs:271109:     config.fallbackCommandUsed = fallbackCommandUsed;
+     pnpm.mjs:271110:     if (cmd) {
+## fin : 2026-11-27T16:47:12Z
+CODE DE SORTIE 0
+2026-11-27T16:47:12Z
