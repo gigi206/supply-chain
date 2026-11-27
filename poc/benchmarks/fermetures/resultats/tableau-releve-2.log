@@ -1,0 +1,93 @@
+2026-11-27T14:37:01Z
+## début : 2026-11-27T14:37:01Z
+## 1. copie de Hermeto
+  archive : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc (attendue par corpus.py : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc)
+  licence (pyproject.toml) : 7:license = "GPL-3.0-only"
+  LICENSE, ligne 1 : GNU GENERAL PUBLIC LICENSE
+  intendance : SECURITY.md:33:This project is stewarded by **Red Hat, Inc.**, an open-source software steward as defined in Article 3(1
+  types d'entrée (models/input.py) :
+    "bundler",
+    "cargo",
+    "generic",
+    "gomod",
+    "npm",
+    "pip",
+    "pnpm",
+    "rpm",
+    "yarn",
+    # Add experimental package managers (or package managers whose implementation is in progress)
+    # here with an x- prefix (e.g. "x-foo"):
+    "x-maven",
+    "x-uv",
+  backends (core/package_managers) : bundler cargo generic gomod javascript maven python rpm 
+  backends javascript et python : npm pnpm yarn yarn_classic pip uv 
+  deb, apt, dpkg dans les backends : 0 fichier(s)
+  verrou generic, artefact par URL (generic/models.py) :
+    43:    model_config = ConfigDict(extra="forbid")
+    122:    model_config = ConfigDict(extra="forbid")
+    143:    model_config = ConfigDict(extra="forbid")
+    150:    model_config = ConfigDict(extra="forbid")
+    153:class LockfileArtifactBase(BaseModel, ABC):
+    161:    filename: str = ""
+    162:    checksum: str
+    163:    model_config = ConfigDict(extra="forbid")
+    213:class LockfileArtifactUrl(LockfileArtifactBase):
+    220:    download_url: Annotated[AnyUrl, PlainSerializer(str, return_type=str)]
+    236:                type="generic",
+    243:            type="file",
+    288:class LockfileArtifactMaven(LockfileArtifactBase):
+    340:                type="maven",
+    346:            type="library",
+    381:    model_config = ConfigDict(extra="forbid")
+    395:    model_config = ConfigDict(extra="forbid")
+  option SPDX (interface/cli.py) :
+    116:    spdx = "spdx"
+    121:    "--sbom-output-type",
+## 2. corpus : SBOM attendus (oracle de corpus.py)
+  scénarios : 103 ; avec SBOM attendu (oracle) : 66 ; dont rpm : 9
+  pkg:cargo : 528 composants, 0 sans version
+  pkg:gem : 161 composants, 1 sans version
+  pkg:generic : 5 composants, 5 sans version
+  pkg:golang : 1972 composants, 1736 sans version
+  pkg:maven : 638 composants, 0 sans version
+  pkg:npm : 924 composants, 13 sans version
+  pkg:pypi : 73 composants, 5 sans version
+  pkg:rpm : 284 composants, 0 sans version
+  types CycloneDX : file 5, library 4580
+  qualificatifs des pkg:rpm : arch 284, checksum 281, epoch 115, repository_id 284 ; distro 0 ; upstream 0
+## 3. types demandés à Hermeto par les tâches de la principale (d4455c27)
+  poc/bricks/08-trust-plane/politique/taches/prefetch-gomod.yaml :
+    67:      hermeto fetch-deps --source /tmp/depot --output "$f" '{"type": "gomod"}'
+  poc/bricks/06-deb-sbuild/fermetures/prefetch-gomod.yaml :
+    7:#   - paramètre paquets : demande Hermeto (liste JSON), fixée par la pipeline signée, sans valeur par défaut ; types admis gomod
+    94:          if t not in ('gomod', 'npm'):
+    139:      hermeto fetch-deps --source /tmp/depot --output "$f" "$PAQUETS"
+## 4. amont (hermetoproject/hermeto), métadonnées publiques
+  versions publiées :
+    0.65.1 2026-11-26T15:32:30Z
+    0.65.0 2026-11-26T14:10:21Z
+    0.64.0 2026-10-27T12:36:23Z
+    0.63.0 2026-10-13T12:00:36Z
+    0.62.0 2026-09-09T00:50:48Z
+  #1393 ticket : [RFE] Add Debian/Ubuntu .deb package ecosystem support | open | créé 2026-03-12T20:11:19Z | fermé - | fusion -
+  #1459 PR : docs: add design document for DEB (Debian/Ubuntu) package ecosystem support | closed | créé 2026-03-27T13:43:51Z | fermé 2026-03-27T19:05:28Z | fusion -
+  #692 PR : Proposal: Enhanced purls for generic artifacts | closed | auteur MEMBER | créé 2024-10-21T01:17:35Z | fermé 2026-08-18T13:15:56Z | fusion aucune | fichiers 1
+  #692, revues par état : APPROVED 1, COMMENTED 85
+  avis cités par 0.65.1 :
+    GHSA-fwc7-5v7f-vgm4 | high | publié 2026-11-26T15:27:29Z | Dependency confusion in bundler backend when a registry proxy is configured | vulnérable >=0.60.0, corrigé 0.65.1
+    GHSA-fx94-7jj8-99cw | high | publié 2026-11-26T15:27:08Z | Yarn workspace focus runs lifecycle scripts from nested workspaces that hermeto never considers | vulnérable >=0.51.0, corrigé 0.65.1
+    GHSA-xwf3-xg63-p59r | high | publié 2026-11-26T15:28:02Z | pnpm backend follows .npmrc symlink, leaking files outside the source tree into build output | vulnérable >= 0.56.0, corrigé 0.65.1
+## 5. compléments (version 2 du relevé)
+  verrou du backend rpm : 37:DEFAULT_LOCKFILE_NAME = "rpms.lock.yaml"
+  constructeurs de claude/nix-flake-s3-cache-b7dd5c:poc/benchmarks/nix/b15/flake.nix (d01b3d4a) :
+    81:        web = pkgs.buildNpmPackage {
+    85:          npmDeps = pkgs.importNpmLock { npmRoot = "${src}/web"; };
+    94:        app = pkgs.buildGoModule {
+  constructeurs de claude/nix-flake-s3-cache-b7dd5c:poc/benchmarks/nix/b18/flake.nix (ec03d8c8) :
+    90:        web = pkgs.buildNpmPackage {
+    94:          npmDeps = pkgs.importNpmLock { npmRoot = "${src}/web"; };
+    103:        app = pkgs.buildGoModule {
+  pkg:golang sans version : ?type=package 1736
+## fin : 2026-11-27T14:37:10Z
+CODE DE SORTIE 0
+2026-11-27T14:37:10Z
