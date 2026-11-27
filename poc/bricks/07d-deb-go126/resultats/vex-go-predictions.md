@@ -134,3 +134,17 @@ Les fiches OSV ne sont pas relues (identifiants inchangés ; un second relevé d
   définit ni ne cite aucun des quatre symboles ; le README range `RealIP` et `RedirectSlashes` sous `chi/middleware`.
 - (c) [journal](vex-go-brouillon-verif-2.log), 09:33:14 à 09:33:24 UTC : **7 cas, 0 écart**, conforme, sur le brouillon
   `189a268d5d0b9fc4`.
+
+## Validation du propriétaire et préalables de la signature (note de 2026-11-27T09:34:40Z)
+
+**Validation**, verbatim : « Oui, je valide » (brouillon `189a268d5d0b9fc4` et auteur proposé). Seul champ écrit :
+`author` = « Ghislain LE MEUR » ; document sha256 `af31a50b025c0597`. Cette validation ne vaut pas accord de signature.
+
+### (f) préalables, prédiction
+
+`mise exec -- bash poc/bricks/07a-sbom-grype/piece8-signer.sh prealables poc/bricks/07a-sbom-grype/vex/sample-app-deb-734e2abd.json af31a50b025c0597`,
+lecture seule, journal `07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-deb-734e2abd.log` : image déduite du
+document `builds/sample-app-deb@734e2abd…` ; document à l'empreinte attendue, horodatages vides ; `bao` vérifié ; mots de
+passe présents (`test -s`) ; `poc-vex` authentifié sur `/v2/` (200) ; juge `7dde1a8e…` ; redirection vers `openbao-0` ouverte
+puis fermée sans connexion ; copie horodatée acceptée par `verifier` ; aucun VEX publié sur `734e2abd`. **Bilan attendu :
+10 cas, 0 écart** (comme pour `f5e6bcb0` le 24/11). Ensuite seulement : accord nommé de signature, pour ce document seul.
