@@ -32,10 +32,11 @@ REV=4747b2edb6b4c3b044a538a89976e409fd2a9eca               # commit dont l'éval
 export KUBECONFIG=$HOME/.kube/supply-chain-poc.yaml
 O8=$HOME/.cache/supply-chain-poc/08
 GRAF=https://192.168.161.13:3001
-PF=; PORT=; BASE=; CAB=$CA
+PF=; PORT=; BASE=; CAB=$CA; NOMC=supply-chain-nix-1
 if [ -n "${BANC:-}" ]; then
   R=$BANC/resultats; JETON=$BANC/secrets/racine.token; CAB=$BANC/tls/vault-ca.pem; W=$BANC/travail; DEST=$BANC/cache-openbao
   PUBA_F=$BANC/cle-publique-attestation.txt; PUBC_BANC=$(cat "$BANC/cle-publique-cache.txt"); mkdir -p "$R"
+  NOMC=banc-nix-1   # Nix range les clés de confiance par nom : la clé du banc ne peut pas porter le nom de la vraie (banc du 27/11, 10:25)
 fi
 L=$R/b16-signer.log
 JC=$W/secrets/cache.token; JA=$W/secrets/attestation.token
@@ -96,7 +97,7 @@ etape() {
   [ -s "$PUBA_F" ] || { ko "${PUBA_F##*/} absent : clé de provenance non posée (b16-openbao.sh pose)"; return 1; }
   PUBA=$(cat "$PUBA_F")
   [ -n "${BANC:-}" ] && PUBC=$PUBC_BANC
-  p=$(racine <<<'bao read -format=json nix-transit/keys/cache' | jq -r '"supply-chain-nix-1:" + .data.keys["1"].public_key')
+  p=$(racine <<<'bao read -format=json nix-transit/keys/cache' | jq -r --arg n "$NOMC" '$n + ":" + .data.keys["1"].public_key')
   [ "$p" = "$PUBC" ] && echo "OK   clé cache du serveur égale à l'archive" || { ko "clé cache du serveur différente de l'archive"; return 1; }
   p=$(racine <<<'bao read -format=json nix-transit/keys/attestation' | jq -r '"supply-chain-attestation-1:" + .data.keys["1"].public_key')
   [ "$p" = "$PUBA" ] && echo "OK   clé attestation du serveur égale à l'archive" || { ko "clé attestation du serveur différente de l'archive"; return 1; }
@@ -108,13 +109,22 @@ etape() {
   [ ! -e "$DEST/attestations" ] || { ko "attestations/ existe déjà dans le cache"; return 1; }
   avant=$(empreinte_dest); nav=$(narinfos_dest | wc -l); echo "     cache : $nav narinfo, empreinte $avant"
 
-  echo "## S2 : préparation (3 chemins, sans dépendances, zstd)"
+  echo "## S2 : préparation (fermeture des 3 chemins, zstd, puis retrait de ce que le cache a déjà)"
+  # nix copy refuse --no-recursive vers un cache binaire où les références manquent (banc du 27/11, 10:24:56Z) :
+  # la fermeture est copiée, puis les narinfo déjà présents dans le cache, et leurs NAR, sont retirés de la préparation.
   mkdir -p "$W/xdg-p"
-  XDG_CACHE_HOME=$W/xdg-p nix copy --store "$S15" --to "file://$STAGE?compression=zstd" --no-recursive "$WEB" "$APP" "$IMG" 2> "$W/s2.err" \
+  XDG_CACHE_HOME=$W/xdg-p nix copy --store "$S15" --to "file://$STAGE?compression=zstd" "$WEB" "$APP" "$IMG" 2> "$W/s2.err" \
     || { ko "nix copy : $(grep -m1 error "$W/s2.err" | cut -c1-200)"; return 1; }
+  echo "     fermeture copiée : $(ls "$STAGE"/*.narinfo | wc -l) narinfo"
+  for f in "$STAGE"/*.narinfo; do
+    [ -e "$DEST/${f##*/}" ] || continue
+    n=$(sed -n 's|^StorePath: /nix/store/||p' "$f"); rm -f -- "$STAGE/$(sed -n 's/^URL: //p' "$f")" "$f"; echo "     retiré (déjà dans le cache) : $n"
+  done
+  [ "$(ls "$STAGE"/*.narinfo | wc -l)" = 3 ] && for x in "$WEB" "$APP" "$IMG"; do [ -e "$STAGE/${x:11:32}.narinfo" ] || false; done \
+    && echo "OK   préparation : exactement les 3 narinfo de web, app et image" || { ko "préparation : contenu inattendu ($(ls "$STAGE"/*.narinfo | wc -l) narinfo)"; return 1; }
   echo "     $(ls "$STAGE"/*.narinfo | wc -l) narinfo, $(cat "$STAGE"/*.narinfo | grep -c '^Sig:') ligne Sig ; compression $(grep -h '^Compression' "$STAGE"/*.narinfo | sort -u | paste -sd, -)"
   mkdir -p "$W/xdg-t0"; XDG_CACHE_HOME=$W/xdg-t0 nix store verify --store "file://$STAGE" --all --trusted-public-keys "$PUBC" > "$W/t0.out" 2>&1; c=$?
-  echo "     T0 avant signature, clé supply-chain-nix-1 seule : code $c ; untrusted $(grep -c 'is untrusted' "$W/t0.out")"
+  echo "     T0 avant signature, clé ${PUBC%%:*} seule : code $c ; untrusted $(grep -c 'is untrusted' "$W/t0.out")"
 
   echo "## S3 : provenance (énoncé in-toto, SLSA provenance v1)"
   mkdir -p "$W/provenance"
@@ -125,7 +135,7 @@ etape() {
   jq -n --sort-keys --arg img "$IMG" --arg app "$APP" --arg web "$WEB" --arg shaimg "$SHA_IMG" --arg shabin "$SHA_BIN" \
      --arg narw "$NAR_W" --arg nara "$NAR_A" --arg nari "$NAR_I" --arg rev "$REV" --arg nprev "$NP_REV" --arg npnar "$NP_NAR" \
      --arg drv "$DRV_IMG" --arg pubc "$PUBC" --arg nixv "$(nix --version | awk '{print $3}')" \
-     --arg b15 "$(git -C "$DEPOT" rev-parse "$REV:poc/benchmarks/nix/b15.sh")" --arg flake "$(git -C "$DEPOT" rev-parse "$REV:poc/benchmarks/nix/b15/flake.nix")" '{
+     --arg b15 "$(git -C "$DEPOT" rev-parse "$REV:poc/benchmarks/nix/b15.sh")" --arg b15p1 "$(git -C "$DEPOT" rev-parse 0692b1f8:poc/benchmarks/nix/b15.sh)" --arg b15p2 "$(git -C "$DEPOT" rev-parse d01b3d4a:poc/benchmarks/nix/b15.sh)" --arg flake "$(git -C "$DEPOT" rev-parse "$REV:poc/benchmarks/nix/b15/flake.nix")" '{
     _type: "https://in-toto.io/Statement/v1",
     subject: [
       {name: ($img | ltrimstr("/nix/store/")), digest: {sha256: $shaimg}, annotations: {nixStorePath: $img, nixNarHash: $nari, description: "image OCI (archive docker) de sample-app 1.0.0"}},
@@ -143,7 +153,7 @@ etape() {
           {name: "nixpkgs", uri: "git+https://github.com/NixOS/nixpkgs?ref=nixos-26.05", digest: {gitCommit: $nprev}, annotations: {nixNarHash: $npnar}},
           {name: "fakeroot-source", uri: "https://salsa.debian.org/clint/fakeroot", digest: {gitCommit: "aa78545fdb4bcc61e485ed81954a7c062f39157b"}, annotations: {nixNarHash: "sha256-tZn0YTTeY+sh1mRYZUDDwwD/t01Ssr+QMSandJ/LOGc="}},
           {name: "derivation-image", uri: ("nix:" + $drv)},
-          {name: "b15.sh", uri: "git+file:poc/benchmarks/nix/b15.sh", digest: {gitBlob: $b15}},
+          {name: "b15.sh", uri: "git+file:poc/benchmarks/nix/b15.sh", digest: {gitBlob: $b15}, annotations: {note: "version du commit nommé ; passage 1 lancé avec celle de 0692b1f8, passage 2 (image) avec celle de d01b3d4a", passage1GitBlob: $b15p1, passage2GitBlob: $b15p2}},
           {name: "b15/flake.nix", uri: "git+file:poc/benchmarks/nix/b15/flake.nix", digest: {gitBlob: $flake}}
         ]
       },
@@ -168,7 +178,7 @@ etape() {
   echo "     lecture de sa clé : cache $(api "$JC.entete" GET nix-transit/keys/cache | code) ; attestation $(api "$JA.entete" GET nix-transit/keys/attestation | code) ; croisée (jeton cache sur keys/attestation) $(api "$JC.entete" GET nix-transit/keys/attestation | code)"
 
   echo "## S5 : signature des 3 narinfo (supply-chain-nix-1)"
-  py "$ICI/b11-signer.py" signer "$STAGE" supply-chain-nix-1 "$BASE" "$CAB" "$JC" lot 250 "$W/signatures.txt" ecrire
+  py "$ICI/b11-signer.py" signer "$STAGE" "$NOMC" "$BASE" "$CAB" "$JC" lot 250 "$W/signatures.txt" ecrire
   echo "## S6 : signature de la provenance (supply-chain-attestation-1)"
   py "$ICI/b16-attester.py" signer "$W/provenance/enonce.json" "$BASE" "$CAB" "$JA" supply-chain-attestation-1 "$W/provenance/enveloppe.dsse.json"
 
@@ -180,10 +190,10 @@ etape() {
   echo "## S8 : vérifications hors OpenBao"
   python3 -I "$ICI/b11-signer.py" verifier "$STAGE" "$PUBC" "$W/ossl"
   mkdir -p "$W/xdg-t1"; XDG_CACHE_HOME=$W/xdg-t1 nix store verify --store "file://$STAGE" --all --trusted-public-keys "$PUBC" > "$W/t1.out" 2>&1; c=$?
-  echo "     T1 après signature, clé supply-chain-nix-1 seule : code $c ; untrusted $(grep -c 'is untrusted' "$W/t1.out")"
+  echo "     T1 après signature, clé ${PUBC%%:*} seule : code $c ; untrusted $(grep -c 'is untrusted' "$W/t1.out")"
   python3 -I "$ICI/b16-attester.py" verifier "$W/provenance/enveloppe.dsse.json" "$PUBA" "$W/ossl-a" "$R15$IMG" "$R15$APP/bin/sample-app"
   echo "     témoin de clé : même enveloppe vérifiée avec la clé du cache (keyid changé)"
-  jq '.signatures[0].keyid = "supply-chain-nix-1"' "$W/provenance/enveloppe.dsse.json" > "$W/provenance/temoin-cle.json"
+  jq --arg k "${PUBC%%:*}" '.signatures[0].keyid = $k' "$W/provenance/enveloppe.dsse.json" > "$W/provenance/temoin-cle.json"
   python3 -I "$ICI/b16-attester.py" verifier "$W/provenance/temoin-cle.json" "$PUBC" "$W/ossl-t" | head -1
 
   echo "## S9 : fusion dans le cache (ajouts seulement)"

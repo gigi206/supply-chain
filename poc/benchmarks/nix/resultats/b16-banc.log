@@ -1,0 +1,149 @@
+début : 2026-11-27T10:26:53Z ; b16-banc.sh bc3d019e8bb33f58…
+banc prêt : audit banc/ ; transit/keys ["chains","lien","scanner","tsa","vex"] ; nix-transit/keys ["cache"]
+copie du cache : 2382 narinfo
+=== releve
+étape releve commencée : 2026-11-27T10:26:55Z ; b16-openbao.sh 26947bb665fff31e… ; BANC
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage inmem
+OK   OpenBao initialisé et descellé
+montages : cubbyhole/ cubbyhole;identity/ identity;nix-transit/ transit;secret/ kv;sys/ system;transit/ transit
+politiques : default nix-signature root
+audit_non_hmac_request_keys de nix-transit/ : ["input"]
+clés (moteur/nom type version exportable suppression empreinte) :
+     transit/chains ecdsa-p256 1 false false 0a88fb16961b01e6
+     transit/lien ecdsa-p256 1 false false 6853ab0edf825b56
+     transit/scanner ecdsa-p256 1 false false 1ca9599dc331da8d
+     transit/tsa ecdsa-p256 1 false false c01df83b05360a8b
+     transit/vex ecdsa-p256 1 false false 2fad87d16b706d99
+     nix-transit/cache ed25519 1 false false f1069b13217e5e7d
+OK   montage nix-transit/ présent (B12)
+OK   clé nix-transit/keys/cache présente (B12)
+OK   clé nix-transit/keys/attestation absente
+OK   politique nix-attestation absente
+OK   cle-publique-attestation.txt absent
+étape releve finie : 2026-11-27T10:26:56Z
+OK   K4 : valeur du jeton root absente du journal
+code 0
+=== pose
+étape pose commencée : 2026-11-27T10:26:56Z ; b16-openbao.sh 26947bb665fff31e… ; BANC
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage inmem
+OK   OpenBao initialisé et descellé
+OK   montage nix-transit/ présent (B12)
+OK   clé nix-transit/keys/cache présente (B12)
+OK   clé nix-transit/keys/attestation absente
+OK   politique nix-attestation absente
+OK   cle-publique-attestation.txt absent
+### avant
+montages : cubbyhole/ cubbyhole;identity/ identity;nix-transit/ transit;secret/ kv;sys/ system;transit/ transit
+politiques : default nix-signature root
+audit_non_hmac_request_keys de nix-transit/ : ["input"]
+clés (moteur/nom type version exportable suppression empreinte) :
+     transit/chains ecdsa-p256 1 false false 0a88fb16961b01e6
+     transit/lien ecdsa-p256 1 false false 6853ab0edf825b56
+     transit/scanner ecdsa-p256 1 false false 1ca9599dc331da8d
+     transit/tsa ecdsa-p256 1 false false c01df83b05360a8b
+     transit/vex ecdsa-p256 1 false false 2fad87d16b706d99
+     nix-transit/cache ed25519 1 false false f1069b13217e5e7d
+### écritures (les deux de l'accord)
+1    Key                       Value
+2    Success! Uploaded policy: nix-attestation
+     fichier local cle-publique-attestation.txt écrit : supply-chain-attestation-1:u1NfBLQ4SBsaQO8xsrWYh5Xba7pVa8mG6jK8ddrX+kk=
+### relecture
+     clé : type=ed25519 exportable=false allow_plaintext_backup=false deletion_allowed=false latest_version=1 supports_signing=true
+OK   attributs de la clé attestation
+OK   politique nix-attestation identique à b16/nix-attestation.hcl (hors commentaires)
+### après
+montages : cubbyhole/ cubbyhole;identity/ identity;nix-transit/ transit;secret/ kv;sys/ system;transit/ transit
+politiques : default nix-attestation nix-signature root
+audit_non_hmac_request_keys de nix-transit/ : ["input"]
+clés (moteur/nom type version exportable suppression empreinte) :
+     transit/chains ecdsa-p256 1 false false 0a88fb16961b01e6
+     transit/lien ecdsa-p256 1 false false 6853ab0edf825b56
+     transit/scanner ecdsa-p256 1 false false 1ca9599dc331da8d
+     transit/tsa ecdsa-p256 1 false false c01df83b05360a8b
+     transit/vex ecdsa-p256 1 false false 2fad87d16b706d99
+     nix-transit/attestation ed25519 1 false false c548040d892fdc2d
+     nix-transit/cache ed25519 1 false false f1069b13217e5e7d
+OK   montages inchangés
+OK   réglage d'audit de nix-transit/ inchangé
+OK   seule politique ajoutée : nix-attestation
+OK   seule clé ajoutée : nix-transit/attestation ; clé cache et clés de transit/ inchangées
+étape pose finie : 2026-11-27T10:26:59Z
+OK   K4 : valeur du jeton root absente du journal
+code 0
+=== pose, seconde fois (journal du banc effacé)
+étape pose commencée : 2026-11-27T10:26:59Z ; b16-openbao.sh 26947bb665fff31e… ; BANC
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage inmem
+OK   OpenBao initialisé et descellé
+OK   montage nix-transit/ présent (B12)
+OK   clé nix-transit/keys/cache présente (B12)
+KO   clé nix-transit/keys/attestation déjà présente
+KO   politique nix-attestation déjà présente
+KO   cle-publique-attestation.txt existe déjà
+KO   pose impossible : aucune écriture
+étape pose finie : 2026-11-27T10:26:59Z
+OK   K4 : valeur du jeton root absente du journal
+bilan : 4 ligne(s) KO
+code 1
+=== signer (BANC)
+début : 2026-11-27T10:26:59Z ; b16-signer.sh b07a394085b0a501… ; BANC
+## S1 : préconditions
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+OK   clé attestation du serveur égale à l'archive
+OK   les 3 sorties sont dans le store de B15 et absentes du cache
+     cache : 2382 narinfo, empreinte c1858657e2651c6d
+## S2 : préparation (fermeture des 3 chemins, zstd, puis retrait de ce que le cache a déjà)
+     fermeture copiée : 6 narinfo
+     retiré (déjà dans le cache) : 0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54
+     retiré (déjà dans le cache) : jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f
+     retiré (déjà dans le cache) : wrvmw7a3xidvny7n0za9dpxhfrln8c6m-iana-etc-20251215
+OK   préparation : exactement les 3 narinfo de web, app et image
+     3 narinfo, 0 ligne Sig ; compression Compression: zstd
+     T0 avant signature, clé banc-nix-1 seule : code 2 ; untrusted 3
+## S3 : provenance (énoncé in-toto, SLSA provenance v1)
+     énoncé : 3222 octets, sha256 040016f60a73cbd4… ; sujets pm32a70mmsr9h1kim28glrq9yh5275jl-sample-app.tar.gz aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/bin/sample-app vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0
+     image sha256 19f368989d043ac6c8136ffa8f9b2ccc28bd82425bf9260b19593ad240be1edd ; binaire sha256 7f789fb8db17d461af8c4c1569b78557a4a63f4f5bf47d0a9a8ed6627f00a911
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b16-cache reçu (26 octets, valeur jamais affichée)
+OK   jeton nix-b16-attestation reçu (26 octets, valeur jamais affichée)
+OK   banc : https://127.0.0.1:18203
+     séparation : jeton attestation sur sign/cache : HTTP 403 ; jeton cache sur sign/attestation : HTTP 403
+     lecture de sa clé : cache 200 ; attestation 200 ; croisée (jeton cache sur keys/attestation) 403
+## S5 : signature des 3 narinfo (supply-chain-nix-1)
+signer lot : 3 narinfo, 1 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S6 : signature de la provenance (supply-chain-attestation-1)
+signer DSSE : énoncé 3222 octets (sha256 040016f60a73cbd4…) ; PAE sha256 9722d29e53aa889f… ; préfixe vault:v1 ; signature 64 octets ; keyid supply-chain-attestation-1
+## S7 : révocation
+     révocation de soi : cache HTTP 204 ; attestation HTTP 204
+     après révocation : sign/cache HTTP 403 ; sign/attestation HTTP 403
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé banc-nix-1 de 32 octets ; 3 signature(s) vérifiée(s), 0 en échec
+témoin altéré (aiwn8favhsp14xs1brxhy732jy0cm6gc.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé banc-nix-1 seule : code 0 ; untrusted 0
+verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 3 sujet(s)
+  sujet pm32a70mmsr9h1kim28glrq9yh5275jl-sample-app.tar.gz : sha256 19f368989d043ac6… présent dans l'énoncé
+  sujet sample-app : sha256 7f789fb8db17d461… présent dans l'énoncé
+     témoin de clé : même enveloppe vérifiée avec la clé du cache (keyid changé)
+verifier DSSE (OpenSSL, clé banc-nix-1 de 32 octets) : signature REFUSÉE ; témoin altéré (un octet du payload) : refusé
+## S9 : fusion dans le cache (ajouts seulement)
+     cache : 2385 narinfo ; attestations/ : pm32a70mmsr9h1kim28glrq9yh5275jl.provenance.dsse.json
+OK   les 2382 narinfo existants sont inchangés (c1858657e2651c6d)
+## S10 : substitution dans un store vierge
+     image, app, web : RÉUSSIE ; chemins 6 ; NarHash égaux à B15 : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 1 s ; chemins 2385 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b16-cache : politiques nix-signature, token_ttl 900
+     jeton nix-b16-attestation : politiques nix-attestation, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b16-cache 1 ; refus : anonyme 1,token-nix-b16-attestation 1
+     sign/attestation réussies, par identité : token-nix-b16-attestation 1 ; refus : anonyme 1,token-nix-b16-cache 1
+     empreintes des narinfo dans l'audit : 3 en clair ; égales à la préparation : OUI
+     PAE de la provenance dans l'audit : en clair ; égal au PAE de l'énoncé : OUI
+     énoncé et enveloppe copiés dans /home/gigi/.cache/supply-chain-poc/nix-b16-banc/resultats
+fin : 2026-11-27T10:27:07Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal et de la provenance
+code 0
+=== cache réel inchangé
+     cache-openbao : 2382 narinfo ; attestations/ absent
+fin : 2026-11-27T10:27:07Z

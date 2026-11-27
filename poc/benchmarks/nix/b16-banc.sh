@@ -31,7 +31,7 @@ rb secrets enable -path=nix-transit transit > /dev/null
 rb secrets tune -audit-non-hmac-request-keys=input nix-transit/ > /dev/null
 rb write -f nix-transit/keys/cache type=ed25519 exportable=false allow_plaintext_backup=false > /dev/null
 rb policy write nix-signature b11/nix-signature.hcl > /dev/null
-echo "supply-chain-nix-1:$(rb read -format=json nix-transit/keys/cache | jq -r '.data.keys["1"].public_key')" > "$BANC/cle-publique-cache.txt"
+echo "banc-nix-1:$(rb read -format=json nix-transit/keys/cache | jq -r '.data.keys["1"].public_key')" > "$BANC/cle-publique-cache.txt"
 echo "banc prêt : audit $(rb audit list -format=json | jq -r 'keys | join(",")') ; transit/keys $(rb list -format=json transit/keys | jq -c .) ; nix-transit/keys $(rb list -format=json nix-transit/keys | jq -c .)"
 # Copie de cache-openbao : narinfo copiés, NAR et reste par liens physiques (jamais réécrits par b16-signer.sh, qui n'ajoute que des fichiers).
 C=$HOME/.cache/supply-chain-poc/nix-cache/cache-openbao; mkdir -p "$BANC/cache-openbao"
