@@ -1,0 +1,12 @@
+2026-11-27T09:11:24Z
+dossiers de travail bundle-pipeline-* restants : 0
+écoutes sur 5077 : 0
+tags de tekton/pipelines/prefetch-sample-app (lecture anonyme) : f2 sans-hermeto
+     sans-hermeto -> sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597
+     f2 -> sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+git status (lignes) : 2
+?? resultats/bundle-pipeline-apres-1.log
+?? resultats/bundle-pipeline-pousser-1.log
+51f71663 Fermetures : bundle de la pipeline, additif avant l
+CODE DE SORTIE 0
+2026-11-27T09:11:24Z

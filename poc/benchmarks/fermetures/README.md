@@ -1992,3 +1992,50 @@ Le passage ajoute, après ces 41 cas, 15 cas, soit 56 au total :
   - **BU9 gagne un précédent direct.** La poussée de `f2` dans ce même dépôt a fait 7 écritures, comme chaque tâche. Le texte de BU9 ne change pas, et sa confiance reste moyenne, à cause du délai d'Alloy.
 - **BU2 renvoie à la répétition 3** ([bundle-pipeline-repetition-3](resultats/bundle-pipeline-repetition-3.log), 09:04:19 UTC, `c877c244`) : 41 cas, 0 écart, `5820e5e7…` retrouvé depuis la version versionnée. Le passage tournera sur ce script, commité avec cet additif.
 - **Lecteurs de tags : la limite de la mesure.** « Aucune ligne ne nomme `tekton/` » n'écarte pas un lecteur de `_catalog` qui parcourt tous les dépôts sans en nommer aucun. Rien ici ne dit donc qu'aucun lecteur ne verra ce tag. L'exposition n'est pas neuve : les deux tags `sans-hermeto` des tâches, poussés le 26/11, sont dans le même cas.
+
+## Bundle de la pipeline dans le vrai Zot : résultats (27/11/2026, 09:11 UTC)
+
+Accord du propriétaire : « J'autorise (Recommandé) ». La question nommait :
+- l'objet : le digest complet, le dépôt et le tag, le compte `poc-ecriture`, le fichier `983f2080…` et la tête `51f71663` ;
+- la permanence : le manifeste reste, la permanence du tag n'est pas mesurée, et le droit `update` n'est pas utilisé par le script ;
+- ce que la poussée ouvre ;
+- les deux points non exercés : l'authentification et la vérification par Tekton dans le cluster ;
+- l'activité relevée à 08:57:57 UTC.
+
+**Passage** (09:11:10 à 09:11:24 UTC, [bundle-pipeline-pousser-1](resultats/bundle-pipeline-pousser-1.log), tête `51f71663`) : 56 cas, 0 écart, code de sortie 0. Il est suivi de [bundle-pipeline-apres-1](resultats/bundle-pipeline-apres-1.log) (09:11:24 UTC). Verdicts rendus le 27/11 à 09:12:11 UTC.
+
+| Prédiction | Verdict |
+|---|---|
+| **BU1** | **Tenue.** Accord recopié tel quel, mot de passe présent. Décalage `+01:00`, `SOURCE_DATE_EPOCH` absente, `tkn` 0.46.2 |
+| **BU2** | **Tenue.** 41 cas, 0 écart avant toute écriture dans le vrai Zot. Le Zot jetable redonne `5820e5e7…` depuis la version versionnée, et les refus rejoués tiennent |
+| **BU3** | **Tenue.** 11 326 545 920 octets libres sur `sc-stockage`, `taches.yml` déployé `95a9f5fa…`. La même lecture nomme le seul PipelineRun créé depuis 08:00 UTC, `sample-app-deb-6391fd43…` (`Succeeded`, déclencheur `rattrapage`), et aucun TaskRun en cours |
+| **BU4** | **Tenue.** Juste avant la poussée, les six tags en service sont inchangés, et la garde vaut « libre » |
+| **BU5** | **Tenue.** `tkn bundle push` rend 0. `tekton/pipelines/prefetch-sample-app:sans-hermeto` → `sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597`, relu en lecture anonyme |
+| **BU6** | **Tenue.** Les six tags en service sont inchangés. Le dépôt de la pipeline a les tags `f2 sans-hermeto` |
+| **BU7** | **Tenue.** Une couche, un fichier `prefetch-sample-app`, annotations `v1beta1` / `pipeline` / `prefetch-sample-app`. L'objet égale la version et diffère de `f2` (témoin). Il est accepté par `taches.pub` et refusé par la clé jetable (« invalid signature when validating ASN.1 encoded signature ») |
+| **BU8** | **Tenue.** `taches.yml` déployé inchangé (`95a9f5fa…`). Aucun PipelineRun créé dans `builds` depuis 09:11:10, aucun TaskRun en cours |
+| **BU9** | **Tenue.** 7 écritures, toutes de `poc-ecriture`, de 09:11:20.104 à 09:11:21.271 : deux POST (202), deux PATCH (202), deux PUT de blob (201 ; `841e2bea…` et `0f961778…`), puis le PUT du manifeste par le tag `sans-hermeto` (201). Lues à 09:11:24, moins de 3 s après la dernière écriture. C'est la même forme que la poussée de `f2` |
+| **BU10** | **Tenue.** 56 cas, 0 écart, code de sortie 0. Il ne reste aucun dossier de travail, et le port 5077 est libre (bundle-pipeline-apres-1). Le dépôt ne gagne que les deux journaux |
+
+**Constat.** Dans le vrai Zot, la pipeline sans Hermeto est sous `tekton/pipelines/prefetch-sample-app:sans-hermeto`, au digest prédit par le Zot jetable (`5820e5e7…`). Elle tire les deux tâches sans Hermeto, publie dans `builds/fermetures/essai` et est signée par la clé des tâches. Le tag `f2` et les tags des tâches n'ont pas bougé.
+
+Faisable n'est pas adopté. Rien ne tourne : aucun PipelineRun ne cite ce digest, et ni la liste revue ni la porte ne connaissent les deux tâches.
+
+**Réserves.**
+- **C'est définitif.** Le manifeste et le nom de tag `sans-hermeto` restent dans Zot ; la permanence du tag n'est pas mesurée.
+- **La vérification par Tekton dans le cluster n'est toujours pas exercée.** La première mesure sera le PipelineRun d'essai.
+- **Entre ce bundle et une exécution**, il ne reste que la création d'un run dans `builds`.
+- **Désormais, `pipeline.sh releve` et `bundle-pipeline.sh releve` ont un écart attendu**, puisque `sans-hermeto` est présent.
+
+**Écrit** : un manifeste et ses deux blobs dans Zot, puis, sur cette branche, les journaux et ce README. Rien n'est poussé dans git. Rien dans le cluster ni dans la liste revue.
+
+**Suite**, chacune sur son accord :
+- **le PipelineRun d'essai.** Son relevé doit couvrir :
+  - un éventuel lecteur en service qui jugerait les runs de `builds` face à la liste (s'il existe, la question de la liste revient avant le run) ;
+  - les CronJobs de rattrapage : ce qu'ils lancent, et lequel pose le label ;
+  - les prédictions sur `essai` (`51a822e6`, `.sig` et `.att` de Chains) ;
+  - la vérification par `taches-plateforme` et l'admission par `tekton-references` ;
+  - la règle `_prefetch` de la porte (l. 170, `untrusted_task_refs`, non relue en détail) ;
+- **la liste revue**, sur la branche principale ;
+- **le nettoyage du PVC.** La ConfigMap `fermer-49f060449a` reste ;
+- le constat sur `zot-fermetures`, et les fichiers du service qui écartent `bom.json`.
