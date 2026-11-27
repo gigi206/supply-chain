@@ -793,3 +793,14 @@ gestionnaires était vide (erreur de jq), et la mesure G1 de l'étape `gabarit` 
 encore commité (l'en-tête porte 900d31f6) : 0 écart, gestionnaire `kubectl`. Le premier journal est gardé.
 **Reste** : `gabarit` (accord nommé), puis `reconstruire` (accord nommé : cluster, écritures dans le vrai Zot par `publier-image` et
 Chains, ssh et sudo sur sc-confiance pour l'audit de l'API).
+
+**Additif du 2026-11-27T08:35:29Z : gabarit des déclencheurs porté sur `517161f1` (accord « J'autorise »).**
+[`gabarit`](resultats/declencheurs-go-gabarit.log) : **0 écart, conforme aux prédictions**. L'objet en service est sauvé dans
+`~/.cache/supply-chain-poc/07d/declencheurs-go/avant.json` (sha256 `eb7fab5fac5a…`), pour un retour arrière par `retour`. Le
+TriggerTemplate a été appliqué côté serveur à 08:34:12Z. Bundle `517161f1`, `generation` 1 → 2, gestionnaire `kubectl` seul. Face à
+`avant.json`, seule la ligne du bundle change ; étiquettes et annotations sont inchangées. Le Trigger `sample-app-deb-push` vise
+toujours `sample-app-deb`. Le passage suivant du rattrapage (`rattrapage-deb-29929475`) répond `PRESENT` sans création, l'UID de
+`sample-app-deb-6391fd43…` est inchangé, et aucun PipelineRun n'a été créé dans `builds`. Depuis ce passage, une livraison de Forgejo
+pour un commit neuf construirait avec la pipeline de la 07d. **Réserve** : le changement ne laisse aucune trace dans Loki (pas d'audit
+de l'API) ; il n'est consultable que dans ce journal et dans git. **Reste** : `reconstruire` (accord nommé), VEX des 5 entrées chi,
+lecteurs de l'ancien deb.
