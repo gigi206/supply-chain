@@ -2448,3 +2448,56 @@ Les prédictions sont commitées avant le passage, et la base est effacée à la
   5. effacer la base.
 
 **Ce que la mesure ne décide pas.** Elle ne choisit aucun candidat. Ensuite viendrait un tableau sur papier : candidats, face aux 11 types de Hermeto plus le deb, à la licence et à l'entretien. Le propriétaire le tranche avant tout banc.
+
+## Ce dont le scanner a besoin : préparation, choix et prédictions (12:55:41)
+
+**Accord** : « Oui, lance la mesure ». Script : [scanner-cve.sh](scanner-cve.sh). Son dossier de travail est `~/.cache/supply-chain-argo-l3/scanner-cve`, effacé à la fin.
+
+**Préparation** ([scanner-cve-preparer-1](resultats/scanner-cve-preparer-1.log), de 12:49:18 à 12:52:16 UTC : 9 cas, 0 écart) :
+- **Binaires.** Les archives en cache valent les empreintes épinglées par `plateforme.sh`. Les binaires `grype` et `syft` de mise sont, octet pour octet, ceux de ces archives. Grype 0.104.1 embarque Syft v1.38.0.
+- **`scan-outil`** est construit depuis la principale (`a725fe3c`, go1.24.7), hors réseau.
+- **Base `vulndb/grype:2026-11-27`.**
+  - Le manifeste est `9026f342…` et la couche fait 209 854 479 octets.
+  - La couche, son digest et l'empreinte annoncée valent tous trois `b1f98648…`.
+  - Importée en 171 s, elle occupe 3 483 Mo. Construite à 06:22:11 UTC, schéma v6.1.10, état `valid`.
+
+**Choix dans la base** ([scanner-cve-choisir-1](resultats/scanner-cve-choisir-1.log), [scanner-cve-plages-1](resultats/scanner-cve-plages-1.log), lecture seule) :
+- **zlib 1.2.11**, l'archive C générique. Elle n'est connue que par CPE (`nvd:cpe`), et deux plages la contiennent : CVE-2018-25032 (`>= 1.2.2.2, < 1.2.12`) et CVE-2022-37434 (`<= 1.2.12`). Sous Debian, zlib est rangé sous son paquet source `zlib`, alors que le binaire s'appelle `zlib1g` : c'est le piège du nom.
+- **lodash 4.17.20**, pour le PURL typé. Quatre avis npm la contiennent : GHSA-29mw-wpgm-hmr9, GHSA-35jh-r3h4-6jhm, GHSA-r5fr-rjxr-66jc et GHSA-xxjr-mmjv-4gpg.
+- **curl de Debian 12, en 7.88.1-10.** Le paquet binaire et le paquet source portent le même nom. La base a 186 entrées `debian:distro:debian:12` pour curl.
+- **Formes réelles.**
+  - Syft, sur le binaire Go du banc de la 07d (go1.24.4) :
+    - `stdlib` : version `go1.24.4`, PURL `pkg:golang/stdlib@1.24.4`, CPE `cpe:2.3:a:golang:go:1.24.4:-:…` ;
+    - `chi` : PURL `pkg:golang/github.com/go-chi/chi@v5.2.3#v5`, avec un CPE.
+  - Hermeto (`generic_e2e`) : type `file`, nom de fichier versionné, `pkg:generic/<fichier>?checksum=…&download_url=…`, sans champ `version`. Pour zlib, la forme est reprise telle quelle, avec le nom et l'adresse de zlib ; l'empreinte est remplacée par des zéros, Grype ne la lisant pas.
+- **Une recherche par PURL de chi v5** dans `grype db search` ne rend rien : seul le scan dira si le témoin tient.
+
+**Méthode.**
+- **Le gabarit.** Chaque cas est un SBOM de la forme exacte de la fusion : CycloneDX 1.6, `metadata.component` de type `container`, un seul composant.
+- **Deux passages par cas.** Il est jugé par `grype sbom:` tel quel, puis après `scan-outil fusion` (avec un SBOM vide en second).
+- **L'ingestion.** Ce que lit le décodeur est relevé à chaque fois par `syft convert` : nombre d'artefacts, version, type, PURL et nombre de CPE.
+- **L'environnement.** Grype tourne sous `unshare -rn`, avec les seules variables de `scanner.sh` et un `HOME` vide.
+
+**Prédictions** (`scanner-cve.sh passage`, journal `scanner-cve-passage-1`) :
+
+| Cas | Composant | Tel quel | Par la fusion |
+|---|---|---|---|
+| **T1** | témoin, chi v5.2.3, forme de Syft | les 5 identifiants du VEX du deb `734e2abd`, et eux seuls | les mêmes 5 |
+| **G1** | zlib, forme de Hermeto (sans version) | aucun | aucun : la fusion écarte le composant (0 artefact ingéré) |
+| **G1a** | G1, avec `--add-cpes-if-none` | aucun : pas de version à comparer | aucun |
+| **G2** | zlib, `pkg:generic/zlib@1.2.11` | aucun : ni matcher de PURL, ni CPE | aucun |
+| **G2a** | G2, avec `--add-cpes-if-none` | CVE-2018-25032 et CVE-2022-37434 | les mêmes 2 : le CPE est généré après la fusion |
+| **G3** | G2 avec le CPE `zlib:zlib:1.2.11` | CVE-2018-25032 et CVE-2022-37434 | **aucun** : la fusion perd le CPE |
+| **G4** | zlib, PURL typé `pkg:github/madler/zlib@v1.2.11` | aucun | aucun |
+| **L1** | lodash, `pkg:generic/lodash@4.17.20` | aucun | aucun |
+| **L2** | lodash, PURL typé `pkg:npm/lodash@4.17.20` | les 4 avis | les 4 mêmes |
+| **D1** | curl, `pkg:deb/debian/curl@7.88.1-10?arch=amd64` (forme de Syft, sans distro) | aucun | aucun |
+| **D2** | D1 avec `distro=debian-12` dans le PURL | au moins une, toutes `debian:distro:debian:12`, en correspondance directe | les mêmes |
+| **D3** | D1, avec l'option `--distro debian:12` | les mêmes que D2 | les mêmes que D2 |
+| **S1** | `stdlib` go1.24.4, forme de Syft (avec CPE) | N identifiants | **strictement moins**, tous inclus dans le tel quel ; les perdus sont exactement ceux que seul le CPE trouvait |
+
+**Ce que chaque issue voudrait dire.**
+- **G3 et S1 tenues.** La fusion de la 07a coûte déjà des correspondances : c'est un défaut du scanner, non de Hermeto. Il se corrige en gardant le CPE, ou par `--add-cpes-if-none`, si G2a tient.
+- **G1 tenue.** Le composant generic de Hermeto, sans version, n'est jugeable par aucun réglage. L'objection du propriétaire est alors mesurée.
+- **L2 tenue.** Un PURL typé suffit là où l'écosystème existe.
+- **D1 et D2 tenues.** Pour un deb, il faut `distro=` (ou `--distro`), ce que Syft n'écrit pas sur un `.deb` isolé.
