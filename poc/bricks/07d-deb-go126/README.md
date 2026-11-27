@@ -804,3 +804,32 @@ toujours `sample-app-deb`. Le passage suivant du rattrapage (`rattrapage-deb-299
 pour un commit neuf construirait avec la pipeline de la 07d. **Réserve** : le changement ne laisse aucune trace dans Loki (pas d'audit
 de l'API) ; il n'est consultable que dans ce journal et dans git. **Reste** : `reconstruire` (accord nommé), VEX des 5 entrées chi,
 lecteurs de l'ancien deb.
+
+**Additif du 2026-11-27T09:02:07Z : deb reconstruit par le rattrapage depuis le gabarit neuf (accord « J'autorise »).**
+[`reconstruire`](resultats/declencheurs-go-reconstruire.log) : **0 écart, conforme aux prédictions.**
+- **Archive et purge** : l'ancien PipelineRun (UID `180ff2fd…`, bundle `ed471138`, artefact `60f25f5c`, 3 TaskRuns) a été
+  [archivé](resultats/declencheurs-go-ancien-pr.json) (aucun motif jeton|token), puis purgé sous CronJob `rattrapage-deb` suspendu.
+  Il ne reste ni TaskRun ni pod ; le CronJob a été repris à 08:36:58Z.
+- **Reconstruction** : le rattrapage a recréé le PipelineRun à 08:37:03Z (`CREE|…`, UID neuf `9d20986c…`, origine `rattrapage`).
+  Résultat `True|Succeeded`, bundle `517161f1`, spec égale à celle de `s6-07d-deb-1`, TaskRuns 3/3, `construire` sous Kata sur
+  sc-build. Artefact **`734e2abd`**, le digest prédit (troisième construction identique).
+- **Signatures et audit** : le PipelineRun et ses trois TaskRuns sont signés par Chains. L'audit de l'API compte une création,
+  `declencheurs:rattrapage-deb 201`. Enveloppes **4 → 6** sur `734e2abd`, 8 → 8 sur `60f25f5c`. Le passage suivant répond
+  `PRESENT`, et le CronJob n'est pas suspendu.
+- **Durée** : 20 min 25 s (08:37:03 → 08:57:28Z), dont 19 min 33 s pour l'étape `construire`, contre 7 min 02 s pour
+  `s6-07d-deb-1` (21:25:23 → 21:32:25Z le 26/11). **Cause probable, non prouvée** : la charge de l'hôte. Sa moyenne sur 15 min valait
+  21,15 juste après la fin, avec une compilation `lto1`/`make` d'un autre processus. La charge pendant les deux constructions de la
+  07d n'a pas été relevée.
+
+Relevé Grafana ([premier passage](resultats/releve-grafana-declencheurs.log), [après l'exportateur](resultats/releve-grafana-declencheurs-2.log),
+[script](releve-grafana-declencheurs.sh), copie de celui de l'étape 7) :
+- **Alertes** : aucune alerte active. `kpi_signatures_refusees` vaut 0 sur les 25 séries.
+- **KPI** : `kpi_provenances_pipelinerun` de `734e2abd` passe **de 2 à 3** au passage de l'exportateur qui suit la construction,
+  comme prédit ; celui de `60f25f5c` reste à 4.
+- **Loki** : les Events des pods du PipelineRun y sont (58 lignes).
+- **Réserve** : la suspension et la reprise du CronJob, la purge et le gabarit n'y laissent aucune trace. Les 9 lignes
+  `cronjobs`/`rattrapage-deb` du second passage sont les journaux des requêtes de ce relevé lui-même, lus pour le vérifier.
+
+**Déclencheurs, fait** : les deux chemins visent `517161f1`. **Reste à l'étape 7** : VEX des 5 entrées chi, lecteurs de l'ancien deb.
+Réserves : chemin du webhook non exercé (admis à blanc seulement), porte non rejouée sur la provenance du rattrapage, rejeu de zéro
+ramenant `ed471138` et `60f25f5c`.

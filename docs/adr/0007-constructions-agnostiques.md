@@ -285,3 +285,13 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
   les cinq règles du PoC sans violation.
 - **Conséquence pour cet ADR** : aucune décision ne change. Le changement de compilateur traverse la voie deb sans toucher aux
   gabarits ni aux règles de la porte ; seule la liste revue reçoit la tâche re-signée.
+
+**Additif du 27/11/2026, écrit à 2026-11-27T08:59:13Z : déclencheurs du deb portés sur la pipeline de la 07d (brique 07d, étape 7)** ([prédictions](../../poc/bricks/07d-deb-go126/resultats/declencheurs-go-predictions.md), [journal](../../poc/bricks/07d-deb-go126/resultats/declencheurs-go-reconstruire.log)).
+- **Mesuré** : changer la pipeline d'une forme en service ne touche qu'une ligne, la valeur du bundle dans son gabarit. Le Trigger,
+  le CronJob, `main.go` et les droits restent inchangés. Le rattrapage a reconstruit le deb depuis ce gabarit (`734e2abd`, spec
+  égale à celle du PipelineRun manuel `s6-07d-deb-1`). Le rattrapage a lu le gabarit neuf sans
+  redémarrage ; pour l'EventListener, ce n'est pas mesuré.
+- **Conséquence pour la règle générique** : reconstruire un commit déjà construit demande de purger son PipelineRun, car le nom
+  dérivé du commit sert d'anti-rejeu. La purge doit se faire CronJob suspendu, sinon le rattrapage peut recréer le PipelineRun
+  pendant qu'il en reste des TaskRuns.
+- **Non mesuré** : le chemin du webhook après la bascule (admis à blanc seulement) ; la porte sur la provenance du rattrapage.

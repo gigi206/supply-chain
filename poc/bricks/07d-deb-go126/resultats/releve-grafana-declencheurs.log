@@ -1,0 +1,42 @@
+# relevé 2026-11-27T08:58:38Z
+## alertes actives
+ null
+ 0
+## KPI : provenances de PipelineRun par digest du deb (exportateur de la 20)
+__name__=kpi_provenances_pipelinerun,depot=builds/sample-app-deb,digest=60f25f5c3fb5,instance=127.0.0.1:9101,job=fichiers 4
+__name__=kpi_provenances_pipelinerun,depot=builds/sample-app-deb,digest=734e2abd6ea8,instance=127.0.0.1:9101,job=fichiers 2
+## KPI : signatures refusées, passage de l'exportateur
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=3a7ca1b14dbf,famille=prov,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=3a7ca1b14dbf,famille=scan,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=3a7ca1b14dbf,famille=sig,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=3a7ca1b14dbf,famille=vex,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=3a7ca1b14dbf,famille=vsa,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=f5e6bcb0e0fb,famille=prov,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=f5e6bcb0e0fb,famille=scan,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=f5e6bcb0e0fb,famille=sig,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=f5e6bcb0e0fb,famille=vex,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app,digest=f5e6bcb0e0fb,famille=vsa,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=60f25f5c3fb5,famille=prov,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=60f25f5c3fb5,famille=scan,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=60f25f5c3fb5,famille=sig,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=60f25f5c3fb5,famille=vex,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=60f25f5c3fb5,famille=vsa,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-rpm,digest=07b7bd6feb48,famille=prov,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-rpm,digest=07b7bd6feb48,famille=scan,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-rpm,digest=07b7bd6feb48,famille=sig,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-rpm,digest=07b7bd6feb48,famille=vex,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-rpm,digest=07b7bd6feb48,famille=vsa,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=734e2abd6ea8,famille=prov,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=734e2abd6ea8,famille=scan,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=734e2abd6ea8,famille=sig,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=734e2abd6ea8,famille=vex,instance=127.0.0.1:9101,job=fichiers 0
+__name__=kpi_signatures_refusees,depot=builds/sample-app-deb,digest=734e2abd6ea8,famille=vsa,instance=127.0.0.1:9101,job=fichiers 0
+instance=127.0.0.1:9101,job=fichiers 801.1670000553131
+## Loki : lignes citant les objets de la reconstruction (3 h)
+-- sample-app-deb-6391fd43
+job=evenements-k8s 58
+job=loki.source.journal.journal 17
+-- rattrapage-deb
+job=evenements-k8s 1116
+job=loki.source.journal.journal 537
+-- CronJob rattrapage-deb (patch, 3 h)
