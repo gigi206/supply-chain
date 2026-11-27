@@ -2281,3 +2281,35 @@ Ce que le relevé 2 a mesuré :
 - `ec` v0.10.42, sur le poste. L'image en service de la porte n'est pas comparée à cette copie.
 - Rien n'est jugé sur une image : aucune construction ne lit la fermeture d'essai.
 - Les versions signées `tache/prefetch-gomod.v3.signee.yaml` et `tache/publier-fermeture.v2.signee.yaml` ne sont que sur cette branche, qui n'est pas poussée.
+
+## Liste revue sur la branche principale : verdicts de la répétition (10:20:28)
+
+**Répétition 1** ([liste-revue-repetition-1](resultats/liste-revue-repetition-1.log), de 10:19:03 à 10:19:05 UTC, journal gardé) : 40 cas, 10 écarts, tous dus au script. Dans son dossier de travail, hors du dépôt, le raccourci `ec` de mise ne trouve aucune version (« No version is set for shim: ec ») : ni `ec opa check`, ni les tests, ni les évaluations de la porte n'ont tourné. « Résultats identiques » passait alors à vide, deux listes vides étant égales. **Correction** : le binaire est figé par `mise which ec`, et ce cas compte désormais les lignes (39).
+
+**Répétition 2** ([liste-revue-repetition-2](resultats/liste-revue-repetition-2.log), de 10:19:34 à 10:19:46 UTC) : **40 cas, 0 écart, code 0.** Rien n'est écrit ; le dossier de travail est effacé.
+
+| Prédiction | Verdict | Mesure |
+|---|---|---|
+| **LR1** | **Tenue.** 16 cas sans écart. La tête de la principale est `bd49e9fc` (07d), et la liste n'a pas bougé depuis `e0f94cf4` | relevé |
+| **LR2** | **Tenue.** Rendu égal aux fichiers versionnés ; 0 ligne ôtée, 10 ajoutées ; `git apply` redonne `bdefa74d…` | rendu |
+| **LR3** | **Tenue.** 16 clés aux mêmes noms ; en plus `prefetch-gomod@cdcd0efb` et `publier-fermeture@da8ba68a`, 0 en moins ; premières références inchangées (`5e7e5662`, `7fa92ad3`) ; ordre gardé ; 25 références, aucune date | yq |
+| **LR4** | **Tenue.** `ec opa check` code 0 sous les deux listes ; 39 tests sur 39 passent ; résultats identiques sur 39 lignes | bibliothèque `ebd3fbd2`, ec v0.10.42 |
+| **LR5** | **Tenue.** La fermeture d'essai n'est pas prouvée sous la liste d'avant, avec le motif « 2 provenance(s) vérifiée(s) par la clé de Chains, aucune conforme » ; elle est prouvée sous la liste proposée. f2 `74c265e7` est prouvée sous les deux | `_fermeture_prouvee`, vraie vérification |
+| **LR6** | **Tenue.** Les cinq témoins donnent 0. Avec une autre clé : « 0 provenance(s) vérifiée(s) », la signature ne correspond pas. Avec `cdcd0efb` seule, `da8ba68a` seule, ou un autre dépôt Forgejo : 2 provenances vérifiées, aucune conforme. La forme `deb` donne 0 aussi | témoins |
+| **LR7** | **Tenue.** Dry-run sans message ; clé rendue `bdefa74d…` ; 13 autres clés inchangées (`4af753b9…`) ; après coup, liste déployée `95a9f5fa…` et resourceVersion `2530708` inchangées | `--dry-run=server` |
+| **LR8** | **Tenue.** 40 cas, 0 écart, code 0 | bilan |
+
+**Constat.** Ce qui était déduit au PipelineRun d'essai est maintenant mesuré sur l'hôte. Avec la liste en service, la porte ne tient pas la fermeture d'essai pour prouvée. Avec la liste proposée, elle la tient pour prouvée, et f2 reste prouvée. Il faut les deux références : une seule ne suffit pas.
+
+**Ce que la pose changerait**, d'après ces mesures :
+- **Gagné.** La porte accepterait les deux nouvelles versions dans toute provenance qu'elle juge. Une construction de l'image qui lirait une fermeture sans Hermeto pourrait donc passer la porte.
+- **Inchangé.** Aucune construction en service ne lit cette fermeture. Les premières références, les tests de la porte et les autres clés ne bougent pas.
+
+**Limites.**
+- C'est mesuré avec la porte évaluée sur l'hôte (ec v0.10.42, bibliothèque `ebd3fbd2`), pas avec un Job de la porte sur une image.
+- Le dry-run ne dit rien des lecteurs qui liraient la ConfigMap entre le commit et la pose.
+
+**Reste**, chaque étape sur accord :
+1. le commit du diff sur la principale. **Qui l'applique** est à décider par le propriétaire : la copie de travail est celle de la session 07d, qui commite en ce moment ;
+2. la pose : `liste-revue.sh poser` sur accord nommé, juste après le commit, avec sa garde ;
+3. la poussée, à part.

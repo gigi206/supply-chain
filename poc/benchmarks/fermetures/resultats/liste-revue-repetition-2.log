@@ -1,0 +1,68 @@
+2026-11-27T10:19:34Z
+## principale et liste en service
+     tête de claude/focused-fermi-ul5y20 : bd49e9fc 2026-11-27T11:14:24+01:00 (dernier commit : 07d, étape 7 : relevé des dates posé sur sc-stockage (accord « J'autorise la pose »),)
+     derniers commits de la principale sur la liste : e0f94cf4 2026-11-26T22:19:20+01:00 aa972022 2026-11-26T18:43:52+01:00 73e6a2e4 2026-11-26T18:09:52+01:00
+OK   liste de la principale (git show), sha256 : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d
+OK   liste déployée (porte/porte, clé taches.yml), sha256 : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d
+OK   liste de la copie de travail principale (fichier lu), sha256 : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d
+OK   porte.rego : principale = déployé : f16c81acc094b3f2 f16c81acc094b3f2
+OK   ConfigMap porte : gestionnaires (dernier patch de taches.yml par la 07d) : kubectl Apply 2026-11-23T22:31:20Z ; kubectl-patch Update 2026-11-26T21:51:07Z
+     resourceVersion 2530708 ; clés : 14 ; empreinte des 13 autres clés : 4af753b9c73eada0
+## bundles et run d'essai
+OK   tekton/tasks/prefetch-gomod:sans-hermeto : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   tekton/tasks/publier-fermeture:sans-hermeto : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   énoncés de essai@51a822e62ef1 vérifiés par la clé de Chains : 2
+OK   tâches citées par la provenance du PipelineRun (pipelineTask) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550 sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+## liste d'avant
+OK   références cdcd0efb et da8ba68a dans la liste d'avant : 0 0
+OK   liste d'avant : clés, références, expires_on ou effective_on : 16 23 0
+OK   ancres : dernière référence de chaque bloc (ligne suivante de 2 espaces) : 1 1
+## lecteurs de la principale
+OK   témoin de la recherche : même motif sur publier-essai (preuves.sh l. 1210, predire-publier-essai.sh l. 46 et 48) : 3
+OK   lecteurs qui prennent la référence suivant la clé (getline) de prefetch-gomod ou publier-fermeture : 0
+     préfixes demandés par ref_revue sur ces deux clés : publier-fermeture@7fa92ad3
+     première référence (latest_trusted_ref, trusted.rego l. 650) : prefetch-gomod 5e7e5662, publier-fermeture 7fa92ad3
+## bibliothèque et versions signées
+OK   commit ebd3fbd270297c15f590f4023360465ffb41d4fe présent dans /home/gigi/.cache/supply-chain-poc/08/telechargements/conforma-policy : commit
+OK   versions signées de cette branche (tache/) : 2
+## rendu de la liste proposée (base : la principale)
+OK   liste proposée = liste/taches.yml versionné ; diff = liste/taches.diff versionné : égal égal
+     liste proposée : sha256 bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072
+OK   diff : lignes ôtées, lignes ajoutées : 0 10
+OK   git apply du diff sur la liste de la principale (hors dépôt) = liste proposée : bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072
+## analyse YAML (yq)
+OK   clés : avant, après, mêmes noms : 16 16 mêmes
+OK   références en plus (après moins avant), références en moins : prefetch-gomod@cdcd0efb publier-fermeture@da8ba68a | 0
+OK   première référence de chaque clé inchangée (latest_trusted_ref) : inchangée
+OK   ordre des références par clé : avant = début de après : 0
+OK   après : références en tout, expires_on ou effective_on : 25 0
+## ec opa check et ec opa test, bibliothèque ebd3fbd270297c15f590f4023360465ffb41d4fe (ec v0.10.42)
+     ec opa check (avant) : code 0
+     ec opa check (apres) : code 0
+OK   tests de porte_test.rego : PASS sous l'ancienne liste / tests : 39/39
+OK   résultats des tests identiques sous les deux listes (lignes, puis comparaison) : 39 identiques
+## porte évaluée sur l'hôte : _fermeture_prouvee (porte.rego de la principale, vraie vérification de signature)
+OK   builder.id de policy.yaml (principale) : 1
+OK   témoins de liste : une seule des deux références : 1 0 0 1
+       motif : 2 provenance(s) vérifiée(s) par la clé de Chains, aucune conforme ; erreurs : 
+OK   essai@51a822e62ef1, liste d'avant (prouvée ?) : 0
+OK   essai@51a822e62ef1, liste proposée : 1
+OK   f2 sample-app@74c265e703fb, liste d'avant : 1
+OK   f2 sample-app@74c265e703fb, liste proposée : 1
+       motif : 0 provenance(s) vérifiée(s) par la clé de Chains, aucune conforme ; erreurs : verify image attestation signature: no matching attestations: accepted signatures do not match threshold, Found: 0, Expected 1
+ accepted signa
+OK   témoin : essai, liste proposée, autre clé : 0
+       motif : 2 provenance(s) vérifiée(s) par la clé de Chains, aucune conforme ; erreurs : 
+OK   témoin : essai, prefetch-gomod@cdcd0efb seule ajoutée : 0
+       motif : 2 provenance(s) vérifiée(s) par la clé de Chains, aucune conforme ; erreurs : 
+OK   témoin : essai, publier-fermeture@da8ba68a seule ajoutée : 0
+       motif : 2 provenance(s) vérifiée(s) par la clé de Chains, aucune conforme ; erreurs : 
+OK   témoin : essai, liste proposée, autre dépôt Forgejo : 0
+OK   témoin : essai, liste proposée, forme deb : 0
+## patch de la seule clé taches.yml en --dry-run=server
+OK   dry-run : code, taches.yml rendu = liste proposée : 0 bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072
+OK   dry-run : autres clés inchangées : 4af753b9c73eada0a13932dcb9702a0b49eb8cd0ecbba6d6ec462aedf0550a09
+OK   après le dry-run : liste déployée, resourceVersion : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d 2530708
+## bilan : 40 cas, 0 écart(s)
+CODE DE SORTIE 0
+2026-11-27T10:19:46Z

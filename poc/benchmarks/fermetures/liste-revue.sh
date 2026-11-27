@@ -33,6 +33,8 @@ F=poc/bricks/08-trust-plane/politique/porte/taches.yml
 R08=poc/bricks/08-trust-plane/politique/porte
 CPOL=$O/telechargements/conforma-policy       # bibliothèque de l'image de la porte (s4d2.sh l. 33)
 CPOL_COMMIT=ebd3fbd270297c15f590f4023360465ffb41d4fe   # v1.0.28 (politique.sh l. 102)
+EC=$(mise which ec 2> /dev/null)              # binaire de mise.toml (le raccourci ec échoue hors du dépôt : répétition 1)
+[ -x "$EC" ] || { echo "ARRÊT : ec introuvable par mise which" >&2; exit 1; }
 AVANT=95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d   # liste de la principale e0f94cf4, posée par la 07d (26/11 21:51:07Z)
 TACHE_PREFETCH=sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
 TACHE_PUBLIER=sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
@@ -117,9 +119,9 @@ prouvee() { # liste clé dépôt digest git : 1 si _fermeture_prouvee, 0 sinon (
   f=$(jq -nc --arg r "$REG_HOTE/$3@$4" --arg d "$REG/$3" --arg g "$4" --arg s "$5" \
     '{ref: $r, depot: $d, digest: $g, git: $s, forme: "gomod", preparation: "preparer-entrees", resultat: "FERMETURE_ARTIFACT_INPUTS"}')
   q="f := $f; data.porte._fermeture_prouvee(f)"
-  r=$(cd "$W/bib" && DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt ec opa eval -f json -d policy -d porte.rego -d "$1" -d "donnees-$2.json" "$q" < /dev/null | jq '.result // [] | length')
+  r=$(cd "$W/bib" && DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt "$EC" opa eval -f json -d policy -d porte.rego -d "$1" -d "donnees-$2.json" "$q" < /dev/null | jq '.result // [] | length')
   echo "$r"
-  [ "$r" = 1 ] || (cd "$W/bib" && DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt ec opa eval -f json -d policy -d porte.rego -d "$1" -d "donnees-$2.json" "f := $f; m := data.porte._motif(f)" < /dev/null \
+  [ "$r" = 1 ] || (cd "$W/bib" && DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt "$EC" opa eval -f json -d policy -d porte.rego -d "$1" -d "donnees-$2.json" "f := $f; m := data.porte._motif(f)" < /dev/null \
     | jq -r '"       motif : " + (.result[0].bindings.m // "-" | .[0:220])') >&2
 }
 
@@ -141,15 +143,15 @@ repetition() {
   attendu "première référence de chaque clé inchangée (latest_trusted_ref)" "$(cmp -s <(awk '!v[$1]++' "$W/refs-avant") <(awk '!v[$1]++' "$W/refs-apres") && echo inchangée)" inchangée
   attendu "ordre des références par clé : avant = début de après" "$(for c in $(cut -d' ' -f1 "$W/refs-avant" | sort -u); do a=$(awk -v c="$c" '$1 == c {print $2}' "$W/refs-avant" | paste -sd' ' -); b=$(awk -v c="$c" '$1 == c {print $2}' "$W/refs-apres" | paste -sd' ' -); case "$b" in "$a"*) ;; *) echo "$c";; esac; done | grep -c .)" 0
   attendu "après : références en tout, expires_on ou effective_on" "$(grep -c . "$W/refs-apres") $(grep -cE 'expires_on|effective_on' "$W/apres.yml")" "25 0"
-  echo "## ec opa check et ec opa test, bibliothèque $CPOL_COMMIT (ec $(ec version 2> /dev/null | awk '/^Version/ {print $2}'))"
+  echo "## ec opa check et ec opa test, bibliothèque $CPOL_COMMIT (ec $("$EC" version 2> /dev/null | awk '/^Version/ {print $2}'))"
   bib "$W/bib-avant" "$W/avant.yml"; bib "$W/bib-apres" "$W/apres.yml"
   for v in avant apres; do
-    (cd "$W/bib-$v" && ec opa check policy porte.rego porte_test.rego < /dev/null > "$W/check-$v.out" 2>&1); echo "     ec opa check ($v) : code $?"
-    (cd "$W/bib-$v" && ec opa test -v policy porte.rego porte_test.rego taches.yml < /dev/null > "$W/test-$v.out" 2>&1)
+    (cd "$W/bib-$v" && "$EC" opa check policy porte.rego porte_test.rego < /dev/null > "$W/check-$v.out" 2>&1); echo "     ec opa check ($v) : code $?"
+    (cd "$W/bib-$v" && "$EC" opa test -v policy porte.rego porte_test.rego taches.yml < /dev/null > "$W/test-$v.out" 2>&1)
     grep -E '^data\.porte_test\.[a-z0-9_]+: [A-Z]+' "$W/test-$v.out" | sed -E 's/ \([0-9.]+[µmn]?s\)$//' | sort > "$W/test-$v.res"
   done
   attendu "tests de porte_test.rego : PASS sous l'ancienne liste / tests" "$(grep -c ': PASS$' "$W/test-avant.res")/$(grep -c '^test_' "$W/bib-avant/porte_test.rego")" "$(grep -c '^test_' "$W/bib-avant/porte_test.rego")/$(grep -c '^test_' "$W/bib-avant/porte_test.rego")"
-  attendu "résultats des tests identiques sous les deux listes" "$(cmp -s "$W/test-avant.res" "$W/test-apres.res" && echo identiques)" identiques
+  attendu "résultats des tests identiques sous les deux listes (lignes, puis comparaison)" "$(grep -c . "$W/test-apres.res") $(cmp -s "$W/test-avant.res" "$W/test-apres.res" && echo identiques)" "39 identiques"
   echo "## porte évaluée sur l'hôte : _fermeture_prouvee (porte.rego de la principale, vraie vérification de signature)"
   mkdir -p "$W/bib" && cp -r "$W/bib-avant/policy" "$W/bib-avant/porte.rego" "$W/bib/"
   k get cm -n porte porte -o json | jq -j '.data["chains.pub"]' > "$W/bib/chains.pub"
@@ -174,7 +176,7 @@ repetition() {
   attendu "témoin : essai, liste proposée, autre dépôt Forgejo" "$(prouvee liste-apres.yml chains builds/fermetures/essai "$FERMETURE" https://sc-stockage.poc.test:3000/workspace/autre.git)" 0
   attendu "témoin : essai, liste proposée, forme deb" "$(jq -nc --arg r "$REG_HOTE/builds/fermetures/essai@$FERMETURE" --arg d "$REG/builds/fermetures/essai" --arg g "$FERMETURE" --arg s "$DEPOT_GIT" \
     '{ref: $r, depot: $d, digest: $g, git: $s, forme: "deb", preparation: "preparer-deb", resultat: "FERMETURE_DEB_ARTIFACT_INPUTS"}' \
-    | { read -r f; cd "$W/bib" && DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt ec opa eval -f json -d policy -d porte.rego -d liste-apres.yml -d donnees-chains.json "f := $f; data.porte._fermeture_prouvee(f)" < /dev/null | jq '.result // [] | length'; })" 0
+    | { read -r f; cd "$W/bib" && DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt "$EC" opa eval -f json -d policy -d porte.rego -d liste-apres.yml -d donnees-chains.json "f := $f; data.porte._fermeture_prouvee(f)" < /dev/null | jq '.result // [] | length'; })" 0
   echo "## patch de la seule clé taches.yml en --dry-run=server"
   local rv0 a0
   rv0=$(k get cm -n porte porte -o jsonpath='{.metadata.resourceVersion}'); a0=$(autres_cles)
