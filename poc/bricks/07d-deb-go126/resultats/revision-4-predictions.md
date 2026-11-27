@@ -386,3 +386,11 @@ tenue.** Packaging de la 1.0.0-4 : `entrees/sample-app/packaging-deb@sha256:d4b7
 | Id | Prédiction | Confiance |
 |---|---|---|
 | R4 | 8 cas, 0 écart : verrou inchangé depuis `bf5ad049`, seule entrée de `fermeture-go.sh`, égal au verrou du packaging publié `d4b7f14c` ; `e47f8719` servi par Zot ; rendu de `construire-deb` égal entre `deb-go.sh` et `deb-go-4.sh`, sans référence au packaging ; signature versionnée inchangée depuis `fa27fbdb` ; tag `:07d` de `construire-deb` = `fc29f221`. Donc ni nouvelle fermeture ni nouvelle tâche : R5 se réduit à la pipeline | Haute |
+
+## R4 : résultat du passage 1 (écrit à 2026-11-27T15:06:16Z)
+
+Lancé à 15:06:05Z, HEAD `9bbbaa37` ; [journal](r4-inchanges.log) : 8 cas, **1 écart**. Le cas « seule entrée du dépôt lue » mesure
+`PKGV/verrou-deb.txt`, alors que j'attendais `$PKGV/verrou-deb.txt` : `grep -o` ne capture pas le `$`. C'est une faute de la valeur
+attendue, pas une différence de fond. Les 7 autres cas sont conformes : verrou inchangé et égal à celui du packaging publié,
+`e47f8719` servi, rendu de `construire-deb` égal et sans référence au packaging, signature inchangée, tag `:07d` = `fc29f221`.
+Valeur attendue corrigée ; passage `-2` ([journal](r4-inchanges-2.log)) : 8 cas, 0 écart.

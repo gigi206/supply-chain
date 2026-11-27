@@ -25,7 +25,7 @@ echo "# R4 : fermeture et construire-deb inchangées, $(date -u +%FT%TZ), $(git 
 [ ! -e ~/.cache/supply-chain-poc/07d/r4-inchanges ] || find ~/.cache/supply-chain-poc/07d/r4-inchanges -delete
 mkdir -p "$X/tire"
 attendu "verrou de packaging/ inchangé depuis bf5ad049" "$(git diff --quiet bf5ad049 HEAD -- $h/packaging/verrou-deb.txt && echo inchangé || echo changé)" inchangé
-attendu "fermeture-go.sh : seule entrée du dépôt lue, le verrou de packaging/" "$(grep -o 'PKGV/[a-z/.-]*' $h/fermeture-go.sh | sort -u | paste -sd' ')" '$PKGV/verrou-deb.txt'
+attendu "fermeture-go.sh : seule entrée du dépôt lue, le verrou de packaging/" "$(grep -o 'PKGV/[a-z/.-]*' $h/fermeture-go.sh | sort -u | paste -sd' ')" 'PKGV/verrou-deb.txt'
 (cd "$X/tire" && anon oras pull --ca-file "$P/ca-poc.crt" --no-tty "$REG_HOTE/entrees/sample-app/packaging-deb@$PKG4" > /dev/null 2>&1)
 attendu "verrou du packaging publié d4b7f14c égal à celui de packaging/" "$(cmp -s "$X/tire/verrou-deb.txt" $h/packaging/verrou-deb.txt && echo égal || echo différent)" égal
 attendu "fermeture e47f8719 servie par Zot (digest relu)" "$(anon crane digest "$REG_HOTE/builds/fermetures/sample-app-deb@$FERMGO" 2>&1)" "$FERMGO"
