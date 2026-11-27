@@ -55,3 +55,18 @@
 - **Sources de Node 24.22.3** : l'archive peut contenir des blobs pré-générés (WebAssembly de `undici`, de `cjs-module-lexer` ou d'`amaro`, par exemple). Ils sont comptés en K9 et ne sont pas audités.
 - **Pas de provenance** : ce jalon construit et vérifie, il ne signe rien et n'émet aucune attestation. Ce n'est donc pas du SLSA L3. Signer les nouveaux chemins avec `supply-chain-nix-1` demanderait un nouveau jeton fils, donc un accord.
 - **Recherche par nom** : comme en B7, c'est une borne. Un binaire mal nommé et non marqué y échapperait.
+
+## Additif du 27/11/2026, avant le passage 2 (choix « Épingler aa78545f »)
+
+- **Changement :** `b15/flake.nix` épingle la source de fakeroot sur le commit `aa78545fdb4bcc61e485ed81954a7c062f39157b` de salsa, avec le NAR mesuré `sha256-tZn0YTTeY+sh1mRYZUDDwwD/t01Ssr+QMSandJ/LOGc=`. Les dérivations de `app` et `web` ne changent pas (`497z5gsd…` et `03akrcvz…`).
+- **Ce qui reste à construire :** dans le store de B15, 7 dérivations (fakeroot et les six de l'image).
+- **La source n'est pas retéléchargée :** au passage 1, Nix a enregistré l'arbre reçu de salsa au chemin de son empreinte réelle (`vd9sx296…-source`, `ultimate`). Il l'a fait malgré l'échec, et ce chemin sert tel quel.
+- **Corrections du script, faites avant de lancer :**
+  - K1 compte sans les `.drv` ;
+  - K2 ne retient que des noms entiers ;
+  - `REPRISE=1` ne saute plus que le refus du store existant, et L1 ne construit que ce qui manque.
+
+| N° | Prédiction |
+|---|---|
+| P11 | fakeroot et l'image se construisent dans le store de B15, sans aucun autre téléchargement ni substitut |
+| P7, P8 et P9 pour l'image | Mêmes prédictions qu'au tableau ci-dessus |

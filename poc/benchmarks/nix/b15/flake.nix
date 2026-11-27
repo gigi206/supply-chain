@@ -60,6 +60,19 @@
             disallowedReferences = [ go124 ];
             passthru = old.passthru // { goBootstrap = go124; };
           });
+          # B15, passage 2 (27/11/2026, choix « Épingler aa78545f ») : l'étiquette upstream/1.37.2 de salsa sert un arbre
+          # sans debian/ (NAR sha256-tZn0YTTe…), plus celui que nixpkgs épingle (sha256-TU/9oltd…) ; épinglé sur le commit
+          # qu'elle désigne aujourd'hui, avec l'empreinte mesurée le 27/11 (resultats/b15.md). Seul écart : debian/, que la
+          # recette ne lit pas.
+          fakeroot = prev.fakeroot.overrideAttrs (old: {
+            src = prev.fetchFromGitLab {
+              owner = "clint";
+              repo = "fakeroot";
+              rev = "aa78545fdb4bcc61e485ed81954a7c062f39157b";
+              domain = "salsa.debian.org";
+              hash = "sha256-tZn0YTTeY+sh1mRYZUDDwwD/t01Ssr+QMSandJ/LOGc=";
+            };
+          });
         };
 
       construire = pkgs: rec {

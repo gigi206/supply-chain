@@ -4,7 +4,7 @@
 # clé de confiance supply-chain-nix-1 ; tout ce qui n'y est pas est construit ici. Prédictions : resultats/b15-predictions.md.
 # Lancement (construction longue, survit à la session) :
 #   systemd-run --user --unit nix-b15 --collect --same-dir -E PATH="$PATH" -E HOME="$HOME" bash -c 'poc/benchmarks/nix/b15.sh > poc/benchmarks/nix/resultats/b15.log 2>&1'
-# REPRISE=1 : store déjà rempli (passage précédent) ; ni refus du store existant ni L1 ; contrôles sur les sorties valides seulement.
+# REPRISE=1 : store déjà rempli (passage précédent) ; ni refus du store existant ni L0 ; L1 ne construit que ce qui manque.
 set -uo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")" || exit 1
@@ -23,9 +23,9 @@ OPTS=(--store "$S" --option substituters "file://$CACHE" --option trusted-public
 echo "début : $(date -u +%FT%TZ) ; b15.sh $MOI…${REPRISE:+ ; REPRISE} ; flake $(sha256sum < b15/flake.nix | cut -c1-16)…"
 nix --version; df -h "$HOME" | tail -1
 
-if [ -z "${REPRISE:-}" ]; then
-echo "## L0 : prix dans le store neuf"
+echo "## L0 : prix dans le store ${REPRISE:+déjà rempli}${REPRISE:-neuf}"
 nix build "${OPTS[@]}" --dry-run ./b15#image 2>&1 | grep -E 'will be (built|fetched)' || true
+if true; then
 
 echo "## L1 : construction (P1)"
 t0=$(date +%s)
@@ -37,33 +37,33 @@ else
   tail -40 "$W/build.log"; exit 1
 fi
 mapfile -t OUT < "$W/sorties.txt"; WEB=${OUT[0]}; APP=${OUT[1]}; IMG=${OUT[2]}
-else
-  echo "## L1 : sauté (REPRISE) ; sorties valides du store"
-  WEB=$(nix path-info --store "$S" ./b15#web 2>/dev/null); APP=$(nix path-info --store "$S" ./b15#app 2>/dev/null); IMG=$(nix path-info --store "$S" ./b15#image 2>/dev/null)
 fi
 printf '     web %s\n     app %s\n     image %s\n' "$WEB" "$APP" "$IMG"
 echo "     chemins valides : $(nix path-info --store "$S" --all | wc -l) ; taille du store : $(du -sh "$R" | cut -f1)"
 
 echo "## K1 : origine des chemins (P2)"
-nix path-info --store "$S" --all --json > "$W/chemins.json"
+nix path-info --store "$S" --all --json --json-format 1 > "$W/chemins.json"
 python3 -I - "$W/chemins.json" "$CACHE" "${PUB%%:*}" <<'EOF'
+# Hors .drv (jamais « ultimate »). Substitué = porte la signature de notre clé ; ajouté par l'évaluation = CA, non signé,
+# non construit (fichiers de nixpkgs) ; construit ou téléchargé ici = ultimate.
 import json, os, sys
 d = json.load(open(sys.argv[1])); cache = sys.argv[2]; nom = sys.argv[3]
 d = d if isinstance(d, list) else [dict(path=k, **(v or {})) for k, v in d.items()]
-construits = [x for x in d if x.get("ultimate")]
-subst = [x for x in d if not x.get("ultimate")]
-hors = [x["path"] for x in subst if not os.path.exists(os.path.join(cache, x["path"][11:43] + ".narinfo"))]
-sig = [x["path"] for x in subst if not any(s.startswith(nom + ":") for s in x.get("signatures") or []) and not x.get("ca")]
-ca = [x["path"] for x in subst if x.get("ca")]
-print(f"     construits ici : {len(construits)} ; substitués : {len(subst)} (dont {len(ca)} à adresse de contenu)")
-print(f"     substitués absents de cache-openbao : {len(hors)} ; substitués sans signature {nom} (hors CA) : {len(sig)}")
-for p in (hors + sig)[:10]: print("       " + p)
+d = [x for x in d if not x["path"].endswith(".drv")]
+signe = lambda x: any(g.startswith(nom + ":") for g in x.get("signatures") or [])
+dans = lambda x: os.path.exists(os.path.join(cache, x["path"][11:43] + ".narinfo"))
+ici = [x for x in d if x.get("ultimate")]; subst = [x for x in d if not x.get("ultimate") and signe(x)]
+autres = [x for x in d if not x.get("ultimate") and not signe(x)]
+print(f"     hors .drv : {len(d)} ; construits ou téléchargés ici : {len(ici)} (dont {sum(1 for x in ici if x.get('ca'))} sources)")
+print(f"     substitués (signés {nom}) : {len(subst)}, dont {sum(1 for x in subst if x.get('ca'))} sources ; absents de cache-openbao : {sum(1 for x in subst if not dans(x))}")
+print(f"     ni construits ni signés : {len(autres)}, dont à adresse de contenu {sum(1 for x in autres if x.get('ca'))} (fichiers ajoutés par l'évaluation)")
+for x in [x for x in autres if not x.get("ca")][:10]: print("       NON CA : " + x["path"])
 EOF
-
 echo "## K2 : graines (P3)"
-n=$(nix path-info --store "$S" --all | grep -c -i -E 'rust|cargo|bootstrap-tools|busybox|linux-amd64|unknown-linux' || true)
-echo "     noms suspects dans le store : $n"
-nix path-info --store "$S" --all | grep -i -E 'rust|cargo|bootstrap-tools|busybox|linux-amd64|unknown-linux' | head -5
+MOTIF='(^|[-_.])(rust|rustc|cargo)([-_.]|$)|bootstrap-tools|busybox|linux-amd64|unknown-linux'   # mot entier : buildcatrust n'est pas rust
+nix path-info --store "$S" --all | grep -v '\.drv$' | sed 's|^/nix/store/[a-z0-9]*-||' > "$W/noms.txt"
+echo "     noms suspects dans le store (hors .drv) : $(grep -c -i -E "$MOTIF" "$W/noms.txt" || true)"
+grep -i -E "$MOTIF" "$W/noms.txt" | head -5
 echo "     hex0-seed : $(nix path-info --store "$S" --all | grep -c -- '-hex0-seed' || true) chemin(s)"
 t=$(nix eval --no-eval-cache --raw ./b15#legacyPackages.x86_64-linux.trace.image.drvPath 2>&1 >/dev/null | grep -c NONSOURCE || true)
 echo "     trace NONSOURCE de b15#image : $t ligne(s)"
