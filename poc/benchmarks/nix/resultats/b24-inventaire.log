@@ -1,0 +1,80 @@
+début : 2026-11-27T20:26:01Z ; b24-inventaire.sh 5627210611de5701… ; b24-fermeture.py 813b9be3d00c9f00… ; nix (Nix) 2.34.9
+## V1 : fermeture de vite build dans webui/yarn.lock
+     importés par webui/src (hors tests) et déclarés : 21 : @noble/ed25519 @noble/hashes @testing-library/react @testing-library/user-event @traefik-labs/faency chart.js framer-motion lodash msw query-string react react-chartjs-2 react-dom react-error-boundary react-helmet-async react-icons react-infinite-scroll-hook react-router swr usehooks-ts vitest
+     importés non déclarés (alias, chemins internes, intégrés) : components contexts hooks layout libs pages routes utils
+     dépendance introuvable : undici@npm:^8.4.1
+     fermeture de vite build : 386 paquets (sur 732 entrées du verrou)
+     noms natifs ou wasm dans la fermeture : 27
+       @rolldown/binding-android-arm-eabi@npm:1.2.6
+       @rolldown/binding-android-arm64@npm:1.2.6
+       @rolldown/binding-darwin-arm64@npm:1.2.6
+       @rolldown/binding-darwin-x64@npm:1.2.6
+       @rolldown/binding-freebsd-x64@npm:1.2.6
+       @rolldown/binding-linux-arm-gnueabihf@npm:1.2.6
+       @rolldown/binding-linux-arm64-gnu@npm:1.2.6
+       @rolldown/binding-linux-arm64-musl@npm:1.2.6
+       @rolldown/binding-linux-ppc64-gnu@npm:1.2.6
+       @rolldown/binding-linux-s390x-gnu@npm:1.2.6
+       @rolldown/binding-linux-x64-gnu@npm:1.2.6
+       @rolldown/binding-linux-x64-musl@npm:1.2.6
+       @rolldown/binding-openharmony-arm64@npm:1.2.6
+       @rolldown/binding-win32-arm64-msvc@npm:1.2.6
+       @rolldown/binding-win32-x64-msvc@npm:1.2.6
+       fsevents@npm:2.3.3
+       lightningcss-android-arm64@npm:1.33.0
+       lightningcss-darwin-arm64@npm:1.33.0
+       lightningcss-darwin-x64@npm:1.33.0
+       lightningcss-freebsd-x64@npm:1.33.0
+       lightningcss-linux-arm-gnueabihf@npm:1.33.0
+       lightningcss-linux-arm64-gnu@npm:1.33.0
+       lightningcss-linux-arm64-musl@npm:1.33.0
+       lightningcss-linux-x64-gnu@npm:1.33.0
+       lightningcss-linux-x64-musl@npm:1.33.0
+       lightningcss-win32-arm64-msvc@npm:1.33.0
+       lightningcss-win32-x64-msvc@npm:1.33.0
+     pour linux-x64-gnu : @rolldown/binding-linux-x64-gnu@npm:1.2.6 lightningcss-linux-x64-gnu@npm:1.33.0
+     @unrs dans la fermeture : 0 ; esbuild : 0
+## V2 : Node 24.22.3
+     node : code 0 ; these 58 paths will be fetched (72.7 MiB download, 251.0 MiB unpacked)
+       à construire : 
+     node : 1480 chemins ; motif T14 : 0 ; hex0-seed : 1
+## V3 : rustc 1.95.0
+     rustc : 1569 chemins ; motif T14 : 8 ; hex0-seed : 1
+       graine ? bootstrap-coreutils-5.0-builder.drv
+       graine ? bootstrap-coreutils-5.0.drv
+       graine ? bootstrap-coreutils-musl-9.10.drv
+       graine ? bootstrap-coreutils-musl-get-version-9.10.drv
+       graine ? bootstrap-stage-xgcc-gcc-wrapper-15.3.0.drv
+       graine ? bootstrap-stage-xgcc-stdenv-linux.drv
+       graine ? bootstrap-stage0-binutils-wrapper-2.46.0.drv
+       graine ? bootstrap-stage0-glibc-iconv-minimal-bootstrap.drv
+       graine ? bootstrap-stage0-glibc-minimal-bootstrap.drv
+       graine ? bootstrap-stage0-stdenv-linux.drv
+       graine ? bootstrap-stage1-gcc-wrapper-15.3.0.drv
+       graine ? bootstrap-stage1-stdenv-linux.drv
+     rustc : code 0 ; these 59 derivations will be built;these 175 paths will be fetched (310.3 MiB download, 900.4 MiB unpacked)
+## V7 : esbuild 0.27.2
+     esbuild : code 0 ; these 3 derivations will be built;these 88 paths will be fetched (222.3 MiB download, 738.7 MiB unpacked)
+       à construire : source.drv esbuild-0.27.2-go-modules.drv esbuild-0.27.2.drv
+     esbuild : 1517 chemins ; motif T14 : 2 ; hex0-seed : 1
+## Récupérateur de yarn-berry
+     yarn-berry-fetcher : 1 rustPlatform.buildRustPackage ; yarn-berry 4.14.1
+## V4 : mrustc
+     mrustc v0.12.0 : /nix/store/svhkz6hd1nkaj8h1pf00g70mp3pxbi49-source
+       correctifs rustc-*-src.patch : rustc-1.19.0-src.patch rustc-1.29.0-src.patch rustc-1.39.0-src.patch rustc-1.54.0-src.patch rustc-1.74.0-src.patch rustc-1.90.0-src.patch
+       RUSTC_VERSION par défaut : RUSTC_VERSION_DEF := $(shell cat rust-version)
+     mrustc a822472b9ee744e58d8b1a79bdd8080f7a7b008f : /nix/store/qcr42rl8p1ang932md4xhwdml8shny8d-source
+       correctifs rustc-*-src.patch : rustc-1.19.0-src.patch rustc-1.29.0-src.patch rustc-1.39.0-src.patch rustc-1.54.0-src.patch rustc-1.74.0-src.patch rustc-1.90.0-src.patch
+       RUSTC_VERSION par défaut : RUSTC_VERSION_DEF := $(shell cat rust-version)
+## V5 : exigences de Rust
+     github:rolldown/rolldown/v1.2.6 : /nix/store/mvjyab3vyr3xpvx424094642g8hhfq9k-source
+       rust-version : 
+       rust-toolchain.toml : [toolchain] channel = "1.98.0" profile = "default" 
+       nightly cité dans Cargo.toml ou la CI : 0 fichiers
+     github:parcel-bundler/lightningcss/v1.33.0 : /nix/store/38k18akxmp51ss7c35zjbx3sl0ksr0xb-source
+       rust-version : 
+       rust-toolchain.toml : [toolchain] channel = "1.96.0" components = ["rustfmt", "clippy"] 
+       nightly cité dans Cargo.toml ou la CI : 0 fichiers
+## Nettoyage
+     banc restant : non
+fin : 2026-11-27T20:26:40Z
