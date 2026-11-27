@@ -378,3 +378,11 @@ Zot sous le tag neuf 07d-4 ? » (options « J'autorise » et « Sous le tag 07d 
 [journal](deb-go-4-publier.log) : U0 à U4 conformes. Deux poussées sous `:07d-4`, **`sha256:d4b7f14c…` deux fois**, égal au layout local ;
 fichiers tirés par digest égaux à `packaging/` ; `s4c` (`f0ed7a71`) et `07d` (`b11c99a9`) inchangés ; copyright tiré `d8a1747f`. **R3 :
 tenue.** Packaging de la 1.0.0-4 : `entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3`.
+
+## R4 : prédiction (note de 2026-11-27T15:06:01Z), NON LANCÉE
+
+[`r4-inchanges.sh`](../r4-inchanges.sh), lecture seule (git, caches, Zot en anonyme) ; [journal](r4-inchanges.log).
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| R4 | 8 cas, 0 écart : verrou inchangé depuis `bf5ad049`, seule entrée de `fermeture-go.sh`, égal au verrou du packaging publié `d4b7f14c` ; `e47f8719` servi par Zot ; rendu de `construire-deb` égal entre `deb-go.sh` et `deb-go-4.sh`, sans référence au packaging ; signature versionnée inchangée depuis `fa27fbdb` ; tag `:07d` de `construire-deb` = `fc29f221`. Donc ni nouvelle fermeture ni nouvelle tâche : R5 se réduit à la pipeline | Haute |
