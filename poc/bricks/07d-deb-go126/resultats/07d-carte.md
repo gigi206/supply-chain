@@ -108,3 +108,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
   du 26/11 (3 min 22 s). Avec la règle complète, la somme à la même date vaut 5 h 16 min 04 s.
 - « Environ 4 h 58 min », annoncé à 09:02:41Z, n'avait été calculé par aucun script. La somme complète à 09:02:18Z valait 5 h 07 min 31 s.
 | 11:07:11 (27/11) | 11:08:21Z | révision 1.0.0-4 : R0 lancé (5 cas), tri des 26 fichiers, notice fiat-crypto, BSD-1-Clause et politique lues, consignation (début = fin de la tranche précédente) |
+| 11:38:19 (27/11) | 11:39:15Z | révision 1.0.0-4 : décision « Ajouter les deux », lecteurs de la politique, script et prédiction R0b (début : message « Ajouter les deux » du journal de session ; attente non comptée) |

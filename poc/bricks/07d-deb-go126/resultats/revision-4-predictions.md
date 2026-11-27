@@ -55,3 +55,23 @@ sources de `go/src` ; 701 chemins dans le binaire ; 160 paquets liés, dont 14 s
 **Portée** : le copyright de Debian pour 1.24 n'avait pas de paragraphe fiat-crypto (journal `paquets-stdlib.log` de la 13a), donc
 l'expression de `lies` (12/11) et celle de `stdlib_amont` (27/11) ne la déclarent pas non plus. Le `Comment:` de la 1.0.0-4 doit porter
 sa notice. L'expression est un choix du propriétaire, car elle touche la table et la politique.
+
+## Décision (note de 2026-11-27T11:39:15Z) : déclarer fiat-crypto et SunPro
+
+Après l'avis du conseiller (relayé sur « que dit l'advisor ? », message à 11:32:06Z), décision du propriétaire « Ajouter les deux »,
+verbatim (message à 11:38:19Z), sur la question « Que faire des licences fiat-crypto et SunPro, liées au binaire ? ». Les options étaient
+« Ajouter les deux » (table et politique) et « Notices seules ». La décision rouvre « Je valide les trois » pour `math/log.go`.
+Conséquences, à préparer à sec avant toute inscription :
+- forme de texte neuve (bloc hors de l'en-tête) dans `paquets.py`, avec son banc ;
+- comparaison des deux blocs aux textes SPDX `BSD-1-Clause` et `SunPro` ;
+- `BSD-1-Clause` et `SunPro` dans `allow` de `policy.json` (version 2026-10-28). Lecteurs relevés : `licences.py`, `paquets.sh`,
+  `bench.sh` et le banc `paquets-amont-essai-local.sh` de la 13a ; les tests de `test_licences.py` ont leur propre politique.
+
+## R0b : passe élargie, prédiction (note de 2026-11-27T11:39:15Z), NON LANCÉE
+
+[`notices-liees-large.sh`](../notices-liees-large.sh) : mêmes 701 fichiers ; toutes les lignes ; motif élargi (public domain, derived
+from, based on, ported from…).
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| R0b | 3 cas, 0 écart (empreintes, 701 fichiers). Plus de fichiers concernés qu'en R0 (26), surtout des faux positifs (« based on », « derived from » dans la documentation). Les trois notices de R0 sont là. Des provenances sans licence propre sont possibles (algorithmes cités, `strconv`, `math`, `sort`, `crypto`) ; aucune autre notice de licence n'est attendue, mais elle n'est pas exclue | Faible |
