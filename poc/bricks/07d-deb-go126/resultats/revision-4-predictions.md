@@ -333,3 +333,14 @@ reconstruite, avec cette mention, et `lintian` sera lancé ensuite.
 
 **R2 : fait.** Deb 1.0.0-4 de l'essai : `b87f58bd…`. Manifeste attendu de l'artefact de la plateforme : `sha256:17cc214b…` (R6 doit
 l'égaler). Packaging à publier : `d4b7f14c…` (R3, accord nommé ; tag à trancher : `07d` porte `b11c99a9`).
+
+## R3 : préparé à sec (note de 2026-11-27T14:58:35Z), NON LANCÉ
+
+`publier` de `deb-go-4.sh`, débloqué. Le tag est neuf, **`07d-4`**, et `07d` garde `b11c99a9` (packaging de la 1.0.0-3, cité par la
+provenance de `734e2abd`). Seul `deb-go.sh` lit le tag `07d` (`git grep`), et `construction-go.sh` lit le packaging par digest. La
+rétention versionnée de Zot (`08-trust-plane/stockage/zot.json`) a `deleteUntagged: false` sur `**` : déplacer `07d` ne perdrait donc
+pas `b11c99a9`. Le choix du tag tient à la lisibilité.
+
+| Id | Prédiction (`publier`, [journal](deb-go-4-publier.log), accord nommé) | Confiance |
+|---|---|---|
+| R3 | U0 : `s4c` = `f0ed7a71`, `07d-4` absent, `07d` = `b11c99a9`. U1 : deux poussées sous `:07d-4`, **`d4b7f14c…` deux fois** (égal au layout local). U2 : fichiers tirés par digest égaux à `packaging/`. U3 : `s4c` et `07d` inchangés. U4 : copyright tiré = `d8a1747f` | Haute |

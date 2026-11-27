@@ -4,7 +4,7 @@
 # 07d/deb-go par des find à racine littérale, et construction-go.sh le lit) ; journaux deb-go-4-<étape>.log ; packaging d4b7f14c
 # (mesuré à la main, deux layouts) ; SOURCE_DATE_EPOCH du changelog 1.0.0-4 ; version 1.0.0-4 ; copyright validé d8a1747f épinglé
 # (P2 et A6) ; deb neuf différent aussi du deb 1.0.0-3 (A4) ; L0 : deb égal à celui de la couche (analyse), .dsc égal à celui refait
-# sur l'hôte (source-lintian-4-2.log) ; publier bloqué tant que le tag n'est pas tranché (avant R3). scan : à ne pas rejouer si le
+# sur l'hôte (source-lintian-4-2.log) ; publier sous le tag neuf 07d-4 (R3), 07d gardé sur b11c99a9. scan : à ne pas rejouer si le
 # binaire est inchangé (R8 le couvre).
 # Brique 07d, étape 6 de la carte : deb de sample-app construit sur l'image de builder avec Go amont (627a3614, étape 5), depuis le
 # packaging corrigé de la variante (packaging/, décision « Variante dans la 07d » du 26/11/2026). Première partie, écrite à sec le
@@ -346,14 +346,17 @@ etape_scan() { # Grype hors ligne sur l'arbre du deb de l'essai, base du jour lu
 }
 
 etape_publier() { # ÉCRITURE dans le vrai Zot (compte poc-ecriture, comme s4c.sh publier), ACCORD NOMMÉ : packaging corrigé, tag 07d
-  echo "KO   publier bloqué : le tag (07d porte b11c99a9) est à trancher avant R3" >&2; exit 1
+  # R3 (1.0.0-4) : tag neuf 07d-4 ; 07d garde b11c99a9 (packaging de la 1.0.0-3, lu par la provenance de 734e2abd) ; la rétention
+  # de Zot ne supprime pas les manifestes sans tag (deleteUntagged false sur **), le choix du tag tient à la lisibilité
+  local TAG4=07d-4 PKG3=sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db
   local d1 d2 a
   [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
   echo "accord du propriétaire, recopié : « $ACCORD »"
   [ -s "$T/layout-1/index.json" ] || { echo "KO   lancer d'abord prealables" >&2; exit 1; }
   attendu "U0 variante sans modification hors commit" "$(git -C "$repo" status --porcelain -- "$PKGV" | wc -l)" 0
   attendu "U0 tag s4c avant (packaging en service)" "$(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/entrees/sample-app/packaging-deb:s4c" < /dev/null)" "$PKG06"
-  attendu "U0 tag 07d absent avant" "$(SSL_CERT_FILE=$P/ca-poc.crt crane ls "$REG_HOTE/entrees/sample-app/packaging-deb" < /dev/null | grep -cx 07d || true)" 0
+  attendu "U0 tag $TAG4 absent avant" "$(SSL_CERT_FILE=$P/ca-poc.crt crane ls "$REG_HOTE/entrees/sample-app/packaging-deb" < /dev/null | grep -cx "$TAG4" || true)" 0
+  attendu "U0 tag 07d avant (packaging de la 1.0.0-3)" "$(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/entrees/sample-app/packaging-deb:07d" < /dev/null)" "$PKG3"
   find ~/.cache/supply-chain-poc/07d/deb-go-4/auth ~/.cache/supply-chain-poc/07d/deb-go-4/tire -delete 2> /dev/null || true
   (umask 077 && mkdir -p "$T/auth/docker")
   trap 'find ~/.cache/supply-chain-poc/07d/deb-go-4/auth -delete 2> /dev/null || true' EXIT   # copie de secret, même en cas d'échec
@@ -363,16 +366,18 @@ etape_publier() { # ÉCRITURE dans le vrai Zot (compte poc-ecriture, comme s4c.s
     local f=() x
     while IFS= read -r x; do f+=("$x:$TYPE.file"); done < <(cd "$PKGV" && { find debian -type f; echo verrou-deb.txt; } | sort)
     (cd "$PKGV" && oras push "${a[@]}" --no-tty --format go-template='{{.digest}}' --artifact-type "$TYPE" \
-      --annotation "org.opencontainers.image.created=1970-01-01T00:00:00Z" "$REG_HOTE/entrees/sample-app/packaging-deb:07d" "${f[@]}")
+      --annotation "org.opencontainers.image.created=1970-01-01T00:00:00Z" "$REG_HOTE/entrees/sample-app/packaging-deb:$TAG4" "${f[@]}")
   }
   d1=$(publier_une); d2=$(publier_une)
-  attendu "U1 deux poussées sous :07d, même digest, égal au layout local" "$d1 $d2" "$PKGGO $PKGGO"
+  attendu "U1 deux poussées sous :$TAG4, même digest, égal au layout local" "$d1 $d2" "$PKGGO $PKGGO"
   mkdir -p "$T/tire"
   (cd "$T/tire" && oras pull "${a[@]}" --no-tty "$REG_HOTE/entrees/sample-app/packaging-deb@$d1" > /dev/null)
   attendu "U2 fichiers tirés par digest égaux à la variante" \
     "$(cd "$T/tire" && find . -type f -printf '%P\n' | sort | xargs sha256sum | sha256sum | cut -c1-64)" \
     "$(cd "$PKGV" && { find debian -type f; echo verrou-deb.txt; } | sort | xargs sha256sum | sha256sum | cut -c1-64)"
   attendu "U3 tag s4c après (inchangé)" "$(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/entrees/sample-app/packaging-deb:s4c" < /dev/null)" "$PKG06"
+  attendu "U3 tag 07d après (inchangé)" "$(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/entrees/sample-app/packaging-deb:07d" < /dev/null)" "$PKG3"
+  attendu "U4 copyright tiré = texte validé" "$(sha "$T/tire/debian/copyright")" "$CR4"
   echo "PACKAGING_GO=$REG/entrees/sample-app/packaging-deb@$d1"
   find ~/.cache/supply-chain-poc/07d/deb-go-4/tire -delete
 }
