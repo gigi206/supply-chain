@@ -21,7 +21,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impact_statement": "Le binaire /usr/bin/sample-app du paquet sample-app_1.0.0-3_amd64.deb (fichier sha256 ce1a65029261632b…, Go 1.26.11) de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RealIP ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
+      "impact_statement": "Le binaire /usr/bin/sample-app (sha256 ce1a65029261632b…, Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RealIP ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
       "timestamp": ""
     },
     {
@@ -43,7 +43,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impact_statement": "Le binaire /usr/bin/sample-app du paquet sample-app_1.0.0-3_amd64.deb (fichier sha256 ce1a65029261632b…, Go 1.26.11) de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne contient aucune chaîne ClientIPFromXFF ni GetClientIP, et ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
+      "impact_statement": "Le binaire /usr/bin/sample-app (sha256 ce1a65029261632b…, Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne contient aucune chaîne ClientIPFromXFF ni GetClientIP, et ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
       "timestamp": ""
     },
     {
@@ -65,7 +65,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impact_statement": "Le binaire /usr/bin/sample-app du paquet sample-app_1.0.0-3_amd64.deb (fichier sha256 ce1a65029261632b…, Go 1.26.11) de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RedirectSlashes ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
+      "impact_statement": "Le binaire /usr/bin/sample-app (sha256 ce1a65029261632b…, Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RedirectSlashes ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
       "timestamp": ""
     },
     {
@@ -87,7 +87,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impact_statement": "Le binaire /usr/bin/sample-app du paquet sample-app_1.0.0-3_amd64.deb (fichier sha256 ce1a65029261632b…, Go 1.26.11) de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RealIP ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
+      "impact_statement": "Le binaire /usr/bin/sample-app (sha256 ce1a65029261632b…, Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RealIP ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
       "timestamp": ""
     },
     {
@@ -109,7 +109,7 @@
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
-      "impact_statement": "Le binaire /usr/bin/sample-app du paquet sample-app_1.0.0-3_amd64.deb (fichier sha256 ce1a65029261632b…, Go 1.26.11) de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RealIP ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
+      "impact_statement": "Le binaire /usr/bin/sample-app (sha256 ce1a65029261632b…, Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l’artefact sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ne lie aucun symbole ni fichier source du paquet github.com/go-chi/chi/v5/middleware, qui porte RealIP ; seul le paquet racine chi/v5 est lié (poc/bricks/07d-deb-go126/resultats/vex-go-binaire.log, 2026-11-27).",
       "timestamp": ""
     }
   ]

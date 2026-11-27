@@ -95,3 +95,35 @@ les trois fiches GHSA citent le symbole de leur énoncé (summary ou details). D
 (07c) ; empreintes égales pour les deux fiches GO, différentes pour les trois fiches GHSA (`85d0f8bb`, `1651c936`, `20d10fbf`
 contre `f6ffdfd1`, `453db4eb`, `3f7a523f`) sans changement de `modified` : la différence n'est pas lue (les fiches ne sont
 pas gardées), les contrôles du brouillon tiennent sur les fiches du jour.
+
+## Sur avis du conseiller : portée du relevé OSV, sources de chi, formulation (note de 2026-11-27T09:33:02Z)
+
+**Correction de la note de (d)** : pour les trois fiches GHSA, le relevé montre seulement que le nom du symbole figure dans la
+fiche ; pour `GHSA-j6qf-3m9c-vwj3` et `GHSA-mqqf-5wvp-8fh8`, le seul paquet affecté listé est la racine `chi/v5`, que le binaire
+lie. « Les 5 fiches soutiennent les énoncés » disait plus que la mesure.
+
+### (e) sources de chi v5.2.3, prédiction
+
+[`vex-go-sources.sh`](../vex-go-sources.sh), lecture locale sans réseau du paquet racine de chi v5.2.3 vendu dans
+`~/.cache/supply-chain-poc/08/s4d-controles/src/vendor` (seule copie locale ; middleware absent), journal
+`vex-go-sources.log` :
+- `modules.txt` : chi v5.2.3, seul paquet `github.com/go-chi/chi/v5`, dossier `middleware` absent ;
+- 9 fichiers `.go` (les 7 du binaire, plus `path_value_fallback.go` et `pattern_fallback.go`) ;
+- 0 occurrence de `RealIP`, `RedirectSlashes`, `ClientIPFromXFF`, `GetClientIP` dans ces `.go` ;
+- le README du module renvoie `RealIP` et `RedirectSlashes` à `chi/middleware` ;
+- 0 fichier du module vendu ne cite `ClientIPFromXFF` ou `GetClientIP`.
+Limite : sans les sources de `middleware` (téléchargement), l'existence de `ClientIPFromXFF` et `GetClientIP` en v5.2.3 n'est
+pas vérifiée ; leur absence du paquet racine l'est. **Bilan attendu : 11 cas, 0 écart.**
+
+### (b) brouillon, deuxième forme
+
+Formulation corrigée, seul changement : « Le binaire /usr/bin/sample-app du paquet sample-app_1.0.0-3_amd64.deb (fichier
+sha256 ce1a65029261632b…, Go 1.26.11) de l'artefact … » devient « Le binaire /usr/bin/sample-app (sha256 ce1a65029261632b…,
+Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l'artefact … » (l'empreinte est celle du binaire, le paquet est
+`7d39e428…`). Brouillon sha256 `189a268d5d0b9fc4` (était `aabc0764a09e4ac7`). Le VEX signé de `60f25f5c` garde l'ancienne
+forme : on n'y touche pas.
+
+### (c) verdict, deuxième passage, prédiction
+
+`vex-go-brouillon-verif.sh` inchangé, journal `vex-go-brouillon-verif-2.log` : **7 cas, 0 écart**, comme le premier passage.
+Les fiches OSV ne sont pas relues (identifiants inchangés ; un second relevé demanderait un nouvel accord).
