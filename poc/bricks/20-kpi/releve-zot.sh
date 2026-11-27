@@ -117,7 +117,7 @@ attendu "VEX du deb 734e2abd (builds/vex/sample-app-deb)" "$(compte builds/sampl
 attendu "VSA du deb 734e2abd (builds/vsa/sample-app-deb), avant le rejeu de la 10" "$(compte builds/sample-app-deb 734e2abd6ea8 builds/vsa/sample-app-deb)" 0
 attendu "au moins un scan du deb 734e2abd" "$([ "$(compte builds/sample-app-deb 734e2abd6ea8 builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
 attendu "provenance SLSA v1 dans le .att du deb 734e2abd" "$(grep -c '^ATT|builds/sample-app-deb|734e2abd6ea8|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
-attendu "prédicats licences/v1""$(grep -c '|https://supply-chain.example/licences/v1|' "$T/lignes" || true)" 0
+attendu "prédicats licences/v1" "$(grep -c '|https://supply-chain.example/licences/v1|' "$T/lignes" || true)" 0
 # Correction du 24/11 après le passage e1-releve-zot.log (2 fautes de la prédiction) : les témoins négatifs voulus (J6 :
 # essai-j6-att-illisible, essai-j6-autre-sujet ; G6 : builds/scan/essai-scan) sont attendus, et non plus comptés comme écarts.
 TEMOINS='^builds/(essai-j6-att-illisible|essai-j6-autre-sujet|essai-scan)$'

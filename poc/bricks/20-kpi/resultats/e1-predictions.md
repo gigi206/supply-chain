@@ -132,3 +132,15 @@ Le script est complété en place, comme le prévoit la 07d (README, tri des lec
 **Cas les moins sûrs** : les trois derniers. Des dépôts sous `builds/` ont pu être créés depuis le 24/11, par cette session ou par
 l'autre (worktree `supply-chain-argo-l3`). Un témoin négatif neuf hors de la liste `TEMOINS` donnerait un écart : il serait analysé,
 sans corriger la liste après coup.
+
+
+### Passage `-2` raté, faute du script (note de 2026-11-27T09:53:58Z)
+
+[Journal](e1-releve-zot-2.log) : passage de 09:53:21Z. Les 13 premiers cas sont conformes, puis le script s'arrête sur
+`$3: unbound variable` (l. 25, `attendu`). **Faute de ma modification du 27/11** : l'espace entre le libellé et la valeur du cas
+« prédicats licences/v1 » a disparu (`"prédicats licences/v1""$(grep …`), donc `attendu` n'a reçu que deux arguments. Ce n'est pas un
+défaut de la plateforme. Les 4 derniers cas n'ont pas été mesurés.
+
+**Correction** : l'espace est rétabli, et `git diff` ne montre plus aucun changement sur cette ligne par rapport au script du 24/11.
+Sha256 du script : `a81e5d0e26999e1d…`. **Prédiction inchangée** (les mêmes 17 cas). Relance : `SUFFIXE=-3`. Le journal `-2` est gardé
+tel quel.
