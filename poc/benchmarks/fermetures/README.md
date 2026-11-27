@@ -2343,3 +2343,28 @@ Le témoin « forme `deb` » de LR6 donne 0 parce que la provenance d'essai n'a 
 - **LR10 tenue** ([liste-revue-garde-1](resultats/liste-revue-garde-1.log), à 10:25:19 UTC) : 5 cas, exactement les 2 écarts attendus (principale et copie de travail à `95a9f5fa…`). La base fixe, le rendu depuis la base (`bdefa74d…`) et la liste déployée tiennent. La resourceVersion lue est `2530708`.
 
 **Prêt pour la question.** L'objet du premier accord est le diff [liste/taches.diff](liste/taches.diff), à appliquer sur la principale : 10 lignes ajoutées, liste résultante `bdefa74d…`. La pose sera un second accord, demandé juste après le commit.
+
+## Liste revue sur la branche principale : retirée par le propriétaire (11:29:45)
+
+**Décision.** Le propriétaire l'a prise dans un fork de cette session (« btw: que veux-tu faire ici ? »), pendant la question « qui applique ce diff ? » : « mais pour le moment on est qu'en évaluation ici dans un worktree afin de savoir si on remplace hermeto, tekton, et conforma ».
+
+Le message de ce fork n'est pas arrivé dans cette session. La décision y est lue dans la mémoire partagée, où le fork l'a consignée avec ces mots. Le propriétaire y a renvoyé en réponse à la question.
+
+**Conséquence.** Lister sur la principale et poser dans `porte/porte`, c'est adopter, ce qui sort du cadre de l'évaluation. Donc :
+- aucun commit sur la principale ;
+- aucune pose ;
+- aucun message à la session 07d.
+
+La question « qui applique ce diff ? » est caduque. `liste-revue.sh poser` ne doit pas être lancé.
+
+**Ce qui reste**, comme pièces d'évaluation sur cette branche :
+- le diff [liste/taches.diff](liste/taches.diff) (`bdefa74d…`) ;
+- la mesure à sec : sous la liste en service, la porte ne tient pas la fermeture d'essai pour prouvée ; sous la liste proposée, elle la tient pour prouvée ; f2 reste prouvée sous les deux.
+
+**État relevé après la décision** ([liste-revue-garde-2](resultats/liste-revue-garde-2.log), à 11:27:44 UTC, lecture seule). Rien n'a changé dans le service :
+- la liste de la principale, la copie de travail et la liste déployée valent toujours `95a9f5fa…` ;
+- la resourceVersion est toujours `2530708`, et l'empreinte des autres clés `4af753b9…`.
+
+La tête de la principale est passée à `bf28e281` (11:08:25 UTC, 07d), sans toucher la liste. Les deux écarts de ce journal sont ceux, attendus, d'une garde lancée avant tout commit (LR10).
+
+**Ce que ce retrait ne touche pas.** Dans Zot, les écritures définitives restent : bundles `sans-hermeto`, fermeture `essai@51a822e6`, ses `.sig` et `.att`, et l'horodatage. Dans `builds`, les objets laissés restent : le run, ses TaskRuns, ses pods, ses PVC et la ConfigMap `fermer-49f060449a`. Leur nettoyage demande un accord à part.

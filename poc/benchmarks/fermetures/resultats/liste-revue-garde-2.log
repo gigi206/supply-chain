@@ -1,0 +1,12 @@
+2026-11-27T11:27:44Z
+## garde
+OK   base fixe e0f94cf43156290295addb01adb7ab3eb765e745 : liste = liste d'avant ; ancêtre de la principale : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d ancêtre
+OK   rendu depuis la base fixe = liste/taches.yml versionné = NOUVELLE : bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072 bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072
+     tête de la principale : bf28e281 2026-11-27T12:08:25+01:00 ; dernier commit sur la liste : e0f94cf4 2026-11-26T22:19:20+01:00 Liste revue (08) : construire-deb@fc29f221 de la 07d ajoutée, 3726ff0b gar
+KO   liste de la principale (commit fait) = liste proposée : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d (attendu bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072)
+KO   liste de la copie de travail principale = liste proposée : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d (attendu bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072)
+OK   liste déployée = liste d'avant : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d
+     resourceVersion lue : 2530708 ; empreinte des autres clés : 4af753b9c73eada0
+## bilan : 5 cas, 2 écart(s)
+CODE DE SORTIE 1
+2026-11-27T11:27:45Z
