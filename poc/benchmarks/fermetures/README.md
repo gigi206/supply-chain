@@ -2940,3 +2940,41 @@ Faisable n'est pas adopté. Ce relevé ne dit rien de l'effort d'entretien, ni d
 - **bundler** : « exige » est maintenant sourcé (`functions.nix`, l. 40 à 45).
 - **d pour Go** : « tenue » disait plus que la lecture. C'est N pour la 05 et la 06 ; seule la forme du dossier du proxy fichier de la 08 est lue.
 - **Comparaison** : les critères n'ont été appliqués qu'à Nix. C'est maintenant écrit.
+
+## Hermeto aux mêmes critères, à sec : prédictions (15:25:22)
+
+**Accord** : « Hermeto, mêmes critères ».
+
+**Source** : la copie de Hermeto 0.64.0 du poste, archive contrôlée par `corpus.py` (sha256 `b54a4c4f…`). Lecture seule, sans rien exécuter de Hermeto. Le script sera journalisé.
+
+**Les mêmes critères, lus à l'identique pour les deux colonnes** :
+- **a** : le verrou du projet est lu tel quel ;
+- **b** : chaque dépendance est contrôlée contre sa propre empreinte avant d'entrer dans la fermeture, que ce contrôle soit fait par l'outil ou par celui qu'il lance, à condition qu'il soit lu. Une empreinte unique sur toute la sortie, comme celle d'une dérivation Nix à sortie fixe, est notée à part (**b2**) : elle fige le tout, mais ne contrôle aucune dépendance ;
+- **c** : rien du projet n'est exécuté au prefetch ;
+- **d** : la fermeture est consommable par la 05 et la 06 (Go et npm seulement).
+
+**Ce que cela change pour la colonne Nix.** Elle a été notée « b : non » partout où une seule empreinte fige la sortie. À la mesure ci-dessus, ces cases deviennent :
+- `gomod`, `fetchNpmDeps`, `pnpm` et `yarn` 2+ : N, car le contrôle par l'outil lancé n'est pas lu ;
+- `yarn` 1 : **en partie**, avec un contrôle à l'intérieur et un avertissement seul si l'empreinte manque ;
+- `fetchCargoVendor` : **oui**, avec un contrôle à l'intérieur ;
+- Maven : **non**, faute de verrou.
+
+La b2 de Nix reste « oui » pour ces récupérateurs. Ce réalignement sera reporté avec les verdicts de Hermeto, pas avant.
+
+**Hors du relevé** : le mode `gomod-vendor` de Hermeto. Seul le mode par défaut de Go est lu.
+
+**Prédictions**, de mémoire et d'après ce que ce README a déjà lu (cadre, l. 15), **avant** la lecture :
+
+| Type | a | b | c | d | Confiance |
+|---|---|---|---|---|---|
+| `gomod` | oui : `go.mod`, `go.sum` | par go, sur `go.sum` ; non lu dans Hermeto, donc N probable | go seul est lancé ; ce que go exécute : N | **oui**, c'est la référence en service (P, carte de bascule) | moyenne |
+| `npm` | oui | **oui** : `integrity` contrôlé par Hermeto | **oui** : aucun outil lancé | **oui**, la référence | moyenne |
+| `pnpm` | oui | **oui** | **oui** : aucun outil lancé | — | moyenne |
+| `yarn` 1 | oui | **oui** : `integrity` ou `#hash` | **en partie** : yarn est lancé | — | basse |
+| `yarn` 2+ | oui | par yarn, sur les checksums du verrou : N probable | **non** en 0.64.0 pour un cas, d'après l'avis GHSA-fx94-7jj8-99cw (A), corrigé en 0.65.1 | — | moyenne |
+| `cargo` | oui | par `cargo vendor`, sur `Cargo.lock` : N probable | **en partie** : `.cargo/config.toml` neutralisé (cadre) ; `cargo vendor` ne lance pas les scripts de construction | — | moyenne |
+| `pip` | oui : `requirements.txt` | **en partie** : seulement si le verrou porte des `--hash` | **oui** : rien n'est construit | — | basse |
+| `x-uv` | oui : `uv.lock` | **oui** : les empreintes de `uv.lock` | **oui** | — | basse |
+| `bundler` | oui : `Gemfile.lock` | **non** : un gem sans empreinte est accepté avec un avertissement (cadre, `_verify_checksums`) | N : un script Ruby charge Bundler ; que le `Gemfile` soit évalué n'est pas lu | — | moyenne |
+| `x-maven` | oui : un verrou de maven-lockfile | **en partie** : les jars ont leur empreinte ; les `.pom` sont téléchargés sans (« Images officielles jetables ») | **oui** : Maven n'est pas lancé | — | basse |
+| `generic` | oui : `artifacts.lock.yaml` | **oui** : `checksum` obligatoire (C, `generic/models.py`, l. 162) | **oui** | — | haute |
