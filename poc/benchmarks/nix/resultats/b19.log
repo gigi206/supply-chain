@@ -1,0 +1,37 @@
+début : 2026-11-27T14:27:18Z ; b17.sh blob 675d9237bef3a8dca046895e7f84eb55cfd47a88 ; commit 96baca1d103cb75d304ea6b7852a1b2d34356e51 ; attributs web app image ; invocation 44bb202afbda499898e51138b1ebeb89
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  532G   36G  94% /home
+## E1 : évaluation depuis le commit
+     web : /nix/store/vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0 (03akrcvzz2vmzblpxjishvycndvdlqs2-sample-app-web-1.0.0.drv)
+     app : /nix/store/b0q4g0vp1ak93lfx6c5dnnax65q55ygy-sample-app-1.0.0 (426z0x7dad3g1bjmyqxanw6nm8v2wpaf-sample-app-1.0.0.drv)
+     image : /nix/store/rmlxadavbrnq27iadlcpplak970bgxja-sample-app.tar.gz (fi0r6m5za2wx6q9dmrqvnj0cmz7nh06i-sample-app.tar.gz.drv)
+## E2 : vue du cache sans les sorties demandées
+     exclu : vx1fbc8parxv8hiv3nzb9imnfxzmcmyr.narinfo (web)
+     absent du cache : b0q4g0vp1ak93lfx6c5dnnax65q55ygy.narinfo (app)
+     absent du cache : rmlxadavbrnq27iadlcpplak970bgxja.narinfo (image)
+     vue : 2384 narinfo (cache : 2385)
+## E3 : construction
+these 520 derivations will be built:
+these 151 paths will be fetched (375.3 MiB download, 964.7 MiB unpacked):
+     RÉUSSIE : 2026-11-27T14:27:33Z → 2026-11-27T15:55:22Z, 5269 s
+     miroir tarballs.nixos.org : 1 ligne(s)
+## E4 : comparaison avec les NarHash publiés dans cache-openbao
+     web : sha256-F9rQXhUuzNOdNAoXuaLtzfUcJctMaloW/9m5qsrW3cs= ; cache sha256-F9rQXhUuzNOdNAoXuaLtzfUcJctMaloW/9m5qsrW3cs= ; IDENTIQUE
+     app : sha256-NCxioC4Prs3F4gMPJBRpVGHl2w2fNFOvZsf/rfKBGxM= ; absent du cache (chemin nouveau)
+     image : sha256-kekqW47t8V+saWH70PUeVa+0O8vGmILljLKIBbwevDM= ; absent du cache (chemin nouveau)
+## E5 : provenance
+provenance : 3 sujet(s) ; dépendances 586 (verrou 1, sources FOD 433 dont 3 sans URL, substitués 152) ; construits ici 801
+  source sans URL : stage0-posix-1.9.1-source
+  source sans URL : sample-app-1.0.0-go-modules
+  source sans URL : hex0-1.9.1
+## E6 : contrôles de la provenance
+     taille 223819 octets, sha256 5f98b6cb60ac6569…
+     sujet /nix/store/vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0 : sans sha256 (dossier)
+     sujet sample-app : sha256 égal au fichier
+     sujet rmlxadavbrnq27iadlcpplak970bgxja-sample-app.tar.gz : sha256 égal au fichier
+     .predicate.buildDefinition.buildType : présent
+     .predicate.buildDefinition.externalParameters : présent
+     .predicate.runDetails.builder.id : présent
+     FOD de la fermeture : 433 ; sources listées : 433 ; ÉGAL
+     heures : 2026-11-27T14:27:33Z → 2026-11-27T15:55:22Z ; invocation 44bb202afbda499898e51138b1ebeb89
+fin : 2026-11-27T15:55:23Z

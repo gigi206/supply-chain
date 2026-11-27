@@ -3,6 +3,8 @@
 # Construit l'image b19 dans le store d'ITÉRATION de B18 (jamais publié depuis ce store), lit ses couches et sa configuration,
 # puis l'exécute avec podman sans root, à côté de l'image b18 (témoin : root). Images lancées par identifiant (les deux portent
 # sample-app:1.0.0), étiquette retirée aussitôt, conteneurs et images effacés à la fin.
+# NE SE RELANCE PLUS TEL QUEL depuis le 27/11/2026 : le store d'itération nix-b18 a été effacé (ménage, après la construction de
+# référence de B19, NarHash identique). Mesures dans resultats/b19-temoin.log et resultats/b19.md.
 # Usage (racine du dépôt) : poc/benchmarks/nix/b19-temoin.sh > poc/benchmarks/nix/resultats/b19-temoin.log 2>&1
 set -uo pipefail
 export LC_ALL=C

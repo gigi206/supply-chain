@@ -57,3 +57,5 @@ Jalon B16 (27/11/2026) : sample-app publiée dans cache-openbao (narinfo signés
 Jalon B17 (27/11/2026) : construction complète depuis un commit propre, provenance écrite par le même passage (433 sources, 148 substitutions), NarHash identiques à B15 ; non signée ; L1 tenu en auto-évaluation : [resultats/b17.md](resultats/b17.md).
 
 Jalon B18 (27/11/2026) : sample-app reconstruite en Go 1.26.11 (surcouche, GO-2026-6859 corrigée d'après la fiche officielle ; non scannée, base Grype antérieure), provenance par le passage, non publiée ni signée : [resultats/b18.md](resultats/b18.md).
+
+Jalon B19 (27/11/2026) : image non root (65532:65532, passwd et group, bundle CA), exécutée par podman sans root ; construction de référence au même NarHash ; intermédiaires reproductibles (0 écart sur 801 chemins) : [resultats/b19.md](resultats/b19.md).
