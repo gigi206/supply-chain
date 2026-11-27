@@ -1,0 +1,175 @@
+2026-11-27T09:52:04Z
+# relevé avant le PipelineRun d'essai, 2026-11-27T09:52:04Z, 114f2d70
+## outils du poste
+     kubectl : ~/.local/share/mise/shims/kubectl
+     crane : ~/.local/share/mise/shims/crane
+     cosign : ~/.local/share/mise/shims/cosign
+     tkn : ~/.local/share/mise/shims/tkn
+     jq : /usr/bin/jq
+     curl : /home/linuxbrew/.linuxbrew/bin/curl
+     cosign : GitVersion: v3.1.4
+## contenu signé dans Zot (lecture anonyme)
+OK   tag en service : tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service : tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service : tekton/tasks/prefetch-gomod:sans-hermeto : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   tag en service : tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service : tekton/tasks/publier-fermeture:sans-hermeto : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   tag en service : tekton/pipelines/prefetch-sample-app:f2 : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   tag en service : tekton/pipelines/prefetch-sample-app:sans-hermeto : sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597
+OK   bundle de la pipeline : couches, fichier : 1 prefetch-sample-app
+OK   couche de la pipeline vérifiée par taches.pub (tkn pipeline verify) : acceptée
+OK   tâches épinglées par la pipeline : tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44d tekton/tasks/publier-fermeture@sha256:da8ba68af547
+OK   dépôt de la fermeture fixé par la pipeline : sc-stockage.poc.test:5000/builds/fermetures/essai
+OK   ConfigMap du code citée par prefetch-gomod v3 : citée
+     images citées par les deux tâches : 2
+OK   image d'une tâche présente dans Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   image d'une tâche présente dans Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   ConfigMap builds/fermer-49f060449a : immuable : true
+     ConfigMap builds/fermer-49f060449a : resourceVersion 2508296 ; PVC essai-prefetch-gomod-sortie : uid a22fdbf4-fb20-469c-9060-dba45050cd6b
+## Forgejo (lecture anonyme)
+OK   commit 6391fd437f26696847041be3226bbbf633f55a2f dans workspace/sample-app : 200
+     tête de main : 6391fd437f26696847041be3226bbbf633f55a2f
+## nom du run et runs qui citent le bundle
+OK   PipelineRun sans-hermeto-prefetch-1 : 0
+OK   nom hors du motif des lanceurs (sample-app ou sample-app-deb, puis commit) : 0
+OK   PipelineRuns qui citent 5820e5e7db55 ou le tag sans-hermeto de la pipeline : 0
+## admission et vérification (objets déployés)
+OK   tekton-references : actions, ressources : Deny pipelineruns,taskruns
+OK   VerificationPolicy builds/taches-plateforme : mode, motif : enforce sc-stockage\.poc\.test:5000/tekton/(tasks|pipelines)/[a-z0-9-]+
+OK   clé de taches-plateforme = taches.pub : 9e118e036265b4de
+OK   VerificationPolicies (toutes) : 1
+OK   drapeaux de Pipelines : fail pipeline,pipelinerun,taskrun
+OK   VAP tekton-controleurs-builds : validations : request.namespace == 'builds'
+OK   politiques de pods dont une expression cite volume ou configMap : pods-isolation,zone-build
+     (pods-isolation : aucun hostPath ; zone-build : aucun jeton de compte projeté ; un volume ConfigMap n'est refusé par aucune, prédit par lecture)
+## Chains et OpenBao
+OK   réglage de Chains (hors signers.*) : artifacts.oci.format=simplesigning artifacts.oci.signer=kms artifacts.oci.storage=oci artifacts.pipelinerun.enable-deep-inspection=true artifacts.pipelinerun.format=slsa/v2alpha4 artifacts.pipelinerun.signer=kms artifacts.pipelinerun.storage=oci artifacts.taskrun.format=slsa/v2alpha4 artifacts.taskrun.signer=kms artifacts.taskrun.storage=oci builddefinition.buildtype=https://tekton.dev/chains/v2/slsa-tekton builder.id=https://supply-chain.example/builders/tekton-chains@v1 storage.oci.encoding-format=dsse transparency.enabled=false
+OK   OpenBao prêt : true
+OK   dernier PipelineRun de builds signé par Chains : true
+## qui agit sur les runs : sujets RBAC (pipelineruns, taskruns)
+OK   sujets des liaisons : Group:-/operateurs Group:-/system:masters ServiceAccount:declencheurs/el-forgejo ServiceAccount:declencheurs/rattrapage ServiceAccount:declencheurs/rattrapage-deb ServiceAccount:kube-system/generic-garbage-collector ServiceAccount:kube-system/namespace-controller ServiceAccount:kube-system/resourcequota-controller ServiceAccount:kyverno/kyverno-admission-controller ServiceAccount:kyverno/kyverno-background-controller ServiceAccount:kyverno/kyverno-reports-controller ServiceAccount:tekton-chains/tekton-chains-controller ServiceAccount:tekton-pipelines/tekton-events-controller ServiceAccount:tekton-pipelines/tekton-pipelines-controller User:-/system:kube-controller-manager
+     (création : el-forgejo, rattrapage, rattrapage-deb, contrôleurs de Pipelines et de Chains, system:masters ; lecture : Kyverno, événements, operateurs)
+## lecteurs de la liste, mesurés par le contenu : digests de taches.yml cités par les objets du cluster
+     digests dans taches.yml : 23 ; empreinte 95a9f5faa9f65411
+OK   objets (hors runs et pods) citant un digest de la liste : porte/porte
+OK   données de la porte : trusted_task_rules (route des règles) : 0 0
+     trusted_tasks dans la ConfigMap porte : 2 occurrence(s) : route héritée de untrusted_task_refs (porte.rego l. 170, trusted.rego de conforma/policy l. 107 à 112)
+OK   5820e5e7db55 dans la liste déployée, puis dans celle de claude/focused-fermi-ul5y20 : 0 0
+OK   cdcd0efbf44d dans la liste déployée, puis dans celle de claude/focused-fermi-ul5y20 : 0 0
+OK   da8ba68af547 dans la liste déployée, puis dans celle de claude/focused-fermi-ul5y20 : 0 0
+     Jobs de l'espace porte : 0 ; liaisons qui donnent create sur jobs (batch), hors system: : cluster-admin
+## pipelines de construction en service : fermetures épinglées (bundle relu)
+     sample-app -> sample-app@sha256:da76d95be5af930a5cc0dbf0513c8c77ec89fb8ae88a308c82638ecc2ac85f22 : builds/fermetures/sample-app@sha256:74c265e703fb
+OK   sample-app : builds/fermetures/essai cité : 0
+     sample-app-deb -> sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b : builds/fermetures/sample-app-deb@sha256:e47f8719bf35 builds/fermetures/sample-app-sources@sha256:50dc73f72d04
+OK   sample-app-deb : builds/fermetures/essai cité : 0
+## lanceurs et réconciliations du service
+     declencheurs/rattrapage : * * * * *, suspendu false, dernier 2026-11-27T09:52:00Z
+     declencheurs/rattrapage-deb : * * * * *, suspendu false, dernier 2026-11-27T09:52:00Z
+     horodatage/horodatage : * * * * *, suspendu false, dernier 2026-11-27T09:52:00Z
+     scan/scan-sample-app : 30 9 * * *, suspendu false, dernier 2026-11-27T09:30:00Z
+     scan/scan-sample-app-deb : 15 11 * * *, suspendu false, dernier 2026-11-26T11:15:00Z
+OK   rattrapage et rattrapage-deb : gabarits lus (Role) : sample-app,sample-app-deb
+OK   horodatage : PREFIXES, DEPOT : builds sc-stockage.poc.test:5000/horodatage/bundles
+     dernier passage réussi (horodatage-29929551) : FIN|24 image(s), 104 enveloppe(s) : 0 horodatée(s), 102 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## exportateur des KPI déployé (sc-stockage, kpi.timer)
+OK   empreinte de /usr/local/lib/kpi/metrics_exporter.py : fc0b8e0dc63bdb4f
+     PRODUITS=sample-app sample-app-deb sample-app-rpm
+OK   PRODUITS lu dans kpi.service : lu
+OK   dépôts lus par l'exportateur (PRODUITS) : fermetures ou essai : 0
+OK   lectures de tags et de manifestes de l'exportateur hors builds/{nom} et de ses familles : 0
+## Zot : builds/fermetures/essai et horodatage/bundles (lecture anonyme)
+OK   tags de builds/fermetures/essai : chains
+OK   fermeture prévue présente (pod d'essai 2) : sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235
+OK   tags .sig/.att de 51a822e62ef1 : 0
+OK   étiquettes de 51a822e62ef1 dans horodatage/bundles : 0
+     étiquettes de horodatage/bundles en tout : 102
+## précédent f2 (f2-prefetch-1 et f2-prefetch-2, 23/11, même gabarit, fermeture 74c265e703fb)
+OK   f2-prefetch-1 : conditions : Succeeded=True TrustedResourcesVerified=True
+OK   f2-prefetch-1 : TaskRuns (tâche du pod, conditions) : prefetch-gomod:Succeeded=True,TrustedResourcesVerified=True publier-fermeture:Succeeded=True,TrustedResourcesVerified=True
+OK   f2-prefetch-2 : conditions : Succeeded=True TrustedResourcesVerified=True
+OK   f2-prefetch-2 : TaskRuns (tâche du pod, conditions) : prefetch-gomod:Succeeded=True,TrustedResourcesVerified=True publier-fermeture:Succeeded=True,TrustedResourcesVerified=True
+OK   fermeture f2 : tags .sig/.att, couches de .sig, couches de .att, étiquettes d'horodatage : 2 1 4 4
+OK   énoncés de f2-prefetch-1 dans .att (PipelineRun, TaskRun publier) : 2
+     provenance de f2-prefetch-1 : sujet sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb, buildType https://tekton.dev/chains/v2/slsa-tekton, builder https://supply-chain.example/builders/tekton-chains@v1
+       - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33…
+       - oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch sha256:68e0ae705de5…
+       inputs/result git+https://sc-stockage.poc.test:3000/workspace/sample-app.git sha1:6391fd437f26…
+       pipeline sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app sha256:17aff5814716…
+       pipelineTask sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod sha256:5e7e5662e6e9…
+       pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture sha256:7fa92ad3e4ad…
+     provenance du TaskRun f2-prefetch-1-publier : sujet sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb, buildType https://tekton.dev/chains/v2/slsa-tekton
+       - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33…
+       task sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture sha256:7fa92ad3e4ad…
+     f2-prefetch-1 : créé 2026-11-23T21:38:31Z, fini 2026-11-23T21:38:56Z ; f2-prefetch-2 : créé 2026-11-23T21:39:03Z, fini 2026-11-23T21:39:20Z
+     audit de Zot, /v2/builds/fermetures/sample-app/, écritures datées de 2026-11-23T21:38:31Z à 2026-11-23T21:41:20 : 53 écriture(s) ; sujets poc-build poc-fermetures ; PUT de manifeste poc-build=5 poc-fermetures=2
+       2026-11-23T21:38:54.377576835Z poc-fermetures PUT /v2/builds/fermetures/sample-app/manifests/sha256:74c265e703fb… 201
+       2026-11-23T21:38:58.442662856Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+       2026-11-23T21:39:00.427128883Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….sig 201
+       2026-11-23T21:39:02.84419549Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+       2026-11-23T21:39:19.755624941Z poc-fermetures PUT /v2/builds/fermetures/sample-app/manifests/sha256:74c265e703fb… 201
+       2026-11-23T21:39:22.884904868Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+       2026-11-23T21:39:25.929134731Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+     audit de Zot, PUT des bundles d'horodatage de la fermeture f2, dans l'heure qui suit la création de f2-prefetch-1 : 4 écriture(s) ; sujets poc-horodatage ; PUT de manifeste poc-horodatage=4
+       2026-11-23T21:39:06.490222665Z poc-horodatage PUT /v2/horodatage/bundles/manifests/74c265e703fb…-e2d4486fb252ac98 201
+       2026-11-23T21:39:09.277257856Z poc-horodatage PUT /v2/horodatage/bundles/manifests/74c265e703fb…-656b0f4361a9e25b 201
+       2026-11-23T21:40:05.89282371Z poc-horodatage PUT /v2/horodatage/bundles/manifests/74c265e703fb…-ef1c242b73582ed9 201
+       2026-11-23T21:40:08.753645683Z poc-horodatage PUT /v2/horodatage/bundles/manifests/74c265e703fb…-88362bc4f917f719 201
+## place sur sc-build (PVC local-path du run) et classe par défaut
+     octets libres sur / de sc-build : 9995718656 (seuil 2147483648)
+OK   place sur sc-build : suffisante
+OK   classe de stockage par défaut : local-path Delete
+## alertes (Prometheus de sc-stockage)
+OK   alertes en cours de Chains (A2) ou des refus Kyverno (A5) : 0
+     alertes en cours : aucune ; refus d'admission de Kyverno (compteur, dry-run compris) : 4
+## activité du cluster
+     PipelineRuns de builds créés depuis 2026-11-27T09:00:00Z : aucun
+     TaskRuns non terminés : aucune
+     audit de Zot, /v2/builds/fermetures/essai/ depuis le 26/11 21:00 UTC : 9 écriture(s) ; sujets poc-fermetures ; PUT de manifeste poc-fermetures=1
+## bilan du relevé : 56 cas, 0 écart(s)
+## PipelineRun rendu (gabarit sample-app en service)
+OK   empreinte de l'objet rendu (jq -S), objet de l'accord : f45e5d8d73ea03df
+     {"name":"sans-hermeto-prefetch-1","labels":{},"pipelineRef":{"params":[{"name":"bundle","value":"sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db55…"},{"name":"name","value":"prefetch-sample-app"},{"name":"kind","value":"pipeline"}],"resolver":"bundles"},"params":[{"name":"commit","value":"6391fd437f26696847041be3226bbbf633f55a2f"},{"name":"depot","value":"https://sc-stockage.poc.test:3000/workspace/sample-app.git"}],"compte":"build","gabarit":{"nodeSelector":{"zone":"build"},"securityContext":{"runAsNonRoot":true,"runAsUser":65532,"seccompProfile":{"type":"RuntimeDefault"}},"tolerations":[{"effect":"NoSchedule","key":"zone","operator":"Equal","value":"build"}]},"workspaces":[{"name":"sortie","volumeClaimTemplate":{"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}}}}}]}
+OK   rendu : nom, labels, taskRunSpecs, variables restantes : sans-hermeto-prefetch-1 0 false 0
+OK   rendu : pipelineRef : bundles bundle=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app@sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597 name=prefetch-sample-app kind=pipeline
+OK   rendu : paramètres : commit=6391fd437f26696847041be3226bbbf633f55a2f depot=https://sc-stockage.poc.test:3000/workspace/sample-app.git
+OK   rendu : compte, nœud : build build false
+## admission en --dry-run=server (webhooks de Tekton et de Kyverno ; rien n'est créé)
+OK   PipelineRun rendu admis : pipelinerun.tekton.dev/sans-hermeto-prefetch-1
+OK   témoin (bundle par tag) refusé par tekton-references : 1 1 0
+     refus : tekton-references" denied the request: Policy tekton-references failed: test 2 : référence obligatoire à un bundle signé de tekton/tasks (TaskRun) ou tekton/pipelines (PipelineRun), épinglé par 
+OK   PipelineRun sans-hermeto-prefetch-1 après le dry-run : 0
+     non couvert par le dry-run : résolution des bundles, vérification par Trusted Resources, admission des pods, Chains, horodatage
+## contrôles d'après, répétés sur f2 (f2-prefetch-1 et f2-prefetch-2, fermeture 74c265e703fb, lecture seule)
+OK   builds/fermetures/sample-app@74c265e703fb : tags .sig/.att, couches de .sig, couches de .att : 2 1 4
+OK   enveloppes vérifiées par la clé de Chains (cosign verify-attestation, clé de porte/porte) : 4
+OK   invocations des énoncés vérifiés : 24ae6250-93d6-41fe-891c-70037d2f58d4 3d4d243f-66f2-4007-9a92-82350b4e274d bf2cc137-accf-4a56-b601-99eecb516187 db2f5258-0c56-4445-92e8-ab72dc89cf0a
+OK   provenance du run : sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+OK   provenance du run : buildType, builder : https://tekton.dev/chains/v2/slsa-tekton https://supply-chain.example/builders/tekton-chains@v1
+       - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33…
+       - oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch sha256:68e0ae705de5…
+       inputs/result git+https://sc-stockage.poc.test:3000/workspace/sample-app.git sha1:6391fd437f26…
+       pipeline sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app sha256:17aff5814716…
+       pipelineTask sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod sha256:5e7e5662e6e9…
+       pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture sha256:7fa92ad3e4ad…
+OK   provenance du run : source : sha1:6391fd437f26696847041be3226bbbf633f55a2f
+OK   provenance du run : tâches (pipelineTask) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   provenance du run : pipeline : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   provenance du run : images des étapes : oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   provenance du run : dépendances en tout : 6
+OK   étiquettes de 74c265e703fb dans horodatage/bundles (lues à 09:52:23) : 4
+     audit de Zot, écritures datées de 2026-11-23T21:38:31Z à 2026-11-23T21:41:20Z (attente : 60 s au plus)
+     /v2/builds/fermetures/sample-app/ (lu à 09:52:23) : 53 écriture(s) ; sujets poc-build poc-fermetures ; PUT de manifeste poc-build=5 poc-fermetures=2
+       2026-11-23T21:38:54.377576835Z poc-fermetures PUT /v2/builds/fermetures/sample-app/manifests/sha256:74c265e703fb… 201
+       2026-11-23T21:38:58.442662856Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+       2026-11-23T21:39:00.427128883Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….sig 201
+       2026-11-23T21:39:02.84419549Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+       2026-11-23T21:39:19.755624941Z poc-fermetures PUT /v2/builds/fermetures/sample-app/manifests/sha256:74c265e703fb… 201
+       2026-11-23T21:39:22.884904868Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+       2026-11-23T21:39:25.929134731Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+OK   sujets des écritures sur builds/fermetures/sample-app : poc-build poc-fermetures
+OK   PUT de manifeste (sujet:objet=nombre, F = 74c265e703fb) : poc-build:sha256-F.att=4 poc-build:sha256-F.sig=1 poc-fermetures:sha256:F=2
+OK   PUT des bundles d'horodatage de 74c265e703fb (sujet=nombre, lu à 09:52:23) : poc-horodatage=4
+## bilan : 78 cas, 0 écart(s) (répétition : rien n'est créé)
+CODE DE SORTIE 0
+2026-11-27T09:52:23Z

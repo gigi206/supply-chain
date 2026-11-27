@@ -2138,3 +2138,33 @@ Le passage ajoute 30 cas aux 63, soit 93.
 - **Activité concurrente** : `rattrapage`, `rattrapage-deb` et `horodatage` chaque minute ; `scan-sample-app-deb` à 11:15 UTC.
 - **Pas de reprise sans nouvel accord.** Un échec du prefetch n'écrit rien dans Zot. Un échec après `publier` laisse ce que `publier` et Chains ont écrit. Dans les deux cas le run reste, et la garde refusera un nouveau passage sous ce nom.
 - **Après l'essai, `pipelinerun-essai.sh releve` aura des écarts attendus** : nom pris, tags `.sig` et `.att`, étiquettes d'horodatage.
+
+**Additif avant l'accord (09:52:53).** Après une relecture du conseiller, avant toute question. Les 63 cas de la répétition 3 ne couvraient que l'avant ; les contrôles d'après n'avaient jamais tourné, et un essai ne se rejoue pas. Retouches commitées en `114f2d70` :
+- **Contrôles d'après répétés sur f2.** Ils sont sortis dans une fonction, `apres_zot`, qui sert à l'essai et à la répétition. La répétition la joue en lecture seule sur `f2-prefetch-1` et `-2` (fermeture `74c265e7`). Ce chemin n'avait jamais tourné dans ce script : `cosign verify-attestation` avec la clé tirée de `porte/porte`, les filtres de dépendances, le décompte des PUT.
+- **Attente de l'audit de l'horodatage.** Le script attend les PUT de `poc-horodatage` dans Loki (60 s au plus), au lieu de les lire une seule fois juste après les étiquettes de Zot.
+- **Deux horloges.** L'activité est bornée par le `creationTimestamp` du run, lu sur le serveur d'API, et non par l'heure du poste.
+- **Si PR4 n'est pas tenue.** Le cas de PR4 reste, mais Chains, l'horodatage et l'audit sont contrôlés sur le digest **rendu** par le run, qui est ainsi journalisé. Si le run échoue ou ne rend pas de digest, ces attentes sont sautées.
+- **Alertes.** Le relevé exige qu'aucune alerte de Chains (A2) ni des refus Kyverno (A5) ne soit en cours ; l'essai exige, après, qu'aucune alerte A2 ne le soit.
+
+**Répétition 4** ([pipelinerun-essai-repetition-4](resultats/pipelinerun-essai-repetition-4.log), 09:52, `114f2d70`) : 78 cas, 0 écart.
+- Le relevé compte 56 cas, avec les alertes : aucune n'est en cours.
+- Sur f2, les quatorze contrôles d'après tiennent :
+  - `.sig` à une couche et `.att` à quatre ;
+  - quatre enveloppes vérifiées, aux invocations des deux runs et de leurs TaskRuns `-publier` ;
+  - une provenance à six dépendances, avec les digests `f2` ;
+  - quatre étiquettes et quatre PUT de `poc-horodatage` ;
+  - les PUT de manifeste `poc-build` `.att`=4 et `.sig`=1, `poc-fermetures`=2.
+
+**Refus Kyverno** ([sonde 8](resultats/pipelinerun-essai-sonde-8.log), 09:49 UTC). Les refus en `--dry-run` sont comptés : trois refus de `PipelineRun` après les répétitions 1 à 3, un quatrième après la répétition 4. Le passage en ajoute un, son témoin. L'alerte A5 demande plus de cinq refus en 5 min ; le passage aura lieu plus de 5 min après la répétition 4.
+
+**Ce qui change dans les prédictions** (le tableau reste tel que commité) :
+- **PR1** : 78 cas avant la création, et non 63, dont l'absence d'alertes A2 et A5.
+- **PR5** : s'y ajoute, après, aucune alerte A2 en cours.
+- **PR10** : l'activité est bornée par l'heure du serveur.
+- **PR11** : 109 cas en tout, et non 93. Le passage en ajoute 31 aux 78.
+
+**Corrections du texte de la section.**
+- **« Quinze sortes d'objets ».** Le relevé en lit quatorze ; la [sonde 4](resultats/pipelinerun-essai-sonde-4.log) en lisait quinze, avec les TriggerBindings, dont il n'existe aucun.
+- **Limites de la mesure des lecteurs.** Ni les Secrets ni les CRD absentes de la liste ne sont lus. Côté VM, seules les minuteries sont relevées, pas les services permanents.
+
+**Réserve ajoutée.** Si PR4 n'est pas tenue, un second manifeste est écrit dans `essai`, puis signé et horodaté, définitivement.
