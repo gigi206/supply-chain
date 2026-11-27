@@ -1,0 +1,61 @@
+# paquets.sh stdlib_amont, 2026-11-27T10:26:37Z
+paquets.py : ca7e72607767b62ad2f857debfe339d452899319c0be3b2f123f139d2e19de53 ; licences.py : c708a5bce0b67ba04af9bf6f5039718fee7bb1d21a5be71568b359413e26319a ; politique : dc284d6739346df22552b7661531134ab68d01086f7a41d779c109d6ebb3dec2
+OK   sha256 du deb épinglé : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+OK   sha256 de l'archive de Go épinglé : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   même sha256 dans la pipeline builder-sbuild signée de la 07d (2 ligne(s))
+OK   même sha256 dans le Comment de poc/bricks/07d-deb-go126/packaging/debian/copyright
+## témoin : le deb à la place de l'archive (refus exigé ; avant l'appel principal)
+OK   témoin refusé : REFUS : archive de Go illisible (tar.gz attendu) : not a gzip file
+## deb et archive de Go
+sha256 de l'entrée : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048 (2047832 octets)
+sha256 de l'archive de Go : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (66999944 octets)
+table : sha256 7aa8a77cea0b0ed399d39de60fe3be258d7feadd6158ddb5ba3fd5ead028e6f7
+binaire ./usr/bin/sample-app : go1.26.11
+archive : 16715 membre(s), tous sous go/
+OK   go1.26.11 du binaire = go/VERSION de l'archive
+OK   table liée à cette archive (go1.26.11, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec)
+OK   témoin runtime/asm_amd64.s : présent du binaire
+OK   témoin runtime/asm_arm.s : absent du binaire
+## go/LICENSE (fichier) : 27 ligne(s), sha256 911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad
+  BSD-3-Clause : 218 mots contre 221, ratio 0.961, 6 écart(s)
+    replace : 2009 the go authors | c year owner
+    insert :  | 1
+    insert :  | 2
+    insert :  | 3
+    replace : google llc | the copyright holder
+    replace : owner | holder
+entrée non revue par le propriétaire : non appliquée
+## go/PATENTS (fichier) : 22 ligne(s), sha256 96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc
+entrée non revue par le propriétaire : non appliquée
+## go/src/runtime/memmove_amd64.s (en-tête) : 24 ligne(s), sha256 5df7642a09cac101c8c1b2645b9b3f7d3b654064fceb2b71fcf7f0b3951cb25d
+  MIT : 219 mots contre 170, ratio 0.848, 3 écart(s)
+    replace : derived from inferno s libkern memmove 386 s adapted for amd64 https b | mit license
+    replace : 1994 1999 lucent technologies inc all rights reserved revisions | c year
+    replace : 2000 2007 vita nuova holdings limited www vitanuova com all rights res | holders
+lien : « runtime/memmove_amd64.s » présent dans le binaire
+entrée non revue par le propriétaire : non appliquée
+entrées non appliquées : 3 (go/LICENSE, go/PATENTS, go/src/runtime/memmove_amd64.s)
+## constat : Comment d'en-tête du copyright du deb comparé aux textes de l'archive (pas un refus)
+  « Texte de la licence Go : » contre go/LICENSE + go/PATENTS : 356 mots contre 420, ratio 0.874, 15 écart(s)
+    delete : all rights reserved | 
+    replace : inc | llc
+    replace : subject to | additional ip rights grant patents this implementation means
+    replace : terms and conditions | copyrightable works distributed by google as part
+    replace : this license | the go project
+    insert :  | transfer
+    replace : transfer | run modify and propagate the contents of
+    insert :  | both currently owned or controlled by google and acquired in the futur
+  « Texte de la licence X11 : » contre go/src/runtime/memmove_amd64.s : 163 mots contre 219, ratio 0.853, 1 écart(s)
+    insert :  | derived from inferno s libkern memmove 386 s adapted for amd64 https b
+format : DEP-5 1.0 ; paragraphes : 6
+Files * : License « Apache-2.0 » -> Apache-2.0
+Files vendor/github.com/go-chi/chi/v5/* : License « MIT » -> MIT
+Files web/node_modules/marked/* : License « MIT and BSD-3-Clause » -> MIT AND BSD-3-Clause
+pkg:deb/debian/sample-app@1.0.0-3?arch=amd64 : Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)
+pkg:generic/go@1.26.11?checksum=sha256:9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec : NOASSERTION
+## verdict (licences.py, deux composants)
+licences.py : code 1 ; liste SPDX 3.27.0 ; erreurs 1, avertissements 0, NOASSERTION 1, invalides 0
+     ok       pkg:deb/debian/sample-app@1.0.0-3?arch=amd64 : Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)
+     error    pkg:generic/go@1.26.11?checksum=sha256:9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec : NOASSERTION ; NOASSERTION : curation nécessaire
+KO   verdict non conforme (prédicat archivé tel quel : resultats/paquets-stdlib_amont.licences.json)
+bilan : KO

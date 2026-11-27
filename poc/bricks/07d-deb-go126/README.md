@@ -1004,3 +1004,16 @@ relevé pour `734e2abd` (5 avant). `ed471138` est daté avec réserve ; `b8ff5eb
 banc hors réseau. Les journaux du deb `f66bbeb2` ne sont pas réécrits. La `LICENSE` seule de l'archive ferait reculer l'expression de
 `lies` (`BSD-3-Clause AND MIT`) : la notice MIT de `runtime/memmove_amd64.s`, liée au binaire neuf, entre dans la table. Les trois
 entrées attendent la relecture du propriétaire ; d'ici là, `stdlib_amont` doit sortir KO (`NOASSERTION`).
+
+## Additif (note de 2026-11-27T10:27:26Z) : étape 8, résultats du premier passage
+
+[Résultats A1 à A4](../13a-licences/resultats/paquets-predictions.md), toutes tenues :
+- banc : 17 cas, 0 écart ;
+- `deb_amont` conforme (`Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)`) ;
+- `modules_amont` par le chemin sans champ (M5 sans contrôle croisé, mesuré) ;
+- `stdlib_amont` KO comme voulu (`NOASSERTION`), puisque aucune entrée de la table n'est revue.
+
+Les mesures pour la revue sont au journal. Constat : le bloc « Texte de la licence Go » du `Comment:` du deb en service ne vient pas de la
+`LICENSE` de l'archive, contrairement à ce qu'il dit : « Google Inc. » au lieu de « Google LLC », « All rights reserved », et la clause de
+brevets de Debian au lieu de `PATENTS`. Rien n'est corrigé ; une correction demanderait une révision 1.0.0-4. Restent la revue des trois
+entrées, le passage `-2`, puis l'étape 9.

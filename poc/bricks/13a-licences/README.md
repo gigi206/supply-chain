@@ -189,3 +189,7 @@ go1.26.11 (archive de go.dev), quatre notices gardées (présentes dans les sour
 mode `amont` de `paquets.py` (archive officielle de Go, table revue liée à l'archive) ; table
 [`traductions-go-amont.json`](traductions-go-amont.json) sans revue ; prédictions A1 à A4 dans
 [`resultats/paquets-predictions.md`](resultats/paquets-predictions.md).
+
+*Note du 27/11/2026 (2026-11-27T10:27:40Z), brique 07d, étape 8* : A1 à A4 tenues ([résultats](resultats/paquets-predictions.md)) ; banc 17 cas, 0 écart ;
+deb 1.0.0-3 conforme ; `modules` sans `Static-Built-Using` mesuré ; `stdlib_amont` KO voulu (`NOASSERTION`) tant que les trois entrées de
+`traductions-go-amont.json` ne sont pas revues par le propriétaire ; le `Comment:` du deb contredit l'archive (constat, rien corrigé).

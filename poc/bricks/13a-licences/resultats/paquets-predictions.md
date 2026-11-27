@@ -619,3 +619,31 @@ ne sont **pas réécrits** : les étapes neuves ont leurs fichiers (`paquets-<é
 
 **Ordre** : banc (A1) ; s'il ne montre aucun écart, `deb_amont modules_amont` (A2, A3), puis `stdlib_amont` (A4). Le passage qui doit
 sortir conforme (`BSD-3-Clause AND MIT`, 0 erreur) suivra la revue des trois entrées par le propriétaire, en `-2`.
+
+## Résultats des étapes de Go amont, 27/11/2026 (écrit à 2026-11-27T10:27:26Z)
+
+Banc lancé de 10:26:18Z à la fin de sa commande, code 0 ([journal](paquets-amont-essai-local.log)) ; `paquets.sh deb_amont modules_amont
+stdlib_amont` de 10:26:34Z à 10:26:39Z (`date -u` autour du lanceur), code 1, celui de `stdlib_amont`, attendu ; HEAD `ac8aa561`, celui des
+prédictions. Journaux : [`paquets-deb_amont.log`](paquets-deb_amont.log), [`paquets-modules_amont.log`](paquets-modules_amont.log),
+[`paquets-stdlib_amont.log`](paquets-stdlib_amont.log) ; `chrono.tsv` : « fait » pour `deb_amont` et `modules_amont`, pas pour `stdlib_amont`.
+
+| Id | Résultat |
+|---|---|
+| A1 | **Tenue.** 17 cas, 0 écart : nominal `BSD-3-Clause AND MIT` ; sans revue, `LICENSE` ou notice modifiée : entrées non appliquées (3, 1, 1) ; lien absent : `BSD-3-Clause` ; neuf refus aux motifs attendus ; licences.py : 0 erreur (nominal, lien absent), NOASSERTION 1 (sans revue) |
+| A2 | **Tenue.** Code 0 ; deb `7d39e428…` ; copyright `a0e4673e…` identique au correctif ; `pkg:deb/debian/sample-app@1.0.0-3?arch=amd64 : Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)`, 0 erreur ; quatre témoins refusés |
+| A3 | **Tenue.** Code 0 ; `control : Built-Using absent`, aucune ligne `Static-Built-Using` ; go1.26.11 ; chi v5.2.3 OK ; ÉCART de la bibliothèque standard par le chemin sans champ ; témoin refusé (paragraphe de chi retiré une fois). **M5 sans contrôle croisé : mesuré** |
+| A4 | **Tenue.** Préalables OK (pipeline signée : 2 lignes ; `Comment:`) ; témoin refusé ; 3 entrées « non revue », `NOASSERTION`, licences.py code 1, bilan KO, comme prévu. sha256 des trois textes égaux à la table ; `memmove_amd64.s` présent dans le binaire |
+
+**Mesures pour la revue** ([`paquets-stdlib_amont.log`](paquets-stdlib_amont.log), mots normalisés, pas la correspondance de SPDX)
+- `go/LICENSE` contre BSD-3-Clause : 218 mots contre 221, ratio 0,961, 6 écarts. Ce sont les champs du modèle SPDX (« 2009 the go authors »
+  au lieu de « c year owner », « google llc » au lieu de « the copyright holder », « owner » au lieu de « holder ») et la numérotation 1, 2,
+  3 des conditions.
+- En-tête de `memmove_amd64.s` contre MIT : 219 mots contre 170, ratio 0,848, 3 écarts, tous au début : la provenance d'Inferno et les
+  lignes de copyright au lieu de « MIT License Copyright (c) year holders ». Le texte d'autorisation est identique.
+- `go/PATENTS` : pas de candidat SPDX ; hors de l'expression.
+
+**Constat sur le deb en service** (pas un refus, rien corrigé) : le `Comment:` du copyright du deb `7d39e428` dit que le texte de la licence
+est « repris du fichier LICENSE de l'archive ». La mesure le contredit : bloc « Texte de la licence Go » contre `LICENSE` + `PATENTS` :
+356 mots contre 420, ratio 0,874, 15 écarts. Le bloc garde « All rights reserved » et « Google Inc. » (l'archive dit « Google LLC »), et
+la clause de brevets du texte de Debian (« Subject to the terms and conditions of this License… »), pas l'« Additional IP Rights Grant »
+de `PATENTS`. Le bloc X11 a le même texte d'autorisation que l'en-tête de `memmove_amd64.s` : seul écart, la provenance d'Inferno.

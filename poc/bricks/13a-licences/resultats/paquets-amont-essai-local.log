@@ -1,0 +1,56 @@
+# paquets-amont-essai-local.sh, 2026-11-27T10:26:18Z, ac8aa561, paquets.py ca7e72607767b62a, table 7aa8a77cea0b0ed3, python 3.13.12
+OK   sha256 de sample-app_1.0.0-3_amd64.deb
+OK   sha256 de sample-app_1.0.0-2_amd64.deb
+OK   sha256 de go1.26.11.linux-amd64.tar.gz
+archive : 16715 membre(s), tous sous go/
+archives et tables synthétiques écrites
+## cas
+OK   nominal : code 0 ; pkg:generic/go@1.26.11?checksum=sha256:ec83cc01dce1e8c4abbedfa3f985629203339b610a153c5230f9ce6a65db78ef : BSD-3-Clause AND MIT
+OK   sans-revue : code 0 ; entrées non appliquées : 3 (go/LICENSE, go/PATENTS, go/src/runtime/memmove_amd64.s)
+OK   version : code 1 ; REFUS : go/VERSION de l'archive : 'go1.26.10', go1.26.11 dans le binaire
+OK   licence-modifiee : code 0 ; entrées non appliquées : 1 (go/LICENSE)
+OK   notice-modifiee : code 0 ; entrées non appliquées : 1 (go/src/runtime/memmove_amd64.s)
+OK   lien-absent : code 0 ; pkg:generic/go@1.26.11?checksum=sha256:ec83cc01dce1e8c4abbedfa3f985629203339b610a153c5230f9ce6a65db78ef : BSD-3-Clause
+OK   lien-symbolique : code 1 ; REFUS : go/LICENSE : pas un fichier ordinaire (type b'2')
+OK   membre-absent : code 1 ; REFUS : go/PATENTS : 0 entrée(s) dans l'archive, 1 attendue
+OK   hors-racine : code 1 ; REFUS : membre hors de la racine go/ : 'autre/x'
+OK   doublon : code 1 ; REFUS : go/LICENSE : 2 entrée(s) dans l'archive, 1 attendue
+OK   deb-pour-archive : code 1 ; REFUS : archive de Go illisible (tar.gz attendu) : not a gzip file
+OK   ancien-deb : code 1 ; REFUS : go/VERSION de l'archive : 'go1.26.11', go1.24.4 dans le binaire
+OK   autre-archive : code 1 ; REFUS : table pour l'archive go1.26.11 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec, pas pour go1.26.11 ec83cc01dce1e8c4abbedfa3f985629203339b610a153c
+OK   entree-illisible : code 1 ; REFUS : entrée de table illisible : 'go/LICENSE', forme 'autre'
+## lignes du cas nominal (lien, application, constat)
+  OK   go1.26.11 du binaire = go/VERSION de l'archive
+  OK   table liée à cette archive (go1.26.11, sha256 ec83cc01dce1e8c4abbedfa3f985629203339b610a153c5230f9ce6a65db78ef)
+  OK   témoin runtime/asm_amd64.s : présent du binaire
+  OK   témoin runtime/asm_arm.s : absent du binaire
+      replace : 2009 the go authors | c year owner
+      insert :  | 1
+      insert :  | 2
+      insert :  | 3
+      replace : google llc | the copyright holder
+      replace : owner | holder
+  appliquée : BSD-3-Clause ; revue : banc (pas une revue du propriétaire)
+  appliquée : hors de l expression ; revue : banc (pas une revue du propriétaire)
+      replace : derived from inferno s libkern memmove 386 s adapted for amd64 https b | mit license
+      replace : 1994 1999 lucent technologies inc all rights reserved revisions | c year
+      replace : 2000 2007 vita nuova holdings limited www vitanuova com all rights res | holders
+  lien : « runtime/memmove_amd64.s » présent dans le binaire
+  appliquée : MIT ; revue : banc (pas une revue du propriétaire)
+  entrées non appliquées : 0
+    « Texte de la licence Go : » contre go/LICENSE + go/PATENTS : 356 mots contre 420, ratio 0.874, 15 écart(s)
+      delete : all rights reserved | 
+      replace : inc | llc
+      replace : subject to | additional ip rights grant patents this implementation means
+      replace : terms and conditions | copyrightable works distributed by google as part
+      replace : this license | the go project
+      insert :  | transfer
+      replace : transfer | run modify and propagate the contents of
+      insert :  | both currently owned or controlled by google and acquired in the futur
+    « Texte de la licence X11 : » contre go/src/runtime/memmove_amd64.s : 163 mots contre 219, ratio 0.853, 1 écart(s)
+      insert :  | derived from inferno s libkern memmove 386 s adapted for amd64 https b
+## licences.py sur les SBOM du banc
+OK   licences.py nominal : code 0 ; erreurs 0, NOASSERTION 0, invalides 0
+OK   licences.py sans-revue : code 1 ; erreurs 1, NOASSERTION 1, invalides 0
+OK   licences.py lien-absent : code 0 ; erreurs 0, NOASSERTION 0, invalides 0
+## bilan : 17 cas, 0 écart(s)

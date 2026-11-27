@@ -1,0 +1,25 @@
+# paquets.sh deb_amont, 2026-11-27T10:26:34Z
+politique : dc284d6739346df22552b7661531134ab68d01086f7a41d779c109d6ebb3dec2 ; licences.py : c708a5bce0b67ba04af9bf6f5039718fee7bb1d21a5be71568b359413e26319a ; paquets.py : ca7e72607767b62ad2f857debfe339d452899319c0be3b2f123f139d2e19de53
+liste SPDX : /nix/store/cv0fsvzbdjrbjn8j6i52lfg49shvf9bg-spdx-license-list-data-3.27.0-json/json
+## deb 1.0.0-3 de la 07d (Go amont)
+OK   sha256 du deb épinglé : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+sha256 de l'entrée : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048 (2047832 octets)
+paquet : sample-app 1.0.0-3 amd64
+copyright : sha256 a0e4673e71d35a2669955d142775dea826de2e00333c708aa5e65756f40c2db0 (8419 octets)
+format : DEP-5 1.0 ; paragraphes : 6
+Files * : License « Apache-2.0 » -> Apache-2.0
+Files vendor/github.com/go-chi/chi/v5/* : License « MIT » -> MIT
+Files web/node_modules/marked/* : License « MIT and BSD-3-Clause » -> MIT AND BSD-3-Clause
+purl : pkg:deb/debian/sample-app@1.0.0-3?arch=amd64
+expression du paquet : Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)
+OK   copyright du deb identique à poc/bricks/07d-deb-go126/packaging/debian/copyright (a0e4673e71d35a2669955d142775dea826de2e00333c708aa5e65756f40c2db0)
+## verdict (licences.py)
+licences.py : code 0 ; liste SPDX 3.27.0 ; erreurs 0, avertissements 0, NOASSERTION 0, invalides 0
+     ok       pkg:deb/debian/sample-app@1.0.0-3?arch=amd64 : Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)
+OK   deb : 0 erreur, 0 NOASSERTION, 0 invalide (prédicat : resultats/paquets-deb_amont.licences.json)
+## témoins négatifs (copyright synthétiques ; chacun doit être refusé)
+OK   t-gpl : refusé par licences.py (error    pkg:deb/debian/temoin@1.0-1?arch=amd64 : GPL-3.0-or-later ; deny : GPL-3.0-or-later)
+OK   t-sans-format : refusé par licences.py (error    pkg:deb/debian/temoin@1.0-1?arch=amd64 : NOASSERTION ; NOASSERTION : curation nécessaire)
+OK   t-sans-license : refusé par l analyse (paragraphe 2 : champ(s) manquant(s) : license)
+OK   t-expat : refusé par licences.py (error    pkg:deb/debian/temoin@1.0-1?arch=amd64 : Expat ; expression invalide : identifiant SPDX inconnu : Expat)
+bilan : deb jugé conforme, quatre témoins refusés
