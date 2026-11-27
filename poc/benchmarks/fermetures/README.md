@@ -3207,3 +3207,50 @@ La principale était en `b6f89e6d`, et l'archive de Hermeto contrôlée.
   - Elles ne passent pas par l'enveloppe du mode (`interface/logging.py`, l. 78 à 91). L'option `--mode` traite les « violations des exigences d'entrée » (`cli.py`, l. 196 à 200).
   - `docs/design/permissive-mode.md` ne nomme ni empreinte, ni checksum, ni integrity (0 ligne).
 - **Cycle** : 7 étapes jouées, pas 8 ; la liste revue a été répétée puis retirée.
+
+## Nix sur la même grille, à sec : grille et prédictions (15:54:16)
+
+**Accord** : « Nix, même grille ».
+
+**La grille est celle de Hermeto** :
+- **unités** : des contrôles, des lignes existantes, des formats de verrou à suivre, des étapes, la cadence amont. Aucune heure ;
+- **trois colonnes de coût** : déjà sur la principale ; propre à Nix + contrôles ; commun à tout candidat, listé mais pas compté ;
+- **deux périmètres** : les types du service (`gomod`, `npm`), puis les 10 types ;
+- **même tri des cases** : manques lus, N, et cases sans contrôle autour.
+
+**Point de départ** : les cases de la colonne Nix au côte-à-côte (b à l'échelle commune), et le critère d.
+
+**Contrôles et pièces de Nix + contrôles** :
+
+| N° | Case qu'il ferme | Où il tourne | Périmètre |
+|---|---|---|---|
+| KN1 | npm : paquet sans `integrity`, ou dépendance git sans commit. C'est K1, qui tourne sur le verrou avant tout prefetch, donc pour n'importe quel candidat | sur le verrou | service |
+| KN2 | yarn 1, b « en partie » : une entrée sans empreinte ne donne qu'un avertissement | sur le verrou (1 format), ou dans le journal de `prefetch-yarn-deps` | 10 types |
+| KN3 | bundler, a « non » : il faut un `gemset.nix`, produit depuis `Gemfile.lock` | conversion : bundix s'il est dans nixpkgs, sinon la nôtre (1 format) | 10 types |
+| KN4 | pip et uv : rien dans nixpkgs | un lecteur par verrou qui écrit des `fetchurl` (2 formats), ou un projet hors de nixpkgs (uv2nix, non évalué) | 10 types |
+| KN5 | Maven : ni verrou, ni empreinte par dépendance, et le projet construit par défaut au prefetch | produire des `fetchurl` depuis un verrou maven-lockfile (1 format), ou `buildOffline` avec une réserve | 10 types |
+| KN6 | yarn 2+, a « en partie » : le fichier `missingHashes` de la recette | le produire par l'outil (N) | 10 types |
+| KN7 | d, et la place dans la plateforme : fermeture consommable par la 05 et la 06 (Go en cache de modules, npm à plat), publication dans Zot, tâche signée, politique de sortie, porte. Sur la principale, tout cela est écrit pour Hermeto | à écrire ou adapter | service |
+| RN | les N : go, pnpm, `yarn-berry-fetcher`, bundler (b et c), Maven en mode `buildOffline` | lire l'outil, accepter une réserve, ou contrôler la sortie | — |
+
+**Entretien propre à Nix** :
+- une empreinte unique par recette, pour chaque récupérateur à sortie fixe (`vendorHash`, `npmDepsHash`, `hash` de pnpm, de yarn, de berry et de `fetchCargoVendor`, `mvnHash`), à recalculer à chaque changement de verrou ;
+- l'épinglage de nixpkgs et ses montées ;
+- les surcouches qu'exige un correctif de sécurité absent de la branche épinglée.
+
+**Ce que la mesure relèvera, journalisé** :
+1. sur la principale, toute pièce de prefetch par Nix (tâche, politique, porte) ;
+2. sur la branche Nix, le code qui existe déjà (flakes B15 et B18, scripts de construction et de provenance), avec sa taille ;
+3. dans nixpkgs `0dc498bf`, la présence de bundix, et d'un lecteur de verrou Maven ;
+4. sur la branche Nix, la surcouche Go de B18 : ce qu'elle remplace, et pourquoi ;
+5. les récupérateurs à empreinte unique, comptés depuis les journaux nix-releve.
+
+**Prédictions**, avant la mesure :
+
+| Point | Prédiction | Confiance |
+|---|---|---|
+| 1 | Aucune pièce de prefetch par Nix sur la principale : ni tâche, ni politique, ni porte | haute |
+| 2 | La branche Nix a les flakes B15 et B18, un script de construction et un script de provenance, de quelques centaines de lignes en tout. Rien n'y est écrit pour la 05, la 06, Zot ou la porte | moyenne |
+| 3 | bundix est dans nixpkgs (`pkgs/by-name`) ; aucun lecteur de verrou maven-lockfile n'y est | basse |
+| 4 | La surcouche de B18 remplace le Go 1.26.10 de nixos-26.05 par Go 1.26.11, pour GO-2026-6859 | haute |
+| 5 | 7 récupérateurs à empreinte unique : `buildGoModule`, `fetchNpmDeps`, pnpm, yarn 1, yarn 2+, `fetchCargoVendor`, Maven | haute |
