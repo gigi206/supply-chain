@@ -286,3 +286,27 @@ porte désormais le copyright de la 1.0.0-4 : `deb_amont` rejoué sur le deb 1.0
 | Id | Prédiction (sur le deb de l'essai, si R2d tient) | Confiance |
 |---|---|---|
 | R2g | `deb_amont4` : copyright du deb identique à `CR3` (`d8a1747f`) ; verdict conforme (un composant, 0 erreur), témoins négatifs refusés comme pour `deb_amont`. `modules_amont4` : mêmes modules que `modules_amont` (chi v5.2.3 et marked). `stdlib_amont4` : `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`, 0 entrée non appliquée ; constats lus **dans le deb** : « Go » 420 mots contre 420 et « X11 » 219 contre 219, à 0 écart chacun (le deb 1.0.0-3 en avait) ; deux composants conformes ; témoin refusé | Haute |
+
+## R2d : résultats de l'essai et de l'analyse (écrits à 2026-11-27T14:56:04Z)
+
+- **Essai** ([journal](deb-go-4-essai.log), [construction](deb-go-4-essai-construire.log)) : lancé à 14:36:26Z, HEAD `d4455c27` ; build de
+  14:38:44 à 14:55:05 (sbuild 891 s), code 0, pod supprimé. Deb `b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf`
+  (2 048 776 octets), manifeste de l'artefact `sha256:17cc214b…`.
+- **Analyse** ([journal](deb-go-4-analyse.log)) : 0 écart. A1 à A7 conformes ; **binaire `ce1a6502…`, inchangé** (R0 reste valable) ;
+  copyright installé `d8a1747f` (texte validé) ; version 1.0.0-4 ; deb autre que `7d39e428` ; 158 Installed-Build-Depends.
+  **R2d : tenue.** Durée : environ 19 min, contre 22 le 26/11.
+
+## R2e : L0 fausse avant le lancement de `lintian` (note de 2026-11-27T14:56:04Z) ; rien n'est réécrit
+
+Le journal de l'essai donne un `.dsc` **`cb3ac1ca…`**, pas `37cb3aac…` (R2a-2). Mesuré sur les fichiers rapatriés (lus seulement) :
+`orig.tar.gz` égal ; `debian.tar.xz` de même contenu (`diff -r` vide), mais pas des mêmes dates. Dans le pod, tous les fichiers de
+`debian/` sont datés du 27/11 13:56 (heure locale), c'est-à-dire `SOURCE_DATE_EPOCH`. Sur l'hôte, `control`, `rules`,
+`sample-app.lintian-overrides` et `source/` gardent leur date du 26/11. Cause : `dpkg-source` ramène à `SOURCE_DATE_EPOCH` les seules
+dates plus récentes que lui. Dans le pod, tous les fichiers sont créés au build ; sur l'hôte, `cp -a` gardait les dates de la copie de
+travail, antérieures au changelog 1.0.0-4. **Le témoin ne pouvait pas le voir** : `git archive bf5ad049` date ses fichiers du commit,
+postérieur au changelog 1.0.0-3. C'est une faute de ma méthode, que le témoin ne couvrait pas.
+
+Correction de `source-lintian-4.sh` : tous les fichiers de `debian/` sont datés de maintenant, et un cas le mesure. Passage `-3`
+([journal](source-lintian-4-3.log)) : 12 cas, 0 écart ; témoin `793d29fd…` inchangé ; 1.0.0-4 `cb3ac1ca…`. **La valeur du pod étant
+déjà connue, ce passage est une reconstruction qui explique l'écart, pas une prédiction.** `DSC4` de `deb-go-4.sh` prendra la valeur
+reconstruite, avec cette mention, et `lintian` sera lancé ensuite.

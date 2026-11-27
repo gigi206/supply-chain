@@ -41,6 +41,11 @@ for v in temoin 4; do
   attendu "modes de debian/ $v (comme preparer-deb)" "$(find "$X/deb-$v" -mindepth 1 -printf '%P %m\n' | sort | paste -sd',')" \
     "changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source 755,source/format 644"
 done
+# Dates : dpkg-source ramène à SOURCE_DATE_EPOCH les seules dates plus récentes que lui ; dans le pod, tous les fichiers de debian/
+# sont créés au build, donc tous ramenés. Ici, tous datés de maintenant, pour la même raison (passage -2 : control, rules… du
+# 26/11, antérieurs au changelog 1.0.0-4, gardaient leur date ; .dsc 37cb3aac au lieu de celui du pod ; correction du 27/11/2026)
+for v in temoin 4; do find "$X/deb-$v" -exec touch {} +; done
+attendu "dates de debian/ postérieures au changelog 1.0.0-4" "$(find "$X/deb-temoin" "$X/deb-4" ! -newermt @1795784193 | wc -l)" 0
 for v in temoin 4; do
   s=$X/src-$v; mkdir -p "$s"
   c=$X/deb-$v/changelog

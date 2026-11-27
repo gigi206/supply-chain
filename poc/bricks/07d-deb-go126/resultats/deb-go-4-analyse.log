@@ -1,0 +1,27 @@
+# deb-go-4.sh analyse, 2026-11-27T14:55:18Z, e4140eb4, journal deb-go-4-analyse.log
+journal lu : deb-go-4-essai-construire.log
+OK   A1 runtime et nœud du pod : kata sc-build
+OK   A1 racine de sbuild de l'image 627a3614 : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+OK   A2 témoins réseau en échec (DNS et 3 TCP) : 4
+OK   A2 fermeture revérifiée contre le verrou : 158
+OK   A3 paquet source : paquet source sample-app 1.0.0-4 (SOURCE_DATE_EPOCH 1795784193)
+paquet source sample-app 1.0.0-4 (SOURCE_DATE_EPOCH 1795784193) : sample-app_1.0.0.orig.tar.gz d8f7d7938e6225153b653f3d7dd25ac60600d073a93c5967b32361e0f77a894c ; sample-app_1.0.0-4.dsc cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b17302a49863df2f590cf94301b35c ; sample-app_1.0.0-4.debian.tar.xz 340256d0b2c9fdc62a05967a2a6468be22f1f032466c40729b2ad7fba45eff62 ; 
+OK   A3 sbuild : code, lignes apt en http(s) : 0 0
+OK   A4 manifeste de image.tar égal au journal : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   A4 couche : un seul fichier : sample-app_1.0.0-4_amd64.deb
+deb : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf (2048776 octets)
+OK   A4 deb égal au journal : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+OK   A4 deb différent du deb en service, du deb du banc et du deb 1.0.0-3 : oui
+OK   A5 binaire égal à celui du deb go-1 du banc : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+OK   A5 binaire compilé par go1.26.11 : go1.26.11
+OK   A5 champs Static-Built-Using et Built-Using : 0
+OK   A5 version du paquet : 1.0.0-4
+OK   A6 contenu du deb (fichiers) : ./usr/bin/sample-app ./usr/share/doc/sample-app/changelog.Debian.gz ./usr/share/doc/sample-app/copyright ./usr/share/lintian/overrides/sample-app
+OK   A6 dérogation lintian installée, égale à la variante : égal
+OK   A6 copyright installé = texte validé : d8a1747ffc5499ca91c50744f331c679a0c42aa9db7c7b969e7e7fec2282310f
+OK   A6 copyright installé, égal à la variante : égal
+OK   A7 .buildinfo : lignes qui nomment golang ou /usr/local/go : 0
+OK   A7 .buildinfo : champ Build-Tainted-By : 0
+OK   A7 Installed-Build-Depends : nombre, différences avec le verrou : 158 0
+digest attendu de l'artefact (manifeste de l'essai) : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+écarts : 0

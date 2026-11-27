@@ -1,0 +1,23 @@
+# deb-go-4.sh essai, 2026-11-27T14:36:26Z, d4455c27, journal deb-go-4-essai.log
+accord du propriétaire, recopié : « J'autorise »
+pod essai-07d-deb créé à 14:36:26
+runtime et nœud : kata sc-build
+racine de sbuild de l'image : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+OK   copie de entrees.tar : 177367040 octets en 3 morceau(x), sha256 conforme
+OK   copie de construire.sh : 5615 octets en 1 morceau(x), sha256 conforme
+construction lancée à 14:38:44
+fin à 14:55:05, code 0
+journal de la construction : deb-go-4-essai-construire.log
+  témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+  témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+  témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+  témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+  fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+  paquet source sample-app 1.0.0-4 (SOURCE_DATE_EPOCH 1795784193) : sample-app_1.0.0.orig.tar.gz d8f7d7938e6225153b653f3d7dd25ac60600d073a93c5967b32361e0f77a894c ; sample-app_1.0.0-4.dsc cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b17302a49863df2f590cf
+  sbuild : rc 0 en 891 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+  deb produit : sample-app_1.0.0-4_amd64.deb b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf (2048776 octets)
+  couche sha256:a195a249114e3cbd31a6c7a0b9d3892187ba1d331eb514d0165fbb6c03b2aa80 (2058240 octets) ; configuration sha256:ed64fc40ba9fa7aa4efaff9cb68ed98c51bb228d4d283f7445ee91e3a8cccde3 ; manifeste sha256:17cc214b1e0f956962e8d2f45f2abeaf41684
+  image.tar : 2068480 octets
+rapatrié de /w : sbuild.out sortie/sample-app_1.0.0-4_amd64.deb sortie/sample-app_1.0.0-4_amd64.buildinfo sortie/sample-app_1.0.0-4_amd64.changes sortie/sample-app_1.0.0-4_amd64.build sortie/sample-app_1.0.0-4_amd64-2026-11-27T14:40:18Z.build src/sample-app_1.0.0-4.debian.tar.xz src/sample-app_1.0.0-4.dsc src/sample-app_1.0.0.orig.tar.gz
+OK   image.tar rapatrié : 1f0498748eddfaf70cb971c941d9a332c580eb9757851e4451ea69a8f9570fb7
+pod essai-07d-deb supprimé
