@@ -32,3 +32,26 @@ Effort : estimation 16 h, seuil 32 h ; somme des tranches de la carte à 6 h 06 
 | Id | Prédiction | Confiance |
 |---|---|---|
 | R0 | 5 cas, 0 écart : empreintes, et témoins `runtime/memmove_amd64.s` et `math/log.go` liés, `runtime/asm_arm.s` non lié. Fichiers liés avec une ligne hors de l'en-tête habituel : au moins `runtime/memmove_amd64.s` et `math/log.go`. D'autres sont possibles : assembleur de `crypto`, notices d'algorithmes, et aussi de simples mentions du mot « licence » dans le code, à trier à la main. Paquets de `vendor/` liés (`golang.org/x/…`), sans fichier LICENSE propre sous `go/src/vendor` | Faible : aucune lecture préalable au-delà des neuf noms d'A5 |
+
+## R0 : résultat (écrit à 2026-11-27T11:08:21Z)
+
+Lancé à 11:07:16Z (en-tête), HEAD `bf4e77dc`, celui de la prédiction ; [journal](notices-liees.log) : 5 cas, 0 écart. 5 451 fichiers
+sources de `go/src` ; 701 chemins dans le binaire ; 160 paquets liés, dont 14 sous `vendor/` (`golang.org/x/crypto`, `net`, `sys`,
+`text`). Tri à la main des 26 fichiers relevés :
+- **23 sont des faux positifs** : le mot « permission » ou « (c) » dans le code ou la documentation (`bytes`, `os`, `io/fs`, `runtime`…),
+  plus `chacha20/xor.go`, dont l'en-tête habituel a une coquille (« found src the LICENSE file »).
+- **Trois notices** :
+  - `runtime/memmove_amd64.s` (Inferno, MIT), dans la table ;
+  - `math/log.go` (SunPro), hors de la table par la revue du 27/11 ;
+  - **`crypto/internal/fips140/edwards25519/scalar.go` : notice de fiat-crypto, inédite**. « Copyright (c) 2015-2020 The fiat-crypto
+    Authors. All rights reserved. », une seule condition (les sources gardent la notice), clause de garantie avec « Berkeley Software
+    Design, Inc. ». C'est la forme du texte SPDX `BSD-1-Clause` (lu dans `details/BSD-1-Clause.json`, non comparé par script).
+    `policy.json` ne la nomme pas : licences.py la classerait « unknown », donc en erreur.
+- Les fichiers `LICENSE` et `PATENTS` de `go/src/vendor/golang.org/x/{crypto,net,sys,text}` ont les sha256 de `go/LICENSE` et `go/PATENTS`.
+
+**R0 : en partie tenue.** Les empreintes, les témoins et les deux notices attendues sont là. Faux : `vendor/` a ses propres
+`LICENSE`, identiques à celui de Go.
+
+**Portée** : le copyright de Debian pour 1.24 n'avait pas de paragraphe fiat-crypto (journal `paquets-stdlib.log` de la 13a), donc
+l'expression de `lies` (12/11) et celle de `stdlib_amont` (27/11) ne la déclarent pas non plus. Le `Comment:` de la 1.0.0-4 doit porter
+sa notice. L'expression est un choix du propriétaire, car elle touche la table et la politique.

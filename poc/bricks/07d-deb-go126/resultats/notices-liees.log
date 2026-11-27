@@ -1,0 +1,156 @@
+# notices des fichiers liés de go1.26.11, 2026-11-27T11:07:16Z, bf4e77dc
+OK   sha256 de l'archive : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   sha256 du deb : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+fichiers sources de go/src (hors testdata et _test.go) : 5451 ; chemins présents dans le binaire : 701
+OK   témoin runtime/memmove_amd64.s lié : True
+OK   témoin math/log.go lié : True
+OK   témoin runtime/asm_arm.s non lié : False
+paquets liés : 160 ; dont vendor/ : 14
+  vendor/golang.org/x/crypto/chacha20 : 3 fichier(s)
+  vendor/golang.org/x/crypto/chacha20poly1305 : 5 fichier(s)
+  vendor/golang.org/x/crypto/cryptobyte : 3 fichier(s)
+  vendor/golang.org/x/crypto/internal/alias : 1 fichier(s)
+  vendor/golang.org/x/crypto/internal/poly1305 : 4 fichier(s)
+  vendor/golang.org/x/net/dns/dnsmessage : 2 fichier(s)
+  vendor/golang.org/x/net/http/httpguts : 2 fichier(s)
+  vendor/golang.org/x/net/http/httpproxy : 1 fichier(s)
+  vendor/golang.org/x/net/http2/hpack : 5 fichier(s)
+  vendor/golang.org/x/net/idna : 6 fichier(s)
+  vendor/golang.org/x/sys/cpu : 4 fichier(s)
+  vendor/golang.org/x/text/secure/bidirule : 2 fichier(s)
+  vendor/golang.org/x/text/unicode/bidi : 2 fichier(s)
+  vendor/golang.org/x/text/unicode/norm : 8 fichier(s)
+## fichiers liés avec une ligne de commentaire hors de l'en-tête habituel
+bytes/bytes.go : 9 ligne(s)
+    It splits the slice s at each run of code points c satisfying f(c) and
+    returns a slice of subslices of s. If all code points in s satisfy f(c), or
+    satisfying f(c) are discarded.
+    FieldsFunc makes no guarantees about the order in which it calls f(c)
+    all leading UTF-8-encoded code points c that satisfy f(c).
+    UTF-8-encoded code points c that satisfy f(c).
+    … 3 de plus
+context/context.go : 1 ligne(s)
+    Otherwise Cause(c) returns the same value as c.Err().
+crypto/internal/entropy/v1.0.0/entropy.go : 1 ligne(s)
+    sage: ceil(C)
+crypto/internal/fips140/edwards25519/scalar.go : 3 ligne(s)
+    fiat-crypto code comes under the following license.
+    Copyright (c) 2015-2020 The fiat-crypto Authors. All rights reserved.
+    1. Redistributions of source code must retain the above copyright
+internal/strconv/atoi.go : 2 ligne(s)
+    lower(c) is a lower-case letter if and only if
+    Instead of writing c == 'x' || c == 'X' one can write lower(c) == 'x'.
+io/fs/format.go : 1 ligne(s)
+    The Type method does not return any permission bits,
+io/fs/fs.go : 3 ligne(s)
+    A FileMode represents a file's mode and permission bits.
+    The nine least-significant bits are the standard Unix rwxrwxrwx permissions.
+    Perm returns the Unix permission bits in m (m & [ModePerm]).
+io/io.go : 1 ligne(s)
+    Invariant: finalSize = sum(len(c) for c in chunks)
+math/log.go : 2 ligne(s)
+    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+    Permission to use, copy, modify, and distribute this
+net/http/transport.go : 4 ligne(s)
+    queueForDial queues w to wait for permission to begin dialing.
+    Once w receives permission to dial, it will do so in a separate goroutine.
+    dialConnFor has received permission to dial w.cm and is counted in t.connCount[w.cm.key()].
+    which may in turn give a different waiting goroutine permission to dial.
+net/url/url.go : 1 ligne(s)
+    Precondition: ishex(c) is true.
+os/dir.go : 1 ligne(s)
+    Files are created with mode 0o666 plus any execute permissions
+os/error.go : 3 ligne(s)
+    IsPermission returns a boolean indicating whether its argument is known to
+    report that permission is denied. It is satisfied by [ErrPermission] as well
+    the os package. New code should use errors.Is(err, fs.ErrPermission).
+os/file.go : 7 ligne(s)
+    Mkdir creates a new directory with the specified name and permission
+    setStickyBit adds ModeSticky to the permission bits of path, non atomic.
+    permissions.
+    On Unix, the mode's permission bits, [ModeSetuid], [ModeSetgid], and
+    On Plan 9, the mode's permission bits, [ModeAppend], [ModeExclusive],
+    If the file does not exist, WriteFile creates it with permissions perm (before umask);
+    … 1 de plus
+os/types.go : 2 ligne(s)
+    A FileMode represents a file's mode and permission bits.
+    The nine least-significant bits are the standard Unix rwxrwxrwx permissions.
+reflect/value.go : 1 ligne(s)
+    Inherit permission bits from v, but clear flagEmbedRO.
+runtime/arena.go : 2 ligne(s)
+    (c) Failing all the above, memory for a new chunk is mapped.
+    (c) Any remaining partially-used chunk is placed on a reuse list.
+runtime/chan.go : 2 ligne(s)
+    Note: Cannot use empty(c) because we are called
+    while holding c.timer.sendLock, and empty(c) will
+runtime/lock_spinbit.go : 3 ligne(s)
+    Bit 8, mutexSpinning, is a try-lock that grants a waiting M permission to
+    temporary permission for an M to spin.)
+    Bit 9, mutexStackLocked, is a try-lock that grants an unlocking M permission
+runtime/mbitmap.go : 1 ligne(s)
+    in the word is equal to the number we need (c),
+runtime/mem.go : 2 ligne(s)
+    Ready to Prepared. Thus with the Prepared state we can set the permission
+    (either via permissions or not committing the memory). Such a reservation is
+runtime/memmove_amd64.s : 7 ligne(s)
+    Copyright © 1994-1999 Lucent Technologies Inc. All rights reserved.
+    Revisions Copyright © 2000-2007 Vita Nuova Holdings Limited (www.vitanuova.com).  All rights reserved.
+    Portions Copyright 2009 The Go Authors. All rights reserved.
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    The above copyright notice and this permission notice shall be included in
+    … 1 de plus
+strings/iter.go : 1 ligne(s)
+    Unicode code points satisfying f(c).
+strings/strings.go : 9 ligne(s)
+    FieldsFunc splits the string s at each run of Unicode code points c satisfying f(c)
+    and returns an array of slices of s. If all code points in s satisfy f(c) or the
+    non-empty. Unlike [Split], leading and trailing runs of code points satisfying f(c)
+    FieldsFunc makes no guarantees about the order in which it calls f(c)
+    Unicode code points c satisfying f(c) removed.
+    Unicode code points c satisfying f(c) removed.
+    … 3 de plus
+syscall/syscall_linux.go : 2 ligne(s)
+    Fallback to checking permission bits.
+    (see generic_permission() in the Linux sources).
+vendor/golang.org/x/crypto/chacha20/xor.go : 1 ligne(s)
+    license that can be found src the LICENSE file.
+fichiers liés concernés : 26
+## fichiers LICENSE, PATENTS, COPYING de l'archive
+  go/LICENSE : sha256 911f8f5782931320
+  go/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/compile/internal/ssa/_gen/vendor/golang.org/x/tools/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/compile/internal/ssa/_gen/vendor/golang.org/x/tools/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/github.com/google/pprof/LICENSE : sha256 cfc7749b96f63bd3
+  go/src/cmd/vendor/github.com/google/pprof/third_party/svgpan/LICENSE : sha256 154c946c17de61ca
+  go/src/cmd/vendor/github.com/ianlancetaylor/demangle/LICENSE : sha256 b73277f7730993ef
+  go/src/cmd/vendor/golang.org/x/arch/LICENSE : sha256 8cda009bd927676a
+  go/src/cmd/vendor/golang.org/x/arch/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/build/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/build/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/mod/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/mod/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/sync/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/sync/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/sys/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/sys/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/telemetry/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/telemetry/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/term/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/term/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/text/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/text/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/golang.org/x/tools/LICENSE : sha256 911f8f5782931320
+  go/src/cmd/vendor/golang.org/x/tools/PATENTS : sha256 96f408bfae65bf13
+  go/src/cmd/vendor/rsc.io/markdown/LICENSE : sha256 2d36597f7117c38b
+  go/src/crypto/internal/boring/LICENSE : sha256 56210f826b8f0fba
+  go/src/runtime/testdata/testgoroutineleakprofile/goker/LICENSE : sha256 f99df8ae6da6de04
+  go/src/vendor/golang.org/x/crypto/LICENSE : sha256 911f8f5782931320
+  go/src/vendor/golang.org/x/crypto/PATENTS : sha256 96f408bfae65bf13
+  go/src/vendor/golang.org/x/net/LICENSE : sha256 911f8f5782931320
+  go/src/vendor/golang.org/x/net/PATENTS : sha256 96f408bfae65bf13
+  go/src/vendor/golang.org/x/sys/LICENSE : sha256 911f8f5782931320
+  go/src/vendor/golang.org/x/sys/PATENTS : sha256 96f408bfae65bf13
+  go/src/vendor/golang.org/x/text/LICENSE : sha256 911f8f5782931320
+  go/src/vendor/golang.org/x/text/PATENTS : sha256 96f408bfae65bf13
+## bilan : 5 cas, 0 écart(s)
