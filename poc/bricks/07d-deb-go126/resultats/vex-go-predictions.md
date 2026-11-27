@@ -189,3 +189,12 @@ CronJob `scan/scan-sample-app-deb` (cible `734e2abd`) ; accord du propriétaire 
 - la ligne `SCAN|` du pod visible dans Loki par l'auditeur (Grafana) ;
 - tableau de `vex-gabarit.sh` sur le scan neuf : `écartées par un VEX 5`.
 **Bilan attendu : 6 cas, 0 écart.**
+
+### (h), résultat (note de 2026-11-27T09:45:12Z)
+
+Accord du propriétaire, verbatim : « J'autorise » (pod du scan manuel). [Journal](vex-go-apres-scan.log), 09:39:10 à
+09:44:54 UTC : **6 cas, 0 écart**, conforme. Job `scan-sample-app-deb-07d-vex-093910` réussi (09:39:11Z à 09:44:22Z) ;
+`VEX|1 énoncé(s) vérifié(s), 1 retenu(s), 0 rejeté(s)` ; **`SCAN|…734e2abd…, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un
+VEX`** ; scan publié `builds/scan/sample-app-deb@sha256:e0f1363a…`, referrer de `734e2abd` ; ligne `SCAN|` visible dans Loki
+par l'auditeur ; tableau : 5 écartées, chacune `not_affected (2026-11-27T09:36:37Z)`. Durée du Job : 5 min 11 s, contre
+2 min 12 s le 26/11 (cause non mesurée).

@@ -924,3 +924,9 @@ nommé du propriétaire**, pour ce document seul.
 2026-12-27T09:36:37Z ; document du dépôt horodaté. Le VEX `44f86e53` de `60f25f5c` reste publié. **Suite** : effet sur un
 passage manuel du scan du deb ([`vex-go-apres-scan.sh`](vex-go-apres-scan.sh), 6 cas prédits, pod dans le cluster : accord à
 demander) ; `20-kpi/releve-zot.sh` à compléter pour `734e2abd` (VEX, puis VSA).
+
+**Effet du VEX sur un scan** (note de 2026-11-27T09:45:12Z ; accord « J'autorise ») : [journal](resultats/vex-go-apres-scan.log), **6 cas,
+0 écart**. Passage manuel du CronJob du deb : 5 vulnérabilités, 0 KEV, **5 écartées par un VEX** ; scan publié
+(`e0f1363a`) ; visible dans Grafana. **VEX des 5 entrées chi : fait.** Lecteurs de l'ancien deb : triés (plus haut).
+**Reste à l'étape 7** : relevé des KPI (`20-kpi/releve/dates-git.tsv` à réécrire puis reposer sur sc-stockage, accord) et
+`20-kpi/releve-zot.sh` à compléter pour `734e2abd` (VEX `575fe339` ; VSA à venir avec le rejeu de la 10).
