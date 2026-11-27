@@ -1094,3 +1094,8 @@ suite R2 ([carte](resultats/revision-4-predictions.md)).
 - 13a sur ce deb : `stdlib_amont4` conforme (`BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`) ; les comparaisons « Go » et « X11 »
   du deb avec l'archive sont à 0 écart.
 - Suite : R3, packaging `d4b7f14c` dans Zot, sur accord nommé ([carte](resultats/revision-4-predictions.md)).
+
+## Additif (note de 2026-11-27T15:04:47Z) : 1.0.0-4, R3 fait
+
+Packaging publié dans Zot sur accord (« J'autorise ») : `entrees/sample-app/packaging-deb@d4b7f14c` sous le tag neuf `07d-4`, deux
+poussées égales au layout local, copyright validé relu depuis Zot ; `07d` reste sur `b11c99a9`. Suite : R4 (lecture) et R5.

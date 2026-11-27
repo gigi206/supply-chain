@@ -370,3 +370,11 @@ relues dans le fichier (`git diff`, `grep`). Passage `-3` ([journal](deb-go-4-li
 
 Lancé à 15:01:47Z, HEAD `6d08c21b` (celui de la prédiction) ; [journal](deb-go-4-lintian-3.log) : **0 écart**. Codes 0 ; L1 (hors
 lignes `N:`) : `statically-linked-binary` en dérogation, `no-manual-page` ; L2 inchangée. **Tenue.** R3 attend l'accord nommé.
+
+## R3 : résultat (écrit à 2026-11-27T15:04:47Z)
+
+Accord du propriétaire « J'autorise », verbatim (message à 15:04:16Z), sur la question « Autorises-tu l'écriture du packaging d4b7f14c dans
+Zot sous le tag neuf 07d-4 ? » (options « J'autorise » et « Sous le tag 07d »). `publier` lancé à 15:04:22Z, HEAD `0da810ce` ;
+[journal](deb-go-4-publier.log) : U0 à U4 conformes. Deux poussées sous `:07d-4`, **`sha256:d4b7f14c…` deux fois**, égal au layout local ;
+fichiers tirés par digest égaux à `packaging/` ; `s4c` (`f0ed7a71`) et `07d` (`b11c99a9`) inchangés ; copyright tiré `d8a1747f`. **R3 :
+tenue.** Packaging de la 1.0.0-4 : `entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3`.
