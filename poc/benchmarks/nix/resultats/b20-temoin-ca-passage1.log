@@ -1,0 +1,12 @@
+début : 2026-11-27T15:32:02Z ; b20-temoin-ca.sh 8a0eea55df2b413e…
+source : /nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch ; NarHash: sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 NarSize: 1656 CA: fixed:r:sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2
+NAR d'origine : NarHash égal au narinfo
+octet 771 du contenu (longueur 1542) changé : NAR de même taille
+V0-temoin : ACCEPTÉ ; NarHash dans le store sha256-ItLWv3ILuERfy/S+bg2+guAfHXxgdWhdnvaGzFgUgIM=
+     narinfo : NarHash: sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 CA: fixed:r:sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 ; Sig 0
+V1-nar : REFUSÉ : error: ca hash mismatch importing path '/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch';
+     narinfo : NarHash: sha256:07yxgb7mjamknipszf08ds1lyqpdygw33f0sz8pxvf3h12ll3gx9 CA: fixed:r:sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 ; Sig 0
+poc/benchmarks/nix/b20-temoin-ca.sh: line 33: 2762975 Aborted                    (core dumped) XDG_CACHE_HOME=$d/xdg nix copy --from "file://$d" --to "local?root=$d/racine" --option trusted-public-keys "$PUB" --option require-sigs true "$P" 2> "$d/err"
+V2-nar-ca : REFUSÉ : [31;1mterminating due to unexpected unrecoverable internal error: [0mAssertion 'storePathForDst == storePathForSrc' failed in nix::copyPaths(Store&, Store&, const StorePathSet&, RepairFlag, CheckSigsFlag, SubstituteFla
+     narinfo : NarHash: sha256:07yxgb7mjamknipszf08ds1lyqpdygw33f0sz8pxvf3h12ll3gx9 CA: fixed:r:sha256:07yxgb7mjamknipszf08ds1lyqpdygw33f0sz8pxvf3h12ll3gx9 ; Sig 0
+fin : 2026-11-27T15:32:04Z ; copie de banc effacée

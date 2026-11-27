@@ -1,0 +1,15 @@
+début : 2026-11-27T15:32:23Z ; b20-temoin-ca.sh 7a2768aeba83f49c…
+source : /nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch ; NarHash: sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 NarSize: 1656 CA: fixed:r:sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2
+NAR d'origine : NarHash égal au narinfo
+octet 771 du contenu (longueur 1542) changé : NAR de même taille
+V0-temoin, nix copy : ACCEPTÉ ; NarHash dans le store sha256-ItLWv3ILuERfy/S+bg2+guAfHXxgdWhdnvaGzFgUgIM=
+V0-temoin, nix build (substitut) : ACCEPTÉ ; NarHash sha256-ItLWv3ILuERfy/S+bg2+guAfHXxgdWhdnvaGzFgUgIM=
+     narinfo : NarHash: sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 CA: fixed:r:sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 ; Sig 0
+V1-nar, nix copy : REFUSÉ : error: ca hash mismatch importing path '/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch';
+V1-nar, nix build (substitut) : REFUSÉ : error: ca hash mismatch importing path '/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch'; error: path '/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch' is required, but there is no substituter that can build it 
+     narinfo : NarHash: sha256:07yxgb7mjamknipszf08ds1lyqpdygw33f0sz8pxvf3h12ll3gx9 CA: fixed:r:sha256:10w02iccr1pnkrfnhxb0ghfizq42pq6nxgplrdgl9f0bfazxdli2 ; Sig 0
+./b20-temoin-ca.sh: line 33: 2765336 Aborted                    (core dumped) XDG_CACHE_HOME=$d/xdg nix copy --from "file://$d" --to "local?root=$d/racine" --option trusted-public-keys "$PUB" --option require-sigs true "$P" 2> "$d/err"
+V2-nar-ca, nix copy : REFUSÉ : [31;1mterminating due to unexpected unrecoverable internal error: [0mAssertion 'storePathForDst == storePathForSrc' failed in nix::copyPaths(Store&, Store&, const StorePathSet&, RepairFlag, CheckSigsFlag, SubstituteFla
+V2-nar-ca, nix build (substitut) : REFUSÉ : warning: path '/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch' claims to be content-addressed but isn't warning: ignoring substitute for '/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch' from 'file:///home/gigi/.cache
+     narinfo : NarHash: sha256:07yxgb7mjamknipszf08ds1lyqpdygw33f0sz8pxvf3h12ll3gx9 CA: fixed:r:sha256:07yxgb7mjamknipszf08ds1lyqpdygw33f0sz8pxvf3h12ll3gx9 ; Sig 0
+fin : 2026-11-27T15:32:25Z ; copie de banc effacée
