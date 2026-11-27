@@ -89,3 +89,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 09:20:46 (27/11) | 09:22:33Z | étape 7 : tri à sec des lecteurs de l'ancien deb (git grep, appelants, chemin du rejeu), note du README (début = fin de la tranche précédente) |
 | 09:22:33 (27/11) | 09:25:42Z | étape 7 : conseiller, complément du tri des lecteurs (appelants entiers, lignes de la 07d, json, patches, scripts de résultats, lecture anonyme de Zot), note du README (début = fin de la tranche précédente) |
 | 09:29:08 (27/11) | 09:29:39Z | étape 7 : fiches OSV (accord « J'autorise »), comparaison aux prédictions, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
+| 09:29:39 (27/11) | 09:33:39Z | étape 7 : conseiller, portée du relevé OSV corrigée, sources locales de chi (11 cas), formulation du brouillon, verdict repassé (7 cas), consignation (début = fin de la tranche précédente) |

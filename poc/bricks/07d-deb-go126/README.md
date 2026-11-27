@@ -901,3 +901,13 @@ cité par sa fiche. Les trois fiches GHSA ont changé d'empreinte depuis le 24/1
 (différence non lue). **Reste** : validation du brouillon `aabc0764` et de l'auteur par le propriétaire (avec la question de
 la formulation « fichier sha256 ce1a6502… », qui désigne le binaire), préalables de `piece8-signer.sh`, signature sur accord
 nommé, scan après le VEX.
+
+**Sur avis du conseiller** (note de 2026-11-27T09:33:39Z) : la note de (d) disait plus que la mesure. Le relevé OSV montre seulement que le
+symbole est nommé par la fiche ; pour `GHSA-j6qf` et `GHSA-mqqf`, la fiche ne liste que la racine `chi/v5` comme paquet
+affecté. **(e)** [`vex-go-sources.sh`](vex-go-sources.sh), lecture locale du paquet racine de chi v5.2.3 vendu (cache de
+la 08, sans réseau), [journal](resultats/vex-go-sources.log) : **11 cas, 0 écart**. Aucun des quatre symboles n'est dans le
+paquet racine ; le README les range sous `chi/middleware` (`RealIP`, `RedirectSlashes`). Non vérifié : l'existence de
+`ClientIPFromXFF` et `GetClientIP` en v5.2.3 (il faudrait télécharger les sources de `middleware`). **Brouillon corrigé** :
+« Le binaire /usr/bin/sample-app (sha256 ce1a6502…, Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l'artefact … »,
+sha256 `189a268d5d0b9fc4` ; verdict repassé ([journal](resultats/vex-go-brouillon-verif-2.log)) : **7 cas, 0 écart**.
+**En attente du propriétaire** : validation du brouillon `189a268d` et de l'auteur. Rien n'est signé.

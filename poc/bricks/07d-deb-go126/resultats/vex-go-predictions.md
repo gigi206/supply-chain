@@ -127,3 +127,10 @@ forme : on n'y touche pas.
 
 `vex-go-brouillon-verif.sh` inchangé, journal `vex-go-brouillon-verif-2.log` : **7 cas, 0 écart**, comme le premier passage.
 Les fiches OSV ne sont pas relues (identifiants inchangés ; un second relevé demanderait un nouvel accord).
+
+### (e) et (c) deuxième passage, résultats (note de 2026-11-27T09:33:39Z)
+
+- (e) [journal](vex-go-sources.log), 09:33:14 UTC : **11 cas, 0 écart**, conforme. Le paquet racine de chi v5.2.3 ne
+  définit ni ne cite aucun des quatre symboles ; le README range `RealIP` et `RedirectSlashes` sous `chi/middleware`.
+- (c) [journal](vex-go-brouillon-verif-2.log), 09:33:14 à 09:33:24 UTC : **7 cas, 0 écart**, conforme, sur le brouillon
+  `189a268d5d0b9fc4`.

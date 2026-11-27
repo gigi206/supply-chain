@@ -1,0 +1,23 @@
+# sources de chi v5.2.3 (paquet racine vendu), 2026-11-27T09:33:14Z, d889b58c
+modules.txt : sha256 f858a6de1d23a4a6
+OK   version de chi dans modules.txt : 1
+OK   paquets de chi vendus : github.com/go-chi/chi/v5
+OK   dossier middleware absent du vendor : absent
+OK   fichiers .go du paquet racine : chain.go,chi.go,context.go,mux.go,path_value.go,path_value_fallback.go,pattern.go,pattern_fallback.go,tree.go
+  chain.go : sha256 8c22d7bbc23f4b4d
+  chi.go : sha256 3eaf980c6907f984
+  context.go : sha256 bf1f093c84b276cc
+  mux.go : sha256 c403e4f0c9c5c20c
+  path_value.go : sha256 05827f643e0153ca
+  path_value_fallback.go : sha256 cb2f0c7c6c29de75
+  pattern.go : sha256 f4055b0a67d02cc8
+  pattern_fallback.go : sha256 299a995467b45dc6
+  tree.go : sha256 a7dfa11d4570e368
+OK   RealIP dans les .go du paquet racine : 0
+OK   RedirectSlashes dans les .go du paquet racine : 0
+OK   ClientIPFromXFF dans les .go du paquet racine : 0
+OK   GetClientIP dans les .go du paquet racine : 0
+OK   README : RealIP renvoie à chi/middleware : 1
+OK   README : RedirectSlashes renvoie à chi/middleware : 1
+OK   ClientIPFromXFF ou GetClientIP dans tout le module vendu : 0
+## bilan : 11 cas, 0 écart(s)
