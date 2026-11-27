@@ -480,3 +480,21 @@ change pas (`taches.yml` inchangé depuis `e0f94cf4`, antérieur au `poser` du 2
 | Id | Prédiction (`juger`, accord nommé, [journal](porte-go-4-juger.log)) | Confiance |
 |---|---|---|
 | R6b | J0 : `taches.yml` du cluster = dépôt, 0 PipelineRun en cours. J1 deb `17cc214b` : `ec` en succès, sans violation, avertissement `trusted_task.tagged`, horodatage complet, mêmes cinq règles du PoC parmi les succès. J2 : VSA et scan refusés (étapes 9 et R8). J3 témoin `60f25f5c` : verdict du 26/11 (`true`, ok, ok) | Haute si R6a tient |
+
+## R6a : résultats (écrits à 2026-11-27T16:00:29Z)
+
+- **`pipeline`** (accord « J'autorise », message à 15:12:56Z) : lancé à 15:13:05Z, HEAD `a819a1c1` ; [journal](construction-go-4-pipeline.log) :
+  0 écart. `s6-07d-deb4-1` de 15:13:05 à 15:52:07, `s6-07d-deb4-2` de 15:52:14 à 15:58:36 ; construire en Kata sur `sc-build` ; **artefact
+  `sha256:17cc214b…` deux fois, égal à l'essai** ; signés par Chains.
+- **`comparaison`** ([journal](construction-go-4-comparaison.log)) : 0 écart ; deb `b87f58bd` deux fois ; 158 Installed-Build-Depends.
+- **`provenance`** ([journal](construction-go-4-provenance.log)) : 0 écart ; une enveloppe pour `s6-07d-deb4-1` ; source `6391fd43` ;
+  dépendances : fermeture `e47f8719`, sources `50dc73f7`, **packaging `d4b7f14c`**, builder `627a3614`, **pipeline `8ca3739a`**,
+  construire-deb `fc29f221`, preparer-deb `588617b8`, publier-image `d21931f3` ; Kata dans la spec signée ; clé des tâches refusée.
+  `startedOn` 2026-11-27T15:13:05Z, **`finishedOn` 2026-11-27T15:52:05Z** : la fenêtre de 24 h du rejeu de la 10 s'ouvre au plus tôt
+  le 2026-11-28 à 15:52:05Z (à revérifier à l'étape 9 : provenance que lit la 10).
+
+**R6a : tenue**, sauf la durée. La prédiction disait 6 à 8 min par PipelineRun. Le premier a duré 39 min : `sbuild` y a pris
+**2 197 s**, contre 305 s au second (même deb), 374 et 288 s le 26/11, 891 et 1 035 s dans les pods d'essai. Aucun autre pod n'a
+tourné sur `sc-build` dans la fenêtre (liste des pods du nœud depuis 14:00Z, lue). Le journal ne garde que le résumé de `sbuild`
+(`sbuild.out` n'est pas conservé par la tâche). **Cause non mesurée**, peut-être une charge de l'hôte des VM. Non bloquant : même
+artefact, même deb. Piste : les métriques du nœud dans Grafana.
