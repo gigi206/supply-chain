@@ -1,0 +1,79 @@
+# paquets-amont-essai-local.sh, 2026-11-27T11:43:28Z, 99a79a04, paquets.py 1e1ce30efac7ded7, table 8006996f6ff7be0e, python 3.13.12
+OK   sha256 de sample-app_1.0.0-3_amd64.deb
+OK   sha256 de sample-app_1.0.0-2_amd64.deb
+OK   sha256 de go1.26.11.linux-amd64.tar.gz
+archive : 16715 membre(s), tous sous go/
+archives et tables synthétiques écrites
+## cas
+OK   nominal : code 0 ; pkg:generic/go@1.26.11?checksum=sha256:219b73a6c480107faa7566508bb53e2bf7fb0cd37f1bf3ad611d78169e0a3f73 : BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro
+OK   sans-revue : code 0 ; entrées non appliquées : 5 (go/LICENSE, go/PATENTS, go/src/runtime/memmove_amd64.s, go/src/crypto/internal/fips140/edwards25519/scalar.go, go/src/math/log.go)
+OK   version : code 1 ; REFUS : go/VERSION de l'archive : 'go1.26.10', go1.26.11 dans le binaire
+OK   licence-modifiee : code 0 ; entrées non appliquées : 1 (go/LICENSE)
+OK   notice-modifiee : code 0 ; entrées non appliquées : 1 (go/src/runtime/memmove_amd64.s)
+OK   lien-absent : code 0 ; pkg:generic/go@1.26.11?checksum=sha256:219b73a6c480107faa7566508bb53e2bf7fb0cd37f1bf3ad611d78169e0a3f73 : BSD-3-Clause AND BSD-1-Clause AND SunPro
+OK   lien-symbolique : code 1 ; REFUS : go/LICENSE : pas un fichier ordinaire (type b'2')
+OK   membre-absent : code 1 ; REFUS : go/PATENTS : 0 entrée(s) dans l'archive, 1 attendue
+OK   hors-racine : code 1 ; REFUS : membre hors de la racine go/ : 'autre/x'
+OK   doublon : code 1 ; REFUS : go/LICENSE : 2 entrée(s) dans l'archive, 1 attendue
+OK   deb-pour-archive : code 1 ; REFUS : archive de Go illisible (tar.gz attendu) : not a gzip file
+OK   ancien-deb : code 1 ; REFUS : go/VERSION de l'archive : 'go1.26.11', go1.24.4 dans le binaire
+OK   autre-archive : code 1 ; REFUS : table pour l'archive go1.26.11 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec, pas pour go1.26.11 219b73a6c480107faa7566508bb53e2bf7fb0cd37f1bf3
+OK   entree-illisible : code 1 ; REFUS : entrée de table illisible : 'go/LICENSE', forme 'autre'
+OK   bloc-debut-absent : code 1 ; REFUS : repère de début « fiat-crypto code comes under the following license. » : 0 ligne(s), 1 attendue
+OK   bloc-debut-double : code 1 ; REFUS : repère de début « fiat-crypto code comes under the following license. » : 2 ligne(s), 1 attendue
+OK   bloc-fin-absente : code 1 ; REFUS : repère de fin « is preserved. » absent après le début
+OK   bloc-modifie : code 0 ; entrées non appliquées : 1 (go/src/math/log.go)
+## lignes du cas nominal (lien, application, constat)
+  OK   go1.26.11 du binaire = go/VERSION de l'archive
+  OK   table liée à cette archive (go1.26.11, sha256 219b73a6c480107faa7566508bb53e2bf7fb0cd37f1bf3ad611d78169e0a3f73)
+  OK   témoin runtime/asm_amd64.s : présent du binaire
+  OK   témoin runtime/asm_arm.s : absent du binaire
+  ## go/LICENSE (fichier) : 27 ligne(s), sha256 911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad
+    BSD-3-Clause : 218 mots contre 221, ratio 0.961, 6 écart(s)
+      replace : 2009 the go authors | c year owner
+      insert :  | 1
+      insert :  | 2
+      insert :  | 3
+      replace : google llc | the copyright holder
+      replace : owner | holder
+  appliquée : BSD-3-Clause ; revue : banc (pas une revue du propriétaire)
+  ## go/PATENTS (fichier) : 22 ligne(s), sha256 96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc
+  appliquée : hors de l expression ; revue : banc (pas une revue du propriétaire)
+  ## go/src/runtime/memmove_amd64.s (en-tête) : 24 ligne(s), sha256 5df7642a09cac101c8c1b2645b9b3f7d3b654064fceb2b71fcf7f0b3951cb25d
+    MIT : 219 mots contre 170, ratio 0.848, 3 écart(s)
+      replace : derived from inferno s libkern memmove 386 s adapted for amd64 https b | mit license
+      replace : 1994 1999 lucent technologies inc all rights reserved revisions | c year
+      replace : 2000 2007 vita nuova holdings limited www vitanuova com all rights res | holders
+  lien : « runtime/memmove_amd64.s » présent dans le binaire
+  appliquée : MIT ; revue : banc (pas une revue du propriétaire)
+  ## go/src/crypto/internal/fips140/edwards25519/scalar.go (bloc) : 22 ligne(s), sha256 ed002e277019387dfa1ce3fd1ca894af51e3c2f8a72a1caa0e9671fc04896923
+    BSD-1-Clause : 173 mots contre 163, ratio 0.905, 4 écart(s)
+      delete : fiat crypto code comes under the following license | 
+      replace : 2015 2020 the fiat crypto authors | year owner
+      replace : fiat crypto authors | copyright holders and contributors
+      replace : berkeley software design inc | the copyright holders and contributors
+  lien : « crypto/internal/fips140/edwards25519/scalar.go » présent dans le binaire
+  appliquée : BSD-1-Clause ; revue : banc (pas une revue du propriétaire)
+  ## go/src/math/log.go (bloc) : 6 ligne(s), sha256 c274c3777b8d59d6c09f8af7e6f6cb1faf37cf01870deddca1a3432a76c65c79
+    SunPro : 36 mots contre 36, ratio 0.972, 1 écart(s)
+      replace : sunpro | sunsoft
+  lien : « math/log.go » présent dans le binaire
+  appliquée : SunPro ; revue : banc (pas une revue du propriétaire)
+  entrées non appliquées : 0
+  ## constat : Comment d'en-tête du copyright du deb comparé aux textes de l'archive (pas un refus)
+    « Texte de la licence Go : » contre go/LICENSE + go/PATENTS : 356 mots contre 420, ratio 0.874, 15 écart(s)
+      delete : all rights reserved | 
+      replace : inc | llc
+      replace : subject to | additional ip rights grant patents this implementation means
+      replace : terms and conditions | copyrightable works distributed by google as part
+      replace : this license | the go project
+      insert :  | transfer
+      replace : transfer | run modify and propagate the contents of
+      insert :  | both currently owned or controlled by google and acquired in the futur
+    « Texte de la licence X11 : » contre go/src/runtime/memmove_amd64.s : 163 mots contre 219, ratio 0.853, 1 écart(s)
+      insert :  | derived from inferno s libkern memmove 386 s adapted for amd64 https b
+## licences.py sur les SBOM du banc
+OK   licences.py nominal : code 0 ; erreurs 0, NOASSERTION 0, invalides 0
+OK   licences.py sans-revue : code 1 ; erreurs 1, NOASSERTION 1, invalides 0
+OK   licences.py lien-absent : code 0 ; erreurs 0, NOASSERTION 0, invalides 0
+## bilan : 21 cas, 0 écart(s)

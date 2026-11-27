@@ -740,3 +740,22 @@ Tous les cas qui atteignent la lecture des entrées sortent en `UnboundLocalErro
 une variable locale `bloc` (constat du `Comment:`), qui masque la fonction `bloc()`. Les 9 cas refusés avant la lecture des entrées
 sont tenus. Correction : la variable devient `blc` (trois lignes, `paquets.py` sha256 `1e1ce30efac7ded7…`) ; rien d'autre ne change. Relance en
 `-3`, même prédiction A7.
+
+## Résultat de A7, banc `-3` (écrit à 2026-11-27T11:44:21Z)
+
+Lancé à 11:43:28Z, HEAD `99a79a04`, [journal](paquets-amont-essai-local-3.log) : **A7 tenue, 21 cas, 0 écart**. Comparaisons du cas
+nominal (vrais textes) :
+- fiat-crypto contre BSD-1-Clause : 173 mots contre 163, ratio 0,905, 4 écarts. Ce sont la phrase d'introduction (« fiat-crypto code
+  comes under the following license », hors du texte de licence) et trois écarts qui tombent sur des variables du modèle SPDX
+  (`copyright`, `copyrightHolderAsIs`, `copyrightHolderLiability` de `standardLicenseTemplate`, lu).
+- SunPro contre SunPro : 36 mots contre 36, ratio 0,972, 1 écart (« sunpro » au lieu de « sunsoft »). Le modèle SPDX l'accepte :
+  variable `SunOrg`, `match="SunPro|SunSoft"` (lu). La prédiction « au plus sur la casse et les champs du modèle » est tenue.
+
+## A8 : `stdlib_amont`, passage `-3` (prédiction, note de 2026-11-27T11:44:21Z), NON LANCÉ
+
+Revue inscrite dans les deux entrées neuves (« Ajouter les deux », table sha256 `1dd041f1e8575078…`). Le passage `-2` (avant ces entrées) est mis à
+l'abri par `git mv` dans `paquets-stdlib_amont-2.log` et `paquets-stdlib_amont-2.licences.json`.
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| A8 | Code 0 ; cinq entrées appliquées, aucune non appliquée ; `scalar.go` et `math/log.go` présents dans le binaire ; `pkg:generic/go@1.26.11?checksum=sha256:9849f4e0… : BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro` ; licences.py code 0, 0 erreur, deux composants ; « fait » dans `chrono.tsv` ; constat du `Comment:` du deb 1.0.0-3 inchangé (15 et 1 écarts) | Haute : cas nominal du banc `-3` sur les mêmes textes |

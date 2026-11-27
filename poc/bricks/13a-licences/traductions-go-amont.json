@@ -45,7 +45,7 @@
    "candidat": "BSD-1-Clause",
    "lien_binaire": "crypto/internal/fips140/edwards25519/scalar.go",
    "raison": "notice de fiat-crypto (code généré par fiat-crypto v0.0.9), relevée par notices-liees.sh de la 07d (R0) ; forme du texte SPDX BSD-1-Clause ; seul fichier lié qui la porte (R0b, corrigé)",
-   "revue": null
+   "revue": "propriétaire, 27/11/2026 (message à 11:38:19Z, inscrite à 2026-11-27T11:44:20Z) : « Ajouter les deux » à « Que faire des licences fiat-crypto et SunPro, liées au binaire ? » (options : ajouter les deux, table et politique ; ou notices seules), après l'avis du conseiller ; équivalence au modèle SPDX lue (écarts du banc -3 tous sur des variables du modèle, hors la phrase d'introduction de fiat-crypto)"
   },
   {
    "chemin": "go/src/math/log.go",
@@ -57,7 +57,7 @@
    "candidat": "SunPro",
    "lien_binaire": "math/log.go",
    "raison": "notice SunPro (FreeBSD msun, e_log.c), paragraphe 9 de la 13a ; seul fichier lié des 15 qui portent Sun Microsystems (A5)",
-   "revue": null
+   "revue": "propriétaire, 27/11/2026 (message à 11:38:19Z, inscrite à 2026-11-27T11:44:20Z) : « Ajouter les deux » à « Que faire des licences fiat-crypto et SunPro, liées au binaire ? » (options : ajouter les deux, table et politique ; ou notices seules), après l'avis du conseiller ; équivalence au modèle SPDX lue (écarts du banc -3 tous sur des variables du modèle, hors la phrase d'introduction de fiat-crypto)"
   }
  ]
 }
