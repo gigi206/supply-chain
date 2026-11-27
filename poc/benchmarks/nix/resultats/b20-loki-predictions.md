@@ -38,3 +38,23 @@
 - **Plafond de taille :** une provenance dont la ligne d'audit dépasserait 983 040 octets, soit environ 730 Ko de provenance au rapport mesuré (224 Ko donnent une ligne de 300 Ko), serait de nouveau rejetée.
 - **Le changement vit sur cette branche :** un rejeu depuis une autre branche réinstallerait la limite de 256 Ko.
 - **Pas d'alerte :** les entrées perdues par Alloy n'en déclenchent toujours aucune.
+
+## Additif du 27/11/2026 : re-signature (choix « Re-signer »)
+
+**Accord nommé, mot pour mot :** « Re-signer ». Il répond à « Que faire des deux lignes d'audit de B20 absentes de Loki ? », dont l'option annonçait un jeton fils `nix-attestation`.
+
+[b20-resigner.sh](../b20-resigner.sh) fait les écritures suivantes, après un banc jetable ([b20-resigner-banc.sh](../b20-resigner-banc.sh)) :
+- un jeton fils de 15 min limité à `nix-attestation` ;
+- une seule signature de la provenance de B19 ;
+- la révocation du jeton par lui-même.
+
+Rien n'est écrit dans `cache-openbao`.
+
+| N° | Prédiction |
+|---|---|
+| R1 | Banc conforme |
+| R2 | La nouvelle enveloppe est **identique octet pour octet** à celle de B20 (`b19-provenance.dsse.json`, et celle du cache), puisqu'Ed25519 est déterministe |
+| R3 | `b16-attester.py` et cosign la vérifient |
+| R4 | L'audit garde le PAE en clair, égal à celui de l'énoncé. La ligne fait environ 300 Ko, sous 983 040 |
+| R5 | Loki voit la signature de `token-nix-b20-resigne`, lue par l'auditeur à travers Grafana avec `| json` |
+| R6 | Aucun jeton dans le journal |

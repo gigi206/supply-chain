@@ -48,7 +48,9 @@ for f in "$ZB"/bao-home/.vault-token "$ZB"/signature.token "$HOME"/.cache/supply
          "$HOME"/.cache/supply-chain-poc/nix-b16/secrets/cache.token "$HOME"/.cache/supply-chain-poc/nix-b16/secrets/attestation.token \
          "$HOME"/.cache/supply-chain-poc/nix-b20/secrets/cache.token "$HOME"/.cache/supply-chain-poc/nix-b20/secrets/attestation.token \
          "$HOME"/.cache/supply-chain-poc/nix-b20-banc/secrets/racine.token "$HOME"/.cache/supply-chain-poc/nix-b20-banc/travail/secrets/cache.token \
-         "$HOME"/.cache/supply-chain-poc/nix-b20-banc/travail/secrets/attestation.token; do   # B16 et B20 (27/11/2026)
+         "$HOME"/.cache/supply-chain-poc/nix-b20-banc/travail/secrets/attestation.token \
+         "$HOME"/.cache/supply-chain-poc/nix-b20-resigner/secrets/attestation.token "$HOME"/.cache/supply-chain-poc/nix-b20-resigner-banc/secrets/racine.token \
+         "$HOME"/.cache/supply-chain-poc/nix-b20-resigner-banc/travail/secrets/attestation.token; do   # B16 et B20 (27/11/2026)
   [ -f "$f" ] || continue
   r=${f#"$HOME"/.cache/supply-chain-poc/}; grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-${r//\//-}" || true   # nom tiré du chemin : deux .vault-token ne s'écrasent pas
 done
