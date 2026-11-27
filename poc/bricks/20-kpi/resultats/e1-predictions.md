@@ -144,3 +144,14 @@ défaut de la plateforme. Les 4 derniers cas n'ont pas été mesurés.
 **Correction** : l'espace est rétabli, et `git diff` ne montre plus aucun changement sur cette ligne par rapport au script du 24/11.
 Sha256 du script : `a81e5d0e26999e1d…`. **Prédiction inchangée** (les mêmes 17 cas). Relance : `SUFFIXE=-3`. Le journal `-2` est gardé
 tel quel.
+
+
+### Résultat du passage `-3` (note de 2026-11-27T09:55:00Z)
+
+[Journal](e1-releve-zot-3.log) : passage de 09:54:07Z, dépôt `852cfece`, script `a81e5d0e26999e1d`. **17 cas, 0 écart**, conformes à
+la prédiction. Consigné, énoncés non vérifiés :
+- 159 dépôts au catalogue (156 le 24/11) ; sous `builds/`, les mêmes 31 dépôts que le 24/11 ;
+- sujets : produit 5, builder 4, fermeture 6, autre 26 ;
+- deb `734e2abd` : 6 provenances (`.att`), 2 scans, 1 VEX, 0 VSA ;
+- deb `60f25f5c` : 8 provenances, 5 scans, 1 VEX, 1 VSA (toujours publiés) ;
+- aucun dépôt d'attestations orphelin.

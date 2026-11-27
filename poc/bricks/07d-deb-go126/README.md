@@ -930,3 +930,24 @@ demander) ; `20-kpi/releve-zot.sh` à compléter pour `734e2abd` (VEX, puis VSA)
 (`e0f1363a`) ; visible dans Grafana. **VEX des 5 entrées chi : fait.** Lecteurs de l'ancien deb : triés (plus haut).
 **Reste à l'étape 7** : relevé des KPI (`20-kpi/releve/dates-git.tsv` à réécrire puis reposer sur sc-stockage, accord) et
 `20-kpi/releve-zot.sh` à compléter pour `734e2abd` (VEX `575fe339` ; VSA à venir avec le rejeu de la 10).
+
+
+**`releve-zot.sh` complété pour `734e2abd`** (note de 2026-11-27T09:55:21Z) : [prédiction et résultat](../20-kpi/resultats/e1-predictions.md),
+[journal](../20-kpi/resultats/e1-releve-zot-3.log), **17 cas, 0 écart**. Quatre cas neufs pour le deb : VEX 1, VSA 0 (à inverser au
+rejeu de la 10), au moins un scan, provenance SLSA v1. Le cas « VSA de `f5e6bcb0` » passe de 0 à 1, comme R5 le prévoyait. Le passage
+`-2` a raté par ma faute : une espace perdue dans un cas. Son journal est gardé, et la prédiction n'a pas changé.
+
+**Relevé des dates (`20-kpi/releve/dates-git.tsv`), calculé à sec** sans toucher l'arbre (`releve-dates.py verifier` à 09:48:57Z :
+« PÉRIMÉ : 7 ligne(s) différente(s) ») :
+- **5 pins neufs**, ceux de `734e2abd` : pipeline `517161f1`, builder `627a3614`, fermeture `e47f8719`, tâches `b11c99a9` et
+  `fc29f221`. Tous sont présents dans un fichier versionné (YAML signés de `deb/`, `declencheurs-go.sh`, `construction-go.sh`) ;
+- **1 ligne changée, qui pose problème** : la pipeline de l'ancien deb, `ed471138`, passe de `non-epingle` à `present`, datée
+  2026-11-26T21:10:41Z. Cause : la définition `date_conf` (premier commit qui écrit la valeur hors des résultats, du Markdown et des
+  journaux) trouve la constante de comparaison `PIPE06` de `construction-go.sh` (8aad40de) et de `declencheurs-go.sh`. Ces deux
+  lignes n'épinglent rien : la 06 avait calculé ce digest à l'exécution (`s4d.sh` l. 487), et git ne l'a jamais porté comme pin.
+  Effet sur l'exportateur : pour `60f25f5c`, `kpi_pin_non_epingle` disparaît, remplacé par un `kpi_pin_timestamp_seconds` au
+  26/11 ;
+- **lecteur qui deviendrait faux** : `20-kpi/essai-rejeu.sh` (l. 29-30) attend exactement 3 lignes `non-epingle`, et le relevé neuf
+  n'en a plus que 2.
+
+Le relevé n'est donc **ni réécrit ni posé** : c'est un vrai choix du propriétaire, à faire avant toute demande d'accord pour la pose.
