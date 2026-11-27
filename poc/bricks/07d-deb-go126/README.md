@@ -1070,3 +1070,8 @@ L'introduction du `Comment:` disait que tous les blancs de début de ligne des n
 la notice 3 est mesurée pour tous ses noms. Passage `-2` : 36 cas, 0 écart, copyright `d8a1747f…`, correctif régénéré
 ([résultat](resultats/revision-4-predictions.md)). **Réserve** : `deb-go.sh` (`PKGGO`) et `paquets.sh` de la 13a (`CR3`, étape
 `deb_amont`) restent sur la 1.0.0-3, jusqu'à R2. Texte à relire par le propriétaire ; rien dans Zot.
+
+## Additif (note de 2026-11-27T14:23:04Z) : copyright de la 1.0.0-4 validé
+
+Décision du propriétaire « Je valide », verbatim, sur la question « Valides-tu le copyright d8a1747f… de la 1.0.0-4 ? ». **R1 fait** ;
+suite R2 ([carte](resultats/revision-4-predictions.md)).

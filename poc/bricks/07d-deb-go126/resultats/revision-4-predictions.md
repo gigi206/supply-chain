@@ -197,3 +197,10 @@ Si la relecture change le texte, le générateur est modifié et relancé ; la d
 
 **Texte soumis à la relecture du propriétaire : le copyright de sha256 `d8a1747f…`.** R3 vérifiera que l'artefact poussé dans Zot porte
 ce fichier, à l'octet près. Les points à relire sont ceux de la note de R1, plus la règle de retrait réécrite.
+
+## R1 : validation du propriétaire (note de 2026-11-27T14:23:04Z)
+
+Décision « Je valide », verbatim (message à 14:22:37Z), sur la question « Valides-tu le copyright d8a1747f… de la 1.0.0-4 ? » (options
+« Je valide » et « À corriger »). Le texte validé est le fichier `packaging/debian/copyright` de sha256
+`d8a1747ffc5499ca91c50744f331c679a0c42aa9db7c7b969e7e7fec2282310f`, envoyé en entier au propriétaire. R3 vérifiera que l'artefact
+de packaging poussé dans Zot porte ce fichier, à l'octet près. **R1 : fait.** Suite : R2, à sec d'abord.
