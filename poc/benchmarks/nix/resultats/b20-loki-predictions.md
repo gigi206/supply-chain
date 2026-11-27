@@ -101,3 +101,13 @@ Le déploiement (étape `deployer` : installation et redémarrage de Prometheus)
 | D1 | Prometheus redémarre, `active`. L'API liste 18 règles, toutes `ok`, et `LignesPerdues` y est `inactive` | `19-observabilite/resultats/b20-deployer.log` |
 | D2 | Le fichier en service a le même sha256 que `config/regles/alertes.yml` du dépôt | relevé après l'étape |
 | D3 | La collecte reprend : toutes les cibles hors OpenBao sont `up` dans la minute, et aucune alerte ne sonne, `CollecteEnPanne` comprise (`for: 5m`) | relevé après l'étape |
+
+**Mesures du déploiement** (commit `fea3208a`) :
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| D1 | À 17:16:32Z, [b20-deployer.log](../../../bricks/19-observabilite/resultats/b20-deployer.log) : `active` ; 18 règles, toutes `ok` et `inactive`, dont `LignesPerdues` | Juste |
+| D2 | À 17:16:45Z, le fichier en service et celui du dépôt ont tous deux le sha256 `47c26908…`, et la copie `/tmp/regles-deploiement` est effacée | Juste |
+| D3 | À 17:16:45Z, les 9 cibles sont `up`, OpenBao compris, et `ALERTS` est vide. À 17:23:05Z, `up == 0` et `ALERTS` sont vides ; `LignesPerdues` est `ok` et `inactive`, sans erreur, avec une dernière évaluation à 17:22:37Z. L'auditeur lit dans Grafana 0 alerte `LignesPerdues` | Juste |
+
+**Pas encore exercée sur une perte réelle :** seuls les tests promtool font sonner l'alerte. Il n'y a pas eu d'incident simulé comme ceux d'O4.
