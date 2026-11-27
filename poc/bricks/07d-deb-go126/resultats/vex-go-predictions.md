@@ -36,3 +36,29 @@ Lecture seule : Zot en lecture anonyme, aucune requête hors du PoC (les fiches 
   5 énoncés, 5 échéances ;
 - fiches OSV (requête vers api.osv.dev) : seulement sur accord du propriétaire ;
 - validation du propriétaire, préalables de `piece8-signer.sh`, signature sur accord nommé, scan après le VEX.
+
+## (a), résultat (note de 2026-11-27T09:18:58Z)
+
+[Journal](vex-go-binaire.log), 09:17:57 à 09:17:58 UTC : **28 cas, 0 écart**, conforme. Scan en vigueur du
+2026-11-26T23:09:52Z (celui de `scan-go.sh cible`), 5 entrées chi, aucune autre ; alias inchangés depuis le 24/11 (forme du
+gabarit `0c222a08dbe1b90c`, égale à celle du VEX de `f5e6bcb0`). Fichiers sources de chi en forme `chi/v5@v5.2.3/x.go`, la même
+que l'image, 7 fichiers dont `mux.go`. Constat sans effet sur le VEX : la ligne `dep` de chi n'a pas de somme `h1:` dans ce
+binaire (construction depuis le dossier vendor de la fermeture), alors que l'image l'a.
+
+## (b) brouillon de la session, non validé
+
+[`07a-sbom-grype/vex/sample-app-deb-734e2abd.json`](../../07a-sbom-grype/vex/sample-app-deb-734e2abd.json), sha256 `aabc0764a09e4ac7`.
+Écrit par programme depuis le gabarit de (a) : noms, alias, produit et sous-composants du gabarit à l'octet près. Justification
+et `impact_statement` : ceux du VEX de `f5e6bcb0` (texte validé et signé le 24/11), où seuls changent le début (binaire
+`/usr/bin/sample-app` du paquet `sample-app_1.0.0-3_amd64.deb`, fichier sha256 `ce1a65029261632b…`, Go 1.26.11, artefact
+`734e2abd…`) et le journal cité (`07d-deb-go126/resultats/vex-go-binaire.log`, 2026-11-27). `@id` du document
+`…/vex/sample-app-deb/734e2abd` ; `author` et horodatages vides ; 0 occurrence de `f5e6bcb0`, `56f3cd7d`, `60f25f5c`,
+`10d475d0`, `07c-reconstruction`.
+
+## (c) verdict de `verifier`, prédiction
+
+[`vex-go-brouillon-verif.sh`](../vex-go-brouillon-verif.sh), copie de `07c-reconstruction-go/vex-brouillon-verif.sh` (diff en
+tête du journal, un cas ajouté), journal `vex-go-brouillon-verif.log` : juge `scan-outil` reconstruit depuis HEAD
+(`7dde1a8ed457f254`) ; brouillon tel quel refusé (code 1) ; copie témoin (auteur témoin, heure du moment, jamais signée)
+acceptée, exemption de 5 énoncés, 5 échéances à 30 jours ; aucun VEX publié sur `734e2abd` (`PUBLIES|0` dans
+`builds/vex/sample-app-deb`, où seul `60f25f5c` en a un) ; `outil/` inchangé. **Bilan attendu : 7 cas, 0 écart.**
