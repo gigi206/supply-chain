@@ -1,0 +1,18 @@
+début : 2026-11-27T20:13:59Z ; b23-complement.sh 462a77638e9eea4d… ; podman version 5.7.0 ; tar (GNU tar) 1.35
+## S1b : fichier /etc/traefik/traefik.yml + drapeaux sur des clés absentes du fichier
+     /ping sur :8000 : HTTP 200 ; /api/version sur :8002 : HTTP 000
+     état : running ; journal : 0 ERR ; points d'entrée : entryPointName=web
+     conteneurs restants : 0 ; image restante : 0
+## P1 : fichiers de webui/static absents du commit, comparés à webui/public
+     archive : sha256 3143af8f5e5e6244…
+       sans double identique sous public : static/assets/index-DTNwt7ba.js (984257 octets)
+       sans double identique sous public : static/assets/scriptVerificationWorker-C9wwA5Qa.js (15777 octets)
+       sans double identique sous public : static/index.html (913 octets)
+     identiques à webui/public : 23 ; sans double identique : 3
+     JS : assets/index-DTNwt7ba.js (984257 octets) assets/scriptVerificationWorker-C9wwA5Qa.js (15777 octets) mockServiceWorker.js (8144 octets) 
+## X1 : --exclude-vcs de GNU tar sur un arbre témoin
+poc/benchmarks/nix/b23-complement.sh: line 63: .git/HEAD: No such file or directory
+     entrées gardées : ./ ./fichier ./sous/ ./sous/fichier
+## Nettoyage
+     banc restant : non
+fin : 2026-11-27T20:14:04Z
