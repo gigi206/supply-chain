@@ -1,0 +1,10 @@
+# R4 : fermeture et construire-deb inchangées, 2026-11-27T15:06:21Z, e9c5a3e6
+OK   verrou de packaging/ inchangé depuis bf5ad049 : inchangé
+OK   fermeture-go.sh : seule entrée du dépôt lue, le verrou de packaging/ : PKGV/verrou-deb.txt
+OK   verrou du packaging publié d4b7f14c égal à celui de packaging/ : égal
+OK   fermeture e47f8719 servie par Zot (digest relu) : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   rendu de construire-deb : deb-go-4.sh égal à deb-go.sh : égal
+OK   signature versionnée de construire-deb inchangée depuis fa27fbdb : inchangée
+OK   tag :07d de tekton/tasks/construire-deb (digest relu) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   construire-deb : aucune référence au packaging dans le rendu : 0
+## bilan : 8 cas, 0 écart(s)
