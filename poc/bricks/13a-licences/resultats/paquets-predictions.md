@@ -647,3 +647,17 @@ est « repris du fichier LICENSE de l'archive ». La mesure le contredit : bloc 
 356 mots contre 420, ratio 0,874, 15 écarts. Le bloc garde « All rights reserved » et « Google Inc. » (l'archive dit « Google LLC »), et
 la clause de brevets du texte de Debian (« Subject to the terms and conditions of this License… »), pas l'« Additional IP Rights Grant »
 de `PATENTS`. Le bloc X11 a le même texte d'autorisation que l'en-tête de `memmove_amd64.s` : seul écart, la provenance d'Inferno.
+
+## A5 : ayants droit des notices du `Comment:` dans les sources de go1.26.11 (prédiction, note de 2026-11-27T10:30:28Z), NON LANCÉE
+
+Sur avis du conseiller. [`notices-go-amont.sh`](../../07d-deb-go126/notices-go-amont.sh) (07d) cherche hors réseau, dans `go/src` de
+l'archive (hors `testdata` et `_test.go`), chaque ayant droit des notices 2, 3, 8 et 9, puis le chemin de chaque fichier trouvé dans le
+binaire du deb 1.0.0-3. Journal : `poc/bricks/07d-deb-go126/resultats/notices-go-amont.log`.
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| A5 | 4 cas, 0 écart (empreintes, deux témoins). Notice 3 : Lucent et Vita Nuova Holdings dans des `runtime/memmove_*.s`, dont `memmove_amd64.s` lié ; Russ Cox, Bruce Ellis et Forsyth dans `cmd/` seulement, non liés ; « Vita Nuova Limited » est peut-être absent des sources. Notices 8 (Moshier) et 9 (Sun) : des fichiers de `math`, dont certains liés | Moyenne : relevé de Debian sur 1.24, non relu sur 1.26.11 ; seul l'en-tête de `memmove_amd64.s` a été lu |
+
+Correction de la note des résultats (rien n'est réécrit) : « seul écart, la provenance d'Inferno » sous-décrit l'insertion du bloc X11.
+Le bloc compte 163 mots, l'en-tête 219 : l'écart couvre la provenance d'Inferno **et** les lignes de copyright (l'affichage coupe à
+70 caractères).
