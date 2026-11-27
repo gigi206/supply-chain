@@ -498,3 +498,14 @@ change pas (`taches.yml` inchangé depuis `e0f94cf4`, antérieur au `poser` du 2
 tourné sur `sc-build` dans la fenêtre (liste des pods du nœud depuis 14:00Z, lue). Le journal ne garde que le résumé de `sbuild`
 (`sbuild.out` n'est pas conservé par la tâche). **Cause non mesurée**, peut-être une charge de l'hôte des VM. Non bloquant : même
 artefact, même deb. Piste : les métriques du nœud dans Grafana.
+
+## R6c : déclencheurs, `sec` (prédiction, note de 2026-11-27T16:00:51Z), NON LANCÉ
+
+[`declencheurs-go-4.sh`](../declencheurs-go-4.sh) est une copie de `declencheurs-go.sh` (`diff` de 43 lignes `<`/`>`). `PIPE06` et `A`
+gardent leur nom mais désignent ce qui est en service : `517161f1` et `734e2abd`. `PIPEGO` et `B` désignent la 1.0.0-4 : `8ca3739a` et
+`17cc214b`. Le PipelineRun de référence est `s6-07d-deb4-1`, et le tag `:07d-4`. Aucun effacement. `sec` est une lecture : API en
+lecture, dry-run serveur, Zot et Forgejo en anonyme.
+
+| Id | Prédiction (`sec`, [journal](declencheurs-go-4-sec.log)) | Confiance |
+|---|---|---|
+| R6c | 0 KO, 0 écart. S1 gabarit en service sur `517161f1` ; S2 rendu avec `517161f1` = gabarit en service ; S3-S4 rendu avec `8ca3739a` : une seule ligne change (`517161f1` → `8ca3739a`), `kubectl diff` sans erreur ; S5 PipelineRun de la tête en service sur `517161f1`, `s6-07d-deb4-1` sur `8ca3739a`, admis à blanc au nom de `el-forgejo` et de `rattrapage-deb`, spec = `s6-07d-deb4-1` ; S6 `:07d-4` = `8ca3739a` ; S7 tête `6391fd43`, CronJob non suspendu, dernier passage PRESENT ; S8 0 PipelineRun en cours ; S9 enveloppes : 4 sur `17cc214b`, 6 sur `734e2abd` | Haute |
