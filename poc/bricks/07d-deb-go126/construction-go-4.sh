@@ -64,7 +64,7 @@ FACTICE=sha256:$(printf '0%.0s' {1..64})
 FERMGO=$REG/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7   # fermeture-go-pipeline.log
 CDGO=$REG/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb          # construction-go-bundle_tache.log
 PIPEGO3=sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b   # pipeline 1.0.0-3 (TriggerTemplate depuis l'étape 7)
-PIPEGO=$REG/tekton/pipelines/sample-app-deb@A_REMPLIR   # pipeline 1.0.0-4 : rempli d'après construction-go-4-bundle_pipeline.log
+PIPEGO=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af   # pipeline 1.0.0-4 (construction-go-4-bundle_pipeline.log)
 pipego_rempli() { case $PIPEGO in *A_REMPLIR*) echo "KO   PIPEGO à remplir après bundle_pipeline" >&2; exit 1 ;; esac; }
 BUILDER=$REG/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e   # étape 5
 DIGEST_ATTENDU=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6   # manifeste du pod d'essai (deb-go-4-analyse.log)

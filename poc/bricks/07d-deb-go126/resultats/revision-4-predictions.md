@@ -446,3 +446,15 @@ poussée de son bundle sous 07d-4 ? » (options « J'autorise les deux » et « 
 |---|---|---|
 | R5c | `signer_pipeline` ([journal](construction-go-4-signer_pipeline.log)) : 0 KO ; construire-deb `fc29f221` dans la liste revue ; Q0 rendu = factice au bundle près (2 lignes) ; signée une fois ; Q1 vérifiée, Q2 contenu = rendu, Q3 copie altérée refusée ; Q4 deux poussées au Zot jetable, même digest (bundle prédit, autre que `517161f1`) ; signature versionnée `deb/sample-app-deb-4.signee.yaml` | Haute |
 | R5d | `bundle_pipeline` ([journal](construction-go-4-bundle_pipeline.log)) : V0 `:07d-4` absent, `:07d` = `517161f1` ; V1 ; V2 deux poussées sous `:07d-4` = bundle prédit ; V3 `:07d` inchangé | Haute |
+
+## R5c, R5d : résultats ; R5e : prédiction (note de 2026-11-27T15:10:04Z)
+
+- **R5c** : `signer_pipeline` à 15:09:36Z, HEAD `9c063590` ; [journal](construction-go-4-signer_pipeline.log) : 0 KO ; signée une fois ;
+  Q1-Q3 conformes ; **bundle prédit `sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af`** ; signature versionnée
+  `deb/sample-app-deb-4.signee.yaml` (sha256 `c5680efe…`, commit `edb666cc`) ; celle de la 1.0.0-3 inchangée. **Tenue.**
+- **R5d** : `bundle_pipeline` à 15:09:48Z, HEAD `edb666cc` ; [journal](construction-go-4-bundle_pipeline.log) : V0 à V3 conformes ; deux
+  poussées sous `:07d-4` = `8ca3739a` ; `:07d` reste sur `517161f1`. **Tenue.** `PIPEGO` de `construction-go-4.sh` reçoit `8ca3739a`.
+
+| Id | Prédiction (`admission`, [journal](construction-go-4-admission.log) ; dry-run serveur, rien créé) | Confiance |
+|---|---|---|
+| R5e | 0 KO : A1 fermeture `e47f8719`, bundles `:07d` de construire-deb = `fc29f221` et `:07d-4` de la pipeline = `8ca3739a`, construire-deb dans la liste revue ; A2 TriggerTemplate sur `517161f1` (inchangé) ; A3 `s6-07d-deb4-1` et `-2` absents ; A4 dry-run accepté, rien créé | Haute |

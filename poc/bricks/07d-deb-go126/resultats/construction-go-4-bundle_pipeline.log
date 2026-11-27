@@ -1,0 +1,8 @@
+# construction-go-4.sh bundle_pipeline, 2026-11-27T15:09:48Z, edb666cc, journal construction-go-4-bundle_pipeline.log
+accord du propriétaire, recopié : « J'autorise les deux »
+OK   V1 signature versionnée vérifiée, égale au rendu : acceptée égal
+OK   V0 tag :07d-4 absent avant : 0
+OK   V0 tag :07d avant (pipeline 1.0.0-3) : sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+OK   V3 tag :07d après (inchangé) : sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+OK   V2 deux poussées sous :07d-4, digest prédit : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
