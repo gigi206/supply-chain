@@ -49,7 +49,9 @@ done
 echo "## E2 : vue du cache sans les sorties demandées"
 ln -s "$CACHE/nar" "$W/vue/nar"; cp "$CACHE/nix-cache-info" "$W/vue/"
 for f in "$CACHE"/*.narinfo; do ln -s "$f" "$W/vue/${f##*/}"; done
-for a in "${ATTRS[@]}"; do h=${SORTIE[$a]:11:32}; rm -f -- "$W/vue/$h.narinfo" && echo "     exclu : $h.narinfo ($a)"; done
+for a in "${ATTRS[@]}"; do h=${SORTIE[$a]:11:32}   # B19 : n'annoncer « exclu » que pour un narinfo réellement présent
+  if [ -e "$W/vue/$h.narinfo" ]; then rm -f -- "$W/vue/$h.narinfo"; echo "     exclu : $h.narinfo ($a)"; else echo "     absent du cache : $h.narinfo ($a)"; fi
+done
 echo "     vue : $(ls "$W/vue"/*.narinfo | wc -l) narinfo (cache : $(ls "$CACHE"/*.narinfo | wc -l))"
 
 OPTS=(--store "$S" --option substituters "file://$W/vue" --option trusted-public-keys "$PUB" --option require-sigs true
