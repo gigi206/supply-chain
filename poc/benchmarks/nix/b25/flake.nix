@@ -1,0 +1,304 @@
+{
+  # Jalon B25 (27/11/2026) : CONTRÔLE INTERMÉDIAIRE de la forme 3 (« l'application complète entièrement compilée par nix »,
+  # voie A). L'interface de traefik est construite par vite 8 comme chez Traefik, avec les liaisons natives de rolldown 1.2.6
+  # et de lightningcss 1.33.0 compilées ici. Le rustc est celui de nixpkgs (rust_1_97, amorcé par la graine binaire
+  # rust-1.97.1 de static.rust-lang.org) : ce n'est PAS la construction finale, qui remplacera ce compilateur par une chaîne
+  # depuis mrustc. yarn 4.18.0 est le yarn.js publié (JS empaqueté, définition de B15), vérifié par l'empreinte packageManager ;
+  # aucun paquet natif du verrou n'est téléchargé (supportedArchitectures vides). Prédictions : resultats/b25-predictions.md.
+  # Jalon B22 (27/11/2026) : image distroless non root de traefik, sur le modèle de B19 ; la recette de traefik est celle de
+  # B21 à l'identique (prédictions : resultats/b22-predictions.md). Seule la partie image s'ajoute.
+  # Jalon B21 (27/11/2026) : traefik 3.7.16, logiciel livré, sur la même révision de nixpkgs et la même surcouche que B19
+  # (Go 1.26.11 amorcé depuis hex0 par gccgo, fakeroot épinglé) : seule la partie construire change. Choix du propriétaire :
+  # « Ce que tu veux » ; prédictions : resultats/b21-predictions.md.
+  # Recette à nous (nixpkgs reste la base) : celle de nixpkgs (pkgs/by-name/tr/traefik/package.nix) part de l'archive de
+  # release traefik-v3.7.16.src.tar.gz, « with static assets for webui » d'après son commentaire : l'interface web y est déjà
+  # compilée par Traefik (vite 8, liaisons natives Rust rolldown et lightningcss d'après webui/yarn.lock). Ici, la source est
+  # le commit git de l'étiquette v3.7.16 (af6d927c, étiquette légère), où webui/static ne contient qu'un fichier d'avertissement :
+  # traefik SANS tableau de bord, tout depuis les sources. Le reste reprend la recette de nixpkgs à l'identique.
+  description = "Jalon B25 : contrôle intermédiaire, interface de traefik 3.7.16 par vite avec liaisons Rust compilées (rustc à graine)";
+
+  inputs.nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?ref=nixos-26.05&shallow=1&rev=0dc498bfe49baeb18b0f9891e800b53bb2603193";
+
+  outputs = { self, nixpkgs }:
+    let
+      system = "x86_64-linux";
+      version = "1.0.0";
+      src = ../../../sample-app;
+
+      # Recette minimale d'un Go intermédiaire : make.bash, sans cgo, sans
+      # correctif ni test (forme de la recette de nixpkgs). Empreintes lues
+      # sur https://go.dev/dl/?mode=json&include=all (non contrôlées).
+      goAmorce = prev: { version, sha256, gorootBootstrap }:
+        prev.stdenv.mkDerivation {
+          pname = "go-amorce";
+          inherit version;
+          src = prev.fetchurl {
+            url = "https://go.dev/dl/go${version}.src.tar.gz";
+            inherit sha256;
+          };
+          strictDeps = true;
+          env = {
+            GOROOT_BOOTSTRAP = gorootBootstrap;
+            CGO_ENABLED = "0";
+          };
+          buildPhase = ''
+            runHook preBuild
+            export GOCACHE=$TMPDIR/go-cache HOME=$TMPDIR
+            (cd src && bash ./make.bash)
+            runHook postBuild
+          '';
+          installPhase = ''
+            runHook preInstall
+            mkdir -p $out/share $out/bin
+            cp -a . $out/share/go
+            ln -s $out/share/go/bin/* $out/bin/
+            runHook postInstall
+          '';
+        };
+
+      surcouche = final: prev:
+        let
+          amorce = goAmorce prev;
+          # Comme nixpkgs avant NixOS/nixpkgs#322825 : GOROOT_BOOTSTRAP sur le paquet gccgo lui-même.
+          go120 = amorce { version = "1.20.14"; sha256 = "1aef321a0e3e38b7e91d2d7eb64040666cabdcc77d383de3c9522d0d69b67f4e"; gorootBootstrap = "${prev.gccgo}"; };
+          go122 = amorce { version = "1.22.12"; sha256 = "012a7e1f37f362c0918c1dfa3334458ac2da1628c4b9cf4d9ca02db986e17d71"; gorootBootstrap = "${go120}/share/go"; };
+          go124 = amorce { version = "1.24.13"; sha256 = "639a6204c2486b137df1eb6e78ee3ed038f9877d0e4b5a465e796a2153f858d7"; gorootBootstrap = "${go122}/share/go"; };
+        in
+        {
+          chaineGo = { inherit go120 go122 go124; gccgo = prev.gccgo; };
+          go_1_26 = prev.go_1_26.overrideAttrs (old: {
+            # B18 : nixos-26.05 est encore en 1.26.10 (pkgs/development/compilers/go/1.26.nix, lu le 27/11/2026) ;
+            # empreinte de la source lue sur https://go.dev/dl/?mode=json&include=all (sha256 d44101b0…e1969, non contrôlée).
+            version = "1.26.11";
+            src = prev.fetchurl {
+              url = "https://go.dev/dl/go1.26.11.src.tar.gz";
+              hash = "sha256-1EEBsP8n7SpMda1GwXucdDWSCeLrLKfJ32y0/baOGWk=";
+            };
+            env = old.env // { GOROOT_BOOTSTRAP = "${go124}/share/go"; };
+            disallowedReferences = [ go124 ];
+            passthru = old.passthru // { goBootstrap = go124; };
+          });
+          # B15, passage 2 (27/11/2026, choix « Épingler aa78545f ») : l'étiquette upstream/1.37.2 de salsa sert un arbre
+          # sans debian/ (NAR sha256-tZn0YTTe…), plus celui que nixpkgs épingle (sha256-TU/9oltd…) ; épinglé sur le commit
+          # qu'elle désigne aujourd'hui, avec l'empreinte mesurée le 27/11 (resultats/b15.md). Seul écart : debian/, que la
+          # recette ne lit pas.
+          fakeroot = prev.fakeroot.overrideAttrs (old: {
+            src = prev.fetchFromGitLab {
+              owner = "clint";
+              repo = "fakeroot";
+              rev = "aa78545fdb4bcc61e485ed81954a7c062f39157b";
+              domain = "salsa.debian.org";
+              hash = "sha256-tZn0YTTeY+sh1mRYZUDDwwD/t01Ssr+QMSandJ/LOGc=";
+            };
+          });
+        };
+
+      construire = pkgs: rec {
+        traefik = pkgs.buildGo126Module (finalAttrs: {
+          pname = "traefik";
+          version = "3.7.16";
+          # Mesurée le 27/11/2026 par nix flake prefetch github:traefik/traefik/af6d927c… (NAR de l'arbre au commit).
+          src = pkgs.fetchFromGitHub {
+            owner = "traefik";
+            repo = "traefik";
+            rev = "af6d927c51191ae1df104aaf907793386b816c28";
+            hash = "sha256-1O1xQBi53gv2/X8jHYz+uWtw0m64Vd3IvabKa9G+PmA=";
+          };
+          # Valeur de nixpkgs (calculée sur l'archive de release) ; à réépingler si le passage la contredit.
+          vendorHash = "sha256-3Xt2HSx2XfNSnVMi9sNmcFmTO9hZrSQv6Ilh7eRuaE0=";
+          proxyVendor = true;
+          subPackages = [ "cmd/traefik" ];
+          env.CGO_ENABLED = 0;
+          preBuild = ''
+            # B21 : refus si webui/static contient autre chose que le fichier d'avertissement du dépôt git.
+            test "$(ls -A webui/static)" = "DONT-EDIT-FILES-IN-THIS-DIRECTORY.md" || { echo "B21 : webui/static inattendu : $(ls -A webui/static)"; exit 1; }
+
+            GOOS= GOARCH= go generate
+
+            CODENAME=$(grep -Po "CODENAME \?=\s\K.+$" Makefile)
+
+            ldflags="-s"
+            ldflags+=" -w"
+            ldflags+=" -X github.com/traefik/traefik/v${pkgs.lib.versions.major finalAttrs.version}/pkg/version.Version=${finalAttrs.version}"
+            ldflags+=" -X github.com/traefik/traefik/v${pkgs.lib.versions.major finalAttrs.version}/pkg/version.Codename=$CODENAME"
+          '';
+          doCheck = false;
+          meta.mainProgram = "traefik";
+        });
+
+        # B22 : image non root. Binaire en Entrypoint (un argument ne le remplace pas). Aucun /etc/traefik : traefik ne lit
+        # qu'une source de configuration, la première trouvée (cmd/traefik/traefik.go : fichier, drapeaux, puis variables ;
+        # boucle de paerser cli/commands.go), un fichier par défaut ferait ignorer les drapeaux. Pas d'ExposedPorts : les
+        # ports se fixent au déploiement (le :80 par défaut de traefik demande une capacité en non root).
+        image = pkgs.dockerTools.buildLayeredImage {
+          name = "traefik";
+          tag = traefik.version;
+          extraCommands = ''
+            mkdir -p etc
+            printf 'root:x:0:0:root:/root:/sbin/nologin\nnonroot:x:65532:65532:nonroot:/home/nonroot:/sbin/nologin\n' > etc/passwd
+            printf 'root:x:0:\nnonroot:x:65532:\n' > etc/group
+          '';
+          config = {
+            Entrypoint = [ "${traefik}/bin/traefik" ];
+            User = "65532:65532";
+            Env = [ "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt" ];
+          };
+        };
+
+        # ---- B25 ----
+        # Compilateur Rust du contrôle intermédiaire : graine binaire de nixpkgs (rust-1.97.1), annoncée comme telle.
+        # oxc 0.147.0 (tiré par rolldown 1.2.6) exige rust 1.96.0 : la 1.95 par défaut de nixpkgs ne suffit pas.
+        rustc = pkgs.rust_1_97.packages.stable.rustc;
+        rustPlatform = pkgs.rust_1_97.packages.stable.rustPlatform;
+
+        # Liaison Node de rolldown : crate cdylib rolldown_binding, construite par cargo seul (sans pnpm ni @napi-rs/cli).
+        liaisonRolldown = rustPlatform.buildRustPackage {
+          pname = "rolldown-binding";
+          version = "1.2.6";
+          # NAR mesuré le 27/11/2026 par nix flake prefetch github:rolldown/rolldown/v1.2.6.
+          src = pkgs.fetchFromGitHub {
+            owner = "rolldown";
+            repo = "rolldown";
+            tag = "v1.2.6";
+            hash = "sha256-4SkxgJ5ZJjTSUrK4R/7AsvpQ9WLuWitprjR6Yz4rKFo=";
+          };
+          cargoHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée (écart de FOD), comme T3 de B21
+          cargoBuildFlags = [ "-p" "rolldown_binding" ];
+          nativeBuildInputs = [ pkgs.cmake ];
+          dontUseCmakeConfigure = true;
+          doCheck = false;
+          installPhase = ''
+            runHook preInstall
+            f=$(find target -path '*/release/librolldown_binding.so' | head -1)
+            test -n "$f" || { echo "B25 : librolldown_binding.so introuvable"; exit 1; }
+            install -Dm444 "$f" $out/lib/rolldown-binding.linux-x64-gnu.node
+            runHook postInstall
+          '';
+        };
+
+        # Liaison Node de lightningcss : crate cdylib lightningcss_node.
+        liaisonLightningcss = rustPlatform.buildRustPackage {
+          pname = "lightningcss-node";
+          version = "1.33.0";
+          # NAR mesuré le 27/11/2026 par nix flake prefetch github:parcel-bundler/lightningcss/v1.33.0.
+          src = pkgs.fetchFromGitHub {
+            owner = "parcel-bundler";
+            repo = "lightningcss";
+            tag = "v1.33.0";
+            hash = "sha256-twodhkzM/h4ijZFeB2tQAOAV131r1ggLr3tcXUUGHFo=";
+          };
+          cargoHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
+          cargoBuildFlags = [ "-p" "lightningcss_node" ];
+          doCheck = false;
+          installPhase = ''
+            runHook preInstall
+            f=$(find target -path '*/release/liblightningcss_node.so' | head -1)
+            test -n "$f" || { echo "B25 : liblightningcss_node.so introuvable"; exit 1; }
+            install -Dm444 "$f" $out/lib/lightningcss.linux-x64-gnu.node
+            runHook postInstall
+          '';
+        };
+
+        # yarn 4.18.0 : le fichier que corepack vérifie (sources/corepackUtils.ts : sha512 du yarn.js téléchargé depuis
+        # repo.yarnpkg.com), avec l'empreinte du champ packageManager de webui/package.json.
+        yarnJs = pkgs.fetchurl {
+          url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js";
+          hash = "sha512-/Lhxb+fNDuzhQf/Bi5IZOp35IEwbqDGJwoiDUiP8C75kr0c7qw1emSen2utcryuwfrJ4fMkzjKBA6hJfKh8vfg==";
+        };
+
+        sourceWebui = pkgs.runCommand "traefik-webui-source-3.7.16" { } ''cp -r ${traefik.src}/webui $out'';
+
+        # Aucune condition os/cpu/libc ne correspond (tableaux vides : structUtils.isPackageCompatible de yarn 4.18.0 rend
+        # faux pour toute condition), donc aucun des 47 paquets natifs conditionnels du verrou n'est récupéré ni installé.
+        configYarn = cache: ''
+          export HOME=$TMPDIR
+          export YARN_ENABLE_TELEMETRY=0 YARN_ENABLE_PROGRESS_BARS=0 YARN_ENABLE_GLOBAL_CACHE=0 YARN_CACHE_FOLDER=${cache}
+          cat >> .yarnrc.yml <<'EOF'
+          supportedArchitectures:
+            os: []
+            cpu: []
+            libc: []
+          EOF
+        '';
+
+        # Dépendances : FOD qui ne contient que le dossier de cache de yarn (archives zip), sans node_modules.
+        cacheYarn = pkgs.stdenvNoCC.mkDerivation {
+          name = "traefik-webui-cache-yarn-3.7.16";
+          src = sourceWebui;
+          nativeBuildInputs = [ pkgs.nodejs_24 pkgs.cacert ];
+          impureEnvVars = pkgs.lib.fetchers.proxyImpureEnvVars;
+          dontConfigure = true;
+          buildPhase = ''
+            runHook preBuild
+            ${configYarn "$out"}
+            export NODE_EXTRA_CA_CERTS=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
+            node ${yarnJs} install --immutable --mode=skip-build
+            rm -f $out/.gitignore
+            runHook postBuild
+          '';
+          dontInstall = true;
+          dontFixup = true;
+          outputHashMode = "recursive";
+          outputHashAlgo = "sha256";
+          outputHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
+        };
+
+        # Interface : vite build, comme `yarn build` chez Traefik. controle = "rolldown" ou "lightningcss" retire la liaison
+        # correspondante : la construction doit alors échouer (témoin négatif) ; la dérivation réussit si vite échoue.
+        construireWebui = controle: pkgs.stdenv.mkDerivation {
+          name = "traefik-webui-3.7.16" + pkgs.lib.optionalString (controle != null) "-sans-${controle}";
+          src = sourceWebui;
+          nativeBuildInputs = [ pkgs.nodejs_24 ];
+          dontConfigure = true;
+          buildPhase = ''
+            runHook preBuild
+            cp -r ${cacheYarn} $TMPDIR/cache; chmod -R u+w $TMPDIR/cache
+            ${configYarn "$TMPDIR/cache"}
+            export YARN_ENABLE_NETWORK=0
+            node ${yarnJs} install --immutable --immutable-cache --mode=skip-build
+            echo "B25 : paquets natifs installés : $(find node_modules -name '*.node' | wc -l)"
+            echo "B25 : chargeur de rolldown installé : $(ls node_modules/rolldown/dist/*binding*.cjs 2>/dev/null | paste -sd' ' -)"
+            ${pkgs.lib.optionalString (controle != "rolldown") ''export NAPI_RS_NATIVE_LIBRARY_PATH=${liaisonRolldown}/lib/rolldown-binding.linux-x64-gnu.node''}
+            ${pkgs.lib.optionalString (controle != "lightningcss") ''cp ${liaisonLightningcss}/lib/lightningcss.linux-x64-gnu.node node_modules/lightningcss/''}
+            ${if controle == null then ''
+              node ${yarnJs} build
+            '' else ''
+              if node ${yarnJs} build > $TMPDIR/vite.log 2>&1; then echo "B25 : vite a RÉUSSI sans la liaison ${controle}"; cat $TMPDIR/vite.log; exit 1; fi
+              echo "B25 : vite a échoué sans la liaison ${controle}, comme attendu"; tail -5 $TMPDIR/vite.log
+            ''}
+            runHook postBuild
+          '';
+          installPhase = if controle == null then ''cp -r static $out'' else ''mkdir -p $out; cp $TMPDIR/vite.log $out/'';
+        };
+        webui = construireWebui null;
+        temoinSansRolldown = construireWebui "rolldown";
+        temoinSansLightningcss = construireWebui "lightningcss";
+
+        # traefik complet : la recette de B21, avec webui/static rempli par notre interface au lieu du garde.
+        traefikComplet = traefik.overrideAttrs (old: {
+          pname = "traefik-complet";
+          preBuild = builtins.replaceStrings
+            [ ''test "$(ls -A webui/static)" = "DONT-EDIT-FILES-IN-THIS-DIRECTORY.md" || { echo "B21 : webui/static inattendu : $(ls -A webui/static)"; exit 1; }'' ]
+            [ ''cp -r ${webui}/. webui/static/; chmod -R u+w webui/static; echo "B25 : webui/static : $(find webui/static -type f | wc -l) fichiers"'' ]
+            old.preBuild;
+        });
+
+        gccgo = pkgs.chaineGo.gccgo;
+        go = pkgs.go_1_26;
+      };
+
+      pkgs = import nixpkgs { inherit system; overlays = [ surcouche ]; };
+      pkgsTrace = import nixpkgs {
+        inherit system;
+        overlays = [ surcouche ];
+        config = {
+          allowNonSource = false;
+          allowNonSourcePredicate = p: builtins.trace "NONSOURCE ${p.name or p.pname or "?"}" true;
+        };
+      };
+    in
+    {
+      packages.${system} = construire pkgs // { default = (construire pkgs).traefik; };
+      legacyPackages.${system} = { trace = construire pkgsTrace; chaineGo = pkgs.chaineGo; };
+    };
+}
