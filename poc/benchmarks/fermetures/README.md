@@ -2378,13 +2378,17 @@ Ces décisions ont été prises dans le fork « btw: que veux-tu faire ici ? »,
   - `fermer.py` n'est plus étendu (ni rpm, ni maven, ni le reste) ;
   - le comparateur, le corpus et les cas hostiles restent le banc pour tout candidat.
 - **Objections à Hermeto** : « redhat a la licence, il ne gère pas deb et dans le sbom on ne peut pas ajouter de version à généric et donc les outils ne savent pas remonter les cve... et le mainteneurs ont refusés une ancienne pr où on inscrit nous meme la version ».
-  - Le refus de la PR est le dire du propriétaire, non vérifié.
+  - Le refus de la PR est le dire du propriétaire, non vérifié. C'est une affirmation sur des tiers, dans un dépôt public : à vérifier ou à retirer avant toute poussée.
   - « Les outils ne savent pas remonter les CVE » n'est pas mesuré.
 - **Hermeto n'est pas écarté.** « l'abandon de Hermeto : non pas forcement si on ne sait pas mieux faire ou trop lourd à maintenir ». Hermeto reste la référence et le repli. Une autre solution ne le remplace que si elle fait mieux sur ses manques, pour un coût d'entretien acceptable. « Hermeto + contrôles » est une option à chiffrer comme les autres.
 
 ## Ce dont le scanner a besoin pour remonter une CVE : relevé à sec (11:42:30)
 
-**Question.** Ce relevé prépare l'étape proposée par le fork, acceptée par le propriétaire (« Oui, relevé à sec ») : définir « le bon SBOM » par ce que le scanner en service sait juger. Il se fait en lecture seule, sur les fichiers de la principale (`git show`) et sur Zot (manifestes seulement). Aucun blob n'est tiré, rien n'est écrit.
+**Question.** Ce relevé prépare l'étape proposée par le fork : définir « le bon SBOM » par ce que le scanner en service sait juger. Le propriétaire a accepté le relevé à sec (« Oui, relevé à sec »), pas encore la mesure. Le relevé se fait en lecture seule, sur les fichiers de la principale (`git show`), sur Zot (manifestes seulement) et sur le cluster. Aucun blob n'est tiré, rien n'est écrit.
+
+**Le déployé est celui de la principale** (lu à 11:45:03 UTC) :
+- le `scanner.sh` de la ConfigMap `scan/scan-config` vaut celui de la principale (`7251df15…`) ;
+- les CronJobs `scan-sample-app` et `scan-sample-app-deb` utilisent l'image `outils-scan@b799feda…`, celle de `OUTILS_SCAN_DIGEST` dans `plateforme.sh`.
 
 **Chemin du service** (`07a-sbom-grype/politique/scanner.sh`, mode `analyser`) :
 - **Base.** La base est le tag daté le plus récent de `vulndb/grype` dans Zot. Il est résolu en digest et l'archive est vérifiée par son empreinte, puis importée hors ligne (`GRYPE_DB_AUTO_UPDATE=false`).
@@ -2424,5 +2428,23 @@ Ces décisions ont été prises dans le fork « btw: que veux-tu faire ici ? »,
 - **Un paquet deb de distribution**, choisi dans la base : `pkg:deb` avec et sans `distro=`.
 
 Les prédictions sont commitées avant le passage, et la base est effacée à la fin.
+
+**Conditions ajoutées par le conseiller, avant les prédictions :**
+- **Un 0 ne compte que si le composant a été lu.** Tous les cas partent d'un même gabarit, où seul le composant change. Pour chacun, on relève ce que le décodeur a ingéré (`syft convert` en syft-json : type, version, nombre de CPE).
+- **Le deb est nommé par son paquet source** dans les avis de Debian. On choisit dans la base un paquet dont les noms binaire et source sont égaux, ou qui porte `upstream=`, sur une version de Debian que la base connaît. Trois formes sont jugées :
+  - sans distribution ;
+  - avec `distro=` dans le PURL, qui passe la fusion puisque le PURL est recopié entier ;
+  - avec l'option `--distro`, qui demanderait de changer le scanner.
+- **Le même scanner, c'est le même binaire et le même réglage**, pas seulement le même numéro de version.
+  - Les binaires de mise sont comparés aux archives épinglées par `plateforme.sh`, en cache dans la 07a.
+  - Les cas tournent avec les seules variables que pose `scanner.sh`, et un `HOME` et un `XDG` vides.
+- **La forme de Hermeto est prise chez Hermeto** : le composant générique est recopié d'un vrai `bom.json` du corpus d'oracle, et le produit est choisi dans la base.
+- **Un cas en plus : `stdlib` de Go avec son CPE**, jugé tel quel puis par la fusion. Il mesure si la perte des CPE coûte déjà des correspondances sur ce que le service scanne. La note de la 07d (145 par `grype dir:`, contre 62 sur la plateforme) le laisse penser.
+- **Ordre** :
+  1. tirer et importer la base, une seule fois ;
+  2. choisir les produits par `grype db search` (formes exactes lues dans `--help`, existence de `--add-cpes-if-none` vérifiée en 0.104.1) ;
+  3. commiter les prédictions ;
+  4. jouer les cas ;
+  5. effacer la base.
 
 **Ce que la mesure ne décide pas.** Elle ne choisit aucun candidat. Ensuite viendrait un tableau sur papier : candidats, face aux 11 types de Hermeto plus le deb, à la licence et à l'entretien. Le propriétaire le tranche avant tout banc.
