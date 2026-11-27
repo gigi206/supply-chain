@@ -86,3 +86,12 @@ inexact.
 - dates de modification et alias relevés, non prédits.
 
 **Bilan attendu : 12 cas, 0 écart.**
+
+## (d), résultat (note de 2026-11-27T09:29:39Z)
+
+Accord du propriétaire, verbatim : « J'autorise ». [Journal](vex-go-osv.log), 09:29:18 à 09:29:20 UTC : **12 cas, 0 écart**,
+conforme. 5 fiches lues ; imports seulement dans `chi/v5/middleware` (`RealIP`, pour `GO-2026-5775` et `GO-2026-5777`) ;
+les trois fiches GHSA citent le symbole de leur énoncé (summary ou details). Dates de modification égales à celles du 24/11
+(07c) ; empreintes égales pour les deux fiches GO, différentes pour les trois fiches GHSA (`85d0f8bb`, `1651c936`, `20d10fbf`
+contre `f6ffdfd1`, `453db4eb`, `3f7a523f`) sans changement de `modified` : la différence n'est pas lue (les fiches ne sont
+pas gardées), les contrôles du brouillon tiennent sur les fiches du jour.

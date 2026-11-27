@@ -894,3 +894,10 @@ signature du VEX neuf ; `g7-etat.sh` reste faux tant qu'il n'est pas corrigé. A
   `releve-zot.sh` (l. 107 et 110) portent donc sur des objets présents ; le script lui-même n'a pas été relancé.
 - **Formulation corrigée** : « aucun lecteur vivant ne casse aujourd'hui » se lit « d'après le code et la présence relue
   dans Zot ; aucun de ces scripts n'a été rejoué ».
+
+**(d) fiches OSV, fait** (note de 2026-11-27T09:29:39Z ; accord « J'autorise ») : [journal](resultats/vex-go-osv.log), **12 cas, 0 écart**.
+Les 5 fiches soutiennent les énoncés du brouillon : imports seulement dans `chi/v5/middleware`, symbole de chaque énoncé
+cité par sa fiche. Les trois fiches GHSA ont changé d'empreinte depuis le 24/11 sans changer de date de modification
+(différence non lue). **Reste** : validation du brouillon `aabc0764` et de l'auteur par le propriétaire (avec la question de
+la formulation « fichier sha256 ce1a6502… », qui désigne le binaire), préalables de `piece8-signer.sh`, signature sur accord
+nommé, scan après le VEX.
