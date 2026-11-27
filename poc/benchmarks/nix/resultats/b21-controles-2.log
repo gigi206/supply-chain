@@ -1,0 +1,11 @@
+début : 2026-11-27T19:22:36Z ; b21-controles-2.sh 316e874fa1c5c02c…
+## K4b, cas defaut ()
+     /temoin.txt : HTTP 200 ; /api/version : HTTP 200 ; /dashboard/ : HTTP 500 ; /api/overview : HTTP 200
+     journal : 24 ligne(s) ; par niveau : 
+## K4b, cas sans-tableau (--api.dashboard=false)
+     /temoin.txt : HTTP 200 ; /api/version : HTTP 200 ; /dashboard/ : HTTP 404 ; /api/overview : HTTP 200
+     journal : 22 ligne(s) ; par niveau : 
+## K5b : graines sur la fermeture des dérivations
+     chemins de la fermeture : 1517 (dont .drv : 1268) ; noms suspects : 0
+     hex0-seed : 1 ; hex0-seed.drv
+fin : 2026-11-27T19:22:42Z

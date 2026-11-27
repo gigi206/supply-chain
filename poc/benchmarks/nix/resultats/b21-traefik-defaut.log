@@ -1,0 +1,24 @@
+[90m2026-11-27T20:22:38+01:00[0m [33mWRN[0m [1mTraefik can reject some encoded characters in the request path. When your backend is not fully compliant with [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), it is recommended to set these options to `false` to avoid split-view situation. Refer to the documentation for more details: https://doc.traefik.io/traefik/v3.6/migrate/v3/#encoded-characters-configuration-default-values[0m
+[90m2026-11-27T20:22:38+01:00[0m [32mINF[0m [1mTraefik version 3.7.16 built on I don't remember exactly[0m [36mversion=[0m3.7.16
+[90m2026-11-27T20:22:38+01:00[0m [32mINF[0m [1m
+Version check is disabled.
+You will not be notified if a new version is available.
+More details: https://doc.traefik.io/traefik/contributing/data-collection/
+[0m
+[90m2026-11-27T20:22:38+01:00[0m [32mINF[0m [1m
+Stats collection is disabled.
+Help us improve Traefik by turning this feature on :)
+More details on: https://doc.traefik.io/traefik/contributing/data-collection/
+[0m
+[90m2026-11-27T20:22:38+01:00[0m [33mWRN[0m [1maliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving variable names from the header names (CGI, WSGI, PHP, NGINX, ...) read them as the header they alias, which allows a client to spoof the headers Traefik manages. Please set it to delete or reject on the entry points fronting such backends.[0m [36mentryPointName=[0mtraefik
+[90m2026-11-27T20:22:38+01:00[0m [33mWRN[0m [1maliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving variable names from the header names (CGI, WSGI, PHP, NGINX, ...) read them as the header they alias, which allows a client to spoof the headers Traefik manages. Please set it to delete or reject on the entry points fronting such backends.[0m [36mentryPointName=[0mweb
+[90m2026-11-27T20:22:38+01:00[0m [32mINF[0m [1mStarting provider aggregator *aggregator.ProviderAggregator[0m
+[90m2026-11-27T20:22:38+01:00[0m [32mINF[0m [1mStarting provider *file.Provider[0m
+[90m2026-11-27T20:22:38+01:00[0m [32mINF[0m [1mStarting provider *traefik.Provider[0m
+[90m2026-11-27T20:22:38+01:00[0m [32mINF[0m [1mStarting provider *acme.ChallengeTLSALPN[0m
+[90m2026-11-27T20:22:38+01:00[0m [31mERR[0m [1mError appending dashboard to API router[0m [36merror=[0m[31m[1m"parsing index template: template: pattern matches no files: `index.html`"[0m[0m
+[90m2026-11-27T20:22:39+01:00[0m [31mERR[0m [1mUnable to parse index template[0m [36merror=[0m[31m[1m"template: pattern matches no files: `index.html`"[0m[0m
+[90m2026-11-27T20:22:40+01:00[0m [32mINF[0m [1mI have to go...[0m
+[90m2026-11-27T20:22:40+01:00[0m [32mINF[0m [1mStopping server gracefully[0m
+[90m2026-11-27T20:22:40+01:00[0m [32mINF[0m [1mServer stopped[0m
+[90m2026-11-27T20:22:40+01:00[0m [32mINF[0m [1mShutting down[0m
