@@ -6,6 +6,8 @@
 # Loki, gardées par le fichier d'audit). Aucun jeton, aucune écriture d'état. Effet : LignesPerdues sonne environ 10 min,
 # notifiée au seul récepteur local (D4). Suivi : Prometheus, Alertmanager, récepteur, puis lecture par l'auditeur dans Grafana.
 # Usage (racine du dépôt) : poc/benchmarks/nix/b20-perte-simulee.sh > poc/benchmarks/nix/resultats/b20-perte-simulee.log 2>&1
+# ABANDONNÉ le 27/11/2026, jamais lancé (« Oui on s'en tient à nix ») : voir passation-session-principale.md. Refus d'exécution.
+echo "KO   envoi réel abandonné (passation-session-principale.md)" >&2; exit 1
 set -uo pipefail
 export LC_ALL=C
 declare -A IP=([sc-confiance]=192.168.161.11 [sc-build]=192.168.161.12 [sc-stockage]=192.168.161.13)

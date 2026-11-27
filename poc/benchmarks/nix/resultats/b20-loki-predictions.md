@@ -146,6 +146,8 @@ Le déploiement (étape `deployer` : installation et redémarrage de Prometheus)
 | B3 | `loki.write "sortie"` : une réponse 400 (« final error sending batch, no retries left, dropping data »), `ingester_error` 11 ; `loki.write "relais"` : deux réponses 204, rien perdu | Juste |
 | B4 | Dossier du banc absent après la fin ; toutes les adresses du banc sont en 127.0.0.1 | Juste |
 
+**Envoi réel abandonné, jamais lancé.** Le propriétaire a fait remarquer qu'OpenBao ne sera pas sur le même cluster en production, puis que ce worktree est dédié à Nix et que le cluster est configuré par la session principale. Sa décision, mot pour mot : « Oui on s'en tient à nix ». S1 à S7 ne sont donc pas mesurées, et le déclenchement de bout en bout revient à la session principale ([passation](../passation-session-principale.md)).
+
 **Ce que le banc ajoute :** Alloy compte tout le lot refusé, ici 11 entrées (la longue et les 10 courtes), alors que Loki n'en perd qu'une. C'est la surestimation de 15:58:48Z, reproduite. Une entrée sous le lot de 1 Mio part bien en un seul envoi, et `stage.cri` reconstitue 62 fragments.
 
 **Envoi réel** ([b20-perte-simulee.sh](../b20-perte-simulee.sh)), sur accord nommé et seulement si B1 à B3 sont justes :
