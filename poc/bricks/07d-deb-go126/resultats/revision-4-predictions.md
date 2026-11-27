@@ -522,3 +522,13 @@ Correction : haché complet de `PIPE06` rétabli. Les six hachés complets du sc
 (`17cc214b`, `517161f1`, `6391fd43`, `734e2abd`, `8ca3739a`, `c3992728`). Les autres copies (`deb-go-4.sh`, `construction-go-4.sh`,
 `porte-go-4.sh`) ont été écrites par remplacements explicites, sans décalage global. Passage `-2` ([journal](declencheurs-go-4-sec-2.log)) :
 même prédiction (R6c).
+
+## R6c : résultat du passage `-2` (écrit à 2026-11-27T16:01:37Z)
+
+Lancé à 16:01:20Z, HEAD `71407e6a` ; [journal](declencheurs-go-4-sec-2.log) : 0 KO, 0 écart. Gabarit en service sur `517161f1`, rendu
+témoin identique ; le gabarit 1.0.0-4 ne change que la ligne du bundle (`517161f1` → `8ca3739a`), côté serveur aussi ; PipelineRun admis
+à blanc au nom de `el-forgejo` et de `rattrapage-deb`, spec égale à `s6-07d-deb4-1` ; `:07d-4` = `8ca3739a` ; enveloppes : 4 sur
+`17cc214b`, 6 sur `734e2abd`. **R6c : tenue.**
+
+Suite de R6, chacune sur accord nommé : `porte-go-4.sh juger` (Jobs de la porte) ; puis `declencheurs-go-4.sh gabarit` et
+`reconstruire` (purge du PipelineRun de la tête et rattrapage ; ssh et sudo sur sc-confiance pour l'audit ; refusé de 23:00 à 08:00 UTC).

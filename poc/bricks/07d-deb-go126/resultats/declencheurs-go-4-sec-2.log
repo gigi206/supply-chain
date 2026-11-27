@@ -1,0 +1,56 @@
+# declencheurs-go-4.sh sec, 2026-11-27T16:01:20Z, 71407e6a, journal declencheurs-go-4-sec-2.log
+## gabarit en service
+OK   S1 bundle du gabarit en service : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+     generation 2, gestionnaires kubectl
+OK   S1 Trigger sample-app-deb-push : gabarit : sample-app-deb
+OK   S1 CronJob rattrapage-deb : GABARIT : declencheurs/sample-app-deb
+## témoin : declencheur.yaml de la 06 rendu avec 517161f1
+OK   S2 spec rendue = spec en service (lignes changées) : 0
+OK   S2 étiquettes et annotations rendues = en service : {"labels":null,"annotations":null}
+OK   S2 image du CronJob rendu = image en service : sc-stockage.poc.test:5000/plateforme/rattrapage@sha256:c3992728ff77d2d7b412626ab2c34de8d84154bb384aae572042b9aabe0e3c03
+## gabarit de la 07d : declencheur.yaml de la 06 rendu avec 8ca3739a
+     33c33
+     <               "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f77…"
+     ---
+     >               "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dc…"
+OK   S3 gabarit rendu face au gabarit en service : lignes changées, retirée (517161f1), ajoutée (8ca3739a) : 2 1 1
+## S4 kubectl diff côté serveur (gestionnaire kubectl ; rien n'est écrit)
+     -  generation: 2
+     +  generation: 3
+     -          value: sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f77…
+     +          value: sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dc…
+OK   S4 lignes changées hors generation, retirée (517161f1), ajoutée (8ca3739a) : 2 1 1
+OK   S4 erreurs de kubectl diff : 0
+## PipelineRun du gabarit de la 07d, à blanc, sous le nom sample-app-deb-07d-temoin
+OK   S5 sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f en service : bundle : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+     sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : UID 9d20986c-c149-4bbd-8666-1d796122a640, créé à 2026-11-27T08:37:03Z, Succeeded, origine rattrapage
+OK   S5 s6-07d-deb4-1 : bundle : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   S5 sample-app-deb-07d-temoin absent avant : 
+OK   S5 au nom de el-forgejo : admis à blanc
+OK   S5 el-forgejo : spec admise = spec de s6-07d-deb4-1 (lignes changées) : 0
+     16c16
+     <         "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f77…"
+     ---
+     >         "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dc…"
+OK   S5 el-forgejo : spec admise face à sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f en service : lignes changées, retirée (517161f1), ajoutée (8ca3739a) : 2 1 1
+OK   S5 au nom de rattrapage-deb : admis à blanc
+OK   S5 rattrapage-deb : spec admise = spec de s6-07d-deb4-1 (lignes changées) : 0
+     16c16
+     <         "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f77…"
+     ---
+     >         "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dc…"
+OK   S5 rattrapage-deb : spec admise face à sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f en service : lignes changées, retirée (517161f1), ajoutée (8ca3739a) : 2 1 1
+OK   S5 sample-app-deb-07d-temoin absent après : 
+## Zot, Forgejo, rattrapage, Chains
+OK   S6 bundle de la pipeline 07d au tag 07d : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   S7 tête de main dans Forgejo : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   S7 CronJob rattrapage-deb suspendu : false
+  rattrapage-deb-29929921 JOINT|Forgejo et API, essai 1
+  rattrapage-deb-29929921 TETE|workspace/sample-app|main|6391fd437f26696847041be3226bbbf633f55a2f
+  rattrapage-deb-29929921 PRESENT|builds/sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f
+OK   S7 dernier passage (rattrapage-deb-29929921) : PRESENT : 1
+OK   S8 PipelineRuns en cours dans builds : 0
+OK   S9 enveloppes de Chains sur le deb 07d (17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6) : 4
+OK   S9 enveloppes de Chains sur le deb en service 1.0.0-3 (734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97) : 6
+heure : 2026-11-27T16:01:21Z (reconstruire refusé de 23:00 à 08:00 UTC)
+écarts : 0
