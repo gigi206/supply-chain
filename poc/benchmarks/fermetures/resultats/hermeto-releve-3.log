@@ -1,0 +1,65 @@
+2026-11-27T15:27:42Z
+## début : 2026-11-27T15:27:42Z
+## 0. archive : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc (attendue : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc)
+## C1. backends qui lancent un outil (run_cmd, run_yarn_cmd, subprocess), par fichier
+     ./bundler/parser.py
+     ./cargo/main.py
+     ./gomod/go.py
+     ./gomod/main.py
+     ./javascript/yarn_classic/main.py
+     ./javascript/yarn/main.py
+     ./javascript/yarn/resolver.py
+     ./javascript/yarn/utils.py
+     ./rpm/main.py
+## C2. npm : où l'integrity est contrôlée
+     javascript/npm/project.py:71:    def integrity(self) -> str | None:
+     javascript/npm/project.py:72:        """Get the package integrity."""
+     javascript/npm/project.py:73:        return self._package_dict.get("integrity")
+     javascript/npm/project.py:75:    @integrity.setter
+     javascript/npm/project.py:76:    def integrity(self, integrity: str) -> None:
+     javascript/npm/project.py:77:        """Set the package integrity."""
+     javascript/npm/project.py:78:        self._package_dict["integrity"] = integrity
+     javascript/npm/project.py:246:        purl = self._purlifier.get_purl(name, version, "file:.", integrity=None)
+     javascript/npm/project.py:265:                package.name, package.version, package.resolved_url, package.integrity
+     javascript/npm/project.py:274:                if not package.integrity:
+     javascript/npm/project.py:301:                "integrity": package.integrity,
+     javascript/npm/project.py:334:        integrity: str | None,
+     javascript/npm/project.py:371:            if integrity:
+     javascript/npm/project.py:372:                qualifiers["checksum"] = str(ChecksumInfo.from_sri(integrity))
+     javascript/npm/resolver.py:13:from hermeto.core.checksum import ChecksumInfo, must_match_any_checksum
+     javascript/npm/resolver.py:118:                if info["integrity"]:
+     javascript/npm/resolver.py:119:                    algorithm, digest = ChecksumInfo.from_sri(info["integrity"])
+     javascript/npm/resolver.py:125:                        "your dependencies specify integrity. Try to "
+     javascript/npm/resolver.py:140:                "integrity": info["integrity"],
+     javascript/npm/resolver.py:151:    # Check integrity of downloaded packages
+     javascript/npm/resolver.py:153:        if item["integrity"]:
+     javascript/npm/resolver.py:154:            must_match_any_checksum(
+     javascript/npm/resolver.py:155:                item["download_path"], [ChecksumInfo.from_sri(str(item["integrity"]))]
+     javascript/npm/resolver.py:158:            log.warning("Missing integrity for %s, integrity check skipped.", url)
+     javascript/npm/resolver.py:200:        # Remove integrity for git sources, their integrity checksum will change when
+     javascript/npm/resolver.py:203:            if package.integrity:
+     javascript/npm/resolver.py:204:                package.integrity = ""
+## C3. pip : lecture de setup.py (SetupPY)
+     13:import ast
+     54:    body: list[ast.stmt], attr_name: str, before_line: int | None = None
+     75:            ast.literal_eval(node.value)
+     77:            if (before_line is None or node.lineno < before_line) and isinstance(node, ast.Assign)
+     79:            if isinstance(target, ast.Name) and target.id == attr_name
+     303:            module_ast = ast.parse(module_file.path.read_text(), module_file.path.name)
+     309:            version = _get_top_level_attr(module_ast.body, attr_name)
+     393:    node: ast.AST
+     406:        All 'stmt*' attributes here: https://docs.python.org/3/library/ast.html#abstract-grammar
+     410:            curl 'https://docs.python.org/3/library/ast.html#abstract-grammar' |
+     431:    call_node: ast.Call
+     435:class SetupPY(SetupFile):
+     531:    def _ast(self) -> ast.AST | None:
+     537:            return ast.parse(
+     569:    def _find_setup_call(self, root_node: ast.AST) -> tuple[ast.Call | None, list[ASTPathElement]]:
+     578:        for name, value in ast.iter_fields(root_node):
+     580:            if isinstance(value, ast.AST):
+     587:            elif isinstance(value, list) and any(isinstance(x, ast.AST) for x in value):
+     589:                    if not isinstance(node, ast.AST):
+     598:    def _is_setup_call(self, node: ast.AST) -> "TypeGuard[ast.Call]":
+## fin : 2026-11-27T15:27:42Z
+CODE DE SORTIE 0
+2026-11-27T15:27:42Z

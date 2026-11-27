@@ -1,0 +1,484 @@
+2026-11-27T15:25:53Z
+## début : 2026-11-27T15:25:53Z
+## 0. archive : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc (attendue : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc)
+## 1. commun : contrôle d'empreinte (general.py)
+  -- general.py (515 lignes, sha256 598f977201c71459)
+     46:    def __init__(
+     59:    def get_timeout(
+     90:    def _parse_retry_after(retry_after: str) -> float | None:
+     110:    def increment(
+     146:def _get_pkg_requests_session() -> requests.Session:
+     179:    def __call__(self, retry_state: "RetryCallState") -> bool:
+     183:def _raise_fetch_error_when_retries_exhausted(retry_state: Any) -> None:
+     200:def _download_binary_file_with_retry(
+     237:def download_binary_file(
+     254:def _get_aiohttp_timeout() -> aiohttp.ClientTimeout:
+     272:async def _async_download_binary_file_with_retry(
+     308:async def _async_download_binary_file(
+     327:def _aiohttp_create_retry_trace_config(
+     336:    async def on_request_end(
+     352:    async def on_request_exception(
+     374:async def async_download_files(
+     443:def get_vcs_qualifiers(path_root: StrPath) -> dict[str, str]:
+     454:def extract_git_info(vcs_url: str) -> dict[str, Any]:
+     503:def patch_url_to_point_to_proxy(url: str, proxy_url: ProxyUrl) -> str:
+## 2. gomod (lignes du vendoring exclues)
+  -- gomod/go.py (545 lignes, sha256 64a87ca5d22cc37f)
+     26:from hermeto.core.utils import get_cache_dir, run_cmd
+     86:    # language/toolchain version string instead of semver - semver requires all parts to be
+     88:    # language versions, only toolchains, e.g. 1.22 is still an acceptable way of specifying a
+     115:        Go differentiates between Go language versions (major, minor) and toolchain versions (major,
+     126:    Provides convenient methods to download project dependencies, alternative toolchains,
+     133:        """Initialize the Go toolchain wrapper.
+     138:        :raises PackageManagerError: if Go toolchain is not found or invalid
+     153:        """Run a Go command using the underlying toolchain, same as running GoToolchain()().
+     182:    def from_missing_toolchain(cls, release: str, binary: str = "go") -> "Go":
+     183:        """Fetch and install an alternative version of main Go toolchain.
+     186:        environment installs where we pre-install the latest Go toolchain available.
+     187:        Because Go can't really be told where the toolchain should be installed to, the process is
+     189:            1) we use the base Go toolchain to fetch a versioned toolchain shim to a temporary
+     192:               of Go toolchain
+     194:               (i.e. $HOME/.cache/hermeto/go/<version>) to reuse the toolchains in subsequent runs
+     195:            4) we delete the downloaded shim as we're not going to execute the toolchain through
+     201:        :param binary: path to Go binary to use to download/install 'release' versioned toolchain
+     203:        :returns: path-like string to the newly installed toolchain binary
+     215:            log.debug("Installing Go %s toolchain shim from '%s'", release, url)
+     226:            cls._retry([f"{td}/bin/{release}", "download"], env=env)
+     238:        log.debug(f"Go {release} toolchain installed at: {go_dest_dir}")
+     243:        """Version of the Go toolchain as a GoVersion object."""
+     247:        output = self(["env", "GOVERSION"], params={"env": {"GOTOOLCHAIN": "local"}})
+     283:            # run_cmd already logs stderr; the caught error only summarizes it,
+     291:            return run_cmd(cmd, params)
+     310:        go_work_json = cls._get_go_work(go, {"env": {"GOWORK": go_work_path.path}})
+     352:    toolchain: str | None = None
+     356:def _list_toolchain_files(dir_path: str, files: list[str]) -> list[str]:
+     357:    def is_a_toolchain_path(path: str | os.PathLike[str]) -> bool:
+     358:        # Go automatically downloads toolchains to paths like:
+     359:        #   - pkg/mod/cache/download/golang.org/toolchain/@v/v0.0.1-go1.21.5.*
+     360:        #   - pkg/mod/cache/download/sumdb/sum.golang.org/lookup/golang.org/toolchain@v0.0.1-go1.21.5.*
+     361:        return "golang.org/toolchain" in str(path) and "pkg/mod/cache" in str(path)
+     363:    return [file for file in files if is_a_toolchain_path(Path(dir_path) / file)]
+     378:    toolchain_version = None
+     388:    toolchain_version_regex = rf"^\s*toolchain\s+go{version_str_regex}{post_version_chars_regex}$"
+     391:    toolchain_pattern = re.compile(toolchain_version_regex)
+     400:            if not toolchain_version and (match := re.match(toolchain_pattern, line)):
+     401:                toolchain_version = match.group("ver")
+     403:                    "Matched toolchain %s on go.mod line %d: '%s'", toolchain_version, i, line
+  -- gomod/main.py (1521 lignes, sha256 df603c06347b7c3f)
+     50:    _list_installed_toolchains,
+     51:    _list_toolchain_files,
+     53:    _select_toolchain,
+     68:    """A Go module origin as returned by the -json option of go mod download (relevant fields only).
+     71:        go help mod download    (Origin struct in Module)
+     83:        go help mod download    (Module struct)
+     288:    the configured GOPROXY contains only canonical entries (proxy.golang.org, direct).
+     446:    if not (installed_toolchains := _list_installed_toolchains()):
+     448:            "Could not find any installed Go toolchains in known locations",
+     449:            solution="Please make sure at least one go toolchain is installed in the system",
+     484:            go = _select_toolchain(main_module_dir.join_within_root("go.mod"), installed_toolchains)
+     487:                    "Could not match any suitable Go toolchain for the job",
+     488:                    solution="Please make sure a suitable Go toolchain is installed on the system",
+     563:                ignore=_list_toolchain_files,
+     570:        "GOPROXY": "file://${GOMODCACHE}/cache/download",
+     571:        "GOSUMDB": "off",
+     693:    cmd = ["list", "-e", "-deps", "-json=ImportPath,Module,Standard", pattern]
+     754:        "GOSUMDB": "sum.golang.org",
+     755:        "GOTOOLCHAIN": "auto",
+     759:        go_vars["GOPROXY"] = config.gomod.proxy_url
+     803:    json_stream = go(["mod", "download", "-json"], run_params, retry=True)
+     836:        # Explicitly disable toolchain telemetry for go >= 1.23
+     870:    modules_json_stream = go(["list", "-e", "-m", "-json"], run_params).rstrip()
+     1025:        Store the Go toolchain version used in this session for the subsequent cleanup.
+     1028:        # store the exact toolchain instance that was used for all actions within the context
+## 3. npm
+  -- javascript/npm/resolver.py (296 lignes, sha256 618b2012a2ec48f0)
+     13:from hermeto.core.checksum import ChecksumInfo, must_match_any_checksum
+     17:from hermeto.core.package_managers.general import async_download_files, patch_url_to_point_to_proxy
+     29:    classify_resolved_url,
+     30:    normalize_resolved_url,
+     43:async def async_download_with_auth(
+     49:    Asynchronous function to download files with and without (proxy) authentication.
+     51:    :param files_without_auth: Mapping of URLs and file paths to download without authentication.
+     52:    :param files_with_auth: Mapping of URLs and file paths to download with authentication.
+     53:    :param auth: Authentication data for all files to download with authentication.
+     66:    await async_download_files(files_with_auth, concurrency_limit, headers=get_headers())
+     67:    await async_download_files(files_without_auth, concurrency_limit)
+     71:    download_dir: RootedPath, deps_to_download: dict[str, dict[str, str | None]]
+     76:    Receives the destination directory (download_dir)
+     77:    and the dependencies to be downloaded (deps_to_download).
+     79:    :param download_dir: Destination directory path where deps will be downloaded
+     80:    :param deps_to_download: Dict of dependencies to be downloaded.
+     81:    :return: Dictionary of Resolved URL dependencies with downloaded paths
+     83:    files_to_download: dict[str, dict[str, Any]] = {}
+     84:    download_paths = {}
+     87:        log.info("Using registry proxy %s for registry dependencies", proxy_url)
+     95:    for url, info in deps_to_download.items():
+     96:        url = normalize_resolved_url(url)
+     98:        dep_type = classify_resolved_url(url)
+     101:        # dep_type is "git", "registry", or "https". "file" deps are filtered
+     102:        # upstream by get_dependencies_to_download() and never reach here.
+     104:            download_paths[url] = clone_repo_pack_archive(parse_git_clone_url(url), download_dir)
+     106:            if dep_type == "registry":
+     110:                download_paths[url] = download_dir.join_within_root(archive_name)
+     118:                if info["integrity"]:
+     119:                    algorithm, digest = ChecksumInfo.from_sri(info["integrity"])
+  -- javascript/npm/main.py (69 lignes, sha256 82cf276ca59541bd)
+## 4. pnpm
+  -- javascript/pnpm/resolver.py (262 lignes, sha256 d4359c20bc1b4b6e)
+     111:        qualifiers["download_url"] = package.url
+  -- javascript/pnpm/main.py (164 lignes, sha256 d5c01f307b3167f3)
+     10:from hermeto.core.checksum import ChecksumInfo, must_match_any_checksum
+     22:from hermeto.core.package_managers.javascript.npm import async_download_with_auth
+     49:        project_files.append(_prepare_npmrc_for_hermetic_build(project_dir.path))
+     73:    _download_resolved_packages(non_local, deps_dir)
+     77:def _download_resolved_packages(packages: list[PnpmPackage], deps_dir: Path) -> None:
+     94:        tarball_path = _mirror_tarball_path(deps_dir, package)
+     95:        tarball_path.parent.mkdir(parents=True, exist_ok=True)
+     99:            files_without_auth[package.url] = tarball_path
+     104:            files_with_auth[actual_url] = tarball_path
+     106:            files_without_auth[actual_url] = tarball_path
+     109:        async_download_with_auth(
+     115:        if package.integrity is not None:
+     116:            must_match_any_checksum(
+     117:                file_path=_mirror_tarball_path(deps_dir, package),
+     118:                expected_checksums=[ChecksumInfo.from_sri(package.integrity)],
+     121:            log.warning("Missing checksum for %s", package.id)
+     131:        resolution = data.setdefault("resolution", {})
+     133:            resolution["tarball"] = package.tarball_filename
+     135:            resolution["tarball"] = f"file://${{output_dir}}/deps/pnpm/{package.tarball_filename}"
+     142:def _prepare_npmrc_for_hermetic_build(project_dir: Path) -> ProjectFile:
+     144:    Create a .npmrc file with registry configuration instead of using environment variables because
+     148:    npmrc_path = project_dir.joinpath(".npmrc")
+     149:    content = (npmrc_path.read_text() + "\n") if npmrc_path.is_file() else ""
+     155:    return ProjectFile(abspath=npmrc_path, template=content)
+     158:def _mirror_tarball_path(deps_dir: Path, package: PnpmPackage) -> Path:
+     164:    return deps_dir / package.tarball_filename
+## 5. yarn 1
+  -- javascript/yarn_classic/main.py (281 lignes, sha256 b797b26c070eb365)
+     24:    run_yarn_cmd,
+     44:YARN_NETWORK_TIMEOUT_MILLISECONDS = 600000
+     79:        environment_variables=_generate_build_environment_variables(),
+     89:    _verify_corepack_yarn_version(project.source_dir, _get_prefetch_environment_variables())
+     118:    skip_integrity: bool = False,
+     124:    :param env: a mapping of environment variables to set for the `yarn` subprocess
+     126:    :param skip_integrity: run install without checking if node_modules is installed
+     138:        cmd.append("--frozen-lockfile")
+     139:    if skip_integrity:
+     140:        cmd.append("--skip-integrity-check")
+     142:        cmd.append("--offline")
+     144:    run_yarn_cmd(cmd, source_dir, env)
+     158:    env = _get_prefetch_environment_variables()
+     163:    # reinstall with the --skip-integrity option, otherwise it will be a no-op and
+     164:    # the offline mirror will not get filled. Use the --offline flag to exclusively
+     166:    env["YARN_YARN_OFFLINE_MIRROR"] = str(output_dir.join_within_root(MIRROR_DIR))
+     167:    env["YARN_YARN_OFFLINE_MIRROR_PRUNING"] = "false"
+     168:    _run_yarn_install(source_dir, env, skip_integrity=True, offline=True)
+     171:def _get_prefetch_environment_variables() -> dict[str, str]:
+     172:    """Get environment variables that will be used for the prefetch."""
+     176:        "YARN_IGNORE_PATH": "true",
+     177:        "YARN_IGNORE_SCRIPTS": "true",
+     178:        "YARN_NETWORK_TIMEOUT": f"{YARN_NETWORK_TIMEOUT_MILLISECONDS}",
+     182:def _generate_build_environment_variables() -> list[EnvironmentVariable]:
+     183:    """Generate environment variables that will be used for building the project.
+     186:    - YARN_YARN_OFFLINE_MIRROR: Maintain offline copies of packages for repeatable and reliable
+     188:    - YARN_YARN_OFFLINE_MIRROR_PRUNING: Control automatic pruning of the offline mirror. We
+     192:        "YARN_YARN_OFFLINE_MIRROR": "${output_dir}/deps/yarn-classic",
+     193:        "YARN_YARN_OFFLINE_MIRROR_PRUNING": "false",
+  -- javascript/yarn_classic/resolver.py (393 lignes, sha256 42a2aee0a73392f3)
+     16:from hermeto.core.checksum import ChecksumInfo
+     21:from hermeto.core.package_managers.javascript.npm import YARN_REGISTRY_URL, is_from_npm_registry
+     55:    integrity: str | None = None
+     122:        if YARN_REGISTRY_URL in self.url:
+     123:            qualifiers = {"repository_url": YARN_REGISTRY_URL}
+     125:        if self.integrity:
+     126:            qualifiers["checksum"] = str(ChecksumInfo.from_sri(self.integrity))
+     203:                integrity=package.checksum,
+     220:                    integrity=package.checksum,
+     257:                integrity=package.checksum,
+## 6. yarn 2+
+  -- javascript/yarn/main.py (723 lignes, sha256 6cabdae879a37581)
+     62:    run_yarn_cmd,
+     186:    :param workspaces: optional list of workspace names to focus on (Yarn v4 only).
+     193:    project.yarn_rc["plugins"] = _get_plugin_allowlist(project.yarn_rc)
+     199:            f"Workspace focus requires Yarn v4 or later, but this project uses Yarn {version}",
+     205:    # Reject before mutating yarnrc / the lockfile when git deps need permissive mode.
+     212:    _set_yarnrc_configuration(project, output_dir, version)
+     230:    with _immutable_installs_disabled(project):
+     270:                "Ensure that either yarnPath is defined in .yarnrc.yml or that packageManager "
+     292:                "Ensure that the versions of yarn specified by yarnPath in .yarnrc.yml and "
+     307:    """Return a list of plugins that can be kept in .yarnrc.yml.
+     309:    Some plugins are required for processing a specific protocol (e.g. exec), and their absence
+     310:    would make yarn commands such as 'install' and 'info' fail. Keeping this whitelist allows
+     314:    This list should only have official plugins that add new protocols and that also do not
+     317:    Note that starting from v4, the official plugins are enabled by default and can't be disabled.
+     318:    Since they're not present in the .yarnrc.yml file anymore, this function has no effect on v4
+     323:    default_plugins = [
+     324:        Plugin(path=".yarn/plugins/@yarnpkg/plugin-exec.cjs", spec="@yarnpkg/plugin-exec"),
+     327:    return [plugin for plugin in default_plugins if plugin in yarn_rc.get("plugins", [])]
+     330:def _set_yarnrc_configuration(
+     333:    """Set all the necessary configuration in yarnrc for the project processing.
+     342:    yarn_rc["checksumBehavior"] = "throw"
+     350:    yarn_rc["enableScripts"] = False
+     364:    # In Yarn v4, constraints can be automatically executed as part of `yarn install`, so they
+     373:def _immutable_installs_disabled(project: Project) -> Generator[None, None, None]:
+     377:    (the default set in ``_set_yarnrc_configuration``). After git dependencies
+     378:    are rewritten to ``file:`` resolutions, ``yarn install`` must update yarn.lock.
+     417:            run_yarn_cmd(["install", "--mode", "update-lockfile"], project.source_dir)
+     460:    ``yarn workspaces focus`` does not support ``--mode skip-build``, and
+     461:    ``enableScripts: false`` does not apply to workspace scripts
+     463:    prevents lifecycle scripts from executing during focus.
+     474:    """Fetch dependencies using 'yarn install' or 'yarn workspaces focus'.
+     477:    transitive workspace dependencies) are installed via 'yarn workspaces focus'.
+     480:    :param workspaces: optional list of workspace names to focus on (Yarn v4 only).
+     485:            # Focus cannot use --mode skip-build, and enableScripts:false does not
+     487:            # https://github.com/yarnpkg/berry/blob/7744e6678de126a2ca2398d4123e3f7e009256b8/packages/docusaurus/static/configuration/yarnrc.json#L252
+     490:            run_yarn_cmd(["workspaces", "focus", *workspaces], source_dir)
+     492:            run_yarn_cmd(["install", "--mode", "skip-build"], source_dir)
+     508:        "YARN_ENABLE_GLOBAL_CACHE": "false",
+     509:        "YARN_ENABLE_IMMUTABLE_CACHE": "false",
+     510:        "YARN_ENABLE_MIRROR": "true",
+     511:        "YARN_GLOBAL_FOLDER": "${output_dir}/deps/yarn",
+     518:    """Verify that corepack installed the correct version of yarn by checking `yarn --version`."""
+     519:    installed_yarn_version = extract_yarn_version_from_env(source_dir)
+     520:    if installed_yarn_version != expected_version:
+     522:            f"{APP_NAME} expected corepack to install yarn@{expected_version} but instead "
+     523:            f"found yarn@{installed_yarn_version}."
+     526:    log.info("Processing the request using yarn@%s", installed_yarn_version)
+  -- javascript/yarn/utils.py (108 lignes, sha256 6a57ddfcc3b46846)
+     11:from hermeto.core.utils import run_cmd
+     21:def run_yarn_cmd(cmd: list[str], source_dir: RootedPath, env: dict[str, str] | None = None) -> str:
+     38:        return run_cmd(cmd=["yarn", *cmd], params={"cwd": source_dir, "env": env})
+     98:        {"COREPACK_ENABLE_DOWNLOAD_PROMPT": "0", "YARN_IGNORE_PATH": "true"} if env is None else env
+     100:    yarn_version_output = run_yarn_cmd(["--version"], source_dir, env=env).strip()
+     103:        installed_yarn_version = Version.parse(yarn_version_output)
+     108:    return installed_yarn_version
+## 7. cargo
+  -- cargo/main.py (234 lignes, sha256 aa4f6cf0ed0d6350)
+     27:    _use_vendored_sources,
+     31:from hermeto.core.utils import run_cmd
+     38:    Vendoring result from running the `cargo vendor` command.
+     73:        vendor_result = _fetch_dependencies(package_dir, request)
+     76:        if vendor_result.config_template:
+     78:                vendor_result.config_template
+     80:            project_files.append(_use_vendored_sources(package_dir, config_template))
+     83:        if vendor_result.lockfile_was_generated:
+     115:    vendor_dir = request.output_dir.join_within_root("deps/cargo")
+     116:    # --locked           Assert that `Cargo.lock` will remain unchanged.
+     118:    # --no-delete        Don't delete older crates in the vendor directory.
+     120:    #                    present in the vendored directory. This flag has no effect on standalone
+     122:    # --respect-source-config tells cargo to respect config in .cargo/config.toml in the repository.
+     127:        "vendor",
+     128:        "--locked",
+     132:        str(vendor_dir),
+     145:        env = {"CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS": "allow"}
+     146:        # The necessary configuration to use the vendored sources will be printed to STDOUT.
+     147:        # https://doc.rust-lang.org/cargo/commands/cargo-vendor.html#description
+     148:        return _run_cmd_watching_out_for_lock_mismatch(
+     155:def _run_cmd_watching_out_for_lock_mismatch(
+     168:        stdout = run_cmd(cmd=cmd, params=params, suppress_errors=(mode == Mode.PERMISSIVE))
+     176:        generic_vendor_error = "failed to sync"
+     178:        specific_vendor_error_variants = (
+     179:            "needs to be updated but --locked was passed",
+     180:            "because --locked was passed to prevent this",
+     183:        if generic_vendor_error in e.stderr and any(
+     184:            error in e.stderr for error in specific_vendor_error_variants
+     191:                    run_cmd(cmd=update_cargo_lock_cmd, params=update_cmd_params)
+     194:                stdout = run_cmd(cmd=cmd, params=params)
+## 8. pip
+  -- python/pip/main.py (769 lignes, sha256 b67a2b4130db37d6)
+     19:from hermeto.core.checksum import ChecksumInfo, must_match_any_checksum
+     61:    validate_requirements_hashes,
+     72:DEFAULT_BUILD_REQUIREMENTS_FILE = "requirements-build.txt"
+     123:            package.requirements_build_files,
+     130:            components.append(dep.to_component(build_dependency=False))
+     131:        for dep in info.build_requires:
+     132:            components.append(dep.to_component(build_dependency=True))
+     214:    2. setup.py
+     230:        log.debug("Checking setup.py for metadata")
+     265:def _checksum_must_match_or_path_unlink(path: Path, checksum_info: Iterable[ChecksumInfo]) -> bool:
+     267:        must_match_any_checksum(path, checksum_info)
+     295:        missing_req_file_checksum = not bool(dpi.req_file_checksums)
+     296:        if dpi.checksums_to_match:
+     297:            if not _checksum_must_match_or_path_unlink(dpi.path, dpi.checksums_to_match):
+     299:        if dpi.package_type == "sdist":
+     300:            _check_metadata_in_sdist(dpi.path)
+     306:            missing_req_file_checksum=missing_req_file_checksum,
+     338:        missing_req_file_checksum=True,
+     381:    hashes = req.hashes
+     382:    missing_req_file_checksum = True
+     383:    if hashes:
+     384:        missing_req_file_checksum = False
+     385:        if not _checksum_must_match_or_path_unlink(
+     386:            download_to.path, list(map(ChecksumInfo.from_hash, hashes))
+     394:        missing_req_file_checksum=missing_req_file_checksum,
+     397:        checksum=req.hashes[0],
+     484:    if options["require_hashes"]:
+     485:        log.info("Global --require-hashes option used, will require hashes")
+     486:        require_hashes = True
+     487:    elif any(req.hashes for req in requirements_file.requirements):
+     488:        log.info("At least one dependency uses the --hash option, will require hashes")
+     489:        require_hashes = True
+     492:            "No hash options used, will not require hashes unless HTTP(S) dependencies are present."
+     494:        require_hashes = False
+     497:    validate_requirements_hashes(requirements_file.requirements, require_hashes)
+     581:    :param devel: whether to return the build requirement files
+     593:    build_requirement_files: list[Path] | None = None,
+     622:    resolved_build_req_files = resolve_req_files(build_requirement_files, True)
+     623:    if not resolved_build_req_files:
+     624:        log.info("No build requirements files found")
+  -- python/pip/requirements.py (699 lignes, sha256 aa02075ddc923b6f)
+     59:        "--require-hashes": False,
+     66:        "--hash": True,
+     73:    REQUIREMENT_OPTIONS = {"-e", "--editable", "--hash"}
+     244:        self.hashes: list[str] = []
+     282:        line.extend(f"--hash={h}" for h in self.hashes)
+     290:    def __hash__(self) -> int:
+     291:        return hash((super().__hash__(), self.kind))
+     297:    def update(self, url: str | None = None, hashes: list[str] | None = None) -> "PipRequirement":
+     298:        """Return a clone of this requirement, optionally changing the URL and/or hashes.
+     302:        :param list hashes: overwrite hash values for the new requirement
+     333:        requirement.hashes = list(self.hashes if hashes is None else hashes)
+     367:        hashes, options = cls._split_hashes_from_options(options)
+     373:        requirement.hashes = hashes
+     485:    def _split_hashes_from_options(options: list[str]) -> tuple[list[str], list[str]]:
+     486:        """Separate the --hash options from the given options.
+## 9. uv
+  -- python/uv/main.py (378 lignes, sha256 a7e1999ae27aee02)
+     14:from hermeto.core.checksum import must_match_any_checksum
+     159:        if artifact.checksum_info is not None:
+     160:            must_match_any_checksum(target, [artifact.checksum_info])
+     162:            log.warning("Missing checksum for %s==%s", package.name, package.version)
+     171:    """Whether what hermeto fetched for the package is a wheel.
+     188:    missing_hash: frozenset[str] = (
+     189:        frozenset({lockfile_relpath}) if package.records_no_checksum else frozenset()
+     197:            missing_hash_in_file=missing_hash,
+     286:                if package.sdist is not None:
+     287:                    filename = package.sdist.get_target_filename(package.source)
+     288:                    raw_package["sdist"]["url"] = f"file://{_TEMPLATED_DEPS_DIR}/{filename}"
+     289:                raw_wheels = raw_package.get("wheels", [])
+     290:                for raw_wheel, wheel in zip(raw_wheels, package.wheels, strict=True):
+     291:                    if any(raw_wheel.get(key) != getattr(wheel, key) for key in _WHEEL_LOCATIONS):
+     294:                            f"uv.lock wheel for {package.name} does not match the parsed entry"
+     297:                    filename = wheel.get_target_filename(package.source)
+     298:                    raw_wheel["url"] = f"file://{_TEMPLATED_DEPS_DIR}/{filename}"
+     305:                    raise RuntimeError(f"{package.name} records no sdist and no wheels in uv.lock")
+## 10. bundler
+  -- bundler/parser.py (124 lignes, sha256 0bc13f694ed8336c)
+     13:from hermeto.core.models.input import BundlerBinaryFilters
+     21:from hermeto.core.utils import run_cmd
+     25:GEMFILE = "Gemfile"
+     26:GEMFILE_LOCK = "Gemfile.lock"
+     29:BundlerDependency = GemDependency | GemPlatformSpecificDependency | GitDependency | PathDependency
+     30:ParseResult = list[BundlerDependency]
+     45:    Temporarily rename the .bundle directory to prevent Bundler from loading plugins.
+     68:    # Ensure that no Bundler environment variables can affect the parser execution.
+     72:            output = run_cmd(cmd=[str(lockfile_parser)], params={"cwd": package_dir, "env": env})
+     74:            raise PackageManagerError("Failed to parse Gemfile.lock") from e
+     79:        raise PackageManagerError("Failed to load JSON output from parsed Gemfile.lock") from e
+     83:    package_dir: RootedPath, binary_filters: BundlerBinaryFilters | None = None
+     85:    """Parse a Gemfile.lock file and return a list of dependencies."""
+     95:        if dep["type"] == "rubygems":
+     97:                if platform == "ruby":
+     98:                    result.append(GemDependency(checksum=dep["checksums"].get(platform), **dep))
+     103:                        log.warning(
+     109:                                platform=platform, checksum=dep["checksums"].get(platform), **dep
+     114:                        log.warning(
+  -- bundler/main.py (354 lignes, sha256 540772d8e94dc564)
+     13:from hermeto.core.checksum import ChecksumInfo, must_match_any_checksum
+     17:from hermeto.core.models.input import BundlerBinaryFilters, Request
+     80:    binary_filters: BundlerBinaryFilters | None = None,
+     112:    """Download rubygems registry dependencies, rewriting URLs through a proxy if configured."""
+     150:    _verify_checksums(gem_deps, deps_dir)
+     153:def _verify_checksums(
+     158:        if dep.checksum is None:
+     159:            log.warning("No checksum found for %s-%s, skipping verification", dep.name, dep.version)
+     162:        must_match_any_checksum(
+     164:            [ChecksumInfo.from_hash(checksum) for checksum in dep.checksum.split()],
+     234:    Extract the package name and version from dependencies in the Gemfile.lock.
+     236:    Gemfile.lock only contains the name and version of the package. If the gemspec file
+     237:    is explicitly defined in the Gemfile, Bundler will create a path dependency record
+     277:        EnvironmentVariable(name="BUNDLE_APP_CONFIG", value="${output_dir}/" + CONFIG_OVERRIDE),
+     334:        BUNDLE_CACHE_PATH: "${output_dir}/deps/bundler"
+     335:        BUNDLE_DEPLOYMENT: "true"
+     336:        BUNDLE_NO_PRUNE: "true"
+     337:        BUNDLE_ALLOW_OFFLINE_INSTALL: "true"
+     338:        BUNDLE_DISABLE_VERSION_CHECK: "true"
+     339:        BUNDLE_VERSION: "system"
+     345:    elif (alternative_config := os.getenv("BUNDLE_APP_CONFIG")) is not None:
+## 11. maven
+  -- maven/main.py (189 lignes, sha256 4dd98e0857a2ea38)
+     9:from hermeto.core.checksum import ChecksumInfo, must_match_any_checksum
+     14:from hermeto.core.package_managers.general import async_download_files
+     82:    lockfile = MavenLockfile.from_file(project_dir / "lockfile.json")
+     83:    artifacts = parse_maven_artifacts(lockfile)
+     84:    _download_maven_artifacts(deps_dir, artifacts)
+     87:    main_component = _generate_main_component(lockfile)
+     111:def _generate_main_component(lockfile: MavenLockfile) -> Component:
+     112:    """Get the main component from the Maven lockfile."""
+     113:    group_id = lockfile.group_id
+     114:    artifact_id = lockfile.artifact_id
+     115:    version = lockfile.version
+     122:    """Create a directory for the Maven artifact to download."""
+     124:    # Some artifacts can share the relative directory (e.g. main JAR + classified JAR).
+     129:def _download_maven_artifacts(deps_dir: Path, artifacts: Iterable[MavenArtifact]) -> None:
+     131:    download_paths = {a.url: _create_artifact_dir(deps_dir, a) for a in artifacts}
+     132:    pom_files = _get_matching_pom_files(deps_dir, artifacts)
+     134:    async def download_all() -> None:
+     137:        await async_download_files(download_paths, concurrency_limit)
+     138:        await async_download_files(pom_files, concurrency_limit)
+     140:    asyncio.run(download_all())
+     141:    _verify_checksums(artifacts, download_paths)
+     142:    _write_checksums_files(artifacts, download_paths)
+     146:def _get_matching_pom_files(deps_dir: Path, artifacts: Iterable[MavenArtifact]) -> dict[str, Path]:
+     147:    """Get POM files to download for corresponding JAR files."""
+     148:    poms = {}
+     155:        new_filename = f"{jar.artifact_id}-{jar.version}.pom"
+     156:        pom_file_url = jar.url.replace(url_path.name, new_filename)
+     159:        poms[pom_file_url] = artifact_dir / new_filename
+     161:    return poms
+     164:def _verify_checksums(artifacts: Iterable[MavenArtifact], download_paths: dict[str, Path]) -> None:
+  -- maven/models.py (172 lignes, sha256 9edb6bc759f7f75e)
+     13:    """Class representing JSON lockfile for Maven."""
+     18:    pom: dict[str, Any] = Field(alias="pom")
+     29:                path, solution="Ensure the Maven lockfile exists at the specified path."
+     39:    """Class representing a Maven artifact from the lockfile."""
+     45:    checksum_algorithm: str = Field(alias="checksumAlgorithm")
+     46:    checksum: str = Field(alias="checksum")
+     48:    @field_validator("checksum_algorithm", mode="before")
+     50:    def _validate_checksum_algorithm(cls, value: str) -> str:
+     51:        return _convert_java_checksum_algorithm_to_hashlib(value)
+     62:            and self.checksum_algorithm == other.checksum_algorithm
+     63:            and self.checksum == other.checksum
+     73:                self.checksum_algorithm,
+     74:                self.checksum,
+     91:def _convert_java_checksum_algorithm_to_hashlib(java_algorithm: str) -> str:
+     93:    Convert the Java checksum algorithm name to the Python hashlib algorithm name.
+     95:    >>> _convert_java_checksum_algorithm_to_hashlib("SHA-256")
+     96:    'sha256'
+     97:    >>> _convert_java_checksum_algorithm_to_hashlib("SHA-512")
+     98:    'sha512'
+     99:    >>> _convert_java_checksum_algorithm_to_hashlib("MD5")
+     102:    return java_algorithm.replace("-", "").lower()
+     105:def _extract_pom_chain(pom: dict[str, Any] | None, result: list[MavenArtifact]) -> None:
+     107:    if not pom or not isinstance(pom, dict):
+     110:    result.append(MavenArtifact.model_validate(pom))
+     111:    _extract_pom_chain(pom.get("parent"), result)
+     112:    for bom in pom.get("boms", []):
+     113:        _extract_pom_chain(bom, result)
+     119:    _extract_pom_chain(artifact.get("parent"), result)
+     120:    _extract_pom_chain(artifact.get("parentPom"), result)
+     121:    _extract_pom_chain(artifact.get("pom"), result)
+## 12. generic
+  -- generic/main.py (159 lignes, sha256 73fb413042bb4066)
+     10:from hermeto.core.checksum import must_match_any_checksum
+     16:from hermeto.core.package_managers.general import async_download_files
+     88:    to_download: dict[Url, str | os.PathLike[str]] = {}
+     94:        url = str(artifact.download_url)
+     95:        to_download[url] = artifact.filename
+     100:        async_download_files(
+     101:            to_download,
+     107:    # verify checksums
+     109:        must_match_any_checksum(artifact.filename, [artifact.formatted_checksum])
+## fin : 2026-11-27T15:25:54Z
+CODE DE SORTIE 0
+2026-11-27T15:25:54Z

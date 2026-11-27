@@ -2671,7 +2671,7 @@ Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléme
 
 Les colonnes :
 - **Sur la principale** : les tâches signées qui y existent (P). Leur déploiement n'est pas relu ici ; « — » : aucune tâche relevée.
-- **Hermeto** : la version 0.64.0, celle du service.
+- **Hermeto** : la version 0.64.0, celle du service. Ses critères a à d, et ceux de Nix à la même échelle, sont au côte-à-côte de « Hermeto aux mêmes critères, à sec : verdicts ».
 - **Nos lecteurs** : `fermer.py` et `verrous/`, mesurés les 25 et 26/11 (bilan du 25/11 et « Images officielles jetables »). Ils ne sont plus étendus : c'est ce que le critère du propriétaire écarte (« réécrire hermeto »).
 - **Natifs** : l'outil de l'écosystème fait lui-même le prefetch, puis le SBOM est réécrit.
 - **Nix** : les constructeurs de nixpkgs.
@@ -2723,7 +2723,7 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
 | Licence | GPL-3.0-only (C) ; « stewarded by Red Hat, Inc. » (`SECURITY.md`, l. 33, C). Utiliser l'outil tel quel et distribuer un fork modifié n'engagent pas de la même façon ; aucune conclusion juridique ici | la nôtre | celle de chaque outil, utilisé tel quel (N) | nixpkgs : texte de la licence MIT (`COPYING`) ; Nix : LGPL-2.1+ d'après sa recette (X) |
 | Pilotage amont | 5 versions du 09/09 au 26/11 (A). deb : demande ouverte (#1393) ; une PR de conception, [#1459](https://github.com/hermetoproject/hermeto/pull/1459), fermée le jour même sans fusion (A). generic : voir la PR 692 plus bas | nous seuls | chaque amont (N) | N |
 | Code que nous porterions | les contrôles autour (celui du verrou npm avant Hermeto existe déjà, tâche de la 06) ; la réécriture du SBOM (generic, rpm) ; deb hors de Hermeto | un lecteur et un téléchargeur par écosystème : ce que le critère écarte | un adaptateur par écosystème (ADR 0007) : appel de l'outil, parade à la classe 4, réécriture du SBOM ; volume N | nixpkgs pour base ; au plus nos recettes pour les logiciels livrés (position provisoire du propriétaire, 27/11, relayée) ; couche SBOM non mesurée ; `pip` et `x-uv` : un lecteur à trouver hors de nixpkgs ou à écrire ; `bundler` : conversion vers `gemset.nix` (X) |
-| Classe 3 : source hors verrou acceptée (avis classés d'après leur seul résumé) | gems et archives sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | N | `yarn` 1 : paquet sans empreinte accepté avec un avertissement ; `importCargoLock` : crate sans checksum refusée (X) |
+| Classe 3 : source hors verrou acceptée (avis classés d'après leur seul résumé) | gems sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11, sur les gems). npm, pnpm, uv et bundler : avertissement seul si l'empreinte manque ; pip sans `--hash` : empreinte non exigée ; uv et pip notent l'absence au SBOM (`uv/main.py`, l. 188 à 197 ; `pip/main.py`, l. 295 à 306 ; C, voir le côte-à-côte). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | N | `yarn` 1 : paquet sans empreinte accepté avec un avertissement ; `importCargoLock` : crate sans checksum refusée (X) |
 | Classe 4 : code du projet exécuté au prefetch (avis classés d'après leur seul résumé) | il neutralise `.cargo/config.toml` et `.bundle/` (C). [GHSA-fx94-7jj8-99cw](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fx94-7jj8-99cw) : yarn lance les scripts de cycle de vie d'espaces de travail imbriqués, corrigé en 0.65.1 (A) | `python3` seul, 0 connexion, corpus entier sous strace (M) | témoin H4 incomplet : `cargo vendor` seul ne lance pas le faux `rustc` (M) ; le reste N | Maven, par défaut, construit le projet au prefetch ; pnpm : `--ignore-scripts`, configuration du projet non lue ; Go : les crochets de la recette entrent dans la dérivation des modules (X) |
 | Fermeture consommable par les chaînes en service (ligne ajoutée le 27/11) : Go en proxy fichier (08, 04, 10) ou en cache de modules (05, 06), npm à plat (étapes d'assemblage de deb et de rpm, `licences.py`) | c'est la référence : ces chaînes lisent l'arborescence de Hermeto (P, carte de bascule) | Go et npm : mêmes résultats que Hermeto chez ces consommateurs (M, T7, T11 à T14) | N | Go avec `proxyVendor` : forme du dossier du proxy fichier (08), seule lue ; cache de modules (05, 06), publication dans Zot, porte (`prefetch-gomod`), pod : N ; npm : à assembler à plat (X) |
 
@@ -2891,7 +2891,7 @@ Le chemin que donne ce narHash, `/nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-sou
 
 **Intégrité**, contrôlée en tête des deux journaux : `nix-store --verify-path` rend 0, et le narHash du store est égal à celui du `flake.lock` de B18.
 
-**Sources citées** : les numéros de ligne renvoient aux fichiers de nixpkgs `0dc498bf`. Dans le tableau, ces cases portent la lettre **X**.
+**Sources citées** : les numéros de ligne renvoient aux fichiers de nixpkgs `0dc498bf`. Dans le tableau, ces cases portent la lettre **X**. *(Le critère b est relu plus bas, à une échelle commune avec Hermeto : voir le côte-à-côte.)*
 
 | Type | Lu dans nixpkgs | a | b | c | d | Verdict |
 |---|---|---|---|---|---|---|
@@ -2978,3 +2978,76 @@ La b2 de Nix reste « oui » pour ces récupérateurs. Ce réalignement sera rep
 | `bundler` | oui : `Gemfile.lock` | **non** : un gem sans empreinte est accepté avec un avertissement (cadre, `_verify_checksums`) | N : un script Ruby charge Bundler ; que le `Gemfile` soit évalué n'est pas lu | — | moyenne |
 | `x-maven` | oui : un verrou de maven-lockfile | **en partie** : les jars ont leur empreinte ; les `.pom` sont téléchargés sans (« Images officielles jetables ») | **oui** : Maven n'est pas lancé | — | basse |
 | `generic` | oui : `artifacts.lock.yaml` | **oui** : `checksum` obligatoire (C, `generic/models.py`, l. 162) | **oui** | — | haute |
+
+## Hermeto aux mêmes critères, à sec : verdicts (15:29:08)
+
+**Lecture** : [hermeto-releve.sh](hermeto-releve.sh), lecture seule de la copie 0.64.0, archive contrôlée en tête de chaque journal :
+- [hermeto-releve-1](resultats/hermeto-releve-1.log), à 15:25:53 UTC : lignes clés par backend ;
+- [hermeto-releve-2](resultats/hermeto-releve-2.log), à 15:26:56 UTC : passages entiers (mode `extraits`) ;
+- [hermeto-releve-3](resultats/hermeto-releve-3.log), à 15:27:42 UTC : les backends qui lancent un outil, le contrôle npm, la lecture de `setup.py` (mode `complements`) ;
+- [hermeto-releve-4](resultats/hermeto-releve-4.log), à 15:33:23 UTC, après relecture du conseiller : les variables passées à go, le clonage git de npm, l'appel de cargo par pip, l'en-tête de la tâche de la 06 (mode `complements2`).
+
+Pour Go, seul le mode par défaut est relevé. Les numéros de ligne renvoient aux fichiers de `hermeto/core/package_managers/`.
+
+**Échelle de b**, la même pour les deux colonnes :
+- **oui** : contrôle par dépendance, et refus si l'empreinte manque ;
+- **en partie** : contrôle quand l'empreinte est là, avertissement seul quand elle manque ;
+- **N** : le contrôle est celui de l'outil lancé, et il n'est pas lu.
+
+| Type | a | b | c | d | Face à la prédiction |
+|---|---|---|---|---|---|
+| `gomod` | oui : `go mod download -json` (`gomod/main.py`, l. 803) | N : `GOSUMDB=sum.golang.org` (l. 754), le contrôle est celui de go | N : go est lancé. `_prepare_run_params` pose `GOSUMDB=sum.golang.org` et `GOTOOLCHAIN=auto` (l. 749 à 756, journal 4), et `go mod download -json` reçoit un `run_params` (l. 803). Ce que go fait de ces variables, chaîne d'outils comprise, n'est pas lu | **oui** : la référence en service (P) | tenue |
+| `npm` | oui | **en partie** : contrôle après téléchargement si `integrity` est là, sinon avertissement (`npm/resolver.py`, l. 151 à 158). Une dépendance https sans `integrity` est refusée (l. 118 à 127) | **oui** pour les fichiers du backend : aucun appel direct d'outil (journal 3). Les dépendances git passent par `clone_as_tarball` (`js_utils.py`, l. 158, journal 4), non lu : N pour elles | **oui** : la référence | b démentie (prédit oui) |
+| `pnpm` | oui | **en partie** : idem (`pnpm/main.py`, l. 115 à 121) | **oui** : aucun outil lancé. Le `.npmrc` du projet est recopié dans le gabarit de construction (l. 142 à 155) | — | b démentie |
+| `yarn` 1 | oui : `--frozen-lockfile` (`yarn_classic/main.py`, l. 138 et 159) | N : Hermeto ne fait que reporter l'`integrity` au SBOM (`resolver.py`, l. 125 et 126) ; le contrôle est celui de yarn | **oui d'après les réglages** : `YARN_IGNORE_SCRIPTS`, `YARN_IGNORE_PATH` (l. 176 et 177), `--no-default-rc` (l. 134). Le reste du comportement de yarn : N | — | b démentie (prédit oui) ; c meilleure que prédite |
+| `yarn` 2+ | oui | N : réglé pour échouer, `checksumBehavior = "throw"` (`yarn/main.py`, l. 342) ; le contrôle est celui de yarn | **en partie** : `enableScripts` à faux (l. 350), greffons du projet retirés sauf une liste (l. 193 et 307 à 327), `--mode skip-build` (l. 492) ; en mode `focus`, les scripts sont retirés des `package.json` (l. 457 à 470 et 488). Mais l'avis GHSA-fx94-7jj8-99cw (A) dit qu'en 0.64.0, `focus` lance des scripts d'espaces de travail imbriqués | — | tenue |
+| `cargo` | oui : `--locked` (`cargo/main.py`, l. 128) | N : le contrôle est celui de `cargo vendor` | **en partie** : la configuration du projet est nettoyée et l'originale cachée à cargo (l. 139 à 142). Témoin H4 : aucune marque (M). Le reste du comportement de cargo : N | — | tenue |
+| `pip` | oui | **en partie** : empreintes exigées si `--require-hashes` est donné ou si une ligne porte `--hash` (`pip/main.py`, l. 484 à 494), et contrôlées alors (l. 381 à 386) ; sinon non exigées, sauf pour les dépendances http(s) (l. 492) | **en partie** : `setup.py` est analysé par `ast` (`project_files.py`, l. 531 à 537), pas exécuté. Mais pour les dépendances qui portent du Rust, pip appelle le backend cargo, donc `cargo vendor` (`rust.py`, l. 160 ; `cargo/main.py`, l. 63 à 73, journal 4) : en partie, comme cargo | — | c démentie (prédit oui) |
+| `x-uv` | oui | **en partie** : contrôle si l'empreinte est là, sinon avertissement (`uv/main.py`, l. 159 à 162) | **oui** : aucun outil lancé | — | b démentie (prédit oui) |
+| `bundler` | oui : `Bundler::LockfileParser` sur le seul `Gemfile.lock` (`scripts/lockfile_parser.rb`, l. 6 et 7) | **en partie** : contrôle si l'empreinte est là, sinon avertissement et saut (`bundler/main.py`, l. 153 à 164) | **oui d'après la lecture** : le `Gemfile` n'est pas évalué, `.bundle/` est caché pour écarter les greffons (`parser.py`, l. 43 à 58), et l'environnement est réduit à `PATH` (l. 68 et 69) | — | b reformulée (même comportement, nouvelle échelle) ; c meilleure que prédite (prédit N) |
+| `x-maven` | oui : `lockfile.json` de maven-lockfile (`maven/main.py`, l. 82) | **en partie** : les artefacts du verrou sont contrôlés (l. 164 à 171) ; les `.pom` sont téléchargés à part (l. 132, 138, 146 à 161), sans contrôle | **oui** : Maven n'est pas lancé | — | tenue |
+| `generic` | sans objet : `artifacts.lock.yaml` est une liste écrite pour l'outil, comme la recette chez Nix | **oui** : contrôle (l. 107 à 109), et `checksum` obligatoire au modèle (l. 162) | **oui** | — | tenue ; a ramenée à « sans objet », comme pour Nix |
+
+**Côte à côte**, la colonne Nix relue à la même échelle de b (sources : verdicts de la colonne Nix et leur erratum) :
+
+| Type | Nix : a / b / c | Hermeto 0.64.0 : a / b / c |
+|---|---|---|
+| `gomod` | oui / N / en partie | oui / N / N |
+| `npm` | `importNpmLock` : oui / contrôle lu, refus sans `integrity` non lu / oui. `fetchNpmDeps` : oui / N / N | oui / en partie / oui, sauf les dépendances git (N) |
+| `pnpm` | oui / N / en partie | oui / en partie / oui |
+| `yarn` 1 | oui / en partie / oui | oui / N / oui d'après les réglages |
+| `yarn` 2+ | en partie / N / N | oui / N / en partie |
+| `cargo` | `importCargoLock` : oui / oui / oui. `fetchCargoVendor` : oui / oui / en partie (`cargo metadata` sur les crates git) | oui / N / en partie |
+| `pip` | rien dans nixpkgs | oui / en partie / en partie (Rust) |
+| `x-uv` | rien dans nixpkgs | oui / en partie / oui |
+| `bundler` | non (conversion) / N / N | oui / en partie / oui |
+| `x-maven` | pas de verrou / non / non par défaut | oui / en partie (`.pom`) / oui |
+| `generic` | sans objet / contrôle lu, refus sans empreinte non lu / oui | sans objet / oui / oui |
+
+**Décompte par critère**, sur les 11 lignes, sans score global : un N n'est ni oui ni non.
+
+| Critère | Nix | Hermeto 0.64.0 |
+|---|---|---|
+| a | oui 5, en partie 1, non 2, sans objet 1, rien dans nixpkgs 2 | oui 10, sans objet 1 |
+| b | oui 1, contrôle lu sans refus lu 2, en partie 1, non 1, N 4, rien 2 | oui 1, en partie 6, N 4 |
+| c | oui 4, en partie 2, non 1, N 2, rien 2 | oui 6 (dont `yarn` 1 d'après les réglages et bundler d'après la lecture), oui sauf les dépendances git 1, en partie 3, N 1 |
+
+**Relecture du conseiller, intégrée avant de présenter** (journal 4) :
+- le score global « 3 types contre 1 » est remplacé par ce décompte ;
+- a de `generic` est « sans objet » des deux côtés ;
+- c de Go passe à N ; c de pip à « en partie » (Rust) ; c de npm est borné aux fichiers du backend ;
+- le contrôle npm de la 06 est sourcé par l'en-tête de sa tâche.
+
+**Ce que montre ce relevé, sans recommander** :
+- **Prise en charge** : Hermeto lit le verrou des 10 types de langage. Nix a un outil pour 8. Parmi eux, 2 ne lisent pas de verrou tel quel (bundler, Maven), et 1 ne le lit qu'en partie (yarn 2+). Nix n'a rien pour pip ni uv.
+- **b** : le plus souvent, Hermeto est « en partie » : une dépendance sans empreinte passe avec un simple avertissement (npm, pnpm, uv, bundler, et pip sans `--hash`). Nix a surtout des N, parce que le contrôle y est celui de l'outil lancé et n'est pas lu.
+- **« Hermeto + contrôles »** : sur la principale, l'en-tête de la tâche de la 06 annonce un contrôle du verrou npm avant Hermeto. Chaque paquet doit être résolu sur le registre avec une `integrity` sha512, et les entrées `link` et les paquets sans `resolved` sont refusés (journal 4, P).
+- **c** : il n'y a aucun appel direct d'outil dans les fichiers des backends npm, pnpm, uv, Maven et generic. pip appelle le backend cargo pour le Rust, npm clone les dépendances git par un module non lu, et bundler ne lance que l'analyseur du verrou. Pour la plupart de ses récupérateurs, Nix lance un outil dans la dérivation qui télécharge :
+  - celui de l'écosystème : go, pnpm, mvn ;
+  - ou un outil écrit pour nixpkgs : `prefetch-yarn-deps`, `yarn-berry-fetcher`, `fetch-cargo-vendor-util`.
+
+  Seuls `importNpmLock`, `importCargoLock` et `fetchurl` sont du Nix pur, et Maven construit le projet par défaut.
+- **d** : Hermeto est la référence que lisent la 05 et la 06. Pour Nix, c'est N.
+- **Licence** : Hermeto est sous GPL-3.0-only ; nixpkgs sous MIT et Nix sous LGPL-2.1+.
+
+Faisable n'est pas adopté. L'entretien et les SBOM produits ne sont mesurés pour aucun des deux.

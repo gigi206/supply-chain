@@ -1,0 +1,148 @@
+2026-11-27T15:33:23Z
+## début : 2026-11-27T15:33:23Z
+## 0. archive : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc (attendue : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc)
+## D1. gomod : variables passées à go, avec leurs fonctions (mêmes lignes filtrées que plus haut)
+  -- gomod/main.py, lignes 555 à 575 (sha256 df603c06347b7c3f)
+     555:                 "Adding dependencies from %s to %s",
+     556:                 tmp_download_cache_dir,
+     557:                 gomod_download_dir,
+     558:             )
+     559:             shutil.copytree(
+     560:                 tmp_download_cache_dir,
+     561:                 str(gomod_download_dir),
+     562:                 dirs_exist_ok=True,
+     563:                 ignore=_list_toolchain_files,
+     564:             )
+     565: 
+     566:     env_vars_template = {
+     567:         "GOCACHE": "${output_dir}/deps/gomod",
+     568:         "GOPATH": "${output_dir}/deps/gomod",
+     569:         "GOMODCACHE": "${output_dir}/deps/gomod/pkg/mod",
+     570:         "GOPROXY": "file://${GOMODCACHE}/cache/download",
+     571:         "GOSUMDB": "off",
+     572:     }
+     573:     env_vars_template.update(config.gomod.environment_variables)
+     574: 
+     575:     if backend_annotation := create_backend_annotation(components, "gomod"):
+  -- gomod/main.py, lignes 739 à 806 (sha256 df603c06347b7c3f)
+     739: def _prepare_run_params(
+     740:     request_flags: Iterable[str],
+     742:     tmp_dir: Path,
+     743:     app_dir: RootedPath,
+     744:     temp_netrc_dir: Path,
+     745: ) -> dict:
+     746:     config = get_config()
+     748: 
+     749:     go_vars: dict[str, str] = {
+     750:         "GOPATH": str(tmp_dir),
+     751:         "GO111MODULE": "on",
+     752:         "GOCACHE": str(tmp_dir),
+     753:         "GOMODCACHE": gomod_cache,
+     754:         "GOSUMDB": "sum.golang.org",
+     755:         "GOTOOLCHAIN": "auto",
+     756:     }
+     757:     if config.gomod.proxy_url:
+     758:         log.info("Using registry proxy %s for registry dependencies", config.gomod.proxy_url)
+     759:         go_vars["GOPROXY"] = config.gomod.proxy_url
+     760: 
+     761:     if config.gomod.proxy_login is not None:
+     762:         # This is supposed to be happening only in systems utilizing artifact registry proxies.
+     763:         if "," in config.gomod.proxy_url:
+     764:             raise InvalidInput(
+     765:                 "proxy_url must contain exactly one URL when login is present. "
+     766:                 f"Contains now: {config.gomod.proxy_url}"
+     767:             )
+     768:         path_to_netrc = inject_netrc(prepare_netrc_contents(), temp_netrc_dir)
+     769:         go_vars["NETRC"] = path_to_netrc
+     770:         if os.environ.get("NETRC", ""):
+     771:             log.warning(
+     772:                 "Proxy login was specified, at the same time a custom .netrc file path was"
+     773:                 " provided via environment. A new .netrc will be generated from proxy"
+     774:                 " parameters and will shadow the environment one. Please disable proxy"
+     775:                 " support if you intend to use the .netrc from environment."
+     776:             )
+     777: 
+     778:     if "cgo-disable" in request_flags:
+     779:         go_vars["CGO_ENABLED"] = "0"
+     780: 
+     781:     env = _go_exec_env(**go_vars)
+     782:     run_params = {"env": env, "cwd": app_dir}
+     783: 
+     784:     return run_params
+     785: 
+     786: 
+     787: def _determine_which_modules_go_in_go_sum(
+     788:     app_dir: RootedPath,
+     789:     go_work: GoWork | None,
+     790: ) -> frozenset[ModuleID]:
+     791:     if go_work:
+     792:         return _parse_go_sum_from_workspaces(go_work)
+     793:     return _parse_go_sum(app_dir.join_within_root("go.sum"))
+     794: 
+     795: 
+     796: def _acquire_modules(
+     798: ) -> Iterable[ParsedModule]:
+     802:     log.info("Downloading the gomod dependencies")
+     803:     json_stream = go(["mod", "download", "-json"], run_params, retry=True)
+     804:     return (ParsedModule.model_validate(obj) for obj in load_json_stream(json_stream))
+     805: 
+     806: 
+## D2. npm : clonage des dépendances git (js_utils.py)
+     129: def clone_repo_pack_archive(
+     130:     clone_url: GitCloneUrl,
+     131:     deps_dir: RootedPath,
+     132: ) -> RootedPath:
+     133:     """Clone a git repository at a specific ref and pack it as a tarball.
+     134: 
+     135:     The tarball path follows the convention:
+     136:         {deps_dir}/{host}/{namespace}/{repo}/{repo}-external-gitcommit-{ref}.tgz
+     137: 
+     138:     :param clone_url: a typed git clone URL including ref
+     139:     :param deps_dir: the directory under which tarballs will be placed
+     140:     :return: the RootedPath to the created tarball
+     141:     :raises UnexpectedFormat: if host, namespace, repo, or ref is missing
+     142:     """
+     143:     if not clone_url.host or not clone_url.namespace or not clone_url.repo or not clone_url.ref:
+     144:         raise UnexpectedFormat(
+     145:             f"Cannot parse git URL: {clone_url}",
+     146:             solution="Ensure the git dependency has a valid URL and commit ref.",
+     147:         )
+     148: 
+     149:     tarball_relpath = Path(
+     150:         clone_url.host,
+     151:         clone_url.namespace,
+     152:         clone_url.repo,
+     153:         f"{clone_url.repo}-external-gitcommit-{clone_url.ref}.tgz",
+     154:     )
+     155:     tarball_path = deps_dir.join_within_root(str(tarball_relpath))
+     156: 
+     157:     tarball_path.path.parent.mkdir(parents=True, exist_ok=True)
+     158:     clone_as_tarball(str(clone_url), clone_url.ref, tarball_path.path)
+     159: 
+     160:     return tarball_path
+## D3. pip : appel du backend cargo (rust.py)
+     14:from hermeto.core.package_managers.cargo import fetch_cargo_source
+     23:def _has_rust_build_deps(raw_build_dependencies: list[str]) -> bool:
+     31:def _depends_on_rust(extracted_dir: Path) -> bool:
+     50:def _shortest_path_parent(files: Iterable[Path]) -> Path:
+     54:def _get_rust_root_dir(source_dir: Path) -> Path | None:
+     71:def filter_packages_with_rust_code(packages: list[PipPackage]) -> list[CargoPackageInput]:
+     119:def _config_path(request: Request) -> Path:
+     123:def _merge_cargo_config_files(project_files: list[ProjectFile]) -> str:
+     138:def find_and_fetch_rust_dependencies(
+     144:    def remove_extracted(packages: list[CargoPackageInput]) -> None:
+     160:        result = fetch_cargo_source(cargo_request, invoked_through_pip=True)
+     cargo/main.py:63:def fetch_cargo_source(request: Request, invoked_through_pip: bool = False) -> RequestOutput:
+     cargo/main.py:73:        vendor_result = _fetch_dependencies(package_dir, request)
+     cargo/main.py:113:def _fetch_dependencies(package_dir: RootedPath, request: Request) -> CargoVendorResult:
+## D4. principale : en-tête de la tâche prefetch-gomod v2 de la 06 (contrôle du verrou npm)
+     #   - paramètre paquets : demande Hermeto (liste JSON), fixée par la pipeline signée, sans valeur par défaut ; types admis gomod
+     #     et npm, chemins relatifs sans « .. » ;
+     #   - contrôle du lockfile npm avant Hermeto, sur le fichier qu'Hermeto lit (npm-shrinkwrap.json, sinon package-lock.json) :
+     #     lockfileVersion 2 ou 3 ; chaque paquet hors racine résolu sur https://registry.npmjs.org/ avec une integrity sha512 ;
+     #     entrées link et paquets sans resolved refusés. Hermeto 0.64.0 accepte sinon toute URL https ou git, et ne fait que
+     #     signaler une integrity absente (lu dans son code, additif de 16:48 UTC).
+     # Pod runc conforme à Pod Security restricted, sans aucun secret. Proxy Go imposé comme en version 1. Image : outils de prefetch
+## fin : 2026-11-27T15:33:23Z
+CODE DE SORTIE 0
+2026-11-27T15:33:23Z

@@ -1,0 +1,355 @@
+2026-11-27T15:26:56Z
+## début : 2026-11-27T15:26:56Z
+## 0. archive : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc (attendue : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc)
+  -- javascript/npm/resolver.py, lignes 112 à 135 (sha256 618b2012a2ec48f0)
+     112:                     fetch_url = NormalizedUrl(
+     113:                         patch_url_to_point_to_proxy(url, config.npm.proxy_url)
+     114:                     )
+     115:                     if npm_proxy_basic_auth is not None:
+     116:                         proxy_auth = npm_proxy_basic_auth
+     117:             else:  # dep_type == "https"
+     118:                 if info["integrity"]:
+     119:                     algorithm, digest = ChecksumInfo.from_sri(info["integrity"])
+     120:                 else:
+     121:                     raise MissingChecksum(
+     122:                         f"{info['name']}",
+     123:                         solution="Checksum is mandatory for https dependencies. "
+     124:                         "Please double-check provided package-lock.json that "
+     125:                         "your dependencies specify integrity. Try to "
+     126:                         "rerun `npm install` on your repository.",
+     127:                     )
+     128:                 download_paths[url] = download_dir.join_within_root(
+     129:                     f"external-{info['name']}",
+     130:                     f"{info['name']}-external-{algorithm}-{digest}.tgz",
+     131:                 )
+     132: 
+     133:                 # Create missing directories
+     134:                 directory = Path(download_paths[url]).parent
+     135:                 directory.mkdir(parents=True, exist_ok=True)
+  -- cargo/main.py, lignes 108 à 150 (sha256 aa4f6cf0ed0d6350)
+     108:             lockfile,
+     109:             solution=f"Cargo.lock not found in {package_dir}, run `cargo generate-lockfile` or use permissive mode",
+     110:         )
+     111: 
+     112: 
+     113: def _fetch_dependencies(package_dir: RootedPath, request: Request) -> CargoVendorResult:
+     114:     """Fetch cargo dependencies and return a config template for hermetic build."""
+     115:     vendor_dir = request.output_dir.join_within_root("deps/cargo")
+     116:     # --locked           Assert that `Cargo.lock` will remain unchanged.
+     117:     # --versioned-dirs   Always include version in subdir name.
+     118:     # --no-delete        Don't delete older crates in the vendor directory.
+     119:     #                    It is necessary to make Cargo keep dependencies that are already
+     120:     #                    present in the vendored directory. This flag has no effect on standalone
+     121:     #                    cargo operations however is crucial when it is invoked from pip.
+     122:     # --respect-source-config tells cargo to respect config in .cargo/config.toml in the repository.
+     123:     #                         Is necessary when working through a proxy or when custom registries
+     124:     #                         must be used.
+     125:     cmd = [
+     126:         "cargo",
+     127:         "vendor",
+     128:         "--locked",
+     129:         "--versioned-dirs",
+     130:         "--no-delete",
+     131:         "--respect-source-config",
+     132:         str(vendor_dir),
+     133:     ]
+     134:     log.info("Fetching cargo dependencies at %s", package_dir)
+     135:     if (proxy_url := get_config().cargo.proxy_url) is not None:
+     136:         log.info("Using registry proxy %s for registry dependencies", proxy_url)
+     137:     # NOTE: ordering is important here, a config must be sanitized first, extended to use
+     138:     # a proxy after that, otherwise proxy data will be scrubbed by the sanitizer.
+     139:     with (
+     140:         _sanitized_cargo_config_file(package_dir),
+     141:         _inject_proxy_configuration_into_config_if_needed(package_dir),
+     142:         _hide_original_cargo_config_from_cargo(package_dir),
+     143:     ):
+     144:         # Prevent Cargo from invoking rustc
+     145:         env = {"CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS": "allow"}
+     146:         # The necessary configuration to use the vendored sources will be printed to STDOUT.
+     147:         # https://doc.rust-lang.org/cargo/commands/cargo-vendor.html#description
+     148:         return _run_cmd_watching_out_for_lock_mismatch(
+     149:             cmd=cmd,
+     150:             params={"cwd": package_dir, "env": env},
+  -- python/pip/main.py, lignes 205 à 245 (sha256 b67a2b4130db37d6)
+     205: 
+     206: 
+     207: def _extract_metadata_from_config_files(
+     208:     package_dir: RootedPath,
+     209: ) -> tuple[str | None, str | None]:
+     210:     """
+     211:     Extract package name and version in the following order.
+     212: 
+     213:     1. pyproject.toml
+     214:     2. setup.py
+     215:     3. setup.cfg
+     216: 
+     217:     Note: version is optional in the SBOM, but name is required
+     218:     """
+     219:     pyproject_toml = PyProjectTOML(package_dir)
+     220:     if pyproject_toml.exists():
+     221:         log.debug("Checking pyproject.toml for metadata")
+     222:         name = pyproject_toml.get_name()
+     223:         version = pyproject_toml.get_version()
+     224: 
+     225:         if name:
+     226:             return name, version
+     227: 
+     228:     setup_py = SetupPY(package_dir)
+     229:     if setup_py.exists():
+     230:         log.debug("Checking setup.py for metadata")
+     231:         name = setup_py.get_name()
+     232:         version = setup_py.get_version()
+     233: 
+     234:         if name:
+     235:             return name, version
+     236: 
+     237:     setup_cfg = SetupCFG(package_dir)
+     238:     if setup_cfg.exists():
+     239:         log.debug("Checking setup.cfg for metadata")
+     240:         name = setup_cfg.get_name()
+     241:         version = setup_cfg.get_version()
+     242: 
+     243:         if name:
+     244:             return name, version
+     245: 
+  -- bundler/parser.py, lignes 40 à 80 (sha256 0bc13f694ed8336c)
+     40: 
+     41: 
+     42: @contextmanager
+     43: def _with_hidden_bundle_directory(package_dir: Path) -> Generator[None, None, None]:
+     44:     """
+     45:     Temporarily rename the .bundle directory to prevent Bundler from loading plugins.
+     46:     """
+     47:     bundle_dir = package_dir / ".bundle"
+     48:     if not bundle_dir.exists():
+     49:         yield
+     50:         return
+     51: 
+     52:     hidden_dir = Path(tempfile.mkdtemp(prefix=".hermeto", dir=package_dir))
+     53: 
+     54:     bundle_dir.rename(hidden_dir)
+     55:     try:
+     56:         yield
+     57:     finally:
+     58:         hidden_dir.rename(bundle_dir)
+     59: 
+     60: 
+     61: def _run_lockfile_parser(package_dir: Path) -> dict[str, Any]:
+     62:     """
+     63:     Run the lockfile parser script and return the parsed output as JSON.
+     64:     """
+     65:     scripts_dir = Path(__file__).parent / "scripts"
+     66:     lockfile_parser = scripts_dir / "lockfile_parser.rb"
+     67: 
+     68:     # Ensure that no Bundler environment variables can affect the parser execution.
+     69:     env = {"PATH": os.environ.get("PATH")}
+     70:     with _with_hidden_bundle_directory(package_dir):
+     71:         try:
+     72:             output = run_cmd(cmd=[str(lockfile_parser)], params={"cwd": package_dir, "env": env})
+     73:         except subprocess.CalledProcessError as e:
+     74:             raise PackageManagerError("Failed to parse Gemfile.lock") from e
+     75: 
+     76:     try:
+     77:         return json.loads(output)
+     78:     except json.JSONDecodeError as e:
+     79:         raise PackageManagerError("Failed to load JSON output from parsed Gemfile.lock") from e
+     80: 
+  -- bundler/scripts/lockfile_parser.rb, lignes 1 à 80 (sha256 72bb7a7799753922)
+     1: #!/usr/bin/env ruby
+     2: 
+     3: require 'bundler'
+     4: require 'json'
+     5: 
+     6: lockfile_content = File.read("Gemfile.lock")
+     7: lockfile_parser = Bundler::LockfileParser.new(lockfile_content)
+     8: 
+     9: parsed_specs = []
+     10: 
+     11: lockfile_parser.specs.each do |spec|
+     12:     case spec.source
+     13:     when Bundler::Source::Rubygems
+     14:       # Requires Bundler 2.5.0+ to resolve field.
+     15:       # e.g. input:  gem_lock_name sha256=hash,...
+     16:       #      output: sha256:hash sha....
+     17:       lock_content = spec.source.checksum_store.to_lock(spec)
+     18:       pattern = /^#{Regexp.escape(spec.lock_name)} (.*)/
+     19: 
+     20:       checksums_raw = lock_content[pattern, 1]
+     21:       if checksums_raw == nil
+     22:         checksum = nil
+     23:       else
+     24:         checksum = checksums_raw
+     25:           .split(",")
+     26:           .map { |c| c.sub("=", ":") }
+     27:           .join(" ")                         
+     28:       end
+     29: 
+     30:       parsed_spec = {
+     31:         name: spec.name,
+     32:         version: spec.version,
+     33:         type: 'rubygems',
+     34:         source: spec.source.remotes.first,
+     35:         platforms: [spec.platform],
+     36:         checksums: checksum.nil? ? {} : { spec.platform => checksum }
+     37:       }
+     38: 
+     39:       existing_spec = parsed_specs.find { |s|
+     40:         s[:name] == parsed_spec[:name] &&
+     41:         s[:version] == parsed_spec[:version] &&
+     42:         s[:type] == 'rubygems' &&
+     43:         s[:source] == parsed_spec[:source]
+     44:       }
+     45: 
+     46:       if existing_spec
+     47:         # extend the platforms array and checksums dictionary
+     48:         existing_spec[:platforms] |= parsed_spec[:platforms]
+     49:         existing_spec[:checksums].merge!(parsed_spec[:checksums])
+     50:       else
+     51:         parsed_specs << parsed_spec
+     52:       end
+     53: 
+     54:     when Bundler::Source::Git
+     55:       parsed_spec = {
+     56:         name: spec.name,
+     57:         version: spec.version,
+     58:         type: 'git',
+     59:         url: spec.source.uri,
+     60:         ref: spec.source.revision
+     61:       }
+     62:       parsed_specs << parsed_spec
+     63: 
+     64:     when Bundler::Source::Path
+     65:       parsed_spec = {
+     66:         name: spec.name,
+     67:         version: spec.version,
+     68:         type: 'path',
+     69:         subpath: spec.source.path
+     70:       }
+     71:       parsed_specs << parsed_spec
+     72:     end
+     73:   end
+     74: 
+     75: puts JSON.pretty_generate({ bundler_version: lockfile_parser.bundler_version, dependencies: parsed_specs })
+     76: 
+     77: # References:
+     78: # https://github.com/ruby/rubygems/blob/master/lib/bundler/lockfile_parser.rb
+  -- javascript/yarn_classic/main.py, lignes 128 à 170 (sha256 b797b26c070eb365)
+     128:     :raises PackageManagerError: if the underlying 'yarn install' command fails.
+     129:     """
+     130:     cmd = [
+     131:         "install",
+     132:         "--disable-pnp",
+     133:         "--ignore-engines",
+     134:         "--no-default-rc",
+     135:         "--non-interactive",
+     136:     ]
+     137:     if frozen_lockfile:
+     138:         cmd.append("--frozen-lockfile")
+     139:     if skip_integrity:
+     140:         cmd.append("--skip-integrity-check")
+     141:     if offline:
+     142:         cmd.append("--offline")
+     143: 
+     144:     run_yarn_cmd(cmd, source_dir, env)
+     145: 
+     146: 
+     147: def _fetch_dependencies(source_dir: RootedPath, output_dir: RootedPath) -> None:
+     148:     """Fetch dependencies for the project.
+     149: 
+     150:     Install the project dependencies via a two-step process to overcome concurrency
+     151:     issues with the offline mirror.
+     152: 
+     153:     :param source_dir: the directory in which the yarn command will be called.
+     154:     :param output_dir: the output directory for the request.
+     155:     :raises PackageManagerError: if either install step fails
+     156:     """
+     157:     # Populate the local cache with the project dependencies
+     158:     env = _get_prefetch_environment_variables()
+     159:     _run_yarn_install(source_dir, env, frozen_lockfile=True)
+     160: 
+     161:     # Populate the offline mirror from the local cache
+     162:     # Since the node_modules directory is already populated, we need to force a
+     163:     # reinstall with the --skip-integrity option, otherwise it will be a no-op and
+     164:     # the offline mirror will not get filled. Use the --offline flag to exclusively
+     165:     # rely on the local cache which was already populated by the first install.
+     166:     env["YARN_YARN_OFFLINE_MIRROR"] = str(output_dir.join_within_root(MIRROR_DIR))
+     167:     env["YARN_YARN_OFFLINE_MIRROR_PRUNING"] = "false"
+     168:     _run_yarn_install(source_dir, env, skip_integrity=True, offline=True)
+     169: 
+     170: 
+  -- javascript/yarn/main.py, lignes 455 à 495 (sha256 6cabdae879a37581)
+     455: 
+     456: 
+     457: def _strip_workspace_scripts(source_dir: RootedPath) -> None:
+     458:     """Remove scripts from the root and all workspace package.json files.
+     459: 
+     460:     ``yarn workspaces focus`` does not support ``--mode skip-build``, and
+     461:     ``enableScripts: false`` does not apply to workspace scripts
+     462:     (https://github.com/yarnpkg/berry/pull/4781). Stripping the scripts field
+     463:     prevents lifecycle scripts from executing during focus.
+     464: 
+     465:     Discovers workspaces from the root package.json ``workspaces`` field so it
+     466:     can also run on the git-deps path before ``resolve_packages``.
+     467:     """
+     468:     _remove_scripts_field(PackageJson.from_dir(source_dir.path))
+     469:     for workspace_dir in _workspace_package_dirs(source_dir):
+     470:         _remove_scripts_field(PackageJson.from_dir(workspace_dir))
+     471: 
+     472: 
+     473: def _fetch_dependencies(source_dir: RootedPath, workspaces: list[str] | None = None) -> None:
+     474:     """Fetch dependencies using 'yarn install' or 'yarn workspaces focus'.
+     475: 
+     476:     When workspaces are specified, only the dependencies of those workspaces (and their
+     477:     transitive workspace dependencies) are installed via 'yarn workspaces focus'.
+     478: 
+     479:     :param source_dir: the directory in which the yarn command will be called.
+     480:     :param workspaces: optional list of workspace names to focus on (Yarn v4 only).
+     481:     :raises PackageManagerError: if the yarn command fails.
+     482:     """
+     483:     try:
+     484:         if workspaces:
+     485:             # Focus cannot use --mode skip-build, and enableScripts:false does not
+     486:             # cover workspace scripts
+     487:             # https://github.com/yarnpkg/berry/blob/7744e6678de126a2ca2398d4123e3f7e009256b8/packages/docusaurus/static/configuration/yarnrc.json#L252
+     488:             _strip_workspace_scripts(source_dir)
+     489: 
+     490:             run_yarn_cmd(["workspaces", "focus", *workspaces], source_dir)
+     491:         else:
+     492:             run_yarn_cmd(["install", "--mode", "skip-build"], source_dir)
+     493:     except PackageManagerError as e:
+     494:         # TODO: this follows a precedent set in resolver. Either a more robust way for
+     495:         # dealing with this must be found or a comment provided that such methods do not exist.
+  -- maven/main.py, lignes 160 à 189 (sha256 4dd98e0857a2ea38)
+     160: 
+     161:     return poms
+     162: 
+     163: 
+     164: def _verify_checksums(artifacts: Iterable[MavenArtifact], download_paths: dict[str, Path]) -> None:
+     165:     """Verify checksums of all Maven artifacts."""
+     166:     for artifact in artifacts:
+     167:         download_path = download_paths[artifact.url]
+     168:         must_match_any_checksum(
+     169:             download_path,
+     170:             [ChecksumInfo(artifact.checksum_algorithm, artifact.checksum)],
+     171:         )
+     172: 
+     173: 
+     174: def _write_checksums_files(
+     175:     artifacts: Iterable[MavenArtifact], download_paths: dict[str, Path]
+     176: ) -> None:
+     177:     """Write a checksum file for each Maven artifact."""
+     178:     for artifact in artifacts:
+     179:         download_path = download_paths[artifact.url]
+     180:         file = download_path.with_suffix(f"{download_path.suffix}.{artifact.checksum_algorithm}")
+     181:         file.write_text(artifact.checksum)
+     182: 
+     183: 
+     184: def _write_remote_repositories_files(deps_dir: Path, artifacts: Iterable[MavenArtifact]) -> None:
+     185:     """Write a _remote.repositories file for each Maven artifact."""
+     186:     for artifact in artifacts:
+     187:         artifact_dir_abs_path = deps_dir / artifact.artifact_relative_dir
+     188:         remote_repos_file = artifact_dir_abs_path.joinpath("_remote.repositories")
+     189:         remote_repos_file.write_text(f"{artifact.filename}>{MIRROR_ID}=\n")
+## fin : 2026-11-27T15:26:56Z
+CODE DE SORTIE 0
+2026-11-27T15:26:56Z
