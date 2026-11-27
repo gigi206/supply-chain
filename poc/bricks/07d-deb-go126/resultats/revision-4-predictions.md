@@ -104,3 +104,21 @@ les lignes de `scalar.go` au fichier qui le précède. La « relecture dans l'ar
 Relu cette fois sur « comes under the following license » et « The fiat-crypto Authors » : absents de `nat.go`. **Une seule notice
 fiat-crypto liée : `edwards25519/scalar.go`.** Les deux notices réellement nouvelles de R0b se réduisent donc au domaine public de
 `aes_generic.go`.
+
+## R1 : prédiction (note de 2026-11-27T12:55:44Z), NON LANCÉE
+
+Générateur [`copyright-go-amont.sh`](../copyright-go-amont.sh), écrit sur avis du conseiller : textes pris par les entrées revues de la
+table de la 13a (`entete()` et `bloc()` de `paquets.py`), sha256 comparés à la table ; notice de domaine public de `aes_generic.go`
+gardée dans le générateur (bloc de « rijndael-alg-fst.c » à « EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. », 23 lignes,
+sha256 `ee16f079…`, mesuré à 12:53:54Z, avant cette prédiction) ; pas d'entrée sans revue ajoutée à la table (elle ferait retomber
+Go en `NOASSERTION`). Ordre : fiat-crypto, SunPro, domaine public, puis « Texte de la licence Go : » (LICENSE puis PATENTS, sans titre
+entre les deux) et « Texte de la licence X11 : » (en-tête entier de `memmove_amd64.s`), dernier, comme l'attend le constat de
+`paquets.py`. Introduction : faits mesurés par le script sur le binaire du deb 1.0.0-3 (fichiers liés porteurs de chaque notice).
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| R1a | `verifier` avant écriture ([journal](copyright-go-amont-verifier.log)) : 30 cas, **1 écart**, le dernier (le fichier du dépôt est encore celui de la 1.0.0-3). Notice 8 : aucun fichier lié ; notices 3 et 9, fiat-crypto, domaine public : un seul fichier lié chacune ; six sha256 égaux à la table et au décodage ; constats « Go » et « X11 » à 0 écart ; expression DEP-5 du deb inchangée. Aucune ligne refusée par le codage DEP-5 (tabulation, blanc de fin) | Moyenne : LICENSE et PATENTS non relus caractère par caractère pour les blancs de fin |
+| R1b | `ecrire` ([journal](copyright-go-amont-ecrire.log)) : 30 cas, 0 écart, fichier écrit ; puis `verifier` ([journal](copyright-go-amont.log)) : 30 cas, 0 écart, même sha256 du copyright généré | Haute si R1a tient |
+| R1c | Changelog : entrée 1.0.0-4 en tête, datée par `LC_ALL=C date -u -R` dans la commande qui l'écrit. Si la relecture change le texte, la date est gardée (le build n'est pas fait) et seul le copyright est régénéré | — |
+| R1d | Correctif régénéré (`diff -ruN` d'une copie de `git archive HEAD poc/packaging` contre `packaging/`) ; contrôle P2 de `deb-go.sh` rejoué seul : `patch --dry-run`, 0 `.orig` ni `.rej`, `diff -r` égal. Comparé à l'ancien correctif : hunks du changelog et du copyright changés, les autres identiques aux dates d'en-tête près. `deb-go.sh` n'est pas lancé (`PKGGO` épinglé à `b11c99a9` : il échouerait ; le digest relève de R2) | Moyenne |
+| R1e | Lintian : non mesuré avant R2 | — |
