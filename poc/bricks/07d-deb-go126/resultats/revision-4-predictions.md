@@ -436,3 +436,13 @@ reproduits (`3726ff0b`, `588617b8`, `ed471138`) ; C4 : `packaging-deb@f0ed7a71` 
 (packaging `d4b7f14c`), confrontation à 158, assemblage ; **fichiers et sha256 égaux à ceux des entrées de l'essai 1.0.0-4**. **Tenue.**
 
 Suite : `signer_pipeline` (signature, accord nommé), puis `bundle_pipeline` (écriture dans Zot sous `:07d-4`, accord nommé).
+
+## R5c et R5d : accord et prédictions (note de 2026-11-27T15:09:35Z)
+
+Accord du propriétaire « J'autorise les deux », verbatim, sur la question « Autorises-tu la signature de la pipeline 1.0.0-4 et la
+poussée de son bundle sous 07d-4 ? » (options « J'autorise les deux » et « Signature seule »).
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| R5c | `signer_pipeline` ([journal](construction-go-4-signer_pipeline.log)) : 0 KO ; construire-deb `fc29f221` dans la liste revue ; Q0 rendu = factice au bundle près (2 lignes) ; signée une fois ; Q1 vérifiée, Q2 contenu = rendu, Q3 copie altérée refusée ; Q4 deux poussées au Zot jetable, même digest (bundle prédit, autre que `517161f1`) ; signature versionnée `deb/sample-app-deb-4.signee.yaml` | Haute |
+| R5d | `bundle_pipeline` ([journal](construction-go-4-bundle_pipeline.log)) : V0 `:07d-4` absent, `:07d` = `517161f1` ; V1 ; V2 deux poussées sous `:07d-4` = bundle prédit ; V3 `:07d` inchangé | Haute |
