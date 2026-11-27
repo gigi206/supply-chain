@@ -2368,3 +2368,61 @@ La question « qui applique ce diff ? » est caduque. `liste-revue.sh poser` ne 
 La tête de la principale est passée à `bf28e281` (11:08:25 UTC, 07d), sans toucher la liste. Les deux écarts de ce journal sont ceux, attendus, d'une garde lancée avant tout commit (LR10).
 
 **Ce que ce retrait ne touche pas.** Dans Zot, les écritures définitives restent : bundles `sans-hermeto`, fermeture `essai@51a822e6`, ses `.sig` et `.att`, et l'horodatage. Dans `builds`, les objets laissés restent : le run, ses TaskRuns, ses pods, ses PVC et la ConfigMap `fermer-49f060449a`. Leur nettoyage demande un accord à part.
+
+## Décisions du propriétaire du 27/11, relayées par un fork de cette session (11:42:30)
+
+Ces décisions ont été prises dans le fork « btw: que veux-tu faire ici ? », après 10:26 UTC. Le fork les a consignées dans la mémoire partagée, puis relayées à cette session par deux messages : le second corrige le point sur Hermeto. Les citations sont les mots du propriétaire, tels que le fork les a relayés.
+
+- **Exigence.** « go ce n'est carrément pas suffisant, il faut deb, rpm, etc ; enfin à minima tout ce que fait hermeto, en prise en charge et savoir générer les bons sbom ».
+- **Critère.** « ça vaut le coup si on sait reprendre un projet ou des briques open source, si c'est pour au final réécrire hermeto... ». Conséquences :
+  - `fermer.py` n'est plus étendu (ni rpm, ni maven, ni le reste) ;
+  - le comparateur, le corpus et les cas hostiles restent le banc pour tout candidat.
+- **Objections à Hermeto** : « redhat a la licence, il ne gère pas deb et dans le sbom on ne peut pas ajouter de version à généric et donc les outils ne savent pas remonter les cve... et le mainteneurs ont refusés une ancienne pr où on inscrit nous meme la version ».
+  - Le refus de la PR est le dire du propriétaire, non vérifié.
+  - « Les outils ne savent pas remonter les CVE » n'est pas mesuré.
+- **Hermeto n'est pas écarté.** « l'abandon de Hermeto : non pas forcement si on ne sait pas mieux faire ou trop lourd à maintenir ». Hermeto reste la référence et le repli. Une autre solution ne le remplace que si elle fait mieux sur ses manques, pour un coût d'entretien acceptable. « Hermeto + contrôles » est une option à chiffrer comme les autres.
+
+## Ce dont le scanner a besoin pour remonter une CVE : relevé à sec (11:42:30)
+
+**Question.** Ce relevé prépare l'étape proposée par le fork, acceptée par le propriétaire (« Oui, relevé à sec ») : définir « le bon SBOM » par ce que le scanner en service sait juger. Il se fait en lecture seule, sur les fichiers de la principale (`git show`) et sur Zot (manifestes seulement). Aucun blob n'est tiré, rien n'est écrit.
+
+**Chemin du service** (`07a-sbom-grype/politique/scanner.sh`, mode `analyser`) :
+- **Base.** La base est le tag daté le plus récent de `vulndb/grype` dans Zot. Il est résolu en digest et l'archive est vérifiée par son empreinte, puis importée hors ligne (`GRYPE_DB_AUTO_UPDATE=false`).
+- **SBOM.** Syft produit deux SBOM :
+  - l'un sur l'image (`syft scan oci-dir:`), ou sur le contenu extrait du `data.tar` pour un deb ;
+  - l'autre sur l'arbre des sources au commit (`syft scan dir:source`).
+
+  `scan-outil fusion` les fusionne, puis `grype sbom:sbom.json` juge le résultat, avec les VEX retenus.
+- **Le SBOM de la fermeture n'est lu nulle part** : ni notre `bom.json`, ni celui de Hermeto. « Le bon SBOM » de la fermeture ne vaut donc, aujourd'hui, pour aucun scan en service.
+
+**La fusion filtre** (`07a-sbom-grype/outil/main.go`, `cleDe` l. 32 et `fusion` l. 82) :
+- elle ne garde qu'un composant au PURL versionné (`pkg:<type>/<nom>@<version>`) ;
+- elle ne recopie que le type, le nom, la version, le PURL, les propriétés et les licences.
+
+**Conséquence, lue dans le code et non mesurée** : dans le service, un composant `pkg:generic` sans version n'arrive pas jusqu'à Grype, et aucun CPE de Syft n'y arrive non plus. La 07a l'avait déjà mesuré pour le PURL sans version (additif du 12/11), pas pour les CPE.
+
+**Déjà mesuré par la 07a** (README de la 07a, additifs des 12/11 et 20/11, Syft 1.38.0 et Grype 0.104.1 sur l'hôte) :
+- Sur un `.deb` ou un `.rpm` isolé, Syft n'écrit pas `distro=` dans le PURL.
+- Sans `--distro`, Grype ne trouve rien sur les rpm Rocky ; avec `--distro rocky:9.7`, il trouve (`openssl-libs` 49, `glibc` 19, `zlib` 1).
+- Les dépendances deb de distribution n'ont pas été mesurées.
+
+**Témoin positif.** Le scan du deb sur l'hôte par la 07d (`poc/bricks/07d-deb-go126/resultats/scan-hote-predictions.md`, sur la principale seulement, 26/11) a trouvé 5 entrées, toutes sur `github.com/go-chi/chi/v5@v5.2.3`. Le VEX du deb `734e2abd` les nomme : `GHSA-3fxj-6jh8-hvhx`, `GHSA-j6qf-3m9c-vwj3`, `GHSA-mqqf-5wvp-8fh8`, `GO-2026-5775` et `GO-2026-5777`.
+
+**Outils et base, sur le poste.**
+- **Aucune installation.** Syft 1.38.0 et Grype 0.104.1, les versions de l'image `outils-scan`, sont dans le `mise.toml` des deux branches et déjà installés. Go 1.24.7 (mise) peut construire `scan-outil` depuis les sources de la principale, qui n'utilisent que la bibliothèque standard (`go.mod` sans dépendance). Le binaire du 04/11 dans le cache est antérieur à la fusion actuelle.
+- **Base du jour** : `vulndb/grype:2026-11-27`, manifeste `9026f342…`, créée à 06:22:11 UTC, schéma v6.1.10. La couche fait 209 854 479 octets (environ 210 Mo). Importée, elle occupe environ 3,4 Go, selon les journaux de la 07a (`IMPORT|3397 Mo`). Il reste 40 Go libres sous `~/.cache`.
+
+**Mesure proposée**, sur l'hôte et sous `unshare -rn`, sur le modèle de `scan-hote.sh` de la 07d. Elle ne fait aucun Job, aucune écriture dans Zot et rien sur la principale. Chaque cas est un SBOM CycloneDX écrit à la main, à un seul composant, sans toucher `fermer.py`. Il est jugé deux fois : tel quel, puis passé par `scan-outil fusion`, qui est le chemin du service.
+- **Témoin** : `pkg:golang/github.com/go-chi/chi/v5@v5.2.3`.
+- **Un artefact générique**, choisi dans la base (`grype db search`) et non de mémoire, dans quatre formes :
+  - sans version, comme chez Hermeto ;
+  - avec une version sur `pkg:generic` ;
+  - avec un CPE ;
+  - avec un PURL typé, si son écosystème en a un.
+
+  Une variante de réglage s'y ajoute : `--add-cpes-if-none`.
+- **Un paquet deb de distribution**, choisi dans la base : `pkg:deb` avec et sans `distro=`.
+
+Les prédictions sont commitées avant le passage, et la base est effacée à la fin.
+
+**Ce que la mesure ne décide pas.** Elle ne choisit aucun candidat. Ensuite viendrait un tableau sur papier : candidats, face aux 11 types de Hermeto plus le deb, à la licence et à l'entretien. Le propriétaire le tranche avant tout banc.
