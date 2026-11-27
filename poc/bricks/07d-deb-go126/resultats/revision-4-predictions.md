@@ -419,3 +419,13 @@ La liste revue de la porte ne change pas : elle porte les tâches, et `construir
 | Id | Prédiction (`prealables`, [journal](construction-go-4-prealables.log) ; hôte, Zot jetable 127.0.0.1:5080) | Confiance |
 |---|---|---|
 | R5a | 0 KO. C1-C2 : témoins de la 06 reproduits comme le 26/11 ; C3 : construire-deb 07d contre 06, 2 lignes ; C4 : `packaging-deb@f0ed7a71` → `d4b7f14c` parmi les lignes changées ; **C5 : pipeline signée de la 1.0.0-3 vérifiée, et le rendu 1.0.0-4 ne diffère que par `packaging-deb@b11c99a9` → `d4b7f14c`** | Haute |
+
+## R5a : résultat ; R5b : prédiction (note de 2026-11-27T15:08:23Z)
+
+**R5a** : `prealables` lancé à 15:08:10Z, HEAD `5759791f` ; [journal](construction-go-4-prealables.log) : 0 KO. Témoins de la 06
+reproduits (`3726ff0b`, `588617b8`, `ed471138`) ; C4 : `packaging-deb@f0ed7a71` → `d4b7f14c` ; **C5 : pipeline signée de la
+1.0.0-3 vérifiée, rendu 1.0.0-4 différent d'elle par la seule ligne du packaging (`b11c99a9` → `d4b7f14c`)**. **Tenue.**
+
+| Id | Prédiction (`preparer`, [journal](construction-go-4-preparer.log) ; hôte, lecture anonyme de Zot) | Confiance |
+|---|---|---|
+| R5b | 0 KO : R1 (preparer-deb inchangée) ; R2 (packaging `d4b7f14c`, fermeture `e47f8719`, sources `50dc73f7` tirés par digest ; 163 fichiers, 158 .deb) ; R3 confrontation à 158 ; R4 assemblage ; **R5 : fichiers et sha256 égaux à ceux des entrées de l'essai 1.0.0-4** ; modes de `debian/` conformes | Haute |
