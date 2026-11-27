@@ -86,3 +86,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 08:34:04 (27/11) | 08:35:36Z | étape 7 : gabarit des déclencheurs (accord « J'autorise »), consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 08:36:50 (27/11) | 09:02:18Z | étape 7 : reconstruction du deb par le rattrapage (accord « J'autorise »), relevé Grafana en deux passages, durée de construire examinée, ADR 0007, consignation (début : message « J'autorise » du journal de session ; attente non comptée) |
 | 09:12:13 (27/11) | 09:20:46Z | étape 7 : VEX chi du deb à sec (modèles 07c et 07a, conseiller), mesure du binaire (28 cas), brouillon, verdict (7 cas), script des fiches OSV, consignation (début : message « continue » du journal de session) |
+| 09:20:46 (27/11) | 09:22:33Z | étape 7 : tri à sec des lecteurs de l'ancien deb (git grep, appelants, chemin du rejeu), note du README (début = fin de la tranche précédente) |

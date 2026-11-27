@@ -857,3 +857,19 @@ l'ancien deb n'est pas repris. Prédictions datées : [`vex-go-predictions.md`](
 
 **Rien n'est signé.** Suite : fiches OSV (accord), validation du brouillon et de l'auteur par le propriétaire, préalables de
 `piece8-signer.sh`, signature sur accord nommé, scan après le VEX. Puis lecteurs de l'ancien deb.
+
+### Lecteurs de l'ancien deb (`60f25f5c`, fichier `f66bbeb2`), tri à sec (note de 2026-11-27T09:22:33Z)
+
+Relevé par `git grep` hors `resultats/`, `*.md`, `*.json` et `*.patch`, appelants relevés de même ; aucun script modifié.
+La 07d elle-même n'est pas comptée : ses mentions de `60f25f5c` sont des témoins de l'ancien état (avant/après).
+
+| Classe | Scripts | Ce qu'ils lisent | Effet |
+|---|---|---|---|
+| **Chemin du rejeu de zéro** (`08-trust-plane/rejeu.sh`, l. 122 et 235-266) | `rejeu-entrees.sh` (garder, replacer), `s4d.sh` (prealables, reseau, taches, pipeline), `s4d3.sh` (deployer, chemins, porte), `s6a.sh` (periodique, fraicheur, grafana, porte), `s6b.sh` (pousser_vsa, lire_vsa) | deb `f66bbeb2` de S3 (06), digest `60f25f5c`, cible du CronJob de scan, VSA du deb | un rejeu de zéro reconstruirait l'ancienne chaîne (pipeline `ed471138`, deb `60f25f5c`) et y remettrait scan, fraîcheur et VSA : réserve connue, à traiter avec le rejeu de la 10 (étape 9) |
+| **Contrôle en service** | `20-kpi/releve-zot.sh` (l. 107 et 110) | VSA et VEX de `60f25f5c`, qui restent publiés | encore vrai ; ne voit pas `734e2abd` : à compléter après la VSA et le VEX du deb neuf |
+| **Relevé d'état périmé** | `07a-sbom-grype/g7-etat.sh` (l. 32, « sujet du CronJob scan-sample-app-deb ») | `60f25f5c` comme cible du scan | faux depuis la bascule du 26/11 (cible `734e2abd`) ; aucun appelant ni timer ; à corriger avant son prochain usage |
+| **Prévu ailleurs** | `13a-licences/paquets.sh` (l. 45), `08-trust-plane/politique/porte/taches.yml` (l. 110, commentaire) | `f66bbeb2` ; entrée de liste revue du deb en service | étape 8 (13a) ; clôture de la 07d (déjà noté dans le fichier) |
+| **Historique, résultats archivés** | `s4d2.sh` (exclu du rejeu, l. 233), `s5.sh` (modèle cité par `m5.sh` et `m1b-r1r8.sh`, pas appelé), `lecture-u13.sh` ; `o4.sh`, `o5-signes.sh`, `o5-zot.sh`, `o6-porte-banc.sh` (09, dont la 07d a des copies à ses valeurs) ; `07c/bascule-scans.sh` (bascule passée) ; `08/essais/chains-v0300/lecteurs.py` (essai) | valeurs du moment de leur mesure | aucun : ne pas les relancer sans réécrire leurs constantes |
+
+**Conséquence** : seule la première classe touche la suite (rejeu de zéro, étape 9) ; `releve-zot.sh` sera complété après la
+signature du VEX neuf ; `g7-etat.sh` reste faux tant qu'il n'est pas corrigé. Aucun lecteur vivant ne casse aujourd'hui.
