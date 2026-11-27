@@ -2608,3 +2608,27 @@ Deux précisions de forme s'y ajoutent :
 | **T1a** | La fusion, plus `--add-cpes-if-none`, redonne les 5 du témoin |
 | **D4** | `libcurl4@7.88.1-10` avec `distro=debian-12`, sans `upstream=` : aucun, tel quel comme par la fusion |
 | **D5** | Le même, avec `upstream=curl` : les 57 de D2 (`curl`), en correspondance indirecte (`exact-indirect-match`), tel quel comme par la fusion |
+
+## Ce dont le scanner a besoin : verdicts du passage 3 et constat révisé (13:06:18)
+
+**Préparation 2** ([scanner-cve-preparer-2](resultats/scanner-cve-preparer-2.log), à partir de 13:02:03 UTC) : 9 cas, 0 écart. Ce sont les mêmes binaires, le même `scan-outil` et la même base (`9026f342…`, couche `b1f98648…`), importée en 191 s (3 483 Mo).
+
+**Passage 3** ([scanner-cve-passage-3](resultats/scanner-cve-passage-3.log), de 13:05:27 à 13:05:43 UTC) : **6 cas, 1 écart.** La base est effacée ensuite ([scanner-cve-effacer-2](resultats/scanner-cve-effacer-2.log)).
+
+| Cas | Verdict | Mesure |
+|---|---|---|
+| **S1** | **Tenue** | Les comptes sont les mêmes : 145 tel quel, 62 par la fusion, tous `GO-…`, journalisés. Sur les 83 identifiants perdus, **61 sont des alias** des correspondances gardées. **22 restent sans alias gardé**, tous trouvés par CPE seulement : CVE-2025-4674, CVE-2025-61731, CVE-2025-61732, CVE-2026-27140, … (liste au journal) |
+| **S1a** | **Non tenue** | La fusion, plus `--add-cpes-if-none`, donne **62** et non 145. L'option ne régénère pas le CPE `golang:go` de la `stdlib` |
+| **T1a** | **Tenue** | La fusion, plus `--add-cpes-if-none`, redonne les 5 du témoin |
+| **D4** | **Tenue** | `libcurl4`, avec `distro=` mais sans `upstream=` : aucun, tel quel comme par la fusion |
+| **D5** | **Tenue** | Avec `upstream=curl` : les 57 de `curl`, en correspondance indirecte, tel quel comme par la fusion |
+
+**Constat révisé**, qui remplace les phrases corrigées par l'erratum :
+- **La fusion de la 07a perd 22 vulnérabilités sur la `stdlib` de go1.24.4.** Ce sont les CVE que seul le CPE trouve, sans alias parmi les `GO-…` gardés. Les 61 autres identifiants perdus sont des doublons. Ces 22 ne sont pas triées entre vraies et fausses : la NVD peut attribuer à `golang:go` ce que `govulndb` range ailleurs ou n'a pas encore.
+- **`--add-cpes-if-none` ne corrige pas la fusion.** Il génère un CPE pour un generic versionné (`zlib`, `lodash`), mais pas le `golang:go` de la `stdlib`. La correction serait que la fusion garde les CPE. Elle n'est pas faite : c'est un constat sur la 07a.
+- **Pour un deb, il faut la distribution, et le nom du paquet source quand il diffère du binaire.** Les deux passent la fusion, dans le PURL (`distro=`, `upstream=`). Sans `upstream=`, `libcurl4` n'a aucune correspondance, alors qu'il porte les 57 failles de `curl`. Ce que Syft écrit sur les paquets deb d'une image (base dpkg) n'est pas mesuré ici ; sur un `.deb` isolé, il n'écrivait ni distribution ni espace de noms (07a, 12/11).
+- **Le reste du constat du passage 2 tient** :
+  - la forme generic CycloneDX de Hermeto (type `file`) n'est pas lue ;
+  - `pkg:generic` sans version n'est jamais jugé ;
+  - un PURL typé suffit (npm, golang) ;
+  - un CPE fourni est perdu par la fusion (G3L).
