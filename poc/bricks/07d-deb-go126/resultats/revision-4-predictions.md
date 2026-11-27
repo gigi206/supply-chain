@@ -261,3 +261,14 @@ Lintian sur les deux sources : code 0, deux étiquettes `I:` inchangées, aucune
 | R2d | `essai` (accord nommé) puis `analyse` : A1 à A7 sans écart ; paquet source 1.0.0-4 (SOURCE_DATE_EPOCH 1795784193) ; deb neuf, autre que `7d39e428` ; **binaire `ce1a6502…`, inchangé** (sinon R0 est à refaire) ; copyright installé `d8a1747f` ; 158 Installed-Build-Depends. Durée du build : de l'ordre de celle du 26/11 | Moyenne |
 | R2e | `lintian` : L0 (deb de l'analyse, `.dsc` `37cb3aac`) ; L1 et L2 : codes 0, mêmes étiquettes qu'en 1.0.0-3 | Haute si R2d tient |
 | R2f | `scan` non rejoué si le binaire est inchangé (même binaire, même base : même résultat) ; R8 le couvre | — |
+
+## R2b et R2c : résultats (écrits à 2026-11-27T14:30:04Z)
+
+- **R2b** : `prealables` lancé à 14:29:31Z, HEAD `36b42648` (celui de la prédiction) ; [journal](deb-go-4-prealables.log) : 0 KO.
+  P1 `f0ed7a71` deux fois ; P2 copyright `d8a1747f`, verrou 158, packaging **`d4b7f14c` deux fois** ; P3 et P4 conformes ;
+  P5 script `b4dd3712…`. Entrées d'essai : 177 367 040 octets (même taille qu'en 1.0.0-3), sha256 `e65df18d…` (`077b88a8…` en 1.0.0-3).
+  **Tenue.**
+- **R2c** : `admission` lancé à 14:29:39Z ; [journal](deb-go-4-admission.log) : D1 tenue, pod rendu `649463ca…`, inchangé. **Tenue.**
+
+Suite : `essai`, sur accord nommé (pod Kata privilégié dans `builds`, environ 22 min le 26/11 : créé à 20:34:32, fin du build à
+20:56:53) ; puis `analyse` et `lintian` sur l'hôte.

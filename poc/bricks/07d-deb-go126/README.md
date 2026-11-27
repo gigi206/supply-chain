@@ -1075,3 +1075,13 @@ la notice 3 est mesurée pour tous ses noms. Passage `-2` : 36 cas, 0 écart, co
 
 Décision du propriétaire « Je valide », verbatim, sur la question « Valides-tu le copyright d8a1747f… de la 1.0.0-4 ? ». **R1 fait** ;
 suite R2 ([carte](resultats/revision-4-predictions.md)).
+
+## Additif (note de 2026-11-27T14:30:04Z) : 1.0.0-4, R2 préparé (partie hôte)
+
+- La carte disait « build sur l'hôte » : c'est faux, le deb se construit dans le pod Kata d'essai, sur accord nommé. Correction par
+  additif ([carte](resultats/revision-4-predictions.md)).
+- Sur l'hôte : paquet source refait et lintian sur la source. Le premier passage a raté par ma faute (modes de `debian/` non
+  appliqués). Le passage `-2` tient : le témoin redonne le `.dsc` du pod de la 1.0.0-3, le `.dsc` prédit pour la 1.0.0-4 est
+  `37cb3aac`, et lintian rend le code 0, sans étiquette sur le copyright.
+- [`deb-go-4.sh`](deb-go-4.sh), copie de `deb-go.sh` avec un dossier de travail neuf : `prealables` (packaging `d4b7f14c` deux fois)
+  et `admission` tenus. `publier` est bloqué jusqu'à ce que le tag soit tranché (avant R3).
