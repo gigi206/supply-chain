@@ -58,3 +58,30 @@ Rien n'est écrit dans `cache-openbao`.
 | R4 | L'audit garde le PAE en clair, égal à celui de l'énoncé. La ligne fait environ 300 Ko, sous 983 040 |
 | R5 | Loki voit la signature de `token-nix-b20-resigne`, lue par l'auditeur à travers Grafana avec `| json` |
 | R6 | Aucun jeton dans le journal |
+
+## Additif du 27/11/2026 : alerte sur les lignes perdues (choix « Alerte sur les pertes »)
+
+**Choix du propriétaire, mot pour mot :** « Alerte sur les pertes (Recommandé) ». L'option annonçait une règle et son test promtool à sec, puis un déploiement dans la 19 sur accord.
+
+**Constats, relevés en lecture seule avant d'écrire :**
+- **Prometheus ne collecte pas Loki :** `prometheus.yml` de la 19 n'a pas de job `loki`, et Loki exige un certificat client. Le compte exact de Loki (`loki_discarded_samples_total`) n'est donc pas dans Prometheus.
+- **Métrique disponible :** celle d'Alloy de sc-stockage, `loki_write_dropped_entries_total{job="alloy"}`. Ses séries existent pour 5 raisons : `batch_too_large`, `ingester_error`, `queue_is_full`, `rate_limited` et `stream_limited`. Toutes valent 0, sauf `ingester_error`, à 70 (la perte de 15:58:48Z). Alloy tourne depuis le 2026-11-26T18:45:51Z.
+- **Règles en service :** `/etc/prometheus/regles/alertes.yml` est identique à celui du dépôt (sha256 `a2d66710…`, avant cet ajout).
+
+**Ce qui est écrit :** l'alerte `LignesPerdues` dans `config/regles/alertes.yml` de la 19 :
+- expression `sum by (reason) (increase(loki_write_dropped_entries_total{job="alloy"}[10m])) > 0` ;
+- sans `for`, avec les étiquettes `alerte: loki` et `severite: critique` ;
+- deux groupes de tests dans `alertes-tests.yml` : un saut de 70, une entrée `batch_too_large` et une raison restée à 0, puis un compteur figé suivi d'une remise à zéro.
+
+**Ce qu'elle ne couvre pas :**
+- elle surestime la perte, puisqu'un lot entier est compté sur un refus 400 ;
+- elle ne voit pas les Alloy de sc-confiance et de sc-build, qui ne sont pas collectés ;
+- elle ne voit pas un Alloy arrêté, ce que couvre `CollecteEnPanne`.
+
+| N° | Prédiction | Mesure |
+|---|---|---|
+| P1 | `promtool check rules` trouve 18 règles (17 + 1), et `promtool test rules` réussit, anciens tests compris | `19-observabilite/resultats/b20-regles.log` (`JALON=b20 mise run observabilite -- regles reference`, promtool 3.13.5 de la VM, copie temporaire effacée) |
+| P2 | Sur le Prometheus réel, en lecture, la nouvelle expression ne rend aucune série, puisque la dernière perte date de 15:58:48Z. Les autres expressions rendent ce qu'elles rendent aujourd'hui | `b20-reference.log` |
+| P3 | Rien n'est déployé : `/etc/prometheus/regles/alertes.yml` garde le sha256 `a2d66710…` | relevé après l'étape |
+
+Le déploiement (étape `deployer` : installation et redémarrage de Prometheus) attend un accord nommé.

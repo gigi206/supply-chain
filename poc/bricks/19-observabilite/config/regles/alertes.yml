@@ -161,6 +161,17 @@ groups:
           alerte: loki
           severite: critique
 
+      # Lignes perdues par Alloy de sc-stockage (écart Loki de B20, 27/11/2026) : entrées abandonnées par loki.write depuis
+      # 10 min, quelle qu'en soit la raison (refus de Loki, lot trop grand, file pleine, limites). Seule source dans Prometheus,
+      # qui ne collecte pas Loki : le compte d'Alloy surestime la perte (lot entier compté sur un 400, alors que Loki garde ses
+      # lignes valides : 70 contre 2 le 27/11), mais il sonne. Pas de for: une perte est ponctuelle ; l'alerte dure ~10 min.
+      # Ne voit pas les pertes des Alloy de sc-confiance et sc-build (non collectés), ni Alloy arrêté (CollecteEnPanne).
+      - alert: LignesPerdues
+        expr: sum by (reason) (increase(loki_write_dropped_entries_total{job="alloy"}[10m])) > 0
+        labels:
+          alerte: loki
+          severite: critique
+
       # Collecte en panne depuis 5 min (proxy de l'API, jeton invalidé par un rejeu complet de la 08, service arrêté).
       # OpenBao est exclu : son indisponibilité relève de A1.
       - alert: CollecteEnPanne
