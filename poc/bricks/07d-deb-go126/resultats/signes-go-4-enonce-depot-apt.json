@@ -1,0 +1,66 @@
+{
+  "_type": "https://in-toto.io/Statement/v0.1",
+  "predicate": {
+    "chainsProvenance": {
+      "chainsPublicKeySha256": "b446c5ffe7b65d3fc39ff2e0f560c8726a4a90bc5221161ec931dfe8597edd19",
+      "envelopes": 6,
+      "timestampTokens": "non vérifiés par cette étape",
+      "transparencyLog": "non (PoC hors ligne)",
+      "verifiedAt": "2026-11-27T16:31:56Z",
+      "verifiedWith": "cosign verify-attestation --type slsaprovenance1, clé publique de Chains (brique 08)"
+    },
+    "covers": [
+      {
+        "path": "dists/poc/InRelease",
+        "sha256": "9820f64270114c269065585c5f6c5ef1773befc80543388a419b103599b72d15"
+      },
+      {
+        "path": "dists/poc/Release",
+        "sha256": "b772f56c1c9546abc2e447a7d3310af5fcaf5b3de177191edbfccbd28f948cc2"
+      },
+      {
+        "path": "dists/poc/Release.gpg",
+        "sha256": "03fd84623a226be966a7bc117a235b219ee3b7a6e0e12a9d2d83078148b02fc1"
+      },
+      {
+        "path": "dists/poc/main/binary-amd64/Packages",
+        "sha256": "27f7d63b94188d3d8c4ad1134d28b6a58da6ee610664adc7edb00bc6136c86b7"
+      },
+      {
+        "path": "dists/poc/main/binary-amd64/Packages.gz",
+        "sha256": "8f6e765df3cf5d8354b3ad9203ac0c85644a416ce91feca4aab468ce0370a46b"
+      },
+      {
+        "path": "pool/main/s/sample-app/sample-app_1.0.0-4_amd64.deb",
+        "sha256": "b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf"
+      }
+    ],
+    "link": "repository",
+    "openpgp": {
+      "fingerprint": "29BA1C48A39C099B7070DCD8C0658591BCF03A86",
+      "publicKeySha256": "20bcaf436ddf28d4a6c0f69384832bb558f5ce6ddc5948da8a801bcd05b749e7"
+    },
+    "signed": {
+      "repository": "signes/depot-apt",
+      "root": "dists/poc/InRelease"
+    },
+    "tools": "apt-utils 3.0.3;gnupg 2.4.7-21+deb13u1;gpg 2.4.7-21+deb13u1+b5;gpgv 2.4.7-21+deb13u1+b5;gzip 1.13-1+deb13u1",
+    "unsigned": {
+      "file": {
+        "name": "sample-app_1.0.0-4_amd64.deb",
+        "sha256": "b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf"
+      },
+      "manifest": "sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6",
+      "repository": "builds/sample-app-deb"
+    }
+  },
+  "predicateType": "https://supply-chain.example/lien-openpgp/v1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "98797f916d38ccbc04130034d5a198d5f40b5ec56e8906fcef3ae260f1e2642a"
+      },
+      "name": "192.168.161.13:5000/signes/depot-apt"
+    }
+  ]
+}

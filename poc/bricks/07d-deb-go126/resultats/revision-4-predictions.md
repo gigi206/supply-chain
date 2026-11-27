@@ -617,3 +617,33 @@ pas l'attestation de lien (réserve de la 09, inchangée) ; `essai_attest` n'est
   sha256 relu égal à `DEB4_SHA` (`b87f58bd`) : étapes `*_amont4` non rejouées. **Tenue.**
 
 Suite : R7c `signer` (clé du PoC), puis le banc R7d et `construire` R7e (sans accord), puis R7f `publier` et R7g `attester` : à l'accord.
+
+## R7c à R7h : résultats (écrits à 2026-11-27T16:32:40Z)
+
+Accord du propriétaire « J'autorise les trois », verbatim (message à 16:30:45Z), sur la question « Autorises-tu de signer, publier
+dans signes/** et attester (clé lien) le deb 1.0.0-4 ? » (options « J'autorise les trois » et « Signer seulement »).
+
+- **R7c** : `signer` de 16:31:01Z à 16:31:03Z, HEAD `96f4256f` ; [journal](openpgp-go-4-signer.log) : **63 OK, 0 KO**, 400 lignes,
+  comme la 1.0.0-3. Clé `C0658591BCF03A86`, condensat 10 ; L1 strophe unique portant `b87f58bd` ; ligne `outils :` égale à celle
+  d'`openpgp-go-signer.log`. Produits : InRelease `9820f642…`, Release `b772f56c…`, Release.gpg `03fd8462…`. Dossiers jetables de la
+  vérification effacés (chemins littéraux) ; `07d/openpgp-go-4/signer` gardé. **Tenue.**
+- **R7d** : banc à 16:31:16Z ; [journal](signes-go-4-banc.log) : **24 OK, 0 KO**. Dossier du banc effacé. **Tenue.**
+- **R7e** : `construire` à 16:31:22Z ; [journal](signes-go-4-construire.log) : 0 KO, mais **14 OK au lieu des 13 prédits : écart de
+  décompte**. La ligne de plus est K5 (secret lien absent du journal et du dossier). Ce contrôle ne tourne que si le fichier du secret
+  existe ; en 1.0.0-3, `construire` (2026-11-26T23:00:17Z) a précédé `acces_lien` (23:04:13Z), qui l'a créé. Les autres lignes OK sont
+  égales à celles de la 1.0.0-3, une fois les valeurs neutralisées (`diff`). Ma prédiction avait recopié le décompte sans le relire.
+  Layout `depot-apt` `sha256:98797f916d38ccbc04130034d5a198d5f40b5ec56e8906fcef3ae260f1e2642a`, 6 membres, seconde construction
+  égale. **Tenue, avec cet écart de décompte expliqué.**
+- **R7f** : `publier` à 16:31:46Z ; [journal](signes-go-4-publier.log) : **15 OK, 0 KO**. `signes/sample-app-deb@sha256:17cc214b…` et
+  `signes/depot-apt@sha256:98797f91…` poussés par `poc-lien`, relus en anonyme, sans tag. **Tenue.**
+- **R7g** : `attester` ; [journal](signes-go-4-attester.log) : **26 OK, 0 KO**. Avant 2026-11-29T22:54:16Z ; SPKI `b253b5ca…` ;
+  provenance de Chains de `17cc214b` : **6 enveloppes**, SLSA v1 ; deux prédicats ACCEPTÉ avant signature ; deux `cosign attest`
+  code 0 ; referrers 0 puis 1 par objet ; redirection fermée ; K5 et K6 tenus ;
+  [prédicat deb](signes-go-4-predicat-deb.json), [prédicat dépôt apt](signes-go-4-predicat-depot-apt.json). **Tenue.**
+- **R7h** : `verifier` ; [journal](signes-go-4-verifier.log) : **20 OK, 0 KO**. Une enveloppe par objet, sans tag ; contrôle
+  indépendant ACCEPTÉ (deb 17 contrôles, dépôt apt 23) ; 2 témoins de clé jetable refusés ;
+  [énoncé deb](signes-go-4-enonce-deb.json), [énoncé dépôt apt](signes-go-4-enonce-depot-apt.json). Dossier de travail
+  `07d/signes-go-4` effacé. **Tenue.**
+
+**R7 : fait.** Le deb 1.0.0-4 est signé (dépôt apt OpenPGP) et publié dans `signes/**`, avec une attestation de lien par objet. Le
+deb 1.0.0-3 et son attestation y restent. Suite : R8 (CronJob de scan, fraîcheur et entrées sur `17cc214b`).

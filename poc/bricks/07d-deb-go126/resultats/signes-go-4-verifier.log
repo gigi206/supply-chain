@@ -1,0 +1,28 @@
+étape verifier commencée : 2026-11-27T16:32:06Z ; 96f4256f ; signes-go-4.sh 18a6c0005eabc82e… ; lien-go-4.py 19fb64a79b0f8719… ; o5-signes.py 329c60eaeab808a4… ; o5-lien.py 3230ff72eeaf043f…
+OK   valeurs archivées relues (o5-signes.py attendus)
+OK   digests de construire (journal archivé = dossier) : depot-apt 98797f916d38… ; deb = manifeste non signé 17cc214b1e0f…
+OK   clé publique archivée : SPKI sha256 b253b5cad8a16b052b63cd3d248009118d9a30a9eb408c92f7c5415ac0b0bda4
+     anonyme : aucun secret lu, aucune redirection ouverte
+OK   tiré en anonyme : builds/sample-app-deb@sha256:17cc214b1e0f…
+OK   builds/sample-app-deb : layout contrôlé (o5-zot-controle.py), un seul fichier de sha256 archivé
+### deb : signes/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   une attestation de lien parmi les referrers (1 1 application/vnd.dev.sigstore.bundle.v0.3+json(https://supply-chain.example/lien-openpgp/v1))
+OK   aucun tag
+OK   cosign verify-attestation (clé lien archivée) : 1 enveloppe(s)
+OK   tiré en anonyme : signes/sample-app-deb@sha256:17cc214b1e0f…
+OK   deb : contrôle indépendant ACCEPTÉ (17 contrôles OK)
+     énoncé archivé : resultats/signes-go-4-enonce-deb.json
+OK   témoin : clé jetable refusée (Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1)
+### depot-apt : signes/depot-apt@sha256:98797f916d38ccbc04130034d5a198d5f40b5ec56e8906fcef3ae260f1e2642a
+OK   une attestation de lien parmi les referrers (1 1 application/vnd.dev.sigstore.bundle.v0.3+json(https://supply-chain.example/lien-openpgp/v1))
+OK   aucun tag
+OK   cosign verify-attestation (clé lien archivée) : 1 enveloppe(s)
+OK   tiré en anonyme : signes/depot-apt@sha256:98797f916d38…
+OK   depot-apt : contrôle indépendant ACCEPTÉ (23 contrôles OK)
+     énoncé archivé : resultats/signes-go-4-enonce-depot-apt.json
+OK   témoin : clé jetable refusée (Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1)
+à effacer après archivage (chemin littéral) : /home/gigi/.cache/supply-chain-poc/07d/signes-go-4/verifier
+étape verifier finie : 2026-11-27T16:32:06Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K5 : valeur du secret lien absente du journal et du dossier de l'étape
+OK   K6 : ni mot de passe, ni hash, ni chaîne d'authentification de poc-lien dans le journal et le dossier de l'étape

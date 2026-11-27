@@ -1119,3 +1119,11 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
   de la 1.0.0-3 n'est réécrit.
 - Prédictions R7a à R7i commitées ([carte](resultats/revision-4-predictions.md)). Signature (R7c), écritures dans `signes/**` (R7f)
   et attestations de lien (R7g) : sur accord nommé.
+
+## Additif (note de 2026-11-27T16:32:40Z) : 1.0.0-4, R7 fait
+
+- Sur l'accord « J'autorise les trois » : dépôt apt 1.0.0-4 signé par la clé OpenPGP du PoC ; `signes/sample-app-deb@17cc214b` et
+  `signes/depot-apt@98797f91` publiés ; une attestation de lien par objet (clé lien), vérifiée en anonyme.
+- Toutes les étapes à 0 KO. Un écart de décompte à `construire` (14 OK au lieu de 13) : le contrôle K5 tourne désormais, le secret lien
+  existant ; cause mesurée ([carte](resultats/revision-4-predictions.md)).
+- Suite : R8 (scan), R9 (VEX), R10 (relevés), puis l'étape 9.
