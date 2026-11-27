@@ -1062,3 +1062,11 @@ l'archive ? ». [Carte de la cascade R0 à R10 et prédictions](resultats/revisi
   [`correctif-go-amont.sh`](correctif-go-amont.sh) (269 lignes, contrôle P2 rejoué : 4 cas, 0 écart).
 - Le diff mesure la cause de la 1.0.0-4 : l'ancien texte « Go » portait « Google Inc. » et un texte de brevets autre que `go/PATENTS`.
 - **Rien dans Zot** : le texte entier attend la relecture du propriétaire.
+
+## Additif (note de 2026-11-27T13:03:07Z) : R1 corrigé (passage `-2`)
+
+L'introduction du `Comment:` disait que tous les blancs de début de ligne des notices étaient retirés. C'est faux pour l'en-tête de
+`memmove_amd64.s`, qui garde son retrait (relevé par le conseiller). Elle donne maintenant une règle par forme, mesurée par deux cas, et
+la notice 3 est mesurée pour tous ses noms. Passage `-2` : 36 cas, 0 écart, copyright `d8a1747f…`, correctif régénéré
+([résultat](resultats/revision-4-predictions.md)). **Réserve** : `deb-go.sh` (`PKGGO`) et `paquets.sh` de la 13a (`CR3`, étape
+`deb_amont`) restent sur la 1.0.0-3, jusqu'à R2. Texte à relire par le propriétaire ; rien dans Zot.

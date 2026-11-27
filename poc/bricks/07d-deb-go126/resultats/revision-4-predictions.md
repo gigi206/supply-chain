@@ -182,3 +182,18 @@ Si la relecture change le texte, le générateur est modifié et relancé ; la d
 | R1a-2 | `verifier` ([journal](copyright-go-amont-verifier-2.log)) : 36 cas, 1 écart, le dernier (fichier encore celui de R1b) ; deux cas de retrait (3 lignes en retrait, 0 dans les blocs) ; queue égale à `bf5ad049` ; constats à 0 écart | Haute |
 | R1b-2 | `ecrire` ([journal](copyright-go-amont-ecrire-2.log)) puis `verifier` ([journal](copyright-go-amont-2.log)) : 36 cas, 0 écart ; sha256 autre que `ff071ff1…` (seule l'introduction change) | Haute |
 | R1d-2 | correctif régénéré ([journal](correctif-go-amont-2.log)) : 4 cas, 0 écart ; changements limités au hunk de l'introduction | Haute |
+
+## R1 : résultat du passage `-2` (écrit à 2026-11-27T13:03:07Z)
+
+- **R1a-2** : lancé à 13:02:01Z, HEAD `a71718b4` (celui de la prédiction) ; [journal](copyright-go-amont-verifier-2.log) : 36 cas,
+  1 écart, le dernier ; 3 lignes en retrait gardées dans l'en-tête de memmove, aucune dans les blocs ; queue égale à celle de
+  `bf5ad049` ; « Vita Nuova » : `memmove_amd64.s` seul ; « Russ Cox », « Bruce Ellis », « Forsyth » : aucun fichier lié ; constats à
+  0 écart. **Tenue.**
+- **R1b-2** : [`ecrire`](copyright-go-amont-ecrire-2.log) puis [`verifier`](copyright-go-amont-2.log) : 36 cas, 0 écart chacun ;
+  copyright **sha256 `d8a1747ffc5499ca91c50744f331c679a0c42aa9db7c7b969e7e7fec2282310f`** (12 032 octets, 227 lignes, `Comment:` de 163
+  lignes). **Tenue.**
+- **R1d-2** : lancé à 13:02:46Z, HEAD `7756d9b1` ; [journal](correctif-go-amont-2.log) : 4 cas, 0 écart ; 274 lignes, sha256
+  `4ea4326229b88903…` ; 25 lignes changées, toutes dans le hunk de l'introduction (et les numéros des hunks suivants). **Tenue.**
+
+**Texte soumis à la relecture du propriétaire : le copyright de sha256 `d8a1747f…`.** R3 vérifiera que l'artefact poussé dans Zot porte
+ce fichier, à l'octet près. Les points à relire sont ceux de la note de R1, plus la règle de retrait réécrite.

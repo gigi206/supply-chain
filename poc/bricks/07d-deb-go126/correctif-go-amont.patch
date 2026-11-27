@@ -1,5 +1,5 @@
 diff -ruN a/debian/changelog b/debian/changelog
---- a/debian/changelog	2026-11-27 13:57:13.000000000 +0100
+--- a/debian/changelog	2026-11-27 14:02:46.000000000 +0100
 +++ b/debian/changelog	2026-11-27 13:56:33.198081828 +0100
 @@ -1,3 +1,22 @@
 +sample-app (1.0.0-4) trixie; urgency=medium
@@ -25,7 +25,7 @@ diff -ruN a/debian/changelog b/debian/changelog
  
    * Static-Built-Using : paquet source et version de la bibliothèque standard
 diff -ruN a/debian/control b/debian/control
---- a/debian/control	2026-11-27 13:57:13.000000000 +0100
+--- a/debian/control	2026-11-27 14:02:46.000000000 +0100
 +++ b/debian/control	2026-11-26 21:20:12.126697275 +0100
 @@ -2,7 +2,7 @@
  Section: web
@@ -45,9 +45,9 @@ diff -ruN a/debian/control b/debian/control
   Binaire Go qui sert une interface web construite avec npm et embarquée à la
   compilation.
 diff -ruN a/debian/copyright b/debian/copyright
---- a/debian/copyright	2026-11-27 13:57:13.000000000 +0100
-+++ b/debian/copyright	2026-11-27 13:56:16.264696038 +0100
-@@ -2,35 +2,87 @@
+--- a/debian/copyright	2026-11-27 14:02:46.000000000 +0100
++++ b/debian/copyright	2026-11-27 14:02:31.304398806 +0100
+@@ -2,35 +2,92 @@
  Upstream-Name: sample-app
  Source: https://github.com/gigi206/supply-chain
  Comment: Le binaire /usr/bin/sample-app contient, liée statiquement, la bibliothèque
@@ -79,18 +79,23 @@ diff -ruN a/debian/copyright b/debian/copyright
 + standard de Go amont go1.26.11, sans paquet Debian (brique 07d) : archive
 + officielle de go.dev go1.26.11.linux-amd64.tar.gz, sha256
 + 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec.
-+ Les textes ci-dessous sont recopiés de cette archive, à l'octet près, par
-+ poc/bricks/07d-deb-go126/copyright-go-amont.sh ; pour les notices prises dans
-+ un fichier source, le préfixe de commentaire « // » et les blancs de début et
-+ de fin de ligne sont retirés. « Texte de la licence Go » : go/LICENSE
-+ (BSD-3-Clause), puis go/PATENTS. « Texte de la licence X11 » : en-tête de
++ Les textes ci-dessous sont recopiés de cette archive par
++ poc/bricks/07d-deb-go126/copyright-go-amont.sh : go/LICENSE et go/PATENTS à
++ l'octet près ; pour l'en-tête de runtime/memmove_amd64.s, seul le préfixe
++ « // » suivi d'une espace est retiré, le retrait des lignes est gardé ; pour
++ les trois autres notices, prises au milieu d'un fichier, le préfixe « // » et
++ les blancs de début et de fin de ligne sont retirés.
++ « Texte de la licence Go » : go/LICENSE (BSD-3-Clause), puis go/PATENTS.
++ « Texte de la licence X11 » : en-tête de
 + runtime/memmove_amd64.s (Inferno, MIT). Les autres notices sont celles des
 + fichiers de go/src liés au binaire relevées par notices-liees.log et
 + notices-liees-large.log (brique 07d) : fiat-crypto, SunPro, et le domaine
 + public du code de référence de Rijndael (sans identifiant SPDX).
 + Par rapport à la révision 1.0.0-3 : la notice 2 (The Go Authors) est portée
-+ par go/LICENSE ; la notice 3 (Lucent, Vita Nuova) est réduite à l'en-tête de
-+ runtime/memmove_amd64.s, seul fichier lié qui porte « Lucent Technologies » ;
++ par go/LICENSE ; la notice 3 (Lucent, Vita Nuova, Russ Cox, Ellis, Forsyth)
++ est réduite à l'en-tête de runtime/memmove_amd64.s, seul fichier lié qui porte
++ « Lucent Technologies » ou « Vita Nuova » ; aucun fichier lié ne porte
++ « Russ Cox », « Bruce Ellis » ni « Forsyth » ;
 + la notice 8 (Moshier) est retirée, aucun fichier lié ne la porte ; la notice 9
 + (Sun Microsystems) est remplacée par le bloc entier de math/log.go.
 + .
@@ -161,7 +166,7 @@ diff -ruN a/debian/copyright b/debian/copyright
   .
   Redistribution and use in source and binary forms, with or without
   modification, are permitted provided that the following conditions are
-@@ -42,7 +94,7 @@
+@@ -42,7 +99,7 @@
   copyright notice, this list of conditions and the following disclaimer
   in the documentation and/or other materials provided with the
   distribution.
@@ -170,7 +175,7 @@ diff -ruN a/debian/copyright b/debian/copyright
   contributors may be used to endorse or promote products derived from
   this software without specific prior written permission.
   .
-@@ -58,23 +110,38 @@
+@@ -58,23 +115,38 @@
   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   .
@@ -223,7 +228,7 @@ diff -ruN a/debian/copyright b/debian/copyright
   of this software and associated documentation files (the "Software"), to deal
   in the Software without restriction, including without limitation the rights
 diff -ruN a/debian/rules b/debian/rules
---- a/debian/rules	2026-11-27 13:57:13.000000000 +0100
+--- a/debian/rules	2026-11-27 14:02:46.000000000 +0100
 +++ b/debian/rules	2026-11-26 21:20:12.127137420 +0100
 @@ -1,6 +1,8 @@
  #!/usr/bin/make -f
@@ -254,7 +259,7 @@ diff -ruN a/debian/sample-app.lintian-overrides b/debian/sample-app.lintian-over
 +# Static-Built-Using ; le compilateur se retrouve par la provenance de l'image de builder et par le binaire (go version -m).
 +sample-app: statically-linked-binary [usr/bin/sample-app]
 diff -ruN a/verrou-deb.txt b/verrou-deb.txt
---- a/verrou-deb.txt	2026-11-27 13:57:13.000000000 +0100
+--- a/verrou-deb.txt	2026-11-27 14:02:46.000000000 +0100
 +++ b/verrou-deb.txt	2026-11-26 21:20:12.128296478 +0100
 @@ -40,10 +40,6 @@
  gcc-x86-64-linux-gnu 4:14.2.0-1 amd64 04c28c2760b0094b3d7758154ac095303dd00599b63ebad4086a325b607308b7 1436 pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_14.2.0-1_amd64.deb

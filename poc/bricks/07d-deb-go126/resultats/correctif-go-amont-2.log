@@ -1,0 +1,38 @@
+# correctif-go-amont.patch régénéré, 2026-11-27T13:02:46Z, 7756d9b1
+OK   packaging/ sans modification hors commit : 0
+code de diff : 1
+fichiers du nouveau correctif : b/debian/changelog b/debian/control b/debian/copyright b/debian/rules b/debian/sample-app.lintian-overrides b/verrou-deb.txt
+fichiers de l'ancien correctif : b/debian/changelog b/debian/control b/debian/copyright b/debian/rules b/debian/sample-app.lintian-overrides b/verrou-deb.txt
+code de patch : 0
+OK   restes du correctif (.orig, .rej) : 0
+OK   copie de HEAD corrigée égale à packaging/ (diff -r) : égal
+## différences entre l'ancien et le nouveau correctif, lignes d'en-tête (--- et +++) exclues
+  < @@ -2,35 +2,87 @@
+  > @@ -2,35 +2,92 @@
+  < + Les textes ci-dessous sont recopiés de cette archive, à l'octet près, par
+  < + poc/bricks/07d-deb-go126/copyright-go-amont.sh ; pour les notices prises dans
+  < + un fichier source, le préfixe de commentaire « // » et les blancs de début et
+  < + de fin de ligne sont retirés. « Texte de la licence Go » : go/LICENSE
+  < + (BSD-3-Clause), puis go/PATENTS. « Texte de la licence X11 » : en-tête de
+  > + Les textes ci-dessous sont recopiés de cette archive par
+  > + poc/bricks/07d-deb-go126/copyright-go-amont.sh : go/LICENSE et go/PATENTS à
+  > + l'octet près ; pour l'en-tête de runtime/memmove_amd64.s, seul le préfixe
+  > + « // » suivi d'une espace est retiré, le retrait des lignes est gardé ; pour
+  > + les trois autres notices, prises au milieu d'un fichier, le préfixe « // » et
+  > + les blancs de début et de fin de ligne sont retirés.
+  > + « Texte de la licence Go » : go/LICENSE (BSD-3-Clause), puis go/PATENTS.
+  > + « Texte de la licence X11 » : en-tête de
+  < + par go/LICENSE ; la notice 3 (Lucent, Vita Nuova) est réduite à l'en-tête de
+  < + runtime/memmove_amd64.s, seul fichier lié qui porte « Lucent Technologies » ;
+  > + par go/LICENSE ; la notice 3 (Lucent, Vita Nuova, Russ Cox, Ellis, Forsyth)
+  > + est réduite à l'en-tête de runtime/memmove_amd64.s, seul fichier lié qui porte
+  > + « Lucent Technologies » ou « Vita Nuova » ; aucun fichier lié ne porte
+  > + « Russ Cox », « Bruce Ellis » ni « Forsyth » ;
+  < @@ -42,7 +94,7 @@
+  > @@ -42,7 +99,7 @@
+  < @@ -58,23 +110,38 @@
+  > @@ -58,23 +115,38 @@
+lignes changées : 25
+OK   correctif du dépôt égal au nouveau (cmp) : égal
+correctif : 274 lignes, sha256 4ea4326229b88903
+## bilan : 4 cas, 0 écart(s)
