@@ -183,3 +183,9 @@ Go amont. Rien n'est appliqué tant que la 07d n'a pas sa carte et son estimatio
 
 *Note du 26/11/2026 (2026-11-26T16:10:10Z), brique 07d* : axe 2 pour Go amont : décision du propriétaire « Je valide », verbatim, sur la question « Valides-tu le copyright du correctif (axe 2) ? » ; `Comment:` de `debian/copyright` réécrit pour
 go1.26.11 (archive de go.dev), quatre notices gardées (présentes dans les sources de go1.26.11) ; non appliqué.
+
+
+*Note du 27/11/2026 (2026-11-27T10:26:01Z), brique 07d, étape 8* : étapes `deb_amont`, `modules_amont` et `stdlib_amont` préparées à sec, NON LANCÉES ;
+mode `amont` de `paquets.py` (archive officielle de Go, table revue liée à l'archive) ; table
+[`traductions-go-amont.json`](traductions-go-amont.json) sans revue ; prédictions A1 à A4 dans
+[`resultats/paquets-predictions.md`](resultats/paquets-predictions.md).

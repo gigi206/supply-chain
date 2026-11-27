@@ -1,0 +1,39 @@
+{
+ "archive": {
+  "version": "go1.26.11",
+  "sha256": "9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec",
+  "source": "https://go.dev/dl/go1.26.11.linux-amd64.tar.gz (sha256 : go-domaine.sh de la 07c ; .asc vérifié par la 07d)"
+ },
+ "entrees": [
+  {
+   "chemin": "go/LICENSE",
+   "forme": "fichier",
+   "texte_sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+   "expression": "BSD-3-Clause",
+   "candidat": "BSD-3-Clause",
+   "lien_binaire": null,
+   "raison": "licence de l'archive entière (bibliothèque standard comprise) ; équivalence au texte SPDX mesurée par paquets.sh stdlib_amont (mots normalisés)",
+   "revue": null
+  },
+  {
+   "chemin": "go/PATENTS",
+   "forme": "fichier",
+   "texte_sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+   "expression": null,
+   "candidat": null,
+   "lien_binaire": null,
+   "raison": "octroi de brevets de Google, fichier à part de LICENSE dans l'archive ; hors de l'expression, comme les brevets du texte « Go » de Debian le 12/11",
+   "revue": null
+  },
+  {
+   "chemin": "go/src/runtime/memmove_amd64.s",
+   "forme": "en-tête",
+   "texte_sha256": "5df7642a09cac101c8c1b2645b9b3f7d3b654064fceb2b71fcf7f0b3951cb25d",
+   "expression": "MIT",
+   "candidat": "MIT",
+   "lien_binaire": "runtime/memmove_amd64.s",
+   "raison": "notice d'Inferno (paragraphe 3 « X11 » de la 13a, gardé par lies : ce fichier est lié par du code linux/amd64) ; seul motif X11 lié relevé par x11-fichiers.log",
+   "revue": null
+  }
+ ]
+}

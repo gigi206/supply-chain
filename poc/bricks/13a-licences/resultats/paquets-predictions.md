@@ -573,3 +573,49 @@ d'instrument de l'assistant (`$?` lu après une substitution `$(date …)`). Les
 
 *Note du 14/11/2026, 22:53:08 UTC* : `paquets.sh deb modules` à c279dd2, de 22:52:47 à 22:52:50 UTC, code 0 relevé juste après la commande, sur le deb f66bbeb2 (option 1 de la 06 : seule la date du copyright dans le deb change) : B2 et B3 tenues de
 nouveau, journaux identiques hors des en-têtes, de l'empreinte et de la taille du deb.
+
+
+## Go amont (brique 07d, étape 8) : étapes `deb_amont`, `modules_amont`, `stdlib_amont` (préparées à sec, note de 2026-11-27T10:25:48Z), NON LANCÉES
+
+Préfixe `A`, libre dans ce fichier. Travail de dépôt, sur l'hôte seul et sans réseau : la carte de la 07d n'y attache aucun accord. Aucun
+prédicat `licences/v1` n'est publié dans Zot (`releve-zot.sh`). Les journaux et prédicats du deb `f66bbeb2` (VEX et VSA toujours publiés)
+ne sont **pas réécrits** : les étapes neuves ont leurs fichiers (`paquets-<étape>.log`, `paquets-<étape>.licences.json`).
+
+**Changements**
+- [`paquets.py`](../paquets.py) (sha256 `ca7e72607767b62a…`) : mode `amont` (deb, archive officielle de Go, table revue). La version de Go du binaire doit
+  être la première ligne de `go/VERSION`. La table est liée à la version et au sha256 de l'archive. Une entrée n'est appliquée que si son
+  texte a le sha256 de la table et si elle porte une revue ; sinon le composant de Go est `NOASSERTION`. Lien au binaire par chaîne, avec
+  les témoins `runtime/asm_amd64.s` présent et `runtime/asm_arm.s` absent (méthode de `x11-fichiers.py`). Second composant :
+  `pkg:generic/go@1.26.11?checksum=sha256:9849f4e0…`. Constat, qui n'est pas un refus : les blocs « Texte de la licence Go » et « Texte de
+  la licence X11 » du `Comment:` du deb sont comparés, en mots normalisés, aux textes de l'archive.
+- [`traductions-go-amont.json`](../traductions-go-amont.json) (sha256 `7aa8a77cea0b0ed3…`) : trois entrées, **aucune revue** (`revue: null`) :
+  - `go/LICENSE` → `BSD-3-Clause` ;
+  - `go/PATENTS` hors de l'expression ;
+  - en-tête de `go/src/runtime/memmove_amd64.s` → `MIT`, seulement s'il est lié.
+  Le MIT vient de `lies`, qui donnait `BSD-3-Clause AND MIT`, et de `x11-fichiers.log`. Avec la `LICENSE` seule, l'expression
+  reculerait.
+- [`paquets.sh`](../paquets.sh) :
+  - `deb_amont` et `modules_amont` sont les étapes `deb` et `modules` inchangées, lancées dans un sous-shell sur le deb 1.0.0-3. Pour
+    `deb_amont`, le copyright de référence est celui du correctif de la 07d.
+  - `stdlib_amont` : sha256 du deb et de l'archive épinglés ; archive recoupée avec `builder-sbuild.signee.yaml` et avec le `Comment:` ;
+    témoin : le deb donné à la place de l'archive.
+  - `etape_deb` prend trois paramètres (`ETIQ`, `REF_CR`, `PRED`) dont les défauts sont les anciennes valeurs.
+  - `rm -rf` est remplacé par `effacer_t` (`find -delete`).
+- Banc : [`paquets-amont-essai-local.sh`](paquets-amont-essai-local.sh), hors réseau. Il utilise des archives synthétiques bâties avec les vrais
+  textes de l'archive et des tables marquées « banc », ce qui n'est pas une revue.
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| A1 | Banc : 17 cas, 0 écart. Cas OK : nominal (`BSD-3-Clause AND MIT`). Cas qui donnent `NOASSERTION` : sans revue (3 entrées non appliquées), `LICENSE` modifiée, notice modifiée. Lien absent : `BSD-3-Clause` seul. Cas refusés, au motif attendu : `VERSION` go1.26.10, lien symbolique, membre absent, membre hors de `go/`, doublon, deb à la place de l'archive, ancien deb go1.24.4, table d'une autre archive, entrée illisible. licences.py : nominal et lien absent à 0 erreur ; sans revue refusé (NOASSERTION 1) | Moyenne : premier passage d'un code neuf |
+| A2 | `deb_amont` : code 0 ; deb `7d39e428…` épinglé ; copyright identique à celui du correctif (`a0e4673e…`, lu le 27/11) ; `pkg:deb/debian/sample-app@1.0.0-3?arch=amd64 : Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)` ; 0 erreur ; quatre témoins refusés | Haute : mêmes paragraphes `Files` qu'en 1.0.0-2 ; seul l'en-tête `Comment:` change |
+| A3 | `modules_amont` (M5 sans contrôle croisé, mesuré) : code 0 ; `control : Built-Using absent` et **aucune** ligne `Static-Built-Using` ; `go : go1.26.11` ; une dépendance, chi v5.2.3, OK ; ÉCART de la bibliothèque standard par le chemin sans champ (« … hors du copyright ; Built-Using absent ») ; témoin refusé (paragraphe de chi retiré une fois) | Haute : chemin sans champ tenu par B1 et B6 ; le paragraphe de chi est suivi d'une ligne vide |
+| A4 | `stdlib_amont`, premier passage : contrôles préalables OK, témoin refusé, `paquets.py amont` code 0. Les 3 entrées sont « non revue », d'où `NOASSERTION`, licences.py code 1 et un bilan KO (code 1, ligne « fait » absente de `chrono.tsv`). Mesures archivées pour la revue : sha256 de `LICENSE` `911f8f57…`, de `PATENTS` `96f408bf…` et de l'en-tête `5df7642a…` égaux à la table ; écarts en mots avec BSD-3-Clause et MIT de SPDX ; `memmove_amd64.s` présent dans le binaire. **Constat attendu** : au moins un écart entre le bloc Go du `Comment:` et `LICENSE` + `PATENTS` (« Google Inc. » contre « Google LLC » lus le 27/11) | Haute pour le KO, voulu tant que rien n'est revu ; moyenne pour le détail des écarts |
+
+**Ce que ces étapes ne mesurent pas**
+- La table est une **liste fermée** : les notices déjà relevées par la 13a. Une notice sous une autre licence, apparue dans les sources liées
+  depuis 1.24, n'est pas cherchée (aucun lecteur d'en-têtes n'est écrit : hors de la carte).
+- Les notices 8 et 9 (Moshier, Sun) ne sont pas dans la table : Debian les rangeait sous `License: Go`, ce qui donne la même expression.
+- La révision Debian et le contenu du `Comment:` restent non contrôlés par `modules` (B7).
+
+**Ordre** : banc (A1) ; s'il ne montre aucun écart, `deb_amont modules_amont` (A2, A3), puis `stdlib_amont` (A4). Le passage qui doit
+sortir conforme (`BSD-3-Clause AND MIT`, 0 erreur) suivra la revue des trois entrées par le propriétaire, en `-2`.

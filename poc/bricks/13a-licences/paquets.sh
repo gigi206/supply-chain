@@ -30,12 +30,19 @@
 #         est probant contre (empaquetage, cmd, testdata, ou paquet absent du binaire dont la source a une fonction à corps hors
 #         contrainte de build) ; tout le reste est gardé ; chaque paragraphe écarté journalisé avec ses motifs. Lecture du binaire
 #         par le projet, pas une règle de Debian (le copyright décrit le paquet source). Prédicat : paquets-lies.licences.json.
+#   deb_amont, modules_amont, stdlib_amont  (ajoutées à sec le 27/11/2026, brique 07d étape 8) hôte seul, sans réseau : le deb
+#         1.0.0-3 compilé par Go amont (sha256 épinglé). deb_amont et modules_amont : les étapes deb et modules inchangées sur ce
+#         deb (copyright comparé à celui du correctif de la 07d ; sans Static-Built-Using, M5 sort par le chemin sans champ).
+#         stdlib_amont : paquets.py amont, avec l archive officielle de Go (sha256 épinglé, recoupé avec la pipeline builder-sbuild
+#         signée et le Comment du copyright) et la table revue traductions-go-amont.json ; témoin : le deb à la place de l archive.
+#         Journaux et prédicats neufs (paquets-<étape>.log) : ceux du deb f66bbeb2 ne sont pas réécrits.
 #   Hors de ces étapes : rpm (après S1 de la 05), .dsc et SRPM en referrer dans Zot (après S5b, accord à part).
 # Usage : mise exec -- poc/bricks/13a-licences/paquets.sh deb       (journal : resultats/paquets-deb.log)
 #         mise exec -- poc/bricks/13a-licences/paquets.sh modules   (journal : resultats/paquets-modules.log)
 #         mise exec -- poc/bricks/13a-licences/paquets.sh stdlib    (journal : resultats/paquets-stdlib.log)
 #         mise exec -- poc/bricks/13a-licences/paquets.sh noms      (journal : resultats/paquets-noms.log)
 #         mise exec -- poc/bricks/13a-licences/paquets.sh lies      (journal : resultats/paquets-lies.log)
+#         mise exec -- poc/bricks/13a-licences/paquets.sh deb_amont modules_amont stdlib_amont   (journaux : resultats/paquets-<étape>.log)
 set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
@@ -47,8 +54,16 @@ SRC=${SRC:-$HOME/.cache/supply-chain-poc/08/travail/s3-06/restauree-1/golang-1.2
 SRC_SHA=c396bc2c2e94606e0a060cff52b9bbbf1d7cefacb040eb3c40a55604111e66e1   # verrou-deb.txt (golang-1.24-src 1.24.4-1)
 SRC_BI="golang-1.24-src (= 1.24.4-1)"                                       # s3-build-1.buildinfo de la 06
 TEMOIN_DEP=github.com/go-chi/chi/v5   # étape modules : dépendance dont le paragraphe Files est retiré du témoin
+# Étapes *_amont (27/11/2026, brique 07d étape 8) : deb 1.0.0-3 compilé par Go amont (go1.26.11), sans paquet golang-X.Y-src.
+DEB3=${DEB3:-$HOME/.cache/supply-chain-poc/07d/openpgp-go-entree/deb/sample-app_1.0.0-3_amd64.deb}
+DEB3_SHA=7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048   # deb de builds/sample-app-deb@734e2abd (vex-go-binaire.sh de la 07d)
+CR3=poc/bricks/07d-deb-go126/packaging/debian/copyright                     # copyright du correctif de la 07d (axe 2)
+GOA=${GOA:-$HOME/.cache/supply-chain-poc/10/telechargements/go1.26.11.linux-amd64.tar.gz}
+GOA_SHA=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec    # go-domaine.sh de la 07c ; .asc vérifié par la 07d
+TABLE_GOA=$here/traductions-go-amont.json
 SPDX=${SPDX:?liste SPDX (mise exec)}
 T=$HOME/.cache/supply-chain-poc/13a/paquets
+effacer_t() { [ ! -e "$T" ] || find "$T" -delete; }   # dossier de travail (remplace rm -rf, 27/11/2026)
 chrono() { printf '%s\t%s\t%s\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${2:-}" >> "$R/chrono.tsv"; }
 
 juger() { # sbom sortie : licences.py ; une ligne de bilan ; code de licences.py
@@ -68,10 +83,10 @@ EOP
 
 etape_deb() {
   local ko=0 s rc
-  rm -rf -- "${T:?}" && mkdir -p "$T" && chmod 0700 "$T"
+  effacer_t && mkdir -p "$T" && chmod 0700 "$T"
   echo "politique : $(sha256sum < "$here/policy.json" | cut -c1-64) ; licences.py : $(sha256sum < "$here/licences.py" | cut -c1-64) ; paquets.py : $(sha256sum < "$here/paquets.py" | cut -c1-64)"
   echo "liste SPDX : $(readlink -f "$SPDX" | sed "s#$HOME#~#")"
-  echo "## deb de S3 de la 06"
+  echo "## ${ETIQ:-deb de S3 de la 06}"
   [ -f "$DEB" ] || { echo "KO   deb absent : $DEB"; exit 1; }
   s=$(sha256sum < "$DEB" | cut -c1-64)
   [ "$s" = "$DEB_SHA" ] || { echo "KO   sha256 du deb : $s, attendu $DEB_SHA"; exit 1; }
@@ -80,13 +95,13 @@ etape_deb() {
   [ "$rc" = 0 ] || { echo "KO   paquets.py : code $rc"; exit 1; }
   local c d
   c=$(sed -n 's/^copyright : sha256 \([0-9a-f]*\) .*/\1/p' "$T/deb.out")
-  d=$(sha256sum < "$repo/poc/packaging/debian/copyright" | cut -c1-64)
-  if [ "$c" = "$d" ]; then echo "OK   copyright du deb identique à poc/packaging/debian/copyright ($d)"
-  else echo "ÉCART copyright du deb $c, poc/packaging/debian/copyright $d"; fi
+  d=$(sha256sum < "$repo/${REF_CR:-poc/packaging/debian/copyright}" | cut -c1-64)
+  if [ "$c" = "$d" ]; then echo "OK   copyright du deb identique à ${REF_CR:-poc/packaging/debian/copyright} ($d)"
+  else echo "ÉCART copyright du deb $c, ${REF_CR:-poc/packaging/debian/copyright} $d"; fi
   echo "## verdict (licences.py)"
-  rc=0; juger "$T/deb.sbom.json" "$R/paquets-deb.licences.json" || rc=$?
-  if [ "$rc" = 0 ] && python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(0 if d["violations"]["error"] == 0 and d["noassertion"] == 0 and d["invalid"] == 0 and len(d["components"]) == 1 else 1)' "$R/paquets-deb.licences.json"; then
-    echo "OK   deb : 0 erreur, 0 NOASSERTION, 0 invalide (prédicat : resultats/paquets-deb.licences.json)"
+  rc=0; juger "$T/deb.sbom.json" "$R/${PRED:-paquets-deb}.licences.json" || rc=$?
+  if [ "$rc" = 0 ] && python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(0 if d["violations"]["error"] == 0 and d["noassertion"] == 0 and d["invalid"] == 0 and len(d["components"]) == 1 else 1)' "$R/${PRED:-paquets-deb}.licences.json"; then
+    echo "OK   deb : 0 erreur, 0 NOASSERTION, 0 invalide (prédicat : resultats/${PRED:-paquets-deb}.licences.json)"
   else echo "KO   deb : verdict non conforme"; ko=1; fi
   echo "## témoins négatifs (copyright synthétiques ; chacun doit être refusé)"
   local en='Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
@@ -117,13 +132,13 @@ t-sans-format|politique|NOASSERTION : curation nécessaire
 t-sans-license|analyse|champ(s) manquant(s) : license
 t-expat|politique|identifiant SPDX inconnu : Expat
 EOT
-  rm -rf -- "${T:?}"
+  effacer_t
   [ "$ko" = 0 ] && echo "bilan : deb jugé conforme, quatre témoins refusés" || { echo "bilan : KO"; exit 1; }
 }
 
 etape_modules() {
   local s rc
-  rm -rf -- "${T:?}" && mkdir -p "$T" && chmod 0700 "$T"
+  effacer_t && mkdir -p "$T" && chmod 0700 "$T"
   echo "paquets.py : $(sha256sum < "$here/paquets.py" | cut -c1-64)"
   [ -f "$DEB" ] || { echo "KO   deb absent : $DEB"; exit 1; }
   s=$(sha256sum < "$DEB" | cut -c1-64)
@@ -162,14 +177,14 @@ EOP
   rc=0; python3 -I "$here/paquets.py" modules "$T/temoin.deb" > "$T/temoin.out" 2>&1 || rc=$?
   if [ "$rc" = 1 ] && grep -qF "KO   dep $TEMOIN_DEP " "$T/temoin.out" && ! grep -q '^Traceback' "$T/temoin.out"; then
     echo "OK   témoin refusé : $(grep -m1 '^KO   dep ' "$T/temoin.out")"
-  else echo "KO   témoin : code $rc"; tail -3 "$T/temoin.out"; rm -rf -- "${T:?}"; exit 1; fi
-  rm -rf -- "${T:?}"
+  else echo "KO   témoin : code $rc"; tail -3 "$T/temoin.out"; effacer_t; exit 1; fi
+  effacer_t
   echo "bilan : chaque dépendance compilée a son paragraphe Files ; témoin refusé"
 }
 
 stdlib_commun() { # nom (prédicat resultats/paquets-<nom>.licences.json) [--lies]
   local s rc
-  rm -rf -- "${T:?}" && mkdir -p "$T" && chmod 0700 "$T"
+  effacer_t && mkdir -p "$T" && chmod 0700 "$T"
   echo "paquets.py : $(sha256sum < "$here/paquets.py" | cut -c1-64) ; licences.py : $(sha256sum < "$here/licences.py" | cut -c1-64) ; politique : $(sha256sum < "$here/policy.json" | cut -c1-64)"
   [ -f "$DEB" ] && [ -f "$SRC" ] || { echo "KO   deb ou paquet de Go absent"; exit 1; }
   s=$(sha256sum < "$DEB" | cut -c1-64); [ "$s" = "$DEB_SHA" ] || { echo "KO   sha256 du deb : $s"; exit 1; }
@@ -189,13 +204,13 @@ stdlib_commun() { # nom (prédicat resultats/paquets-<nom>.licences.json) [--lie
   echo "traductions : $(sha256sum < "$here/traductions-dep5.json" | cut -c1-64) (traductions-dep5.json)"
   rc=0; python3 -I "$here/paquets.py" stdlib "$DEB" "$SRC" --sbom "$T/stdlib.sbom.json" --traductions "$here/traductions-dep5.json" \
     --spdx "$SPDX/licenses.json" --policy "$here/policy.json" ${2:+"$2"} || rc=$?
-  [ "$rc" = 0 ] || { echo "KO   paquets.py stdlib : code $rc"; rm -rf -- "${T:?}"; exit 1; }
+  [ "$rc" = 0 ] || { echo "KO   paquets.py stdlib : code $rc"; effacer_t; exit 1; }
   echo "## verdict (licences.py, deux composants)"
   rc=0; juger "$T/stdlib.sbom.json" "$R/paquets-$1.licences.json" || rc=$?
   if [ "$rc" = 0 ] && python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(0 if d["violations"]["error"] == 0 and d["noassertion"] == 0 and d["invalid"] == 0 and len(d["components"]) == 2 else 1)' "$R/paquets-$1.licences.json"; then
     echo "OK   deux composants : 0 erreur, 0 NOASSERTION, 0 invalide (prédicat : resultats/paquets-$1.licences.json)"
   else echo "KO   verdict non conforme (prédicat archivé tel quel : resultats/paquets-$1.licences.json)"; ko=1; fi
-  rm -rf -- "${T:?}"
+  effacer_t
   [ "$ko" = 0 ] && echo "bilan : bibliothèque standard déclarée dans le prédicat, deux composants conformes ; témoin refusé" || { echo "bilan : KO"; exit 1; }
 }
 
@@ -218,7 +233,40 @@ etape_noms() {
   echo "bilan : étude écrite (aucun verdict)"
 }
 
-[ $# -gt 0 ] || { echo "usage : $0 deb|modules|stdlib|noms|lies" >&2; exit 2; }
+# Étapes *_amont : les étapes deb et modules, inchangées, sur le deb 1.0.0-3 (sous-shell : les constantes d'origine restent) ;
+# stdlib_amont : la bibliothèque standard de Go amont, déclarée par la table revue des textes de l'archive (paquets.py amont).
+etape_deb_amont() ( DEB=$DEB3; DEB_SHA=$DEB3_SHA; REF_CR=$CR3; PRED=paquets-deb_amont; ETIQ="deb 1.0.0-3 de la 07d (Go amont)"; etape_deb )
+etape_modules_amont() ( DEB=$DEB3; DEB_SHA=$DEB3_SHA; etape_modules )
+
+etape_stdlib_amont() {
+  local s rc ko=0
+  effacer_t && mkdir -p "$T" && chmod 0700 "$T"
+  echo "paquets.py : $(sha256sum < "$here/paquets.py" | cut -c1-64) ; licences.py : $(sha256sum < "$here/licences.py" | cut -c1-64) ; politique : $(sha256sum < "$here/policy.json" | cut -c1-64)"
+  [ -f "$DEB3" ] && [ -f "$GOA" ] || { echo "KO   deb ou archive de Go absent"; exit 1; }
+  s=$(sha256sum < "$DEB3" | cut -c1-64); [ "$s" = "$DEB3_SHA" ] || { echo "KO   sha256 du deb : $s, attendu $DEB3_SHA"; exit 1; }
+  echo "OK   sha256 du deb épinglé : $s"
+  s=$(sha256sum < "$GOA" | cut -c1-64); [ "$s" = "$GOA_SHA" ] || { echo "KO   sha256 de l'archive de Go : $s, attendu $GOA_SHA"; exit 1; }
+  echo "OK   sha256 de l'archive de Go épinglé : $s"
+  s=$(grep -c "$GOA_SHA" "$repo/poc/bricks/07d-deb-go126/builder/builder-sbuild.signee.yaml" || true)
+  [ "$s" -ge 1 ] && echo "OK   même sha256 dans la pipeline builder-sbuild signée de la 07d ($s ligne(s))" || { echo "KO   sha256 absent de builder-sbuild.signee.yaml"; exit 1; }
+  grep -qF "$GOA_SHA" "$repo/$CR3" && echo "OK   même sha256 dans le Comment de $CR3" || { echo "KO   sha256 absent de $CR3"; exit 1; }
+  echo "## témoin : le deb à la place de l'archive (refus exigé ; avant l'appel principal)"
+  rc=0; python3 -I "$here/paquets.py" amont "$DEB3" "$DEB3" --sbom "$T/temoin.json" --table "$TABLE_GOA" > "$T/temoin.out" 2>&1 || rc=$?
+  if [ "$rc" = 1 ] && grep -q "^REFUS : archive de Go illisible" "$T/temoin.out"; then echo "OK   témoin refusé : $(grep -m1 '^REFUS' "$T/temoin.out")"
+  else echo "KO   témoin : code $rc"; tail -3 "$T/temoin.out"; ko=1; fi
+  echo "## deb et archive de Go"
+  rc=0; python3 -I "$here/paquets.py" amont "$DEB3" "$GOA" --sbom "$T/amont.sbom.json" --table "$TABLE_GOA" --spdx-details "$SPDX/details" || rc=$?
+  [ "$rc" = 0 ] || { echo "KO   paquets.py amont : code $rc"; effacer_t; exit 1; }
+  echo "## verdict (licences.py, deux composants)"
+  rc=0; juger "$T/amont.sbom.json" "$R/paquets-stdlib_amont.licences.json" || rc=$?
+  if [ "$rc" = 0 ] && python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(0 if d["violations"]["error"] == 0 and d["noassertion"] == 0 and d["invalid"] == 0 and len(d["components"]) == 2 else 1)' "$R/paquets-stdlib_amont.licences.json"; then
+    echo "OK   deux composants : 0 erreur, 0 NOASSERTION, 0 invalide (prédicat : resultats/paquets-stdlib_amont.licences.json)"
+  else echo "KO   verdict non conforme (prédicat archivé tel quel : resultats/paquets-stdlib_amont.licences.json)"; ko=1; fi
+  effacer_t
+  [ "$ko" = 0 ] && echo "bilan : bibliothèque standard de Go amont déclarée dans le prédicat, deux composants conformes ; témoin refusé" || { echo "bilan : KO"; exit 1; }
+}
+
+[ $# -gt 0 ] || { echo "usage : $0 deb|modules|stdlib|noms|lies|deb_amont|modules_amont|stdlib_amont" >&2; exit 2; }
 for e in "$@"; do declare -F "etape_$e" >/dev/null || { echo "étape inconnue : $e" >&2; exit 2; }; done
 for e in "$@"; do
   chrono "13a paquets $e"

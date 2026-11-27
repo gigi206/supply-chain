@@ -46,6 +46,19 @@ Bascule de M5 (préparée à sec le 14/11/2026, « Oui, prépare-la ») : si le 
 exactement une entrée « golang-X.Y (= X.Y.Z-révision) » dont X.Y.Z est la version de Go des informations de build du binaire (paquet
 source et version amont ; la révision Debian n'est pas contrôlée), sinon KO ; l'ÉCART dit alors « hors des paragraphes Files du
 copyright » et si l'en-tête du copyright a un Comment (présence seule, contenu non contrôlé). Champ absent : sortie inchangée.
+
+Mode amont (ajouté à sec le 27/11/2026, brique 07d étape 8 : deb compilé par Go amont, sans paquet golang-X.Y-src) :
+  paquets.py amont <fichier.deb> <archive officielle de Go, tar.gz> --sbom <sortie.json> --table <JSON> [--spdx-details <dossier>]
+la version de Go du binaire unique de ./usr/bin doit être la première ligne de go/VERSION de l'archive ; la table (revue par le
+propriétaire, liée à la version et au sha256 de l'archive) donne, pour chaque fichier de l'archive, la forme du texte (« fichier »
+entier, ou « en-tête » : lignes « // » du début, préfixe retiré), son sha256, son expression (ou null : hors de l'expression), et
+s'il ne vaut que lié au binaire (chaîne cherchée dans le binaire, témoins runtime/asm_amd64.s présent et runtime/asm_arm.s absent).
+Une entrée n'est appliquée que si son texte a le sha256 de la table ET si elle porte une revue ; sinon le second composant est
+NOASSERTION (licences.py le refusera). Fichiers lus en mémoire, jamais extraits ; tout membre hors de go/, absent, répété ou non
+ordinaire : refus. Second composant : pkg:generic/go@<X.Y.Z>?checksum=sha256:<archive>. Constat (pas un refus) : les blocs « Texte
+de la licence Go » et « Texte de la licence X11 » du Comment d'en-tête du copyright du deb sont comparés, en mots normalisés, aux
+textes de l'archive. Limite : la table est une liste fermée (les notices déjà relevées par la 13a), pas une recherche de toutes les
+notices des sources liées.
 """
 import argparse
 import fnmatch
@@ -555,6 +568,168 @@ def etude_noms(deb, src, details):
     return True
 
 
+def entete(texte):
+    """En-tête de commentaire d'un fichier source de Go : lignes « // » du début, préfixe « // » ou « //» retiré."""
+    out = []
+    for ligne in texte.splitlines():
+        if ligne == "//" or ligne.startswith("// "):
+            out.append(ligne[3:])
+        else:
+            break
+    return "\n".join(out)
+
+
+def lire_archive_go(b, chemins):
+    """Fichiers ordinaires demandés de l'archive officielle de Go (tar.gz, racine go/), lus en mémoire ; Refus sinon."""
+    try:
+        t = tarfile.open(fileobj=io.BytesIO(b), mode="r:gz")
+    except tarfile.TarError as e:
+        raise Refus(f"archive de Go illisible (tar.gz attendu) : {e}")
+    out, vus, n = {}, {}, 0
+    with t:
+        for m in t:
+            n += 1
+            if not (m.name == "go" or m.name.startswith("go/")):
+                raise Refus(f"membre hors de la racine go/ : {m.name!r}")
+            if m.name in chemins:
+                vus[m.name] = vus.get(m.name, 0) + 1
+                if not m.isfile():
+                    raise Refus(f"{m.name} : pas un fichier ordinaire (type {m.type!r})")
+                f = t.extractfile(m)
+                if f is None:
+                    raise Refus(f"{m.name} : illisible")
+                out[m.name] = f.read()
+    for c in chemins:
+        if vus.get(c, 0) != 1:
+            raise Refus(f"{c} : {vus.get(c, 0)} entrée(s) dans l'archive, 1 attendue")
+    print(f"archive : {n} membre(s), tous sous go/")
+    return out
+
+
+def comparer(a, details_id, details):
+    """Lignes de comparaison en mots normalisés d'un texte avec un texte SPDX (pas la correspondance de SPDX)."""
+    f = f"{details}/{details_id}.json"
+    if not os.path.isfile(f):
+        return [f"  {details_id} : texte absent de la liste"]
+    bb = mots(json.load(open(f, encoding="utf-8")).get("licenseText", ""))
+    return ecarts_mots(mots(a), bb, details_id)
+
+
+def ecarts_mots(a, bb, etiquette):
+    import difflib
+    sm = difflib.SequenceMatcher(a=a, b=bb, autojunk=False)
+    ec = [op for op in sm.get_opcodes() if op[0] != "equal"]
+    out = [f"  {etiquette} : {len(a)} mots contre {len(bb)}, ratio {sm.ratio():.3f}, {len(ec)} écart(s)"]
+    for op, i1, i2, j1, j2 in ec[:8]:
+        out.append(f"    {op} : {' '.join(a[i1:i2])[:70]} | {' '.join(bb[j1:j2])[:70]}")
+    return out
+
+
+def bloc_comment(cr, debut, fin):
+    """Bloc du Comment d'en-tête du copyright entre deux lignes repères (« . » = ligne vide), ou None."""
+    p = paragraphes(cr)[0]
+    if "comment" not in p:
+        return None
+    lignes = p["comment"][1]
+    if debut not in lignes:
+        return None
+    i = lignes.index(debut) + 1
+    j = lignes.index(fin) if fin in lignes[i:] else len(lignes)
+    return "\n".join("" if x == "." else x for x in lignes[i:j])
+
+
+def amont(deb, arch, table, details=None):
+    """Composants du SBOM (deb, puis Go amont de l'archive) ; Refus sur toute incohérence."""
+    ctl, ms = lire_deb(deb)
+    nom = ctl["package"]
+    bins = []
+    with tarfile.open(fileobj=io.BytesIO(ms[2][1]), mode="r:xz") as t:
+        for m in t.getmembers():
+            if m.name.startswith("./usr/bin/") and m.isfile():
+                f = t.extractfile(m)
+                if f is None:
+                    raise Refus(f"{m.name} : illisible")
+                bins.append(f.read())
+                print(f"binaire {m.name} : {infos_build(bins[-1])[0]}")
+    if len(bins) != 1:
+        raise Refus(f"{len(bins)} fichier(s) dans ./usr/bin, 1 attendu")
+    b = bins[0]
+    go = infos_build(b)[0]
+    if not re.fullmatch(r"go\d+\.\d+\.\d+", go):
+        raise Refus(f"version de Go du binaire hors de la forme goX.Y.Z : {go}")
+    entrees = table.get("entrees") or []
+    for e in entrees:
+        if e.get("forme") not in ("fichier", "en-tête") or not str(e.get("chemin", "")).startswith("go/"):
+            raise Refus(f"entrée de table illisible : {e.get('chemin')!r}, forme {e.get('forme')!r}")
+    fic = lire_archive_go(arch, ["go/VERSION"] + [e["chemin"] for e in entrees])
+    v = (fic["go/VERSION"].decode("utf-8").splitlines() or [""])[0]
+    if v != go:
+        raise Refus(f"go/VERSION de l'archive : {v!r}, {go} dans le binaire")
+    print(f"OK   {go} du binaire = go/VERSION de l'archive")
+    sa = hashlib.sha256(arch).hexdigest()
+    ta = table.get("archive") or {}
+    if ta.get("version") != go or ta.get("sha256") != sa:
+        raise Refus(f"table pour l'archive {ta.get('version')} {ta.get('sha256')}, pas pour {go} {sa}")
+    print(f"OK   table liée à cette archive ({go}, sha256 {sa})")
+    for x, attendu in (("runtime/asm_amd64.s", True), ("runtime/asm_arm.s", False)):
+        if (x.encode() in b) != attendu:
+            raise Refus(f"témoin {x} : {'absent' if attendu else 'présent'} du binaire, la méthode de lien est contredite")
+        print(f"OK   témoin {x} : {'présent' if attendu else 'absent'} du binaire")
+    exprs, manque, textes = [], [], {}
+    for e in entrees:
+        brut = fic[e["chemin"]].decode("utf-8")
+        texte = brut if e["forme"] == "fichier" else entete(brut)
+        textes[e["chemin"]] = texte
+        s = hashlib.sha256(texte.encode("utf-8")).hexdigest()
+        print(f"## {e['chemin']} ({e['forme']}) : {len(texte.splitlines())} ligne(s), sha256 {s}")
+        if details and e.get("candidat"):
+            for ligne in comparer(texte, e["candidat"], details):
+                print(ligne)
+        if e.get("lien_binaire"):
+            lie = e["lien_binaire"].encode() in b
+            print(f"lien : « {e['lien_binaire']} » {'présent' if lie else 'absent'} dans le binaire")
+            if not lie:
+                print("écartée : fichier non lié au binaire")
+                continue
+        if s != e.get("texte_sha256"):
+            print(f"ÉCART texte : sha256 {s}, table {e.get('texte_sha256')} : entrée non appliquée")
+            manque.append(e["chemin"])
+            continue
+        if not e.get("revue"):
+            print("entrée non revue par le propriétaire : non appliquée")
+            manque.append(e["chemin"])
+            continue
+        print(f"appliquée : {e.get('expression') or 'hors de l expression'} ; revue : {e['revue']}")
+        if e.get("expression") and e["expression"] not in exprs:
+            exprs.append(e["expression"])
+    expr = "NOASSERTION" if manque or not exprs else " AND ".join(exprs)
+    print(f"entrées non appliquées : {len(manque)}{' (' + ', '.join(manque) + ')' if manque else ''}")
+    cr = fichier_tar(ms[2][1], f"./usr/share/doc/{nom}/copyright").decode("utf-8")
+    print("## constat : Comment d'en-tête du copyright du deb comparé aux textes de l'archive (pas un refus)")
+    for debut, fin, chemins in (("Texte de la licence Go :", "Texte de la licence X11 :", ("go/LICENSE", "go/PATENTS")),
+                                ("Texte de la licence X11 :", None, ("go/src/runtime/memmove_amd64.s",))):
+        bloc = bloc_comment(cr, debut, fin)
+        if bloc is None:
+            print(f"  bloc « {debut} » absent du Comment")
+            continue
+        if not all(c in textes for c in chemins):
+            print(f"  bloc « {debut} » : {', '.join(chemins)} hors de la table, non comparé")
+            continue
+        for ligne in ecarts_mots(mots(bloc), mots("\n".join(textes[c] for c in chemins)), f"« {debut} » contre {' + '.join(chemins)}"):
+            print(ligne)
+    comps = []
+    rex, j = analyser(cr)
+    for ligne in j:
+        print(ligne)
+    purl = f"pkg:deb/debian/{nom}@{ctl['version']}?arch={ctl['architecture']}"
+    print(f"{purl} : {rex}")
+    comps += sbom(purl, nom, ctl["version"], rex)["components"]
+    purl = f"pkg:generic/go@{go[2:]}?checksum=sha256:{sa}"
+    print(f"{purl} : {expr}")
+    comps += sbom(purl, "go", go[2:], expr)["components"]
+    return {"bomFormat": "CycloneDX", "specVersion": "1.6", "components": comps}
+
+
 def sbom(purl, nom, version, expr):
     comp = {"type": "application", "name": nom, "version": version, "purl": purl}
     if expr != "NOASSERTION":
@@ -564,9 +739,10 @@ def sbom(purl, nom, version, expr):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("mode", choices=["deb", "dep5", "modules", "stdlib", "noms"])
+    p.add_argument("mode", choices=["deb", "dep5", "modules", "stdlib", "noms", "amont"])
     p.add_argument("fichier")
-    p.add_argument("source", nargs="?", help="mode stdlib : deb de golang-X.Y-src")
+    p.add_argument("source", nargs="?", help="mode stdlib : deb de golang-X.Y-src ; mode amont : archive officielle de Go")
+    p.add_argument("--table", help="mode amont : table des textes de l'archive, revue, liée à l'archive (JSON)")
     p.add_argument("--sbom")
     p.add_argument("--purl")
     p.add_argument("--traductions", help="mode stdlib : traductions par nom, revues, liées au texte (JSON)")
@@ -586,6 +762,14 @@ def main(argv=None):
             return 0 if etude_noms(b, open(a.source, "rb").read(), a.spdx_details) else 1
         if not a.sbom:
             raise Refus("--sbom exigé")
+        if a.mode == "amont":
+            if not a.source or not a.table:
+                raise Refus("archive de Go et --table exigées")
+            arch = open(a.source, "rb").read()
+            print(f"sha256 de l'archive de Go : {hashlib.sha256(arch).hexdigest()} ({len(arch)} octets)")
+            print(f"table : sha256 {hashlib.sha256(open(a.table, 'rb').read()).hexdigest()}")
+            json.dump(amont(b, arch, json.load(open(a.table, encoding="utf-8")), a.spdx_details), open(a.sbom, "w"), indent=1)
+            return 0
         if a.mode == "stdlib":
             if not a.source:
                 raise Refus("deb de golang-X.Y-src exigé")

@@ -995,3 +995,12 @@ l'auditeur dans Grafana.
 relevé pour `734e2abd` (5 avant). `ed471138` est daté avec réserve ; `b8ff5ebb` et `da76d95b` restent non épinglés.
 **Étape 7 terminée** : OpenPGP, scan, fraîcheur, entrées, déclencheurs, VEX chi, `releve-zot.sh` et relevé des KPI. Suite : étapes 8
 (13a `paquets.sh`, `stdlib`, M5) et 9 (rejeu de la 10, VSA de `734e2abd`).
+
+
+## Additif (note de 2026-11-27T10:26:01Z) : étape 8 préparée à sec (13a, Go amont), rien lancé
+
+[Prédictions A1 à A4](../13a-licences/resultats/paquets-predictions.md) ; étapes neuves de `paquets.sh` (`deb_amont`, `modules_amont`,
+`stdlib_amont`), mode `amont` de `paquets.py`, table [`traductions-go-amont.json`](../13a-licences/traductions-go-amont.json) sans revue,
+banc hors réseau. Les journaux du deb `f66bbeb2` ne sont pas réécrits. La `LICENSE` seule de l'archive ferait reculer l'expression de
+`lies` (`BSD-3-Clause AND MIT`) : la notice MIT de `runtime/memmove_amd64.s`, liée au binaire neuf, entre dans la table. Les trois
+entrées attendent la relecture du propriétaire ; d'ici là, `stdlib_amont` doit sortir KO (`NOASSERTION`).
