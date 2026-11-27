@@ -774,3 +774,22 @@ l'API) ; disque des nœuds par le kubelet non lu (requête vide).
 **Étape 7, fait** : OpenPGP (O4 et O5), scan du deb neuf par le CronJob (5 chi, 0 KEV), fraîcheur et entrées du scan. **Reste** :
 bascule des déclencheurs (TriggerTemplate, purge du PipelineRun `sample-app-deb-6391fd43…`, rattrapage), VEX des 5 entrées chi,
 lecteurs de l'ancien deb à classer. Tous à préparer à sec.
+
+**Additif du 2026-11-27T08:32:07Z : bascule des déclencheurs préparée, partie à sec tenue.** [Script](declencheurs-go.sh) écrit à sec sur le modèle
+de `s4d3.sh` de la 06, qui n'est pas modifié ; [prédictions](resultats/declencheurs-go-predictions.md) commitées avant tout lancement
+(900d31f6). Seul le document TriggerTemplate de `declencheur.yaml` de la 06 est appliqué : le fichier porte aussi le CronJob en
+`suspend: true` et le RBAC, qui ne sont pas touchés. Sur avis du conseiller : purge sous CronJob `rattrapage-deb` suspendu (sinon
+course avec `purger_pr`, qui supprime le PipelineRun avant ses TaskRuns), ancien PipelineRun archivé dans git avant la purge, garde
+horaire 23:00-08:00 UTC, arrêt sans re-pointer si l'artefact reconstruit n'est pas `734e2abd`, deux accords séparés (gabarit, puis
+reconstruction).
+[`sec`](resultats/declencheurs-go-sec.log) : **0 écart**. Le témoin (`declencheur.yaml` rendu avec `ed471138`) est égal au gabarit en
+service. Le rendu avec `517161f1` ne change que la ligne du bundle, dans le fichier comme au `kubectl diff` côté serveur (plus
+`generation` 1 → 2). Le PipelineRun du gabarit neuf est admis à blanc au nom de `el-forgejo` et de `rattrapage-deb`, avec une spec
+égale à celle de `s6-07d-deb-1` et égale à celle du PipelineRun en service, au bundle près. Le tag `07d` vaut `517161f1`, la tête est
+`6391fd43…`, le rattrapage répond `PRESENT`, et les enveloppes sont au nombre de 4 sur `734e2abd` et de 8 sur `60f25f5c`.
+**Défaut du script trouvé par ce passage** : `kubectl get -o json` masque les `managedFields`. La ligne d'information sur les
+gestionnaires était vide (erreur de jq), et la mesure G1 de l'étape `gabarit` aurait donné un faux écart. Corrigé par
+`--show-managed-fields` dans `tt_service`, puis [`sec` repassé](resultats/declencheurs-go-sec-2.log) avec le script corrigé, non
+encore commité (l'en-tête porte 900d31f6) : 0 écart, gestionnaire `kubectl`. Le premier journal est gardé.
+**Reste** : `gabarit` (accord nommé), puis `reconstruire` (accord nommé : cluster, écritures dans le vrai Zot par `publier-image` et
+Chains, ssh et sudo sur sc-confiance pour l'audit de l'API).

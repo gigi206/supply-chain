@@ -63,7 +63,7 @@ rendre() { # bundle préfixe : declencheur.yaml de la 06 rendu comme rendre() de
   kubectl create --dry-run=client -o json -f "$2.yaml" < /dev/null | jq -s '[.[] | if .kind == "List" then .items[] else . end]' > "$2.json"
   jq '.[] | select(.kind == "TriggerTemplate")' "$2.json" > "$2-tt.json"
 }
-tt_service() { kubectl get triggertemplate -n declencheurs sample-app-deb -o json < /dev/null; }
+tt_service() { kubectl get triggertemplate -n declencheurs sample-app-deb -o json --show-managed-fields < /dev/null; }   # managedFields : masqués sans ce drapeau (sec du 27/11)
 bundle_tt() { jq -r '.spec.resourcetemplates[0].spec.pipelineRef.params[] | select(.name == "bundle") | .value' "$1"; }
 bundle_pr() { jq -r '.spec.pipelineRef.params[] | select(.name == "bundle") | .value' "$1"; }
 diff_spec() { diff <(jq -S .spec "$1") <(jq -S .spec "$2") || true; }   # a b : diff des specs (vide si égales)
