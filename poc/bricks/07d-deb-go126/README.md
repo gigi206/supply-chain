@@ -1043,3 +1043,12 @@ par l'archive (corriger par une 1.0.0-4, qui change le digest, ou garder avec r�
 Décision du propriétaire « Corriger en 1.0.0-4 », verbatim, sur la question « Que faire du Comment: du deb 734e2abd, contredit par
 l'archive ? ». [Carte de la cascade R0 à R10 et prédictions](resultats/revision-4-predictions.md). Le rejeu de la 10 portera sur le deb
 1.0.0-4, et sa fenêtre de 24 h repart du build de ce deb.
+
+## Additif (note de 2026-11-27T11:44:49Z) : 1.0.0-4, balayage des notices et expression de Go amont
+
+- [R0, R0b](resultats/revision-4-predictions.md) : sur les 701 fichiers de go1.26.11 liés au binaire, trois notices de licence
+  (Inferno, SunPro, fiat-crypto dans `edwards25519/scalar.go`) et une notice de domaine public (`aes/aes_generic.go`). Une erreur de
+  ma part sur `bigmod/nat.go` a été corrigée par additif.
+- Décision « Ajouter les deux » : l'expression de Go amont devient `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`, conforme
+  ([A8](../13a-licences/resultats/paquets-predictions.md)).
+- Suite : R1, le `Comment:` généré depuis l'archive, puis relu par le propriétaire.

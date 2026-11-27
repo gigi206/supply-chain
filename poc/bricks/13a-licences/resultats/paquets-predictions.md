@@ -759,3 +759,15 @@ l'abri par `git mv` dans `paquets-stdlib_amont-2.log` et `paquets-stdlib_amont-2
 | Id | Prédiction | Confiance |
 |---|---|---|
 | A8 | Code 0 ; cinq entrées appliquées, aucune non appliquée ; `scalar.go` et `math/log.go` présents dans le binaire ; `pkg:generic/go@1.26.11?checksum=sha256:9849f4e0… : BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro` ; licences.py code 0, 0 erreur, deux composants ; « fait » dans `chrono.tsv` ; constat du `Comment:` du deb 1.0.0-3 inchangé (15 et 1 écarts) | Haute : cas nominal du banc `-3` sur les mêmes textes |
+
+## Résultat de A8 (écrit à 2026-11-27T11:44:49Z)
+
+`paquets.sh stdlib_amont` de 11:44:26Z à 11:44:29Z, code 0, HEAD `4a90a383`, [journal](paquets-stdlib_amont.log),
+[prédicat](paquets-stdlib_amont.licences.json). **A8 tenue** :
+- cinq entrées appliquées ; `scalar.go` et `math/log.go` présents dans le binaire ;
+- `pkg:generic/go@1.26.11?checksum=sha256:9849f4e0… : BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro` ;
+- licences.py : 0 erreur, deux composants ;
+- « fait » dans `chrono.tsv` ; constat du `Comment:` inchangé.
+
+Réserve restante : la notice de domaine public de `crypto/internal/fips140/aes/aes_generic.go` (R0b de la 07d) n'a pas d'identifiant
+SPDX et n'entre pas dans l'expression ; elle ira dans le `Comment:` de la 1.0.0-4.

@@ -193,3 +193,8 @@ mode `amont` de `paquets.py` (archive officielle de Go, table revue liée à l'a
 *Note du 27/11/2026 (2026-11-27T10:27:40Z), brique 07d, étape 8* : A1 à A4 tenues ([résultats](resultats/paquets-predictions.md)) ; banc 17 cas, 0 écart ;
 deb 1.0.0-3 conforme ; `modules` sans `Static-Built-Using` mesuré ; `stdlib_amont` KO voulu (`NOASSERTION`) tant que les trois entrées de
 `traductions-go-amont.json` ne sont pas revues par le propriétaire ; le `Comment:` du deb contredit l'archive (constat, rien corrigé).
+
+*Note du 27/11/2026 (2026-11-27T11:44:49Z), brique 07d, révision 1.0.0-4* : décision « Ajouter les deux » (fiat-crypto, SunPro). Forme « bloc » ajoutée
+à `paquets.py`, `BSD-1-Clause` et `SunPro` ajoutés à `allow` de `policy.json` (version 2026-11-27), deux entrées dans la table. Banc
+`-3` à 21 cas (le `-2` avait raté par ma faute) ; `stdlib_amont` `-3` conforme : `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`
+([A7, A8](resultats/paquets-predictions.md)).
