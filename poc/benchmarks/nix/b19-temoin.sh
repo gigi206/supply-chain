@@ -33,7 +33,7 @@ for f in etc/passwd etc/group; do
   t=$(grep -E " \.?/?$f( |$)" "$W/couches.txt" | head -1)
   echo "     $f : $(cut -c1 <<<"$t" | sed 's/-/fichier ordinaire/; s/l/lien symbolique/') ($(awk '{print $1, $2}' <<<"$t"))"
 done
-for l in $(jq -r '.[0].Layers[]' "$W/x/manifest.json"); do tar -xf "$W/x/$l" -C "$W/x" etc/passwd etc/group 2>/dev/null; done
+for l in $(jq -r '.[0].Layers[]' "$W/x/manifest.json"); do tar -xf "$W/x/$l" -C "$W/x" --wildcards '*etc/passwd' '*etc/group' 2>/dev/null; done   # membres « ./etc/… »
 echo "     passwd : $(tr '\n' '|' < "$W/x/etc/passwd")"
 echo "     group : $(tr '\n' '|' < "$W/x/etc/group")"
 echo "     chemins de store : $(sed -n 's|.*\(nix/store/[a-z0-9]\{32\}-[^/]*\).*|\1|p' "$W/couches.txt" | sort -u | sed 's|nix/store/[a-z0-9]*-||' | paste -sd' ' -)"

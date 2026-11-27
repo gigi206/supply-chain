@@ -1,0 +1,30 @@
+début : 2026-11-27T14:27:04Z ; b19-temoin.sh 03f31db5ca203fa2… ; podman version 5.7.0
+## C1 : construction dans le store d'itération (B18)
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+     b19 : /nix/store/rmlxadavbrnq27iadlcpplak970bgxja-sample-app.tar.gz ; NarHash sha256-kekqW47t8V+saWH70PUeVa+0O8vGmILljLKIBbwevDM=
+     b18 (témoin) : /nix/store/mdblp030033z2fm7rq0p5h0d4rl1k2ls-sample-app.tar.gz
+## C2 : couches et configuration de l'image b19
+     config : {"User":"65532:65532","ExposedPorts":{"8080/tcp":{}},"Env":["SSL_CERT_FILE=/nix/store/p8b33l9rs2y8cyak38q5vvfnc8nfi3gv-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt"],"Cmd":["/nix/store/b0q4g0vp1ak93lfx6c5dnnax65q55ygy-sample-app-1.0.0/bin/sample-app"]}
+     etc/passwd : fichier ordinaire (-rw-r--r-- 0/0)
+     etc/group : fichier ordinaire (-rw-r--r-- 0/0)
+     passwd : root:x:0:0:root:/root:/sbin/nologin|nonroot:x:65532:65532:nonroot:/home/nonroot:/sbin/nologin|
+     group : root:x:0:|nonroot:x:65532:|
+     chemins de store : mailcap-2.1.54 sample-app-1.0.0 tzdata-2026f nss-cacert-3.131.1 iana-etc-20251215
+     shell : 0 ; ca-bundle.crt : 1
+## C3 : exécution par podman sans root (lecture seule, sans capacités, no-new-privileges, 127.0.0.1)
+     identifiants : b18 0eb613289e26 ; b19 63b3b9a4a6b2 ; étiquette sample-app:1.0.0 restante : non
+     b18 : état running ; User déclaré «  »
+     b18 : podman top (user, uid, huser) : 0 0 1000
+     b18 : /proc/<pid>/status Uid : 1000 1000 1000 1000
+     b18 : GET /version → « 1.0.0 » ; GET / sha256 égal à index.html de web
+     b18 : journal : 2026/11/27 14:27:07 sample-app 1.0.0 écoute sur :8080
+     b19 : état running ; User déclaré « 65532:65532 »
+     b19 : podman top (user, uid, huser) : nonroot 65532 165531
+     b19 : /proc/<pid>/status Uid : 165531 165531 165531 165531
+     b19 : GET /version → « 1.0.0 » ; GET / sha256 égal à index.html de web
+     b19 : journal : 2026/11/27 14:27:08 sample-app 1.0.0 écoute sur :8080
+     b19 : exec /bin/sh : refusé (pas de shell)
+## C4 : nettoyage
+     conteneurs restants : 0 ; images restantes : 0
+fin : 2026-11-27T14:27:08Z
