@@ -1037,3 +1037,9 @@ table traductions-go-amont.json ? ». Le passage `-2` de `stdlib_amont` est conf
 `math/log.go` sous `BSD-3-Clause`. Choix ouvert avant toute signature ou VSA de l'étape 9 : le `Comment:` du deb en service, contredit
 par l'archive (corriger par une 1.0.0-4, qui change le digest, ou garder avec réserve). Suite : étape 9 (rejeu de la 10, VSA de
 `734e2abd`).
+
+## Décision (note de 2026-11-27T11:07:11Z) : révision 1.0.0-4
+
+Décision du propriétaire « Corriger en 1.0.0-4 », verbatim, sur la question « Que faire du Comment: du deb 734e2abd, contredit par
+l'archive ? ». [Carte de la cascade R0 à R10 et prédictions](resultats/revision-4-predictions.md). Le rejeu de la 10 portera sur le deb
+1.0.0-4, et sa fenêtre de 24 h repart du build de ce deb.

@@ -100,3 +100,10 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 10:15:48 (27/11) | 10:27:26Z | étape 8 : relecture de la 13a, conseiller, mode `amont` de `paquets.py`, étapes `*_amont`, table sans revue, banc, prédictions A1-A4 (ac8aa561), banc (17 cas), trois étapes, consignation (début : message « continue » du journal de session) |
 | 10:27:26 (27/11) | 10:31:23Z | étape 8 : conseiller, prédiction A5, recherche des notices dans go1.26.11 (4 cas), en-tête de `math/log.go`, consignation (début = fin de la tranche précédente) |
 | 10:51:13 (27/11) | 10:52:17Z | étape 8 : revue inscrite (« Je valide les trois »), premier passage mis à l'abri, prédiction A6, passage `-2` (conforme), consignation (début : message « Je valide les trois » du journal de session ; attente non comptée) |
+| 11:01:53 (27/11) | 11:07:11Z | révision 1.0.0-4 : décision « Corriger en 1.0.0-4 », effort, cascade, conseiller, fenêtre des 24 h, script R0, carte et prédiction (début : message « Corriger en 1.0.0-4 » du journal de session) |
+
+**Rapprochement des totaux** (note de 2026-11-27T11:07:11Z), un seul script : somme des lignes de tranche complètes (début et fin), fin le jour même.
+- 6 h 06 min 34 s pour 95 tranches, avant la tranche ci-dessus.
+- 5 h 12 min 42 s, calculé à 09:20:53Z, venait d'un motif qui exigeait le « Z » de fin. Il omettait la tranche 13:49:44-13:53:06
+  du 26/11 (3 min 22 s). Avec la règle complète, la somme à la même date vaut 5 h 16 min 04 s.
+- « Environ 4 h 58 min », annoncé à 09:02:41Z, n'avait été calculé par aucun script. La somme complète à 09:02:18Z valait 5 h 07 min 31 s.
