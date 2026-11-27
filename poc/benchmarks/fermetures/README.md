@@ -2337,3 +2337,9 @@ Le témoin « forme `deb` » de LR6 donne 0 parce que la provenance d'essai n'a 
 |---|---|
 | **LR9** | Répétition 3 (`liste-revue-repetition-3`) : les 40 cas de la répétition 2, plus un témoin : le même patch en `--dry-run=server`, avec une resourceVersion périmée (`1`), est refusé (`Conflict`). Total 41 cas, 0 écart |
 | **LR10** | Garde, avant le commit (`liste-revue-garde-1`, lecture seule) : 5 cas, **exactement 2 écarts attendus**, sur la liste de la principale et sur celle de la copie de travail, qui valent encore `95a9f5fa…` et non `bdefa74d…`. Tiennent : la base fixe (liste d'avant, ancêtre), le rendu depuis la base, égal à `liste/taches.yml`, et la liste déployée, égale à la liste d'avant. Code 1 |
+
+**Verdicts de l'additif (10:25:36).**
+- **LR9 tenue** ([liste-revue-repetition-3](resultats/liste-revue-repetition-3.log), de 10:25:07 à 10:25:19 UTC) : 41 cas, 0 écart. Le patch à resourceVersion périmée est refusé (`Conflict`). La liste déployée et la resourceVersion `2530708` restent inchangées.
+- **LR10 tenue** ([liste-revue-garde-1](resultats/liste-revue-garde-1.log), à 10:25:19 UTC) : 5 cas, exactement les 2 écarts attendus (principale et copie de travail à `95a9f5fa…`). La base fixe, le rendu depuis la base (`bdefa74d…`) et la liste déployée tiennent. La resourceVersion lue est `2530708`.
+
+**Prêt pour la question.** L'objet du premier accord est le diff [liste/taches.diff](liste/taches.diff), à appliquer sur la principale : 10 lignes ajoutées, liste résultante `bdefa74d…`. La pose sera un second accord, demandé juste après le commit.
