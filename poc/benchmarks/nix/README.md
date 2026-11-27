@@ -49,3 +49,5 @@ Jalon B12 (26/11/2026) : clé du cache posée dans l'OpenBao du cluster (accord 
 Jalon B13 (27/11/2026) : premier usage de supply-chain-nix-1 par un jeton fils ponctuel ; copie du cache de B8 re-signée (2 382 narinfo), vérifiée, Go substitué, signatures visibles dans Loki : [resultats/b13.md](resultats/b13.md).
 
 Jalon B14 (27/11/2026) : clé fichier poc-nix-cache-1 détruite (« La retirer ») ; historique vérifiable par sa clé publique ; contrat S3 passé à une clé éphémère : [resultats/b14.md](resultats/b14.md).
+
+Jalon B15 (27/11/2026) : sample-app (binaire statique, web, image) construite depuis hex0, sans graine Rust (web par importNpmLock), dans un store nourri par cache-openbao seul ; reproductible ; fakeroot épinglé sur aa78545f (« Épingler aa78545f ») ; rien signé : [resultats/b15.md](resultats/b15.md).

@@ -1,0 +1,89 @@
+début : 2026-11-27T10:10:08Z ; b15.sh d7e121a18c626de0… ; REPRISE ; flake bde7a2d5ec0d2297…
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  521G   46G  92% /home
+## L0 : prix dans le store déjà rempli1
+these 7 derivations will be built:
+## L1 : construction (P1)
+L1 RÉUSSIE à 2026-11-27T10:10:21Z, 12 s
+     web /nix/store/vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0
+     app /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0
+     image /nix/store/pm32a70mmsr9h1kim28glrq9yh5275jl-sample-app.tar.gz
+     chemins valides : 3763 ; taille du store : 5.3G
+## K1 : origine des chemins (P2)
+     hors .drv : 1327 ; construits ou téléchargés ici : 799 (dont 229 sources)
+     substitués (signés supply-chain-nix-1) : 148, dont 35 sources ; absents de cache-openbao : 0
+     ni construits ni signés : 380, dont à adresse de contenu 380 (fichiers ajoutés par l'évaluation)
+## K2 : graines (P3)
+     noms suspects dans le store (hors .drv) : 7
+unpack-bootstrap-tools.sh
+rustc-wrapper.sh
+cargo-build-hook.sh
+cargo-setup-hook.sh
+cargo-check-hook.sh
+     hex0-seed : 1 chemin(s)
+     trace NONSOURCE de b15#image : 0 ligne(s)
+## K3 : miroir (P4)
+     lignes du journal vers tarballs.nixos.org : 0
+## K4 : binaire statique (P5)
+     ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped
+     PT_INTERP : 0 ; DT_NEEDED : 0 ; taille 6194928 octets
+     sha256 7f789fb8db17d461af8c4c1569b78557a4a63f4f5bf47d0a9a8ed6627f00a911
+## K5 : fermeture d'exécution de app (P6)
+     /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54
+     /nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f
+     /nix/store/wrvmw7a3xidvny7n0za9dpxhfrln8c6m-iana-etc-20251215
+     /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0
+     taille /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0 	    9015848
+## K6 : contenu de l'image (P7, P8)
+     manifeste : {"Config":"0616691f018d836aa98a041ea67bb2c08bc163f5cea128de7dea505c196d25b9.json","RepoTags":["sample-app:1.0.0"],"couches":5}
+     config : {"architecture":"amd64","os":"linux","config":{"Cmd":["/nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/bin/sample-app"]}}
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+     entrées des couches : 1337 ; chemins de store distincts : 0
+     hors /nix/store : 1337
+       ./
+       /nix/
+       /nix/store/
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/etc/
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/etc/mailcap
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/etc/mime.types
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/etc/nginx/
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/etc/nginx/mime.types
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/share/
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/share/man/
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/share/man/man5/
+       /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54/share/man/man5/mailcap.5.gz
+       /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/
+       /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/bin/
+       /nix/store/aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/bin/sample-app
+       /nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f/
+       /nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f/share/
+       /nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f/share/zoneinfo/
+       /nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f/share/zoneinfo/Africa/
+     shell (bin/sh, bash) : 0 ; libc (libc.so, ld-linux) : 0 ; etc/passwd : 0 ; certificats : 0
+     utilisateur déclaré : aucun (root)
+     sha256 de l'archive : 19f368989d043ac6c8136ffa8f9b2ccc28bd82425bf9260b19593ad240be1edd
+## K7 : reproductibilité (P9, P10)
+     web : --rebuild identique
+     app : --rebuild identique
+     image : --rebuild identique
+## K8 : marked.umd.js (limite)
+     dans web : /nix/store/vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0/marked.umd.js ; sha256 aced561246e2cf95… ; présent dans le binaire : 1 occurrence(s) de l'en-tête
+## K9 : blobs des sources de Node (limite)
+     source nabwcfs11id2dg6jv7vdj18w1g7nqkc6-node-v24.22.3.tar.xz : 86 fichier(s) .wasm
+       node-v24.22.3/deps/undici/src/lib/llhttp/llhttp.wasm
+       node-v24.22.3/deps/undici/src/lib/llhttp/llhttp_simd.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/callback.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/finalize.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/global.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/hello.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/hostref.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/memory.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/multi.wasm
+       node-v24.22.3/deps/v8/third_party/wasm-api/example/reflect.wasm
+grep: write error: Broken pipe
+     taille finale du store : 5.3G ; /dev/nvme0n1p6  573G  521G   46G  92% /home
+fin : 2026-11-27T10:10:36Z

@@ -23,7 +23,7 @@ OPTS=(--store "$S" --option substituters "file://$CACHE" --option trusted-public
 echo "début : $(date -u +%FT%TZ) ; b15.sh $MOI…${REPRISE:+ ; REPRISE} ; flake $(sha256sum < b15/flake.nix | cut -c1-16)…"
 nix --version; df -h "$HOME" | tail -1
 
-echo "## L0 : prix dans le store ${REPRISE:+déjà rempli}${REPRISE:-neuf}"
+echo "## L0 : prix dans le store $([ -n "${REPRISE:-}" ] && echo "déjà rempli" || echo neuf)"
 nix build "${OPTS[@]}" --dry-run ./b15#image 2>&1 | grep -E 'will be (built|fetched)' || true
 if true; then
 
