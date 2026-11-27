@@ -236,3 +236,28 @@ oubli de ma part. Lintian rend le code 0 sur les deux sources, avec les deux mê
 Correction : modes 0755, 0644, et 0755 pour `rules` appliqués aux deux `debian/`, avec deux cas qui les mesurent. Passage `-2`
 ([journal](source-lintian-4-2.log)) : **11 cas, 0 écart**. Le témoin doit valoir `793d29fd…` ; le `.dsc` de la 1.0.0-4 est autre que
 `aaa93ba3…` (modes). Confiance : haute (seule cause mesurée).
+
+## R2a-2 : résultat (écrit à 2026-11-27T14:29:16Z)
+
+Lancé à 14:27:58Z, HEAD `b7919ebc` ; [journal](source-lintian-4-2.log) : 11 cas, 0 écart. Témoin : `.dsc` `793d29fd…`, égal au pod de
+la 1.0.0-3 (la méthode tient). 1.0.0-4 : **`.dsc` `37cb3aac9a5e0e878d955421f2660b179fedd8585f83fbb7bc01d9ca26c77067`**, prédiction de L0.
+Lintian sur les deux sources : code 0, deux étiquettes `I:` inchangées, aucune sur le copyright. **Tenue.**
+
+## R2 : `deb-go-4.sh` et prédictions (note de 2026-11-27T14:29:16Z)
+
+[`deb-go-4.sh`](../deb-go-4.sh) est une copie de `deb-go.sh`. Le `diff` fait 80 lignes `<`/`>` et ne touche que :
+- l'en-tête et l'usage ;
+- les 19 chemins littéraux `07d/deb-go/`, devenus `07d/deb-go-4/`, et la racine de lintian `tmp/07d-deb4` ;
+- `PKGGO` `d4b7f14c`, `SDE` 1795784193, et les constantes `DEB3`, `CR4` et `DSC4` ;
+- la version 1.0.0-4 en A3, A4, A5 et L0 ;
+- les contrôles ajoutés : P2 et A6 (copyright validé), A4 (différent du deb 1.0.0-3) et L0 (deb de l'analyse, `.dsc` de l'hôte) ;
+- les journaux `deb-go-4-*` ;
+- `publier`, bloqué.
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| R2b | `prealables` ([journal](deb-go-4-prealables.log)) : 0 KO. P1 : `f0ed7a71` deux fois. P2 : correctif appliqué égal à `packaging/`, copyright `d8a1747f`, verrou 158, packaging `d4b7f14c` deux fois. P3 : rendus égaux à ceux de la 1.0.0-3. P4 : modes, 158 paquets, pool conforme. P5 : script `b4dd3712…`, comme en 1.0.0-3 (`construire-deb` inchangée). `entrees.tar` : sha256 autre que `077b88a8…` (debian/ changé) | Haute |
+| R2c | `admission` ([journal](deb-go-4-admission.log)) : D1 tenue, pod rendu `649463ca…` (inchangé : même image, même nom) | Haute |
+| R2d | `essai` (accord nommé) puis `analyse` : A1 à A7 sans écart ; paquet source 1.0.0-4 (SOURCE_DATE_EPOCH 1795784193) ; deb neuf, autre que `7d39e428` ; **binaire `ce1a6502…`, inchangé** (sinon R0 est à refaire) ; copyright installé `d8a1747f` ; 158 Installed-Build-Depends. Durée du build : de l'ordre de celle du 26/11 | Moyenne |
+| R2e | `lintian` : L0 (deb de l'analyse, `.dsc` `37cb3aac`) ; L1 et L2 : codes 0, mêmes étiquettes qu'en 1.0.0-3 | Haute si R2d tient |
+| R2f | `scan` non rejoué si le binaire est inchangé (même binaire, même base : même résultat) ; R8 le couvre | — |
