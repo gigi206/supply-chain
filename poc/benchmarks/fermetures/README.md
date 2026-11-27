@@ -1788,7 +1788,7 @@ Le rendu vaut `19b9f946…`. La clé est celle des tâches, lue par `tkn` et jam
 
 **Relevé** (08:32:11 UTC, [pipeline-releve-1](resultats/pipeline-releve-1.log)) : 9 cas, 0 écart.
 - **Zot.** `tekton/tasks/prefetch-gomod:sans-hermeto` est sur `cdcd0efb…` et `publier-fermeture:sans-hermeto` sur `da8ba68a…`. `tekton/pipelines/prefetch-sample-app` n'a que le tag `f2`, sur `17aff581…`. `sans-hermeto` y est absent.
-- **Qui cite ce dépôt de pipeline.** Dans le code de la branche principale : `prefetch.sh` l. 268, qui pousse au tag `f2`, et l'en-tête du gabarit. Ici s'y ajoutent les lectures de `bundles.sh` et de `signature.sh`. Aucun TriggerTemplate, CronJob, ConfigMap, Pipeline ni Task du cluster ne le cite. Le TriggerTemplate `sample-app` tire `tekton/pipelines/sample-app@da76d95b…`, la construction, et non cette pipeline (sonde du brouillon). `builds` n'a aucun objet Pipeline.
+- **Qui cite ce dépôt de pipeline.** Dans le code de la branche principale : `prefetch.sh` l. 268, qui pousse au tag `f2`, et l'en-tête du gabarit. Ici s'y ajoutent les lectures de `bundles.sh` et de `signature.sh`. Aucun TriggerTemplate, CronJob, ConfigMap, Pipeline ni Task du cluster ne le cite. Le TriggerTemplate `sample-app` tire `tekton/pipelines/sample-app@da76d95b…`, la construction, et non cette pipeline ([pipeline-sonde-1](resultats/pipeline-sonde-1.log), voir l'additif). `builds` n'a aucun objet Pipeline.
 - **Vérification par Tekton.** `taches-plateforme` est en `enforce` et sa clé est `taches.pub` (`9e118e03…`). Son motif ancré couvre `sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app`. `trusted-resources-verification-no-match-policy` vaut `fail`. `tekton-references` exige pour un PipelineRun un bundle de `tekton/pipelines` épinglé par digest.
 - **Liste revue.** La liste déployée est `95a9f5fa…`, inchangée depuis la poussée des tâches.
 - **Dépôt de la fermeture.** `builds/fermetures/essai` porte le tag `chains`, déjà là avant le pod 2 (artefact de test de la 03, voir le second pod d'essai). Il porte aussi `51a822e6`, non signé. Les prédictions sur ce dépôt viendront avec le lot du PipelineRun.
@@ -1819,4 +1819,22 @@ Le rendu vaut `19b9f946…`. La clé est celle des tâches, lue par `tkn` et jam
 - **La vérification par Tekton dans le cluster reste non exercée.** Elle le sera au PipelineRun d'essai.
 - **Suite**, chacune sur son accord : le bundle de la pipeline (tag `sans-hermeto`, nouvelle étape et sa répétition), puis le PipelineRun d'essai, puis la liste revue sur la branche principale.
 
-**Erratum d'une citation (même lecture).** Dans le relevé des bundles et dans l'erratum de 23:10:00, `porte.rego` l. 169 désigne `untrusted_task_refs`. Le fichier relu aujourd'hui donne `count(taches) == 2` à la l. 169 et `count(tekton.untrusted_task_refs(taches, {})) == 0` à la l. 170. La règle elle-même reste non relue en détail. Rien d'autre ne change.
+**Erratum d'une citation (même lecture).** Dans le relevé des bundles et dans l'erratum de 23:10:00, `porte.rego` l. 169 désigne `untrusted_task_refs`. Le fichier relu aujourd'hui donne `count(taches) == 2` à la l. 169 et `count(tekton.untrusted_task_refs(taches, {})) == 0` à la l. 170 ([pipeline-sonde-1](resultats/pipeline-sonde-1.log)). La règle elle-même reste non relue en détail. Rien d'autre ne change.
+
+**Additif avant l'accord (08:38:42).** Après une relecture du conseiller, avant toute question :
+- **`pipeline.sh` s'arrête avant toute signature** si une étape précédente a un écart (étapes 1 à 3). La clé ne signe ainsi qu'un objet tenu, en répétition comme au passage. Jusqu'ici, seule l'écriture de la version était retenue. Répétition 3 sur ce script ([pipeline-repetition-3](resultats/pipeline-repetition-3.log), 08:37:15 UTC) : 52 cas, 0 écart, mêmes empreintes, un troisième digest de bundle (`7bf003b7…`).
+- **Garde journalisée** ([pipeline-garde-1](resultats/pipeline-garde-1.log), 08:37:14 UTC). Sans `ACCORD`, `signer` s'arrête avant de créer les clés jetables et de lire la clé des tâches. Code 1, aucun dossier de travail restant, version absente.
+- **Faits lus jusqu'ici au terminal, journalisés** ([pipeline-sonde-1](resultats/pipeline-sonde-1.log), 08:37:14 UTC) :
+  - les deux TriggerTemplates du cluster tirent `sample-app@da76d95b…` et `sample-app-deb@517161f1…`, aucun cette pipeline ;
+  - `porte.rego` (`f16c81ac`) a 0 ligne citant `pipelineRef`, `pipeline_name` ou `prefetch-sample-app`, et ses l. 160 à 177 sont recopiées ;
+  - aucun des sept scripts du banc (`tache.py`, `tache.sh`, `pod.sh`, `sbom.sh`, `signature.sh`, `bundles.sh`, `pipeline.sh`) ne parcourt `tache/` par motif ou par `find`. Tous nomment leurs fichiers un par un, si bien qu'une Pipeline posée dans `tache/` n'est lue par aucun d'eux.
+- **Relevé 2 sur la tête commitée** ([pipeline-releve-2](resultats/pipeline-releve-2.log), 08:37:56 UTC, `ba6cd001`) : 9 cas, 0 écart. Il ne diffère du relevé 1 que par trois choses :
+  - les heures et la tête du dépôt ;
+  - les 4 lignes de `pipeline.sh`, désormais suivi par git, que trouve le `git grep` de cette branche ;
+  - **une autre session** : un PipelineRun `sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f`, créé à 08:37:03 UTC (label `tekton.dev/pipeline=sample-app-deb`, en cours), et son TaskRun `…-construire`. Il ne cite ni cette pipeline ni les deux bundles, et la signature n'écrit rien dans le cluster.
+- **PL11 recalée sur le relevé 2.** Le relevé d'après ne diffère de `pipeline-releve-2` que par :
+  - les heures et la tête du dépôt ;
+  - les lignes d'audit et des autres sessions ;
+  - la version, devenue « PRÉSENTE ».
+
+  Le reste de PL11 est inchangé.
