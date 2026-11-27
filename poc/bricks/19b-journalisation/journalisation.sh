@@ -772,6 +772,56 @@ journalctl -u loki -u alloy --since "@$debut" -o cat | grep -E 'level=(error|war
 EOS
 }
 
+etape_ligne_longue() { # Jalon B20 du banc Nix (27/11/2026, « Relever la limite Loki ») : max_line_size de Loki seul, calque de
+  # grpc_tls : validation sur copie, copie de sauvegarde datée, installation, redémarrage, retour arrière si /ready ne revient pas
+  rm -rf "${D:?}" && (umask 077 && mkdir -p "$D")
+  cp "$here/config/loki.yaml" "$D/"
+  copier sc-stockage /tmp/ligne-longue "$D"/*
+  rm -rf "${D:?}"
+  date +%s > "$W/b20-debut"   # début de la fenêtre de l'étape pertes_ligne
+  sur sc-stockage sudo bash -s <<'EOS'
+set -euo pipefail
+trap 'cd / && rm -rf /tmp/ligne-longue' EXIT
+cd /tmp/ligne-longue
+loki_pret() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' --cacert /etc/loki/tls/ca-poc.crt --cert /etc/loki/tls/loki-interne.crt \
+    --key /etc/loki/tls/loki-interne.key https://192.168.161.13:3100/ready || true)" = 200 ]
+}
+limite() { curl -s --cacert /etc/loki/tls/ca-poc.crt --cert /etc/loki/tls/loki-interne.crt --key /etc/loki/tls/loki-interne.key \
+  https://192.168.161.13:3100/config | grep -E '^  max_line_size(_truncate)?:' | tr -s ' ' | paste -sd';' -; }
+echo "limite en service avant : $(limite)"
+echo "différence entre loki.yaml en service et la nouvelle :"; diff /etc/loki/loki.yaml loki.yaml | sed 's/^/  /' || true
+/usr/local/bin/loki -config.file=loki.yaml -verify-config 2>&1 | tail -1
+s=/etc/loki/loki.yaml.avant-b20-$(date -u +%Y%m%dT%H%M%SZ); cp -p /etc/loki/loki.yaml "$s"; echo "copie de sauvegarde : $s"
+install -m 0640 -g loki loki.yaml /etc/loki/loki.yaml
+debut=$(date +%s)
+systemctl restart loki
+for i in $(seq 90); do loki_pret && break; sleep 2; done
+if ! loki_pret; then
+  echo "KO   loki pas prêt en 180 s : retour arrière"
+  install -m 0640 -g loki "$s" /etc/loki/loki.yaml; systemctl restart loki; exit 1
+fi
+echo "loki : $(systemctl is-active loki), /ready 200, $(( $(date +%s) - debut )) s après le redémarrage ; limite en service après : $(limite)"
+echo "## erreurs et avertissements de loki et d'alloy depuis le redémarrage (regroupés)"
+journalctl -u loki -u alloy --since "@$debut" -o cat | grep -E 'level=(error|warn)' | sed -E 's/ts=[^ ]+ //; s/duration=[^ ]+ //' | cut -c1-200 | sort | uniq -c | sort -rn | head -12 || true
+EOS
+}
+
+etape_pertes_ligne() { # B20 : battements de journald et de Loki sur la fenêtre de ligne_longue (2 min avant, jusqu'à 1 min avant ce relevé)
+  [ -s "$W/b20-debut" ] || { echo "KO   étape ligne_longue d'abord" >&2; exit 1; }
+  local a b v nj nl
+  a=$(( $(cat "$W/b20-debut") - 120 )); b=$(( $(date +%s) - 60 ))
+  echo "fenêtre : $(date -u -d "@$a" +%H:%M:%S) à $(date -u -d "@$b" +%H:%M:%S) UTC ($(( (b - a) / 60 )) min)"
+  for v in sc-confiance sc-build sc-stockage; do
+    nj=$(sur "$v" "sudo journalctl -t battement-19b --since @$a --until @$b -o cat | wc -l")
+    lki controle /loki/api/v1/query -G --data-urlencode "query=sum(count_over_time({noeud=\"$v\", unite=\"battement-19b.service\"}[$((b - a))s]))" \
+      --data-urlencode "time=$b" >/dev/null
+    nl=$(jq -r '.data.result[0].value[1] // 0' "$W/lki.out")
+    printf '%-13s journald %3s   Loki %3s   %s\n' "$v" "$nj" "$nl" "$([ "$nj" = "$nl" ] && echo OK || echo KO)"
+  done
+  rm -f "${W:?}/lki.out" "${W:?}/lki.err"
+}
+
 etape_pertes_grpc() { # battements (un par minute et par VM) : lignes de journald et lignes de Loki sur la même fenêtre, qui commence
   # 2 min avant grpc_tls et finit 1 min avant ce relevé ; égalité attendue
   [ -s "$W/l6-debut" ] || { echo "KO   étape grpc_tls d'abord" >&2; exit 1; }
@@ -857,4 +907,4 @@ etape_corroborer_vsa() {
   rm -f "${W:?}/l7-vsa.txt" "${W:?}/graf.out"
 }
 
-case ${JALON:-} in l2) lancer l2 L2 "$@" ;; l3) lancer l3 L3 "$@" ;; l4) lancer l4 L4 "$@" ;; l5) lancer l5 L5 "$@" ;; l6) lancer l6 L6 "$@" ;; l7) lancer l7 L7 "$@" ;; *) lancer l1 L1 "$@" ;; esac
+case ${JALON:-} in l2) lancer l2 L2 "$@" ;; l3) lancer l3 L3 "$@" ;; l4) lancer l4 L4 "$@" ;; l5) lancer l5 L5 "$@" ;; l6) lancer l6 L6 "$@" ;; l7) lancer l7 L7 "$@" ;; b20) lancer b20 B20 "$@" ;; *) lancer l1 L1 "$@" ;; esac

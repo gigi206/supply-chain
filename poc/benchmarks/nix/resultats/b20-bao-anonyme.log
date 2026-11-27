@@ -1,0 +1,7 @@
+début : 2026-11-27T16:12:43Z ; b20-bao-anonyme.sh b3e9b9455b39b1b7…
+corps : 300013 octets
+POST sans jeton : HTTP 403
+{"type":"request","erreur":"permission denied","auth":"anonyme","input":"EN CLAIR (300000 caractères)"}
+{"type":"response","erreur":"1 error occurred:\n\t* permission denied\n\n","auth":"anonyme","input":"EN CLAIR (300000 caractères)"}
+longueur des lignes d'audit concernées : 300448 300712
+fin : 2026-11-27T16:12:45Z ; banc effacé

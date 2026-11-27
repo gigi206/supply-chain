@@ -1,0 +1,21 @@
+début : 2026-11-27T16:11:32Z ; b20-loki-banc.sh 741e7d478fed2642…
+archive de Loki : sha256 conforme
+loki, version 3.7.9 (branch: release-3.7.x, revision: d3b4a2f7)
+limits_config de la 19b :
+     limits_config:
+       retention_period: 720h
+       deletion_mode: disabled
+       reject_old_samples: true
+       reject_old_samples_max_age: 168h
+== actuel : -verify-config conforme
+     prêt ; limite effective :  max_line_size: 256KB; max_line_size_truncate: false
+     l256 : envoi de 5 courtes et d'une longue de 300000 octets : HTTP 400 ; max entry size '262144' bytes exceeded for stream '{banc="b20", cas="l256", service_name="unknown_service"}' while adding an entry with length '300000' bytes 
+     relu : courtes 5 sur 5 ; longue 0 sur 1
+     rejet compté par Loki : 1
+== releve : -verify-config conforme
+     prêt ; limite effective :  max_line_size: 1MB; max_line_size_truncate: false
+     l1mb : envoi de 5 courtes et d'une longue de 300000 octets : HTTP 204 ; 
+     l1mb-trop : envoi de 5 courtes et d'une longue de 1100000 octets : HTTP 400 ; max entry size '1048576' bytes exceeded for stream '{banc="b20", cas="l1mb-trop", service_name="unknown_service"}' while adding an entry with length '1100000' bytes 
+     relu (300 000) : courtes 5 sur 5 ; longue 1 sur 1 ; champs JSON lus : 1
+     relu (1 100 000) : courtes 5 sur 5 ; longue 0 sur 1
+fin : 2026-11-27T16:12:13Z ; banc effacé
