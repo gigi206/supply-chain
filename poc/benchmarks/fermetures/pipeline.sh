@@ -247,6 +247,8 @@ passage() { # mode : repetition (clés jetables) ou signer (clé des tâches, su
   attendu "couche f2 : signature égale à celle du fichier f2" "$(yq -r '.metadata.annotations["tekton.dev/signature"]' "$o" < /dev/null | cmp -s - <(yq -r '.metadata.annotations["tekton.dev/signature"]' "$CACHE_F2" < /dev/null) && echo égale || echo différente)" égale
   attendu "couche f2 : vérifiée par taches.pub" "$(verifie "$o" "$PUB_TACHES")" acceptée
   echo "## 4. signature (tkn pipeline sign), vérifications, négatifs"
+  # arrêt avant toute signature si une étape précédente a un écart : la clé ne signe qu'un objet tenu (répétition comprise)
+  [ "$KO" = 0 ] || { echo "ARRÊT : $KO écart(s) avant la signature, rien n'est signé"; echo "## bilan : $N cas, $KO écart(s)"; exit 1; }
   tkn pipeline sign "$W/rendu.yaml" -K "$cle" -f "$W/signee.yaml" > "$W/sign.out" 2>&1; attendu "tkn pipeline sign" "$?" 0
   attendu "signée : vérifiée par sa clé publique" "$(verifie "$W/signee.yaml" "$pub")" acceptée
   refus "signée : refusée par l'autre clé" "$W/signee.yaml" "$autre"

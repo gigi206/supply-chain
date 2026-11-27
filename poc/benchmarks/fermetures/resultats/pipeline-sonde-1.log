@@ -1,0 +1,47 @@
+2026-11-27T08:37:14Z
+## TriggerTemplate declencheurs/sample-app : pipelineRef du premier gabarit
+{"params":[{"name":"bundle","value":"sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:da76d95be5af930a5cc0dbf0513c8c77ec89fb8ae88a308c82638ecc2ac85f22"},{"name":"name","value":"sample-app"},{"name":"kind","value":"pipeline"}],"resolver":"bundles"}
+## TriggerTemplates du cluster et la pipeline qu'ils tirent
+declencheurs/sample-app : sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:da76d95be5af930a5cc0dbf0513c8c77ec89fb8ae88a308c82638ecc2ac85f22
+declencheurs/sample-app-deb : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+## porte.rego (f16c81acc094b3f2) : lignes citant pipelineRef, pipeline_name ou prefetch-sample-app (grep -n, vide si aucune)
+     occurrences : 0
+## porte.rego l. 160 à 177 (règle _prefetch)
+   160	_prefetch(st, f) if {
+   161		st.predicateType == lib.slsa_provenance_predicate_type_v1
+   162		st.predicate.buildDefinition.buildType == lib.tekton_slsav1_pipeline_run
+   163		st.predicate.runDetails.builder.id in rule_data.get("allowed_builder_ids")
+   164		regex.match(`^[^/]+/builds/fermetures/`, f.depot)
+   165		some s in st.subject
+   166		s.name == f.depot
+   167		sprintf("sha256:%s", [s.digest.sha256]) == f.digest
+   168		taches := tekton.tasks({"statement": st})
+   169		count(taches) == 2
+   170		count(tekton.untrusted_task_refs(taches, {})) == 0
+   171		some p in taches
+   172		tekton.task_ref(p).name == "publier-fermeture"
+   173		tekton.task_result(p, "IMAGE_URL") == f.depot
+   174		tekton.task_result(p, "IMAGE_DIGEST") == f.digest
+   175		some q in taches
+   176		_forme(q, f)
+   177	}
+## scripts du banc qui parcourent tache/ (glob, find ou ls sur tache/, ou motif *.signee.yaml)
+     lignes : tache.py:0 tache.sh:0 pod.sh:0 sbom.sh:0 signature.sh:0 bundles.sh:0 pipeline.sh:0
+## fichiers de tache/ aujourd'hui
+fermer-gomod.yaml
+prefetch-gomod.v3.signee.yaml
+publier-fermeture.v2.signee.yaml
+publier-fermeture.yaml
+## chemins tache/ cités par ces scripts (grep -o, uniques)
+      4 tache/fermer-gomod.yaml
+      1 tache/forgejo
+      1 tache/pod.
+      2 tache/pod/service-pod.json
+      1 tache/pod2.
+      2 tache/pod2/service-pod.json
+      3 tache/prefetch-gomod.v3.signee.yaml
+      1 tache/prefetch-sample-app.sans-hermeto.signee.yaml
+      3 tache/publier-fermeture.v2.signee.yaml
+      3 tache/publier-fermeture.yaml
+CODE DE SORTIE 0
+2026-11-27T08:37:15Z
