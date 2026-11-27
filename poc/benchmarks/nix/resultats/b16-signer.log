@@ -1,0 +1,62 @@
+début : 2026-11-27T10:28:16Z ; b16-signer.sh b07a394085b0a501…
+## S1 : préconditions
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+OK   clé attestation du serveur égale à l'archive
+OK   les 3 sorties sont dans le store de B15 et absentes du cache
+     cache : 2382 narinfo, empreinte c1858657e2651c6d
+## S2 : préparation (fermeture des 3 chemins, zstd, puis retrait de ce que le cache a déjà)
+     fermeture copiée : 6 narinfo
+     retiré (déjà dans le cache) : 0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54
+     retiré (déjà dans le cache) : jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f
+     retiré (déjà dans le cache) : wrvmw7a3xidvny7n0za9dpxhfrln8c6m-iana-etc-20251215
+OK   préparation : exactement les 3 narinfo de web, app et image
+     3 narinfo, 0 ligne Sig ; compression Compression: zstd
+     T0 avant signature, clé supply-chain-nix-1 seule : code 2 ; untrusted 3
+## S3 : provenance (énoncé in-toto, SLSA provenance v1)
+     énoncé : 3230 octets, sha256 474390ca3fb7b54d… ; sujets pm32a70mmsr9h1kim28glrq9yh5275jl-sample-app.tar.gz aiwn8favhsp14xs1brxhy732jy0cm6gc-sample-app-1.0.0/bin/sample-app vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0
+     image sha256 19f368989d043ac6c8136ffa8f9b2ccc28bd82425bf9260b19593ad240be1edd ; binaire sha256 7f789fb8db17d461af8c4c1569b78557a4a63f4f5bf47d0a9a8ed6627f00a911
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b16-cache reçu (26 octets, valeur jamais affichée)
+OK   jeton nix-b16-attestation reçu (26 octets, valeur jamais affichée)
+OK   redirection 127.0.0.1:35249 → openbao-0:8200
+     séparation : jeton attestation sur sign/cache : HTTP 403 ; jeton cache sur sign/attestation : HTTP 403
+     lecture de sa clé : cache 200 ; attestation 200 ; croisée (jeton cache sur keys/attestation) 403
+## S5 : signature des 3 narinfo (supply-chain-nix-1)
+signer lot : 3 narinfo, 1 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S6 : signature de la provenance (supply-chain-attestation-1)
+signer DSSE : énoncé 3230 octets (sha256 474390ca3fb7b54d…) ; PAE sha256 d1852aaa0171a44c… ; préfixe vault:v1 ; signature 64 octets ; keyid supply-chain-attestation-1
+## S7 : révocation
+     révocation de soi : cache HTTP 204 ; attestation HTTP 204
+     après révocation : sign/cache HTTP 403 ; sign/attestation HTTP 403
+OK   redirection fermée
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé supply-chain-nix-1 de 32 octets ; 3 signature(s) vérifiée(s), 0 en échec
+témoin altéré (aiwn8favhsp14xs1brxhy732jy0cm6gc.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé supply-chain-nix-1 seule : code 0 ; untrusted 0
+verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 3 sujet(s)
+  sujet pm32a70mmsr9h1kim28glrq9yh5275jl-sample-app.tar.gz : sha256 19f368989d043ac6… présent dans l'énoncé
+  sujet sample-app : sha256 7f789fb8db17d461… présent dans l'énoncé
+     témoin de clé : même enveloppe vérifiée avec la clé du cache (keyid changé)
+verifier DSSE (OpenSSL, clé supply-chain-nix-1 de 32 octets) : signature REFUSÉE ; témoin altéré (un octet du payload) : refusé
+## S9 : fusion dans le cache (ajouts seulement)
+     cache : 2385 narinfo ; attestations/ : pm32a70mmsr9h1kim28glrq9yh5275jl.provenance.dsse.json
+OK   les 2382 narinfo existants sont inchangés (c1858657e2651c6d)
+## S10 : substitution dans un store vierge
+     image, app, web : RÉUSSIE ; chemins 6 ; NarHash égaux à B15 : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 1 s ; chemins 2385 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b16-cache : politiques nix-signature, token_ttl 900
+     jeton nix-b16-attestation : politiques nix-attestation, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b16-cache 1 ; refus : anonyme 1,token-nix-b16-attestation 1
+     sign/attestation réussies, par identité : token-nix-b16-attestation 1 ; refus : anonyme 1,token-nix-b16-cache 1
+     empreintes des narinfo dans l'audit : 3 en clair ; égales à la préparation : OUI
+     PAE de la provenance dans l'audit : en clair ; égal au PAE de l'énoncé : OUI
+## S12 : Loki (après 30 s)
+     sign/cache réussies (1 h), par identité : token-nix-b16-cache 1
+     sign/attestation réussies (1 h), par identité : token-nix-b16-attestation 1
+     énoncé et enveloppe copiés dans poc/benchmarks/nix/resultats
+fin : 2026-11-27T10:29:01Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal et de la provenance

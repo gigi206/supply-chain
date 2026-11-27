@@ -51,3 +51,5 @@ Jalon B13 (27/11/2026) : premier usage de supply-chain-nix-1 par un jeton fils p
 Jalon B14 (27/11/2026) : clé fichier poc-nix-cache-1 détruite (« La retirer ») ; historique vérifiable par sa clé publique ; contrat S3 passé à une clé éphémère : [resultats/b14.md](resultats/b14.md).
 
 Jalon B15 (27/11/2026) : sample-app (binaire statique, web, image) construite depuis hex0, sans graine Rust (web par importNpmLock), dans un store nourri par cache-openbao seul ; reproductible ; fakeroot épinglé sur aa78545f (« Épingler aa78545f ») ; rien signé : [resultats/b15.md](resultats/b15.md).
+
+Jalon B16 (27/11/2026) : sample-app publiée dans cache-openbao (narinfo signés par supply-chain-nix-1) et attestée (provenance SLSA v1 sous DSSE, clé dédiée supply-chain-attestation-1 posée sur le cluster, « Clé dédiée (Recommandé) ») ; SLSA Build L1 seulement : [resultats/b16.md](resultats/b16.md).
