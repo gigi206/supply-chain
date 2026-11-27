@@ -16,7 +16,7 @@ export XDG_CACHE_HOME=$W/xdg
 T=$HOME/.cache/supply-chain-poc/nix-b22-temoin
 ko() { echo "KO   $*"; }
 cd "$ICI" || exit 1
-echo "début : $(date -u +%FT%TZ) ; b22-temoin.sh $(sha256sum < "$0" | cut -c1-16)… ; $(podman --version)"
+echo "début : $(date -u +%FT%TZ) ; b22-temoin.sh $(sha256sum < "${BASH_SOURCE[0]##*/}" | cut -c1-16)… ; $(podman --version)"
 podman image exists localhost/traefik:3.7.16 && { ko "une image localhost/traefik:3.7.16 existe déjà : rien n'est lancé"; exit 1; }
 [ -z "$(podman ps -a -q --filter name=nix-b22-)" ] || { ko "des conteneurs nix-b22-* existent déjà : rien n'est lancé"; exit 1; }
 rm -rf -- "$T"; mkdir -p "$T/x" "$T/config"
@@ -92,7 +92,7 @@ podman run -d --name nix-b22-nu "${DURCI[@]}" "$ID" > /dev/null; sleep 3
 echo "       état $(podman inspect -f '{{.State.Status}} (code {{.State.ExitCode}})' nix-b22-nu)"
 podman logs nix-b22-nu 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > "$T/nu.log"
 echo "       journal : $(grep -c ' ERR ' "$T/nu.log" || true) ERR ; points d'entrée : $(grep -o -E 'entryPointName=[a-z]+|Starting provider[^ ]*' "$T/nu.log" | sort -u | paste -sd' ' -)"
-grep -E ' (ERR|FTL) |permission denied|bind' "$T/nu.log" | cut -c1-220 | sed 's/^/       /' | head -3
+grep -E ' (ERR|FTL) |permission denied|bind' "$T/nu.log" | sed 's/.*error opening listener: /…error opening listener: /' | cut -c1-300 | sed 's/^/       /' | head -3
 
 echo "## C4 : nettoyage"
 podman rm -f nix-b22-entree nix-b22-arriere nix-b22-nu > /dev/null 2>&1; podman rmi -f "$ID" > /dev/null 2>&1

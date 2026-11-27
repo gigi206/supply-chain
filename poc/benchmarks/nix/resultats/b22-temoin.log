@@ -1,0 +1,45 @@
+début : 2026-11-27T19:37:11Z ; b22-temoin.sh 61a6e9e671398c96… ; podman version 5.7.0
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+## C1 : traefik dans les stores b21 et b22
+warning: Git tree '/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6' is dirty
+     chemin b21 : /nix/store/c2wcny0dnibxbraxz4pn0vgjwz422nyv-traefik-3.7.16 ; b22 : /nix/store/c2wcny0dnibxbraxz4pn0vgjwz422nyv-traefik-3.7.16
+     NarHash b21 : sha256-SVNDne4TY+kfV+dHnSg6TXSajWS3d3VIimZkdi4P40A= ; b22 : sha256-SVNDne4TY+kfV+dHnSg6TXSajWS3d3VIimZkdi4P40A=
+     sha256 du binaire b21 : 38c90af82205fd79… ; b22 : 38c90af82205fd79…
+     image : /nix/store/gan85dm8064p6s2ap1g7jyg4k3ycbrds-traefik.tar.gz ; NarHash sha256-JIUVbglXRoiOgeQC4toOSAFpsPw//McO/W3EUIpbWRo= ; 50997328 octets
+## C2 : configuration et couches
+     config : {"Entrypoint":["/nix/store/c2wcny0dnibxbraxz4pn0vgjwz422nyv-traefik-3.7.16/bin/traefik"],"Cmd":null,"User":"65532:65532","ExposedPorts":null,"Env":["SSL_CERT_FILE=/nix/store/p8b33l9rs2y8cyak38q5vvfnc8nfi3gv-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt"]}
+     couches : 6 ; entrées : 1356
+     etc/passwd : fichier ordinaire (-rw-r--r-- 0/0)
+     etc/group : fichier ordinaire (-rw-r--r-- 0/0)
+     passwd : root:x:0:0:root:/root:/sbin/nologin|nonroot:x:65532:65532:nonroot:/home/nonroot:/sbin/nologin|
+     group : root:x:0:|nonroot:x:65532:|
+     /etc/traefik ou traefik.yml/.toml : 0
+     chemins de store : mailcap-2.1.54 traefik-3.7.16 tzdata-2026f nss-cacert-3.131.1 iana-etc-20251215
+     shell : 0 ; ca-bundle.crt : 1
+## C3 : exécution par podman sans root (lecture seule, sans capacités, no-new-privileges, 127.0.0.1)
+     identifiant : e48d13608785 ; étiquette traefik:3.7.16 restante : non
+     podman run ID version : Version: 3.7.16;Codename: cheddar;Go version: go1.26.11;Built: I don't remember exactly;OS/Arch: linux/amd64
+     nix-b22-entree : état running ; User déclaré « 65532:65532 »
+     nix-b22-entree : podman top (user, uid, huser) : nonroot 65532 165531
+     nix-b22-entree : /proc/<pid>/status Uid : 165531 165531 165531 165531 ; CapEff : 0000000000000000
+     nix-b22-arriere : état running ; User déclaré « 65532:65532 »
+     nix-b22-arriere : podman top (user, uid, huser) : nonroot 65532 165531
+     nix-b22-arriere : /proc/<pid>/status Uid : 165531 165531 165531 165531 ; CapEff : 0000000000000000
+     requête relayée /ping : HTTP 200 ; corps « OK »
+     /api/version : HTTP 200 ; {"Version":"3.7.16","Codename":"cheddar","startDate":"2026-11-27T19:37:16.81897112Z"}
+     /dashboard/ : HTTP 404
+     journal de l'entrée : 0 ERR, 3 WRN, 7 INF
+       2026-11-27T19:37:16Z WRN Traefik can reject some encoded characters in the request path. When your backend is not fully compliant with [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), it is recommended to set t
+       2026-11-27T19:37:16Z WRN aliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving var
+       2026-11-27T19:37:16Z WRN aliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving var
+     exec /bin/sh : refusé (pas de shell)
+     sans argument :
+       état exited (code 1)
+       journal : 1 ERR ; points d'entrée : 
+       …error opening listener: listen tcp :80: bind: permission denied"
+## C4 : nettoyage
+     conteneurs restants : 0 ; image restante : 0
+## C5 : reconstruction de l'image
+     nix build --rebuild de l'image : sortie IDENTIQUE (code 0)
+fin : 2026-11-27T19:37:24Z

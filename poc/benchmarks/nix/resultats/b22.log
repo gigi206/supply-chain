@@ -1,0 +1,33 @@
+début : 2026-11-27T19:33:01Z ; b17.sh blob 847eb396f262c251ab76e8267f1ad0caef726215 ; commit 9129be54e31b3909d37e6fd93d40283dda71d50f ; attributs traefik image ; invocation b221cb8b8fd24da0ad63bbb5321355be
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  493G   75G  87% /home
+## E1 : évaluation depuis le commit
+     traefik : /nix/store/c2wcny0dnibxbraxz4pn0vgjwz422nyv-traefik-3.7.16 (vfyrdzkh7kpdvps6ck7rn6pn7g4jxa16-traefik-3.7.16.drv)
+     image : /nix/store/gan85dm8064p6s2ap1g7jyg4k3ycbrds-traefik.tar.gz (lx5xizyd1nwy87xxvi723kfss6q9b80s-traefik.tar.gz.drv)
+## E2 : vue du cache sans les sorties demandées
+     absent du cache : c2wcny0dnibxbraxz4pn0vgjwz422nyv.narinfo (traefik)
+     absent du cache : gan85dm8064p6s2ap1g7jyg4k3ycbrds.narinfo (image)
+     vue : 3302 narinfo (cache : 3302)
+## E3 : construction
+these 10 derivations will be built:
+these 106 paths will be fetched (280.2 MiB download, 876.8 MiB unpacked):
+     RÉUSSIE : 2026-11-27T19:33:17Z → 2026-11-27T19:36:41Z, 204 s
+     miroir tarballs.nixos.org : 0 ligne(s)
+## E4 : comparaison avec les NarHash publiés dans cache-openbao
+     traefik : sha256-SVNDne4TY+kfV+dHnSg6TXSajWS3d3VIimZkdi4P40A= ; absent du cache (chemin nouveau)
+     image : sha256-JIUVbglXRoiOgeQC4toOSAFpsPw//McO/W3EUIpbWRo= ; absent du cache (chemin nouveau)
+## E5 : provenance
+provenance : 2 sujet(s) ; dépendances 526 (verrou 1, sources FOD 418 dont 3 sans URL, substitués 107) ; construits ici 10
+  source sans URL : stage0-posix-1.9.1-source
+  source sans URL : traefik-3.7.16-go-modules
+  source sans URL : hex0-1.9.1
+## E6 : contrôles de la provenance
+     taille 201323 octets, sha256 8b75fa45e74b5e23…
+     sujet traefik : sha256 égal au fichier
+     sujet gan85dm8064p6s2ap1g7jyg4k3ycbrds-traefik.tar.gz : sha256 égal au fichier
+     .predicate.buildDefinition.buildType : présent
+     .predicate.buildDefinition.externalParameters : présent
+     .predicate.runDetails.builder.id : présent
+     FOD de la fermeture : 418 ; sources listées : 418 ; ÉGAL
+     heures : 2026-11-27T19:33:17Z → 2026-11-27T19:36:41Z ; invocation b221cb8b8fd24da0ad63bbb5321355be
+fin : 2026-11-27T19:36:42Z
