@@ -356,3 +356,12 @@ pas `b11c99a9`. Le choix du tag tient à la lisibilité.
   `b11c99a9` ; V3 conforme).
 - Lintian : la valeur attendue de L1 exclut désormais les lignes `N:`. Passage `-2` de `lintian` ([journal](deb-go-4-lintian-2.log)) :
   prédiction **0 écart**, même sortie que le passage 1.
+
+## Correction (note de 2026-11-27T15:01:44Z) : la note précédente décrivait des changements non appliqués ; rien n'est réécrit
+
+La note « R3 : compléments sur avis du conseiller » et le commit `1e74accd` disent que `deb-go-4.sh` vérifie le copyright en U0 et que
+L1 exclut les lignes `N:`. **C'était faux à ce commit** : le script python qui modifiait `deb-go-4.sh` a échoué sur son quatrième
+remplacement (un texte de commentaire mal recopié), avant d'écrire le fichier. La commande suivante a continué malgré l'échec. Le passage
+`-2` de `lintian` ([journal](deb-go-4-lintian-2.log), lancé à 15:00:55Z) a donc tourné avec l'ancienne valeur attendue : « écarts : 1 »,
+comme le passage 1. Ce n'est pas un essai de la correction. C'est une faute de ma part. Les modifications sont maintenant appliquées et
+relues dans le fichier (`git diff`, `grep`). Passage `-3` ([journal](deb-go-4-lintian-3.log)) : prédiction **0 écart**.

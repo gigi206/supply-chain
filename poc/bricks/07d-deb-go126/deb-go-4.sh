@@ -3,7 +3,7 @@
 # Changements, tous consignés par le diff (resultats/revision-4-predictions.md) : dossier de travail 07d/deb-go-4 (deb-go.sh efface
 # 07d/deb-go par des find à racine littérale, et construction-go.sh le lit) ; journaux deb-go-4-<étape>.log ; packaging d4b7f14c
 # (mesuré à la main, deux layouts) ; SOURCE_DATE_EPOCH du changelog 1.0.0-4 ; version 1.0.0-4 ; copyright validé d8a1747f épinglé
-# (P2 et A6) ; deb neuf différent aussi du deb 1.0.0-3 (A4) ; L0 : deb égal à celui de la couche (analyse), .dsc égal à celui refait
+# (P2, A6 et U0) ; L1 sans les lignes N: ; deb neuf différent aussi du deb 1.0.0-3 (A4) ; L0 : deb égal à celui de la couche (analyse), .dsc égal à celui refait
 # sur l'hôte (source-lintian-4-2.log) ; publier sous le tag neuf 07d-4 (R3), 07d gardé sur b11c99a9. scan : à ne pas rejouer si le
 # binaire est inchangé (R8 le couvre).
 # Brique 07d, étape 6 de la carte : deb de sample-app construit sur l'image de builder avec Go amont (627a3614, étape 5), depuis le
@@ -310,7 +310,9 @@ etape_lintian() { # lintian 2.122.0 de la racine de la 06 (comme lintian-go.sh),
   "${NS[@]}" find ~/.cache/supply-chain-poc/06/lintian/chroot/tmp/07d-deb4 -delete
   attendu "L0 copies retirées de la racine" "$(test -e "$C/tmp/07d-deb4" && echo non || echo oui)" oui
   mesure "L1 deb : code de lintian" "$(cat "$X/deb.code")" 0
-  mesure "L1 deb : étiquettes" "$(sort "$X/deb.out" | paste -sd'|')" \
+  # 1.0.0-4 : lignes N: (commentaire de la dérogation, affiché par --show-overrides) hors comparaison ; la valeur attendue de deb-go.sh
+  # les oubliait (même écart en 1.0.0-3, deb-go-lintian.log ; passages 1 et 2 de deb-go-4-lintian)
+  mesure "L1 deb : étiquettes (hors lignes N:)" "$(grep -v '^N: ' "$X/deb.out" | sort | paste -sd'|')" \
     "O: sample-app: statically-linked-binary [usr/bin/sample-app]|W: sample-app: no-manual-page [usr/bin/sample-app]"
   mesure "L2 source : code de lintian" "$(cat "$X/source.code")" 0
   mesure "L2 source : étiquettes" "$(sort "$X/source.out" | paste -sd'|')" \
@@ -346,7 +348,7 @@ etape_scan() { # Grype hors ligne sur l'arbre du deb de l'essai, base du jour lu
 }
 
 etape_publier() { # ÉCRITURE dans le vrai Zot (compte poc-ecriture, comme s4c.sh publier), ACCORD NOMMÉ : packaging corrigé, tag 07d
-  # R3 (1.0.0-4) : tag neuf 07d-4 ; 07d garde b11c99a9 (packaging de la 1.0.0-3, lu par la provenance de 734e2abd) ; la rétention
+  # R3 (1.0.0-4) : tag neuf 07d-4 ; 07d garde b11c99a9 (packaging de la 1.0.0-3, cité par la provenance de 734e2abd : construction-go-provenance.log, ligne 14) ; la rétention
   # de Zot ne supprime pas les manifestes sans tag (deleteUntagged false sur **), le choix du tag tient à la lisibilité
   local TAG4=07d-4 PKG3=sha256:b11c99a972a873eace24d8090ad50ae45c40e1d9aa531629b97223219d68e1db
   local d1 d2 a
@@ -355,6 +357,7 @@ etape_publier() { # ÉCRITURE dans le vrai Zot (compte poc-ecriture, comme s4c.s
   [ -s "$T/layout-1/index.json" ] || { echo "KO   lancer d'abord prealables" >&2; exit 1; }
   attendu "U0 variante sans modification hors commit" "$(git -C "$repo" status --porcelain -- "$PKGV" | wc -l)" 0
   attendu "U0 tag s4c avant (packaging en service)" "$(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/entrees/sample-app/packaging-deb:s4c" < /dev/null)" "$PKG06"
+  attendu "U0 copyright de la variante = texte validé (avant toute écriture)" "$(sha "$PKGV/debian/copyright")" "$CR4"
   attendu "U0 tag $TAG4 absent avant" "$(SSL_CERT_FILE=$P/ca-poc.crt crane ls "$REG_HOTE/entrees/sample-app/packaging-deb" < /dev/null | grep -cx "$TAG4" || true)" 0
   attendu "U0 tag 07d avant (packaging de la 1.0.0-3)" "$(SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/entrees/sample-app/packaging-deb:07d" < /dev/null)" "$PKG3"
   find ~/.cache/supply-chain-poc/07d/deb-go-4/auth ~/.cache/supply-chain-poc/07d/deb-go-4/tire -delete 2> /dev/null || true
