@@ -532,3 +532,18 @@ témoin identique ; le gabarit 1.0.0-4 ne change que la ligne du bundle (`517161
 
 Suite de R6, chacune sur accord nommé : `porte-go-4.sh juger` (Jobs de la porte) ; puis `declencheurs-go-4.sh gabarit` et
 `reconstruire` (purge du PipelineRun de la tête et rattrapage ; ssh et sudo sur sc-confiance pour l'audit ; refusé de 23:00 à 08:00 UTC).
+
+## R6b : résultat (écrit à 2026-11-27T16:05:02Z)
+
+Accord du propriétaire « J'autorise », verbatim (message à 16:03:26Z), sur la question « Autorises-tu les Jobs de la porte qui jugent le
+deb 1.0.0-4 (17cc214b) ? » (options « J'autorise » et « Plus tard »). `juger` lancé à 16:03:34Z, HEAD `af68593b` ;
+[journal](porte-go-4-juger.log) : **0 écart**. J0 : `taches.yml` du cluster = dépôt (`95a9f5fa…`), 0 PipelineRun en cours. J1 deb `17cc214b` :
+`ec` en succès, sans violation, `trusted_task.tagged`, horodatage 4/4, cinq règles du PoC parmi les succès. J2 : VSA et scan refusés
+(attendu). J3 témoin `60f25f5c` : `true`, ok, ok. **R6b : tenue.**
+
+## R6d et R6e : déclencheurs, prédictions (note de 2026-11-27T16:05:02Z), NON LANCÉS
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| R6d | `gabarit` (accord nommé, [journal](declencheurs-go-4-gabarit.log)) : G0 gabarit en service sur `517161f1`, sauvé dans `avant.json`, rendu à une ligne près ; G1 gabarit sur `8ca3739a`, generation 3 (2 après l'étape 7), gestionnaire kubectl, étiquettes et annotations inchangées ; G2 Trigger inchangé ; G3 passage suivant du rattrapage PRESENT sans création, PipelineRun de la tête au même UID, 0 PipelineRun créé | Haute |
+| R6e | `reconstruire` (accord nommé, ssh et sudo sur sc-confiance pour l'audit ; refusé de 23:00 à 08:00 UTC ; [journal](declencheurs-go-4-reconstruire.log)) : R0 tête du PipelineRun sur `517161f1`, archivé ; R1 suspension, purge, 0 TaskRun restant ; R2 reprise, recréation par le rattrapage (UID neuf, origine rattrapage, CREE) ; R3 réussi, bundle `8ca3739a`, spec = `s6-07d-deb4-1`, 3/3 TaskRuns, construire en Kata ; **artefact `17cc214b`** (sinon arrêt sans re-pointer) ; R4 signé par Chains, une création par `declencheurs:rattrapage-deb` dans l'audit de l'API ; R5 enveloppes : `17cc214b` 4 → 6, `734e2abd` 6 → 6 ; passage suivant PRESENT, CronJob non suspendu. Durée : de l'ordre d'un PipelineRun (6 à 39 min aujourd'hui) | Haute |
