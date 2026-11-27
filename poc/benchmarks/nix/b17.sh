@@ -13,7 +13,7 @@ export LC_ALL=C
 ICI=$(cd "$(dirname "$0")" && pwd)
 DEPOT=$(git -C "$ICI" rev-parse --show-toplevel)
 REL=${ICI#"$DEPOT"/}
-NOM=b17; ATTRS=(web app image)
+NOM=${NOM:-b17}; DOSSIER=${DOSSIER:-b15}; ATTRS=(web app image)   # B18 : DOSSIER=b18 NOM=b18
 EXTRA=()
 [ "${TEMOIN:-}" = echec ] && { NOM=b17-temoin-echec; ATTRS=(web); EXTRA=(--max-jobs 0); }
 W=$HOME/.cache/supply-chain-poc/nix-$NOM
@@ -34,7 +34,7 @@ J=$W/$NOM.log
 exec > "$J" 2>&1
 export XDG_CACHE_HOME=$W/xdg
 R=$W/racine; S="local?root=$R"
-REF="git+file://$DEPOT?rev=$REV&dir=$REL/b15"
+REF="git+file://$DEPOT?rev=$REV&dir=$REL/$DOSSIER"
 echo "début : $(date -u +%FT%TZ) ; b17.sh blob $BLOB ; commit $REV ; attributs ${ATTRS[*]} ; invocation ${INVOCATION_ID:-aucune}"
 nix --version; df -h "$HOME" | tail -1
 
@@ -67,22 +67,23 @@ else
 fi
 echo "     miroir tarballs.nixos.org : $(grep -c 'tarballs.nixos.org' "$W/build.log" || true) ligne(s)"
 
-echo "## E4 : comparaison avec B15 (NarHash publiés dans cache-openbao)"
+echo "## E4 : comparaison avec les NarHash publiés dans cache-openbao"
 for a in "${ATTRS[@]}"; do
   p=${SORTIE[$a]}; n=$(nix path-info --store "$S" --json --json-format 1 "$p" | jq -r '.[].narHash')
-  c=$(sed -n 's/^NarHash: //p' "$CACHE/${p:11:32}.narinfo" 2>/dev/null)
-  c=$(nix hash convert --to sri --hash-algo sha256 "${c#sha256:}" 2>/dev/null || echo "?")
-  echo "     $a : $n ; cache $c ; $( [ "$n" = "$c" ] && echo IDENTIQUE || echo DIFFÉRENT)"
+  if [ -e "$CACHE/${p:11:32}.narinfo" ]; then
+    c=$(sed -n 's/^NarHash: //p' "$CACHE/${p:11:32}.narinfo"); c=$(nix hash convert --to sri --hash-algo sha256 "${c#sha256:}" 2>/dev/null || echo "?")
+    echo "     $a : $n ; cache $c ; $( [ "$n" = "$c" ] && echo IDENTIQUE || echo DIFFÉRENT)"
+  else echo "     $a : $n ; absent du cache (chemin nouveau)"; fi
 done
 
 echo "## E5 : provenance"
 SORTIES_JSON=$(for a in "${ATTRS[@]}"; do jq -n --arg a "$a" --arg p "${SORTIE[$a]}" '{($a): $p}'; done | jq -s 'add')
 DRVS_JSON=$(for a in "${ATTRS[@]}"; do echo "${DRV[$a]}"; done | jq -R . | jq -s .)
-jq -n --arg store "$S" --arg racine "$R" --argjson sorties "$SORTIES_JSON" --argjson drvs "$DRVS_JSON" --arg rev "$REV" --arg dir "$REL/b15" \
+jq -n --arg store "$S" --arg racine "$R" --argjson sorties "$SORTIES_JSON" --argjson drvs "$DRVS_JSON" --arg rev "$REV" --arg dir "$REL/$DOSSIER" \
    --arg blob "$BLOB" --argjson opts "$(printf '%s\n' "${OPTS[@]}" | sed "s|$HOME|~|g" | jq -R . | jq -s .)" --arg debut "$DEBUT" --arg fin "$FIN" \
    --arg inv "${INVOCATION_ID:-aucune}" --arg nixv "$(nix --version | awk '{print $3}')" --argjson meta "$(nix flake metadata --json "$REF")" \
    --arg cle "${PUB%%:*}" --arg subst "file://~/.cache/supply-chain-poc/nix-cache/cache-openbao (vue sans les sorties)" \
-   --arg refsc "git+file:<dépôt>?rev=$REV&dir=$REL/b15" \
+   --arg refsc "git+file:<dépôt>?rev=$REV&dir=$REL/$DOSSIER" \
    '{store:$store, racine:$racine, sorties:$sorties, derivations:$drvs, rev:$rev, dir:$dir, scriptBlob:$blob, options:$opts,
      debut:$debut, fin:$fin, invocation:$inv, nixVersion:$nixv, flakeMetadata:$meta, cleCache:$cle, substitut:$subst, flakeRefSansChemin:$refsc}' > "$W/faits.json"
 P=$W/$NOM-provenance.enonce.json
