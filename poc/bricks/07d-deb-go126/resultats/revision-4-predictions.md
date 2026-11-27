@@ -394,3 +394,28 @@ Lancé à 15:06:05Z, HEAD `9bbbaa37` ; [journal](r4-inchanges.log) : 8 cas, **1 
 attendue, pas une différence de fond. Les 7 autres cas sont conformes : verrou inchangé et égal à celui du packaging publié,
 `e47f8719` servi, rendu de `construire-deb` égal et sans référence au packaging, signature inchangée, tag `:07d` = `fc29f221`.
 Valeur attendue corrigée ; passage `-2` ([journal](r4-inchanges-2.log)) : 8 cas, 0 écart.
+
+## R4 : résultat (écrit à 2026-11-27T15:08:04Z)
+
+Passage `-2` ([journal](r4-inchanges-2.log)) : **8 cas, 0 écart**. Fermeture `e47f8719` et `construire-deb` `fc29f221` servent telles
+quelles. **R4 : tenue.**
+
+## R5 : `construction-go-4.sh` et prédiction de `prealables` (note de 2026-11-27T15:08:04Z)
+
+[`construction-go-4.sh`](../construction-go-4.sh) est une copie de `construction-go.sh`, avec un `diff` de 102 lignes `<`/`>`. Changements :
+- l'en-tête, les 10 chemins littéraux `07d/construction-go/` et `TD` vers `deb-go-4` ;
+- la pipeline signée versionnée dans `deb/sample-app-deb-4.signee.yaml`, la 1.0.0-3 étant lue seulement (`SIG_PIPE3`) ;
+- `PKGGO` `d4b7f14c` et les digests attendus de l'essai 1.0.0-4 (`17cc214b`, `b87f58bd`) ;
+- les PipelineRuns `s6-07d-deb4-1` et `-2`, et le négatif Q3 sur `d4b7f14c` ;
+- le bundle sous `:07d-4`, avec V0 et V3 qui vérifient que `:07d` reste sur `517161f1` ;
+- le TriggerTemplate attendu sur `517161f1` en A2 ;
+- `PIPEGO` à remplir après `bundle_pipeline` : `admission`, `pipeline` et `provenance` refusent avant ;
+- `signer_tache` et `bundle_tache` retirés, puisque R4 montre la tâche inchangée ;
+- la nouvelle comparaison C5 ;
+- les journaux `construction-go-4-*`.
+
+La liste revue de la porte ne change pas : elle porte les tâches, et `construire-deb` `fc29f221` y est déjà.
+
+| Id | Prédiction (`prealables`, [journal](construction-go-4-prealables.log) ; hôte, Zot jetable 127.0.0.1:5080) | Confiance |
+|---|---|---|
+| R5a | 0 KO. C1-C2 : témoins de la 06 reproduits comme le 26/11 ; C3 : construire-deb 07d contre 06, 2 lignes ; C4 : `packaging-deb@f0ed7a71` → `d4b7f14c` parmi les lignes changées ; **C5 : pipeline signée de la 1.0.0-3 vérifiée, et le rendu 1.0.0-4 ne diffère que par `packaging-deb@b11c99a9` → `d4b7f14c`** | Haute |
