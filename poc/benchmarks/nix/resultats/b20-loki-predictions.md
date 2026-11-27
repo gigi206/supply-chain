@@ -85,3 +85,11 @@ Rien n'est écrit dans `cache-openbao`.
 | P3 | Rien n'est déployé : `/etc/prometheus/regles/alertes.yml` garde le sha256 `a2d66710…` | relevé après l'étape |
 
 Le déploiement (étape `deployer` : installation et redémarrage de Prometheus) attend un accord nommé.
+
+**Mesures**, à 16:36:47Z, commit `69477cb9` :
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| P1 | [b20-regles.log](../../../bricks/19-observabilite/resultats/b20-regles.log) : promtool 3.13.5, « SUCCESS: 18 rules found », puis « SUCCESS » pour tous les tests | Juste |
+| P2 | [b20-reference.log](../../../bricks/19-observabilite/resultats/b20-reference.log) : la nouvelle expression rend « (aucun résultat) ». Les autres expressions d'alerte ne rendent aucune série, donc aucune alerte ne sonnerait à 16:36Z | Juste |
+| P3 | À 16:37:09Z, `/etc/prometheus/regles/alertes.yml` garde le sha256 `a2d66710…`, et la copie `/tmp/regles-test` de la VM est effacée | Juste |
