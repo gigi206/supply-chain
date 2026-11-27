@@ -1,0 +1,299 @@
+# notices des fichiers liés de go1.26.11, passe élargie, 2026-11-27T11:39:20Z, c7d00845
+OK   sha256 de l'archive : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   sha256 du deb : 7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+OK   fichiers liés (même nombre que R0) : 701
+## fichiers liés avec au moins une ligne au motif élargi (hors en-tête habituel)
+bufio/bufio.go : 1 ligne(s)
+    The bytes are taken from at most one Read on the underlying [Reader],
+context/context.go : 2 ligne(s)
+    When a Context is canceled, all Contexts derived from it are also canceled.
+    For example, if childContext is derived from parentContext:
+crypto/elliptic/nistec.go : 1 ligne(s)
+    nistCurve is a Curve implementation based on a nistec Point.
+crypto/hpke/hpke.go : 2 ligne(s)
+    Export produces a secret value derived from the shared key between sender and
+    Export produces a secret value derived from the shared key between sender and
+crypto/internal/fips140/aes/aes_generic.go : 1 ligne(s)
+    This code is hereby placed in the public domain.
+crypto/internal/fips140/aes/gcm/ghash.go : 1 ligne(s)
+    updateBlocks extends y with more polynomial terms from blocks, based on
+crypto/internal/fips140/bigmod/nat.go : 2 ligne(s)
+    The announced length of x is set based on the actual bit size of the input,
+    based on whether 2x + b overflows m.
+crypto/internal/fips140/edwards25519/scalar.go (notice de R0) : 4 ligne(s)
+    fiat-crypto code comes under the following license.
+    Copyright (c) 2015-2020 The fiat-crypto Authors. All rights reserved.
+    1. Redistributions of source code must retain the above copyright
+    This implementation is adapted from the one
+crypto/internal/fips140/nistec/fiat/p224_invert.go : 1 ligne(s)
+    The sequence of 11 multiplications and 223 squarings is derived from the
+crypto/internal/fips140/nistec/fiat/p384_invert.go : 1 ligne(s)
+    The sequence of 15 multiplications and 383 squarings is derived from the
+crypto/internal/fips140/nistec/fiat/p521_invert.go : 1 ligne(s)
+    The sequence of 13 multiplications and 520 squarings is derived from the
+crypto/internal/fips140/nistec/p224.go : 1 ligne(s)
+    significant bit, based on the encoding type byte.
+crypto/internal/fips140/nistec/p224_sqrt.go : 2 ligne(s)
+    The constant-time implementation is adapted from Thomas Pornin's ecGFp5.
+    The sequence of 10 multiplications and 126 squarings is derived from the
+crypto/internal/fips140/nistec/p256_asm.go : 3 ligne(s)
+    significant bit, based on the encoding type byte.
+    The sequence of 7 multiplications and 253 squarings is derived from the
+    The sequence of 12 multiplications and 255 squarings is derived from the
+crypto/internal/fips140/nistec/p256_asm_amd64.s : 1 ligne(s)
+    Negate y2in based on sign
+crypto/internal/fips140/nistec/p256_ordinv.go : 1 ligne(s)
+    The sequence of 38 multiplications and 254 squarings is derived from
+crypto/internal/fips140/nistec/p384.go : 2 ligne(s)
+    significant bit, based on the encoding type byte.
+    The sequence of 14 multiplications and 381 squarings is derived from the
+crypto/internal/fips140/nistec/p521.go : 2 ligne(s)
+    significant bit, based on the encoding type byte.
+    The sequence of 0 multiplications and 519 squarings is derived from the
+crypto/internal/fips140/rsa/keygen.go : 1 ligne(s)
+    The probability of this check failing when d is derived from
+crypto/internal/fips140/sha3/shake.go : 2 ligne(s)
+    N is used to define functions based on cSHAKE, it can be empty when plain
+    N is used to define functions based on cSHAKE, it can be empty when plain
+crypto/internal/impl/impl.go : 1 ligne(s)
+    The implementation might be available or not based on CPU support. If
+crypto/rsa/pkcs1v15.go : 1 ligne(s)
+    - [0] “Chosen Ciphertext Attacks Against Protocols Based on the RSA Encryption
+crypto/rsa/rsa.go : 2 ligne(s)
+    side channels, or could be mathematically derived from other public values.
+    We can operate on keys based on d alone, but they can't be encoded with
+crypto/sha3/sha3.go : 2 ligne(s)
+    N is used to define functions based on cSHAKE, it can be empty when plain
+    N is used to define functions based on cSHAKE, it can be empty when plain
+crypto/tls/cipher_suites.go : 1 ligne(s)
+    Cipher suites are filtered but not reordered based on the application and
+crypto/tls/common.go : 5 ligne(s)
+    GetCertificate returns a Certificate based on the given
+    cipher suite based on logic that takes into account inferred client
+    will send a list of configs to retry based on the set of
+    supportedVersionsFromMax returns a list of supported versions derived from a
+    … 1 de plus
+crypto/tls/handshake_client.go : 2 ligne(s)
+    make up a list based on the acceptable certificate types, to help
+    Filter the signature schemes based on the certificate types.
+crypto/tls/key_agreement.go : 1 ligne(s)
+    using a hash based on the sigType. It can only be used for TLS 1.0 and 1.1.
+crypto/tls/quic.go : 1 ligne(s)
+    Secrets for the Initial encryption level are derived from the initial
+crypto/x509/cert_pool.go : 1 ligne(s)
+    systemPool indicates whether this is a special pool derived from the
+crypto/x509/constraints.go : 2 ligne(s)
+    checking implemented in this file is based on a technique originally
+    The basic concept is based on the fact that constraints describe possibly
+crypto/x509/verify.go : 3 ligne(s)
+    Expired results when a certificate has expired, based on the time
+    based on the ABNF for a “Mailbox” from RFC 2821. According to RFC 5280,
+    Space (char 32) is not allowed based on the
+crypto/x509/x509.go : 8 ligne(s)
+    otherwise be produced based on the other fields. The ExtraExtensions
+    Identifier to use for signing, based on the key type. If sigAlgo is not zero
+    CreateCertificate creates a new X.509 v3 certificate based on a template.
+    The AuthorityKeyId will be taken from the SubjectKeyId of parent, if any,
+    … 4 de plus
+encoding/pem/pem.go : 1 ligne(s)
+    Type    string            // The type, taken from the preamble (i.e. "RSA PRIVATE KEY").
+hash/crc32/crc32_amd64.s : 1 ligne(s)
+    Based on https://www.intel.com/content/dam/www/public/us/en/documents/white-papers/fast-crc-computation-generic-polynomials-pclmulqdq-paper.pdf
+internal/bisect/bisect.go : 2 ligne(s)
+    based on the caller's stack, to identify the specific calling contexts that the
+    based on that stack.
+internal/chacha8rand/chacha8.go : 1 ligne(s)
+    based on ChaCha8. It is used by both runtime and math/rand/v2
+internal/cpu/cpu.go : 1 ligne(s)
+    processOptions enables or disables CPU feature values based on the parsed env string.
+internal/poll/fd.go : 1 ligne(s)
+    Return the appropriate closing error based on isFile.
+internal/runtime/cgroup/line_reader.go : 1 ligne(s)
+    which cannot be imported from a runtime package.
+internal/runtime/maps/map.go : 1 ligne(s)
+    The map design is based on Abseil's "Swiss Table" map design
+internal/runtime/maps/runtime_faststr.go : 1 ligne(s)
+    The 64 threshold was chosen based on performance of BenchmarkMapStringKeysEight,
+internal/runtime/maps/table.go : 1 ligne(s)
+    TODO: This should likely be based on byte size, as copying costs will
+internal/strconv/ftoadbox.go : 1 ligne(s)
+    and adjusts the decimal point based on exp.
+math/big/natmul.go : 1 ligne(s)
+    Karatsuba multiplication is based on the observation that
+math/log.go (notice de R0) : 6 ligne(s)
+    The original C code, the long comment, and the constants
+    and came with this notice. The go code is a simpler
+    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+    Permission to use, copy, modify, and distribute this
+    … 2 de plus
+net/conf.go : 4 ligne(s)
+    netGo  bool // prefer go approach, based on build tag and GODEBUG
+    netCgo bool // prefer cgo approach, based on build tag and GODEBUG
+    initConfVal initializes confVal based on the environment
+    The remainder of this function sets preferCgo based on
+net/dnsclient_unix.go : 1 ligne(s)
+    Value taken from https://dnsflagday.net/2020/.
+net/http/cookie.go : 1 ligne(s)
+    extraCookieLength derived from typical length of cookie attributes
+net/http/h2_bundle.go : 6 ligne(s)
+    A list of the possible cipher suite ids. Taken from
+    based on the TLS null, stream or block cipher type"
+    TODO: add support for sharing conns based on cert names
+    TODO: adjust buffer writing sizes based on server config, frame size updates from peer, etc
+    … 2 de plus
+net/http/servemux121.go : 1 ligne(s)
+    Most of this code is derived from commit 08e35cc334.
+net/http/server.go : 1 ligne(s)
+    is derived from the base context and has a ServerContextKey
+net/http/transfer.go : 5 ligne(s)
+    parseTransferEncoding sets t.Chunked based on the Transfer-Encoding header.
+    Logic based on response type or status
+    Logic based on Transfer-Encoding
+    Logic based on Content-Length
+    … 1 de plus
+net/http/transport.go : 4 ligne(s)
+    queueForDial queues w to wait for permission to begin dialing.
+    Once w receives permission to dial, it will do so in a separate goroutine.
+    dialConnFor has received permission to dial w.cm and is counted in t.connCount[w.cm.key()].
+    which may in turn give a different waiting goroutine permission to dial.
+net/mptcpsock_linux.go : 1 ligne(s)
+    SOL_MPTCP only supported from kernel 5.16.
+net/net.go : 1 ligne(s)
+    Based on the err, it sets the UnwrapErr, IsTimeout, IsTemporary, IsNotFound fields.
+net/netip/netip.go : 1 ligne(s)
+    Aside from sorting based on the masked address, this use of
+net/textproto/reader.go : 1 ligne(s)
+    200 bytes is based on benchmarks circa Go 1.20.
+net/url/url.go : 1 ligne(s)
+    setPath sets the Path and RawPath fields of the URL based on the provided
+os/env.go : 1 ligne(s)
+    Expand replaces ${var} or $var in the string based on the mapping function.
+os/error.go : 1 ligne(s)
+    report that permission is denied. It is satisfied by [ErrPermission] as well
+os/types.go : 1 ligne(s)
+    the decision may be based on the path names.
+reflect/map.go : 2 ligne(s)
+    must not be derived from an unexported field.
+    must not be derived from an unexported field.
+reflect/value.go : 1 ligne(s)
+    must not be derived from an unexported field.
+regexp/onepass.go : 1 ligne(s)
+    onePassNext selects the next actionable state of the prog, based on the input character.
+regexp/syntax/parse.go : 1 ligne(s)
+    PCRE and languages based on it (specifically, PHP and Ruby)
+runtime/arena.go : 1 ligne(s)
+    Double-check it's aligned to the physical page size. Based on the current
+runtime/cgocall.go : 1 ligne(s)
+    taken from the frame structure, records the results in the frame,
+runtime/debug.go : 2 ligne(s)
+    - and, on Linux, the process’s average CPU throughput limit based on cgroup CPU
+    The Go runtime periodically updates the default value based on changes to
+runtime/extern.go : 1 ligne(s)
+    they are based on powers of two: KiB means 2^10 bytes, MiB means 2^20 bytes,
+runtime/histogram.go : 1 ligne(s)
+    Values are then placed into sub-buckets based on the value of
+runtime/lock_spinbit.go : 2 ligne(s)
+    are based on atomic 8-bit swap operations on the low byte; bits 2 through 7
+    Bit 8, mutexSpinning, is a try-lock that grants a waiting M permission to
+runtime/malloc.go : 5 ligne(s)
+    This was originally based on tcmalloc, but has diverged quite a bit.
+    On most 64-bit platforms, we limit this to 48 bits based on a
+    Identify which memory layout is in use based on the system
+    based on amount of remaining free space.
+    … 1 de plus
+runtime/mbitmap.go : 1 ligne(s)
+    of runnable goroutines. I don't think this is necessary, based on what we've seen, but
+runtime/mcache.go : 1 ligne(s)
+    maybe based on the existing debugReusableLog.
+runtime/memmove_amd64.s (notice de R0) : 8 ligne(s)
+    Derived from Inferno's libkern/memmove-386.s (adapted for amd64)
+    Copyright © 1994-1999 Lucent Technologies Inc. All rights reserved.
+    Revisions Copyright © 2000-2007 Vita Nuova Holdings Limited (www.vitanuova.com).  All rights reserved.
+    Portions Copyright 2009 The Go Authors. All rights reserved.
+    … 4 de plus
+runtime/metrics.go : 2 ligne(s)
+    Derived from values in heapStatsDelta.
+    Compute the value based on the stats we have.
+runtime/mgc.go : 4 ligne(s)
+    computed in the CPU stats is based on maxprocs, and we want them
+    transition and handles it specially based on the
+    computed in the CPU stats is based on maxprocs, and we want them to be
+    handles it specially based on the wait reason.
+runtime/mgclimit.go : 2 ligne(s)
+    resetCapacity updates the capacity based on GOMAXPROCS. Must not be called
+    The top limiterEventBits bits of the timestamp are derived from the current time
+runtime/mgcpacer.go : 2 ligne(s)
+    is based on a steady-state scannable heap size, we assume this means our
+    memoryLimitHeapGoal returns a heap goal derived from memoryLimit.
+runtime/mgcscavenge.go : 9 ligne(s)
+    soft-capped at using scavengePercent of the mutator's time, based on
+    physical page, based on maxPhysPageSize.
+    The RSS goal is based on the current heap goal with a small overhead
+    The pacing is based on scavengePageRate, which applies to both regular and
+    … 5 de plus
+runtime/mpagealloc.go : 2 ligne(s)
+    because it's derived from inUse, which never shrinks.
+    based on sum.end.
+runtime/mpallocbits.go : 1 ligne(s)
+    This implementation is based on shrinking the length of
+runtime/mstats.go : 2 ligne(s)
+    is computed based on the amount of reachable data and the
+    The rest of the stats below are either derived from the above or
+runtime/panic.go : 1 ligne(s)
+    the appropriate defer calls based on the bitmask and fn/arg information stored
+runtime/proc.go : 5 ligne(s)
+    handles it specially based on the wait reason.
+    handles it specially based on the wait reason.
+    The check is based on number of running M's, if 0 -> deadlock.
+    This is based on forcegchelper.
+    … 1 de plus
+runtime/rand.go : 1 ligne(s)
+    some random data based on the current time.
+runtime/signal_unix.go : 1 ligne(s)
+    adjustSignalStack adjusts the current stack guard based on the
+runtime/sigqueue.go : 1 ligne(s)
+    Synchronization between sigsend and signal_recv is based on the sig.state
+runtime/tagptr_64bit.go : 1 ligne(s)
+    In addition to the 16 bits (or other, depending on arch/os) taken from the top,
+runtime/time.go : 4 ligne(s)
+    If we return a monotonic time based on the fake clock,
+    If we return a monotonic time based on the real monotonic clock,
+    run examines the first timer in ts. If it is ready based on now,
+    based on seq, so no need to keep telling
+runtime/trace.go : 2 ligne(s)
+    starting state. These status events are emitted based on context, generally based
+    events based on the G's status. We need the global trace buffer flush
+runtime/traceback.go : 1 ligne(s)
+    resolveInternal fills in u.frame based on u.frame.fn, pc, and sp.
+runtime/tracecpu.go : 1 ligne(s)
+    We're going to conditionally write to one of two buffers based on the
+runtime/tracestatus.go : 1 ligne(s)
+    writeProcStatusForP emits a ProcStatus event for the provided p based on its status.
+runtime/tracetime.go : 1 ligne(s)
+    This is based on the fact that fundamentally the execution tracer won't emit
+runtime/vdso_linux.go : 1 ligne(s)
+    This code was originally based on the sample Linux vDSO parser at
+slices/zsortanyfunc.go : 1 ligne(s)
+    The algorithm based on pattern-defeating quicksort(pdqsort), but without the optimizations from BlockQuicksort.
+slices/zsortordered.go : 1 ligne(s)
+    The algorithm based on pattern-defeating quicksort(pdqsort), but without the optimizations from BlockQuicksort.
+sort/zsortfunc.go : 1 ligne(s)
+    The algorithm based on pattern-defeating quicksort(pdqsort), but without the optimizations from BlockQuicksort.
+sort/zsortinterface.go : 1 ligne(s)
+    The algorithm based on pattern-defeating quicksort(pdqsort), but without the optimizations from BlockQuicksort.
+unicode/tables.go : 1 ligne(s)
+    0xA9: pS | pp,  // '©'
+vendor/golang.org/x/crypto/cryptobyte/asn1.go : 1 ligne(s)
+    We don't want different behavior based on the architecture.
+vendor/golang.org/x/net/dns/dnsmessage/message.go : 1 ligne(s)
+    Do not pre-allocate based on info in p.header, since
+vendor/golang.org/x/net/http/httpproxy/proxy.go : 1 ligne(s)
+    based on environment variables, as provided by net/http's
+vendor/golang.org/x/text/secure/bidirule/bidirule.go : 1 ligne(s)
+    The following guarantees can be made based on the above:
+vendor/golang.org/x/text/unicode/bidi/prop.go : 1 ligne(s)
+    TODO: these lookup methods are based on the generated trie code. The returned
+vendor/golang.org/x/text/unicode/norm/composition.go : 1 ligne(s)
+    insert are decomposed and reordered based on CCC. The compose method can
+fichiers liés concernés : 108
+## bilan : 3 cas, 0 écart(s)

@@ -109,3 +109,4 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 - « Environ 4 h 58 min », annoncé à 09:02:41Z, n'avait été calculé par aucun script. La somme complète à 09:02:18Z valait 5 h 07 min 31 s.
 | 11:07:11 (27/11) | 11:08:21Z | révision 1.0.0-4 : R0 lancé (5 cas), tri des 26 fichiers, notice fiat-crypto, BSD-1-Clause et politique lues, consignation (début = fin de la tranche précédente) |
 | 11:38:19 (27/11) | 11:39:15Z | révision 1.0.0-4 : décision « Ajouter les deux », lecteurs de la politique, script et prédiction R0b (début : message « Ajouter les deux » du journal de session ; attente non comptée) |
+| 11:39:20 (27/11) | 11:40:49Z | révision 1.0.0-4 : R0b lancé (108 fichiers), tri ligne à ligne, relecture de cinq fichiers dans l'archive, consignation (début = fin de la tranche précédente, à la seconde de l'en-tête près) |

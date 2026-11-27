@@ -75,3 +75,23 @@ from, based on, ported from…).
 | Id | Prédiction | Confiance |
 |---|---|---|
 | R0b | 3 cas, 0 écart (empreintes, 701 fichiers). Plus de fichiers concernés qu'en R0 (26), surtout des faux positifs (« based on », « derived from » dans la documentation). Les trois notices de R0 sont là. Des provenances sans licence propre sont possibles (algorithmes cités, `strconv`, `math`, `sort`, `crypto`) ; aucune autre notice de licence n'est attendue, mais elle n'est pas exclue | Faible |
+
+## R0b : résultat (écrit à 2026-11-27T11:40:49Z)
+
+Lancé à 11:39:20Z (en-tête), HEAD `c7d00845`, celui de la prédiction ; [journal](notices-liees-large.log) : 3 cas, 0 écart, 701 fichiers,
+**108 concernés**. Tri à la main, ligne par ligne. Un affichage de tri (hors journal) rattachait à `bigmod/nat.go`, `math/big/natmul.go`
+et `runtime/mcache.go` les lignes des fichiers marqués « notice de R0 ». Ces fichiers ont été relus dans l'archive : seul `bigmod/nat.go`
+porte vraiment une notice (fiat-crypto).
+
+| Fichier lié | Notice | Suite |
+|---|---|---|
+| `runtime/memmove_amd64.s` | Inferno (MIT) | déjà dans la table |
+| `math/log.go` | SunPro | table (décision « Ajouter les deux ») |
+| `crypto/internal/fips140/edwards25519/scalar.go` | fiat-crypto (forme BSD-1-Clause) | table |
+| **`crypto/internal/fips140/bigmod/nat.go`** | **fiat-crypto, même bloc** (inédit en R0) | table, même décision |
+| **`crypto/internal/fips140/aes/aes_generic.go`** | **code de référence Rijndael, « hereby placed in the public domain »**, avec une clause de garantie | aucun identifiant SPDX pour le domaine public : notice dans le `Comment:`, expression inchangée ; relu par le propriétaire avec le texte (R1) |
+| `runtime/vdso_linux.go`, `nistec/p224_sqrt.go`, `hash/crc32/crc32_amd64.s`, `internal/runtime/maps/map.go`, `sort/zsort*.go` | provenance d'un algorithme ou d'un code (« originally based on », « adapted from », « Based on »), **sans notice reproduite** | rien à reproduire ; réserve |
+| les 100 autres | faux positifs (« based on », « derived from », « permission » dans le code) | — |
+
+**R0b : tenue.** Il y a plus de fichiers qu'en R0 et surtout des faux positifs ; les trois notices de R0 sont là. « Aucune autre notice
+n'est attendue, mais elle n'est pas exclue » : deux sont apparues (une seconde fiat-crypto, et le domaine public).
