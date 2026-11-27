@@ -51,7 +51,8 @@ Mode amont (ajouté à sec le 27/11/2026, brique 07d étape 8 : deb compilé par
   paquets.py amont <fichier.deb> <archive officielle de Go, tar.gz> --sbom <sortie.json> --table <JSON> [--spdx-details <dossier>]
 la version de Go du binaire unique de ./usr/bin doit être la première ligne de go/VERSION de l'archive ; la table (revue par le
 propriétaire, liée à la version et au sha256 de l'archive) donne, pour chaque fichier de l'archive, la forme du texte (« fichier »
-entier, ou « en-tête » : lignes « // » du début, préfixe retiré), son sha256, son expression (ou null : hors de l'expression), et
+entier, « en-tête » : lignes « // » du début, préfixe retiré, ou « bloc » : lignes de commentaire de la ligne « debut » à la ligne
+« fin », préfixe et blancs retirés, « debut » unique dans le fichier ; forme ajoutée le 27/11/2026), son sha256, son expression (ou null : hors de l'expression), et
 s'il ne vaut que lié au binaire (chaîne cherchée dans le binaire, témoins runtime/asm_amd64.s présent et runtime/asm_arm.s absent).
 Une entrée n'est appliquée que si son texte a le sha256 de la table ET si elle porte une revue ; sinon le second composant est
 NOASSERTION (licences.py le refusera). Fichiers lus en mémoire, jamais extraits ; tout membre hors de go/, absent, répété ou non
@@ -579,6 +580,19 @@ def entete(texte):
     return "\n".join(out)
 
 
+def bloc(texte, debut, fin):
+    """Bloc de commentaire d'un fichier source : de la ligne « debut » (unique) à la première ligne « fin » qui suit, comparées
+    après retrait du préfixe « // » et des blancs ; chaque ligne rendue sous cette forme. Refus si un repère manque."""
+    lignes = [re.sub(r"^\s*//", "", x).strip() for x in texte.splitlines()]
+    i = [n for n, x in enumerate(lignes) if x == debut]
+    if len(i) != 1:
+        raise Refus(f"repère de début « {debut} » : {len(i)} ligne(s), 1 attendue")
+    j = [n for n in range(i[0], len(lignes)) if lignes[n] == fin]
+    if not j:
+        raise Refus(f"repère de fin « {fin} » absent après le début")
+    return "\n".join(lignes[i[0]:j[0] + 1])
+
+
 def lire_archive_go(b, chemins):
     """Fichiers ordinaires demandés de l'archive officielle de Go (tar.gz, racine go/), lus en mémoire ; Refus sinon."""
     try:
@@ -659,7 +673,8 @@ def amont(deb, arch, table, details=None):
         raise Refus(f"version de Go du binaire hors de la forme goX.Y.Z : {go}")
     entrees = table.get("entrees") or []
     for e in entrees:
-        if e.get("forme") not in ("fichier", "en-tête") or not str(e.get("chemin", "")).startswith("go/"):
+        if e.get("forme") not in ("fichier", "en-tête", "bloc") or not str(e.get("chemin", "")).startswith("go/") \
+                or (e.get("forme") == "bloc" and not (e.get("debut") and e.get("fin"))):
             raise Refus(f"entrée de table illisible : {e.get('chemin')!r}, forme {e.get('forme')!r}")
     fic = lire_archive_go(arch, ["go/VERSION"] + [e["chemin"] for e in entrees])
     v = (fic["go/VERSION"].decode("utf-8").splitlines() or [""])[0]
@@ -678,8 +693,8 @@ def amont(deb, arch, table, details=None):
     exprs, manque, textes = [], [], {}
     for e in entrees:
         brut = fic[e["chemin"]].decode("utf-8")
-        texte = brut if e["forme"] == "fichier" else entete(brut)
-        textes[e["chemin"]] = texte
+        texte = brut if e["forme"] == "fichier" else entete(brut) if e["forme"] == "en-tête" else bloc(brut, e["debut"], e["fin"])
+        textes.setdefault(e["chemin"], texte)
         s = hashlib.sha256(texte.encode("utf-8")).hexdigest()
         print(f"## {e['chemin']} ({e['forme']}) : {len(texte.splitlines())} ligne(s), sha256 {s}")
         if details and e.get("candidat"):

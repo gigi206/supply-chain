@@ -34,6 +34,30 @@
    "lien_binaire": "runtime/memmove_amd64.s",
    "raison": "notice d'Inferno (paragraphe 3 « X11 » de la 13a, gardé par lies : ce fichier est lié par du code linux/amd64) ; seul motif X11 lié relevé par x11-fichiers.log",
    "revue": "propriétaire, 27/11/2026 (message à 10:51:13Z, inscrite à 2026-11-27T10:51:32Z) : « Je valide les trois » à « Comment valides-tu la table traductions-go-amont.json ? » (options : les trois entrées telles quelles, math/log.go restant sous BSD-3-Clause comme le 12/11 ; ou ajouter une entrée SunPro) ; réserve : liste fermée, aucune recherche d'autres notices dans go1.26.11"
+  },
+  {
+   "chemin": "go/src/crypto/internal/fips140/edwards25519/scalar.go",
+   "forme": "bloc",
+   "debut": "fiat-crypto code comes under the following license.",
+   "fin": "SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+   "texte_sha256": "ed002e277019387dfa1ce3fd1ca894af51e3c2f8a72a1caa0e9671fc04896923",
+   "expression": "BSD-1-Clause",
+   "candidat": "BSD-1-Clause",
+   "lien_binaire": "crypto/internal/fips140/edwards25519/scalar.go",
+   "raison": "notice de fiat-crypto (code généré par fiat-crypto v0.0.9), relevée par notices-liees.sh de la 07d (R0) ; forme du texte SPDX BSD-1-Clause ; seul fichier lié qui la porte (R0b, corrigé)",
+   "revue": null
+  },
+  {
+   "chemin": "go/src/math/log.go",
+   "forme": "bloc",
+   "debut": "Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.",
+   "fin": "is preserved.",
+   "texte_sha256": "c274c3777b8d59d6c09f8af7e6f6cb1faf37cf01870deddca1a3432a76c65c79",
+   "expression": "SunPro",
+   "candidat": "SunPro",
+   "lien_binaire": "math/log.go",
+   "raison": "notice SunPro (FreeBSD msun, e_log.c), paragraphe 9 de la 13a ; seul fichier lié des 15 qui portent Sun Microsystems (A5)",
+   "revue": null
   }
  ]
 }

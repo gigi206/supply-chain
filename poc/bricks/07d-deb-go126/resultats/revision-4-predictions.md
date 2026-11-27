@@ -95,3 +95,12 @@ porte vraiment une notice (fiat-crypto).
 
 **R0b : tenue.** Il y a plus de fichiers qu'en R0 et surtout des faux positifs ; les trois notices de R0 sont là. « Aucune autre notice
 n'est attendue, mais elle n'est pas exclue » : deux sont apparues (une seconde fiat-crypto, et le domaine public).
+
+**Correction (note de 2026-11-27T11:41:56Z, rien n'est réécrit)** : la ligne « `crypto/internal/fips140/bigmod/nat.go` : fiat-crypto, même bloc
+(inédit en R0) » du tableau ci-dessus, et le message du commit `a567997e`, sont **faux**. `bigmod/nat.go` ne porte pas la notice : il ne
+cite fiat-crypto que par un lien (`https://github.com/mit-plv/fiat-crypto/pull/333/files`), dans la description d'un algorithme
+« adapted by BoringSSL ». Sa ligne passe en « provenance sans notice reproduite ». L'erreur vient du même affichage de tri : il rattachait
+les lignes de `scalar.go` au fichier qui le précède. La « relecture dans l'archive » cherchait la chaîne « fiat », présente dans le lien.
+Relu cette fois sur « comes under the following license » et « The fiat-crypto Authors » : absents de `nat.go`. **Une seule notice
+fiat-crypto liée : `edwards25519/scalar.go`.** Les deux notices réellement nouvelles de R0b se réduisent donc au domaine public de
+`aes_generic.go`.

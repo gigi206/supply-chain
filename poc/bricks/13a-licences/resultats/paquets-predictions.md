@@ -717,3 +717,20 @@ de la prédiction ; [journal](paquets-stdlib_amont.log), [prédicat](paquets-std
 
 **Étape `stdlib` de la 13a pour Go amont : faite**, avec deux réserves : la table est une liste fermée, et `math/log.go` (SunPro) reste
 sous `BSD-3-Clause`.
+
+## A7 : forme « bloc », entrées fiat-crypto et SunPro, politique (préparé à sec, note de 2026-11-27T11:42:59Z), banc NON LANCÉ
+
+Décision du propriétaire « Ajouter les deux », verbatim (07d, `revision-4-predictions.md`), sur la question « Que faire des licences
+fiat-crypto et SunPro, liées au binaire ? ». Elle rouvre « Je valide les trois » pour `math/log.go`.
+- [`paquets.py`](../paquets.py) (sha256 `beb692d4d552a6cd…`) : forme « bloc ». C'est un bloc de commentaire, de la ligne `debut` (unique) à la
+  première ligne `fin` qui suit, préfixe `//` et blancs retirés ; refus si un repère manque ou si le début est répété.
+- [`traductions-go-amont.json`](../traductions-go-amont.json) (sha256 `8006996f6ff7be0e…`) : deux entrées neuves, **non revues** :
+  - le bloc fiat-crypto de `crypto/internal/fips140/edwards25519/scalar.go` → `BSD-1-Clause` (sha256 `ed002e27…`, 22 lignes) ;
+  - le bloc SunPro de `math/log.go` → `SunPro` (sha256 `c274c377…`, 6 lignes).
+  Les deux ne valent que liés au binaire.
+- [`policy.json`](../policy.json) (sha256 `7406e4807b46c77e…`) : `BSD-1-Clause` et `SunPro` ajoutés à `allow`, version `2026-11-27`.
+- Banc : 4 cas de bloc ajoutés, attendus ajustés aux cinq entrées. Journal neuf `paquets-amont-essai-local-2.log`.
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| A7 | Banc : 21 cas, 0 écart. Nominal : `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`. Sans revue : 5 entrées non appliquées. Lien absent : `BSD-3-Clause AND BSD-1-Clause AND SunPro`. Cas de bloc : début absent, début répété (2 lignes), fin absente : refusés ; bloc modifié : 1 entrée non appliquée. licences.py : nominal et lien absent à 0 erreur (les deux identifiants sont dans `allow`). Comparaisons du cas nominal : fiat-crypto contre BSD-1-Clause avec quelques écarts (phrase d'introduction, noms des auteurs, « Berkeley Software Design, Inc. » contre « the copyright holders ») ; SunPro contre SunPro, écarts au plus sur la casse et les champs du modèle | Moyenne : code neuf, textes SPDX non relus mot à mot |
