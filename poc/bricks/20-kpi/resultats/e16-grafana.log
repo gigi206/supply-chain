@@ -1,0 +1,32 @@
+# lecture des séries de pins par l'auditeur dans Grafana (Prometheus, requêtes instantanées) après la pose e16 ; script du scratchpad, recopié ci-dessous (sha256 18dd8346440369e5), lancé depuis poc/bricks/20-kpi avec recalcul.py de 8e849e65
+  | import os, sys, time
+  | sys.dont_write_bytecode = True
+  | sys.path.insert(0, sys.argv[1])
+  | import recalcul as r
+  | def lire(e, t):
+  |     try:
+  |         return r.prom(e, t)
+  |     except IndexError:
+  |         return []
+  | debut = time.time()
+  | while True:
+  |     t = int(time.time())
+  |     v = [x for l, x in lire('kpi_pins_non_releves{digest="734e2abd6ea8"}', t)]
+  |     if v and float(v[0]) == 0 or time.time() - debut > 600:
+  |         break
+  |     time.sleep(20)
+  | print("lu à", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)))
+  | for e in ["kpi_pins_non_releves", "kpi_pin_non_epingle", 'kpi_pin_timestamp_seconds{pin="ed471138e467"}', "sum(kpi_pins_non_releves)"]:
+  |     for l, x in lire(e, t):
+  |         print(e.split("{")[0], l.get("depot", ""), str(l.get("digest", ""))[:19], l.get("pin", ""), l.get("retire", ""), x)
+## sortie
+lu à 2026-11-27T10:13:45Z
+kpi_pins_non_releves builds/sample-app 3a7ca1b14dbf   0
+kpi_pins_non_releves builds/sample-app f5e6bcb0e0fb   0
+kpi_pins_non_releves builds/sample-app-deb 60f25f5c3fb5   0
+kpi_pins_non_releves builds/sample-app-rpm 07b7bd6feb48   0
+kpi_pins_non_releves builds/sample-app-deb 734e2abd6ea8   0
+kpi_pin_non_epingle builds/sample-app 3a7ca1b14dbf b8ff5ebb29cf  1
+kpi_pin_non_epingle builds/sample-app f5e6bcb0e0fb da76d95be5af  1
+kpi_pin_timestamp_seconds builds/sample-app-deb 60f25f5c3fb5 ed471138e467 0 1795727441
+sum(kpi_pins_non_releves)     0

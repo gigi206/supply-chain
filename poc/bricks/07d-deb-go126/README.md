@@ -988,3 +988,10 @@ Le relevé n'est donc **ni réécrit ni posé** : c'est un vrai choix du propri�
 
 **Reste à l'étape 7** : la pose sur sc-stockage (`kpi-pose.sh pose`, sudo sur la VM, accord nommé), puis la lecture des séries par
 l'auditeur dans Grafana.
+
+
+**Relevé posé sur sc-stockage** (note de 2026-11-27T10:14:23Z ; accord nommé « J'autorise la pose », 10:13:06Z) :
+[résultats](../20-kpi/resultats/e16-predictions.md). La pose est tenue, et l'auditeur lit dans Grafana, à 10:13:45Z, 0 pin non
+relevé pour `734e2abd` (5 avant). `ed471138` est daté avec réserve ; `b8ff5ebb` et `da76d95b` restent non épinglés.
+**Étape 7 terminée** : OpenPGP, scan, fraîcheur, entrées, déclencheurs, VEX chi, `releve-zot.sh` et relevé des KPI. Suite : étapes 8
+(13a `paquets.sh`, `stdlib`, M5) et 9 (rejeu de la 10, VSA de `734e2abd`).

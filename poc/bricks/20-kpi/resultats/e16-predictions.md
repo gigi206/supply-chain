@@ -33,3 +33,20 @@ fichiers sont réinstallés à l'identique, les unités rechargées, `kpi.servic
 | R4 | [e16-sec.log](e16-sec.log) | conforme : tenu, 12 fichiers, aucune clé privée ; seule l'empreinte de `dates-git.tsv` diffère de `e15-sec.log` (`282d33fb…` → `3a4d81b6…`) |
 
 **4 mesures sur 4 conformes.** La pose sur sc-stockage attend l'accord nommé du propriétaire.
+
+## Pose (note de 2026-11-27T10:14:23Z)
+
+**Accord nommé du propriétaire**, verbatim, à 2026-11-27T10:13:06Z : « J'autorise la pose ».
+
+- [e16-pose.log](e16-pose.log) : `kpi-pose.sh pose` de 10:13:12Z à 10:13:24Z, dépôt `8e849e65`, **tenu**. Tous les contrôles sont OK :
+  - exportateur et lecteur installés à l'identique (`fc0b8e0d…`, `2a378718…`) ;
+  - premier passage `success` pour les deux unités, timer actif, filtre réseau en place ;
+  - « pins sans date, journal illisible : 0 présentes ».
+  Dans le fichier écrit sur la VM, `kpi_pins_non_releves` vaut 0 pour les 5 sujets, et `ed471138` porte un
+  `kpi_pin_timestamp_seconds` (`retire="0"`) de 1795727441.
+- [e16-grafana.log](e16-grafana.log) : lecture par l'auditeur dans Grafana.
+  - À 10:13:33Z, Prometheus montrait encore les anciennes valeurs : son passage de lecture n'avait pas encore eu lieu.
+  - À 10:13:45Z, **conforme à la prédiction** :
+    - `kpi_pins_non_releves` vaut 0 pour `734e2abd` (5 avant), et la somme vaut 0 (le panneau 3 a un seuil rouge à 1) ;
+    - `kpi_pin_non_epingle` a disparu pour `ed471138`, remplacé par `kpi_pin_timestamp_seconds` = 1795727441 (réserve ci-dessus) ;
+    - `b8ff5ebb` et `da76d95b` restent non épinglés.
