@@ -162,7 +162,7 @@
             tag = "v1.2.6";
             hash = "sha256-4SkxgJ5ZJjTSUrK4R/7AsvpQ9WLuWitprjR6Yz4rKFo=";
           };
-          cargoHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée (écart de FOD), comme T3 de B21
+          cargoHash = "sha256-HWWb+NdYUbM5lu07i3bHGwE9sQzHa1eK9ICXL3l/ti0="; # mesurée le 27/11/2026 (b25-vendor-liaisonRolldown-1.log, 22:02:16Z)
           cargoBuildFlags = [ "-p" "rolldown_binding" ];
           nativeBuildInputs = [ pkgs.cmake ];
           dontUseCmakeConfigure = true;
@@ -187,7 +187,7 @@
             tag = "v1.33.0";
             hash = "sha256-twodhkzM/h4ijZFeB2tQAOAV131r1ggLr3tcXUUGHFo=";
           };
-          cargoHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
+          cargoHash = "sha256-Jz6kpaan1HNJKhG7Jb5f5mfZoYNDwQhemTuVCf5Cn0Q="; # mesurée le 27/11/2026 (b25-vendor-liaisonLightningcss-1.log, 22:02:28Z)
           cargoBuildFlags = [ "-p" "lightningcss_node" ];
           doCheck = false;
           installPhase = ''
