@@ -5,18 +5,23 @@ Comment: Le binaire /usr/bin/sample-app contient, liée statiquement, la bibliot
  standard de Go amont go1.26.11, sans paquet Debian (brique 07d) : archive
  officielle de go.dev go1.26.11.linux-amd64.tar.gz, sha256
  9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec.
- Les textes ci-dessous sont recopiés de cette archive, à l'octet près, par
- poc/bricks/07d-deb-go126/copyright-go-amont.sh ; pour les notices prises dans
- un fichier source, le préfixe de commentaire « // » et les blancs de début et
- de fin de ligne sont retirés. « Texte de la licence Go » : go/LICENSE
- (BSD-3-Clause), puis go/PATENTS. « Texte de la licence X11 » : en-tête de
+ Les textes ci-dessous sont recopiés de cette archive par
+ poc/bricks/07d-deb-go126/copyright-go-amont.sh : go/LICENSE et go/PATENTS à
+ l'octet près ; pour l'en-tête de runtime/memmove_amd64.s, seul le préfixe
+ « // » suivi d'une espace est retiré, le retrait des lignes est gardé ; pour
+ les trois autres notices, prises au milieu d'un fichier, le préfixe « // » et
+ les blancs de début et de fin de ligne sont retirés.
+ « Texte de la licence Go » : go/LICENSE (BSD-3-Clause), puis go/PATENTS.
+ « Texte de la licence X11 » : en-tête de
  runtime/memmove_amd64.s (Inferno, MIT). Les autres notices sont celles des
  fichiers de go/src liés au binaire relevées par notices-liees.log et
  notices-liees-large.log (brique 07d) : fiat-crypto, SunPro, et le domaine
  public du code de référence de Rijndael (sans identifiant SPDX).
  Par rapport à la révision 1.0.0-3 : la notice 2 (The Go Authors) est portée
- par go/LICENSE ; la notice 3 (Lucent, Vita Nuova) est réduite à l'en-tête de
- runtime/memmove_amd64.s, seul fichier lié qui porte « Lucent Technologies » ;
+ par go/LICENSE ; la notice 3 (Lucent, Vita Nuova, Russ Cox, Ellis, Forsyth)
+ est réduite à l'en-tête de runtime/memmove_amd64.s, seul fichier lié qui porte
+ « Lucent Technologies » ou « Vita Nuova » ; aucun fichier lié ne porte
+ « Russ Cox », « Bruce Ellis » ni « Forsyth » ;
  la notice 8 (Moshier) est retirée, aucun fichier lié ne la porte ; la notice 9
  (Sun Microsystems) est remplacée par le bloc entier de math/log.go.
  .
