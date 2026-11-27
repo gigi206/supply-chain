@@ -917,3 +917,10 @@ sha256 `189a268d5d0b9fc4` ; verdict repassé ([journal](resultats/vex-go-brouill
 ([journal](../07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-deb-734e2abd.log)) : **10 cas, 0 écart**, rien
 signé. Signature prédite ([`vex-go-predictions.md`](resultats/vex-go-predictions.md), 15 cas) : **en attente de l'accord
 nommé du propriétaire**, pour ce document seul.
+
+**VEX signé et publié** (note de 2026-11-27T09:37:34Z ; accord nommé « J'autorise ») : 
+[journal](../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-734e2abd.log), **15 cas, 0 écart**.
+`builds/vex/sample-app-deb@sha256:575fe339…`, referrer de `734e2abd`, 5 énoncés `not_affected`, échéance
+2026-12-27T09:36:37Z ; document du dépôt horodaté. Le VEX `44f86e53` de `60f25f5c` reste publié. **Suite** : effet sur un
+passage manuel du scan du deb ([`vex-go-apres-scan.sh`](vex-go-apres-scan.sh), 6 cas prédits, pod dans le cluster : accord à
+demander) ; `20-kpi/releve-zot.sh` à compléter pour `734e2abd` (VEX, puis VSA).

@@ -1,0 +1,50 @@
+# piece8-signer.sh signer poc/bricks/07a-sbom-grype/vex/sample-app-deb-734e2abd.json, 2026-11-27T09:36:26Z, e6b30629
+accord du propriétaire (verbatim) : « J'autorise »
+## préalables (lecture seule)
+OK   document : sha256 (16) attendu, avant tout horodatage : af31a50b025c0597
+OK   document : horodatages encore vides : [""]
+{"id":"https://supply-chain.example/vex/sample-app-deb/734e2abd","author":"Ghislain LE MEUR","enonces":[{"n":"GHSA-3fxj-6jh8-hvhx","j":"vulnerable_code_not_present"},{"n":"GHSA-j6qf-3m9c-vwj3","j":"vulnerable_code_not_present"},{"n":"GHSA-mqqf-5wvp-8fh8","j":"vulnerable_code_not_present"},{"n":"GO-2026-5775","j":"vulnerable_code_not_present"},{"n":"GO-2026-5777","j":"vulnerable_code_not_present"}]}
+OK   binaire bao : 9c5f36287c673f386e1533e9c044169a248e4ee50dd54810fa766e95bd41b788
+OK   mot de passe du propriétaire pour OpenBao présent (test -s) : oui
+OK   mot de passe de poc-vex présent (test -s) : oui
+OK   poc-vex authentifié sur /v2/ du vrai Zot (code HTTP) : 200
+OK   juge scan-outil depuis HEAD : 7dde1a8ed457f254
+OK   redirection vers openbao-0 ouverte (aucune connexion) : oui
+OK   redirection fermée
+## horodatage du document du dépôt (seul champ écrit)
+horodatage : 2026-11-27T09:36:37Z ; document sha256 0eef7d6c788b22b15ac06340eddae6acdc358af021682e0b77d96933fee73c8a
+OK   seuls les horodatages ont changé : 997e618aa4b2fba5
+JUGE|exemption, 5 énoncé(s) dont 0 large(s), document sha256 0eef7d6c788b22b15ac06340eddae6acdc358af021682e0b77d96933fee73c8a, sujet sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97, VEX vers 192
+PUBLIES|0 énoncé(s) publié(s) vérifié(s) dans 192.168.161.13:5000/builds/vex/sample-app-deb (CLE_PUBLIQUE), cosign code 1 : no matching attestations: 
+ECHEANCE|énoncé 0 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 1 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 2 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 3 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 4 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+OK   document horodaté : accepté par verifier : 0
+## connexion du propriétaire (userpass, -no-store, mot de passe lu par bao dans son fichier)
+OK   connexion : code, secret présent, politiques, durée : 0,oui,vex-signature,900
+## signature et publication (signer-vex.sh signer, hashivault://vex, poc-vex)
+JUGE|exemption, 5 énoncé(s) dont 0 large(s), document sha256 0eef7d6c788b22b15ac06340eddae6acdc358af021682e0b77d96933fee73c8a, sujet sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97, VEX vers 192.168.161.13:5000/bui
+PUBLIES|0 énoncé(s) publié(s) vérifié(s) dans 192.168.161.13:5000/builds/vex/sample-app-deb (CLE_PUBLIQUE), cosign code 1 : no matching attestations: 
+ECHEANCE|énoncé 0 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 1 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 2 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 3 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+ECHEANCE|énoncé 4 : 2026-12-27T09:36:37Z (30 jours après 2026-11-27T09:36:37Z)
+SIGNE|bundle sha256 77554e9eab432f383653979a4f4c13baf8ac0594634ddc519a1acd12a6d839d8, énoncé signé sha256 839a02a411d224f7373ed4e96a6032c8b29f41c62bc93d5ec3bc51456620cee8
+PUBLIE|192.168.161.13:5000/builds/vex/sample-app-deb@sha256:575fe339096d2a3fdeaa004f5d504615f5762d09a6f75bbadb34cd9384ccdf85, referrer de sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 ; compte au scan quotidien sui
+OK   signer-vex.sh signer : code : 0
+OK   ligne PUBLIE : 1
+## révocation de soi et fermeture
+OK   révocation de soi : code : 0
+OK   redirection fermée
+## relecture : énoncés publiés vérifiés par la clé publique VEX
+PUBLIES|5 énoncé(s) publié(s) vérifié(s) dans 192.168.161.13:5000/builds/vex/sample-app-deb (CLE_PUBLIQUE), cosign code 0
+AVIS|renouvellement : énoncé 0 (GHSA-3fxj-6jh8-hvhx) du 2026-11-27T09:36:37Z : énoncé publié du 2026-11-27T09:36:37Z (not_affected) au moins aussi récent sur une entrée du scan de même nom ; ce document peut ne p
+AVIS|renouvellement : énoncé 1 (CVE-2026-114437,GHSA-j6qf-3m9c-vwj3) du 2026-11-27T09:36:37Z : énoncé publié du 2026-11-27T09:36:37Z (not_affected) au moins aussi récent sur une entrée du scan de même nom ; ce do
+AVIS|renouvellement : énoncé 2 (CVE-2025-69725,GHSA-mqqf-5wvp-8fh8) du 2026-11-27T09:36:37Z : énoncé publié du 2026-11-27T09:36:37Z (not_affected) au moins aussi récent sur une entrée du scan de même nom ; ce doc
+AVIS|renouvellement : énoncé 3 (GHSA-9g5q-2w5x-hmxf,GO-2026-5775) du 2026-11-27T09:36:37Z : énoncé publié du 2026-11-27T09:36:37Z (not_affected) au moins aussi récent sur une entrée du scan de même nom ; ce docum
+AVIS|renouvellement : énoncé 4 (GHSA-rjr7-jggh-pgcp,GO-2026-5777) du 2026-11-27T09:36:37Z : énoncé publié du 2026-11-27T09:36:37Z (not_affected) au moins aussi récent sur une entrée du scan de même nom ; ce docum
+OK   énoncés publiés vérifiés sur le digest : 5
+## bilan : 15 cas, 0 écart(s)

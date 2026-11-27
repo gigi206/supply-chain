@@ -168,3 +168,24 @@ rien d'autre. **En attente de l'accord nommé du propriétaire.**
 
 Ensuite, à préparer à sec : effet du VEX sur un passage du CronJob `scan-sample-app-deb` lancé à la main (pod dans le
 cluster : accord à part), attendu `5 écartée(s) par un VEX`.
+
+### (g), résultat (note de 2026-11-27T09:37:34Z)
+
+Accord nommé du propriétaire, verbatim : « J'autorise » (signature et publication de ce document seul).
+[Journal](../../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-734e2abd.log), 09:36:26 à 09:36:45 UTC :
+**15 cas, 0 écart**, conforme. Document horodaté `2026-11-27T09:36:37Z` (seuls les horodatages ont changé ; sha256
+`0eef7d6c…`), accepté ; connexion userpass « proprietaire » (politique `vex-signature`, 900 s) ; signé (`hashivault://vex`,
+bundle `77554e9e…`, énoncé signé `839a02a4…`) et **publié `builds/vex/sample-app-deb@sha256:575fe339096d2a3fdeaa004f5d504615f5762d09a6f75bbadb34cd9384ccdf85`,
+referrer de `734e2abd`** ; révocation, redirection fermée ; relecture `PUBLIES|5`. Échéance : 2026-12-27T09:36:37Z. Les 5
+`AVIS|renouvellement` de la relecture désignent le document lui-même, déjà publié (attendu, comme pour `f5e6bcb0`).
+
+### (h) effet sur un scan, prédiction
+
+[`vex-go-apres-scan.sh`](../vex-go-apres-scan.sh), copie de `07a-sbom-grype/resultats/deb-apres-scan.sh` (diff en tête du
+journal), journal `vex-go-apres-scan.log`. **Pod dans le cluster** : Job `scan-sample-app-deb-07d-vex-<heure>` créé depuis le
+CronJob `scan/scan-sample-app-deb` (cible `734e2abd`) ; accord du propriétaire à demander.
+- Job réussi ; `VEX|1 énoncé(s) vérifié(s), 1 retenu(s), 0 rejeté(s)` (un seul document sur ce digest) ;
+- **`SCAN|…sample-app-deb@sha256:734e2abd…, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX`** ; `PUBLIE|` : scan publié ;
+- la ligne `SCAN|` du pod visible dans Loki par l'auditeur (Grafana) ;
+- tableau de `vex-gabarit.sh` sur le scan neuf : `écartées par un VEX 5`.
+**Bilan attendu : 6 cas, 0 écart.**
