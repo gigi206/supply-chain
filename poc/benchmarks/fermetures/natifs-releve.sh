@@ -45,6 +45,30 @@ fx() {  # fx <racine> <fichier relatif> <début> <fin> : passage entier d'un fic
   sed -n "$3,$4p" "$1/$2" | awk -v d="$3" -v f="$2" '{printf "     %s:%d: %s\n", f, d + NR - 1, $0}' | cut -c1-190
 }
 
+if [ "${1:-}" = complements4 ]; then  # version 6, après relecture du conseiller : chemins de la commande fixée, pas de l'outil
+  echo "## G1. Go 1.26.0 : useSumDB entier, et changement de chaîne d'outils dans go mod download"
+  zx modfetch/sumdb.go 35 80
+  zx modcmd/download.go 195 224
+  zx modcmd/download.go 276 302
+  echo "## G2. npm 10.9.4 : ce que npm ci passe à pacote pour un paquet du verrou"
+  fx "$NPM/node_modules/@npmcli/arborist/lib/arborist" reify.js 750 800
+  fx "$NPM/node_modules/@npmcli/arborist/lib/arborist" reify.js 827 845
+  fx "$NPM/node_modules/pacote/lib" fetcher.js 473 492
+  echo "  -- contrôle de l'archive téléchargée"
+  fx "$NPM/node_modules/pacote/lib" fetcher.js 185 240
+  echo "## G3. bundler 2.5.22 : bundle cache --no-install, téléchargement et empreinte"
+  fx "$BU" source/rubygems.rb 150 224
+  fx "$BU" source/rubygems.rb 418 440
+  fx "$BU" source/rubygems.rb 475 500
+  fx "$BU" rubygems_gem_installer.rb 125 145
+  fx "$BU" runtime.rb 103 135
+  echo "## G4. Hermeto 0.64.0 (C) : yarn lancé, et ce qui alimente le cache de go (mode par défaut)"
+  fx "$HE" javascript/yarn/utils.py 25 45
+  sed -n '860,880p' "$HE/gomod/main.py" | awk '{printf "     gomod/main.py:%d: %s\n", 859 + NR, $0}' | grep -v -i 'vendor' | cut -c1-180
+  echo "## fin : $(date -u +%FT%TZ)"
+  exit 0
+fi
+
 if [ "${1:-}" = complements3 ]; then  # version 5 : condition du chargement du pnpmfile par la ligne de commande de pnpm
   echo "## F1. pnpm 11.0.9 : configDependencies, puis pnpmfile, au chargement de la configuration"
   fx "$(dirname "$PNPM")" pnpm.mjs 270686 270730

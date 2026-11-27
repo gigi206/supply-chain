@@ -1,0 +1,479 @@
+2026-11-27T16:40:08Z
+## début : 2026-11-27T16:40:08Z ; principale 21b4ba4c ; branche a07d7881
+## G1. Go 1.26.0 : useSumDB entier, et changement de chaîne d'outils dans go mod download
+     modfetch/sumdb.go:35: func useSumDB(mod module.Version) bool {
+     modfetch/sumdb.go:36: 	if mod.Path == "golang.org/toolchain" {
+     modfetch/sumdb.go:37: 		must := true
+     modfetch/sumdb.go:38: 		// Downloaded toolchains cannot be listed in go.sum,
+     modfetch/sumdb.go:39: 		// so we require checksum database lookups even if
+     modfetch/sumdb.go:40: 		// GOSUMDB=off or GONOSUMDB matches the pattern.
+     modfetch/sumdb.go:41: 		// If GOSUMDB=off, then the eventual lookup will fail
+     modfetch/sumdb.go:42: 		// with a good error message.
+     modfetch/sumdb.go:43: 
+     modfetch/sumdb.go:44: 		// Exception #1: using GOPROXY=file:// to test a distpack.
+     modfetch/sumdb.go:45: 		if strings.HasPrefix(cfg.GOPROXY, "file://") && !strings.ContainsAny(cfg.GOPROXY, ",|") {
+     modfetch/sumdb.go:46: 			must = false
+     modfetch/sumdb.go:47: 		}
+     modfetch/sumdb.go:48: 		// Exception #2: the Go proxy+checksum database cannot check itself
+     modfetch/sumdb.go:49: 		// while doing the initial download.
+     modfetch/sumdb.go:50: 		if strings.Contains(os.Getenv("GIT_HTTP_USER_AGENT"), "proxy.golang.org") {
+     modfetch/sumdb.go:51: 			must = false
+     modfetch/sumdb.go:52: 		}
+     modfetch/sumdb.go:53: 
+     modfetch/sumdb.go:54: 		// Another potential exception would be GOPROXY=direct,
+     modfetch/sumdb.go:55: 		// but that would make toolchain downloads only as secure
+     modfetch/sumdb.go:56: 		// as HTTPS, and in particular they'd be susceptible to MITM
+     modfetch/sumdb.go:57: 		// attacks on systems with less-than-trustworthy root certificates.
+     modfetch/sumdb.go:58: 		// The checksum database provides a stronger guarantee,
+     modfetch/sumdb.go:59: 		// so we don't make that exception.
+     modfetch/sumdb.go:60: 
+     modfetch/sumdb.go:61: 		// Otherwise, require the checksum database.
+     modfetch/sumdb.go:62: 		if must {
+     modfetch/sumdb.go:63: 			return true
+     modfetch/sumdb.go:64: 		}
+     modfetch/sumdb.go:65: 	}
+     modfetch/sumdb.go:66: 	return cfg.GOSUMDB != "off" && !module.MatchPrefixPatterns(cfg.GONOSUMDB, mod.Path)
+     modfetch/sumdb.go:67: }
+     modfetch/sumdb.go:68: 
+     modfetch/sumdb.go:69: // lookupSumDB returns the Go checksum database's go.sum lines for the given module,
+     modfetch/sumdb.go:70: // along with the name of the database.
+     modfetch/sumdb.go:71: func lookupSumDB(mod module.Version) (dbname string, lines []string, err error) {
+     modfetch/sumdb.go:72: 	dbOnce.Do(func() {
+     modfetch/sumdb.go:73: 		dbName, db, dbErr = dbDial()
+     modfetch/sumdb.go:74: 	})
+     modfetch/sumdb.go:75: 	if dbErr != nil {
+     modfetch/sumdb.go:76: 		return "", nil, dbErr
+     modfetch/sumdb.go:77: 	}
+     modfetch/sumdb.go:78: 	lines, err = db.Lookup(mod.Path, mod.Version)
+     modfetch/sumdb.go:79: 	return dbName, lines, err
+     modfetch/sumdb.go:80: }
+     modcmd/download.go:195: 	// We also need to be careful to only print the info for each module once
+     modcmd/download.go:196: 	// if the -json flag is set.
+     modcmd/download.go:197: 	//
+     modcmd/download.go:198: 	// In theory we could go through each module in the list, attempt to download
+     modcmd/download.go:199: 	// its go.mod file, and record the maximum version (either from the file or
+     modcmd/download.go:200: 	// from the resulting TooNewError), all before we try the actual full download
+     modcmd/download.go:201: 	// of each module.
+     modcmd/download.go:202: 	//
+     modcmd/download.go:203: 	// For now, we go ahead and try all the downloads and collect the errors, and
+     modcmd/download.go:204: 	// if any download failed due to a TooNewError, we switch toolchains and try
+     modcmd/download.go:205: 	// again. Any downloads that already succeeded will still be in cache.
+     modcmd/download.go:206: 	// That won't give optimal concurrency (we'll do two batches of concurrent
+     modcmd/download.go:207: 	// downloads instead of all in one batch), and it might add a little overhead
+     modcmd/download.go:208: 	// to look up the downloads from the first batch in the module cache when
+     modcmd/download.go:209: 	// we see them again in the second batch. On the other hand, it's way simpler
+     modcmd/download.go:210: 	// to implement, and not really any more expensive if the user is requesting
+     modcmd/download.go:211: 	// no explicit arguments (their go.mod file should already list an appropriate
+     modcmd/download.go:212: 	// toolchain version) or only one module (as is used by the Go Module Proxy).
+     modcmd/download.go:213: 
+     modcmd/download.go:214: 	if infosErr != nil {
+     modcmd/download.go:215: 		sw := toolchain.NewSwitcher(moduleLoaderState)
+     modcmd/download.go:216: 		sw.Error(infosErr)
+     modcmd/download.go:217: 		if sw.NeedSwitch() {
+     modcmd/download.go:218: 			sw.Switch(ctx)
+     modcmd/download.go:219: 		}
+     modcmd/download.go:220: 		// Otherwise, wait to report infosErr after we have downloaded
+     modcmd/download.go:221: 		// when we can.
+     modcmd/download.go:222: 	}
+     modcmd/download.go:223: 
+     modcmd/download.go:224: 	if !haveExplicitArgs && modload.WorkFilePath(moduleLoaderState) == "" {
+     modcmd/download.go:276: 	// Fill semaphore channel to wait for goroutines to finish.
+     modcmd/download.go:277: 	for n := cap(sem); n > 0; n-- {
+     modcmd/download.go:278: 		sem <- token{}
+     modcmd/download.go:279: 	}
+     modcmd/download.go:280: 
+     modcmd/download.go:281: 	// If there were explicit arguments
+     modcmd/download.go:282: 	// (like 'go mod download golang.org/x/tools@latest'),
+     modcmd/download.go:283: 	// check whether we need to upgrade the toolchain in order to download them.
+     modcmd/download.go:284: 	//
+     modcmd/download.go:285: 	// (If invoked without arguments, we expect the module graph to already
+     modcmd/download.go:286: 	// be tidy and the go.mod file to declare a 'go' version that satisfies
+     modcmd/download.go:287: 	// transitive requirements. If that invariant holds, then we should have
+     modcmd/download.go:288: 	// already upgraded when we loaded the module graph, and should not need
+     modcmd/download.go:289: 	// an additional check here. See https://go.dev/issue/45551.)
+     modcmd/download.go:290: 	//
+     modcmd/download.go:291: 	// We also allow upgrades if in a workspace because in workspace mode
+     modcmd/download.go:292: 	// with no arguments we download the module pattern "all",
+     modcmd/download.go:293: 	// which may include dependencies that are normally pruned out
+     modcmd/download.go:294: 	// of the individual modules in the workspace.
+     modcmd/download.go:295: 	if haveExplicitArgs || modload.WorkFilePath(moduleLoaderState) != "" {
+     modcmd/download.go:296: 		sw := toolchain.NewSwitcher(moduleLoaderState)
+     modcmd/download.go:297: 		// Add errors to the Switcher in deterministic order so that they will be
+     modcmd/download.go:298: 		// logged deterministically.
+     modcmd/download.go:299: 		for _, m := range mods {
+     modcmd/download.go:300: 			if erri, ok := downloadErrs.Load(m); ok {
+     modcmd/download.go:301: 				sw.Error(erri.(error))
+     modcmd/download.go:302: 			}
+## G2. npm 10.9.4 : ce que npm ci passe à pacote pour un paquet du verrou
+     reify.js:750:     if (!node.isLink) {
+     reify.js:751:       // in normal cases, node.resolved should *always* be set by now.
+     reify.js:752:       // however, it is possible when a lockfile is damaged, or very old,
+     reify.js:753:       // or in some other race condition bugs in npm v6, that a previously
+     reify.js:754:       // bundled dependency will have just a version, but no resolved value,
+     reify.js:755:       // and no 'bundled: true' setting.
+     reify.js:756:       // Do the best with what we have, or else remove it from the tree
+     reify.js:757:       // entirely, since we can't possibly reify it.
+     reify.js:758:       let res = null
+     reify.js:759:       if (node.resolved) {
+     reify.js:760:         const registryResolved = this.#registryResolved(node.resolved)
+     reify.js:761:         if (registryResolved) {
+     reify.js:762:           res = `${node.name}@${registryResolved}`
+     reify.js:763:         }
+     reify.js:764:       } else if (node.package.name && node.version) {
+     reify.js:765:         res = `${node.package.name}@${node.version}`
+     reify.js:766:       }
+     reify.js:767: 
+     reify.js:768:       // no idea what this thing is.  remove it from the tree.
+     reify.js:769:       if (!res) {
+     reify.js:770:         const warning = 'invalid or damaged lockfile detected\n' +
+     reify.js:771:           'please re-try this operation once it completes\n' +
+     reify.js:772:           'so that the damage can be corrected, or perform\n' +
+     reify.js:773:           'a fresh install with no lockfile if the problem persists.'
+     reify.js:774:         log.warn('reify', warning)
+     reify.js:775:         log.verbose('reify', 'unrecognized node in tree', node.path)
+     reify.js:776:         node.parent = null
+     reify.js:777:         node.fsParent = null
+     reify.js:778:         this[_addNodeToTrashList](node)
+     reify.js:779:         return
+     reify.js:780:       }
+     reify.js:781:       await debug(async () => {
+     reify.js:782:         const st = await lstat(node.path).catch(() => null)
+     reify.js:783:         if (st && !st.isDirectory()) {
+     reify.js:784:           debug.log('unpacking into a non-directory', node)
+     reify.js:785:           throw Object.assign(new Error('ENOTDIR: not a directory'), {
+     reify.js:786:             code: 'ENOTDIR',
+     reify.js:787:             path: node.path,
+     reify.js:788:           })
+     reify.js:789:         }
+     reify.js:790:       })
+     reify.js:791:       await pacote.extract(res, node.path, {
+     reify.js:792:         ...this.options,
+     reify.js:793:         resolved: node.resolved,
+     reify.js:794:         integrity: node.integrity,
+     reify.js:795:       })
+     reify.js:796:       // store nodes don't use Node class so node.package doesn't get updated
+     reify.js:797:       if (node.isInStore) {
+     reify.js:798:         const pkg = await rpj(join(node.path, 'package.json'))
+     reify.js:799:         node.package.scripts = pkg.scripts
+     reify.js:800:       }
+     reify.js:827:   #registryResolved (resolved) {
+     reify.js:828:     // the default registry url is a magic value meaning "the currently
+     reify.js:829:     // configured registry".
+     reify.js:830:     // `resolved` must never be falsey.
+     reify.js:831:     //
+     reify.js:832:     // XXX: use a magic string that isn't also a valid value, like
+     reify.js:833:     // ${REGISTRY} or something.  This has to be threaded through the
+     reify.js:834:     // Shrinkwrap and Node classes carefully, so for now, just treat
+     reify.js:835:     // the default reg as the magical animal that it has been.
+     reify.js:836:     const resolvedURL = hgi.parseUrl(resolved)
+     reify.js:837: 
+     reify.js:838:     if (!resolvedURL) {
+     reify.js:839:       // if we could not parse the url at all then returning nothing
+     reify.js:840:       // here means it will get removed from the tree in the next step
+     reify.js:841:       return
+     reify.js:842:     }
+     reify.js:843: 
+     reify.js:844:     if ((this.options.replaceRegistryHost === resolvedURL.hostname)
+     reify.js:845:       || this.options.replaceRegistryHost === 'always') {
+     fetcher.js:473: FetcherBase.get = (rawSpec, opts = {}) => {
+     fetcher.js:474:   const spec = npa(rawSpec, opts.where)
+     fetcher.js:475:   switch (spec.type) {
+     fetcher.js:476:     case 'git':
+     fetcher.js:477:       return new GitFetcher(spec, opts)
+     fetcher.js:478: 
+     fetcher.js:479:     case 'remote':
+     fetcher.js:480:       return new RemoteFetcher(spec, opts)
+     fetcher.js:481: 
+     fetcher.js:482:     case 'version':
+     fetcher.js:483:     case 'range':
+     fetcher.js:484:     case 'tag':
+     fetcher.js:485:     case 'alias':
+     fetcher.js:486:       return new RegistryFetcher(spec.subSpec || spec, opts)
+     fetcher.js:487: 
+     fetcher.js:488:     case 'file':
+     fetcher.js:489:       return new FileFetcher(spec, opts)
+     fetcher.js:490: 
+     fetcher.js:491:     case 'directory':
+     fetcher.js:492:       return new DirFetcher(spec, opts)
+  -- contrôle de l'archive téléchargée
+     fetcher.js:185:     }))
+     fetcher.js:186:   }
+     fetcher.js:187: 
+     fetcher.js:188:   // private
+     fetcher.js:189:   // Note: cacache will raise a EINTEGRITY error if the integrity doesn't match
+     fetcher.js:190:   #tarballFromCache () {
+     fetcher.js:191:     const startTime = Date.now()
+     fetcher.js:192:     const stream = cacache.get.stream.byDigest(this.cache, this.integrity, this.opts)
+     fetcher.js:193:     const elapsedTime = Date.now() - startTime
+     fetcher.js:194:     // cache is good, so log it as a hit in particular since there was no fetch logged
+     fetcher.js:195:     log.http(
+     fetcher.js:196:       'cache',
+     fetcher.js:197:       `${this.spec} ${elapsedTime}ms (cache hit)`
+     fetcher.js:198:     )
+     fetcher.js:199:     return stream
+     fetcher.js:200:   }
+     fetcher.js:201: 
+     fetcher.js:202:   get [_.cacheFetches] () {
+     fetcher.js:203:     return true
+     fetcher.js:204:   }
+     fetcher.js:205: 
+     fetcher.js:206:   #istream (stream) {
+     fetcher.js:207:     // if not caching this, just return it
+     fetcher.js:208:     if (!this.opts.cache || !this[_.cacheFetches]) {
+     fetcher.js:209:       // instead of creating a new integrity stream, we only piggyback on the
+     fetcher.js:210:       // provided stream's events
+     fetcher.js:211:       if (stream.hasIntegrityEmitter) {
+     fetcher.js:212:         stream.on('integrity', i => this.integrity = i)
+     fetcher.js:213:         return stream
+     fetcher.js:214:       }
+     fetcher.js:215: 
+     fetcher.js:216:       const istream = ssri.integrityStream(this.opts)
+     fetcher.js:217:       istream.on('integrity', i => this.integrity = i)
+     fetcher.js:218:       stream.on('error', err => istream.emit('error', err))
+     fetcher.js:219:       return stream.pipe(istream)
+     fetcher.js:220:     }
+     fetcher.js:221: 
+     fetcher.js:222:     // we have to return a stream that gets ALL the data, and proxies errors,
+     fetcher.js:223:     // but then pipe from the original tarball stream into the cache as well.
+     fetcher.js:224:     // To do this without losing any data, and since the cacache put stream
+     fetcher.js:225:     // is not a passthrough, we have to pipe from the original stream into
+     fetcher.js:226:     // the cache AFTER we pipe into the middleStream.  Since the cache stream
+     fetcher.js:227:     // has an asynchronous flush to write its contents to disk, we need to
+     fetcher.js:228:     // defer the middleStream end until the cache stream ends.
+     fetcher.js:229:     const middleStream = new Minipass()
+     fetcher.js:230:     stream.on('error', err => middleStream.emit('error', err))
+     fetcher.js:231:     stream.pipe(middleStream, { end: false })
+     fetcher.js:232:     const cstream = cacache.put.stream(
+     fetcher.js:233:       this.opts.cache,
+     fetcher.js:234:       `pacote:tarball:${this.from}`,
+     fetcher.js:235:       this.opts
+     fetcher.js:236:     )
+     fetcher.js:237:     cstream.on('integrity', i => this.integrity = i)
+     fetcher.js:238:     cstream.on('error', err => stream.emit('error', err))
+     fetcher.js:239:     stream.pipe(cstream)
+     fetcher.js:240: 
+## G3. bundler 2.5.22 : bundle cache --no-install, téléchargement et empreinte
+     source/rubygems.rb:150:       def install(spec, options = {})
+     source/rubygems.rb:151:         if (spec.default_gem? && !cached_built_in_gem(spec, local: options[:local])) || (installed?(spec) && !options[:force])
+     source/rubygems.rb:152:           print_using_message "Using #{version_message(spec, options[:previous_spec])}"
+     source/rubygems.rb:153:           return nil # no post-install message
+     source/rubygems.rb:154:         end
+     source/rubygems.rb:155: 
+     source/rubygems.rb:156:         if spec.remote
+     source/rubygems.rb:157:           # Check for this spec from other sources
+     source/rubygems.rb:158:           uris = [spec.remote, *remotes_for_spec(spec)].map(&:anonymized_uri).uniq
+     source/rubygems.rb:159:           Installer.ambiguous_gems << [spec.name, *uris] if uris.length > 1
+     source/rubygems.rb:160:         end
+     source/rubygems.rb:161: 
+     source/rubygems.rb:162:         path = fetch_gem_if_possible(spec, options[:previous_spec])
+     source/rubygems.rb:163:         raise GemNotFound, "Could not find #{spec.file_name} for installation" unless path
+     source/rubygems.rb:164: 
+     source/rubygems.rb:165:         return if Bundler.settings[:no_install]
+     source/rubygems.rb:166: 
+     source/rubygems.rb:167:         install_path = rubygems_dir
+     source/rubygems.rb:168:         bin_path     = Bundler.system_bindir
+     source/rubygems.rb:169: 
+     source/rubygems.rb:170:         require_relative "../rubygems_gem_installer"
+     source/rubygems.rb:171: 
+     source/rubygems.rb:172:         installer = Bundler::RubyGemsGemInstaller.at(
+     source/rubygems.rb:173:           path,
+     source/rubygems.rb:174:           security_policy: Bundler.rubygems.security_policies[Bundler.settings["trust-policy"]],
+     source/rubygems.rb:175:           install_dir: install_path.to_s,
+     source/rubygems.rb:176:           bin_dir: bin_path.to_s,
+     source/rubygems.rb:177:           ignore_dependencies: true,
+     source/rubygems.rb:178:           wrappers: true,
+     source/rubygems.rb:179:           env_shebang: true,
+     source/rubygems.rb:180:           build_args: options[:build_args],
+     source/rubygems.rb:181:           bundler_extension_cache_path: extension_cache_path(spec)
+     source/rubygems.rb:182:         )
+     source/rubygems.rb:183: 
+     source/rubygems.rb:184:         if spec.remote
+     source/rubygems.rb:185:           s = begin
+     source/rubygems.rb:186:             installer.spec
+     source/rubygems.rb:187:           rescue Gem::Package::FormatError
+     source/rubygems.rb:188:             Bundler.rm_rf(path)
+     source/rubygems.rb:189:             raise
+     source/rubygems.rb:190:           rescue Gem::Security::Exception => e
+     source/rubygems.rb:191:             raise SecurityError,
+     source/rubygems.rb:192:              "The gem #{File.basename(path, ".gem")} can't be installed because " \
+     source/rubygems.rb:193:              "the security policy didn't allow it, with the message: #{e.message}"
+     source/rubygems.rb:194:           end
+     source/rubygems.rb:195: 
+     source/rubygems.rb:196:           spec.__swap__(s)
+     source/rubygems.rb:197:         end
+     source/rubygems.rb:198: 
+     source/rubygems.rb:199:         spec.source.checksum_store.register(spec, installer.gem_checksum)
+     source/rubygems.rb:200: 
+     source/rubygems.rb:201:         message = "Installing #{version_message(spec, options[:previous_spec])}"
+     source/rubygems.rb:202:         message += " with native extensions" if spec.extensions.any?
+     source/rubygems.rb:203:         Bundler.ui.confirm message
+     source/rubygems.rb:204: 
+     source/rubygems.rb:205:         installed_spec = installer.install
+     source/rubygems.rb:206: 
+     source/rubygems.rb:207:         spec.full_gem_path = installed_spec.full_gem_path
+     source/rubygems.rb:208:         spec.loaded_from = installed_spec.loaded_from
+     source/rubygems.rb:209:         spec.base_dir = installed_spec.base_dir
+     source/rubygems.rb:210: 
+     source/rubygems.rb:211:         spec.post_install_message
+     source/rubygems.rb:212:       end
+     source/rubygems.rb:213: 
+     source/rubygems.rb:214:       def cache(spec, custom_path = nil)
+     source/rubygems.rb:215:         cached_path = Bundler.settings[:cache_all_platforms] ? fetch_gem_if_possible(spec) : cached_gem(spec)
+     source/rubygems.rb:216:         raise GemNotFound, "Missing gem file '#{spec.file_name}'." unless cached_path
+     source/rubygems.rb:217:         return if File.dirname(cached_path) == Bundler.app_cache.to_s
+     source/rubygems.rb:218:         Bundler.ui.info "  * #{File.basename(cached_path)}"
+     source/rubygems.rb:219:         FileUtils.cp(cached_path, Bundler.app_cache(custom_path))
+     source/rubygems.rb:220:       rescue Errno::EACCES => e
+     source/rubygems.rb:221:         Bundler.ui.debug(e)
+     source/rubygems.rb:222:         raise InstallError, e.message
+     source/rubygems.rb:223:       end
+     source/rubygems.rb:224: 
+     source/rubygems.rb:418:       def fetch_gem_if_possible(spec, previous_spec = nil)
+     source/rubygems.rb:419:         if spec.remote
+     source/rubygems.rb:420:           fetch_gem(spec, previous_spec)
+     source/rubygems.rb:421:         else
+     source/rubygems.rb:422:           cached_gem(spec)
+     source/rubygems.rb:423:         end
+     source/rubygems.rb:424:       end
+     source/rubygems.rb:425: 
+     source/rubygems.rb:426:       def fetch_gem(spec, previous_spec = nil)
+     source/rubygems.rb:427:         spec.fetch_platform
+     source/rubygems.rb:428: 
+     source/rubygems.rb:429:         cache_path = download_cache_path(spec) || default_cache_path_for(rubygems_dir)
+     source/rubygems.rb:430:         gem_path = package_path(cache_path, spec)
+     source/rubygems.rb:431:         return gem_path if File.exist?(gem_path)
+     source/rubygems.rb:432: 
+     source/rubygems.rb:433:         SharedHelpers.filesystem_access(cache_path) do |p|
+     source/rubygems.rb:434:           FileUtils.mkdir_p(p)
+     source/rubygems.rb:435:         end
+     source/rubygems.rb:436:         download_gem(spec, cache_path, previous_spec)
+     source/rubygems.rb:437: 
+     source/rubygems.rb:438:         gem_path
+     source/rubygems.rb:439:       end
+     source/rubygems.rb:440: 
+     source/rubygems.rb:475:       def download_gem(spec, download_cache_path, previous_spec = nil)
+     source/rubygems.rb:476:         uri = spec.remote.uri
+     source/rubygems.rb:477:         Bundler.ui.confirm("Fetching #{version_message(spec, previous_spec)}")
+     source/rubygems.rb:478:         gem_remote_fetcher = remote_fetchers.fetch(spec.remote).gem_remote_fetcher
+     source/rubygems.rb:479:         Bundler.rubygems.download_gem(spec, uri, download_cache_path, gem_remote_fetcher)
+     source/rubygems.rb:480:       end
+     source/rubygems.rb:481: 
+     source/rubygems.rb:482:       # Returns the global cache path of the calling Rubygems::Source object.
+     source/rubygems.rb:483:       #
+     source/rubygems.rb:484:       # Note that the Source determines the path's subdirectory. We use this
+     source/rubygems.rb:485:       # subdirectory in the global cache path so that gems with the same name
+     source/rubygems.rb:486:       # -- and possibly different versions -- from different sources are saved
+     source/rubygems.rb:487:       # to their respective subdirectories and do not override one another.
+     source/rubygems.rb:488:       #
+     source/rubygems.rb:489:       # @param  [Gem::Specification] specification
+     source/rubygems.rb:490:       #
+     source/rubygems.rb:491:       # @return [Pathname] The global cache path.
+     source/rubygems.rb:492:       #
+     source/rubygems.rb:493:       def download_cache_path(spec)
+     source/rubygems.rb:494:         return unless Bundler.feature_flag.global_gem_cache?
+     source/rubygems.rb:495:         return unless remote = spec.remote
+     source/rubygems.rb:496:         return unless cache_slug = remote.cache_slug
+     source/rubygems.rb:497: 
+     source/rubygems.rb:498:         Bundler.user_cache.join("gems", cache_slug)
+     source/rubygems.rb:499:       end
+     source/rubygems.rb:500: 
+     rubygems_gem_installer.rb:125:           FileUtils.cp_r extension_dir, extension_cache_path
+     rubygems_gem_installer.rb:126:         end
+     rubygems_gem_installer.rb:127:       end
+     rubygems_gem_installer.rb:128:     end
+     rubygems_gem_installer.rb:129: 
+     rubygems_gem_installer.rb:130:     def spec
+     rubygems_gem_installer.rb:131:       if Bundler.rubygems.provides?("< 3.3.12") # RubyGems implementation rescues and re-raises errors before 3.3.12 and we don't want that
+     rubygems_gem_installer.rb:132:         @package.spec
+     rubygems_gem_installer.rb:133:       else
+     rubygems_gem_installer.rb:134:         super
+     rubygems_gem_installer.rb:135:       end
+     rubygems_gem_installer.rb:136:     end
+     rubygems_gem_installer.rb:137: 
+     rubygems_gem_installer.rb:138:     def gem_checksum
+     rubygems_gem_installer.rb:139:       Checksum.from_gem_package(@package)
+     rubygems_gem_installer.rb:140:     end
+     rubygems_gem_installer.rb:141: 
+     rubygems_gem_installer.rb:142:     private
+     rubygems_gem_installer.rb:143: 
+     rubygems_gem_installer.rb:144:     def prepare_extension_build(extension_dir)
+     rubygems_gem_installer.rb:145:       SharedHelpers.filesystem_access(extension_dir, :create) do
+     runtime.rb:103:     def cache(custom_path = nil, local = false)
+     runtime.rb:104:       cache_path = Bundler.app_cache(custom_path)
+     runtime.rb:105:       SharedHelpers.filesystem_access(cache_path) do |p|
+     runtime.rb:106:         FileUtils.mkdir_p(p)
+     runtime.rb:107:       end unless File.exist?(cache_path)
+     runtime.rb:108: 
+     runtime.rb:109:       Bundler.ui.info "Updating files in #{Bundler.settings.app_cache_path}"
+     runtime.rb:110: 
+     runtime.rb:111:       specs_to_cache = if Bundler.settings[:cache_all_platforms]
+     runtime.rb:112:         @definition.resolve.materialized_for_all_platforms
+     runtime.rb:113:       else
+     runtime.rb:114:         begin
+     runtime.rb:115:           specs
+     runtime.rb:116:         rescue GemNotFound
+     runtime.rb:117:           if local
+     runtime.rb:118:             Bundler.ui.warn "Some gems seem to be missing from your #{Bundler.settings.app_cache_path} directory."
+     runtime.rb:119:           end
+     runtime.rb:120: 
+     runtime.rb:121:           raise
+     runtime.rb:122:         end
+     runtime.rb:123:       end
+     runtime.rb:124: 
+     runtime.rb:125:       specs_to_cache.each do |spec|
+     runtime.rb:126:         next if spec.name == "bundler"
+     runtime.rb:127:         next if spec.source.is_a?(Source::Gemspec)
+     runtime.rb:128:         spec.source.cache(spec, custom_path) if spec.source.respond_to?(:cache)
+     runtime.rb:129:       end
+     runtime.rb:130: 
+     runtime.rb:131:       prune_cache(cache_path) unless Bundler.settings[:no_prune]
+     runtime.rb:132:     end
+     runtime.rb:133: 
+     runtime.rb:134:     def prune_cache(cache_path)
+     runtime.rb:135:       SharedHelpers.filesystem_access(cache_path) do |p|
+## G4. Hermeto 0.64.0 (C) : yarn lancé, et ce qui alimente le cache de go (mode par défaut)
+     javascript/yarn/utils.py:25:     :param source_dir: the directory in the repository containing the yarn source files.
+     javascript/yarn/utils.py:26:     :param env: environment variables to be set during the command's execution
+     javascript/yarn/utils.py:27:     :raises PackageManagerError: if the command fails.
+     javascript/yarn/utils.py:28:     """
+     javascript/yarn/utils.py:29:     env = env or {}
+     javascript/yarn/utils.py:30:     # if the caller doesn't specify a PATH variable, then pass the PATH from the current
+     javascript/yarn/utils.py:31:     # process to the subprocess
+     javascript/yarn/utils.py:32:     if "PATH" not in env and (self_path := os.environ.get("PATH")):
+     javascript/yarn/utils.py:33:         env = env | {"PATH": self_path}
+     javascript/yarn/utils.py:34:     # Node.js does not use the OS trust store by default; enable it so that
+     javascript/yarn/utils.py:35:     # certificates added via update-ca-trust are respected.
+     javascript/yarn/utils.py:36:     env.setdefault("NODE_USE_SYSTEM_CA", "1")
+     javascript/yarn/utils.py:37:     try:
+     javascript/yarn/utils.py:38:         return run_cmd(cmd=["yarn", *cmd], params={"cwd": source_dir, "env": env})
+     javascript/yarn/utils.py:39:     except subprocess.CalledProcessError as e:
+     javascript/yarn/utils.py:40:         # the yarn command writes the errors to stdout
+     javascript/yarn/utils.py:41:         raise PackageManagerError(f"Yarn command failed: {' '.join(cmd)}", stderr=e.stdout)
+     javascript/yarn/utils.py:42: 
+     javascript/yarn/utils.py:43: 
+     javascript/yarn/utils.py:44: class VersionsRange:
+     javascript/yarn/utils.py:45:     """Represents a version range for cleaner version constrains checks.
+     gomod/main.py:860:     run_params: dict[str, Any],
+     gomod/main.py:861:     app_dir: RootedPath,
+     gomod/main.py:862:     version_resolver: "ModuleVersionResolver",
+     gomod/main.py:863: ) -> tuple[ParsedModule, list[ParsedModule]]:
+     gomod/main.py:864:     """
+     gomod/main.py:865:     Identify and parse the main module and all workspace modules, if they exist.
+     gomod/main.py:866: 
+     gomod/main.py:867:     :return: A tuple containing the main module and a list of workspaces
+     gomod/main.py:868:     """
+     gomod/main.py:869:     workspace_modules = []
+     gomod/main.py:870:     modules_json_stream = go(["list", "-e", "-m", "-json"], run_params).rstrip()
+     gomod/main.py:871:     main_module_dict, workspace_dict_list = _process_modules_json_stream(
+     gomod/main.py:872:         app_dir, modules_json_stream
+     gomod/main.py:873:     )
+     gomod/main.py:874: 
+     gomod/main.py:875:     main_module_path = main_module_dict["Path"]
+     gomod/main.py:876:     main_module_version = version_resolver.get_golang_version(main_module_path, app_dir)
+     gomod/main.py:877: 
+     gomod/main.py:878:     main_module = ParsedModule(
+     gomod/main.py:879:         path=main_module_path,
+     gomod/main.py:880:         version=main_module_version,
+## fin : 2026-11-27T16:40:09Z
+CODE DE SORTIE 0
+2026-11-27T16:40:09Z
