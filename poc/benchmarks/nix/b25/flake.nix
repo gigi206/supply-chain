@@ -240,7 +240,7 @@
           dontFixup = true;
           outputHashMode = "recursive";
           outputHashAlgo = "sha256";
-          outputHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
+          outputHash = "sha256-3GFweNnVvcJXmIH/DSFkTCTlRGsMmaUE8ORE00qwbUY="; # mesurée le 27/11/2026 (b25-cache-1.log, 20:47:06Z)
         };
 
         # Interface : vite build, comme `yarn build` chez Traefik. controle = "rolldown" ou "lightningcss" retire la liaison
