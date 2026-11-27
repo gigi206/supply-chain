@@ -2039,3 +2039,8 @@ Faisable n'est pas adopté. Rien ne tourne : aucun PipelineRun ne cite ce digest
 - **la liste revue**, sur la branche principale ;
 - **le nettoyage du PVC.** La ConfigMap `fermer-49f060449a` reste ;
 - le constat sur `zot-fermetures`, et les fichiers du service qui écartent `bom.json`.
+
+**Erratum (09:13:54).** Après une relecture du conseiller. Les verdicts BU1 à BU10 ne changent pas ; le texte du verdict de BU9 et la dernière réserve sont corrigés ici :
+- **« Moins de 3 s » n'est pas établi.** La dernière écriture est à 09:11:21.271, et la lecture est notée 09:11:24, à la seconde près. L'écart est donc compris entre 2,7 et 3,8 s : il faut lire « moins de 4 s ».
+- **« La même forme que la poussée de `f2` » va trop loin.** [bundle-pipeline-sonde-2](resultats/bundle-pipeline-sonde-2.log) ne donne pour `f2` que le nombre d'écritures (7) et l'unique PUT de manifeste, sans le détail des POST, PATCH et PUT de blob. Il faut lire « le même nombre d'écritures, dont un PUT de manifeste ».
+- **L'écart attendu touche plus que les relevés.** `zot_reel` tourne aussi dans les répétitions. `pipeline.sh repetition` et `bundle-pipeline.sh repetition` ont donc le même écart attendu que leurs relevés, et un nouveau `bundle-pipeline.sh pousser` s'arrêterait sur la garde (« tag sur »), avant le vrai Zot.
