@@ -1,0 +1,22 @@
+# piece8-signer.sh prealables poc/bricks/07a-sbom-grype/vex/sample-app-deb-734e2abd.json, 2026-11-27T09:34:53Z, 0629a38c
+## préalables (lecture seule)
+OK   document : sha256 (16) attendu, avant tout horodatage : af31a50b025c0597
+OK   document : horodatages encore vides : [""]
+{"id":"https://supply-chain.example/vex/sample-app-deb/734e2abd","author":"Ghislain LE MEUR","enonces":[{"n":"GHSA-3fxj-6jh8-hvhx","j":"vulnerable_code_not_present"},{"n":"GHSA-j6qf-3m9c-vwj3","j":"vulnerable_code_not_present"},{"n":"GHSA-mqqf-5wvp-8fh8","j":"vulnerable_code_not_present"},{"n":"GO-2026-5775","j":"vulnerable_code_not_present"},{"n":"GO-2026-5777","j":"vulnerable_code_not_present"}]}
+OK   binaire bao : 9c5f36287c673f386e1533e9c044169a248e4ee50dd54810fa766e95bd41b788
+OK   mot de passe du propriétaire pour OpenBao présent (test -s) : oui
+OK   mot de passe de poc-vex présent (test -s) : oui
+OK   poc-vex authentifié sur /v2/ du vrai Zot (code HTTP) : 200
+OK   juge scan-outil depuis HEAD : 7dde1a8ed457f254
+OK   redirection vers openbao-0 ouverte (aucune connexion) : oui
+OK   redirection fermée
+JUGE|exemption, 5 énoncé(s) dont 0 large(s), document sha256 5a08345dc84311ca140583e6dc37d5ad73341aa3b8d606c966a01edd464610e6, sujet sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97, VEX vers 192
+PUBLIES|0 énoncé(s) publié(s) vérifié(s) dans 192.168.161.13:5000/builds/vex/sample-app-deb (CLE_PUBLIQUE), cosign code 1 : no matching attestations: 
+ECHEANCE|énoncé 0 : 2026-12-27T09:35:03Z (30 jours après 2026-11-27T09:35:03Z)
+ECHEANCE|énoncé 1 : 2026-12-27T09:35:03Z (30 jours après 2026-11-27T09:35:03Z)
+ECHEANCE|énoncé 2 : 2026-12-27T09:35:03Z (30 jours après 2026-11-27T09:35:03Z)
+ECHEANCE|énoncé 3 : 2026-12-27T09:35:03Z (30 jours après 2026-11-27T09:35:03Z)
+ECHEANCE|énoncé 4 : 2026-12-27T09:35:03Z (30 jours après 2026-11-27T09:35:03Z)
+OK   copie horodatée (2026-11-27T09:35:03Z) : acceptée par verifier : 0
+OK   aucun VEX déjà publié sur le digest : 1
+## bilan : 10 cas, 0 écart(s) ; rien signé, rien publié, document du dépôt inchangé (af31a50b025c0597)

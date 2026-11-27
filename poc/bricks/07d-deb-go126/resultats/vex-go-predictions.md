@@ -148,3 +148,23 @@ document `builds/sample-app-deb@734e2abd…` ; document à l'empreinte attendue,
 passe présents (`test -s`) ; `poc-vex` authentifié sur `/v2/` (200) ; juge `7dde1a8e…` ; redirection vers `openbao-0` ouverte
 puis fermée sans connexion ; copie horodatée acceptée par `verifier` ; aucun VEX publié sur `734e2abd`. **Bilan attendu :
 10 cas, 0 écart** (comme pour `f5e6bcb0` le 24/11). Ensuite seulement : accord nommé de signature, pour ce document seul.
+
+### (f), résultat (note de 2026-11-27T09:35:27Z)
+
+[Journal](../../07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-deb-734e2abd.log), 09:34:53 à 09:35:04 UTC :
+**10 cas, 0 écart**, conforme. Copie horodatée acceptée (exemption de 5 énoncés, 0 large, 5 échéances au
+2026-12-27T09:35:03Z) ; aucun VEX publié sur `734e2abd` ; rien signé, document du dépôt inchangé (`af31a50b025c0597`).
+
+### (g) signature, prédiction
+
+`ACCORD='<phrase du propriétaire>' mise exec -- bash poc/bricks/07a-sbom-grype/piece8-signer.sh signer poc/bricks/07a-sbom-grype/vex/sample-app-deb-734e2abd.json af31a50b025c0597`,
+journal `07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-734e2abd.log` : préalables refaits ; document du dépôt
+horodaté (seul champ écrit), seuls les horodatages changent par rapport à HEAD, `verifier` accepte ; connexion userpass
+« proprietaire » (politique `vex-signature`, 900 s, mot de passe lu par `bao` dans son fichier) ; signature
+`hashivault://vex` et publication par `poc-vex` dans `builds/vex/sample-app-deb`, en referrer de `734e2abd` (le VEX
+`44f86e53` de `60f25f5c` y reste) ; révocation de soi, redirection fermée ; relecture `PUBLIES|5`. **Bilan attendu : 15 cas,
+0 écart.** Échéance prévue : 30 jours après l'horodatage. Écritures : Zot (un referrer) et le fichier du dépôt (horodatages),
+rien d'autre. **En attente de l'accord nommé du propriétaire.**
+
+Ensuite, à préparer à sec : effet du VEX sur un passage du CronJob `scan-sample-app-deb` lancé à la main (pod dans le
+cluster : accord à part), attendu `5 écartée(s) par un VEX`.

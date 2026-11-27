@@ -911,3 +911,9 @@ paquet racine ; le README les range sous `chi/middleware` (`RealIP`, `RedirectSl
 « Le binaire /usr/bin/sample-app (sha256 ce1a6502…, Go 1.26.11) du paquet sample-app_1.0.0-3_amd64.deb de l'artefact … »,
 sha256 `189a268d5d0b9fc4` ; verdict repassé ([journal](resultats/vex-go-brouillon-verif-2.log)) : **7 cas, 0 écart**.
 **En attente du propriétaire** : validation du brouillon `189a268d` et de l'auteur. Rien n'est signé.
+
+**Validation et préalables** (note de 2026-11-27T09:35:27Z) : brouillon validé par le propriétaire (« Oui, je valide »), auteur inscrit
+(seul champ écrit, sha256 `af31a50b025c0597`) ; préalables de `piece8-signer.sh`
+([journal](../07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-deb-734e2abd.log)) : **10 cas, 0 écart**, rien
+signé. Signature prédite ([`vex-go-predictions.md`](resultats/vex-go-predictions.md), 15 cas) : **en attente de l'accord
+nommé du propriétaire**, pour ce document seul.
