@@ -1,0 +1,97 @@
+2026-11-27T15:54:45Z
+## début : 2026-11-27T15:54:45Z ; principale b6f89e6d ; branche Nix 87dc8aab
+## 0. nixpkgs : /nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source, verify-path code 0
+## 1. principale : pièces de prefetch par Nix (tâches, politiques, porte ; hors résultats, README, bancs)
+     nix build : 1 fichier(s)
+        poc/bricks/03-deps-closure/prefetch.sh
+     nix-store : 0 fichier(s)
+     nix copy : 0 fichier(s)
+     flake\.nix : 0 fichier(s)
+     buildGoModule|importNpmLock : 0 fichier(s)
+## 2. branche Nix : code existant (poc/benchmarks/nix, hors résultats)
+        30 poc/benchmarks/nix/b10-deny.sh
+        50 poc/benchmarks/nix/b10-pose.sh
+        66 poc/benchmarks/nix/b10-verrou.sh
+       137 poc/benchmarks/nix/b11-banc.sh
+        64 poc/benchmarks/nix/b11-reversibilite.sh
+       157 poc/benchmarks/nix/b11-signer.py
+        24 poc/benchmarks/nix/b11-temoin-t7c.sh
+        33 poc/benchmarks/nix/b12-banc.sh
+       123 poc/benchmarks/nix/b12-openbao.sh
+       127 poc/benchmarks/nix/b13-signer.sh
+        27 poc/benchmarks/nix/b14-retrait.sh
+       115 poc/benchmarks/nix/b15.sh
+       130 poc/benchmarks/nix/b15/flake.nix
+       132 poc/benchmarks/nix/b16-attester.py
+        47 poc/benchmarks/nix/b16-banc.sh
+        28 poc/benchmarks/nix/b16-cosign.sh
+       122 poc/benchmarks/nix/b16-openbao.sh
+       258 poc/benchmarks/nix/b16-signer.sh
+       164 poc/benchmarks/nix/b17-provenance.py
+       109 poc/benchmarks/nix/b17.sh
+       139 poc/benchmarks/nix/b18/flake.nix
+        66 poc/benchmarks/nix/b19-temoin.sh
+       153 poc/benchmarks/nix/b19/flake.nix
+       175 poc/benchmarks/nix/b2-analyse.py
+       154 poc/benchmarks/nix/b2.sh
+        48 poc/benchmarks/nix/b20-banc.sh
+       230 poc/benchmarks/nix/b20-publier.sh
+        58 poc/benchmarks/nix/b20-temoin-ca.sh
+        55 poc/benchmarks/nix/b4.sh
+        64 poc/benchmarks/nix/b4/flake.nix
+        49 poc/benchmarks/nix/b5.sh
+       113 poc/benchmarks/nix/b5/flake.nix
+        60 poc/benchmarks/nix/b6.sh
+        28 poc/benchmarks/nix/b7-origines.sh
+        58 poc/benchmarks/nix/b7-sources.sh
+        30 poc/benchmarks/nix/b7-stage0.sh
+        29 poc/benchmarks/nix/b7-tinycc.sh
+        27 poc/benchmarks/nix/b7-unzip.sh
+        50 poc/benchmarks/nix/b7.sh
+        58 poc/benchmarks/nix/b8-rejeu.sh
+        71 poc/benchmarks/nix/b8.sh
+       125 poc/benchmarks/nix/b9-conformite-s3.sh
+        71 poc/benchmarks/nix/b9-temoins.sh
+        49 poc/benchmarks/nix/flake.nix
+       132 poc/benchmarks/nix/reference/hermeto.sh
+        21 poc/benchmarks/nix/repro-intermediaires.sh
+  lignes de ces fichiers qui visent une pièce de la plateforme (05, 06, Zot, oras, porte, Tekton) :
+     poc/benchmarks/nix/b10-verrou.sh : 1
+     poc/benchmarks/nix/b13-signer.sh : 1
+     poc/benchmarks/nix/b15.sh : 1
+     poc/benchmarks/nix/b16-signer.sh : 1
+     poc/benchmarks/nix/b19-temoin.sh : 1
+     poc/benchmarks/nix/b2-analyse.py : 1
+     poc/benchmarks/nix/b20-publier.sh : 2
+     poc/benchmarks/nix/b9-conformite-s3.sh : 2
+     poc/benchmarks/nix/b9-temoins.sh : 1
+## 3. nixpkgs : bundix, lecteur de verrou Maven
+     bundix : pkgs/by-name/bu/bundix
+     fichiers de pkgs/by-name/ma/maven et pkgs/build-support qui nomment maven-lockfile ou lockfile.json : 0
+## 4. branche Nix : surcouche Go de B18
+     2:  # Jalon B18 (27/11/2026) : copie de b15/flake.nix ; seul changement, Go 1.26.10 → 1.26.11 (GO-2026-6859, CVE-2026-97054,
+     3:  # net/http, corrigée en 1.26.11 d'après https://vuln.go.dev/ID/GO-2026-6859.json ; choix du propriétaire « Oui »).
+     7:  # -> 1.24.13 -> 1.26.10 (recette de nixpkgs). Même révision que B4, ref
+     9:  description = "Jalon B18 : sample-app depuis hex0, sans graine Rust, Go 1.26.11";
+     50:      surcouche = final: prev:
+     54:          go120 = amorce { version = "1.20.14"; sha256 = "1aef321a0e3e38b7e91d2d7eb64040666cabdcc77d383de3c9522d0d69b67f4e"; gorootBootstrap = "${prev.gccgo}"; };
+     55:          go122 = amorce { version = "1.22.12"; sha256 = "012a7e1f37f362c0918c1dfa3334458ac2da1628c4b9cf4d9ca02db986e17d71"; gorootBootstrap = "${go120}/share/go"; };
+     56:          go124 = amorce { version = "1.24.13"; sha256 = "639a6204c2486b137df1eb6e78ee3ed038f9877d0e4b5a465e796a2153f858d7"; gorootBootstrap = "${go122}/share/go"; };
+     60:          go_1_26 = prev.go_1_26.overrideAttrs (old: {
+     61:            # B18 : nixos-26.05 est encore en 1.26.10 (pkgs/development/compilers/go/1.26.nix, lu le 27/11/2026) ;
+     63:            version = "1.26.11";
+     65:              url = "https://go.dev/dl/go1.26.11.src.tar.gz";
+     66:              hash = "sha256-1EEBsP8n7SpMda1GwXucdDWSCeLrLKfJ32y0/baOGWk=";
+     82:              hash = "sha256-tZn0YTTeY+sh1mRYZUDDwwD/t01Ssr+QMSandJ/LOGc=";
+  nixos-26.05 épinglé : Go de nixpkgs = 28:  version = "1.26.10";
+## 5. récupérateurs à empreinte unique (outputHash dans la dérivation qui télécharge)
+     pkgs/build-support/go/module.nix : 201:            outputHash = finalAttrs.vendorHash; 
+     pkgs/build-support/node/build-npm-package/default.nix : 29:      npmDepsHash ? "", 72:        hash = npmDepsHash; 
+     pkgs/build-support/node/fetch-pnpm-deps/default.nix : 49:          { outputHash = hash; } 52:            outputHash = ""; 
+     pkgs/build-support/node/fetch-yarn-deps/default.nix : 115:                outputHash = hash; 120:                outputHash = sha256; 125:                outputHash = lib.fakeSha256; 
+     pkgs/by-name/ya/yarn-berry/fetcher/fetch-yarn-berry-deps.nix : 22:        outputHash = hash; 27:        outputHash = sha256; 32:        outputHash = lib.fakeSha256; 
+     pkgs/build-support/rust/fetch-cargo-vendor.nix : 95:      outputHash = hash; 
+     pkgs/by-name/ma/maven/build-maven-package.nix : 123:          outputHash = mvnHash; 
+## fin : 2026-11-27T15:54:49Z
+CODE DE SORTIE 0
+2026-11-27T15:54:49Z

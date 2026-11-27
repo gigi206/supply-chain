@@ -3254,3 +3254,60 @@ La principale était en `b6f89e6d`, et l'archive de Hermeto contrôlée.
 | 3 | bundix est dans nixpkgs (`pkgs/by-name`) ; aucun lecteur de verrou maven-lockfile n'y est | basse |
 | 4 | La surcouche de B18 remplace le Go 1.26.10 de nixos-26.05 par Go 1.26.11, pour GO-2026-6859 | haute |
 | 5 | 7 récupérateurs à empreinte unique : `buildGoModule`, `fetchNpmDeps`, pnpm, yarn 1, yarn 2+, `fetchCargoVendor`, Maven | haute |
+
+## Nix sur la même grille : mesure et chiffrage (15:56:18)
+
+**Mesure** : [chiffrage-nix.sh](chiffrage-nix.sh), lecture seule, sans évaluation Nix :
+- [chiffrage-nix-1](resultats/chiffrage-nix-1.log), de 15:54:45 à 15:54:49 UTC ;
+- [chiffrage-nix-2](resultats/chiffrage-nix-2.log), de 15:55:18 à 15:55:19 UTC (mode `details`).
+
+La principale était en `b6f89e6d`, la branche Nix en `87dc8aab`. La session Nix y travaillait pendant la lecture : B19 et B20 sont arrivés depuis la lecture des flakes. La source nixpkgs a été contrôlée (`verify-path`, code 0).
+
+**Verdicts des prédictions** :
+
+| Point | Verdict | Mesure |
+|---|---|---|
+| 1 | **Tenue** pour le prefetch des dépendances | Aucune tâche, politique ni porte ne fait de prefetch par Nix. Mais la principale se sert déjà de Nix pour construire l'outillage de l'image de prefetch : `nix build … --inputs-from poc/benchmarks/nix "nixpkgs#…"` (`03-deps-closure/prefetch.sh`, l. 55) |
+| 2 | **En partie** | Rien n'y vise la 05, la 06, Zot, Tekton ni la porte. Les 11 occurrences du journal 1 sont des faux positifs : « porte » au sens de « porter » (journal 2). Mais la taille est fausse : 46 fichiers, **4 056 lignes**, soit toute la forge depuis hex0, pas quelques centaines. `b20-publier.sh` publie la fermeture de construction dans le cache Nix d'OpenBao, pas dans Zot |
+| 3 | **Tenue** | bundix est dans nixpkgs (`pkgs/by-name/bu/bundix`). Aucun fichier de `maven` ni de `build-support` ne nomme maven-lockfile ou `lockfile.json` |
+| 4 | **Tenue** | nixos-26.05 épingle Go 1.26.10 (`go/1.26.nix`, l. 28). B18 le remplace par 1.26.11 par surcouche, pour GO-2026-6859, avec la source de go.dev (`b18/flake.nix`, l. 2, 3 et 60 à 66). La même surcouche porte aussi l'amorce de Go par gccgo et l'épinglage de fakeroot : c'est la forge, pas le prefetch |
+| 5 | **Tenue** | 7 récupérateurs à empreinte unique (journal 1, section 5) |
+
+**Chiffrage de « Nix + contrôles »**, sur la grille de Hermeto :
+
+| Pièce | Déjà sur la principale | Propre à Nix + contrôles : ce qui manque | Périmètre |
+|---|---|---|---|
+| KN1 (= K1) | **existe**, mais dans la tâche Hermeto de la 06 : 58 lignes de contrôle du verrou npm | le déplacer dans une tâche Nix | service |
+| npm, refus sans `integrity` | — | N : `fetchurl` avec une empreinte absente n'est pas lu. À lire, ou fermé par K1 en amont | service |
+| gomod, b | — | N : le contrôle de go dans la dérivation à sortie fixe | service |
+| KN7 : place dans la plateforme | **rien pour Nix**. Tout est écrit pour Hermeto : 2 tâches (70 et 142 lignes), la politique de sortie et son exception (52 et 43 lignes), la règle de la porte qui nomme `prefetch-gomod`, `publier-fermeture` (73 lignes) | une tâche de prefetch par Nix, sa politique de sortie, son nom dans la porte, la publication. La forme pour la 05 et la 06 (Go en cache de modules) reste N, et npm doit être assemblé à plat | service |
+| KN2 | — | yarn 1 : refuser une entrée sans empreinte, 1 format, ou lire le journal de `prefetch-yarn-deps` | 10 types |
+| KN3 | — | bundler : la conversion vers `gemset.nix` par bundix, présent dans nixpkgs. Aucun format, mais le comportement de bundix est N | 10 types |
+| KN4 | — | pip et uv : 2 formats, ou un projet hors de nixpkgs (uv2nix, non évalué) | 10 types |
+| KN5 | — | Maven : 1 format (des `fetchurl` depuis maven-lockfile, aucun lecteur dans nixpkgs), ou `buildOffline` avec une réserve | 10 types |
+| KN6 | — | yarn 2+ : produire `missingHashes` (N) | 10 types |
+| RN | — | les N : go, pnpm, `yarn-berry-fetcher`, bundler (b et c), Maven en mode `buildOffline`. Lire l'outil, accepter une réserve, ou contrôler la sortie | 10 types |
+
+**Entretien propre à Nix** :
+- **7 empreintes uniques** (journal 1, section 5) : un champ par recette, à recalculer à chaque changement de verrou.
+- **Épinglage de nixpkgs**, et ses montées.
+- **Une surcouche de sécurité mesurée** : B18 a dû remplacer Go 1.26.10 par 1.26.11, absent de nixos-26.05.
+
+**Côte à côte, même grille** :
+
+| | Hermeto + contrôles | Nix + contrôles |
+|---|---|---|
+| Service, manques lus | K1 existe ; K2 à ajouter, sans format | K1 existe, à déplacer ; aucun format |
+| Service, place dans la plateforme | **existe** : tâches signées, politique, porte, publication | **à écrire** : tâche, politique, nom dans la porte, publication ; forme pour la 05 et la 06 : N ; npm à assembler |
+| 10 types, formats à suivre pour les manques lus | **2** (pnpm, bundler) | **4** (yarn 1, pip, uv, Maven), plus bundix sans format |
+| 10 types, N à lever | go, yarn 1, yarn 2+, cargo | go, pnpm, yarn 2+, bundler, Maven (`buildOffline`), refus de `fetchurl` |
+| Sans contrôle autour | `.pom` de Maven, `GOTOOLCHAIN=auto`, `cargo vendor` | Maven construit par défaut au prefetch (fermé par `buildOffline`, qui laisse un N) |
+| Entretien amont | 5 versions du 09/09 au 26/11, dont une de sécurité ; aucune montée mesurée | 7 empreintes uniques à recalculer ; épinglage de nixpkgs ; une surcouche de sécurité mesurée (B18) |
+| Licence | GPL-3.0-only | MIT (nixpkgs), LGPL-2.1+ (Nix) |
+| Commun à tout candidat | réécriture du SBOM, fusion de la 07a, SBOM de la 05 et de la 06 | idem ; sbomnix présent, non mesuré |
+
+**Ce que ce chiffrage ne dit pas** :
+- aucune heure n'est estimée ;
+- les 4 056 lignes de la branche Nix servent la forge depuis hex0 (amorce, cache signé, provenance, publication), pas le prefetch des dépendances : elles ne sont comptées dans aucune case ;
+- les outils natifs n'ont pas encore cette grille ;
+- aucun candidat n'est recommandé. Faisable n'est pas adopté.

@@ -1,0 +1,36 @@
+2026-11-27T15:55:18Z
+## début : 2026-11-27T15:55:18Z ; principale b6f89e6d ; branche Nix 87dc8aab
+## 0. nixpkgs : /nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source, verify-path code 0
+## 1b. principale : « nix build » dans prefetch.sh (03)
+     53-  # le ramasse-miettes l'avait vidée avant le rejeu S5b) ; même chemin de sortie, donc même clôture et même image
+     54-  mkdir -p "$T/racines"
+     55:  nix build --out-link "$T/racines/$1" --print-out-paths --offline --inputs-from "$repo/poc/benchmarks/nix" "nixpkgs#$1"
+     56-}
+     57-contenu() { # répertoire : empreinte des seuls chemins et contenus des fichiers (hors bom.json)
+## 2b. branche Nix : total, et lignes qui visent une pièce de la plateforme
+     46 fichiers, 4056 lignes
+     b10-verrou.sh:58:# Ne garder, dans versions/, que les fichiers de cet objet : leur dossier porte le sha256 du nom de l'objet.
+     b13-signer.sh:5:# ~/.cache/supply-chain-poc/nix-cache/cache-openbao, qui ne portera que la signature supply-chain-nix-1.
+     b15.sh:44:# Hors .drv (jamais « ultimate »). Substitué = porte la signature de notre clé ; ajouté par l'évaluation = CA, non signé,
+     b16-signer.sh:39:  NOMC=banc-nix-1   # Nix range les clés de confiance par nom : la clé du banc ne peut pas porter le nom de la vraie (banc du 27/11, 10:25)
+     b19-temoin.sh:4:# puis l'exécute avec podman sans root, à côté de l'image b18 (témoin : root). Images lancées par identifiant (les deux portent
+     b2-analyse.py:77:    # « rev », que portent aussi les archives de fetchFromGitHub : 48 archives
+     b20-publier.sh:42:  NOMC=banc-nix-1   # Nix range les clés de confiance par nom : la clé du banc ne peut pas porter le nom de la vraie (banc du 27/11, 10:25)
+     b20-publier.sh:133:  for f in "$STAGE"/*.narinfo; do grep -q '^Sig: ' "$f" && sed -i '/^Sig: /d' "$f"; done   # la préparation ne porte que la nouvelle signature
+     b9-conformite-s3.sh:13:# Passage 2 : les deux chemins d'origine portent CA: (auto-vérifiants), S8 ne testait pas les signatures. D'où le
+     b9-conformite-s3.sh:34:# Exporte la clé d'écriture pour nix (chaîne AWS) ; jamais affichée.
+     b9-temoins.sh:68:echo "T-copie : $n narinfo copiés sans clé, dont $s portent encore la Sig poc-nix-cache-1"
+  -- en-tête de b20-publier.sh
+     #!/usr/bin/env bash
+     # Jalon B20 (27/11/2026) : publication dans cache-openbao de la FERMETURE DE CONSTRUCTION des trois sorties de B19 (web, app,
+     # image non root en Go 1.26.11), sources comprises, narinfo signés par supply-chain-nix-1 ; provenance écrite par la
+     # construction de B19 (resultats/b19-provenance.enonce.json), signée telle quelle par supply-chain-attestation-1.
+     # Accord nommé du propriétaire, mot pour mot : « Oui, sources comprises », en réponse à « Publier la fermeture et les produits
+     # de B19 en un passage, sources comprises ? » (deux jetons fils annoncés). Prédictions : resultats/b20-predictions.md.
+     # Témoin préalable des sources : resultats/b20-temoin-ca.log (NAR de source réécrit refusé par un store vierge).
+     # Écritures sur le cluster : deux jetons fils de la racine (nix-signature seule et nix-attestation seule, sans default,
+     # 15 min), les signatures par lots, une signature de provenance, la révocation de chaque jeton par lui-même.
+     # Écritures locales : préparation dans ~/.cache/supply-chain-poc/nix-b20, puis AJOUT des narinfo neufs, de leurs NAR et d'une
+## fin : 2026-11-27T15:55:19Z
+CODE DE SORTIE 0
+2026-11-27T15:55:19Z
