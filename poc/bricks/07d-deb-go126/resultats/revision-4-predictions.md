@@ -458,3 +458,12 @@ poussée de son bundle sous 07d-4 ? » (options « J'autorise les deux » et « 
 | Id | Prédiction (`admission`, [journal](construction-go-4-admission.log) ; dry-run serveur, rien créé) | Confiance |
 |---|---|---|
 | R5e | 0 KO : A1 fermeture `e47f8719`, bundles `:07d` de construire-deb = `fc29f221` et `:07d-4` de la pipeline = `8ca3739a`, construire-deb dans la liste revue ; A2 TriggerTemplate sur `517161f1` (inchangé) ; A3 `s6-07d-deb4-1` et `-2` absents ; A4 dry-run accepté, rien créé | Haute |
+
+## R5e : résultat ; R6a : prédiction (note de 2026-11-27T15:10:32Z)
+
+**R5e** : `admission` à 15:10:07Z, HEAD `64ba7a02` ; [journal](construction-go-4-admission.log) : 0 KO, dry-run accepté, rien créé ;
+TriggerTemplate sur `517161f1`. **Tenue. R5 : fait** (accord « J'autorise les deux », message à 15:09:27Z).
+
+| Id | Prédiction (`pipeline`, accord nommé, [journal](construction-go-4-pipeline.log) ; puis `comparaison` et `provenance`, lecture) | Confiance |
+|---|---|---|
+| R6a | Deux PipelineRuns l'un après l'autre (`s6-07d-deb4-1`, `-2`), de l'ordre de 6 à 8 min chacun (21:25-21:32 et 21:32-21:38 le 26/11) ; E1 construire en Kata sur `sc-build`, les autres tâches sans runtime, sur `sc-build` ; E2 réussis ; **E3 artefact `sha256:17cc214b…` deux fois, égal à l'essai** ; E4 signés par Chains. `comparaison` : deb `b87f58bd` deux fois, 158 Installed-Build-Depends. `provenance` : une enveloppe, sujet, source `6391fd43`, dépendances dont packaging `d4b7f14c` et pipeline `8ca3739a`, Kata dans la spec signée, clé des tâches refusée. Le deb en service et les déclencheurs ne changent pas | Haute (le 26/11, la plateforme a égalé l'essai) |
