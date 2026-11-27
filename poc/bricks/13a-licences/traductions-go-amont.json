@@ -13,7 +13,7 @@
    "candidat": "BSD-3-Clause",
    "lien_binaire": null,
    "raison": "licence de l'archive entière (bibliothèque standard comprise) ; équivalence au texte SPDX mesurée par paquets.sh stdlib_amont (mots normalisés)",
-   "revue": null
+   "revue": "propriétaire, 27/11/2026 (message à 10:51:13Z, inscrite à 2026-11-27T10:51:32Z) : « Je valide les trois » à « Comment valides-tu la table traductions-go-amont.json ? » (options : les trois entrées telles quelles, math/log.go restant sous BSD-3-Clause comme le 12/11 ; ou ajouter une entrée SunPro) ; réserve : liste fermée, aucune recherche d'autres notices dans go1.26.11"
   },
   {
    "chemin": "go/PATENTS",
@@ -23,7 +23,7 @@
    "candidat": null,
    "lien_binaire": null,
    "raison": "octroi de brevets de Google, fichier à part de LICENSE dans l'archive ; hors de l'expression, comme les brevets du texte « Go » de Debian le 12/11",
-   "revue": null
+   "revue": "propriétaire, 27/11/2026 (message à 10:51:13Z, inscrite à 2026-11-27T10:51:32Z) : « Je valide les trois » à « Comment valides-tu la table traductions-go-amont.json ? » (options : les trois entrées telles quelles, math/log.go restant sous BSD-3-Clause comme le 12/11 ; ou ajouter une entrée SunPro) ; réserve : liste fermée, aucune recherche d'autres notices dans go1.26.11"
   },
   {
    "chemin": "go/src/runtime/memmove_amd64.s",
@@ -33,7 +33,7 @@
    "candidat": "MIT",
    "lien_binaire": "runtime/memmove_amd64.s",
    "raison": "notice d'Inferno (paragraphe 3 « X11 » de la 13a, gardé par lies : ce fichier est lié par du code linux/amd64) ; seul motif X11 lié relevé par x11-fichiers.log",
-   "revue": null
+   "revue": "propriétaire, 27/11/2026 (message à 10:51:13Z, inscrite à 2026-11-27T10:51:32Z) : « Je valide les trois » à « Comment valides-tu la table traductions-go-amont.json ? » (options : les trois entrées telles quelles, math/log.go restant sous BSD-3-Clause comme le 12/11 ; ou ajouter une entrée SunPro) ; réserve : liste fermée, aucune recherche d'autres notices dans go1.26.11"
   }
  ]
 }

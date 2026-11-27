@@ -688,3 +688,18 @@ figure dans 2 fichiers hors de `cmd/`, non liés. Notices 8 et 9 : **fausse pour
   gardé par `lies`), d'où `BSD-3-Clause` : même pratique que l'expression du 12/11. La liste SPDX 3.27.0 a un identifiant `SunPro`
   (fichier `details/SunPro.json` présent) ; `policy.json` ne le nomme pas.
 - Limite de la méthode : un fichier est « lié » si son chemin figure dans la table des lignes du binaire (méthode de `x11-fichiers.py`).
+
+## A6 : `stdlib_amont`, passage `-2` après la revue (prédiction, note de 2026-11-27T10:51:43Z), NON LANCÉ
+
+Revue du propriétaire : « Je valide les trois » (message à 10:51:13Z), sur la question « Comment valides-tu la table
+traductions-go-amont.json ? ». Elle est inscrite dans le champ `revue` des trois entrées (sha256 de la table `bdfac5dd…`) ; seul ce champ
+change. Le premier passage est mis à l'abri par `git mv` dans `paquets-stdlib_amont-premier-passage.log` et
+`paquets-stdlib_amont-premier-passage.licences.json` (précédent : `paquets-stdlib-premier-passage.*` du 12/11). Le passage `-2` écrit
+`paquets-stdlib_amont.log` et `paquets-stdlib_amont.licences.json`.
+
+| Id | Prédiction | Confiance |
+|---|---|---|
+| A6 | Code 0 ; préalables et témoin comme au premier passage ; trois entrées « appliquée » (`BSD-3-Clause`, hors de l'expression, `MIT`) ; « entrées non appliquées : 0 » ; `pkg:generic/go@1.26.11?checksum=sha256:9849f4e0… : BSD-3-Clause AND MIT` ; licences.py code 0, 0 erreur, 0 NOASSERTION, 0 invalide, deux composants ; ligne « fait » dans `chrono.tsv` ; constat du `Comment:` inchangé (15 et 1 écarts) | Haute : cas nominal du banc (A1) sur les mêmes textes ; seul le champ `revue` change |
+
+Réserves de la revue : la table est une liste fermée ; `math/log.go` (notice SunPro, lié) reste sous `BSD-3-Clause`, comme la pratique du
+12/11.
