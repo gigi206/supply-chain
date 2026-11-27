@@ -2541,3 +2541,49 @@ Les prédictions sont commitées avant le passage, et la base est effacée à la
 | **L1La** | L1L, avec `--add-cpes-if-none` | les 4 CVE de NVD | les mêmes 4 |
 
 Le passage 2 compte 16 cas. Le passage 1 n'est pas rejoué : ses cas tenus restent tenus, et ses trois écarts sont expliqués par le type.
+
+## Ce dont le scanner a besoin : verdicts du passage 2 et constat (12:58:34)
+
+**Passage 2** ([scanner-cve-passage-2](resultats/scanner-cve-passage-2.log), de 12:57:38 à 12:57:58 UTC) : **16 cas, 0 écart, toutes tenues.** Chaque composant est ingéré (type `UnknownPackage`), sauf la forme de Hermeto après la fusion, qui l'écarte : ici, un 0 compte. Le dossier de travail est effacé, base comprise ([scanner-cve-effacer-1](resultats/scanner-cve-effacer-1.log), 12:58:08 UTC).
+
+| Cas | Tel quel | Par la fusion |
+|---|---|---|
+| **G1L**, forme de Hermeto sans version | aucun (ingéré, version vide) | aucun (écarté) |
+| **G1La**, avec `--add-cpes-if-none` | aucun | aucun |
+| **G2L**, `pkg:generic/zlib@1.2.11` | aucun | aucun |
+| **G2La**, avec `--add-cpes-if-none` | CVE-2018-25032, CVE-2022-37434 (`nvd:cpe`) | les mêmes |
+| **G3L**, avec le CPE `zlib:zlib:1.2.11` | CVE-2018-25032, CVE-2022-37434 | **aucun** : le CPE est perdu |
+| **G4L**, `pkg:github/madler/zlib@v1.2.11` | aucun | aucun |
+| **L1L**, `pkg:generic/lodash@4.17.20` | aucun | aucun |
+| **L1La**, avec `--add-cpes-if-none` | les 4 CVE de NVD | les mêmes |
+
+**Constat : ce dont Grype 0.104.1 a besoin**, base du 27/11 :
+
+| Ce que porte le composant | Ce que Grype trouve |
+|---|---|
+| Type `file` (la forme generic de Hermeto) | **rien** : le composant n'est pas lu |
+| `pkg:generic`, sans version | rien, quel que soit le réglage |
+| `pkg:generic` avec version, sans CPE | rien, sauf avec `--add-cpes-if-none`, qui génère un CPE depuis le nom et la version |
+| un CPE (`nvd:cpe`) | les CVE de NVD pour ce produit, si le nom du fournisseur et du produit est le bon |
+| un PURL typé d'un écosystème connu (`npm`, `golang`) | les avis de cet écosystème |
+| un PURL `pkg:github` | rien |
+| un deb | rien sans la distribution ; avec `distro=` dans le PURL ou `--distro`, les avis de Debian |
+
+**Ce que cela veut dire pour la décision.**
+- **L'objection « generic sans version, donc pas de CVE » est fondée, et elle va plus loin.** La forme de Hermeto n'est pas lue du tout, à cause de son type `file`. Ajouter une version ne suffirait pas. Il faudrait :
+  - le type `library` et une version ;
+  - puis un CPE juste, ou `--add-cpes-if-none` côté scanner ;
+  - ou un PURL typé, quand l'artefact est en fait un paquet d'un écosystème (une archive npm, une jar).
+- **Une part du manque est dans le scanner de la 07a, pas chez Hermeto.**
+  - Aucun scan ne lit le SBOM de la fermeture.
+  - La fusion perd les CPE. Elle coûte déjà 83 correspondances sur 145 à la `stdlib` de Go, et elle annulerait un CPE juste mis sur un generic.
+  - `--add-cpes-if-none` rattrape les génériques versionnés, mais il génère des CPE depuis des noms : sur des noms ambigus, il produit des faux positifs et des oublis (non mesuré ici).
+- **Pour le deb**, il faut que le SBOM porte la distribution (`distro=`), ou que le scanner passe `--distro`. Syft ne l'écrit pas sur un `.deb` isolé, et le scanner ne le passe pas.
+
+**Réserves.**
+- **Un seul produit par forme.** zlib et lodash, choisis dans la base. La génération de CPE dépend du nom : `zlib` et `lodash` sont des cas favorables.
+- **Les 83 correspondances perdues** sur `stdlib` ne sont pas triées entre vraies et fausses : la NVD attribue à `golang:go` des CVE que `govulndb` range ailleurs ou écarte.
+- **Grype 0.104.1 seul**, et la base d'un seul jour.
+- **Aucun changement du service.** Ni `scanner.sh` ni la fusion ne sont touchés : ce sont des constats, pas des correctifs.
+
+**Ce que cela ne décide pas.** Aucun candidat n'est choisi. La suite proposée est un tableau sur papier, que tranche le propriétaire. Il croiserait les candidats (Hermeto + contrôles, outils natifs, Nix, autres générateurs) avec les 11 types de Hermeto plus le deb, la licence, l'entretien, et le critère mesuré ici : type `library`, version, PURL typé ou CPE juste, distribution pour le deb. Il pourrait aussi décider de corriger la fusion de la 07a, à part.
