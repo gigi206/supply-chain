@@ -61,8 +61,8 @@ DEB3_SHA=7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048   # de
 CR3=poc/bricks/07d-deb-go126/packaging/debian/copyright                     # copyright du correctif de la 07d (axe 2)
 # Révision 1.0.0-4 de la 07d (27/11/2026, pas R2) : CR3 porte désormais le copyright de la 1.0.0-4 (d8a1747f, validé) ; deb_amont
 # sur le deb 1.0.0-3 sortirait donc en « ÉCART copyright », attendu. Étapes *_amont4 : même chose sur le deb 1.0.0-4 de l'essai.
-DEB4=${DEB4:-$HOME/.cache/supply-chain-poc/07d/deb-go-4/essai/deb/sample-app_1.0.0-4_amd64.deb}
-DEB4_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf   # deb 1.0.0-4 de l'essai (deb-go-4-analyse.log)
+DEB4=${DEB4:-$HOME/.cache/supply-chain-poc/07d/openpgp-go-4-entree/deb/sample-app_1.0.0-4_amd64.deb}   # tiré de Zot (builds/sample-app-deb@17cc214b) par openpgp-go-4.sh prealables (R7a), au lieu de la copie de l'essai (27/11/2026)
+DEB4_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf   # deb 1.0.0-4 de l'essai (deb-go-4-analyse.log), égal au deb tiré de Zot (openpgp-go-4-prealables.log)
 GOA=${GOA:-$HOME/.cache/supply-chain-poc/10/telechargements/go1.26.11.linux-amd64.tar.gz}
 GOA_SHA=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec    # go-domaine.sh de la 07c ; .asc vérifié par la 07d
 TABLE_GOA=$here/traductions-go-amont.json

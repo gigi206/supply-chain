@@ -601,3 +601,19 @@ Ordre : les étapes qui lisent le dépôt signé (`lien-go-4.py`, le banc) ne pe
 
 Réserves écrites d'avance : le deb 1.0.0-3 et son attestation de lien restent dans `signes/**` (rien ne s'efface) ; la porte ne juge
 pas l'attestation de lien (réserve de la 09, inchangée) ; `essai_attest` n'est pas rejoué.
+
+## R7a, R7b, R7i : résultats (écrits à 2026-11-27T16:28:25Z)
+
+- **R7a** : `prealables` lancé à 16:27:11Z, HEAD `afd9c882` ; [journal](openpgp-go-4-prealables.log) : **11 OK, 0 KO**, K3 tenu.
+  Manifeste relu `17cc214b` ; couche `a195a249…` : le deb seul `sample-app_1.0.0-4_amd64.deb` ; deb tiré égal à `b87f58bd` (2 048 776
+  octets). Écarts imprimés : 77 avec `o4.sh`, 2 avec `o4-interne.sh`, 32 avec `openpgp-go.sh`, 2 avec `openpgp-interne.sh`. Racine
+  Debian, amorce, chaînes de `libapt-pkg`, `_apt` et clé publique : lignes identiques à `openpgp-go-prealables.log` (`diff`). **Tenue.**
+- **R7b** : `repetition` de 16:27:40Z à 16:27:43Z, HEAD `afd9c882` ; [journal](openpgp-go-4-repetition.log) : **66 OK, 0 KO**,
+  412 lignes, comme la 1.0.0-3. Lignes OK comparées à `openpgp-go-repetition.log`, une fois hachés, empreintes, version et tailles
+  neutralisés : une seule différence, le haché court de L1 (`7d39e428` → `b87f58bd`), attendue. Deb téléchargé par apt égal à
+  `b87f58bd` dans les 4 cas. Dossiers de la répétition (clé jetable comprise) effacés ensuite, chemins littéraux, dans l'espace de
+  noms. **Tenue.**
+- **R7i** : `DEB4` de [`paquets.sh`](../../13a-licences/paquets.sh) repointé sur `07d/openpgp-go-4-entree/deb/…` (deb tiré de Zot) ;
+  sha256 relu égal à `DEB4_SHA` (`b87f58bd`) : étapes `*_amont4` non rejouées. **Tenue.**
+
+Suite : R7c `signer` (clé du PoC), puis le banc R7d et `construire` R7e (sans accord), puis R7f `publier` et R7g `attester` : à l'accord.
