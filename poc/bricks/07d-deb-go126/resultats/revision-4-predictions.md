@@ -647,3 +647,10 @@ dans signes/** et attester (clé lien) le deb 1.0.0-4 ? » (options « J'autoris
 
 **R7 : fait.** Le deb 1.0.0-4 est signé (dépôt apt OpenPGP) et publié dans `signes/**`, avec une attestation de lien par objet. Le
 deb 1.0.0-3 et son attestation y restent. Suite : R8 (CronJob de scan, fraîcheur et entrées sur `17cc214b`).
+
+## R7 : additif (note de 2026-11-27T16:35:55Z)
+
+La phrase « Le deb 1.0.0-3 et son attestation y restent » de la note de 16:32:40Z n était pas mesurée quand elle a été écrite. Relue
+ensuite en anonyme (`oras manifest fetch`, API referrers), à 16:35:55Z : `signes/sample-app-deb@sha256:734e2abd…` et
+`signes/depot-apt@sha256:9764a8ad65da8c42a6747e2739a71e3361ca295e19393b040c33883547765c63` sont présents, chacun avec une attestation
+de lien. R10 devra relever aussi les deux objets neufs (`signes/sample-app-deb@17cc214b`, `signes/depot-apt@98797f91`).

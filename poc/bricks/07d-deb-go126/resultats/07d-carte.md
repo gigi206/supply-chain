@@ -128,3 +128,8 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 | 16:19:38 (27/11) | 16:26:48Z | révision 1.0.0-4 : R7 à sec (lecture des scripts OpenPGP, avis du conseiller, quatre copies et le banc par remplacements explicites, relecture par diff, prédictions R7a-R7i), consignation (début : message « continue » du journal de session) |
 | 16:26:48 (27/11) | 16:28:32Z | révision 1.0.0-4 : R7a préalables, R7b répétition (clé jetable), effacement de la répétition, R7i (`DEB4` de la 13a), consignation (début = fin de la tranche précédente) |
 | 16:30:45 (27/11) | 16:32:40Z | révision 1.0.0-4 : R7c signature, R7d banc, R7e construire (écart de décompte K5 examiné), R7f publier, R7g attester, R7h verifier (accord « J'autorise les trois »), effacements, consignation (début : message « J'autorise les trois » du journal de session ; attente non comptée) |
+
+**Additif (note de 2026-11-27T16:35:55Z) : somme des tranches.** Même règle que le rapprochement du 27/11 (somme des lignes de tranche complètes), par
+script. Sur la carte du commit `c67b81f4`, la somme vaut **8 h 06 min 51 s pour 113 tranches**, et non les 8 h 01 min 41 s écrits dans
+la tranche de 16:06:08 : ce chiffre était faux de 5 min 10 s, et sa source n est pas retrouvée. Somme à 16:35:55Z, après R7 :
+**8 h 17 min 40 s, 116 tranches** (estimation 16 h, seuil 32 h).
