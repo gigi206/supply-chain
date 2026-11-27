@@ -2313,3 +2313,27 @@ Ce que le relevé 2 a mesuré :
 1. le commit du diff sur la principale. **Qui l'applique** est à décider par le propriétaire : la copie de travail est celle de la session 07d, qui commite en ce moment ;
 2. la pose : `liste-revue.sh poser` sur accord nommé, juste après le commit, avec sa garde ;
 3. la poussée, à part.
+
+## Liste revue sur la branche principale : erratum et additif avant la question (10:24:59)
+
+Relecture du conseiller, après les verdicts. Un défaut bloquait la pose, et une phrase sur la portée était fausse.
+
+**Erratum sur la portée.** « Pour la forme `gomod` seulement » (section des prédictions, Objet) ne vaut que pour `prefetch-gomod@cdcd0efb`. Une fois listée, `publier-fermeture@da8ba68a` serait acceptée partout où la porte attend `publier-fermeture` :
+- dans une pipeline `deb`, à côté de `prefetch-deb` (`_forme` deb ne nomme que `prefetch-deb`, `porte.rego` l. 185 à 188) ;
+- dans toute provenance que jugent les règles `trusted_task`.
+
+Le témoin « forme `deb` » de LR6 donne 0 parce que la provenance d'essai n'a pas de `prefetch-deb`, non parce que la version 2 serait refusée en `deb`. Lister, c'est donc adopter `prefetch-gomod` v3 pour `gomod`, et `publier-fermeture` v2 pour toute fermeture.
+
+**Défaut de `poser`, corrigé avant toute pose.** `poser` refaisait le rendu depuis la tête de la principale. Après le commit, cette tête contient déjà les deux références : chaque ancre est toujours unique, et les ajouts auraient été insérés une seconde fois. La garde aurait alors arrêté la pose, ce qui est sans danger, mais aurait allongé le temps entre le commit et la pose, pendant lequel la liste déployée diffère du fichier versionné. Corrections :
+- le rendu de `poser` part de la base fixe `BASE=e0f94cf4`, dont la liste vaut `95a9f5fa…`, et qui est un ancêtre de la principale ;
+- la garde est sortie dans un mode `garde`, en lecture seule ;
+- le patch porte la resourceVersion lue par la garde : si la 07d repatche la ConfigMap entre-temps, l'API refuse le nôtre.
+
+**Lecteurs de l'empreinte.** Aucun script des deux branches ne fige l'empreinte `95a9f5fa` de la liste actuelle, hormis `liste-revue.sh` (`git grep`, scripts `.sh` et `.py`). La pose ne crée donc d'écart attendu dans aucun autre relevé. `pipelinerun-essai.sh` compare la liste avant et après dans un même passage.
+
+**Prédictions de l'additif.**
+
+| Prédiction | Attendu |
+|---|---|
+| **LR9** | Répétition 3 (`liste-revue-repetition-3`) : les 40 cas de la répétition 2, plus un témoin : le même patch en `--dry-run=server`, avec une resourceVersion périmée (`1`), est refusé (`Conflict`). Total 41 cas, 0 écart |
+| **LR10** | Garde, avant le commit (`liste-revue-garde-1`, lecture seule) : 5 cas, **exactement 2 écarts attendus**, sur la liste de la principale et sur celle de la copie de travail, qui valent encore `95a9f5fa…` et non `bdefa74d…`. Tiennent : la base fixe (liste d'avant, ancêtre), le rendu depuis la base, égal à `liste/taches.yml`, et la liste déployée, égale à la liste d'avant. Code 1 |

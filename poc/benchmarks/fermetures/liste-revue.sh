@@ -12,13 +12,16 @@
 #   repetition  le relevé, puis, à sec : rendu égal aux fichiers versionnés, diff (ajouts seuls), git apply sur la principale,
 #               analyse YAML (clés, références, première référence, expiration), ec opa check et ec opa test sous les deux listes,
 #               porte évaluée sur l'hôte (_fermeture_prouvee, vraie vérification de signature, lecture anonyme de Zot) : fermeture
-#               d'essai et f2 sous les deux listes, cinq témoins ; patch de la seule clé taches.yml en --dry-run=server
-#   poser       SUR ACCORD NOMMÉ du propriétaire (ACCORD, recopié au journal), APRÈS le commit sur la principale : garde (principale
-#               et copie de travail = liste proposée, déployé = liste d'avant, autres clés inchangées), patch de la seule clé
-#               taches.yml (méthode de porte-taches.sh de la 07c et de porte-go.sh de la 07d) depuis le fichier de la principale,
+#               d'essai et f2 sous les deux listes, cinq témoins ; patch de la seule clé taches.yml en --dry-run=server, avec la
+#               resourceVersion dans le corps, et son témoin (resourceVersion périmée refusée)
+#   garde       lecture seule : la garde de poser, sans patch (avant le commit sur la principale : deux écarts attendus)
+#   poser       SUR ACCORD NOMMÉ du propriétaire (ACCORD, recopié au journal), APRÈS le commit sur la principale : garde (rendu
+#               depuis la base fixe BASE = liste proposée, principale et copie de travail = liste proposée, déployé = liste d'avant),
+#               patch de la seule clé taches.yml (méthode de porte-taches.sh de la 07c et de porte-go.sh de la 07d) depuis le fichier
+#               de la principale, resourceVersion lue par la garde dans le corps (un patch concurrent fait échouer le nôtre),
 #               contrôles d'après et porte réévaluée sur la liste déployée. Retour arrière : la liste d'avant reposée de la même
 #               façon, au choix du propriétaire. Aucun Job de la porte n'est lancé.
-# Usage (dossier fermetures) : [ACCORD='<réponse>'] bash liste-revue.sh rendre|releve|repetition|poser
+# Usage (dossier fermetures) : [ACCORD='<réponse>'] bash liste-revue.sh rendre|releve|repetition|garde|poser
 set -uo pipefail
 export LC_ALL=C
 cd "$(dirname "$0")" || exit 1
@@ -36,6 +39,8 @@ CPOL_COMMIT=ebd3fbd270297c15f590f4023360465ffb41d4fe   # v1.0.28 (politique.sh l
 EC=$(mise which ec 2> /dev/null)              # binaire de mise.toml (le raccourci ec échoue hors du dépôt : répétition 1)
 [ -x "$EC" ] || { echo "ARRÊT : ec introuvable par mise which" >&2; exit 1; }
 AVANT=95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d   # liste de la principale e0f94cf4, posée par la 07d (26/11 21:51:07Z)
+BASE=e0f94cf43156290295addb01adb7ab3eb765e745  # dernier commit de la principale sur la liste (liste = AVANT), base fixe de poser
+NOUVELLE=bdefa74d6add2f5d27e664ed5f61ac854f0bcd22a2d3462b6113125c2a4b4072  # liste/taches.yml (9bd3e3d1)
 TACHE_PREFETCH=sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
 TACHE_PUBLIER=sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
 ANCRE_PREFETCH=sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f   # dernière référence du bloc prefetch-gomod
@@ -62,8 +67,9 @@ W=$(mktemp -d "$HOME/.cache/supply-chain-argo-l3/liste-revue.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/anonyme"
 
-rendu() { # $W/avant.yml (principale) -> $W/apres.yml (liste proposée)
-  git show "$M:$F" > "$W/avant.yml" < /dev/null
+rendu() { # [révision] : $W/avant.yml (liste de la révision, la principale par défaut) -> $W/apres.yml (liste proposée) ; poser
+  # rend depuis la base fixe BASE (après le commit, la tête de la principale contient déjà les ajouts : relecture du conseiller)
+  git show "${1:-$M}:$F" > "$W/avant.yml" < /dev/null
   awk -v a1="    - ref: $ANCRE_PREFETCH" -v f1=liste/ajout-prefetch-gomod.txt -v a2="    - ref: $ANCRE_PUBLIER" -v f2=liste/ajout-publier-fermeture.txt '
     {print} $0 == a1 {while ((getline l < f1) > 0) print l; n1++} $0 == a2 {while ((getline l < f2) > 0) print l; n2++}
     END {if (n1 != 1 || n2 != 1) exit 3}' "$W/avant.yml" > "$W/apres.yml" || arret "ancres absentes ou répétées dans la liste de la principale"
@@ -177,31 +183,44 @@ repetition() {
   attendu "témoin : essai, liste proposée, forme deb" "$(jq -nc --arg r "$REG_HOTE/builds/fermetures/essai@$FERMETURE" --arg d "$REG/builds/fermetures/essai" --arg g "$FERMETURE" --arg s "$DEPOT_GIT" \
     '{ref: $r, depot: $d, digest: $g, git: $s, forme: "deb", preparation: "preparer-deb", resultat: "FERMETURE_DEB_ARTIFACT_INPUTS"}' \
     | { read -r f; cd "$W/bib" && DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$P/ca-poc.crt "$EC" opa eval -f json -d policy -d porte.rego -d liste-apres.yml -d donnees-chains.json "f := $f; data.porte._fermeture_prouvee(f)" < /dev/null | jq '.result // [] | length'; })" 0
-  echo "## patch de la seule clé taches.yml en --dry-run=server"
+  echo "## patch de la seule clé taches.yml en --dry-run=server (resourceVersion dans le corps, comme poser)"
   local rv0 a0
   rv0=$(k get cm -n porte porte -o jsonpath='{.metadata.resourceVersion}'); a0=$(autres_cles)
-  k patch cm -n porte porte --type merge -p "$(jq -n --rawfile t "$W/apres.yml" '{data: {"taches.yml": $t}}')" --dry-run=server -o json > "$W/dry.json" 2> "$W/dry.err"
+  k patch cm -n porte porte --type merge -p "$(corps "$W/apres.yml" "$rv0")" --dry-run=server -o json > "$W/dry.json" 2> "$W/dry.err"
   attendu "dry-run : code, taches.yml rendu = liste proposée" "$(grep -c . "$W/dry.err") $(jq -j '.data["taches.yml"]' "$W/dry.json" | empreinte)" "0 $(empreinte < "$W/apres.yml")"
   attendu "dry-run : autres clés inchangées" "$(jq -r '.data | to_entries[] | select(.key != "taches.yml") | "\(.key) \(.value | @base64)"' "$W/dry.json" | empreinte)" "$a0"
+  k patch cm -n porte porte --type merge -p "$(corps "$W/apres.yml" 1)" --dry-run=server -o name > /dev/null 2> "$W/conflit.err"
+  attendu "témoin dry-run : resourceVersion périmée refusée (Conflict)" "$(grep -c -i 'conflict\|has been modified' "$W/conflit.err")" 1
   attendu "après le dry-run : liste déployée, resourceVersion" "$(deploye | empreinte) $(k get cm -n porte porte -o jsonpath='{.metadata.resourceVersion}')" "$AVANT $rv0"
+}
+
+corps() { # fichier resourceVersion : corps du patch merge de la seule clé taches.yml, refusé par l'API si la ConfigMap a changé
+  jq -n --rawfile t "$1" --arg v "$2" '{metadata: {resourceVersion: $v}, data: {"taches.yml": $t}}'
+}
+
+garde() { # garde de poser, en lecture seule ; laisse RV (resourceVersion lue) et la liste de la principale dans $W/principale.yml
+  echo "## garde"
+  attendu "base fixe $BASE : liste = liste d'avant ; ancêtre de la principale" "$(git show "$BASE:$F" < /dev/null | empreinte) $(git merge-base --is-ancestor "$BASE" "$M" < /dev/null && echo ancêtre)" "$AVANT ancêtre"
+  rendu "$BASE"
+  attendu "rendu depuis la base fixe = liste/taches.yml versionné = NOUVELLE" "$(empreinte < "$W/apres.yml") $(empreinte < liste/taches.yml)" "$NOUVELLE $NOUVELLE"
+  git show "$M:$F" > "$W/principale.yml" < /dev/null
+  echo "     tête de la principale : $(git log -1 --format='%h %cI' "$M" < /dev/null) ; dernier commit sur la liste : $(git log -1 --format='%h %cI %s' "$M" -- ":/$F" < /dev/null | cut -c1-110)"
+  attendu "liste de la principale (commit fait) = liste proposée" "$(empreinte < "$W/principale.yml")" "$NOUVELLE"
+  attendu "liste de la copie de travail principale = liste proposée" "$(empreinte < "$PRINCIPALE/$F")" "$NOUVELLE"
+  attendu "liste déployée = liste d'avant" "$(deploye | empreinte)" "$AVANT"
+  RV=$(k get cm -n porte porte -o jsonpath='{.metadata.resourceVersion}')
+  echo "     resourceVersion lue : $RV ; empreinte des autres clés : $(autres_cles | cut -c1-16)"
 }
 
 poser() {
   [ -n "${ACCORD:-}" ] || arret "ACCORD absent : rien n'est posé"
   echo "## accord du propriétaire : $ACCORD"
-  rendu
-  local nouvelle a0 t0
-  nouvelle=$(empreinte < liste/taches.yml)
-  echo "## garde"
-  attendu "liste proposée versionnée = rendu" "$(empreinte < "$W/apres.yml")" "$nouvelle"
-  git show "$M:$F" > "$W/principale.yml" < /dev/null
-  attendu "liste de la principale (commit fait) = liste proposée" "$(empreinte < "$W/principale.yml")" "$nouvelle"
-  attendu "liste de la copie de travail principale = liste proposée" "$(empreinte < "$PRINCIPALE/$F")" "$nouvelle"
-  attendu "liste déployée = liste d'avant" "$(deploye | empreinte)" "$AVANT"
+  local nouvelle=$NOUVELLE a0 t0
+  garde
   [ "$KO" = 0 ] || arret "garde non tenue : rien n'est posé"
   a0=$(autres_cles); t0=$(date -u +%FT%TZ)
-  echo "## patch (seule clé taches.yml, depuis le fichier de la principale) : $t0"
-  k patch cm -n porte porte --type merge -p "$(jq -n --rawfile t "$W/principale.yml" '{data: {"taches.yml": $t}}')" > /dev/null; echo "     patch : code $?"
+  echo "## patch (seule clé taches.yml, depuis le fichier de la principale, resourceVersion $RV) : $t0"
+  k patch cm -n porte porte --type merge -p "$(corps "$W/principale.yml" "$RV")" > /dev/null; echo "     patch : code $?"
   attendu "liste déployée = liste proposée" "$(deploye | empreinte)" "$nouvelle"
   attendu "autres clés inchangées" "$(autres_cles)" "$a0"
   echo "     gestionnaires : $(k get cm -n porte porte -o json --show-managed-fields | jq -r '[.metadata.managedFields[] | "\(.manager) \(.operation) \(.time)"] | join(" ; ")')"
@@ -221,8 +240,9 @@ case "${1:-}" in
           echo "liste/taches.yml : sha256 $(empreinte < liste/taches.yml) ; liste/taches.diff : $(grep -c '^+[^+]' liste/taches.diff) ligne(s) ajoutée(s), $(grep -c '^-[^-]' liste/taches.diff) ôtée(s)" ;;
   releve) releve ;;
   repetition) releve; repetition ;;
+  garde) garde ;;
   poser) poser ;;
-  *) echo "usage : [ACCORD='…'] bash liste-revue.sh rendre|releve|repetition|poser" >&2; exit 2 ;;
+  *) echo "usage : [ACCORD='…'] bash liste-revue.sh rendre|releve|repetition|garde|poser" >&2; exit 2 ;;
 esac
 echo "## bilan : $N cas, $KO écart(s)"
 [ "$KO" = 0 ]
