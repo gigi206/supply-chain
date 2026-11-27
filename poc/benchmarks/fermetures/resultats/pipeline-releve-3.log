@@ -1,0 +1,57 @@
+2026-11-27T08:40:54Z
+# relevé avant la signature de la pipeline, 2026-11-27T08:40:54Z, 4fb7bb90
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+## gabarit de la pipeline face aux deux branches
+     poc/bricks/08-trust-plane/politique/taches/prefetch-sample-app.yaml : poste 760d8b0a2bda9faaa498e4ee39bf359e74c065215db2ec99fae8ca8dc8f1c8d3
+     claude/focused-fermi-ul5y20 : 760d8b0a2bda9faaa498e4ee39bf359e74c065215db2ec99fae8ca8dc8f1c8d3
+     claude/argo-l3 : 760d8b0a2bda9faaa498e4ee39bf359e74c065215db2ec99fae8ca8dc8f1c8d3
+     derniers commits du gabarit sur claude/focused-fermi-ul5y20 : 4763cde1 2026-11-03T18:28:50+01:00
+## vrai Zot, lecture anonyme (192.168.161.13:5000)
+OK   tekton/tasks/prefetch-gomod:sans-hermeto : sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+OK   tekton/tasks/publier-fermeture:sans-hermeto : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   tekton/pipelines/prefetch-sample-app:f2 (en service) : sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+OK   tekton/pipelines/prefetch-sample-app:sans-hermeto : absent
+     tags de tekton/pipelines/prefetch-sample-app : f2
+## qui cite tekton/pipelines/prefetch-sample-app
+     code de claude/focused-fermi-ul5y20 (git grep depuis la racine, hors resultats/ et *.md) :
+       poc/bricks/03-deps-closure/prefetch.sh:268:  echo "$REG/tekton/pipelines/prefetch-sample-app@$(bundle "$T/prefetch-sample-app-signee.yaml" tekton/pipelines/prefetch-sample-app f2)" | tee "$T
+       poc/bricks/08-trust-plane/politique/taches/prefetch-sample-app.yaml:2:# construction, signée par la clé des tâches et publiée en bundle (tekton/pipelines/prefetch-sample-app). Ses tâche
+     code de claude/argo-l3 (git grep depuis la racine, hors resultats/ et *.md) :
+       poc/benchmarks/fermetures/bundles.sh:54:tekton/pipelines/prefetch-sample-app:f2|sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e"
+       poc/benchmarks/fermetures/bundles.sh:166:  echo "     tags de tekton/pipelines/prefetch-sample-app : $(anonyme crane ls "$REG_HOTE/tekton/pipelines/prefetch-sample-app" 2>&1 | paste -sd' ' -
+       poc/benchmarks/fermetures/pipeline.sh:11:#               qui citent tekton/pipelines/prefetch-sample-app, VerificationPolicy, tekton-references, liste revue déployée, clé
+       poc/benchmarks/fermetures/pipeline.sh:42:DEPOT_PIPELINE=tekton/pipelines/prefetch-sample-app
+       poc/benchmarks/fermetures/pipeline.sh:168:    (cd "$(git rev-parse --show-toplevel)" && git grep -nE "pipelines/prefetch-sample-app([^-a-z0-9]|$)" "$b" -- poc tools ':(exclude)**/resultats/*
+       poc/benchmarks/fermetures/pipeline.sh:173:      | jq -r '[.items[] | select(tostring | test("pipelines/prefetch-sample-app")) | "\(.kind) \(.metadata.namespace)/\(.metadata.name)"] | if leng
+       poc/benchmarks/fermetures/signature.sh:119:  for r in tekton/tasks/prefetch-gomod tekton/tasks/publier-fermeture tekton/pipelines/prefetch-sample-app; do
+       poc/bricks/03-deps-closure/prefetch.sh:268:  echo "$REG/tekton/pipelines/prefetch-sample-app@$(bundle "$T/prefetch-sample-app-signee.yaml" tekton/pipelines/prefetch-sample-app f2)" | tee "$T
+       poc/bricks/08-trust-plane/politique/taches/prefetch-sample-app.yaml:2:# construction, signée par la clé des tâches et publiée en bundle (tekton/pipelines/prefetch-sample-app). Ses tâche
+     objets du cluster (TriggerTemplates, CronJobs, ConfigMaps, Pipelines, Tasks) : aucun
+     Pipelines de builds : aucune
+## vérification par Tekton (trusted resources) et admission
+     builds/taches-plateforme : mode enforce, motifs sc-stockage\.poc\.test:5000/tekton/(tasks|pipelines)/[a-z0-9-]+
+OK   clé de taches-plateforme = taches.pub du poste (DER) : 9e118e036265b4de
+OK   motif de taches-plateforme (ancré) : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app : couvert
+     feature-flags : trusted-resources-verification-no-match-policy=fail
+     tekton-references, variable pipeline : '^sc-stockage\\.poc\\.test:5000/tekton/pipelines/[a-z0-9-]+@sha256:[0-9a-f]{64}$'
+## liste revue
+     taches.yml déployé (porte/porte) : 95a9f5faa9f65411 ; lignes citant tekton/pipelines : 0
+     taches.yml de claude/focused-fermi-ul5y20 : lignes citant tekton/pipelines : 0
+     taches.yml de claude/argo-l3 : lignes citant tekton/pipelines : 0
+## dépôt de la fermeture (lot du PipelineRun, rien à faire ici)
+     builds/fermetures/essai : tags chains
+## poste
+     clé des tâches : présente, droits 600 (jamais lue ici)
+     version à écrire : tache/prefetch-sample-app.sans-hermeto.signee.yaml PRÉSENTE ; fichier f2 en cache : sha256 6295996df3aa33573b183366a353df765911d585cf30c0e441c2bf3fe5812e26
+     port 5077 : 0 écoute(s)
+## autres sessions
+     PipelineRuns de builds créés depuis 2026-11-26T20:00:00Z : s6-07d-deb-1 (2026-11-26T21:25:02Z, Succeeded) ; s6-07d-deb-2 (2026-11-26T21:32:42Z, Succeeded) ; s6-07d-fermeture-1 (2026-11-26T21:08:19Z, Succeeded) ; s6-07d-fermeture-2 (2026-11-26T21:09:05Z, Succeeded) ; sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f (2026-11-27T08:37:03Z, Running)
+     TaskRuns non terminés : sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire
+     audit de Zot (Loki) : écritures sur /v2/ depuis 2026-11-26T23:06:00Z (après la poussée des tâches) : 22, sujets poc-lien poc-scan poc-vulndb
+     dépôts écrits : /v2/builds/scan/sample-app-deb (3) /v2/signes/depot-apt (7) /v2/signes/sample-app-deb (7) /v2/vulndb/grype (5) 
+     témoin du chemin : écritures sur /v2/ dans la dernière heure : 5
+## bilan : 9 cas, 0 écart(s)
+CODE DE SORTIE 0
+2026-11-27T08:40:58Z

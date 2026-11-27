@@ -1,0 +1,58 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  annotations:
+    tekton.dev/signature: MEYCIQCyrIzckKvTgBrZyGORXD9F+t3kmqnU+SkEajTgR9cocgIhAOAVmdnjq/6TVDdLkSznwAiBVwTni9/Sg7CLrBOaXg5W
+  name: prefetch-sample-app
+spec:
+  params:
+  - name: commit
+    type: string
+  - name: depot
+    type: string
+  results:
+  - description: ""
+    name: IMAGE_URL
+    value: $(tasks.publier.results.IMAGE_URL)
+  - description: ""
+    name: IMAGE_DIGEST
+    value: $(tasks.publier.results.IMAGE_DIGEST)
+  tasks:
+  - name: prefetch
+    params:
+    - name: depot
+      value: $(params.depot)
+    - name: commit
+      value: $(params.commit)
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod@sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+      - name: name
+        value: prefetch-gomod
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: publier
+    params:
+    - name: depot
+      value: sc-stockage.poc.test:5000/builds/fermetures/essai
+    runAfter:
+    - prefetch
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+      - name: name
+        value: publier-fermeture
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  workspaces:
+  - name: sortie

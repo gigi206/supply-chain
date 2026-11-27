@@ -1838,3 +1838,45 @@ Le rendu vaut `19b9f946…`. La clé est celle des tâches, lue par `tkn` et jam
   - la version, devenue « PRÉSENTE ».
 
   Le reste de PL11 est inchangé.
+
+## Pipeline vers `builds/fermetures/essai` : résultats de la signature (27/11/2026, 08:40 UTC)
+
+Accord du propriétaire : « J'autorise (Recommandé) ». La question nommait :
+- le rendu `19b9f946…` et l'empreinte hors signature `c87ecbd7…` ;
+- les trois valeurs qui changent face à f2 ;
+- le fichier écrit sous `tache/` ;
+- l'absence d'écriture dans Zot et dans le cluster ;
+- une signature qui ne se retire qu'en changeant de clé ;
+- le bundle, renvoyé à l'accord suivant ;
+- le PipelineRun `sample-app-deb` de l'autre session.
+
+**Passage** (08:40:48 à 08:40:54 UTC, [pipeline-signer-1](resultats/pipeline-signer-1.log), tête `4fb7bb90`) : 50 cas, 0 écart, code de sortie 0.
+
+| Prédiction | Verdict |
+|---|---|
+| **PL1** | **Tenue.** Accord recopié, clé publique `9e118e036265b4de`, autre clé jetable (`73f06ae9…`), `+01:00`, `SOURCE_DATE_EPOCH` absente, tkn 0.46.2 |
+| **PL2** | **Tenue.** Gabarit `760d8b0a…`, égal à la branche principale ; rendu `19b9f946…` ; aucune variable restante ; références `cdcd0efb…` et `da8ba68a…`, dépôt `essai`, nom `prefetch-sample-app` |
+| **PL3** | **Tenue.** Rendu et signée admis (code 0) ; témoin refusé par `validation.webhook.pipeline.tekton.dev` |
+| **PL4** | **Tenue.** Cache f2 `6295996d…`, accepté par `taches.pub`, refusé par la clé jetable ; gabarit aux valeurs f2 égal hors signature ; couche f2 : 0 écart, même signature, acceptée |
+| **PL5** | **Tenue.** `tkn pipeline sign` rend 0 ; signée acceptée par `taches.pub`, refusée par la clé jetable, une seule ligne de signature ; face au rendu, 0 écart hors champs vides et les 2 `description: ""` |
+| **PL6** | **Tenue.** Empreinte hors signature `c87ecbd79a3bd2d54931b5e106da789c9acc8f6a1a57b596220b36c4eb019496` |
+| **PL7** | **Tenue.** Trois négatifs refusés pour « invalid signature when validating ASN.1 encoded signature » |
+| **PL8** | **Tenue.** Exactement les trois chemins prévus diffèrent de f2 |
+| **PL9** | **Tenue.** Témoins `17aff581…` (cache et couche), `TZ=UTC` différent. Deux poussées donnent **`sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597`** : une couche `prefetch-sample-app` annotée `pipeline`, égale à la signée, même signature, acceptée par `taches.pub`. C'est la prédiction de la poussée |
+| **PL10** | **Tenue.** Vrai Zot inchangé : `f2` sur `17aff581…`, `sans-hermeto` absent du dépôt de pipeline, tags `sans-hermeto` des tâches inchangés. Version écrite, égale à la signée : [`tache/prefetch-sample-app.sans-hermeto.signee.yaml`](tache/prefetch-sample-app.sans-hermeto.signee.yaml), `983f20801b81e7113294a58cfba856e65b7eacd87f0acc460cf3c62ca4417675`. 50 cas, 0 écart |
+| **PL11** | **Tenue.** Dossier de travail effacé, port 5077 libre. Le relevé d'après ([pipeline-releve-3](resultats/pipeline-releve-3.log), 08:40:54 UTC, 9 cas, 0 écart) ne diffère du relevé 2 que par les heures, la tête du dépôt et la version « PRÉSENTE ». Les lignes d'audit et des autres sessions sont restées identiques : le PipelineRun `sample-app-deb-6391fd43…` et son TaskRun `…-construire` étaient encore en cours. Le dépôt ne gagne que la version et les journaux |
+
+**Constat.** La pipeline qui tire les deux tâches sans Hermeto et publie dans `builds/fermetures/essai` est signée par la clé des tâches et versionnée. Elle ne diffère de f2 que par ses trois valeurs. Rien d'autre n'est écrit : ni Zot, ni le cluster, ni la liste revue.
+
+**Réserves.**
+- **La signature est définitive.** Elle ne se retire qu'en changeant la clé des tâches.
+- **La vérification par Tekton dans le cluster n'est toujours pas exercée.** `tkn pipeline verify` est une commande expérimentale. La première mesure en cluster sera le PipelineRun d'essai.
+- **Le digest prévu de la poussée (`5820e5e7…`) vient du Zot jetable**, avec le même tkn et le même fuseau. La méthode est éprouvée sur f2 : deux témoins redonnent `17aff581…`.
+
+**Écrit** : la version signée, les journaux et ce README, sur cette branche. Rien n'est poussé dans git.
+
+**Suite**, chacune sur son accord :
+- **le bundle de la pipeline**, au tag `sans-hermeto`, avec le digest prévu `5820e5e7…`. Il demande une nouvelle étape, poussée et garde comme `bundles.sh`, et sa répétition ;
+- **le PipelineRun d'essai**, avec son relevé : un lecteur en service qui juge les runs de `builds` face à la liste, les prédictions sur `essai` (`51a822e6`, `.sig` et `.att` de Chains), et l'activité des autres sessions ;
+- **la liste revue**, sur la branche principale ;
+- **le nettoyage du PVC.** La ConfigMap `fermer-49f060449a` reste.
