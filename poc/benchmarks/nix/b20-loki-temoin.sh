@@ -8,7 +8,10 @@
 set -uo pipefail
 export LC_ALL=C
 ICI=$(cd "$(dirname "$0")" && pwd)
-. "$ICI/../../bricks/08-trust-plane/commun.sh" > /dev/null 2>&1   # sur
+# sur <vm> <commande> : comme commun.sh de la 08 (non chargé : il exige « here » et crée des dossiers au chargement)
+declare -A IP=([sc-confiance]=192.168.161.11 [sc-build]=192.168.161.12 [sc-stockage]=192.168.161.13)
+SSH_OPTS=(-i "$HOME/.cache/supply-chain-poc/08/ssh/id_ed25519" -o UserKnownHostsFile="$HOME/.cache/supply-chain-poc/08/ssh/known_hosts" -o StrictHostKeyChecking=yes -o BatchMode=yes)
+sur() { local vm=$1; shift; ssh "${SSH_OPTS[@]}" "poc@${IP[$vm]}" "$@"; }
 O8=$HOME/.cache/supply-chain-poc/08; CA=$O8/pki/ca-poc.crt; GRAF=https://192.168.161.13:3001
 NOM_TLS=openbao.openbao.svc.cluster.local
 export KUBECONFIG=$HOME/.kube/supply-chain-poc.yaml

@@ -1,0 +1,5 @@
+# journalisation.sh pertes_ligne, 2026-11-27T16:16:29Z
+fenêtre : 16:12:34 à 16:15:29 UTC (2 min)
+sc-confiance  journald   3   Loki   3   OK
+sc-build      journald   3   Loki   3   OK
+sc-stockage   journald   3   Loki   3   OK

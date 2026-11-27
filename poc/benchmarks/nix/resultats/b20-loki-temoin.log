@@ -1,0 +1,13 @@
+début : 2026-11-27T16:15:19Z ; b20-loki-temoin.sh a67afd9cb047ea21… ; marqueur B20TEMOIN20261127T161519Z
+## avant
+     Loki, rejets line_too_long : 
+     Alloy (relais), réponses 400 :  1 ; entrées perdues : reason=ingester_error 70
+     limite en service :  max_line_size: 960KB
+## requête sans jeton (input de 300 000 caractères, marqueur en tête)
+     POST sans jeton : HTTP 403 à 2026-11-27T16:15:20Z
+## après (60 s)
+     lignes du marqueur dans Loki (auditeur, Grafana, 10 min) :  2
+     dont analysées par | json (request_path) : type=request 1 ; type=response 1
+     Loki, rejets line_too_long : 
+     Alloy (relais), réponses 400 :  1 ; entrées perdues : reason=ingester_error 70
+fin : 2026-11-27T16:16:21Z

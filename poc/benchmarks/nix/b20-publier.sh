@@ -140,6 +140,10 @@ etape() {
   echo "     T0 avant signature, clé ${PUBC%%:*} seule : code $c ; untrusted $(grep -c 'is untrusted' "$W/t0.out") (les chemins CA: sont acceptés sans signature)"
 
   echo "## S3 : provenance de B19 (écrite par la construction, signée telle quelle)"
+  # Écart Loki de B20 (27/11/2026) : la ligne d'audit de la signature porte le PAE en clair (base64, environ 4/3 de l'énoncé, plus
+  # environ 2 Ko) ; au-delà de max_line_size de Loki (960KB = 983 040 octets depuis b20-loki), Loki la rejette : refus de signer.
+  local estim; estim=$(( $(wc -c < "$PROV") * 4 / 3 + 4096 ))
+  [ "$estim" -lt 983040 ] && echo "OK   ligne d'audit estimée à $estim octets, sous la limite de Loki (983 040)" || { ko "ligne d'audit estimée à $estim octets, au-delà de la limite de Loki : rien n'est signé"; return 1; }
   mkdir -p "$W/provenance"; cp -- "$PROV" "$W/provenance/enonce.json"
   echo "     énoncé : $(wc -c < "$W/provenance/enonce.json") octets, sha256 $(sha256sum < "$W/provenance/enonce.json" | cut -c1-16)… ; sujets $(jq -r '[.subject[].name] | join(" ")' "$W/provenance/enonce.json" | cut -c1-200)"
   echo "## S4 : jetons fils ponctuels (racine), un par rôle"
@@ -212,7 +216,9 @@ etape() {
     echo "## S12 : Loki (après 30 s)"
     sleep 30
     for k in cache attestation; do
-      echo "     sign/$k réussies (1 h), par identité : $(loki "sum by (auth_display_name) (count_over_time({source=\"pods\", espace=\"openbao\"} | json | type=\"response\" | request_path=\"nix-transit/sign/$k\" | error=\"\" [1h]))" auth_display_name)"
+      v=$(loki "sum by (auth_display_name) (count_over_time({source=\"pods\", espace=\"openbao\"} | json | type=\"response\" | request_path=\"nix-transit/sign/$k\" | error=\"\" [1h]))" auth_display_name)
+      echo "     sign/$k réussies (1 h), par identité : $v"
+      grep -q "token-nix-b20-$k" <<<"$v" || ko "Loki ne voit pas la signature sign/$k du jeton nix-b20-$k"   # écart Loki de B20 : plus jamais silencieux
     done
   fi
   cp "$W/provenance/enveloppe.dsse.json" "$R/b19-provenance.dsse.json"
