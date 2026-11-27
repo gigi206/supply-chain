@@ -3051,3 +3051,62 @@ Pour Go, seul le mode par défaut est relevé. Les numéros de ligne renvoient a
 - **Licence** : Hermeto est sous GPL-3.0-only ; nixpkgs sous MIT et Nix sous LGPL-2.1+.
 
 Faisable n'est pas adopté. L'entretien et les SBOM produits ne sont mesurés pour aucun des deux.
+
+## Chiffrer « Hermeto + contrôles », à sec : grille et prédictions (15:41:38)
+
+**Accord** : « Chiffrer Hermeto + contrôles ».
+
+**Unités.** Le chiffrage compte des choses sur pièces :
+- des contrôles, et des lignes de code qui existent ;
+- des formats de verrou à suivre ;
+- des étapes et des fichiers d'un cycle de mise à jour ;
+- la cadence des versions amont.
+
+Aucune heure n'est estimée. Si le propriétaire en veut, elles partiront d'un analogue nommé.
+
+**La même grille servira à Nix et aux outils natifs.** Aucun chiffre n'est comparé à Nix tant que sa colonne ne l'a pas.
+
+**Trois colonnes de coût** :
+- **déjà sur la principale** : ce qui existe et tourne autour de Hermeto ;
+- **propre à Hermeto + contrôles** : ce qui manque pour fermer ses cases « en partie » et N ;
+- **commun à tout candidat** : listé, mais pas compté contre Hermeto. C'est la réécriture du SBOM (forme generic, distribution des rpm), la fusion de la 07a, et le SBOM des chaînes de la 05 et de la 06.
+
+**Deux périmètres** :
+- les types que les tâches appellent aujourd'hui, `gomod` et `npm` ;
+- les 10 types de langage.
+
+**Relevé d'orientation** (non journalisé, à reprendre dans la mesure) :
+- la propriété `missing_hash:in_file` du SBOM est écrite par les backends `gomod`, `npm`, `pip`, `uv` et `rpm` ;
+- elle ne l'est pas par `pnpm`, `bundler`, `yarn`, `maven` ni `cargo` ;
+- le mode par défaut de Hermeto est `STRICT` ; aucun réglage qui rende fatale l'absence d'empreinte n'a été trouvé.
+
+**Grille des contrôles** : un contrôle par case à fermer. Pour Go, seul le mode par défaut est traité.
+
+| N° | Case qu'il ferme | Où il tourne | Périmètre |
+|---|---|---|---|
+| K1 | npm, b « en partie » et c des dépendances git : `integrity` sha512 pour chaque paquet, registre seul | sur le verrou, avant Hermeto | service |
+| K2 | une dépendance sans empreinte, pour les backends qui écrivent `missing_hash:in_file` (gomod, npm, pip, uv) | sur le SBOM de sortie | service et 10 types |
+| K3 | pnpm et bundler, b « en partie » : une empreinte pour chaque paquet du verrou | sur le verrou, un lecteur par format | 10 types |
+| K4 | pip, b « en partie » : `--hash` sur chaque ligne | sur le verrou | 10 types |
+| K5 | yarn 1, yarn 2+, cargo, b N : empreintes de la sortie face au verrou | sur la sortie | 10 types |
+| K6 | yarn 2+, c (GHSA-fx94-7jj8-99cw) | version 0.65.1, ou refus du mode `focus` | 10 types |
+| R1 | Maven, `.pom` sans empreinte | **aucun contrôle autour** : ces fichiers ne sont pas dans le verrou | — |
+| R2 | gomod, c : ce que go fait de `GOTOOLCHAIN=auto` | **aucun contrôle autour sûr** : lecture de go, ou réserve acceptée | service |
+| R3 | cargo et pip (Rust), c : comportement de `cargo vendor` | **aucun contrôle autour** : lecture de cargo, ou réserve acceptée | 10 types |
+
+**Ce que la mesure relèvera, journalisé** :
+1. qui écrit `missing_hash:in_file`, et combien de composants la portent dans les 66 SBOM attendus du corpus, par type ;
+2. l'inventaire de ce qui existe déjà sur la principale autour de Hermeto, avec la taille de chaque pièce ;
+3. le code de la branche qui ferait K3 à K5, compté en formats à suivre ;
+4. où la principale épingle Hermeto, et ses montées de version passées ;
+5. le cycle de mise à jour d'une tâche, compté sur celui que cette branche a joué : étapes, fichiers, durées journalisées.
+
+**Prédictions**, avant la mesure :
+
+| Point | Prédiction | Confiance |
+|---|---|---|
+| 1 | La propriété apparaît dans au moins un SBOM `npm` et un SBOM `pip` du corpus ; jamais pour `pnpm` ni `bundler` | moyenne |
+| 2 | Sur la principale existent K1 (58 lignes de Python dans la tâche de la 06), le proxy Go imposé (tâche de la 08), la politique de sortie des pods de prefetch, et la porte qui nomme `prefetch-gomod` ; K2 à K6 n'existent pas | moyenne |
+| 3 | `verrous/` couvre les formats de K3 à K5 (pnpm, bundler, pip, yarn 1 et 2+, cargo, go.sum), soit 7 formats à suivre ; ce code est gelé et mesuré pour comparer, pas pour refuser | haute |
+| 4 | Hermeto est épinglé dans l'image de prefetch de la 03, en 0.64.0 ; une seule montée de version au plus dans l'historique de la principale | basse |
+| 5 | Le cycle de la branche compte 6 étapes ou plus : pod d'essai, signature, bundles, pipeline, PipelineRun, liste revue. Chacune a un journal daté | moyenne |
