@@ -310,3 +310,26 @@ Correction de `source-lintian-4.sh` : tous les fichiers de `debian/` sont datés
 ([journal](source-lintian-4-3.log)) : 12 cas, 0 écart ; témoin `793d29fd…` inchangé ; 1.0.0-4 `cb3ac1ca…`. **La valeur du pod étant
 déjà connue, ce passage est une reconstruction qui explique l'écart, pas une prédiction.** `DSC4` de `deb-go-4.sh` prendra la valeur
 reconstruite, avec cette mention, et `lintian` sera lancé ensuite.
+
+## R2e, R2f, R2g : résultats (écrits à 2026-11-27T14:57:59Z)
+
+- **R2a-3** : lancé après l'essai ; [journal](source-lintian-4-3.log) : 12 cas, 0 écart ; témoin `793d29fd…` ; 1.0.0-4
+  `cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b17302a49863df2f590cf94301b35c`, égal au `.dsc` rapatrié du pod. C'est une reconstruction : la valeur
+  du pod était connue avant. `DSC4` de `deb-go-4.sh` reçoit cette valeur, avec cette mention (commit `4954c449`).
+- **R2e** : `lintian` lancé à 14:56:34Z, HEAD `4954c449` ; [journal](deb-go-4-lintian.log). L0 : deb `b87f58bd` égal à celui de la
+  couche, `.dsc` égal à la reconstruction. Codes 0 sur le deb et sur la source ; étiquettes de la source conformes. **1 « ÉCART » en
+  L1**, sur les lignes `N:` du commentaire de la dérogation, que `--show-overrides` affiche. Il est identique au passage de la 1.0.0-3
+  (`deb-go-lintian.log`, même écart) : les lignes `X:` des deux journaux sont égales une à une (`diff` vide). C'est un défaut de la valeur
+  attendue, pas du paquet. **R2e : tenue sur le fond** ; L0 n'était pas une prédiction (voir R2e plus haut).
+- **R2f** : `scan` non rejoué, comme prévu : binaire `ce1a6502…` inchangé, base inchangée. R8 le couvrira.
+- **R2g** : `deb_amont4 modules_amont4 stdlib_amont4` lancés à la suite (journaux `paquets-*_amont4.log` de la 13a, prédicats
+  `paquets-deb_amont4.licences.json` et `paquets-stdlib_amont4.licences.json`).
+  - `deb_amont4` : copyright du deb identique à `CR3` (`d8a1747f`), conforme, quatre témoins refusés.
+  - `modules_amont4` : identique à `modules_amont` hors sha256 du deb et de `paquets.py` (la ligne « ÉCART bibliothèque standard … hors
+    du copyright » y était déjà ; c'est le constat que `stdlib_amont` couvre).
+  - `stdlib_amont4` : `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`, 0 entrée non appliquée ; constats **lus dans le deb** : « Go »
+    420 mots contre 420 et « X11 » 219 contre 219, 0 écart chacun ; deux composants conformes ; témoin refusé.
+  **R2g : tenue.**
+
+**R2 : fait.** Deb 1.0.0-4 de l'essai : `b87f58bd…`. Manifeste attendu de l'artefact de la plateforme : `sha256:17cc214b…` (R6 doit
+l'égaler). Packaging à publier : `d4b7f14c…` (R3, accord nommé ; tag à trancher : `07d` porte `b11c99a9`).

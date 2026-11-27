@@ -1085,3 +1085,12 @@ suite R2 ([carte](resultats/revision-4-predictions.md)).
   `37cb3aac`, et lintian rend le code 0, sans étiquette sur le copyright.
 - [`deb-go-4.sh`](deb-go-4.sh), copie de `deb-go.sh` avec un dossier de travail neuf : `prealables` (packaging `d4b7f14c` deux fois)
   et `admission` tenus. `publier` est bloqué jusqu'à ce que le tag soit tranché (avant R3).
+
+## Additif (note de 2026-11-27T14:57:59Z) : 1.0.0-4, R2 fait
+
+- Essai en pod (accord « J'autorise ») : deb `b87f58bd…`, binaire `ce1a6502…` inchangé, copyright validé installé, analyse à 0 écart.
+- Lintian : codes 0, sortie égale à celle de la 1.0.0-3. La prédiction du `.dsc` était fausse, par une faute de ma méthode (dates de
+  `debian/`) ; la cause est mesurée et le `.dsc` reconstruit après coup.
+- 13a sur ce deb : `stdlib_amont4` conforme (`BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`) ; les comparaisons « Go » et « X11 »
+  du deb avec l'archive sont à 0 écart.
+- Suite : R3, packaging `d4b7f14c` dans Zot, sur accord nommé ([carte](resultats/revision-4-predictions.md)).

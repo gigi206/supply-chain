@@ -1,0 +1,25 @@
+# paquets.sh modules_amont4, 2026-11-27T14:57:08Z
+paquets.py : 1e1ce30efac7ded7305c7fb49a3253e8ce9505accd1fa0e3facb33e1265b9758
+OK   sha256 du deb épinglé : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+sha256 de l'entrée : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf (2048776 octets)
+control : Built-Using absent
+## binaire ./usr/bin/sample-app : 6194832 octets, sha256 ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+go : go1.26.11
+path : example.com/supply-chain/sample-app
+mod : example.com/supply-chain/sample-app (devel) 
+dep : github.com/go-chi/chi/v5 v5.2.3 
+build : -buildmode=exe
+build : -compiler=gc
+build : -trimpath=true
+build : DefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0
+build : CGO_ENABLED=0
+build : GOARCH=amd64
+build : GOOS=linux
+build : GOAMD64=v1
+dépendances compilées : 1
+OK   dep github.com/go-chi/chi/v5 v5.2.3 : paragraphe Files vendor/github.com/go-chi/chi/v5/* (MIT)
+ÉCART bibliothèque standard de go1.26.11 : compilée dans le binaire, hors des sources, donc hors du copyright ; Built-Using absent
+## témoin : même deb, copyright sans le paragraphe de github.com/go-chi/chi/v5 (doit donner un KO sur cette dépendance)
+témoin écrit : paragraphe de github.com/go-chi/chi/v5 retiré 1 fois
+OK   témoin refusé : KO   dep github.com/go-chi/chi/v5 v5.2.3 : aucun paragraphe Files propre (couverte par « * » seul : True)
+bilan : chaque dépendance compilée a son paragraphe Files ; témoin refusé

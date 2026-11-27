@@ -1,0 +1,30 @@
+{
+  "policy": {
+    "version": "2026-11-27",
+    "sha256": "29143d56c5cbacac5aebf21df24e59f3060a4be86fa40039a330d79a0c502519"
+  },
+  "spdxListVersion": "3.27.0",
+  "violations": {
+    "error": 0,
+    "warning": 0
+  },
+  "noassertion": 0,
+  "invalid": 0,
+  "sourceObligations": [],
+  "components": [
+    {
+      "purl": "pkg:deb/debian/sample-app@1.0.0-4?arch=amd64",
+      "source": "sbom",
+      "reasons": [],
+      "expression": "Apache-2.0 AND MIT AND (MIT AND BSD-3-Clause)",
+      "verdict": "ok"
+    },
+    {
+      "purl": "pkg:generic/go@1.26.11?checksum=sha256:9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec",
+      "source": "sbom",
+      "reasons": [],
+      "expression": "BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro",
+      "verdict": "ok"
+    }
+  ]
+}
