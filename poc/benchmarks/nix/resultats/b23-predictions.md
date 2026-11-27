@@ -53,4 +53,19 @@ Chaque cas est un conteneur durci comme en B22 (lecture seule, `--cap-drop=ALL`,
 
 **Ce que S1 à S4 trancheront :** si S1 et S4 se vérifient, « aucune configuration intégrée » est une propriété utile de l'image. Un seul fichier à l'un de ces chemins ferait taire tous les drapeaux du déploiement.
 
+## Additif du 27/11/2026, 20:13:25Z : trois mesures complémentaires (avant de les lancer)
+
+Après le premier passage, le conseiller relève ceci :
+- **S1 :** le drapeau et le fichier y fixaient la même clé. Le cas montre donc que le fichier l'emporte en cas de conflit, mais pas que tous les drapeaux sont ignorés.
+- **Les 26 fichiers de l'archive :** beaucoup portent des noms qui existent aussi sous `webui/public` au commit.
+- **La cause donnée pour A5** (`--exclude-vcs`) n'est pas vérifiée.
+
+Script : [b23-complement.sh](../b23-complement.sh).
+
+| N° | Prédiction |
+|---|---|
+| S1b | Même fichier en `/etc/traefik/traefik.yml`, plus des drapeaux sur des clés que le fichier ne fixe pas (`--api.insecure=true --entryPoints.traefik.address=:8002`). `/ping` répond 200 sur `:8000`, et `/api/version` ne répond pas sur `:8002` (code 000) : **ces drapeaux aussi sont ignorés** |
+| P1 | Parmi les 26 fichiers de `webui/static` absents du commit, tous ont un double identique, octet pour octet, sous `webui/public` au commit, sauf `index.html` et les fichiers de `assets/`. Les 3 JS sont nommés |
+| X1 | GNU tar 1.35 de l'hôte, avec `--exclude-vcs`, retire d'un arbre témoin `.git/`, `.gitignore` et `.gitattributes`, à la racine comme en sous-dossier. C'est l'hôte, pas le runner de GitHub : sa version de tar n'est pas connue |
+
 **Ce que B23 ne fait pas :** ni construction de la forme 2, ni publication, ni signature, ni pod sur le cluster. L'écart d'un chemin substitué (88/89 en B21, 106/107 en B22) reste inexpliqué ; il n'est pas traité ici.
