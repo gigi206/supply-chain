@@ -1767,3 +1767,56 @@ Faisable n'est pas adopté. Rien ne tourne : aucune pipeline ne cite ces digests
 - **Ordre retenu.** Pipeline (dépôt `builds/fermetures/essai`), puis PipelineRun d'essai, puis ajout des deux digests à `taches.yml` sur la branche principale. Chaque étape garde son propre accord.
 - **Contrôle reporté au relevé du PipelineRun.** Rien en service ne doit juger un run de `builds` face à la liste ni alerter dessus. S'il y a un tel lecteur, la question revient avant le run.
 - **Rien n'est fait ici**, ni dans la liste, ni dans la porte, ni dans le cluster.
+
+## Pipeline vers `builds/fermetures/essai` : relevé, répétition et prédictions avant la signature (08:34:33)
+
+**Ce qui serait signé.** La pipeline `prefetch-sample-app`, rendue depuis le gabarit du service sans le toucher (`bricks/08-trust-plane/politique/taches/prefetch-sample-app.yaml`, `760d8b0a…`, le même sur les deux branches, dernier commit `4763cde1` du 03/11). Le rendu suit `prefetch.sh taches` (l. 264 et 265) avec trois valeurs :
+- `@PREFETCH_TACHE@` : `tekton/tasks/prefetch-gomod@sha256:cdcd0efb…` ;
+- `@PUBLIER_FERMETURE@` : `tekton/tasks/publier-fermeture@sha256:da8ba68a…` ;
+- `@DEPOT_FERMETURE@` : `sc-stockage.poc.test:5000/builds/fermetures/essai` (choix du propriétaire).
+
+Le rendu vaut `19b9f946…`. La clé est celle des tâches, lue par `tkn` et jamais affichée. La signée serait versionnée sous `tache/prefetch-sample-app.sans-hermeto.signee.yaml`. Le nom `prefetch-sample-app` reste celui de f2 : le tag `sans-hermeto` distinguera les deux bundles. `porte.rego` ne cite ni `pipelineRef` ni ce nom (grep) ; sa règle `_prefetch` (l. 160 à 177) lit les tâches de la provenance, pas la pipeline. La bibliothèque qu'elle appelle n'est pas relue sur ce point.
+
+**Deux accords, comme pour les tâches.** Le bundle de la pipeline n'est pas dans ce lot. Son digest n'existe qu'une fois la vraie signature faite, car la signature ECDSA est aléatoire : les deux répétitions ont donné `37255799…` puis `4eade272…`. La garde de la poussée exige un digest prévu ; c'est celui que le passage de signature calculera dans son Zot jetable. La poussée demandera ensuite son propre accord, avec une nouvelle étape et sa répétition. Recommandation du conseiller, suivie ici.
+
+**Ce qui n'est pas dans ce lot** : le vrai Zot (aucun bundle), le cluster (admission en `--dry-run=server` seulement), la liste revue (elle ne liste aucune pipeline, ni déployée ni sur les deux branches), le PipelineRun.
+
+**Ce qui change**, commité avec cette section : [`pipeline.sh`](pipeline.sh), neuf, frère de `signature.sh` et de `bundles.sh`, qui ne sont pas touchés. Trois étapes :
+- `releve`, en lecture seule ;
+- `repetition`, avec deux clés jetables P-256 créées puis effacées ;
+- `signer`, avec la clé des tâches et sur accord (`ACCORD`, recopié au journal). Le gabarit, le rendu et l'empreinte hors signature doivent égaler ceux épinglés par la répétition, et la version doit être absente avant.
+
+**Relevé** (08:32:11 UTC, [pipeline-releve-1](resultats/pipeline-releve-1.log)) : 9 cas, 0 écart.
+- **Zot.** `tekton/tasks/prefetch-gomod:sans-hermeto` est sur `cdcd0efb…` et `publier-fermeture:sans-hermeto` sur `da8ba68a…`. `tekton/pipelines/prefetch-sample-app` n'a que le tag `f2`, sur `17aff581…`. `sans-hermeto` y est absent.
+- **Qui cite ce dépôt de pipeline.** Dans le code de la branche principale : `prefetch.sh` l. 268, qui pousse au tag `f2`, et l'en-tête du gabarit. Ici s'y ajoutent les lectures de `bundles.sh` et de `signature.sh`. Aucun TriggerTemplate, CronJob, ConfigMap, Pipeline ni Task du cluster ne le cite. Le TriggerTemplate `sample-app` tire `tekton/pipelines/sample-app@da76d95b…`, la construction, et non cette pipeline (sonde du brouillon). `builds` n'a aucun objet Pipeline.
+- **Vérification par Tekton.** `taches-plateforme` est en `enforce` et sa clé est `taches.pub` (`9e118e03…`). Son motif ancré couvre `sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app`. `trusted-resources-verification-no-match-policy` vaut `fail`. `tekton-references` exige pour un PipelineRun un bundle de `tekton/pipelines` épinglé par digest.
+- **Liste revue.** La liste déployée est `95a9f5fa…`, inchangée depuis la poussée des tâches.
+- **Dépôt de la fermeture.** `builds/fermetures/essai` porte le tag `chains`, déjà là avant le pod 2 (artefact de test de la 03, voir le second pod d'essai). Il porte aussi `51a822e6`, non signé. Les prédictions sur ce dépôt viendront avec le lot du PipelineRun.
+- **Autres sessions.** Depuis 20:00 UTC le 26/11, il n'y a que les quatre PipelineRuns de la 07d (`s6-07d-*`, 21:08 à 21:32 UTC), et aucun TaskRun en cours. L'audit de Zot dans Loki compte 22 écritures depuis 23:06:00 UTC le 26/11, toutes par `poc-lien`, `poc-scan` et `poc-vulndb`, sur `builds/scan/sample-app-deb`, `signes/depot-apt`, `signes/sample-app-deb` et `vulndb/grype`. Aucune ne touche `tekton/`. Le chemin de lecture est vivant : 5 écritures dans la dernière heure.
+
+**Répétition** en brouillon (08:32:12 UTC, [pipeline-repetition-1](resultats/pipeline-repetition-1.log)) : 51 cas, dont 4 écarts, exactement les quatre constantes encore vides. Elles ont été épinglées, puis la répétition a été rejouée ([pipeline-repetition-2](resultats/pipeline-repetition-2.log)) : 52 cas, 0 écart. Ce qu'elle établit, en plus des prédictions ci-dessous :
+- **Le gabarit de la branche est celui que le service a signé.** Rendu aux valeurs de f2 et signé par une clé jetable, il égale, hors ligne de signature, le fichier signé le 23/11 par `prefetch.sh` (cache de la 03, `6295996d…`, lu seulement).
+- **Ce que tkn ajoute.** La signée diffère du rendu par deux champs vides seulement, `description: ""` sur les deux résultats. La couche du bundle f2 égale le fichier signé : 0 écart, même signature.
+- **Le digest de f2 est reproduit**, depuis le fichier en cache comme depuis l'objet extrait de la couche. Sous `TZ=UTC`, il diffère.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **PL1** Gardes passées, accord recopié. La clé publique de signature est `9e118e036265b4de` ; l'autre clé, celle des négatifs, est jetable. Fuseau `+01:00`, `SOURCE_DATE_EPOCH` absente, tkn 0.46.2 | en-tête du journal | haute |
+| **PL2** Gabarit `760d8b0a2bda9faaa498e4ee39bf359e74c065215db2ec99fae8ca8dc8f1c8d3`, égal à celui de la branche principale. Rendu `19b9f946109b58438c9ab29f7a83def38c5d5b44f353805585b3f59aef6746ca`. Aucune variable restante. Références `cdcd0efb…` et `da8ba68a…`, dépôt `builds/fermetures/essai`, nom `prefetch-sample-app` | étape 1 | haute |
+| **PL3** Le rendu et la signée sont admis en dry-run serveur (code 0). Le témoin au nom de tâche invalide est refusé par `validation.webhook.pipeline.tekton.dev` | étapes 2 et 4 | haute |
+| **PL4** Témoins sur f2. Le fichier en cache vaut `6295996d…`, est accepté par `taches.pub` et refusé par une clé jetable. Le gabarit rendu aux valeurs f2 et signé l'égale hors signature. La couche du bundle f2 l'égale (0 écart, même signature) et est acceptée par `taches.pub` | étape 3 | haute |
+| **PL5** `tkn pipeline sign` rend 0. La signée est acceptée par `taches.pub`, refusée par la clé jetable et n'a qu'une ligne de signature. Face au rendu : 0 écart hors champs vides, et 2 écarts stricts (`description: ""`) | étape 4 | haute |
+| **PL6** **Empreinte hors ligne de signature** : `c87ecbd79a3bd2d54931b5e106da789c9acc8f6a1a57b596220b36c4eb019496`, la valeur de la répétition, égale sous les clés jetables a et b | étape 4 | haute |
+| **PL7** Trois négatifs refusés pour signature invalide : référence de `prefetch-gomod` changée d'un chiffre, dépôt remis à `sample-app`, `runAfter` de `publier` retiré | étape 4 | haute |
+| **PL8** Face à f2, exactement trois chemins diffèrent : les deux références de tâches et le dépôt (`.spec.tasks[0].taskRef.params[0].value`, `.spec.tasks[1].params[0].value`, `.spec.tasks[1].taskRef.params[0].value`) | étape 5 | haute |
+| **PL9** Zot jetable. Les deux témoins redonnent `17aff581…`, et celui de `TZ=UTC` diffère. Deux poussées de la signée donnent le même digest, d'une seule couche nommée `prefetch-sample-app`, annotée `pipeline`. Cette couche égale la signée, avec la même signature, et `taches.pub` l'accepte. Ce digest, imprévisible avant, devient la prédiction de la poussée | étape 6 | haute (sauf le digest) |
+| **PL10** Vrai Zot inchangé en lecture anonyme : `f2` sur `17aff581…`, `sans-hermeto` absent du dépôt de pipeline, tags `sans-hermeto` des tâches inchangés. Version écrite sous `tache/` et égale à la signée. Bilan : 50 cas, 0 écart, code de sortie 0 ; la répétition a deux cas de plus, ceux de la clé b | étapes 6 et 7 | haute |
+| **PL11** Rien d'autre. Le dossier de travail est effacé, clés jetables comprises, et le port 5077 est libre. Le relevé d'après ne diffère de `pipeline-releve-1` que par les heures, la tête du dépôt, les lignes d'audit et la version devenue « PRÉSENTE », si aucune autre session n'écrit entre-temps. Le dépôt ne gagne que la version et les journaux | `pipeline.sh releve`, `git status` | haute |
+
+**Réserves, écrites d'avance.**
+- **Une signature ne se retire pas**, sauf en changeant la clé des tâches. Une fois poussée sous `tekton/pipelines/`, la signée sera acceptée par `taches-plateforme` sans limite de durée. La version, comme celles des tâches, ira dans ce dépôt public : une signature n'est pas un secret.
+- **Les tâches citées ne sont pas dans la liste revue.** C'est la décision « Après le PipelineRun ». Ni l'admission ni Tekton ne lisent la liste (relevé de la signature).
+- **La vérification par Tekton dans le cluster reste non exercée.** Elle le sera au PipelineRun d'essai.
+- **Suite**, chacune sur son accord : le bundle de la pipeline (tag `sans-hermeto`, nouvelle étape et sa répétition), puis le PipelineRun d'essai, puis la liste revue sur la branche principale.
+
+**Erratum d'une citation (même lecture).** Dans le relevé des bundles et dans l'erratum de 23:10:00, `porte.rego` l. 169 désigne `untrusted_task_refs`. Le fichier relu aujourd'hui donne `count(taches) == 2` à la l. 169 et `count(tekton.untrusted_task_refs(taches, {})) == 0` à la l. 170. La règle elle-même reste non relue en détail. Rien d'autre ne change.
