@@ -272,3 +272,17 @@ Lintian sur les deux sources : code 0, deux étiquettes `I:` inchangées, aucune
 
 Suite : `essai`, sur accord nommé (pod Kata privilégié dans `builds`, environ 22 min le 26/11 : créé à 20:34:32, fin du build à
 20:56:53) ; puis `analyse` et `lintian` sur l'hôte.
+
+## R2 : essai lancé, et étapes `*_amont4` de la 13a écrites (note de 2026-11-27T14:37:16Z)
+
+Accord du propriétaire « J'autorise », verbatim, sur la question « Autorises-tu le pod d'essai Kata qui construit le deb 1.0.0-4 ? »
+(options « J'autorise » et « Build par la plateforme ») ; `essai` lancé en arrière-plan juste après, HEAD `d4455c27`.
+
+`paquets.sh` de la 13a reçoit trois étapes : `deb_amont4`, `modules_amont4` et `stdlib_amont4`. Ce sont les étapes `*_amont` en
+sous-shell, sur le deb 1.0.0-4 de l'essai (`DEB4`, sha256 rempli d'après l'analyse avant tout lancement). Le prédicat de
+`stdlib_amont` prend un nom paramétré (`PRED`), et son nom par défaut est inchangé. Les étapes de la 1.0.0-3 restent figées. `CR3`
+porte désormais le copyright de la 1.0.0-4 : `deb_amont` rejoué sur le deb 1.0.0-3 sortirait en « ÉCART copyright », et c'est attendu.
+
+| Id | Prédiction (sur le deb de l'essai, si R2d tient) | Confiance |
+|---|---|---|
+| R2g | `deb_amont4` : copyright du deb identique à `CR3` (`d8a1747f`) ; verdict conforme (un composant, 0 erreur), témoins négatifs refusés comme pour `deb_amont`. `modules_amont4` : mêmes modules que `modules_amont` (chi v5.2.3 et marked). `stdlib_amont4` : `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`, 0 entrée non appliquée ; constats lus **dans le deb** : « Go » 420 mots contre 420 et « X11 » 219 contre 219, à 0 écart chacun (le deb 1.0.0-3 en avait) ; deux composants conformes ; témoin refusé | Haute |

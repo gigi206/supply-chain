@@ -43,6 +43,7 @@
 #         mise exec -- poc/bricks/13a-licences/paquets.sh noms      (journal : resultats/paquets-noms.log)
 #         mise exec -- poc/bricks/13a-licences/paquets.sh lies      (journal : resultats/paquets-lies.log)
 #         mise exec -- poc/bricks/13a-licences/paquets.sh deb_amont modules_amont stdlib_amont   (journaux : resultats/paquets-<étape>.log)
+#         mise exec -- poc/bricks/13a-licences/paquets.sh deb_amont4 modules_amont4 stdlib_amont4 (deb 1.0.0-4 de la 07d)
 set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
@@ -58,6 +59,10 @@ TEMOIN_DEP=github.com/go-chi/chi/v5   # étape modules : dépendance dont le par
 DEB3=${DEB3:-$HOME/.cache/supply-chain-poc/07d/openpgp-go-entree/deb/sample-app_1.0.0-3_amd64.deb}
 DEB3_SHA=7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048   # deb de builds/sample-app-deb@734e2abd (vex-go-binaire.sh de la 07d)
 CR3=poc/bricks/07d-deb-go126/packaging/debian/copyright                     # copyright du correctif de la 07d (axe 2)
+# Révision 1.0.0-4 de la 07d (27/11/2026, pas R2) : CR3 porte désormais le copyright de la 1.0.0-4 (d8a1747f, validé) ; deb_amont
+# sur le deb 1.0.0-3 sortirait donc en « ÉCART copyright », attendu. Étapes *_amont4 : même chose sur le deb 1.0.0-4 de l'essai.
+DEB4=${DEB4:-$HOME/.cache/supply-chain-poc/07d/deb-go-4/essai/deb/sample-app_1.0.0-4_amd64.deb}
+DEB4_SHA=@DEB4_SHA@   # deb 1.0.0-4 de l'essai (deb-go-4-analyse.log)
 GOA=${GOA:-$HOME/.cache/supply-chain-poc/10/telechargements/go1.26.11.linux-amd64.tar.gz}
 GOA_SHA=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec    # go-domaine.sh de la 07c ; .asc vérifié par la 07d
 TABLE_GOA=$here/traductions-go-amont.json
@@ -237,6 +242,9 @@ etape_noms() {
 # stdlib_amont : la bibliothèque standard de Go amont, déclarée par la table revue des textes de l'archive (paquets.py amont).
 etape_deb_amont() ( DEB=$DEB3; DEB_SHA=$DEB3_SHA; REF_CR=$CR3; PRED=paquets-deb_amont; ETIQ="deb 1.0.0-3 de la 07d (Go amont)"; etape_deb )
 etape_modules_amont() ( DEB=$DEB3; DEB_SHA=$DEB3_SHA; etape_modules )
+etape_deb_amont4() ( DEB=$DEB4; DEB_SHA=$DEB4_SHA; REF_CR=$CR3; PRED=paquets-deb_amont4; ETIQ="deb 1.0.0-4 de la 07d (Go amont)"; etape_deb )
+etape_modules_amont4() ( DEB=$DEB4; DEB_SHA=$DEB4_SHA; etape_modules )
+etape_stdlib_amont4() ( DEB3=$DEB4; DEB3_SHA=$DEB4_SHA; PRED=paquets-stdlib_amont4; etape_stdlib_amont )
 
 etape_stdlib_amont() {
   local s rc ko=0
@@ -258,15 +266,15 @@ etape_stdlib_amont() {
   rc=0; python3 -I "$here/paquets.py" amont "$DEB3" "$GOA" --sbom "$T/amont.sbom.json" --table "$TABLE_GOA" --spdx-details "$SPDX/details" || rc=$?
   [ "$rc" = 0 ] || { echo "KO   paquets.py amont : code $rc"; effacer_t; exit 1; }
   echo "## verdict (licences.py, deux composants)"
-  rc=0; juger "$T/amont.sbom.json" "$R/paquets-stdlib_amont.licences.json" || rc=$?
-  if [ "$rc" = 0 ] && python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(0 if d["violations"]["error"] == 0 and d["noassertion"] == 0 and d["invalid"] == 0 and len(d["components"]) == 2 else 1)' "$R/paquets-stdlib_amont.licences.json"; then
-    echo "OK   deux composants : 0 erreur, 0 NOASSERTION, 0 invalide (prédicat : resultats/paquets-stdlib_amont.licences.json)"
-  else echo "KO   verdict non conforme (prédicat archivé tel quel : resultats/paquets-stdlib_amont.licences.json)"; ko=1; fi
+  rc=0; juger "$T/amont.sbom.json" "$R/${PRED:-paquets-stdlib_amont}.licences.json" || rc=$?
+  if [ "$rc" = 0 ] && python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(0 if d["violations"]["error"] == 0 and d["noassertion"] == 0 and d["invalid"] == 0 and len(d["components"]) == 2 else 1)' "$R/${PRED:-paquets-stdlib_amont}.licences.json"; then
+    echo "OK   deux composants : 0 erreur, 0 NOASSERTION, 0 invalide (prédicat : resultats/${PRED:-paquets-stdlib_amont}.licences.json)"
+  else echo "KO   verdict non conforme (prédicat archivé tel quel : resultats/${PRED:-paquets-stdlib_amont}.licences.json)"; ko=1; fi
   effacer_t
   [ "$ko" = 0 ] && echo "bilan : bibliothèque standard de Go amont déclarée dans le prédicat, deux composants conformes ; témoin refusé" || { echo "bilan : KO"; exit 1; }
 }
 
-[ $# -gt 0 ] || { echo "usage : $0 deb|modules|stdlib|noms|lies|deb_amont|modules_amont|stdlib_amont" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage : $0 deb|modules|stdlib|noms|lies|deb_amont|modules_amont|stdlib_amont|deb_amont4|modules_amont4|stdlib_amont4" >&2; exit 2; }
 for e in "$@"; do declare -F "etape_$e" >/dev/null || { echo "étape inconnue : $e" >&2; exit 2; }; done
 for e in "$@"; do
   chrono "13a paquets $e"
