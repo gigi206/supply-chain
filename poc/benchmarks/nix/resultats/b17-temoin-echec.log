@@ -1,0 +1,24 @@
+début : 2026-11-27T10:39:34Z ; b17.sh blob 9fbb7511922c9627d8ba6583f9454a9c873f864c ; commit fcd2c8e3efa6fb51d726b0bc227f27cb1dfc095b ; attributs web ; invocation 7da38372bfec4dfcaacd5b73484365ea
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  521G   46G  92% /home
+## E1 : évaluation depuis le commit
+     web : /nix/store/vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0 (03akrcvzz2vmzblpxjishvycndvdlqs2-sample-app-web-1.0.0.drv)
+## E2 : vue du cache sans les sorties demandées
+     exclu : vx1fbc8parxv8hiv3nzb9imnfxzmcmyr.narinfo (web)
+     vue : 2384 narinfo (cache : 2385)
+## E3 : construction
+these 229 derivations will be built:
+these 132 paths will be fetched (261.4 MiB download, 618.6 MiB unpacked):
+     ÉCHEC : 2026-11-27T10:39:47Z → 2026-11-27T10:39:48Z, 1 s
+error: Cannot build '/nix/store/8lclm9asycp867pxcdd7vnp6ia9mnrwl-util-linux-2.42.4.tar.xz.drv'.
+error: Cannot build '/nix/store/1qxzngjrik755r6mv0vk21n4qmp9qryg-CUnit-2.1-3.tar.bz2.drv'.
+error: Cannot build '/nix/store/7827yzah3g0449g7xjs8dm71hp0qw9w1-autoconf-archive-2024.10.16.tar.xz.drv'.
+error: Cannot build '/nix/store/6a8nxrc1y3917df52y62a15j2a89v5hq-automake-1.16.5.tar.xz.drv'.
+error: Cannot build '/nix/store/ams7x8ms9j4fr4avw4a3723b5yyqr9ig-bluez-5.86.tar.xz.drv'.
+error: Cannot build '/nix/store/szwsa61xww03jpalwlhzp3xdz07ikymw-c-ares-1.34.9.tar.gz.drv'.
+error: Cannot build '/nix/store/88v7mgcxawk4lfh60v40v3apylq6b9m6-catalog-legacy-uris.patch.drv'.
+error: Cannot build '/nix/store/nk4jm0vylbi1g2kgn6f5ig5ls99rdm44-catalog-legacy-uris.patch.drv'.
+error: Cannot build '/nix/store/3ac9hd939qrpyl9k3sgi7dj8dks4zk7b-cmake-4.1.6.tar.gz.drv'.
+error: Cannot build '/nix/store/4xvc0zk69bhzf6fnvbrffw877lkbdkcj-dejagnu-1.6.3.tar.gz.drv'.
+AUCUNE PROVENANCE (construction en échec)
+fin : 2026-11-27T10:39:48Z

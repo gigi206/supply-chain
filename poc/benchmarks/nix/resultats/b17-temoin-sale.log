@@ -1,0 +1,4 @@
+T1 (27/11/2026, 2026-11-27) : fichier non suivi poc/benchmarks/nix/resultats/.temoin-sale créé, puis poc/benchmarks/nix/b17.sh lancé au commit fcd2c8e3 :
+REFUS : arbre git non propre (1 entrée(s)) : rien n'est construit
+code 1
+après : ~/.cache/supply-chain-poc/nix-b17 absent ; aucun fichier b17 hors prédictions dans resultats/ ; fichier témoin retiré
