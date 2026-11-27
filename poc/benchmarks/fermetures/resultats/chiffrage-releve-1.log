@@ -1,0 +1,90 @@
+2026-11-27T15:42:22Z
+## début : 2026-11-27T15:42:22Z ; principale b6f89e6d ; branche 2a79e0d5
+## 0. archive : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc (attendue : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc)
+## 1. missing_hash:in_file
+  fichiers des backends qui la nomment :
+     gomod/main.py
+     javascript/npm/main.py
+     javascript/npm/project.py
+     python/pip/packages.py
+     python/uv/build_deps.py
+     python/uv/main.py
+     rpm/main.py
+  nom de la propriété : missing_hash:in_file
+  composants qui la portent, par type de PURL : golang 4 sur 1972, npm 8 sur 924, pypi 7 sur 73, rpm 3 sur 284
+  SBOM attendus qui en ont au moins un, par famille de scénarios : gomod 2, npm 1, pip 1, rpm 3, uv 2
+  mode par défaut : 239:    mode: Mode = Mode.STRICT
+  réglages qui nommeraient une absence d'empreinte fatale (config.py, models/) : 0
+## 2. principale : pièces autour de Hermeto
+  -- poc/bricks/08-trust-plane/politique/taches/prefetch-gomod.yaml (70 lignes)
+     52:    - name: HERMETO_GOMOD__PROXY_URL
+     53:      value: https://proxy.golang.org
+  -- poc/bricks/06-deb-sbuild/fermetures/prefetch-gomod.yaml (142 lignes)
+     contrôle du verrou npm : lignes 78 à 137, soit 58 lignes de Python
+  -- poc/bricks/08-trust-plane/politique/prefetch-sortie.yaml (52 lignes)
+     5:# les nœuds, ni Zot) ; Forgejo (hôte de sc-stockage, port 3000) pour le clone et le git fetch des tags que lance Hermeto ; DNS
+     9:# Sélection par tekton.dev/task, réécrit par Tekton avec le nom de la tâche résolue (voir construction-sans-sortie.yaml) ; les
+     19:      tekton.dev/task: prefetch-gomod
+     30:    - ports:
+     31:      - port: "53"
+     33:      - port: "53"
+  -- poc/bricks/08c-durcissement/politiques/cilium-sortie/builds-sans-internet.yaml (43 lignes)
+     3:# la tâche prefetch-gomod (qui ont leur sortie 443 publique par prefetch-sortie). Aucune règle d'autorisation : l'invariant
+     7:# (Documentation/security/policy/deny.rst) : d'où l'exclusion de prefetch-gomod. NotIn sélectionne aussi les pods sans le label
+     8:# (exemple intercept-all-dns de la même page). Plages privées exceptées : les mêmes que prefetch-sortie.
+     11:# Additif du 10/11/2026, 14:20 UTC : appliquée depuis 13:55:03 UTC. prefetch-deb ajouté au NotIn à sec, NON APPLIQUÉ (sortie
+     12:# dédiée de la brique 06, prefetch-deb-sortie.yaml ; étape deb_appliquer de sortie-builds.sh, sur accord).
+     13:# Additif du 12/11/2026, 14:26 UTC (correctif ../05-rpm-mock/s1-sortie-rpm.patch, après S5b, sur accord) : prefetch-rpm ajouté au
+  -- poc/bricks/08-trust-plane/politique/porte/porte.rego (219 lignes)
+     79:#   exactement prefetch-gomod et publier-fermeture, toutes deux dans la liste revue, digest publié par publier-fermeture, même
+     84:#   prefetch-deb et publier-fermeture (sans git : prefetch-deb n'a pas de source) ; FERMETURE_SOURCES_ARTIFACT_INPUTS, comme
+     85:#   FERMETURE_ARTIFACT_INPUTS de preparer-entrees, que par prefetch-gomod et publier-fermeture, même dépôt Forgejo. Chaque
+     181:	tekton.task_ref(q).name == "prefetch-gomod"
+     187:	tekton.task_ref(q).name == "prefetch-deb"
+  -- poc/bricks/08-trust-plane/politique/taches/publier-fermeture.yaml (73 lignes)
+## 3. formats de verrou lus par le code de la branche (verrous/), taille des fonctions
+     javascript.py:npm (K1) : lignes 47 à 88, 42 lignes
+     javascript.py:yarn1 (K5) : lignes 166 à 216, 51 lignes
+     javascript.py:yarn2 (K5) : lignes 221 à 329, 109 lignes
+     javascript.py:yarn (K5) : lignes 349 à 351, 3 lignes
+     javascript.py:pnpm (K3) : lignes 369 à 427, 59 lignes
+     python.py:requirements (K4) : lignes 89 à 108, 20 lignes
+     python.py:pip (K4) : lignes 121 à 132, 12 lignes
+     python.py:uv (K2) : lignes 135 à 169, 35 lignes
+     autres.py:bundler (K3) : lignes 13 à 68, 56 lignes
+     autres.py:cargo (K5) : lignes 76 à 77, 2 lignes
+     autres.py:cargo_texte (K5) : lignes 80 à 99, 20 lignes
+     autres.py:_gosum (K2/K5) : lignes 104 à 114, 11 lignes
+     commun.py (commun) : 183 lignes
+     yaml_strict.py (commun) : 281 lignes
+  gel du code de la branche (README) : 
+## 4. épinglage de Hermeto sur la principale
+     poc/infra/verifier-outils.sh:141:[ "$v" = "hermeto 0.64.0" ] && ok "hermeto : $v (tag 0.64.0 = commit 1f37e32d, dépendances installées avec --require-hashes)" || ko 
+## 5. cycle de mise à jour joué par cette branche
+  sections du README :
+     1251:## Pod d'essai de `prefetch-gomod` (premier pod) : relevé, préparation à sec et prédictions avant passage (21:07:22)
+     1317:## Pod d'essai de `prefetch-gomod` (premier pod) : résultats (26/11/2026, 21:13 UTC)
+     1353:## Second pod d'essai, `publier-fermeture` : relevé, préparation à sec et prédictions avant passage (21:51:14)
+     1434:## Second pod d'essai, `publier-fermeture` : résultats (26/11/2026, 21:56 UTC)
+     1488:## Signature locale des deux tâches : relevé, répétition et prédictions avant passage (22:23:49)
+     1559:## Signature locale des deux tâches : résultats (26/11/2026, 22:30 UTC)
+     1620:## Bundles des deux tâches dans le vrai Zot : relevé, répétition et prédictions avant passage (22:56:43)
+     1711:## Bundles des deux tâches dans le vrai Zot : résultats (26/11/2026, 23:05 UTC)
+     1771:## Pipeline vers `builds/fermetures/essai` : relevé, répétition et prédictions avant la signature (08:34:33)
+     1842:## Pipeline vers `builds/fermetures/essai` : résultats de la signature (27/11/2026, 08:40 UTC)
+     1894:## Bundle de la pipeline dans le vrai Zot : relevé, répétition et prédictions avant passage (09:01:00)
+     1996:## Bundle de la pipeline dans le vrai Zot : résultats (27/11/2026, 09:11 UTC)
+     2048:## PipelineRun d'essai : relevé, répétition et prédictions avant l'accord (09:45:00)
+     2172:## PipelineRun d'essai : résultats (27/11/2026, 09:57:46 UTC)
+     2231:## Liste revue sur la branche principale : relevé et prédictions de la répétition (10:18:58)
+  scripts du cycle (lignes) :
+     pod.sh : 406
+     signature.sh : 255
+     bundles.sh : 321
+     pipeline.sh : 329
+     bundle-pipeline.sh : 333
+     pipelinerun-essai.sh : 444
+     liste-revue.sh : 248
+## fin : 2026-11-27T15:42:23Z
+CODE DE SORTIE 0
+2026-11-27T15:42:23Z

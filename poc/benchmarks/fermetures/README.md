@@ -3110,3 +3110,77 @@ Aucune heure n'est estimée. Si le propriétaire en veut, elles partiront d'un a
 | 3 | `verrous/` couvre les formats de K3 à K5 (pnpm, bundler, pip, yarn 1 et 2+, cargo, go.sum), soit 7 formats à suivre ; ce code est gelé et mesuré pour comparer, pas pour refuser | haute |
 | 4 | Hermeto est épinglé dans l'image de prefetch de la 03, en 0.64.0 ; une seule montée de version au plus dans l'historique de la principale | basse |
 | 5 | Le cycle de la branche compte 6 étapes ou plus : pod d'essai, signature, bundles, pipeline, PipelineRun, liste revue. Chacune a un journal daté | moyenne |
+
+## Chiffrer « Hermeto + contrôles » : mesure et chiffrage (15:44:44)
+
+**Mesure** : [chiffrage-releve.sh](chiffrage-releve.sh), lecture seule, sans rien exécuter de Hermeto :
+- [chiffrage-releve-1](resultats/chiffrage-releve-1.log), de 15:42:22 à 15:42:23 UTC : les cinq points ;
+- [chiffrage-releve-2](resultats/chiffrage-releve-2.log), de 15:43:03 à 15:43:04 UTC : traces de K2 à K6, installation de Hermeto, vérificateurs Go, journaux du cycle (mode `complements`) ;
+- [chiffrage-releve-3](resultats/chiffrage-releve-3.log), à 15:43:22 UTC : les fichiers derrière ces traces (mode `fichiers`).
+
+La principale était en `b6f89e6d`, et l'archive de Hermeto contrôlée.
+
+**Verdicts des prédictions** :
+
+| Point | Verdict | Mesure |
+|---|---|---|
+| 1 | **Tenue** | La propriété est portée par 4 composants golang sur 1 972, 8 npm sur 924, 7 pypi sur 73 et 3 rpm sur 284. Elle apparaît dans 2 SBOM gomod, 1 npm, 1 pip, 2 uv et 3 rpm. Jamais pour pnpm ni bundler, dont les backends ne l'écrivent pas. Le mode par défaut est `STRICT` (`config.py`, l. 239), et aucun réglage d'absence fatale n'est trouvé dans `config.py` ni `models/` |
+| 2 | **Tenue** | Sur la principale, les pièces existent : K1, le proxy Go imposé, la politique de sortie et la porte. Les traces des motifs de K2 à K6 sont toutes sans rapport (journal 3) : `pnpm-lock` vient d'une liste de fichiers de la 07a, `require-hashes` de l'installation de Hermeto lui-même, `h1:` de la 07c, du banc Traefik et d'un journal Kyverno |
+| 3 | **Tenue** | `verrous/` lit les 7 formats : pnpm, bundler, requirements, yarn 1, yarn 2+, cargo, `go.sum`. Ce code est celui gelé pour le banc (« code gelé `2c396824` », plus haut), et il est mesuré face aux SBOM de Hermeto, pas comme un refus |
+| 4 | **Tenue** | Hermeto est installé dans l'image de prefetch de la 03 (`Dockerfile.prefetch`, l. 5 à 7 et 23 à 25). Il vient du tag vérifié, avec des roues contrôlées par les empreintes de son `requirements.txt`. Sur le poste, c'est par `mise.toml` (l. 47 à 61, tag 0.64.0, commit `1f37e32d`). `Dockerfile.prefetch` n'a qu'un commit, sa création le 03/11 : aucune montée de version dans l'historique de la principale |
+| 5 | **Tenue** | 8 étapes : deux pods d'essai, signature locale, bundles, pipeline signée, bundle de la pipeline, PipelineRun, liste revue. Toutes ont des journaux (88 en tout, journal 2) |
+
+**Erratum de la grille.** K5 oubliait Go, dont le b est N comme celui de yarn et de cargo. Il est étendu à `gomod` : comparer les empreintes h1 des zips de la sortie à `go.sum`.
+
+**Chiffrage par contrôle** (P : principale, M : branche ; les tailles sont celles des journaux 1 et 2) :
+
+| N° | Déjà sur la principale | Propre à Hermeto + contrôles : ce qui manque | Code de la branche qui le ferait (option ; gelé, mesuré pour comparer) | Périmètre |
+|---|---|---|---|---|
+| K1 | **existe** : 58 lignes de Python dans la tâche de la 06 (P) | — | — | service |
+| K2 | absent | lire un champ du SBOM de Hermeto, et refuser tout composant marqué `missing_hash:in_file`. Il couvre gomod, npm, pip et uv (et rpm). Sur le corpus, il aurait refusé 2 SBOM gomod, 1 npm, 1 pip et 2 uv. **Aucun format de verrou à suivre** | aucun : c'est la lecture d'une propriété | service et 10 types |
+| K3 | absent | un lecteur par format, refusant une entrée sans empreinte : `pnpm-lock.yaml` et `Gemfile.lock`, **2 formats** | `pnpm` 59 lignes, `bundler` 56, avec `commun.py` (183) et `yaml_strict.py` (281) (M) | 10 types |
+| K4 | absent | `--hash` sur chaque ligne de `requirements.txt` : **1 format** | `requirements` 20 lignes, `pip` 12 (M) | 10 types |
+| K5 | absent | comparer les empreintes de la sortie au verrou : yarn 1, yarn 2+, cargo, `go.sum`, **4 formats**. Pour yarn 2+, Hermeto garde des zips convertis, que le banc n'a pas su comparer (bilan du 25/11) | `yarn1` 51 lignes, `yarn2` 109, `cargo` 22, `_gosum` 11 ; h1 de Go dans `fermer.py` (`h1_zip` 10, `h1_mod` 2, `verifier` 11) (M) | 10 types ; `gomod` : service |
+| K6 | absent | monter en 0.65.1 (un cycle d'entretien), ou refuser `workspaces focus` dans la demande | — | 10 types |
+| R1 | — | Maven : les `.pom` ne sont pas dans le verrou. Aucun contrôle autour : il faudrait un changement amont, ou une réserve acceptée | — | 10 types |
+| R2 | — | Go : ce que go fait de `GOTOOLCHAIN=auto`. Il faudrait lire go, ou accepter une réserve | — | service |
+| R3 | — | cargo, et pip pour le Rust : le comportement de `cargo vendor`. Il faudrait lire cargo, ou accepter une réserve | — | 10 types |
+
+**En résumé, par périmètre** :
+- **Types du service (`gomod`, `npm`)** : K1 existe. Il manque K2, qui ne demande aucun format à suivre, et le volet Go de K5 (`go.sum`, un format). R2 reste une réserve à trancher.
+- **Les 10 types** : il manque K2 à K6, soit **7 formats de verrou à suivre** (2 + 1 + 4), plus une montée de version. R1 à R3 restent sans contrôle autour.
+
+**Déjà sur la principale autour de Hermeto** (P, journaux 1 et 3) :
+- le proxy Go imposé, `https://proxy.golang.org` (tâche de la 08, l. 52 et 53) ;
+- le contrôle npm de la tâche de la 06 (58 lignes) ;
+- la politique de sortie `prefetch-sortie.yaml` (52 lignes), qui sélectionne les pods par le nom de tâche `prefetch-gomod` (l. 19), et son exception dans `builds-sans-internet.yaml` (43 lignes) ;
+- la porte (`porte.rego`, 219 lignes), qui nomme `prefetch-gomod` (l. 181) et `prefetch-deb` (l. 187) ;
+- `publier-fermeture` (73 lignes) ;
+- l'installation contrôlée de Hermeto : tag vérifié et roues par empreinte (`Dockerfile.prefetch`, `mise.toml`, et `verifier-outils.sh`, l. 141).
+
+**Entretien** :
+- **Cadence amont** : 5 versions du 09/09 au 26/11, dont une de sécurité (0.65.1, trois avis) (A, journal tableau-releve-2).
+- **Aucun analogue mesuré de montée de version** : la principale n'en a jamais fait.
+- **Pièces qu'une montée toucherait**, nommées par la lecture et par la carte de bascule, sans les avoir jouées :
+  - `mise.toml` (tag et commit) ;
+  - `Dockerfile.prefetch` et `prefetch.sh` (roues, puis étape `taches` : rendu et signature) ;
+  - `verifier-outils.sh` ;
+  - les deux tâches et leurs versions signées ;
+  - la liste revue de la porte (`porte/taches.yml`).
+- **Analogue joué par cette branche**, pour remplacer une tâche (M) : 8 étapes, 7 scripts (2 336 lignes), 88 journaux. Entre prédictions et résultats, les sections du README sont datées :
+  - pods d'essai : 21:07:22 → 21:13 et 21:51:14 → 21:56 (26/11) ;
+  - signature : 22:23:49 → 22:30 ;
+  - bundles : 22:56:43 → 23:05 ;
+  - pipeline : 08:34:33 → 08:40 (27/11) ;
+  - bundle de la pipeline : 09:01:00 → 09:11 ;
+  - PipelineRun : 09:45:00 → 09:57:46.
+
+  Ces durées ne comptent ni la préparation ni la relecture. Ce n'est pas une mesure d'effort.
+
+**Commun à tout candidat**, listé sans être compté contre Hermeto :
+- la réécriture du SBOM : la forme generic (type `file`, sans version) et la distribution des rpm ;
+- la fusion de la 07a, qui perd les CPE ;
+- le SBOM des chaînes de la 05 et de la 06 ;
+- le jugement par Grype des formes exactes, N.
+
+**Ce que ce chiffrage ne dit pas** : aucune heure n'est estimée. Nix et les outils natifs n'ont pas encore cette grille. Faisable n'est pas adopté.

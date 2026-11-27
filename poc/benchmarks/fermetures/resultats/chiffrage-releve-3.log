@@ -1,0 +1,30 @@
+2026-11-27T15:43:22Z
+## début : 2026-11-27T15:43:22Z ; principale b6f89e6d ; branche 2a79e0d5
+## pnpm-lock
+     poc/bricks/07a-sbom-grype/plateforme.sh:255:  echo "fichiers de verrou : $(cd source && find . -path ./.git -prune -o \( -name go.mod -o -name go.sum -o -name package-lock.json -o -name
+## require-hashes
+     poc/bricks/03-deps-closure/Dockerfile.prefetch:24: && /opt/hermeto/bin/pip install --no-index --find-links /roues --require-hashes --no-deps -r /roues/requirements.txt \
+     poc/bricks/03-deps-closure/prefetch.sh:69:  "$POC/hermeto/bin/pip" download -q --only-binary=:all: --no-deps --require-hashes -r "$T/hermeto-src/requirements.txt" -d "$c/roues"
+## h1:
+     poc/bricks/03-deps-closure/traefik.sh:81:  s=$(curl -fsS "https://sum.golang.org/lookup/$m" | awk -v m="${m%@*}" '$1 == m && $3 ~ /^h1:/ {print $3; exit}')
+     poc/bricks/07c-reconstruction-go/go-domaine.sh:18:H1=h1:KyINmJ/FQdKRmDYGuTAAXkumyeR2DyUlSNHZj7XaLFg=                       # sum.golang.org (README de la 07c)
+     poc/bricks/07c-reconstruction-go/telecharger.sh:14:H1=h1:KyINmJ/FQdKRmDYGuTAAXkumyeR2DyUlSNHZj7XaLFg=   # sum.golang.org, relu le 2026-11-24T12:53:21Z
+     poc/bricks/08-trust-plane/kyverno-correctif/golangci-lint-v2.14.0-installation.log:5:golangci-lint has version 2.14.0 built with go1.27.3 from (unknown, modified: ?, mod sum: "h1:ot8Qff
+     poc/bricks/08-trust-plane/kyverno-correctif/golangci-lint-v2.14.0-installation.log:8:	mod	github.com/golangci/golangci-lint/v2	v2.14.0	h1:ot8QffRa4LzAAEgtvNYrVs9esxQ7xoTwoAv6uhp4ngA=
+     poc/bricks/08-trust-plane/kyverno-correctif/golangci-lint-v2.14.0-installation.log:9:	dep	4d63.com/gocheckcompilerdirectives	v1.4.0	h1:ZLq62rbGWVmQhiZ8kuNVIT/M09xCSTdJz9K3xOdT/CY=
+     poc/bricks/08-trust-plane/kyverno-correctif/golangci-lint-v2.14.0-installation.log:11:h1:ot8QffRa4LzAAEgtvNYrVs9esxQ7xoTwoAv6uhp4ngA=
+     poc/bricks/08-trust-plane/kyverno-correctif/golangci-lint-v2.14.0-installation.log:14:github.com/golangci/golangci-lint/v2 v2.14.0 h1:ot8QffRa4LzAAEgtvNYrVs9esxQ7xoTwoAv6uhp4ngA=
+## Dockerfile.prefetch (03) : lignes qui nomment Hermeto
+     5:#   - Go 1.26.10 (module golang.org/toolchain, vérifié par sum.golang.org), à /usr/local/go, où Hermeto cherche ses toolchains ;
+     6:#   - venv de Hermeto 0.64.0 installé hors réseau depuis des roues contrôlées par les empreintes de son requirements.txt, plus
+     7:#     la roue de Hermeto construite sur l'hôte depuis le tag vérifié.
+     12:FROM scratch AS racine
+     23: && ${PYTHON}/bin/python3 -m venv /opt/hermeto \
+     24: && /opt/hermeto/bin/pip install --no-index --find-links /roues --require-hashes --no-deps -r /roues/requirements.txt \
+     25: && /opt/hermeto/bin/pip install --no-index --no-deps /roues/hermeto-*.whl \
+     28:FROM scratch AS outils
+     31:COPY --from=racine /nix /nix
+     32:COPY --from=racine /bin /bin
+## fin : 2026-11-27T15:43:22Z
+CODE DE SORTIE 0
+2026-11-27T15:43:22Z

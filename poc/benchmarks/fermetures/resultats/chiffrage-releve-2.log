@@ -1,0 +1,45 @@
+2026-11-27T15:43:03Z
+## début : 2026-11-27T15:43:03Z ; principale b6f89e6d ; branche 2a79e0d5
+## 2b. principale : traces de K2 à K6 dans les tâches et politiques (hors résultats et README)
+     missing_hash : 0 fichier(s)
+     pnpm-lock : 1 fichier(s)
+     Gemfile\.lock : 0 fichier(s)
+     require-hashes : 2 fichier(s)
+     workspaces focus : 0 fichier(s)
+     h1: : 5 fichier(s)
+## 4b. principale : installation de Hermeto
+     mise.toml:14:python = "3.13.12"                              # venv de Hermeto
+     mise.toml:37:HERMETO = "{{env.HOME}}/.cache/supply-chain-poc/outils/hermeto/bin/hermeto"
+     mise.toml:45:depends = ["outils:hermeto", "outils:go-toolchain", "outils:nix"]
+     mise.toml:47:[tasks."outils:hermeto"]
+     mise.toml:48:description = "Hermeto 0.64.0 (absent de PyPI) : tag source vérifié, dépendances installées par hash"
+     mise.toml:51:v="$POC_OUTILS/hermeto"
+     mise.toml:53:git -c advice.detachedHead=false clone -q --depth 1 --branch 0.64.0 https://github.com/hermetoproject/hermeto.git "$src/hermeto"
+     mise.toml:54:test "$(git -C "$src/hermeto" rev-parse HEAD)" = 1f37e32dfdf28342b50c6f394c3e99914fdb24e9
+     mise.toml:57:"$v/bin/pip" install -q --require-hashes --no-deps -r "$src/hermeto/requirements-build.txt"
+     mise.toml:58:"$v/bin/pip" install -q --require-hashes --no-deps -r "$src/hermeto/requirements.txt"
+     mise.toml:59:"$v/bin/pip" install -q --no-deps --no-build-isolation "$src/hermeto"
+     mise.toml:61:"$HERMETO" --version
+  -- historique de poc/bricks/03-deps-closure/Dockerfile.prefetch (commits qui changent une version 0.x.y)
+     4763cde1 2026-11-03 Brique 03, F2 préparé à sec (03/11/2026, 17:28 UTC ; demande du propriétaire : « Oui, préparer F2 ») : D2 révisée (proxy
+  -- historique de poc/bricks/04-hermetic-repro/Dockerfile (commits qui changent une version 0.x.y)
+## 3b. gel du code et vérificateurs Go de la branche
+     316:au par `bundle install --local`, verrou gelé | moyenne |
+     352:| Projet | Verrou | Hors réseau, verrou gelé | Gem valide au contenu changé |
+     412:haque passage. Le code de l'outil reste gelé (`61d86e3b`).
+     435: `arturo` installés hors réseau, verrou gelé ; gem altéré refusé | moyenne |
+     fermer.py:h1_zip : lignes 152 à 161, 10 lignes
+     fermer.py:h1_mod : lignes 164 à 165, 2 lignes
+     fermer.py:verifier : lignes 168 à 178, 11 lignes
+     fermer.py:verifier_parmi : lignes 181 à 191, 11 lignes
+## 5b. journaux du cycle de la branche
+     pod- : 17
+     signature : 12
+     bundles : 13
+     pipeline- : 11
+     bundle-pipeline : 10
+     pipelinerun : 18
+     liste-revue : 7
+## fin : 2026-11-27T15:43:04Z
+CODE DE SORTIE 0
+2026-11-27T15:43:04Z
