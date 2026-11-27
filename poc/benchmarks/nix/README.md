@@ -55,3 +55,5 @@ Jalon B15 (27/11/2026) : sample-app (binaire statique, web, image) construite de
 Jalon B16 (27/11/2026) : sample-app publiée dans cache-openbao (narinfo signés par supply-chain-nix-1) et attestée (provenance SLSA v1 sous DSSE, clé dédiée supply-chain-attestation-1 posée sur le cluster, « Clé dédiée (Recommandé) »), vérifiée aussi par cosign ; aucun niveau SLSA établi (L1 demande une provenance générée automatiquement par la plateforme) : [resultats/b16.md](resultats/b16.md).
 
 Jalon B17 (27/11/2026) : construction complète depuis un commit propre, provenance écrite par le même passage (433 sources, 148 substitutions), NarHash identiques à B15 ; non signée ; L1 tenu en auto-évaluation : [resultats/b17.md](resultats/b17.md).
+
+Jalon B18 (27/11/2026) : sample-app reconstruite en Go 1.26.11 (surcouche, GO-2026-6859 corrigée d'après la fiche officielle ; non scannée, base Grype antérieure), provenance par le passage, non publiée ni signée : [resultats/b18.md](resultats/b18.md).
