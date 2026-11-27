@@ -1,0 +1,20 @@
+étape releve commencée : 2026-11-27T10:27:18Z ; b16-openbao.sh 26947bb665fff31e…
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage raft
+OK   OpenBao initialisé et descellé
+montages : cubbyhole/ cubbyhole;identity/ identity;kv/ kv;nix-transit/ transit;sys/ system;transit/ transit
+politiques : chains-signature chains-zot default horodatage-zot lien-signature nix-signature root scan-zot scanner-signature tsa-signature vex-signature
+audit_non_hmac_request_keys de nix-transit/ : ["input"]
+clés (moteur/nom type version exportable suppression empreinte) :
+     transit/chains ecdsa-p256 1 false false 01321cbd7068807f
+     transit/lien ecdsa-p256 1 false false 6ec12e37bf64d2e7
+     transit/scanner ecdsa-p256 1 false false 4eca6fbfba799639
+     transit/tsa ecdsa-p256 1 false false bd259aef001a8a76
+     transit/vex ecdsa-p256 1 false false b2d8f35287680989
+     nix-transit/cache ed25519 1 false false 61de8a99cc625880
+OK   montage nix-transit/ présent (B12)
+OK   clé nix-transit/keys/cache présente (B12)
+OK   clé nix-transit/keys/attestation absente
+OK   politique nix-attestation absente
+OK   cle-publique-attestation.txt absent
+étape releve finie : 2026-11-27T10:27:23Z
+OK   K4 : valeur du jeton root absente du journal

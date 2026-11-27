@@ -1,0 +1,45 @@
+étape pose commencée : 2026-11-27T10:27:51Z ; b16-openbao.sh 26947bb665fff31e…
+OpenBao : version 2.7.2, initialisé true, scellé false, stockage raft
+OK   OpenBao initialisé et descellé
+OK   montage nix-transit/ présent (B12)
+OK   clé nix-transit/keys/cache présente (B12)
+OK   clé nix-transit/keys/attestation absente
+OK   politique nix-attestation absente
+OK   cle-publique-attestation.txt absent
+### avant
+montages : cubbyhole/ cubbyhole;identity/ identity;kv/ kv;nix-transit/ transit;sys/ system;transit/ transit
+politiques : chains-signature chains-zot default horodatage-zot lien-signature nix-signature root scan-zot scanner-signature tsa-signature vex-signature
+audit_non_hmac_request_keys de nix-transit/ : ["input"]
+clés (moteur/nom type version exportable suppression empreinte) :
+     transit/chains ecdsa-p256 1 false false 01321cbd7068807f
+     transit/lien ecdsa-p256 1 false false 6ec12e37bf64d2e7
+     transit/scanner ecdsa-p256 1 false false 4eca6fbfba799639
+     transit/tsa ecdsa-p256 1 false false bd259aef001a8a76
+     transit/vex ecdsa-p256 1 false false b2d8f35287680989
+     nix-transit/cache ed25519 1 false false 61de8a99cc625880
+### écritures (les deux de l'accord)
+1    Key                       Value
+2    Success! Uploaded policy: nix-attestation
+     fichier local cle-publique-attestation.txt écrit : supply-chain-attestation-1:HxYThqNCLxbRKN5ETB7dNijJ4G8MedM/DlI16f/H7qg=
+### relecture
+     clé : type=ed25519 exportable=false allow_plaintext_backup=false deletion_allowed=false latest_version=1 supports_signing=true
+OK   attributs de la clé attestation
+OK   politique nix-attestation identique à b16/nix-attestation.hcl (hors commentaires)
+### après
+montages : cubbyhole/ cubbyhole;identity/ identity;kv/ kv;nix-transit/ transit;sys/ system;transit/ transit
+politiques : chains-signature chains-zot default horodatage-zot lien-signature nix-attestation nix-signature root scan-zot scanner-signature tsa-signature vex-signature
+audit_non_hmac_request_keys de nix-transit/ : ["input"]
+clés (moteur/nom type version exportable suppression empreinte) :
+     transit/chains ecdsa-p256 1 false false 01321cbd7068807f
+     transit/lien ecdsa-p256 1 false false 6ec12e37bf64d2e7
+     transit/scanner ecdsa-p256 1 false false 4eca6fbfba799639
+     transit/tsa ecdsa-p256 1 false false bd259aef001a8a76
+     transit/vex ecdsa-p256 1 false false b2d8f35287680989
+     nix-transit/attestation ed25519 1 false false 022ce3ff3983b07c
+     nix-transit/cache ed25519 1 false false 61de8a99cc625880
+OK   montages inchangés
+OK   réglage d'audit de nix-transit/ inchangé
+OK   seule politique ajoutée : nix-attestation
+OK   seule clé ajoutée : nix-transit/attestation ; clé cache et clés de transit/ inchangées
+étape pose finie : 2026-11-27T10:28:00Z
+OK   K4 : valeur du jeton root absente du journal
