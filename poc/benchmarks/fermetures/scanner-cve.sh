@@ -243,8 +243,58 @@ passage2() { # additif après le passage 1 : les composants de type « file » n
   cas L1La "lodash, pkg:generic avec version, type library" "$l1" "$LODASH_CPE" "$LODASH_CPE" --add-cpes-if-none
 }
 
+ids_et_alias() { # fichier grype.json : « identifiant » et ses alias (relatedVulnerabilities), un par ligne, triés
+  jq -r '.matches[] | .vulnerability.id, (.relatedVulnerabilities[]?.id)' "$1" | sort -u
+}
+
+passage3() { # relecture du conseiller après le passage 2 : pertes de la fusion dédoublonnées par alias, deb à nom source différent
+  # (libcurl4 de curl, upstream=), --add-cpes-if-none après la fusion sur stdlib et chi
+  [ -d "$W/dbcache" ] && [ -x "$W/outil/scan-outil" ] || arret "preparer d'abord"
+  rm -rf "$W/cas"; mkdir -p "$W/cas"; echo '{"components": []}' > "$W/cas/vide.json"
+  hors "$GRYPE" db status 2>&1 | grep -E '^(Built|Status)' | sed 's/^/     /'
+  [ -s "$W/syft-temoin.json" ] || hors "$SYFT" scan "file:$GO_TEMOIN" -o cyclonedx-json="$W/syft-temoin.json" -q
+  local chi stdlib d2 lc lu r1 r2 r3 k p
+  chi=$(jq -c '.components[] | select(.name == "github.com/go-chi/chi/v5")' "$W/syft-temoin.json")
+  stdlib=$(jq -c '.components[] | select(.name == "stdlib")' "$W/syft-temoin.json")
+  echo "## S1 : stdlib go1.24.4 ; pertes de la fusion dédoublonnées par les alias des correspondances gardées"
+  gabarit "$stdlib" > "$W/cas/S1.json"
+  (cd "$W/cas" && "$W/outil/scan-outil" fusion S1.json vide.json essai vide "$IMAGE_ESSAI" > S1-fusion.json)
+  r1=$(juge "$W/cas/S1.json"); cp "$W/derniere.json" "$W/cas/S1-grype.json"
+  r2=$(juge "$W/cas/S1-fusion.json"); cp "$W/derniere.json" "$W/cas/S1-fusion-grype.json"
+  attendu "S1 : identifiants tel quel, par la fusion" "$(wc -w <<< "$r1") $(wc -w <<< "$r2")" "145 62"
+  echo "     gardés par la fusion : $r2"
+  ids_et_alias "$W/cas/S1-fusion-grype.json" > "$W/cas/gardes-et-alias"
+  comm -23 <(tr ' ' '\n' <<< "$r1" | sort) <(tr ' ' '\n' <<< "$r2" | sort) > "$W/cas/perdus"
+  comm -23 "$W/cas/perdus" "$W/cas/gardes-et-alias" > "$W/cas/perdus-reels"
+  echo "     identifiants perdus : $(grep -c . "$W/cas/perdus") ; dont alias d'une correspondance gardée : $(comm -12 "$W/cas/perdus" "$W/cas/gardes-et-alias" | grep -c .) ; perdus sans alias gardé : $(grep -c . "$W/cas/perdus-reels")"
+  echo "     perdus sans alias gardé : $(paste -sd' ' "$W/cas/perdus-reels" | cut -c1-900)"
+  attendu "S1 : perdus sans alias gardé, tous trouvés par CPE seulement (nvd:cpe)" "$(jq -r '[.matches[] | select(.matchDetails | map(.type) | index("cpe-match")) | .vulnerability.id] | unique | .[]' "$W/cas/S1-grype.json" | comm -13 - "$W/cas/perdus-reels" | grep -c .)" 0
+  echo "## S1a, T1a : --add-cpes-if-none après la fusion"
+  r3=$(juge "$W/cas/S1-fusion.json" --add-cpes-if-none); echo "     S1a : $(wc -w <<< "$r3") identifiants, $(espaces)"
+  attendu "S1a : fusion + --add-cpes-if-none = tel quel" "$([ "$r3" = "$r1" ] && echo égal || echo "différent : $(wc -w <<< "$r3")")" égal
+  gabarit "$chi" > "$W/cas/T1.json"
+  (cd "$W/cas" && "$W/outil/scan-outil" fusion T1.json vide.json essai vide "$IMAGE_ESSAI" > T1-fusion.json)
+  r1=$(juge "$W/cas/T1.json"); r3=$(juge "$W/cas/T1-fusion.json" --add-cpes-if-none)
+  attendu "T1a : fusion + --add-cpes-if-none = tel quel (les 5)" "$r3" "$r1"
+  echo "## D4, D5 : libcurl4 (paquet source curl), distro=debian-12, sans puis avec upstream=curl ; référence D2 (curl)"
+  d2='{"type": "library", "name": "curl", "version": "7.88.1-10", "purl": "pkg:deb/debian/curl@7.88.1-10?arch=amd64&distro=debian-12"}'
+  lc='{"type": "library", "name": "libcurl4", "version": "7.88.1-10", "purl": "pkg:deb/debian/libcurl4@7.88.1-10?arch=amd64&distro=debian-12"}'
+  lu='{"type": "library", "name": "libcurl4", "version": "7.88.1-10", "purl": "pkg:deb/debian/libcurl4@7.88.1-10?arch=amd64&distro=debian-12&upstream=curl"}'
+  for x in D2:"$d2" D4:"$lc" D5:"$lu"; do
+    k=${x%%:*}; gabarit "${x#*:}" > "$W/cas/$k.json"
+    (cd "$W/cas" && "$W/outil/scan-outil" fusion "$k.json" vide.json essai vide "$IMAGE_ESSAI" > "$k-fusion.json")
+    echo "     $k ingéré : $(ingere "$W/cas/$k.json") ; après fusion : $(ingere "$W/cas/$k-fusion.json")"
+  done
+  r1=$(juge "$W/cas/D2.json"); echo "     D2 : $(wc -w <<< "$r1") identifiants, $(espaces)"
+  r2=$(juge "$W/cas/D4.json"); p=$(juge "$W/cas/D4-fusion.json")
+  attendu "D4 libcurl4 sans upstream : tel quel, par la fusion" "${r2:-aucun} | ${p:-aucun}" "aucun | aucun"
+  r3=$(juge "$W/cas/D5.json"); k=$(espaces); p=$(juge "$W/cas/D5-fusion.json")
+  attendu "D5 libcurl4 avec upstream=curl : = D2 (57), correspondance indirecte, par la fusion aussi" "$([ "$r3" = "$r1" ] && echo égal) $k $([ "$p" = "$r1" ] && echo égal)" "égal debian:distro:debian:12/exact-indirect-match égal"
+}
+
 case "${1:-}" in
   preparer) preparer ;;
+  passage3) passage3 ;;
   choisir) choisir ;;
   plages) plages ;;
   passage) passage ;;

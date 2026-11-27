@@ -2587,3 +2587,24 @@ Le passage 2 compte 16 cas. Le passage 1 n'est pas rejoué : ses cas tenus reste
 - **Aucun changement du service.** Ni `scanner.sh` ni la fusion ne sont touchés : ce sont des constats, pas des correctifs.
 
 **Ce que cela ne décide pas.** Aucun candidat n'est choisi. La suite proposée est un tableau sur papier, que tranche le propriétaire. Il croiserait les candidats (Hermeto + contrôles, outils natifs, Nix, autres générateurs) avec les 11 types de Hermeto plus le deb, la licence, l'entretien, et le critère mesuré ici : type `library`, version, PURL typé ou CPE juste, distribution pour le deb. Il pourrait aussi décider de corriger la fusion de la 07a, à part.
+
+## Ce dont le scanner a besoin : erratum et prédictions du passage 3 (13:01:53)
+
+**Erratum, sur relecture du conseiller.** Trois phrases de la section précédente vont au-delà de ce qui est mesuré.
+- **« 83 correspondances sur 145 perdues ».** Ce sont des identifiants, non dédoublonnés. Le tel quel mêle les `GO-…` de `govulndb` et les `CVE-…` de NVD, souvent pour la même faille. Le vrai coût reste à mesurer, en retirant les alias des correspondances gardées. « Cela explique 145 contre 62 » devient « mêmes comptes, compatibles avec ». La comparaison de la 07d portait sur d'autres jours de base.
+- **« Pour le deb, il faut la distribution ».** Ce n'est mesuré que pour un paquet dont le nom binaire égale le nom source (`curl`). Pour un paquet de bibliothèque comme `libcurl4`, issu de `curl`, `upstream=` n'est pas mesuré.
+- **`--add-cpes-if-none` « rattrape ».** Ce n'est mesuré que sur des génériques. Son effet après la fusion, sur ce que le service scanne, n'est pas mesuré.
+
+Deux précisions de forme s'y ajoutent :
+- les dépendances de la fermeture atteignent tout de même Grype par Syft sur l'image et les sources (chi est trouvé en service) : ce qui échappe au scan, c'est ce que Syft ne voit pas ;
+- le constat sur le type `file` porte sur la sortie CycloneDX de Hermeto.
+
+**Prédictions du passage 3** (`scanner-cve.sh passage3`, journal `scanner-cve-passage-3`). La base est la même (manifeste `9026f342…`), tirée une seconde fois par `preparer`, puis effacée. Le cadre est celui de l'accord « Oui, lance la mesure ».
+
+| Cas | Prédiction |
+|---|---|
+| **S1** | Mêmes comptes qu'au passage 1 : 145 tel quel, 62 par la fusion. Les 62 gardés sont journalisés. Une partie des 83 perdus sont des alias des gardés (`relatedVulnerabilities`) ; il en reste au moins un sans alias gardé, donc une vraie perte. Tous les perdus sans alias gardé ont été trouvés par CPE |
+| **S1a** | La fusion, plus `--add-cpes-if-none`, redonne les 145 du tel quel |
+| **T1a** | La fusion, plus `--add-cpes-if-none`, redonne les 5 du témoin |
+| **D4** | `libcurl4@7.88.1-10` avec `distro=debian-12`, sans `upstream=` : aucun, tel quel comme par la fusion |
+| **D5** | Le même, avec `upstream=curl` : les 57 de D2 (`curl`), en correspondance indirecte (`exact-indirect-match`), tel quel comme par la fusion |
