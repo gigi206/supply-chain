@@ -1,0 +1,65 @@
+2026-11-27T09:22:17Z
+## ImageValidatingPolicies : ressources, espaces, actions, images visées
+     horodatage-livraison : pods ; espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"In","values":["livraison"]}]} ; actions Deny ; images *
+## rôles qui donnent create sur jobs (batch), avec leurs liaisons hors système
+     ClusterRoleBinding/-/cluster-admin -> ClusterRole/cluster-admin : Group:-/system:masters
+## Jobs de l'espace porte (derniers)
+## puits des événements de Tekton (config-events)
+## minuteries systemd de l'hôte (système et utilisateur), toutes
+     système sysstat-collect.timer sysstat-collect.service
+     système anacron.timer anacron.service
+     système apport-autoreport.timer apport-autoreport.service
+     système fwupd-refresh.timer fwupd-refresh.service
+     système motd-news.timer motd-news.service
+     système update-notifier-download.timer update-notifier-download.service
+     système systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+     système dpkg-db-backup.timer dpkg-db-backup.service
+     système locate.timer locate.service
+     système sysstat-rotate.timer sysstat-rotate.service
+     système podman-auto-update.timer podman-auto-update.service
+     système sysstat-summary.timer sysstat-summary.service
+     système logrotate.timer logrotate.service
+     système apt-daily.timer apt-daily.service
+     système apt-daily-upgrade.timer apt-daily-upgrade.service
+     système man-db.timer man-db.service
+     système e2scrub_all.timer e2scrub_all.service
+     système fstrim.timer fstrim.service
+     système update-notifier-motd.timer update-notifier-motd.service
+     système plocate-updatedb.timer -
+     système snapd.snap-repair.timer snapd.snap-repair.service
+     système ua-timer.timer ua-timer.service
+     utilisateur snap.firmware-updater.firmware-notifier.timer snap.firmware-updater.firmware-notifier.service
+     utilisateur launchpadlib-cache-clean.timer launchpadlib-cache-clean.service
+     utilisateur podman-auto-update.timer podman-auto-update.service
+     utilisateur ubuntu-insights-upload.timer ubuntu-insights-upload.service
+     utilisateur ubuntu-insights-collect.timer ubuntu-insights-collect.service
+## crontab de l'utilisateur
+## Zot (lecture anonyme) : builds/fermetures/essai
+     tags : chains
+     manifeste sha256:51a822e62ef19c9ab476f3de6ce50651c8837afe004e7537fc1f286151491235 : 51a822e62ef19c9a (empreinte des octets relus)
+     referrers de 51a822e62ef1 : []
+     tags sha256-51a822e62ef1… : 0
+     tag chains -> sha256:8dc5282d1b517245ef59cb08b03d9f93943aed8199aeaccfc4fdeaaf444cc432
+## Zot : horodatage/bundles, étiquettes de 51a822e62ef1
+     étiquettes en tout : 102 ; de la fermeture : 0 ; erreur : 
+## Zot : dépôts du catalogue sous builds/ (nombre) et sous builds/fermetures/
+     builds/ : 31 ; builds/fermetures/ : builds/fermetures/essai builds/fermetures/sample-app builds/fermetures/sample-app-deb builds/fermetures/sample-app-rpm builds/fermetures/sample-app-sources
+## horodatage : derniers Jobs et ligne FIN du dernier réussi
+     2026-11-27T09:20:00Z horodatage-29929520 : réussis 1, échoués 0
+     2026-11-27T09:21:00Z horodatage-29929521 : réussis 1, échoués 0
+     2026-11-27T09:22:00Z horodatage-29929522 : réussis 0, échoués 0
+     JOINT|Zot et TSA, essai 1
+     ATTESTATIONS_ILLISIBLES|builds/essai-j6-att-illisible|unmarshaling payload: invalid character 'p' looking for beginning of value
+     REFUSEE|builds/essai-j6-autre-cle|1|signature 37828634a3552e41|failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+     REFUSEE|builds/essai-j6-autre-sujet|1|signature 104af9f96ae35de1|failed to verify signature: provided artifact digest does not match any digest in statement
+     FIN|24 image(s), 104 enveloppe(s) : 0 horodatée(s), 102 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## gabarit sample-app des déclencheurs (forme du PipelineRun, sans valeurs de paramètres)
+     {"apiVersion":"tekton.dev/v1","kind":"PipelineRun","metadata":{"name":"sample-app-$(tt.params.commit)","generateName":null,"labels":null,"annotations":null},"pipelineRef":{"resolver":"bundles","params":[{"name":"bundle","value":"sc-stockage.poc.test:5000/tekton/pipelines/sample-app@da76d95be5af"},{"name":"name","value":"sample-app"},{"name":"kind","value":"pipeline"}]},"params":["commit","depot"],"taskRunTemplate":{"podTemplate":{"nodeSelector":{"zone":"build"},"securityContext":{"runAsNonRoot":true,"runAsUser":65532,"seccompProfile":{"type":"RuntimeDefault"}},"tolerations":[{"effect":"NoSchedule","key":"zone","operator":"Equal","value":"build"}]},"serviceAccountName":"build"},"taskRunSpecs":1,"timeouts":null,"workspaces":[{"name":"sortie","volumeClaimTemplate":{"spec":{"accessModes":["ReadWriteOnce"],"resources":{"requests":{"storage":"1Gi"}}}}}]}
+## dernier PipelineRun de builds : signature par Chains
+     sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : chains.tekton.dev/signed=true, retries -
+## classe de stockage par défaut, et classes
+     local-path : défaut true, provisionneur rancher.io/local-path, récupération Delete
+## OpenBao : scellé ?
+     openbao-0 : prêt true, labels openbao-sealed=-
+CODE DE SORTIE 0
+2026-11-27T09:22:20Z

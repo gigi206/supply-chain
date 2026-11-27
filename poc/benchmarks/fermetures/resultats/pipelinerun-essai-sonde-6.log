@@ -1,0 +1,43 @@
+2026-11-27T09:38:26Z
+## motif 74c265e703fb, 23/11 21:30-22:00 UTC : 0 écriture(s) ; sujets 
+     
+## motif poc-build, 23/11 21:30-22:00 UTC : 0 écriture(s) ; sujets 
+     
+## motif /v2/builds/fermetures/, 23/11 21:30-22:00 UTC : 0 écriture(s) ; sujets 
+     
+## poc-build, 7 derniers jours : 899 écriture(s) ; par dépôt :
+          35 /v2/builds/builders/mock-rocky9
+          35 /v2/builds/builders/rocky9-bootstrap
+          56 /v2/builds/builders/sbuild-debian13
+           5 /v2/builds/essai-compte
+          46 /v2/builds/essai-decision3
+          21 /v2/builds/essai-enveloppes
+          63 /v2/builds/essai-porte
+          14 /v2/builds/essai-signature
+         217 /v2/builds/essai-webhook
+           1 /v2/builds/fermetures/essai
+          35 /v2/builds/fermetures/sample-app
+          70 /v2/builds/fermetures/sample-app-deb
+          21 /v2/builds/fermetures/sample-app-rpm
+          35 /v2/builds/fermetures/sample-app-sources
+         112 /v2/builds/sample-app
+         112 /v2/builds/sample-app-deb
+          21 /v2/builds/sample-app-rpm
+     première : 2026-11-23T20:40:51.784715678Z poc-build POST /v2/builds/essai-compte/blobs/uploads/… 202
+     dernière : 2026-11-27T08:57:38.525209057Z poc-build PUT /v2/builds/sample-app-deb/manifests/sha256-734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97.att 201
+## sujets de toutes les écritures, 7 derniers jours (nombre)
+         899 poc-build
+        2091 poc-ecriture
+         852 poc-fermetures
+         395 poc-horodatage
+          74 poc-images
+          24 poc-lien
+          13 poc-replay
+         101 poc-scan
+          16 poc-vex
+          32 poc-vulndb
+     lignes lues : 4497 (limite de la requête : 5000)
+## flux Loki de la source audit-zot (étiquettes)
+{"noeud":"sc-stockage","service_name":"unknown_service","source":"audit-zot","filename":"/var/log/zot/audit.log"}
+CODE DE SORTIE 0
+2026-11-27T09:38:28Z

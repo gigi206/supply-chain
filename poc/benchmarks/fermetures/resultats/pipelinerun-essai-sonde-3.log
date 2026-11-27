@@ -1,0 +1,185 @@
+2026-11-27T09:23:24Z
+## version épinglée dans les scripts de la 08
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:53:#   porte      porte de release : Conforma (ec v0.10.42, empreinte du verrou mise) et la bibliothèque conforma/policy
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:54:#              v1.0.28 (commit signé, arbre vérifié) dans une image d'une couche sur base vide (même digest) ; Job de
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:98:# Porte de release : ec v0.10.42 (mise.toml) et bibliothèque conforma/policy v1.0.28 dans une image d'une couche
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:100:CPOL_DEPOT=conforma/policy
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:101:CPOL_TAG=6b5d1d2c94fa81bd1a00ce5f5a5f3b41e0e6976a      # tag annoté v1.0.28, non signé (GitHub Action, 26/08/2026)
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:102:CPOL_COMMIT=ebd3fbd270297c15f590f4023360465ffb41d4fe   # commit du tag, signé par GitHub (fusion de la PR #1817)
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:1397:  echo "## bibliothèque $CPOL_DEPOT v1.0.28 (Apache-2.0)"
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:1398:  [ "$(gh api "repos/$CPOL_DEPOT/git/ref/tags/v1.0.28" --jq '.object.type + " " + .object.sha')" = "tag $CPOL_TAG" 
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:1401:    && echo "OK   tag v1.0.28 (annoté, non signé) → commit $CPOL_COMMIT, signé (vérifié par GitHub), arbre $CPOL_AR
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/politique.sh:1402:    || { echo "KO   tag v1.0.28 de $CPOL_DEPOT" >&2; exit 1; }
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/preuves.sh:7:# nombre d'enveloppes de Chains et provenance de PipelineRun la plus récente, seule jugée par les règles de tâches de la
+/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/bricks/08-trust-plane/preuves.sh:57:#   reserve_c  réserve de la décision C (ADR 0000) : règles de fond de conforma/policy v1.0.28 (slsa3, trusted_task) ré
+## copies locales de trusted.rego
+     /home/gigi/.cache/supply-chain-poc/chains-v0300/porte/biblio : trusted.rego 36deb804f0bf3ac3 ; contenu policy
+     /home/gigi/.cache/supply-chain-poc/03/f3/reel : trusted.rego 36deb804f0bf3ac3 ; contenu autre.json autre.pub chains.json chains.pub donnees-autre.json donnees-chains.json entree-j7.json hote.json policy porte.rego taches.yml
+     /home/gigi/.cache/supply-chain-poc/chains-v0300/regles : trusted.rego 36deb804f0bf3ac3 ; contenu donnees.json entree-sonde.json entree.json policy porte.rego porte_test.rego reel.rego t t5-ancien t5-neuf taches.yml verifs.json
+     36deb804f0bf3ac3 /home/gigi/.cache/supply-chain-poc/chains-v0300/regles/policy/lib/tekton/trusted.rego
+     36deb804f0bf3ac3 /home/gigi/.cache/supply-chain-poc/chains-v0300/porte/biblio/policy/lib/tekton/trusted.rego
+     36deb804f0bf3ac3 /home/gigi/.cache/supply-chain-poc/03/f3/reel/policy/lib/tekton/trusted.rego
+     36deb804f0bf3ac3 /home/gigi/.cache/supply-chain-poc/03/f3/regle/policy/lib/tekton/trusted.rego
+## /home/gigi/.cache/supply-chain-poc/chains-v0300/porte/biblio/policy/lib/tekton/trusted.rego, l. 85-140
+# ROUTING LAYER
+# These functions route to the appropriate system based on data presence.
+# Priority: trusted_task_rules > trusted_tasks
+# =============================================================================
+
+# Returns true if the task uses a trusted Task reference.
+# Routes to the appropriate system based on data presence.
+# bundle_manifests is a map of bundle_ref -> manifest from ec.oci.image_manifests
+is_trusted_task(task, bundle_manifests) if {
+	not missing_trusted_task_rules_data
+	is_trusted_task_rules(task, bundle_manifests)
+}
+
+is_trusted_task(task, _) if {
+	missing_trusted_task_rules_data
+	not missing_trusted_tasks_data
+	is_trusted_task_legacy(task)
+}
+
+# Returns a subset of tasks that do not use a trusted Task reference.
+# Routes to the appropriate system based on data presence.
+# bundle_manifests is a map of bundle_ref -> manifest from ec.oci.image_manifests
+untrusted_task_refs(tasks, bundle_manifests) := result if {
+	not missing_trusted_task_rules_data
+	result := untrusted_task_refs_rules(tasks, bundle_manifests)
+} else := result if {
+	result := untrusted_task_refs_legacy(tasks)
+}
+
+# =============================================================================
+# RULES SYSTEM (trusted_task_rules)
+# Pattern-based allow/deny rules for task trust.
+# This is the preferred system going forward.
+# =============================================================================
+
+# Returns a subset of tasks that are untrusted according to trusted_task_rules.
+# bundle_manifests is a map of bundle_ref -> manifest from ec.oci.image_manifests
+untrusted_task_refs_rules(tasks, bundle_manifests) := {task |
+	some task in tasks
+	not is_trusted_task_rules(task, bundle_manifests)
+}
+
+# Returns true if the task uses a trusted Task reference according to trusted_task_rules.
+# 1. If task matches a deny rule, it's not trusted
+# 2. If task matches an allow rule, it's trusted
+# 3. Otherwise, it's not trusted
+# bundle_manifests is a map of bundle_ref -> manifest from ec.oci.image_manifests
+is_trusted_task_rules(task, bundle_manifests) if {
+	ref := task_ref(task)
+	not _task_matches_deny_rule(ref, bundle_manifests)
+	_task_matches_allow_rule(ref, bundle_manifests)
+}
+
+_trusted_task_rules_data := {
+	"allow": _rule_data_allow_array,
+	"deny": _rule_data_deny_array,
+## l. 615-720
+# BEGIN LEGACY SYSTEM (trusted_tasks)
+# Explicit allow list with expiry dates.
+# DELETE THIS ENTIRE SECTION when removing legacy support.
+# =============================================================================
+
+# Returns a subset of tasks that are untrusted according to the legacy trusted_tasks data.
+untrusted_task_refs_legacy(tasks) := {task |
+	some task in tasks
+	not is_trusted_task_legacy(task)
+}
+
+# Returns true if the task uses a trusted Task reference from trusted_tasks data.
+is_trusted_task_legacy(task) if {
+	ref := task_ref(task)
+	some record in trusted_task_records(ref.key)
+	record.ref == ref.pinned_ref
+}
+
+# Returns records from trusted_tasks that match the given reference key
+trusted_task_records(ref_key) := records if {
+	records := _trusted_tasks[ref_key]
+	count(records) > 0
+} else := records if {
+	startswith(ref_key, "oci://")
+	records := [match |
+		some key, matches in _trusted_tasks
+		short_key := regex.replace(key, `:[0-9.]+$`, "")
+		ref_key == short_key
+		some match in matches
+	]
+} else := records if {
+	records := []
+}
+
+# Returns the latest trusted reference for a task (for upgrade suggestions)
+latest_trusted_ref(task) := trusted_task_ref if {
+	ref := task_ref(task)
+	records := trusted_task_records(ref.key)
+	count(records) > 0
+	trusted_task_ref = records[0].ref
+}
+
+default task_expiry_warnings_after := 0
+
+# Returns the grace period threshold for expiry warnings
+task_expiry_warnings_after := grace if {
+	grace_period_days := lib_rule_data("task_expiry_warning_days")
+	grace_period_days > 0
+	grace := time.add_date(
+		time_lib.effective_current_time_ns, 0, 0,
+		grace_period_days,
+	)
+}
+
+# Returns the expiry time if task is expiring within the warning period
+expiry_of(task) := expires if {
+	expires := _task_expires_on(task)
+	expires > task_expiry_warnings_after
+}
+
+# Returns the expiry timestamp for a task from trusted_tasks data
+_task_expires_on(task) := expires if {
+	ref := task_ref(task)
+	records := _trusted_tasks[ref.key]
+
+	matching_records := [r |
+		some r in records
+		r.ref == ref.pinned_ref
+	]
+
+	record := matching_records[0]
+	expires = time.parse_rfc3339_ns(record.expires_on)
+}
+
+# Filters out expired records from trusted_tasks
+_unexpired_records(records) := all_unexpired if {
+	never_expires := [record |
+		some record in records
+		not "expires_on" in object.keys(record)
+	]
+
+	future_expires := [record |
+		some record in records
+		expires := time.parse_rfc3339_ns(record.expires_on)
+		expires > time_lib.effective_current_time_ns
+	]
+	future_expires_sorted := array.reverse(arrays.sort_by("expires_on", future_expires))
+
+	all_unexpired := array.concat(never_expires, future_expires_sorted)
+}
+
+# Provides access to trusted_tasks data with expired records filtered out
+_trusted_tasks[key] := pruned_records if {
+	some key, records in _trusted_tasks_data
+	pruned_records := _unexpired_records(records)
+}
+
+# Merges trusted_tasks from data and rule_data sources
+_trusted_tasks_data := object.union(data.trusted_tasks, lib_rule_data("trusted_tasks"))
+
+# =============================================================================
+# END LEGACY SYSTEM
+# =============================================================================
+CODE DE SORTIE 0
+2026-11-27T09:23:29Z

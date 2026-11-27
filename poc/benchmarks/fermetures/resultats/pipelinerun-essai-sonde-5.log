@@ -1,0 +1,227 @@
+2026-11-27T09:30:03Z
+## /usr/local/lib/kpi/metrics_exporter.py : empreinte, taille, date
+fc0b8e0dc63bdb4f
+385
+2026-11-26 10:54:12.522176323 +0000
+## kpi.timer : cadence
+OnBootSec=5min
+OnUnitActiveSec=15min
+## lignes qui choisissent les dépôts lus (PRODUITS, DEPOTS, builds/, _catalog, depot =)
+15:  - sujets : PRODUITS, tous les digests vus par un tag ;
+29:Variables : REG, CA, PRODUITS (noms séparés par des espaces), SORTIE (fichier .prom, existant), SIGNATURES, CLES (dossier, si
+72:def ouvrir(chemin, methode="GET"):
+77:def lire(chemin):
+82:def blob(depot, digest):
+90:def openssl(args, entree=b"", fds=()):
+97:def controler_cles():
+103:        for nom in sorted(set(CLE_DE.values())):
+117:def signature_bonne(cle, message, sig):
+135:def enonce(octets, famille, typ, digest, comptes):
+156:               and any(s["digest"].get("sha256") == digest[7:] for s in e["subject"]))
+166:def epoque(date):
+170:def digests(depot, tags):
+172:    for t in tags:
+182:def provenances(depot, digest, tags, comptes):
+186:        for c in lire(f"{depot}/manifests/sha256-{h}.att")["layers"]:
+190:        for c in lire(f"{depot}/manifests/sha256-{h}.sig")["layers"]:
+206:def referents(famille, nom, digest, catalogue, comptes):
+207:    depot, bons = f"builds/{famille}/{nom}", []
+210:    for m in lire(f"{depot}/referrers/{digest}").get("manifests") or []:
+217:def de_chains(e):
+226:def releve():
+232:        for ligne in f:
+245:def dates_cles(cles):
+247:    for fichier in sorted({f for f, _ in cles.values()} | {f"{c}.pub" for c in CLE_DE.values()}):
+260:def genre(d):
+272:def dates_pins(prov, pins, etiquettes, comptes):
+275:        p = max((e["predicate"] for e in prov if de_chains(e)),
+277:        vus = {(genre(d), d["uri"].rsplit("/", 1)[-1], str(next(iter(d["digest"].values())))) for d in p["buildDefinition"]["resolvedDependencies"]}
+282:    for g, nom, digest in sorted(vus):
+292:def sujet(nom, digest, tags, catalogue, verifier, pins):
+293:    depot = f"builds/{nom}"
+296:    trouve = {f: referents(f, nom, digest, catalogue, comptes) for f in FAMILLES}
+297:    pr = sum(1 for e in prov if de_chains(e))
+298:    niveaux = [v["predicate"].get("verifiedLevels") or [] for v in trouve["vsa"]
+300:    etiquettes = f'depot="{depot}",digest="{digest[7:19]}"'
+303:               "kpi_replay_identique": int(any("POC_REPLAY_BIT_IDENTIQUE" in n for n in niveaux)),
+304:               "kpi_l3_verifie": int(any("SLSA_BUILD_LEVEL_3" in n for n in niveaux)),
+307:        p = max((e["predicate"] for e in trouve["scan"]), key=lambda p: p["scannedAt"])
+309:        valeurs.update({"kpi_scan_entrees": len(v), "kpi_scan_ecartees": len([1 for x in v if x.get("vex")]),
+310:                        "kpi_scan_kev": len([1 for x in v if x.get("kev")]),
+311:                        "kpi_scan_kev_ecartees": len([1 for x in v if x.get("kev") and x.get("vex")]),
+313:    texte = dates + "".join(f"{k}{{{etiquettes}}} {v}\n" for k, v in sorted(valeurs.items()))
+314:    for quoi in ("verifiees", "refusees") if verifier else ():
+315:        texte += "".join(f'kpi_signatures_{quoi}{{{etiquettes},famille="{f}"}} {n}\n' for f, n in sorted(comptes[quoi].items()))
+319:def kev(fichier):
+324:        for ligne in f:
+325:            for depot, date in re.findall(r"(builds/scan/[a-z0-9._-]+)=\d+@(\S+) \(liste émise\)", ligne):
+331:                        c if NOM.fullmatch(c) else "illisible" for c in e.get("kevCves") or [e["id"]])
+333:    for depot in sorted(scans):
+335:        for date in sorted(scans[depot], key=epoque):
+337:            for cve in sorted(reelles | set(ouverte)):
+343:    return "".join(f'kpi_kev_{quoi}_timestamp_seconds{{depot="{depot.replace("builds/scan/", "builds/", 1)}",kev="{cve}",ouverture="{debut}"}} '
+344:                   f"{valeur}\n" for quoi, depot, cve, debut, valeur in sorted(sortie))
+347:def main():
+352:        catalogue = set(lire("_catalog")["repositories"])
+354:        for nom in os.environ["PRODUITS"].split():
+355:            if f"builds/{nom}" not in catalogue:
+356:                raise Refus(f"builds/{nom} absent du catalogue")
+357:            tags = lire(f"builds/{nom}/tags/list").get("tags") or []
+358:            texte += "".join(sujet(nom, d, tags, catalogue, verifier, dates and dates[1]) for d in digests(f"builds/{nom}", tags))
+## l. 160-235 (provenance, .att, .sig, referrers)
+        comptes["forme"] += 1
+        return None
+    comptes["verifiees"][famille] += 1
+    return e
+
+
+def epoque(date):
+    return int(datetime.datetime.fromisoformat(re.sub(r"(\.[0-9]{6})[0-9]+", r"\1", date).replace("Z", "+00:00")).timestamp())
+
+
+def digests(depot, tags):
+    vus = set()
+    for t in tags:
+        m = TAG.fullmatch(t)
+        if m:
+            vus.add("sha256:" + m.group(1))
+        else:
+            with ouvrir(f"{depot}/manifests/{t}", "HEAD") as r:
+                vus.add(r.headers["Docker-Content-Digest"])
+    return sorted(vus)
+
+
+def provenances(depot, digest, tags, comptes):
+    """(énoncés de provenance, signature d'image présente)."""
+    h, bons, signee = digest[7:], [], False
+    if f"sha256-{h}.att" in tags:
+        for c in lire(f"{depot}/manifests/sha256-{h}.att")["layers"]:
+            e = enonce(blob(depot, c["digest"]), "prov", PROVENANCE, digest, comptes)
+            bons += [e] if e else []
+    if f"sha256-{h}.sig" in tags:
+        for c in lire(f"{depot}/manifests/sha256-{h}.sig")["layers"]:
+            octets = blob(depot, c["digest"])
+            if comptes["verifier"] and not signature_bonne(CLE_DE["sig"], octets, (c.get("annotations") or {}).get(ANNOTATION)):
+                comptes["refusees"]["sig"] += 1
+                continue
+            try:
+                critique = json.loads(octets)["critical"]
+                bonne = (critique["type"] == "cosign container image signature" and critique["image"]["docker-manifest-digest"] == digest)
+            except (ValueError, KeyError, TypeError):
+                comptes["forme"] += 1
+                continue
+            comptes["verifiees"]["sig"] += bonne
+            signee = signee or bonne
+    return bons, signee
+
+
+def referents(famille, nom, digest, catalogue, comptes):
+    depot, bons = f"builds/{famille}/{nom}", []
+    if depot not in catalogue:
+        return bons
+    for m in lire(f"{depot}/referrers/{digest}").get("manifests") or []:
+        couches = lire(f"{depot}/manifests/{m['digest']}").get("layers") or []
+        e = enonce(blob(depot, couches[0]["digest"]) if couches else b"", famille, FAMILLES[famille], digest, comptes)
+        bons += [e] if e else []
+    return bons
+
+
+def de_chains(e):
+    try:
+        p = e["predicate"]
+        return (p["runDetails"]["builder"]["id"] == BUILDER and p["buildDefinition"]["buildType"] == BUILDTYPE
+                and "pipelineRef" in p["buildDefinition"]["externalParameters"].get("runSpec", {}))
+    except (KeyError, TypeError, AttributeError):
+        return False
+
+
+def releve():
+    """Relevé des dates de git : ({empreinte: (fichier, date)}, {digest d'une dépendance: (date ou "", encore présent)}), ou None."""
+    if not os.environ.get("RELEVE"):
+        return None
+    cles, pins = {}, {}
+    with open(os.environ["RELEVE"], encoding="utf-8") as f:
+        for ligne in f:
+            if ligne.startswith("#"):
+                continue
+            quoi, a, b, c = ligne.rstrip("\n").split("\t")
+## l. 255-275 et 340-375 (genre, catalogue)
+            continue
+        texte += f'kpi_cle_timestamp_seconds{{cle="{fichier.rsplit(".", 1)[0]}",empreinte="{empreinte[:12]}"}} {cles[empreinte][1]}\n'
+    return texte + f"kpi_cles_non_relevees {inconnues}\n"
+
+
+def genre(d):
+    nom, uri = d.get("name"), d["uri"]
+    if nom == "pipeline":
+        return "pipeline"
+    # Chains v0.29.x : pipelineTask ; v0.30.0 : pipelineTask/<tâche>, ou pipelineTask/<tâche>/<TaskRun> pour une matrice
+    if re.fullmatch("pipelineTask(/.+)?", str(nom), re.S):
+        return "tache"
+    if uri.startswith("git+"):
+        return "source"
+    return "fermeture" if "/builds/fermetures/" in uri else "entree" if "/entrees/" in uri else "image"
+
+
+def dates_pins(prov, pins, etiquettes, comptes):
+    """Dates d'épinglage des dépendances de la provenance de PipelineRun la plus récente (fin, puis identifiant)."""
+    try:
+        p = max((e["predicate"] for e in prov if de_chains(e)),
+...
+                    sortie.append(("ouverture", depot, cve, ouverte[cve], ouverte[cve]))
+                elif cve not in reelles:
+                    sortie.append(("fermeture", depot, cve, ouverte.pop(cve), epoque(date)))
+    return "".join(f'kpi_kev_{quoi}_timestamp_seconds{{depot="{depot.replace("builds/scan/", "builds/", 1)}",kev="{cve}",ouverture="{debut}"}} '
+                   f"{valeur}\n" for quoi, depot, cve, debut, valeur in sorted(sortie))
+
+
+def main():
+    try:
+        # Tout est lu et contrôlé avant d'écrire : un refus ou une lecture impossible laisse le fichier inchangé.
+        verifier = controler_cles()
+        dates = releve()
+        catalogue = set(lire("_catalog")["repositories"])
+        texte = ""
+        for nom in os.environ["PRODUITS"].split():
+            if f"builds/{nom}" not in catalogue:
+                raise Refus(f"builds/{nom} absent du catalogue")
+            tags = lire(f"builds/{nom}/tags/list").get("tags") or []
+            texte += "".join(sujet(nom, d, tags, catalogue, verifier, dates and dates[1]) for d in digests(f"builds/{nom}", tags))
+        if os.environ.get("JOURNAL"):
+            # le journal n'est pas signé : une ligne malformée ne doit pas figer les séries vérifiées
+            try:
+                delais, illisible = kev(os.environ["JOURNAL"]), 0
+            except (ValueError, KeyError, TypeError, AttributeError):
+                delais, illisible = "", 1
+            texte += delais + f"kpi_exportateur_journal_illisible {illisible}\n"
+            texte += f"kpi_exportateur_journal_timestamp_seconds {int(os.stat(os.environ['JOURNAL']).st_mtime)}\n"
+        if dates and verifier:
+            texte += dates_cles(dates[0])
+        texte += f"kpi_exportateur_passage_timestamp_seconds {int(time.time())}\n"
+    except (Refus, urllib.error.URLError, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as e:
+        print(f"refus : {type(e).__name__} : {e}", file=sys.stderr)
+        return 2
+    donnees = texte.encode()
+    f = os.open(os.environ["SORTIE"], os.O_WRONLY)  # réécrit sur place, comme entrees-scan : écrire d'abord, couper ensuite
+    try:
+## /usr/local/lib/entrees-scan/entrees-scan.py : dépôts lus
+93:    lignes = [f'scan_entrees{{depot="{depot}",gravite="{k}"}} {n}\n' for k, n in g.items()]
+98:    lignes += [f'scan_entrees_vex{{depot="{depot}",gravite="{k}"}} {n}\n' for k, n in x.items()]
+99:    lignes.append(f'scan_entrees_kev{{depot="{depot}"}} {sum(1 for e in v if e.get("kev"))}\n')
+100:    lignes.append(f'scan_entrees_kev_vex{{depot="{depot}"}} {sum(1 for e in v if e.get("kev") and e.get("vex"))}\n')
+101:    lignes.append(f'scan_entrees_avec_correctif{{depot="{depot}"}} {sum(1 for e in v if e.get("fixedIn"))}\n')
+102:    lignes.append(f'scan_entrees_scanne_timestamp_seconds{{depot="{depot}"}} {epoque(predicat["scannedAt"])}\n')
+104:    lignes.append(f'scan_vex_documents{{depot="{depot}"}} {len(b.get("documents") or [])}\n')
+105:    lignes.append(f'scan_vex_rejetes{{depot="{depot}"}} {int(b.get("rejetes") or 0)}\n')
+106:    lignes.append(f'scan_vex_ecartees_sans_exemption{{depot="{depot}"}} {int(b.get("ecarteesSansExemption") or 0)}\n')
+107:    lignes.append(f'scan_vex_repli{{depot="{depot}"}} {int(b.get("repli") or 0)}\n')
+## /usr/local/lib/fraicheur-scan/fraicheur-scan.py : dépôts lus
+10:DEPOT_SCAN@DIGEST seul, comme avant, et la sortie reste « scan <date>, base <date> »."""
+19:SCANS = [s.split("@", 1) for s in (os.environ.get("SCANS") or f'{os.environ["DEPOT_SCAN"]}@{os.environ["DIGEST"]}').split()]
+20:DEPOT_BASE = os.environ["DEPOT_BASE"]
+48:    tags = lire(f"{DEPOT_BASE}/tags/list").get("tags") or []
+52:    return epoque(lire(f"{DEPOT_BASE}/manifests/{max(dates)}", MANIFESTE)["annotations"]["org.opencontainers.image.created"])
+57:    return "" if valeur is None else f'{nom}{{depot="{depot}"}} {valeur}\n'
+65:    corps += serie("base_grype_construite_timestamp_seconds", DEPOT_BASE, base)
+CODE DE SORTIE 0
+2026-11-27T09:30:05Z

@@ -1,0 +1,221 @@
+2026-11-27T09:28:56Z
+## minuteries des VM (poc@, lecture seule) ; hors minuteries du système : unité, ExecStart, lignes des scripts lus
+     192.168.161.11 : 8 minuteries, dont 1 hors système : battement-19b.timer
+          battement-19b.service : ExecStart=/usr/bin/logger -t battement-19b "battement %H"
+     192.168.161.12 : 8 minuteries, dont 1 hors système : battement-19b.timer
+          battement-19b.service : ExecStart=/usr/bin/logger -t battement-19b "battement %H"
+     192.168.161.13 : 15 minuteries, dont 8 hors système : base-grype.timer battement-19b.timer disque-metriques.timer entrees-scan.timer fraicheur-scan.timer kpi.timer synchro@sample-app-sync.timer synchro@traefik.timer
+          base-grype.service : User=base-grype
+          base-grype.service : ExecStart=/usr/local/lib/base-grype/base-grype.sh
+          battement-19b.service : ExecStart=/usr/bin/logger -t battement-19b "battement %H"
+          disque-metriques.service : ExecStart=/usr/local/lib/observabilite/disque-metriques.sh
+          entrees-scan.service : User=entrees-scan
+          entrees-scan.service : ExecStart=/usr/local/lib/entrees-scan/entrees-scan.py
+          fraicheur-scan.service : User=fraicheur-scan
+          fraicheur-scan.service : ExecStart=/usr/local/lib/fraicheur-scan/fraicheur-scan.py
+          kpi.service : User=kpi
+          kpi.service : ExecStart=/usr/local/lib/kpi/metrics_exporter.py
+          synchro@sample-app-sync.service : User=synchro
+          synchro@sample-app-sync.service : ExecStart=/usr/local/lib/synchro/synchro.sh %i
+          synchro@traefik.service : User=synchro
+          synchro@traefik.service : ExecStart=/usr/local/lib/synchro/synchro.sh %i
+## scripts des minuteries hors système : lignes qui lisent Zot (fermetures, .att, .sig, _catalog, tags/list, referrers) ou la liste
+     192.168.161.13 base-grype.service /usr/local/lib/base-grype/base-grype.sh :
+          (aucune ligne)
+     192.168.161.13 disque-metriques.service /usr/local/lib/observabilite/disque-metriques.sh :
+          (aucune ligne)
+     192.168.161.13 entrees-scan.service /usr/local/lib/entrees-scan/entrees-scan.py :
+          39:BUNDLE = "application/vnd.dev.sigstore.bundle.v0.3+json"
+          64:        m for m in json.loads(lire(f"{depot}/referrers/{digest}", INDEX)).get("manifests") or []
+          65:        if m.get("annotations", {}).get("dev.sigstore.bundle.predicateType") == PREDICAT
+     192.168.161.13 fraicheur-scan.service /usr/local/lib/fraicheur-scan/fraicheur-scan.py :
+          41:        for m in lire(f"{depot}/referrers/{digest}", INDEX).get("manifests") or []
+          42:        if m.get("annotations", {}).get("dev.sigstore.bundle.predicateType") == PREDICAT
+          48:    tags = lire(f"{DEPOT_BASE}/tags/list").get("tags") or []
+     192.168.161.13 kpi.service /usr/local/lib/kpi/metrics_exporter.py :
+          16:  - provenance : couches du .att (builder.id et buildType de Chains, pipelineRef), plus une signature d'image (.sig) qui nomme le digest ;
+          185:    if f"sha256-{h}.att" in tags:
+          186:        for c in lire(f"{depot}/manifests/sha256-{h}.att")["layers"]:
+          189:    if f"sha256-{h}.sig" in tags:
+          190:        for c in lire(f"{depot}/manifests/sha256-{h}.sig")["layers"]:
+          210:    for m in lire(f"{depot}/referrers/{digest}").get("manifests") or []:
+          269:    return "fermeture" if "/builds/fermetures/" in uri else "entree" if "/entrees/" in uri else "image"
+          302:    valeurs = {"kpi_provenance_chains_verifiee": int(pr > 0 and signee), "kpi_provenances_pipelinerun": pr,
+          320:    """Ouvertures et fermetures des KEV, par dépôt. Un scan sans entrée n'émet que son résumé (« liste émise ») : les scans viennent
+          352:        catalogue = set(lire("_catalog")["repositories"])
+          357:            tags = lire(f"builds/{nom}/tags/list").get("tags") or []
+     192.168.161.13 synchro@sample-app-sync.service /usr/local/lib/synchro/synchro.sh :
+          (aucune ligne)
+     192.168.161.13 synchro@traefik.service /usr/local/lib/synchro/synchro.sh :
+          (aucune ligne)
+## lecteurs de la liste par le contenu : digests de taches.yml (porte/porte) cherchés dans les objets du cluster
+     digests dans taches.yml : 23
+     configmaps : 76 objet(s) lus ; citant un digest de la liste : porte/porte
+     validatingpolicies.policies.kyverno.io : 9 objet(s) lus ; citant un digest de la liste : aucun
+     imagevalidatingpolicies.policies.kyverno.io : 1 objet(s) lus ; citant un digest de la liste : aucun
+     validatingadmissionpolicies : 3 objet(s) lus ; citant un digest de la liste : aucun
+     triggertemplates.triggers.tekton.dev : 2 objet(s) lus ; citant un digest de la liste : aucun
+     triggerbindings.triggers.tekton.dev : 0 objet(s) lus ; citant un digest de la liste : aucun
+     eventlisteners.triggers.tekton.dev : 1 objet(s) lus ; citant un digest de la liste : aucun
+     cronjobs : 5 objet(s) lus ; citant un digest de la liste : aucun
+     jobs : 22 objet(s) lus ; citant un digest de la liste : aucun
+     deployments : 19 objet(s) lus ; citant un digest de la liste : aucun
+     statefulsets : 1 objet(s) lus ; citant un digest de la liste : aucun
+     daemonsets : 1 objet(s) lus ; citant un digest de la liste : aucun
+     pipelines.tekton.dev : 0 objet(s) lus ; citant un digest de la liste : aucun
+     tasks.tekton.dev : 0 objet(s) lus ; citant un digest de la liste : aucun
+     verificationpolicies.tekton.dev : 1 objet(s) lus ; citant un digest de la liste : aucun
+     pipelineruns de builds citant un digest de la liste (des runs, pas des lecteurs) : 33
+     taskruns de builds citant un digest de la liste (des runs, pas des lecteurs) : 74
+     pods de builds citant un digest de la liste (des runs, pas des lecteurs) : 0
+## données de la porte déployées : ConfigMaps de porte, clés, et occurrences de trusted_task_rules / trusted_tasks
+     kube-root-ca.crt : clés ca.crt
+     porte : clés ca-poc.crt,chains.pub,horodatage.sh,policy-scan.yaml,policy-trusted-task.yaml,policy.yaml,porte.rego,scan-verifier.sh,scan.rego,scanner.pub,taches.yml,tsa-racine-confiance.json,vsa.pub,vsa.sh
+     kube-root-ca.crt : trusted_task_rules 0, trusted_tasks 0
+     porte : trusted_task_rules 0, trusted_tasks 2
+## pipelines de construction en service (gabarits des déclencheurs) : fermetures épinglées dans le bundle relu
+     sample-app -> sample-app@sha256:da76d95be5af930a5cc0dbf0513c8c77ec89fb8ae88a308c82638ecc2ac85f22 : fermetures citées builds/fermetures/sample-app@sha256:74c265e703fb ; essai cité 0
+     sample-app-deb -> sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b : fermetures citées builds/fermetures/sample-app-deb@sha256:e47f8719bf35 builds/fermetures/sample-app-sources@sha256:50dc73f72d04 ; essai cité 0
+## précédent f2 : runs, conditions, annotations de Chains
+     f2-prefetch-1 : conditions [{"type":"Succeeded","status":"True","reason":"Succeeded"},{"type":"TrustedResourcesVerified","status":"True","reason":null}] ; signé true ; IMAGE_DIGEST sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+          TaskRun f2-prefetch-1-prefetch : conditions [{"type":"Succeeded","status":"True","reason":"Succeeded"},{"type":"TrustedResourcesVerified","status":"True","reason":null}] ; signé true ; pod présent 1
+          TaskRun f2-prefetch-1-publier : conditions [{"type":"Succeeded","status":"True","reason":"Succeeded"},{"type":"TrustedResourcesVerified","status":"True","reason":null}] ; signé true ; pod présent 1
+     f2-prefetch-2 : conditions [{"type":"Succeeded","status":"True","reason":"Succeeded"},{"type":"TrustedResourcesVerified","status":"True","reason":null}] ; signé true ; IMAGE_DIGEST sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+          TaskRun f2-prefetch-2-prefetch : conditions [{"type":"Succeeded","status":"True","reason":"Succeeded"},{"type":"TrustedResourcesVerified","status":"True","reason":null}] ; signé true ; pod présent 1
+          TaskRun f2-prefetch-2-publier : conditions [{"type":"Succeeded","status":"True","reason":"Succeeded"},{"type":"TrustedResourcesVerified","status":"True","reason":null}] ; signé true ; pod présent 1
+     fermeture f2 : builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+     tags .sig/.att : 2
+     .sig : couches 1
+     .att : couches 4
+          énoncé : slsa-tekton ; invocation bf2cc137-accf-4a56-b601-99eecb516187
+          énoncé : slsa-tekton ; invocation db2f5258-0c56-4445-92e8-ab72dc89cf0a
+          énoncé : slsa-tekton ; invocation 3d4d243f-66f2-4007-9a92-82350b4e274d
+          énoncé : slsa-tekton ; invocation 24ae6250-93d6-41fe-891c-70037d2f58d4
+     horodatage/bundles : étiquettes de la fermeture f2 4
+     referrers de la fermeture f2 dans son dépôt : null
+     uid des runs f2 : db2f5258-0c56-4445-92e8-ab72dc89cf0a 24ae6250-93d6-41fe-891c-70037d2f58d4
+## VAP tekton-controleurs-builds (expressions entières) et sa liaison
+     match : {"matchPolicy":"Equivalent","namespaceSelector":{},"objectSelector":{},"resourceRules":[{"apiGroups":[""],"apiVersions":["v1"],"operations":["CREATE","UPDATE","DELETE"],"resources":["pods","pods/*","persistentvolumeclaims"],"scope":"*"},{"apiGroups":["apps"],"apiVersions":["v1"],"operations":["CREATE","UPDATE","DELETE"],"resources":["statefulsets","statefulsets/*"],"scope":"*"}]}
+     conditions : [{"expression":"request.userInfo.username in ['system:serviceaccount:tekton-pipelines:tekton-pipelines-controller', 'system:serviceaccount:tekton-chains:tekton-chains-controller']","name":"controleurs-tekton"}]
+     validation : request.namespace == 'builds'  =>  -
+     liaison tekton-controleurs-builds : actions Deny ; {}
+## ValidatingPolicies de Kyverno sur les pods : expressions qui citent volumes ou configMap
+     espace-default-interdit : actions Deny ; espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"In","values":["default"]}]}
+     images-zot-par-digest : actions Deny ; espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"NotIn","values":["kube-system","kube-public","kube-node-lease","kyverno","local-path-storage"]}]}
+     jeton-compte-default : actions Deny ; espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"NotIn","values":["kube-system","kube-public","kube-node-lease"]}]}
+     limites-obligatoires : actions Deny ; espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"NotIn","values":["kube-system","kube-public","kube-node-lease","kyverno","local-path-storage"]}]}
+     pods-isolation : actions Deny ; espaces {}
+          !has(object.spec.volumes) || object.spec.volumes.all(v, !has(v.hostPath))
+     zone-build : actions Deny ; espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"In","values":["builds"]}]}
+          !has(object.spec.volumes) || object.spec.volumes.all(v, !has(v.projected) || !has(v.projected.sources) || v.projected.sources.all(s, !has(s.serviceAccountToken)))
+     zone-confiance : actions Deny ; espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"In","values":["openbao","tekton-chains","tekton-pipelines","tekton-pipelines-resolvers","tsa","horodatage","declencheurs","porte","scan"]}]}
+/tmp/claude-1000/-home-gigi-Documents-git-github-gigi206-supply-chain/3776de81-f57a-4bf9-ac2a-9640164cba73/scratchpad/sonde_run_essai_4.sh: ligne 109: tt.params…: commande introuvable
+## gabarit sample-app des déclencheurs, entier (valeurs  seulement)
+     {
+       "apiVersion": "tekton.dev/v1",
+       "kind": "PipelineRun",
+       "metadata": {
+         "name": "sample-app-$(tt.params.commit)",
+         "namespace": "builds"
+       },
+       "spec": {
+         "params": [
+           {
+             "name": "commit",
+             "value": "$(tt.params.commit)"
+           },
+           {
+             "name": "depot",
+             "value": "$(tt.params.depot)"
+           }
+         ],
+         "pipelineRef": {
+           "params": [
+             {
+               "name": "bundle",
+               "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app@da76d95be5af"
+             },
+             {
+               "name": "name",
+               "value": "sample-app"
+             },
+             {
+               "name": "kind",
+               "value": "pipeline"
+             }
+           ],
+           "resolver": "bundles"
+         },
+         "taskRunSpecs": [
+           {
+             "pipelineTaskName": "construire",
+             "podTemplate": {
+               "nodeSelector": {
+                 "zone": "build"
+               },
+               "runtimeClassName": "kata",
+               "securityContext": {
+                 "runAsNonRoot": true,
+                 "runAsUser": 65532,
+                 "seccompProfile": {
+                   "type": "RuntimeDefault"
+                 }
+               },
+               "tolerations": [
+                 {
+                   "effect": "NoSchedule",
+                   "key": "zone",
+                   "operator": "Equal",
+                   "value": "build"
+                 }
+               ]
+             }
+           }
+         ],
+         "taskRunTemplate": {
+           "podTemplate": {
+             "nodeSelector": {
+               "zone": "build"
+             },
+             "securityContext": {
+               "runAsNonRoot": true,
+               "runAsUser": 65532,
+               "seccompProfile": {
+                 "type": "RuntimeDefault"
+               }
+             },
+             "tolerations": [
+               {
+                 "effect": "NoSchedule",
+                 "key": "zone",
+                 "operator": "Equal",
+                 "value": "build"
+               }
+             ]
+           },
+           "serviceAccountName": "build"
+         },
+         "workspaces": [
+           {
+             "name": "sortie",
+             "volumeClaimTemplate": {
+               "spec": {
+                 "accessModes": [
+                   "ReadWriteOnce"
+                 ],
+                 "resources": {
+                   "requests": {
+                     "storage": "1Gi"
+                   }
+                 }
+               }
+             }
+           }
+         ]
+       }
+     }
+## Forgejo : tête de main de workspace/sample-app (lecture anonyme)
+     6391fd437f26696847041be3226bbbf633f55a2f (2026-10-29T00:00:00Z)
+     par nom : 6391fd437f26696847041be3226bbbf633f55a2f
+CODE DE SORTIE 0
+2026-11-27T09:29:17Z

@@ -1,0 +1,14 @@
+2026-11-27T09:38:59Z
+## écritures sur /v2/builds/fermetures/sample-app/, 7 jours : 53 (colonnes : ingestion Loki, time de l'audit, sujet, action, objet, code)
+## PUT de manifeste
+     2026-11-23T22:20:37Z 2026-11-23T21:38:54.377576835Z poc-fermetures PUT /v2/builds/fermetures/sample-app/manifests/sha256:74c265e703fb… 201
+     2026-11-23T22:20:37Z 2026-11-23T21:38:58.442662856Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+     2026-11-23T22:20:37Z 2026-11-23T21:39:00.427128883Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….sig 201
+     2026-11-23T22:20:37Z 2026-11-23T21:39:02.84419549Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+     2026-11-23T22:20:37Z 2026-11-23T21:39:19.755624941Z poc-fermetures PUT /v2/builds/fermetures/sample-app/manifests/sha256:74c265e703fb… 201
+     2026-11-23T22:20:37Z 2026-11-23T21:39:22.884904868Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+     2026-11-23T22:20:37Z 2026-11-23T21:39:25.929134731Z poc-build PUT /v2/builds/fermetures/sample-app/manifests/sha256-74c265e703fb….att 201
+## écart ingestion - time (secondes), min et max
+     2472 2506
+CODE DE SORTIE 0
+2026-11-27T09:39:00Z

@@ -1,0 +1,126 @@
+2026-11-27T09:19:51Z
+## rôles qui donnent un droit sur pipelineruns ou taskruns (tekton.dev ou *), avec leurs verbes
+     ClusterRole/-/admin : tasks,taskruns,pipelines,pipelineruns,runs,customruns,stepactions [create,delete,deletecollection,get,list,patch,update,watch]
+     ClusterRole/-/admin : tasks,taskruns,pipelines,pipelineruns,runs,customruns,stepactions [get,list,watch]
+     ClusterRole/-/cluster-admin : * [*]
+     ClusterRole/-/edit : tasks,taskruns,pipelines,pipelineruns,runs,customruns,stepactions [create,delete,deletecollection,get,list,patch,update,watch]
+     ClusterRole/-/edit : tasks,taskruns,pipelines,pipelineruns,runs,customruns,stepactions [get,list,watch]
+     ClusterRole/-/system:controller:generic-garbage-collector : * [delete,get,list,patch,update,watch]
+     ClusterRole/-/system:controller:namespace-controller : * [delete,deletecollection,get,list,watch]
+     ClusterRole/-/system:controller:resourcequota-controller : * [list,watch]
+     ClusterRole/-/system:kube-controller-manager : * [list,watch]
+     ClusterRole/-/tekton-aggregate-edit : tasks,taskruns,pipelines,pipelineruns,runs,customruns,stepactions [create,delete,deletecollection,get,list,patch,update,watch]
+     ClusterRole/-/tekton-aggregate-view : tasks,taskruns,pipelines,pipelineruns,runs,customruns,stepactions [get,list,watch]
+     ClusterRole/-/tekton-chains-controller-cluster-access : tasks,clustertasks,taskruns,pipelines,pipelineruns,pipelineresources,conditions,runs [get,list,create,update,delete,patch,watch]
+     ClusterRole/-/tekton-events-controller-cluster-access : tasks,taskruns,pipelines,pipelineruns,customruns [get,list,watch]
+     ClusterRole/-/tekton-pipelines-controller-cluster-access : tasks,taskruns,pipelines,pipelineruns,customruns,stepactions [get,list,create,update,delete,patch,watch]
+     ClusterRole/-/tekton-triggers-eventlistener-roles : pipelineruns,pipelineresources,taskruns [create]
+     ClusterRole/-/view : tasks,taskruns,pipelines,pipelineruns,runs,customruns,stepactions [get,list,watch]
+     Role/builds/el-forgejo-pipelineruns : pipelineruns [create]
+     Role/builds/operateur-builds : pipelineruns,taskruns [get,list,watch]
+     Role/builds/rattrapage-deb-pipelineruns : pipelineruns [get,create]
+     Role/builds/rattrapage-pipelineruns : pipelineruns [get,create]
+## liaisons de ces rôles et leurs sujets
+     ClusterRoleBinding/-/cluster-admin -> ClusterRole/cluster-admin : Group:-/system:masters
+     ClusterRoleBinding/-/kyverno:admission-controller:view -> ClusterRole/view : ServiceAccount:kyverno/kyverno-admission-controller
+     ClusterRoleBinding/-/kyverno:background-controller:view -> ClusterRole/view : ServiceAccount:kyverno/kyverno-background-controller
+     ClusterRoleBinding/-/kyverno:reports-controller:view -> ClusterRole/view : ServiceAccount:kyverno/kyverno-reports-controller
+     ClusterRoleBinding/-/system:controller:generic-garbage-collector -> ClusterRole/system:controller:generic-garbage-collector : ServiceAccount:kube-system/generic-garbage-collector
+     ClusterRoleBinding/-/system:controller:namespace-controller -> ClusterRole/system:controller:namespace-controller : ServiceAccount:kube-system/namespace-controller
+     ClusterRoleBinding/-/system:controller:resourcequota-controller -> ClusterRole/system:controller:resourcequota-controller : ServiceAccount:kube-system/resourcequota-controller
+     ClusterRoleBinding/-/system:kube-controller-manager -> ClusterRole/system:kube-controller-manager : User:-/system:kube-controller-manager
+     ClusterRoleBinding/-/tekton-chains-controller-cluster-access -> ClusterRole/tekton-chains-controller-cluster-access : ServiceAccount:tekton-chains/tekton-chains-controller
+     ClusterRoleBinding/-/tekton-events-controller-cluster-access -> ClusterRole/tekton-events-controller-cluster-access : ServiceAccount:tekton-pipelines/tekton-events-controller
+     ClusterRoleBinding/-/tekton-pipelines-controller-cluster-access -> ClusterRole/tekton-pipelines-controller-cluster-access : ServiceAccount:tekton-pipelines/tekton-pipelines-controller
+     RoleBinding/builds/el-forgejo-pipelineruns -> Role/el-forgejo-pipelineruns : ServiceAccount:declencheurs/el-forgejo
+     RoleBinding/builds/operateurs -> Role/operateur-builds : Group:-/operateurs
+     RoleBinding/builds/rattrapage-deb-pipelineruns -> Role/rattrapage-deb-pipelineruns : ServiceAccount:declencheurs/rattrapage-deb
+     RoleBinding/builds/rattrapage-pipelineruns -> Role/rattrapage-pipelineruns : ServiceAccount:declencheurs/rattrapage
+## politiques de Kyverno qui visent tekton.dev (toutes sortes de policies.kyverno.io et kyverno.io)
+     validatingpolicies.policies.kyverno.io -/stepactions-interdites : stepactions ; actions Deny ; fond -
+     validatingpolicies.policies.kyverno.io -/tekton-references : pipelineruns,taskruns ; actions Deny ; fond -
+## webhooks d'admission qui visent tekton.dev
+     MutatingWebhookConfiguration/webhook.pipeline.tekton.dev webhook.pipeline.tekton.dev : customruns,customruns/status,pipelineruns,pipelineruns/status,pipelines,pipelines/status,resolutionrequests,resolutionrequests/status,stepactions,stepactions/status,tas
+     ValidatingWebhookConfiguration/kyverno-resource-validating-webhook-cfg protect-generation-labels.kyverno.svc : */* ; échec Fail
+     ValidatingWebhookConfiguration/kyverno-resource-validating-webhook-cfg vpol.validate.kyverno.svc-fail-82b8df92 : stepactions ; échec Fail
+     ValidatingWebhookConfiguration/kyverno-resource-validating-webhook-cfg vpol.validate.kyverno.svc-fail-finegrained-tekton-references : pipelineruns,taskruns ; échec Fail
+     ValidatingWebhookConfiguration/kyverno-ttl-validating-webhook-cfg kyverno-cleanup-controller.kyverno.svc : * ; échec Ignore
+     ValidatingWebhookConfiguration/validation.webhook.pipeline.tekton.dev validation.webhook.pipeline.tekton.dev : customruns,customruns/status,pipelineruns,pipelineruns/status,pipelines,pipelines/status,resolutionrequests,resolutionrequests/status,stepaction
+## ValidatingAdmissionPolicies natives
+     jetons-rke2-controller : serviceaccounts/token
+     tekton-controleurs-builds : persistentvolumeclaims,pods,pods/*,statefulsets,statefulsets/*
+     webhooks-triggers : mutatingwebhookconfigurations,validatingwebhookconfigurations
+## CronJobs (tous espaces) : planning, suspension, dernier lancement, compte, images
+     declencheurs/rattrapage : * * * * *, suspendu false, dernier 2026-11-27T09:19:00Z, compte rattrapage, sc-stockage.poc.test:5000/plateforme/rattrapage@c3992728ff77
+     declencheurs/rattrapage-deb : * * * * *, suspendu false, dernier 2026-11-27T09:19:00Z, compte rattrapage-deb, sc-stockage.poc.test:5000/plateforme/rattrapage@c3992728ff77
+     horodatage/horodatage : * * * * *, suspendu false, dernier 2026-11-27T09:19:00Z, compte horodatage, sc-stockage.poc.test:5000/plateforme/outils-horodatage@c7bebae2bd33
+     scan/scan-sample-app : 30 9 * * *, suspendu false, dernier 2026-11-26T09:30:00Z, compte scanner, sc-stockage.poc.test:5000/amont/openbao/openbao@5046911075e1
+     scan/scan-sample-app-deb : 15 11 * * *, suspendu false, dernier 2026-11-26T11:15:00Z, compte scanner, sc-stockage.poc.test:5000/amont/openbao/openbao@5046911075e1
+## Deployments, StatefulSets et DaemonSets hors kube-system (compte, images)
+     Deployment/declencheurs/el-forgejo : compte el-forgejo, sc-stockage.poc.test:5000/amont/tektoncd/triggers/eventlistenersink-7ad1faa98cddbcb0c24990303b220bb8@d7ecfc50960f
+     Deployment/kyverno/kyverno-admission-controller : compte kyverno-admission-controller, sc-stockage.poc.test:5000/essais/kyverno-correctif@eec37159789d
+     Deployment/kyverno/kyverno-background-controller : compte kyverno-background-controller, sc-stockage.poc.test:5000/amont/kyverno/background-controller@c46e124f21ef
+     Deployment/kyverno/kyverno-cleanup-controller : compte kyverno-cleanup-controller, sc-stockage.poc.test:5000/amont/kyverno/cleanup-controller@d7340aa7c931
+     Deployment/kyverno/kyverno-reports-controller : compte kyverno-reports-controller, sc-stockage.poc.test:5000/amont/kyverno/reports-controller@5fb6d3e73805
+     Deployment/local-path-storage/local-path-provisioner : compte local-path-provisioner-service-account, docker.io/rancher/local-path-provisioner@c3f2c60ee249
+     Deployment/tekton-chains/tekton-chains-controller : compte tekton-chains-controller, sc-stockage.poc.test:5000/amont/tektoncd/chains/github.com/tektoncd/chains/cmd/controller@2200972dcead
+     Deployment/tekton-pipelines-resolvers/tekton-pipelines-remote-resolvers : compte tekton-pipelines-resolvers, sc-stockage.poc.test:5000/amont/tektoncd/pipeline/resolvers-ff86b24f130c42b88983d3c13993056d@12ac07273611
+     Deployment/tekton-pipelines/tekton-events-controller : compte tekton-events-controller, sc-stockage.poc.test:5000/amont/tektoncd/pipeline/events-a9042f7efb0cbade2a868a1ee5ddd52c@2e8346b44279
+     Deployment/tekton-pipelines/tekton-pipelines-controller : compte tekton-pipelines-controller, sc-stockage.poc.test:5000/amont/tektoncd/pipeline/controller-10a3e32792f33651396d02b6855a6e36@922d86c3f230
+     Deployment/tekton-pipelines/tekton-pipelines-webhook : compte tekton-pipelines-webhook, sc-stockage.poc.test:5000/amont/tektoncd/pipeline/webhook-d4749e605405422fd87700164e31b2d1@61ef794b055f
+     Deployment/tekton-pipelines/tekton-triggers-controller : compte tekton-triggers-controller, sc-stockage.poc.test:5000/amont/tektoncd/triggers/controller-f656ca31de179ab913fa76abc255c315@94b30be58cdf
+     Deployment/tekton-pipelines/tekton-triggers-core-interceptors : compte tekton-triggers-core-interceptors, sc-stockage.poc.test:5000/amont/tektoncd/triggers/interceptors-3176d6a3f314c3655b30bfd36e421dd5@cef0f4936b68
+     Deployment/tekton-pipelines/tekton-triggers-webhook : compte tekton-triggers-webhook, sc-stockage.poc.test:5000/amont/tektoncd/triggers/webhook-dd1edc925ee1772a9f76e2c1bc291ef6@dd01d6de851a
+     Deployment/tsa/timestamp-authority : compte timestamp-authority, sc-stockage.poc.test:5000/amont/sigstore/timestamp-server@77c615f0bef6 sc-stockage.poc.test:5000/amont/openbao/openbao@5046911075e1
+     StatefulSet/openbao/openbao : compte openbao, sc-stockage.poc.test:5000/amont/openbao/openbao@5046911075e1
+## réglage de Chains (ConfigMap chains-config)
+     tekton-chains artifacts.oci.format = simplesigning
+     tekton-chains artifacts.oci.signer = kms
+     tekton-chains artifacts.oci.storage = oci
+     tekton-chains artifacts.pipelinerun.enable-deep-inspection = true
+     tekton-chains artifacts.pipelinerun.format = slsa/v2alpha4
+     tekton-chains artifacts.pipelinerun.signer = kms
+     tekton-chains artifacts.pipelinerun.storage = oci
+     tekton-chains artifacts.taskrun.format = slsa/v2alpha4
+     tekton-chains artifacts.taskrun.signer = kms
+     tekton-chains artifacts.taskrun.storage = oci
+     tekton-chains builddefinition.buildtype = https://tekton.dev/chains/v2/slsa-tekton
+     tekton-chains builder.id = https://supply-chain.example/builders/tekton-chains@v1
+     tekton-chains signers.kms.auth.address = https://openbao.openbao.svc.cluster.local:8200
+     tekton-chains signers.kms.auth.oidc.path = jwt
+     tekton-chains signers.kms.auth.oidc.role = tekton-chains
+     tekton-chains signers.kms.auth.oidc.token-path = /var/run/secrets/openbao/token
+     tekton-chains signers.kms.kmsref = hashivault://chains
+     tekton-chains storage.oci.encoding-format = dsse
+     tekton-chains transparency.enabled = false
+## drapeaux de Pipelines (feature-flags, clés utiles)
+     tekton-pipelines disable-inline-spec = pipeline,pipelinerun,taskrun
+     tekton-pipelines enable-concise-resolver-syntax = false
+     tekton-pipelines enable-tekton-oci-bundles = false
+     tekton-pipelines trusted-resources-verification-no-match-policy = fail
+## VerificationPolicies
+     builds/taches-plateforme : mode enforce, motifs sc-stockage\.poc\.test:5000/tekton/(tasks|pipelines)/[a-z0-9-]+, autorités plateforme
+## PipelineRuns de builds : nombre par pipeline (label tekton.dev/pipeline) et par déclencheur
+     pipeline builder-mock-rocky9 : 2
+     pipeline builder-rocky9-bootstrap : 2
+     pipeline builder-sbuild : 3
+     pipeline prefetch-deb-sample-app : 4
+     pipeline prefetch-rpm-sample-app : 1
+     pipeline prefetch-sample-app : 2
+     pipeline prefetch-sources-sample-app : 2
+     pipeline sample-app : 5
+     pipeline sample-app-deb : 5
+     pipeline sample-app-essai : 11
+     pipeline sample-app-rpm : 1
+jq: error (at /home/gigi/.cache/supply-chain-argo-l3/sonde-run-essai.U1BX/runs.json:10726): Cannot index array with string "metadata"
+## les 6 derniers PipelineRuns de builds
+     2026-11-26T19:57:37Z s5-07d-builder-1 : Succeeded, bundle builder-sbuild@271dbb2fe442
+     2026-11-26T21:08:19Z s6-07d-fermeture-1 : Succeeded, bundle prefetch-deb-sample-app@83169ee012df
+     2026-11-26T21:09:05Z s6-07d-fermeture-2 : Succeeded, bundle prefetch-deb-sample-app@83169ee012df
+     2026-11-26T21:25:02Z s6-07d-deb-1 : Succeeded, bundle sample-app-deb@517161f10f77
+     2026-11-26T21:32:42Z s6-07d-deb-2 : Succeeded, bundle sample-app-deb@517161f10f77
+     2026-11-27T08:37:03Z sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : Succeeded, bundle sample-app-deb@517161f10f77
+## TaskRuns de builds non terminés
+     aucune
+CODE DE SORTIE 0
+2026-11-27T09:19:57Z
