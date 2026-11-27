@@ -1,0 +1,24 @@
+# deb-go-4.sh lintian, 2026-11-27T15:01:47Z, 6d08c21b, journal deb-go-4-lintian-3.log
+OK   L0 deb rapatrié égal au deb de la couche (analyse) : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+OK   L0 .dsc rapatrié égal à celui refait sur l'hôte : cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b17302a49863df2f590cf94301b35c
+lintian dans la racine : 2.122.0
+## lintian -I --show-overrides source : code 0
+  I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]
+  I: sample-app source: debian-watch-file-is-missing
+  err : running with root privileges is not recommended!
+## lintian -I --show-overrides deb : code 0
+  W: sample-app: no-manual-page [usr/bin/sample-app]
+  N: Brique 07d, décision du propriétaire « Sans champ, dérogation »
+  N: (26/11/2026) : binaire Go statique compilé par Go amont (go1.26.11,
+  N: archive de go.dev vérifiée par sha256 et signature) ; aucun paquet Go de
+  N: Debian ne sert, donc pas de Static-Built-Using ; le compilateur se
+  N: retrouve par la provenance de l'image de builder et par le binaire (go
+  N: version -m).
+  O: sample-app: statically-linked-binary [usr/bin/sample-app]
+  err : running with root privileges is not recommended!
+OK   L0 copies retirées de la racine : oui
+OK   L1 deb : code de lintian : 0
+OK   L1 deb : étiquettes (hors lignes N:) : O: sample-app: statically-linked-binary [usr/bin/sample-app]|W: sample-app: no-manual-page [usr/bin/sample-app]
+OK   L2 source : code de lintian : 0
+OK   L2 source : étiquettes : I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]|I: sample-app source: debian-watch-file-is-missing
+écarts : 0

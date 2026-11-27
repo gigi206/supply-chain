@@ -365,3 +365,8 @@ remplacement (un texte de commentaire mal recopié), avant d'écrire le fichier.
 `-2` de `lintian` ([journal](deb-go-4-lintian-2.log), lancé à 15:00:55Z) a donc tourné avec l'ancienne valeur attendue : « écarts : 1 »,
 comme le passage 1. Ce n'est pas un essai de la correction. C'est une faute de ma part. Les modifications sont maintenant appliquées et
 relues dans le fichier (`git diff`, `grep`). Passage `-3` ([journal](deb-go-4-lintian-3.log)) : prédiction **0 écart**.
+
+## Lintian `-3` : résultat (écrit à 2026-11-27T15:02:08Z)
+
+Lancé à 15:01:47Z, HEAD `6d08c21b` (celui de la prédiction) ; [journal](deb-go-4-lintian-3.log) : **0 écart**. Codes 0 ; L1 (hors
+lignes `N:`) : `statically-linked-binary` en dérogation, `no-manual-page` ; L2 inchangée. **Tenue.** R3 attend l'accord nommé.
