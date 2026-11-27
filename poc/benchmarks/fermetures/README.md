@@ -1985,3 +1985,10 @@ Le passage ajoute, après ces 41 cas, 15 cas, soit 56 au total :
 - **La configuration déployée de Zot n'est pas relue**, et la permanence du tag n'est pas mesurée (voir « C'est définitif »).
 - **Après la poussée, deux relevés auront un écart attendu**, puisque `sans-hermeto` sera présent : `pipeline.sh releve` (cas « absent ») et `bundle-pipeline.sh releve` (garde « tag sur »). L'état d'après est la section « après » du passage lui-même.
 - **Les CronJobs de rattrapage lancent des runs dans `builds` chaque minute.** Le passage nomme ceux créés depuis son début. Ceux relevés tirent d'autres pipelines.
+
+**Additif avant l'accord (09:05:09).** Après une relecture du conseiller, avant toute question :
+- **Motif d'audit resserré.** `pousser` attendait un PUT de manifeste sous `/v2/tekton/pipelines/` : la poussée d'une autre pipeline, par exemple par la 07d, aurait terminé l'attente. Il attend désormais sous `/v2/tekton/pipelines/prefetch-sample-app/`, le dépôt que nomme BU9 (`c877c244`).
+  - **Témoin dans Loki** ([bundle-pipeline-sonde-2](resultats/bundle-pipeline-sonde-2.log), 09:04:04 UTC). Depuis le 23/11 à 21:00 UTC, le motif resserré donne 7 écritures, dont un seul PUT de manifeste : `f2`, le 23/11 à 21:38:31 UTC, par `poc-ecriture`, en 201. Le motif large en donne 189, sur 19 dépôts.
+  - **BU9 gagne un précédent direct.** La poussée de `f2` dans ce même dépôt a fait 7 écritures, comme chaque tâche. Le texte de BU9 ne change pas, et sa confiance reste moyenne, à cause du délai d'Alloy.
+- **BU2 renvoie à la répétition 3** ([bundle-pipeline-repetition-3](resultats/bundle-pipeline-repetition-3.log), 09:04:19 UTC, `c877c244`) : 41 cas, 0 écart, `5820e5e7…` retrouvé depuis la version versionnée. Le passage tournera sur ce script, commité avec cet additif.
+- **Lecteurs de tags : la limite de la mesure.** « Aucune ligne ne nomme `tekton/` » n'écarte pas un lecteur de `_catalog` qui parcourt tous les dépôts sans en nommer aucun. Rien ici ne dit donc qu'aucun lecteur ne verra ce tag. L'exposition n'est pas neuve : les deux tags `sans-hermeto` des tâches, poussés le 26/11, sont dans le même cas.
