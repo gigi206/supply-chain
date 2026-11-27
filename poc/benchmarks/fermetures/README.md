@@ -2146,7 +2146,7 @@ Le passage ajoute 30 cas aux 63, soit 93.
 - **Si PR4 n'est pas tenue.** Le cas de PR4 reste, mais Chains, l'horodatage et l'audit sont contrôlés sur le digest **rendu** par le run, qui est ainsi journalisé. Si le run échoue ou ne rend pas de digest, ces attentes sont sautées.
 - **Alertes.** Le relevé exige qu'aucune alerte de Chains (A2) ni des refus Kyverno (A5) ne soit en cours ; l'essai exige, après, qu'aucune alerte A2 ne le soit.
 
-**Répétition 4** ([pipelinerun-essai-repetition-4](resultats/pipelinerun-essai-repetition-4.log), 09:52, `114f2d70`) : 78 cas, 0 écart.
+**Répétition 4** ([pipelinerun-essai-repetition-4](resultats/pipelinerun-essai-repetition-4.log), 09:52:04 UTC, `114f2d70`) : 78 cas, 0 écart.
 - Le relevé compte 56 cas, avec les alertes : aucune n'est en cours.
 - Sur f2, les quatorze contrôles d'après tiennent :
   - `.sig` à une couche et `.att` à quatre ;
@@ -2155,7 +2155,7 @@ Le passage ajoute 30 cas aux 63, soit 93.
   - quatre étiquettes et quatre PUT de `poc-horodatage` ;
   - les PUT de manifeste `poc-build` `.att`=4 et `.sig`=1, `poc-fermetures`=2.
 
-**Refus Kyverno** ([sonde 8](resultats/pipelinerun-essai-sonde-8.log), 09:49 UTC). Les refus en `--dry-run` sont comptés : trois refus de `PipelineRun` après les répétitions 1 à 3, un quatrième après la répétition 4. Le passage en ajoute un, son témoin. L'alerte A5 demande plus de cinq refus en 5 min ; le passage aura lieu plus de 5 min après la répétition 4.
+**Refus Kyverno** ([sonde 8](resultats/pipelinerun-essai-sonde-8.log), 09:49:22 UTC). Les refus en `--dry-run` sont comptés : trois refus de `PipelineRun` après les répétitions 1 à 3, un quatrième après la répétition 4. Le passage en ajoute un, son témoin. L'alerte A5 demande plus de cinq refus en 5 min ; le passage aura lieu plus de 5 min après la répétition 4.
 
 **Ce qui change dans les prédictions** (le tableau reste tel que commité) :
 - **PR1** : 78 cas avant la création, et non 63, dont l'absence d'alertes A2 et A5.
