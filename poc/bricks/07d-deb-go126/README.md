@@ -1111,3 +1111,11 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
   variantes `*-4` portent la 1.0.0-4. Deux fautes de copie de ma part (un remplacement non appliqué, un haché réécrit) ont été
   relevées par les contrôles et consignées.
 - Suite : R7 (OpenPGP), R8 (scan), R9 (VEX), R10 (relevés), puis l'étape 9.
+
+## Additif (note de 2026-11-27T16:26:48Z) : 1.0.0-4, R7 préparé à sec
+
+- Quatre copies (et le banc) écrites par remplacements explicites, originaux non modifiés : `openpgp-interne-4.sh` (une ligne, `DEB`),
+  `openpgp-go-4.sh`, `lien-go-4.py`, `signes-go-4.sh`, `signes-go-4-banc.sh`. Journaux et fichiers archivés neufs (`*-4-*`) : rien
+  de la 1.0.0-3 n'est réécrit.
+- Prédictions R7a à R7i commitées ([carte](resultats/revision-4-predictions.md)). Signature (R7c), écritures dans `signes/**` (R7f)
+  et attestations de lien (R7g) : sur accord nommé.

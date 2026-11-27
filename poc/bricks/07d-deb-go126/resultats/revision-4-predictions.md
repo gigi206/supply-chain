@@ -563,3 +563,41 @@ déclencheurs (gabarit) puis la reconstruction du deb par le rattrapage, avec ss
 **R6 : fait.** Le deb en service par les déclencheurs est `17cc214b` (1.0.0-4). `17cc214b` porte maintenant trois provenances
 (`s6-07d-deb4-1` finie à 15:52:05Z, `s6-07d-deb4-2`, et celle du rattrapage). L'ouverture de la fenêtre de 24 h dépend de celle que lit
 la 10 : à mesurer à l'étape 9. Suite : R7 (OpenPGP), copies `openpgp-go-4.sh`, `signes-go-4.sh` et `lien-go-4.py` à écrire à sec.
+
+
+## R7 : copies écrites à sec et prédictions (note de 2026-11-27T16:26:11Z), NON LANCÉES
+
+Avis du conseiller suivi : quatre copies et non trois (`openpgp-interne.sh` fixe le nom du deb) ; noms de journaux et de fichiers
+archivés neufs (`signes-go-4-predicat-*`, `signes-go-4-enonce-*` : ceux de `734e2abd` ne sont pas réécrits) ; banc rejoué avant tout
+accord sur `signes/**`, où rien ne s'efface. Copies faites par remplacements explicites, avec un outil qui exige le nombre exact
+d'occurrences de chaque ancien texte. Aucun remplacement global. Originaux non modifiés. Relecture par `diff`, `bash -n` et `py_compile` :
+
+| Copie | Original | Lignes remplacées | Ajoutées (hors en-tête) | En-tête |
+|---|---|---|---|---|
+| [`openpgp-interne-4.sh`](../openpgp-interne-4.sh) | `openpgp-interne.sh` | 1 (`DEB`) | 0 | — |
+| [`openpgp-go-4.sh`](../openpgp-go-4.sh) | `openpgp-go.sh` | 10 (`I4`, `O4`, `DEB`, `ENTREE`, `DEB_SHA`, `ARTEFACT`, diff avec la 09, journal ×2, en-tête du journal) | 3 (diff avec la 1.0.0-3) | 9 |
+| [`lien-go-4.py`](../lien-go-4.py) | `lien-go.py` | 5 (`DEB`, `O4`, `p6` et son motif `s6-07d-deb4-N`, `p4`) | 0 | 4 |
+| [`signes-go-4.sh`](../signes-go-4.sh) | `signes-go.sh` | 10 (`PY`, `W`, `DEB`, glob de `construits`, prédicats ×2, énoncés, journal ×2, en-tête du journal) | 0 | 9 |
+| [`signes-go-4-banc.sh`](../signes-go-4-banc.sh) | `signes-go-banc.sh` | 8 | 1 (journal du banc refusé s'il existe) | 6 |
+
+Mesuré avant ces prédictions : clé publique de Chains inchangée depuis `ec784132` (`git diff --quiet`) ; secret lien sans limite
+d'usages (`num_uses` 0, `openbao-lien-go-acces_lien.log`), fin au plus tard 2026-11-29T23:04:16Z ; dossiers `07d/openpgp-go-4*` et
+`07d/signes-go-4*` absents. Écarts que les préalables imprimeront : 77 avec `o4.sh`, 2 avec `o4-interne.sh`, 32 avec `openpgp-go.sh`,
+2 avec `openpgp-interne.sh`. Aucune ligne `BEGIN PGP`, jeton ou token dans le diff imprimé (K3 ne vide pas le journal).
+
+Ordre : les étapes qui lisent le dépôt signé (`lien-go-4.py`, le banc) ne peuvent tourner qu'après `signer`.
+
+| Id | Étape (journal) | Accord | Prédiction | Confiance |
+|---|---|---|---|---|
+| R7a | `openpgp-go-4.sh prealables` (`openpgp-go-4-prealables.log`) | aucun (lecture, Zot en anonyme) | **11 OK, 0 KO**, K3 tenu, comme la 1.0.0-3. Manifeste relu `17cc214b` ; couche : le deb seul `sample-app_1.0.0-4_amd64.deb` ; deb tiré égal à `b87f58bd` (2 048 776 octets) ; paquets de la racine Debian et amorce `7378260c` inchangés ; `07d/openpgp-go-4` absent | Haute |
+| R7b | `repetition` (`openpgp-go-4-repetition.log`) | aucun (à sec, clé jetable, hôte seul, sans réseau) | **66 OK, 0 KO**, comme la 1.0.0-3 : L1 strophe unique portant `b87f58bd` ; V1, V2 acceptés et témoins refusés pour les mêmes motifs (racine, puis amorce) ; deb téléchargé par apt égal à `b87f58bd` (4 cas) ; aucun en-tête de clé privée | Haute |
+| R7c | `signer` (`openpgp-go-4-signer.log`) | **nommé** (signature par la clé OpenPGP du PoC) | **63 OK, 0 KO**, comme la 1.0.0-3 : clé `C0658591BCF03A86`, condensat 10 ; ligne `outils :` égale à celle d'`openpgp-go-signer.log`. Les digests d'`InRelease`, `Release` et `Release.gpg` ne sont **pas prédictibles** (date du `Release`, signature) | Haute |
+| R7d | `signes-go-4-banc.sh` (`signes-go-4-banc.log`) | aucun (faux Zot, faux OpenBao) | **24 OK, 0 KO**, comme la 1.0.0-3 | Haute |
+| R7e | `signes-go-4.sh construire` (`signes-go-4-construire.log`) | aucun (hôte, sans réseau) | **13 OK, 0 KO** : layout `depot-apt` à 6 membres, chaîne InRelease → Release → 2 index → Packages → deb, aucun de trop ; seconde construction égale ; deb = manifeste non signé `17cc214b`. Digest du layout **non prédictible** (dépend de R7c) | Haute |
+| R7f | `publier` (`signes-go-4-publier.log`) | **nommé** (écritures définitives dans `signes/**` par `poc-lien` ; refusé de 23:30 à 08:00 UTC) | **15 OK, 0 KO** : deb tiré et contrôlé (un seul fichier `b87f58bd`) ; `signes/sample-app-deb@sha256:17cc214b…` et `signes/depot-apt@<R7e>` poussés, relus en anonyme, sans tag | Haute |
+| R7g | `attester` (`signes-go-4-attester.log`) | **nommé** (deux signatures par `hashivault://lien`, redirection de port vers `openbao-0`, fermée après) | **26 OK, 0 KO** : avant 2026-11-29T22:54:16Z ; SPKI `b253b5ca…` ; clé de Chains égale à `ec784132` ; provenance de `17cc214b` : **6 enveloppes** (trois provenances), SLSA v1 ; deux prédicats ACCEPTÉ avant signature ; referrers 0 puis 1 par objet ; prédicats archivés `signes-go-4-predicat-{deb,depot-apt}.json` ; K5 et K6 tenus | Haute (6 enveloppes : moyenne, nombre relevé par R6e et non relu depuis) |
+| R7h | `verifier` (`signes-go-4-verifier.log`) | aucun (anonyme) | **20 OK, 0 KO** : une attestation de lien par objet, sans tag ; contrôle indépendant ACCEPTÉ (deb 17 contrôles, dépôt apt 23) ; 2 témoins de clé jetable refusés ; énoncés archivés `signes-go-4-enonce-*` | Haute |
+| R7i | 13a : `DEB4` repointé sur `07d/openpgp-go-4-entree/deb/sample-app_1.0.0-4_amd64.deb` (deb tiré de Zot par R7a) | aucun | sha256 égal à `b87f58bd` (`DEB4_SHA`) : les étapes `*_amont4` ne sont pas rejouées | Haute |
+
+Réserves écrites d'avance : le deb 1.0.0-3 et son attestation de lien restent dans `signes/**` (rien ne s'efface) ; la porte ne juge
+pas l'attestation de lien (réserve de la 09, inchangée) ; `essai_attest` n'est pas rejoué.
