@@ -1,0 +1,4 @@
+    # Fermetures sans Hermeto (même branche, même ordre) : version 2, même nom, tache/publier-fermeture.v2.signee.yaml ; publie
+    # aussi bom.json en couche de la fermeture (décision du propriétaire du 26/11/2026, « A : couche ») ; une sortie sans bom.json
+    # reste publiée sans refus. Essai : PipelineRun sans-hermeto-prefetch-1 du 27/11/2026
+    - ref: sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e

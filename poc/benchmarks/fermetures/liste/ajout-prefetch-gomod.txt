@@ -1,0 +1,6 @@
+    # Fermetures sans Hermeto (branche claude/argo-l3, poc/benchmarks/fermetures ; ajoutée après le PipelineRun d'essai, ordre
+    # décidé par le propriétaire le 26/11/2026) : version 3, même nom, tache/prefetch-gomod.v3.signee.yaml ; paramètres de la
+    # version 1 (depot, commit), même image d'outils ; fermeture écrite par fermer.py (empreinte 2c396824, ConfigMap immuable
+    # fermer-49f060449a de builds) au lieu de Hermeto, SBOM bom.json compris ; forme gomod seulement (la voie deb garde la
+    # version 2). Essai : PipelineRun sans-hermeto-prefetch-1 du 27/11/2026, fermeture builds/fermetures/essai@51a822e6
+    - ref: sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550

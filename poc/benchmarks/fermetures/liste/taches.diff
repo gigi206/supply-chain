@@ -1,0 +1,23 @@
+--- a/poc/bricks/08-trust-plane/politique/porte/taches.yml
++++ b/poc/bricks/08-trust-plane/politique/porte/taches.yml
+@@ -43,10 +43,20 @@
+     # (qui reste celle de la voie image) ; demande Hermeto reçue de la pipeline signée (paramètre paquets, sans défaut ; types
+     # gomod et npm) ; lockfile npm contrôlé avant Hermeto (registre https://registry.npmjs.org/ et integrity sha512 exigés)
+     - ref: sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
++    # Fermetures sans Hermeto (branche claude/argo-l3, poc/benchmarks/fermetures ; ajoutée après le PipelineRun d'essai, ordre
++    # décidé par le propriétaire le 26/11/2026) : version 3, même nom, tache/prefetch-gomod.v3.signee.yaml ; paramètres de la
++    # version 1 (depot, commit), même image d'outils ; fermeture écrite par fermer.py (empreinte 2c396824, ConfigMap immuable
++    # fermer-49f060449a de builds) au lieu de Hermeto, SBOM bom.json compris ; forme gomod seulement (la voie deb garde la
++    # version 2). Essai : PipelineRun sans-hermeto-prefetch-1 du 27/11/2026, fermeture builds/fermetures/essai@51a822e6
++    - ref: sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+   # Brique 03, F2 : politique/taches/publier-fermeture.signee.yaml, pod runc restreint, compte Zot poc-fermetures (création par
+   # digest dans builds/fermetures/** seulement) ; émet IMAGE_URL et IMAGE_DIGEST pour que Chains signe la fermeture
+   oci://sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture:
+     - ref: sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
++    # Fermetures sans Hermeto (même branche, même ordre) : version 2, même nom, tache/publier-fermeture.v2.signee.yaml ; publie
++    # aussi bom.json en couche de la fermeture (décision du propriétaire du 26/11/2026, « A : couche ») ; une sortie sans bom.json
++    # reste publiée sans refus. Essai : PipelineRun sans-hermeto-prefetch-1 du 27/11/2026
++    - ref: sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+   # Brique 06, S4a (décision du propriétaire du 10/11/2026, 22:52:55 UTC) : 06-deb-sbuild/builder/prefetch-deb.signee.yaml, pod
+   # runc restreint (UID 65532) sans secret, image debian:trixie-20261104-slim par digest (amont/library/debian@7378260c) ;
+   # sortie limitée par la CiliumNetworkPolicy prefetch-deb-sortie de la 08c (DNS, adresses publiques en 80) ; téléchargement par

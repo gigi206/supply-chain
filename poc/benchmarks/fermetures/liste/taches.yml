@@ -1,0 +1,183 @@
+# Brique 08, J6 : liste revue des tâches approuvées par la porte (règles trusted_task de conforma/policy, ancien format
+# trusted_tasks : dépôt du bundle et digest épinglé). Fichier versionné, jamais écrit par les scripts : ajouter un digest,
+# c'est approuver une version de tâche, et le commit est relu par le propriétaire avant tout push. Chaque digest désigne
+# un bundle de tkn construit depuis une tâche signée versionnée (même fichier, même digest ; une nouvelle signature donne
+# un autre digest). politique.sh declencheurs refuse de déployer une tâche absente de cette liste.
+trusted_tasks:
+  # Tâche d'essai (pipeline sample-app-essai du gabarit d'essai de J6, en service jusqu'à la bascule de J8 du 01/11/2026) :
+  # politique/taches/publier-essai.signee.yaml, stepTemplate restreint ; véhicule des étapes de J6 et des cas de la porte
+  oci://sc-stockage.poc.test:5000/tekton/tasks/publier-essai:
+    - ref: sha256:17b50c7c8bfa6c617f21946e75839db2acd0a0d159565e9ab45aed01301881af
+    # Brique 07c, étape 7 (24/11/2026, décision « Un seul digest » et accord « J'autorise » du propriétaire) : même tâche,
+    # résultat IMAGE_DIGEST f5e6bcb0 (Go 1.26.11) au lieu de 3a7ca1b1 ; seul changement avec la signature
+    # (07c-reconstruction-go/resultats/signer-publier-essai.log). EN PREMIER : preuves.sh (test 7, D2) lit la première
+    # référence comme tâche en service. 836cd080 reste : le cluster en service a ses images d'essai en 3a7ca1b1
+    - ref: sha256:836cd080991d54ef49c86f5ae8c61421c4fddf615e2e981049c4febb6cea5849
+  # J7 : construction de sample-app (voie A, pipeline sample-app de construction.sh) : politique/taches/construire-image.signee.yaml,
+  # pod Kata privilégié, BuildKit v0.34.1 en root, état sur tmpfs, sans aucune sortie réseau (option 3 du contrôle de sortie,
+  # choix du propriétaire du 30/10/2026), image de build en layout OCI. Brique 03, F3 (D5 a ; revue et accord du propriétaire du
+  # 03/11/2026 : « Retirer 403ccbd8 ») : entrées lues dans le workspace entrees monté en lecture seule (sous-dossier du PVC),
+  # écriture essayée et refusée. Remplace 403ccbd8 (J7, entrées dans le workspace sortie, inscriptible), retirée de la liste,
+  # comme c7e8b275 avant elle (première version, qui tirait ses entrées elle-même)
+  oci://sc-stockage.poc.test:5000/tekton/tasks/construire-image:
+    - ref: sha256:66a9f2980a45d2899c49612de926ab86c27a7e34a694fb9a3e5e3efb38411357
+    # Brique 07c (24/11/2026, accord du propriétaire « J'autorise l'étape 4 ») : même tâche, image de build de la voie D en
+    # Go 1.26.11 (plateforme/builder-go-voie-d@8c11e856) au lieu de 1.26.10 (d50ae575) ; seul changement du gabarit avec la
+    # signature. 66a9f298 reste : l'image 3a7ca1b1 et ses provenances doivent rester jugeables
+    - ref: sha256:4dcbc4b7468137d894bb40085b32b9cc816a37bfece3204ed06466ee4741eb6b
+  # J7 : politique/taches/preparer-entrees.signee.yaml, pod runc restreint : sources, fermeture, web/dist et image de build
+  # (layout OCI) tirés dans le workspace ; entrées déclarées à Chains
+  oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-entrees:
+    - ref: sha256:2070d601ae3c8df5f96500a3b05b1bdd8fb4441134cca31d20982a3fa098ebe4
+  # J7 : politique/taches/publier-image.signee.yaml, pod runc restreint, push par digest avec le compte poc-images
+  oci://sc-stockage.poc.test:5000/tekton/tasks/publier-image:
+    - ref: sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  # Brique 03, F2 (03/11/2026 ; décisions D1 a, D2 révisée deux fois, D3 révisée, D4 a du propriétaire) : prefetch de sample-app
+  # dans la plateforme. politique/taches/prefetch-gomod.signee.yaml, pod runc restreint sans secret, image d'outils
+  # plateforme/outils-prefetch@68e0ae70 (Dockerfile.prefetch de la 03), sortie limitée par la CiliumNetworkPolicy prefetch-sortie
+  # (adresses publiques en 443, Forgejo, DNS), proxy Go imposé (proxy.golang.org seul)
+  oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod:
+    - ref: sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+    # Brique 06, S4b (décision du propriétaire du 11/11/2026, 16:42:27 UTC : « A, N1, combinée ») : version 2, même nom,
+    # 06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml ; même image d'outils, même pod et même sortie que la version 1
+    # (qui reste celle de la voie image) ; demande Hermeto reçue de la pipeline signée (paramètre paquets, sans défaut ; types
+    # gomod et npm) ; lockfile npm contrôlé avant Hermeto (registre https://registry.npmjs.org/ et integrity sha512 exigés)
+    - ref: sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+    # Fermetures sans Hermeto (branche claude/argo-l3, poc/benchmarks/fermetures ; ajoutée après le PipelineRun d'essai, ordre
+    # décidé par le propriétaire le 26/11/2026) : version 3, même nom, tache/prefetch-gomod.v3.signee.yaml ; paramètres de la
+    # version 1 (depot, commit), même image d'outils ; fermeture écrite par fermer.py (empreinte 2c396824, ConfigMap immuable
+    # fermer-49f060449a de builds) au lieu de Hermeto, SBOM bom.json compris ; forme gomod seulement (la voie deb garde la
+    # version 2). Essai : PipelineRun sans-hermeto-prefetch-1 du 27/11/2026, fermeture builds/fermetures/essai@51a822e6
+    - ref: sha256:cdcd0efbf44da8221d4689fff8decdda8feafa44d2920a4dc43aa33ae004e550
+  # Brique 03, F2 : politique/taches/publier-fermeture.signee.yaml, pod runc restreint, compte Zot poc-fermetures (création par
+  # digest dans builds/fermetures/** seulement) ; émet IMAGE_URL et IMAGE_DIGEST pour que Chains signe la fermeture
+  oci://sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture:
+    - ref: sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+    # Fermetures sans Hermeto (même branche, même ordre) : version 2, même nom, tache/publier-fermeture.v2.signee.yaml ; publie
+    # aussi bom.json en couche de la fermeture (décision du propriétaire du 26/11/2026, « A : couche ») ; une sortie sans bom.json
+    # reste publiée sans refus. Essai : PipelineRun sans-hermeto-prefetch-1 du 27/11/2026
+    - ref: sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+  # Brique 06, S4a (décision du propriétaire du 10/11/2026, 22:52:55 UTC) : 06-deb-sbuild/builder/prefetch-deb.signee.yaml, pod
+  # runc restreint (UID 65532) sans secret, image debian:trixie-20261104-slim par digest (amont/library/debian@7378260c) ;
+  # sortie limitée par la CiliumNetworkPolicy prefetch-deb-sortie de la 08c (DNS, adresses publiques en 80) ; téléchargement par
+  # apt-helper avec le hash attendu (InRelease épinglé, index selon l'InRelease, paquets selon la liste fixée par la pipeline)
+  oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb:
+    - ref: sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  # Brique 06, S4a : 06-deb-sbuild/builder/construire-builder.signee.yaml, pod Kata privilégié en root (mmdebstrap --mode=root),
+  # même image d'amorce, sans aucune entrée ni sortie réseau (NetworkPolicy builder-sans-sortie), miroir lu en lecture seule et
+  # revérifié, image sbuild-debian13 en layout OCI écrit à la main. Tâche privilégiée : acceptée par la porte dans toute
+  # provenance qu'elle juge, comme construire-image. Version corrigée le 10/11/2026 (mmdebstrap installé par apt-get install
+  # de fichiers locaux sans --no-download, journaux complets en échec, points de montage du miroir retirés) ; remplace
+  # 49173846 (--no-download : chemin d'un .deb local resté relatif, échec du second passage) et de18e9cf (dpkg -i groupé :
+  # pré-dépendances de python3, échec du premier passage), toutes deux retirées de la liste
+  oci://sc-stockage.poc.test:5000/tekton/tasks/construire-builder:
+    - ref: sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
+    # Brique 07d, étape 4 (signée le 26/11/2026 à 17:03:54 UTC, builder-go-signer-2.log ; accord du propriétaire « J'autorise ») :
+    # 07d-deb-go126/builder/construire-builder.signee.yaml, variante du gabarit de la 06 (même nom, donc même NetworkPolicy
+    # builder-sans-sortie ; 33 lignes ajoutées, aucune retirée) : second workspace go en lecture seule, archive Go amont
+    # go1.26.11 revérifiée par le sha256 fixé par la pipeline (9849f4e0), ajoutée au chroot de sbuild par les commandes du banc
+    # de la 07d. Script joué en partie dans un pod d'essai Kata root avant signature (16:31:18 UTC : contrôle de l'archive, ajout
+    # de Go et couche du chroot ; mmdebstrap non rejoué) : chroot 6e91a3c7, égal au banc. La version de la 06, qui a construit
+    # l'image de builder en service (749d746c), reste listée (« Garde les deux », décision du propriétaire du 26/11/2026) jusqu'à
+    # l'étape 6 de la 07d ; à revoir à la clôture de la brique
+    - ref: sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  # Brique 07d, étape 4 (signée le 26/11/2026 à 17:01:20 UTC, builder-go-signer.log, reprise sans re-signature dans
+  # builder-go-signer-2.log ; accord du propriétaire « J'autorise ») : 07d-deb-go126/builder/preparer-builder.signee.yaml, pod runc
+  # restreint (UID 65532, capacités retirées, sans élévation) sans secret, image d'outils plateforme/outils-horodatage@c7bebae2 ;
+  # sortie limitée par builds-sans-internet de la 08c (adresses publiques refusées ; adresses privées ouvertes, dont Zot). Tire par digest, en lecture anonyme, l'archive Go
+  # amont sous entrees/ fixée par la pipeline builder-sbuild de la 07d ; un seul fichier, sha256 égal au paramètre ; déclare
+  # l'entrée à Chains (GO_ARCHIVE_ARTIFACT_INPUTS). Jouée dans un pod d'essai avant signature (16:31:03 UTC), témoin à sha256 faux
+  # refusé
+  oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-builder:
+    - ref: sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+  # Brique 06, S4d1 (décisions du propriétaire du 11/11/2026, 17:54:35 UTC) : 06-deb-sbuild/deb/preparer-deb.signee.yaml, pod runc
+  # restreint (UID 65532) sans secret, images d'outils plateforme/outils-prefetch@68e0ae70 et plateforme/outils-horodatage@c7bebae2 ;
+  # sortie limitée par builds-sans-internet de la 08c (adresses privées : Forgejo, Zot). Clone le commit ; tire par digest la
+  # fermeture deb, la fermeture applicative et l'artefact de packaging fixés par la pipeline sample-app-deb ; confronte la fermeture
+  # deb au verrou ; reconstitue vendor/ (go mod vendor, GOPROXY=off) et marked (integrity du lockfile) ; déclare ses entrées à Chains.
+  # Version corrigée le 11/11/2026 (emptyDir monté sur /tmp, comme prefetch-gomod : /tmp de l'image de prefetch appartient à root en
+  # 0755) ; remplace b310c262 (premier PipelineRun s4d-deb-1 en échec, « could not create work tree dir '/tmp/depot' »), retirée de
+  # la liste. Seconde correction le 11/11/2026 (fermeture applicative tirée sous entrees/sources, sa racine porte déjà deps/), jouée
+  # dans un pod d'essai avant signature (19:39 UTC : arbre égal à celui de l'essai de construire-deb) ; remplace 5f0ca26b (second
+  # PipelineRun en échec, « cp: can't stat '…/entrees/deps/gomod/pkg/mod' »), retirée de la liste
+  oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-deb:
+    - ref: sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+  # Brique 06, S4d1 : 06-deb-sbuild/deb/construire-deb.signee.yaml, pod Kata privilégié, sbuild en UID 1000 (--chroot-mode=unshare),
+  # image de build builds/builders/sbuild-debian13@749d746c (S4a) ; sans aucune entrée ni sortie réseau (NetworkPolicy
+  # construction-deb-sans-sortie) ; entrées en lecture seule, fermeture revérifiée contre le verrou, dépendances de build prises
+  # dans la fermeture seule ; artefact : le deb seul, en manifeste d'image OCI que publier-image pousse. Mise au point dans un pod
+  # d'essai avant signature (levier e ; essai du 11/11/2026, 18:25:55 à 18:32:04 UTC : deb 0b489d43, celui d'OBS, S1 et S3).
+  # Tâche privilégiée : la porte ne connaît pas encore son nom (règle construction_kata) ; elle sera étendue en S4d2, avant tout
+  # trigger
+  oci://sc-stockage.poc.test:5000/tekton/tasks/construire-deb:
+    - ref: sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a
+    # Brique 07d, étape 6 (signée le 26/11/2026 à 21:16:07 UTC, construction-go-signer_tache.log ; accord du propriétaire
+    # « J'autorise ») : 07d-deb-go126/deb/construire-deb.signee.yaml, gabarit de la 06 inchangé, rendu avec l'image de builder
+    # builds/builders/sbuild-debian13@627a3614 (Go amont go1.26.11 dans le chroot de sbuild, étape 5) : seule la ligne image change
+    # (deb-go-prealables.log, P3). Même nom, donc même NetworkPolicy construction-deb-sans-sortie et même règle construction_kata.
+    # Script joué tel quel dans un pod d'essai Kata avant signature (20:37:56 à 20:56:53 UTC, deb-go-essai-construire.log) : deb
+    # 1.0.0-3 7d39e428, binaire identique au banc. La version de la 06 (3726ff0b) reste listée : la provenance du deb en service
+    # (60f25f5c), la pipeline des déclencheurs (ed471138) et le rejeu de zéro en dépendent ; à revoir à la clôture de la 07d
+    - ref: sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+  # Brique 05, M4b (signée le 18/11/2026 entre 09:57:50 et 09:57:52 UTC, chrono.tsv ; accord permanent du 18/11) :
+  # 05-rpm-mock/fermeture/prefetch-rpm.signee.yaml, pod runc restreint (UID 65532, runAsNonRoot, capacités retirées, sans
+  # élévation) sans aucun secret, 2 CPU et 2 Gi ; image d'outillage de M3 par digest (essais-05/mock-rocky9@99790c13,
+  # « Option 1 ») ; sortie limitée par la CiliumNetworkPolicy prefetch-rpm-sortie (DNS, adresses publiques en 443, Zot).
+  # Télécharge les 222 rpm du buildroot depuis vault 9.7 selon la liste fixée par la pipeline (sha256 et taille de chaque rpm,
+  # rpm -K contre la clé de Rocky d'empreinte fixée), recalcule repodata (repomd.xml comparé à la valeur attendue) et copie
+  # l'image de bootstrap par digest ; résultat BOOTSTRAP_ARTIFACT_INPUTS pour Chains. Contenu signé relu avant versionnement :
+  # script substitué égal à celui joué dans le pod d'essai (sha256 572fb78c)
+  oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-rpm:
+    - ref: sha256:9afe09db6d97d065c29245417a44e54a147b5f32a7e37b7ff5f9616c8110893a
+    # Brique 05, cascade de M1b (signée le 20/11/2026 à 10:54:10 UTC, m1b-bundles-taches.log ; accord du propriétaire « Oui, signe
+    # et pousse ») : 05-rpm-mock/fermeture/prefetch-rpm.m1b.signee.yaml ; même gabarit que la version de M4b, seule l'image du
+    # pas change : outillage de M1b construit par la plateforme (builds/builders/mock-rocky9@70f8c412). Jouée dans un pod d'essai
+    # avant signature (10:48:02 UTC) : repomd.xml et arbre égaux à ceux de final (M4b). La version de M4b reste listée (revue du
+    # 20/11/2026 : « Oui, garde les deux »)
+    - ref: sha256:b9bbeba3e8c62113431cdb88aa74afe76bab13a28ab548a5b5ae6ffed22675dc
+  # Brique 05, M4c (signées le 18/11/2026 entre 14:52:19 et 14:52:23 UTC, chrono.tsv ; accord permanent du 18/11) :
+  # 05-rpm-mock/construction/preparer-rpm.signee.yaml, pod runc restreint (UID 65532, runAsNonRoot, capacités retirées, sans
+  # élévation) sans secret, images d'outils plateforme/outils-prefetch@68e0ae70 et plateforme/outils-horodatage@c7bebae2 ;
+  # sortie limitée par builds-sans-internet de la 08c (adresses privées : Forgejo, Zot). Clone le commit ; tire par digest la
+  # fermeture rpm (M4b), la fermeture applicative (S4b de la 06) et l'artefact de packaging (M4a) fixés par la pipeline
+  # sample-app-rpm ; reconstitue vendor/ (go mod vendor, GOPROXY=off) et marked (integrity du lockfile) ; place le spec et le
+  # verrou sous entrees/ ; déclare ses entrées à Chains. Jouée dans un pod d'essai avant signature (14:12:26 UTC : arbre
+  # entrees/ égal à celui de prealables) ; scripts signés égaux à ceux de l'essai
+  oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-rpm:
+    - ref: sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+  # Brique 05, M4c : 05-rpm-mock/construction/construire-rpm.signee.yaml, pas privilégié en root (Kata posé par le PipelineRun,
+  # taskRunSpecs), mock --isolation=simple --hermetic-build, 2 CPU et 6 Gi, image d'outillage de M3 par digest
+  # (essais-05/mock-rocky9@99790c13, « Option 1 ») ; sans aucune entrée ni sortie réseau (NetworkPolicy
+  # construction-rpm-sans-sortie, M3) ; entrées en lecture seule, fermeture rpm confrontée au verrou avant mock (nom et sigmd5 de
+  # chaque rpm), Source0 refaite et datée par l'époque fixée dans la pipeline ; artefact : le rpm binaire seul, en manifeste
+  # d'image OCI que publier-image pousse. Jouée dans un pod d'essai avant signature (14:12:44 à 14:15:23 UTC : rpm 864d55f4 et
+  # src.rpm c802e60a, ceux de M3) ; script signé égal à celui de l'essai. Tâche privilégiée : la porte ne connaît pas encore son
+  # nom (ni construction_kata, ni appariement à preparer-rpm)
+  oci://sc-stockage.poc.test:5000/tekton/tasks/construire-rpm:
+    - ref: sha256:d7f01398f188931c124273c8b5fb60e2a66c22e9d0a2dfcd229ecadee1e62164
+    # Brique 05, cascade de M1b (signée le 20/11/2026 à 10:54:10 UTC, m1b-bundles-taches.log ; même accord) :
+    # 05-rpm-mock/construction/construire-rpm.m1b.signee.yaml ; même gabarit que la version de M4c, seule l'image du pas change
+    # (mock-rocky9@70f8c412 de M1b). Jouée dans un pod d'essai Kata avant signature (10:50:01 UTC) : rpm de M3 et artefact
+    # 07b7bd6f, ceux de l'essai de M4c. La version de M4c reste listée (« Oui, garde les deux »)
+    - ref: sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+  # Brique 05, M1b (signées le 20/11/2026 à 08:57:02 UTC, m1b-signature-taches.log ; accord du propriétaire « Oui, signe ») :
+  # 05-rpm-mock/builders/prefetch-racine-rpm.signee.yaml, pod runc restreint (UID 65532, runAsNonRoot, capacités retirées, sans
+  # élévation) sans secret, image de l'amorce amont/rockylinux/rockylinux@ed654c69 figée (décision « (a) Figée » du 19/11,
+  # réserve mesurée : 44 paquets sur 146 en retard sur Rocky 9.8) ; sortie limitée par la CiliumNetworkPolicy
+  # prefetch-racine-rpm-sortie de la 08c (DNS, adresses publiques en 443, Zot ; témoins NT2). Tire en HTTPS seul les dépôts
+  # fixés par la pipeline (vault Rocky 9.8 et 9.7, archive EPEL 9.8) : clés et repomd.xml contrôlés par sha256 fixé, signature
+  # de repomd.xml vérifiée par gpgv, métadonnées et rpm de la liste contrôlés par sha256 ; lit dans Zot le manifeste de base du
+  # bootstrap (ee90dc0e) et sa couche, et les déclare dans BASE_ARTIFACT_INPUTS (déclaré, non écrit pour l'outillage). Jouée
+  # dans un pod d'essai avant signature (m1bt3), cas refusés PX1-PX5 ; rendu signé égal à celui validé par Tekton (TD1)
+  oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm:
+    - ref: sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251
+  # Brique 05, M1b : 05-rpm-mock/builders/construire-racine-rpm.signee.yaml, pas privilégié en root (Kata posé par le
+  # PipelineRun, taskRunSpecs), même image d'amorce figée ; sans aucune entrée ni sortie réseau (NetworkPolicy
+  # construction-racine-rpm-sans-sortie, posée le 20/11 ; témoins NT3 ; la tâche relève elle-même DNS et TCP coupés). Revérifie
+  # les entrées du prefetch, installe la racine par dnf-3 --installroot hors ligne (dnf.conf contrôlé par sha256), archive par
+  # tar bornée à SOURCE_DATE_EPOCH et s'arrête si le sha256 de la racine diffère de celui fixé par la pipeline (« Garder
+  # l'arrêt » : 7c07083c outillage, b063feb3 bootstrap) ; artefact en layout OCI que publier-image pousse. Racines et digests
+  # d'image (70f8c412, 6de899ac) reproduits dans Kata les 19 et 20/11 (un nœud, un hôte), cas refusés RZ1-RZ8. Tâche
+  # privilégiée : la porte ne connaît pas encore son nom
+  oci://sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm:
+    - ref: sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f

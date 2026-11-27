@@ -2227,3 +2227,57 @@ Rien n'est poussé dans git, et rien n'est nettoyé.
 - **Refus Kyverno.** Le compteur donne 5 refus de `PipelineRun`, les cinq témoins (répétitions 1 à 4 et le passage), et 1 refus de `Pod`, antérieur.
 - **« De 09:57:37 »** est bien la première ligne du journal de l'essai ; le lanceur y a écrit son départ à la même seconde.
 - **Suite, « ajout des deux tâches ».** C'est désormais mesuré. Le `taches.yml` déployé ne liste que des tâches : seize dépôts `tekton/tasks/`, aucun `tekton/pipelines/`, sous la seule clé `trusted_tasks`. La pipeline `f2` (`17aff581`) n'y est pas, ni sur la branche principale. Ajouter `cdcd0efb` (`prefetch-gomod`) et `da8ba68a` (`publier-fermeture`) suffit ; la pipeline `5820e5e7` n'a pas à être listée.
+
+## Liste revue sur la branche principale : relevé et prédictions de la répétition (10:18:58)
+
+**Objet.** Dernière étape de l'ordre décidé par le propriétaire (`17164cdf`) : ajouter les deux tâches sans Hermeto à la liste revue de la porte (`poc/bricks/08-trust-plane/politique/porte/taches.yml`), sur la branche principale, puis poser cette liste dans la ConfigMap `porte/porte`. Lister, c'est adopter : la porte accepte alors ces deux versions dans toute provenance qu'elle juge, pour la forme `gomod` seulement.
+
+**Ce qui est préparé ici**, sans rien écrire hors de cette branche :
+- [liste-revue.sh](liste-revue.sh), avec quatre modes :
+  - `rendre` ;
+  - `releve`, en lecture seule ;
+  - `repetition`, à sec ;
+  - `poser`, sur accord, après le commit sur la principale.
+- [liste/taches.yml](liste/taches.yml), la liste proposée, sha256 `bdefa74d…`.
+- [liste/taches.diff](liste/taches.diff), le diff proposé : 10 lignes ajoutées, 0 ôtée, applicable par `git apply`. Les textes ajoutés sont dans [liste/ajout-prefetch-gomod.txt](liste/ajout-prefetch-gomod.txt) et [liste/ajout-publier-fermeture.txt](liste/ajout-publier-fermeture.txt).
+
+**Règles suivies** (relecture du conseiller) :
+- **La base est la liste de la principale** (`git show`), jamais celle de cette branche. Celle-ci, `12b140e2`, n'a pas les références de la 07d : la poser retirerait ces références de la porte.
+- **Les références sont ajoutées en fin de leur bloc**, sous les clés existantes. Une seconde clé `prefetch-gomod:` serait un doublon YAML, qui ferait perdre `5e7e5662` et `170bef53`. En fin de bloc, la première référence de chaque clé ne change pas ; c'est elle que conforma donne comme version à jour (`latest_trusted_ref`, `trusted.rego` l. 650).
+- **Aucun `expires_on`.** Sans cette clé, aucune référence n'expire (`_unexpired_records`, l. 690 ; `trusted.rego` au commit `ebd3fbd2`, sha256 `36deb804…`, égal à la copie lue), et la règle `trusted_task.current` ne vise aucune tâche en service.
+- **Le commit précède la pose, et ce sont deux accords.** Des scripts de la principale vérifient que la liste déployée égale le fichier versionné (`s4d2.sh` l. 197, `porte-go.sh` P1, P2 et J0).
+- **La copie de travail de la principale appartient à la session 07d** (« Supply-chain SLSA L3 validation »). Ce script la lit comme un fichier et n'y écrit pas. Qui applique le diff sur la principale reste à décider par le propriétaire.
+- **Aucun Job de la porte**, et pas de `politique.sh` l. 1322, qui reconstruirait toutes les clés depuis la copie de travail.
+
+**Relevé** ([liste-revue-releve-2](resultats/liste-revue-releve-2.log) : 16 cas, 0 écart). Le relevé 1 ([liste-revue-releve-1](resultats/liste-revue-releve-1.log), gardé) avait un écart, venu de trois défauts du script :
+- la valeur attendue portait `oci://`, que la provenance n'écrit pas ;
+- `git log` et `git grep` partaient du dossier courant, si bien que le contrôle des lecteurs était vide. Les chemins sont désormais en `:/`, avec un témoin sur `publier-essai` qui trouve 3 lecteurs ;
+- le motif de la première référence était faux.
+
+Ce que le relevé 2 a mesuré :
+- **La même liste partout.** La liste de la principale, la liste déployée et le fichier de la copie de travail principale valent tous les trois `95a9f5fa…a6018a15d` (`e0f94cf4`, posée par la 07d le 26/11 à 21:51:07 UTC). Le `porte.rego` est le même sur la principale et dans le cluster (`f16c81ac`).
+- **La ConfigMap.** Ses gestionnaires sont `kubectl Apply` (23/11) et `kubectl-patch` (26/11 21:51:07). Elle a 14 clés, à resourceVersion `2530708` ; les 13 autres clés ont l'empreinte `4af753b9…`.
+- **Les bundles et le run.** Les tags `sans-hermeto` de Zot donnent `cdcd0efb…` et `da8ba68a…`. La provenance du PipelineRun d'essai, vérifiée par la clé de Chains, cite exactement ces deux digests.
+- **La liste d'avant.** Elle a 16 clés et 23 références, aucune date, et ne contient ni `cdcd0efb` ni `da8ba68a`. Les ancres retenues (`170bef53` et `7fa92ad3`) sont bien les dernières de leur bloc.
+- **Les lecteurs de la principale.** Aucun ne prend « la référence qui suit la clé » pour ces deux tâches. `ref_revue` ne demande que `publier-fermeture@7fa92ad3`, par préfixe.
+- **Activité concurrente.** La 07d commite sur la principale pendant ce relevé : la tête est passée de `ee6e41de` (10:05:14 UTC) à `bd49e9fc` (10:14:24 UTC). Aucun de ces commits ne touche la liste.
+
+**Prédictions de la répétition** (`liste-revue.sh repetition`, journal `liste-revue-repetition-1`). Rien n'est écrit, sauf un dossier de travail effacé à la fin. Le `--dry-run=server` est inscrit au journal d'audit de l'API.
+
+| Prédiction | Attendu |
+|---|---|
+| **LR1** | Le relevé redonne 16 cas sans écart, si la 07d n'a pas touché la liste entre-temps (sinon, l'écart est rapporté) |
+| **LR2** | Le rendu égale `liste/taches.yml` et `liste/taches.diff` versionnés. Le diff a 0 ligne ôtée et 10 ajoutées. `git apply` du diff sur la liste de la principale, hors dépôt, redonne la liste proposée |
+| **LR3** | Analyse par yq : 16 clés avant comme après, aux mêmes noms. Exactement 2 références en plus, `prefetch-gomod@cdcd0efb` et `publier-fermeture@da8ba68a`, et 0 en moins. Chaque clé garde sa première référence (`latest_trusted_ref`), et l'ordre d'avant est le début de l'ordre d'après. 25 références, aucune date |
+| **LR4** | `ec opa check` passe sous les deux listes, avec la bibliothèque `ebd3fbd2` de l'image de la porte. `ec opa test` : 39 tests sur 39 passent sous l'ancienne liste, et les résultats sont identiques sous la nouvelle |
+| **LR5** | **Première mesure de ce qui n'était que déduit.** `_fermeture_prouvee` est évaluée sur l'hôte, avec la vraie vérification de signature (`ec.sigstore.verify_attestation`, clé de Chains de `porte/porte`, lecture anonyme de Zot). Pour `essai@51a822e6` : 0 sous la liste d'avant, avec le motif « 2 provenance(s) vérifiée(s) par la clé de Chains, aucune conforme » ; 1 sous la liste proposée. Pour f2 `sample-app@74c265e7` : 1 sous les deux listes (non-régression) |
+| **LR6** | Cinq témoins, tous à 0 : une autre clé ; la liste avec `cdcd0efb` seule ; la liste avec `da8ba68a` seule ; un autre dépôt Forgejo ; la forme `deb` |
+| **LR7** | Le patch de la seule clé `taches.yml` en `--dry-run=server` passe sans message. La clé rendue vaut la liste proposée, et les 13 autres clés sont inchangées. Après coup, la liste déployée (`95a9f5fa…`) et la resourceVersion sont inchangées |
+| **LR8** | Bilan : 40 cas, 0 écart, code 0 |
+
+**Si LR5 ne donne pas 1 pour l'essai sous la liste proposée**, je le rapporte avant toute question d'accord. La liste n'est pas la seule condition de `_prefetch` : il faut aussi deux tâches, le résultat `CHAINS-GIT_URL`, le builder et le sujet.
+
+**Limites.**
+- `ec` v0.10.42, sur le poste. L'image en service de la porte n'est pas comparée à cette copie.
+- Rien n'est jugé sur une image : aucune construction ne lit la fermeture d'essai.
+- Les versions signées `tache/prefetch-gomod.v3.signee.yaml` et `tache/publier-fermeture.v2.signee.yaml` ne sont que sur cette branche, qui n'est pas poussée.
