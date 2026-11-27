@@ -137,6 +137,17 @@ Le déploiement (étape `deployer` : installation et redémarrage de Prometheus)
 | B3 | `p1` : `loki.write "sortie"` reçoit au moins une réponse 400, et `loki_write_dropped_entries_total{reason="ingester_error"}` y augmente d'au moins 1. `loki.write "relais"` ne perd rien |
 | B4 | Banc effacé, rien envoyé hors de la boucle locale |
 
+**Mesures du banc**, de 18:04:24Z à 18:05:14Z, commit `50664a54` ([b20-perte-banc.log](b20-perte-banc.log)) :
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| B1 | `p0` : ligne de 900 000 octets en 55 fragments, lue entière (1 sur 1), `| json` 1 ; courtes 10 sur 10 ; une seule réponse 204 par étage | Juste |
+| B2 | `p1` : ligne de 1 000 712 octets en 62 fragments. Loki : « max entry size '983040' bytes exceeded … length '1000712' bytes », `line_too_long` 1 ; longue 0 sur 1, courtes 10 sur 10 | Juste |
+| B3 | `loki.write "sortie"` : une réponse 400 (« final error sending batch, no retries left, dropping data »), `ingester_error` 11 ; `loki.write "relais"` : deux réponses 204, rien perdu | Juste |
+| B4 | Dossier du banc absent après la fin ; toutes les adresses du banc sont en 127.0.0.1 | Juste |
+
+**Ce que le banc ajoute :** Alloy compte tout le lot refusé, ici 11 entrées (la longue et les 10 courtes), alors que Loki n'en perd qu'une. C'est la surestimation de 15:58:48Z, reproduite. Une entrée sous le lot de 1 Mio part bien en un seul envoi, et `stage.cri` reconstitue 62 fragments.
+
 **Envoi réel** ([b20-perte-simulee.sh](../b20-perte-simulee.sh)), sur accord nommé et seulement si B1 à B3 sont justes :
 - **Écritures :** une requête de signature sans jeton, refusée, qui ajoute deux lignes d'environ 1 Mo à l'audit réel d'OpenBao, sans jeton ni écriture d'état. Ces deux lignes seront perdues pour Loki, et le fichier d'audit d'OpenBao les garde.
 - **Effet attendu :** une alerte critique `LignesPerdues` pendant environ 10 min, notifiée au seul récepteur local (D4 : aucune notification externe).

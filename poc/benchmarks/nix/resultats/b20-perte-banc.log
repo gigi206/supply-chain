@@ -1,0 +1,27 @@
+début : 2026-11-27T18:04:24Z ; b20-perte-banc.sh 16b84f803bd28e2b…
+archive de Loki : sha256 conforme
+archive d'Alloy : sha256 conforme
+loki, version 3.7.9 (branch: release-3.7.x, revision: d3b4a2f7)
+alloy, version v1.21.3 (branch: HEAD, revision: f2108cd)
+limite de la 19b :   max_line_size: 960KB
+Loki : -verify-config conforme
+prêts ; limite effective de Loki :  max_line_size: 960KB; max_line_size_truncate: false ; Alloy /-/ready : 200
+## avant
+## p0 (sous la limite)
+     p0 : ligne longue de 900000 octets en 55 fragments CRI, 10 courtes
+     p0 relu : courtes 10 sur 10 ; longue 1 sur 1 ; | json 1
+     alloy : loki_write_request_duration_seconds_count{component_id="loki.write.relais",component_path="/",host="127.0.0.1:31993",status_code="204"} 1
+     alloy : loki_write_request_duration_seconds_count{component_id="loki.write.sortie",component_path="/",host="127.0.0.1:31990",status_code="204"} 1
+## p1 (entre la limite et le lot)
+     p1 : ligne longue de 1000712 octets en 62 fragments CRI, 10 courtes
+     p1 relu : courtes 10 sur 10 ; longue 0 sur 1 ; | json 0
+     alloy : loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="127.0.0.1:31990",reason="ingester_error"} 11
+     alloy : loki_write_request_duration_seconds_count{component_id="loki.write.relais",component_path="/",host="127.0.0.1:31993",status_code="204"} 2
+     alloy : loki_write_request_duration_seconds_count{component_id="loki.write.sortie",component_path="/",host="127.0.0.1:31990",status_code="204"} 1
+     alloy : loki_write_request_duration_seconds_count{component_id="loki.write.sortie",component_path="/",host="127.0.0.1:31990",status_code="400"} 1
+     loki : loki_discarded_samples_total{format="loki",policy="",reason="line_too_long",retention_hours="720",tenant="fake"} 1
+## refus dans le journal de Loki
+     max entry size '983040' bytes exceeded for stream '{banc=\"b20p\", service_name=\"unknown_service\", stream=\"stdout\"}' while adding an entry with length '1000712' bytes
+## journal d'Alloy (avertissements et erreurs, 300 caractères)
+     ts=2026-11-27T18:05:09.635562135Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.sortie component=endpoint host=127.0.0.1:31990 status=400 tenant="" error="server returned HTTP status 400 Bad Request (400): max entry size '983040'
+fin : 2026-11-27T18:05:14Z ; banc effacé
