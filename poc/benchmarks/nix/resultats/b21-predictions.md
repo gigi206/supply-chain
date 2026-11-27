@@ -42,3 +42,13 @@ Il construit dans un store neuf, avec pour seul substitut `cache-openbao`, et é
 | T9 | K5 : 0 nom suspect, un seul `hex0-seed`, 0 ligne NONSOURCE | idem |
 | T10 | K6 : `nix build --rebuild` du binaire rend une sortie identique | idem |
 | T11 | La provenance (E5 et E6 de `b17.sh`) liste autant de sources que la fermeture a de FOD. Le sujet `bin/traefik` a un sha256 égal au fichier | `b21.log` |
+
+## Additif du 27/11/2026 : second passage de contrôle (avant de l'écrire)
+
+Le conseiller relève deux trous après le premier passage. Le journal de traefik n'est pas lu par K4, et le motif de K5 n'a été appliqué qu'aux chemins d'un store surtout substitué. Le second passage est [b21-controles-2.sh](../b21-controles-2.sh), sur le même store, en lecture seule, sur la boucle locale.
+
+| N° | Prédiction |
+|---|---|
+| T12 | `api.dashboard` vaut `true` par défaut quand l'API est activée. Avec `--api.dashboard=false`, `/dashboard/` rend 404 et `/api/version` rend toujours 200. Avec la valeur par défaut, `/dashboard/` rend 500, comme au premier passage |
+| T13 | Le journal de traefik, gardé, ne contient aucune ligne ERR, à part peut-être une ligne liée à `/dashboard/` dans le cas par défaut (à mesurer) |
+| T14 | Le motif de K5, appliqué aux noms de la fermeture des dérivations de `traefik` (`.drv` compris), ne trouve aucun nom Rust, `bootstrap-tools`, `busybox` ni `linux-amd64`. `hex0-seed` y figure une fois |
