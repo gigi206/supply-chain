@@ -154,3 +154,31 @@ et la définition de « This implementation » manquaient, et la clause de rési
   et deux lignes des paragraphes `Files` inchangés, relevées par `awk` après coup) : effet sur lintian non mesuré (R2) ; le copyright
   de la 1.0.0-3 en avait quatre, et lintian y rendait le code 0.
 Si la relecture change le texte, le générateur est modifié et relancé ; la date du changelog est gardée.
+
+## R1 : correction (note de 2026-11-27T13:01:56Z), sur avis du conseiller ; rien n'est réécrit
+
+- **Faux dans le texte produit par R1b** (`ff071ff1…`) : l'introduction disait que, « pour les notices prises dans un fichier source,
+  le préfixe de commentaire « // » et les blancs de début et de fin de ligne sont retirés ». C'est vrai pour les trois blocs
+  (`bloc()`), **faux pour l'en-tête de `memmove_amd64.s`** : `entete()` n'ôte que « // » suivi d'une espace, et trois lignes de
+  copyright gardent un retrait de 8 espaces. C'est une phrase non mesurée, le défaut même qui a causé la 1.0.0-4. L'introduction
+  donne désormais une règle par forme, et deux cas la mesurent.
+- **Cas sans pouvoir d'échec** : « partie qui suit l'en-tête égale à HEAD » comparait la queue prise dans HEAD à elle-même. Il compare
+  maintenant la queue produite à celle du copyright du commit `bf5ad049` (1.0.0-3), témoin indépendant.
+- **Notice 3** : seul « Lucent Technologies » était mesuré par le script. Quatre cas s'ajoutent : « Vita Nuova » (le seul fichier lié
+  est `memmove_amd64.s`), puis « Russ Cox », « Bruce Ellis » et « Forsyth » (aucun fichier lié). La recherche porte sur le nom seul,
+  plus large que la ligne de copyright datée. Ces noms figurent aussi dans `notices-go-amont.log`, avec 0 fichier lié hors « Vita Nuova
+  Holdings Limited » et « Lucent Technologies Inc ».
+- **Réserve, dépôt entre deux états** : `packaging/` est en 1.0.0-4, mais trois lecteurs restent sur la 1.0.0-3 :
+  - `deb-go.sh` (`PKGGO` épinglé à `b11c99a9`) ;
+  - `paquets.sh` de la 13a : `etape_deb_amont` compare le copyright du deb 1.0.0-3 à `CR3`, le fichier du dépôt, et sortirait
+    désormais en « ÉCART » ;
+  - `notices-go-amont.sh`, qui a servi une fois (A5).
+  Les constantes neuves relèvent de R2. Aucun script hors de la brique ne pousse ce dossier (`git grep` : seuls `paquets.sh` et
+  `taches.yml` nomment la 07d hors d'elle).
+- `dpkg-parsechangelog` (déjà sur l'hôte) lit la version `1.0.0-4` et l'horodatage `1795784193`, soit 2026-11-27T12:56:33Z.
+
+| Id | Prédiction (passage `-2`) | Confiance |
+|---|---|---|
+| R1a-2 | `verifier` ([journal](copyright-go-amont-verifier-2.log)) : 36 cas, 1 écart, le dernier (fichier encore celui de R1b) ; deux cas de retrait (3 lignes en retrait, 0 dans les blocs) ; queue égale à `bf5ad049` ; constats à 0 écart | Haute |
+| R1b-2 | `ecrire` ([journal](copyright-go-amont-ecrire-2.log)) puis `verifier` ([journal](copyright-go-amont-2.log)) : 36 cas, 0 écart ; sha256 autre que `ff071ff1…` (seule l'introduction change) | Haute |
+| R1d-2 | correctif régénéré ([journal](correctif-go-amont-2.log)) : 4 cas, 0 écart ; changements limités au hunk de l'introduction | Haute |

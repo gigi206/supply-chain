@@ -6,7 +6,7 @@
 # table : elle n'entre dans aucune expression ; chemin, repères et sha256 ci-dessous, mesurés à 2026-11-27T12:53:54Z). Extraction par
 # les fonctions entete() et bloc() de paquets.py (mêmes règles que le constat) ; chaque sha256 est comparé à celui de la table.
 # Contrôles : deux générations égales ; décodage inverse du fichier produit (chaque texte redonne son sha256) ; tout ce qui suit
-# l'en-tête égal octet pour octet à HEAD ; constat de paquets.py (blocs « Go » et « X11 ») ; expression DEP-5 du deb inchangée ;
+# l'en-tête égal octet pour octet à celui du commit bf5ad049 (1.0.0-3) ; règles de retrait de l'introduction mesurées ; constat de paquets.py (blocs « Go » et « X11 ») ; expression DEP-5 du deb inchangée ;
 # faits de l'introduction mesurés sur le binaire du deb 1.0.0-3 (même code Go ; R2 vérifie le binaire de la 1.0.0-4).
 # Limite : le constat de paquets.py ne couvre pas les trois blocs neufs ; seul le décodage inverse les couvre.
 # Usage (racine du dépôt) : bash <ce fichier> <journal> verifier|ecrire
@@ -23,9 +23,9 @@ CR=poc/bricks/07d-deb-go126/packaging/debian/copyright
 {
 echo "# Comment: de debian/copyright généré depuis go1.26.11, mode $MODE, $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD)"
 python3 -I - "$GOA" "$GOA_SHA" "$DEB3" "$DEB3_SHA" poc/bricks/13a-licences "$CR" "$MODE" \
-  <(git show "HEAD:$CR") <<'EOP'
+  <(git show "HEAD:$CR") <(git show "bf5ad049:$CR") <<'EOP'
 import hashlib, io, sys, tarfile
-GOA, GOA_SHA, DEB3, DEB3_SHA, D13A, CR, MODE, HEADCR = sys.argv[1:9]
+GOA, GOA_SHA, DEB3, DEB3_SHA, D13A, CR, MODE, HEADCR, CR0 = sys.argv[1:10]
 sys.path.insert(0, D13A)
 import json
 import paquets as P
@@ -69,6 +69,9 @@ attendu("fichiers liés (701 comme R0)", len(lies), 701)
 def porteurs(motif): return [c[7:] for c in lies if motif.encode() in src[c]]
 attendu("fichiers liés portant « Stephen L. Moshier » (notice 8)", porteurs("Stephen L. Moshier"), [])
 attendu("fichiers liés portant « Lucent Technologies » (notice 3)", porteurs("Lucent Technologies"), [MEM[7:]])
+attendu("fichiers liés portant « Vita Nuova » (notice 3)", porteurs("Vita Nuova"), [MEM[7:]])
+for nom in ("Russ Cox", "Bruce Ellis", "Forsyth"):   # nom seul : plus large que la ligne de copyright datée
+    attendu(f"fichiers liés portant « {nom} » (notice 3)", porteurs(nom), [])
 attendu("fichiers liés portant « Sun Microsystems » (notice 9)", porteurs("Sun Microsystems"), [SUN[7:]])
 attendu("fichiers liés portant « The fiat-crypto Authors »", porteurs("The fiat-crypto Authors"), [FIAT[7:]])
 attendu("fichiers liés portant « placed in the public domain »", porteurs("placed in the public domain"), [PD["chemin"][7:]])
@@ -80,23 +83,31 @@ T = {}
 for c, e in list(E.items()) + [(PD["chemin"], PD)]:
     T[c] = extraire(e)
     attendu(f"sha256 du texte de {c} ({e['forme']}) = table", sha(T[c]), e["texte_sha256"])
+# règles de l'introduction, mesurées : retrait gardé pour l'en-tête ; aucun blanc de début ni de fin pour les blocs
+attendu("en-tête de memmove : lignes en retrait gardées", sum(1 for l in T[MEM].split("\n") if l[:1] == " "), 3)
+attendu("blocs : aucune ligne à blanc de début ou de fin", [c for c in (FIAT, SUN, PD["chemin"]) for l in T[c].split("\n") if l != l.strip()], [])
 INTRO = [
     "Le binaire /usr/bin/sample-app contient, liée statiquement, la bibliothèque",
     "standard de Go amont go1.26.11, sans paquet Debian (brique 07d) : archive",
     "officielle de go.dev go1.26.11.linux-amd64.tar.gz, sha256",
     f"{GOA_SHA}.",
-    "Les textes ci-dessous sont recopiés de cette archive, à l'octet près, par",
-    "poc/bricks/07d-deb-go126/copyright-go-amont.sh ; pour les notices prises dans",
-    "un fichier source, le préfixe de commentaire « // » et les blancs de début et",
-    "de fin de ligne sont retirés. « Texte de la licence Go » : go/LICENSE",
-    "(BSD-3-Clause), puis go/PATENTS. « Texte de la licence X11 » : en-tête de",
+    "Les textes ci-dessous sont recopiés de cette archive par",
+    "poc/bricks/07d-deb-go126/copyright-go-amont.sh : go/LICENSE et go/PATENTS à",
+    "l'octet près ; pour l'en-tête de runtime/memmove_amd64.s, seul le préfixe",
+    "« // » suivi d'une espace est retiré, le retrait des lignes est gardé ; pour",
+    "les trois autres notices, prises au milieu d'un fichier, le préfixe « // » et",
+    "les blancs de début et de fin de ligne sont retirés.",
+    "« Texte de la licence Go » : go/LICENSE (BSD-3-Clause), puis go/PATENTS.",
+    "« Texte de la licence X11 » : en-tête de",
     "runtime/memmove_amd64.s (Inferno, MIT). Les autres notices sont celles des",
     "fichiers de go/src liés au binaire relevées par notices-liees.log et",
     "notices-liees-large.log (brique 07d) : fiat-crypto, SunPro, et le domaine",
     "public du code de référence de Rijndael (sans identifiant SPDX).",
     "Par rapport à la révision 1.0.0-3 : la notice 2 (The Go Authors) est portée",
-    "par go/LICENSE ; la notice 3 (Lucent, Vita Nuova) est réduite à l'en-tête de",
-    "runtime/memmove_amd64.s, seul fichier lié qui porte « Lucent Technologies » ;",
+    "par go/LICENSE ; la notice 3 (Lucent, Vita Nuova, Russ Cox, Ellis, Forsyth)",
+    "est réduite à l'en-tête de runtime/memmove_amd64.s, seul fichier lié qui porte",
+    "« Lucent Technologies » ou « Vita Nuova » ; aucun fichier lié ne porte",
+    "« Russ Cox », « Bruce Ellis » ni « Forsyth » ;",
     "la notice 8 (Moshier) est retirée, aucun fichier lié ne la porte ; la notice 9",
     "(Sun Microsystems) est remplacée par le bloc entier de math/log.go.",
 ]
@@ -143,7 +154,9 @@ attendu("décodage inverse du Comment: égal aux lignes générées", D == C, Tr
 for c, s, n in pos:
     txt = "\n".join(D[s:s + n]) + ("\n" if T[c].endswith("\n") else "")
     attendu(f"décodage de {c} : sha256 du texte", sha(txt), sha(T[c]))
-attendu("partie qui suit l'en-tête égale à HEAD (octet pour octet)", g1.endswith(queue) and g1[len(g1) - len(queue):] == queue, True)
+# la queue est prise dans HEAD : la comparer à HEAD ne prouverait rien ; témoin indépendant, le copyright du commit bf5ad049 (1.0.0-3)
+c0 = open(CR0, encoding="utf-8").read()
+attendu("partie qui suit l'en-tête égale à celle du commit bf5ad049 (octet pour octet)", g1[g1.index("\n\nFiles: *\n"):] == c0[c0.index("\n\nFiles: *\n"):], True)
 na = sum(1 for ch in "\n".join(D) if ord(ch) > 127)
 print(f"Comment: {len(D)} lignes ; caractères non ASCII : {na} ({''.join(sorted(set(ch for ch in ''.join(D) if ord(ch) > 127)))})")
 # constat de paquets.py, comme dans amont()
