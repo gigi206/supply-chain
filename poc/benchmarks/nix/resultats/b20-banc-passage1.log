@@ -1,0 +1,65 @@
+début : 2026-11-27T15:57:00Z ; b20-banc.sh 06cbf7ecbf01788c…
+banc prêt : audit banc/ ; transit/keys ["chains","lien","scanner","tsa","vex"] ; nix-transit/keys ["attestation","cache"]
+copie du cache : 2385 narinfo
+=== publier (BANC)
+début : 2026-11-27T15:57:02Z ; b20-publier.sh 1bf0ca2e8bcb03d5… ; BANC
+## S1 : préconditions
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+OK   clé attestation du serveur égale à l'archive
+OK   provenance de B19 : sha256 5f98b6cb60ac6569… égal à celui noté par la construction (b19.log)
+OK   web, app et image dans le store de B19 ; app et image absentes du cache ; web déjà publié (B16)
+     cache : 2385 narinfo, empreinte 0dc1341f4ddb00f2
+## S2 : préparation (fermeture de construction des 3 sorties, zstd, puis retrait de ce que le cache a déjà)
+     dérivations racines : 03akrcvzz2vmzblpxjishvycndvdlqs2-sample-app-web-1.0.0.drv 426z0x7dad3g1bjmyqxanw6nm8v2wpaf-sample-app-1.0.0.drv fi0r6m5za2wx6q9dmrqvnj0cmz7nh06i-sample-app.tar.gz.drv ; fermeture hors .drv : 1252 ; valides : 1252
+     fermeture copiée : 1252 narinfo
+OK   préparation : 917 narinfo neufs (app et image compris), 2.0G ; à adresse de contenu : 347
+     lignes Sig copiées du store : 0 ; compression Compression: zstd
+     lignes Sig après nettoyage : 0
+     T0 avant signature, clé banc-nix-1 seule : code 6 ; untrusted 567 (les chemins CA: sont acceptés sans signature)
+## S3 : provenance de B19 (écrite par la construction, signée telle quelle)
+     énoncé : 223819 octets, sha256 5f98b6cb60ac6569… ; sujets vx1fbc8parxv8hiv3nzb9imnfxzmcmyr-sample-app-web-1.0.0 b0q4g0vp1ak93lfx6c5dnnax65q55ygy-sample-app-1.0.0/bin/sample-app rmlxadavbrnq27iadlcpplak970bgxja-sample-app.tar.gz
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b20-cache reçu (26 octets, valeur jamais affichée)
+OK   jeton nix-b20-attestation reçu (26 octets, valeur jamais affichée)
+OK   banc : https://127.0.0.1:18204
+     séparation : jeton attestation sur sign/cache : HTTP 403 ; jeton cache sur sign/attestation : HTTP 403
+     lecture de sa clé : cache 200 ; attestation 200 ; croisée (jeton cache sur keys/attestation) 403
+## S5 : signature des narinfo neufs (supply-chain-nix-1)
+signer lot : 917 narinfo, 4 requête(s), 0.1 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S6 : signature de la provenance (supply-chain-attestation-1)
+signer DSSE : énoncé 223819 octets (sha256 5f98b6cb60ac6569…) ; PAE sha256 7b2339af755ead00… ; préfixe vault:v1 ; signature 64 octets ; keyid supply-chain-attestation-1
+## S7 : révocation
+     révocation de soi : cache HTTP 204 ; attestation HTTP 204
+     après révocation : sign/cache HTTP 403 ; sign/attestation HTTP 403
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé banc-nix-1 de 32 octets ; 917 signature(s) vérifiée(s), 0 en échec
+témoin altéré (02dd8a35jdfsmppqcnbvv0pckhbql48x.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé banc-nix-1 seule : code 4 ; untrusted 0
+verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 3 sujet(s)
+  sujet rmlxadavbrnq27iadlcpplak970bgxja-sample-app.tar.gz : sha256 02aac1646e67584f… présent dans l'énoncé
+  sujet sample-app : sha256 5be71d654eee2044… présent dans l'énoncé
+     témoin de clé : même enveloppe vérifiée avec la clé du cache (keyid changé)
+verifier DSSE (OpenSSL, clé banc-nix-1 de 32 octets) : signature REFUSÉE ; témoin altéré (un octet du payload) : refusé
+## S9 : fusion dans le cache (ajouts seulement)
+     cache : 3302 narinfo ; attestations/ : pm32a70mmsr9h1kim28glrq9yh5275jl.provenance.dsse.json rmlxadavbrnq27iadlcpplak970bgxja.provenance.dsse.json
+OK   les 2385 narinfo existants sont inchangés (0dc1341f4ddb00f2)
+## S10 : substitution dans un store vierge (cache complet)
+     image, app, web : RÉUSSIE ; chemins 6 ; NarHash de l'image égal à B19 : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 4 s ; chemins 3302 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b20-cache : politiques nix-signature, token_ttl 900
+     jeton nix-b20-attestation : politiques nix-attestation, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b20-cache 4 ; refus : anonyme 1,token-nix-b20-attestation 1
+     sign/attestation réussies, par identité : token-nix-b20-attestation 1 ; refus : anonyme 1,token-nix-b20-cache 1
+     empreintes des narinfo dans l'audit : 917 en clair ; égales à la préparation : OUI
+     PAE de la provenance dans l'audit : en clair ; égal au PAE de l'énoncé : OUI
+     enveloppe copiée dans /home/gigi/.cache/supply-chain-poc/nix-b20-banc/resultats (b19-provenance.dsse.json)
+fin : 2026-11-27T15:57:30Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal et de la provenance
+code 0
+=== cache réel inchangé
+     cache-openbao : 2385 narinfo ; attestations/ : 1 fichier(s)
+fin : 2026-11-27T15:57:30Z

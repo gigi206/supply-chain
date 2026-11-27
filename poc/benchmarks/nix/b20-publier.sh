@@ -125,8 +125,12 @@ etape() {
   echo "     fermeture copiée : $(ls "$STAGE"/*.narinfo | wc -l) narinfo"
   for f in "$STAGE"/*.narinfo; do
     [ -e "$DEST/${f##*/}" ] || continue
-    rm -f -- "$STAGE/$(sed -n 's/^URL: //p' "$f")" "$f"
+    rm -f -- "$f"
   done
+  # NAR orphelins seulement : deux chemins de même contenu partagent un NAR (banc du 27/11, 15:57, T1 en code 4).
+  sed -n 's/^URL: //p' "$STAGE"/*.narinfo | sort -u > "$W/nar-gardes.txt"
+  for n in "$STAGE"/nar/*; do grep -qxF "nar/${n##*/}" "$W/nar-gardes.txt" || rm -f -- "$n"; done
+  echo "     NAR gardés : $(ls "$STAGE/nar" | wc -l) pour $(wc -l < "$W/nar-gardes.txt") URL distinctes"
   for x in "$APP" "$IMG"; do [ -e "$STAGE/${x:11:32}.narinfo" ] || { ko "préparation : ${x##*/} manque"; return 1; }; done
   echo "OK   préparation : $(ls "$STAGE"/*.narinfo | wc -l) narinfo neufs (app et image compris), $(du -sh "$STAGE" | cut -f1) ; à adresse de contenu : $(grep -l '^CA:' "$STAGE"/*.narinfo | wc -l)"
   echo "     lignes Sig copiées du store : $(cat "$STAGE"/*.narinfo | grep -c '^Sig:') ; compression $(grep -h '^Compression' "$STAGE"/*.narinfo | sort -u | paste -sd, -)"
