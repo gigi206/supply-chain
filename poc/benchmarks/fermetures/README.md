@@ -2639,7 +2639,7 @@ Deux précisions de forme s'y ajoutent :
 - **S1a et T1a disent moins que le tableau.** S1a mesure 62 après la fusion avec l'option. « Elle ne régénère pas le CPE `golang:go` » est une déduction, pas une lecture. T1a ne dit rien de l'option : tel quel, les CPE de chi n'ajoutaient déjà rien aux 5.
 - **Réserve ajoutée** : la sortie SPDX de Hermeto, si elle existe, n'est pas mesurée.
 
-**Cadre du tableau à venir.** D'après ces mesures, « le bon SBOM » (type `library`, version, PURL typé ou CPE juste, `distro=` et `upstream=` pour le deb) s'obtient en réécrivant les composants autour de n'importe quel téléchargeur. Ce critère ne départage donc pas les candidats à lui seul : la licence, la couverture de deb et de rpm, et l'entretien les départagent.
+**Cadre du tableau à venir.** D'après ces mesures, « le bon SBOM » (type `library`, version, PURL typé ou CPE juste, `distro=` et `upstream=` pour le deb) s'obtient en réécrivant les composants autour de n'importe quel téléchargeur. Ce critère ne départage donc pas les candidats à lui seul : la licence, la couverture de deb et de rpm, et l'entretien les départagent. *(Révisé le 27/11 : la prise en charge de deb et de rpm est celle de la 05 et de la 06, qui comptent pour le propriétaire ; voir « Décision du propriétaire : les chaînes de la 05 et de la 06 comptent ».)*
 
 ## Tableau des candidats, sur papier (14:38:38)
 
@@ -2724,6 +2724,7 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
 | Code que nous porterions | les contrôles autour (celui du verrou npm avant Hermeto existe déjà, tâche de la 06) ; la réécriture du SBOM (generic, rpm) ; deb hors de Hermeto | un lecteur et un téléchargeur par écosystème : ce que le critère écarte | un adaptateur par écosystème (ADR 0007) : appel de l'outil, parade à la classe 4, réécriture du SBOM ; volume N | nixpkgs pour base ; au plus nos recettes pour les logiciels livrés (position provisoire du propriétaire, 27/11, relayée) ; couche SBOM non mesurée |
 | Classe 3 : source hors verrou acceptée (avis classés d'après leur seul résumé) | gems et archives sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | N | N |
 | Classe 4 : code du projet exécuté au prefetch (avis classés d'après leur seul résumé) | il neutralise `.cargo/config.toml` et `.bundle/` (C). [GHSA-fx94-7jj8-99cw](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fx94-7jj8-99cw) : yarn lance les scripts de cycle de vie d'espaces de travail imbriqués, corrigé en 0.65.1 (A) | `python3` seul, 0 connexion, corpus entier sous strace (M) | témoin H4 incomplet : `cargo vendor` seul ne lance pas le faux `rustc` (M) ; le reste N | N |
+| Fermeture consommable par les chaînes en service (ligne ajoutée le 27/11) : Go en proxy fichier (08, 04, 10) ou en cache de modules (05, 06), npm à plat (étapes d'assemblage de deb et de rpm, `licences.py`) | c'est la référence : ces chaînes lisent l'arborescence de Hermeto (P, carte de bascule) | Go et npm : mêmes résultats que Hermeto chez ces consommateurs (M, T7, T11 à T14) | N | N |
 
 ### Objections du propriétaire à Hermeto : ce qui est établi
 
@@ -2764,7 +2765,7 @@ La recherche s'est limitée aux titres qui contiennent « generic » et à quelq
 
 ### Ce que le propriétaire tranche
 
-- **Le sens de deb et de rpm** : image, construction, ou les deux.
+- **Le sens de deb et de rpm** : image, construction, ou les deux. *(Tranché le 27/11 : « Image et construction », puis « Oui, elles comptent » pour les chaînes de la 05 et de la 06 ; voir les deux décisions plus bas.)*
 - **Les cases à vérifier** : celles de Natifs, celles de Nix, ou les jugements non mesurés des formes exactes de Hermeto (cargo, pypi, gem, maven, rpm, et les PURL qualifiés de npm et de golang).
 - **Le numéro de la PR**, ou le retrait de la phrase.
 
@@ -2811,4 +2812,34 @@ La même tâche `prefetch-deb` sert aussi la construction. La pipeline `prefetch
 - qui produit les listes n'est pas lu (N). `bootstrap-liste.txt` (10 rpm : dépôt, fichier, sha256) est nommée par `m1b-builders.sh` ; `paquets.txt`, par `prefetch-deb.yaml` et des scripts de la 06 et de la 07d. C'est une part du code à porter, quel que soit le candidat ;
 - rien ne compare ces chaînes au backend rpm de Hermeto.
 
-**Ce qui revient au propriétaire.** Ces chaînes de la 05 et de la 06 comptent-elles pour la couverture de deb et de rpm, ou le remplaçant doit-il la porter lui-même ? Restent aussi les cases à vérifier et le numéro de la PR.
+**Ce qui revient au propriétaire.** Ces chaînes de la 05 et de la 06 comptent-elles pour la couverture de deb et de rpm, ou le remplaçant doit-il la porter lui-même ? Restent aussi les cases à vérifier et le numéro de la PR. *(Tranché : voir la décision suivante.)*
+
+## Décision du propriétaire : les chaînes de la 05 et de la 06 comptent (15:03:58)
+
+**Décision** : « Oui, elles comptent ». C'est le libellé proposé, choisi en réponse à la question « Les chaînes de la 05 et de la 06 comptent-elles pour la couverture de deb et rpm ? ».
+
+**Portée : la prise en charge.** Le remplaçant de Hermeto n'a pas à porter deb et rpm, ni en image ni en construction. L'exigence avait deux moitiés : « en prise en charge et savoir générer les bons sbom ». Seule la première est tranchée. Sur ces quatre lignes, la seconde reste ouverte :
+- les quatre tâches de racine ne mentionnent pas le SBOM ;
+- `paquets.txt` ne porte pas le paquet source ;
+- le producteur des listes n'est pas lu ;
+- leur exécution n'est pas relue ;
+- elles ne font que des images de construction.
+
+La phrase du cadre du tableau, « la licence, la couverture de deb et de rpm, et l'entretien les départagent », est annotée comme révisée.
+
+**Contrainte ajoutée au tableau.** Les chaînes qui comptent consomment elles-mêmes une fermeture de langage :
+- la 06 appelle Hermeto, en `gomod` et `npm` (journal 3) ;
+- ses étapes et celles de la 05 lisent Go en cache de modules et npm à plat (carte de bascule).
+
+Tout candidat doit donc livrer une fermeture que ces chaînes consomment, ou payer leur adaptation. C'est mesuré pour nos lecteurs (T7, T11 à T14). Pour Natifs et Nix, c'est N. La ligne est ajoutée aux transversales.
+
+**Suite proposée au propriétaire** (rien n'est lancé avant sa réponse) :
+- **Nix, à sec** : lire nixpkgs, en lecture seule, à la révision épinglée par le `flake.lock` de B18, pour les types de langage du tableau. Ce que vaut un « oui », fixé avant toute lecture :
+  - le verrou du projet est lu tel quel ; une conversion préalable vers un format Nix compte comme du code à porter ;
+  - chaque dépendance a son empreinte ;
+  - rien du projet n'est exécuté au prefetch (classe 4) ;
+  - la fermeture est consommable par la 05 et la 06, ou le coût de l'adaptation est nommé ;
+  - chaque case dit « oui », « non » ou N, avec la source lue. Aucune case de mémoire.
+- **Formes exactes de Hermeto** : juger par Grype ses PURL de cargo, pypi, gem, maven et rpm, et ses PURL qualifiés de npm et golang. Il faudrait tirer la base une troisième fois, ce qui demande un accord. Cela chiffre la réécriture du SBOM, sans départager les candidats.
+
+**La PR refusée.** Le numéro n'a pas été donné. Le défaut consigné tient : la phrase sera retirée avant toute poussée.
