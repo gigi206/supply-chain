@@ -1017,3 +1017,14 @@ Les mesures pour la revue sont au journal. Constat : le bloc « Texte de la lice
 `LICENSE` de l'archive, contrairement à ce qu'il dit : « Google Inc. » au lieu de « Google LLC », « All rights reserved », et la clause de
 brevets de Debian au lieu de `PATENTS`. Rien n'est corrigé ; une correction demanderait une révision 1.0.0-4. Restent la revue des trois
 entrées, le passage `-2`, puis l'étape 9.
+
+## Additif (note de 2026-11-27T10:31:23Z) : notices du `Comment:` mesurées dans go1.26.11 (A5)
+
+[Résultat](../13a-licences/resultats/paquets-predictions.md) ([journal](resultats/notices-go-amont.log)), A5 en partie tenue :
+- **notice 3** : un seul fichier lié, `runtime/memmove_amd64.s`, qui ne nomme que Lucent, Vita Nuova Holdings et The Go Authors ;
+  les quatre autres ayants droit cités par le `Comment:` ne sont que dans `cmd/` ou dans des fichiers non liés ;
+- **notice 8** (Moshier) : aucun fichier lié ;
+- **notice 9** (Sun) : `math/log.go` est lié, et sa notice SunPro n'est pas dans la table.
+
+L'erreur sur la provenance (« texte repris du fichier LICENSE de l'archive ») vient du correctif écrit par la session sans mesure, et
+validé le 26/11 ; l'écart « Google Inc. » / « Google LLC » était ouvert depuis le 16/11 (README de la 13a).

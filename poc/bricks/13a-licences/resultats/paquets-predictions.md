@@ -661,3 +661,30 @@ binaire du deb 1.0.0-3. Journal : `poc/bricks/07d-deb-go126/resultats/notices-go
 Correction de la note des résultats (rien n'est réécrit) : « seul écart, la provenance d'Inferno » sous-décrit l'insertion du bloc X11.
 Le bloc compte 163 mots, l'en-tête 219 : l'écart couvre la provenance d'Inferno **et** les lignes de copyright (l'affichage coupe à
 70 caractères).
+
+## Résultat de A5 (écrit à 2026-11-27T10:31:23Z)
+
+Lancé à 10:30:30Z (en-tête), HEAD `32ba3e4a`, celui de la prédiction ;
+[journal](../../07d-deb-go126/resultats/notices-go-amont.log) : 4 cas, 0 écart. 5 739 fichiers de `go/src` lus (hors `testdata` et `_test.go`).
+
+| Ayant droit (notice) | Fichiers | Hors de `cmd/` | Liés au binaire |
+|---|---|---|---|
+| Lucent Technologies Inc (3) | 78 | 9 (`runtime/memmove_*.s`, `memclr_arm.s`, `vlop_*.s`, `vlrt.go`) | 1 : `runtime/memmove_amd64.s` |
+| Vita Nuova Holdings Limited (3) | 78 | 9 | 1 : `runtime/memmove_amd64.s` |
+| Vita Nuova Limited, Bruce Ellis, Forsyth (3) | 69 chacun | 0 | 0 |
+| Russ Cox (3) | 4 | 2 | 0 |
+| Stephen L. Moshier (8) | 12 (`math`, `math/cmplx`) | 12 | 0 |
+| Sun Microsystems (9) | 15 (`math`) | 15 | 1 : `math/log.go` |
+
+**A5 : en partie tenue.** Notice 3 : tenue, sauf deux points : « Vita Nuova Limited » est présent (dans `cmd/` seulement), et Russ Cox
+figure dans 2 fichiers hors de `cmd/`, non liés. Notices 8 et 9 : **fausse pour Moshier** (aucun fichier lié) ; tenue pour Sun
+(`math/log.go` lié).
+
+**Conséquences pour la revue** (lecture, rien n'est changé)
+- La notice 3 du `Comment:` nomme quatre ayants droit (Vita Nuova Limited, Russ Cox, Bruce Ellis, Forsyth) qui ne figurent pas dans le
+  seul fichier lié. La notice 8 (Moshier) ne couvre aucun fichier lié.
+- `math/log.go`, lié, porte la notice de SunPro (« Permission to use, copy, modify, and distribute this software is freely granted,
+  provided that this notice is preserved »). La table ne la porte pas. Debian la rangeait sous `License: Go` (paragraphe 9 de la 13a,
+  gardé par `lies`), d'où `BSD-3-Clause` : même pratique que l'expression du 12/11. La liste SPDX 3.27.0 a un identifiant `SunPro`
+  (fichier `details/SunPro.json` présent) ; `policy.json` ne le nomme pas.
+- Limite de la méthode : un fichier est « lié » si son chemin figure dans la table des lignes du binaire (méthode de `x11-fichiers.py`).
