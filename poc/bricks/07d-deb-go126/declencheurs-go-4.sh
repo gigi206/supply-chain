@@ -42,7 +42,7 @@ D06=$h/../06-deb-sbuild/deb
 T=$HOME/.cache/supply-chain-poc/07d/declencheurs-go-4
 mkdir -p "$T"
 
-PIPE06=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a0f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b   # EN SERVICE : pipeline 1.0.0-3 (étape 7 ; nom gardé)
+PIPE06=$REG/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b   # EN SERVICE : pipeline 1.0.0-3 (étape 7 ; nom gardé)
 PIPEGO=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af   # 1.0.0-4 (construction-go-4-bundle_pipeline.log)
 RATTRAPAGE_IMG=$REG/plateforme/rattrapage@sha256:c3992728ff77d2d7b412626ab2c34de8d84154bb384aae572042b9aabe0e3c03       # politique.sh (08), RATTRAPAGE_DIGEST
 A=734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97   # EN SERVICE : deb 1.0.0-3 (nom gardé)

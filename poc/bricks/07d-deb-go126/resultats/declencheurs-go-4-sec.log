@@ -1,0 +1,3 @@
+# declencheurs-go-4.sh sec, 2026-11-27T16:00:51Z, 0d955aa2, journal declencheurs-go-4-sec.log
+## gabarit en service
+KO   S1 bundle du gabarit en service : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b (attendu : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a0f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b)
