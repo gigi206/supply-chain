@@ -93,3 +93,11 @@ Le déploiement (étape `deployer` : installation et redémarrage de Prometheus)
 | P1 | [b20-regles.log](../../../bricks/19-observabilite/resultats/b20-regles.log) : promtool 3.13.5, « SUCCESS: 18 rules found », puis « SUCCESS » pour tous les tests | Juste |
 | P2 | [b20-reference.log](../../../bricks/19-observabilite/resultats/b20-reference.log) : la nouvelle expression rend « (aucun résultat) ». Les autres expressions d'alerte ne rendent aucune série, donc aucune alerte ne sonnerait à 16:36Z | Juste |
 | P3 | À 16:37:09Z, `/etc/prometheus/regles/alertes.yml` garde le sha256 `a2d66710…`, et la copie `/tmp/regles-test` de la VM est effacée | Juste |
+
+**Déploiement.** Accord nommé, mot pour mot : « Oui ». Il répond à « Déployer LignesPerdues (installation et redémarrage de Prometheus) ? ». Le déploiement passe par `JALON=b20 mise run observabilite -- deployer`.
+
+| N° | Prédiction | Mesure |
+|---|---|---|
+| D1 | Prometheus redémarre, `active`. L'API liste 18 règles, toutes `ok`, et `LignesPerdues` y est `inactive` | `19-observabilite/resultats/b20-deployer.log` |
+| D2 | Le fichier en service a le même sha256 que `config/regles/alertes.yml` du dépôt | relevé après l'étape |
+| D3 | La collecte reprend : toutes les cibles hors OpenBao sont `up` dans la minute, et aucune alerte ne sonne, `CollecteEnPanne` comprise (`for: 5m`) | relevé après l'étape |
