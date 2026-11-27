@@ -204,3 +204,21 @@ Décision « Je valide », verbatim (message à 14:22:37Z), sur la question « V
 « Je valide » et « À corriger »). Le texte validé est le fichier `packaging/debian/copyright` de sha256
 `d8a1747ffc5499ca91c50744f331c679a0c42aa9db7c7b969e7e7fec2282310f`, envoyé en entier au propriétaire. R3 vérifiera que l'artefact
 de packaging poussé dans Zot porte ce fichier, à l'octet près. **R1 : fait.** Suite : R2, à sec d'abord.
+
+## R2 : correction de la carte et partie hôte (note de 2026-11-27T14:27:09Z), sur avis du conseiller
+
+**Correction de la carte (rien n'est réécrit)** : la ligne R2 dit « build sur l'hôte », accord « — ». C'est faux. Le deb se construit dans
+le pod Kata d'essai de `deb-go.sh essai`, comme la 1.0.0-3, donc **sur accord nommé**. Seuls `prealables`, `admission` (dry-run serveur,
+rien créé, lancé sans accord le 26/11), `analyse`, `lintian` et `scan` tournent sur l'hôte. L'autre voie, le build direct par la
+plateforme (R6), ferait d'un échec de lintian ou des étapes `*_amont` un digest signé de plus dans Zot.
+
+**Copie plutôt que paramètre** : `deb-go.sh` efface son dossier `07d/deb-go` par des `find` à racine littérale, et `construction-go.sh`
+lit ce dossier (`construire-deb.yaml`, `entrees.tar`). La 1.0.0-4 passe donc par une copie, `deb-go-4.sh`, qui a son propre dossier
+`07d/deb-go-4` et ses journaux `deb-go-4-*.log`. Son `diff` avec l'original sera consigné.
+
+**Digest du packaging, mesuré à la main** (14:25:53Z, HEAD `8e0704f4`, `oras push --oci-layout` de `pousser()`, deux layouts) :
+`sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3` deux fois. C'est la prédiction de P2 dans `deb-go-4.sh`.
+
+| Id | Prédiction ([`source-lintian-4.sh`](../source-lintian-4.sh), [journal](source-lintian-4.log)) | Confiance |
+|---|---|---|
+| R2a | 8 cas, 0 écart. Le témoin (debian/ de `bf5ad049`, src du banc G) redonne le `.dsc` du pod de la 1.0.0-3 (`793d29fd…`). Le `.dsc` de la 1.0.0-4 est autre, et devient la prédiction de L0. Lintian 2.122.0 sur les deux sources : code 0, les deux mêmes étiquettes `I:` qu'en 1.0.0-3, aucune sur le copyright | Moyenne : méthode tenue pour T et G du banc (`lintian-go.sh`), jamais jouée sur un copyright de cette taille |
