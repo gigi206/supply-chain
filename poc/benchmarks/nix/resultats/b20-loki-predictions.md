@@ -111,3 +111,42 @@ Le déploiement (étape `deployer` : installation et redémarrage de Prometheus)
 | D3 | À 17:16:45Z, les 9 cibles sont `up`, OpenBao compris, et `ALERTS` est vide. À 17:23:05Z, `up == 0` et `ALERTS` sont vides ; `LignesPerdues` est `ok` et `inactive`, sans erreur, avec une dernière évaluation à 17:22:37Z. L'auditeur lit dans Grafana 0 alerte `LignesPerdues` | Juste |
 
 **Pas encore exercée sur une perte réelle :** seuls les tests promtool font sonner l'alerte. Il n'y a pas eu d'incident simulé comme ceux d'O4.
+
+## Additif du 27/11/2026 : simulation d'une perte (choix « Simuler une perte »)
+
+**Choix du propriétaire, mot pour mot :** « Simuler une perte (Recommandé) ». L'option annonçait un banc jetable, puis, sur accord nommé, un témoin sans jeton sur le vrai trajet, avec deux lignes d'environ 1 Mo dans l'audit d'OpenBao et une alerte critique pendant environ 10 min.
+
+**Constat préalable, en lecture seule (17:54Z) :** sur le Prometheus réel, l'expression de `LignesPerdues` évaluée de 15:50Z à 16:15Z (`query_range`, pas de 60 s) rend `ingester_error` à environ 73, de 16:00Z à 16:08Z. Elle aurait donc sonné sur la perte de 15:58:48Z, si elle avait été déployée. Le déclenchement, la notification et la lecture dans Grafana restent à exercer.
+
+**Principe :** reprendre le témoin de [b20-loki-temoin.sh](../b20-loki-temoin.sh) avec un `input` de 1 000 000 caractères au lieu de 300 000.
+- **Taille des lignes :** au rapport mesuré sur le banc OpenBao (300 000 caractères donnent 300 448 et 300 712 octets), les deux lignes d'audit feraient environ 1 000 450 et 1 000 712 octets. C'est au-dessus de la limite de Loki (983 040) et sous le lot de 1 Mio de `loki.write` (1 048 576).
+- **Trajet :** audit d'OpenBao, sortie standard du pod, fichier CRI découpé en fragments de 16 Ko, Alloy du nœud (`stage.cri`, 100 fragments au plus), relais de sc-stockage, puis Loki, qui doit refuser en 400. Le relais compte alors des entrées perdues (`ingester_error`), ce que voit `LignesPerdues`.
+- **Inconnue :** la doc d'Alloy 1.21 ne dit pas ce que devient une entrée proche du lot. D'où le banc avant tout envoi réel.
+
+**Banc** ([b20-perte-banc.sh](../b20-perte-banc.sh)) : un Loki 3.7.9 et un Alloy 1.21.3 jetables, sur la boucle locale, sans TLS, archives de la 19b en cache.
+- **Loki :** `limits_config` lu dans `config/loki.yaml` de la 19b, donc 960KB.
+- **Alloy :** les deux étages du trajet dans un seul processus. D'abord un fichier CRI, `stage.cri` et `loki.write "relais"`, puis `loki.source.api "relais"` et `loki.write "sortie"` vers Loki, avec les réglages par défaut du relais (lot de 1 Mio).
+- **Cas :** chacun écrit 5 lignes courtes, une ligne longue découpée en fragments CRI de 16 384 octets, puis 5 lignes courtes :
+  - `p1` : ligne de 1 000 712 octets, entre la limite et le lot ;
+  - `p0`, témoin de contrôle : ligne de 900 000 octets, sous la limite.
+
+| N° | Prédiction |
+|---|---|
+| B1 | `p0` : la ligne de 900 000 octets est reconstituée par `stage.cri` et lue entière dans Loki, `| json` compris. Ses 10 lignes courtes sont lues aussi |
+| B2 | `p1` : Loki refuse la ligne longue (« max entry size '983040' bytes exceeded »), et `loki_discarded_samples_total{reason="line_too_long"}` vaut 1. Les 10 lignes courtes sont lues dans Loki |
+| B3 | `p1` : `loki.write "sortie"` reçoit au moins une réponse 400, et `loki_write_dropped_entries_total{reason="ingester_error"}` y augmente d'au moins 1. `loki.write "relais"` ne perd rien |
+| B4 | Banc effacé, rien envoyé hors de la boucle locale |
+
+**Envoi réel** ([b20-perte-simulee.sh](../b20-perte-simulee.sh)), sur accord nommé et seulement si B1 à B3 sont justes :
+- **Écritures :** une requête de signature sans jeton, refusée, qui ajoute deux lignes d'environ 1 Mo à l'audit réel d'OpenBao, sans jeton ni écriture d'état. Ces deux lignes seront perdues pour Loki, et le fichier d'audit d'OpenBao les garde.
+- **Effet attendu :** une alerte critique `LignesPerdues` pendant environ 10 min, notifiée au seul récepteur local (D4 : aucune notification externe).
+
+| N° | Prédiction |
+|---|---|
+| S1 | Avant : `LignesPerdues` inactive dans Prometheus et absente d'Alertmanager. La requête sans jeton est refusée (403) |
+| S2 | Loki compte 2 rejets `line_too_long` de plus. Les lignes du marqueur sont absentes de Loki |
+| S3 | Le relais reçoit au moins une réponse 400 de plus, et `ingester_error` augmente d'au moins 2 : c'est la surestimation déjà connue, plus les lignes courtes du même lot |
+| S4 | `LignesPerdues` passe en `firing` dans Prometheus et en `active` dans Alertmanager moins de 3 min après la requête, avec `reason="ingester_error"`. Une notification `firing` est reçue par le récepteur local |
+| S5 | L'auditeur lit à travers Grafana la série `ALERTS{alertname="LignesPerdues", alertstate="firing"}`, puis la notification du récepteur dans Loki (`{unite="recepteur-alertes.service"} |= "LignesPerdues"`) |
+| S6 | L'alerte se résout seule, entre 9 et 13 min après la requête, quand la perte sort de la fenêtre de 10 min. Une notification `resolved` est reçue |
+| S7 | Aucune autre alerte ne sonne pendant l'essai, et aucun jeton n'apparaît dans le journal |
