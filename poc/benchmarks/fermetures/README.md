@@ -2632,3 +2632,11 @@ Deux précisions de forme s'y ajoutent :
   - `pkg:generic` sans version n'est jamais jugé ;
   - un PURL typé suffit (npm, golang) ;
   - un CPE fourni est perdu par la fusion (G3L).
+
+**Erratum du constat révisé (13:08:55)**, sur relecture du conseiller :
+- **« Perd 22 vulnérabilités ».** Ce qui est mesuré, ce sont 22 CVE trouvées par CPE seulement, sans équivalent parmi les `GO-…` gardés, et **non triées**. Certaines peuvent viser la chaîne d'outils (`cmd/go`) plutôt qu'un binaire compilé ; c'est non vérifié. La perte réelle de vulnérabilités n'est donc pas mesurée. Ce qui est mesuré : la fusion annule un CPE fourni (G3L), et retire les correspondances que seul un CPE apportait.
+- **Un « défaut » de la 07a ?** Aucun choix d'écarter les CPE n'est consigné (`git grep -i cpe` sur la principale : README et résultats de la 07a, `outil/main.go`, `sbom_merge.py`, `docs/`). Seule une ligne du README de la 07a cite des correspondances `nvd:cpe`, mesurées sur l'hôte. La perte est donc non consignée ; rien ne dit si elle est voulue.
+- **S1a et T1a disent moins que le tableau.** S1a mesure 62 après la fusion avec l'option. « Elle ne régénère pas le CPE `golang:go` » est une déduction, pas une lecture. T1a ne dit rien de l'option : tel quel, les CPE de chi n'ajoutaient déjà rien aux 5.
+- **Réserve ajoutée** : la sortie SPDX de Hermeto, si elle existe, n'est pas mesurée.
+
+**Cadre du tableau à venir.** D'après ces mesures, « le bon SBOM » (type `library`, version, PURL typé ou CPE juste, `distro=` et `upstream=` pour le deb) s'obtient en réécrivant les composants autour de n'importe quel téléchargeur. Ce critère ne départage donc pas les candidats à lui seul : la licence, la couverture de deb et de rpm, et l'entretien les départagent.
