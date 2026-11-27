@@ -1,0 +1,51 @@
+# declencheurs-go-4.sh reconstruire, 2026-11-27T16:07:10Z, ce9507ca, journal declencheurs-go-4-reconstruire.log
+accord du propriétaire, recopié : « J'autorise les deux »
+## départ
+OK   R0 bundle du gabarit en service : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   R0 PipelineRuns en cours dans builds : 0
+OK   R0 CronJob rattrapage-deb suspendu : false
+OK   R0 tête de main dans Forgejo : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   R0 sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : bundle : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b
+enveloppes de Chains : 17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 4, 734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97 6
+OK   R0 sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f archivé : declencheurs-go-4-ancien-pr.json (UID 9d20986c-c149-4bbd-8666-1d796122a640, IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb IMAGE_DIGEST=sha256:734e2abd6ea8…)
+## suspension, purge
+OK   R1 CronJob rattrapage-deb suspendu : true
+OK   R1 passages actifs de rattrapage-deb : 0
+OK   R1 sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f purgé : 
+OK   R1 TaskRuns restants de sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : 0
+     pods restants de sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : 0
+OK   R2 CronJob rattrapage-deb repris à 2026-11-27T16:07:11Z : false
+## reconstruction par le rattrapage
+OK   R2 sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f recréé : pipelinerun.tekton.dev/sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f
+     créé à 2026-11-27T16:08:01Z, UID c8945ca4-2fe4-47f8-8555-8e0d485aeb7a
+OK   R2 UID différent de l'ancien : oui
+OK   R2 origine (étiquettes) : rattrapage
+  rattrapage-deb-29929928 JOINT|Forgejo et API, essai 1
+  rattrapage-deb-29929928 TETE|workspace/sample-app|main|6391fd437f26696847041be3226bbbf633f55a2f
+  rattrapage-deb-29929928 CREE|builds/sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f|commit 6391fd437f26696847041be3226bbbf633f55a2f|depot https://sc-stockage.poc.test:3000/workspace/sample-app.git
+OK   R2 passage rattrapage-deb-29929928 : CREE : 1
+fin à 16:13:44 : True|Succeeded
+OK   R3 PipelineRun : True|Succeeded
+OK   R3 bundle : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   R3 spec = spec de s6-07d-deb4-1 (lignes changées) : 0
+     TaskRun construire|sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire|Succeeded
+     TaskRun preparer|sample-app-deb-6391fd43bb0e0b4486893c8c5caf5d6a1912fc8-preparer|Succeeded
+     TaskRun publier|sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier|Succeeded
+OK   R3 TaskRuns réussis : 3/3
+OK   R3 pods (tâche|nœud|runtime) : construire|sc-build|kata preparer|sc-build|- publier|sc-build|-
+OK   R3 artefact (arrêt sans re-pointer s'il diffère) : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb
+OK   R4 PipelineRun signé par Chains : true
+     TaskRun sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire signé=true
+     TaskRun sample-app-deb-6391fd43bb0e0b4486893c8c5caf5d6a1912fc8-preparer signé=true
+     TaskRun sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier signé=true
+## audit de l'API (ssh et sudo sur sc-confiance)
+OK   R4 créations de sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f depuis 2026-11-27T16:07:11Z : 1 declencheurs:rattrapage-deb 201
+## fin
+OK   R5 enveloppes de Chains sur le deb 07d : 4 → 6
+OK   R5 enveloppes de Chains sur le deb 06 : 6 → 6
+  rattrapage-deb-29929934 JOINT|Forgejo et API, essai 1
+  rattrapage-deb-29929934 TETE|workspace/sample-app|main|6391fd437f26696847041be3226bbbf633f55a2f
+  rattrapage-deb-29929934 PRESENT|builds/sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f
+OK   R5 passage suivant rattrapage-deb-29929934 : PRESENT : 1
+OK   R5 CronJob rattrapage-deb suspendu : false
+écarts : 0

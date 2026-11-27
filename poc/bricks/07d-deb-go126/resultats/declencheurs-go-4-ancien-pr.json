@@ -1,0 +1,148 @@
+{
+  "name": "sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f",
+  "uid": "9d20986c-c149-4bbd-8666-1d796122a640",
+  "creationTimestamp": "2026-11-27T08:37:03Z",
+  "labels": {
+    "poc.test/declencheur": "rattrapage",
+    "tekton.dev/pipeline": "sample-app-deb"
+  },
+  "signe": "true",
+  "spec": {
+    "params": [
+      {
+        "name": "commit",
+        "value": "6391fd437f26696847041be3226bbbf633f55a2f"
+      },
+      {
+        "name": "depot",
+        "value": "https://sc-stockage.poc.test:3000/workspace/sample-app.git"
+      }
+    ],
+    "pipelineRef": {
+      "params": [
+        {
+          "name": "bundle",
+          "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b"
+        },
+        {
+          "name": "name",
+          "value": "sample-app-deb"
+        },
+        {
+          "name": "kind",
+          "value": "pipeline"
+        }
+      ],
+      "resolver": "bundles"
+    },
+    "taskRunSpecs": [
+      {
+        "pipelineTaskName": "construire",
+        "podTemplate": {
+          "nodeSelector": {
+            "zone": "build"
+          },
+          "runtimeClassName": "kata",
+          "securityContext": {
+            "runAsNonRoot": true,
+            "runAsUser": 65532,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          },
+          "tolerations": [
+            {
+              "effect": "NoSchedule",
+              "key": "zone",
+              "operator": "Equal",
+              "value": "build"
+            }
+          ]
+        }
+      }
+    ],
+    "taskRunTemplate": {
+      "podTemplate": {
+        "nodeSelector": {
+          "zone": "build"
+        },
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "tolerations": [
+          {
+            "effect": "NoSchedule",
+            "key": "zone",
+            "operator": "Equal",
+            "value": "build"
+          }
+        ]
+      },
+      "serviceAccountName": "build"
+    },
+    "timeouts": {
+      "pipeline": "1h0m0s"
+    },
+    "workspaces": [
+      {
+        "name": "sortie",
+        "volumeClaimTemplate": {
+          "metadata": {},
+          "spec": {
+            "accessModes": [
+              "ReadWriteOnce"
+            ],
+            "resources": {
+              "requests": {
+                "storage": "1Gi"
+              }
+            }
+          },
+          "status": {}
+        }
+      }
+    ]
+  },
+  "conditions": [
+    {
+      "lastTransitionTime": "2026-11-27T08:57:28Z",
+      "message": "Tasks Completed: 3 (Failed: 0, Cancelled 0), Skipped: 0",
+      "reason": "Succeeded",
+      "status": "True",
+      "type": "Succeeded"
+    },
+    {
+      "lastTransitionTime": "2026-11-27T08:37:03Z",
+      "status": "True",
+      "type": "TrustedResourcesVerified"
+    }
+  ],
+  "results": [
+    {
+      "name": "IMAGE_URL",
+      "value": "sc-stockage.poc.test:5000/builds/sample-app-deb"
+    },
+    {
+      "name": "IMAGE_DIGEST",
+      "value": "sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97"
+    }
+  ],
+  "taskruns": [
+    {
+      "name": "sample-app-deb-6391fd43bb0e0b4486893c8c5caf5d6a1912fc8-preparer",
+      "pipelineTaskName": "preparer"
+    },
+    {
+      "name": "sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire",
+      "pipelineTaskName": "construire"
+    },
+    {
+      "name": "sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier",
+      "pipelineTaskName": "publier"
+    }
+  ]
+}

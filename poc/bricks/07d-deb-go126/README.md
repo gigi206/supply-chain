@@ -1099,3 +1099,15 @@ suite R2 ([carte](resultats/revision-4-predictions.md)).
 
 Packaging publié dans Zot sur accord (« J'autorise ») : `entrees/sample-app/packaging-deb@d4b7f14c` sous le tag neuf `07d-4`, deux
 poussées égales au layout local, copyright validé relu depuis Zot ; `07d` reste sur `b11c99a9`. Suite : R4 (lecture) et R5.
+
+## Additif (note de 2026-11-27T16:14:40Z) : 1.0.0-4, R4 à R6 faits
+
+- R4 : fermeture `e47f8719` et `construire-deb` `fc29f221` inchangées, mesuré.
+- R5 : pipeline 1.0.0-4 signée et bundle `8ca3739a` poussé sous `07d-4` (accord).
+- R6 : deb construit par la plateforme (`builds/sample-app-deb@17cc214b`, deux fois, égal à l'essai, provenance vérifiée). La porte ne
+  relève aucune violation (VSA et scan refusés, attendus à R8 et à l'étape 9). Les déclencheurs basculent sur `8ca3739a`, et le
+  rattrapage a reconstruit `17cc214b`. Chaque pas a eu son accord.
+- Copies figées de la 1.0.0-3 : `deb-go.sh`, `construction-go.sh`, `porte-go.sh` et `declencheurs-go.sh` restent tels quels ; leurs
+  variantes `*-4` portent la 1.0.0-4. Deux fautes de copie de ma part (un remplacement non appliqué, un haché réécrit) ont été
+  relevées par les contrôles et consignées.
+- Suite : R7 (OpenPGP), R8 (scan), R9 (VEX), R10 (relevés), puis l'étape 9.

@@ -547,3 +547,19 @@ deb 1.0.0-4 (17cc214b) ? » (options « J'autorise » et « Plus tard »). `juge
 |---|---|---|
 | R6d | `gabarit` (accord nommé, [journal](declencheurs-go-4-gabarit.log)) : G0 gabarit en service sur `517161f1`, sauvé dans `avant.json`, rendu à une ligne près ; G1 gabarit sur `8ca3739a`, generation 3 (2 après l'étape 7), gestionnaire kubectl, étiquettes et annotations inchangées ; G2 Trigger inchangé ; G3 passage suivant du rattrapage PRESENT sans création, PipelineRun de la tête au même UID, 0 PipelineRun créé | Haute |
 | R6e | `reconstruire` (accord nommé, ssh et sudo sur sc-confiance pour l'audit ; refusé de 23:00 à 08:00 UTC ; [journal](declencheurs-go-4-reconstruire.log)) : R0 tête du PipelineRun sur `517161f1`, archivé ; R1 suspension, purge, 0 TaskRun restant ; R2 reprise, recréation par le rattrapage (UID neuf, origine rattrapage, CREE) ; R3 réussi, bundle `8ca3739a`, spec = `s6-07d-deb4-1`, 3/3 TaskRuns, construire en Kata ; **artefact `17cc214b`** (sinon arrêt sans re-pointer) ; R4 signé par Chains, une création par `declencheurs:rattrapage-deb` dans l'audit de l'API ; R5 enveloppes : `17cc214b` 4 → 6, `734e2abd` 6 → 6 ; passage suivant PRESENT, CronJob non suspendu. Durée : de l'ordre d'un PipelineRun (6 à 39 min aujourd'hui) | Haute |
+
+## R6d et R6e : résultats (écrits à 2026-11-27T16:14:40Z)
+
+Accord du propriétaire « J'autorise les deux », verbatim (message à 16:06:08Z), sur la question « Autorises-tu la bascule des
+déclencheurs (gabarit) puis la reconstruction du deb par le rattrapage, avec ssh et sudo ? » (options « J'autorise les deux » et
+« Gabarit seul »).
+- **R6d** : `gabarit` à 16:06:16Z, HEAD `ce9507ca` ; [journal](declencheurs-go-4-gabarit.log) : 0 écart. Gabarit sur `8ca3739a`,
+  generation 3, une ligne changée ; objet d'avant sauvé (`avant.json`, `5323a012…`) ; rattrapage PRESENT sans création. **Tenue.**
+- **R6e** : `reconstruire` de 16:07:10Z à 16:14:04Z, HEAD `ce9507ca` ; [journal](declencheurs-go-4-reconstruire.log) : 0 écart.
+  PipelineRun de la tête (sur `517161f1`) archivé (`declencheurs-go-4-ancien-pr.json`) et purgé ; recréé par le rattrapage depuis le
+  gabarit neuf : réussi, bundle `8ca3739a`, spec = `s6-07d-deb4-1`, construire en Kata ; **artefact `17cc214b`** ; signé par Chains ;
+  une création par `declencheurs:rattrapage-deb` dans l'audit de l'API ; enveloppes `17cc214b` 4 → 6, `734e2abd` 6 → 6. **Tenue.**
+
+**R6 : fait.** Le deb en service par les déclencheurs est `17cc214b` (1.0.0-4). `17cc214b` porte maintenant trois provenances
+(`s6-07d-deb4-1` finie à 15:52:05Z, `s6-07d-deb4-2`, et celle du rattrapage). L'ouverture de la fenêtre de 24 h dépend de celle que lit
+la 10 : à mesurer à l'étape 9. Suite : R7 (OpenPGP), copies `openpgp-go-4.sh`, `signes-go-4.sh` et `lien-go-4.py` à écrire à sec.
