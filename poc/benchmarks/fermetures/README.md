@@ -1890,3 +1890,98 @@ Accord du propriétaire : « J'autorise (Recommandé) ». La question nommait :
   Les CronJobs `declencheurs/rattrapage` et `declencheurs/rattrapage-deb` tournent chaque minute. Leur Job de 08:37 n'est plus listé, et je n'ai pas lu lequel des deux pose ce label : l'attribution repose sur le label et le gestionnaire. Ce run ne touche toujours ni cette pipeline ni les bundles. **Pour le lot du PipelineRun d'essai**, ces deux CronJobs sont des lanceurs récurrents dans `builds`. Le relevé devra les nommer et lire ce qu'ils lancent.
 - **Faits du verdict PL11 lus jusqu'ici au terminal, journalisés** ([pipeline-apres-1](resultats/pipeline-apres-1.log), 08:44:19 UTC) : 0 dossier de travail `pipeline-*`, 0 écoute sur 5077, et le contenu de `a7d6f077` (README, deux journaux, la version). La version du dépôt elle-même, et non plus seulement sa copie de travail, est acceptée par `taches.pub` (`tkn pipeline verify`, code 0). Une clé jetable la refuse (code 1, signature invalide).
 - **L'en-tête de [pipeline-releve-3](resultats/pipeline-releve-3.log)** dit « relevé avant la signature de la pipeline ». Ce relevé est pourtant fait après, à 08:40:54 UTC : le texte de l'en-tête est fixe dans `pipeline.sh`. Le journal n'est pas retouché.
+
+## Bundle de la pipeline dans le vrai Zot : relevé, répétition et prédictions avant passage (09:01:00)
+
+**Ce qui serait écrit.** Un seul manifeste dans le vrai Zot, par le compte `poc-ecriture` : `tekton/pipelines/prefetch-sample-app:sans-hermeto`. C'est le bundle de la version signée [`tache/prefetch-sample-app.sans-hermeto.signee.yaml`](tache/prefetch-sample-app.sans-hermeto.signee.yaml) (sha256 `983f2080…`, `a7d6f077`), et son digest prévu est `sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597`.
+- Rien n'est signé, et aucune clé de signature n'est lue.
+- Le tag `f2` de la pipeline reste sur `17aff581…`, et les tags des deux tâches ne bougent pas.
+- Ni la liste revue ni le cluster ne sont touchés.
+
+**C'est définitif.** `stockage/zot.json` n'accorde `delete` à personne. Pour `**`, la rétention garde les manifestes sans tag (`deleteUntagged` à `false`). Le manifeste reste donc, d'après le `zot.json` du dépôt ; la configuration déployée n'est pas relue, il faudrait `sudo`.
+
+Que le tag reste n'est pas mesuré. La politique de `**` n'a pas de `keepTags`. Il faudrait un tag de `tekton/` plus vieux que le délai de 336 h, et sa date n'est pas lisible : `/var/lib/zot` est fermé au compte `poc` ([bundle-pipeline-sonde-1](resultats/bundle-pipeline-sonde-1.log)).
+
+**Ce que cela ouvre.** Un PipelineRun de `builds` qui citerait `tekton/pipelines/prefetch-sample-app@sha256:5820e5e7…` répondrait au motif de `tekton-references` (bundle de `tekton/pipelines` épinglé par digest). Il répondrait aussi au motif de `taches-plateforme`, avec une signature de `taches.pub`. Rien de cela n'est exercé : ce le sera au PipelineRun d'essai. Les deux tâches tirées ne sont pas dans la liste revue (décision « Après le PipelineRun »).
+
+Rien en service ne cite ce digest :
+- aucun objet du cluster ne cite le dépôt de la pipeline ;
+- les seuls PipelineRuns qui le citent sont `f2-prefetch-1` et `-2`, de la brique 03 (23/11, terminés), sur `17aff581…` par digest ;
+- le run de rattrapage relevé tire `sample-app-deb@517161f1…`.
+
+**Ce qui change**, commité avant le relevé (`09b2773e`, puis `ab44ae6a`) : [`bundle-pipeline.sh`](bundle-pipeline.sh), neuf. C'est un frère de `bundles.sh` et de `pipeline.sh`, qui ne sont pas touchés. Il a les trois étapes de `bundles.sh` : `releve`, `repetition`, et `pousser` sur accord (`ACCORD`, recopié au journal), qui rejoue la répétition entière avant le vrai Zot. Il s'en distingue par ce qui suit :
+- un seul bundle, et `tkn pipeline verify` au lieu de `tkn task verify` ;
+- la version contrôlée dans la copie de travail **et** dans la tête du dépôt, avec son empreinte hors signature (`c87ecbd7…`) ;
+- les annotations de la couche contrôlées ;
+- le relevé de qui cite le dépôt (code, objets, PipelineRuns) et des lecteurs de tags ;
+- l'activité du cluster lue avec le label de déclencheur et les gestionnaires, et les deux CronJobs de rattrapage nommés ;
+- l'audit de Zot lu sous `/v2/tekton/pipelines/`, avec une attente jusqu'à un PUT de manifeste.
+
+**Garde** ([bundle-pipeline-garde-1](resultats/bundle-pipeline-garde-1.log), 08:56:51 UTC) : `pousser` sans `ACCORD` rend le code 1. Il ne reste aucun dossier de travail, et le port 5077 est libre.
+
+**Relevé 1** (08:56:51 UTC, [bundle-pipeline-releve-1](resultats/bundle-pipeline-releve-1.log), `09b2773e`) : 34 cas, 1 écart, venu de mon contrôle.
+- Le cas comptait les PipelineRuns parmi les objets qui ne doivent pas citer le dépôt. Or `f2-prefetch-1` et `-2` le citent, par le digest `f2`.
+- Le cas est maintenant séparé en deux : les objets (aucun) et les PipelineRuns (digests cités, tag et digest prévus absents).
+- Le « premier gestionnaire » lisait `managedFields[0]`, qui n'est pas le créateur : pour le run de rattrapage, c'est `tekton-chains-controller/finalizers` ([bundle-pipeline-sonde-1](resultats/bundle-pipeline-sonde-1.log)). Tous les gestionnaires sont désormais listés, sans désigner de créateur.
+
+**Relevé 2** (08:57:57 UTC, [bundle-pipeline-releve-2](resultats/bundle-pipeline-releve-2.log), `ab44ae6a`) : 36 cas, 0 écart.
+- **Environnement.** Décalage `+01:00`, `SOURCE_DATE_EPOCH` absente, `tkn` 0.46.2, `crane` 0.20.6.
+- **Version.** Elle a le sha256 `983f2080…` dans la copie de travail comme dans la tête, une ligne de signature, `Pipeline prefetch-sample-app`, et l'empreinte hors signature `c87ecbd7…`. Elle est acceptée par `taches.pub` (`9e118e03…`) et refusée par une clé jetable. Ses deux références de tâches, `cdcd0efb…` et `da8ba68a…`, sont présentes dans Zot.
+- **Zot.**
+  - Les six tags en service sont à leur place : `prefetch-gomod` `f2`, `s4b` et `sans-hermeto` ; `publier-fermeture` `f2` et `sans-hermeto` ; pipeline `f2` `17aff581`.
+  - La garde vaut « libre », et le dépôt de la pipeline n'a que le tag `f2`.
+  - La relecture dans le vrai Zot est éprouvée sur `f2` : une couche, un fichier `prefetch-sample-app`, des annotations `v1beta1` / `pipeline` / `prefetch-sample-app`. L'objet égale le fichier `f2` en cache et diffère de la version. Il est accepté par `taches.pub` et refusé par la clé jetable.
+- **Liste revue.** Le `taches.yml` déployé vaut `95a9f5fa…`. `5820e5e7` n'y est pas, ni dans les deux branches.
+- **Droits de Zot.** Aucune règle n'est propre à `tekton/`. Sur `**`, la lecture est anonyme, et `poc-ecriture` a `read`, `create` et `update`.
+- **Poste.** Le mot de passe est présent (600, non lu), le port 5077 est libre, et il reste 11 335 835 648 octets libres sur `sc-stockage`.
+- **Qui cite le dépôt.**
+  - Sur la branche principale : `prefetch.sh` l. 268, qui pousse au tag `f2`, et l'en-tête du gabarit. Ici s'ajoutent les scripts du banc.
+  - Aucun objet du cluster ne le cite. Les PipelineRuns `f2-prefetch-1` et `-2` citent `17aff581…`. Aucun ne cite le tag `sans-hermeto` ni le digest prévu.
+- **Lecteurs de tags.** Sur la branche principale, 31 lignes de 18 fichiers lisent `tags/list` ou `_catalog`, et aucune ne nomme `tekton/`.
+  - Les lignes `tekton/pipelines` des huit scripts « non relus un par un » nomment d'autres dépôts ou des variables. `m1b-pipeline.sh` lit le tag `m1b` de ses pipelines (`$nom`, l. 154 à 160). `preuves.sh` vise `preuve-enveloppes` et `preuve-decision3` (l. 1555 et 1939).
+  - Aucune ne nomme `prefetch-sample-app`.
+- **Activité.**
+  - `rattrapage` et `rattrapage-deb` tournent chaque minute, sans suspension ; leur dernier lancement est à 08:58:00 UTC.
+  - Depuis 08:00 UTC, un seul PipelineRun : `sample-app-deb-6391fd43…` (08:37:03, terminé `Succeeded`, déclencheur `rattrapage`).
+  - Aucun TaskRun n'est en cours.
+- **Audit de Zot dans Loki.**
+  - Depuis le 26/11 à 20:00 UTC, 14 écritures sous `/v2/tekton/pipelines/`, toutes de `poc-ecriture`. Les deux PUT de manifeste sont ceux de la 07d (21:07:42 et 21:20:36, tag `07d`).
+  - Le chemin est vivant : 20 écritures sur `/v2/` dans la dernière heure, par `poc-build`, `poc-images` et `poc-vulndb`.
+
+**Répétition** (08:58:04 UTC, [bundle-pipeline-repetition-2](resultats/bundle-pipeline-repetition-2.log), `ab44ae6a`) : 41 cas, 0 écart. [bundle-pipeline-repetition-1](resultats/bundle-pipeline-repetition-1.log) (08:56:58, `09b2773e`) donne de même 41 cas sans écart.
+- **Relecture dans le vrai Zot**, éprouvée sur `f2` (voir le relevé).
+- **Zot jetable.**
+  - Le fichier `f2` en cache redonne `17aff581…`.
+  - La version **versionnée**, poussée au tag `sans-hermeto`, donne `5820e5e7…`, le digest prévu. La prédiction calculée à la signature depuis la copie de travail se retrouve donc depuis le fichier du dépôt.
+  - Couche relue : une couche, un fichier `prefetch-sample-app`, les annotations attendues. L'objet égale la version et diffère de `f2`, il est accepté par `taches.pub` et refusé par la clé jetable.
+  - Témoin du fuseau : sous `TZ=UTC`, la version donne `ab054088…`.
+  - Refus rejoués : un tag déjà sur le prévu est refusé. Un tag occupé est refusé, et il ne bouge pas. Avec un digest prévu altéré, la poussée s'arrête sur l'écart.
+  - Le Zot jetable est arrêté à la fin.
+
+Le passage ajoute, après ces 41 cas, 15 cas, soit 56 au total :
+- la poussée ;
+- les six tags en service ;
+- le tag poussé, relu ;
+- les six contrôles de la couche ;
+- la liste revue.
+
+| Prédiction | Contrôle | Confiance |
+|---|---|---|
+| **BU1** Gardes passées : accord recopié, mot de passe présent. Décalage `+01:00`, `SOURCE_DATE_EPOCH` absente, `tkn` 0.46.2 | en-tête, entrée | haute |
+| **BU2** La répétition entière tourne dans le même passage, avant toute écriture dans le vrai Zot : 41 cas, 0 écart, comme bundle-pipeline-repetition-2. La version versionnée redonne `5820e5e7…` au Zot jetable | « avant le vrai Zot » | haute |
+| **BU3** Avant la poussée : plus de 1 Gio libre, `taches.yml` déployé `95a9f5fa…`. Les PipelineRuns créés depuis 08:00 UTC sont nommés avec leur déclencheur et leurs gestionnaires. Un run de rattrapage de plus est possible ; il tirerait une autre pipeline et ne change pas la poussée | avant la poussée | haute |
+| **BU4** Juste avant la poussée, les six tags en service sont inchangés, et la garde vaut « libre » | poussée | haute |
+| **BU5** `tekton/pipelines/prefetch-sample-app:sans-hermeto` → `sha256:5820e5e7db551158a41b22cc39c32fd7924a9bdbe6724b5f0ef78aee621e4597`, relu en lecture anonyme. `tkn bundle push` rend 0 | poussée | haute |
+| **BU6** Après : les six tags en service sont inchangés, et le dépôt de la pipeline a les tags `f2 sans-hermeto` | après | haute |
+| **BU7** Couche relue dans le vrai Zot : une couche, un fichier `prefetch-sample-app`, annotations `v1beta1` / `pipeline` / `prefetch-sample-app`. L'objet égale la version et diffère de `f2` (témoin). Il est accepté par `taches.pub` et refusé par la clé jetable | après | haute |
+| **BU8** `taches.yml` déployé inchangé (`95a9f5fa…`). Le passage ne crée aucun PipelineRun ; ceux créés depuis son début, s'il y en a, sont nommés avec leur déclencheur | après | haute |
+| **BU9** L'audit de Zot dans Loki montre les écritures du passage sous `/v2/tekton/pipelines/prefetch-sample-app/`, du seul `poc-ecriture`. Par analogie avec les tâches (7 écritures par dépôt) : deux POST, deux PATCH et deux PUT de blob, puis un PUT de manifeste par le tag `sans-hermeto`, en 201 | après | moyenne : nombre déduit par analogie ; Alloy expédie en 60 s au plus, et le script attend autant |
+| **BU10** Bilan : 56 cas, 0 écart, code de sortie 0. Le dossier de travail est effacé, authentification comprise, et le port 5077 est libre. Le dépôt ne gagne que les journaux | bilan, `ls`, `git status` | haute |
+
+**Réserves, écrites d'avance.**
+- **L'authentification de `poc-ecriture` n'est exercée qu'au passage.** Un refus (401) n'écrit rien, et le script s'arrête.
+- **Pas de reprise sans nouvel accord.** Un échec avant le manifeste n'écrit rien, mais un second passage demandera un nouvel accord. Un échec après l'écriture du manifeste, par exemple sur la relecture, laisse le tag ; la garde refusera alors toute nouvelle poussée.
+- **La vérification par Tekton dans le cluster n'est pas exercée.** Elle le sera au PipelineRun d'essai.
+- **La configuration déployée de Zot n'est pas relue**, et la permanence du tag n'est pas mesurée (voir « C'est définitif »).
+- **Après la poussée, deux relevés auront un écart attendu**, puisque `sans-hermeto` sera présent : `pipeline.sh releve` (cas « absent ») et `bundle-pipeline.sh releve` (garde « tag sur »). L'état d'après est la section « après » du passage lui-même.
+- **Les CronJobs de rattrapage lancent des runs dans `builds` chaque minute.** Le passage nomme ceux créés depuis son début. Ceux relevés tirent d'autres pipelines.

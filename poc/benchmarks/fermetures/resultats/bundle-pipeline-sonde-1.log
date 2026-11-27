@@ -1,0 +1,20 @@
+2026-11-27T08:59:23Z
+## stockage de Zot sur sc-stockage, compte poc (dater un tag de tekton/ face au délai de rétention de 336 h)
+   drwxr-x--- 19 zot zot 4096 2026-11-26T23:05:26 /var/lib/zot
+   ls: cannot access '/var/lib/zot/tekton': Permission denied
+## variables qui nomment un dépôt tekton/pipelines (branche principale)
+   m1b-pipeline.sh:154:    nom=$(v NOM "$x"); f=$SIG/$nom-signee.yaml
+   m1b-pipeline.sh:160:    attendu "$nom relue dans Zot au tag m1b (lecture anonyme)" "$REG/tekton/pipelines/$nom@$(descripteur "$REG/tekton/pipelines/$nom:m1b")" "$ref"
+   preuves.sh:1555:ENV_TR=preuve-enveloppes            # son PipelineRun (gabarit en service, tâche et pipeline signées propres au témoin)
+   preuves.sh:1939:D3_PR=preuve-decision3            # son PipelineRun (gabarit en service, tâche et pipeline signées propres à la mesure)
+## gestionnaires de sample-app-deb-6391fd43 (ordre du tableau managedFields)
+   tekton-chains-controller/finalizers Apply 2026-11-27T08:37:03Z
+   tekton-chains-controller Apply 2026-11-27T08:57:38Z
+   Go-http-client Update 2026-11-27T08:37:03Z
+   controller Update 2026-11-27T08:37:03Z
+   controller Update 2026-11-27T08:57:28Z (status)
+## PipelineRuns f2-prefetch-* (brique 03)
+   f2-prefetch-1 créé 2026-11-23T21:38:31Z, Succeeded, fin 2026-11-23T21:38:56Z, labels {"tekton.dev/pipeline":"prefetch-sample-app"}, bundle=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e name=prefetch-sample-app kind=pipeline
+   f2-prefetch-2 créé 2026-11-23T21:39:03Z, Succeeded, fin 2026-11-23T21:39:20Z, labels {"tekton.dev/pipeline":"prefetch-sample-app"}, bundle=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sample-app@sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e name=prefetch-sample-app kind=pipeline
+CODE DE SORTIE 0
+2026-11-27T08:59:24Z
