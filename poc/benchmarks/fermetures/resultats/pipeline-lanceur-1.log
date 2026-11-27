@@ -1,0 +1,30 @@
+2026-11-27T08:44:17Z
+## PipelineRun builds/sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : création, état, labels, annotations, ownerReferences
+     créé 2026-11-27T08:37:03Z ; état Running ; fin -
+     labels : {"poc.test/declencheur":"rattrapage","tekton.dev/pipeline":"sample-app-deb"}
+     annotations (clés) : tekton.dev/signature
+     ownerReferences : 
+     generateName : -
+     compte : build
+     pipelineRef : bundle=sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b name=sample-app-deb kind=pipeline
+     params : commit=6391fd437f26696847041be3226bbbf633f55a2f depot=https://sc-stockage.poc.test:3000/workspace/sample-app.git
+## managedFields (gestionnaire, opération, heure)
+     tekton-chains-controller/finalizers Apply 2026-11-27T08:37:03Z
+     Go-http-client Update 2026-11-27T08:37:03Z
+     controller Update 2026-11-27T08:37:03Z
+     controller Update 2026-11-27T08:37:29Z (status)
+## CronJobs du cluster : dernière exécution planifiée et réussie
+     declencheurs/rattrapage : planning * * * * *, suspendu false, dernier 2026-11-27T08:44:00Z, réussi 2026-11-27T08:44:06Z
+     declencheurs/rattrapage-deb : planning * * * * *, suspendu false, dernier 2026-11-27T08:44:00Z, réussi 2026-11-27T08:44:06Z
+     horodatage/horodatage : planning * * * * *, suspendu false, dernier 2026-11-27T08:44:00Z, réussi 2026-11-27T08:43:25Z
+     scan/scan-sample-app : planning 30 9 * * *, suspendu false, dernier 2026-11-26T09:30:00Z, réussi 2026-11-26T09:32:17Z
+     scan/scan-sample-app-deb : planning 15 11 * * *, suspendu false, dernier 2026-11-26T11:15:00Z, réussi 2026-11-26T23:10:01Z
+## Jobs créés entre 08:30 et 08:40 UTC le 27/11
+     (fin de liste)
+## PipelineRuns sample-app-deb-* de builds (nom, création), pour un rythme éventuel
+     2026-11-27T08:37:03Z sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f Running
+## EventListeners et leurs pods (declencheurs)
+     eventlistener.triggers.tekton.dev/forgejo
+2026-11-27T08:44:19Z
+CODE DE SORTIE 0
+2026-11-27T08:44:19Z

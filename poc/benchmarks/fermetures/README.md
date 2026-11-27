@@ -1880,3 +1880,13 @@ Accord du propriétaire : « J'autorise (Recommandé) ». La question nommait :
 - **le PipelineRun d'essai**, avec son relevé : un lecteur en service qui juge les runs de `builds` face à la liste, les prédictions sur `essai` (`51a822e6`, `.sig` et `.att` de Chains), et l'activité des autres sessions ;
 - **la liste revue**, sur la branche principale ;
 - **le nettoyage du PVC.** La ConfigMap `fermer-49f060449a` reste.
+
+**Erratum (08:44:51).** Après une relecture du conseiller. Les verdicts PL1 à PL11 ne changent pas.
+- **Le PipelineRun `sample-app-deb-6391fd43…` ne vient pas d'une autre session.** Je l'avais attribué ainsi dans l'additif, la question d'accord, ces résultats et deux messages de commit. Ce n'était pas vérifié. Il vient d'un **rattrapage du service** ([pipeline-lanceur-1](resultats/pipeline-lanceur-1.log), 08:44:17 UTC) :
+  - il porte le label `poc.test/declencheur=rattrapage` ;
+  - il a été créé à 08:37:03 UTC par le gestionnaire `Go-http-client`, sans `ownerReferences`, avec le compte `build` ;
+  - il tire `tekton/pipelines/sample-app-deb@517161f1…`, sur le commit `6391fd43…`.
+
+  Les CronJobs `declencheurs/rattrapage` et `declencheurs/rattrapage-deb` tournent chaque minute. Leur Job de 08:37 n'est plus listé, et je n'ai pas lu lequel des deux pose ce label : l'attribution repose sur le label et le gestionnaire. Ce run ne touche toujours ni cette pipeline ni les bundles. **Pour le lot du PipelineRun d'essai**, ces deux CronJobs sont des lanceurs récurrents dans `builds`. Le relevé devra les nommer et lire ce qu'ils lancent.
+- **Faits du verdict PL11 lus jusqu'ici au terminal, journalisés** ([pipeline-apres-1](resultats/pipeline-apres-1.log), 08:44:19 UTC) : 0 dossier de travail `pipeline-*`, 0 écoute sur 5077, et le contenu de `a7d6f077` (README, deux journaux, la version). La version du dépôt elle-même, et non plus seulement sa copie de travail, est acceptée par `taches.pub` (`tkn pipeline verify`, code 0). Une clé jetable la refuse (code 1, signature invalide).
+- **L'en-tête de [pipeline-releve-3](resultats/pipeline-releve-3.log)** dit « relevé avant la signature de la pipeline ». Ce relevé est pourtant fait après, à 08:40:54 UTC : le texte de l'en-tête est fixe dans `pipeline.sh`. Le journal n'est pas retouché.

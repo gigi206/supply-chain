@@ -1,0 +1,18 @@
+2026-11-27T08:44:19Z
+dossiers de travail pipeline-* : 0
+écoutes sur 5077 : 0
+version tache/prefetch-sample-app.sans-hermeto.signee.yaml : sha256 983f20801b81e7113294a58cfba856e65b7eacd87f0acc460cf3c62ca4417675, lignes de signature 1
+tkn pipeline verify de la version par taches.pub : code 0 ; Pipeline tache/prefetch-sample-app.sans-hermeto.signee.yaml passes verification 
+tkn pipeline verify de la version par une clé jetable : code 1 ; Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+git show --stat de a7d6f077 :
+     a7d6f077 2026-11-27T09:41:35+01:00
+     
+      poc/benchmarks/fermetures/README.md                | 42 ++++++++++++
+      .../fermetures/resultats/pipeline-releve-3.log     | 57 ++++++++++++++++
+      .../fermetures/resultats/pipeline-signer-1.log     | 78 ++++++++++++++++++++++
+      .../prefetch-sample-app.sans-hermeto.signee.yaml   | 58 ++++++++++++++++
+      4 files changed, 235 insertions(+)
+git status (lignes) : 2
+a7d6f077 Fermetures : pipeline prefetch-sample-app signée (a
+CODE DE SORTIE 0
+2026-11-27T08:44:19Z
