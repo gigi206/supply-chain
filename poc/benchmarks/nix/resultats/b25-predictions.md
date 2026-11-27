@@ -54,6 +54,14 @@ Le banc est le store neuf `~/.cache/supply-chain-poc/nix-b25/racine`, dont le se
 | R10 | `traefikComplet` se construit. Avec `--api.insecure=true` et **sans** `api.dashboard=false`, `/dashboard/` répond 200 et le journal porte 0 ERR, sous podman sans root comme en B22 |
 | R11 | `nix build --rebuild` de `webui` rend une sortie identique |
 
+## Additif du 27/11/2026 (avant le témoin) : wasm en base64 dans le JS
+
+La lecture de `cacheYarn` (`b25-cache-lecture.log`, de 20:48:05Z à 20:49:59Z) trouve `AGFzbQ` dans 9 fichiers de 4 paquets. Parmi eux, `vite` 8.2.2 lui-même (`dist/node/chunks/build.js` et `node.js`). Elle trouve aussi `fsevents.node` (macOS), présent parce que l'entrée de base de `fsevents` n'a pas de condition au verrou.
+
+| N° | Prédiction |
+|---|---|
+| R12 | `temoinSansWasm` : la construction de l'interface, avec les deux liaisons, après remplacement de `AGFzbQ` par `AAAAAA` dans tout `node_modules`. **Je ne prédis pas l'issue.** Si vite réussit et rend les mêmes octets que `webui`, ce wasm n'est pas exécuté pendant la construction. S'il échoue, du wasm compilé en amont est exécuté, et il faudra le reconstruire ou le prouver équivalent |
+
 **Ce que B25 ne fait pas :** ni chaîne mrustc, ni image, ni publication, ni signature, ni rien sur le cluster.
 
 **Point ouvert, non bloquant :** `rust_1_97` utilise LLVM 22.1.8, et la 1.95 utilise 21.1.8. Le LLVM construit ici ne servira à la chaîne finale que si elle s'arrête à 1.97, soit 7 versions après 1.90, et non à 1.96.

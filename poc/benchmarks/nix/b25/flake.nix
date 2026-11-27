@@ -260,7 +260,15 @@
             echo "B25 : chargeur de rolldown installé : $(ls node_modules/rolldown/dist/*binding*.cjs 2>/dev/null | paste -sd' ' -)"
             ${pkgs.lib.optionalString (controle != "rolldown") ''export NAPI_RS_NATIVE_LIBRARY_PATH=${liaisonRolldown}/lib/rolldown-binding.linux-x64-gnu.node''}
             ${pkgs.lib.optionalString (controle != "lightningcss") ''cp ${liaisonLightningcss}/lib/lightningcss.linux-x64-gnu.node node_modules/lightningcss/''}
-            ${if controle == null then ''
+            ${if controle == "wasm" then ''
+              # Additif B25 (R12) : casse l'en-tête wasm en base64 (AGFzbQ) partout dans node_modules ; l'issue est notée.
+              grep -rl --include='*.js' --include='*.cjs' --include='*.mjs' AGFzbQ node_modules > $TMPDIR/wasm.txt || true
+              echo "B25 : fichiers à wasm en base64 cassés : $(wc -l < $TMPDIR/wasm.txt)"; cat $TMPDIR/wasm.txt
+              while read -r f; do sed -i 's/AGFzbQ/AAAAAA/g' "$f"; done < $TMPDIR/wasm.txt
+              echo "B25 : AGFzbQ restants : $(grep -rl AGFzbQ node_modules | wc -l)"
+              if node ${yarnJs} build > $TMPDIR/vite.log 2>&1; then echo "B25 : vite a RÉUSSI sans wasm" > $TMPDIR/issue; else echo "B25 : vite a ÉCHOUÉ sans wasm" > $TMPDIR/issue; fi
+              cat $TMPDIR/issue; tail -5 $TMPDIR/vite.log
+            '' else if controle == null then ''
               node ${yarnJs} build
             '' else ''
               if node ${yarnJs} build > $TMPDIR/vite.log 2>&1; then echo "B25 : vite a RÉUSSI sans la liaison ${controle}"; cat $TMPDIR/vite.log; exit 1; fi
@@ -268,9 +276,12 @@
             ''}
             runHook postBuild
           '';
-          installPhase = if controle == null then ''cp -r static $out'' else ''mkdir -p $out; cp $TMPDIR/vite.log $out/'';
+          installPhase = if controle == null then ''cp -r static $out''
+            else if controle == "wasm" then ''mkdir -p $out; cp $TMPDIR/vite.log $TMPDIR/issue $TMPDIR/wasm.txt $out/; if [ -d static ]; then cp -r static $out/static; fi''
+            else ''mkdir -p $out; cp $TMPDIR/vite.log $out/'';
         };
         webui = construireWebui null;
+        temoinSansWasm = construireWebui "wasm";
         temoinSansRolldown = construireWebui "rolldown";
         temoinSansLightningcss = construireWebui "lightningcss";
 
