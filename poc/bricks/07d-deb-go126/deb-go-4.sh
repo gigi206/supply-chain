@@ -57,7 +57,8 @@ BINBANC=ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24  # /usr
 SDE=1795784193                                                            # 27/11/2026 12:56:33 UTC, changelog 1.0.0-4
 DEB3=7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048    # deb 1.0.0-3 (essai et plateforme)
 CR4=d8a1747ffc5499ca91c50744f331c679a0c42aa9db7c7b969e7e7fec2282310f     # copyright 1.0.0-4 validé (« Je valide », 14:22:37Z)
-DSC4=37cb3aac9a5e0e878d955421f2660b179fedd8585f83fbb7bc01d9ca26c77067    # .dsc 1.0.0-4 refait sur l'hôte (source-lintian-4-2.log)
+DSC4=cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b17302a49863df2f590cf94301b35c    # .dsc 1.0.0-4 reconstruit sur l'hôte APRÈS l'essai (source-lintian-4-3.log ;
+#                                                                          37cb3aac du passage -2 était faux : dates de debian/)
 LIMITES='{"cpu": "2", "memory": "6Gi"}'                                   # construire-deb, s4d.sh essai
 MORCEAU_MIO=64
 POD=essai-07d-deb

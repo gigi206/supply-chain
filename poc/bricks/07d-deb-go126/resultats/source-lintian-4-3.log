@@ -1,0 +1,29 @@
+# paquets source témoin et 1.0.0-4 refaits sur l'hôte, lintian, 2026-11-27T14:56:09Z, ac3f3b84
+lintian dans la racine : 2.122.0
+OK   packaging/ sans modification hors commit : 0
+OK   copyright de la 1.0.0-4 (validé) : d8a1747ffc5499ca91c50744f331c679a0c42aa9db7c7b969e7e7fec2282310f
+OK   src du banc G (lu) : présent
+OK   modes de debian/ temoin (comme preparer-deb) : changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source 755,source/format 644
+OK   modes de debian/ 4 (comme preparer-deb) : changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source 755,source/format 644
+OK   dates de debian/ postérieures au changelog 1.0.0-4 : 0
+temoin : sample-app 1.0.0-3, SOURCE_DATE_EPOCH 1795709179
+source temoin : sample-app_1.0.0-3.dsc sha256 793d29fdf0c1a7e2db52949c1010cd178d66ee917abd14daf645d9251d012bee ; sample-app_1.0.0-3.debian.tar.xz a1bcd92fc51741f6 sample-app_1.0.0-3.dsc 793d29fdf0c1a7e2 sample-app_1.0.0.orig.tar.gz 4028442bc092cfcd
+4 : sample-app 1.0.0-4, SOURCE_DATE_EPOCH 1795784193
+source 4 : sample-app_1.0.0-4.dsc sha256 cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b17302a49863df2f590cf94301b35c ; sample-app_1.0.0-4.debian.tar.xz 340256d0b2c9fdc6 sample-app_1.0.0-4.dsc cb3ac1caff2e6a5d sample-app_1.0.0.orig.tar.gz d8f7d7938e622515
+OK   témoin : .dsc égal à celui du pod de la 1.0.0-3 : 793d29fdf0c1a7e2db52949c1010cd178d66ee917abd14daf645d9251d012bee
+orig.tar.gz de la 1.0.0-4 et du témoin : différents (mtime = SOURCE_DATE_EPOCH du changelog)
+PREDICTION_DSC_4=cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b17302a49863df2f590cf94301b35c
+## lintian -I --show-overrides source temoin : code 0
+  I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]
+  I: sample-app source: debian-watch-file-is-missing
+  err : running with root privileges is not recommended!
+OK   lintian source temoin : code : 0
+OK   lintian source temoin : étiquettes : I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]|I: sample-app source: debian-watch-file-is-missing
+## lintian -I --show-overrides source 4 : code 0
+  I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]
+  I: sample-app source: debian-watch-file-is-missing
+  err : running with root privileges is not recommended!
+OK   lintian source 4 : code : 0
+OK   lintian source 4 : étiquettes : I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:12]|I: sample-app source: debian-watch-file-is-missing
+OK   copies retirées de la racine : oui
+## bilan : 12 cas, 0 écart(s)
