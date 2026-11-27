@@ -25,8 +25,6 @@ nix --version; df -h "$HOME" | tail -1
 
 echo "## L0 : prix dans le store $([ -n "${REPRISE:-}" ] && echo "déjà rempli" || echo neuf)"
 nix build "${OPTS[@]}" --dry-run ./b15#image 2>&1 | grep -E 'will be (built|fetched)' || true
-if true; then
-
 echo "## L1 : construction (P1)"
 t0=$(date +%s)
 if nix build "${OPTS[@]}" --no-link --print-out-paths -L ./b15#web ./b15#app ./b15#image > "$W/sorties.txt" 2> "$W/build.log"; then
@@ -37,7 +35,6 @@ else
   tail -40 "$W/build.log"; exit 1
 fi
 mapfile -t OUT < "$W/sorties.txt"; WEB=${OUT[0]}; APP=${OUT[1]}; IMG=${OUT[2]}
-fi
 printf '     web %s\n     app %s\n     image %s\n' "$WEB" "$APP" "$IMG"
 echo "     chemins valides : $(nix path-info --store "$S" --all | wc -l) ; taille du store : $(du -sh "$R" | cut -f1)"
 
@@ -88,10 +85,11 @@ tar -xzf "$R$IMG" -C "$I"
 jq -c '.[0] | {Config, RepoTags, couches: (.Layers | length)}' "$I/manifest.json" | sed 's/^/     manifeste : /'
 C=$(jq -r '.[0].Config' "$I/manifest.json")
 jq -c '{architecture, os, config}' "$I/$C" | sed 's/^/     config : /'
-for l in $(jq -r '.[0].Layers[]' "$I/manifest.json"); do tar -tf "$I/$l"; done | sort -u > "$W/image-fichiers.txt"
-echo "     entrées des couches : $(wc -l < "$W/image-fichiers.txt") ; chemins de store distincts : $(grep -o '^nix/store/[^/]*' "$W/image-fichiers.txt" | sort -u | wc -l)"
-grep -o '^nix/store/[^/]*' "$W/image-fichiers.txt" | sort -u | sed 's/^/       /'
-echo "     hors /nix/store : $(grep -v -c '^nix/store' "$W/image-fichiers.txt" || true)"; grep -v '^nix/store' "$W/image-fichiers.txt" | head -20 | sed 's/^/       /'
+for l in $(jq -r '.[0].Layers[]' "$I/manifest.json"); do tar -tf "$I/$l" 2>/dev/null; done | sed -e 's|^/||' -e 's|^\./||' | sort -u > "$W/image-fichiers.txt"   # entrées en /nix/store/… : « / » de tête retiré
+echo "     entrées des couches : $(wc -l < "$W/image-fichiers.txt") ; chemins de store distincts : $(grep -o '^nix/store/[^/]\+' "$W/image-fichiers.txt" | sort -u | wc -l)"
+grep -o '^nix/store/[^/]\+' "$W/image-fichiers.txt" | sort -u | sed 's/^/       /'
+HORS='^(nix/?|nix/store/?)?$|^nix/store/[^/]'   # répertoires parents et contenu du store
+echo "     hors /nix/store : $(grep -v -c -E "$HORS" "$W/image-fichiers.txt" || true)"; grep -v -E "$HORS" "$W/image-fichiers.txt" | head -20 | sed 's/^/       /'
 echo "     shell (bin/sh, bash) : $(grep -c -E '(^|/)(sh|bash)$' "$W/image-fichiers.txt" || true) ; libc (libc.so, ld-linux) : $(grep -c -E 'libc\.so|ld-linux' "$W/image-fichiers.txt" || true) ; etc/passwd : $(grep -c -E '(^|/)etc/passwd$' "$W/image-fichiers.txt" || true) ; certificats : $(grep -c -E 'ca-bundle|ca-certificates' "$W/image-fichiers.txt" || true)"
 echo "     utilisateur déclaré : $(jq -r '.config.User // "aucun (root)"' "$I/$C")"
 echo "     sha256 de l'archive : $(sha256sum < "$R$IMG" | cut -c1-64)"
