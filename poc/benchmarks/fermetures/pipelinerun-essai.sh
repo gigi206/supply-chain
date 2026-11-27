@@ -15,8 +15,9 @@
 #               horodatage, exportateur des KPI déployé, état de builds/fermetures/essai et de horodatage/bundles, précédent f2
 #               (conditions, labels des pods, .sig, .att, provenance, horodatage, audit de Zot), activité du cluster
 #   repetition  le relevé, puis le PipelineRun rendu et jugé en --dry-run=server (webhooks de Tekton et de Kyverno), avec un témoin
-#               refusé (bundle par tag) ; rien n'est créé. Le dry-run ne couvre ni la résolution des bundles, ni la vérification
-#               par Trusted Resources, ni l'admission des pods, ni Chains, ni l'horodatage
+#               refusé (bundle par tag, compté par Kyverno) ; rien n'est créé. Le dry-run ne couvre ni la résolution des bundles, ni la
+#               vérification par Trusted Resources, ni l'admission des pods, ni Chains, ni l'horodatage ; les contrôles d'après sur Zot
+#               et Loki (apres_zot) sont répétés en lecture seule sur f2 (deux runs, fermeture 74c265e7)
 #   essai       SUR ACCORD NOMMÉ du propriétaire (ACCORD, recopié au journal) : la répétition dans le même passage, puis, si elle
 #               tient (0 écart), garde (nom libre, aucune signature ni horodatage de la fermeture prévue), création, attente de la
 #               fin (900 s), contrôles d'après : run et TaskRuns, TrustedResourcesVerified, résultats, Chains, provenance vérifiée,
@@ -49,6 +50,9 @@ CONFIGMAP=fermer-49f060449a                   # code 2c396824, monté par prefet
 PVC_POD=essai-prefetch-gomod-sortie           # PVC des pods d'essai, gardé, non lu par le run
 F2_RUN=f2-prefetch-1
 F2_FERMETURE=sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+BUNDLE_F2=sha256:17aff5814716d6eedbecc620389298dce057168980362a0e77d7c99398528a7e
+TACHE_F2_PREFETCH=sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+TACHE_F2_PUBLIER=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
 BUILDER_ID=https://supply-chain.example/builders/tekton-chains@v1
 TAGS_AVANT="tekton/tasks/prefetch-gomod:f2|sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
 tekton/tasks/prefetch-gomod:s4b|sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
@@ -116,6 +120,9 @@ enonces() { # dépôt digest : un énoncé par couche du .att (JSON par ligne), 
 deps() { # énoncé (JSON) : dépendances résolues, une par ligne « nom uri digest »
   jq -r '.predicate.buildDefinition.resolvedDependencies[] | "\(.name // "-") \(.uri // "-") \(.digest // {} | to_entries | map(.key + ":" + .value) | join(","))"' <<< "$1" | sort
 }
+prom() { s 192.168.161.13 "curl -s -G http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=$1'"; }   # Prometheus (observabilite.sh l. 191)
+alertes() { prom ALERTS | jq -r '.data.result[]? | select(.metric.alertstate == "firing") | .metric.alertname' | sort -u; }
+refus_kyverno() { prom 'sum(kyverno_admission_requests_total{request_allowed="false"})' | jq -r '.data.result[0].value[1] // "-"'; }   # dry-run compris (sonde 8)
 invocation() { jq -r '.predicate.runDetails.metadata.invocationID // .predicate.runDetails.metadata.invocationId // "-"' <<< "$1"; }
 enonce_de() { # fichier uid : énoncé dont l'invocation est uid (un énoncé de TaskRun cite aussi l'uid de son PipelineRun : relevé 1)
   jq -c --arg u "$2" 'select((.predicate.runDetails.metadata.invocationID // .predicate.runDetails.metadata.invocationId) == $u)' "$1" | head -1
@@ -254,6 +261,9 @@ releve() {
   echo "     octets libres sur / de sc-build : $x (seuil $LIBRE_MIN)"
   attendu "place sur sc-build" "$([ "${x:-0}" -ge "$LIBRE_MIN" ] 2> /dev/null && echo suffisante || echo insuffisante)" suffisante
   attendu "classe de stockage par défaut" "$(k get storageclass -o json | jq -r '[.items[] | select(.metadata.annotations["storageclass.kubernetes.io/is-default-class"] == "true") | "\(.metadata.name) \(.reclaimPolicy)"] | join(",")')" "local-path Delete"
+  echo "## alertes (Prometheus de sc-stockage)"
+  attendu "alertes en cours de Chains (A2) ou des refus Kyverno (A5)" "$(alertes | grep -cE '^(Chains|KyvernoRefus)')" 0
+  echo "     alertes en cours : $(alertes | paste -sd' ' - | sed 's/^$/aucune/') ; refus d'admission de Kyverno (compteur, dry-run compris) : $(refus_kyverno)"
   echo "## activité du cluster"
   echo "     PipelineRuns de builds créés depuis $DEPUIS : $(runs_depuis "$DEPUIS")"
   echo "     TaskRuns non terminés : $(taskruns_en_cours)"
@@ -288,10 +298,57 @@ repetition() {
   echo "     refus : $(grep -o 'tekton-references.*' "$W/temoin.err" | cut -c1-200)"
   attendu "PipelineRun $NOM_RUN après le dry-run" "$(k get pipelinerun -n builds "$NOM_RUN" -o name 2> /dev/null | grep -c .)" 0
   echo "     non couvert par le dry-run : résolution des bundles, vérification par Trusted Resources, admission des pods, Chains, horodatage"
+  # contrôles d'après de l'essai, répétés en lecture seule sur f2 (deux runs, même fermeture) : relecture du conseiller
+  local u1 p1 u2 p2 fin
+  u1=$(k get pipelinerun -n builds "$F2_RUN" -o jsonpath='{.metadata.uid}'); p1=$(k get taskrun -n builds "$F2_RUN-publier" -o jsonpath='{.metadata.uid}')
+  u2=$(k get pipelinerun -n builds f2-prefetch-2 -o jsonpath='{.metadata.uid}'); p2=$(k get taskrun -n builds f2-prefetch-2-publier -o jsonpath='{.metadata.uid}')
+  fin=$(date -u -d "@$(( $(date -u -d "$(k get pipelinerun -n builds f2-prefetch-2 -o jsonpath='{.status.completionTime}')" +%s) + 120 ))" +%FT%TZ)
+  echo "## contrôles d'après, répétés sur f2 ($F2_RUN et f2-prefetch-2, fermeture ${F2_FERMETURE:7:12}, lecture seule)"
+  apres_zot builds/fermetures/sample-app "$F2_FERMETURE" "$u1 $p1 $u2 $p2" "$BUNDLE_F2" "$TACHE_F2_PREFETCH" "$TACHE_F2_PUBLIER" "2 1 4" 4 \
+    "poc-build:sha256-F.att=4 poc-build:sha256-F.sig=1 poc-fermetures:sha256:F=2" "$(k get pipelinerun -n builds "$F2_RUN" -o jsonpath='{.metadata.creationTimestamp}')" "$fin"
+}
+
+apres_zot() { # dépôt digest « uids (run d'abord) » pipeline tâche-prefetch tâche-publier « tags couches-sig couches-att » horodatages
+  #             « PUT attendus » début [fin] : Chains, provenance, horodatage et audit de Zot, communs à l'essai et à leur répétition
+  #             sur f2. Fenêtre d'audit sur le champ time (Loki date une ligne à son arrivée : sonde 7) ; sans fin, aucune borne
+  local depot=$1 d=$2 uids=$3 pl=$4 tp=$5 tb=$6 couches=$7 nh=$8 puts=$9 debut=${10} fin=${11:-} x y n nput e0 e1=""
+  n=$(wc -w <<< "$uids"); nput=$(tr ' ' '\n' <<< "$puts" | awk -F= '{s += $NF} END {print s}')
+  attendu "$depot@${d:7:12} : tags .sig/.att, couches de .sig, couches de .att" "$(tags_sig_att "$depot" "$d") $(couches_de "$depot" "$d" sig) $(couches_de "$depot" "$d" att)" "$couches"
+  k get cm -n porte porte -o json | jq -j '.data["chains.pub"]' > "$W/chains.pub"
+  anonyme cosign verify-attestation --key "$W/chains.pub" --type slsaprovenance1 --insecure-ignore-tlog=true --registry-cacert "$P/ca-poc.crt" \
+    "$REG_HOTE/$depot@$d" > "$W/att.json" 2> "$W/cosign.err"
+  attendu "enveloppes vérifiées par la clé de Chains (cosign verify-attestation, clé de porte/porte)" "$(grep -c . "$W/att.json")" "$n"
+  jq -c '.payload | @base64d | fromjson' "$W/att.json" > "$W/enonces.jsonl"
+  attendu "invocations des énoncés vérifiés" "$(while read -r x; do invocation "$x"; done < "$W/enonces.jsonl" | sort | paste -sd' ' -)" "$(tr ' ' '\n' <<< "$uids" | sort | paste -sd' ' -)"
+  x=$(enonce_de "$W/enonces.jsonl" "${uids%% *}")
+  attendu "provenance du run : sujet" "$(jq -r '.subject | map("\(.name)@sha256:\(.digest.sha256)") | join(",")' <<< "$x")" "$REG/$depot@$d"
+  attendu "provenance du run : buildType, builder" "$(jq -r '"\(.predicate.buildDefinition.buildType) \(.predicate.runDetails.builder.id)"' <<< "$x")" "https://tekton.dev/chains/v2/slsa-tekton $BUILDER_ID"
+  deps "$x" > "$W/deps.txt"; sed -E 's/(sha256:|sha1:)([0-9a-f]{12})[0-9a-f]+/\1\2…/g; s/^/       /' "$W/deps.txt"
+  attendu "provenance du run : source" "$(awk -v u="git+$DEPOT_GIT" '$2 == u {print $3}' "$W/deps.txt" | sort -u)" "sha1:$COMMIT"
+  attendu "provenance du run : tâches (pipelineTask)" "$(awk '$1 ~ /^pipelineTask/ {print $2 "@" $3}' "$W/deps.txt" | sort -u | paste -sd' ' -)" "$REG/tekton/tasks/prefetch-gomod@$tp $REG/tekton/tasks/publier-fermeture@$tb"
+  attendu "provenance du run : pipeline" "$(awk '$1 == "pipeline" {print $2 "@" $3}' "$W/deps.txt" | sort -u)" "$REG/$DEPOT_PIPELINE@$pl"
+  attendu "provenance du run : images des étapes" "$(awk '$1 == "-" {print $2 "@" $3}' "$W/deps.txt" | sort -u | paste -sd' ' -)" "$IMAGES_DEPS"
+  attendu "provenance du run : dépendances en tout" "$(grep -c . "$W/deps.txt")" 6
+  attendu "étiquettes de ${d:7:12} dans horodatage/bundles (lues à $(date -u +%T))" "$(etiquettes "$d")" "$nh"
+  e0=$(( $(date -u -d "$debut" +%s) - 60 )); [ -n "$fin" ] && e1=$(( $(date -u -d "$fin" +%s) + 86400 ))
+  echo "     audit de Zot, écritures datées de $debut à ${fin:-maintenant} (attente : 60 s au plus)"
+  for _ in $(seq 12); do
+    x=$(audit_zot "/v2/$depot/" "$e0" "$e1" | awk -v a="${debut%Z}" -v b="${fin%Z}" '$1 >= a && (b == "" || $1 <= b)')
+    [ "$(grep -c ' PUT .*/manifests/' <<< "$x")" -ge "$nput" ] && break; sleep 5
+  done
+  echo "     /v2/$depot/ (lu à $(date -u +%T)) : $(resume_audit "$x")"
+  grep ' PUT .*/manifests/' <<< "$x" | sed -E 's/(sha256[:-][0-9a-f]{12})[0-9a-f]{52}/\1…/g; s/^/       /'
+  attendu "sujets des écritures sur $depot" "$(awk 'NF {print $2}' <<< "$x" | sort -u | paste -sd' ' -)" "poc-build poc-fermetures"
+  attendu "PUT de manifeste (sujet:objet=nombre, F = ${d:7:12})" "$(grep ' PUT .*/manifests/' <<< "$x" | awk '{sub(".*/manifests/", "", $4); print $2 ":" $4}' | sed "s/${d#sha256:}/F/" | sort | uniq -c | awk '{print $2 "=" $1}' | paste -sd' ' -)" "$puts"
+  for _ in $(seq 12); do
+    y=$(audit_zot "/v2/horodatage/bundles/manifests/${d#sha256:}" "$e0" "$e1" | awk -v a="${debut%Z}" -v b="${fin%Z}" '$1 >= a && (b == "" || $1 <= b)')
+    [ "$(grep -c ' PUT ' <<< "$y")" -ge "$nh" ] && break; sleep 5
+  done
+  attendu "PUT des bundles d'horodatage de ${d:7:12} (sujet=nombre, lu à $(date -u +%T))" "$(grep ' PUT ' <<< "$y" | awk '{print $2}' | sort | uniq -c | awk '{print $2 "=" $1}' | paste -sd' ' -)" "poc-horodatage=$nh"
 }
 
 essai() {
-  local t0 h0 uid st x u_pub e cm pvc
+  local t0 c0 d h0 uid st x u_pub e cm pvc
   : "${ACCORD:?accord nommé du propriétaire requis}"
   echo "accord du propriétaire (verbatim) : « $ACCORD »"
   releve
@@ -307,7 +364,8 @@ essai() {
   t0=$(date -u +%FT%TZ)
   echo "## création ($t0)"
   uid=$(k create -f "$W/pr.json" -o jsonpath='{.metadata.uid}') || arret "création refusée"
-  echo "     $NOM_RUN créé, uid $uid"
+  c0=$(k get pipelinerun -n builds "$NOM_RUN" -o jsonpath='{.metadata.creationTimestamp}')
+  echo "     $NOM_RUN créé, uid $uid, creationTimestamp $c0 (serveur d'API)"
   st=""
   for _ in $(seq 450); do
     st=$(k get pipelinerun -n builds "$NOM_RUN" -o jsonpath='{.status.conditions[?(@.type=="Succeeded")].status}')
@@ -327,53 +385,39 @@ essai() {
     k logs -n builds "$x" --all-containers 2>&1 | grep -vE '^\s*$' | tail -4 | cut -c1-200 | sed 's/^/          /'
   done
   attendu "résultats du run" "$(jq -r '[.status.results[] | "\(.name)=\(.value)"] | sort | join(" ")' "$W/run.json")" "IMAGE_DIGEST=$FERMETURE IMAGE_URL=$REG/$DEPOT_FERMETURE"
-  echo "## Chains"
-  u_pub=$(k get taskrun -n builds "$NOM_RUN-publier" -o jsonpath='{.metadata.uid}')
-  for _ in $(seq 90); do
-    x=$(for o in "pipelinerun/$NOM_RUN" "taskrun/$NOM_RUN-prefetch" "taskrun/$NOM_RUN-publier"; do k get -n builds "$o" -o jsonpath='{.metadata.annotations.chains\.tekton\.dev/signed}'; echo; done | paste -sd' ' -)
-    [ "$x" = "true true true" ] && break; sleep 2
-  done
-  attendu "annotations signed (run, prefetch, publier)" "$x" "true true true"
-  for _ in $(seq 30); do [ "$(tags_sig_att "$DEPOT_FERMETURE" "$FERMETURE")" = 2 ] && [ "$(couches_de "$DEPOT_FERMETURE" "$FERMETURE" att)" = 2 ] && break; sleep 2; done
-  attendu "fermeture : tags .sig/.att, couches de .sig, couches de .att" "$(tags_sig_att "$DEPOT_FERMETURE" "$FERMETURE") $(couches_de "$DEPOT_FERMETURE" "$FERMETURE" sig) $(couches_de "$DEPOT_FERMETURE" "$FERMETURE" att)" "2 1 2"
-  k get cm -n porte porte -o json | jq -j '.data["chains.pub"]' > "$W/chains.pub"
-  anonyme cosign verify-attestation --key "$W/chains.pub" --type slsaprovenance1 --insecure-ignore-tlog=true --registry-cacert "$P/ca-poc.crt" \
-    "$REG_HOTE/$DEPOT_FERMETURE@$FERMETURE" > "$W/att.json" 2> "$W/cosign.err"
-  attendu "enveloppes vérifiées par la clé de Chains (cosign verify-attestation)" "$(grep -c . "$W/att.json")" 2
-  jq -c '.payload | @base64d | fromjson' "$W/att.json" > "$W/enonces.jsonl"
-  attendu "invocations des énoncés (run, TaskRun publier)" "$(while read -r x; do invocation "$x"; done < "$W/enonces.jsonl" | sort | paste -sd' ' -)" "$(printf '%s\n' "$uid" "$u_pub" | sort | paste -sd' ' -)"
-  x=$(enonce_de "$W/enonces.jsonl" "$uid")
-  attendu "provenance du run : sujet" "$(jq -r '.subject | map("\(.name)@sha256:\(.digest.sha256)") | join(",")' <<< "$x")" "$REG/$DEPOT_FERMETURE@$FERMETURE"
-  attendu "provenance du run : buildType, builder" "$(jq -r '"\(.predicate.buildDefinition.buildType) \(.predicate.runDetails.builder.id)"' <<< "$x")" "https://tekton.dev/chains/v2/slsa-tekton $BUILDER_ID"
-  deps "$x" > "$W/deps.txt"; sed -E 's/(sha256:|sha1:)([0-9a-f]{12})[0-9a-f]+/\1\2…/g; s/^/       /' "$W/deps.txt"
-  attendu "provenance du run : source" "$(awk -v u="git+$DEPOT_GIT" '$2 == u {print $3}' "$W/deps.txt" | sort -u)" "sha1:$COMMIT"
-  attendu "provenance du run : tâches (pipelineTask)" "$(awk '$1 ~ /^pipelineTask/ {print $2 "@" $3}' "$W/deps.txt" | sort -u | paste -sd' ' -)" "$REG/tekton/tasks/prefetch-gomod@$TACHE_PREFETCH $REG/tekton/tasks/publier-fermeture@$TACHE_PUBLIER"
-  attendu "provenance du run : pipeline" "$(awk '$1 == "pipeline" {print $2 "@" $3}' "$W/deps.txt" | sort -u)" "$REG/$DEPOT_PIPELINE@$BUNDLE"
-  attendu "provenance du run : images des étapes" "$(awk '$1 == "-" {print $2 "@" $3}' "$W/deps.txt" | sort -u | paste -sd' ' -)" "$IMAGES_DEPS"
-  attendu "provenance du run : dépendances en tout" "$(grep -c . "$W/deps.txt")" 6
-  echo "## horodatage (CronJob, chaque minute)"
-  for _ in $(seq 60); do [ "$(etiquettes "$FERMETURE")" -ge 2 ] && break; sleep 5; done
-  attendu "étiquettes de ${FERMETURE:7:12} dans horodatage/bundles (lues à $(date -u +%T))" "$(etiquettes "$FERMETURE")" 2
-  echo "## journal d'audit de Zot dans Loki depuis $t0 (Alloy : 60 s au plus)"
-  for _ in $(seq 12); do
-    x=$(audit_zot "/v2/$DEPOT_FERMETURE/" "$(date -u -d "$t0" +%s)"); [ "$(grep -c ' PUT .*/manifests/' <<< "$x")" -ge 4 ] && break; sleep 5
-  done
-  echo "     /v2/$DEPOT_FERMETURE/ (lu à $(date -u +%T)) : $(resume_audit "$x")"
-  grep ' PUT .*/manifests/' <<< "$x" | sed -E 's/(sha256[:-][0-9a-f]{12})[0-9a-f]{52}/\1…/g; s/^/       /'
-  attendu "sujets des écritures sur $DEPOT_FERMETURE" "$(awk 'NF {print $2}' <<< "$x" | sort -u | paste -sd' ' -)" "poc-build poc-fermetures"
-  attendu "PUT de manifeste (sujet:objet=nombre)" "$(grep ' PUT .*/manifests/' <<< "$x" | awk '{sub(".*/manifests/", "", $4); print $2 ":" $4}' | sed "s/${FERMETURE#sha256:}/F/" | sort | uniq -c | awk '{print $2 "=" $1}' | paste -sd' ' -)" \
-    "poc-build:sha256-F.att=2 poc-build:sha256-F.sig=1 poc-fermetures:sha256:F=1"
-  x=$(audit_zot "/v2/horodatage/bundles/manifests/${FERMETURE#sha256:}" "$(date -u -d "$t0" +%s)")
-  attendu "PUT des bundles d'horodatage de ${FERMETURE:7:12} (sujet, nombre)" "$(grep ' PUT ' <<< "$x" | awk '{print $2}' | sort | uniq -c | awk '{print $2 "=" $1}' | paste -sd' ' -)" "poc-horodatage=2"
+  # contrôles d'après sur le digest RENDU par le run (relecture du conseiller : si PR4 n'est pas tenue, un autre manifeste est
+  # écrit, signé et horodaté, et c'est lui qu'il faut journaliser) ; sautés si le run n'a pas réussi ou ne rend pas de digest
+  d=$(jq -r '.status.results[]? | select(.name == "IMAGE_DIGEST") | .value' "$W/run.json")
+  if [ "$st" != True ] || ! grep -qE '^sha256:[0-9a-f]{64}$' <<< "$d"; then
+    echo "     run non réussi ou sans digest ($st, « $d ») : contrôles de Chains, d'horodatage et d'audit sautés"; d=""
+  else
+    [ "$d" = "$FERMETURE" ] || echo "     digest rendu ${d:7:12} différent du prévu ${FERMETURE:7:12} : les contrôles portent sur le digest rendu"
+    echo "## Chains"
+    u_pub=$(k get taskrun -n builds "$NOM_RUN-publier" -o jsonpath='{.metadata.uid}')
+    for _ in $(seq 90); do
+      x=$(for o in "pipelinerun/$NOM_RUN" "taskrun/$NOM_RUN-prefetch" "taskrun/$NOM_RUN-publier"; do k get -n builds "$o" -o jsonpath='{.metadata.annotations.chains\.tekton\.dev/signed}'; echo; done | paste -sd' ' -)
+      [ "$x" = "true true true" ] && break; sleep 2
+    done
+    attendu "annotations signed (run, prefetch, publier)" "$x" "true true true"
+    for _ in $(seq 30); do [ "$(tags_sig_att "$DEPOT_FERMETURE" "$d")" = 2 ] && [ "$(couches_de "$DEPOT_FERMETURE" "$d" att)" = 2 ] && break; sleep 2; done
+    echo "## horodatage (CronJob, chaque minute ; attente : 5 min au plus)"
+    for _ in $(seq 60); do [ "$(etiquettes "$d")" -ge 2 ] && break; sleep 5; done
+    echo "## Zot et Loki : contrôles communs avec la répétition sur f2"
+    apres_zot "$DEPOT_FERMETURE" "$d" "$uid $u_pub" "$BUNDLE" "$TACHE_PREFETCH" "$TACHE_PUBLIER" "2 1 2" 2 \
+      "poc-build:sha256-F.att=2 poc-build:sha256-F.sig=1 poc-fermetures:sha256:F=1" "$c0"
+  fi
   echo "## objets en service inchangés"
   while IFS='|' read -r l e; do attendu "tag en service : $l" "$(digest_de "$l")" "$e"; done <<< "$TAGS_AVANT"
   attendu "taches.yml déployé inchangé" "$(porte_hash)" "$h0"
   attendu "ConfigMap $CONFIGMAP inchangée (resourceVersion)" "$(k get cm -n builds "$CONFIGMAP" -o jsonpath='{.metadata.resourceVersion}')" "$cm"
   attendu "PVC $PVC_POD inchangé (uid)" "$(k get pvc -n builds "$PVC_POD" -o jsonpath='{.metadata.uid}')" "$pvc"
-  attendu "tags de $DEPOT_FERMETURE" "$(anonyme crane ls "$REG_HOTE/$DEPOT_FERMETURE" 2>&1 | sort | paste -sd' ' -)" "chains sha256-${FERMETURE#sha256:}.att sha256-${FERMETURE#sha256:}.sig"
+  attendu "tags de $DEPOT_FERMETURE" "$(anonyme crane ls "$REG_HOTE/$DEPOT_FERMETURE" 2>&1 | sort | paste -sd' ' -)" "$([ -n "$d" ] && echo "chains sha256-${d#sha256:}.att sha256-${d#sha256:}.sig" || echo chains)"
+  attendu "alertes de Chains en cours (A2)" "$(alertes | grep -c '^Chains')" 0
+  echo "     alertes en cours : $(alertes | paste -sd' ' - | sed 's/^$/aucune/') ; refus d'admission de Kyverno (compteur) : $(refus_kyverno)"
   echo "## activité du cluster et ce qui reste dans builds (rien n'est nettoyé)"
-  echo "     PipelineRuns de builds créés depuis $t0 : $(runs_depuis "$t0")"
-  attendu "PipelineRuns de builds créés depuis $t0 (noms)" "$(k get pipelinerun -n builds -o json | jq -r --arg t "$t0" '[.items[] | select(.metadata.creationTimestamp >= $t) | .metadata.name] | join(" ")')" "$NOM_RUN"
+  # borne : l'heure de création lue sur le serveur d'API, pas celle du poste (relecture du conseiller)
+  echo "     PipelineRuns de builds créés depuis $c0 : $(runs_depuis "$c0")"
+  attendu "PipelineRuns de builds créés depuis $c0 (noms)" "$(k get pipelinerun -n builds -o json | jq -r --arg t "$c0" '[.items[] | select(.metadata.creationTimestamp >= $t) | .metadata.name] | join(" ")')" "$NOM_RUN"
   echo "     TaskRuns non terminés : $(taskruns_en_cours)"
   echo "     TaskRuns du run : $(k get taskrun -n builds -l "tekton.dev/pipelineRun=$NOM_RUN" -o jsonpath='{.items[*].metadata.name}')"
   echo "     pods du run : $(k get pods -n builds -l "tekton.dev/pipelineRun=$NOM_RUN" -o json | jq -r '[.items[] | "\(.metadata.name) (\(.status.phase))"] | join(", ")')"
@@ -396,5 +440,5 @@ case ${1:-} in
     rc=${PIPESTATUS[0]}
     find "$W" -delete 2> /dev/null
     exit "$rc" ;;
-  *) sed -n '2,27p' "$0"; exit 2 ;;
+  *) sed -n '2,28p' "$0"; exit 2 ;;
 esac

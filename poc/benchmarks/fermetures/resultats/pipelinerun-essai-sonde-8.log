@@ -1,0 +1,15 @@
+2026-11-27T09:49:22Z
+## refus d'admission de Kyverno, par politique et ressource (compteurs actuels, request_allowed=false)
+     {"request_allowed":"false","resource_kind":"Pod","resource_request_operation":"create"} = 1
+     {"request_allowed":"false","resource_kind":"PipelineRun","resource_request_operation":"create"} = 3
+## somme des refus, toutes les 30 s, de 09:35 à maintenant (UTC)
+     2026-11-27T09:35:00Z 1
+     2026-11-27T09:40:30Z 2
+     2026-11-27T09:42:00Z 3
+     2026-11-27T09:43:00Z 4
+## étiquettes de la série (une ligne)
+{"__name__":"kyverno_admission_requests_total","instance":"192.168.161.11:6443","job":"kyverno","otel_scope_name":"kyverno","request_allowed":"false","request_webhook":"ValidatingWebhookConfiguration","resource_kind":"Pod","resource_namespace":"tsa","resource_request_operation":"create"}
+## alertes en cours (ALERTS)
+     (aucune ligne : aucune alerte)
+CODE DE SORTIE 0
+2026-11-27T09:49:23Z
