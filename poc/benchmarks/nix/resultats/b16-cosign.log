@@ -1,0 +1,8 @@
+début : 2026-11-27T10:32:53Z ; b16-cosign.sh dda3939dd6e31c6b… ; GitVersion: v3.1.4
+enveloppe sha256 44a8805773a00c82…
+V1 archive de l'image, clé attestation : Verified OK
+V2 binaire, clé attestation : Verified OK
+T1 fichier hors sujet : error during command execution: no matching subject digest found
+T2 enveloppe altérée (startedOn moins 1 s) : error during command execution: accepted signatures do not match threshold, Found: 0, Expected 1
+T3 clé du cache (supply-chain-nix-1) : error during command execution: accepted signatures do not match threshold, Found: 0, Expected 1
+fin : 2026-11-27T10:32:53Z
