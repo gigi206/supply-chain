@@ -873,3 +873,24 @@ La 07d elle-même n'est pas comptée : ses mentions de `60f25f5c` sont des témo
 
 **Conséquence** : seule la première classe touche la suite (rejeu de zéro, étape 9) ; `releve-zot.sh` sera complété après la
 signature du VEX neuf ; `g7-etat.sh` reste faux tant qu'il n'est pas corrigé. Aucun lecteur vivant ne casse aujourd'hui.
+
+**Complément du tri, sur avis du conseiller** (note de 2026-11-27T09:25:42Z) : la note précédente affirmait plus qu'elle n'avait lu.
+- **Appelants relus en entier** : `s4d2.sh` n'est cité par `s6b.sh` (l. 121) et `revision-correctif-7.patch` qu'en
+  commentaire, et par `s4d3.sh` (l. 349) dans un `echo` ; `s5.sh` n'est cité par `m5.sh` et `m1b-r1r8.sh` de la 05 qu'en
+  commentaire (« Modèle : s5.sh de la 06 »). Les deux restent historiques.
+- **Lignes de la 07d affichées** : `banc-pod.sh` (témoin du banc), `deb-go.sh` et `porte-go.sh` (deb en service comparé),
+  `declencheurs-go.sh` et `scan-go.sh` (état avant la bascule), `releve-grafana-declencheurs.sh` (KPI des deux digests),
+  `scan-hote.sh` et `signes-go.sh` (commentaires). Ce sont bien des témoins ou des états d'avant.
+- **Hors du premier motif** :
+  - un seul `*.json` hors résultats, `07a-sbom-grype/vex/sample-app-deb-60f25f5c.json`, document signé et publié du 24/11
+    (pièce gardée) ;
+  - les 4 `.patch` qui citent l'ancien deb (`revision-correctif-6`, `revision-epinglage-1b`, `-3`, `-4`) ne sont appelés
+    par aucun script, et `rejeu.sh` n'applique aucun patch ; `s6a.sh` n'applique que les siens (`s6a-*.patch`) ;
+  - scripts de `resultats/` : `06-deb-sbuild/resultats/rejeu-entrees-banc.sh` (banc) et, dans la 07a, `deb-preuves.sh`,
+    `deb-brouillon-verif.sh`, `deb-apres-scan.sh`, `deb-tri.sh`, `vex-gabarit-banc.sh`, `vex-gabarit-zot.sh`,
+    `07b-t3-banc.sh` : les scripts du VEX de l'ancien deb et leurs bancs, historiques.
+- **Mesure, et non plus lecture du code seule** : lecture anonyme de Zot à 09:25:21Z ; `builds/vex/sample-app-deb` a un
+  referrer de `60f25f5c` (`44f86e53`) et `builds/vsa/sample-app-deb` un aussi (`97b4100d`). Les deux cas de
+  `releve-zot.sh` (l. 107 et 110) portent donc sur des objets présents ; le script lui-même n'a pas été relancé.
+- **Formulation corrigée** : « aucun lecteur vivant ne casse aujourd'hui » se lit « d'après le code et la présence relue
+  dans Zot ; aucun de ces scripts n'a été rejoué ».
