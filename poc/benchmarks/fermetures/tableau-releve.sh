@@ -100,4 +100,35 @@ for *_, b in corpus.scenarios(pathlib.Path(sys.argv[2])):
             c["?type=package" if "type=package" in p else "autre"] += 1
 print("  pkg:golang sans version : " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
 FIN
+echo "## 6. compléments (version 3 du relevé, après relecture du conseiller)"
+echo "  forme exacte des PURL npm et golang versionnés au corpus (qualificatifs comptés, un exemple) :"
+python3 -I - "$F" "$R" << 'FIN'
+import collections, sys
+sys.path.insert(0, sys.argv[1])
+import pathlib, corpus
+for t in ("npm", "golang"):
+    n, q, ex = 0, collections.Counter(), None
+    for *_, b in corpus.scenarios(pathlib.Path(sys.argv[2])):
+        for x in (b or {}).get("components", []):
+            p = x.get("purl", "")
+            if not p.startswith(f"pkg:{t}/") or "@" not in p.split("?")[0]:
+                continue
+            n += 1
+            ks = sorted(k.split("=")[0] for k in p.split("?", 1)[1].split("&")) if "?" in p else []
+            q[",".join(ks) or "aucun"] += 1
+            ex = ex or p
+    print(f"    pkg:{t} versionnés : {n} ; qualificatifs : " + " ; ".join(f"{k} {v}" for k, v in q.most_common()))
+    print(f"    exemple : {ex[:160]}")
+FIN
+echo "  appels de Hermeto sur la principale ($(git rev-parse --short "$M")), hors résultats :"
+git grep -n -E 'hermeto" (fetch-deps|generate-env)|hermeto (fetch-deps|generate-env)|HERMETO" (fetch-deps|generate-env)' "$M" -- ':/poc' ':/tools' 2> /dev/null \
+  | grep -v -E '/resultats/|README\.md|/benchmarks/' | sed "s|^$M:|    |" | cut -c1-200
+echo "  traefik.sh (03), types demandés :"
+git show "$M:poc/bricks/03-deps-closure/traefik.sh" | grep -n -E '"type": "(gomod|yarn)"' | sed 's/^ */    /' | cut -c1-160
+echo "  README de la 03, F1 et version du prefetch :"
+git show "$M:poc/bricks/03-deps-closure/README.md" | grep -n -E '^\| F1 \| \*\*Traefik sur l|^\| Prefetch \(Hermeto' | cut -c1-200 | sed 's/^/    /'
+echo "  tâches signées de la 05 et de la 06 (principale) :"
+git ls-tree --full-tree -r --name-only "$M" poc/bricks/05-rpm-mock poc/bricks/06-deb-sbuild | grep -E '/(builder|builders|fermeture|construction|deb)/[^/]*\.signee\.yaml$' | sed 's/^/    /'
+echo "  porte : tâches de prefetch nommées dans les .rego (principale) :"
+git grep -n -o -E 'prefetch-(deb|rpm|racine-rpm|gomod)' "$M" -- '*.rego' 2> /dev/null | sed "s|^$M:|    |" | sort -u | head -12
 echo "## fin : $(date -u +%FT%TZ)"

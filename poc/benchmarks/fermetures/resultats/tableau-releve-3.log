@@ -1,0 +1,140 @@
+2026-11-27T14:41:34Z
+## début : 2026-11-27T14:41:34Z
+## 1. copie de Hermeto
+  archive : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc (attendue par corpus.py : b54a4c4fae6c89c3aaac13cd32ce8cbd664e93c602370ceda8248905575f4abc)
+  licence (pyproject.toml) : 7:license = "GPL-3.0-only"
+  LICENSE, ligne 1 : GNU GENERAL PUBLIC LICENSE
+  intendance : SECURITY.md:33:This project is stewarded by **Red Hat, Inc.**, an open-source software steward as defined in Article 3(1
+  types d'entrée (models/input.py) :
+    "bundler",
+    "cargo",
+    "generic",
+    "gomod",
+    "npm",
+    "pip",
+    "pnpm",
+    "rpm",
+    "yarn",
+    # Add experimental package managers (or package managers whose implementation is in progress)
+    # here with an x- prefix (e.g. "x-foo"):
+    "x-maven",
+    "x-uv",
+  backends (core/package_managers) : bundler cargo generic gomod javascript maven python rpm 
+  backends javascript et python : npm pnpm yarn yarn_classic pip uv 
+  deb, apt, dpkg dans les backends : 0 fichier(s)
+  verrou generic, artefact par URL (generic/models.py) :
+    43:    model_config = ConfigDict(extra="forbid")
+    122:    model_config = ConfigDict(extra="forbid")
+    143:    model_config = ConfigDict(extra="forbid")
+    150:    model_config = ConfigDict(extra="forbid")
+    153:class LockfileArtifactBase(BaseModel, ABC):
+    161:    filename: str = ""
+    162:    checksum: str
+    163:    model_config = ConfigDict(extra="forbid")
+    213:class LockfileArtifactUrl(LockfileArtifactBase):
+    220:    download_url: Annotated[AnyUrl, PlainSerializer(str, return_type=str)]
+    236:                type="generic",
+    243:            type="file",
+    288:class LockfileArtifactMaven(LockfileArtifactBase):
+    340:                type="maven",
+    346:            type="library",
+    381:    model_config = ConfigDict(extra="forbid")
+    395:    model_config = ConfigDict(extra="forbid")
+  option SPDX (interface/cli.py) :
+    116:    spdx = "spdx"
+    121:    "--sbom-output-type",
+## 2. corpus : SBOM attendus (oracle de corpus.py)
+  scénarios : 103 ; avec SBOM attendu (oracle) : 66 ; dont rpm : 9
+  pkg:cargo : 528 composants, 0 sans version
+  pkg:gem : 161 composants, 1 sans version
+  pkg:generic : 5 composants, 5 sans version
+  pkg:golang : 1972 composants, 1736 sans version
+  pkg:maven : 638 composants, 0 sans version
+  pkg:npm : 924 composants, 13 sans version
+  pkg:pypi : 73 composants, 5 sans version
+  pkg:rpm : 284 composants, 0 sans version
+  types CycloneDX : file 5, library 4580
+  qualificatifs des pkg:rpm : arch 284, checksum 281, epoch 115, repository_id 284 ; distro 0 ; upstream 0
+## 3. types demandés à Hermeto par les tâches de la principale (e4140eb4)
+  poc/bricks/08-trust-plane/politique/taches/prefetch-gomod.yaml :
+    67:      hermeto fetch-deps --source /tmp/depot --output "$f" '{"type": "gomod"}'
+  poc/bricks/06-deb-sbuild/fermetures/prefetch-gomod.yaml :
+    7:#   - paramètre paquets : demande Hermeto (liste JSON), fixée par la pipeline signée, sans valeur par défaut ; types admis gomod
+    94:          if t not in ('gomod', 'npm'):
+    139:      hermeto fetch-deps --source /tmp/depot --output "$f" "$PAQUETS"
+## 4. amont (hermetoproject/hermeto), métadonnées publiques
+  versions publiées :
+    0.65.1 2026-11-26T15:32:30Z
+    0.65.0 2026-11-26T14:10:21Z
+    0.64.0 2026-10-27T12:36:23Z
+    0.63.0 2026-10-13T12:00:36Z
+    0.62.0 2026-09-09T00:50:48Z
+  #1393 ticket : [RFE] Add Debian/Ubuntu .deb package ecosystem support | open | créé 2026-03-12T20:11:19Z | fermé - | fusion -
+  #1459 PR : docs: add design document for DEB (Debian/Ubuntu) package ecosystem support | closed | créé 2026-03-27T13:43:51Z | fermé 2026-03-27T19:05:28Z | fusion -
+  #692 PR : Proposal: Enhanced purls for generic artifacts | closed | auteur MEMBER | créé 2024-10-21T01:17:35Z | fermé 2026-08-18T13:15:56Z | fusion aucune | fichiers 1
+  #692, revues par état : APPROVED 1, COMMENTED 85
+  avis cités par 0.65.1 :
+    GHSA-fwc7-5v7f-vgm4 | high | publié 2026-11-26T15:27:29Z | Dependency confusion in bundler backend when a registry proxy is configured | vulnérable >=0.60.0, corrigé 0.65.1
+    GHSA-fx94-7jj8-99cw | high | publié 2026-11-26T15:27:08Z | Yarn workspace focus runs lifecycle scripts from nested workspaces that hermeto never considers | vulnérable >=0.51.0, corrigé 0.65.1
+    GHSA-xwf3-xg63-p59r | high | publié 2026-11-26T15:28:02Z | pnpm backend follows .npmrc symlink, leaking files outside the source tree into build output | vulnérable >= 0.56.0, corrigé 0.65.1
+## 5. compléments (version 2 du relevé)
+  verrou du backend rpm : 37:DEFAULT_LOCKFILE_NAME = "rpms.lock.yaml"
+  constructeurs de claude/nix-flake-s3-cache-b7dd5c:poc/benchmarks/nix/b15/flake.nix (d01b3d4a) :
+    81:        web = pkgs.buildNpmPackage {
+    85:          npmDeps = pkgs.importNpmLock { npmRoot = "${src}/web"; };
+    94:        app = pkgs.buildGoModule {
+  constructeurs de claude/nix-flake-s3-cache-b7dd5c:poc/benchmarks/nix/b18/flake.nix (ec03d8c8) :
+    90:        web = pkgs.buildNpmPackage {
+    94:          npmDeps = pkgs.importNpmLock { npmRoot = "${src}/web"; };
+    103:        app = pkgs.buildGoModule {
+  pkg:golang sans version : ?type=package 1736
+## 6. compléments (version 3 du relevé, après relecture du conseiller)
+  forme exacte des PURL npm et golang versionnés au corpus (qualificatifs comptés, un exemple) :
+    pkg:npm versionnés : 911 ; qualificatifs : aucun 704 ; checksum,repository_url 125 ; vcs_url 58 ; checksum,download_url 15 ; download_url 5 ; repository_url 4
+    exemple : pkg:npm/npm-package@1.0.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%40de2838e3dae3f302eb7bc696555e37802ff213f5#npm-package
+    pkg:golang versionnés : 236 ; qualificatifs : type 171 ; type,vcs_url 65
+    exemple : pkg:golang/git.example.invalid/hermeto-tests/scenario/integration-tests@v0.0.0-19700101000000-a23be1f80ada?type=module&vcs_url=git%2Bhttps://git.example.invalid
+  appels de Hermeto sur la principale (e4140eb4), hors résultats :
+    poc/bricks/03-deps-closure/traefik.sh:9:#   prefetch   hermeto fetch-deps gomod + yarn (webui) pour chaque tag, sous strace (connect) ; go et yarn passent par des
+    poc/bricks/03-deps-closure/traefik.sh:16:#              l'environnement de hermeto generate-env, aux deux chemins : node_modules comparés ; sans fermeture : refus
+    poc/bricks/03-deps-closure/traefik.sh:69:  "$HERMETO" generate-env "$2" --for-output-dir "$3" --format env --output "$D/yarn.env" >/dev/null || return 1
+    poc/bricks/03-deps-closure/traefik.sh:135:      strace -f -qq -e trace=connect -o "$D/trace-$t" "$HERMETO" fetch-deps --source "$D/src-$t" --output "$D/out-$t" \
+    poc/bricks/06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml:121:      hermeto fetch-deps --source /tmp/depot --output "$f" "$PAQUETS"
+    poc/bricks/06-deb-sbuild/fermetures/prefetch-gomod.yaml:139:      hermeto fetch-deps --source /tmp/depot --output "$f" "$PAQUETS"
+    poc/bricks/08-trust-plane/politique/taches/prefetch-gomod.signee.yaml:57:      hermeto fetch-deps --source /tmp/depot --output "$f" '{"type": "gomod"}'
+    poc/bricks/08-trust-plane/politique/taches/prefetch-gomod.yaml:67:      hermeto fetch-deps --source /tmp/depot --output "$f" '{"type": "gomod"}'
+  traefik.sh (03), types demandés :
+    136:      '[{"type": "gomod"}, {"type": "yarn", "path": "webui"}]' > "$D/hermeto-$t.log" 2>&1; then
+  README de la 03, F1 et version du prefetch :
+    95:| F1 | **Traefik sur l'hôte**, comme le banc de cette brique : prefetch gomod et yarn 4.18.0 de `v3.7.16` puis `v3.7.17` dans un Zot éphémère ; taille, couches, partage entre les deux tags ; restau
+    176:| Prefetch (Hermeto 0.64.0) | 87 s et 90 s. gomod 402 et 403 zips (323 et 329 Mo) ; yarn 688 zips (361 Mo) ; aucun chemin absolu dans la fermeture ; sources intactes |
+  tâches signées de la 05 et de la 06 (principale) :
+    poc/bricks/05-rpm-mock/builders/construire-racine-rpm.signee.yaml
+    poc/bricks/05-rpm-mock/builders/prefetch-racine-rpm.signee.yaml
+    poc/bricks/05-rpm-mock/construction/construire-rpm.m1b.signee.yaml
+    poc/bricks/05-rpm-mock/construction/construire-rpm.signee.yaml
+    poc/bricks/05-rpm-mock/construction/preparer-rpm.signee.yaml
+    poc/bricks/05-rpm-mock/construction/sample-app-rpm.m1b.signee.yaml
+    poc/bricks/05-rpm-mock/fermeture/prefetch-rpm-sample-app.m1b.signee.yaml
+    poc/bricks/05-rpm-mock/fermeture/prefetch-rpm.m1b.signee.yaml
+    poc/bricks/05-rpm-mock/fermeture/prefetch-rpm.signee.yaml
+    poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml
+    poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml
+    poc/bricks/06-deb-sbuild/deb/construire-deb.signee.yaml
+    poc/bricks/06-deb-sbuild/deb/preparer-deb.signee.yaml
+  porte : tâches de prefetch nommées dans les .rego (principale) :
+    poc/bricks/08-trust-plane/politique/porte/porte.rego:181:prefetch-gomod
+    poc/bricks/08-trust-plane/politique/porte/porte.rego:187:prefetch-deb
+    poc/bricks/08-trust-plane/politique/porte/porte.rego:79:prefetch-gomod
+    poc/bricks/08-trust-plane/politique/porte/porte.rego:84:prefetch-deb
+    poc/bricks/08-trust-plane/politique/porte/porte.rego:85:prefetch-gomod
+    poc/bricks/08-trust-plane/politique/porte/porte_test.rego:177:prefetch-gomod
+    poc/bricks/08-trust-plane/politique/porte/porte_test.rego:210:prefetch-gomod
+    poc/bricks/08-trust-plane/politique/porte/porte_test.rego:217:prefetch-gomod
+    poc/bricks/08-trust-plane/politique/porte/porte_test.rego:304:prefetch-deb
+    poc/bricks/08-trust-plane/politique/porte/porte_test.rego:311:prefetch-gomod
+    poc/bricks/08-trust-plane/politique/porte/porte_test.rego:452:prefetch-deb
+    poc/bricks/08-trust-plane/politique/porte/porte_test.rego:461:prefetch-deb
+## fin : 2026-11-27T14:41:42Z
+CODE DE SORTIE 0
+2026-11-27T14:41:42Z

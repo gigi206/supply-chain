@@ -2651,13 +2651,14 @@ Deux précisions de forme s'y ajoutent :
 - les flakes B15 et B18 de la branche `claude/nix-flake-s3-cache-b7dd5c` ;
 - des métadonnées publiques du dépôt amont, par `gh` : numéro, titre, état, dates, plages de versions.
 
-Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléments de la section 5.
+Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléments de la section 5. Le journal 3, [tableau-releve-3](resultats/tableau-releve-3.log) (14:41:34 à 14:41:42 UTC), ajoute la section 6 après relecture du conseiller ; les cases corrigées par l'erratum plus bas le citent.
 
 **Le tableau ne recommande rien.** Le propriétaire le tranche, et choisit les cases « non vérifié » à vérifier.
 
 **Sources des cases** :
 - **M** : mesuré dans ce dépôt (section ou journal cité) ;
 - **C** : lu au code de Hermeto 0.64.0 ;
+- **P** : lu sur la principale (tâches signées, porte), journal 3 ;
 - **A** : lu amont, dans le journal ci-dessus ;
 - **N** : non vérifié.
 
@@ -2668,16 +2669,16 @@ Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléme
 ### Prise en charge, par type
 
 Les colonnes :
-- **En service** : ce que la plateforme fait aujourd'hui.
+- **Sur la principale** : les tâches signées qui y existent (P). Leur déploiement n'est pas relu ici ; « — » : aucune tâche relevée.
 - **Hermeto** : la version 0.64.0, celle du service.
 - **Nos lecteurs** : `fermer.py` et `verrous/`, mesurés les 25 et 26/11 (bilan du 25/11 et « Images officielles jetables »). Ils ne sont plus étendus : c'est ce que le critère du propriétaire écarte (« réécrire hermeto »).
 - **Natifs** : l'outil de l'écosystème fait lui-même le prefetch, puis le SBOM est réécrit.
 - **Nix** : les constructeurs de nixpkgs.
 
-| Type | En service | Hermeto | Nos lecteurs | Natifs | Nix |
+| Type | Sur la principale | Hermeto | Nos lecteurs | Natifs | Nix |
 |---|---|---|---|---|---|
-| `gomod` | Hermeto, type `gomod` (tâche `prefetch-gomod`) | oui (C) | SBOM, fichiers, hors réseau, altération refusée (M) | N | `buildGoModule` : sample-app construite (M : B15, `resultats/b15.md`, et B18, commit `e1e75f7e`, sur la branche Nix) |
-| `npm` | Hermeto, type `npm`, verrou contrôlé avant lui (tâche de la 06) | oui (C) | idem (M) | N | `buildNpmPackage` et `importNpmLock` : web construit (M, B15 et B18) |
+| `gomod` | Hermeto, type `gomod` : tâche signée `prefetch-gomod` de la 08, nommée par la porte (P) | oui (C) | SBOM, fichiers, hors réseau, altération refusée (M) | N | `buildGoModule` : sample-app construite (M : B15, `resultats/b15.md`, et B18, commit `e1e75f7e`, sur la branche Nix) |
+| `npm` | Hermeto, type `npm` : tâche signée `prefetch-gomod` v2 de la 06, types `gomod` et `npm` seuls, verrou npm contrôlé avant Hermeto (P) | oui (C) | idem (M) | N | `buildNpmPackage` et `importNpmLock` : web construit (M, B15 et B18) |
 | `pnpm` | — | oui (C) | SBOM ; hors réseau 1 sur 2 ; sans `trustLockfile`, pnpm interroge le registre ; un paquet optionnel changé est omis en silence (M) | N | N |
 | `yarn` | — | oui, 1 et 2+ (C) | 2+ : SBOM, hors réseau 1, altération refusée par yarn. 1 : SBOM, rejeu 2 sur 2, altération refusée (M) | N | N |
 | `cargo` | — | oui (C) | SBOM, fichiers, hors réseau 2, altération refusée (M) | N | N |
@@ -2687,20 +2688,20 @@ Les colonnes :
 | `x-maven` | — | oui, expérimental (préfixe `x-`, C) | SBOM d'un scénario ; verrou seul : échec, 372 `.pom` hors verrou ; plugins non verrouillés (M) | N | N |
 | `generic` | — | URL et empreinte, ou attributs Maven (C) | N | N | N |
 | rpm, image | — | oui, backend `rpm` (C) ; ses 9 scénarios du corpus sont exclus du banc | hors du banc | N | N |
-| rpm, construction | 05 : mock hermétique, CLOSE le 24/11 avec réserves | autre usage | — | c'est la 05 | N |
+| rpm, construction | 05, mock hermétique : tâches signées `prefetch-rpm` et `construire-rpm` ; la porte ne nomme pas `prefetch-rpm` (P). Brique CLOSE le 24/11 avec réserves | autre usage | — | c'est la 05 | N |
 | deb, image | — | **non** (C) : aucun backend ; aucun fichier des backends ne nomme `dpkg`, `apt-get` ou `debian`. Demande ouverte amont depuis le 12/03/2026 ([#1393](https://github.com/hermetoproject/hermeto/issues/1393), A) | hors du banc | N | N |
-| deb, construction | 06 : sbuild, instantané daté, fermeture depuis le `.buildinfo` | autre usage | — | c'est la 06 | N |
+| deb, construction | 06, sbuild, instantané daté, fermeture depuis le `.buildinfo` : tâches signées `prefetch-deb` et `construire-deb` ; la porte nomme `prefetch-deb` (P) | autre usage | — | c'est la 06 | N |
 
 ### SBOM : la forme écrite par Hermeto, et ce que Grype en fait
 
-Le corpus compte 66 SBOM attendus : les 68 du début, moins les 2 scénarios retirés de l'oracle. Le juge est Grype 0.104.1, celui du service (passages du 27/11).
+Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le juge est Grype 0.104.1, celui du service (passages du 27/11). Ces passages ont jugé des PURL nus, écrits à la main ; seule la forme generic a été recopiée d'un vrai `bom.json` de Hermeto.
 
 | PURL | Composants | Dont sans version | Jugé par Grype |
 |---|---|---|---|
-| `pkg:golang` | 1972 | 1736, tous des paquets `?type=package` | modules versionnés : oui, témoin chi (M). Paquets sans version : écartés par la fusion de la 07a (lu) ; tels quels, N |
-| `pkg:npm` | 924 | 13 | oui, témoin lodash (M) |
+| `pkg:golang` | 1972 | 1736, tous des paquets `?type=package` | Les 236 modules versionnés portent tous `type=module`, dont 65 avec `vcs_url` (journal 3). PURL nu de chi : oui (M) ; forme exacte de Hermeto : N. Paquets sans version : écartés par la fusion de la 07a (lu) ; tels quels, N |
+| `pkg:npm` | 924 | 13 | 704 des 911 versionnés sont sans qualificatif, la forme jugée : oui, témoin lodash (M). Les 207 autres portent `checksum`, `repository_url`, `download_url` ou `vcs_url` (journal 3) : N |
 | `pkg:cargo`, `pkg:pypi`, `pkg:gem`, `pkg:maven` | 528, 73, 161, 638 | 0, 5, 1, 0 | forme lue ; jugement N |
-| `pkg:rpm` | 284 | 0 | N. Aucun `distro=` ni `upstream=` : seulement `arch`, `checksum`, `epoch` et `repository_id`. La 07a a mesuré qu'un rpm Rocky sans distribution n'a aucune correspondance (Syft, rpm isolé) : même manque probable, non mesuré sur cette forme |
+| `pkg:rpm` | 284 | 0 | N. Aucun `distro=` ni `upstream=` : seulement `arch`, `checksum`, `epoch` et `repository_id`. La 07a a mesuré qu'un rpm Rocky sans distribution n'a aucune correspondance (Syft, rpm isolé). Cette forme-ci n'est pas mesurée |
 | `pkg:generic` | 5 | 5 | **non lu** : type `file` (M). L'artefact par URL n'a pas de champ de version, et le modèle refuse tout champ non prévu (`extra="forbid"`, C). Seul un artefact à attributs Maven donne un `pkg:maven` versionné, de type `library` (C) ; jugement N |
 | deb | — | — | aucune forme chez Hermeto. Il faut `distro=`, et `upstream=` quand le paquet source diffère du binaire (M) |
 
@@ -2721,8 +2722,8 @@ Le corpus compte 66 SBOM attendus : les 68 du début, moins les 2 scénarios ret
 | Licence | GPL-3.0-only (C) ; « stewarded by Red Hat, Inc. » (`SECURITY.md`, l. 33, C). Utiliser l'outil tel quel et distribuer un fork modifié n'engagent pas de la même façon ; aucune conclusion juridique ici | la nôtre | celle de chaque outil, utilisé tel quel (N) | N |
 | Pilotage amont | 5 versions du 09/09 au 26/11 (A). deb : demande ouverte (#1393) ; une PR de conception, [#1459](https://github.com/hermetoproject/hermeto/pull/1459), fermée le jour même sans fusion (A). generic : voir la PR 692 plus bas | nous seuls | chaque amont (N) | N |
 | Code que nous porterions | les contrôles autour (celui du verrou npm avant Hermeto existe déjà, tâche de la 06) ; la réécriture du SBOM (generic, rpm) ; deb hors de Hermeto | un lecteur et un téléchargeur par écosystème : ce que le critère écarte | un adaptateur par écosystème (ADR 0007) : appel de l'outil, parade à la classe 4, réécriture du SBOM ; volume N | nixpkgs pour base ; au plus nos recettes pour les logiciels livrés (position provisoire du propriétaire, 27/11, relayée) ; couche SBOM non mesurée |
-| Classe 3 : source hors verrou acceptée | gems et archives sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | N | N |
-| Classe 4 : code du projet exécuté au prefetch | il neutralise `.cargo/config.toml` et `.bundle/` (C). [GHSA-fx94-7jj8-99cw](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fx94-7jj8-99cw) : yarn lance les scripts de cycle de vie d'espaces de travail imbriqués, corrigé en 0.65.1 (A) | `python3` seul, 0 connexion, corpus entier sous strace (M) | témoin H4 incomplet : `cargo vendor` seul ne lance pas le faux `rustc` (M) ; le reste N | N |
+| Classe 3 : source hors verrou acceptée (avis classés d'après leur seul résumé) | gems et archives sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | N | N |
+| Classe 4 : code du projet exécuté au prefetch (avis classés d'après leur seul résumé) | il neutralise `.cargo/config.toml` et `.bundle/` (C). [GHSA-fx94-7jj8-99cw](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fx94-7jj8-99cw) : yarn lance les scripts de cycle de vie d'espaces de travail imbriqués, corrigé en 0.65.1 (A) | `python3` seul, 0 connexion, corpus entier sous strace (M) | témoin H4 incomplet : `cargo vendor` seul ne lance pas le faux `rustc` (M) ; le reste N | N |
 
 ### Objections du propriétaire à Hermeto : ce qui est établi
 
@@ -2738,7 +2739,12 @@ Le corpus compte 66 SBOM attendus : les 68 du début, moins les 2 scénarios ret
   - bundler, à partir de 0.60.0 : GHSA-fwc7-5v7f-vgm4 ;
   - yarn, à partir de 0.51.0 : GHSA-fx94-7jj8-99cw ;
   - pnpm, à partir de 0.56.0 : [GHSA-xwf3-xg63-p59r](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-xwf3-xg63-p59r), un lien `.npmrc` suivi hors de l'arbre.
-- **Le service est en 0.64.0**, dans les trois plages. Ses tâches ne demandent que `gomod` et `npm` : celle de la 08 ne demande que `gomod` (l. 67), celle de la 06 refuse tout autre type (l. 94). D'après cette lecture, aucun des trois backends n'est appelé ; ce n'est pas mesuré.
+- **Le service est en 0.64.0**, dans les trois plages. Sur la principale, Hermeto est appelé par deux tâches et un banc (journal 3) :
+  - la tâche de la 08, en `gomod` seul (l. 67) ;
+  - la tâche de la 06, en `gomod` et `npm`, qui refuse tout autre type (l. 94) ;
+  - le banc F1 de la 03, `traefik.sh`, sur l'hôte, en `gomod` et `yarn` (l. 136).
+
+  D'après cette lecture, aucune tâche n'appelle les trois backends visés ; ce n'est pas mesuré. Le banc F1, lui, a lancé le backend yarn de Hermeto 0.64.0 sur l'interface de Traefik (README de la 03, l. 176). Ce n'est pas le service, et la présence d'espaces de travail imbriqués dans cette interface n'est pas vérifiée.
 - **Monter de version** est une décision du propriétaire, hors de cette évaluation. Rien n'est changé.
 
 ### La « PR refusée » : une candidate, pas établie
@@ -2759,7 +2765,20 @@ La recherche s'est limitée aux titres qui contiennent « generic » et à quelq
 ### Ce que le propriétaire tranche
 
 - **Le sens de deb et de rpm** : image, construction, ou les deux.
-- **Les cases à vérifier** : celles de Natifs, celles de Nix, ou les jugements non mesurés de Hermeto (cargo, pypi, gem, maven, rpm).
+- **Les cases à vérifier** : celles de Natifs, celles de Nix, ou les jugements non mesurés des formes exactes de Hermeto (cargo, pypi, gem, maven, rpm, et les PURL qualifiés de npm et de golang).
 - **Le numéro de la PR**, ou le retrait de la phrase.
 
 Rien n'est lancé avant sa réponse.
+
+### Erratum du tableau (14:43:10), sur relecture du conseiller
+
+Le tableau ci-dessus est corrigé en place. La première version est au commit `b0337ae9`. Rien n'est mesuré de neuf : la section 6 du relevé (journal 3) lit seulement le corpus et la principale.
+
+- **« Jugé par Grype : oui (M) » pour npm et golang était trop large.** Les passages n'ont jugé que des PURL nus.
+  - Les 236 modules Go de Hermeto portent tous `type=module`.
+  - 207 des 911 PURL npm versionnés portent des qualificatifs.
+  - Pour ces formes exactes, le jugement est N.
+- **rpm** : « même manque probable » était une supposition. Elle est retirée.
+- **Colonne « En service »** : ses cases n'avaient pas de source pour la 05 et la 06. Elle devient « Sur la principale », sourcée par les tâches signées et par la porte (lettre P).
+- **Constat 0.65.1** : le banc F1 de la 03 (`traefik.sh`, gomod et yarn, Hermeto 0.64.0, sur l'hôte) avait échappé au relevé. Il est ajouté. Le classement des avis en classes 3 et 4 vient de leur seul résumé.
+- **Compte du corpus** : 66 est cité d'après le journal, sans arithmétique. Il y a 67 fichiers `bom.json` sous les tests, et le rapprochement avec ce compte n'est pas fait.
