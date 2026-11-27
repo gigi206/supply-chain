@@ -13,7 +13,7 @@ export LC_ALL=C
 ICI=$(cd "$(dirname "$0")" && pwd)
 DEPOT=$(git -C "$ICI" rev-parse --show-toplevel)
 REL=${ICI#"$DEPOT"/}
-NOM=${NOM:-b17}; DOSSIER=${DOSSIER:-b15}; ATTRS=(web app image)   # B18 : DOSSIER=b18 NOM=b18
+NOM=${NOM:-b17}; DOSSIER=${DOSSIER:-b15}; read -r -a ATTRS <<<"${CIBLES_B17:-web app image}"   # B18 : DOSSIER=b18 NOM=b18 ; B21 : CIBLES_B17=traefik
 EXTRA=()
 [ "${TEMOIN:-}" = echec ] && { NOM=b17-temoin-echec; ATTRS=(web); EXTRA=(--max-jobs 0); }
 W=$HOME/.cache/supply-chain-poc/nix-$NOM
