@@ -429,3 +429,10 @@ reproduits (`3726ff0b`, `588617b8`, `ed471138`) ; C4 : `packaging-deb@f0ed7a71` 
 | Id | Prédiction (`preparer`, [journal](construction-go-4-preparer.log) ; hôte, lecture anonyme de Zot) | Confiance |
 |---|---|---|
 | R5b | 0 KO : R1 (preparer-deb inchangée) ; R2 (packaging `d4b7f14c`, fermeture `e47f8719`, sources `50dc73f7` tirés par digest ; 163 fichiers, 158 .deb) ; R3 confrontation à 158 ; R4 assemblage ; **R5 : fichiers et sha256 égaux à ceux des entrées de l'essai 1.0.0-4** ; modes de `debian/` conformes | Haute |
+
+## R5b : résultat (écrit à 2026-11-27T15:08:43Z)
+
+`preparer` lancé à 15:08:25Z, HEAD `1b209b20` ; [journal](construction-go-4-preparer.log) : 0 KO. Artefacts publiés tirés par digest
+(packaging `d4b7f14c`), confrontation à 158, assemblage ; **fichiers et sha256 égaux à ceux des entrées de l'essai 1.0.0-4**. **Tenue.**
+
+Suite : `signer_pipeline` (signature, accord nommé), puis `bundle_pipeline` (écriture dans Zot sous `:07d-4`, accord nommé).

@@ -1,0 +1,20 @@
+# construction-go-4.sh preparer, 2026-11-27T15:08:25Z, 1b209b20, journal construction-go-4-preparer.log
+OK   R1 preparer-deb versionnée = rendu du cache de s4d : égal
+OK   R1 constantes de la 06 dans le gabarit (162, bb7599a2, f0ed7a71, 1.0.0-2) : 0
+OK   R2 arbre de poc/sample-app (commit 6391fd43) : 30e808ffa327288c656ddda7b6fafe4005234b77
+tiré par digest : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+tiré par digest : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+tiré par digest : sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   R2 fermeture tirée : fichiers, .deb : 163 158
+OK   R3 section de confrontation extraite (début, boucle, fin) : 3
+OK   R3 confrontation : fermeture deb confrontée au verrou : 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+OK   R4 assemblage : variables Tekton restantes : 0
+     all modules verified
+     go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+OK   R4 entrees : contenu de premier niveau : debian fermeture src verrou-deb.txt
+OK   R5 fichiers et sha256 égaux à ceux des entrées du pod d'essai : e9ed0ef77ff353073fd9c81bff7cf22b7b9da5e0ff16fc515d5d8b3b0699692a
+R5 dossiers vides : essai fermeture/miroir/pool/main/g/golang-1.24 fermeture/miroir/pool/main/g/golang-defaults ; entrées 0
+OK   R5 fichiers de debian/ : modes : changelog 644,control 644,copyright 644,rules 755,sample-app.lintian-overrides 644,source/format 644
+R5 entrées obtenues, tar trié : 10fde1995b2978f1da14b5edd49ced474fec1526d3f1e8fe04f2d93400cba4b9 (essai 1.0.0-4 : e65df18d…, modes et dates non comparés)
