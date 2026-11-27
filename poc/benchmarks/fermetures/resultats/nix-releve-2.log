@@ -1,0 +1,627 @@
+2026-11-27T15:11:11Z
+## début : 2026-11-27T15:11:11Z
+## 0. intégrité de /nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source (révision 0dc498bfe49baeb18b0f9891e800b53bb2603193)
+  nix-store --verify-path : code 0
+  narHash du store : sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY= ; flake.lock : sha256-s/0jq8usZtLVOolYBwmyUmd3JsfAu7w3FU+a0dgMqSY= ; égaux
+  .version : 26.05
+## E1. gomod : dérivation des modules et GOPROXY
+  -- pkgs/build-support/go/module.nix, lignes 100 à 206 (sha256 8f3c0fb1aebd2964)
+     100:             ];
+     101: 
+     102:             inherit (finalAttrs) src modRoot goSum;
+     103: 
+     104:             # The following inheritance behavior is not trivial to expect, and some may
+     105:             # argue it's not ideal. Changing it may break vendor hashes in Nixpkgs and
+     106:             # out in the wild. In anycase, it's documented in:
+     107:             # doc/languages-frameworks/go.section.md.
+     108:             prePatch = finalAttrs.prePatch or "";
+     109:             patches = finalAttrs.patches or [ ];
+     110:             patchFlags = finalAttrs.patchFlags or [ ];
+     111:             postPatch = finalAttrs.postPatch or "";
+     112:             preBuild = finalAttrs.preBuild or "";
+     113:             postBuild = finalAttrs.modPostBuild or "";
+     114:             sourceRoot = finalAttrs.sourceRoot or "";
+     115:             setSourceRoot = finalAttrs.setSourceRoot or "";
+     116:             env = finalAttrs.env or { };
+     117: 
+     118:             impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
+     119:               "GIT_PROXY_COMMAND"
+     120:               "SOCKS_SERVER"
+     121:               "GOPROXY"
+     122:             ];
+     123: 
+     124:             configurePhase =
+     125:               args.modConfigurePhase or ''
+     126:                 runHook preConfigure
+     127:                 export GOCACHE=$TMPDIR/go-cache
+     128:                 export GOPATH="$TMPDIR/go"
+     129:                 cd "$modRoot"
+     130:                 runHook postConfigure
+     131:               '';
+     132: 
+     133:             buildPhase =
+     134:               args.modBuildPhase or (
+     135:                 ''
+     136:                   runHook preBuild
+     137:                 ''
+     138:                 + lib.optionalString finalAttrs.deleteVendor ''
+     139:                   if [ ! -d vendor ]; then
+     140:                     echo "vendor folder does not exist, 'deleteVendor' is not needed"
+     141:                     exit 10
+     142:                   else
+     143:                     rm -rf vendor
+     144:                   fi
+     145:                 ''
+     146:                 + ''
+     147:                   if [ -d vendor ]; then
+     148:                     echo "vendor folder exists, please set 'vendorHash = null;' in your expression"
+     149:                     exit 10
+     150:                   fi
+     151: 
+     152:                   export GIT_SSL_CAINFO=$NIX_SSL_CERT_FILE
+     153:                   ${
+     154:                     if finalAttrs.proxyVendor then
+     155:                       ''
+     156:                         mkdir -p "$GOPATH/pkg/mod/cache/download"
+     157:                         go mod download
+     158:                       ''
+     159:                     else
+     160:                       ''
+     161:                         if (( "''${NIX_DEBUG:-0}" >= 1 )); then
+     162:                           goModVendorFlags+=(-v)
+     163:                         fi
+     164:                         go mod vendor "''${goModVendorFlags[@]}"
+     165:                       ''
+     166:                   }
+     167: 
+     168:                   mkdir -p vendor
+     169: 
+     170:                   runHook postBuild
+     171:                 ''
+     172:               );
+     173: 
+     174:             installPhase =
+     175:               args.modInstallPhase or ''
+     176:                 runHook preInstall
+     177: 
+     178:                 ${
+     179:                   if finalAttrs.proxyVendor then
+     180:                     ''
+     181:                       rm -rf "$GOPATH/pkg/mod/cache/download/sumdb"
+     182:                       cp -r --reflink=auto "$GOPATH/pkg/mod/cache/download" $out
+     183:                     ''
+     184:                   else
+     185:                     ''
+     186:                       cp -r --reflink=auto vendor $out
+     187:                     ''
+     188:                 }
+     189: 
+     190:                 if ! [ "$(ls -A $out)" ]; then
+     191:                   echo "vendor folder is empty, please set 'vendorHash = null;' in your expression"
+     192:                   exit 10
+     193:                 fi
+     194: 
+     195:                 runHook postInstall
+     196:               '';
+     197: 
+     198:             dontFixup = true;
+     199: 
+     200:             outputHashMode = "recursive";
+     201:             outputHash = finalAttrs.vendorHash;
+     202:             # Handle empty `vendorHash`; avoid error:
+     203:             # empty hash requires explicit hash algorithm.
+     204:             outputHashAlgo = if finalAttrs.vendorHash == "" then "sha256" else null;
+     205:             # in case an overlay clears passthru by accident, don't fail evaluation
+     206:           }).overrideAttrs
+  -- pkgs/build-support/go/module.nix, lignes 255 à 270 (sha256 8f3c0fb1aebd2964)
+     255:               export GO_LDSO=$(cat $NIX_CC_FOR_TARGET/nix-support/dynamic-linker)
+     256:             fi
+     257:             cd "$modRoot"
+     258:           ''
+     259:           + lib.optionalString (finalAttrs.vendorHash != null) ''
+     260:             ${
+     261:               if finalAttrs.proxyVendor then
+     262:                 ''
+     263:                   export GOPROXY="file://$goModules"
+     264:                 ''
+     265:               else
+     266:                 ''
+     267:                   rm -rf vendor
+     268:                   cp -r --reflink=auto "$goModules" vendor
+     269:                 ''
+     270:             }
+## E2. npm
+  -- pkgs/build-support/node/import-npm-lock/default.nix, lignes 24 à 75 (sha256 5fa12d9e96740d46)
+     24:   # Fetch a module from package-lock.json -> packages
+     25:   fetchModule =
+     26:     {
+     27:       module,
+     28:       npmRoot ? null,
+     29:       fetcherOpts,
+     30:     }:
+     31:     (
+     32:       if module ? "resolved" && module.resolved != null then
+     33:         (
+     34:           let
+     35:             # Parse scheme from URL
+     36:             mUrl = match "(.+)://(.+)" module.resolved;
+     37:             scheme = elemAt mUrl 0;
+     38:           in
+     39:           (
+     40:             if mUrl == null then
+     41:               (
+     42:                 assert npmRoot != null;
+     43:                 {
+     44:                   outPath = npmRoot + "/${module.resolved}";
+     45:                 }
+     46:               )
+     47:             else if (scheme == "http" || scheme == "https") then
+     48:               (fetchurl (
+     49:                 {
+     50:                   url = module.resolved;
+     51:                   hash = module.integrity;
+     52:                 }
+     53:                 // fetcherOpts
+     54:               ))
+     55:             else if lib.hasPrefix "git" module.resolved then
+     56:               let
+     57:                 url = elemAt mUrl 1;
+     58:                 urlParts = lib.splitString "#" url;
+     59:                 commit = if builtins.length urlParts == 2 then elemAt urlParts 1 else null;
+     60:               in
+     61:               (fetchGit (
+     62:                 {
+     63:                   url = "${scheme}://${elemAt urlParts 0}";
+     64:                 }
+     65:                 // lib.optionalAttrs (commit != null) {
+     66:                   rev = commit;
+     67:                 }
+     68:                 // fetcherOpts
+     69:               ))
+     70:             else
+     71:               throw "Unsupported URL scheme: ${scheme}"
+     72:           )
+     73:         )
+     74:       else
+     75:         null
+  -- pkgs/build-support/node/prefetch-npm-deps/default.nix, lignes 50 à 88 (sha256 42dd385e446f5d01)
+     50:     passthru.tests =
+     51:       let
+     52:         makeTestSrc =
+     53:           { name, src }:
+     54:           stdenvNoCC.mkDerivation {
+     55:             name = "${name}-src";
+     56: 
+     57:             inherit src;
+     58: 
+     59:             buildCommand = ''
+     60:               mkdir -p $out
+     61:               cp $src $out/package-lock.json
+     62:             '';
+     63:           };
+     64: 
+     65:         makeTest =
+     66:           {
+     67:             name,
+     68:             src,
+     69:             hash,
+     70:             forceGitDeps ? false,
+     71:             forceEmptyCache ? false,
+     72:             npmRegistryOverridesString ? "{}",
+     73:           }:
+     74:           testers.invalidateFetcherByDrvHash fetchNpmDeps {
+     75:             inherit
+     76:               name
+     77:               hash
+     78:               forceGitDeps
+     79:               forceEmptyCache
+     80:               npmRegistryOverridesString
+     81:               ;
+     82: 
+     83:             src = makeTestSrc { inherit name src; };
+     84:           };
+     85:       in
+     86:       {
+     87:         lockfileV1 = makeTest {
+     88:           name = "lockfile-v1";
+## E3. pnpm
+  -- pkgs/build-support/node/fetch-pnpm-deps/default.nix, lignes 118 à 140 (sha256 0689868d785a1d3d)
+     118:               jq
+     119:               moreutils
+     120:               pnpm' # from args
+     121:               pnpm'.nodejs-slim
+     122:               pnpm-fixup-state-db'
+     123:               sqlite'
+     124:               writableTmpDirAsHomeHook
+     125:               yq
+     126:               zstd
+     127:             ]
+     128:             ++ args.nativeBuildInputs or [ ];
+     129: 
+     130:             impureEnvVars =
+     131:               lib.fetchers.proxyImpureEnvVars ++ [ "NIX_NPM_REGISTRY" ] ++ args.impureEnvVars or [ ];
+     132: 
+     133:             installPhase = ''
+     134:               runHook preInstall
+     135: 
+     136:               versionAtLeast () {
+     137:                   local cur_version=$1 min_version=$2
+     138:                   printf "%s\0%s" "$min_version" "$cur_version" | sort -zVC
+     139:               }
+     140: 
+  -- pkgs/build-support/node/fetch-pnpm-deps/default.nix, lignes 195 à 240 (sha256 0689868d785a1d3d)
+     195:               echo "Final pnpm config:"
+     196:               pnpm config list
+     197:               echo
+     198: 
+     199:               # pnpm is going to warn us about using --force
+     200:               # --force allows us to fetch all dependencies including ones that aren't meant for our host platform
+     201:               local installFlagsArray=(
+     202:                 "--force"
+     203:                 "--ignore-scripts"
+     204:                 "--frozen-lockfile"
+     205:               )
+     206: 
+     207:               if [[ -n "$NIX_NPM_REGISTRY" ]]; then
+     208:                 installFlagsArray+=("--registry=$NIX_NPM_REGISTRY")
+     209:               fi
+     210: 
+     211:               pnpm install \
+     212:                   ${lib.escapeShellArgs filterFlags} \
+     213:                   ${lib.escapeShellArgs pnpmInstallFlags} \
+     214:                   "''${installFlagsArray[@]}"
+     215: 
+     216:               # Store newer fetcherVersion in case pnpmConfigHook also needs it
+     217:               if [[ ${toString fetcherVersion} -gt 1 ]]; then
+     218:                 echo ${toString fetcherVersion} > $out/.fetcher-version
+     219:               fi
+     220: 
+     221:               runHook postInstall
+     222:             '';
+     223: 
+     224:             fixupPhase = ''
+     225:               runHook preFixup
+     226: 
+     227:               # Remove timestamp and sort the json files
+     228:               rm -rf $storePath/{v3,v10,v11}/tmp
+     229:               for f in $(find $storePath -name "*.json"); do
+     230:                 jq --sort-keys "del(.. | .checkedAt?)" $f | sponge $f
+     231:               done
+     232: 
+     233:               if [ -f "$storePath/v11/index.db" ]; then
+     234:                 pnpm-fixup-state-db "$storePath/v11";
+     235:                 # Dump the SQLite database to a SQL text file for reproducibility.
+     236:                 # SQLite's binary format is non-deterministic (version-valid-for number, etc),
+     237:                 # so we store the logical contents as SQL statements and reconstruct during build.
+     238:                 if [[ ${toString fetcherVersion} -ge 4 ]]; then
+     239:                   sqlite3 "$storePath/v11/index.db" .dump > "$storePath/v11/index.db.sql"
+     240:                   rm "$storePath/v11/index.db"
+## E4. yarn 1 et 2+
+  -- pkgs/build-support/node/fetch-yarn-deps/default.nix, lignes 128 à 160 (sha256 7d05e57ef6602ea8)
+     128:         stdenv.mkDerivation (
+     129:           {
+     130:             inherit name;
+     131: 
+     132:             dontUnpack = src == null;
+     133:             dontInstall = true;
+     134: 
+     135:             nativeBuildInputs = [
+     136:               prefetch-yarn-deps
+     137:               cacert
+     138:             ];
+     139: 
+     140:             impureEnvVars = lib.fetchers.proxyImpureEnvVars;
+     141: 
+     142:             env = {
+     143:               GIT_SSL_CAINFO = "${cacert}/etc/ssl/certs/ca-bundle.crt";
+     144:               NODE_EXTRA_CA_CERTS = "${cacert}/etc/ssl/certs/ca-bundle.crt";
+     145:             };
+     146: 
+     147:             buildPhase = ''
+     148:               runHook preBuild
+     149: 
+     150:               yarnLock=''${yarnLock:=$PWD/yarn.lock}
+     151:               mkdir -p $out
+     152:               (cd $out; prefetch-yarn-deps --verbose --builder $yarnLock)
+     153: 
+     154:               runHook postBuild
+     155:             '';
+     156: 
+     157:             outputHashMode = "recursive";
+     158:           }
+     159:           // hash_
+     160:           // (removeAttrs args (
+  -- prefetch-yarn-deps (index.js et common.js) : lignes qui contrôlent une empreinte
+     pkgs/build-support/node/fetch-yarn-deps/index.js:24:const downloadFileHttps = (fileName, url, expectedHash, verbose, hashType = 'sha1') => {
+     pkgs/build-support/node/fetch-yarn-deps/index.js:37:      const hash = crypto.createHash(hashType)
+     pkgs/build-support/node/fetch-yarn-deps/index.js:39:      res.pipe(hash).setEncoding('hex')
+     pkgs/build-support/node/fetch-yarn-deps/index.js:42:        const h = hash.read()
+     pkgs/build-support/node/fetch-yarn-deps/index.js:44:          console.log(`Warning: lockfile url ${url} doesn't end in "#<hash>" to validate against. Downloaded file had 
+     pkgs/build-support/node/fetch-yarn-deps/index.js:45:        } else if (h != expectedHash) return reject(new Error(`hash mismatch, expected ${expectedHash}, got ${h} for $
+     pkgs/build-support/node/fetch-yarn-deps/index.js:108:  const [ url, hash ] = pkg.resolved.split('#')
+     pkgs/build-support/node/fetch-yarn-deps/index.js:121:    return downloadGit(fileName, url.replace(/^git\+/, ''), hash)
+     pkgs/build-support/node/fetch-yarn-deps/index.js:123:    if (typeof pkg.integrity === 'string' || pkg.integrity instanceof String) {
+     pkgs/build-support/node/fetch-yarn-deps/index.js:124:      const [ type, checksum ] = pkg.integrity.split('-')
+     pkgs/build-support/node/fetch-yarn-deps/index.js:127:    return downloadFileHttps(fileName, url, hash, verbose)
+     pkgs/build-support/node/fetch-yarn-deps/index.js:211:      const { stdout: hash } = await exec('nix-hash', [ '--type', 'sha256', '--base32', tmpDir.trim() ])
+     pkgs/build-support/node/fetch-yarn-deps/index.js:212:      console.log(hash)
+  -- pkgs/by-name/ya/yarn-berry/fetcher/fetch-yarn-berry-deps.nix, lignes 40 à 66 (sha256 ba0940f822956d70)
+     40: 
+     41:     dontUnpack = src == null;
+     42:     dontInstall = true;
+     43: 
+     44:     nativeBuildInputs = [
+     45:       yarn-berry-fetcher
+     46:       nix-prefetch-git
+     47:       cacert
+     48:     ];
+     49: 
+     50:     impureEnvVars = lib.fetchers.proxyImpureEnvVars;
+     51: 
+     52:     buildPhase = ''
+     53:       runHook preBuild
+     54: 
+     55:       yarnLock=''${yarnLock:=$PWD/yarn.lock}
+     56:       yarn-berry-fetcher fetch $yarnLock $missingHashes
+     57: 
+     58:       runHook postBuild
+     59:     '';
+     60: 
+     61:     outputHashMode = "recursive";
+     62: 
+     63:     dontFixup = true; # fixup phase does the patching of the shebangs, and FODs must never contain nix store paths.
+     64: 
+     65:     passthru = {
+     66:       inherit berryVersion;
+## E5. cargo
+  -- pkgs/build-support/rust/import-cargo-lock.nix, lignes 115 à 135 (sha256 c8c321619effdfcb)
+     115:   # We can't use the existing fetchCrate function, since it uses a
+     116:   # recursive hash of the unpacked crate.
+     117:   fetchCrate =
+     118:     pkg: downloadUrl:
+     119:     let
+     120:       checksum =
+     121:         pkg.checksum or parsedLockFile.metadata."checksum ${pkg.name} ${pkg.version} (${pkg.source})";
+     122:     in
+     123:     assert lib.assertMsg (checksum != null) ''
+     124:       Package ${pkg.name} does not have a checksum.
+     125:     '';
+     126:     fetchurl {
+     127:       name = "crate-${pkg.name}-${pkg.version}.tar.gz";
+     128:       url = "${downloadUrl}/${pkg.name}/${pkg.version}/download";
+     129:       sha256 = checksum;
+     130:     };
+     131: 
+     132:   registries = {
+     133:     # Use static.crates.io (CDN) instead of crates.io/api to avoid the 1 req/sec
+     134:     # rate limit on the API servers, which currently returns intermittent 403s.
+     135:     # See https://github.com/rust-lang/crates.io/issues/13482
+  -- pkgs/build-support/rust/import-cargo-lock.nix, lignes 170 à 200 (sha256 c8c321619effdfcb)
+     170:         # Cargo is happy with largely empty metadata.
+     171:         printf '{"files":{},"package":"${crateTarball.outputHash}"}' > "$out/.cargo-checksum.json"
+     172:       ''
+     173:     else if gitParts != null then
+     174:       let
+     175:         missingHash = throw ''
+     176:           No hash was found while vendoring the git dependency ${pkg.name}-${pkg.version}. You can add
+     177:           a hash through the `outputHashes` argument of `importCargoLock`:
+     178: 
+     179:           outputHashes = {
+     180:             "${pkg.name}-${pkg.version}" = "<hash>";
+     181:           };
+     182: 
+     183:           If you use `buildRustPackage`, you can add this attribute to the `cargoLock`
+     184:           attribute set.
+     185:         '';
+     186:         tree =
+     187:           if gitShaOutputHash ? ${gitParts.sha} then
+     188:             fetchgit {
+     189:               inherit (gitParts) url;
+     190:               rev = gitParts.sha; # The commit SHA is always available.
+     191:               sha256 = gitShaOutputHash.${gitParts.sha};
+     192:             }
+     193:           else if allowBuiltinFetchGit then
+     194:             fetchGit {
+     195:               inherit (gitParts) url;
+     196:               rev = gitParts.sha;
+     197:               allRefs = true;
+     198:               submodules = true;
+     199:             }
+     200:           else
+  -- pkgs/build-support/rust/fetch-cargo-vendor.nix, lignes 60 à 100 (sha256 d2cfe83d6ede6486)
+     60: 
+     61: # TODO: add asserts about pname version and name
+     62: 
+     63: let
+     64:   vendorStaging = stdenvNoCC.mkDerivation (
+     65:     {
+     66:       name = "${name}-vendor-staging";
+     67: 
+     68:       impureEnvVars = lib.fetchers.proxyImpureEnvVars;
+     69: 
+     70:       nativeBuildInputs = [
+     71:         fetchCargoVendorUtil
+     72:         cacert
+     73:         nix-prefetch-git'
+     74:       ]
+     75:       ++ nativeBuildInputs;
+     76: 
+     77:       buildPhase = ''
+     78:         runHook preBuild
+     79: 
+     80:         if [ -n "''${cargoRoot-}" ]; then
+     81:           cd "$cargoRoot"
+     82:         fi
+     83: 
+     84:         fetch-cargo-vendor-util create-vendor-staging ./Cargo.lock "$out"
+     85: 
+     86:         runHook postBuild
+     87:       '';
+     88: 
+     89:       strictDeps = true;
+     90: 
+     91:       dontConfigure = true;
+     92:       dontInstall = true;
+     93:       dontFixup = true;
+     94: 
+     95:       outputHash = hash;
+     96:       outputHashAlgo = if hash == "" then "sha256" else null;
+     97:       outputHashMode = "recursive";
+     98:     }
+     99:     // removeAttrs args removedArgs
+     100:   );
+## E6. bundler
+  -- pkgs/development/ruby-modules/bundled-common/default.nix, lignes 30 à 60 (sha256 203265f99d006fd6)
+     30:   ignoreCollisions ? false,
+     31:   nativeBuildInputs ? [ ],
+     32:   buildInputs ? [ ],
+     33:   extraConfigPaths ? [ ],
+     34:   passthru ? { },
+     35:   ...
+     36: }@args:
+     37: 
+     38: assert name == null -> pname != null;
+     39: 
+     40: let
+     41:   functions = import ./functions.nix { inherit lib gemConfig; };
+     42: 
+     43:   inherit (functions)
+     44:     applyGemConfigs
+     45:     bundlerFiles
+     46:     composeGemAttrs
+     47:     filterGemset
+     48:     genStubsScript
+     49:     pathDerivation
+     50:     ;
+     51: 
+     52:   gemFiles = bundlerFiles args;
+     53: 
+     54:   importedGemset =
+     55:     if builtins.typeOf gemFiles.gemset != "set" then import gemFiles.gemset else gemFiles.gemset;
+     56: 
+     57:   filteredGemset = filterGemset { inherit ruby groups; } importedGemset;
+     58: 
+     59:   configuredGemset = lib.flip lib.mapAttrs filteredGemset (
+     60:     name: attrs:
+  -- pkgs/development/ruby-modules/bundled-common/default.nix, lignes 125 à 140 (sha256 203265f99d006fd6)
+     125: 
+     126:   buildGem =
+     127:     name: attrs:
+     128:     (
+     129:       let
+     130:         gemAttrs = composeGemAttrs ruby gems name attrs;
+     131:       in
+     132:       if gemAttrs.type == "path" then
+     133:         pathDerivation (gemAttrs.source // gemAttrs)
+     134:       else
+     135:         buildRubyGem gemAttrs
+     136:     );
+     137: 
+     138:   envPaths = lib.attrValues gems ++ lib.optional (!hasBundler) bundler;
+     139: 
+     140:   basicEnvArgs = {
+## E7. maven
+  -- pkgs/by-name/ma/maven/build-maven-package.nix, lignes 50 à 126 (sha256 aa7cd3ee237167b1)
+     50: 
+     51:           nativeBuildInputs = [
+     52:             maven
+     53:           ]
+     54:           ++ args.nativeBuildInputs or [ ];
+     55: 
+     56:           env = mvnFetchExtraArgs.env or { } // {
+     57:             JAVA_HOME = mvnJdk;
+     58:           };
+     59: 
+     60:           impureEnvVars = lib.fetchers.proxyImpureEnvVars;
+     61: 
+     62:           buildPhase = ''
+     63:             runHook preBuild
+     64: 
+     65:             MAVEN_EXTRA_ARGS="-B"
+     66: 
+     67:             # handle proxy
+     68:             if [[ -n "''${HTTP_PROXY-}" ]] || [[ -n "''${HTTPS_PROXY-}" ]] || [[ -n "''${NO_PROXY-}" ]];then
+     69:               mvnSettingsFile="$(mktemp -d)/settings.xml"
+     70:               ${writeProxySettings} $mvnSettingsFile
+     71:               MAVEN_EXTRA_ARGS="$MAVEN_EXTRA_ARGS -s=$mvnSettingsFile"
+     72:             fi
+     73: 
+     74:             # handle cacert by populating a trust store on the fly
+     75:             if [[ -n "''${NIX_SSL_CERT_FILE-}" ]] && [[ "''${NIX_SSL_CERT_FILE-}" != "/no-cert-file.crt" ]];then
+     76:               echo "using ''${NIX_SSL_CERT_FILE-} as trust store"
+     77:               ${jre-generate-cacerts} ${lib.getBin jdk}/bin/keytool $NIX_SSL_CERT_FILE
+     78: 
+     79:               MAVEN_EXTRA_ARGS="$MAVEN_EXTRA_ARGS -Djavax.net.ssl.trustStore=cacerts -Djavax.net.ssl.trustStorePassword=changeit"
+     80:             fi
+     81:           ''
+     82:           + lib.optionalString buildOffline ''
+     83:             mvn $MAVEN_EXTRA_ARGS de.qaware.maven:go-offline-maven-plugin:1.2.8:resolve-dependencies -Dmaven.repo.local=$out/.m2 ${mvnDepsParameters}
+     84: 
+     85:             for artifactId in ${toString manualMvnArtifacts}
+     86:             do
+     87:               echo "downloading manual $artifactId"
+     88:               mvn $MAVEN_EXTRA_ARGS dependency:get -Dartifact="$artifactId" -Dmaven.repo.local=$out/.m2
+     89:             done
+     90: 
+     91:             for artifactId in ${toString manualMvnSources}
+     92:             do
+     93:               group=$(echo $artifactId | cut -d':' -f1)
+     94:               artifact=$(echo $artifactId | cut -d':' -f2)
+     95:               echo "downloading manual sources $artifactId"
+     96:               mvn $MAVEN_EXTRA_ARGS dependency:sources -DincludeGroupIds="$group" -DincludeArtifactIds="$artifact" -Dmaven.repo.local=$out/.m2
+     97:             done
+     98:           ''
+     99:           + lib.optionalString (!buildOffline) ''
+     100:             mvn $MAVEN_EXTRA_ARGS package -Dmaven.repo.local=$out/.m2 ${mvnSkipTests} ${mvnParameters}
+     101:           ''
+     102:           + ''
+     103:             runHook postBuild
+     104:           '';
+     105: 
+     106:           # keep only *.{pom,jar,sha1,nbm} and delete all ephemeral files with lastModified timestamps inside
+     107:           installPhase = ''
+     108:             runHook preInstall
+     109: 
+     110:             find $out -type f \( \
+     111:               -name \*.lastUpdated \
+     112:               -o -name resolver-status.properties \
+     113:               -o -name _remote.repositories \) \
+     114:               -delete
+     115: 
+     116:             runHook postInstall
+     117:           '';
+     118: 
+     119:           # don't do any fixup
+     120:           dontFixup = true;
+     121:           outputHashAlgo = if mvnHash != "" then null else "sha256";
+     122:           outputHashMode = "recursive";
+     123:           outputHash = mvnHash;
+     124:         }
+     125:         // (removeAttrs mvnFetchExtraArgs [ "env" ])
+     126:       );
+## E8. licences, SBOM
+  -- COPYING, lignes 1 à 8 (sha256 c9cf0650a6820b58)
+     1: Copyright (c) 2003-2026 Eelco Dolstra and the Nixpkgs/NixOS contributors
+     2: 
+     3: Permission is hereby granted, free of charge, to any person obtaining
+     4: a copy of this software and associated documentation files (the
+     5: "Software"), to deal in the Software without restriction, including
+     6: without limitation the rights to use, copy, modify, merge, publish,
+     7: distribute, sublicense, and/or sell copies of the Software, and to
+     8: permit persons to whom the Software is furnished to do so, subject to
+  -- pkgs/by-name/sb/sbomnix/package.nix, lignes 70 à 80 (sha256 0b14144aae1f8f65)
+     70:   meta = {
+     71:     description = "Utilities to help with software supply chain challenges on nix targets";
+     72:     homepage = "https://github.com/tiiuae/sbomnix";
+     73:     license = with lib.licenses; [
+     74:       asl20
+     75:       bsd3
+     76:       cc-by-30
+     77:     ];
+     78:     maintainers = with lib.maintainers; [
+     79:       henrirosten
+     80:       jk
+  fichiers .nix qui nomment bombon : pkgs/by-name/bo/bombono/package.nix 
+## fin : 2026-11-27T15:11:15Z
+CODE DE SORTIE 0
+2026-11-27T15:11:15Z

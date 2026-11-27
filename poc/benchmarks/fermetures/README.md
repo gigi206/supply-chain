@@ -2659,6 +2659,7 @@ Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléme
 - **M** : mesuré dans ce dépôt (section ou journal cité) ;
 - **C** : lu au code de Hermeto 0.64.0 ;
 - **P** : lu sur la principale (tâches signées, porte), journal 3 ;
+- **X** : lu dans nixpkgs `0dc498bf`, la révision de B18 (journaux nix-releve 1 et 2, section « Colonne Nix, à sec : verdicts ») ;
 - **A** : lu amont, dans le journal ci-dessus ;
 - **N** : non vérifié.
 
@@ -2677,16 +2678,16 @@ Les colonnes :
 
 | Type | Sur la principale | Hermeto | Nos lecteurs | Natifs | Nix |
 |---|---|---|---|---|---|
-| `gomod` | Hermeto, type `gomod` : tâche signée `prefetch-gomod` de la 08, nommée par la porte (P) | oui (C) | SBOM, fichiers, hors réseau, altération refusée (M) | N | `buildGoModule` : sample-app construite (M : B15, `resultats/b15.md`, et B18, commit `e1e75f7e`, sur la branche Nix) |
-| `npm` | Hermeto, type `npm` : tâche signée `prefetch-gomod` v2 de la 06, types `gomod` et `npm` seuls, verrou npm contrôlé avant Hermeto (P) | oui (C) | idem (M) | N | `buildNpmPackage` et `importNpmLock` : web construit (M, B15 et B18) |
-| `pnpm` | — | oui (C) | SBOM ; hors réseau 1 sur 2 ; sans `trustLockfile`, pnpm interroge le registre ; un paquet optionnel changé est omis en silence (M) | N | N |
-| `yarn` | — | oui, 1 et 2+ (C) | 2+ : SBOM, hors réseau 1, altération refusée par yarn. 1 : SBOM, rejeu 2 sur 2, altération refusée (M) | N | N |
-| `cargo` | — | oui (C) | SBOM, fichiers, hors réseau 2, altération refusée (M) | N | N |
-| `pip` | — | oui (C) | SBOM ; hors réseau 1, par des roues, pas les mêmes fichiers ; altération refusée (M) | N | N |
-| `x-uv` | — | oui, expérimental (préfixe `x-`, C) | SBOM ; dépendances hors réseau 2 sur 2, projet entier 1 sur 2 (M) | N | N |
-| `bundler` | — | oui ; un gem sans empreinte : il avertit et continue (C) | SBOM ; hors réseau 2 sur 2 ; bundler continue avec sa propre version (M, Q2) | N | N |
-| `x-maven` | — | oui, expérimental (préfixe `x-`, C) | SBOM d'un scénario ; verrou seul : échec, 372 `.pom` hors verrou ; plugins non verrouillés (M) | N | N |
-| `generic` | — | URL et empreinte, ou attributs Maven (C) | N | N | N |
+| `gomod` | Hermeto, type `gomod` : tâche signée `prefetch-gomod` de la 08, nommée par la porte (P) | oui (C) | SBOM, fichiers, hors réseau, altération refusée (M) | N | `buildGoModule` : sample-app construite (M : B15, `resultats/b15.md`, et B18, commit `e1e75f7e`, sur la branche Nix). Une seule empreinte (`vendorHash`) ; avec `proxyVendor`, cache de téléchargement servi en `GOPROXY=file://` (X) |
+| `npm` | Hermeto, type `npm` : tâche signée `prefetch-gomod` v2 de la 06, types `gomod` et `npm` seuls, verrou npm contrôlé avant Hermeto (P) | oui (C) | idem (M) | N | `buildNpmPackage` et `importNpmLock` : web construit (M, B15 et B18). `importNpmLock` : une empreinte par paquet (`integrity`) ; une dépendance git n'est fixée que par son commit (X) |
+| `pnpm` | — | oui (C) | SBOM ; hors réseau 1 sur 2 ; sans `trustLockfile`, pnpm interroge le registre ; un paquet optionnel changé est omis en silence (M) | N | `fetchPnpmDeps` : `pnpm install --frozen-lockfile --ignore-scripts`, une seule empreinte (X) |
+| `yarn` | — | oui, 1 et 2+ (C) | 2+ : SBOM, hors réseau 1, altération refusée par yarn. 1 : SBOM, rejeu 2 sur 2, altération refusée (M) | N | 1 : `fetchYarnDeps`, une seule empreinte, contrôle par paquet à l'intérieur (avertissement seul si l'empreinte manque). 2+ : `yarn-berry-fetcher` 1.3.2, outil hors de nixpkgs, une seule empreinte (X) |
+| `cargo` | — | oui (C) | SBOM, fichiers, hors réseau 2, altération refusée (M) | N | `importCargoLock` : une empreinte par crate, lue dans `Cargo.lock`. `fetchCargoVendor` : une seule (X) |
+| `pip` | — | oui (C) | SBOM ; hors réseau 1, par des roues, pas les mêmes fichiers ; altération refusée (M) | N | **non** : aucun lecteur de verrou dans les aides lues (X) |
+| `x-uv` | — | oui, expérimental (préfixe `x-`, C) | SBOM ; dépendances hors réseau 2 sur 2, projet entier 1 sur 2 (M) | N | **non** : idem ; uv2nix est hors de nixpkgs (X) |
+| `bundler` | — | oui ; un gem sans empreinte : il avertit et continue (C) | SBOM ; hors réseau 2 sur 2 ; bundler continue avec sa propre version (M, Q2) | N | `bundlerEnv` : exige un `gemset.nix`, conversion du verrou (X) |
+| `x-maven` | — | oui, expérimental (préfixe `x-`, C) | SBOM d'un scénario ; verrou seul : échec, 372 `.pom` hors verrou ; plugins non verrouillés (M) | N | `buildMavenPackage` : une seule empreinte (`mvnHash`) ; hors mode `buildOffline`, `mvn package` tourne dans la dérivation qui télécharge (X) |
+| `generic` | — | URL et empreinte, ou attributs Maven (C) | N | N | `fetchurl` : une empreinte par adresse (X) |
 | rpm, image | images de construction : pipeline `builder-rpm` de la 05, tâches signées `prefetch-racine-rpm` et `construire-racine-rpm` (`dnf --installroot` hors ligne) ; exécution non relue ; 0 mention de SBOM (P) | oui, backend `rpm` (C) ; ses 9 scénarios du corpus sont exclus du banc | hors du banc | c'est la 05, pour les racines | N |
 | rpm, construction | 05, mock hermétique : tâches signées `prefetch-rpm` et `construire-rpm` ; la porte ne nomme pas `prefetch-rpm` (P). Brique CLOSE le 24/11 avec réserves | autre usage | — | c'est la 05 | N |
 | deb, image | images de construction : pipelines `builder-sbuild` de la 06 et de la 07d, tâches signées `prefetch-deb` et `construire-builder` (apt et mmdebstrap hors ligne) ; exécution non relue ; 0 mention de SBOM (P) | **non** (C) : aucun backend ; aucun fichier des backends ne nomme `dpkg`, `apt-get` ou `debian`. Demande ouverte amont depuis le 12/03/2026 ([#1393](https://github.com/hermetoproject/hermeto/issues/1393), A) | hors du banc | c'est la 06, pour les racines | N |
@@ -2719,12 +2720,12 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
 
 | | Hermeto + contrôles | Nos lecteurs | Natifs | Nix |
 |---|---|---|---|---|
-| Licence | GPL-3.0-only (C) ; « stewarded by Red Hat, Inc. » (`SECURITY.md`, l. 33, C). Utiliser l'outil tel quel et distribuer un fork modifié n'engagent pas de la même façon ; aucune conclusion juridique ici | la nôtre | celle de chaque outil, utilisé tel quel (N) | N |
+| Licence | GPL-3.0-only (C) ; « stewarded by Red Hat, Inc. » (`SECURITY.md`, l. 33, C). Utiliser l'outil tel quel et distribuer un fork modifié n'engagent pas de la même façon ; aucune conclusion juridique ici | la nôtre | celle de chaque outil, utilisé tel quel (N) | nixpkgs : texte de la licence MIT (`COPYING`) ; Nix : LGPL-2.1+ d'après sa recette (X) |
 | Pilotage amont | 5 versions du 09/09 au 26/11 (A). deb : demande ouverte (#1393) ; une PR de conception, [#1459](https://github.com/hermetoproject/hermeto/pull/1459), fermée le jour même sans fusion (A). generic : voir la PR 692 plus bas | nous seuls | chaque amont (N) | N |
-| Code que nous porterions | les contrôles autour (celui du verrou npm avant Hermeto existe déjà, tâche de la 06) ; la réécriture du SBOM (generic, rpm) ; deb hors de Hermeto | un lecteur et un téléchargeur par écosystème : ce que le critère écarte | un adaptateur par écosystème (ADR 0007) : appel de l'outil, parade à la classe 4, réécriture du SBOM ; volume N | nixpkgs pour base ; au plus nos recettes pour les logiciels livrés (position provisoire du propriétaire, 27/11, relayée) ; couche SBOM non mesurée |
-| Classe 3 : source hors verrou acceptée (avis classés d'après leur seul résumé) | gems et archives sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | N | N |
-| Classe 4 : code du projet exécuté au prefetch (avis classés d'après leur seul résumé) | il neutralise `.cargo/config.toml` et `.bundle/` (C). [GHSA-fx94-7jj8-99cw](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fx94-7jj8-99cw) : yarn lance les scripts de cycle de vie d'espaces de travail imbriqués, corrigé en 0.65.1 (A) | `python3` seul, 0 connexion, corpus entier sous strace (M) | témoin H4 incomplet : `cargo vendor` seul ne lance pas le faux `rustc` (M) ; le reste N | N |
-| Fermeture consommable par les chaînes en service (ligne ajoutée le 27/11) : Go en proxy fichier (08, 04, 10) ou en cache de modules (05, 06), npm à plat (étapes d'assemblage de deb et de rpm, `licences.py`) | c'est la référence : ces chaînes lisent l'arborescence de Hermeto (P, carte de bascule) | Go et npm : mêmes résultats que Hermeto chez ces consommateurs (M, T7, T11 à T14) | N | N |
+| Code que nous porterions | les contrôles autour (celui du verrou npm avant Hermeto existe déjà, tâche de la 06) ; la réécriture du SBOM (generic, rpm) ; deb hors de Hermeto | un lecteur et un téléchargeur par écosystème : ce que le critère écarte | un adaptateur par écosystème (ADR 0007) : appel de l'outil, parade à la classe 4, réécriture du SBOM ; volume N | nixpkgs pour base ; au plus nos recettes pour les logiciels livrés (position provisoire du propriétaire, 27/11, relayée) ; couche SBOM non mesurée ; `pip` et `x-uv` : un lecteur à trouver hors de nixpkgs ou à écrire ; `bundler` : conversion vers `gemset.nix` (X) |
+| Classe 3 : source hors verrou acceptée (avis classés d'après leur seul résumé) | gems et archives sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | N | `yarn` 1 : paquet sans empreinte accepté avec un avertissement ; `importCargoLock` : crate sans checksum refusée (X) |
+| Classe 4 : code du projet exécuté au prefetch (avis classés d'après leur seul résumé) | il neutralise `.cargo/config.toml` et `.bundle/` (C). [GHSA-fx94-7jj8-99cw](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fx94-7jj8-99cw) : yarn lance les scripts de cycle de vie d'espaces de travail imbriqués, corrigé en 0.65.1 (A) | `python3` seul, 0 connexion, corpus entier sous strace (M) | témoin H4 incomplet : `cargo vendor` seul ne lance pas le faux `rustc` (M) ; le reste N | Maven, hors `buildOffline`, construit le projet au prefetch ; pnpm : `--ignore-scripts`, configuration du projet non lue ; Go : les crochets de la recette entrent dans la dérivation des modules (X) |
+| Fermeture consommable par les chaînes en service (ligne ajoutée le 27/11) : Go en proxy fichier (08, 04, 10) ou en cache de modules (05, 06), npm à plat (étapes d'assemblage de deb et de rpm, `licences.py`) | c'est la référence : ces chaînes lisent l'arborescence de Hermeto (P, carte de bascule) | Go et npm : mêmes résultats que Hermeto chez ces consommateurs (M, T7, T11 à T14) | N | Go avec `proxyVendor` : forme du proxy fichier (08) ; cache de modules (05, 06) : N ; npm : à assembler à plat (X) |
 
 ### Objections du propriétaire à Hermeto : ce qui est établi
 
@@ -2881,3 +2882,45 @@ Le chemin que donne ce narHash, `/nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-sou
 **Ajouts lus au passage**, sans prédiction de case :
 - la licence de nixpkgs (`COPYING`), et celle de Nix d'après sa recette ;
 - la présence dans nixpkgs de générateurs de SBOM pour Nix (sbomnix, bombon), notée « présent » ou « absent » seulement.
+
+## Colonne Nix, à sec : verdicts (15:14:10)
+
+**Lecture** : [nix-releve.sh](nix-releve.sh), hors réseau, sans évaluation :
+- [nix-releve-1](resultats/nix-releve-1.log), de 15:10:10 à 15:10:18 UTC : lignes clés par type ;
+- [nix-releve-2](resultats/nix-releve-2.log), de 15:11:11 à 15:11:15 UTC : passages entiers aux lignes repérées (mode `extraits`).
+
+**Intégrité**, contrôlée en tête des deux journaux : `nix-store --verify-path` rend 0, et le narHash du store est égal à celui du `flake.lock` de B18.
+
+**Sources citées** : les numéros de ligne renvoient aux fichiers de nixpkgs `0dc498bf`. Dans le tableau, ces cases portent la lettre **X**.
+
+| Type | Lu dans nixpkgs | a | b | c | d | Verdict |
+|---|---|---|---|---|---|---|
+| `gomod` | `buildGoModule` (`go/module.nix`) | oui : `go mod download` ou `go mod vendor` sur le `go.mod` du projet (l. 157, 164) | **non** : une seule empreinte, `outputHash = vendorHash` (l. 200 à 204) | les crochets de la recette (`postPatch`, `preBuild`…) entrent dans la dérivation des modules (l. 108 à 116). Ce que go exécute lui-même ne se lit pas ici : N | avec `proxyVendor`, la sortie est `pkg/mod/cache/download` sans `sumdb` (l. 181 et 182), servie par `GOPROXY=file://` (l. 263) : la forme du proxy fichier de la 08. Le mode cache de modules de la 05 et de la 06 : N | **tenue**, sauf c en partie N |
+| `npm` | `importNpmLock` ; `fetchNpmDeps` | oui : `package-lock.json` lu par `importJSON` (l. 92) | `importNpmLock` : **oui**, un `fetchurl` par paquet avec `hash = module.integrity` (l. 48 à 52). Une dépendance git n'est fixée que par son commit, et sans commit, rien ne la fixe (l. 55 à 69). `fetchNpmDeps` : non, une seule empreinte (`npmDepsHash`) | `importNpmLock` : Nix pur, des `fetchurl`. `fetchNpmDeps` : son outil n'est pas lu, N | pas « à plat » tel quel : un chemin du store par archive, à assembler | **tenue**, avec la réserve git |
+| `pnpm` | `fetchPnpmDeps` | oui : `pnpm install --frozen-lockfile` (l. 201 à 214) | **non** : une seule empreinte (l. 47 à 53) | **en partie** : `--ignore-scripts` coupe les scripts (l. 203). Que pnpm lise la configuration du projet n'est pas lu (N) ; le `prePnpmInstall` de la recette tourne (l. 180) | — | **tenue** |
+| `yarn` 1 | `fetchYarnDeps` | oui : `yarn.lock` (l. 150 à 152) | **non** au niveau de Nix (une seule empreinte, l. 111 à 125 et 157). À l'intérieur, chaque paquet est contrôlé par le `#hash` de son adresse ou son `integrity`. Sans empreinte, seulement un avertissement (`index.js`, l. 44 et 45, 108 à 127) | oui : `prefetch-yarn-deps` ne lit que le verrou | — | **tenue** ; c'est une réserve de classe 3 |
+| `yarn` 2+ | `fetchYarnBerryDeps` : `yarn-berry-fetcher` 1.3.2, outil tiré de GitLab, hors de nixpkgs | oui : `yarn.lock` (l. 55 et 56) | **non** au niveau de Nix (une seule empreinte, l. 18 à 32 et 61) ; à l'intérieur, N | N : l'outil n'est pas dans nixpkgs | — | **tenue** |
+| `cargo` | `importCargoLock` ; `fetchCargoVendor` | oui : `Cargo.lock` lu par `fromTOML` (l. 58 à 60) | `importCargoLock` : **oui**, un `fetchurl` par crate avec le checksum du verrou, refus d'une crate sans checksum (l. 117 à 130). Une crate git prend son empreinte dans `outputHashes`, que fournit la recette, ou son seul commit si `allowBuiltinFetchGit` (l. 186 à 199). `fetchCargoVendor` : non, une seule empreinte (l. 95 à 97), avec un contrôle par crate à l'intérieur (`fetch-cargo-vendor-util.py`, l. 84 à 92) | `importCargoLock` : Nix pur. `fetchCargoVendor` lance `cargo metadata --no-deps` sur les crates git (l. 174) | — | **tenue** |
+| `pip` | aucun fichier de `pkgs/build-support`, `pkgs/development/interpreters/python` ni `lib` ne nomme `requirements.txt`, `uv.lock` ou `pylock.toml` | **non** | — | — | — | **tenue**, dans ce périmètre de recherche |
+| `x-uv` | idem. uv2nix, poetry2nix et pyproject-nix ne sont nommés que par deux fichiers, les recettes de nixops et de uv | **non** | — | — | — | **tenue**, idem |
+| `bundler` | `bundlerEnv` (`bundled-common`) | **non** : il importe un `gemset.nix`, une expression Nix (l. 54 et 55) | N : l'empreinte des gems n'est pas dans les lignes lues | N | — | a **tenue** ; b et c non vérifiés |
+| `x-maven` | `maven.buildMavenPackage` | pas de verrou : le `pom.xml` | **non** : une seule empreinte, `mvnHash` (l. 121 à 123) | **non** hors mode `buildOffline` : `mvn package` tourne dans la dérivation à sortie fixe, celle qui télécharge vers `$out/.m2` (l. 99 à 101). En mode `buildOffline`, `go-offline-maven-plugin` sur le `pom` du projet (l. 82 et 83) : N | — | **tenue** |
+| `generic` | `fetchurl` | sans objet : la recette liste les adresses | **oui** : une empreinte par adresse (`hash`, `sha256`, l. 133 à 139) | oui | — | **tenue** |
+
+**Écarts aux prédictions** : aucune n'est démentie, mais trois cases restent N :
+- c pour `gomod` : ce que go exécute lui-même ;
+- b et c pour `bundler` ;
+- l'intérieur de `yarn-berry-fetcher`.
+
+**Ajouts** :
+- **Licences** : `COPYING` de nixpkgs porte le texte de la licence MIT (l. 3 à 8). Nix est sous LGPL-2.1+ d'après sa recette (`nix/common-meson.nix`, l. 264).
+- **SBOM** : sbomnix 1.7.6 est présent (licences asl20, bsd3 et cc-by-30). bombon est absent : le seul fichier qui en approche le nom est la recette de `bombono`. Rien n'est mesuré : la forme des SBOM que sort une construction Nix reste N.
+
+**Constat, pour la colonne Nix** :
+- **Briques existantes.** Pour 7 des 10 types de langage, nixpkgs a un récupérateur prêt, sans conversion du verrou : `gomod`, `npm`, `pnpm`, `yarn` 1 et 2+, `cargo`, `x-maven`, `generic`.
+- **Rien dans nixpkgs** pour `pip` et `x-uv` : aucun lecteur de verrou dans les aides lues. `bundler` exige une conversion vers `gemset.nix`.
+- **Une empreinte par dépendance** au niveau de Nix : seulement `importNpmLock`, `importCargoLock` et `fetchurl`. Les autres fixent la fermeture entière par une seule empreinte. `yarn` 1 et `fetchCargoVendor` contrôlent quand même chaque paquet à l'intérieur.
+- **Classe 4** : Maven, hors mode `buildOffline`, construit le projet pendant le prefetch.
+- **Consommable par les chaînes en service** : Go, avec `proxyVendor`, a la forme du proxy fichier de la 08. Le mode cache de modules de la 05 et de la 06 reste N. npm demande un assemblage à plat.
+
+Faisable n'est pas adopté. Ce relevé ne dit rien de l'effort d'entretien, ni des SBOM produits.
