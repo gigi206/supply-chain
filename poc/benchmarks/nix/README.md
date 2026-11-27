@@ -61,3 +61,5 @@ Jalon B18 (27/11/2026) : sample-app reconstruite en Go 1.26.11 (surcouche, GO-20
 Jalon B19 (27/11/2026) : image non root (65532:65532, passwd et group, bundle CA), exécutée par podman sans root ; construction de référence au même NarHash ; intermédiaires reproductibles (0 écart sur 801 chemins) : [resultats/b19.md](resultats/b19.md).
 
 Jalon B20 (27/11/2026) : fermeture de construction de B19 publiée dans cache-openbao, sources comprises (917 narinfo signés), provenance de B19 signée ; une construction en store neuf ne refait plus que 3 dérivations (8 s) ; écart : signature de provenance absente de Loki (lignes de 300 Ko) : [resultats/b20.md](resultats/b20.md).
+
+Jalon B21 (27/11/2026) : traefik 3.7.16 construit depuis le commit de son étiquette (af6d927c), Go 1.26.11 de B19, sans tableau de bord (webui/static vide au commit ; l'archive de release porte une interface précompilée) ; 3 dérivations, 203 s, binaire statique reproductible ; non publié ni signé : [resultats/b21.md](resultats/b21.md).

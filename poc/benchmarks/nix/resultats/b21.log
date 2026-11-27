@@ -1,0 +1,29 @@
+début : 2026-11-27T19:12:04Z ; b17.sh blob 847eb396f262c251ab76e8267f1ad0caef726215 ; commit 14c8521c3a277f455348435d7621d9198d742faf ; attributs traefik ; invocation fda2c4bfb9f149b9ad83e70700de69e8
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  491G   76G  87% /home
+## E1 : évaluation depuis le commit
+     traefik : /nix/store/c2wcny0dnibxbraxz4pn0vgjwz422nyv-traefik-3.7.16 (vfyrdzkh7kpdvps6ck7rn6pn7g4jxa16-traefik-3.7.16.drv)
+## E2 : vue du cache sans les sorties demandées
+     absent du cache : c2wcny0dnibxbraxz4pn0vgjwz422nyv.narinfo (traefik)
+     vue : 3302 narinfo (cache : 3302)
+## E3 : construction
+these 3 derivations will be built:
+these 88 paths will be fetched (222.3 MiB download, 738.7 MiB unpacked):
+     RÉUSSIE : 2026-11-27T19:12:18Z → 2026-11-27T19:15:41Z, 203 s
+     miroir tarballs.nixos.org : 0 ligne(s)
+## E4 : comparaison avec les NarHash publiés dans cache-openbao
+     traefik : sha256-SVNDne4TY+kfV+dHnSg6TXSajWS3d3VIimZkdi4P40A= ; absent du cache (chemin nouveau)
+## E5 : provenance
+provenance : 1 sujet(s) ; dépendances 384 (verrou 1, sources FOD 294 dont 3 sans URL, substitués 89) ; construits ici 3
+  source sans URL : stage0-posix-1.9.1-source
+  source sans URL : traefik-3.7.16-go-modules
+  source sans URL : hex0-1.9.1
+## E6 : contrôles de la provenance
+     taille 146426 octets, sha256 8836b0355783d41f…
+     sujet traefik : sha256 égal au fichier
+     .predicate.buildDefinition.buildType : présent
+     .predicate.buildDefinition.externalParameters : présent
+     .predicate.runDetails.builder.id : présent
+     FOD de la fermeture : 294 ; sources listées : 294 ; ÉGAL
+     heures : 2026-11-27T19:12:18Z → 2026-11-27T19:15:41Z ; invocation fda2c4bfb9f149b9ad83e70700de69e8
+fin : 2026-11-27T19:15:42Z

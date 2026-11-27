@@ -1,0 +1,29 @@
+début : 2026-11-27T19:15:54Z ; b21-controles.sh bae4570b4ded6ad9…
+sortie : /nix/store/c2wcny0dnibxbraxz4pn0vgjwz422nyv-traefik-3.7.16
+## K1 : binaire statique
+     ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=syptcU4qrn_gXX0IO3LT/-toDi0hg_CAl6CAcKfnH/Q1Ue9opQDaLt6Z09iEyQ/8ew32t7rGCJ-qb
+     interpréteur ELF : 0 ; section .dynamic : 0
+     taille : 183529560 octets ; sha256 38c90af82205fd79…
+## K2 : version
+     Version:      3.7.16
+     Codename:     cheddar
+     Go version:   go1.26.11
+     Built:        I don't remember exactly
+     OS/Arch:      linux/amd64
+## K3 : webui/static embarqué
+     fichier d'avertissement (« For more information see ») : 1
+     traces d'un build vite (index.html du tableau de bord, assets/index-) : 0
+## K4 : exécution
+     requête relayée /temoin.txt : HTTP 200 ; corps « temoin B21 »
+     /api/version : HTTP 200 ; {"Version":"3.7.16","Codename":"cheddar","startDate":"2026-11-27T20:15:56.689529802+01:00"}
+     /dashboard/ : HTTP 500 ; 22 octets ; début « Internal Server Error  »
+     journal de traefik (niveaux) :  ; ERR/WRN :
+     connexions sortantes hors boucle locale pendant l'essai : 0
+## K5 : graines
+     chemins du store : 342 ; noms suspects : 0
+     hex0-seed : 0 chemin(s)
+     trace NONSOURCE de b21#traefik : 0 ligne(s)
+     (ces contrôles lisent les chemins du store : ils ne verraient pas des fichiers précompilés DANS une archive de sources)
+## K6 : reconstruction
+     nix build --rebuild : sortie IDENTIQUE (code 0)
+fin : 2026-11-27T19:17:33Z
