@@ -1,0 +1,33 @@
+2026-11-27T09:04:04Z
+## motif /v2/tekton/pipelines/prefetch-sample-app/ depuis 2026-11-23T21:00:00Z : 7 écriture(s), dont 1 de manifeste ; dépôts : /v2/tekton/pipelines/prefetch-sample-app (7) 
+     2026-11-23T21:38:31.081336978Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-sample-app/manifests/f2 201
+## motif /v2/tekton/pipelines/ depuis 2026-11-23T21:00:00Z : 189 écriture(s), dont 27 de manifeste ; dépôts : /v2/tekton/pipelines/builder-mock-rocky9 (7) /v2/tekton/pipelines/builder-rocky9-bootstrap (7) /v2/tekton/pipelines/builder-sbuild (14) /v2/tekton/pipelines/essai-modifiee (7) /v2/tekton/pipelines/porte-hors-liste (7) /v2/tekton/pipelines/porte-slsa (7) /v2/tekton/pipelines/porte-version-non-listee (7) /v2/tekton/pipelines/prefetch-deb-sample-app (14) /v2/tekton/pipelines/prefetch-rpm-sample-app (7) /v2/tekton/pipelines/prefetch-sample-app (7) /v2/tekton/pipelines/prefetch-sources-sample-app (7) /v2/tekton/pipelines/preuve-decision3 (7) /v2/tekton/pipelines/preuve-enveloppes (7) /v2/tekton/pipelines/preuve-test7 (7) /v2/tekton/pipelines/sample-app (42) /v2/tekton/pipelines/sample-app-deb (14) /v2/tekton/pipelines/sample-app-essai (7) /v2/tekton/pipelines/sample-app-rpm (7) /v2/tekton/pipelines/sans-restriction (7) 
+     2026-11-23T21:01:49.687028834Z poc-ecriture PUT /v2/tekton/pipelines/sample-app-essai/manifests/essai 201
+     2026-11-23T21:01:51.777461287Z poc-ecriture PUT /v2/tekton/pipelines/essai-modifiee/manifests/essai 201
+     2026-11-23T21:02:30.732045278Z poc-ecriture PUT /v2/tekton/pipelines/sans-restriction/manifests/restreint 201
+     2026-11-23T21:07:35.701011114Z poc-ecriture PUT /v2/tekton/pipelines/porte-slsa/manifests/porte-slsa 201
+     2026-11-23T21:08:00.249715179Z poc-ecriture PUT /v2/tekton/pipelines/porte-hors-liste/manifests/porte-hors-liste 201
+     2026-11-23T21:08:26.978696641Z poc-ecriture PUT /v2/tekton/pipelines/porte-version-non-listee/manifests/porte-version-non-listee 201
+     2026-11-23T21:38:31.081336978Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-sample-app/manifests/f2 201
+     2026-11-23T21:39:33.672216221Z poc-ecriture PUT /v2/tekton/pipelines/sample-app/manifests/j7 201
+     2026-11-23T21:39:36.419532577Z poc-ecriture PUT /v2/tekton/pipelines/sample-app/manifests/j7-ancienne 201
+     2026-11-23T21:55:54.042357787Z poc-ecriture PUT /v2/tekton/pipelines/preuve-test7/manifests/20261123T215311Z 201
+     2026-11-23T22:00:44.462488981Z poc-ecriture PUT /v2/tekton/pipelines/preuve-enveloppes/manifests/20261123T220037Z 201
+     2026-11-23T22:01:27.416207884Z poc-ecriture PUT /v2/tekton/pipelines/preuve-decision3/manifests/20261123T220106Z 201
+     2026-11-23T22:42:08.709883136Z poc-ecriture PUT /v2/tekton/pipelines/builder-sbuild/manifests/s4a 201
+     2026-11-23T22:47:44.442670633Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-deb-sample-app/manifests/s4b 201
+     2026-11-23T22:47:47.36293115Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-sources-sample-app/manifests/s4b 201
+     2026-11-23T22:51:03.795356658Z poc-ecriture PUT /v2/tekton/pipelines/sample-app-deb/manifests/s4d 201
+     2026-11-23T23:20:25.772722354Z poc-ecriture PUT /v2/tekton/pipelines/builder-mock-rocky9/manifests/m1b 201
+     2026-11-23T23:20:27.476046659Z poc-ecriture PUT /v2/tekton/pipelines/builder-rocky9-bootstrap/manifests/m1b 201
+     2026-11-23T23:29:22.042647147Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-rpm-sample-app/manifests/m5b-4 201
+     2026-11-23T23:31:28.514108971Z poc-ecriture PUT /v2/tekton/pipelines/sample-app-rpm/manifests/m5b-4 201
+     2026-11-24T13:24:22.41247323Z poc-ecriture PUT /v2/tekton/pipelines/sample-app/manifests/j7 201
+     2026-11-24T13:24:24.321551155Z poc-ecriture PUT /v2/tekton/pipelines/sample-app/manifests/j7-ancienne 201
+     2026-11-24T13:25:23.239508607Z poc-ecriture PUT /v2/tekton/pipelines/sample-app/manifests/j7 201
+     2026-11-24T13:25:24.924126253Z poc-ecriture PUT /v2/tekton/pipelines/sample-app/manifests/j7-ancienne 201
+     2026-11-26T19:08:28.165882618Z poc-ecriture PUT /v2/tekton/pipelines/builder-sbuild/manifests/07d 201
+     2026-11-26T21:07:42.688432108Z poc-ecriture PUT /v2/tekton/pipelines/prefetch-deb-sample-app/manifests/07d 201
+     2026-11-26T21:20:36.102015163Z poc-ecriture PUT /v2/tekton/pipelines/sample-app-deb/manifests/07d 201
+CODE DE SORTIE 0
+2026-11-27T09:04:05Z

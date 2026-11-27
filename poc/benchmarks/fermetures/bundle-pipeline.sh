@@ -307,9 +307,10 @@ passage() { # mode : repetition ou pousser
   controle_relu "$REG_HOTE" "$DEPOT_PIPELINE@$PREVU" "$VERSION" "$CACHE_F2"
   attendu "taches.yml déployé inchangé" "$(porte_hash)" "$h0"
   echo "     PipelineRuns de builds créés depuis $t0 : $(runs_depuis "$t0") ; TaskRuns non terminés : $(taskruns_en_cours)"
-  echo "## journal d'audit de Zot dans Loki : écritures sur /v2/tekton/pipelines/ depuis $t0 (Alloy : 60 s au plus)"
+  # motif resserré sur le dépôt (relecture du conseiller) : un PUT de manifeste d'une autre pipeline ne termine pas l'attente
+  echo "## journal d'audit de Zot dans Loki : écritures sur /v2/$DEPOT_PIPELINE/ depuis $t0 (Alloy : 60 s au plus)"
   for _ in $(seq 12); do
-    x=$(audit_zot "/v2/tekton/pipelines/" "$(date -u -d "$t0" +%s)"); [ "$(grep -c '/manifests/' <<< "$x")" -ge 1 ] && break; sleep 5
+    x=$(audit_zot "/v2/$DEPOT_PIPELINE/" "$(date -u -d "$t0" +%s)"); [ "$(grep -c '/manifests/' <<< "$x")" -ge 1 ] && break; sleep 5
   done
   sed 's/^/     /' <<< "$x"
   echo "     lu à $(date -u +%FT%TZ) : $(grep -c . <<< "$x") écriture(s), dont $(grep -c '/manifests/' <<< "$x") de manifeste"
