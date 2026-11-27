@@ -1,0 +1,33 @@
+début : 2026-11-27T16:19:37Z ; b20-resigner.sh dccf863e07a8a16c…
+## S1 : préconditions
+OK   OpenBao 2.7.2 descellé
+OK   clé attestation du serveur égale à l'archive
+OK   provenance de B19 : sha256 5f98b6cb60ac6569… égal à celui noté par la construction (b19.log)
+OK   enveloppe de référence (b20-publier) identique à celle du cache
+OK   ligne d'audit estimée à 302521 octets, sous la limite de Loki (983 040)
+     limite de Loki en service :  max_line_size: 960KB
+## S2 : jeton fils ponctuel (racine), rôle attestation seul
+OK   jeton nix-b20-resigne reçu (26 octets, valeur jamais affichée)
+OK   redirection 127.0.0.1:33449 → openbao-0:8200
+     séparation : jeton attestation sur sign/cache : HTTP 403 ; lecture de keys/attestation : HTTP 200
+## S3 : signature de la provenance (supply-chain-attestation-1)
+signer DSSE : énoncé 223819 octets (sha256 5f98b6cb60ac6569…) ; PAE sha256 7b2339af755ead00… ; préfixe vault:v1 ; signature 64 octets ; keyid supply-chain-attestation-1
+## S4 : révocation
+     révocation de soi : HTTP 204 ; signature après révocation : HTTP 403
+OK   redirection fermée
+## S5 : vérifications
+verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 3 sujet(s)
+  sujet rmlxadavbrnq27iadlcpplak970bgxja-sample-app.tar.gz : sha256 02aac1646e67584f… présent dans l'énoncé
+  sujet sample-app : sha256 5be71d654eee2044… présent dans l'énoncé
+OK   nouvelle enveloppe identique octet pour octet à celle de B20 (Ed25519 déterministe)
+     cosign, image : Verified OK
+## S6 : audit (lecture seule)
+     jeton nix-b20-resigne : politiques nix-attestation, token_ttl 900
+     sign/attestation réussies par token-nix-b20-resigne : 1
+     PAE dans l'audit : en clair ; égal au PAE de l'énoncé : OUI
+## S7 : Loki (après 60 s)
+     sign/attestation réussies (1 h), par identité : token-nix-b20-resigne 1
+OK   signature visible dans Loki (auditeur, Grafana, | json)
+fin : 2026-11-27T16:20:45Z
+OK   K4, K5 : jeton root et jeton du signataire absents du journal
