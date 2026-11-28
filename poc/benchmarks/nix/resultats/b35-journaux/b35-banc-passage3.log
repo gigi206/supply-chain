@@ -1,0 +1,95 @@
+début : 2026-11-28T23:04:03Z ; b35-banc.sh c1d65caf77ae06de…
+banc prêt : audit banc/ ; transit/keys ["chains","lien","scanner","tsa","vex"] ; nix-transit/keys ["attestation","cache"]
+copie du cache : 3302 narinfo
+=== publier (BANC)
+début : 2026-11-28T23:04:05Z ; b35-publier.sh 71eda0183837c4fe… ; BANC ; unité 7da38372bfec4dfcaacd5b73484365ea
+## S1 : préconditions
+     commit 53fad7c556e7f45e6fc01f12567748d41b08d28d ; flake b34 ; attributs sourceMrustc190 ; store source /home/gigi/.cache/supply-chain-poc/nix-b25/racine ; provenance aucune ; libre : 28 G
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+     sourceMrustc190 : /nix/store/x3if7hxq5pylhnhmyyr4vkb9fmq80lqg-mrustc-0.12.0-a822472b
+OK   sorties racines présentes dans le store source et absentes du cache
+     cache : 3302 narinfo, empreinte a757c1036a145129
+## S2 : préparation (fermeture de construction des sorties racines, zstd, puis retrait de ce que le cache a déjà)
+     dérivations : 961 ; sorties : 1292 ; valides : 306 ; absentes du store source : 986
+       absente : bash-5.3p9-info
+       absente : diffutils-3.8.tar.xz
+       absente : curl-8.23.0.tar.xz
+       absente : chdir-builder
+       absente : vsprintf
+       absente : tccdefs-unstable-2025-12-03
+       absente : die-hook
+       absente : sort-locale.patch
+       absente : fdputs-builder
+       absente : dup
+       absente : assert_msg
+       absente : lex_remove_wchar.patch
+       absente : bash-5.3p9-debug
+       absente : pkg-config-0.29.2-doc
+       absente : calloc
+       absente : gettext-1.0-doc
+       absente : builtins
+       absente : bash53-001
+       absente : perl-5.42.3
+       absente : itoa
+       absente : bison-get-version-3.8.2
+       absente : M2-0.c-1.9.1
+       absente : libgetopt.a-builder
+       absente : libxcrypt-4.5.2
+       absente : libc.a
+       absente : localtime
+       absente : kaem-unwrapped-1.9.1
+       absente : libidn2-2.3.8-dev
+       absente : oputc-builder
+       absente : sprintf
+       absente : gmp-with-cxx-6.3.0-dev
+       absente : bash-static-get-version-5.3
+       absente : binutils-2.46-dev
+       absente : acl-2.4.0-dev
+       absente : bootstrap-stage3-stdenv-linux
+       absente : strcpy
+       absente : gawk-get-version-5.3.2
+       absente : zlib-1.3.2.tar.gz
+       absente : gzip-1.14.tar.xz
+       absente : search-path-builder
+     à copier (valides, absentes du cache) : 3 ; libre avant : 28 G
+     préparation amorcée par 3302 narinfo du cache (sans NAR)
+     copiés : 3 chemins ; narinfo dans la préparation : 3305 ; libre après : 28 G
+     NAR gardés : 3 pour 3 URL distinctes
+OK   préparation : 3 narinfo neufs (racines comprises), 3.3M ; à adresse de contenu : 2
+     lignes Sig copiées du store : 0 ; compression Compression: zstd
+     lignes Sig après nettoyage : 0
+     T0 avant signature, clé banc-nix-1 seule : code 2 ; untrusted 1 (les chemins CA: sont acceptés sans signature)
+## S3 : pas de provenance (PROV vide)
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b35-banc-cache reçu (26 octets, valeur jamais affichée)
+OK   banc : https://127.0.0.1:18205
+     lecture de sa clé : cache 200 ; croisée (jeton cache sur keys/attestation) 403 ; jeton cache sur sign/attestation : HTTP 403
+## S5 : signature des narinfo neufs (supply-chain-nix-1)
+signer lot : 3 narinfo, 1 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S7 : révocation
+     révocation de soi : cache HTTP 204
+     après révocation : sign/cache HTTP 403
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé banc-nix-1 de 32 octets ; 3 signature(s) vérifiée(s), 0 en échec
+témoin altéré (qcr42rl8p1ang932md4xhwdml8shny8d.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé banc-nix-1 seule : code 0 ; untrusted 0
+## S9 : fusion dans le cache (ajouts seulement ; NAR déplacés, pas copiés)
+     cache : 3305 narinfo ; libre : 28 G
+OK   les 3302 narinfo existants sont inchangés (a757c1036a145129)
+## S10 : substitution dans un store vierge (cache complet)
+     sourceMrustc190 : RÉUSSIE ; chemins 1
+     NarHash de x3if7hxq5pylhnhmyyr4vkb9fmq80lqg-mrustc-0.12.0-a822472b égal au store source : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 3 s ; chemins 3305 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b35-banc-cache : politiques nix-signature, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b35-banc-cache 1
+     empreintes des narinfo dans l'audit : 3 en clair ; égales à la préparation : OUI
+     préparation : NAR retirés (déplacés dans le cache), narinfo gardés pour le relevé ; libre : 28 G
+fin : 2026-11-28T23:04:20Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal
+code 0
+=== cache réel inchangé
+     cache-openbao : 3302 narinfo ; attestations/ : 2 fichier(s)
+fin : 2026-11-28T23:04:20Z

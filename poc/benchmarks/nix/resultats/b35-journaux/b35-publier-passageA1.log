@@ -1,0 +1,56 @@
+début : 2026-11-28T23:03:21Z ; b35-publier.sh 79910258843f8e47… ; unité c479184082234d9790982aab7ad6a226
+## S1 : préconditions
+     commit 6cf3babbd61644b4f16096cab6b9e35ffb2f028e ; flake b34 ; attributs rustc196 cargo196 ; store source /home/gigi/.cache/supply-chain-poc/nix-b25/racine ; provenance aucune ; libre : 26 G
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+     rustc196 : /nix/store/hjad2d03bydvcxghn8m6h3m2f4zxnip6-rustc-wrapper-1.96.1
+     cargo196 : /nix/store/5y1p4vcxla6iwyfd7qs3zdv4qfw347xs-cargo-1.96.1
+OK   sorties racines présentes dans le store source et absentes du cache
+     cache : 3302 narinfo, empreinte a757c1036a145129
+## S2 : préparation (fermeture de construction des sorties racines, zstd, puis retrait de ce que le cache a déjà)
+     dérivations : 1342 ; sorties : 1908 ; valides : 663 ; absentes du store source : 1245
+       absente : bash-5.3p9-info
+       absente : diffutils-3.8.tar.xz
+       absente : which-2.23-man
+       absente : curl-8.23.0.tar.xz
+       absente : chdir-builder
+       absente : vsprintf
+       absente : tccdefs-unstable-2025-12-03
+       absente : die-hook
+       absente : autoconf-archive-2024.10.16.tar.xz
+       absente : sort-locale.patch
+       absente : util-linux-minimal-2.42.4-mount
+       absente : fdputs-builder
+       absente : dup
+       absente : assert_msg
+       absente : libarchive-3.8.9
+       absente : lex_remove_wchar.patch
+       absente : bash-5.3p9-debug
+       absente : pkg-config-0.29.2-doc
+       absente : calloc
+       absente : pypa-install-hook
+       absente : gettext-1.0-doc
+       absente : builtins
+       absente : bash53-001
+       absente : perl-5.42.3
+       absente : itoa
+       absente : source
+       absente : bison-get-version-3.8.2
+       absente : M2-0.c-1.9.1
+       absente : libgetopt.a-builder
+       absente : unzip60.tar.gz
+       absente : tzdata2026f.tar.gz
+       absente : libxcrypt-4.5.2
+       absente : libc.a
+       absente : localtime
+       absente : kaem-unwrapped-1.9.1
+       absente : libidn2-2.3.8-dev
+       absente : oputc-builder
+       absente : sprintf
+       absente : gmp-with-cxx-6.3.0-dev
+       absente : bash-static-get-version-5.3
+     à copier (valides, absentes du cache) : 155 ; libre avant : 26 G
+KO   nix copy : error: cannot add '/nix/store/74gc9v1n0cs04lnwkn5lzpyh42diwzk5-python3.13-pytest-instafail-0.5.0' to the binary cache because the reference '/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18
+fin : 2026-11-28T23:03:26Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal
+bilan : 1 ligne(s) KO

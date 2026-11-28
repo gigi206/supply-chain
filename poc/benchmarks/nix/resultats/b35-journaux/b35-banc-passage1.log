@@ -1,0 +1,63 @@
+début : 2026-11-28T22:52:56Z ; b35-banc.sh c1d65caf77ae06de…
+banc prêt : audit banc/ ; transit/keys ["chains","lien","scanner","tsa","vex"] ; nix-transit/keys ["attestation","cache"]
+copie du cache : 3302 narinfo
+=== publier (BANC)
+début : 2026-11-28T22:52:58Z ; b35-publier.sh 27c82feeeebf974d… ; BANC ; unité 7da38372bfec4dfcaacd5b73484365ea
+## S1 : préconditions
+     commit 626f3ccd3ce48527e5d933cf9696ce619fb66abc ; flake b34 ; attributs sourceMrustc190 ; store source /home/gigi/.cache/supply-chain-poc/nix-b25/racine ; provenance aucune ; libre : 9 G
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+     sourceMrustc190 : /nix/store/x3if7hxq5pylhnhmyyr4vkb9fmq80lqg-mrustc-0.12.0-a822472b
+OK   sorties racines présentes dans le store source et absentes du cache
+     cache : 3302 narinfo, empreinte a757c1036a145129
+## S2 : préparation (fermeture de construction des sorties racines, zstd, puis retrait de ce que le cache a déjà)
+     dérivations : 961 ; sorties : 1292 ; valides : 1 ; absentes du store source : 1291
+       absente : bash-5.3p9-info
+       absente : 0001-No-impure-bin-sh.patch
+       absente : diffutils-3.8.tar.xz
+       absente : curl-8.23.0.tar.xz
+       absente : chdir-builder
+       absente : vsprintf
+       absente : diffutils-static-3.12
+       absente : tccdefs-unstable-2025-12-03
+       absente : die-hook
+       absente : sort-locale.patch
+       absente : fdputs-builder
+       absente : gnumake-4.4.1
+       absente : dup
+       absente : assert_msg
+       absente : make-4.4.1.tar.gz
+       absente : lex_remove_wchar.patch
+       absente : bash-5.3p9-debug
+       absente : 0001-Revert-libtool.m4-fix-nm-BSD-flag-detection.patch
+       absente : pkg-config-0.29.2-doc
+       absente : calloc
+       absente : gettext-1.0-doc
+       absente : builtins
+       absente : bash53-001
+       absente : perl-5.42.3
+       absente : itoa
+       absente : bison-get-version-3.8.2
+       absente : 0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch
+       absente : M2-0.c-1.9.1
+       absente : libgetopt.a-builder
+       absente : libxcrypt-4.5.2
+       absente : libc.a
+       absente : localtime
+       absente : kaem-unwrapped-1.9.1
+       absente : export-variable.patch
+       absente : libidn2-2.3.8-dev
+       absente : oputc-builder
+       absente : langinfo.patch
+       absente : sprintf
+       absente : gmp-with-cxx-6.3.0-dev
+       absente : bash-static-get-version-5.3
+     à copier (valides, absentes du cache) : 0 ; libre avant : 9 G
+KO   rien à copier
+fin : 2026-11-28T22:53:00Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal
+bilan : 1 ligne(s) KO
+code 0
+=== cache réel inchangé
+     cache-openbao : 3302 narinfo ; attestations/ : 2 fichier(s)
+fin : 2026-11-28T22:53:00Z

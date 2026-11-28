@@ -1,0 +1,92 @@
+début : 2026-11-28T23:04:27Z ; b35-publier.sh 71eda0183837c4fe… ; unité cc0e69cc901c4bad978714f73e115f73
+## S1 : préconditions
+     commit 53fad7c556e7f45e6fc01f12567748d41b08d28d ; flake b34 ; attributs rustc196 cargo196 ; store source /home/gigi/.cache/supply-chain-poc/nix-b25/racine ; provenance aucune ; libre : 29 G
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+     rustc196 : /nix/store/hjad2d03bydvcxghn8m6h3m2f4zxnip6-rustc-wrapper-1.96.1
+     cargo196 : /nix/store/5y1p4vcxla6iwyfd7qs3zdv4qfw347xs-cargo-1.96.1
+OK   sorties racines présentes dans le store source et absentes du cache
+     cache : 3302 narinfo, empreinte a757c1036a145129
+## S2 : préparation (fermeture de construction des sorties racines, zstd, puis retrait de ce que le cache a déjà)
+     dérivations : 1342 ; sorties : 1908 ; valides : 663 ; absentes du store source : 1245
+       absente : bash-5.3p9-info
+       absente : diffutils-3.8.tar.xz
+       absente : which-2.23-man
+       absente : curl-8.23.0.tar.xz
+       absente : chdir-builder
+       absente : vsprintf
+       absente : tccdefs-unstable-2025-12-03
+       absente : die-hook
+       absente : autoconf-archive-2024.10.16.tar.xz
+       absente : sort-locale.patch
+       absente : util-linux-minimal-2.42.4-mount
+       absente : fdputs-builder
+       absente : dup
+       absente : assert_msg
+       absente : libarchive-3.8.9
+       absente : lex_remove_wchar.patch
+       absente : bash-5.3p9-debug
+       absente : pkg-config-0.29.2-doc
+       absente : calloc
+       absente : pypa-install-hook
+       absente : gettext-1.0-doc
+       absente : builtins
+       absente : bash53-001
+       absente : perl-5.42.3
+       absente : itoa
+       absente : source
+       absente : bison-get-version-3.8.2
+       absente : M2-0.c-1.9.1
+       absente : libgetopt.a-builder
+       absente : unzip60.tar.gz
+       absente : tzdata2026f.tar.gz
+       absente : libxcrypt-4.5.2
+       absente : libc.a
+       absente : localtime
+       absente : kaem-unwrapped-1.9.1
+       absente : libidn2-2.3.8-dev
+       absente : oputc-builder
+       absente : sprintf
+       absente : gmp-with-cxx-6.3.0-dev
+       absente : bash-static-get-version-5.3
+     à copier (valides, absentes du cache) : 155 ; libre avant : 29 G
+     préparation amorcée par 3302 narinfo du cache (sans NAR)
+     copiés : 155 chemins ; narinfo dans la préparation : 3457 ; libre après : 23 G
+     NAR gardés : 151 pour 151 URL distinctes
+OK   préparation : 155 narinfo neufs (racines comprises), 7.4G ; à adresse de contenu : 54
+     lignes Sig copiées du store : 0 ; compression Compression: zstd
+     lignes Sig après nettoyage : 0
+     T0 avant signature, clé supply-chain-nix-1 seule : code 2 ; untrusted 101 (les chemins CA: sont acceptés sans signature)
+## S3 : pas de provenance (PROV vide)
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b35-cache reçu (26 octets, valeur jamais affichée)
+OK   redirection 127.0.0.1:45437 → openbao-0:8200
+     lecture de sa clé : cache 200 ; croisée (jeton cache sur keys/attestation) 403 ; jeton cache sur sign/attestation : HTTP 403
+## S5 : signature des narinfo neufs (supply-chain-nix-1)
+signer lot : 155 narinfo, 1 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S7 : révocation
+     révocation de soi : cache HTTP 204
+     après révocation : sign/cache HTTP 403
+OK   redirection fermée
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé supply-chain-nix-1 de 32 octets ; 155 signature(s) vérifiée(s), 0 en échec
+témoin altéré (032wk39vbrkqvvzplxr7inmxw1hcdv20.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé supply-chain-nix-1 seule : code 0 ; untrusted 0
+## S9 : fusion dans le cache (ajouts seulement ; NAR déplacés, pas copiés)
+     cache : 3457 narinfo ; libre : 23 G
+OK   les 3302 narinfo existants sont inchangés (a757c1036a145129)
+## S10 : substitution dans un store vierge (cache complet)
+     rustc196 cargo196 : RÉUSSIE ; chemins 41
+     NarHash de hjad2d03bydvcxghn8m6h3m2f4zxnip6-rustc-wrapper-1.96.1 égal au store source : OUI
+     NarHash de 5y1p4vcxla6iwyfd7qs3zdv4qfw347xs-cargo-1.96.1 égal au store source : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 11 s ; chemins 3457 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b35-cache : politiques nix-signature, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b35-cache 1
+     empreintes des narinfo dans l'audit : 155 en clair ; égales à la préparation : OUI
+## S12 : Loki (après 30 s)
+     sign/cache réussies (1 h), par identité : token-nix-b35-cache 1
+     préparation : NAR retirés (déplacés dans le cache), narinfo gardés pour le relevé ; libre : 23 G
+fin : 2026-11-28T23:06:42Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal
