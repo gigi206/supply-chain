@@ -1,0 +1,45 @@
+début : 2026-11-28T09:16:12Z ; b27-construire.sh c2023e3a2625b5f0… ; commit ad51afbe090ee6de9a6a6fecc9c02220c3df4132 ; attribut temoinWasm ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+these 2 derivations will be built:
+  /nix/store/z6ps7lq7p6fzpw0aqnczxdg625cqr4na-temoin-wasm.cjs.drv
+  /nix/store/960nadlxnbk65myl73f0czrwmsg180av-traefik-webui-3.7.16-temoin-wasm.drv
+building '/nix/store/z6ps7lq7p6fzpw0aqnczxdg625cqr4na-temoin-wasm.cjs.drv'...
+building '/nix/store/960nadlxnbk65myl73f0czrwmsg180av-traefik-webui-3.7.16-temoin-wasm.drv'...
+traefik-webui> Running phase: unpackPhase
+traefik-webui> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+traefik-webui> source root is traefik-webui-source-3.7.16
+traefik-webui> Running phase: patchPhase
+traefik-webui> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui> Running phase: buildPhase
+traefik-webui> B27 : témoin chargé : true
+traefik-webui> ➤ YN0000: · Yarn 4.18.0
+traefik-webui> ➤ YN0000: ┌ Resolution step
+traefik-webui> ➤ YN0077: │ lightningcss-linux-x64-gnu@npm:1.33.0: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0077: │ @rolldown/binding-linux-x64-gnu@npm:1.2.6: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0077: │ @unrs/resolver-binding-linux-x64-gnu@npm:1.11.1: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui> ➤ YN0000: └ Completed
+traefik-webui> ➤ YN0000: ┌ Fetch step
+traefik-webui> ➤ YN0000: └ Completed in 0s 512ms
+traefik-webui> ➤ YN0000: ┌ Link step
+traefik-webui> ➤ YN0000: └ Completed in 2s 108ms
+traefik-webui> ➤ YN0000: · Done with warnings in 2s 834ms
+traefik-webui> vite v8.2.2 building client environment for production...
+traefik-webui> ✓ 1116 modules transformed.
+traefik-webui> computing gzip size...
+traefik-webui> static/index.html                                     0.91 kB │ gzip:   0.51 kB
+traefik-webui> static/assets/scriptVerificationWorker-C9wwA5Qa.js   15.77 kB
+traefik-webui> static/assets/index-DTNwt7ba.js                     984.25 kB │ gzip: 325.97 kB
+traefik-webui> 
+traefik-webui> ✓ built in 380ms
+traefik-webui> [plugin builtin:vite-reporter] 
+traefik-webui> (!) Some chunks are larger than 500 kB after minification. Consider:
+traefik-webui> - Using dynamic import() to code-split the application
+traefik-webui> - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+traefik-webui> - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+traefik-webui> B27 : modules compilés : install 1, build 1
+traefik-webui> B27 : sortie égale à webui
+traefik-webui> Running phase: fixupPhase
+traefik-webui> shrinking RPATHs of ELF executables and libraries in /nix/store/xa90gdgnj0x31b02cq3gz5qmdhvvi4cz-traefik-webui-3.7.16-temoin-wasm
+traefik-webui> checking for references to /build/ in /nix/store/xa90gdgnj0x31b02cq3gz5qmdhvvi4cz-traefik-webui-3.7.16-temoin-wasm...
+traefik-webui> patching script interpreter paths in /nix/store/xa90gdgnj0x31b02cq3gz5qmdhvvi4cz-traefik-webui-3.7.16-temoin-wasm
+/nix/store/xa90gdgnj0x31b02cq3gz5qmdhvvi4cz-traefik-webui-3.7.16-temoin-wasm
+code : 0 ; fin : 2026-11-28T09:16:18Z
