@@ -1,0 +1,47 @@
+# Extrait de b26-rustc190.log (1620203 octets, sha256 b2cdc313cac8cdc518ae00916590e1ffecc99f349ef0dc3eabaf237e8b9307c7), journal complet gardé hors dépôt dans ~/.cache/supply-chain-poc/nix-b26-journaux
+début : 2026-11-28T09:14:31Z ; b26-construire.sh cf24de330823a629… ; commit e2fb7a6a61ddc17528f9370d9cb8b6798d8fa1c5 ; attribut rustBootstrap190 ; nix (Nix) 2.34.9 ; unité c237f52083d94260a6efbfd9f3b2dabf
+rustc> B26 : bibliothèques vendues retirées : 3173
+rust-bootstrap-mrustc> B26 : construction de mrustc (2026-11-28T09:16:40Z)
+rust-bootstrap-mrustc> B26 : RUSTCSRC (2026-11-28T09:24:10Z)
+rust-bootstrap-mrustc> B26 : LIBS (2026-11-28T09:24:13Z)
+rust-bootstrap-mrustc> B26 : rustc (2026-11-28T09:26:48Z)
+rust-bootstrap-mrustc> B26 : cargo (2026-11-28T09:58:56Z)
+rust-bootstrap-mrustc> B26 : bibliothèque standard par rustc (2026-11-28T10:22:33Z)
+# dérivations construites : 6
+building mrustc-patches-1.90.patch
+building rustc-1.90.0-src.tar.gz
+building source
+building mrustc-0.12.0-a822472b
+building rustc-1.90.0-src.tar
+building rust-bootstrap-mrustc-1.90.0
+# 30 dernières lignes
+rust-bootstrap-mrustc> > /build/mrustc-0.12.0-a822472b/bin/mrustc /build/mrustc-0.12.0-a822472b/rustc-1.90.0-src/src/tools/cargo/src/cargo/lib.rs -o output/cargo-build/libcargo-0_91_0_H102000000.rlib -C emit-depfile=output/cargo-build/libcargo-0_91_0_H102000000.rlib.d --cfg debug_assertions -O -C pa
+rust-bootstrap-mrustc>  (99.4% 1r,0w,3b,676c/680t): cargo v0.91.0
+rust-bootstrap-mrustc> /build/mrustc-0.12.0-a822472b/rustc-1.90.0-src/src/tools/cargo/src/cargo/util/flock.rs:485:60 warn:0: Duplicate match pattern, unreachable code
+rust-bootstrap-mrustc>  - Pattern : [{}=1 [{.1.0}=+95 i32]]
+rust-bootstrap-mrustc>  - Previous at /build/mrustc-0.12.0-a822472b/rustc-1.90.0-src/src/tools/cargo/src/cargo/util/flock.rs:485:60
+rust-bootstrap-mrustc> INVOKE CC: "gcc" @"output/cargo-build/libcargo-0_91_0_H102000000.rlib_cmd.txt"
+rust-bootstrap-mrustc> Completed cargo v0.91.0
+rust-bootstrap-mrustc>  (99.6% 0r,0w,3b,677c/680t):
+rust-bootstrap-mrustc> --- CODEGEN cargo v0.91.0 (codegen) (99.6% 1r,0w,2b,677c/680t)
+rust-bootstrap-mrustc> > /nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash -c "gcc" @"output/cargo-build/libcargo-0_91_0_H102000000.rlib_cmd.txt"
+rust-bootstrap-mrustc>  (99.6% 1r,0w,2b,677c/680t): cargo v0.91.0 (codegen)
+rust-bootstrap-mrustc> Completed cargo v0.91.0 (codegen)
+rust-bootstrap-mrustc>  (99.7% 0r,0w,2b,678c/680t):
+rust-bootstrap-mrustc> --- BUILDING cargo v0.91.0 [bin cargo] (99.7% 1r,0w,1b,678c/680t)
+rust-bootstrap-mrustc> > /build/mrustc-0.12.0-a822472b/bin/mrustc /build/mrustc-0.12.0-a822472b/rustc-1.90.0-src/src/tools/cargo/src/bin/cargo/main.rs -o output/cargo-build/cargo -C emit-depfile=output/cargo-build/cargo.d --cfg debug_assertions -O -C panic=unwind -L output -L output/cargo-build --cf
+rust-bootstrap-mrustc>  (99.7% 1r,0w,1b,678c/680t): cargo v0.91.0 [bin cargo]
+rust-bootstrap-mrustc> INVOKE CC: "gcc" @"output/cargo-build/cargo_cmd.txt"
+rust-bootstrap-mrustc> Completed cargo v0.91.0 [bin cargo]
+rust-bootstrap-mrustc>  (99.9% 0r,0w,1b,679c/680t):
+rust-bootstrap-mrustc> --- CODEGEN cargo v0.91.0 [bin cargo] (codegen) (99.9% 1r,0w,0b,679c/680t)
+rust-bootstrap-mrustc> > /nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash -c "gcc" @"output/cargo-build/cargo_cmd.txt"
+rust-bootstrap-mrustc>  (99.9% 1r,0w,0b,679c/680t): cargo v0.91.0 [bin cargo] (codegen)
+rust-bootstrap-mrustc> Completed cargo v0.91.0 [bin cargo] (codegen)
+rust-bootstrap-mrustc>  (100.0% 0r,0w,0b,680c/680t):
+rust-bootstrap-mrustc> test -e output/cargo -a ! output/cargo-build/cargo -nt output/cargo || cp output/cargo-build/cargo output/cargo
+rust-bootstrap-mrustc> B26 : bibliothèque standard par rustc (2026-11-28T10:22:33Z)
+rust-bootstrap-mrustc> make: Entering directory '/build/mrustc-0.12.0-a822472b/run_rustc'
+rust-bootstrap-mrustc> cp ../output/rustc output/prefix-s/bin/rustc
+rust-bootstrap-mrustc> make: *** Deleting file 'output/prefix-s/bin/rustc'
+error: interrupted by the user
