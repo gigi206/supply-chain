@@ -58,3 +58,10 @@
 | C1c | rustc 1.92.0 passe la documentation, puis les maillons jusqu'à 1.96 se construisent |
 
 **Aucune durée n'est prédite.** Pour repère, le seul maillon mesuré, rustc 1.91.1 en B31, a pris 43 min. Garde de disque à 8 G. Les maillons sont enchaînés par [b32-suite.sh](../b32-suite.sh), qui s'arrête au premier échec.
+
+## Additif du 28/11/2026, 18:44Z : passage 4 (avant de le lancer)
+
+- **Passage 3 :** rustc 1.92.0 passe la documentation et se construit (16:47:24Z). Suivent cargo 1.92.0, puis rustc et cargo 1.93.1 et 1.94.1, ces derniers à 18:15:12Z. rustc 1.95.0 compile jusqu'à sa phase finale (`fixupPhase`).
+- **À 18:39:53Z, la garde arrête la suite :** il reste 7 G libres, sous le plancher de 8 G. Ce n'est pas un échec de la recette. C1c n'est donc ni juste ni fausse à ce stade.
+- **Place faite :** je retire du store de banc les quatre sources nettoyées de 1.91.1 à 1.94.1, soit 13,1 G (`nix store delete`, chemins nommés). Leurs maillons sont déjà construits, et les archives d'origine restent, ce qui permet de les refaire. Je n'ai pas lancé de ramasse-miettes : faute de racines (`--no-link`), il effacerait tout le store. Il reste 37 G libres.
+- **Relance de la même suite, au même commit de flake, à 18:44:53Z.** Les maillons 1.92 à 1.94 sont déjà valides ; rustc 1.95.0 repart de zéro. **C1c reste la prédiction en jeu**, sans nouvelle surcharge.
