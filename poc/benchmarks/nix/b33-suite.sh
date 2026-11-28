@@ -6,6 +6,6 @@ ICI=$(cd "$(dirname "$0")" && pwd)
 J=$HOME/.cache/supply-chain-poc/nix-b33-journaux
 mkdir -p "$J"
 for a in liaisonRolldownFinale liaisonLightningcssFinale webuiFinale traefikFinal imageFinale; do
-  "$ICI/b33-construire.sh" "$a" > "$J/b33-$a.log" 2>&1 || { echo "$a : ÉCHEC ($(date -u +%FT%TZ))" >> "$J/b33-suite.txt"; exit 1; }
+  "$ICI/b33-construire.sh" "$a" >> "$J/b33-$a.log" 2>&1 || { echo "$a : ÉCHEC ($(date -u +%FT%TZ))" >> "$J/b33-suite.txt"; exit 1; }
   echo "$a : OK ($(date -u +%FT%TZ))" >> "$J/b33-suite.txt"
 done
