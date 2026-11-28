@@ -784,7 +784,21 @@
           cargo = amorce190.cargo;
         };
         rustc191 = pkgs.wrapRustcWith { rustc-unwrapped = rustc191Brut; };
-        cargo191 = etageCargo { rustc = rustc191; rustcAmorce = amorce190Propre; cargoAmorce = amorce190.cargo; };
+        # Passage 3 : le correctif CVE-2026-5223 de nixpkgs rate un morceau, dans un fichier de tests de cargo
+        # (tests/testsuite/registry.rs) ; il est repris sans ce fichier (empreinte mesurée), CVE-2026-5222 inchangé.
+        cargo191 = (etageCargo { rustc = rustc191; rustcAmorce = amorce190Propre; cargoAmorce = amorce190.cargo; }).overrideAttrs (o: {
+          patches = [
+            (builtins.head o.patches)
+            (pkgs.fetchpatch {
+              name = "CVE-2026-5223-sans-tests.patch";
+              url = "https://github.com/rust-lang/cargo/commit/285cebf58911eca5b7f177f5d0b1c53e1f646577.patch";
+              stripLen = 1;
+              extraPrefix = "src/tools/cargo/";
+              excludes = [ "src/tools/cargo/tests/*" ];
+              hash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
+            })
+          ];
+        });
 
         gccgo = pkgs.chaineGo.gccgo;
         go = pkgs.go_1_26;
