@@ -691,6 +691,31 @@
           checkFlags = map (f: if pkgs.lib.hasPrefix "CI_SKIP_TESTS=" f then f + ",test-debugger-probe-typescript" else f) (o.checkFlags or [ ]);
         });
 
+        # N4, N5 : le binaire n'a plus d'en-tête wasm, amaro est absent, et fetch() passe par notre llhttp (serveur local).
+        controleNode = pkgs.runCommand "nodejs-sans-wasm-amont-controle" { nativeBuildInputs = [ nodeSansWasm ]; } ''
+          b=${nodeSansWasm}/bin/node
+          {
+          echo "B30 : $($b --version) ; binaire $(stat -L -c %s $b) octets"
+          echo "B30 : AGFzbQ dans le binaire : $(grep -a -o AGFzbQ $b | wc -l) ; internal/deps/amaro : $(grep -a -c 'internal/deps/amaro' $b || true) ; internal/deps/undici/undici : $(grep -a -o 'internal/deps/undici/undici' $b | wc -l)"
+          echo "B30 : undici.js chargé, AGFzbQ : $(grep -o AGFzbQ ${undiciJs} | wc -l)"
+          $b -e '
+            const http = require("http"), crypto = require("crypto");
+            const vus = []; const C = WebAssembly.compile, M = WebAssembly.Module;
+            const s = http.createServer((q, r) => r.end("bonjour B30")).listen(0, "127.0.0.1", async () => {
+              const r = await fetch("http://127.0.0.1:" + s.address().port + "/");
+              console.log("B30 : fetch", r.status, await r.text());
+              s.close();
+            });
+          '
+          $b --experimental-strip-types -e 'console.log(1)' >/dev/null 2>&1 && echo "B30 : retrait des types disponible" || echo "B30 : retrait des types indisponible (amaro absent)"
+          } | tee $out
+        '';
+        # N6 : l'interface avec ce Node.
+        webuiNodeSansWasm = webuiNettoyee.overrideAttrs (o: {
+          name = "traefik-webui-3.7.16-nettoyee-node-sans-wasm";
+          nativeBuildInputs = [ nodeSansWasm ];
+        });
+
         gccgo = pkgs.chaineGo.gccgo;
         go = pkgs.go_1_26;
       };
