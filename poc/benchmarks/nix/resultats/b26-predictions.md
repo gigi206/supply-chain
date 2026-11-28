@@ -30,6 +30,16 @@ Le store est `nix-b25`, pour réutiliser LLVM 21. La construction passe par `sys
 | M4 | La fermeture d'exécution du résultat ne contient aucune graine Rust (même motif que la fermeture des dérivations) |
 | M5 | La garde de disque ne se déclenche pas : il reste plus de 15 G libres pendant toute la construction |
 
+## Additif du 28/11/2026, 10:28:39Z : passage 2 (avant de le lancer)
+
+Au passage 1, la garde a arrêté la construction à la dernière étape ([b26.md](b26.md)). Le passage 2 tourne avec la même recette et le même commit de flake, **seul** sur le disque, avec 50 G libres au départ et une garde abaissée à **8 G**.
+
+| N° | Prédiction |
+|---|---|
+| M1b | Le passage 2 refait tout le maillon : Nix ne garde rien d'une construction interrompue |
+| M2b | La construction aboutit. `rustc --version` contient `1.90.0`, et le programme de contrôle s'exécute (M3) |
+| M5b | La garde ne se déclenche pas : il reste au moins 8 G libres |
+
 **Aucune durée n'est prédite.** Le plafond de Guix pour ce paquet est de 36 h.
 
 **Ce que B26 ne fait pas :** ni les maillons 1.91 et suivants, ni le wasm, ni rien sur le cluster. Pendant la construction, je prépare à sec l'inventaire du wasm (B27).
