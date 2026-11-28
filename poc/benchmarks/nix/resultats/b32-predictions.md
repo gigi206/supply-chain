@@ -47,4 +47,14 @@
 | C0 | rustc et cargo 1.91.1 se reconstruisent avec ces deux corrections |
 | C1b | rustc 1.92.0 passe l'étape où il échouait, et les 5 maillons se construisent |
 
+## Additif du 28/11/2026, 16:10Z : passage 3 (avant de le lancer)
+
+- **Passage 2 :** rustc et cargo 1.91.1 se reconstruisent, à 15:46:28Z et 15:50:01Z (**C0 juste**). rustc 1.92.0 passe l'étape du verrou et construit son compilateur de stage1 : la correction de `rustc-dev` tient.
+- **Il échoue ensuite, à 16:08:29Z, à la documentation de `core` pour `wasm32-unknown-unknown` :** `error: missing documentation for a module` sur `library/core/src/os/mod.rs:13` (`pub mod darwin {}`), avec la note « `-D missing-docs` implied by `-D warnings` ». **C1b est fausse.**
+- **Correction :** à partir de 1.92 seulement, `--set=rust.deny-warnings=false`, pour que les avertissements ne bloquent plus. 1.91.1 reste la même dérivation (`zd05xz86…`).
+
+| N° | Prédiction |
+|---|---|
+| C1c | rustc 1.92.0 passe la documentation, puis les maillons jusqu'à 1.96 se construisent |
+
 **Aucune durée n'est prédite.** Pour repère, le seul maillon mesuré, rustc 1.91.1 en B31, a pris 43 min. Garde de disque à 8 G. Les maillons sont enchaînés par [b32-suite.sh](../b32-suite.sh), qui s'arrête au premier échec.

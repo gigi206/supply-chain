@@ -781,6 +781,9 @@
             enableRustcDev = false;
           }).overrideAttrs (o: {
             src = sourceRustcNettoyee { inherit version sha256; };
+            # B32, passage 3 : à partir de 1.92, la documentation de core pour wasm32 échoue sur un avertissement
+            # (missing_docs sur `pub mod darwin {}`, -D warnings) ; les avertissements ne bloquent plus (1.91 inchangé).
+            configureFlags = o.configureFlags ++ pkgs.lib.optional (pkgs.lib.versionAtLeast version "1.92") "--set=rust.deny-warnings=false";
           });
         etageCargo = { rustc, rustcAmorce, cargoAmorce }:
           pkgs.callPackage "${nixpkgs}/pkgs/development/compilers/rust/cargo.nix" {
