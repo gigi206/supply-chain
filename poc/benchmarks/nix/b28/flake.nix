@@ -477,7 +477,7 @@
           name = "traefik-webui-archives-npm-3.7.16";
           nativeBuildInputs = [ pkgs.curl pkgs.cacert ];
           impureEnvVars = pkgs.lib.fetchers.proxyImpureEnvVars;
-          liste = pkgs.lib.concatStringsSep "\n" archivesListe;
+          liste = pkgs.lib.concatMapStrings (l: l + "\n") archivesListe; # une ligne finale terminée (read)
           passAsFile = [ "liste" ];
           dontUnpack = true;
           buildPhase = ''
@@ -501,7 +501,7 @@
           outputHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
         };
         nodeModulesSansYarn = pkgs.runCommand "traefik-webui-node-modules-sans-yarn-3.7.16" {
-          poses = pkgs.lib.concatStringsSep "\n" (map (c: "${builtins.elemAt c 1}\t${builtins.elemAt c 2}\t${builtins.elemAt c 3}") emplacements);
+          poses = pkgs.lib.concatMapStrings (c: "${builtins.elemAt c 1}\t${builtins.elemAt c 2}\t${builtins.elemAt c 3}\n") emplacements;
           passAsFile = [ "poses" ];
         } ''
           mkdir -p $out
