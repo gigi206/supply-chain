@@ -818,7 +818,13 @@
         chaine196 = maillon chaine195 { version = "1.96.1"; sha256 = "19xpk1pamj8v1gpi3ayfvh31smb38432ibqjmqw8b1j1ihcvbafh"; };
         rustc192 = chaine192.rustc; cargo192 = chaine192.cargo;
         # Diagnostic (B32, échec Cargo.lock) : même maillon, bootstrap verbeux (VERBOSE=1, Makefile.in de 1.92).
-        rustc192Diag = chaine192.brut.overrideAttrs (o: { makeFlags = (o.makeFlags or [ ]) ++ [ "VERBOSE=1" ]; });
+        rustc192Diag = chaine192.brut.overrideAttrs (o: {
+          makeFlags = (o.makeFlags or [ ]) ++ [ "VERBOSE=1" ];
+          # Empreinte de Cargo.lock à chaque phase (le verrou trouvé dans l'arbre en échec est celui de 1.91.1).
+          postUnpack = (o.postUnpack or "") + ''echo "B32 : Cargo.lock après dépaquetage : $(sha256sum < $sourceRoot/Cargo.lock | cut -c1-16)"'';
+          preConfigure = (o.preConfigure or "") + ''echo "B32 : Cargo.lock avant configure : $(sha256sum < Cargo.lock | cut -c1-16)"'';
+          preBuild = (o.preBuild or "") + ''echo "B32 : Cargo.lock avant construction : $(sha256sum < Cargo.lock | cut -c1-16)"'';
+        });
         rustc193 = chaine193.rustc; cargo193 = chaine193.cargo;
         rustc194 = chaine194.rustc; cargo194 = chaine194.cargo;
         rustc195 = chaine195.rustc; cargo195 = chaine195.cargo;
