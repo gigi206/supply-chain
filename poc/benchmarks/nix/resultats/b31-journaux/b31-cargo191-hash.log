@@ -1,0 +1,19 @@
+début : 2026-11-28T14:48:46Z ; b31-construire.sh 4fd4dd0a55a008d6… ; commit 9a4606cdfe5ce64fb0b40254e48a17a7cb16366d ; attribut cargo191 ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+these 2 derivations will be built:
+  /nix/store/9f6skirz32px0ns6gydzbm28r2xd8xmc-CVE-2026-5223-sans-tests.patch.drv
+  /nix/store/vypbvn81ckw9pfmasxlbq2ldb881iq08-cargo-1.91.1.drv
+building '/nix/store/9f6skirz32px0ns6gydzbm28r2xd8xmc-CVE-2026-5223-sans-tests.patch.drv'...
+CVE> structuredAttrs is enabled
+CVE> 
+CVE> trying https://github.com/rust-lang/cargo/commit/285cebf58911eca5b7f177f5d0b1c53e1f646577.patch
+CVE>   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+CVE>                                  Dload  Upload  Total   Spent   Left   Speed
+CVE> 100   4266 100   4266   0      0  13589      0                              0
+error: hash mismatch in fixed-output derivation '/nix/store/9f6skirz32px0ns6gydzbm28r2xd8xmc-CVE-2026-5223-sans-tests.patch.drv':
+         specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            got:    sha256-pkK+eQ3Yt4AB21ngecZbe/Fhut0BiozIJnWDHh4CTMk=
+error: Cannot build '/nix/store/vypbvn81ckw9pfmasxlbq2ldb881iq08-cargo-1.91.1.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/3p531bi0k83ppl9nz79ifbxyjbb7zzbh-cargo-1.91.1
+code : 1 ; fin : 2026-11-28T14:48:48Z

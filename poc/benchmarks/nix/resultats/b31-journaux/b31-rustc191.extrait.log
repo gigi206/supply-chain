@@ -1,0 +1,12 @@
+# Extrait de b31-rustc191.log (221663 octets, sha256 bc6f7b3c86267d6cb55b096a3e0997a1c6f1b6902a5f035790da1d0f4c6fb53f), complet hors dépôt
+début : 2026-11-28T14:03:49Z ; b31-construire.sh 4fd4dd0a55a008d6… ; commit 640ac3acef85e5126011dde7512f3f4f193e0ec1 ; attribut rustc191 ; nix (Nix) 2.34.9 ; unité bc4dc70048b241598a5dff71b6079f38
+rustc> B31 : bibliothèques vendues retirées : 3174
+# dérivations construites : 2
+building rustc-1.91.1
+building rustc-wrapper-1.91.1
+rustc> /nix/store/l58f7vjm7naahpdmrkkdqbs8rmsk7fyc-rustc-1.91.1/lib/rustlib/rustc-src/rust/compiler/rustc_codegen_cranelift/test.sh: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> stripping (with command strip and flags -S -p) in  /nix/store/l58f7vjm7naahpdmrkkdqbs8rmsk7fyc-rustc-1.91.1/bin
+building '/nix/store/i4fvns13fqlqcxd75zdphyd1bdhch1pl-rustc-wrapper-1.91.1.drv'...
+/nix/store/fmlvrj8h9mbyaj5b863k5c6fqsfgkmfy-rustc-wrapper-1.91.1-man
+/nix/store/21ga2v5r7j1b23ckrip7vzq11vvr4c81-rustc-wrapper-1.91.1
+code : 0 ; fin : 2026-11-28T14:47:15Z

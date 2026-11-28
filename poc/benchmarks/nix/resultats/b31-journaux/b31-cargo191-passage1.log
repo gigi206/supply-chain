@@ -1,0 +1,29 @@
+début : 2026-11-28T14:47:15Z ; b31-construire.sh 4fd4dd0a55a008d6… ; commit 640ac3acef85e5126011dde7512f3f4f193e0ec1 ; attribut cargo191 ; nix (Nix) 2.34.9 ; unité bc4dc70048b241598a5dff71b6079f38
+this derivation will be built:
+  /nix/store/ppw2zraml8dh814fyk4k25hv6dvsji1n-cargo-1.91.1.drv
+building '/nix/store/ppw2zraml8dh814fyk4k25hv6dvsji1n-cargo-1.91.1.drv'...
+cargo> Running phase: unpackPhase
+cargo> unpacking source archive /nix/store/032wk39vbrkqvvzplxr7inmxw1hcdv20-rustc-1.91.1-src.tar.gz
+cargo> source root is rustc-1.91.1-src
+cargo> Executing cargoSetupPostUnpackHook
+cargo> Finished cargoSetupPostUnpackHook
+cargo> setting SOURCE_DATE_EPOCH to timestamp 1762486770 of file "rustc-1.91.1-src/x.py"
+cargo> Running phase: patchPhase
+cargo> applying patch /nix/store/f5dykzc26kny99x6jbvf5yn9wsdvwmyj-CVE-2026-5222.patch
+cargo> patching file src/tools/cargo/src/cargo/sources/git/source.rs
+cargo> Hunk #1 succeeded at 455 (offset -46 lines).
+cargo> patching file src/tools/cargo/src/cargo/util/canonical_url.rs
+cargo> applying patch /nix/store/kxy6pyhxpzl9383w0bly61zm0sl82qn0-CVE-2026-5223.patch
+cargo> patching file src/tools/cargo/src/cargo/sources/registry/mod.rs
+cargo> Hunk #1 succeeded at 196 with fuzz 1 (offset -2 lines).
+cargo> Hunk #2 succeeded at 1072 (offset 53 lines).
+cargo> patching file src/tools/cargo/tests/testsuite/registry.rs
+cargo> Hunk #1 succeeded at 3273 (offset -3 lines).
+cargo> Hunk #2 succeeded at 3296 (offset -3 lines).
+cargo> Hunk #3 FAILED at 4771.
+cargo> 1 out of 3 hunks FAILED -- saving rejects to file src/tools/cargo/tests/testsuite/registry.rs.rej
+error: Cannot build '/nix/store/ppw2zraml8dh814fyk4k25hv6dvsji1n-cargo-1.91.1.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/3g1p160mq6y8aqrcbvy90098r09vhflk-cargo-1.91.1
+code : 1 ; fin : 2026-11-28T14:47:37Z

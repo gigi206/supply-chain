@@ -1,0 +1,28 @@
+début : 2026-11-28T13:42:11Z ; b31-construire.sh 4fd4dd0a55a008d6… ; commit 7eb43505b8c3faadcfbdbe029e91a0ebb3c85e9d ; attribut rustc191 ; nix (Nix) 2.34.9 ; unité ba912f4e3d4f4fc3a949e811bc52c7f9
+these 4 derivations will be built:
+  /nix/store/1m9acxgvbfs9h5ygd8cnm48layzr43s9-rustc-1.91.1-src.tar.gz.drv
+  /nix/store/31536k0v4jb4c3mkhrbrclfxpmn11xap-rust-bootstrap-mrustc-wrapper-1.90.0.drv
+  /nix/store/6inwbfgrrwv9vdi1091mar34nzwzv0jg-rustc-1.91.1.drv
+  /nix/store/pqsbv4rcqs11cg8ihmfsljmmab95wrxi-rustc-wrapper-1.91.1.drv
+building '/nix/store/31536k0v4jb4c3mkhrbrclfxpmn11xap-rust-bootstrap-mrustc-wrapper-1.90.0.drv'...
+building '/nix/store/1m9acxgvbfs9h5ygd8cnm48layzr43s9-rustc-1.91.1-src.tar.gz.drv'...
+rustc> structuredAttrs is enabled
+rust-bootstrap-mrustc-wrapper> rm: cannot remove '/nix/store/h5x87c2har6z7kmidgavb6zsdrj6illy-rust-bootstrap-mrustc-wrapper-1.90.0/bin/rustdoc': No such file or directory
+error: Cannot build '/nix/store/31536k0v4jb4c3mkhrbrclfxpmn11xap-rust-bootstrap-mrustc-wrapper-1.90.0.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/8q2g9lc3c8bnw8sd9craf3kpchk8nh9m-rust-bootstrap-mrustc-wrapper-1.90.0-cargo
+         /nix/store/h5x87c2har6z7kmidgavb6zsdrj6illy-rust-bootstrap-mrustc-wrapper-1.90.0
+error: Cannot build '/nix/store/6inwbfgrrwv9vdi1091mar34nzwzv0jg-rustc-1.91.1.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/922rlj45b3n7w4bn6ad6g3r4v8sgch5f-rustc-1.91.1-doc
+         /nix/store/azqhwh52rn711s11jhcdrbbzhqp4bqfh-rustc-1.91.1
+         /nix/store/f58z5wd3mzkq7kjnfyybczry5qdn0al5-rustc-1.91.1-man
+error: Cannot build '/nix/store/pqsbv4rcqs11cg8ihmfsljmmab95wrxi-rustc-wrapper-1.91.1.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/b8jzs60qyzafmkmwdpgmfashqrhsjlj1-rustc-wrapper-1.91.1
+         /nix/store/lk0z08ncyw5zk6g8zhbns1wdsmwiz472-rustc-wrapper-1.91.1-man
+         /nix/store/s5lmybyz9gjz6h615bp70hw8h7px6zbr-rustc-wrapper-1.91.1-doc
+code : 1 ; fin : 2026-11-28T13:42:12Z

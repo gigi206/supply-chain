@@ -1,0 +1,16 @@
+# Extrait de b31-rustc191-passage2.log (219689 octets, sha256 ae7a6abb273a6c71eac8c9096add483a681c22547a29aaaa2f42765ec1db6237), complet hors dépôt
+début : 2026-11-28T13:42:40Z ; b31-construire.sh 4fd4dd0a55a008d6… ; commit af7f762b3b277859895e3595c1ba653e41e29b4b ; attribut rustc191 ; nix (Nix) 2.34.9 ; unité 723e1ef360c1465699f7ce059254ff0f
+rustc> B31 : bibliothèques vendues retirées : 3174
+rustc> error[E0464]: multiple candidates for `rmeta` dependency `thin_vec` found
+rustc> error[E0464]: multiple candidates for `rlib` dependency `pulldown_cmark` found
+rustc> error[E0464]: multiple candidates for `rmeta` dependency `rustc_abi` found
+rustc> error[E0464]: multiple candidates for `rmeta` dependency `rustc_ast` found
+# dérivations construites : 2
+building rustc-1.91.1-src.tar.gz
+building rustc-1.91.1
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/arx6hpfkkgqlnpcyy57xr0rrsbm09d49-rustc-wrapper-1.91.1
+         /nix/store/lrwnl6629kc1all5nmkyn9qfprmqv802-rustc-wrapper-1.91.1-man
+         /nix/store/mmg8v0a93z03wsyn56z07byq3sm4yy43-rustc-wrapper-1.91.1-doc
+code : 1 ; fin : 2026-11-28T14:01:41Z
