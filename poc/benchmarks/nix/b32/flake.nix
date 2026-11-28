@@ -817,6 +817,8 @@
         chaine195 = maillon chaine194 { version = "1.95.0"; sha256 = "05d53hj717ildhvm3rln7821r08nzbbfk72nqcvpb5j67sl856za"; };
         chaine196 = maillon chaine195 { version = "1.96.1"; sha256 = "19xpk1pamj8v1gpi3ayfvh31smb38432ibqjmqw8b1j1ihcvbafh"; };
         rustc192 = chaine192.rustc; cargo192 = chaine192.cargo;
+        # Diagnostic (B32, échec Cargo.lock) : même maillon, bootstrap verbeux (VERBOSE=1, Makefile.in de 1.92).
+        rustc192Diag = chaine192.brut.overrideAttrs (o: { makeFlags = (o.makeFlags or [ ]) ++ [ "VERBOSE=1" ]; });
         rustc193 = chaine193.rustc; cargo193 = chaine193.cargo;
         rustc194 = chaine194.rustc; cargo194 = chaine194.cargo;
         rustc195 = chaine195.rustc; cargo195 = chaine195.cargo;
