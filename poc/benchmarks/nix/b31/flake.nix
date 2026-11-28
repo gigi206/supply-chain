@@ -795,7 +795,7 @@
               stripLen = 1;
               extraPrefix = "src/tools/cargo/";
               excludes = [ "src/tools/cargo/tests/*" ];
-              hash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
+              hash = "sha256-pkK+eQ3Yt4AB21ngecZbe/Fhut0BiozIJnWDHh4CTMk="; # mesurée le 28/11/2026 (b31-cargo191-hash.log)
             })
           ];
         });
