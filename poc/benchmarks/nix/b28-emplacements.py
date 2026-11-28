@@ -26,11 +26,13 @@ for l in lignes:
         lieu = l.strip()[2:].strip('"')
         if courant is None or courant == "__metadata" or "@workspace:" in courant:
             continue
-        m = re.match(r'^(@?[^@]+)@patch:(@?[^@]+)@npm%3A([^#]+)#', courant)
+        # Paquet « virtuel » (dépendances paires) : même archive que la résolution npm qui suit le « # ».
+        courant_reel = re.sub(r'@virtual:[0-9a-f]+#', '@', courant)
+        m = re.match(r'^(@?[^@]+)@patch:(@?[^@]+)@npm%3A([^#]+)#', courant_reel)
         if m:
             nom, version = m.group(2), m.group(3)
         else:
-            m = re.match(r'^(@?[^@]+)@npm:(.+)$', courant)
+            m = re.match(r'^(@?[^@]+)@npm:(.+)$', courant_reel)
             if not m:
                 print(f"résolution non reconnue : {courant}", file=sys.stderr)
                 sys.exit(1)
