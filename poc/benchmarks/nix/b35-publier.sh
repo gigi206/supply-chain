@@ -150,10 +150,15 @@ etape() {
   for x in "${VALIDES[@]}"; do [ -e "$DEST/${x:11:32}.narinfo" ] || echo "$x"; done > "$W/a-copier.txt"
   echo "     à copier (valides, absentes du cache) : $(wc -l < "$W/a-copier.txt") ; libre avant : $(libre) G"
   [ -s "$W/a-copier.txt" ] || { ko "rien à copier"; return 1; }
+  # nix copy --no-recursive vers file:// exige que les références soient déjà dans la destination (passage A1, 23:03Z :
+  # « cannot add … because the reference … ») : la préparation reçoit d'abord les narinfo du cache (pas leurs NAR) ; ils
+  # sont retirés plus bas avec tout narinfo déjà présent dans le cache.
+  mkdir -p "$STAGE"; cp -- "$DEST/nix-cache-info" "$STAGE/"; find "$DEST" -maxdepth 1 -name '*.narinfo' -exec cp -t "$STAGE" -- {} +
+  echo "     préparation amorcée par $(ls "$STAGE"/*.narinfo | wc -l) narinfo du cache (sans NAR)"
   mkdir -p "$W/xdg-p"
   XDG_CACHE_HOME=$W/xdg-p nix copy --no-recursive --store "$SSRC" --to "file://$STAGE?compression=zstd" $(cat "$W/a-copier.txt") 2> "$W/s2.err" \
     || { ko "nix copy : $(grep -m1 error "$W/s2.err" | cut -c1-200)"; return 1; }
-  echo "     fermeture copiée : $(ls "$STAGE"/*.narinfo | wc -l) narinfo ; libre après : $(libre) G"
+  echo "     copiés : $(grep -c '^copying path' "$W/s2.err") chemins ; narinfo dans la préparation : $(ls "$STAGE"/*.narinfo | wc -l) ; libre après : $(libre) G"
   for f in "$STAGE"/*.narinfo; do [ -e "$DEST/${f##*/}" ] && rm -f -- "$f"; done
   # NAR orphelins seulement : deux chemins de même contenu partagent un NAR (banc de B20, 27/11, 15:57).
   sed -n 's/^URL: //p' "$STAGE"/*.narinfo | sort -u > "$W/nar-gardes.txt"
