@@ -731,7 +731,8 @@
           };
           meta = (o.meta or { }) // { description = "rustc 1.90.0 construit par mrustc (B26)"; };
         });
-        amorce190Enveloppe = pkgs.wrapRustcWith { rustc-unwrapped = amorce190; };
+        # Passage 2 : pas d'enveloppe de nixpkgs (elle suppose un rustdoc, absent de la sortie de mrustc) ; bin/rustc de B26 porte déjà
+        # son enveloppe (LD_LIBRARY_PATH).
         etageRustc = { version, sha256, rustc, cargo }:
           (pkgs.rust_1_95.packages.stable.rustc-unwrapped.override {
             inherit version sha256 rustc cargo;
@@ -752,11 +753,11 @@
         rustc191Brut = etageRustc {
           version = "1.91.1";
           sha256 = "08sp8idsymyrqj70sxhfjz5zx7nfl4vl4i7hc495fqczsc2y5p1q"; # Guix, rust-1.91
-          rustc = amorce190Enveloppe;
+          rustc = amorce190;
           cargo = amorce190.cargo;
         };
         rustc191 = pkgs.wrapRustcWith { rustc-unwrapped = rustc191Brut; };
-        cargo191 = etageCargo { rustc = rustc191; rustcAmorce = amorce190Enveloppe; cargoAmorce = amorce190.cargo; };
+        cargo191 = etageCargo { rustc = rustc191; rustcAmorce = amorce190; cargoAmorce = amorce190.cargo; };
 
         gccgo = pkgs.chaineGo.gccgo;
         go = pkgs.go_1_26;
