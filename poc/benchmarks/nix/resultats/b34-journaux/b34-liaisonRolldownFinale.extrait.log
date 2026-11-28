@@ -1,0 +1,17 @@
+# extrait de b34-liaisonRolldownFinale.log : 347 lignes, sha256 2358d3095ad6157043ce59a46f6ec28aa1b8da9e2d960d6fc56281933124c257 (complet hors dépôt)
+/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b34-construire.sh: line 19: nix: commande introuvable
+début : 2026-11-28T20:38:42Z ; b34-construire.sh e94364b0dddd3da1… ; commit 517cd44cc6304c81c96b8b21cce10c6805745189 ; attribut liaisonRolldownFinale ;  ; unité 252061cab29c46ed8acdbcfa8ea4a28e
+/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b34-construire.sh: line 20: nix: commande introuvable
+[…]
+rolldown-binding>     Finished `release` profile [optimized] target(s) in 5m 01s
+rolldown-binding> Finished cargoBuildHook
+rolldown-binding> buildPhase completed in 5 minutes 2 seconds
+rolldown-binding> Running phase: installPhase
+rolldown-binding> Running phase: fixupPhase
+rolldown-binding> shrinking RPATHs of ELF executables and libraries in /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6
+rolldown-binding> shrinking /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6/lib/rolldown-binding.linux-x64-gnu.node
+rolldown-binding> checking for references to /build/ in /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6...
+rolldown-binding> patching script interpreter paths in /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6
+rolldown-binding> stripping (with command strip and flags -S -p) in  /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6/lib
+/nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6
+code : 0 ; fin : 2026-11-28T20:44:38Z

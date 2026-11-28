@@ -1,0 +1,17 @@
+# extrait de b34-liaisonLightningcssFinale.log : 2975 lignes, sha256 47f946e7564959e6cb14e68e946fd030270cf471d05ea16522a64daea6977a9c (complet hors dépôt)
+début : 2026-11-28T20:44:38Z ; b34-construire.sh e94364b0dddd3da1… ; commit 517cd44cc6304c81c96b8b21cce10c6805745189 ; attribut liaisonLightningcssFinale ; nix (Nix) 2.34.9 ; unité f06b4c73563646f2b73e1146fcb693a9
+these 2 derivations will be built:
+  /nix/store/sm6c9lmsqc0gwcdzlp5qkjiarlrp7fmb-lightningcss-node-1.33.0-vendor.drv
+[…]
+lightningcss-node>     Finished `release` profile [optimized] target(s) in 4m 06s
+lightningcss-node> Finished cargoBuildHook
+lightningcss-node> buildPhase completed in 4 minutes 6 seconds
+lightningcss-node> Running phase: installPhase
+lightningcss-node> Running phase: fixupPhase
+lightningcss-node> shrinking RPATHs of ELF executables and libraries in /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0
+lightningcss-node> shrinking /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0/lib/lightningcss.linux-x64-gnu.node
+lightningcss-node> checking for references to /build/ in /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0...
+lightningcss-node> patching script interpreter paths in /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0
+lightningcss-node> stripping (with command strip and flags -S -p) in  /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0/lib
+/nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0
+code : 0 ; fin : 2026-11-28T20:48:49Z

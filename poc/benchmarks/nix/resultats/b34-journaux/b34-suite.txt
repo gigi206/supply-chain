@@ -1,0 +1,6 @@
+liaisonRolldownFinale : ÉCHEC (2026-11-28T20:38:42Z)
+liaisonRolldownFinale : OK (2026-11-28T20:44:38Z)
+liaisonLightningcssFinale : OK (2026-11-28T20:48:49Z)
+webuiFinale : OK (2026-11-28T20:48:53Z)
+traefikFinal : OK (2026-11-28T20:50:41Z)
+imageFinale : OK (2026-11-28T20:50:44Z)

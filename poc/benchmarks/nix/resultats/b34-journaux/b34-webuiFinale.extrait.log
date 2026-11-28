@@ -1,0 +1,17 @@
+# extrait de b34-webuiFinale.log : 30 lignes, sha256 621ec47c4e8e4e8799a20ce62e607045e97f4da52e15034a173c91f71a0d638e (complet hors dépôt)
+début : 2026-11-28T20:48:49Z ; b34-construire.sh e94364b0dddd3da1… ; commit 517cd44cc6304c81c96b8b21cce10c6805745189 ; attribut webuiFinale ; nix (Nix) 2.34.9 ; unité f06b4c73563646f2b73e1146fcb693a9
+this derivation will be built:
+  /nix/store/4w8halxjrl320gjpm094h2ad6i957zrk-traefik-webui-3.7.16-finale.drv
+[…]
+traefik-webui> [plugin builtin:vite-reporter] 
+traefik-webui> (!) Some chunks are larger than 500 kB after minification. Consider:
+traefik-webui> - Using dynamic import() to code-split the application
+traefik-webui> - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+traefik-webui> - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+traefik-webui> Running phase: installPhase
+traefik-webui> Running phase: fixupPhase
+traefik-webui> shrinking RPATHs of ELF executables and libraries in /nix/store/732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale
+traefik-webui> checking for references to /build/ in /nix/store/732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale...
+traefik-webui> patching script interpreter paths in /nix/store/732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale
+/nix/store/732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale
+code : 0 ; fin : 2026-11-28T20:48:53Z

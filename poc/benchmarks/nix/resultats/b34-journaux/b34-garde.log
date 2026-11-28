@@ -1,0 +1,2 @@
+Started nix-b34-garde.service - [systemd-run] /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b26-garde-disque.sh nix-b34-suite 8.
+2026-11-28T20:51:42Z : nix-b34-suite terminé ; libre : 31 G

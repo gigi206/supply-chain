@@ -1,0 +1,24 @@
+./vendor/wit-component-0.245.1/libdl.so| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.45.1/wasi-cli@0.2.0.wasm| WebAssembly (wasm) binary module version 0x1000d
+./vendor/wit-bindgen-0.46.0/wasi-cli@0.2.0.wasm| WebAssembly (wasm) binary module version 0x1000d
+./vendor/wit-bindgen-0.51.0/wasi-cli@0.2.0.wasm| WebAssembly (wasm) binary module version 0x1000d
+./vendor/wit-bindgen-rt-0.33.0/src/cabi_realloc.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/windows-bindgen-0.66.0/default/Windows.Win32.winmd| PE32 executable for MS Windows 4.00 (DLL), Intel i386 Mono/.Net assembly, 2 sections
+./vendor/windows-bindgen-0.66.0/default/Windows.winmd| PE32 executable for MS Windows 6.02 (DLL), Intel i386 Mono/.Net assembly
+./vendor/windows-bindgen-0.66.0/default/Windows.Wdk.winmd| PE32 executable for MS Windows 4.00 (DLL), Intel i386 Mono/.Net assembly, 2 sections
+./vendor/wit-bindgen-rt-0.39.0/src/cabi_realloc.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wasi-preview1-component-adapter-provider-40.0.0/artefacts/wasi_snapshot_preview1.proxy.wasm| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wasi-preview1-component-adapter-provider-40.0.0/artefacts/wasi_snapshot_preview1.reactor.wasm| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wasi-preview1-component-adapter-provider-40.0.0/artefacts/wasi_snapshot_preview1.command.wasm| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/lzma-sys-0.1.20/xz-5.2/tests/compress_prepared_bcj_x86| ELF 32-bit LSB relocatable, Intel i386, version 1 (SYSV), not stripped
+./vendor/lzma-sys-0.1.20/xz-5.2/tests/compress_prepared_bcj_sparc| ELF 32-bit MSB relocatable, SPARC, version 1 (SYSV), not stripped
+./vendor/wit-bindgen-0.45.1/src/rt/wit_bindgen_cabi_wasip3.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.45.1/src/rt/wit_bindgen_cabi.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.45.1/src/rt/wit_bindgen_cabi_realloc.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/psm-0.1.26/src/arch/wasm32.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.46.0/src/rt/wit_bindgen_cabi_wasip3.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.46.0/src/rt/wit_bindgen_cabi.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.46.0/src/rt/wit_bindgen_cabi_realloc.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.51.0/src/rt/wit_bindgen_cabi_wasip3.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-bindgen-0.51.0/src/rt/wit_bindgen_cabi_realloc.o| WebAssembly (wasm) binary module version 0x1 (MVP)
+./vendor/wit-parser-0.245.1/tests/ui/kinds-of-deps/deps/e.wasm| WebAssembly (wasm) binary module version 0x1000d

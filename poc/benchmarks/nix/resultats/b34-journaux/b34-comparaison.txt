@@ -1,0 +1,17 @@
+comparaison B33/B34 : 2026-11-28T20:51:32Z
+liaisonRolldownFinale.cargoDeps : /nix/store/gg24ibxjkfis4jhd0fvl8a4bbyakzrw8-rolldown-binding-1.2.6-vendor
+B34 : fichiers retirés : 25 ; vidés (inclus par include_bytes!) : 0
+  binaires restants par signature : 0
+(eval):3: no matches found: /home/gigi/.cache/supply-chain-poc/nix-b25/racine/nix/store/gg24ibxjkfis4jhd0fvl8a4bbyakzrw8-rolldown-binding-1.2.6-vendor/source-registry-0/napi-build-*/src/libs/
+  napi-build libs : 
+liaisonLightningcssFinale.cargoDeps : /nix/store/1k10spfvc2c8m545vsbj8z0lwpycacli-lightningcss-node-1.33.0-vendor
+B34 : fichiers retirés : 2815 ; vidés (inclus par include_bytes!) : 3
+  binaires restants par signature : 0
+  napi-build libs : 0 node-arm64.lib 0 node-x64.lib 0 node-x86.lib
+B33 rolldown 11c1673660973189 / B34 11c1673660973189468c84b2922d18f18d870a307782d6a6432d59fa2785fbb7  -
+B33 lightningcss b546d2650fd34d45 / B34 b546d2650fd34d454cbd34086dc733b1705ff9d8b110e52512d451128a8bc865  -
+webui B33 /nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale / B34 732fphmn ; diff -r : vide
+bin/traefik B33 4f4cf4281789b98ee30a2eb30ee953766eb9880c3aa374d7bddc93022a66d493 (/nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16)
+bin/traefik B34 4f4cf4281789b98ee30a2eb30ee953766eb9880c3aa374d7bddc93022a66d493
+fermeture des dérivations de l'image : 2059 chemins ; graines Rust : 0 ; hex0-seed : 1 ; rustc distincts : 6
+fermeture d'exécution de traefik : mailcap-2.1.54 tzdata-2026f iana-etc-20251215 traefik-complet-nix-3.7.16

@@ -1,0 +1,17 @@
+# extrait de b34-imageFinale.log : 66 lignes, sha256 2ad897d0f3b844f92d4bfa3ab441f0bd646b3cf46249ac01702fcaaf4505cf67 (complet hors dépôt)
+début : 2026-11-28T20:50:41Z ; b34-construire.sh e94364b0dddd3da1… ; commit 517cd44cc6304c81c96b8b21cce10c6805745189 ; attribut imageFinale ; nix (Nix) 2.34.9 ; unité f06b4c73563646f2b73e1146fcb693a9
+these 6 derivations will be built:
+  /nix/store/njwfng6pk9ibqqjva448scwipfk4kdl7-traefik-base.json.drv
+[…]
+building '/nix/store/4jn6wkmvsnfbaw379apy53l0729937xc-traefik.tar.gz.drv'...
+traefik.tar.gz> No 'fromImage' provided
+traefik.tar.gz> Creating layer 1 from paths: ['/nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54']
+traefik.tar.gz> Creating layer 2 from paths: ['/nix/store/wrvmw7a3xidvny7n0za9dpxhfrln8c6m-iana-etc-20251215']
+traefik.tar.gz> Creating layer 3 from paths: ['/nix/store/p8b33l9rs2y8cyak38q5vvfnc8nfi3gv-nss-cacert-3.131.1']
+traefik.tar.gz> Creating layer 4 from paths: ['/nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f']
+traefik.tar.gz> Creating layer 5 from paths: ['/nix/store/7w5i16fjncvxgcrnfahcbbma27sl73sq-traefik-complet-nix-3.7.16']
+traefik.tar.gz> Creating layer 6 with customisation...
+traefik.tar.gz> Adding manifests...
+traefik.tar.gz> Done.
+/nix/store/95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz
+code : 0 ; fin : 2026-11-28T20:50:44Z
