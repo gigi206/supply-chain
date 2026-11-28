@@ -863,6 +863,12 @@
           '';
           installPhase = "cp -r static $out";
         };
+        # F6 : témoin de B27 (préchargement NODE_OPTIONS), appliqué à webuiFinale, comme temoinWasmNettoyee en B29.
+        temoinWasmFinale = webuiFinale.overrideAttrs (old: {
+          name = "traefik-webui-3.7.16-finale-temoin-wasm";
+          preBuild = ''export NODE_OPTIONS="--require ${temoinWasmJs}" TEMOIN_WASM_JOURNAL=$TMPDIR/build.jsonl'';
+          installPhase = ''mkdir -p $out; touch $TMPDIR/build.jsonl; cp $TMPDIR/build.jsonl $out/; cp -r static $out/static'';
+        });
         traefikFinal = traefik.overrideAttrs (old: {
           pname = "traefik-complet-nix";
           preBuild = builtins.replaceStrings
