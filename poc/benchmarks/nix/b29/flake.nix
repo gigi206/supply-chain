@@ -600,7 +600,7 @@
           python3 -I ${./../b29-nettoyer-wasm.py} $out ${lexerWasm}/lexer.wasm | tee $TMPDIR/nettoyage.txt
           echo "B29 : AGFzbQ restants : $(grep -rl AGFzbQ $out | wc -l) fichier(s)"
           echo "B29 : tableaux d'octets à en-tête wasm : $(grep -rlE '0, ?97, ?115, ?109|0x00, ?0x61, ?0x73, ?0x6d' $out | wc -l) fichier(s)"
-          grep -rlE '0, ?97, ?115, ?109|0x00, ?0x61, ?0x73, ?0x6d' $out | sed "s|$out/||" | head -20
+          { grep -rlE '0, ?97, ?115, ?109|0x00, ?0x61, ?0x73, ?0x6d' $out || true; } | sed "s|$out/||" | head -20
           mkdir -p $out/.b29; cp $TMPDIR/nettoyage.txt $out/.b29/
         '';
         nodeModulesNettoyes = pkgs.runCommand "traefik-webui-node-modules-nettoyes-3.7.16" {
