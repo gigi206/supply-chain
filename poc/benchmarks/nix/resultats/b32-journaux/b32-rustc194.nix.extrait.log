@@ -1,0 +1,17 @@
+# Extrait de b32-rustc194.nix.log (241619 octets, sha256 b21f89940a7579addeceb3ae07243da2095fff2d1effa6161864a88ddafeefa6), complet hors dépôt ; journal de Nix (nix/var/log du store de banc) : celui de la suite a été écrasé par une relance
+structuredAttrs is enabled
+Running phase: unpackPhase
+@nix { "action": "setPhase", "phase": "unpackPhase" }
+[…]
+gzipping man pages under /nix/store/ff64sly2aysjjkhp2li7la1ca6n1fkgv-rustc-1.94.1-man/share/man/
+patching script interpreter paths in /nix/store/ff64sly2aysjjkhp2li7la1ca6n1fkgv-rustc-1.94.1-man
+shrinking RPATHs of ELF executables and libraries in /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1
+shrinking /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1/libexec/rust-analyzer-proc-macro-srv
+shrinking /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1/bin/rustc
+shrinking /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1/bin/rustdoc
+shrinking /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy
+shrinking /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-b3e4e3e7415f0289.so
+shrinking /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1/lib/librustc_driver-4b9bd7d485fd1bf7.so
+checking for references to /build/ in /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1...
+patching script interpreter paths in /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1
+stripping (with command strip and flags -S -p) in  /nix/store/pjxiy6kzi40w3wkzhn71lzw4gcal2f6z-rustc-1.94.1/bin

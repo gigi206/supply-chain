@@ -1,0 +1,19 @@
+# Extrait de b32-rustc195-passage3.log (187012 octets, sha256 ba2f43fd4a1bc7f45086a2ad9a08ee8d91ae52379ea24c0697618c702845282b), complet hors dépôt ; arrêté par la garde de disque
+début : 2026-11-28T18:15:12Z ; b32-construire.sh 7487ff21493a00dd… ; commit aa7c035357875a3273dd6c0c7423bb0e6c91389a ; attribut rustc195 ; nix (Nix) 2.34.9 ; unité ebe663bfbfb047599ae0b54159e35c50
+these 3 derivations will be built:
+  /nix/store/0b48n2rfjmr50zb6k06frp46ls0203dv-rustc-1.95.0-src.tar.drv
+  /nix/store/an6syjl428m8qpjjm1b0rvd8g6c8z3sc-rustc-1.95.0.drv
+  /nix/store/7202dysrw2ls14v10xra60m2zlhpdw4s-rustc-wrapper-1.95.0.drv
+[…]
+rustc> skipping llvm-tools (x86_64-unknown-linux-gnu): external LLVM
+rustc> WARNING: The `change-id` is missing in the `bootstrap.toml`. This means that you will not be able to track the major changes made to the bootstrap configurations.
+rustc> NOTE: to silence this warning, add `change-id = 148671` or `change-id = "ignore"` at the top of `bootstrap.toml`
+rustc> NOTE: this message was printed twice to make it more likely to be seen
+rustc> Build completed successfully in 0:02:19
+rustc> installPhase completed in 2 minutes 19 seconds
+rustc> Running phase: fixupPhase
+rustc> Moving /nix/store/8vdg4zmgzh7cljk1al5a5ib4xwcim8nn-rustc-1.95.0/share/doc to /nix/store/xzmkppl44mkmqijdv29ndr22v0fdz0mm-rustc-1.95.0-doc/share/doc
+rustc> Moving /nix/store/8vdg4zmgzh7cljk1al5a5ib4xwcim8nn-rustc-1.95.0/share/man to /nix/store/60vrl9vj85d0ckipq3ividapxfw1vasm-rustc-1.95.0-man/share/man
+rustc> Removing empty /nix/store/8vdg4zmgzh7cljk1al5a5ib4xwcim8nn-rustc-1.95.0/share/ and (possibly) its parents
+rustc> shrinking RPATHs of ELF executables and libraries in /nix/store/xzmkppl44mkmqijdv29ndr22v0fdz0mm-rustc-1.95.0-doc
+error: interrupted by the user

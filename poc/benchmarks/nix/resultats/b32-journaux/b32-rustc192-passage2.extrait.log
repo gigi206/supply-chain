@@ -1,0 +1,29 @@
+# Extrait de b32-rustc192-passage2.log (89100 octets, sha256 71b9f6265256ea81ad7e244ec3b503af50cefcf5907ed31467e015b90c3fcf84), complet hors dépôt
+début : 2026-11-28T15:50:01Z ; b32-construire.sh 7487ff21493a00dd… ; commit 4cc7f5fbbb203222ddd53a1314019f32855bd2a3 ; attribut rustc192 ; nix (Nix) 2.34.9 ; unité 55f74917613b44d3885df18cd70c9e64
+these 3 derivations will be built:
+  /nix/store/n3kdry1hxnvrkcy78rah0mapb43byxfi-rustc-1.92.0-src.tar.drv
+  /nix/store/1c5vwrk015h86vf93ccms72jbjws5lnn-rustc-1.92.0.drv
+  /nix/store/knrf22f6hwfmcj9xh78ypny9ja0c5q6x-rustc-wrapper-1.92.0.drv
+[…]
+       Reason: builder failed with exit code 2.
+       Output paths:
+         /nix/store/82b7ga5nacrgl3ail8w86g42ip3lqv6g-rustc-1.92.0-man
+         /nix/store/iz7ws9989lmg08sf57jcd6m7rpg7jgwb-rustc-1.92.0
+         /nix/store/spm3iryb9dqsxvjcqzds5gbzx69gfr4z-rustc-1.92.0-doc
+error: Cannot build '/nix/store/knrf22f6hwfmcj9xh78ypny9ja0c5q6x-rustc-wrapper-1.92.0.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/1x0a395x5r79aads2ikknw0x0pf1ll97-rustc-wrapper-1.92.0
+         /nix/store/algdjwjr0mhknfgblx4bfmq9l0dbiyq6-rustc-wrapper-1.92.0-doc
+         /nix/store/kzg706hqfa7psvd8r4wxsmi80ajspzgf-rustc-wrapper-1.92.0-man
+code : 1 ; fin : 2026-11-28T16:08:29Z
+[… lignes de l'erreur, grep -n -B2 -A6 "missing documentation" …]
+1501-rustc>    Compiling object v0.37.3
+1502-rustc>  Documenting core v0.0.0 (/build/rustc-1.92.0-src/library/core)
+1503:rustc> error: missing documentation for a module
+1504-rustc>   --> library/core/src/os/mod.rs:13:1
+1505-rustc>    |
+1506-rustc> 13 | pub mod darwin {}
+1507-rustc>    | ^^^^^^^^^^^^^^
+1508-rustc>    |
+1509-rustc>    = note: `-D missing-docs` implied by `-D warnings`

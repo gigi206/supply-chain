@@ -1,0 +1,17 @@
+# Extrait de b32-rustc192.nix.log (234972 octets, sha256 03de2fd143281ce248fc1afb3fb8b5c5c276fa93ecf9f4e4f135c8b21aa61d7f), complet hors dépôt ; journal de Nix (nix/var/log du store de banc) : celui de la suite a été écrasé par une relance
+structuredAttrs is enabled
+Running phase: unpackPhase
+@nix { "action": "setPhase", "phase": "unpackPhase" }
+[…]
+gzipping man pages under /nix/store/kasjfbrw0n2vrhjnxl1xnh1x8y8z9kfp-rustc-1.92.0-man/share/man/
+patching script interpreter paths in /nix/store/kasjfbrw0n2vrhjnxl1xnh1x8y8z9kfp-rustc-1.92.0-man
+shrinking RPATHs of ELF executables and libraries in /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0
+shrinking /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0/libexec/rust-analyzer-proc-macro-srv
+shrinking /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0/bin/rustc
+shrinking /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0/bin/rustdoc
+shrinking /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy
+shrinking /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-007d555468ade28c.so
+shrinking /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0/lib/librustc_driver-0ca7942865e1ab3b.so
+checking for references to /build/ in /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0...
+patching script interpreter paths in /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0
+stripping (with command strip and flags -S -p) in  /nix/store/qvlssrglv5nhp6k0ddbpdpivqmlc851l-rustc-1.92.0/bin

@@ -1,0 +1,26 @@
+début : 2026-11-28T19:43:01Z ; b32-construire.sh 7487ff21493a00dd… ; commit 043febf6f7391d80ebd17b6a5fa7304b5be64922 ; attribut cargo196 ; nix (Nix) 2.34.9 ; unité dd9c8c0bf465491fb7dcac918528d398
+this derivation will be built:
+  /nix/store/zfrlylh790zkc9sza58m7s3i68qcgnpf-cargo-1.96.1.drv
+building '/nix/store/zfrlylh790zkc9sza58m7s3i68qcgnpf-cargo-1.96.1.drv'...
+cargo> Running phase: unpackPhase
+cargo> unpacking source archive /nix/store/ywh63zdw9x43bqkk2f3kf2gaac03r6lw-rustc-1.96.1-src.tar
+cargo> source root is rustc-1.96.1-src
+cargo> Executing cargoSetupPostUnpackHook
+cargo> Finished cargoSetupPostUnpackHook
+cargo> Running phase: patchPhase
+cargo> applying patch /nix/store/f5dykzc26kny99x6jbvf5yn9wsdvwmyj-CVE-2026-5222.patch
+cargo> patching file src/tools/cargo/src/cargo/sources/git/source.rs
+cargo> Reversed (or previously applied) patch detected!  Assume -R? [n]
+cargo> Apply anyway? [n]
+cargo> Skipping patch.
+cargo> 1 out of 1 hunk ignored -- saving rejects to file src/tools/cargo/src/cargo/sources/git/source.rs.rej
+cargo> patching file src/tools/cargo/src/cargo/util/canonical_url.rs
+cargo> Reversed (or previously applied) patch detected!  Assume -R? [n]
+cargo> Apply anyway? [n]
+cargo> Skipping patch.
+cargo> 1 out of 1 hunk ignored -- saving rejects to file src/tools/cargo/src/cargo/util/canonical_url.rs.rej
+error: Cannot build '/nix/store/zfrlylh790zkc9sza58m7s3i68qcgnpf-cargo-1.96.1.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/z9axzxq41mvczny3pk83cd8kmb9bzr34-cargo-1.96.1
+code : 1 ; fin : 2026-11-28T19:43:22Z

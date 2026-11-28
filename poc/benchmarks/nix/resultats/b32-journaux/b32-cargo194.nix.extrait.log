@@ -1,0 +1,17 @@
+# Extrait de b32-cargo194.nix.log (16733 octets, sha256 18f2010d842e11b17b675fd4676f4e573284738a2024b975b5a81c00e8eb8961), complet hors dépôt ; journal de Nix (nix/var/log du store de banc)
+Running phase: unpackPhase
+@nix { "action": "setPhase", "phase": "unpackPhase" }
+unpacking source archive /nix/store/6dlyrc72j5wp1k24f9xizknn4ldc2smm-rustc-1.94.1-src.tar
+[…]
+Finished cargoInstallHook
+Running phase: fixupPhase
+@nix { "action": "setPhase", "phase": "fixupPhase" }
+shrinking RPATHs of ELF executables and libraries in /nix/store/p4y7ih1hryzpb9kgrsg5miwlkxd4fyi3-cargo-1.94.1
+shrinking /nix/store/p4y7ih1hryzpb9kgrsg5miwlkxd4fyi3-cargo-1.94.1/bin/.cargo-wrapped
+checking for references to /build/ in /nix/store/p4y7ih1hryzpb9kgrsg5miwlkxd4fyi3-cargo-1.94.1...
+gzipping man pages under /nix/store/p4y7ih1hryzpb9kgrsg5miwlkxd4fyi3-cargo-1.94.1/share/man/
+patching script interpreter paths in /nix/store/p4y7ih1hryzpb9kgrsg5miwlkxd4fyi3-cargo-1.94.1
+stripping (with command strip and flags -S -p) in  /nix/store/p4y7ih1hryzpb9kgrsg5miwlkxd4fyi3-cargo-1.94.1/bin
+Running phase: installCheckPhase
+@nix { "action": "setPhase", "phase": "installCheckPhase" }
+ 0x0000000000000001 (NEEDED)             Shared library: [libcurl.so.4]
