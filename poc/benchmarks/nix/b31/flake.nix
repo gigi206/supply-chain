@@ -733,6 +733,33 @@
         });
         # Passage 2 : pas d'enveloppe de nixpkgs (elle suppose un rustdoc, absent de la sortie de mrustc) ; bin/rustc de B26 porte déjà
         # son enveloppe (LD_LIBRARY_PATH).
+        # Passage 3 : la bibliothèque de B26 (lib/rustlib/<cible>/lib) contient, en plus de std, les crates internes de rustc
+        # (rustc_*, thin_vec…) : le bootstrap de 1.91 les trouvait deux fois (E0464). Copie « propre » : on ne garde que les
+        # crates de library/Cargo.lock de rustc 1.90 (std et ses dépendances) ; librustc_driver.so passe dans lib/, comme dans
+        # un rustc publié. La construction de B26 n'est pas refaite.
+        amorce190Propre = (pkgs.runCommand "rust-bootstrap-mrustc-1.90.0-sysroot-propre" {
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+        } ''
+          mkdir -p $out/bin $out/lib
+          cp -r ${amorce190}/lib/. $out/lib/; chmod -R u+w $out/lib
+          D=$out/lib/rustlib/x86_64-unknown-linux-gnu/lib
+          mv $D/librustc_driver*.so $out/lib/
+          tar -xOf ${sourceRustc190Nettoyee} rustc-1.90.0-src/library/Cargo.lock | sed -n 's/^name = "\(.*\)"/\1/p' | tr - _ | sort -u > std.txt
+          echo "B31 : crates de library/Cargo.lock : $(wc -l < std.txt)"
+          gardes=0; retires=0
+          for f in $D/*.rlib $D/*.rmeta; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f"); c=''${b#lib}; c=''${c%.*}; c=''${c%-*}
+            if grep -qx "$c" std.txt; then gardes=$((gardes+1)); else rm "$f"; retires=$((retires+1)); fi
+          done
+          echo "B31 : rlib gardées : $gardes ; retirées : $retires ; restant : $(ls $D | paste -sd' ' -)"
+          install -Dm755 ${amorce190}/bin/.rustc-mrustc $out/bin/.rustc-mrustc
+          makeWrapper $out/bin/.rustc-mrustc $out/bin/rustc --set LD_LIBRARY_PATH "$out/lib:$D"
+          $out/bin/rustc --version
+        '').overrideAttrs (o: {
+          passthru = { inherit (amorce190) targetPlatforms targetPlatformsWithHostTools badTargetPlatforms llvm llvmPackages src; };
+          meta = { description = "rustc 1.90.0 de B26, bibliothèque réduite à std"; };
+        });
         etageRustc = { version, sha256, rustc, cargo }:
           (pkgs.rust_1_95.packages.stable.rustc-unwrapped.override {
             inherit version sha256 rustc cargo;
@@ -753,11 +780,11 @@
         rustc191Brut = etageRustc {
           version = "1.91.1";
           sha256 = "08sp8idsymyrqj70sxhfjz5zx7nfl4vl4i7hc495fqczsc2y5p1q"; # Guix, rust-1.91
-          rustc = amorce190;
+          rustc = amorce190Propre;
           cargo = amorce190.cargo;
         };
         rustc191 = pkgs.wrapRustcWith { rustc-unwrapped = rustc191Brut; };
-        cargo191 = etageCargo { rustc = rustc191; rustcAmorce = amorce190; cargoAmorce = amorce190.cargo; };
+        cargo191 = etageCargo { rustc = rustc191; rustcAmorce = amorce190Propre; cargoAmorce = amorce190.cargo; };
 
         gccgo = pkgs.chaineGo.gccgo;
         go = pkgs.go_1_26;

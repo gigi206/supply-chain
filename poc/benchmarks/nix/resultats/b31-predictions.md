@@ -30,3 +30,17 @@
 | R6 | La fermeture d'exécution de `rustc-1.91.1` ne contient aucune graine Rust |
 
 **Aucune durée n'est prédite.** Garde de disque à 8 G.
+
+## Additif du 28/11/2026, 14:03:22Z : passages 1 et 2, et ce qui change pour le passage 3
+
+- **Passage 1 (13:42:12Z) :** échec en une seconde. L'enveloppe rustc de nixpkgs supprime `bin/rustdoc`, absent de la sortie de mrustc. Notre rustc est désormais passé sans cette enveloppe.
+- **Passage 2 (de 13:43Z à 14:01:41Z) :**
+  - le nettoyage de `vendor/` retire 3 174 bibliothèques (**R2 juste**) ;
+  - le compilateur de stage1 se construit ;
+  - puis la construction de rustdoc échoue sur `E0464: multiple candidates` (`thin_vec`, `pulldown_cmark`, `rustc_ast`, `rustc_driver`…). **R3 est donc fausse.**
+- **Cause, lue dans la sortie de B26 :** sa bibliothèque `lib/rustlib/x86_64-unknown-linux-gnu/lib` compte 252 fichiers, dont 79 `librustc_*`, `thin_vec`, etc. Ce sont les crates internes de rustc, installées par mrustc au même endroit que std. Un rustc publié n'y a que std.
+- **Passage 3 :** une copie `amorce190Propre`, qui ne garde dans cette bibliothèque que les crates nommées dans `library/Cargo.lock` de rustc 1.90 (std et ses dépendances). `librustc_driver.so` y passe dans `lib/`. B26 n'est pas reconstruit.
+
+| N° | Prédiction |
+|---|---|
+| R3b | `amorce190Propre` répond `rustc 1.90.0-stable-mrustc`. Avec elle, `rustc-1.91.1` passe l'étape de rustdoc et se construit |
