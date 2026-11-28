@@ -1,0 +1,22 @@
+début : 2026-11-28T10:30:39Z ; b30-construire.sh 4bab95bf3e1e33f3… ; commit 0ec3db336e6789dd430a76599382aa4b1866a0de ; attribut llhttpWasm ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+these 2 derivations will be built:
+  /nix/store/iv61rfi8lj6h1kb5d32ms0a54yf8vy34-node-24.22.3-deps-undici.drv
+  /nix/store/b1713hcgnn6mf75v5xrb9xp363w96wr6-llhttp-wasm-undici-static-wasm32-unknown-wasi-node-24.22.3.drv
+building '/nix/store/iv61rfi8lj6h1kb5d32ms0a54yf8vy34-node-24.22.3-deps-undici.drv'...
+building '/nix/store/b1713hcgnn6mf75v5xrb9xp363w96wr6-llhttp-wasm-undici-static-wasm32-unknown-wasi-node-24.22.3.drv'...
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> Running phase: unpackPhase
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> unpacking source archive /nix/store/2x4jfi9kmn9kpn2x6vvw9544ciwd04g0-node-24.22.3-deps-undici
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> source root is node-24.22.3-deps-undici
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> Running phase: patchPhase
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> Running phase: updateAutotoolsGnuConfigScriptsPhase
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> Running phase: updateAutotoolsGnuConfigScriptsPhase
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> Running phase: buildPhase
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> clang: warning: argument '-Ofast' is deprecated; use '-O3 -ffast-math' for the same behavior, or '-O3' to enable only conforming optimizations [-Wdeprecated-ofast]
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> clang: warning: argument '-Ofast' is deprecated; use '-O3 -ffast-math' for the same behavior, or '-O3' to enable only conforming optimizations [-Wdeprecated-ofast]
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> clang: warning: argument '-Ofast' is deprecated; use '-O3 -ffast-math' for the same behavior, or '-O3' to enable only conforming optimizations [-Wdeprecated-ofast]
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> clang: warning: argument '-Ofast' is deprecated; use '-O3 -ffast-math' for the same behavior, or '-O3' to enable only conforming optimizations [-Wdeprecated-ofast]
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> clang: warning: argument '-Ofast' is deprecated; use '-O3 -ffast-math' for the same behavior, or '-O3' to enable only conforming optimizations [-Wdeprecated-ofast]
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> clang: warning: argument '-Ofast' is deprecated; use '-O3 -ffast-math' for the same behavior, or '-O3' to enable only conforming optimizations [-Wdeprecated-ofast]
+llhttp-wasm-undici-static-wasm32-unknown-wasi-node> Running phase: installPhase
+/nix/store/6w6jgvc16016n41agyairx0vb9p64i5p-llhttp-wasm-undici-static-wasm32-unknown-wasi-node-24.22.3
+code : 0 ; fin : 2026-11-28T10:30:45Z

@@ -686,6 +686,9 @@
         nodeSansWasm = pkgs.nodejs-slim_24.overrideAttrs (o: {
           pname = "nodejs-slim-sans-wasm-amont";
           configureFlags = (o.configureFlags or [ ]) ++ [ "--without-amaro" "--shared-builtin-undici/undici-path=${undiciJs}" ];
+          # Passage 2 : test-debugger-probe-typescript lance un fichier .ts, ce qui demande amaro, retiré ici ; seul échec
+          # sur 5 528 au passage 1. Ajouté à la liste CI_SKIP_TESTS de nixpkgs.
+          checkFlags = map (f: if pkgs.lib.hasPrefix "CI_SKIP_TESTS=" f then f + ",test-debugger-probe-typescript" else f) (o.checkFlags or [ ]);
         });
 
         gccgo = pkgs.chaineGo.gccgo;

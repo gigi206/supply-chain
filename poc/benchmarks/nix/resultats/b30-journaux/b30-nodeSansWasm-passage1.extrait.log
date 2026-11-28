@@ -1,0 +1,12 @@
+# Extrait de b30-nodeSansWasm.log, passage 1 (1465575 octets, sha256 947580d522bf17b2d86fefd7794d86926c19b89c540a53fb4db3b7164b4a6409), complet hors dépôt
+début : 2026-11-28T11:10:20Z ; b30-construire.sh 4bab95bf3e1e33f3… ; commit 6ac4980957bd58adb366dc5039ed4655488a1841 ; attribut nodeSansWasm ; nix (Nix) 2.34.9 ; unité 54e82bfdadcb4512a753e4b6dc9251e8
+# tests ok : 5527 ; not ok : 1
+nodejs-slim-sans-wasm-amont> not ok 1151 parallel/test-debugger-probe-typescript
+       Reason: builder failed with exit code 2.
+       Output paths:
+         /nix/store/31ncipvx2rvcm1z1lqgylfy6g1f4dzyd-nodejs-slim-sans-wasm-amont-24.22.3
+         /nix/store/bgivgp7vnh6xbnws3wh2n03q64854ama-nodejs-slim-sans-wasm-amont-24.22.3-corepack
+         /nix/store/lbdz3ddakksjb14ixp655ncaz31m796p-nodejs-slim-sans-wasm-amont-24.22.3-npm
+         /nix/store/pqjlzw8j52w6hwimqylp4vbzj0aidb1r-nodejs-slim-sans-wasm-amont-24.22.3-dev
+         /nix/store/x41h9nckm6ngn5w66v6zy74aymzll7q1-nodejs-slim-sans-wasm-amont-24.22.3-libv8
+code : 1 ; fin : 2026-11-28T11:50:07Z

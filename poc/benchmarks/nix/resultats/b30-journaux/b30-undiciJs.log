@@ -1,0 +1,10 @@
+début : 2026-11-28T10:30:45Z ; b30-construire.sh 4bab95bf3e1e33f3… ; commit 0ec3db336e6789dd430a76599382aa4b1866a0de ; attribut undiciJs ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/3c7nnqf56njgmi545hfc0yav4l6s0664-undici-node-24.22.3-sans-wasm-amont.js.drv
+building '/nix/store/3c7nnqf56njgmi545hfc0yav4l6s0664-undici-node-24.22.3-sans-wasm-amont.js.drv'...
+undici-node> amont 57184a16144b5bc880e29105fa35d75c93dd318563e1b743e110de845e2ab661
+undici-node> remplacé 57184a16144b5bc8… (54013 o) par fb3da96e86c43383… (60330 o)
+undici-node> amont 2434215e1f7fa0163f22ce895ddbeb83984fa0aa51e123164e053213e5aca028
+undici-node> remplacé 2434215e1f7fa016… (54202 o) par 81679c8cef394eb2… (60457 o)
+/nix/store/vvrf867fqrzrxcv1ysi7lh9dsrdg529q-undici-node-24.22.3-sans-wasm-amont.js
+code : 0 ; fin : 2026-11-28T10:30:46Z

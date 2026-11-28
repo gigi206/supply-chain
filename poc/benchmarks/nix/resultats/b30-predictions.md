@@ -34,4 +34,12 @@
 | N5 | `fetch()` vers un serveur HTTP local, lancé par le même Node, répond (llhttp en service) |
 | N6 | Avec ce Node, `webuiNettoyee` redonne les 3 fichiers identiques à l'archive |
 
+## Additif du 28/11/2026, 11:58Z : passage 2 de `nodeSansWasm` (avant de le lancer)
+
+Au passage 1 (de 11:10:20Z à 11:50:07Z), Node se compile et passe **5 527 tests sur 5 528**. Le seul échec est `parallel/test-debugger-probe-typescript` : il sonde un fichier `.ts`, ce qui demande amaro, retiré ici. Ce test est ajouté à la liste `CI_SKIP_TESTS` que nixpkgs passe déjà à la suite de tests. **N3 est donc fausse au passage 1.**
+
+| N° | Prédiction |
+|---|---|
+| N3b | Le passage 2 aboutit, avec 0 test en échec |
+
 **Ce que B30 ne fait pas :** la chaîne Rust (B26), ni la publication de ce Node dans le cache.

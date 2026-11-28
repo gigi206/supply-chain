@@ -1,0 +1,12 @@
+début : 2026-11-28T10:30:45Z ; b30-construire.sh 4bab95bf3e1e33f3… ; commit 0ec3db336e6789dd430a76599382aa4b1866a0de ; attribut controleLlhttp ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/nzqkjzb6la35qsw3ljlhi58shvzbwfhw-llhttp-wasm-controle.drv
+building '/nix/store/nzqkjzb6la35qsw3ljlhi58shvzbwfhw-llhttp-wasm-controle.drv'...
+llhttp-wasm-controle> B30 : llhttp amont 54013 57184a16144b5bc8 nôtre 60330 fb3da96e86c43383
+llhttp-wasm-controle> B30 : llhttp imports identiques : true 8 / 8
+llhttp-wasm-controle> B30 : llhttp exports identiques : true 40 / 40
+llhttp-wasm-controle> B30 : llhttp_simd amont 54202 2434215e1f7fa016 nôtre 60457 81679c8cef394eb2
+llhttp-wasm-controle> B30 : llhttp_simd imports identiques : true 8 / 8
+llhttp-wasm-controle> B30 : llhttp_simd exports identiques : true 40 / 40
+/nix/store/lhlx8zqqlifsbd2gi1shysk3wn76ncib-llhttp-wasm-controle
+code : 0 ; fin : 2026-11-28T10:30:45Z
