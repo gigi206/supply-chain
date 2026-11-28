@@ -58,3 +58,7 @@ Ces objets sont posés par les scripts de cette branche, chacun sur un accord no
 - aucun incident simulé sur le vrai trajet. L'envoi réel prévu ([b20-perte-simulee.sh](b20-perte-simulee.sh)) est abandonné et n'a jamais été lancé.
 
 L'usage du cluster se limite à la signature par `nix-transit/`, sans changement structurant.
+
+## 5. Réserve sur le cache publié (ajoutée le 28/11/2026)
+
+Le Node 24.22.3 publié dans `cache-openbao` (B15, B20) porte 3 modules wasm compilés en amont, d'après [resultats/b25.md](resultats/b25.md). Le propriétaire a décidé le 28/11 : « Oui tout wasm ». Ce Node ne vaut donc plus « entièrement compilé par Nix ». Rien n'a été retiré du cache.
