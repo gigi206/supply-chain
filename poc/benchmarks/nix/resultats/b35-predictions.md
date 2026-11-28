@@ -47,3 +47,14 @@ La publication réelle ne démarre qu'avec **au moins 40 G libres** sur `/home`.
 | H5 | La substitution de `rustc196` et `cargo196` dans un store vierge, depuis le cache seul, réussit, avec les mêmes NarHash que dans `nix-b25`. Le témoin avec la clé détruite `poc-nix-cache-1` est refusé |
 | H6 | Audit : les empreintes des 159 narinfo sont en clair et égales à la préparation. Loki voit les signatures du jeton `token-nix-b35-cache` |
 | H7 | Un store vide, avec le seul `cache-openbao` comme substitut : `nix build --dry-run` de `rustc196` et `cargo196` n'a **aucune** dérivation à construire, et tout est téléchargé |
+
+## Additif du 28/11/2026 (avant la publication réelle)
+
+Le propriétaire a répondu « C'est fait » à « Préviens-moi quand /home aura au moins 40 G libres ». Mesuré à 23:02:51Z : **26 G libres**, pas 40. Plutôt que d'attendre, la publication est découpée pour tenir dans cette place :
+- **Passage A :** `ATTRS_PUBLIES="rustc196 cargo196"`, soit les 155 chemins valides absents du cache, sans refaire les 4 sources. Il est lancé en unité systemd, sous la garde de disque à 8 G. La place nécessaire est la préparation compressée, de 6 à 12 G.
+- **Passage B, pour chaque source 1.91.1 à 1.94.1, l'une après l'autre :**
+  1. la reconstruire dans `nix-b25`, environ 3,4 G ;
+  2. la publier seule (`ATTRS_PUBLIES=rustc19X.unwrapped.src`, un narinfo neuf) ;
+  3. la retirer de `nix-b25` par `nix store delete` sur son chemin nommé.
+- **H3 devient :** 155 narinfo neufs au passage A, puis 1 par source au passage B, soit 159 au total. Les autres prédictions sont inchangées ; H4 à H6 valent pour chaque passage.
+- Entre la fin du passage A et la fin du passage B, la fermeture de construction de la chaîne dans le cache est incomplète : elle manque de ces 4 sources.
