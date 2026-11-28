@@ -1,0 +1,13 @@
+notre module : 15779 octets, sha256 6adb8ccc7fc5a3a4a5ceb1bbaa7348bd9db300831ad56bdf8f44d3d899159254
+retiré (54013 o, 57184a16144b5bc8…) : undici-7.27.0/lib/llhttp/llhttp-wasm.js
+retiré (54202 o, 2434215e1f7fa016…) : undici-7.27.0/lib/llhttp/llhttp_simd-wasm.js
+retiré (11800 o, 6f046f5b5d981e94…) : es-module-lexer-2.3.2/dist/lexer.cjs
+retiré (11800 o, 6f046f5b5d981e94…) : es-module-lexer-2.3.2/dist/lexer.js
+retiré (11054 o, 756bc5d6f0a8554b…) : es-module-lexer-2.3.2/dist/lexer.minimal.cjs
+retiré (11054 o, 756bc5d6f0a8554b…) : es-module-lexer-2.3.2/dist/lexer.minimal.js
+retiré (1173 o, dff6b3193c763f94…) : vite-8.2.2/dist/node/chunks/build.js
+retiré (2150 o, cebd757256106fc5…) : vite-8.2.2/dist/node/chunks/build.js
+remplacé par le nôtre (11419 o, 04270c743e8822ce…) : vite-8.2.2/dist/node/chunks/node.js
+retiré (22167 o, b40099ca01477f58…) : @vitest%2fmocker-4.1.11/dist/chunk-automock.js
+retiré (9509 o, 7fefbddc5e08840e…) : @vitest%2fmocker-4.1.11/dist/chunk-automock.js
+bilan : 1 remplacé(s), 10 retiré(s), 0 fichier(s) supprimé(s)

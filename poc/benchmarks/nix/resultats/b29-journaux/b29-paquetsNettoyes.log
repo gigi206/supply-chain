@@ -1,0 +1,21 @@
+début : 2026-11-28T10:27:12Z ; b29-construire.sh cc3ffd984bb8aee6… ; commit 8999ddc8c2913ae195a029c9bde1600b86a2f764 ; attribut paquetsNettoyes ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/zx568vxar91dk8nqkr7qwmlj9f2g6bj3-traefik-webui-paquets-nettoyes-3.7.16.drv
+building '/nix/store/zx568vxar91dk8nqkr7qwmlj9f2g6bj3-traefik-webui-paquets-nettoyes-3.7.16.drv'...
+traefik-webui-paquets-nettoyes> notre module : 15779 octets, sha256 6adb8ccc7fc5a3a4a5ceb1bbaa7348bd9db300831ad56bdf8f44d3d899159254
+traefik-webui-paquets-nettoyes> retiré (54013 o, 57184a16144b5bc8…) : undici-7.27.0/lib/llhttp/llhttp-wasm.js
+traefik-webui-paquets-nettoyes> retiré (54202 o, 2434215e1f7fa016…) : undici-7.27.0/lib/llhttp/llhttp_simd-wasm.js
+traefik-webui-paquets-nettoyes> retiré (11800 o, 6f046f5b5d981e94…) : es-module-lexer-2.3.2/dist/lexer.cjs
+traefik-webui-paquets-nettoyes> retiré (11800 o, 6f046f5b5d981e94…) : es-module-lexer-2.3.2/dist/lexer.js
+traefik-webui-paquets-nettoyes> retiré (11054 o, 756bc5d6f0a8554b…) : es-module-lexer-2.3.2/dist/lexer.minimal.cjs
+traefik-webui-paquets-nettoyes> retiré (11054 o, 756bc5d6f0a8554b…) : es-module-lexer-2.3.2/dist/lexer.minimal.js
+traefik-webui-paquets-nettoyes> retiré (1173 o, dff6b3193c763f94…) : vite-8.2.2/dist/node/chunks/build.js
+traefik-webui-paquets-nettoyes> retiré (2150 o, cebd757256106fc5…) : vite-8.2.2/dist/node/chunks/build.js
+traefik-webui-paquets-nettoyes> remplacé par le nôtre (11419 o, 04270c743e8822ce…) : vite-8.2.2/dist/node/chunks/node.js
+traefik-webui-paquets-nettoyes> retiré (22167 o, b40099ca01477f58…) : @vitest%2fmocker-4.1.11/dist/chunk-automock.js
+traefik-webui-paquets-nettoyes> retiré (9509 o, 7fefbddc5e08840e…) : @vitest%2fmocker-4.1.11/dist/chunk-automock.js
+traefik-webui-paquets-nettoyes> bilan : 1 remplacé(s), 10 retiré(s), 0 fichier(s) supprimé(s)
+traefik-webui-paquets-nettoyes> B29 : AGFzbQ restants : 1 fichier(s)
+traefik-webui-paquets-nettoyes> B29 : tableaux d'octets à en-tête wasm : 0 fichier(s)
+/nix/store/48cmhn70rf6qak515rakzg565zc5llww-traefik-webui-paquets-nettoyes-3.7.16
+code : 0 ; fin : 2026-11-28T10:27:21Z

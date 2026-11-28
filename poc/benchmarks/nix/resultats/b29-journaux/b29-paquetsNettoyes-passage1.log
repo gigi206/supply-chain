@@ -1,0 +1,24 @@
+début : 2026-11-28T10:24:18Z ; b29-construire.sh cc3ffd984bb8aee6… ; commit a4f710bcde2ecafcd2fe7303131d2c75dca90fc1 ; attribut paquetsNettoyes ; nix (Nix) 2.34.9 ; unité c471f0388c5d4ab5960e6e0b936f7cc7
+this derivation will be built:
+  /nix/store/cazrc0168f905qav1wrw6igia3ipb748-traefik-webui-paquets-nettoyes-3.7.16.drv
+building '/nix/store/cazrc0168f905qav1wrw6igia3ipb748-traefik-webui-paquets-nettoyes-3.7.16.drv'...
+traefik-webui-paquets-nettoyes> notre module : 15779 octets, sha256 6adb8ccc7fc5a3a4a5ceb1bbaa7348bd9db300831ad56bdf8f44d3d899159254
+traefik-webui-paquets-nettoyes> retiré (54013 o, 57184a16144b5bc8…) : undici-7.27.0/lib/llhttp/llhttp-wasm.js
+traefik-webui-paquets-nettoyes> retiré (54202 o, 2434215e1f7fa016…) : undici-7.27.0/lib/llhttp/llhttp_simd-wasm.js
+traefik-webui-paquets-nettoyes> retiré (11800 o, 6f046f5b5d981e94…) : es-module-lexer-2.3.2/dist/lexer.cjs
+traefik-webui-paquets-nettoyes> retiré (11800 o, 6f046f5b5d981e94…) : es-module-lexer-2.3.2/dist/lexer.js
+traefik-webui-paquets-nettoyes> retiré (11054 o, 756bc5d6f0a8554b…) : es-module-lexer-2.3.2/dist/lexer.minimal.cjs
+traefik-webui-paquets-nettoyes> retiré (11054 o, 756bc5d6f0a8554b…) : es-module-lexer-2.3.2/dist/lexer.minimal.js
+traefik-webui-paquets-nettoyes> retiré (1173 o, dff6b3193c763f94…) : vite-8.2.2/dist/node/chunks/build.js
+traefik-webui-paquets-nettoyes> retiré (2150 o, cebd757256106fc5…) : vite-8.2.2/dist/node/chunks/build.js
+traefik-webui-paquets-nettoyes> remplacé par le nôtre (11419 o, 04270c743e8822ce…) : vite-8.2.2/dist/node/chunks/node.js
+traefik-webui-paquets-nettoyes> retiré (22167 o, b40099ca01477f58…) : @vitest%2fmocker-4.1.11/dist/chunk-automock.js
+traefik-webui-paquets-nettoyes> retiré (9509 o, 7fefbddc5e08840e…) : @vitest%2fmocker-4.1.11/dist/chunk-automock.js
+traefik-webui-paquets-nettoyes> bilan : 1 remplacé(s), 10 retiré(s), 0 fichier(s) supprimé(s)
+traefik-webui-paquets-nettoyes> B29 : AGFzbQ restants : 1 fichier(s)
+traefik-webui-paquets-nettoyes> B29 : tableaux d'octets à en-tête wasm : 0 fichier(s)
+error: Cannot build '/nix/store/cazrc0168f905qav1wrw6igia3ipb748-traefik-webui-paquets-nettoyes-3.7.16.drv'.
+       Reason: builder failed with exit code 1.
+       Output paths:
+         /nix/store/5mhvf55jrra7vhny966x1kaplznnhh9w-traefik-webui-paquets-nettoyes-3.7.16
+code : 1 ; fin : 2026-11-28T10:24:24Z
