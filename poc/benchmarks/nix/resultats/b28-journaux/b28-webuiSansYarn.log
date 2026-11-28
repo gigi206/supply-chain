@@ -1,0 +1,30 @@
+début : 2026-11-28T09:30:19Z ; b28-construire.sh 689be09e17d740bf… ; commit 2371801725cdef11356ac84cc06a4bf0377d1ede ; attribut webuiSansYarn ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/d419naj4zdw2qk3i7cv34snfqjkz4z57-traefik-webui-3.7.16-sans-yarn.drv
+building '/nix/store/d419naj4zdw2qk3i7cv34snfqjkz4z57-traefik-webui-3.7.16-sans-yarn.drv'...
+traefik-webui> Running phase: unpackPhase
+traefik-webui> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+traefik-webui> source root is traefik-webui-source-3.7.16
+traefik-webui> Running phase: patchPhase
+traefik-webui> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui> Running phase: buildPhase
+traefik-webui> vite v8.2.2 building client environment for production...
+traefik-webui> ✓ 1116 modules transformed.
+traefik-webui> computing gzip size...
+traefik-webui> static/index.html                                     0.91 kB │ gzip:   0.51 kB
+traefik-webui> static/assets/scriptVerificationWorker-C9wwA5Qa.js   15.77 kB
+traefik-webui> static/assets/index-DTNwt7ba.js                     984.25 kB │ gzip: 325.97 kB
+traefik-webui> 
+traefik-webui> ✓ built in 507ms
+traefik-webui> [plugin builtin:vite-reporter] 
+traefik-webui> (!) Some chunks are larger than 500 kB after minification. Consider:
+traefik-webui> - Using dynamic import() to code-split the application
+traefik-webui> - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+traefik-webui> - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+traefik-webui> Running phase: installPhase
+traefik-webui> Running phase: fixupPhase
+traefik-webui> shrinking RPATHs of ELF executables and libraries in /nix/store/wpp4mllb9635vq0m80k885852yyysdlk-traefik-webui-3.7.16-sans-yarn
+traefik-webui> checking for references to /build/ in /nix/store/wpp4mllb9635vq0m80k885852yyysdlk-traefik-webui-3.7.16-sans-yarn...
+traefik-webui> patching script interpreter paths in /nix/store/wpp4mllb9635vq0m80k885852yyysdlk-traefik-webui-3.7.16-sans-yarn
+/nix/store/wpp4mllb9635vq0m80k885852yyysdlk-traefik-webui-3.7.16-sans-yarn
+code : 0 ; fin : 2026-11-28T09:30:22Z

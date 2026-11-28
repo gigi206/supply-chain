@@ -1,0 +1,15 @@
+début : 2026-11-28T09:25:33Z ; b28-construire.sh 689be09e17d740bf… ; commit 6a88df97dac8f55e58f162f5753d51daaf9afcc2 ; attribut archivesNpm ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/2akzdyv08y0mv1k4r48g16c45hvz4d35-traefik-webui-archives-npm-3.7.16.drv
+building '/nix/store/2akzdyv08y0mv1k4r48g16c45hvz4d35-traefik-webui-archives-npm-3.7.16.drv'...
+traefik-webui-archives-npm> Running phase: patchPhase
+traefik-webui-archives-npm> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui-archives-npm> Running phase: configurePhase
+traefik-webui-archives-npm> no configure script, doing nothing
+traefik-webui-archives-npm> Running phase: buildPhase
+traefik-webui-archives-npm> B28 : archives téléchargées : 660
+traefik-webui-archives-npm> buildPhase completed in 49 seconds
+error: hash mismatch in fixed-output derivation '/nix/store/2akzdyv08y0mv1k4r48g16c45hvz4d35-traefik-webui-archives-npm-3.7.16.drv':
+         specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            got:    sha256-N6D5+C2S5K1UfUdetQXBrOFAlzxSPDzQTIoYl0dA5nU=
+code : 1 ; fin : 2026-11-28T09:26:24Z

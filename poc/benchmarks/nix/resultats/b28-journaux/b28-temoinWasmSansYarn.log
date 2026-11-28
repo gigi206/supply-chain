@@ -1,0 +1,30 @@
+début : 2026-11-28T09:30:22Z ; b28-construire.sh 689be09e17d740bf… ; commit 2371801725cdef11356ac84cc06a4bf0377d1ede ; attribut temoinWasmSansYarn ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/8qjdkald05i3dfrvmy0amzlnjd9g8pc6-traefik-webui-3.7.16-sans-yarn-temoin-wasm.drv
+building '/nix/store/8qjdkald05i3dfrvmy0amzlnjd9g8pc6-traefik-webui-3.7.16-sans-yarn-temoin-wasm.drv'...
+traefik-webui> Running phase: unpackPhase
+traefik-webui> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+traefik-webui> source root is traefik-webui-source-3.7.16
+traefik-webui> Running phase: patchPhase
+traefik-webui> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui> Running phase: buildPhase
+traefik-webui> vite v8.2.2 building client environment for production...
+traefik-webui> ✓ 1116 modules transformed.
+traefik-webui> computing gzip size...
+traefik-webui> static/index.html                                     0.91 kB │ gzip:   0.51 kB
+traefik-webui> static/assets/scriptVerificationWorker-C9wwA5Qa.js   15.77 kB
+traefik-webui> static/assets/index-DTNwt7ba.js                     984.25 kB │ gzip: 325.97 kB
+traefik-webui> 
+traefik-webui> ✓ built in 422ms
+traefik-webui> [plugin builtin:vite-reporter] 
+traefik-webui> (!) Some chunks are larger than 500 kB after minification. Consider:
+traefik-webui> - Using dynamic import() to code-split the application
+traefik-webui> - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+traefik-webui> - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+traefik-webui> Running phase: installPhase
+traefik-webui> Running phase: fixupPhase
+traefik-webui> shrinking RPATHs of ELF executables and libraries in /nix/store/l5j2nlj23rjnpwxiwhy73bhm3b2k0bn5-traefik-webui-3.7.16-sans-yarn-temoin-wasm
+traefik-webui> checking for references to /build/ in /nix/store/l5j2nlj23rjnpwxiwhy73bhm3b2k0bn5-traefik-webui-3.7.16-sans-yarn-temoin-wasm...
+traefik-webui> patching script interpreter paths in /nix/store/l5j2nlj23rjnpwxiwhy73bhm3b2k0bn5-traefik-webui-3.7.16-sans-yarn-temoin-wasm
+/nix/store/l5j2nlj23rjnpwxiwhy73bhm3b2k0bn5-traefik-webui-3.7.16-sans-yarn-temoin-wasm
+code : 0 ; fin : 2026-11-28T09:30:24Z

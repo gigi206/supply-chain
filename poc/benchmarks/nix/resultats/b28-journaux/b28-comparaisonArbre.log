@@ -1,0 +1,10 @@
+début : 2026-11-28T09:27:59Z ; b28-construire.sh 689be09e17d740bf… ; commit 2371801725cdef11356ac84cc06a4bf0377d1ede ; attribut comparaisonArbre ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+these 2 derivations will be built:
+  /nix/store/6877ggkan8mi988r2c75l2rbgcaqc62h-traefik-webui-node-modules-sans-yarn-3.7.16.drv
+  /nix/store/v4h5h5xxdy70dyl5w394y9kbcxcpljiy-traefik-webui-comparaison-arbre-3.7.16.drv
+building '/nix/store/6877ggkan8mi988r2c75l2rbgcaqc62h-traefik-webui-node-modules-sans-yarn-3.7.16.drv'...
+traefik-webui-node-modules-sans-yarn> B28 : emplacements posés : 688
+building '/nix/store/v4h5h5xxdy70dyl5w394y9kbcxcpljiy-traefik-webui-comparaison-arbre-3.7.16.drv'...
+traefik-webui-comparaison-arbre> lignes de yarn : 29149 ; nôtres : 29148 ; lignes de diff : 13
+/nix/store/c85jp4gnw9wvpisnzsvdr1z43ns5wpjh-traefik-webui-comparaison-arbre-3.7.16
+code : 0 ; fin : 2026-11-28T09:29:08Z

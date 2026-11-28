@@ -1,0 +1,22 @@
+1d0
+< a8a72d8a94f1c46546fefca85a4fcb1da89ce2151eb72b369efc2a459ee8e37c  .package-map.json
+19145c19144
+< 41dd29140965d031f7ba60c04a51b6cbbe5d461bdf4fe426cbe912a0fe766c81  eslint-plugin-react/node_modules/resolve/lib/normalize-options.js
+---
+> 88db22b3239f92484b70acadf2b4c786c7117af191c0efe46d17fdda9e40743a  eslint-plugin-react/node_modules/resolve/lib/normalize-options.js
+26816c26815
+< 41dd29140965d031f7ba60c04a51b6cbbe5d461bdf4fe426cbe912a0fe766c81  resolve/lib/normalize-options.js
+---
+> 88db22b3239f92484b70acadf2b4c786c7117af191c0efe46d17fdda9e40743a  resolve/lib/normalize-options.js
+27908,27909c27907,27908
+< a893094d2e7b4a4cdbbe1b830bfaec7f5cb64b244006e1cf1da2dc563353a299  typescript/lib/_tsc.js
+< cb5c6d04a01ba4addca085a0ad0feaaa5117fe90fa5d14f36b8311aa448f7200  typescript/lib/_tsserver.js
+---
+> 1f62c69e832fbbbd05a6dac950f152937f594a4d0b88087be5406ace348efcb5  typescript/lib/_tsc.js
+> 0efcc88cdf0593cc1dcc8b6afd605c7bed9eca6f648c70c8f0df8695114bf6d7  typescript/lib/_tsserver.js
+28025,28026c28024,28025
+< 83ebcb89fdeb4a0421a7c7865850012f526aa10c52f571b4002e6702b47afeb6  typescript/lib/typescript.d.ts
+< e3324c76db84585f15c8987da5d09646eb9d9619d21fc5665bd3a550cdaf0541  typescript/lib/typescript.js
+---
+> c302df1d6f371c6064cb5f4d0b41165425b682b287a3b8625527b2752eb433ee  typescript/lib/typescript.d.ts
+> dd17428736a07e1db1a138d8a14295ddb2699ba780ee15038acdd2c6da5373a0  typescript/lib/typescript.js

@@ -1,0 +1,31 @@
+début : 2026-11-28T09:24:20Z ; b28-construire.sh 689be09e17d740bf… ; commit 536e7fa41eb11a569c92ce5690331762bfea5b1c ; attribut etatYarn ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/hbf1fx1h5cziqjvc64cpzwkpsyr01q5w-traefik-webui-etat-yarn-3.7.16.drv
+this path will be fetched (19.4 MiB download, 75.3 MiB unpacked):
+  /nix/store/w4lg1l42gs3wpkl7ybhfr263hia2xlmh-nodejs-slim-24.22.3-dev
+copying path '/nix/store/w4lg1l42gs3wpkl7ybhfr263hia2xlmh-nodejs-slim-24.22.3-dev' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+building '/nix/store/hbf1fx1h5cziqjvc64cpzwkpsyr01q5w-traefik-webui-etat-yarn-3.7.16.drv'...
+traefik-webui-etat-yarn> Running phase: unpackPhase
+traefik-webui-etat-yarn> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+traefik-webui-etat-yarn> source root is traefik-webui-source-3.7.16
+traefik-webui-etat-yarn> Running phase: patchPhase
+traefik-webui-etat-yarn> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui-etat-yarn> Running phase: buildPhase
+traefik-webui-etat-yarn> ➤ YN0000: · Yarn 4.18.0
+traefik-webui-etat-yarn> ➤ YN0000: ┌ Resolution step
+traefik-webui-etat-yarn> ➤ YN0077: │ lightningcss-linux-x64-gnu@npm:1.33.0: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui-etat-yarn> ➤ YN0077: │ @rolldown/binding-linux-x64-gnu@npm:1.2.6: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui-etat-yarn> ➤ YN0077: │ @unrs/resolver-binding-linux-x64-gnu@npm:1.11.1: Your current architecture (linux-x64) is supported by this package, but is missing from the supportedArchitectures setting
+traefik-webui-etat-yarn> ➤ YN0000: └ Completed
+traefik-webui-etat-yarn> ➤ YN0000: ┌ Fetch step
+traefik-webui-etat-yarn> ➤ YN0000: └ Completed in 0s 561ms
+traefik-webui-etat-yarn> ➤ YN0000: ┌ Link step
+traefik-webui-etat-yarn> ➤ YN0000: └ Completed in 2s 224ms
+traefik-webui-etat-yarn> ➤ YN0000: · Done with warnings in 3s 29ms
+traefik-webui-etat-yarn> buildPhase completed in 44 seconds
+traefik-webui-etat-yarn> Running phase: fixupPhase
+traefik-webui-etat-yarn> shrinking RPATHs of ELF executables and libraries in /nix/store/m7zdfqim7rvb0s68slrid31cb1ww4cif-traefik-webui-etat-yarn-3.7.16
+traefik-webui-etat-yarn> checking for references to /build/ in /nix/store/m7zdfqim7rvb0s68slrid31cb1ww4cif-traefik-webui-etat-yarn-3.7.16...
+traefik-webui-etat-yarn> patching script interpreter paths in /nix/store/m7zdfqim7rvb0s68slrid31cb1ww4cif-traefik-webui-etat-yarn-3.7.16
+/nix/store/m7zdfqim7rvb0s68slrid31cb1ww4cif-traefik-webui-etat-yarn-3.7.16
+code : 0 ; fin : 2026-11-28T09:25:06Z

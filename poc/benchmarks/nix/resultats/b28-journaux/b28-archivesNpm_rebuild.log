@@ -1,0 +1,11 @@
+début : 2026-11-28T09:29:25Z ; b28-construire.sh 689be09e17d740bf… ; commit 2371801725cdef11356ac84cc06a4bf0377d1ede ; attribut archivesNpm ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+checking outputs of '/nix/store/ilyknh5njwil702v6higyvdmfpa4kvcl-traefik-webui-archives-npm-3.7.16.drv'...
+traefik-webui-archives-npm> Running phase: patchPhase
+traefik-webui-archives-npm> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui-archives-npm> Running phase: configurePhase
+traefik-webui-archives-npm> no configure script, doing nothing
+traefik-webui-archives-npm> Running phase: buildPhase
+traefik-webui-archives-npm> B28 : archives téléchargées : 661
+traefik-webui-archives-npm> buildPhase completed in 53 seconds
+/nix/store/1j1qnd6fzhkxgj38yvd74s21aqldybql-traefik-webui-archives-npm-3.7.16
+code : 0 ; fin : 2026-11-28T09:30:19Z
