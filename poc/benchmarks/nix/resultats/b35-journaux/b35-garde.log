@@ -1,0 +1,6 @@
+Started nix-b35-garde.service - [systemd-run] /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b26-garde-disque.sh nix-b35 8.
+2026-11-28T23:04:21Z : nix-b35 terminé ; libre : 28 G
+Started nix-b35-garde.service - [systemd-run] /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b26-garde-disque.sh nix-b35 8.
+Started nix-b35-garde-b.service - [systemd-run] /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b26-garde-disque.sh nix-b35-sources 8.
+2026-11-28T23:07:27Z : nix-b35 terminé ; libre : 22 G
+2026-11-28T23:17:26Z : nix-b35-sources terminé ; libre : 29 G

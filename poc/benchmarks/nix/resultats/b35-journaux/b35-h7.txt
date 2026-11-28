@@ -1,0 +1,4 @@
+H7 : 2026-11-28T23:18:32Z ; store vide /home/gigi/.cache/supply-chain-poc/nix-b35-h7/racine ; substitut cache-openbao seul
+copying path '/nix/store/s9ai2k29jw25mk3xnbvl0j233ybc9rrm-source' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+these 43 paths will be fetched (1.1 GiB download, 3.7 GiB unpacked):
+fin : 2026-11-28T23:18:39Z

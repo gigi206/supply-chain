@@ -1,0 +1,90 @@
+début : 2026-11-28T23:10:26Z ; b35-publier.sh 71eda0183837c4fe… ; unité 954ab1fd401c43e4bc2c0f3fb3c7db47
+## S1 : préconditions
+     commit d0ff627408539e338373e0640759bf296b376001 ; flake b34 ; attributs rustc192.unwrapped.src ; store source /home/gigi/.cache/supply-chain-poc/nix-b25/racine ; provenance aucune ; libre : 18 G
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+     rustc192.unwrapped.src : /nix/store/77lm2f8f2kac1499xlhdpb5sc3h5faaq-rustc-1.92.0-src.tar
+OK   sorties racines présentes dans le store source et absentes du cache
+     cache : 3458 narinfo, empreinte 064e445dcfe26beb
+## S2 : préparation (fermeture de construction des sorties racines, zstd, puis retrait de ce que le cache a déjà)
+     dérivations : 1051 ; sorties : 1450 ; valides : 373 ; absentes du store source : 1077
+       absente : bash-5.3p9-info
+       absente : diffutils-3.8.tar.xz
+       absente : curl-8.23.0.tar.xz
+       absente : chdir-builder
+       absente : vsprintf
+       absente : tccdefs-unstable-2025-12-03
+       absente : die-hook
+       absente : autoconf-archive-2024.10.16.tar.xz
+       absente : sort-locale.patch
+       absente : util-linux-minimal-2.42.4-mount
+       absente : fdputs-builder
+       absente : dup
+       absente : assert_msg
+       absente : lex_remove_wchar.patch
+       absente : bash-5.3p9-debug
+       absente : pkg-config-0.29.2-doc
+       absente : calloc
+       absente : gettext-1.0-doc
+       absente : builtins
+       absente : bash53-001
+       absente : perl-5.42.3
+       absente : itoa
+       absente : bison-get-version-3.8.2
+       absente : M2-0.c-1.9.1
+       absente : libgetopt.a-builder
+       absente : unzip60.tar.gz
+       absente : tzdata2026f.tar.gz
+       absente : libxcrypt-4.5.2
+       absente : libc.a
+       absente : localtime
+       absente : kaem-unwrapped-1.9.1
+       absente : libidn2-2.3.8-dev
+       absente : oputc-builder
+       absente : sprintf
+       absente : gmp-with-cxx-6.3.0-dev
+       absente : bash-static-get-version-5.3
+       absente : binutils-2.46-dev
+       absente : acl-2.4.0-dev
+       absente : bootstrap-stage3-stdenv-linux
+       absente : strcpy
+     à copier (valides, absentes du cache) : 1 ; libre avant : 18 G
+     préparation amorcée par 3458 narinfo du cache (sans NAR)
+     copiés : 1 chemins ; narinfo dans la préparation : 3459 ; libre après : 18 G
+     NAR gardés : 1 pour 1 URL distinctes
+OK   préparation : 1 narinfo neufs (racines comprises), 561M ; à adresse de contenu : 0
+     lignes Sig copiées du store : 0 ; compression Compression: zstd
+     lignes Sig après nettoyage : 0
+     T0 avant signature, clé supply-chain-nix-1 seule : code 2 ; untrusted 1 (les chemins CA: sont acceptés sans signature)
+## S3 : pas de provenance (PROV vide)
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b35-src192-cache reçu (26 octets, valeur jamais affichée)
+OK   redirection 127.0.0.1:39129 → openbao-0:8200
+     lecture de sa clé : cache 200 ; croisée (jeton cache sur keys/attestation) 403 ; jeton cache sur sign/attestation : HTTP 403
+## S5 : signature des narinfo neufs (supply-chain-nix-1)
+signer lot : 1 narinfo, 1 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S7 : révocation
+     révocation de soi : cache HTTP 204
+     après révocation : sign/cache HTTP 403
+OK   redirection fermée
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé supply-chain-nix-1 de 32 octets ; 1 signature(s) vérifiée(s), 0 en échec
+témoin altéré (77lm2f8f2kac1499xlhdpb5sc3h5faaq.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé supply-chain-nix-1 seule : code 0 ; untrusted 0
+## S9 : fusion dans le cache (ajouts seulement ; NAR déplacés, pas copiés)
+     cache : 3459 narinfo ; libre : 18 G
+OK   les 3458 narinfo existants sont inchangés (064e445dcfe26beb)
+## S10 : substitution dans un store vierge (cache complet)
+     rustc192.unwrapped.src : RÉUSSIE ; chemins 1
+     NarHash de 77lm2f8f2kac1499xlhdpb5sc3h5faaq-rustc-1.92.0-src.tar égal au store source : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 12 s ; chemins 3459 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b35-src192-cache : politiques nix-signature, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b35-cache 1,token-nix-b35-src191-cache 1,token-nix-b35-src192-cache 1
+     empreintes des narinfo dans l'audit : 1 en clair ; égales à la préparation : OUI
+## S12 : Loki (après 30 s)
+     sign/cache réussies (1 h), par identité : token-nix-b35-cache 1,token-nix-b35-src191-cache 1,token-nix-b35-src192-cache 1
+     préparation : NAR retirés (déplacés dans le cache), narinfo gardés pour le relevé ; libre : 18 G
+fin : 2026-11-28T23:12:08Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal

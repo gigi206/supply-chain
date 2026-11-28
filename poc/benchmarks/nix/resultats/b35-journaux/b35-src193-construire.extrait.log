@@ -1,0 +1,8 @@
+# extrait de b35-src193-construire.log : 7 lignes, sha256 345cd42babe8aac11aa42d038bd42eb7ab2ec704b2d5e88fb529e3e20f6989fc
+début : 2026-11-28T23:12:12Z ; b34-construire.sh e94364b0dddd3da1… ; commit d0ff627408539e338373e0640759bf296b376001 ; attribut rustc193.unwrapped.src ; nix (Nix) 2.34.9 ; unité 954ab1fd401c43e4bc2c0f3fb3c7db47
+this derivation will be built:
+[…]
+building '/nix/store/lsm8gbi933iffhjlq3nv0hkvna107112-rustc-1.93.1-src.tar.drv'...
+rustc> B31 : bibliothèques vendues retirées : 3187
+/nix/store/xmk5g81fdv5lnwax80yfjsmvhb1hwmxh-rustc-1.93.1-src.tar
+code : 0 ; fin : 2026-11-28T23:12:43Z
