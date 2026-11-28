@@ -366,7 +366,9 @@
             echo "B26 : LIBS ($(date -u +%FT%TZ))"; make -f minicargo.mk LIBS $flags
             echo "B26 : rustc ($(date -u +%FT%TZ))"; make -f minicargo.mk output/rustc $flags
             echo "B26 : cargo ($(date -u +%FT%TZ))"; make -f minicargo.mk output/cargo $flags
-            echo "B26 : bibliothèque standard par rustc ($(date -u +%FT%TZ))"; make -C run_rustc $flags
+            # Passage 3 : sans MINICARGO_DEFER_CODEGEN, minicargo ne passe plus `-C emit-build-command` (option de mrustc,
+            # tools/minicargo/build.cpp) au rustc obtenu, qui la refusait au passage 2. Guix ne pose pas cette variable.
+            echo "B26 : bibliothèque standard par rustc ($(date -u +%FT%TZ))"; env -u MINICARGO_DEFER_CODEGEN make -C run_rustc $flags
             echo "B26 : fin de construction ($(date -u +%FT%TZ))"
             runHook postBuild
           '';

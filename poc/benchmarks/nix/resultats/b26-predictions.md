@@ -40,6 +40,19 @@ Au passage 1, la garde a arrêté la construction à la dernière étape ([b26.m
 | M2b | La construction aboutit. `rustc --version` contient `1.90.0`, et le programme de contrôle s'exécute (M3) |
 | M5b | La garde ne se déclenche pas : il reste au moins 8 G libres |
 
+## Additif du 28/11/2026, 11:09Z : passage 3 (avant de le lancer)
+
+Au passage 2, la construction est allée au bout. La garde ne s'est pas déclenchée : il restait au moins 37 G libres. Mais la dernière étape a échoué : `error: unknown codegen option: emit-build-command`.
+- **Cause, lue dans `tools/minicargo/build.cpp` :** minicargo passe `-C emit-build-command=…` dès que `MINICARGO_DEFER_CODEGEN` est posée, y compris quand il pilote le rustc obtenu, qui ne connaît pas cette option de mrustc.
+- **Ma recette** posait cette variable pour tout le maillon (`env.MINICARGO_DEFER_CODEGEN`), comme le fait `build-1.90.0.sh` ; **Guix ne la pose pas.**
+- **Correction :** la variable est retirée pour la seule étape `run_rustc`.
+
+| N° | Prédiction |
+|---|---|
+| M2c | Le passage 3 aboutit. `rustc --version` contient `1.90.0`, et le programme de contrôle s'exécute |
+| M4c | La fermeture d'exécution du résultat ne contient aucune graine Rust |
+| M5c | Plus de 8 G libres pendant tout le passage |
+
 **Aucune durée n'est prédite.** Le plafond de Guix pour ce paquet est de 36 h.
 
 **Ce que B26 ne fait pas :** ni les maillons 1.91 et suivants, ni le wasm, ni rien sur le cluster. Pendant la construction, je prépare à sec l'inventaire du wasm (B27).

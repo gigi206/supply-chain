@@ -1,0 +1,35 @@
+# Extrait de b26-rustc190.log, passage 2 (1617805 octets, sha256 8f37e53823cabbcde7d093f0b2692180bfbb528cdc9d49bf75a54f05b8028dc9), complet hors dépôt
+début : 2026-11-28T10:28:50Z ; b26-construire.sh cf24de330823a629… ; commit 027fee7c20b072ad06215be23f7daf90048e8c00 ; attribut rustBootstrap190 ; nix (Nix) 2.34.9 ; unité 87fa0b91971c456fb41539df9c39812b
+rust-bootstrap-mrustc> B26 : construction de mrustc (2026-11-28T10:28:51Z)
+rust-bootstrap-mrustc> B26 : RUSTCSRC (2026-11-28T10:36:20Z)
+rust-bootstrap-mrustc> B26 : LIBS (2026-11-28T10:36:24Z)
+rust-bootstrap-mrustc> B26 : rustc (2026-11-28T10:38:53Z)
+rust-bootstrap-mrustc> B26 : cargo (2026-11-28T10:57:19Z)
+rust-bootstrap-mrustc> B26 : bibliothèque standard par rustc (2026-11-28T11:08:27Z)
+# dérivations construites : 1
+# 25 dernières lignes
+rust-bootstrap-mrustc>  (100.0% 0r,0w,0b,680c/680t):
+rust-bootstrap-mrustc> test -e output/cargo -a ! output/cargo-build/cargo -nt output/cargo || cp output/cargo-build/cargo output/cargo
+rust-bootstrap-mrustc> B26 : bibliothèque standard par rustc (2026-11-28T11:08:27Z)
+rust-bootstrap-mrustc> make: Entering directory '/build/mrustc-0.12.0-a822472b/run_rustc'
+rust-bootstrap-mrustc> cp ../output/rustc output/prefix-s/bin/rustc
+rust-bootstrap-mrustc> [MINICARGO] ../rustc-1.90.0-src/library/std > output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib/
+rust-bootstrap-mrustc> mkdir -p output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib/
+rust-bootstrap-mrustc> --- BUILDING core v0.0.0 (0.0% 1r,0w,43b,0c/44t)
+rust-bootstrap-mrustc> > /build/mrustc-0.12.0-a822472b/run_rustc/output/prefix-s/bin/rustc /build/mrustc-0.12.0-a822472b/rustc-1.90.0-src/library/core/src/lib.rs -o output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore.rlib --emit link,dep-info -C debug-assertions -Z force-unstable-if-unmarked -O -L output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib --crate-name core --crate-type 
+rust-bootstrap-mrustc>  (0.0% 1r,0w,43b,0c/44t): core v0.0.0
+rust-bootstrap-mrustc> error: unknown codegen option: `emit-build-command`
+rust-bootstrap-mrustc> 
+rust-bootstrap-mrustc> Process exited with non-zero exit status 1
+rust-bootstrap-mrustc> FAILING COMMAND: /build/mrustc-0.12.0-a822472b/run_rustc/output/prefix-s/bin/rustc /build/mrustc-0.12.0-a822472b/rustc-1.90.0-src/library/core/src/lib.rs -o output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore.rlib --emit link,dep-info -C debug-assertions -Z force-unstable-if-unmarked -O -L output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib --crate-name cor
+rust-bootstrap-mrustc> Env:  OUT_DIR=/build/mrustc-0.12.0-a822472b/run_rustc/output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib/build_core CARGO_CRATE_NAME=core CARGO_MANIFEST_DIR=/build/mrustc-0.12.0-a822472b/rustc-1.90.0-src/library/core CARGO_PKG_NAME=core CARGO_PKG_VERSION=0.0.0 CARGO_PKG_VERSION_MAJOR=0 CARGO_PKG_VERSION_MINOR=0 CARGO_PKG_VERSION_PATCH=0
+rust-bootstrap-mrustc>  (2.3% 0r,0w,43b,1c/44t):
+rust-bootstrap-mrustc> BUILD FAILED
+rust-bootstrap-mrustc> make: *** [Makefile:161: output/prefix-s/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd.rlib] Error 1
+rust-bootstrap-mrustc> make: Leaving directory '/build/mrustc-0.12.0-a822472b/run_rustc'
+error: Cannot build '/nix/store/62yg7n08jsiw8n8cm0c0g0vv9jkq34gc-rust-bootstrap-mrustc-1.90.0.drv'.
+       Reason: builder failed with exit code 2.
+       Output paths:
+         /nix/store/f9f557ddl964s35lgndy8kz8x6lprzw3-rust-bootstrap-mrustc-1.90.0
+         /nix/store/lqhi4dlaxh3mv72qfxzwmv0p1n4admi5-rust-bootstrap-mrustc-1.90.0-cargo
+code : 1 ; fin : 2026-11-28T11:08:31Z
