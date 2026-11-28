@@ -66,7 +66,7 @@
 - **Place faite :** je retire du store de banc les quatre sources nettoyées de 1.91.1 à 1.94.1, soit 13,1 G (`nix store delete`, chemins nommés). Leurs maillons sont déjà construits, et les archives d'origine restent, ce qui permet de les refaire. Je n'ai pas lancé de ramasse-miettes : faute de racines (`--no-link`), il effacerait tout le store. Il reste 37 G libres.
 - **Relance de la même suite, au même commit de flake, à 18:44:53Z.** Les maillons 1.92 à 1.94 sont déjà valides ; rustc 1.95.0 repart de zéro. **C1c reste la prédiction en jeu**, sans nouvelle surcharge.
 
-## Additif du 28/11/2026, vers 19:50Z : passage 5 (avant de le lancer)
+## Additif du 28/11/2026 : passage 5 (écrit avant de le lancer ; relance à 19:46:37Z)
 
 - **Passage 4 :** rustc 1.95.0 (19:09:48Z), cargo 1.95.0 (19:13:58Z) et rustc 1.96.1 (19:43:01Z) se construisent. **C1c est juste** : les 5 rustc, de 1.92.0 à 1.96.1, sont construits, chacun par le précédent.
 - **cargo 1.96.1 échoue à 19:43:22Z, à l'application des correctifs :** `Reversed (or previously applied) patch detected!` sur CVE-2026-5222. **C2 est fausse** pour 1.96.
