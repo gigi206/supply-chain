@@ -821,7 +821,9 @@
             brut = etageRustc { inherit version sha256; rustc = prec.rustc; cargo = prec.cargo; };
             rustc = pkgs.wrapRustcWith { rustc-unwrapped = brut; };
             cargo = (etageCargo { inherit rustc; rustcAmorce = prec.rustc; cargoAmorce = prec.cargo; }).overrideAttrs (o: {
-              patches = cargo191.patches; # mêmes correctifs CVE que B31 (5223 sans tests)
+              # Mêmes correctifs CVE que B31 (5223 sans tests), sauf à partir de 1.96 : la source 1.96.1 les contient
+              # déjà (les deux s'appliquent à l'envers, à blanc ; B32 passage 4).
+              patches = pkgs.lib.optionals (pkgs.lib.versionOlder version "1.96") cargo191.patches;
             });
           in { inherit brut rustc cargo; };
         chaine191 = { rustc = rustc191; cargo = cargo191; brut = rustc191Brut; };

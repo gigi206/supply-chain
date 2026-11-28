@@ -65,3 +65,14 @@
 - **À 18:39:53Z, la garde arrête la suite :** il reste 7 G libres, sous le plancher de 8 G. Ce n'est pas un échec de la recette. C1c n'est donc ni juste ni fausse à ce stade.
 - **Place faite :** je retire du store de banc les quatre sources nettoyées de 1.91.1 à 1.94.1, soit 13,1 G (`nix store delete`, chemins nommés). Leurs maillons sont déjà construits, et les archives d'origine restent, ce qui permet de les refaire. Je n'ai pas lancé de ramasse-miettes : faute de racines (`--no-link`), il effacerait tout le store. Il reste 37 G libres.
 - **Relance de la même suite, au même commit de flake, à 18:44:53Z.** Les maillons 1.92 à 1.94 sont déjà valides ; rustc 1.95.0 repart de zéro. **C1c reste la prédiction en jeu**, sans nouvelle surcharge.
+
+## Additif du 28/11/2026, vers 19:50Z : passage 5 (avant de le lancer)
+
+- **Passage 4 :** rustc 1.95.0 (19:09:48Z), cargo 1.95.0 (19:13:58Z) et rustc 1.96.1 (19:43:01Z) se construisent. **C1c est juste** : les 5 rustc, de 1.92.0 à 1.96.1, sont construits, chacun par le précédent.
+- **cargo 1.96.1 échoue à 19:43:22Z, à l'application des correctifs :** `Reversed (or previously applied) patch detected!` sur CVE-2026-5222. **C2 est fausse** pour 1.96.
+- **Vérification sur les fichiers de cargo extraits de la source 1.96.1 :** les deux correctifs, 5222 et 5223 sans tests, s'appliquent **à l'envers** à blanc (`patch -R --dry-run`, code 0). À l'endroit, chacun a un morceau qui échoue. La source 1.96.1 contient donc déjà les deux corrections.
+- **Correction :** les correctifs ne s'appliquent qu'en dessous de 1.96 (`lib.versionOlder version "1.96"`), dans b32 et dans la copie de b33. Dérivations, mesurées avant et après : cargo 1.95.0 reste `rmy8c9fp…`, cargo 1.92.0 est `ylqg55g2…`, cargo 1.96.1 passe de `zfrlylh7…` à `7mgvcqa4…`, sans correctif. Toute la fermeture de B33 en dépend : son image devient `swwf3ddp…`.
+
+| N° | Prédiction |
+|---|---|
+| C2b | cargo 1.96.1 se construit sans correctif ; B33 démarre ensuite |
