@@ -1,0 +1,7 @@
+# Extrait de b30-nodeSansWasm.log, passage 2 (1858131 octets, sha256 923b3e98cd670c2cfcf53b4415bfacfc73cea3f1de08c40f0991b84d42f2ad62), complet hors dépôt
+début : 2026-11-28T11:58:56Z ; b30-construire.sh 4bab95bf3e1e33f3… ; commit 2a867aee1642d350cae9981574bc71f0922c3f33 ; attribut nodeSansWasm ; nix (Nix) 2.34.9 ; unité 20930ae1ab384d6caf03768ad2c4d9ab
+# tests ok : 5527 ; not ok : 0
+nodejs-slim-sans-wasm-amont> /nix/store/8k22wvqcl56aijdypzwl2sm66rw0wsfw-nodejs-slim-sans-wasm-amont-24.22.3-npm/lib/node_modules/npm/bin/npm-prefix.js: interpreter directive changed from "#!/usr/bin/env node" to "/nix/store/1gnygib182pw0mb5dhnv78g989jadzqv-nodejs-slim-sans-wasm-amont-24.22.3/bin/no
+nodejs-slim-sans-wasm-amont> making symlink relative: /nix/store/8k22wvqcl56aijdypzwl2sm66rw0wsfw-nodejs-slim-sans-wasm-amont-24.22.3-npm/share/bash-completion/completions/npm
+/nix/store/1gnygib182pw0mb5dhnv78g989jadzqv-nodejs-slim-sans-wasm-amont-24.22.3
+code : 0 ; fin : 2026-11-28T12:41:52Z

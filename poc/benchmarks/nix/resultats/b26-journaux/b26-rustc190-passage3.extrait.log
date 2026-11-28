@@ -1,0 +1,18 @@
+# Extrait de b26-rustc190.log, passage 3 (3023526 octets, sha256 ccf8777be3512678171f8b52d95aa2948f6bb7ec0a92f1763db53f567303c223), complet hors dépôt
+début : 2026-11-28T11:10:06Z ; b26-construire.sh cf24de330823a629… ; commit 6ac4980957bd58adb366dc5039ed4655488a1841 ; attribut rustBootstrap190 ; nix (Nix) 2.34.9 ; unité 2983f9d0e3fd4269b7d14782d3c31d9c
+rust-bootstrap-mrustc> B26 : construction de mrustc (2026-11-28T11:10:08Z)
+rust-bootstrap-mrustc> B26 : RUSTCSRC (2026-11-28T11:26:25Z)
+rust-bootstrap-mrustc> B26 : LIBS (2026-11-28T11:26:34Z)
+rust-bootstrap-mrustc> B26 : rustc (2026-11-28T11:31:59Z)
+rust-bootstrap-mrustc> B26 : cargo (2026-11-28T11:58:02Z)
+rust-bootstrap-mrustc> B26 : bibliothèque standard par rustc (2026-11-28T12:21:44Z)
+rust-bootstrap-mrustc> B26 : fin de construction (2026-11-28T12:48:21Z)
+rust-bootstrap-mrustc> B26 : rustc 1.90 compile et exécute un programme
+rust-bootstrap-mrustc> rustc 1.90.0-stable-mrustc
+# dérivations construites : 1
+rust-bootstrap-mrustc> patching script interpreter paths in /nix/store/2n8aw6vwigpkkm5yr99dd65l0fz9gq3s-rust-bootstrap-mrustc-1.90.0-cargo
+rust-bootstrap-mrustc> Running phase: installCheckPhase
+rust-bootstrap-mrustc> rustc 1.90.0-stable-mrustc
+rust-bootstrap-mrustc> B26 : rustc 1.90 compile et exécute un programme
+/nix/store/fcd34d9vl3iniiv5pqijpyfd04acncyd-rust-bootstrap-mrustc-1.90.0
+code : 0 ; fin : 2026-11-28T12:48:27Z

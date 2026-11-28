@@ -1,0 +1,11 @@
+début : 2026-11-28T12:49:43Z ; b30-construire.sh 4bab95bf3e1e33f3… ; commit 788ad7ad5b17e67e876dd77e0562315a9637d109 ; attribut controleNode ; nix (Nix) 2.34.9 ; unité 7da38372bfec4dfcaacd5b73484365ea
+this derivation will be built:
+  /nix/store/phqh1hh3s5fa2i6r1k0p9kr5mc2pqn78-nodejs-sans-wasm-amont-controle.drv
+building '/nix/store/phqh1hh3s5fa2i6r1k0p9kr5mc2pqn78-nodejs-sans-wasm-amont-controle.drv'...
+nodejs-sans-wasm-amont-controle> B30 : v24.22.3 ; binaire 71474344 octets
+nodejs-sans-wasm-amont-controle> B30 : AGFzbQ dans le binaire : 0 ; internal/deps/amaro : 3 ; internal/deps/undici/undici : 13
+nodejs-sans-wasm-amont-controle> B30 : undici.js chargé, AGFzbQ : 2
+nodejs-sans-wasm-amont-controle> B30 : fetch 200 bonjour B30
+nodejs-sans-wasm-amont-controle> B30 : retrait des types disponible
+/nix/store/n53ynynqlnv34kd4fblywwfr50iqcryh-nodejs-sans-wasm-amont-controle
+code : 0 ; fin : 2026-11-28T12:49:45Z
