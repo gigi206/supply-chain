@@ -1,0 +1,18 @@
+# Extrait de b33-traefikFinal.log (80714 octets, sha256 2663a2591ee700022bc314dedfecf73bcb6e585fe7a3560d50c1f66f536c0fca), complet hors dépôt
+début : 2026-11-28T20:01:47Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 59c86755b92fb911cfa55628d0ec6c60954cca27 ; attribut traefikFinal ; nix (Nix) 2.34.9 ; unité aa46fd51438a4ebb9711ed0ace5e1864
+these 2 derivations will be built:
+  /nix/store/x70qlanaqh0skxwbs323l9yj09wc7rpc-traefik-complet-nix-3.7.16-go-modules.drv
+  /nix/store/480mh7rh47i2ncl82ask5lnx08bppdhm-traefik-complet-nix-3.7.16.drv
+building '/nix/store/x70qlanaqh0skxwbs323l9yj09wc7rpc-traefik-complet-nix-3.7.16-go-modules.drv'...
+traefik-complet-nix> Running phase: unpackPhase
+traefik-complet-nix> unpacking source archive /nix/store/4s3ib107grz9aaf281yz5azzpr3nlkpc-source
+traefik-complet-nix> source root is source
+[…]
+traefik-complet-nix> shrinking /nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16/bin/traefik
+traefik-complet-nix> patchelf: cannot find section '.dynamic'. The input file is most likely statically linked
+traefik-complet-nix> checking for references to /build/ in /nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16...
+traefik-complet-nix> patchelf: cannot find section '.dynamic'. The input file is most likely statically linked
+traefik-complet-nix> patching script interpreter paths in /nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16
+traefik-complet-nix> stripping (with command strip and flags -S -p) in  /nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16/bin
+/nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16
+code : 0 ; fin : 2026-11-28T20:05:30Z

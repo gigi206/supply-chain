@@ -1,0 +1,18 @@
+# Extrait de b33-liaisonLightningcssFinale.log (42509 octets, sha256 82507ae64cda444182cbab9c2ec89d1b492e605177827a050d8ebfcea0bf88c8), complet hors dépôt
+début : 2026-11-28T19:57:08Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 59c86755b92fb911cfa55628d0ec6c60954cca27 ; attribut liaisonLightningcssFinale ; nix (Nix) 2.34.9 ; unité aa46fd51438a4ebb9711ed0ace5e1864
+these 2 derivations will be built:
+  /nix/store/sfjrkby3w83102nj4ljys22yww1wws9p-lightningcss-node-1.33.0-vendor.drv
+  /nix/store/if9gqg1a9a5smqg4a6r78krdicg18wx8-lightningcss-node-1.33.0.drv
+building '/nix/store/sfjrkby3w83102nj4ljys22yww1wws9p-lightningcss-node-1.33.0-vendor.drv'...
+lightningcss-node> Unpacking to /nix/store/nr9g6j0z36wygmmpa6h48b0q6sgbkbwg-lightningcss-node-1.33.0-vendor/source-registry-0/ahash-0.7.8
+lightningcss-node> Unpacking to /nix/store/nr9g6j0z36wygmmpa6h48b0q6sgbkbwg-lightningcss-node-1.33.0-vendor/source-registry-0/ahash-0.8.12
+lightningcss-node> Unpacking to /nix/store/nr9g6j0z36wygmmpa6h48b0q6sgbkbwg-lightningcss-node-1.33.0-vendor/source-registry-0/aho-corasick-1.1.3
+[…]
+lightningcss-node> Running phase: fixupPhase
+lightningcss-node> shrinking RPATHs of ELF executables and libraries in /nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0
+lightningcss-node> shrinking /nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0/lib/lightningcss.linux-x64-gnu.node
+lightningcss-node> checking for references to /build/ in /nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0...
+lightningcss-node> patching script interpreter paths in /nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0
+lightningcss-node> stripping (with command strip and flags -S -p) in  /nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0/lib
+/nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0
+code : 0 ; fin : 2026-11-28T20:01:42Z

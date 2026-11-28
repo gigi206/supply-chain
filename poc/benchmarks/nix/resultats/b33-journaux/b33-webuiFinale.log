@@ -1,0 +1,30 @@
+début : 2026-11-28T20:01:42Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 59c86755b92fb911cfa55628d0ec6c60954cca27 ; attribut webuiFinale ; nix (Nix) 2.34.9 ; unité aa46fd51438a4ebb9711ed0ace5e1864
+this derivation will be built:
+  /nix/store/diizygjyj57bvkdpgkr5z5vv5iy8lnnw-traefik-webui-3.7.16-finale.drv
+building '/nix/store/diizygjyj57bvkdpgkr5z5vv5iy8lnnw-traefik-webui-3.7.16-finale.drv'...
+traefik-webui> Running phase: unpackPhase
+traefik-webui> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+traefik-webui> source root is traefik-webui-source-3.7.16
+traefik-webui> Running phase: patchPhase
+traefik-webui> Running phase: updateAutotoolsGnuConfigScriptsPhase
+traefik-webui> Running phase: buildPhase
+traefik-webui> vite v8.2.2 building client environment for production...
+traefik-webui> ✓ 1116 modules transformed.
+traefik-webui> computing gzip size...
+traefik-webui> static/index.html                                     0.91 kB │ gzip:   0.51 kB
+traefik-webui> static/assets/scriptVerificationWorker-C9wwA5Qa.js   15.77 kB
+traefik-webui> static/assets/index-DTNwt7ba.js                     984.25 kB │ gzip: 325.97 kB
+traefik-webui> 
+traefik-webui> ✓ built in 549ms
+traefik-webui> [plugin builtin:vite-reporter] 
+traefik-webui> (!) Some chunks are larger than 500 kB after minification. Consider:
+traefik-webui> - Using dynamic import() to code-split the application
+traefik-webui> - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+traefik-webui> - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+traefik-webui> Running phase: installPhase
+traefik-webui> Running phase: fixupPhase
+traefik-webui> shrinking RPATHs of ELF executables and libraries in /nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale
+traefik-webui> checking for references to /build/ in /nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale...
+traefik-webui> patching script interpreter paths in /nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale
+/nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale
+code : 0 ; fin : 2026-11-28T20:01:47Z

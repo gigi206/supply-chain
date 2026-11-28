@@ -1,0 +1,18 @@
+# Extrait de b33-liaisonRolldownFinale.log (69391 octets, sha256 a2aa57c0998167c937c1864c0d231c4651692598a9c4dc82e466b4fdfb65ddb2), complet hors dépôt
+début : 2026-11-28T19:51:18Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 49684f37f4d5bead8797d6b2483316b3c68fdc23 ; attribut liaisonRolldownFinale ; nix (Nix) 2.34.9 ; unité aa46fd51438a4ebb9711ed0ace5e1864
+these 2 derivations will be built:
+  /nix/store/mdqxpczs7rcrii36kw3rcjjzanmyzirw-rolldown-binding-1.2.6-vendor.drv
+  /nix/store/z4gahf7bnyfr585mcn7czgipv4agrb6c-rolldown-binding-1.2.6.drv
+building '/nix/store/mdqxpczs7rcrii36kw3rcjjzanmyzirw-rolldown-binding-1.2.6-vendor.drv'...
+rolldown-binding> Unpacking to /nix/store/qbvrvpp3b937rwy19b5gwfji5fnv8712-rolldown-binding-1.2.6-vendor/source-registry-0/adler2-2.0.1
+rolldown-binding> Unpacking to /nix/store/qbvrvpp3b937rwy19b5gwfji5fnv8712-rolldown-binding-1.2.6-vendor/source-registry-0/ahash-0.8.12
+rolldown-binding> Unpacking to /nix/store/qbvrvpp3b937rwy19b5gwfji5fnv8712-rolldown-binding-1.2.6-vendor/source-registry-0/aho-corasick-1.1.4
+[…]
+rolldown-binding> Running phase: fixupPhase
+rolldown-binding> shrinking RPATHs of ELF executables and libraries in /nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6
+rolldown-binding> shrinking /nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6/lib/rolldown-binding.linux-x64-gnu.node
+rolldown-binding> checking for references to /build/ in /nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6...
+rolldown-binding> patching script interpreter paths in /nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6
+rolldown-binding> stripping (with command strip and flags -S -p) in  /nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6/lib
+/nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6
+code : 0 ; fin : 2026-11-28T19:57:08Z

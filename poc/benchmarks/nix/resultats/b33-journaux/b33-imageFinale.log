@@ -1,0 +1,89 @@
+début : 2026-11-28T20:05:30Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 59c86755b92fb911cfa55628d0ec6c60954cca27 ; attribut imageFinale ; nix (Nix) 2.34.9 ; unité aa46fd51438a4ebb9711ed0ace5e1864
+these 7 derivations will be built:
+  /nix/store/mkp7bwybnvqzixx118g3rb1mihgbd2pk-traefik-base.json.drv
+  /nix/store/qnssc40izwzmxnqja5mbf4hxi6i0lmqq-traefik-customisation-layer.drv
+  /nix/store/h6nrasx7mfa8ci5xczh36rmq0lws7nmi-excludePaths.drv
+  /nix/store/i45ay1nb6cb8wzl2n2263k62yr4dwc72-layers.json.drv
+  /nix/store/aqw1drv7hn855mx4b1nvb42439hvfy7n-traefik-conf.json.drv
+  /nix/store/f8pw5l1ljp9276l20z7rmlgjflkczfid-stream-traefik.drv
+  /nix/store/swwf3ddp92smv7af9dwmd8ki9cyw7cig-traefik.tar.gz.drv
+these 10 paths will be fetched (646.8 KiB download, 1.6 MiB unpacked):
+  /nix/store/8knnsi4yjzj37586l103piawicskvgqf-fakeroot-1.37.2
+  /nix/store/mxpzmyi6nhfk82gkg42ydarwxmha123d-getopt-1.1.6
+  /nix/store/08dv67w585sm3qpmnl8nr78j6xfi03fz-jq-1.8.2
+  /nix/store/6xykgw2bgwf1hc3299142m17xf4qzkys-jq-1.8.2-bin
+  /nix/store/rdghl6qwqkg813j4fw9bkr3hnl9lck67-jq-1.8.2-dev
+  /nix/store/549b30cgcl01phpmvq266s8p5zslmg1b-lndir-1.0.5
+  /nix/store/9d0sg2bzh614k3ln9vzhw6m46js7kxr5-oniguruma-6.9.10-lib
+  /nix/store/ihy97wv51rb0s0xf3g6babxmafzxrrx1-pigz-2.8
+  /nix/store/4zpy0cxh7vqpa3hzpq962z6gmlmp58mn-stream
+  /nix/store/hhjnwi2zprm91fxycf0946m4r20fqhgv-stream
+copying path '/nix/store/ihy97wv51rb0s0xf3g6babxmafzxrrx1-pigz-2.8' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+copying path '/nix/store/4zpy0cxh7vqpa3hzpq962z6gmlmp58mn-stream' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+copying path '/nix/store/9d0sg2bzh614k3ln9vzhw6m46js7kxr5-oniguruma-6.9.10-lib' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+copying path '/nix/store/mxpzmyi6nhfk82gkg42ydarwxmha123d-getopt-1.1.6' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+copying path '/nix/store/549b30cgcl01phpmvq266s8p5zslmg1b-lndir-1.0.5' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+building '/nix/store/mkp7bwybnvqzixx118g3rb1mihgbd2pk-traefik-base.json.drv'...
+copying path '/nix/store/8knnsi4yjzj37586l103piawicskvgqf-fakeroot-1.37.2' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+copying path '/nix/store/08dv67w585sm3qpmnl8nr78j6xfi03fz-jq-1.8.2' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+copying path '/nix/store/hhjnwi2zprm91fxycf0946m4r20fqhgv-stream' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+copying path '/nix/store/6xykgw2bgwf1hc3299142m17xf4qzkys-jq-1.8.2-bin' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+building '/nix/store/qnssc40izwzmxnqja5mbf4hxi6i0lmqq-traefik-customisation-layer.drv'...
+copying path '/nix/store/rdghl6qwqkg813j4fw9bkr3hnl9lck67-jq-1.8.2-dev' from 'file:///home/gigi/.cache/supply-chain-poc/nix-cache/cache-openbao'...
+building '/nix/store/h6nrasx7mfa8ci5xczh36rmq0lws7nmi-excludePaths.drv'...
+building '/nix/store/i45ay1nb6cb8wzl2n2263k62yr4dwc72-layers.json.drv'...
+layers.json> structuredAttrs is enabled
+building '/nix/store/aqw1drv7hn855mx4b1nvb42439hvfy7n-traefik-conf.json.drv'...
+traefik-conf.json> {
+traefik-conf.json>   "architecture": "amd64",
+traefik-conf.json>   "config": {
+traefik-conf.json>     "Entrypoint": [
+traefik-conf.json>       "/nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16/bin/traefik"
+traefik-conf.json>     ],
+traefik-conf.json>     "Env": [
+traefik-conf.json>       "SSL_CERT_FILE=/nix/store/p8b33l9rs2y8cyak38q5vvfnc8nfi3gv-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt"
+traefik-conf.json>     ],
+traefik-conf.json>     "User": "65532:65532"
+traefik-conf.json>   },
+traefik-conf.json>   "os": "linux",
+traefik-conf.json>   "store_dir": "/nix/store",
+traefik-conf.json>   "from_image": null,
+traefik-conf.json>   "store_layers": [
+traefik-conf.json>     [
+traefik-conf.json>       "/nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54"
+traefik-conf.json>     ],
+traefik-conf.json>     [
+traefik-conf.json>       "/nix/store/wrvmw7a3xidvny7n0za9dpxhfrln8c6m-iana-etc-20251215"
+traefik-conf.json>     ],
+traefik-conf.json>     [
+traefik-conf.json>       "/nix/store/p8b33l9rs2y8cyak38q5vvfnc8nfi3gv-nss-cacert-3.131.1"
+traefik-conf.json>     ],
+traefik-conf.json>     [
+traefik-conf.json>       "/nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f"
+traefik-conf.json>     ],
+traefik-conf.json>     [
+traefik-conf.json>       "/nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16"
+traefik-conf.json>     ]
+traefik-conf.json>   ],
+traefik-conf.json>   "customisation_layer": "/nix/store/hvlvkg6aybv9r57f6h8xyrsrg2rr0jzk-traefik-customisation-layer",
+traefik-conf.json>   "repo_tag": "traefik:3.7.16-complet",
+traefik-conf.json>   "created": "1970-01-01T00:00:01+00:00",
+traefik-conf.json>   "mtime": "1970-01-01T00:00:01+00:00",
+traefik-conf.json>   "uid": "0",
+traefik-conf.json>   "gid": "0",
+traefik-conf.json>   "uname": "root",
+traefik-conf.json>   "gname": "root"
+traefik-conf.json> }
+building '/nix/store/f8pw5l1ljp9276l20z7rmlgjflkczfid-stream-traefik.drv'...
+building '/nix/store/swwf3ddp92smv7af9dwmd8ki9cyw7cig-traefik.tar.gz.drv'...
+traefik.tar.gz> No 'fromImage' provided
+traefik.tar.gz> Creating layer 1 from paths: ['/nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54']
+traefik.tar.gz> Creating layer 2 from paths: ['/nix/store/wrvmw7a3xidvny7n0za9dpxhfrln8c6m-iana-etc-20251215']
+traefik.tar.gz> Creating layer 3 from paths: ['/nix/store/p8b33l9rs2y8cyak38q5vvfnc8nfi3gv-nss-cacert-3.131.1']
+traefik.tar.gz> Creating layer 4 from paths: ['/nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f']
+traefik.tar.gz> Creating layer 5 from paths: ['/nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16']
+traefik.tar.gz> Creating layer 6 with customisation...
+traefik.tar.gz> Adding manifests...
+traefik.tar.gz> Done.
+/nix/store/sh3pdihi114pw2j0l0ixniglkm7c22pr-traefik.tar.gz
+code : 0 ; fin : 2026-11-28T20:05:33Z

@@ -1,0 +1,29 @@
+début : 2026-11-28T20:10:17Z ; b33-temoin.sh 35c84210fc774ffe… ; commit 567b44a5987b4e977a8af373e573695e598c3def ; podman version 5.7.0
+     image : /nix/store/sh3pdihi114pw2j0l0ixniglkm7c22pr-traefik.tar.gz ; 51788895 octets ; sha256 adf123c63bac6e5d…
+     traefik : /nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16 ; binaire sha256 4f4cf4281789b98e… ; webuiFinale : /nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale
+## T1 : configuration et couches
+     config : {"Entrypoint":["/nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16/bin/traefik"],"Cmd":null,"User":"65532:65532","ExposedPorts":null,"Env":["SSL_CERT_FILE=/nix/store/p8b33l9rs2y8cyak38q5vvfnc8nfi3gv-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt"]}
+     couches : 6 ; entrées : 1356
+     chemins de store : mailcap-2.1.54 traefik-complet-nix-3.7.16 tzdata-2026f nss-cacert-3.131.1 iana-etc-20251215
+     shell : 0 ; node : 0 ; rustc/cargo : 0
+## T2 : exécution par podman sans root (lecture seule, sans capacités, no-new-privileges, 127.0.0.1)
+     identifiant : aed180a815ce ; étiquette restante : non
+     podman run ID version : Version: 3.7.16;Codename: cheddar;Go version: go1.26.11;Built: I don't remember exactly;OS/Arch: linux/amd64
+     état running ; User déclaré « 65532:65532 »
+     /proc/<pid>/status Uid : 165531 165531 165531 165531 ; CapEff : 0000000000000000
+     /ping : HTTP 200 ; corps « OK »
+     /api/version : HTTP 200 ; {"Version":"3.7.16","Codename":"cheddar","startDate":"2026-11-28T20:10:24.656732136Z"}
+     /dashboard/ : HTTP 200 ; 689 octets
+     /dashboard/assets/index-DTNwt7ba.js : HTTP 200 ; IDENTIQUE à webuiFinale
+     /dashboard/assets/scriptVerificationWorker-C9wwA5Qa.js : HTTP 200 ; IDENTIQUE à webuiFinale
+     index.html servi et index.html de webuiFinale : différents (traefik peut réécrire la base)
+     journal : 0 ERR, 3 WRN, 6 INF
+       2026-11-28T20:10:24Z WRN Traefik can reject some encoded characters in the request path. When your backend is not fully compliant with [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), it is recommended to set t
+       2026-11-28T20:10:24Z WRN aliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving var
+       2026-11-28T20:10:24Z WRN aliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving var
+     exec /bin/sh : refusé (pas de shell)
+## T3 : nettoyage
+     conteneurs restants : 0 ; image restante : 0
+## T4 : reconstruction de l'image
+     nix build --rebuild de l'image : sortie IDENTIQUE (code 0)
+fin : 2026-11-28T20:10:27Z
