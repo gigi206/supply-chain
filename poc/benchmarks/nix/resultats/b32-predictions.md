@@ -27,4 +27,24 @@
 | C3 | Chaque nettoyage de `vendor/` retire plusieurs milliers de bibliothèques |
 | C4 | La fermeture d'exécution de `rustc-1.96.1` ne contient aucune graine Rust, ni rien de mrustc |
 
+## Additif du 28/11/2026 : diagnostic du passage 1, et passage 2 (avant de le lancer)
+
+**Passage 1 (14:53Z à 14:55:47Z) :** rustc 1.92.0 échoue en 26 s : `the lock file …/Cargo.lock needs to be updated but --frozen was passed`. **C1 est fausse.**
+
+**Diagnostic** (rustc192Diag, bootstrap verbeux, arbre gardé, puis empreintes par phase) :
+- **La commande :** l'échec vient de `cargo build … --frozen --features "llvm max_level_info" --manifest-path compiler/rustc/Cargo.toml`, lancé par le bootstrap avec notre cargo 1.91.1. Il se reproduit hors de Nix dans l'arbre gardé, par `nix shell --store`.
+- **Le verrou de l'arbre :** il est **exactement** le `Cargo.lock` de 1.91.1 (sha256 `b89b588a…`), et non celui de l'archive 1.92.0 (`e832b4a5…`). Les empreintes par phase montrent `e832…` après le dépaquetage, avant `configure` et avant la construction : il est donc remplacé **pendant** le bootstrap.
+- **Cause, lue dans `src/bootstrap/src/core/build_steps/compile.rs` de 1.92 :** pour stage0, le bootstrap recopie la bibliothèque du compilateur d'amorçage (`cp_link_r(initial_sysroot/lib, stage0-sysroot/lib)`). Celle de notre rustc 1.91.1 contient `lib/rustlib/rustc-src/rust`, une copie de ses sources (le composant `rustc-dev`, que la recette de nixpkgs installe par défaut avec `enableRustcDev = true`). Le même chemin du sysroot est un lien vers la racine de la source en cours de construction (même fichier, plus bas). La copie écrase donc la source 1.92 par celle de 1.91.
+- **Pourquoi 1.91 était passé :** l'amorce mrustc n'avait pas `rustc-src`. Un rustc publié n'en a pas non plus.
+- Le nettoyage de `vendor/` n'est pas en cause : cargo 1.91 accepte en `--frozen` la source 1.92, nettoyée ou non, hors du bootstrap.
+
+**Corrections, qui forcent la reconstruction de 1.91 :**
+1. **Maillons sans `rustc-dev`** (`enableRustcDev = false`).
+2. **Source nettoyée par version, en dérivation à part** (`sourceRustcNettoyee`), donnée à rustc et à cargo, sur le modèle de B26. Au passage 1, le cargo 1.91 recevait l'archive brute avec ses bibliothèques précompilées, ce qui allait contre la règle de B29. Désormais, chaque archive brute n'a qu'un dépendant, sa dérivation de nettoyage.
+
+| N° | Prédiction |
+|---|---|
+| C0 | rustc et cargo 1.91.1 se reconstruisent avec ces deux corrections |
+| C1b | rustc 1.92.0 passe l'étape où il échouait, et les 5 maillons se construisent |
+
 **Aucune durée n'est prédite.** Pour repère, le seul maillon mesuré, rustc 1.91.1 en B31, a pris 43 min. Garde de disque à 8 G. Les maillons sont enchaînés par [b32-suite.sh](../b32-suite.sh), qui s'arrête au premier échec.

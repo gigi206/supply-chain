@@ -1,0 +1,158 @@
+début : 2026-11-28T14:53:03Z ; b32-construire.sh 7487ff21493a00dd… ; commit 8d2cadb8863d2793d2dc487314c8466b2edb6192 ; attribut rustc192 ; nix (Nix) 2.34.9 ; unité 34c7ef619c35468693ed9d19751a8ad4
+these 3 derivations will be built:
+  /nix/store/sbl8bgrmbpj2va9v6rwlgyzaw496nhcl-rustc-1.92.0-src.tar.gz.drv
+  /nix/store/0nrni0574dzfiq9ylr0ai131j87y1cd4-rustc-1.92.0.drv
+  /nix/store/x7wabaxjpjqb4fp96p8zljs2p2z62040-rustc-wrapper-1.92.0.drv
+building '/nix/store/sbl8bgrmbpj2va9v6rwlgyzaw496nhcl-rustc-1.92.0-src.tar.gz.drv'...
+rustc> structuredAttrs is enabled
+rustc> 
+rustc> trying https://static.rust-lang.org/dist/rustc-1.92.0-src.tar.gz
+rustc>   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+rustc>                                  Dload  Upload  Total   Spent   Left   Speed
+rustc> 100 610.6M 100 610.6M   0      0  5.32M      0   01:54   01:54          5.54M
+building '/nix/store/0nrni0574dzfiq9ylr0ai131j87y1cd4-rustc-1.92.0.drv'...
+rustc> structuredAttrs is enabled
+rustc> Running phase: unpackPhase
+rustc> unpacking source archive /nix/store/dlybphal7i8gll2vf0m3n9wr3x2rls4n-rustc-1.92.0-src.tar.gz
+rustc> source root is rustc-1.92.0-src
+rustc> setting SOURCE_DATE_EPOCH to timestamp 1765198352 of file "rustc-1.92.0-src/x.py"
+rustc> Running phase: patchPhase
+rustc> patching script interpreter paths in src/etc
+rustc> src/etc/rust-gdb: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> src/etc/cpu-usage-over-time-plot.sh: interpreter directive changed from "#!/bin/bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> src/etc/rust-gdbgui: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> src/etc/installer/pkg/postinstall: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> src/etc/cat-and-grep.sh: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> src/etc/dec2flt_table.py: interpreter directive changed from "#!/usr/bin/env python3" to "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/bin/python3"
+rustc> src/etc/htmldocck.py: interpreter directive changed from "#!/usr/bin/env python" to "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/bin/python"
+rustc> src/etc/rust-lldb: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> src/etc/generate-deriving-span-tests.py: interpreter directive changed from "#!/usr/bin/env python" to "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/bin/python"
+rustc> src/etc/generate-keyword-tests.py: interpreter directive changed from "#!/usr/bin/env python" to "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/bin/python"
+rustc> src/etc/indenter: interpreter directive changed from "#!/usr/bin/env python" to "/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18/bin/python"
+rustc> src/etc/pre-push.sh: interpreter directive changed from "#!/usr/bin/env bash" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash"
+rustc> B31 : bibliothèques vendues retirées : 3177
+rustc> Running phase: updateAutotoolsGnuConfigScriptsPhase
+rustc> Running phase: configurePhase
+rustc> patching script interpreter paths in ./configure
+rustc> ./configure: interpreter directive changed from "#!/bin/sh" to "/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/sh"
+rustc> configure flags: --prefix=/nix/store/8a0xk8drnhdamd0hl34s0301c1z6qlzr-rustc-1.92.0 --sysconfdir=/nix/store/8a0xk8drnhdamd0hl34s0301c1z6qlzr-rustc-1.92.0/etc --release-channel=stable --set=build.rustc=/nix/store/21ga2v5r7j1b23ckrip7vzq11vvr4c81-rustc-wrapper-1.91.1/bin/rustc --set=build.cargo=/nix/store/8b1ls502zq3m6ryaz41zqk92327gamc8-cargo-1.91.1/bin/cargo --tools=rustc\,rustdoc\,rust-analyzer-proc-macro-srv --enable-rpath --enable-vendor --disable-lld --build=x86_64-unknown-linux-gnu --host=x86_64-unknown-linux-gnu --target=wasm32-unknown-unknown\,wasm32v1-none\,bpfel-unknown-none\,bpfeb-unknown-none\,x86_64-unknown-linux-gnu --set=target.\"x86_64-unknown-linux-gnu\".cc=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/cc --set=target.\"x86_64-unknown-linux-gnu\".cc=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/cc --set=target.\"x86_64-unknown-linux-gnu\".cc=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/cc --set=target.\"x86_64-unknown-linux-gnu\".linker=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/cc --set=target.\"x86_64-unknown-linux-gnu\".linker=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/cc --set=target.\"x86_64-unknown-linux-gnu\".linker=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/cc --set=target.\"x86_64-unknown-linux-gnu\".cxx=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/c++ --set=target.\"x86_64-unknown-linux-gnu\".cxx=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/c++ --set=target.\"x86_64-unknown-linux-gnu\".cxx=/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0/bin/c++ --set=target.\"x86_64-unknown-linux-gnu\".crt-static=false --set=target.\"x86_64-unknown-linux-gnu\".crt-static=false --set=target.\"x86_64-unknown-linux-gnu\".crt-static=false --enable-llvm-link-shared --set=target.\"x86_64-unknown-linux-gnu\".llvm-config=/nix/store/cllpiyp2nl7q69mpy9di2j0rqiglbny8-llvm-21.1.8-dev/bin/llvm-config --set=target.\"x86_64-unknown-linux-gnu\".llvm-config=/nix/store/cllpiyp2nl7q69mpy9di2j0rqiglbny8-llvm-21.1.8-dev/bin/llvm-config --set=target.\"x86_64-unknown-linux-gnu\".llvm-config=/nix/store/cllpiyp2nl7q69mpy9di2j0rqiglbny8-llvm-21.1.8-dev/bin/llvm-config --set=target.wasm32-unknown-unknown.optimized-compiler-builtins=false --set=target.wasm32v1-none.optimized-compiler-builtins=false --enable-profiler --set=rust.frame-pointers
+rustc> configure: processing command line
+rustc> configure:
+rustc> configure: build.configure-args := ['--prefix=/nix/store/8a0xk8drnhdamd0hl34s0301 ...
+rustc> configure: install.prefix       := /nix/store/8a0xk8drnhdamd0hl34s0301c1z6qlzr-ru ...
+rustc> configure: install.sysconfdir   := /nix/store/8a0xk8drnhdamd0hl34s0301c1z6qlzr-ru ...
+rustc> configure: rust.channel         := stable
+rustc> configure: build.rustc          := /nix/store/21ga2v5r7j1b23ckrip7vzq11vvr4c81-ru ...
+rustc> configure: build.cargo          := /nix/store/8b1ls502zq3m6ryaz41zqk92327gamc8-ca ...
+rustc> configure: target."x86_64-unknown-linux-gnu".cc := /nix/store/1pin5ppvqb4k98yms7x ...
+rustc> configure: target."x86_64-unknown-linux-gnu".cc := /nix/store/1pin5ppvqb4k98yms7x ...
+rustc> configure: target."x86_64-unknown-linux-gnu".cc := /nix/store/1pin5ppvqb4k98yms7x ...
+rustc> configure: target."x86_64-unknown-linux-gnu".linker := /nix/store/1pin5ppvqb4k98y ...
+rustc> configure: target."x86_64-unknown-linux-gnu".linker := /nix/store/1pin5ppvqb4k98y ...
+rustc> configure: target."x86_64-unknown-linux-gnu".linker := /nix/store/1pin5ppvqb4k98y ...
+rustc> configure: target."x86_64-unknown-linux-gnu".cxx := /nix/store/1pin5ppvqb4k98yms7 ...
+rustc> configure: target."x86_64-unknown-linux-gnu".cxx := /nix/store/1pin5ppvqb4k98yms7 ...
+rustc> configure: target."x86_64-unknown-linux-gnu".cxx := /nix/store/1pin5ppvqb4k98yms7 ...
+rustc> configure: target."x86_64-unknown-linux-gnu".crt-static := False
+rustc> configure: target."x86_64-unknown-linux-gnu".crt-static := False
+rustc> configure: target."x86_64-unknown-linux-gnu".crt-static := False
+rustc> configure: target."x86_64-unknown-linux-gnu".llvm-config := /nix/store/cllpiyp2nl ...
+rustc> configure: target."x86_64-unknown-linux-gnu".llvm-config := /nix/store/cllpiyp2nl ...
+rustc> configure: target."x86_64-unknown-linux-gnu".llvm-config := /nix/store/cllpiyp2nl ...
+rustc> configure: target.wasm32-unknown-unknown.optimized-compiler-builtins := False
+rustc> configure: target.wasm32v1-none.optimized-compiler-builtins := False
+rustc> configure: rust.frame-pointers  := True
+rustc> configure: build.tools          := ['rustc', 'rustdoc', 'rust-analyzer-proc-macro ...
+rustc> configure: rust.rpath           := True
+rustc> configure: build.vendor         := True
+rustc> configure: rust.lld             := False
+rustc> configure: build.build          := x86_64-unknown-linux-gnu
+rustc> configure: build.host           := ['x86_64-unknown-linux-gnu']
+rustc> configure: build.target         := ['wasm32-unknown-unknown', 'wasm32v1-none', 'b ...
+rustc> configure: llvm.link-shared     := True
+rustc> configure: build.profiler       := True
+rustc> configure: profile              := dist
+rustc> configure:
+rustc> configure: writing `bootstrap.toml` in current directory
+rustc> configure:
+rustc> configure: run `python3 /build/rustc-1.92.0-src/x.py --help`
+rustc> Running phase: buildPhase
+rustc> build flags: -j16 SHELL=/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9/bin/bash
+rustc> Building bootstrap
+rustc> warning: a `-j` argument was passed to Cargo but Cargo is also configured with an external jobserver in its environment, ignoring the `-j` parameter
+rustc>    Compiling proc-macro2 v1.0.89
+rustc>    Compiling unicode-ident v1.0.13
+rustc>    Compiling memchr v2.7.4
+rustc>    Compiling version_check v0.9.5
+rustc>    Compiling typenum v1.17.0
+rustc>    Compiling libc v0.2.174
+rustc>    Compiling shlex v1.3.0
+rustc>    Compiling crossbeam-utils v0.8.20
+rustc>    Compiling regex-syntax v0.8.5
+rustc>    Compiling serde v1.0.215
+rustc>    Compiling pkg-config v0.3.31
+rustc>    Compiling heck v0.5.0
+rustc>    Compiling anstyle v1.0.10
+rustc>    Compiling clap_lex v0.7.2
+rustc>    Compiling cfg-if v1.0.0
+rustc>    Compiling semver v1.0.23
+rustc>    Compiling log v0.4.22
+rustc>    Compiling cc v1.2.28
+rustc>    Compiling clap_builder v4.5.20
+rustc>    Compiling serde_json v1.0.132
+rustc>    Compiling same-file v1.0.6
+rustc>    Compiling object v0.37.3
+rustc>    Compiling ryu v1.0.18
+rustc>    Compiling generic-array v0.14.7
+rustc>    Compiling walkdir v2.5.0
+rustc>    Compiling cpufeatures v0.2.15
+rustc>    Compiling itoa v1.0.11
+rustc>    Compiling bootstrap v0.0.0 (/build/rustc-1.92.0-src/src/bootstrap)
+rustc>    Compiling aho-corasick v1.1.3
+rustc>    Compiling termcolor v1.4.1
+rustc>    Compiling home v0.5.11
+rustc>    Compiling crossbeam-epoch v0.9.18
+rustc>    Compiling quote v1.0.37
+rustc>    Compiling crossbeam-deque v0.8.5
+rustc>    Compiling cmake v0.1.54
+rustc>    Compiling syn v2.0.87
+rustc>    Compiling filetime v0.2.26
+rustc>    Compiling lzma-sys v0.1.20
+rustc>    Compiling tar v0.4.44
+rustc>    Compiling regex-automata v0.4.9
+rustc>    Compiling xz2 v0.1.7
+rustc>    Compiling crypto-common v0.1.6
+rustc>    Compiling block-buffer v0.10.4
+rustc>    Compiling digest v0.10.7
+rustc>    Compiling sha2 v0.10.8
+rustc>    Compiling toml v0.5.11
+rustc>    Compiling clap_derive v4.5.18
+rustc>    Compiling serde_derive v1.0.215
+rustc>    Compiling bstr v1.10.0
+rustc>    Compiling globset v0.4.15
+rustc>    Compiling opener v0.8.2
+rustc>    Compiling ignore v0.4.23
+rustc>    Compiling clap v4.5.20
+rustc>    Compiling clap_complete v4.5.37
+rustc>    Compiling build_helper v0.1.0 (/build/rustc-1.92.0-src/src/build_helper)
+rustc>     Finished `dev` profile [unoptimized] target(s) in 23.75s
+rustc> WARNING: The `change-id` is missing in the `bootstrap.toml`. This means that you will not be able to track the major changes made to the bootstrap configurations.
+rustc> NOTE: to silence this warning, add `change-id = 147888` or `change-id = "ignore"` at the top of `bootstrap.toml`
+rustc> Building stage1 compiler artifacts (stage0 -> stage1, x86_64-unknown-linux-gnu)
+rustc> error: the lock file /build/rustc-1.92.0-src/Cargo.lock needs to be updated but --frozen was passed to prevent this
+rustc> If you want to try to generate the lock file without accessing the network, remove the --frozen flag and use --offline instead.
+rustc> Build completed unsuccessfully in 0:00:26
+rustc> make: *** [Makefile:19: all] Error 1
+error: Cannot build '/nix/store/0nrni0574dzfiq9ylr0ai131j87y1cd4-rustc-1.92.0.drv'.
+       Reason: builder failed with exit code 2.
+       Output paths:
+         /nix/store/8a0xk8drnhdamd0hl34s0301c1z6qlzr-rustc-1.92.0
+         /nix/store/kzldgzq1ll8k46d0n031l66rkhbxx63a-rustc-1.92.0-doc
+         /nix/store/v7jrcjjgcnrd0fd1n3h09s3m7zjf3917-rustc-1.92.0-man
+error: Cannot build '/nix/store/x7wabaxjpjqb4fp96p8zljs2p2z62040-rustc-wrapper-1.92.0.drv'.
+       Reason: 1 dependency failed.
+       Output paths:
+         /nix/store/irhrfip2ylql5a3iahb71c6iklhwmanp-rustc-wrapper-1.92.0
+         /nix/store/kyarjr6bbrqwysy71gs79i615wmvs9r2-rustc-wrapper-1.92.0-man
+         /nix/store/wc6qrbnnrhqn14zy3afq61baxx9q7sxd-rustc-wrapper-1.92.0-doc
+code : 1 ; fin : 2026-11-28T14:55:47Z

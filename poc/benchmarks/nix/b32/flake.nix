@@ -760,16 +760,27 @@
           passthru = { inherit (amorce190) targetPlatforms targetPlatformsWithHostTools badTargetPlatforms llvm llvmPackages src; };
           meta = { description = "rustc 1.90.0 de B26, bibliothèque réduite à std"; };
         });
+        # B32, passage 2 : (1) source nettoyée par version, dérivation à part, reçue par rustc ET cargo (seule la dérivation de
+        # nettoyage reçoit l'archive d'origine, règle de B29) ; (2) maillons sans rustc-dev : le bootstrap 1.92 recopie la
+        # bibliothèque du compilateur d'amorçage (compile.rs, cp_link_r de initial_sysroot/lib), dont rustc-src/rust (copie des
+        # sources de 1.91) écrasait la source 1.92 par un lien du sysroot de stage0, Cargo.lock compris.
+        sourceRustcNettoyee = { version, sha256 }:
+          let
+            brute = pkgs.fetchurl { url = "https://static.rust-lang.org/dist/rustc-${version}-src.tar.gz"; inherit sha256; };
+          in (pkgs.runCommand "rustc-${version}-src.tar" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            tar -xzf ${brute}
+            chmod -R u+w rustc-${version}-src
+            python3 ${./../b31-nettoyer-vendor.py} rustc-${version}-src/vendor
+            tar --sort=name --mtime=@1 --owner=0 --group=0 --numeric-owner -cf $out rustc-${version}-src
+          '').overrideAttrs (o: { passthru = (o.passthru or { }) // { isReleaseTarball = true; }; });
         etageRustc = { version, sha256, rustc, cargo }:
           (pkgs.rust_1_95.packages.stable.rustc-unwrapped.override {
             inherit version sha256 rustc cargo;
             rustfmt = null;
             patches = [ ];
+            enableRustcDev = false;
           }).overrideAttrs (o: {
-            nativeBuildInputs = (o.nativeBuildInputs or [ ]) ++ [ pkgs.python3 ];
-            postPatch = (o.postPatch or "") + ''
-              python3 ${./../b31-nettoyer-vendor.py} vendor
-            '';
+            src = sourceRustcNettoyee { inherit version sha256; };
           });
         etageCargo = { rustc, rustcAmorce, cargoAmorce }:
           pkgs.callPackage "${nixpkgs}/pkgs/development/compilers/rust/cargo.nix" {
