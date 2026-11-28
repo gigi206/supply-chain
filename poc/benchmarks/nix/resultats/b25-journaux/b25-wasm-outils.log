@@ -1,0 +1,31 @@
+début : 2026-11-28T00:02:15Z ; b25-wasm-outils.sh 5d23581507f23ffd…
+## yarn.js 4.18.0 (3784908 octets)
+     AGFzbQ : 1 ; data:application/octet-stream;base64 : 2 ; appels :  1 WebAssembly.Instance, 1 WebAssembly.Module, 1 WebAssembly.RuntimeError
+     indice emscripten : 1 ; libzip cité : 123
+## sources de Node : /nix/store/nabwcfs11id2dg6jv7vdj18w1g7nqkc6-node-v24.22.3.tar.xz
+     .wasm : 86, dont hors test/ : 15
+       deps/v8/third_party/wasm-api/example/table.wasm
+       deps/v8/third_party/wasm-api/example/start.wasm
+       deps/v8/third_party/wasm-api/example/hostref.wasm
+       deps/v8/third_party/wasm-api/example/memory.wasm
+       deps/v8/third_party/wasm-api/example/multi.wasm
+       deps/v8/third_party/wasm-api/example/trap.wasm
+       deps/v8/third_party/wasm-api/example/reflect.wasm
+       deps/v8/third_party/wasm-api/example/serialize.wasm
+       deps/v8/third_party/wasm-api/example/hello.wasm
+       deps/v8/third_party/wasm-api/example/callback.wasm
+       deps/v8/third_party/wasm-api/example/global.wasm
+       deps/v8/third_party/wasm-api/example/finalize.wasm
+       deps/v8/third_party/wasm-api/example/threads.wasm
+       deps/undici/src/lib/llhttp/llhttp_simd.wasm
+       deps/undici/src/lib/llhttp/llhttp.wasm
+     JS avec AGFzbQ, hors test/ :
+       deps/amaro/dist/index.js
+       deps/npm/node_modules/undici/lib/llhttp/llhttp_simd-wasm.js
+       deps/npm/node_modules/undici/lib/llhttp/llhttp-wasm.js
+       deps/undici/src/lib/llhttp/llhttp_simd-wasm.js
+       deps/undici/src/lib/llhttp/llhttp-wasm.js
+       deps/undici/undici.js
+     node.gyp : 'node_use_amaro%': 'true' ; deps/amaro/dist/index.js : 3801362 octets ; deps/undici/undici.js : 770076 octets
+     amaro embarqué dans les modules intégrés (node.gyp) : 0 ; undici : 0
+fin : 2026-11-28T00:02:18Z
