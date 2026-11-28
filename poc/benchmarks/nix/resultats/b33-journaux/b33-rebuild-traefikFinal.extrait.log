@@ -1,0 +1,10 @@
+# Extrait de b33-rebuild-traefikFinal.log (42543 octets, sha256 b8d4310ba1c27995fb82e70ccd4f8e087d89800d70211bdb0db64e2ee46b9631), complet hors dépôt
+début : 2026-11-28T20:23:07Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 70cfa91ab9540c30463fdcc30556425e20d23fea ; attribut traefikFinal ; nix (Nix) 2.34.9 ; unité 77ea018a90184bbead92613a9ee200ad
+checking outputs of '/nix/store/480mh7rh47i2ncl82ask5lnx08bppdhm-traefik-complet-nix-3.7.16.drv'...
+traefik-complet-nix> Running phase: unpackPhase
+traefik-complet-nix> unpacking source archive /nix/store/4s3ib107grz9aaf281yz5azzpr3nlkpc-source
+[…]
+traefik-complet-nix> patching script interpreter paths in /nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16
+traefik-complet-nix> stripping (with command strip and flags -S -p) in  /nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16/bin
+/nix/store/3zskmlkwll9hdg817vbsyj7s4962x8i5-traefik-complet-nix-3.7.16
+code : 0 ; fin : 2026-11-28T20:25:06Z

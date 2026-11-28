@@ -1,0 +1,10 @@
+# Extrait de b33-rebuild-liaisonRolldownFinale.log (19317 octets, sha256 74f407a41068e07682a2be18f0fcef3ed9664208206710a73dff43a489d25dbf), complet hors dépôt
+début : 2026-11-28T20:13:29Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 70cfa91ab9540c30463fdcc30556425e20d23fea ; attribut liaisonRolldownFinale ; nix (Nix) 2.34.9 ; unité 77ea018a90184bbead92613a9ee200ad
+checking outputs of '/nix/store/z4gahf7bnyfr585mcn7czgipv4agrb6c-rolldown-binding-1.2.6.drv'...
+rolldown-binding> Running phase: unpackPhase
+rolldown-binding> unpacking source archive /nix/store/mvjyab3vyr3xpvx424094642g8hhfq9k-source
+[…]
+rolldown-binding> patching script interpreter paths in /nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6
+rolldown-binding> stripping (with command strip and flags -S -p) in  /nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6/lib
+/nix/store/a10fkzdla8cilm3fav4f9wgkg1g84kzh-rolldown-binding-1.2.6
+code : 0 ; fin : 2026-11-28T20:18:30Z

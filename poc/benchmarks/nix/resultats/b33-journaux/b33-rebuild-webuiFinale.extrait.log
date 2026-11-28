@@ -1,0 +1,10 @@
+# Extrait de b33-rebuild-webuiFinale.log (2164 octets, sha256 cb24424baeb9a69ff1a0c0d021ec66e5576739be0a35bcf0756f4ed1ed226394), complet hors dépôt
+début : 2026-11-28T20:23:03Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 70cfa91ab9540c30463fdcc30556425e20d23fea ; attribut webuiFinale ; nix (Nix) 2.34.9 ; unité 77ea018a90184bbead92613a9ee200ad
+checking outputs of '/nix/store/diizygjyj57bvkdpgkr5z5vv5iy8lnnw-traefik-webui-3.7.16-finale.drv'...
+traefik-webui> Running phase: unpackPhase
+traefik-webui> unpacking source archive /nix/store/fa1g9vpmnz8qld2r6s9bm0dwyccbghdj-traefik-webui-source-3.7.16
+[…]
+traefik-webui> checking for references to /build/ in /nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale...
+traefik-webui> patching script interpreter paths in /nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale
+/nix/store/bldfa7xq3bpy4nqc2cygf5m82ylciwf6-traefik-webui-3.7.16-finale
+code : 0 ; fin : 2026-11-28T20:23:07Z

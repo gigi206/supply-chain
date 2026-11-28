@@ -1,0 +1,10 @@
+# Extrait de b33-rebuild-liaisonLightningcssFinale.log (8720 octets, sha256 f1c4e5f7dc19e40dbfc15b44787e5b754e84b1dc0b5d09f00f982b5430a50a0d), complet hors dépôt
+début : 2026-11-28T20:18:30Z ; b33-construire.sh 41d3a2f27699c35f… ; commit 70cfa91ab9540c30463fdcc30556425e20d23fea ; attribut liaisonLightningcssFinale ; nix (Nix) 2.34.9 ; unité 77ea018a90184bbead92613a9ee200ad
+checking outputs of '/nix/store/if9gqg1a9a5smqg4a6r78krdicg18wx8-lightningcss-node-1.33.0.drv'...
+lightningcss-node> Running phase: unpackPhase
+lightningcss-node> unpacking source archive /nix/store/38k18akxmp51ss7c35zjbx3sl0ksr0xb-source
+[…]
+lightningcss-node> patching script interpreter paths in /nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0
+lightningcss-node> stripping (with command strip and flags -S -p) in  /nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0/lib
+/nix/store/8ga0sc344xlpcznr1z849fahrffw7428-lightningcss-node-1.33.0
+code : 0 ; fin : 2026-11-28T20:23:03Z
