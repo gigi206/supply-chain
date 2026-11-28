@@ -498,7 +498,7 @@
           dontFixup = true;
           outputHashMode = "recursive";
           outputHashAlgo = "sha256";
-          outputHash = pkgs.lib.fakeHash; # à réépingler sur la valeur mesurée
+          outputHash = "sha256-kFjn5h1uVSwlRzFJTo3JK+h7IkyKPw8aDj+OzPC8QSo="; # mesurée le 28/11/2026 (b28-archives-2.log, 09:27:41Z)
         };
         nodeModulesSansYarn = pkgs.runCommand "traefik-webui-node-modules-sans-yarn-3.7.16" {
           poses = pkgs.lib.concatMapStrings (c: "${builtins.elemAt c 1}\t${builtins.elemAt c 2}\t${builtins.elemAt c 3}\n") emplacements;
