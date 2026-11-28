@@ -141,8 +141,9 @@ etape() {
   { grep -v '\.drv$' "$W/qr.txt"; NIX_REMOTE="$SSRC" nix-store -q --outputs $(cat "$W/drvs.txt") 2>> "$W/qr.err"; } | sort -u > "$W/fermeture.txt"
   # Garde : nix path-info sans argument évaluerait le flake du dossier courant (erreur de B15, refaite à l'estimation de B35).
   [ -s "$W/fermeture.txt" ] && [ -s "$W/drvs.txt" ] || { ko "fermeture vide : rien n'est copié"; return 1; }
-  mapfile -t VALIDES < <(nix path-info --store "$SSRC" $(cat "$W/fermeture.txt") 2> /dev/null)
-  comm -23 "$W/fermeture.txt" <(printf '%s\n' "${VALIDES[@]}" | sort -u) > "$W/absentes.txt"
+  # nix path-info s'arrête au premier chemin invalide (banc de B35, 22:53Z : 1 valide sur 1 292) : --check-validity à la place.
+  NIX_REMOTE="$SSRC" nix-store --check-validity --print-invalid $(cat "$W/fermeture.txt") 2>> "$W/qr.err" | sort -u > "$W/absentes.txt"
+  mapfile -t VALIDES < <(comm -23 "$W/fermeture.txt" "$W/absentes.txt")
   echo "     dérivations : $(wc -l < "$W/drvs.txt") ; sorties : $(wc -l < "$W/fermeture.txt") ; valides : ${#VALIDES[@]} ; absentes du store source : $(wc -l < "$W/absentes.txt")"
   sed 's|^/nix/store/[a-z0-9]*-|       absente : |' "$W/absentes.txt" | head -40
   # Seuls les chemins valides absents du cache sont copiés (nix copy vers un file:// réécrirait sinon des NAR déjà publiés).
