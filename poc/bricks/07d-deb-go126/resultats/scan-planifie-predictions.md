@@ -52,3 +52,7 @@ serait alors un écart mesuré, à consigner tel quel, et non une erreur du scri
 
 Heures : de 22:59:46Z (« continue ») à 23:02:16Z pour la lecture, le script, l'essai à sec, les contrôles et
 le commit.
+
+Additif (note de 2026-11-30T23:13:20Z, sur avis du conseiller) : le premier essai n'exerçait que le côté KO des greps de cible. Second
+essai, même copie dans le scratchpad, `P` au 30/11 et `B=734e2abd` : 11 cas, 1 écart, le seul attendu (cible du CronJob, qui
+vise `17cc214b`). Q2 (6 cas) et Q3 (`SCAN|` à 5 écartées, `PUBLIE|`) passent. Les deux côtés de chaque contrôle sont exercés.
