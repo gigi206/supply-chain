@@ -2706,7 +2706,7 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
 |---|---|---|---|
 | `pkg:golang` | 1972 | 1736, tous des paquets `?type=package` | Les 236 modules versionnés portent tous `type=module`, dont 65 avec `vcs_url` (journal 3). PURL nu de chi : oui (M) ; forme exacte de Hermeto : N. Paquets sans version : écartés par la fusion de la 07a (lu) ; tels quels, N |
 | `pkg:npm` | 924 | 13 | 704 des 911 versionnés sont sans qualificatif, la forme jugée : oui, témoin lodash (M). Les 207 autres portent `checksum`, `repository_url`, `download_url` ou `vcs_url` (journal 3) : N |
-| `pkg:cargo`, `pkg:pypi`, `pkg:gem`, `pkg:maven` | 528, 73, 161, 638 | 0, 5, 1, 0 | forme lue ; jugement N |
+| `pkg:cargo`, `pkg:pypi`, `pkg:gem`, `pkg:maven` | 528, 73, 161, 638 | 0, 5, 1, 0 | forme lue ; jugement N. *Ajout du 30/11 (témoin Grype, GR2)* : sur les SBOM attendus de `cargo_e2e`, `pip_e2e_wheels`, `bundler_e2e_ruby33` et `maven_e2e`, Grype 0.104.1 lit ces PURL qualifiés et trouve des correspondances ; les PURL npm qualifiés restent N (yarn 1 : 0 correspondance des deux côtés) |
 | `pkg:rpm` | 284 | 0 | N. Aucun `distro=` ni `upstream=` : seulement `arch`, `checksum`, `epoch` et `repository_id`. La 07a a mesuré qu'un rpm Rocky sans distribution n'a aucune correspondance (Syft, rpm isolé). Cette forme-ci n'est pas mesurée |
 | `pkg:generic` | 5 | 5 | **non lu** : type `file` (M). L'artefact par URL n'a pas de champ de version, et le modèle refuse tout champ non prévu (`extra="forbid"`, C). Seul un artefact à attributs Maven donne un `pkg:maven` versionné, de type `library` (C) ; jugement N |
 | deb | — | — | aucune forme chez Hermeto. Il faut `distro=`, et `upstream=` quand le paquet source diffère du binaire (M) |
@@ -4118,13 +4118,13 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 - **NP2** : démentie.
   - **Mode par défaut** : sur le `node_modules` de Nix, `npm ls` échoue (`ELSPROBLEMS`). `is-positive`, installé depuis le dossier de sa source GitHub, est « invalid », et ses dépendances de développement (`ava`, `xo`) sont « missing ».
   - **Avec `--ignore-npm-errors`** : le SBOM sort. Il a les mêmes 75 composants, 1 imbriqué, les mêmes 74 licences et les mêmes adresses de distribution qu'après un `npm ci` en ligne.
-  - **Mais ce n'est pas le même SBOM** : 68 composants perdent l'empreinte de leur référence, et `is-positive` perd son adresse. *(Erratum du 30/11, recompte : les 69 composants qui en ont une après `npm ci` la perdent tous. Ce sont 68 composants de premier niveau, plus `ms@2.1.3`, imbriqué, que la lecture du journal 5 ne parcourait pas.)* Pourtant, le `.package-lock.json` caché du `node_modules` de Nix porte 70 `integrity`. La cause n'est pas lue.
+  - **Mais ce n'est pas le même SBOM** : 68 composants perdent l'empreinte de leur référence, et `is-positive` perd son adresse. *(Erratum, recompte du journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log), imbriqués compris : 70 composants ont une empreinte de référence après `npm ci`, 69 au premier niveau plus `ms@2.1.3`, imbriqué. Ils la perdent tous. Seuls 6 des 76 composants sont identiques en tout : les cinq paquets des espaces de travail et `is-number`.)* Pourtant, le `.package-lock.json` caché du `node_modules` de Nix porte 70 `integrity`. La cause n'est pas lue.
   - En ligne, `--ignore-npm-errors` ne change rien au SBOM.
 - **NP3** : tenue. En mode verrou seul, hors réseau comme en ligne (SBOM identiques), seuls les composants dont le verrou porte un `license` en ont un. Il y en a 6 : les cinq paquets des espaces de travail et `is-number`, plus la racine dans les métadonnées.
 - **NP4** : tenue, avec un piège.
   - Sans `node_modules` et hors réseau, le mode par défaut échoue.
   - **Avec `--ignore-npm-errors`, il écrit un SBOM de 0 composant et finit sans erreur.**
-- **NP5** : tenue. 0 empreinte sur les composants ; 69 composants avec une empreinte de référence, après `npm ci` comme en mode verrou seul. *(Erratum du 30/11 : la première version disait 70 et 69. La fonction `stats` comptait les composants ayant une référence externe ; voir le recompte.)*
+- **NP5** : tenue. 0 empreinte sur les composants ; 70 composants avec une empreinte de référence, `ms@2.1.3` imbriqué compris (69 au premier niveau), après `npm ci` comme en mode verrou seul. *(Erratum : la première version disait 70 et 69, avec une fonction `stats` fautive ; recompte au journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log).)*
 - **NP6** : tenue. Composants imbriqués compris, les 77 nom@version de Hermeto se retrouvent tous dans chaque mode, et rien de plus. Le SBOM de Hermeto a 0 licence et 0 arête ; le SBOM après `npm ci` a 74 licences, 118 arêtes et 12 directes.
 
 ### Témoin pnpm (verdicts consignés à 22:18:10 UTC)
@@ -4234,7 +4234,7 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 | `gomod` | `buildGoModule`, `proxyVendor` | 1 | `cyclonedx-gomod app` | oui (368/368, 2697 arêtes) | checkout git à côté, hors de la dérivation | 361/368, **détectées** | 2697 | h1 de `go.sum`, sur le composant | 366 modules liés, contre 410 téléchargés | non lancé (N) |
 | yarn 4 | `fetchYarnBerryDeps` | 1 + 45 (`missing-hashes`) | plugin yarn de CycloneDX | oui | sortie brute de la FOD, avant installation | 661/661, déclarées | 1688 | aucune | 661 contre 662 | le cache de Hermeto ne suffit pas (échec) |
 | `cargo` | `importCargoLock`, au checksum par crate | 1 (dépôt git) | `cargo-cyclonedx` | oui | config de Nix réécrite en absolu | 86/88, déclarées | 125 | checksums du verrou, sur le composant | 89/92 avec `--target all` ; 41/92 par défaut (cible de l'hôte) ; dépendances de développement écartées | échec |
-| `npm` | `importNpmLock`, à l'`integrity` par paquet | 1 (git+ssh remplacé) | `cyclonedx-npm` | **non**, avec `importNpmLock` et ces deux remplacements : 69 empreintes de référence perdues (68 d'abord écrit, voir l'erratum du recompte). L'échec de `npm ls` vient du dossier de remplacement ; `fetchNpmDeps` n'a pas été essayé | `file:` et `git+ssh` remplacés à la main ; erreurs de `npm ls` ignorées | 74/75, déclarées | 118 | `integrity`, sur la référence | 77/77 | échec ; **SBOM vide sans erreur** si les erreurs sont ignorées |
+| `npm` | `importNpmLock`, à l'`integrity` par paquet | 1 (git+ssh remplacé) | `cyclonedx-npm` | **non**, avec `importNpmLock` et ces deux remplacements : 70 empreintes de référence perdues, imbriqué compris (68 d'abord écrit, voir l'erratum du recompte). L'échec de `npm ls` vient du dossier de remplacement ; `fetchNpmDeps` n'a pas été essayé | `file:` et `git+ssh` remplacés à la main ; erreurs de `npm ls` ignorées | 74/75, déclarées | 118 | `integrity`, sur la référence | 77/77 | échec ; **SBOM vide sans erreur** si les erreurs sont ignorées |
 | `pnpm` | `fetchPnpmDeps` | 1 | `pnpm sbom` (natif) | oui | store de pnpm extrait de la sortie ; `pm_on_fail=ignore` | 9/11, déclarées ; **0 sans le store** | 11 | `integrity`, sur la référence | 10/14 ; `generic`, espace de travail et noms jsr | **SBOM sans licence, sans erreur** |
 | `bundler` | aucune (bundix non couvert) | — | `cyclonedx-ruby` 1.1.0 | **non** : 0 gem hors réseau | registre requis | 58/59, du registre | **0** | du registre, parfois d'une autre plateforme | 53/55 ; gem git attribué au registre | **0 gem, sans erreur ni avertissement** |
 | `pip` | aucune (pas de lecteur de verrou) | — | `cyclonedx-py requirements` | oui (sans sortie de Nix) | — | **0** | **0** | `--hash`, sur la référence | 11/12 ; le projet manque | sans objet |
@@ -4354,7 +4354,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 - **NB3** : tenue. `npm ls` passe sans `--ignore-npm-errors`.
 - **NB4** : démentie.
   - Mêmes composants, licences, adresses, arêtes et métadonnées qu'après `npm ci`. L'adresse `git+ssh` d'`is-positive` est gardée, contrairement à `importNpmLock`.
-  - Mais **aucune référence ne porte d'empreinte**, contre 69 après `npm ci` : 6 composants sur 76 sont identiques en tout (les paquets locaux et `npm-without-deps`, sans empreinte des deux côtés). La cause n'est pas lue.
+  - Mais **aucune référence ne porte d'empreinte**, contre 70 après `npm ci`, imbriqué compris. Seuls 6 composants sur 76 sont identiques en tout : les cinq paquets des espaces de travail et `is-number`. La cause n'est pas lue. *(Corrigé par l'erratum : la première version disait 69, et rangeait `npm-without-deps` parmi les identiques ; recompte au journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log).)*
 - **Face à Hermeto** : 77/77, composants imbriqués compris.
 
 **Défaut de comptage trouvé en relisant ce témoin** (journal [cdx-temoins-recompte-1](resultats/cdx-temoins-recompte-1.log), 22:48:00 UTC) :
@@ -4370,7 +4370,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 **Verdicts** :
 - **UV1** : en partie.
   - **Sans `--frozen`**, hors réseau, `uv export` échoue. Il veut lire les métadonnées du sdist `packaging` à son adresse (« error sending request »).
-  - Il prend l'interpréteur Python du poste (`/usr/bin/python3`, 3.14.4), trouvé sur le `PATH`, et n'en télécharge aucun.
+  - Il prend l'interpréteur Python du poste (`/usr/bin/python3`, 3.14.4), trouvé sur le `PATH`. Ce qu'il ferait sans interpréteur sur le poste reste N. Avec `--frozen`, le journal ne montre aucun interpréteur utilisé. *(Borne précisée par l'erratum.)*
   - **Avec `--frozen`**, il aboutit hors réseau sur le seul verrou. Le verrou est inchangé dans tous les cas.
 - **UV2** : en partie.
   - Avec `--frozen`, hors réseau et en ligne donnent le même SBOM.
@@ -4382,7 +4382,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
   - Le projet lui-même n'est pas dans les composants.
 - **UV4** : démentie. 3 des 6 nom@version de Hermeto. Il manque le projet (`uv-e2e@1.0.0`) et les deux `flit-core`, dépendances de construction que Hermeto lit dans `requirements-build.txt`.
 - **CY5** : démentie sur le réseau.
-  - `cdxgen -t python --no-install-deps` lit le verrou hors réseau sans rien tenter : aucune ligne réseau dans son journal.
+  - `cdxgen -t python --no-install-deps` lit le verrou hors réseau. Son journal n'affiche aucune tentative réseau ; ce qu'il a tenté sous `unshare -rn` n'est pas mesuré. *(Formulation bornée par l'erratum.)*
   - Hors réseau et en ligne, le même SBOM, aux horodatages près : 3 composants, le projet en racine, 0 licence, 0 empreinte, 3 arêtes, CycloneDX 1.7.
   - Face à Hermeto : 4 sur 6, les `flit-core` manquent.
 
@@ -4457,7 +4457,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 - **GR1** : démentie pour CycloneDX 1.7.
   - Grype 0.104.1 refuse les SBOM en 1.7 : « sbom format not recognized ». C'est le défaut de `pnpm sbom`, de `cyclonedx-npm` 7.0.1 et de `cdxgen` 13.7.0.
   - **Régénérés en 1.6**, avec les mêmes composants, ils sont lus (`--sbom-spec-version`, `--sv` et `--spec-version`).
-  - Le XML 1.1 de `cyclonedx-ruby` est lu, et les composants imbriqués aussi (npm en 1.6).
+  - Le XML 1.1 de `cyclonedx-ruby` est lu. Les composants imbriqués le sont aussi : GR4 le montre, avec 36 correspondances exactes sur des composants imbriqués. *(Corrigé par l'erratum : la première version citait npm, mais `ms@2.1.3`, imbriqué, n'a aucune correspondance et ne prouve rien.)*
   - Le JSON minimal tiré de ce XML pour les comptes donne 0 correspondance : il n'a pas le champ `type` des composants. C'est un artefact du témoin, pas une forme d'un générateur.
 - **GR2** : tenue. Les PURL qualifiés de Hermeto sont lus pour `cargo`, `pypi`, `gem` et `maven`. Ces cases N du tableau « SBOM : la forme écrite par Hermeto » sont levées pour ces scénarios.
 - **GR3** : comparaison des couples (paquet, vulnérabilité), sans casse.
@@ -4473,7 +4473,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
   | `x-maven` | 116 | 186 | 116 | +70 chez Hermeto : plugins et dépendances de construction (`commons-collections`, `commons-compress`, …) |
   | `pnpm` (1.6) | 2 | 24 | 2 | **22 manquent** : `hono@4.12.23`, que `pnpm sbom` nomme `@jsr/hono__hono` et que Grype ne relie à rien |
 
-- **GR4** : tenue. Le SBOM fusionné du propriétaire (`release.cdx.json`, lu sur place, 3 composants de premier niveau et 4887 PURL imbriqués) est lu.
+- **GR4** : tenue. Le SBOM fusionné du propriétaire (`release.cdx.json`, lu sur place, 3 composants de premier niveau et 4887 PURL imbriqués) est lu. *(Les 2228 des prédictions comptaient les composants du deuxième niveau ; les 4887 comptent les PURL à toutes les profondeurs.)*
   - 288 correspondances : 36 exactes (33 Go et 3 npm, les mêmes nombres que ses SBOM `app` et `yarn` jugés seuls) et **252 par CPE**, sur des composants `pkg:nix`.
   - Ces 252 ne sont pas vérifiées une à une : elles viennent des CPE que sbomnix écrit pour les dérivations de Nix.
   - `~/test2` est inchangé (0 entrée hors `.bazel-cache`).
@@ -4484,21 +4484,43 @@ Mêmes colonnes que le côte-à-côte des huit types, et la même légende. Les 
 
 | Type | Récupération par Nix | 1er télé. | Générateur | = en ligne | Conditions | Licences | Arêtes | Empreintes | Face à Hermeto | Témoin négatif |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `npm` (2e voie) | `fetchNpmDeps` | 1 | `cyclonedx-npm` | **non** : 0 empreinte de référence contre 69 | `makeCacheWritable = true` | 74/75 | 118 | aucune | 77/77 | non relancé |
+| `npm` (2e voie) | `fetchNpmDeps` | 1 | `cyclonedx-npm` | **non** : 0 empreinte de référence contre 70 | `makeCacheWritable = true` | 74/75 | 118 | aucune | 77/77 | non relancé |
 | yarn 1 | **échec** de `fetchYarnDeps` (entrée `./`) | — | `cdxgen` | oui, sans licence | `--no-install-deps` | **0**, 58 en ligne avec `FETCH_LICENSE` | 117 | `integrity`, sur le composant | 57/59 (deux noms différents) | **sans erreur ni licence** |
 | `x-uv` | aucune | — | `uv export` (expérimental) | oui avec `--frozen` | sans `--frozen`, réseau requis | **0** | 3 | 2 (sur les références) | 3/6 | sans objet |
 | `x-uv` | aucune | — | `cdxgen` | oui | — | **0** | 3 | aucune | 4/6 | sans objet |
 | pip | aucune (environnement par pip, en ligne) | — | `cyclonedx-py environment` | oui | roues seules | 11/12, dont 7 en classifieurs | 11 | aucune | 11/12 + pip | pip seul, sans erreur |
-| `bundler` (récupération) | bundix vers `gemset.nix` | 52 + 1 (git), égales au verrou | — | — | `Gemfile` évalué | — | — | — | 55/55 | — |
+| `bundler` (récupération) | bundix vers `gemset.nix` | 52 égales au verrou, + 1 pour le dépôt git (sans checksum au verrou) | — | — | `Gemfile` évalué | — | — | — | 55/55 | — |
 
 **Ce que les restes ajoutent, sur ces scénarios** :
-- **Grype 0.104.1 ne lit pas le CycloneDX 1.7**, le défaut de trois générateurs (`pnpm sbom`, `cyclonedx-npm` 7, `cdxgen` 13). Il faut les régénérer en 1.6 pour le service actuel.
-- **Le nommage pèse sur le scan** : les noms jsr de `pnpm sbom` font perdre 22 couples sur 24. Ailleurs, à composants égaux, Grype trouve les mêmes couples dans le SBOM du générateur et dans celui de Hermeto.
+- **Grype 0.104.1 ne lit pas le CycloneDX 1.7**, le défaut de trois générateurs (`pnpm sbom`, `cyclonedx-npm` 7, `cdxgen` 13). Régénérés en 1.6, ils sont lus. *(Une phrase de conseil est retirée ici par l'erratum.)*
+- **Le nommage pèse sur le scan** : avec les noms jsr de `pnpm sbom`, Grype ne relie pas 22 des 24 couples qu'il trouve chez Hermeto. Ces 22 couples relient `@hono/hono` (jsr) aux avis du paquet npm `hono`. Qu'ils concernent bien le paquet jsr n'est pas vérifié, comme pour les 252 correspondances par CPE. Ailleurs, à composants égaux, Grype trouve les mêmes couples dans le SBOM du générateur et dans celui de Hermeto.
 - **Les deux voies npm de Nix perdent les empreintes de référence** que `cyclonedx-npm` écrit après `npm ci`. La cause n'est pas lue.
 - **`cdxgen` n'écrit aucune licence hors réseau**, pour yarn 1 comme pour Python. uv n'en écrit pas du tout.
 - **bundix récupère les gems avec les empreintes du verrou**, mais les prend au premier téléchargement, ne garde qu'une plateforme, et écrit des chemins absolus.
 
 **Restent non lancés** : deb et rpm (essais du propriétaire), et la place dans la plateforme (ce n'est pas un témoin).
+
+**Renvoi vers la section « à sec » sur les types sans témoin** *(ajouté par l'erratum)* :
+- **N levés** : les licences de `cdxgen` pour npm et yarn 1 viennent du registre (`FETCH_LICENSE`), pas de `node_modules` ; `uv export` écrit un CycloneDX sans licence ; `fetchNpmDeps` suit `git+ssh` sans remplacement ; Grype lit les PURL qualifiés de Hermeto pour `cargo`, `pypi`, `gem` et `maven`.
+- **Lu, mais pas confirmé** : `cdxgen` documente `--install-deps` « true » par défaut ; avec `--no-install-deps`, rien n'a été installé, et le défaut n'a pas été lancé.
+- **Pas lu du tout** : Grype 0.104.1 refuse le CycloneDX 1.7, et `fetchYarnDeps` échoue sur une entrée de verrou en `./`.
+
+### Erratum des restes (01/12/2026, 23:02:21 UTC), sur relecture du conseiller
+
+Les sections des restes, la section npm et le côte-à-côte des huit types sont corrigés en place. Le journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log) (23:01:15 UTC, script `cdx-temoins/npm-compte.sh`) recompte les empreintes npm, composants imbriqués compris.
+- **Chiffres npm** :
+  - après `npm ci`, comme en mode verrou seul, 70 composants ont une empreinte de référence : 69 au premier niveau, plus `ms@2.1.3`, imbriqué ;
+  - les deux voies de Nix (`importNpmLock` et `fetchNpmDeps`) en ont 0 ;
+  - les 6 composants identiques en tout sont les cinq paquets des espaces de travail et `is-number`, et non `npm-without-deps`.
+  - Les valeurs 68 et 69 écrites plus haut sont corrigées en place.
+- **Une phrase de conseil** (« Il faut les régénérer en 1.6 ») est retirée ; le fait reste.
+- **Les 22 couples de pnpm** sont bornés : qu'ils concernent le paquet jsr n'est pas vérifié.
+- **Preuves mieux citées** :
+  - GR4, et non npm, montre que Grype lit les composants imbriqués ;
+  - pour `cdxgen`, « aucune tentative affichée » remplace « sans rien tenter » ;
+  - pour uv, le cas d'un poste sans interpréteur reste N.
+- **Annotations** : le tableau « SBOM : la forme écrite par Hermeto » reçoit le résultat de GR2 ; les 2228 et 4887 du SBOM fusionné sont expliqués ; la case de bundix distingue les 52 empreintes du verrou de celle du dépôt git ; un renvoi vers la section « à sec » est ajouté.
+- **Données privées** : GR4 publie, dans le README, des résultats de Grype sur le SBOM fusionné privé du propriétaire. C'est à relire avant toute poussée, avec la section test2.
 
 **Ce qui reste sur le poste, en plus** : bundix, uv, `cdxgen`, Python 3.12 et yarn 1 dans le store de Nix ; dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, la base de Grype (3,5 Go), l'environnement Python et les copies de travail.
 

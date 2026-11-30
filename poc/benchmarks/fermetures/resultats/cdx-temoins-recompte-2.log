@@ -1,0 +1,11 @@
+2026-11-30T23:01:15Z
+  npm/sorties/enligne : composants 76 | avec empreinte de référence 70
+  npm/sorties/verrou-hors : composants 76 | avec empreinte de référence 70
+  npm/sorties/hors-ignorer : composants 76 | avec empreinte de référence 0
+  npm-fetch/sorties/hors : composants 76 | avec empreinte de référence 0
+  npm-fetch/sorties/hors contre npm ci : identiques en tout 6 sur 76 :
+    pkg:npm/bar@1.0.0 pkg:npm/eggs@1.0.0 pkg:npm/foo@1.0.0 pkg:npm/is-number@7.0.0 pkg:npm/not-baz@1.0.0 pkg:npm/spam@1.0.0 
+  npm/sorties/hors-ignorer contre npm ci : identiques en tout 6 sur 76 :
+    pkg:npm/bar@1.0.0 pkg:npm/eggs@1.0.0 pkg:npm/foo@1.0.0 pkg:npm/is-number@7.0.0 pkg:npm/not-baz@1.0.0 pkg:npm/spam@1.0.0 
+CODE DE SORTIE 0
+2026-11-30T23:01:15Z
