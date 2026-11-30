@@ -4196,3 +4196,26 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
   - 11 composants, **0 licence, 0 arête**.
   - Les 167 empreintes des `--hash` sont toutes là, mais sur les références externes et pas sur les composants (de 1 à 60 par paquet, une par fichier publié).
 - **PI3** : tenue. Les 11 paquets sont ceux de Hermeto. Le 12e de Hermeto est le projet lui-même (`package@0.1.0`, avec `vcs_url`), que le mode `requirements` ne décrit pas : il n'a pas de racine.
+
+### Témoin Maven (verdicts consignés à 22:30:35 UTC)
+
+**Journaux** : [cdx-temoin-maven-1](resultats/cdx-temoin-maven-1.log) (22:23:37 à 22:25:24 UTC) et [-2](resultats/cdx-temoin-maven-2.log) (22:26:14 à 22:30:13 UTC).
+- **Journal 1** : `makeAggregateBom` refuse le mode hors ligne de Maven, dans Nix comme hors de Nix.
+- **Journal 2** : passage de référence, avec les variantes `makeBom`, et Maven sans `-o` mais sans réseau (`mvnOffline = false` dans Nix, `unshare -rn` hors de Nix).
+
+**Installé** : Maven 3.10.2 et OpenJDK 21.0.13.1 de nixpkgs. Le plugin `cyclonedx-maven-plugin` 2.9.3 est récupéré par Maven, dans la dérivation qui télécharge pour Nix, et dans un dépôt local neuf pour le passage en ligne.
+
+**Verdicts** :
+- **MV1** : tenue. La dérivation qui télécharge construit le projet : 2 compilations (code et tests), le jar, le `repackage` de Spring Boot et le but CycloneDX. **`mvnHash` est pris au premier téléchargement**, et reste le même pour les trois variantes. Le dépôt pèse 81 Mo, avec 158 jar et 328 pom.
+- **MV2** : tenue. `cyclonedx-maven-plugin-2.9.3.jar` est dans ce dépôt.
+- **MV3** : démentie avec les réglages par défaut, tenue sans `-o`.
+  - `makeAggregateBom` comme `makeBom` refusent le mode hors ligne de Maven : « Goal requires online mode for execution but Maven is currently offline ». C'est le cas dans le bac à sable de Nix, qui passe `-o` par défaut (`mvnOffline = true`), et hors de Nix avec `-o`.
+  - **Avec `mvnOffline = false`**, Maven tourne sans `-o`, toujours sans réseau, et la construction de Nix écrit le SBOM.
+- **MV4** : tenue, et plus. Ce SBOM du bac à sable, celui d'un passage hors de Nix sans réseau sur une copie du dépôt de Nix, et celui d'un passage en ligne sur un dépôt neuf ont **le même sha256** (`1e029a0c…`). Ils sont identiques octet pour octet, sans normalisation.
+- **MV5** : tenue.
+  - 39 composants, tous de portée `required` ; la portée test est écartée par défaut.
+  - **39 licences**, tirées des POM.
+  - **Empreintes calculées** sur chaque jar, en 8 algorithmes (de MD5 à SHA3-512).
+  - **73 arêtes**, CycloneDX 1.6.
+- **MV6** : tenue. Les 40 nom@version du témoin, racine comprise, sont tous chez Hermeto. Hermeto en a 596 de plus : les POM parents et les BOM, les plugins de construction (10 PURL de plugins) et leurs dépendances.
+- **MV7** : tenue. Sans le dépôt de Nix et sans réseau, Maven ne peut même pas lire le projet : son POM parent manque.

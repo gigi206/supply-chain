@@ -1,0 +1,81 @@
+2026-11-30T22:23:37Z
+[2026-11-30T22:23:37Z] début du témoin Maven
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/src
+[2026-11-30T22:23:37Z] MV1, MV2, passe 1 : dérivation qui télécharge, empreinte inconnue (fakeHash)
+  empreinte obtenue au premier téléchargement : sha256-01SHaPE997DZWRUe5OuMr96U5d4+Ub0PlLe61qgqpiA=
+  dans cette dérivation : compilation du projet 2 fois ; jar du projet : 1 ; repackage Spring Boot : 0 ; makeAggregateBom : 0
+    maven-deps-cdx-temoin-maven> [INFO] Downloading from google-maven-central: https://maven-central.storage-download.googleapis.com/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.3/cyclonedx-maven-plugi
+    maven-deps-cdx-temoin-maven> [INFO] Downloaded from google-maven-central: https://maven-central.storage-download.googleapis.com/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.3/cyclonedx-maven-plugin
+    maven-deps-cdx-temoin-maven> [INFO] Downloading from google-maven-central: https://maven-central.storage-download.googleapis.com/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.3/cyclonedx-maven-plugi
+    maven-deps-cdx-temoin-maven> [INFO] Downloaded from google-maven-central: https://maven-central.storage-download.googleapis.com/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.9.3/cyclonedx-maven-plugin
+    maven-deps-cdx-temoin-maven> [INFO] Compiling 1 source file with javac [debug parameters release 17] to target/classes
+    maven-deps-cdx-temoin-maven> [INFO] Compiling 1 source file with javac [debug parameters release 17] to target/test-classes
+    maven-deps-cdx-temoin-maven> [INFO] Building jar: /build/src/target/demo-0.0.1-SNAPSHOT.jar
+    maven-deps-cdx-temoin-maven> [INFO] BUILD SUCCESS
+[2026-11-30T22:24:32Z] MV1, passe 2 : dépôt, puis construction hors réseau dans Nix
+  dépôt : /nix/store/flc6yhvwcm5i36ha9g9pw31r9dsydlx8-maven-deps-cdx-temoin-maven-0.0.1 ; 81M ; 158 jar, 328 pom
+  plugin dans le dépôt : .m2/org/cyclonedx/cyclonedx-maven-plugin/2.9.3/cyclonedx-maven-plugin-2.9.3.jar 
+  code 1 ; sortie :  ; fichiers : 
+    cdx-temoin-maven> [ERROR] BUILD FAILURE
+    cdx-temoin-maven> [ERROR] Failed to execute goal org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom (default-cli) on project demo: Goal requires online mode for execution but Maven is current
+    cdx-temoin-maven> [ERROR]
+    cdx-temoin-maven> [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+    cdx-temoin-maven> [ERROR] Re-run Maven using the -X switch to enable full debug logging.
+           > [ERROR] BUILD FAILURE
+           > [ERROR] Failed to execute goal org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom (default-cli) on project demo: Goal requires online mode for execution but Maven is currently offlin
+           > [ERROR]
+  outils : Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8) ; cdx-temoins/maven.sh: line 22: /nix/store/wck728bijx0m13fmx89yl3bli9qvj8ac-cdx-temoin-maven-outils/bin/java: No such file or directory
+[2026-11-30T22:24:45Z] MV4 : en ligne hors de Nix, dépôt local vide
+  enligne : code 0 ; [INFO] BUILD SUCCESS ; SBOM : oui
+[2026-11-30T22:25:19Z] MV7 : témoin négatif, hors réseau, dépôt local vide
+  negatif : code 1 ;  ; SBOM : non
+    [ERROR] [ERROR] Some problems were encountered while processing the POMs:
+    [ERROR] The build could not read 1 project -> [Help 1]
+[2026-11-30T22:25:20Z] contrôle : hors réseau hors de Nix, avec une copie du dépôt de Nix
+  hors-depot : code 1 ; [ERROR] BUILD FAILURE ; SBOM : non
+    [ERROR] BUILD FAILURE
+    [ERROR] Failed to execute goal org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom (default-cli) on project demo: Goal requires online mode for execution but Maven is currently offline.
+[2026-11-30T22:25:24Z] MV4 : comparaisons
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/nix/bom.json: No such file or directory
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/nix/bom.json: No such file or directory
+  Nix (bac à sable) contre en ligne : différents (2911 lignes)
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/nix/bom.json: No such file or directory
+    0a1,2911
+    > {
+    >   "bomFormat": "CycloneDX",
+    >   "components": [
+    >     {
+    >       "bom-ref": "pkg:maven/ch.qos.logback/logback-classic@1.5.21?type=jar",
+    >       "description": "logback-classic module",
+    >       "externalReferences": [
+    >         {
+    >           "type": "distribution-intake",
+    >           "url": "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
+    >         },
+    >         {
+    >           "type": "vcs",
+    >           "url": "https://github.com/qos-ch/logback/logback-classic"
+    >         },
+    >         {
+    >           "type": "website",
+    >           "url": "http://logback.qos.ch/logback-classic"
+    >         }
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/hors-depot/bom.json: No such file or directory
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/hors-depot/bom.json: No such file or directory
+  hors de Nix avec le dépôt de Nix contre en ligne : différents (2911 lignes)
+[2026-11-30T22:25:24Z] MV5 : contenu
+  enligne : composants 39 | licences 39 | empreintes 39 | empreintes sur références 39 | arêtes 73 | directes 1 ; specVersion 1.6
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/nix/bom.json: No such file or directory
+  empreintes, algorithmes : 
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/nix/bom.json: No such file or directory
+  portées : 
+[2026-11-30T22:25:24Z] MV6 : contre le SBOM attendu de Hermeto
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/maven/sorties/nix/bom.json: No such file or directory
+  Hermeto 636 | témoin 0 | communs 0
+  seulement Hermeto (636) : aopalliance/aopalliance@1.0 ch.qos.logback/logback-classic@1.5.21 ch.qos.logback/logback-core@1.5.21 ch.qos.logback/logback-parent@1.5.21 com.example/demo@0.0.1-SNAPSHOT com.fasterxml.jackson.core/jackson-annotations@2.20 com.fasterxml.jackson/jackson-bom@2.19.1 com.fasterxml.jackson/jackson-bom@2.20.1 com.fasterxml.jackson/jackson-parent@2.19.2 com.fasterxml.jackson/jackson-parent@2.20 com.fasterxml/oss-parent@68 com.fasterxml/oss-parent@70 com.fasterxml/oss-parent@73 com.github.luben/zstd-jni@1.5.5-11 com.google.code.findbugs/jsr305@3.0.2 com.google.collections/google-collections@1.0 com.google.guava/failureaccess@1.0.2 com.google.guava/failureaccess@1.0.3 com.google.guava/guava-parent@16.0.1 com.google.guava/guava-parent@25.1-android com.google.guava/guava-parent@26.0-android com.google.guava/guava-parent@33.2.1-jre com.google.guava/guava-parent@33.4.0-android com.google.guava/guava-parent@33.4.8-jre com.google.guava/guava@16.0.1 com.google.guava/guava@25.1-android com.google.guava/guava@33.2.1-jre com.google.guava/guava@33.4.8-jre com.google.inject/guice-parent@4.2.1 com.google.inject/guice-parent@5.1.0 com.google.inject/guice@4.2.1 com.google.inject/guice@5.1.0 com.google/google@1 com.google/google@5 com.jayway.jsonpath/json-path@2.9.0 com.querydsl/querydsl-bom@5.1.0 com.thoughtworks.qdox/qdox@2.2.0 com.vaadin.external.google/android-json@0.0.20131108.vaadin1 com.vladsch.flexmark/flexmark-all@0.42.14 com.vladsch.flexmark/flexmark-ext-abbreviation@0.42.14 
+  seulement témoin (0) : 
+  chez Hermeto, PURL de plugins (maven-*-plugin ou *-maven-plugin) : 10
+[2026-11-30T22:25:24Z] fin du témoin Maven ; sha256 des SBOM gardés
+  1e029a0c51b3abf82a3f0af90123513f0737782015daadcb55fdd54d12dc6eb4  ./enligne/bom.json
+CODE DE SORTIE 0
+2026-11-30T22:25:24Z
