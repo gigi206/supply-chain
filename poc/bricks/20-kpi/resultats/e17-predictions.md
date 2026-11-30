@@ -71,3 +71,20 @@ fichiers sont réinstallés à l'identique, les unités rechargées, `kpi.servic
 
 **5 mesures sur 5 conformes.** La pose sur sc-stockage (R6, sudo et ssh) et la lecture dans Grafana (R7) attendent l'accord nommé du
 propriétaire.
+
+## Pose et lecture dans Grafana (note de 2026-11-30T21:05:13Z)
+
+**Accord nommé du propriétaire**, verbatim, à 2026-11-30T21:03:44Z : « J'autorise la pose ». La question était : « Autorises-tu la
+pose e17 sur sc-stockage (sudo et ssh), puis la lecture dans Grafana ? ».
+
+- **R6** : [e17-pose.log](e17-pose.log), `kpi-pose.sh pose` de 21:03:56Z à 21:04:20Z, dépôt `3ee95eda`. **Tenu** : 18 contrôles OK,
+  0 KO, les mêmes qu'en e16. Exportateur et lecteur installés à l'identique (`fc0b8e0d…`, `2a378718…`) ; premier passage `success`
+  pour les deux unités ; timer actif ; filtre réseau en place ; « pins sans date, journal illisible : 0 présentes ». Dans le fichier
+  écrit sur la VM, `kpi_pins_non_releves` vaut 0 pour les 6 sujets, et `17cc214b` porte `d4b7f14ce56b` = 1795789760 et
+  `8ca3739a22dc` = 1795792206 (`retire="0"`).
+- **R7** : [e17-grafana.log](e17-grafana.log), lecture par l'auditeur, lue à 21:04:48Z. **Conforme à la prédiction** :
+  - `kpi_pins_non_releves` de `17cc214b` vaut 0 (2 avant), et la somme vaut 0 ;
+  - `kpi_pin_timestamp_seconds` de `17cc214b` : `d4b7f14ce56b` = 1795789760, `8ca3739a22dc` = 1795792206 ;
+  - `ed471138e467` reste à 1795727441 pour `60f25f5c` ; `b8ff5ebb` et `da76d95b` restent non épinglés.
+
+**7 mesures sur 7 conformes.** Le panneau 3 n'a pas été regardé, ni avant ni après : seule sa requête a été lue, et elle vaut 0.

@@ -904,3 +904,13 @@ Prédictions dans la 20 : [e17-predictions.md](../../20-kpi/resultats/e17-predic
 Toutes conformes, sans accord ni ssh ([détail](../../20-kpi/resultats/e17-predictions.md)) : relevé des dates écrit (34 pins,
 `c7511f14`, commit `583fe414`) puis vérifié ; `essai-rejeu.sh` 12 cas, 0 écart ; `kpi-pose.sh sec` tenu ; `releve-zot.sh` **21 cas,
 0 écart**, dont les 4 cas neufs de `17cc214b`. Restent R6 (pose) et R7 (Grafana), sur accord nommé.
+
+## R10, R6 et R7 : résultats (écrits à 2026-11-30T21:05:13Z)
+
+Sur l'accord « J'autorise la pose » (21:03:44Z) : pose tenue (18 OK, 0 KO), puis lecture dans Grafana conforme. `kpi_pins_non_releves`
+de `17cc214b` passe de 2 à 0, et ses deux pins sont datés ([détail](../../20-kpi/resultats/e17-predictions.md)).
+
+**R10 : fait. La cascade R0-R10 de la révision 1.0.0-4 est terminée**, toutes les étapes à 0 écart. Le deb 1.0.0-4 `17cc214b` est
+en service : construit, porte jouée, signé en OpenPGP, scanné chaque jour, couvert par son VEX chi et relevé dans les KPI.
+Réserves : le VEX `575fe339` de `734e2abd` reste dans Zot jusqu'au 27/12 (choix du propriétaire s'il faut agir) ; `ed471138` (e16).
+Suite : étape 9 (rejeu de la 10 et VSA sur `17cc214b`), puis la clôture.

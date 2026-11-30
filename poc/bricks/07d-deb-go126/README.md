@@ -1156,3 +1156,10 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
   (`builds/vex/sample-app-deb@5639b111`, échéance 2026-12-30). Scan manuel : 5 vulnérabilités, 5 écartées par le VEX (`dc00b45b`).
   Grafana (auditeur) : séries et lignes du deb égales au scan, 1 document VEX. Toutes les étapes à 0 écart
   ([carte](resultats/revision-4-predictions.md)). Suite : R10, puis l'étape 9.
+
+## Additif (note de 2026-11-30T21:05:13Z) : 1.0.0-4, R10 fait, cascade terminée
+
+- Relevé des dates de la 20 réécrit (2 pins neufs de `17cc214b`), `releve-zot.sh` complété (21 cas, 0 écart), pose sur sc-stockage
+  sur l'accord « J'autorise la pose » : dans Grafana, `kpi_pins_non_releves` du deb en service passe de 2 à 0
+  ([e17](../20-kpi/resultats/e17-predictions.md)).
+- La cascade R0-R10 est terminée, à 0 écart. Suite : l'étape 9 (rejeu de la 10, VSA), puis la clôture.
