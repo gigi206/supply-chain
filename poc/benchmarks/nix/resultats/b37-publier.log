@@ -1,0 +1,111 @@
+début : 2026-11-30T22:45:38Z ; b35-publier.sh 71eda0183837c4fe… ; unité 8cbf236da50d4b3ba10e25672eadc563
+## S1 : préconditions
+     commit b0586e8d2d639fbf3255c785430122ae5b00c636 ; flake b34 ; attributs liaisonRolldownFinale liaisonLightningcssFinale webuiFinale traefikFinal imageFinale ; store source /home/gigi/.cache/supply-chain-poc/nix-b36/racine ; provenance /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/resultats/b36-provenance.enonce.json ; libre : 103 G
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+OK   clé attestation du serveur égale à l'archive
+OK   provenance : sha256 6196fd4f9b88c1f4… égal à celui noté par la construction
+     liaisonRolldownFinale : /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6
+     liaisonLightningcssFinale : /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0
+     webuiFinale : /nix/store/732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale
+     traefikFinal : /nix/store/7w5i16fjncvxgcrnfahcbbma27sl73sq-traefik-complet-nix-3.7.16
+     imageFinale : /nix/store/95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz
+OK   sorties racines présentes dans le store source et absentes du cache
+     cache : 3461 narinfo, empreinte a1019ad87f43f0a6
+## S2 : préparation (fermeture de construction des sorties racines, zstd, puis retrait de ce que le cache a déjà)
+     dérivations : 1733 ; sorties : 2545 ; valides : 758 ; absentes du store source : 1787
+       absente : bash-5.3p9-info
+       absente : diffutils-3.8.tar.xz
+       absente : gccgo-15.3.0-man
+       absente : which-2.23-man
+       absente : perl5.42.3-App-FatPacker-0.010008
+       absente : curl-8.23.0.tar.xz
+       absente : chdir-builder
+       absente : rustc-1.91.1-src.tar.gz
+       absente : vsprintf
+       absente : tccdefs-unstable-2025-12-03
+       absente : die-hook
+       absente : autoconf-archive-2024.10.16.tar.xz
+       absente : sort-locale.patch
+       absente : util-linux-minimal-2.42.4-mount
+       absente : doxygen-1.16.1-examples
+       absente : fdputs-builder
+       absente : perl5.42.3-Term-Table-0.017-devdoc
+       absente : dup
+       absente : assert_msg
+       absente : libarchive-3.8.9
+       absente : python3.13-pytest-xdist-3.8.0-dist
+       absente : lex_remove_wchar.patch
+       absente : bash-5.3p9-debug
+       absente : pkg-config-0.29.2-doc
+       absente : calloc
+       absente : pypa-install-hook
+       absente : gettext-1.0-doc
+       absente : builtins
+       absente : bash53-001
+       absente : perl-5.42.3
+       absente : itoa
+       absente : source
+       absente : bison-get-version-3.8.2
+       absente : M2-0.c-1.9.1
+       absente : libgetopt.a-builder
+       absente : unzip60.tar.gz
+       absente : tzdata2026f.tar.gz
+       absente : libxcrypt-4.5.2
+       absente : libc.a
+       absente : perl5.42.3-App-FatPacker-0.010008-devdoc
+     à copier (valides, absentes du cache) : 135 ; libre avant : 103 G
+     préparation amorcée par 3461 narinfo du cache (sans NAR)
+     copiés : 135 chemins ; narinfo dans la préparation : 3596 ; libre après : 99 G
+     NAR gardés : 135 pour 135 URL distinctes
+OK   préparation : 135 narinfo neufs (racines comprises), 3.9G ; à adresse de contenu : 37
+     lignes Sig copiées du store : 0 ; compression Compression: zstd
+     lignes Sig après nettoyage : 0
+     T0 avant signature, clé supply-chain-nix-1 seule : code 2 ; untrusted 98 (les chemins CA: sont acceptés sans signature)
+## S3 : provenance (écrite par la construction, signée telle quelle)
+OK   ligne d'audit estimée à 408806 octets, sous la limite de Loki (983 040)
+     énoncé : 303533 octets, sha256 6196fd4f9b88c1f4… ; sujets 1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6 h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0 732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale 7w5i16fjncvxgcrnfahcbbma2
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b37-cache reçu (26 octets, valeur jamais affichée)
+OK   jeton nix-b37-attestation reçu (26 octets, valeur jamais affichée)
+OK   redirection 127.0.0.1:46585 → openbao-0:8200
+     lecture de sa clé : cache 200 ; croisée (jeton cache sur keys/attestation) 403 ; jeton cache sur sign/attestation : HTTP 403
+     jeton attestation sur sign/cache : HTTP 403
+## S5 : signature des narinfo neufs (supply-chain-nix-1)
+signer lot : 135 narinfo, 1 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S6 : signature de la provenance (supply-chain-attestation-1)
+signer DSSE : énoncé 303533 octets (sha256 6196fd4f9b88c1f4…) ; PAE sha256 b224ca1e933a7d13… ; préfixe vault:v1 ; signature 64 octets ; keyid supply-chain-attestation-1
+## S7 : révocation
+     révocation de soi : cache HTTP 204 ; attestation HTTP 204
+     après révocation : sign/cache HTTP 403
+OK   redirection fermée
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé supply-chain-nix-1 de 32 octets ; 135 signature(s) vérifiée(s), 0 en échec
+témoin altéré (05c2bvabi8r70h58p0ailw90ss4wsfcn.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé supply-chain-nix-1 seule : code 0 ; untrusted 0
+verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 5 sujet(s)
+  sujet 95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz : sha256 80c161aeeef30ad6… présent dans l'énoncé
+## S9 : fusion dans le cache (ajouts seulement ; NAR déplacés, pas copiés)
+     cache : 3596 narinfo ; libre : 99 G
+OK   les 3461 narinfo existants sont inchangés (a1019ad87f43f0a6)
+## S10 : substitution dans un store vierge (cache complet)
+     liaisonRolldownFinale liaisonLightningcssFinale webuiFinale traefikFinal imageFinale : RÉUSSIE ; chemins 14
+     NarHash de 1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6 égal au store source : OUI
+     NarHash de h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0 égal au store source : OUI
+     NarHash de 732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale égal au store source : OUI
+     NarHash de 7w5i16fjncvxgcrnfahcbbma27sl73sq-traefik-complet-nix-3.7.16 égal au store source : OUI
+     NarHash de 95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz égal au store source : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 18 s ; chemins 3596 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b37-cache : politiques nix-signature, token_ttl 900
+     jeton nix-b37-attestation : politiques nix-attestation, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b37-cache 1
+     empreintes des narinfo dans l'audit : 135 en clair ; égales à la préparation : OUI
+## S12 : Loki (après 30 s)
+     sign/cache réussies (1 h), par identité : token-nix-b37-cache 1
+     enveloppe copiée dans resultats/b37-provenance.dsse.json
+     préparation : NAR retirés (déplacés dans le cache), narinfo gardés pour le relevé ; libre : 99 G
+fin : 2026-11-30T22:47:28Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal

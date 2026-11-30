@@ -1,0 +1,26 @@
+début : 2026-11-30T22:47:38Z ; b37-controles.sh 88720798becc073f… ; commit b0586e8d2d639fbf3255c785430122ae5b00c636
+## C1 : sujets de la provenance signée contre les narinfo publiés
+     enveloppe : attestations/95qpcgni6lbx3431792rwp93j2ps9c1h.provenance.dsse.json (404965 octets) ; énoncé sha256 6196fd4f9b88c1f4…
+     sujets : 5
+OK   liaisonRolldownFinale (dossier) : nixNarSha256 be466fa85998ebdb… = NarHash du narinfo ; annotation SRI égale
+OK   liaisonLightningcssFinale (dossier) : nixNarSha256 f02b55c44944458f… = NarHash du narinfo ; annotation SRI égale
+OK   webuiFinale (dossier) : nixNarSha256 c6e80590dbef040f… = NarHash du narinfo ; annotation SRI égale
+OK   traefikFinal (fichier bin/traefik) : sha256 4f4cf4281789b98e… = fichier du store source ; annotation nixNarHash = NarHash du narinfo
+OK   imageFinale (fichier 95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz) : sha256 80c161aeeef30ad6… = fichier du store source ; annotation nixNarHash = NarHash du narinfo
+## C2 : longueur des lignes d'audit nix-transit/sign/attestation
+OK   request token-nix-b37-cache false : 1150 octets, sous 983 040
+OK   response token-nix-b37-cache false : 1423 octets, sous 983 040
+OK   request token-nix-b37-attestation false : 405955 octets, sous 983 040
+OK   response token-nix-b37-attestation true : 406249 octets, sous 983 040
+## C3 : Loki, sign/attestation (lecture seule, compte auditeur)
+     sign/attestation réussies (2 h), par identité : token-nix-b37-attestation 1
+OK   Loki voit token-nix-b37-attestation
+## C4 : store vide, cache seul : nix build --dry-run des 5 attributs
+     2026-11-30T22:47:39Z
+     these 14 paths will be fetched (119.9 MiB download, 309.1 MiB unpacked):
+OK   code 0, aucune dérivation à construire
+     2026-11-30T22:47:49Z
+## C5 : chemins entrés dans le store source après la fin de B36 (22:32:52Z)
+     2026-11-30T22:45:40Z source sha256-eeqYhHGzZpcA4GcDCS5RC15fEgUprGdbrTyXM0/GD2Q=
+     2026-11-30T22:43:50Z source sha256-qVHTPkwjepFchCuAT+z/cZOKRf8BhF0y5K2wYsUOBfw=
+fin : 2026-11-30T22:47:52Z
