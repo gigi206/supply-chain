@@ -164,3 +164,4 @@ Suite de la carte, après l'additif du 27/11 :
 | 22:16:44 (30/11) | 22:16:57Z | étape 9 : contrôle avant poussée et poussée de 1d56ff9e, `ls-remote` (début : message « Pousse 1d56ff9e ») |
 | 22:17:20 (30/11) | 22:19:27Z | étape 9 : P9 `vsa`, P10 `pousser_vsa`, P11 `lire_vsa`, P12 porte (arrière-plan), trace Loki (script, sonde des trames), P13 relevé de Zot, consignation (début : message « J'autorise les trois ») |
 | 22:19:27 (30/11) | 22:21:28Z | étape 9 : avis du conseiller, empreintes de la VSA comparées à l'arbre poussé, écart de la section 4 bis consigné, source d'une tranche corrigée |
+| 22:38:18 (30/11) | 22:38:53Z | étape 9 : contrôle avant poussée (branche distante déjà à bd455a77), journal des références, décision « garde l'écart » consignée (début : message « Pousse, garde l'écart ») |

@@ -255,3 +255,14 @@ du parcours : `gpgv` absent (V3), défaut d'arguments de `racine` (premier passa
   plus que la VSA ne contient.** Le script est versionné et poussé (`1d56ff9e`), et sa sortie de `racine` est revérifiée par
   `verifier_deb.py` (couche du chroot), mais son empreinte n'est pas dans la VSA. Corriger demande une politique neuve et une
   VSA neuve : choix du propriétaire.
+
+## Décision (note de 2026-11-30T22:38:53Z) : écart de la section 4 bis gardé
+
+« Pousse, garde l'écart » (verbatim, message à 22:38:18Z), à « Pousses-tu bd455a77, et que fait-on de l'écart de la section 4
+bis ? ». **L'écart est gardé comme réserve de clôture** : la politique figée à `9d98a475` et la VSA `5bca79d7` restent telles
+quelles ; `rejeu-go-4.sh` est versionné et poussé, mais son empreinte n'est pas dans la VSA.
+
+**Poussée** : `verif-push.sh` tenu (0 fichier : rien de neuf à pousser). La branche distante portait déjà `bd455a77` :
+`git push` répond « Everything up-to-date ». Le journal des références montre `bd455a77` arrivé par un rapatriement
+(`fetch`) à 22:25:47Z, et non par une poussée de cette copie ; je ne l'ai pas poussé moi-même. `ls-remote` = `bd455a77`, relu
+à 22:38:29Z.
