@@ -4405,3 +4405,20 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 - **CY6** : en partie. 57 nom@version communs sur 59.
   - Hermeto a `camelcase@8.0.0` et `leftpad@0.0.1`, là où `cdxgen` a `mkdirp@8.0.0` et `rightpad@0.0.1`.
   - Les versions sont les mêmes et les noms diffèrent. La cause n'est pas lue.
+
+### Témoin pip en mode `environment` (verdicts consignés à 22:52:36 UTC)
+
+**Journaux** : [cdx-temoin-pipenv-1](resultats/cdx-temoin-pipenv-1.log) (22:51:49 à 22:52:03 UTC) et [-2](resultats/cdx-temoin-pipenv-2.log) (22:52:15 UTC, lecture).
+- Au journal 1, « hors contre en ligne : différents (246 lignes) » est un artefact. La comparaison remplaçait chaque « x » et chaque « y » des documents, au lieu de chemins de copie.
+- Le journal 2 compare les SBOM bruts : ils sont identiques.
+
+**Installé** : Python 3.12.16 de nixpkgs. L'environnement contient pip 25.0.1 et les 11 roues du verrou, téléchargées par pip.
+
+**Verdicts** :
+- **PE1** : tenue. 11 roues téléchargées, 0 sdist, 0 construction : aucun backend n'a tourné.
+- **PE2** : en partie.
+  - 12 composants (les 11 et pip), **11 arêtes**, aucune empreinte, pas de racine.
+  - **11 licences**, `protobuf` n'en a pas. Mais 7 composants n'ont qu'un classifieur (« License :: OSI Approved :: BSD License »), pas un identifiant SPDX ; `MarkupSafe` a les deux (liste du journal 1).
+- **PE3** : tenue. Hors réseau et en ligne, même SBOM.
+- **PE4** : tenue. 11 nom@version communs avec Hermeto, plus pip lui-même ; le projet de Hermeto manque.
+- **Témoin négatif** : sur un environnement vide, il décrit pip seul, avec le code 0.

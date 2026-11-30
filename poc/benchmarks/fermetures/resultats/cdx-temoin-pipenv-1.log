@@ -1,0 +1,48 @@
+2026-11-30T22:51:49Z
+[2026-11-30T22:51:49Z] début du témoin pip environment
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/pipenv/src
+  Python 3.12.16 ; cyclonedx-py 7.6.0
+[2026-11-30T22:51:52Z] PE1 : environnement rempli en ligne (pip install --require-hashes --only-binary=:all:)
+  environnement /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/pipenv/venv : pip 25.0.1
+  code 0 ; [notice] To update, run: pip install --upgrade pip
+  roues téléchargées : 11 ; sdists : 0 ; constructions : 0
+  installés : absl-py==2.1.0 grpcio==1.64.0 Markdown==3.6 MarkupSafe==2.1.5 numpy==1.26.4 pip==25.0.1 protobuf==4.25.3 setuptools==70.0.0 six==1.16.0 tensorboard==2.16.2 tensorboard-data-server==0.7.2 Werkzeug==3.0.3 
+[2026-11-30T22:52:00Z] PE2 : cyclonedx-py environment, hors réseau
+  hors : code 0 ; SBOM : oui ; 
+[2026-11-30T22:52:00Z] PE3 : cyclonedx-py environment, en ligne
+  enligne : code 0 ; SBOM : oui ; 
+[2026-11-30T22:52:00Z] témoin négatif : environnement vide, hors réseau
+  environnement /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/pipenv/vide : pip 25.0.1
+  negatif : code 0 ; SBOM : oui ; 
+[2026-11-30T22:52:03Z] comparaisons
+  hors contre en ligne : différents (246 lignes)
+[2026-11-30T22:52:03Z] contenu
+  hors : composants 12 | licences 11 | empreintes 0 | empreintes sur références 0 | arêtes 11 | directes 0
+  negatif : composants 1 | licences 1 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+    Markdown@3.6 | License :: OSI Approved :: BSD License | empreintes 0
+    MarkupSafe@2.1.5 | BSD-3-Clause,License :: OSI Approved :: BSD License | empreintes 0
+    Werkzeug@3.0.3 | License :: OSI Approved :: BSD License | empreintes 0
+    absl-py@2.1.0 | License :: OSI Approved :: Apache Software License | empreintes 0
+    grpcio@1.64.0 | License :: OSI Approved :: Apache Software License | empreintes 0
+    numpy@1.26.4 | License :: OSI Approved :: BSD License | empreintes 0
+    pip@25.0.1 | MIT | empreintes 0
+    protobuf@4.25.3 |  | empreintes 0
+    setuptools@70.0.0 | MIT | empreintes 0
+    six@1.16.0 | MIT | empreintes 0
+    tensorboard@2.16.2 | License :: OSI Approved :: Apache Software License | empreintes 0
+    tensorboard-data-server@0.7.2 | License :: OSI Approved :: Apache Software License | empreintes 0
+  composants du témoin négatif : pip@25.0.1
+[2026-11-30T22:52:03Z] PE4 : contre le SBOM attendu de Hermeto, puis contre le mode requirements
+  Hermeto 12 | témoin 12 | communs 11
+  seulement Hermeto (1) : package@0.1.0 
+  seulement témoin (1) : pip@25.0.1 
+ contre requirements (témoin pip) :
+  Hermeto 11 | témoin 12 | communs 11
+  seulement Hermeto (0) : 
+  seulement témoin (1) : pip@25.0.1 
+[2026-11-30T22:52:03Z] fin ; sha256 des SBOM gardés
+  7e6b0168d9664c899210525f535d76cc17dd0866ac7f59b872ea08e1eb1b8d19  ./enligne.cdx.json
+  ea26320a5d7175576f999878459fb54b6cf4e81ecc5981a43400dd9e43d44bb4  ./hors.cdx.json
+  2c21f7f6f8b99940e43d969f5bddd0af2228dae8f4570988fd9f2424d4d3a407  ./negatif.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:52:03Z
