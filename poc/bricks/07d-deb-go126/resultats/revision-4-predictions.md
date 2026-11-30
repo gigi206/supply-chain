@@ -853,3 +853,18 @@ accepté ; connexion userpass « proprietaire » (`vex-signature`, 900 s) ; sign
 referrer de `17cc214b`** ; révocation, redirection fermée ; relecture `PUBLIES|5`. Échéance : 2026-12-30T20:26:48Z. Les 5
 `AVIS|renouvellement` de la relecture désignent le document lui-même, déjà publié (attendu). 0 ligne jeton, token ni clé privée dans
 le journal (`grep`). **Tenue.**
+
+## R9h : résultat (écrit à 2026-11-30T20:34:05Z)
+
+Même accord « J'autorise les deux ». `vex-go-4-apres-scan.sh` lancé à 20:27:05Z, HEAD `1bd033d6` (avant le commit de R9g, qui ne
+change aucun script) ; [journal](vex-go-4-apres-scan.log) : **6 cas, 0 écart**, conforme. Job `scan-sample-app-deb-07d-vex4-202705`
+réussi (20:27:05Z à 20:33:07Z, 6 min 2 s, cause de la durée non mesurée) ; `VEX|1 énoncé(s) vérifié(s), 1 retenu(s), 0 rejeté(s)` ;
+**`SCAN|…17cc214b…, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX`** ; scan publié
+`builds/scan/sample-app-deb@sha256:dc00b45be3c7f683f701699a6120c7ab9e7d8714a3cd7f00022445c8d1e35e4b`, referrer de `17cc214b` ; ligne
+`SCAN|` visible dans Loki par l'auditeur ; tableau : 5 écartées, chacune `not_affected (2026-11-30T20:26:48Z)`. **Tenue.**
+
+**Additif (même note) : R9i demande un accord, R8e aussi en avait besoin.** `entrees-scan.sh verif` (07a, `etape_verif`) appelle
+`scans_en_place`, qui lit `systemctl show -p Environment fraicheur-scan.service` **par ssh** sur sc-stockage (lecture seule, sans sudo).
+La colonne « Accord : aucun » de R9i est donc fausse : ce ssh demande l'accord du propriétaire. Pour R8e, classée de même « aucun »,
+le ssh a eu lieu dans le même tour que R8c-R8d, couverts par l'accord « J'autorise les deux » sur sc-stockage ; le classement de la
+carte était néanmoins faux. La lecture de Prometheus et de Loki, elle, passe par Grafana (auditeur), sans ssh.

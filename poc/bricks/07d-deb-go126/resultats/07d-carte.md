@@ -147,3 +147,4 @@ Suite de la carte, après l'additif du 27/11 :
 | 20:20:16 (30/11) | 20:21:39Z | révision 1.0.0-4 : avis du conseiller, contrôles de R9c, scan de `17cc214b` relu en anonyme, additif, README, docs/03 |
 | 20:23:38 (30/11) | 20:24:15Z | révision 1.0.0-4 : R9, inscription de l'auteur validé, lecture de `piece8-signer.sh` et d'`entrees-scan`, prédiction des préalables (début : message « Je valide » du journal de session) |
 | 20:24:15 (30/11) | 20:25:10Z | révision 1.0.0-4 : commit, R9f préalables, copie `vex-go-4-apres-scan.sh` par remplacements explicites, relecture, prédictions R9g-R9i, consignation |
+| 20:26:24 (30/11) | 20:34:05Z | révision 1.0.0-4 : R9g signature et publication, consignation et commit, R9h scan manuel (accord « J'autorise les deux »), lecture d'`entrees-scan verif` (ssh relevé), lecture de Prometheus dans Grafana, mémoire (langue), consignation (début : message « J'autorise les deux » du journal de session ; attente non comptée) |
