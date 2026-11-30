@@ -65,3 +65,20 @@ Les journaux du banc sont commités avant la publication réelle, car `b35-publi
 | P7 | `verifier` : signature de `supply-chain-attestation-1` vérifiée sur l'enveloppe de `imageOci`, avec le digest du manifeste relu dans Zot parmi les sujets. L'archive `95qpcgni…-traefik.tar.gz` est une dépendance résolue de B38, de même NarHash que son narinfo et que le sujet image signé de B37. L'enveloppe de B37 est vérifiée à nouveau |
 | P8 | Pod : dry-run serveur accepté, prêt en moins de 180 s, `imageID` = `sc-stockage.poc.test:5000/nix/traefik@M`, 0 redémarrage. Par le proxy de l'API : `/ping` « OK », `/api/version` 3.7.16, `/dashboard/` servi, fichiers JS identiques à `webuiFinale`. Journal : 0 ERR. Témoins en dry-run : image par étiquette refusée (« par digest »), pod sans limites refusé |
 | P9 | Loki voit les journaux du pod (`source="pods"`, `espace="essais-nix"`), l'audit de Zot sur `nix/traefik` et l'audit de Kubernetes sur `essais-nix`. Si une de ces sources manque, c'est un constat, pas une correction |
+
+## Additif du 30/11/2026, 23:16:47Z, avant l'étape `pod`
+
+Écrit après la construction, les bancs, la publication, la poussée et `verifier`, tous sans KO. Ces étapes seront comparées aux prédictions dans les résultats.
+
+- **Témoins d'admission retirés de P8.**
+  - Raison : chaque refus de Kyverno, même en dry-run serveur, compte dans l'alerte critique `KyvernoRefusAnormaux` (A5) de la brique 19, et ces témoins testeraient la brique 08, pas Nix.
+  - L'étape `pod` ne fait qu'un dry-run, celui du pod réel. S'il est refusé, on s'arrête et on lit, sans nouvel essai.
+- **Mesure refaite de la joignabilité de Zot depuis les nœuds :**
+  - le code 000 noté plus haut venait de la CA illisible pour l'utilisateur `poc` : curl sortait en 77 ;
+  - refaite avec `sudo -n curl`, la mesure donne : sc-stockage, code 7, connexion refusée (résolution en 127.0.1.1) ; sc-build et sc-confiance, HTTP 200 depuis `192.168.161.13` ;
+  - containerd lui-même n'a été essayé sur aucun nœud.
+- **P5 :** l'étape `loki` lit aussi les `sign/attestation` d'OpenBao par identité. Le journal de la publication ne montre que `token-nix-b38-pub-cache` (S12).
+- **Occupation des nœuds** (pods en cours, par espace) :
+  - sc-confiance : `kube-system` 10, `tekton-pipelines` 6, `kyverno` 4, et un pod chacun pour `openbao`, `tsa`, `tekton-chains`, `declencheurs`, `tekton-pipelines-resolvers` et `local-path-storage` ;
+  - sc-build : un pod de `kube-system`, et les pods terminés de `builds`.
+- **Sans politique réseau,** l'espace `essais-nix` a ses sorties ouvertes, à la différence des espaces de la plateforme. C'est une limite, non corrigée sans demande.

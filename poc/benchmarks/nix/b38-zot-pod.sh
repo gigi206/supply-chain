@@ -118,10 +118,6 @@ $( [ "$NOEUD" = build ] && printf '  tolerations: [{key: zone, operator: Equal, 
     securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
 FIN
 }
-temoin() { # fichier libellé motif : dry-run serveur refusé AVEC le motif attendu
-  if kubectl create --dry-run=server -f "$T/$1.yaml" < /dev/null > /dev/null 2> "$T/$1.err"; then ko "$2 ACCEPTÉ"
-  elif grep -qF "$3" "$T/$1.err"; then ok "$2 refusé : « $3 »"; else ko "$2 refusé pour une autre raison : $(head -c 300 "$T/$1.err")"; fi
-}
 proxy() { kubectl get --raw "/api/v1/namespaces/$NS/pods/$POD:$1/proxy/$2" > "$3" 2> "$3.err"; }
 
 etape_pod() {
@@ -150,11 +146,8 @@ etape_pod() {
   kubectl logs -n "$NS" "$POD" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > "$T/pod.log"
   echo "     journal : $(grep -c ' ERR ' "$T/pod.log" || true) ERR, $(grep -c ' WRN ' "$T/pod.log" || true) WRN, $(grep -c ' INF ' "$T/pod.log" || true) INF"
   grep -E ' (ERR|WRN) ' "$T/pod.log" | cut -c1-220 | sed 's/^/       /' | head -5
-  echo "## témoins d'admission (dry-run serveur seulement)"
-  sed "s|$REG/$DEPOT_Z@$M|$REG/$DEPOT_Z:3.7.16-complet|" "$T/pod.yaml" | sed "s/name: $POD$/name: $POD-temoin/" > "$T/t1.yaml"
-  temoin t1 "image par étiquette" "image du Zot du PoC, par digest"
-  sed '/limits:/s/, limits: {cpu: 500m, memory: 256Mi}//' "$T/pod.yaml" | sed "s/name: $POD$/name: $POD-temoin/" > "$T/t2.yaml"
-  temoin t2 "pod sans limites" "limites de mémoire et de CPU obligatoires"
+  # Pas de témoin de refus d'admission : chaque refus de Kyverno, même en dry-run, compte dans l'alerte critique
+  # KyvernoRefusAnormaux de la brique 19 (A5), et ces témoins testeraient la brique 08, pas Nix.
 }
 
 loki() { # requête instantanée LogQL, réponse « étiquette valeur » par série
@@ -166,6 +159,7 @@ loki() { # requête instantanée LogQL, réponse « étiquette valeur » par sé
 }
 etape_loki() {
   echo "     journaux du pod (3 h) : $(loki "sum by (espace, pod) (count_over_time({source=\"pods\", espace=\"$NS\"} [3h]))")"
+  echo "     sign/attestation réussies d'OpenBao (3 h), par identité : $(loki 'sum by (auth_display_name) (count_over_time({source="pods", espace="openbao"} | json | type="response" | request_path="nix-transit/sign/attestation" | error="" [3h]))')"
   echo "     audit de Zot, $DEPOT_Z (3 h) : $(loki "sum by (source) (count_over_time({source=\"audit-zot\"} |= \"$DEPOT_Z\" [3h]))")"
   echo "     audit de Kubernetes, espace $NS (3 h) : $(loki "sum by (source) (count_over_time({source=\"audit-k8s\"} |= \"$NS\" [3h]))")"
 }
