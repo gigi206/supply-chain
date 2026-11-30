@@ -58,3 +58,16 @@ fichiers sont réinstallés à l'identique, les unités rechargées, `kpi.servic
   Grafana à 20:49:47Z), sans action. Le retirer ou le renouveler serait un
   choix du propriétaire, pas un pas de R10.
 - **Réserve `ed471138` (e16)** : inchangée.
+
+## Résultats R1 à R5 (note de 2026-11-30T21:00:12Z)
+
+| Id | Journal | Mesuré |
+|---|---|---|
+| R1 | (hors journal, 20:54:15Z) | conforme : « écrit : 5 clés, 34 pins », sha256 `c7511f1450b1e9a3…`, `git diff --numstat` `2 0`, 2 lignes `non-epingle` (`b8ff5ebb`, `da76d95b`) ; relevé commité en `583fe414` |
+| R2 | (hors journal, 20:54:44Z) | conforme : « relevé identique à git : 0 ligne(s) différente(s) », code 0 |
+| R3 | [e7-essai-rejeu-5.log](e7-essai-rejeu-5.log) | conforme : 12 cas, 0 écart (dépôt `583fe414`, script `ec6ece149147980f`) |
+| R4 | [e17-sec.log](e17-sec.log) | conforme : tenu, 12 fichiers, aucune clé privée ; seule l'empreinte de `dates-git.tsv` diffère d'`e16-sec.log` (`3a4d81b6…` → `c7511f14…`) |
+| R5 | [e1-releve-zot-4.log](e1-releve-zot-4.log) | conforme : **21 cas, 0 écart** (dépôt `583fe414`, script `9e7b45f14975324f`). `DATES\|builds/vex/sample-app-deb` : 3 referrers, le plus récent à 2026-11-30T20:26:50Z (VEX `5639b111`). `17cc214b` : manifeste 200, `sig 1`, `att 6` (6 provenances SLSA v1 qui le nomment), 2 scans (20:10:56Z, 20:33:02Z), 1 VEX |
+
+**5 mesures sur 5 conformes.** La pose sur sc-stockage (R6, sudo et ssh) et la lecture dans Grafana (R7) attendent l'accord nommé du
+propriétaire.

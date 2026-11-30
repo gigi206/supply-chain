@@ -898,3 +898,9 @@ Prédictions dans la 20 : [e17-predictions.md](../../20-kpi/resultats/e17-predic
   leurs attestations de lien ont été lus en R7. R10 ne les relit pas.
 - **Réserve** : le VEX `575fe339` de `734e2abd` reste, comme celui de `60f25f5c` ; le retirer ou le renouveler serait un choix du
   propriétaire.
+
+## R10, R1 à R5 : résultats (écrits à 2026-11-30T21:00:12Z)
+
+Toutes conformes, sans accord ni ssh ([détail](../../20-kpi/resultats/e17-predictions.md)) : relevé des dates écrit (34 pins,
+`c7511f14`, commit `583fe414`) puis vérifié ; `essai-rejeu.sh` 12 cas, 0 écart ; `kpi-pose.sh sec` tenu ; `releve-zot.sh` **21 cas,
+0 écart**, dont les 4 cas neufs de `17cc214b`. Restent R6 (pose) et R7 (Grafana), sur accord nommé.
