@@ -1,0 +1,881 @@
+2026-11-30T21:36:09Z
+## début : 2026-11-30T21:36:09Z
+## 0. nixpkgs du flake du propriétaire
+  flake.lock : 9de57ddbd4f8f6001f08020a2db0187e2e499888 sha256-8omOVUM/+vAkYC4l6/ahB3tEN8S4+nAvGnVrnP8Dw+Q=
+  attendu : 9de57ddbd4f8f6001f08020a2db0187e2e499888 ; source : /nix/store/y4qwlnkqn4mqhmnq9rfm2rqzknvhp23p-source
+  .version : 27.05
+## 1. générateurs empaquetés dans nixpkgs (pkgs/by-name)
+  noms contenant cyclonedx, cdx ou sbom :
+    pkgs/by-name/ca/cargo-cyclonedx
+    pkgs/by-name/ca/cargo-sbom
+    pkgs/by-name/cd/cdxgen
+    pkgs/by-name/cy/cyclonedx-cli
+    pkgs/by-name/cy/cyclonedx-gomod
+    pkgs/by-name/cy/cyclonedx-python
+    pkgs/by-name/do/docker-sbom
+    pkgs/by-name/sb/sbom-compliance-tool
+    pkgs/by-name/sb/sbom-cve-check
+    pkgs/by-name/sb/sbom-tool
+    pkgs/by-name/sb/sbom-utility
+    pkgs/by-name/sb/sbom2dot
+    pkgs/by-name/sb/sbom4files
+    pkgs/by-name/sb/sbom4python
+    pkgs/by-name/sb/sbomit
+    pkgs/by-name/sb/sbomnix
+    -- nixpkgs:pkgs/by-name/ca/cargo-cyclonedx/package.nix
+       13:  version = "0.5.10";
+       16:    owner = "CycloneDX";
+       17:    repo = "cyclonedx-rust-cargo";
+       18:    rev = "cargo-cyclonedx-${finalAttrs.version}";
+    -- nixpkgs:pkgs/by-name/cd/cdxgen/package.nix
+       18:  version = "13.7.0";
+       21:    owner = "cdxgen";
+       22:    repo = "cdxgen";
+       23:    tag = "v${finalAttrs.version}";
+       81:    version = testers.testVersion {
+    -- nixpkgs:pkgs/by-name/cy/cyclonedx-cli/package.nix
+       10:  version = "0.32.0";
+       13:    owner = "CycloneDX";
+       14:    repo = "cyclonedx-cli";
+       15:    tag = "v${version}";
+    -- nixpkgs:pkgs/by-name/cy/cyclonedx-gomod/package.nix
+       9:  version = "1.12.0";
+       12:    owner = "CycloneDX";
+       13:    repo = "cyclonedx-gomod";
+       14:    tag = "v${finalAttrs.version}";
+    -- nixpkgs:pkgs/by-name/cy/cyclonedx-python/package.nix
+       9:  version = "7.6.0";
+       13:    owner = "CycloneDX";
+       14:    repo = "cyclonedx-python";
+       15:    tag = "v${finalAttrs.version}";
+    -- nixpkgs:pkgs/by-name/sb/sbomnix/package.nix
+       13:  version = "1.10.0";
+       17:    owner = "tiiuae";
+       18:    repo = "sbomnix";
+       19:    tag = "v${finalAttrs.version}";
+  générateurs npm, yarn et ruby de CycloneDX dans nixpkgs (tout fichier .nix, .json, Gemfile) :
+    (fin de liste)
+## 2. récupérateurs depuis le verrou, nixpkgs 9de57ddbd4f8f6001f08020a2db0187e2e499888
+  # npm
+    fichier : default.nix
+    fichier : hooks
+    -- nixpkgs:pkgs/build-support/node/import-npm-lock/default.nix
+       3:  fetchurl,
+       53:              (fetchurl (
+       56:                  hash = module.integrity;
+       66:              (fetchGit (
+    -- nixpkgs:pkgs/build-support/node/prefetch-npm-deps/default.nix
+       14:  fetchNpmDeps,
+       71:            hash,
+       76:          testers.invalidateFetcherByDrvHash fetchNpmDeps {
+       79:              hash
+       94:            hash = "sha256-uQmc+S+V1co1Rfc4d82PpeXjmd1UqdsG492ADQFcZGA=";
+       97:          hash = "sha256-wca1QvxUw3OrLStfYN9Co6oVBR1LbfcNUKlDqvObps4=";
+       105:            hash = "sha256-qS29tq5QPnGxV+PU40VgMAtdwVLtLyyhG2z9GMeYtC4=";
+       108:          hash = "sha256-tuEfyePwlOy2/mOPdXbqJskO6IowvAP4DWg8xSZwbJw=";
+  # pnpm
+    -- nixpkgs:pkgs/build-support/node/fetch-pnpm-deps/default.nix
+       28:      hash ? "",
+       34:      fetcherVersion ? null,
+       39:        "hash"
+       42:      hash' =
+       43:        if hash != "" then
+       44:          { outputHash = hash; }
+       47:            outputHash = "";
+       48:            outputHashAlgo = "sha256";
+       58:      fetcherVersion != null
+       59:      || throw "fetchPnpmDeps: `fetcherVersion` is not set, see https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion.";
+       62:      !(fetcherVersion == 1 || fetcherVersion == 2)
+       63:      || throw "fetchPnpmDeps: `fetcherVersion = ${toString fetcherVersion}` was removed in the 26.11 release. Please migrate `${pname}` to `fetcherVersion = 5` and regenerate the hash. See https://nixos.org/manual/nixpkgs/stab
+       66:      builtins.elem fetcherVersion supportedFetcherVersions
+       67:      || throw "fetchPnpmDeps `fetcherVersion` is not set to a supported value (${lib.concatStringsSep ", " (map toString supportedFetcherVersions)}), see https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion.
+       70:      !(fetcherVersion == 3 && lib.versionAtLeast pnpm.version "11.0.0")
+       71:      || throw "fetchPnpmDeps `fetcherVersion = 3` is no longer supported for `pnpm_11` or newer. Please upgrade to the latest, see https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion.";
+       142:            if [[ ${toString fetcherVersion} -ge 5 ]]; then
+       163:              "--ignore-scripts"
+       164:              "--frozen-lockfile"
+       168:              installFlagsArray+=("--registry=$NIX_NPM_REGISTRY")
+  # yarn 1
+    fichier : common.js
+    fichier : default.nix
+    fichier : fixup.js
+    fichier : index.js
+    fichier : tests
+    fichier : yarn-build-hook.sh
+    fichier : yarn-config-hook.sh
+    fichier : yarn-install-hook.sh
+    -- nixpkgs:pkgs/build-support/node/fetch-yarn-deps/default.nix
+       25:    hash = "sha512-GpSwvyXOcOOlV70vbnzjj4fW5xW/FdUF6nQEt1ENy7m4ZCczi1+/buVUPAqmGfqznsORNFzUMjctTIp8a9tuCQ==";
+       99:  fetchYarnDeps =
+       105:          hash ? "",
+       111:          hash_ =
+       112:            if hash != "" then
+       114:                outputHashAlgo = null;
+       115:                outputHash = hash;
+       119:                outputHashAlgo = "sha256";
+       120:                outputHash = sha256;
+       124:                outputHashAlgo = "sha256";
+       125:                outputHash = lib.fakeSha256;
+       159:            outputHashMode = "recursive";
+    -- nixpkgs:pkgs/build-support/node/fetch-yarn-deps/index.js
+       30:const downloadFileHttps = (fileName, url, expectedHash, verbose, hashType = 'sha1', mirrorRegistryUrl = null) => {
+       49:      const hash = crypto.createHash(hashType)
+       51:      res.pipe(hash).setEncoding('hex')
+       54:        const h = hash.read()
+       56:          console.log(`Warning: lockfile url ${registryUrl} doesn't end in "#<hash>" to validate against. Downloaded file had hash ${h}.`);
+       57:        } else if (h != expectedHash) return reject(new Error(`hash mismatch, expected ${expectedHash}, got ${h} for ${registryUrl}`))
+       120:  const [ url, hash ] = pkg.resolved.split('#')
+       133:    return downloadGit(fileName, url.replace(/^git\+/, ''), hash)
+       135:    if (typeof pkg.integrity === 'string' || pkg.integrity instanceof String) {
+       136:      const [ type, checksum ] = pkg.integrity.split('-')
+       139:    return downloadFileHttps(fileName, url, hash, verbose, 'sha1', mirrorUrl)
+       141:    console.warn(`ignoring unsupported file:path url "${url}"`)
+       228:      const { stdout: hash } = await exec('nix-hash', [ '--type', 'sha256', '--base32', tmpDir.trim() ])
+       229:      console.log(hash)
+  # cargo
+    -- nixpkgs:pkgs/build-support/rust/import-cargo-lock.nix
+       3:  fetchurl,
+       98:  outputHashes ? { },
+       123:  # thrown if there are stale hashes. We cannot rely on gitShaOutputHash
+       130:  # Convert the attrset provided through the `outputHashes` argument to a
+       141:      unusedHash = throw "A hash was specified for ${nameVer}, but there is no corresponding git dependency.";
+       148:  ) outputHashes;
+       155:      checksum =
+       156:        pkg.checksum or parsedLockFile.metadata."checksum ${pkg.name} ${pkg.version} (${pkg.source})";
+       159:      checksum != null
+       160:      || throw ''
+       161:        Package ${pkg.name} does not have a checksum.
+       163:    fetchurl {
+       166:      sha256 = checksum;
+       200:          printf '{"files":{},"package":"${crateTarball.outputHash}"}' > "$out/.cargo-checksum.json"
+       204:        missingHash = throw ''
+       206:          a hash through the `outputHashes` argument of `importCargoLock`:
+       208:          outputHashes = {
+       220:              sha256 = gitShaOutputHash.${gitParts.sha};
+       278:          printf '{"files":{},"package":null}' > "$out/.cargo-checksum.json"
+       298:      throw "Cannot handle crate source: ${pkg.source}";
+    -- nixpkgs:pkgs/build-support/rust/fetch-cargo-vendor.nix
+       45:    "hash"
+       64:  hash ? (throw "fetchCargoVendor requires a `hash` value to be set for ${name}"),
+       103:      outputHash = hash;
+       104:      outputHashAlgo = if hash == "" then "sha256" else null;
+       105:      outputHashMode = "recursive";
+  # pip et x-uv : lecteurs de verrous Python
+    (fin de la recherche uv.lock, poetry.lock, pylock.toml, requirements.txt)
+    (fin de la recherche uv2nix, poetry2nix, pyproject-nix, pip2nix, mach-nix, dream2nix)
+  # bundler
+    -- nixpkgs:pkgs/development/ruby-modules/bundled-common/default.nix
+       19:  gemdir ? null,
+       21:  lockfile ? null,
+       22:  gemset ? null,
+       55:    if builtins.typeOf gemFiles.gemset != "set" then import gemFiles.gemset else gemFiles.gemset;
+       100:      assert gemFiles.gemdir != null;
+       101:      "cp -a ${gemFiles.gemdir}/* $out/"
+       114:  # We have to normalize the Gemfile.lock, otherwise bundler tries to be
+       117:  confFiles = runCommand "gemfile-and-lockfile" { } ''
+       121:    cp ${gemFiles.lockfile} $out/Gemfile.lock || ls -l $out/Gemfile.lock
+    -- nixpkgs:pkgs/development/ruby-modules/bundler-env/default.nix
+       15:  gemdir ? null,
+       17:  lockfile ? null,
+       18:  gemset ? null,
+  # x-maven
+    -- nixpkgs:pkgs/by-name/ma/maven/build-maven-package.nix
+       14:      buildOffline ? false,
+       22:      mvnHash ? "",
+       26:      mvnGoal ? "package",
+       28:        Set the Maven offline argument, `-o`. Normally the default is preferred, but to call `mvn deploy` with
+       31:      mvnOffline ? true,
+       91:          + lib.optionalString buildOffline ''
+       92:            mvn $MAVEN_EXTRA_ARGS de.qaware.maven:go-offline-maven-plugin:1.2.8:resolve-dependencies -Dmaven.repo.local=$out/.m2 ${mvnDepsParameters}
+       97:              mvn $MAVEN_EXTRA_ARGS dependency:get -Dartifact="$artifactId" -Dmaven.repo.local=$out/.m2
+       105:              mvn $MAVEN_EXTRA_ARGS dependency:sources -DincludeGroupIds="$group" -DincludeArtifactIds="$artifact" -Dmaven.repo.local=$out/.m2
+       108:          + lib.optionalString (!buildOffline) ''
+       109:            mvn $MAVEN_EXTRA_ARGS package -Dmaven.repo.local=$out/.m2 ${mvnSkipTests} ${mvnParameters}
+       132:          outputHashAlgo = if mvnHash != "" then null else "sha256";
+       133:          outputHashMode = "recursive";
+       134:          outputHash = mvnHash;
+       160:          mvn ${mvnGoal} ${
+       161:            if mvnOffline then "-o" else ""
+  # generic
+    -- nixpkgs:pkgs/build-support/fetchurl/default.nix
+       175:      hash ? "",
+       181:      sha256 ? "",
+       243:        if hash != "" && (outputHash == "" && sha1 == "" && sha256 == "" && sha512 == "") then
+       245:            outputHashAlgo = null;
+       246:            outputHash = hash;
+       248:        else if sha256 != "" && (hash == "" && outputHash == "" && sha1 == "" && sha512 == "") then
+       250:            outputHashAlgo = "sha256";
+       251:            outputHash = sha256;
+## 3. générateurs amont, à l'étiquette lue
+  # npm : @cyclonedx/cyclonedx-npm v7.0.1 (dernière publiée)
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:README.md (240 lignes, sha256 047a4d96e5dc8e8e)
+       7:[![shield_license]][license_file]  
+       90:  --package-lock-only             Whether to only use the lock file, ignoring "node_modules".
+       91:                                  This means the output will be based only on the few details in and the tree described by the "npm-shrinkwrap.json" or "package-lock.json", rather than the contents of "node_modules" directory.
+       110:  --gather-license-texts          Search for license files in components and include them as license evidence.
+       122:                                  This requires more resources, and might result in loss of time- and random-based-values.
+       210:## License
+       212:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license.  
+       213:See the [LICENSE][license_file] file for the full license.
+       215:[license_file]: https://github.com/CycloneDX/cyclonedx-node-npm/blob/main/LICENSE
+       227:[shield_license]: https://img.shields.io/github/license/CycloneDX/cyclonedx-node-npm?logo=open%20source%20initiative&logoColor=white "license"
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/npmRunner.ts (162 lignes, sha256 a49917bab1aae41a)
+       21:import type { ExecFileSyncOptions, ExecFileSyncOptionsWithBufferEncoding, ExecFileSyncOptionsWithStringEncoding } from 'node:child_process'
+       22:import { execFileSync, execSync } from 'node:child_process'
+       28:interface RunFunc { // is a wrapper for `execFileSync`
+       29:  (args: readonly string[], options: ExecFileSyncOptionsWithStringEncoding): string;
+       30:  (args: readonly string[], options: ExecFileSyncOptionsWithBufferEncoding): NonSharedBuffer;
+       31:  (args: readonly string[], options?: ExecFileSyncOptions): ReturnType<typeof execFileSync>;
+       64:  getVersion (options: ExecFileSyncOptions = {}): string {
+       77:    // `npm_execpath` will be whichever cli script has called this application by npm.
+       80:    let npmPath = process_.env.npm_execpath ?? ''
+       88:      console_.debug('DEBUG | command: npx-cli.js usage detected, checking for npm-cli.js ...')
+       89:      // Typically `npm-cli.js` is alongside `npx-cli.js`, as such we attempt to use this and validate it exists.
+       91:      npmPath = resolve(npmPath.replace(NpmRunner.#npxMatcher, '$1npm-cli.js'))
+       95:      throw new Error(`Environment variable "npm_execpath" is set, but the path does not exist: ${JSON.stringify(npmPath)}`)
+       106:    const tmpDir = mkdtempSync(join(tmpdir(), 'cyclonedx-npm_execpath-'))
+       113:          'name': '@cyclonedx/cyclonedx-npm_execpath',
+       116:            'npm_execpath': 'node -p process.env.npm_execpath'
+       122:      npmPath = execSync('npm run --silent npm_execpath', {
+       153:    console_.debug('DEBUG | makeNpmRunner caused execFileSync "%s" with "-- %s"', nodeExecPath, npmJsPath)
+       156:      (args, options) => execFileSync(
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       4:Licensed under the Apache License, Version 2.0 (the "License");
+       5:you may not use this file except in compliance with the License.
+       6:You may obtain a copy of the License at
+       8:   http://www.apache.org/licenses/LICENSE-2.0
+       11:distributed under the License is distributed on an "AS IS" BASIS,
+       13:See the License for the specific language governing permissions and
+       14:limitations under the License.
+       16:SPDX-License-Identifier: Apache-2.0
+       28:import type { Utils as LicenseUtils } from '@cyclonedx/cyclonedx-library/Contrib/License'
+       29:import { ComponentScope, ComponentType, ExternalReferenceType, LicenseAcknowledgement } from '@cyclonedx/cyclonedx-library/Enums'
+       30:import type { License } from '@cyclonedx/cyclonedx-library/Models'
+       31:import { Bom, Component, ComponentEvidence, ComponentRepository, ExternalReference, NamedLicense, Property } from '@cyclonedx/cyclonedx-library/Models'
+       53:  packageLockOnly?: BomBuilder['packageLockOnly']
+       58:  gatherLicenseTexts?: BomBuilder['gatherLicenseTexts']
+       67:  readonly leGatherer: LicenseUtils.LicenseEvidenceGatherer
+       74:  readonly packageLockOnly: boolean
+       79:  readonly gatherLicenseTexts: boolean
+       105:    this.packageLockOnly = options.packageLockOnly ?? false
+       110:    this.gatherLicenseTexts = options.gatherLicenseTexts ?? false
+       136:    if (this.packageLockOnly) {
+       137:      args.push('--package-lock-only')
+       250:        // omit `hashes`, because unfortunately there is no agreed process of generating them
+       295:    // prefix everything - also direct dependencies and such!
+       345:          dependencies: new Set<PackagePath>()
+       350:      d.license ??= w.license
+       352:      d.integrity ??= w.integrity
+       358:      // `dependencies` might be missing to prevent circles...
+       360:      const dependencies: Array<typeof data> = Object.values(w.dependencies ?? {})
+       361:      for (const { path: depPath } of dependencies) {
+       363:        d.dependencies.add(depPath)
+       366:      todo.push(...dependencies)
+       372:  private * fetchLicenseEvidence (dirPath: string): Generator<License> {
+       383:        yield new NamedLicense(`file: ${file}`, {text})
+       389:      this.console.warn('WARN  | collecting license evidence in', dirPath, 'failed:', e)
+       403:    component.licenses.forEach(l => {
+       405:      l.acknowledgement = LicenseAcknowledgement.Declared
+       409:   if ( this.gatherLicenseTexts ) {
+       411:     for (const le of this.fetchLicenseEvidence(ppath) ) {
+       412:       component.evidence.licenses.add(le)
+       437:    if (!this.packageLockOnly) {
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/cli.ts (447 lignes, sha256 a9315230aa012d18)
+       94:    new Option(
+       95:      '--ignore-npm-errors',
+       100:    new Option(
+       101:      '--package-lock-only',
+       106:    new Option(
+       107:      '--omit <type...>',
+       119:    new Option(
+       126:    new Option(
+       127:      '--no-workspaces',
+       136:    new Option(
+       137:      '--include-workspace-root',
+       144:    new Option(
+       145:      '--no-include-workspace-root',
+       152:    new Option(
+       153:      '--gather-license-texts',
+       158:    new Option(
+       159:      '--flatten-components',
+       164:    new Option(
+       165:      '--short-PURLs',
+       170:    new Option(
+       171:      '--sv, --spec-version <version>',
+       179:    new Option(
+       180:      '--output-reproducible',
+       188:      const o = new Option(
+       189:        '--of, --output-format <format>',
+       205:    new Option(
+       214:    new Option(
+       215:      '--validate',
+       220:    new Option(
+       221:      '--no-validate',
+       225:    new Option(
+       226:      '--mc-type <type>',
+       237:    new Option(
+       294:      "option '--include-workspace-root' cannot be used without option '-w, --workspace <workspace...>'")
+  # pnpm, yarn 1 et autres : cdxgen v13.7.0 (version de nixpkgs)
+    -- CycloneDX/cdxgen@v13.7.0:docs/PROJECT_TYPES.md (128 lignes, sha256 6d61fde8ab4440a1)
+       16:| Node.js                    | `npm`, `pnpm`, `nodejs`, `js`, `javascript`, `typescript`, `ts`, `tsx`, `svelte`, `sveltekit`, `yarn`, `rush`, `bun`, `deno`                                                                        
+       17:| MCP inventory              | `mcp`                                                                                                                                                                                               
+       19:| AI / AI-BOM                | `ai`, `aibom`, `ai-bom`                                                                                                                                                                             
+       21:| Agentic CLI tools          | `agentic`, `agentic-cli`, `ai-tools`, `ai-cli`                                                                                                                                                      
+       22:| Node.js (Specific version) | `node8`, `node10`, `node12`, `node14`, `node16`, `node18`, `node20`, `node22`, `node23`, `node24`, `node25`, `node26`, `nodejs8`, `nodejs10`, `nodejs12`, `nodejs14`, `nodejs16`, `nodejs18`, `nodej
+       23:| Java (Default)             | `java`, `groovy`, `kotlin`, `kt`, `scala`, `scala3`, `jvm`, `gradle`, `mvn`, `maven`, `sbt`, `scala-cli`, `quarkus`, `mill`                                                                         
+       24:| Java (Specific version)    | `java8`, `java11`, `java17`, `java21`, `java22`, `java23`, `java24`, `java25`, `java26`, `java27`                                                                                                   
+       25:| Java (Pinned build tool)   | `maven3.9.9`, `mvn3.9.9`, `gradle8.14`, `sbt1.10.11`, `scala3.6.4` (exact or partial sdkman versions)                                                                                               
+       30:| JAR (Maven Cache)          | `maven-index`, `maven-cache`, `maven-core`, `maven-repo`                                                                                                                                            
+       31:| Python (Default)           | `python`, `py`, `pypi`, `uv`, `pip`, `poetry`, `pdm`, `hatch`, `pixi`, `rye`, `conda`, `miniconda`, `pyenv`                                                                                         
+       32:| Python (Specific version)  | `python36`, `python38`, `python39`, `python310`, `python311`, `python312`, `python313`, `python314`, `python315`                                                                                    
+       34:| Rust                       | `rust`, `rust-lang`, `cargo`, `rs`                                                                                                                                                                  
+       35:| Rust (Cargo Cache)         | `cargo-cache`, `cargo-index`                                                                                                                                                                        
+       36:| Ruby                       | `ruby`, `gems`, `rubygems`, `bundler`, `rb`, `gemspec`                                                                                                                                              
+       37:| Ruby (Specific version)    | `ruby*`. Example: ruby2.5.4, ruby3.4.0                                                                                                                                                              
+       60:| Bazel (bzlmod)             | `bazel` (under `java`)                                                                                                                                                                              
+       74:| Container File             | `universal`, `containerfile`, `docker-compose`, `dockerfile`, `swarm`, `tekton`, `kustomize`, `operator`, `skaffold`, `kubernetes`, `openshift`, `yaml-manifest`                                    
+       82:> - Apache maven 3.x is required for parsing pom.xml.
+       84:> - quarkus plugin is automatically detected and used by parsing pom.xml files (since cdxgen version 11.0.5) for java types. To explicitly specify this type, use `-t quarkus`. This is especially needed when cdxgen is invoked wi
+       89:> - Scala.js builds bundle npm packages: the lock files of scalajs-bundler's install under `target` and of a workspace beside the build whose manifest uses Scala.js contribute npm components to the BOM. Scala Native and Scala.j
+       90:> - sdkman must be installed and setup to use Java version types such as `java8`, `java11`, `java25`, and `java26`. `java27` installs a JDK only when `JAVA27_TOOL` names a downloadable sdkman identifier, since the sdkman broker
+       91:> - sdkman is also used to provision pinned JVM build tools passed as versioned types such as `-t maven3.9.9`, `-t gradle8.14`, `-t sbt1.10.11`, or `-t scala3.6.4`. A compatible JDK is installed automatically when the current J
+       93:> - rbenv must be installed and setup to use the new Ruby with version types such as ruby2.5.4, ruby3.4.0
+       94:> - For Ruby, a precompiled native gem is identified by the `platform` purl qualifier and not by a platform suffix in the version. `google-protobuf (3.25.1-x86_64-linux)` in a `Gemfile.lock` becomes `pkg:gem/google-protobuf@3.2
+       95:> - For Ruby, cdxgen enriches gems from the caches already on the machine before making any network call: bundler's compact index cache under `$BUNDLE_USER_CACHE/compact_index` supplies the sha256 and the required ruby and ruby
+       96:> - For Ruby, a gemspec in the scanned directory describes the gem the project builds, and becomes `metadata.component` with its description, authors, licenses, project URIs, and `cdx:gem:*` properties. An `email` address is at
+       97:> - For Ruby, a gem is a `library` unless it ships executables, which make it an `application`; this applies to `metadata.component` too, so a gem keeps its type whether it is scanned or depended on. The executables are read fr
+       98:> - For Ruby, the Ruby a project pins becomes one `platform` component named by its version, `pkg:generic/ruby@3.3.6` with `cpe:2.3:a:ruby-lang:ruby:3.3.6`, in every spec version, so a scanner can match advisories in the interp
+       99:> - For Ruby, the project's `.bundle/config` is honoured. `BUNDLE_PATH` is used to locate the installed gems, and cdxgen warns when `BUNDLE_WITHOUT` shows that some bundler groups were never installed, since those gems are miss
+       100:> - For Node.js, a version with semver build metadata (`1.0.0+build.5`) is kept as `package.json` and the lockfile record it, and percent-encoded in the purl (`pkg:npm/app@1.0.0%2Bbuild.5`). `npm publish` records `semver.clean
+       101:> - For Node.js workspaces, every workspace member is a dependency of the root and has its own dependency entry built from its `package.json`. yarn v1 writes no `yarn.lock` entries for workspace members, so their dependencies 
+       108:> - For Rust, `Cargo.lock` is by design the union of every dependency kind and every target triple, so it cannot on its own say which crates are dev-only or platform-gated. cdxgen recovers the dependency kind per edge and roll
+       116:- [2] - Pip freeze is automatically performed to improve precision. Requires virtual environment.
+       117:- [3] - Perform dotnet or nuget restore to generate project.assets.json. Without this file, cdxgen would not include indirect dependencies. `Directory.Packages.props` is read for projects using NuGet Central Package Management
+       126:- [11] - A `gradle.lockfile` needs no Gradle run. When dependency installation is disabled, the lockfiles of the build supply the components and `gradle dependencies` is not run. When the `gradle-prefer-lockfile` feature flag 
+    -- CycloneDX/cdxgen@v13.7.0:docs/ENV.md (491 lignes, sha256 0b20996ab571c462)
+       17:| CDXGEN_DRY_RUN                     | Set to `true` or `1` to enable read-only dry-run mode. cdxgen will read files, block writes/exec/network submissions, and print an activity summary table at the end.                       
+       44:| FETCH_LICENSE                      | Set this variable to `true` or `1` to fetch license information from the registry. npm and golang. For Terraform and OpenTofu, modules and providers without a license file under `.terrafor
+       46:| CDXGEN_LICENSE_ENHANCE             | Set to `false` to disable automatic license normalization and validation. Defaults to `true`.                                                                                               
+       47:| CDXGEN_LICENSE_ENRICH              | Set to `false` to disable enriching licenses with category, OSI, FSF and deprecation properties. Defaults to `true`.                                                                        
+       48:| CDXGEN_LICENSE_POLICY              | Specifies path to a custom license compliance policy YAML file.                                                                                                                             
+       49:| CDXGEN_LICENSE_REF                 | Set to `true` to synthesize custom `LicenseRef-cdxgen-*` identifiers for unresolved/custom licenses. Existing `LicenseRef-*` identifiers are kept as written. Defaults to `false`.          
+       50:| GITHUB_TOKEN                       | Specify GitHub token to prevent traffic shaping while querying license and repo information                                                                                                 
+       60:| JAVA27_TOOL                        | Specifies the Java 27 toolchain version to use with `-t java27`. No default: the sdkman broker does not serve a Java 27 build yet, so cdxgen installs none unless this is set.              
+       61:| MAVEN_TOOL                         | Specifies the sdkman Maven version to install and use, equivalent to the versioned type `-t maven<version>`. Must be an exact sdkman identifier such as `3.9.9`.                            
+       62:| GRADLE_TOOL                        | Specifies the sdkman Gradle version to install and use, equivalent to `-t gradle<version>`. Must be an exact sdkman identifier such as `8.14.3`.                                            
+       63:| SBT_TOOL                           | Specifies the sdkman sbt version to install and use, equivalent to `-t sbt<version>`. Must be an exact sdkman identifier such as `1.10.11`.                                                 
+       64:| SCALA_TOOL                         | Specifies the sdkman scala version to install and use, equivalent to `-t scala<version>`. Must be an exact sdkman identifier such as `3.6.4`.                                               
+       66:| CDXGEN_JVM_TOOL_PINNED             | Set automatically by cdxgen when a JVM build tool was pinned via a versioned project type. When `true`, the Maven and Gradle command resolvers skip project wrappers in favour of the pinned
+       72:| MAVEN_CENTRAL_URL                  | Base URL cdxgen fetches POMs from for license enrichment, for example a repository manager or a Maven Central mirror such as `https://maven-central.storage-download.googleapis.com/maven2/`
+       112:| COCOA_FULL_SCAN                        | Whether or not to do a full (deep) scan of the pods. This requires CocoaPods to be installed and runnable from the `PATH`. When set to `false` or `0`, only the most basic of informati
+       117:| COCOA_RESOLVE_FROM_NODE                | If some of your local pods are included from node (eg when using expo or react-native), they will be resolved as such. If you don't want this, set this to `false`.                    
+       118:| COCOA_RESOLVE_FROM_NODE_EXCLUSION_DIRS | If `COCOA_RESOLVE_FROM_NODE` is used, this can be used to exclude certain directories from resolving the node modules. Both full and partial paths can be used.                        
+       125:| CONAN_HOME | The Conan 2 home whose package cache (`p/cache.sqlite3`) names the Conan package that provides a header atom resolved into the cache. Defaults to `~/.conan2`. |
+       131:| DOCKER_AUTH_CONFIG    | Process-wide override for Docker `X-Registry-Auth` headers. When set, cdxgen forwards this value verbatim for container registry requests instead of consulting `$HOME/.docker/config.json`. Supply the 
+       162:| GOMODCACHE   | When `FETCH_LICENSE` is set, the `LICENSE*` and `COPYING*` notices of the modules it holds, and of the project's `vendor/` tree, are read before pkg.go.dev is asked. Default: `GOPATH/pkg/mod`                  
+       171:| GRADLE_ARGS                     | Set to pass additional arguments such as profile or settings to gradle (all tasks). Eg: `--init-script <your-script>.gradle`. Note: because cdxgen's init script needs cross-project evaluatio
+       180:| GRADLE_PREFER_LOCKFILE           | Set to `true` to read the committed Gradle dependency lockfiles (`gradle.lockfile` and friends) instead of running Gradle, even when dependency installation is enabled. Same as passing `--f
+       181:| GRADLE_VERIFICATION_FALLBACK     | Set to `true` to let the coordinates of a committed `gradle/verification-metadata.xml` stand in as components when nothing else, neither a Gradle run, nor the lockfiles, nor a version catal
+       182:| GRADLE_RESOLVE_FROM_NODE        | If some of your gradle modules are included from node (eg when using expo or react-native), they will be resolved as such. If you don't want this, set this to `false`.                       
+       219:| NPM_INSTALL_ARGS         | Set to pass additional arguments such as `--package-lock` or `--legacy-peer-deps` to the npm install command                                                                                         
+       220:| NPM_INSTALL_COUNT        | Limit the number of automatic npm install to this count. Default: 2. Since cdxgen 11.0.5                                                                                                             
+       222:| NVM_DIR                  | Defines the directory where Node Version Manager (NVM) is installed. Used to locate and manage Node.js versions in environments where NVM is utilized.                                               
+       228:| NUGET_PACKAGES | The global NuGet packages folder. The nuspec of an installed package version is read from it, with its licence expression, before the NuGet service is asked. Default: `~/.nuget/packages`                     
+       242:| PIP_INSTALL_ARGS | Provides additional arguments for `pip install` commands, such as `--python-version`, `--ignore-requires-python`, and `--no-warn-conflicts`. Useful for custom Python dependency installations.              
+       243:| PIP_TARGET       | Specifies the target directory for pip installations, often used when dependencies are installed into temporary or isolated directories.                                                                     
+    -- CycloneDX/cdxgen@v13.7.0:docs/CLI.md (655 lignes, sha256 2880597399fd3d62)
+       21:| `cbom`         | Generate CBOM-oriented inventories with crypto and evidence defaults                                     | yes                       | [CLI Usage](CLI.md)                |
+       23:| `saasbom`      | Generate SaaSBOM-oriented inventories with service-evidence defaults                                     | yes                       | [CLI Usage](CLI.md)                |
+       25:| `evinse`       | Add evidence, call stacks, reachability, and service data                                                | no                        | [EVINSE.md](EVINSE.md)             |
+       38:| `cbom`                                        | `cdxgen` with `includeCrypto`, `evidence`, `deep`, and CycloneDX `1.7` defaults suited for CBOM generation; rejects `-t os` — use `obom` instead |
+       39:| `saasbom`                                     | `cdxgen` with `evidence`, `deep`, and CycloneDX `1.7` defaults suited for service-evidence collection                                            |
+       40:| `cdxgen-secure`                               | `cdxgen` in secure mode, with dependency installation always off, under Node.js, Bun and Deno alike                                              |
+       43:Installing `@cdxgen/cdxgen` from npm exposes the commands in the command map plus the aliases in this section. The standalone `aibom`, `cbom`, `obom`, and `saasbom` release binaries preserve the same alias behavior. The `cbom`,
+       53:- `--dry-run` for HBOM still returns a read-only partial BOM when safe local discovery is possible, while blocking collector commands and output writes.
+       54:- Use `hbom diagnostics` when you want a fast summary of missing native utilities and permission-sensitive enrichments before deciding whether to install packages or rerun with `--privileged`. On Windows, `--privileged` is only
+       78:- HBOM dry-runs are more granular: the optional `@cdxgen/cdx-hbom` collector records the exact blocked hardware commands and can still return a partial hardware BOM from safe local discovery.
+       92:In normal mode, `-t asar` adds archive file inventory, SHA-256 hashes, per-file evidence, JavaScript capability summaries, and embedded Node.js package inventory from manifests shipped inside the archive.
+       101:it never installs dependencies and never implies `--bom-audit`.
+       129:formulation, and evidence collection. `--no-introspect` keeps introspection off
+       136:### Evidence in the reports
+       138:A remediation the ledger ranked carries an `evidence` block — the failed
+       158:Install commands in remediation actions substitute the strongest source that
+       234:## Installing
+       236:Install the npm package when you want the full multi-command CLI surface.
+       241:npm install -g @cdxgen/cdxgen --omit=optional --ignore-scripts --min-release-age=2
+       253:bun install -g @cdxgen/cdxgen --ignore-scripts
+       256:You can also invoke any packaged command without a global install:
+       270:If you are a [Homebrew](https://brew.sh/) user, you can also install [cdxgen](https://formulae.brew.sh/formula/cdxgen) via:
+       273:$ brew install cdxgen
+       276:Deno install is also supported.
+       279:deno install --allow-read --allow-env --allow-run --allow-sys=uid,systemMemoryInfo,gid,homedir --allow-write --allow-net -n cdxgen "npm:@cdxgen/cdxgen/cdxgen"
+  # yarn : plugin CycloneDX v3.4.0 (celui du témoin)
+    -- CycloneDX/cyclonedx-node-yarn@v3.4.0:package.json (184 lignes, sha256 bc3454ee3b108d8d)
+       8:    "yarn",
+       59:    "@yarnpkg/cli": "^4",
+       60:    "@yarnpkg/core": "^4",
+       114:  "engines": {
+       115:    "yarn": ">=4",
+       116:    "node": ">=20.18.0"
+       120:      "name": "node",
+       124:      "name": "yarn",
+    -- CycloneDX/cyclonedx-node-yarn@v3.4.0:README.md (155 lignes, sha256 cad23f821ad293f5)
+       8:[![shield_license]][license_file]  
+       24:However, there are older version of this software which support 
+       26:* Yarn v3  and later
+       74:  --gather-license-texts     Search for license files in components and include them as license evidence.
+       121:## License
+       123:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license.  
+       124:See the [`LICENSE`][license_file] file for the full license.
+       126:For details and license posture of the assembly, see the files in the respective release assets: `LICENSE`, `NOTICE`, `bom.json`.
+       129:[license_file]: https://github.com/CycloneDX/cyclonedx-node-yarn/blob/main/LICENSE
+       141:[shield_license]: https://img.shields.io/github/license/CycloneDX/cyclonedx-node-yarn?logo=open%20source%20initiative&logoColor=white "license"
+  # cargo : cargo-cyclonedx 0.5.10 (version de nixpkgs, dernière publiée)
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/README.md (124 lignes, sha256 d822887a7ae9d483)
+       3:[![License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)][License]
+       34:      --manifest-path <PATH>
+       37:  -f, --format <FORMAT>
+       40:      --describe <DESCRIBE>
+       46:  -v, --verbose...
+       49:  -q, --quiet...
+       52:      --all-features
+       55:      --no-default-features
+       58:  -F, --features <FEATURES>
+       61:      --target <TARGET>
+       66:      --target-in-filename
+       69:  -a, --all
+       72:      --top-level
+       75:      --override-filename <FILENAME>
+       78:      --license-strict
+       79:          Reject the deprecated '/' separator for licenses, treating 'MIT/Apache-2.0' as an error
+       81:      --license-accept-named <LICENSE_ACCEPT_NAMED>
+       82:          Add license names which will not be warned about when parsing them as a SPDX expression fails
+       84:      --spec-version <SPEC_VERSION>
+       87:  -h, --help
+       90:  -V, --version
+       98:By contrast, `cargo cyclonedx` sources data both from `Cargo.lock` and from [`cargo metadata`](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html), which enables a number of features that tools limited to `Cargo.lock`
+       103: - Record additional fields such as the license for every component
+       118:## Copyright & License
+       122:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license. See the [LICENSE] file for the full license.
+       124:[License]: https://github.com/CycloneDX/cyclonedx-rust-cargo/blob/main/LICENSE
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/generator.rs (1161 lignes, sha256 f404a0954856c2fe)
+       3:use std::collections::HashSet;
+       7: * Licensed under the Apache License, Version 2.0 (the "License");
+       8: * you may not use this file except in compliance with the License.
+       9: * You may obtain a copy of the License at
+       11: *     http://www.apache.org/licenses/LICENSE-2.0
+       14: * distributed under the License is distributed on an "AS IS" BASIS,
+       16: * See the License for the specific language governing permissions and
+       17: * limitations under the License.
+       19: * SPDX-License-Identifier: Apache-2.0
+       24:use crate::config::{IncludedDependencies, ParseMode};
+       36:use cargo_lock::package::Checksum;
+       45:use cyclonedx_bom::models::dependency::{Dependencies, Dependency};
+       49:use cyclonedx_bom::models::license::{License, LicenseChoice, Licenses};
+       61:use std::collections::HashMap;
+       77:#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone, Hash)]
+       107:    crate_hashes: HashMap<cargo_metadata::PackageId, Checksum>,
+       113:pub struct TargetKinds(HashMap<String, Vec<cargo_metadata::TargetKind>>);
+       131:            let (dependencies, pruned_resolve) =
+       132:                if config.included_dependencies() == IncludedDependencies::AllDependencies {
+       133:                    all_dependencies(member, &packages, &resolve, config)
+       135:                    top_level_dependencies(member, &packages, &resolve, config)
+       140:            let mut crate_hashes = HashMap::new();
+       143:                    Ok(lockfile_contents) => crate_hashes = package_hashes(&lockfile_contents),
+       146:                        Hashes will not be included in the SBOM."
+       151:                    Hashes will not be included in the SBOM."
+       158:                crate_hashes,
+       161:                generator.create_bom(member, &dependencies, &pruned_resolve, &dep_kinds)?;
+       207:        bom.dependencies = Some(create_dependencies(resolve));
+       245:        component.licenses = self.get_licenses(package);
+       246:        component.hashes = self.get_hashes(package);
+       267:        let mut target_kinds = HashMap::new();
+       306:            subcomponent.licenses.clone_from(&top_component.licenses);
+       338:        // Transitive dependencies that contain both libraries and binaries
+       418:    fn get_licenses(&self, package: &Package) -> Option<Licenses> {
+       419:        let mut licenses = vec![];
+       421:        if let Some(license) = &package.license {
+       424:                .license_parser
+       430:                "Using license parser mode [{:?}] for package [{}@{}]",
+       437:                ParseMode::Strict => SpdxExpression::try_from(license.to_string()),
+       438:                ParseMode::Lax => SpdxExpression::parse_lax(license.to_string()),
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/cli.rs (251 lignes, sha256 d90f26b59c393e95)
+       3:        Describe, Features, FilenameOverride, FilenameOverrideError, FilenamePattern,
+       5:        SbomConfig, Target,
+       34:    #[clap(long = "manifest-path", value_name = "PATH", value_hint = clap::ValueHint::FilePath)]
+       35:    pub manifest_path: Option<path::PathBuf>,
+       53:    // `--all-features`, `--no-default-features` and `--features`
+       55:    /// Activate all available features
+       56:    #[clap(long = "all-features")]
+       57:    pub all_features: bool,
+       60:    #[clap(long = "no-default-features")]
+       61:    pub no_default_features: bool,
+       63:    /// Space or comma separated list of features to activate
+       64:    #[clap(long = "features", short = 'F')]
+       65:    pub features: Vec<String>,
+       67:    /// The target platform to generate the SBOM for, or 'all' for all targets.
+       69:        long = "target",
+       70:        long_help = "The target to generate the SBOM for, e.g. 'x86_64-unknown-linux-gnu'.
+       71:Use 'all' to include dependencies for all possible targets.
+       72:Defaults to the host target, as printed by 'rustc -vV'"
+       74:    pub target: Option<String>,
+       76:    /// Include the target platform of the BOM in the filename
+  # pip : cyclonedx-py 7.6.0 (version de nixpkgs ; 9.0.1 publiée le 30/11)
+    -- CycloneDX/cyclonedx-python@v7.6.0:docs/usage.rst (544 lignes, sha256 b4312f5764dbbbdf)
+       38:   cyclonedx-py environment --spec-version 1.6 --output-format XML --output-file my-sbom.xml
+       51:The generated CycloneDX SBOM will include metadata, licenses, dependency graph, and more.
+       57:    $ cyclonedx-py environment --help
+       58:    usage: cyclonedx-py environment [-h] [-v]
+       59:                                    [--gather-license-texts]
+       82:      --gather-license-texts
+       83:                            Enable license text gathering.
+       85:                            This should point to a file compliant with PEP 621 (Storing project metadata in pyproject.toml). Supports PEP 639 (Improving License Clarity with Better Package Metadata).
+       121:    $ cyclonedx-py environment
+       126:   $ cyclonedx-py environment '.../some/path/bin/python'
+       127:   $ cyclonedx-py environment '.../some/path/.venv'
+       128:   $ cyclonedx-py environment "$VIRTUAL_ENV"
+       133:   $ cyclonedx-py environment "$(which python3.9)"
+       138:   $ cyclonedx-py environment "$(conda run which python)"
+       143:   $ cyclonedx-py environment "$(pipenv --py)"
+       144:   $ cyclonedx-py environment "$(pipenv --venv)"
+       149:   $ cyclonedx-py environment "$(poetry env info --executable)"
+       154:   $ cyclonedx-py environment "$(pdm info --python)"
+       157:   :caption: Build an SBOM from uv environment
+       159:   $ cyclonedx-py environment "$(uv python find)"
+       167:   > cyclonedx-py environment
+       172:   > cyclonedx-py environment "...\some\path\bin\python.exe"
+       173:   > cyclonedx-py environment "...\some\path\.venv"
+       174:   > cyclonedx-py environment "$env:VIRTUAL_ENV"
+       175:   > cyclonedx-py environment %VIRTUAL_ENV%
+       181:   > cyclonedx-py environment "%path-to-specific-python%"
+       187:   > cyclonedx-py environment "%path-to-conda-python%"
+       194:   > cyclonedx-py environment "%path-to-pipenv-python%"
+       200:   > cyclonedx-py environment "%path-to-poetry-python%"
+       206:   > cyclonedx-py environment "%path-to-pdm-python%"
+       209:   :caption: Build an SBOM from uv environment
+       211:   > uv.exe python find
+       212:   > cyclonedx-py environment "%path-to-uv-python%"
+       220:Support for `Pipenv`_ dependency management.
+       221:This requires parsing your ``Pipfile`` and ``Pipfile.lock`` file which details exact pinned versions of dependencies.
+       229:    $ cyclonedx-py pipenv --help
+       230:    usage: cyclonedx-py pipenv [-h] [-v]
+       235:                               [--pypi-mirror <url>]
+       254:      --pypi-mirror <url>   Specify a PyPI mirror
+       255:                            [env var: PIPENV_PYPI_MIRROR]
+    -- CycloneDX/cyclonedx-python@v7.6.0:cyclonedx_py/_internal/requirements.py (234 lignes, sha256 ef1bc74a927efa54)
+       3:# Licensed under the Apache License, Version 2.0 (the "License");
+       4:# you may not use this file except in compliance with the License.
+       5:# You may obtain a copy of the License at
+       7:#     http://www.apache.org/licenses/LICENSE-2.0
+       10:# distributed under the License is distributed on an "AS IS" BASIS,
+       12:# See the License for the specific language governing permissions and
+       13:# limitations under the License.
+       15:# SPDX-License-Identifier: Apache-2.0
+       27:from cyclonedx.exception.model import InvalidUriException, UnknownHashTypeException
+       28:from cyclonedx.model import ExternalReference, ExternalReferenceType, HashType, Property, XsUri
+       30:from packageurl import PackageURL
+       33:from . import BomBuilder, PropertyName, PurlTypePypi
+       39:from .utils.secret import redact_auth_from_url
+       72:                      $ python -m pip install -r dependencies.txt && \\
+       77:        p.add_argument('-i', '--index-url',
+       78:                       metavar='<url>',
+       79:                       help='Base URL of the Python Package Index. '
+       83:                       dest='index_url',
+       85:        p.add_argument('--extra-index-url',
+       86:                       metavar='<url>',
+    -- CycloneDX/cyclonedx-python@v7.6.0:cyclonedx_py/_internal/environment.py (329 lignes, sha256 6507f6486ebe3b81)
+       3:# Licensed under the Apache License, Version 2.0 (the "License");
+       4:# you may not use this file except in compliance with the License.
+       5:# You may obtain a copy of the License at
+       7:#     http://www.apache.org/licenses/LICENSE-2.0
+       10:# distributed under the License is distributed on an "AS IS" BASIS,
+       12:# See the License for the specific language governing permissions and
+       13:# limitations under the License.
+       15:# SPDX-License-Identifier: Apache-2.0
+       25:from subprocess import run  # nosec
+       30:from cyclonedx.factory.license import LicenseFactory
+       38:from .utils.cdx import licenses_fixup, make_bom
+       39:from .utils.packaging import metadata2extrefs, metadata2licenses, normalize_packagename
+       41:from .utils.pep639 import dist2licenses_from_files as pep639_dist2licenses_from_files
+       42:from .utils.pyproject import pyproject2component, pyproject2dependencies, pyproject_load
+       77:                 • Build an SBOM from Pipenv environment:
+       78:                     > pipenv.exe --py
+       79:                     > pipenv.exe --venv
+       80:                     > %(prog)s "%%path-to-pipenv-python%%"
+       104:                 • Build an SBOM from Pipenv environment:
+       105:                     $ %(prog)s "$(pipenv --py)"
+       106:                     $ %(prog)s "$(pipenv --venv)"
+       127:        p.add_argument('--gather-license-texts',
+       129:                       dest='gather_license_texts',
+       130:                       help='Enable license text gathering.')
+       147:                 gather_license_texts: bool,
+       150:        self._gather_license_texts = gather_license_texts
+       165:                                         gather_license_texts=self._gather_license_texts,
+       168:            root_d = tuple(pyproject2dependencies(pyproject))
+       203:            # region licenses
+       204:            component.licenses.update(metadata2licenses(dist_meta, LicenseFactory(),
+  # x-uv : modes de cyclonedx-py à 7.6.0 et 9.0.1, puis uv 0.13.9 (version de nixpkgs)
+    -- CycloneDX/cyclonedx-python@v7.6.0:README.md (149 lignes, sha256 b733cdbc0f094ea9)
+       21:* Python (virtual) environment
+       22:* `Poetry` manifest and lockfile
+       23:* `Pipenv` manifest and lockfile
+       24:* Pip's `requirements.txt` format
+       26:  However, PDM's Python virtual environments are fully supported. See the docs for an example.
+       27:* `uv` manifest and lockfile are not explicitly supported.  
+       28:  However, uv's Python virtual environments are fully supported. See the docs for an example.
+       30:  However, conda's Python environments are fully supported via the methods listed above. See the docs for an example.
+       38:[`cdx:pipenv` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/pipenv.md),
+       39:[`cdx:poetry` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/poetry.md)
+       44:## Requirements
+       60:poetry add cyclonedx-bom              # install via poetry
+       61:uv tool install cyclonedx-bom         # install via uv
+       80:Creates CycloneDX Software Bill of Materials (SBOM) from Python projects and environments.
+       84:    environment (env, venv)
+    -- CycloneDX/cyclonedx-python@v9.0.1:README.md (149 lignes, sha256 b733cdbc0f094ea9)
+       21:* Python (virtual) environment
+       22:* `Poetry` manifest and lockfile
+       23:* `Pipenv` manifest and lockfile
+       24:* Pip's `requirements.txt` format
+       26:  However, PDM's Python virtual environments are fully supported. See the docs for an example.
+       27:* `uv` manifest and lockfile are not explicitly supported.  
+       28:  However, uv's Python virtual environments are fully supported. See the docs for an example.
+       30:  However, conda's Python environments are fully supported via the methods listed above. See the docs for an example.
+       38:[`cdx:pipenv` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/pipenv.md),
+       39:[`cdx:poetry` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/poetry.md)
+       44:## Requirements
+       60:poetry add cyclonedx-bom              # install via poetry
+       61:uv tool install cyclonedx-bom         # install via uv
+       80:Creates CycloneDX Software Bill of Materials (SBOM) from Python projects and environments.
+       84:    environment (env, venv)
+    fichiers d'uv 0.13.9 dont le chemin contient cyclonedx :
+       crates/uv-lock/src/lock/export/cyclonedx_json.rs
+    ÉCHEC de lecture : astral-sh/uv@0.13.9:docs/reference/cli.md
+  # bundler : cyclonedx-ruby v1.1.0 (dernière publiée ; étiquette v1.2.0 sans publication)
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:README.md (48 lignes, sha256 85f1dccff363e415)
+       2:[![License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)][License]
+       10:The CycloneDX Ruby Gem creates a valid CycloneDX bill-of-material document from all project dependencies. CycloneDX is a lightweight BoM specification that is easily created, human readable, and simple to parse. The resulting b
+       11:with tools such as [OWASP Dependency-Track](https://dependencytrack.org/) for the continuous analysis of components.
+       42:Copyright & License
+       45:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license. See the [LICENSE] file for the full license.
+       47:[License]: https://github.com/CycloneDX/cyclonedx-ruby-gem/blob/master/LICENSE
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:lib/bom_builder.rb (145 lignes, sha256 98a1af9d12ed3744)
+       1:require "bundler"
+       40:        @logger.info("#{@gems.size} gems were written to BOM located at #{@bom_file_path}")
+       42:        puts "#{@gems.size} gems were written to BOM located at #{@bom_file_path}"
+       78:    licenses_file = File.read "#{__dir__}/licenses.json"
+       79:    @licenses_list = JSON.parse(licenses_file)
+       108:      gemfile_path = @options[:path] + "/" + "Gemfile.lock"
+       111:      @specs = Bundler::LockfileParser.new(gemfile_contents).specs
+       121:    @specs.each do |dependency|
+       123:      object.name = dependency.name 
+       124:      object.version = dependency.version 
+       129:      if gem["licenses"] and gem["licenses"].length > 0
+       130:        if @licenses_list.include? gem["licenses"].first
+       131:          object.license_id = gem["licenses"].first
+       133:          object.license_name = gem["licenses"].first
+       139:      object.hash = gem["sha"]
+       140:      @gems.push(object)
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:lib/bom_helpers.rb (53 lignes, sha256 2835b569c920c735)
+       11:    attributes = {"xmlns" => "http://cyclonedx.org/schema/bom/1.1", "version" => "1", "serialNumber" => random_urn_uuid}
+       14:        gems.each do |gem|
+       19:            xml.hashes{
+       20:              xml.hash_ gem["hash"], :alg => "SHA-256"
+       22:            if gem["license_id"]
+       23:              xml.licenses {
+       24:                xml.license{
+       25:                  xml.id gem["license_id"]
+       28:            elsif gem["license_name"]
+       29:              xml.licenses {
+       30:                xml.license{
+       31:                  xml.name gem["license_name"]
+       45:  url = "https://rubygems.org/api/v1/versions/#{name}.json"
+  # x-maven : cyclonedx-maven-plugin 2.9.3 (dernière publiée)
+    -- CycloneDX/cyclonedx-maven-plugin@cyclonedx-maven-plugin-2.9.3:README.md (121 lignes, sha256 e4989bd57e65ea74)
+       3:[![License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)][License]
+       14:and transitive dependencies of a project. CycloneDX is a full-stack SBOM standard designed for use in application security
+       30:                    <goal>makeAggregateBom</goal>
+       54:            <includeTestScope>false</includeTestScope>
+       55:            <includeLicenseText>false</includeLicenseText>
+       72:With `makeAggregateBom` goal, it is possible to exclude certain Maven reactor projects (aka modules) from getting included in the aggregate BOM:
+       81:* `makeBom`: creates a BOM for each Maven module with its dependencies,
+       82:* `makeAggregateBom`: creates an aggregate BOM at build root (with dependencies from the whole multi-modules build), and eventually a BOM for each module,
+       114:Copyright & License
+       119:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license. See the [LICENSE] file for the full license.
+       121:[License]: https://github.com/CycloneDX/cyclonedx-maven-plugin/blob/master/LICENSE
+    -- CycloneDX/cyclonedx-maven-plugin@cyclonedx-maven-plugin-2.9.3:src/main/java/org/cyclonedx/maven/BaseCycloneDxMojo.java (647 lignes, sha256 71a1521cf207bec6)
+       4: * Licensed under the Apache License, Version 2.0 (the "License");
+       5: * you may not use this file except in compliance with the License.
+       6: * You may obtain a copy of the License at
+       8: *     http://www.apache.org/licenses/LICENSE-2.0
+       11: * distributed under the License is distributed on an "AS IS" BASIS,
+       13: * See the License for the specific language governing permissions and
+       14: * limitations under the License.
+       16: * SPDX-License-Identifier: Apache-2.0
+       30:import org.apache.maven.shared.dependency.analyzer.ProjectDependencyAnalysis;
+       37:import org.cyclonedx.maven.ProjectDependenciesConverter.BomDependencies;
+       40:import org.cyclonedx.model.Dependency;
+       57:import java.util.LinkedHashMap;
+       58:import java.util.LinkedHashSet;
+       123:     * Should compile scoped Maven dependencies be included in bom?
+       131:     * Should provided scoped Maven dependencies be included in bom?
+       139:     * Should runtime scoped Maven dependencies be included in bom?
+       147:     * Should test scoped Maven dependencies be included in bom?
+       155:     * Should system scoped Maven dependencies be included in bom?
+       163:     * Should license text be included in bom?
+       167:    @Parameter(property = "includeLicenseText", defaultValue = "false", required = false)
+       168:    private boolean includeLicenseText;
+       180:     * relying on bytecode analysis of the compiled classes instead of the Maven dependency declaration of optional.
+       258:    private ProjectDependenciesConverter projectDependenciesConverter;
+       263:    protected static final String MESSAGE_RESOLVING_DEPS = "CycloneDX: Resolving Dependencies";
+       264:    protected static final String MESSAGE_RESOLVING_AGGREGATED_DEPS = "CycloneDX: Resolving Aggregated Dependencies";
+    -- CycloneDX/cyclonedx-maven-plugin@cyclonedx-maven-plugin-2.9.3:src/main/java/org/cyclonedx/maven/DefaultModelConverter.java (455 lignes, sha256 42b91ed7a690ede2)
+       4: * Licensed under the Apache License, Version 2.0 (the "License");
+       5: * you may not use this file except in compliance with the License.
+       6: * You may obtain a copy of the License at
+       8: *     http://www.apache.org/licenses/LICENSE-2.0
+       11: * distributed under the License is distributed on an "AS IS" BASIS,
+       13: * See the License for the specific language governing permissions and
+       14: * limitations under the License.
+       16: * SPDX-License-Identifier: Apache-2.0
+       38:import org.cyclonedx.model.Hash;
+       39:import org.cyclonedx.model.License;
+       40:import org.cyclonedx.model.LicenseChoice;
+       45:import org.cyclonedx.util.LicenseResolver;
+       161:    public Component convertMavenDependency(Artifact artifact, Version schemaVersion, boolean includeLicenseText) {
+       169:            logger.debug(BaseCycloneDxMojo.MESSAGE_CALCULATING_HASHES);
+       170:            component.setHashes(BomUtils.calculateHashes(artifact.getFile(), schemaVersion));
+       172:            logger.error("Error encountered calculating hashes", e);
+       189:                extractComponentMetadata(project, component, schemaVersion, includeLicenseText);
+       228:        //todo: compare hashes + GAV with what the artifact says against Maven Central to determine if component has been modified.
+       237:    private void extractComponentMetadata(MavenProject project, Component component, Version schemaVersion, boolean includeLicenseText) {
+       248:        if (component.getLicenseChoice() == null || component.getLicenseChoice().getLicenses() == null || component.getLicenseChoice().getLicenses().isEmpty()) {
+  # sbomnix 1.10.0 (celui des essais) : forme des PURL
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/components.py (197 lignes, sha256 3c155bbfab95c514)
+       18:from sbomnix.derivation import load_many, nix_purl
+       135:                "purl": nix_purl(pname, version),
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/cdx.py (194 lignes, sha256 261b6cd89b48e6d1)
+       128:    if drv.purl:
+       129:        component["purl"] = drv.purl
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/derivation.py (481 lignes, sha256 a485e6af4685d3cc)
+       327:        # generate CPEs or PURLs from it. An explicit metadata PURL can still
+       330:        self.purl = ""
+       331:        self._refresh_purl()
+       376:        drv._refresh_purl()
+       378:        # Keep the heuristic if metadata is disabled or has no usable PURL.
+       380:            drv.purl = _metadata_purl(drv_info.get("meta")) or drv.purl
+       409:    def _refresh_purl(self):
+       410:        self.purl = ""
+       412:            self.purl = nix_purl(self.pname, self.version)
+       422:def _metadata_purl(meta):
+       423:    """Read and normalize the primary PURL using package-type rules."""
+       429:    purl = identifiers.get("purl")
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/builder.py (539 lignes, sha256 e994c0e57a975162)
+## 4. modèle de SBOM de Hermeto 0.64.0 (copie contrôlée)
+  version : 
+    43:class _PerBackendAccumulator:
+    49:    _max_timestamp: datetime
+    50:    subjects: set[str] = field(default_factory=set)
+    68:        accumulators: dict[str, "_PerBackendAccumulator"],
+    86:    annotation: "SPDXPackageAnnotation",
+    111:class Annotation(pydantic.BaseModel):
+    119:    subjects: SortedSet
+    120:    annotator: dict[Literal["organization", "individual", "component", "service"], dict[str, str]]
+    121:    timestamp: ISODatetime
+    122:    text: str
+    129:class ExternalReference(pydantic.BaseModel):
+    132:    url: str
+    141:    type: Literal["distribution"] = "distribution"
+    142:    comment: str | None = None
+    145:class PatchDiff(pydantic.BaseModel):
+    148:    url: str
+    151:class Patch(pydantic.BaseModel):
+    154:    type: Literal["backport", "cherry-pick", "monkey", "unofficial"] = "unofficial"
+    155:    diff: PatchDiff
+    158:class Pedigree(pydantic.BaseModel):
+    161:    patches: list[Patch]
+    167:class Component(pydantic.BaseModel):
+    168:    """A software component such as a dependency or a package.
+    174:    bom_ref: str = pydantic.Field(alias="bom-ref", default="")
+    175:    name: str
+    176:    purl: str
+    177:    version: str | None = None
+    178:    properties: list[Property] = pydantic.Field(default_factory=list, validate_default=True)
+    179:    type: Literal["library", "file"] = "library"
+    180:    external_references: list[ExternalReference] | None = pydantic.Field(
+    183:    pedigree: Pedigree | None = None
+    189:    def _set_bom_ref_from_purl(self) -> Self:
+    190:        """Set bom-ref to match the component's purl."""
+    191:        self.bom_ref = self.purl
+    199:        return self.purl
+    209:    @pydantic.field_validator("properties")
+    211:    def _add_found_by_property(cls, properties: list[Property]) -> list[Property]:
+    212:        if FOUND_BY_APP_PROPERTY not in properties:
+    213:            properties.append(FOUND_BY_APP_PROPERTY)
+    215:        return properties
+    218:class Tool(pydantic.BaseModel):
+    221:    vendor: str
+    222:    name: str
+    225:class Metadata(pydantic.BaseModel):
+    228:    tools: list[Tool] = [Tool(vendor="red hat", name=APP_NAME)]
+    241:    components: list["Component"], backend_name: str
+    274:class Sbom(pydantic.BaseModel):
+    283:    bom_format: Literal["CycloneDX"] = pydantic.Field(alias="bomFormat", default="CycloneDX")
+    284:    annotations: list[Annotation] = []
+    285:    components: list[Component] = []
+    286:    metadata: Metadata = Metadata()
+    287:    spec_version: str = pydantic.Field(alias="specVersion", default="1.6")
+    288:    version: int = 1
+    312:                components=merge_component_properties(flatten(s.components for s in [self, other])),
+    321:        return merge_component_properties(components)
+    333:            doc_namespace: SPDX document namespace. Namespace is URI of indicating
+    358:            properties: list[Property], bom_ref: str | None = None
+    361:            Convert CycloneDX top-level annotations and component properties to SPDX package annotations.
+    384:            for property in properties:
+    404:                purl_ref = SPDXPackageExternalRefPackageManagerPURL(
+    405:                    referenceLocator=component.purl,
+    407:                    referenceType="purl",
+    411:                    return [purl_ref]
+    422:                return [purl_ref, *patches_refs]
+    426:            hashdict = lambda c: dict(name=c.name, version=c.version, purl=c.purl)
+    446:                            properties=component.properties, bom_ref=component.bom_ref
+    468:class SPDXPackageExternalRefReferenceLocatorURI(pydantic.BaseModel):
+    482:class SPDXPackageExternalRef(pydantic.BaseModel):
+    499:class SPDXPackageExternalRefSecurity(SPDXPackageExternalRef):
+    509:class SPDXPackageExternalRefPackageManager(SPDXPackageExternalRef):
+  occurrences de « licen » et « dependencies » dans tout hermeto/ (fichiers .py) :
+    hermeto/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/scm.py:1:# SPDX-License-Identifier: GPL-3.0-or-later
+    hermeto/core/checksum.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/binary_filters.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/constants.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/general.py:1:# SPDX-License-Identifier: GPL-3.0-or-later
+    hermeto/core/package_managers/bundler/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/bundler/parser.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/bundler/main.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/bundler/main.py:104:    components = [main_component] + [dep.to_component(proxy_url) for dep in dependencies]
+    hermeto/core/package_managers/bundler/gem_models.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/generic/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/generic/models.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/generic/main.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/models.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/main.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/build_deps.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/pip/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/pip/rust.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    (fin)
+## 5. ~/test2 non modifié depuis 2026-11-30T19:57:00Z
+  entrées modifiées : 437
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/linux-sandbox
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/process-wrapper
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/xcode-locator
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/install_base_key
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/daemonize
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/A-server.jar
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/embedded_tools/jdk/conf/jaxp-strict.properties.template
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/embedded_tools/jdk/conf/jaxp.properties
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/embedded_tools/jdk/conf/sdp/sdp.conf.template
+    /home/gigi/test2/.bazel-cache/install/4b583855d52f1e74f76870389940b34b/embedded_tools/jdk/conf/logging.properties
+## fin : 2026-11-30T21:36:52Z
+CODE DE SORTIE 0
+2026-11-30T21:36:52Z

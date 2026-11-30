@@ -2663,6 +2663,7 @@ Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléme
 - **A** : lu amont, dans le journal ci-dessus ;
 - **L** : source de l'outil natif lue sur le poste, à la version dite (journaux natifs-releve 1 à 6, section « Natifs sur les mêmes critères et la même grille : verdicts et chiffrage ») ;
 - **T** : mesuré le 30/11 sur les essais du propriétaire (`~/test2`, Traefik `8fcaa7cd`, nixpkgs `9de57ddb`), hors de ce dépôt (journaux test2-releve 1 et 2, témoins dans `test2-temoins/`, section « Essais du propriétaire (test2) » plus bas) *(lettre ajoutée le 30/11)* ;
+- **K** : lu le 30/11 dans nixpkgs `9de57ddb`, ou dans la source amont d'un générateur à l'étiquette dite (journaux cdx-types-releve 1 à 4, section « CycloneDX et Nix pour les types sans témoin, à sec : verdicts » plus bas). Une case K dit « lu », jamais « marche » *(lettre ajoutée le 30/11)* ;
 - **N** : non vérifié.
 
 **Deux sens de « rpm » et de « deb »**. Le propriétaire dira lequel il demande (« il faut deb, rpm ») :
@@ -2690,6 +2691,8 @@ Les colonnes :
 | `bundler` | — | oui ; un gem sans empreinte : il avertit et continue (C) | SBOM ; hors réseau 2 sur 2 ; bundler continue avec sa propre version (M, Q2) | `bundle cache --all --no-install` : a en partie (`Gemfile` évalué) ; b N (dans les lignes lues, le contrôle du fichier est posé à l'installation, que `--no-install` saute) ; c non (L, bundler 2.5.22) | `bundlerEnv` : exige un `gemset.nix`, conversion du verrou (X) |
 | `x-maven` | — | oui, expérimental (préfixe `x-`, C) | SBOM d'un scénario ; verrou seul : échec, 372 `.pom` hors verrou ; plugins non verrouillés (M) | a non : pas de verrou ; jar changé embarqué sans `trustedChecksums` (M, 3.9.16) ; outil absent | `buildMavenPackage` : une seule empreinte (`mvnHash`) ; par défaut (`buildOffline ? false`), `mvn package` tourne dans la dérivation qui télécharge (X) |
 | `generic` | — | URL et empreinte, ou attributs Maven (C) | N | aucun outil natif : un téléchargeur à écrire | `fetchurl` : une empreinte par adresse (X) |
+
+*Ajout du 30/11* : la colonne Nix est relue à nixpkgs `9de57ddb` pour les neuf types sans témoin, avec les générateurs CycloneDX de chacun (K). Voir la section « CycloneDX et Nix pour les types sans témoin, à sec : verdicts ».
 | rpm, image | images de construction : pipeline `builder-rpm` de la 05, tâches signées `prefetch-racine-rpm` et `construire-racine-rpm` (`dnf --installroot` hors ligne) ; exécution non relue ; 0 mention de SBOM (P) | oui, backend `rpm` (C) ; ses 9 scénarios du corpus sont exclus du banc | hors du banc | c'est la 05, pour les racines | N |
 | rpm, construction | 05, mock hermétique : tâches signées `prefetch-rpm` et `construire-rpm` ; la porte ne nomme pas `prefetch-rpm` (P). Brique CLOSE le 24/11 avec réserves | autre usage | — | c'est la 05 | N |
 | deb, image | images de construction : pipelines `builder-sbuild` de la 06 et de la 07d, tâches signées `prefetch-deb` et `construire-builder` (apt et mmdebstrap hors ligne) ; exécution non relue ; 0 mention de SBOM (P) | **non** (C) : aucun backend ; aucun fichier des backends ne nomme `dpkg`, `apt-get` ou `debian`. Demande ouverte amont depuis le 12/03/2026 ([#1393](https://github.com/hermetoproject/hermeto/issues/1393), A) | hors du banc | c'est la 06, pour les racines | N |
@@ -3759,3 +3762,185 @@ La section ci-dessus est corrigée en place ; sa première version est au commit
 Deux prédictions transversales :
 - **H1, Hermeto** : le modèle de SBOM de Hermeto 0.64.0 n'a aucun champ de licence ni d'arête, pour aucun type. L'écart « 0 licence, 0 arête » mesuré sur Go et yarn vaudrait donc pour tous les types (C).
 - **S1, sbomnix** : un récupérateur à une empreinte par paquet (`importNpmLock`, `importCargoLock`, `fetchurl`) donne un composant par paquet dans sbomnix, mais avec un PURL `pkg:nix` seulement.
+
+## CycloneDX et Nix pour les types sans témoin, à sec : verdicts (30/11/2026, 21:43:44 UTC)
+
+Les prédictions ci-dessus sont au commit `807f80d1` (21:29:17 UTC), avant toute lecture de ce passage. Avant elles, seul le chemin de nixpkgs `9de57ddb` dans le store avait été cherché.
+
+**Relevé** : [cdx-types-releve.sh](cdx-types-releve.sh), quatre journaux. Chacun relance tout le script. Les fichiers amont sont lus une fois, gardés dans `~/.cache/supply-chain-argo-l3/cdx-types/amont`, et leur sha256 est écrit à chaque extrait.
+- [Journal 1](resultats/cdx-types-releve-1.log), 21:36:09 à 21:36:52 UTC : première lecture.
+  - Sa section 5 compte 437 entrées de `~/test2` sans écarter `.bazel-cache` (voir plus bas).
+  - `docs/reference/cli.md` d'uv n'a pas pu être lu.
+- [Journal 2](resultats/cdx-types-releve-2.log), 21:38:27 à 21:38:50 UTC :
+  - les en-têtes de licence Apache sont écartés des extraits, car ils masquaient d'autres lignes ;
+  - la section 5 est corrigée ;
+  - la section 6 ajoute des plages lues autour des lignes du journal 1.
+- [Journal 3](resultats/cdx-types-releve-3.log), 21:39:30 à 21:39:54 UTC : section 7, compléments.
+- [Journal 4](resultats/cdx-types-releve-4.log), 21:40:55 à 21:41:13 UTC : section 8, compléments. Ses sections 0 à 7 sont celles du journal 3, à l'heure près (`diff`).
+  - Une lecture de `builders.ts` de cyclonedx-npm (l. 500 à 530), sur la copie gardée, a précédé ce journal. Le journal 4 la reprend (section 8).
+  - Un second fichier d'uv, `commands/project/export.rs`, n'a pas pu être lu. Ce qu'on en attendait est lu ailleurs.
+
+**`~/test2`** : 0 entrée modifiée hors de `.bazel-cache` depuis 19:57:00 UTC (journal 4, section 5).
+- Les 437 entrées sont toutes sous `.bazel-cache`. Elles sont nées le 28/11 entre 21:38:00 et 21:38:01 UTC, et Bazel les date de 2036 (journal 3, section 7).
+- Le relevé test2 écartait déjà ce dossier ; le journal 1 de ce passage ne l'écartait pas.
+
+### Verdicts par type (K, sauf mention)
+
+**`npm`**
+- **Récupérateur** : tenue.
+  - `importNpmLock` fait un `fetchurl` par paquet, avec `hash = module.integrity` (l. 53 à 56).
+  - Une dépendance git passe par `fetchGit`, au commit du fragment s'il y en a un (l. 60 à 72). Tout autre schéma est refusé.
+  - `fetchNpmDeps` donne une seule empreinte.
+- **Générateur** : tenue.
+  - `@cyclonedx/cyclonedx-npm` 7.0.1 : aucun fichier de nixpkgs ne le nomme.
+  - `cdxgen` 13.7.0 est empaqueté. Son dépôt est `cdxgen/cdxgen`, **hors de l'organisation CycloneDX** : c'est le nom que l'API sert pour `CycloneDX/cdxgen`, et c'est le propriétaire écrit dans la recette.
+- **Besoins** : tenue.
+  - Il lance `npm ls --json --long --all` (l. 126 à 142), par node sur le `npm-cli.js` du système. Sans npm, il s'arrête sur « Missing system NPM » (`npmRunner.ts`, l. 136 à 138).
+  - L'option `--package-lock-only` existe (README, l. 90 et 91).
+- **Sortie** : en partie.
+  - **Arêtes** : oui, l'arbre de `npm ls`.
+  - **Licences** : déclarées. Elles viennent du `package.json` installé, ou, en mode verrou seul, du champ `license` que rend `npm ls` (l. 350, 437 à 461). Que `npm ls` le rende sans `node_modules` reste N.
+  - **Empreintes** : démentie. L'`integrity` va sur la référence externe « distribution », pas sur le composant. Le code dit lui-même que ce n'est pas l'empreinte du fichier (l. 509 à 527).
+
+**`pnpm`**
+- **Récupérateur** : tenue.
+  - `fetchPnpmDeps` lance `pnpm install --frozen-lockfile --ignore-scripts` sur le registre `NIX_NPM_REGISTRY`, et donne une seule empreinte.
+  - `fetcherVersion` est obligatoire : les versions 1 et 2 sont retirées en 26.11, et la 3 est refusée pour pnpm 11.
+- **Générateur** : tenue pour l'organisation.
+  - Aucun des 57 dépôts non archivés de CycloneDX ne porte pnpm dans son nom (journal 4, section 8 ; noms seuls).
+  - `cdxgen` nomme pnpm (`PROJECT_TYPES.md`, l. 16), mais il est hors de l'organisation.
+  - Que `cyclonedx-npm` refuse un projet pnpm reste N : son README ne nomme pas pnpm.
+- **Besoins** : en partie.
+  - `cdxgen` installe les dépendances par défaut : `--install-deps` vaut true (`CLI.md`, l. 431 et 432), avec au plus 2 `npm install` (`NPM_INSTALL_COUNT`).
+  - Les licences npm viennent du registre avec `FETCH_LICENSE` (`ENV.md`, l. 44).
+  - Sans réseau ni installation : N.
+- **Sortie** : N. Ce point n'est pas lu pour `cdxgen`.
+
+**yarn 1**
+- **Récupérateur** : tenue. `fetchYarnDeps` donne une seule empreinte. À l'intérieur :
+  - l'`integrity` est contrôlée avec son algorithme ; à défaut, le sha1 du fragment d'URL (`index.js`, l. 120 à 139) ;
+  - sans empreinte, il avertit, sans refuser (l. 56 et 57) ;
+  - une adresse `file:` est ignorée, avec un avertissement (l. 141).
+- **Générateur** : tenue.
+  - Le plugin yarn 3.4.0 exige yarn 4 ou plus (`engines`, l. 115). Ses versions plus anciennes couvrent yarn 3 et au-delà (README, l. 24 à 26).
+  - `cdxgen` traite les verrous de yarn 1, d'après une note sur les espaces de travail (`PROJECT_TYPES.md`, l. 101).
+- **Besoins et sortie** : comme pnpm, par `cdxgen`. N.
+
+**`cargo`**
+- **Récupérateur** : tenue.
+  - `importCargoLock` fait un `fetchurl` par crate, au checksum du verrou. Une crate sans checksum est refusée (l. 155 à 161). Les crates git passent par `outputHashes`.
+  - `fetchCargoVendor` exige une seule empreinte.
+- **Générateur** : tenue. `cargo-cyclonedx` 0.5.10, dans l'organisation CycloneDX, est empaqueté.
+- **Besoins** : en partie.
+  - Il lance `cargo metadata` (`main.rs`, l. 162 à 190). Ses options sont les features et `--filter-platform`, sans `--offline`, `--locked` ni `--frozen`. Cargo est donc requis.
+  - Qu'il tourne hors réseau avec le vendor de Nix reste N : cela dépend de la configuration de cargo.
+- **Sortie** : tenue.
+  - **Arêtes** : oui (l. 207).
+  - **Licences** : déclarées. C'est le champ `license`, analysé comme une expression SPDX (l. 418 à 438).
+  - **Empreintes** : les SHA-256 de `Cargo.lock` (l. 140 à 152, 1015 à 1042). Sans `Cargo.lock`, il avertit et n'en écrit aucune.
+
+**`pip`**
+- **Récupérateur** : tenue. Aucun lecteur de verrou : les recherches de `uv.lock`, `poetry.lock`, `pylock.toml`, `requirements.txt`, uv2nix, poetry2nix, pyproject-nix, pip2nix, mach-nix et dream2nix sont vides.
+- **Générateur** : tenue. `cyclonedx-py` 7.6.0 est empaqueté. La 9.0.1 est publiée le 30/11.
+- **Besoins** : tenue.
+  - Le mode `environment` lance l'interpréteur cible (`environment.py`, l. 305 à 314). Il lui faut donc un environnement installé.
+  - Le mode `requirements` lit le fichier. Ses options d'index (`-i`, `--extra-index-url`) existent ; leur usage du réseau reste N.
+- **Sortie** : tenue.
+  - **`environment`** : licences des métadonnées installées (l. 204) et arêtes depuis les dépendances déclarées (l. 215, 235 à 252). Aucune ligne de `environment.py` ne contient « hashes ».
+  - **`requirements`** : empreintes des `--hash` (l. 165 à 212), sans texte de licence (l. 120). Aucune ligne de `requirements.py` ne contient « dependenc », hors un exemple de l'aide (l. 72).
+
+**`x-uv`**
+- **Récupérateur** : tenue, aucun.
+- **Générateur** : tenue.
+  - `cyclonedx-py` dit que le manifeste et le verrou d'uv ne sont « not explicitly supported », mais que ses environnements le sont (README, l. 27 et 28). Le README est identique à 7.6.0 et 9.0.1.
+  - uv 0.13.9 est empaqueté. `uv export` écrit du CycloneDX 1.5 JSON (`uv-cli`, l. 4485). L'export est expérimental : uv avertit sauf si la fonction en préversion est demandée (l. 348 à 351).
+  - uv n'est pas un outil de l'organisation CycloneDX.
+- **Besoins** : N. L'usage du réseau et la relecture du verrou ne sont pas lus.
+- **Sortie** : en partie.
+  - **Arêtes** : oui, par `dependsOn` (l. 125 à 131).
+  - **Licences** : aucune ligne du fichier ne nomme de licence.
+  - **Empreintes** : la prédiction « N » est remplacée. Celles du verrou sont écrites, sur des références externes et non sur le composant, quand les empreintes sont demandées (l. 96 à 102, 288 à 314).
+
+**`bundler`**
+- **Récupérateur** : tenue.
+  - `bundlerEnv` importe un `gemset.nix`, pris par défaut dans `gemdir` (`functions.nix`, l. 40 à 43 ; `default.nix`, l. 54 et 55).
+  - `Gemfile.lock` n'y est que copié, pour bundler.
+- **Générateur** : tenue. `cyclonedx-ruby` 1.1.0 (dernière publiée) est absent de nixpkgs. L'étiquette v1.2.0, sans publication, n'est pas lue.
+- **Besoins** : tenue.
+  - Il lit `Gemfile.lock` avec `Bundler::LockfileParser`. Puis il interroge `rubygems.org/api/v1/versions/<nom>.json` pour chaque gem.
+  - **Si l'appel échoue, il avertit et omet le gem du SBOM** (`bom_helpers.rb`, l. 44 à 52 ; `bom_builder.rb`, l. 126 et 127). Hors réseau, les gems manquent donc, avec un simple avertissement.
+- **Sortie** : tenue.
+  - XML seul (`bom.xml`), au schéma CycloneDX 1.1 (`bom_helpers.rb`, l. 11), sans arêtes.
+  - La première licence du registre.
+  - Le « sha » du registre, écrit en SHA-256.
+
+**`x-maven`**
+- **Récupérateur** : tenue.
+  - Par défaut, `mvn package` tourne dans la dérivation qui télécharge (l. 108 et 109).
+  - Avec `buildOffline`, c'est `go-offline-maven-plugin` (l. 91 et 92).
+  - Il donne une seule empreinte.
+- **Générateur** : tenue. `cyclonedx-maven-plugin` 2.9.3 est absent de nixpkgs.
+- **Besoins** : en partie.
+  - C'est un but Maven, lancé dans la construction du projet (`makeBom`, `makeAggregateBom`).
+  - Il collecte le graphe par Maven (`DefaultProjectDependenciesConverter.java`, l. 85) et calcule les empreintes sur le fichier de chaque artefact (`DefaultModelConverter.java`, l. 170). Les artefacts doivent donc être résolus.
+  - Que le plugin doive être dans la dérivation qui télécharge est déduit, N.
+- **Sortie** : tenue. Arêtes (`DefaultProjectDependenciesConverter.java`, l. 220), licences du POM (`DefaultModelConverter.java`, l. 189, 237 à 248), empreintes calculées (l. 170).
+
+**`generic`**
+- **Récupérateur** : tenue, `fetchurl` donne une empreinte par adresse.
+- **Générateur** : aucun, puisqu'il n'y a pas d'écosystème. Le SBOM est celui de sbomnix (S1).
+
+**H1, Hermeto 0.64.0 (C)** : tenue.
+- **Composant** : `bom-ref`, `name`, `purl`, `version`, `properties`, `type`, `external_references` et `pedigree`, avec `extra="forbid"` (l. 167 à 186).
+- **Document** : `annotations`, `components`, `metadata`, `specVersion` et `version`, avec `extra="forbid"` (l. 274 à 288).
+- Aucun champ de licence ni d'arête. Les 3 lignes qui contiennent « licen » ou « depend » sont l'en-tête du fichier, une docstring et `dataLicense` du SPDX.
+- **En SPDX** : `DESCRIBES` vers la racine, puis `CONTAINS` de la racine vers chaque paquet (l. 340 à 355). La liste reste plate.
+- L'écart « 0 licence, 0 arête » vaut donc pour tous les types. Il est lu au modèle, et mesuré sur Go et yarn seulement.
+
+**S1, sbomnix 1.10.0** : en partie.
+- **PURL** : `pkg:nix/<pname>@<version>` (l. 439 à 441). Il est remplacé par `meta.identifiers.purl` quand les métadonnées sont lues (l. 377 à 380), ce qui est le défaut de la commande (`main.py`, l. 116).
+- **Dans nixpkgs `9de57ddb`**, les fichiers de `build-support` qui posent `purlParts` sont ceux de `fetchgit`, `fetchgithub` et `fetchpypi`. `fetchurl`, `import-npm-lock` et `import-cargo-lock` n'y sont pas : leurs paquets restent en `pkg:nix`.
+- **Restent N** :
+  - un composant par paquet ;
+  - le passage de ces métadonnées jusqu'à sbomnix, que son code dit « expérimental » côté Nix (l. 377).
+- Les essais du propriétaire n'ont que des `pkg:nix` (T).
+
+### Ce que ce passage établit, en lecture seulement
+
+- **Récupération par Nix** :
+  - **depuis le verrou** : `npm`, `pnpm`, yarn 1 et `cargo` ;
+  - **par adresse** : `generic` ;
+  - **par conversion** vers `gemset.nix` : `bundler` ;
+  - **par la construction du projet**, dans la dérivation qui télécharge : `x-maven` ;
+  - **rien** : `pip` et `x-uv`.
+- **Générateur de l'organisation CycloneDX** :
+  - npm, non empaqueté ;
+  - `cargo` et `pip`, empaquetés ;
+  - `bundler` : réseau requis, CycloneDX 1.1, liste plate ;
+  - `x-maven` : un plugin de la construction.
+  - Rien pour pnpm, yarn 1 ni uv. `cdxgen` les couvre, hors de l'organisation, et installe les dépendances par défaut. uv écrit lui-même un CycloneDX expérimental.
+- **Arbre et licences, d'après le code lu** :
+  - **les deux** : npm (licences du `package.json` installé ; en mode verrou seul, N), `cargo`, `pip` en mode `environment`, `x-maven` ;
+  - **arêtes sans licences** : `uv export` ;
+  - **licences sans arêtes** : `bundler`, d'après le registre ;
+  - **ni l'un ni l'autre** : `pip` en mode `requirements` ;
+  - **N** : `pnpm` et yarn 1, car `cdxgen` n'est pas lu sur ce point.
+- **Comme pour Go et yarn 4, aucun générateur lu ne travaille sur la seule sortie du récupérateur.** Chacun demande plus :
+  - npm : npm, et l'arbre installé ou le verrou ;
+  - `cargo` : `cargo metadata` ;
+  - `pip` : l'environnement installé ;
+  - `x-maven` : la construction Maven ;
+  - `bundler` : le registre.
+- **Hermeto 0.64.0** n'écrit ni licence ni arête, pour aucun type (C).
+
+**Pas établi** :
+- Toutes les cases de ce passage sont « lu ». Aucun générateur n'a tourné.
+- Le fonctionnement hors réseau de chaque générateur reste N. Seule l'omission silencieuse de `bundler` est lue.
+- deb et rpm restent N : ce sont les essais du propriétaire.
+- Les autres points « Pas mesuré » de la section test2 restent ouverts.
+
+**Aucune recommandation.** Le choix d'un témoin à lancer revient au propriétaire, car les installations commencent là.
+
+**Modifications en place** :
+- lettre **K** ajoutée à la légende ;
+- une note sous le tableau « Prise en charge, par type », qui renvoie ici.

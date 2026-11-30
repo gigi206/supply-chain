@@ -1,0 +1,1749 @@
+2026-11-30T21:40:55Z
+## début : 2026-11-30T21:40:55Z
+## 0. nixpkgs du flake du propriétaire
+  flake.lock : 9de57ddbd4f8f6001f08020a2db0187e2e499888 sha256-8omOVUM/+vAkYC4l6/ahB3tEN8S4+nAvGnVrnP8Dw+Q=
+  attendu : 9de57ddbd4f8f6001f08020a2db0187e2e499888 ; source : /nix/store/y4qwlnkqn4mqhmnq9rfm2rqzknvhp23p-source
+  .version : 27.05
+## 1. générateurs empaquetés dans nixpkgs (pkgs/by-name)
+  noms contenant cyclonedx, cdx ou sbom :
+    pkgs/by-name/ca/cargo-cyclonedx
+    pkgs/by-name/ca/cargo-sbom
+    pkgs/by-name/cd/cdxgen
+    pkgs/by-name/cy/cyclonedx-cli
+    pkgs/by-name/cy/cyclonedx-gomod
+    pkgs/by-name/cy/cyclonedx-python
+    pkgs/by-name/do/docker-sbom
+    pkgs/by-name/sb/sbom-compliance-tool
+    pkgs/by-name/sb/sbom-cve-check
+    pkgs/by-name/sb/sbom-tool
+    pkgs/by-name/sb/sbom-utility
+    pkgs/by-name/sb/sbom2dot
+    pkgs/by-name/sb/sbom4files
+    pkgs/by-name/sb/sbom4python
+    pkgs/by-name/sb/sbomit
+    pkgs/by-name/sb/sbomnix
+    -- nixpkgs:pkgs/by-name/ca/cargo-cyclonedx/package.nix
+       13:  version = "0.5.10";
+       16:    owner = "CycloneDX";
+       17:    repo = "cyclonedx-rust-cargo";
+       18:    rev = "cargo-cyclonedx-${finalAttrs.version}";
+    -- nixpkgs:pkgs/by-name/cd/cdxgen/package.nix
+       18:  version = "13.7.0";
+       21:    owner = "cdxgen";
+       22:    repo = "cdxgen";
+       23:    tag = "v${finalAttrs.version}";
+       81:    version = testers.testVersion {
+    -- nixpkgs:pkgs/by-name/cy/cyclonedx-cli/package.nix
+       10:  version = "0.32.0";
+       13:    owner = "CycloneDX";
+       14:    repo = "cyclonedx-cli";
+       15:    tag = "v${version}";
+    -- nixpkgs:pkgs/by-name/cy/cyclonedx-gomod/package.nix
+       9:  version = "1.12.0";
+       12:    owner = "CycloneDX";
+       13:    repo = "cyclonedx-gomod";
+       14:    tag = "v${finalAttrs.version}";
+    -- nixpkgs:pkgs/by-name/cy/cyclonedx-python/package.nix
+       9:  version = "7.6.0";
+       13:    owner = "CycloneDX";
+       14:    repo = "cyclonedx-python";
+       15:    tag = "v${finalAttrs.version}";
+    -- nixpkgs:pkgs/by-name/sb/sbomnix/package.nix
+       13:  version = "1.10.0";
+       17:    owner = "tiiuae";
+       18:    repo = "sbomnix";
+       19:    tag = "v${finalAttrs.version}";
+  générateurs npm, yarn et ruby de CycloneDX dans nixpkgs (tout fichier .nix, .json, Gemfile) :
+    (fin de liste)
+## 2. récupérateurs depuis le verrou, nixpkgs 9de57ddbd4f8f6001f08020a2db0187e2e499888
+  # npm
+    fichier : default.nix
+    fichier : hooks
+    -- nixpkgs:pkgs/build-support/node/import-npm-lock/default.nix
+       3:  fetchurl,
+       53:              (fetchurl (
+       56:                  hash = module.integrity;
+       66:              (fetchGit (
+    -- nixpkgs:pkgs/build-support/node/prefetch-npm-deps/default.nix
+       14:  fetchNpmDeps,
+       71:            hash,
+       76:          testers.invalidateFetcherByDrvHash fetchNpmDeps {
+       79:              hash
+       94:            hash = "sha256-uQmc+S+V1co1Rfc4d82PpeXjmd1UqdsG492ADQFcZGA=";
+       97:          hash = "sha256-wca1QvxUw3OrLStfYN9Co6oVBR1LbfcNUKlDqvObps4=";
+       105:            hash = "sha256-qS29tq5QPnGxV+PU40VgMAtdwVLtLyyhG2z9GMeYtC4=";
+       108:          hash = "sha256-tuEfyePwlOy2/mOPdXbqJskO6IowvAP4DWg8xSZwbJw=";
+  # pnpm
+    -- nixpkgs:pkgs/build-support/node/fetch-pnpm-deps/default.nix
+       28:      hash ? "",
+       34:      fetcherVersion ? null,
+       39:        "hash"
+       42:      hash' =
+       43:        if hash != "" then
+       44:          { outputHash = hash; }
+       47:            outputHash = "";
+       48:            outputHashAlgo = "sha256";
+       58:      fetcherVersion != null
+       59:      || throw "fetchPnpmDeps: `fetcherVersion` is not set, see https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion.";
+       62:      !(fetcherVersion == 1 || fetcherVersion == 2)
+       63:      || throw "fetchPnpmDeps: `fetcherVersion = ${toString fetcherVersion}` was removed in the 26.11 release. Please migrate `${pname}` to `fetcherVersion = 5` and regenerate the hash. See https://nixos.org/manual/nixpkgs/stab
+       66:      builtins.elem fetcherVersion supportedFetcherVersions
+       67:      || throw "fetchPnpmDeps `fetcherVersion` is not set to a supported value (${lib.concatStringsSep ", " (map toString supportedFetcherVersions)}), see https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion.
+       70:      !(fetcherVersion == 3 && lib.versionAtLeast pnpm.version "11.0.0")
+       71:      || throw "fetchPnpmDeps `fetcherVersion = 3` is no longer supported for `pnpm_11` or newer. Please upgrade to the latest, see https://nixos.org/manual/nixpkgs/stable/#javascript-pnpm-fetcherVersion.";
+       142:            if [[ ${toString fetcherVersion} -ge 5 ]]; then
+       163:              "--ignore-scripts"
+       164:              "--frozen-lockfile"
+       168:              installFlagsArray+=("--registry=$NIX_NPM_REGISTRY")
+  # yarn 1
+    fichier : common.js
+    fichier : default.nix
+    fichier : fixup.js
+    fichier : index.js
+    fichier : tests
+    fichier : yarn-build-hook.sh
+    fichier : yarn-config-hook.sh
+    fichier : yarn-install-hook.sh
+    -- nixpkgs:pkgs/build-support/node/fetch-yarn-deps/default.nix
+       25:    hash = "sha512-GpSwvyXOcOOlV70vbnzjj4fW5xW/FdUF6nQEt1ENy7m4ZCczi1+/buVUPAqmGfqznsORNFzUMjctTIp8a9tuCQ==";
+       99:  fetchYarnDeps =
+       105:          hash ? "",
+       111:          hash_ =
+       112:            if hash != "" then
+       114:                outputHashAlgo = null;
+       115:                outputHash = hash;
+       119:                outputHashAlgo = "sha256";
+       120:                outputHash = sha256;
+       124:                outputHashAlgo = "sha256";
+       125:                outputHash = lib.fakeSha256;
+       159:            outputHashMode = "recursive";
+    -- nixpkgs:pkgs/build-support/node/fetch-yarn-deps/index.js
+       30:const downloadFileHttps = (fileName, url, expectedHash, verbose, hashType = 'sha1', mirrorRegistryUrl = null) => {
+       49:      const hash = crypto.createHash(hashType)
+       51:      res.pipe(hash).setEncoding('hex')
+       54:        const h = hash.read()
+       56:          console.log(`Warning: lockfile url ${registryUrl} doesn't end in "#<hash>" to validate against. Downloaded file had hash ${h}.`);
+       57:        } else if (h != expectedHash) return reject(new Error(`hash mismatch, expected ${expectedHash}, got ${h} for ${registryUrl}`))
+       120:  const [ url, hash ] = pkg.resolved.split('#')
+       133:    return downloadGit(fileName, url.replace(/^git\+/, ''), hash)
+       135:    if (typeof pkg.integrity === 'string' || pkg.integrity instanceof String) {
+       136:      const [ type, checksum ] = pkg.integrity.split('-')
+       139:    return downloadFileHttps(fileName, url, hash, verbose, 'sha1', mirrorUrl)
+       141:    console.warn(`ignoring unsupported file:path url "${url}"`)
+       228:      const { stdout: hash } = await exec('nix-hash', [ '--type', 'sha256', '--base32', tmpDir.trim() ])
+       229:      console.log(hash)
+  # cargo
+    -- nixpkgs:pkgs/build-support/rust/import-cargo-lock.nix
+       3:  fetchurl,
+       98:  outputHashes ? { },
+       123:  # thrown if there are stale hashes. We cannot rely on gitShaOutputHash
+       130:  # Convert the attrset provided through the `outputHashes` argument to a
+       141:      unusedHash = throw "A hash was specified for ${nameVer}, but there is no corresponding git dependency.";
+       148:  ) outputHashes;
+       155:      checksum =
+       156:        pkg.checksum or parsedLockFile.metadata."checksum ${pkg.name} ${pkg.version} (${pkg.source})";
+       159:      checksum != null
+       160:      || throw ''
+       161:        Package ${pkg.name} does not have a checksum.
+       163:    fetchurl {
+       166:      sha256 = checksum;
+       200:          printf '{"files":{},"package":"${crateTarball.outputHash}"}' > "$out/.cargo-checksum.json"
+       204:        missingHash = throw ''
+       206:          a hash through the `outputHashes` argument of `importCargoLock`:
+       208:          outputHashes = {
+       220:              sha256 = gitShaOutputHash.${gitParts.sha};
+       278:          printf '{"files":{},"package":null}' > "$out/.cargo-checksum.json"
+       298:      throw "Cannot handle crate source: ${pkg.source}";
+    -- nixpkgs:pkgs/build-support/rust/fetch-cargo-vendor.nix
+       45:    "hash"
+       64:  hash ? (throw "fetchCargoVendor requires a `hash` value to be set for ${name}"),
+       103:      outputHash = hash;
+       104:      outputHashAlgo = if hash == "" then "sha256" else null;
+       105:      outputHashMode = "recursive";
+  # pip et x-uv : lecteurs de verrous Python
+    (fin de la recherche uv.lock, poetry.lock, pylock.toml, requirements.txt)
+    (fin de la recherche uv2nix, poetry2nix, pyproject-nix, pip2nix, mach-nix, dream2nix)
+  # bundler
+    -- nixpkgs:pkgs/development/ruby-modules/bundled-common/default.nix
+       19:  gemdir ? null,
+       21:  lockfile ? null,
+       22:  gemset ? null,
+       55:    if builtins.typeOf gemFiles.gemset != "set" then import gemFiles.gemset else gemFiles.gemset;
+       100:      assert gemFiles.gemdir != null;
+       101:      "cp -a ${gemFiles.gemdir}/* $out/"
+       114:  # We have to normalize the Gemfile.lock, otherwise bundler tries to be
+       117:  confFiles = runCommand "gemfile-and-lockfile" { } ''
+       121:    cp ${gemFiles.lockfile} $out/Gemfile.lock || ls -l $out/Gemfile.lock
+    -- nixpkgs:pkgs/development/ruby-modules/bundler-env/default.nix
+       15:  gemdir ? null,
+       17:  lockfile ? null,
+       18:  gemset ? null,
+  # x-maven
+    -- nixpkgs:pkgs/by-name/ma/maven/build-maven-package.nix
+       14:      buildOffline ? false,
+       22:      mvnHash ? "",
+       26:      mvnGoal ? "package",
+       28:        Set the Maven offline argument, `-o`. Normally the default is preferred, but to call `mvn deploy` with
+       31:      mvnOffline ? true,
+       91:          + lib.optionalString buildOffline ''
+       92:            mvn $MAVEN_EXTRA_ARGS de.qaware.maven:go-offline-maven-plugin:1.2.8:resolve-dependencies -Dmaven.repo.local=$out/.m2 ${mvnDepsParameters}
+       97:              mvn $MAVEN_EXTRA_ARGS dependency:get -Dartifact="$artifactId" -Dmaven.repo.local=$out/.m2
+       105:              mvn $MAVEN_EXTRA_ARGS dependency:sources -DincludeGroupIds="$group" -DincludeArtifactIds="$artifact" -Dmaven.repo.local=$out/.m2
+       108:          + lib.optionalString (!buildOffline) ''
+       109:            mvn $MAVEN_EXTRA_ARGS package -Dmaven.repo.local=$out/.m2 ${mvnSkipTests} ${mvnParameters}
+       132:          outputHashAlgo = if mvnHash != "" then null else "sha256";
+       133:          outputHashMode = "recursive";
+       134:          outputHash = mvnHash;
+       160:          mvn ${mvnGoal} ${
+       161:            if mvnOffline then "-o" else ""
+  # generic
+    -- nixpkgs:pkgs/build-support/fetchurl/default.nix
+       175:      hash ? "",
+       181:      sha256 ? "",
+       243:        if hash != "" && (outputHash == "" && sha1 == "" && sha256 == "" && sha512 == "") then
+       245:            outputHashAlgo = null;
+       246:            outputHash = hash;
+       248:        else if sha256 != "" && (hash == "" && outputHash == "" && sha1 == "" && sha512 == "") then
+       250:            outputHashAlgo = "sha256";
+       251:            outputHash = sha256;
+## 3. générateurs amont, à l'étiquette lue
+  # npm : @cyclonedx/cyclonedx-npm v7.0.1 (dernière publiée)
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:README.md (240 lignes, sha256 047a4d96e5dc8e8e)
+       90:  --package-lock-only             Whether to only use the lock file, ignoring "node_modules".
+       91:                                  This means the output will be based only on the few details in and the tree described by the "npm-shrinkwrap.json" or "package-lock.json", rather than the contents of "node_modules" directory.
+       110:  --gather-license-texts          Search for license files in components and include them as license evidence.
+       122:                                  This requires more resources, and might result in loss of time- and random-based-values.
+       210:## License
+       212:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license.  
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/npmRunner.ts (162 lignes, sha256 a49917bab1aae41a)
+       21:import type { ExecFileSyncOptions, ExecFileSyncOptionsWithBufferEncoding, ExecFileSyncOptionsWithStringEncoding } from 'node:child_process'
+       22:import { execFileSync, execSync } from 'node:child_process'
+       28:interface RunFunc { // is a wrapper for `execFileSync`
+       29:  (args: readonly string[], options: ExecFileSyncOptionsWithStringEncoding): string;
+       30:  (args: readonly string[], options: ExecFileSyncOptionsWithBufferEncoding): NonSharedBuffer;
+       31:  (args: readonly string[], options?: ExecFileSyncOptions): ReturnType<typeof execFileSync>;
+       64:  getVersion (options: ExecFileSyncOptions = {}): string {
+       77:    // `npm_execpath` will be whichever cli script has called this application by npm.
+       80:    let npmPath = process_.env.npm_execpath ?? ''
+       88:      console_.debug('DEBUG | command: npx-cli.js usage detected, checking for npm-cli.js ...')
+       89:      // Typically `npm-cli.js` is alongside `npx-cli.js`, as such we attempt to use this and validate it exists.
+       91:      npmPath = resolve(npmPath.replace(NpmRunner.#npxMatcher, '$1npm-cli.js'))
+       95:      throw new Error(`Environment variable "npm_execpath" is set, but the path does not exist: ${JSON.stringify(npmPath)}`)
+       106:    const tmpDir = mkdtempSync(join(tmpdir(), 'cyclonedx-npm_execpath-'))
+       113:          'name': '@cyclonedx/cyclonedx-npm_execpath',
+       116:            'npm_execpath': 'node -p process.env.npm_execpath'
+       122:      npmPath = execSync('npm run --silent npm_execpath', {
+       153:    console_.debug('DEBUG | makeNpmRunner caused execFileSync "%s" with "-- %s"', nodeExecPath, npmJsPath)
+       156:      (args, options) => execFileSync(
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       28:import type { Utils as LicenseUtils } from '@cyclonedx/cyclonedx-library/Contrib/License'
+       29:import { ComponentScope, ComponentType, ExternalReferenceType, LicenseAcknowledgement } from '@cyclonedx/cyclonedx-library/Enums'
+       30:import type { License } from '@cyclonedx/cyclonedx-library/Models'
+       31:import { Bom, Component, ComponentEvidence, ComponentRepository, ExternalReference, NamedLicense, Property } from '@cyclonedx/cyclonedx-library/Models'
+       53:  packageLockOnly?: BomBuilder['packageLockOnly']
+       58:  gatherLicenseTexts?: BomBuilder['gatherLicenseTexts']
+       67:  readonly leGatherer: LicenseUtils.LicenseEvidenceGatherer
+       74:  readonly packageLockOnly: boolean
+       79:  readonly gatherLicenseTexts: boolean
+       105:    this.packageLockOnly = options.packageLockOnly ?? false
+       110:    this.gatherLicenseTexts = options.gatherLicenseTexts ?? false
+       136:    if (this.packageLockOnly) {
+       137:      args.push('--package-lock-only')
+       250:        // omit `hashes`, because unfortunately there is no agreed process of generating them
+       295:    // prefix everything - also direct dependencies and such!
+       345:          dependencies: new Set<PackagePath>()
+       350:      d.license ??= w.license
+       352:      d.integrity ??= w.integrity
+       358:      // `dependencies` might be missing to prevent circles...
+       360:      const dependencies: Array<typeof data> = Object.values(w.dependencies ?? {})
+       361:      for (const { path: depPath } of dependencies) {
+       363:        d.dependencies.add(depPath)
+       366:      todo.push(...dependencies)
+       372:  private * fetchLicenseEvidence (dirPath: string): Generator<License> {
+       383:        yield new NamedLicense(`file: ${file}`, {text})
+       389:      this.console.warn('WARN  | collecting license evidence in', dirPath, 'failed:', e)
+       403:    component.licenses.forEach(l => {
+       405:      l.acknowledgement = LicenseAcknowledgement.Declared
+       409:   if ( this.gatherLicenseTexts ) {
+       411:     for (const le of this.fetchLicenseEvidence(ppath) ) {
+       412:       component.evidence.licenses.add(le)
+       437:    if (!this.packageLockOnly) {
+       456:        license: data.license
+       466:      component.licenses.forEach(l => {
+       468:        l.acknowledgement = LicenseAcknowledgement.Declared
+       510:    const { resolved, integrity } = data
+       519:    if (isString(integrity)) {
+       521:        // actually not the hash of the file, but more of an integrity-check -- lets use it anyway.
+       523:        rref.hashes.set(...FromNodePackageJsonUtils.parsePackageIntegrity(integrity))
+       524:        rref.comment += ' and property "integrity"'
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/cli.ts (447 lignes, sha256 a9315230aa012d18)
+       94:    new Option(
+       95:      '--ignore-npm-errors',
+       100:    new Option(
+       101:      '--package-lock-only',
+       106:    new Option(
+       107:      '--omit <type...>',
+       119:    new Option(
+       126:    new Option(
+       127:      '--no-workspaces',
+       136:    new Option(
+       137:      '--include-workspace-root',
+       144:    new Option(
+       145:      '--no-include-workspace-root',
+       152:    new Option(
+       153:      '--gather-license-texts',
+       158:    new Option(
+       159:      '--flatten-components',
+       164:    new Option(
+       165:      '--short-PURLs',
+       170:    new Option(
+       171:      '--sv, --spec-version <version>',
+       179:    new Option(
+       180:      '--output-reproducible',
+       188:      const o = new Option(
+       189:        '--of, --output-format <format>',
+       205:    new Option(
+       214:    new Option(
+       215:      '--validate',
+       220:    new Option(
+       221:      '--no-validate',
+       225:    new Option(
+       226:      '--mc-type <type>',
+       237:    new Option(
+       294:      "option '--include-workspace-root' cannot be used without option '-w, --workspace <workspace...>'")
+  # pnpm, yarn 1 et autres : cdxgen v13.7.0 (version de nixpkgs)
+    -- CycloneDX/cdxgen@v13.7.0:docs/PROJECT_TYPES.md (128 lignes, sha256 6d61fde8ab4440a1)
+       16:| Node.js                    | `npm`, `pnpm`, `nodejs`, `js`, `javascript`, `typescript`, `ts`, `tsx`, `svelte`, `sveltekit`, `yarn`, `rush`, `bun`, `deno`                                                                        
+       17:| MCP inventory              | `mcp`                                                                                                                                                                                               
+       19:| AI / AI-BOM                | `ai`, `aibom`, `ai-bom`                                                                                                                                                                             
+       21:| Agentic CLI tools          | `agentic`, `agentic-cli`, `ai-tools`, `ai-cli`                                                                                                                                                      
+       22:| Node.js (Specific version) | `node8`, `node10`, `node12`, `node14`, `node16`, `node18`, `node20`, `node22`, `node23`, `node24`, `node25`, `node26`, `nodejs8`, `nodejs10`, `nodejs12`, `nodejs14`, `nodejs16`, `nodejs18`, `nodej
+       23:| Java (Default)             | `java`, `groovy`, `kotlin`, `kt`, `scala`, `scala3`, `jvm`, `gradle`, `mvn`, `maven`, `sbt`, `scala-cli`, `quarkus`, `mill`                                                                         
+       24:| Java (Specific version)    | `java8`, `java11`, `java17`, `java21`, `java22`, `java23`, `java24`, `java25`, `java26`, `java27`                                                                                                   
+       25:| Java (Pinned build tool)   | `maven3.9.9`, `mvn3.9.9`, `gradle8.14`, `sbt1.10.11`, `scala3.6.4` (exact or partial sdkman versions)                                                                                               
+       30:| JAR (Maven Cache)          | `maven-index`, `maven-cache`, `maven-core`, `maven-repo`                                                                                                                                            
+       31:| Python (Default)           | `python`, `py`, `pypi`, `uv`, `pip`, `poetry`, `pdm`, `hatch`, `pixi`, `rye`, `conda`, `miniconda`, `pyenv`                                                                                         
+       32:| Python (Specific version)  | `python36`, `python38`, `python39`, `python310`, `python311`, `python312`, `python313`, `python314`, `python315`                                                                                    
+       34:| Rust                       | `rust`, `rust-lang`, `cargo`, `rs`                                                                                                                                                                  
+       35:| Rust (Cargo Cache)         | `cargo-cache`, `cargo-index`                                                                                                                                                                        
+       36:| Ruby                       | `ruby`, `gems`, `rubygems`, `bundler`, `rb`, `gemspec`                                                                                                                                              
+       37:| Ruby (Specific version)    | `ruby*`. Example: ruby2.5.4, ruby3.4.0                                                                                                                                                              
+       60:| Bazel (bzlmod)             | `bazel` (under `java`)                                                                                                                                                                              
+       74:| Container File             | `universal`, `containerfile`, `docker-compose`, `dockerfile`, `swarm`, `tekton`, `kustomize`, `operator`, `skaffold`, `kubernetes`, `openshift`, `yaml-manifest`                                    
+       82:> - Apache maven 3.x is required for parsing pom.xml.
+       84:> - quarkus plugin is automatically detected and used by parsing pom.xml files (since cdxgen version 11.0.5) for java types. To explicitly specify this type, use `-t quarkus`. This is especially needed when cdxgen is invoked wi
+       89:> - Scala.js builds bundle npm packages: the lock files of scalajs-bundler's install under `target` and of a workspace beside the build whose manifest uses Scala.js contribute npm components to the BOM. Scala Native and Scala.j
+       90:> - sdkman must be installed and setup to use Java version types such as `java8`, `java11`, `java25`, and `java26`. `java27` installs a JDK only when `JAVA27_TOOL` names a downloadable sdkman identifier, since the sdkman broker
+       91:> - sdkman is also used to provision pinned JVM build tools passed as versioned types such as `-t maven3.9.9`, `-t gradle8.14`, `-t sbt1.10.11`, or `-t scala3.6.4`. A compatible JDK is installed automatically when the current J
+       93:> - rbenv must be installed and setup to use the new Ruby with version types such as ruby2.5.4, ruby3.4.0
+       94:> - For Ruby, a precompiled native gem is identified by the `platform` purl qualifier and not by a platform suffix in the version. `google-protobuf (3.25.1-x86_64-linux)` in a `Gemfile.lock` becomes `pkg:gem/google-protobuf@3.2
+       95:> - For Ruby, cdxgen enriches gems from the caches already on the machine before making any network call: bundler's compact index cache under `$BUNDLE_USER_CACHE/compact_index` supplies the sha256 and the required ruby and ruby
+       96:> - For Ruby, a gemspec in the scanned directory describes the gem the project builds, and becomes `metadata.component` with its description, authors, licenses, project URIs, and `cdx:gem:*` properties. An `email` address is at
+       97:> - For Ruby, a gem is a `library` unless it ships executables, which make it an `application`; this applies to `metadata.component` too, so a gem keeps its type whether it is scanned or depended on. The executables are read fr
+       98:> - For Ruby, the Ruby a project pins becomes one `platform` component named by its version, `pkg:generic/ruby@3.3.6` with `cpe:2.3:a:ruby-lang:ruby:3.3.6`, in every spec version, so a scanner can match advisories in the interp
+       99:> - For Ruby, the project's `.bundle/config` is honoured. `BUNDLE_PATH` is used to locate the installed gems, and cdxgen warns when `BUNDLE_WITHOUT` shows that some bundler groups were never installed, since those gems are miss
+       100:> - For Node.js, a version with semver build metadata (`1.0.0+build.5`) is kept as `package.json` and the lockfile record it, and percent-encoded in the purl (`pkg:npm/app@1.0.0%2Bbuild.5`). `npm publish` records `semver.clean
+       101:> - For Node.js workspaces, every workspace member is a dependency of the root and has its own dependency entry built from its `package.json`. yarn v1 writes no `yarn.lock` entries for workspace members, so their dependencies 
+       108:> - For Rust, `Cargo.lock` is by design the union of every dependency kind and every target triple, so it cannot on its own say which crates are dev-only or platform-gated. cdxgen recovers the dependency kind per edge and roll
+       116:- [2] - Pip freeze is automatically performed to improve precision. Requires virtual environment.
+       117:- [3] - Perform dotnet or nuget restore to generate project.assets.json. Without this file, cdxgen would not include indirect dependencies. `Directory.Packages.props` is read for projects using NuGet Central Package Management
+       126:- [11] - A `gradle.lockfile` needs no Gradle run. When dependency installation is disabled, the lockfiles of the build supply the components and `gradle dependencies` is not run. When the `gradle-prefer-lockfile` feature flag 
+    -- CycloneDX/cdxgen@v13.7.0:docs/ENV.md (491 lignes, sha256 0b20996ab571c462)
+       17:| CDXGEN_DRY_RUN                     | Set to `true` or `1` to enable read-only dry-run mode. cdxgen will read files, block writes/exec/network submissions, and print an activity summary table at the end.                       
+       44:| FETCH_LICENSE                      | Set this variable to `true` or `1` to fetch license information from the registry. npm and golang. For Terraform and OpenTofu, modules and providers without a license file under `.terrafor
+       46:| CDXGEN_LICENSE_ENHANCE             | Set to `false` to disable automatic license normalization and validation. Defaults to `true`.                                                                                               
+       47:| CDXGEN_LICENSE_ENRICH              | Set to `false` to disable enriching licenses with category, OSI, FSF and deprecation properties. Defaults to `true`.                                                                        
+       48:| CDXGEN_LICENSE_POLICY              | Specifies path to a custom license compliance policy YAML file.                                                                                                                             
+       49:| CDXGEN_LICENSE_REF                 | Set to `true` to synthesize custom `LicenseRef-cdxgen-*` identifiers for unresolved/custom licenses. Existing `LicenseRef-*` identifiers are kept as written. Defaults to `false`.          
+       50:| GITHUB_TOKEN                       | Specify GitHub token to prevent traffic shaping while querying license and repo information                                                                                                 
+       60:| JAVA27_TOOL                        | Specifies the Java 27 toolchain version to use with `-t java27`. No default: the sdkman broker does not serve a Java 27 build yet, so cdxgen installs none unless this is set.              
+       61:| MAVEN_TOOL                         | Specifies the sdkman Maven version to install and use, equivalent to the versioned type `-t maven<version>`. Must be an exact sdkman identifier such as `3.9.9`.                            
+       62:| GRADLE_TOOL                        | Specifies the sdkman Gradle version to install and use, equivalent to `-t gradle<version>`. Must be an exact sdkman identifier such as `8.14.3`.                                            
+       63:| SBT_TOOL                           | Specifies the sdkman sbt version to install and use, equivalent to `-t sbt<version>`. Must be an exact sdkman identifier such as `1.10.11`.                                                 
+       64:| SCALA_TOOL                         | Specifies the sdkman scala version to install and use, equivalent to `-t scala<version>`. Must be an exact sdkman identifier such as `3.6.4`.                                               
+       66:| CDXGEN_JVM_TOOL_PINNED             | Set automatically by cdxgen when a JVM build tool was pinned via a versioned project type. When `true`, the Maven and Gradle command resolvers skip project wrappers in favour of the pinned
+       72:| MAVEN_CENTRAL_URL                  | Base URL cdxgen fetches POMs from for license enrichment, for example a repository manager or a Maven Central mirror such as `https://maven-central.storage-download.googleapis.com/maven2/`
+       112:| COCOA_FULL_SCAN                        | Whether or not to do a full (deep) scan of the pods. This requires CocoaPods to be installed and runnable from the `PATH`. When set to `false` or `0`, only the most basic of informati
+       117:| COCOA_RESOLVE_FROM_NODE                | If some of your local pods are included from node (eg when using expo or react-native), they will be resolved as such. If you don't want this, set this to `false`.                    
+       118:| COCOA_RESOLVE_FROM_NODE_EXCLUSION_DIRS | If `COCOA_RESOLVE_FROM_NODE` is used, this can be used to exclude certain directories from resolving the node modules. Both full and partial paths can be used.                        
+       125:| CONAN_HOME | The Conan 2 home whose package cache (`p/cache.sqlite3`) names the Conan package that provides a header atom resolved into the cache. Defaults to `~/.conan2`. |
+       131:| DOCKER_AUTH_CONFIG    | Process-wide override for Docker `X-Registry-Auth` headers. When set, cdxgen forwards this value verbatim for container registry requests instead of consulting `$HOME/.docker/config.json`. Supply the 
+       162:| GOMODCACHE   | When `FETCH_LICENSE` is set, the `LICENSE*` and `COPYING*` notices of the modules it holds, and of the project's `vendor/` tree, are read before pkg.go.dev is asked. Default: `GOPATH/pkg/mod`                  
+       171:| GRADLE_ARGS                     | Set to pass additional arguments such as profile or settings to gradle (all tasks). Eg: `--init-script <your-script>.gradle`. Note: because cdxgen's init script needs cross-project evaluatio
+       180:| GRADLE_PREFER_LOCKFILE           | Set to `true` to read the committed Gradle dependency lockfiles (`gradle.lockfile` and friends) instead of running Gradle, even when dependency installation is enabled. Same as passing `--f
+       181:| GRADLE_VERIFICATION_FALLBACK     | Set to `true` to let the coordinates of a committed `gradle/verification-metadata.xml` stand in as components when nothing else, neither a Gradle run, nor the lockfiles, nor a version catal
+       182:| GRADLE_RESOLVE_FROM_NODE        | If some of your gradle modules are included from node (eg when using expo or react-native), they will be resolved as such. If you don't want this, set this to `false`.                       
+       219:| NPM_INSTALL_ARGS         | Set to pass additional arguments such as `--package-lock` or `--legacy-peer-deps` to the npm install command                                                                                         
+       220:| NPM_INSTALL_COUNT        | Limit the number of automatic npm install to this count. Default: 2. Since cdxgen 11.0.5                                                                                                             
+       222:| NVM_DIR                  | Defines the directory where Node Version Manager (NVM) is installed. Used to locate and manage Node.js versions in environments where NVM is utilized.                                               
+       228:| NUGET_PACKAGES | The global NuGet packages folder. The nuspec of an installed package version is read from it, with its licence expression, before the NuGet service is asked. Default: `~/.nuget/packages`                     
+       242:| PIP_INSTALL_ARGS | Provides additional arguments for `pip install` commands, such as `--python-version`, `--ignore-requires-python`, and `--no-warn-conflicts`. Useful for custom Python dependency installations.              
+       243:| PIP_TARGET       | Specifies the target directory for pip installations, often used when dependencies are installed into temporary or isolated directories.                                                                     
+    -- CycloneDX/cdxgen@v13.7.0:docs/CLI.md (655 lignes, sha256 2880597399fd3d62)
+       21:| `cbom`         | Generate CBOM-oriented inventories with crypto and evidence defaults                                     | yes                       | [CLI Usage](CLI.md)                |
+       23:| `saasbom`      | Generate SaaSBOM-oriented inventories with service-evidence defaults                                     | yes                       | [CLI Usage](CLI.md)                |
+       25:| `evinse`       | Add evidence, call stacks, reachability, and service data                                                | no                        | [EVINSE.md](EVINSE.md)             |
+       38:| `cbom`                                        | `cdxgen` with `includeCrypto`, `evidence`, `deep`, and CycloneDX `1.7` defaults suited for CBOM generation; rejects `-t os` — use `obom` instead |
+       39:| `saasbom`                                     | `cdxgen` with `evidence`, `deep`, and CycloneDX `1.7` defaults suited for service-evidence collection                                            |
+       40:| `cdxgen-secure`                               | `cdxgen` in secure mode, with dependency installation always off, under Node.js, Bun and Deno alike                                              |
+       43:Installing `@cdxgen/cdxgen` from npm exposes the commands in the command map plus the aliases in this section. The standalone `aibom`, `cbom`, `obom`, and `saasbom` release binaries preserve the same alias behavior. The `cbom`,
+       53:- `--dry-run` for HBOM still returns a read-only partial BOM when safe local discovery is possible, while blocking collector commands and output writes.
+       54:- Use `hbom diagnostics` when you want a fast summary of missing native utilities and permission-sensitive enrichments before deciding whether to install packages or rerun with `--privileged`. On Windows, `--privileged` is only
+       78:- HBOM dry-runs are more granular: the optional `@cdxgen/cdx-hbom` collector records the exact blocked hardware commands and can still return a partial hardware BOM from safe local discovery.
+       92:In normal mode, `-t asar` adds archive file inventory, SHA-256 hashes, per-file evidence, JavaScript capability summaries, and embedded Node.js package inventory from manifests shipped inside the archive.
+       101:it never installs dependencies and never implies `--bom-audit`.
+       129:formulation, and evidence collection. `--no-introspect` keeps introspection off
+       136:### Evidence in the reports
+       138:A remediation the ledger ranked carries an `evidence` block — the failed
+       158:Install commands in remediation actions substitute the strongest source that
+       234:## Installing
+       236:Install the npm package when you want the full multi-command CLI surface.
+       241:npm install -g @cdxgen/cdxgen --omit=optional --ignore-scripts --min-release-age=2
+       253:bun install -g @cdxgen/cdxgen --ignore-scripts
+       256:You can also invoke any packaged command without a global install:
+       270:If you are a [Homebrew](https://brew.sh/) user, you can also install [cdxgen](https://formulae.brew.sh/formula/cdxgen) via:
+       273:$ brew install cdxgen
+       276:Deno install is also supported.
+       279:deno install --allow-read --allow-env --allow-run --allow-sys=uid,systemMemoryInfo,gid,homedir --allow-write --allow-net -n cdxgen "npm:@cdxgen/cdxgen/cdxgen"
+  # yarn : plugin CycloneDX v3.4.0 (celui du témoin)
+    -- CycloneDX/cyclonedx-node-yarn@v3.4.0:package.json (184 lignes, sha256 bc3454ee3b108d8d)
+       8:    "yarn",
+       59:    "@yarnpkg/cli": "^4",
+       60:    "@yarnpkg/core": "^4",
+       114:  "engines": {
+       115:    "yarn": ">=4",
+       116:    "node": ">=20.18.0"
+       120:      "name": "node",
+       124:      "name": "yarn",
+    -- CycloneDX/cyclonedx-node-yarn@v3.4.0:README.md (155 lignes, sha256 cad23f821ad293f5)
+       24:However, there are older version of this software which support 
+       26:* Yarn v3  and later
+       74:  --gather-license-texts     Search for license files in components and include them as license evidence.
+       121:## License
+       123:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license.  
+       126:For details and license posture of the assembly, see the files in the respective release assets: `LICENSE`, `NOTICE`, `bom.json`.
+  # cargo : cargo-cyclonedx 0.5.10 (version de nixpkgs, dernière publiée)
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/README.md (124 lignes, sha256 d822887a7ae9d483)
+       3:[![License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)][License]
+       34:      --manifest-path <PATH>
+       37:  -f, --format <FORMAT>
+       40:      --describe <DESCRIBE>
+       46:  -v, --verbose...
+       49:  -q, --quiet...
+       52:      --all-features
+       55:      --no-default-features
+       58:  -F, --features <FEATURES>
+       61:      --target <TARGET>
+       66:      --target-in-filename
+       69:  -a, --all
+       72:      --top-level
+       75:      --override-filename <FILENAME>
+       78:      --license-strict
+       79:          Reject the deprecated '/' separator for licenses, treating 'MIT/Apache-2.0' as an error
+       81:      --license-accept-named <LICENSE_ACCEPT_NAMED>
+       82:          Add license names which will not be warned about when parsing them as a SPDX expression fails
+       84:      --spec-version <SPEC_VERSION>
+       87:  -h, --help
+       90:  -V, --version
+       98:By contrast, `cargo cyclonedx` sources data both from `Cargo.lock` and from [`cargo metadata`](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html), which enables a number of features that tools limited to `Cargo.lock`
+       103: - Record additional fields such as the license for every component
+       118:## Copyright & License
+       122:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license. See the [LICENSE] file for the full license.
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/generator.rs (1161 lignes, sha256 f404a0954856c2fe)
+       3:use std::collections::HashSet;
+       24:use crate::config::{IncludedDependencies, ParseMode};
+       36:use cargo_lock::package::Checksum;
+       45:use cyclonedx_bom::models::dependency::{Dependencies, Dependency};
+       49:use cyclonedx_bom::models::license::{License, LicenseChoice, Licenses};
+       61:use std::collections::HashMap;
+       77:#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Copy, Clone, Hash)]
+       107:    crate_hashes: HashMap<cargo_metadata::PackageId, Checksum>,
+       113:pub struct TargetKinds(HashMap<String, Vec<cargo_metadata::TargetKind>>);
+       131:            let (dependencies, pruned_resolve) =
+       132:                if config.included_dependencies() == IncludedDependencies::AllDependencies {
+       133:                    all_dependencies(member, &packages, &resolve, config)
+       135:                    top_level_dependencies(member, &packages, &resolve, config)
+       140:            let mut crate_hashes = HashMap::new();
+       143:                    Ok(lockfile_contents) => crate_hashes = package_hashes(&lockfile_contents),
+       146:                        Hashes will not be included in the SBOM."
+       151:                    Hashes will not be included in the SBOM."
+       158:                crate_hashes,
+       161:                generator.create_bom(member, &dependencies, &pruned_resolve, &dep_kinds)?;
+       207:        bom.dependencies = Some(create_dependencies(resolve));
+       245:        component.licenses = self.get_licenses(package);
+       246:        component.hashes = self.get_hashes(package);
+       267:        let mut target_kinds = HashMap::new();
+       306:            subcomponent.licenses.clone_from(&top_component.licenses);
+       338:        // Transitive dependencies that contain both libraries and binaries
+       418:    fn get_licenses(&self, package: &Package) -> Option<Licenses> {
+       419:        let mut licenses = vec![];
+       421:        if let Some(license) = &package.license {
+       424:                .license_parser
+       430:                "Using license parser mode [{:?}] for package [{}@{}]",
+       437:                ParseMode::Strict => SpdxExpression::try_from(license.to_string()),
+       438:                ParseMode::Lax => SpdxExpression::parse_lax(license.to_string()),
+       442:                Ok(expression) => licenses.push(LicenseChoice::Expression(expression)),
+       444:                    let level = match &self.config.license_parser {
+       445:                        Some(opts) if opts.accept_named.contains(license) => Level::Info,
+       450:                        "Package {} has an invalid license expression ({}), using as named license: {}",
+       452:                        license,
+       455:                    licenses.push(LicenseChoice::License(License::named_license(license)))
+       460:        // Check for license file.
+       461:        // It is possible to specify both a named license and a license file in Cargo.toml.
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/cli.rs (251 lignes, sha256 d90f26b59c393e95)
+       3:        Describe, Features, FilenameOverride, FilenameOverrideError, FilenamePattern,
+       5:        SbomConfig, Target,
+       34:    #[clap(long = "manifest-path", value_name = "PATH", value_hint = clap::ValueHint::FilePath)]
+       35:    pub manifest_path: Option<path::PathBuf>,
+       53:    // `--all-features`, `--no-default-features` and `--features`
+       55:    /// Activate all available features
+       56:    #[clap(long = "all-features")]
+       57:    pub all_features: bool,
+       60:    #[clap(long = "no-default-features")]
+       61:    pub no_default_features: bool,
+       63:    /// Space or comma separated list of features to activate
+       64:    #[clap(long = "features", short = 'F')]
+       65:    pub features: Vec<String>,
+       67:    /// The target platform to generate the SBOM for, or 'all' for all targets.
+       69:        long = "target",
+       70:        long_help = "The target to generate the SBOM for, e.g. 'x86_64-unknown-linux-gnu'.
+       71:Use 'all' to include dependencies for all possible targets.
+       72:Defaults to the host target, as printed by 'rustc -vV'"
+       74:    pub target: Option<String>,
+       76:    /// Include the target platform of the BOM in the filename
+  # pip : cyclonedx-py 7.6.0 (version de nixpkgs ; 9.0.1 publiée le 30/11)
+    -- CycloneDX/cyclonedx-python@v7.6.0:docs/usage.rst (544 lignes, sha256 b4312f5764dbbbdf)
+       38:   cyclonedx-py environment --spec-version 1.6 --output-format XML --output-file my-sbom.xml
+       51:The generated CycloneDX SBOM will include metadata, licenses, dependency graph, and more.
+       57:    $ cyclonedx-py environment --help
+       58:    usage: cyclonedx-py environment [-h] [-v]
+       59:                                    [--gather-license-texts]
+       82:      --gather-license-texts
+       83:                            Enable license text gathering.
+       85:                            This should point to a file compliant with PEP 621 (Storing project metadata in pyproject.toml). Supports PEP 639 (Improving License Clarity with Better Package Metadata).
+       121:    $ cyclonedx-py environment
+       126:   $ cyclonedx-py environment '.../some/path/bin/python'
+       127:   $ cyclonedx-py environment '.../some/path/.venv'
+       128:   $ cyclonedx-py environment "$VIRTUAL_ENV"
+       133:   $ cyclonedx-py environment "$(which python3.9)"
+       138:   $ cyclonedx-py environment "$(conda run which python)"
+       143:   $ cyclonedx-py environment "$(pipenv --py)"
+       144:   $ cyclonedx-py environment "$(pipenv --venv)"
+       149:   $ cyclonedx-py environment "$(poetry env info --executable)"
+       154:   $ cyclonedx-py environment "$(pdm info --python)"
+       157:   :caption: Build an SBOM from uv environment
+       159:   $ cyclonedx-py environment "$(uv python find)"
+       167:   > cyclonedx-py environment
+       172:   > cyclonedx-py environment "...\some\path\bin\python.exe"
+       173:   > cyclonedx-py environment "...\some\path\.venv"
+       174:   > cyclonedx-py environment "$env:VIRTUAL_ENV"
+       175:   > cyclonedx-py environment %VIRTUAL_ENV%
+       181:   > cyclonedx-py environment "%path-to-specific-python%"
+       187:   > cyclonedx-py environment "%path-to-conda-python%"
+       194:   > cyclonedx-py environment "%path-to-pipenv-python%"
+       200:   > cyclonedx-py environment "%path-to-poetry-python%"
+       206:   > cyclonedx-py environment "%path-to-pdm-python%"
+       209:   :caption: Build an SBOM from uv environment
+       211:   > uv.exe python find
+       212:   > cyclonedx-py environment "%path-to-uv-python%"
+       220:Support for `Pipenv`_ dependency management.
+       221:This requires parsing your ``Pipfile`` and ``Pipfile.lock`` file which details exact pinned versions of dependencies.
+       229:    $ cyclonedx-py pipenv --help
+       230:    usage: cyclonedx-py pipenv [-h] [-v]
+       235:                               [--pypi-mirror <url>]
+       254:      --pypi-mirror <url>   Specify a PyPI mirror
+       255:                            [env var: PIPENV_PYPI_MIRROR]
+    -- CycloneDX/cyclonedx-python@v7.6.0:cyclonedx_py/_internal/requirements.py (234 lignes, sha256 ef1bc74a927efa54)
+       27:from cyclonedx.exception.model import InvalidUriException, UnknownHashTypeException
+       28:from cyclonedx.model import ExternalReference, ExternalReferenceType, HashType, Property, XsUri
+       30:from packageurl import PackageURL
+       33:from . import BomBuilder, PropertyName, PurlTypePypi
+       39:from .utils.secret import redact_auth_from_url
+       72:                      $ python -m pip install -r dependencies.txt && \\
+       77:        p.add_argument('-i', '--index-url',
+       78:                       metavar='<url>',
+       79:                       help='Base URL of the Python Package Index. '
+       83:                       dest='index_url',
+       85:        p.add_argument('--extra-index-url',
+       86:                       metavar='<url>',
+       87:                       help='Extra URLs of package indexes to use in addition to --index-url. '
+       88:                            'Should follow the same rules as --index-url',
+       90:                       dest='extra_index_urls',
+       104:                 index_url: str,
+       105:                 extra_index_urls: Iterable[str],
+       108:        self._index_url = index_url
+       109:        self._extra_index_urls = tuple(extra_index_urls)
+       120:                                          gather_license_texts=False, logger=self._logger)
+    -- CycloneDX/cyclonedx-python@v7.6.0:cyclonedx_py/_internal/environment.py (329 lignes, sha256 6507f6486ebe3b81)
+       25:from subprocess import run  # nosec
+       30:from cyclonedx.factory.license import LicenseFactory
+       38:from .utils.cdx import licenses_fixup, make_bom
+       39:from .utils.packaging import metadata2extrefs, metadata2licenses, normalize_packagename
+       41:from .utils.pep639 import dist2licenses_from_files as pep639_dist2licenses_from_files
+       42:from .utils.pyproject import pyproject2component, pyproject2dependencies, pyproject_load
+       77:                 • Build an SBOM from Pipenv environment:
+       78:                     > pipenv.exe --py
+       79:                     > pipenv.exe --venv
+       80:                     > %(prog)s "%%path-to-pipenv-python%%"
+       104:                 • Build an SBOM from Pipenv environment:
+       105:                     $ %(prog)s "$(pipenv --py)"
+       106:                     $ %(prog)s "$(pipenv --venv)"
+       127:        p.add_argument('--gather-license-texts',
+       129:                       dest='gather_license_texts',
+       130:                       help='Enable license text gathering.')
+       147:                 gather_license_texts: bool,
+       150:        self._gather_license_texts = gather_license_texts
+       165:                                         gather_license_texts=self._gather_license_texts,
+       168:            root_d = tuple(pyproject2dependencies(pyproject))
+       203:            # region licenses
+       204:            component.licenses.update(metadata2licenses(dist_meta, LicenseFactory(),
+       205:                                                        gather_texts=self._gather_license_texts))
+       206:            if self._gather_license_texts:
+       207:                component.licenses.update(pep639_dist2licenses_from_files(dist, logger=self._logger))
+       208:            licenses_fixup(component)
+       209:            # endregion licenses
+       215:                tuple(map(Requirement, dist.requires or ()))
+       233:        self.__finalize_dependencies(bom, all_components)
+       235:    def __finalize_dependencies(self, bom: 'Bom', all_components: 'T_AllComponents') -> None:
+  # x-uv : modes de cyclonedx-py à 7.6.0 et 9.0.1, puis uv 0.13.9 (version de nixpkgs)
+    -- CycloneDX/cyclonedx-python@v7.6.0:README.md (149 lignes, sha256 b733cdbc0f094ea9)
+       21:* Python (virtual) environment
+       22:* `Poetry` manifest and lockfile
+       23:* `Pipenv` manifest and lockfile
+       24:* Pip's `requirements.txt` format
+       26:  However, PDM's Python virtual environments are fully supported. See the docs for an example.
+       27:* `uv` manifest and lockfile are not explicitly supported.  
+       28:  However, uv's Python virtual environments are fully supported. See the docs for an example.
+       30:  However, conda's Python environments are fully supported via the methods listed above. See the docs for an example.
+       38:[`cdx:pipenv` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/pipenv.md),
+       39:[`cdx:poetry` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/poetry.md)
+       44:## Requirements
+       60:poetry add cyclonedx-bom              # install via poetry
+       61:uv tool install cyclonedx-bom         # install via uv
+       80:Creates CycloneDX Software Bill of Materials (SBOM) from Python projects and environments.
+       84:    environment (env, venv)
+    -- CycloneDX/cyclonedx-python@v9.0.1:README.md (149 lignes, sha256 b733cdbc0f094ea9)
+       21:* Python (virtual) environment
+       22:* `Poetry` manifest and lockfile
+       23:* `Pipenv` manifest and lockfile
+       24:* Pip's `requirements.txt` format
+       26:  However, PDM's Python virtual environments are fully supported. See the docs for an example.
+       27:* `uv` manifest and lockfile are not explicitly supported.  
+       28:  However, uv's Python virtual environments are fully supported. See the docs for an example.
+       30:  However, conda's Python environments are fully supported via the methods listed above. See the docs for an example.
+       38:[`cdx:pipenv` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/pipenv.md),
+       39:[`cdx:poetry` Namespace Taxonomy](https://github.com/CycloneDX/cyclonedx-property-taxonomy/blob/main/cdx/poetry.md)
+       44:## Requirements
+       60:poetry add cyclonedx-bom              # install via poetry
+       61:uv tool install cyclonedx-bom         # install via uv
+       80:Creates CycloneDX Software Bill of Materials (SBOM) from Python projects and environments.
+       84:    environment (env, venv)
+    fichiers d'uv 0.13.9 dont le chemin contient cyclonedx :
+       crates/uv-lock/src/lock/export/cyclonedx_json.rs
+    ÉCHEC de lecture : astral-sh/uv@0.13.9:docs/reference/cli.md
+  # bundler : cyclonedx-ruby v1.1.0 (dernière publiée ; étiquette v1.2.0 sans publication)
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:README.md (48 lignes, sha256 85f1dccff363e415)
+       2:[![License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)][License]
+       10:The CycloneDX Ruby Gem creates a valid CycloneDX bill-of-material document from all project dependencies. CycloneDX is a lightweight BoM specification that is easily created, human readable, and simple to parse. The resulting b
+       11:with tools such as [OWASP Dependency-Track](https://dependencytrack.org/) for the continuous analysis of components.
+       42:Copyright & License
+       45:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license. See the [LICENSE] file for the full license.
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:lib/bom_builder.rb (145 lignes, sha256 98a1af9d12ed3744)
+       1:require "bundler"
+       40:        @logger.info("#{@gems.size} gems were written to BOM located at #{@bom_file_path}")
+       42:        puts "#{@gems.size} gems were written to BOM located at #{@bom_file_path}"
+       78:    licenses_file = File.read "#{__dir__}/licenses.json"
+       79:    @licenses_list = JSON.parse(licenses_file)
+       108:      gemfile_path = @options[:path] + "/" + "Gemfile.lock"
+       111:      @specs = Bundler::LockfileParser.new(gemfile_contents).specs
+       121:    @specs.each do |dependency|
+       123:      object.name = dependency.name 
+       124:      object.version = dependency.version 
+       129:      if gem["licenses"] and gem["licenses"].length > 0
+       130:        if @licenses_list.include? gem["licenses"].first
+       131:          object.license_id = gem["licenses"].first
+       133:          object.license_name = gem["licenses"].first
+       139:      object.hash = gem["sha"]
+       140:      @gems.push(object)
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:lib/bom_helpers.rb (53 lignes, sha256 2835b569c920c735)
+       11:    attributes = {"xmlns" => "http://cyclonedx.org/schema/bom/1.1", "version" => "1", "serialNumber" => random_urn_uuid}
+       14:        gems.each do |gem|
+       19:            xml.hashes{
+       20:              xml.hash_ gem["hash"], :alg => "SHA-256"
+       22:            if gem["license_id"]
+       23:              xml.licenses {
+       24:                xml.license{
+       25:                  xml.id gem["license_id"]
+       28:            elsif gem["license_name"]
+       29:              xml.licenses {
+       30:                xml.license{
+       31:                  xml.name gem["license_name"]
+       45:  url = "https://rubygems.org/api/v1/versions/#{name}.json"
+  # x-maven : cyclonedx-maven-plugin 2.9.3 (dernière publiée)
+    -- CycloneDX/cyclonedx-maven-plugin@cyclonedx-maven-plugin-2.9.3:README.md (121 lignes, sha256 e4989bd57e65ea74)
+       3:[![License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)][License]
+       14:and transitive dependencies of a project. CycloneDX is a full-stack SBOM standard designed for use in application security
+       30:                    <goal>makeAggregateBom</goal>
+       54:            <includeTestScope>false</includeTestScope>
+       55:            <includeLicenseText>false</includeLicenseText>
+       72:With `makeAggregateBom` goal, it is possible to exclude certain Maven reactor projects (aka modules) from getting included in the aggregate BOM:
+       81:* `makeBom`: creates a BOM for each Maven module with its dependencies,
+       82:* `makeAggregateBom`: creates an aggregate BOM at build root (with dependencies from the whole multi-modules build), and eventually a BOM for each module,
+       114:Copyright & License
+       119:Permission to modify and redistribute is granted under the terms of the Apache 2.0 license. See the [LICENSE] file for the full license.
+    -- CycloneDX/cyclonedx-maven-plugin@cyclonedx-maven-plugin-2.9.3:src/main/java/org/cyclonedx/maven/BaseCycloneDxMojo.java (647 lignes, sha256 71a1521cf207bec6)
+       30:import org.apache.maven.shared.dependency.analyzer.ProjectDependencyAnalysis;
+       37:import org.cyclonedx.maven.ProjectDependenciesConverter.BomDependencies;
+       40:import org.cyclonedx.model.Dependency;
+       57:import java.util.LinkedHashMap;
+       58:import java.util.LinkedHashSet;
+       123:     * Should compile scoped Maven dependencies be included in bom?
+       131:     * Should provided scoped Maven dependencies be included in bom?
+       139:     * Should runtime scoped Maven dependencies be included in bom?
+       147:     * Should test scoped Maven dependencies be included in bom?
+       155:     * Should system scoped Maven dependencies be included in bom?
+       163:     * Should license text be included in bom?
+       167:    @Parameter(property = "includeLicenseText", defaultValue = "false", required = false)
+       168:    private boolean includeLicenseText;
+       180:     * relying on bytecode analysis of the compiled classes instead of the Maven dependency declaration of optional.
+       258:    private ProjectDependenciesConverter projectDependenciesConverter;
+       263:    protected static final String MESSAGE_RESOLVING_DEPS = "CycloneDX: Resolving Dependencies";
+       264:    protected static final String MESSAGE_RESOLVING_AGGREGATED_DEPS = "CycloneDX: Resolving Aggregated Dependencies";
+       266:    static final String MESSAGE_CALCULATING_HASHES = "CycloneDX: Calculating Hashes";
+       291:    protected Component convertMavenDependency(Artifact artifact) {
+       292:        return modelConverter.convertMavenDependency(artifact, schemaVersion(), includeLicenseText);
+       296:     * Analyze the current Maven project to extract the BOM components list and their dependencies.
+       300:     * @param dependencies the dependencies map to fill
+       304:    protected abstract String extractComponentsAndDependencies(Set<String> topLevelComponents, Map<String, Component> components, Map<String, Dependency> dependencies) throws MojoExecutionException;
+       334:        final Set<String> topLevelComponents = new LinkedHashSet<>();
+       335:        final Map<String, Component> componentMap = new LinkedHashMap<>();
+    -- CycloneDX/cyclonedx-maven-plugin@cyclonedx-maven-plugin-2.9.3:src/main/java/org/cyclonedx/maven/DefaultModelConverter.java (455 lignes, sha256 42b91ed7a690ede2)
+       38:import org.cyclonedx.model.Hash;
+       39:import org.cyclonedx.model.License;
+       40:import org.cyclonedx.model.LicenseChoice;
+       45:import org.cyclonedx.util.LicenseResolver;
+       161:    public Component convertMavenDependency(Artifact artifact, Version schemaVersion, boolean includeLicenseText) {
+       169:            logger.debug(BaseCycloneDxMojo.MESSAGE_CALCULATING_HASHES);
+       170:            component.setHashes(BomUtils.calculateHashes(artifact.getFile(), schemaVersion));
+       172:            logger.error("Error encountered calculating hashes", e);
+       189:                extractComponentMetadata(project, component, schemaVersion, includeLicenseText);
+       228:        //todo: compare hashes + GAV with what the artifact says against Maven Central to determine if component has been modified.
+       237:    private void extractComponentMetadata(MavenProject project, Component component, Version schemaVersion, boolean includeLicenseText) {
+       248:        if (component.getLicenseChoice() == null || component.getLicenseChoice().getLicenses() == null || component.getLicenseChoice().getLicenses().isEmpty()) {
+       249:            // If we don't already have license information, retrieve it, as long as it is not empty.
+       250:            if (project.getLicenses() != null && project.getLicenses().stream().anyMatch(l -> !isLicenseBlank(l))) {
+       251:                component.setLicenseChoice(resolveMavenLicenses(project.getLicenses(), schemaVersion, includeLicenseText));
+       324:    private LicenseChoice resolveMavenLicenses(final List<org.apache.maven.model.License> projectLicenses, final Version schemaVersion, boolean includeLicenseText) {
+       325:        final LicenseChoice licenseChoice = new LicenseChoice();
+       326:        for (org.apache.maven.model.License artifactLicense : projectLicenses) {
+       328:            if (artifactLicense.getName() != null) {
+       329:                final LicenseChoice resolvedByName =
+  # sbomnix 1.10.0 (celui des essais) : forme des PURL
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/components.py (197 lignes, sha256 3c155bbfab95c514)
+       18:from sbomnix.derivation import load_many, nix_purl
+       135:                "purl": nix_purl(pname, version),
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/cdx.py (194 lignes, sha256 261b6cd89b48e6d1)
+       128:    if drv.purl:
+       129:        component["purl"] = drv.purl
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/derivation.py (481 lignes, sha256 a485e6af4685d3cc)
+       327:        # generate CPEs or PURLs from it. An explicit metadata PURL can still
+       330:        self.purl = ""
+       331:        self._refresh_purl()
+       376:        drv._refresh_purl()
+       378:        # Keep the heuristic if metadata is disabled or has no usable PURL.
+       380:            drv.purl = _metadata_purl(drv_info.get("meta")) or drv.purl
+       409:    def _refresh_purl(self):
+       410:        self.purl = ""
+       412:            self.purl = nix_purl(self.pname, self.version)
+       422:def _metadata_purl(meta):
+       423:    """Read and normalize the primary PURL using package-type rules."""
+       429:    purl = identifiers.get("purl")
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/builder.py (539 lignes, sha256 e994c0e57a975162)
+## 4. modèle de SBOM de Hermeto 0.64.0 (copie contrôlée)
+  version : 
+    43:class _PerBackendAccumulator:
+    49:    _max_timestamp: datetime
+    50:    subjects: set[str] = field(default_factory=set)
+    68:        accumulators: dict[str, "_PerBackendAccumulator"],
+    86:    annotation: "SPDXPackageAnnotation",
+    111:class Annotation(pydantic.BaseModel):
+    119:    subjects: SortedSet
+    120:    annotator: dict[Literal["organization", "individual", "component", "service"], dict[str, str]]
+    121:    timestamp: ISODatetime
+    122:    text: str
+    129:class ExternalReference(pydantic.BaseModel):
+    132:    url: str
+    141:    type: Literal["distribution"] = "distribution"
+    142:    comment: str | None = None
+    145:class PatchDiff(pydantic.BaseModel):
+    148:    url: str
+    151:class Patch(pydantic.BaseModel):
+    154:    type: Literal["backport", "cherry-pick", "monkey", "unofficial"] = "unofficial"
+    155:    diff: PatchDiff
+    158:class Pedigree(pydantic.BaseModel):
+    161:    patches: list[Patch]
+    167:class Component(pydantic.BaseModel):
+    168:    """A software component such as a dependency or a package.
+    174:    bom_ref: str = pydantic.Field(alias="bom-ref", default="")
+    175:    name: str
+    176:    purl: str
+    177:    version: str | None = None
+    178:    properties: list[Property] = pydantic.Field(default_factory=list, validate_default=True)
+    179:    type: Literal["library", "file"] = "library"
+    180:    external_references: list[ExternalReference] | None = pydantic.Field(
+    183:    pedigree: Pedigree | None = None
+    189:    def _set_bom_ref_from_purl(self) -> Self:
+    190:        """Set bom-ref to match the component's purl."""
+    191:        self.bom_ref = self.purl
+    199:        return self.purl
+    209:    @pydantic.field_validator("properties")
+    211:    def _add_found_by_property(cls, properties: list[Property]) -> list[Property]:
+    212:        if FOUND_BY_APP_PROPERTY not in properties:
+    213:            properties.append(FOUND_BY_APP_PROPERTY)
+    215:        return properties
+    218:class Tool(pydantic.BaseModel):
+    221:    vendor: str
+    222:    name: str
+    225:class Metadata(pydantic.BaseModel):
+    228:    tools: list[Tool] = [Tool(vendor="red hat", name=APP_NAME)]
+    241:    components: list["Component"], backend_name: str
+    274:class Sbom(pydantic.BaseModel):
+    283:    bom_format: Literal["CycloneDX"] = pydantic.Field(alias="bomFormat", default="CycloneDX")
+    284:    annotations: list[Annotation] = []
+    285:    components: list[Component] = []
+    286:    metadata: Metadata = Metadata()
+    287:    spec_version: str = pydantic.Field(alias="specVersion", default="1.6")
+    288:    version: int = 1
+    312:                components=merge_component_properties(flatten(s.components for s in [self, other])),
+    321:        return merge_component_properties(components)
+    333:            doc_namespace: SPDX document namespace. Namespace is URI of indicating
+    358:            properties: list[Property], bom_ref: str | None = None
+    361:            Convert CycloneDX top-level annotations and component properties to SPDX package annotations.
+    384:            for property in properties:
+    404:                purl_ref = SPDXPackageExternalRefPackageManagerPURL(
+    405:                    referenceLocator=component.purl,
+    407:                    referenceType="purl",
+    411:                    return [purl_ref]
+    422:                return [purl_ref, *patches_refs]
+    426:            hashdict = lambda c: dict(name=c.name, version=c.version, purl=c.purl)
+    446:                            properties=component.properties, bom_ref=component.bom_ref
+    468:class SPDXPackageExternalRefReferenceLocatorURI(pydantic.BaseModel):
+    482:class SPDXPackageExternalRef(pydantic.BaseModel):
+    499:class SPDXPackageExternalRefSecurity(SPDXPackageExternalRef):
+    509:class SPDXPackageExternalRefPackageManager(SPDXPackageExternalRef):
+  occurrences de « licen » et « dependencies » dans tout hermeto/ (fichiers .py) :
+    hermeto/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/scm.py:1:# SPDX-License-Identifier: GPL-3.0-or-later
+    hermeto/core/checksum.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/binary_filters.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/constants.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/general.py:1:# SPDX-License-Identifier: GPL-3.0-or-later
+    hermeto/core/package_managers/bundler/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/bundler/parser.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/bundler/main.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/bundler/main.py:104:    components = [main_component] + [dep.to_component(proxy_url) for dep in dependencies]
+    hermeto/core/package_managers/bundler/gem_models.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/generic/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/generic/models.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/generic/main.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/models.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/main.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/uv/build_deps.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/pip/__init__.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    hermeto/core/package_managers/python/pip/rust.py:1:# SPDX-License-Identifier: GPL-3.0-only
+    (fin)
+## 5. ~/test2 non modifié depuis 2026-11-30T19:57:00Z
+  entrées modifiées hors .bazel-cache : 0
+  sous .bazel-cache : 437 entrées à date récente ou future ; parmi elles, mtime après 2027 : 437
+  .bazel-cache, naissances : plus ancienne 1969-12-31T23:59:59Z, plus récente 1969-12-31T23:59:59Z
+## 6. compléments (journal 2) : plages lues autour des lignes du journal 1
+  # dépôt de cdxgen : nom complet servi par l'API pour CycloneDX/cdxgen
+    full_name cdxgen/cdxgen ; owner cdxgen
+  # npm, cyclonedx-npm v7.0.1 : empreintes, licences, mode verrou seul, appel de npm
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       126:    const args: string[] = [
+       127:      'ls',
+       128:      // format as parsable json
+       129:      '--json',
+       130:      // get all the needed content
+       131:      '--long',
+       132:      // depth = infinity
+       133:      '--all'
+       134:    ]
+       135:
+       136:    if (this.packageLockOnly) {
+       137:      args.push('--package-lock-only')
+       138:    }
+       139:
+       140:    // since NPM v8.7 -- https://github.com/npm/cli/pull/4744
+       141:    for (const odt of this.omitDependencyTypes) {
+       142:      args.push(`--omit=${odt}`)
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       240:    const pTree = this.treeBuilder.fromPaths(rootPath,allComponents.keys(), dirSep)
+       241:
+       242:    const bom = new Bom()
+       243:
+       244:    // region metadata
+       245:    bom.metadata.component = rootComponent
+       246:    bom.metadata.tools.components.add(new Component(
+       247:      ComponentType.Application, 'npm', {
+       248:        version: npmVersion
+       249:        // omit `group` and `externalReferences`, because we cannot be sure about the used tool's actual origin
+       250:        // omit `hashes`, because unfortunately there is no agreed process of generating them
+       251:      }))
+       252:    for (const toolC of this.makeToolCs()) {
+       253:      bom.metadata.tools.components.add(toolC)
+       254:    }
+       255:    if (this.reproducible) {
+       256:      bom.metadata.properties.add(
+       257:        new Property(
+       258:          PropertyNames.BomReproducible,
+       259:          PropertyValueBool.True
+       260:        )
+       261:      )
+       262:    } else {
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       396:    normalizePackageManifest(manifest)
+       397:
+       398:    const component = this.componentBuilder.makeComponent(manifest, type)
+       399:    if (component === undefined) {
+       400:      throw new TypeError('created no component')
+       401:    }
+       402:
+       403:    component.licenses.forEach(l => {
+       404:      /* eslint-disable no-param-reassign -- intended */
+       405:      l.acknowledgement = LicenseAcknowledgement.Declared
+       406:      /* eslint-enable no-param-reassign */
+       407:   })
+       408:
+       409:   if ( this.gatherLicenseTexts ) {
+       410:     component.evidence = new ComponentEvidence()
+       411:     for (const le of this.fetchLicenseEvidence(ppath) ) {
+       412:       component.evidence.licenses.add(le)
+       413:     }
+       414:   }
+       415:
+       416:   component.purl = this.finalizePurl(this.purlFactory.makeFromPackageJson(manifest))
+       417:
+       418:   // region properties
+       419:
+       420:   if (manifest.private === true) {
+       421:     component.properties.add(
+       422:       new Property(PropertyNames.PackagePrivate, PropertyValueBool.True)
+       423:     )
+       424:   }
+       425:
+       426:   // endregion properties
+       427:
+       428:   return component
+       429: }
+       430:
+       431: /* eslint-disable-next-line complexity -- ack */
+       432:  private makeComponentWithPackageData(data: PackageData, ppath: PackagePath, type: ComponentType = ComponentType.Library): Component {
+       433:    const isOptional = data.optional === true || data.devOptional === false
+       434:    let isExcluded= false
+       435:
+       436:    let component: Component | undefined = undefined
+       437:    if (!this.packageLockOnly) {
+       438:      try {
+       439:        component = this.makeComponentFromPackagePath(ppath, type)
+       440:      } catch (err: any) {
+       441:        /* eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- ack */
+       442:        if (err.code === 'ENOENT' && isOptional) {
+       443:          // an optional dependency that was probably excluded
+       444:          isExcluded = true
+       445:        } else {
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/npmRunner.ts (162 lignes, sha256 a49917bab1aae41a)
+       120:        closeSync(packageManifestFH)
+       121:      }
+       122:      npmPath = execSync('npm run --silent npm_execpath', {
+       123:        cwd: tmpDir,
+       124:        env: process_.env,
+       125:        windowsHide: true,
+       126:        stdio: ['ignore', 'pipe', 'ignore'],
+       127:        encoding: 'utf-8'
+       128:      }).trim()
+       129:    } catch (err) {
+       130:      throw new Error('Failed looking up system NPM', {cause:err})
+       131:    } finally {
+       132:      rmSync(packageManifest, {force:true})
+       133:      rmSync(tmpDir, {recursive:true, force:true})
+       134:    }
+       135:
+       136:    if (npmPath === '' || !existsSync(npmPath)) {
+       137:      throw new Error(`Missing system NPM ${JSON.stringify(npmPath)}`)
+       138:    }
+       139:    console_.debug('DEBUG | system NPM found: %s', npmPath)
+       140:    return npmPath
+       141:  }
+       142:
+       143:  static #makeNpmRunner (process_: NodeJS.Process, console_: Console): RunFunc {
+       144:    const npmJsPath = NpmRunner.#getExecPathEnv(process_, console_)
+       145:      ?? NpmRunner.#getExecPathSys(process_, console_)
+       146:
+       147:    if (!NpmRunner.#jsMatcher.test(npmJsPath)) {
+       148:      // expected the NPM CLI js here ...
+       149:      throw new Error(`Unexpected npmJsPath ${JSON.stringify(npmJsPath)}`)
+       150:    }
+       151:
+       152:    const nodeExecPath = process_.execPath
+       153:    console_.debug('DEBUG | makeNpmRunner caused execFileSync "%s" with "-- %s"', nodeExecPath, npmJsPath)
+       154:    /* eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- false-negative */
+       155:    return (
+       156:      (args, options) => execFileSync(
+       157:      nodeExecPath,
+       158:      ['--', npmJsPath, ...args],
+       159:      {...(options??{}), shell:false, windowsHide:true})
+       160:    ) as RunFunc
+  # cdxgen v13.7.0 : installation des dépendances et licences
+    -- CycloneDX/cdxgen@v13.7.0:docs/CLI.md (655 lignes, sha256 2880597399fd3d62)
+       418:      --required-only             Include only the packages with required scope on the SBOM. Would set
+       431:      --install-deps              Install dependencies automatically for some projects. Defaults to true but disabled
+       432:                                  for containers and oci scans. Use --no-install-deps to disable this feature.
+    -- CycloneDX/cdxgen@v13.7.0:docs/ENV.md (491 lignes, sha256 0b20996ab571c462)
+       74:| NODE_NO_READLINE                   | Set to `1` to disable canonical terminal settings and enable custom readline behavior for Node.js REPL or command-line tools.                                                               
+       219:| NPM_INSTALL_ARGS         | Set to pass additional arguments such as `--package-lock` or `--legacy-peer-deps` to the npm install command                                                                                         
+       220:| NPM_INSTALL_COUNT        | Limit the number of automatic npm install to this count. Default: 2. Since cdxgen 11.0.5                                                                                                             
+       378:In secure mode (`CDXGEN_SECURE_MODE=true` or Node.js `--permission`) cdxgen restricts git hosts, git protocols, and local paths to configured allow-lists.
+       385:| CDXGEN_GIT_HOST           | Default host assumed for git-based package references parsed from lockfiles (for example pnpm git dependencies). Defaults to `github.com`.                                                          
+    -- CycloneDX/cdxgen@v13.7.0:docs/PROJECT_TYPES.md (128 lignes, sha256 6d61fde8ab4440a1)
+       16:| Node.js                    | `npm`, `pnpm`, `nodejs`, `js`, `javascript`, `typescript`, `ts`, `tsx`, `svelte`, `sveltekit`, `yarn`, `rush`, `bun`, `deno`                                                                        
+       21:| Agentic CLI tools          | `agentic`, `agentic-cli`, `ai-tools`, `ai-cli`                                                                                                                                                      
+       22:| Node.js (Specific version) | `node8`, `node10`, `node12`, `node14`, `node16`, `node18`, `node20`, `node22`, `node23`, `node24`, `node25`, `node26`, `nodejs8`, `nodejs10`, `nodejs12`, `nodejs14`, `nodejs16`, `nodejs18`, `nodej
+       23:| Java (Default)             | `java`, `groovy`, `kotlin`, `kt`, `scala`, `scala3`, `jvm`, `gradle`, `mvn`, `maven`, `sbt`, `scala-cli`, `quarkus`, `mill`                                                                         
+       24:| Java (Specific version)    | `java8`, `java11`, `java17`, `java21`, `java22`, `java23`, `java24`, `java25`, `java26`, `java27`                                                                                                   
+       31:| Python (Default)           | `python`, `py`, `pypi`, `uv`, `pip`, `poetry`, `pdm`, `hatch`, `pixi`, `rye`, `conda`, `miniconda`, `pyenv`                                                                                         
+       32:| Python (Specific version)  | `python36`, `python38`, `python39`, `python310`, `python311`, `python312`, `python313`, `python314`, `python315`                                                                                    
+       34:| Rust                       | `rust`, `rust-lang`, `cargo`, `rs`                                                                                                                                                                  
+       35:| Rust (Cargo Cache)         | `cargo-cache`, `cargo-index`                                                                                                                                                                        
+       36:| Ruby                       | `ruby`, `gems`, `rubygems`, `bundler`, `rb`, `gemspec`                                                                                                                                              
+       37:| Ruby (Specific version)    | `ruby*`. Example: ruby2.5.4, ruby3.4.0                                                                                                                                                              
+       66:| VS Code Extensions         | `vscode-extension`, `vsix`, `vscode`, `openvsx`, `vscode-extensions`, `ide`, `ide-extension`, `ide-extensions`                                                                                      
+       67:| Chrome Extensions          | `chrome-extension`, `chrome-extensions`, `chromium-extension`, `chromium-extensions`                                                                                                                
+       68:| Electron ASAR Archives     | `asar`, `electron`, `electron-asar`                                                                                                                                                                 
+       104:> - For `collider.lock`, cdxgen captures direct dependencies plus the locked package inventory, but Collider lockfiles do not currently encode full package-to-package transitive edges. cdxgen therefore models the graph as comp
+       115:- [1] - For multi-module applications, the BOM file could include components not included in the packaged war or ear file.
+       116:- [2] - Pip freeze is automatically performed to improve precision. Requires virtual environment.
+       118:- [4] - See the section on plugins
+       119:- [5] - Powered by osquery. See the section on plugins. osquery has no apk table, so on Alpine, Wolfi and Chainguard hosts the OS packages are read from the apk installed database instead.
+       120:- [6] - Supported editors: VS Code, VS Code Insiders, VSCodium (and Code - OSS), Cursor, Windsurf, Windsurf Next, Devin Desktop, Positron, Kiro, Trae, Antigravity, Antigravity IDE, Qoder, Void, PearAI and Theia, plus the remot
+       121:- [7] - The `agentic` scan is read-only and value-redacting. It performs a host-wide scan of installed agentic CLI tool directories and does not accept a path argument (an explicit path other than the current directory is reje
+       122:- [7] - Supported Chromium-based browsers: Google Chrome (stable/beta/dev/canary), Chromium, Microsoft Edge (stable/beta/dev/canary), Brave (stable/beta/dev/nightly), and Vivaldi (stable/snapshot). This mode is explicit (`-t c
+       123:- [8] - Collider-derived provenance and integrity evidence is documented in [CUSTOM_PROPERTIES.md](CUSTOM_PROPERTIES.md), including `cdx:collider:dependencyKind`, origin metadata, and wrap-hash signals used by BOM audit rules.
+       124:- [9] - See the sample [`collider.lock`](../test/data/collider.lock) fixture for the lockfile structure consumed by cdxgen: top-level `dependencies` plus a `packages` inventory with wrap metadata, but no full package-to-packag
+       125:- [10] - ASAR support reads archive headers natively without requiring the Electron `asar` package. In normal mode cdxgen can extract the archive to a temp directory to reuse existing Node.js manifest parsing for embedded `pac
+  # cargo-cyclonedx 0.5.10 : appel de cargo metadata, empreintes
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/main.rs (337 lignes, sha256 751eeff98fba3c61)
+       59:use cargo_metadata::{self, CargoOpt, Metadata};
+       162:    let mut cmd = cargo_metadata::MetadataCommand::new();
+       187:        cmd.other_options(vec!["--filter-platform".to_owned(), target.to_owned()]);
+       190:    Ok(cmd.exec()?)
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/lib.rs (43 lignes, sha256 9f6f71a393ec953c)
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/generator.rs (1161 lignes, sha256 f404a0954856c2fe)
+       138:            let manifest_path = packages[member].manifest_path.clone().into_std_path_buf();
+       139:
+       140:            let mut crate_hashes = HashMap::new();
+       141:            match locate_cargo_lock(&manifest_path) {
+       142:                Ok(path) => match Lockfile::load(path) {
+       143:                    Ok(lockfile_contents) => crate_hashes = package_hashes(&lockfile_contents),
+       144:                    Err(err) => log::warn!(
+       145:                        "Failed to parse `Cargo.lock`: {err}\n\
+       146:                        Hashes will not be included in the SBOM."
+       147:                    ),
+       148:                },
+       149:                Err(err) => log::warn!(
+       150:                    "Failed to locate `Cargo.lock`: {err}\n\
+       151:                    Hashes will not be included in the SBOM."
+       152:                ),
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/generator.rs (1161 lignes, sha256 f404a0954856c2fe)
+       496:    fn get_hashes(&self, package: &Package) -> Option<cyclonedx_bom::models::hash::Hashes> {
+       1015:fn package_hashes(lockfile: &Lockfile) -> HashMap<cargo_metadata::PackageId, Checksum> {
+       1036:    use cyclonedx_bom::models::hash::{Hash, HashAlgorithm, HashValue};
+       1040:        Checksum::Sha256(_) => {
+       1042:                alg: HashAlgorithm::SHA_256,
+  # cyclonedx-py 7.6.0 : empreintes de requirements, interpréteur lancé par environment, dépendances
+    -- CycloneDX/cyclonedx-python@v7.6.0:cyclonedx_py/_internal/requirements.py (234 lignes, sha256 ef1bc74a927efa54)
+       72:                      $ python -m pip install -r dependencies.txt && \\
+       120:                                          gather_license_texts=False, logger=self._logger)
+       165:    def __hashes4req(self, req: 'InstallRequirement') -> Generator['HashType', None, None]:
+       166:        for hash in req.hash_options:
+       177:        hashes = list(self.__hashes4req(req))
+       189:                    hashes=hashes))
+       199:                    hashes=hashes))
+       206:                    hashes=hashes))
+       212:                        hashes=hashes))
+    -- CycloneDX/cyclonedx-python@v7.6.0:cyclonedx_py/_internal/environment.py (329 lignes, sha256 6507f6486ebe3b81)
+       42:from .utils.pyproject import pyproject2component, pyproject2dependencies, pyproject_load
+       168:            root_d = tuple(pyproject2dependencies(pyproject))
+       215:                tuple(map(Requirement, dist.requires or ()))
+       233:        self.__finalize_dependencies(bom, all_components)
+       235:    def __finalize_dependencies(self, bom: 'Bom', all_components: 'T_AllComponents') -> None:
+       236:        for component, requires in all_components.values():
+       238:            for req in requires:
+       252:            bom.register_dependency(component, component_deps)
+       314:        res = run(cmd, capture_output=True, encoding='utf8', shell=False)  # nosec
+  # x-uv, uv 0.13.9 : export CycloneDX
+    -- astral-sh/uv@0.13.9:crates/uv-lock/src/lock/export/cyclonedx_json.rs (519 lignes, sha256 05ff6cebcb25e23d)
+       2:use std::collections::HashMap;
+       9:use rustc_hash::FxHashSet;
+       14:    DependencyGroupsWithDefaults, ExtrasSpecificationWithDefaults, InstallOptions,
+       19:use uv_preview::{Preview, PreviewFeature};
+       20:use uv_pypi_types::HashAlgorithm;
+       55:    spec_version: &'static str,
+       60:    dependencies: Vec<Dependency>,
+       101:    hashes: [Hash; 1],
+       105:struct Hash {
+       126:struct Dependency {
+       128:    dependency_ref: String,
+       130:    dependencies: Vec<String>,
+       133:/// Creates `CycloneDX` components, registering them in a `HashMap` so that they can be retrieved by `PackageId`.
+       138:    package_to_component_map: HashMap<&'a PackageId, Component>,
+       139:    include_hashes: bool,
+       243:        // No need to register as we manually add dependencies in `if all_packages` check in `from_lock`
+       277:            PackageType::Dependency => {}
+       288:        if self.include_hashes {
+       292:                .filter_map(|source_dist| Some((source_dist.url()?, source_dist.hash()?)));
+       297:                Some((url, wheel.hash.as_ref()?))
+       300:            for (url, hash) in source_dist.chain(wheels) {
+       302:                    let alg = match hash.algorithm() {
+       303:                        HashAlgorithm::Md5 => "MD5",
+       304:                        HashAlgorithm::Sha256 => "SHA-256",
+       305:                        HashAlgorithm::Sha384 => "SHA-384",
+       306:                        HashAlgorithm::Sha512 => "SHA-512",
+       307:                        HashAlgorithm::Blake2b256 => "BLAKE2b-256",
+       312:                        hashes: [Hash {
+       314:                            content: hash.digest().to_string(),
+       337:pub fn from_lock<'lock>(
+    -- astral-sh/uv@0.13.9:crates/uv-cli/src/lib.rs (7799 lignes, sha256 e866626c27868daf)
+       994:    /// At present, `requirements.txt`, `pylock.toml` (PEP 751) and CycloneDX v1.5 JSON output
+       4485:    /// Supports `requirements.txt`, `pylock.toml` (PEP 751) and CycloneDX v1.5 JSON output formats.
+    ÉCHEC de lecture : astral-sh/uv@0.13.9:crates/uv/src/commands/project/export.rs
+  # bundler, cyclonedx-ruby v1.1.0 : origine des licences et empreintes, format écrit
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:lib/bom_builder.rb (145 lignes, sha256 98a1af9d12ed3744)
+       100:      @bom_file_path = "./bom.xml"
+       101:    else
+       102:      @bom_file_path = @options[:bom_file_path]
+       103:    end
+       104:
+       105:    @logger.info("BOM will be written to #{@bom_file_path}")
+       106:
+       107:    begin
+       108:      gemfile_path = @options[:path] + "/" + "Gemfile.lock"
+       109:      @logger.info("Parsing specs from #{gemfile_path}...")
+       110:      gemfile_contents = File.read(gemfile_path)
+       111:      @specs = Bundler::LockfileParser.new(gemfile_contents).specs
+       112:      @logger.info("Specs successfully parsed!")
+       113:    rescue => e
+       114:      @logger.error("Unable to parse specs from #{gemfile_path}. #{e.message}: #{e.backtrace.join('\n')}")
+       115:      abort
+       116:    end
+       117:  end
+       118:  
+       119:  def self.specs_list
+       120:    count = 0
+       121:    @specs.each do |dependency|
+       122:      object = OpenStruct.new
+       123:      object.name = dependency.name 
+       124:      object.version = dependency.version 
+       125:      object.purl = purl(object.name, object.version)
+       126:      gem = get_gem(object.name, object.version)
+       127:      next if gem.nil?
+       128:      
+       129:      if gem["licenses"] and gem["licenses"].length > 0
+       130:        if @licenses_list.include? gem["licenses"].first
+       131:          object.license_id = gem["licenses"].first
+       132:        else
+       133:          object.license_name = gem["licenses"].first
+       134:        end
+       135:      end
+       136:
+       137:      object.author = gem["authors"]
+       138:      object.description = gem["summary"] 
+       139:      object.hash = gem["sha"]
+       140:      @gems.push(object)
+       141:      count += 1
+       142:      @logger.info("#{object.name}:#{object.version} gem added")
+       143:    end
+       144:  end 
+       145:end
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:lib/bom_helpers.rb (53 lignes, sha256 2835b569c920c735)
+       40:  end 
+       41:  builder.to_xml
+       42:end 
+       43:
+       44:def get_gem(name, version)
+       45:  url = "https://rubygems.org/api/v1/versions/#{name}.json"
+       46:  begin
+       47:    response = RestClient.get(url)
+       48:    body = JSON.parse(response.body)
+       49:    body.select {|item| item["number"] == version.to_s}.first
+       50:  rescue 
+       51:    @logger.warn("#{name} couldn't be fetched")
+       52:    return nil
+       53:  end
+    -- CycloneDX/cyclonedx-ruby-gem@v1.1.0:lib/bom_builder.rb (145 lignes, sha256 98a1af9d12ed3744)
+       3:require "json"
+       16:    specs_list
+       61:      opts.on("-o", "--output bom_file_path", "(Optional) Path to output the bom.xml file to") do |bom_file_path|
+       78:    licenses_file = File.read "#{__dir__}/licenses.json"
+       79:    @licenses_list = JSON.parse(licenses_file)
+       100:      @bom_file_path = "./bom.xml"
+       109:      @logger.info("Parsing specs from #{gemfile_path}...")
+       111:      @specs = Bundler::LockfileParser.new(gemfile_contents).specs
+       112:      @logger.info("Specs successfully parsed!")
+       114:      @logger.error("Unable to parse specs from #{gemfile_path}. #{e.message}: #{e.backtrace.join('\n')}")
+       119:  def self.specs_list
+       121:    @specs.each do |dependency|
+  # x-maven, cyclonedx-maven-plugin 2.9.3 : arêtes
+    -- CycloneDX/cyclonedx-maven-plugin@cyclonedx-maven-plugin-2.9.3:src/main/java/org/cyclonedx/maven/DefaultProjectDependenciesConverter.java (273 lignes, sha256 c210cb20581a111b)
+       37:import org.eclipse.aether.graph.DependencyNode;
+       38:import org.eclipse.aether.util.graph.transformer.ConflictResolver;
+       85:            final org.apache.maven.shared.dependency.graph.DependencyNode mavenRoot = dependencyCollectorBuilder.collectDependencyGraph(buildingRequest, null);
+       92:            final DependencyNode root = collectResult.getRoot();
+       106:    private void populateArtifactMap(final Map<String, Artifact> artifactMap, final Map<String, Artifact> dependencyArtifactMap, final org.apache.maven.shared.dependency.graph.DependencyNode node, final int level) {
+       122:        for (org.apache.maven.shared.dependency.graph.DependencyNode child: node.getChildren()) {
+       127:    private ConflictData getConflictData(final org.apache.maven.shared.dependency.graph.DependencyNode node) {
+       145:    private boolean isFilteredNode(final DependencyNode node, final Set<String> loggedFilteredArtifacts) {
+       147:        final String originalScope = (String)nodeData.get(ConflictResolver.NODE_DATA_ORIGINAL_SCOPE);
+       186:    private boolean isExcludedNode(final DependencyNode node) {
+       191:    private void buildDependencyGraphNode(final Map<String, Dependency> dependencies, DependencyNode node,
+       201:            final DependencyNode winner = (DependencyNode) nodeData.get(ConflictResolver.NODE_DATA_WINNER);
+       213:                for (final DependencyNode childrenNode : node.getChildren()) {
+       220:            parent.addDependency(new Dependency(purl));
+       238:        final Set<String> dependsOns = new HashSet<>();
+  # sbomnix 1.10.0 : PURL heuristique ou PURL des métadonnées
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/derivation.py (481 lignes, sha256 a485e6af4685d3cc)
+       320:            or _coerce_derivation_string(structured_env.get("outputs"))
+       321:        ).split()
+       322:        for output in outputs:
+       323:            path = envVars.get(output, None) or structured_env.get(output)
+       324:            self.add_output_path(path)
+       325:        LOG.log(LOG_SPAM, "%s outputs: %s", self, self.outputs)
+       326:        # The generic name 'source' does not identify a package, so do not
+       327:        # generate CPEs or PURLs from it. An explicit metadata PURL can still
+       328:        # identify the source when metadata is enabled.
+       329:        self.cpe = ""
+       330:        self.purl = ""
+       331:        self._refresh_purl()
+       332:        self.urls = envVars.get("urls", "") or _coerce_derivation_urls(
+       333:            structured_env.get("urls")
+       334:        )
+       335:
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/derivation.py (481 lignes, sha256 a485e6af4685d3cc)
+       370:        drv.out = (
+       371:            drv.out
+       372:            or _derivation_output_path(outputs, "out")
+       373:            or _coerce_derivation_string(structured_attrs.get("out"))
+       374:        )
+       375:        drv.urls = drv.urls or _coerce_derivation_urls(structured_attrs.get("urls"))
+       376:        drv._refresh_purl()
+       377:        # Experimental Nix derivation-meta exposes nixpkgs identifiers here.
+       378:        # Keep the heuristic if metadata is disabled or has no usable PURL.
+       379:        if include_meta:
+       380:            drv.purl = _metadata_purl(drv_info.get("meta")) or drv.purl
+       381:        drv.outputs = []
+       382:        _set_derivation_output_paths(drv, outputs, env_vars)
+       383:        drv.init(path, outpath)
+       384:        return drv
+       385:
+       386:    def init(self, path, outpath):
+       387:        """Initialize self.store_path and self.outputs"""
+       388:        if self.store_path is not None:
+       389:            raise AssertionError("Derivation is already initialized")
+       390:        LOG.log(LOG_SPAM, "path:%s, outpath:%s", path, outpath)
+       391:        self.store_path = path
+       392:        outpath = outpath if outpath and outpath != path else self.out
+       393:        self.add_output_path(outpath)
+       394:
+       395:    def __repr__(self):
+       396:        return f"<Derive({repr(self.name)})>"
+       397:
+       398:    def set_cpe(self, cpe_generator):
+       399:        """Generate cpe identifier"""
+       400:        if self.pname != "source" and cpe_generator is not None:
+       401:            self.cpe = cpe_generator.generate(self.pname, self.version)
+       402:
+       403:    def add_output_path(self, path):
+       404:        """Add an output path to derivation"""
+       405:        if path and path not in self.outputs and path != self.store_path:
+       406:            LOG.log(LOG_SPAM, "adding outpath to %s:%s", self, path)
+       407:            bisect.insort(self.outputs, path)
+       408:
+       409:    def _refresh_purl(self):
+       410:        self.purl = ""
+       411:        if self.pname != "source":
+       412:            self.purl = nix_purl(self.pname, self.version)
+       413:
+       414:    def to_dict(self):
+       415:        """Return derivation as dictionary"""
+       416:        ret = {}
+       417:        for attr in vars(self):
+       418:            ret[attr] = getattr(self, attr)
+       419:        return ret
+       420:
+       421:
+       422:def _metadata_purl(meta):
+       423:    """Read and normalize the primary PURL using package-type rules."""
+       424:    if not isinstance(meta, dict):
+       425:        return ""
+       426:    identifiers = meta.get("identifiers")
+       427:    if not isinstance(identifiers, dict):
+       428:        return ""
+       429:    purl = identifiers.get("purl")
+       430:    if not isinstance(purl, str) or not purl:
+       431:        return ""
+       432:    try:
+       433:        return str(PackageURL.from_string(purl))
+       434:    except ValueError:
+       435:        LOG.warning("Ignoring invalid derivation meta.identifiers.purl")
+       436:        return ""
+       437:
+       438:
+       439:def nix_purl(pname, version):
+       440:    """Return the package URL identifying a Nix component."""
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/derivation.py (481 lignes, sha256 a485e6af4685d3cc)
+       439:def nix_purl(pname, version):
+    nixpkgs : « identifiers » dans fetchurl, import-npm-lock, import-cargo-lock, check-meta, lib/meta :
+       pkgs/stdenv/generic/check-meta.nix:323:      identifiers = attrs;
+       pkgs/stdenv/generic/check-meta.nix:419:  # Helper functions and declarations to handle identifiers, extracted to reduce allocations
+       pkgs/stdenv/generic/check-meta.nix:536:      identifiers =
+       pkgs/stdenv/generic/check-meta.nix:554:          cpeParts = defaultCPEParts // attrs.meta.identifiers.cpeParts or { };
+       pkgs/stdenv/generic/check-meta.nix:560:            else if attrs.meta.identifiers.cpeParts.vendor or null == null || attrs.version or null == null then
+       pkgs/stdenv/generic/check-meta.nix:566:                  result = f attrs.meta.identifiers.cpeParts.vendor attrs.version;
+       pkgs/stdenv/generic/check-meta.nix:567:                  # Note that attrs.meta.identifiers.cpeParts at this point can include defaults with user overrides.
+       pkgs/stdenv/generic/check-meta.nix:577:          purlParts = attrs.meta.identifiers.purlParts or { };
+       pkgs/stdenv/generic/check-meta.nix:578:          purlPartsFormatted =
+       pkgs/stdenv/generic/check-meta.nix:579:            if purlParts ? type && purlParts ? spec then "pkg:${purlParts.type}/${purlParts.spec}" else null;
+       pkgs/stdenv/generic/check-meta.nix:582:          purl =
+       pkgs/stdenv/generic/check-meta.nix:584:            if purlPartsFormatted != null then purlPartsFormatted else null;
+       pkgs/stdenv/generic/check-meta.nix:587:          purls =
+       pkgs/stdenv/generic/check-meta.nix:588:            # 1) locally overwritten through meta.identifiers.purls (e.g. extension of list)
+       pkgs/stdenv/generic/check-meta.nix:589:            attrs.meta.identifiers.purls or (
+       pkgs/stdenv/generic/check-meta.nix:591:              if purlPartsFormatted != null then [ purlPartsFormatted ] else [ ]
+       pkgs/stdenv/generic/check-meta.nix:598:              purls
+       pkgs/stdenv/generic/check-meta.nix:601:            ${if purl != null then "purl" else null} = purl;
+       pkgs/stdenv/generic/check-meta.nix:606:          inherit v1 purlParts;
+       lib/meta.nix:669:    Generate [CPE parts](#var-meta-identifiers-cpeParts) from inputs. Copies `vendor` and `version` to the output, and sets `update` to `*`.
+       (fin)
+  # nixpkgs : import-npm-lock sans integrity, fetch-yarn-deps avec integrity, bundlerEnv et gemset.nix
+    -- nixpkgs:pkgs/build-support/node/import-npm-lock/default.nix, l. 40 à 80
+       40:            # Parse scheme from URL
+       41:            mUrl = match "(.+)://(.+)" module.resolved;
+       42:            scheme = elemAt mUrl 0;
+       43:          in
+       44:          (
+       45:            if mUrl == null then
+       46:              (
+       47:                assert npmRoot != null;
+       48:                {
+       49:                  outPath = npmRoot + "/${module.resolved}";
+       50:                }
+       51:              )
+       52:            else if (scheme == "http" || scheme == "https") then
+       53:              (fetchurl (
+       54:                {
+       55:                  url = module.resolved;
+       56:                  hash = module.integrity;
+       57:                }
+       58:                // fetcherOpts
+       59:              ))
+       60:            else if lib.hasPrefix "git" module.resolved then
+       61:              let
+       62:                url = elemAt mUrl 1;
+       63:                urlParts = lib.splitString "#" url;
+       64:                commit = if builtins.length urlParts == 2 then elemAt urlParts 1 else null;
+       65:              in
+       66:              (fetchGit (
+       67:                {
+       68:                  url = "${scheme}://${elemAt urlParts 0}";
+       69:                }
+       70:                // lib.optionalAttrs (commit != null) {
+       71:                  rev = commit;
+       72:                }
+       73:                // fetcherOpts
+       74:              ))
+       75:            else
+       76:              throw "Unsupported URL scheme: ${scheme}"
+       77:          )
+       78:        )
+       79:      else
+       80:        null
+    -- nixpkgs:pkgs/build-support/node/fetch-yarn-deps/index.js, l. 118 à 142
+       118:  }
+       119:
+       120:  const [ url, hash ] = pkg.resolved.split('#')
+       121:  if (verbose) console.log('downloading ' + url)
+       122:  const fileName = urlToName(url)
+       123:  const s = url.split('/')
+       124:  if (url.startsWith('https://codeload.github.com/') && url.includes('/tar.gz/')) {
+       125:    return downloadGit(fileName, `https://github.com/${s[3]}/${s[4]}.git`, s[s.length-1])
+       126:  } else if (url.startsWith('https://github.com/') && url.endsWith('.tar.gz') &&
+       127:    (
+       128:      s.length <= 5 ||    // https://github.com/owner/repo.tgz#feedface...
+       129:      s[5] == "archive"   // https://github.com/owner/repo/archive/refs/tags/v0.220.1.tar.gz
+       130:    )) {
+       131:    return downloadGit(fileName, `https://github.com/${s[3]}/${s[4]}.git`, s[s.length-1].replace(/.tar.gz$/, ''))
+       132:  } else if (isGitUrl(url)) {
+       133:    return downloadGit(fileName, url.replace(/^git\+/, ''), hash)
+       134:  } else if (url.startsWith('https://')) {
+       135:    if (typeof pkg.integrity === 'string' || pkg.integrity instanceof String) {
+       136:      const [ type, checksum ] = pkg.integrity.split('-')
+       137:      return downloadFileHttps(fileName, url, Buffer.from(checksum, 'base64').toString('hex'), verbose, type, mirrorUrl)
+       138:    }
+       139:    return downloadFileHttps(fileName, url, hash, verbose, 'sha1', mirrorUrl)
+       140:  } else if (url.startsWith('file:')) {
+       141:    console.warn(`ignoring unsupported file:path url "${url}"`)
+       142:  } else {
+    -- nixpkgs:pkgs/development/ruby-modules/bundled-common/functions.nix
+       29:          gemdir + "/Gemfile"
+       33:      lockfile =
+       34:        if lockfile == null then
+       36:          gemdir + "/Gemfile.lock"
+       40:      gemset =
+       41:        if gemset == null then
+       43:          gemdir + "/gemset.nix"
+       113:        "${confFiles}/Gemfile" \
+    -- nixpkgs:pkgs/development/ruby-modules/bundled-common/default.nix, l. 40 à 60
+       40:let
+       41:  functions = import ./functions.nix { inherit lib gemConfig; };
+       42:
+       43:  inherit (functions)
+       44:    applyGemConfigs
+       45:    bundlerFiles
+       46:    composeGemAttrs
+       47:    filterGemset
+       48:    genStubsScript
+       49:    pathDerivation
+       50:    ;
+       51:
+       52:  gemFiles = bundlerFiles args;
+       53:
+       54:  importedGemset =
+       55:    if builtins.typeOf gemFiles.gemset != "set" then import gemFiles.gemset else gemFiles.gemset;
+       56:
+       57:  filteredGemset = filterGemset { inherit ruby groups; } importedGemset;
+       58:
+       59:  configuredGemset = lib.flip lib.mapAttrs filteredGemset (
+       60:    name: attrs:
+  # Hermeto 0.64.0 : champs du modèle de SBOM, relations SPDX
+    « licen » ou « depend » dans models/sbom.py : 3 ligne(s)
+       1:# SPDX-License-Identifier: GPL-3.0-only
+       168:    """A software component such as a dependency or a package.
+       727:    dataLicense: Literal["CC0-1.0"] = "CC0-1.0"
+       340:        def create_root_relationship() -> SPDXRelation:
+       345:                relationshipType="DESCRIBES",
+       349:            relationships, root_id, rtype = [], "SPDXRef-DocumentRoot-File-", "CONTAINS"
+       350:            pRel = partial(SPDXRelation, spdxElementId=root_id, comment="", relationshipType=rtype)
+       354:                relationships.append(pRel(relatedSpdxElement=package.SPDXID))
+       355:            return relationships
+       455:        relationships = [create_root_relationship()] + link_to_root(packages)
+       459:            relationships=relationships,
+       695:    """SPDX Relationship.
+       698:    https://spdx.github.io/spdx-spec/v2.3/relationships-between-SPDX-elements/
+       704:    relationshipType: str
+       708:            hash(self.spdxElementId + self.relatedSpdxElement + self.relationshipType)
+       186:    model_config = pydantic.ConfigDict(validate_by_name=True, extra="forbid")
+       281:    model_config = pydantic.ConfigDict(extra="forbid")
+       489:    model_config = pydantic.ConfigDict(frozen=True)
+       599:    model_config = pydantic.ConfigDict(frozen=True)
+## 7. compléments (journal 3)
+  # ~/test2/.bazel-cache : naissance par stat (au journal 2, find %B a rendu -1, d'où 1969)
+    /home/gigi/test2/.bazel-cache : naissance 2026-11-28 22:38:00.413231070 +0100 ; mtime 2026-11-28 22:42:20.556609301 +0100
+    /home/gigi/test2/.bazel-cache/install : naissance 2026-11-28 22:38:00.413642827 +0100 ; mtime 2026-11-28 22:38:03.163236444 +0100
+    naissances des 437 entrées, plus ancienne et plus récente (stat %W) :
+       2026-11-28T21:38:00Z
+       2026-11-28T21:38:01Z
+  # npm, cyclonedx-npm v7.0.1 : sort de integrity, composant en mode verrou seul
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       340:      if (!isString(wpath)) { continue }
+       341:      let d: PackageData | undefined = packages.get(wpath)
+       342:      if (d === undefined) {
+       343:        packages.set(wpath, d = {
+       344:          name: w.name,
+       345:          dependencies: new Set<PackagePath>()
+       346:        })
+       347:      }
+       348:      d.private ??= w.private
+       349:      d.version ??= w.version
+       350:      d.license ??= w.license
+       351:      d.resolved ??= w.resolved
+       352:      d.integrity ??= w.integrity
+       353:      d.inBundle ??= w.inBundle
+       354:      d.extraneous ??= w.extraneous
+       355:      d.optional ??= w.optional
+       356:      d.devOptional ??= w.devOptional
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       445:        } else {
+       446:          this.console.debug('DEBUG | creating DummyComponent for ', ppath, err)
+       447:        }
+       448:      }
+       449:    }
+       450:    if ( component === undefined ) {
+       451:      const manifest = {
+       452:        private: data.private,
+       453:        name: data.name,
+       454:        /* eslint-disable @typescript-eslint/no-unsafe-assignment -- ack */
+       455:        version: data.version,
+       456:        license: data.license
+       457:        /* eslint-enable @typescript-eslint/no-unsafe-assignment */
+       458:      }
+       459:      normalizePackageManifest(manifest)
+       460:      component = this.componentBuilder.makeComponent(manifest, type)
+       461:    }
+       462:    if (component === undefined) {
+       463:      this.console.info('INFO  | creating DummyComponent for ', ppath)
+       464:      component = new DummyComponent(type, ppath)
+       465:    } else {
+       466:      component.licenses.forEach(l => {
+       467:        /* eslint-disable no-param-reassign -- intended */
+       468:        l.acknowledgement = LicenseAcknowledgement.Declared
+       469:        /* eslint-enable no-param-reassign */
+       470:     })
+       471:
+       472:      component.purl =  this.finalizePurl(this.purlFactory.makeFromPackageData(data))
+       473:   }
+       474:
+       475:   if (isExcluded) {
+       476:     component.scope = ComponentScope.Excluded
+       477:   } else if (isOptional) {
+       478:     component.scope = ComponentScope.Optional
+       479:   }
+       480:
+       481:   // region properties
+       482:   if (data.dev === true || data.devOptional ===  true) {
+       483:     component.properties.add(
+       484:       new Property(PropertyNames.PackageDevelopment, PropertyValueBool.True)
+       485:     )
+       486:   }
+       487:   if (data.extraneous === true) {
+       488:     component.properties.add(
+       489:       new Property(PropertyNames.PackageExtraneous, PropertyValueBool.True)
+       490:     )
+       491:   }
+       492:   if (data.inBundle === true) {
+       493:     component.properties.add(
+       494:       new Property(PropertyNames.PackageBundled, PropertyValueBool.True)
+       495:     )
+       496:   }
+       497:   // endregion properties
+       498:
+       499:   // region resolved
+       500:   const rref = this.makeExtRefDistFromPackageData(data)
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/factories.ts (124 lignes, sha256 3eafe5f0171bbfa0)
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/_helpers.ts (145 lignes, sha256 13a107f408b32377)
+  # cargo-cyclonedx 0.5.10 : options de cargo metadata
+    -- CycloneDX/cyclonedx-rust-cargo@cargo-cyclonedx-0.5.10:cargo-cyclonedx/src/main.rs (337 lignes, sha256 751eeff98fba3c61)
+       160:    config: &SbomConfig,
+       161:) -> anyhow::Result<Metadata> {
+       162:    let mut cmd = cargo_metadata::MetadataCommand::new();
+       163:    cmd.manifest_path(manifest_path);
+       164:
+       165:    if let Some(feature_configuration) = config.features.as_ref() {
+       166:        if feature_configuration.all_features {
+       167:            cmd.features(CargoOpt::AllFeatures);
+       168:        }
+       169:        if feature_configuration.no_default_features {
+       170:            cmd.features(CargoOpt::NoDefaultFeatures);
+       171:        }
+       172:        if !feature_configuration.features.is_empty() {
+       173:            cmd.features(CargoOpt::SomeFeatures(
+       174:                feature_configuration.features.clone(),
+       175:            ));
+       176:        }
+       177:    }
+       178:
+       179:    if args.quiet == 0 {
+       180:        // Contrary to the name, this does not enable verbose output.
+       181:        // It merely forwards the cargo stdout to our stdout,
+       182:        // so that `cargo metadata` can show a progressbar on long-running operations.
+       183:        cmd.verbose(true);
+       184:    }
+       185:
+       186:    if let Some(Target::SingleTarget(target)) = config.target.as_ref() {
+       187:        cmd.other_options(vec!["--filter-platform".to_owned(), target.to_owned()]);
+       188:    }
+       189:
+       190:    Ok(cmd.exec()?)
+       191:}
+  # cyclonedx-py 7.6.0 : interpréteur lancé par environment
+    -- CycloneDX/cyclonedx-python@v7.6.0:cyclonedx_py/_internal/environment.py (329 lignes, sha256 6507f6486ebe3b81)
+       300:                if exists(maybe):
+       301:                    return maybe
+       302:            raise ValueError(f'Failed to find python in directory: {value}')
+       303:        return value
+       304:
+       305:    def __path4python(self, python: str, import_site: bool, honor_py_env_vars: bool) -> list[str]:
+       306:        cmd = [self.__py_interpreter(python),
+       307:               '-c', 'import json,sys;json.dump(sys.path,sys.stdout)']
+       308:        if not import_site:
+       309:            cmd.insert(1, '-S')
+       310:        if not honor_py_env_vars:
+       311:            cmd.insert(1, '-E')
+       312:
+       313:        self._logger.debug('fetch `path` from python interpreter cmd: %r', cmd)
+       314:        res = run(cmd, capture_output=True, encoding='utf8', shell=False)  # nosec
+       315:        if res.returncode != 0:
+       316:            raise RuntimeError('Fail fetching `path` from Python interpreter.\n'
+       317:                               f'returncode: {res.returncode}\n'
+       318:                               f'stdout: {res.stdout}\n'
+       319:                               f'stderr: {res.stderr}\n')
+       320:        self._logger.debug('got `path` from Python interpreter: %r', res.stdout)
+  # uv 0.13.9 : préversion, licences, verrou de l'export
+    -- astral-sh/uv@0.13.9:crates/uv-lock/src/lock/export/cyclonedx_json.rs (519 lignes, sha256 05ff6cebcb25e23d)
+       19:use uv_preview::{Preview, PreviewFeature};
+       21:use uv_warnings::warn_user;
+       345:    preview: Preview,
+       348:    if !preview.is_enabled(PreviewFeature::SbomExport) {
+       349:        warn_user!(
+       350:            "`uv export --format=cyclonedx1.5` is experimental and may change without warning. Pass `--preview-features {}` to disable this warning.",
+       351:            PreviewFeature::SbomExport
+    -- astral-sh/uv@0.13.9:crates/uv-cli/src/lib.rs (7799 lignes, sha256 e866626c27868daf)
+       4480:
+       4481:#[derive(Args)]
+       4482:pub struct ExportArgs {
+       4483:    /// The format to which `uv.lock` should be exported.
+       4484:    ///
+       4485:    /// Supports `requirements.txt`, `pylock.toml` (PEP 751) and CycloneDX v1.5 JSON output formats.
+       4486:    ///
+       4487:    /// uv will infer the output format from the file extension of the output file, if
+       4488:    /// provided. Otherwise, defaults to `requirements.txt`.
+       4489:    #[arg(long, value_enum)]
+       4490:    pub format: Option<ExportFormat>,
+       4491:
+       4492:    /// Export the entire workspace.
+       4493:    ///
+       4494:    /// The dependencies for all workspace members will be included in the exported requirements
+       4495:    /// file.
+       4496:    ///
+       4497:    /// Any extras or groups specified via `--extra`, `--group`, or related options will be applied
+       4498:    /// to all workspace members.
+       4499:    #[arg(long, conflicts_with = "package")]
+       4500:    pub all_packages: bool,
+    -- astral-sh/uv@0.13.9:crates/uv-cli/src/lib.rs (7799 lignes, sha256 e866626c27868daf)
+       19:    ExcludeNewerPackageEntry, ExportFormat, ForkStrategy, IndexStrategy, KeyringProviderType,
+       4490:    pub format: Option<ExportFormat>,
+  # sbomnix 1.10.0 : corps de nix_purl
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/derivation.py (481 lignes, sha256 a485e6af4685d3cc)
+       439:def nix_purl(pname, version):
+       440:    """Return the package URL identifying a Nix component."""
+       441:    return str(PackageURL(type="nix", name=pname, version=version))
+       442:
+       443:
+       444:def _derivation_output_path(outputs, output_name):
+       445:    output = outputs.get(output_name)
+       446:    if isinstance(output, dict):
+       447:        return output.get("path", "")
+       448:    if isinstance(output, str):
+       449:        return output
+       450:    return ""
+       451:
+       452:
+  # nixpkgs : purlParts posés hors de check-meta (compte de fichiers .nix)
+    21 fichiers ; dans build-support : pkgs/build-support/fetchgit/default.nix pkgs/build-support/fetchgithub/default.nix pkgs/build-support/fetchpypi/default.nix 
+## 8. compléments (journal 4)
+  # npm, cyclonedx-npm v7.0.1 : où va integrity
+    -- CycloneDX/cyclonedx-node-npm@v7.0.1:src/builders.ts (647 lignes, sha256 88487dba4aaf74b5)
+       506:   return component
+       507: }
+       508:
+       509:  private makeExtRefDistFromPackageData (data: PackageData): ExternalReference | undefined {
+       510:    const { resolved, integrity } = data
+       511:    if (!isString(resolved) || npmResolvedIgnoreMatcher.test(resolved)) {
+       512:      return undefined
+       513:    }
+       514:    const rref = new ExternalReference(
+       515:      tryRemoveSecretsFromUrl(resolved),
+       516:      ExternalReferenceType.Distribution,
+       517:      { comment: 'as detected from npm-ls property "resolved"' }
+       518:    )
+       519:    if (isString(integrity)) {
+       520:      try {
+       521:        // actually not the hash of the file, but more of an integrity-check -- lets use it anyway.
+       522:        // see https://blog.npmjs.org/post/172999548390/new-pgp-machinery
+       523:        rref.hashes.set(...FromNodePackageJsonUtils.parsePackageIntegrity(integrity))
+       524:        rref.comment += ' and property "integrity"'
+       525:      } catch { /* pass */ }
+       526:    }
+       527:    return rref
+       528:  }
+  # dépôts de l'organisation CycloneDX dont le nom évoque un écosystème lu ici (noms seulement)
+    cyclonedx-dotnet cyclonedx-dotnet-library cyclonedx-go cyclonedx-gomod cyclonedx-gradle-plugin cyclonedx-maven-plugin cyclonedx-node-module cyclonedx-node-npm cyclonedx-node-yarn cyclonedx-npmjs-reser
+    ved-packages cyclonedx-php-composer cyclonedx-php-library cyclonedx-python cyclonedx-python-lib cyclonedx-ruby-gem cyclonedx-rust-cargo gh-dotnet-generate-sbom gh-gomod-generate-sbom gh-node-module-ge
+    neratebom gh-php-composer-generate-sbom gh-python-generate-sbom 
+    (dépôts archivés exclus ; nombre de dépôts non archivés : 57)
+  # uv dans nixpkgs
+    -- nixpkgs:pkgs/by-name/uv/uv/package.nix
+       25:  version = "0.13.9";
+       29:    owner = "astral-sh";
+       30:    repo = "uv";
+  # uv 0.13.9 : structure qui porte les empreintes
+    -- astral-sh/uv@0.13.9:crates/uv-lock/src/lock/export/cyclonedx_json.rs (519 lignes, sha256 05ff6cebcb25e23d)
+       84:    bom_ref: String,
+       85:    name: String,
+       86:    #[serde(skip_serializing_if = "Option::is_none")]
+       87:    version: Option<String>,
+       88:    #[serde(skip_serializing_if = "Option::is_none")]
+       89:    purl: Option<String>,
+       90:    #[serde(skip_serializing_if = "Vec::is_empty")]
+       91:    external_references: Vec<ExternalReference>,
+       92:    #[serde(skip_serializing_if = "Vec::is_empty")]
+       93:    properties: Vec<Property>,
+       94:}
+       95:
+       96:#[derive(Clone, Serialize)]
+       97:struct ExternalReference {
+       98:    #[serde(rename = "type")]
+       99:    reference_type: &'static str,
+       100:    url: String,
+       101:    hashes: [Hash; 1],
+       102:}
+       103:
+       104:#[derive(Clone, Serialize)]
+       105:struct Hash {
+       106:    alg: &'static str,
+       107:    content: String,
+       108:}
+       109:
+       110:#[derive(Clone, Serialize)]
+       111:struct Property {
+       112:    name: &'static str,
+       113:    value: Cow<'static, str>,
+       114:}
+       115:
+       116:impl Property {
+       117:    fn new(name: &'static str, value: impl Into<Cow<'static, str>>) -> Self {
+       118:        Self {
+       119:            name,
+       120:            value: value.into(),
+       121:        }
+       122:    }
+       123:}
+       124:
+       125:#[derive(Serialize)]
+       126:struct Dependency {
+       127:    #[serde(rename = "ref")]
+       128:    dependency_ref: String,
+       129:    #[serde(rename = "dependsOn", skip_serializing_if = "Vec::is_empty")]
+       130:    dependencies: Vec<String>,
+       131:}
+       132:
+  # sbomnix 1.10.0 : métadonnées activées par défaut ?
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/main.py (157 lignes, sha256 6c0fed805a7783eb)
+       116:        include_meta=not args.exclude_meta,
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/cli_utils.py (150 lignes, sha256 8975558f854a6d04)
+       134:        include_meta=False,
+    -- tiiuae/sbomnix@v1.10.0:src/sbomnix/builder.py (539 lignes, sha256 e994c0e57a975162)
+       106:        include_meta=True,
+       117:            "Initializing SBOM builder for '%s' (buildtime=%s, meta=%s, cpe=%s)",
+       120:            include_meta,
+       126:        self.include_meta = include_meta
+       147:        self._init_components(include_meta)
+       153:        if include_vulns or include_meta or include_cpe:
+       228:            self.target_deriver, include_meta=self.include_meta
+       311:            include_meta=self.include_meta,
+       330:    def _init_components(self, include_meta):
+       354:        if include_meta:
+## fin : 2026-11-30T21:41:13Z
+CODE DE SORTIE 0
+2026-11-30T21:41:13Z
