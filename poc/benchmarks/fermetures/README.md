@@ -4278,3 +4278,59 @@ Les sections des témoins et le côte-à-côte sont corrigés en place ; leur pr
   - **N levés** : `pnpm sbom` est dans le pnpm 11 de nixpkgs ; en mode verrou seul, npm n'a que les licences portées par le verrou ; `cargo metadata` tourne hors réseau sur le vendor de Nix ; le plugin Maven est récupéré dans la dérivation qui télécharge.
   - **Lu, mais pas confirmé** : bundler « avertit » quand un appel échoue. Sans `-v`, rien ne s'affiche.
   - **Pas lu du tout** : les buts du plugin Maven refusent le mode hors ligne de Maven (`-o`).
+
+## Restes des témoins, sur « tout » : cadrage et prédictions (30/11/2026, 22:46:05 UTC)
+
+**Demande du propriétaire** : « tout », puis « relance npm avec fetchNpmDeps ». Elle répond à la liste des restes.
+
+**Lecture retenue** :
+- **Lancés** : npm par `fetchNpmDeps` ; uv (`uv export`) ; `cdxgen` sur yarn 1 et sur uv ; `cyclonedx-py` en mode `environment` ; bundix ; Grype sur les SBOM produits.
+- **Installations couvertes** : celles que nommait la liste (bundix, uv, `cdxgen`, et ce que pip installe en mode `environment`), plus un Python 3.12 de nixpkgs pour ce mode. Tout vient du cache binaire (`nix build --dry-run`, 0 construction).
+- **Grype** : le 0.104.1 du service (`mise which grype`), avec une base téléchargée dans un dossier privé, figée, et dont la date est journalisée.
+- **Pas lancés** : deb et rpm, qui sont les essais du propriétaire, et la place dans la plateforme, qui n'est pas un témoin. `~/test2` reste en lecture seule.
+
+**Scénarios ajoutés** : `yarn_classic_e2e` (59 composants chez Hermeto) et `uv_e2e` (6).
+- `yarn_classic_e2e` : 56 entrées, dont 52 avec `integrity` ; deux archives locales (`file:` et `./`), un dépôt git et une archive GitHub.
+- `uv_e2e` : 4 paquets, avec une racine éditable, un dépôt git (`itsdangerous`), un paquet du registre et un sdist par URL.
+
+**Prédictions** :
+
+*npm, `fetchNpmDeps` (même scénario que NP)*
+- **NB1** : une empreinte globale, prise au premier téléchargement. La dépendance `git+ssh` passe sans remplacement : `prefetch-npm-deps` traite ce cas (`main.rs`, l. 296) et retire son `integrity`. L'entrée `file:` est laissée au projet.
+- **NB2** : le `node_modules` s'installe hors réseau par le crochet par défaut, sans remplacement à la main.
+- **NB3** : `npm ls` passe, sans `--ignore-npm-errors`.
+- **NB4** : le SBOM hors réseau égale celui d'après `npm ci` en ligne, sauf pour `is-positive`, dont l'`integrity` est retirée (incertain).
+
+*uv, `uv export --format cyclonedx1.5`*
+- **UV1** : hors réseau, avec un cache et un `HOME` neufs, il lit le seul verrou. Il ne le résout pas à nouveau et ne télécharge aucun interpréteur.
+- **UV2** : hors réseau et en ligne, même SBOM.
+- **UV3** : arêtes, aucune licence, empreintes sur les références (registre et URL), aucune pour le dépôt git.
+- **UV4** : mêmes nom@version que Hermeto.
+
+*cdxgen 13.7.0, toujours avec `--no-install-deps`*
+- **CY1** : `fetchYarnDeps` donne une empreinte globale. Les deux archives locales posent problème à l'installation hors réseau par `yarnConfigHook` (incertain).
+- **CY2** : sur le `node_modules` de Nix, hors réseau, `cdxgen` écrit les licences lues dans `node_modules`, et les arêtes du verrou.
+- **CY3** : hors réseau et en ligne, avec les mêmes options, le SBOM est le même. Avec `FETCH_LICENSE`, en ligne, il y a plus de licences.
+- **CY4** : sans `node_modules`, hors réseau, il écrit les composants du verrou sans licence, et finit sans erreur.
+- **CY5** : sur `uv_e2e`, hors réseau, il lit `uv.lock`, tente le réseau et se dégrade sans échouer ; chaque hôte tenté est relevé.
+- **CY6** : face à Hermeto, sur yarn 1, les mêmes nom@version, à la portée près.
+
+*pip en mode `environment`*
+- **PE1** : `pip install --require-hashes --only-binary=:all:` installe les 11 roues pour Python 3.12, sans sdist ni backend.
+- **PE2** : `cyclonedx-py environment`, hors réseau, écrit les licences des métadonnées installées et les arêtes, sans empreinte.
+- **PE3** : hors réseau et en ligne, même SBOM.
+- **PE4** : face à Hermeto, les 11 paquets, plus pip lui-même, installé dans l'environnement.
+
+*bundix 2.5.2*
+- **BX1** : il produit `gemset.nix` en téléchargeant chaque gem. Les sha256 sont pris au premier téléchargement, et non dans le bloc `CHECKSUMS`. Ils égalent ce bloc pour les gems de plateforme `ruby`.
+- **BX2** : il évalue le `Gemfile` par Bundler, donc du code du projet (critère c) (incertain).
+- **BX3** : il ne garde qu'une plateforme par gem (`ruby`).
+- **BX4** : le gem git passe par un téléchargement git ; les deux gems locaux sont de type `path`.
+- **BX5** : le verrou est inchangé après.
+
+*Grype 0.104.1*
+- **GR1** : il lit le CycloneDX 1.7 de pnpm, le JSON tiré du XML 1.1 de bundler, et les composants imbriqués.
+- **GR2** : sur les SBOM attendus de Hermeto, il lit les PURL `cargo`, `pypi`, `gem` et `maven` qualifiés. Ce sont des N du tableau « SBOM : la forme écrite par Hermeto ».
+- **GR3** : à composants égaux, il trouve les mêmes correspondances dans le SBOM du générateur et dans celui de Hermeto.
+- **GR4** : dans le SBOM fusionné du propriétaire (`release.cdx.json`, 3 composants, 2228 imbriqués), il lit les composants imbriqués.
+- **Témoin positif** : un PURL connu vulnérable, écrit à la main, doit sortir. Sinon, 0 correspondance ne prouve rien.
