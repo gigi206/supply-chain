@@ -160,3 +160,4 @@ Suite de la carte, après l'additif du 27/11 :
 | 21:51:27 (30/11) | 21:53:44Z | étape 9 : P1b `asc_domaine`, P3 `racine` (premier passage KO par décalage d'arguments ssh, correction, second passage tenu), P2 `go_domaine`, P4 `transporter`, P5 `verifier`, lancement de P6, consignation (début : message « J'approuve et j'autorise ») |
 | 21:53:44 (30/11) | 21:55:42Z | étape 9 : attente de P6 (repetition), lecture, P8 `vsa_essai`, lancement de P7 (`rebuild`, lien coupé), consignation |
 | 21:55:42 (30/11) | 21:56:50Z | étape 9, pendant P7 : liste revue à relire (diff archivé), règle d'âge du scan lue, `porte-go-9.sh` écrit, prédictions P12 et P13 |
+| 22:15:33 (30/11) | 22:15:55Z | étape 9 : lecture de P7 (`rebuild`), contrôle des journaux, consignation (début : fin du journal de P7 ; attente non comptée) |

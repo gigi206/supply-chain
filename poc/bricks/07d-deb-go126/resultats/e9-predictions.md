@@ -196,3 +196,19 @@ P6 (`repetition`) lancée en arrière-plan à la suite.
 - **Poussée avant P9** : la liste revue a changé depuis la dernière poussée (`2d46c159`) par quatre commits, `9d730488`,
   `aa972022`, `73e6a2e4` et `e0f94cf4` ; diff complet : [e9-liste-revue.diff](e9-liste-revue.diff) (44 lignes). À relire
   par le propriétaire avant la poussée.
+
+## P7 : résultat (écrit à 2026-11-30T22:15:55Z)
+
+[Journal](e9-rebuild.log), 21:55:30Z à 22:15:33Z, `ATTENTE_HORS_LIGNE=1200` : délai de 4 661 min depuis la fin du build ;
+interface `vnet3` ; lien coupé à 21:55:31Z, rétabli à 22:15:31Z ; porteuse à 0 au départ et à la fin dans la VM ; **sortie de
+la VM inchangée** pendant la coupure (`tx_bytes=1672569`, `tx_packets=15748`) ; vendor en go1.26.10 ; sbuild code 0 en 104 s,
+0 ligne apt en http(s) ; deb **`b87f58bd…`** ; **manifeste reconstruit `17cc214b…`** ; `PASSED` ; fini à 21:57:40Z, avant
+le rétablissement. Lien relu après coup : `vnet3 up`. **Tenue.**
+
+**Rejeu fait jusqu'au rebuild, 0 écart de fond** : le domaine reconstruit hors ligne, avec une racine refaite par lui-même (Go
+amont vérifié par sha256 et signature), le deb 1.0.0-4 identique à celui de la plateforme. Écarts consignés : `gpgv` absent
+(V3), défaut d'arguments de `racine` (premier passage), durée de P6 mal prédite.
+
+**Reste, dans l'ordre** : relecture par le propriétaire des quatre commits de la liste revue ; poussée de HEAD (« Pousse »,
+commit nommé) ; P9 `vsa` avec `POLITIQUE_COMMIT=9d98a475` (dernier commit qui touche la politique, sha256 `b7d9e35f…`) ;
+P10 `pousser_vsa` (accord nommé) ; P11 `lire_vsa` ; P12 porte (accord, avant le 03/12 à 11:17Z) ; P13 relevé de Zot.

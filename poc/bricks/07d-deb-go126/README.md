@@ -1204,3 +1204,11 @@ réseau sont arrêtés : leur démarrage est à l'accord.
   [diff](resultats/e9-copie.diff), étapes neuves `asc_domaine`, `go_domaine`, `racine`), copies des trois scripts du domaine dans
   [`rejeu/`](rejeu/), et la **politique neuve** [`rejeu/politique-replay-deb-go.md`](rejeu/politique-replay-deb-go.md), à approuver.
   [Prédictions](resultats/e9-predictions.md) P1b à P11, relues par le conseiller.
+
+## Additif (note de 2026-11-30T22:15:55Z) : étape 9, rejeu fait jusqu'au rebuild
+
+Sur « J'approuve et j'autorise » : signature de go1.26.10 téléchargée et vérifiée ; **racine avec Go amont refaite dans le
+domaine, égale à la couche de l'image de builder `627a3614`** (sha256 de go.dev, signature acceptée par `sqv`) ; go1.26.10 sous
+`/opt` ; 6 bundles vérifiés, provenance `c8945ca4`, 0 KO ; répétition puis **rebuild lien coupé `PASSED` : deb `b87f58bd…`,
+manifeste `17cc214b…`**, la VM n'ayant rien émis. [Prédictions et résultats](resultats/e9-predictions.md). Reste : poussée
+(après relecture de la liste revue), VSA, push de la VSA, porte, relevé de Zot.
