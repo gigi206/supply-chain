@@ -1,0 +1,19 @@
+Relevés après B37 : 2026-11-30T22:50:41Z ; lecture seule
+## Fermeture de construction (fermeture.txt du passage réel, /home/gigi/.cache/supply-chain-poc/nix-b37)
+sorties : 2545 ; absentes de cache-openbao : 0 ; narinfo dans le cache : 3596
+## Enveloppe
+resultats/b37-provenance.dsse.json identique à attestations/95qpcgni….provenance.dsse.json (cmp)
+signatures : supply-chain-attestation-1 ; énoncé sha256 6196fd4f9b88c1f4…
+## Compression (narinfo de la préparation : FileSize / NarSize)
+2757 Mio / 2804 Mio clang-21.1.8-debug
+265 Mio / 308 Mio traefik-complet-nix-3.7.16-go-modules
+118 Mio / 1126 Mio compiler-rt-src-21.1.8
+117 Mio / 812 Mio clang-21.1.8-lib
+58 Mio / 58 Mio traefik-webui-archives-npm-3.7.16
+49 Mio / 49 Mio traefik.tar.gz
+47 Mio / 277 Mio traefik-webui-node-modules-nettoyes-3.7.16
+46 Mio / 276 Mio traefik-webui-paquets-nettoyes-3.7.16
+45 Mio / 46 Mio rolldown-binding-1.2.6-vendor-staging
+44 Mio / 176 Mio traefik-complet-nix-3.7.16
+total : 135 narinfo, 3.88 Gio compressés / 8.11 Gio de NAR
+fin : 2026-11-30T22:50:42Z
