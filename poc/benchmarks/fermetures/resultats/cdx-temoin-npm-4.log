@@ -1,0 +1,123 @@
+2026-11-30T22:05:33Z
+[2026-11-30T22:05:33Z] début du témoin npm
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm/src
+[2026-11-30T22:05:33Z] NP1, passe 1 : importNpmLock suit le verrou tel quel
+  code 1 ;  ; dernières lignes d'erreur :
+    error:
+           error: path '/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm/src/file:is-number-7.0.0.tgz' does not exist
+[2026-11-30T22:05:34Z] NP1, passe 1 bis : is-number remplacé par l'archive locale du scénario
+  code 1 ;  ; dernières lignes d'erreur :
+    warning: could not read HEAD ref from repo at 'ssh://git@github.com/kevva/is-positive.git', using 'master'
+    git@github.com: Permission denied (publickey).
+    fatal: Could not read from remote repository.
+    error:
+           error: Failed to fetch git repository 'ssh://git@github.com/kevva/is-positive.git'
+[2026-11-30T22:05:36Z] NP1, passe 2 : is-positive remplacé par sa source GitHub, empreinte inconnue (fakeHash)
+  empreinte obtenue au premier téléchargement : sha256-bZ16c80xOiCjWjc3Pbkullu/Aohq15jtQDzMwQmTsS8=
+[2026-11-30T22:05:37Z] NP1, passe 3 : dépendances
+  dépendances : /nix/store/pi8qm5k7bwx3mqm0xhjv9fbw94zag7vf-npm_test-1.1.0-sources
+  code 0 ; node_modules : /nix/store/rmb2l6ha4bprxrgyikg0mysw1ni92b29-cdx-temoin-npm-0
+  paquets sous node_modules (package.json à un ou deux niveaux) : 70 ; liens : 6
+  entrées du verrou sans integrity hors liens et paquets locaux : 0
+  node v24.22.3, npm 11.19.1
+[2026-11-30T22:05:40Z] installation de @cyclonedx/cyclonedx-npm 7.0.1 (registre npm, sans scripts)
+  code 0 ; npm notice
+  integrity du paquet installé : 7.0.1 sha512-ad9Txz9j8cDrdzlqnqiNEu3axHDy/pv3RjnuaYk4sXvtZdl0GMts3TnKOE9ktg+oDHQiYjrIeZgjxkaRDq1nuA==
+  paquets de l'outil : 16
+[2026-11-30T22:05:42Z] NP2 : hors réseau, node_modules de Nix
+  hors : code 254 ; SBOM : non ; dernière ligne : Error: npm-ls exited with errors: 1 noSignal
+[2026-11-30T22:05:43Z] NP3 : hors réseau, verrou seul, sans node_modules
+  verrou-hors : code 0 ; SBOM : oui ; dernière ligne : 
+[2026-11-30T22:05:44Z] NP4 : témoin négatif, hors réseau, sans node_modules, mode par défaut
+  negatif : code 254 ; SBOM : non ; dernière ligne : Error: npm-ls exited with errors: 1 noSignal
+[2026-11-30T22:05:44Z] NP2 bis : hors réseau, node_modules de Nix, erreurs de npm ls ignorées
+  hors-ignorer : code 0 ; SBOM : oui ; dernière ligne :   
+[2026-11-30T22:05:45Z] NP4 bis : témoin négatif, hors réseau, sans node_modules, erreurs de npm ls ignorées
+  negatif-ignorer : code 0 ; SBOM : oui ; dernière ligne :   
+[2026-11-30T22:05:46Z] NP2 : en ligne, npm ci puis SBOM
+  npm ci : code 0
+  enligne : code 0 ; SBOM : oui ; dernière ligne : 
+[2026-11-30T22:05:48Z] NP2 bis : en ligne, npm ci, erreurs ignorées
+  npm ci : code 0
+  enligne-ignorer : code 0 ; SBOM : oui ; dernière ligne : 
+[2026-11-30T22:05:50Z] NP3 : en ligne, verrou seul
+  verrou-enligne : code 0 ; SBOM : oui ; dernière ligne : 
+[2026-11-30T22:05:51Z] comparaisons (chemins des copies de travail remplacés)
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm/sorties/hors.cdx.json: No such file or directory
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm/sorties/hors.cdx.json: No such file or directory
+  hors contre en ligne : différents (4292 lignes)
+  erreurs ignorées, hors (Nix) contre en ligne (npm ci) : différents (565 lignes)
+  en ligne, erreurs ignorées contre défaut : identiques
+  écarts, erreurs ignorées, Nix contre npm ci (40 premières lignes) :
+    26c26,32
+    <           "comment": "as detected from npm-ls property \"resolved\"",
+    ---
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "ebf9a1d44daed98804b021dd634631e685beeb581953ed6f5daa221c7ae929eb9134d805bd2fbf8ebc07890841e5aa407f9a01ed407b135f689764762ca1fc85"
+    >             }
+    >           ],
+    74c80,86
+    <           "comment": "as detected from npm-ls property \"resolved\"",
+    ---
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "3d802d8536b69b654ac6ebd20f70cf0bf1b2f94fac380d4b02e4fc9a4991bafc3e34009269e5c443e34771517bace365eaa71ac55dd4b9e9b06b093eefe4892f"
+    >             }
+    >           ],
+    123c135,141
+    <           "comment": "as detected from npm-ls property \"resolved\"",
+    ---
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "3c254042cc167a6bba51dc6c0c5157ffe815798a8a0287770f75159bdd631f0ca782e3b002f60f871f2736533ef8da9170ae82c71a5469f8e684874a88789baa"
+    >             }
+    >           ],
+    188c206,212
+    <           "comment": "as detected from npm-ls property \"resolved\"",
+    ---
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "8d68bb69b4db6306a33b2b56090737ed5ba599689169ee51c93a5a0b20dc4b9fe531db704b3e653a90c4ebbb2bc3f1d87b7e5fd73ddf0d0c3ededc60ee036d5b"
+    >             }
+    >           ],
+  verrou seul, hors contre en ligne : identiques
+[2026-11-30T22:05:51Z] contenu
+  hors-ignorer : composants 75 | licences 74 | empreintes 0 | empreintes sur références 70 | arêtes 118 | directes 12
+  enligne : composants 75 | licences 74 | empreintes 0 | empreintes sur références 70 | arêtes 118 | directes 12
+  enligne-ignorer : composants 75 | licences 74 | empreintes 0 | empreintes sur références 70 | arêtes 118 | directes 12
+  verrou-hors : composants 75 | licences 6 | empreintes 0 | empreintes sur références 69 | arêtes 118 | directes 12
+  verrou-enligne : composants 75 | licences 6 | empreintes 0 | empreintes sur références 69 | arêtes 118 | directes 12
+  negatif-ignorer : composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  licences en mode verrou seul : bar eggs foo is-number not-baz spam
+[2026-11-30T22:05:51Z] NP6 : contre le SBOM attendu de Hermeto
+ erreurs ignorées, hors réseau, node_modules de Nix :
+  Hermeto 77 | témoin 76 | communs 76
+  seulement Hermeto (1) : ms@2.1.3 
+  seulement témoin (0) : 
+ en ligne, npm ci, mode par défaut :
+  Hermeto 77 | témoin 76 | communs 76
+  seulement Hermeto (1) : ms@2.1.3 
+  seulement témoin (0) : 
+  ms dans le verrou : node_modules/ms@2.0.0 node_modules/send/node_modules/ms@2.1.3 
+ verrou seul, hors réseau :
+  Hermeto 77 | témoin 76 | communs 76
+  seulement Hermeto (1) : ms@2.1.3 
+  seulement témoin (0) : 
+[2026-11-30T22:05:51Z] fin du témoin npm ; sha256 des SBOM gardés
+  f637ca75ff2c7ed1eeed5bba4bd1501e2232b629277255546152847e90bd1a8b  ./enligne-ignorer.cdx.json
+  f25d9ee90598b0024dcaadbdb2b68bdd49dd15b183fbc0676590dd0571c8f566  ./enligne.cdx.json
+  d7a643c61a8e8fb9c8f4740fa06826d81cd966ad29e15fdc197a88335a6f8efa  ./hors-ignorer.cdx.json
+  1862f4f41d3fcc24f49b2ab4aae24c0f6f3f5cbb3924a96b0dc362ef36c71c16  ./negatif-ignorer.cdx.json
+  68a8ec604c941b27e0e926f13cf63b3d37ab1489d928d29404e170f93e5b6788  ./verrou-enligne.cdx.json
+  b798f40699750fc6c12e92889cc8d6183111be6b6b0f64441609627760985766  ./verrou-hors.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:05:51Z

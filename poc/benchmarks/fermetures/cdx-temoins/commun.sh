@@ -38,7 +38,8 @@ stats() { # SBOM -> composants, licences, empreintes (composant), empreintes (r�
 
 purls() { # SBOM -> nom@version par PURL, qualificatifs et sous-chemin retirés, trié, sans doublon
   # (cargo, journal 4 : la racine, metadata.component, est comptée ; %2B est lu comme +, Hermeto l'encode, cargo-cyclonedx non)
-  jq -r '(.metadata.component.purl // empty), (.components // [] | .[] | .purl // empty)' "$@" \
+  # (npm, journal 6 : les composants imbriqués, comme ms@2.1.3 sous send chez cyclonedx-npm, sont comptés)
+  jq -r '[.metadata.component, (.components // [])[]] | .. | objects | .purl? // empty' "$@" \
     | sed -E 's/[?#].*$//; s|^pkg:[a-z]+/||; s/%40/@/g; s/%2B/+/g' | sort -u
 }
 

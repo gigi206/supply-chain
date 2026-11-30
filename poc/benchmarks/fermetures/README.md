@@ -4097,3 +4097,32 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
   - **Arêtes** : 125 pour `rustic` en toutes cibles, dont 7 directes.
   - **Le SBOM attendu de Hermeto** a 0 licence et 0 arête ; ses empreintes sont dans le qualificatif `checksum` du PURL.
 - **CA6** : tenue. Sans les sources de Nix et hors réseau, `cargo metadata` échoue, faute de pouvoir joindre github.com pour `rand`.
+
+### Témoin npm (verdicts consignés à 22:07:10 UTC)
+
+**Journaux** : [cdx-temoin-npm-1](resultats/cdx-temoin-npm-1.log) à [-6](resultats/cdx-temoin-npm-6.log), de 22:03:44 à 22:06:36 UTC.
+- **Journal 1** : `importNpmLock` échoue sur la dépendance `file:is-number-7.0.0.tgz`.
+- **Journal 2** : `is-positive` est récupéré sans clé SSH ; le `node_modules` est refusé, pour des liens pendants.
+- **Journal 3** : `npm ls` refuse le `node_modules` de Nix.
+- **Journal 4** : passage de référence, avec en plus le mode `--ignore-npm-errors`.
+- **Journaux 5 et 6** : lectures des SBOM gardés, sans relance. Le journal 6 compte aussi les composants imbriqués ; il recompte le témoin cargo avec cette fonction, et ses chiffres ne changent pas.
+
+**Installé** : node 24.22.3 et npm 11.19.1 de nixpkgs. Puis `@cyclonedx/cyclonedx-npm` 7.0.1, téléchargé du registre npm avec 15 paquets de dépendances, sans scripts ; son `integrity` est `sha512-ad9Txz9j…`.
+
+**Verdicts** :
+- **NP1** : démentie. `importNpmLock` ne suit pas ce verrou tel quel, et il faut deux remplacements par `packageSourceOverrides` :
+  - **`file:is-number-7.0.0.tgz`** : faute de « :// », il lit l'entrée comme un chemin relatif à la racine, qui n'existe pas (journal 1). Elle est remplacée par l'archive du scénario.
+  - **`git+ssh://git@github.com/kevva/is-positive.git`** : `fetchGit` passe par SSH et échoue sans clé (« Permission denied (publickey) », journal 2). Elle est remplacée par `fetchFromGitHub` au même commit, ce qui fait **une empreinte prise au premier téléchargement**.
+  - Les paquets du registre ont tous leur `integrity` : ils ne demandent aucune empreinte de plus.
+  - **Construction du `node_modules`** : il faut aussi `dontCheckForBrokenSymlinks`. Les 5 liens des espaces de travail sont relatifs au projet, et ils pendent dans la sortie, qui ne garde que `node_modules`.
+- **NP2** : démentie.
+  - **Mode par défaut** : sur le `node_modules` de Nix, `npm ls` échoue (`ELSPROBLEMS`). `is-positive`, installé depuis le dossier de sa source GitHub, est « invalid », et ses dépendances de développement (`ava`, `xo`) sont « missing ».
+  - **Avec `--ignore-npm-errors`** : le SBOM sort. Il a les mêmes 75 composants, 1 imbriqué, les mêmes 74 licences et les mêmes adresses de distribution qu'après un `npm ci` en ligne.
+  - **Mais ce n'est pas le même SBOM** : 68 composants perdent l'empreinte de leur référence, et `is-positive` perd son adresse. Pourtant, le `.package-lock.json` caché du `node_modules` de Nix porte 70 `integrity`. La cause n'est pas lue.
+  - En ligne, `--ignore-npm-errors` ne change rien au SBOM.
+- **NP3** : tenue. En mode verrou seul, hors réseau comme en ligne (SBOM identiques), seuls les composants dont le verrou porte un `license` en ont un. Il y en a 6 : les cinq paquets des espaces de travail et `is-number`, plus la racine dans les métadonnées.
+- **NP4** : tenue, avec un piège.
+  - Sans `node_modules` et hors réseau, le mode par défaut échoue.
+  - **Avec `--ignore-npm-errors`, il écrit un SBOM de 0 composant et finit sans erreur.**
+- **NP5** : tenue. 0 empreinte sur les composants ; 70 sur les références après `npm ci`, 69 en mode verrou seul.
+- **NP6** : tenue. Composants imbriqués compris, les 77 nom@version de Hermeto se retrouvent tous dans chaque mode, et rien de plus. Le SBOM de Hermeto a 0 licence et 0 arête ; le SBOM après `npm ci` a 74 licences, 118 arêtes et 12 directes.

@@ -1,0 +1,56 @@
+2026-11-30T22:06:36Z
+[2026-11-30T22:06:36Z] composants identiques (purl, licences, url, empreinte) : 6 sur 75
+[2026-11-30T22:06:36Z] même purl, champs différents : purl, puis Nix et npm ci
+  pkg:npm/%40types/prop-types@15.7.5|MIT|https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz||MIT|https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz|24207c0ba4a70e84
+  pkg:npm/%40types/react-dom@18.0.11|MIT|https://registry.npmjs.org/@types/react-dom/-/react-dom-18.0.11.tgz||MIT|https://registry.npmjs.org/@types/react-dom/-/react-dom-18.0.11.tgz|3b7f1b3db236096b
+  pkg:npm/%40types/react@18.0.35|MIT|https://registry.npmjs.org/@types/react/-/react-18.0.35.tgz||MIT|https://registry.npmjs.org/@types/react/-/react-18.0.35.tgz|e8b6a899edf51e97
+  pkg:npm/%40types/scheduler@0.16.3|MIT|https://registry.npmjs.org/@types/scheduler/-/scheduler-0.16.3.tgz||MIT|https://registry.npmjs.org/@types/scheduler/-/scheduler-0.16.3.tgz|e5c27c081e32031e
+  pkg:npm/abbrev@2.0.0|ISC|https://registry.npmjs.org/abbrev/-/abbrev-2.0.0.tgz||ISC|https://registry.npmjs.org/abbrev/-/abbrev-2.0.0.tgz|ebf9a1d44daed988
+  pkg:npm/accepts@1.3.8|MIT|https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz||MIT|https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz|3d802d8536b69b65
+  pkg:npm/array-flatten@1.1.1|MIT|https://registry.npmjs.org/array-flatten/-/array-flatten-1.1.1.tgz||MIT|https://registry.npmjs.org/array-flatten/-/array-flatten-1.1.1.tgz|3c254042cc167a6b
+  pkg:npm/body-parser@1.20.1|MIT|https://registry.npmjs.org/body-parser/-/body-parser-1.20.1.tgz||MIT|https://registry.npmjs.org/body-parser/-/body-parser-1.20.1.tgz|8d68bb69b4db6306
+  pkg:npm/bytes@3.1.2|MIT|https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz||MIT|https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz|fcd7fb4f2cd3c7a4
+  pkg:npm/call-bind@1.0.2|MIT|https://registry.npmjs.org/call-bind/-/call-bind-1.0.2.tgz||MIT|https://registry.npmjs.org/call-bind/-/call-bind-1.0.2.tgz|ecef856c28a1ac1e
+  pkg:npm/classnames@2.3.2|MIT|https://registry.npmjs.org/classnames/-/classnames-2.3.2.tgz||MIT|https://registry.npmjs.org/classnames/-/classnames-2.3.2.tgz|0926e16387051094
+  pkg:npm/colors@1.4.0|MIT|https://registry.npmjs.org/colors/-/colors-1.4.0.tgz||MIT|https://registry.npmjs.org/colors/-/colors-1.4.0.tgz|6be52a4e1e248198
+  nombre : 68
+[2026-11-30T22:06:36Z] urls de distribution, côté Nix : préfixes
+        7 
+        1 https://github.com/…
+       67 https://registry.npmjs.org/…
+[2026-11-30T22:06:36Z] urls de distribution, côté npm ci : préfixes
+        6 
+        1 git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678 
+        1 https://github.com/…
+       67 https://registry.npmjs.org/…
+[2026-11-30T22:06:36Z] licences : composants sans licence
+  npm ci : pkg:npm/npm-without-deps@1.0.0?download_url=https%3A%2F%2Fgithub.com%2Fhermetoproject%2Fintegration-tests%2Farchive%2Fb7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz 
+  Nix : pkg:npm/npm-without-deps@1.0.0?download_url=https%3A%2F%2Fgithub.com%2Fhermetoproject%2Fintegration-tests%2Farchive%2Fb7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz 
+[2026-11-30T22:06:36Z] ms : composants nommés ms dans chaque SBOM
+  npm ci : pkg:npm/ms@2.0.0 npm_test@1.1.0|ms@2.0.0
+  npm ci, imbriqués compris : pkg:npm/ms@2.0.0 npm_test@1.1.0|ms@2.0.0
+  npm ci, imbriqués compris : pkg:npm/ms@2.1.3 npm_test@1.1.0|send@0.18.0|ms@2.1.3
+[2026-11-30T22:06:36Z] témoin négatif, erreurs ignorées : composants 0
+[2026-11-30T22:06:36Z] (journal 6) écarts avec Hermeto, composants imbriqués compris
+ hors-ignorer :
+  Hermeto 77 | témoin 77 | communs 77
+  seulement Hermeto (0) : 
+  seulement témoin (0) : 
+ enligne :
+  Hermeto 77 | témoin 77 | communs 77
+  seulement Hermeto (0) : 
+  seulement témoin (0) : 
+ verrou-hors :
+  Hermeto 77 | témoin 77 | communs 77
+  seulement Hermeto (0) : 
+  seulement témoin (0) : 
+  composants imbriqués : 1
+[2026-11-30T22:06:36Z] (journal 6) cargo, mêmes écarts recomptés avec la fonction modifiée
+  Hermeto 92 | témoin 89 | communs 89
+  seulement Hermeto (3) : smawk@0.3.2 textwrap@0.15.2 unicode-linebreak@0.1.5 
+  seulement témoin (0) : 
+[2026-11-30T22:06:36Z] (journal 6) integrity : présente dans le .package-lock.json du node_modules de Nix ?
+  entrées : 82 ; avec integrity : 70 ; resolved vers le store : 0
+  npm ci, pour comparer : entrées 81 ; avec integrity : 71
+CODE DE SORTIE 0
+2026-11-30T22:06:36Z
