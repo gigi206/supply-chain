@@ -128,3 +128,21 @@ ce qu'ils contredisent.
 - **P5** : `preparer-deb` `588617b8` est celle du verifier du 16/11 (`s6b-verifier.log`, 2 mentions) : confiance haute maintenue.
 - Le diff archivé et `rejeu-go-4-copie.py` sont régénérés après ces corrections (47 lignes de chaque côté, inchangé : les
   corrections portent sur l'en-tête, les étapes neuves et l'aiguillage, hors de la partie copiée).
+
+## P1b et P3 (premier passage) : résultats (écrits à 2026-11-30T21:52:33Z)
+
+Accord « J'approuve et j'autorise » (message à 21:51:27Z), à « Approuves-tu la politique sur le fond et autorises-tu le
+téléchargement du .asc puis les pas de la VM ? » : politique approuvée sur le fond ; `asc_domaine`, `racine`, `go_domaine`,
+`transporter`, `verifier`, `repetition`, `vsa_essai` et `rebuild` autorisés.
+- **P1b** ([journal](e9-asc_domaine.log), 21:51:36Z) : HTTP 200 depuis `dl.google.com`, 833 octets, sha256 `0e606f10…` ;
+  `gpgv` : `VALIDSIG` de la sous-clé `0E225917…`. **Tenue.**
+- **P3, premier passage** ([journal](e9-racine-1.log), 21:51:38Z) : **bilan KO par un défaut du script, pas de la mesure.**
+  ssh recolle ses arguments en une seule ligne de commande : la liste des deux empreintes, qui contient une espace, est devenue
+  deux arguments, et tous les attendus suivants ont glissé d'un rang. Les valeurs mesurées sont celles prédites :
+  - sha256 `9849f4e0…` ; **`sqv` code 0, empreinte primaire `EB4C1BFD…` de la clé de Google** (la mesure non faite jusqu'ici) ;
+  - chroot sans Go `aec1c7a9…`, avec Go **`6e91a3c7…`** (696 913 920 octets), couche **`afb00709…`** : chacune affichée en
+    regard de l'attendu du rang précédent.
+  Seule `EB4C1BFD…` a été cherchée dans la sortie de `sqv` (premier mot de la liste coupée) : c'est celle que `sqv` imprime.
+- **Correction** (avant le second passage) : empreintes passées séparées par des virgules, découpées dans la VM, dans `racine`
+  et dans `go_domaine` ; commentaire daté dans le script. Journal raté renommé `e9-racine-1.log`. **Second passage : mêmes
+  attendus que P3**, `trixie-amd64-go.tar` refait (effacé puis recopié par l'étape).

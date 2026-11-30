@@ -49,6 +49,8 @@ CLE_GOOGLE=$HOME/.cache/supply-chain-poc/07d/asc-cle/google.gpg                 
 CLE_GOOGLE_ASC=$HOME/.cache/supply-chain-poc/07d/asc-cle/google.asc               # même clé en armure, pour sqv (sha256 54dea5f6…)
 ASC_DOMAINE=$HOME/.cache/supply-chain-poc/07d/asc/$GO_DOMAINE.asc
 EMPREINTES_GOOGLE="EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 0E225917414670F4442C250DFD533C07C264648F"   # clé primaire, sous-clé signataire
+# (passées à la VM séparées par des virgules : ssh recolle ses arguments en une ligne, une espace décalerait les suivants ;
+#  défaut du premier passage de racine, 30/11/2026, journal e9-racine-1.log)
 SANS_GO=aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086          # chroot de la 06 dans la VM (pas 1, V2)
 AVEC_GO=6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8          # étape 5 de la 07d, e9-racine-sec.log
 COUCHE_GO=sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 # couche 2 de 627a3614
@@ -77,14 +79,14 @@ etape_go_domaine() { # SUDO DANS LA VM : go1.26.10 sous /opt/go1.26.10 (même ve
   [ -n "$f" ] && [[ " $EMPREINTES_GOOGLE " == *" $f "* ]] && echo "OK   signature sur l'hôte (gpgv) : $f" || { echo "KO   signature sur l'hôte (étape asc_domaine d'abord)"; exit 1; }
   sur 'rm -rf -- /tmp/go-domaine && mkdir -m 0700 /tmp/go-domaine'
   scp -q "${SSH_OPTS[@]}" "$TELE/$GO_DOMAINE" "$ASC_DOMAINE" "$CLE_GOOGLE_ASC" "replay@$VM_IP:/tmp/go-domaine/" < /dev/null
-  sur sudo bash -s "$GO_DOMAINE" "$GO_DOMAINE_SHA" "$EMPREINTES_GOOGLE" <<'EOS'
+  sur sudo bash -s "$GO_DOMAINE" "$GO_DOMAINE_SHA" "${EMPREINTES_GOOGLE// /,}" <<'EOS'
 set -euo pipefail
 export LC_ALL=C
 cd /tmp/go-domaine
 [ "$(sha256sum < "$1" | cut -c1-64)" = "$2" ] && echo "OK   archive dans la VM : sha256 $2" || { echo "KO   archive dans la VM : sha256 différent"; exit 1; }
 s=$(sqv --keyring google.asc --signature-file "$1.asc" "$1" 2>&1); r=$?
 echo "sqv : code $r ; sortie : $(echo "$s" | paste -sd' ')"
-e=0; for f in $3; do echo "$s" | grep -qx "$f" && e=1; done
+e=0; for f in ${3//,/ }; do echo "$s" | grep -qx "$f" && e=1; done
 [ $r = 0 ] && [ $e = 1 ] && echo "OK   signature acceptée par sqv dans la VM" || { echo "KO   signature dans la VM"; exit 1; }
 [ ! -e /opt/go1.26.10 ] || { echo "REFUS : /opt/go1.26.10 existe déjà"; exit 1; }
 echo "/usr/local/go avant : $(/usr/local/go/bin/go version)"
@@ -109,7 +111,7 @@ etape_racine() { # VM, compte replay, SANS sudo : chroot de la 06 + Go amont, co
   sur 'rm -rf -- /home/replay/s6b/racine && mkdir -m 0700 /home/replay/s6b/racine'
   scp -q "${SSH_OPTS[@]}" "$x/racine.tar" "replay@$VM_IP:/home/replay/s6b/racine/" < /dev/null
   vider ~/.cache/supply-chain-poc/07d/e9/racine
-  sur bash -s "$GO_AMONT" "$GO_AMONT_SHA" "$EMPREINTES_GOOGLE" "$SANS_GO" "$AVEC_GO" "$COUCHE_GO" <<'EOS'
+  sur bash -s "$GO_AMONT" "$GO_AMONT_SHA" "${EMPREINTES_GOOGLE// /,}" "$SANS_GO" "$AVEC_GO" "$COUCHE_GO" <<'EOS'
 set -uo pipefail
 export LC_ALL=C
 umask 022
@@ -122,7 +124,7 @@ echo "## archive Go amont, vérifiée dans la VM"
 ok "sha256 (publié par go.dev)" "$(sha256sum < "$1" | cut -c1-64)" "$2"
 s=$(sqv --keyring google.asc --signature-file "$1.asc" "$1" 2>&1); r=$?
 echo "sqv : code $r ; sortie : $(echo "$s" | paste -sd' ')"
-e=0; for f in $3; do echo "$s" | grep -qx "$f" && e=1; done
+e=0; for f in ${3//,/ }; do echo "$s" | grep -qx "$f" && e=1; done
 [ $r = 0 ] && [ $e = 1 ] && echo "OK   signature .asc acceptée par sqv, empreinte de la clé de Google" || { echo "KO   signature .asc"; ko=1; }
 [ $ko = 0 ] || { echo "bilan : archive refusée, racine non construite"; exit 1; }
 echo "## chroot de la 06, recopié"
