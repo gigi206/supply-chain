@@ -1,0 +1,44 @@
+2026-11-30T22:20:12Z
+[2026-11-30T22:20:12Z] début du témoin bundler
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/src
+  outils : /nix/store/nsdy0mnb0faa2bl5hn8nmzkd29qhazvp-cdx-temoin-bundler-outils ; ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-linux] ; gem 3.7.2
+[2026-11-30T22:20:14Z] BU1 : versions de cyclonedx-ruby servies par rubygems.org (API publique)
+  1.1.0 | publiée 2019-07-13T02:58:56.023Z | sha a6d2ee6824fbd881 | licences Apache-2.0
+  dernière version non préliminaire : 1.1.0
+[2026-11-30T22:20:14Z] installation de cyclonedx-ruby 1.1.0 et de ses dépendances (gem install, réseau, HOME privé)
+  gems fournis avec ruby : /nix/store/6s7b1qc06dp68hr717qx46vbbxbcsc4y-ruby-3.4.13/lib/ruby/gems/3.4.0
+  dépendances déclarées : [{"name":"json","requirements":"~> 2.2"},{"name":"nokogiri","requirements":"~> 1.8"},{"name":"ostruct","requirements":"~> 0.1"},{"name":"rest-client","requirements":"~> 2.0"}] ; sha de la version : a6d2ee6824fbd881f7a66092ecbe152422fd068e822709e9fa2648656b006900
+  codes : CODE 0 CODE 0  ; 11 gems installés ; extensions compilées : 1
+  json chargé : 2.9.1
+  sha256 du paquet cyclonedx-ruby téléchargé : a6d2ee6824fbd881f7a66092ecbe152422fd068e822709e9fa2648656b006900
+    Successfully installed netrc-0.11.0
+    Successfully installed mime-types-data-3.2026.1129
+    Successfully installed logger-1.7.0
+    Successfully installed mime-types-3.7.1
+    Successfully installed domain_name-0.7.20261117
+    Successfully installed http-cookie-1.1.6
+    Successfully installed http-accept-1.7.0
+    Successfully installed rest-client-2.1.0
+    Building native extensions. This could take a while...
+    Successfully installed racc-1.8.1
+    Successfully installed nokogiri-1.19.7-x86_64-linux-gnu
+    Successfully installed cyclonedx-ruby-1.1.0
+  commande : cyclonedx-ruby
+    Usage: cyclonedx-ruby [options]
+        -v, --[no-]verbose               Run verbosely
+        -p, --path path                  (Required) Path to Ruby project directory
+        -o, --output bom_file_path       (Optional) Path to output the bom.xml file to
+        -h, --help                       Show help message
+[2026-11-30T22:20:18Z] BU2 : en ligne
+  enligne : code 1 ; fichier : non ; avertissements « couldn't be fetched » : 0 ; dernière ligne : 	from /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/outil/bin/cyclonedx-ruby:25:in '<main>'
+[2026-11-30T22:20:18Z] BU3 : hors réseau
+  hors : code 1 ; fichier : non ; avertissements « couldn't be fetched » : 0 ; dernière ligne : 	from /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/outil/bin/cyclonedx-ruby:25:in '<main>'
+[2026-11-30T22:20:19Z] BU2 : contenu
+  specs du Gemfile.lock principal : 61
+  en ligne, composants : 
+[2026-11-30T22:20:19Z] BU4 : contre le SBOM attendu de Hermeto
+  gems omis en ligne : 
+[2026-11-30T22:20:19Z] fin du témoin bundler ; sha256 des SBOM gardés
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+CODE DE SORTIE 0
+2026-11-30T22:20:19Z

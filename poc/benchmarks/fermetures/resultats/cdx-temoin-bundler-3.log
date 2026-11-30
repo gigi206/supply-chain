@@ -1,0 +1,41 @@
+2026-11-30T22:19:47Z
+[2026-11-30T22:19:47Z] début du témoin bundler
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/src
+  outils : /nix/store/nsdy0mnb0faa2bl5hn8nmzkd29qhazvp-cdx-temoin-bundler-outils ; ruby 3.4.13 (2026-11-19 revision 48857d6f2e) +PRISM [x86_64-linux] ; gem 3.7.2
+[2026-11-30T22:19:49Z] BU1 : versions de cyclonedx-ruby servies par rubygems.org (API publique)
+  1.1.0 | publiée 2019-07-13T02:58:56.023Z | sha a6d2ee6824fbd881 | licences Apache-2.0
+  dernière version non préliminaire : 1.1.0
+[2026-11-30T22:19:49Z] installation de cyclonedx-ruby 1.1.0 et de ses dépendances (gem install, réseau, HOME privé)
+  gems fournis avec ruby : /nix/store/6s7b1qc06dp68hr717qx46vbbxbcsc4y-ruby-3.4.13/lib/ruby/gems/3.4.0
+  code 1 ; 11 gems installés ; extensions compilées : 2
+    Successfully installed netrc-0.11.0
+    Successfully installed mime-types-data-3.2026.1129
+    Successfully installed logger-1.7.0
+    Successfully installed mime-types-3.7.1
+    Successfully installed domain_name-0.7.20261117
+    Successfully installed http-cookie-1.1.6
+    Successfully installed http-accept-1.7.0
+    Successfully installed rest-client-2.1.0
+    Successfully installed ostruct-0.6.3
+    Building native extensions. This could take a while...
+    Successfully installed racc-1.8.1
+    Successfully installed nokogiri-1.19.7-x86_64-linux-gnu
+    Building native extensions. This could take a while...
+    ERROR:  Error installing cyclonedx-ruby:
+    	ERROR: Failed to build gem native extension.
+    /nix/store/6s7b1qc06dp68hr717qx46vbbxbcsc4y-ruby-3.4.13/lib/ruby/3.4.0/mkmf.rb:528:in 'MakeMakefile#try_do': The compiler failed to generate an executable file. (RuntimeError)
+  commande : 
+    env: '/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/outil/bin/' : Permission refusée
+[2026-11-30T22:19:51Z] BU2 : en ligne
+  enligne : code 126 ; fichier : non ; avertissements « couldn't be fetched » : 0 ; dernière ligne : env: '/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/outil/bin/' : Permission refusée
+[2026-11-30T22:19:51Z] BU3 : hors réseau
+  hors : code 126 ; fichier : non ; avertissements « couldn't be fetched » : 0 ; dernière ligne : unshare: failed to execute /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/outil/bin/: Permission denied
+[2026-11-30T22:19:51Z] BU2 : contenu
+  specs du Gemfile.lock principal : 61
+  en ligne, composants : 
+[2026-11-30T22:19:51Z] BU4 : contre le SBOM attendu de Hermeto
+  gems omis en ligne : 
+[2026-11-30T22:19:51Z] fin du témoin bundler ; sha256 des SBOM gardés
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+CODE DE SORTIE 0
+2026-11-30T22:19:51Z

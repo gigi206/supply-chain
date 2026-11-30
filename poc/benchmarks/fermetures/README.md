@@ -4152,3 +4152,32 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
   - **Seulement chez Hermeto** : l'artefact `generic` (`pnpm-11.9.0.tgz`), le paquet de l'espace de travail `ui@1.0.0`, et les deux paquets jsr sous leur nom jsr (`@hono/hono`, `@hono/zod-validator`).
   - **Seulement chez pnpm** : ces deux paquets sous leur nom de compatibilité npm (`@jsr/hono__hono`, `@jsr/hono__zod-validator`).
   - **Licences et arêtes** : Hermeto en a 0 et 0, `pnpm sbom` 9 licences et 11 arêtes, quand il a le store.
+
+### Témoin bundler (verdicts consignés à 22:22:17 UTC)
+
+**Sans récupération par Nix** : bundix n'est pas couvert par l'accord, et `bundlerEnv` exige un `gemset.nix`.
+
+**Journaux** : [cdx-temoin-bundler-1](resultats/cdx-temoin-bundler-1.log) à [-7](resultats/cdx-temoin-bundler-7.log), de 22:18:40 à 22:21:58 UTC.
+- **Journaux 1 à 3** : l'installation échoue. `gem install` veut compiler json 2.21.2, et le gcc du poste ne lie pas contre la glibc du ruby de Nix. Ni `--conservative` ni l'ajout des gems de ruby au `GEM_PATH` n'y changent rien.
+- **Journal 4** : les dépendances déclarées (API v2 de rubygems.org) sont installées sauf json, puis `cyclonedx-ruby` sans résolution de dépendances. Il utilise json 2.9.1, fourni avec ruby, qui satisfait « ~> 2.2 ». **Aucun compilateur n'a été installé.** Mais la 1.1.0 n'a pas d'option `-f`.
+- **Journal 5** : passage de référence, en XML, converti en JSON minimal par `xml2json.py` pour les comptes.
+- **Journaux 6 et 7** : lectures, sans relance. Le journal 7 interroge l'API publique de rubygems.org.
+
+**Installé** :
+- ruby 3.4.13 de nixpkgs ;
+- `cyclonedx-ruby` 1.1.0. Le sha256 du paquet téléchargé est égal au `sha` publié par rubygems.org, `a6d2ee68…` ;
+- 10 gems de dépendances, dont nokogiri 1.19.7 précompilé pour x86_64-linux ;
+- racc, dont l'extension native a été construite à l'installation.
+
+**Verdicts** :
+- **BU1** : démentie. rubygems.org ne sert qu'**une** version, la 1.1.0, publiée le 13/07/2019. Les v1.2.0 et `master` de GitHub n'y sont pas.
+- **BU2** : tenue, avec deux défauts de plus.
+  - **En ligne** : 59 composants (53 nom@version), 58 licences (`mygem` sans), 59 empreintes, **0 arête**. Le document est en CycloneDX 1.1.
+  - **Gem git attribué au registre** : `json-schema` 3.0.0 vient du dépôt git `3scale/json-schema`, mais le SBOM lui donne le PURL nu, la licence et le `sha` du gem de même nom sur rubygems.org. Hermeto, lui, écrit `vcs_url` avec le commit.
+  - **Plateforme** : pour chaque nom et version, l'outil prend la première entrée du registre. `nokogiri` apparaît 7 fois, une par plateforme du verrou, toujours avec l'empreinte de la variante `ruby`. Pour `date`, `nio4r`, `racc` et `websocket-driver`, l'empreinte écrite est celle de la variante **java**, alors que le verrou porte la variante `ruby` (journal 7).
+  - **Contre le bloc `CHECKSUMS` du verrou** : 48 des 53 nom@version ont la même empreinte. Les 5 autres sont ces 4 gems java et `json-schema`.
+- **BU3** : en partie. Hors réseau, il écrit **0 gem et finit sans erreur**. Sans `-v`, il n'affiche aucun avertissement : la seule trace est « 0 gems were written ».
+- **BU4** : en partie. 53 des 55 nom@version de Hermeto sont présents.
+  - Il manque les deux gems locaux (`tmp`, `quux`), comme prévu.
+  - Le gem git n'est pas absent, contrairement à la prédiction : il est attribué au registre (voir BU2).
+  - Le verrou propre à `quux` n'est pas lu, ce qui n'est pas mesuré à part.
