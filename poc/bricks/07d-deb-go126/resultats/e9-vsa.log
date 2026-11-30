@@ -1,0 +1,74 @@
+# rejeu-go-4.sh vsa, 2026-11-30T22:17:29Z, HEAD 1d56ff9e, script 8dc5448bde1adda0
+politique : https://github.com/gigi206/supply-chain/blob/9d98a475/poc/bricks/07d-deb-go126/rejeu/politique-replay-deb-go.md
+vsa_deb.py de HEAD (1d56ff9e) : 8ef988ea266e92abfe9cf73b3706ef2d9f0f0d297279ad2c4b2165f7718ad370
+b7d9e35f3fd85a568cf062468b9966804b95b85f07ae344a2dd0ab2955fcb654  politique-replay-deb.md
+8ef988ea266e92abfe9cf73b3706ef2d9f0f0d297279ad2c4b2165f7718ad370  vsa_deb.py
+8ef988ea266e92abfe9cf73b3706ef2d9f0f0d297279ad2c4b2165f7718ad370  vsa_deb.py
+b7d9e35f3fd85a568cf062468b9966804b95b85f07ae344a2dd0ab2955fcb654  politique-replay-deb.md
+## vsa_deb.py (dans la VM, unshare -rn)
+## vérification des entrées (~/s6b/r3/verifie.txt)
+OK   verifier_deb.py sans KO : ko=0
+## résultat de la reconstruction (~/s6b/r4/resultat.txt)
+OK   verdict de rebuild_deb.sh : PASSED
+OK   manifeste reconstruit : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   sortie de rebuild_deb.sh : code 0
+OK   lien coupé au départ (porteuse à 0) : {'porteuse_enp1s0': '0'}
+OK   lien toujours coupé à la fin : enp1s0=0 
+## provenance : bundle horodaté de l'invocation, revérifié ici
+OK   racine de confiance de la TSA construite ici
+OK   bundles de l'invocation c8945ca4-2fe4-47f8-8555-8e0d485aeb7a parmi 6 : ['bundle-b978ca9f1a2bc0c6']
+OK   signature de Chains et jeton de la TSA du bundle (cosign verify-blob-attestation)
+OK   énoncé identique à la provenance vérifiée par verifier_deb.py
+## politique, sections 1 et 3 (niveaux et délai)
+OK   _type et predicateType
+OK   builder.id
+OK   buildType
+OK   sujet de la provenance
+OK   timeVerified 2026-11-30T21:57:40Z au moins 24 h après finishedOn 2026-11-27T16:13:44Z
+{
+ "verifier": {
+  "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+  "version": {
+   "sbuild": "0.89.3+deb13u4",
+   "mmdebstrap": "1.5.7-1+deb13u1",
+   "dpkg-dev": "1.22.22",
+   "go": "go1.26.10",
+   "verifier_deb.py": "e5c224b7961237cb74c05903d237f73c221d49783a8e3fe22a9c75c99e882ef1",
+   "rebuild_deb.sh": "c00c987a04a49b1aa5c0d20444bc8454993dfeacfed9351c1182767adb30995a",
+   "vsa_deb.py": "8ef988ea266e92abfe9cf73b3706ef2d9f0f0d297279ad2c4b2165f7718ad370"
+  }
+ },
+ "timeVerified": "2026-11-30T21:57:40Z",
+ "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6",
+ "policy": {
+  "uri": "https://github.com/gigi206/supply-chain/blob/9d98a475/poc/bricks/07d-deb-go126/rejeu/politique-replay-deb-go.md",
+  "digest": {
+   "sha256": "b7d9e35f3fd85a568cf062468b9966804b95b85f07ae344a2dd0ab2955fcb654"
+  }
+ },
+ "inputAttestations": [
+  {
+   "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:dc03a95dfcb1d4ca6ef3115f3b32425d1918dd2a572b0d5d14d85d0b52faa720",
+   "digest": {
+    "sha256": "dc03a95dfcb1d4ca6ef3115f3b32425d1918dd2a572b0d5d14d85d0b52faa720"
+   }
+  }
+ ],
+ "verificationResult": "PASSED",
+ "verifiedLevels": [
+  "POC_REPLAY_BIT_IDENTIQUE"
+ ],
+ "slsaVersion": "1.2"
+}
+énoncé écrit : enonce.json
+## signature (dans la VM, unshare -rn ; clé du domaine de la 10)
+signing-config sans service : code 0 ; {'mediaType': 'application/vnd.dev.sigstore.signingconfig.v0.2+json', 'rekorTlogConfig': {}, 'tsaConfig': {}}
+attest-blob : code 0
+verify-blob-attestation, clé du domaine : code 0 ; Verified OK
+bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; tlog : None ; horodatage : None ; énoncé identique à enonce.json : True
+df6085eac235450b05cb28458e44a844eb4adbe617c055c46702a455ae536fa1  enonce.json
+f2462c3502a372cb020eff4ac4d0eb44d3b4d052a1e779c355a764a1c418296b  vsa.bundle.json
+## copies archivées
+df6085eac235450b05cb28458e44a844eb4adbe617c055c46702a455ae536fa1  e9-vsa-enonce.json
+f2462c3502a372cb020eff4ac4d0eb44d3b4d052a1e779c355a764a1c418296b  e9-vsa.bundle.json
+# fin 2026-11-30T22:17:31Z

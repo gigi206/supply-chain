@@ -1,0 +1,47 @@
+{
+ "_type": "https://in-toto.io/Statement/v1",
+ "subject": [
+  {
+   "name": "sc-stockage.poc.test:5000/builds/sample-app-deb",
+   "digest": {
+    "sha256": "17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6"
+   }
+  }
+ ],
+ "predicateType": "https://slsa.dev/verification_summary/v1",
+ "predicate": {
+  "verifier": {
+   "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+   "version": {
+    "sbuild": "0.89.3+deb13u4",
+    "mmdebstrap": "1.5.7-1+deb13u1",
+    "dpkg-dev": "1.22.22",
+    "go": "go1.26.10",
+    "verifier_deb.py": "e5c224b7961237cb74c05903d237f73c221d49783a8e3fe22a9c75c99e882ef1",
+    "rebuild_deb.sh": "c00c987a04a49b1aa5c0d20444bc8454993dfeacfed9351c1182767adb30995a",
+    "vsa_deb.py": "8ef988ea266e92abfe9cf73b3706ef2d9f0f0d297279ad2c4b2165f7718ad370"
+   }
+  },
+  "timeVerified": "2026-11-30T21:57:40Z",
+  "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6",
+  "policy": {
+   "uri": "https://github.com/gigi206/supply-chain/blob/9d98a475/poc/bricks/07d-deb-go126/rejeu/politique-replay-deb-go.md",
+   "digest": {
+    "sha256": "b7d9e35f3fd85a568cf062468b9966804b95b85f07ae344a2dd0ab2955fcb654"
+   }
+  },
+  "inputAttestations": [
+   {
+    "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:dc03a95dfcb1d4ca6ef3115f3b32425d1918dd2a572b0d5d14d85d0b52faa720",
+    "digest": {
+     "sha256": "dc03a95dfcb1d4ca6ef3115f3b32425d1918dd2a572b0d5d14d85d0b52faa720"
+    }
+   }
+  ],
+  "verificationResult": "PASSED",
+  "verifiedLevels": [
+   "POC_REPLAY_BIT_IDENTIQUE"
+  ],
+  "slsaVersion": "1.2"
+ }
+}

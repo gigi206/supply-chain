@@ -212,3 +212,36 @@ amont vérifié par sha256 et signature), le deb 1.0.0-4 identique à celui de l
 **Reste, dans l'ordre** : relecture par le propriétaire des quatre commits de la liste revue ; poussée de HEAD (« Pousse »,
 commit nommé) ; P9 `vsa` avec `POLITIQUE_COMMIT=9d98a475` (dernier commit qui touche la politique, sha256 `b7d9e35f…`) ;
 P10 `pousser_vsa` (accord nommé) ; P11 `lire_vsa` ; P12 porte (accord, avant le 03/12 à 11:17Z) ; P13 relevé de Zot.
+
+## Poussée, P9 à P13 : résultats (écrits à 2026-11-30T22:19:27Z)
+
+- **Poussée** : « Pousse 1d56ff9e » (message à 22:16:44Z), après relecture de la liste revue. `verif-push.sh` tenu (363 = 363
+  fichiers) ; `2d46c159..1d56ff9e` poussé à 22:16:57Z ; `ls-remote` = `1d56ff9e`. Rien commité ensuite avant `vsa` (garde : HEAD
+  sur une branche distante).
+- Accord « J'autorise les trois » (message à 22:17:20Z), à « Autorises-tu la signature de la VSA, son push dans Zot, puis la
+  porte rejouée ? ».
+- **P9** ([journal](e9-vsa.log), 22:17:29Z à 22:17:31Z, `POLITIQUE_COMMIT=9d98a475`) : toutes les conditions OK (porteuse à 0
+  au départ et à la fin, bundle de `c8945ca4` unique et revérifié, délai) ; **énoncé `PASSED`**, sujet `17cc214b`,
+  `POC_REPLAY_BIT_IDENTIQUE`, `timeVerified` 21:57:40Z, politique à `9d98a475` (sha256 `b7d9e35f…`), `inputAttestations` =
+  bundle `dc03a95d…`, `verifier.version.go` = go1.26.10 ; signé dans la VM sous `unshare -rn` par la clé du domaine, sans
+  journal de transparence ni horodatage, revérifié. Énoncé `df6085ea…`, bundle `f2462c35…` ([énoncé](e9-vsa-enonce.json),
+  [bundle](e9-vsa.bundle.json)). **Tenue.**
+- **P10** ([journal](e9-pousser_vsa.log), 22:17:36Z à 22:17:40Z) : bundle revérifié sur l'hôte sans connexion hors de Zot ;
+  **manifeste `5bca79d7…`** poussé par digest dans `builds/vsa/sample-app-deb` (compte `poc-replay`), seul referrer de
+  `17cc214b` ; referrers (0) et étiquettes de `builds/sample-app-deb` inchangés. **Tenue.**
+- **P11** ([journal](e9-lire_vsa.log), 22:17:45Z) : VSA acceptée par la clé du domaine, refusée par celle de Chains ; provenance
+  refusée par la clé du domaine, acceptée par celle de Chains (6 énoncés) ; aucune connexion hors de Zot. **Tenue.**
+- **P12** ([journal](porte-go-9-juger.log), 22:17:50Z) : J0 liste du cluster = dépôt, 0 PipelineRun en cours ; **deb `17cc214b`** :
+  ec en succès, sans violation, `trusted_task.tagged`, **horodatage 6/6**, les 5 règles du PoC, **VSA `ok` (1/1 retenue)**,
+  **scan `ok`** ; deb `60f25f5c` : `true`, 8/8, VSA et scan `ok`. **0 écart. Tenue.** Non prédit : la durée du conteneur `ec`
+  (6ᵉ champ de `VERDICT`) vaut 3 s, contre 1 s le 27/11 ; ce n'est pas un critère.
+- **P13** : `releve-zot.sh`, additif daté (le cas VSA de `17cc214b` passe à 1, « après le rejeu de la 10 ») ; passage `-5`
+  ([journal](../../20-kpi/resultats/e1-releve-zot-5.log)) : **21 cas, 0 écart**, `17cc214b` avec 6 attestations, VEX 1, VSA 1,
+  scan, provenance SLSA v1. Les 4 lignes jeton|token sont des masques, comme dans `-4`. **Tenue.**
+- **Grafana** ([journal](e9-vsa-loki.log), lu à 22:18:27Z par l'auditeur, script [`vsa-loki.sh`](../vsa-loki.sh)) : `HEAD` 404,
+  `POST` 401 puis 202 `poc-replay`, `PUT` du blob 201, `PUT` du manifeste 401 puis 201 `poc-replay`, puis les lectures de
+  `pousser_vsa` et de `lire_vsa`. Conforme au 25/11.
+
+**Étape 9 : faite.** Le deb 1.0.0-4 `17cc214b` a sa VSA (`PASSED`, bit identique), signée par le domaine après un rebuild hors
+ligne sur une racine avec Go amont refaite par le domaine, poussée dans Zot, lue dans Grafana, et retenue par la porte. Écarts
+du parcours : `gpgv` absent (V3), défaut d'arguments de `racine` (premier passage), durée de P6. `sc-replay` reste démarrée.

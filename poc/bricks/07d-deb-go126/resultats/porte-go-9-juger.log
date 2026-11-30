@@ -1,0 +1,20 @@
+# porte-go-9.sh juger, 2026-11-30T22:17:50Z, 1d56ff9e, journal porte-go-9-juger.log
+accord du propriétaire, recopié : « J'autorise les trois »
+OK   J0 taches.yml du cluster = dépôt (étape poser) : 95a9f5faa9f65411
+OK   J0 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29934618
+## deb neuf builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (prédiction : ec en succès, sans violation ; horodatage complet ; VSA et scan ok ; Job réussi)
+VERDICT|07d-deb9|true||trusted_task.tagged|3|ok|6/6 enveloppe(s) couverte(s), 6 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   J1 deb neuf : succès de ec : true
+OK   J1 deb neuf : violations : 
+OK   J1 deb neuf : avertissements : trusted_task.tagged
+OK   J1 deb neuf : horodatage, enveloppes toutes couvertes (6/6) : ok|toutes
+OK   J1 deb neuf : règles du PoC parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   J2 deb neuf : VSA : ok
+OK   J2 deb neuf : scan : ok
+## deb en service builds/sample-app-deb@sha256:60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e (non-régression ; prédiction : verdict de s6a-porte.log du 23/11)
+VERDICT|07d-deb9-06|true||trusted_task.tagged|3|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|5 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   J3 deb en service : succès, violations, avertissements : true||trusted_task.tagged
+OK   J3 deb en service : horodatage, enveloppes toutes couvertes : ok|toutes
+OK   J3 deb en service : VSA, scan : ok|ok
+écarts : 0

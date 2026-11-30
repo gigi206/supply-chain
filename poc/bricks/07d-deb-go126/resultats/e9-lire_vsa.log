@@ -1,0 +1,11 @@
+# rejeu-go-4.sh lire_vsa, 2026-11-30T22:17:45Z, HEAD 1d56ff9e, script 8dc5448bde1adda0
+OK   VSA par COSIGN_REPOSITORY, clé de VSA : accepte (1 vérifiée(s) ; )
+OK   VSA par COSIGN_REPOSITORY, clé de VSA : aucune connexion hors de Zot (1 connect())
+OK   VSA par COSIGN_REPOSITORY, clé de Chains : refus (0 vérifiée(s) ; Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0)
+OK   VSA par COSIGN_REPOSITORY, clé de Chains : aucune connexion hors de Zot (1 connect())
+OK   provenance (tag .att), clé de VSA : refus (0 vérifiée(s) ; Error: no matching attestations: accepted signatures do not match threshold, Found: 0, Expected 1)
+OK   provenance (tag .att), clé de VSA : aucune connexion hors de Zot (1 connect())
+OK   témoin : provenance (tag .att), clé de Chains : accepte (6 vérifiée(s) ; )
+OK   témoin : provenance (tag .att), clé de Chains : aucune connexion hors de Zot (1 connect())
+bilan : tout OK
+# fin 2026-11-30T22:17:46Z

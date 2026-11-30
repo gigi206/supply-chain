@@ -1212,3 +1212,11 @@ domaine, égale à la couche de l'image de builder `627a3614`** (sha256 de go.de
 `/opt` ; 6 bundles vérifiés, provenance `c8945ca4`, 0 KO ; répétition puis **rebuild lien coupé `PASSED` : deb `b87f58bd…`,
 manifeste `17cc214b…`**, la VM n'ayant rien émis. [Prédictions et résultats](resultats/e9-predictions.md). Reste : poussée
 (après relecture de la liste revue), VSA, push de la VSA, porte, relevé de Zot.
+
+## Additif (note de 2026-11-30T22:19:27Z) : étape 9 faite
+
+Poussée de `1d56ff9e` (« Pousse 1d56ff9e »), puis sur « J'autorise les trois » : **VSA du deb `17cc214b` signée `PASSED`**
+(politique `9d98a475`, provenance `c8945ca4`, go1.26.10), poussée dans `builds/vsa/sample-app-deb` (`5bca79d7`), relue avec
+les clés croisées ; **porte rejouée : VSA et scan `ok`, 0 écart** ; `releve-zot.sh` 21 cas, 0 écart ; trace du push lue dans
+Grafana. [Résultats](resultats/e9-predictions.md). Toutes les étapes de la carte sont faites : suite, la clôture de la 07d
+(réserves et décisions à prendre).

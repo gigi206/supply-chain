@@ -1,0 +1,21 @@
+# rejeu-go-4.sh pousser_vsa, 2026-11-30T22:17:36Z, HEAD 1d56ff9e, script 8dc5448bde1adda0
+## bundle archivé, revérifié sur l'hôte
+verify-blob-attestation, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+OK   énoncé du bundle identique à e9-vsa-enonce.json ; sujet sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f… ; PASSED ; ['POC_REPLAY_BIT_IDENTIQUE'] ; timeVerified 2026-11-30T21:57:40Z
+## sujet dans Zot (lecture anonyme)
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6", "size": 400}
+referrers du deb dans builds/sample-app-deb, avant : 0
+étiquettes de builds/sample-app-deb, avant : {"name":"builds/sample-app-deb","tags":["sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.att","sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.sig","sha256-60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e.att","sha256-60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e.sig","sha256-734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97.att","sha256-734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97.sig"]}
+## push (poc-replay, par digest, dans builds/vsa/sample-app-deb)
+blob du bundle poussé
+config vide poussée
+Digest: sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75
+## relecture anonyme
+referrers du deb dans builds/vsa/sample-app-deb : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75')]
+étiquettes de builds/vsa/sample-app-deb : {"name":"builds/vsa/sample-app-deb","tags":[]}
+OK   referrers du deb dans builds/sample-app-deb inchangés (0)
+OK   étiquettes de builds/sample-app-deb inchangées
+manifeste poussé : sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75 (copie : resultats/e9-vsa-manifeste.json)
+bilan : tout OK
+# fin 2026-11-30T22:17:40Z

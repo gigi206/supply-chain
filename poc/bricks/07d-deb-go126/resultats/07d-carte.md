@@ -161,3 +161,5 @@ Suite de la carte, après l'additif du 27/11 :
 | 21:53:44 (30/11) | 21:55:42Z | étape 9 : attente de P6 (repetition), lecture, P8 `vsa_essai`, lancement de P7 (`rebuild`, lien coupé), consignation |
 | 21:55:42 (30/11) | 21:56:50Z | étape 9, pendant P7 : liste revue à relire (diff archivé), règle d'âge du scan lue, `porte-go-9.sh` écrit, prédictions P12 et P13 |
 | 22:15:33 (30/11) | 22:15:55Z | étape 9 : lecture de P7 (`rebuild`), contrôle des journaux, consignation (début : fin du journal de P7 ; attente non comptée) |
+| 22:16:44 (30/11) | 22:16:57Z | étape 9 : contrôle avant poussée et poussée de 1d56ff9e, `ls-remote` (début : message « Pousse 1d56ff9e ») |
+| 22:17:20 (30/11) | 22:19:27Z | étape 9 : P9 `vsa`, P10 `pousser_vsa`, P11 `lire_vsa`, P12 porte (arrière-plan), trace Loki (script, sonde des trames), P13 relevé de Zot, consignation (début : message « J'autorise les trois ») |

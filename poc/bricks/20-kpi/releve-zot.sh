@@ -122,7 +122,9 @@ attendu "provenance SLSA v1 dans le .att du deb 734e2abd" "$(grep -c '^ATT|build
 # de 17cc214b ci-dessous, plus pour celui de 734e2abd. VEX chi 5639b111 (07a/resultats/piece8-signer-signer-sample-app-deb-17cc214b.log) ;
 # scans de R8b et R9h, puis du CronJob quotidien (d'où « au moins un »).
 attendu "VEX du deb 17cc214b (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vex/sample-app-deb)" 1
-attendu "VSA du deb 17cc214b (builds/vsa/sample-app-deb), avant le rejeu de la 10" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vsa/sample-app-deb)" 0
+# Additif du 2026-11-30 (07d, étape 9) : 0 jusqu'au rejeu de la 10 ; 1 depuis le push de la VSA du deb (manifeste 5bca79d7,
+# 07d/resultats/e9-pousser_vsa.log, 22:17:40Z).
+attendu "VSA du deb 17cc214b (builds/vsa/sample-app-deb), après le rejeu de la 10" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vsa/sample-app-deb)" 1
 attendu "au moins un scan du deb 17cc214b" "$([ "$(compte builds/sample-app-deb 17cc214b1e0f builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
 attendu "provenance SLSA v1 dans le .att du deb 17cc214b" "$(grep -c '^ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
 attendu "prédicats licences/v1" "$(grep -c '|https://supply-chain.example/licences/v1|' "$T/lignes" || true)" 0
