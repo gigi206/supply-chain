@@ -1,0 +1,20 @@
+# scan-go-4.sh cible, 2026-11-30T20:08:48Z, 4bbd1f4c, journal scan-go-4-cible.log
+accord du propriétaire, recopié : « J'autorise les deux »
+OK   C0 cible en place : 734e2abd,734e2abd,734e2abd
+OK   C1 différences hors IMAGE : 0
+OK   C1 IMAGE rendues : 17cc214b,17cc214b,17cc214b
+OK   C1 autres variables des conteneurs d'init inchangées : 0
+replace : code 0
+OK   C4 cible après : 17cc214b,17cc214b,17cc214b
+job scan-sample-app-deb-07d-200849 : code 0
+Job : début 2026-11-30T20:08:49Z, fin 2026-11-30T20:11:01Z, réussi 1
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-deb|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 2 s
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:e2c547cad3d4aca8a6008f3934a903d1acbae6e30eb4f735c35c17a3537f96f8, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   C5 Job réussi : 1
+OK   C5 VEX| : aucun document pour 17cc214b : 1
+OK   C6 SCAN| : deb neuf, 5 vulnérabilités, 0 KEV, 0 écartée par un VEX : 1
+OK   C6 PUBLIE| : scan publié, referrer de 17cc214b : 1
+OK   C7 referrers de scan de 17cc214b dans Zot (anonyme) : 1
+C7 dernier scan de 17cc214b dans Zot : 2026-11-30T20:10:56Z
+écarts : 0

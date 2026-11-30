@@ -700,3 +700,28 @@ Réserves écrites d'avance :
 Dernier scan de `734e2abd` : 2026-11-30T11:17:28Z. Ce n'est pas une contradiction avec le 11:17:24Z relevé avant les prédictions :
 le script lit l'annotation `org.opencontainers.image.created` du manifeste, et le relevé lisait `scannedAt` dans l'énoncé.
 Jobs présents : les trois passages planifiés des 28, 29 et 30/11. **Tenue.** Suite : R8b, R8c et R8d, sur accord nommé.
+
+## R8b à R8e : résultats (écrits à 2026-11-30T20:11:41Z)
+
+Accord du propriétaire « J'autorise les deux », verbatim (message à 20:08:39Z), sur la question « Autorises-tu R8b (CronJob et Job du
+scanner) puis R8c-R8d (sc-stockage) sur 17cc214b ? » (options « J'autorise les deux » et « Le cluster seulement »).
+
+- **R8b** : `cible` à 20:08:48Z, HEAD `4bbd1f4c` ; [journal](scan-go-4-cible.log) : **10 OK, 0 écart**. CronJob remplacé, `IMAGE`
+  `17cc214b` ×3 ; Job `scan-sample-app-deb-07d-200849` de 20:08:49Z à 20:11:01Z, réussi ; `VEX|0 énoncé(s)…|cosign code 1` ;
+  `SCAN|…17cc214b…, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX` ; scan publié `builds/scan/sample-app-deb@sha256:e2c547ca…`,
+  referrer de `17cc214b`, relu en anonyme (créé à 20:10:56Z). **Tenue.**
+- **R8c** : `fraicheur` à 20:11:04Z ; [journal](scan-go-4-fraicheur.log) : **10 OK, 0 écart**. Drop-in en place `b00d83b5…` (celui du
+  26/11, cette fois relu sur la VM) ; `SCANS` en place `f5e6bcb0` et `734e2abd` pour les deux unités ; une ligne changée ; drop-in
+  installé `6112b4af…` ; `SCANS` de `fraicheur-scan` : `f5e6bcb0` et `17cc214b` ; passage `success`, timer `active` ; horodatage du
+  deb = 2026-11-30T20:10:56Z, dernier scan de `17cc214b`. **Tenue.**
+- **R8d** : `entrees-scan.sh pose` de 20:11:10Z à 20:11:12Z ; [journal](entrees-scan-4-pose.log) : **5 OK, bilan tenu**. Deux
+  artefacts dans `SCANS`, script `9a43286a…`, premier passage `success`, timer `active`, 44 séries. **Tenue.**
+- **R8e** : `entrees-scan.sh verif` à 20:11:16Z ; [journal](entrees-scan-4-verif.log) : **7 OK, bilan tenu**. 44 séries ; deb : séries
+  = jq (`g=Medium 3`, `g=Unknown 2`, correctif 5, sans `vex g=`), 5 lignes dans Loki pour ce scan, 0 document VEX ; `sample-app` : séries
+  = jq, 5 lignes, 1 document VEX. **Tenue.**
+
+Aucune ligne jeton, token ni clé privée dans les deux journaux de la 07a (`grep`). La baisse de la couverture VEX du deb dans la 20
+reste **non mesurée** : elle sera lue au relevé de R10, après R9.
+
+**R8 : fait.** Le scan quotidien, `fraicheur-scan` et `entrees-scan` visent le deb 1.0.0-4 `17cc214b`. Jusqu'à R9, ses 5 entrées
+sont ouvertes (aucun VEX). Suite : R9 (VEX chi neuf : brouillon relu, validation, signature).

@@ -1134,3 +1134,10 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
   `734e2abd` (en service) à `17cc214b` ; dossier et journaux neufs (`scan-go-4-*`, `entrees-scan-4-*`) : rien de la 1.0.0-3 n'est réécrit.
 - Prédictions R8a à R8e commitées ([carte](resultats/revision-4-predictions.md)). CronJob et Job du scanner (R8b), puis sc-stockage
   (R8c `fraicheur`, R8d `entrees-scan pose`) : sur accord nommé. Entre R8 et R9, le deb en service n'a pas de VEX (réserve écrite).
+
+## Additif (note de 2026-11-30T20:11:41Z) : 1.0.0-4, R8 fait
+
+- Sur l'accord « J'autorise les deux » : CronJob `scan/scan-sample-app-deb` porté sur `17cc214b`, un Job du scanner (5 vulnérabilités,
+  0 KEV, 0 écartée, scan publié en referrer) ; `fraicheur-scan` (drop-in) et `entrees-scan` (pose) portés sur `17cc214b` ; vérification
+  dans Grafana tenue. Toutes les étapes à 0 KO, 0 écart ([carte](resultats/revision-4-predictions.md)).
+- Jusqu'à R9, le deb en service n'a pas de VEX : ses 5 entrées apparaissent ouvertes dans Grafana. Suite : R9, R10, puis l'étape 9.
