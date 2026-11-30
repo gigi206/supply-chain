@@ -1,0 +1,70 @@
+2026-11-30T22:54:19Z
+  grype : /home/gigi/.local/share/mise/installs/aqua-anchore-grype/0.104.1/grype ; Version:             0.104.1 BuildDate:           2025-11-24T16:11:42Z 
+[2026-11-30T22:54:19Z] base : téléchargement (réseau ouvert, dossier privé)
+  code 0 ; Vulnerability database updated to latest version! ; taille 3.5G
+[2026-11-30T22:55:53Z] base figée
+  Schema:    v6.1.10
+  Built:     2026-11-30T06:29:54Z
+  Status:    valid
+[2026-11-30T22:55:53Z] témoin positif : SBOM écrit à la main, cinq PURL connus vulnérables
+  positif : code 0 | correspondances 84 | vulnérabilités 84 | paquets touchés 5 | écosystèmes gem,java-archive,npm,python,rust-crate | par exact-direct-match 84
+    paquets touchés : django@3.2.0 lodash@4.17.20 log4j-core@2.14.1 nokogiri@1.13.0 smallvec@1.6.0
+[2026-11-30T22:55:54Z] GR1 : formes des générateurs (pnpm 1.7, bundler XML 1.1 et JSON minimal, npm imbriqué)
+  pnpm-store : code 1 | sortie illisible : [0000] ERROR failed to catalog: unable to decode sbom: sbom format not recognized 
+  bundler-xml : code 0 | correspondances 132 | vulnérabilités 132 | paquets touchés 18 | écosystèmes gem | par exact-direct-match 132
+  bundler-json : code 0 | correspondances 0 | vulnérabilités 0 | paquets touchés 0 | écosystèmes  | par 
+  npm-enligne : code 1 | sortie illisible : [0000] ERROR failed to catalog: unable to decode sbom: sbom format not recognized 
+[2026-11-30T22:55:57Z] GR2, GR3 : SBOM des générateurs, puis SBOM attendus de Hermeto
+  gen-cargo : code 0 | correspondances 3 | vulnérabilités 2 | paquets touchés 3 | écosystèmes rust-crate | par exact-direct-match 3
+  hermeto-cargo : code 0 | correspondances 3 | vulnérabilités 2 | paquets touchés 3 | écosystèmes rust-crate | par exact-direct-match 3
+    couples (paquet, vulnérabilité) : générateur 3 | Hermeto 3 | communs 3
+  gen-npm : code 1 | sortie illisible : [0000] ERROR failed to catalog: unable to decode sbom: sbom format not recognized 
+  hermeto-npm : code 0 | correspondances 17 | vulnérabilités 17 | paquets touchés 9 | écosystèmes npm | par exact-direct-match 17
+    couples (paquet, vulnérabilité) : générateur 0 | Hermeto 17 | communs 0
+      seulement Hermeto : body-parser@1.20.1 GHSA-27r3-jxmh-p828
+      seulement Hermeto : body-parser@1.20.1 GHSA-qwcr-r2fm-qrc7
+      seulement Hermeto : body-parser@1.20.1 GHSA-v422-hmwv-36x6
+      seulement Hermeto : cookie@0.5.0 GHSA-pxg6-pf52-xh8x
+  gen-pnpm : code 1 | sortie illisible : [0000] ERROR failed to catalog: unable to decode sbom: sbom format not recognized 
+  hermeto-pnpm : code 0 | correspondances 24 | vulnérabilités 24 | paquets touchés 3 | écosystèmes npm | par exact-direct-match 24
+    couples (paquet, vulnérabilité) : générateur 0 | Hermeto 24 | communs 0
+      seulement Hermeto : hono@4.12.23 GHSA-3gg2-335m-rxc6
+      seulement Hermeto : hono@4.12.23 GHSA-46wx-v44x-9hh2
+      seulement Hermeto : hono@4.12.23 GHSA-4h7h-rv7c-7m2v
+      seulement Hermeto : hono@4.12.23 GHSA-4m76-xfj5-7975
+  gen-bundler : code 0 | correspondances 132 | vulnérabilités 132 | paquets touchés 18 | écosystèmes gem | par exact-direct-match 132
+  hermeto-bundler : code 0 | correspondances 132 | vulnérabilités 132 | paquets touchés 18 | écosystèmes gem | par exact-direct-match 132
+    couples (paquet, vulnérabilité) : générateur 132 | Hermeto 132 | communs 132
+  gen-pip : code 0 | correspondances 18 | vulnérabilités 18 | paquets touchés 5 | écosystèmes python | par exact-direct-match 18
+  hermeto-pip : code 0 | correspondances 12 | vulnérabilités 12 | paquets touchés 4 | écosystèmes python | par exact-direct-match 12
+    couples (paquet, vulnérabilité) : générateur 18 | Hermeto 12 | communs 5
+      seulement générateur : Markdown@3.6 GHSA-5wmx-573v-2qwq
+      seulement générateur : Werkzeug@3.0.3 GHSA-29vq-49wr-vm6x
+      seulement générateur : Werkzeug@3.0.3 GHSA-87hc-h4r5-73f7
+      seulement générateur : Werkzeug@3.0.3 GHSA-f9vj-2wh5-fj8j
+      seulement Hermeto : markdown@3.6 GHSA-5wmx-573v-2qwq
+      seulement Hermeto : werkzeug@3.0.3 GHSA-29vq-49wr-vm6x
+      seulement Hermeto : werkzeug@3.0.3 GHSA-87hc-h4r5-73f7
+      seulement Hermeto : werkzeug@3.0.3 GHSA-f9vj-2wh5-fj8j
+  gen-maven : code 0 | correspondances 117 | vulnérabilités 116 | paquets touchés 12 | écosystèmes java-archive | par exact-direct-match 117
+  hermeto-maven : code 0 | correspondances 187 | vulnérabilités 161 | paquets touchés 56 | écosystèmes java-archive | par exact-direct-match 187
+    couples (paquet, vulnérabilité) : générateur 116 | Hermeto 186 | communs 116
+      seulement Hermeto : assertj-core@3.27.6 GHSA-rqfh-9r24-8c9r
+      seulement Hermeto : commons-beanutils@1.7.0 GHSA-6phf-73q6-gh87
+      seulement Hermeto : commons-beanutils@1.7.0 GHSA-wxr5-93ph-8wr9
+      seulement Hermeto : commons-collections@3.1 GHSA-6hgm-866r-3cjv
+  gen-yarn1 : code 1 | sortie illisible : [0000] ERROR failed to catalog: unable to decode sbom: sbom format not recognized 
+  hermeto-yarn1 : code 0 | correspondances 0 | vulnérabilités 0 | paquets touchés 0 | écosystèmes  | par 
+    couples (paquet, vulnérabilité) : générateur 0 | Hermeto 0 | communs 0
+  gen-uv : code 0 | correspondances 1 | vulnérabilités 1 | paquets touchés 1 | écosystèmes python | par exact-direct-match 1
+  hermeto-uv : code 0 | correspondances 1 | vulnérabilités 1 | paquets touchés 1 | écosystèmes python | par exact-direct-match 1
+    couples (paquet, vulnérabilité) : générateur 1 | Hermeto 1 | communs 1
+[2026-11-30T22:56:11Z] GR4 : SBOM fusionné du propriétaire (lu sur place)
+  230671acfc7ed773 ; composants de premier niveau 3 ; imbriqués 4887
+  proprietaire-release : code 0 | correspondances 288 | vulnérabilités 191 | paquets touchés 28 | écosystèmes go-module,nix,npm | par cpe-match 252, exact-direct-match 36
+    écosystèmes des paquets touchés : golang 33, nix 252, npm 3
+  proprietaire-app : code 0 | correspondances 33 | vulnérabilités 33 | paquets touchés 2 | écosystèmes go-module | par exact-direct-match 33
+  proprietaire-yarn : code 0 | correspondances 3 | vulnérabilités 3 | paquets touchés 2 | écosystèmes npm | par exact-direct-match 3
+  ~/test2 : entrées modifiées hors .bazel-cache depuis 19:57:00 UTC : 0
+CODE DE SORTIE 0
+2026-11-30T22:56:30Z
