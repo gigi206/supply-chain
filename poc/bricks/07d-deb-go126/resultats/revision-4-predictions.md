@@ -884,3 +884,17 @@ pour ce scan, 1 document VEX ; `sample-app` : séries = jq, 5 lignes, 1 document
 **R9 : fait.** Le deb en service `17cc214b` a son VEX chi signé (`5639b111`, échéance 2026-12-30T20:26:48Z) ; le scan `dc00b45b`
 écarte ses 5 entrées, et Grafana les montre écartées. Toutes les étapes à 0 écart. Restent : R10 (relevé, `dates-git.tsv`, pose,
 Grafana ; `575fe339` sur `734e2abd`), puis l'étape 9.
+
+## R10 : préparé à sec, prédictions (note de 2026-11-30T20:54:02Z), NON LANCÉES
+
+Prédictions dans la 20 : [e17-predictions.md](../../20-kpi/resultats/e17-predictions.md), sur la procédure d'e16 (27/11, `734e2abd`).
+- **Mesuré avant** ([e17-grafana-avant.log](../../20-kpi/resultats/e17-grafana-avant.log)) : Grafana voit déjà `17cc214b` dans tous
+  les KPI, sauf le relevé des dates. `kpi_pins_non_releves` vaut 2 pour `17cc214b` : sa pipeline `8ca3739a` et son packaging `d4b7f14c`.
+- **R1-R5 sans accord et sans ssh** : relevé des dates écrit puis vérifié, `essai-rejeu.sh`, `kpi-pose.sh sec`, `releve-zot.sh`. Ce
+  dernier reçoit 4 cas pour `17cc214b`, et `734e2abd` est requalifié : troisième digest du deb, VSA à 0 pour de bon. Attendu : 21 cas,
+  0 écart.
+- **R6 (pose sur sc-stockage, sudo et ssh) et R7 (lecture dans Grafana)** : sur accord nommé.
+- **Correction** de l'additif R7 du 27/11 : la 20 ne relève pas `signes/**` (ligne `HORS`, comme le 27/11). Les deux objets neufs et
+  leurs attestations de lien ont été lus en R7. R10 ne les relit pas.
+- **Réserve** : le VEX `575fe339` de `734e2abd` reste, comme celui de `60f25f5c` ; le retirer ou le renouveler serait un choix du
+  propriétaire.

@@ -117,6 +117,14 @@ attendu "VEX du deb 734e2abd (builds/vex/sample-app-deb)" "$(compte builds/sampl
 attendu "VSA du deb 734e2abd (builds/vsa/sample-app-deb), avant le rejeu de la 10" "$(compte builds/sample-app-deb 734e2abd6ea8 builds/vsa/sample-app-deb)" 0
 attendu "au moins un scan du deb 734e2abd" "$([ "$(compte builds/sample-app-deb 734e2abd6ea8 builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
 attendu "provenance SLSA v1 dans le .att du deb 734e2abd" "$(grep -c '^ATT|builds/sample-app-deb|734e2abd6ea8|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
+# Additif du 2026-11-30 (07d, révision 1.0.0-4, R10) : deb reconstruit en 1.0.0-4, 17cc214b, en service. 734e2abd reste dans Zot :
+# troisième digest du deb, sans VSA, et le restera (le rejeu de la 10 portera sur 17cc214b) ; « à inverser alors » vaut pour le cas
+# de 17cc214b ci-dessous, plus pour celui de 734e2abd. VEX chi 5639b111 (07a/resultats/piece8-signer-signer-sample-app-deb-17cc214b.log) ;
+# scans de R8b et R9h, puis du CronJob quotidien (d'où « au moins un »).
+attendu "VEX du deb 17cc214b (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vex/sample-app-deb)" 1
+attendu "VSA du deb 17cc214b (builds/vsa/sample-app-deb), avant le rejeu de la 10" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vsa/sample-app-deb)" 0
+attendu "au moins un scan du deb 17cc214b" "$([ "$(compte builds/sample-app-deb 17cc214b1e0f builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
+attendu "provenance SLSA v1 dans le .att du deb 17cc214b" "$(grep -c '^ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
 attendu "prédicats licences/v1" "$(grep -c '|https://supply-chain.example/licences/v1|' "$T/lignes" || true)" 0
 # Correction du 24/11 après le passage e1-releve-zot.log (2 fautes de la prédiction) : les témoins négatifs voulus (J6 :
 # essai-j6-att-illisible, essai-j6-autre-sujet ; G6 : builds/scan/essai-scan) sont attendus, et non plus comptés comme écarts.
