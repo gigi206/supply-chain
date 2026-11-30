@@ -97,3 +97,18 @@ seuil de décision 32 h : la règle des 2× ne se déclenche pas.
 1. « Que faire de la 07d ? » : **« Clore avec réserves »** (recommandé : le seuil ne demande pas la bascule ; bascule, retraits de la
    liste revue, `taches.yml` et `g7-etat.sh` reportés au chantier du rejeu de zéro) ou « Bascule d'abord ».
 2. `sc-replay` et son réseau : les arrêter (action sur la VM) ou les laisser démarrés.
+
+### Corrections après relecture du conseiller (note de 2026-11-30T22:50:35Z)
+
+Le bilan ci-dessus reste tel quel ; ces corrections le précisent.
+- **Réserve `PKGGO` et `CR3` : gardée, pas levée.** R2 a ajouté des étapes `*_amont4` et laissé figées celles de la 1.0.0-3
+  (`revision-4-predictions.md`, l. 281-284). `deb-go.sh` garde `PKGGO=b11c99a9` (l. 42) ; `etape_deb_amont` de la 13a compare le deb
+  1.0.0-3 à `CR3`, devenu le copyright de la 1.0.0-4 (l. 243), et sortirait en « ÉCART copyright », ce qui est attendu ;
+  `notices-go-amont.sh` a servi une fois (A5). Ces scripts sont figés : ne pas les relancer sans réécrire leurs constantes.
+- **Dernier scan du deb** : la requête Loki ne lit ni le sujet ni le referrer. Le recoupement se fait par l'heure : `scannedAt`
+  2026-11-30T20:32:55Z tombe dans la fenêtre du Job de R9h (20:27:05Z à 20:33:07Z, [`vex-go-4-apres-scan.log`](vex-go-4-apres-scan.log)),
+  qui a publié `dc00b45b` comme referrer de `17cc214b`. La cible d'`entrees-scan` est `17cc214b` depuis R8d.
+- **Porte et rattrapage** : `porte-go-9-juger.log` ne nomme pas `c8945ca4`. Il couvre 6/6 enveloppes, contre 4/4 en R6b
+  ([`porte-go-4-juger.log`](porte-go-4-juger.log)), jugé avant le rattrapage : les deux de plus sont celles du rattrapage.
+- Vérifié : [`asc-cle.log`](asc-cle.log) porte le sha256 `9849f4e0…` de l'archive et `VALIDSIG 0E225917…` (code 0 de `gpgv`).
+- Procédure : `f6e72e37` a été commité sans `make reuse` avant ; lancé juste après, il est conforme.
