@@ -87,6 +87,12 @@ modset "$P/app.cdx.json" > "$TMP/a.txt"
 echo "Hermeto type=module $(wc -l < "$TMP/h.txt") ; app $(wc -l < "$TMP/a.txt") ; communs $(comm -12 "$TMP/h.txt" "$TMP/a.txt" | wc -l) ; Hermeto seul $(comm -23 "$TMP/h.txt" "$TMP/a.txt" | wc -l) ; app seul $(comm -13 "$TMP/h.txt" "$TMP/a.txt" | wc -l)"
 echo "app seul :"; comm -13 "$TMP/h.txt" "$TMP/a.txt" | sed 's/^/  /'
 echo "Hermeto seul (8 premiers) :"; comm -23 "$TMP/h.txt" "$TMP/a.txt" | head -8 | sed 's/^/  /'
+# (journal 3) Hermeto seul, séparé entre modules téléchargés (un .zip dans le cache de Nix) et autres entrées
+find "$NIXGO" -name '*.zip' | sed -E "s#^$NIXGO/##; s#/@v/#@#; s#\.zip\$##" | perl -pe 's/!([a-z])/uc($1)/ge' | tr 'A-Z' 'a-z' | sort -u > "$TMP/nz.txt"
+comm -23 "$TMP/h.txt" "$TMP/a.txt" > "$TMP/hseul.txt"
+echo "Hermeto seul : avec un .zip téléchargé $(comm -12 "$TMP/hseul.txt" "$TMP/nz.txt" | wc -l) ; sans .zip $(comm -23 "$TMP/hseul.txt" "$TMP/nz.txt" | wc -l)"
+comm -23 "$TMP/hseul.txt" "$TMP/nz.txt" | sed 's/^/  sans .zip : /'
+echo "Hermeto : entrées avec un .zip téléchargé $(comm -12 "$TMP/h.txt" "$TMP/nz.txt" | wc -l) sur $(wc -l < "$TMP/h.txt")"
 mkdir -p "$TMP/gomod/pkg/config/dynamic/ext" "$TMP/gocache"
 cp "$T/traefik/go.mod" "$T/traefik/go.sum" "$TMP/gomod/"
 cp "$T/traefik/pkg/config/dynamic/ext/go.mod" "$TMP/gomod/pkg/config/dynamic/ext/"
@@ -163,6 +169,24 @@ for f in q2-plugin-A.log c2-plugin.log; do echo "$f : $(sed 's/\x1b\[[0-9;]*m//g
 jq -r 'keys[]' "$NIXYARN/missing-hashes.json" | sed 's/@npm:/@/' | sort > "$TMP/mhk"
 echo "référence : licences des 45 paquets de missing-hashes : $(jq -r '.components[] | "\(.group // "" | if . == "" then "" else . + "/" end)\(.name)@\(.version)\t\((.licenses // []) | map(.license.id // .expression) | join(","))"' "$P/yarn.cdx.json" | sort | join -t$'\t' "$TMP/mhk" - | cut -f2 | sort | uniq -c | tr '\n' ' ')"
 echo "projet de Hermeto : zips darwin dans .yarn/cache $(ls "$T/hermeto-src/webui/.yarn/cache" | grep -c -i darwin) ; ~/.yarn/berry/cache $( [ -d "$HOME/.yarn/berry/cache" ] && echo présent || echo absent)"
+
+echo "## 11. Extraits des sources lues (ajout du journal 3)"
+YBF=/nix/store/rynr75c3pbfk66pchy7xmw5qjc39qk04-source
+HOOK=/nix/store/lr3ghyhhhqnv1hgbh66l3jjn6anl9nan-yarn-berry-config-hook/nix-support/setup-hook
+CDXG=/nix/store/q5kc9j252n3h01rcdz66s8z9sk6fkqpk-cyclonedx-gomod-1.12.0/bin/cyclonedx-gomod
+echo "### yarn-berry-fetcher 1.3.2, src/cache/fetch.rs : filtre, missing-hashes, refus"
+grep -n -E 'is_real_source|missing_hashes.is_empty|OUTDATED_MISSING_HASHES_ERR\}|actual_integrity != integrity|got wrong hash' "$YBF/src/cache/fetch.rs"
+echo "### src/main.rs : entrées exclues et adresse npm"
+grep -n -E '"workspace", "patch", "link"|registry.npmjs.org' "$YBF/src/main.rs"
+echo "### src/missing_hashes.rs : entrées visées et calcul"
+grep -n -E 'integrity_sha512\(\)\.is_none|fetch_to_tempfile|Sha512::new' "$YBF/src/missing_hashes.rs"
+echo "### crochet yarnBerryConfigHook (nixpkgs 9de57ddb) : les deux installations"
+grep -n -E 'install --mode=skip-build|YARN_ENABLE_SCRIPTS|install --inline-builds' "$HOOK"
+echo "### cyclonedx-gomod 1.12.0 : aide de app et de mod"
+"$CDXG" app -h 2>&1 | grep -n -E 'evidence|assert|confidence|git' | head -8
+"$CDXG" mod -h 2>&1 | grep -n -E '^  -test'
+echo "### rapport du propriétaire : version de Hermeto annoncée (non vérifiée ici)"
+grep -n -E 'Hermeto 0\.[0-9]+\.[0-9]+' "$T/RAPPORT-nix-traefik.md" | head -3
 
 echo "## 10. ~/test2 non modifié depuis 2026-11-30T19:57:00Z"
 echo "fichiers plus récents (hors .bazel-cache) : $(find "$T" -xdev -newermt '2026-11-30 19:57:00 UTC' -not -path '*/.bazel-cache/*' -print 2> /dev/null | wc -l)"
