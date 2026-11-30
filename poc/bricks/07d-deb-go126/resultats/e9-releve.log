@@ -1,0 +1,36 @@
+# rejeu-go-releve.sh releve, 2026-11-30T21:38:39Z, HEAD 36eb5476, script 63243360a2601fb1
+## V1 système
+sc-replay ; Debian GNU/Linux 13 (trixie) ; 6.12.118+deb13-amd64 ; 4 vCPU ; 5931 Mi ; compte replay (1000)
+## V2 chroot de la 06 dans le domaine
+/home/replay/s6b/trixie-amd64.tar : 451786240 octets, 644 replay, 2026-11-12 10:25:56.104942636 +0000, sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+/home/replay/s6b/trixie-amd64-go.tar : absent
+contenu de /home/replay/s6b : detail.txt installes.txt mm-chroot.log mm-temoin.log noms.txt r3 r4 r5 trixie-amd64.tar
+dossiers de travail : /home/replay/s6b/r3=présent /home/replay/s6b/r4=présent /home/replay/s6b/r5=présent /var/tmp/s6b-r4=présent /var/tmp/s6b-mm=absent 
+## V3 outils de la racine
+tar (GNU tar) 1.35 ; gzip 1.13 ; bash: line 12: gpgv: command not found ; Python 3.13.5
+## V4 Go du domaine
+/usr/local/go/VERSION : go1.26.11 ; go version go1.26.11 linux/amd64
+/opt :  ; go1.26.10 ailleurs : 
+## V5 paquets du domaine
+dpkg-dev=1.22.22 ii 
+gpgv= un 
+libsbuild-perl=0.89.3+deb13u4 ii 
+mmdebstrap=1.5.7-1+deb13u1 ii 
+sbuild=0.89.3+deb13u4 ii 
+tar=1.35+dfsg-3.1 ii 
+uidmap=1:4.17.4-2 ii 
+cosign : v3.1.4 ; Version:        1.3.6
+## V6 espace de noms sans privilège
+unshare -r : uid 0 ; unshare -rn : 1 interface(s)
+subuid : 1 ligne(s) ; subgid : 1 ligne(s)
+## V7 disque
+  Mounted on  Avail 1M-blocks
+  /          12002M    19953M
+  /          12002M    19953M
+## V8 clé du domaine (présence seulement, jamais lue)
+présent, non lu : /home/replay/vsa/cosign.key
+présent, non lu : /home/replay/vsa/cosign.pub
+présent, non lu : /home/replay/vsa/mot-de-passe
+## V9 réseau de la VM
+enp1s0 porteuse=1
+# fin 2026-11-30T21:38:43Z

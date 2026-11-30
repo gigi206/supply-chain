@@ -37,3 +37,28 @@ avec une sortie vers snapshot.debian.org : choix et accord à part. Si V7 ne tie
 **Ensuite, à écrire d'après ce relevé** : la copie `rejeu-go-4.sh` (étapes `go_domaine` sous sudo, `racine` sans sudo sous
 `unshare -r`, `transporter`, `verifier`, `repetition`, `rebuild`, `vsa`, `pousser_vsa`, `lire_vsa`), les copies des trois scripts
 du domaine, la politique neuve à approuver, et les prédictions de chaque pas.
+
+## Pas 1 : résultats (écrits à 2026-11-30T21:39:13Z)
+
+Accord « J'autorise » (message à 21:38:20Z), à « Autorises-tu le démarrage de sc-replay et de son réseau, puis
+le relevé ? ».
+- **D1** ([journal](e9-demarrer.log), 21:38:22Z à 21:38:36Z) : réseau `supply-chain-replay` et VM démarrés, ssh joignable 12 s
+  après avec la clé d'hôte attendue, autostart désactivé, ids des trois autres VM inchangés. **Tenue.** La ligne « Once: » vient
+  d'un second champ `Autostart` de `virsh dominfo`, que l'`awk` du script attrape aussi : sans effet.
+- **V1 à V9** ([journal](e9-releve.log), 21:38:39Z à 21:38:43Z, sans sudo, rien écrit) :
+  - V1 : trixie, noyau 6.12.118, 4 vCPU, 5 931 Mi, compte `replay`. **Tenue.**
+  - **V2 : chroot `/home/replay/s6b/trixie-amd64.tar` présent, sha256 `aec1c7a9…`** (daté du 12/11), `trixie-amd64-go.tar`
+    absent. **Tenue** : pas de sortie vers snapshot.debian.org. Restent aussi `r3`, `r4`, `r5` et `/var/tmp/s6b-r4` du 16/11 :
+    le transport et `transporter_r4` les vident (en root pour le second).
+  - **V3 : écart.** GNU tar 1.35 (paquet `1.35+dfsg-3.1`) et Python 3.13.5 comme prédit, gzip 1.13 (1.14 sur l'hôte), mais
+    **`gpgv` absent** (`dpkg-query` : `un`). Apt de trixie vérifie avec `sqv`. `sqv` 1.3.0 de la VM vérifie une signature
+    détachée (`--signature-file`, aide relevée le 12/11 dans [s6b-sqv.log](../../06-deb-sbuild/resultats/s6b-sqv.log)) : la
+    signature de l'archive Go sera vérifiée par `sqv`, sans rien installer. Qu'il accepte la clé de Google n'est pas mesuré.
+  - V4 : go1.26.11 dans `/usr/local/go`, `/opt` vide, aucun go1.26.10. **Tenue.**
+  - V5 : les quatre paquets épinglés installés aux versions du 12/11, `dpkg-dev` 1.22.22. **Tenue.**
+  - V6 : `unshare -r` donne l'uid 0, `unshare -rn` une interface ; subuid et subgid présents. **Tenue.**
+  - V7 : 12 002 Mo libres sur 19 953 (une seule partition, `/`). **Tenue.**
+  - V8 : les trois fichiers de la clé du domaine présents, non lus. **Tenue.** V9 : `enp1s0`, porteuse 1. **Tenue.**
+
+**Pas 1 : fait, un écart (V3, `gpgv` absent, remplacé par `sqv`).** La VM reste démarrée pour la suite. Suite : copie
+`rejeu-go-4.sh`, copies des scripts du domaine et politique neuve, écrites à sec ; installation de go1.26.10 sur accord nommé.

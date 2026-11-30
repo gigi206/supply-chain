@@ -155,3 +155,4 @@ Suite de la carte, après l'additif du 27/11 :
 | 21:18:46 (30/11) | 21:29:56Z | étape 9 : relecture de la 10 et de `s6b.sh` (ligne 11 de la 06), avis du conseiller (deux fois), relevé à sec (provenances, image de builder, Go d'`outils-prefetch`), racine avec Go refaite sur l'hôte (script commité puis lancé, tout OK), consignation (début : message « continue » du journal de session) |
 | 21:34:10 (30/11) | 21:34:24Z | étape 9 : contrôles et commit de la consignation interrompus par un arrêt de commande, relancés (fin : commit 314a4fde) |
 | 21:34:54 (30/11) | 21:36:23Z | étape 9 : décision consignée, relevé de la VM écrit (`rejeu-go-releve.sh`), prédictions du pas 1, commit (début : message « Je valide les trois ») |
+| 21:38:20 (30/11) | 21:39:13Z | étape 9 : pas 1, démarrage de sc-replay et relevé de la VM (accord « J'autorise »), lecture de la syntaxe de `sqv`, consignation (début : message « J'autorise » du journal de session) |
