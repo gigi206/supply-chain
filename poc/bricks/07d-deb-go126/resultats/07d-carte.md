@@ -168,3 +168,4 @@ Suite de la carte, après l'additif du 27/11 :
 | 22:43:20 (30/11) | 22:48:38Z | clôture à sec : relecture des réserves, avis du conseiller, cloture-stdlib.sh (prédiction, passage -1 raté sur un filtre, passage 2 tenu), bilan de clôture, README, docs/03 (début : message « continue ») |
 | 22:48:38 (30/11) | 22:50:35Z | clôture à sec : avis du conseiller, quatre affirmations du bilan vérifiées, réserve PKGGO/CR3 reclassée gardée, correction datée |
 | 22:52:11 (30/11) | 22:52:51Z | clôture : section « Clôture » et état du README, docs/03, additif de l'ADR 0004 (début : message « Clore avec réserves ») |
+| 22:57:28 (30/11) | 22:58:19Z | après la clôture : étape arreter (script, prédictions A1-A4), arrêt de sc-replay et de son réseau, consignation (début : message « Arrête-les ») |

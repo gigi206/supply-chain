@@ -1263,3 +1263,7 @@ porte, et scanné à **0 entrée stdlib** (5 entrées chi, 0 KEV, [mesure](resul
 
 **Effort** : 9 h 46 min 22 s sur 145 tranches avant cette note ([carte](resultats/07d-carte.md)), plus la tranche de clôture
 (ligne de la carte). Estimation 16 h, seuil de décision 32 h.
+
+**Additif (note de 2026-11-30T22:58:19Z)** : sur l'accord « Arrête-les » (22:57:28Z), `sc-replay` arrêtée proprement et réseau
+`supply-chain-replay` arrêté (A1-A4 conformes, [journal](resultats/e9-arreter.log), [prédictions](resultats/cloture-predictions.md)).
+La réserve « `sc-replay` et son réseau encore démarrés » est levée ; go1.26.10 reste sous `/opt/go1.26.10` dans la VM.

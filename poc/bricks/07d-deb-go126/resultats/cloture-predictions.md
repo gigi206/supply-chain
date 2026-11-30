@@ -127,3 +127,9 @@ shutdown`, attente de 120 s au plus, **aucun `destroy` de repli**, puis `net-des
 | A4 | VM du PoC après : `sc-confiance=2 sc-build=3 sc-stockage=4` (identifiants inchangés, comme avant le pas 1) | Haute |
 
 Si A2 tombe : KO, réseau laissé actif, rien forcé ; la suite revient au propriétaire.
+
+### Arrêt : résultat (écrit à 2026-11-30T22:58:19Z), journal [`e9-arreter.log`](e9-arreter.log)
+
+**A1 à A4 conformes, 0 écart.** Lancé à 22:58:07Z, fini à 22:58:10Z : `sc-replay` arrêtée 2 s après la demande, sans `destroy` ;
+réseau `supply-chain-replay` inactif ; autostart `disable` ; VM du PoC après : `sc-confiance=2 sc-build=3 sc-stockage=4`. La réserve
+« `sc-replay` et son réseau encore démarrés » de la clôture est levée ; go1.26.10 reste sur le disque de la VM, sous `/opt`.

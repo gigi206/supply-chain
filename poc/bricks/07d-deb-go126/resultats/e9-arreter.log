@@ -1,0 +1,13 @@
+# rejeu-go-releve.sh arreter, 2026-11-30T22:58:07Z, HEAD 15cf6769, script 713f35c6757dc1a9
+## avant : réseau supply-chain-replay yes ; VM sc-replay running ; autostart disable
+Once:
+## VM du PoC avant : sc-confiance=2 sc-build=3 sc-stockage=4 sc-replay=5 
+Domain 'sc-replay' is being shutdown
+
+OK   sc-replay arrêtée 2 s après la demande
+Network supply-chain-replay destroyed
+
+## après : réseau supply-chain-replay no ; VM sc-replay shut off ; autostart disable
+Once:
+## VM du PoC après : sc-confiance=2 sc-build=3 sc-stockage=4 
+# fin 2026-11-30T22:58:10Z
