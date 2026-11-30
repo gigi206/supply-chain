@@ -732,3 +732,34 @@ sont ouvertes (aucun VEX). Suite : R9 (VEX chi neuf : brouillon relu, validation
 - « Aucune alerte déployée ne lit ces séries » (réserves de R8) dit plus que la mesure : j'ai lu `alertes.yml` du dépôt (19), pas les
   règles en place dans Prometheus. Lire : aucune règle du dépôt ne lit ces séries.
 - Le dossier `~/.cache/supply-chain-poc/07d/scan-go-4` (`avant.json`, `en-place.conf`) sert au retour arrière : il est gardé.
+
+## R9 : copies écrites à sec et prédictions (note de 2026-11-30T20:18:42Z), NON LANCÉES
+
+Modèle : le VEX chi de `734e2abd` (étape 7, [vex-go-predictions.md](vex-go-predictions.md)), validé par le propriétaire et signé le
+27/11 (`575fe339`). Avis du conseiller suivi : la chaîne (a), (b), (c) est rejouée sur `17cc214b` par des copies, avec ses
+propres journaux ; (a) est rejouée même si le binaire attendu est le même (`ce1a6502`, R2), parce que l'énoncé cite son journal.
+
+Deux copies, écrites par `copier.py` (remplacements explicites, nombre exact d'occurrences exigé), parents non modifiés :
+- [`vex-go-4-binaire.sh`](../vex-go-4-binaire.sh) depuis `vex-go-binaire.sh` : 9 règles, 11 lignes changées, en-tête de 5 lignes.
+  Artefact `17cc214b`, fichier `sample-app_1.0.0-4_amd64.deb` de sha256 `b87f58bd…` (`construction-go-4-pipeline.log`), binaire
+  attendu `ce1a6502…` (A5 de `deb-go-4-analyse.log`), dossier `07d/vex-go-4-binaire`, `ORIG` = le parent direct.
+- [`vex-go-4-brouillon-verif.sh`](../vex-go-4-brouillon-verif.sh) depuis `vex-go-brouillon-verif.sh` : 5 règles, 9 lignes changées,
+  en-tête de 3 lignes. Brouillon `vex/sample-app-deb-17cc214b.json`, artefact `17cc214b`, dossier `07d/vex-go-4-brouillon-verif`.
+- Relecture : `bash -n`, `diff` (11 et 9 lignes ôtées ; 16 et 12 ajoutées), 0 occurrence de `734e2abd` dans les deux copies.
+
+**Non refaits, cités** : (d) fiches OSV (requête externe vers api.osv.dev : mêmes 5 identifiants, fiches lues le 27/11 sur accord,
+[journal](vex-go-osv.log) ; un nouveau relevé demanderait un nouvel accord) ; (e) sources locales de chi v5.2.3
+([journal](vex-go-sources.log) : ne mesure rien du deb, le module lié est le même).
+
+| Id | Étape (journal) | Accord | Prédiction | Confiance |
+|---|---|---|---|---|
+| R9a | `vex-go-4-binaire.sh` (`vex-go-4-binaire.log`) | aucun (Zot en lecture anonyme, binaire lu jamais exécuté, aucune requête hors du PoC) | **28 cas, 0 écart** : scan signé en vigueur = celui de R8b (`e2c547ca…`, 2026-11-30T20:10:56Z), 5 identifiants, aucun hors chi ; gabarit : noms, alias et sous-composants = ceux du VEX chi de `f5e6bcb0`, produit `pkg:oci/sample-app-deb@sha256:17cc214b…` ; digest relu ; un seul fichier `sample-app_1.0.0-4_amd64.deb` de sha256 `b87f58bd…` ; binaire `ce1a6502…` ; go1.26.11, linux, chi v5.2.3 seul module `dep` ; 3 témoins ; paquet racine chi seul lié, 7 fichiers sources dont `mux.go` ; 0 `middleware`, `RealIP`, `ClientIPFromXFF`, `GetClientIP`, `RedirectSlashes`, `realip`, `/strip.go` | Haute ; **moyenne pour le cas du gabarit** : R8b n'a relevé que les identifiants et les décomptes, pas les alias, et la base de Grype a pu changer depuis le 27/11 (un alias ajouté serait un écart sur la base, pas sur le binaire) |
+| R9b | brouillon de la session (`07a-sbom-grype/vex/sample-app-deb-17cc214b.json`) | aucun (fichier du dépôt) | Écrit par programme depuis le gabarit de R9a (noms, alias, produit, sous-composants à l'octet près) et le texte validé et signé de `734e2abd`, avec trois substitutions par énoncé, chacune vérifiée : paquet `1.0.0-3` → `1.0.0-4`, digest `734e2abd…` → `17cc214b…`, journal `vex-go-binaire.log, 2026-11-27` → `vex-go-4-binaire.log, <date de l'en-tête du journal de R9a>`. `@id` `…/vex/sample-app-deb/17cc214b` ; `author` et horodatages vides ; 0 occurrence de `734e2abd`, `1.0.0-3`, `2026-11-27`, `575fe339`, `f5e6bcb0`, `60f25f5c` | Haute |
+| R9c | `vex-go-4-brouillon-verif.sh` (`vex-go-4-brouillon-verif.log`) | aucun (vrai Zot en lecture, rien signé) | **7 cas, 0 écart** : juge `7dde1a8ed457f254` reconstruit depuis HEAD ; brouillon tel quel refusé (code 1) ; copie témoin acceptée, exemption de 5 énoncés, 5 échéances ; `PUBLIES|0` dans `builds/vex/sample-app-deb` pour `17cc214b` ; `outil/` inchangé | Haute (juge : `outil/` inchangé depuis `a725fe3c`, Go de mise go1.24.7, relu ce jour) |
+
+Ensuite, hors de ces prédictions : validation du brouillon par le propriétaire (texte entier), inscription de l'auteur, préalables de
+`piece8-signer.sh` (empreinte neuve), puis une seule question pour la signature et le pod du scan manuel ; enfin `entrees-scan.sh
+verif` (journal `-2`) pour lire dans Grafana les 5 entrées de nouveau écartées.
+
+Réserve écrite d'avance : le VEX `575fe339` reste dans Zot (échéance 2026-12-27T09:36:37Z) sur `734e2abd`, qui n'est plus scanné
+chaque jour ; sa place dans les KPI et le relevé est à traiter en R10.
