@@ -4,6 +4,8 @@
 # et par scan, 07b tranche 1 ; cible portée sur 17cc214b en R8d). Copie de la forme de deb-go-6859.sh de la 07c. Comptes et
 # étiquettes seulement : aucune ligne brute archivée. Rien n'est écrit, ni sur les VM, ni dans Zot, ni dans Grafana.
 # Prédictions : resultats/cloture-predictions.md, commitées avant le lancement.
+# Correction du 30/11 (passage -1, C2 à 6) : la requête par identifiant filtre id=~".+", comme la première ; sans ce filtre, une ligne
+# sans id entrait dans le compte (nature non mesurée ; R8e compte à part un document VEX par scan, piste probable).
 # Usage (racine du dépôt) : bash poc/bricks/07d-deb-go126/cloture-stdlib.sh   (journal : resultats/cloture-stdlib.log, refusé s'il existe)
 set -uo pipefail
 export LC_ALL=C
@@ -35,7 +37,7 @@ loki "sum by (depot, scannedAt) (count_over_time($S | json | depot=\"builds/scan
 D=$(sed -E 's/.*"scannedAt":"([^"]+)".*/\1/' "$T/scans" | sort | tail -1)
 echo "dernier scan du deb : $D"
 echo "## entrées du dernier scan, par identifiant et paquet"
-loki "sum by (id, package, kev) (count_over_time($S | json | depot=\"builds/scan/sample-app-deb\" | scannedAt=\"$D\" [24h]))" | lignes | tee "$T/ids"
+loki "sum by (id, package, kev) (count_over_time($S | json | depot=\"builds/scan/sample-app-deb\" | scannedAt=\"$D\" | id=~\".+\" [24h]))" | lignes | tee "$T/ids"
 attendu "C1 scans du deb dans Loki sur 24 h, après R8a (scannedAt du 30/11 à partir de 20:00Z)" "$(grep -c '"scannedAt":"2026-11-30T2[0-3]' "$T/scans")" 2
 attendu "C2 entrées du dernier scan" "$(awk '{s += $NF} END {print s + 0}' "$T/ids")" 5
 attendu "C3 entrées sur un paquet stdlib dans le dernier scan" "$(grep -c '"package":"[^"]*stdlib' "$T/ids")" 0
