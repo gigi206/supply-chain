@@ -1,0 +1,48 @@
+début : 2026-11-30T20:10:53Z ; b17.sh blob 847eb396f262c251ab76e8267f1ad0caef726215 ; commit 1e5642f4ceddc7de75a84262011778cdeae62412 ; attributs liaisonRolldownFinale liaisonLightningcssFinale webuiFinale traefikFinal imageFinale ; invocation f3bd73f6eac34254a8e7bca7db5e6570
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  459G  108G  82% /home
+## E1 : évaluation depuis le commit
+     liaisonRolldownFinale : /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6 (8f5hgrmwkybrvr87qyrjbvmvr5pyk4kh-rolldown-binding-1.2.6.drv)
+     liaisonLightningcssFinale : /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0 (rms1yvn1hsjsnya1j730hws65hg0m6f0-lightningcss-node-1.33.0.drv)
+     webuiFinale : /nix/store/732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale (4w8halxjrl320gjpm094h2ad6i957zrk-traefik-webui-3.7.16-finale.drv)
+     traefikFinal : /nix/store/7w5i16fjncvxgcrnfahcbbma27sl73sq-traefik-complet-nix-3.7.16 (2cdff7fdmii30q3ra8ql6d3z6mnk62hd-traefik-complet-nix-3.7.16.drv)
+     imageFinale : /nix/store/95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz (4jn6wkmvsnfbaw379apy53l0729937xc-traefik.tar.gz.drv)
+## E2 : vue du cache sans les sorties demandées
+     absent du cache : 1h4m84smpkj4jx8afqkjp7h0a3fcx067.narinfo (liaisonRolldownFinale)
+     absent du cache : h8im10mycyda4dgj9r704fshmr7rgrxf.narinfo (liaisonLightningcssFinale)
+     absent du cache : 732fphmny7xir9g0c6ycalcyd5s6kw2h.narinfo (webuiFinale)
+     absent du cache : 7w5i16fjncvxgcrnfahcbbma27sl73sq.narinfo (traefikFinal)
+     absent du cache : 95qpcgni6lbx3431792rwp93j2ps9c1h.narinfo (imageFinale)
+     vue : 3461 narinfo (cache : 3461)
+## E3 : construction
+these 91 derivations will be built:
+these 312 paths will be fetched (1.9 GiB download, 7.5 GiB unpacked):
+     RÉUSSIE : 2026-11-30T20:11:18Z → 2026-11-30T22:32:50Z, 8492 s
+     miroir tarballs.nixos.org : 0 ligne(s)
+## E4 : comparaison avec les NarHash publiés dans cache-openbao
+     liaisonRolldownFinale : sha256-vkZvqFmY69t4AyMYjqAboq8X9sQdvor6P+3g9BHHYy4= ; absent du cache (chemin nouveau)
+     liaisonLightningcssFinale : sha256-8CtVxElERY9P3BVp11d8Py4P9tCo7EulDy2T1NQGEZw= ; absent du cache (chemin nouveau)
+     webuiFinale : sha256-xugFkNvvBA/qOCHWTFwmQlLgQ8dWPaOECtkXFRMVphA= ; absent du cache (chemin nouveau)
+     traefikFinal : sha256-qC4dsF3jp+Ac45xaTQI6YOdquOhv8UjDm3O+PJQO1l4= ; absent du cache (chemin nouveau)
+     imageFinale : sha256-QA4NtRMQxQPbu2I8W6qHCM7P3JJGrwy6/Ryegu6xdt4= ; absent du cache (chemin nouveau)
+## E5 : provenance
+provenance : 5 sujet(s) ; dépendances 804 (verrou 1, sources FOD 490 dont 6 sans URL, substitués 313) ; construits ici 120
+  source sans URL : traefik-complet-nix-3.7.16-go-modules
+  source sans URL : stage0-posix-1.9.1-source
+  source sans URL : rolldown-binding-1.2.6-vendor-staging
+  source sans URL : traefik-webui-archives-npm-3.7.16
+  source sans URL : lightningcss-node-1.33.0-vendor-staging
+  source sans URL : hex0-1.9.1
+## E6 : contrôles de la provenance
+     taille 303533 octets, sha256 6196fd4f9b88c1f4…
+     sujet /nix/store/1h4m84smpkj4jx8afqkjp7h0a3fcx067-rolldown-binding-1.2.6 : sans sha256 (dossier)
+     sujet /nix/store/h8im10mycyda4dgj9r704fshmr7rgrxf-lightningcss-node-1.33.0 : sans sha256 (dossier)
+     sujet /nix/store/732fphmny7xir9g0c6ycalcyd5s6kw2h-traefik-webui-3.7.16-finale : sans sha256 (dossier)
+     sujet traefik : sha256 égal au fichier
+     sujet 95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz : sha256 égal au fichier
+     .predicate.buildDefinition.buildType : présent
+     .predicate.buildDefinition.externalParameters : présent
+     .predicate.runDetails.builder.id : présent
+     FOD de la fermeture : 490 ; sources listées : 490 ; ÉGAL
+     heures : 2026-11-30T20:11:18Z → 2026-11-30T22:32:50Z ; invocation f3bd73f6eac34254a8e7bca7db5e6570
+fin : 2026-11-30T22:32:52Z

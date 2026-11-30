@@ -1,0 +1,7 @@
+nov. 30 21:00:03 xps15 systemd[6253]: Started nix-b36.service - [systemd-run] /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b17.sh.
+nov. 30 21:08:38 xps15 systemd[6253]: nix-b36.service: systemd-oomd killed 41 process(es) in this unit.
+nov. 30 21:08:38 xps15 systemd[6253]: nix-b36.service: Main process exited, code=killed, status=9/KILL
+nov. 30 21:08:39 xps15 systemd[6253]: nix-b36.service: Failed with result 'oom-kill'.
+nov. 30 21:08:39 xps15 systemd[6253]: nix-b36.service: Consumed 1h 42min 29.336s CPU time over 8min 36.039s wall clock time, 21.3G memory peak.
+nov. 30 21:10:53 xps15 systemd[6253]: Started nix-b36.service - [systemd-run] /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b17.sh.
+nov. 30 23:32:52 xps15 systemd[6253]: nix-b36.service: Consumed 15h 49min 33.247s CPU time over 2h 21min 58.821s wall clock time, 18.5G memory peak.
