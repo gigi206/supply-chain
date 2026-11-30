@@ -139,3 +139,4 @@ Suite de la carte, après l'additif du 27/11 :
 | De | À | Quoi |
 |---|---|---|
 | 19:57:27 (30/11) | 20:02:05Z | révision 1.0.0-4 : R8 à sec (lecture de `scan-go.sh`, des journaux de scan de la 1.0.0-3 et de l'état du CronJob et de Zot, avis du conseiller, copie `scan-go-4.sh` par remplacements explicites, relecture, alertes de la 19 relues, prédictions R8a-R8e), consignation (début : message « continue » du journal de session) |
+| 20:02:05 (30/11) | 20:03:30Z | révision 1.0.0-4 : contrôles avant commit, commit des prédictions R8, R8a `sec` (lecture, dry-run serveur), consignation |

@@ -692,3 +692,11 @@ Réserves écrites d'avance :
 - Le rejeu de zéro (`s6a.sh`, `rejeu.sh`) ramènerait les cibles à `60f25f5c` (décision « Variante dans la 07d », inchangée).
 - Retour arrière possible : CronJob depuis `07d/scan-go-4/avant.json`, drop-in depuis `07d/scan-go-4/en-place.conf`, au choix du
   propriétaire.
+
+## R8a : résultat (écrit à 2026-11-30T20:03:30Z)
+
+`scan-go-4.sh sec` lancé à 20:03:15Z, HEAD `9584369b`, celui des prédictions ; [journal](scan-go-4-sec.log) : **5 OK, 0 KO**. C0
+`734e2abd` ×3 ; C1 0 écart hors `IMAGE`, `IMAGE` rendues `17cc214b` ×3 ; C2 code 0 ; C3 0 scan et 0 manifeste VEX pour `17cc214b`.
+Dernier scan de `734e2abd` : 2026-11-30T11:17:28Z. Ce n'est pas une contradiction avec le 11:17:24Z relevé avant les prédictions :
+le script lit l'annotation `org.opencontainers.image.created` du manifeste, et le relevé lisait `scannedAt` dans l'énoncé.
+Jobs présents : les trois passages planifiés des 28, 29 et 30/11. **Tenue.** Suite : R8b, R8c et R8d, sur accord nommé.
