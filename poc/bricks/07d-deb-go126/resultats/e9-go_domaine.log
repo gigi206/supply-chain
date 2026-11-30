@@ -1,0 +1,12 @@
+# rejeu-go-4.sh go_domaine, 2026-11-30T21:52:51Z, HEAD dcc6c087, script 8dc5448bde1adda0
+OK   go1.26.10.linux-amd64.tar.gz sur l'hôte : sha256 ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5
+OK   signature sur l'hôte (gpgv) : 0E225917414670F4442C250DFD533C07C264648F
+OK   archive dans la VM : sha256 ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5
+sqv : code 0 ; sortie : EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+OK   signature acceptée par sqv dans la VM
+/usr/local/go avant : go version go1.26.11 linux/amd64
+installé : go version go1.26.10 linux/amd64 ; VERSION : go1.26.10 ; /opt/go1.26.10 755 root:root;/opt/go1.26.10/go 755 root:root;/opt/go1.26.10/go/bin/go 755 root:root
+fichiers : 15045 ; taille : 270 Mo
+/usr/local/go après : go version go1.26.11 linux/amd64
+bilan : go1.26.10 sous /opt/go1.26.10, /usr/local/go inchangé
+# fin 2026-11-30T21:52:54Z

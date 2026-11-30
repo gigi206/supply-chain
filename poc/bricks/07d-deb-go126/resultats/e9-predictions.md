@@ -146,3 +146,23 @@ téléchargement du .asc puis les pas de la VM ? » : politique approuvée sur l
 - **Correction** (avant le second passage) : empreintes passées séparées par des virgules, découpées dans la VM, dans `racine`
   et dans `go_domaine` ; commentaire daté dans le script. Journal raté renommé `e9-racine-1.log`. **Second passage : mêmes
   attendus que P3**, `trixie-amd64-go.tar` refait (effacé puis recopié par l'étape).
+
+## P3 (second passage), P2, P4, P5 : résultats (écrits à 2026-11-30T21:53:44Z)
+
+- **P3** ([journal](e9-racine.log), 21:52:39Z à 21:52:49Z) : sha256 `9849f4e0…` ; `sqv` code 0, empreinte `EB4C1BFD…` ; chroot
+  sans Go `aec1c7a9…` ; avec Go **`6e91a3c7…`** ; couche **`afb00709…`**, égale à la couche 2 de `627a3614` ; tar 1.35,
+  gzip 1.13 ; 11 337 Mo libres ; bilan tout OK. **Tenue.** La racine avec Go amont est refaite dans le domaine, hors de la
+  plateforme, à l'identique.
+- **P2** ([journal](e9-go_domaine.log), 21:52:51Z à 21:52:54Z) : sha256 `ccfe7ae8…` sur l'hôte et dans la VM ; signature par
+  `gpgv` sur l'hôte (`0E225917…`) et par `sqv` dans la VM (`EB4C1BFD…`) ; `/opt/go1.26.10/go` en go1.26.10 (root:root, 755,
+  15 045 fichiers, 270 Mo) ; `/usr/local/go` toujours go1.26.11. **Tenue.**
+- **P4** ([journal](e9-transporter.log), 21:52:58Z à 21:53:02Z) : sujet et `.att` copiés ; **6 bundles** ; 7 entrées lues, aux
+  digests prédits, dont le manifeste seul de `627a3614` ; bundle git de 8 Ko (comme le 16/11 et le 25/11) ; 354 Mo transportés
+  (402 Mo le 16/11). **Tenue.**
+- **P5** ([journal](e9-verifier.log), 21:53:10Z à 21:53:20Z) : **6 bundles vérifiés sur 6**, provenance `c8945ca4` extraite
+  (jeton de la TSA à 16:14:10Z) ; section 1 et 8 entrées OK, digests recalculés égaux ; commit `6391fd43` présent, arbre
+  propre ; **15 lignes clés sur 15** ; **`go1.26.10 ; toolchain du domaine : go1.26.10`** ; **couche du chroot `afb00709…`
+  égale** ; `finishedOn` 2026-11-27T16:13:44Z ; **0 KO**. **Tenue.** Les 8 mentions « jeton » du journal sont les heures des
+  jetons de la TSA (10 dans le journal du 16/11).
+
+P6 (`repetition`) lancée en arrière-plan à la suite.

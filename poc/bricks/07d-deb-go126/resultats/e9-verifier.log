@@ -1,0 +1,70 @@
+# rejeu-go-4.sh verifier, 2026-11-30T21:53:10Z, HEAD dcc6c087, script 8dc5448bde1adda0
+e5c224b7961237cb74c05903d237f73c221d49783a8e3fe22a9c75c99e882ef1  verifier_deb.py
+## ancres de confiance (copiées depuis le dépôt)
+  b446c5ffe7b65d3fc39ff2e0f560c8726a4a90bc5221161ec931dfe8597edd19  chains.pub
+  29fa7cc76f71b78297beb1ee9c512d09be3ffb013bacd5e86aa19bfaf94ad047  tsa-chaine.pem
+OK   racine de confiance de la TSA construite dans la VM
+OK   digest du sujet transporté : 17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+## bundles horodatés : vérifiés hors réseau (clé de Chains, sujet, jeton de la TSA)
+OK   bundle-03ce015478cef97a : vérifié ; invocationId 9d63df4a-cf28-4725-8fc3-ea761af062fa ; jeton de la TSA : Nov 27 15:53:08 2026 GMT
+OK   bundle-28960721b68e3def : vérifié ; invocationId df44753e-ed00-4ade-a23b-7c46e2334a1e ; jeton de la TSA : Nov 27 15:59:08 2026 GMT
+OK   bundle-358bf5ac2046e98c : vérifié ; invocationId 6deacca9-d49b-440a-85e9-3d24179c2a45 ; jeton de la TSA : Nov 27 16:14:07 2026 GMT
+OK   bundle-9a86ccaa9ddaa0f9 : vérifié ; invocationId f4d476a8-851f-47a4-bac3-88494861341c ; jeton de la TSA : Nov 27 15:52:08 2026 GMT
+OK   bundle-b978ca9f1a2bc0c6 : vérifié ; invocationId c8945ca4-2fe4-47f8-8555-8e0d485aeb7a ; jeton de la TSA : Nov 27 16:14:10 2026 GMT
+OK   bundle-c7a63a955d225ed9 : vérifié ; invocationId 6598accd-17f9-4731-91ed-9561af3d783e ; jeton de la TSA : Nov 27 15:59:10 2026 GMT
+bundles vérifiés : 6 sur 6
+OK   provenance c8945ca4-2fe4-47f8-8555-8e0d485aeb7a extraite d'un bundle vérifié
+## politique, section 1 (provenance vérifiée)
+OK   _type https://in-toto.io/Statement/v1
+OK   predicateType https://slsa.dev/provenance/v1
+OK   builder.id https://supply-chain.example/builders/tekton-chains@v1
+OK   buildType https://tekton.dev/chains/v2/slsa-tekton
+OK   sujet = layout du deb rejoué
+OK   entrée construire-deb déclarée : {'sha256': 'fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb'}
+OK   entrée preparer-deb déclarée : {'sha256': '588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492'}
+OK   entrée sbuild-debian13 déclarée : {'sha256': '627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e'}
+OK   entrée outils-prefetch déclarée : {'sha256': '68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc'}
+OK   entrée fermeture-deb déclarée : {'sha256': 'e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7'}
+OK   entrée fermeture-sources déclarée : {'sha256': '50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21'}
+OK   entrée packaging déclarée : {'sha256': 'd4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3'}
+OK   entrée sample-app.git déclarée : {'sha1': '6391fd437f26696847041be3226bbbf633f55a2f'}
+## digests des entrées transportées, recalculés
+OK   construire-deb : transporté fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   preparer-deb : transporté 588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   outils-prefetch : transporté 68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   fermeture-deb : transporté e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   fermeture-sources : transporté 50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   packaging : transporté d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   sbuild-debian13 : manifeste transporté seul, 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+## commit
+OK   bundle git cohérent (git bundle verify, dans le dépôt cloné)
+OK   commit déclaré présent dans le bundle : 6391fd437f26696847041be3226bbbf633f55a2f
+main du bundle : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   arbre de travail extrait au commit déclaré, propre
+## recette (bundles preparer-deb et construire-deb vérifiés)
+OK   recette preparer-deb, ligne clé 1 : git -C /tmp/depot archive --format=tar HEAD | tar -xf - -C "$e/src"
+OK   recette preparer-deb, ligne clé 2 : oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$e/fermeture" "$FERMETURE_DEB"
+OK   recette preparer-deb, ligne clé 3 : oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$e/sources" "$FERMETURE_SOURCES"
+OK   recette preparer-deb, ligne clé 4 : oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$e/packaging" "$PACKAGING"
+OK   recette preparer-deb, ligne clé 5 : export HOME=/tmp GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOFLAGS=-mod=mod GOMODCACHE=/tmp/gomod GOCACHE=/tmp
+OK   recette preparer-deb, ligne clé 6 : (cd "$e/src" && go mod vendor && go mod verify)
+OK   recette preparer-deb, ligne clé 7 : calc = 'sha512-' + base64.b64encode(hashlib.sha512(open(a, 'rb').read()).digest()).decode()
+OK   recette preparer-deb, ligne clé 8 : t.extractall(dst, members=m, filter='data')
+OK   recette preparer-deb, ligne clé 9 : cp -r "$e/packaging/debian" "$e/debian"
+OK   recette preparer-deb, ligne clé 10 : chmod 0755 "$e/debian/rules"
+OK   recette construire-deb, ligne clé 1 : tar -C /w/src --sort=name --mtime="@$sde" --owner=0 --group=0 --numeric-owner --mode=go-w,a+rX \ --format=gnu 
+OK   recette construire-deb, ligne clé 2 : (cd /w/src && SOURCE_DATE_EPOCH=$sde dpkg-source -q -b "$src-$amont" > /dev/null)
+OK   recette construire-deb, ligne clé 3 : sbuild --chroot-mode=unshare --chroot=/opt/sbuild/trixie-amd64.tar --dist=trixie --arch=amd64 --no-apt-update 
+OK   recette construire-deb, ligne clé 4 : tar --sort=name --format=posix --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime --mtime=@0 
+OK   recette construire-deb, ligne clé 5 : cfg=$(blob '{"architecture":"amd64","os":"linux","rootfs":{"type":"layers","diff_ids":["sha256:'"$l"'"]}}')
+## version de Go de l'image outils-prefetch déclarée (vérifiée)
+  usr/local/go/VERSION : go1.26.10
+OK   go1.26.10 ; toolchain du domaine : go1.26.10
+## chroot du domaine, rangé comme dans l'image de build déclarée (commande tar de construire-builder)
+image de build : 2 couches ; couche du chroot (2e) sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets)
+chroot du domaine : /home/replay/s6b/trixie-amd64-go.tar, sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+OK   couche du chroot du domaine : sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66, égale à celle de l'image de build déclarée
+## heures du build
+finishedOn signé : 2026-11-27T16:13:44Z ; jeton de la TSA : Nov 27 16:14:10 2026 GMT
+## bilan : 0 KO
+# fin 2026-11-30T21:53:20Z

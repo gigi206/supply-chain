@@ -1,0 +1,27 @@
+# rejeu-go-4.sh transporter, 2026-11-30T21:52:58Z, HEAD dcc6c087, script 8dc5448bde1adda0
+copié : builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 -> sujet
+copié : builds/sample-app-deb:sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.att -> att
+copié : horodatage/bundles:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-03ce015478cef97a -> bundle-03ce015478cef97a
+copié : horodatage/bundles:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-28960721b68e3def -> bundle-28960721b68e3def
+copié : horodatage/bundles:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-358bf5ac2046e98c -> bundle-358bf5ac2046e98c
+copié : horodatage/bundles:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-9a86ccaa9ddaa0f9 -> bundle-9a86ccaa9ddaa0f9
+copié : horodatage/bundles:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-b978ca9f1a2bc0c6 -> bundle-b978ca9f1a2bc0c6
+copié : horodatage/bundles:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-c7a63a955d225ed9 -> bundle-c7a63a955d225ed9
+bundles horodatés du deb : 6
+entrées lues (non vérifiées) : 7
+copié : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 -> preparer-deb
+copié : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc -> outils-prefetch
+copié : tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb -> construire-deb
+manifeste seul : builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+copié : builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 -> fermeture-deb
+copié : builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 -> fermeture-sources
+copié : entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 -> packaging
+bundle git : 8.0K (toutes les références)
+b446c5ffe7b65d3fc39ff2e0f560c8726a4a90bc5221161ec931dfe8597edd19  chains.pub
+29fa7cc76f71b78297beb1ee9c512d09be3ffb013bacd5e86aa19bfaf94ad047  tsa-chaine.pem
+e1e6b71319a210154f3b48d4f5cc89c6fcbc361f689f80c5b3d83c3221433e0d  sample-app.bundle
+627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e  sbuild-debian13.manifeste.json
+e5c224b7961237cb74c05903d237f73c221d49783a8e3fe22a9c75c99e882ef1  verifier_deb.py
+archive transportée : 354M
+taille dans la VM : 354M
+# fin 2026-11-30T21:53:02Z
