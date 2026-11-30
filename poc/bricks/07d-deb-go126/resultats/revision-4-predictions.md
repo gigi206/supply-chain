@@ -816,3 +816,26 @@ lecture seule, journal `07a-sbom-grype/resultats/piece8-signer-prealables-sample
 connexion ; copie horodatée acceptée ; aucun VEX publié sur `17cc214b`. **Bilan attendu : 10 cas, 0 écart** (comme pour `734e2abd`
 le 27/11). Confiance : haute ; le mot de passe de `poc-vex` et la redirection n'ont pas été relus depuis le 27/11 (un écart serait
 relevé, pas corrigé).
+
+### R9f, préalables : résultat (écrit à 2026-11-30T20:25:10Z)
+
+Lancé à 20:24:21Z, HEAD `7cae45c1` ; [journal](../../07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-deb-17cc214b.log) :
+**10 cas, 0 écart**, conforme. Copie horodatée acceptée (exemption de 5 énoncés, 0 large, 5 échéances au 2026-12-30T20:24:27Z) ;
+`PUBLIES|0` pour `17cc214b` ; rien signé, document du dépôt inchangé (`77068ed4b59db59c`). **Tenue.**
+
+### R9g, R9h, R9i : copie et prédictions, NON LANCÉES
+
+[`vex-go-4-apres-scan.sh`](../vex-go-4-apres-scan.sh), copie de `vex-go-apres-scan.sh` (non modifié) par `copier.py` : 5 règles, 7 lignes
+changées, en-tête de 3 lignes ; cible `17cc214b`, Job `scan-sample-app-deb-07d-vex4-<heure>` ; `bash -n`, 0 `734e2abd` ni `575fe339`.
+
+| Id | Étape (journal) | Accord | Prédiction | Confiance |
+|---|---|---|---|---|
+| R9g | `ACCORD='<phrase>' mise exec -- bash poc/bricks/07a-sbom-grype/piece8-signer.sh signer poc/bricks/07a-sbom-grype/vex/sample-app-deb-17cc214b.json 77068ed4b59db59c` (`07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-17cc214b.log`) | **nommé** (OpenBao « proprietaire », signature `hashivault://vex`, écriture dans le vrai Zot) | **15 cas, 0 écart** : préalables refaits ; document du dépôt horodaté (seuls les horodatages changent), accepté ; connexion `vex-signature`, 900 s ; signé et publié par `poc-vex` dans `builds/vex/sample-app-deb`, referrer de `17cc214b` (`44f86e53` de `60f25f5c` et `575fe339` de `734e2abd` y restent) ; révocation, redirection fermée ; relecture `PUBLIES|5`. Échéance : 30 jours après l'horodatage. Les `AVIS|renouvellement` de la relecture désignent le document lui-même (attendu, comme le 27/11) | Haute |
+| R9h | `vex-go-4-apres-scan.sh` (`vex-go-4-apres-scan.log`) | **nommé** (pod dans le cluster : Job créé depuis le CronJob) | **6 cas, 0 écart** : Job réussi ; `VEX|1 énoncé(s) vérifié(s), 1 retenu(s), 0 rejeté(s)` ; **`SCAN|…17cc214b…, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX`** ; `PUBLIE|` ; ligne `SCAN|` du pod dans Loki (auditeur) ; tableau de `vex-gabarit.sh` : `écartées par un VEX 5`. Durée du Job relevée, non prédite (2 min 12 s le 26/11, 5 min 11 s le 27/11, 2 min 12 s en R8b) | Haute |
+| R9i | `entrees-scan.sh verif` de la 07a (`entrees-scan-4-verif-2.log`, refusé s'il existe) | aucun (lecture par l'auditeur dans Grafana) | **7 OK, bilan tenu** : 44 séries ; deb : séries = jq sur le scan de R9h (`g=Medium 3`, `g=Unknown 2`, `vex g=Medium 3`, `vex g=Unknown 2`, correctif 5, `vex_documents 1`) ; 5 lignes du deb dans Loki pour ce scan, 1 document VEX ; `sample-app` : séries = jq. **Lancé seulement quand** `scan_entrees_scanne_timestamp_seconds` du deb, lu par l'auditeur, vaut le `scannedAt` du scan de R9h (timer `entrees-scan` toutes les 15 min, `OnUnitActiveSec=15min` ; aucun déclenchement par ssh) | Haute ; l'attente avant lancement : jusqu'à 15 min, plus l'intervalle de collecte de Prometheus |
+
+Ordre imposé : R9g, puis R9h (le VEX doit être publié avant le scan), puis R9i. Une seule question au propriétaire pour R9g et R9h.
+
+Réserves écrites d'avance :
+- Si R9g est faite sans R9h, le prochain passage planifié (11:15 UTC le 01/12) appliquera le VEX ; R9i attendra ce passage.
+- Le VEX `575fe339` reste sur `734e2abd` (échéance 2026-12-27) : R10.
