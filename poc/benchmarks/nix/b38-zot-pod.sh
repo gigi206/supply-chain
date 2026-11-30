@@ -66,7 +66,7 @@ etape_banc() {
   for _ in $(seq 40); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18500/v2/)" = 200 ] && break; sleep 0.25; done
   local X=${M%?}; if [ "${M: -1}" = 0 ]; then X="${X}1"; else X="${X}0"; fi
   crane push --insecure "$L" "127.0.0.1:18500/$DEPOT_Z-temoin@$X" > "$T/t.out" 2>&1 && ko "poussée sous un digest altéré ACCEPTÉE" \
-    || ok "poussée sous un digest altéré refusée : $(grep -oiE 'digest[^"]{0,80}' "$T/t.out" | head -1)"
+    || ok "poussée sous un digest altéré refusée : $(tr "\n" " " < "$T/t.out" | sed "s/[[:space:]]\+/ /g" | tail -c 300)"
   kill "$P"; wait "$P" 2>/dev/null
 }
 
