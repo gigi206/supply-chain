@@ -725,3 +725,10 @@ reste **non mesurée** : elle sera lue au relevé de R10, après R9.
 
 **R8 : fait.** Le scan quotidien, `fraicheur-scan` et `entrees-scan` visent le deb 1.0.0-4 `17cc214b`. Jusqu'à R9, ses 5 entrées
 sont ouvertes (aucun VEX). Suite : R9 (VEX chi neuf : brouillon relu, validation, signature).
+
+**Additif (note de 2026-11-30T20:13:24Z) aux résultats de R8.** Deux corrections, sur avis du conseiller :
+- « elle sera lue au relevé de R10, après R9 » est faux : après R9, le VEX du deb sera revenu, et la baisse de la couverture VEX
+  ne sera plus lisible. Elle est **non mesurée, et ne le sera pas**.
+- « Aucune alerte déployée ne lit ces séries » (réserves de R8) dit plus que la mesure : j'ai lu `alertes.yml` du dépôt (19), pas les
+  règles en place dans Prometheus. Lire : aucune règle du dépôt ne lit ces séries.
+- Le dossier `~/.cache/supply-chain-poc/07d/scan-go-4` (`avant.json`, `en-place.conf`) sert au retour arrière : il est gardé.
