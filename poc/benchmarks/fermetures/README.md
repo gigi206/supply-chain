@@ -3713,3 +3713,49 @@ La section ci-dessus est corrigée en place ; sa première version est au commit
   - Nix a 410 `.info`, tous identiques ; Hermeto en a un de plus ;
   - les octets non comparés sont ceux de 42 paquets, et non 45.
 - **Avant toute poussée**, le propriétaire devrait relire cette section : elle rend lisibles par tous ses essais privés et une correction de son rapport.
+
+## CycloneDX et Nix pour les types sans témoin, à sec : cadrage et prédictions (30/11/2026, 21:29:17 UTC)
+
+**Demande** : « continue », après la consignation de la section test2. Cette section n'annonçait pas d'étape suivante.
+
+**Lecture retenue** : passer sur papier les types qui n'ont pas de témoin.
+- La question du propriétaire est de « completement remplacer hermeto ». Seuls `gomod` et yarn 4 ont un témoin.
+- Les autres points « Pas mesuré » de la section test2 restent pour plus tard : la lecture par Grype du SBOM fusionné, et la consommation par la 05 et la 06.
+
+**Cadre** :
+- **Types lus** : `npm`, `pnpm`, yarn 1, `cargo`, `pip`, `x-uv`, `bundler`, `x-maven` et `generic`.
+- **deb et rpm** restent N : ce sont les essais du propriétaire.
+- **Rien n'est installé ni construit.** `nix build` ou `nix shell` d'un générateur vaudrait installation.
+- **Aucune recommandation.**
+
+**Relevé** : `cdx-types-releve.sh`, journal `resultats/cdx-types-releve-1.log`. Il lit :
+- **nixpkgs `9de57ddb`**, celui du flake du propriétaire, déjà dans le store, par `grep` ;
+- **les sources amont des générateurs**, par `gh`, à une étiquette dite, avec leurs extraits dans le journal ;
+- **le modèle de SBOM** de la copie de Hermeto 0.64.0 (C) ;
+- **`~/test2`**, pour vérifier qu'il n'est pas modifié, car le propriétaire peut y travailler.
+
+**Lettre K**, à ajouter à la légende : lu le 30/11 dans nixpkgs `9de57ddb`, ou dans la source amont d'un générateur à l'étiquette dite (journal cdx-types-releve). Une case K dit « lu », jamais « marche ». Les témoins Go et yarn ont chacun montré des conditions que la lecture ne montrait pas.
+
+**Quatre faits par type, gardés séparés** :
+1. **Récupérateur** : ce que nixpkgs `9de57ddb` offre pour récupérer depuis le verrou. La colonne X a été lue à `0dc498bf` : elle est relue, pas reprise.
+2. **Générateur** : quel générateur CycloneDX, et s'il est empaqueté à `9de57ddb`.
+3. **Besoins** : ce qu'il lui faut pour tourner. Verrou seul, arbre installé, checkout, outil de l'écosystème (critère c), réseau.
+4. **Sortie** : ce qu'il écrit. Arêtes, licences (déclarées ou détectées), empreintes.
+
+**Prédictions**, écrites avant toute lecture de ce passage :
+
+| Type | 1. Récupérateur | 2. Générateur | 3. Besoins | 4. Sortie |
+|---|---|---|---|---|
+| `npm` | `importNpmLock` (une empreinte par paquet) et `fetchNpmDeps` (une seule), comme à `0dc498bf` | `@cyclonedx/cyclonedx-npm`, non empaqueté (incertain) ; `cdxgen` empaqueté | lance `npm ls` : npm requis ; arbre `node_modules` par défaut ; une option lit le verrou seul | arêtes ; licences déclarées, depuis l'arbre installé seulement ; empreintes : `integrity` du verrou |
+| `pnpm` | `fetchPnpmDeps`, une seule empreinte | aucun générateur pnpm dans l'organisation CycloneDX hors de `cdxgen` ; `cyclonedx-npm` refuse un projet pnpm | `cdxgen` lit `pnpm-lock.yaml` ; licences : arbre installé ou réseau | arêtes et empreintes du verrou ; licences N sans réseau |
+| yarn 1 | `fetchYarnDeps` et `yarnConfigHook` | le plugin yarn de CycloneDX exige yarn 2 ou plus ; aucun générateur dédié à yarn 1 ; `cdxgen` lit `yarn.lock` v1 | `cdxgen` : le verrou ; licences : arbre installé ou réseau | arêtes ; empreintes `integrity` ; licences N sans réseau |
+| `cargo` | `importCargoLock` (une par crate), `fetchCargoVendor` (une seule) | `cargo-cyclonedx`, empaqueté | lance `cargo metadata` : cargo requis, avec les sources des crates (vendor de Nix) ; hors réseau ainsi | arêtes ; licences déclarées (`license` des `Cargo.toml`) ; empreintes : checksum de `Cargo.lock` (incertain) |
+| `pip` | aucun lecteur de verrou, comme à `0dc498bf` | `cyclonedx-py`, empaqueté | mode `environment` : un environnement installé ; mode `requirements` : le fichier seul | `environment` : arêtes et licences déclarées, sans empreinte ; `requirements` : plat, sans licence, empreintes des `--hash` |
+| `x-uv` | aucun (uv2nix hors de nixpkgs) | pas de mode uv dans `cyclonedx-py` ; `uv export --format cyclonedx1.5` existe en préversion, uv empaqueté | `uv export` : le verrou seul, hors réseau (incertain) | arêtes ; pas de licence ; empreintes N |
+| `bundler` | `bundlerEnv` exige un `gemset.nix` ; rien ne lit `Gemfile.lock` seul | `cyclonedx-ruby`, non empaqueté | lit `Gemfile.lock`, puis interroge rubygems.org pour chaque gem : réseau requis | liste plate ; licences et empreintes venues du registre |
+| `x-maven` | `buildMavenPackage`, une seule empreinte, `mvn package` dans la dérivation qui télécharge par défaut | `cyclonedx-maven-plugin` ; pas un paquet de nixpkgs : Maven le récupère comme plugin | Maven et un dépôt local complet ; le `pom.xml` du projet est évalué ; le plugin doit être dans la dérivation qui télécharge | arêtes ; licences déclarées (POM) ; empreintes calculées sur les jars |
+| `generic` | `fetchurl`, une empreinte par adresse | aucun : pas d'écosystème | — | un SBOM écrit à la main, ou celui de sbomnix |
+
+Deux prédictions transversales :
+- **H1, Hermeto** : le modèle de SBOM de Hermeto 0.64.0 n'a aucun champ de licence ni d'arête, pour aucun type. L'écart « 0 licence, 0 arête » mesuré sur Go et yarn vaudrait donc pour tous les types (C).
+- **S1, sbomnix** : un récupérateur à une empreinte par paquet (`importNpmLock`, `importCargoLock`, `fetchurl`) donne un composant par paquet dans sbomnix, mais avec un PURL `pkg:nix` seulement.
