@@ -117,6 +117,18 @@ def main(faits_f, sortie):
                 sujets.append({"name": p[11:], "digest": {"nixNarSha256": sri_hex(nh)[1]},
                                "annotations": {"nixAttribute": attr, "nixStorePath": p, "nixNarHash": nh,
                                                "note": "dossier sans bin/ : empreinte NAR, pas sha256 d'un fichier"}})
+            # B38 : disposition OCI (oci-layout et index.json) : chaque manifeste est un sujet, son digest est celui que le
+            # cluster tire ; le fichier du blob est relu et doit avoir ce sha256.
+            if os.path.isfile(os.path.join(reel, "oci-layout")) and os.path.isfile(os.path.join(reel, "index.json")):
+                with open(os.path.join(reel, "index.json")) as f:
+                    for m in json.load(f)["manifests"]:
+                        h = m["digest"].split(":", 1)[1]
+                        assert m["digest"].startswith("sha256:") and sha256_fichier(os.path.join(reel, "blobs", "sha256", h)) == h
+                        sujets.append({"name": p[11:] + "/blobs/sha256/" + h, "digest": {"sha256": h},
+                                       "annotations": {"nixAttribute": attr, "nixStorePath": p, "nixNarHash": nh,
+                                                       "ociMediaType": m["mediaType"],
+                                                       "ociRefName": m.get("annotations", {}).get("org.opencontainers.image.ref.name", ""),
+                                                       "note": "manifeste OCI : digest de l'image poussée par digest"}})
     # 4. entrées du verrou
     verrou = []
     meta = F["flakeMetadata"]

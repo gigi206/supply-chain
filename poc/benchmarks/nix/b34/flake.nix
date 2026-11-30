@@ -906,6 +906,11 @@
             Env = [ "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt" ];
           };
         };
+        # Jalon B38 (30/11/2026) : la même image en disposition OCI, construite ici, pour que le digest du manifeste poussé
+        # dans Zot soit une sortie de Nix (le sujet de la provenance de B36 est le tar.gz). Prédictions : resultats/b38-predictions.md.
+        imageOci = pkgs.runCommand "traefik-oci-3.7.16-complet" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+          python3 -I ${./../b38-oci.py} ${imageFinale} $out 3.7.16-complet
+        '';
 
         gccgo = pkgs.chaineGo.gccgo;
         go = pkgs.go_1_26;

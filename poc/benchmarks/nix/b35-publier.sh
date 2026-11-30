@@ -206,7 +206,9 @@ etape() {
   echo "     T1 après signature, clé ${PUBC%%:*} seule : code $c ; untrusted $(grep -c 'is untrusted' "$W/t1.out")"
   if [ -n "$PROV" ]; then
     x=$(XDG_CACHE_HOME=$W/xdg-e nix eval --store "$SSRC" --raw "$F#$SUJET_PROV.outPath")
-    python3 -I "$ICI/b16-attester.py" verifier "$W/provenance/enveloppe.dsse.json" "$PUBA" "$W/ossl-a" "$RSRC$x"
+    fic=$RSRC$x   # B38 : sortie en disposition OCI : le fichier vérifié est le blob du manifeste nommé par index.json
+    [ -f "$fic/index.json" ] && fic=$fic/blobs/sha256/$(jq -r '.manifests[0].digest' "$fic/index.json" | cut -d: -f2)
+    python3 -I "$ICI/b16-attester.py" verifier "$W/provenance/enveloppe.dsse.json" "$PUBA" "$W/ossl-a" "$fic"
   fi
 
   echo "## S9 : fusion dans le cache (ajouts seulement ; NAR déplacés, pas copiés)"
