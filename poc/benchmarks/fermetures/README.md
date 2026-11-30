@@ -4126,3 +4126,29 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
   - **Avec `--ignore-npm-errors`, il écrit un SBOM de 0 composant et finit sans erreur.**
 - **NP5** : tenue. 0 empreinte sur les composants ; 70 sur les références après `npm ci`, 69 en mode verrou seul.
 - **NP6** : tenue. Composants imbriqués compris, les 77 nom@version de Hermeto se retrouvent tous dans chaque mode, et rien de plus. Le SBOM de Hermeto a 0 licence et 0 arête ; le SBOM après `npm ci` a 74 licences, 118 arêtes et 12 directes.
+
+### Témoin pnpm (verdicts consignés à 22:18:10 UTC)
+
+**Journaux** : [cdx-temoin-pnpm-1](resultats/cdx-temoin-pnpm-1.log) à [-3](resultats/cdx-temoin-pnpm-3.log), de 22:07:57 à 22:17:46 UTC.
+- **Journal 1** : les variables `manage_package_manager_versions` ne figent pas pnpm 11.
+- **Journal 2** : pnpm est figé par `pnpm_config_pm_on_fail=ignore`, le réglage du crochet de nixpkgs pour pnpm 11 (`pnpm-config-hook.sh`, l. 28 à 30).
+- **Journal 3** : passage de référence, avec en plus le store de pnpm extrait de la sortie de Nix.
+
+**Installé** : pnpm 11.27.0 et node 24.22.3 de nixpkgs. zstd et sqlite3, qui servent à extraire ce store, étaient déjà sur le poste.
+
+**Verdicts** :
+- **PN1** : tenue. pnpm 11.27.0 a `pnpm sbom`, en CycloneDX 1.5 à 1.7 (1.7 par défaut) ou en SPDX, avec `--lockfile-only` (« skip reading from the store »).
+- **PN2** : tenue.
+  - Sans réglage, pnpm veut passer à la version épinglée par `packageManager`. Hors réseau, chaque commande échoue sur `GET https://registry.npmjs.org/pnpm`, après environ 70 s.
+  - En ligne, il télécharge et lance pnpm 11.9.0 (« using pnpm v11.9.0 »). Le SBOM est alors identique, à l'outil nommé près (`pnpm@11.9.0` au lieu de `pnpm@11.27.0`).
+  - Avec `pnpm_config_pm_on_fail=ignore`, c'est le pnpm de nixpkgs qui tourne.
+- **PN3** : tenue. `fetchPnpmDeps` (`fetcherVersion` 5, pnpm 11.27.0) donne **une empreinte prise au premier téléchargement**, la même aux trois journaux. Sa sortie est une archive du store de pnpm (`pnpm-store.tar.zst`).
+- **PN4** : en partie.
+  - **Sur le seul `node_modules` de Nix**, hors réseau : 11 composants et 11 arêtes, mais **0 licence**, contre 9 en ligne. `pnpm sbom` lit les métadonnées dans le store de pnpm, pas dans `node_modules`.
+  - **Avec, en plus, le store extrait de la sortie de Nix** (comme le crochet de nixpkgs) : SBOM **identique** au passage en ligne (11 composants, 9 licences, 11 empreintes de référence, 11 arêtes dont 10 directes).
+- **PN5** : tenue. En mode verrou seul, hors réseau comme en ligne (identiques) : 0 licence, et les mêmes 11 composants et arêtes.
+- **Témoin négatif** : il n'échoue pas. Hors réseau, sans `node_modules` ni store, le mode par défaut écrit un SBOM de 11 composants **sans licence, et finit sans erreur**. Il ne diffère du mode verrou seul que de 2 lignes.
+- **PN6** : en partie. 10 nom@version sont communs avec les 14 de Hermeto.
+  - **Seulement chez Hermeto** : l'artefact `generic` (`pnpm-11.9.0.tgz`), le paquet de l'espace de travail `ui@1.0.0`, et les deux paquets jsr sous leur nom jsr (`@hono/hono`, `@hono/zod-validator`).
+  - **Seulement chez pnpm** : ces deux paquets sous leur nom de compatibilité npm (`@jsr/hono__hono`, `@jsr/hono__zod-validator`).
+  - **Licences et arêtes** : Hermeto en a 0 et 0, `pnpm sbom` 9 licences et 11 arêtes, quand il a le store.
