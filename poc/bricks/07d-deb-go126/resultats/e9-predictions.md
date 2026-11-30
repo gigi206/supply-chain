@@ -179,3 +179,20 @@ P6 (`repetition`) lancée en arrière-plan à la suite.
   délai tenu (21:55:16Z, au moins 24 h après 16:13:44Z le 27/11) ; `verifier.version.go` = **go1.26.10** ; `vsa_deb.py`
   `8ef988ea…` ; aucun énoncé écrit ; les trois fichiers de la clé présents, non lus. **Tenue.**
 - **P7** : `ATTENTE_HORS_LIGNE=1200` (le minimum prédit ; plus de dix fois la durée de P6), lancé en arrière-plan à la suite.
+
+## Après P11 : porte et relevé de Zot, prédictions (écrites à 2026-11-30T21:56:50Z, avant tout lancement)
+
+- **P12, porte rejouée** : [`porte-go-9.sh`](../porte-go-9.sh), copie de `porte-go-4.sh` (23 lignes changées : en-tête, Jobs
+  `07d-deb9` et `07d-deb9-06`, dossier, journaux `porte-go-9-*`, attendus de J2). Cluster, deux Jobs : **accord nommé**.
+  Attendus : J0 liste du cluster = dépôt, aucun PipelineRun en cours ; **J1** deb `17cc214b` : ec en succès, sans violation,
+  avertissement `trusted_task.tagged`, **horodatage 6/6 enveloppes**, les 5 règles du PoC ; **J2 : VSA `ok` (1/1), scan `ok`**
+  (scan `dc00b45b` du 30/11 et ceux du CronJob, 7 jours admis) ; J3 deb `60f25f5c` : `true`, VSA et scan `ok` (son dernier scan,
+  du 26/11 à 11:17Z, reste recevable jusqu'au 03/12 à 11:17Z : **à jouer avant**). Confiance haute pour J1 et J3, moyenne pour
+  le nombre d'enveloppes (6 attendu, lu le 30/11 dans Zot).
+- **P13, `releve-zot.sh`** : le cas « VSA du deb 17cc214b, avant le rejeu de la 10 » attend 0 ; après P10, il vaudra 1. Additif
+  daté à écrire alors (le cas passe à 1, libellé « après le rejeu de la 10 »), puis passage `-5` : **21 cas, 0 écart** attendu.
+- **Trace dans Grafana** : le push de P10 lu par l'auditeur dans Loki (requête sur `builds/vsa/sample-app-deb`), comme
+  `r5-push-loki.log` du 25/11 : `HEAD` 404, `POST` 401 puis 202 au compte `poc-replay`, `PUT` du manifeste en 201.
+- **Poussée avant P9** : la liste revue a changé depuis la dernière poussée (`2d46c159`) par quatre commits, `9d730488`,
+  `aa972022`, `73e6a2e4` et `e0f94cf4` ; diff complet : [e9-liste-revue.diff](e9-liste-revue.diff) (44 lignes). À relire
+  par le propriétaire avant la poussée.
