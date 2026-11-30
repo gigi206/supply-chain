@@ -1,0 +1,71 @@
+2026-11-30T22:00:27Z
+[2026-11-30T22:00:27Z] début du témoin cargo
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/src
+[2026-11-30T22:00:27Z] CA1, passe 1 : empreinte du dépôt git inconnue (fakeHash)
+  code 1 ; lignes d'erreur : 3
+  empreinte obtenue au premier téléchargement : sha256-3sfuyPElbAQGjK4NYMCtGHS+o97J8R3qxuSwoQTqwLk=
+[2026-11-30T22:00:29Z] CA1, passe 2
+  code 0 ; vendor : /nix/store/q1wfgxzv4xlxhpfxaixv8s1yj4cn8w80-cargo-vendor-dir
+  crates dans le vendor : 89 ; .cargo-checksum.json avec package non nul : 84
+  config du vendor :
+    [source.crates-io]
+    replace-with = "vendored-sources"
+    
+    [source.vendored-sources]
+    directory = "cargo-vendor-dir"
+    [source."git+https://github.com/rust-random/rand?rev=8792268dfe57e49bb4518190bf4fe66176759a44#8792268dfe57e49bb4518190bf4fe66176759a44"]
+    git = "https://github.com/rust-random/rand"
+    rev = "8792268dfe57e49bb4518190bf4fe66176759a44"
+    replace-with = "vendored-sources"
+  outils : /nix/store/0pp470j67yh3af0apayfmk31h1yw494n-cdx-temoin-cargo-outils ; cargo 1.99.0 (5f94df478 2026-08-27) ; cargo-cyclonedx-cyclonedx 0.5.10
+[2026-11-30T22:00:31Z] CA2 : hors réseau, sources de Nix, cible de l'hôte
+  hors : code 0 ; SBOM écrits : 3 ; dernière ligne : 
+[2026-11-30T22:00:32Z] CA2 bis : hors réseau, sources de Nix, toutes cibles
+  hors-all : code 0 ; SBOM écrits : 3 ; dernière ligne : 
+[2026-11-30T22:00:32Z] CA6 : témoin négatif, hors réseau, sans les sources de Nix
+  negatif : code 1 ; SBOM écrits : 0 ; dernière ligne : Error: `cargo metadata` exited with an error: 
+[2026-11-30T22:00:43Z] CA3 : en ligne, CARGO_HOME vide, cible de l'hôte
+  enligne : code 0 ; SBOM écrits : 3 ; dernière ligne :   Downloaded libc v0.2.151
+[2026-11-30T22:00:45Z] CA3 bis : en ligne, toutes cibles
+  enligne-all : code 0 ; SBOM écrits : 3 ; dernière ligne :   Downloaded windows-sys v0.52.0
+[2026-11-30T22:00:47Z] CA3 : hors réseau contre en ligne, fichier par fichier (normalisés)
+  bombadil.cdx.json : différents (6 lignes)
+  rustic.cdx.json : différents (26 lignes)
+  utils.cdx.json : différents (6 lignes)
+  toutes cibles, bombadil.cdx.json : différents
+  toutes cibles, rustic.cdx.json : différents
+  toutes cibles, utils.cdx.json : différents
+[2026-11-30T22:00:47Z] CA4, CA5 : contenu de chaque SBOM hors réseau
+  hors.cdx/bombadil.cdx.json : composants 7 | licences 7 | empreintes 7 | empreintes sur références 7 | arêtes 10 | directes 1
+  hors.cdx/rustic.cdx.json : composants 40 | licences 38 | empreintes 34 | empreintes sur références 38 | arêtes 57 | directes 7
+  hors.cdx/utils.cdx.json : composants 4 | licences 4 | empreintes 4 | empreintes sur références 4 | arêtes 4 | directes 1
+  hors-all.cdx/bombadil.cdx.json : composants 9 | licences 9 | empreintes 9 | empreintes sur références 9 | arêtes 13 | directes 1
+  hors-all.cdx/rustic.cdx.json : composants 88 | licences 86 | empreintes 81 | empreintes sur références 86 | arêtes 125 | directes 7
+  hors-all.cdx/utils.cdx.json : composants 33 | licences 33 | empreintes 33 | empreintes sur références 33 | arêtes 47 | directes 1
+  empreintes des composants : algorithmes SHA-256 33 SHA-256 81 SHA-256 9 
+  licences, formes : expression 33 expression 86 expression 9 
+[2026-11-30T22:00:47Z] CA4 : union des SBOM contre le SBOM attendu de Hermeto
+ cible de l'hôte :
+  Hermeto 92 | témoin 40 | communs 40
+  seulement Hermeto (52) : android-tzdata@0.1.1 android_system_properties@0.1.5 anstyle-wincon@3.0.2 bumpalo@3.14.0 cc@1.0.83 core-foundation-sys@0.8.6 encode_unicode@0.3.6 iana-time-zone-haiku@0.1.2 instant@0.1.12 js-sys@0.3.66 log@0.4.20 once_cell@1.19.0 rand_hc@0.2.0 rand_hc@0.3.1 rustic@0.1.0 smawk@0.3.2 textwrap@0.15.2 unicode-linebreak@0.1.5 wasi@0.11.0%2Bwasi-snapshot-preview1 wasi@0.9.0%2Bwasi-snapshot-preview1 wasm-bindgen-backend@0.2.89 wasm-bindgen-macro-support@0.2.89 wasm-bindgen-macro@0.2.89 wasm-bindgen-shared@0.2.89 wasm-bindgen@0.2.89 windows-core@0.51.1 windows-sys@0.45.0 windows-sys@0.52.0 windows-targets@0.42.2 windows-targets@0.48.5 windows-targets@0.52.0 windows_aarch64_gnullvm@0.42.2 windows_aarch64_gnullvm@0.48.5 windows_aarch64_gnullvm@0.52.0 windows_aarch64_msvc@0.42.2 windows_aarch64_msvc@0.48.5 windows_aarch64_msvc@0.52.0 windows_i686_gnu@0.42.2 windows_i686_gnu@0.48.5 windows_i686_gnu@0.52.0 
+  seulement témoin (0) : 
+ toutes cibles :
+  Hermeto 92 | témoin 88 | communs 86
+  seulement Hermeto (6) : rustic@0.1.0 smawk@0.3.2 textwrap@0.15.2 unicode-linebreak@0.1.5 wasi@0.11.0%2Bwasi-snapshot-preview1 wasi@0.9.0%2Bwasi-snapshot-preview1 
+  seulement témoin (2) : wasi@0.11.0+wasi-snapshot-preview1 wasi@0.9.0+wasi-snapshot-preview1 
+  racines des SBOM (metadata.component) : pkg:cargo/bombadil@0.2.0 pkg:cargo/rustic@0.1.0 pkg:cargo/utils@0.1.0 
+[2026-11-30T22:00:47Z] fin du témoin cargo ; sha256 des SBOM gardés
+  dde77b8bdb280ba43a657a59e20402410504a1d54ce7398d5ee1ddcfa85b6749  hors.cdx/bombadil.cdx.json
+  73315f7346ef1eb0d1a33c305a41bf5236f7a529d413ecbf7080aa44e947d0d0  hors.cdx/rustic.cdx.json
+  f7671d7f0ee5d872ba78429f0c02dd1c10e1dbbc1db269ab1489e760c48ec199  hors.cdx/utils.cdx.json
+  9b246e6c9ea4b342c00e5c6f878f864b109830d709f8ad84037674ea951cf153  hors-all.cdx/bombadil.cdx.json
+  b72e4711b1f9d43977f92edc2c35c4cd1d15517d384e5919d7938937a320b46e  hors-all.cdx/rustic.cdx.json
+  7fe144d2e20fcc22835ec20978b977b174f09e8436ccf2241d9305e47900fef4  hors-all.cdx/utils.cdx.json
+  7e3c32cbbe72f5f6fe64087bf2f4a282c49cf592255196e97a4d2fce0a419406  enligne.cdx/bombadil.cdx.json
+  b931f3b896cb21c95aa5b104aa01a4b66fa634bdbbccfb488cc75daea979d06b  enligne.cdx/rustic.cdx.json
+  cc5586dbdfd76975a8296b8ced5972aca4708ef88f5b2cb6870d0258bc52890f  enligne.cdx/utils.cdx.json
+  dcbedeb2d152a455c916d4b8fe608e671debd370b0b6f47cb502700e5e87a17d  enligne-all.cdx/bombadil.cdx.json
+  9b595edad8a12a9de4faf39c018df94fc2014fe1aa1e1ffd94617593f7f1df37  enligne-all.cdx/rustic.cdx.json
+  7bb0b717ea3f978eb3396dba64c21bb491a14f60154f472ae38ff864ba7eb9e9  enligne-all.cdx/utils.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:00:47Z

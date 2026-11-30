@@ -1,0 +1,68 @@
+2026-11-30T21:59:14Z
+[2026-11-30T21:59:14Z] début du témoin cargo
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/src
+[2026-11-30T21:59:15Z] CA1, passe 1 : empreinte du dépôt git inconnue (fakeHash)
+  code 1 ; lignes d'erreur : 3
+  empreinte obtenue au premier téléchargement : sha256-3sfuyPElbAQGjK4NYMCtGHS+o97J8R3qxuSwoQTqwLk=
+[2026-11-30T21:59:21Z] CA1, passe 2
+  code 0 ; vendor : /nix/store/q1wfgxzv4xlxhpfxaixv8s1yj4cn8w80-cargo-vendor-dir
+  crates dans le vendor : 89 ; .cargo-checksum.json avec package non nul : 84
+  config du vendor :
+    [source.crates-io]
+    replace-with = "vendored-sources"
+    
+    [source.vendored-sources]
+    directory = "cargo-vendor-dir"
+    [source."git+https://github.com/rust-random/rand?rev=8792268dfe57e49bb4518190bf4fe66176759a44#8792268dfe57e49bb4518190bf4fe66176759a44"]
+    git = "https://github.com/rust-random/rand"
+    rev = "8792268dfe57e49bb4518190bf4fe66176759a44"
+    replace-with = "vendored-sources"
+  outils : /nix/store/0pp470j67yh3af0apayfmk31h1yw494n-cdx-temoin-cargo-outils ; cargo 1.99.0 (5f94df478 2026-08-27) ; cargo-cyclonedx-cyclonedx 0.5.10
+[2026-11-30T21:59:29Z] CA2 : hors réseau, sources de Nix, cible de l'hôte
+  hors : code 1 ; SBOM écrits : 0 ; dernière ligne : Error: `cargo metadata` exited with an error: 
+[2026-11-30T21:59:30Z] CA2 bis : hors réseau, sources de Nix, toutes cibles
+  hors-all : code 1 ; SBOM écrits : 0 ; dernière ligne : Error: `cargo metadata` exited with an error: 
+[2026-11-30T21:59:30Z] CA6 : témoin négatif, hors réseau, sans les sources de Nix
+  negatif : code 1 ; SBOM écrits : 0 ; dernière ligne : Error: `cargo metadata` exited with an error: 
+[2026-11-30T21:59:41Z] CA3 : en ligne, CARGO_HOME vide, cible de l'hôte
+  enligne : code 0 ; SBOM écrits : 3 ; dernière ligne :   Downloaded libc v0.2.151
+[2026-11-30T21:59:44Z] CA3 bis : en ligne, toutes cibles
+  enligne-all : code 0 ; SBOM écrits : 3 ; dernière ligne :   Downloaded windows-sys v0.52.0
+[2026-11-30T21:59:46Z] CA3 : hors réseau contre en ligne, fichier par fichier (normalisés)
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/enligne.cdx/*.cdx.json: No such jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors.cdx/*.cdx.json: No such filfile or directory
+e or directory
+  *.cdx.json : identiques
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/enligne-all.cdx/*.cdx.json: No such file or directory
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors-all.cdx/*.cdx.json: No such file or directory
+  toutes cibles, *.cdx.json : identiques
+[2026-11-30T21:59:46Z] CA4, CA5 : contenu de chaque SBOM hors réseau
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors.cdx/*.cdx.json: No such file or directory
+  hors.cdx/*.cdx.json : 
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors-all.cdx/*.cdx.json: No such file or directory
+  hors-all.cdx/*.cdx.json : 
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors-all.cdx/*.cdx.json: No such file or directory
+  empreintes des composants : algorithmes 
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors-all.cdx/*.cdx.json: No such file or directory
+  licences, formes : 
+[2026-11-30T21:59:46Z] CA4 : union des SBOM contre le SBOM attendu de Hermeto
+ cible de l'hôte :
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors.cdx/*.cdx.json: No such file or directory
+  Hermeto 92 | témoin 0 | communs 0
+  seulement Hermeto (92) : adler@0.2.3 android-tzdata@0.1.1 android_system_properties@0.1.5 anstream@0.6.5 anstyle-parse@0.2.3 anstyle-query@1.0.2 anstyle-wincon@3.0.2 anstyle@1.0.4 autocfg@1.1.0 bombadil@0.2.0 bumpalo@3.14.0 cc@1.0.83 cfg-if@1.0.0 chrono@0.4.31 clap@4.4.12 clap_builder@4.4.12 clap_derive@4.4.7 clap_lex@0.6.0 colorchoice@1.0.0 console@0.15.7 core-foundation-sys@0.8.6 encode_unicode@0.3.6 getrandom@0.1.16 getrandom@0.2.11 heck@0.4.1 iana-time-zone-haiku@0.1.2 iana-time-zone@0.1.58 indicatif@0.17.7 instant@0.1.12 js-sys@0.3.66 lazy_static@1.4.0 libc@0.2.151 log@0.4.20 num-traits@0.2.17 number_prefix@0.4.0 once_cell@1.19.0 portable-atomic@1.6.0 ppv-lite86@0.2.17 proc-macro2@1.0.71 quote@1.0.33 
+  seulement témoin (0) : 
+ toutes cibles :
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors-all.cdx/*.cdx.json: No such file or directory
+  Hermeto 92 | témoin 0 | communs 0
+  seulement Hermeto (92) : adler@0.2.3 android-tzdata@0.1.1 android_system_properties@0.1.5 anstream@0.6.5 anstyle-parse@0.2.3 anstyle-query@1.0.2 anstyle-wincon@3.0.2 anstyle@1.0.4 autocfg@1.1.0 bombadil@0.2.0 bumpalo@3.14.0 cc@1.0.83 cfg-if@1.0.0 chrono@0.4.31 clap@4.4.12 clap_builder@4.4.12 clap_derive@4.4.7 clap_lex@0.6.0 colorchoice@1.0.0 console@0.15.7 core-foundation-sys@0.8.6 encode_unicode@0.3.6 getrandom@0.1.16 getrandom@0.2.11 heck@0.4.1 iana-time-zone-haiku@0.1.2 iana-time-zone@0.1.58 indicatif@0.17.7 instant@0.1.12 js-sys@0.3.66 lazy_static@1.4.0 libc@0.2.151 log@0.4.20 num-traits@0.2.17 number_prefix@0.4.0 once_cell@1.19.0 portable-atomic@1.6.0 ppv-lite86@0.2.17 proc-macro2@1.0.71 quote@1.0.33 
+  seulement témoin (0) : 
+jq: error: Could not open file /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/cargo/sorties/hors-all.cdx/*.cdx.json: No such file or directory
+  racines des SBOM (metadata.component) : 
+[2026-11-30T21:59:46Z] fin du témoin cargo ; sha256 des SBOM gardés
+  18b38c575603f0a4d22d76479bd03069131cb898a5533182c7d43165ce69233e  enligne.cdx/bombadil.cdx.json
+  9ba05c211c2ef44ef6f22d1cdf9a9c06c270bac1baa41e33a595eb4ce4f0d89c  enligne.cdx/rustic.cdx.json
+  a651ded9a58053d24f8bf10fa85c27af923609c40f7da5aefa9e1c2ab7a75409  enligne.cdx/utils.cdx.json
+  1bc7c922631989f82ceb110559107a6cfa271d067691784ac977811c24bdbe13  enligne-all.cdx/bombadil.cdx.json
+  e90ff637e5b7ecc4f9df162ae97ef021474b509b7a9b738a5fa3d392fa28b34f  enligne-all.cdx/rustic.cdx.json
+  ba2aacc9fd455a43ba7d9390e3a3e2d10f56774508ef252516ff5a0c01491d8a  enligne-all.cdx/utils.cdx.json
+CODE DE SORTIE 1
+2026-11-30T21:59:46Z

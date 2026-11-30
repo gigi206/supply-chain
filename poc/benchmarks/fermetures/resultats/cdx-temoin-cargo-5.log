@@ -1,0 +1,27 @@
+2026-11-30T22:02:03Z
+[2026-11-30T22:02:03Z] composants sans licence, toutes cibles
+  pkg:cargo/bombadil@0.2.0?download_url=file://bombadil
+  pkg:cargo/utils@0.1.0?download_url=file://packages/utils
+[2026-11-30T22:02:03Z] composants sans empreinte sur le composant, toutes cibles
+  pkg:cargo/bombadil@0.2.0?download_url=file://bombadil
+  pkg:cargo/heck@0.4.1?download_url=file://heck
+  pkg:cargo/rand@0.8.4?vcs_url=git%2Bhttps://github.com/rust-random/rand%408792268dfe57e49bb4518190bf4fe66176759a44
+  pkg:cargo/rand_chacha@0.3.1?vcs_url=git%2Bhttps://github.com/rust-random/rand%408792268dfe57e49bb4518190bf4fe66176759a44
+  pkg:cargo/rand_core@0.6.3?vcs_url=git%2Bhttps://github.com/rust-random/rand%408792268dfe57e49bb4518190bf4fe66176759a44
+  pkg:cargo/rand_hc@0.3.1?vcs_url=git%2Bhttps://github.com/rust-random/rand%408792268dfe57e49bb4518190bf4fe66176759a44
+  pkg:cargo/utils@0.1.0?download_url=file://packages/utils
+[2026-11-30T22:02:03Z] empreintes : égales aux checksums du verrou ?
+  SBOM 81 | verrou 84 | communes 81 | du SBOM absentes du verrou 0
+[2026-11-30T22:02:03Z] exemples de PURL : registre, git, local
+  pkg:cargo/bombadil@0.2.0?download_url=file://bombadil
+  pkg:cargo/clap@4.4.12
+  pkg:cargo/heck@0.4.1?download_url=file://heck
+  pkg:cargo/rand@0.8.4?vcs_url=git%2Bhttps://github.com/rust-random/rand%408792268dfe57e49bb4518190bf4fe66176759a44
+[2026-11-30T22:02:03Z] exemples de PURL de Hermeto pour les mêmes
+  pkg:cargo/adler@0.2.3?checksum=ee2a4ec343196209d6594e19543ae87a39f96d5534d7174822a3ad825dd6ed7e
+  pkg:cargo/android-tzdata@0.1.1?checksum=e999941b234f3131b00bc13c22d06e8c5ff726d1b6318ac7eb276997bbb4fef0
+  pkg:cargo/android_system_properties@0.1.5?checksum=819e7219dbd41043ac279b19830f2efc897156490d7fd6ea916720117ee66311
+  pkg:cargo/anstream@0.6.5?checksum=d664a92ecae85fd0a7392615844904654d1d5f5514837f471ddef4a057aba1b6
+  pkg:cargo/anstyle-parse@0.2.3?checksum=c75ac65da39e5fe5ab759307499ddad880d724eed2f6ce5b5e8a26f4f387928c
+CODE DE SORTIE 0
+2026-11-30T22:02:03Z

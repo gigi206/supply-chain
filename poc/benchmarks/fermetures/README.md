@@ -4065,3 +4065,35 @@ Les six SBOM attendus n'ont **aucune licence ni aucune arête**.
 - **MV5** : arêtes, licences déclarées et empreintes calculées sont présentes.
 - **MV6** : face à Hermeto, il a beaucoup moins de composants : ni plugins ni POM parents.
 - **MV7** : sans le dépôt de la dérivation qui télécharge, la construction hors réseau échoue.
+
+## Six témoins CycloneDX et Nix : verdicts
+
+Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expressions : [cdx-temoins/](cdx-temoins/) ; fonctions communes dans `commun.sh` (copie de travail par `corpus.arbre`, normalisation, comptes, écarts avec Hermeto). Les SBOM produits restent dans `~/.cache/supply-chain-argo-l3/cdx-temoins/<type>/sorties`, avec leur sha256 au journal.
+
+### Témoin cargo (verdicts consignés à 22:02:33 UTC)
+
+**Journaux** : [cdx-temoin-cargo-1](resultats/cdx-temoin-cargo-1.log) à [-5](resultats/cdx-temoin-cargo-5.log), de 21:59:14 à 22:02:03 UTC.
+- **Journal 1** (code 1) : hors réseau, `cargo metadata` ne trouve pas le dossier des sources. La config produite par `importCargoLock` nomme un dossier **relatif**, `cargo-vendor-dir`, celui que place le crochet de nixpkgs dans le dossier de construction.
+- **Journal 2** : le dossier est écrit en absolu dans le `config.toml` du `CARGO_HOME` du témoin. Mais `HOME` et `CARGO_HOME` n'étaient pas effacés entre deux lancements : le passage en ligne a profité du cache du journal 1, et les copies hors réseau ont buté sur un fichier en lecture seule. Ce journal ne compte pas.
+- **Journal 3** : premier passage propre. Les seuls écarts entre hors réseau et en ligne sont les chemins des copies de travail.
+- **Journal 4** : passage de référence, avec ces chemins remplacés avant comparaison.
+- **Journal 5** : lecture des SBOM gardés, sans relance.
+
+**Installé** : cargo 1.99.0, rustc et `cargo-cyclonedx` 0.5.10, du cache binaire de nixpkgs.
+
+**Verdicts** :
+- **CA1** : tenue.
+  - `importCargoLock` récupère les 84 crates du registre, chacune au checksum du verrou (84 `.cargo-checksum.json` avec un `package` non nul).
+  - Le dépôt git de `rand` demande **une valeur `outputHashes`**, `sha256-3sfuyPElbAQGjK4NYMCtGHS+o97J8R3qxuSwoQTqwLk=`. Elle est prise au premier téléchargement, et la même revient au journal 4.
+- **CA2** : tenue, à une condition. `cargo cyclonedx` aboutit hors réseau (`unshare -rn`, `HOME` et `CARGO_HOME` neufs). Il faut toutefois réécrire en absolu le dossier de la config de Nix, ou reproduire le crochet.
+- **CA3** : tenue. Hors réseau et en ligne, les 3 SBOM sont identiques, pour la cible de l'hôte comme pour toutes les cibles, une fois les chemins des copies de travail remplacés. Rien d'autre ne diffère.
+- **CA4** : tenue, avec un écart de plus.
+  - `cargo cyclonedx` écrit **un SBOM par paquet** de l'espace de travail : `rustic` (la racine), `bombadil` et `utils`.
+  - **Cible de l'hôte** (défaut) : leur union compte 41 paquets, contre 92 chez Hermeto. Tous les 41 sont chez Hermeto.
+  - **Toutes cibles** (`--target all`) : 89, tous chez Hermeto. Il manque `textwrap` et ses deux dépendances (`smawk`, `unicode-linebreak`). `textwrap` est une dépendance de développement de la racine, et le générateur les écarte par défaut.
+- **CA5** : tenue.
+  - **Licences** : déclarées, en expressions SPDX, sur tous les composants sauf les deux paquets locaux sans champ `license` (`bombadil`, `utils`).
+  - **Empreintes** : SHA-256 sur 81 composants. Ce sont les 81 checksums du verrou des crates présentes, sans exception. Il n'y en a aucune pour les crates git (4) et locales (`bombadil`, `heck` remplacé, `utils`).
+  - **Arêtes** : 125 pour `rustic` en toutes cibles, dont 7 directes.
+  - **Le SBOM attendu de Hermeto** a 0 licence et 0 arête ; ses empreintes sont dans le qualificatif `checksum` du PURL.
+- **CA6** : tenue. Sans les sources de Nix et hors réseau, `cargo metadata` échoue, faute de pouvoir joindre github.com pour `rand`.
