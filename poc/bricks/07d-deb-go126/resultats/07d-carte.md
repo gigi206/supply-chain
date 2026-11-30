@@ -167,3 +167,4 @@ Suite de la carte, après l'additif du 27/11 :
 | 22:38:18 (30/11) | 22:38:53Z | étape 9 : contrôle avant poussée (branche distante déjà à bd455a77), journal des références, décision « garde l'écart » consignée (début : message « Pousse, garde l'écart ») |
 | 22:43:20 (30/11) | 22:48:38Z | clôture à sec : relecture des réserves, avis du conseiller, cloture-stdlib.sh (prédiction, passage -1 raté sur un filtre, passage 2 tenu), bilan de clôture, README, docs/03 (début : message « continue ») |
 | 22:48:38 (30/11) | 22:50:35Z | clôture à sec : avis du conseiller, quatre affirmations du bilan vérifiées, réserve PKGGO/CR3 reclassée gardée, correction datée |
+| 22:52:11 (30/11) | 22:52:51Z | clôture : section « Clôture » et état du README, docs/03, additif de l'ADR 0004 (début : message « Clore avec réserves ») |

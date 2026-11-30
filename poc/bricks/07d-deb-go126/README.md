@@ -2,6 +2,8 @@
 
 ## État (note de 2026-11-26T13:49:44Z)
 
+**CLOSE le 2026-11-30 (2026-11-30T22:52:38Z), seuil atteint avec réserves** (choix du propriétaire « Clore avec réserves », verbatim (message à 2026-11-30T22:52:11Z), sur la question « Que faire de la 07d ? » (options « Clore avec réserves » et « Bascule d'abord »)). Détail à la section « Clôture », à la fin de ce README. Ce qui suit est l'historique.
+
 **Ouverte le 2026-11-26** (choix du propriétaire « Deb en Go 1.26 », verbatim, sur la question « Quel chantier ensuite ? »). Ce choix ouvre le chantier. Il ne vaut accord nommé ni pour un téléchargement, ni
 pour une signature, ni pour une écriture dans Zot, Forgejo ou le cluster. La brique 06 reste close ; un additif daté y
 renvoie ici.
@@ -1230,3 +1232,34 @@ n'a été scanné que par des Jobs manuels créés depuis le CronJob ; le premie
 classées (levées, couplées, gardées). Les renvois « à la clôture » (bascule de `poc/packaging`, `746c2e11` et `3726ff0b` dans la
 liste revue, `taches.yml` l. 110, rejeu de zéro, `g7-etat.sh`) forment un seul choix. Effort : 9 h 39 min 07 s avant cette tranche,
 pour 16 h estimées (seuil 32 h). **La brique reste ouverte** : la clôture est un choix du propriétaire.
+
+## Clôture (note de 2026-11-30T22:52:38Z)
+
+**Brique 07d CLOSE, seuil atteint avec réserves.** Accord : choix du propriétaire « Clore avec réserves », verbatim (message à 2026-11-30T22:52:11Z), sur la question « Que faire de la 07d ? » (options « Clore avec réserves » et « Bascule d'abord »), recommandation du conseiller. La clôture
+est réversible et n'est pas poussée à cette heure.
+
+**Seuil** (réécrit le 26/11 à 15:55:55Z ; relu élément par élément dans le [bilan](resultats/cloture-predictions.md)) : le deb
+1.0.0-4 `17cc214b` est compilé par Go amont go1.26.11 (archive vérifiée par sha256 et `.asc`) dans la racine de sbuild de l'image
+de builder `627a3614`, construite par la pipeline de la plateforme. Il est signé par Chains et en OpenPGP (09), admis par la
+porte, et scanné à **0 entrée stdlib** (5 entrées chi, 0 KEV, [mesure](resultats/cloture-stdlib.log)). Au-delà du seuil : VEX chi
+`5639b111`, KPI relevés, VSA `PASSED` du domaine de rejeu (`5bca79d7`).
+
+**Réserves** (liste complète et classement dans le [bilan](resultats/cloture-predictions.md) et sa correction datée) :
+- scan planifié : `17cc214b` n'a été scanné que par des Jobs manuels créés depuis le CronJob ; premier passage planifié le
+  2026-12-01 à 11:15Z, à lever par un relevé en lecture des Jobs ;
+- **reporté au chantier du rejeu de zéro** (choix de ce jour) : bascule de `poc/packaging` (`debian/` et verrou encore en
+  1.0.0-2), retrait de `construire-builder@746c2e11` et `construire-deb@3726ff0b` de la liste revue, commentaire de `taches.yml`
+  (l. 110), `g7-etat.sh`, et le rejeu de zéro lui-même, qui reconstruirait encore `ed471138` et le deb `60f25f5c` exposé à
+  `GO-2026-6859` ;
+- `deb-go.sh` (`PKGGO`) et `etape_deb_amont` de la 13a figés sur la 1.0.0-3 : ne pas les relancer sans réécrire leurs constantes ;
+- écart de la section 4 bis de la politique figée (`rejeu-go-4.sh` absent de `verifier.version`) ;
+- VEX : `5639b111` échoit le 2026-12-30T20:26:48Z ; `575fe339` (`734e2abd`, 27/12) et celui de `60f25f5c` restent dans Zot ;
+- `ed471138` daté avec réserve (e16) ; trace du compilateur à deux sauts et provenance de l'image de builder non lue par la porte
+  (décision C) ; plan de sortie de Go amont non mesuré (doc 04) ;
+- OpenPGP (attestation de lien non jugée, jetons non vérifiés, `signes/**` incomplet) ; traces absentes de Loki (ConfigMap
+  `porte`, `kubectl replace`, gabarit, clé Transit `lien`) ; webhook non exercé ; premier `sbuild` de R6a en 2 197 s, cause non
+  mesurée ; 13a (liste fermée, `math/log.go`) ; rpm compilé avec le Go de Rocky (hors 07d) ;
+- domaine de rejeu : go1.26.10 sous `/opt/go1.26.10` ; `sc-replay` et le réseau `supply-chain-replay` encore démarrés à cette heure.
+
+**Effort** : 9 h 46 min 22 s sur 145 tranches avant cette note ([carte](resultats/07d-carte.md)), plus la tranche de clôture
+(ligne de la carte). Estimation 16 h, seuil de décision 32 h.

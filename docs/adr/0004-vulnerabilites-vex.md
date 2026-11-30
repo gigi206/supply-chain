@@ -178,3 +178,9 @@ service, exposé à `GO-2026-6859`, reste la cible du scan et des déclencheurs 
 `734e2abd` ; scan : 5 vulnérabilités (les 5 chi), 0 KEV, 0 écartée par un VEX, plus d'entrée `stdlib` attendue (liste à lire avec
 le VEX) ; `fraicheur-scan` et `entrees-scan` portés, séries égales au scan relu. Le VEX des 5 entrées chi du deb reste à faire.
 Aucune note de l'ADR 0000 ne change.
+
+**Additif (brique 07d, note de 2026-11-30T22:52:51Z).** Brique 07d **close avec réserves** (« Clore avec réserves », 30/11). Le deb en
+service est la révision 1.0.0-4 `17cc214b`, compilée par Go amont go1.26.11 : son dernier scan compte 5 entrées, toutes sur chi
+v5.2.3, écartées par le VEX `5639b111` (échéance 2026-12-30T20:26:48Z), **0 entrée stdlib**, donc plus de `GO-2026-6859`
+([mesure](../../poc/bricks/07d-deb-go126/resultats/cloture-stdlib.log)). Réserve : le rejeu de zéro reconstruirait encore l'ancien
+deb `60f25f5c`, exposé ; la bascule est reportée au chantier du rejeu de zéro. Aucune note de l'ADR 0000 ne change.
