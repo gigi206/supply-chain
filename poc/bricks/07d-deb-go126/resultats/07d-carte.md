@@ -145,3 +145,4 @@ Suite de la carte, après l'additif du 27/11 :
 | 20:15:05 (30/11) | 20:18:42Z | révision 1.0.0-4 : R9 à sec (relecture du VEX de la 1.0.0-3 et de ses scripts, lecteurs du dossier vex, avis du conseiller, copies `vex-go-4-binaire.sh` et `vex-go-4-brouillon-verif.sh` par remplacements explicites, relecture, prédictions R9a-R9c), consignation (début : message « continue » du journal de session) |
 | 20:18:42 (30/11) | 20:20:16Z | révision 1.0.0-4 : commit des prédictions R9, R9a (mesure du binaire), R9b (brouillon par programme), R9c (verdict du juge), consignations |
 | 20:20:16 (30/11) | 20:21:39Z | révision 1.0.0-4 : avis du conseiller, contrôles de R9c, scan de `17cc214b` relu en anonyme, additif, README, docs/03 |
+| 20:23:38 (30/11) | 20:24:15Z | révision 1.0.0-4 : R9, inscription de l'auteur validé, lecture de `piece8-signer.sh` et d'`entrees-scan`, prédiction des préalables (début : message « Je valide » du journal de session) |

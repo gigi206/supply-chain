@@ -800,3 +800,19 @@ et passage des préalables de `piece8-signer.sh`, puis une question pour la sign
   validé `189a268d`, par substitutions, puis **comparé** au gabarit (noms, alias, produits, sous-composants, clés triées) : égal. Le
   résultat est le même, la voie ne l'est pas.
 - R9c : dossier jetable `07d/vex-go-4-brouillon-verif` effacé ; 0 ligne jeton, token ni clé privée dans son journal (`grep`).
+
+## R9 : validation du propriétaire et préalables de la signature (note de 2026-11-30T20:24:15Z)
+
+**Validation**, verbatim : « Je valide » (message à 20:23:38Z), sur la question « Valides-tu le brouillon a155473b, avec l'auteur
+« Ghislain LE MEUR » ? » (options « Je valide » et « À revoir »). Seul champ écrit : `author` = « Ghislain LE MEUR » (une ligne, diff
+relu) ; document sha256 `77068ed4b59db59c`. Cette validation ne vaut pas accord de signature.
+
+### R9f, préalables : prédiction, NON LANCÉE
+
+`mise exec -- bash poc/bricks/07a-sbom-grype/piece8-signer.sh prealables poc/bricks/07a-sbom-grype/vex/sample-app-deb-17cc214b.json 77068ed4b59db59c`,
+lecture seule, journal `07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-deb-17cc214b.log` : image déduite du document
+`builds/sample-app-deb@17cc214b…` ; document à l'empreinte attendue, horodatages vides ; `bao` vérifié ; mots de passe présents
+(`test -s`) ; `poc-vex` authentifié sur `/v2/` (200) ; juge `7dde1a8e…` ; redirection vers `openbao-0` ouverte puis fermée sans
+connexion ; copie horodatée acceptée ; aucun VEX publié sur `17cc214b`. **Bilan attendu : 10 cas, 0 écart** (comme pour `734e2abd`
+le 27/11). Confiance : haute ; le mot de passe de `poc-vex` et la redirection n'ont pas été relus depuis le 27/11 (un écart serait
+relevé, pas corrigé).
