@@ -5,9 +5,12 @@
 #   demarrer  ACCORD NOMMÉ (action sur l'hôte et la VM) : réseau libvirt supply-chain-replay démarré s'il est inactif, VM sc-replay
 #             démarrée si elle est arrêtée (commandes de etape_vm de replay.sh, sans rien définir ni réécrire) ; attente du ssh
 #             avec la clé d'hôte versionnée dans le dossier du domaine (known_hosts inchangé).
+#   arreter   ACCORD NOMMÉ (« Arrête-les », 30/11/2026 à 22:57:28Z, après la clôture de la 07d) : arrêt propre de sc-replay
+#             (virsh shutdown, attente 120 s au plus, SANS destroy de repli : KO si elle tourne encore), puis net-destroy du réseau
+#             supply-chain-replay si la VM est arrêtée ; rien défini ni effacé, disque de la VM inchangé (go1.26.10 reste sous /opt).
 #   releve    ACCORD (validé le 30/11) : ssh en compte replay, SANS sudo, rien écrit dans la VM ; un seul ssh, sortie journalisée.
 #             Clé du domaine : présence seulement (test -s), jamais lue.
-# Usage (racine du dépôt) : bash poc/bricks/07d-deb-go126/rejeu-go-releve.sh <demarrer|releve>  (journal : resultats/e9-<étape>.log)
+# Usage (racine du dépôt) : bash poc/bricks/07d-deb-go126/rejeu-go-releve.sh <demarrer|releve|arreter>  (journal : resultats/e9-<étape>.log)
 set -euo pipefail
 export LC_ALL=C
 h=$(cd "$(dirname "$0")" && pwd)
@@ -26,6 +29,19 @@ etape_demarrer() {
   for _ in $(seq 90); do sur true 2> /dev/null && break; sleep 2; done
   sur true && echo "OK   ssh de $VM ($VM_IP) joignable avec la clé d'hôte attendue, $((SECONDS - debut)) s après le démarrage" \
     || { echo "KO   ssh de $VM injoignable"; exit 1; }
+  echo "## après : réseau $NET $(v net-info "$NET" | awk '/^Active/ {print $2}') ; VM $VM $(v domstate "$VM") ; autostart $(v dominfo "$VM" | awk '/^Autostart/ {print $2}')"
+  echo "## VM du PoC après : $(v list --name | grep -E '^sc-' | while read -r n; do printf '%s=%s ' "$n" "$(v domid "$n")"; done)"
+}
+
+etape_arreter() {
+  echo "## avant : réseau $NET $(v net-info "$NET" | awk '/^Active/ {print $2}') ; VM $VM $(v domstate "$VM") ; autostart $(v dominfo "$VM" | awk '/^Autostart/ {print $2}')"
+  echo "## VM du PoC avant : $(v list --name | grep -E '^sc-' | while read -r n; do printf '%s=%s ' "$n" "$(v domid "$n")"; done)"
+  v list --name | grep -qx "$VM" && v shutdown "$VM"
+  local debut=$SECONDS
+  for _ in $(seq 60); do v list --name | grep -qx "$VM" || break; sleep 2; done
+  if v list --name | grep -qx "$VM"; then echo "KO   $VM tourne encore après $((SECONDS - debut)) s : réseau laissé actif, rien forcé"; exit 1; fi
+  echo "OK   $VM arrêtée $((SECONDS - debut)) s après la demande"
+  v net-list --name | grep -qx "$NET" && v net-destroy "$NET"
   echo "## après : réseau $NET $(v net-info "$NET" | awk '/^Active/ {print $2}') ; VM $VM $(v domstate "$VM") ; autostart $(v dominfo "$VM" | awk '/^Autostart/ {print $2}')"
   echo "## VM du PoC après : $(v list --name | grep -E '^sc-' | while read -r n; do printf '%s=%s ' "$n" "$(v domid "$n")"; done)"
 }
@@ -62,7 +78,7 @@ for i in /sys/class/net/*; do [ "${i##*/}" = lo ] || echo "${i##*/} porteuse=$(c
 EOS
 }
 
-case "${1:-}:$#" in demarrer:1|releve:1) ;; *) echo "usage : $0 demarrer|releve" >&2; exit 2 ;; esac
+case "${1:-}:$#" in demarrer:1|releve:1|arreter:1) ;; *) echo "usage : $0 demarrer|releve|arreter" >&2; exit 2 ;; esac
 J=$h/resultats/e9-$1.log
 [ ! -e "$J" ] || { echo "existe déjà : $J" >&2; exit 1; }
 { echo "# ${0##*/} $1, $(date -u +%FT%TZ), HEAD $(git -C "$h" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"; "etape_$1"; echo "# fin $(date -u +%FT%TZ)"; } 2>&1 \

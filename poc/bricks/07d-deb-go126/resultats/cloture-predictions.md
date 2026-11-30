@@ -112,3 +112,18 @@ Le bilan ci-dessus reste tel quel ; ces corrections le précisent.
   ([`porte-go-4-juger.log`](porte-go-4-juger.log)), jugé avant le rattrapage : les deux de plus sont celles du rattrapage.
 - Vérifié : [`asc-cle.log`](asc-cle.log) porte le sha256 `9849f4e0…` de l'archive et `VALIDSIG 0E225917…` (code 0 de `gpgv`).
 - Procédure : `f6e72e37` a été commité sans `make reuse` avant ; lancé juste après, il est conforme.
+
+## Après la clôture : arrêt du domaine de rejeu (prédiction écrite à 2026-11-30T22:58:02Z)
+
+Accord nommé « Arrête-les » (message à 2026-11-30T22:57:28Z), sur la question « Que faire de sc-replay et de son réseau ? ».
+Étape `arreter` ajoutée à [`rejeu-go-releve.sh`](../rejeu-go-releve.sh) (journal `e9-arreter.log`, refusé s'il existe) : `virsh
+shutdown`, attente de 120 s au plus, **aucun `destroy` de repli**, puis `net-destroy` du réseau si la VM est arrêtée.
+
+| Cas | Prédiction | Confiance |
+|---|---|---|
+| A1 | avant : réseau `supply-chain-replay` actif, `sc-replay` `running`, autostart `disable` | Haute |
+| A2 | `sc-replay` arrêtée en moins de 120 s (démarrage relevé à 12 s ; Debian répond à l'ACPI) | Haute |
+| A3 | après : réseau inactif, `sc-replay` `shut off`, autostart `disable` | Haute |
+| A4 | VM du PoC après : `sc-confiance=2 sc-build=3 sc-stockage=4` (identifiants inchangés, comme avant le pas 1) | Haute |
+
+Si A2 tombe : KO, réseau laissé actif, rien forcé ; la suite revient au propriétaire.
