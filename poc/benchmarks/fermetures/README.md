@@ -4334,3 +4334,29 @@ Les sections des témoins et le côte-à-côte sont corrigés en place ; leur pr
 - **GR3** : à composants égaux, il trouve les mêmes correspondances dans le SBOM du générateur et dans celui de Hermeto.
 - **GR4** : dans le SBOM fusionné du propriétaire (`release.cdx.json`, 3 composants, 2228 imbriqués), il lit les composants imbriqués.
 - **Témoin positif** : un PURL connu vulnérable, écrit à la main, doit sortir. Sinon, 0 correspondance ne prouve rien.
+
+## Restes des témoins : verdicts
+
+Prédictions au commit `8b78d15a` (22:46:05 UTC).
+
+### Témoin npm par `fetchNpmDeps` (verdicts consignés à 22:48:30 UTC)
+
+**Journaux** : [cdx-temoin-npm-fetch-1](resultats/cdx-temoin-npm-fetch-1.log) à [-3](resultats/cdx-temoin-npm-fetch-3.log), de 22:46:40 à 22:47:37 UTC. Le générateur est le `cyclonedx-npm` 7.0.1 déjà installé, et la comparaison se fait avec le SBOM d'après `npm ci` du témoin npm (sha256 `f25d9ee9…`, journal npm 4).
+
+**Verdicts** :
+- **NB1** : tenue.
+  - Une empreinte globale, `sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc=`, prise au premier téléchargement.
+  - La dépendance `git+ssh` passe sans remplacement. L'outil avertit que 10 entrées sans `resolved`, les paquets locaux et leurs liens, ne sont pas mises en cache.
+  - Le verrou de la sortie garde l'`integrity` d'`is-positive`. C'est le crochet qui le corrige à l'installation, et le verrou caché du `node_modules` ne l'a plus.
+- **NB2** : démentie avec les réglages par défaut.
+  - Le crochet pose le cache npm dans le store, en lecture seule, et `npm ci` veut y écrire : `EACCES` sur `_cacache/tmp`.
+  - **Avec `makeCacheWritable = true`**, l'option documentée de `buildNpmPackage` pour ce cas, l'installation passe hors réseau : 70 paquets, 5 liens, sans remplacement à la main.
+- **NB3** : tenue. `npm ls` passe sans `--ignore-npm-errors`.
+- **NB4** : démentie.
+  - Mêmes composants, licences, adresses, arêtes et métadonnées qu'après `npm ci`. L'adresse `git+ssh` d'`is-positive` est gardée, contrairement à `importNpmLock`.
+  - Mais **aucune référence ne porte d'empreinte**, contre 69 après `npm ci` : 6 composants sur 76 sont identiques en tout (les paquets locaux et `npm-without-deps`, sans empreinte des deux côtés). La cause n'est pas lue.
+- **Face à Hermeto** : 77/77, composants imbriqués compris.
+
+**Défaut de comptage trouvé en relisant ce témoin** (journal [cdx-temoins-recompte-1](resultats/cdx-temoins-recompte-1.log), 22:48:00 UTC) :
+- La colonne « empreintes sur références » de la fonction `stats` comptait les composants qui ont une référence externe, et pas ceux dont une référence porte une empreinte. jq lisait `add // 0 > 0` comme `add // (0 > 0)`, et tient 0 pour vrai.
+- La fonction est corrigée et tous les SBOM gardés sont recomptés. Les chiffres faux des sections précédentes sont corrigés par l'erratum de fin de passage.

@@ -1,0 +1,78 @@
+2026-11-30T22:47:12Z
+[2026-11-30T22:47:12Z] début du témoin npm par fetchNpmDeps
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm-fetch/src
+[2026-11-30T22:47:12Z] NB1, passe 1 : empreinte inconnue (fakeHash)
+  empreinte obtenue au premier téléchargement : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc=
+    cdx-temoin-npm-fetch> warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    cdx-temoin-npm-fetch> warning: Packages without 'resolved' URLs:
+    cdx-temoin-npm-fetch> warning:   - eggs
+    cdx-temoin-npm-fetch> warning:   - spam
+    cdx-temoin-npm-fetch> warning:   - eggs-packages/eggs
+    cdx-temoin-npm-fetch> warning:   - baz
+    cdx-temoin-npm-fetch> warning:   - bar
+    cdx-temoin-npm-fetch> warning:   - bar
+[2026-11-30T22:47:13Z] NB1, passe 2 : dépendances
+  code 0 ; /nix/store/v34fyzgbvndb2vwgziavds4mi9qkja1i-cdx-temoin-npm-fetch-0-npm-deps
+  fichiers de la sortie : _cacache package-lock.json 
+  verrou corrigé dans la sortie : is-positive resolved=git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678 integrity=sha512-8ND1j3y9/HP94TOvGzr69/FgbkX2ruOldhLEsTWwcJVfo4oRjwemJmJxt7RJkKYH8tz7vYBP9JcKQY8CLuJ90Q==
+[2026-11-30T22:47:14Z] NB2 : node_modules par le crochet par défaut
+  code 1 ; aucune sortie
+    cdx-temoin-npm-fetch> npm error code EACCES
+    cdx-temoin-npm-fetch> npm error path /nix/store/v34fyzgbvndb2vwgziavds4mi9qkja1i-cdx-temoin-npm-fetch-0-npm-deps/_cacache/tmp
+    cdx-temoin-npm-fetch> ERROR: npm failed to install dependencies
+           > npm error code EACCES
+[2026-11-30T22:47:16Z] NB2 bis : même chose avec makeCacheWritable = true
+  code 0 ; /nix/store/qscqlcgmyqqb2bizs20wnwfbvzbqw3a0-cdx-temoin-npm-fetch-0
+  paquets sous node_modules : 70 ; liens : 5
+  is-positive installé : is-positive@3.1.0 ; dans le verrou caché : git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678 sans integrity
+  outil : 7.0.1 ; node v24.22.3
+[2026-11-30T22:47:20Z] NB3 : hors réseau, mode par défaut
+  hors : code 0 ; SBOM : oui ; 
+[2026-11-30T22:47:21Z] NB3 bis : hors réseau, erreurs ignorées
+  hors-ignorer : code 0 ; SBOM : oui ; 
+[2026-11-30T22:47:22Z] NB4 : comparaisons avec les SBOM en ligne du témoin npm (sha256 relevés au journal cdx-temoin-npm-4)
+  sha256 : enligne f25d9ee90598b002 ; enligne-ignorer f637ca75ff2c7ed1
+  hors contre enligne : différents (560 lignes)
+  hors-ignorer contre enligne-ignorer : différents (560 lignes)
+    26c26,32
+    <           "comment": "as detected from npm-ls property \"resolved\"",
+    ---
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "ebf9a1d44daed98804b021dd634631e685beeb581953ed6f5daa221c7ae929eb9134d805bd2fbf8ebc07890841e5aa407f9a01ed407b135f689764762ca1fc85"
+    >             }
+    >           ],
+    74c80,86
+    <           "comment": "as detected from npm-ls property \"resolved\"",
+    ---
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "3d802d8536b69b654ac6ebd20f70cf0bf1b2f94fac380d4b02e4fc9a4991bafc3e34009269e5c443e34771517bace365eaa71ac55dd4b9e9b06b093eefe4892f"
+    >             }
+    >           ],
+    123c135,141
+    <           "comment": "as detected from npm-ls property \"resolved\"",
+    ---
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "3c254042cc167a6bba51dc6c0c5157ffe815798a8a0287770f75159bdd631f0ca782e3b002f60f871f2736533ef8da9170ae82c71a5469f8e684874a88789baa"
+    >             }
+    >           ],
+[2026-11-30T22:47:22Z] contenu
+  hors : composants 75 | licences 74 | empreintes 0 | empreintes sur références 70 | arêtes 118 | directes 12
+  hors-ignorer : composants 75 | licences 74 | empreintes 0 | empreintes sur références 70 | arêtes 118 | directes 12
+  face à Hermeto :
+  Hermeto 77 | témoin 77 | communs 77
+  seulement Hermeto (0) : 
+  seulement témoin (0) : 
+[2026-11-30T22:47:22Z] fin ; sha256 des SBOM gardés
+  6cddf135c58cc9875c6339059c6c014cbe0b23a0e570310f5ce9accc25f44bfc  ./hors-ignorer.cdx.json
+  61cc427ebfe603925b5a3dd667da7551389e3594f0516d7be37301aa3c5776f9  ./hors.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:47:22Z

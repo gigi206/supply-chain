@@ -1,0 +1,79 @@
+2026-11-30T22:46:40Z
+[2026-11-30T22:46:40Z] début du témoin npm par fetchNpmDeps
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm-fetch/src
+[2026-11-30T22:46:41Z] NB1, passe 1 : empreinte inconnue (fakeHash)
+  empreinte obtenue au premier téléchargement : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc=
+    cdx-temoin-npm-fetch> warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    cdx-temoin-npm-fetch> warning: Packages without 'resolved' URLs:
+    cdx-temoin-npm-fetch> warning:   - bar
+    cdx-temoin-npm-fetch> warning:   - spam-packages/spam
+    cdx-temoin-npm-fetch> warning:   - eggs-packages/eggs
+    cdx-temoin-npm-fetch> warning:   - eggs
+    cdx-temoin-npm-fetch> warning:   - foo
+    cdx-temoin-npm-fetch> warning:   - not-baz
+[2026-11-30T22:46:45Z] NB1, passe 2 : dépendances
+  code 0 ; /nix/store/v34fyzgbvndb2vwgziavds4mi9qkja1i-cdx-temoin-npm-fetch-0-npm-deps
+  fichiers de la sortie : _cacache package-lock.json 
+  verrou corrigé dans la sortie : is-positive resolved=git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678 integrity=sha512-8ND1j3y9/HP94TOvGzr69/FgbkX2ruOldhLEsTWwcJVfo4oRjwemJmJxt7RJkKYH8tz7vYBP9JcKQY8CLuJ90Q==
+[2026-11-30T22:46:46Z] NB2 : node_modules par le crochet par défaut
+  code 1 ; 
+    cdx-temoin-npm-fetch> Installing dependencies
+    cdx-temoin-npm-fetch> npm error code EACCES
+    cdx-temoin-npm-fetch> npm error syscall mkdir
+    cdx-temoin-npm-fetch> npm error path /nix/store/v34fyzgbvndb2vwgziavds4mi9qkja1i-cdx-temoin-npm-fetch-0-npm-deps/_cacache/tmp
+    cdx-temoin-npm-fetch> npm error errno -13
+    cdx-temoin-npm-fetch> npm error
+  paquets sous node_modules : 0 ; liens : 0
+  is-positive installé :  ; dans le verrou caché : 
+  outil : 7.0.1 ; node v24.22.3
+[2026-11-30T22:46:50Z] NB3 : hors réseau, mode par défaut
+cp: cannot stat '/node_modules': No such file or directory
+chmod: impossible d'accéder à '/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm-fetch/hors/node_modules' : Aucun fichier ou répertoire de ce type
+  hors : code 254 ; SBOM : non ;   npm error missing: @types/react-dom@^18.0.1, required by npm_test@1.1.0   npm error missing: bar@file:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm-fetch/hors/bar, required by npm_test@1.1.0   npm error missin
+[2026-11-30T22:46:50Z] NB3 bis : hors réseau, erreurs ignorées
+cp: cannot stat '/node_modules': No such file or directory
+chmod: impossible d'accéder à '/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm-fetch/hors-ignorer/node_modules' : Aucun fichier ou répertoire de ce type
+  hors-ignorer : code 0 ; SBOM : oui ;   npm error missing: @types/react-dom@^18.0.1, required by npm_test@1.1.0   npm error missing: bar@file:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/npm-fetch/hors-ignorer/bar, required by npm_test@1.1.0   npm erro
+[2026-11-30T22:46:51Z] NB4 : comparaisons avec les SBOM en ligne du témoin npm (sha256 relevés au journal cdx-temoin-npm-4)
+  sha256 : enligne f25d9ee90598b002 ; enligne-ignorer f637ca75ff2c7ed1
+  hors-ignorer contre enligne-ignorer : différents (4259 lignes)
+    4c4,3859
+    <   "components": [],
+    ---
+    >   "components": [
+    >     {
+    >       "author": "GitHub Inc.",
+    >       "bom-ref": "npm_test@1.1.0|abbrev@2.0.0",
+    >       "description": "Like ruby's abbrev module, but in js",
+    >       "externalReferences": [
+    >         {
+    >           "comment": "as detected from PackageJson property \"repository.url\"",
+    >           "type": "vcs",
+    >           "url": "git+https://github.com/npm/abbrev-js.git"
+    >         },
+    >         {
+    >           "comment": "as detected from PackageJson property \"homepage\"",
+    >           "type": "website",
+    >           "url": "https://github.com/npm/abbrev-js#readme"
+    >         },
+    >         {
+    >           "comment": "as detected from PackageJson property \"bugs.url\"",
+    >           "type": "issue-tracker",
+    >           "url": "https://github.com/npm/abbrev-js/issues"
+    >         },
+    >         {
+    >           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+    >           "hashes": [
+    >             {
+    >               "alg": "SHA-512",
+    >               "content": "ebf9a1d44daed98804b021dd634631e685beeb581953ed6f5daa221c7ae929eb9134d805bd2fbf8ebc07890841e5aa407f9a01ed407b135f689764762ca1fc85"
+[2026-11-30T22:46:51Z] contenu
+  hors-ignorer : composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  face à Hermeto :
+  Hermeto 77 | témoin 1 | communs 1
+  seulement Hermeto (76) : @types/prop-types@15.7.5 @types/react-dom@18.0.11 @types/react@18.0.35 @types/scheduler@0.16.3 abbrev@2.0.0 accepts@1.3.8 array-flatten@1.1.1 bar@1.0.0 body-parser@1.20.1 bytes@3.1.2 call-bind@1.0.2 classnames@2.3.2 colors@1.4.0 content-disposition@0.5.4 content-type@1.0.5 cookie-signature@1.0.6 cookie@0.5.0 csstype@3.1.2 dateformat@5.0.3 debug@2.6.9 depd@2.0.0 destroy@1.2.0 ee-first@1.1.1 eggs@1.0.0 encodeurl@1.0.2 escape-html@1.0.3 etag@1.8.1 express@4.18.2 finalhandler@1.2.0 foo@1.0.0 forwarded@0.2.0 fresh@0.5.2 function-bind@1.1.1 get-intrinsic@1.2.0 has-symbols@1.0.3 has@1.0.3 http-errors@2.0.0 iconv-lite@0.4.24 inherits@2.0.4 ipaddr.js@1.9.1 
+  seulement témoin (0) : 
+[2026-11-30T22:46:51Z] fin ; sha256 des SBOM gardés
+  89d0f6a55745682998635d12d3d743e42999a0134ddc20cd76b0b5b67291c120  ./hors-ignorer.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:46:51Z

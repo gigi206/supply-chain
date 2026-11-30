@@ -1,0 +1,159 @@
+2026-11-30T22:47:37Z
+[2026-11-30T22:47:37Z] composants identiques (purl, licences, url, empreinte) : 6 sur 76
+[2026-11-30T22:47:37Z] lignes propres à chaque SBOM
+  fetchNpmDeps : pkg:npm/%40types/prop-types@15.7.5|MIT|https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz|
+  fetchNpmDeps : pkg:npm/%40types/react-dom@18.0.11|MIT|https://registry.npmjs.org/@types/react-dom/-/react-dom-18.0.11.tgz|
+  fetchNpmDeps : pkg:npm/%40types/react@18.0.35|MIT|https://registry.npmjs.org/@types/react/-/react-18.0.35.tgz|
+  fetchNpmDeps : pkg:npm/%40types/scheduler@0.16.3|MIT|https://registry.npmjs.org/@types/scheduler/-/scheduler-0.16.3.tgz|
+  fetchNpmDeps : pkg:npm/abbrev@2.0.0|ISC|https://registry.npmjs.org/abbrev/-/abbrev-2.0.0.tgz|
+  fetchNpmDeps : pkg:npm/accepts@1.3.8|MIT|https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz|
+  fetchNpmDeps : pkg:npm/array-flatten@1.1.1|MIT|https://registry.npmjs.org/array-flatten/-/array-flatten-1.1.1.tgz|
+  fetchNpmDeps : pkg:npm/body-parser@1.20.1|MIT|https://registry.npmjs.org/body-parser/-/body-parser-1.20.1.tgz|
+  fetchNpmDeps : pkg:npm/bytes@3.1.2|MIT|https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz|
+  fetchNpmDeps : pkg:npm/call-bind@1.0.2|MIT|https://registry.npmjs.org/call-bind/-/call-bind-1.0.2.tgz|
+  fetchNpmDeps : pkg:npm/classnames@2.3.2|MIT|https://registry.npmjs.org/classnames/-/classnames-2.3.2.tgz|
+  fetchNpmDeps : pkg:npm/colors@1.4.0|MIT|https://registry.npmjs.org/colors/-/colors-1.4.0.tgz|
+  fetchNpmDeps : pkg:npm/content-disposition@0.5.4|MIT|https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz|
+  fetchNpmDeps : pkg:npm/content-type@1.0.5|MIT|https://registry.npmjs.org/content-type/-/content-type-1.0.5.tgz|
+  fetchNpmDeps : pkg:npm/cookie-signature@1.0.6|MIT|https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.6.tgz|
+  fetchNpmDeps : pkg:npm/cookie@0.5.0|MIT|https://registry.npmjs.org/cookie/-/cookie-0.5.0.tgz|
+  fetchNpmDeps : pkg:npm/csstype@3.1.2|MIT|https://registry.npmjs.org/csstype/-/csstype-3.1.2.tgz|
+  fetchNpmDeps : pkg:npm/dateformat@5.0.3|MIT|https://registry.npmjs.org/dateformat/-/dateformat-5.0.3.tgz|
+  fetchNpmDeps : pkg:npm/debug@2.6.9|MIT|https://registry.npmjs.org/debug/-/debug-2.6.9.tgz|
+  fetchNpmDeps : pkg:npm/depd@2.0.0|MIT|https://registry.npmjs.org/depd/-/depd-2.0.0.tgz|
+  fetchNpmDeps : pkg:npm/destroy@1.2.0|MIT|https://registry.npmjs.org/destroy/-/destroy-1.2.0.tgz|
+  fetchNpmDeps : pkg:npm/ee-first@1.1.1|MIT|https://registry.npmjs.org/ee-first/-/ee-first-1.1.1.tgz|
+  fetchNpmDeps : pkg:npm/encodeurl@1.0.2|MIT|https://registry.npmjs.org/encodeurl/-/encodeurl-1.0.2.tgz|
+  fetchNpmDeps : pkg:npm/escape-html@1.0.3|MIT|https://registry.npmjs.org/escape-html/-/escape-html-1.0.3.tgz|
+  fetchNpmDeps : pkg:npm/etag@1.8.1|MIT|https://registry.npmjs.org/etag/-/etag-1.8.1.tgz|
+  fetchNpmDeps : pkg:npm/express@4.18.2|MIT|https://registry.npmjs.org/express/-/express-4.18.2.tgz|
+  fetchNpmDeps : pkg:npm/finalhandler@1.2.0|MIT|https://registry.npmjs.org/finalhandler/-/finalhandler-1.2.0.tgz|
+  fetchNpmDeps : pkg:npm/forwarded@0.2.0|MIT|https://registry.npmjs.org/forwarded/-/forwarded-0.2.0.tgz|
+  fetchNpmDeps : pkg:npm/fresh@0.5.2|MIT|https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz|
+  fetchNpmDeps : pkg:npm/function-bind@1.1.1|MIT|https://registry.npmjs.org/function-bind/-/function-bind-1.1.1.tgz|
+  fetchNpmDeps : pkg:npm/get-intrinsic@1.2.0|MIT|https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.2.0.tgz|
+  fetchNpmDeps : pkg:npm/has-symbols@1.0.3|MIT|https://registry.npmjs.org/has-symbols/-/has-symbols-1.0.3.tgz|
+  fetchNpmDeps : pkg:npm/has@1.0.3|MIT,MIT|https://registry.npmjs.org/has/-/has-1.0.3.tgz|
+  fetchNpmDeps : pkg:npm/http-errors@2.0.0|MIT|https://registry.npmjs.org/http-errors/-/http-errors-2.0.0.tgz|
+  fetchNpmDeps : pkg:npm/iconv-lite@0.4.24|MIT|https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.4.24.tgz|
+  fetchNpmDeps : pkg:npm/inherits@2.0.4|ISC|https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz|
+  fetchNpmDeps : pkg:npm/ipaddr.js@1.9.1|MIT|https://registry.npmjs.org/ipaddr.js/-/ipaddr.js-1.9.1.tgz|
+  fetchNpmDeps : pkg:npm/is-positive@3.1.0?vcs_url=git%2Bssh%3A%2F%2Fgit%40github.com%2Fkevva%2Fis-positive.git%2397edff6f525f192a3f83cea1944765f769ae2678|MIT|git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678|
+  fetchNpmDeps : pkg:npm/media-typer@0.3.0|MIT|https://registry.npmjs.org/media-typer/-/media-typer-0.3.0.tgz|
+  fetchNpmDeps : pkg:npm/merge-descriptors@1.0.1|MIT|https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.1.tgz|
+  fetchNpmDeps : pkg:npm/methods@1.1.2|MIT|https://registry.npmjs.org/methods/-/methods-1.1.2.tgz|
+  fetchNpmDeps : pkg:npm/mime-db@1.52.0|MIT|https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz|
+  fetchNpmDeps : pkg:npm/mime-types@2.1.35|MIT|https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz|
+  fetchNpmDeps : pkg:npm/mime@1.6.0|MIT|https://registry.npmjs.org/mime/-/mime-1.6.0.tgz|
+  fetchNpmDeps : pkg:npm/ms@2.0.0|MIT|https://registry.npmjs.org/ms/-/ms-2.0.0.tgz|
+  fetchNpmDeps : pkg:npm/ms@2.1.3|MIT|https://registry.npmjs.org/ms/-/ms-2.1.3.tgz|
+  fetchNpmDeps : pkg:npm/negotiator@0.6.3|MIT|https://registry.npmjs.org/negotiator/-/negotiator-0.6.3.tgz|
+  fetchNpmDeps : pkg:npm/npm-without-deps@1.0.0?download_url=https%3A%2F%2Fgithub.com%2Fhermetoproject%2Fintegration-tests%2Farchive%2Fb7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz||https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce
+  fetchNpmDeps : pkg:npm/object-inspect@1.12.3|MIT|https://registry.npmjs.org/object-inspect/-/object-inspect-1.12.3.tgz|
+  fetchNpmDeps : pkg:npm/on-finished@2.4.1|MIT|https://registry.npmjs.org/on-finished/-/on-finished-2.4.1.tgz|
+  fetchNpmDeps : pkg:npm/parseurl@1.3.3|MIT|https://registry.npmjs.org/parseurl/-/parseurl-1.3.3.tgz|
+  fetchNpmDeps : pkg:npm/path-to-regexp@0.1.7|MIT|https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.7.tgz|
+  fetchNpmDeps : pkg:npm/proxy-addr@2.0.7|MIT|https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.7.tgz|
+  fetchNpmDeps : pkg:npm/qs@6.11.0|BSD-3-Clause|https://registry.npmjs.org/qs/-/qs-6.11.0.tgz|
+  fetchNpmDeps : pkg:npm/range-parser@1.2.1|MIT|https://registry.npmjs.org/range-parser/-/range-parser-1.2.1.tgz|
+  fetchNpmDeps : pkg:npm/raw-body@2.5.1|MIT|https://registry.npmjs.org/raw-body/-/raw-body-2.5.1.tgz|
+  fetchNpmDeps : pkg:npm/safe-buffer@5.2.1|MIT|https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz|
+  fetchNpmDeps : pkg:npm/safer-buffer@2.1.2|MIT|https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz|
+  fetchNpmDeps : pkg:npm/sax@0.1.1|MIT|https://registry.npmjs.org/sax/-/sax-0.1.1.tgz|
+  fetchNpmDeps : pkg:npm/send@0.18.0|MIT|https://registry.npmjs.org/send/-/send-0.18.0.tgz|
+  fetchNpmDeps : pkg:npm/serve-static@1.15.0|MIT|https://registry.npmjs.org/serve-static/-/serve-static-1.15.0.tgz|
+  fetchNpmDeps : pkg:npm/setprototypeof@1.2.0|ISC|https://registry.npmjs.org/setprototypeof/-/setprototypeof-1.2.0.tgz|
+  fetchNpmDeps : pkg:npm/side-channel@1.0.4|MIT|https://registry.npmjs.org/side-channel/-/side-channel-1.0.4.tgz|
+  fetchNpmDeps : pkg:npm/statuses@2.0.1|MIT|https://registry.npmjs.org/statuses/-/statuses-2.0.1.tgz|
+  fetchNpmDeps : pkg:npm/toidentifier@1.0.1|MIT|https://registry.npmjs.org/toidentifier/-/toidentifier-1.0.1.tgz|
+  fetchNpmDeps : pkg:npm/type-is@1.6.18|MIT|https://registry.npmjs.org/type-is/-/type-is-1.6.18.tgz|
+  fetchNpmDeps : pkg:npm/unpipe@1.0.0|MIT|https://registry.npmjs.org/unpipe/-/unpipe-1.0.0.tgz|
+  fetchNpmDeps : pkg:npm/utils-merge@1.0.1|MIT,MIT|https://registry.npmjs.org/utils-merge/-/utils-merge-1.0.1.tgz|
+  fetchNpmDeps : pkg:npm/uuid@9.0.0|MIT|https://registry.npmjs.org/uuid/-/uuid-9.0.0.tgz|
+  fetchNpmDeps : pkg:npm/vary@1.1.2|MIT|https://registry.npmjs.org/vary/-/vary-1.1.2.tgz|
+  npm ci       : pkg:npm/%40types/prop-types@15.7.5|MIT|https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz|24207c0ba4a70e84
+  npm ci       : pkg:npm/%40types/react-dom@18.0.11|MIT|https://registry.npmjs.org/@types/react-dom/-/react-dom-18.0.11.tgz|3b7f1b3db236096b
+  npm ci       : pkg:npm/%40types/react@18.0.35|MIT|https://registry.npmjs.org/@types/react/-/react-18.0.35.tgz|e8b6a899edf51e97
+  npm ci       : pkg:npm/%40types/scheduler@0.16.3|MIT|https://registry.npmjs.org/@types/scheduler/-/scheduler-0.16.3.tgz|e5c27c081e32031e
+  npm ci       : pkg:npm/abbrev@2.0.0|ISC|https://registry.npmjs.org/abbrev/-/abbrev-2.0.0.tgz|ebf9a1d44daed988
+  npm ci       : pkg:npm/accepts@1.3.8|MIT|https://registry.npmjs.org/accepts/-/accepts-1.3.8.tgz|3d802d8536b69b65
+  npm ci       : pkg:npm/array-flatten@1.1.1|MIT|https://registry.npmjs.org/array-flatten/-/array-flatten-1.1.1.tgz|3c254042cc167a6b
+  npm ci       : pkg:npm/body-parser@1.20.1|MIT|https://registry.npmjs.org/body-parser/-/body-parser-1.20.1.tgz|8d68bb69b4db6306
+  npm ci       : pkg:npm/bytes@3.1.2|MIT|https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz|fcd7fb4f2cd3c7a4
+  npm ci       : pkg:npm/call-bind@1.0.2|MIT|https://registry.npmjs.org/call-bind/-/call-bind-1.0.2.tgz|ecef856c28a1ac1e
+  npm ci       : pkg:npm/classnames@2.3.2|MIT|https://registry.npmjs.org/classnames/-/classnames-2.3.2.tgz|0926e16387051094
+  npm ci       : pkg:npm/colors@1.4.0|MIT|https://registry.npmjs.org/colors/-/colors-1.4.0.tgz|6be52a4e1e248198
+  npm ci       : pkg:npm/content-disposition@0.5.4|MIT|https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz|16f7994cdb86c34e
+  npm ci       : pkg:npm/content-type@1.0.5|MIT|https://registry.npmjs.org/content-type/-/content-type-1.0.5.tgz|9d38ea7dc045122a
+  npm ci       : pkg:npm/cookie-signature@1.0.6|MIT|https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.6.tgz|4000f395a1dcf227
+  npm ci       : pkg:npm/cookie@0.5.0|MIT|https://registry.npmjs.org/cookie/-/cookie-0.5.0.tgz|619dc65329ffa3c8
+  npm ci       : pkg:npm/csstype@3.1.2|MIT|https://registry.npmjs.org/csstype/-/csstype-3.1.2.tgz|23b2b552ed0c04fc
+  npm ci       : pkg:npm/dateformat@5.0.3|MIT|https://registry.npmjs.org/dateformat/-/dateformat-5.0.3.tgz|2afafa1e63d750c7
+  npm ci       : pkg:npm/debug@2.6.9|MIT|https://registry.npmjs.org/debug/-/debug-2.6.9.tgz|6c2ec496b7496899
+  npm ci       : pkg:npm/depd@2.0.0|MIT|https://registry.npmjs.org/depd/-/depd-2.0.0.tgz|83b9c7e8fe9dc838
+  npm ci       : pkg:npm/destroy@1.2.0|MIT|https://registry.npmjs.org/destroy/-/destroy-1.2.0.tgz|dac2462536972086
+  npm ci       : pkg:npm/ee-first@1.1.1|MIT|https://registry.npmjs.org/ee-first/-/ee-first-1.1.1.tgz|58cc26f4b851528f
+  npm ci       : pkg:npm/encodeurl@1.0.2|MIT|https://registry.npmjs.org/encodeurl/-/encodeurl-1.0.2.tgz|4cf257abc26a15a5
+  npm ci       : pkg:npm/escape-html@1.0.3|MIT|https://registry.npmjs.org/escape-html/-/escape-html-1.0.3.tgz|3624aea59e0e7ae1
+  npm ci       : pkg:npm/etag@1.8.1|MIT|https://registry.npmjs.org/etag/-/etag-1.8.1.tgz|6882f9171ee66b05
+  npm ci       : pkg:npm/express@4.18.2|MIT|https://registry.npmjs.org/express/-/express-4.18.2.tgz|e7f3ec2fa8863dd7
+  npm ci       : pkg:npm/finalhandler@1.2.0|MIT|https://registry.npmjs.org/finalhandler/-/finalhandler-1.2.0.tgz|e6e5dc5157ed9503
+  npm ci       : pkg:npm/forwarded@0.2.0|MIT|https://registry.npmjs.org/forwarded/-/forwarded-0.2.0.tgz|6ee446d1fa41b511
+  npm ci       : pkg:npm/fresh@0.5.2|MIT|https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz|cc9da6418335f2b1
+  npm ci       : pkg:npm/function-bind@1.1.1|MIT|https://registry.npmjs.org/function-bind/-/function-bind-1.1.1.tgz|c88a2f033317e3db
+  npm ci       : pkg:npm/get-intrinsic@1.2.0|MIT|https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.2.0.tgz|2f4e3dcba9c53aea
+  npm ci       : pkg:npm/has-symbols@1.0.3|MIT|https://registry.npmjs.org/has-symbols/-/has-symbols-1.0.3.tgz|9772c2b85e8c8033
+  npm ci       : pkg:npm/has@1.0.3|MIT,MIT|https://registry.npmjs.org/has/-/has-1.0.3.tgz|7f676f3b4554e8e7
+  npm ci       : pkg:npm/http-errors@2.0.0|MIT|https://registry.npmjs.org/http-errors/-/http-errors-2.0.0.tgz|16dc2b1bf7ae0736
+  npm ci       : pkg:npm/iconv-lite@0.4.24|MIT|https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.4.24.tgz|bf73179d901cbe7c
+  npm ci       : pkg:npm/inherits@2.0.4|ISC|https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz|93fbc6697e3f6256
+  npm ci       : pkg:npm/ipaddr.js@1.9.1|MIT|https://registry.npmjs.org/ipaddr.js/-/ipaddr.js-1.9.1.tgz|d0a23feb4ef1a314
+  npm ci       : pkg:npm/is-positive@3.1.0?vcs_url=git%2Bssh%3A%2F%2Fgit%40github.com%2Fkevva%2Fis-positive.git%2397edff6f525f192a3f83cea1944765f769ae2678|MIT|git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678|f0d0f58f7c
+  npm ci       : pkg:npm/media-typer@0.3.0|MIT|https://registry.npmjs.org/media-typer/-/media-typer-0.3.0.tgz|76afaa7a543d6a41
+  npm ci       : pkg:npm/merge-descriptors@1.0.1|MIT|https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.1.tgz|7028ba837fd9af58
+  npm ci       : pkg:npm/methods@1.1.2|MIT|https://registry.npmjs.org/methods/-/methods-1.1.2.tgz|89c9401de36a366e
+  npm ci       : pkg:npm/mime-db@1.52.0|MIT|https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz|b0f538b95edd625b
+  npm ci       : pkg:npm/mime-types@2.1.35|MIT|https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz|64363e6cf9b9cd34
+  npm ci       : pkg:npm/mime@1.6.0|MIT|https://registry.npmjs.org/mime/-/mime-1.6.0.tgz|c74567f2ca48fb0b
+  npm ci       : pkg:npm/ms@2.0.0|MIT|https://registry.npmjs.org/ms/-/ms-2.0.0.tgz|4e9a7ad0fe885090
+  npm ci       : pkg:npm/ms@2.1.3|MIT|https://registry.npmjs.org/ms/-/ms-2.1.3.tgz|e85973b9b4cb646d
+  npm ci       : pkg:npm/negotiator@0.6.3|MIT|https://registry.npmjs.org/negotiator/-/negotiator-0.6.3.tgz|f8452ca863cbb0cf
+  npm ci       : pkg:npm/npm-without-deps@1.0.0?download_url=https%3A%2F%2Fgithub.com%2Fhermetoproject%2Fintegration-tests%2Farchive%2Fb7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz||https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce
+  npm ci       : pkg:npm/object-inspect@1.12.3|MIT|https://registry.npmjs.org/object-inspect/-/object-inspect-1.12.3.tgz|81e52f764edcf9e8
+  npm ci       : pkg:npm/on-finished@2.4.1|MIT|https://registry.npmjs.org/on-finished/-/on-finished-2.4.1.tgz|a15973920dc43408
+  npm ci       : pkg:npm/parseurl@1.3.3|MIT|https://registry.npmjs.org/parseurl/-/parseurl-1.3.3.tgz|0a2c9e3b1153fc96
+  npm ci       : pkg:npm/path-to-regexp@0.1.7|MIT|https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.7.tgz|e43164ba8aa5bf5b
+  npm ci       : pkg:npm/proxy-addr@2.0.7|MIT|https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.7.tgz|96542c30b4940d43
+  npm ci       : pkg:npm/qs@6.11.0|BSD-3-Clause|https://registry.npmjs.org/qs/-/qs-6.11.0.tgz|32f8e830227011aa
+  npm ci       : pkg:npm/range-parser@1.2.1|MIT|https://registry.npmjs.org/range-parser/-/range-parser-1.2.1.tgz|1eb82cc7ea2baa8c
+  npm ci       : pkg:npm/raw-body@2.5.1|MIT|https://registry.npmjs.org/raw-body/-/raw-body-2.5.1.tgz|aaa241b44c95812d
+  npm ci       : pkg:npm/safe-buffer@5.2.1|MIT|https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz|ae9dd2a34eca71d9
+  npm ci       : pkg:npm/safer-buffer@2.1.2|MIT|https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz|619a372bcd920fb4
+  npm ci       : pkg:npm/sax@0.1.1|MIT|https://registry.npmjs.org/sax/-/sax-0.1.1.tgz|022f80b43809c357
+  npm ci       : pkg:npm/send@0.18.0|MIT|https://registry.npmjs.org/send/-/send-0.18.0.tgz|aaa5b3b8e8d214eb
+  npm ci       : pkg:npm/serve-static@1.15.0|MIT|https://registry.npmjs.org/serve-static/-/serve-static-1.15.0.tgz|5c6b910cd8d75228
+  npm ci       : pkg:npm/setprototypeof@1.2.0|ISC|https://registry.npmjs.org/setprototypeof/-/setprototypeof-1.2.0.tgz|1392c35fb5aba7ce
+  npm ci       : pkg:npm/side-channel@1.0.4|MIT|https://registry.npmjs.org/side-channel/-/side-channel-1.0.4.tgz|ab95cfcada851082
+  npm ci       : pkg:npm/statuses@2.0.1|MIT|https://registry.npmjs.org/statuses/-/statuses-2.0.1.tgz|470340f59ffb3eb2
+  npm ci       : pkg:npm/toidentifier@1.0.1|MIT|https://registry.npmjs.org/toidentifier/-/toidentifier-1.0.1.tgz|a39b123ca12483f0
+  npm ci       : pkg:npm/type-is@1.6.18|MIT|https://registry.npmjs.org/type-is/-/type-is-1.6.18.tgz|4e444aafdb144f11
+  npm ci       : pkg:npm/unpipe@1.0.0|MIT|https://registry.npmjs.org/unpipe/-/unpipe-1.0.0.tgz|a63cb66d8852b2e7
+  npm ci       : pkg:npm/utils-merge@1.0.1|MIT,MIT|https://registry.npmjs.org/utils-merge/-/utils-merge-1.0.1.tgz|a4c653bc8913d5df
+  npm ci       : pkg:npm/uuid@9.0.0|MIT|https://registry.npmjs.org/uuid/-/uuid-9.0.0.tgz|3177124deadf3dae
+  npm ci       : pkg:npm/vary@1.1.2|MIT|https://registry.npmjs.org/vary/-/vary-1.1.2.tgz|04d19b58b7ddd1e5
+[2026-11-30T22:47:37Z] écarts hors composants (métadonnées, dépendances), après retrait des composants
+  (fin)
+[2026-11-30T22:47:37Z] champs des composants autres que licences, url et empreinte : écarts
+  1096c1096,1102
+  <             "comment": "as detected from npm-ls property \"resolved\"",
+  ---
+  >             "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\"",
+  >             "hashes": [
+  >               {
+  >                 "alg": "SHA-512",
+  >                 "content": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
+  >               }
+  >             ],
+  (fin)
+CODE DE SORTIE 0
+2026-11-30T22:47:37Z

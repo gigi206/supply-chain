@@ -30,7 +30,9 @@ stats() { # SBOM -> composants, licences, empreintes (composant), empreintes (r�
   jq -r '[(.components // [] | length),
           ([.components // [] | .[] | select((.licenses // []) | length > 0)] | length),
           ([.components // [] | .[] | select((.hashes // []) | length > 0)] | length),
-          ([.components // [] | .[] | select([.externalReferences // [] | .[] | (.hashes // []) | length] | add // 0 > 0)] | length),
+          # (corrigé le 30/11 à la relecture de fetchNpmDeps : « add // 0 > 0 » se lisait « add // (0 > 0) », et jq tient 0
+          #  pour vrai ; le compte était celui des composants qui ont au moins une référence externe)
+          ([.components // [] | .[] | select(([.externalReferences // [] | .[] | (.hashes // []) | length] | add // 0) > 0)] | length),
           ([.dependencies // [] | .[] | (.dependsOn // []) | length] | add // 0),
           (.metadata.component["bom-ref"] as $r | [.dependencies // [] | .[] | select(.ref == $r) | (.dependsOn // []) | length] | add // 0)]
          | "composants \(.[0]) | licences \(.[1]) | empreintes \(.[2]) | empreintes sur références \(.[3]) | arêtes \(.[4]) | directes \(.[5])"' "$1"

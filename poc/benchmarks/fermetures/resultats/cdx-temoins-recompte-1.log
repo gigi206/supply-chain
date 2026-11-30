@@ -1,0 +1,17 @@
+2026-11-30T22:48:00Z
+  cargo/sorties/hors-all.cdx/bombadil.cdx.json : composants 9 | licences 9 | empreintes 9 | empreintes sur références 0 | arêtes 13 | directes 1 ; avec une référence externe : 9
+  cargo/sorties/hors-all.cdx/rustic.cdx.json : composants 88 | licences 86 | empreintes 81 | empreintes sur références 0 | arêtes 125 | directes 7 ; avec une référence externe : 86
+  cargo/sorties/hors-all.cdx/utils.cdx.json : composants 33 | licences 33 | empreintes 33 | empreintes sur références 0 | arêtes 47 | directes 1 ; avec une référence externe : 33
+  npm/sorties/enligne.cdx.json : composants 75 | licences 74 | empreintes 0 | empreintes sur références 69 | arêtes 118 | directes 12 ; avec une référence externe : 70
+  npm/sorties/verrou-hors.cdx.json : composants 75 | licences 6 | empreintes 0 | empreintes sur références 69 | arêtes 118 | directes 12 ; avec une référence externe : 69
+  npm/sorties/hors-ignorer.cdx.json : composants 75 | licences 74 | empreintes 0 | empreintes sur références 0 | arêtes 118 | directes 12 ; avec une référence externe : 70
+  npm-fetch/sorties/hors.cdx.json : composants 75 | licences 74 | empreintes 0 | empreintes sur références 0 | arêtes 118 | directes 12 ; avec une référence externe : 70
+  pnpm/sorties/hors.cdx.json : composants 11 | licences 0 | empreintes 0 | empreintes sur références 11 | arêtes 11 | directes 10 ; avec une référence externe : 11
+  pnpm/sorties/hors-store.cdx.json : composants 11 | licences 9 | empreintes 0 | empreintes sur références 11 | arêtes 11 | directes 10 ; avec une référence externe : 11
+  pnpm/sorties/enligne.cdx.json : composants 11 | licences 9 | empreintes 0 | empreintes sur références 11 | arêtes 11 | directes 10 ; avec une référence externe : 11
+  pnpm/sorties/verrou-hors.cdx.json : composants 11 | licences 0 | empreintes 0 | empreintes sur références 11 | arêtes 11 | directes 10 ; avec une référence externe : 11
+  bundler/sorties/enligne.cdx.json : composants 59 | licences 58 | empreintes 59 | empreintes sur références 0 | arêtes 0 | directes 0 ; avec une référence externe : 0
+  pip/sorties/hors.cdx.json : composants 11 | licences 0 | empreintes 0 | empreintes sur références 11 | arêtes 0 | directes 0 ; avec une référence externe : 11
+  maven/sorties/nix-agg/bom.json : composants 39 | licences 39 | empreintes 39 | empreintes sur références 0 | arêtes 73 | directes 1 ; avec une référence externe : 39
+CODE DE SORTIE 0
+2026-11-30T22:48:00Z
