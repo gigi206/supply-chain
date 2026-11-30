@@ -780,3 +780,14 @@ chaque jour ; sa place dans les KPI et le relevé est à traiter en R10.
   date est lue dans l'en-tête du journal de R9a). Contrôles : forme (noms, alias, produits, sous-composants) égale au gabarit de R9a ;
   statuts et justifications inchangés ; `author` et horodatages vides ; 0 `734e2abd`, `1.0.0-3`, `2026-11-27`, `575fe339`,
   `f5e6bcb0`, `60f25f5c`, `10d475d0`, `07c-reconstruction` ; diff par mots : 11 lignes. **Tenue.** Suite : R9c.
+
+## R9c : résultat (écrit à 2026-11-30T20:20:16Z)
+
+`vex-go-4-brouillon-verif.sh` lancé à 20:19:57Z, HEAD `22232ded`, brouillon `a155473bf78f8338` ; [journal](vex-go-4-brouillon-verif.log) :
+**7 cas, 0 écart**. Juge `7dde1a8ed457f254` (go1.24.7) ; brouillon tel quel refusé (`REFUS|énoncés non classables … 0/5`) ; copie
+témoin acceptée, exemption de 5 énoncés (0 large), sujet `17cc214b`, 5 échéances à 30 jours ; `PUBLIES|0` dans
+`builds/vex/sample-app-deb` pour `17cc214b` ; `outil/` inchangé. **Tenue.**
+
+Suite : **validation du brouillon par le propriétaire** (texte entier des 5 `impact_statement`, auteur proposé « Ghislain LE MEUR »).
+La validation ne vaut pas accord de signature. Après elle : inscription de l'auteur (seul champ écrit, empreinte neuve), prédiction
+et passage des préalables de `piece8-signer.sh`, puis une question pour la signature et le pod du scan manuel.
