@@ -1,0 +1,22 @@
+# racine-go-sec.sh, 2026-11-30T21:26:48Z, HEAD 20a30c1f, script fed53fa5a70aa662
+tar (GNU tar) 1.35 ; gzip 1.14 ; gpgv (GnuPG) 2.4.8 ; Version:        1.3.6
+## 1. chroot sans Go, depuis l'image de builder de la 06
+couche 2 de 749d746c : sha256:1029232ead0c2c3d09d3c3fa7caab99ac7907857a88dc73f78ed6ae385a9d064 (451788800 octets) ; couche 2 de 627a3614 : sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets)
+OK   digest de la couche tirée (06) : sha256:1029232ead0c2c3d09d3c3fa7caab99ac7907857a88dc73f78ed6ae385a9d064
+  drwxr-xr-x 0/0               0 1970-01-01 01:00:00 opt/
+  drwxr-xr-x 0/0               0 1970-01-01 01:00:00 opt/sbuild/
+  -rw-r--r-- 0/0       451786240 1970-01-01 01:00:00 opt/sbuild/trixie-amd64.tar
+OK   chroot sans Go : aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+## 2. archive Go amont (cache de l'hôte)
+OK   sha256 de l'archive (go.dev) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+taille : 66999944 octets
+OK   signature .asc (gpgv, clé Linux de Google) : 0E225917414670F4442C250DFD533C07C264648F
+## 3. ajout de Go, commandes de construire-builder 07d, sous unshare -r
+dans l'espace de noms : uid 0, umask 0002
+go version go1.26.11 linux/amd64
+OK   chroot avec Go (étape 5 : 6e91a3c7) : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8
+taille : 696913920 octets ; membres sous usr/local/go : 16715
+## 4. rangé comme dans verifier_deb.py (06), comparé à la couche 2 de 627a3614
+OK   couche du chroot avec Go : sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66
+dossier de travail vidé : oui
+bilan : tout OK
