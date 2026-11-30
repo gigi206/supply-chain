@@ -1163,3 +1163,28 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
   sur l'accord « J'autorise la pose » : dans Grafana, `kpi_pins_non_releves` du deb en service passe de 2 à 0
   ([e17](../20-kpi/resultats/e17-predictions.md)).
 - La cascade R0-R10 est terminée, à 0 écart. Suite : l'étape 9 (rejeu de la 10, VSA), puis la clôture.
+
+## Étape 9, relevé à sec et choix à faire (note de 2026-11-30T21:29:56Z), rien dans la VM
+
+Modèle : ligne 11 de la révision 1.0.0-2 de la 06 (`s6b.sh`, 16/11). La copie ira dans la 07d : la 06 est close et `rejeu.sh`
+lit `s6b.sh`. Relevé sur l'hôte, en lecture anonyme de Zot et dans le dépôt, sans ssh :
+- **Racine avec Go amont refaite sur l'hôte** ([journal](resultats/e9-racine-sec.log), script `racine-go-sec.sh` commité avant
+  le lancement) : chroot `aec1c7a9` tiré de la couche 2 de l'image de builder de la 06 (`749d746c`), archive go1.26.11 (`9849f4e0`,
+  `.asc` vérifiée), commandes de `construire-builder` 07d sous `unshare -r` : chroot `6e91a3c7`, puis couche `afb00709`, **égale
+  à la couche 2 de l'image `627a3614`** déclarée par la provenance. `tar` 1.35 sur l'hôte ; celui de la VM n'est pas relevé.
+- **Provenances de `17cc214b`** : 6 enveloppes, dont 3 de PipelineRun, toutes sur les mêmes entrées (une par nom) : `9d63df4a`
+  (fin 15:52:05Z), `6598accd` (15:58:34Z) et `c8945ca4` (rattrapage de R6, 16:13:44Z, le 27/11). 6 bundles horodatés.
+  La porte de R6 (16:03:34Z) n'a jugé que 4 enveloppes, avant le rattrapage. Avec `c8945ca4`, le rebuild est possible à partir
+  du 2026-11-28T16:13:44Z (et non 15:52:05Z) : la fenêtre est ouverte.
+- **Go du domaine** : `outils-prefetch` `68e0ae70` porte go1.26.10. Le domaine a go1.26.11 dans `/usr/local/go` depuis le 25/11
+  (R2 de la 10 pour `f5e6bcb0`, qui efface l'ancien arbre et l'archive). Le contrôle 6 de `verifier_deb.py` tomberait, et la
+  politique du deb exige « la même version que celle d'`outils-prefetch` ». L'archive go1.26.10 est encore sur l'hôte (sha256
+  `ccfe7ae8…`, égal à celui de R1 de la 10).
+- **Politique** : la version du 16/11 ne dit pas d'où vient Go amont dans la racine ni comment le domaine le vérifie. Une
+  version neuve, dans la 07d, est à faire approuver puis à figer par un commit poussé.
+- **Poussée** : la garde de l'étape `vsa` refuse tant que HEAD n'est pas sur une branche distante. La VSA attend donc une
+  poussée, qui emporte les commits de la liste revue à relire. `transporter`, `verifier`, `repetition` et `rebuild` peuvent
+  passer avant.
+
+Choix posés au propriétaire : l'`invocationId` retenu, la voie pour Go 1.26.10 dans le domaine, l'accord pour un relevé
+de la VM en lecture (ssh, sans sudo).
