@@ -763,3 +763,20 @@ verif` (journal `-2`) pour lire dans Grafana les 5 entrées de nouveau écartée
 
 Réserve écrite d'avance : le VEX `575fe339` reste dans Zot (échéance 2026-12-27T09:36:37Z) sur `734e2abd`, qui n'est plus scanné
 chaque jour ; sa place dans les KPI et le relevé est à traiter en R10.
+
+## R9a et R9b : résultats (écrits à 2026-11-30T20:19:51Z)
+
+- **R9a** : `vex-go-4-binaire.sh` lancé à 20:19:02Z, HEAD `07938fe8`, celui des prédictions ; [journal](vex-go-4-binaire.log) :
+  **28 cas, 0 écart**. Un seul scan vérifié de `17cc214b`, celui de R8b (`e2c547ca…`) : le journal affiche son `scannedAt`
+  (2026-11-30T20:10:52Z), la prédiction citait l'annotation `created` du manifeste (20:10:56Z), deux champs différents comme en R8a.
+  5 identifiants, aucun hors chi ; gabarit égal au VEX chi de `f5e6bcb0` (forme `0c222a08dbe1b90c`) : **alias inchangés depuis le
+  27/11**, le cas à confiance moyenne tient. Fichier `sample-app_1.0.0-4_amd64.deb` `b87f58bd…`, binaire `ce1a6502…`, go1.26.11,
+  chi v5.2.3 seul, 7 fichiers sources, 0 `middleware` et 0 des cinq symboles. Gabarit gardé :
+  [`vex-go-4-binaire-gabarit.json`](vex-go-4-binaire-gabarit.json) (sha256 `4ecbc52d00755c3d`). Dossier jetable effacé. **Tenue.**
+- **R9b** : brouillon de la session, **non validé**,
+  [`07a-sbom-grype/vex/sample-app-deb-17cc214b.json`](../../07a-sbom-grype/vex/sample-app-deb-17cc214b.json), sha256
+  `a155473bf78f8338`. Écrit par programme depuis le brouillon validé de `734e2abd` (`189a268d5d0b9fc4`, relu dans `d889b58c`, empreinte
+  vérifiée) : 4 règles à nombre exact (digest ×10, `@id` ×1, paquet `1.0.0-4` ×5, journal `vex-go-4-binaire.log, 2026-11-30` ×5 ; la
+  date est lue dans l'en-tête du journal de R9a). Contrôles : forme (noms, alias, produits, sous-composants) égale au gabarit de R9a ;
+  statuts et justifications inchangés ; `author` et horodatages vides ; 0 `734e2abd`, `1.0.0-3`, `2026-11-27`, `575fe339`,
+  `f5e6bcb0`, `60f25f5c`, `10d475d0`, `07c-reconstruction` ; diff par mots : 11 lignes. **Tenue.** Suite : R9c.

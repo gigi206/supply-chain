@@ -1,0 +1,150 @@
+# binaire du deb 1.0.0-4 (Go 1.26.11), 2026-11-30T20:19:02Z, 07938fe8, crane 0.20.6
+## 0. copie : diff avec poc/bricks/07d-deb-go126/vex-go-binaire.sh
+  --- poc/bricks/07d-deb-go126/vex-go-binaire.sh	2026-11-27 10:17:01.637035043 +0100
+  +++ poc/bricks/07d-deb-go126/vex-go-4-binaire.sh	2026-11-30 21:18:13.493429634 +0100
+  @@ -1,10 +1,15 @@
+   #!/usr/bin/env bash
+  +# Copie (2026-11-30, révision 1.0.0-4, R9) de poc/bricks/07d-deb-go126/vex-go-binaire.sh (non modifié), par remplacements
+  +# explicites : artefact 17cc214b (deb 1.0.0-4) ; fichier sample-app_1.0.0-4_amd64.deb et son sha256 b87f58bd…
+  +# (construction-go-4-pipeline.log) ; binaire attendu inchangé ce1a6502… (A5 de deb-go-4-analyse.log) ; dossier 07d/vex-go-4-binaire ;
+  +# ORIG = vex-go-binaire.sh (le diff en tête du journal montre exactement ces changements). Les commentaires qui suivent sont ceux
+  +# de l'original, adaptés à la cible.
+   # Brique 07d, étape 7 (2026-11-27) : faits pour le brouillon du VEX chi du deb reconstruit en Go 1.26.11
+  -# (builds/sample-app-deb@sha256:734e2abd…), mesurés sur l'ARTEFACT, pas sur les sources. Copie de
+  +# (builds/sample-app-deb@sha256:17cc214b…), mesurés sur l'ARTEFACT, pas sur les sources. Copie de
+   # poc/bricks/07c-reconstruction-go/vex-binaire.sh (VEX chi de f5e6bcb0) ; le diff avec l'original est écrit en tête du journal.
+   # Changements :
+   #   - artefact deb : extraction de deb-preuves.sh de la 07a (crane export, dpkg-deb -x, /usr/bin/sample-app) ; empreintes exigées
+  -#     du fichier deb (construction-go-pipeline.log) et du binaire (A5 de deb-go-analyse.log) ;
+  +#     du fichier deb (construction-go-4-pipeline.log) et du binaire (A5 de deb-go-4-analyse.log) ;
+   #   - gabarit comparé au VEX chi de f5e6bcb0 (noms, alias, sous-composants ; produit mis à part) : le VEX de l'ancien deb n'est
+   #     pas repris ; le scan en vigueur est le plus récent vérifié (son horodatage est au journal, pas figé ici) ;
+   #   - forme des chemins de fichiers sources : les critères n'exigent plus la forme « chi/v5@v5.2.3/x.go » de l'image ; la forme
+  @@ -13,19 +18,19 @@
+   #   - fiches OSV : RETIRÉES de ce script (requête externe vers api.osv.dev : étape à part, sur accord).
+   # LECTURE SEULE : lecture anonyme de Zot (crane vérifie le digest demandé) ; rien n'est écrit dans Zot ni dans le cluster, rien
+   # n'est signé, aucune requête hors du PoC. Le binaire n'est jamais exécuté : il est lu (go version -m, strings).
+  -# Dossier jetable sous ~/.cache/supply-chain-poc/07d/vex-go-binaire, effacé à la fin.
+  +# Dossier jetable sous ~/.cache/supply-chain-poc/07d/vex-go-4-binaire, effacé à la fin.
+   # Usage (racine du dépôt) : bash <ce fichier> <journal>
+   set -uo pipefail
+   export LC_ALL=C
+   J=$1; R7=poc/bricks/07a-sbom-grype
+  -ORIG=poc/bricks/07c-reconstruction-go/vex-binaire.sh
+  -B=$HOME/.cache/supply-chain-poc/07d/vex-go-binaire
+  +ORIG=poc/bricks/07d-deb-go126/vex-go-binaire.sh
+  +B=$HOME/.cache/supply-chain-poc/07d/vex-go-4-binaire
+   test ! -e "$B" || { echo "existe déjà : $B"; exit 1; }
+   test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
+   export CA=$HOME/.cache/supply-chain-poc/08/pki/ca-poc.crt CLE_SCANNER=$R7/resultats/scanner-cle-publique.pem
+  -IMG=192.168.161.13:5000/builds/sample-app-deb@sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+  -DEBF=sample-app_1.0.0-3_amd64.deb
+  -DEB_SHA=7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+  +IMG=192.168.161.13:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+  +DEBF=sample-app_1.0.0-4_amd64.deb
+  +DEB_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+   BIN_SHA=ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+   MODELE=$R7/vex/sample-app-f5e6bcb0.json
+   GO=$(mise which go)
+  @@ -35,7 +40,7 @@
+   compte() { grep -c -- "$1" "$B/noms" || true; }
+   cr() { SSL_CERT_FILE=$CA crane "$@"; }
+   {
+  -echo "# binaire du deb reconstruit (Go 1.26.11), $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD), crane $(crane version)"
+  +echo "# binaire du deb 1.0.0-4 (Go 1.26.11), $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD), crane $(crane version)"
+   echo "## 0. copie : diff avec $ORIG"
+   diff -u "$ORIG" "$0" | sed 's/^/  /'
+   echo "## 1. entrées du scan signé en vigueur (vex-gabarit.sh)"
+  @@ -55,10 +60,10 @@
+   attendu "digest du manifeste relu" "$(cr digest "$IMG" 2>&1)" "sha256:${IMG##*@sha256:}"
+   cr export "$IMG" - | tar -x -C "$B/oci" 2>"$B/tar.err"; echo "tar : code $? ; $(wc -l < "$B/tar.err") ligne(s) d'erreur"
+   attendu "fichier deb extrait" "$(find "$B/oci" -maxdepth 1 -type f -name '*.deb' -printf '%f\n' | paste -sd,)" "$DEBF"
+  -attendu "fichier deb : sha256 (construction-go-pipeline.log)" "$(sha256sum < "$B/oci/$DEBF" | cut -c1-64)" "$DEB_SHA"
+  +attendu "fichier deb : sha256 (construction-go-4-pipeline.log)" "$(sha256sum < "$B/oci/$DEBF" | cut -c1-64)" "$DEB_SHA"
+   dpkg-deb -x "$B/oci/$DEBF" "$B/racine"; X=$B/racine/usr/bin/sample-app
+   echo "binaire : /usr/bin/sample-app ; $(stat -c %s "$X") octets"
+  -attendu "binaire : sha256 (A5 de deb-go-analyse.log)" "$(sha256sum < "$X" | cut -c1-64)" "$BIN_SHA"
+  +attendu "binaire : sha256 (A5 de deb-go-4-analyse.log)" "$(sha256sum < "$X" | cut -c1-64)" "$BIN_SHA"
+   file -b "$X" | cut -c1-160
+   echo "## 3. modules liés (go version -m)"
+   "$GO" version -m "$X" | sed 's/^/  /'
+## 1. entrées du scan signé en vigueur (vex-gabarit.sh)
+# vex-gabarit.sh, 2026-11-30T20:19:02Z ; sujet sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 ; scan du 2026-11-30T20:10:52.033145911Z ; 1 scan(s) vérifié(s) par CLE_SCANNER (empreinte de 
+
+| # | Identifiant | Alias | Gravité | KEV | EPSS | Paquet | Corrigé dans | VEX appliqué |
+|---|---|---|---|---|---|---|---|---|
+| 1 | GHSA-3fxj-6jh8-hvhx |  | Medium | non | n/d | `pkg:golang/github.com/go-chi/chi@v5.2.3#v5` | 5.3.0 | - |
+| 2 | GHSA-j6qf-3m9c-vwj3 | CVE-2026-114437 | Medium | non | 0.00135 | `pkg:golang/github.com/go-chi/chi@v5.2.3#v5` | 5.4.0 | - |
+| 3 | GHSA-mqqf-5wvp-8fh8 | CVE-2025-69725 | Medium | non | 0.00464 | `pkg:golang/github.com/go-chi/chi@v5.2.3#v5` | 5.2.4 | - |
+| 4 | GO-2026-5775 | GHSA-9g5q-2w5x-hmxf | Unknown | non | n/d | `pkg:golang/github.com/go-chi/chi@v5.2.3#v5` | 5.3.0 | - |
+| 5 | GO-2026-5777 | GHSA-rjr7-jggh-pgcp | Unknown | non | n/d | `pkg:golang/github.com/go-chi/chi@v5.2.3#v5` | 5.3.0 | - |
+
+comptes : 5 entrée(s), 5 identifiant(s) ; KEV 0 ; avec correctif 5 ; écartées par un VEX 0 ; gravités : Medium 3, Unknown 2
+OK   identifiants du scan = les 5 de S2 (deb-go-scan.log) : GHSA-3fxj-6jh8-hvhx,GHSA-j6qf-3m9c-vwj3,GHSA-mqqf-5wvp-8fh8,GO-2026-5775,GO-2026-5777
+OK   entrées hors chi : 0
+gabarit : code 0
+gabarit (noms, alias, sous-composants) : [{"s":["pkg:golang/github.com/go-chi/chi@v5.2.3#v5"],"v":{"name":"GHSA-3fxj-6jh8-hvhx"}},{"s":["pkg:golang/github.com/go-chi/chi@v5.2.3#v5"],"v":{"aliases":["CVE-2026-114437"],"name":"GHSA-j6qf-3m9c-vwj3"}},{"s":["pkg:golang/github.com/go-chi/chi@v5.2.3#v5"],"v":{"aliases":["CVE-2025-69725"],"name":"GHSA-mqqf-5wvp-8fh8"}},{"s":["pkg:golang/github.com/go-chi/chi@v5.2.3#v5"],"v":{"aliases":["GHSA-9g5q-2w5x-hmxf"],"name":"GO-2026-5775"}},{"s":["pkg:golang/github.com/go-chi/chi@v5.2.3#v5"],"v":{"aliases":["GHSA-rjr7-jggh-pgcp"],"name":"GO-2026-5777"}}]
+OK   gabarit : noms, alias et sous-composants = ceux du VEX chi de f5e6bcb0 : 0c222a08dbe1b90c
+OK   gabarit : produit : pkg:oci/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+gabarit gardé : poc/bricks/07d-deb-go126/resultats/vex-go-4-binaire-gabarit.json (sha256 4ecbc52d00755c3d)
+## 2. artefact (lecture anonyme)
+OK   digest du manifeste relu : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+tar : code 0 ; 0 ligne(s) d'erreur
+OK   fichier deb extrait : sample-app_1.0.0-4_amd64.deb
+OK   fichier deb : sha256 (construction-go-4-pipeline.log) : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+binaire : /usr/bin/sample-app ; 6194832 octets
+OK   binaire : sha256 (A5 de deb-go-4-analyse.log) : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped
+## 3. modules liés (go version -m)
+  ~/.cache/supply-chain-poc/07d/vex-go-4-binaire/racine/usr/bin/sample-app: go1.26.11
+  	path	example.com/supply-chain/sample-app
+  	mod	example.com/supply-chain/sample-app	(devel)	
+  	dep	github.com/go-chi/chi/v5	v5.2.3	
+  	build	-buildmode=exe
+  	build	-compiler=gc
+  	build	-trimpath=true
+  	build	DefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0
+  	build	CGO_ENABLED=0
+  	build	GOARCH=amd64
+  	build	GOOS=linux
+  	build	GOAMD64=v1
+OK   Go du binaire : go1.26.11
+OK   GOOS du binaire : linux
+OK   module chi lié : 1
+OK   modules dep liés (chi seul) : github.com/go-chi/chi/v5
+## 4. noms de fonctions (pclntab, par strings)
+noms retenus : 933 ; dont chi : 55
+### témoins (doivent être présents : le code de main.go)
+OK   chi : (*Mux).ServeHTTP : 1
+OK   chi : (*Mux).routeHTTP : 1
+OK   net/http : (*Server).Serve : 1
+### paquets de chi liés
+       47 github.com/go-chi/chi/v5
+OK   paquets de chi liés = le seul paquet racine (chemins de fichiers .go exclus) : github.com/go-chi/chi/v5
+OK   aucune fonction du paquet chi/v5/middleware liée : 0
+### fichiers sources de chi cités par le binaire (forme relevée, avec ou sans « @version »)
+  github.com/go-chi/chi/v5@v5.2.3/chain.go
+  github.com/go-chi/chi/v5@v5.2.3/chi.go
+  github.com/go-chi/chi/v5@v5.2.3/context.go
+  github.com/go-chi/chi/v5@v5.2.3/mux.go
+  github.com/go-chi/chi/v5@v5.2.3/path_value.go
+  github.com/go-chi/chi/v5@v5.2.3/pattern.go
+  github.com/go-chi/chi/v5@v5.2.3/tree.go
+formes :       7 v5@v5.2.3/
+OK   témoin positif de cette forme : mux.go cité : 1
+OK   fichiers sources de chi : les 7 du binaire de f5e6bcb0 : chain.go,chi.go,context.go,mux.go,path_value.go,pattern.go,tree.go
+OK   chemins de fichiers sources sous middleware/ (les deux formes) : 0
+OK   chemins sous chi/v5…/middleware/ (toutes les chaînes, les deux formes) : 0
+OK   nom qualifié « middleware. » (toutes les chaînes) : 0
+OK   « middleware » hors de « [Mm]iddlewares » (toutes les chaînes) : 0
+  chaîne : Middlewares
+  chaîne : middlewares
+  chaîne : *chi.Middlewares
+  chaîne : *func() chi.Middlewares
+  chaîne : github.com/go-chi/chi/v5.Middlewares.Handler
+OK   RealIP (toutes les chaînes) : 0
+OK   ClientIPFromXFF (toutes les chaînes) : 0
+OK   GetClientIP (toutes les chaînes) : 0
+OK   RedirectSlashes (toutes les chaînes) : 0
+OK   « realip » ou « strip.go » dans toutes les chaînes : 0
+## bilan : 28 cas, 0 écart(s)
