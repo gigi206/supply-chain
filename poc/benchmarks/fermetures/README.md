@@ -4525,3 +4525,72 @@ Les sections des restes, la section npm et le côte-à-côte des huit types sont
 **Ce qui reste sur le poste, en plus** : bundix, uv, `cdxgen`, Python 3.12 et yarn 1 dans le store de Nix ; dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, la base de Grype (3,5 Go), l'environnement Python et les copies de travail.
 
 **Aucune recommandation.**
+
+## Témoin `generic`, et relectures npm et pnpm : cadrage et prédictions (30/11/2026, 23:14:35 UTC)
+
+**Demande du propriétaire** : « continue », lue comme la fin de « tout ».
+- La liste des restes à laquelle il a répondu « tout » nommait `generic` parmi les types de Hermeto sans témoin.
+- La lecture retenue l'a omis sans le dire, et le message de clôture aussi.
+
+**Lecture retenue** :
+- **Lancés** :
+  - le témoin `generic`, sur `generic_e2e` (une URL) et `generic_e2e_maven` (deux entrées Maven) ;
+  - le témoin négatif de `fetchNpmDeps`, que le complément du côte à côte marque « non relancé » ;
+  - trois relectures de sorties gardées : la cause des empreintes npm perdues, et la nature des 22 couples pnpm de Grype.
+- **Installations** : aucune.
+  - sbomnix 1.10.0 est déjà dans le store. C'est la version qui a écrit le SBOM de `~/test2` (`metadata.tools`) ; `run.sh` l'y appelle en `--buildtime --cdx`.
+  - `yq` 4.54.3, déjà sur le poste, convertit le verrou en JSON.
+- **Pas lancés** :
+  - les quatre scénarios d'authentification et d'URL injoignable ;
+  - deb et rpm ;
+  - la place dans la plateforme ;
+  - la consommation par la 05 et la 06.
+
+**Lu avant les prédictions (K)** :
+- **Hermeto 0.64.0** :
+  - **Vérification** : `generic/main.py` télécharge chaque artefact, puis vérifie sa somme (l. 107-110). Tout algorithme de `hashlib.algorithms_guaranteed` est accepté (`checksum.py`, l. 17).
+  - **URL d'une entrée maven** : le groupe devient un chemin, puis vient `artifactId-version[-classifier].extension`, l'extension étant tirée du type (`models.py`, l. 270-320).
+  - **Composant du SBOM** : `pkg:generic/<fichier>?checksum=…&download_url=…` ou `pkg:maven/…?checksum=…&repository_url=…&type=…`. Il a une référence `distribution`, et ni empreinte ni licence.
+- **`fetchurl` de nixpkgs 9de57ddb** :
+  - il accepte `hash = "sha256:<hex>"` et sépare l'algorithme de la valeur (`default.nix`, l. 317-333) ;
+  - il ne connaît que sha1, sha256 et sha512 (l. 56 et 142-145) ;
+  - si l'URL d'origine échoue, il essaie les miroirs par empreinte (`builder.sh`, l. 219-220).
+- **Nix ne lit pas le YAML.** Le verrou est donc converti sur le poste, et la règle d'URL maven est réécrite dans [`generic.nix`](cdx-temoins/generic.nix).
+- **sbomnix 1.10.0** :
+  - **Empreintes et URL** : il n'écrit ni empreinte ni référence de distribution. L'URL de récupération va dans une propriété `nix:fetch_url` (`cdx.py`, l. 114-161).
+  - **PURL** : `pkg:nix/<pname>@<version>`. Le PURL de `meta.identifiers.purl` n'est lu que par une fonction expérimentale de Nix (`derivation.py`, l. 376-381 et 439-441).
+  - **CPE** : son dictionnaire est téléchargé depuis GitHub (`cpe.py`, l. 21).
+- **Lecteur du verrou** : `cdxgen` 13.7.0 ne cite pas le nom `artifacts.lock` (0 fichier). Les générateurs essayés jusqu'ici lisent chacun le verrou de leur écosystème, et aucun autre outil n'a été cherché. Dans la proposition, sbomnix est donc la seule pièce qui décrive ces fichiers.
+- **`prefetch-npm-deps`** (nixpkgs 9de57ddb) range chaque archive sous l'`integrity` du verrou, sans la recalculer (`cacache.rs`, l. 62-75 ; `main.rs`, l. 450-466).
+
+**Prédictions** :
+
+*generic*
+- **GN1** : `fetchurl` prend la somme du verrou telle quelle. Il n'y a pas de passe `fakeHash`, donc rien n'est pris au premier téléchargement. La dérivation porte `sha256` et la valeur hexadécimale du verrou.
+- **GN2** : `nix build --dry-run` annonce une construction, c'est-à-dire un téléchargement depuis l'URL, et non une substitution par le cache binaire (incertain).
+- **GN3** : chaque fichier obtenu a la somme du verrou. Une reconstruction (`--rebuild`) le retélécharge et donne le même fichier.
+- **GNN**, témoin négatif : un chiffre changé dans la première somme fait échouer la construction. L'empreinte obtenue est affichée.
+- **GN5** : les URL calculées par `generic.nix` égalent les URL de distribution du SBOM de Hermeto, pour les 3 artefacts.
+- **GN6** : en mode par défaut, sur le résultat, sbomnix décrit les fichiers récupérés et le lien qui les rassemble.
+  - Chaque composant a un PURL `pkg:nix`, sans empreinte, licence ni référence `distribution`.
+  - L'URL est dans `nix:fetch_url`.
+  - Noms et versions sont devinés du nom de fichier (incertain pour `is-number-7.0.0.tgz` et `ant.jar`).
+- **GN7** : en `--buildtime`, comme dans `~/test2`, il ajoute toute la fermeture de construction de `fetchurl` (curl, stdenv…), soit des centaines de composants.
+- **GN8** : hors réseau, le SBOM est le même qu'en ligne, sauf les CPE (incertain).
+- **GN9** : face à Hermeto, les mêmes fichiers sont retrouvés par l'URL. Aucun PURL n'est commun, et la somme du verrou est absente du SBOM de sbomnix.
+
+*npm*
+- **NBN** : `fetchNpmDeps` accepte l'`integrity` remplacée sans échouer et donne une autre empreinte globale. L'installation échoue ensuite sur l'integrity (incertain).
+- **NR1** : dans les SBOM des deux voies de Nix, la référence `distribution` est présente, mais sans empreinte (incertain : elle peut manquer).
+- **NR2** : la cause est dans le `node_modules` venu de Nix. Soit son verrou caché (`node_modules/.package-lock.json`) n'a pas d'`integrity`, soit npm ne le lit pas (incertain).
+- **NR3** : hors réseau, `npm ls --long` ne rapporte aucune `integrity` dans les deux copies de Nix, et en rapporte dans la copie d'après `npm ci`.
+
+*pnpm*
+- **PG1** : les 22 couples que Grype trouve dans le SBOM de Hermeto, et pas dans celui de `pnpm sbom`, sont des correspondances par CPE, et non par nom de paquet (incertain).
+
+**Bornes** :
+- deux scénarios d'intégration ;
+- sha256 seulement ;
+- ni authentification ni URL injoignable.
+
+Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-temoins/npm-relecture.sh).
