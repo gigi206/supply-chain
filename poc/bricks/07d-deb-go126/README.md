@@ -1220,3 +1220,13 @@ Poussée de `1d56ff9e` (« Pousse 1d56ff9e »), puis sur « J'autorise les trois
 les clés croisées ; **porte rejouée : VSA et scan `ok`, 0 écart** ; `releve-zot.sh` 21 cas, 0 écart ; trace du push lue dans
 Grafana. [Résultats](resultats/e9-predictions.md). Toutes les étapes de la carte sont faites : suite, la clôture de la 07d
 (réserves et décisions à prendre).
+
+## Clôture préparée à sec (note de 2026-11-30T22:48:33Z), rien clos
+
+[Bilan et mesure](resultats/cloture-predictions.md). Élément « sans entrée `stdlib@1.24.4` » mesuré sur le deb en service `17cc214b`
+([`cloture-stdlib.sh`](cloture-stdlib.sh), lecture de Loki par l'auditeur ; passage `-1` raté sur un filtre du script, passage 2 à
+6 cas, 0 écart) : 5 entrées, toutes sur chi v5.2.3, 0 stdlib, 0 KEV. Seuil tenu élément par élément, avec une réserve : `17cc214b`
+n'a été scanné que par des Jobs manuels créés depuis le CronJob ; le premier passage planifié est le 2026-12-01 à 11:15Z. Réserves
+classées (levées, couplées, gardées). Les renvois « à la clôture » (bascule de `poc/packaging`, `746c2e11` et `3726ff0b` dans la
+liste revue, `taches.yml` l. 110, rejeu de zéro, `g7-etat.sh`) forment un seul choix. Effort : 9 h 39 min 07 s avant cette tranche,
+pour 16 h estimées (seuil 32 h). **La brique reste ouverte** : la clôture est un choix du propriétaire.

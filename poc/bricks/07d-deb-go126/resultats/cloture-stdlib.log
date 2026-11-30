@@ -1,0 +1,19 @@
+# entrées du scan du deb par paquet, relevé dans Loki, 2026-11-30T22:47:07Z, HEAD f6e72e37, script 0ae2c506c53320ef
+## entrées par scan du deb (24 h)
+{"depot":"builds/scan/sample-app-deb","scannedAt":"2026-11-30T11:17:24.216064785Z"} 5
+{"depot":"builds/scan/sample-app-deb","scannedAt":"2026-11-30T20:10:52.033145911Z"} 5
+{"depot":"builds/scan/sample-app-deb","scannedAt":"2026-11-30T20:32:55.945705011Z"} 5
+dernier scan du deb : 2026-11-30T20:32:55.945705011Z
+## entrées du dernier scan, par identifiant et paquet
+{"id":"GHSA-3fxj-6jh8-hvhx","kev":"false","package":"pkg:golang/github.com/go-chi/chi@v5.2.3#v5"} 1
+{"id":"GHSA-j6qf-3m9c-vwj3","kev":"false","package":"pkg:golang/github.com/go-chi/chi@v5.2.3#v5"} 1
+{"id":"GHSA-mqqf-5wvp-8fh8","kev":"false","package":"pkg:golang/github.com/go-chi/chi@v5.2.3#v5"} 1
+{"id":"GO-2026-5775","kev":"false","package":"pkg:golang/github.com/go-chi/chi@v5.2.3#v5"} 1
+{"id":"GO-2026-5777","kev":"false","package":"pkg:golang/github.com/go-chi/chi@v5.2.3#v5"} 1
+OK   C1 scans du deb dans Loki sur 24 h, après R8a (scannedAt du 30/11 à partir de 20:00Z) : 2
+OK   C2 entrées du dernier scan : 5
+OK   C3 entrées sur un paquet stdlib dans le dernier scan : 0
+OK   C4 entrées GO-2026-6859 dans le dernier scan : 0
+OK   C5 entrées sur go-chi/chi dans le dernier scan : 5
+OK   C6 entrées KEV dans le dernier scan : 0
+## bilan : 6 cas, 0 écart(s)
