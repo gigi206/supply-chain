@@ -1,0 +1,52 @@
+2026-11-30T23:14:44Z
+[2026-11-30T23:14:44Z] NR1 : références externes, imbriqués compris (npm ci ; importNpmLock ; fetchNpmDeps)
+  npm/sorties/enligne.cdx.json : sha256 f25d9ee90598b002
+    composants 76 | avec référence distribution 70 | distribution avec empreinte 70 | types de références distribution 70, issue-tracker 69, vcs 69, website 69
+  npm/sorties/hors-ignorer.cdx.json : sha256 d7a643c61a8e8fb9
+    composants 76 | avec référence distribution 69 | distribution avec empreinte 0 | types de références distribution 69, issue-tracker 69, vcs 69, website 69
+  npm-fetch/sorties/hors.cdx.json : sha256 61cc427ebfe60392
+    composants 76 | avec référence distribution 70 | distribution avec empreinte 0 | types de références distribution 70, issue-tracker 69, vcs 69, website 69
+  exemple, abbrev :
+    npm/sorties/enligne.cdx.json : [{"url":"git+https://github.com/npm/abbrev-js.git","type":"vcs","comment":"as detected from PackageJson property \"repository.url\""},{"url":"https://github.com/npm/abbrev-js#readme","type":"website","comment":"as detected from PackageJson property \"homepage\""},{"url":"https://github.com/npm/abbre
+    npm/sorties/hors-ignorer.cdx.json : [{"url":"git+https://github.com/npm/abbrev-js.git","type":"vcs","comment":"as detected from PackageJson property \"repository.url\""},{"url":"https://github.com/npm/abbrev-js#readme","type":"website","comment":"as detected from PackageJson property \"homepage\""},{"url":"https://github.com/npm/abbre
+    npm-fetch/sorties/hors.cdx.json : [{"url":"git+https://github.com/npm/abbrev-js.git","type":"vcs","comment":"as detected from PackageJson property \"repository.url\""},{"url":"https://github.com/npm/abbrev-js#readme","type":"website","comment":"as detected from PackageJson property \"homepage\""},{"url":"https://github.com/npm/abbre
+[2026-11-30T23:14:44Z] NR2 : verrou caché de node_modules dans chaque copie
+  npm/enligne : paquets 81 | avec integrity 71 | resolved aucun 5, autre 5, file: 1, git+ssh: 1, https: 69
+    date du verrou caché 1796076347 | dossiers de paquets plus récents 0 | dates des dossiers 1796076347 
+    verrou racine : integrity 71 | resolved aucun 6, autre 5, file: 1, git+ssh: 1, https: 69
+  npm/hors-ignorer : paquets 82 | avec integrity 70 | resolved aucun 6, autre 6, file: 70
+    date du verrou caché 1 | dossiers de paquets plus récents 0 | dates des dossiers 1 
+    verrou racine : integrity 71 | resolved aucun 6, autre 5, file: 1, git+ssh: 1, https: 69
+  npm-fetch/hors : paquets 81 | avec integrity 70 | resolved aucun 5, autre 5, file: 1, git+ssh: 1, https: 69
+    date du verrou caché 1 | dossiers de paquets plus récents 0 | dates des dossiers 1 
+    verrou racine : integrity 71 | resolved aucun 6, autre 5, file: 1, git+ssh: 1, https: 69
+[2026-11-30T23:14:44Z] NR3 : npm ls --all --long, hors réseau, dans chaque copie
+  npm 11.19.1
+  npm/enligne : code 0 | nœuds 119 | avec integrity 113 | avec resolved 118 | resolved file: 6, git+ssh: 1, https: 111
+  npm/hors-ignorer : code 1 | nœuds 141 | avec integrity 0 | avec resolved 76 | resolved file: 7, https: 69
+  npm-fetch/hors : code 0 | nœuds 141 | avec integrity 0 | avec resolved 76 | resolved file: 6, git+ssh: 1, https: 69
+[2026-11-30T23:14:46Z] NBN : témoin négatif de fetchNpmDeps, une integrity du verrou remplacée
+  paquet node_modules/@types/prop-types : integrity d'origine sha512-JCB8C6SnDoQf0cNycqd/35A7MjcnK+ZTqE7judS6o7utxUCg6imJg3QK2qzHKszlTjcj2cn+NwMB2i96ubpj7w== ; remplacée par sha512-z4PhNX7vuL3xVChQ1m2AB9Yg5AULVxXcg/SpIdNs6c5H0NE8XYXysP+DGNKHfuwvY7kxvUdBeoGlODJ6+SfaPg==
+  différences de verrou avec la source : 2 lignes
+  empreinte globale du verrou d'origine (journal cdx-temoin-npm-fetch-1) : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc=
+  passe 1 (fakeHash) : empreinte obtenue sha256-xOMKx02X7x7fvJj/Ozi3iN0nRuypia+aAdKg1yuu7pI= ; égale à celle d'origine : non
+  passe 2, dépendances : code 0 ; /nix/store/5jjkib5irjnjqsaxgqbhx3l48fh942yh-cdx-temoin-npm-fetch-0-npm-deps
+  installation : code 1 ; aucune sortie
+    cdx-temoin-npm-fetch> npm error code ENOTCACHED
+    cdx-temoin-npm-fetch> npm error request to https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+    cdx-temoin-npm-fetch> npm error A complete log of this run can be found in: /build/cache/_logs/2026-11-30T23_14_50_205Z-debug-0.log
+    cdx-temoin-npm-fetch> ERROR: npm failed to install dependencies
+           > npm error code ENOTCACHED
+           > npm error request to https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+[2026-11-30T23:14:50Z] PG1 : correspondances de Grype sur pnpm (jugements gardés des journaux cdx-temoin-grype 1 et 2)
+  hermeto-pnpm : sha256 17e6634fbc350729
+    hono@4.12.23 (pkg:npm/%40hono/hono@4.12.23?repository_url=https://npm.jsr.io) : 22 correspondances | types exact-direct-match | cherché par language,namespace,package | espaces github:language:javascript
+    moment@2.30.1 (pkg:npm/moment@2.30.1) : 1 correspondances | types exact-direct-match | cherché par language,namespace,package | espaces github:language:javascript
+    zod@4.4.3 (pkg:npm/zod@4.4.3) : 1 correspondances | types exact-direct-match | cherché par language,namespace,package | espaces github:language:javascript
+  gen16-pnpm : sha256 a529c39b51810bee
+    moment@2.30.1 (pkg:npm/moment@2.30.1) : 1 correspondances | types exact-direct-match | cherché par language,namespace,package | espaces github:language:javascript
+    zod@4.4.3 (pkg:npm/zod@4.4.3) : 1 correspondances | types exact-direct-match | cherché par language,namespace,package | espaces github:language:javascript
+  détail d'une correspondance de Hermeto sur hono :
+    {"artifact":"hono","purl":"pkg:npm/%40hono/hono@4.12.23?repository_url=https://npm.jsr.io","cpes":[],"vuln":"GHSA-8j4g-w8fx-2239","detail":[{"type":"exact-direct-match","matcher":"javascript-matcher","searchedBy":{"language":"javascript","namespace":"github:language:javascript","package":{"name":"hono","version":"4.12.23"}},"found":{"vulnerabilityID":"GHSA-8j4g-w8fx-2239","versionConstraint":"<4.12.34 (semantic)"}}]}
+CODE DE SORTIE 0
+2026-11-30T23:14:50Z

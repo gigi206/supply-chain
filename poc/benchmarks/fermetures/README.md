@@ -4354,7 +4354,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 - **NB3** : tenue. `npm ls` passe sans `--ignore-npm-errors`.
 - **NB4** : démentie.
   - Mêmes composants, licences, adresses, arêtes et métadonnées qu'après `npm ci`. L'adresse `git+ssh` d'`is-positive` est gardée, contrairement à `importNpmLock`.
-  - Mais **aucune référence ne porte d'empreinte**, contre 70 après `npm ci`, imbriqué compris. Seuls 6 composants sur 76 sont identiques en tout : les cinq paquets des espaces de travail et `is-number`. La cause n'est pas lue. *(Corrigé par l'erratum : la première version disait 69, et rangeait `npm-without-deps` parmi les identiques ; recompte au journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log).)*
+  - Mais **aucune référence ne porte d'empreinte**, contre 70 après `npm ci`, imbriqué compris. Seuls 6 composants sur 76 sont identiques en tout : les cinq paquets des espaces de travail et `is-number`. La cause n'est pas lue. *(Localisée ensuite par NR3, dans la section « Témoin `generic`, et relectures npm et pnpm » : `npm ls --long` ne rapporte déjà aucune `integrity` dans les copies de Nix.)* *(Corrigé par l'erratum : la première version disait 69, et rangeait `npm-without-deps` parmi les identiques ; recompte au journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log).)*
 - **Face à Hermeto** : 77/77, composants imbriqués compris.
 
 **Défaut de comptage trouvé en relisant ce témoin** (journal [cdx-temoins-recompte-1](resultats/cdx-temoins-recompte-1.log), 22:48:00 UTC) :
@@ -4471,7 +4471,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
   | yarn 1 (`cdxgen` en 1.6) | 0 | 0 | 0 | aucun des deux n'a de correspondance |
   | pip (`environment`) | 18 | 12 | 12 | +6 pour pip lui-même, installé dans l'environnement |
   | `x-maven` | 116 | 186 | 116 | +70 chez Hermeto : plugins et dépendances de construction (`commons-collections`, `commons-compress`, …) |
-  | `pnpm` (1.6) | 2 | 24 | 2 | **22 manquent** : `hono@4.12.23`, que `pnpm sbom` nomme `@jsr/hono__hono` et que Grype ne relie à rien |
+  | `pnpm` (1.6) | 2 | 24 | 2 | **22 manquent** : `hono@4.12.23`, que `pnpm sbom` nomme `@jsr/hono__hono` et que Grype ne relie à rien. *(PG1 : chez Hermeto, correspondances exactes sur le nom court `hono`, le scope n'étant que dans le PURL.)* |
 
 - **GR4** : tenue. Le SBOM fusionné du propriétaire (`release.cdx.json`, lu sur place, 3 composants de premier niveau et 4887 PURL imbriqués) est lu. *(Les 2228 des prédictions comptaient les composants du deuxième niveau ; les 4887 comptent les PURL à toutes les profondeurs.)*
   - 288 correspondances : 36 exactes (33 Go et 3 npm, les mêmes nombres que ses SBOM `app` et `yarn` jugés seuls) et **252 par CPE**, sur des composants `pkg:nix`.
@@ -4484,21 +4484,22 @@ Mêmes colonnes que le côte-à-côte des huit types, et la même légende. Les 
 
 | Type | Récupération par Nix | 1er télé. | Générateur | = en ligne | Conditions | Licences | Arêtes | Empreintes | Face à Hermeto | Témoin négatif |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `npm` (2e voie) | `fetchNpmDeps` | 1 | `cyclonedx-npm` | **non** : 0 empreinte de référence contre 70 | `makeCacheWritable = true` | 74/75 | 118 | aucune | 77/77 | non relancé |
+| `npm` (2e voie) | `fetchNpmDeps` | 1 | `cyclonedx-npm` | **non** : 0 empreinte de référence contre 70 | `makeCacheWritable = true` | 74/75 | 118 | aucune | 77/77 | *(ajouté par NBN)* une `integrity` fausse passe la récupération ; **l'installation échoue** (`ENOTCACHED`) |
 | yarn 1 | **échec** de `fetchYarnDeps` (entrée `./`) | — | `cdxgen` | oui, sans licence | `--no-install-deps` | **0**, 58 en ligne avec `FETCH_LICENSE` | 117 | `integrity`, sur le composant | 57/59 (deux noms différents) | **sans erreur ni licence** |
 | `x-uv` | aucune | — | `uv export` (expérimental) | oui avec `--frozen` | sans `--frozen`, réseau requis | **0** | 3 | 2 (sur les références) | 3/6 | sans objet |
 | `x-uv` | aucune | — | `cdxgen` | oui | — | **0** | 3 | aucune | 4/6 | sans objet |
 | pip | aucune (environnement par pip, en ligne) | — | `cyclonedx-py environment` | oui | roues seules | 11/12, dont 7 en classifieurs | 11 | aucune | 11/12 + pip | pip seul, sans erreur |
 | `bundler` (récupération) | bundix vers `gemset.nix` | 52 égales au verrou, + 1 pour le dépôt git (sans checksum au verrou) | — | — | `Gemfile` évalué | — | — | — | 55/55 | — |
+| `generic` *(ajouté le 30/11 après « continue »)* | `fetchurl` par artefact, somme du verrou telle quelle | **0** | sbomnix 1.10.0 (aucun lecteur du verrou) | oui en mode par défaut ; en `--buildtime`, écart sur les CPE seulement | verrou YAML converti ; règle d'URL Maven réécrite | **0** (cible en chemin du store) | racine vers les fichiers | **aucune** ; somme absente | 3/3 par l'URL ; aucun PURL égal | échec (`hash mismatch`) |
 
 **Ce que les restes ajoutent, sur ces scénarios** :
 - **Grype 0.104.1 ne lit pas le CycloneDX 1.7**, le défaut de trois générateurs (`pnpm sbom`, `cyclonedx-npm` 7, `cdxgen` 13). Régénérés en 1.6, ils sont lus. *(Une phrase de conseil est retirée ici par l'erratum.)*
-- **Le nommage pèse sur le scan** : avec les noms jsr de `pnpm sbom`, Grype ne relie pas 22 des 24 couples qu'il trouve chez Hermeto. Ces 22 couples relient `@hono/hono` (jsr) aux avis du paquet npm `hono`. Qu'ils concernent bien le paquet jsr n'est pas vérifié, comme pour les 252 correspondances par CPE. Ailleurs, à composants égaux, Grype trouve les mêmes couples dans le SBOM du générateur et dans celui de Hermeto.
-- **Les deux voies npm de Nix perdent les empreintes de référence** que `cyclonedx-npm` écrit après `npm ci`. La cause n'est pas lue.
+- **Le nommage pèse sur le scan** : avec les noms jsr de `pnpm sbom`, Grype ne relie pas 22 des 24 couples qu'il trouve chez Hermeto. Ces 22 couples relient `@hono/hono` (jsr) aux avis du paquet npm `hono`. Qu'ils concernent bien le paquet jsr n'est pas vérifié, comme pour les 252 correspondances par CPE. *(PG1 : ce sont des correspondances exactes sur le nom court `hono`, que Hermeto donne au composant sans groupe.)* Ailleurs, à composants égaux, Grype trouve les mêmes couples dans le SBOM du générateur et dans celui de Hermeto.
+- **Les deux voies npm de Nix perdent les empreintes de référence** que `cyclonedx-npm` écrit après `npm ci`. La cause n'est pas lue. *(Localisée ensuite par NR3 : la perte se produit dans `npm ls`, en amont du générateur.)*
 - **`cdxgen` n'écrit aucune licence hors réseau**, pour yarn 1 comme pour Python. uv n'en écrit pas du tout.
 - **bundix récupère les gems avec les empreintes du verrou**, mais les prend au premier téléchargement, ne garde qu'une plateforme, et écrit des chemins absolus.
 
-**Restent non lancés** : deb et rpm (essais du propriétaire), et la place dans la plateforme (ce n'est pas un témoin).
+**Restent non lancés** : deb et rpm (essais du propriétaire), et la place dans la plateforme (ce n'est pas un témoin). *(Incomplet : `generic`, nommé dans la liste des restes, manquait, et il a été lancé ensuite ; la consommation par la 05 et la 06 manquait aussi, et elle n'est toujours pas lancée.)*
 
 **Renvoi vers la section « à sec » sur les types sans témoin** *(ajouté par l'erratum)* :
 - **N levés** : les licences de `cdxgen` pour npm et yarn 1 viennent du registre (`FETCH_LICENSE`), pas de `node_modules` ; `uv export` écrit un CycloneDX sans licence ; `fetchNpmDeps` suit `git+ssh` sans remplacement ; Grype lit les PURL qualifiés de Hermeto pour `cargo`, `pypi`, `gem` et `maven`.
@@ -4594,3 +4595,99 @@ Les sections des restes, la section npm et le côte-à-côte des huit types sont
 - ni authentification ni URL injoignable.
 
 Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-temoins/npm-relecture.sh).
+
+## Témoin `generic`, et relectures npm et pnpm : verdicts (30/11/2026, 23:18:12 UTC)
+
+**Journaux** :
+- [cdx-temoin-generic-1](resultats/cdx-temoin-generic-1.log), de 23:14:39 à 23:15:24 UTC ;
+- [cdx-temoin-generic-2](resultats/cdx-temoin-generic-2.log), de 23:16:05 à 23:16:06 UTC, script [`generic-lecture.sh`](cdx-temoins/generic-lecture.sh). Au journal 1, la lecture des dérivations avait échoué : Nix 2.34 range `nix derivation show` sous `.derivations` ;
+- [cdx-temoin-npm-relecture-1](resultats/cdx-temoin-npm-relecture-1.log), de 23:14:44 à 23:14:50 UTC.
+
+### Témoin `generic`
+
+**Verdicts** :
+- **GN1** : tenue, pour 3 artefacts sur 3.
+  - Aucune passe `fakeHash` : la première construction réussit.
+  - Chaque dérivation porte la chaîne du verrou (`hash = "sha256:<hex>"`), avec `outputHashAlgo = sha256`. Son empreinte de sortie, convertie en hexadécimal, égale la somme du verrou (journal 2).
+- **GN2** : tenue.
+  - `--dry-run` annonce 2 et 3 constructions, et aucune substitution.
+  - Le journal de construction montre le téléchargement depuis l'URL (« trying https://… »).
+- **GN3** : tenue. Le sha256 de chaque fichier égale celui du verrou, et `--rebuild` retélécharge depuis l'URL (code 0).
+- **GNN** : tenue, pour les deux scénarios.
+  - La construction échoue (`hash mismatch in fixed-output derivation`, code 1) et ne produit rien.
+  - Nix affiche l'empreinte attendue, celle qui a été modifiée, et l'empreinte obtenue, qui est celle du verrou.
+- **GN5** : tenue. Les 3 URL calculées par `generic.nix` égalent celles de Hermeto, dont les 2 URL Maven tirées des attributs.
+- **GN6** : tenue, avec une précision.
+  - Un composant de type `file` par fichier ; le lien qui les rassemble est la racine (`metadata.component`), avec 1 et 2 arêtes.
+  - Les PURL `pkg:nix/is-number-7.0.0.tgz`, `pkg:nix/ant.jar` et `pkg:nix/ant-launcher.jar` sont **sans version** : le nom est le nom de fichier entier. Pour les deux jar, le groupe, l'artefact et la version Maven disparaissent.
+  - Aucun composant n'a d'empreinte, de licence, de référence externe ni de CPE. L'URL est dans `nix:fetch_url`.
+- **GN7** : tenue.
+  - En `--buildtime`, 619 et 620 composants, avec 3069 et 3073 arêtes.
+  - 156 et 157 ont une URL de récupération, et 255 un CPE. Aucun n'a d'empreinte ni de licence.
+- **GN8** : tenue.
+  - En mode par défaut, hors réseau et en ligne donnent le même SBOM.
+  - En `--buildtime`, les 62 lignes d'écart sont toutes des CPE. Hors réseau, sbomnix ne télécharge pas son dictionnaire (« Failed downloading cpedict ») et devine d'autres fournisseurs : `pcre2:pcre2` contre `pcre:pcre2`, `bison:bison` contre `gnu:bison`.
+  - Des deux côtés, 255 composants ont un CPE.
+- **GN9** : tenue.
+  - Les 3 fichiers de Hermeto sont retrouvés par l'URL, en mode par défaut comme en `--buildtime`.
+  - La somme du verrou n'est dans aucun SBOM de sbomnix. Elle figure 3 fois dans celui de Hermeto.
+  - Aucun PURL n'est égal (`pkg:nix` contre `pkg:generic` et `pkg:maven`). Une fois le type retiré, seul le nom `is-number-7.0.0.tgz` coïncide.
+
+**Licences à 0** : sbomnix en donne la raison au journal (« No nixpkgs metadata source is available for store-path targets »), et conseille une référence de flake. Ici, la cible est un chemin du store. L'effet d'une référence de flake n'est pas mesuré.
+
+### Relectures npm et pnpm
+
+- **NBN** : tenue en partie.
+  - `fetchNpmDeps` accepte l'`integrity` remplacée, celle d'un contenu vide, posée sur `@types/prop-types`. La passe `fakeHash` donne une autre empreinte globale (`sha256-xOMKx02X…` contre `sha256-wPzw+IXw…`), et la sortie se construit.
+  - L'installation échoue (code 1), mais sur `ENOTCACHED` : npm, en mode « only-if-cached », ne trouve pas l'archive dans le cache. Le message ne parle pas d'integrity.
+  - Le contrôle par paquet a donc lieu à l'installation, par npm, et non à la récupération.
+- **NR1** : tenue.
+  - Dans les deux voies de Nix, la référence `distribution` est présente : 69 avec `importNpmLock`, 70 avec `fetchNpmDeps`. Aucune ne porte d'empreinte.
+  - Après `npm ci`, 70 sur 70 en portent une.
+- **NR2** : démentie pour sa première branche.
+  - Le verrou caché des deux copies de Nix a 70 `integrity`, contre 71 pour celui d'après `npm ci`.
+  - Ses `resolved` sont des `file:` avec `importNpmLock` (70), et les adresses du registre avec `fetchNpmDeps`.
+  - Dans les copies de Nix, le verrou caché et les dossiers des paquets datent tous de l'époque 1, celle du store. Aucun dossier n'est plus récent que le verrou caché.
+- **NR3** : tenue.
+  - Hors réseau, `npm ls --all --long` rapporte 0 `integrity` dans les deux copies de Nix, pour 141 nœuds. La copie d'après `npm ci` en rapporte 113, pour 119 nœuds.
+  - **La perte se produit donc dans la vue de npm, en amont de `cyclonedx-npm`.**
+  - Deux points ne sont pas lus : pourquoi npm ne tire pas les `integrity` du verrou caché, et pourquoi il compte 22 nœuds de plus.
+- **PG1** : démentie.
+  - Les 22 correspondances sont exactes (`exact-direct-match`), cherchées par langage, espace et nom de paquet. Le composant n'a aucun CPE.
+  - Chez Hermeto, le paquet jsr s'appelle `hono`, sans groupe. Le scope n'est que dans le PURL (`pkg:npm/%40hono/hono@4.12.23?repository_url=https://npm.jsr.io`).
+  - Grype a donc cherché le paquet npm `hono`, et lui a relié ses avis, par exemple GHSA-8j4g-w8fx-2239 (« <4.12.34 »).
+  - `pnpm sbom` nomme le même paquet `@jsr/hono__hono`, dans le groupe `@jsr`, et Grype n'y relie rien.
+  - Que les avis du paquet npm `hono` concernent le paquet jsr `@hono/hono` 4.12.23 n'est toujours pas vérifié.
+
+### Ce que ce passage établit, sur ces scénarios
+
+- **`generic`** :
+  - Nix récupère les artefacts avec la somme du verrou telle quelle. Rien n'est pris au premier téléchargement : c'est le seul type mesuré dont la colonne « 1er télé. » est à 0.
+  - Il faut toutefois convertir le verrou, écrit en YAML, et réécrire la règle d'URL Maven de Hermeto.
+- **Le SBOM de `generic`** : aucun générateur essayé ne lit ce verrou. sbomnix décrit les fichiers par leur URL seule, sans somme, version, coordonnées Maven ni licence (avec une cible en chemin du store).
+- **npm** :
+  - Avec `fetchNpmDeps`, une `integrity` fausse dans le verrou passe la récupération. Seule l'installation l'arrête, avec un message de cache absent.
+  - La perte des empreintes de référence se produit dans `npm ls`, avant le générateur.
+- **Grype et le nommage des paquets jsr** : sur le SBOM de Hermeto, Grype relie le paquet jsr aux avis du paquet npm de même nom court ; sur celui de `pnpm sbom`, à rien. Que l'un ou l'autre soit juste n'est pas vérifié.
+
+### Corrections de la clôture précédente
+
+- **`generic` avait été omis.** La liste des restes à laquelle le propriétaire a répondu « tout » le nommait. Pourtant, la lecture retenue, la ligne « Restent non lancés » et le message de clôture n'en parlaient pas. Il est lancé ici.
+- **La consommation par la 05 et la 06 manquait aussi** à la ligne « Restent non lancés ». Elle était encore ouverte au côte à côte des huit types, et elle n'est toujours pas lancée.
+- **Annotations en place** :
+  - le complément du côte à côte reçoit une ligne `generic`, et sa case « Témoin négatif » de `fetchNpmDeps` est remplie ;
+  - la phrase « La cause n'est pas lue » (NB4, et la synthèse des restes) renvoie à NR3 ;
+  - la ligne pnpm du tableau GR3 et la synthèse des restes reçoivent le mécanisme lu par PG1 ;
+  - la ligne « Restent non lancés » est complétée.
+
+**Restent non lancés** :
+- deb et rpm, qui sont les essais du propriétaire ;
+- la place dans la plateforme ;
+- la consommation par la 05 et la 06 ;
+- les quatre scénarios `generic` d'authentification et d'URL injoignable.
+
+**Ce qui reste sur le poste, en plus** :
+- dans le store, sans racine : les trois fichiers récupérés, leurs liens et la sortie de dépendances de NBN ;
+- dans `~/.cache/supply-chain-argo-l3/cdx-temoins/` : `generic/` (copies, verrous en JSON et SBOM de sbomnix), `npm-relecture/` et `npm-fetch/negatif`.
+
+**Aucune recommandation.**

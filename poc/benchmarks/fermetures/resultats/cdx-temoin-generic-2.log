@@ -1,0 +1,25 @@
+2026-11-30T23:16:05Z
+[2026-11-30T23:16:05Z] GN1, generic_e2e : la somme du verrou dans chaque dérivation
+  is-number-7.0.0.tgz : hash sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e | outputHashAlgo sha256 | outputHash sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e | sortie sha256-e3XBBXGYz5dpaQmpvuF2ycXpvLWwO/Ps7y9ITe+t1R4= (flat) | urls https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+    sortie en base16 : 7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e ; dans le verrou : sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e
+[2026-11-30T23:16:05Z] GN8, generic_e2e : lignes d'écart entre --buildtime hors réseau et en ligne
+  lignes < ou > : 62 ; dont avec "cpe" : 62 ; composants avec cpe, hors réseau 255, en ligne 255
+[2026-11-30T23:16:05Z] sbomnix, generic_e2e : ce que dit le journal sur les métadonnées et les licences
+  build-en :       1 INFO     No nixpkgs metadata source is available for store-path targets. Skipping nixpkgs metadata. Use a flakeref target instead.
+  build-en :       1 INFO     Skipping nix meta information: SBOM will include only minimum set of attributes
+  run-en :       1 INFO     No nixpkgs metadata source is available for store-path targets. Skipping nixpkgs metadata. Use a flakeref target instead.
+  run-en :       1 INFO     Skipping nix meta information: SBOM will include only minimum set of attributes
+[2026-11-30T23:16:05Z] GN1, generic_e2e_maven : la somme du verrou dans chaque dérivation
+  ant.jar : hash sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671 | outputHashAlgo sha256 | outputHash sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671 | sortie sha256-TLvZJD3kwQQtYdmhXbTEPJD/k7FteLOUgdoclWyOlnE= (flat) | urls https://repo1.maven.org/maven2/org/apache/ant/ant/1.10.14/ant-1.10.14.jar
+    sortie en base16 : 4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671 ; dans le verrou : sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671
+  ant-launcher.jar : hash sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5 | outputHashAlgo sha256 | outputHash sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5 | sortie sha256-8JCXJaeiTjk4iPP7tVg0er9QbOL368WB/yYzG5TZUaU= (flat) | urls https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+    sortie en base16 : f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5 ; dans le verrou : sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5
+[2026-11-30T23:16:06Z] GN8, generic_e2e_maven : lignes d'écart entre --buildtime hors réseau et en ligne
+  lignes < ou > : 62 ; dont avec "cpe" : 62 ; composants avec cpe, hors réseau 255, en ligne 255
+[2026-11-30T23:16:06Z] sbomnix, generic_e2e_maven : ce que dit le journal sur les métadonnées et les licences
+  build-en :       1 INFO     No nixpkgs metadata source is available for store-path targets. Skipping nixpkgs metadata. Use a flakeref target instead.
+  build-en :       1 INFO     Skipping nix meta information: SBOM will include only minimum set of attributes
+  run-en :       1 INFO     No nixpkgs metadata source is available for store-path targets. Skipping nixpkgs metadata. Use a flakeref target instead.
+  run-en :       1 INFO     Skipping nix meta information: SBOM will include only minimum set of attributes
+CODE DE SORTIE 0
+2026-11-30T23:16:06Z

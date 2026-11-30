@@ -1,0 +1,137 @@
+2026-11-30T23:14:39Z
+[2026-11-30T23:14:39Z] outils
+  yq : /home/linuxbrew/.linuxbrew/bin/yq ; yq (https://github.com/mikefarah/yq/) version v4.54.3
+  sbomnix : /nix/store/dmijapikdxjyymgc3zw0f937m3c16ndn-sbomnix-1.10.0/bin/sbomnix ; 1.10.0
+  nix : /nix/store/ssswpqihnyi8231b9r515k2hmpnk0h1n-nix-2.34.9/bin ; nix (Nix) 2.34.9
+  cdxgen 13.7.0, fichiers qui citent artifacts.lock : 0
+[2026-11-30T23:14:42Z] scénario generic_e2e
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/generic/generic_e2e
+  verrou sha256 d4af0cc8322cf831 ; sommes sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e
+  SBOM attendu de Hermeto : sha256 65d2961911d6ebc9 ; composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+    Hermeto : pkg:generic/is-number-7.0.0.tgz?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+[2026-11-30T23:14:42Z] GN5 : URL calculées par generic.nix contre l'URL de distribution de Hermeto
+  identiques : https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz 
+[2026-11-30T23:14:42Z] GN1 : la somme du verrou dans chaque dérivation
+jq: error (at <stdin>:1): Cannot index array with string "out"
+  j4nmx405pkz7ylpfa1jzl1qifr7d9q3p-is-number-7.0.0.tgz.drv :  ; urls null
+[2026-11-30T23:14:43Z] GN2 : ce que Nix ferait (dry-run)
+  these 2 derivations will be built:
+    /nix/store/j4nmx405pkz7ylpfa1jzl1qifr7d9q3p-is-number-7.0.0.tgz.drv
+    /nix/store/3jf10hlv8hvwn3nz549ah3znwm7hnrdr-cdx-temoin-generic.drv
+[2026-11-30T23:14:43Z] GN1, GN3 : construction, substituants par défaut
+  code 0 ; /nix/store/bbrw4yk3xvzmksx5kr50aqxdi572p6yn-cdx-temoin-generic
+    building '/nix/store/j4nmx405pkz7ylpfa1jzl1qifr7d9q3p-is-number-7.0.0.tgz.drv'...
+    is-number> trying https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+    building '/nix/store/3jf10hlv8hvwn3nz549ah3znwm7hnrdr-cdx-temoin-generic.drv'...
+  is-number-7.0.0.tgz -> /nix/store/59abb8zvg54cx3w0khil1g213pnqila3-is-number-7.0.0.tgz ; sha256 7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e
+[2026-11-30T23:14:44Z] GN3 bis : nouveau téléchargement depuis l'URL (--rebuild), comparé à la sortie gardée
+  j4nmx405pkz7ylpfa1jzl1qifr7d9q3p-is-number-7.0.0.tgz.drv : code 0
+    is-number> trying https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+[2026-11-30T23:14:45Z] GNN : témoin négatif, dernier chiffre de la première somme changé
+  somme du verrou : sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e ; remplacée par : sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd510
+  code 1 ; sortie : aucune
+    error: hash mismatch in fixed-output derivation '/nix/store/k706jscnmbcv88cbl68y74wxs16h3lsy-is-number-7.0.0.tgz.drv':
+             specified: sha256-e3XBBXGYz5dpaQmpvuF2ycXpvLWwO/Ps7y9ITe+t1RA=
+                got:    sha256-e3XBBXGYz5dpaQmpvuF2ycXpvLWwO/Ps7y9ITe+t1R4=
+    error: Cannot build '/nix/store/f066nz93kihb141qhblc6hmbi63aw9jn-cdx-temoin-generic.drv'.
+[2026-11-30T23:14:45Z] GN6 à GN8 : sbomnix, mode par défaut (sur la sortie) et --buildtime (sur la dérivation), en ligne puis hors réseau
+  generic_e2e-run-en : code 0 ; composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 1 | directes 1 ; specVersion 1.4
+  generic_e2e-run-hors : code 0 ; composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 1 | directes 1 ; specVersion 1.4
+            1 WARNING  Failed downloading cpedict: CPE information might not be accurate
+  generic_e2e-build-en : code 0 ; composants 619 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3069 | directes 3 ; specVersion 1.4
+  generic_e2e-build-hors : code 0 ; composants 619 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3069 | directes 3 ; specVersion 1.4
+            1 WARNING  Failed downloading cpedict: CPE information might not be accurate
+  run hors contre run en ligne : identiques
+  build hors contre build en ligne : différents (62 lignes)
+    3747c3747
+    <       "cpe": "cpe:2.3:a:pcre2:pcre2:10.49:*:*:*:*:*:*:*",
+    ---
+    >       "cpe": "cpe:2.3:a:pcre:pcre2:10.49:*:*:*:*:*:*:*",
+    3907c3907
+    <       "cpe": "cpe:2.3:a:bison:bison:3.8.2:*:*:*:*:*:*:*",
+    ---
+    >       "cpe": "cpe:2.3:a:gnu:bison:3.8.2:*:*:*:*:*:*:*",
+  composants du mode par défaut, en ligne :
+    file | is-number-7.0.0.tgz@ | pkg:nix/is-number-7.0.0.tgz | empreintes 0 | licences 0 | références  | cpe aucun | url https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+  --buildtime, en ligne : composants avec nix:fetch_url 156 ; avec empreinte 0 ; avec cpe 255 ; avec licence 0
+[2026-11-30T23:15:03Z] GN9 : face à Hermeto
+  https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz : composants de sbomnix qui la portent, défaut 1, --buildtime 1
+  somme 7b75c1057198cf97… : dans le SBOM de sbomnix, défaut 0, --buildtime 0 ; dans le SBOM de Hermeto 3
+  PURL communs (sans qualificatifs) : 1
+[2026-11-30T23:15:03Z] scénario generic_e2e_maven
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/generic/generic_e2e_maven
+  verrou sha256 252ada2d5434e3b0 ; sommes sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671 sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5
+  SBOM attendu de Hermeto : sha256 7fbcb06dd110bafc ; composants 2 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+    Hermeto : pkg:maven/org.apache.ant/ant-launcher@1.10.14?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&repository_url=https://repo1.maven.org/maven2&type=jar
+    Hermeto : pkg:maven/org.apache.ant/ant@1.10.14?checksum=sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671&repository_url=https://repo1.maven.org/maven2&type=jar
+[2026-11-30T23:15:03Z] GN5 : URL calculées par generic.nix contre l'URL de distribution de Hermeto
+  identiques : https://repo1.maven.org/maven2/org/apache/ant/ant/1.10.14/ant-1.10.14.jar https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar 
+[2026-11-30T23:15:04Z] GN1 : la somme du verrou dans chaque dérivation
+jq: error (at <stdin>:1): Cannot index array with string "out"
+  d4gqnd3l07c9a27mjb8j9par4v84hw5h-ant.jar.drv :  ; urls null
+jq: error (at <stdin>:1): Cannot index array with string "out"
+  52iq6qcqmllzmzvxkvviq09qm5b4qvhq-ant-launcher.jar.drv :  ; urls null
+[2026-11-30T23:15:04Z] GN2 : ce que Nix ferait (dry-run)
+  these 3 derivations will be built:
+    /nix/store/52iq6qcqmllzmzvxkvviq09qm5b4qvhq-ant-launcher.jar.drv
+    /nix/store/d4gqnd3l07c9a27mjb8j9par4v84hw5h-ant.jar.drv
+    /nix/store/x3zm3v648ym7nkqjrnvax4gvnwb48lsk-cdx-temoin-generic.drv
+[2026-11-30T23:15:05Z] GN1, GN3 : construction, substituants par défaut
+  code 0 ; /nix/store/4qcwfis7kv9axjkkqans5i61pcflsnm6-cdx-temoin-generic
+    building '/nix/store/52iq6qcqmllzmzvxkvviq09qm5b4qvhq-ant-launcher.jar.drv'...
+    building '/nix/store/d4gqnd3l07c9a27mjb8j9par4v84hw5h-ant.jar.drv'...
+    ant-launcher.jar> trying https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+    ant.jar> trying https://repo1.maven.org/maven2/org/apache/ant/ant/1.10.14/ant-1.10.14.jar
+    building '/nix/store/x3zm3v648ym7nkqjrnvax4gvnwb48lsk-cdx-temoin-generic.drv'...
+  ant-launcher.jar -> /nix/store/hhr040lfzq4pf2cjh6wy51g49p8yzfbs-ant-launcher.jar ; sha256 f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5
+  ant.jar -> /nix/store/syi2z0988k4zhdv9jbhfv3pahplvzx1s-ant.jar ; sha256 4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671
+[2026-11-30T23:15:06Z] GN3 bis : nouveau téléchargement depuis l'URL (--rebuild), comparé à la sortie gardée
+  d4gqnd3l07c9a27mjb8j9par4v84hw5h-ant.jar.drv : code 0
+    ant.jar> trying https://repo1.maven.org/maven2/org/apache/ant/ant/1.10.14/ant-1.10.14.jar
+  52iq6qcqmllzmzvxkvviq09qm5b4qvhq-ant-launcher.jar.drv : code 0
+    ant-launcher.jar> trying https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+[2026-11-30T23:15:06Z] GNN : témoin négatif, dernier chiffre de la première somme changé
+  somme du verrou : sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671 ; remplacée par : sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9670
+  code 1 ; sortie : aucune
+    error: hash mismatch in fixed-output derivation '/nix/store/n5jngrfp52srm6njkvb4q8bfd4z36d49-ant.jar.drv':
+             specified: sha256-TLvZJD3kwQQtYdmhXbTEPJD/k7FteLOUgdoclWyOlnA=
+                got:    sha256-TLvZJD3kwQQtYdmhXbTEPJD/k7FteLOUgdoclWyOlnE=
+    error: Cannot build '/nix/store/43l4f9mx2mh707rmgscjwfb0gmjk6ghx-cdx-temoin-generic.drv'.
+[2026-11-30T23:15:07Z] GN6 à GN8 : sbomnix, mode par défaut (sur la sortie) et --buildtime (sur la dérivation), en ligne puis hors réseau
+  generic_e2e_maven-run-en : code 0 ; composants 2 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 2 | directes 2 ; specVersion 1.4
+  generic_e2e_maven-run-hors : code 0 ; composants 2 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 2 | directes 2 ; specVersion 1.4
+            1 WARNING  Failed downloading cpedict: CPE information might not be accurate
+  generic_e2e_maven-build-en : code 0 ; composants 620 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3073 | directes 4 ; specVersion 1.4
+  generic_e2e_maven-build-hors : code 0 ; composants 620 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3073 | directes 4 ; specVersion 1.4
+            1 WARNING  Failed downloading cpedict: CPE information might not be accurate
+  run hors contre run en ligne : identiques
+  build hors contre build en ligne : différents (62 lignes)
+    3768c3768
+    <       "cpe": "cpe:2.3:a:pcre2:pcre2:10.49:*:*:*:*:*:*:*",
+    ---
+    >       "cpe": "cpe:2.3:a:pcre:pcre2:10.49:*:*:*:*:*:*:*",
+    3928c3928
+    <       "cpe": "cpe:2.3:a:bison:bison:3.8.2:*:*:*:*:*:*:*",
+    ---
+    >       "cpe": "cpe:2.3:a:gnu:bison:3.8.2:*:*:*:*:*:*:*",
+  composants du mode par défaut, en ligne :
+    file | ant-launcher.jar@ | pkg:nix/ant-launcher.jar | empreintes 0 | licences 0 | références  | cpe aucun | url https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+    file | ant.jar@ | pkg:nix/ant.jar | empreintes 0 | licences 0 | références  | cpe aucun | url https://repo1.maven.org/maven2/org/apache/ant/ant/1.10.14/ant-1.10.14.jar
+  --buildtime, en ligne : composants avec nix:fetch_url 157 ; avec empreinte 0 ; avec cpe 255 ; avec licence 0
+[2026-11-30T23:15:24Z] GN9 : face à Hermeto
+  https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar : composants de sbomnix qui la portent, défaut 1, --buildtime 1
+  https://repo1.maven.org/maven2/org/apache/ant/ant/1.10.14/ant-1.10.14.jar : composants de sbomnix qui la portent, défaut 1, --buildtime 1
+  somme 4cbbd9243de4c104… : dans le SBOM de sbomnix, défaut 0, --buildtime 0 ; dans le SBOM de Hermeto 3
+  somme f0909725a7a24e39… : dans le SBOM de sbomnix, défaut 0, --buildtime 0 ; dans le SBOM de Hermeto 3
+  PURL communs (sans qualificatifs) : 0
+[2026-11-30T23:15:24Z] fin ; sha256 des SBOM gardés
+  27345cbe72a845beaeab83c65413e3caa577435111ff4748ba57b302cc332d70  ./generic_e2e-build-en.cdx.json
+  9935329e7d11e5927952da6632fee36a714c6633cef724ffbc5a86dce35cab7c  ./generic_e2e-build-hors.cdx.json
+  ce6a39c5f05e675f9f9250a894db2890e08545c1f391246001fdfbdb1c16bb98  ./generic_e2e-run-en.cdx.json
+  a0ae0082dfa0597770d8db278722f91f03aee3d9530811ec3f3558ee73ce41c1  ./generic_e2e-run-hors.cdx.json
+  620d9293a1816193dc8c293cd05468ff799d148f1609ff53e54b4225307f3931  ./generic_e2e_maven-build-en.cdx.json
+  5b5603fc3bb27a3c42cd8687723c3e79c3954de9b65b7522d8b93d2e86d2577c  ./generic_e2e_maven-build-hors.cdx.json
+  f21f182fe66b38b4dd1546656e9d6550eaafb5b15fe44686e5eea82acb6c50f8  ./generic_e2e_maven-run-en.cdx.json
+  406248f2b9ba7a08ceac7e34a1c64480ea1d5546016292b6fcb309012d714953  ./generic_e2e_maven-run-hors.cdx.json
+CODE DE SORTIE 0
+2026-11-30T23:15:24Z
