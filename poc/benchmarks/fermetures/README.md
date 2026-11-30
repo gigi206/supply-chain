@@ -4219,3 +4219,41 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
   - **73 arêtes**, CycloneDX 1.6.
 - **MV6** : tenue. Les 40 nom@version du témoin, racine comprise, sont tous chez Hermeto. Hermeto en a 596 de plus : les POM parents et les BOM, les plugins de construction (10 PURL de plugins) et leurs dépendances.
 - **MV7** : tenue. Sans le dépôt de Nix et sans réseau, Maven ne peut même pas lire le projet : son POM parent manque.
+
+### Côte à côte des huit types mesurés (consigné à 22:31:14 UTC)
+
+`gomod` et yarn 4 viennent de la section test2 (Traefik). Les six autres viennent des témoins ci-dessus (scénarios du corpus de Hermeto).
+
+**Légende** :
+- **« 1er télé. »** : valeurs d'empreinte obtenues par une première passe `fakeHash`, donc prises au premier téléchargement. Une empreinte globale couvre toute la sortie : le contrôle interne contre le verrou n'est pas relu ici, sauf pour cargo et npm, qui récupèrent paquet par paquet.
+- **« = en ligne »** : le SBOM produit hors réseau, sur la sortie de Nix, est-il identique au passage en ligne du même générateur ?
+
+| Type | Récupération par Nix | 1er télé. | Générateur | = en ligne | Conditions | Licences | Arêtes | Empreintes | Face à Hermeto (nom@version) | Témoin négatif |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `gomod` | `buildGoModule`, `proxyVendor` | 1 | `cyclonedx-gomod app` | oui (368/368, 2697 arêtes) | checkout git à côté, hors de la dérivation | 361/368, **détectées** | 2697 | h1 de `go.sum`, sur le composant | 366 modules liés, contre 410 téléchargés | non lancé (N) |
+| yarn 4 | `fetchYarnBerryDeps` | 1 + 45 (`missing-hashes`) | plugin yarn de CycloneDX | oui | sortie brute de la FOD, avant installation | 661/661, déclarées | 1688 | aucune | 661 contre 662 | le cache de Hermeto ne suffit pas (échec) |
+| `cargo` | `importCargoLock`, au checksum par crate | 1 (dépôt git) | `cargo-cyclonedx` | oui | config de Nix réécrite en absolu | 86/88, déclarées | 125 | checksums du verrou, sur le composant | 89/92 ; dépendances de développement écartées | échec |
+| `npm` | `importNpmLock`, à l'`integrity` par paquet | 1 (git+ssh remplacé) | `cyclonedx-npm` | **non** : 68 empreintes perdues | `file:` et `git+ssh` remplacés à la main ; erreurs de `npm ls` ignorées | 74/75, déclarées | 118 | `integrity`, sur la référence | 77/77 | échec ; **SBOM vide sans erreur** si les erreurs sont ignorées |
+| `pnpm` | `fetchPnpmDeps` | 1 | `pnpm sbom` (natif) | oui | store de pnpm extrait de la sortie ; `pm_on_fail=ignore` | 9/11, déclarées ; **0 sans le store** | 11 | `integrity`, sur la référence | 10/14 ; `generic`, espace de travail et noms jsr | **SBOM sans licence, sans erreur** |
+| `bundler` | aucune (bundix non couvert) | — | `cyclonedx-ruby` 1.1.0 | **non** : 0 gem hors réseau | registre requis | 58/59, du registre | **0** | du registre, parfois d'une autre plateforme | 53/55 ; gem git attribué au registre | **0 gem, sans erreur ni avertissement** |
+| `pip` | aucune (pas de lecteur de verrou) | — | `cyclonedx-py requirements` | oui (sans sortie de Nix) | — | **0** | **0** | `--hash`, sur la référence | 11/12 ; le projet manque | sans objet |
+| `x-maven` | `buildMavenPackage` (construit le projet) | 1 | `cyclonedx-maven-plugin` | oui, **octet pour octet** | `mvnOffline = false` : refuse `-o` | 39/39, déclarées | 73 | calculées (8 algorithmes), sur le composant | 40/636 ; ni POM parents ni plugins | échec |
+
+**Ce que ces témoins établissent, sur ces scénarios seulement** :
+- **Licences et arêtes** : là où le générateur tourne avec plus que le verrou, il en écrit, sauf bundler (0 arête) et pip en `requirements` (ni l'un ni l'autre). Le SBOM attendu de Hermeto n'en a aucune, pour les six scénarios.
+- **Hors réseau, sur la sortie de Nix, le même SBOM qu'en ligne** : pour `gomod`, yarn 4, `cargo`, `pnpm` et `x-maven`, chacun à sa condition. npm n'y arrive pas tel quel, et bundler pas du tout.
+- **Trois générateurs se dégradent sans échouer** : `cyclonedx-npm` avec `--ignore-npm-errors`, `pnpm sbom` sans store, et `cyclonedx-ruby` hors réseau écrivent un SBOM appauvri ou vide, avec le code 0. Il faudrait un contrôle autour, par exemple un nombre de composants et de licences attendus.
+- **Écarts de composants avec Hermeto** : ils viennent de choix de portée (dépendances de développement, cible de l'hôte, plugins Maven, artefact `generic`, paquets locaux) et de nommage (jsr). Aucun témoin ne nomme un composant absent du SBOM de Hermeto.
+- **Empreintes prises au premier téléchargement** : chaque récupérateur à empreinte globale en demande une, comme les remplacements git. yarn 4 y ajoute ses 45 `missing-hashes`.
+
+**Restes** :
+- **Pas couverts par l'accord, donc pas lancés** : bundix (bundler par Nix), uv, `cdxgen` (yarn 1 et uv), un outil pour yarn 1, le mode `environment` de `cyclonedx-py`.
+- **deb et rpm** : ce sont les essais du propriétaire.
+- **Toujours ouverts** : la lecture par Grype des SBOM produits, la place dans la plateforme (tâche, porte, publication), et la consommation par la 05 et la 06.
+- **Borne** : ce sont de petits scénarios d'intégration. Seuls `gomod` et yarn 4 ont été mesurés sur un projet réel.
+
+**Ce qui reste sur le poste** :
+- **Store de Nix**, sans racine de ramasse-miettes : les outils (cargo, rustc, `cargo-cyclonedx`, node, pnpm 11, ruby, `cyclonedx-py`, Maven, JDK 21), les sorties des récupérateurs et le projet Maven construit.
+- **`~/.cache/supply-chain-argo-l3/cdx-temoins/`** : les copies de travail, les outils téléchargés (`cyclonedx-npm` et ses dépendances, `cyclonedx-ruby` et ses gems) et les SBOM, avec leur sha256 dans les journaux.
+
+**Aucune recommandation.**
