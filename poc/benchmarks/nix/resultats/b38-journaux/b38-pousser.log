@@ -1,0 +1,12 @@
+début : 2026-11-30T23:13:22Z ; b38-zot-pod.sh 71fa336b4abbbf1c… ; étape pousser ; crane 0.20.6
+OK   source : /home/gigi/.cache/supply-chain-poc/nix-b38/racine/nix/store/cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet, index.json et blob du manifeste = sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+     avant : HEAD anonyme 404 ; catalogue : 159 dépôts
+## poussée par digest : 192.168.161.13:5000/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9 (23:13:22)
+OK   crane push : 192.168.161.13:5000/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+     fin de la poussée : 23:13:26
+## relecture anonyme
+OK   manifeste relu : sha256 = sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9, octets identiques au blob de Nix
+OK   crane validate : PASS: 192.168.161.13:5000/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9 
+     type : application/vnd.oci.image.manifest.v1+json ; couches : 6 ; config sha256:15aa16ae59d6…
+     étiquettes : [] ; catalogue : 160 dépôts ; nix/traefik au catalogue : true
+fin : 2026-11-30T23:13:28Z ; aucun KO

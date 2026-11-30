@@ -1,0 +1,15 @@
+début : 2026-11-30T23:13:28Z ; b38-zot-pod.sh 71fa336b4abbbf1c… ; étape verifier ; crane 0.20.6
+     attestation : cwbwxkqkwmgy9k21y0izskl01y5dixpp.provenance.dsse.json (278725 octets) ; énoncé sha256 880890063c3f558d…
+     manifeste relu anonymement dans Zot : sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+     verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+     énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 2 sujet(s)
+       sujet m.json : sha256 aaebc3ab95591428… présent dans l'énoncé
+OK   signature de supply-chain-attestation-1 vérifiée, digest du manifeste de Zot présent dans l'énoncé
+## lien avec B36 : l'archive convertie est le sujet image de la provenance signée de B37
+     dépendance de B38 : 400e0db51310c503… ; narinfo du cache : 400e0db51310c503… ; sujet image de B37 : 400e0db51310c503…
+OK   l'archive /nix/store/95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz est une dépendance résolue de B38, de même NarHash que le narinfo et que le sujet signé de B37
+     B37 : verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+     B37 : énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 5 sujet(s)
+     B37 :   sujet 95qpcgni6lbx3431792rwp93j2ps9c1h-traefik.tar.gz : sha256 80c161aeeef30ad6… présent dans l'énoncé
+OK   enveloppe de B37 vérifiée à nouveau
+fin : 2026-11-30T23:13:28Z ; aucun KO
