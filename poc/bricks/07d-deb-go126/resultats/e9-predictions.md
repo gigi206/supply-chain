@@ -166,3 +166,16 @@ téléchargement du .asc puis les pas de la VM ? » : politique approuvée sur l
   jetons de la TSA (10 dans le journal du 16/11).
 
 P6 (`repetition`) lancée en arrière-plan à la suite.
+
+## P6 et P8 : résultats (écrits à 2026-11-30T21:55:42Z)
+
+- **P6** ([journal](e9-repetition.log), 21:53:24Z à 21:55:16Z, lien établi, non comptée) : vendor en go1.26.10 (17 fichiers) ;
+  sbuild code 0 en **105 s**, 0 ligne apt en http(s) ; deb `sample-app_1.0.0-4_amd64.deb` **`b87f58bd…`** (2 048 776 octets,
+  celui de l'essai de R2) ; couche `a195a249…` ; **manifeste reconstruit `17cc214b…`** ; `PASSED`. **Tenue pour `PASSED`.**
+  **Écart sur la durée** : 105 s, sous la fourchette prédite (300 à 1 500 s), tirée des 891 s du pod Kata de R2. La comparaison
+  était mal fondée : je n'ai pas relevé ce que mesuraient ces 891 s dans le pod.
+- **P8** ([journal](e9-vsa_essai.log), 21:55:24Z à 21:55:25Z) : vérification sans KO, `PASSED`, manifeste `17cc214b…` ; **2 KO**,
+  exactement « lien coupé au départ » et « lien toujours coupé à la fin » ; bundle de `c8945ca4` unique parmi 6, revérifié ;
+  délai tenu (21:55:16Z, au moins 24 h après 16:13:44Z le 27/11) ; `verifier.version.go` = **go1.26.10** ; `vsa_deb.py`
+  `8ef988ea…` ; aucun énoncé écrit ; les trois fichiers de la clé présents, non lus. **Tenue.**
+- **P7** : `ATTENTE_HORS_LIGNE=1200` (le minimum prédit ; plus de dix fois la durée de P6), lancé en arrière-plan à la suite.
