@@ -1127,3 +1127,10 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
 - Toutes les étapes à 0 KO. Un écart de décompte à `construire` (14 OK au lieu de 13) : le contrôle K5 tourne désormais, le secret lien
   existant ; cause mesurée ([carte](resultats/revision-4-predictions.md)).
 - Suite : R8 (scan), R9 (VEX), R10 (relevés), puis l'étape 9.
+
+## Additif (note de 2026-11-30T20:02:05Z) : 1.0.0-4, R8 préparé à sec
+
+- Une copie, [`scan-go-4.sh`](scan-go-4.sh), écrite par remplacements explicites de `scan-go.sh` (non modifié) : cible portée de
+  `734e2abd` (en service) à `17cc214b` ; dossier et journaux neufs (`scan-go-4-*`, `entrees-scan-4-*`) : rien de la 1.0.0-3 n'est réécrit.
+- Prédictions R8a à R8e commitées ([carte](resultats/revision-4-predictions.md)). CronJob et Job du scanner (R8b), puis sc-stockage
+  (R8c `fraicheur`, R8d `entrees-scan pose`) : sur accord nommé. Entre R8 et R9, le deb en service n'a pas de VEX (réserve écrite).

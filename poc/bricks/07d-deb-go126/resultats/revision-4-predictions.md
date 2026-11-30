@@ -654,3 +654,41 @@ La phrase « Le deb 1.0.0-3 et son attestation y restent » de la note de 16:32:
 ensuite en anonyme (`oras manifest fetch`, API referrers), à 16:35:55Z : `signes/sample-app-deb@sha256:734e2abd…` et
 `signes/depot-apt@sha256:9764a8ad65da8c42a6747e2739a71e3361ca295e19393b040c33883547765c63` sont présents, chacun avec une attestation
 de lien. R10 devra relever aussi les deux objets neufs (`signes/sample-app-deb@17cc214b`, `signes/depot-apt@98797f91`).
+
+
+## R8 : copie écrite à sec et prédictions (note de 2026-11-30T20:01:39Z), NON LANCÉES
+
+Avis du conseiller suivi : une seule copie, [`scan-go-4.sh`](../scan-go-4.sh), de `scan-go.sh` (non modifié), par 21 remplacements
+explicites (23 lignes) dont chaque ancien texte doit apparaître le nombre exact de fois, plus un en-tête de 5 lignes. Les règles
+`734e2abd → 17cc214b` passent avant `60f25f5c → 734e2abd`. Aucun remplacement global. Relecture par `bash -n`, `diff` (23 lignes ôtées,
+28 ajoutées) et `grep` des trois digests dans les lignes de code. Changements : `A` = `734e2abd` (en service), `B` = `17cc214b`,
+`DI_AVANT` = `b00d83b5…` (drop-in posé par `scan-go.sh fraicheur` le 26/11, F3 de `scan-go-fraicheur.log` ; **lu dans ce journal, pas
+relu sur la VM**, le ssh demandant l'accord), dossier `07d/scan-go-4`, journaux `scan-go-4-<étape>`. `entrees-scan.sh` (07a) n'est pas
+copié : il écrit sur la sortie standard, redirigée vers des journaux neufs `entrees-scan-4-{pose,verif}.log`, refusés s'ils existent.
+
+Mesuré avant ces prédictions (lecture, 30/11) : CronJob `scan/scan-sample-app-deb` `15 11 * * *`, non suspendu, dernier lancement
+2026-11-30T11:15:00Z, `IMAGE` ×3 sur `734e2abd` ; Jobs planifiés des 28, 29 et 30/11 réussis. Dans Zot (anonyme) : 6 scans de
+`734e2abd`, le dernier à 2026-11-30T11:17:24Z : 5 entrées (`GHSA-3fxj-6jh8-hvhx`, `GHSA-j6qf-3m9c-vwj3`, `GHSA-mqqf-5wvp-8fh8`,
+`GO-2026-5775`, `GO-2026-5777`), Medium 3, Unknown 2, 0 KEV, **5 écartées par un VEX** (1 document) ; 0 scan et 0 VEX pour `17cc214b`.
+`entrees-scan.py` du dépôt : `9a43286a…`, inchangé. Les règles d'alerte de la 19 ne lisent que l'âge des scans (`ScanEnRetard`,
+`ScanBientotRefuse`) : aucune ne lit `scan_entrees_vex` ni `scan_vex_*`.
+
+| Id | Étape (journal) | Accord | Prédiction | Confiance |
+|---|---|---|---|---|
+| R8a | `scan-go-4.sh sec` (`scan-go-4-sec.log`) | aucun (lecture, dry-run serveur, Zot anonyme ; ni ssh ni écriture) | **5 OK, 0 KO** : C0 `734e2abd` ×3 ; C1 0 écart hors `IMAGE`, `IMAGE` rendues `17cc214b` ×3, autres variables inchangées ; C2 code 0 ; C3 0 scan de `17cc214b`, 0 manifeste VEX le référant. Dernier scan de `734e2abd` : non prédit (passage quotidien de 11:15) | Haute |
+| R8b | `scan-go-4.sh cible` (`scan-go-4-cible.log`) | **nommé** (CronJob remplacé, Job et pod du scanner) | **10 OK, 0 écart** : C4 `17cc214b` ×3 ; Job réussi ; `VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|…|cosign code 1` ; `SCAN|…@sha256:17cc214b…, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX` ; un `PUBLIE|` referrer de `17cc214b` ; 1 scan de `17cc214b` dans Zot. Fondement : même binaire `ce1a6502` que `734e2abd` (R2), donc mêmes 5 entrées ; aucun VEX pour `17cc214b` | Haute (5 entrées : moyenne si la base de Grype change avant le lancement ; un écart serait relevé, pas corrigé) |
+| R8c | `scan-go-4.sh fraicheur` (`scan-go-4-fraicheur.log`) | **nommé** (sc-stockage : ssh, sudo, configuration) | **10 OK, 0 écart** : F0 ; F1 drop-in en place `b00d83b5…`, `SCANS` de `fraicheur-scan` et d'`entrees-scan` : `sample-app@f5e6bcb0` et `sample-app-deb@734e2abd` ; F2 une ligne changée ; F3 drop-in installé = rendu, `SCANS` `f5e6bcb0` et `17cc214b`, passage `success`, timer `active` ; F4 horodatage du deb = dernier scan de `17cc214b` | Haute (F1 : moyenne, `DI_AVANT` et `f5e6bcb0` lus dans les journaux du 26/11, pas sur la VM) |
+| R8d | `entrees-scan.sh pose` de la 07a (`entrees-scan-4-pose.log`) | même accord que R8c | **5 OK, bilan tenu** : deux artefacts dans `SCANS` (relus dans `fraicheur-scan`, donc `17cc214b`) ; script installé `9a43286a…` ; premier passage `success` ; timer `active` ; séries écrites : 44 | Haute (44 : moyenne, nombre du 26/11 non recalculé) |
+| R8e | `entrees-scan.sh verif` (`entrees-scan-4-verif.log`) | aucun (lecture par l'auditeur dans Grafana) | **7 OK, bilan tenu** : séries du deb = jq sur l'énoncé relu (`g=Medium 3`, `g=Unknown 2`, correctif 5, sans `vex g=`, `vex_documents 0`) ; 5 lignes du deb dans Loki pour ce scan, 0 document VEX ; `sample-app` : séries = jq (valeurs non prédites : scanné chaque jour) | Haute |
+
+Ordre imposé : R8a, puis R8b (un scan de `17cc214b` doit exister avant que `fraicheur-scan` le vise), puis R8c, R8d, R8e.
+
+Réserves écrites d'avance :
+- Entre R8 et R9, le deb en service n'a **aucun VEX** : dans Grafana, ses 5 entrées passent de « écartées » à ouvertes, et la
+  couverture VEX du deb calculée par la 20 (`scan_ecartees` / `scan_entrees`) devrait tomber de 5/5 à 0/5 (non mesuré). Aucune alerte
+  déployée ne lit ces séries. R9 (VEX chi neuf) doit les rétablir.
+- `kubectl replace` du CronJob ne laisse aucune trace dans Loki (pas d'audit de l'API) ; le Job du scanner, si.
+- `734e2abd` garde ses 6 scans et son VEX dans Zot, mais n'est plus scanné chaque jour après R8b.
+- Le rejeu de zéro (`s6a.sh`, `rejeu.sh`) ramènerait les cibles à `60f25f5c` (décision « Variante dans la 07d », inchangée).
+- Retour arrière possible : CronJob depuis `07d/scan-go-4/avant.json`, drop-in depuis `07d/scan-go-4/en-place.conf`, au choix du
+  propriétaire.

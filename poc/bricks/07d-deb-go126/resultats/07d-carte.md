@@ -133,3 +133,9 @@ Estimation 16 h, seuil 32 h. Heures lues par `date -u`, bornes « au plus ».
 script. Sur la carte du commit `c67b81f4`, la somme vaut **8 h 06 min 51 s pour 113 tranches**, et non les 8 h 01 min 41 s écrits dans
 la tranche de 16:06:08 : ce chiffre était faux de 5 min 10 s, et sa source n est pas retrouvée. Somme à 16:35:55Z, après R7 :
 **8 h 17 min 40 s, 116 tranches** (estimation 16 h, seuil 32 h).
+
+Suite de la carte, après l'additif du 27/11 :
+
+| De | À | Quoi |
+|---|---|---|
+| 19:57:27 (30/11) | 20:02:05Z | révision 1.0.0-4 : R8 à sec (lecture de `scan-go.sh`, des journaux de scan de la 1.0.0-3 et de l'état du CronJob et de Zot, avis du conseiller, copie `scan-go-4.sh` par remplacements explicites, relecture, alertes de la 19 relues, prédictions R8a-R8e), consignation (début : message « continue » du journal de session) |
