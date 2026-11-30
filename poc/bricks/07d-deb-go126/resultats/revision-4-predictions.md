@@ -791,3 +791,12 @@ témoin acceptée, exemption de 5 énoncés (0 large), sujet `17cc214b`, 5 éch�
 Suite : **validation du brouillon par le propriétaire** (texte entier des 5 `impact_statement`, auteur proposé « Ghislain LE MEUR »).
 La validation ne vaut pas accord de signature. Après elle : inscription de l'auteur (seul champ écrit, empreinte neuve), prédiction
 et passage des préalables de `piece8-signer.sh`, puis une question pour la signature et le pod du scan manuel.
+
+**Additif (note de 2026-11-30T20:21:39Z) aux résultats de R9a à R9c**, sur avis du conseiller :
+- « celui de R8b (`e2c547ca…`) » n'était pas lu dans le journal de R9a, qui dit « 1 scan vérifié » et donne un `scannedAt`. Relu en
+  anonyme à cette heure : `builds/scan/sample-app-deb` a **un seul** referrer de `17cc214b`, `sha256:e2c547cad3d4aca8…`, créé à
+  2026-11-30T20:10:56Z. La phrase est maintenant mesurée.
+- Écart de méthode sur R9b : la prédiction disait « écrit depuis le gabarit, à l'octet près ». Le brouillon a été écrit depuis le texte
+  validé `189a268d`, par substitutions, puis **comparé** au gabarit (noms, alias, produits, sous-composants, clés triées) : égal. Le
+  résultat est le même, la voie ne l'est pas.
+- R9c : dossier jetable `07d/vex-go-4-brouillon-verif` effacé ; 0 ligne jeton, token ni clé privée dans son journal (`grep`).

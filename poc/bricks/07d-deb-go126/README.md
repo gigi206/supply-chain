@@ -1141,3 +1141,11 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
   0 KEV, 0 écartée, scan publié en referrer) ; `fraicheur-scan` (drop-in) et `entrees-scan` (pose) portés sur `17cc214b` ; vérification
   dans Grafana tenue. Toutes les étapes à 0 KO, 0 écart ([carte](resultats/revision-4-predictions.md)).
 - Jusqu'à R9, le deb en service n'a pas de VEX : ses 5 entrées apparaissent ouvertes dans Grafana. Suite : R9, R10, puis l'étape 9.
+
+## Additif (note de 2026-11-30T20:21:39Z) : 1.0.0-4, R9 jusqu'au brouillon
+
+- Deux copies par remplacements explicites ([`vex-go-4-binaire.sh`](vex-go-4-binaire.sh), [`vex-go-4-brouillon-verif.sh`](vex-go-4-brouillon-verif.sh)),
+  prédictions commitées. R9a (binaire de `17cc214b`) : 28 cas, 0 écart ; R9c (verdict du juge) : 7 cas, 0 écart.
+- Brouillon du VEX chi de `17cc214b` (`07a-sbom-grype/vex/sample-app-deb-17cc214b.json`, `a155473b`), écrit depuis le texte validé de
+  `734e2abd` : seuls changent le paquet, le digest et le journal cité. Fiches OSV et sources de chi : celles du 27/11, non refaites.
+  **En attente de la validation du propriétaire** ; la signature demandera ensuite un accord nommé.
