@@ -104,3 +104,50 @@ Estimée pour l'option (b), la plus coûteuse. L'option (a) coûte environ 2 h d
 
 L'attente du propriétaire et les attentes imposées (fenêtre de 24 h de la VSA, fenêtre 09:00-12:59 UTC de S6a) ne comptent
 pas.
+
+## Additif : mesures à sec de la frontière de (b), et corrections (note de 2026-11-30T23:16:03Z)
+
+Après relecture du conseiller, avant de poser la question. Uniquement des `git grep` et des lectures de fichiers.
+
+**Corrections de la note de 23:12:40Z.**
+- L'heure de relecture « 23:05Z » ne vient d'aucun `date -u`. Les relectures ont eu lieu entre 23:02:43Z et 23:12:40Z.
+- « Aucune étape de la 07d ni de la 09 » n'était pas relu sur tout le fichier, dont les l. 125-216. C'est maintenant mesuré :
+  `grep -nE '07d|09-openpgp|openpgp'` sur `rejeu.sh` donne 0 ligne (23:16:03Z).
+- L'estimation précède ces mesures. Elle sera révisée une seule fois, par une note datée, après le choix du propriétaire.
+
+**Frontière de (b), lue dans les scripts.**
+- **Fermeture applicative `50dc73f7`.** `builds/fermetures/sample-app-sources@50dc73f7` est produite par S4b de la 06
+  (`s4b.sh` l. 45). Elle est lue par la 05 (`m5.sh` l. 51), par la chaîne de la 07d (`construction-go-4.sh`, en-tête l. 13 :
+  « inchangées ») et par `s6b.sh` (l. 108). L'option (b) **garde donc la partie « sources » de S4b**, et ne retire que la
+  partie deb.
+- **`publier-image@d21931f3`.** Elle vient de J7 (`03-deps-closure/bascule.sh` l. 57), pas de la 06. Le bloc 05 et la 07d la
+  lisent sans dépendre du bloc 06.
+- **Bloc 05.** `m5b-rejeu.sh`, `m5b-republier.sh` et `s1.sh` de la 05 ne nomment aucune des trois tâches de l'en-tête de
+  `rejeu.sh` (l. 53). Les pipelines de la 05 les citent par digest (`m1b-pipeline.sh` l. 47). Le lien avec la 06 passe donc
+  par Zot, et non par les fichiers. Ce point est déduit, non mesuré par un rejeu.
+- **Gabarits de la 06.** La chaîne de la 07d lit les gabarits de la 06 sur le disque (`D06`, `B06` et `F06` dans `builder-go.sh`,
+  `fermeture-go.sh`, `pipeline-go.sh`, `construction-go-4.sh`, `declencheurs-go-4.sh` et `deb-go-4.sh`). Ces fichiers sont dans
+  git et ne sont pas touchés par le démontage.
+- **Bascule de `poc/packaging` en place.** Le contrôle P2 de `deb-go-4.sh prealables` (l. 131-138) applique le correctif à
+  `git archive HEAD` de `poc/packaging` et compare le résultat à la variante. Une fois la bascule faite, le correctif ne
+  s'applique plus : P2 échoue. C'est un coût de (b), qui s'ajoute aux constantes figées de `deb-go.sh` et `etape_deb_amont`
+  (réserve de la 07d).
+- **Brique 20.** `kpi-pose.sh` ne lit pas `releve-zot.sh` (aucune ligne). Les étapes « 20 (compte) » et « 20 (KPI, pose) »
+  n'en dépendent donc pas. En revanche, `releve-zot.sh` (l. 108-121) attend la VSA et le VEX de `60f25f5c` et les cas de
+  `734e2abd` : après un rejeu, il devient faux dans toutes les options, et doit être réécrit après le rejeu.
+- **VSA du deb neuf.** `rejeu-go-4.sh pousser_vsa` (l. 380 et suivantes) re-pousse `e9-vsa.bundle.json`, archivé dans le
+  dépôt. Il revérifie le bundle sur l'hôte et refuse si la CA a changé. Si le deb du rejeu redonne `17cc214b` (bit pour bit
+  en R6a, ×2), la VSA `5bca79d7` se re-pousse **inchangée**, sans `sc-replay` et sans fenêtre de 24 h, comme celle du deb le
+  23/11 (`97b4100d`). Le poste « Après » de l'estimation affirmait le contraire sans mesure : il est corrigé ici. Un nouveau
+  rejeu du domaine n'est nécessaire que si le digest change.
+
+**Ce qui reste ouvert, commun aux trois options.**
+- Entrées de l'hôte et fichiers signés de la 07d face au démontage : plusieurs scripts de la 07d lisent `$W`
+  (`~/.cache/supply-chain-poc/08/travail`, effacé par `vm.sh detruire`), et les entrées publiées (archive Go, builder,
+  packaging, fermeture) sont dans Zot, effacé lui aussi. Avant tout démontage, il faut une garde équivalente à
+  `rejeu-entrees.sh garder`. Non mesuré : c'est le premier point du protocole.
+- `releve-zot.sh`, réécrit après le rejeu (ci-dessus).
+
+**Prix de (b), à dire au propriétaire.** La chaîne deb de la 06 n'est plus rejouée. Sa réserve « rejeu de zéro sur 1.0.0-1
+seulement » ne peut alors plus être levée par un rejeu. L'option (a), elle, la lève dans le même passage, mais reconstruit le
+deb exposé et garde `746c2e11` et `3726ff0b` dans la liste revue.
