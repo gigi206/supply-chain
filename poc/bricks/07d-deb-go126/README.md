@@ -1195,3 +1195,12 @@ de la VM en lecture (ssh, sans sudo).
 2026-11-28T16:13:44Z) ; go1.26.10 installé à part dans la VM, `/usr/local/go` gardé en go1.26.11 ; relevé de la VM en lecture.
 Pas 1 préparé : [`rejeu-go-releve.sh`](rejeu-go-releve.sh) et [prédictions](resultats/e9-predictions.md). `sc-replay` et son
 réseau sont arrêtés : leur démarrage est à l'accord.
+
+## Additif (note de 2026-11-30T21:47:40Z) : étape 9, pas 1 fait, copie et politique écrites à sec
+
+- Pas 1 (accord « J'autorise ») : `sc-replay` démarrée, chroot `aec1c7a9` présent dans la VM, go1.26.11 seul, 12 Go libres ;
+  écart : `gpgv` absent, `sqv` à sa place.
+- Écrits à sec, rien lancé : [`rejeu-go-4.sh`](rejeu-go-4.sh) (copie de `s6b.sh` par [`rejeu-go-4-copie.py`](rejeu-go-4-copie.py),
+  [diff](resultats/e9-copie.diff), étapes neuves `asc_domaine`, `go_domaine`, `racine`), copies des trois scripts du domaine dans
+  [`rejeu/`](rejeu/), et la **politique neuve** [`rejeu/politique-replay-deb-go.md`](rejeu/politique-replay-deb-go.md), à approuver.
+  [Prédictions](resultats/e9-predictions.md) P1b à P11, relues par le conseiller.

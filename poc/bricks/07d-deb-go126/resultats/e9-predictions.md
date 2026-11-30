@@ -62,3 +62,69 @@ le relevé ? ».
 
 **Pas 1 : fait, un écart (V3, `gpgv` absent, remplacé par `sqv`).** La VM reste démarrée pour la suite. Suite : copie
 `rejeu-go-4.sh`, copies des scripts du domaine et politique neuve, écrites à sec ; installation de go1.26.10 sur accord nommé.
+
+## Pas 2 à 11 : copie, politique et prédictions (écrites à 2026-11-30T21:43:51Z, avant tout lancement)
+
+**Écrit à sec, rien lancé :**
+- [`rejeu-go-4.sh`](../rejeu-go-4.sh) : en-tête, constantes et deux étapes neuves (`go_domaine`, `racine`), puis les fonctions de
+  `s6b.sh` l. 504 à 804 reprises par [`rejeu-go-4-copie.py`](../rejeu-go-4-copie.py) (liste des remplacements, chacun exigé
+  présent), puis l'aiguillage (journal `e9-<étape>.log` refusé s'il existe). Écart à la 06, archivé : [e9-copie.diff](e9-copie.diff)
+  (47 lignes de chaque côté) : chemins de la 07d, journaux `e9-*`, chroot `trixie-amd64-go.tar` pour `verifier`, aucun `rm` sur
+  une expansion de variable (fonction `vider`, chemins littéraux sous `~/.cache/supply-chain-poc/07d/e9`), et l'essai de VSA
+  à 2 refus au lieu de 3 (le délai de 24 h est écoulé) avec contrôle de go1.26.10. Les dossiers de la VM restent ceux de la 06
+  (`/home/replay/s6b/r3`, `r4`, `r5`) : les scripts du domaine les fixent.
+- [`rejeu/`](../rejeu/) : `verifier_deb.py`, `rebuild_deb.sh` et `vsa_deb.py` copiés de la 06 ; seuls changent le chemin de Go
+  (`/opt/go1.26.10/go`) et, pour `rebuild_deb.sh`, le chroot (`trixie-amd64-go.tar`), plus une ligne de commentaire.
+- [`rejeu/politique-replay-deb-go.md`](../rejeu/politique-replay-deb-go.md) : **politique neuve, à ton approbation**. Copie de
+  celle du 16/11 (`2d366066`, sha256 `30ee17ec…`) ; changent l'introduction, la section 3 (Go amont ajouté au chroot dans le
+  domaine, sha256 de go.dev et signature par `sqv`, empreintes versionnées ; égalité de couche), les outils du domaine (Go
+  d'`outils-prefetch` à part), la section 4 bis, deux limites et les versions. Sections 1, 2, 4, 5 et 6 inchangées. Elle passe
+  la garde d'`etape_vsa` (aucune mention de projet).
+
+| Id | Étape | Accord | Attendu | Confiance |
+|---|---|---|---|---|
+| P2 | `go_domaine` | **sudo dans la VM** | sha256 `ccfe7ae8…` sur l'hôte et dans la VM ; `/opt/go1.26.10/go` en go1.26.10 ; `/usr/local/go` toujours go1.26.11 ; bilan OK | Haute |
+| P3 | `racine` | ssh, sans sudo | sha256 `9849f4e0…` ; **`sqv` code 0, empreinte de Google** (primaire `EB4C1BFD…` ou sous-clé `0E225917…`) ; chroot sans Go `aec1c7a9` ; avec Go **`6e91a3c7…`** ; couche **`afb00709…`** ; bilan OK | Haute pour la racine (même `tar` 1.35 que l'hôte, mesure à sec) ; **moyenne pour `sqv`** (jamais essayé sur cette clé) |
+| P4 | `transporter` | ssh | sujet et `.att` copiés ; **6 bundles** ; 7 entrées lues (`construire-deb` `fc29f221`, `preparer-deb` `588617b8`, `outils-prefetch` `68e0ae70`, fermeture `e47f8719`, sources `50dc73f7`, packaging `d4b7f14c`, et le manifeste seul de `627a3614`) ; bundle git ; taille relevée | Haute |
+| P5 | `verifier` | ssh | **6 bundles vérifiés sur 6**, provenance `c8945ca4` extraite ; section 1 OK ; 8 entrées déclarées, digests recalculés égaux ; commit `6391fd43` présent ; 15 lignes clés présentes ; **`go1.26.10 ; toolchain du domaine : go1.26.10`** ; **couche du chroot `afb00709…` égale** ; `finishedOn` 2026-11-27T16:13:44Z ; 0 KO | Haute |
+| P6 | `repetition` (lien établi, non comptée) | sudo (systemd-run) | `PASSED` : deb `b87f58bd…`, manifeste reconstruit `17cc214b…`, vendor en go1.26.10 ; durée du sbuild relevée | Haute pour `PASSED` ; durée : entre 300 et 1 500 s (891 s dans le pod Kata de R2, 4 vCPU ici) |
+| P7 | `rebuild` (lien coupé) | sudo, virsh | `ATTENTE_HORS_LIGNE` fixée après P6 (au moins le double de sa durée, 1 200 s au moins) ; sortie de la VM inchangée, fini avant le rétablissement, `PASSED` | Haute |
+| P8 | `vsa_essai` | ssh | 2 KO (lien établi au départ et à la fin), délai OK, `go1.26.10` dans `verifier.version`, aucun énoncé, clé présente | Haute |
+| P9 | `vsa` | **après poussée de HEAD** (politique figée par un commit poussé) | VSA `PASSED`, sujet `17cc214b`, `inputAttestations` = bundle de `c8945ca4`, `POC_REPLAY_BIT_IDENTIQUE`, signée par la clé du domaine et revérifiée | Haute |
+| P10 | `pousser_vsa` | **push de VSA, accord nommé** | manifeste poussé par digest dans `builds/vsa/sample-app-deb` (compte `poc-replay`) ; referrers et étiquettes de `builds/sample-app-deb` inchangés | Haute |
+| P11 | `lire_vsa` | lecture anonyme | VSA acceptée par la clé du domaine seule, provenance par celle de Chains seule ; aucune connexion hors de Zot | Haute |
+
+**Après P11, prédictions à écrire avant chacun** : porte de `17cc214b` rejouée (`porte-go-4.sh`, un Job : accord ; VSA `1/1`
+attendue, scan présent depuis R8) ; `releve-zot.sh` (le cas VSA de `17cc214b` passe de 0 à 1) ; trace du push dans Loki, lue
+par l'auditeur dans Grafana comme le 25/11.
+
+**Réserve de clôture** (README, tri des lecteurs du 27/11) : un rejeu de zéro reconstruirait encore l'ancienne chaîne (`60f25f5c`)
+et y remettrait scan, fraîcheur et VSA. Elle n'est pas traitée par l'étape 9 ; elle reste écrite pour la clôture.
+
+**Additif (note de 2026-11-30T21:47:30Z), avant tout lancement, sur avis du conseiller.** Rien n'est réécrit plus haut ; ces points remplacent
+ce qu'ils contredisent.
+- **Ordre** : `repetition`, puis `vsa_essai`, puis `rebuild` (P8 avant P7). `rebuild` vide `r4` et y écrit un résultat lien coupé :
+  l'essai lu après trouverait 0 KO et écrirait un énoncé. L'aiguillage et l'en-tête du script suivent cet ordre.
+- **Clé de Google pour `sqv`** : `google.gpg` est une keybox de GnuPG (`file`), lisible par `gpgv` sur l'hôte, pas par `sqv`.
+  La copie transporte `google.asc` (même clé en armure, sha256 `54dea5f6…` ; ses empreintes, lues par `gpg --show-keys`,
+  comprennent la primaire `EB4C1BFD…` et la sous-clé `0E225917…`). Que `sqv` accepte cette clé reste **non mesuré** : c'est P3
+  qui le dira. **Règle d'arrêt de P3** : si `sqv` refuse, rien n'est construit ; choix au propriétaire entre installer `gpgv`
+  dans la VM (accord) et le sha256 seul avec réserve. La politique est à approuver **sur le fond** maintenant, et ne sera figée
+  (commit poussé) qu'après P3, puisqu'elle nomme `sqv`.
+- **Signature de go1.26.10** : le 03/11, seul son sha256 a été vérifié, et son `.asc` n'est pas sur l'hôte. La règle du
+  propriétaire demande la signature quand elle existe. Étape neuve **`asc_domaine`** (P1b, **téléchargement**, accord nommé) :
+  `https://dl.google.com/go/go1.26.10.linux-amd64.tar.gz.asc`, comme `asc-emetteur.sh`, refus si le fichier existe ; vérifiée
+  sur l'hôte par `gpgv` (clé de Google). Attendu : code HTTP 200, `VALIDSIG` d'une empreinte de la clé de Google (sous-clé
+  `0E225917…` probable, celle de go1.26.11 ; confiance moyenne). `go_domaine` exige ensuite cette signature sur l'hôte, puis la
+  revérifie dans la VM par `sqv`, donc **après P3**.
+- **Ordre complet** : P1b `asc_domaine`, P3 `racine`, P2 `go_domaine`, P4 `transporter`, P5 `verifier`, P6 `repetition`,
+  P8 `vsa_essai`, P7 `rebuild`, puis poussée, P9 `vsa`, P10 `pousser_vsa`, P11 `lire_vsa`.
+- **Pas longs** : `repetition` et `rebuild` dépasseront les 10 minutes d'une commande au premier plan ; ils sont lancés en
+  arrière-plan. Si `rebuild` est interrompu lien coupé, le lien est rétabli à la main par
+  `virsh -c qemu:///system domif-setlink sc-replay <interface> up` (interface lue par `virsh domiflist sc-replay`, réseau
+  `supply-chain-replay`), puis contrôlé par `virsh domif-getlink`.
+- **Politique, section 6** : la phrase « il vient après S5b » (périmée pour la 07d) est remplacée ; la ligne de versions le dit.
+  sha256 du fichier écrit : `b7d9e35f…`, appelé à changer si tu demandes des retouches.
+- **P5** : `preparer-deb` `588617b8` est celle du verifier du 16/11 (`s6b-verifier.log`, 2 mentions) : confiance haute maintenue.
+- Le diff archivé et `rejeu-go-4-copie.py` sont régénérés après ces corrections (47 lignes de chaque côté, inchangé : les
+  corrections portent sur l'en-tête, les étapes neuves et l'aiguillage, hors de la partie copiée).

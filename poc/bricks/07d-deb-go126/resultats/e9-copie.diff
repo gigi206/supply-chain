@@ -1,0 +1,156 @@
+5c5
+<   rm -rf -- "${x:?}" && mkdir -p "$x/layout" && chmod 0700 "$x"
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/transport && mkdir -p "$x/layout" && chmod 0700 "$x"
+39c39
+<   rm -f "$x/entrees.txt"
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/transport/entrees.txt
+41c41
+<   git -C "$x/git" bundle create -q "$x/sample-app.bundle" --all < /dev/null && rm -rf -- "${x:?}/git"
+---
+>   git -C "$x/git" bundle create -q "$x/sample-app.bundle" --all < /dev/null && vider ~/.cache/supply-chain-poc/07d/e9/transport/git
+45c45
+<   cp "$h06/rejeu/verifier_deb.py" "$x/"
+---
+>   cp "$h/rejeu/verifier_deb.py" "$x/"
+52c52
+<   rm -rf -- "${x:?}"
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/transport
+56c56
+<   sur "cd /home/replay/s6b/r3 && sha256sum verifier_deb.py && python3 -I verifier_deb.py '$DEB_SUJET' '$INVOCATION' '$URL_TSA' /home/replay/s6b/trixie-amd64.tar"
+---
+>   sur "cd /home/replay/s6b/r3 && sha256sum verifier_deb.py && python3 -I verifier_deb.py '$DEB_SUJET' '$INVOCATION' '$URL_TSA' /home/replay/s6b/trixie-amd64-go.tar"
+69,72c69,72
+<   sed -e '/^sleep 20 /d' -e '/non coupé"; exit 1; }$/d' "$h06/rejeu/rebuild_deb.sh" > "$c"
+<   echo "## lignes retirées de rejeu/rebuild_deb.sh"; { diff "$h06/rejeu/rebuild_deb.sh" "$c" || true; } | sed -n 's/^< /  /p'
+<   [ "$(diff "$h06/rejeu/rebuild_deb.sh" "$c" | grep -c '^[<>]')" = 2 ] || { echo "REFUS : copie inattendue"; exit 1; }
+<   transporter_r4 "$c"; rm -f -- "${c:?}"
+---
+>   sed -e '/^sleep 20 /d' -e '/non coupé"; exit 1; }$/d' "$h/rejeu/rebuild_deb.sh" > "$c"
+>   echo "## lignes retirées de rejeu/rebuild_deb.sh"; { diff "$h/rejeu/rebuild_deb.sh" "$c" || true; } | sed -n 's/^< /  /p'
+>   [ "$(diff "$h/rejeu/rebuild_deb.sh" "$c" | grep -c '^[<>]')" = 2 ] || { echo "REFUS : copie inattendue"; exit 1; }
+>   transporter_r4 "$c"; vider ~/.cache/supply-chain-poc/07d/e9/rebuild-repetition.sh
+88c88
+<   transporter_r4 "$h06/rejeu/rebuild_deb.sh"
+---
+>   transporter_r4 "$h/rejeu/rebuild_deb.sh"
+130,131c130,131
+<   rm -rf -- "${x:?}" && mkdir -p "$x" && chmod 0700 "$x"
+<   cp "$1" "$x/politique-replay-deb.md" && cp "$h06/rejeu/vsa_deb.py" "$x/"
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/r5 && mkdir -p "$x" && chmod 0700 "$x"
+>   cp "$1" "$x/politique-replay-deb.md" && cp "$h/rejeu/vsa_deb.py" "$x/"
+136c136
+<   rm -rf -- "${x:?}"
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/r5
+140,141c140,141
+<   # la répétition (lien établi). Attendu : refus, exactement sur les trois conditions que la répétition ne peut pas tenir (lien
+<   # établi au départ et à la fin, délai de 24 h), et aucun énoncé écrit
+---
+>   # la répétition (lien établi). Attendu (07d : délai de 24 h déjà écoulé) : refus, exactement sur les deux conditions que la
+>   # répétition ne peut pas tenir (lien établi au départ et à la fin), délai tenu, Go du domaine go1.26.10, et aucun énoncé écrit
+143c143
+<   transporter_r5 "$h06/rejeu/politique-replay-deb.md"
+---
+>   transporter_r5 "$h/rejeu/politique-replay-deb-go.md"
+151c151
+<   if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 3 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
+---
+>   if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 2 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
+154,155c154,155
+<      && grep -q '^KO   timeVerified .* au moins 24 h' <<< "$o"; then
+<     echo "bilan : refus attendu (3 KO : lien établi au départ et à la fin, délai), énoncé construit mais non écrit, clé présente"
+---
+>      && grep -q '^OK   timeVerified .* au moins 24 h' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then
+>     echo "bilan : refus attendu (2 KO : lien établi au départ et à la fin ; délai tenu ; go1.26.10), énoncé construit mais non écrit, clé présente"
+164,169c164,169
+<   local c=${POLITIQUE_COMMIT:?commit qui fige la politique du deb} f=poc/bricks/06-deb-sbuild/rejeu/politique-replay-deb.md u x=${T:?}/politique
+<   git -C "$h06" branch -r --contains "$c" | grep -q . || { echo "REFUS : $c absent des branches distantes"; exit 1; }
+<   [ -z "$(git -C "$h06" status --porcelain -- rejeu/vsa_deb.py)" ] || { echo "REFUS : rejeu/vsa_deb.py modifié hors commit"; exit 1; }
+<   git -C "$h06" branch -r --contains HEAD | grep -q . || { echo "REFUS : HEAD ($(git -C "$h06" rev-parse --short HEAD)) non poussé"; exit 1; }
+<   grep -q '^OK   sortie de la VM inchangée' "$R/s6b-rebuild.log" && grep -q '^OK   rebuild terminé' "$R/s6b-rebuild.log" \
+<     && grep -q '^bilan : PASSED' "$R/s6b-rebuild.log" || { echo "REFUS : rebuild non valable hors ligne (resultats/s6b-rebuild.log)"; exit 1; }
+---
+>   local c=${POLITIQUE_COMMIT:?commit qui fige la politique du deb} f=poc/bricks/07d-deb-go126/rejeu/politique-replay-deb-go.md u x=${T:?}/politique
+>   git -C "$h" branch -r --contains "$c" | grep -q . || { echo "REFUS : $c absent des branches distantes"; exit 1; }
+>   [ -z "$(git -C "$h" status --porcelain -- rejeu/vsa_deb.py)" ] || { echo "REFUS : rejeu/vsa_deb.py modifié hors commit"; exit 1; }
+>   git -C "$h" branch -r --contains HEAD | grep -q . || { echo "REFUS : HEAD ($(git -C "$h" rev-parse --short HEAD)) non poussé"; exit 1; }
+>   grep -q '^OK   sortie de la VM inchangée' "$R/e9-rebuild.log" && grep -q '^OK   rebuild terminé' "$R/e9-rebuild.log" \
+>     && grep -q '^bilan : PASSED' "$R/e9-rebuild.log" || { echo "REFUS : rebuild non valable hors ligne (resultats/e9-rebuild.log)"; exit 1; }
+171c171
+<   grep -qx "manifeste_reconstruit=$DEB_DIGEST" "$R/s6b-rebuild.log" || { echo "REFUS : resultats/s6b-rebuild.log ne porte pas sur $DEB_DIGEST"; exit 1; }
+---
+>   grep -qx "manifeste_reconstruit=$DEB_DIGEST" "$R/e9-rebuild.log" || { echo "REFUS : resultats/e9-rebuild.log ne porte pas sur $DEB_DIGEST"; exit 1; }
+173c173
+<   mkdir -p "$x" && git -C "$h06" show "$c:$f" > "$x/politique-replay-deb.md"
+---
+>   mkdir -p "$x" && git -C "$h" show "$c:$f" > "$x/politique-replay-deb.md"
+177,178c177,178
+<   echo "vsa_deb.py de HEAD ($(git -C "$h06" rev-parse --short HEAD)) : $(git -C "$h06" show "HEAD:poc/bricks/06-deb-sbuild/rejeu/vsa_deb.py" | sha256sum | cut -c1-64)"
+<   transporter_r5 "$x/politique-replay-deb.md"; rm -rf -- "${x:?}"
+---
+>   echo "vsa_deb.py de HEAD ($(git -C "$h" rev-parse --short HEAD)) : $(git -C "$h" show "HEAD:poc/bricks/07d-deb-go126/rejeu/vsa_deb.py" | sha256sum | cut -c1-64)"
+>   transporter_r5 "$x/politique-replay-deb.md"; vider ~/.cache/supply-chain-poc/07d/e9/politique
+197,199c197,199
+<   sur 'cat /home/replay/s6b/r5/enonce.json' > "$R/s6b-vsa-enonce.json"
+<   sur 'cat /home/replay/s6b/r5/vsa.bundle.json' > "$R/s6b-vsa.bundle.json"
+<   echo "## copies archivées"; ( cd "$R" && sha256sum s6b-vsa-enonce.json s6b-vsa.bundle.json )
+---
+>   sur 'cat /home/replay/s6b/r5/enonce.json' > "$R/e9-vsa-enonce.json"
+>   sur 'cat /home/replay/s6b/r5/vsa.bundle.json' > "$R/e9-vsa.bundle.json"
+>   echo "## copies archivées"; ( cd "$R" && sha256sum e9-vsa-enonce.json e9-vsa.bundle.json )
+205c205
+< R10=$h06/../10-independent-replay/resultats    # vsa-cle-publique.pem : clé publique du domaine (étape cle_vsa de la 10)
+---
+> R10=$h/../10-independent-replay/resultats    # vsa-cle-publique.pem : clé publique du domaine (étape cle_vsa de la 10)
+224c224
+<   [ -s "$R/s6b-vsa.bundle.json" ] && [ -s "$R/s6b-vsa-enonce.json" ] || { echo "REFUS : bundle ou énoncé de la VSA absent de resultats/ (étape vsa d'abord)"; exit 1; }
+---
+>   [ -s "$R/e9-vsa.bundle.json" ] && [ -s "$R/e9-vsa-enonce.json" ] || { echo "REFUS : bundle ou énoncé de la VSA absent de resultats/ (étape vsa d'abord)"; exit 1; }
+228,229c228,229
+<   rm -rf -- "${x:?}" && (umask 077 && mkdir -p "$x")
+<   trap 'rm -rf -- "${T:?}/pousser"' EXIT   # copie du mot de passe (auth.json) supprimée même en cas d'échec
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/pousser && (umask 077 && mkdir -p "$x")
+>   trap 'vider ~/.cache/supply-chain-poc/07d/e9/pousser' EXIT   # copie du mot de passe (auth.json) supprimée même en cas d'échec
+231c231
+<   strace -f -qq -e trace=connect -o "$x/trace" cosign verify-blob-attestation --bundle "$R/s6b-vsa.bundle.json" --new-bundle-format \
+---
+>   strace -f -qq -e trace=connect -o "$x/trace" cosign verify-blob-attestation --bundle "$R/e9-vsa.bundle.json" --new-bundle-format \
+235c235
+<   python3 -I - "$R/s6b-vsa.bundle.json" "$R/s6b-vsa-enonce.json" "${DEB_DIGEST#sha256:}" <<'EOP'
+---
+>   python3 -I - "$R/e9-vsa.bundle.json" "$R/e9-vsa-enonce.json" "${DEB_DIGEST#sha256:}" <<'EOP'
+241c241
+< print(("OK   " if ok else "KO   ") + f"énoncé du bundle identique à s6b-vsa-enonce.json ; sujet {e['subject'][0]['name']}@sha256:{e['subject'][0]['digest']['sha256'][:12]}… ; "
+---
+> print(("OK   " if ok else "KO   ") + f"énoncé du bundle identique à e9-vsa-enonce.json ; sujet {e['subject'][0]['name']}@sha256:{e['subject'][0]['digest']['sha256'][:12]}… ; "
+260,261c260,261
+<     "$TYPE_BUNDLE" "$(sha256sum < "$x/config.json" | cut -c1-64)" "$TYPE_BUNDLE" "$(sha256sum < "$R/s6b-vsa.bundle.json" | cut -c1-64)" \
+<     "$(wc -c < "$R/s6b-vsa.bundle.json")" "$s" "$TYPE_VSA" > "$x/manifeste.json"
+---
+>     "$TYPE_BUNDLE" "$(sha256sum < "$x/config.json" | cut -c1-64)" "$TYPE_BUNDLE" "$(sha256sum < "$R/e9-vsa.bundle.json" | cut -c1-64)" \
+>     "$(wc -c < "$R/e9-vsa.bundle.json")" "$s" "$TYPE_VSA" > "$x/manifeste.json"
+263c263
+<   cp "$x/manifeste.json" "$R/s6b-vsa-manifeste.json"
+---
+>   cp "$x/manifeste.json" "$R/e9-vsa-manifeste.json"
+265c265
+<   oras blob push "${a[@]}" "$ZOT/$DEPOT_VSA" "$R/s6b-vsa.bundle.json" > /dev/null && echo "blob du bundle poussé"
+---
+>   oras blob push "${a[@]}" "$ZOT/$DEPOT_VSA" "$R/e9-vsa.bundle.json" > /dev/null && echo "blob du bundle poussé"
+268c268
+<   rm -rf -- "${x:?}"
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/pousser
+276c276
+<   echo "manifeste poussé : $m (copie : resultats/s6b-vsa-manifeste.json)"
+---
+>   echo "manifeste poussé : $m (copie : resultats/e9-vsa-manifeste.json)"
+299c299
+<   rm -f "$T/lire.out" "$T/lire.err" "$T/lire.trace"
+---
+>   vider ~/.cache/supply-chain-poc/07d/e9/lire.out; vider ~/.cache/supply-chain-poc/07d/e9/lire.err; vider ~/.cache/supply-chain-poc/07d/e9/lire.trace
