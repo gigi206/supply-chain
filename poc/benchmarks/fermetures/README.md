@@ -3981,3 +3981,87 @@ La section ci-dessus est corrigée en place ; sa première version est au commit
   - npm : l'empreinte hors du composant est lue dans cyclonedx-npm seulement ;
   - `x-uv` : le fichier de chaque ligne citée.
 - La comparaison des journaux 3 et 4, d'abord affirmée sans trace, est journalisée (journal 5, section 9 : identiques).
+
+## Six témoins CycloneDX et Nix, sur le corpus de Hermeto : cadrage et prédictions (30/11/2026, 21:58:09 UTC)
+
+**Demande du propriétaire** : « oui compare tout les témoins ». Elle répond à la question qui listait six témoins (pnpm, cargo, npm, pip, bundler, Maven), chacun avec ce qu'il installerait.
+
+**Installations couvertes par cet accord** : ce que nomme chaque ligne de la liste, plus l'interpréteur qu'il faut pour la lancer.
+- **pnpm** : un pnpm de nixpkgs.
+- **cargo** : cargo, rustc et `cargo-cyclonedx` de nixpkgs.
+- **npm** : node et npm de nixpkgs, et `@cyclonedx/cyclonedx-npm` 7.0.1 avec ses dépendances, téléchargés du registre npm.
+- **pip** : `cyclonedx-py` de nixpkgs.
+- **bundler** : ruby de nixpkgs, et `cyclonedx-ruby` dans la version que sert rubygems.org, avec ses dépendances.
+- **Maven** : Maven et son JDK de nixpkgs. Le plugin `cyclonedx-maven-plugin` 2.9.3 est récupéré par Maven dans la dérivation qui télécharge.
+- **Pas couverts, donc pas lancés** : bundix, uv, `cdxgen`, un outil pour yarn 1, et le mode `environment` de `cyclonedx-py` (il installerait les dépendances et lancerait leurs backends).
+
+**Scénarios** : un par type, pris dans le corpus de Hermeto 0.64.0 (copie contrôlée par `corpus.py`). Ni les sources ni les SBOM attendus n'entrent dans git. Les copies de travail et les sorties lourdes restent dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`.
+
+| Type | Scénario | SBOM attendu de Hermeto |
+|---|---|---|
+| `cargo` | `cargo_e2e` : espace de travail, 92 paquets au verrou, dont 84 avec checksum, 4 locaux et 4 d'un même dépôt git | 92 composants |
+| `npm` | `npm_smoketest_lockfile3` : verrou v3, 82 entrées, 7 avec un champ `license` (paquets locaux) | 77 composants |
+| `pnpm` | `pnpm_e2e_v11` : `packageManager` pnpm@11.9.0 ; dépendances jsr, github, URL, fichier local ; un correctif ; un artefact `generic` | 14 composants (13 npm, 1 generic) |
+| `bundler` | `bundler_e2e_ruby33` : 61 specs, deux sources de gems, un dépôt git, deux chemins locaux (`tmp`, `quux`) | 55 composants |
+| `pip` | `pip_e2e_wheels` : `requirements.txt`, 11 lignes épinglées, avec empreintes | 12 composants |
+| `x-maven` | `maven_e2e` : Spring Boot 4.0.0, Java 17, miroir Maven Central de Google | 636 composants, plugins compris |
+
+Les six SBOM attendus n'ont **aucune licence ni aucune arête**.
+
+**Protocole** :
+- **Nixpkgs** : `9de57ddb`, celui du flake du propriétaire et des témoins test2.
+- **Isolation de chaque passage hors réseau** : `unshare -rn`, `HOME` privé, caches d'outil vides.
+- **Témoin négatif par type** : la même commande, réseau coupé, sans la sortie de Nix. Elle doit échouer ou perdre des composants ; sinon « hors réseau » ne prouve rien.
+- **Deux comparaisons, jamais mêlées** :
+  - hors réseau sur la sortie de Nix, contre un passage en ligne du même générateur. On cherche l'identité, comme C1 sur Traefik ;
+  - contre le SBOM attendu de Hermeto : ensembles de composants seulement, avec les écarts classés. Il n'y a pas ici d'octets de Hermeto à comparer.
+- **Empreintes** : chaque valeur obtenue par une première passe `fakeHash` est prise au premier téléchargement. Elles sont comptées par type.
+- **Ordre** : cargo, npm, pnpm, bundler, pip, puis Maven, qui construit le projet.
+- **Commits** : ces prédictions avant tout passage, puis un commit de verdicts par témoin.
+- **Borne** : ce sont de petits scénarios d'intégration, pas un projet réel comme Traefik.
+
+**Prédictions** :
+
+*cargo*
+- **CA1** : `importCargoLock` récupère les 84 crates au checksum du verrou. Le dépôt git de `rand` demande une valeur `outputHashes`, prise au premier téléchargement.
+- **CA2** : `cargo cyclonedx` aboutit hors réseau sur un checkout qui pointe vers ces sources.
+- **CA3** : hors réseau et en ligne, les SBOM sont identiques (composants, licences, empreintes, arêtes).
+- **CA4** : il écrit un SBOM par membre de l'espace de travail. Leur union, pour la cible de l'hôte (défaut), est plus petite que les 92 de Hermeto : des crates propres à d'autres plateformes manquent.
+- **CA5** : licences déclarées sur presque toutes les crates. Les empreintes sont celles du verrou pour les crates du registre, et aucune pour les crates git et locales.
+- **CA6** : sans ces sources et hors réseau, l'échec vient de `cargo metadata`.
+
+*npm*
+- **NP1** : `importNpmLock` ne demande aucune empreinte au premier téléchargement : toutes les entrées du registre ont `integrity`.
+- **NP2** : hors réseau, sur le projet et le `node_modules` construit par Nix, le SBOM est identique à celui d'un `npm ci` en ligne.
+- **NP3** : en mode verrou seul, il n'y a que 7 licences, celles des paquets locaux.
+- **NP4** : sans `node_modules` ni réseau, en mode par défaut, `npm ls` échoue.
+- **NP5** : les empreintes sont sur les références externes, pas sur les composants.
+- **NP6** : face à Hermeto, mêmes paquets du registre ; les écarts viennent des paquets locaux et des liens.
+
+*pnpm*
+- **PN1** : le pnpm 11 de nixpkgs (11.27.0) a la commande `sbom`.
+- **PN2** : il veut d'abord passer à la version épinglée (11.9.0), donc au réseau, sauf réglage contraire (incertain).
+- **PN3** : `fetchPnpmDeps` donne une seule empreinte, prise au premier téléchargement.
+- **PN4** : hors réseau, sur l'arbre installé par Nix, `pnpm sbom` aboutit et égale un passage en ligne.
+- **PN5** : en mode verrou seul, il n'y a pas de licence.
+- **PN6** : face à Hermeto, il donne les 13 paquets npm, mais pas l'artefact `generic`.
+
+*bundler (sans Nix : bundix n'est pas couvert)*
+- **BU1** : rubygems.org sert une version de `cyclonedx-ruby` différente de la v1.1.0 marquée sur GitHub (incertain).
+- **BU2** : en ligne, la liste est plate, avec les licences et le « sha » du registre.
+- **BU3** : hors réseau, il avertit pour chaque gem et l'omet. Le SBOM n'a plus de gem, et la commande finit sans erreur.
+- **BU4** : en ligne, face à Hermeto, il manque le gem git, `tmp`, et `quux` avec son propre verrou.
+
+*pip (sans Nix : aucun lecteur de verrou)*
+- **PI1** : `cyclonedx-py requirements`, hors réseau et en ligne, donne le même SBOM : il lit le fichier seul.
+- **PI2** : la liste est plate, sans licence, avec les empreintes des `--hash`.
+- **PI3** : face à Hermeto, mêmes 11 paquets ; le 12e de Hermeto est le projet lui-même.
+
+*Maven*
+- **MV1** : la dérivation qui télécharge lance `mvn package`, donc la construction du projet. `mvnHash` est pris au premier téléchargement.
+- **MV2** : le plugin, appelé dans cette dérivation, y est récupéré avec ses dépendances.
+- **MV3** : la construction hors réseau, dans le bac à sable de Nix, écrit le SBOM.
+- **MV4** : il est identique à un passage en ligne hors de Nix.
+- **MV5** : arêtes, licences déclarées et empreintes calculées sont présentes.
+- **MV6** : face à Hermeto, il a beaucoup moins de composants : ni plugins ni POM parents.
+- **MV7** : sans le dépôt de la dérivation qui télécharge, la construction hors réseau échoue.
