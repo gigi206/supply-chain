@@ -4505,7 +4505,7 @@ Mêmes colonnes que le côte-à-côte des huit types, et la même légende. Les 
 - **Lu, mais pas confirmé** : `cdxgen` documente `--install-deps` « true » par défaut ; avec `--no-install-deps`, rien n'a été installé, et le défaut n'a pas été lancé.
 - **Pas lu du tout** : Grype 0.104.1 refuse le CycloneDX 1.7, et `fetchYarnDeps` échoue sur une entrée de verrou en `./`.
 
-### Erratum des restes (01/12/2026, 23:02:21 UTC), sur relecture du conseiller
+### Erratum des restes (30/11/2026, 23:02:21 UTC), sur relecture du conseiller
 
 Les sections des restes, la section npm et le côte-à-côte des huit types sont corrigés en place. Le journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log) (23:01:15 UTC, script `cdx-temoins/npm-compte.sh`) recompte les empreintes npm, composants imbriqués compris.
 - **Chiffres npm** :
