@@ -1,0 +1,6 @@
+this derivation will be built:
+  /nix/store/r4gsnz39fyi0pxf2b11x8wy665589ink-traefik-webui-3.0.0-yarn-nix.drv
+this path will be fetched (1.1 MiB download, 3.5 MiB unpacked):
+  /nix/store/4rdw5bchxxgblm4brihyc17m5vig8yzy-yarn-berry-4.19.0
+copying path '/nix/store/4rdw5bchxxgblm4brihyc17m5vig8yzy-yarn-berry-4.19.0' from 'https://cache.nixos.org'...
+building '/nix/store/r4gsnz39fyi0pxf2b11x8wy665589ink-traefik-webui-3.0.0-yarn-nix.drv'...

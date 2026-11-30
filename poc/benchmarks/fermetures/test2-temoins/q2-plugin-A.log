@@ -1,0 +1,15 @@
+
+> YARN_PLUGINS='/home/gigi/.cache/supply-chain-argo-l3/test2-temoin/plugin-dl/x/package/yarn-plugin-cyclonedx.cjs' yarn cyclonedx --spec-version 1.6 -o /home/gigi/.cache/supply-chain-argo-l3/test2-temoin/sorties/yarn-nix-A.cdx.json
+
+LOG   | gathering BOM data ...
+Internal Error: Missing sources for @rolldown/binding-android-arm-eabi@npm:1.2.15
+    at t.fetchFromNetwork (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:745:3764)
+    at loader (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:745:3610)
+    at B (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:199:1647)
+    at async P (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:199:1981)
+    at async E (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:199:3318)
+    at async t.fetchPackageFromCache (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:199:3439)
+    at async t.fetch (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:745:3356)
+    at async w1.fetch (/nix/store/qmvs1kxr9xsdn80qf5nxvg8jj4ya800r-yarn-berry-offline-4.19.0/bin/yarn:143:463)
+    at async /home/gigi/.cache/supply-chain-argo-l3/test2-temoin/plugin-dl/x/package/yarn-plugin-cyclonedx.cjs:51:28553
+    at async od.makeComponentFromPackage (/home/gigi/.cache/supply-chain-argo-l3/test2-temoin/plugin-dl/x/package/yarn-plugin-cyclonedx.cjs:51:29420)

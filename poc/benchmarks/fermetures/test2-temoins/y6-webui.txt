@@ -1,0 +1,1 @@
+/nix/store/qhkv8q58xakzacywa1spvvwxafi4b4li-traefik-webui-3.0.0-yarn-nix

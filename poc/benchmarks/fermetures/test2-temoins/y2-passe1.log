@@ -1,0 +1,11 @@
+this derivation will be built:
+  /nix/store/bfzj1zx8a35px67vg481qxykwv6i39dw-offline.drv
+these 2 paths will be fetched (4.5 MiB download, 13.6 MiB unpacked):
+  /nix/store/829imak4db7f6bsbrpql3ncp0q89yhym-git-lfs-3.8.1
+  /nix/store/jfr4yhqcz6gllilgvpcfjfvmkr6idnkv-nix-prefetch-git-27.05
+copying path '/nix/store/829imak4db7f6bsbrpql3ncp0q89yhym-git-lfs-3.8.1' from 'https://cache.nixos.org'...
+copying path '/nix/store/jfr4yhqcz6gllilgvpcfjfvmkr6idnkv-nix-prefetch-git-27.05' from 'https://cache.nixos.org'...
+building '/nix/store/bfzj1zx8a35px67vg481qxykwv6i39dw-offline.drv'...
+error: hash mismatch in fixed-output derivation '/nix/store/bfzj1zx8a35px67vg481qxykwv6i39dw-offline.drv':
+         specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            got:    sha256-T2h9gO4WU1idT5HcAOoC2zV5W2dgwUoT8QgTnagtHvo=

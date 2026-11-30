@@ -1,0 +1,6 @@
+
+> YARN_PLUGINS='/home/gigi/.cache/supply-chain-argo-l3/test2-temoin/plugin-dl/x/package/yarn-plugin-cyclonedx.cjs' yarn cyclonedx --spec-version 1.6 -o /home/gigi/.cache/supply-chain-argo-l3/test2-temoin/sorties/yarn-c1.cdx.json
+
+LOG   | gathering BOM data ...
+LOG   | serializing BOM ...
+LOG   | writing BOM to: /home/gigi/.cache/supply-chain-argo-l3/test2-temoin/sorties/yarn-c1.cdx.json

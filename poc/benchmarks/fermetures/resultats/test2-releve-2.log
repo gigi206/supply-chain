@@ -1,0 +1,149 @@
+2026-11-30T21:15:21Z
+## 0. Fichiers lus (sha256)
+4f79ff26caf44c01  sbom-pipeline/run.sh
+d20b24fa4fd2a0d5  sbom-pipeline/check.js
+a12a95cf74627ca5  nix-build/flake.nix
+ee25e7456ae1fbe4  nix-build/flake.lock
+bf19d061b668aad8  traefik/go.mod
+495a3bac0a3ca4b9  traefik/go.sum
+0ca40f501432bea4  traefik/webui/yarn.lock
+334ddc09b32f4139  traefik/webui/package.json
+b215042b13b1e50d  traefik/webui/.yarnrc.yml
+6f25f8a9d0568f30  hermeto-output/bom.json
+9d2d1ee352cf3279  hermeto-yarn-output/bom.json
+46fdd100dbc76e05  sbom-pipeline/out/app.cdx.json
+d244c1f89bcb5f36  sbom-pipeline/out/bin.cdx.json
+590d73b009ef4d8e  sbom-pipeline/out/yarn.cdx.json
+2e6be9b9d2822b17  sbom-pipeline/out/nix-buildtime.cdx.json
+230671acfc7ed773  sbom-pipeline/out/release.cdx.json
+run.sh l. 51-52 :
+GOMODCACHE="${GOMODCACHE:-$ROOT/hermeto-output/deps/gomod/pkg/mod}"
+GOPATH="${GOPATH:-$ROOT/hermeto-output/deps/gomod}"
+run.sh l. 243 et 259 :
+  -assert-licenses \
+    corepack yarn dlx -q "@cyclonedx/yarn-plugin-cyclonedx@$YARN_PLUGIN_VERSION" \
+check.js l. 247-248 :
+  if (!vcsRevision) {
+    fail('binary has no vcs.revision; rebuild it with -buildvcs=true from a Git checkout');
+## 1. SBOM des essais du propriétaire
+hermeto-output/bom.json : {"spec":"1.6","composants":3289,"avec_empreinte":0,"avec_licence":0,"aretes":null,"directes":0,"purl":{"golang":3289}}
+hermeto-yarn-output/bom.json : {"spec":"1.6","composants":662,"avec_empreinte":0,"avec_licence":0,"aretes":null,"directes":0,"purl":{"npm":662}}
+sbom-pipeline/out/app.cdx.json : {"spec":"1.6","composants":368,"avec_empreinte":367,"avec_licence":361,"aretes":2697,"directes":115,"purl":{"golang":3224}}
+sbom-pipeline/out/bin.cdx.json : {"spec":"1.6","composants":367,"avec_empreinte":366,"avec_licence":0,"aretes":367,"directes":367,"purl":{"golang":368}}
+sbom-pipeline/out/yarn.cdx.json : {"spec":"1.6","composants":661,"avec_empreinte":0,"avec_licence":661,"aretes":1688,"directes":46,"purl":{"npm":662}}
+sbom-pipeline/out/nix-buildtime.cdx.json : {"spec":"1.4","composants":1057,"avec_empreinte":0,"avec_licence":169,"aretes":5675,"directes":5,"purl":{"nix":1001}}
+sbom-pipeline/out/release.cdx.json : {"spec":"1.6","composants":3,"avec_empreinte":0,"avec_licence":1,"aretes":10063,"directes":3,"purl":{"golang":3224,"nix":1001,"npm":662}}
+release.cdx.json, composants imbriqués (bom-ref) : 2090
+app : composants sans licence :
+  github.com/alibabacloud-go/alibabacloud-gateway-pop@v0.0.8
+  github.com/alibabacloud-go/darabonba-array@v0.1.0
+  github.com/alibabacloud-go/darabonba-encode-util@v0.0.2
+  github.com/alibabacloud-go/darabonba-map@v0.0.2
+  github.com/alibabacloud-go/darabonba-signature-util@v0.0.7
+  github.com/traefik/traefik/dynamic/ext@v0.0.0-20261125110424-8fcaa7cda47c
+  std@go1.27.4
+app : forme des licences : {"sans acknowledgement":361}
+yarn (plugin) : forme des licences : {"declared":662}
+nix-buildtime : composant des modules Go : [{"name":"traefik-3.0.0-nix-go-modules","version":"","purl":"pkg:nix/traefik-3.0.0-nix-go-modules","hashes":null}]
+manifeste du pipeline : binaire et interface : {"binary":{"path":"/home/gigi/test2/sbom-pipeline/out/traefik-clean","sha256":"84f4e36c555f3947625b34c2207fc58271be8b6ea8cf3fb23639a051d13ef609"},"webui":"/home/gigi/test2/hermeto-src/webui"}
+## 2. Arbre de app face à go.mod
+go.mod : require 411 ; // indirect 289 ; directs 122
+directs : go.mod 122 ; racine de app 115 ; communs 112
+go.mod seul :
+  github.com/abbot/go-http-auth
+  github.com/armon/go-socks5
+  github.com/gorilla/mux
+  github.com/stvp/go-udp-testing
+  github.com/testcontainers/testcontainers-go
+  github.com/testcontainers/testcontainers-go/modules/k3s
+  github.com/tidwall/gjson
+  github.com/yuin/gopher-lua
+  go.opentelemetry.io/collector/pdata
+  sigs.k8s.io/gateway-api/conformance
+app seul :
+  github.com/containous/go-http-auth
+  github.com/containous/mux
+  std
+remplacements de go.mod :
+  replace github.com/traefik/traefik/dynamic/ext => ./pkg/config/dynamic/ext
+  replace (
+  	github.com/abbot/go-http-auth => github.com/containous/go-http-auth v0.4.1-0.20260804094822-b975dcaa8c48
+  	github.com/gorilla/mux => github.com/containous/mux v0.0.0-20250523120546-41b6ec3aed59
+atteignables depuis la racine (app, yarn) : 369 662 
+## 3. Empreintes « SHA-256 » de app = h1 de go.sum ?
+égales au h1 : 366 ; différentes : 0 ; absentes de go.sum : 1
+## 4. Portée : Hermeto, app, liste de construction de Go
+Hermeto type=module 412 ; app 368 ; communs 366 ; Hermeto seul 46 ; app seul 2
+app seul :
+  github.com/traefik/traefik/dynamic/ext@v0.0.0-20261125110424-8fcaa7cda47c
+  std@go1.27.4
+Hermeto seul (8 premiers) :
+  dario.cat/mergo@v1.0.2
+  github.com/alexbrainman/sspi@v0.0.0-20250919150558-7d374ff0d59e
+  github.com/armon/go-socks5@v0.0.0-20160902184237-e75332964ef5
+  github.com/azure/go-ansiterm@v0.0.0-20250102033503-faa5f7b0171c
+  github.com/blendle/zapdriver@v1.3.1
+  github.com/containerd/log@v0.1.0
+  github.com/containerd/platforms@v1.0.0-rc.1
+  github.com/cpuguy83/dockercfg@v0.3.2
+go list -m -e all (hors réseau, cache de Hermeto) : lignes 904 ; en erreur 492
+go mod graph : code 0 ; arêtes 7741
+copie de go.mod/go.sum inchangée
+arêtes de app (parent@version, nom de l'enfant) : 2697 ; retrouvées dans go mod graph : 2692
+absentes :
+  github.com/containous/go-http-auth@v0.4.1-0.20260804094822-b975dcaa8c48	golang.org/x/crypto
+  github.com/labbsr0x/bindman-dns-webhook@v1.0.2	github.com/containous/mux
+  github.com/traefik/traefik/v3	github.com/containous/go-http-auth
+  github.com/traefik/traefik/v3	github.com/containous/mux
+  github.com/traefik/traefik/v3	std
+## 5. Binaires : informations de construction
+84f4e36c555f3947 298771095 o : dep 367 ; dep avec h1 364 ; lignes vcs 4 ; /home/gigi/test2/sbom-pipeline/out/traefik-clean
+f6816053341222f8 216373808 o : dep 367 ; dep avec h1 0 ; lignes vcs 0 ; /nix/store/kg16biskbgqih51ywq1j1s0776h5w6xc-traefik-3.0.0-nix/bin/traefik
+8a6a8bf6a1ef6ee8 216407408 o : dep 367 ; dep avec h1 364 ; lignes vcs 0 ; /nix/store/9zi1lbxv296d44jb2pv3br47acnv7x2m-traefik-3.0.0-nix-proxyvendor/bin/traefik
+8a6a8bf6a1ef6ee8 216407408 o : dep 367 ; dep avec h1 364 ; lignes vcs 0 ; /nix/store/x6fpg8fncccpxakxwaxx9igwkp85279z-traefik-3.0.0-nix-proxyvendor/bin/traefik
+## 6. Cache Go de Nix (proxyVendor) face au cache de Hermeto
+.zip : Nix 410 ; Hermeto 410 ; identiques 410 ; différents 0 ; absents chez Hermeto 0
+.ziphash : Nix 410 ; Hermeto 410 ; identiques 410 ; différents 0 ; absents chez Hermeto 0
+.mod : Nix 1501 ; Hermeto 1501 ; identiques 1501 ; différents 0 ; absents chez Hermeto 0
+.info : Nix 410 ; Hermeto 411 ; identiques 410 ; différents 0 ; absents chez Hermeto 0
+## 7. Témoins Go (sorties gardées)
+vendorHash proxyVendor : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+app sur source vendor de Nix : 2 lignes de journal ; erreur : failed to apply module graph: command `/nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4/bin/go mod graph` failed: exit status 1
+mod -test : failed to collect modules: listing modules failed: command `/nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4/bin/go list -mod readonly -json -m all` failed: exit status 1
+pv-app.cdx.json (46a58a8d5f4e66dc) : {"spec":"1.6","composants":368,"avec_empreinte":367,"avec_licence":361,"aretes":2697,"directes":115,"purl":{"golang":3224}}
+pv-bin.cdx.json (6a530aecf34ba5d4) : {"spec":"1.6","composants":367,"avec_empreinte":366,"avec_licence":0,"aretes":367,"directes":367,"purl":{"golang":368}}
+vendor-bin.cdx.json (248580c0c251dfc0) : {"spec":"1.6","composants":367,"avec_empreinte":0,"avec_licence":0,"aretes":367,"directes":367,"purl":{"golang":368}}
+pv-app face à app de test2 (document trié, sans serial/timestamp/tools) : lignes différentes 0
+bin du binaire Nix face à app : identiques 366 ; différents 3 ; face au bin de test2 : identiques 367 ; différents 0
+version principale du bin Nix : null
+## 8. yarn : verrou, cache de Hermeto, cache de Nix
+verrou : entrées 666 ; checksums 619 ; npm sans checksum 46 (dont avec conditions 46)
+Hermeto : zips 622 ; sha512 dans le verrou 619 ; hors verrou 3
+Hermeto hors verrou :
+  @rolldown-binding-linux-x64-gnu-npm-1.2.15-618ddcd9e1-10c0.zip
+  @unrs-resolver-binding-linux-x64-gnu-npm-1.11.1-93a00570de-10c0.zip
+  lightningcss-linux-x64-gnu-npm-1.33.0-222ef84ed1-10c0.zip
+nix-inputs/yarn-cache du flake de test2 = cache de Hermeto (diff -rq vide)
+missing-hashes.json : entrées 45 ; égal à celui de ~/.cache : oui
+Nix : zips 661 ; taille 691M ; sha512 attendus (verrou ou missing) 661 ; inattendus 0
+Hermeto ∩ Nix 619 ; Hermeto seul 3 ; Nix seul 42 (dont dans missing-hashes 42)
+checksums du verrou sans zip Nix :
+   resolution: "typescript@patch:typescript@npm%3A5.8.3#optional!builtin<compat/typescript>::version=5.8.3&hash=5786d5"
+   resolution: "resolve@patch:resolve@npm%3A2.0.0-next.5#optional!builtin<compat/resolve>::version=2.0.0-next.5&hash=9bd1a5"
+   resolution: "resolve@patch:resolve@npm%3A1.22.10#optional!builtin<compat/resolve>::version=1.22.10&hash=9bd1a5"
+interface web Nix face à celle du flake de test2 : fichiers 26 / 26 ; diff -r : vide
+journal de l'interface Nix : 2 avertissements YN0004 ; version 4.19.0
+## 9. Plugin SBOM yarn
+plugin.tgz sha512 = integrity relevée le 30/11 : oui
+référence (/home/gigi/test2/sbom-pipeline/out/yarn.cdx.json) : {"spec":"1.6","composants":661,"avec_empreinte":0,"avec_licence":661,"aretes":1688,"directes":46,"purl":{"npm":662}}
+yarn-c1.cdx.json (ef96ea82bc95cf48) : {"spec":"1.6","composants":661,"avec_empreinte":0,"avec_licence":661,"aretes":1688,"directes":46,"purl":{"npm":662}} ; lignes différentes face à la référence 0 ; outils ["yarn@4.19.0","yarn-plugin-cyclonedx@3.4.0","cyclonedx-library@10.1.0"]
+yarn-nix-B.cdx.json (94e6fc0f9782a269) : {"spec":"1.6","composants":661,"avec_empreinte":0,"avec_licence":661,"aretes":1688,"directes":46,"purl":{"npm":662}} ; lignes différentes face à la référence 0 ; outils ["yarn@4.19.0","yarn-plugin-cyclonedx@3.4.0","cyclonedx-library@10.1.0"]
+outils de la référence : ["yarn@4.18.1","yarn-plugin-cyclonedx@3.4.0","cyclonedx-library@10.1.0"]
+q2-plugin-A.log : Missing sources for @rolldown/binding-android-arm-eabi@npm:1.2.15
+c2-plugin.log : Missing sources for @rolldown/binding-android-arm-eabi@npm:1.2.15
+référence : licences des 45 paquets de missing-hashes :      34 MIT      11 MPL-2.0 
+projet de Hermeto : zips darwin dans .yarn/cache 0 ; ~/.yarn/berry/cache absent
+## 10. ~/test2 non modifié depuis 2026-11-30T19:57:00Z
+fichiers plus récents (hors .bazel-cache) : 0
+CODE DE SORTIE 0
+2026-11-30T21:15:47Z

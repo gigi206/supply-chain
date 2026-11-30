@@ -1,0 +1,2 @@
+[90m9:23PM[0m [33mWRN[0m [1mfailed to resolve version of local module[0m [36merror=[0m[31m[1m"no git repository found"[0m[0m [36mmodule=[0mgithub.com/traefik/traefik/dynamic/ext [36mmoduleDir=[0m/home/gigi/.cache/supply-chain-argo-l3/test2-temoin/vendor-src/pkg/config/dynamic/ext
+[90m9:23PM[0m [31mERR[0m [36merror=[0m[31m[1m"failed to apply module graph: command `/nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4/bin/go mod graph` failed: exit status 1"[0m[0m

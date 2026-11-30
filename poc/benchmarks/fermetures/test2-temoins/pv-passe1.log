@@ -1,0 +1,6 @@
+this derivation will be built:
+  /nix/store/00i7vfmzqawpy8gnnnl44ns8zbqshzw3-traefik-3.0.0-nix-proxyvendor-go-modules.drv
+building '/nix/store/00i7vfmzqawpy8gnnnl44ns8zbqshzw3-traefik-3.0.0-nix-proxyvendor-go-modules.drv'...
+error: hash mismatch in fixed-output derivation '/nix/store/00i7vfmzqawpy8gnnnl44ns8zbqshzw3-traefik-3.0.0-nix-proxyvendor-go-modules.drv':
+         specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+            got:    sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=

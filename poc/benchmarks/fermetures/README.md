@@ -2662,6 +2662,7 @@ Le journal 1 (14:34:24 à 14:34:33 UTC) est la même lecture, sans les compléme
 - **X** : lu dans nixpkgs `0dc498bf`, la révision de B18 (journaux nix-releve 1 et 2, section « Colonne Nix, à sec : verdicts ») ;
 - **A** : lu amont, dans le journal ci-dessus ;
 - **L** : source de l'outil natif lue sur le poste, à la version dite (journaux natifs-releve 1 à 6, section « Natifs sur les mêmes critères et la même grille : verdicts et chiffrage ») ;
+- **T** : mesuré le 30/11 sur les essais du propriétaire (`~/test2`, Traefik `8fcaa7cd`, nixpkgs `9de57ddb`), hors de ce dépôt (journaux test2-releve 1 et 2, témoins dans `test2-temoins/`, section « Essais du propriétaire (test2) » plus bas) *(lettre ajoutée le 30/11)* ;
 - **N** : non vérifié.
 
 **Deux sens de « rpm » et de « deb »**. Le propriétaire dira lequel il demande (« il faut deb, rpm ») :
@@ -2679,10 +2680,10 @@ Les colonnes :
 
 | Type | Sur la principale | Hermeto | Nos lecteurs | Natifs | Nix |
 |---|---|---|---|---|---|
-| `gomod` | Hermeto, type `gomod` : tâche signée `prefetch-gomod` de la 08, nommée par la porte (P) | oui (C) | SBOM, fichiers, hors réseau, altération refusée (M) | `go mod download`, la commande de Hermeto : a oui ; b en partie, contrôle tiers (sum.golang.org pour un module absent de `go.sum`) ; c en partie (`GOTOOLCHAIN=auto`) ; d N (L, Go 1.26.0) | `buildGoModule` : sample-app construite (M : B15, `resultats/b15.md`, et B18, commit `e1e75f7e`, sur la branche Nix). Une seule empreinte (`vendorHash`) ; avec `proxyVendor`, cache de téléchargement servi en `GOPROXY=file://` (X) |
+| `gomod` | Hermeto, type `gomod` : tâche signée `prefetch-gomod` de la 08, nommée par la porte (P) | oui (C) | SBOM, fichiers, hors réseau, altération refusée (M) | `go mod download`, la commande de Hermeto : a oui ; b en partie, contrôle tiers (sum.golang.org pour un module absent de `go.sum`) ; c en partie (`GOTOOLCHAIN=auto`) ; d N (L, Go 1.26.0) | `buildGoModule` : sample-app construite (M : B15, `resultats/b15.md`, et B18, commit `e1e75f7e`, sur la branche Nix). Une seule empreinte (`vendorHash`) ; avec `proxyVendor`, cache de téléchargement servi en `GOPROXY=file://` (X). *Ajout du 30/11* : sur Traefik, avec `proxyVendor`, les mêmes modules que Hermeto, octet pour octet (T) |
 | `npm` | Hermeto, type `npm` : tâche signée `prefetch-gomod` v2 de la 06, types `gomod` et `npm` seuls, verrou npm contrôlé avant Hermeto (P) | oui (C) | idem (M) | `npm ci --ignore-scripts` : a oui ; b en partie, silencieux (sans `integrity`, aucun contrôle) ; c en partie (`.npmrc` du projet, dépendances git préparées par `npm install`) ; d non, cache `_cacache` (L, npm 10.9.4) | `buildNpmPackage` et `importNpmLock` : web construit (M, B15 et B18). `importNpmLock` : une empreinte par paquet (`integrity`) ; une dépendance git n'est fixée que par son commit (X) |
 | `pnpm` | — | oui (C) | SBOM ; hors réseau 1 sur 2 ; sans `trustLockfile`, pnpm interroge le registre ; un paquet optionnel changé est omis en silence (M) | `pnpm fetch --ignore-scripts` : a oui ; b contrôle si l'empreinte est là (M), sinon N ; c non sauf `--ignore-pnpmfile` (L, pnpm 11.0.9) | `fetchPnpmDeps` : `pnpm install --frozen-lockfile --ignore-scripts`, une seule empreinte (X) |
-| `yarn` | — | oui, 1 et 2+ (C) | 2+ : SBOM, hors réseau 1, altération refusée par yarn. 1 : SBOM, rejeu 2 sur 2, altération refusée (M) | N : outils absents ; yarn 1 refuse un contenu changé (M, 1.22.22) | 1 : `fetchYarnDeps`, une seule empreinte, contrôle par paquet à l'intérieur (avertissement seul si l'empreinte manque). 2+ : `yarn-berry-fetcher` 1.3.2, outil hors de nixpkgs, une seule empreinte, et un fichier `missingHashes` fourni par la recette (X) |
+| `yarn` | — | oui, 1 et 2+ (C) | 2+ : SBOM, hors réseau 1, altération refusée par yarn. 1 : SBOM, rejeu 2 sur 2, altération refusée (M) | N : outils absents ; yarn 1 refuse un contenu changé (M, 1.22.22) | 1 : `fetchYarnDeps`, une seule empreinte, contrôle par paquet à l'intérieur (avertissement seul si l'empreinte manque). 2+ : `yarn-berry-fetcher` 1.3.2, outil hors de nixpkgs, une seule empreinte, et un fichier `missingHashes` fourni par la recette (X). *Ajout du 30/11* : la source de l'outil est hors de nixpkgs, mais il y est empaqueté ; sur Traefik (yarn 4), `fetchYarnBerryDeps` mesuré, dont 45 empreintes prises au premier téléchargement (T) |
 | `cargo` | — | oui (C) | SBOM, fichiers, hors réseau 2, altération refusée (M) | N : cargo 1.99.1 sans source ; témoin H4 (M) | `importCargoLock` : une empreinte par crate, lue dans `Cargo.lock`. `fetchCargoVendor` : une seule (X) |
 | `pip` | — | oui (C) | SBOM ; hors réseau 1, par des roues, pas les mêmes fichiers ; altération refusée (M) | `pip download --require-hashes --no-deps` : a oui ; b oui ; c non : backends des sdists lancés, dépendances de construction sans empreinte (L, pip 26.0.1) | **non** : aucun lecteur de verrou dans les aides lues (X) |
 | `x-uv` | — | oui, expérimental (préfixe `x-`, C) | SBOM ; dépendances hors réseau 2 sur 2, projet entier 1 sur 2 (M) | N : absent ; uv refuse une roue changée (M, 0.13.10) | **non** : idem ; uv2nix est hors de nixpkgs (X) |
@@ -2726,7 +2727,7 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
 | Code que nous porterions | les contrôles autour (celui du verrou npm avant Hermeto existe déjà, tâche de la 06) ; la réécriture du SBOM (generic, rpm) ; deb hors de Hermeto | un lecteur et un téléchargeur par écosystème : ce que le critère écarte | un adaptateur par écosystème (ADR 0007) : appel de l'outil, parade à la classe 4, réécriture du SBOM ; chiffré en pièces KT1 à KT7 (L, côte-à-côte à trois colonnes) | nixpkgs pour base ; au plus nos recettes pour les logiciels livrés (position provisoire du propriétaire, 27/11, relayée) ; couche SBOM non mesurée ; `pip` et `x-uv` : un lecteur à trouver hors de nixpkgs ou à écrire ; `bundler` : conversion vers `gemset.nix` (X) |
 | Classe 3 : source hors verrou acceptée (avis classés d'après leur seul résumé) | gems sans empreinte acceptés, sans le noter au SBOM (M, bilan du 25/11, sur les gems). npm, pnpm, uv et bundler : avertissement seul si l'empreinte manque ; pip sans `--hash` : empreinte non exigée ; uv et pip notent l'absence au SBOM (`uv/main.py`, l. 188 à 197 ; `pip/main.py`, l. 295 à 306 ; C, voir le côte-à-côte). [GHSA-fwc7-5v7f-vgm4](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fwc7-5v7f-vgm4) : confusion de dépendances dans bundler avec un mandataire de registre, corrigée en 0.65.1 (A) | essais du téléchargeur (61 au 26/11) ; 121 refus neutralisés un à un, tous vus (M, 25/11) | npm : paquet sans `integrity`, ni contrôle ni message lus ; pip : dépendances de construction des sdists sans empreinte ; bundler : le contrôle n'est posé qu'à l'installation ; Go : module absent de `go.sum` contrôlé contre sum.golang.org (L) | `yarn` 1 : paquet sans empreinte accepté avec un avertissement ; `importCargoLock` : crate sans checksum refusée (X) |
 | Classe 4 : code du projet exécuté au prefetch (avis classés d'après leur seul résumé) | il neutralise `.cargo/config.toml` et `.bundle/` (C). [GHSA-fx94-7jj8-99cw](https://github.com/hermetoproject/hermeto/security/advisories/GHSA-fx94-7jj8-99cw) : yarn lance les scripts de cycle de vie d'espaces de travail imbriqués, corrigé en 0.65.1 (A) | `python3` seul, 0 connexion, corpus entier sous strace (M) | témoin H4 incomplet : `cargo vendor` seul ne lance pas le faux `rustc` (M). Lu (L) : `Gemfile` et `gemspec` évalués (bundler) ; backends des sdists (pip) ; pnpmfile et `configDependencies` sauf `--ignore-pnpmfile`, et `packageManager` (pnpm) ; `.npmrc` du projet et dépendances git préparées par `npm install` (npm) ; `GOTOOLCHAIN=auto` (Go) | Maven, par défaut, construit le projet au prefetch ; pnpm : `--ignore-scripts`, configuration du projet non lue ; Go : les crochets de la recette entrent dans la dérivation des modules (X) |
-| Fermeture consommable par les chaînes en service (ligne ajoutée le 27/11) : Go en proxy fichier (08, 04, 10) ou en cache de modules (05, 06), npm à plat (étapes d'assemblage de deb et de rpm, `licences.py`) | c'est la référence : ces chaînes lisent l'arborescence de Hermeto (P, carte de bascule) | Go et npm : mêmes résultats que Hermeto chez ces consommateurs (M, T7, T11 à T14) | Go : même dossier que Hermeto, consommation N (témoin à proposer, comme pour Nix) ; npm : cache `_cacache`, à assembler à plat (L) | Go avec `proxyVendor` : forme du dossier du proxy fichier (08), seule lue ; cache de modules (05, 06), publication dans Zot, porte (`prefetch-gomod`), pod : N ; npm : à assembler à plat (X) |
+| Fermeture consommable par les chaînes en service (ligne ajoutée le 27/11) : Go en proxy fichier (08, 04, 10) ou en cache de modules (05, 06), npm à plat (étapes d'assemblage de deb et de rpm, `licences.py`) | c'est la référence : ces chaînes lisent l'arborescence de Hermeto (P, carte de bascule) | Go et npm : mêmes résultats que Hermeto chez ces consommateurs (M, T7, T11 à T14) | Go : même dossier que Hermeto, consommation N (témoin à proposer, comme pour Nix) ; npm : cache `_cacache`, à assembler à plat (L) | Go avec `proxyVendor` : forme du dossier du proxy fichier (08), seule lue ; cache de modules (05, 06), publication dans Zot, porte (`prefetch-gomod`), pod : N ; npm : à assembler à plat (X). *Ajout du 30/11* : sur Traefik, les `.zip`, `.ziphash` et `.mod` de la sortie `proxyVendor` sont identiques au `cache/download` de Hermeto, et les `.info` 410 sur 411 ; la consommation par la 05 et la 06 reste N (T7, T13 non lancés) (T) |
 
 ### Objections du propriétaire à Hermeto : ce qui est établi
 
@@ -3309,7 +3310,7 @@ La principale était en `b6f89e6d`, la branche Nix en `87dc8aab`. La session Nix
 | Entretien amont | 5 versions du 09/09 au 26/11, dont une de sécurité ; aucune montée mesurée | 5 empreintes uniques à recalculer sur les 10 types, 1 sur le service (`vendorHash`) ; une surcouche de sécurité mesurée (B18). L'épinglage de nixpkgs existe déjà sur la principale *(erratum)* |
 | Licence | GPL-3.0-only | MIT (nixpkgs), LGPL-2.1+ (Nix) |
 | Commun à tout candidat | réécriture du SBOM, fusion de la 07a, SBOM de la 05 et de la 06 | idem ; sbomnix présent, non mesuré |
-| Production du SBOM *(ligne ajoutée au chiffrage des natifs : elle n'est pas commune à tout candidat)* | Hermeto écrit un `bom.json` pour ses 10 types (C) ; la forme generic n'est pas lue par Grype (M) | sbomnix présent, non mesuré (X) ; rien d'autre n'est relevé |
+| Production du SBOM *(ligne ajoutée au chiffrage des natifs : elle n'est pas commune à tout candidat)* | Hermeto écrit un `bom.json` pour ses 10 types (C) ; la forme generic n'est pas lue par Grype (M) | sbomnix présent, non mesuré (X) ; rien d'autre n'est relevé. *Ajout du 30/11* : sur Traefik, sbomnix 1.10.0 écrit des PURL `pkg:nix` sans empreinte ; les SBOM Go et yarn viennent de CycloneDX, hors de la dérivation (T) |
 
 **Ce que ce chiffrage ne dit pas** :
 - aucune heure n'est estimée ;
@@ -3496,7 +3497,7 @@ Aucun de ces SBOM n'est produit ni jugé.
 | Formats de contrôle, outils lus | 2 (pnpm, bundler) | 1 ou 0 (yarn 1) | 3 au plus (`go.sum` ; `pnpm-lock.yaml` ; `Gemfile.lock`, face à la sortie) ; 5 outils non lus |
 | Sans contrôle autour, ou sans parade lue | `.pom` de Maven, `GOTOOLCHAIN=auto`, `cargo vendor` | Maven construit par défaut ; `GOTOOLCHAIN` des modules N | `Gemfile` évalué ; backends des sdists de pip ; bundler : contrôle du fichier ou parade à la classe 4, pas les deux (dans les lignes lues) |
 | N à lever | go, yarn 1, yarn 2+, cargo | go, pnpm, `yarn-berry-fetcher`, bundler, Maven (`buildOffline`), refus de `fetchurl` | yarn 1, yarn 2+, cargo, uv, Maven ; pnpm sans empreinte ; bundler : comparaison du verrou à l'index sous `--no-install` |
-| Production du SBOM | `bom.json` pour les 10 types (C) ; forme generic non lue par Grype (M) | sbomnix présent, non mesuré (X) | npm et pnpm : commande présente, non mesurée (L) ; Go, pip, bundler : aucune |
+| Production du SBOM | `bom.json` pour les 10 types (C) ; forme generic non lue par Grype (M) | sbomnix présent, non mesuré (X). *Ajout du 30/11* : sur Traefik, sbomnix 1.10.0 écrit des PURL `pkg:nix` sans empreinte ; les SBOM Go et yarn viennent de CycloneDX, hors de la dérivation (T) | npm et pnpm : commande présente, non mesurée (L) ; Go, pip, bundler : aucune |
 | Outils à installer et suivre (runtimes et git à part) | service 2, existants ; 10 types 6 | Nix et nixpkgs (épinglage existant) | service 2, dont npm à ajouter (et node) ; 10 types 10 |
 | Entretien amont | 5 versions du 09/09 au 26/11, dont une de sécurité | 5 empreintes uniques ; une surcouche de sécurité mesurée | un amont par outil ; cadences non relevées (N) |
 | Licence | GPL-3.0-only | MIT (nixpkgs), LGPL-2.1+ (Nix) | celle de chaque outil (N) |
@@ -3529,3 +3530,162 @@ Aucun de ces SBOM n'est produit ni jugé.
   - « pnpm refuse un verrou sans `integrity` » ne vaut que pour les `configDependencies` ;
   - « npm accepte l'`integrity` du registre » est faux pour `npm ci` ;
   - « bundler absent » était faux : bundler 2.5.22 est sur le poste.
+
+## Essais du propriétaire (test2) : CycloneDX, Nix et sbomnix à la place de Hermeto, témoins sur Traefik (30/11/2026, consigné à 21:19:18 UTC)
+
+**Demande du propriétaire**, citée telle quelle :
+
+> je pense qu'on pourrait remplacer completement hermeto avec :
+> * cyclonedx (mode app et bin) : app pour sbom source et bin pour le binaire livré (avec ses plugin comme https://github.com/CycloneDX/cyclonedx-gomod par exemple)
+> * nix pour le build en reprenant les fichiers lock et sbomnix pour le source build provenant de nix (à fusionner avec celui de cyclonedx ?)
+> * on a les licences et les arretes qui sont gérées par rapport à hermeto
+> * Tu peux analyser le répertoire […] où j'ia fais quelques tests
+
+Puis, après une première lecture : « oui pour builder traefik ça a fonctionné mais je n'ai pas terminé les tests pour deb/rpm qui restent à faire. Le but est de vérifier effectivement si ça pourrait completement remplacer hermeto et au gagne au passe l'arbre de dépendances complet (dépendances directes et indirectes) et les licences ».
+
+Les témoins ont été lancés sur ses accords successifs : « Oui, installer » (`cyclonedx-gomod`), « Oui, yarn par Nix », « Oui, lancer le plugin » (téléchargement et exécution du plugin yarn de CycloneDX), puis « Oui, consigner ».
+
+**Cadre.** C'est une évaluation, menée sur **un seul projet** (Traefik `8fcaa7cd`) et **deux types**, `gomod` et yarn 4. Rien n'est posé sur la principale, ni dans la porte, ni dans la 07d. **Aucune recommandation.** Les essais deb et rpm sont ceux du propriétaire, et ils ne sont pas terminés.
+
+**Traçabilité** :
+- La **lecture** des essais et les **comparaisons** sont rejouées par [test2-releve.sh](test2-releve.sh), en lecture seule. Le journal [test2-releve-2](resultats/test2-releve-2.log) couvre 21:15:21 à 21:15:47 UTC. Le journal [test2-releve-1](resultats/test2-releve-1.log) (21:14:31 à 21:15:02 UTC) a échoué sur les deux SBOM de Hermeto, qui n'ont pas de `metadata.component`. Le script a été corrigé, et le reste des deux journaux est identique.
+- Les **témoins** (constructions, plugin) sont archivés tels qu'ils ont tourné dans [test2-temoins/](test2-temoins/) : scripts, expressions Nix, `missing-hashes.json`, petits journaux et trois fichiers de prédictions et verdicts.
+  - Leurs **sorties lourdes** (SBOM, listes) restent dans `~/.cache/supply-chain-argo-l3/test2-temoin/`. Leur sha256 est dans `MANIFESTE-cache-sha256.txt`.
+  - **Écart de protocole** : les prédictions ont été horodatées par `date -u` **hors de git**, avant chaque passage, puis complétées par les verdicts dans les mêmes fichiers. Elles n'ont pas été commitées avant les passages, comme le veut l'usage de ce dossier.
+- **Sources** : la lettre **T** est ajoutée à la légende du tableau des candidats.
+  - Les chemins du store cités n'ont pas de racine de ramasse-miettes.
+  - Les outils de Nix viennent de nixpkgs `9de57ddb`, celui du flake du propriétaire, et non de `0dc498bf` (lettre X).
+
+### Lecture des essais du propriétaire (journal 2)
+
+| SBOM | Composants | Avec licence | Avec empreinte | Arêtes | Directes |
+|---|---|---|---|---|---|
+| Hermeto, Go (`bom.json`) | 3289 (PURL golang, paquets compris) | 0 | 0 | 0 | — |
+| Hermeto, yarn | 662 | 0 | 0 | 0 | — |
+| `cyclonedx-gomod app` | 368 | 361 | 367 | 2697 | 115 |
+| `cyclonedx-gomod bin` | 367 | 0 | 366 | 367 (plat) | 367 |
+| plugin yarn de CycloneDX 3.4.0 | 661 | 661 | 0 | 1688 | 46 |
+| `sbomnix --buildtime` 1.10.0 | 1057 (`pkg:nix`) | 169 | 0 | 5675 | 5 |
+
+- **Licences** :
+  - **Go** : ce sont des détections de go-license-detector (seuil 0,85), que `-assert-licenses` (`run.sh` l. 243) écrit comme des licences, sans mention de reconnaissance. Il en manque 7 : 5 modules alibabacloud, `std` et le module local.
+  - **yarn** : les licences sont déclarées par les paquets eux-mêmes.
+- **Arbre Go** :
+  - tous les composants sont atteignables depuis la racine ;
+  - les arêtes sont les `require` de `go.mod` : 2692 sur 2697 se retrouvent dans `go mod graph`, et les 5 autres viennent de deux remplacements (`containous/*`) et de `std` ;
+  - `go.mod` déclare 122 directs. 112 se retrouvent, 2 sous leur nom de remplacement, et 8 sont absents de `app` (dont `testcontainers-go`, `tidwall/gjson`, `gateway-api/conformance`) ;
+  - rien ne marque une dépendance « directe » en clair : c'est sa position dans l'arbre.
+- **Portée Go**, sur trois niveaux :
+  - la liste de construction de Go (`go list -m -e all`, hors réseau) compte 904 lignes, dont 492 non résolues ;
+  - Hermeto a récupéré 412 modules ;
+  - `app` décrit ce qui est lié dans `cmd/traefik` en linux/amd64 : 366 de ces 412, plus `std` et le module local. 46 modules récupérés sont hors de `app`.
+- **Empreintes Go** : les « SHA-256 » de `app` sont les h1 de `go.sum`, décodés (366 sur 366, 1 composant absent de `go.sum`). L'accord entre `app` et `bin` montre que les deux viennent du même `go.sum`. Il ne montre pas que le contenu téléchargé a été contrôlé.
+- **Hermeto restait dans la boucle des essais** :
+  - par défaut, `run.sh` prend le cache de modules de Hermeto (l. 51-52) ;
+  - l'interface décrite est `hermeto-src/webui` (manifeste du pipeline) ;
+  - le cache yarn du flake (`nix-inputs/yarn-cache`) est celui de Hermeto, à `diff -rq` près vide.
+- **Le binaire décrit n'est pas celui de Nix** :
+  - `bin.cdx.json` décrit `traefik-clean` (`84f4e36c…`, 298 771 095 octets), construit par `go build` hors de Nix ;
+  - le binaire Nix du flake est `f6816053…` (216 373 808 octets), en mode `vendor` de `buildGoModule`. Ses informations de construction n'ont ni h1 ni `vcs`.
+- **sbomnix** : les modules Go y sont un seul composant sans version ni empreinte (`traefik-3.0.0-nix-go-modules`).
+
+### Témoins Go (prédictions et verdicts : `test2-temoins/go-predictions-et-verdicts.md`, 20:23 à 20:39 UTC)
+
+- **`cyclonedx-gomod` 1.12.0** vient du cache binaire de nixpkgs ; il se déclare `v0.0.0-unknown`. C'est le même binaire que celui du propriétaire (même SHA-256).
+- **Sur le `vendor` de Nix**, sans dépôt git, réseau coupé et cache de modules vide :
+  - `app` échoue sur `go mod graph`, qui demande le `go.mod` de chaque dépendance ;
+  - `bin` sur le binaire `f6816053…` donne 367 composants, 0 empreinte et une version nulle.
+- **Avec `proxyVendor`** (option de `buildGoModule`, dans une expression séparée qui ne touche pas au flake du propriétaire) :
+  - la sortie de la FOD a la forme de `cache/download`. Ses `.zip` (410), `.ziphash` (410) et `.mod` (1501) sont identiques à ceux du cache de Hermeto, et ses `.info` le sont pour 410 sur 411 (journal 2, section 6) ;
+  - `nix build --rebuild` redonne la même empreinte, le même soir ;
+  - le contrôle de `go.sum` dans la FOD n'est pas lu (N).
+- **`app` sur ce cache seul**, réseau coupé, est **identique** à celui du propriétaire : 368 composants sur 368 (empreinte et licence comprises), 2697 arêtes sur 2697. Il faut toutefois :
+  - un dépôt git, car `app` exige une version du module principal et n'offre aucune option pour la donner. Le témoin a ajouté le `.git` du clone du même commit ;
+  - le contrôle d'arbre de `run.sh`, pour relier ce checkout à la source de Nix.
+  - **Écart de protocole** : le second passage a repris un cache de modules extrait au premier, venu du même cache de Nix, réseau coupé.
+- **`bin` sur le binaire Nix `proxyVendor`** (`8a6a8bf6…`, 216 407 408 octets) concorde avec `app` sur 366 modules. Il reste plat et sans licence, avec une version nulle, faute de `vcs`. Le `check.js` du propriétaire le refuserait d'après ses lignes 247-248 (lu, non lancé).
+- **`mod -test`** échoue hors réseau : il lance `go list -m all`, et 492 modules ne sont dans aucun cache, ni celui de Nix ni celui de Hermeto. L'arbre obtenu est donc celui du produit, pas celui de tout ce qui est récupéré.
+
+### Témoins yarn 4 (`test2-temoins/yarn-predictions-et-verdicts.md`, 20:45 à 20:55 UTC)
+
+- **Outils** : `fetchYarnBerryDeps` et `yarnBerryConfigHook` de nixpkgs `9de57ddb`, avec yarn 4.19.0 modifié pour fonctionner hors ligne (le projet épingle 4.18.1) et yarn-berry-fetcher 1.3.2. Tout vient du cache binaire.
+  - **Lu dans l'outil** : il refuse une archive dont l'empreinte diffère de celle du verrou ou de `missing-hashes`. Aucun témoin d'altération n'a été lancé (N).
+  - **Adresses** : l'outil construit ses URL sur registry.npmjs.org ; un registre privé reste N.
+- **`missing-hashes`** : la commande tourne hors de toute dérivation, avec réseau. Elle télécharge les 45 paquets npm sans checksum dans le verrou et en calcule l'empreinte. Rien ne compare cette empreinte à une référence : c'est une **confiance au premier téléchargement**.
+  - La 46e entrée sans checksum est un `patch:` de fsevents (macOS), que l'outil exclut.
+  - Les 3 paquets natifs linux-x64 (rolldown, unrs-resolver, lightningcss), **installés pour cette plateforme**, ont l'empreinte des zips de Hermeto. Cela montre seulement que le registre a servi deux fois les mêmes octets.
+- **Le cache de Nix** compte 661 zips (691 Mo, contre 345 Mo chez Hermeto), tous à une empreinte attendue :
+  - les noms diffèrent de ceux de yarn et de Hermeto ;
+  - par contenu, 619 sont communs avec Hermeto ;
+  - 42 sont propres à Nix : les binaires des autres plateformes ;
+  - 3 sont propres à Hermeto : les `patch:` intégrés à yarn (typescript, resolve ×2), que yarn reconstruit à l'installation (« 3 packages were added ») ;
+  - `--rebuild` redonne la même empreinte, le même soir.
+- **L'interface web** construite par Nix seul est identique à celle du flake : 26 fichiers, `diff -r` vide.
+  - Le binaire `proxyVendor` qui l'embarque a le même SHA-256, `8a6a8bf6…`. Ce résultat découle du précédent : ce n'est pas une preuve de plus.
+  - **Scripts de paquets** : aucun n'a tourné (YN0004), parce que le projet a `enableScripts: false`. Sans ce réglage, la seconde installation du crochet les lancerait.
+
+### Témoin du SBOM yarn (`test2-temoins/plugin-predictions-et-verdicts.md`, 21:00 à 21:04 UTC)
+
+- **Le plugin** `@cyclonedx/yarn-plugin-cyclonedx` 3.4.0 a été téléchargé par `curl`.
+  - Son sha512 est égal à l'`integrity` du registre : tarball et métadonnées viennent du même registre. Sa signature et son attestation ne sont pas vérifiées (N).
+  - **Mode de lancement** : son point d'entrée lance `yarn cyclonedx`. Il a été lancé **directement**, et non par `yarn dlx`, avec le yarn 4.19.0 hors ligne, un `HOME` privé et le réseau coupé.
+- **Résultats** :
+
+  | Essai | Cache de départ | Résultat |
+  |---|---|---|
+  | C1 | sortie brute de la FOD (661 zips), sans installation | aboutit ; **0 ligne de différence** avec le SBOM du propriétaire (document trié, sans numéro de série, horodatage ni outils) ; 661 licences, 1688 arêtes, 46 directes |
+  | B | cache après installation, puis complété (665 zips) | aboutit, identique |
+  | A | cache laissé par l'installation (622 zips) | échoue : « Missing sources for @rolldown/binding-android-arm-eabi@npm:1.2.15 » |
+  | C2 | projet `hermeto-src/webui` du propriétaire (622 zips de Hermeto) | échoue de la même façon |
+
+- **Le plugin lit le manifeste de chaque paquet du verrou, y compris ceux des autres plateformes.**
+  - **Côté Nix**, ces 42 paquets sont dans le cache, contrôlés seulement par `missing-hashes`. Le SBOM doit tourner sur une copie de la sortie brute, hors de la construction, car le crochet de nixpkgs retire ces archives à l'installation. Le plugin dans une dérivation reste N.
+  - **Côté Hermeto**, ils sont absents du cache. Le passage du propriétaire, réseau ouvert, les a donc obtenus en ligne au moment du SBOM, sans checksum du verrou. La manière exacte reste N. Les licences de ces 45 paquets dans sa référence (34 MIT, 11 MPL-2.0) sont égales à celles du témoin, mais les octets n'ont pas été comparés.
+
+### Ce que ces témoins établissent, sur Traefik seulement
+
+- **Ce qui marche sans Hermeto.** Pour Go et yarn 4, la récupération et la construction sont faites par Nix, et les SBOM par CycloneDX, avec l'arbre et les licences de la référence du propriétaire. Le binaire a le même SHA-256 (`8a6a8bf6…`) que celui dont l'interface venait du cache yarn de Hermeto.
+- **Conditions** :
+  - `proxyVendor` pour Go ;
+  - `app` lancé hors de la dérivation, sur un checkout git du même arbre ;
+  - le SBOM yarn produit sur la sortie brute du cache yarn de Nix.
+- **Limites** :
+  - **45 empreintes yarn** sont prises au premier téléchargement ;
+  - **trois valeurs sont à refaire** à chaque changement de verrou : `vendorHash`, l'empreinte du cache yarn et `missing-hashes.json` ;
+  - le cache yarn pèse le double ;
+  - `bin` est plat, sans licences ni version ;
+  - le SBOM yarn n'a pas d'empreinte ;
+  - le SBOM de toute la fermeture Go (`mod -test`) échoue hors réseau.
+- **Pas mesuré** :
+  - les 8 autres types, deb et rpm ;
+  - la place dans la plateforme (tâche, porte, publication) ;
+  - la lecture par Grype du SBOM fusionné du propriétaire, avec ses composants imbriqués ;
+  - le lien entre le SBOM yarn et l'artefact livré ;
+  - la consommation de la sortie `proxyVendor` par la 05 et la 06 (T7, T13).
+
+### Corrections des messages de la session
+
+- **Licences Go de `app`** : 361 composants sur 368, et non 362. Le premier compte incluait la racine.
+- **Les 3 paquets natifs linux-x64** sont « installés pour cette plateforme » ; le mot « tournent » est retiré, rien d'autre n'ayant été observé.
+- **« L'interface web décrite vient de `hermeto-src/webui` »** était incomplet : le cache de Hermeto ne suffit pas à produire ce SBOM hors réseau (C2).
+- **« `vendorHash` calculé une fois »** : `--rebuild` l'a depuis redonné à l'identique, le même soir.
+- **Le rapport Nix du propriétaire** attribue aussi le cache yarn de son flake à des liens durs vers le cache Bazel (§ 9.2) ; ce cache est celui de Hermeto, octet pour octet.
+
+### Modifications en place
+
+- Légende du tableau des candidats : lettre **T**.
+- Tableau « Prise en charge, par type », colonne Nix : lignes `gomod` et `yarn`.
+- Ligne « Fermeture consommable par les chaînes en service », colonne Nix.
+- Les deux lignes « Production du SBOM » (côte-à-côte de Nix, et côte-à-côte à trois colonnes), colonne Nix.
+
+### Ce qui reste sur le poste
+
+- **Store Nix**, sans racine de ramasse-miettes :
+  - `cyclonedx-gomod` 1.12.0 (20 Mo) ;
+  - les outils yarn de nixpkgs ;
+  - la sortie `proxyVendor` (374 Mo) ;
+  - le cache yarn (692 Mo) ;
+  - l'interface web ;
+  - deux copies du binaire `8a6a8bf6…` (216 Mo chacune).
+- **`~/.cache/supply-chain-argo-l3/test2-temoin/`** : `sorties/`, `plugin-dl/` (le paquet téléchargé), les deux expressions Nix et `missing-hashes.json`.
+- **`~/test2`** : non modifié depuis le début de la lecture (journal 2, section 10).

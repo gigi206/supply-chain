@@ -1,0 +1,1 @@
+/nix/store/9zi1lbxv296d44jb2pv3br47acnv7x2m-traefik-3.0.0-nix-proxyvendor
