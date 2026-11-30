@@ -237,4 +237,63 @@ echo "  # sbomnix 1.10.0 : métadonnées activées par défaut ?"
 for f in src/sbomnix/main.py src/sbomnix/cli_utils.py src/sbomnix/builder.py; do
   ext tiiuae/sbomnix v1.10.0 "$f" 'include_meta|--meta|no-meta|meta=' 10
 done
+
+echo "## 9. compléments (journal 5, erratum sur relecture du conseiller)"
+echo "  # dernière publication et étiquettes récentes de chaque dépôt lu (métadonnées publiques)"
+for r in CycloneDX/cyclonedx-node-npm cdxgen/cdxgen CycloneDX/cyclonedx-node-yarn CycloneDX/cyclonedx-rust-cargo CycloneDX/cyclonedx-python \
+         CycloneDX/cyclonedx-ruby-gem CycloneDX/cyclonedx-maven-plugin CycloneDX/cyclonedx-node-module tiiuae/sbomnix astral-sh/uv; do
+  echo "    $r : dernière publiée $(timeout 30 gh api "repos/$r/releases/latest" < /dev/null 2> /dev/null | jq -r '"\(.tag_name) (\(.published_at))"')"
+  echo "      étiquettes : $(timeout 30 gh api "repos/$r/tags?per_page=6" < /dev/null 2> /dev/null | jq -r '[.[].name] | join(" ")')"
+done
+echo "    publications de cyclonedx-rust-cargo nommées cargo-cyclonedx : $(timeout 30 gh api 'repos/CycloneDX/cyclonedx-rust-cargo/releases?per_page=20' < /dev/null 2> /dev/null | jq -r '[.[].tag_name | select(startswith("cargo-cyclonedx"))][0:3] | join(" ")')"
+echo "    cyclonedx-ruby-gem, publication de v1.2.0 : $(timeout 30 gh api repos/CycloneDX/cyclonedx-ruby-gem/releases/tags/v1.2.0 < /dev/null 2> /dev/null | jq -r '.tag_name // "aucune"' 2> /dev/null || echo aucune)"
+echo "    date du commit de l'étiquette v1.2.0 : $(timeout 30 gh api repos/CycloneDX/cyclonedx-ruby-gem/commits/v1.2.0 < /dev/null 2> /dev/null | jq -r '.commit.committer.date')"
+echo "  # cyclonedx-ruby-gem v1.2.0 : mêmes questions qu'à v1.1.0"
+timeout 60 gh api "repos/CycloneDX/cyclonedx-ruby-gem/git/trees/v1.2.0?recursive=1" < /dev/null 2> /dev/null \
+  | jq -r '.tree[] | select(.type=="blob") | .path' | grep -E '^(README\.md|lib/.*\.rb|exe/.*|bin/.*)$' | sed 's/^/    fichier : /'
+ext CycloneDX/cyclonedx-ruby-gem v1.2.0 README.md 'rubygems|network|offline|licen|hash|depend|format|spec|json|xml' 20
+for f in $(timeout 60 gh api "repos/CycloneDX/cyclonedx-ruby-gem/git/trees/v1.2.0?recursive=1" < /dev/null 2> /dev/null \
+           | jq -r '.tree[] | select(.type=="blob") | .path' | grep -E '^lib/.*\.rb$'); do
+  ext CycloneDX/cyclonedx-ruby-gem v1.2.0 "$f" 'rubygems\.org|RestClient|Net::HTTP|https?://|get_gem|next if|dependsOn|dependencies|xmlns|spec_?version|licen|"sha"|hash' 15
+done
+echo "  # cyclonedx-node-module : ce que dit son README"
+ext CycloneDX/cyclonedx-node-module main README.md 'deprecat|archiv|replac|successor|pnpm|yarn|npm|lock' 15
+echo "  # comparaison des journaux 3 et 4, sections 0 à 7, lignes d'heure exclues"
+F=$(cd "$(dirname "$0")" && pwd)/resultats
+if diff <(sed -n '/^## 0\./,/^## fin/p' "$F/cdx-types-releve-3.log" | grep -v -E '^## (début|fin)') \
+        <(sed -n '/^## 0\./,/^## 8\./p' "$F/cdx-types-releve-4.log" | grep -v -E '^## (début|fin|8\.)') > /dev/null; then
+  echo "    identiques"
+else
+  echo "    différentes :"; diff <(sed -n '/^## 0\./,/^## fin/p' "$F/cdx-types-releve-3.log" | grep -v -E '^## (début|fin)') \
+        <(sed -n '/^## 0\./,/^## 8\./p' "$F/cdx-types-releve-4.log" | grep -v -E '^## (début|fin|8\.)') | head -10 | sed 's/^/      /'
+fi
+echo "## 10. compléments (journal 6) : âge des étiquettes de cyclonedx-ruby-gem, README de cyclonedx-node-module"
+for t in v1.0.1 v1.1.0 v1.2.0 pre_modernize2025; do
+  echo "    cyclonedx-ruby-gem $t : commit $(timeout 30 gh api "repos/CycloneDX/cyclonedx-ruby-gem/commits/$t" < /dev/null 2> /dev/null | jq -r '.commit.committer.date') ; publication $(timeout 30 gh api "repos/CycloneDX/cyclonedx-ruby-gem/releases/tags/$t" < /dev/null 2> /dev/null | jq -r '.published_at // "aucune"')"
+done
+echo "    branche par défaut : $(timeout 30 gh api repos/CycloneDX/cyclonedx-ruby-gem < /dev/null 2> /dev/null | jq -r '.default_branch') ; dernier commit : $(timeout 30 gh api repos/CycloneDX/cyclonedx-ruby-gem/commits?per_page=1 < /dev/null 2> /dev/null | jq -r '.[0].commit.committer.date')"
+B=$(timeout 30 gh api repos/CycloneDX/cyclonedx-node-module < /dev/null 2> /dev/null | jq -r '.default_branch')
+echo "    cyclonedx-node-module : branche par défaut $B ; description : $(timeout 30 gh api repos/CycloneDX/cyclonedx-node-module < /dev/null 2> /dev/null | jq -r '.description')"
+ext CycloneDX/cyclonedx-node-module "$B" README.md 'deprecat|archiv|replac|successor|pnpm|yarn|npm ls|lock|node_modules' 15
+
+echo "## 11. compléments (journal 7) : table des outils de cyclonedx-node-module, pnpm sbom, branche master de cyclonedx-ruby-gem"
+plage CycloneDX/cyclonedx-node-module master README.md 10 36
+echo "  # pnpm : dernière publication, fichiers dont le chemin contient sbom"
+PT=$(timeout 30 gh api repos/pnpm/pnpm/releases/latest < /dev/null 2> /dev/null | jq -r '.tag_name')
+echo "    pnpm/pnpm : dernière publiée $PT ($(timeout 30 gh api repos/pnpm/pnpm/releases/latest < /dev/null 2> /dev/null | jq -r '.published_at'))"
+timeout 90 gh api "repos/pnpm/pnpm/git/trees/$PT?recursive=1" < /dev/null 2> /dev/null | jq -r '.tree[] | select(.type=="blob") | .path' \
+  | grep -i 'sbom' | grep -v -E '/(test|__fixtures__|fixtures)/' | head -25 | sed 's/^/       /'
+for f in $(timeout 90 gh api "repos/pnpm/pnpm/git/trees/$PT?recursive=1" < /dev/null 2> /dev/null | jq -r '.tree[] | select(.type=="blob") | .path' \
+           | grep -i 'sbom' | grep -v -E '/(test|__fixtures__|fixtures)/' | grep -E '(README\.md|/src/[^/]*\.ts)$' | head -8); do
+  ext pnpm/pnpm "$PT" "$f" 'cyclonedx|spdx|licen|dependsOn|dependencies|hash|integrity|lockfile|offline|node_modules|registry|fetch|sbom-format|--' 20
+done
+echo "    pnpm dans nixpkgs :"
+grep -rn -E 'version = "[0-9]+\.[0-9]+\.[0-9]+"' "$NP/pkgs/development/tools/pnpm/default.nix" 2> /dev/null | sed "s|$NP/||" | head -6 | sed 's/^/       /'
+echo "  # cyclonedx-ruby-gem, branche master (commits jusqu'au 2026-07-23, non publiée)"
+MR=$(timeout 30 gh api repos/CycloneDX/cyclonedx-ruby-gem/commits/master < /dev/null 2> /dev/null | jq -r '.sha')
+echo "    master = $MR"
+for f in $(timeout 60 gh api "repos/CycloneDX/cyclonedx-ruby-gem/git/trees/$MR?recursive=1" < /dev/null 2> /dev/null \
+           | jq -r '.tree[] | select(.type=="blob") | .path' | grep -E '^(README\.md|lib/.*\.rb)$'); do
+  ext CycloneDX/cyclonedx-ruby-gem "$MR" "$f" 'rubygems\.org|RestClient|Net::HTTP|https?://rubygems|get_gem|next if|dependsOn|dependencies|xmlns|spec_?version|offline|--' 12
+done
 echo "## fin : $(date -u +%FT%TZ)"
