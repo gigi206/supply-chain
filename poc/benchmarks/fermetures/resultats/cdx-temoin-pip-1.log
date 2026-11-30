@@ -1,0 +1,26 @@
+2026-11-30T22:22:37Z
+[2026-11-30T22:22:37Z] début du témoin pip
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/pip/src
+  outils : /nix/store/swlipq4h7js1ws8vnl9nmmfjz373z7wn-cyclonedx-python-7.6.0 ; cyclonedx-py 
+  version : 7.6.0
+  lignes épinglées : 11 ; lignes --hash : 167 ; options d'index dans le fichier : 0
+[2026-11-30T22:22:40Z] PI1 : hors réseau
+  hors : code 0 ; SBOM : oui ; dernière ligne : 
+[2026-11-30T22:22:41Z] PI1 : en ligne
+  enligne : code 0 ; SBOM : oui ; dernière ligne : 
+[2026-11-30T22:22:41Z] PI1 : hors réseau contre en ligne : identiques
+[2026-11-30T22:22:41Z] PI2 : contenu
+  hors : composants 11 | licences 0 | empreintes 0 | empreintes sur références 11 | arêtes 0 | directes 0
+  enligne : composants 11 | licences 0 | empreintes 0 | empreintes sur références 11 | arêtes 0 | directes 0
+  empreintes : sur les composants 0 ; sur les références 167
+  par composant : absl-py@2.1.0:2 grpcio@1.64.0:46 markdown@3.6:2 markupsafe@2.1.5:60 numpy@1.26.4:36 protobuf@4.25.3:11 setuptools@70.0.0:2 six@1.16.0:2 tensorboard@2.16.2:1 tensorboard-data-server@0.7.2:3 werkzeug@3.0.3:2
+[2026-11-30T22:22:41Z] PI3 : contre le SBOM attendu de Hermeto
+  Hermeto 12 | témoin 11 | communs 11
+  seulement Hermeto (1) : package@0.1.0 
+  seulement témoin (0) : 
+  racine du témoin : aucune ; projet chez Hermeto : pkg:pypi/package@0.1.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%408c620b37a5143f226eab32b3b55324edc71de34b 
+[2026-11-30T22:22:41Z] fin du témoin pip ; sha256 des SBOM gardés
+  b40b532f88f2e82608956b59c4e4430dbae77dfa3691036c1bb07f9f72755b10  ./enligne.cdx.json
+  241551624dc66bd07e69fe4252b8040197cf0df11260d634dbda515c8dacee55  ./hors.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:22:41Z

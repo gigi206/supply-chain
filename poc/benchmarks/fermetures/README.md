@@ -4181,3 +4181,18 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
   - Il manque les deux gems locaux (`tmp`, `quux`), comme prévu.
   - Le gem git n'est pas absent, contrairement à la prédiction : il est attribué au registre (voir BU2).
   - Le verrou propre à `quux` n'est pas lu, ce qui n'est pas mesuré à part.
+
+### Témoin pip (verdicts consignés à 22:22:52 UTC)
+
+**Sans récupération par Nix** : nixpkgs n'a aucun lecteur de verrou Python. Pas de témoin négatif, faute de sortie de Nix à retirer.
+
+**Journal** : [cdx-temoin-pip-1](resultats/cdx-temoin-pip-1.log), de 22:22:37 à 22:22:41 UTC.
+
+**Installé** : `cyclonedx-py` 7.6.0 de nixpkgs.
+
+**Verdicts** :
+- **PI1** : tenue. `cyclonedx-py requirements` donne le même SBOM hors réseau et en ligne. Le fichier n'a aucune option d'index.
+- **PI2** : tenue.
+  - 11 composants, **0 licence, 0 arête**.
+  - Les 167 empreintes des `--hash` sont toutes là, mais sur les références externes et pas sur les composants (de 1 à 60 par paquet, une par fichier publié).
+- **PI3** : tenue. Les 11 paquets sont ceux de Hermeto. Le 12e de Hermeto est le projet lui-même (`package@0.1.0`, avec `vcs_url`), que le mode `requirements` ne décrit pas : il n'a pas de racine.
