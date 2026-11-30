@@ -153,3 +153,5 @@ Suite de la carte, après l'additif du 27/11 :
 | 20:54:02 (30/11) | 21:00:12Z | révision 1.0.0-4 : commit des prédictions R10, R1 `ecrire`, commit du relevé, R2 `verifier`, R3 `essai-rejeu.sh -5`, R4 `kpi-pose.sh sec`, R5 `releve-zot.sh -4`, consignation |
 | 21:03:44 (30/11) | 21:05:13Z | révision 1.0.0-4 : R6 pose e17 (accord « J'autorise la pose »), R7 lecture dans Grafana, consignation (début : message « J'autorise la pose » du journal de session ; attente non comptée) |
 | 21:18:46 (30/11) | 21:29:56Z | étape 9 : relecture de la 10 et de `s6b.sh` (ligne 11 de la 06), avis du conseiller (deux fois), relevé à sec (provenances, image de builder, Go d'`outils-prefetch`), racine avec Go refaite sur l'hôte (script commité puis lancé, tout OK), consignation (début : message « continue » du journal de session) |
+| 21:34:10 (30/11) | 21:34:24Z | étape 9 : contrôles et commit de la consignation interrompus par un arrêt de commande, relancés (fin : commit 314a4fde) |
+| 21:34:54 (30/11) | 21:36:23Z | étape 9 : décision consignée, relevé de la VM écrit (`rejeu-go-releve.sh`), prédictions du pas 1, commit (début : message « Je valide les trois ») |

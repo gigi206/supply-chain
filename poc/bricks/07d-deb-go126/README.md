@@ -1188,3 +1188,10 @@ lit `s6b.sh`. Relevé sur l'hôte, en lecture anonyme de Zot et dans le dépôt,
 
 Choix posés au propriétaire : l'`invocationId` retenu, la voie pour Go 1.26.10 dans le domaine, l'accord pour un relevé
 de la VM en lecture (ssh, sans sudo).
+
+## Décision (note de 2026-11-30T21:36:23Z) : étape 9, trois choix validés
+
+« Je valide les trois » (message à 21:34:54Z) : invocation `c8945ca4` (rattrapage de R6, rebuild possible depuis le
+2026-11-28T16:13:44Z) ; go1.26.10 installé à part dans la VM, `/usr/local/go` gardé en go1.26.11 ; relevé de la VM en lecture.
+Pas 1 préparé : [`rejeu-go-releve.sh`](rejeu-go-releve.sh) et [prédictions](resultats/e9-predictions.md). `sc-replay` et son
+réseau sont arrêtés : leur démarrage est à l'accord.
