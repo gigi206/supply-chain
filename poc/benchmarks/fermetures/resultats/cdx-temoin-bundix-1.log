@@ -1,0 +1,69 @@
+2026-11-30T22:53:09Z
+[2026-11-30T22:53:09Z] début du témoin bundix
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundix/src
+  bundix : /nix/store/11jndvczsmy0mdsn1ik07l4g02w3zd0w-bundix-2.5.2 ; nix : /nix/var/nix/profiles/default/bin
+[2026-11-30T22:53:11Z] BX2 : sources de bundix, lecture du Gemfile, des plateformes et des empreintes
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:14:  NIX_PREFETCH_URL = 'nix-prefetch-url'
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:15:  NIX_PREFETCH_GIT = 'nix-prefetch-git'
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:41:    lock = parse_lockfile
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:74:      PLATFORM_MAPPING["#{name}_#{version.sub(/[.]/,'')}"] = list.map do |platform|
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:75:        platform.merge(:version => version)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:80:  def platforms(spec, dep_cache)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:82:    platforms = dep_cache.fetch(spec.name).platforms.map do |platform_name|
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:83:      PLATFORM_MAPPING[platform_name.to_s]
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:86:    {platforms: platforms}
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:94:      }.merge(platforms(spec, dep_cache)).merge(groups(spec, dep_cache))
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:123:    definition = Bundler::Definition.build(options[:gemfile], options[:lockfile], false)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:142:              raise KeyError, "Gem dependency '#{name}' not specified in #{lockfile}"
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:147:          if !((as_dep.groups - cached.groups) - [:default]).empty? or !(as_dep.platforms - cached.platforms).empty?
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix.rb:151:              "platforms" => as_dep.platforms | cached.platforms
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:15:      gemfile: 'Gemfile',
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:16:      lockfile: 'Gemfile.lock',
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:62:        o.on "--lockfile=#{options[:lockfile]}", 'path to the Gemfile.lock' do |value|
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:63:          options[:lockfile] = File.expand_path(value)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:66:        o.on "--gemfile=#{options[:gemfile]}", 'path to the Gemfile' do |value|
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:67:          options[:gemfile] = File.expand_path(value)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:79:        o.on '-l', '--lock', 'generate Gemfile.lock first' do
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:100:      ENV['BUNDLE_GEMFILE'] = options[:gemfile]
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:106:          "--command", "bundle lock --lockfile=#{options[:lockfile]}")
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:136:        lock = !File.file?(options[:lockfile])
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/commandline.rb:137:        lock ||= File.mtime(options[:gemfile]) > File.mtime(options[:lockfile])
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/shell_nix_context.rb:2:  class ShellNixContext < Struct.new(:project, :ruby, :gemfile, :lockfile, :gemset)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/shell_nix_context.rb:15:    def gemfile_path
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/shell_nix_context.rb:16:      path_for(gemfile)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/shell_nix_context.rb:19:    def lockfile_path
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/shell_nix_context.rb:20:      path_for(lockfile)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:65:    def nix_prefetch_url(url)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:75:        '--type', 'sha256',
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:84:    def nix_prefetch_git(uri, revision, submodules: false)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:91:      args << '--hash' << 'sha256'
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:100:      sh(NIX_HASH, '--type', 'sha256', '--to-base32', hash)[SHA256_32]
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:103:    def fetch_local_hash(spec)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:107:        hash = nix_prefetch_url(path)&.[](SHA256_32)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:114:    def fetch_remotes_hash(spec, remotes)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:116:        hash = fetch_remote_hash(spec, remote)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:123:    def fetch_remote_hash(spec, remote)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:125:      result = nix_prefetch_url(uri)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:159:      hash = fetcher.fetch_local_hash(spec)
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:160:      remote, hash = fetcher.fetch_remotes_hash(spec, remotes) unless hash
+  lib/ruby/gems/3.4.0/gems/bundix-2.5.0/lib/bundix/source.rb:166:        sha256: hash }
+[2026-11-30T22:53:11Z] BX1, BX4 : conversion (réseau ouvert, HOME privé)
+  code 0 ; gemset.nix : oui ; dernières lignes :
+    Downloading /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundix/travail.home/.cache/bundix/https_rubygems_org_gems_actioncable-6_1_7_gem from https://rubygems.org/gems/actioncable-6.1.7.gem
+    024a1c2ak1znkvys7pjkkan23wc0vhzyprl16gp9xcr4wy0l6dn4 => actionmailbox-6.1.7.gem
+    path is '/nix/store/f3wrqcm5a908qqp0pb4h76l3jib13vam-actioncable-6.1.7.gem'
+    0r7ybdykxnn2544vcjmi51mxfpfqx3b4c7fjz15c57hamkhlalzf => actioncable-6.1.7.gem
+  BX5 : verrou inchangé : oui ; fichiers nouveaux dans la copie : ./quux/Gemfile.lock ./quux/quux.gemspec ./quux/Gemfile ./Gemfile.lock ./README.md 
+[2026-11-30T22:53:18Z] contenu de gemset.nix
+  entrées : 55 ; types de source : gem 52, git 1, path 2
+  BX3, plateformes : 0 entrées de plateformes ; nokogiri : {"version":"1.16.7","source":"gem","platforms":0}
+  gem git : {"fetchSubmodules":false,"rev":"26487618a68443e94d623bb585cb464b07d36702","sha256":"19ihrzrmf1szw253pzsz6cmm1ycr3lr04xfn0dxxgbmx9fqvdfl0","type":"git","url":"https://github.com/3scale/json-schema"}
+  gems locaux : {"quux":"/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundix/travail/quux","tmp":"/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundix/travail"}
+[2026-11-30T22:53:18Z] BX1 : sha256 de gemset.nix contre le bloc CHECKSUMS du verrou
+  gemset (gems du registre) : 52 ; verrou : 58 ; égales (nom, version, empreinte) : 52
+[2026-11-30T22:53:19Z] face à Hermeto : noms et versions de gemset.nix
+  gemset 55 | Hermeto 55 | communs 55
+  seulement Hermeto : 
+  seulement gemset : 
+CODE DE SORTIE 0
+2026-11-30T22:53:19Z

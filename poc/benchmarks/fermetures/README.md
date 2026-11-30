@@ -4422,3 +4422,22 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 - **PE3** : tenue. Hors réseau et en ligne, même SBOM.
 - **PE4** : tenue. 11 nom@version communs avec Hermeto, plus pip lui-même ; le projet de Hermeto manque.
 - **Témoin négatif** : sur un environnement vide, il décrit pip seul, avec le code 0.
+
+### Témoin bundix (verdicts consignés à 22:53:37 UTC)
+
+**Journal** : [cdx-temoin-bundix-1](resultats/cdx-temoin-bundix-1.log), de 22:53:09 à 22:53:19 UTC. bundix tourne sur une copie du scénario, réseau ouvert, avec un `HOME` privé. `bundlerEnv` n'est pas construit.
+
+**Installé** : bundix 2.5.2 de nixpkgs (le gem embarqué se nomme 2.5.0).
+
+**Verdicts** :
+- **BX1** : tenue.
+  - Chaque gem est téléchargé par `nix-prefetch-url`. Les extraits de `source.rb` ne lisent pas le bloc `CHECKSUMS` : **les 52 empreintes sont prises au premier téléchargement**.
+  - Elles sont toutes égales à celles du verrou.
+- **BX2** : tenue, à la lecture. bundix construit `Bundler::Definition.build(gemfile, lockfile, …)` (`bundix.rb`, l. 123), ce qui évalue le `Gemfile`, du code Ruby du projet. Ce n'est pas mesuré par un témoin.
+- **BX3** : tenue, et plus. `gemset.nix` n'a **aucune entrée de plateforme**, et `nokogiri` n'y figure qu'une fois, en gem du registre. Les 6 variantes de plateforme du verrou disparaissent.
+- **BX4** : tenue.
+  - Le gem git est récupéré par `nix-prefetch-git`, au commit du verrou, avec un sha256 lui aussi pris au premier téléchargement.
+  - Les deux gems locaux sont de type `path`, avec **le chemin absolu de la copie de travail** : `gemset.nix` dépend alors du poste où il a été produit.
+- **BX5** : tenue. `Gemfile.lock` est inchangé. La liste des « fichiers nouveaux » du journal ne prouve rien : ce sont les dates de la copie.
+- **Face à Hermeto** : les 55 nom@version de `gemset.nix` sont exactement ceux de Hermeto.
+- **Ce que bundix ne fait pas** : ce n'est pas un générateur de SBOM. Après lui, le générateur lu (`cyclonedx-ruby`) reste lié au registre (témoin bundler).
