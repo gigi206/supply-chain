@@ -50,3 +50,12 @@ Dans un store d'essai neuf, effacé ensuite, avec les options de `b17.sh` : [b36
 ## Après le passage, hors de B36
 
 Publication des sorties et de la provenance signée par [b35-publier.sh](../b35-publier.sh) (`RSRC` = `nix-b36`, `PROV`, `PROV_SHA`, `SUJET_PROV=imageFinale`), puis la question du pod.
+
+## Additif du 30/11/2026 (après le passage 1, avant le passage 2)
+
+- **Passage 1, de 20:00:03Z à 20:08:38Z :** systemd-oomd a tué l'unité `nix-b36` ([relevé systemd](b36-journaux/b36-passage1-systemd.txt), [journal](b36-journaux/b36-passage1.log)). La pression mémoire de la session utilisateur était de 64,16 %, pour un seuil de 50 % pendant plus de 20 s. L'unité occupait 21,2 G, pour un pic de 21,3 G.
+- **Cause :** l'hôte a 61 G de RAM, sans swap, et les trois VM du cluster en occupent environ 27 G. Avec `max-jobs = auto` et `cores = 0`, Nix construisait en même temps clang, lld et le mypy du Python de `fetchCargoVendor`, chacun sur 16 cœurs. clang en était à 465 fichiers sur 2 258.
+- **Effet sur le passage :** E1, E2 et la ligne à sec d'E3 étaient conformes (J1 et la première moitié de J2). Il n'y a eu ni construction complète ni provenance.
+- **Store effacé :** le store `nix-b36` (12 G) a été effacé, pour que `b17.sh` reparte d'un store neuf. Le journal complet de la construction est gardé hors du dépôt, compressé.
+- **Passage 2 :** même commande, avec en plus `NIX_CONFIG` à `max-jobs = 2` et `cores = 6`, passé à l'unité par `-E`. Ces deux réglages ne changent ni les dérivations ni les chemins. Ils n'apparaissent pas dans les `options` de la provenance, que `b17.sh` tire de sa propre liste : c'est un écart à noter dans les résultats.
+- **Prédictions inchangées,** J4 compris : si `cores` changeait une sortie, J4 le montrerait. J7 (durée) sera plus longue.

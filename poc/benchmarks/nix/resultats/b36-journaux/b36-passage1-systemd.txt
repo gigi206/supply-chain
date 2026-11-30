@@ -1,0 +1,17 @@
+nov. 30 21:00:03 xps15 systemd[6253]: Started nix-b36.service - [systemd-run] /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/b17.sh.
+nov. 30 21:08:38 xps15 systemd[6253]: nix-b36.service: systemd-oomd killed 41 process(es) in this unit.
+nov. 30 21:08:38 xps15 systemd[6253]: nix-b36.service: Main process exited, code=killed, status=9/KILL
+nov. 30 21:08:39 xps15 systemd[6253]: nix-b36.service: Failed with result 'oom-kill'.
+nov. 30 21:08:39 xps15 systemd[6253]: nix-b36.service: Consumed 1h 42min 29.336s CPU time over 8min 36.039s wall clock time, 21.3G memory peak.
+nov. 30 21:08:38 xps15 systemd-oomd[429]: Considered 88 cgroups for killing, top candidates were:
+nov. 30 21:08:38 xps15 systemd-oomd[429]:         Path: /user.slice/user-1000.slice/user@1000.service/app.slice/nix-b36.service
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Memory Pressure Limit: 0.00%
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Memory Pressure Duration: 0
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Pressure: Avg10: 30.55, Avg60: 16.07, Avg300: 4.45, Total: 14s
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Current Memory Usage: 21.2G
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Memory Min: 0B
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Memory Low: 0B
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Pgscan: 11885224
+nov. 30 21:08:38 xps15 systemd-oomd[429]:                 Last Pgscan: 11728628
+nov. 30 21:08:38 xps15 systemd-oomd[429]: Killed /user.slice/user-1000.slice/user@1000.service/app.slice/nix-b36.service due to memory pressure for /user.slice/user-1000.slice/user@1000.service being 64.16% > 50.00% for > 20s with reclaim activity
+nov. 30 21:08:38 xps15 systemd[6253]: nix-b36.service: systemd-oomd killed 41 process(es) in this unit.
