@@ -1,0 +1,59 @@
+2026-11-30T22:50:44Z
+[2026-11-30T22:50:44Z] début du témoin yarn 1
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/yarn1/src
+[2026-11-30T22:50:44Z] CY1, passe 1 : fetchYarnDeps, empreinte inconnue (fakeHash)
+  empreinte obtenue au premier téléchargement : 
+    offline> (node:60) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulne
+    offline> (Use `node --trace-deprecation ...` to show where the warning was created)
+    offline> downloading https://registry.yarnpkg.com/assertion-error/-/assertion-error-2.0.1.tgz
+    offline> ignoring lockfile entry "boxen" which points at path "external-packages/boxen-5.1.2.tgz"
+    offline> downloading https://registry.yarnpkg.com/check-error/-/check-error-2.1.3.tgz
+    offline> Error: don't know how to download "./external-packages/is-buffer-1.1.6.tgz"
+ls: impossible d'accéder à '' : Aucun fichier ou répertoire de ce type
+  dépendances :  ; fichiers : 0
+  node_modules : code 1 ; aucune sortie
+      /nix/store/shlpp5qdly46pqq8ap89k4v0djhjlrkx-offline.drv
+    building '/nix/store/shlpp5qdly46pqq8ap89k4v0djhjlrkx-offline.drv'...
+    offline> Running phase: patchPhase
+    offline> Running phase: updateAutotoolsGnuConfigScriptsPhase
+    offline> Running phase: configurePhase
+    offline> no configure script, doing nothing
+[2026-11-30T22:50:50Z] CY2 : hors réseau, node_modules de Nix
+  hors : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:51Z] CY4 : hors réseau, sans node_modules
+  sans-modules : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:52Z] CY3 : en ligne, node_modules de Nix, mêmes options
+  enligne : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:53Z] CY3 bis : en ligne, node_modules de Nix, FETCH_LICENSE
+  enligne-licences : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:55Z] CY2 bis : node_modules installé en ligne par yarn 1, puis cdxgen hors réseau
+  yarn install : code 0 ; Done in 1.45s.
+  yarn-hors : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:58Z] comparaisons (horodatages imbriqués retirés)
+  hors contre enligne : identiques
+  hors contre sans-modules : identiques
+  enligne contre enligne-licences : différents (7072 lignes)
+  yarn-hors contre hors : identiques
+[2026-11-30T22:50:58Z] contenu
+  hors : composants 58 | licences 0 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+  sans-modules : composants 58 | licences 0 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+  enligne : composants 58 | licences 0 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+  enligne-licences : composants 58 | licences 58 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+  yarn-hors : composants 58 | licences 0 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+[2026-11-30T22:50:58Z] CY6 : contre le SBOM attendu de Hermeto
+ hors :
+  Hermeto 59 | témoin 59 | communs 57
+  seulement Hermeto (2) : camelcase@8.0.0 leftpad@0.0.1 
+  seulement témoin (2) : mkdirp@8.0.0 rightpad@0.0.1 
+ yarn-hors :
+  Hermeto 59 | témoin 59 | communs 57
+  seulement Hermeto (2) : camelcase@8.0.0 leftpad@0.0.1 
+  seulement témoin (2) : mkdirp@8.0.0 rightpad@0.0.1 
+[2026-11-30T22:50:58Z] fin ; sha256 des SBOM gardés
+  dbf6db5a38c62cdda2f49f229ba043e570487a7447b1e77e538a0cafc910e1d3  ./enligne-licences.cdx.json
+  05d891cd22c7e00f1c979bdb5e8e39bf1409b53b94133dd493ea9db7dddfb663  ./enligne.cdx.json
+  be2e22270307a3e9377afcf1fd595f7a527dd6a486539315ac7b8faf23b2826d  ./hors.cdx.json
+  9cb5de7664bbfa6a3a85af940915e52100c97247ef5e1679a7dfebc32be08f3d  ./sans-modules.cdx.json
+  6f3cb2def0f2904db04a8868575fe14612c4bd5272993e5247f1eaa507acdfe0  ./yarn-hors.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:50:58Z

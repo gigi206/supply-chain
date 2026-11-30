@@ -1,0 +1,53 @@
+2026-11-30T22:50:10Z
+[2026-11-30T22:50:10Z] début du témoin yarn 1
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/yarn1/src
+[2026-11-30T22:50:10Z] CY1, passe 1 : fetchYarnDeps, empreinte inconnue (fakeHash)
+  empreinte obtenue au premier téléchargement : 
+    offline> (node:60) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulne
+    offline> (Use `node --trace-deprecation ...` to show where the warning was created)
+    offline> downloading https://registry.yarnpkg.com/assertion-error/-/assertion-error-2.0.1.tgz
+    offline> ignoring lockfile entry "boxen" which points at path "external-packages/boxen-5.1.2.tgz"
+    offline> downloading https://registry.yarnpkg.com/check-error/-/check-error-2.1.3.tgz
+    offline> Error: don't know how to download "./external-packages/is-buffer-1.1.6.tgz"
+ls: impossible d'accéder à '' : Aucun fichier ou répertoire de ce type
+  dépendances :  ; fichiers : 0
+  node_modules : code 1 ; aucune sortie
+      /nix/store/shlpp5qdly46pqq8ap89k4v0djhjlrkx-offline.drv
+    building '/nix/store/shlpp5qdly46pqq8ap89k4v0djhjlrkx-offline.drv'...
+    offline> Running phase: patchPhase
+    offline> Running phase: updateAutotoolsGnuConfigScriptsPhase
+    offline> Running phase: configurePhase
+    offline> no configure script, doing nothing
+[2026-11-30T22:50:17Z] CY2 : hors réseau, node_modules de Nix
+  hors : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:18Z] CY4 : hors réseau, sans node_modules
+  sans-modules : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:19Z] CY3 : en ligne, node_modules de Nix, mêmes options
+  enligne : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:20Z] CY3 bis : en ligne, node_modules de Nix, FETCH_LICENSE
+  enligne-licences : code 0 ; SBOM : oui ; lignes réseau ou erreur : 0
+[2026-11-30T22:50:22Z] comparaisons (horodatages imbriqués retirés)
+  hors contre enligne : identiques
+  hors contre sans-modules : identiques
+  enligne contre enligne-licences : différents (7072 lignes)
+[2026-11-30T22:50:22Z] contenu
+  hors : composants 58 | licences 0 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+  sans-modules : composants 58 | licences 0 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+  enligne : composants 58 | licences 0 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+  enligne-licences : composants 58 | licences 58 | empreintes 52 | empreintes sur références 0 | arêtes 117 | directes 58 ; specVersion 1.7
+[2026-11-30T22:50:22Z] CY6 : contre le SBOM attendu de Hermeto
+ hors :
+  Hermeto 59 | témoin 59 | communs 57
+  seulement Hermeto (2) : camelcase@8.0.0 leftpad@0.0.1 
+  seulement témoin (2) : mkdirp@8.0.0 rightpad@0.0.1 
+ sans-modules :
+  Hermeto 59 | témoin 59 | communs 57
+  seulement Hermeto (2) : camelcase@8.0.0 leftpad@0.0.1 
+  seulement témoin (2) : mkdirp@8.0.0 rightpad@0.0.1 
+[2026-11-30T22:50:22Z] fin ; sha256 des SBOM gardés
+  4f92bfa7879c9f58cbb43c4d65b2ac3bd323f46c03cb7cfdf53c1bad13a18bc2  ./enligne-licences.cdx.json
+  ec4af57d911efebf7d723a375d37574d5c5c19c013edf1ffc989c4f794da91ab  ./enligne.cdx.json
+  0d28d36c4cb1ebf28dce99f1c665b00832e10b43186524fde9305c6501382c9e  ./hors.cdx.json
+  9f93d8ac64be85c3534313213e58949bc0912ab74aae73b2272c1533e55c8ae2  ./sans-modules.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:50:22Z

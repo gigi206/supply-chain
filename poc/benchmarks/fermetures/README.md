@@ -4360,3 +4360,48 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 **Défaut de comptage trouvé en relisant ce témoin** (journal [cdx-temoins-recompte-1](resultats/cdx-temoins-recompte-1.log), 22:48:00 UTC) :
 - La colonne « empreintes sur références » de la fonction `stats` comptait les composants qui ont une référence externe, et pas ceux dont une référence porte une empreinte. jq lisait `add // 0 > 0` comme `add // (0 > 0)`, et tient 0 pour vrai.
 - La fonction est corrigée et tous les SBOM gardés sont recomptés. Les chiffres faux des sections précédentes sont corrigés par l'erratum de fin de passage.
+
+### Témoins uv et cdxgen sur uv (verdicts consignés à 22:51:25 UTC)
+
+**Journal** : [cdx-temoin-uv-1](resultats/cdx-temoin-uv-1.log), de 22:49:09 à 22:49:44 UTC. Pas de récupération par Nix, et donc pas de témoin négatif.
+
+**Installé** : uv 0.13.9 et `cdxgen` 13.7.0, de nixpkgs.
+
+**Verdicts** :
+- **UV1** : en partie.
+  - **Sans `--frozen`**, hors réseau, `uv export` échoue. Il veut lire les métadonnées du sdist `packaging` à son adresse (« error sending request »).
+  - Il prend l'interpréteur Python du poste (`/usr/bin/python3`, 3.14.4), trouvé sur le `PATH`, et n'en télécharge aucun.
+  - **Avec `--frozen`**, il aboutit hors réseau sur le seul verrou. Le verrou est inchangé dans tous les cas.
+- **UV2** : en partie.
+  - Avec `--frozen`, hors réseau et en ligne donnent le même SBOM.
+  - Sans `--frozen`, en ligne, uv **résout à nouveau** (« Resolved 4 packages ») et remplit son cache (87 fichiers).
+  - L'export reste marqué expérimental : uv avertit à chaque passage.
+- **UV3** : en partie.
+  - 3 composants, 3 arêtes, **0 licence**, CycloneDX 1.5.
+  - Seul `idna` a des empreintes (2, sur des références). Le paquet git n'en a aucune, et le sdist par URL non plus.
+  - Le projet lui-même n'est pas dans les composants.
+- **UV4** : démentie. 3 des 6 nom@version de Hermeto. Il manque le projet (`uv-e2e@1.0.0`) et les deux `flit-core`, dépendances de construction que Hermeto lit dans `requirements-build.txt`.
+- **CY5** : démentie sur le réseau.
+  - `cdxgen -t python --no-install-deps` lit le verrou hors réseau sans rien tenter : aucune ligne réseau dans son journal.
+  - Hors réseau et en ligne, le même SBOM, aux horodatages près : 3 composants, le projet en racine, 0 licence, 0 empreinte, 3 arêtes, CycloneDX 1.7.
+  - Face à Hermeto : 4 sur 6, les `flit-core` manquent.
+
+### Témoin yarn 1 avec cdxgen (verdicts consignés à 22:51:25 UTC)
+
+**Journaux** : [cdx-temoin-yarn1-1](resultats/cdx-temoin-yarn1-1.log) (22:50:10 à 22:50:22 UTC) et [-2](resultats/cdx-temoin-yarn1-2.log) (22:50:44 à 22:50:58 UTC). Le journal 2 ajoute un `node_modules` installé en ligne par yarn 1, hors de Nix.
+
+**Installé** : yarn 1 et node de nixpkgs, en plus de `cdxgen`.
+
+**Verdicts** :
+- **CY1** : démentie, et plus tôt que prévu. `fetchYarnDeps` échoue dès la récupération, avant même de rendre une empreinte : « don't know how to download "./external-packages/is-buffer-1.1.6.tgz" ».
+  - L'entrée `file:` (`boxen`) est seulement ignorée, avec un message.
+  - **Il n'y a donc pas de `node_modules` de Nix**, et les passages dits « hors » ont tourné sans `node_modules`.
+- **CY2** : démentie. Même sur un `node_modules` installé par yarn 1, `cdxgen --no-install-deps` n'écrit **aucune licence** hors réseau. Son SBOM est identique à celui d'un passage sans `node_modules`.
+- **CY3** : tenue.
+  - Avec les mêmes options, hors réseau et en ligne donnent le même SBOM, aux horodatages près.
+  - Avec `FETCH_LICENSE`, en ligne, les 58 composants ont une licence, prise au registre.
+- **CY4** : tenue. Sans `node_modules` ni réseau : 58 composants, 0 licence, et le code 0.
+- **Contenu** : 52 empreintes sur les composants (l'`integrity` du verrou), 117 arêtes, CycloneDX 1.7. Aucune tentative réseau n'apparaît dans les journaux de `cdxgen`.
+- **CY6** : en partie. 57 nom@version communs sur 59.
+  - Hermeto a `camelcase@8.0.0` et `leftpad@0.0.1`, là où `cdxgen` a `mkdirp@8.0.0` et `rightpad@0.0.1`.
+  - Les versions sont les mêmes et les noms diffèrent. La cause n'est pas lue.

@@ -1,0 +1,85 @@
+2026-11-30T22:49:09Z
+[2026-11-30T22:49:09Z] début du témoin uv
+copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/uv/src
+  uv : uv 0.13.9 (x86_64-unknown-linux-gnu) ; cdxgen : Runtime: Node.js, Version: 24.22.3
+  sha256 du verrou avant : ceec45de027b5686
+[2026-11-30T22:49:34Z] UV1 : uv export hors réseau, sans --frozen
+  uv-hors : code 2 ; SBOM : non ; verrou inchangé : oui
+          1 error: Failed to generate package metadata for `packaging==25.0 @ direct+https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz`
+          1 Using CPython 3.14.4 interpreter at: /usr/bin/python3
+          1   cause: error sending request for url (https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz)
+          1   cause: error resolving DNS
+          1   cause: dns error
+          1   cause: client error (Connect)
+    interpréteurs téléchargés dans le HOME : 0 ; fichiers du cache uv : 7
+[2026-11-30T22:49:42Z] UV1 : uv export hors réseau, --frozen
+  uv-frozen-hors : code 0 ; SBOM : oui ; verrou inchangé : oui
+          1 warning: `uv export --format=cyclonedx1.5` is experimental and may change without warning. Pass `--preview-features sbom-export` to disable this warning.
+          1       "purl": "pkg:pypi/packaging@25.0?download_url=https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz"
+          1       "purl": "pkg:pypi/itsdangerous@2.2.0?vcs_url=https://github.com/pallets/itsdangerous%3Ftag%3D2.2.0%23096c8d42545d3b68ea21a4f890fb2b2d8979c0bd"
+          1           "url": "https://files.pythonhosted.org/packages/f1/70/7703c29685631f5a7590aa73f1f1d3fa9a380e654b86af429e0934a32f7d/idna-3.10.tar.gz",
+          1           "url": "https://files.pythonhosted.org/packages/76/c6/c88e154df9c4e1a2a66ccf0005a88dfb2650c1dffb6f5ce603dfbd452ce3/idna-3.10-py3-none-any.whl",
+    interpréteurs téléchargés dans le HOME : 0 ; fichiers du cache uv : 5
+[2026-11-30T22:49:42Z] UV2 : uv export en ligne, sans --frozen
+  uv-enligne : code 0 ; SBOM : oui ; verrou inchangé : oui
+          1 warning: `uv export --format=cyclonedx1.5` is experimental and may change without warning. Pass `--preview-features sbom-export` to disable this warning.
+          1 Using CPython 3.14.4 interpreter at: /usr/bin/python3
+          1 Resolved 4 packages in 82ms
+          1       "purl": "pkg:pypi/packaging@25.0?download_url=https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz"
+          1       "purl": "pkg:pypi/itsdangerous@2.2.0?vcs_url=https://github.com/pallets/itsdangerous%3Ftag%3D2.2.0%23096c8d42545d3b68ea21a4f890fb2b2d8979c0bd"
+          1           "url": "https://files.pythonhosted.org/packages/f1/70/7703c29685631f5a7590aa73f1f1d3fa9a380e654b86af429e0934a32f7d/idna-3.10.tar.gz",
+    interpréteurs téléchargés dans le HOME : 0 ; fichiers du cache uv : 87
+[2026-11-30T22:49:43Z] UV2 : uv export en ligne, --frozen
+  uv-frozen-enligne : code 0 ; SBOM : oui ; verrou inchangé : oui
+          1 warning: `uv export --format=cyclonedx1.5` is experimental and may change without warning. Pass `--preview-features sbom-export` to disable this warning.
+          1       "purl": "pkg:pypi/packaging@25.0?download_url=https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz"
+          1       "purl": "pkg:pypi/itsdangerous@2.2.0?vcs_url=https://github.com/pallets/itsdangerous%3Ftag%3D2.2.0%23096c8d42545d3b68ea21a4f890fb2b2d8979c0bd"
+          1           "url": "https://files.pythonhosted.org/packages/f1/70/7703c29685631f5a7590aa73f1f1d3fa9a380e654b86af429e0934a32f7d/idna-3.10.tar.gz",
+          1           "url": "https://files.pythonhosted.org/packages/76/c6/c88e154df9c4e1a2a66ccf0005a88dfb2650c1dffb6f5ce603dfbd452ce3/idna-3.10-py3-none-any.whl",
+    interpréteurs téléchargés dans le HOME : 0 ; fichiers du cache uv : 5
+[2026-11-30T22:49:43Z] CY5 : cdxgen -t python --no-install-deps, hors réseau puis en ligne
+  cdxgen-hors : code 0 ; SBOM : oui ; verrou inchangé : oui
+    interpréteurs téléchargés dans le HOME : 0 ; fichiers du cache uv : 0
+  cdxgen-enligne : code 0 ; SBOM : oui ; verrou inchangé : oui
+    interpréteurs téléchargés dans le HOME : 0 ; fichiers du cache uv : 0
+[2026-11-30T22:49:44Z] comparaisons
+  uv-hors contre uv-enligne : un SBOM manque
+  uv-frozen-hors contre uv-frozen-enligne : identiques
+  uv-frozen-hors contre uv-hors : un SBOM manque
+  cdxgen-hors contre cdxgen-enligne : différents (4 lignes)
+    25c25
+    <       "timestamp": "2026-11-30T22:49:43Z"
+    ---
+    >       "timestamp": "2026-11-30T22:49:44Z"
+    36c36
+    <       "timestamp": "2026-11-30T22:49:43Z"
+    ---
+    >       "timestamp": "2026-11-30T22:49:44Z"
+[2026-11-30T22:49:44Z] UV3 : contenu
+  uv-frozen-hors : composants 3 | licences 0 | empreintes 0 | empreintes sur références 1 | arêtes 3 | directes 3 ; specVersion 1.5
+  uv-enligne : composants 3 | licences 0 | empreintes 0 | empreintes sur références 1 | arêtes 3 | directes 3 ; specVersion 1.5
+  cdxgen-hors : composants 3 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3 | directes 3 ; specVersion 1.7
+  cdxgen-enligne : composants 3 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3 | directes 3 ; specVersion 1.7
+    uv-frozen-hors : pkg:pypi/idna@3.10 | licences  | empreintes 2
+    uv-frozen-hors : pkg:pypi/itsdangerous@2.2.0?vcs_url=https://github.com/pallets/itsdangerous%3Ftag%3D2.2.0%23096c8d42545d3b68ea21a4f890fb2b2d8979c0bd | licences  | empreintes 0
+    uv-frozen-hors : pkg:pypi/packaging@25.0?download_url=https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz | licences  | empreintes 0
+    cdxgen-hors : pkg:pypi/idna@3.10 | licences  | empreintes 0
+    cdxgen-hors : pkg:pypi/itsdangerous@2.2.0 | licences  | empreintes 0
+    cdxgen-hors : pkg:pypi/packaging@25.0 | licences  | empreintes 0
+[2026-11-30T22:49:44Z] UV4 : contre le SBOM attendu de Hermeto
+ uv-frozen-hors :
+  Hermeto 6 | témoin 3 | communs 3
+  seulement Hermeto (3) : flit-core@3.12.0 flit-core@4.0.2 uv-e2e@1.0.0 
+  seulement témoin (0) : 
+ cdxgen-hors :
+  Hermeto 6 | témoin 4 | communs 4
+  seulement Hermeto (2) : flit-core@3.12.0 flit-core@4.0.2 
+  seulement témoin (0) : 
+[2026-11-30T22:49:44Z] fin ; sha256 des SBOM gardés
+  d433a1761d5290cb7f893ea1ff99c16ea52f198cac81780e8558d5c97220882f  ./cdxgen-enligne.cdx.json
+  7b7c9e996bd2b4ad354380f0d37b18a793c89334ee34a53ae3d10d12521495f1  ./cdxgen-hors.cdx.json
+  d78f072076bb2645f8197b46d0f8b44a302d2dfc76be07002f1bca0221c615ac  ./uv-enligne.cdx.json
+  a67ca5768f9495adfe5638d38db5c055474dea10ca0d69058f6d6004e7d23a21  ./uv-frozen-enligne.cdx.json
+  aef2ed18a1f0bfc6f5ccd2fb11f4866773de28a42e0bc614ff2edeec0b4153a5  ./uv-frozen-hors.cdx.json
+CODE DE SORTIE 0
+2026-11-30T22:49:44Z
