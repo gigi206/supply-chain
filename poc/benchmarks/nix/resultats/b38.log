@@ -1,0 +1,33 @@
+début : 2026-11-30T23:08:48Z ; b17.sh blob 847eb396f262c251ab76e8267f1ad0caef726215 ; commit 50d66bcb50fd31683ff9d74a62db77591af3baba ; attributs imageOci ; invocation de7db5e584c743acb72958fe724e6c3c
+nix (Nix) 2.34.9
+/dev/nvme0n1p6  573G  472G   95G  84% /home
+## E1 : évaluation depuis le commit
+     imageOci : /nix/store/cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet (1qyrx8fbv36svn2k40ffkdvahadf4i5v-traefik-oci-3.7.16-complet.drv)
+## E2 : vue du cache sans les sorties demandées
+     absent du cache : cwbwxkqkwmgy9k21y0izskl01y5dixpp.narinfo (imageOci)
+     vue : 3596 narinfo (cache : 3596)
+## E3 : construction
+this derivation will be built:
+these 45 paths will be fetched (131.7 MiB download, 279.1 MiB unpacked):
+     RÉUSSIE : 2026-11-30T23:09:09Z → 2026-11-30T23:09:29Z, 20 s
+     miroir tarballs.nixos.org : 0 ligne(s)
+## E4 : comparaison avec les NarHash publiés dans cache-openbao
+     imageOci : sha256-f9YuOcJO0d+3TRma5B8wG5CF5jGNDovAoE9cfbJgEak= ; absent du cache (chemin nouveau)
+## E5 : provenance
+provenance : 2 sujet(s) ; dépendances 537 (verrou 1, sources FOD 490 dont 6 sans URL, substitués 46) ; construits ici 1
+  source sans URL : traefik-complet-nix-3.7.16-go-modules
+  source sans URL : stage0-posix-1.9.1-source
+  source sans URL : rolldown-binding-1.2.6-vendor-staging
+  source sans URL : traefik-webui-archives-npm-3.7.16
+  source sans URL : lightningcss-node-1.33.0-vendor-staging
+  source sans URL : hex0-1.9.1
+## E6 : contrôles de la provenance
+     taille 208853 octets, sha256 880890063c3f558d…
+     sujet /nix/store/cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet : sans sha256 (dossier)
+     sujet aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9 : sha256 égal au fichier
+     .predicate.buildDefinition.buildType : présent
+     .predicate.buildDefinition.externalParameters : présent
+     .predicate.runDetails.builder.id : présent
+     FOD de la fermeture : 490 ; sources listées : 490 ; ÉGAL
+     heures : 2026-11-30T23:09:09Z → 2026-11-30T23:09:29Z ; invocation de7db5e584c743acb72958fe724e6c3c
+fin : 2026-11-30T23:09:30Z
