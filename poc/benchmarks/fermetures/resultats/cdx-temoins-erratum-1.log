@@ -1,0 +1,26 @@
+2026-11-30T22:33:45Z
+[2026-11-30T22:33:45Z] 1. bac à sable de Nix (réglage lu, pas mesuré par une construction)
+  build-users-group = 
+  sandbox = true
+  sandbox-fallback = true
+  sandbox-paths = /bin/sh=/nix/store/l34zf9300cgydgsimmnxvjl9ivjn2yjc-busybox-1.36.1/bin/busybox
+[2026-11-30T22:33:45Z] 2. racc à l'installation de cyclonedx-ruby (témoin bundler, journal 4)
+  extensions : racc-1.8.1
+  gem_make.out : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/bundler/outil/extensions/x86_64-linux/3.4.0/racc-1.8.1/gem_make.out
+    /nix/store/6s7b1qc06dp68hr717qx46vbbxbcsc4y-ruby-3.4.13/bin/ruby extconf.rb
+    make DESTDIR\= sitearchdir\=./.gem.20261130-4115571-vgz95s sitelibdir\=./.gem.20261130-4115571-vgz95s clean
+    make DESTDIR\= sitearchdir\=./.gem.20261130-4115571-vgz95s sitelibdir\=./.gem.20261130-4115571-vgz95s
+    compiling cparse.c
+    linking shared-object racc/cparse.so
+    make DESTDIR\= sitearchdir\=./.gem.20261130-4115571-vgz95s sitelibdir\=./.gem.20261130-4115571-vgz95s install
+  objets partagés construits : extensions/x86_64-linux/3.4.0/racc-1.8.1/racc/cparse.so gems/racc-1.8.1/lib/racc/cparse.so 
+  compilateurs sur le PATH du témoin ($X/bin, /usr/bin, /bin) : /bin/gcc /usr/bin/cc /usr/bin/gcc 
+[2026-11-30T22:33:45Z] 3. oracles : les six SBOM attendus de Hermeto
+  cargo/scenarios/cargo_e2e : 92 composants, 0 avec licence, 0 entrées de dépendances ; sha256 b3b6e186eb378e48
+  npm/scenarios/npm_smoketest_lockfile3 : 77 composants, 0 avec licence, 0 entrées de dépendances ; sha256 83daebdf5f8840fe
+  pnpm/scenarios/pnpm_e2e_v11 : 14 composants, 0 avec licence, 0 entrées de dépendances ; sha256 32b987a46e37b100
+  bundler/scenarios/bundler_e2e_ruby33 : 55 composants, 0 avec licence, 0 entrées de dépendances ; sha256 662b9e1556b4463b
+  pip/scenarios/pip_e2e_wheels : 12 composants, 0 avec licence, 0 entrées de dépendances ; sha256 861b68371cd9dcb6
+  maven/scenarios/maven_e2e : 636 composants, 0 avec licence, 0 entrées de dépendances ; sha256 a6d6510656c5d0eb
+CODE DE SORTIE 0
+2026-11-30T22:33:45Z

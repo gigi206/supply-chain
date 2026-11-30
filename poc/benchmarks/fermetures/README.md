@@ -4167,7 +4167,7 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 - ruby 3.4.13 de nixpkgs ;
 - `cyclonedx-ruby` 1.1.0. Le sha256 du paquet téléchargé est égal au `sha` publié par rubygems.org, `a6d2ee68…` ;
 - 10 gems de dépendances, dont nokogiri 1.19.7 précompilé pour x86_64-linux ;
-- racc, dont l'extension native a été construite à l'installation.
+- racc, dont l'extension native a été construite à l'installation. *(Précisé par l'erratum, journal [cdx-temoins-erratum-1](resultats/cdx-temoins-erratum-1.log) : le gcc du poste, sur le `PATH` du témoin, a compilé et lié `cparse.so`. Le même gcc n'avait pas pu lier l'extension de json. Aucun compilateur n'a été installé.)*
 
 **Verdicts** :
 - **BU1** : démentie. rubygems.org ne sert qu'**une** version, la 1.1.0, publiée le 13/07/2019. Les v1.2.0 et `master` de GitHub n'y sont pas.
@@ -4210,8 +4210,9 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 - **MV2** : tenue. `cyclonedx-maven-plugin-2.9.3.jar` est dans ce dépôt.
 - **MV3** : démentie avec les réglages par défaut, tenue sans `-o`.
   - `makeAggregateBom` comme `makeBom` refusent le mode hors ligne de Maven : « Goal requires online mode for execution but Maven is currently offline ». C'est le cas dans le bac à sable de Nix, qui passe `-o` par défaut (`mvnOffline = true`), et hors de Nix avec `-o`.
-  - **Avec `mvnOffline = false`**, Maven tourne sans `-o`, toujours sans réseau, et la construction de Nix écrit le SBOM.
-- **MV4** : tenue, et plus. Ce SBOM du bac à sable, celui d'un passage hors de Nix sans réseau sur une copie du dépôt de Nix, et celui d'un passage en ligne sur un dépôt neuf ont **le même sha256** (`1e029a0c…`). Ils sont identiques octet pour octet, sans normalisation.
+  - **Avec `mvnOffline = false`**, Maven tourne sans `-o`, et la construction de Nix écrit le SBOM.
+  - *(Borne ajoutée par l'erratum, journal [cdx-temoins-erratum-1](resultats/cdx-temoins-erratum-1.log))* : le poste a `sandbox = true`, mais aussi `sandbox-fallback = true`. Que cette construction ait vraiment tourné sans réseau n'est donc pas vérifié. Le passage hors de Nix sous `unshare -rn`, sur une copie du dépôt de Nix et sans `-o`, l'établit à sa place : il écrit le même SBOM.
+- **MV4** : tenue, et plus. Ce SBOM de la construction de Nix, celui d'un passage hors de Nix sans réseau sur une copie du dépôt de Nix, et celui d'un passage en ligne sur un dépôt neuf ont **le même sha256** (`1e029a0c…`). Ils sont identiques octet pour octet, sans normalisation.
 - **MV5** : tenue.
   - 39 composants, tous de portée `required` ; la portée test est écartée par défaut.
   - **39 licences**, tirées des POM.
@@ -4232,8 +4233,8 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 |---|---|---|---|---|---|---|---|---|---|---|
 | `gomod` | `buildGoModule`, `proxyVendor` | 1 | `cyclonedx-gomod app` | oui (368/368, 2697 arêtes) | checkout git à côté, hors de la dérivation | 361/368, **détectées** | 2697 | h1 de `go.sum`, sur le composant | 366 modules liés, contre 410 téléchargés | non lancé (N) |
 | yarn 4 | `fetchYarnBerryDeps` | 1 + 45 (`missing-hashes`) | plugin yarn de CycloneDX | oui | sortie brute de la FOD, avant installation | 661/661, déclarées | 1688 | aucune | 661 contre 662 | le cache de Hermeto ne suffit pas (échec) |
-| `cargo` | `importCargoLock`, au checksum par crate | 1 (dépôt git) | `cargo-cyclonedx` | oui | config de Nix réécrite en absolu | 86/88, déclarées | 125 | checksums du verrou, sur le composant | 89/92 ; dépendances de développement écartées | échec |
-| `npm` | `importNpmLock`, à l'`integrity` par paquet | 1 (git+ssh remplacé) | `cyclonedx-npm` | **non** : 68 empreintes perdues | `file:` et `git+ssh` remplacés à la main ; erreurs de `npm ls` ignorées | 74/75, déclarées | 118 | `integrity`, sur la référence | 77/77 | échec ; **SBOM vide sans erreur** si les erreurs sont ignorées |
+| `cargo` | `importCargoLock`, au checksum par crate | 1 (dépôt git) | `cargo-cyclonedx` | oui | config de Nix réécrite en absolu | 86/88, déclarées | 125 | checksums du verrou, sur le composant | 89/92 avec `--target all` ; 41/92 par défaut (cible de l'hôte) ; dépendances de développement écartées | échec |
+| `npm` | `importNpmLock`, à l'`integrity` par paquet | 1 (git+ssh remplacé) | `cyclonedx-npm` | **non**, avec `importNpmLock` et ces deux remplacements : 68 empreintes perdues. L'échec de `npm ls` vient du dossier de remplacement ; `fetchNpmDeps` n'a pas été essayé | `file:` et `git+ssh` remplacés à la main ; erreurs de `npm ls` ignorées | 74/75, déclarées | 118 | `integrity`, sur la référence | 77/77 | échec ; **SBOM vide sans erreur** si les erreurs sont ignorées |
 | `pnpm` | `fetchPnpmDeps` | 1 | `pnpm sbom` (natif) | oui | store de pnpm extrait de la sortie ; `pm_on_fail=ignore` | 9/11, déclarées ; **0 sans le store** | 11 | `integrity`, sur la référence | 10/14 ; `generic`, espace de travail et noms jsr | **SBOM sans licence, sans erreur** |
 | `bundler` | aucune (bundix non couvert) | — | `cyclonedx-ruby` 1.1.0 | **non** : 0 gem hors réseau | registre requis | 58/59, du registre | **0** | du registre, parfois d'une autre plateforme | 53/55 ; gem git attribué au registre | **0 gem, sans erreur ni avertissement** |
 | `pip` | aucune (pas de lecteur de verrou) | — | `cyclonedx-py requirements` | oui (sans sortie de Nix) | — | **0** | **0** | `--hash`, sur la référence | 11/12 ; le projet manque | sans objet |
@@ -4242,12 +4243,14 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 **Ce que ces témoins établissent, sur ces scénarios seulement** :
 - **Licences et arêtes** : là où le générateur tourne avec plus que le verrou, il en écrit, sauf bundler (0 arête) et pip en `requirements` (ni l'un ni l'autre). Le SBOM attendu de Hermeto n'en a aucune, pour les six scénarios.
 - **Hors réseau, sur la sortie de Nix, le même SBOM qu'en ligne** : pour `gomod`, yarn 4, `cargo`, `pnpm` et `x-maven`, chacun à sa condition. npm n'y arrive pas tel quel, et bundler pas du tout.
-- **Trois générateurs se dégradent sans échouer** : `cyclonedx-npm` avec `--ignore-npm-errors`, `pnpm sbom` sans store, et `cyclonedx-ruby` hors réseau écrivent un SBOM appauvri ou vide, avec le code 0. Il faudrait un contrôle autour, par exemple un nombre de composants et de licences attendus.
-- **Écarts de composants avec Hermeto** : ils viennent de choix de portée (dépendances de développement, cible de l'hôte, plugins Maven, artefact `generic`, paquets locaux) et de nommage (jsr). Aucun témoin ne nomme un composant absent du SBOM de Hermeto.
+- **Trois générateurs se dégradent sans échouer** : `cyclonedx-npm` avec `--ignore-npm-errors`, `pnpm sbom` sans store, et `cyclonedx-ruby` hors réseau écrivent un SBOM appauvri ou vide, avec le code 0. *(Une phrase de conseil est retirée ici par l'erratum.)*
+- **Écarts de composants avec Hermeto** : ils viennent de choix de portée (dépendances de développement, cible de l'hôte, plugins Maven, artefact `generic`, paquets locaux) et de nommage. Les seuls composants absents du SBOM de Hermeto sont les deux paquets jsr de pnpm, qui y figurent sous un autre nom (`@jsr/hono__hono` pour `@hono/hono`, `@jsr/hono__zod-validator` pour `@hono/zod-validator`). *(Corrigé par l'erratum : la première version disait qu'aucun témoin ne nommait de composant absent de Hermeto.)*
 - **Empreintes prises au premier téléchargement** : chaque récupérateur à empreinte globale en demande une, comme les remplacements git. yarn 4 y ajoute ses 45 `missing-hashes`.
 
 **Restes** :
 - **Pas couverts par l'accord, donc pas lancés** : bundix (bundler par Nix), uv, `cdxgen` (yarn 1 et uv), un outil pour yarn 1, le mode `environment` de `cyclonedx-py`.
+- **Types de Hermeto sans témoin** *(ajouté par l'erratum)* : yarn 1, `x-uv`, `generic` (`fetchurl`, sans générateur) et rpm.
+- **npm** *(ajouté par l'erratum)* : `fetchNpmDeps`, l'autre récupérateur de nixpkgs, n'a pas été essayé.
 - **deb et rpm** : ce sont les essais du propriétaire.
 - **Toujours ouverts** : la lecture par Grype des SBOM produits, la place dans la plateforme (tâche, porte, publication), et la consommation par la 05 et la 06.
 - **Borne** : ce sont de petits scénarios d'intégration. Seuls `gomod` et yarn 4 ont été mesurés sur un projet réel.
@@ -4257,3 +4260,21 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 - **`~/.cache/supply-chain-argo-l3/cdx-temoins/`** : les copies de travail, les outils téléchargés (`cyclonedx-npm` et ses dépendances, `cyclonedx-ruby` et ses gems) et les SBOM, avec leur sha256 dans les journaux.
 
 **Aucune recommandation.**
+
+### Erratum des six témoins (30/11/2026, 22:34:32 UTC), sur relecture du conseiller
+
+Les sections des témoins et le côte-à-côte sont corrigés en place ; leur première version va du commit `74c301cb` au commit `191a0e66`. Le journal [cdx-temoins-erratum-1](resultats/cdx-temoins-erratum-1.log) (22:33:45 UTC, script `cdx-temoins/erratum-controles.sh`) relit trois points.
+
+- **Une phrase de synthèse était fausse.** Elle disait qu'aucun témoin ne nommait de composant absent du SBOM de Hermeto. pnpm en nomme deux : ce sont les deux paquets jsr, sous leur nom de compatibilité npm. La phrase est réécrite ; le message du commit `191a0e66` ne la contient pas.
+- **Une phrase de conseil** s'était glissée dans la synthèse, qui se dit sans recommandation. Elle est retirée ; le fait reste.
+- **« Sans réseau » dans le bac à sable de Nix n'était pas vérifié.** Le poste a `sandbox = true` et `sandbox-fallback = true`. MV3 et MV4 reposent sur le passage hors de Nix sous `unshare -rn`, qui donne le même SBOM. C'est le seul témoin où le bac à sable porte seul l'absence de réseau : ailleurs, la construction de Nix passe `-o` ou un équivalent, ou le générateur tourne hors de Nix sous `unshare -rn`.
+- **Le fait « aucune licence ni aucune arête » dans les six SBOM attendus** venait d'un script hors journal. Il est relu au journal de l'erratum (section 3), avec le sha256 de chaque SBOM attendu.
+- **Bornes ajoutées** :
+  - npm : le « non » vaut pour `importNpmLock` avec les deux remplacements. `fetchNpmDeps` n'a pas été essayé ;
+  - cargo : 89/92 demande `--target all`, et le défaut donne 41/92 ;
+  - les types de Hermeto sans témoin (yarn 1, `x-uv`, `generic`, rpm) sont nommés ;
+  - bundler : c'est le gcc du poste qui a compilé l'extension de racc.
+- **Renvoi vers la section « à sec » sur les types sans témoin**, que ces témoins complètent :
+  - **N levés** : `pnpm sbom` est dans le pnpm 11 de nixpkgs ; en mode verrou seul, npm n'a que les licences portées par le verrou ; `cargo metadata` tourne hors réseau sur le vendor de Nix ; le plugin Maven est récupéré dans la dérivation qui télécharge.
+  - **Lu, mais pas confirmé** : bundler « avertit » quand un appel échoue. Sans `-v`, rien ne s'affiche.
+  - **Pas lu du tout** : les buts du plugin Maven refusent le mode hors ligne de Maven (`-o`).
