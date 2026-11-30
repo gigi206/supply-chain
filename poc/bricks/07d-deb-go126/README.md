@@ -1149,3 +1149,10 @@ poussées égales au layout local, copyright validé relu depuis Zot ; `07d` res
 - Brouillon du VEX chi de `17cc214b` (`07a-sbom-grype/vex/sample-app-deb-17cc214b.json`, `a155473b`), écrit depuis le texte validé de
   `734e2abd` : seuls changent le paquet, le digest et le journal cité. Fiches OSV et sources de chi : celles du 27/11, non refaites.
   **En attente de la validation du propriétaire** ; la signature demandera ensuite un accord nommé.
+
+## Additif (note de 2026-11-30T20:42:42Z) : 1.0.0-4, R9 fait
+
+- Brouillon du VEX chi de `17cc214b` validé par le propriétaire (« Je valide »), signé et publié sur accord nommé
+  (`builds/vex/sample-app-deb@5639b111`, échéance 2026-12-30). Scan manuel : 5 vulnérabilités, 5 écartées par le VEX (`dc00b45b`).
+  Grafana (auditeur) : séries et lignes du deb égales au scan, 1 document VEX. Toutes les étapes à 0 écart
+  ([carte](resultats/revision-4-predictions.md)). Suite : R10, puis l'étape 9.

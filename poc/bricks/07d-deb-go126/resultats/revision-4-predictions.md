@@ -868,3 +868,19 @@ réussi (20:27:05Z à 20:33:07Z, 6 min 2 s, cause de la durée non mesurée) ; `
 La colonne « Accord : aucun » de R9i est donc fausse : ce ssh demande l'accord du propriétaire. Pour R8e, classée de même « aucun »,
 le ssh a eu lieu dans le même tour que R8c-R8d, couverts par l'accord « J'autorise les deux » sur sc-stockage ; le classement de la
 carte était néanmoins faux. La lecture de Prometheus et de Loki, elle, passe par Grafana (auditeur), sans ssh.
+
+## R9i : résultat (écrit à 2026-11-30T20:42:42Z)
+
+Accord du propriétaire « J'autorise le ssh », verbatim (message à 20:34:43Z), sur la question « Autorises-tu le ssh en lecture seule sur
+sc-stockage pour R9i ? » (options « J'autorise le ssh » et « Sans ssh »).
+
+Porte, lue par l'auditeur dans Grafana sans ssh, toutes les 30 s : `scan_entrees_scanne_timestamp_seconds` du deb = 1796070775, le
+`scannedAt` de `dc00b45b` (2026-11-30T20:32:55Z, relu dans l'énoncé), vu à 20:42:13Z, avec `scan_vex_documents` 1 et
+`scan_entrees_vex` Medium 3, Unknown 2. `entrees-scan.sh verif` lancé à 20:42:19Z, HEAD `9876a5b6` ;
+[journal](entrees-scan-4-verif-2.log) (une ligne d'en-tête ajoutée : heure, HEAD, accord) : **7 OK, bilan tenu**. 44 séries ; deb :
+séries = jq (`g=Medium 3`, `g=Unknown 2`, `vex g=Medium 3`, `vex g=Unknown 2`, correctif 5, `vex_documents 1`), 5 lignes dans Loki
+pour ce scan, 1 document VEX ; `sample-app` : séries = jq, 5 lignes, 1 document VEX. **Tenue.**
+
+**R9 : fait.** Le deb en service `17cc214b` a son VEX chi signé (`5639b111`, échéance 2026-12-30T20:26:48Z) ; le scan `dc00b45b`
+écarte ses 5 entrées, et Grafana les montre écartées. Toutes les étapes à 0 écart. Restent : R10 (relevé, `dates-git.tsv`, pose,
+Grafana ; `575fe339` sur `734e2abd`), puis l'étape 9.
