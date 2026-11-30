@@ -245,3 +245,13 @@ P10 `pousser_vsa` (accord nommé) ; P11 `lire_vsa` ; P12 porte (accord, avant le
 **Étape 9 : faite.** Le deb 1.0.0-4 `17cc214b` a sa VSA (`PASSED`, bit identique), signée par le domaine après un rebuild hors
 ligne sur une racine avec Go amont refaite par le domaine, poussée dans Zot, lue dans Grafana, et retenue par la porte. Écarts
 du parcours : `gpgv` absent (V3), défaut d'arguments de `racine` (premier passage), durée de P6. `sc-replay` reste démarrée.
+
+**Additif (note de 2026-11-30T22:21:28Z), après la VSA, sur avis du conseiller.**
+- **Empreintes** : les sha256 de `verifier_deb.py` (`e5c224b7…`), `rebuild_deb.sh` (`c00c987a…`) et `vsa_deb.py` (`8ef988ea…`)
+  inscrits dans `verifier.version` sont égaux à ceux des fichiers à `1d56ff9e`, le commit poussé (`git show`).
+- **Écart de la politique figée (section 4 bis)** : ma retouche y range `rejeu-go-4.sh` parmi le code que « l'hôte copie dans
+  la VM » et dont le sha256 est « inscrit dans la VSA ». Or `rejeu-go-4.sh` tourne sur l'hôte (seuls ses blocs `racine` et
+  `go_domaine` passent dans la VM), et `verifier.version` ne porte que les trois scripts du domaine. **Le texte signé promet
+  plus que la VSA ne contient.** Le script est versionné et poussé (`1d56ff9e`), et sa sortie de `racine` est revérifiée par
+  `verifier_deb.py` (couche du chroot), mais son empreinte n'est pas dans la VSA. Corriger demande une politique neuve et une
+  VSA neuve : choix du propriétaire.
