@@ -839,3 +839,17 @@ Ordre imposé : R9g, puis R9h (le VEX doit être publié avant le scan), puis R9
 Réserves écrites d'avance :
 - Si R9g est faite sans R9h, le prochain passage planifié (11:15 UTC le 01/12) appliquera le VEX ; R9i attendra ce passage.
 - Le VEX `575fe339` reste sur `734e2abd` (échéance 2026-12-27) : R10.
+
+## R9g : résultat (écrit à 2026-11-30T20:27:20Z)
+
+Accord nommé du propriétaire « J'autorise les deux », verbatim (message à 20:26:24Z), sur la question « Autorises-tu R9g (signature
+et publication du VEX dans Zot) puis R9h (pod du scan manuel) ? » (options « J'autorise les deux » et « La signature seulement »).
+
+`piece8-signer.sh signer` lancé à 20:26:34Z, HEAD `1bd033d6` ;
+[journal](../../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-17cc214b.log) : **15 cas, 0 écart**, conforme. Document
+horodaté `2026-11-30T20:26:48Z` (seuls les horodatages ont changé : 12 lignes du diff, document et 5 énoncés ; sha256 `199d0134…`),
+accepté ; connexion userpass « proprietaire » (`vex-signature`, 900 s) ; signé (`hashivault://vex`, bundle `bfa19291…`, énoncé signé
+`913ee925…`) et **publié `builds/vex/sample-app-deb@sha256:5639b11104338a0a51c8f0248c578011a93fa9561abeeddf5f772a0fd188866c`,
+referrer de `17cc214b`** ; révocation, redirection fermée ; relecture `PUBLIES|5`. Échéance : 2026-12-30T20:26:48Z. Les 5
+`AVIS|renouvellement` de la relecture désignent le document lui-même, déjà publié (attendu). 0 ligne jeton, token ni clé privée dans
+le journal (`grep`). **Tenue.**
