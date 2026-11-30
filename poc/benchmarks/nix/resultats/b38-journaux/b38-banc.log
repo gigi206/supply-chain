@@ -1,0 +1,108 @@
+début : 2026-11-30T23:10:42Z ; b35-banc.sh c1d65caf77ae06de…
+banc prêt : audit banc/ ; transit/keys ["chains","lien","scanner","tsa","vex"] ; nix-transit/keys ["attestation","cache"]
+copie du cache : 3596 narinfo
+=== publier (BANC)
+début : 2026-11-30T23:10:44Z ; b35-publier.sh c715b6c47421b33d… ; BANC ; unité 9686f0f01cc94bfb9a0adcdfcf930840
+## S1 : préconditions
+     commit 66719990986eeece8e2ce74b76e3dda5cd3d20fa ; flake b34 ; attributs imageOci ; store source /home/gigi/.cache/supply-chain-poc/nix-b38/racine ; provenance /home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/brique-09-sec-fdb4c6/poc/benchmarks/nix/resultats/b38-provenance.enonce.json ; libre : 94 G
+OK   OpenBao 2.7.2 descellé
+OK   clé cache du serveur égale à l'archive
+OK   clé attestation du serveur égale à l'archive
+OK   provenance : sha256 880890063c3f558d… égal à celui noté par la construction
+     imageOci : /nix/store/cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet
+OK   sorties racines présentes dans le store source et absentes du cache
+     cache : 3596 narinfo, empreinte c474f9b49ead55bf
+## S2 : préparation (fermeture de construction des sorties racines, zstd, puis retrait de ce que le cache a déjà)
+     dérivations : 1734 ; sorties : 2547 ; valides : 373 ; absentes du store source : 2174
+       absente : bash-5.3p9-info
+       absente : diffutils-3.8.tar.xz
+       absente : gccgo-15.3.0-man
+       absente : which-2.23-man
+       absente : perl5.42.3-App-FatPacker-0.010008
+       absente : curl-8.23.0.tar.xz
+       absente : chdir-builder
+       absente : rustc-1.91.1-src.tar.gz
+       absente : vsprintf
+       absente : diffutils-static-3.12
+       absente : tccdefs-unstable-2025-12-03
+       absente : die-hook
+       absente : compiler-rt-static-wasm32-unknown-wasi-21.1.8-dev
+       absente : autoconf-archive-2024.10.16.tar.xz
+       absente : sort-locale.patch
+       absente : util-linux-minimal-2.42.4-mount
+       absente : doxygen-1.16.1-examples
+       absente : fdputs-builder
+       absente : jq-1.8.2
+       absente : perl5.42.3-Term-Table-0.017-devdoc
+       absente : dup
+       absente : assert_msg
+       absente : make-4.4.1.tar.gz
+       absente : libarchive-3.8.9
+       absente : python3.13-pytest-xdist-3.8.0-dist
+       absente : lex_remove_wchar.patch
+       absente : bash-5.3p9-debug
+       absente : pkg-config-0.29.2-doc
+       absente : calloc
+       absente : pypa-install-hook
+       absente : gettext-1.0-doc
+       absente : builtins
+       absente : bash53-001
+       absente : perl-5.42.3
+       absente : itoa
+       absente : source
+       absente : bison-get-version-3.8.2
+       absente : M2-0.c-1.9.1
+       absente : libgetopt.a-builder
+       absente : unzip60.tar.gz
+     à copier (valides, absentes du cache) : 2 ; libre avant : 94 G
+     préparation amorcée par 3596 narinfo du cache (sans NAR)
+     copiés : 2 chemins ; narinfo dans la préparation : 3598 ; libre après : 94 G
+     NAR gardés : 2 pour 2 URL distinctes
+OK   préparation : 2 narinfo neufs (racines comprises), 49M ; à adresse de contenu : 1
+     lignes Sig copiées du store : 0 ; compression Compression: zstd
+     lignes Sig après nettoyage : 0
+     T0 avant signature, clé banc-nix-1 seule : code 2 ; untrusted 1 (les chemins CA: sont acceptés sans signature)
+## S3 : provenance (écrite par la construction, signée telle quelle)
+OK   ligne d'audit estimée à 282566 octets, sous la limite de Loki (983 040)
+     énoncé : 208853 octets, sha256 880890063c3f558d… ; sujets cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet/blobs/sha256/aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+## S4 : jetons fils ponctuels (racine), un par rôle
+OK   jeton nix-b35-banc-cache reçu (26 octets, valeur jamais affichée)
+OK   jeton nix-b35-banc-attestation reçu (26 octets, valeur jamais affichée)
+OK   banc : https://127.0.0.1:18205
+     lecture de sa clé : cache 200 ; croisée (jeton cache sur keys/attestation) 403 ; jeton cache sur sign/attestation : HTTP 403
+     jeton attestation sur sign/cache : HTTP 403
+## S5 : signature des narinfo neufs (supply-chain-nix-1)
+signer lot : 2 narinfo, 1 requête(s), 0.0 s ; préfixes ['vault:v1'] ; tailles décodées [64] octets ; Sig ajoutées
+## S6 : signature de la provenance (supply-chain-attestation-1)
+signer DSSE : énoncé 208853 octets (sha256 880890063c3f558d…) ; PAE sha256 6918b752b4653d61… ; préfixe vault:v1 ; signature 64 octets ; keyid supply-chain-attestation-1
+## S7 : révocation
+     révocation de soi : cache HTTP 204 ; attestation HTTP 204
+     après révocation : sign/cache HTTP 403
+## S8 : vérifications hors OpenBao
+verifier OpenSSL : clé banc-nix-1 de 32 octets ; 2 signature(s) vérifiée(s), 0 en échec
+témoin altéré (cwbwxkqkwmgy9k21y0izskl01y5dixpp.narinfo, NarSize + 1) : refusé
+     T1 après signature, clé banc-nix-1 seule : code 0 ; untrusted 0
+verifier DSSE (OpenSSL, clé supply-chain-attestation-1 de 32 octets) : signature VÉRIFIÉE ; témoin altéré (un octet du payload) : refusé
+énoncé : _type https://in-toto.io/Statement/v1 ; predicateType https://slsa.dev/provenance/v1 ; 2 sujet(s)
+  sujet aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9 : sha256 aaebc3ab95591428… présent dans l'énoncé
+## S9 : fusion dans le cache (ajouts seulement ; NAR déplacés, pas copiés)
+     cache : 3598 narinfo ; libre : 94 G
+OK   les 3596 narinfo existants sont inchangés (c474f9b49ead55bf)
+## S10 : substitution dans un store vierge (cache complet)
+     imageOci : RÉUSSIE ; chemins 3
+     NarHash de cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet égal au store source : OUI
+     témoin, clé poc-nix-cache-1 seule : refusé (lacks a signature by a trusted key)
+     verify --all du cache : code 0 en 16 s ; chemins 3598 ; untrusted 0
+## S11 : audit (lecture seule)
+     jeton nix-b35-banc-cache : politiques nix-signature, token_ttl 900
+     jeton nix-b35-banc-attestation : politiques nix-attestation, token_ttl 900
+     sign/cache réussies, par identité : token-nix-b35-banc-cache 1
+     empreintes des narinfo dans l'audit : 2 en clair ; égales à la préparation : OUI
+     enveloppe copiée dans resultats/b35-banc-provenance.dsse.json
+     préparation : NAR retirés (déplacés dans le cache), narinfo gardés pour le relevé ; libre : 94 G
+fin : 2026-11-30T23:11:13Z
+OK   K4, K5 : jeton root et jetons des signataires absents du journal
+code 0
+=== cache réel inchangé
+     cache-openbao : 3596 narinfo ; attestations/ : 3 fichier(s)
+fin : 2026-11-30T23:11:13Z

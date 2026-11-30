@@ -1,0 +1,13 @@
+début : 2026-11-30T23:11:26Z ; b38-zot-pod.sh 4eb73a5b1e9782d3… ; étape banc ; crane 0.20.6
+OK   source : /home/gigi/.cache/supply-chain-poc/nix-b38/racine/nix/store/cwbwxkqkwmgy9k21y0izskl01y5dixpp-traefik-oci-3.7.16-complet, index.json et blob du manifeste = sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+     zot : 33b9b5bfe05d6788… (sc-stockage : 33b9b5bfe05d6788)
+## poussée par digest : 127.0.0.1:18500/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9 (23:11:27)
+OK   crane push : 127.0.0.1:18500/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+OK   manifeste relu : sha256 = sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9, octets identiques au blob de Nix
+OK   crane validate : PASS: 127.0.0.1:18500/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9 
+     type : application/vnd.oci.image.manifest.v1+json ; couches : 6 ; config sha256:15aa16ae59d6…
+     étiquettes : [] ; catalogue : ["nix/traefik"]
+     taille du stockage : 50631417 octets
+## témoin : digest altéré (dernier caractère) refusé
+OK   poussée sous un digest altéré refusée : 
+fin : 2026-11-30T23:11:29Z ; aucun KO
