@@ -1,0 +1,609 @@
+2026-12-01T21:24:30Z
+[2026-12-01T21:24:30Z] L1 : buildGoModule (nixpkgs épinglé /nix/store/y4qwlnkq…-source)
+  module.nix : sha256 46bd5b9e318ad90081dd1a73eaed2787b490218e1da58151f766f8e913b15eca ; 430 lignes
+        74	        vendorHash
+        75	        deleteVendor
+        76	        proxyVendor
+        77	        goSum
+        78	        ;
+        79	      goModules =
+        80	        if (finalAttrs.vendorHash == null) then
+        81	          ""
+        82	        else
+        83	          (stdenv.mkDerivation {
+        84	            name =
+        85	              let
+        86	                prefix = "${finalAttrs.name or "${finalAttrs.pname}-${finalAttrs.version}"}-";
+        87	
+        88	                # If "goSum" is supplied then it can cause "goModules" to rebuild.
+        89	                # Attach the hash name of the "go.sum" file so we can rebuild when it changes.
+        90	                suffix = lib.optionalString (
+        91	                  finalAttrs.goSum != null
+        92	                ) "-${(lib.removeSuffix "-go.sum" (lib.removePrefix "${builtins.storeDir}/" finalAttrs.goSum))}";
+        93	              in
+        94	              "${prefix}go-modules${suffix}";
+        95	
+        96	            nativeBuildInputs = (finalAttrs.nativeBuildInputs or [ ]) ++ [
+        97	              go
+        98	              gitMinimal
+        99	              cacert
+       100	            ];
+       101	
+       102	            strictDeps = true;
+       103	            __structuredAttrs = true;
+       104	
+       105	            inherit (finalAttrs) src modRoot goSum;
+       106	
+       107	            # The following inheritance behavior is not trivial to expect, and some may
+       108	            # argue it's not ideal. Changing it may break vendor hashes in Nixpkgs and
+       109	            # out in the wild. In anycase, it's documented in:
+       110	            # doc/languages-frameworks/go.section.md.
+       111	            prePatch = finalAttrs.prePatch or "";
+       112	            patches = finalAttrs.patches or [ ];
+       113	            patchFlags = finalAttrs.patchFlags or [ ];
+       114	            postPatch = finalAttrs.postPatch or "";
+       115	            preBuild = finalAttrs.preBuild or "";
+       116	            postBuild = finalAttrs.modPostBuild or "";
+       117	            sourceRoot = finalAttrs.sourceRoot or "";
+       118	            setSourceRoot = finalAttrs.setSourceRoot or "";
+       119	            env = finalAttrs.env or { };
+       120	
+       121	            impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
+       122	              "GIT_PROXY_COMMAND"
+       123	              "SOCKS_SERVER"
+       124	              "GOPROXY"
+       125	            ];
+       236	            lib.toInt value
+       237	          else
+       238	            value;
+       239	
+       240	        GOFLAGS = toString (
+       241	          GOFLAGS
+       242	          ++
+       243	            lib.warnIf (lib.any (lib.hasPrefix "-mod=") GOFLAGS)
+       244	              "use `proxyVendor` to control Go module/vendor behavior instead of setting `-mod=` in GOFLAGS"
+       245	              (lib.optional (!finalAttrs.proxyVendor) "-mod=vendor")
+       246	          ++
+       247	            lib.warnIf (builtins.elem "-trimpath" GOFLAGS)
+       248	              "`-trimpath` is added by default to GOFLAGS by buildGoModule when allowGoReference isn't set to true"
+       249	              (lib.optional (!finalAttrs.allowGoReference) "-trimpath")
+       250	        );
+       251	      };
+       252	
+       253	      inherit enableParallelBuilding;
+       254	
+       255	      # If not set to an explicit value, set the buildid empty for reproducibility.
+       256	      ldflags = ldflags ++ lib.optional (!lib.any (lib.hasPrefix "-buildid=") ldflags) "-buildid=";
+       257	
+       258	      configurePhase =
+       259	        args.configurePhase or (
+       260	          ''
+       261	            runHook preConfigure
+       262	
+       263	            export GOCACHE=$TMPDIR/go-cache
+       264	            export GOPATH="$TMPDIR/go"
+       265	            export GOPROXY=off
+       266	            export GOSUMDB=off
+       267	            if [ -f "$NIX_CC_FOR_TARGET/nix-support/dynamic-linker" ]; then
+       268	              export GO_LDSO=$(cat $NIX_CC_FOR_TARGET/nix-support/dynamic-linker)
+       269	            fi
+       270	            cd "$modRoot"
+       271	          ''
+       272	          + lib.optionalString (finalAttrs.vendorHash != null) ''
+       273	            ${
+       274	              if finalAttrs.proxyVendor then
+       275	                ''
+       276	                  export GOPROXY="file://$goModules"
+       277	                ''
+       278	              else
+       279	                ''
+       280	                  rm -rf vendor
+       281	                  cp -r --reflink=auto "$goModules" vendor
+       282	                ''
+       283	            }
+       284	          ''
+       285	          + ''
+       286	            runHook postConfigure
+       287	          ''
+       288	        );
+       289	
+       290	      buildPhase =
+       412	      inherit allowGoReference;
+       413	      disallowedReferences = lib.optional (!finalAttrs.allowGoReference) go;
+       414	
+       415	      passthru = {
+       416	        inherit go;
+       417	        # Canonicallize `overrideModAttrs` as an attribute overlay.
+       418	        # `passthru.overrideModAttrs` will be overridden
+       419	        # when users want to override `goModules`.
+       420	        overrideModAttrs = lib.toExtension overrideModAttrs;
+       421	      }
+[2026-12-01T21:24:30Z] L2 : go de la dérivation
+  go de proxyvendor.nix (buildGo127Module) : /nix/store/94mdpmz6…-go-1.27.4 ; présent : oui ; go1.27.4
+  init.go : sha256 5040e805a75a74d54efd77dec873d7658e70a4ef1798cb174a7fffdc723f1382 ; 2315 lignes
+  import.go : sha256 8ee8ed5198fb5303adc31184661ab80dddceb8249119e2d649d8e71f61b12c50 ; 840 lignes
+  fetch.go : sha256 6091e4e72edf83f6fa96eb98e41a310e24ff5e7712a7763bde8e51d6a5f2844b ; 1272 lignes
+  mode -mod par défaut :
+      1598	
+      1599		if len(ld.modRoots) >= 1 {
+      1600			var goVersion string
+      1601			var versionSource string
+      1602			if ld.inWorkspaceMode() {
+      1603				versionSource = "go.work"
+      1604				if wfg := ld.MainModules.WorkFile().Go; wfg != nil {
+      1605					goVersion = wfg.Version
+      1606				}
+      1607			} else {
+      1608				versionSource = "go.mod"
+      1609				index := ld.MainModules.GetSingleIndexOrNil(ld)
+      1610				if index != nil {
+      1611					goVersion = index.goVersion
+      1612				}
+      1613			}
+      1614			vendorDir := ""
+      1615			if ld.workFilePath != "" {
+      1616				vendorDir = filepath.Join(filepath.Dir(ld.workFilePath), "vendor")
+      1617			} else {
+      1618				if len(ld.modRoots) != 1 {
+      1619					panic(fmt.Errorf("outside workspace mode, but have %v modRoots", ld.modRoots))
+      1620				}
+      1621				vendorDir = filepath.Join(ld.modRoots[0], "vendor")
+      1622			}
+      1623			if fi, err := fsys.Stat(vendorDir); err == nil && fi.IsDir() {
+      1624				if goVersion != "" {
+      1625					if gover.Compare(goVersion, "1.14") < 0 {
+      1626						// The go version is less than 1.14. Don't set -mod=vendor by default.
+      1627						// Since a vendor directory exists, we should record why we didn't use it.
+      1628						// This message won't normally be shown, but it may appear with import errors.
+      1629						cfg.BuildModReason = fmt.Sprintf("Go version in "+versionSource+" is %s, so vendor directory was not used.", goVersion)
+      1630					} else {
+      1631						vendoredWorkspace, err := modulesTextIsForWorkspace(vendorDir)
+      1632						if err != nil {
+      1633							base.Fatalf("go: reading modules.txt for vendor directory: %v", err)
+      1634						}
+      1635						if vendoredWorkspace != (versionSource == "go.work") {
+      1636							if vendoredWorkspace {
+      1637								cfg.BuildModReason = "Outside workspace mode, but vendor directory is for a workspace."
+      1638							} else {
+      1639								cfg.BuildModReason = "In workspace mode, but vendor directory is not for a workspace"
+      1640							}
+      1641						} else {
+      1642							// The Go version is at least 1.14, a vendor directory exists, and
+      1643							// the modules.txt was generated in the same mode the command is running in.
+      1644							// Set -mod=vendor by default.
+      1645							cfg.BuildMod = "vendor"
+      1646							cfg.BuildModReason = "Go version in " + versionSource + " is at least 1.14 and vendor directory exists."
+      1647							return
+      1648						}
+      1649					}
+      1650				} else {
+      1651					cfg.BuildModReason = fmt.Sprintf("Go version in %s is unspecified, so vendor directory was not used.", versionSource)
+      1652				}
+      1653			}
+      1654		}
+      1655	
+      1656		cfg.BuildMod = "readonly"
+      1657	}
+  somme absente de go.sum :
+       180		importer, importerVersion string // optional, but used for additional context
+       181		importerIsTest            bool
+       182	}
+       183	
+       184	func (e *ImportMissingSumError) Error() string {
+       185		var importParen string
+       186		if e.importer != "" {
+       187			importParen = fmt.Sprintf(" (imported by %s)", e.importer)
+       188		}
+       189		var message string
+       190		if e.found {
+       191			message = fmt.Sprintf("missing go.sum entry needed to verify package %s%s is provided by exactly one module", e.importPath, importParen)
+       192		} else {
+       193			message = fmt.Sprintf("missing go.sum entry for module providing package %s%s", e.importPath, importParen)
+       194		}
+       195		var hint string
+       196		if e.importer == "" {
+       818		}
+       819	
+       820		if mustHaveSums(ld) && !modfetch.HaveSum(ld.Fetcher(), mod) {
+       821			return "", false, module.VersionError(mod, &sumMissingError{})
+       822		}
+       823	
+       824		dir, err = ld.Fetcher().Download(ctx, mod)
+       825		return dir, false, err
+       826	}
+       827	
+       828	// mustHaveSums reports whether we require that all checksums
+       829	// needed to load or build packages are already present in the go.sum file.
+       830	func mustHaveSums(ld *Loader) bool {
+       831		return ld.HasModRoot() && cfg.BuildMod == "readonly" && !ld.inWorkspaceMode()
+       832	}
+       833	
+       834	type sumMissingError struct {
+       835		suggestion string
+       836	}
+       837	
+       838	func (e *sumMissingError) Error() string {
+       839		return "missing go.sum entry" + e.suggestion
+       840	}
+       738	func HaveSum(f *Fetcher, mod module.Version) bool {
+       739		f.mu.Lock()
+       740		defer f.mu.Unlock()
+       741		inited, err := f.initGoSum()
+       742		if err != nil || !inited {
+       743			return false
+       744		}
+       745		for _, goSums := range f.sumState.w {
+       746			for _, h := range goSums[mod] {
+       747				if !strings.HasPrefix(h, "h1:") {
+       748					continue
+       749				}
+       750				if !f.sumState.status[modSum{mod, h}].dirty {
+       751					return true
+       752				}
+       753			}
+       754		}
+       755		for _, h := range f.sumState.m[mod] {
+       756			if !strings.HasPrefix(h, "h1:") {
+       757				continue
+       758			}
+       759			if !f.sumState.status[modSum{mod, h}].dirty {
+       760				return true
+       761			}
+       762		}
+       763		return false
+       764	}
+       765	
+       766	// RecordedSum returns the sum if the go.sum file contains an entry for mod.
+       767	// The boolean reports true if an entry was found or
+       768	// false if no entry found or two conflicting sums are found.
+       769	// The entry's hash must be generated with a known hash algorithm.
+       770	// mod.Version may have a "/go.mod" suffix to distinguish sums for
+  somme qui ne concorde pas :
+       863	func checkModSum(f *Fetcher, mod module.Version, h string) error {
+       864		// We lock goSum when manipulating it,
+       865		// but we arrange to release the lock when calling checkSumDB,
+       866		// so that parallel calls to checkModHash can execute parallel calls
+       867		// to checkSumDB.
+       868	
+       869		// Check whether mod+h is listed in go.sum already. If so, we're done.
+       870		f.mu.Lock()
+       871		inited, err := f.initGoSum()
+       872		if err != nil {
+       873			f.mu.Unlock()
+       874			return err
+       875		}
+       876		done := inited && haveModSumLocked(f, mod, h)
+       877		if inited {
+       878			st := f.sumState.status[modSum{mod, h}]
+       879			st.used = true
+       880			f.sumState.status[modSum{mod, h}] = st
+       881		}
+       882		f.mu.Unlock()
+       883	
+       884		if done && mod.Path != "golang.org/toolchain" {
+       885			return nil
+       886		}
+       887	
+       888		// Consult checksum database if appropriate.
+       889		if useSumDB(mod) {
+       890			// Calls base.Fatalf if mismatch detected.
+       891			if err := checkSumDB(mod, h); err != nil {
+       892				return err
+       893			}
+       894		}
+       895	
+       896		if done {
+       897			return nil
+       898		}
+       899	
+       900		// Add mod+h to go.sum, if it hasn't appeared already.
+       901		if inited {
+       902			f.mu.Lock()
+       903			addModSumLocked(f, mod, h)
+       904			st := f.sumState.status[modSum{mod, h}]
+       905			st.dirty = true
+       906			f.sumState.status[modSum{mod, h}] = st
+       907			f.mu.Unlock()
+       908		}
+       909		return nil
+       910	}
+       911	
+       912	// haveModSumLocked reports whether the pair mod,h is already listed in go.sum.
+       913	// If it finds a conflicting pair instead, it calls base.Fatalf.
+       914	// goSum.mu must be locked.
+       915	func haveModSumLocked(f *Fetcher, mod module.Version, h string) bool {
+       916		sumFileName := "go.sum"
+       917		if strings.HasSuffix(f.goSumFile, "go.work.sum") {
+       918			sumFileName = "go.work.sum"
+       919		}
+       920		for _, vh := range f.sumState.m[mod] {
+       921			if h == vh {
+       922				return true
+       923			}
+       924			if strings.HasPrefix(vh, "h1:") {
+       925				base.Fatalf("verifying %s@%s: checksum mismatch\n\tdownloaded: %v\n\t%s:     %v"+goSumMismatch, mod.Path, mod.Version, h, sumFileName, vh)
+       926			}
+       927		}
+       928		// Also check workspace sums.
+       929		foundMatch := false
+       930		// Check sums from all files in case there are conflicts between
+       931		// the files.
+       932		for goSumFile, goSums := range f.sumState.w {
+       933			for _, vh := range goSums[mod] {
+       934				if h == vh {
+       935					foundMatch = true
+       936				} else if strings.HasPrefix(vh, "h1:") {
+       937					base.Fatalf("verifying %s@%s: checksum mismatch\n\tdownloaded: %v\n\t%s:     %v"+goSumMismatch, mod.Path, mod.Version, h, goSumFile, vh)
+       938				}
+       939			}
+       940		}
+       941		return foundMatch
+       942	}
+       943	
+       944	// addModSumLocked adds the pair mod,h to go.sum.
+       945	// goSum.mu must be locked.
+    1173:SECURITY ERROR
+    1183:SECURITY ERROR
+    1193:SECURITY ERROR
+      1168		}
+      1169	}
+      1170	
+      1171	const goSumMismatch = `
+      1172	
+      1173	SECURITY ERROR
+      1174	This download does NOT match an earlier download recorded in go.sum.
+      1175	The bits may have been replaced on the origin server, or an attacker may
+      1176	have intercepted the download attempt.
+      1177	
+      1178	For more information, see 'go help module-auth'.
+      1179	`
+      1180	
+      1181	const sumdbMismatch = `
+      1182	
+      1183	SECURITY ERROR
+      1184	This download does NOT match the one reported by the checksum server.
+      1185	The bits may have been replaced on the origin server, or an attacker may
+[2026-12-01T21:24:31Z] L3 : chaîne d'imports de cmd/traefik jusqu'au module altéré de T1B
+  source /nix/store/iqip331m…-source : dossier vendor absent ; 3:go 1.27.0
+  go.mod:132:	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
+  go.sum:18:cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+  go.sum:19:cloud.google.com/go/auth/oauth2adapt v0.3.1/go.mod h1:B1nM4FJDxoDqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
+  module racine github.com/traefik/traefik/v3 ; modules du require 411 ; paquets vus 2431 ; cible cloud.google.com/go/auth/oauth2adapt atteinte : oui
+    github.com/traefik/traefik/v3/cmd/traefik -> github.com/traefik/traefik/v3/pkg/provider/acme  (import dans cmd/traefik/traefik.go)
+    github.com/traefik/traefik/v3/pkg/provider/acme -> github.com/go-acme/lego/v5/providers/dns  (import dans pkg/provider/acme/provider.go)
+    github.com/go-acme/lego/v5/providers/dns -> github.com/go-acme/lego/v5/providers/dns/gcloud  (import dans github.com/go-acme/lego/v5@v5.7.0/providers/dns/zz_gen_dns_providers.go)
+    github.com/go-acme/lego/v5/providers/dns/gcloud -> google.golang.org/api/dns/v1  (import dans github.com/go-acme/lego/v5@v5.7.0/providers/dns/gcloud/googlecloud.go)
+    google.golang.org/api/dns/v1 -> google.golang.org/api/internal  (import dans google.golang.org/api@v0.316.0/dns/v1/dns-gen.go)
+    google.golang.org/api/internal -> cloud.google.com/go/auth/oauth2adapt  (import dans google.golang.org/api@v0.316.0/internal/creds.go)
+[2026-12-01T21:24:34Z] L4 : T1B tel que mesuré (journal n-gosum4-1)
+  5:  GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+  7:  zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+  8:  h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  56:[2026-12-01T15:13:39Z] t0 : contenu altéré, GOSUMDB=off, empreinte fausse (premier relevé)
+  57-  code 1 ; « got: » de Nix sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; égal au vendorHash : non ; égal à celui de GA (sha256-L6dwmIZy…) : non
+  58-  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 1 ; « connection refused » : 0 ; « proxyconnect » : 0 ; « builder for » : 0 ; lignes « building » : 1
+  80:[2026-12-01T15:13:49Z] t1b : empreinte X, nom neuf
+  81-  dérivation : /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv ; sortie /nix/store/lf5gq2i3……-cdx-temoin-n-gosum-t1b-go-modules, avant l'essai : absente
+  82-  code 0 ; /nix/store/lf5gq2i3……-cdx-temoin-n-gosum-t1b-go-modules
+  83-  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « connection refused » : 0 ; « proxyconnect » : 0 ; « builder for » : 0 ; lignes « building » : 1
+  consommateur de la recette proxyvendor.nix (témoin X3' de test2) : /nix/store/k00dbkkk…-traefik-3.0.0-nix-proxyvendor.drv ; sortie /nix/store/9zi1lbxv…-traefik-3.0.0-nix-proxyvendor : présente, valide
+  goModules de cette dérivation : /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules ; égal à l'ancienne sortie : oui ; GOFLAGS « -trimpath »
+[2026-12-01T21:24:35Z] L5 : prefetch-npm-deps, entrées retenues et intégrité
+  lock.rs : sha256 88e2fe9069eba49ed60573cf48176a0d94e9e5b4a20b45a87603b4e45b72d8b6 ; 417 lignes
+  mod.rs : sha256 b0e40421d73b99b786d85eb56876c0ab3b259445178cadaa1a50385e3ff65d5c ; 372 lignes
+        44	pub(super) fn packages(content: &str) -> anyhow::Result<Vec<Package>> {
+        45	    let lockfile: Lockfile = serde_json::from_str(content)?;
+        46	
+        47	    let mut packages = match lockfile.version {
+        48	        1 => {
+        49	            let initial_url = get_initial_url()?;
+        50	
+        51	            to_new_packages(lockfile.dependencies.unwrap_or_default(), &initial_url)?
+        52	        }
+        53	        2 | 3 => {
+        54	            let (packages_with_resolved, packages_without_resolved): (Vec<_>, Vec<_>) = lockfile
+        55	                .packages
+        56	                .unwrap_or_default()
+        57	                .into_iter()
+        58	                .filter(|(n, _)| !n.is_empty())
+        59	                .partition(|(_, p)| matches!(p.resolved, Some(UrlOrString::Url(_))));
+        60	
+        61	            let total_count = packages_with_resolved.len() + packages_without_resolved.len();
+        62	            warn_unresolved_packages(&packages_without_resolved, total_count);
+        63	
+        64	            packages_with_resolved
+        65	                .into_iter()
+        66	                .map(|(n, p)| Package {
+        67	                    // Use the package's own name if present (for aliases like string-width-cjs -> string-width),
+        68	                    // otherwise extract from the lockfile key
+        69	                    name: Some(p.name.unwrap_or(n)),
+        70	                    ..p
+        71	                })
+        72	                .collect()
+        73	        }
+        74	        _ => bail!(
+        75	            "We don't support lockfile version {}, please file an issue.",
+        76	            lockfile.version
+        77	        ),
+        78	    };
+        79	
+        80	    packages.par_sort_by(|x, y| {
+        81	        x.resolved
+        82	            .partial_cmp(&y.resolved)
+        83	            .expect("resolved should be comparable")
+        84	            .then(
+        85	                // v1 lockfiles can contain multiple references to the same version of a package, with
+        86	                // different integrity values (e.g. a SHA-1 and a SHA-512 in one, but just a SHA-512 in another)
+        87	                y.integrity
+        88	                    .partial_cmp(&x.integrity)
+        89	                    .expect("integrity should be comparable"),
+        90	            )
+        91	    });
+        92	
+        93	    packages.dedup_by(|x, y| x.resolved == y.resolved);
+        94	
+        95	    Ok(packages)
+        18	pub fn lockfile(
+        19	    content: &str,
+        20	    force_git_deps: bool,
+        21	    force_empty_cache: bool,
+        22	) -> anyhow::Result<Vec<Package>> {
+        23	    debug!("parsing lockfile with contents:\n{content}");
+        24	
+        25	    let mut packages = lock::packages(content)
+        26	        .context("failed to extract packages from lockfile")?
+        27	        .into_par_iter()
+        28	        .filter_map(|p| {
+        29	            let n = p.name.clone().unwrap();
+        30	
+        31	            Package::from_lock(p).with_context(|| format!("failed to parse data for {n}")).transpose()
+        32	        })
+        33	        .collect::<anyhow::Result<Vec<_>>>()?;
+        34	
+        35	    if packages.is_empty() && !force_empty_cache {
+        36	        bail!(
+        37	            "No cacheable dependencies were found. Please inspect the upstream `package-lock.json` file and ensure that remote dependencies have `resolved` URLs and `integrity` hashes. If the lockfile is missing this data, attempt to get upstream to fix it via a tool like <https://github.com/jeslie0/npm-lockfile-fix>. If generating an empty cache is intentional and you would like to do it anyways, set `forceEmptyCache = true`."
+        38	        );
+        39	    }
+        40	
+       120	#[derive(Debug)]
+       121	enum Specifics {
+       122	    Registry { integrity: lock::Hash },
+       123	    Git { workdir: TempDir },
+       124	}
+       125	
+       126	impl Package {
+       127	    fn from_lock(pkg: lock::Package) -> anyhow::Result<Option<Package>> {
+       128	        let mut resolved = match pkg
+       129	            .resolved
+       130	            .expect("at this point, packages should have URLs")
+       131	        {
+       132	            UrlOrString::Url(u) => u,
+       133	            UrlOrString::String(_) => panic!("at this point, all packages should have URLs"),
+       134	        };
+       135	
+       136	        if resolved.scheme() == "file" {
+       137	            return Ok(None);
+       138	        }
+       139	
+       140	        let specifics = match get_hosted_git_url(&resolved)? {
+       141	            Some(hosted) => {
+       142	                let body = util::get_url_body_with_retry(&hosted)?;
+       143	
+       144	                let workdir = tempdir()?;
+       145	
+       146	                let tar_path = workdir.path().join("package");
+       147	
+       148	                fs::create_dir(&tar_path)?;
+       149	
+       150	                let mut cmd = Command::new("tar")
+       151	                    .args(["--extract", "--gzip", "--strip-components=1", "-C"])
+       152	                    .arg(&tar_path)
+       153	                    .stdin(Stdio::piped())
+       154	                    .spawn()?;
+       155	
+       156	                cmd.stdin.take().unwrap().write_all(&body)?;
+       157	
+       158	                let exit = cmd.wait()?;
+       159	
+       160	                if !exit.success() {
+       161	                    bail!(
+       162	                        "failed to extract tarball for {}: tar exited with status code {}",
+       163	                        pkg.name.unwrap(),
+       164	                        exit.code().unwrap()
+       165	                    );
+       166	                }
+       167	
+       168	                resolved = hosted;
+       169	
+       170	                Specifics::Git { workdir }
+       171	            }
+       172	            None => Specifics::Registry {
+       173	                integrity: pkg
+       174	                    .integrity
+       175	                    .expect("non-git dependencies should have associated integrity")
+       176	                    .into_best()
+       177	                    .expect("non-git dependencies should have non-empty associated integrity"),
+       178	            },
+       179	        };
+       180	
+       181	        Ok(Some(Package {
+       182	            name: pkg.name.unwrap(),
+       183	            version: pkg.version,
+       184	            url: resolved,
+       185	            specifics,
+       186	        }))
+       187	    }
+[2026-12-01T21:24:35Z] L6 : importNpmLock
+  default.nix : sha256 e10d5c22adeec9b0cf37236f90d49b38925c873cabac0e28de7a733df9829ee8 ; 262 lignes
+        30	  fetchModule =
+        31	    {
+        32	      module,
+        33	      npmRoot ? null,
+        34	      fetcherOpts,
+        35	    }:
+        36	    (
+        37	      if module ? "resolved" && module.resolved != null then
+        38	        (
+        39	          let
+        40	            # Parse scheme from URL
+        41	            mUrl = match "(.+)://(.+)" module.resolved;
+        42	            scheme = elemAt mUrl 0;
+        43	          in
+        44	          (
+        45	            if mUrl == null then
+        46	              (
+        47	                assert npmRoot != null;
+        48	                {
+        49	                  outPath = npmRoot + "/${module.resolved}";
+        50	                }
+        51	              )
+        52	            else if (scheme == "http" || scheme == "https") then
+        53	              (fetchurl (
+        54	                {
+        55	                  url = module.resolved;
+        56	                  hash = module.integrity;
+        57	                }
+        58	                // fetcherOpts
+        59	              ))
+        60	            else if lib.hasPrefix "git" module.resolved then
+        61	              let
+        62	                url = elemAt mUrl 1;
+        63	                urlParts = lib.splitString "#" url;
+        64	                commit = if builtins.length urlParts == 2 then elemAt urlParts 1 else null;
+        65	              in
+        66	              (fetchGit (
+        67	                {
+        68	                  url = "${scheme}://${elemAt urlParts 0}";
+        69	                }
+        70	                // lib.optionalAttrs (commit != null) {
+        71	                  rev = commit;
+        72	                }
+        73	                // fetcherOpts
+        74	              ))
+        75	            else
+        76	              throw "Unsupported URL scheme: ${scheme}"
+        77	          )
+        78	        )
+        79	      else
+        80	        null
+        81	    );
+    30:  fetchModule =
+    135:              packageSourceOverrides.${modulePath} or (fetchModule {
+[2026-12-01T21:24:35Z] L7 : npm, reprise d'une archive tenue pour corrompue ; verrou du scénario
+  rappel, journal cdx-temoin-n-bornes7-lecture-1.log : lignes de pacote/lib/fetcher.js qui nomment EINTEGRITY ou Z_DATA_ERROR :
+    452:       189	  // Note: cacache will raise a EINTEGRITY error if the integrity doesn't match
+    471:       253	    return er.code === 'EINTEGRITY' || er.code === 'Z_DATA_ERROR'
+    652:       161	  err.code = 'EINTEGRITY'
+    677:       349	          if (err.code === 'EINTEGRITY') {
+    682:       354	          if (err.code === 'ENOENT' || err.code === 'EINTEGRITY') {
+    751:  ssri, erreurs EINTEGRITY :
+    752:    117:      err.code = 'EINTEGRITY'
+    753:    454:          code: 'EINTEGRITY',
+    754:    477:    err.code = 'EINTEGRITY'
+    755:    494:        code: 'EINTEGRITY',
+    768:       117	      err.code = 'EINTEGRITY'
+  verrou du scénario (copie de la sixième passe) : présent ; entrées hors racine 72 ; sans intégrité 0 ; sans resolved 0 ; à deux empreintes 71
+  entrée de debug : {"version":"4.3.4","resolved":"https://registry.npmjs.org/debug/-/debug-4.3.4.tgz","integrity":"sha512-PRWFHuSU3eDtQ…","dependencies":{"ms":"2.1.2"}}
+CODE DE SORTIE 0
+2026-12-01T21:24:35Z
