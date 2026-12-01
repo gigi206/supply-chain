@@ -8178,8 +8178,8 @@ Ce qu'elles donnent :
 - **L5 et L8, prefetch-npm-deps** :
   - pour un verrou v2 ou v3, seules les entrées qui ont une adresse `resolved` sont gardées (`lock.rs`, l. 53 à 73) ;
   - pour une entrée qui ne vient pas de git, `integrity` est exigée par un `expect` : « non-git dependencies should have associated integrity » (`parse/mod.rs`, l. 172 à 178) ;
-  - le verrou est lu (`parse::lockfile`, `main.rs`, l. 422) avant toute récupération d'archive (l. 450 à 468) ou de packument (l. 470 à 478) ;
-  - le calcul d'intégrité de `Cache::put` (sixième passe, L2) ne sert donc qu'aux entrées git et aux packuments, qui n'ont pas d'intégrité (`main.rs`, l. 164).
+  - le verrou est lu (`parse::lockfile`, `main.rs`, l. 422) avant toute récupération d'archive (l. 450 à 468) ou de packument (l. 470 à 478) ; *(Borné après relecture indépendante, `n-bornes8-lecture3-1`, S2 : vrai pour une entrée du registre ; une entrée git est récupérée pendant la lecture même du verrou, `parse/mod.rs`, l. 140 à 142.)*
+  - le calcul d'intégrité de `Cache::put` (sixième passe, L2) ne sert donc qu'aux entrées git et aux packuments, qui n'ont pas d'intégrité (`main.rs`, l. 164). *(Journalisé après relecture indépendante : `n-bornes8-lecture3-1`, S2, `main.rs`, l. 164, et `parse/mod.rs`, l. 212 à 217, où l'intégrité d'une entrée git vaut `None`.)*
 - **L6 et L9, importNpmLock** : pour une adresse http(s), `fetchurl { url = module.resolved; hash = module.integrity; }`, sans contrôler que `integrity` existe (l. 52 à 59). Chaque résultat va dans le verrou réécrit (l. 135 et 142), puis dans un `toJSON` de la dérivation (l. 175).
 - **L7, npm** :
   - pacote tient une archive pour corrompue sur `EINTEGRITY` ou `Z_DATA_ERROR` (`fetcher.js`, l. 253, rappel de `n-bornes7-lecture-1`) ;
@@ -8201,7 +8201,7 @@ Ce qu'elles donnent :
   Passage à sec `n-npm-fetch8-sec-1` :
   - le verrou NS ne diffère du verrou d'origine que par l'intégrité de `debug` ;
   - NS0 et NS1 ne diffèrent que par `name` et `src`, NV5 et NV9 que par `name` ;
-  - NC0 est égale à celle de la sixième passe ;
+  - NC0 est égale à celle de la sixième passe ; *(précisé après relecture indépendante : même préfixe de 8 caractères, le journal de la sixième passe ne gardant que ce préfixe)*
   - le témoin sans réseau altère un seul octet des données du membre `.js`, et l'archive se relit.
 
 **Prédictions** (écrites avant tout lancement ; « préfixées » = lignes du journal de Nix au nom de la dérivation) :
@@ -8229,7 +8229,7 @@ Ce qu'elles donnent :
   - NIC1 refuse sans aucune ligne « zlib » ni « TAR_ ».
 
   pacote n'écrit pas le code d'erreur dans son avertissement (L7). Les lignes `EINTEGRITY` sont relevées, mais elles ne sont pas un critère : NC1 n'en avait aucune.
-- **NS** : un refus de NS1 avant tout tunnel, et un refus d'IL1 à l'évaluation, diraient que les deux voies de nixpkgs refusent une entrée du registre sans intégrité, avant de récupérer quoi que ce soit.
+- **NS** : un refus de NS1 avant tout tunnel, et un refus d'IL1 à l'évaluation, diraient que les deux voies de nixpkgs refusent une entrée du registre sans intégrité, avant de récupérer quoi que ce soit. *(Borné après relecture indépendante, `n-bornes8-lecture3-1`, S1 et S3 : sur ce verrou, qui n'a aucune entrée git. Une entrée git est récupérée pendant la lecture du verrou par prefetch-npm-deps, et par le `fetchGit` intégré, à l'évaluation, dans importNpmLock, l. 60 à 74.)*
   - Ce qui suivrait si l'une acceptait ne sera pas lancé à cette passe.
   - NS0 et NS1 diffèrent aussi par leur nom, propre à chaque essai.
 
@@ -8266,7 +8266,7 @@ Les deux ont tourné en même temps. Les accès réseau prévus sont T8, NS0, NV
 | IL1 | « attribute 'integrity' missing » | **tenu** : code 1 ; « error: attribute 'integrity' missing », à `import-npm-lock/default.nix:56:26`, `hash = module.integrity;` |
 | NV9 | code 1, G9 ≠ NH et ≠ G5, copie valide sous G9, un fichier du cache égal au corps altéré | **tenu** : code 1, « hash mismatch » 1, G9 = `sha256-n46Q9Y6t…`, différente de NH et de G5 ; 66 réponses 200, conformes au verrou ; 1 altération (forme gzip) ; copie `g2naaisw…` valide, dériveur NV9 ; au cache, 65 fichiers conformes à leur chemin, et 1 qui ne l'est pas, `sha512/3d15851ee494dde0…`, égal au corps altéré envoyé |
 | NC0 | code 0, comptes de la sixième passe, `debug` 4.3.4, 62 entrées | **tenu** : code 0 ; Validating, Fixing lockfile, Making cache writable, Installing : 1 chacun ; « seems to be corrupted » 0 ; `debug` 4.3.4 ; 62 entrées |
-| NIC1 | refus ; « seems to be corrupted » ≥ 1 ; « zlib » 0 ; « TAR_ » 0 ; `ENOTCACHED` ≥ 1 ; sortie absente | **tenu** : code 1 ; « seems to be corrupted » 2, au nom de `debug` et de l'intégrité du verrou (« Refreshing cache », puis « Trying again ») ; « zlib » 0, « TAR_ » 0, `EINTEGRITY` 0 ; `ENOTCACHED` 1 ; « npm failed to install dependencies » 1 ; sortie absente ; la copie sous G9 reste valide |
+| NIC1 | refus ; « seems to be corrupted » ≥ 1 ; « zlib » 0 ; « TAR_ » 0 ; `ENOTCACHED` ≥ 1 ; sortie absente | **tenu** : code 1 ; « seems to be corrupted » 2, au nom de `debug` et de l'intégrité du verrou (« Refreshing cache », puis « Trying again ») *(précisé après relecture indépendante : seul le premier dépend de `isDataCorruptionError` ; le second dépend de `isRetriableError`, qui admet aussi `ENOENT` et `EISDIR`, `fetcher.js`, l. 273 à 277, `n-bornes8-lecture3-1`, S4)* ; « zlib » 0, « TAR_ » 0, `EINTEGRITY` 0 ; `ENOTCACHED` 1 ; « npm failed to install dependencies » 1 ; sortie absente ; la copie sous G9 reste valide |
 
 **Relecture des journaux bruts de GC0 à GC2** (`n-gomod-conso-relecture-1`) :
 - chaque construction passe les phases de stdenv jusqu'à `buildPhase`, puis « Building subPackage ./cmd/traefik » ;
@@ -8279,10 +8279,10 @@ Les deux ont tourné en même temps. Les accès réseau prévus sont T8, NS0, NV
   - Elle refuse **au même message**, que les modules soient ceux de T1B (GC1) ou ceux d'origine (GC0). Le refus vient donc de la ligne absente, pas du contenu. go ne télécharge pas le module.
   - Si `go.sum` est rétabli et que la FOD altérée est gardée sous la même empreinte, la construction refuse aussi, cette fois par l'empreinte du zip (GC2).
   - L'altération acceptée par la FOD de T1B ne donne donc pas de binaire, **sur ces trois essais**.
-  - *Borne* : seul `proxyVendor` est mesuré. Le mode `vendor` (`-mod=vendor`, `module.nix`, l. 245) n'est ni lu ni mesuré ici.
-- **npm, contrôle d'intégrité seul** : sur une archive altérée d'un octet, restée gzip et tar valides, l'installation refuse `debug`, et aucune ligne ne parle de zlib ni de tar.
-  - pacote ne tient une archive pour corrompue que sur `EINTEGRITY` ou `Z_DATA_ERROR` (L7).
-  - Les octets lus par npm sont ceux que T8 a vérifiés : même sha512 que l'ALTÉRÉ de T8 et de NV9, fichier du cache égal au corps altéré. `Z_DATA_ERROR` est donc exclu, et c'est le contrôle d'intégrité qui arrête l'archive. **Déduit** : le code `EINTEGRITY` lui-même n'est écrit nulle part (0 ligne).
+  - *Borne* : seul `proxyVendor` est mesuré. Le mode `vendor` (`-mod=vendor`, `module.nix`, l. 245) n'est ni lu ni mesuré ici. *(Corrigé après relecture indépendante : lu en partie, l. 245 et 278 à 282 au journal `n-bornes8-lecture-1`, non mesuré. Ni mesurée ni listée non plus : une recette dont `GOFLAGS` porte `-mod=mod`, que `module.nix` laisse passer avec un avertissement, l. 243 et 244 ; `mustHaveSums` ne vaut qu'en `readonly`, `import.go`, l. 830 à 832.)*
+- **npm, contrôle d'intégrité seul** : sur une archive altérée d'un octet, restée gzip et tar valides, l'installation refuse `debug`, et aucune ligne ne parle de zlib ni de tar. *(Précisé après relecture indépendante : l'archive est recompressée, 13 254 octets contre 13 252 ; c'est le tar décompressé qui ne diffère que d'un octet. Compté ensuite, `n-bornes8-lecture3-1`, S5 : 0 « npm warn tar », 0 ligne qui nomme tar hors « tarball » ; pacote écrit une erreur tar par son seul message, `fetcher.js`, l. 395 et 396.)*
+  - pacote ne tient une archive pour corrompue que sur `EINTEGRITY` ou `Z_DATA_ERROR` (L7). *(Précisé après relecture indépendante : c'est la condition du premier avertissement, « cached data … Refreshing cache », `fetcher.js`, l. 301 à 304 ; la déduction repose sur lui seul.)*
+  - Les octets lus par npm sont ceux que T8 a vérifiés : même sha512 que l'ALTÉRÉ de T8 et de NV9, fichier du cache égal au corps altéré. *(Sha512 complets journalisés après relecture indépendante, `n-bornes8-lecture3-1`, S6 : le journal des essais les coupait à 200 caractères.)* `Z_DATA_ERROR` est donc exclu, et c'est le contrôle d'intégrité qui arrête l'archive. **Déduit** : le code `EINTEGRITY` lui-même n'est écrit nulle part (0 ligne). *(Borné après relecture indépendante : 0 ligne parmi celles du journal de Nix préfixées par le nom de la dérivation ; le journal complet de npm, `/build/cache/_logs/…-debug-0.log`, est resté dans le bac à sable, ni gardé ni lu.)*
   - Nix, lui, a accepté ce contenu sous G9 (NV9, comme NV8).
 - **npm, entrée sans intégrité** : les deux voies de nixpkgs refusent une entrée du registre sans intégrité, avant de récupérer quoi que ce soit :
   - fetchNpmDeps : prefetch-npm-deps panique à la lecture du verrou, sans aucun tunnel (NS1) ;
@@ -8311,7 +8311,7 @@ Il y a 7 chemins, dont 5 valides. Leur effacement par [`n-bornes8-nettoyage.sh`]
 - la copie au store du verrou NS, référencée par la dérivation de NS1.
 
 **Dossiers de banc dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** :
-- le dossier `n-npm-fetch8/certificat` (certificat et clé de banc) est effacé, à 21:35:24 UTC ;
+- le dossier `n-npm-fetch8/certificat` (certificat et clé de banc) est effacé, à 21:35:24 UTC ; *(l'heure vient du `date -u` de la commande d'effacement, hors journal ; l'absence est relevée par `n-bornes8-lecture3-1`, S7)*
 - sont gardés : `n-gomod-conso`, que relit `n-gomod-conso-relecture.sh` ; `n-npm-fetch8`, sans le certificat, d'où `n-bornes8-nettoyage.sh` tire la dérivation de NC0 et la copie du verrou NS ; `n-gosum4`, d'où `n-gomod-conso.sh` tire le `go.sum` de GR et le proxy altéré.
 
 **Restent non mesurés**, sans prétendre à l'exhaustivité :
@@ -8324,7 +8324,7 @@ Il y a 7 chemins, dont 5 valides. Leur effacement par [`n-bornes8-nettoyage.sh`]
 - npm :
   - le code `EINTEGRITY` lui-même, que pacote n'écrit pas ;
   - une entrée git sans intégrité, dont prefetch-npm-deps calcule l'empreinte ;
-  - une entrée sans adresse `resolved`, que prefetch-npm-deps laisse hors du cache avec un avertissement ;
+  - une entrée sans adresse `resolved`, que prefetch-npm-deps laisse hors du cache avec un avertissement ; *(corrigé après relecture indépendante : déjà mesuré pour des paquets locaux, `cdx-temoin-npm-fetch-2`, « 10 out of 81 packages … will not be cached » ; reste une entrée du registre sans `resolved`, et ce que npm en fait)*
 - Nix : l'environnement du processus démon (privilège).
 
 Ce qui revient au propriétaire ne change pas :
@@ -8335,5 +8335,63 @@ Ce qui revient au propriétaire ne change pas :
 - la décision sur le constat M2.
 
 S'y ajoute la relecture de cette passe avant toute poussée.
+
+**Aucune recommandation.**
+
+### Corrections après relecture indépendante (01/12/2026, 21:55:31 UTC)
+
+**Relecture** : le conseiller est indisponible. Les deux sections ci-dessus ont été relues par un sous-agent, en lecture seule, face aux journaux, aux scripts et aux sources du store. Il a relevé **13 points**, dont 3 de gravité moyenne. **Aucun ne contredit un verdict.**
+
+Chaque point a été vérifié. Ce qui n'était pas journalisé l'est maintenant, par [`n-bornes8-lecture3.sh`](cdx-temoins/n-bornes8-lecture3.sh), journal [cdx-temoin-n-bornes8-lecture3-1](resultats/cdx-temoin-n-bornes8-lecture3-1.log), sans réseau ni construction. Les notes en italique des deux sections portent les corrections.
+
+**Gravité moyenne** :
+1. **« avant de récupérer quoi que ce soit » dépasse l'essai**.
+   - Le verrou mesuré n'a aucune entrée git : 71 adresses sur registry.yarnpkg.com et 1 sur registry.npmjs.org (S1).
+   - Pour une entrée git, les deux voies récupèrent quelque chose pendant la lecture du verrou :
+     - prefetch-npm-deps, dans `parse::lockfile` même (`parse/mod.rs`, l. 140 à 142, S2) ;
+     - importNpmLock, par le `fetchGit` intégré, à l'évaluation (`fetchGit` n'est pas parmi ses arguments, S3).
+   - Le verdict NS est donc borné à ce verrou.
+2. **Les deux « seems to be corrupted » de NIC1 n'ont pas la même condition** (S4) :
+   - « cached data … Refreshing cache » dépend de `isDataCorruptionError` (`EINTEGRITY` ou `Z_DATA_ERROR`, l. 252 et 253) ;
+   - « tarball data … Trying again » dépend de `isRetriableError`, qui admet aussi `ENOENT` et `EISDIR` (l. 273 à 277). Il vient après que le contenu a été retiré du cache.
+
+   La déduction du contrôle d'intégrité repose sur le premier seul.
+3. **Un levier `gomod` manquait à « Restent non mesurés »** : une recette dont `GOFLAGS` porte `-mod=mod`.
+   - `module.nix` la laisse passer avec un avertissement (l. 243 et 244).
+   - `mustHaveSums` ne vaut qu'en `readonly` (`import.go`, l. 830 à 832), et le consommateur pose `GOSUMDB=off`.
+   - Le refus de GC0 et GC1 repose sur le mode `readonly` par défaut.
+
+**Gravité faible** :
+4. **`EINTEGRITY`** : « nulle part » est ramené aux lignes préfixées du journal de Nix. Le journal complet de npm (`/build/cache/_logs/…-debug-0.log`) est resté dans le bac à sable de la construction (S5).
+5. **Sha512 de l'altération** : le journal des essais coupait les lignes ALTÉRÉ à 200 caractères. S6 donne les sha512 complets, égaux deux à deux :
+   - ALTÉRÉ de T8 et de NV9 ;
+   - archive reçue par curl ;
+   - fichier du cache de NV9 rangé sous l'intégrité du verrou. L'intégrité du verrou en diffère.
+6. **Effacement du certificat de banc** : l'heure, 21:35:24 UTC, vient du `date -u` de la commande d'effacement, hors journal. L'absence du dossier est relevée par S7.
+7. **`main.rs`, l. 164, et l'intégrité `None` d'une entrée git** (`parse/mod.rs`, l. 212 à 217) : journalisées par S2.
+8. **« note datée »** : les notes de correction de `n-bornes8-nettoyage.sh` et de `n-gomod-conso.sh` n'avaient pas de date. Elles portent maintenant « corrigé le 01/12/2026 ».
+9. **NC0 « égale » à celle de la sixième passe** : la comparaison porte sur le même préfixe de 8 caractères, seul gardé par le journal de la sixième passe.
+10. **« ni tar »** : « TAR_ » ne suffisait pas, puisque pacote écrit une erreur tar par son seul message (`fetcher.js`, l. 395 et 396). S5 compte 0 « npm warn tar », et 0 ligne qui nomme tar hors « tarball ».
+11. **« archive altérée d'un octet »** : l'archive livrée est recompressée, 13 254 octets contre 13 252. C'est le tar décompressé qui ne diffère que d'un octet.
+12. **Mode `vendor` « ni lu »** : il est lu en partie (l. 245 et 278 à 282 au journal `n-bornes8-lecture-1`), et non mesuré.
+13. **Entrée sans `resolved`** : c'est déjà mesuré pour des paquets locaux (`cdx-temoin-npm-fetch-2`, « 10 out of 81 packages … will not be cached »). Reste une entrée du registre sans `resolved`, et ce que npm en fait.
+
+**Remarque** : S5 compte 27 lignes préfixées pour NIC1, contre 28 au journal des essais. Vérifié : la dernière ligne préfixée est vide, et la substitution de commande de S5 la retire.
+
+**Restent non mesurés**, mis à jour, sans prétendre à l'exhaustivité :
+- la FOD elle-même sous un DNS ou un pare-feu changés : **sans privilège, cela ne se mesure plus** ;
+- le paquet privé de yarn 4 : **borne composée, non lancée** ;
+- `gomod` :
+  - le lien entre le tunnel vers storage.googleapis.com et une redirection ;
+  - le consommateur en mode `vendor` (`proxyVendor = false`) d'une FOD altérée ;
+  - une recette dont `GOFLAGS` porte `-mod=mod` ;
+  - la suite de « go get … », que go propose, jouée hors de Nix ;
+- npm :
+  - le code `EINTEGRITY` lui-même, absent du journal de Nix ;
+  - une entrée git sans intégrité, que les deux voies récupèrent pendant la lecture du verrou ;
+  - une entrée du registre sans `resolved` ;
+- Nix : l'environnement du processus démon (privilège).
+
+Ce qui revient au propriétaire ne change pas. L'effacement des 7 copies de banc reste **à demander**.
 
 **Aucune recommandation.**

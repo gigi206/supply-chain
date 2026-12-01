@@ -10,7 +10,7 @@
 # recalculée doit être celle du journal n-gosum4-1. Le mode sec ne construit rien. Le mode lancer construit GC0, GC1 et
 # GC2, chacun sous une garde de 1800 s, avec --max-jobs 1 et --cores 6. Ne sont comptées que les lignes du journal de
 # Nix préfixées par le nom de la dérivation (Nix répète la fin du journal dans son message d'erreur).
-# (corrigé après le passage à sec n-gomod-conso-sec-1 : la FOD de T1B a des attributs structurés (module.nix, l. 103) ; sa
+# (corrigé le 01/12/2026, après le passage à sec n-gomod-conso-sec-1 : la FOD de T1B a des attributs structurés (module.nix, l. 103) ; sa
 #  source se lit dans structuredAttrs, et non dans env, où le passage comparait une valeur absente)
 source "$(dirname "$0")/commun.sh"
 mode=${1:-sec}

@@ -13,7 +13,7 @@
 # Le mode sec relève l'état, les racines, les référents hors de la liste, la taille selon du et, pour un chemin valide, la
 # taille de son NAR. Le mode lancer passe la liste entière à nix-store --delete, qui refuse tout chemin encore vivant, puis
 # relève l'état après. Rien d'autre n'est effacé.
-# (corrigé après le passage à sec n-bornes8-nettoyage-sec-1 : sous nullglob, posé par commun.sh, un motif sans
+# (corrigé le 01/12/2026, après le passage à sec n-bornes8-nettoyage-sec-1 : sous nullglob, posé par commun.sh, un motif sans
 #  correspondance laissait ls -d sans argument, qui écrit « . » ; chaque sortie absente comptait donc 1 chemin. Le compte
 #  se fait maintenant sur un tableau)
 source "$(dirname "$0")/commun.sh"

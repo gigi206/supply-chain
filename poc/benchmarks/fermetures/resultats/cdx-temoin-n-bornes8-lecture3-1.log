@@ -1,0 +1,111 @@
+2026-12-01T21:54:14Z
+[2026-12-01T21:54:14Z] S1 : verrou du scénario (/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch8/src/package-lock.json)
+        1 https://registry.npmjs.org
+       71 https://registry.yarnpkg.com
+  entrées dont resolved commence par git ou nomme github : 0
+[2026-12-01T21:54:14Z] S2 : prefetch-npm-deps
+        25	    let mut packages = lock::packages(content)
+        26	        .context("failed to extract packages from lockfile")?
+        27	        .into_par_iter()
+        28	        .filter_map(|p| {
+        29	            let n = p.name.clone().unwrap();
+        30	
+        31	            Package::from_lock(p).with_context(|| format!("failed to parse data for {n}")).transpose()
+        32	        })
+        33	        .collect::<anyhow::Result<Vec<_>>>()?;
+       140	        let specifics = match get_hosted_git_url(&resolved)? {
+       141	            Some(hosted) => {
+       142	                let body = util::get_url_body_with_retry(&hosted)?;
+       212	    pub fn integrity(&self) -> Option<&lock::Hash> {
+       213	        match &self.specifics {
+       214	            Specifics::Registry { integrity } => Some(integrity),
+       215	            Specifics::Git { .. } => None,
+       216	        }
+       217	    }
+       155	                    // e.g., "https://registry.npmjs.org/@types%2freact-dom" not "@types/react-dom"
+       156	                    // We must use the encoded form in both the cache key string AND the metadata URL
+       157	
+       158	                    // Cache with corgiDoc header (for initial requests)
+       159	                    cache
+       160	                        .put(
+       161	                            format!("make-fetch-happen:request-cache:{packument_url}"),
+       162	                            packument_url.clone(),
+       163	                            &normalized_data,
+       164	                            None, // Packuments don't have integrity hashes
+       165	                            Some(ReqHeaders {
+       166	                                accept: String::from(CORGI_DOC),
+       167	                            }),
+       168	                        )
+[2026-12-01T21:54:14Z] S3 : importNpmLock, arguments
+         1	{
+         2	  lib,
+         3	  fetchurl,
+         4	  stdenv,
+         5	  callPackages,
+         6	  runCommand,
+         7	  cctools,
+         8	}:
+         9	
+        10	let
+        11	  inherit (builtins)
+        12	    match
+[2026-12-01T21:54:14Z] S4 : pacote, avertissements et erreur tar
+       248	      : this.defaultIntegrityAlgorithm
+       249	  }
+       250	
+       251	  // TODO: check error class, once those are rolled out to our deps
+       252	  isDataCorruptionError (er) {
+       253	    return er.code === 'EINTEGRITY' || er.code === 'Z_DATA_ERROR'
+       254	  }
+       255	
+       256	  // override the types getter
+       257	  get types () {
+       258	    return false
+       259	  }
+       260	
+       261	  #assertType () {
+       262	    if (this.types && !this.types.includes(this.spec.type)) {
+       263	      throw new TypeError(`Wrong spec type (${
+       264	        this.spec.type
+       265	      }) for ${
+       266	        this.constructor.name
+       267	      }. Supported types: ${this.types.join(', ')}`)
+       268	    }
+       269	  }
+       270	
+       271	  // We allow ENOENTs from cacache, but not anywhere else.
+       272	  // An ENOENT trying to read a tgz file, for example, is Right Out.
+       273	  isRetriableError (er) {
+       274	    // TODO: check error class, once those are rolled out to our deps
+       275	    return this.isDataCorruptionError(er) ||
+       276	      er.code === 'ENOENT' ||
+       277	      er.code === 'EISDIR'
+       278	  }
+       279	
+       280	  // Mostly internal, but has some uses
+       388	        resolve({
+       389	          resolved: this.resolved,
+       390	          integrity: this.integrity && String(this.integrity),
+       391	          from: this.from,
+       392	        })
+       393	      })
+       394	
+       395	      extractor.on('error', er => {
+       396	        log.warn('tar', er.message)
+       397	        log.silly('tar', er)
+       398	        reject(er)
+[2026-12-01T21:54:14Z] S5 : journal brut de Nix de NIC1 (/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch8/sorties/nic1.log)
+  lignes préfixées : 27 ; « npm warn » : 5 ; « npm warn tar » : 0 ; lignes qui contiennent « tar » hors « tarball » : 0
+    | npm warn tarball cached data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be 
+    | npm warn tarball tarball data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be
+  journal complet de npm nommé par l'erreur : /build/cache/_logs/2026-12-01T21_32_44_950Z-debug-0.log ; dans le bac à sable de la construction, non gardé
+[2026-12-01T21:54:14Z] S6 : sha512 complets
+  ALTÉRÉ de T8 : 28c862faedc307e4b72257a68b5fb2b5d0407a0543e922884ddcbf5d7c7328254a5ad070f9c34247543a1dcc0a8efe6475d381a39a836e8e8e3230a8f46cd0d2
+  ALTÉRÉ de NV9 : 28c862faedc307e4b72257a68b5fb2b5d0407a0543e922884ddcbf5d7c7328254a5ad070f9c34247543a1dcc0a8efe6475d381a39a836e8e8e3230a8f46cd0d2
+  archive reçue par curl (T8) : 28c862faedc307e4b72257a68b5fb2b5d0407a0543e922884ddcbf5d7c7328254a5ad070f9c34247543a1dcc0a8efe6475d381a39a836e8e8e3230a8f46cd0d2
+  fichier du cache de NV9 sous l'intégrité du verrou (/nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps/_cacache/content-v2/sha512/3d/15/851ee494dde0ed4093ef9cd63b25c91eb758f4b793ae3ac1733cfcec7a40f9d9997ca947c520f122b305ea22f1d61951ce817fbb1bfbc234d85e870c5f91) : 28c862faedc307e4b72257a68b5fb2b5d0407a0543e922884ddcbf5d7c7328254a5ad070f9c34247543a1dcc0a8efe6475d381a39a836e8e8e3230a8f46cd0d2
+  égaux deux à deux : T8 et NV9 oui ; T8 et curl oui ; T8 et cache oui ; intégrité du verrou face au fichier : différente
+[2026-12-01T21:54:14Z] S7 : dossier du certificat de banc
+  /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch8/certificat : absent
+CODE DE SORTIE 0
+2026-12-01T21:54:14Z
