@@ -171,3 +171,7 @@ DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-5 TAG_07D=go-amont-1 ACCORD="<réponse du p
 ```
 
 La ligne recopiée dans `rejeu-bloc-go-amont-1/entree.log` sera relue avant la suite.
+
+## Accord de lancement (note de 2026-12-01T14:38:16Z)
+
+Accord du propriétaire, verbatim, à 2026-12-01T14:38:02Z (journal de la session) : « Lance, reprises comprises », en réponse à « Je lance le rejeu de zéro « go-amont-1 » ? ». Il couvre ce qu'énumère « Ce que couvre l'accord » et les reprises par `DEPUIS=` à l'étape en échec, sous un libellé, un `TAG_05` et un `TAG_07D` neufs, sans nouveau démontage ni retrait de PipelineRuns. Recopié tel quel dans `ACCORD`.
