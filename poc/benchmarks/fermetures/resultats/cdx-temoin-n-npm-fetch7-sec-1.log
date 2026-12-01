@@ -1,0 +1,30 @@
+2026-12-01T20:45:24Z
+[2026-12-01T20:45:24Z] mode sec ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; « got: » de NV5 (journal cdx-temoin-n-npm-fetch6-1.log) : sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch7/src
+  verrou identique à celui de n-npm-fetch3 : oui ; adresses : 72 ; sans intégrité : 0
+  NV5 recalculée égale à celle du journal cdx-temoin-n-npm-fetch6-1.log : oui
+  NV7 : /nix/store/lskxh09xnbry9004lfgsfyjv2vfc1ncd-cdx-temoin-n-npm-nv7-npm-deps.drv
+  NV8 (sous le « got: » de NV5, à refaire au lancement sous celui de NV7) : /nix/store/q9khlk91hqw5vpprf5g6zlahi2rsif5i-cdx-temoin-n-npm-nv7-npm-deps.drv
+  clés d'env qui diffèrent entre NV5 et NV7 : SSL_CERT_FILE buildPhase hash name out outputHash ; entre NV7 et NV8 : SSL_CERT_FILE buildPhase hash out outputHash
+  chemin demandé de NV7 /nix/store/2h5bd86f…-cdx-temoin-n-npm-nv7-npm-deps : absent, invalide ; égal à la sortie de NV7 : oui
+  chemin de NV8 /nix/store/zmj7p6j3…-cdx-temoin-n-npm-nv7-npm-deps : absent, invalide ; égal à la sortie de NV8 : oui
+  NC0 : /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv ; NC1 (npmDeps sous le « got: » de NV5, à refaire au lancement) : /nix/store/y7jnw7hy…-cdx-temoin-n-npm-nc1-0.drv
+  clés d'env qui diffèrent entre NC0 et NC1 : name npmDeps out pname
+  npmDeps de NC1 égal à la sortie de NV8 : oui ; npmDeps de NC0 : /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps, absent, invalide ; égal au chemin fixe de NH sous le nom de npm-fetch.nix : oui
+  nc0 : name cdx-temoin-n-npm-nc0-0 ; makeCacheWritable 1 ; NIX_NPM_FETCHER_VERSION 1 ; npmFlags --ignore-scripts ; nodejs /nix/store/b71pp6v8…-nodejs-24.22.3 
+  nc1 : name cdx-temoin-n-npm-nc1-0 ; makeCacheWritable 1 ; NIX_NPM_FETCHER_VERSION 1 ; npmFlags --ignore-scripts ; nodejs /nix/store/b71pp6v8…-nodejs-24.22.3 
+  à sec, /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv : these 2 derivations will be built: 
+  à sec, /nix/store/y7jnw7hy…-cdx-temoin-n-npm-nc1-0.drv : these 2 derivations will be built: 
+  sorties attendues des consommateurs : NC0 /nix/store/4949pdjv…-cdx-temoin-n-npm-nc0-0 (absent, invalide) ; NC1 /nix/store/r0zjxrcx…-cdx-temoin-n-npm-nc1-0 (absent, invalide)
+  archive à altérer : /debug/-/debug-4.3.4.tgz ; adresses du verrou sur registry.npmjs.org : 1 ; dont celle-ci : 1
+  port à l'écoute : 18462 0
+  certificat « bon » : openssl code 0 ; subject=CN=banc-mitm-fermetures ; SAN  DNS:registry.yarnpkg.com, DNS:registry.npmjs.org ; clé : droits 600
+  dossier des certificats : droits 700
+[2026-12-01T20:45:30Z] témoin du proxy à terminaison TLS, sans réseau (espace réseau neuf, lo seule)
+/home/gigi/.local/share/mise/installs/python/3.13.12/bin/python3: can't open file '/debug/-/debug-4.3.4.tgz/proxy-mitm.py': [Errno 2] No such file or directory
+_: line 7: kill: (1133475) - No such process
+  t1 : curl code 2 ; statut  ; curl: The file 
+  code de unshare : 0
+[2026-12-01T20:45:36Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T20:45:36Z

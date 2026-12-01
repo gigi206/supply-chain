@@ -1,0 +1,15 @@
+2026-12-01T20:48:16Z
+[2026-12-01T20:48:16Z] mode sec
+  E1 recalculée avec nix-echec.nix complété : /nix/store/a1cb32j9…-cdx-temoin-n-echec-e1.drv ; égale à celle du journal cdx-temoin-n-nix-echec-1.log : oui
+  E2 recalculée avec nix-echec.nix complété : /nix/store/hfmy81q6…-cdx-temoin-n-echec-e2.drv ; égale à celle du journal cdx-temoin-n-nix-echec-1.log : oui
+  E3 recalculée avec nix-echec.nix complété : /nix/store/xn3h7nh7…-cdx-temoin-n-echec-e3.drv ; égale à celle du journal cdx-temoin-n-nix-echec-1.log : oui
+  E5 égale à celle du premier passage à sec (n-nix-mismatch-sec-1) : oui
+  E5 : /nix/store/m9awpivg…-cdx-temoin-n-echec-e5.drv -> /nix/store/6ky17hf8…-cdx-temoin-n-echec-e5 ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; creer 1
+    sortie égale au chemin fixe de l'empreinte fausse : oui ; chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+    texte du constructeur : « exit 0 » 1 ; « exit 1 » 0
+  poste : candidat 1 /etc/ssl/certs/ca-certificates.crt : 180744 octets, sha256 67518dcdea3c2d09 ; candidat 2 /nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt : 530886 octets, sha256 1f3bd399c0b37191 ; identiques : non
+  réglages vus par le client : auto-optimise-store = true;sandbox = true;ssl-cert-file = /etc/ssl/certs/ca-certificates.crt;
+[2026-12-01T20:48:18Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T20:48:18Z

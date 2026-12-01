@@ -7839,3 +7839,122 @@ Le conseiller tient les verdicts. Il a demandé trois choses :
 - dans `~/.cache/supply-chain-argo-l3/`, les dossiers `cdx-temoins/n-nix-echec`, `n-gosum8-direct` et `n-npm-fetch6` (sans leur dossier `certificat`, déjà effacé), ainsi que `nix-src-2.34.9` et `sources-tierces`, que relisent les scripts de lecture.
 
 **Aucune recommandation.**
+
+## Bornes restantes, sixième passe : cadrage et prédictions (01/12/2026, 20:50:11 UTC)
+
+**Lecture de la demande** : « continue », après une nouvelle compaction de la session. C'est lu comme à la cinquième passe : mesurer, sans privilège, ce qui reste mesurable dans la liste « Restent non mesurés » de la cinquième passe, et rien d'autre.
+- **Sont repris** :
+  - npm : le `got:` de NV5 recopié comme `npmDepsHash`, puis l'installation (`npm ci`) depuis ce cache ;
+  - Nix : la copie invalide laissée sous l'empreinte demandée après un « hash mismatch » ;
+  - Nix : le réglage `ssl-cert-file` du démon.
+- **Ne sont pas lancés** :
+  - la FOD elle-même sous un DNS ou un pare-feu changés, qui demande un privilège ;
+  - le paquet privé de yarn 4, qui demande d'envoyer un nom privé au registre public ;
+  - le lien entre le tunnel vers storage.googleapis.com et une redirection. Le conseiller le tient pour le point le moins utile : les deux hôtes sont déjà mesurés, seule la redirection reste déduite. Le mesurer demanderait de passer go par le proxy à terminaison TLS.
+
+Le plan a été relu par le conseiller après une première orientation ; ses demandes sont reprises ci-dessous.
+
+**Lectures**, avant toute prédiction (commit `4b037371`), sans privilège. Seul accès réseau : `derivation-check.cc` de Nix 2.34.9, en texte, jamais exécuté. Journal [cdx-temoin-n-bornes7-lecture-1](resultats/cdx-temoin-n-bornes7-lecture-1.log), script [`n-bornes7-lecture.sh`](cdx-temoins/n-bornes7-lecture.sh) :
+- **L1, buildNpmPackage** :
+  - `npmDeps` est un argument, passé tel quel à la dérivation (`default.nix`, l. 58 et 90) ;
+  - le crochet de configuration compare le verrou de la source à celui du cache, et s'arrête sur « npmDepsHash is out of date » s'ils diffèrent (`npm-config-hook.sh`, l. 61 à 95) ;
+  - son message dit lui-même : « Use `lib.fakeHash` », puis « Copy the 'got: sha256-' value back into the npmDepsHash field » (l. 89 à 91) ;
+  - il lance ensuite `prefetch-npm-deps --map-cache`, puis `--fixup-lockfile` (l. 97 à 100), recopie le cache si `makeCacheWritable` est posé (l. 108 à 115), et lance `npm ci` hors ligne (l. 117 à 137).
+- **L2, prefetch-npm-deps** :
+  - `Cache::put` écrit à l'index l'intégrité **tirée du verrou** quand le verrou en porte une. Le contenu va sous le chemin tiré de cette intégrité. L'intégrité n'est calculée sur le contenu que si le verrou n'en porte pas (`cacache.rs`, l. 62 à 125) ;
+  - `fixup_lockfile` ne réécrit une intégrité du verrou que si elle diffère de celle de l'index (`main.rs`, l. 251 à 264). `map_cache` lit l'index (l. 325 à 354). Pour une archive du verrou qui porte une intégrité, les deux sont donc égales : rien n'est réécrit.
+- **L3, npm de la dérivation** :
+  - le nodejs de la dérivation `modules` est `b71pp6v8…-nodejs-24.22.3` : npm 11.19.1, pacote 21.5.1, cacache 20.0.4, make-fetch-happen 15.0.6, ssri 13.0.1. `makeCacheWritable` vaut 1, `NIX_NPM_FETCHER_VERSION` 1 ;
+  - pacote lit d'abord l'archive au cache par l'intégrité du verrou (`fetcher.js`, l. 190 à 200, 296 à 300) ;
+  - cacache la relit à travers `ssri.integrityStream`, avec cette intégrité (`read.js`, l. 37 à 69). Un écart donne `EINTEGRITY` (l. 159 à 162) ;
+  - pacote écrit alors « cached data for … seems to be corrupted. Refreshing cache. », efface le contenu (l. 300 à 307), puis reprend par l'adresse (l. 313 à 337) ;
+  - hors ligne, npm demande au cache le mode `only-if-cached` (`npm-registry-fetch`, l. 208). Une réponse absente donne `ENOTCACHED` (`make-fetch-happen`, `errors.js`, l. 4 et 5). Un contenu illisible au cache fait effacer l'entrée (`entry.js`, l. 343 à 359) ;
+  - le code d'erreur final de cette chaîne n'est pas lu jusqu'au bout.
+- **L4, Nix 2.34.9, FOD dont l'empreinte ne concorde pas** :
+  - pour une FOD, la sortie construite est **recopiée** par sérialisation dans un dossier temporaire du store, avant le calcul de l'empreinte (`derivation-builder.cc`, l. 1751 à 1767, 1795 à 1803) ;
+  - c'est cette copie qui va sous le chemin du vrai hash (l. 1853 à 1871) et qui est enregistrée valide (l. 1947 et 1948). Le commentaire dit pourquoi : « if someone fixes the problem by just changing the wanted hash, the redownload … doesn't have to be done again » (l. 1941 à 1946) ;
+  - le contrôle de l'empreinte vient **après**. `checkOutputs` lève « hash mismatch in fixed-output derivation » (`derivation-check.cc`, l. 30 à 45, « Throw an error after registering the path as valid ») ;
+  - l'exception sort de `registerOutputs` avant `cleanupBuild(true)` (`derivation-builder.cc`, l. 602 à 606). Le but la prend et détruit le constructeur (`derivation-building-goal.cc`, l. 968 à 978). La destruction appelle `cleanupBuild(false)` (`derivation-builder.cc`, l. 137 à 159, 2069 à 2080) ;
+  - celui du bac à sable sort alors vers le store l'original resté sous le chemin demandé, « for easier debugging » (`chroot-derivation-builder.cc`, l. 157 à 176) ;
+  - d'où, lu : sous l'empreinte demandée, l'original, invalide ; sous le vrai hash, une copie, valide.
+- **L5, ssl-cert-file** :
+  - la valeur par défaut est `/etc/ssl/certs/ca-certificates.crt` s'il est accessible, sinon le paquet du profil par défaut. `NIX_SSL_CERT_FILE` ou `SSL_CERT_FILE` la remplacent (`filetransfer.cc`, l. 37 à 51) ;
+  - sur le poste, sans privilège :
+    - l'unité du démon n'a aucune ligne `Environment`, ni complément ;
+    - le gestionnaire systemd ne porte que `LANG` et `PATH` ;
+    - `nix.conf` et `nix.custom.conf` n'ont aucune clé ssl ou cert ;
+  - les deux candidats diffèrent : `ca-certificates.crt` du poste, 180 744 octets, `67518dcdea3c2d09…` ; paquet du profil, 530 886 octets, `1f3bd399c0b37191…`. La mesure peut donc trancher. L'environnement réel du processus démon n'est pas lisible sans privilège.
+
+Déjà journalisés, repris tels quels : le choix de `SSL_CERT_FILE` par `fetchNpmDeps`, qui donne le paquet cacert sous une empreinte fausse et `/no-cert-file.crt` sinon (`n-bornes6-lecture3-1`, P1, `default.nix`, l. 319 à 330). Et l'usage qu'en fait `prefetch-npm-deps` : fichier présent, vérification par ce fichier ; fichier absent et `outputHash` posé, `DANGER_ACCEPT_INVALID_CERTS` (`n-bornes5-lecture-1`, L5, `util.rs`, l. 40 à 51).
+
+**Essais** :
+
+| Essai | Borne | Script |
+|---|---|---|
+| E5, E6 | Nix : copie laissée sous l'empreinte demandée ; réutilisation sous un `got:` recopié ; fichier de certificats d'une FOD. **Sans réseau** | [`n-nix-mismatch.sh`](cdx-temoins/n-nix-mismatch.sh), [`nix-echec.nix`](cdx-temoins/nix-echec.nix) complété |
+| T7, NV8, NC0, NC1 | npm : le `got:` de NV5 recopié, puis `npm ci` | [`n-npm-fetch7.sh`](cdx-temoins/n-npm-fetch7.sh), [`npm-consommateur.nix`](cdx-temoins/npm-consommateur.nix) (nouveau), `npm-fetch-proxy.nix`, `npm-fetch.nix` et `proxy-mitm.py` sans changement |
+
+**Bancs** :
+- **`nix-echec.nix`**, complété de deux options dont les valeurs par défaut ne changent pas les dérivations de E1 à E3 (vérifié à sec) :
+  - `reussir` : le constructeur relève `/etc/ssl` (liste de `/etc/ssl/certs`, taille et début de la somme de `ca-certificates.crt`), puis sort avec le code 0 ;
+  - `empreinte` : remplace l'empreinte fausse de la FOD.
+- **E5** : FOD sous l'empreinte fausse, `creer` et `reussir`. Son constructeur aboutit ; l'empreinte ne concorde pas.
+- **E6** : E5, même nom, sous le `got:` de E5 recopié. C'est la marche que le crochet npm indique.
+- **NV8** : NV5 telle quelle, même nom, sous son `got:` (G5) recopié, à travers le même proxy de banc qui altère `debug-4.3.4.tgz`. La copie valide de NV5 sous G5 a été effacée sur accord (`932d4781`). NV8 récupère donc de nouveau : c'est le cas où celui qui altère est encore là. Sous une empreinte qui n'est pas fausse, `SSL_CERT_FILE` vaut `/no-cert-file.crt`, absent : le certificat de banc est accepté, comme pour NV3 et NV5.
+- **`npm-consommateur.nix`** : la dérivation `modules` de `npm-fetch.nix` (buildNpmPackage, crochet par défaut, cache rendu écrivable comme dans `npm-construction.nix`), sous un nom propre. Avec `depsHash`, `npmDeps` est remplacé par la FOD de `npm-fetch-proxy.nix` sous cette empreinte et ce nom.
+  - **NC0**, témoin positif apparié : les dépendances de `npm-fetch.nix` sous l'empreinte réelle NH. Elles sont absentes du store et seront récupérées des registres, sans proxy ;
+  - **NC1** : `npmDeps` = le chemin de NV8. Lancé seulement si ce chemin est valide.
+- **T7** : l'archive à altérer à travers le proxy, par curl, comme T4.
+
+**Premiers passages à sec, écartés** :
+- [cdx-temoin-n-npm-fetch7-sec-1](resultats/cdx-temoin-n-npm-fetch7-sec-1.log) prévoyait une NV7, la FOD sous l'empreinte fausse (`lib.fakeHash`) à travers le proxy. Son `SSL_CERT_FILE` est le paquet cacert : elle aurait refait NV4, refus de certificat déjà mesuré. Elle est retirée. Le témoin sans réseau de ce passage avait ses arguments décalés (« can't open file ») ; il est corrigé ;
+- [cdx-temoin-n-nix-mismatch-sec-1](resultats/cdx-temoin-n-nix-mismatch-sec-1.log) précède l'option `empreinte` et E6.
+
+**Passages à sec retenus**, de code 0, de 20:48:16 à 20:48:25 UTC :
+- **[cdx-temoin-n-nix-mismatch-sec-2](resultats/cdx-temoin-n-nix-mismatch-sec-2.log)** :
+  - E1, E2 et E3 recalculées gardent les dérivations du journal `n-nix-echec-1`. E5 garde celle du premier passage ;
+  - E5 : chemin demandé `6ky17hf8…`, chemin fixe de l'empreinte fausse, absent ; à construire. Son constructeur finit par « exit 0 » ;
+  - le client voit `sandbox`, `auto-optimise-store` à `true`, et `ssl-cert-file` à `/etc/ssl/certs/ca-certificates.crt`.
+- **[cdx-temoin-n-npm-fetch7-sec-2](resultats/cdx-temoin-n-npm-fetch7-sec-2.log)** :
+  - le verrou est celui de `n-npm-fetch3`, 72 entrées, toutes avec une intégrité. NV5 recalculée est égale à celle du journal `n-npm-fetch6-1` ;
+  - NV8 ne diffère de NV5 que par `buildPhase` (qui passe `outputHash`), `hash`, `outputHash` et la sortie. Son `SSL_CERT_FILE` est `/no-cert-file.crt`, absent du poste ;
+  - son chemin est `p3i4di59…`, celui de la copie effacée, absent ;
+  - NC0 et NC1 ne diffèrent que par le nom et `npmDeps`. Le `npmDeps` de NC1 est le chemin de NV8. Celui de NC0, `y1c2b2in…`, chemin fixe de NH sous le nom de `npm-fetch.nix`, est absent. Même nodejs, `makeCacheWritable` 1, `--ignore-scripts` ;
+  - témoin sans réseau : 502, l'amont étant injoignable.
+
+**Critère, fixé avant de lancer** (demandé par le conseiller) :
+- **NC1** :
+  - une réussite serait une **altération acceptée** de bout en bout ;
+  - un échec qui nomme `debug` ou l'intégrité serait un **refus par npm** ;
+  - tout autre échec (EACCES…) serait **non concluant**.
+- NC0 doit réussir. Sinon, NC1 ne prouve rien.
+
+**Prédictions**. Ne comptent que les lignes du journal préfixées par le nom de la dérivation :
+
+| Essai | Prédit |
+|---|---|
+| E5 | code 1 ; 1 ligne « hash mismatch in fixed-output derivation » ; 0 « failed with exit code » ; 12 lignes « ne: » ; `/etc/ssl/certs` ne porte que `ca-certificates.crt`, de 180 744 octets, somme `67518dcdea3c2d09…` (candidat 1, pas le 2) ; `specified:` l'empreinte fausse, `got:` une autre ; **chemin demandé présent, invalide, 1 fichier, jeton du journal** ; **chemin du vrai hash présent, valide, 1 fichier, jeton du journal, dériveur E5** ; jetons identiques, **inodes différents** ; empreintes NAR des deux chemins égales au `got:` et à celle enregistrée ; liens du fichier jeton relevés sans prédiction ; pas de `.chroot` |
+| E6 | dérivation différente de E5, sortie égale au chemin du vrai hash de E5, présent et valide avant ; à sec, rien à construire ni à récupérer ; code 0 ; **0 « building »**, 0 ligne « ne: » ; sortie imprimée : ce chemin ; jeton inchangé ; dériveur toujours E5 |
+| T7 | code 0, 200, 13 252 octets ; corps **non conforme** au verrou, égal au corps ALTÉRÉ ; au proxy : 1 REQ, 1 RÉP au corps conforme, 1 ALTÉRÉ, forme « longueur », octet 6 626 |
+| NV8 | **code 0** ; 1 « building » ; 0 « hash mismatch », pas de `got:` ; 8 « nv-proxy: », 0 « couldn't fetch » ; sortie `p3i4di59…` **valide**, dériveur NV8, empreinte NAR G5 ; au proxy : CONNECT vers les deux registres seulement, 66 REQ, 66 RÉP en 200 aux corps conformes, **1 ALTÉRÉ** sur `debug-4.3.4.tgz` ; cache : 66 fichiers, 65 égaux à leur chemin, **1 égal au corps altéré** |
+| NC0 | **code 0** ; 2 « building » (les dépendances sous NH, puis NC0) ; « Validating consistency » 1, « npmDepsHash is out of date » 0, **« Fixing lockfile » 0**, « Making cache writable » 1, « Installing dependencies » 1, « seems to be corrupted » 0, « npm error » 0, « npm failed to install dependencies » 0 ; sortie valide, `debug` 4.3.4 ; nombre d'entrées de `node_modules` sans prédiction |
+| NC1 | **code 1** ; 1 « building » (NC1 seule) ; « Validating consistency » 1, « npmDepsHash is out of date » 0, **« Fixing lockfile » 0**, « Making cache writable » 1, « Installing dependencies » 1, **au moins une « seems to be corrupted » qui nomme `debug`**, au moins une « npm error », « npm failed to install dependencies » 1 ; code d'erreur final de npm sans prédiction ; sortie de NC1 absente ; **chemin de NV8 toujours présent et valide après** |
+
+**Pourquoi ces prédictions** :
+- E5 et E6 : lecture L4. Le nombre de liens dépend de l'optimisation du store (`optimisePath`, l. 1928 et 1929), qui n'est pas lue au-delà de son appel.
+- Fichier de certificats : lecture L5 et Q1 de `n-bornes6-lecture4-1`.
+- NV8 : NV5 a rendu G5 avec la même altération. Sous une empreinte qui n'est pas fausse, le certificat de banc est accepté (P1, L5 de `n-bornes5-lecture-1`). Un amont qui changerait une archive ferait un « hash mismatch » : ce serait un écart.
+- NC0 et NC1 : lectures L1 à L3. Pour NC1, le verrou porte l'intégrité sha512 de l'archive. L'index du cache porte la même (L2), donc `--fixup-lockfile` ne réécrit rien. npm relit l'archive par cette intégrité (L3).
+
+**Bornes, déjà connues** : le refus attendu de NC1 tient à l'intégrité **du verrou**. Pour une entrée sans intégrité (L2, `cacache.rs`, l. 76 à 83), l'index porterait l'empreinte du contenu reçu, altéré ou non. Ce cas reste lu, non mesuré : c'est l'analogue, pour npm, de la ligne `go.sum` absente de T1B.
+
+**Copies de banc attendues dans le store**, dont l'effacement sera demandé :
+- E5 : l'original invalide sous l'empreinte fausse, et la copie valide sous le vrai hash ;
+- NV8 : `p3i4di59…`, valide, **au contenu altéré** ;
+- NC0 : ses dépendances `y1c2b2in…` (conformes) et sa sortie.
+
+Le dossier `certificat` de `n-npm-fetch7` sera effacé après le lancement : aucun script ne le relit.
+
+**À relire avant toute poussée, en plus** : cette passe (comportements de npm, pacote, cacache et `prefetch-npm-deps`) et les messages de ses commits.
+
+**Aucune recommandation.**
