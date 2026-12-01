@@ -222,3 +222,27 @@ DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-6 TAG_07D=go-amont-2 ACCORD="Lance, reprise
   du passage `go-amont-1`.
 
 *Note de 2026-12-01T16:10:51Z* : banc lancé à 16:10:44Z sur `176026b9` ([journal](rejeu-go-amont-l4-banc.log)) : **9 OK, 0 KO, code 0, comme prédit.** Suite : reprise selon la commande ci-dessus.
+
+## Résultat de la reprise `go-amont-1-reprise` : arrêt à « 19b (L4) » (note de 2026-12-01T17:43:19Z)
+
+Journal : [rejeu-go-amont-1-reprise.log](rejeu-go-amont-1-reprise.log), jamais réécrit. Lancée à 16:11:00Z sur `63b6e015`,
+**arrêt à 16:16:58Z, code 1**, dans « 19b (L4) », étape `secrets` de `journalisation.sh`.
+
+| # | Résultat |
+|---|---|
+| R0 | **tenue** : `entree` de M5b sous `m5b-6` (5 fichiers signés), `garder` (« bilan : tenu »), `entree` du script frère sous `go-amont-2` (8 fichiers signés, 0 référence citée avant d'être produite, accord recopié tel quel) ; étapes jusqu'à « 19b (L6, contrôle) » sautées |
+| R1 | **non tenue** : `temoins` passé (J1 à J8 lus par l'auditeur dans Grafana en 2 à 4 s) ; `secrets` : fenêtre d'export `2026-11-01T16:13:36Z à 2026-12-01T16:13:36Z` (720 h, plus de HTTP 400 : la correction tient en réel), pages passées en 200 jusqu'à la page qui commence à `1796141083744337759` (16:04:43Z), puis trois échecs identiques : `HTTP 000 (curl: (56) OpenSSL SSL_read: OpenSSL/4.1.0: error:1C800064:Provider routines::bad decrypt` |
+| P5 à P18 | non atteintes |
+
+Aucune copie laissée par le passage en échec : `secrets-l4`, `lki.out`, `lki.err` et `refus.out` absents de `08/travail` (`ls`).
+
+**Cause probable, à mesurer avant toute correction.** Même erreur archivée le 02/11 (README de la 19b, l. 304 ;
+`l4-secrets-deuxieme-passage.log`) : pages de 5 000 lignes, Loki journalisait « ResourceExhausted » sur un message gRPC
+interne de plus de 4 Mo, et curl échouait sur « bad decrypt ». Corrigé alors par des pages de 1 000 lignes. Changement depuis le
+23/11 sur ce chemin : `max_line_size` porté à 960KB (`f839b960`), donc une page de 1 000 lignes peut de nouveau dépasser 4 Mo.
+La pile de l'hôte (curl 8.23.0 et OpenSSL 4.1.0 de linuxbrew, installés les 15 et 27/10) n'a pas changé depuis le 23/11.
+
+**Mesures prévues** (lecture seule vers Loki depuis l'hôte, aucun ssh ; corps des réponses sous `08/travail` en 0700, jamais
+affichés, effacés) : même requête, même `start` et même `end`, avec `limit` à 1000, 100, 10 et 1 (code, octets, durée) ;
+la même avec `/usr/bin/curl` (OpenSSL 3.5.5) à `limit=1000` ; longueur maximale des lignes des pages qui passent (`jq`,
+jamais le contenu).
