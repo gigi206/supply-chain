@@ -570,3 +570,30 @@ résultat dans [e1-predictions.md](../../20-kpi/resultats/e1-predictions.md) (pr
 les 7 cas portant sur `3a7ca1b1`, `60f25f5c` et `734e2abd` (404 depuis le rejeu) sont remplacés par 3 cas d'absence ;
 passage `-6` à 20:33:39Z : **16 cas, 0 écart**. Restent sur accord nommé : `releve-dates.py ecrire`, choix sur la 09 ;
 poussée sur « Pousse » seulement.
+
+## Après le rejeu : `releve-dates.py ecrire` (prédiction de 2026-12-01T20:42:34Z)
+
+Accord nommé du propriétaire, verbatim, à 2026-12-01T20:41:17Z (journal de la session) : « releve-dates ecrire », en réponse à
+« Quelle suite lances-tu ? ». L'accord ne couvre pas `verifier`.
+
+Ce que fait le script (`poc/bricks/20-kpi/releve-dates.py`, relu) : clés publiques de `recalcul.CLES` lues à HEAD (sha256 et date
+du dernier commit) ; pour chaque produit, provenance de Chains la plus récente sous `builds/`, vérifiée par cosign avec la clé
+de HEAD, en lecture anonyme de Zot ; date de chaque dépendance par `date_conf` (git). Il n'écrit que
+`poc/bricks/20-kpi/releve/dates-git.tsv`. Ni ssh, ni écriture dans Zot, ni pod.
+
+Pourquoi le relevé commité (`752d2902`) est périmé : la pose l'a écrit avant le commit des clés neuves, donc ses lignes `cle`
+de Chains, du scanner, des VEX et de la TSA portent les empreintes et les dates des clés d'avant le rejeu.
+
+Calcul à sec, sur git seul : un script du scratchpad importe `recalcul` et rejoue les lignes `cle`, puis `date_conf` sur les
+24 pins du fichier commité. Il sort en code 0.
+
+| Cas | Attendu | Source | Confiance |
+|---|---|---|---|
+| D1 | sortie « écrit : 5 clés, 24 pins », code 0 | calcul à sec ; pins du fichier commité | moyenne |
+| D2 | `chains.pub` `815d0fbe…`, `scanner.pub` `1315a256…`, `vex.pub` `89a2e030…`, `tsa.pem` `0d27011c…`, toutes datées 1796154991 (`752d2902`) | calcul à sec | haute |
+| D3 | `vsa.pub` inchangée : `b3e9f64b…`, 1793700136 (`c0325ac5`, clé VSA gardée par le rejeu) | calcul à sec | haute |
+| D4 | les 24 lignes `pin` identiques (valeur, date, état) | `date_conf` à HEAD égale au fichier pour les 24 ; même provenance la plus récente qu'à la pose (depuis : VEX et scans seulement) | moyenne |
+| D5 | diff face à `752d2902` : 4 lignes retirées, 4 ajoutées, toutes `cle` | D2 à D4 | moyenne |
+
+Sur un écart : rien n'est corrigé, le fichier écrit est gardé hors commit et l'écart est relevé. Reste hors de cet accord : la
+copie de `dates-git.tsv` sur la VM du collecteur (`kpi-pose.sh` l. 44 et 134), qui demande un ssh.
