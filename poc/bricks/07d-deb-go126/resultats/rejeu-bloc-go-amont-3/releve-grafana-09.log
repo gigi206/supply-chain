@@ -1,0 +1,29 @@
+# relevé 2026-12-01T21:15:17Z
+## alertes actives
+ null
+ 0
+## disque
+__name__=disque_utilise_ratio,instance=127.0.0.1:9101,job=fichiers,point=/ 0.4336
+## Loki : lignes citant les objets de l'étape 7 (3 h)
+-- scan-sample-app-deb-07d
+job=evenements-k8s 24
+job=loki.source.journal.journal 18
+-- signes/sample-app-deb
+job=loki.source.journal.journal 45
+-- signes/depot-apt
+job=loki.source.journal.journal 45
+-- poc-lien
+job=loki.source.journal.journal 68
+-- transit/keys/lien
+-- lien-signature
+-- fraicheur-scan
+job=loki.source.journal.journal 47
+-- entrees-scan
+job=loki.source.journal.journal 37088
+-- CronJob scan-sample-app-deb (replace, 3 h)
+## sources de Loki (1 h)
+job=evenements-k8s 1320
+job=loki.source.journal.journal 76685
+## disque des nœuds (kubelet)
+ null
+ null

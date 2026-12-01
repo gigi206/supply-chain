@@ -249,3 +249,17 @@ Journal : `rejeu-bloc-go-amont-3/releve-grafana-09.log`. Référence : `07d-deb-
 | G1 | Loki, 3 h : au moins une ligne pour `signes/sample-app-deb`, `signes/depot-apt` et `poc-lien` (journal de Zot, `loki.source.journal.journal`) | haute |
 | G2 | Loki, 3 h : aucune ligne pour `transit/keys/lien` ni `lien-signature`, comme le 26/11 (l'audit d'OpenBao ne cite pas ces chemins dans Loki) | moyenne |
 | G3 | alertes actives : 0 | moyenne (non relevé depuis la pose e18) |
+
+## Relecture dans Grafana et complément sur avis du conseiller (note de 2026-12-01T21:15:48Z)
+
+- **Grafana** ([journal](../../07d-deb-go126/resultats/rejeu-bloc-go-amont-3/releve-grafana-09.log), lu à 2026-12-01T21:15:17Z, HEAD
+  `748b32a1`) : **G1 à G3 conformes**. Loki, 3 h : 45 lignes pour `signes/sample-app-deb`, 45 pour `signes/depot-apt`, 68 pour
+  `poc-lien` ; aucune pour `transit/keys/lien` ni `lien-signature`, comme le 26/11 ; 0 alerte active.
+- **Ce qui est démontré.** Les variantes ont tourné pour de vrai, une étape par appel du script frère. La branche
+  `REJOUER_09=1` de `rejeu.sh` n'a été éprouvée que par le banc (branchement, passage 2), comme une reprise de la 09.
+- **`fuites.sh` : réserve concrète.** Un secret `lien` vivant, valable jusqu'au 2026-12-04T21:11:46Z, n'est pas cherché dans Loki
+  par `08-trust-plane/fuites.sh` : seuls ses journaux (K5) et `tools/secrets-depot.sh` le cherchent. `fuites.sh` n'a pas été lancé.
+- **En-tête de `rejeu-bloc.sh`** : il dit encore « PAS ENCORE LANCÉ ». Il n'est pas corrigé : la modification changerait l'empreinte
+  jugée par le banc du script frère (passage 5).
+- **ADR 0003** : additif daté (nouvelle clé `lien`, SPKI `813fa149…` ; `b253b5ca…` périmée). `docs/03` : parenthèse corrigée et
+  phrase « non rejouée contre le cluster » retirée.

@@ -56,3 +56,12 @@ avaient disparu (absence mesurée, cause déduite). La 07d a recréé `lien` (ec
 politique `lien-signature` et un secret borné de 72 h, sur accords nommés ; la clé OpenPGP du PoC (fichier sur l'hôte, D2 a) a signé
 le dépôt apt du deb neuf. La création de la clé et de l'accès ne laisse aucune trace dans Loki (audit d'OpenBao non collecté). La
 clé de Chains a changé au rejeu (`b446c5ff`, commit `ec784132`) : tout témoin d'empreinte antérieur au rejeu est périmé.
+
+**Additif (rejeu de zéro « go-amont », note de 2026-12-01T21:15:37Z).** La 09 est maintenant intégrée au rejeu : 8 étapes du script frère
+`07d-deb-go126/rejeu-bloc.sh`, sous la garde `REJOUER_09=1` de `rejeu.sh`, chaque acte sur accord nommé. Rejouée sous le TAG
+`go-amont-3` (« Lance la 09 », 2026-12-01T21:10:54Z), elle a créé une nouvelle clé Transit `lien` (ecdsa-p256, non exportable,
+SPKI `813fa149…`), la politique `lien-signature` et un secret de 72 h. La clé OpenPGP du PoC a signé le dépôt apt du deb
+`17cc214b`. La clé `lien` a attesté `signes/sample-app-deb@17cc214b` et `signes/depot-apt@23eca7d8`. La clé publique
+`b253b5ca…` (07d, 26/11) ne correspond plus à aucune clé d'OpenBao. Comme le 26/11, ni la création de la clé ni l'accès ne
+laissent de trace dans Loki (relevé auditeur : aucune ligne pour `transit/keys/lien` ni `lien-signature`). Détail :
+`poc/bricks/08-trust-plane/resultats/rejeu-go-amont-09-cadrage.md`.
