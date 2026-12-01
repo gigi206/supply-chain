@@ -1,0 +1,47 @@
+2026-12-01T08:06:22Z
+[2026-12-01T08:06:22Z] RC1 : clés du miroir (K) et HEAD sous les formes base16 et base32
+  132:    my $sha256_32 = nixHash("sha256", 1, $fn) or die;
+  133:    my $sha256_16 = nixHash("sha256", 0, $fn) or die;
+  137:    my $mainKey = "sha512/$sha512_16";
+  152:    redirect "sha256/$sha256_32", $mainKey;
+  153:    redirect "sha256/$sha256_16", $mainKey;
+  sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA= en base16 : HEAD https://tarballs.nixos.org/sha256/0d5f60154382fee10b114a1c34e785d8b1f492073ae2d3a6f7b147687b366aa0 -> HTTP 404
+  sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA= en nix32 : HEAD https://tarballs.nixos.org/sha256/183a6rxnhixiyykd7qis0y9g9cfqhpkk872a245y3zl28can0pqd -> HTTP 404
+  sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 en base16 : HEAD https://tarballs.nixos.org/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 -> HTTP 404
+  sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 en nix32 : HEAD https://tarballs.nixos.org/sha256/0x1jdic712dylbnyiqdj4xyxrlx0gaacynmbmkfiym4hxn8z68a7 -> HTTP 404
+[2026-12-01T08:06:22Z] RC2 : somme de la source de hello 2.10 (nix32 0ssi1wpa…, ancienne somme de nixpkgs), URL injoignable du corpus
+  HEAD base16 31e066137a962676e89f69d1b65382de95a7ef7d914b8cb956f41ea72e0f516b -> HTTP 301
+  rc2 : code 0 ; sortie /nix/store/0gb7ay0lgk9qwd178phndc962hn1c025-rc2-this_path_should_definitely_not_exist
+    rc2-this_path_should_definitely_not_exist> trying http://example.com/this_path_should_definitely_not_exist
+    rc2-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    rc2-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    rc2-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    rc2-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    rc2-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    rc2-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    rc2-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    rc2-this_path_should_definitely_not_exist> trying https://tarballs.nixos.org/sha256/31e066137a962676e89f69d1b65382de95a7ef7d914b8cb956f41ea72e0f516b
+    sha256 de la sortie 31e066137a962676e89f69d1b65382de95a7ef7d914b8cb956f41ea72e0f516b ; attendu 31e066137a962676e89f69d1b65382de95a7ef7d914b8cb956f41ea72e0f516b ; deux premiers octets  1f 8b
+    sbomnix : code 0 ; nix:fetch_url http://example.com/this_path_should_definitely_not_exist
+[2026-12-01T08:06:33Z] RC3 : filtre des noms d'archive dans sbomnix (K)
+  10:_SOURCE_ARCHIVE_RE = (
+  12:    r"[.](?:tgz|tbz2?|txz|zip|whl|gem|cabal|crate|deb|rpm|hpi)"
+  46:def is_non_package_artifact_name(name):
+  277:        if _is_non_package_artifact(component):
+  is-number-7.0.0.tgz : écarté True
+  is-number-7.0.0 : écarté False
+  ant.jar : écarté False
+  ant-launcher.jar : écarté False
+  six-1.17.0-py2.py3-none-any.whl : écarté True
+[2026-12-01T08:06:33Z] SM2 bis : flake, fichier nommé sans extension, licence posée par le témoin, attribut is-number
+  flake : code 0 ; /nix/store/qa7mpmf4yl5mxfk658ykjxaak85dxlpk-cdx-temoin-generic
+  attribut is-number : is-number-7.0.0 ; drv /nix/store/k435zyx8pc8cldrazacbq15y1glm7n6y-is-number-7.0.0.drv ; licence lue par nix eval "MIT" ; sortie sha256 7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e
+  sm2b : code 0 ; composants 1 | licences 1 | empreintes 0 | empreintes sur références 0 | arêtes 1 | directes 1
+          1 INFO     Reading flake metadata for 'github:NixOS/nixpkgs?rev=9de57ddbd4f8f6001f08020a2db0187e2e499888'
+          1 INFO     Reading flake metadata for 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/restes-complements/flake-paquet'
+    library | cdx-temoin-generic@ | pkg:nix/cdx-temoin-generic | licences  | url 
+    library | is-number-7.0.0@ | pkg:nix/is-number-7.0.0 | licences MIT | url https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+  licences dans le SPDX : cdx-temoin-generic=NOASSERTION/NOASSERTION is-number-7.0.0=MIT/MIT
+[2026-12-01T08:06:44Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:06:44Z

@@ -4354,7 +4354,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 - **NB3** : tenue. `npm ls` passe sans `--ignore-npm-errors`.
 - **NB4** : démentie.
   - Mêmes composants, licences, adresses, arêtes et métadonnées qu'après `npm ci`. L'adresse `git+ssh` d'`is-positive` est gardée, contrairement à `importNpmLock`.
-  - Mais **aucune référence ne porte d'empreinte**, contre 70 après `npm ci`, imbriqué compris. Seuls 6 composants sur 76 sont identiques en tout : les cinq paquets des espaces de travail et `is-number`. La cause n'est pas lue. *(Localisée ensuite par NR3, dans la section « Témoin `generic`, et relectures npm et pnpm » : `npm ls --long` ne rapporte déjà aucune `integrity` dans les copies de Nix.)* *(Corrigé par l'erratum : la première version disait 69, et rangeait `npm-without-deps` parmi les identiques ; recompte au journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log).)*
+  - Mais **aucune référence ne porte d'empreinte**, contre 70 après `npm ci`, imbriqué compris. Seuls 6 composants sur 76 sont identiques en tout : les cinq paquets des espaces de travail et `is-number`. La cause n'est pas lue. *(Localisée ensuite par NR3, dans la section « Témoin `generic`, et relectures npm et pnpm » : `npm ls --long` ne rapporte déjà aucune `integrity` dans les copies de Nix.)* *(Cause lue le 01/12 par NC1 : npm rejette le verrou caché, daté de l'époque 1 par le store, parce que les dossiers d'espaces de travail de la copie sont plus récents. Voir « Restes de `generic`, de npm et de sbomnix : verdicts ».)* *(Corrigé par l'erratum : la première version disait 69, et rangeait `npm-without-deps` parmi les identiques ; recompte au journal [cdx-temoins-recompte-2](resultats/cdx-temoins-recompte-2.log).)*
 - **Face à Hermeto** : 77/77, composants imbriqués compris.
 
 **Défaut de comptage trouvé en relisant ce témoin** (journal [cdx-temoins-recompte-1](resultats/cdx-temoins-recompte-1.log), 22:48:00 UTC) :
@@ -4490,12 +4490,12 @@ Mêmes colonnes que le côte-à-côte des huit types, et la même légende. Les 
 | `x-uv` | aucune | — | `cdxgen` | oui | — | **0** | 3 | aucune | 4/6 | sans objet |
 | pip | aucune (environnement par pip, en ligne) | — | `cyclonedx-py environment` | oui | roues seules | 11/12, dont 7 en classifieurs | 11 | aucune | 11/12 + pip | pip seul, sans erreur |
 | `bundler` (récupération) | bundix vers `gemset.nix` | 52 égales au verrou, + 1 pour le dépôt git (sans checksum au verrou) | — | — | `Gemfile` évalué | — | — | — | 55/55 | — |
-| `generic` *(ajouté le 30/11 après « continue »)* | `fetchurl` par artefact, somme du verrou telle quelle | **0** | sbomnix 1.10.0 (aucun lecteur du verrou trouvé ; seul `cdxgen` cherché) | oui en mode par défaut ; en `--buildtime`, écart sur les CPE seulement | verrou YAML converti ; règle d'URL Maven réécrite | **0** (sans `meta` posé ; cible de flake non mesurée) | racine vers les fichiers | **aucune** ; somme absente | 3/3 par l'URL ; aucun PURL égal | échec (`hash mismatch`) |
+| `generic` *(ajouté le 30/11 après « continue »)* | `fetchurl` par artefact, somme du verrou telle quelle | **0** | sbomnix 1.10.0 (aucun lecteur du verrou trouvé ; seul `cdxgen` cherché) | oui en mode par défaut ; en `--buildtime`, écart sur les CPE seulement | verrou YAML converti ; règle d'URL Maven réécrite | **0** (sans `meta` posé ; cible de flake non mesurée) *(mesuré le 01/12 : 0 aussi sur une cible de flake ; une licence posée à la main n'arrive au SBOM que si le fichier n'a pas un nom d'archive, SM2 bis)* | racine vers les fichiers | **aucune** ; somme absente | 3/3 par l'URL ; aucun PURL égal | échec (`hash mismatch`) |
 
 **Ce que les restes ajoutent, sur ces scénarios** :
 - **Grype 0.104.1 ne lit pas le CycloneDX 1.7**, le défaut de trois générateurs (`pnpm sbom`, `cyclonedx-npm` 7, `cdxgen` 13). Régénérés en 1.6, ils sont lus. *(Une phrase de conseil est retirée ici par l'erratum.)*
 - **Le nommage pèse sur le scan** : avec les noms jsr de `pnpm sbom`, Grype ne relie pas 22 des 24 couples qu'il trouve chez Hermeto. Ces 22 couples relient `@hono/hono` (jsr) aux avis du paquet npm `hono`. Qu'ils concernent bien le paquet jsr n'est pas vérifié, comme pour les 252 correspondances par CPE. *(PG1 : ce sont des correspondances exactes sur le nom court `hono`, que Hermeto donne au composant sans groupe.)* Ailleurs, à composants égaux, Grype trouve les mêmes couples dans le SBOM du générateur et dans celui de Hermeto.
-- **Les deux voies npm de Nix perdent les empreintes de référence** que `cyclonedx-npm` écrit après `npm ci`. La cause n'est pas lue. *(Localisée ensuite par NR3 : la perte se produit dans `npm ls`, en amont du générateur.)*
+- **Les deux voies npm de Nix perdent les empreintes de référence** que `cyclonedx-npm` écrit après `npm ci`. La cause n'est pas lue. *(Localisée ensuite par NR3 : la perte se produit dans `npm ls`, en amont du générateur. Cause lue le 01/12 par NC1 : le verrou caché, daté de l'époque 1, est rejeté comme périmé.)*
 - **`cdxgen` n'écrit aucune licence hors réseau**, pour yarn 1 comme pour Python. uv n'en écrit pas du tout.
 - **bundix récupère les gems avec les empreintes du verrou**, mais les prend au premier téléchargement, ne garde qu'une plateforme, et écrit des chemins absolus.
 
@@ -4633,7 +4633,7 @@ Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-tem
   - La somme du verrou n'est dans aucun SBOM de sbomnix. Elle figure 3 fois dans celui de Hermeto.
   - Aucun PURL n'est égal (`pkg:nix` contre `pkg:generic` et `pkg:maven`). Une fois le type retiré, seul le nom `is-number-7.0.0.tgz` coïncide.
 
-**Licences à 0** : sbomnix dit au journal qu'il saute les métadonnées de nixpkgs pour une cible en chemin du store (« No nixpkgs metadata source is available for store-path targets »), et conseille une référence de flake. *(Borné par l'erratum : ce message explique l'absence de métadonnées de nixpkgs, pas celle des licences de ces trois artefacts. `generic.nix` ne leur pose aucun `meta`, et qu'une cible de flake leur donne une licence n'est pas mesuré.)*
+**Licences à 0** : sbomnix dit au journal qu'il saute les métadonnées de nixpkgs pour une cible en chemin du store (« No nixpkgs metadata source is available for store-path targets »), et conseille une référence de flake. *(Borné par l'erratum : ce message explique l'absence de métadonnées de nixpkgs, pas celle des licences de ces trois artefacts. `generic.nix` ne leur pose aucun `meta`, et qu'une cible de flake leur donne une licence n'est pas mesuré.)* *(Mesuré le 01/12 par SM1, SM2 et SM2 bis : sur une cible de flake, 0 licence. Une licence posée à la main n'est pas reprise tant que le fichier porte un nom d'archive, `.tgz` ici, car sbomnix écarte ces noms des métadonnées.)*
 
 ### Relectures npm et pnpm
 
@@ -4651,7 +4651,7 @@ Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-tem
 - **NR3** : tenue.
   - Hors réseau, `npm ls --all --long` rapporte 0 `integrity` dans les deux copies de Nix, pour 141 nœuds. La copie d'après `npm ci` en rapporte 113, pour 119 nœuds. *(Corrigé par l'erratum : ces « nœuds » comptaient les objets du JSON qui ont une clé `version`. Les entrées de dépendance sont 118 après `npm ci`, 120 avec `importNpmLock` et 118 avec `fetchNpmDeps`.)*
   - **La perte se produit donc dans la vue de npm, en amont de `cyclonedx-npm`.**
-  - Deux points ne sont pas lus : pourquoi npm ne tire pas les `integrity` du verrou caché, et d'où viennent les 22 objets de plus.
+  - Deux points ne sont pas lus : pourquoi npm ne tire pas les `integrity` du verrou caché, et d'où viennent les 22 objets de plus. *(Le premier est lu le 01/12 par NC1 : le verrou caché est rejeté comme périmé, « out of date, updated: bar ».)*
 - **PG1** : démentie.
   - Les 22 correspondances sont exactes (`exact-direct-match`), cherchées par langage, espace et nom de paquet. Le composant n'a aucun CPE.
   - Chez Hermeto, le paquet jsr s'appelle `hono`, sans groupe. Le scope n'est que dans le PURL (`pkg:npm/%40hono/hono@4.12.23?repository_url=https://npm.jsr.io`).
@@ -4717,6 +4717,8 @@ Les deux sections qui précèdent et le complément du côte à côte sont corri
 - les quatre scénarios `generic` d'authentification et d'URL injoignable ;
 - pourquoi npm ne tire pas les `integrity` du verrou caché, dans les copies de Nix ;
 - sbomnix sur une cible de flake, et avec un `meta` posé sur les artefacts.
+
+*(Les trois derniers sont lancés le 01/12 : voir « Restes de `generic`, de npm et de sbomnix ».)*
 
 **Données privées, à relire avant toute poussée** : le cadrage du témoin `generic` et le journal erratum-1 citent l'appel de sbomnix de `~/test2/sbom-pipeline/run.sh` et le `metadata.tools` de son SBOM. C'est à relire avec la section test2 et GR4.
 
@@ -4834,3 +4836,112 @@ Scripts : [`generic-auth.sh`](cdx-temoins/generic-auth.sh) avec [`generic-auth.n
 - **SM2 bis** : le fichier est nommé `is-number-7.0.0`, sans extension, et exposé sous l'attribut `is-number` avec la licence posée par le témoin. Il porte alors MIT dans le SBOM (incertain : la recherche par attribut dans les paquets du flake n'est pas mesurée).
 
 Script : [`restes-complements.sh`](cdx-temoins/restes-complements.sh). `generic-flake.nix` reçoit le paramètre `nomPaquet`, qui ne change rien quand il est absent.
+
+## Restes de `generic`, de npm et de sbomnix : verdicts (01/12/2026, 08:08:50 UTC)
+
+**Journaux**, du 01/12/2026 :
+- [cdx-temoin-generic-auth-1](resultats/cdx-temoin-generic-auth-1.log), de 08:00:03 à 08:01:04 UTC ;
+- [cdx-temoin-generic-auth-2](resultats/cdx-temoin-generic-auth-2.log), de 08:02:29 à 08:02:42 UTC, montage corrigé ;
+- [cdx-temoin-npm-cause-1](resultats/cdx-temoin-npm-cause-1.log), de 07:59:52 à 07:59:55 UTC ;
+- [cdx-temoin-sbomnix-flake-1](resultats/cdx-temoin-sbomnix-flake-1.log), de 08:03:02 à 08:03:51 UTC ;
+- [cdx-temoin-restes-complements-1](resultats/cdx-temoin-restes-complements-1.log), de 08:06:22 à 08:06:44 UTC.
+
+### `generic` : authentification et URL injoignable
+
+**Montage** :
+- La roue servie a la somme du verrou (`4721f391…`).
+- Le curl du poste, sans `-k`, refuse le certificat (code 60). Avec `-k`, le serveur répond 401 sans identifiant et 200 avec l'identifiant juste.
+- Aucune URL des copies ne vise 8443 ni 8445.
+
+**Verdicts** :
+- **GA1**, basique par `curlOptsList` : tenue.
+  - La construction réussit, et la sortie a la somme du verrou. Le serveur a reçu une requête, avec l'identifiant juste (200).
+  - Le mot de passe est en clair dans le `.drv` (1 ligne), lisible par tous (`-r--r--r--`).
+- **GA2**, porteur par `curlOptsList` : tenue. Une requête juste ; le jeton est dans le `.drv`.
+- **TLS de GA1 et GA2** : tenue. La dérivation porte `SSL_CERT_FILE = /no-cert-file.crt`, et le certificat auto-signé est accepté. L'identifiant part donc vers un serveur dont le certificat n'est pas vérifié.
+- **GA3**, basique par `netrcPhase` : tenue.
+  - `SSL_CERT_FILE` est le `nss-cacert-3.131.1` de nixpkgs. curl refuse le certificat auto-signé (code 60), réessaie, et le serveur ne reçoit aucune requête.
+  - Fin : « cannot download … from any mirror ».
+  - Les identifiants sont dans le `.drv`, dans le code de la phase.
+- **GA3b** : tenue au journal 2, avec le montage corrigé.
+  - Au journal 1, le certificat n'avait pas atteint la dérivation (`SSL_CERT_FILE` restait le `cacert`), et la construction a échoué comme GA3.
+  - Au journal 2, `SSL_CERT_FILE` est le certificat du serveur, copié dans le store. La construction réussit, avec une requête juste, et les identifiants sont dans le `.drv`.
+- **GA4**, `NIX_CURL_FLAGS` dans l'environnement du client : tenue. Le serveur reçoit 4 requêtes sans authentification (401), et la construction échoue. Que la variable soit lue dans l'environnement du démon n'est ni lu ni mesuré.
+- **GA5**, identifiants faux : tenue. Le serveur reçoit 4 requêtes avec l'identifiant faux (401), puis la construction échoue (« cannot download … from any mirror »). L'identifiant faux est aussi dans le `.drv`.
+- **GA6**, URL injoignable du corpus : tenue. 4 réponses 404, puis échec. Le miroir répond 404 pour cette somme (HEAD, journal 2).
+- **GA7** : démentie.
+  - Au journal 1, la somme SRI de `hello` 2.12.3 laissait `outputHashAlgo` vide. L'URL composée était `https://tarballs.nixos.org//sha256-DV9g…`, lue dans la dérivation.
+  - Au journal 2, sous la forme `sha256:<hex>`, la construction échoue aussi.
+  - Le miroir n'a pas cette source : 404 en base16 et en base32 (RC1).
+- **GA8**, même nom et même somme que GA1, sans identifiant : tenue. La sortie de GA1 est rendue sans aucune requête au serveur. La dérivation diffère, mais le chemin de sortie est le même.
+- **GA9**, sbomnix : tenue.
+  - Aucun identifiant dans les SBOM CycloneDX, SPDX et CSV de GA1, GA2 et GA3b, en mode par défaut comme en `--buildtime`.
+  - `nix:fetch_url` porte l'URL du verrou. Pour GA7, sans sortie, la mesure est faite par RC2.
+- **RC1** : tenue. Sous les formes base16 et base32, le miroir répond 404 pour `hello` 2.12.3 et pour la roue six.
+- **RC2** : tenue.
+  - La source de `hello` 2.10 est sur le miroir : HEAD 301.
+  - Avec l'URL injoignable, curl essaie 4 fois (404), puis « trying https://tarballs.nixos.org/sha256/31e06613… », et la construction réussit.
+  - La sortie a la somme attendue et commence par l'en-tête gzip (`1f 8b`).
+  - sbomnix inscrit `http://example.com/this_path_should_definitely_not_exist` dans `nix:fetch_url`, alors que le fichier vient du miroir.
+
+### npm : cause des `integrity` perdues
+
+- **NC1** : tenue.
+  - Dans les deux copies de Nix, npm journalise « failed to load node_modules/.package-lock.json out of date, updated: bar ». Rien de tel dans la copie d'après `npm ci`.
+  - Le verrou caché date de l'époque 1. Les dossiers `bar`, `baz`, `eggs-packages`, `eggs-packages/eggs`, `foo` et `spam-packages/spam` datent de la copie.
+- **NC2** : tenue en partie.
+  - Copie de `fetchNpmDeps`, verrou caché redaté : accepté, et 112 `integrity`, contre 113 après `npm ci`. L'écart d'une unité n'est pas lu.
+  - Copie de `importNpmLock` : un second motif apparaît, « missing from lockfile: ../../../../../../../nix/store/5hnkq3ar…-source ». C'est un lien vers une source du store, que le verrou caché ne connaît pas. Toujours 0 `integrity`.
+- **NC3** : tenue. Avec `NIX_NODEJS_BUILDNPMPACKAGE=1`, la copie d'après `npm ci` donne 0 `integrity`.
+- **NC0** : les témoins npm lançaient `cyclonedx-npm` sur le poste, sous `env -i` : au journal pour `npm-fetch.sh` (l. 37), et dans le script pour `npm.sh` (tableau `run`, l. 45). Aucun de leurs journaux ne cite la variable.
+
+### sbomnix : cible de flake et licences
+
+- **SM1** : tenue.
+  - Sur la cible de flake, le message sur les cibles en chemin du store disparaît. sbomnix dit « No package metadata matched component derivation or output paths ».
+  - Licences 0.
+- **SM2** : démentie.
+  - La licence MIT est bien sur le fichier (`nix eval` la lit), et le fichier est exposé sous un attribut de même `drvPath`.
+  - Pourtant le SBOM n'a aucune licence, avec le même message que SM1.
+  - Cause, lue après coup (RC3) : sbomnix écarte des métadonnées les noms d'archive, dont `is-number-7.0.0.tgz`.
+- **RC3** : tenue. Le filtre écarte `is-number-7.0.0.tgz` et la roue six, mais ni `is-number-7.0.0` ni `ant.jar` ni `ant-launcher.jar`.
+- **SM2 bis** : tenue.
+  - Le fichier, nommé `is-number-7.0.0` et exposé sous l'attribut `is-number`, porte MIT dans le CycloneDX et dans le SPDX (`licenseDeclared`).
+  - Sa version reste vide : PURL `pkg:nix/is-number-7.0.0`.
+  - Le contenu est le même (sha256 `7b75c105…`), mais le nom dans le store change, donc le chemin aussi.
+- **SM3** : tenue. Pour `hello` de nixpkgs, sbomnix écrit GPL-3.0-or-later, et des licences pour 3 des 4 composants de sa fermeture : glibc, libidn2, libunistring ; xgcc n'en a pas.
+
+### Ce que ce passage établit, sur ces scénarios
+
+- **Identifiants avec `fetchurl` de nixpkgs** :
+  - Les deux voies lancées, `curlOptsList` et `netrcPhase`, mettent l'identifiant en clair dans le `.drv`, lisible par tous sur le poste.
+  - Celle qui passerait par l'environnement du démon n'est pas lancée. L'environnement du client n'atteint pas la construction.
+  - Hermeto lit l'identifiant dans le verrou, ou dans une variable d'environnement au moment du téléchargement (lu, pas lancé).
+  - Ni sbomnix ni le SBOM attendu de Hermeto ne contiennent d'identifiant.
+- **TLS** : avec une somme connue et un identifiant par `curlOptsList`, le certificat du serveur n'est pas vérifié. Avec `netrcPhase`, il l'est, contre le `cacert` de nixpkgs, et un certificat privé doit être fourni à part (ici par `derivationArgs`).
+- **Échec à l'URL** : identifiants faux et URL injoignable font échouer la construction, comme ils font échouer Hermeto selon ses essais. Mais `fetchurl` essaie ensuite `tarballs.nixos.org` par la somme.
+  - Quand le miroir a le fichier, la construction réussit malgré l'URL du verrou (RC2). Le contenu reste contrôlé par la somme.
+  - L'URL inscrite par sbomnix n'est alors pas celle d'où vient le fichier.
+- **Une fois la sortie dans le store**, la reconstruire ne demande plus d'identifiant (GA8).
+- **npm** : les copies de Nix perdent les `integrity` parce que npm rejette leur verrou caché, daté par le store, comme périmé. Dans une construction par `buildNpmPackage`, le correctif de nixpkgs le saute de toute façon (NC3).
+- **Licences avec sbomnix** :
+  - Elles viennent des `meta` de nixpkgs (SM3).
+  - Pour un artefact récupéré par `fetchurl`, une licence n'arrive au SBOM que si quelqu'un l'écrit dans `meta`, que le nom n'est pas celui d'une archive, et que le fichier est exposé sous un attribut du flake. Même alors, la version reste vide.
+
+**Restent non lancés** :
+- deb et rpm, qui sont les essais du propriétaire ;
+- la place dans la plateforme ;
+- la consommation par la 05 et la 06 ;
+- la voie `netrcImpureEnvVars`, par l'environnement du démon ;
+- un miroir par empreinte privé ;
+- Hermeto face au serveur de remplacement ;
+- l'écart 112 contre 113 de NC2 et le lien vers le store de la copie `importNpmLock` ;
+- les entrées Maven de `generic` sous une cible de flake.
+
+**Ce qui reste sur le poste, en plus** :
+- **Dans le store, sans racine** jusqu'au prochain ramasse-miettes :
+  - les dérivations de GA1 à GA8. Celles de GA1, GA2, GA3, GA3b, GA3b bis et GA5 contiennent en clair les identifiants d'essai du corpus de Hermeto ;
+  - la roue six, les sorties de GA1, GA2 et GA3b bis, la source de `hello` 2.10 (RC2), les fichiers et liens des flakes, et `hello` 2.12.3 avec sa fermeture.
+- **Dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `generic-auth/`, `npm-cause/`, `sbomnix-flake/` et `restes-complements/`. `generic-auth/` garde les verrous en JSON, avec les identifiants du corpus, ainsi que le certificat, sa clé, les SBOM et le journal du serveur.
+
+**Aucune recommandation.**
