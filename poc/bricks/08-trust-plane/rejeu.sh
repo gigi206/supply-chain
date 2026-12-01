@@ -69,7 +69,8 @@
 # à J8 et cibles du scan (07a, 06) portées à f5e6bcb0 ; tâche publier-essai re-signée sur accord (bundle 17b50c7c, en tête de la liste revue). PAS ENCORE REJOUÉ. Un rejeu recrée la clé vex :
 # les VEX signés ne se vérifient plus (nouvel accord nommé par document).
 #
-# Usage (racine du dépôt) : [POUSSER_VSA=1] [TAG_05=<tag>] mise run confiance:rejeu [-- <libellé>]   (journal : resultats/rejeu-<libellé>.log)
+# Usage (racine du dépôt) : [POUSSER_VSA=1] [TAG_05=<tag>] [TAG_07D=<tag> ACCORD='…'] mise run confiance:rejeu [-- <libellé>]
+#   (journal : resultats/rejeu-<libellé>.log ; TAG_07D et ACCORD exigés sous RKE2 et Cilium, voir la suite du 2026-12-01)
 set -euo pipefail
 export LC_ALL=C
 
@@ -98,6 +99,22 @@ export RESEAU   # même réseau pour k3s.sh, lancé par mise
 # encore le deb 1.0.0-2 » ne vaut plus. Lu, non mesuré : « 06 (S4c) » compare à poc/packaging/verrou-deb.txt le verrou tiré des
 # Installed-Build-Depends de S3 (C2, s4c.sh l. 83) ; « 06 (S4b) » compare au même fichier le verrou de f0ed7a71 (s4b.sh l. 82).
 # Les deux verrous viennent de la 1.0.0-2 : le rejeu s'arrêterait donc en échec, fermé, au plus tard à « 06 (S4b) ».
+# Suite du 2026-12-01 (écrit à 2026-12-01T13:57:06Z) : script frère branché (07d-deb-go126/rejeu-bloc.sh, écrit et tenu à sec
+# par son banc, passage 3), PAS ENCORE REJOUÉ. Les deux paragraphes ci-dessus et l'additif du 14/11/2026 ne décrivent plus le
+# bloc 06. Sous RKE2 et Cilium, TAG_07D=<tag> (neuf à chaque tentative) et ACCORD='…' (accord nommé du propriétaire, recopié
+# dans les journaux) sont exigés : sans eux, refus avant tout démontage (sans le bloc, il n'y a plus de deb ; leçon de m5b-1).
+# rejeu-bloc.sh entree est appelée hors de etape, après rejeu-entrees.sh garder (G2). Bloc 06 : S1 amorce et entrées de l'hôte
+# gardées ; S4b réduite à taches_sources et sources (B3), S4a et S4d réduites à reseau (B6) ; S4c, S4d prealables, S4d3, S6a et
+# S6b sortent du rejeu, remplacées par les étapes du script frère (B3 à B14 ; deb 17cc214b, pipeline 8ca3739a, VSA 5bca79d7).
+# Journaux : RESULTATS est posé par appel (env), jamais exporté ici. commun.sh fige RJ au chargement depuis 617d8429 (24/11) :
+# sans RESULTATS, les journaux de lancer de s4a.sh à s4d.sh et de M5b iraient dans 08-trust-plane/resultats (mesuré le 01/12,
+# protocole, note de 13:44:48Z), et les gardes « journal déjà présent » de M5b ne verraient rien. B3 et B6 écrivent dans le
+# dossier du TAG du script frère (07d-deb-go126/resultats/rejeu-bloc-<TAG_07D>, créé par entree, avant le démontage) : les
+# journaux de la 06 (brique close) ne sont pas réécrits. M5b écrit dans 05-rpm-mock/resultats, entree comprise.
+# Reprise par DEPUIS= : TAG_07D neuf (le journal d'une étape qui a échoué existe et n'est jamais réécrit), entree rejouée avant
+# le démontage pour ce TAG ; « 07d (scan_grafana) » relit les journaux de scan_periodique et scan_fraicheur du même TAG
+# (reprise à « 07d (scan_periodique) » au plus tard) ; « 07d (fermeture) » et « 07d (deb) » refusent des PipelineRuns
+# existants (s6-07d-fermeture-1/2, s6-07d-deb4-1/2) : reprise à ces étapes seulement après leur retrait, sur accord.
 . "$here/distro.sh"   # DISTRO=rke2 (brique 08b) : rke2.sh à la place de k3s.sh ; préalable sur l'hôte : rke2.sh telecharger
 export DISTRO
 DEPUIS=${DEPUIS:-}
@@ -124,14 +141,26 @@ b05=$here/../05-rpm-mock
 if [ -n "${TAG_05:-}" ] && { [ "$DISTRO" != rke2 ] || [ "$RESEAU" != cilium ]; }; then
   echo "KO   TAG_05=$TAG_05 exige DISTRO=rke2 et RESEAU=cilium (DISTRO=$DISTRO, RESEAU=$RESEAU) : rien n'est démonté" >&2; exit 1
 fi
+# Suite du 2026-12-01 (rejeu go-amont) : bloc 07d exigé sous RKE2 et Cilium, refusé ailleurs ; refus avant garder et le démontage.
+b07d=$here/../07d-deb-go126
+if [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then
+  [ -n "${TAG_07D:-}" ] || { echo "KO   TAG_07D absent : exigé sous RKE2 et Cilium (bloc 07d, un TAG neuf par tentative) : rien n'est démonté" >&2; exit 1; }
+  [ -n "${ACCORD:-}" ] || { echo "KO   ACCORD absent : accord nommé du propriétaire exigé par le bloc 07d : rien n'est démonté" >&2; exit 1; }
+  RB07D=$b07d/resultats/rejeu-bloc-$TAG_07D   # journaux du TAG (rejeu-bloc.sh) ; B3 et B6 y écrivent par RESULTATS
+elif [ -n "${TAG_07D:-}" ]; then
+  echo "KO   TAG_07D=$TAG_07D exige DISTRO=rke2 et RESEAU=cilium (DISTRO=$DISTRO, RESEAU=$RESEAU) : rien n'est démonté" >&2; exit 1
+fi
 if [ -n "${TAG_05:-}" ] && [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then   # M5b de la 05 : contrôle avant tout démontage
-  env TAG="$TAG_05" mise exec -- "$b05/m5b-rejeu.sh" entree
+  env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-rejeu.sh" entree
 fi
 # Additif du 2026-11-23 (arrêt du rejeu plateforme-1 dans « 06 (S4c) ») : le bloc 06 lit sous $W des entrées de l'hôte que le rejeu
 # ne produit pas (InRelease et Packages.xz de S1, deb de S3) ; vm.sh detruire efface $W. Copie hors de $W, empreintes épinglées,
 # avant tout démontage (06-deb-sbuild/rejeu-entrees.sh garder) ; recopie par l'étape « 06 (entrées de l'hôte) ».
 if [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then
   "$here/../06-deb-sbuild/rejeu-entrees.sh" garder || { echo "KO   entrées de l'hôte du bloc 06 : rien n'est démonté" >&2; exit 1; }
+  # G2 du rejeu go-amont : entrées de la 07d hors de git, fichiers signés, ordre des références, ACCORD ; hôte seul
+  env TAG="$TAG_07D" DISTRO="$DISTRO" mise exec -- "$b07d/rejeu-bloc.sh" entree \
+    || { echo "KO   entree du bloc 07d (TAG_07D=$TAG_07D) : rien n'est démonté" >&2; exit 1; }
 fi
 etape démontage mise run confiance:vm -- detruire
 etape VM mise run confiance:vm -- creer
@@ -242,55 +271,52 @@ if [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then
   etape "J8 (résolveurs)" mise run confiance:preuves -- resolveurs
   # Exclues : S1 sauf amorce, S2, S3 (mesures ; leurs fichiers de l'hôte lus ici sont gardés hors de $W par rejeu-entrees.sh,
   # corrigé le 23/11/2026 : $W est effacé au démontage), s4a comparaison (seule à lire racine.tar et chroot.tar), s4b provenance,
-  # essais, provenance, comparaison, S4d2, S5a, diag-exec-kata.sh. s4d prealables est rejouée depuis le 23/11/2026.
+  # essais, provenance, comparaison, S4d2, S5a, diag-exec-kata.sh. s4d prealables, rejouée du 23/11/2026 au
+  # 01/12/2026, sort du rejeu avec le branchement de la 07d (digest-attendu n'a plus de lecteur).
   etape "06 (S1, amorce)" mise exec -- "$b06/s1.sh" amorce
   etape "06 (entrées de l'hôte)" "$b06/rejeu-entrees.sh" replacer   # additif du 23/11/2026 (voir garder, avant le démontage)
-  etape "06 (S4c)" mise exec -- "$b06/s4c.sh" verrou publier
-  etape "06 (S4a)" mise exec -- "$b06/s4a.sh" prealables taches reseau pipeline
-  etape "06 (S4b)" mise exec -- "$b06/s4b.sh" prealables taches_deb taches_sources deb sources comparaison
-  etape "06 (S4d, prealables)" mise exec -- "$b06/s4d.sh" prealables   # additif du 23/11/2026 : digest-attendu, effacé avec $W
-  etape "06 (S4d)" mise exec -- "$b06/s4d.sh" reseau taches pipeline
-  if [ "${POUSSER_VSA:-}" = 1 ]; then
-    etape "06 (S4d3)" mise exec -- "$b06/s4d3.sh" retirer prealables deployer chemins porte
-  else
-    etape "06 (S4d3)" mise exec -- "$b06/s4d3.sh" retirer prealables deployer chemins
-    echo "## 06 s4d3 porte : sautée (POUSSER_VSA=1 absent : elle attend la VSA de sample-app à ok)"
-  fi
-  # S6 de la 06 (14/11/2026) : voir l'additif de l'en-tête. Sans intégration, ScanEnRetard resterait active pour le deb (absent()
-  # par dépôt, posé en O3) et la porte du deb refuserait le scan après chaque rejeu.
-  periodique_s6a() { # attente hors de la fenêtre de hors_fenetre (09:00 à 12:59 UTC), puis periodique : une seule étape, pour
-    local h a        # qu'une reprise par DEPUIS= ne saute pas l'attente
-    h=$(date -u +%H)
-    case $h in
-      09|10|11|12) a=$(( $(date -u -d 'today 13:00' +%s) - $(date +%s) ))
-        echo "## fenêtre des passages planifiés ($h h UTC) : attente de $a s, jusqu'à 13:00 UTC"
-        sleep "$a" ;;
-    esac
-    mise exec -- "$b06/s6a.sh" periodique
-  }
-  etape "06 (S6a, periodique)" periodique_s6a
-  etape "06 (S6a, fraicheur)" mise exec -- "$b06/s6a.sh" fraicheur
+  # Rejeu go-amont (suite du 2026-12-01, en-tête) : S4c, S4d prealables, S4d3, S6a et S6b remplacées par le script frère de la
+  # 07d (une étape par appel, Bn = étape du protocole). B3 et B6 : s4b.sh et s4a.sh/s4d.sh tels quels, journaux dans $RB07D.
+  bloc07d() { env TAG="$TAG_07D" DISTRO="$DISTRO" mise exec -- "$b07d/rejeu-bloc.sh" "$1"; }
+  etape "06 (S4b, sources)" env RESULTATS="$RB07D" mise exec -- "$b06/s4b.sh" taches_sources sources   # B3
+  etape "07d (sources)" bloc07d sources
+  etape "06 (S4a, reseau)" env RESULTATS="$RB07D" mise exec -- "$b06/s4a.sh" reseau   # B6
+  etape "06 (S4d, reseau)" env RESULTATS="$RB07D" mise exec -- "$b06/s4d.sh" reseau   # B6
+  etape "07d (reseau)" bloc07d reseau
+  etape "07d (taches)" bloc07d taches                             # B5a
+  etape "07d (pipeline_fermeture)" bloc07d pipeline_fermeture     # B5a
+  etape "07d (go)" bloc07d go                                     # B4
+  etape "07d (pipeline_builder)" bloc07d pipeline_builder         # B5b
+  etape "07d (builder)" bloc07d builder                           # B7
+  etape "07d (tache_deb)" bloc07d tache_deb                       # B5c
+  etape "07d (fermeture)" bloc07d fermeture                       # B8
+  etape "07d (packaging)" bloc07d packaging                       # B9
+  etape "07d (pipeline_deb)" bloc07d pipeline_deb                 # B5d
+  etape "07d (deb)" bloc07d deb                                   # B10
+  etape "07d (declencheurs)" bloc07d declencheurs                 # B11
+  etape "07d (scan_periodique)" bloc07d scan_periodique           # B12, attente hors de 09:00-12:59 UTC dans l'étape
+  etape "07d (scan_fraicheur)" bloc07d scan_fraicheur             # B12
   etape "07b (entrees-scan, pose)" mise exec -- "$here/../07a-sbom-grype/entrees-scan.sh" pose   # additif du 21/11/2026
-  etape "06 (S6a, grafana)" mise exec -- "$b06/s6a.sh" grafana
+  etape "07d (scan_grafana)" bloc07d scan_grafana                 # B12
   if [ "${POUSSER_VSA:-}" = 1 ]; then
-    etape "06 (S6b, pousser_vsa)" mise exec -- "$b06/s6b.sh" pousser_vsa
-    etape "06 (S6b, lire_vsa)" mise exec -- "$b06/s6b.sh" lire_vsa
-    etape "06 (S6a, porte)" mise exec -- "$b06/s6a.sh" porte
+    etape "07d (pousser_vsa)" bloc07d pousser_vsa                 # B13, accord nommé
+    etape "07d (lire_vsa)" bloc07d lire_vsa                       # B13
+    etape "07d (porte)" bloc07d porte                             # B14
   else
-    echo "## 06 s6b pousser_vsa, lire_vsa et s6a porte : sautées (POUSSER_VSA=1 absent : accord du propriétaire à chaque push de"
-    echo "## VSA ; clé du scanner posée dans la ConfigMap porte par les contrôles 6 et 7 seulement)"
+    echo "## 07d pousser_vsa, lire_vsa et porte : sautées (POUSSER_VSA=1 absent : accord du propriétaire à chaque push de VSA)"
   fi
   # M5b de la 05 (20/11/2026, à sec) : voir l'additif de l'en-tête. Un PipelineRun par pipeline ; 333b7322 et 09838980 exigés.
+  # RESULTATS=$b05/resultats (suite du 2026-12-01) : journaux de lancer là où les gardes de M5b les cherchent.
   if [ -n "${TAG_05:-}" ]; then
     etape "05 (S1, amorce et m3_reseau)" env PREFIXE="$TAG_05" mise exec -- "$b05/s1.sh" amorce m3_reseau
-    etape "05 (signature)" env TAG="$TAG_05" mise exec -- "$b05/m5b-rejeu.sh" signature
-    etape "05 (images)" env TAG="$TAG_05" mise exec -- "$b05/m5b-rejeu.sh" images
-    etape "05 (taches)" env TAG="$TAG_05" mise exec -- "$b05/m5b-republier.sh" taches
-    etape "05 (artefact)" env TAG="$TAG_05" mise exec -- "$b05/m5b-rejeu.sh" artefact
-    etape "05 (pipeline_fermeture)" env TAG="$TAG_05" mise exec -- "$b05/m5b-republier.sh" pipeline_fermeture
-    etape "05 (fermeture)" env TAG="$TAG_05" mise exec -- "$b05/m5b-rejeu.sh" fermeture
-    etape "05 (pipeline_construction)" env TAG="$TAG_05" mise exec -- "$b05/m5b-republier.sh" pipeline_construction
-    etape "05 (construction_rpm)" env TAG="$TAG_05" mise exec -- "$b05/m5b-rejeu.sh" construction_rpm
+    etape "05 (signature)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-rejeu.sh" signature
+    etape "05 (images)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-rejeu.sh" images
+    etape "05 (taches)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-republier.sh" taches
+    etape "05 (artefact)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-rejeu.sh" artefact
+    etape "05 (pipeline_fermeture)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-republier.sh" pipeline_fermeture
+    etape "05 (fermeture)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-rejeu.sh" fermeture
+    etape "05 (pipeline_construction)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-republier.sh" pipeline_construction
+    etape "05 (construction_rpm)" env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-rejeu.sh" construction_rpm
   else
     echo "## 05 (M5b) : sautée (TAG_05 absent ; un TAG neuf par tentative)"
   fi
