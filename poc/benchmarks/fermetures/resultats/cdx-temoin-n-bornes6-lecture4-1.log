@@ -1,0 +1,66 @@
+2026-12-01T20:19:21Z
+  unix_build_linux-derivation-builder.cc : sha256 358bf4288f86e9b0475734c89a288870ca734d012b5143589e36ce62e7b9c888
+[2026-12-01T20:19:21Z] Q1 : Nix 2.34.9, fichier de ssl-cert-file dans une FOD
+       661	        if (!derivationType.isSandboxed()) {
+       675	            if (auto & caFile = fileTransferSettings.caFile.get()) {
+       676	                if (pathExists(*caFile))
+       677	                    pathsInChroot.try_emplace(
+       678	                        "/etc/ssl/certs/ca-certificates.crt", canonPath(caFile->native(), true), true);
+       679	            }
+  réglage vu par le client : ssl-cert-file = /etc/ssl/certs/ca-certificates.crt
+  clé ssl-cert-file posée dans /etc/nix/nix.conf : 0
+[2026-12-01T20:19:21Z] Q2 : prefetch-npm-deps, Cache::init
+        55	    pub fn init(&self) -> anyhow::Result<()> {
+        56	        fs::create_dir_all(self.0.join("content-v2"))?;
+        57	        fs::create_dir_all(self.0.join("index-v5"))?;
+        58	
+        59	        Ok(())
+        60	    }
+       428	    let cache = Cache::new(out.join("_cacache"));
+       429	    cache.init()?;
+[2026-12-01T20:19:21Z] Q3 : buildGoModule, FOD goModules
+       136	            buildPhase =
+       137	              args.modBuildPhase or (
+       155	                  export GIT_SSL_CAINFO=$NIX_SSL_CERT_FILE
+       156	                  ${
+       157	                    if finalAttrs.proxyVendor then
+       158	                      ''
+       159	                        mkdir -p "$GOPATH/pkg/mod/cache/download"
+       160	                        go mod download
+       161	                      ''
+       162	                    else
+       163	                      ''
+       164	                        if (( "''${NIX_DEBUG:-0}" >= 1 )); then
+       165	                          goModVendorFlags+=(-v)
+       166	                        fi
+       167	                        go mod vendor "''${goModVendorFlags[@]}"
+       168	                      ''
+       169	                  }
+       170	
+       171	                  mkdir -p vendor
+       172	
+       177	            installPhase =
+       178	              args.modInstallPhase or ''
+       179	                runHook preInstall
+       180	
+       181	                ${
+       182	                  if finalAttrs.proxyVendor then
+       183	                    ''
+       184	                      rm -rf "$GOPATH/pkg/mod/cache/download/sumdb"
+       185	                      cp -r --reflink=auto "$GOPATH/pkg/mod/cache/download" $out
+       186	                    ''
+       187	                  else
+       188	                    ''
+       189	                      cp -r --reflink=auto vendor $out
+       190	                    ''
+       191	                }
+       192	
+       193	                if ! [ "$(ls -A $out)" ]; then
+       194	                  echo "vendor folder is empty, please set 'vendorHash = null;' in your expression"
+       195	                  exit 10
+       196	                fi
+       197	
+       198	                runHook postInstall
+[2026-12-01T20:19:21Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:19:21Z

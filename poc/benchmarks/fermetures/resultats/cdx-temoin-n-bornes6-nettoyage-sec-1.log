@@ -1,0 +1,11 @@
+2026-12-01T20:19:47Z
+[2026-12-01T20:19:47Z] mode sec ; 5 chemins ; NH = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; « got: » de NV5 (journal cdx-temoin-n-npm-fetch6-1.log) = sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+  place du store avant : 117587M 49603M
+  /nix/store/8m61q62d…-cdx-temoin-n-echec-e1 : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 37 octets selon du ; 1 fichiers
+  /nix/store/dcw0z7gr…-cdx-temoin-n-echec-e3 : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 37 octets selon du ; 1 fichiers
+  /nix/store/i5xcb9in…-cdx-temoin-n-npm-nv5-npm-deps : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 1001843 octets selon du ; 133 fichiers
+  /nix/store/p3i4di59…-cdx-temoin-n-npm-nv5-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 1081792 ; 1001843 octets selon du ; 133 fichiers
+  /nix/store/kyjp3mng…-cdx-temoin-n-npm-nv6-npm-deps : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 0 octets selon du ; 0 fichiers
+[2026-12-01T20:19:48Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T20:19:48Z

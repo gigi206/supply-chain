@@ -6607,7 +6607,7 @@ Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultat
 
 **Le proxy par défaut est lancé cette fois (GP).**
 - Il avait été écarté deux fois pour son coût, pas pour un privilège : environ 374 Mo à télécharger depuis proxy.golang.org. *(Borné par la troisième passe, 01/12/2026 : c'était la taille des zip de l'ancienne sortie, pas un relevé. GPX, la même dérivation à travers un proxy de banc, relève 148 454 484 octets descendants, sur proxy.golang.org et storage.googleapis.com.)*
-- Un échec du constructeur ne laisse pas de chemin dans le store : mesuré pour GB (relecture `n-bornes2-relecture-1`, R1 : chemin demandé absent et invalide). Le script le relève aussi pour GP et GRI. *(Borné le 01/12, quatrième passe : vrai pour ces FOD `gomod`. Pour la FOD npm de NV4, un échec du constructeur laisse le chemin demandé présent et invalide, des dossiers vides : contre-exemple, voir « Bornes restantes, quatrième passe : verdicts ».)*
+- Un échec du constructeur ne laisse pas de chemin dans le store : mesuré pour GB (relecture `n-bornes2-relecture-1`, R1 : chemin demandé absent et invalide). Le script le relève aussi pour GP et GRI. *(Borné le 01/12, quatrième passe : vrai pour ces FOD `gomod`. Pour la FOD npm de NV4, un échec du constructeur laisse le chemin demandé présent et invalide, des dossiers vides : contre-exemple, voir « Bornes restantes, quatrième passe : verdicts ».)* *(Cinquième passe, E1 à E3 et Q3 : le critère n'est pas l'écosystème, mais ce que le constructeur a créé sous sa sortie avant d'échouer. Nix sort du bac à sable toute sortie créée, FOD ou non. La FOD `goModules` ne crée `$out` qu'à l'installation, après `go mod download`.)*
 
 **Le vrai checksum du paquet privé de yarn n'est pas lancé** ; il reste une borne lue.
 - **Nom privé absent du registre public** (YQ, YU) :
@@ -7207,9 +7207,9 @@ Les corrections sont faites en place, marquées en italique :
   - `GOFLAGS` vaut « -trimpath » par défaut (l. 240 à 250). `envSup` le remplace : le passage à sec le relève.
 - **prefetch-npm-deps** (L5) :
   - si `SSL_CERT_FILE` n'existe pas et que `outputHash` est posé, l'outil ne pose que `DANGER_ACCEPT_INVALID_CERTS`, aucune option sur le nom d'hôte (`src/util.rs`, l. 40 à 51) ;
-  - une erreur réseau ou de délai est transitoire et reprise avec un recul exponentiel ; toute autre erreur est définitive (l. 77 à 96). **Comment isahc classe un refus de certificat n'est pas lu** : sa source n'est pas dans le store. La durée maximale des reprises n'est pas lue non plus ;
+  - une erreur réseau ou de délai est transitoire et reprise avec un recul exponentiel ; toute autre erreur est définitive (l. 77 à 96). **Comment isahc classe un refus de certificat n'est pas lu** : sa source n'est pas dans le store. *(Lu à la cinquième passe, à l'étiquette GitHub d'isahc 1.7.2 : `BadServerCertificate`, ni réseau ni délai, donc définitif ; lecture N3.)* La durée maximale des reprises n'est pas lue non plus ;
   - l'archive est le corps rendu par `get_url_body_with_retry` (`src/parse/mod.rs`, l. 189 à 191) ;
-  - `put` écrit le corps tel quel, sous un chemin tiré de l'intégrité du verrou, sans le hacher (`src/cacache.rs`, l. 62 à 104). Sur le conseil du conseiller, on n'en tire rien sur une vérification faite ailleurs ;
+  - `put` écrit le corps tel quel, sous un chemin tiré de l'intégrité du verrou, sans le hacher (`src/cacache.rs`, l. 62 à 104). Sur le conseil du conseiller, on n'en tire rien sur une vérification faite ailleurs *(cinquième passe : aucune comparaison d'intégrité à la récupération, lecture P ; mesuré par NV5)* ;
   - `NPM_FETCHER_VERSION` vaut 1 par défaut : les archives seules, sans packuments (`src/main.rs`, l. 470 à 474).
 - **Le poste** (L6, puis `n-gosum7-direct-sec-2`) :
   - sur le port 53, 127.0.0.53 et 127.0.0.54 écoutent, rien sur 127.0.0.1. Sept autres adresses écoutent, aucune en joker ;
@@ -7420,7 +7420,7 @@ Dans les relevés des essais directs, le compte « dont lookup » compte des **l
 - **NV4, chemin demandé présent** :
   - la relecture (R1) trouve un dossier `_cacache` et 4 dossiers vides : 0 fichier, 0 octet selon `du`. Il est invalide pour Nix ;
   - la prédiction généralisait la mesure de GB (`gomod` : un échec du constructeur ne laisse rien). Elle ne vaut pas pour cette FOD ;
-  - pourquoi Nix laisse ce chemin n'est pas lu.
+  - pourquoi Nix laisse ce chemin n'est pas lu. *(Lu et mesuré à la cinquième passe : à l'échec du constructeur, Nix sort du bac à sable la sortie créée, sans l'enregistrer (N1, E1 à E4) ; `prefetch-npm-deps` crée `_cacache` avant toute récupération (Q2).)*
 - **Erreur du cadrage, L7** :
   - la lecture comptait le premier jeton de chaque intégrité. 71 entrées du verrou en ont deux (sha1 puis sha512), et 1 n'a que sha512 (R3) ;
   - `into_best` prend le plus fort (`parse/lock.rs`, l. 155 et 156) : les chemins du cache de NV3, tous en sha512, sont donc bien tirés du verrou ;
@@ -7450,16 +7450,16 @@ Dans les relevés des essais directs, le compte « dont lookup » compte des **l
   - **provenance au niveau de l'adresse** : 66 GET, exactement les 66 adresses distinctes du verrou, sur les deux hôtes du verrou ; tous en 200, sans `Content-Encoding` ;
   - **forme du cache** : 66 fichiers. Chacun a l'empreinte sha512 de son chemin, tirée du verrou, et est identique à un corps reçu par le proxy. Les archives sont gardées **telles que reçues** et **conformes au verrou** ;
   - une altération à travers ce proxy n'est pas essayée.
-- **npm, NV4** : avec l'empreinte fausse, le certificat est vérifié et refusé en 2 s, avant toute requête. Rien n'est passé par le proxy. Que isahc tienne ce refus pour définitif est **déduit de la durée** (aucune reprise visible) ; sa source n'est pas lue.
+- **npm, NV4** : avec l'empreinte fausse, le certificat est vérifié et refusé en 2 s, avant toute requête. Rien n'est passé par le proxy. Que isahc tienne ce refus pour définitif est **déduit de la durée** (aucune reprise visible) ; sa source n'est pas lue. *(Lue à la cinquième passe, N3 : le refus est classé définitif.)*
 
 **Bornes** :
 - go 1.27.4, un module ; Nix 2.34.9 ; nixpkgs `9de57ddb` ; npm, un scénario ; un seul poste.
 - GRJ figure le pare-feu au niveau du proxy.
-- Les essais directs sont go lancé directement, avec « hosts: files dns » et sans le bac à sable de Nix : **la FOD elle-même n'est pas mesurée sous un DNS ou un pare-feu changés**. GRF et GRT emploient une adresse de documentation ; GRN, un faux résolveur, dans un espace sans réseau.
+- Les essais directs sont go lancé directement, avec « hosts: files dns » et sans le bac à sable de Nix : **la FOD elle-même n'est pas mesurée sous un DNS ou un pare-feu changés**. GRF et GRT emploient une adresse de documentation ; GRN, un faux résolveur, dans un espace sans réseau. *(Cinquième passe, E1 : « hosts: files dns » est la ligne que Nix écrit dans le `/etc/nsswitch.conf` de la FOD. Avec la ligne du poste, go lancé directement donne les mêmes issues : GH0 à GHN.)*
 - GPY : go n'écrit ni les redirections ni la fin des corps.
 - NV3 et NV4 : certificat de banc aux bons noms ; amont vérifié par le magasin du poste.
 
-**Restent non mesurés**, sans prétendre à l'exhaustivité :
+**Restent non mesurés**, sans prétendre à l'exhaustivité *(repris par la cinquième passe : ligne `hosts` du poste, altération et mauvais nom avec l'empreinte réelle, classement isahc, chemin de NV4 ; voir ses verdicts)* :
 - **`gomod`** :
   - la FOD elle-même avec un résolveur changé ou derrière un pare-feu qui jette les paquets. Le démon construit la FOD avec le réseau et le résolveur de l'hôte : **sans privilège, cela ne se mesure plus** ;
   - la ligne `hosts` du poste (mdns4_minimal, mymachines), remplacée dans chaque espace ;
@@ -7712,14 +7712,14 @@ NV6 ne sert rien d'altéré. Une réussite y serait un certificat au mauvais nom
 | NV6 | code 1 ; 0 « got: », 0 « hash mismatch » ; « couldn't fetch … the server certificate could not be validated » et « [60] … » ; 8 « nv-proxy: » ; moins de 30 s ; au moins un CONNECT, 0 REQ, des ruptures sans requête ; chemin NH présent, invalide, 0 fichier | exactement : « couldn't fetch node_modules/debug at https://registry.npmjs.org/debug/-/debug-4.3.4.tgz: the server certificate could not be validated », puis « [60] SSL peer certificate or SSH remote key was not OK » ; 0 s ; 16 CONNECT, 16 ruptures sans requête ; chemin présent, invalide, 0 fichier, 4 dossiers | tenu |
 
 **Aucun écart.** Hors prédiction :
-- **une entrée `ssl` dans le `/etc` des FOD** E1, E2 et E4. Le cadrage disait « au moins » ces six entrées. Le fichier gardé `linux-derivation-builder.cc` (l. 675 à 678), relu après le cadrage et hors journal, y monte le fichier de `ssl-cert-file` quand ce réglage est posé. Le réglage du démon lui-même n'est pas relevé ;
+- **une entrée `ssl` dans le `/etc` des FOD** E1, E2 et E4. Le cadrage disait « au moins » ces six entrées. Le fichier gardé `linux-derivation-builder.cc` (l. 675 à 678), relu après le cadrage et hors journal, y monte le fichier de `ssl-cert-file` quand ce réglage est posé. Le réglage du démon lui-même n'est pas relevé *(corrigé après relecture du conseiller : le passage est journalisé depuis, lecture Q1 de `n-bornes6-lecture4-1`)* ;
 - **le chemin invalide sous NH de NV5** a 133 fichiers et 259 dossiers, les mêmes comptes que la copie valide. L'égalité des contenus n'est pas relevée.
 
 **Ce que la passe établit**, sur ces essais seulement :
 - **Nix, chemin laissé par un échec** (E1 à E4) :
   - quand le constructeur échoue, ce qu'il a créé sous sa sortie est sorti du bac à sable et reste dans le store, **présent et invalide**. C'est vrai pour une FOD (E1) comme pour une dérivation ordinaire (E3). Sans sortie créée, rien ne reste (E2) ;
-  - à une nouvelle construction, Nix efface ce chemin avant de construire : le jeton de E4 a remplacé celui de E1. Le chemin invalide n'est pas repris ;
-  - cela rend compte de NV4 : `prefetch-npm-deps` crée `_cacache` avant de récupérer quoi que ce soit (`main.rs`, l. 428 et 429, lecture P2). Pour GB, l'accord avec une FOD `goModules` qui n'aurait pas encore créé `$out` n'est pas relu ici.
+  - à une nouvelle construction, Nix efface ce chemin avant de construire : le jeton de E4 a remplacé celui de E1. Le chemin invalide n'est pas repris *(borné après relecture du conseiller : seul le remplacement du jeton est mesuré. Que l'effacement ait lieu avant la construction est lu, N1, `derivation-building-goal.cc`, l. 433 à 443 ; « présente au départ : non », relevé dans le bac à sable, ne le montre pas)* ;
+  - cela rend compte de NV4 : `prefetch-npm-deps` crée `_cacache` avant de récupérer quoi que ce soit (`main.rs`, l. 428 et 429, lecture P2). Pour GB, l'accord avec une FOD `goModules` qui n'aurait pas encore créé `$out` n'est pas relu ici. *(Complété après relecture du conseiller : `Cache::init`, journalisée (Q2), crée `content-v2` et `index-v5`. `goModules` ne crée `$out` qu'à l'installation, après `go mod download` (Q3, `module.nix`, l. 155 à 160 et 177 à 191) : cela s'accorde avec GB.)*
 - **Nix, `/etc` d'une FOD** (E1, E2) :
   - le bac à sable est en service pour les FOD du démon : 16 entrées du store visibles, uid 1000 ;
   - la FOD voit « hosts: files dns », écrit par Nix, et non la ligne du poste. Elle voit le `/etc/hosts` du poste (même somme) et un `resolv.conf` à une ligne `nameserver` ;
@@ -7733,7 +7733,7 @@ NV6 ne sert rien d'altéré. Une réussite y serait un certificat au mauvais nom
   - **refus en moins d'une seconde, avant toute requête**. La vérification du pair est coupée, mais curl 8.23.0 contrôle le nom (lectures N3, N4) ;
   - isahc classe l'erreur en `BadServerCertificate`, ni réseau ni délai : aucune reprise. La lecture rend compte des 2 s de NV4 et des 0 s de NV6 ;
   - le message de NV6 est celui de NV4. Ce qui désigne le nom, c'est la paire NV5 et NV6 : même proxy, même recette de certificat, au SAN près. NV5 et ses 66 GET témoignent pour le bon nom ;
-  - avec NV3, cela borne ce qu'un proxy à terminaison TLS doit présenter sous l'empreinte réelle : un certificat **au bon nom**, d'un émetteur quelconque.
+  - avec NV3, cela borne ce qu'un proxy à terminaison TLS doit présenter sous l'empreinte réelle : un certificat **au bon nom**, d'un émetteur quelconque. *(Borné après relecture du conseiller : un seul certificat auto-signé est mesuré au bon nom, celui de NV3 et NV5 ; « quelconque » ne vaut que pour lui.)*
 
 **Bornes** :
 - Nix 2.34.9, réglages vus par le client (ceux du démon ne sont pas relevés) ; un poste.
@@ -7758,7 +7758,7 @@ Ce qui revient au propriétaire ne change pas :
 S'y ajoute la relecture de cette passe avant toute poussée, de NV5 et NV6 surtout.
 
 **Sur le poste** :
-- **dans le store**, copies de banc sans racine attendue :
+- **dans le store**, copies de banc sans racine attendue *(relevé après relecture du conseiller, `n-bornes6-nettoyage-sec-1` : la copie valide de NV5 a 0 racine, 0 référent hors de la liste et un NAR de 1 081 792 octets ; les chemins invalides n'ont pas de racine à relever ; tailles selon `du` : 37, 37, 1 001 843, 1 001 843 et 0 octets)* :
   - E1 : le chemin invalide `8m61q62d…`, 1 fichier ;
   - E3 : le chemin invalide `dcw0z7gr…`, 1 fichier ;
   - NV5 : la copie invalide sous NH, `i5xcb9in…`, et la copie **valide, au contenu altéré**, sous son vrai hash, `p3i4di59…` ;
@@ -7772,5 +7772,42 @@ S'y ajoute la relecture de cette passe avant toute poussée, de NV5 et NV6 surto
 **À relire avant toute poussée, en plus** :
 - cette passe et son cadrage, NV5 et NV6 surtout (comportements d'outils tiers) ;
 - les messages des commits `f2eb4c18` (lectures), `20f17775` (cadrage) et de ces verdicts.
+
+**Aucune recommandation.**
+
+### Corrections après relecture du conseiller (01/12/2026, 20:20:52 UTC)
+
+Le conseiller tient les verdicts. Il a demandé trois choses :
+- borner les phrases qui disaient plus que les journaux ;
+- journaliser les passages lus hors journal ;
+- poser les notes en place dans les passes antérieures.
+
+**Quatrième lecture**, sans prédiction, sans réseau : [cdx-temoin-n-bornes6-lecture4-1](resultats/cdx-temoin-n-bornes6-lecture4-1.log), à 20:19:21 UTC, script [`n-bornes6-lecture4.sh`](cdx-temoins/n-bornes6-lecture4.sh) :
+- **Q1** : `linux-derivation-builder.cc`, l. 675 à 679 : pour une FOD, Nix monte le fichier de `ssl-cert-file` sur `/etc/ssl/certs/ca-certificates.crt` quand ce fichier existe. Le client voit `/etc/ssl/certs/ca-certificates.crt` ; la clé n'est pas posée dans `/etc/nix/nix.conf`. Le réglage du démon reste non relevé ;
+- **Q2** : `Cache::init` (`cacache.rs`, l. 55 à 60) crée `content-v2` et `index-v5`, appelée avant toute récupération (`main.rs`, l. 428 et 429) ;
+- **Q3** : la FOD `goModules` lance `go mod download` à la construction (`module.nix`, l. 155 à 160). Elle ne crée `$out` qu'à l'installation (l. 177 à 191).
+
+**Relevé du store**, en mode sec, sans rien effacer : [cdx-temoin-n-bornes6-nettoyage-sec-1](resultats/cdx-temoin-n-bornes6-nettoyage-sec-1.log), à 20:19:47 UTC, script [`n-bornes6-nettoyage.sh`](cdx-temoins/n-bornes6-nettoyage.sh).
+- Les 5 chemins sont recalculés : E3 par sa dérivation, le vrai hash de NV5 par le « got: » du journal `n-npm-fetch6-1`. Le script s'arrête sur une entrée, un proxy altéré ou un nom hors banc ;
+- E1, E3, NV5 sous NH et NV6 sont présents et invalides ;
+- la copie au contenu altéré de NV5 est valide : 0 racine, 0 référent hors de la liste, NAR de 1 081 792 octets ;
+- tailles selon `du` : 37, 37, 1 001 843, 1 001 843 et 0 octets.
+
+**Corrections en place**, en italique :
+- **cinquième passe, verdicts** :
+  - l'entrée `ssl` cite maintenant Q1 ;
+  - E4 est borné au remplacement du jeton. L'effacement avant la construction est lu, pas mesuré ;
+  - NV4 et GB s'appuient sur Q2 et Q3 ;
+  - « d'un émetteur quelconque » est borné au seul certificat auto-signé mesuré ;
+  - « sans racine attendue » est relevé.
+- **quatrième passe** :
+  - cadrage : le classement isahc, lu (N3) ; l'absence de vérification par l'outil, lue (P) et mesurée (NV5) ;
+  - verdicts : le chemin de NV4, lu et mesuré ; la durée de NV4, lue ; « hosts: files dns », la ligne de la FOD (E1) ;
+  - liste « Restent non mesurés » : renvoi ici.
+- **deuxième passe** : le critère du chemin laissé est ce que le constructeur a créé avant d'échouer, FOD ou non, et pas l'écosystème.
+
+**Effacement demandé au propriétaire** : les 5 chemins du relevé. Le mode `lancer` du script ne sera joué que sur son accord. Il passe la liste entière à `nix-store --delete`, qui refuse tout chemin encore vivant.
+
+**À relire avant toute poussée, en plus** : le message du commit des verdicts, `01cb9f07`, et celui de ces corrections.
 
 **Aucune recommandation.**
