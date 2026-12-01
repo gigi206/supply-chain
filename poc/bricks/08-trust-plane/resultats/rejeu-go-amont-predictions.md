@@ -467,3 +467,22 @@ horodaté : il sera remis à vide par `jq` et le passage suivant prendra `SUF=3`
 
 Ce que la signature seule ne fait pas : Grafana (« écartées par un VEX ») ne change qu'au scan suivant de chaque digest. Soit un
 Job créé depuis le CronJob (accord à part), soit le passage planifié de 11:15Z le 2026-12-02.
+
+### VEX re-signés : résultat (écrit à 2026-12-01T20:09:49Z)
+
+Lancés sur `ad52642c`, celui de la prédiction. Un premier appel en boucle (entre 20:08:19Z, prédiction, et 20:08:39Z, premier journal ; heure non relevée) a fini en code 2 sans rien faire : sous zsh,
+`set -- $a` ne découpe pas les mots, le script a refusé ses arguments (usage) avant d'écrire un journal. Relancé commande par
+commande.
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| V1 | [`prealables` de `f5e6bcb0`](../../07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-f5e6bcb0-2.log) (20:08:39Z) et [de `17cc214b`](../../07a-sbom-grype/resultats/piece8-signer-prealables-sample-app-deb-17cc214b-2.log) (20:08:48Z) : 10 cas, 0 écart chacun ; copie horodatée acceptée (code 0) ; `PUBLIES\|0` | tenue |
+| V2 | [`signer` de `f5e6bcb0`](../../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-f5e6bcb0-2.log) (20:08:55Z) et [de `17cc214b`](../../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-17cc214b-2.log) (20:09:08Z) : 15 cas, 0 écart chacun ; connexion `0,oui,vex-signature,900` ; `PUBLIE\|` une fois ; révocation en code 0 ; redirection fermée ; relecture `PUBLIES\|5`. Les 5 `AVIS\|renouvellement` de chaque relecture désignent le document lui-même (même horodatage), comme le 27/11 et le 30/11 | tenue |
+| V3 | Zot relu à 20:09:23Z : `builds/vex/sample-app`, un referrer `8c0ac6d2231f…` de `f5e6bcb0` ; `builds/vex/sample-app-deb`, un referrer `5ef2e7c25b9c…` de `17cc214b` (bundles sigstore v0.3) | tenue |
+| V4 | Horodatages 2026-12-01T20:08:59Z (`f5e6bcb0`) et 2026-12-01T20:09:11Z (`17cc214b`) ; échéances 2026-12-31T20:08:59Z et 2026-12-31T20:09:11Z (lignes `ECHEANCE\|`) | tenue |
+
+Documents du dépôt horodatés par le script (seul champ écrit, contrôle « seuls les horodatages ont changé » OK) : sha256
+`1939153e…` et `12759dce…`. Journaux : 0 ligne `jeton`, `token` ni `PRIVATE KEY` ; aucun dossier de travail restant.
+
+**Non fait** : Grafana compte encore ces entrées comme ouvertes jusqu'au prochain scan de chaque digest (Job depuis le CronJob,
+accord à part, ou passage planifié de 11:15Z le 2026-12-02), puis `entrees-scan.sh verif` (« écartées par un VEX 5 »).

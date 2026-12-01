@@ -1288,3 +1288,7 @@ passage, 11 cas, 0 écart) du Job `scan-sample-app-deb-29935395`, premier passag
 **Additif (note de 2026-12-01T12:00:49Z)** : D2 appliquée sur l'accord du propriétaire « Oui, applique D2 » (12:00:08Z). `taches.yml` ne liste
 plus `construire-builder@746c2e11` ni `construire-deb@3726ff0b`, et le commentaire de la l. 110 est complété. Les étapes
 `prealables` de `pipeline-go.sh` et `construction-go-4.sh`, et `porte-go-9.sh poser`, échoueraient si on les relançait (réserve).
+
+*Note de 2026-12-01T20:09:49Z* : après le rejeu de zéro « go-amont », le VEX `5639b111` est perdu avec Zot. Le même document validé est re-signé
+sur « Re-signe les VEX » (clé `vex` neuve) : referrer `5ef2e7c2` de `17cc214b`, échéance 2026-12-31T20:09:11Z. `575fe339` et le
+VEX de `60f25f5c` ne sont plus dans Zot (leurs digests non plus). Détail : `08-trust-plane/resultats/rejeu-go-amont-predictions.md`.

@@ -184,3 +184,8 @@ service est la révision 1.0.0-4 `17cc214b`, compilée par Go amont go1.26.11 : 
 v5.2.3, écartées par le VEX `5639b111` (échéance 2026-12-30T20:26:48Z), **0 entrée stdlib**, donc plus de `GO-2026-6859`
 ([mesure](../../poc/bricks/07d-deb-go126/resultats/cloture-stdlib.log)). Réserve : le rejeu de zéro reconstruirait encore l'ancien
 deb `60f25f5c`, exposé ; la bascule est reportée au chantier du rejeu de zéro. Aucune note de l'ADR 0000 ne change.
+
+**Additif (rejeu de zéro « go-amont », note de 2026-12-01T20:09:49Z).** Le rejeu a vidé Zot et recréé la clé `vex`. Sur l'accord « Re-signe
+les VEX », les deux VEX des digests encore servis sont re-signés tels que validés (seuls les horodatages changent) :
+`f5e6bcb0` (image, referrer `8c0ac6d2`) et `17cc214b` (deb, referrer `5ef2e7c2`, à la place de `5639b111`), échéances le
+2026-12-31 ([résultat](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-predictions.md)). Aucune note de l'ADR 0000 ne change.
