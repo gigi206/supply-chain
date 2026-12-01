@@ -182,3 +182,29 @@ trouvé. `08-trust-plane/fuites.sh` (recherche dans Loki) n'a pas été modifié
 **L'intégration de la 09 au rejeu est tenue à sec.** Restent, chacun sur accord nommé : l'exécution maintenant sous `go-amont-3`
 (clé Transit et politique, signature OpenPGP, écritures dans `signes/**`, deux signatures `lien`, commit de la clé publique),
 avec la réserve d'une reprise non outillée et le refus d'écrire dans Zot de 23:30 à 08:00 UTC.
+
+## Exécution sous `go-amont-3` : prédiction (2026-12-01T21:11:25Z), NON LANCÉE
+
+**Accord nommé du propriétaire**, verbatim, à 2026-12-01T21:10:54Z (journal de la session) : « Lance la 09 ». La question
+nommait chaque acte : clé Transit `lien`, politique et secret ; signature OpenPGP par la clé du PoC ; écritures définitives dans
+`signes/sample-app-deb` et `signes/depot-apt` ; deux signatures `lien` ; commit de la clé publique neuve ; avec la réserve d'une
+reprise non outillée et le refus d'écrire de 23:30 à 08:00 UTC.
+
+Commande, une étape par appel, arrêt au premier échec :
+`TAG=go-amont-3 ACCORD='Lance la 09' DISTRO=rke2 mise exec -- poc/bricks/07d-deb-go126/rejeu-bloc.sh <étape>`.
+Journaux : `07d-deb-go126/resultats/rejeu-bloc-go-amont-3/<étape>.log` (enveloppe) et les journaux des variantes à côté. `chrono.tsv`
+du TAG reçoit des lignes en fin de fichier : c'est le seul fichier déjà commité qui change.
+
+| Étape | Attendu | Source | Confiance |
+|---|---|---|---|
+| `lien_cle` | 7 OK, 0 KO ; clés Transit avant : `chains`, `scanner`, `tsa`, `vex` ; seule différence : `lien` ajoutée ; clé publique `$RB/lien-cle-publique.pem`, SPKI mesurée | `openbao-lien-go-cle_lien.log` (26/11) | moyenne (liste des clés après le rejeu non relevée) |
+| `lien_acces` | 25 OK, 0 KO : politique relue égale au fichier, secret 72 h, 11 essais conformes, signature vérifiée par openssl | `openbao-lien-go-acces_lien.log` | haute |
+| `openpgp_prealables` | 11 OK, 0 KO ; deb `b87f58bd` tiré de `17cc214b` | `openpgp-go-4-prealables.log`, banc D1 | haute |
+| `openpgp_signer` | 63 OK, 0 KO ; clé `C0658591BCF03A86` ; `InRelease`, `Release.gpg` neufs (mesurés) | `openpgp-go-4-signer.log` | haute |
+| `signes_construire` | 14 OK, 0 KO ; layout `depot-apt` à 6 membres, digest mesuré, seconde construction égale | `signes-go-4-construire.log` | haute |
+| `signes_publier` | 15 OK, 0 KO ; `signes/sample-app-deb@17cc214b…` et `signes/depot-apt@<mesuré>` poussés par `poc-lien`, relus en anonyme, sans tag | `signes-go-4-publier.log` | moyenne (premier emploi de `poc-lien` sur le Zot reconstruit) |
+| `signes_attester` | 26 OK, 0 KO ; une attestation de lien par objet ; SPKI = celle de `lien_cle` | `signes-go-4-attester.log` | moyenne (redirection de port vers l'OpenBao neuf) |
+| `signes_verifier` | 20 OK, 0 KO ; contrôle indépendant ACCEPTÉ pour les deux ; témoins de clé jetable refusés | `signes-go-4-verifier.log` | haute |
+
+Ensuite, `releve-zot.sh` n'est pas relancé (il ne relève `signes/**` que sur une ligne `HORS`). Sur un KO : arrêt, rien n'est
+retenté, l'état est relevé et la suite revient au propriétaire (réserve de reprise ci-dessus).
