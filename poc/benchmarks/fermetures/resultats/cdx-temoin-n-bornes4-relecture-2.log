@@ -1,0 +1,27 @@
+2026-12-01T15:51:20Z
+[2026-12-01T15:51:20Z] R1 : chemins du store
+  /nix/store/94191bqf…-cdx-temoin-n-gosum-gn-go-modules : présent, valide ; NAR sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY=, 375448528 octets
+  /nix/store/2g7y78s4…-cdx-temoin-n-gosum-gv-go-modules : présent, valide ; NAR sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY=, 375448528 octets
+  /nix/store/wgs30f56…-cdx-temoin-n-npm-nv2-npm-deps : présent, valide ; NAR sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=, 1081792 octets
+  /nix/store/533024jb…-cdx-temoin-n-npm-nv2-npm-deps : présent, invalide ; du 1001843 octets
+  gd, chemin demandé : absent
+  gt, chemin demandé : absent
+  gln, chemin demandé : absent
+  glv, chemin demandé : absent
+  gpx, chemin demandé : absent
+[2026-12-01T15:51:20Z] R2 : proxy.golang.org, statut et hôte de redirection (HEAD, sans suivre)
+  cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.zip (13741 octets dans l'ancienne sortie), HEAD : curl code 0 ; statut 200 ; Location : aucune
+  cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.zip (13741 octets dans l'ancienne sortie), GET : curl code 0 ; statut 206 ; Location : aucune
+  cloud.google.com/go/auth/@v/v0.24.1-0.20261001053825-dbc26066f70a.zip (391651 octets dans l'ancienne sortie), HEAD : curl code 0 ; statut 200 ; Location : aucune
+  cloud.google.com/go/auth/@v/v0.24.1-0.20261001053825-dbc26066f70a.zip (391651 octets dans l'ancienne sortie), GET : curl code 0 ; statut 206 ; Location : aucune
+  github.com/traefik/yaegi/v2/@v/v2.0.0.zip (42134044 octets dans l'ancienne sortie), HEAD : curl code 0 ; statut 302 ; Location : https://storage.googleapis.com
+  github.com/traefik/yaegi/v2/@v/v2.0.0.zip (42134044 octets dans l'ancienne sortie), GET : curl code 0 ; statut 302 ; Location : https://storage.googleapis.com
+  github.com/huaweicloud/huaweicloud-sdk-go-v3/@v/v0.1.223.zip (51206377 octets dans l'ancienne sortie), HEAD : curl code 0 ; statut 302 ; Location : https://storage.googleapis.com
+  github.com/huaweicloud/huaweicloud-sdk-go-v3/@v/v0.1.223.zip (51206377 octets dans l'ancienne sortie), GET : curl code 0 ; statut 302 ; Location : https://storage.googleapis.com
+  google.golang.org/api/@v/v0.316.0.zip (52792091 octets dans l'ancienne sortie), HEAD : curl code 0 ; statut 302 ; Location : https://storage.googleapis.com
+  google.golang.org/api/@v/v0.316.0.zip (52792091 octets dans l'ancienne sortie), GET : curl code 0 ; statut 302 ; Location : https://storage.googleapis.com
+[2026-12-01T15:51:21Z] R3 : place
+  système de fichiers du store : 101569M 65620M
+[2026-12-01T15:51:21Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:51:21Z

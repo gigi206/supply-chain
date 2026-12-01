@@ -1,0 +1,149 @@
+2026-12-01T15:48:48Z
+[2026-12-01T15:48:48Z] mode lancer ; X (T0, journal n-gosum4-1) : sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY=
+  go.sum de GR : présent, lignes h1 du zip du module : 0 ; go.sum d'origine : 1 ; go.sum de GS2 : présent
+  proxy altéré gardé : présent, zip 9546d02abdcd829f…
+  gd : /nix/store/49s3bxsn8548ysa9h31m10y9rr6hmk8x-cdx-temoin-n-gosum-gd-go-modules.drv ; à construire 1
+  gt : /nix/store/p9bwl1bm58p05vidx2gjbg4m2id5hvjn-cdx-temoin-n-gosum-gt-go-modules.drv ; à construire 1
+  gln : /nix/store/1bi1xvn3y04hja5ig9n6ighv69pqp0z3-cdx-temoin-n-gosum-gln-go-modules.drv ; à construire 1
+  glv : /nix/store/9aaxfx4akyi2vqpzf7gagn519ah2z8mi-cdx-temoin-n-gosum-glv-go-modules.drv ; à construire 1
+  gn : /nix/store/7asxbr16hqhiyk7r87815bvak1clhv9c-cdx-temoin-n-gosum-gn-go-modules.drv ; à construire 1
+  gv : /nix/store/z1lqsqrv7hlgynygi7ygj3gq3q5p3p06-cdx-temoin-n-gosum-gv-go-modules.drv ; à construire 1
+  gpx : /nix/store/bsfqb809dqilnyn5h8i5h2kdb0z18rn0-cdx-temoin-n-gosum-gpx-go-modules.drv ; à construire 1
+  proxy altéré dans les dérivations de GLN, GLV, GN, GV : /nix/store/sj2wpjg6…-proxy-altere 
+  sortie de gn sous X : /nix/store/94191bqf…-cdx-temoin-n-gosum-gn-go-modules, absente ; égale à celle de la dérivation : oui
+  sortie de gv sous X : /nix/store/2g7y78s4…-cdx-temoin-n-gosum-gv-go-modules, absente ; égale à celle de la dérivation : oui
+  ports à l'écoute : 18459 0 ; 18460 0
+[2026-12-01T15:48:54Z] témoins du proxy de banc, sans réseau
+  proxy de banc : pid lancé, port 18460 à l'écoute : 1
+  CONNECT vers 127.0.0.1:18459 (fermé) : curl code 7 ; curl: (7) CONNECT tunnel failed, response 502
+  GET par le proxy : curl code 0 ; statut 405
+  proxy de banc arrêté ; port 18460 à l'écoute : 0
+    | écoute 127.0.0.1:18460
+    | n1 ÉCHEC 127.0.0.1:18459 ConnectionRefusedError (502)
+    | n2 REFUS méthode GET (405)
+[2026-12-01T15:48:54Z] gd : URL explicite, nom qui ne se résout pas
+  code 1 ; « got: » de Nix absent ; durée 7 s
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « no such host » : 2 ; « i/o timeout » : 0 ; « unreachable » : 0 ; « connection refused » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org https://sumdb.invalid
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+    | cdx-temoin-n-gosum-gd-go-modules> go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sumdb.invalid/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sumdb.invalid on 127.0.0.53:53: no such host
+    |        > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sumdb.invalid/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sumdb.invalid on 127.0.0.53:53: no such host
+  chemin demandé /nix/store/7yc8p65b…-cdx-temoin-n-gosum-gd-go-modules : absent, invalide
+[2026-12-01T15:49:01Z] gt : URL explicite, adresse de documentation
+  code 1 ; « got: » de Nix absent ; durée 33 s
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « no such host » : 0 ; « i/o timeout » : 2 ; « unreachable » : 0 ; « connection refused » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org https://192.0.2.1
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+    | cdx-temoin-n-gosum-gt-go-modules> go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://192.0.2.1/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp 192.0.2.1:443: i/o timeout
+    |        > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://192.0.2.1/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp 192.0.2.1:443: i/o timeout
+  chemin demandé /nix/store/iypjpadj…-cdx-temoin-n-gosum-gt-go-modules : absent, invalide
+[2026-12-01T15:49:34Z] gln : ligne d'origine présente, zip altéré, GONOSUMDB
+  code 1 ; « got: » de Nix absent ; durée 2 s
+  « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « hash mismatch in fixed-output » : 0 ; « no such host » : 0 ; « i/o timeout » : 0 ; « unreachable » : 0 ; « connection refused » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/sj2wpjg679xdpnz2pajhyiii6j6baxgp-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+    | cdx-temoin-n-gosum-gln-go-modules> verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    | cdx-temoin-n-gosum-gln-go-modules>      downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    | cdx-temoin-n-gosum-gln-go-modules>      go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | cdx-temoin-n-gosum-gln-go-modules> SECURITY ERROR
+    |        > verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    |        >    downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |        >     go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    |        > SECURITY ERROR
+  chemin demandé /nix/store/a571ghkg…-cdx-temoin-n-gosum-gln-go-modules : absent, invalide
+[2026-12-01T15:49:36Z] glv : ligne d'origine présente, zip altéré, GOPRIVATE et GONOPROXY=none
+  code 1 ; « got: » de Nix absent ; durée 1 s
+  « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « hash mismatch in fixed-output » : 0 ; « no such host » : 0 ; « i/o timeout » : 0 ; « unreachable » : 0 ; « connection refused » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/sj2wpjg679xdpnz2pajhyiii6j6baxgp-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GONOPROXY=none
+    | cdx-temoin-n-gosum-glv-go-modules> verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    | cdx-temoin-n-gosum-glv-go-modules>      downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    | cdx-temoin-n-gosum-glv-go-modules>      go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | cdx-temoin-n-gosum-glv-go-modules> SECURITY ERROR
+    |        > verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    |        >    downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |        >     go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    |        > SECURITY ERROR
+  chemin demandé /nix/store/icj6lm2p…-cdx-temoin-n-gosum-glv-go-modules : absent, invalide
+[2026-12-01T15:49:37Z] gn : ligne absente, zip altéré, GONOSUMDB, empreinte X, nom neuf
+  code 0 ; /nix/store/94191bqf…-cdx-temoin-n-gosum-gn-go-modules ; « got: » de Nix absent
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « no such host » : 0 ; « i/o timeout » : 0 ; « unreachable » : 0 ; « connection refused » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/sj2wpjg679xdpnz2pajhyiii6j6baxgp-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  gs-sumdb: pkg/sumdb : 0 fichiers
+  sortie /nix/store/94191bqf…-cdx-temoin-n-gosum-gn-go-modules : présente, valide ; dériveur /nix/store/7asxbr16…-cdx-temoin-n-gosum-gn-go-modules.drv
+    .ziphash du module : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; zip égal au zip altéré : oui
+[2026-12-01T15:49:46Z] gv : ligne absente, zip altéré, GOPRIVATE et GONOPROXY=none, empreinte X, nom neuf
+  code 0 ; /nix/store/2g7y78s4…-cdx-temoin-n-gosum-gv-go-modules ; « got: » de Nix absent
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « no such host » : 0 ; « i/o timeout » : 0 ; « unreachable » : 0 ; « connection refused » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/sj2wpjg679xdpnz2pajhyiii6j6baxgp-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GONOPROXY=none
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  gs-sumdb: pkg/sumdb : 0 fichiers
+  sortie /nix/store/2g7y78s4…-cdx-temoin-n-gosum-gv-go-modules : présente, valide ; dériveur /nix/store/z1lqsqrv…-cdx-temoin-n-gosum-gv-go-modules.drv
+    .ziphash du module : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; zip égal au zip altéré : oui
+[2026-12-01T15:49:54Z] gpx : GP à travers le proxy de banc
+  proxy de banc : pid lancé, port 18460 à l'écoute : 1
+  code 1 ; « got: » de Nix absent ; durée 27 s
+  « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « hash mismatch in fixed-output » : 0 ; « no such host » : 0 ; « i/o timeout » : 0 ; « unreachable » : 0 ; « connection refused » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=https://proxy.golang.org,direct
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-proxy: HTTPS_PROXY=http://127.0.0.1:18460
+  gs-proxy: https_proxy=http://127.0.0.1:18460
+  gs-proxy: NO_PROXY définie, vide
+  gs-proxy: no_proxy définie, vide
+    | cdx-temoin-n-gosum-gpx-go-modules> verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch
+    | cdx-temoin-n-gosum-gpx-go-modules>      downloaded: h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    | cdx-temoin-n-gosum-gpx-go-modules>      go.sum:     h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    | cdx-temoin-n-gosum-gpx-go-modules> SECURITY ERROR
+    |        > verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch
+    |        >  downloaded: h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    |        >     go.sum:     h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    |        > SECURITY ERROR
+  chemin demandé /nix/store/nfzjb8fx…-cdx-temoin-n-gosum-gpx-go-modules : absent, invalide
+  proxy de banc arrêté ; port 18460 à l'écoute : 0
+  proxy : 17 ouverts, 17 fermés, 0 échecs, 0 refus, 0 erreurs
+    proxy.golang.org:443 : 16 tunnels, montant 358858 octets, descendant 89897338 octets
+    storage.googleapis.com:443 : 1 tunnels, montant 90473 octets, descendant 58557146 octets
+  hôtes des tunnels ouverts :
+         16 proxy.golang.org:443
+          1 storage.googleapis.com:443
+[2026-12-01T15:50:22Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:50:22Z

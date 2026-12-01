@@ -1,0 +1,16 @@
+2026-12-01T15:48:50Z
+[2026-12-01T15:48:50Z] mode lancer ; champ : https://registry.yarnpkg.com/… ; jetons : sha1 (33 caractères, finit par « = »), sha512 (95 caractères, finit par « == »)
+  adresse : https://registry.yarnpkg.com/@types/prop-types/-/prop-types-15.7.5.tgz ; même champ que n-sri.sh : verrou gardé de n-npm-fetch2
+  F7 : longueur 33 + 95 = 128 caractères, aucun espace : 0
+  montage, --read-only et getFlake : /nix/store/dcg4mi1h…-hello-2.12.3
+[2026-12-01T15:48:51Z] fetchurl de nixpkgs 9de57ddb
+  F4 : /nix/store/1vdvv2vqr7jgbjqls0g1sb0qpb4d6z4d-prop-types-15.7.5.tgz
+  F5 : /nix/store/8wiz5qxg8g6ghhsz81k5y6ndkwb78gq4-prop-types-15.7.5.tgz
+  F7 : /nix/store/1vdvv2vqr7jgbjqls0g1sb0qpb4d6z4d-prop-types-15.7.5.tgz
+  F8 : /nix/store/8wiz5qxg8g6ghhsz81k5y6ndkwb78gq4-prop-types-15.7.5.tgz
+[2026-12-01T15:48:52Z] derivation nue
+  N4 : /nix/store/y3s8bdyp13w205fnazz01dr14id2flvx-cdx-temoin-sri
+  N5 : /nix/store/y3s8bdyp13w205fnazz01dr14id2flvx-cdx-temoin-sri
+[2026-12-01T15:48:52Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:48:52Z

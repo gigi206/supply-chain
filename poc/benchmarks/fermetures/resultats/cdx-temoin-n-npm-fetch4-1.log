@@ -1,0 +1,42 @@
+2026-12-01T15:48:57Z
+[2026-12-01T15:48:57Z] mode lancer ; « got: » de NV0 (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch4/src
+  verrou identique à celui de n-npm-fetch3 : oui
+  hôtes des adresses resolved :  1 https://registry.npmjs.org 71 https://registry.yarnpkg.com 
+  NV0 recalculée : /nix/store/rnrlc6am6srwmjwga51ibqf07l31wybl-cdx-temoin-npm-fetch-0-npm-deps.drv ; égale à NF0 (journal cdx-temoin-n-npm-fetch2-1.log) : oui
+  NV2 : /nix/store/8s3nr4n0jhza18acc30lg1hic3b1q9za-cdx-temoin-n-npm-nv2-npm-deps.drv
+  attributs structurés (clé structuredAttrs de la dérivation) : NV0 false, NV2 false ; env.__structuredAttrs de NV2 : «  »
+  clés d'env qui diffèrent entre NV0 et NV2 : name out preBuild
+  SSL_CERT_FILE de NV2 : /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt ; outputHash : sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  chemin demandé /nix/store/533024jb…-cdx-temoin-n-npm-nv2-npm-deps : absent ; chemin sous l'empreinte de NV0 /nix/store/wgs30f56…-cdx-temoin-n-npm-nv2-npm-deps : absent
+  ports à l'écoute : 18459 0 ; 18461 0
+[2026-12-01T15:48:59Z] témoin du proxy de banc, sans réseau
+  proxy de banc : port 18461 à l'écoute : 1
+  CONNECT vers 127.0.0.1:18459 (fermé) : curl code 7 ; curl: (7) CONNECT tunnel failed, response 502
+  proxy de banc arrêté ; port 18461 à l'écoute : 0
+    | écoute 127.0.0.1:18461
+    | n1 ÉCHEC 127.0.0.1:18459 ConnectionRefusedError (502)
+[2026-12-01T15:48:59Z] NV2 : fetchNpmDeps à travers le proxy de banc
+  proxy de banc : port 18461 à l'écoute : 1
+  proxy de banc arrêté ; port 18461 à l'écoute : 0
+  code 1 ; « got: » sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; égal à celui de NV0 : oui ; durée 1 s ; lignes « building » : 1
+  nv-proxy: HTTPS_PROXY=http://127.0.0.1:18461
+  nv-proxy: https_proxy=http://127.0.0.1:18461
+  nv-proxy: HTTP_PROXY définie, vide
+  nv-proxy: http_proxy définie, vide
+  nv-proxy: ALL_PROXY définie, vide
+  nv-proxy: all_proxy définie, vide
+  nv-proxy: NO_PROXY définie, vide
+  nv-proxy: no_proxy définie, vide
+  proxy : 16 ouverts, 16 fermés, 0 échecs, 0 refus, 0 erreurs
+    registry.npmjs.org:443 : 1 tunnels, montant 1885 octets, descendant 16839 octets
+    registry.yarnpkg.com:443 : 15 tunnels, montant 34020 octets, descendant 1012844 octets
+  hôtes des tunnels ouverts :
+          1 registry.npmjs.org:443
+         15 registry.yarnpkg.com:443
+  sortie sous « got: » /nix/store/wgs30f56…-cdx-temoin-n-npm-nv2-npm-deps : présente, valide
+    contenus du cache : 66 fichiers, 947124 octets
+  chemin demandé (empreinte fausse) : présent, invalide
+[2026-12-01T15:49:01Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:49:01Z
