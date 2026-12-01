@@ -1,0 +1,29 @@
+2026-12-01T12:38:56Z
+[2026-12-01T12:38:56Z] phase apres : état du démon et des réglages
+  DropInPaths= MainPID=571414 
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin-r6.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r6.conf : absent
+  /etc/nix/cdx-temoin-r5.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf : absent
+  /etc/nix/cdx-temoin.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : absent
+  URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; miroirs du démon prévus par la pose : http://127.0.0.2:18446/ http://127.0.0.1:18449/ ; netrc du démon prévu : machine 127.0.0.2
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18448 (HTTP) ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.2:18446 (basique exigé) | miroir à l'écoute sur 127.0.0.1:18449 (basique exigé)
+  à l'écoute : 127.0.0.1:18448  127.0.0.1:18449  127.0.0.2:18446  
+[2026-12-01T12:38:57Z] R1 : DC1
+  store : celui du démon ; URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue 1gbzw9kawx65fby8spnf7vr30n6nwx4g-r1-r6-apres-2-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    affichage du client : 18 lignes ; « retrying » 0 ; « ignoring the client-specified setting » 0 ; « keeping build directory » 0 ; nommant 127.0.0.2 0 ; :18449 0 ; « HTTP error 401 » 2
+    r1-r6-apres> error:
+    r1-r6-apres>        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    error: Cannot build '/nix/store/s2xvrg9gljw9z4rvzisvj41ndj8yvmv0-r1-r6-apres-2-six-1.17.0-py2.py3-none-any.whl.drv'.
+           > error:
+           >        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    requêtes reçues : URL principale (18448) 18448 GET auth absente statut 401 ×1 ; miroirs aucune
+    journal gardé par Nix : 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; :18448 2 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0
+    dérivation s2xvrg9gljw9z4rvzisvj41ndj8yvmv0-r1-r6-apres-2-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T12:38:57Z] fin de la phase apres : ports 18446, 18448 et 18449 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T12:38:57Z

@@ -1,0 +1,71 @@
+2026-12-01T12:39:09Z
+[2026-12-01T12:39:09Z] V1 : journaux gardés par Nix, toutes les dérivations de la passe
+  avant/b1 (store du démon) : nix log 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  avant/b2 (store du démon) : nix log 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  avant/l1 (store local) : nix log 16 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 0 ; 401 0 ; 404 0 ; mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  avant/l2 (store local) : nix log 48 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 1 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  pendant/dc1 (store du démon) : nix log 16 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 0 ; 401 0 ; 404 0 ; mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  pendant/dc2 (store du démon) : nix log 48 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 1 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  apres/r1 (store du démon) : nix log 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  cdx-temoin-restes6-apres-1 : 3k630ky0cdjmh17g0mdq737ggl1zz4fd-r1-r6-apres-1-six-1.17.0-py2.py3-none-any.whl.drv : nix log 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0
+  cdx-temoin-restes6-apres-2 : s2xvrg9gljw9z4rvzisvj41ndj8yvmv0-r1-r6-apres-2-six-1.17.0-py2.py3-none-any.whl.drv : nix log 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; 401 1 ; 404 0 ; mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0
+[2026-12-01T12:39:09Z] V2 : identifiants, dossiers et sorties
+  sorties-avant (dossier entier, 20 fichiers) : mot de passe 0 | basique encodé 0
+  sorties-pendant (dossier entier, 12 fichiers) : mot de passe 0 | basique encodé 0
+  sorties-apres (dossier entier, 9 fichiers) : mot de passe 0 | basique encodé 0
+  store local entier (16 fichiers) : mot de passe 0 | basique encodé 0
+[2026-12-01T12:39:09Z] V3 : chemins de sortie de la passe
+  store du démon : pcyj81k6g1nivsmpkyn42iz3yhz2glb5-b1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : pcyj81k6g1nivsmpkyn42iz3yhz2glb5-b1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : sj509rbv21wnrv9l18808qz0i59v32hr-b1-r6-avant-2-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : sj509rbv21wnrv9l18808qz0i59v32hr-b1-r6-avant-2-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : 67znxhdm6l1m2rl7g2hbqzl19lv5dqy5-b2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : 67znxhdm6l1m2rl7g2hbqzl19lv5dqy5-b2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : 733vwbxk8zl530j1fni8sdmc4gnpzazi-b2-r6-avant-2-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : 733vwbxk8zl530j1fni8sdmc4gnpzazi-b2-r6-avant-2-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : nqnj6x9brlnaycy2qsfy5qjhwn61gb9p-dc1-r6-pendant-1-six-1.17.0-py2.py3-none-any.whl : 11050 octets, root 444 ; valide oui ; mot de passe 0 | basique encodé 0
+  store du démon : 9xwk94w8kmdgn98ijr0cf1n72jfhi27f-dc2-r6-pendant-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : 9xwk94w8kmdgn98ijr0cf1n72jfhi27f-dc2-r6-pendant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : sj2r3pygfy80cisa9yn0776pw89cb307-r1-r6-apres-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : sj2r3pygfy80cisa9yn0776pw89cb307-r1-r6-apres-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : 1gbzw9kawx65fby8spnf7vr30n6nwx4g-r1-r6-apres-2-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non ; mot de passe 0 | basique encodé 0
+  store du démon : 1gbzw9kawx65fby8spnf7vr30n6nwx4g-r1-r6-apres-2-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non ; mot de passe 0 | basique encodé 0
+  store local : 4a7qfc7rmkiswqr3jyqhzci13i2y38rw-l1-r6-avant-2-six-1.17.0-py2.py3-none-any.whl : 11050 octets, gigi 444 ; valide oui ; mot de passe 0 | basique encodé 0
+  store local : lhf1wdsfbdb4264z4dq67zzikxgdy8y3-l2-r6-avant-2-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, gigi 600 ; valide non ; mot de passe 0 | basique encodé 0
+[2026-12-01T12:39:09Z] V4 : journal du démon sur la fenêtre
+  de 2026-12-01 12:37:54 à 2026-12-01 12:39:02 UTC (cdx-temoin-restes6-apres-2) : journalctl code 0 ; 23 lignes ; mot de passe 0 | basique encodé 0
+    Dec 01 13:38:54 xps15 systemd[1]: Stopping nix-daemon.service - Nix Daemon...
+    Dec 01 13:38:54 xps15 systemd[1]: nix-daemon.service: Deactivated successfully.
+    Dec 01 13:38:54 xps15 systemd[1]: Stopped nix-daemon.service - Nix Daemon.
+    Dec 01 13:38:54 xps15 systemd[1]: nix-daemon.service: Consumed 1.037s CPU time over 1h 36min 56.231s wall clock time, 22.1M memory peak.
+    Dec 01 13:38:54 xps15 systemd[1]: Started nix-daemon.service - Nix Daemon.
+    Dec 01 13:38:54 xps15 nix-daemon[570655]: accepted connection from pid 570746, user gigi
+    Dec 01 13:38:55 xps15 nix-daemon[570655]: accepted connection from pid 570811, user gigi
+    Dec 01 13:38:55 xps15 nix-daemon[570655]: accepted connection from pid 570832, user gigi
+    Dec 01 13:38:55 xps15 nix-daemon[570655]: accepted connection from pid 570860, user gigi
+    Dec 01 13:38:55 xps15 nix-daemon[570655]: accepted connection from pid 570973, user gigi
+    Dec 01 13:38:55 xps15 nix-daemon[570655]: accepted connection from pid 571000, user gigi
+    Dec 01 13:38:55 xps15 nix-daemon[570655]: accepted connection from pid 571021, user gigi
+    Dec 01 13:38:55 xps15 nix-daemon[570655]: accepted connection from pid 571049, user gigi
+    Dec 01 13:38:56 xps15 nix-daemon[570655]: accepted connection from pid 571160, user gigi
+    Dec 01 13:38:56 xps15 systemd[1]: Stopping nix-daemon.service - Nix Daemon...
+    Dec 01 13:38:56 xps15 systemd[1]: nix-daemon.service: Deactivated successfully.
+    Dec 01 13:38:56 xps15 systemd[1]: Stopped nix-daemon.service - Nix Daemon.
+    Dec 01 13:38:56 xps15 systemd[1]: Started nix-daemon.service - Nix Daemon.
+    Dec 01 13:38:56 xps15 nix-daemon[571414]: accepted connection from pid 571490, user gigi
+    Dec 01 13:38:57 xps15 nix-daemon[571414]: accepted connection from pid 571557, user gigi
+    Dec 01 13:38:57 xps15 nix-daemon[571414]: accepted connection from pid 571578, user gigi
+    Dec 01 13:38:57 xps15 nix-daemon[571414]: accepted connection from pid 571606, user gigi
+    Dec 01 13:38:57 xps15 nix-daemon[571414]: accepted connection from pid 571715, user gigi
+[2026-12-01T12:39:09Z] V5 : état final
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin-r6.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r6.conf : absent
+  /etc/systemd/system/nix-daemon.service.d : absent
+  /etc/nix : nix.conf nix.custom.conf 
+  unité : ActiveState=active DropInPaths= MainPID=571414 
+  ports 18446, 18448 et 18449 à l'écoute : 0
+  préparation : prep 700 prep/cdx-temoin-r6.env 600 prep/netrc 600 
+  dossier de la cinquième passe : 55 fichiers
+CODE DE SORTIE 0
+2026-12-01T12:39:09Z
