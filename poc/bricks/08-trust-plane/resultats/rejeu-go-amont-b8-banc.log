@@ -1,0 +1,28 @@
+# rejeu-go-amont-b8-banc.sh, 2026-12-01T10:20:49Z, dépôt 96bdcb66
+## A  entrées
+OK   A1 fermeture-go.sh : sha256 : 7ead84007ef6f9602cda66914ab5f937f55c1e174718e8a517912334f854ec31
+OK   A2 témoin pr-s6-07d-fermeture-1.json : sha256 : b6b085acd858c0fc8ab8972ac256527c7116ef622eb915637a38873329938be0
+OK   A3 témoin pr-s6-07d-fermeture-2.json : sha256 : 5e83d7098d892281818a08d92c683971c60354c4b09647088c608ec9ec42c046
+## B  fonctions extraites de fermeture-go.sh
+OK   B pr_json contenue telle quelle (9 lignes) : True
+OK   B fin_pr contenue telle quelle (8 lignes) : True
+OK   B attendu contenue telle quelle (1 lignes) : True
+OK   B mesure contenue telle quelle (1 lignes) : True
+OK   B etape_pipeline contenue telle quelle (28 lignes) : True
+## C  PipelineRuns rendus par le script frère
+OK   C s6-07d-fermeture-1 rendu = PipelineRun de la 07d (jq -S) : égal
+OK   C s6-07d-fermeture-2 rendu = PipelineRun de la 07d (jq -S) : égal
+OK   C bundle de la pipeline dans le rendu : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+## D  fichiers de T dans etape_pipeline
+OK   D1 chemins sous $T : $T/$pr.digest $T/$t.log $T/fermeture-predite $T/pipeline.ref $T/pr-$pr.json
+## E  fermeture publiée par les deux PipelineRuns (journal de la 07d)
+OK   E s6-07d-fermeture-1 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   E s6-07d-fermeture-2 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+## F  témoins de la 07d
+OK   F1 pipeline.ref de la 07d : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   F2 fermeture-predite de la 07d : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+## G  fonctions de même nom dans pipeline-go.sh (B7)
+OK   G1 textes différents de B7 (à isoler) : pr_json fin_pr etape_pipeline
+OK   G2 textes identiques à B7 : mesure
+dossier du banc effacé : oui
+bilan : 18 OK, 0 KO

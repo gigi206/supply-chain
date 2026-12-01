@@ -47,3 +47,20 @@ Bilan prédit : 18 OK, 0 KO. Durée : quelques secondes. Place : moins de 1 Mio.
 Non couvert : les PipelineRuns eux-mêmes (snapshot.debian.org au 20261105T000000Z, 158 paquets), Chains et le vrai Zot.
 Prérequis : B1 (amorce `7378260c`, lue par `prefetch-deb`), B5a (`4dac0609`, `83169ee0`) et la plateforme (`7fa92ad3`, F2 de
 la 03). La sortie de `prefetch-deb` est déjà posée par la 08c (B6).
+
+## Résultat (note de 2026-12-01T10:21:07Z)
+
+Passage unique lancé à 10:20:49Z sur le dépôt `96bdcb66`. Journal : [rejeu-go-amont-b8-banc.log](rejeu-go-amont-b8-banc.log).
+Bilan : 18 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- B : les 5 fonctions sont extraites telles quelles. `etape_pipeline` fait 28 lignes.
+- C : les deux PipelineRuns rendus par le script frère, avec son dossier et la constante `83169ee0`, sont identiques
+  (jq -S) à ceux qui ont publié `e47f8719`.
+- D : `etape_pipeline` ne lit sous `$T` que `pipeline.ref` et `fermeture-predite`. Le script frère écrit les deux
+  depuis des constantes.
+- E et F : `e47f8719` est confirmé par les deux PipelineRuns et par la prédiction archivée.
+- G : `pr_json`, `fin_pr` et `etape_pipeline` diffèrent de ceux de B7 ; `mesure` est identique.
+
+Verdict : **forme de B8 tenue à sec.** Le script frère exécute B7 et B8 chacun dans un sous-shell, qui charge les fonctions de
+son script d'origine. Variables à définir : `PRS` (`s6-07d-fermeture-1 s6-07d-fermeture-2`), `ECARTS=0` et `ACCORD`.
+`signe` vient de `commun.sh`. Les PipelineRuns eux-mêmes ne sont pas mesurables à sec.

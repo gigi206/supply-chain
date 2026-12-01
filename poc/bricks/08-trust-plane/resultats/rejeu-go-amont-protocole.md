@@ -257,3 +257,15 @@ tag n'est en jeu pour l'image. Prérequis : B1, B4, B5a, B5b et B6. Le PipelineR
 Chains) n'est pas mesurable à sec.
 
 Suite de l'ordre de travail : B8 (PipelineRun de fermeture), puis B9 à B11.
+
+## Additif (note de 2026-12-01T10:21:07Z) : B8 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b8-predictions.md) (`96bdcb66`) : 18 OK sur 18. B8 reprend `fermeture-go.sh pipeline`
+par extraction de texte (`pr_json`, `fin_pr`, `attendu`, `mesure`, `etape_pipeline`), sans ligne retirée. `T` est le
+dossier du script frère, avec `pipeline.ref` (`83169ee0`) et `fermeture-predite` (`e47f8719`) écrits depuis des
+constantes. Les deux PipelineRuns rendus sont identiques à ceux qui ont publié `e47f8719`.
+
+`publier-fermeture` pousse par digest seulement : aucun tag n'est en jeu. Trois fonctions portent le même nom que dans B7 avec
+un autre texte, donc B7 et B8 tournent chacune dans son sous-shell. Prérequis : B1, B5a et la plateforme (`7fa92ad3`).
+
+Suite de l'ordre de travail : B9 (artefact de packaging `d4b7f14c`), puis B10 et B11.
