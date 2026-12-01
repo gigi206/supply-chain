@@ -1,0 +1,42 @@
+# Témoin generic, authentification et URL injoignable (01/12/2026) : un fetchurl de nixpkgs 9de57ddb par artefact du verrou
+# (converti en JSON sur le poste), avec la somme du verrou. Les identifiants sont lus dans le verrou à l'évaluation ; aucun
+# n'est écrit dans ce fichier.
+#   mode = "curl"   : basique par curlOptsList (-u), porteur par curlOptsList (-H) ;
+#   mode = "netrc"  : basique par netrcPhase (fichier netrc écrit par la phase) ;
+#   mode = "aucune" : aucun identifiant dans la dérivation.
+#   prefixe : préfixe du nom dans le store, pour qu'une variante ne retrouve pas la sortie d'une autre (même somme, même nom
+#   = même chemin de sortie).
+#   somme : remplace la somme du verrou (témoin des miroirs par empreinte), sinon null.
+#   ca : certificat (chemin) mis dans SSL_CERT_FILE par env, choix du témoin pour le serveur auto-signé, sinon null.
+{ verrou, mode ? "curl", prefixe ? "ga", somme ? null, ca ? null }:
+let
+  nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888";
+  pkgs = nixpkgs.legacyPackages.x86_64-linux;
+  lib = pkgs.lib;
+  l = builtins.fromJSON (builtins.readFile (/. + verrou));
+  base = x: "${prefixe}-${baseNameOf x.download_url}";
+  auth = x: x.auth or { };
+  optsCurl = x:
+    let a = auth x; in
+    if mode != "curl" then [ ]
+    else if a ? basic then [ "-u" "${a.basic.username}:${a.basic.password}" ]
+    else if a ? bearer then [ "-H" "${a.bearer.header or "Authorization"}: ${a.bearer.value}" ]
+    else [ ];
+  netrc = x:
+    let a = auth x; in
+    if mode == "netrc" && a ? basic then
+      ''printf 'machine 127.0.0.1 login %s password %s\n' ${lib.escapeShellArg a.basic.username} ${lib.escapeShellArg a.basic.password} > netrc''
+    else null;
+  fichier = x: pkgs.fetchurl {
+    url = x.download_url;
+    name = base x;
+    hash = if somme != null then somme else x.checksum;
+    curlOptsList = optsCurl x;
+    netrcPhase = netrc x;
+  } // lib.optionalAttrs (ca != null) {
+    env.SSL_CERT_FILE = "${/. + ca}";
+  };
+in
+{
+  fichiers = map fichier l.artifacts;
+}

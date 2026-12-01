@@ -4721,3 +4721,93 @@ Les deux sections qui précèdent et le complément du côte à côte sont corri
 **Données privées, à relire avant toute poussée** : le cadrage du témoin `generic` et le journal erratum-1 citent l'appel de sbomnix de `~/test2/sbom-pipeline/run.sh` et le `metadata.tools` de son SBOM. C'est à relire avec la section test2 et GR4.
 
 **Aucune recommandation.**
+
+## Restes de `generic`, de npm et de sbomnix : cadrage et prédictions (01/12/2026, 07:59:47 UTC)
+
+**Demande du propriétaire** : « continue », après l'erratum. Lue comme : lancer les restes que la session peut lancer sans lui.
+
+**Lecture retenue** :
+- **Lancés** :
+  - les quatre scénarios `generic` restants du corpus : authentification basique, porteur, identifiants faux, URL injoignable ;
+  - un témoin des miroirs par empreinte, hors corpus ;
+  - la cause des `integrity` perdues par `npm ls` (NR3) ;
+  - sbomnix sur une cible de flake, sans puis avec `meta`, et `hello` de nixpkgs en témoin positif.
+- **Installations** : aucune.
+  - Le serveur de remplacement est un script Python de la bibliothèque standard, [`serveur-auth.py`](cdx-temoins/serveur-auth.py).
+  - Le certificat auto-signé est fait par l'`openssl` déjà sur le poste (Homebrew, 4.1.0).
+- **Pas lancés** :
+  - deb et rpm, qui sont les essais du propriétaire ;
+  - la place dans la plateforme ;
+  - la consommation par la 05 et la 06 ;
+  - la voie `netrcImpureEnvVars` de `fetchurl` : elle lit l'environnement du démon Nix, que seul `sudo` peut poser. Non lancée ne veut pas dire impossible ;
+  - Hermeto lui-même : son côté est lu, avec le SBOM attendu du corpus. Le Nexus de ses essais n'est pas monté.
+
+**Écarts au corpus** :
+- **Serveur** : le Nexus des essais de Hermeto est remplacé par `serveur-auth.py`.
+  - HTTPS sur 127.0.0.1 seulement, certificat auto-signé, un seul fichier servi, au chemin de l'URL du verrou.
+  - Il exige l'authentification de la première entrée du verrou. Il journalise chaque requête (authentification absente, juste ou fausse, et statut), sans aucune valeur d'identifiant.
+- **Ports** : le port 8443 du corpus est pris sur le poste par un service non identifié. Les URL des copies passent de 8443 à 18443 et de 8445 à 18445, pour qu'aucune construction n'envoie les identifiants du corpus à ce service. Elles ne diffèrent de celles de Hermeto que par le port.
+- **Fichier servi** : la roue six 1.17.0, récupérée sur PyPI par un `fetchurl` à la somme du verrou.
+- **Identifiants** : lus dans le verrou au moment de l'évaluation, jamais écrits dans git. Le journal passe par un masque et ne donne que des comptes.
+
+**Lu avant les prédictions (K)** :
+- **Hermeto 0.64.0** :
+  - **Variables d'environnement** : les champs d'authentification acceptent des références `$NOM`, développées au téléchargement (`models.py`, l. 57-80). Le verrou peut donc ne porter que des références.
+  - **En-têtes envoyés** : `Authorization: Basic <base64>`, ou l'en-tête choisi pour un porteur (l. 82-108).
+  - **Essais** : ceux d'authentification ne tournent qu'avec un Nexus local (`HERMETO_TEST_LOCAL_NEXUS=1`, `test_generic.py`, l. 113-138). Ceux des identifiants faux et de l'URL injoignable attendent l'erreur « Could not download » (l. 21 et 133).
+  - **SBOM attendu** : un composant `pkg:generic` avec l'URL de distribution, sans identifiant (relu au journal).
+- **`fetchurl` de nixpkgs 9de57ddb** :
+  - **Trois voies pour un identifiant** : `curlOpts` ou `curlOptsList`, écrits dans la dérivation ; `netrcPhase`, du code shell qui écrit un fichier netrc pendant la construction, avec `netrcImpureEnvVars` ; la variable `NIX_CURL_FLAGS`, dans `impureEnvVars` (`default.nix`, l. 114-118, 164, 187 et 387).
+  - **TLS** : avec une somme connue et sans `netrcPhase`, `SSL_CERT_FILE` vaut `/no-cert-file.crt` (l. 335-350), et curl reçoit `--insecure` (`builder.sh`, l. 36-38). Le commentaire du code ne lève la vérification que si aucun identifiant n'est requis, mais un identifiant passé par `curlOptsList` ne change pas ce choix. Avec `netrcPhase`, `SSL_CERT_FILE` est le paquet `cacert` de nixpkgs.
+  - **Échec à l'URL** : curl réessaie (`--retry 3 --retry-all-errors`, l. 28-29). Ensuite, `fetchurl` essaie les miroirs par empreinte, `https://tarballs.nixos.org/<algo>/<somme>` par défaut (l. 93-130 et 220 ; `config.nix`, l. 446-448).
+- **Nix 2.34.9** : d'où viennent les `impureEnvVars` quand la construction passe par le démon n'a pas été lu.
+- **npm 11.19.1 de nixpkgs** :
+  - **Rejet du verrou caché** : arborist le rejette si un dossier est plus récent que lui, si un dossier manque au verrou, ou si une entrée du verrou manque au dossier (`shrinkwrap.js`, l. 131-208). Il écrit le motif en journal verbeux (« failed to load », l. 501).
+  - **Espaces de travail** : leurs dossiers, hors de `node_modules`, sont aussi parcourus (l. 193-203).
+  - **Correctif de nixpkgs** : il saute le verrou caché quand `NIX_NODEJS_BUILDNPMPACKAGE` est posée (`load-actual.js`, l. 124 ; `node-npm-build-npm-package-logic.patch`). Le crochet `npmConfigHook` la pose (`npm-config-hook.sh`, l. 7).
+  - **Témoins** : NR3 a lancé `npm ls` sous `env -i`, donc sans cette variable. Les témoins npm lancent `cyclonedx-npm` sur le poste, hors de toute construction Nix.
+  - **Dates** : dans les copies de Nix, le verrou caché date de l'époque 1 (NR2), et les dossiers d'espaces de travail de la source (`foo`, `bar`, `baz`…) datent de la copie.
+- **sbomnix 1.10.0** : pour une cible de flake, il cherche les métadonnées dans les paquets du flake et de nixpkgs. Il n'accepte une ligne que si son `drvPath` ou son `outPath` égale celui du composant (`package_meta.nix`, l. 5-8).
+
+**Prédictions** :
+
+*`generic`, authentification et URL injoignable*
+- **GA1**, basique par `curlOptsList` :
+  - la construction réussit, avec la somme du verrou, et le serveur reçoit l'identifiant juste ;
+  - le mot de passe est en clair dans le `.drv` du store, lisible par tous (`r--r--r--`).
+- **GA2**, porteur par `curlOptsList` : de même, et le jeton est dans le `.drv`.
+- **GA1 et GA2, TLS** : le certificat auto-signé est accepté, sans vérification. La dérivation porte `SSL_CERT_FILE = /no-cert-file.crt`.
+- **GA3**, basique par `netrcPhase` :
+  - la vérification TLS est active, et le certificat auto-signé est refusé : aucune requête HTTP n'arrive au serveur ;
+  - les miroirs par empreinte n'ont pas le fichier, et la construction échoue (incertain) ;
+  - les identifiants sont dans le `.drv`, dans le code de la phase.
+- **GA3b**, `netrcPhase` avec le certificat du serveur posé par `env.SSL_CERT_FILE` (choix du témoin) : la construction réussit, et les identifiants sont dans le `.drv`.
+- **GA4**, `NIX_CURL_FLAGS` posée dans l'environnement du client `nix`, sans identifiant dans la dérivation :
+  - la variable n'atteint pas la construction, qui tourne sous le démon ;
+  - le serveur ne reçoit aucune authentification, et la construction échoue (incertain : la source de l'environnement en mode démon n'est pas lue).
+- **GA5**, identifiants faux :
+  - le serveur répond 401 et curl réessaie : 4 requêtes avec l'identifiant faux (incertain sur le nombre) ;
+  - puis les miroirs par empreinte, qui n'ont pas la roue (incertain) : échec, « cannot download … from any mirror ».
+- **GA6**, URL injoignable avec la somme du corpus : 404, puis les miroirs, puis échec (incertain : dépend de `tarballs.nixos.org`).
+- **GA7**, même URL, somme de la source de `hello` 2.12.3 (témoin hors corpus) : la construction réussit par `https://tarballs.nixos.org/sha256/…`, et le fichier a la somme de `hello` (incertain : la présence de cette source sur le miroir n'est pas lue).
+- **GA8**, même nom et même somme que GA1, sans identifiant : la sortie est déjà dans le store. Rien n'est téléchargé, et le serveur ne reçoit aucune requête.
+- **GA9**, sbomnix sur GA1, GA2, GA3b et GA7, en mode par défaut et en `--buildtime` :
+  - aucun identifiant dans les SBOM CycloneDX, SPDX et CSV (incertain pour `--buildtime`) ;
+  - `nix:fetch_url` porte l'URL du verrou, y compris pour GA7, dont le fichier vient du miroir.
+
+*npm*
+- **NC1** : en journal verbeux, npm dit rejeter le verrou caché dans les deux copies de Nix, et pas dans celle d'après `npm ci`. Motif prévu : « out of date, updated: » suivi d'un dossier d'espace de travail (incertain).
+- **NC2** : dans des copies à part, le verrou caché redaté à maintenant est accepté, et `npm ls` rapporte des `integrity` (si le motif de NC1 est une date).
+- **NC3** : dans la copie d'après `npm ci`, `NIX_NODEJS_BUILDNPMPACKAGE=1` fait sauter le verrou caché : 0 `integrity`.
+
+*sbomnix*
+- **SM1**, cible de flake sans `meta` : le message sur les cibles en chemin du store disparaît, et les licences restent à 0.
+- **SM2**, licence posée par le témoin : le composant `is-number` porte MIT (incertain : appariement par `drvPath`). Ce serait le transport d'une licence écrite à la main, pas une licence tirée de l'artefact.
+- **SM3**, `hello` : sa licence (GPL-3.0-or-later) est dans le SBOM.
+
+**Bornes** :
+- un artefact par scénario ; un serveur de remplacement, pas un Nexus ;
+- les miroirs par empreinte par défaut seulement ; un miroir privé n'est pas essayé ;
+- Hermeto lu, pas lancé.
+
+Scripts : [`generic-auth.sh`](cdx-temoins/generic-auth.sh) avec [`generic-auth.nix`](cdx-temoins/generic-auth.nix) et [`serveur-auth.py`](cdx-temoins/serveur-auth.py) ; [`npm-cause.sh`](cdx-temoins/npm-cause.sh) ; [`sbomnix-flake.sh`](cdx-temoins/sbomnix-flake.sh) avec [`generic-flake.nix`](cdx-temoins/generic-flake.nix).
