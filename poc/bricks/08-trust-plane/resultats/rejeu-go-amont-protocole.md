@@ -439,3 +439,60 @@ variante du banc D2 (12 OK). Réserves, relues à sec :
 
 Bloc D terminé : D1, D2, D3 et D4 faits. Suite : prédictions du rejeu entier, puis accord de lancement. Le choix sur les travaux
 Nix (clés `nix-transit/`, Loki 960KB, alerte LignesPerdues) est à poser avant le lancement.
+
+## Additif (note de 2026-12-01T12:45:36Z) : lectures avant l'écriture du script frère, sur avis du conseiller
+
+Le conseiller a demandé quatre lectures avant d'écrire le script frère, et de n'écrire les prédictions du rejeu entier
+qu'une fois le script écrit et son banc tenu : une prédiction sur un script absent n'est pas falsifiable. Lectures seules
+(code et journaux), rien n'est lancé.
+
+**1. Les 21 références de la liste revue.** Chacune a une étape productrice dans le rejeu sous (b) :
+- `publier-essai` `17b50c7c` : J6 et 07c. `836cd080` reste listée sans être republiée : aucune étape ne l'exige dans Zot ;
+- `construire-image` `66a9f298` et `4dcbc4b7`, `preparer-entrees` `2070d601`, `publier-image` `d21931f3` : J7 (construction) ;
+- `prefetch-gomod` `5e7e5662` (version 1) et `publier-fermeture` `7fa92ad3` : F2 de la 03 ; `prefetch-gomod` `170bef53`
+  (version 2, `s4b-taches_sources.log` l. 5) : B3 ;
+- `prefetch-deb` `4dac0609`, `construire-builder` `ee7e49ac`, `preparer-builder` `b4635986`, `preparer-deb` `588617b8`,
+  `construire-deb` `fc29f221` : B5a à B5c ;
+- les sept références rpm (`9afe09db`, `b9bbeba3`, `2f65f390`, `d7f01398`, `ca03f189`, `16a32993`, `bdde08ed`) : bloc 05.
+
+Aucun script n'en compte le nombre. Les lecteurs (`listee` de `commun.sh`, `liste_revue` de `s4a.sh`, `ref_revue` et
+`LISTE_REVUE` de la 05 et de la 06, `politique.sh` l. 528, `preuves.sh` l. 1210) cherchent une référence précise, qui reste
+listée.
+
+**2. Le scan sans VEX.** Le rejeu recrée la clé `vex` et vide Zot : B12 et B14 tourneront sans VEX, comme R8. La règle de
+la porte qui lit le VEX est `scan.kev_without_vex` (`07a/politique/porte/scan.rego`) : elle ne refuse que les KEV sans VEX
+valide. Le scan sans VEX de `17cc214b` (`scan-go-4-cible.log`, l. 12) relève 5 vulnérabilités, 0 KEV. J2 de `juger` (scan
+« ok ») reste donc atteignable sans VEX. C'est lu et mesuré le 30/11, mais non garanti au rejeu : une base Grype du jour qui
+marquerait une de ces vulnérabilités KEV ferait refuser le deb jusqu'au VEX. `s6a.sh grafana` compare Grafana au journal
+de `periodique`, sans compte de VEX en dur.
+
+**3. Blocs 05 et 20.** Par `git grep` sur les scripts appelés par le rejeu, aucun ne lit `$W/s4a-06`, `s4c-06` ou `s4d-06`,
+ni `749d746c`, `60f25f5c`, `f0ed7a71`, `3726ff0b` ou `746c2e11`. Une seule lecture de `$W/s4b-06` existe dans
+`m1b-construction.sh` (l. 246, `entrees_hote`, qui lit `comparaison/sources`), mais seulement depuis `etape_local` :
+`m5b-rejeu.sh construction_rpm` ne l'appelle pas. Il exige en revanche la fermeture `50dc73f7` dans Zot, que B3 publie.
+`20-kpi/releve/dates-git.tsv` porte `749d746c`, `f0ed7a71` et `3726ff0b` comme pins ; `pose_rejeu` recalcule ce relevé
+depuis l'arbre (après D1 et D2), ce qui le rend différent de HEAD : c'est prévu par la procédure de la 20.
+
+**4. Ce que la 07d a posé hors de B1 à B14.**
+- `porte-go-9.sh poser` (liste revue dans la ConfigMap `porte`) : J6 la pose depuis `taches.yml`, après D2.
+- R7 et l'étape 7 (OpenPGP, `signes/**` par `poc-lien`, attestations de lien par la clé Transit `lien`) : c'est la 09. J3
+  recrée OpenBao, donc la clé `lien` : refaire la 09 demande des signatures neuves. Elle est rangée dans « Après le rejeu »,
+  au choix du propriétaire.
+- R9 (VEX `5639b111`) : « VEX re-signés ».
+- R10 et e16 (KPI) : « pose des KPI ».
+- Drop-in de fraîcheur et `entrees-scan` : B12. Déclencheurs : B11. `g7-etat.sh` : D3, sans appelant.
+
+**Forme du script frère, retenue avant l'écriture.**
+- Un `TAG` obligatoire, neuf à chaque tentative, comme M5b. Sous RKE2 et Cilium, `rejeu.sh` refusera avant le démontage
+  un rejeu sans `TAG_07D`, au lieu de sauter le bloc : sans lui, il n'y a plus de deb. C'est la leçon de l'incident m5b-1.
+- Les scripts de la 07d sont **sourcés** dans le sous-shell de chaque étape, comme les scripts de M1b par `m5b-rejeu.sh`,
+  sans argument : leur boucle d'appel ne fait rien, et `T`, `R` et `SUF` sont réaffectés au dossier et aux journaux du
+  script frère. Les bancs B7, B8 et B10 ont rendu les PipelineRuns avec les fonctions de ces scripts. Le sourçage garde
+  leurs constantes, au lieu de les recopier.
+- Les variantes B11, B12 et B14 sont produites dans le dossier du script frère par les substitutions et retraits mesurés
+  par les bancs. S'y ajoute la redirection des chemins : `h06` ou `h` en clair, journaux et `T` dans le dossier du TAG.
+- L'étape `entree` (G2) ne touche que l'hôte : elle sera lancée réellement sous un TAG de banc.
+- Le banc du script frère comparera à l'octet ses variantes et ses rendus à ceux des bancs tenus.
+
+Suite : écriture du script frère, son banc, puis le branchement dans `rejeu.sh` et les prédictions du rejeu entier. Le choix
+sur les travaux Nix conditionne les prédictions de « 19b (L2) » et « 19 (O3) » : il est posé avant leur commit.
