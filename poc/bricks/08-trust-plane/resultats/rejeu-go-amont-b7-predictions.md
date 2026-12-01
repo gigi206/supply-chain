@@ -48,3 +48,20 @@ Bilan prédit : 22 OK, 0 KO. Durée : quelques secondes. Place : moins de 1 Mio.
 Non couvert : le PipelineRun lui-même (Kata, snapshot.debian.org au 20261105T000000Z, construction), Chains et le vrai Zot.
 B7 dépend en amont de B4 (archive Go), B5a et B5b (tâches et pipeline), B6 (`builder-sans-sortie`) et B1 (amorce
 `7378260c`).
+
+## Résultat (note de 2026-12-01T09:22:56Z)
+
+Passage unique lancé à 09:22:40Z sur le dépôt `81483ea3`. Journal : [rejeu-go-amont-b7-banc.log](rejeu-go-amont-b7-banc.log).
+Bilan : 22 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- B : les 6 fonctions sont extraites telles quelles. `etape_pipeline` fait 49 lignes.
+- C : le PipelineRun rendu par le script frère, avec son propre dossier et la constante `271dbb2f`, est identique (jq -S) à
+  `s5-07d-builder-1`, celui qui a publié `627a3614`.
+- D : la variante n'enlève que les deux lignes d'E12, et sa syntaxe est valide.
+- E : les attendus E2 à E7 du script sont exactement les valeurs mesurées en service.
+- F : les témoins de la 07d portent bien la constante `271dbb2f`.
+
+Verdict : **forme de B7 tenue à sec.** Variables qu'`etape_pipeline` lit et que le script frère doit définir : `PR`
+(`s5-07d-builder-1`, ou un nom neuf à fixer à l'écriture), `IMAGE`, `GO_SHA`, `ECARTS=0` et `ACCORD`. `commun.sh`
+fournit `attendu`, `purger_pr`, `signe`, `REG_HOTE` et `P`. La reproductibilité de `627a3614` repose sur les deux
+constructions archivées (essai et PipelineRun). Elle n'est pas remesurée ici.

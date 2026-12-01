@@ -242,3 +242,18 @@ son propre dossier, sans appeler ce script : il écrit sous `07d/pipeline-go` et
 préconditions de B7 : `coschedule=workspaces` et la VerificationPolicy `taches-plateforme` en `enforce`.
 
 Suite de l'ordre de travail : B7 (PipelineRun du builder), puis B8 à B11.
+
+## Additif (note de 2026-12-01T09:22:56Z) : B7 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b7-predictions.md) (`81483ea3`) : 22 OK sur 22. B7 reprend `pipeline-go.sh pipeline`
+par extraction de texte, sans l'appeler :
+- fonctions `pr_json`, `fin_pr`, `val`, `mesure`, `borne` et `etape_pipeline` ;
+- `T` = dossier du script frère, où il écrit `pipeline.ref` et `builder-sbuild.bundle-predit` depuis la constante
+  `271dbb2f` ;
+- E12 retirée : `749d746c` est le builder de S4a, que (b) ne reconstruit plus.
+
+Le PipelineRun rendu est identique à celui qui a publié `627a3614`. `publier-image` pousse par digest seulement, donc aucun
+tag n'est en jeu pour l'image. Prérequis : B1, B4, B5a, B5b et B6. Le PipelineRun lui-même (Kata, snapshot.debian.org,
+Chains) n'est pas mesurable à sec.
+
+Suite de l'ordre de travail : B8 (PipelineRun de fermeture), puis B9 à B11.

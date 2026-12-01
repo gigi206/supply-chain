@@ -1,0 +1,34 @@
+# rejeu-go-amont-b7-banc.sh, 2026-12-01T09:22:40Z, dépôt 81483ea3
+## A  entrées
+OK   A1 pipeline-go.sh : sha256 : c9b032399db517bcb77ffbd31c8a057e272e8156c45c0aca4959d4910db44d93
+OK   A2 témoin pr-s5-07d-builder-1.json : sha256 : 5b509ad80388f748355ca1d95b7f7fde1ea4fad2ad5436d6b9c7ba6abb9ec710
+## B  fonctions extraites de pipeline-go.sh
+OK   B pr_json contenue telle quelle (10 lignes) : True
+OK   B fin_pr contenue telle quelle (8 lignes) : True
+OK   B val contenue telle quelle (1 lignes) : True
+OK   B mesure contenue telle quelle (1 lignes) : True
+OK   B borne contenue telle quelle (4 lignes) : True
+OK   B etape_pipeline contenue telle quelle (49 lignes) : True
+## C  PipelineRun rendu par le script frère
+OK   C1 PipelineRun rendu = PipelineRun de la 07d (jq -S) : égal
+OK   C2 bundle de la pipeline dans le rendu : sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+## D  variante d'etape_pipeline sans E12
+OK   D1 lignes qui nomment E12 dans etape_pipeline : 1
+OK   D2 diff : lignes retirées, lignes ajoutées : 2 0
+OK   D3 variante : syntaxe bash : OK
+lignes retirées :
+<   mesure "E12 image en service 749d746c toujours servie (HTTP)" "$(curl -s -o /dev/null -w '%{http_code}' -I
+<     "https://$REG_HOTE/v2/builds/builders/sbuild-debian13/manifests/sha256:749d746cc9e1a9cfa8c80feac8ff68eae
+## E  attendus d'etape_pipeline égaux aux valeurs mesurées en service
+OK   E2 archive tirée par preparer (attendu du script = mesure du journal) : go1.26.11.linux-amd64.tar.gz 66999944 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   E3 mmdebstrap racine (attendu du script = mesure du journal) : 287874560 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   E3 chroot sans Go amont (attendu du script = mesure du journal) : 451786240 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+OK   E4 chroot avec Go amont (attendu du script = mesure du journal) : 696913920 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+OK   E5 couche du chroot, configuration (attendu du script = mesure du journal) : afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 696924160 ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac
+OK   E6 digest publié (attendu du script = mesure du journal) : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   E7 image.tar (attendu du script = mesure du journal) : 984811520
+## F  témoins de la 07d
+OK   F1 pipeline.ref de la 07d : sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   F2 bundle prédit de la 07d : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+dossier du banc effacé : oui
+bilan : 22 OK, 0 KO
