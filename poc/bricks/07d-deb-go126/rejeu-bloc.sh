@@ -1,0 +1,427 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Ghislain LE MEUR
+# SPDX-License-Identifier: Apache-2.0
+# Brique 07d dans le rejeu de zéro « go-amont » (option (b) du propriétaire, 01/12/2026 ; protocole
+# 08-trust-plane/resultats/rejeu-go-amont-protocole.md) : script frère de rejeu.sh, appelé par lui à la place des étapes S4c à
+# S6b de la 06 (deb 1.0.0-2 60f25f5c, remplacé par le deb 1.0.0-4 17cc214b de la 07d). Écrit à sec le 01/12/2026, PAS ENCORE
+# LANCÉ. Modèle : 05-rpm-mock/m5b-rejeu.sh et m5b-republier.sh.
+# Les scripts de mesure de la 07d ne sont ni appelés ni sourcés : ils écrivent sous ~/.cache/supply-chain-poc/07d, que ce
+# script ne lit pas. Leurs fonctions et leurs constantes sont extraites par texte (lignes exactes), comme dans les bancs B4, B7,
+# B8, B10 et B13 ; les variantes de s4d3.sh, s6a.sh et porte-go-9.sh sont produites par les substitutions et retraits mesurés
+# par les bancs B11, B12 et B14, plus la redirection des chemins (dossier et journaux de ce TAG). Attendus : constantes tirées
+# de git ; un digest différent arrête l'étape.
+# Étapes (une par appel, dans l'ordre du rejeu ; Bn = étape du protocole) :
+#   entree           AVANT LE DÉMONTAGE, hôte seul (G2) : TAG, journaux et dossiers du TAG absents, fuseau, SOURCE_DATE_EPOCH,
+#                    tkn, crane, oras, clé des tâches présente (test -s), archive Go (sha256), les 8 fichiers signés (sha256,
+#                    tkn verify contre taches.pub), poc/packaging et les scripts repris sans modification hors commit.
+#   sources          B3 : après « s4b.sh taches_sources sources », fermeture des sources = 50dc73f7 ($W/s4b-06/sources-1.digest).
+#   reseau           B6 : après « s4a.sh reseau » et « s4d.sh reseau », lecture seule : politiques qui sélectionnent les tâches
+#                    de la 07d (requêtes de pipeline-go.sh reseau, étendues aux tâches du deb), coschedule, VerificationPolicy.
+#   taches           B5a : republication sans signature de prefetch-deb, preparer-deb, construire-builder, preparer-builder et de
+#                    la pipeline prefetch-deb-sample-app (TZ=Europe/Paris, compte poc-ecriture).
+#   go               B4 : archive Go amont publiée (entrees/builders/go@2dfbca42), logique d'entree-go.sh local et publier.
+#   pipeline_builder B5b : pipeline builder-sbuild (271dbb2f).
+#   builder          B7 : PipelineRun s5-07d-builder-1 (etape_pipeline de pipeline-go.sh sans E12) : image 627a3614.
+#   tache_deb        B5c : tâche construire-deb (fc29f221), qui cite l'image 627a3614.
+#   fermeture        B8 : deux PipelineRuns de fermeture (etape_pipeline de fermeture-go.sh) : fermeture e47f8719.
+#   packaging        B9 : artefact de packaging depuis poc/packaging (après D1) : d4b7f14c, deux poussées.
+#   pipeline_deb     B5d : pipeline sample-app-deb (8ca3739a).
+#   deb              B10 : deux PipelineRuns du deb (etape_pipeline de construction-go-4.sh) : deb 17cc214b.
+#   declencheurs     B11 : variante de s4d3.sh (retirer prealables deployer chemins) sur la pipeline 8ca3739a.
+#   scan_periodique  B12 : variante de s6a.sh periodique, après attente hors de 09:00-12:59 UTC.
+#   scan_fraicheur   B12 : variante de s6a.sh fraicheur.
+#   scan_grafana     B12 : variante de s6a.sh grafana (après entrees-scan.sh pose, appelée par rejeu.sh).
+#   pousser_vsa      B13, ACCORD NOMMÉ (POUSSER_VSA=1 dans rejeu.sh) : VSA 5bca79d7 re-poussée sans être refaite.
+#   lire_vsa         B13 : relecture anonyme de la VSA.
+#   porte            B14 : variante de porte-go-9.sh juger sans le témoin 60f25f5c : deb 17cc214b admis.
+# TAG obligatoire, sans défaut, neuf à chaque tentative : un journal n'est jamais réécrit. Les étapes de PipelineRun, la
+# publication et la porte exigent ACCORD='…' (accord nommé du propriétaire, recopié dans le journal).
+# Aucun secret en argument ; les authentifications de Zot sont écrites sous un dossier auth (0700) retiré à la sortie.
+# Usage (racine du dépôt) : TAG=<tag> [ACCORD='…'] DISTRO=rke2 mise exec -- poc/bricks/07d-deb-go126/rejeu-bloc.sh <étape>
+#         (journaux : 07d-deb-go126/resultats/rejeu-bloc-<tag>/<étape>.log ; travail : $W/rejeu-bloc-<tag>)
+# shellcheck disable=SC2329,SC2154,SC2034,SC1091,SC2153,SC2016,SC2088  # étapes appelées par leur nom ; repo, RJ (lue par chrono), DEPOT,
+# SUF : commun.sh et fichiers extraits, chargés à l'exécution ; motifs littéraux entre apostrophes (texte des scripts repris)
+set -euo pipefail
+export LC_ALL=C
+export TZ=Europe/Paris   # tkn bundle push : digest dépendant du fuseau (B5, 01/12/2026 ; RE5 à RE7 de M5b)
+unset SOURCE_DATE_EPOCH  # lue par tkn bundle push
+
+h=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)   # 07d-deb-go126
+here=$h/../08-trust-plane
+# shellcheck disable=SC1091  # chemin calculé
+. "$here/commun.sh"   # repo, REG, REG_HOTE, W, S, P, auth_zot, bundle, listee, signe, purger_pr, sur
+b=$(cd "$h/.." && pwd)   # poc/bricks
+h06=$b/06-deb-sbuild
+TAG=${TAG:-}
+case $TAG in
+  ''|*[!a-z0-9-]*) echo "TAG absent ou invalide : « $TAG » (un TAG neuf par tentative)" >&2; exit 2 ;;
+esac
+RB=$h/resultats/rejeu-bloc-$TAG   # journaux de ce TAG
+TD=$W/rejeu-bloc-$TAG             # travail de ce TAG ($W est effacé au démontage : rien n'y est créé avant)
+RESULTATS=$RB                     # lancer et chrono de commun.sh (RJ figé au chargement de commun.sh : réaffecté ci-dessous)
+RJ=$RB   # lue par chrono et lancer de commun.sh
+export RESULTATS
+TKN_VERSION=0.46.2
+DECALAGE=+01:00
+GO_ARCHIVE_FICHIER=$HOME/.cache/supply-chain-poc/10/telechargements/go1.26.11.linux-amd64.tar.gz
+GO_SHA=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec   # entree-go.sh, pipeline-go.sh
+GO_ARCHIVE=sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399   # entree-go-publier.log, B4
+SOURCES_ATTENDUES=sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21   # rejeu-06-reprise-a.log l. 438, B3
+PIPE_BUILDER=$REG/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+PIPE_FERMETURE=$REG/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+PIPE_DEB=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+FERMETURE_ATTENDUE=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+PACKAGING_ATTENDU=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3   # R2, R3 de la 07d ; B9
+DEB_ATTENDU=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+VSA_ATTENDUE=sha256:5bca79d7   # préfixe du manifeste de la VSA (e9-pousser_vsa.log) ; comparé à l'archive de git, octet par octet
+TYPE_PKG=application/vnd.supply-chain.packaging.v1   # relu dans deb-go-4.sh par entree (attendu égal)
+LIBRE_MIN=1073741824   # m4b.sh, m5b-republier.sh
+# Fichiers signés : chemin (relatif à poc/bricks) | dépôt | sha256 du fichier | digest attendu | tag (lisibilité seulement :
+# tout est relu par digest en aval, additif B11 du protocole)
+F_TACHES="06-deb-sbuild/builder/prefetch-deb.signee.yaml|tekton/tasks/prefetch-deb|1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811|sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5|07d
+06-deb-sbuild/deb/preparer-deb.signee.yaml|tekton/tasks/preparer-deb|5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f|sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492|07d
+07d-deb-go126/builder/construire-builder.signee.yaml|tekton/tasks/construire-builder|069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a|sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed|07d
+07d-deb-go126/builder/preparer-builder.signee.yaml|tekton/tasks/preparer-builder|8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce|sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347|07d
+07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml|tekton/pipelines/prefetch-deb-sample-app|1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f|sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd|07d"
+F_PIPE_BUILDER="07d-deb-go126/builder/builder-sbuild.signee.yaml|tekton/pipelines/builder-sbuild|afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145|sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8|07d"
+F_TACHE_DEB="07d-deb-go126/deb/construire-deb.signee.yaml|tekton/tasks/construire-deb|73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0|sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|07d"
+F_PIPE_DEB="07d-deb-go126/deb/sample-app-deb-4.signee.yaml|tekton/pipelines/sample-app-deb|c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033|sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af|07d-4"
+# Scripts dont ce script extrait du texte ou tire une variante : sha256 au commit d'écriture (entree les relit ; une
+# modification demande de refaire le banc du script frère)
+REPRIS="07d-deb-go126/pipeline-go.sh 07d-deb-go126/fermeture-go.sh 07d-deb-go126/construction-go-4.sh 07d-deb-go126/rejeu-go-4.sh
+07d-deb-go126/porte-go-9.sh 07d-deb-go126/entree-go.sh 07d-deb-go126/deb-go-4.sh 06-deb-sbuild/s4d3.sh 06-deb-sbuild/s6a.sh"
+
+echec() { echo "KO   $*" >&2; exit 1; }
+attendu() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echec "$1 : $2 (attendu : $3)"; fi; }
+accord() { [ -n "${ACCORD:-}" ] || echec "accord nommé absent (ACCORD='…')"; echo "accord du propriétaire, recopié : « $ACCORD »"; }
+neuf() { [ ! -e "$1" ] || echec "déjà présent, jamais réécrit : ${1/#$HOME/\~}"; }
+auth_ouvrir() { # dossier auth de ce TAG (0700), compte poc-ecriture ; retiré à la sortie, même en échec (sans rm)
+  (umask 077 && mkdir -p "$TD/auth/docker")
+  trap 'find "$TD/auth" -mindepth 1 -delete 2> /dev/null || true' EXIT
+  auth_zot "$TD/auth/docker/config.json"
+}
+present() { # référence-sans-registre : digest si présente dans Zot, « absent » sur MANIFEST_UNKNOWN ou NAME_UNKNOWN seuls (anonyme)
+  local d
+  mkdir -p "$TD/anonyme" && echo '{}' > "$TD/anonyme/config.json"
+  if d=$(DOCKER_CONFIG=$TD/anonyme SSL_CERT_FILE=$P/ca-poc.crt crane digest "$REG_HOTE/$1" < /dev/null 2> "$TD/crane.err"); then
+    echo "$d"
+  elif grep -q -E 'MANIFEST_UNKNOWN|NAME_UNKNOWN' "$TD/crane.err"; then echo absent
+  else echec "$1 : lecture NON CONCLUANTE, $(grep -v 'falling back on GET' "$TD/crane.err" | head -c 160 | tr '\n' ' ')"; fi
+}
+
+# --- extraction par texte (méthode des bancs : de « nom() » à la ligne « } », ou la seule ligne si elle finit par « ; } ») ---
+extraire() { # script destination fonction… : fonctions copiées telles quelles, refus si l'une manque
+  python3 -I - "$@" <<'PY'
+import re, sys
+n = open(sys.argv[1], encoding='utf-8').read()
+out = ''
+for f in sys.argv[3:]:
+    i = n.index('\n' + f + '() ') + 1
+    l = n[i:n.index('\n', i)]
+    j = (n.index('\n', i) + 1) if re.search(r';\s*}\s*(#.*)?$', l) else n.index('\n}\n', i) + 3
+    out += n[i:j]
+open(sys.argv[2], 'w', encoding='utf-8').write(out)
+PY
+}
+constantes() { # script destination NOM… : la première ligne « NOM=… » de chacun, telle quelle ; refus si l'une manque
+  local s=$1 d=$2 c; shift 2
+  : > "$d"
+  for c in "$@"; do grep -m1 "^$c=" "$s" >> "$d" || echec "constante $c absente de ${s#"$b"/}"; done
+}
+remplacer_texte() { # fichier ancien nouveau nombre-attendu : remplacement littéral, compté
+  python3 -I - "$@" <<'PY'
+import sys
+f, a, n, k = sys.argv[1:]
+t = open(f, encoding='utf-8').read()
+if t.count(a) != int(k):
+    sys.exit(f'KO   {f} : {t.count(a)} occurrence(s) de « {a[:60]} » (attendu : {k})')
+open(f, 'w', encoding='utf-8').write(t.replace(a, n))
+PY
+}
+
+# --- republication sans signature (m5b-republier.sh) ---
+refs_signees() { grep -v 'tekton.dev/signature:' "$1" | grep -o "$REG/[a-z0-9._/-]*@sha256:[0-9a-f]\{64\}" | sort -u || true; }
+republier() { # lignes du tableau F_* : contrôles de tous les fichiers, puis poussées ; arrêt au premier digest différent
+  local f depot sha att tag r d libre n=0
+  while IFS='|' read -r f depot sha att tag; do
+    echo "## $f"
+    attendu "sha256 du fichier" "$(sha256sum < "$b/$f" | cut -c1-64)" "$sha"
+    while read -r r; do
+      [ -n "$r" ] || continue
+      attendu "référence du contenu signé présente dans Zot : ${r#"$REG"/}" "$(present "${r#"$REG"/}")" "${r##*@}"
+    done < <(refs_signees "$b/$f")
+    case $depot in
+      tekton/tasks/*) if listee "$REG/$depot@$att"; then echo "OK   dans la liste revue : $depot@$att"; else echec "absente de la liste revue : $depot@$att"; fi ;;
+    esac
+    d=$(present "$depot:$tag")
+    [ "$d" = absent ] || [ "$d" = "$att" ] || echec "$depot:$tag déjà sur $d (attendu : absent ou $att) ; jamais déplacé ici"
+  done <<< "$1"
+  libre=$(sur sc-stockage 'df -B1 --output=avail / | tail -n 1' < /dev/null | tr -d ' ')
+  [ "$libre" -ge "$LIBRE_MIN" ] 2> /dev/null || echec "octets libres sur / de sc-stockage sous $LIBRE_MIN : $libre"
+  echo "octets libres sur / de sc-stockage avant les poussées : $libre"
+  auth_ouvrir
+  T=$TD   # bundle (commun.sh) écrit $T/tkn.out et lit $T/auth/docker
+  while IFS='|' read -r f depot sha att tag; do
+    d=$(bundle "$b/$f" "$depot" "$tag")
+    n=$((n + 1))
+    attendu "poussée $n, $depot:$tag (TZ=$TZ)" "$d" "$att"
+    attendu "$depot:$tag relu (anonyme)" "$(present "$depot:$tag")" "$att"
+  done <<< "$1"
+}
+
+# --- étapes ---
+etape_entree() { # hôte seul, avant le démontage
+  local f depot sha att tag s c n=0
+  echo "## TAG $TAG"
+  attendu "dossier de travail du TAG absent" "$([ -e "$TD" ] && echo présent || echo absent)" absent
+  attendu "journaux du TAG : seul celui de cette étape" "$(find "$RB" -mindepth 1 ! -name entree.log ! -name chrono.tsv | wc -l)" 0
+  echo "## outils et environnement"
+  attendu "fuseau : décalage de l'époque 0 (TZ=$TZ)" "$(date -d @0 +%:z)" "$DECALAGE"
+  attendu "SOURCE_DATE_EPOCH" "${SOURCE_DATE_EPOCH-absente}" absente
+  attendu "tkn (client)" "$(tkn version --component client)" "$TKN_VERSION"
+  attendu "oras" "$(oras version | awk '$1 == "Version:" {print $2}')" 1.3.6
+  command -v crane > /dev/null || echec "crane absent"
+  attendu "clé des tâches présente (test -s, jamais lue ici)" "$([ -s "$S/taches.key" ] && echo présente || echo absente)" présente
+  echo "## entrées hors de git (hors de \$W, que le démontage efface)"
+  attendu "archive Go amont (sha256)" "$(sha256sum < "$GO_ARCHIVE_FICHIER" | cut -c1-64)" "$GO_SHA"
+  echo "## fichiers signés, vérifiés contre la clé publique des tâches"
+  while IFS='|' read -r f depot sha att tag; do
+    attendu "${f##*/} (sha256)" "$(sha256sum < "$b/$f" | cut -c1-64)" "$sha"
+    case $depot in tekton/tasks/*) c=task ;; *) c=pipeline ;; esac
+    if tkn "$c" verify "$b/$f" -K "$P/taches.pub" > "$RB/verif.out" 2>&1; then echo "OK   ${f##*/} : signature acceptée"
+    else echec "${f##*/} : signature refusée ($(grep -m1 '^Error' "$RB/verif.out" | cut -c1-120))"; fi
+    n=$((n + 1))
+  done <<< "$F_TACHES
+$F_PIPE_BUILDER
+$F_TACHE_DEB
+$F_PIPE_DEB"
+  find "$RB/verif.out" -delete
+  attendu "fichiers signés contrôlés" "$n" 8
+  echo "## dépôt : scripts repris et poc/packaging sans modification hors commit"
+  for s in $REPRIS; do
+    attendu "${s} égal à HEAD" "$(git -C "$repo" status --porcelain -- "poc/bricks/$s" | wc -l)" 0
+  done
+  attendu "poc/packaging égal à HEAD" "$(git -C "$repo" status --porcelain -- poc/packaging | wc -l)" 0
+  attendu "liste revue égale à HEAD" "$(git -C "$repo" status --porcelain -- poc/bricks/08-trust-plane/politique/porte/taches.yml | wc -l)" 0
+  echo "HEAD $(git -C "$repo" rev-parse --short=8 HEAD)"
+}
+
+etape_sources() { # B3, après s4b.sh taches_sources sources
+  attendu "fermeture des sources ($W/s4b-06/sources-1.digest)" "$(cat "$W/s4b-06/sources-1.digest")" "$SOURCES_ATTENDUES"
+  attendu "fermeture des sources présente dans Zot" "$(present "builds/fermetures/sample-app-sources@$SOURCES_ATTENDUES")" "$SOURCES_ATTENDUES"
+}
+
+charger_reseau() { # B6 : etape_reseau de pipeline-go.sh, liste des tâches et des dépôts étendue au deb (banc du script frère)
+  mkdir -p "$TD/reseau"
+  extraire "$h/pipeline-go.sh" "$TD/reseau/fonctions.sh" etape_reseau
+  remplacer_texte "$TD/reseau/fonctions.sh" \
+    'for t in preparer-builder:"builds-sans-internet":"" construire-builder:"builds-sans-internet":"builder-sans-sortie"; do' \
+    'for t in preparer-builder:"builds-sans-internet":"" construire-builder:"builds-sans-internet":"builder-sans-sortie" preparer-deb:"builds-sans-internet":"" construire-deb:"builds-sans-internet":"construction-deb-sans-sortie" prefetch-deb:"prefetch-deb-sortie":""; do' 1
+  remplacer_texte "$TD/reseau/fonctions.sh" \
+    'for t in tekton/pipelines/builder-sbuild tekton/tasks/preparer-builder tekton/tasks/construire-builder; do' \
+    'for t in tekton/pipelines/builder-sbuild tekton/tasks/preparer-builder tekton/tasks/construire-builder tekton/pipelines/prefetch-deb-sample-app tekton/pipelines/sample-app-deb tekton/tasks/prefetch-deb tekton/tasks/preparer-deb tekton/tasks/construire-deb; do' 1
+}
+etape_reseau() { # B6, lecture seule
+  charger_reseau
+  ( T=$TD/reseau
+    . "$T/fonctions.sh"
+    etape_reseau )
+}
+
+etape_taches() { republier "$F_TACHES"; }            # B5a
+etape_pipeline_builder() { republier "$F_PIPE_BUILDER"; }   # B5b
+etape_tache_deb() { republier "$F_TACHE_DEB"; }      # B5c
+etape_pipeline_deb() { republier "$F_PIPE_DEB"; }    # B5d
+
+etape_go() { # B4 : logique d'entree-go.sh local et publier (fonction pousser extraite), dans le dossier de ce TAG
+  local d1 d2 a
+  accord
+  mkdir -p "$TD/go"
+  extraire "$h/entree-go.sh" "$TD/go/fonctions.sh" pousser
+  constantes "$h/entree-go.sh" "$TD/go/constantes.sh" V SRC DEPOT TAG TYPE CREE
+  ( . "$TD/go/constantes.sh"; . "$TD/go/fonctions.sh"
+    attendu "archive (sha256)" "$(sha256sum < "$SRC/$V" | cut -c1-64)" "$GO_SHA"
+    d1=$(pousser "$TD/go/l1:$TAG" --oci-layout); d2=$(pousser "$TD/go/l2:$TAG" --oci-layout)
+    attendu "deux layouts locaux, même digest, égal à l'attendu" "$d1 $d2" "$GO_ARCHIVE $GO_ARCHIVE"
+    d1=$(present "$DEPOT:$TAG")
+    [ "$d1" != "$GO_ARCHIVE" ] || { echo "OK   $DEPOT:$TAG déjà présent sur $d1 (reprise) : rien n'est poussé"; exit 0; }
+    attendu "$DEPOT:$TAG avant" "$d1" absent
+    auth_ouvrir
+    a=(--ca-file "$P/ca-poc.crt" --registry-config "$TD/auth/docker/config.json")
+    d1=$(pousser "$REG_HOTE/$DEPOT:$TAG" "${a[@]}"); d2=$(pousser "$REG_HOTE/$DEPOT:$TAG" "${a[@]}")
+    attendu "deux poussées dans Zot, même digest, égal à l'attendu" "$d1 $d2" "$GO_ARCHIVE $GO_ARCHIVE"
+    mkdir "$TD/go/tire"
+    (cd "$TD/go/tire" && oras pull "${a[@]}" --no-tty "$REG_HOTE/$DEPOT@$d1" > /dev/null)
+    attendu "archive tirée par digest égale à l'originale" "$(sha256sum < "$TD/go/tire/$V" | cut -c1-64)" "$GO_SHA" )
+}
+
+charger_builder() { # B7 : etape_pipeline de pipeline-go.sh sans E12 (749d746c, builder de S4a, que (b) ne reconstruit plus)
+  mkdir -p "$TD/builder"
+  extraire "$h/pipeline-go.sh" "$TD/builder/fonctions.sh" pr_json fin_pr val mesure borne attendu etape_pipeline
+  constantes "$h/pipeline-go.sh" "$TD/builder/constantes.sh" IMAGE GO_SHA PVC PR ECARTS
+  python3 -I - "$TD/builder/fonctions.sh" <<'PY'
+import sys
+f = sys.argv[1]; l = open(f, encoding='utf-8').read().split('\n')
+i = [k for k, x in enumerate(l) if 'mesure "E12 ' in x]
+if len(i) != 1 or not l[i[0]].rstrip().endswith('\\'):
+    sys.exit('KO   E12 : forme inattendue dans etape_pipeline')
+del l[i[0]:i[0] + 2]
+open(f, 'w', encoding='utf-8').write('\n'.join(l))
+PY
+  echo "${PIPE_BUILDER}" > "$TD/builder/pipeline.ref"
+  echo "${PIPE_BUILDER#*@}" > "$TD/builder/builder-sbuild.bundle-predit"
+}
+etape_builder() {
+  charger_builder
+  ( T=$TD/builder
+    . "$T/constantes.sh"; . "$T/fonctions.sh"
+    etape_pipeline )
+}
+
+charger_fermeture() { # B8 : etape_pipeline de fermeture-go.sh, sans ligne retirée
+  mkdir -p "$TD/fermeture"
+  extraire "$h/fermeture-go.sh" "$TD/fermeture/fonctions.sh" pr_json fin_pr attendu mesure etape_pipeline
+  constantes "$h/fermeture-go.sh" "$TD/fermeture/constantes.sh" PRS ECARTS
+  echo "$PIPE_FERMETURE" > "$TD/fermeture/pipeline.ref"
+  echo "$FERMETURE_ATTENDUE" > "$TD/fermeture/fermeture-predite"
+}
+etape_fermeture() {
+  charger_fermeture
+  ( T=$TD/fermeture
+    . "$T/constantes.sh"; . "$T/fonctions.sh"
+    etape_pipeline )
+}
+
+etape_packaging() { # B9 : poc/packaging (après D1), commande de deb-go-4.sh publier ; d4b7f14c exigé, deux poussées
+  local d1 d2 a
+  accord
+  attendu "type de l'artefact (deb-go-4.sh)" "$(sed -n 's/^TYPE=\([^ ]*\).*/\1/p' "$h/deb-go-4.sh")" "$TYPE_PKG"
+  d1=$(present entrees/sample-app/packaging-deb:07d-4)
+  [ "$d1" != "$PACKAGING_ATTENDU" ] || { echo "OK   packaging-deb:07d-4 déjà présent sur $d1 (reprise) : rien n'est poussé"; return 0; }
+  attendu "entrees/sample-app/packaging-deb:07d-4 avant" "$d1" absent
+  auth_ouvrir
+  a=(--ca-file "$P/ca-poc.crt" --registry-config "$TD/auth/docker/config.json")
+  publier_une() {
+    local f=() x
+    while IFS= read -r x; do f+=("$x:$TYPE_PKG.file"); done < <(cd "$repo/poc/packaging" && { find debian -type f; echo verrou-deb.txt; } | sort)
+    (cd "$repo/poc/packaging" && oras push "${a[@]}" --no-tty --format go-template='{{.digest}}' --artifact-type "$TYPE_PKG" \
+      --annotation "org.opencontainers.image.created=1970-01-01T00:00:00Z" "$REG_HOTE/entrees/sample-app/packaging-deb:07d-4" "${f[@]}")
+  }
+  d1=$(publier_une); d2=$(publier_une)
+  attendu "deux poussées sous :07d-4, même digest, égal à l'attendu" "$d1 $d2" "$PACKAGING_ATTENDU $PACKAGING_ATTENDU"
+  mkdir "$TD/packaging-tire"
+  (cd "$TD/packaging-tire" && oras pull "${a[@]}" --no-tty "$REG_HOTE/entrees/sample-app/packaging-deb@$d1" > /dev/null)
+  attendu "fichiers tirés par digest égaux à poc/packaging" \
+    "$(cd "$TD/packaging-tire" && find . -type f -printf '%P\n' | sort | xargs sha256sum | sha256sum | cut -c1-64)" \
+    "$(cd "$repo/poc/packaging" && { find debian -type f; echo verrou-deb.txt; } | sort | xargs sha256sum | sha256sum | cut -c1-64)"
+}
+
+charger_deb() { # B10 : etape_pipeline de construction-go-4.sh, sans ligne retirée ; R et SUF sur ce TAG
+  mkdir -p "$TD/deb"
+  extraire "$h/construction-go-4.sh" "$TD/deb/fonctions.sh" pr_json fin_pr attendu mesure pipego_rempli etape_pipeline
+  constantes "$h/construction-go-4.sh" "$TD/deb/constantes.sh" PIPEGO DIGEST_ATTENDU COMMIT DEPOT_GIT PRS ECARTS
+}
+etape_deb() {
+  charger_deb
+  ( T=$TD/deb R=$RB SUF=
+    . "$T/constantes.sh"; . "$T/fonctions.sh"
+    attendu "PIPEGO de construction-go-4.sh" "$PIPEGO" "$PIPE_DEB"
+    attendu "DIGEST_ATTENDU de construction-go-4.sh" "$DIGEST_ATTENDU" "$DEB_ATTENDU"
+    etape_pipeline )
+}
+
+# --- variantes (bancs B11, B12, B14), plus les chemins : script relu dans le dépôt, écrit sous $TD/variantes, journaux dans $RB ---
+variante_s4d3() { # B11 : trois substitutions (PIPE_DEB, DEB_DIGEST, s4d-deb-1) ; h06 en clair ; journaux par RESULTATS
+  local v=$TD/variantes/s4d3.sh
+  mkdir -p "$TD/variantes"; cp "$h06/s4d3.sh" "$v"
+  remplacer_texte "$v" 'PIPE_DEB=$(cat "$W/s4d-06/pipeline.ref" 2>/dev/null || true)' \
+    "PIPE_DEB=$PIPE_DEB   # rejeu go-amont, B11 : pipeline 1.0.0-4 (construction-go-4-bundle_pipeline.log)" 1
+  remplacer_texte "$v" 'DEB_DIGEST=sha256:60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e ' "DEB_DIGEST=$DEB_ATTENDU " 1
+  remplacer_texte "$v" 's4d-deb-1' 's6-07d-deb4-1' 11
+  remplacer_texte "$v" 'h06=$(cd "$(dirname "$0")" && pwd)' "h06=$h06   # rejeu go-amont : variante hors de 06-deb-sbuild" 1
+  if bash -n "$v"; then echo "OK   variante de s4d3.sh : syntaxe"; else echec "variante de s4d3.sh : syntaxe"; fi
+}
+variante_s6a() { # B12 : DEB_REF de 60f25f5c à 17cc214b ; h06 en clair ; R (journaux, relus par grafana) dans $RB
+  local v=$TD/variantes/s6a.sh
+  mkdir -p "$TD/variantes"; cp "$h06/s6a.sh" "$v"
+  remplacer_texte "$v" 60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e "${DEB_ATTENDU#sha256:}" 1
+  remplacer_texte "$v" 'h06=$(cd "$(dirname "$0")" && pwd)' "h06=$h06   # rejeu go-amont : variante hors de 06-deb-sbuild" 1
+  remplacer_texte "$v" 'R=$h06/resultats' "R=$RB   # rejeu go-amont : journaux de ce TAG" 1
+  if bash -n "$v"; then echo "OK   variante de s6a.sh : syntaxe"; else echec "variante de s6a.sh : syntaxe"; fi
+}
+variante_porte() { # B14 : DEB06 et le bloc J3 retirés (awk du banc) ; h en clair ; T et R sur ce TAG
+  local v=$TD/variantes/porte-go-9.sh
+  mkdir -p "$TD/variantes"
+  awk '/^DEB06=/ {next} /echo "## deb en service \$DEB06/ {s = 1} s && /^  echo "écarts : / {s = 0} s {next} {print}' "$h/porte-go-9.sh" > "$v"
+  attendu "variante de porte-go-9.sh : lignes retirées, ajoutées" "$(diff "$h/porte-go-9.sh" "$v" | grep -c '^<') $(diff "$h/porte-go-9.sh" "$v" | grep -c '^>')" "6 0"
+  remplacer_texte "$v" 'h=$(cd "$(dirname "$0")" && pwd)' "h=$h   # rejeu go-amont : variante hors de 07d-deb-go126" 1
+  remplacer_texte "$v" 'R=$h/resultats' "R=$RB   # rejeu go-amont : journaux de ce TAG" 1
+  remplacer_texte "$v" 'T=$HOME/.cache/supply-chain-poc/07d/porte-go-9' "T=$TD/porte   # rejeu go-amont : dossier de ce TAG" 1
+  if bash -n "$v"; then echo "OK   variante de porte-go-9.sh : syntaxe"; else echec "variante de porte-go-9.sh : syntaxe"; fi
+}
+
+etape_declencheurs() { # B11 : variante de s4d3.sh ; porte de s4d3.sh relève de B14
+  variante_s4d3
+  bash "$TD/variantes/s4d3.sh" retirer prealables deployer chemins
+}
+
+etape_scan_periodique() { # B12 : attente hors de la fenêtre des passages planifiés (hors_fenetre de s6a.sh), puis periodique
+  local hh a
+  variante_s6a
+  hh=$(date -u +%H)
+  case $hh in
+    09|10|11|12) a=$(( $(date -u -d 'today 13:00' +%s) - $(date +%s) ))
+      echo "## fenêtre des passages planifiés ($hh h UTC) : attente de $a s, jusqu'à 13:00 UTC"
+      sleep "$a" ;;
+  esac
+  bash "$TD/variantes/s6a.sh" periodique
+}
+etape_scan_fraicheur() { variante_s6a; bash "$TD/variantes/s6a.sh" fraicheur; }
+etape_scan_grafana() { variante_s6a; bash "$TD/variantes/s6a.sh" grafana; }
+
+charger_vsa() { # B13 : fonctions et constantes de rejeu-go-4.sh, chemins 07d/e9 sur ce TAG, copie du manifeste sous $T
+  mkdir -p "$TD/e9"
+  extraire "$h/rejeu-go-4.sh" "$TD/e9/fonctions.sh" vider hors_zot connexions anon etape_pousser_vsa etape_lire_vsa
+  constantes "$h/rejeu-go-4.sh" "$TD/e9/constantes.sh" DEB_DIGEST DEB_SUJET ZOT CA R08 TYPE_VSA DEPOT_VSA TYPE_BUNDLE R10 SECRETS10
+  remplacer_texte "$TD/e9/fonctions.sh" '"$HOME"/.cache/supply-chain-poc/07d/e9/?*' '"$TD"/e9/?*' 1
+  remplacer_texte "$TD/e9/fonctions.sh" '~/.cache/supply-chain-poc/07d/e9' '"$TD"/e9' 7
+  remplacer_texte "$TD/e9/fonctions.sh" '"$R/e9-vsa-manifeste.json"' '"$T/e9-vsa-manifeste.json"' 1
+}
+etape_pousser_vsa() { # B13, ACCORD NOMMÉ : push par poc-replay ; manifeste égal à l'octet à celui de git (5bca79d7)
+  accord
+  charger_vsa
+  ( T=$TD/e9 R=$h/resultats
+    . "$TD/e9/constantes.sh"; . "$TD/e9/fonctions.sh"
+    attendu "DEB_DIGEST de rejeu-go-4.sh" "$DEB_DIGEST" "$DEB_ATTENDU"
+    etape_pousser_vsa
+    attendu "manifeste poussé égal à resultats/e9-vsa-manifeste.json (git)" \
+      "$(cmp -s "$T/e9-vsa-manifeste.json" "$R/e9-vsa-manifeste.json" && echo égal || echo différent)" égal
+    attendu "digest du manifeste" "sha256:$(sha256sum < "$T/e9-vsa-manifeste.json" | cut -c1-8)" "$VSA_ATTENDUE" )
+}
+etape_lire_vsa() {
+  charger_vsa
+  ( T=$TD/e9 R=$h/resultats
+    . "$TD/e9/constantes.sh"; . "$TD/e9/fonctions.sh"
+    etape_lire_vsa )
+}
+
+etape_porte() { # B14 : variante de porte-go-9.sh juger (J0, J1, J2) ; après J6 (liste revue sans 746c2e11 ni 3726ff0b), B12, B13
+  accord
+  variante_porte
+  bash "$TD/variantes/porte-go-9.sh" juger
+}
+
+E="entree sources reseau taches go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
+scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte"
+[ $# = 1 ] && [[ " ${E//$'\n'/ } " == *" $1 "* ]] || { echo "usage : TAG=<tag> $0 ${E//[$'\n ']/|}" >&2; exit 2; }
+J=$RB/$1.log
+[ ! -e "$J" ] || { echo "journal déjà présent, jamais réécrit : ${J/#$HOME/\~} (un TAG neuf par tentative)" >&2; exit 2; }
+[ "$1" = entree ] || [ -s "$RB/entree.log" ] || { echo "étape entree absente pour ce TAG (avant le démontage)" >&2; exit 2; }
+mkdir -p "$RB"
+chrono "07d rejeu-bloc $TAG $1"
+{ echo "# ${0##*/} $1, TAG $TAG, $(date -u +%Y-%m-%dT%H:%M:%SZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
+  "etape_$1"; echo "# fin $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } 2>&1 \
+  | sed -u -e '/jeton\|token/I c\[ligne masquée : motif jeton|token]' -e "s#$HOME#~#g" | tee "$J"
+rc=${PIPESTATUS[0]}
+chrono "07d rejeu-bloc $TAG $1 fait" "code $rc"
+exit "$rc"
