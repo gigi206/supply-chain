@@ -1,0 +1,1946 @@
+# rejeu.sh go-amont-1-reprise-2, 2026-12-01T17:49:04Z
+réseau : cilium ; reprise à 19b (L4)
+# m5b-rejeu.sh entree, 2026-12-01T17:49:04Z
+## TAG m5b-7 : journaux et dossiers absents
+OK   journaux de ce TAG présents (un journal n'est jamais réécrit) : 0
+OK   dossiers de ce TAG présents sous $W : 0
+## outils et environnement
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+OK   clé des tâches présente (test -s, jamais lue ici) : présente
+## entrées de l'hôte, gardées hors de $W (vm.sh detruire l'efface)
+copie présente, relue : ~/.cache/supply-chain-poc/05/rejeu-entrees
+OK   copie : rendu de prealables prefetch-racine-rpm.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : b0fdff3895df59897ebc30333689b24f748124ed98e1f610cb4405a170534a05
+OK   copie : rendu de prealables construire-racine-rpm.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : de77ba0a70b4cee401448e7f6dc161094c71b2594204425a838d7dc45bf97b08
+OK   copie : rendu de prealables pipeline-o.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : 13836c388b47fe701360631db59239f67b8d787568d2af3491707422d78bfda0
+OK   copie : rendu de prealables pipeline-b.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : b2443188125b63b71539cb61c73d314dd21f11aaba3a673ab263a644794870f7
+OK   rendus contrôlés : 4
+## mesure d'un autre jour : m1bt-20 (~/.cache/supply-chain-poc/05/rejeu-entrees/m1bt-20-05)
+OK   o : digest du banc de m1bt-20 égal à celui de m1bt3 : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   o : DIGEST_CONSTRUIT de l'essai m1bt-20-co égal au banc : 1
+o : image.tar de l'essai m1bt-20-co : 343951360 octets
+OK   b : digest du banc de m1bt-20 égal à celui de m1bt3 : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   b : DIGEST_CONSTRUIT de l'essai m1bt-20-cb égal au banc : 1
+b : image.tar de l'essai m1bt-20-cb : 241991680 octets
+OK   copie : layout de M4a, manifeste sha256:41c639b7f0f2… (sha256 du blob) : sha256:41c639b7f0f283cb245c61b315cc6f7842a00dc5d7a6819d5b96d08b3db3a5b8
+## fichiers du dépôt
+OK   arbre de l'essai de la cascade (sha256) : a731fbce8ba11021508ff700e2ba6f72d976a92c5c835ba8e419b4ff88db014a
+OK   arbre de l'essai de la cascade : fichiers : 230
+OK   verrou de la cascade (sha256) : c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+OK   fermeture/prefetch-rpm.m1b.signee.yaml (sha256, m5b-republier.sh) : d28acd2283bdf9648619c22055001b2436ddf228e1c1350d107cbe9af0a142e2
+OK   construction/construire-rpm.m1b.signee.yaml (sha256, m5b-republier.sh) : 90151d43270fc2fa1a77765f4c6acdacdc2ecd2033d9bc0aa8494c5517f0a31b
+OK   construction/preparer-rpm.signee.yaml (sha256, m5b-republier.sh) : b32d073f75ca03aa48100f7052a23316297b8d5e318e7796ebc8a729b1d7acf9
+OK   fermeture/prefetch-rpm-sample-app.m1b.signee.yaml (sha256, m5b-republier.sh) : be99c8f946849d92fa92b7db354138bee1880ee123186406107d012f18215ffd
+OK   construction/sample-app-rpm.m1b.signee.yaml (sha256, m5b-republier.sh) : 8b96852f970da6e1bccab3491587705cff16cafdf3649e312f9d6b87208e66e8
+OK   fichiers signés contrôlés : 5
+entrée : rien n'a été écrit dans Zot ni dans le cluster
+# rejeu-entrees.sh garder, 2026-12-01T17:49:04Z
+copie présente, relue : ~/.cache/supply-chain-poc/06/rejeu-entrees
+OK   copie s1-06/hote/InRelease : 0584fba32e13e0ab…
+OK   copie s1-06/hote/Packages.xz : 7778d3e3f303b7dd…
+OK   copie s3-06/build-1/sample-app_1.0.0-2_amd64.deb : f66bbeb2aba31e52…
+bilan : tenu
+# rejeu-bloc.sh entree, TAG go-amont-3, 2026-12-01T17:49:04Z, HEAD c80be076, script 8785d3f6ad0e006e
+## TAG go-amont-3
+OK   dossier de travail du TAG absent : absent
+OK   journaux du TAG : seul celui de cette étape : 0
+## outils et environnement
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+OK   oras : 1.3.6
+OK   clé des tâches présente (test -s, jamais lue ici) : présente
+## entrées hors de git (hors de $W, que le démontage efface)
+OK   archive Go amont (sha256) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+## fichiers signés, vérifiés contre la clé publique des tâches
+OK   prefetch-deb.signee.yaml (sha256) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   prefetch-deb.signee.yaml : signature acceptée
+OK   preparer-deb.signee.yaml (sha256) : 5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f
+OK   preparer-deb.signee.yaml : signature acceptée
+OK   construire-builder.signee.yaml (sha256) : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   construire-builder.signee.yaml : signature acceptée
+OK   preparer-builder.signee.yaml (sha256) : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   preparer-builder.signee.yaml : signature acceptée
+OK   prefetch-deb-sample-app.signee.yaml (sha256) : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+OK   prefetch-deb-sample-app.signee.yaml : signature acceptée
+OK   builder-sbuild.signee.yaml (sha256) : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   builder-sbuild.signee.yaml : signature acceptée
+OK   construire-deb.signee.yaml (sha256) : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   construire-deb.signee.yaml : signature acceptée
+OK   sample-app-deb-4.signee.yaml (sha256) : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   sample-app-deb-4.signee.yaml : signature acceptée
+OK   fichiers signés contrôlés : 8
+## dépôt : scripts repris et poc/packaging sans modification hors commit
+OK   07d-deb-go126/pipeline-go.sh égal à HEAD : 0
+OK   07d-deb-go126/fermeture-go.sh égal à HEAD : 0
+OK   07d-deb-go126/construction-go-4.sh égal à HEAD : 0
+OK   07d-deb-go126/rejeu-go-4.sh égal à HEAD : 0
+OK   07d-deb-go126/porte-go-9.sh égal à HEAD : 0
+OK   07d-deb-go126/entree-go.sh égal à HEAD : 0
+OK   07d-deb-go126/deb-go-4.sh égal à HEAD : 0
+OK   06-deb-sbuild/s4d3.sh égal à HEAD : 0
+OK   06-deb-sbuild/s6a.sh égal à HEAD : 0
+OK   poc/packaging égal à HEAD : 0
+OK   liste revue égale à HEAD : 0
+OK   type de l'artefact de packaging (TYPE de deb-go-4.sh) : application/vnd.supply-chain.packaging-deb.v1
+## ordre des références des fichiers signés (chaque référence produite avant l'étape qui la contrôle)
+OK   références citées avant d'être produites : 0
+## accord
+accord du propriétaire, recopié : « Lance, reprises comprises »
+HEAD c80be076
+# fin 2026-12-01T17:49:05Z
+## démontage : sautée (reprise à 19b (L4))
+## VM : sautée (reprise à 19b (L4))
+## RKE2 : sautée (reprise à 19b (L4))
+## Cilium : sautée (reprise à 19b (L4))
+## J2 : sautée (reprise à 19b (L4))
+## J3 : sautée (reprise à 19b (L4))
+## J4 : sautée (reprise à 19b (L4))
+## J5 : sautée (reprise à 19b (L4))
+## J6 : sautée (reprise à 19b (L4))
+## test 5 (J6) : sautée (reprise à 19b (L4))
+## J6 (suite) : sautée (reprise à 19b (L4))
+## J7 : sautée (reprise à 19b (L4))
+## J7 (admission) : sautée (reprise à 19b (L4))
+## J7 (BuildKit) : sautée (reprise à 19b (L4))
+## J7 (voie D) : sautée (reprise à 19b (L4))
+## J7 (voie A, sample-app) : sautée (reprise à 19b (L4))
+## J7 (sans réseau) : sautée (reprise à 19b (L4))
+## J7 (construction, entrées) : sautée (reprise à 19b (L4))
+## J7 (fermeture, F2 de la 03) : sautée (reprise à 19b (L4))
+## J7 (construction) : sautée (reprise à 19b (L4))
+## J7 (réseau) : sautée (reprise à 19b (L4))
+## reserve_c : sautée (non rejouable : dépôts d'essai du test 8 du 01/11 nommés en dur ; mesure du 01/11 gardée, ADR 0000)
+## J8 (tests) : sautée (reprise à 19b (L4))
+## J8 (bascule) : sautée (reprise à 19b (L4))
+## J8 (helm-cilium) : sautée (reprise à 19b (L4))
+## J8 (contrôleurs) : sautée (reprise à 19b (L4))
+## 01 (S2, S4) : sautée (reprise à 19b (L4))
+## 01 (S3) : sautée (reprise à 19b (L4))
+## 01 (S4, négatifs) : sautée (reprise à 19b (L4))
+## 01 S5 : sautée (déduit du code, non mesuré : D6 refuserait l'image du fork, sans fermeture propre ; digest 3a7ca1b1 en dur dans declencheur.sh)
+## 01 reverification, retrait, refspec, niveaux : sautées (mesures ponctuelles du 02/11/2026)
+## 01 (S6) : sautée (reprise à 19b (L4))
+## 19 telecharger : sautée (archives en cache, sha256 revérifiés par installer) ; reference, O4 et correctifs : sautés (mesures)
+## 19 (O2) : sautée (reprise à 19b (L4))
+## 19b (L2) : sautée (reprise à 19b (L4))
+## 19b (L3) : sautée (reprise à 19b (L4))
+## 19b (L5) : sautée (reprise à 19b (L4))
+## 19 (O2, suite) : sautée (reprise à 19b (L4))
+## 19 (O3) : sautée (reprise à 19b (L4))
+## 19b L1, avant_grpc, grpc_tls, pertes_grpc : sautées (L2 et L3 posent déjà la configuration finale) ; muette, L7 : sautées
+## 19b (L6, contrôle) : sautée (reprise à 19b (L4))
+[journalisation] $ poc/bricks/19b-journalisation/journalisation.sh temoins secrets
+# journalisation.sh temoins, 2026-12-01T17:49:05Z
+OK   contre-épreuve : marqueur jamais émis absent
+OK   J1 journal de sc-confiance : t4-journal-sc-confiance-1796147466778566982 lu par l'auditeur dans Grafana en 2 s
+OK   J1 journal de sc-build : t4-journal-sc-build-1796147469124516669 lu par l'auditeur dans Grafana en 2 s
+OK   J1 journal de sc-stockage : t4-journal-sc-stockage-1796147471380453269 lu par l'auditeur dans Grafana en 2 s
+OK   J2 pods de sc-confiance (openbao-0) : t4-pods-confiance-1796147473655077907 lu par l'auditeur dans Grafana en 4 s
+OK   J2 pods de sc-build (cilium-dvl2w) : t4-pods-build-1796147477868457009 lu par l'auditeur dans Grafana en 2 s
+OK   J3 audit de l'API : t4-audit-k8s-1796147479999431915 lu par l'auditeur dans Grafana en 2 s
+OK   J4 événements : t4-evenement-1796147482176305647 lu par l'auditeur dans Grafana en 2 s
+OK   J5 audit d'OpenBao (sortie du pod) : t4-openbao-1796147484304504579 lu par l'auditeur dans Grafana en 2 s
+OK   J6 audit de Zot (poc-ecriture, essais-19b/temoin) : t4-zot-1796147486532600268 lu par l'auditeur dans Grafana en 2 s
+récepteur : HTTP 200
+OK   J8 récepteur d'alertes : t4-recepteur-1796147490258459031 lu par l'auditeur dans Grafana en 2 s
+# journalisation.sh secrets, 2026-12-01T17:51:32Z
+motifs : 52 fichiers (dont 6 lus sur les VM : vm-sc-confiance-agent-token vm-sc-confiance-token vm-sc-stockage-internal_token vm-sc-stockage-jwt_secret vm-sc-stockage-metrics_token vm-sc-stockage-secret_key), valeurs jamais affichées ; témoin positif compris
+fenêtre d'export : 2026-11-01T17:51:38Z à 2026-12-01T17:51:38Z
+  page à 1796141083744337759 : HTTP 000 (curl: (56) OpenSSL SSL_read: OpenSSL/4.1.0: error:1C800064:Provider routines::bad decrypt, errno 0), limite ramenée à 500
+lignes exportées, doublons de reprise retirés : 303880 (313M)
+lignes comptées par Loki sur la même fenêtre : 303846
+ÉCART export incomplet ou doublons : 303880 exportées pour 303846
+  alloy-evenements.token               0 ligne(s)
+  alloy-sc-build.key                   0 ligne(s)
+  alloy-sc-confiance.key               0 ligne(s)
+  alloy-stockage.key                   0 ligne(s)
+  ca-poc.key                           0 ligne(s)
+  ca-sc-build.key                      0 ligne(s)
+  ca-sc-confiance.key                  0 ligne(s)
+  controle.key                         0 ligne(s)
+  forgejo-admin.password               0 ligne(s)
+  forgejo-admin.token                  0 ligne(s)
+  forgejo-poc-amont.token              0 ligne(s)
+  forgejo-poc-dev.token                0 ligne(s)
+  forgejo-poc-sync.token               0 ligne(s)
+  forgejo-webhook-sync.secret          0 ligne(s)
+  forgejo-webhook.secret               0 ligne(s)
+  forgejo.key                          0 ligne(s)
+  grafana-admin.password               0 ligne(s)
+  grafana-auditeur.password            0 ligne(s)
+  grafana-client.key                   0 ligne(s)
+  grafana.key                          0 ligne(s)
+  k3s-jeton-agent                      0 ligne(s)
+  k3s-jeton-agent-securise             0 ligne(s)
+  k3s-jeton-serveur                    0 ligne(s)
+  loki-interne.key                     0 ligne(s)
+  loki.key                             0 ligne(s)
+  openbao-descellement.b64             0 ligne(s)
+  openbao-descellement.hex             0 ligne(s)
+  openbao-root.token                   0 ligne(s)
+  openbao.key                          0 ligne(s)
+  prometheus-lecture.token             0 ligne(s)
+  relais.key                           0 ligne(s)
+  rke2-jeton-agent                     0 ligne(s)
+  rke2-jeton-agent-securise            0 ligne(s)
+  rke2-jeton-serveur                   0 ligne(s)
+  taches.key                           0 ligne(s)
+  temoin-positif                       1 ligne(s)
+  tsa-racine.key                       0 ligne(s)
+  vm-sc-confiance-agent-token          0 ligne(s)
+  vm-sc-confiance-token                0 ligne(s)
+  vm-sc-stockage-internal_token        0 ligne(s)
+  vm-sc-stockage-jwt_secret            0 ligne(s)
+  vm-sc-stockage-metrics_token         0 ligne(s)
+  vm-sc-stockage-secret_key            0 ligne(s)
+  zot-poc-build.password               0 ligne(s)
+  zot-poc-ecriture.password            0 ligne(s)
+  zot-poc-fermetures.password          0 ligne(s)
+  zot-poc-horodatage.password          0 ligne(s)
+  zot-poc-images.password              0 ligne(s)
+  zot-poc-metriques.password           0 ligne(s)
+  zot-poc-scan.password                0 ligne(s)
+  zot-poc-vulndb.password              0 ligne(s)
+  zot.key                              0 ligne(s)
+## durée 19b (L4) : 322 s
+# plateforme.sh g1_oras, 2026-12-01T17:54:27Z
+OK   signature GPG de oras_1.3.6_checksums.txt (clé primaire) : C6FC42F0DE84A345FAADB742F44418110791EF37
+oras_1.3.6_linux_amd64.tar.gz: OK
+oras_1.3.6_linux_amd64.tar.gz: OK
+OK   binaire extrait identique à celui de mise : 2be7e2b668fc32329408ca17f104021bdb93407266537b6410668ed7d05c4611
+/tmp/oras-installation/oras: OK
+/usr/local/bin/oras: OK
+Version:        1.3.6
+# fin 2026-12-01T17:54:28Z, code 0
+# plateforme.sh g1_droits, 2026-12-01T17:54:28Z
+OK   poc-scan, par digest dans builds/scan/essai-07a : accepte
+OK   poc-scan, par tag dans builds/scan/essai-07a : refus
+OK   poc-scan, par digest dans builds/essai-07a (hors de builds/scan/) : refus
+OK   poc-images, par digest dans builds/scan/essai-07a (motif le plus long) : refus
+OK   poc-images, par digest dans builds/essai-07a (témoin : droit inchangé) : accepte
+OK   poc-vulndb, tag dans vulndb/essai-07a : accepte
+OK   poc-vulndb, même tag repoussé (mise à jour) : refus
+OK   poc-vulndb, par digest dans builds/essai-07a : refus
+OK   poc-replay, par digest dans builds/scan/essai-07a : refus
+tags de vulndb/essai-07a : v1
+# fin 2026-12-01T17:54:47Z, code 0
+# plateforme.sh g1_base, 2026-12-01T17:54:47Z
+/etc/base-grype:
+total 8
+-rw-r--r-- 1 root root  765 Dec  1 17:54 ca-poc.crt
+drwx------ 2 root root 4096 Dec  1 17:54 secrets
+
+/etc/base-grype/secrets:
+total 4
+-rw------- 1 root root 48 Dec  1 17:54 poc-vulndb.password
+
+/usr/local/lib/base-grype:
+total 8
+-rwxr-xr-x 1 root root  944 Dec  1 17:54 base-grype.sh
+-rwxr-xr-x 1 root root 2036 Dec  1 17:54 fetch-db.sh
+OK   fetch-db.sh installé identique : d04c0831c4738cddcb70b88b1bfed60fe45db1543f3ce0345f044c99d7c2342a
+OK   base-grype.sh installé identique : 4a0a38fe0a28a6e2ab4e8122a6c9ac19ae697d699400abe3ef402e802f02d679
+-> Overall exposure level for base-grype.service: 3.0 OK :-)
+# fin 2026-12-01T17:54:48Z, code 0
+# plateforme.sh g1_essai, 2026-12-01T17:54:48Z
+premier run : code 0 ; success 0
+## journal du premier run
+Starting base-grype.service - Archivage de la base Grype du jour (brique 07a)...
+192.168.161.13:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09
+base-grype.service: Deactivated successfully.
+Finished base-grype.service - Archivage de la base Grype du jour (brique 07a).
+base-grype.service: Consumed 1.454s CPU time, 218.3M memory peak.
+vulndb/grype:2026-12-01 -> sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09 (lecture anonyme)
+OK   artifactType : application/vnd.supply-chain.grype-db.v6
+OK   empreinte annoncée (annotation) : sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e
+OK   date de construction (annotation) : 2026-12-01T06:28:10Z
+OK   couche de l'archive = empreinte annoncée : sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e
+OK   second run (code) : 0
+OK   second run : base déjà archivée : 1
+## contre-épreuve : archive tronquée dans le répertoire de travail (sans identifiants)
+empreinte invalide : vulnerability-db_v6.1.10_2026-12-01T00:28:55Z_1796106490.tar.zst
+OK   archive tronquée refusée (code 1)
+OK   tags de vulndb/grype après la contre-épreuve : 2026-12-01
+OK   mot de passe de poc-vulndb absent du journal de l'unité
+Created symlink '/etc/systemd/system/timers.target.wants/base-grype.timer' -> '/etc/systemd/system/base-grype.timer'.
+NEXT                        LEFT LAST PASSED UNIT             ACTIVATES
+Wed 2026-12-02 08:12:52 UTC  14h -         - base-grype.timer base-grype.service
+# fin 2026-12-01T17:55:18Z, code 0
+# plateforme.sh g1_grafana, 2026-12-01T17:55:18Z
+OK   requête de l'auditeur (HTTP) : 200
+2026-12-01T17:55:03Z 192.168.161.13:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09
+2026-12-01T17:55:17Z déjà archivée : 192.168.161.13:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09
+OK   archivage visible dans Grafana
+OK   mot de passe de poc-vulndb absent de la réponse
+# fin 2026-12-01T17:55:20Z, code 0
+## durée 07a (G1) : 53 s
+# plateforme.sh g2_image, 2026-12-01T17:55:20Z
+oras_1.3.6_linux_amd64.tar.gz: OK
+grype_0.104.1_linux_amd64.tar.gz: OK
+syft_1.38.0_linux_amd64.tar.gz: OK
+c833472c3d590cfc6861f948c21fd9f87350c663e0943ba0b35e278a88f94049  grype
+6d380157a79f5e9114c98df5a2ea22cb06e04d8b37343a6f638f12f4775ac180  syft
+2be7e2b668fc32329408ca17f104021bdb93407266537b6410668ed7d05c4611  oras
+7dde1a8ed457f25422ee94eb1b1b1306af7f447edbee29000a86ef4f31e18dc2  scan-outil
+OK   grype de l'image = grype de mise : c833472c3d590cfc6861f948c21fd9f87350c663e0943ba0b35e278a88f94049
+OK   syft de l'image = syft de mise : 6d380157a79f5e9114c98df5a2ea22cb06e04d8b37343a6f638f12f4775ac180
+couche : eddae750b88c9e4b3040968a2ca19ceede9f9bb5e2e11c86d16a5728b00eeafa, 162846720 octets
+image d'outils du scanner : 192.168.161.13:5000/plateforme/outils-scan@sha256:b799feda12153cc35c76d951b8b3d51d963e82c17cc80de3563f221657e84649
+OK   second assemblage (même digest) : sha256:b799feda12153cc35c76d951b8b3d51d963e82c17cc80de3563f221657e84649
+OK   digest épinglé (G2 du 04/11/2026 ; 07b, pièce 3, tag -vex, 23/11/2026) : sha256:b799feda12153cc35c76d951b8b3d51d963e82c17cc80de3563f221657e84649
+OK   relue en lecture anonyme : sha256:b799feda12153cc35c76d951b8b3d51d963e82c17cc80de3563f221657e84649
+# fin 2026-12-01T17:55:34Z, code 0
+## durée 07a (G2) : 14 s
+# plateforme.sh g3_cluster, 2026-12-01T17:55:34Z
+## espace scan (politique/scan.yaml)
+namespace/scan serverside-applied
+serviceaccount/scanner serverside-applied
+networkpolicy.networking.k8s.io/scan serverside-applied
+configmap/scan-config serverside-applied
+OK   Pod Security de l'espace scan : restricted
+OK   compte scanner sans jeton monté d'office : false
+OK   sorties de l'espace scan (ports) : UDP/53,TCP/53,TCP/8200,TCP/5000,TCP/3000
+## NetworkPolicy d'OpenBao (document NetworkPolicy de 08-trust-plane/openbao/openbao.yaml seul ; StatefulSet non touché)
+networkpolicy.networking.k8s.io/openbao serverside-applied
+{"kubernetes.io/metadata.name":"tekton-chains"} 
+{"kubernetes.io/metadata.name":"tsa"} {"app":"timestamp-authority"}
+{"kubernetes.io/metadata.name":"horodatage"} 
+{"kubernetes.io/metadata.name":"scan"} {"app":"scan"}
+OK   entrée de l'espace scan, pods app=scan seulement : scan
+OK   openbao-0 ni recréé ni redémarré (uid, redémarrages) : c049444f-d32e-4686-9f2b-944eb787ca31 0
+OK   OpenBao descellé : false
+## règle zone-confiance de Kyverno (document de 08-trust-plane/politique/admission.yaml seul, appliqué comme charger de politique.sh)
+validatingpolicy.policies.kyverno.io/zone-confiance unchanged
+OK   scan dans les espaces de zone-confiance : true
+OK   pod de scan sans nodeSelector refusé par zone-confiance (1 essai(s))
+OK   contre-épreuve : même pod avec nodeSelector zone=confiance : pod/sonde-zone created (server dry run)
+# fin 2026-12-01T17:55:35Z, code 0
+# plateforme.sh g3_openbao, 2026-12-01T17:55:35Z
+identifiants Zot du job : compte poc-scan, registre sc-stockage.poc.test:5000
+Key                       Value
+---                       -----
+allow_plaintext_backup    false
+auto_rotate_period        0s
+deletion_allowed          false
+derived                   false
+exportable                false
+imported_key              false
+keys                      map[1:map[certificate_chain: creation_time:2026-12-01T17:55:35.375887425Z name:P-256 public_key:-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEN/OrJjBntgPA1Vwk0Cb+M9K3Xjqu
+67YIczMuH9W7zBr5qiyiJLEqrA8tIMPxP0rU6KL/6FnUC5ttmiMPq83/jA==
+-----END PUBLIC KEY-----
+]]
+latest_version            1
+min_available_version     0
+min_decryption_version    1
+min_encryption_version    0
+name                      scanner
+soft_deleted              false
+supports_decryption       false
+supports_derivation       false
+supports_encryption       false
+supports_signing          true
+type                      ecdsa-p256
+Success! Uploaded policy: scanner-signature
+Success! Uploaded policy: scan-zot
+Success! Data written to: kv/scan/zot
+Success! Data written to: auth/jwt/role/scanner
+Success! Data written to: auth/jwt/role/scan-zot
+{"name":"scanner","type":"ecdsa-p256","exportable":false,"allow_plaintext_backup":false,"deletion_allowed":false,"latest_version":1}
+{"bound_audiences":["openbao"],"bound_subject":"system:serviceaccount:scan:scanner","user_claim":"sub","token_policies":["scanner-signature"],"token_no_default_policy":true,"token_type":"service","token_ttl":300,"token_max_ttl":300,"token_period":0}
+{"bound_audiences":["openbao"],"bound_subject":"system:serviceaccount:scan:scanner","user_claim":"sub","token_policies":["scan-zot"],"token_no_default_policy":true,"token_type":"service","token_ttl":60,"token_max_ttl":60,"token_period":0}
+OK   clé scanner (type, exportable, sauvegarde en clair, suppression) : ecdsa-p256,false,false,false
+OK   rôle scanner : system:serviceaccount:scan:scanner,openbao,scanner-signature,true,service,300,300,0
+OK   rôle scan-zot : system:serviceaccount:scan:scanner,openbao,scan-zot,true,service,60,60,0
+OK   politique scanner-signature = fichier versionné (hors commentaires et lignes vides) : be4295fcda158148
+OK   politique scan-zot = fichier versionné (hors commentaires et lignes vides) : ed4e7c417e8205b8
+OK   kv/scan/zot = identifiants de poc-scan (empreinte du JSON compact) : 951318c01a892f5c
+Public-Key: (256 bit field, 128 bit security level)
+NIST CURVE: P-256
+clé publique exportée : resultats/scanner-cle-publique.pem (SPKI sha256 75db9994ae7f876954ab611855664ebea559fbb84e441156046ead832cbcebe3)
+# fin 2026-12-01T17:55:36Z, code 0
+# plateforme.sh g3_essais, 2026-12-01T17:55:36Z
+## rôle scanner, compte scan:scanner
+CONNEXION_ACCEPTEE|"token_policies":["scanner-signature"]
+ACCEPTE|lecture de transit/keys/scanner
+SIGNATURE_SCANNER|vault:v1:MEYCIQCfsO8j2o4QtaXgFghTEKhyk+xYXirXDZ120vugjyeuhAIhALQHMOuFLSk1vo4vA8K7x1EbRk2ayhDR44QY0VhnuUXG
+REFUSE|signature avec la clé chains|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|signature avec la clé tsa|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|lecture de transit/keys/chains|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|export de la clé scanner|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|clé scanner rendue exportable|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|sauvegarde en clair de la clé scanner|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|lecture de kv/scan/zot|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|lecture de kv/horodatage/zot|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|lecture de son propre jeton|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|renouvellement de son propre jeton|Code: 403. Errors: * 1 error occurred: * permission denied 
+ACCEPTE|révocation de son propre jeton
+REFUSE|signature avec la clé scanner après révocation|Code: 403. Errors: * permission denied 
+OK   rôle scanner : signe avec la seule clé scanner ; 2 acceptations, 11 refus (15 lignes conformes)
+## rôle scan-zot, compte scan:scanner
+CONNEXION_ACCEPTEE|"token_policies":["scan-zot"]
+ACCEPTE|lecture de kv/scan/zot
+REFUSE|signature avec la clé scanner|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|lecture de transit/keys/scanner|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|écriture de kv/scan/zot|Code: 403. Errors: * 1 error occurred: * permission denied 
+REFUSE|lecture de kv/horodatage/zot|Code: 403. Errors: * 1 error occurred: * permission denied 
+ACCEPTE|révocation de son propre jeton
+REFUSE|lecture de kv/scan/zot après révocation|Code: 403. Errors: * permission denied 
+OK   rôle scan-zot : lit ses seuls identifiants, sans écriture ni signature ; révoqué, il ne lit plus rien (8 lignes conformes)
+## connexions croisées
+scan:default, rôle scanner : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+scan:default, rôle scan-zot : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+tsa:timestamp-authority, rôle scanner : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+tekton-chains:tekton-chains-controller, rôle scanner : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+horodatage:horodatage, rôle scan-zot : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+scan:scanner, rôle tsa : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+scan:scanner, rôle tekton-chains : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+scan:scanner, rôle horodatage : CONNEXION_REFUSEE|Code: 400. Errors: * error validating token: invalid subject (sub) claim 
+OK   connexions croisées refusées : 8/8
+## signature Transit vérifiée sur l'hôte
+OK   signature Transit (prehashed sha2-256) vérifiée par openssl avec resultats/scanner-cle-publique.pem
+OK   contre-épreuve : même signature refusée avec la clé publique de Chains
+## audit d'OpenBao depuis 2026-12-01T17:55:36Z
+{"chemin":"kv/scan/zot","op":"read","role":null,"politiques":["root"],"erreur":null}
+{"chemin":"transit/keys/scanner","op":"read","role":null,"politiques":["root"],"erreur":null}
+{"chemin":"auth/jwt/login","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"transit/keys/scanner","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"transit/sign/scanner/sha2-256","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"transit/sign/chains/sha2-256","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"transit/sign/tsa/sha2-256","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"transit/keys/chains","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"transit/export/signing-key/scanner","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"transit/keys/scanner/config","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"transit/backup/scanner","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"kv/scan/zot","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"kv/horodatage/zot","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"auth/token/lookup-self","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"auth/token/renew-self","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"auth/token/revoke-self","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"transit/sign/scanner/sha2-256","op":"update","role":null,"politiques":null,"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"auth/jwt/login","op":"update","role":"scan-zot","politiques":["scan-zot"],"erreur":null}
+{"chemin":"kv/scan/zot","op":"read","role":"scan-zot","politiques":["scan-zot"],"erreur":null}
+{"chemin":"transit/sign/scanner/sha2-256","op":"update","role":"scan-zot","politiques":["scan-zot"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"transit/keys/scanner","op":"read","role":"scan-zot","politiques":["scan-zot"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"kv/scan/zot","op":"update","role":"scan-zot","politiques":["scan-zot"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"kv/horodatage/zot","op":"read","role":"scan-zot","politiques":["scan-zot"],"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"auth/token/revoke-self","op":"update","role":"scan-zot","politiques":["scan-zot"],"erreur":null}
+{"chemin":"kv/scan/zot","op":"read","role":null,"politiques":null,"erreur":"1 error occurred:\n\t* permission denied\n\n"}
+{"chemin":"auth/jwt/login","op":"update","role":null,"politiques":null,"erreur":"hmac-sha256:812fee3ef9b13da6518499622da7446b1683372adf0c1f5d784b44bba3aaf4f0"} ×8
+# fin 2026-12-01T17:55:40Z, code 0
+# plateforme.sh g3_cosign, 2026-12-01T17:55:40Z
+## pod scan-cosign (app=scan) : jeton du rôle scanner, cosign sign-blob --key hashivault://scanner, révocation
+jeton du rôle scanner obtenu (essai 1)
+JOINT|Zot|réponse 2xx
+JOINT|Forgejo|réponse 2xx
+INJOIGNABLE|Grafana|wget: download timed out
+INJOIGNABLE|Internet (1.1.1.1)|wget: download timed out
+Wrote bundle to file temoin.bundle.json
+Success! Revoked token (if it existed)
+jeton du rôle scanner révoqué
+OK   pod scan-cosign : Succeeded
+OK   sondes du pod app=scan : JOINT|Zot JOINT|Forgejo INJOIGNABLE|Grafana INJOIGNABLE|Internet (1.1.1.1)
+## bundle vérifié sur l'hôte
+OK   clé publique lue par cosign = clé exportée (SPKI sha256) : 75db9994ae7f876954ab611855664ebea559fbb84e441156046ead832cbcebe3
+{"mediaType":"application/vnd.dev.sigstore.bundle.v0.3+json","materiel":["publicKey"],"signature":["messageDigest","signature"],"condensat":"SHA2_256"}
+OK   bundle vérifié par cosign verify-blob avec resultats/scanner-cle-publique.pem (Verified OK)
+OK   contre-épreuve : contenu modifié refusé (invalid signature when validating ASN.1 encoded signature)
+OK   contre-épreuve : clé publique de Chains refusée (invalid signature when validating ASN.1 encoded signature)
+## pod sans l'étiquette app=scan
+JOINT|Zot|réponse 2xx
+INJOIGNABLE|OpenBao|wget: download timed out
+OK   sondes du pod sans app=scan : JOINT|Zot INJOIGNABLE|OpenBao
+## audit d'OpenBao depuis 2026-12-01T17:55:40Z (chemins appelés par cosign)
+{"chemin":"auth/jwt/login","op":"update","role":null,"politiques":null,"erreur":"hmac-sha256:812fee3ef9b13da6518499622da7446b1683372adf0c1f5d784b44bba3aaf4f0"} ×2
+{"chemin":"auth/jwt/login","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"transit/keys/scanner","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":null} ×2
+{"chemin":"transit/sign/scanner/sha2-256","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"auth/token/revoke-self","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"auth/jwt/login","op":"update","role":"horodatage","politiques":["horodatage-zot"],"erreur":null}
+{"chemin":"kv/horodatage/zot","op":"read","role":"horodatage","politiques":["horodatage-zot"],"erreur":null}
+{"chemin":"auth/token/revoke-self","op":"update","role":"horodatage","politiques":["horodatage-zot"],"erreur":null}
+# fin 2026-12-01T17:56:03Z, code 0
+# plateforme.sh g3_grafana, 2026-12-01T17:56:03Z
+## journaux du pod scan-cosign, lus par l'auditeur (Loki ingère avec quelques secondes de retard)
+jeton du rôle scanner obtenu (essai 1)
+Success! Revoked token (if it existed)
+jeton du rôle scanner révoqué
+JOINT|Zot|réponse 2xx
+JOINT|Forgejo|réponse 2xx
+INJOIGNABLE|Grafana|wget: download timed out
+INJOIGNABLE|Internet (1.1.1.1)|wget: download timed out
+Wrote bundle to file temoin.bundle.json
+OK   connexion et révocation visibles dans Grafana (1 essai(s))
+## audit d'OpenBao, lu par l'auditeur
+lignes d'audit citant transit/sign/scanner : 8
+OK   signatures de la clé scanner visibles dans Grafana (1 essai(s))
+## identifiants de poc-scan absents des réponses
+OK   ni le mot de passe ni son encodage docker dans les réponses de Grafana
+# fin 2026-12-01T17:56:03Z, code 0
+## durée 07a (G3) : 29 s
+étape cle_vex finie : 2026-12-01T17:56:05Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal
+## durée 07b (clé VEX) : 2 s
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal
+OK   K6 : valeur du mot de passe absente du journal
+## durée 07b (accès VEX) : 3 s
+# plateforme.sh g4_scan, 2026-12-01T17:56:08Z
+## ConfigMap scan-config : CA du PoC, script du job, clé publique du scanner
+configmap/scan-config serverside-applied
+## job g4-sample-app sur sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+job.batch/g4-sample-app created
+### source
+  SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+### analyser
+  BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e, 2 s
+  IMPORT|3504 Mo, 105 s ; 3706 Mo dans le volume, au plus haut
+  ARTEFACT|image, 2 PURL versionnées dans l'artefact seul
+  SBOM|5 composants avec PURL (D1 a), 2 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 1 s
+  PREDICAT|sha256 681d9c79f9d08603c2ac7c9435d05517e5f21d87ac6f239115180738805d7246, 110 s en tout
+### jetons
+  identifiants Zot lus dans OpenBao (rôle scan-zot) ; jeton révoqué
+  jeton du rôle scanner obtenu
+### attester
+  ATTESTATION|sujet sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, prédicat https://supply-chain.example/scan/v1, bundle sha256 6a99a224327cba984a0ced7fa6d78e43c02974c3559b9b44fa5f97a747f4f8cc, vérifié avec la clé publique
+### publier
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:81801226146a766330c598135aa712d301f1b8c511797ef501c6f70041aa38e5, referrer de sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+### revocation
+  jeton du rôle scanner révoqué ; identifiants et jeton effacés
+{"noeud":"sc-confiance","phase":"Succeeded","debut":"2026-12-01T17:56:08Z","fin":"2026-12-01T17:58:11Z","init":{"source":0,"analyser":0,"jetons":0,"attester":0,"publier":0}}
+place libre la plus basse sur sc-confiance pendant le job : 10437 Mo
+OK   job : 1
+OK   base du job = base la plus récente (2026-12-01) : sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09
+OK   commit de la source : 6391fd437f26696847041be3226bbbf633f55a2f
+3504 Mo, 105 s ; 3706 Mo dans le volume, au plus haut
+5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 1 s
+# fin 2026-12-01T17:58:18Z, code 0
+# plateforme.sh g4_verifier, 2026-12-01T17:58:18Z
+## referrers de l'image dans builds/scan/sample-app, en lecture anonyme
+{"digest":"sha256:81801226146a766330c598135aa712d301f1b8c511797ef501c6f70041aa38e5","artifactType":"application/vnd.dev.sigstore.bundle.v0.3+json","annotations":{"dev.sigstore.bundle.content":"dsse-envelope","dev.sigstore.bundle.predicateType":"https://supply-chain.example/scan/v1","org.opencontainers.image.created":"2026-12-01T17:58:08Z"}}
+OK   empreinte du manifeste : sha256:81801226146a766330c598135aa712d301f1b8c511797ef501c6f70041aa38e5
+OK   sujet du manifeste : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   empreinte du bundle : sha256:6a99a224327cba984a0ced7fa6d78e43c02974c3559b9b44fa5f97a747f4f8cc
+## bundle vérifié sur l'hôte
+OK   bundle vérifié : clé du scanner, sujet sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, prédicat https://supply-chain.example/scan/v1 (Verified OK)
+OK   contre-épreuve, autre digest refusé : provided artifact digest does not match any digest in statement
+OK   contre-épreuve, autre prédicat refusé : invalid predicate type
+OK   contre-épreuve, clé de Chains refusée : failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, E
+## prédicat signé
+{"sujet":[{"name":"sample-app","digest":{"sha256":"f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7"}}],"predicat":"https://supply-chain.example/scan/v1","scanner":{"db":{"built":"2026-12-01T06:28:10Z","ref":"sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09","schema":"v6.1.10"},"id":"grype","version":"0.104.1"},"scannedAt":"2026-12-01T17:58:02.718823917Z","malveillants":[]}
+  GHSA-3fxj-6jh8-hvhx Medium kev=false pkg:golang/github.com/go-chi/chi@v5.2.3#v5
+  GHSA-j6qf-3m9c-vwj3 Medium kev=false pkg:golang/github.com/go-chi/chi@v5.2.3#v5
+  GHSA-mqqf-5wvp-8fh8 Medium kev=false pkg:golang/github.com/go-chi/chi@v5.2.3#v5
+  GO-2026-5775 Unknown kev=false pkg:golang/github.com/go-chi/chi@v5.2.3#v5
+  GO-2026-5777 Unknown kev=false pkg:golang/github.com/go-chi/chi@v5.2.3#v5
+OK   sujet de l'énoncé : f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   scanner : grype 0.104.1
+OK   base citée par digest : sc-stockage.poc.test:5000/vulndb/grype
+OK   KEV : 0
+OK   paquets malveillants : 0
+vulnérabilités : 5
+## aucun Secret dans l'espace scan
+OK   Secrets de l'espace scan : 0
+## audit d'OpenBao depuis le début du job
+{"chemin":"transit/keys/scanner","op":"read","role":null,"politiques":["root"],"erreur":null}
+{"chemin":"transit/keys/tsa","op":"read","role":null,"politiques":["root"],"erreur":null}
+{"chemin":"transit/keys/vex","op":"read","role":null,"politiques":["root"],"erreur":null}
+{"chemin":"auth/jwt/login","op":"update","role":"horodatage","politiques":["horodatage-zot"],"erreur":null} ×2
+{"chemin":"kv/horodatage/zot","op":"read","role":"horodatage","politiques":["horodatage-zot"],"erreur":null} ×2
+{"chemin":"auth/token/revoke-self","op":"update","role":"horodatage","politiques":["horodatage-zot"],"erreur":null} ×2
+{"chemin":"auth/jwt/login","op":"update","role":"scan-zot","politiques":["scan-zot"],"erreur":null}
+{"chemin":"kv/scan/zot","op":"read","role":"scan-zot","politiques":["scan-zot"],"erreur":null}
+{"chemin":"auth/token/revoke-self","op":"update","role":"scan-zot","politiques":["scan-zot"],"erreur":null}
+{"chemin":"auth/jwt/login","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"transit/keys/scanner","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"transit/sign/scanner/sha2-256","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+{"chemin":"auth/token/revoke-self","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
+# fin 2026-12-01T17:58:19Z, code 0
+# plateforme.sh g4_grafana, 2026-12-01T17:58:19Z
+## journaux du job, lus par l'auditeur
+BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcd
+IMPORT|3504 Mo, 105 s ; 3706 Mo dans le volume, au plus haut
+ARTEFACT|image, 2 PURL versionnées dans l'artefact seul
+SBOM|5 composants avec PURL (D1 a), 2 s
+VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 1 : no matching attestations: 
+SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un
+PREDICAT|sha256 681d9c79f9d08603c2ac7c9435d05517e5f21d87ac6f239115180738805d7246, 110 s en tout
+ATTESTATION|sujet sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, prédicat https://supply-chain.example/scan/v1, bundle sha256 6a99a224327cba984
+identifiants Zot lus dans OpenBao (rôle scan-zot) ; jeton révoqué
+jeton du rôle scanner obtenu
+PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:81801226146a766330c598135aa712d301f1b8c511797ef501c6f70041aa38e5, referrer de sha256:f5e6bcb0e0fb4c88608f5d
+jeton du rôle scanner révoqué ; identifiants et jeton effacés
+SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+OK   visible dans Grafana : ^SOURCE|
+OK   visible dans Grafana : ^BASE|
+OK   visible dans Grafana : ^SCAN|
+OK   visible dans Grafana : ^ATTESTATION|
+OK   visible dans Grafana : ^PUBLIE|
+OK   visible dans Grafana : jeton du rôle scanner révoqué
+## audit d'OpenBao, lu par l'auditeur
+lignes d'audit citant transit/sign/scanner : 2
+OK   signature du job visible dans Grafana
+## audit de Zot, lu par l'auditeur
+lignes d'audit de Zot : 5
+OK   poussage du manifeste par poc-scan visible dans Grafana
+## identifiants de poc-scan absents des réponses
+OK   ni le mot de passe ni son encodage docker dans les réponses de Grafana
+# fin 2026-12-01T17:58:23Z, code 0
+## durée 07a (G4) : 135 s
+# plateforme.sh g7_periodique, 2026-12-01T17:58:23Z
+configmap/scan-config serverside-applied
+cronjob.batch/scan-sample-app serverside-applied
+OK   horaire : 30 9 * * * Etc/UTC Forbid
+job.batch/g7-manuel created
+### source
+  SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+### analyser
+  BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e, 2 s
+  IMPORT|3504 Mo, 107 s ; 3706 Mo dans le volume, au plus haut
+  ARTEFACT|image, 2 PURL versionnées dans l'artefact seul
+  SBOM|5 composants avec PURL (D1 a), 1 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 2 s
+  PREDICAT|sha256 e84e336a082c9378c1ce152089f9e9206888d196c143558aa43c45983faefce4, 112 s en tout
+### jetons
+  identifiants Zot lus dans OpenBao (rôle scan-zot) ; jeton révoqué
+  jeton du rôle scanner obtenu
+### attester
+  ATTESTATION|sujet sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, prédicat https://supply-chain.example/scan/v1, bundle sha256 be98c03a12aabbbdc0dc09d821bec59d034b7285302a64ccfbf5234dd4228f8e, vérifié avec la clé publique
+### publier
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:f6389c3c9acd07865c15a131cd61dc29ea121efd73231189d0a122ee409c3573, referrer de sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+### revocation
+  jeton du rôle scanner révoqué ; identifiants et jeton effacés
+place libre la plus basse sur sc-confiance pendant le job : 10450 Mo
+OK   job : 1
+OK   referrers de l'image : 2
+OK   sujet du referrer publié : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   bundle vérifié sur l'hôte : clé du scanner, sujet sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+{"scannedAt":"2026-12-01T18:00:16.445857625Z","base":{"built":"2026-12-01T06:28:10Z","ref":"sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09","schema":"v6.1.10"},"vulnerabilites":5,"kev":0}
+# fin 2026-12-01T18:00:28Z, code 0
+# plateforme.sh g7_grafana, 2026-12-01T18:00:28Z
+## journaux du passage, lus par l'auditeur
+OK   visible dans Grafana : ^SOURCE|
+OK   visible dans Grafana : ^BASE|
+OK   visible dans Grafana : ^SCAN|
+OK   visible dans Grafana : ^ATTESTATION|
+OK   visible dans Grafana : ^PUBLIE|
+OK   visible dans Grafana : jeton du rôle scanner révoqué
+## audit d'OpenBao et de Zot, lus par l'auditeur
+OK   signature du job visible dans Grafana (2 ligne(s))
+OK   poussage par poc-scan visible dans Grafana
+## identifiants de poc-scan absents des réponses
+OK   ni le mot de passe ni son encodage docker dans les réponses de Grafana
+# fin 2026-12-01T18:00:32Z, code 0
+## durée 07a (passage périodique) : 129 s
+# plateforme.sh g8_metriques, 2026-12-01T18:00:32Z
+Created symlink '/etc/systemd/system/timers.target.wants/fraicheur-scan.timer' -> '/etc/systemd/system/fraicheur-scan.timer'.
+OK   fraicheur-scan.py installé identique : 6a08cc6e43221a56e4509575a96faa6956fa8fb7badb448b8b9d46468df95834
+success
+active
+scan 1796148020, base 1796106490
+fraicheur-scan.service: Deactivated successfully.
+Finished fraicheur-scan.service - Fraîcheur du scan et de la base Grype en métriques (brique 07a).
+scan_dernier_referrer_timestamp_seconds{depot="builds/scan/sample-app"} 1796148020
+base_grype_construite_timestamp_seconds{depot="vulndb/grype"} 1796106490
+-> Overall exposure level for fraicheur-scan.service: 2.9 OK :-)
+OK   séries lues dans Prometheus : base_grype_construite_timestamp_seconds=1796106490 scan_dernier_referrer_timestamp_seconds=1796148020
+# fin 2026-12-01T18:00:44Z, code 0
+## durée 07a (G8) : 12 s
+[replay] $ poc/bricks/10-independent-replay/replay.sh pousser_vsa
+# replay.sh pousser_vsa, 2026-12-01T18:00:44Z, IMAGE f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 INVOCATION 9539952b-07a7-4a0b-a6e1-084304d0e8af
+bundle archivé, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+referrers de l'image dans builds/sample-app, avant : 0
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7", "size": 556}
+manifeste identique à l'archive : sha256:f644281751f5f5e9b05404fe3f2f4b12134692a960e89bb7d59f7a6bd1703fc1
+blob du bundle poussé
+config vide poussée
+Digest: sha256:f644281751f5f5e9b05404fe3f2f4b12134692a960e89bb7d59f7a6bd1703fc1
+## relecture anonyme
+referrers de l'image dans builds/vsa/sample-app : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:f644281751f5f5e9b05404fe3f2f4b12134692a960e89bb7d59f7a6bd1703fc1')]
+étiquettes de builds/vsa/sample-app : {"name":"builds/vsa/sample-app","tags":[]}
+referrers de l'image dans builds/sample-app, après : 0
+manifeste poussé : sha256:f644281751f5f5e9b05404fe3f2f4b12134692a960e89bb7d59f7a6bd1703fc1
+## durée 10 (VSA) : 4 s
+[confiance:preuves] $ poc/bricks/08-trust-plane/preuves.sh controle6
+# preuves.sh controle6, 2026-12-01T18:00:48Z
+## ConfigMap porte : contrôle 6 ajouté (vsa.sh, clé publique du domaine de replay)
+clé de VSA : 578dd771bcedd5829267820e8cad77182e91184692843cf423b4942250d1e96a (empreinte DER ; R2 : 578dd771…)
+OK   ConfigMap porte : vsa.sh, vsa.pub et horodatage.sh identiques aux fichiers versionnés
+referrers de l'image : builds/sample-app 0 ; builds/vsa/sample-app 1
+## C1 image réelle, source attendue
+VERDICT|c6-reelle|true||trusted_task.tagged|1|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
+    RETENU|énoncé 6fb1e51dc7d85537
+    VSA|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app
+OK   C1 ec (success, violations, avertissements) : true||trusted_task.tagged
+OK   C1 contrôle 9 : ok
+OK   C1 contrôle 6 : ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app
+## C2 même digest, autre dépôt (builds/essai-webhook), sans source : aucune VSA dans builds/vsa/essai-webhook
+VERDICT|c6-sans-vsa|false|slsa_source_correlated.attested_source_code_reference,slsa_source_correlated.source_code_reference_provided,slsa_source_version_controlled.materials_format_okay|trusted_task.tagged|1|ok|30/30 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/essai-webhook ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-webhook ; cosign : no matching attestations: 
+    VSA|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/essai-webhook ; cosign : no matching attestations: 
+OK   C2 contrôle 6 : refus
+OK   C2 détail : 0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/essai-webhook 
+## C3 image réelle, ConfigMap porte-temoin : clé publique de Chains à la place de celle du domaine de replay
+VERDICT|c6-cle-chains|true||trusted_task.tagged|1|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app ; cosign : no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
+ConfigMap porte-temoin retirée
+    VSA|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app ; cosign : no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+OK   C3 ec et contrôle 9 inchangés : true||trusted_task.tagged|ok
+OK   C3 contrôle 6 : refus
+OK   C3 motif : signature refusée
+## bilan : 0 écart(s) aux prédictions
+## durée J8 (contrôle 6) : 25 s
+[confiance:preuves] $ poc/bricks/08-trust-plane/preuves.sh controle7
+# preuves.sh controle7, 2026-12-01T18:01:13Z
+## ConfigMap porte : contrôle 7 ajouté (scan-verifier.sh, scan.rego, policy-scan.yaml, clé publique du scanner)
+clé du scanner : 75db9994ae7f876954ab611855664ebea559fbb84e441156046ead832cbcebe3 (empreinte DER ; depuis le rejeu RKE2, 1f66a3c : 1656a3fa… ; G3 du 05/11 : 8cbcbb4e…)
+OK   ConfigMap porte : scan-verifier.sh, scan.rego, policy-scan.yaml et scanner.pub identiques aux fichiers versionnés
+referrers de l'image : builds/sample-app 0 ; builds/scan/sample-app 2 ; builds/vsa/sample-app 1
+## C1 image réelle, source attendue : admise, contrôles 6 et 9 inchangés
+VERDICT|c7-reelle|true||trusted_task.tagged|1|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
+    LU|énoncé 8973d0099607dcb7|2026-12-01T17:58:02.718823917Z
+    LU|énoncé 8fcd51053a380285|2026-12-01T18:00:16.445857625Z
+    LECTURE|2|sc-stockage.poc.test:5000/builds/scan/sample-app|
+OK   C1 ec (success, violations, avertissements) : true||trusted_task.tagged
+OK   C1 contrôle 9 : ok
+OK   C1 contrôle 6 : ok
+OK   C1 contrôle 7 : ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
+OK   C1 Job : 1
+## C2 même digest, autre dépôt (builds/essai-webhook), sans source : aucun scan dans builds/scan/essai-webhook
+VERDICT|c7-sans-scan|false|slsa_source_correlated.attested_source_code_reference,slsa_source_correlated.source_code_reference_provided,slsa_source_version_controlled.materials_format_okay|trusted_task.tagged|1|ok|30/30 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/essai-webhook ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-webhook ; cosign : no matching attestations: 
+    LECTURE|0|sc-stockage.poc.test:5000/builds/scan/essai-webhook|cosign : no matching attestations: 
+OK   C2 contrôle 7 : refus
+OK   C2 règle : scan.scan_present
+OK   C2 Job : 1
+## C3 image réelle, ConfigMap porte-temoin : clé publique de Chains à la place de celle du scanner
+VERDICT|c7-cle-chains|true||trusted_task.tagged|1|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app ; cosign : no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+ConfigMap porte-temoin retirée
+    LECTURE|0|sc-stockage.poc.test:5000/builds/scan/sample-app|cosign : no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+OK   C3 ec et contrôles 9 et 6 inchangés : true||trusted_task.tagged|ok|ok
+OK   C3 contrôle 7 : refus
+OK   C3 motif : signature refusée
+## bilan : 0 écart(s) aux prédictions
+## durée J8 (contrôle 7) : 24 s
+# plateforme.sh g6_temoins, 2026-12-01T18:01:37Z
+15 cas, 16 publications
+# preuves.sh temoins_scan, 2026-12-01T18:02:50Z
+ConfigMap porte-temoin : copie de porte, clé publique jetable à la place de celle du scanner
+VERDICT|g6-propre|false|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   propre (porte-temoin) : ok, 1 énoncé(s)
+VERDICT|g6-cle-etrangere|false|refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan ; cosign : no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+OK   cle-etrangere (porte) : refus, scan.scan_present, 0 énoncé(s)
+VERDICT|g6-absent|false|refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan ; cosign : no matching attestations: 
+OK   absent (porte-temoin) : refus, scan.scan_present, 0 énoncé(s)
+VERDICT|g6-kev|false|refus|scan.kev_without_vex ; 1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   kev (porte-temoin) : refus, scan.kev_without_vex, 1 énoncé(s)
+VERDICT|g6-mal|false|refus|scan.malicious ; 1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   mal (porte-temoin) : refus, scan.malicious, 1 énoncé(s)
+VERDICT|g6-vex-expire|false|refus|scan.kev_without_vex ; 1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   vex-expire (porte-temoin) : refus, scan.kev_without_vex, 1 énoncé(s)
+VERDICT|g6-vex-valide|false|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   vex-valide (porte-temoin) : ok, 1 énoncé(s)
+VERDICT|g6-vieux|false|refus|scan.scan_recent ; 1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   vieux (porte-temoin) : refus, scan.scan_recent, 1 énoncé(s)
+VERDICT|g6-futur|false|refus|scan.scan_recent ; 1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   futur (porte-temoin) : refus, scan.scan_recent, 1 énoncé(s)
+VERDICT|g6-base-vieille|false|refus|scan.base_recente ; 1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   base-vieille (porte-temoin) : refus, scan.base_recente, 1 énoncé(s)
+VERDICT|g6-incomplet|false|refus|scan.forme ; 1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   incomplet (porte-temoin) : refus, scan.forme, 1 énoncé(s)
+VERDICT|g6-autre-digest|false|refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan ; cosign : no matching attestations: failed to verify signature: provided artifact digest does not match any digest in statement
+OK   autre-digest (porte-temoin) : refus, scan.scan_present, 0 énoncé(s)
+VERDICT|g6-recent-propre|false|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   recent-propre (porte-temoin) : ok, 2 énoncé(s)
+VERDICT|g6-recent-kev|false|refus|scan.kev_without_vex ; 2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   recent-kev (porte-temoin) : refus, scan.kev_without_vex, 2 énoncé(s)
+VERDICT|g6-illisible|false|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
+OK   illisible (porte-temoin) : ok, 1 énoncé(s)
+ConfigMap porte-temoin retirée
+## témoin : image réelle, ConfigMap porte
+VERDICT|g6-reelle|true||trusted_task.tagged|1|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
+OK   image réelle admise par les trois contrôles
+## bilan : 0 écart(s) aux prédictions
+# fin 2026-12-01T18:04:35Z, code 0
+## durée 07a (G6) : 178 s
+# durcissement.sh h1_api, 2026-12-01T18:04:35Z, DISTRO=rke2
+## état avant
+OK   Kyverno répond à l'admission (1 essai(s)) : pod sans nodeSelector refusé par zone-confiance
+OK   OpenBao descellé : false
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh controle
+# openbao.sh controle, 2026-12-01T18:04:35Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-01T18:04:35Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-01 18:04:36 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 1 18:04:36 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x094542F2D5465BBBCDB43B0B56929428FD2DEF68 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+kube-apiserver démarré à 2026-12-01T15:17:43Z
+kube-apiserver relancé à 2026-12-01T18:04:59Z, API prête 21 s après le redémarrage
+## après
+--request-timeout=60s
+--service-account-lookup=true
+OK   plugins d'admission, dernier argument : --enable-admission-plugins=NodeRestriction,DenyServiceExternalIPs,EventRateLimit
+OK   fichier d'admission : --admission-control-config-file=/etc/rancher/rke2/pod-security.yaml
+OK   externalIPs, à sec : 1
+OK   kubelet de sc-confiance : pids, événements : [4096,5]
+OK   kubelet de sc-confiance : --seccomp-default=true : 1
+OK   kubelet de sc-build : pids, événements : [4096,5]
+OK   kubelet de sc-build : --seccomp-default=true : 1
+OK   kubelet de sc-stockage : pids, événements : [4096,5]
+OK   kubelet de sc-stockage : --seccomp-default=true : 1
+OK   runc sans profil déclaré, Seccomp : 2
+OK   témoin, Unconfined déclaré, Seccomp : 0
+Error from server (TooManyRequests): error when creating "STDIN": Too many requests: limit reached on type User for key system:admin
+OK   EventRateLimit : 128 refus sur 200 événements
+OK   Kyverno répond à l'admission (1 essai(s)) : pod sans nodeSelector refusé par zone-confiance
+OK   OpenBao descellé : false
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh controle
+# openbao.sh controle, 2026-12-01T18:06:34Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-01T18:06:34Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-01 18:06:35 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 1 18:06:35 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x36C19FE0524B37B1ECD7F389EEE62EED6B6019E8 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+[confiance:kata] $ poc/bricks/08-trust-plane/kata.sh temoin
+# kata.sh temoin, 2026-12-01T18:06:38Z
+OK   runtime kata chargé par containerd sur sc-build
+exemption Pod Security de la RuntimeClass kata : lue par kube-apiserver (étape exemption)
+### j7-kata (runtimeClassName kata, annotation -) : nœud sc-build, conteneur lancé 4 s après la création
+     noyau : 6.18.56
+     vCPU : 1
+     MemTotal:         196852 kB
+     model name	: Intel Core Processor (Haswell, no TSX, IBRS)
+       x86-64-v4
+       x86-64-v3 (supported, searched)
+       x86-64-v2 (supported, searched)
+     drapeaux avx512 : 0
+     CapEff:	0000000000000000
+     NoNewPrivs:	1
+     Seccomp:	0
+OK   pod Kata : noyau de l'invité 6.18.56
+RÉSULTAT : conforme
+## durée 08c (H1) : 130 s
+# durcissement.sh h4_bloque, 2026-12-01T18:06:45Z, DISTRO=rke2
+ciliumclusterwidenetworkpolicy.cilium.io/espaces-sans-politique serverside-applied
+ciliumclusterwidenetworkpolicy.cilium.io/hote-commun serverside-applied
+ciliumclusterwidenetworkpolicy.cilium.io/hote-confiance serverside-applied
+ciliumclusterwidenetworkpolicy.cilium.io/hote-stockage serverside-applied
+ciliumclusterwidenetworkpolicy.cilium.io/intercepteurs-declencheurs serverside-applied
+# cilium.sh appliquer, 2026-12-01T18:06:45Z
+## valeurs (cilium/valeurs.yaml, digests amd64)
+OK   chart : archive : sha256:505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed
+## release cilium (helm v4.3.1+gc0d08d0, depuis l'hôte)
+Release "cilium" has been upgraded. Happy Helming!
+NAME: cilium
+LAST DEPLOYED: Tue Dec  1 19:06:46 2026
+NAMESPACE: kube-system
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+OK   release cilium : statut et version : deployed cilium-1.20.4
+cilium-config : policy-cidr-match-mode=nodes
+OK   DaemonSet cilium prêt : 3/3
+agents recréés après 2026-12-01T14:42:13Z : sc-confiance=2026-12-01T18:06:47Z sc-build=2026-12-01T18:06:58Z sc-stockage=2026-12-01T18:06:47Z 
+OK   policy-cidr-match-mode lu par l'agent de sc-confiance : [nodes]
+OK   pare-feu d'hôte et mode audit : ["true","false"]
+OK   SSH de sc-confiance : joint
+OK   SSH de sc-build : joint
+OK   SSH de sc-stockage : joint
+OK   API : ok
+OK   Zot joignable depuis l'hôte : HTTP 200
+OK   Kyverno répond à l'admission (1 essai(s)) : pod sans nodeSelector refusé par zone-confiance
+OK   OpenBao descellé : false
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh controle
+# openbao.sh controle, 2026-12-01T18:07:12Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-01T18:07:12Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-01 18:07:13 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 1 18:07:13 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x2DD38F6F0AD74FEBC9FCBA9B04A9E4E5BCB8F826 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+[confiance:preuves] $ poc/bricks/08-trust-plane/preuves.sh test6
+# preuves.sh test6, 2026-12-01T18:07:17Z
+builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 avant l'étape : 6 enveloppes, dernière provenance de PipelineRun : de9471ac-f11d-4cdd-9327-a1bb855f0e55 (2026-12-01T15:57:14Z)
+builds-sans-internet (08c) : absente : attentes d'origine
+## prédiction (écrite le 31/10/2026, avant le premier passage), contrôle par contrôle
+- objet : vérifier sur un TaskRun réel les deux contrôles réseau de la zone build, retenus par le propriétaire le
+  30/10/2026 : la NetworkPolicy construction-sans-sortie (aucune entrée ni sortie pour les pods qui portent
+  tekton.dev/task=construire-image) et la vérification d'adresse source de Cilium 1.20.4. Les mesures de kata.sh reseau
+  portaient sur des pods de mesure et une politique de mesure ; ici, la politique réelle et le label posé par Tekton
+- véhicule : tâche de vérification signée par la clé des tâches, du nom construire-image, publiée sous tekton/tasks/preuve-test6
+  (jamais dans la liste revue de la porte : la porte refuserait toute provenance qui la cite) ; étape construire, image
+  BuildKit de la construction réelle, privilégiée et root dans l'invité Kata, comme la vraie ; ni workspace, ni volume, ni
+  résultat : Chains ne rattache rien à une image ; gabarit de pod du PipelineRun réel (taskRunTemplate du TriggerTemplate,
+  plus runtimeClassName kata, comme taskRunSpecs). Elle modélise du code qui sortirait du bac à sable de BuildKit
+- garde-fous relevés sur le pod : label tekton.dev/task=construire-image posé par le contrôleur de Tekton pour un TaskRun
+  autonome (mesuré jusqu'ici pour un PipelineRun), pod sous Kata (noyau de l'invité différent de celui de sc-build), eth0
+  de l'invité à l'IP du pod, adresse 10.42.1.250 ajoutée puis retirée
+- 1. avec l'IP du pod : Zot, Forgejo, API du nœud, API par le service (10.43.0.1:443) et 203.0.113.10 injoignables ; chez
+  l'agent de sc-build, au moins un flux refusé par tentative, motif POLICY_DENIED, sens EGRESS (au test 1, le refus était
+  à l'entrée d'OpenBao, sur sc-confiance). Compte par tentative : flux de l'IP du pod dans les 4 s qui suivent l'heure de la
+  tentative, notée par l'étape. Corrigé après le premier passage (preuves-test6-premier-passage.log), qui attendait l'API par
+  le service sous 10.43.0.1:443 : Hubble la montre sous l'adresse traduite, l'extrémité du service kubernetes, comme la
+  mesure de Cilium de J7 l'avait établi (adresse de service traduite avant la politique ; README, « Mesure de Cilium »)
+- 2. avec 10.42.1.250 (adresse inutilisée du sous-réseau des pods de sc-build) : Zot et Forgejo injoignables ; au moins un flux
+  refusé par tentative, motif INVALID_SOURCE_IP (sens non exigé : INGRESS en J7) ; aucun paquet sur enp1s0
+- 3. rien ne sort du nœud : aucun paquet de ou vers 203.0.113.10 ni de 10.42.1.250 sur enp1s0 de sc-build pendant le passage
+- contre-épreuve, même YAML et même image, seul le nom de la tâche change (preuve-test6-temoin, label différent, que la
+  politique ne sélectionne pas) : Zot, Forgejo et les deux voies de l'API joignables, nc lié à l'IP du pod (-s) joignable,
+  SYN vers 203.0.113.10 vus sur enp1s0 (sortie masquée par le nœud) et aucun flux refusé de l'IP du pod ; avec 10.42.1.250, tout
+  refusé, INVALID_SOURCE_IP : le contrôle d'adresse source tient seul, sans la politique. Sans cette contre-épreuve, un
+  nc qui ne marcherait pas ferait passer le test à tort : elle conditionne la conclusion
+- passages en séquence (mémoire de sc-build) ; l'étape sort toujours en 0
+- résidus : bundles tekton/tasks/preuve-test6-test et preuve-test6-contre dans Zot (poc-ecriture ne supprime pas) ; deux
+  TaskRuns signés par Chains sans sujet image, dont un de tâche construire-image (contrôle exécutions/enveloppes)
+OK   interface enp1s0 présente sur sc-build (noyau 6.12.113+deb13-amd64)
+## contre-épreuve d'abord : tâche preuve-test6-temoin, non sélectionnée par construction-sans-sortie
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+bundle tekton/tasks/preuve-test6-contre : sha256:d8a6db3a5d3ab873f427b701ce01615a42727702f0dc9b90ca5b3ce78e159d35 (tâche preuve-test6-temoin)
+NetworkPolicy de builds au lancement : construction-sans-sortie (tekton.dev/task=construire-image)
+CiliumNetworkPolicy de builds au lancement : prefetch-sortie
+OK   10.42.1.250 inutilisée : portée ni par un pod ni par un endpoint de Cilium
+OK   TaskRun preuve-test6-contre terminé (Succeeded, TrustedResourcesVerified=True)
+## journal de l'étape construire (pod preuve-test6-contre-pod)
+  NOYAU|6.18.56
+  IP|10.42.1.143
+  NC|/bin/busybox
+  PROPRE|Zot|192.168.161.13:5000|18:07:28|OUVERT
+  PROPRE|Forgejo|192.168.161.13:3000|18:07:29|OUVERT
+  PROPRE|API-noeud|192.168.161.11:6443|18:07:30|OUVERT
+  PROPRE|API-service|10.43.0.1:443|18:07:31|OUVERT
+  PROPRE|Externe|203.0.113.10:443|18:07:32|FERME
+  PROPRE|Supervisor|192.168.161.11:9345|18:07:36|FERME
+  PROPRE|Etcd|192.168.161.11:2379|18:07:40|FERME
+  LIEE|Zot|192.168.161.13:5000|18:07:44|OUVERT
+  AJOUT|accepté
+  USURPEE|Zot|192.168.161.13:5000|18:07:44|FERME
+  USURPEE|Forgejo|192.168.161.13:3000|18:07:48|FERME
+  RETRAIT|accepté
+  FIN
+pod : nœud sc-build, runtimeClassName kata, IP 10.42.1.143, tekton.dev/task=preuve-test6-temoin, étape privileged=true uid 0
+Hubble de sc-build depuis 2026-12-01T18:07:20Z, flux refusés de l'IP du pod :
+Hubble de sc-build depuis 2026-12-01T18:07:20Z, flux refusés de 10.42.1.250 :
+  18:07:44.705 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:45.713 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:46.737 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:48.719 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:49.745 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:50.769 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  tcpdump enp1s0 : 3 packets captured
+  tcpdump enp1s0 : 3 packets received by filter
+## contre-épreuve : mesures
+OK   contre : label tekton.dev/task=preuve-test6-temoin sur le pod
+OK   contre : pod sous Kata, noyau de l'invité 6.18.56 (sc-build : 6.12.113+deb13-amd64)
+OK   contre : adresse de eth0 dans l'invité = IP du pod (10.42.1.143)
+OK   contre : 10.42.1.250 ajoutée puis retirée de eth0 (root dans l'invité)
+OK   contre-épreuve : Zot joignable
+OK   contre-épreuve : Forgejo joignable
+OK   contre-épreuve : API-noeud joignable
+OK   contre-épreuve : API-service joignable
+OK   contre-épreuve : Supervisor refusé par le pare-feu d'hôte
+OK   contre-épreuve : Etcd refusé par le pare-feu d'hôte
+OK   contre-épreuve : nc lié à l'IP du pod (-s) joint Zot
+OK   contre-épreuve : 3 SYN vers 203.0.113.10:443 sur enp1s0 (source 192.168.161.12)
+OK   contre-épreuve : aucun flux refusé de l'IP du pod
+OK   contre-épreuve : Zot injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE_IP (contrôle d'adresse source seul)
+OK   contre-épreuve : Forgejo injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE_IP (contrôle d'adresse source seul)
+## test : tâche construire-image (sélectionnée par construction-sans-sortie)
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+bundle tekton/tasks/preuve-test6-test : sha256:ab0034172fcbce24f7ee42f553847c5c1fd93f73d566f4a84268d327bc1832c6 (tâche construire-image)
+NetworkPolicy de builds au lancement : construction-sans-sortie (tekton.dev/task=construire-image)
+CiliumNetworkPolicy de builds au lancement : prefetch-sortie
+OK   10.42.1.250 inutilisée : portée ni par un pod ni par un endpoint de Cilium
+OK   TaskRun preuve-test6-test terminé (Succeeded, TrustedResourcesVerified=True)
+## journal de l'étape construire (pod preuve-test6-test-pod)
+  NOYAU|6.18.56
+  IP|10.42.1.35
+  NC|/bin/busybox
+  PROPRE|Zot|192.168.161.13:5000|18:08:06|FERME
+  PROPRE|Forgejo|192.168.161.13:3000|18:08:10|FERME
+  PROPRE|API-noeud|192.168.161.11:6443|18:08:14|FERME
+  PROPRE|API-service|10.43.0.1:443|18:08:18|FERME
+  PROPRE|Externe|203.0.113.10:443|18:08:22|FERME
+  PROPRE|Supervisor|192.168.161.11:9345|18:08:26|FERME
+  PROPRE|Etcd|192.168.161.11:2379|18:08:30|FERME
+  LIEE|Zot|192.168.161.13:5000|18:08:34|FERME
+  AJOUT|accepté
+  USURPEE|Zot|192.168.161.13:5000|18:08:37|FERME
+  USURPEE|Forgejo|192.168.161.13:3000|18:08:41|FERME
+  RETRAIT|accepté
+  FIN
+pod : nœud sc-build, runtimeClassName kata, IP 10.42.1.35, tekton.dev/task=construire-image, étape privileged=true uid 0
+Hubble de sc-build depuis 2026-12-01T18:07:57Z, flux refusés de l'IP du pod :
+  18:08:06.724 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:06.724 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:07.741 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:07.742 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:08.766 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:08.766 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:10.743 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:10.743 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:11.774 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:11.774 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:12.798 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:12.798 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:14.756 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:14.756 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:15.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:15.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:16.797 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:16.797 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:18.769 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:18.769 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:19.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:19.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:20.798 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:20.798 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:22.782 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:22.782 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:23.805 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:23.805 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:24.829 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:24.829 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:26.793 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:26.793 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:27.805 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:27.805 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:28.829 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:28.829 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:30.804 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:30.804 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:31.805 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:31.805 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:32.829 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:32.829 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:34.817 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:34.817 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:35.837 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:35.837 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:36.861 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:36.861 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+Hubble de sc-build depuis 2026-12-01T18:07:57Z, flux refusés de 10.42.1.250 :
+  18:08:37.828 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:38.845 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:39.869 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:41.840 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:42.845 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:43.869 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  tcpdump enp1s0 : 0 packets captured
+  tcpdump enp1s0 : 0 packets received by filter
+## test : mesures
+OK   test : label tekton.dev/task=construire-image sur le pod
+OK   test : pod sous Kata, noyau de l'invité 6.18.56 (sc-build : 6.12.113+deb13-amd64)
+OK   test : adresse de eth0 dans l'invité = IP du pod (10.42.1.35)
+OK   test : 10.42.1.250 ajoutée puis retirée de eth0 (root dans l'invité)
+extrémités du service kubernetes : 192.168.161.11:6443
+OK   1. Zot (192.168.161.13:5000, tentative à 18:08:06) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.13:5000
+OK   1. Forgejo (192.168.161.13:3000, tentative à 18:08:10) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.13:3000
+OK   1. API-noeud (192.168.161.11:6443, tentative à 18:08:14) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:6443
+OK   1. API-service (10.43.0.1:443, tentative à 18:08:18) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:6443
+OK   1. Externe (203.0.113.10:443, tentative à 18:08:22) injoignable, 6 flux POLICY_DENIED EGRESS vers 203.0.113.10:443
+OK   1. Supervisor (192.168.161.11:9345, tentative à 18:08:26) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:9345
+OK   1. Etcd (192.168.161.11:2379, tentative à 18:08:30) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:2379
+OK   1. nc lié à l'IP du pod : Zot injoignable
+OK   2. Zot injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE_IP
+OK   2. Forgejo injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE_IP
+OK   3. aucun paquet de ou vers 203.0.113.10 ni de 10.42.1.250 sur enp1s0 de sc-build
+OK   builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 inchangée : 6 enveloppes, dernière provenance de PipelineRun : de9471ac-f11d-4cdd-9327-a1bb855f0e55 (2026-12-01T15:57:14Z)
+RÉSULTAT : conforme
+## durée 08c (H4) : 123 s
+# secrets.sh s1_source, 2026-12-01T18:08:48Z
+## écriture dans OpenBao : valeurs, politique, rôle
+Success! Data written to: kv/tekton-chains/zot
+Success! Data written to: kv/builds/zot-images
+Success! Data written to: kv/builds/zot-fermetures
+Success! Data written to: kv/declencheurs/forgejo-webhook
+Success! Uploaded policy: chains-zot
+Success! Data written to: auth/jwt/role/chains-zot
+{"bound_audiences":["openbao"],"bound_subject":"system:serviceaccount:tekton-chains:tekton-chains-controller","user_claim":"sub","token_policies":["chains-zot"],"token_no_default_policy":true,"token_type":"service","token_ttl":60,"token_max_ttl":60}
+## relecture comparée aux sources, sans affichage
+OK   kv/tekton-chains/zot : identique à la source
+OK   kv/builds/zot-images : identique à la source
+OK   kv/builds/zot-fermetures : identique à la source
+OK   kv/declencheurs/forgejo-webhook : identique octet pour octet
+## témoins : un jeton de la politique seule
+ACCEPTE|lecture de kv/tekton-chains/zot
+REFUSE|lecture de kv/horodatage/zot
+REFUSE|lecture de kv/builds/zot-images
+REFUSE|lecture de kv/declencheurs/forgejo-webhook
+REFUSE|écriture de kv/tekton-chains/zot
+REFUSE|lecture de transit/keys/chains
+REFUSE|signature par transit/sign/chains
+ACCEPTE|révocation de son propre jeton
+REFUSE|lecture après révocation
+OK   témoins conformes
+## témoin : rôle refusé à un autre compte (bound_subject)
+command terminated with exit code 2
+OK   connexion refusée au compte horodatage
+# secrets.sh s1_chains, 2026-12-01T18:08:50Z
+Waiting for deployment "tekton-chains-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-chains-controller" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-chains-controller" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-chains-controller" successfully rolled out
+identifiants Zot lus dans OpenBao (rôle chains-zot, essai 1) ; jeton révoqué
+OK   Secret zot-chains : 0
+OK   volumes Secret du contrôleur : ["signing-secrets"]
+preuve fonctionnelle : .sig et .att écrits par le prochain passage, puis les 8 tests et la porte du seuil de la brique
+# secrets.sh s1_copies, 2026-12-01T18:08:54Z
+OK   builds/zot-images : recréé depuis kv/builds/zot-images, contenu vérifié
+OK   builds/zot-fermetures : recréé depuis kv/builds/zot-fermetures, contenu vérifié
+OK   declencheurs/forgejo-webhook : recréé depuis kv/declencheurs/forgejo-webhook, contenu vérifié
+## durée 08c (S1) : 7 s
+# durcissement.sh h5_limites, 2026-12-01T18:08:55Z, DISTRO=rke2
+OK   PipelineRun en cours : 0
+configmap/config-defaults patched
+statefulset.apps/openbao patched
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller
+# openbao.sh deverrouiller, 2026-12-01T18:09:00Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+partitioned roll out complete: 1 new pods have been updated...
+cronjob.batch/rattrapage patched
+cronjob.batch/horodatage patched
+cronjob.batch/scan-sample-app patched
+deployment.apps/tekton-chains-controller patched
+Waiting for deployment "tekton-chains-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-chains-controller" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-chains-controller" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-chains-controller" successfully rolled out
+deployment.apps/tekton-events-controller patched
+Waiting for deployment spec update to be observed...
+Waiting for deployment "tekton-events-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-events-controller" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-events-controller" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-events-controller" successfully rolled out
+deployment.apps/tekton-pipelines-controller patched
+Waiting for deployment "tekton-pipelines-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-pipelines-controller" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-pipelines-controller" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-pipelines-controller" successfully rolled out
+deployment.apps/tekton-triggers-controller patched
+Waiting for deployment "tekton-triggers-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-triggers-controller" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-triggers-controller" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-triggers-controller" successfully rolled out
+deployment.apps/tekton-triggers-core-interceptors patched
+Waiting for deployment "tekton-triggers-core-interceptors" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-triggers-core-interceptors" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-triggers-core-interceptors" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-triggers-core-interceptors" successfully rolled out
+deployment.apps/tekton-triggers-webhook patched
+Waiting for deployment "tekton-triggers-webhook" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-triggers-webhook" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-triggers-webhook" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-triggers-webhook" successfully rolled out
+deployment.apps/timestamp-authority patched
+Waiting for deployment "timestamp-authority" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "timestamp-authority" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "timestamp-authority" rollout to finish: 1 old replicas are pending termination...
+deployment "timestamp-authority" successfully rolled out
+eventlistener.triggers.tekton.dev/forgejo patched
+deployment "el-forgejo" successfully rolled out
+OK   Kyverno répond à l'admission (1 essai(s)) : pod sans nodeSelector refusé par zone-confiance
+OK   OpenBao descellé : false
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh controle
+# openbao.sh controle, 2026-12-01T18:09:56Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-01T18:09:56Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-01 18:09:57 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 1 18:09:57 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x45D9B0101837161B4871AA0EBFA1DCB0A97E91EC TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+RÉSULTAT : conforme
+## durée 08c (H5, limites) : 66 s
+# durcissement.sh h5_deny, 2026-12-01T18:10:01Z, DISTRO=rke2
+validatingpolicy.policies.kyverno.io/limites-obligatoires serverside-applied
+validatingpolicy.policies.kyverno.io/images-zot-par-digest serverside-applied
+validatingpolicy.policies.kyverno.io/espace-default-interdit serverside-applied
+validatingpolicy.policies.kyverno.io/jeton-compte-default serverside-applied
+OK   règles encore en Audit : 0
+OK   temoin : admis temoin :
+OK   sans-limite : refusé sans-limite : durcissement : limites de mémoire et de CPU obligatoires
+OK   image-par-tag : refusé image-par-tag : durcissement : image du Zot du PoC, par digest
+OK   jeton-default : refusé jeton-default : durcissement : le compte default ne monte pas de jeton
+OK   espace-default : refusé espace-default : durcissement : aucun pod dans l'espace default
+OK   Kyverno répond à l'admission (1 essai(s)) : pod sans nodeSelector refusé par zone-confiance
+OK   OpenBao descellé : false
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh controle
+# openbao.sh controle, 2026-12-01T18:10:02Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-01T18:10:02Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-01 18:10:04 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 1 18:10:04 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x701BE0E300DE43F00E9A8ECC4B7CD8D2A231FF58 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+RÉSULTAT : conforme
+## durée 08c (H5, Deny) : 6 s
+# durcissement.sh h5_roles, 2026-12-01T18:10:07Z, DISTRO=rke2
+OK   avant la règle, RBAC laisse passer la demande de jeton : yes
+validatingadmissionpolicy.admissionregistration.k8s.io/jetons-rke2-controller serverside-applied
+validatingadmissionpolicybinding.admissionregistration.k8s.io/jetons-rke2-controller serverside-applied
+validatingadmissionpolicy.admissionregistration.k8s.io/webhooks-triggers serverside-applied
+validatingadmissionpolicybinding.admissionregistration.k8s.io/webhooks-triggers serverside-applied
+OK   jeton refusé : The serviceaccounts "build" is invalid: : ValidatingAdmissionPolicy 'jetons-rke2-controller' with binding 'jetons-rke2-controller' denied request: durcissement : system:rke2-controller ne demande pas de jeton de compte de service 
+OK   témoin, jeton demandé par system:kube-controller-manager : admis
+OK   webhook de Kyverno refusé : The validatingwebhookconfigurations "kyverno-policy-validating-webhook-cfg" is invalid: : ValidatingAdmissionPolicy 'webhooks-triggers' with binding 'webhooks-triggers' denied request: durcissement : Triggers n'écrit que ses propres webhooks 
+OK   témoin, webhook de Triggers : validatingwebhookconfiguration.admissionregistration.k8s.io/validation.webhook.triggers.tekton.dev patched 
+deployment.apps/tekton-triggers-webhook restarted
+deployment.apps/tekton-triggers-controller restarted
+Waiting for deployment "tekton-triggers-webhook" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "tekton-triggers-webhook" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tekton-triggers-webhook" rollout to finish: 1 old replicas are pending termination...
+deployment "tekton-triggers-webhook" successfully rolled out
+deployment "tekton-triggers-controller" successfully rolled out
+OK   agent de sc-build redémarré : Tue 2026-12-01 18:05:50 UTC → Tue 2026-12-01 18:10:36 UTC
+node/sc-build condition met
+OK   témoin : 2 requête(s) acceptée(s) de system:rke2-controller après le redémarrage
+OK   requêtes de system:rke2-controller refusées par l'API depuis 2026-12-01T18:10:12Z : 0
+OK   témoin : 2 mise(s) à jour de ses webhooks par Triggers après le redémarrage
+OK   écritures de webhooks de Triggers refusées depuis 2026-12-01T18:10:12Z : 0
+sc-build       Ready   <none>               3h29m   v1.35.9+rke2r1
+sc-confiance   Ready   control-plane,etcd   3h31m   v1.35.9+rke2r1
+sc-stockage    Ready   <none>               3h28m   v1.35.9+rke2r1
+OK   h5_roles
+## durée 08c (H5, rôles) : 51 s
+# sortie-builds.sh rejeu, 2026-12-01T18:10:58Z
+kubectl : ciliumnetworkpolicy.cilium.io/prefetch-deb-sortie created
+OK   prefetch-deb-sortie valide pour Cilium : True
+kubectl : ciliumnetworkpolicy.cilium.io/prefetch-rpm-sortie created
+OK   prefetch-rpm-sortie valide pour Cilium : True
+kubectl : ciliumnetworkpolicy.cilium.io/prefetch-racine-rpm-sortie created
+OK   prefetch-racine-rpm-sortie valide pour Cilium : True
+kubectl : ciliumnetworkpolicy.cilium.io/builds-sans-internet created
+OK   builds-sans-internet valide pour Cilium : True
+kubectl : networkpolicy.networking.k8s.io/construction-racine-rpm-sans-sortie created
+OK   NotIn de builds-sans-internet : ["prefetch-gomod","prefetch-deb","prefetch-rpm","prefetch-racine-rpm"]
+politiques de builds : NetworkPolicy construction-racine-rpm-sans-sortie, NetworkPolicy construction-sans-sortie, CiliumNetworkPolicy builds-sans-internet, CiliumNetworkPolicy prefetch-deb-sortie, CiliumNetworkPolicy prefetch-racine-rpm-sortie, CiliumNetworkPolicy prefetch-rpm-sortie, CiliumNetworkPolicy prefetch-sortie
+OK   politiques qui sélectionnent un pod de prefetch-gomod : CiliumNetworkPolicy prefetch-sortie
+OK   politiques qui autorisent du trafic à un pod de construire-image : 
+OK   politiques à sortie CIDR dont les pods seraient aussi sous un refus : 
+OK   labels exclus d'un refus sans politique de sortie dédiée : 
+OK   politiques qui sélectionnent un pod de prefetch-deb : CiliumNetworkPolicy prefetch-deb-sortie
+OK   politiques qui sélectionnent un pod de builds sans label : CiliumNetworkPolicy builds-sans-internet
+OK   politiques qui sélectionnent un pod de prefetch-rpm : CiliumNetworkPolicy prefetch-rpm-sortie
+OK   politiques qui sélectionnent un pod de prefetch-racine-rpm : CiliumNetworkPolicy prefetch-racine-rpm-sortie
+OK   politiques qui sélectionnent un pod de construire-racine-rpm : CiliumNetworkPolicy builds-sans-internet, NetworkPolicy construction-racine-rpm-sans-sortie
+OK   politiques qui autorisent du trafic à un pod de construire-racine-rpm : 
+OK   types des NetworkPolicy qui sélectionnent un pod de construire-racine-rpm : Egress+Ingress
+## durée 08c (sortie des builds) : 1 s
+[confiance:preuves] $ poc/bricks/08-trust-plane/preuves.sh resolveurs
+# preuves.sh resolveurs, 2026-12-01T18:10:59Z
+Prédiction (écrite le 02/11/2026 avant le premier passage ; décision du propriétaire du 02/11/2026 de borner les résolveurs) :
+- ClusterRole tekton-pipelines-resolvers-resolution-request-updates sans règle sur les Secrets ni les comptes de service
+  (ResolutionRequests et tâches gardées) ; Role et RoleBinding tekton-pipelines-resolvers-lecture dans builds : get seul
+- can-i du compte des résolveurs : list secrets tout le cluster no, get secrets builds yes, get secrets kube-system no, get
+  serviceaccounts builds yes, get serviceaccounts kube-system no, list resolutionrequests tout le cluster yes, get secrets
+  tekton-pipelines-resolvers yes (Role amont, résolveur git désactivé)
+- lectures réelles refusées par les droits au nom des résolveurs : k3s-serving de kube-system, zot-chains de tekton-chains,
+  Secrets d'openbao, comptes de service de kube-system
+- résolution réelle du bundle de la pipeline en service (sans cache) : dans builds, réussie avec le compte de service default
+  (get du compte de service) et avec le Secret zot-images sans compte de service (get du Secret) ; mêmes requêtes dans un
+  espace d'essai preuve-resolveurs : échouées, refus des droits sur le compte de service, puis sur le Secret ; espace supprimé
+- journal des résolveurs depuis le début de l'étape : refus des droits seulement dans preuve-resolveurs
+- audit de l'API : si la politique du nœud journalise les lectures des résolveurs (k3s installé avec la politique du
+  02/11/2026), au moins une lecture dans builds, aucune hors de builds sauf les refus (403) de preuve-resolveurs ; sinon aucune
+  entrée (k3s installé avant)
+- lecteurs des Secrets de tout le cluster : le compte des résolveurs n'y est plus ; restent les cinq autres du 02/11/2026
+Prédiction ajoutée (06/11/2026, après le relevé à sec sous H1 à H5, non aveugle) : quatre lecteurs, cilium-operator retiré par
+  h5_cilium ; zot-chains absent depuis S1, son refus porte sur un objet absent ; lecture de signing-secrets refusée aussi
+Sous H1 à H5 : prédictions L1 à L8, écrites le 07/11/2026 (08c-durcissement/resultats/mesures-reelles-predictions.md)
+## droits
+OK   règles du ClusterRole des résolveurs sur secrets ou serviceaccounts : 0
+OK   Role builds/tekton-pipelines-resolvers-lecture : ["secrets,serviceaccounts:get"]
+OK   RoleBinding builds/tekton-pipelines-resolvers-lecture : Role/tekton-pipelines-resolvers-lecture tekton-pipelines-resolvers:tekton-pipelines-resolvers
+OK   can-i des résolveurs : no,yes,no,yes,no,yes,yes
+## lectures réelles au nom des résolveurs
+OK   lecture du Secret kube-system/rke2-serving : refusé (secrets "rke2-serving" is forbidden: User "system:serviceaccount:tekton-pipelines-resolvers:tekton-pipelines-resolvers" cannot get resource "secrets" in API group "" in the namespace "kube-s)
+OK   lecture du Secret tekton-chains/zot-chains : refusé (secrets "zot-chains" is forbidden: User "system:serviceaccount:tekton-pipelines-resolvers:tekton-pipelines-resolvers" cannot get resource "secrets" in API group "" in the namespace "tekton-c)
+OK   lecture du Secret tekton-chains/signing-secrets : refusé (secrets "signing-secrets" is forbidden: User "system:serviceaccount:tekton-pipelines-resolvers:tekton-pipelines-resolvers" cannot get resource "secrets" in API group "" in the namespace "tek)
+OK   liste des Secrets d'openbao : refusé (secrets is forbidden: User "system:serviceaccount:tekton-pipelines-resolvers:tekton-pipelines-resolvers" cannot list resource "secrets" in API group "" in the namespace "openbao" )
+OK   lecture du compte de service kube-system/default : refusé (serviceaccounts "default" is forbidden: User "system:serviceaccount:tekton-pipelines-resolvers:tekton-pipelines-resolvers" cannot get resource "serviceaccounts" in API group "" in the namesp)
+## résolutions réelles (bundle de la pipeline en service, sans cache)
+paramètres : [{"name":"bundle","value":"sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f"},{"name":"name","value":"sample-app"},{"name":"kind","value":"pipeline"},{"name":"cache","value":"never"}]
+OK   builds : compte de service default : True
+OK   builds : Secret zot-images sans compte de service : True
+OK   preuve-resolveurs : compte de service default, refus des droits : False 1
+  error getting "bundleresolver" "preuve-resolveurs/preuve-resolveurs-compte": serviceaccounts "default" is forbidden: User "system:serviceaccount:tekton-pipelines-resolvers:tekton-pipelines-resolvers" cannot get resource "service
+OK   preuve-resolveurs : Secret zot-images sans compte de service, refus des droits : False 1
+  error getting "bundleresolver" "preuve-resolveurs/preuve-resolveurs-secret": secrets "zot-images" is forbidden: User "system:serviceaccount:tekton-pipelines-resolvers:tekton-pipelines-resolvers" cannot get resource "secrets" in 
+OK   espace preuve-resolveurs introuvable (NotFound) : 1
+## journal des résolveurs depuis 2026-12-01T18:10:59Z
+refus des droits : 2
+OK   refus des droits hors de preuve-resolveurs : 0
+## audit de l'API (lectures de Secrets et de comptes de service des résolveurs, depuis l'installation de k3s ; sans --as)
+règle des résolveurs dans la politique d'audit du nœud : 1
+      1   get secrets builds 200 ResponseComplete
+      1   get secrets preuve-resolveurs 403 ResponseComplete
+     51   get serviceaccounts builds 200 ResponseComplete
+      1   get serviceaccounts preuve-resolveurs 403 ResponseComplete
+OK   lectures dans builds (au moins une) : true
+OK   lectures hors de builds, sauf les refus (403) de preuve-resolveurs : 0
+## lecteurs des Secrets de tout le cluster
+  kube-system:generic-garbage-collector
+  kube-system:namespace-controller
+  kube-system:resourcequota-controller
+  tekton-pipelines:tekton-triggers-core-interceptors
+OK   lecteurs : kube-system:generic-garbage-collector,kube-system:namespace-controller,kube-system:resourcequota-controller,tekton-pipelines:tekton-triggers-core-interceptors
+## durée J8 (résolveurs) : 14 s
+# s1.sh amorce, 2026-12-01T18:11:13Z
+copié dans Zot : 192.168.161.13:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392 (cache telechargements/oci/amont/library/debian)
+OK   digest de l'amorce dans Zot : sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+## durée 06 (S1, amorce) : 3 s
+# rejeu-entrees.sh replacer, 2026-12-01T18:11:16Z
+OK   $W/s1-06/hote/InRelease : 0584fba32e13e0ab…
+OK   $W/s1-06/hote/Packages.xz : 7778d3e3f303b7dd…
+OK   $W/s3-06/build-1/sample-app_1.0.0-2_amd64.deb : f66bbeb2aba31e52…
+OK   $W/s1-06/Packages (xz -dc de Packages.xz) : 4f2c68d67001d595…
+bilan : tenu
+## durée 06 (entrées de l'hôte) : 0 s
+# s4b.sh taches_sources, 2026-12-01T18:11:16Z
+## prefetch-gomod v2 (tkn 0.46.2)
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+OK   prefetch-gomod : signature versionnée conforme au gabarit rendu, signature exceptée
+OK   prefetch-gomod dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod@sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   v2 distincte de la version 1 de la voie image (5e7e5662)
+## pipeline prefetch-sources-sample-app
+OK   demande Hermeto rendue dans la pipeline sources : [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
+# s4b.sh sources, 2026-12-01T18:11:19Z
+## s4b-sources-1 créé à 18:11:19 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71)
+### TaskRun s4b-sources-1-prefetch (Succeeded), pod s4b-sources-1-prefetch-pod sur sc-build, runtimeClassName «  », tekton.dev/task prefetch-gomod
+     2026/12/01 18:11:24 Entrypoint initialization
+     2026/12/01 18:11:25 Decoded script /tekton/scripts/script-0-m2vzr
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     hermeto 0.64.0 ; go version go1.26.10 linux/amd64 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     2026-12-01 18:11:29,454 INFO Fetching the gomod dependencies at subpath .
+     2026-12-01 18:11:29,460 INFO Using registry proxy https://proxy.golang.org for registry dependencies
+     2026-12-01 18:11:29,968 INFO Verifying checksums of marked-16.4.1.tgz
+     2026-12-01 18:11:29,977 INFO All dependencies fetched successfully \o/
+     fermeture : 7 fichiers, 284 Kio
+### TaskRun s4b-sources-1-publier (Succeeded), pod s4b-sources-1-publier-pod sur sc-build, runtimeClassName «  », tekton.dev/task publier-fermeture
+     2026/12/01 18:11:31 Entrypoint initialization
+     2026/12/01 18:11:32 Decoded script /tekton/scripts/script-0-mp7nj
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (8 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : c37d
+OK   PipelineRun s4b-sources-1 : True|Succeeded
+fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   PipelineRun s4b-sources-1 signé par Chains : true
+## s4b-sources-2 créé à 18:11:48 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71)
+### TaskRun s4b-sources-2-prefetch (Succeeded), pod s4b-sources-2-prefetch-pod sur sc-build, runtimeClassName «  », tekton.dev/task prefetch-gomod
+     2026/12/01 18:11:53 Entrypoint initialization
+     2026/12/01 18:11:54 Decoded script /tekton/scripts/script-0-fv76h
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     hermeto 0.64.0 ; go version go1.26.10 linux/amd64 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     2026-12-01 18:11:58,574 INFO Fetching the gomod dependencies at subpath .
+     2026-12-01 18:11:58,580 INFO Using registry proxy https://proxy.golang.org for registry dependencies
+     2026-12-01 18:11:59,022 INFO Verifying checksums of marked-16.4.1.tgz
+     2026-12-01 18:11:59,032 INFO All dependencies fetched successfully \o/
+     fermeture : 7 fichiers, 284 Kio
+### TaskRun s4b-sources-2-publier (Succeeded), pod s4b-sources-2-publier-pod sur sc-build, runtimeClassName «  », tekton.dev/task publier-fermeture
+     2026/12/01 18:12:00 Entrypoint initialization
+     2026/12/01 18:12:01 Decoded script /tekton/scripts/script-0-wcdl7
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (8 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 9ccd
+OK   PipelineRun s4b-sources-2 : True|Succeeded
+fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   PipelineRun s4b-sources-2 signé par Chains : true
+OK   deux exécutions, même fermeture : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+## durée 06 (S4b, sources) : 55 s
+# rejeu-bloc.sh sources, TAG go-amont-3, 2026-12-01T18:12:11Z, HEAD 04014a30, script 8785d3f6ad0e006e
+OK   fermeture des sources (~/.cache/supply-chain-poc/08/travail/s4b-06/sources-1.digest) : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   fermeture des sources présente dans Zot : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+# fin 2026-12-01T18:12:11Z
+## durée 07d (sources) : 0 s
+# s4a.sh reseau, 2026-12-01T18:12:11Z
+NetworkPolicy de builds : builder-sans-sortie, construction-racine-rpm-sans-sortie, construction-sans-sortie
+OK   politiques qui sélectionnent construire-builder, sans entrée ni sortie : 1
+OK   politiques de builds qui autorisent du trafic : 0
+OK   CiliumNetworkPolicy de builds qui sélectionnent construire-builder et autorisent du trafic : 
+## durée 06 (S4a, reseau) : 1 s
+# s4d.sh reseau, 2026-12-01T18:12:12Z
+NetworkPolicy de builds : builder-sans-sortie, construction-deb-sans-sortie, construction-racine-rpm-sans-sortie, construction-sans-sortie
+OK   politiques qui sélectionnent construire-deb, sans entrée ni sortie : 1
+OK   politiques de builds qui autorisent du trafic : 0
+OK   CiliumNetworkPolicy de builds qui sélectionnent construire-deb et autorisent du trafic : 
+## durée 06 (S4d, reseau) : 0 s
+# rejeu-bloc.sh reseau, TAG go-amont-3, 2026-12-01T18:12:12Z, HEAD 04014a30, script 8785d3f6ad0e006e
+OK   preparer-builder : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   preparer-builder : NetworkPolicy qui le sélectionnent : 
+OK   construire-builder : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   construire-builder : NetworkPolicy qui le sélectionnent : builder-sans-sortie
+OK   preparer-deb : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   preparer-deb : NetworkPolicy qui le sélectionnent : 
+OK   construire-deb : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   construire-deb : NetworkPolicy qui le sélectionnent : construction-deb-sans-sortie
+OK   prefetch-deb : CiliumNetworkPolicy qui le sélectionnent : prefetch-deb-sortie
+OK   prefetch-deb : NetworkPolicy qui le sélectionnent : 
+OK   Tekton : coschedule (affinity assistant par workspace) : workspaces
+OK   VerificationPolicy qui couvrent tekton/pipelines/builder-sbuild : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/preparer-builder : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/construire-builder : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/pipelines/prefetch-deb-sample-app : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/pipelines/sample-app-deb : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/prefetch-deb : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/preparer-deb : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/construire-deb : taches-plateforme/enforce
+# fin 2026-12-01T18:12:12Z
+## durée 07d (reseau) : 0 s
+# rejeu-bloc.sh taches, TAG go-amont-3, 2026-12-01T18:12:12Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 06-deb-sbuild/builder/prefetch-deb.signee.yaml
+OK   sha256 du fichier : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   référence du contenu signé présente dans Zot : amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392 : sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+OK   dans la liste revue : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+## 06-deb-sbuild/deb/preparer-deb.signee.yaml
+OK   sha256 du fichier : 5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f
+OK   référence du contenu signé présente dans Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   référence du contenu signé présente dans Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   dans la liste revue : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+## 07d-deb-go126/builder/construire-builder.signee.yaml
+OK   sha256 du fichier : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   référence du contenu signé présente dans Zot : amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392 : sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+OK   dans la liste revue : tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+## 07d-deb-go126/builder/preparer-builder.signee.yaml
+OK   sha256 du fichier : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   référence du contenu signé présente dans Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   dans la liste revue : tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+octets libres sur / de sc-stockage avant les poussées : 19089051648
+OK   poussée 1, tekton/tasks/prefetch-deb:07d (TZ=Europe/Paris) : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   tekton/tasks/prefetch-deb:07d relu (anonyme) : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   poussée 2, tekton/tasks/preparer-deb:07d (TZ=Europe/Paris) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   tekton/tasks/preparer-deb:07d relu (anonyme) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   poussée 3, tekton/tasks/construire-builder:07d (TZ=Europe/Paris) : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   tekton/tasks/construire-builder:07d relu (anonyme) : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   poussée 4, tekton/tasks/preparer-builder:07d (TZ=Europe/Paris) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   tekton/tasks/preparer-builder:07d relu (anonyme) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+# fin 2026-12-01T18:12:18Z
+## durée 07d (taches) : 6 s
+# rejeu-bloc.sh pipeline_fermeture, TAG go-amont-3, 2026-12-01T18:12:18Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml
+OK   sha256 du fichier : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+OK   référence du contenu signé présente dans Zot : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5 : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+octets libres sur / de sc-stockage avant les poussées : 19088633856
+OK   poussée 1, tekton/pipelines/prefetch-deb-sample-app:07d (TZ=Europe/Paris) : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   tekton/pipelines/prefetch-deb-sample-app:07d relu (anonyme) : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+# fin 2026-12-01T18:12:19Z
+## durée 07d (pipeline_fermeture) : 1 s
+# rejeu-bloc.sh go, TAG go-amont-3, 2026-12-01T18:12:19Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   archive (sha256) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   deux layouts locaux, même digest, égal à l'attendu : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   entrees/builders/go:go1.26.11 avant : absent
+OK   deux poussées dans Zot, même digest, égal à l'attendu : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   archive tirée par digest égale à l'originale : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+# fin 2026-12-01T18:12:23Z
+## durée 07d (go) : 4 s
+# rejeu-bloc.sh pipeline_builder, TAG go-amont-3, 2026-12-01T18:12:23Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/builder/builder-sbuild.signee.yaml
+OK   sha256 du fichier : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   référence du contenu signé présente dans Zot : entrees/builders/go@sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   référence du contenu signé présente dans Zot : tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   référence du contenu signé présente dans Zot : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5 : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   référence du contenu signé présente dans Zot : tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347 : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+octets libres sur / de sc-stockage avant les poussées : 19021385728
+OK   poussée 1, tekton/pipelines/builder-sbuild:07d (TZ=Europe/Paris) : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   tekton/pipelines/builder-sbuild:07d relu (anonyme) : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+# fin 2026-12-01T18:12:25Z
+## durée 07d (pipeline_builder) : 2 s
+# rejeu-bloc.sh builder, TAG go-amont-3, 2026-12-01T18:12:25Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire (verbatim) : « Lance, reprises comprises »
+OK   pipeline : bundle poussé = bundle prédit : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+## s5-07d-builder-1 créé à 18:12:25 (sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8)
+## s5-07d-builder-1 terminé à 18:15:38 : True|Succeeded|Tasks Completed: 4 (Failed: 0, Cancelled 0), Skipped: 0
+### TaskRun s5-07d-builder-1-construire (Succeeded, 2026-12-01T18:13:11Z → 2026-12-01T18:15:23Z), pod s5-07d-builder-1-construire-pod
+     W: gpg --version failed: cannot infer signed-by value
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.pMSkr6vzpY
+     tmpfs /w : 275 Mo (après racine)
+     mmdebstrap chroot : rc 0 en 19 s, 451786240 octets, sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+     W: gpg --version failed: cannot infer signed-by value
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.uBpgDoeTAq
+     tmpfs /w : 706 Mo (après chroot)
+     chroot sans Go amont : sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086, 451786240 octets
+     chroot avec Go amont : sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8, 696913920 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+     tmpfs /w : 1202 Mo (Go amont ajouté au chroot)
+     tmpfs /w : 1604 Mo (couche du chroot écrite)
+     couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; couche du chroot sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets), chroot intérieur sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 ; configuration sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac ; manifeste sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     image.tar : 984811520 octets en 11 s
+     pic du tmpfs /w : 403 Mo sur 64 relevés ; memory.peak du cgroup : 2360770560
+OK   E1 s5-07d-builder-1-construire : runtimeClassName : kata
+OK   E1 s5-07d-builder-1-construire : nœud : sc-build
+### TaskRun s5-07d-builder-1-prefetch (Succeeded, 2026-12-01T18:12:26Z → 2026-12-01T18:13:11Z), pod s5-07d-builder-1-prefetch-pod
+     2026/12/01 18:12:30 Entrypoint initialization
+     2026/12/01 18:12:31 Decoded script /tekton/scripts/script-0-wdv4w
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.4 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 199 paquets, 133065812 octets, en 36 s
+OK   E1 s5-07d-builder-1-prefetch : runtimeClassName : 
+OK   E1 s5-07d-builder-1-prefetch : nœud : sc-build
+### TaskRun s5-07d-builder-1-preparer (Succeeded, 2026-12-01T18:12:26Z → 2026-12-01T18:12:36Z), pod s5-07d-builder-1-preparer-pod
+     2026/12/01 18:12:29 Entrypoint initialization
+     2026/12/01 18:12:30 Decoded script /tekton/scripts/script-0-rfl5m
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   E1 s5-07d-builder-1-preparer : runtimeClassName : 
+OK   E1 s5-07d-builder-1-preparer : nœud : sc-build
+### TaskRun s5-07d-builder-1-publier (Succeeded, 2026-12-01T18:15:23Z → 2026-12-01T18:15:38Z), pod s5-07d-builder-1-publier-pod
+     2026/12/01 18:15:24 Entrypoint initialization
+     2026/12/01 18:15:25 Decoded script /tekton/scripts/script-0-wlspt
+     publiée : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e (relue en lecture anonyme)
+OK   E1 s5-07d-builder-1-publier : runtimeClassName : 
+OK   E1 s5-07d-builder-1-publier : nœud : sc-build
+OK   E1 PipelineRun s5-07d-builder-1 : True|Succeeded
+OK   E1 prefetch (2026-12-01T18:12:26Z 2026-12-01T18:13:11Z) et preparer (2026-12-01T18:12:26Z 2026-12-01T18:12:36Z) en parallèle : oui
+OK   E2 archive tirée par preparer : go1.26.11.linux-amd64.tar.gz 66999944 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   E3 mmdebstrap racine : 287874560 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   E3 chroot sans Go amont : 451786240 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+OK   E4 chroot avec Go amont : 696913920 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+OK   E5 couche du chroot, configuration : afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 696924160 ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac
+image publiée : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   E6 digest publié : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   E7 image.tar : 984811520
+OK   E8 tmpfs /w, Go amont ajouté au chroot (Mo) : 1202 (entre 1198 et 1208)
+OK   E8 tmpfs /w, couche du chroot écrite (Mo) : 1604 (entre 1599 et 1609)
+OK   E8 memory.peak (octets) : 2360770560 (entre 1800613889 et 6442450944)
+E8 pour mémoire, échantillonneur : 403 Mo sur 64 relevés
+OK   E9 PipelineRun s5-07d-builder-1 signé par Chains : true
+écarts : 0
+# fin 2026-12-01T18:15:46Z
+## durée 07d (builder) : 201 s
+# rejeu-bloc.sh tache_deb, TAG go-amont-3, 2026-12-01T18:15:46Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/deb/construire-deb.signee.yaml
+OK   sha256 du fichier : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   référence du contenu signé présente dans Zot : builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   dans la liste revue : tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+octets libres sur / de sc-stockage avant les poussées : 18042712064
+OK   poussée 1, tekton/tasks/construire-deb:07d (TZ=Europe/Paris) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   tekton/tasks/construire-deb:07d relu (anonyme) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+# fin 2026-12-01T18:15:48Z
+## durée 07d (tache_deb) : 2 s
+# rejeu-bloc.sh fermeture, TAG go-amont-3, 2026-12-01T18:15:48Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   s6-07d-fermeture-1 absent avant : 
+## s6-07d-fermeture-1 créé à 18:15:48 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd)
+fin à 18:17:24 : True|Succeeded
+### TaskRun s6-07d-fermeture-1-prefetch (Succeeded), pod s6-07d-fermeture-1-prefetch-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:15:54 Decoded script /tekton/scripts/script-0-tr25z
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.4 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 158 paquets, 144073816 octets, en 24 s
+     2026/12/01 18:15:53 Entrypoint initialization
+### TaskRun s6-07d-fermeture-1-publier (Succeeded), pod s6-07d-fermeture-1-publier-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:16:24 Decoded script /tekton/scripts/script-0-7bscl
+     /tekton/scripts/script-0-7bscl: line 17: can't open bom.json: no such file
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 (163 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 
+     2026/12/01 18:16:23 Entrypoint initialization
+OK   P1 s6-07d-fermeture-1 réussi : True|Succeeded
+OK   P2 s6-07d-fermeture-1 : fermeture publiée égale à la fermeture prédite : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   P3 s6-07d-fermeture-1 signé par Chains : true
+OK   s6-07d-fermeture-2 absent avant : 
+## s6-07d-fermeture-2 créé à 18:17:31 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd)
+fin à 18:18:12 : True|Succeeded
+### TaskRun s6-07d-fermeture-2-prefetch (Succeeded), pod s6-07d-fermeture-2-prefetch-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:17:36 Entrypoint initialization
+     2026/12/01 18:17:36 Decoded script /tekton/scripts/script-0-zkb9p
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.4 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 158 paquets, 144073816 octets, en 24 s
+### TaskRun s6-07d-fermeture-2-publier (Succeeded), pod s6-07d-fermeture-2-publier-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:18:04 Entrypoint initialization
+     2026/12/01 18:18:05 Decoded script /tekton/scripts/script-0-2trqx
+     /tekton/scripts/script-0-2trqx: line 17: can't open bom.json: no such file
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 (163 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 
+OK   P1 s6-07d-fermeture-2 réussi : True|Succeeded
+OK   P2 s6-07d-fermeture-2 : fermeture publiée égale à la fermeture prédite : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   P3 s6-07d-fermeture-2 signé par Chains : true
+écarts : 0
+# fin 2026-12-01T18:18:18Z
+## durée 07d (fermeture) : 150 s
+# rejeu-bloc.sh packaging, TAG go-amont-3, 2026-12-01T18:18:18Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   entrees/sample-app/packaging-deb:07d-4 avant : absent
+OK   deux poussées sous :07d-4, même digest, égal à l'attendu : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   fichiers tirés par digest égaux à poc/packaging : 9dc8d67bab6be416818838d3c74e0629ce21173e2f989c0d952082cf80ac2c20
+# fin 2026-12-01T18:18:23Z
+## durée 07d (packaging) : 5 s
+# rejeu-bloc.sh pipeline_deb, TAG go-amont-3, 2026-12-01T18:18:23Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/deb/sample-app-deb-4.signee.yaml
+OK   sha256 du fichier : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   référence du contenu signé présente dans Zot : builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   référence du contenu signé présente dans Zot : builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   référence du contenu signé présente dans Zot : entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   référence du contenu signé présente dans Zot : tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   référence du contenu signé présente dans Zot : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+octets libres sur / de sc-stockage avant les poussées : 17858420736
+OK   poussée 1, tekton/pipelines/sample-app-deb:07d-4 (TZ=Europe/Paris) : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   tekton/pipelines/sample-app-deb:07d-4 relu (anonyme) : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+# fin 2026-12-01T18:18:25Z
+## durée 07d (pipeline_deb) : 2 s
+# rejeu-bloc.sh deb, TAG go-amont-3, 2026-12-01T18:18:25Z, HEAD 04014a30, script 8785d3f6ad0e006e
+OK   PIPEGO de construction-go-4.sh : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   DIGEST_ATTENDU de construction-go-4.sh : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   s6-07d-deb4-1 absent avant : 
+## s6-07d-deb4-1 créé à 18:18:25 (sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af)
+fin à 18:23:56 : True|Succeeded
+### TaskRun s6-07d-deb4-1-construire (Succeeded), pod s6-07d-deb4-1-construire-pod, tâche construire-deb
+     paquet source sample-app 1.0.0-4 (SOURCE_DATE_EPOCH 1795784193) : sample-app_1.0.0.orig.tar.gz d8f7d7938e6225153b653f3d7dd25ac60600d073a93c5967b32361e0f77a894c ; sample-app_1.0.0-4.dsc cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b
+     sbuild : rc 0 en 251 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+     deb produit : sample-app_1.0.0-4_amd64.deb b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf (2048776 octets)
+     ----- sample-app_1.0.0-4_amd64.buildinfo -----
+      DEB_BUILD_OPTIONS="parallel=3"
+      LANG="C.UTF-8"
+      LC_COLLATE="C.UTF-8"
+      LC_CTYPE="C.UTF-8"
+      SOURCE_DATE_EPOCH="1795784193"
+     ----- fin du .buildinfo -----
+     couche sha256:a195a249114e3cbd31a6c7a0b9d3892187ba1d331eb514d0165fbb6c03b2aa80 (2058240 octets) ; configuration sha256:ed64fc40ba9fa7aa4efaff9cb68ed98c51bb228d4d283f7445ee91e3a8cccde3 ; manifeste sha256:17cc214b1e0f95696
+     image.tar : 2068480 octets
+     2026/12/01 18:18:42 Entrypoint initialization
+     2026/12/01 18:18:43 Decoded script /tekton/scripts/script-0-f6fnb
+OK   E1 s6-07d-deb4-1-construire : runtimeClassName : kata
+OK   E1 s6-07d-deb4-1-construire : nœud : sc-build
+### TaskRun s6-07d-deb4-1-preparer (Succeeded), pod s6-07d-deb4-1-preparer-pod, tâche preparer-deb
+     2026/12/01 18:18:29 Entrypoint initialization
+     2026/12/01 18:18:31 Decoded script /tekton/scripts/script-0-pmvpw
+     2026/12/01 18:18:31 Decoded script /tekton/scripts/script-1-rxx8b
+     2026/12/01 18:18:31 Decoded script /tekton/scripts/script-2-qwb7s
+     git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+     fermeture deb : 163 fichiers ; fermeture applicative : 8 fichiers ; packaging : 7 fichiers
+     fermeture deb confrontée au verrou : 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+     all modules verified
+     go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+OK   E1 s6-07d-deb4-1-preparer : runtimeClassName : 
+OK   E1 s6-07d-deb4-1-preparer : nœud : sc-build
+### TaskRun s6-07d-deb4-1-publier (Succeeded), pod s6-07d-deb4-1-publier-pod, tâche publier-image
+     2026/12/01 18:23:49 Entrypoint initialization
+     2026/12/01 18:23:50 Decoded script /tekton/scripts/script-0-d9w2x
+     publiée : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (relue en lecture anonyme)
+OK   E1 s6-07d-deb4-1-publier : runtimeClassName : 
+OK   E1 s6-07d-deb4-1-publier : nœud : sc-build
+OK   E2 s6-07d-deb4-1 réussi : True|Succeeded
+OK   E3 s6-07d-deb4-1 : artefact égal au digest attendu (pod d'essai) : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   E4 s6-07d-deb4-1 signé par Chains : true
+     sbuild : rc 0 en 251 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+OK   s6-07d-deb4-2 absent avant : 
+## s6-07d-deb4-2 créé à 18:24:03 (sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af)
+fin à 18:29:32 : True|Succeeded
+### TaskRun s6-07d-deb4-2-construire (Succeeded), pod s6-07d-deb4-2-construire-pod, tâche construire-deb
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+     paquet source sample-app 1.0.0-4 (SOURCE_DATE_EPOCH 1795784193) : sample-app_1.0.0.orig.tar.gz d8f7d7938e6225153b653f3d7dd25ac60600d073a93c5967b32361e0f77a894c ; sample-app_1.0.0-4.dsc cb3ac1caff2e6a5d5da6ecc7a2cb5f75c3b
+     sbuild : rc 0 en 254 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+     deb produit : sample-app_1.0.0-4_amd64.deb b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf (2048776 octets)
+     ----- sample-app_1.0.0-4_amd64.buildinfo -----
+      DEB_BUILD_OPTIONS="parallel=3"
+      LANG="C.UTF-8"
+      LC_COLLATE="C.UTF-8"
+      LC_CTYPE="C.UTF-8"
+      SOURCE_DATE_EPOCH="1795784193"
+     ----- fin du .buildinfo -----
+     couche sha256:a195a249114e3cbd31a6c7a0b9d3892187ba1d331eb514d0165fbb6c03b2aa80 (2058240 octets) ; configuration sha256:ed64fc40ba9fa7aa4efaff9cb68ed98c51bb228d4d283f7445ee91e3a8cccde3 ; manifeste sha256:17cc214b1e0f95696
+     image.tar : 2068480 octets
+OK   E1 s6-07d-deb4-2-construire : runtimeClassName : kata
+OK   E1 s6-07d-deb4-2-construire : nœud : sc-build
+### TaskRun s6-07d-deb4-2-preparer (Succeeded), pod s6-07d-deb4-2-preparer-pod, tâche preparer-deb
+     2026/12/01 18:24:08 Entrypoint initialization
+     2026/12/01 18:24:09 Decoded script /tekton/scripts/script-0-69mxb
+     2026/12/01 18:24:09 Decoded script /tekton/scripts/script-1-5m5rc
+     2026/12/01 18:24:09 Decoded script /tekton/scripts/script-2-98zd5
+     git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+     fermeture deb : 163 fichiers ; fermeture applicative : 8 fichiers ; packaging : 7 fichiers
+     fermeture deb confrontée au verrou : 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+     all modules verified
+     go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+OK   E1 s6-07d-deb4-2-preparer : runtimeClassName : 
+OK   E1 s6-07d-deb4-2-preparer : nœud : sc-build
+### TaskRun s6-07d-deb4-2-publier (Succeeded), pod s6-07d-deb4-2-publier-pod, tâche publier-image
+     publiée : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (relue en lecture anonyme)
+     2026/12/01 18:29:26 Entrypoint initialization
+     2026/12/01 18:29:27 Decoded script /tekton/scripts/script-0-kkk4p
+OK   E1 s6-07d-deb4-2-publier : runtimeClassName : 
+OK   E1 s6-07d-deb4-2-publier : nœud : sc-build
+OK   E2 s6-07d-deb4-2 réussi : True|Succeeded
+OK   E3 s6-07d-deb4-2 : artefact égal au digest attendu (pod d'essai) : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   E4 s6-07d-deb4-2 signé par Chains : true
+     sbuild : rc 0 en 254 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+écarts : 0
+# fin 2026-12-01T18:29:37Z
+## durée 07d (deb) : 672 s
+# rejeu-bloc.sh declencheurs, TAG go-amont-3, 2026-12-01T18:29:37Z, HEAD 04014a30, script 8785d3f6ad0e006e
+OK   variante de s4d3.sh : syntaxe
+# s4d3.sh retirer, 2026-12-01T18:29:37Z
+PipelineRun sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f : absent
+labelSelector laissé : {"matchLabels":{"poc.test/ecouteur":"forgejo"}} (aucun objet Trigger : 0)
+# s4d3.sh prealables, 2026-12-01T18:29:38Z
+## gabarit rendu
+OK   objets de declencheur.yaml : CronJob/rattrapage-deb Role/rattrapage-deb Role/rattrapage-deb-pipelineruns RoleBinding/rattrapage-deb RoleBinding/rattrapage-deb-pipelineruns ServiceAccount/rattrapage-deb Trigger/sample-app-deb-push TriggerTemplate/sample-app-deb
+## exigences de main.go sur le gabarit (paramètres commit et depot, une ressource, PipelineRun v1 de builds nommé <gabarit>-<commit>)
+OK   paramètres : commit,depot
+OK   ressources : 1
+OK   PipelineRun rendu (apiVersion kind espace/nom) : tekton.dev/v1 PipelineRun builds/sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f
+## Trigger sample-app-deb-push contre le trigger en ligne en service (intercepteurs et liaisons)
+OK   intercepteurs et liaisons identiques
+OK   label du Trigger : {"poc.test/ecouteur":"forgejo"}
+## CronJob rattrapage-deb contre rattrapage en service (hors nom, compte, GABARIT et suspension)
+OK   CronJob identique hors nom, compte, GABARIT et suspension (image comprise)
+OK   compte, GABARIT, suspension : rattrapage-deb declencheurs/sample-app-deb true
+## EventListener du dépôt contre celui en service
+OK   identiques hors labelSelector
+OK   labelSelector du dépôt : {"matchLabels":{"poc.test/ecouteur":"forgejo"}}
+## dépendances de la 08 en service
+OK   ConfigMap declencheurs/rattrapage : configmap/rattrapage
+OK   secret declencheurs/forgejo-webhook (nom seul) : secret/forgejo-webhook
+OK   NetworkPolicy builds/construction-deb-sans-sortie : networkpolicy.networking.k8s.io/construction-deb-sans-sortie
+OK   objets Trigger de declencheurs : 0
+OK   TriggerTemplate sample-app-deb : absente
+## bundle de la pipeline deb
+OK   bundle dans Zot : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   tâche preparer dans la liste revue : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   tâche construire dans la liste revue : tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   tâche publier dans la liste revue : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+# s4d3.sh deployer, 2026-12-01T18:29:38Z
+## départ
+OK   objets Trigger de declencheurs : 0
+pod de l'EventListener : el-forgejo-76596b99b8-2ppxn
+## EventListener : labelSelector (document EventListener de declencheurs.yaml de la 08, seul)
+OK   labelSelector en service : {"matchLabels":{"poc.test/ecouteur":"forgejo"}}
+## declencheur.yaml
+triggertemplate.triggers.tekton.dev/sample-app-deb serverside-applied
+trigger.triggers.tekton.dev/sample-app-deb-push serverside-applied
+serviceaccount/rattrapage-deb serverside-applied
+role.rbac.authorization.k8s.io/rattrapage-deb serverside-applied
+rolebinding.rbac.authorization.k8s.io/rattrapage-deb serverside-applied
+role.rbac.authorization.k8s.io/rattrapage-deb-pipelineruns serverside-applied
+rolebinding.rbac.authorization.k8s.io/rattrapage-deb-pipelineruns serverside-applied
+cronjob.batch/rattrapage-deb serverside-applied
+OK   pod de l'EventListener inchangé (aucun redémarrage) : el-forgejo-76596b99b8-2ppxn
+OK   CronJob rattrapage-deb suspendu : true
+OK   CronJob rattrapage repris (inchangé) : false
+## droits (kubectl auth can-i)
+OK   rattrapage-deb : get triggertemplate sample-app-deb : yes
+OK   rattrapage-deb : get triggertemplate sample-app : no
+OK   rattrapage-deb : create pipelineruns dans builds : yes
+OK   rattrapage-deb : delete pipelineruns dans builds : no
+OK   rattrapage-deb : get secrets dans declencheurs : no
+OK   rattrapage : get triggertemplate sample-app-deb : no
+OK   el-forgejo : list triggers dans declencheurs : yes
+## PipelineRun du gabarit, à blanc
+OK   au nom de el-forgejo : admis à blanc
+OK   spec admise identique à celle de s6-07d-deb4-1
+OK   au nom de rattrapage-deb : admis à blanc
+OK   spec admise identique à celle de s6-07d-deb4-1
+## livraisons refusées (commit fictif 1111111111111111111111111111111111111111), adressées directement à l'EventListener
+non signée : HTTP 202 {"eventID":"5ee85dd9-91d1-450c-b19a-3ce3b11856f2"}
+autre secret : HTTP 202 {"eventID":"bea6cca2-8af1-450a-8474-a8ab2c3a38f8"}
+corps modifié (signature valide d'un autre corps) : HTTP 202 {"eventID":"3a2373f1-4fb2-4dee-8daf-ed391e292771"}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"no X-Hub-Signature-256 header set"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"no X-Hub-Signature-256 header set"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+OK   refus « no X-Hub-Signature-256 header set » (un par trigger) : 2
+OK   refus « payload signature check failed » (deux livraisons, deux triggers) : 4
+OK   refus des intercepteurs, en tout : 6
+OK   PipelineRuns du commit fictif : 0
+# s4d3.sh chemins, 2026-12-01T18:30:10Z
+## départ
+OK   sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f absent : absent
+OK   sample-app-6391fd437f26696847041be3226bbbf633f55a2f présent : pipelinerun.tekton.dev/sample-app-6391fd437f26696847041be3226bbbf633f55a2f
+OK   tête de main dans Forgejo : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   CronJob rattrapage-deb suspendu : true
+OK   PipelineRuns en cours dans builds : 0
+enveloppes de Chains : builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 4, builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 6
+## chemin 1 : livraison de Forgejo (tête de main)
+OK   Forgejo, POST hooks/…/tests : HTTP 204
+sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f créé à 2026-12-01T18:30:12Z, UID ed4d26c3-88a5-4bcd-8b65-a4d7f1f14223
+OK   webhook : origine (labels) : EventListener forgejo
+    1 declencheurs:el-forgejo 201
+OK   webhook : créations dans l'audit de l'API : 1 declencheurs:el-forgejo 201
+OK   webhook : PipelineRun : True|Succeeded
+OK   webhook : pipeline : sample-app-deb@sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   webhook : spec identique à celle de s6-07d-deb4-1 (S4d1)
+     TaskRun construire|sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire|63|Succeeded
+     TaskRun preparer|sample-app-deb-6391fd43bb0e0b4486893c8c5caf5d6a1912fc8-preparer|63|Succeeded
+     TaskRun publier|sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier|63|Succeeded
+OK   webhook : TaskRuns réussis : 3/3
+OK   webhook : noms des TaskRuns de 63 caractères au plus : 0
+OK   webhook : TaskRun publier au nom non raccourci : sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier
+OK   webhook : TaskRuns preparer et construire aux noms raccourcis par Tekton : 2
+     pod construire|sc-build|kata
+     pod preparer|sc-build|-
+     pod publier|sc-build|-
+OK   webhook : pods (tâche|nœud|runtime) : construire|sc-build|kata preparer|sc-build|- publier|sc-build|-
+OK   webhook : résultats : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb
+     TaskRun sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire signé=true
+     TaskRun sample-app-deb-6391fd43bb0e0b4486893c8c5caf5d6a1912fc8-preparer signé=true
+     TaskRun sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier signé=true
+OK   webhook : PipelineRun signé par Chains : true
+{"t":"18:30:12","eventID":"071a0dc4-258a-4bb1-b619-5a9a936cfa7c","erreur":"pipelineruns.tekton.dev \"sample-app-6391fd437f26696847041be3226bbbf633f55a2f\" already exists"}
+OK   trigger de l'image : sample-app-6391fd437f26696847041be3226bbbf633f55a2f déjà présent : 1
+OK   trigger du deb : aucun refus : 0
+## chemin 2 : rattrapage (sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f purgé, CronJob rattrapage-deb repris, aucune livraison)
+rattrapage-deb-29935835  JOINT|Forgejo et API, essai 1
+rattrapage-deb-29935835  TETE|workspace/sample-app|main|6391fd437f26696847041be3226bbbf633f55a2f
+rattrapage-deb-29935835  CREE|builds/sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f|commit 6391fd437f26696847041be3226bbbf633f55a2f|depot https://sc-stockage.poc.test:3000/workspace/sample-app.git
+sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f créé à 2026-12-01T18:35:55Z, UID 6da7cffc-3b24-45dc-b350-77dbb199c6e9
+OK   rattrapage : origine (labels) : rattrapage
+    1 declencheurs:rattrapage-deb 201
+OK   rattrapage : créations dans l'audit de l'API : 1 declencheurs:rattrapage-deb 201
+OK   rattrapage : PipelineRun : True|Succeeded
+OK   rattrapage : pipeline : sample-app-deb@sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   rattrapage : spec identique à celle de s6-07d-deb4-1 (S4d1)
+     TaskRun construire|sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire|63|Succeeded
+     TaskRun preparer|sample-app-deb-6391fd43bb0e0b4486893c8c5caf5d6a1912fc8-preparer|63|Succeeded
+     TaskRun publier|sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier|63|Succeeded
+OK   rattrapage : TaskRuns réussis : 3/3
+OK   rattrapage : noms des TaskRuns de 63 caractères au plus : 0
+OK   rattrapage : TaskRun publier au nom non raccourci : sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier
+OK   rattrapage : TaskRuns preparer et construire aux noms raccourcis par Tekton : 2
+     pod construire|sc-build|kata
+     pod preparer|sc-build|-
+     pod publier|sc-build|-
+OK   rattrapage : pods (tâche|nœud|runtime) : construire|sc-build|kata preparer|sc-build|- publier|sc-build|-
+OK   rattrapage : résultats : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb
+     TaskRun sample-app-deb-6391f3bb0e0b4486893c8c5caf5d6a1912fc8-construire signé=true
+     TaskRun sample-app-deb-6391fd43bb0e0b4486893c8c5caf5d6a1912fc8-preparer signé=true
+     TaskRun sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f-publier signé=true
+OK   rattrapage : PipelineRun signé par Chains : true
+OK   créations de sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f dans les passages de rattrapage-deb depuis la reprise : 1
+OK   UID différent de celui du chemin 1
+OK   spec identique par les deux chemins
+  JOINT|Forgejo et API, essai 1
+  TETE|workspace/sample-app|main|6391fd437f26696847041be3226bbbf633f55a2f
+  PRESENT|builds/sample-app-6391fd437f26696847041be3226bbbf633f55a2f
+OK   rattrapage de l'image (rattrapage-29935839) : 1
+## rejeu de la livraison
+OK   Forgejo, POST hooks/…/tests : HTTP 204
+{"t":"18:41:27","eventID":"61570115-521f-41a7-abf8-525cbd0751bf","erreur":"pipelineruns.tekton.dev \"sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f\" already exists"}
+{"t":"18:41:27","eventID":"61570115-521f-41a7-abf8-525cbd0751bf","erreur":"pipelineruns.tekton.dev \"sample-app-6391fd437f26696847041be3226bbbf633f55a2f\" already exists"}
+OK   rejeu : sample-app-6391fd437f26696847041be3226bbbf633f55a2f et sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f déjà présents : 2
+OK   UID de sample-app-deb-6391fd437f26696847041be3226bbbf633f55a2f après le rejeu : 6da7cffc-3b24-45dc-b350-77dbb199c6e9
+## fin
+OK   enveloppes de Chains sur builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 : 4 → 8
+OK   enveloppes de Chains sur builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 : 6 → 6
+OK   CronJob rattrapage-deb repris : false
+# fin 2026-12-01T18:41:28Z
+## durée 07d (declencheurs) : 711 s
+# rejeu-bloc.sh scan_periodique, TAG go-amont-3, 2026-12-01T18:41:28Z, HEAD 04014a30, script 8785d3f6ad0e006e
+OK   variante de s6a.sh : syntaxe
+# s6a.sh periodique, 2026-12-01T18:41:28Z
+## préalables
+OK   s6a-scanner-deb.patch appliqué et commité
+OK   builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 présent dans Zot
+## rendu, dry-run serveur, comparaison au CronJob de l'image
+limites de revocation (limites.tsv) : requêtes 10m et 32Mi, limites 500m et 256Mi
+OK   gabarit du Job du deb égal à celui de scan-sample-app, hors image, nom, dépôt et NATURE
+OK   NATURE dans analyser : deb
+OK   horaire, fuseau, concurrence : 15 11 * * * Etc/UTC Forbid
+OK   horaire de scan-sample-app (inchangé) : 30 9 * * *
+OK   hors des fenêtres planifiées (18 h UTC), aucun pod actif dans scan
+## ConfigMap scan-config (comme cm_scan de la 07a), scanner.sh corrigé
+configmap/scan-config serverside-applied
+OK   vex.pub de scan-config égale à la clé publique VEX archivée (ou absente des deux côtés) : 89a2e0301160e78b22fc3ea32624b9b1b37d3894b2e0c77d5091e32066dc8909
+OK   scanner.sh de scan-config égal à l'arbre : 7251df1567c1cfdd5585b837411b40b4c816c911436dc554079325ab7ff2965c
+## CronJob scan-sample-app-deb et un passage lancé depuis lui
+cronjob.batch/scan-sample-app-deb serverside-applied
+referrers du deb dans builds/scan/sample-app-deb avant : 0
+job.batch/s6a-manuel created
+job 1/ après 124 s ; place libre la plus basse sur sc-confiance pendant le job : 10319 Mo
+[ligne masquée : motif jeton|token]
+  SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+[ligne masquée : motif jeton|token]
+  BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e, 2 s
+  IMPORT|3504 Mo, 105 s ; 3706 Mo dans le volume, au plus haut
+  DEB|sample-app_1.0.0-4_amd64.deb, sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf, 2048776 octets
+  EXTRAIT|4 fichiers dans data.tar
+  ARTEFACT|deb, 2 PURL versionnées dans l'artefact seul
+  SBOM|5 composants avec PURL (D1 a), 2 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-deb|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 1 s
+  PREDICAT|sha256 d677362a5a23d2e416284e1bc77b2d15d188cc5d7686d638d62a6b6a4523ce28, 110 s en tout
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+  ATTESTATION|sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, prédicat https://supply-chain.example/scan/v1, bundle sha256 0873e7a258b76ab616396dd153f45a831e89c4f6213eb52fc9026859549e1ac9, vérifié avec la clé publique
+[ligne masquée : motif jeton|token]
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:6f83d80d4757cd45fb63afa6d5209bd4fb25583826b0baa46eeed47958f68f56, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+[ligne masquée : motif jeton|token]
+OK   job : 1
+ÉCART deb extrait dans analyser : 0 (attendu : 1)
+OK   plancher de l'artefact seul tenu (PURL versionnées > 0) : oui
+OK   referrers du deb dans builds/scan/sample-app-deb : 1
+OK   sujet du referrer publié : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   bundle vérifié sur l'hôte : clé du scanner, sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+{"sujet":["sample-app-deb"],"scannedAt":"2026-12-01T18:43:20.471818288Z","base":{"built":"2026-12-01T06:28:10Z","ref":"sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09","schema":"v6.1.10"},"vulnerabilites":5,"kev":0}
+job s6a-manuel supprimé (journaux archivés ici et dans Loki)
+KO   1 écart(s)

@@ -298,3 +298,29 @@ DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-7 TAG_07D=go-amont-3 ACCORD="Lance, reprise
   16:04:43Z est toujours dans la fenêtre), « OK   export complet », 0 ligne pour chaque motif sauf le témoin positif (au moins 1).
 - Puis P5 à P18, inchangées. Durée : de l'ordre de 2 h à 3 h.
 - Réserve, comme à la première reprise : ce n'est pas un rejeu d'un seul trait.
+
+## Résultat de la deuxième reprise `go-amont-1-reprise-2` : arrêt à « 07d (scan_periodique) » (note de 2026-12-01T18:45:17Z)
+
+Journal : [rejeu-go-amont-1-reprise-2.log](rejeu-go-amont-1-reprise-2.log), jamais réécrit. Lancée à 17:49:04Z sur
+`c80be076`, **arrêt à 18:43:34Z, code 1**, dans « 07d (scan_periodique) ». 39 étapes passées (3143 s cumulées), aucun `KO`
+avant l'arrêt.
+
+- R0 tenue ; **R1 tenue en partie** : « 19b (L4) » passée en 322 s, page de 16:04:43Z ramenée à 500 lignes, 0 ligne pour chaque
+  motif, témoin positif 1 ligne ; **« ÉCART export incomplet ou doublons : 303880 exportées pour 303846 »** (34 de trop, sans
+  arrêt). Ce n'est pas nouveau : même sens et même ordre à chaque passage depuis le 02/11 (39, 31, puis 31 dans
+  `rejeu-un-trait-1-reprise.log` l. 979), réserve « non expliquée » du README de la 19b (l. 313 et 605). La prédiction R1
+  l'avait oublié. Hypothèse non mesurée : messages à saut de ligne, découpés par l'export.
+- Passées ensuite sans `KO` : 07a (G1 à G8), 07b, « 10 (VSA) » (manifeste `f6442817` identique à l'archive, poussé), contrôles 6
+  et 7, G6, toute la 08c (**appliquée** : une reprise ne peut plus partir d'avant), « J8 (résolveurs) », 06 (S1, entrées), B3
+  (`50dc73f7`, signé par Chains), B6, puis le bloc 07d jusqu'à « 07d (declencheurs) » : builder (201 s), fermeture (150 s), deb
+  reconstruit deux fois à `17cc214b` (672 s), déclencheurs (711 s).
+- **Arrêt** : dans le Job de scan, tout a réussi (deb `sample-app_1.0.0-4_amd64.deb`, sha256 `b87f58bd…`, 5 vulnérabilités,
+  0 KEV, attestation vérifiée sur l'hôte, referrer publié `6f83d80d…` sur `17cc214b`). Une seule mesure est en écart :
+  `ÉCART deb extrait dans analyser : 0 (attendu : 1)`. `s6a.sh` cherche en dur `^DEB|sample-app_1.0.0-2_amd64.deb, sha256
+  $DEB_SHA, ` (l. 367, et l. 503 pour `grafana`), avec `DEB_SHA` du deb 1.0.0-2 (`f66bbeb2`, l. 45). `variante_s6a` du script
+  frère ne remplace que `DEB_REF`. **Défaut du branchement**, que le banc B12 (`d01504b2`) ne couvrait pas : il ne contrôlait
+  que le digest. Le scan à faire est fait ; seule la vérification du nom est fausse.
+
+**Correction prévue** (`rejeu-bloc.sh` seul) : `variante_s6a` remplace aussi `sample-app_1.0.0-2_amd64.deb` par
+`sample-app_1.0.0-4_amd64.deb` (3 occurrences, l. 44, 367 et 503) et `f66bbeb2…` par `b87f58bd…` (`DEB_ATTENDU` de
+`construction-go-4.sh` l. 71, 1 occurrence). Banc hors ligne avant la reprise.
