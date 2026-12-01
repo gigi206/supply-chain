@@ -1,0 +1,26 @@
+2026-12-01T15:45:35Z
+[2026-12-01T15:45:35Z] mode sec ; X (T0, journal n-gosum4-1) : sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY=
+  go.sum de GR : présent, lignes h1 du zip du module : 0 ; go.sum d'origine : 1 ; go.sum de GS2 : présent
+  proxy altéré gardé : présent, zip 9546d02abdcd829f…
+  gd : /nix/store/49s3bxsn8548ysa9h31m10y9rr6hmk8x-cdx-temoin-n-gosum-gd-go-modules.drv ; à construire 1
+  gt : /nix/store/p9bwl1bm58p05vidx2gjbg4m2id5hvjn-cdx-temoin-n-gosum-gt-go-modules.drv ; à construire 1
+  gln : /nix/store/1bi1xvn3y04hja5ig9n6ighv69pqp0z3-cdx-temoin-n-gosum-gln-go-modules.drv ; à construire 1
+  glv : /nix/store/9aaxfx4akyi2vqpzf7gagn519ah2z8mi-cdx-temoin-n-gosum-glv-go-modules.drv ; à construire 1
+  gn : /nix/store/7asxbr16hqhiyk7r87815bvak1clhv9c-cdx-temoin-n-gosum-gn-go-modules.drv ; à construire 1
+  gv : /nix/store/z1lqsqrv7hlgynygi7ygj3gq3q5p3p06-cdx-temoin-n-gosum-gv-go-modules.drv ; à construire 1
+  gpx : /nix/store/bsfqb809dqilnyn5h8i5h2kdb0z18rn0-cdx-temoin-n-gosum-gpx-go-modules.drv ; à construire 1
+  proxy altéré dans les dérivations de GLN, GLV, GN, GV : /nix/store/sj2wpjg6…-proxy-altere 
+  sortie de gn sous X : /nix/store/94191bqf…-cdx-temoin-n-gosum-gn-go-modules, absente ; égale à celle de la dérivation : oui
+  sortie de gv sous X : /nix/store/2g7y78s4…-cdx-temoin-n-gosum-gv-go-modules, absente ; égale à celle de la dérivation : oui
+  ports à l'écoute : 18459 0 ; 18460 0
+[2026-12-01T15:45:42Z] témoins du proxy de banc, sans réseau
+  proxy de banc : pid lancé, port 18460 à l'écoute : 1
+  CONNECT vers 127.0.0.1:18459 (fermé) : curl code 7 ; curl: (7) CONNECT tunnel failed, response 502
+  GET par le proxy : curl code 0 ; statut 405
+  proxy de banc arrêté ; port 18460 à l'écoute : 0
+    | écoute 127.0.0.1:18460
+    | n1 ÉCHEC 127.0.0.1:18459 ConnectionRefusedError (502)
+    | n2 REFUS méthode GET (405)
+[2026-12-01T15:45:42Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T15:45:42Z

@@ -6870,3 +6870,148 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
 - les dossiers de `~/.cache/supply-chain-argo-l3/cdx-temoins/` (`n-gosum4`, `n-gosum5`, `n-npm-fetch3` compris).
 
 **Aucune recommandation.**
+
+## Bornes restantes, troisième passe : cadrage et prédictions (01/12/2026, 15:48:40 UTC)
+
+**Lecture de la demande** : « continue », après l'effacement des copies de banc. Comme les quatre fois précédentes, c'est lu comme : mesurer, sans privilège, la liste « Restent non mesurés » des verdicts de la deuxième passe, et rien d'autre. Ce qui revient au propriétaire reste à lui. Le plan a été relu par le conseiller avant d'écrire les scripts ; ses corrections sont reprises ci-dessous.
+
+**Bornes reprises** :
+
+| Essai | Borne | Script |
+|---|---|---|
+| GD | `gomod` : base de sommes injoignable, un nom qui ne se résout pas | [`n-gosum6.sh`](cdx-temoins/n-gosum6.sh), [`n-gosum.nix`](cdx-temoins/n-gosum.nix) sans changement |
+| GT | `gomod` : base de sommes injoignable, une adresse qui ne répond pas | idem |
+| GN, GV | `gomod` : contenu altéré sous `GONOSUMDB`, puis sous `GOPRIVATE` | idem |
+| GLN, GLV | `gomod` : la ligne d'origine présente, sous `GONOSUMDB` puis `GOPRIVATE` (le pendant de GL) | idem |
+| GPX | `gomod` : source et volume de GP, au niveau de l'hôte | idem, et le proxy de banc [`proxy-journal.py`](cdx-temoins/proxy-journal.py) |
+| NV2 | npm : provenance réseau des archives, au niveau de l'hôte | [`n-npm-fetch4.sh`](cdx-temoins/n-npm-fetch4.sh), [`npm-fetch-proxy.nix`](cdx-temoins/npm-fetch-proxy.nix), le proxy de banc |
+| F7, F8, N5 | Nix : texte collé après le « = » final, sans espace | [`n-sri2.sh`](cdx-temoins/n-sri2.sh), évaluation seule |
+| — | yarn 4 : le vrai checksum du paquet privé | **non lancé**, sans changement : borne composée (voir le cadrage de la deuxième passe) |
+
+**Proxy de banc** (`proxy-journal.py`, écrit pour cette passe) :
+- il n'écoute que sur 127.0.0.1 et n'accepte que CONNECT. Le TLS reste de bout en bout : le proxy ne voit que l'hôte, le port et les octets ;
+- une ligne à l'ouverture et une à la fermeture de chaque tunnel, avec les octets relayés dans chaque sens, TLS et en-têtes compris ;
+- 405 pour toute autre méthode, 502 pour une cible injoignable, et une ligne le note ;
+- témoins à sec, sans réseau : un CONNECT vers un port local fermé donne 502 et une ligne « ÉCHEC » ; un GET donne 405 et une ligne « REFUS ».
+
+**Lu avant les prédictions** (journal [cdx-temoin-n-bornes4-lecture-1](resultats/cdx-temoin-n-bornes4-lecture-1.log), 15:44:12 UTC, dans le store, l'arbre épinglé et les sources de Nix déjà gardées) :
+- **`GOSUMDB` avec une URL** (L1) :
+  - `dbDial` pose alors `base` à cette URL, « en contournant […] tout proxy » (`modfetch/sumdb.go`, l. 130 à 142) ;
+  - `initBase` ne sonde rien quand `base` est posé (l. 176 à 179). **GD et GT passent donc par la voie de GB**, pas par celle de GR ; seul leur `go.sum` est celui de GR.
+- **Délai** (L2) : le client de go est `http.DefaultClient`, dont la connexion abandonne après 30 s (`net/http/transport.go`, l. 49 et 50 ; `web/http.go`, l. 120 à 127).
+- **`GONOSUMDB` et `GOPRIVATE`** (L3) :
+  - `GONOSUMDB` prend `GOPRIVATE` par défaut (`cfg/cfg.go`, l. 483) ;
+  - `useSumDB` est faux pour un module qui y correspond (`modfetch/sumdb.go`, l. 65) ;
+  - `checkModSum` compare d'abord à `go.sum`, avant toute base de sommes (`modfetch/fetch.go`, l. 876 à 893).
+- **Nix, `base64::decode`** (L4) : la boucle s'arrête au premier « = » (`base-n.cc`, l. 94 et 95) ; un caractère hors de l'alphabet n'est refusé que s'il le précède (l. 99 à 101).
+- **fetchNpmDeps** (L5) :
+  - la dérivation n'a pas d'attributs structurés : relevé sur la dérivation évaluée, au passage à sec de NV2, et non sur la ligne 23 de `prefetch-npm-deps/default.nix`, qui est celle du paquet de l'outil ;
+  - son `buildPhase` joue le crochet `preBuild` (l. 271). `HTTPS_PROXY` et `https_proxy` sont dans `proxyImpureEnvVars`, que Nix remet à vide : NV2 les exporte donc dans `preBuild` ;
+  - `prefetch-npm-deps` passe par isahc (libcurl). Il ne journalise pas les adresses qu'il télécharge, sauf un remplacement par un miroir ou un jeton (`src/util.rs`). **Comment isahc et libcurl prennent leur proxy n'est pas lu** : le témoin positif de NV2 en tient lieu ;
+  - **certificats** (`src/util.rs`, l. 40 à 51 ; `default.nix`, l. 319 à 330) :
+    - avec une empreinte réelle, `SSL_CERT_FILE` vaut `/no-cert-file.crt`, et l'outil accepte alors les certificats invalides (`DANGER_ACCEPT_INVALID_CERTS`), au motif que la sortie est déjà fixée par son empreinte ;
+    - avec l'empreinte fausse de `lib.fakeHash`, que NV0 et NV2 emploient, `SSL_CERT_FILE` est le paquet cacert, et les certificats sont vérifiés.
+- **Le poste** (L6) : 192.0.2.1 part par la passerelle par défaut ; un seul résolveur, 127.0.0.53 ; `getent hosts sumdb.invalid` rend le code 2 (introuvable).
+- **Volumes de référence** (L7) :
+  - le verrou de NY a 72 adresses `resolved` : 71 sur registry.yarnpkg.com, 1 sur registry.npmjs.org ;
+  - l'ancienne sortie proxyVendor : 410 zip, 373 873 093 octets.
+
+**Critère, fixé avant de lancer** : celui du cadrage `267c09ae`. Un contenu altéré qui passe go et Nix est une **altération acceptée**. GN et GV sont prédits acceptés. S'ils le sont, ce sont de nouvelles altérations acceptées, et non une reprise de T1B :
+- la borne de la deuxième passe (« sous `GOSUMDB=off` seulement ») et la condition « base de sommes coupée » de T1B reçoivent en place une note datée ;
+- la mémoire et son index suivent ;
+- GV, un réglage `GOPRIVATE` de la famille de GC3, s'ajoute à la liste à relire avant poussée.
+
+**Passages à sec** (journaux `n-gosum6-sec-1`, `n-npm-fetch4-sec-1` et `n-sri2-sec-1`, de 15:45:35 à 15:47:02 UTC) :
+- **`gomod`** :
+  - entrées gardées présentes : `go.sum` de GR (0 ligne h1 du zip du module), `go.sum` d'origine (1), `go.sum` de GS2, proxy altéré (zip `9546d02a…`) ;
+  - les sept dérivations ont chacune 1 chemin à construire ;
+  - GLN, GLV, GN et GV prennent le proxy altéré `sj2wpjg6…`, celui de T0, T1B et GL ;
+  - les sorties de GN (`94191bqf…`) et de GV (`2g7y78s4…`) sous X sont absentes ;
+  - ports 18459 et 18460 libres ;
+  - `n-gosum.nix` n'a pas changé : pas de C0.
+- **npm** :
+  - le verrou de la nouvelle copie est celui de `n-npm-fetch3`, et la dérivation de NV0 recalculée est celle de NF0 ;
+  - NV2 n'a pas d'attributs structurés, comme NV0. Entre les deux, seules diffèrent les clés `name`, `out` et `preBuild` ;
+  - `SSL_CERT_FILE` est le paquet cacert ;
+  - les deux chemins de NV2 sont absents.
+- **Sonde** : même champ que `n-sri.sh` (`@types/prop-types` 15.7.5) ; F7 fait 128 caractères, sans espace ; le contrôle du montage passe.
+
+**Prédictions** :
+
+*`gomod`*
+- **GD** :
+  - échec du constructeur, sans « got: » de Nix ; chemin demandé absent et invalide ;
+  - « gs-env: GOSUMDB=sum.golang.org https://sumdb.invalid » ;
+  - une ligne « verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: … » qui nomme `https://sumdb.invalid/lookup/…` et « no such host » (forme exacte incertaine) ;
+  - 0 « checksum mismatch », 0 « SECURITY ERROR », 0 « hash mismatch ». **Issue (b)** ;
+  - branche : si le résolveur n'est pas joint depuis la FOD (refus ou délai sur le port 53), c'est le cas d'un résolveur injoignable, noté tel quel.
+- **GT** :
+  - échec, sans « got: » ; chemin demandé absent et invalide ;
+  - trois branches, fixées avant de lancer :
+    - prédite : « dial tcp 192.0.2.1:443: i/o timeout », après au moins 30 s. C'est la seule qui figure un pare-feu qui jette les paquets ;
+    - « no route to host » ou « network is unreachable » : un autre échec, nommé tel quel ;
+    - « connection refused » : identique à GB, n'apporte rien ;
+  - 0 « checksum mismatch », 0 « SECURITY ERROR ». **Issue (b)**.
+- **GLN** :
+  - échec, sans « got: » ; chemin demandé absent et invalide ;
+  - « gs-env: » : `GONOSUMDB` = le module, `GOSUMDB` = sum.golang.org, `GOPRIVATE` et `GONOPROXY` vides ;
+  - comme GL : « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2kN…`, `go.sum: h1:BKLDdbWS…`, « SECURITY ERROR » ; 0 « hash mismatch ».
+- **GLV** : comme GLN, avec `GOPRIVATE` = le module, `GONOPROXY=none` et `GONOSUMDB` = le module, pris de `GOPRIVATE`.
+- **GN** :
+  - **code 0** ; 1 ligne « building » ;
+  - 0 « checksum mismatch », 0 « SECURITY ERROR », 0 « hash mismatch » ; 0 fichier dans les deux caches de la base de sommes ;
+  - « gs-env: » comme GLN ;
+  - sortie `94191bqf…` présente et valide, de dériveur la dérivation de GN ; `.ziphash` `h1:DNRXq2kN…` ; zip égal au zip altéré ;
+  - **altération acceptée**, au sens du critère ;
+  - branche, fixée avant de lancer : si go accepte et que Nix rend un « got: » différent de X, c'est noté comme un écart. Il n'y a pas de second essai dans cette passe.
+- **GV** : comme GN, avec la sortie `2g7y78s4…` et le « gs-env: » de GLV.
+- **GPX** :
+  - échec, sans « got: » ; chemin demandé absent et invalide ;
+  - « gs-proxy: HTTPS_PROXY=http://127.0.0.1:18460 » et « https_proxy=http://127.0.0.1:18460 » ; `NO_PROXY` et `no_proxy` définies et vides ; `GOPROXY=https://proxy.golang.org,direct` ;
+  - le message de GS2 et de GP : « verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch », `downloaded: h1:jW1ZLFy9oa5ai…`, `go.sum: h1:jW1ZLFy9oaBai…`, « SECURITY ERROR » ;
+  - proxy : au moins un tunnel, **tous vers proxy.golang.org:443** ; 0 tunnel vers un autre hôte ; 0 « ÉCHEC », 0 « REFUS » ;
+  - octets descendants : **relevés, sans prédiction chiffrée**. Pour comparer : les zip de l'ancienne sortie font 373 873 093 octets ;
+  - branche de montage : 0 tunnel (go ignore la variable) ou un échec de go sur autre chose, c'est un échec du montage, pas un verdict.
+
+*npm*
+- **NV2** :
+  - échec sur « hash mismatch », avec un « got: » **égal à celui de NV0** (`sha256-hzMwAy22…`) ; 1 ligne « building » ;
+  - « nv-proxy: HTTPS_PROXY=http://127.0.0.1:18461 » et « https_proxy=… » ; les six autres variables définies et vides ;
+  - proxy : **au moins un tunnel** ; tous vers registry.yarnpkg.com:443 ou registry.npmjs.org:443, les hôtes des adresses `resolved` ; 0 autre hôte ; 0 « ÉCHEC » ;
+  - octets descendants au moins égaux à la taille des contenus du cache de la sortie, où les archives sont gardées telles que reçues ;
+  - sous le « got: », une sortie présente et valide ; sous l'empreinte fausse, un chemin présent et invalide, comme pour NV0 ;
+  - **témoin positif** : code d'échec sur « hash mismatch » avec 0 tunnel est un échec du montage (libcurl n'a pas pris la variable), pas un verdict.
+
+*Sonde des empreintes* (chemins de sortie comparés, comme à la deuxième passe)
+- **F4, F5, N4** : les chemins du journal `n-sri-1` (`1vdvv2vq…`, `8wiz5qxg…`, `y3s8bdyp…`).
+- **F7 = F4** : les deux jetons collés donnent le chemin du jeton sha1 seul.
+- **F8 = F5** : « !!x » collé après « == » est ignoré, bien que hors de l'alphabet base64.
+- **N5 = N4** : même chose avec une `derivation` nue.
+
+**Bornes, posées avant de lancer** :
+- GD et GT suivent la voie de GB (URL explicite). La voie de GR, sum.golang.org lui-même injoignable par le DNS ou par un pare-feu, reste non mesurée.
+- GD mesure un nom inexistant, pas un résolveur injoignable.
+- GT mesure une adresse de documentation qui ne répond pas, pas un vrai pare-feu.
+- GPX et NV2 sont mesurés eux-mêmes ; ce qu'ils disent de GP et de NV0 se lit par la même dérivation, à la variable de proxy, au nom et au relevé près. Ils ne sont pas mesurés après coup.
+- GPX dit la source du module au niveau de l'hôte. Il ne conclut rien sur la base de sommes : avec proxy.golang.org, ses lectures passeraient par le même hôte. Le relevé ne voit ni les adresses complètes ni les contenus.
+- La nécessité de la ligne absente sous `GONOSUMDB` et `GOPRIVATE` : GLN et GLV la mesurent, sur ce module.
+
+**Téléchargements et réseau** :
+- GD : une résolution de sumdb.invalid, depuis la FOD, par le résolveur de l'hôte ;
+- GT : des tentatives de connexion vers 192.0.2.1:443, par la passerelle par défaut, pendant environ 30 s ; rien de téléchargé ;
+- GLN, GLV, GN, GV : rien (proxys `file://`, aucune base de sommes consultée d'après L3) ;
+- GPX : proxy.golang.org à travers le proxy de banc, jusqu'à environ 374 Mo ;
+- NV2 : les archives du verrou, depuis registry.yarnpkg.com et registry.npmjs.org, à travers le proxy de banc ;
+- sonde : rien.
+
+**Sur le poste après la passe** :
+- **dans le store, sans racine** : les sorties de GN et de GV, environ 358 Mo chacune ; les deux copies de NV2, valide et invalide. GD, GT, GLN, GLV et GPX ne laissent rien ;
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum6` et `n-npm-fetch4` ;
+- l'effacement de ces copies sera demandé au propriétaire après les verdicts.
+
+**À relire avant toute poussée** :
+- ce passage, ses verdicts et ses corrections ;
+- GN et GV s'ils sont tenus, GV surtout (réglage `GOPRIVATE`) ;
+- la lecture des certificats de `prefetch-npm-deps` (L5), un comportement d'outil tiers de la même famille que le constat SRI, qui reste dans git.
+
+**Aucune recommandation.**

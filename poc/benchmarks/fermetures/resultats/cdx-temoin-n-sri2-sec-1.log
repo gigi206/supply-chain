@@ -1,0 +1,8 @@
+2026-12-01T15:47:01Z
+[2026-12-01T15:47:01Z] mode sec ; champ : https://registry.yarnpkg.com/… ; jetons : sha1 (33 caractères, finit par « = »), sha512 (95 caractères, finit par « == »)
+  adresse : https://registry.yarnpkg.com/@types/prop-types/-/prop-types-15.7.5.tgz ; même champ que n-sri.sh : verrou gardé de n-npm-fetch2
+  F7 : longueur 33 + 95 = 128 caractères, aucun espace : 0
+  montage, --read-only et getFlake : /nix/store/dcg4mi1h…-hello-2.12.3
+[2026-12-01T15:47:02Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T15:47:02Z

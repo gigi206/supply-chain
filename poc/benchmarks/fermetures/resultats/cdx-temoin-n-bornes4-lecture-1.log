@@ -1,0 +1,125 @@
+2026-12-01T15:44:12Z
+[2026-12-01T15:44:12Z] L1 : go 1.27.4, GOSUMDB avec une URL explicite
+  modfetch/sumdb.go, dbDial :
+       130		// Determine how to get to database.
+       131		var base *url.URL
+       132		if len(key) >= 2 {
+       133			// Use explicit alternate URL listed in $GOSUMDB,
+       134			// bypassing both the default URL derivation and any proxies.
+       135			u, err := url.Parse(key[1])
+       136			if err != nil {
+       137				return "", nil, fmt.Errorf("invalid GOSUMDB URL: %v", err)
+       138			}
+       139			base = u
+       140		}
+       141	
+       142		return name, sumdb.NewClient(&dbClient{key: key[0], name: name, direct: direct, base: base}), nil
+  modfetch/sumdb.go, initBase (sonde « supported » seulement si base est vide) :
+       176	func (c *dbClient) initBase() {
+       177		if c.base != nil {
+       178			return
+       179		}
+[2026-12-01T15:44:12Z] L2 : go 1.27.4, délai de connexion
+  net/http/transport.go, DefaultTransport :
+        47	var DefaultTransport RoundTripper = &Transport{
+        48		Proxy: ProxyFromEnvironment,
+        49		DialContext: defaultTransportDialContext(&net.Dialer{
+        50			Timeout:   30 * time.Second,
+        51			KeepAlive: 30 * time.Second,
+        52		}),
+        53		ForceAttemptHTTP2:     true,
+        54		MaxIdleConns:          100,
+        55		IdleConnTimeout:       90 * time.Second,
+        56		TLSHandshakeTimeout:   10 * time.Second,
+        57		ExpectContinueTimeout: 1 * time.Second,
+        58	}
+  cmd/go/internal/web/http.go, client choisi hors GOINSECURE :
+       120			var client *http.Client
+       121			if security == Insecure && url.Scheme == "https" {
+       122				client = impatientInsecureHTTPClient
+       123			} else if intercepted && t.Client != nil {
+       124				client = securityPreservingHTTPClient(t.Client)
+       125			} else {
+       126				client = securityPreservingDefaultClient
+       127			}
+[2026-12-01T15:44:12Z] L3 : go 1.27.4, GONOSUMDB et GOPRIVATE
+  cfg/cfg.go :
+       481		GOPRIVATE                   = Getenv("GOPRIVATE")
+       482		GONOPROXY, GONOPROXYChanged = EnvOrAndChanged("GONOPROXY", GOPRIVATE)
+       483		GONOSUMDB, GONOSUMDBChanged = EnvOrAndChanged("GONOSUMDB", GOPRIVATE)
+  modfetch/sumdb.go, fin de useSumDB :
+        64		}
+        65		return cfg.GOSUMDB != "off" && !module.MatchPrefixPatterns(cfg.GONOSUMDB, mod.Path)
+  modfetch/fetch.go, checkModSum (ligne de go.sum lue avant la base de sommes) :
+       876		done := inited && haveModSumLocked(f, mod, h)
+       877		if inited {
+       878			st := f.sumState.status[modSum{mod, h}]
+       879			st.used = true
+       880			f.sumState.status[modSum{mod, h}] = st
+       881		}
+       882		f.mu.Unlock()
+       883	
+       884		if done && mod.Path != "golang.org/toolchain" {
+       885			return nil
+       886		}
+       887	
+       888		// Consult checksum database if appropriate.
+       889		if useSumDB(mod) {
+       890			// Calls base.Fatalf if mismatch detected.
+       891			if err := checkSumDB(mod, h); err != nil {
+       892				return err
+       893			}
+[2026-12-01T15:44:12Z] L4 : Nix 2.34.9, base64::decode
+  base-n.cc (sha256 84d7fea470156d95…) :
+        93	    for (char c : s) {
+        94	        if (c == '=')
+        95	            break;
+        96	        if (c == '\n')
+        97	            continue;
+        98	
+        99	        char digit = base64DecodeChars[(unsigned char) c];
+       100	        if (digit == npos)
+       101	            throw FormatError("invalid character in Base64 string: '%c'", c);
+       102	
+       103	        bits += 6;
+       104	        d = d << 6 | digit;
+       105	        if (bits >= 8) {
+       106	            res.push_back(d >> (bits - 8) & 0xff);
+[2026-12-01T15:44:12Z] L5 : fetchNpmDeps et prefetch-npm-deps
+  default.nix, fetchNpmDeps (args // …, buildPhase, impureEnvVars, env, SSL_CERT_FILE) :
+    23:    __structuredAttrs = true;
+    263:    stdenvNoCC.mkDerivation (
+    264:      args
+    271:          runHook preBuild
+    299:        impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [ "NIX_NPM_TOKENS" ];
+    301:        env = {
+    319:          SSL_CERT_FILE =
+    330:              "/no-cert-file.crt";
+  src/util.rs, get_url (certificats) :
+        40	    // Respect SSL_CERT_FILE if environment variable exists
+        41	    if let Ok(ssl_cert_file) = env::var("SSL_CERT_FILE") {
+        42	        if Path::new(&ssl_cert_file).exists() {
+        43	            // When file exists, use it. NIX_SSL_CERT_FILE will still override.
+        44	            request = request.ssl_ca_certificate(CaCertificate::file(ssl_cert_file));
+        45	        } else if env::var("outputHash").is_ok() {
+        46	            // When file does not exist, assume we are downloading in a FOD and
+        47	            // therefore do not need to check certificates, since the output is
+        48	            // already hashed.
+        49	            request = request.ssl_options(SslOption::DANGER_ACCEPT_INVALID_CERTS);
+        50	        }
+        51	    }
+        52	
+  src/util.rs : lignes eprintln! ou info! qui nomment une adresse : 2 (remplacement par un miroir, jeton) ; client HTTP : isahc = { version = "1.7.2", default-features = false }
+  lib/fetchers.nix, proxyImpureEnvVars : http_proxy https_proxy ftp_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY NO_PROXY NIX_SSL_CERT_FILE 
+[2026-12-01T15:44:12Z] L6 : le poste
+  route vers 192.0.2.1 : par la passerelle par défaut
+  /etc/resolv.conf : 1 ligne nameserver, dont 127.0.0.53 : 1
+  getent hosts sumdb.invalid : code 2
+[2026-12-01T15:44:12Z] L7 : verrou de NY et ancienne sortie
+  verrou (copie de n-npm-fetch3) : hôtes des adresses resolved :
+          1 https://registry.npmjs.org
+         71 https://registry.yarnpkg.com
+  ancienne sortie : 410 zip, 373873093 octets ; tous fichiers 374418553 octets
+[2026-12-01T15:44:12Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:44:12Z
