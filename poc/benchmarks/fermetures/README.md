@@ -5683,7 +5683,11 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
   - l. 236 : `keep-failed` est appliqué pour tout client, de confiance ou non ;
   - l. 296-308 : `netrc-file` et `hashed-mirrors`, passés par un client hors confiance, sont ignorés avec un avertissement.
 
-**Sonde hors journal** (11:52:29 et 11:52:49 UTC) : un store local sans privilège (`--store` sur un dossier de `~/.cache`) construit un `builtin:fetchurl` par HTTP sur 127.0.0.2:18460 (1 GET reçu). Son dossier a été effacé ensuite ; aucun verdict n'en dépend.
+**Sonde hors journal**, dans un store local sans privilège (`--store` sur un dossier de `~/.cache`) :
+- à 11:52:29 UTC, un premier essai, par une URL `file://`, échoue (code 1) : le fichier n'est pas visible dans le bac à sable ;
+- à 11:52:49 UTC, un `builtin:fetchurl` par HTTP sur 127.0.0.2:18460 est construit (1 GET reçu).
+
+Le dossier de la sonde a été effacé ensuite ; aucun verdict n'en dépend. *(Précisé après relecture du conseiller : la première version donnait les deux heures sans dire que la première avait échoué.)*
 
 **Pièces préparées** :
 - **[`restes6-root.sh`](cdx-temoins/restes6-root.sh)**, frère de `restes5-root.sh`, qui n'est pas touché. `poser` **ajoute trois fichiers, sans en modifier aucun** :
@@ -5714,7 +5718,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 **Ce que coûte la fenêtre** (constats, sans recommandation) :
 - **Démon partagé** : il est redémarré deux fois, avec `KillMode=process`.
 - **Variables du démon** : aucune variable d'identifiant n'y est posée. Le prix de P2 (Q0 à la cinquième passe) n'est pas payé ici.
-- **netrc du démon** : il vaut pour tous les ports de 127.0.0.2, pour tout `builtin:fetchurl` de tout utilisateur admis. Les services qui écoutent sur 0.0.0.0, `*` ou `[::]` peuvent y répondre. À 11:52:19 UTC, 16 écoutes génériques sont relevées, dont 8443 sur `*` (le service non identifié de P5). C0 mesure celles que 127.0.0.2 joint, par une connexion TCP seule.
+- **netrc du démon** : il vaudrait pour tous les ports de 127.0.0.2, pour tout `builtin:fetchurl` de tout utilisateur admis. C'est déduit de P5, où un seul autre port a été mesuré, sur 127.0.0.1 ; cette passe ne le mesure pas. *(Ajouté après relecture du conseiller : la première version l'écrivait comme un fait.)* Les services qui écoutent sur 0.0.0.0, `*` ou `[::]` peuvent y répondre. À 11:52:19 UTC, 16 écoutes génériques sont relevées, dont 8443 sur `*` (le service non identifié de P5). C0 mesure celles que 127.0.0.2 joint, par une connexion TCP seule.
 - **Copie du netrc** : pendant chaque `builtin:fetchurl`, le builtin en écrit une copie dans son dossier de construction. C'est lu, non mesuré. Le dossier est effacé à la fin, et n'est jamais gardé (prédit en L2 et DC2).
 - **Miroirs du démon** : comme à la cinquième passe. Tout `builtin:fetchurl` à sortie plate, de toute session, essaie d'abord 18446, puis 18449. Entre `poser` et `pendant`, rien n'y écoute : chaque miroir est essayé jusqu'à cinq fois, avec avertissements.
 - **Valeurs en cause** : les identifiants d'essai du scénario `generic_e2e_basic_auth` du corpus, dans le netrc seulement.
@@ -5744,7 +5748,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 **Deux journaux** :
 - **[cdx-temoin-restes6-avant-1](resultats/cdx-temoin-restes6-avant-1.log)**, de 11:59:14 à 11:59:17 UTC, code 0. Ses comptes de « 401 » dans les journaux gardés par Nix sont faux. Ces journaux colorent le code (`[35;1m401`), et le motif de mot isolé ne le reconnaissait pas. Les requêtes, les codes de retour et les comptes d'identifiants ne passent pas par ce motif.
 - **Correction** : `garde()` retire maintenant les codes de couleur avant de compter, dans `restes6-mesurer.sh` et dans `restes6-releve.sh`.
-- **Journal de référence** : [cdx-temoin-restes6-avant-2](resultats/cdx-temoin-restes6-avant-2.log), de 11:59:57 à 12:00:00 UTC, code 0. Il donne les mêmes requêtes et les mêmes codes de retour qu'`avant-1`. Le tableau le suit.
+- **Journal de référence** : [cdx-temoin-restes6-avant-2](resultats/cdx-temoin-restes6-avant-2.log), de 11:59:57 à 12:00:00 UTC, code 0. Il donne les mêmes requêtes et les mêmes codes de retour qu'`avant-1`. Le tableau le suit. *(Après relecture du conseiller, chaque cellule a été relue dans `avant-2` : sorties absentes avant chaque essai, comptes de l'affichage du client, somme de la sortie de L1, message de L2.)*
 
 | Essai | Prédit | Mesuré | Verdict |
 |---|---|---|---|
@@ -5755,13 +5759,13 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 | L2 | 18446 : GET basique juste, 404 ; 18449 : sans en-tête, 401 ; 18448 : sans en-tête, 401, non relancé ; échec ; le message ne nomme que l'URL principale, avec « HTTP error 401 » ; 0 ligne « keeping build directory » | exactement ; code 1 ; message conforme ; 0 ligne « keeping build directory » ; journal gardé : 48 lignes, chaque miroir nommé une fois, un seul « 401 » (la ligne d'erreur de l'URL principale), 0 « 404 » ; 0 identifiant | tenu |
 
 **Remarques** :
-- **C0, ports joignables** : 111 et 2049 écoutent aussi sur 0.0.0.0, donc 127.0.0.2 les joint forcément. Les deux ports de `[::]` comptés sont donc ceux-là, et les cinq autres ne sont pas joignables par 127.0.0.2. En tout, neuf ports distincts sont joignables par 127.0.0.2 : les sept de 0.0.0.0, plus 8443 et 22000. Le netrc du démon vaudrait pour chacun, pour tout `builtin:fetchurl` qui le viserait. Les services ne sont pas identifiés.
-- **B2** : un client hors confiance ne peut pas donner son netrc au démon. L'avertissement sur `netrc-file` n'avait été vu dans aucune passe.
+- **C0, ports joignables** : 111 et 2049 écoutent aussi sur 0.0.0.0, donc 127.0.0.2 les joint forcément. Les deux ports de `[::]` comptés sont donc ceux-là, et les cinq autres ne sont pas joignables par 127.0.0.2. En tout, neuf ports distincts sont joignables par 127.0.0.2 : les sept de 0.0.0.0, plus 8443 et 22000. Le netrc du démon vaudrait pour chacun, pour tout `builtin:fetchurl` qui le viserait (déduit de P5, non mesuré ici). Les services ne sont pas identifiés.
+- **B2** : un client hors confiance ne peut pas donner son netrc au démon. *(Corrigé après relecture du conseiller : la première version disait cet avertissement jamais vu. Il figure déjà aux restes, deuxième passe, journal `cdx-temoin-restes2-nix-1`, et quatrième passe, journal `cdx-temoin-restes4-1`.)*
 - **L2 contre DB3** : en store local, l'échec ne laisse qu'un `.lock` (`gigi`, 600) sous le chemin de sortie, sans fichier vide (relevé à blanc, V3). Dans le store du démon, un échec de `builtin:fetchurl` laisse un fichier vide et un `.lock` (fait non prévu de la cinquième passe, revu ici sur B1, B2 et R1).
 
 **Compléments, avant la fenêtre** :
 - **`apres` à blanc** : journal [cdx-temoin-restes6-apres-1](resultats/cdx-temoin-restes6-apres-1.log), de 12:00:04 à 12:00:05 UTC, code 0, rien de posé. R1 se comporte comme B1, et le bloc de clôture conclut « FENÊTRE FERMÉE ». Le journal `apres` de la vraie fenêtre sera donc le numéro 2.
-- **Relevé à blanc** : journal [cdx-temoins-restes6-releve-1](resultats/cdx-temoins-restes6-releve-1.log), de 12:00:09 à 12:00:10 UTC, code 0. Il donne 0 identifiant dans les journaux gardés, les copies, les dossiers `sorties-*` et le store local. V4 n'a rien à relever, faute de journal `pendant`. Le dossier de la cinquième passe compte 55 fichiers, comme en C0. Le relevé de la vraie fenêtre sera donc le numéro 2.
+- **Relevé à blanc** : journal [cdx-temoins-restes6-releve-1](resultats/cdx-temoins-restes6-releve-1.log), de 12:00:09 à 12:00:10 UTC, code 0. Il donne 0 identifiant dans les journaux gardés, les copies, les dossiers `sorties-*` et le store local. V4 n'a rien à relever, faute de journal `pendant`. Le dossier de la cinquième passe compte 55 fichiers, comme en C0. Le relevé de la vraie fenêtre sera donc le numéro 2. *(Ajouté après relecture du conseiller.)* Le calcul des bornes de V4 a été essayé hors du script, sur la première ligne d'`avant-2` et la dernière d'`apres-1` : il donne 11:58:57 et 12:00:10 UTC.
 - **Chemins de code jamais lancés avant la fenêtre** :
   - la garde d'entrée de `pendant` ;
   - un essai dans le store du démon avec `--keep-failed` (DC2) : `--keep-failed` n'a tourné qu'en store local (L2) ;
