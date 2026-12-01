@@ -1,0 +1,7 @@
+début : 2026-12-01T07:46:26Z ; b38-zot-pod.sh 15ab20add3cdc286… ; étape retour ; crane 0.20.6
+pod "traefik-nix" deleted from essais-nix namespace
+namespace "essais-nix" deleted
+OK   pod et espace retirés (07:46:33)
+fin : 2026-12-01T07:46:33Z ; aucun KO
+après : Error from server (NotFound): namespaces "essais-nix" not found ; pods sur sc-build en cours :  1 kube-system
+image dans Zot (HEAD anonyme) : 200 ; relevé 2026-12-01T07:46:33Z
