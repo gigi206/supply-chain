@@ -1,0 +1,123 @@
+2026-12-01T18:10:08Z
+[2026-12-01T18:10:08Z] mode lancer
+  go.sum de GR : présent, lignes h1 du zip du module : 0 ; go.sum de GS2 : présent
+  GRI recalculée égale à celle du journal n-gosum4-1 : oui
+  GPX recalculée égale à celle du journal n-gosum6-1 : oui
+  clés qui diffèrent entre GRI et GRJ : GOFLAGS HTTPS_PROXY name nom_drv out
+  clés qui diffèrent entre GPX et GPY : GOFLAGS HTTPS_PROXY https_proxy name nom_drv out
+  grj : /nix/store/1s38ml6yrdvw69skf7c6j56mliw2i49s-cdx-temoin-n-gosum-grj-go-modules.drv ; à construire 1 ; GOFLAGS « -trimpath -x » ; HTTPS_PROXY « http://127.0.0.1:18463 » ; https_proxy « non posée »
+    chemin demandé /nix/store/xxah11q6…-cdx-temoin-n-gosum-grj-go-modules : absent
+  gpy : /nix/store/0k6nfgjl65mj3hi5v0jv0virqqgm2w51-cdx-temoin-n-gosum-gpy-go-modules.drv ; à construire 1 ; GOFLAGS « -trimpath -x » ; HTTPS_PROXY « http://127.0.0.1:18464 » ; https_proxy « http://127.0.0.1:18464 »
+    chemin demandé /nix/store/fms2mfza…-cdx-temoin-n-gosum-gpy-go-modules : absent
+  lu (go 1.27.4, ajouté après le passage sec-1) : cmd/go/internal/web/http.go, adresse écrite par -x (celle demandée) et ligne d'erreur :
+       194			res, err = fetch(secure)
+       195			if err == nil {
+       196				fetched = secure
+       197			} else {
+       198				if cfg.BuildX {
+       199					fmt.Fprintf(os.Stderr, "# get %s: %v\n", secure.Redacted(), err)
+       200				}
+  net/http/transport.go, fin du délai du CONNECT (erreur du contexte, sans préfixe) :
+      2015			select {
+      2016			case <-connectCtx.Done():
+      2017				conn.Close()
+      2018				<-didReadResponse
+      2019				return nil, connectCtx.Err()
+      2020			case <-didReadResponse:
+      2021				// resp or err now set
+      2022			}
+      2023			if err != nil {
+      2024				conn.Close()
+      2025				return nil, err
+      2026			}
+  ports à l'écoute : 18459 0 ; 18465 0 ; 18463 0 ; 18464 0
+[2026-12-01T18:10:12Z] témoins de proxy-filtre.py, sans réseau (cible retenue : 127.0.0.1:18459)
+  proxy-filtre.py : port 18463 à l'écoute : 1
+  CONNECT vers la cible retenue, curl --max-time 3 : code 28 ; 3 s ; curl: (28) Connection timed out after 3001 milliseconds
+  CONNECT vers 127.0.0.1:18465 (fermé, non retenu) : curl code 7 ; curl: (7) CONNECT tunnel failed, response 502
+  GET par le proxy : curl code 0 ; statut 405
+  proxy de banc arrêté ; port 18463 à l'écoute : 0
+    | écoute 127.0.0.1:18463, cible retenue 127.0.0.1:18459
+    | n1 RETENU 127.0.0.1:18459
+    | n1 ABANDON 127.0.0.1:18459 durée 3.0 s reçus 0
+    | n2 ÉCHEC 127.0.0.1:18465 ConnectionRefusedError (502)
+    | n3 REFUS méthode GET (405)
+[2026-12-01T18:10:17Z] témoins de proxy-journal.py, sans réseau
+  proxy-journal.py : port 18464 à l'écoute : 1
+  CONNECT vers 127.0.0.1:18459 (fermé) : curl code 7 ; curl: (7) CONNECT tunnel failed, response 502
+  proxy de banc arrêté ; port 18464 à l'écoute : 0
+    | écoute 127.0.0.1:18464
+    | n1 ÉCHEC 127.0.0.1:18459 ConnectionRefusedError (502)
+[2026-12-01T18:10:17Z] grj : voie de GR, sum.golang.org:443 retenu par le proxy de banc
+  proxy-filtre.py : port 18463 à l'écoute : 1
+  code 1 ; « got: » de Nix absent ; durée 64 s
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « context deadline exceeded » : 4 ; « proxyconnect » : 0 ; « Bad Gateway » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath -x
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-proxy: HTTPS_PROXY=http://127.0.0.1:18463
+  gs-proxy: https_proxy définie, vide
+  gs-proxy: NO_PROXY définie, vide
+  gs-proxy: no_proxy définie, vide
+    | cdx-temoin-n-gosum-grj-go-modules> go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded
+    |        > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded
+  chemin demandé /nix/store/xxah11q6…-cdx-temoin-n-gosum-grj-go-modules : absent, invalide
+  proxy de banc arrêté ; port 18463 à l'écoute : 0
+  lignes « # get » : 4 ; demandes (sans issue) : 2 ; issues : 2
+  « # get » vers /sumdb/sum.golang.org/supported : 0 ; vers https://sum.golang.org/ : 4 ; vers un autre hôte : 0
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded
+  proxy-filtre : 1 retenus, 1 abandons, 0 plafonds, 0 tunnels ouverts, 0 échecs, 0 refus, 0 erreurs
+    | écoute 127.0.0.1:18463, cible retenue sum.golang.org:443
+    | n1 RETENU sum.golang.org:443
+    | n1 ABANDON sum.golang.org:443 durée 60.1 s reçus 0
+[2026-12-01T18:11:22Z] gpy : GP à travers le proxy de banc, GOFLAGS « -trimpath -x »
+  proxy-journal.py : port 18464 à l'écoute : 1
+  code 1 ; « got: » de Nix absent ; durée 22 s
+  « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « hash mismatch in fixed-output » : 0 ; « context deadline exceeded » : 0 ; « proxyconnect » : 0 ; « Bad Gateway » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=https://proxy.golang.org,direct
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath -x
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-proxy: HTTPS_PROXY=http://127.0.0.1:18464
+  gs-proxy: https_proxy=http://127.0.0.1:18464
+  gs-proxy: NO_PROXY définie, vide
+  gs-proxy: no_proxy définie, vide
+    | cdx-temoin-n-gosum-gpy-go-modules> verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch
+    | cdx-temoin-n-gosum-gpy-go-modules>      downloaded: h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    | cdx-temoin-n-gosum-gpy-go-modules>      go.sum:     h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    | cdx-temoin-n-gosum-gpy-go-modules> SECURITY ERROR
+    |        > verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch
+    |        >       downloaded: h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    |        >     go.sum:     h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    |        > SECURITY ERROR
+  chemin demandé /nix/store/fms2mfza…-cdx-temoin-n-gosum-gpy-go-modules : absent, invalide
+  proxy de banc arrêté ; port 18464 à l'écoute : 0
+  proxy : 17 ouverts, 17 fermés, 0 échecs, 0 refus, 0 erreurs
+    proxy.golang.org:443 : 16 tunnels, montant 360987 octets, descendant 88791966 octets
+    storage.googleapis.com:443 : 1 tunnels, montant 12725 octets, descendant 6173860 octets
+    tunnel n13 proxy.golang.org:443 : descendant 11434 octets
+    tunnel n2 proxy.golang.org:443 : descendant 11434 octets
+    tunnel n3 proxy.golang.org:443 : descendant 11434 octets
+    tunnel n5 proxy.golang.org:443 : descendant 11434 octets
+    tunnel n17 storage.googleapis.com:443 : descendant 6173860 octets
+    tunnel n16 proxy.golang.org:443 : descendant 88620469 octets
+  lignes « # get » : 4097 ; demandes (sans issue) : 2052 ; issues : 2045
+  hôtes des « # get » :  4097 proxy.golang.org 
+  demandes par genre : .info 410 ; .mod 1501 ; .zip 141 ; @v/list 0 ; /sumdb/ 0 ; autres 0
+  statuts des issues :  2045 200 OK 
+  zip du module refusé (cloud.google.com/go/auth/@v/v0.24.1-0.20261001053825-dbc26066f70a.zip) : # get https://proxy.golang.org/cloud.google.com/go/auth/@v/v0.24.1-0.20261001053825-dbc26066f70a.zip;# get https://proxy.golang.org/cloud.google.com/go/auth/@v/v0.24.1-0.20261001053825-dbc26066f70a.zip: 200 OK;
+  zip rendus 200 OK : 134, dont 126 présents dans l'ancienne sortie, 175985806 octets à la taille de l'ancienne sortie
+  parmi eux, de plus de 30 Mo : github.com/klauspost/compress/@v/v1.20.4.zip (40557599) github.com/traefik/yaegi/v2/@v/v2.0.0.zip (42134044)
+[2026-12-01T18:11:45Z] fin
+CODE DE SORTIE 0
+2026-12-01T18:11:45Z

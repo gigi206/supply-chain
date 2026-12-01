@@ -1,0 +1,140 @@
+2026-12-01T18:10:10Z
+[2026-12-01T18:10:10Z] mode lancer
+  go : go version go1.27.4 linux/amd64 ; GOROOT sous env -i /nix/store/94mdpmz6…-go-1.27.4/share/go ; réglages de construction de go :  build CGO_ENABLED=0 
+  ancienne sortie, cloud.google.com/go/auth/oauth2adapt@v0.3.1 : .info présent ; .mod présent ; .zip présent ; sonde supported : absente
+  go.sum « absente » (de GR) : 1 ligne(s), ligne h1 du zip 0, ligne /go.mod 1 ; « origine » : 2 lignes, ligne h1 du zip 1
+  /etc/hosts du poste : regular file, sum.golang.org 0 fois ; fichier de GRF : 21 lignes, dernière « 192.0.2.1 sum.golang.org »
+  /etc/resolv.conf du poste : nameserver 127.0.0.53 
+  port 53 en écoute, UDP : 127.0.0.53%lo:53 127.0.0.54:53 ; autres adresses : 7, dont joker (0.0.0.0, *, [::]) : 0
+  port 53 en écoute, TCP : 127.0.0.53%lo:53 127.0.0.54:53 ; autres adresses : 7, dont joker (0.0.0.0, *, [::]) : 0
+  lu (go 1.27.4, ajouté après le passage sec-1) : net/dnsclient_unix.go, fichiers d'abord, sans DNS si le fichier hosts donne une adresse :
+       638	func (r *Resolver) goLookupIPCNAMEOrder(ctx context.Context, network, name string, order hostLookupOrder, conf *dnsConfig) (addrs []IPAddr, cname dnsmessage.Name, err error) {
+       639		if order == hostLookupFilesDNS || order == hostLookupFiles {
+       640			var canonical string
+       641			addrs, canonical = goLookupIPFiles(name)
+       642	
+       643			if len(addrs) > 0 {
+       644				var err error
+       645				cname, err = dnsmessage.NewName(canonical)
+       646				if err != nil {
+       647					return nil, dnsmessage.Name{}, err
+       648				}
+       649				return addrs, cname, nil
+       650			}
+       651	
+       652			if order == hostLookupFiles {
+       653				return nil, dnsmessage.Name{}, newDNSError(errNoSuchHost, name, "")
+       654			}
+       655		}
+  net/dnsconfig_unix.go, délai et essais par défaut :
+        19	func dnsReadConfig(filename string) *dnsConfig {
+        20		conf := &dnsConfig{
+        21			ndots:    1,
+        22			timeout:  5 * time.Second,
+        23			attempts: 2,
+        24		}
+  net/dnsclient_unix.go, NXDOMAIN :
+       222	func checkHeader(p *dnsmessage.Parser, h dnsmessage.Header) error {
+       223		rcode, hasAdd := extractExtendedRCode(*p, h)
+       224	
+       225		if rcode == dnsmessage.RCodeNameError {
+       226			return errNoSuchHost
+       227		}
+[2026-12-01T18:10:10Z] S1 : go, go.sum d'origine (ligne présente), espace réseau neuf, resolv.conf sur 127.0.0.1, sans faux DNS
+  dans l'espace : 1 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 0 ; nameserver 127.0.0.1 ; faux DNS absent
+  go.sum du module : 2 lignes, dont ligne h1 du zip : 1
+  go mod download : code 0 ; durée 0 s
+  lignes « # get » : 0 ; vers https://sum.golang.org/ : 0 ; dont lookup : 0 ; vers /sumdb/ : 0 ; autres : 0
+  « verifying » : 0 ; « no such host » : 0 ; « i/o timeout » : 0 ; « connection refused » : 0 ; « SECURITY ERROR » : 0 ; « checksum mismatch » : 0
+  base de sommes en cache : pkg/sumdb 0 fichiers ; pkg/mod/cache/download/sumdb 0 fichiers
+  zip du module dans le cache : présent ; ligne h1 du zip dans go.sum après : 1
+  dossier de l'essai effacé : oui
+  code de unshare : 0
+[2026-12-01T18:10:10Z] S2 : getent hosts, espace réseau neuf, faux DNS
+  dans l'espace : 1 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 0 ; nameserver 127.0.0.1 ; faux DNS lancé, 1 ligne d'écoute
+  getent hosts sum.golang.org : code 2 ; durée 0 s ; 
+  faux DNS : 2 questions ;  1 REQ sum.golang.org A 1 REQ sum.golang.org AAAA 0 illisibles
+  code de unshare : 0
+[2026-12-01T18:10:10Z] S3 : getent ahostsv4, fichier hosts de GRF, réseau de l'hôte (adresses IPv4 seules : lecture de fichier)
+  dans l'espace : 18 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 1 ; nameserver 127.0.0.53 ; faux DNS absent
+  getent ahostsv4 sum.golang.org : code 0 ; durée 0 s ; 192.0.2.1       STREAM sum.golang.org 192.0.2.1       DGRAM   
+  code de unshare : 0
+[2026-12-01T18:10:10Z] S4 : getent ahostsv4, resolv.conf de GRS, réseau de l'hôte (bouclage seul)
+  dans l'espace : 18 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 0 ; nameserver 127.0.0.1 ; faux DNS absent
+  getent ahostsv4 sum.golang.org : code 2 ; durée 0 s ; 
+  code de unshare : 0
+  /etc/resolv.conf du poste après : nameserver 127.0.0.53  ; /etc/hosts du poste : sum.golang.org 0 fois
+[2026-12-01T18:10:10Z] gr0 : témoin positif, réseau et résolveur de l'hôte
+  dans l'espace : 18 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 0 ; nameserver 127.0.0.53 ; faux DNS absent
+  go.sum du module : 1 lignes, dont ligne h1 du zip : 0
+  go mod download : code 0 ; durée 0 s
+  lignes « # get » : 14 ; vers https://sum.golang.org/ : 14 ; dont lookup : 2 ; vers /sumdb/ : 0 ; autres : 0
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: 200 OK (0.107s)
+    | # get https://sum.golang.org/tile/8/1/x001/072
+    | # get https://sum.golang.org/tile/8/0/x283/599.p/104
+    | # get https://sum.golang.org/tile/8/3/000.p/4
+    | # get https://sum.golang.org/tile/8/1/x001/107.p/207
+  « verifying » : 0 ; « no such host » : 0 ; « i/o timeout » : 0 ; « connection refused » : 0 ; « SECURITY ERROR » : 0 ; « checksum mismatch » : 0
+  base de sommes en cache : pkg/sumdb 1 fichiers ; pkg/mod/cache/download/sumdb 7 fichiers
+  zip du module dans le cache : présent ; ligne h1 du zip dans go.sum après : 0
+  dossier de l'essai effacé : oui
+  code de unshare : 0
+[2026-12-01T18:10:10Z] grf : /etc/hosts envoie sum.golang.org sur 192.0.2.1
+  dans l'espace : 18 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 1 ; nameserver 127.0.0.53 ; faux DNS absent
+  go.sum du module : 1 lignes, dont ligne h1 du zip : 0
+  go mod download : code 1 ; durée 30 s
+  lignes « # get » : 2 ; vers https://sum.golang.org/ : 2 ; dont lookup : 2 ; vers /sumdb/ : 0 ; autres : 0
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp 192.0.2.1:443: i/o timeout
+    > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp 192.0.2.1:443: i/o timeout
+  « verifying » : 1 ; « no such host » : 0 ; « i/o timeout » : 2 ; « connection refused » : 0 ; « SECURITY ERROR » : 0 ; « checksum mismatch » : 0
+  base de sommes en cache : pkg/sumdb 0 fichiers ; pkg/mod/cache/download/sumdb 0 fichiers
+  zip du module dans le cache : absent ; ligne h1 du zip dans go.sum après : 0
+  dossier de l'essai effacé : oui
+  code de unshare : 0
+[2026-12-01T18:10:40Z] grs : resolv.conf sur 127.0.0.1 (rien n'y écoute)
+  dans l'espace : 18 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 0 ; nameserver 127.0.0.1 ; faux DNS absent
+  go.sum du module : 1 lignes, dont ligne h1 du zip : 0
+  go mod download : code 1 ; durée 0 s
+  lignes « # get » : 2 ; vers https://sum.golang.org/ : 2 ; dont lookup : 2 ; vers /sumdb/ : 0 ; autres : 0
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sum.golang.org on 127.0.0.1:53: read udp <adresse locale>->127.0.0.1:53: read: co
+    > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sum.golang.org on 127.0.0.1:53: read udp <adresse locale>->127.0.0.1:53: read: connection 
+  « verifying » : 1 ; « no such host » : 0 ; « i/o timeout » : 0 ; « connection refused » : 2 ; « SECURITY ERROR » : 0 ; « checksum mismatch » : 0
+  base de sommes en cache : pkg/sumdb 0 fichiers ; pkg/mod/cache/download/sumdb 0 fichiers
+  zip du module dans le cache : absent ; ligne h1 du zip dans go.sum après : 0
+  dossier de l'essai effacé : oui
+  code de unshare : 0
+[2026-12-01T18:10:41Z] grt : resolv.conf sur 192.0.2.1
+  dans l'espace : 18 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 0 ; nameserver 192.0.2.1 ; faux DNS absent
+  go.sum du module : 1 lignes, dont ligne h1 du zip : 0
+  go mod download : code 1 ; durée 10 s
+  lignes « # get » : 2 ; vers https://sum.golang.org/ : 2 ; dont lookup : 2 ; vers /sumdb/ : 0 ; autres : 0
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sum.golang.org on 192.0.2.1:53: read udp <adresse locale>->192.0.2.1:53: i/o time
+    > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sum.golang.org on 192.0.2.1:53: read udp <adresse locale>->192.0.2.1:53: i/o timeout
+  « verifying » : 1 ; « no such host » : 0 ; « i/o timeout » : 2 ; « connection refused » : 0 ; « SECURITY ERROR » : 0 ; « checksum mismatch » : 0
+  base de sommes en cache : pkg/sumdb 0 fichiers ; pkg/mod/cache/download/sumdb 0 fichiers
+  zip du module dans le cache : absent ; ligne h1 du zip dans go.sum après : 0
+  dossier de l'essai effacé : oui
+  code de unshare : 0
+[2026-12-01T18:10:51Z] grn : espace réseau neuf, faux DNS NXDOMAIN
+  dans l'espace : 1 interfaces, lo UNKNOWN ; hosts « hosts: files dns » ; sum.golang.org dans /etc/hosts : 0 ; nameserver 127.0.0.1 ; faux DNS lancé, 1 ligne d'écoute
+  go.sum du module : 1 lignes, dont ligne h1 du zip : 0
+  go mod download : code 1 ; durée 0 s
+  lignes « # get » : 2 ; vers https://sum.golang.org/ : 2 ; dont lookup : 2 ; vers /sumdb/ : 0 ; autres : 0
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sum.golang.org on 127.0.0.1:53: no such host
+    > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp: lookup sum.golang.org on 127.0.0.1:53: no such host
+  « verifying » : 1 ; « no such host » : 2 ; « i/o timeout » : 0 ; « connection refused » : 0 ; « SECURITY ERROR » : 0 ; « checksum mismatch » : 0
+  base de sommes en cache : pkg/sumdb 0 fichiers ; pkg/mod/cache/download/sumdb 0 fichiers
+  zip du module dans le cache : absent ; ligne h1 du zip dans go.sum après : 0
+  dossier de l'essai effacé : oui
+  faux DNS : 2 questions ;  1 REQ sum.golang.org A 1 REQ sum.golang.org AAAA 0 illisibles
+  code de unshare : 0
+  /etc/resolv.conf du poste après : nameserver 127.0.0.53  ; /etc/hosts du poste : sum.golang.org 0 fois
+  dossiers d'essai restants sous n-gosum7-direct : 0
+[2026-12-01T18:10:51Z] fin
+CODE DE SORTIE 0
+2026-12-01T18:10:51Z

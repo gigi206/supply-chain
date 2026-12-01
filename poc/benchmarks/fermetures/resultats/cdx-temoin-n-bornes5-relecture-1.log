@@ -1,0 +1,69 @@
+2026-12-01T18:13:31Z
+[2026-12-01T18:13:31Z] R1 : store
+  NV3 sous NH /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps : présente, valide ; NAR 1081792 octets ; racines 0 ; référents 0
+  NV4, chemin demandé /nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps : présent, invalide
+    type directory ; 0 octets selon du ; 0 fichiers ; 4 dossiers
+    premier niveau : _cacache 
+    sous _cacache/content-v2 : 0 fichiers
+  grj, chemin demandé /nix/store/xxah11q6…-cdx-temoin-n-gosum-grj-go-modules : absent
+  gpy, chemin demandé /nix/store/fms2mfza…-cdx-temoin-n-gosum-gpy-go-modules : absent
+[2026-12-01T18:13:32Z] R2 : go 1.27.4, web/http.go : la ligne d'issue précède la lecture du corps (Body rendu tel quel)
+       252		// Note: accepting a non-200 OK here, so people can serve a
+       253		// meta import in their http 404 page.
+       254		if cfg.BuildX {
+       255			fmt.Fprintf(os.Stderr, "# get %s: %v (%.3fs)\n", fetched.Redacted(), res.Status, time.Since(start).Seconds())
+       256		}
+       257	
+       258		r := &Response{
+       259			URL:        fetched.Redacted(),
+       260			Status:     res.Status,
+       261			StatusCode: res.StatusCode,
+       262			Header:     map[string][]string(res.Header),
+       263			Body:       res.Body,
+       264		}
+[2026-12-01T18:13:32Z] R3 : verrou de NY, jetons d'intégrité
+  entrées par nombre de jetons :  1 1 71 2 
+  jetons par algorithme, tous jetons :  71 sha1 72 sha512 
+  ordre des jetons des entrées à deux jetons :  71 sha1,sha512 
+  prefetch-npm-deps, parse/lock.rs, into_best et algorithmes reconnus :
+       155	    pub fn into_best(self) -> Option<Hash> {
+       156	        self.0.into_iter().max()
+       157	    }
+       158	}
+       159	
+       160	impl PartialOrd for HashCollection {
+       161	    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+       162	        let lhs = self.0.iter().max()?;
+       163	        let rhs = other.0.iter().max()?;
+       164	
+       165	        lhs.partial_cmp(rhs)
+       199	const ALGOS: &[&str] = &["sha1", "sha512"];
+  cache de NV3, algorithmes des chemins : sha512  ; fichiers 66
+[2026-12-01T18:13:32Z] R4 : GPY
+  demandes sans issue : 8
+    github.com/%21azure/azure-sdk-for-go/sdk/internal/@v/v1.13.0.zip (? octets dans l'ancienne sortie)
+    github.com/%21azure/azure-sdk-for-go/sdk/internal/@v/v1.13.0.zip (? octets dans l'ancienne sortie)
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/dns/armdns/@v/v1.2.0.zip (? octets dans l'ancienne sortie)
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/dns/armdns/@v/v1.2.0.zip (? octets dans l'ancienne sortie)
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/privatedns/armprivatedns/v2/@v/v2.0.0.zip (? octets dans l'ancienne sortie)
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/privatedns/armprivatedns/v2/@v/v2.0.0.zip (? octets dans l'ancienne sortie)
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/resourcegraph/armresourcegraph/@v/v0.10.0.zip (? octets dans l'ancienne sortie)
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/resourcegraph/armresourcegraph/@v/v0.10.0.zip (? octets dans l'ancienne sortie)
+  zip de plus de 30 Mo de l'ancienne sortie, et leur sort en GPY :
+    github.com/huaweicloud/huaweicloud-sdk-go-v3/@v/v0.1.223.zip (51206377 octets) : demandé 0, issue 0
+    github.com/klauspost/compress/@v/v1.20.4.zip (40557599 octets) : demandé 1, issue 1
+    github.com/traefik/yaegi/v2/@v/v2.0.0.zip (42134044 octets) : demandé 1, issue 1
+    google.golang.org/api/@v/v0.316.0.zip (52792091 octets) : demandé 0, issue 0
+  tunnels (descendant, octets), dans l'ordre du journal du proxy :
+n6 proxy.golang.org:443 11432 ; n12 proxy.golang.org:443 11434 ; n7 proxy.golang.org:443 11433 ; n8 proxy.golang.org:443 11432 ; n1 proxy.golang.org:443 11434 ; n5 proxy.golang.org:443 11434 ; n10 proxy.golang.org:443 11433 ; n3 proxy.golang.org:443 11434 ; n9 proxy.golang.org:443 11433 ; n4 proxy.golang.org:443 11432 ; n13 proxy.golang.org:443 11434 ; n15 proxy.golang.org:443 11432 ; n2 proxy.golang.org:443 11434 ; n14 proxy.golang.org:443 11433 ; n11 proxy.golang.org:443 11433 ; n17 storage.googleapis.com:443 6173860 ; n16 proxy.golang.org:443 88620469;
+[2026-12-01T18:13:32Z] R5 : GRJ
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded
+    | écoute 127.0.0.1:18463, cible retenue sum.golang.org:443
+    | n1 RETENU sum.golang.org:443
+    | n1 ABANDON sum.golang.org:443 durée 60.1 s reçus 0
+[2026-12-01T18:13:32Z] fin
+CODE DE SORTIE 0
+2026-12-01T18:13:32Z

@@ -7087,6 +7087,7 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
 - *(Ajoutés après relecture du conseiller.)* npm :
   - les certificats non vérifiés par `prefetch-npm-deps` avec une empreinte réelle (L5) : lu, non mesuré ;
   - que le cache garde les archives telles que reçues : supposé, non lu (`cacache.rs`). La prédiction « au moins égaux » de NV2 tient de toute façon.
+- *(Quatrième passe, 01/12 : ces points sont repris par « Bornes restantes, quatrième passe ». Le lien avec storage.googleapis.com y reste déduit, et la voie de GR par le DNS ou un pare-feu n'y est mesurée que pour go lancé directement, hors FOD.)*
 
 Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06, `NIX_HASHED_MIRRORS` par l'environnement du démon, la décision sur le constat M2. S'y ajoute la relecture avant toute poussée de GN et GV, de la lecture des certificats de `prefetch-npm-deps` et de l'écart de GPX.
 
@@ -7220,7 +7221,7 @@ Les corrections sont faites en place, marquées en italique :
   - par défaut, il attend 5 s et essaie 2 fois (`net/dnsconfig_unix.go`, l. 19 à 24) ;
   - un NXDOMAIN donne `errNoSuchHost` (`net/dnsclient_unix.go`, l. 222 à 227).
 - **Volumes de référence** (L7) :
-  - le verrou de NY a 72 adresses `resolved`, dont 66 distinctes. Ses intégrités : 71 en sha1, 1 en sha512 ;
+  - le verrou de NY a 72 adresses `resolved`, dont 66 distinctes. Ses intégrités : 71 en sha1, 1 en sha512 ; *(Corrigé après les verdicts : L7 ne comptait que le premier jeton de chaque intégrité. 71 entrées en ont deux, sha1 puis sha512, et 1 n'a que sha512 ; relecture `n-bornes5-relecture-1`, R3.)*
   - l'ancienne sortie proxyVendor a quatre zip de plus de 30 Mo : 40 557 599, 42 134 044, 51 206 377 et 52 792 091 octets.
 
 **Critère, fixé avant de lancer** : celui du cadrage `267c09ae`. Aucun essai de cette passe ne sert un contenu altéré :
@@ -7380,5 +7381,111 @@ Une réussite de NV3 ne serait donc pas une altération acceptée ; un corps non
 - ce passage, ses verdicts et ses corrections ;
 - NV3 s'il est tenu : un comportement d'outil tiers (certificat non vérifié avec une empreinte réelle), de la famille de la lecture des certificats de la troisième passe, qui reste dans git ;
 - les messages des commits de cette passe.
+
+**Aucune recommandation.**
+
+## Bornes restantes, quatrième passe : verdicts (01/12/2026, 18:15:45 UTC)
+
+**Journaux**, tous sans privilège, de 18:10:08 à 18:11:45 UTC (cadrage commité à 18:10:01 UTC, `de4a35b8`) :
+
+| Essai | Journal | Note |
+|---|---|---|
+| GRJ, GPY | [cdx-temoin-n-gosum7-1](resultats/cdx-temoin-n-gosum7-1.log) | GRJ de 18:10:17 à 18:11:22 UTC, GPY de 18:11:22 à 18:11:45 UTC |
+| GR0, GRF, GRS, GRT, GRN | [cdx-temoin-n-gosum7-direct-1](resultats/cdx-temoin-n-gosum7-direct-1.log) | de 18:10:10 à 18:10:51 UTC, pendant GRJ (ports et espaces distincts) |
+| T4, T5, NV3, NV4 | [cdx-temoin-n-npm-fetch5-1](resultats/cdx-temoin-n-npm-fetch5-1.log) | de 18:10:12 à 18:10:21 UTC, pendant GRJ (port distinct) ; T4 et T5 à 18:10:16 UTC |
+| relecture | [cdx-temoin-n-bornes5-relecture-1](resultats/cdx-temoin-n-bornes5-relecture-1.log) | sans prédiction, après lecture des verdicts, à 18:13:31 UTC : store, ligne d'issue de go -x, jetons d'intégrité du verrou, détail de GPY et de GRJ |
+
+Dans les relevés des essais directs, le compte « dont lookup » compte des **lignes** : une demande et son issue font 2.
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| GRJ | échec, sans « got: » ; chemin demandé absent et invalide ; 1 « building » ; « gs-proxy: » et « gs-env: » prédits ; 0 « # get » vers `supported` ; **exactement une** demande `lookup` et une issue « context deadline exceeded » ; 0 autre hôte ; « verifying module: … context deadline exceeded » ; 0 « proxyconnect », 0 « Bad Gateway », 0 « checksum mismatch », 0 « SECURITY ERROR » ; au moins 60 s ; 1 RETENU, 1 ABANDON entre 59 et 61 s, 0 octet ; issue (b) | tout, exactement, sauf **deux** demandes `lookup`, chacune avec son issue « Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded ». Message : « go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded » ; 64 s ; proxy : 1 RETENU, 1 ABANDON après 60.1 s, 0 octet reçu | **tenu, avec un écart** (compte des demandes) |
+| GPY | comme GPX ; « gs-env: GOFLAGS=-trimpath -x » ; au moins une « # get », toutes vers proxy.golang.org ; **0 vers `/sumdb/`** ; zip du module refusé : demande et « 200 OK » ; storage.googleapis.com relevé ; 0 « ÉCHEC », 0 « REFUS » | exactement : 4 097 lignes « # get », toutes vers proxy.golang.org, 0 vers `/sumdb/`. Demandes : 410 `.info`, 1 501 `.mod`, 141 `.zip`. Issues : 2 045, toutes « 200 OK ». Le zip du module refusé : demandé, « 200 OK ». Proxy : 16 tunnels vers proxy.golang.org:443 (88 791 966 octets descendants), 1 vers storage.googleapis.com:443 (6 173 860) ; 0 « ÉCHEC », 0 « REFUS » ; 22 s | tenu |
+| GR0 | code 0 ; demande `lookup` et « 200 OK » ; au moins une « # get » vers `/tile/` ; 0 autre hôte ; caches de la base non vides ; zip en cache | exactement : « 200 OK (0.107s) » ; 6 tuiles, toutes « 200 OK » ; 1 et 7 fichiers dans les deux caches ; zip présent. La ligne h1 du zip n'est **pas** ajoutée au go.sum (relevé) | tenu |
+| GRF | échec ; « dial tcp 192.0.2.1:443: i/o timeout » ; au moins 30 s ; 0 « no such host », 0 « connection refused » | exactement ; 30 s. Zip absent du cache après l'échec (relevé) | tenu |
+| GRS | échec ; « lookup sum.golang.org on 127.0.0.1:53: » puis une lecture UDP « connection refused » ; moins de 5 s ; 0 « i/o timeout » | exactement : « dial tcp: lookup sum.golang.org on 127.0.0.1:53: read udp <adresse locale>->127.0.0.1:53: read: connection refused » ; 0 s | tenu |
+| GRT | échec ; « lookup sum.golang.org on 192.0.2.1:53: » puis « i/o timeout » ; au moins 10 s ; 0 « connection refused » | exactement : « … read udp <adresse locale>->192.0.2.1:53: i/o timeout » ; 10 s | tenu |
+| GRN | échec ; « lookup sum.golang.org on 127.0.0.1:53: no such host » ; moins de 5 s ; au moins une question, toutes sur sum.golang.org | exactement ; 0 s ; 2 questions (A et AAAA) | tenu |
+| T4 | code 0, 200, corps conforme au sha512 du verrou ; 1 REQ, 1 RÉP conforme | exactement (`debug-4.3.4.tgz`) | tenu |
+| T5 | code 60 ; rupture sans requête | exactement : « RUPTURE … après 0 requêtes (ConnectionResetError) » | tenu |
+| NV3 | code 0 ; 1 « building » ; sortie sous NH valide, de dériveur NV3 ; « nv-proxy: » prédits ; CONNECT vers les deux registres seulement ; 0 rupture sans requête, 0 « ÉCHEC », 0 « REFUS » ; REQ en GET, entre 66 et 72 ; chemins = les 66 adresses du verrou ; RÉP en 200 ; corps conformes 66 sur 66 ; cache : 66 fichiers, 66 égaux à leur chemin, 66 égaux à un corps reçu | exactement : 17 CONNECT (16 vers registry.yarnpkg.com, 1 vers registry.npmjs.org) ; 66 REQ, `Accept-Encoding: deflate,gzip,br,zstd` ; 66 RÉP en 200, sans `Content-Encoding` ; 66 corps conformes, pour chaque jeton de l'intégrité ; cache : 66 fichiers sous sha512, 947 124 octets ; 2 s | tenu |
+| NV4 | échec, sans « got: », 0 « hash mismatch » ; **chemin demandé absent** et invalide ; 1 « building » ; « couldn't fetch … » avec une erreur de certificat ; au moins un CONNECT, 0 REQ, 0 RÉP, au moins une rupture sans requête ; durée sans prédiction | tout, sauf le chemin demandé, **présent** et invalide. Message : « couldn't fetch node_modules/debug at https://registry.npmjs.org/debug/-/debug-4.3.4.tgz: the server certificate could not be validated », puis « [60] SSL peer certificate or SSH remote key was not OK » ; 16 CONNECT, 16 ruptures sans requête ; 2 s, garde non atteinte | **tenu, avec un écart** (état du store) |
+
+**Trois écarts**, et une erreur du cadrage :
+- **GRJ, deux demandes `lookup`** au lieu d'une :
+  - les deux ont échoué sur le même délai. Le proxy n'a reçu qu'un CONNECT, retenu 60.1 s, et l'essai a duré 64 s : deux demandes à la suite auraient pris au moins 120 s ;
+  - que les deux demandes aient attendu le même CONNECT est **déduit** ; le partage d'une connexion en cours par `net/http` n'est pas lu ;
+  - pourquoi la FOD fait deux demandes, quand go lancé directement sur ce seul module n'en fait qu'une, n'est pas lu ;
+  - l'issue (b) n'en dépend pas.
+- **NV4, chemin demandé présent** :
+  - la relecture (R1) trouve un dossier `_cacache` et 4 dossiers vides : 0 fichier, 0 octet selon `du`. Il est invalide pour Nix ;
+  - la prédiction généralisait la mesure de GB (`gomod` : un échec du constructeur ne laisse rien). Elle ne vaut pas pour cette FOD ;
+  - pourquoi Nix laisse ce chemin n'est pas lu.
+- **Erreur du cadrage, L7** :
+  - la lecture comptait le premier jeton de chaque intégrité. 71 entrées du verrou en ont deux (sha1 puis sha512), et 1 n'a que sha512 (R3) ;
+  - `into_best` prend le plus fort (`parse/lock.rs`, l. 155 et 156) : les chemins du cache de NV3, tous en sha512, sont donc bien tirés du verrou ;
+  - corrigé en place, dans le cadrage.
+
+**Ce que la passe établit**, sur ces essais seulement :
+- **`gomod`, base de sommes injoignable par la voie de GR** :
+  - dans la FOD, un CONNECT vers sum.golang.org laissé sans réponse fait refuser la ligne retirée, après le délai d'une minute de go (GRJ). C'est l'issue (b) ;
+  - go 1.27.4 lancé directement, avec l'environnement de la FOD, refuse la ligne retirée par « verifying module: … » dans quatre cas :
+    - sum.golang.org mis sur une adresse qui ne répond pas, par `/etc/hosts` (GRF) ;
+    - un résolveur qui refuse (GRS) ;
+    - un résolveur qui ne répond pas (GRT) ;
+    - un NXDOMAIN (GRN).
+    Sur le même montage, sans obstacle, go joint sum.golang.org et accepte (GR0) ;
+  - avec GD, GT, GB et GRI, **neuf formes d'une base injoignable donnent le refus**, sur ce module. Aucune ne donne l'acceptation.
+- **`gomod`, GPY** :
+  - **aucune requête vers la base de sommes** : 0 « # get » vers `/sumdb/`, et 0 vers un hôte autre que proxy.golang.org. Le go.sum de GS2 a toutes ses lignes ;
+  - avant le refus, 141 zip sont demandés, et 134 ont une issue « 200 OK ». go écrit cette issue avant de lire le corps (R2) : « 200 OK » ne dit pas que le zip a été reçu en entier ;
+  - le zip du module refusé est demandé à proxy.golang.org, avec l'issue « 200 OK ». go n'écrit pas une éventuelle redirection : le chemin suivi n'est pas relevé ;
+  - **lien avec storage.googleapis.com, toujours déduit** :
+    - deux zip de plus de 30 Mo ont une issue « 200 OK » : `klauspost/compress` (40 557 599 octets) et `traefik/yaegi/v2` (42 134 044) ;
+    - le tunnel vers storage.googleapis.com a reçu 6 173 860 octets, moins que chacun ;
+    - un transfert coupé par le refus s'accorde avec ces chiffres, sans le prouver ;
+  - ce que GPY dit de GPX et de GP passe par la même dérivation, à `GOFLAGS`, à la variable de proxy, au nom et au relevé près.
+- **npm, NV3** :
+  - avec l'empreinte réelle, `prefetch-npm-deps` a accepté le certificat de banc, qu'il ne peut pas vérifier. La FOD a réussi sous NH, à travers le proxy à terminaison TLS. La lecture L5 est mesurée ;
+  - **provenance au niveau de l'adresse** : 66 GET, exactement les 66 adresses distinctes du verrou, sur les deux hôtes du verrou ; tous en 200, sans `Content-Encoding` ;
+  - **forme du cache** : 66 fichiers. Chacun a l'empreinte sha512 de son chemin, tirée du verrou, et est identique à un corps reçu par le proxy. Les archives sont gardées **telles que reçues** et **conformes au verrou** ;
+  - une altération à travers ce proxy n'est pas essayée.
+- **npm, NV4** : avec l'empreinte fausse, le certificat est vérifié et refusé en 2 s, avant toute requête. Rien n'est passé par le proxy. Que isahc tienne ce refus pour définitif est **déduit de la durée** (aucune reprise visible) ; sa source n'est pas lue.
+
+**Bornes** :
+- go 1.27.4, un module ; Nix 2.34.9 ; nixpkgs `9de57ddb` ; npm, un scénario ; un seul poste.
+- GRJ figure le pare-feu au niveau du proxy.
+- Les essais directs sont go lancé directement, avec « hosts: files dns » et sans le bac à sable de Nix : **la FOD elle-même n'est pas mesurée sous un DNS ou un pare-feu changés**. GRF et GRT emploient une adresse de documentation ; GRN, un faux résolveur, dans un espace sans réseau.
+- GPY : go n'écrit ni les redirections ni la fin des corps.
+- NV3 et NV4 : certificat de banc aux bons noms ; amont vérifié par le magasin du poste.
+
+**Restent non mesurés**, sans prétendre à l'exhaustivité :
+- **`gomod`** :
+  - la FOD elle-même avec un résolveur changé ou derrière un pare-feu qui jette les paquets. Le démon construit la FOD avec le réseau et le résolveur de l'hôte : **sans privilège, cela ne se mesure plus** ;
+  - la ligne `hosts` du poste (mdns4_minimal, mymachines), remplacée dans chaque espace ;
+  - pourquoi deux demandes `lookup` dans GRJ, et le partage d'un seul CONNECT ;
+  - le lien entre le tunnel vers storage.googleapis.com et une redirection.
+- **npm** :
+  - une altération à travers le proxy, avec l'empreinte réelle ;
+  - un certificat au mauvais nom ;
+  - le classement d'un refus de certificat par isahc ;
+  - pourquoi Nix garde le chemin invalide de NV4.
+- **yarn 4** : le vrai checksum du paquet privé. Le mesurer demande d'envoyer un nom privé au registre public : **borne composée, non lancée**.
+
+Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06, `NIX_HASHED_MIRRORS` par l'environnement du démon, la décision sur le constat M2. S'y ajoute la relecture avant toute poussée de cette passe, de NV3 surtout.
+
+**Sur le poste** (relecture, R1) :
+- **dans le store, sans racine** :
+  - NV3 : la sortie valide `rhw9s654…`, NAR de 1 081 792 octets, 0 racine, 0 référent ;
+  - NV4 : le chemin invalide `dkfcf452…`, des dossiers vides ;
+  - GRJ et GPY ne laissent rien ;
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum7`, `n-gosum7-direct` et `n-npm-fetch5` (certificat et clé de banc compris). Les dossiers d'essai des essais directs sont déjà effacés ;
+- rien d'autre n'est effacé. L'effacement des deux chemins du store est demandé au propriétaire.
+
+**Corrigés ou bornés en place** :
+- L7, dans le cadrage de cette passe ;
+- la liste « Restent non mesurés » de la troisième passe, qui renvoie ici.
+
+**À relire avant toute poussée, en plus** : ce passage et son cadrage, NV3 surtout (comportement d'outil tiers), et les messages des commits de cette passe.
 
 **Aucune recommandation.**

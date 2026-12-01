@@ -1,0 +1,102 @@
+2026-12-01T18:10:12Z
+[2026-12-01T18:10:12Z] mode lancer ; « got: » de NV0 (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch5/src
+  verrou identique à celui de n-npm-fetch3 : oui
+  NV0 recalculée égale à NF0 (journal cdx-temoin-n-npm-fetch2-1.log) : oui
+  NV2 recalculée égale à celle du journal cdx-temoin-n-npm-fetch4-1.log : oui
+  NV3 : /nix/store/6z5j0i80qd06zxyd1ab6al7mv09n011z-cdx-temoin-n-npm-nv3-npm-deps.drv
+  NV4 : /nix/store/pdfc9cvnk91g3l9wzzzh6gn7fhjqs2hx-cdx-temoin-n-npm-nv4-npm-deps.drv
+  attributs structurés : NV3 false, NV4 false
+  clés d'env qui diffèrent entre NV2 et NV3 : SSL_CERT_FILE buildPhase hash name out outputHash preBuild
+  clés d'env qui diffèrent entre NV2 et NV4 : name out preBuild
+  nv3 : SSL_CERT_FILE /no-cert-file.crt (présent sur le poste : non) ; outputHash sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; port du proxy dans preBuild : HTTPS_PROXY=http://127.0.0.1:18462
+  nv4 : SSL_CERT_FILE /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt (présent sur le poste : oui) ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; port du proxy dans preBuild : HTTPS_PROXY=http://127.0.0.1:18462
+  sortie de NV3 sous NH /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps : absente ; égale à celle de la dérivation : oui ; chemin demandé de NV4 /nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps : absent
+  adresses resolved du verrou : 72, distinctes 66
+  port à l'écoute : 18462 0
+  certificat de banc : openssl code 0 ; subject=CN=banc-mitm-fermetures ; SAN  DNS:registry.yarnpkg.com, DNS:registry.npmjs.org ; basicConstraints  CA:TRUE ; clé : droits 600, dossier 700
+[2026-12-01T18:10:15Z] témoins du proxy à terminaison TLS, sans réseau (espace réseau neuf, lo seule)
+  T1, --cacert du certificat de banc : curl code 0 ; statut 502 ; 
+  T2, magasin du poste seul : curl code 60 ; statut 000 ; curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+  T3, GET en clair par le proxy : curl code 0 ; statut 405
+  code de unshare : 0
+    | écoute 127.0.0.1:18462
+    | n1 CONNECT registry.npmjs.org:443
+    | n1 REQ GET registry.npmjs.org /temoin-banc ae=aucun
+    | n1 ÉCHEC registry.npmjs.org:443 gaierror (502)
+    | n1 FERMÉ registry.npmjs.org:443 requêtes 1
+    | n2 CONNECT registry.npmjs.org:443
+    | n2 RUPTURE registry.npmjs.org:443 après 0 requêtes (ConnectionResetError)
+    | n2 FERMÉ registry.npmjs.org:443 requêtes 0
+    | n3 REFUS méthode GET (405)
+[2026-12-01T18:10:16Z] témoins avec réseau : l'archive du verrou sur registry.npmjs.org, par le proxy à terminaison TLS
+  proxy à terminaison TLS : port 18462 à l'écoute : 1
+  T4, --cacert : curl code 0 ; statut 200 ; adresse https://registry.npmjs.org/debug/-/debug-4.3.4.tgz ; corps reçu par curl égal à l'intégrité du verrou (sha512) : oui
+  T5, magasin du poste seul : curl code 60 ; statut 000 ; curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+  proxy arrêté ; port 18462 à l'écoute : 0
+    journal : {'CONNECT': 2, 'FERMÉ': 2, 'REQ': 1, 'RUPTURE': 1, 'RÉP': 1}
+    CONNECT par cible : {'registry.npmjs.org:443': 2}
+    RUPTURE : {'registry.npmjs.org:443 après 0 requêtes (ConnectionResetError)': 1}
+    REQ : 1 ; méthodes {'GET': 1} ; chemins distincts 1 ; Accept-Encoding {'ae=aucun': 1}
+    RÉP : 1 ; statuts {'200': 1} ; encodages {'aucun': 1}
+    adresses distinctes du verrou : 66 ; demandées : 1 ; non demandées : 65 ; demandes hors du verrou : 0
+    adresses du verrou à plusieurs intégrités : 0
+    corps reçus en 200 face à l'intégrité du verrou : conformes 1 ; non conformes 0 ; adresses sans réponse 200 : 65
+[2026-12-01T18:10:17Z] NV3 : empreinte réelle (NH), nom neuf, par le proxy à terminaison TLS
+  proxy à terminaison TLS : port 18462 à l'écoute : 1
+  proxy arrêté ; port 18462 à l'écoute : 0
+  code 0 ; /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps ; « got: » absent ; durée 2 s ; lignes « building » : 1
+  nv-proxy: HTTPS_PROXY=http://127.0.0.1:18462
+  nv-proxy: https_proxy=http://127.0.0.1:18462
+  nv-proxy: HTTP_PROXY définie, vide
+  nv-proxy: http_proxy définie, vide
+  nv-proxy: ALL_PROXY définie, vide
+  nv-proxy: all_proxy définie, vide
+  nv-proxy: NO_PROXY définie, vide
+  nv-proxy: no_proxy définie, vide
+  sortie sous NH /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps : présente, valide ; dériveur /nix/store/6z5j0i80…-cdx-temoin-n-npm-nv3-npm-deps.drv
+    journal : {'CONNECT': 17, 'FERMÉ': 17, 'REQ': 66, 'RÉP': 66}
+    CONNECT par cible : {'registry.npmjs.org:443': 1, 'registry.yarnpkg.com:443': 16}
+    REQ : 66 ; méthodes {'GET': 66} ; chemins distincts 66 ; Accept-Encoding {'ae=deflate,gzip,br,zstd': 66}
+    RÉP : 66 ; statuts {'200': 66} ; encodages {'aucun': 66}
+    adresses distinctes du verrou : 66 ; demandées : 66 ; non demandées : 0 ; demandes hors du verrou : 0
+    adresses du verrou à plusieurs intégrités : 0
+    corps reçus en 200 face à l'intégrité du verrou : conformes 66 ; non conformes 0 ; adresses sans réponse 200 : 0
+    cache : 66 fichiers, 947124 octets, algorithmes des chemins {'sha512': 66} ; empreinte égale au chemin : 66 ; égale à un corps reçu par le proxy (sha1 et sha512) : 66
+[2026-12-01T18:10:19Z] NV4 : empreinte fausse, nom neuf, par le proxy à terminaison TLS ; garde de 960 s
+  proxy à terminaison TLS : port 18462 à l'écoute : 1
+  proxy arrêté ; port 18462 à l'écoute : 0
+  code 1 ; « got: » absent ; durée 2 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  nv-proxy: HTTPS_PROXY=http://127.0.0.1:18462
+  nv-proxy: https_proxy=http://127.0.0.1:18462
+  nv-proxy: HTTP_PROXY définie, vide
+  nv-proxy: http_proxy définie, vide
+  nv-proxy: ALL_PROXY définie, vide
+  nv-proxy: all_proxy définie, vide
+  nv-proxy: NO_PROXY définie, vide
+  nv-proxy: no_proxy définie, vide
+  nv-proxy: HTTPS_PROXY=http://127.0.0.1:18462
+  nv-proxy: https_proxy=http://127.0.0.1:18462
+  nv-proxy: HTTP_PROXY définie, vide
+  nv-proxy: http_proxy définie, vide
+  nv-proxy: ALL_PROXY définie, vide
+  nv-proxy: all_proxy définie, vide
+  nv-proxy: NO_PROXY définie, vide
+  nv-proxy: no_proxy définie, vide
+    | cdx-temoin-n-npm-nv4-npm-deps> Error: couldn't fetch node_modules/debug at https://registry.npmjs.org/debug/-/debug-4.3.4.tgz: the server certificate could not be validated
+    | cdx-temoin-n-npm-nv4-npm-deps>     [60] SSL peer certificate or SSH remote key was not OK
+    | error: Cannot build '/nix/store/pdfc9cvn…-cdx-temoin-n-npm-nv4-npm-deps.drv'.
+    |        > Error: couldn't fetch node_modules/debug at https://registry.npmjs.org/debug/-/debug-4.3.4.tgz: the server certificate could not be validated
+    |        >     [60] SSL peer certificate or SSH remote key was not OK
+  chemin demandé /nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps : présent, invalide
+    journal : {'CONNECT': 16, 'FERMÉ': 16, 'RUPTURE': 16}
+    CONNECT par cible : {'registry.npmjs.org:443': 1, 'registry.yarnpkg.com:443': 15}
+    RUPTURE : {'registry.yarnpkg.com:443 après 0 requêtes (BrokenPipeError)': 14, 'registry.npmjs.org:443 après 0 requêtes (BrokenPipeError)': 1, 'registry.yarnpkg.com:443 après 0 requêtes (ConnectionResetError)': 1}
+    REQ : 0 ; méthodes {} ; chemins distincts 0 ; Accept-Encoding {}
+    RÉP : 0 ; statuts {} ; encodages {}
+    adresses distinctes du verrou : 66 ; demandées : 0 ; non demandées : 66 ; demandes hors du verrou : 0
+    adresses du verrou à plusieurs intégrités : 0
+    corps reçus en 200 face à l'intégrité du verrou : conformes 0 ; non conformes 0 ; adresses sans réponse 200 : 66
+[2026-12-01T18:10:21Z] fin
+CODE DE SORTIE 0
+2026-12-01T18:10:21Z
