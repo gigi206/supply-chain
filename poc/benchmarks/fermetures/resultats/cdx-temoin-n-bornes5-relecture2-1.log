@@ -1,0 +1,25 @@
+2026-12-01T18:18:26Z
+[2026-12-01T18:18:26Z] Q1 : lignes « # get » préfixées et copies de fin
+  grj : préfixées 2 ; dans la copie de fin (« > ») 2 ; toutes 4
+  gpy : préfixées 4082 ; dans la copie de fin (« > ») 15 ; toutes 4097
+  GRJ, lignes préfixées :
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded
+[2026-12-01T18:18:26Z] Q2 : GPY, lignes préfixées
+  lignes 4082 ; demandes 2043 ; issues 2039
+  hôtes :  4082 proxy.golang.org 
+  demandes par genre : .info 410 ; .mod 1501 ; .zip 132 ; /sumdb/ 0 ; autres 0
+  statuts des issues :  2039 200 OK 
+  demandes répétées : 0
+  zip du module refusé : demandes 1, issues 1 (https://proxy.golang.org/cloud.google.com/go/auth/@v/v0.24.1-0.20261001053825-dbc26066f70a.zip: 200 OK)
+  demandes sans issue : 4 ; issues sans demande : 0
+    github.com/%21azure/azure-sdk-for-go/sdk/internal/@v/v1.13.0.zip
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/dns/armdns/@v/v1.2.0.zip
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/privatedns/armprivatedns/v2/@v/v2.0.0.zip
+    github.com/%21azure/azure-sdk-for-go/sdk/resourcemanager/resourcegraph/armresourcegraph/@v/v0.10.0.zip
+[2026-12-01T18:18:26Z] Q3 : GPY, zip rendus « 200 OK » face à l'ancienne sortie (« %21 » lu « ! »)
+  zip « 200 OK » : 128 ; présents dans l'ancienne sortie : 128 (176947180 octets) ; absents : 0
+  de plus de 30 Mo : github.com/klauspost/compress/@v/v1.20.4.zip (40557599) github.com/traefik/yaegi/v2/@v/v2.0.0.zip (42134044)
+[2026-12-01T18:18:27Z] fin
+CODE DE SORTIE 0
+2026-12-01T18:18:27Z

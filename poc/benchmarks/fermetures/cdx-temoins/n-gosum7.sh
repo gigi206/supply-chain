@@ -81,7 +81,10 @@ releve() { # nom
   nettoye "$l" | grep -E 'verifying|downloaded:|go.sum:|SECURITY|deadline|proxyconnect|Gateway|specified:|got:' | grep -v 'gs-\|# get' | awk '!vu[$0]++' | head -8 | court | sansreq | cut -c1-300 | sed 's/^/    | /'
 }
 gets() { # nom : lignes « # get » de go -x, partie requête retirée
-  nettoye "$O/$1.log" | grep -o '# get https\?://.*' | sansreq > "$O/$1.gets"
+  # (corrigé le 01/12/2026 après le journal n-gosum7-1, sur relecture du conseiller : grep -o prenait aussi la fin du journal
+  #  que Nix répète dans son message d'erreur, lignes « > », et doublait des lignes ; seules les lignes préfixées par le nom
+  #  de la dérivation sont gardées désormais ; voir n-bornes5-relecture2.sh)
+  nettoye "$O/$1.log" | grep "^cdx-temoin-n-gosum-$1-go-modules> # get " | sed "s/^cdx-temoin-n-gosum-$1-go-modules> //" | grep -o '# get https\?://.*' | sansreq > "$O/$1.gets"
   echo "  lignes « # get » : $(wc -l < "$O/$1.gets") ; demandes (sans issue) : $(grep -cv ': ' "$O/$1.gets") ; issues : $(grep -c ': ' "$O/$1.gets")"
 }
 echec() { # nom
@@ -117,7 +120,9 @@ echo "  demandes par genre : .info $(grep -v ': ' "$G" | grep -c '\.info$') ; .m
 echo "  statuts des issues : $(grep ': ' "$G" | sed -E 's/^# get [^ ]*: //; s/ \([0-9.]+s\)$//' | sort | uniq -c | tr -s ' \n' ' ')"
 Z=cloud.google.com/go/auth/@v/v0.24.1-0.20261001053825-dbc26066f70a.zip
 echo "  zip du module refusé ($Z) : $(grep -F "$Z" "$G" | sed -E 's/ \([0-9.]+s\)$//' | tr '\n' ';' | cut -c1-300)"
-grep ': 200 OK' "$G" | grep '\.zip: ' | sed -E 's|^# get https://proxy.golang.org/||; s|: 200 OK.*||' > "$O/gpy.zip200"
+# (corrigé le 01/12/2026 après le journal n-gosum7-1 : les adresses écrivent « %21 » là où les chemins de l'ancienne sortie
+#  ont « ! » ; sans la conversion, ces zip étaient comptés absents de l'ancienne sortie)
+grep ': 200 OK' "$G" | grep '\.zip: ' | sed -E 's|^# get https://proxy.golang.org/||; s|: 200 OK.*||; s/%21/!/g' > "$O/gpy.zip200"
 taille=0; gros=""; n=0
 while read -r p; do
   f=$ANCIEN/$p

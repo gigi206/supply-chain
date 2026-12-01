@@ -6607,7 +6607,7 @@ Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultat
 
 **Le proxy par défaut est lancé cette fois (GP).**
 - Il avait été écarté deux fois pour son coût, pas pour un privilège : environ 374 Mo à télécharger depuis proxy.golang.org. *(Borné par la troisième passe, 01/12/2026 : c'était la taille des zip de l'ancienne sortie, pas un relevé. GPX, la même dérivation à travers un proxy de banc, relève 148 454 484 octets descendants, sur proxy.golang.org et storage.googleapis.com.)*
-- Un échec du constructeur ne laisse pas de chemin dans le store : mesuré pour GB (relecture `n-bornes2-relecture-1`, R1 : chemin demandé absent et invalide). Le script le relève aussi pour GP et GRI.
+- Un échec du constructeur ne laisse pas de chemin dans le store : mesuré pour GB (relecture `n-bornes2-relecture-1`, R1 : chemin demandé absent et invalide). Le script le relève aussi pour GP et GRI. *(Borné le 01/12, quatrième passe : vrai pour ces FOD `gomod`. Pour la FOD npm de NV4, un échec du constructeur laisse le chemin demandé présent et invalide, des dossiers vides : contre-exemple, voir « Bornes restantes, quatrième passe : verdicts ».)*
 
 **Le vrai checksum du paquet privé de yarn n'est pas lancé** ; il reste une borne lue.
 - **Nom privé absent du registre public** (YQ, YU) :
@@ -7399,8 +7399,8 @@ Dans les relevés des essais directs, le compte « dont lookup » compte des **l
 
 | Essai | Prédit | Mesuré | Verdict |
 |---|---|---|---|
-| GRJ | échec, sans « got: » ; chemin demandé absent et invalide ; 1 « building » ; « gs-proxy: » et « gs-env: » prédits ; 0 « # get » vers `supported` ; **exactement une** demande `lookup` et une issue « context deadline exceeded » ; 0 autre hôte ; « verifying module: … context deadline exceeded » ; 0 « proxyconnect », 0 « Bad Gateway », 0 « checksum mismatch », 0 « SECURITY ERROR » ; au moins 60 s ; 1 RETENU, 1 ABANDON entre 59 et 61 s, 0 octet ; issue (b) | tout, exactement, sauf **deux** demandes `lookup`, chacune avec son issue « Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded ». Message : « go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded » ; 64 s ; proxy : 1 RETENU, 1 ABANDON après 60.1 s, 0 octet reçu | **tenu, avec un écart** (compte des demandes) |
-| GPY | comme GPX ; « gs-env: GOFLAGS=-trimpath -x » ; au moins une « # get », toutes vers proxy.golang.org ; **0 vers `/sumdb/`** ; zip du module refusé : demande et « 200 OK » ; storage.googleapis.com relevé ; 0 « ÉCHEC », 0 « REFUS » | exactement : 4 097 lignes « # get », toutes vers proxy.golang.org, 0 vers `/sumdb/`. Demandes : 410 `.info`, 1 501 `.mod`, 141 `.zip`. Issues : 2 045, toutes « 200 OK ». Le zip du module refusé : demandé, « 200 OK ». Proxy : 16 tunnels vers proxy.golang.org:443 (88 791 966 octets descendants), 1 vers storage.googleapis.com:443 (6 173 860) ; 0 « ÉCHEC », 0 « REFUS » ; 22 s | tenu |
+| GRJ | échec, sans « got: » ; chemin demandé absent et invalide ; 1 « building » ; « gs-proxy: » et « gs-env: » prédits ; 0 « # get » vers `supported` ; **exactement une** demande `lookup` et une issue « context deadline exceeded » ; 0 autre hôte ; « verifying module: … context deadline exceeded » ; 0 « proxyconnect », 0 « Bad Gateway », 0 « checksum mismatch », 0 « SECURITY ERROR » ; au moins 60 s ; 1 RETENU, 1 ABANDON entre 59 et 61 s, 0 octet ; issue (b) | tout, exactement, sauf **deux** demandes `lookup`, chacune avec son issue « Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded ». *(Corrigé après relecture du conseiller : **une** demande et son issue. Les deux autres lignes sont la fin du journal que Nix répète dans son message d'erreur ; le relevé les comptait aussi. Relecture `n-bornes5-relecture2-1`, Q1.)* Message : « go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": context deadline exceeded » ; 64 s ; proxy : 1 RETENU, 1 ABANDON après 60.1 s, 0 octet reçu | **tenu, avec un écart** (compte des demandes) *(corrigé : **tenu**, l'écart était une erreur de relevé)* |
+| GPY | comme GPX ; « gs-env: GOFLAGS=-trimpath -x » ; au moins une « # get », toutes vers proxy.golang.org ; **0 vers `/sumdb/`** ; zip du module refusé : demande et « 200 OK » ; storage.googleapis.com relevé ; 0 « ÉCHEC », 0 « REFUS » | exactement : 4 097 lignes « # get », toutes vers proxy.golang.org, 0 vers `/sumdb/`. Demandes : 410 `.info`, 1 501 `.mod`, 141 `.zip`. Issues : 2 045, toutes « 200 OK ». *(Corrigé après relecture du conseiller : ces comptes prenaient aussi les 15 lignes de la fin du journal répétée par Nix. Sur les lignes de go seules : 4 082 lignes, 2 043 demandes (410 `.info`, 1 501 `.mod`, 132 `.zip`), 2 039 issues, toutes « 200 OK » ; Q2.)* Le zip du module refusé : demandé, « 200 OK ». Proxy : 16 tunnels vers proxy.golang.org:443 (88 791 966 octets descendants), 1 vers storage.googleapis.com:443 (6 173 860) ; 0 « ÉCHEC », 0 « REFUS » ; 22 s | tenu |
 | GR0 | code 0 ; demande `lookup` et « 200 OK » ; au moins une « # get » vers `/tile/` ; 0 autre hôte ; caches de la base non vides ; zip en cache | exactement : « 200 OK (0.107s) » ; 6 tuiles, toutes « 200 OK » ; 1 et 7 fichiers dans les deux caches ; zip présent. La ligne h1 du zip n'est **pas** ajoutée au go.sum (relevé) | tenu |
 | GRF | échec ; « dial tcp 192.0.2.1:443: i/o timeout » ; au moins 30 s ; 0 « no such host », 0 « connection refused » | exactement ; 30 s. Zip absent du cache après l'échec (relevé) | tenu |
 | GRS | échec ; « lookup sum.golang.org on 127.0.0.1:53: » puis une lecture UDP « connection refused » ; moins de 5 s ; 0 « i/o timeout » | exactement : « dial tcp: lookup sum.golang.org on 127.0.0.1:53: read udp <adresse locale>->127.0.0.1:53: read: connection refused » ; 0 s | tenu |
@@ -7411,8 +7411,8 @@ Dans les relevés des essais directs, le compte « dont lookup » compte des **l
 | NV3 | code 0 ; 1 « building » ; sortie sous NH valide, de dériveur NV3 ; « nv-proxy: » prédits ; CONNECT vers les deux registres seulement ; 0 rupture sans requête, 0 « ÉCHEC », 0 « REFUS » ; REQ en GET, entre 66 et 72 ; chemins = les 66 adresses du verrou ; RÉP en 200 ; corps conformes 66 sur 66 ; cache : 66 fichiers, 66 égaux à leur chemin, 66 égaux à un corps reçu | exactement : 17 CONNECT (16 vers registry.yarnpkg.com, 1 vers registry.npmjs.org) ; 66 REQ, `Accept-Encoding: deflate,gzip,br,zstd` ; 66 RÉP en 200, sans `Content-Encoding` ; 66 corps conformes, pour chaque jeton de l'intégrité ; cache : 66 fichiers sous sha512, 947 124 octets ; 2 s | tenu |
 | NV4 | échec, sans « got: », 0 « hash mismatch » ; **chemin demandé absent** et invalide ; 1 « building » ; « couldn't fetch … » avec une erreur de certificat ; au moins un CONNECT, 0 REQ, 0 RÉP, au moins une rupture sans requête ; durée sans prédiction | tout, sauf le chemin demandé, **présent** et invalide. Message : « couldn't fetch node_modules/debug at https://registry.npmjs.org/debug/-/debug-4.3.4.tgz: the server certificate could not be validated », puis « [60] SSL peer certificate or SSH remote key was not OK » ; 16 CONNECT, 16 ruptures sans requête ; 2 s, garde non atteinte | **tenu, avec un écart** (état du store) |
 
-**Trois écarts**, et une erreur du cadrage :
-- **GRJ, deux demandes `lookup`** au lieu d'une :
+**Trois écarts**, et une erreur du cadrage : *(Corrigé après relecture du conseiller : la liste compte un écart, NV4, une erreur de relevé, GRJ, et une erreur du cadrage, L7.)*
+- **GRJ, deux demandes `lookup`** au lieu d'une : *(Retiré après relecture du conseiller : **erreur de relevé, pas un écart**. go n'a fait qu'une demande ; les deux autres lignes sont la copie de fin de journal que Nix met dans son message d'erreur (Q1). La déduction du CONNECT partagé et la question des deux demandes tombent avec.)*
   - les deux ont échoué sur le même délai. Le proxy n'a reçu qu'un CONNECT, retenu 60.1 s, et l'essai a duré 64 s : deux demandes à la suite auraient pris au moins 120 s ;
   - que les deux demandes aient attendu le même CONNECT est **déduit** ; le partage d'une connexion en cours par `net/http` n'est pas lu ;
   - pourquoi la FOD fait deux demandes, quand go lancé directement sur ce seul module n'en fait qu'une, n'est pas lu ;
@@ -7435,10 +7435,10 @@ Dans les relevés des essais directs, le compte « dont lookup » compte des **l
     - un résolveur qui ne répond pas (GRT) ;
     - un NXDOMAIN (GRN).
     Sur le même montage, sans obstacle, go joint sum.golang.org et accepte (GR0) ;
-  - avec GD, GT, GB et GRI, **neuf formes d'une base injoignable donnent le refus**, sur ce module. Aucune ne donne l'acceptation.
+  - avec GD, GT, GB et GRI, **neuf formes d'une base injoignable donnent le refus**, sur ce module. Aucune ne donne l'acceptation. *(Précisé après relecture du conseiller : cinq formes dans la FOD (GD, GT, GB, GRI, GRJ) et quatre pour go lancé directement (GRF, GRS, GRT, GRN). Ce ne sont pas neuf mesures de la FOD.)*
 - **`gomod`, GPY** :
   - **aucune requête vers la base de sommes** : 0 « # get » vers `/sumdb/`, et 0 vers un hôte autre que proxy.golang.org. Le go.sum de GS2 a toutes ses lignes ;
-  - avant le refus, 141 zip sont demandés, et 134 ont une issue « 200 OK ». go écrit cette issue avant de lire le corps (R2) : « 200 OK » ne dit pas que le zip a été reçu en entier ;
+  - avant le refus, 141 zip sont demandés, et 134 ont une issue « 200 OK ». go écrit cette issue avant de lire le corps (R2) : « 200 OK » ne dit pas que le zip a été reçu en entier ; *(Corrigé après relecture du conseiller, sur les lignes de go seules (Q2, Q3) : 132 zip demandés, 128 avec l'issue « 200 OK », tous présents dans l'ancienne sortie, 176 947 180 octets. 4 zip restent sans issue au moment du refus. Le proxy a reçu 94 965 826 octets descendants, TLS compris, soit près de la moitié : cela s'accorde avec R2.)*
   - le zip du module refusé est demandé à proxy.golang.org, avec l'issue « 200 OK ». go n'écrit pas une éventuelle redirection : le chemin suivi n'est pas relevé ;
   - **lien avec storage.googleapis.com, toujours déduit** :
     - deux zip de plus de 30 Mo ont une issue « 200 OK » : `klauspost/compress` (40 557 599 octets) et `traefik/yaegi/v2` (42 134 044) ;
@@ -7463,7 +7463,7 @@ Dans les relevés des essais directs, le compte « dont lookup » compte des **l
 - **`gomod`** :
   - la FOD elle-même avec un résolveur changé ou derrière un pare-feu qui jette les paquets. Le démon construit la FOD avec le réseau et le résolveur de l'hôte : **sans privilège, cela ne se mesure plus** ;
   - la ligne `hosts` du poste (mdns4_minimal, mymachines), remplacée dans chaque espace ;
-  - pourquoi deux demandes `lookup` dans GRJ, et le partage d'un seul CONNECT ;
+  - pourquoi deux demandes `lookup` dans GRJ, et le partage d'un seul CONNECT ; *(Retiré après relecture du conseiller : erreur de relevé, une seule demande.)*
   - le lien entre le tunnel vers storage.googleapis.com et une redirection.
 - **npm** :
   - une altération à travers le proxy, avec l'empreinte réelle ;
@@ -7487,5 +7487,33 @@ Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la pla
 - la liste « Restent non mesurés » de la troisième passe, qui renvoie ici.
 
 **À relire avant toute poussée, en plus** : ce passage et son cadrage, NV3 surtout (comportement d'outil tiers), et les messages des commits de cette passe.
+
+**Aucune recommandation.**
+
+### Corrections après relecture du conseiller (01/12/2026, 18:19:44 UTC)
+
+**Seconde relecture**, sans prédiction : [cdx-temoin-n-bornes5-relecture2-1](resultats/cdx-temoin-n-bornes5-relecture2-1.log), à 18:18:26 UTC, script [`n-bornes5-relecture2.sh`](cdx-temoins/n-bornes5-relecture2.sh). Elle ne compte que les lignes « # get » préfixées par le nom de la dérivation, sans la fin du journal que Nix répète dans son message d'erreur.
+
+Les corrections sont faites en place, marquées en italique :
+- **GRJ** :
+  - l'écart « deux demandes `lookup` » est une **erreur de relevé** : go a fait une demande et une issue (Q1). Les deux autres lignes venaient de la copie de fin de journal ;
+  - le verdict devient « tenu ». La déduction d'un CONNECT partagé et la question « pourquoi deux demandes » tombent ;
+  - le message du commit `371ce55b` nomme cet écart. Il n'est pas réécrit et s'ajoute à la liste à relire.
+- **GPY**, recompté sur les lignes de go seules (Q2 et Q3) :
+  - 4 082 lignes, 2 043 demandes (410 `.info`, 1 501 `.mod`, 132 `.zip`) et 2 039 issues, toutes « 200 OK » ;
+  - 128 zip ont l'issue « 200 OK », tous présents dans l'ancienne sortie (176 947 180 octets) ;
+  - 4 zip sont sans issue au moment du refus ;
+  - 0 `/sumdb/`, tout vers proxy.golang.org, et le zip du module refusé : inchangés.
+- **Journaux `n-gosum7-1` et `n-bornes5-relecture-1`** (R4), gardés tels quels :
+  - « 126 présents » et « ? octets » viennent de l'échappement : les adresses écrivent « %21 », les chemins de l'ancienne sortie « ! ». Ce ne sont pas des modules absents ;
+  - les « 8 demandes sans issue » de R4 sont les 4 zip, doublés par la copie de fin de journal.
+- **Scripts** :
+  - `n-gosum7.sh` ne garde plus que les lignes préfixées, et lit « %21 » comme « ! ». Le commentaire est daté ;
+  - `n-bornes5-relecture.sh` reçoit une note : ses comptes R4 et R5 sont remplacés par ceux de la seconde relecture.
+- **« Neuf formes d'une base injoignable »** : précisé en cinq formes dans la FOD (GD, GT, GB, GRI, GRJ) et quatre pour go lancé directement (GRF, GRS, GRT, GRN).
+- **Deuxième passe** : la phrase « Un échec du constructeur ne laisse pas de chemin dans le store » est bornée aux FOD `gomod`. NV4 en est un contre-exemple pour la FOD npm.
+- **Décompte des écarts** : un écart (NV4), une erreur de relevé (GRJ) et une erreur du cadrage (L7).
+
+**À relire avant toute poussée, en plus** : les messages des commits `de4a35b8` (cadrage), `371ce55b` (verdicts, qui nomme l'écart retiré de GRJ) et de ce commit de corrections.
 
 **Aucune recommandation.**

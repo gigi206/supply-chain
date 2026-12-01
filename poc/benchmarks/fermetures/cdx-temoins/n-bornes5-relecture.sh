@@ -6,6 +6,9 @@
 #   R3 : verrou de NY : jetons d'intégrité de chaque entrée (L7 n'avait compté que le premier) ; into_best ;
 #   R4 : GPY : demandes sans issue, zip de plus de 30 Mo, octets par tunnel ;
 #   R5 : GRJ : lignes « # get » et journal du proxy de banc.
+# (Ajouté le 01/12/2026, après le journal n-bornes5-relecture-1 : R4 et R5 lisent les fichiers .gets de n-gosum7.sh, qui
+#  comptaient aussi la fin du journal répétée par Nix, et R4 cherche les zip sans lire « %21 » comme « ! ». Leurs comptes sont
+#  remplacés par ceux de n-bornes5-relecture2.sh.)
 source "$(dirname "$0")/commun.sh"
 court() { sed -E 's|/nix/store/([a-z0-9]{8})[a-z0-9]*|/nix/store/\1…|g'; }
 num() { sed -n "$2,$3p" "$1" | nl -ba -v "$2" | sed 's/^/    /'; }
