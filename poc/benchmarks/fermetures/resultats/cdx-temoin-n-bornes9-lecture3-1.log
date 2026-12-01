@@ -1,0 +1,149 @@
+2026-12-01T23:08:54Z
+[2026-12-01T23:08:54Z] P1 : -mod=mod posé par un crochet (nixpkgs épinglé)
+  recettes de pkgs dont un texte exporte GOFLAGS avec -mod= : 5
+    pkgs/by-name/ev/evcc/package.nix:62:      GOFLAGS="-mod=mod" make assets
+    pkgs/by-name/pe/peirates/package.nix:25:    export GOFLAGS="$GOFLAGS -mod=mod"
+    pkgs/by-name/go/gotools/package.nix:45:    export GOFLAGS="''${GOFLAGS//-mod=vendor/}"
+    pkgs/by-name/go/gomarkdoc/package.nix:25:  # environment. nixpkgs sets GOFLAGS=-mod=vendor, but gomarkdoc's own flag
+    pkgs/by-name/co/coredns/package.nix:91:      GOFLAGS=''${GOFLAGS//-mod=vendor/} CC= GOOS= GOARCH= go generate
+        18	  __structuredAttrs = true;
+        19	
+        20	  vendorHash = "sha256-QwESK8ZTlb0boI+PCvoXYbVG6a47Ws1k8nrc7yQWPtE=";
+        21	
+        22	  proxyVendor = true;
+        23	
+        24	  preBuild = ''
+        25	    export GOFLAGS="$GOFLAGS -mod=mod"
+        26	  '';
+        27	
+        28	  ldflags = [ "-s" ];
+  au README, GN et GV (troisième passe) :
+    7040:| GN | code 0 ; 1 ligne « building » ; 0 « checksum mismatch », 0 « SECURITY ERROR », 0 « hash mismatch » ; 0 fichier de la base de sommes ; `94191bqf…` valide, de dériveur GN ; `.ziph
+    7041:| GV | comme GN, sortie `2g7y78s4…`, « gs-env: » de GLV | exactement. Empreinte NAR égale à X | **tenu : altération acceptée** |
+[2026-12-01T23:08:54Z] P2 : lecture du verrou par prefetch-npm-deps
+        20	    force_git_deps: bool,
+        21	    force_empty_cache: bool,
+        22	) -> anyhow::Result<Vec<Package>> {
+        23	    debug!("parsing lockfile with contents:\n{content}");
+        24	
+        25	    let mut packages = lock::packages(content)
+        26	        .context("failed to extract packages from lockfile")?
+        27	        .into_par_iter()
+        28	        .filter_map(|p| {
+        29	            let n = p.name.clone().unwrap();
+        30	
+        31	            Package::from_lock(p).with_context(|| format!("failed to parse data for {n}")).transpose()
+        32	        })
+        33	        .collect::<anyhow::Result<Vec<_>>>()?;
+        34	
+        35	    if packages.is_empty() && !force_empty_cache {
+    228:            "github.com" => {
+    253:            "bitbucket.org" => {
+    275:            "gitlab.com" => {
+    301:            "git.sr.ht" => {
+[2026-12-01T23:08:54Z] P4 : version du récupérateur et packuments
+  /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv : NPM_FETCHER_VERSION 1
+  /nix/store/7ys3hxs4…-cdx-temoin-n-npm-nr0-npm-deps.drv : NPM_FETCHER_VERSION 1
+       140	    const FULL_DOC: &str = "application/json";
+       141	
+       142	    info!("Fetching {} packuments", package_versions.len());
+       143	
+       144	    package_versions
+       145	        .into_par_iter()
+       146	        .try_for_each(|(package_name, requested_versions)| {
+       147	            let packument_url = get_packument_url("https://registry.npmjs.org", &package_name)?;
+       148	
+       149	            match util::get_url_body_with_retry(&packument_url) {
+       150	                Ok(packument_data) => {
+       151	                    let normalized_data =
+       152	                        normalize_packument(&package_name, &packument_data, &requested_versions)?;
+       153	
+       154	                    // npm's make-fetch-happen uses the URL-encoded form for cache keys
+       155	                    // e.g., "https://registry.npmjs.org/@types%2freact-dom" not "@types/react-dom"
+       156	                    // We must use the encoded form in both the cache key string AND the metadata URL
+  entrées du verrou de NR0 nommées debug : node_modules/body-parser/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;node_modules/debug 4.3.4 sans resolved;node_modules/express/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;node_modules/finalhandler/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;node_modules/send/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;
+[2026-12-01T23:08:54Z] P5 : repli de go vers direct
+       160		var bestErr error
+       161		bestErrRank := notExistRank
+       162		for _, proxy := range proxies {
+       163			err := f(proxy.url)
+       164			if err == nil {
+       165				return nil
+       166			}
+       167			isNotExistErr := errors.Is(err, fs.ErrNotExist)
+       168	
+       169			if proxy.url == "direct" || (proxy.url == "noproxy" && err != errUseProxy) {
+       170				bestErr = err
+       171				bestErrRank = directRank
+       172			} else if bestErrRank <= proxyRank && !isNotExistErr {
+       173				bestErr = err
+       174				bestErrRank = proxyRank
+       175			} else if bestErrRank == notExistRank {
+       176				bestErr = err
+       177			}
+       178	
+       179			if !proxy.fallBackOnError && !isNotExistErr {
+       180				break
+       181			}
+       182		}
+        90	// queryReuse is like Query but also takes a map of module info that can be reused
+        91	// if the validation criteria in Origin are met.
+        92	func queryReuse(ld *Loader, ctx context.Context, path, query, current string, allowed AllowedFunc, reuse map[module.Version]*modinfo.ModulePublic) (*modfetch.RevInfo, error) {
+        93		var info *modfetch.RevInfo
+        94		err := modfetch.TryProxies(func(proxy string) (err error) {
+        95			info, err = queryProxy(ld, ctx, proxy, path, query, current, allowed, reuse)
+        96			return err
+        97		})
+        98		return info, err
+        99	}
+       100	
+[2026-12-01T23:08:54Z] P7 : journal npm de lancement
+    2026-12-01T22:34:06Z
+    [2026-12-01T22:34:06Z] mode lancer ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; G9 de la septième passe (journal cdx-temoin-n-npm-fetch8-1.log) : sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c=
+[2026-12-01T23:08:54Z] P9 : npm ci hors ligne et make-fetch-happen
+    120:    export npm_config_offline="true"
+    125:    if ! npm ci --ignore-scripts $npmInstallFlags "${npmInstallFlagsArray[@]}" $npmFlags "${npmFlagsArray[@]}"; then
+       343	      const onResume = () => {
+       344	        const cacheStream = cacache.get.stream.byDigest(
+       345	          this.options.cachePath, this.entry.integrity, { memoize: this.options.memoize }
+       346	        )
+       347	        cacheStream.on('error', async (err) => {
+       348	          cacheStream.pause()
+       349	          if (err.code === 'EINTEGRITY') {
+       350	            await cacache.rm.content(
+       351	              this.options.cachePath, this.entry.integrity, { memoize: this.options.memoize }
+       352	            )
+       353	          }
+       354	          if (err.code === 'ENOENT' || err.code === 'EINTEGRITY') {
+       355	            await CacheEntry.invalidate(this.request, this.options)
+       356	          }
+       357	          body.emit('error', err)
+       358	          cacheStream.resume()
+       359	        })
+       360	        // emit the integrity and size events based on our metadata so we're consistent
+[2026-12-01T23:08:54Z] P11 : recettes de pkgs qui posent GOFLAGS hors de build-support/go
+    pkgs/build-support/docker/tarsum.nix:20:    GOFLAGS = "-trimpath";
+    pkgs/by-name/rs/rssguard/package.nix:79:  env.GOFLAGS = "-mod=vendor -trimpath";
+    pkgs/by-name/oa/oasdiff/package.nix:33:    GOFLAGS = "-trimpath";
+    pkgs/by-name/ki/kitty/package.nix:170:    GOFLAGS = "-trimpath";
+    pkgs/by-name/li/libnvidia-container/package.nix:122:    GOFLAGS = "-trimpath"; # Don't include paths to Go stdlib to resulting binary
+    pkgs/by-name/aw/aws-lc/package.nix:75:  env.GOFLAGS = lib.optionalString stdenv.hostPlatform.isStatic "-ldflags=-linkmode=external";
+[2026-12-01T23:08:55Z] P12 : environnement de GG et de GL dans n-gomod9.sh
+    109:cp -r "$SRCN" "$GGD/src"; chmod -R u+w "$GGD/src"; cp "$GR" "$GGD/src/go.sum"; mkdir -p "$GGD/home" "$GGD/gopath" "$GGD/gocache"
+    113:gox() { env -i HOME="$GGD/home" PATH="$GO/bin:/usr/bin:/bin" GOENV=off GOTOOLCHAIN=local GOPATH="$GGD/gopath" GOCACHE="$GGD/gocache" GOFLAGS=-modcacherw "$@"; }
+    173:  (cd "$GLD/vide" && timeout 900 env -i HOME="$GLD/home" PATH="$GO/bin:/usr/bin:/bin" GOENV=off GOTOOLCHAIN=local GOPATH="$GLD/gopath" GOCACHE="$GLD/gocache" GOFLAGS=-modcacherw HTTPS_PROXY="$P" https_proxy="$P" SSL_CERT_FILE="$C/bon.pem" go mod download -
+    199:(cd "$GGD/src" && timeout 900 env -i HOME="$GGD/home" PATH="$GO/bin:/usr/bin:/bin" GOENV=off GOTOOLCHAIN=local GOPATH="$GGD/gopath" GOCACHE="$GGD/gocache" GOFLAGS=-modcacherw HTTPS_PROXY="$Q" https_proxy="$Q" go get -x google.golang.org/api/internal@v0.316
+[2026-12-01T23:08:55Z] P13 : comparaisons par préfixe dans n-npm-fetch9.sh
+    85:echo "  NE0 : $(echo "$D9" | court) ; égale à la NV9 de la septième passe (préfixe du journal) : $(grep -qF "NV9 : $(echo "$D9" | court | cut -d- -f1)" "$J8" && echo oui || echo NON)"
+    89:echo "  NIC1 recalculée : $(echo "$DN1" | court) ; égale à celle du journal (préfixe) : $(grep -qF "NIC1 : $(echo "$DN1" | court | cut -d- -f1)" "$J8" && echo oui || echo NON)"
+[2026-12-01T23:08:55Z] P14 : lignes imprimées par M5 dans n-bornes9-lecture.sh
+    h "M5 : importNpmLock"
+    IN=$S/pkgs/build-support/node/import-npm-lock/default.nix
+    echo "  $(somme "$IN")"
+    num "$IN" 29 81
+    grep -n 'fetchModule' "$IN" | sed 's/^/    /'
+    num "$IN" 125 150
+    
+    h "M6 : crochet de configuration de npm"
+CODE DE SORTIE 0
+2026-12-01T23:08:55Z
