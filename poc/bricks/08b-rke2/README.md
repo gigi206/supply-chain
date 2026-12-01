@@ -376,3 +376,7 @@ Détail et prédictions D1 à D6 : [`egress-selector-predictions.md`](resultats/
 - aucune anomalie, prédictions T1 à T6 tenues.
 
 C'est une vérification de non-régression, sur un passage. Le chemin direct vers le kubelet de sc-build reste couvert à part par E5. Les métriques ne sont pas vérifiées. Détail : [`egress-selector-predictions.md`](resultats/egress-selector-predictions.md).
+
+## Additif du 01/12/2026 (2026-12-01T21:49:48Z) : écart du seuil accepté
+
+Décision du propriétaire « Accepter l'écart », verbatim, sur la question « Pour la 08b, accepte-t-on l'écart (aucun rejeu de zéro d'un seul tenant) ? », posée après la [relecture des restes de docs/03](../../../docs/03-validation-briques.md#relecture-des-restes-01122026). L'écart du 06/11 (« atteint avec un écart accepté, pas au sens strict ») vaut désormais pour tous les rejeux de zéro sous RKE2 : 06/11 (arrêt à `J8 (contrôleurs)`, reprise), `un-trait-1` du 23/11 (arrêt à J8, reprise) et « go-amont » du 01/12 (trois reprises), chacun allé au bout sur le même cluster. Le cluster tourne en `v1.35.9+rke2r1`, `kube-bench` `rke2-cis-1.9` à 0 FAIL au rejeu « go-amont » (`rejeu-go-amont-1-reprise-3.log`). Aucun rejeu d'un seul tenant n'est exigé. **Ce n'est pas une clôture** : la clôture de la 08b reste une question à part.

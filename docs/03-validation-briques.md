@@ -104,7 +104,7 @@ Aucune n'est tranchée ici.
 4. **07a** : clore avec réserves (rpm, `distro=`, suppression réelle de Zot, marge d'audit, Grype sur EL, VEX à renouveler) après D14, ou garder ouverte ?
 5. **13a** : clore avec réserves (tâche signée, volet rpm, referrers, liste fermée) après les cinq points C, ou garder ouverte ?
 6. **08** : déclarer son seuil atteint avec réserves (seuil écrit pour k3s ; points B ci-dessus) ou attendre la porte Kyverno de l'autre session ?
-7. **08b** : accepter l'écart (aucun rejeu d'un seul tenant) ou exiger ce rejeu ?
+7. **08b** : accepter l'écart (aucun rejeu d'un seul tenant) ou exiger ce rejeu ? **Répondu le 01/12/2026 (2026-12-01T21:49:48Z) : « Accepter l'écart »**, verbatim ; additif dans le [README de la 08b](../poc/bricks/08b-rke2/README.md) ; clôture non décidée.
 8. **19 et 19b** : rejouer les incidents simulés sous RKE2 avant de les tenir pour acquis, ou garder les mesures sous k3s ?
 
 Effort : de 2026-12-01T21:38:05Z à 2026-12-01T21:47:58Z, pour 2 h estimées.
