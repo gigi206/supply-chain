@@ -8,10 +8,14 @@
 #   = même chemin de sortie).
 #   somme : remplace la somme du verrou (témoin des miroirs par empreinte), sinon null.
 #   ca : certificat (chemin) mis dans SSL_CERT_FILE par env, choix du témoin pour le serveur auto-signé, sinon null.
-{ verrou, mode ? "curl", prefixe ? "ga", somme ? null, ca ? null }:
+#   miroirs : (ajouté pour les restes, deuxième passe) liste qui remplace config.hashedMirrors de nixpkgs (miroir par
+#   empreinte privé) ; nixpkgs est alors importé avec cette configuration. null, la valeur par défaut, garde legacyPackages :
+#   les dérivations des autres variantes ne changent pas.
+{ verrou, mode ? "curl", prefixe ? "ga", somme ? null, ca ? null, miroirs ? null }:
 let
   nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888";
-  pkgs = nixpkgs.legacyPackages.x86_64-linux;
+  pkgs = if miroirs == null then nixpkgs.legacyPackages.x86_64-linux
+    else import nixpkgs.outPath { system = "x86_64-linux"; config.hashedMirrors = miroirs; };
   lib = pkgs.lib;
   l = builtins.fromJSON (builtins.readFile (/. + verrou));
   base = x: "${prefixe}-${baseNameOf x.download_url}";

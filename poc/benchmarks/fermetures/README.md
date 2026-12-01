@@ -4988,3 +4988,69 @@ Les sections de ce passage sont corrigées en place. Leur première version va d
 - dans `~/.cache`, des verrous en JSON avec ces identifiants, ainsi qu'un certificat et sa clé TLS.
 
 **Aucune recommandation.**
+
+## Restes, deuxième passe : cadrage et prédictions (01/12/2026, 08:39:43 UTC)
+
+**Demande du propriétaire** : « continue », après l'erratum des restes. Lue comme : lancer les restes que la session peut lancer sans lui, sans `sudo` ni installation.
+
+**Lancés dans cette passe** :
+- **Hermeto face au serveur de remplacement** : script [`restes2-hermeto.sh`](cdx-temoins/restes2-hermeto.sh), H1 à H6.
+- **Miroir par empreinte privé, et `builtins.fetchurl` avec `netrc-file`** : script [`restes2-nix.sh`](cdx-temoins/restes2-nix.sh), M0 à M3 et B1 à B3.
+- **`npm ls` dans une vraie construction, écart 112 contre 113, lien vers le store** : script [`restes2-npm.sh`](cdx-temoins/restes2-npm.sh), N1, N2, G1 et G2.
+- **Entrées Maven de `generic` sous une cible de flake** : script [`restes2-maven.sh`](cdx-temoins/restes2-maven.sh), X0 à X3.
+- **Lectures faites pendant ce cadrage, relues au journal** : script [`restes2-lecture.sh`](cdx-temoins/restes2-lecture.sh), R0a à R0f.
+
+**Restent hors de cette passe** :
+- deb et rpm, la place dans la plateforme, et la consommation par la 05 et la 06 : ils reviennent au propriétaire.
+- La voie `netrcImpureEnvVars`, par l'environnement du démon, et `builtin:fetchurl`, construit par le démon avec le `netrc-file` du démon. La session n'est pas utilisateur de confiance du démon (`trusted-users = root`), et `/etc/nix/netrc` est absent. Les deux demandent `sudo`.
+
+**Montage** :
+- **Hermeto** :
+  - C'est l'image locale `ghcr.io/hermetoproject/hermeto` en 0.65.1 (digest `5ac14e12…`), jamais tirée ici.
+  - Le code cité jusqu'ici est celui de la 0.64.0 du corpus. Dans l'image, `generic/main.py` est identique, `generic/models.py` ne diffère que par la table des classificateurs Maven, et `general.py` ajoute un en-tête `User-Agent`. Ces écarts sont relus au journal (R0a).
+  - Le conteneur est sur le réseau de l'hôte, pour joindre 127.0.0.1. Le script s'arrête si un verrou garde une URL hors de 127.0.0.1:18443 et 18445, ou une trace de 8443 ou 8445.
+  - Le certificat du témoin est monté, jamais sa clé. L'autorité passe par `SSL_CERT_FILE`.
+- **Miroir privé** :
+  - [`serveur-miroir.py`](cdx-temoins/serveur-miroir.py) écoute en HTTP sur 127.0.0.1:18446. Il sert la roue six sous `sha256/<hex>`, et ne journalise que le schéma de l'en-tête `Authorization`.
+  - `generic-auth.nix` reçoit le paramètre `miroirs`. Il remplace `config.hashedMirrors`, en important nixpkgs avec cette configuration. Absent, il ne change rien : le journal contrôle la dérivation de GA1.
+  - La liste remplace celle de nixpkgs : `tarballs.nixos.org` n'est pas interrogé.
+- **`builtins.fetchurl`** : l'appel se fait à l'évaluation, dans le client, avec `--option netrc-file`. Le netrc du témoin est dans `~/.cache`, en 0600. L'autorité passe par `NIX_SSL_CERT_FILE` et `--option ssl-cert-file`.
+- **npm** : [`npm-construction.nix`](cdx-temoins/npm-construction.nix) reprend les dérivations `modules` des deux témoins npm, et ne change que l'installation. Celle-ci écrit dans la sortie :
+  - la variable `NIX_NODEJS_BUILDNPMPACKAGE` ;
+  - les dates du verrou caché et des dossiers du projet ;
+  - le résultat de `npm ls` ;
+  - le SBOM de `cyclonedx-npm` 7.0.1, depuis une copie de l'outil des témoins ajoutée au store.
+- **Maven** : `generic-flake.nix` reçoit les entrées maven, avec la règle d'URL de `generic.nix`, `pname` et `version` tirés des attributs maven, et un paramètre `licence`. Sans entrée maven ni `licence`, il ne change rien (contrôle X0).
+- **Contrôles positifs** : H1 et B1. Un refus TLS se lit au journal du serveur (aucune requête HTTP, et une ligne « ssl » de plus dans sa sortie), pas au message du client. Hermeto écrit « Could not download » pour un refus TLS comme pour un 401.
+
+**Prédictions** : en tête de chaque script, commitées avant le lancement. En bref :
+- **Hermeto** :
+  - H1 et H2 réussissent, avec une requête juste chacun, et aucun identifiant dans la sortie de Hermeto.
+  - H3 échoue sur TLS, sans requête HTTP.
+  - H4 et H5 échouent après une seule requête (401, puis 404). Le nombre est incertain.
+  - H6 réussit avec un verrou qui ne porte que des références à l'environnement.
+- **Miroir privé** :
+  - M1 réussit depuis le miroir (HEAD puis GET), sans en-tête `Authorization`.
+  - M2 réussit aussi, mais le miroir reçoit un en-tête `Authorization: Basic`.
+  - M3 : sbomnix nomme l'URL principale injoignable, pas le miroir.
+- **`builtins.fetchurl`** :
+  - B1 réussit, avec une requête juste, sans dérivation, et sans identifiant de plus dans les caches de Nix.
+  - B2 échoue sur TLS, sans requête HTTP.
+  - B3 échoue sur un 401.
+- **npm** :
+  - N1, `fetchNpmDeps` : la variable est posée, et `npm ls` rapporte 0 `integrity`, comme NC3. `cyclonedx-npm` écrit 0 empreinte de référence.
+  - N2, `importNpmLock` : la variable est absente, et `npm ls` rapporte 0 `integrity`, par le second motif de NC2. Cette prédiction est incertaine.
+- **Maven** :
+  - X1 : ni version ni licence.
+  - X2 : la licence est reprise malgré l'extension `.jar`, et la version reste vide. La version est incertaine.
+  - X3 : `pkg:nix/ant@1.10.14`, avec Apache-2.0.
+  - Le groupe Maven n'apparaît dans aucune PURL.
+
+**Lecture du cadrage, à confirmer : GA5 a probablement envoyé les faux identifiants du corpus à `tarballs.nixos.org`.**
+- `builder.sh` essaie les miroirs par empreinte après l'URL principale quand `preferHashedMirrors` est faux (l. 219-220).
+- La requête HEAD part avec le tableau `curl`, qui contient `curlOptsList` (l. 48 et 101-104). Elle reste silencieuse sur un 404 (l. 117-119).
+- La dérivation de GA5 a `preferHashedMirrors` faux et `outputHashAlgo` sha256 ; sa liste de miroirs est celle de nixpkgs, relue en R0d.
+- Le journal de GA5 ne pouvait donc rien en montrer. C'est une déduction de lecture, pas une observation. M2 mesure le même chemin de code sur le miroir privé.
+- Les valeurs en cause sont les faux identifiants écrits dans le scénario `generic_e2e_auth_wrong_creds` du corpus. La requête partait en HTTPS.
+
+**Aucune recommandation.**
