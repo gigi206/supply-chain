@@ -6606,7 +6606,7 @@ Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultat
 | — | yarn 4 : le vrai checksum du paquet privé | **non lancé**, voir ci-dessous |
 
 **Le proxy par défaut est lancé cette fois (GP).**
-- Il avait été écarté deux fois pour son coût, pas pour un privilège : environ 374 Mo à télécharger depuis proxy.golang.org.
+- Il avait été écarté deux fois pour son coût, pas pour un privilège : environ 374 Mo à télécharger depuis proxy.golang.org. *(Borné par la troisième passe, 01/12/2026 : c'était la taille des zip de l'ancienne sortie, pas un relevé. GPX, la même dérivation à travers un proxy de banc, relève 148 454 484 octets descendants, sur proxy.golang.org et storage.googleapis.com.)*
 - Un échec du constructeur ne laisse pas de chemin dans le store : mesuré pour GB (relecture `n-bornes2-relecture-1`, R1 : chemin demandé absent et invalide). Le script le relève aussi pour GP et GRI.
 
 **Le vrai checksum du paquet privé de yarn n'est pas lancé** ; il reste une borne lue.
@@ -6702,7 +6702,7 @@ Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultat
 **Téléchargements** :
 - GRI : rien (sum.golang.org n'est pas joint, le proxy refuse) ;
 - T0, T1A, T1B : rien (proxys `file://`) ;
-- GP : proxy.golang.org, environ 374 Mo ;
+- GP : proxy.golang.org, environ 374 Mo ; *(borné par la troisième passe : GPX relève 148 454 484 octets, sur proxy.golang.org et storage.googleapis.com)*
 - NV0 : les archives du verrou, depuis registry.yarnpkg.com et registry.npmjs.org ;
 - NV1 : rien de plus, sauf ce qui manque au store ;
 - sonde : rien (évaluation seule, flake déjà dans le store).
@@ -6982,7 +6982,7 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
   - échec sur « hash mismatch », avec un « got: » **égal à celui de NV0** (`sha256-hzMwAy22…`) ; 1 ligne « building » ;
   - « nv-proxy: HTTPS_PROXY=http://127.0.0.1:18461 » et « https_proxy=… » ; les six autres variables définies et vides ;
   - proxy : **au moins un tunnel** ; tous vers registry.yarnpkg.com:443 ou registry.npmjs.org:443, les hôtes des adresses `resolved` ; 0 autre hôte ; 0 « ÉCHEC » ;
-  - octets descendants au moins égaux à la taille des contenus du cache de la sortie, où les archives sont gardées telles que reçues ;
+  - octets descendants au moins égaux à la taille des contenus du cache de la sortie, où les archives sont gardées telles que reçues ; *(Borné après relecture du conseiller : « telles que reçues » est supposé, non lu dans `cacache.rs`.)*
   - sous le « got: », une sortie présente et valide ; sous l'empreinte fausse, un chemin présent et invalide, comme pour NV0 ;
   - **témoin positif** : code d'échec sur « hash mismatch » avec 0 tunnel est un échec du montage (libcurl n'a pas pris la variable), pas un verdict.
 
@@ -7053,7 +7053,7 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
   - il sert directement les deux petits zip sondés (200, ou 206 pour une plage).
 - **Ce qui en suit** :
   - que le tunnel de GPX soit une telle redirection est **déduit**, non relevé : le proxy de banc ne voit pas les adresses ;
-  - aucun hôte d'origine des modules (github.com, cloud.google.com, etc.) n'apparaît. Au niveau de l'hôte, il n'y a pas d'accès direct ;
+  - aucun hôte d'origine des modules (github.com, cloud.google.com, etc.) n'apparaît. Au niveau de l'hôte, il n'y a pas d'accès direct ; *(Corrigé après relecture du conseiller : le relevé dit seulement qu'**aucun autre hôte n'est passé par le proxy de banc**. Un trafic qui ne prendrait pas la variable, comme du HTTP en clair, git par ssh ou un outil qui l'ignore, ne serait pas vu.)*
   - la prédiction ignorait cette redirection. C'est une erreur du cadrage, pas du montage.
 
 **Ce que la passe établit**, sur ces essais seulement :
@@ -7065,7 +7065,7 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
     - la condition « base de sommes coupée » de T1B est donc remplie par l'un des trois réglages, pour ce module ;
   - **ligne d'origine présente** : go refuse le zip altéré sous `GONOSUMDB` (GLN) et sous `GOPRIVATE` (GLV), comme sous `GOSUMDB=off` (GL). La condition de la ligne absente est mesurée comme nécessaire sous les trois réglages ;
   - **GPX** :
-    - au niveau de l'hôte, le module vient de proxy.golang.org, avec un tunnel vers storage.googleapis.com, redirection déduite ;
+    - au niveau de l'hôte, le module vient de proxy.golang.org, avec un tunnel vers storage.googleapis.com, redirection déduite ; *(Corrigé après relecture du conseiller : les téléchargements passés par le proxy de banc vont à ces deux hôtes. GPX ne relie aucun tunnel au module refusé, `cloud.google.com/go/auth` : l'hôte qui l'a servi n'est pas relevé. La relecture R2 montre que proxy.golang.org sert ce zip sans redirection ; ce n'est pas une mesure de GPX.)*
     - volume : 148 454 484 octets descendants, TLS compris (449 331 montants), contre 373 873 093 octets de zip dans l'ancienne sortie. Quels modules ont été pris avant le refus n'est pas relevé ;
     - ce que GPX dit de GP passe par la même dérivation, à la variable de proxy, au nom et au relevé près.
 - **npm** : NV2 prend les archives sur le réseau, depuis registry.yarnpkg.com (15 tunnels) et registry.npmjs.org (1), les hôtes des adresses du verrou, avec au moins autant d'octets que le cache en garde. La provenance de NV0 se lit par la même dérivation, au nom, au crochet et à la variable de proxy près.
@@ -7075,6 +7075,7 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
 - go 1.27.4, un module ; Nix 2.34.9 ; nixpkgs `9de57ddb` ; npm, un scénario ; un seul poste ;
 - GD et GT passent par la voie de GB (URL explicite). GD est un nom inexistant, pas un résolveur injoignable ; GT est une adresse de documentation, pas un vrai pare-feu ;
 - GPX et NV2 au niveau de l'hôte seulement : ni adresses complètes ni contenus.
+- *(Ajouté après relecture du conseiller.)* GPX et NV2 ne voient que le trafic qui passe par le proxy de banc : un trafic qui ignore la variable ne serait pas vu.
 
 **Restent non mesurés**, sans prétendre à l'exhaustivité :
 - `gomod` :
@@ -7083,6 +7084,9 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
   - GPX : la base de sommes (consultée ou non, et par quel hôte), quels modules ont été pris, et le lien entre le tunnel vers storage.googleapis.com et une redirection, déduit.
 - yarn 4 : le vrai checksum du paquet privé, borne composée.
 - npm : la provenance au niveau de l'adresse (NV2 la donne au niveau de l'hôte).
+- *(Ajoutés après relecture du conseiller.)* npm :
+  - les certificats non vérifiés par `prefetch-npm-deps` avec une empreinte réelle (L5) : lu, non mesuré ;
+  - que le cache garde les archives telles que reçues : supposé, non lu (`cacache.rs`). La prédiction « au moins égaux » de NV2 tient de toute façon.
 
 Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06, `NIX_HASHED_MIRRORS` par l'environnement du démon, la décision sur le constat M2. S'y ajoute la relecture avant toute poussée de GN et GV, de la lecture des certificats de `prefetch-npm-deps` et de l'écart de GPX.
 
@@ -7100,5 +7104,19 @@ Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la pla
 - « Ce que GL établit ».
 
 **À relire avant toute poussée, en plus** : ce passage et son cadrage, GV surtout.
+
+**Aucune recommandation.**
+
+### Corrections après relecture du conseiller (01/12/2026, 15:56:35 UTC)
+
+Les corrections sont faites en place, marquées en italique :
+- **GPX** :
+  - « pas d'accès direct » disait plus que le relevé. Aucun autre hôte n'est passé par le proxy de banc ; un trafic qui ignore la variable ne serait pas vu. Cette borne vaut aussi pour NV2 et s'ajoute aux « Bornes » ;
+  - « le module vient de proxy.golang.org » : GPX ne relie aucun tunnel au module refusé. Les téléchargements passés par le proxy vont à deux hôtes, et l'hôte qui a servi ce module n'est pas relevé.
+- **« Environ 374 Mo » de GP**, au cadrage de la deuxième passe (le motif de l'écart, et les téléchargements) : c'était la taille des zip de l'ancienne sortie, écrite comme un fait. Une note renvoie à GPX, qui relève 148 454 484 octets.
+- **Lectures portées aux restes** :
+  - les certificats non vérifiés par `prefetch-npm-deps` avec une empreinte réelle : lu, non mesuré ;
+  - « les archives sont gardées telles que reçues », à la prédiction de NV2 : supposé, non lu.
+- **Liste à relire avant toute poussée** : s'y ajoutent les messages des commits `ccc497fa` et `fce29329`, qui nomment GV, `GOPRIVATE` et les altérations acceptées. C'est le traitement déjà fait pour les messages du constat SRI ; les commits ne sont pas réécrits.
 
 **Aucune recommandation.**
