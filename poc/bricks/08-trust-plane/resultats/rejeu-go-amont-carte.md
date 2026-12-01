@@ -25,3 +25,4 @@ Estimation : 13 h, révisée à 22 h le 01/12 (seuil 26 h, inchangé), voir l'[�
 | 2026-12-01T11:01:05Z à 2026-12-01T11:01:54Z | D1 relue à sec : lecteurs de `poc/packaging` (git grep), `s4b.sh` l. 82, `06/s1.sh`, `sources.sh`, `lintian.sh`, `13a/paquets.sh` ; additif |
 | 2026-12-01T11:48:00Z à 2026-12-01T11:54:02Z | « continue » (après /compact) : D3 (`g7-etat.sh` v3, l. 30 et 32), D4 (additif de `rejeu.sh`), D2 à sec (banc et prédictions commités, `5eeeaa29`, passage unique, 12 OK) ; additifs |
 | 2026-12-01T11:54:02Z à 2026-12-01T11:55:23Z | D1 appliquée (`poc/packaging` : `debian/` et `verrou-deb.txt` de la variante, blobs et modes identiques), note datée du README de `poc/packaging` ; additif |
+| 2026-12-01T11:55:23Z à 2026-12-01T11:58:16Z | relecture sur avis du conseiller : `s4c.sh` l. 83 et `s4b.sh` l. 82 après D1 ; suite datée de l'additif de `rejeu.sh`, réserve au README de `poc/packaging`, `docs/03`, README de la 07d ; additif |

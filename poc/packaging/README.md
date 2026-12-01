@@ -88,3 +88,10 @@ Ce qui ne vaut plus pour le deb :
 Effets hors du rejeu, gardés en réserve (scripts de mesure figés des briques closes, non relancés) : `deb-go-4.sh prealables`
 (P2), `06/lintian.sh` (l. 253-256), `13a-licences/paquets.sh` (l. 103, copyright de référence), `06/s1.sh essais` et `relance`
 (noms 1.0.0-2). `sources.sh`, s'il est relancé, produirait l'orig et le paquet source Debian en 1.0.0-4.
+
+## Note du 2026-12-01, suite (écrit à 2026-12-01T11:58:16Z ; rien n'est réécrit)
+
+Réserve de plus, oubliée par la note précédente : `08-trust-plane/rejeu.sh`, tel qu'il est, lit ce dossier dans son bloc 06.
+« 06 (S4c) » (`s4c.sh` l. 83) et « 06 (S4b) » (`s4b.sh` l. 82) comparent à `verrou-deb.txt` des verrous de la 1.0.0-2 : le rejeu
+s'arrêterait en échec au plus tard à « 06 (S4b) » (lu, non mesuré). Le bloc 07d du rejeu de zéro « go-amont » remplacera ces
+étapes.

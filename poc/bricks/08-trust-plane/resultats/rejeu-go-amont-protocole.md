@@ -416,3 +416,12 @@ et le README avant sa note ne changent pas. Une note datée du README de `poc/pa
 
 État du bloc D : D1, D3 et D4 faits ; D2 tenue à sec, en attente de l'accord du propriétaire. Suite : prédictions du rejeu
 entier, puis accord de lancement.
+
+## Additif (note de 2026-12-01T11:58:16Z) : conséquence de D1 sur `rejeu.sh` tel quel, relue sur avis du conseiller
+
+L'additif de 11:54:02Z disait D1 « sans effet sur le rejeu » : cela ne vaut que sous (b). `rejeu.sh` tel qu'il est lit
+`poc/packaging` dans son bloc 06. « 06 (S4c) » (C2, `s4c.sh` l. 83) et « 06 (S4b) » (`liste`, `s4b.sh` l. 82) comparent à
+`verrou-deb.txt` des verrous de la 1.0.0-2. Lu, non mesuré : le rejeu s'arrêterait en échec, fermé, au plus tard à « 06 (S4b) ». La
+phrase de l'additif D4 de `rejeu.sh` (« reconstruit encore le deb 1.0.0-2 ») est corrigée par une suite datée, et la réserve est
+ajoutée au README de `poc/packaging`. `docs/03` (ligne 07d) et le README de la 07d sont mis à jour. Aucun ADR ne change
+(`0007` dit seulement que le packaging vit dans `poc/packaging`).

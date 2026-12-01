@@ -94,6 +94,10 @@ export RESEAU   # même réseau pour k3s.sh, lancé par mise
 # 07d-deb-go126/rejeu-bloc.sh, modèle m5b-rejeu.sh), PAS ENCORE ÉCRIT : ses étapes B1 à B14 sont tenues à sec, le 01/12, par des
 # bancs sur l'hôte seul. À son branchement, l'additif du 14/11/2026 (S6 sur le deb de la 06) cesse de décrire le rejeu ; la liste
 # revue de la ConfigMap porte (J6) perd 746c2e11 et 3726ff0b (D2, sur accord).
+# Suite du 2026-12-01 (écrit à 2026-12-01T11:57:46Z), après D1 (poc/packaging sur la révision 1.0.0-4) : la phrase « reconstruit
+# encore le deb 1.0.0-2 » ne vaut plus. Lu, non mesuré : « 06 (S4c) » compare à poc/packaging/verrou-deb.txt le verrou tiré des
+# Installed-Build-Depends de S3 (C2, s4c.sh l. 83) ; « 06 (S4b) » compare au même fichier le verrou de f0ed7a71 (s4b.sh l. 82).
+# Les deux verrous viennent de la 1.0.0-2 : le rejeu s'arrêterait donc en échec, fermé, au plus tard à « 06 (S4b) ».
 . "$here/distro.sh"   # DISTRO=rke2 (brique 08b) : rke2.sh à la place de k3s.sh ; préalable sur l'hôte : rke2.sh telecharger
 export DISTRO
 DEPUIS=${DEPUIS:-}

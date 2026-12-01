@@ -1274,3 +1274,13 @@ La réserve « `sc-replay` et son réseau encore démarrés » est levée ; go1.
 **Additif (note de 2026-12-01T11:20:58Z)** : réserve « scan planifié » levée par un relevé en lecture seule (`scan-planifie.sh`, un seul
 passage, 11 cas, 0 écart) du Job `scan-sample-app-deb-29935395`, premier passage planifié sur `17cc214b`
 ([prédictions et résultat](resultats/scan-planifie-predictions.md)). Heures hors du total de la clôture, notées dans la carte.
+
+**Additif (note de 2026-12-01T11:58:04Z)** : trois renvois de la clôture sont traités par le chantier du rejeu de zéro « go-amont »
+([protocole](../08-trust-plane/resultats/rejeu-go-amont-protocole.md), bloc D). Les notes ci-dessus ne sont pas réécrites.
+- **Bascule de `poc/packaging` faite** (D1, `f9d22e8e`) : `debian/` et `verrou-deb.txt` y sont ceux de [`packaging`](packaging),
+  à l'octet près. Effets hors rejeu, en réserve : `deb-go-4.sh prealables` (P2), `06/lintian.sh` (l. 253-256),
+  `13a-licences/paquets.sh` (l. 103), `06/s1.sh essais` et `relance`. `rejeu.sh` tel quel s'arrêterait en échec au plus tard à
+  « 06 (S4b) » (lu, non mesuré).
+- **`g7-etat.sh` corrigé** (D3, v3, `5eeeaa29`) : l. 32 sur `17cc214b`, et aussi l. 30 sur `f5e6bcb0`, périmée depuis la 07c.
+- **Retrait de `746c2e11` et `3726ff0b`** (D2) : tenu à sec (12 OK : 39 tests de la porte, tâches de `17cc214b` toutes
+  listées), **non appliqué**, en attente de l'accord du propriétaire. `taches.yml` l. 110 suit D2.
