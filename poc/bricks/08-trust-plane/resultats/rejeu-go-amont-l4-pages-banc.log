@@ -1,0 +1,27 @@
+# rejeu-go-amont-l4-pages-banc.sh, 2026-12-01T17:48:41Z, HEAD faa68a44
+OK   A1 journalisation.sh : syntaxe : OK
+OK   A2 fonction exporter_pages définie une fois : 1
+OK   A3 etape_secrets appelle exporter_pages : 1
+OK   A4 plus de limite fixe de 1 000 dans une requête : 0
+OK   B1 2 500 lignes, aucun refus : code : 0
+OK   B1 2 500 lignes, aucun refus : lignes exportées, doublons retirés : 2500
+OK   B1 2 500 lignes, aucun refus : limite finale : 1000
+OK   B2 2 500 lignes, refus au-delà de 300 : code : 0
+OK   B2 2 500 lignes, refus au-delà de 300 : lignes exportées, doublons retirés : 2500
+OK   B2 2 500 lignes, refus au-delà de 300 : limite finale : 250
+OK   B3 cas de la reprise, refus au-delà de 999 : code : 0
+OK   B3 cas de la reprise, refus au-delà de 999 : lignes exportées, doublons retirés : 2500
+OK   B3 cas de la reprise, refus au-delà de 999 : limite finale : 500
+OK   B4 1 500 lignes par groupes de 3 horodatages égaux, refus au-delà de 300 : code : 0
+OK   B4 1 500 lignes par groupes de 3 horodatages égaux, refus au-delà de 300 : lignes exportées, doublons retirés : 1500
+OK   B4 1 500 lignes par groupes de 3 horodatages égaux, refus au-delà de 300 : limite finale : 250
+OK   B5 refus permanent : code : 1
+OK   B5 refus permanent : lignes exportées, doublons retirés : 0
+OK   B5 refus permanent : limite finale : 1
+OK   B5 : KO écrit : 1
+OK   B5 : essais à la limite 1 avant le KO : 2
+OK   B6 600 lignes au même horodatage, refus au-delà de 300 : code : 1
+OK   B6 600 lignes au même horodatage, refus au-delà de 300 : lignes exportées, doublons retirés : 250
+OK   B6 600 lignes au même horodatage, refus au-delà de 300 : limite finale : 250
+OK   B6 : KO écrit : 1
+bilan : 25 OK, 0 KO

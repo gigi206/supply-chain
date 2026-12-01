@@ -281,3 +281,20 @@ avertissement nouveau, un de moins). Banc hors ligne
 seuil : B1 sans refus (limite 1000), B2 seuil 300 (limite 250), B3 seuil 999, cas de la reprise (limite 500), B4 horodatages
 égaux par trois (complet), B5 refus permanent (KO après deux nouveaux essais à la limite 1), B6 600 lignes au même horodatage
 (KO « plus de 250 lignes au même horodatage », pas de boucle sans fin). **Bilan prédit : 25 OK, 0 KO.**
+
+*Note de 2026-12-01T17:48:56Z* : banc lancé à 17:48:41Z sur `faa68a44` ([journal](rejeu-go-amont-l4-pages-banc.log)) : **25 OK, 0 KO, code 0,
+comme prédit.**
+
+**Deuxième reprise, prédiction** (accord « Lance, reprises comprises ») :
+
+```
+DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-7 TAG_07D=go-amont-3 ACCORD="Lance, reprises comprises" DEPUIS='19b (L4)' mise run confiance:rejeu -- go-amont-1-reprise-2
+```
+
+- Libellé `go-amont-1-reprise-2`, `TAG_05=m5b-7` et `TAG_07D=go-amont-3` libres (`find` sous `poc/bricks`, `08/travail` et
+  `05` : rien). La 08c n'est toujours pas appliquée : la reprise à « 19b (L4) » reste permise.
+- R0 : les trois gardes tenues, comme à la première reprise.
+- R1 : « 19b (L4) » tenue : `temoins` comme avant ; `secrets` avec au moins une ligne « limite ramenée à 500 » (la page de
+  16:04:43Z est toujours dans la fenêtre), « OK   export complet », 0 ligne pour chaque motif sauf le témoin positif (au moins 1).
+- Puis P5 à P18, inchangées. Durée : de l'ordre de 2 h à 3 h.
+- Réserve, comme à la première reprise : ce n'est pas un rejeu d'un seul trait.
