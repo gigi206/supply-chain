@@ -1,0 +1,12 @@
+2026-12-01T13:13:57Z
+[2026-12-01T13:13:57Z] mode sec
+  présent : /nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv
+  présent : /nix/store/i7n0j2ap2s0n3csxbn6gz55nrmb57p4j-cdxgen-13.7.0/bin/cdxgen
+  présent : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/uv/sorties/uv-frozen-hors.cdx.json
+  présent : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/uv/sorties/cdxgen-hors.cdx.json
+  uv de outils-restes.nix : /nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9
+  cdxgen de outils-restes.nix : /nix/store/i7n0j2ap2s0n3csxbn6gz55nrmb57p4j-cdxgen-13.7.0
+  uv : uv 0.13.9 (x86_64-unknown-linux-gnu) ; sha256 du verrou : ceec45de027b5686…
+[2026-12-01T13:13:59Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T13:13:59Z

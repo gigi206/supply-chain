@@ -1,0 +1,15 @@
+2026-12-01T13:13:47Z
+[2026-12-01T13:13:47Z] mode sec ; projets
+picocolors 10c0/e2e3e8170ab9d7c7… ; altéré 10c0/e2e3e8170ac9d7c7…
+ms 10c0/d924b57e7312b3b6… ; altéré dans missing-hashes d924b57e73b2b3b6…
+  ya1 : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml non
+  ya2 : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml non
+  ya3 : entrées 3 ; checksum 1 ; missing-hashes oui ; .yarnrc.yml non
+  ya4 : entrées 3 ; checksum 1 ; missing-hashes oui ; .yarnrc.yml non
+  yr : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml oui
+  lignes différentes ya1/ya2 : 2 ; ya1/ya3 : 1 ; ya1/yr (verrou) : 0
+  dry-run ya1 : à construire 1 ; à télécharger 0
+    offline.drv
+[2026-12-01T13:13:47Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T13:13:48Z

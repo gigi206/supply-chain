@@ -8,7 +8,10 @@
 #  hors-ignorer de npm.sh ; false, la valeur par défaut, ne change rien)
 # (ajouté après la relecture du conseiller : effacerVariable = true retire NIX_NODEJS_BUILDNPMPACKAGE, après l'avoir relevée,
 #  avant npm ls et cyclonedx-npm ; false, la valeur par défaut, ne change pas le texte de la phase)
-{ voie, src, npmDepsHash ? "", isPositiveHash ? "", isNumberLocal ? false, outil, ignorer ? false, effacerVariable ? false }:
+# (ajouté pour les cases N, 01/12/2026 : redater = true relève la date du verrou caché, puis la porte à l'heure de la
+#  construction plus 60 s, avant le relevé des dates, npm ls et cyclonedx-npm ; c'est l'analogue, pour la voie importNpmLock,
+#  du verrou caché plus récent de C5 ; false, la valeur par défaut, ne change pas le texte de la phase)
+{ voie, src, npmDepsHash ? "", isPositiveHash ? "", isNumberLocal ? false, outil, ignorer ? false, effacerVariable ? false, redater ? false }:
 let
   base =
     if voie == "import" then (import ./npm.nix { inherit src isPositiveHash isNumberLocal; }).modules
@@ -21,7 +24,11 @@ base.overrideAttrs (a: {
     mkdir -p $out/constat
     c=$out/constat
     echo "NIX_NODEJS_BUILDNPMPACKAGE=''${NIX_NODEJS_BUILDNPMPACKAGE-absente}" > $c/variable.txt${if effacerVariable then "; unset NIX_NODEJS_BUILDNPMPACKAGE; echo 'effacée avant npm ls et cyclonedx-npm' >> $c/variable.txt" else ""}
-    # (stdenv lance les phases sous set -e : chaque code est relevé sans arrêter la phase)
+    # (stdenv lance les phases sous set -e : chaque code est relevé sans arrêter la phase)${if redater then ''
+
+    echo "avant redatage : construction $(date +%s) ; $(stat -c '%Y %n' node_modules/.package-lock.json 2>&1)" > $c/redatage.txt
+    t=$(( $(date +%s) + 60 )); touch -d "@$t" node_modules/.package-lock.json || true
+    echo "après redatage : $(stat -c '%Y %n' node_modules/.package-lock.json 2>&1)" >> $c/redatage.txt'' else ""}
     stat -c '%Y %n' node_modules/.package-lock.json package-lock.json > $c/dates.txt 2>&1 || true
     find . -name package.json -not -path './node_modules/*' -printf '%h\n' | sort | while read -r d; do stat -c '%Y %n' "$d"; done >> $c/dates.txt || true
     export HOME=$TMPDIR

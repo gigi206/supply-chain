@@ -1,0 +1,10 @@
+2026-12-01T13:13:53Z
+[2026-12-01T13:13:53Z] mode sec
+  plugin : @cyclonedx/yarn-plugin-cyclonedx 3.4.0 ; référence : sha256 590d73b009ef4d8e…
+  dérivation : /nix/store/rpprxdanapmqqn4778afsphd38vqzwgl-cdx-temoin-n-plugin.drv
+  dry-run : à construire 1 ; à télécharger 0
+    cdx-temoin-n-plugin.drv
+  bash de la sonde : /nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20 (présent)
+[2026-12-01T13:13:54Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T13:13:54Z

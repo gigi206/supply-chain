@@ -1,0 +1,16 @@
+2026-12-01T13:13:44Z
+[2026-12-01T13:13:44Z] mode sec ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+  ligne 16 : cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a
+  go.sum d'origine : h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+  go.sum altéré    : h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+  lignes différentes entre les deux go.sum : 2
+  GS1 : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS2 : /nix/store/hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv
+  dry-run 8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv : à construire 1 ; à télécharger 0
+    construit : cdx-temoin-n-gosum-gs1-go-modules.drv
+  dry-run hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv : à construire 2 ; à télécharger 0
+    construit : source-gosum-altere.drv
+    construit : cdx-temoin-n-gosum-gs2-go-modules.drv
+[2026-12-01T13:13:47Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T13:13:47Z

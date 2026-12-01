@@ -5971,3 +5971,114 @@ Elles sont faites en place dans la synthèse ci-dessus :
 **À relire avant toute poussée, en plus** : les trois sections ouvertes après la sixième passe (cadrage et verdicts du témoin négatif de `gomod`, et cette synthèse). Elles reprennent des passages de la section test2.
 
 **Aucune recommandation.**
+
+## Cases N : cadrage et prédictions (01/12/2026, 13:15:06 UTC)
+
+**Demande du propriétaire** : « Lancer les cases N ». C'est sa réponse à la question « Faut-il lancer les cases N listées dans la synthèse, sans privilège ? ». Six essais, un script et un journal chacun :
+
+| Essai | Case N | Script |
+|---|---|---|
+| GS | `gomod` : le contrôle de `go.sum` dans la FOD `proxyVendor` | [`n-gosum.sh`](cdx-temoins/n-gosum.sh), [`n-gosum.nix`](cdx-temoins/n-gosum.nix) |
+| YA | yarn 4 : un témoin d'altération pour `yarn-berry-fetcher`, sur le verrou et sur `missing-hashes` | [`n-yarn.sh`](cdx-temoins/n-yarn.sh), [`n-yarn.nix`](cdx-temoins/n-yarn.nix) |
+| YR | yarn 4 : un registre privé | idem |
+| YP | yarn 4 : le plugin yarn de CycloneDX dans une dérivation | [`n-plugin.sh`](cdx-temoins/n-plugin.sh), [`n-plugin.nix`](cdx-temoins/n-plugin.nix) |
+| NS | npm : une étape SBOM pour `importNpmLock` | [`n-npm.sh`](cdx-temoins/n-npm.sh), option `redater` de [`npm-construction.nix`](cdx-temoins/npm-construction.nix) |
+| UV | uv : un poste sans interpréteur | [`n-uv.sh`](cdx-temoins/n-uv.sh) |
+
+**Passages à sec, avant ce cadrage** (journaux `cdx-temoin-n-*-sec-1`, de 13:13:44 à 13:13:59 UTC) :
+- **Rien à télécharger.** `nix build --dry-run` ne construit que les dérivations des essais : 1 pour GS1, 2 pour GS2 (la source au `go.sum` altéré, puis les modules), 1 pour YA, 1 pour YP, 1 pour chaque essai NS. Aucun outil n'est donc installé. uv et `cdxgen` sont ceux du témoin uv, déjà dans le store.
+- **C0 de NS, mesuré à sec** : sans le paramètre `redater`, comme avec `redater = false`, la sortie est celle de N2 (`9dd2yvhw…`). L'ajout de l'option ne change donc pas la dérivation de la deuxième passe.
+
+**Le piège des sorties fixes.** Le chemin d'une FOD ne dépend que de son nom et de son empreinte. Un verrou altéré, donné avec une empreinte dont la sortie est déjà valide, ne construit rien et « réussit ». nixpkgs le note pour `go.sum` (`go/module.nix`, l. 88). Donc :
+- chaque essai altéré part d'une **empreinte fausse**. Un constructeur qui aboutit finit en « hash mismatch … got: » : c'est une **altération acceptée**. Un refus de l'outil finit en échec du constructeur, **sans « got: »** ;
+- GS1, le positif de `gomod`, garde le `vendorHash` connu, sous un nom propre à l'essai, pour forcer la construction.
+
+**Lu avant les prédictions** (nixpkgs `9de57ddb`, et le binaire de l'outil) :
+- **`go/module.nix`** :
+  - la FOD des modules lance `go mod download` en `proxyVendor` (l. 155 à 160), puis retire `sumdb` de la sortie (l. 181 et 182) ;
+  - `GOPROXY` est une variable impure (l. 121 à 125). Rien n'y règle `GOSUMDB`, `GONOSUMDB` ni `GOINSECURE` ;
+  - c'est donc go lui-même, à ses réglages par défaut, qui contrôle `go.sum` dans la FOD.
+- **`fetch-yarn-berry-deps.nix`** :
+  - le nom de la sortie est fixé à `offline` ;
+  - la construction lance `yarn-berry-fetcher fetch $yarnLock $missingHashes` : l'outil reçoit le verrou et `missing-hashes`, dans le dossier du projet.
+- **Le binaire `yarn-berry-fetcher` 1.3.2**, lu par `strings` :
+  - une seule adresse de registre, `https://registry.npmjs.org/` ;
+  - aucune chaîne `yarnrc` ;
+  - « writing yarn.lock » et « writing missing-hashes.json » : la sortie copie le verrou. Cette lecture est à confirmer par YA1. La valeur de « got: » ne se compare donc qu'entre projets au même verrou.
+
+**Montages** :
+- **GS** :
+  - la FOD des modules de X3' (test2), avec `GOPROXY=file://` sur la sortie `proxyVendor` déjà construite : elle ne télécharge rien ;
+  - `go env` est relevé dans le journal de construction ;
+  - GS2 change un caractère au milieu du `h1` d'un module dont le `.zip` est dans cette sortie : `cloud.google.com/go/auth`, ligne 16 de `go.sum`.
+- **YA, YR** :
+  - **borne** : le projet est fait à la main, avec deux paquets feuilles, ms 2.1.3 et picocolors 1.1.1. Leurs entrées sont copiées telles quelles du `yarn.lock` de Traefik, sous le même en-tête ;
+  - **YA1** : le projet intact ;
+  - **YA2** : un chiffre du checksum de picocolors est changé, après `10c0/` ;
+  - **YA3** : le checksum de ms est retiré du verrou, et donné juste par `missing-hashes.json` ;
+  - **YA4** : comme YA3, mais la valeur de `missing-hashes.json` est changée d'un chiffre ;
+  - **YR** : YA1, avec un `.yarnrc.yml` dont `npmRegistryServer` vise un registre local sur 127.0.0.1:18450. Ce registre sert les deux tarballs, téléchargés du registre npm par `curl`. Il journalise chaque requête, sans authentification.
+- **YP** :
+  - une dérivation lance le plugin sur une copie de la sortie brute de la FOD yarn de test2 (661 zips), comme C1, sans crochet ni installation ;
+  - **sondes** : ce poste a `sandbox-fallback = true`. Une construction réussie ne prouve donc pas le bac à sable. Avant le plugin, la construction écrit ses interfaces réseau, puis tente une connexion TCP vers un serveur du poste sur 127.0.0.1:18451 ;
+  - **contrôle** : la même sonde est lancée depuis le poste, avec le même bash.
+- **NS** :
+  - **définition de l'étape** : dans la vraie construction `importNpmLock` de N2 (deuxième passe), la date du verrou caché est relevée, puis portée à l'heure de la construction plus 60 s, avant `npm ls` et `cyclonedx-npm` ;
+  - c'est l'analogue, pour cette voie, du verrou caché plus récent de C5. L'écart de 60 s évite l'égalité à la seconde qui avait décidé C5. Toutes les dates sont relevées ;
+  - c'est un **témoin de cause** : le rejet sur la date est-il le seul obstacle aux `integrity` dans cette voie ? Ce n'est pas une étape proposée pour l'usage ;
+  - **NS1** est lancé sans `--ignore-npm-errors`, **NS2** avec.
+- **UV** :
+  - le `PATH` ne contient que le dossier `bin` de l'outil. `unshare` est appelé avant `env -i` : sinon, c'est lui que le `PATH` réduit ne trouverait pas ;
+  - `UV_PYTHON_DOWNLOADS=never` interdit le téléchargement d'un interpréteur, qui serait une installation ;
+  - réseau coupé, `HOME` et caches privés et neufs ;
+  - **UP** : `uv python find` ; **UV5** : `uv export --frozen` ; **UV6** : `cdxgen -t python --no-install-deps`.
+
+**Prédictions** :
+
+*GS, `gomod`*
+- **GS1** :
+  - `go env` dans la FOD : `GOPROXY` = `file://` de l'ancienne sortie, `GOSUMDB` = `sum.golang.org`, `GONOSUMDB` et `GOINSECURE` vides. `GOFLAGS` : vide ou `-trimpath` (incertain) ;
+  - code 0 ; narHash égal au `vendorHash` de X3' et à celui de l'ancienne sortie ; 410 `.zip`, 1501 `.mod`, sans `sumdb`.
+- **GS2** : échec du constructeur, 0 « got: ». Le message de go : « verifying cloud.google.com/go/auth@… : checksum mismatch », avec les deux `h1`, puis « SECURITY ERROR ».
+
+*YA, YR, yarn 4*
+- **YA1** : le constructeur aboutit (« got: »). Construite à l'empreinte obtenue, la sortie contient 2 zips et une copie du verrou (forme exacte incertaine).
+- **YA2** : échec du constructeur, 0 « got: » ; message de l'outil (forme incertaine).
+- **YA3** : le constructeur aboutit (« got: »).
+- **YA4** : échec du constructeur, 0 « got: ».
+- **YR** :
+  - le constructeur aboutit ;
+  - **0 requête** au registre local, contre 1 requête du contrôle, lancée depuis le poste ;
+  - « got: » égal à celui de YA1 (incertain : le `.yarnrc.yml` n'est pas copié dans la sortie si l'outil ne le lit pas).
+
+*YP, plugin dans une dérivation*
+- **Sondes** :
+  - la construction ne voit que `lo` ; sa connexion échoue ;
+  - le serveur reçoit une seule requête, celle du contrôle (`/sonde-hote`), et aucune `/sonde-construction` ;
+  - **si la connexion aboutit**, le bac à sable ne s'applique pas, et cela sera consigné tel quel.
+- **Plugin** : code 0 ; 661 zips avant et après ; 661 composants, 661 licences, 1688 arêtes, 46 directes ; **0 ligne** de différence avec le SBOM du propriétaire, comme C1.
+
+*NS, npm*
+- **NS1** :
+  - le verrou caché est plus récent que tous les dossiers du projet, et aucun n'est de la même seconde ;
+  - `npm ls` : code 1, 0 `integrity`. Le rejet vient du second motif relevé hors construction par NC2 : un lien vers le store, absent du verrou caché (« missing from lockfile », incertain) ;
+  - `cyclonedx-npm` : code 254.
+- **NS2** : `cyclonedx-npm` : code 0, 0 empreinte (incertain).
+- **Si `npm ls` rend des `integrity`** (autour de 112) et `cyclonedx-npm` des empreintes (autour de 69), la date était le seul obstacle. Cela sera consigné tel quel.
+
+*UV, uv*
+- **UP** : code non nul, aucun interpréteur trouvé (forme incertaine) ; 0 interpréteur dans le `HOME`.
+- **UV5** : code 0 ; SBOM identique à `uv-frozen-hors` du témoin uv (0 ligne, après normalisation).
+- **UV6** : code 0 ; SBOM identique à `cdxgen-hors` (incertain : `cdxgen` peut chercher un interpréteur).
+
+**Si une altération est acceptée** (GS2, YA2 ou YA4) : le constat porte sur un outil de nixpkgs, pas sur Hermeto. Il sera consigné dans les verdicts, ajouté à la liste à relire avant toute poussée, et le message de commit restera neutre, comme pour M2.
+
+**Téléchargements** :
+- GS ne télécharge rien, ni YP, NS ou UV ;
+- YA et YR téléchargent les deux tarballs depuis registry.npmjs.org, une fois par essai qui aboutit, et `curl` les télécharge une fois pour le registre local.
+
+**Sur le poste après la passe** :
+- des sorties sans racine dans le store : celle de GS1 (environ 374 Mo, contenu égal à l'ancienne), la source au `go.sum` altéré, les sorties de YA1, YP et NS ;
+- dans `~/.cache/supply-chain-argo-l3/cdx-temoins/` : les dossiers `n-gosum`, `n-yarn`, `n-plugin`, `n-npm` et `n-uv`.
+
+**Aucune recommandation.**
