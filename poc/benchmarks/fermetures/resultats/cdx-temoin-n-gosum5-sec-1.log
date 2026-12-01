@@ -1,0 +1,11 @@
+2026-12-01T15:20:31Z
+[2026-12-01T15:20:31Z] mode sec
+  ligne du zip dans le go.sum d'origine : 1 (h1:BKLDdbWS7…)
+  zip du proxy altéré : 9546d02abdcd829f… ; dossier gardé de n-gosum4 : présent
+  gl : /nix/store/gxz7h1x8w7vb3dkcv65580w9sxx5g9ad-cdx-temoin-n-gosum-gl-go-modules.drv
+  proxy altéré dans le store : /nix/store/sj2wpjg6…-proxy-altere
+  source : 1 référence à la source d'origine (go.sum inchangé)
+  chemin demandé /nix/store/alsiwv1b…-cdx-temoin-n-gosum-gl-go-modules : absent
+[2026-12-01T15:20:32Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T15:20:32Z

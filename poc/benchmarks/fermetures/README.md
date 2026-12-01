@@ -6752,10 +6752,10 @@ Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultat
   - **`vendorHash` relevé sur un contenu déjà altéré** :
     - T0 : le premier « got: » est l'empreinte du contenu altéré ;
     - T1A : recopié sous le même nom, il désigne le chemin déjà valide, et Nix ne construit pas ;
-    - T1B : recopié sous un nom neuf, Nix construit ; go accepte, Nix accepte. **C'est une altération acceptée**, la première mesurée dans ces passes ;
-    - les trois conditions sont réunies : ligne absente de `go.sum`, base de sommes coupée (`GOSUMDB=off`), empreinte relevée sur le contenu déjà altéré. Quand l'une manque, le refus est mesuré : ligne présente qui ne correspond pas au contenu (GS2, GM), base par défaut (GAS), empreinte relevée sur le contenu intact (GA) ;
+    - T1B : recopié sous un nom neuf, Nix construit ; go accepte, Nix accepte. **C'est une altération acceptée**, la première mesurée dans ces passes ; *(Borné après relecture du conseiller : la première au sens du critère de `267c09ae`, go et Nix. Au sens du cadrage des cases N, où un constructeur qui aboutit sur une empreinte fausse vaut altération acceptée, T0 en est déjà une, côté go. Les tableaux du 25/11 (l. 333 à 367) emploient le mot pour d'autres bancs.)*
+    - les trois conditions sont réunies : ligne absente de `go.sum`, base de sommes coupée (`GOSUMDB=off`), empreinte relevée sur le contenu déjà altéré. Quand l'une manque, le refus est mesuré : ligne présente qui ne correspond pas au contenu (GS2, GM), base par défaut (GAS), empreinte relevée sur le contenu intact (GA) ; *(Borné après relecture du conseiller : GS2 et GM changeaient la ligne, sur un contenu intact et sous la base par défaut. Le cas de la ligne d'origine présente, avec le zip altéré et `GOSUMDB=off`, n'était pas mesuré : c'est GL, ci-dessous.)*
     - l'empreinte de la sortie fixe fige ce qui a été vu au premier relevé ; elle ne dit pas si c'était le bon contenu. Le contrôle du contenu, dans ces essais, vient de `go.sum` et de la base de sommes ;
-  - **proxy par défaut** (GP) : go refuse une ligne de `go.sum` changée comme avec le proxy `file://` (GS2). Le contrôle de `go.sum` quelle que soit la source, lu jusqu'ici, est mesuré pour proxy.golang.org.
+  - **proxy par défaut** (GP) : go refuse une ligne de `go.sum` changée comme avec le proxy `file://` (GS2). Le contrôle de `go.sum` quelle que soit la source, lu jusqu'ici, est mesuré pour proxy.golang.org. *(Corrigé après relecture du conseiller : mesuré **avec `GOPROXY=https://proxy.golang.org,direct`** ; que le module vienne de proxy.golang.org ou d'un accès direct n'est pas relevé, comme le disent les bornes.)*
 - **npm** :
   - **`--fixup-lockfile`, observé** : dans la construction, 71 entrées passent à leur seul jeton sha512, 1 reste telle quelle (sha512 seule déjà), et rien d'autre ne change dans le verrou. Le fichier devient du JSON compact. `npm ci` lit donc un verrou à sha512 seule ;
   - **NV0** : après l'effacement, `fetchNpmDeps` redonne la même empreinte que NF0 (`sha256-hzMwAy22…`), à 14:33 puis 15:13 UTC. Le journal ne nomme aucune archive : que NV0 les ait reprises sur le réseau est déduit (aucune autre source dans la sortie fixe), non relevé ;
@@ -6795,5 +6795,31 @@ Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la pla
 - au cadrage : les proxys altérés (trois, dates du zip).
 
 **À relire avant toute poussée, en plus** : ce passage et son cadrage, T1B surtout.
+
+**Aucune recommandation.**
+
+### Corrections après relecture du conseiller, et cadrage de GL (01/12/2026, 15:21:09 UTC)
+
+Les corrections sont faites en place, ou ci-dessous :
+- **« Trois conditions »** : la phrase disait le refus mesuré quand l'une manque. Pour la ligne de `go.sum`, elle citait GS2 et GM, qui changeaient la ligne sur un contenu intact, sous la base par défaut. Le vrai cas contraire n'était pas mesuré : la ligne d'origine présente, le zip altéré et `GOSUMDB=off`. Il est lancé ci-dessous (GL).
+- **GP** : « mesuré pour proxy.golang.org » contredisait la borne sur la source. C'est mesuré avec `GOPROXY=https://proxy.golang.org,direct`.
+- **« La première mesurée »** est bornée en place : la première au sens du critère de `267c09ae`. Au sens du cadrage des cases N, T0 en est déjà une, côté go.
+- **Liste à relire avant toute poussée** : s'y ajoutent le constat sur les empreintes SRI et les messages des commits `fe1c83c5` et `cca847dc`, qui le nomment.
+  - Le constat : Nix 2.34.9 ne lit que le premier jeton d'une empreinte SRI, et `importNpmLock` fixe donc en SHA-1 les archives dont le champ npm commence par sha1.
+  - C'est un comportement d'un outil tiers, de la même famille que YQ et YU. Il reste dans git, à relire. Le dossier hors git des constats privés ne vise que Hermeto.
+  - Les commits ne sont pas réécrits.
+
+**GL, cadrage** (journal [cdx-temoin-n-gosum5-sec-1](resultats/cdx-temoin-n-gosum5-sec-1.log), 15:20:31 UTC ; script [`n-gosum5.sh`](cdx-temoins/n-gosum5.sh)) :
+- **Montage** :
+  - `go.sum` d'origine, dont la ligne `h1:BKLDdbWS…` du zip de `oauth2adapt` v0.3.1 ;
+  - le proxy altéré de T0 et T1B (`sj2wpjg6…`, même chemin), placé avant l'ancienne sortie ;
+  - `GOSUMDB=off`, empreinte fausse, nom neuf. La sortie demandée est absente.
+- **Lu** (bornes des cases N) : une ligne présente et différente du contenu arrête go par « checksum mismatch », dans `haveModSumLocked`, avant toute base de sommes.
+- **Prédiction** :
+  - échec du constructeur, sans « got: » de Nix ; chemin demandé absent et invalide ;
+  - « gs-env: GOSUMDB=off » ; aucune ligne « gs-sumdb: » ;
+  - « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2kN…`, `go.sum: h1:BKLDdbWS…`, puis « SECURITY ERROR » ;
+  - 0 « hash mismatch ».
+- **Téléchargements** : rien (proxys `file://`). **Sur le poste** : rien de plus dans le store si go refuse ; `~/.cache/supply-chain-argo-l3/cdx-temoins/n-gosum5`.
 
 **Aucune recommandation.**
