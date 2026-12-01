@@ -8395,3 +8395,39 @@ Chaque point a été vérifié. Ce qui n'était pas journalisé l'est maintenant
 Ce qui revient au propriétaire ne change pas. L'effacement des 7 copies de banc reste **à demander**.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (01/12/2026, 22:00:35 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les 7 copies de banc de la septième passe.
+
+**Journal** : [cdx-temoin-n-bornes8-nettoyage-1](resultats/cdx-temoin-n-bornes8-nettoyage-1.log), de 22:00:11 à 22:00:18 UTC, script [`n-bornes8-nettoyage.sh`](cdx-temoins/n-bornes8-nettoyage.sh) en mode `lancer`, sans privilège. Le relevé en mode sec est `n-bornes8-nettoyage-sec-2`.
+
+**Liste** : les 7 chemins, recalculés par le script comme au relevé. Le script s'arrête sur une entrée, un proxy altéré, une source ou un nom hors banc :
+- T1B : la sortie `lf5gq2i3…`, valide, au module altéré ;
+- NS0 : l'original invalide `98xh848w…` et la copie valide `vhb8i7ha…` ;
+- NV9 : l'original invalide `yk1yaibm…` et la copie valide `g2naaisw…`, au contenu altéré ;
+- NC0 : ses dépendances `y1c2b2in…` et sa sortie `4949pdjv…`, valides.
+
+**Avant** : comme au relevé en mode sec. Les cinq chemins valides ont 0 racine et 0 référent hors de la liste. Les sorties de GC0 à GC2 et de NIC1, et le chemin demandé par NS1, sont absents.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 7 store paths deleted, 2.4 MiB freed ».
+- Selon `du`, ces chemins faisaient environ 383 Mo, dont 374 Mo pour la sortie de T1B.
+- Nix ne compte comme libéré que ce que ne partagent plus d'autres liens durs. Il écrit d'ailleurs « hard linking is currently saving 5.5 GiB ».
+- L'écart n'est pas relevé plus avant.
+
+**Après** :
+- les 7 chemins sont absents ;
+- sont présents et valides :
+  - l'ancienne sortie `ciqkgcyx…` ;
+  - la source `iqip331m…` ;
+  - les trois sources `source-gosum-altere`, dont `bxc5ydcd…`, celle de T1B ;
+  - les quatre proxys altérés ;
+- place utilisée du système de fichiers du store (`df`) : 118 239 Mo avant, 118 223 Mo après. Ce système de fichiers change aussi hors de ces essais, et l'écart n'est pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées, les sources et les proxys altérés ;
+- la copie au store du verrou NS, référencée par la dérivation de NS1 ;
+- les dérivations des essais ;
+- dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, les dossiers que relisent des scripts : `n-gomod-conso`, `n-npm-fetch8` (sans le certificat de banc, déjà effacé) et `n-gosum4`.
+
+**Aucune recommandation.**
