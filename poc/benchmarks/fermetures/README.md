@@ -4231,7 +4231,7 @@ Les prédictions sont au commit `da3cb7c9` (21:58:09 UTC). Scripts et expression
 
 | Type | Récupération par Nix | 1er télé. | Générateur | = en ligne | Conditions | Licences | Arêtes | Empreintes | Face à Hermeto (nom@version) | Témoin négatif |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `gomod` | `buildGoModule`, `proxyVendor` | 1 | `cyclonedx-gomod app` | oui (368/368, 2697 arêtes) | checkout git à côté, hors de la dérivation | 361/368, **détectées** | 2697 | h1 de `go.sum`, sur le composant | 366 modules liés, contre 410 téléchargés | non lancé (N) |
+| `gomod` | `buildGoModule`, `proxyVendor` | 1 | `cyclonedx-gomod app` | oui (368/368, 2697 arêtes) | checkout git à côté, hors de la dérivation | 361/368, **détectées** | 2697 | h1 de `go.sum`, sur le composant | 366 modules liés, contre 410 téléchargés | non lancé (N) *(lancé le 01/12 : échec, code 1, aucun SBOM, hors réseau sans la sortie de Nix ; voir « Témoin négatif de `gomod` : verdicts »)* |
 | yarn 4 | `fetchYarnBerryDeps` | 1 + 45 (`missing-hashes`) | plugin yarn de CycloneDX | oui | sortie brute de la FOD, avant installation | 661/661, déclarées | 1688 | aucune | 661 contre 662 | le cache de Hermeto ne suffit pas (échec) |
 | `cargo` | `importCargoLock`, au checksum par crate | 1 (dépôt git) | `cargo-cyclonedx` | oui | config de Nix réécrite en absolu | 86/88, déclarées | 125 | checksums du verrou, sur le composant | 89/92 avec `--target all` ; 41/92 par défaut (cible de l'hôte) ; dépendances de développement écartées | échec |
 | `npm` | `importNpmLock`, à l'`integrity` par paquet | 1 (git+ssh remplacé) | `cyclonedx-npm` | **non**, avec `importNpmLock` et ces deux remplacements : 70 empreintes de référence perdues, imbriqué compris (68 d'abord écrit, voir l'erratum du recompte). L'échec de `npm ls` vient du dossier de remplacement ; `fetchNpmDeps` n'a pas été essayé *(cause lue le 01/12, NC1 et NC2 : verrou caché rejeté, daté de l'époque 1 alors que la copie de la source est récente ; un second motif, un lien vers le store, demeure pour `importNpmLock`)* *(Deuxième passe : dans une vraie construction `importNpmLock`, le verrou caché est rejeté sur la date, et `cyclonedx-npm`, avec `--ignore-npm-errors`, écrit 0 empreinte, N2 et C1.)* | `file:` et `git+ssh` remplacés à la main ; erreurs de `npm ls` ignorées | 74/75, déclarées | 118 | `integrity`, sur la référence | 77/77 | échec ; **SBOM vide sans erreur** si les erreurs sont ignorées |
@@ -5816,7 +5816,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 
 **Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un netrc du démon d'une seule entrée ; un seul utilisateur ; Nix 2.34.9. La portée du netrc du démon sur les autres ports de 127.0.0.2, dont les neuf ports joignables relevés en C0, est déduite de P5, non mesurée.
 
-**Restent non lancés** : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06 ; `NIX_HASHED_MIRRORS` par l'environnement du démon (son ajout revient au propriétaire). **Il ne reste plus aucun reste que la session puisse lancer seule** : chacun revient au propriétaire.
+**Restent non lancés** : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06 ; `NIX_HASHED_MIRRORS` par l'environnement du démon (son ajout revient au propriétaire). **Il ne reste plus aucun reste que la session puisse lancer seule** : chacun revient au propriétaire. *(Faux, corrigé le 01/12 dans « Témoin négatif de `gomod` : verdicts ». Le témoin négatif de `gomod` n'était dans aucune liste ; il est lancé ensuite. La phrase ne valait que pour les listes « Restent non lancés ». Plusieurs cases N des sections témoins n'y ont jamais été reprises.)*
 
 **Ce qui reste sur le poste, en plus** :
 - **Dans le store du démon, sans racine** : les dérivations de la passe (0 identifiant), la sortie de DC1, et les fichiers vides et `.lock` non valides des échecs.
@@ -5865,5 +5865,34 @@ Ces deux points peuvent être refusés en un mot.
 - `mod -test`, qui échoue déjà hors réseau (section test2).
 
 **Sur le poste après le témoin** : le script efface les caches extraits et les copies, après comptage. Les SBOM et les journaux restent dans `~/.cache/supply-chain-argo-l3/cdx-temoins/gomod-negatif/`.
+
+**Aucune recommandation.**
+
+## Témoin négatif de `gomod` : verdicts (01/12/2026, 12:53:35 UTC)
+
+**Journal** : [cdx-temoin-gomod-negatif-1](resultats/cdx-temoin-gomod-negatif-1.log), de 12:51:50 à 12:52:24 UTC, code 0. Aucune installation, aucun privilège. Chaque essai part d'une copie au commit `8fcaa7cd`, sans fichier suivi modifié, et d'un cache de modules vide (0 fichier).
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| GP1 | code 0 ; 368 composants, 361 licences, 367 empreintes, 2697 arêtes, 115 directes ; 368 lignes sur 368 et 2697 arêtes sur 2697 identiques au SBOM `app` du propriétaire | exactement | tenu |
+| GP2 | `go.mod` et `go.sum` inchangés | inchangés | tenu |
+| GN1 | code non nul ; aucun SBOM ; 0 `.zip` ; le message nomme un module introuvable (forme incertaine) | code 1 ; aucun SBOM ; 0 `.zip` et 0 `.mod` ; le message dit seulement que `go list -deps -json ./cmd/traefik` a échoué (« exit status 1 ») | tenu, sauf la forme du message |
+| GN2 | code non nul ; aucun SBOM ; 0 `.zip` ; une erreur réseau (forme incertaine) | `GOPROXY` effectif `https://proxy.golang.org,direct` ; code 1 ; aucun SBOM ; 0 `.zip` et 0 `.mod` ; le même message que GN1, mot pour mot, sans erreur réseau | tenu, sauf la forme du message |
+
+**Ce que le témoin établit**, sur Traefik seulement :
+- **Hors réseau, `cyclonedx-gomod app` dépend de la sortie de Nix.** Sans elle, il échoue avec le code 1 et n'écrit aucun SBOM. Avec elle, il écrit le même SBOM que le passage du propriétaire. Comme ceux de `cargo` et de `x-maven`, ce négatif échoue : il ne se dégrade pas en silence.
+- **Le message ne dit pas la cause.** Il rapporte l'échec de `go list` sans la sortie d'erreur de go. Rien n'y distingue un proxy vide d'un réseau coupé.
+- **Cache de modules** :
+  - après chaque négatif : 0 `.zip`, 0 `.mod`, 1,1 Mo. Ce contenu n'est pas relevé, car le script efface le dossier ;
+  - après GP : 443 `.zip`, 1847 `.mod`, 2,1 Go. Ces comptes portent sur tout le cache et ne sont pas ventilés : ils ne se comparent pas aux 410 `.zip` de la sortie de Nix.
+
+**Corrections** :
+- **Côte à côte des huit types** : la case « Témoin négatif » de `gomod` est annotée.
+- **Verdicts de la sixième passe** : la phrase « Il ne reste plus aucun reste que la session puisse lancer seule » est annotée. Le message du commit `905d6736` la contient aussi ; il n'est pas réécrit.
+- **Cases N jamais reprises comme restes.** La phrase ne valait que pour les listes « Restent non lancés ». Plusieurs cases N des sections témoins n'y ont jamais figuré, par exemple :
+  - dans la section test2 : le contrôle de `go.sum` dans la FOD `proxyVendor` (non lu), un témoin d'altération pour yarn 4, un registre privé, le plugin yarn dans une dérivation ;
+  - pour uv : un poste sans interpréteur.
+  
+  Elles ne sont pas lancées ici. La synthèse qui suit les range avec le reste du non mesuré.
 
 **Aucune recommandation.**

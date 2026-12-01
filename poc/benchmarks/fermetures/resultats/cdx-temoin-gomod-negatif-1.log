@@ -1,0 +1,44 @@
+2026-12-01T12:51:50Z
+[2026-12-01T12:51:50Z] début ; outils et entrées
+  présent : /nix/store/iqip331m8527kdazgw3hpmiv6j7xp1qd-source
+  présent : /nix/store/q5kc9j252n3h01rcdz66s8z9sk6fkqpk-cyclonedx-gomod-1.12.0/bin/cyclonedx-gomod
+  présent : /nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4/bin/go
+  présent : /nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  présent : /home/gigi/test2/sbom-pipeline/out/app.cdx.json
+  présent : /home/gigi/test2/traefik/.git
+  cyclonedx-gomod sha256 : 1f44b8243638d40e… ; go version go1.27.4 linux/amd64
+  référence (SBOM app du propriétaire) sha256 : 46fdd100dbc76e05…
+  réseau coupé par unshare -rn : disponible
+[2026-12-01T12:51:50Z] GP : contrôle positif, GOPROXY=file:// sur la sortie proxyVendor de Nix
+  HEAD de la copie : 8fcaa7cda47c139b76e02ab3d115c168d093ac04 ; suivis modifiés : 0
+  cache de modules avant : 0 fichier(s) ; GOPROXY effectif : file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  code app : 0 ; SBOM écrit : oui
+  lignes du journal : 7 ; « no licenses detected » : 7
+  composants 368 | licences 361 | empreintes 367 | empreintes sur références 0 | arêtes 2697 | directes 115
+  cache de modules après : 443 .zip, 1847 .mod, 2.1G
+  go.mod et go.sum de la copie inchangés : go.mod-oui go.sum-oui
+  dossier de travail effacé : oui
+  référence : composants 368 | licences 361 | empreintes 367 | empreintes sur références 0 | arêtes 2697 | directes 115
+  lignes nom@version+empreinte+licence identiques : 368 sur 368 (référence) et 368 (GP)
+  arêtes identiques : 2697 ; référence seule : 0 ; GP seul : 0
+[2026-12-01T12:52:23Z] GN1 : négatif, GOPROXY=file:// sur un dossier vide (0 fichier)
+  HEAD de la copie : 8fcaa7cda47c139b76e02ab3d115c168d093ac04 ; suivis modifiés : 0
+  cache de modules avant : 0 fichier(s) ; GOPROXY effectif : file:///home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/gomod-negatif/proxy-vide
+  code app : 1 ; SBOM écrit : non
+    | 1:52PM ERR error="failed to load modules: failed to list packages for pattern \"cmd/traefik\": command `/nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4/bin/go list -deps -json ./cmd/traefik` failed: exit status 1"
+  lignes du journal : 1 ; « no licenses detected » : 0
+  cache de modules après : 0 .zip, 0 .mod, 1.1M
+  go.mod et go.sum de la copie inchangés : go.mod-oui go.sum-oui
+  dossier de travail effacé : oui
+[2026-12-01T12:52:24Z] GN2 : négatif, GOPROXY par défaut de Go, réseau coupé
+  HEAD de la copie : 8fcaa7cda47c139b76e02ab3d115c168d093ac04 ; suivis modifiés : 0
+  cache de modules avant : 0 fichier(s) ; GOPROXY effectif : https://proxy.golang.org,direct
+  code app : 1 ; SBOM écrit : non
+    | 1:52PM ERR error="failed to load modules: failed to list packages for pattern \"cmd/traefik\": command `/nix/store/94mdpmz6bvm0mib9db3b2shbf4dlzlzf-go-1.27.4/bin/go list -deps -json ./cmd/traefik` failed: exit status 1"
+  lignes du journal : 1 ; « no licenses detected » : 0
+  cache de modules après : 0 .zip, 0 .mod, 1.1M
+  go.mod et go.sum de la copie inchangés : go.mod-oui go.sum-oui
+  dossier de travail effacé : oui
+[2026-12-01T12:52:24Z] fin ; restent dans /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/gomod-negatif/sorties : 8 fichiers
+CODE DE SORTIE 0
+2026-12-01T12:52:24Z
