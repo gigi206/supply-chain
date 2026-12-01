@@ -1,4 +1,4 @@
-# Témoin generic (01/12/2026) : le verrou artifacts.lock.yaml de Hermeto, converti en JSON sur le poste (Nix ne lit pas le YAML),
+# Témoin generic (30/11/2026 en UTC ; la première version disait 01/12) : le verrou artifacts.lock.yaml de Hermeto, converti en JSON sur le poste (Nix ne lit pas le YAML),
 # puis un fetchurl par artefact, avec la somme du verrou passée telle quelle (hash = "sha256:<hex>" ; fetchurl de nixpkgs
 # 9de57ddb, default.nix l. 317-333, sépare l'algorithme et la valeur). Les entrées de type maven suivent la règle d'URL de
 # Hermeto 0.64.0 (generic/models.py, l. 270-320) : groupe en chemin, artifactId-version[-classifier].extension.

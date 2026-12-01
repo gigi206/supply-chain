@@ -4484,13 +4484,13 @@ Mêmes colonnes que le côte-à-côte des huit types, et la même légende. Les 
 
 | Type | Récupération par Nix | 1er télé. | Générateur | = en ligne | Conditions | Licences | Arêtes | Empreintes | Face à Hermeto | Témoin négatif |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `npm` (2e voie) | `fetchNpmDeps` | 1 | `cyclonedx-npm` | **non** : 0 empreinte de référence contre 70 | `makeCacheWritable = true` | 74/75 | 118 | aucune | 77/77 | *(ajouté par NBN)* une `integrity` fausse passe la récupération ; **l'installation échoue** (`ENOTCACHED`) |
+| `npm` (2e voie) | `fetchNpmDeps` | 1 | `cyclonedx-npm` | **non** : 0 empreinte de référence contre 70 | `makeCacheWritable = true` | 74/75 | 118 | aucune | 77/77 | *(ajouté par NBN)* une `integrity` fausse passe la récupération ; **l'installation échoue** (« seems to be corrupted », puis `ENOTCACHED`) |
 | yarn 1 | **échec** de `fetchYarnDeps` (entrée `./`) | — | `cdxgen` | oui, sans licence | `--no-install-deps` | **0**, 58 en ligne avec `FETCH_LICENSE` | 117 | `integrity`, sur le composant | 57/59 (deux noms différents) | **sans erreur ni licence** |
 | `x-uv` | aucune | — | `uv export` (expérimental) | oui avec `--frozen` | sans `--frozen`, réseau requis | **0** | 3 | 2 (sur les références) | 3/6 | sans objet |
 | `x-uv` | aucune | — | `cdxgen` | oui | — | **0** | 3 | aucune | 4/6 | sans objet |
 | pip | aucune (environnement par pip, en ligne) | — | `cyclonedx-py environment` | oui | roues seules | 11/12, dont 7 en classifieurs | 11 | aucune | 11/12 + pip | pip seul, sans erreur |
 | `bundler` (récupération) | bundix vers `gemset.nix` | 52 égales au verrou, + 1 pour le dépôt git (sans checksum au verrou) | — | — | `Gemfile` évalué | — | — | — | 55/55 | — |
-| `generic` *(ajouté le 30/11 après « continue »)* | `fetchurl` par artefact, somme du verrou telle quelle | **0** | sbomnix 1.10.0 (aucun lecteur du verrou) | oui en mode par défaut ; en `--buildtime`, écart sur les CPE seulement | verrou YAML converti ; règle d'URL Maven réécrite | **0** (cible en chemin du store) | racine vers les fichiers | **aucune** ; somme absente | 3/3 par l'URL ; aucun PURL égal | échec (`hash mismatch`) |
+| `generic` *(ajouté le 30/11 après « continue »)* | `fetchurl` par artefact, somme du verrou telle quelle | **0** | sbomnix 1.10.0 (aucun lecteur du verrou trouvé ; seul `cdxgen` cherché) | oui en mode par défaut ; en `--buildtime`, écart sur les CPE seulement | verrou YAML converti ; règle d'URL Maven réécrite | **0** (sans `meta` posé ; cible de flake non mesurée) | racine vers les fichiers | **aucune** ; somme absente | 3/3 par l'URL ; aucun PURL égal | échec (`hash mismatch`) |
 
 **Ce que les restes ajoutent, sur ces scénarios** :
 - **Grype 0.104.1 ne lit pas le CycloneDX 1.7**, le défaut de trois générateurs (`pnpm sbom`, `cyclonedx-npm` 7, `cdxgen` 13). Régénérés en 1.6, ils sont lus. *(Une phrase de conseil est retirée ici par l'erratum.)*
@@ -4554,14 +4554,14 @@ Les sections des restes, la section npm et le côte-à-côte des huit types sont
   - **Composant du SBOM** : `pkg:generic/<fichier>?checksum=…&download_url=…` ou `pkg:maven/…?checksum=…&repository_url=…&type=…`. Il a une référence `distribution`, et ni empreinte ni licence.
 - **`fetchurl` de nixpkgs 9de57ddb** :
   - il accepte `hash = "sha256:<hex>"` et sépare l'algorithme de la valeur (`default.nix`, l. 317-333) ;
-  - il ne connaît que sha1, sha256 et sha512 (l. 56 et 142-145) ;
+  - ses attributs nommés ne couvrent que sha1, sha256 et sha512 (l. 56 et 142-145) *(précisé par l'erratum : par `hash = "algo:…"`, l'ensemble accepté est celui de Nix, qui n'a pas été lu)* ;
   - si l'URL d'origine échoue, il essaie les miroirs par empreinte (`builder.sh`, l. 219-220).
-- **Nix ne lit pas le YAML.** Le verrou est donc converti sur le poste, et la règle d'URL maven est réécrite dans [`generic.nix`](cdx-temoins/generic.nix).
+- **Nix ne lit pas le YAML.** Le verrou est donc converti sur le poste, et la règle d'URL maven est réécrite dans [`generic.nix`](cdx-temoins/generic.nix). *(Affirmé sans lecture ; relu par l'erratum : Nix 2.34.9 a `fromJSON` et `fromTOML`, et pas de `fromYAML`.)*
 - **sbomnix 1.10.0** :
   - **Empreintes et URL** : il n'écrit ni empreinte ni référence de distribution. L'URL de récupération va dans une propriété `nix:fetch_url` (`cdx.py`, l. 114-161).
   - **PURL** : `pkg:nix/<pname>@<version>`. Le PURL de `meta.identifiers.purl` n'est lu que par une fonction expérimentale de Nix (`derivation.py`, l. 376-381 et 439-441).
   - **CPE** : son dictionnaire est téléchargé depuis GitHub (`cpe.py`, l. 21).
-- **Lecteur du verrou** : `cdxgen` 13.7.0 ne cite pas le nom `artifacts.lock` (0 fichier). Les générateurs essayés jusqu'ici lisent chacun le verrou de leur écosystème, et aucun autre outil n'a été cherché. Dans la proposition, sbomnix est donc la seule pièce qui décrive ces fichiers.
+- **Lecteur du verrou** : `cdxgen` 13.7.0 ne cite pas le nom `artifacts.lock` (0 fichier). Les générateurs essayés jusqu'ici lisent chacun le verrou de leur écosystème, et aucun autre outil n'a été cherché. Dans la proposition, sbomnix est donc la seule pièce qui décrive ces fichiers. *(Borné par l'erratum : seul `cdxgen` a été cherché ; c'est vrai parmi les pièces essayées, pas en général.)*
 - **`prefetch-npm-deps`** (nixpkgs 9de57ddb) range chaque archive sous l'`integrity` du verrou, sans la recalculer (`cacache.rs`, l. 62-75 ; `main.rs`, l. 450-466).
 
 **Prédictions** :
@@ -4633,13 +4633,13 @@ Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-tem
   - La somme du verrou n'est dans aucun SBOM de sbomnix. Elle figure 3 fois dans celui de Hermeto.
   - Aucun PURL n'est égal (`pkg:nix` contre `pkg:generic` et `pkg:maven`). Une fois le type retiré, seul le nom `is-number-7.0.0.tgz` coïncide.
 
-**Licences à 0** : sbomnix en donne la raison au journal (« No nixpkgs metadata source is available for store-path targets »), et conseille une référence de flake. Ici, la cible est un chemin du store. L'effet d'une référence de flake n'est pas mesuré.
+**Licences à 0** : sbomnix dit au journal qu'il saute les métadonnées de nixpkgs pour une cible en chemin du store (« No nixpkgs metadata source is available for store-path targets »), et conseille une référence de flake. *(Borné par l'erratum : ce message explique l'absence de métadonnées de nixpkgs, pas celle des licences de ces trois artefacts. `generic.nix` ne leur pose aucun `meta`, et qu'une cible de flake leur donne une licence n'est pas mesuré.)*
 
 ### Relectures npm et pnpm
 
 - **NBN** : tenue en partie.
   - `fetchNpmDeps` accepte l'`integrity` remplacée, celle d'un contenu vide, posée sur `@types/prop-types`. La passe `fakeHash` donne une autre empreinte globale (`sha256-xOMKx02X…` contre `sha256-wPzw+IXw…`), et la sortie se construit.
-  - L'installation échoue (code 1), mais sur `ENOTCACHED` : npm, en mode « only-if-cached », ne trouve pas l'archive dans le cache. Le message ne parle pas d'integrity.
+  - L'installation échoue (code 1), sur `ENOTCACHED` : npm, en mode « only-if-cached », ne trouve pas l'archive dans le cache. *(Corrigé par l'erratum : la première version disait que le message ne parlait pas d'integrity. Le journal complet, lu au journal [cdx-temoins-generic-erratum-2](resultats/cdx-temoins-generic-erratum-2.log), montre deux avertissements avant l'échec : les données de `@types/prop-types`, sous l'integrity remplacée, « seems to be corrupted » ; npm vide le cache, réessaie, et échoue hors réseau.)*
   - Le contrôle par paquet a donc lieu à l'installation, par npm, et non à la récupération.
 - **NR1** : tenue.
   - Dans les deux voies de Nix, la référence `distribution` est présente : 69 avec `importNpmLock`, 70 avec `fetchNpmDeps`. Aucune ne porte d'empreinte.
@@ -4649,9 +4649,9 @@ Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-tem
   - Ses `resolved` sont des `file:` avec `importNpmLock` (70), et les adresses du registre avec `fetchNpmDeps`.
   - Dans les copies de Nix, le verrou caché et les dossiers des paquets datent tous de l'époque 1, celle du store. Aucun dossier n'est plus récent que le verrou caché.
 - **NR3** : tenue.
-  - Hors réseau, `npm ls --all --long` rapporte 0 `integrity` dans les deux copies de Nix, pour 141 nœuds. La copie d'après `npm ci` en rapporte 113, pour 119 nœuds.
+  - Hors réseau, `npm ls --all --long` rapporte 0 `integrity` dans les deux copies de Nix, pour 141 nœuds. La copie d'après `npm ci` en rapporte 113, pour 119 nœuds. *(Corrigé par l'erratum : ces « nœuds » comptaient les objets du JSON qui ont une clé `version`. Les entrées de dépendance sont 118 après `npm ci`, 120 avec `importNpmLock` et 118 avec `fetchNpmDeps`.)*
   - **La perte se produit donc dans la vue de npm, en amont de `cyclonedx-npm`.**
-  - Deux points ne sont pas lus : pourquoi npm ne tire pas les `integrity` du verrou caché, et pourquoi il compte 22 nœuds de plus.
+  - Deux points ne sont pas lus : pourquoi npm ne tire pas les `integrity` du verrou caché, et d'où viennent les 22 objets de plus.
 - **PG1** : démentie.
   - Les 22 correspondances sont exactes (`exact-direct-match`), cherchées par langage, espace et nom de paquet. Le composant n'a aucun CPE.
   - Chez Hermeto, le paquet jsr s'appelle `hono`, sans groupe. Le scope n'est que dans le PURL (`pkg:npm/%40hono/hono@4.12.23?repository_url=https://npm.jsr.io`).
@@ -4662,11 +4662,11 @@ Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-tem
 ### Ce que ce passage établit, sur ces scénarios
 
 - **`generic`** :
-  - Nix récupère les artefacts avec la somme du verrou telle quelle. Rien n'est pris au premier téléchargement : c'est le seul type mesuré dont la colonne « 1er télé. » est à 0.
-  - Il faut toutefois convertir le verrou, écrit en YAML, et réécrire la règle d'URL Maven de Hermeto.
-- **Le SBOM de `generic`** : aucun générateur essayé ne lit ce verrou. sbomnix décrit les fichiers par leur URL seule, sans somme, version, coordonnées Maven ni licence (avec une cible en chemin du store).
+  - Nix récupère les artefacts avec la somme du verrou telle quelle. Rien n'est pris au premier téléchargement : c'est le seul type mesuré dont la colonne « 1er télé. » est à 0. *(Borné par l'erratum : `cargo` et `importNpmLock` prennent aussi dans le verrou les sommes des paquets du registre ; leur 1 vient de la dépendance git de leur scénario.)*
+  - Le témoin a converti le verrou YAML en JSON sur le poste (`yq`), et réécrit la règle d'URL Maven de Hermeto dans `generic.nix`. *(Reformulé par l'erratum : la première version avait la forme d'un conseil.)*
+- **Le SBOM de `generic`** : aucun générateur essayé ne lit ce verrou. sbomnix décrit les fichiers par leur URL seule, sans somme, version, coordonnées Maven ni licence (avec une cible en chemin du store, et sans `meta` posé).
 - **npm** :
-  - Avec `fetchNpmDeps`, une `integrity` fausse dans le verrou passe la récupération. Seule l'installation l'arrête, avec un message de cache absent.
+  - Avec `fetchNpmDeps`, une `integrity` fausse dans le verrou passe la récupération. Seule l'installation l'arrête : npm avertit que l'archive « seems to be corrupted », puis échoue sur un cache absent. *(Corrigé par l'erratum.)*
   - La perte des empreintes de référence se produit dans `npm ls`, avant le générateur.
 - **Grype et le nommage des paquets jsr** : sur le SBOM de Hermeto, Grype relie le paquet jsr aux avis du paquet npm de même nom court ; sur celui de `pnpm sbom`, à rien. Que l'un ou l'autre soit juste n'est pas vérifié.
 
@@ -4689,5 +4689,35 @@ Scripts : [`generic.sh`](cdx-temoins/generic.sh) et [`npm-relecture.sh`](cdx-tem
 **Ce qui reste sur le poste, en plus** :
 - dans le store, sans racine : les trois fichiers récupérés, leurs liens et la sortie de dépendances de NBN ;
 - dans `~/.cache/supply-chain-argo-l3/cdx-temoins/` : `generic/` (copies, verrous en JSON et SBOM de sbomnix), `npm-relecture/` et `npm-fetch/negatif`.
+
+**Aucune recommandation.**
+
+### Erratum du témoin `generic` et des relectures (01/12/2026, 07:41:28 UTC), sur relecture du conseiller
+
+Les deux sections qui précèdent et le complément du côte à côte sont corrigés en place. Leur première version va du commit `fd67e9e4` au commit `b411d813`. Les lectures nouvelles sont aux journaux [cdx-temoins-generic-erratum-1](resultats/cdx-temoins-generic-erratum-1.log) et [-2](resultats/cdx-temoins-generic-erratum-2.log), du 01/12/2026, de 07:40:11 à 07:40:17 UTC, script [`generic-erratum.sh`](cdx-temoins/generic-erratum.sh).
+
+- **Un verdict corrigé, NBN** : la première version disait que le message d'échec ne parlait pas d'integrity. Le journal d'installation complet contient deux avertissements sur l'archive de `@types/prop-types` : sous l'integrity remplacée, elle « seems to be corrupted ». npm vide le cache, réessaie, puis échoue hors réseau sur `ENOTCACHED`. NBN reste « tenue en partie », mais le contrôle par npm est maintenant lu, et non plus déduit.
+- **Faits qui étaient hors journal**, maintenant relus au journal 1 :
+  - le nom du paquet jsr chez Hermeto (`hono`, sans groupe) et chez `pnpm sbom` (`hono__hono`, groupe `@jsr`) ;
+  - le `metadata.tools` du SBOM sbomnix de `~/test2` (sbomnix 1.10.0) et l'appel de `run.sh` (`--buildtime --cdx --spdx`).
+- **Une affirmation K sans lecture** : « Nix ne lit pas le YAML ». Elle est relue : Nix 2.34.9 a `fromJSON` et `fromTOML`, et pas de `fromYAML`.
+- **Bornes ajoutées** :
+  - « seul type à 0 au premier téléchargement » : `cargo` et `importNpmLock` prennent aussi dans le verrou les sommes du registre, et leur 1 vient de la dépendance git du scénario ;
+  - « aucun lecteur du verrou » et « seule pièce » : seul `cdxgen` a été cherché ;
+  - licences à 0 : le message de sbomnix explique l'absence de métadonnées de nixpkgs. `generic.nix` ne pose aucun `meta`, et une cible de flake n'est pas mesurée ;
+  - `fetchurl` : seuls ses attributs nommés se limitent à sha1, sha256 et sha512. Par `hash = "algo:…"`, l'ensemble accepté est celui de Nix, non lu ;
+  - NR3 : les « nœuds » comptaient les objets JSON qui ont une clé `version`. Les entrées de dépendance sont 118, 120 et 118. Le résultat (0 `integrity`) ne change pas.
+- **Une phrase en forme de conseil** (« Il faut toutefois convertir le verrou… ») est réécrite en fait du témoin.
+- **Date** : l'en-tête de `generic.nix` disait 01/12, alors qu'il a été écrit le 30/11 en UTC.
+
+**Restent non lancés, complétés** :
+- deb et rpm, qui sont les essais du propriétaire ;
+- la place dans la plateforme ;
+- la consommation par la 05 et la 06 ;
+- les quatre scénarios `generic` d'authentification et d'URL injoignable ;
+- pourquoi npm ne tire pas les `integrity` du verrou caché, dans les copies de Nix ;
+- sbomnix sur une cible de flake, et avec un `meta` posé sur les artefacts.
+
+**Données privées, à relire avant toute poussée** : le cadrage du témoin `generic` et le journal erratum-1 citent l'appel de sbomnix de `~/test2/sbom-pipeline/run.sh` et le `metadata.tools` de son SBOM. C'est à relire avec la section test2 et GR4.
 
 **Aucune recommandation.**

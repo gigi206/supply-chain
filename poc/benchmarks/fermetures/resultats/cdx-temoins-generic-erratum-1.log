@@ -1,0 +1,30 @@
+2026-12-01T07:40:11Z
+[2026-12-01T07:40:11Z] Nix lit-il le YAML ? (affirmé en K au cadrage, sans lecture)
+  nix 2.34.9 ; builtins ? fromYAML : false ; builtins ? fromTOML : true
+  fonctions de builtins dont le nom contient yaml ou json : ["fromJSON","toJSON"]
+[2026-12-01T07:40:11Z] Nom du paquet jsr hono : SBOM attendu de Hermeto, puis pnpm sbom (1.7 du témoin, 1.6 du journal Grype 2)
+  Hermeto : {"name":"hono","group":null,"version":"4.12.23","purl":"pkg:npm/%40hono/hono@4.12.23?repository_url=https://npm.jsr.io"}
+  Hermeto : {"name":"zod-validator","group":null,"version":"0.8.0","purl":"pkg:npm/%40hono/zod-validator@0.8.0?repository_url=https://npm.jsr.io"}
+  pnpm/sorties/hors-store.cdx.json : {"name":"hono__zod-validator","group":"@jsr","version":"0.8.0","purl":"pkg:npm/%40jsr/hono__zod-validator@0.8.0"}
+  pnpm/sorties/hors-store.cdx.json : {"name":"hono__hono","group":"@jsr","version":"4.12.23","purl":"pkg:npm/%40jsr/hono__hono@4.12.23"}
+  grype/sorties/pnpm-16.cdx.json : {"name":"hono__zod-validator","group":"@jsr","version":"0.8.0","purl":"pkg:npm/%40jsr/hono__zod-validator@0.8.0"}
+  grype/sorties/pnpm-16.cdx.json : {"name":"hono__hono","group":"@jsr","version":"4.12.23","purl":"pkg:npm/%40jsr/hono__hono@4.12.23"}
+[2026-12-01T07:40:11Z] SBOM sbomnix de ~/test2 : outil qui l'a écrit
+  sha256 2e6be9b9d2822b17 ; specVersion 1.4 ; outils [{"vendor":"TII","name":"sbomnix","version":"1.10.0"}]
+  appel de sbomnix dans run.sh : 267: "$SBOMNIX" \ 268- --buildtime \ 269- --cdx "$OUT/nix-buildtime.cdx.json" \ 270- --spdx "$OUT/nix-buildtime.spdx.json" \ 
+[2026-12-01T07:40:11Z] NBN : tout le journal d'installation gardé, lignes qui parlent d'integrity, de corruption ou d'avertissement
+  lignes 63 ; npm warn 10 ; EINTEGRITY 0 ; integrity 0 ; corrupt 4 ; ENOTCACHED 2
+    cdx-temoin-npm-fetch> npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    cdx-temoin-npm-fetch> npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    cdx-temoin-npm-fetch> npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    cdx-temoin-npm-fetch> npm warn tarball cached data for @types/prop-types@https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz (sha512-z4PhNX7vuL3xVChQ1m2AB9Yg5AULVxXcg/SpIdNs6c5H0NE8XYXysP+DGNKHfuwvY7kxvU
+    cdx-temoin-npm-fetch> npm warn tarball tarball data for @types/prop-types@https://registry.npmjs.org/@types/prop-types/-/prop-types-15.7.5.tgz (sha512-z4PhNX7vuL3xVChQ1m2AB9Yg5AULVxXcg/SpIdNs6c5H0NE8XYXysP+DGNKHfuwvY7kxv
+           > npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+           > npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+           > npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[2026-12-01T07:40:11Z] NR3 : ce que comptaient « nœuds » (objets du JSON de npm ls ayant une clé version) et nœuds de dépendance
+  npm-enligne : objets avec version 119 | entrées de dependencies 118 | avec integrity 113
+  npm-hors-ignorer : objets avec version 141 | entrées de dependencies 120 | avec integrity 0
+  npm-fetch-hors : objets avec version 141 | entrées de dependencies 118 | avec integrity 0
+CODE DE SORTIE 0
+2026-12-01T07:40:11Z
