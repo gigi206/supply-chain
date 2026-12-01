@@ -1,0 +1,142 @@
+2026-12-01T08:00:03Z
+[2026-12-01T08:00:03Z] GA0 : relevés du poste et lectures (K)
+  ports à l'écoute : 8443 1 | 8445 0 | 18443 0 | 18445 0
+  roue six 1.17.0 déjà dans le store : 0
+  generic_e2e_basic_auth : verrou v2.0 | https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 | authentification basic | URL vers 8443 ou 8445 après réécriture : 0
+  generic_e2e_bearer_auth : verrou v2.0 | https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 | authentification bearer | URL vers 8443 ou 8445 après réécriture : 0
+  generic_e2e_auth_wrong_creds : verrou v2.0 | https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 | authentification basic | URL vers 8443 ou 8445 après réécriture : 0
+  generic_file_not_reachable : verrou v1.0 | http://example.com/this_path_should_definitely_not_exist | sha256:4fbcaa2a8d17c1f8042578627c122361ab18b7973311e7e9c598696732902f87 | authentification aucune | URL vers 8443 ou 8445 après réécriture : 0
+  fetchurl (default.nix) :
+    118:      "NIX_CURL_FLAGS"
+    338:        SSL_CERT_FILE =
+    345:              || netrcPhase != null
+    350:            "/no-cert-file.crt";
+  fetchurl (builder.sh) :
+    28:    --retry 3
+    29:    --retry-all-errors
+    37:    curl+=(--insecure)
+    45:    curl+=(--netrc-file "$PWD/netrc")
+    48:curl+=("${curlOptsList[@]}")
+    49:concatTo curl curlOpts NIX_CURL_FLAGS
+    103:        if "${curl[@]}" --retry 0 --connect-timeout "${NIX_CONNECT_TIMEOUT:-15}" \
+    192:    tryHashedMirrors
+    220:    tryHashedMirrors
+    224:echo "error: cannot download $name from any mirror"
+  miroirs par empreinte par défaut (config.nix) : default = [ "https://tarballs.nixos.org" ];
+  Hermeto, variables d'environnement dans les champs d'authentification (models.py) : 57:    def _expand_env_vars(cls, value: str) -> str: 75:            return template.substitute(os.environ) 95:    def _expand_env_vars_in_fields(cls, value: str) -> str: 112:    def _expand_env_vars_in_fields(cls, value: str) -> str: 
+  SBOM attendu de Hermeto, generic_e2e_basic_auth : composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0 ; identifiants : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+  SBOM attendu de Hermeto, generic_e2e_bearer_auth : composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0 ; identifiants : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+  somme de la source de hello (nixpkgs, by-name/he/hello) : sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA= ; version = "2.12.3"
+[2026-12-01T08:00:03Z] préparation : certificat auto-signé, roue six depuis PyPI avec la somme du verrou, serveurs
+  certificat : code 0 ; subject=CN=127.0.0.1 issuer=CN=127.0.0.1 
+  roue : code 0 ; /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18443 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique écoute 127.0.0.1:18445 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification porteur 
+  contrôle par curl du poste : sans -k, code de curl 60 ; avec -k sans identifiant, HTTP 401 ; avec -k et identifiant juste, HTTP 200 ; porteur juste, HTTP 200
+[2026-12-01T08:00:04Z] GA1 : basique par curlOptsList (generic_e2e_basic_auth, port 18443)
+  ga1 : code 0 ; sortie /nix/store/n61iig4yvz1yf1xyhcjzfa8mv2fhdqyy-ga1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    ga1-six> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    requêtes reçues par le serveur : 18443 GET auth juste statut 200 ×1
+    dérivation mykyn3005sjwdr7d984k228zlcra5jmv-ga1-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 1 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; netrcPhase  ; curlOptsList 2 élément(s)
+[2026-12-01T08:00:06Z] GA2 : porteur par curlOptsList (generic_e2e_bearer_auth, port 18445)
+  ga2 : code 0 ; sortie /nix/store/fxxrn07ssppp1npzmfgzyzr482m9jh7w-ga2-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    ga2-six> trying https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    requêtes reçues par le serveur : 18445 GET auth juste statut 200 ×1
+    dérivation vjd1vg41ccm91cxa01zxrwlv9grq92zv-ga2-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 0 | faux 0 | jeton 1 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; netrcPhase  ; curlOptsList 2 élément(s)
+[2026-12-01T08:00:07Z] GA3 : basique par netrcPhase, certificats de nixpkgs (cacert)
+  ga3 : code 1 ; sortie aucune
+    ga3-six> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    ga3-six> curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+    ga3-six> More details here: https://curl.se/docs/sslcerts.html
+    ga3-six> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    ga3-six> curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+    ga3-six> More details here: https://curl.se/docs/sslcerts.html
+    ga3-six> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    ga3-six> curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+    requêtes reçues par le serveur : aucune
+    dérivation xbbn3d3ja2kgrlcf5nd7ygsyak4d7z44-ga3-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 1 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /nix/store/59xjwn1gim9ig7vq4fsad01rkmz31ry2-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt ; netrcPhase oui ; curlOptsList 0 élément(s)
+[2026-12-01T08:00:16Z] GA3b : basique par netrcPhase, certificat du serveur posé par env.SSL_CERT_FILE (choix du témoin)
+  ga3b : code 1 ; sortie aucune
+    ga3b-six> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    ga3b-six> curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+    ga3b-six> More details here: https://curl.se/docs/sslcerts.html
+    ga3b-six> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    ga3b-six> curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+    ga3b-six> More details here: https://curl.se/docs/sslcerts.html
+    ga3b-six> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    ga3b-six> curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+    requêtes reçues par le serveur : aucune
+    dérivation 36bbqlaspd26c9xbvhbbpdn7rpmxfdjm-ga3b-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 1 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /nix/store/59xjwn1gim9ig7vq4fsad01rkmz31ry2-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt ; netrcPhase oui ; curlOptsList 0 élément(s)
+[2026-12-01T08:00:25Z] GA4 : aucun identifiant dans la dérivation, NIX_CURL_FLAGS posé dans l'environnement du client nix
+  ga4 : code 1 ; sortie aucune
+    ga4-six> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    ga4-six> curl: (22) The requested URL returned error: 401
+    ga4-six> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    ga4-six> curl: (22) The requested URL returned error: 401
+    ga4-six> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    ga4-six> curl: (22) The requested URL returned error: 401
+    ga4-six> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    ga4-six> curl: (22) The requested URL returned error: 401
+    requêtes reçues par le serveur : 18443 GET auth absente statut 401 ×4
+    dérivation 2pigpg87mgci7l1mjkjyji8miaai4vnd-ga4-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; netrcPhase  ; curlOptsList 0 élément(s)
+[2026-12-01T08:00:33Z] GA5 : identifiants faux (generic_e2e_auth_wrong_creds, port 18443), par curlOptsList
+  ga5 : code 1 ; sortie aucune
+    ga5-six> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    ga5-six> curl: (22) The requested URL returned error: 401
+    ga5-six> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    ga5-six> curl: (22) The requested URL returned error: 401
+    ga5-six> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    ga5-six> curl: (22) The requested URL returned error: 401
+    ga5-six> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    ga5-six> curl: (22) The requested URL returned error: 401
+    requêtes reçues par le serveur : 18443 GET auth fausse statut 401 ×4
+    dérivation fajws2rvm3df9y1mwmv33r68dh5k5ry9-ga5-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 0 | faux 1 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; netrcPhase  ; curlOptsList 2 élément(s)
+[2026-12-01T08:00:41Z] GA6 : URL injoignable (generic_file_not_reachable, somme du corpus)
+  ga6 : code 1 ; sortie aucune
+    ga6-this_path_should_definitely_not_exist> trying http://example.com/this_path_should_definitely_not_exist
+    ga6-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga6-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    ga6-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga6-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    ga6-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga6-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    ga6-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    requêtes reçues par le serveur : aucune
+    dérivation 2ds07132xrv5g4ax22sz3lgbr286vy22-ga6-this_path_should_definitely_not_exist.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; netrcPhase  ; curlOptsList 0 élément(s)
+[2026-12-01T08:00:50Z] GA7 : même URL injoignable, somme de la source de hello (témoin des miroirs par empreinte, hors corpus)
+  ga7 : code 1 ; sortie aucune
+    ga7-this_path_should_definitely_not_exist> trying http://example.com/this_path_should_definitely_not_exist
+    ga7-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga7-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    ga7-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga7-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    ga7-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga7-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    ga7-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    requêtes reçues par le serveur : aucune
+    dérivation b1ddl793pl6fh6mk4cqavmb6dd6bqcan-ga7-this_path_should_definitely_not_exist.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; netrcPhase  ; curlOptsList 0 élément(s)
+    somme de hello en base16 : 0d5f60154382fee10b114a1c34e785d8b1f492073ae2d3a6f7b147687b366aa0
+[2026-12-01T08:00:58Z] GA8 : même nom et même somme que GA1, sans identifiant (sortie déjà dans le store)
+  ga8 : code 0 ; sortie /nix/store/n61iig4yvz1yf1xyhcjzfa8mv2fhdqyy-ga1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    requêtes reçues par le serveur : aucune
+    dérivation n6vx2zgxj3mbgp4mq4yqzsgg0n8l4smc-ga1-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; netrcPhase  ; curlOptsList 0 élément(s)
+[2026-12-01T08:00:59Z] GA9 : sbomnix 1.10.0 sur les sorties (mode par défaut) et les dérivations (--buildtime)
+  ga1 run : code 0 ; composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+    identifiants : cdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; spdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; csv mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+    nix:fetch_url : 1 au total ; vers 127.0.0.1 ou example.com : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; racine ga1-six-1.17.0-py2.py3-none-any.whl@
+  ga1 build : code 0 ; composants 618 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3066 | directes 3
+    identifiants : cdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; spdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; csv mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+    nix:fetch_url : 156 au total ; vers 127.0.0.1 ou example.com : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; racine ga1-six-1.17.0-py2.py3-none-any.whl@
+  ga2 run : code 0 ; composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+    identifiants : cdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; spdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; csv mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+    nix:fetch_url : 1 au total ; vers 127.0.0.1 ou example.com : https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; racine ga2-six-1.17.0-py2.py3-none-any.whl@
+  ga2 build : code 0 ; composants 618 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3066 | directes 3
+    identifiants : cdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; spdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; csv mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+    nix:fetch_url : 156 au total ; vers 127.0.0.1 ou example.com : https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; racine ga2-six-1.17.0-py2.py3-none-any.whl@
+  ga3b : pas de sortie
+  ga7 : pas de sortie
+[2026-12-01T08:01:04Z] fin : requêtes reçues au total 13 ; dérivations et sorties restent dans le store, sans racine
+CODE DE SORTIE 0
+2026-12-01T08:01:04Z

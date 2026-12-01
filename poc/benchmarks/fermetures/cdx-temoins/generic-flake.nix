@@ -11,7 +11,11 @@
       l = builtins.fromJSON (builtins.readFile ./verrou.json);
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       lib = nixpkgs.lib;
-      nom = x: if (x.filename or "") != "" then baseNameOf x.filename else baseNameOf x.download_url;
+      # (ajouté après le journal cdx-temoin-sbomnix-flake-1 : avec "nomPaquet": true, le nom dans le store perd son extension
+      #  .tgz, car sbomnix écarte des métadonnées tout nom qui ressemble à une archive, artifacts.py ; absent, rien ne change)
+      brut = x: if (x.filename or "") != "" then baseNameOf x.filename else baseNameOf x.download_url;
+      nom = x: if p.nomPaquet or false then lib.removeSuffix ".tgz" (brut x) else brut x;
+      attr = n: if p.nomPaquet or false then builtins.head (builtins.match "(.*)-[0-9].*" n) else n;
       fichier = x: pkgs.fetchurl ({ url = x.download_url; name = nom x; hash = x.checksum; }
         // lib.optionalAttrs p.meta { meta.license = lib.licenses.mit; });
       fichiers = map fichier l.artifacts;
@@ -19,6 +23,6 @@
     in
     {
       packages.x86_64-linux = { default = tout; inherit tout; }
-        // lib.optionalAttrs p.meta (builtins.listToAttrs (map (f: { name = f.name; value = f; }) fichiers));
+        // lib.optionalAttrs p.meta (builtins.listToAttrs (map (f: { name = attr f.name; value = f; }) fichiers));
     };
 }

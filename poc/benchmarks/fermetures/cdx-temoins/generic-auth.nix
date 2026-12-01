@@ -33,8 +33,10 @@ let
     hash = if somme != null then somme else x.checksum;
     curlOptsList = optsCurl x;
     netrcPhase = netrc x;
-  } // lib.optionalAttrs (ca != null) {
-    env.SSL_CERT_FILE = "${/. + ca}";
+    # (corrigé après le journal cdx-temoin-generic-auth-1 : la première version fusionnait env dans le résultat de fetchurl,
+    #  et non dans ses arguments ; la dérivation de GA3b gardait donc le cacert de nixpkgs. Sans ca, derivationArgs vaut {},
+    #  sa valeur par défaut : les dérivations des autres variantes ne changent pas.)
+    derivationArgs = lib.optionalAttrs (ca != null) { env.SSL_CERT_FILE = "${/. + ca}"; };
   };
 in
 {

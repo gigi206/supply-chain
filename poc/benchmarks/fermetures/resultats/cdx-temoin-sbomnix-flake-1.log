@@ -1,0 +1,47 @@
+2026-12-01T08:03:02Z
+[2026-12-01T08:03:02Z] SM0 : lectures (K) et préparation
+  package_meta.nix : 7:# plus derivation identity. Python accepts only rows whose drvPath/outPath
+  meta.py : /nix/store/dmijapikdxjyymgc3zw0f937m3c16ndn-sbomnix-1.10.0/bin/../lib/python3.14/site-packages/sbomnix/meta.py:127: "No package metadata matched component deriv|/nix/store/dmijapikdxjyymgc3zw0f937m3c16ndn-sbomnix-1.10.0/bin/../lib/python3.14/site-packages/sbomnix/meta_source.py:82: """Return the no-source result for sto|/nix/store/dmijapikdxjyymgc3zw0f937m3c16ndn-sbomnix-1.10.0/bin/../lib/python3.14/site-packages/sbomnix/meta_source.py:91: "No nixpkgs metadata source is availab|
+  flake sans : code 0 ; /nix/store/bbrw4yk3xvzmksx5kr50aqxdi572p6yn-cdx-temoin-generic
+    tout /nix/store/3jf10hlv8hvwn3nz549ah3znwm7hnrdr-cdx-temoin-generic.drv ; dérivation du fichier (référence de tout) /nix/store/j4nmx405pkz7ylpfa1jzl1qifr7d9q3p-is-number-7.0.0.tgz.drv 
+  flake avec : code 0 ; /nix/store/bbrw4yk3xvzmksx5kr50aqxdi572p6yn-cdx-temoin-generic
+    tout /nix/store/3jf10hlv8hvwn3nz549ah3znwm7hnrdr-cdx-temoin-generic.drv ; dérivation du fichier (référence de tout) /nix/store/j4nmx405pkz7ylpfa1jzl1qifr7d9q3p-is-number-7.0.0.tgz.drv 
+  flake avec, fichier exposé : drv /nix/store/j4nmx405pkz7ylpfa1jzl1qifr7d9q3p-is-number-7.0.0.tgz.drv ; licence lue par nix eval "MIT"
+  flake sans, licence lue par nix eval (sur tout) : error: flake 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-sans' does not provide attribu
+  hello : code 0 ; /nix/store/dcg4mi1h810kl0q5skk995b8nb2idg1g-hello-2.12.3 ; licence lue par nix eval : "GPL-3.0-or-later"
+[2026-12-01T08:03:07Z] SM1 : cible de flake, sans meta
+  sm1-sans : code 0 ; composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 1 | directes 1
+          1 INFO     Evaluating flakeref 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-sans#tout'
+          1 INFO     No package metadata matched component derivation or output paths. Skipping nixpkgs metadata.
+          1 INFO     Reading flake metadata for 'github:NixOS/nixpkgs?rev=9de57ddbd4f8f6001f08020a2db0187e2e499888'
+          1 INFO     Reading flake metadata for 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-sans'
+          1 INFO     Realising flakeref 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-sans#tout'
+          1 INFO     Resolving nixpkgs path for 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-sans#tout'
+    library | cdx-temoin-generic@ | pkg:nix/cdx-temoin-generic | licences  | cpe aucun
+    file | is-number-7.0.0.tgz@ | pkg:nix/is-number-7.0.0.tgz | licences  | cpe aucun
+[2026-12-01T08:03:27Z] SM2 : cible de flake, licence posée par le témoin (meta.license, fichier exposé)
+  sm2-avec : code 0 ; composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 1 | directes 1
+          1 INFO     Evaluating flakeref 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-avec#tout'
+          1 INFO     No package metadata matched component derivation or output paths. Skipping nixpkgs metadata.
+          1 INFO     Reading flake metadata for 'github:NixOS/nixpkgs?rev=9de57ddbd4f8f6001f08020a2db0187e2e499888'
+          1 INFO     Reading flake metadata for 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-avec'
+          1 INFO     Realising flakeref 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-avec#tout'
+          1 INFO     Resolving nixpkgs path for 'path:/home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/flake-avec#tout'
+    library | cdx-temoin-generic@ | pkg:nix/cdx-temoin-generic | licences  | cpe aucun
+    file | is-number-7.0.0.tgz@ | pkg:nix/is-number-7.0.0.tgz | licences  | cpe aucun
+[2026-12-01T08:03:39Z] SM3 : témoin positif, hello de nixpkgs 9de57ddb
+  sm3-hello : code 0 ; composants 4 | licences 3 | empreintes 0 | empreintes sur références 0 | arêtes 4 | directes 1
+          1 INFO     Evaluating flakeref 'github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888#hello'
+          1 INFO     Reading flake metadata for 'github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888'
+          1 INFO     Realising flakeref 'github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888#hello'
+          1 INFO     Wrote: /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/sorties/sm3-hello.cdx.json
+          1 INFO     Wrote: /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/sorties/sm3-hello.csv
+          1 INFO     Wrote: /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/sbomnix-flake/sorties/sm3-hello.spdx.json
+    library | hello@2.12.3 | pkg:nix/hello@2.12.3 | licences GPL-3.0-or-later | cpe cpe:2.3:a:hello:hello:2.12.3:*:*:*:*:*:*:*
+    library | glibc@2.44-57 | pkg:nix/glibc@2.44-57 | licences LGPL-2.0-or-later | cpe cpe:2.3:a:gnu:glibc:2.44:*:*:*:*:*:*:*
+    library | libidn2@2.3.8 | pkg:nix/libidn2@2.3.8 | licences LGPL-3.0-or-later,GPL-2.0-or-later,GPL-3.0-or-later | cpe cpe:2.3:a:gnu:libidn2:2.3.8:*:*:*:*:*:*:*
+    library | libunistring@1.4.2 | pkg:nix/libunistring@1.4.2 | licences LGPL-3.0-or-later | cpe cpe:2.3:a:libunistring:libunistring:1.4.2:*:*:*:*:*:*:*
+    library | xgcc@16.2.0 | pkg:nix/xgcc@16.2.0 | licences  | cpe cpe:2.3:a:xgcc:xgcc:16.2.0:*:*:*:*:*:*:*
+[2026-12-01T08:03:51Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:03:51Z

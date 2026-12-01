@@ -1,0 +1,31 @@
+2026-12-01T07:59:52Z
+[2026-12-01T07:59:52Z] NC0 : lectures (K)
+  npm 11.19.1 ; arborist 9.9.1
+  load-actual.js, verrou caché sauté : 124: if (!forceActual && !process.env['NIX_NODEJS_BUILDNPMPACKAGE']) {
+  correctif de nixpkgs qui l'ajoute : 92:+      if (!forceActual && !process.env['NIX_NODEJS_BUILDNPMPACKAGE']) {
+  crochet qui pose la variable : 7:    export NIX_NODEJS_BUILDNPMPACKAGE=1
+  shrinkwrap.js, rejet du verrou caché : 146: throw new Error(`out of date, updated: ${rel}`)|149: throw new Error(`missing from lockfile: ${rel}`)|207: throw new Error(`missing from node_modules: ${loc}`)|501: log.verbose('shrinkwrap', `failed to load ${rel}`, er.message)|
+  environnement de cyclonedx-npm dans les témoins : npm.sh 50 ; npm-fetch.sh 38
+    /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/npm.sh-48-  local pre=(); [ "$2" = non ] && pre=(unshare -rn)
+    /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/npm-fetch.sh-37-  (cd "$c" && env -i HOME="$c.home" npm_config_cache="$c.home/cache" PATH="$X/bin:/us
+  variable dans les journaux des témoins npm : 0 fichier(s)
+[2026-12-01T07:59:52Z] NC1 : motif du rejet, dans les trois copies gardées
+  npm-enligne : code 0 | entrées de dependencies 118 | avec integrity 113
+    verrou caché 1796076347 | dossiers d'espaces de travail plus récents : 
+  npm-hors-ignorer : code 1 | entrées de dependencies 120 | avec integrity 0
+          1 shrinkwrap failed to load node_modules/.package-lock.json out of date, updated: bar
+    verrou caché 1 | dossiers d'espaces de travail plus récents : bar baz eggs-packages eggs-packages/eggs foo spam-packages/spam 
+  npm-fetch-hors : code 0 | entrées de dependencies 118 | avec integrity 0
+          1 shrinkwrap failed to load node_modules/.package-lock.json out of date, updated: bar
+    verrou caché 1 | dossiers d'espaces de travail plus récents : bar baz eggs-packages eggs-packages/eggs foo spam-packages/spam 
+[2026-12-01T07:59:54Z] NC2 : copies à part des deux copies de Nix, verrou caché redaté à maintenant (touch)
+  npm-hors-ignorer-redate : code 1 | entrées de dependencies 120 | avec integrity 0
+          1 shrinkwrap failed to load node_modules/.package-lock.json missing from lockfile: ../../../../../../../nix/store/5hnkq3ar9a1vdandkbhifzgvjp8lv430-source
+    verrou caché 1796111994 | dossiers d'espaces de travail plus récents : 
+  npm-fetch-hors-redate : code 0 | entrées de dependencies 118 | avec integrity 112
+    verrou caché 1796111994 | dossiers d'espaces de travail plus récents : 
+[2026-12-01T07:59:54Z] NC3 : copie d'après npm ci, NIX_NODEJS_BUILDNPMPACKAGE=1 (comme dans une construction par buildNpmPackage)
+  npm-enligne-variable : code 0 | entrées de dependencies 118 | avec integrity 0
+[2026-12-01T07:59:55Z] fin
+CODE DE SORTIE 0
+2026-12-01T07:59:55Z

@@ -4811,3 +4811,26 @@ Les deux sections qui précèdent et le complément du côte à côte sont corri
 - Hermeto lu, pas lancé.
 
 Scripts : [`generic-auth.sh`](cdx-temoins/generic-auth.sh) avec [`generic-auth.nix`](cdx-temoins/generic-auth.nix) et [`serveur-auth.py`](cdx-temoins/serveur-auth.py) ; [`npm-cause.sh`](cdx-temoins/npm-cause.sh) ; [`sbomnix-flake.sh`](cdx-temoins/sbomnix-flake.sh) avec [`generic-flake.nix`](cdx-temoins/generic-flake.nix).
+
+### Montage corrigé et prédictions complémentaires (01/12/2026, 08:06:04 UTC)
+
+Écrits après les journaux [generic-auth-1](resultats/cdx-temoin-generic-auth-1.log), [generic-auth-2](resultats/cdx-temoin-generic-auth-2.log), [npm-cause-1](resultats/cdx-temoin-npm-cause-1.log) et [sbomnix-flake-1](resultats/cdx-temoin-sbomnix-flake-1.log), et avant le journal restes-complements-1. Les verdicts sont à la section suivante.
+
+**Montage corrigé, prédictions inchangées** (journal generic-auth-2) :
+- **GA3b** : le certificat du serveur était fusionné dans le résultat de `fetchurl`, et non dans ses arguments. La dérivation gardait donc le `cacert` de nixpkgs. Il passe maintenant par `derivationArgs`, et la dérivation de GA1 est inchangée (relu au journal 2).
+- **GA7** : la somme de `hello` était écrite sous la forme SRI. `outputHashAlgo` restait vide, et l'URL du miroir devenait `https://tarballs.nixos.org//sha256-…`. GA7 est refait sous la forme du verrou, `sha256:<hex>`.
+
+**Lu après les premiers journaux (K)** :
+- **Filtre de sbomnix** : il écarte des métadonnées tout composant dont le nom ressemble à une archive (`.tgz`, `.tar.*`, `.zip`, `.whl`, `.gem`, `.crate`, `.deb`, `.rpm`…). Voir `artifacts.py`, l. 9-44, appelé par `package_meta.py`, l. 277. `.jar` n'y est pas.
+- **Miroir** : `copy-tarballs.pl` range chaque fichier de `tarballs.nixos.org` sous `sha256/`, en base16 et en base32.
+
+**Prédictions complémentaires** :
+- **RC1** : sous la forme base32 aussi, le miroir répond 404 pour `hello` 2.12.3 et pour la roue six.
+- **RC2** : la source de `hello` 2.10 (ancienne somme de nixpkgs, `0ssi1wpa…` en base32) est sur le miroir.
+  - Avec l'URL injoignable du corpus, la construction réussit par `tarballs.nixos.org`.
+  - sbomnix inscrit l'URL injoignable dans `nix:fetch_url`.
+  - Incertain : cette somme est donnée de mémoire. Un HEAD la vérifie d'abord, et RC2 n'est pas lancé si le miroir ne l'a pas.
+- **RC3** : le filtre écarte `is-number-7.0.0.tgz` et la roue, mais ni `is-number-7.0.0` ni les `.jar`.
+- **SM2 bis** : le fichier est nommé `is-number-7.0.0`, sans extension, et exposé sous l'attribut `is-number` avec la licence posée par le témoin. Il porte alors MIT dans le SBOM (incertain : la recherche par attribut dans les paquets du flake n'est pas mesurée).
+
+Script : [`restes-complements.sh`](cdx-temoins/restes-complements.sh). `generic-flake.nix` reçoit le paramètre `nomPaquet`, qui ne change rien quand il est absent.

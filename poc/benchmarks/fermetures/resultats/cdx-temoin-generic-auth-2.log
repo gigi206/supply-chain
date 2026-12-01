@@ -1,0 +1,70 @@
+2026-12-01T08:02:29Z
+[2026-12-01T08:02:29Z] fins des journaux de construction du journal 1 (6 dernières lignes)
+  ga3 :
+           > curl failed to verify the legitimacy of the server and therefore could not
+           > establish a secure connection to it. To learn more about this situation and
+           > how to fix it, please visit the webpage mentioned above.
+           > error: cannot download ga3-six-1.17.0-py2.py3-none-any.whl from any mirror
+           For full logs, run:
+             nix log /nix/store/xbbn3d3ja2kgrlcf5nd7ygsyak4d7z44-ga3-six-1.17.0-py2.py3-none-any.whl.drv
+  ga5 :
+           >
+           >   0      0   0      0   0      0      0      0                              0
+           > curl: (22) The requested URL returned error: 401
+           > error: cannot download ga5-six-1.17.0-py2.py3-none-any.whl from any mirror
+           For full logs, run:
+             nix log /nix/store/fajws2rvm3df9y1mwmv33r68dh5k5ry9-ga5-six-1.17.0-py2.py3-none-any.whl.drv
+  ga6 :
+           >
+           >   0      0   0      0   0      0      0      0                              0
+           > curl: (22) The requested URL returned error: 404
+           > error: cannot download ga6-this_path_should_definitely_not_exist from any mirror
+           For full logs, run:
+             nix log /nix/store/2ds07132xrv5g4ax22sz3lgbr286vy22-ga6-this_path_should_definitely_not_exist.drv
+  ga7 :
+           >
+           >   0      0   0      0   0      0      0      0                              0
+           > curl: (22) The requested URL returned error: 404
+           > error: cannot download ga7-this_path_should_definitely_not_exist from any mirror
+           For full logs, run:
+             nix log /nix/store/b1ddl793pl6fh6mk4cqavmb6dd6bqcan-ga7-this_path_should_definitely_not_exist.drv
+[2026-12-01T08:02:29Z] URL des miroirs par empreinte : outputHashAlgo et outputHash des dérivations, puis HEAD sur tarballs.nixos.org
+  ga6 : hash sha256:4fbcaa2a8d17c1f8042578627c122361ab18b7973311e7e9c598696732902f87 | outputHashAlgo sha256 | outputHash 4fbcaa2a8d17c1f8042578627c122361ab18b7973311e7e9c598696732902f87 | URL composée https://tarballs.nixos.org/sha256/4fbcaa2a8d17c1f8042578627c122361ab18b7973311e7e9c598696732902f87
+  ga7 : hash sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA= | outputHashAlgo null | outputHash sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA= | URL composée https://tarballs.nixos.org//sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA=
+  HEAD https://tarballs.nixos.org/sha256/0d5f60154382fee10b114a1c34e785d8b1f492073ae2d3a6f7b147687b366aa0 : HTTP 404
+  HEAD https://tarballs.nixos.org//sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA= : HTTP 404
+  HEAD https://tarballs.nixos.org/sha256/4fbcaa2a8d17c1f8042578627c122361ab18b7973311e7e9c598696732902f87 : HTTP 404
+  HEAD https://tarballs.nixos.org/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 : HTTP 404
+[2026-12-01T08:02:30Z] serveurs relancés (certificat et roue du journal 1)
+  roue /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  ports à l'écoute avant : 18443 0 | 18445 0
+  écoute 127.0.0.1:18443 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique
+[2026-12-01T08:02:30Z] contrôle : la dérivation de GA1 est-elle inchangée par la correction de generic-auth.nix ?
+  journal 1 mykyn3005sjwdr7d984k228zlcra5jmv-ga1-six-1.17.0-py2.py3-none-any.whl.drv ; maintenant mykyn3005sjwdr7d984k228zlcra5jmv-ga1-six-1.17.0-py2.py3-none-any.whl.drv
+[2026-12-01T08:02:31Z] GA3b bis : netrcPhase, certificat du serveur posé par derivationArgs.env.SSL_CERT_FILE (choix du témoin)
+  ga3b2 : code 0 ; sortie /nix/store/2xxly3pznizbjy5lw9klaa6r4j598q4v-ga3b2-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    ga3b2-six> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    requêtes reçues par le serveur : 18443 GET auth juste statut 200 ×1
+    dérivation iig9kpx91by5zkv0a9b8jm8kys9fzp3v-ga3b2-six-1.17.0-py2.py3-none-any.whl.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 1 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /nix/store/njrj4ppnnczmdifk03pw4wza4iq26aph-cert.pem ; outputHashAlgo sha256
+[2026-12-01T08:02:32Z] GA7 bis : URL injoignable, somme de hello sous la forme du verrou (sha256:<hex>)
+  ga7b : code 1 ; sortie aucune
+    ga7b-this_path_should_definitely_not_exist> trying http://example.com/this_path_should_definitely_not_exist
+    ga7b-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga7b-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    ga7b-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    ga7b-this_path_should_definitely_not_exist> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    ga7b-this_path_should_definitely_not_exist> curl: (22) The requested URL returned error: 404
+    requêtes reçues par le serveur : aucune
+    dérivation 2c2nmza86rv8ixn0d50c9vmm5qpzffhz-ga7b-this_path_should_definitely_not_exist.drv : droits -r--r--r-- ; identifiants dans le .drv : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; SSL_CERT_FILE /no-cert-file.crt ; outputHashAlgo sha256
+[2026-12-01T08:02:40Z] GA9 complété : sbomnix sur GA3b bis et GA7 bis
+  ga3b2 run : code 0 ; composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+    identifiants : cdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; spdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; csv mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+    nix:fetch_url vers 127.0.0.1, example.com ou tarballs : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+  ga3b2 build : code 0 ; composants 618 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 3066 | directes 3
+    identifiants : cdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; spdx mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; csv mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+    nix:fetch_url vers 127.0.0.1, example.com ou tarballs : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+  ga7b : pas de sortie
+[2026-12-01T08:02:42Z] fin : requêtes reçues depuis la relance 1
+CODE DE SORTIE 0
+2026-12-01T08:02:42Z
