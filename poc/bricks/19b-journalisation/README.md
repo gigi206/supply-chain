@@ -715,3 +715,12 @@ page ramenée à 500 lignes. 52 fichiers de motifs, 0 ligne pour chacun sauf le 
 +31 ensuite, +31 au rejeu du 23/11) ; il reste non expliqué. Hypothèse non mesurée : messages à saut de ligne, découpés par
 l'export. Précision sur la note précédente : « export complet » n'arrête pas l'étape (il n'écrit qu'un `ÉCART`) ; ce qui juge,
 ce sont les comptes par motif et le témoin positif.
+
+## Clôture (01/12/2026, 2026-12-01T22:20:19Z)
+
+Décision du propriétaire « Clore avec réserves », verbatim, sur la question « Que fait-on de la 19b ? » (choix proposé : clore avec réserves, ou garder ouverte). **La 19b est close, seuil atteint avec réserves.**
+
+- **Seuil** : atteint le 02/11/2026 sous k3s, réserve de L4 levée par D18 en L5 (`639e14aa`) : témoins de J1 à J6 et J8 lus par l'auditeur à travers l'API de Grafana en 2 à 5 s ; aucun secret connu dans Loki ; alerte « source muette » à l'arrêt d'un agent, sans perte, muette sur un nœud calme.
+- **Depuis, sous RKE2** : 10 témoins lus dans Grafana par l'auditeur le 06/11 (08b, prédiction 9, tenue en partie) ; à chaque rejeu de zéro jusqu'au 01/12, L2, L3 (gRPC en TLS posé d'emblée), L5 (battement), contrôle de L6 et L4 `temoins secrets` rejoués ; au rejeu « go-amont », 0 ligne par motif sauf le témoin positif.
+- **Réserves** : alerte « source muette » jamais rejouée depuis le 02/11 (étape `muette` sautée par `rejeu.sh`) ; `LokiInjoignable` et `CollecteEnPanne` jamais éprouvées en réel ; écart de l'export de `secrets` non expliqué (+39 le 02/11, +31, +31 le 23/11, +34 le 01/12) ; lectures de l'API Kubernetes non auditées (D14 a) ; Grafana OSS sans audit de ses utilisateurs ; Loki non infalsifiable (root sur `sc-stockage`) ; pare-feu par NetworkPolicies à faire « une fois tout validé » ; L7 (domaine de replay) rangé à la stack finale ; J7 (flux Hubble des pods de build, hors du seuil) : 4a posée à la main le 20/11, absente de `rejeu.sh`, 4b jamais commencée, besoin à définir.
+- **Effort : non mesuré** : estimation 1 pw, décision à 2 pw ; la règle des 2× ne peut pas être jugée.
