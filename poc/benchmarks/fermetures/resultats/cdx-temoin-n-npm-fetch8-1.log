@@ -1,0 +1,125 @@
+2026-12-01T21:32:30Z
+[2026-12-01T21:32:30Z] mode lancer ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; G5 (journal cdx-temoin-n-npm-fetch6-1.log) : sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch8/src
+  verrou identique à celui de la sixième passe : oui ; lockfileVersion 3 ; entrées hors racine 72 ; sans intégrité 0
+  verrou NS : entrées sans intégrité node_modules/debug ; égal au verrou d'origine une fois l'intégrité de debug retirée des deux : oui ; autres fichiers de la source identiques : oui
+  NS0 : /nix/store/b85gq68f…-cdx-temoin-n-npm-ns0-npm-deps.drv ; NS1 : /nix/store/hiis78r7…-cdx-temoin-n-npm-ns1-npm-deps.drv ; NV9 : /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv
+  clés d'env qui diffèrent entre NS0 et NS1 : name out src ; SSL_CERT_FILE de NS0 : /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt
+  clés d'env qui diffèrent entre NV5 (recalculée) et NV9 : name out ; NV5 égale à celle du journal cdx-temoin-n-npm-fetch6-1.log : oui ; SSL_CERT_FILE de NV9 : /no-cert-file.crt
+  NC0 : /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv ; égale à la NC0 de la sixième passe (préfixe du journal n-npm-fetch7-1) : oui ; npmDeps /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps
+  à sec, /nix/store/b85gq68f…-cdx-temoin-n-npm-ns0-npm-deps.drv : « this derivation will be built:   /nix/store/b85gq68f…-cdx-temoin-n-npm-ns0-npm-deps.drv  »
+  à sec, /nix/store/hiis78r7…-cdx-temoin-n-npm-ns1-npm-deps.drv : « this derivation will be built:   /nix/store/hiis78r7…-cdx-temoin-n-npm-ns1-npm-deps.drv  »
+  à sec, /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv : « this derivation will be built:   /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv  »
+  à sec, /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv : « these 2 derivations will be built:   /nix/store/lmfp7hxm…-cdx-temoin-npm-fetch-0-npm-deps.drv   /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv  »
+  ports à l'écoute : 18462 0 ; 18465 0
+  adresse à altérer dans le verrou : 1 entrée(s)
+  certificat de banc : openssl code 0 ; subject=CN=banc-mitm-fermetures ; clé : droits 600 ; dossier : droits 700
+[2026-12-01T21:32:35Z] témoin sans réseau du mode gzip de proxy-mitm.py
+  membre package/src/index.js, octet 13, 0x73 -> 0x72 ; position dans le tar 1549 ; octets différents après décompression : [1549] ; longueurs des tar égales : oui ; archive altérée relue : [('package/package.json', 31), ('package/src/index.js', 27), ('package/README.md', 4)] ; deux appels identiques : oui
+[2026-12-01T21:32:35Z] T8 : témoin avec réseau, /debug/-/debug-4.3.4.tgz tirée directement puis à travers le proxy en mode gzip
+  directe : curl code 0 ; statut 200
+  proxy à terminaison TLS, mode gzip sur /debug/-/debug-4.3.4.tgz : port 18462 à l'écoute : 1
+  à travers le proxy : curl code 0 ; statut 200
+  proxy arrêté ; ports à l'écoute : 18462 0, 18465 0
+  | ALTÉRÉ registry.npmjs.org /debug/-/debug-4.3.4.tgz forme gzip octet 5565 longueur 13254 sha1 9236b7cf05c9a771c7f88fc8b2fb216a73d56be2 sha512 28c862faedc307e4b72257a68b5fb2b5d0407a0543e922884ddcbf5d7
+  | MEMBRE registry.npmjs.org /debug/-/debug-4.3.4.tgz package/src/browser.js octet 3005 0x64->0x65
+  référence : 13252 octets ; gzip décompresse en entier : oui (48640 octets) ; tarfile lit : oui ; 7 membres ; sha512 égal au verrou : oui
+  altérée : 13254 octets ; gzip décompresse en entier : oui (48640 octets) ; tarfile lit : oui ; 7 membres ; sha512 égal au verrou : non
+  membres (nom, taille, position) identiques : oui ; longueur des tar égale : oui
+  octets différents entre les tar décompressés : 1
+    position 5565 : 0x64 -> 0x65 ; données de package/src/browser.js, octet 3005 sur 6010
+  corps reçu par curl égal au corps ALTÉRÉ du journal : oui
+  condition de NV9 et NIC1 (un seul octet, dans les données d'un .js, gzip et tar valides) : oui
+[2026-12-01T21:32:36Z] NS0 : verrou du scénario, empreinte fausse, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18465 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; durée 0 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 20
+  proxy arrêté ; ports à l'écoute : 18462 0, 18465 0
+  tunnels ouverts : 16 ; « got: » égal à NH : oui
+[2026-12-01T21:32:37Z] NS1 : verrou sans l'intégrité de debug, empreinte fausse, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18465 à l'écoute : 1
+  code 1 ; sortie ; « got: »  ; durée 0 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 20
+  proxy arrêté ; ports à l'écoute : 18462 0, 18465 0
+  tunnels ouverts : 0
+    « non-git dependencies should have associated integrity » (lignes préfixées) : 1
+    « panicked » (lignes préfixées) : 1
+    « failed to parse data for » (lignes préfixées) : 0
+    « debug » (lignes préfixées) : 0
+    | thread '<unnamed>' (41) panicked at src/parse/mod.rs:175:22:
+    | non-git dependencies should have associated integrity
+  chemin demandé /nix/store/2qa1pjr7…-cdx-temoin-n-npm-ns1-npm-deps : absent, invalide
+[2026-12-01T21:32:38Z] IL0, IL1 : importNpmLock (npm.nix) évalué sur les deux verrous, sans construction
+  il0 : code 0 ; /nix/store/llpvzf5w…-npm-yarn-registry-test-1.0.0-sources.drv ; « attribute 'integrity' missing » : 0
+  il1 : code 1 ;  ; « attribute 'integrity' missing » : 1
+    | error:
+    |        … while evaluating the attribute 'deps.drvPath'
+    |        error: attribute 'integrity' missing
+    |        at /nix/store/y4qwlnkq…-source/pkgs/build-support/node/import-npm-lock/default.nix:56:26:
+    |            56|                   hash = module.integrity;
+[2026-12-01T21:32:39Z] NV9 : verrou du scénario, empreinte réelle NH, nom neuf, à travers le proxy en mode gzip
+  proxy à terminaison TLS, mode gzip sur /debug/-/debug-4.3.4.tgz : port 18462 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 20
+  proxy arrêté ; ports à l'écoute : 18462 0, 18465 0
+  G9 : sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c= ; égale à NH : non ; égale à G5 : non
+  | ALTÉRÉ registry.npmjs.org /debug/-/debug-4.3.4.tgz forme gzip octet 5565 longueur 13254 sha1 9236b7cf05c9a771c7f88fc8b2fb216a73d56be2 sha512 28c862faedc307e4b72257a68b5fb2b5d0407a0543e922884ddcbf5d7
+  | MEMBRE registry.npmjs.org /debug/-/debug-4.3.4.tgz package/src/browser.js octet 3005 0x64->0x65
+  « nv-proxy: » 8
+  chemin de G9 /nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps : présent, valide, 133 fichier(s) ; dériveur /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv ; égal à NV9 : oui
+    RÉP : 66 ; statuts {'200': 66} ; encodages {'aucun': 66}
+    adresses distinctes du verrou : 66 ; demandées : 66 ; non demandées : 0 ; demandes hors du verrou : 0
+    adresses du verrou à plusieurs intégrités : 0
+    corps reçus en 200 face à l'intégrité du verrou : conformes 66 ; non conformes 0 ; adresses sans réponse 200 : 0
+    ALTÉRÉ : registry.npmjs.org /debug/-/debug-4.3.4.tgz forme gzip octet 5565 longueur 13254 ; corps envoyé face au verrou : sha512 DIFFÉRENT
+    altérations : 1
+    cache : 66 fichiers, 947126 octets, algorithmes des chemins {'sha512': 66} ; empreinte égale au chemin : 65 ; égale à un corps reçu par le proxy (sha1 et sha512) : 65 ; égale à un corps altéré envoyé (sha1 et sha512) : 1
+      empreinte différente du chemin : sha512/3d15851ee494dde0… ; 13254 octets ; égal à un corps altéré envoyé : oui
+[2026-12-01T21:32:41Z] NC0 : consommateur, dépendances sous NH, témoin positif
+  code 0 ; sortie /nix/store/4949pdjv…-cdx-temoin-n-npm-nc0-0 ; « got: »  ; durée 1 s ; lignes « building » : 2 ; « hash mismatch » : 0
+  lignes préfixées : 40
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « zlib » : 0
+    « TAR_ » : 0
+    « EINTEGRITY » : 0
+    « ENOTCACHED » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  sortie /nix/store/4949pdjv…-cdx-temoin-n-npm-nc0-0 : présent, valide, 578 fichier(s) ; debug 4.3.4 ; entrées de node_modules 62
+[2026-12-01T21:32:42Z] NIC1 : consommateur, npmDeps = la FOD de NV9 sous G9
+  NIC1 : /nix/store/8pw8hnh7…-cdx-temoin-n-npm-nic1-0.drv ; clés d'env qui diffèrent de NC0 : name npmDeps out pname ; npmDeps égal au chemin de G9 : oui ; à sec : « this derivation will be built:   /nix/store/8pw8hnh7…-cdx-temoin-n-npm-nic1-0.drv  »
+  code 1 ; sortie ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 28
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 2
+    « zlib » : 0
+    « TAR_ » : 0
+    « EINTEGRITY » : 0
+    « ENOTCACHED » : 1
+    « npm error » : 3
+    « npm failed to install dependencies » : 1
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn tarball cached data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Refreshing cache.
+    | npm warn tarball tarball data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Trying again.
+    | npm error code ENOTCACHED
+    | npm error request to https://registry.npmjs.org/debug/-/debug-4.3.4.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm error A complete log of this run can be found in: /build/cache/_logs/2026-12-01T21_32_44_950Z-debug-0.log
+  sortie /nix/store/gkwchifm…-cdx-temoin-n-npm-nic1-0 : absent, invalide
+  chemin de G9 après NIC1 : présent, valide, 133 fichier(s)
+[2026-12-01T21:32:45Z] fin
+CODE DE SORTIE 0
+2026-12-01T21:32:45Z

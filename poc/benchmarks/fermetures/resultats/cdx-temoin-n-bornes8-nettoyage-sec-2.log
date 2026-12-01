@@ -1,0 +1,18 @@
+2026-12-01T21:35:15Z
+[2026-12-01T21:35:16Z] mode sec ; NH = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; G9 (journal cdx-temoin-n-npm-fetch8-1.log) = sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c= ; X (journal cdx-temoin-n-gosum4-1.log) = sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY=
+  chemins dans la liste : 7 ; place du store avant : 118177M 49013M
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 375448528 ; 374357524 octets selon du ; 3779 fichiers
+  /nix/store/98xh848w…-cdx-temoin-n-npm-ns0-npm-deps : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 1001843 octets selon du ; 133 fichiers
+  /nix/store/vhb8i7ha…-cdx-temoin-n-npm-ns0-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 1081792 ; 1001843 octets selon du ; 133 fichiers
+  /nix/store/yk1yaibm…-cdx-temoin-n-npm-ni1-npm-deps : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 1001845 octets selon du ; 133 fichiers
+  /nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 1081792 ; 1001845 octets selon du ; 133 fichiers
+  /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 1081792 ; 1001843 octets selon du ; 133 fichiers
+  /nix/store/4949pdjv…-cdx-temoin-n-npm-nc0-0 : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 4121648 ; 3790099 octets selon du ; 578 fichiers
+  gardée : copie au store du verrou NS /nix/store/l0z1wc4q…-src-ns : présent, valide ; référents /nix/store/hiis78r7…-cdx-temoin-n-npm-ns1-npm-deps.drv 
+  sortie de gc0 : 0 chemin(s) dans le store
+  sortie de gc1 : 0 chemin(s) dans le store
+  sortie de gc2 : 0 chemin(s) dans le store
+  sortie de NIC1 : 0 chemin(s) ; chemin demandé par NS1 : absent, invalide
+[2026-12-01T21:35:17Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T21:35:17Z

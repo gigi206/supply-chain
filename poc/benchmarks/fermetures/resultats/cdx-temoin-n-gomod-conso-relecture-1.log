@@ -1,0 +1,47 @@
+2026-12-01T21:34:03Z
+[2026-12-01T21:34:03Z] gc0 : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-gomod-conso/sorties/gc0.log (présent)
+  lignes préfixées : 375 ; « go: downloading » : 365 ; module altéré parmi elles : 0
+    | Running phase: unpackPhase
+    | unpacking source archive /nix/store/bxc5ydcdjpbf1849mbnjgn5317xnb011-source-gosum-altere
+    | source root is source-gosum-altere
+    | Running phase: patchPhase
+    | Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | Running phase: configurePhase
+    | Running phase: buildPhase
+    | Building subPackage ./cmd/traefik
+    | ../go/pkg/mod/google.golang.org/api@v0.316.0/internal/creds.go:20:2: missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt (imported by google.golang.org/api/internal); to add:
+    |         go get google.golang.org/api/internal@v0.316.0
+[2026-12-01T21:34:03Z] gc1 : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-gomod-conso/sorties/gc1.log (présent)
+  lignes préfixées : 375 ; « go: downloading » : 365 ; module altéré parmi elles : 0
+    | Running phase: unpackPhase
+    | unpacking source archive /nix/store/bxc5ydcdjpbf1849mbnjgn5317xnb011-source-gosum-altere
+    | source root is source-gosum-altere
+    | Running phase: patchPhase
+    | Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | Running phase: configurePhase
+    | Running phase: buildPhase
+    | Building subPackage ./cmd/traefik
+    | ../go/pkg/mod/google.golang.org/api@v0.316.0/internal/creds.go:20:2: missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt (imported by google.golang.org/api/internal); to add:
+    |         go get google.golang.org/api/internal@v0.316.0
+[2026-12-01T21:34:03Z] gc2 : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-gomod-conso/sorties/gc2.log (présent)
+  lignes préfixées : 383 ; « go: downloading » : 365 ; module altéré parmi elles : 1
+    | Running phase: unpackPhase
+    | unpacking source archive /nix/store/iqip331m8527kdazgw3hpmiv6j7xp1qd-source
+    | source root is source
+    | Running phase: patchPhase
+    | Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | Running phase: configurePhase
+    | Running phase: buildPhase
+    | Building subPackage ./cmd/traefik
+    | verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    |         downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |         go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | 
+    | SECURITY ERROR
+    | This download does NOT match an earlier download recorded in go.sum.
+    | The bits may have been replaced on the origin server, or an attacker may
+    | have intercepted the download attempt.
+    | 
+    | For more information, see 'go help module-auth'.
+CODE DE SORTIE 0
+2026-12-01T21:34:03Z

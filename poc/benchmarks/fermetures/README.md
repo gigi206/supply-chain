@@ -8243,3 +8243,97 @@ Ce qu'elles donnent :
 Elles seront relevées après les verdicts ; leur effacement sera demandé.
 
 **Aucune recommandation.**
+
+## Bornes restantes, septième passe : verdicts (01/12/2026, 21:36:22 UTC)
+
+**Journaux**, sans privilège :
+- `gomod` : [cdx-temoin-n-gomod-conso-1](resultats/cdx-temoin-n-gomod-conso-1.log), de 21:32:28 à 21:33:18 UTC. Sa relecture des journaux bruts de Nix est [cdx-temoin-n-gomod-conso-relecture-1](resultats/cdx-temoin-n-gomod-conso-relecture-1.log), script [`n-gomod-conso-relecture.sh`](cdx-temoins/n-gomod-conso-relecture.sh) ;
+- npm : [cdx-temoin-n-npm-fetch8-1](resultats/cdx-temoin-n-npm-fetch8-1.log), de 21:32:30 à 21:32:45 UTC.
+
+Les deux ont tourné en même temps. Les accès réseau prévus sont T8, NS0, NV9 et la récupération des dépendances de NC0 ; NS1 n'a ouvert aucun tunnel. Le trafic de la FOD de T1B, reconstruite par GC1 avec des proxys `file://` et `GOSUMDB=off`, n'est pas relevé.
+
+**Aucun écart** avec les prédictions du cadrage.
+
+| Essai | Prédit | Mesuré |
+|---|---|---|
+| GC0 | refus « missing go.sum entry … oauth2adapt », 0 « checksum mismatch », sortie absente | **tenu** : code 1 en 9 s ; `…/api@v0.316.0/internal/creds.go:20:2: missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt (imported by google.golang.org/api/internal)` ; « checksum mismatch » 0 ; sortie absente |
+| GC1 | T1B reconstruite, valide, zip altéré ; même refus que GC0 | **tenu** : T1B reconstruite (1 « building »), valide, dériveur `kykjiv50…`, zip du module égal au zip altéré, `.ziphash` `h1:DNRXq2k…` ; code 1 en 19 s, même message que GC0 ; sortie absente |
+| GC2 | T1B non reconstruite ; « checksum mismatch », `downloaded: h1:DNRXq2k…`, `go.sum: h1:BKLDdbWS…`, « SECURITY ERROR » ; sortie absente | **tenu** : 0 « building » de T1B ; code 1 en 7 s ; « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2k…`, `go.sum: h1:BKLDdbWS…`, « SECURITY ERROR » ; « missing go.sum entry » 0 ; sortie absente |
+| T8 | gzip et tar valides, un seul octet différent, dans les données d'un `.js` | **tenu** : référence de 13 252 octets, altérée de 13 254 ; toutes deux se décompressent (48 640 octets) et se lisent, 7 membres identiques ; **1 octet** différent, l'octet 3005 sur 6010 des données de `package/src/browser.js` (`0x64` → `0x65`) ; référence égale au sha512 du verrou, altérée non ; corps reçu par curl égal au corps ALTÉRÉ du journal |
+| NS0 | code 1, `got:` = NH, tunnels ≥ 1 | **tenu** : code 1, « hash mismatch » 1, `got:` égal à NH, 16 tunnels |
+| NS1 | panique de prefetch-npm-deps, aucun `got:`, 0 tunnel | **tenu** : code 1 ; `thread '<unnamed>' (41) panicked at src/parse/mod.rs:175:22:`, puis « non-git dependencies should have associated integrity » ; « hash mismatch » 0 ; aucun `got:` ; **0 tunnel** ; chemin demandé absent |
+| IL0 | évaluation réussie | **tenu** : code 0, une dérivation `…-npm-yarn-registry-test-1.0.0-sources.drv` |
+| IL1 | « attribute 'integrity' missing » | **tenu** : code 1 ; « error: attribute 'integrity' missing », à `import-npm-lock/default.nix:56:26`, `hash = module.integrity;` |
+| NV9 | code 1, G9 ≠ NH et ≠ G5, copie valide sous G9, un fichier du cache égal au corps altéré | **tenu** : code 1, « hash mismatch » 1, G9 = `sha256-n46Q9Y6t…`, différente de NH et de G5 ; 66 réponses 200, conformes au verrou ; 1 altération (forme gzip) ; copie `g2naaisw…` valide, dériveur NV9 ; au cache, 65 fichiers conformes à leur chemin, et 1 qui ne l'est pas, `sha512/3d15851ee494dde0…`, égal au corps altéré envoyé |
+| NC0 | code 0, comptes de la sixième passe, `debug` 4.3.4, 62 entrées | **tenu** : code 0 ; Validating, Fixing lockfile, Making cache writable, Installing : 1 chacun ; « seems to be corrupted » 0 ; `debug` 4.3.4 ; 62 entrées |
+| NIC1 | refus ; « seems to be corrupted » ≥ 1 ; « zlib » 0 ; « TAR_ » 0 ; `ENOTCACHED` ≥ 1 ; sortie absente | **tenu** : code 1 ; « seems to be corrupted » 2, au nom de `debug` et de l'intégrité du verrou (« Refreshing cache », puis « Trying again ») ; « zlib » 0, « TAR_ » 0, `EINTEGRITY` 0 ; `ENOTCACHED` 1 ; « npm failed to install dependencies » 1 ; sortie absente ; la copie sous G9 reste valide |
+
+**Relecture des journaux bruts de GC0 à GC2** (`n-gomod-conso-relecture-1`) :
+- chaque construction passe les phases de stdenv jusqu'à `buildPhase`, puis « Building subPackage ./cmd/traefik » ;
+- 365 lignes « go: downloading » précèdent le message de go ;
+- dans GC0 et GC1, **aucune** de ces lignes ne nomme `oauth2adapt` : go refuse le module avant de le télécharger (L2, `import.go`, l. 820 à 822). Dans GC2, une ligne le nomme, puis vient « checksum mismatch » ;
+- go propose lui-même, dans GC0 et GC1 : « to add: go get google.golang.org/api/internal@v0.316.0 ». Ce que donnerait cette commande n'est pas mesuré.
+
+**Ce que disent les essais** :
+- **`gomod`, consommateur de T1B** : dans la configuration de T1B (`proxyVendor`, `go.sum` sans la ligne du zip), la construction qui consomme la FOD refuse.
+  - Elle refuse **au même message**, que les modules soient ceux de T1B (GC1) ou ceux d'origine (GC0). Le refus vient donc de la ligne absente, pas du contenu. go ne télécharge pas le module.
+  - Si `go.sum` est rétabli et que la FOD altérée est gardée sous la même empreinte, la construction refuse aussi, cette fois par l'empreinte du zip (GC2).
+  - L'altération acceptée par la FOD de T1B ne donne donc pas de binaire, **sur ces trois essais**.
+  - *Borne* : seul `proxyVendor` est mesuré. Le mode `vendor` (`-mod=vendor`, `module.nix`, l. 245) n'est ni lu ni mesuré ici.
+- **npm, contrôle d'intégrité seul** : sur une archive altérée d'un octet, restée gzip et tar valides, l'installation refuse `debug`, et aucune ligne ne parle de zlib ni de tar.
+  - pacote ne tient une archive pour corrompue que sur `EINTEGRITY` ou `Z_DATA_ERROR` (L7).
+  - Les octets lus par npm sont ceux que T8 a vérifiés : même sha512 que l'ALTÉRÉ de T8 et de NV9, fichier du cache égal au corps altéré. `Z_DATA_ERROR` est donc exclu, et c'est le contrôle d'intégrité qui arrête l'archive. **Déduit** : le code `EINTEGRITY` lui-même n'est écrit nulle part (0 ligne).
+  - Nix, lui, a accepté ce contenu sous G9 (NV9, comme NV8).
+- **npm, entrée sans intégrité** : les deux voies de nixpkgs refusent une entrée du registre sans intégrité, avant de récupérer quoi que ce soit :
+  - fetchNpmDeps : prefetch-npm-deps panique à la lecture du verrou, sans aucun tunnel (NS1) ;
+  - importNpmLock : refus dès l'évaluation (IL1).
+
+  Ce que ferait npm d'une telle entrée n'est donc pas atteint par ces voies.
+
+**Incident de banc, hors essais** : le relevé des copies de banc en mode sec (`n-bornes8-nettoyage-sec-1`) comptait 1 chemin pour chaque sortie absente. Sous `nullglob`, `ls -d` sans argument écrit « . ». C'est corrigé (note datée), et `n-bornes8-nettoyage-sec-2` compte 0 pour GC0, GC1, GC2 et NIC1.
+
+**Copies de banc** (relevé `n-bornes8-nettoyage-sec-2`, sans racine ni référent hors de la liste pour les chemins valides) :
+
+| Chemin | État | Taille selon `du` |
+|---|---|---|
+| T1B, sortie `lf5gq2i3…` | valide | 374 357 524 octets, 3 779 fichiers |
+| NS0, original sous l'empreinte fausse `98xh848w…` | invalide | 1 001 843 octets |
+| NS0, copie sous NH `vhb8i7ha…` | valide | 1 001 843 octets |
+| NV9, original sous NH `yk1yaibm…` | invalide | 1 001 845 octets |
+| NV9, copie au contenu altéré sous G9 `g2naaisw…` | valide | 1 001 845 octets |
+| NC0, dépendances `y1c2b2in…` | valide | 1 001 843 octets |
+| NC0, sortie `4949pdjv…` | valide | 3 790 099 octets |
+
+Il y a 7 chemins, dont 5 valides. Leur effacement par [`n-bornes8-nettoyage.sh`](cdx-temoins/n-bornes8-nettoyage.sh) est **à demander**. Sont gardés :
+- les entrées ;
+- les proxys altérés ;
+- la source de T1B ;
+- la copie au store du verrou NS, référencée par la dérivation de NS1.
+
+**Dossiers de banc dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** :
+- le dossier `n-npm-fetch8/certificat` (certificat et clé de banc) est effacé, à 21:35:24 UTC ;
+- sont gardés : `n-gomod-conso`, que relit `n-gomod-conso-relecture.sh` ; `n-npm-fetch8`, sans le certificat, d'où `n-bornes8-nettoyage.sh` tire la dérivation de NC0 et la copie du verrou NS ; `n-gosum4`, d'où `n-gomod-conso.sh` tire le `go.sum` de GR et le proxy altéré.
+
+**Restent non mesurés**, sans prétendre à l'exhaustivité :
+- la FOD elle-même sous un DNS ou un pare-feu changés : **sans privilège, cela ne se mesure plus** ;
+- le paquet privé de yarn 4 : **borne composée, non lancée** ;
+- `gomod` :
+  - le lien entre le tunnel vers storage.googleapis.com et une redirection ;
+  - le consommateur en mode `vendor` (`proxyVendor = false`) d'une FOD altérée ;
+  - la suite de la commande que go propose (« go get … »), jouée hors de Nix ;
+- npm :
+  - le code `EINTEGRITY` lui-même, que pacote n'écrit pas ;
+  - une entrée git sans intégrité, dont prefetch-npm-deps calcule l'empreinte ;
+  - une entrée sans adresse `resolved`, que prefetch-npm-deps laisse hors du cache avec un avertissement ;
+- Nix : l'environnement du processus démon (privilège).
+
+Ce qui revient au propriétaire ne change pas :
+- deb et rpm ;
+- la place dans la plateforme ;
+- la consommation par la 05 et la 06 ;
+- `NIX_HASHED_MIRRORS` par l'environnement du démon ;
+- la décision sur le constat M2.
+
+S'y ajoute la relecture de cette passe avant toute poussée.
+
+**Aucune recommandation.**
