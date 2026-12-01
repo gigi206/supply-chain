@@ -1,0 +1,77 @@
+2026-12-01T13:56:00Z
+[2026-12-01T13:56:00Z] mode lancer ; outil : cyclonedx-npm 7.0.1
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-registre/src
+  verrou : lockfileVersion 3 ; paquets 72 ; avec integrity 72 ; liens 0
+    resolved :       1 https://registry.npmjs.org
+    resolved :      71 https://registry.yarnpkg.com
+    integrity :      71 sha1
+    integrity :       1 sha512
+  espaces de travail dans package.json : 0 ; dossiers à package.json hors de la racine : 4
+  SBOM attendu de Hermeto : composants 67 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  ny1 : /nix/store/3qjvy98s7cm47kzfan0dzwjp2cz35ra4-cdx-temoin-npm-construction-0.drv
+  ny1i : /nix/store/3xrf5zp0m74bxi77x7xf68329mv9hy63-cdx-temoin-npm-construction-0.drv
+  ny2 : /nix/store/92h7q5gpvb15al022gv4m9gjwlibw4ac-cdx-temoin-npm-construction-0.drv
+  ny2i : /nix/store/jgwjv92w3dnmbqgwfk3dv8n9jmxk9brw-cdx-temoin-npm-construction-0.drv
+  dry-run ny1 : à construire 48 ; à télécharger 20
+    construit : 2 ms.drv
+    construit : 1 type-is.drv
+    construit : 1 toidentifier.drv
+    construit : 1 statuses.drv
+    construit : 1 side-channel.drv
+    construit : 1 setprototypeof.drv
+    lignes du dry-run qui nomment un registre : 0
+[2026-12-01T13:56:03Z] ny1 : vraie construction importNpmLock
+  code 0 ; /nix/store/v1czyr69ykp9a7azc2njrw3bjkdgqxgx-cdx-temoin-npm-construction-0
+    dates : verrou caché 1796133365 ; dossiers à package.json 5, plus récents que le verrou caché 0, de même seconde 1
+    npm ls : code 0 | avec integrity 110 | problems 0 | invalid 0 | missing 0
+    npm ls, resolved par préfixe :
+          110 vers le store (file:…/nix/store/…)
+    cyclonedx-npm : code 0
+      composants 63 | licences 63 | empreintes 0 | empreintes sur références 0 | arêtes 110 | directes 4
+      composants, imbriqués compris 71 | avec référence distribution 0 | distribution avec empreinte 0
+      Hermeto 67 | témoin 67 | communs 67
+      seulement Hermeto (0) : 
+      seulement témoin (0) : 
+[2026-12-01T13:56:06Z] ny1i : vraie construction importNpmLock, --ignore-npm-errors
+  code 0 ; /nix/store/53kjj9lsyd2i99qazwzw0qyki389bb9j-cdx-temoin-npm-construction-0
+    dates : verrou caché 1796133367 ; dossiers à package.json 5, plus récents que le verrou caché 0, de même seconde 1
+    npm ls : code 0 | avec integrity 110 | problems 0 | invalid 0 | missing 0
+    npm ls, resolved par préfixe :
+          110 vers le store (file:…/nix/store/…)
+    cyclonedx-npm : code 0
+      composants 63 | licences 63 | empreintes 0 | empreintes sur références 0 | arêtes 110 | directes 4
+      composants, imbriqués compris 71 | avec référence distribution 0 | distribution avec empreinte 0
+      Hermeto 67 | témoin 67 | communs 67
+      seulement Hermeto (0) : 
+      seulement témoin (0) : 
+[2026-12-01T13:56:08Z] ny2 : vraie construction importNpmLock, verrou caché redaté
+  code 0 ; /nix/store/mivjlfqzk2nc6xdmadxmcz3ql3n4h8s8-cdx-temoin-npm-construction-0
+    avant redatage : construction 1796133370 ; 1796133369 node_modules/.package-lock.json
+    après redatage : 1796133430 node_modules/.package-lock.json
+    dates : verrou caché 1796133430 ; dossiers à package.json 5, plus récents que le verrou caché 0, de même seconde 0
+    npm ls : code 0 | avec integrity 110 | problems 0 | invalid 0 | missing 0
+    npm ls, resolved par préfixe :
+          110 vers le store (file:…/nix/store/…)
+    cyclonedx-npm : code 0
+      composants 63 | licences 63 | empreintes 0 | empreintes sur références 0 | arêtes 110 | directes 4
+      composants, imbriqués compris 71 | avec référence distribution 0 | distribution avec empreinte 0
+      Hermeto 67 | témoin 67 | communs 67
+      seulement Hermeto (0) : 
+      seulement témoin (0) : 
+[2026-12-01T13:56:10Z] ny2i : vraie construction importNpmLock, verrou caché redaté, --ignore-npm-errors
+  code 0 ; /nix/store/xwahqmrlx1bfhapahrygq6b27xzsgm3w-cdx-temoin-npm-construction-0
+    avant redatage : construction 1796133372 ; 1796133371 node_modules/.package-lock.json
+    après redatage : 1796133432 node_modules/.package-lock.json
+    dates : verrou caché 1796133432 ; dossiers à package.json 5, plus récents que le verrou caché 0, de même seconde 0
+    npm ls : code 0 | avec integrity 110 | problems 0 | invalid 0 | missing 0
+    npm ls, resolved par préfixe :
+          110 vers le store (file:…/nix/store/…)
+    cyclonedx-npm : code 0
+      composants 63 | licences 63 | empreintes 0 | empreintes sur références 0 | arêtes 110 | directes 4
+      composants, imbriqués compris 71 | avec référence distribution 0 | distribution avec empreinte 0
+      Hermeto 67 | témoin 67 | communs 67
+      seulement Hermeto (0) : 
+      seulement témoin (0) : 
+[2026-12-01T13:56:13Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:56:13Z

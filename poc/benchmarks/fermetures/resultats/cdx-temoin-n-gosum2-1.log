@@ -1,0 +1,68 @@
+2026-12-01T13:55:07Z
+[2026-12-01T13:55:07Z] mode lancer ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T13:55:07Z] C0 : releverSumdb à sa valeur par défaut
+  go.sum altéré de GS : présent
+  GS1, journal : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS1, recalculé : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS1, releverSumdb = false : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS2, journal : /nix/store/hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv
+  GS2, recalculé : /nix/store/hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv
+  GS1 inchangée : oui ; GS2 inchangée : oui
+[2026-12-01T13:55:10Z] go.sum de GM et GR
+  module : cloud.google.com/go/auth/oauth2adapt@v0.3.1
+  GM : ligne 19, /go.mod h1:B1nM4FJDxoDqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg= devient h1:B1nM4FJDxoBqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
+  GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+  lignes différentes : GM 2 ; GR 1 ; lignes de go.sum : origine 2037, GR 2036
+  GM : /nix/store/j4jd0x7c9248hqg8l11g7d2p4wpx8c43-cdx-temoin-n-gosum-gm-go-modules.drv
+  GR : /nix/store/r7y8l1z2nc00z1aqrzsczn9an2vbcj6l-cdx-temoin-n-gosum-gr-go-modules.drv
+  dry-run j4jd0x7c9248hqg8l11g7d2p4wpx8c43-cdx-temoin-n-gosum-gm-go-modules.drv : à construire 2 ; à télécharger 0
+    source-gosum-altere.drv
+    cdx-temoin-n-gosum-gm-go-modules.drv
+  dry-run r7y8l1z2nc00z1aqrzsczn9an2vbcj6l-cdx-temoin-n-gosum-gr-go-modules.drv : à construire 2 ; à télécharger 0
+    source-gosum-altere.drv
+    cdx-temoin-n-gosum-gr-go-modules.drv
+[2026-12-01T13:55:11Z] gm : construction, empreinte fausse
+  code 1 ; « got: » de Nix absent ; égal au vendorHash : non
+  « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+    | cdx-temoin-n-gosum-gm-go-modules> verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1/go.mod: checksum mismatch
+    | cdx-temoin-n-gosum-gm-go-modules>       downloaded: h1:B1nM4FJDxoDqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
+    | cdx-temoin-n-gosum-gm-go-modules>       go.sum:     h1:B1nM4FJDxoBqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
+    | cdx-temoin-n-gosum-gm-go-modules> SECURITY ERROR
+    | error: Cannot build '/nix/store/j4jd0x7c9248hqg8l11g7d2p4wpx8c43-cdx-temoin-n-gosum-gm-go-modules.drv'.
+    |        > verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1/go.mod: checksum mismatch
+    |        >       downloaded: h1:B1nM4FJDxoDqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
+    |        >     go.sum:     h1:B1nM4FJDxoBqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
+[2026-12-01T13:55:12Z] gr : construction, empreinte fausse
+  code 1 ; « got: » de Nix sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4= ; égal au vendorHash : oui
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-sumdb: pkg/mod/cache/download/sumdb : 7 fichiers
+  gs-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+  gs-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/tile/8/0/x274/672
+  gs-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/tile/8/0/x283/541.p/193
+  gs-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/tile/8/1/x001/072
+  gs-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/tile/8/1/x001/107.p/149
+  gs-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/tile/8/2/004.p/83
+  gs-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/tile/8/3/000.p/4
+  gs-sumdb: pkg/sumdb : 1 fichiers
+  gs-sumdb:   pkg/sumdb/sum.golang.org/latest
+    | error: hash mismatch in fixed-output derivation '/nix/store/r7y8l1z2nc00z1aqrzsczn9an2vbcj6l-cdx-temoin-n-gosum-gr-go-modules.drv':
+    |          specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    |             got:    sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T13:55:21Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:55:21Z

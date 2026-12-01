@@ -1,0 +1,75 @@
+2026-12-01T13:57:04Z
+[2026-12-01T13:57:04Z] YQ : lignes de l'outil
+  | offline> Running phase: buildPhase
+  | offline> Success:  https://registry.npmjs.org/ms/-/ms-2.1.3.tgz
+  | offline> Success:  https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz
+  | offline> Failed to fetch (on try 0/5): https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz
+  | offline> Failed to fetch (on try 1/5): https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz
+  | offline> Failed to fetch (on try 2/5): https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz
+  | offline> Failed to fetch (on try 3/5): https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz
+  | offline> Failed to fetch (on try 4/5): https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz
+  | offline> Error: fetching all sources
+  | offline> 
+  | offline> Caused by:
+  | offline>     0: finally gave up fetching
+  | offline>     1: non-successful HTTP response: 404 Not Found
+  « Failed to fetch » : 10 ; adresses distinctes : https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz 
+[2026-12-01T13:57:04Z] NY : v1czyr69…
+  npm ls : objets avec integrity 110 ; nom@version distincts avec integrity 66 ; resolved distincts 66
+    integrity distinctes :      65 sha1
+    integrity distinctes :       1 sha512
+  objets marqués deduped : 0
+  npm ls, lignes sur le verrou caché (shrinkwrap, hidden, out of date) : 0
+[2026-12-01T13:57:04Z] NY : 53kjj9ls…
+  npm ls : objets avec integrity 110 ; nom@version distincts avec integrity 66 ; resolved distincts 66
+    integrity distinctes :      65 sha1
+    integrity distinctes :       1 sha512
+  objets marqués deduped : 0
+  npm ls, lignes sur le verrou caché (shrinkwrap, hidden, out of date) : 0
+[2026-12-01T13:57:04Z] NY : mivjlfqz…
+  npm ls : objets avec integrity 110 ; nom@version distincts avec integrity 66 ; resolved distincts 66
+    integrity distinctes :      65 sha1
+    integrity distinctes :       1 sha512
+  objets marqués deduped : 0
+  npm ls, lignes sur le verrou caché (shrinkwrap, hidden, out of date) : 0
+[2026-12-01T13:57:04Z] NY : xwahqmrl…
+  npm ls : objets avec integrity 110 ; nom@version distincts avec integrity 66 ; resolved distincts 66
+    integrity distinctes :      65 sha1
+    integrity distinctes :       1 sha512
+  objets marqués deduped : 0
+  npm ls, lignes sur le verrou caché (shrinkwrap, hidden, out of date) : 0
+[2026-12-01T13:57:04Z] cyclonedx-npm 7.0.1 : référence de distribution
+  builders.js, l. 355 à 368 :
+        makeExtRefDistFromPackageData(data) {
+            const { resolved, integrity } = data;
+            if (!(0, _helpers_1.isString)(resolved) || _helpers_1.npmResolvedIgnoreMatcher.test(resolved)) {
+                return undefined;
+            }
+            const rref = new Models_1.ExternalReference((0, _helpers_1.tryRemoveSecretsFromUrl)(resolved), Enums_1.ExternalReferenceType.Distribution, { comment: 'as detected from npm-ls property "resolved"' });
+            if ((0, _helpers_1.isString)(integrity)) {
+                try {
+                    rref.hashes.set(...FromNodePackageJson_1.Utils.parsePackageIntegrity(integrity));
+                    rref.comment += ' and property "integrity"';
+                }
+                catch { }
+            }
+            return rref;
+  _helpers.js :
+    24:exports.npmResolvedVcsMatcher = exports.npmResolvedIgnoreMatcher = exports.setDifference = void 0;
+    107:exports.npmResolvedIgnoreMatcher = /^(?:ignore|file):/i;
+[2026-12-01T13:57:04Z] UX : fichiers du cache d'uv
+  ux1 :
+    uv-cache/.gitignore
+    uv-cache/.lock
+    uv-cache/CACHEDIR.TAG
+    uv-cache/sdists-v11/.git
+    uv-cache/sdists-v11/.gitignore
+  ux2 :
+    uv-cache/.gitignore
+    uv-cache/.lock
+    uv-cache/CACHEDIR.TAG
+    uv-cache/sdists-v11/.git
+    uv-cache/sdists-v11/.gitignore
+[2026-12-01T13:57:04Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:57:04Z

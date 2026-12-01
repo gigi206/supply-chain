@@ -1,0 +1,21 @@
+2026-12-01T13:56:42Z
+[2026-12-01T13:56:42Z] mode lancer
+  présent : /nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv
+  présent : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/uv/sorties/uv-frozen-hors.cdx.json
+  uv : uv 0.13.9 (x86_64-unknown-linux-gnu) ; sha256 du verrou : ceec45de027b5686… ; requires-python : requires-python = ">=3.12"
+  contenu de /nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin : uv uvx 
+[2026-12-01T13:56:42Z] UX1 : uv export sans --frozen, hors réseau, sans interpréteur
+  ux1 : code 2
+    | error: No interpreter found for Python >=3.12 in managed installations or search path
+    | hint: A managed Python download is available for Python >=3.12, but Python downloads are set to 'never'
+    fichiers du cache d'uv : 5 ; interpréteurs dans le HOME : 0 ; verrou inchangé : oui
+    SBOM : aucun
+[2026-12-01T13:56:42Z] UX2 : uv export sans --frozen, en ligne, sans interpréteur
+  ux2 : code 2
+    | error: No interpreter found for Python >=3.12 in managed installations or search path
+    | hint: A managed Python download is available for Python >=3.12, but Python downloads are set to 'never'
+    fichiers du cache d'uv : 5 ; interpréteurs dans le HOME : 0 ; verrou inchangé : oui
+    SBOM : aucun
+[2026-12-01T13:56:42Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:56:42Z

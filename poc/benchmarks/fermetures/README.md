@@ -4370,7 +4370,7 @@ Prédictions au commit `8b78d15a` (22:46:05 UTC).
 **Verdicts** :
 - **UV1** : en partie.
   - **Sans `--frozen`**, hors réseau, `uv export` échoue. Il veut lire les métadonnées du sdist `packaging` à son adresse (« error sending request »).
-  - Il prend l'interpréteur Python du poste (`/usr/bin/python3`, 3.14.4), trouvé sur le `PATH`. Ce qu'il ferait sans interpréteur sur le poste reste N. *(Mesuré le 01/12, UV5, avec `--frozen` seulement : même SBOM sans interpréteur. Sans `--frozen`, le cas de cette ligne reste N ; voir « Cases N : verdicts ».)* Avec `--frozen`, le journal ne montre aucun interpréteur utilisé. *(Borne précisée par l'erratum.)*
+  - Il prend l'interpréteur Python du poste (`/usr/bin/python3`, 3.14.4), trouvé sur le `PATH`. Ce qu'il ferait sans interpréteur sur le poste reste N. *(Mesuré le 01/12, UV5, avec `--frozen` seulement : même SBOM sans interpréteur. Sans `--frozen`, le cas de cette ligne reste N ; voir « Cases N : verdicts ». Mesuré ensuite sans `--frozen`, UX : code 2, aucun interpréteur trouvé ; voir « Bornes des cases N : verdicts ».)* Avec `--frozen`, le journal ne montre aucun interpréteur utilisé. *(Borne précisée par l'erratum.)*
   - **Avec `--frozen`**, il aboutit hors réseau sur le seul verrou. Le verrou est inchangé dans tous les cas.
 - **UV2** : en partie.
   - Avec `--frozen`, hors réseau et en ligne donnent le même SBOM.
@@ -5919,10 +5919,10 @@ Ces deux points peuvent être refusés en un mot.
 
 | Type | Récupération par Nix, hors réseau | Contrôle à la récupération | Arbre : arêtes ; composants face à Hermeto | Licences | Témoin négatif | Où |
 |---|---|---|---|---|---|---|
-| `gomod` | `buildGoModule` avec `proxyVendor`. Le SBOM hors réseau est identique à celui du propriétaire (368/368, 2697/2697), dont `run.sh` prenait par défaut le cache de modules de Hermeto. Il faut le `.git` du projet à côté | empreinte globale, 1er télé. ; le contrôle de `go.sum` dans la FOD n'est pas lu *(mesuré ensuite, GS2 : refus)* | 2697 arêtes, 115 directes ; 366 modules liés, contre 410 téléchargés par Hermeto | 361/368, **détectées** (go-license-detector), pas déclarées | échec, code 1, aucun SBOM | test2 ; témoin négatif de `gomod` (`gomod-negatif-1`) |
-| yarn 4 | `fetchYarnBerryDeps`. Le SBOM est identique à celui du propriétaire (C1), sur une copie de la sortie brute | empreinte globale et 45 `missing-hashes`, 1er télé. ; aucun témoin d'altération *(lancé ensuite sur un petit projet fait à la main, YA2 et YA4 : refus)* | 1688 arêtes, 46 directes ; 661 contre 662 | 661/661, déclarées | le cache de Hermeto ne suffit pas : échec | test2 (`test2-releve-2`) |
+| `gomod` | `buildGoModule` avec `proxyVendor`. Le SBOM hors réseau est identique à celui du propriétaire (368/368, 2697/2697), dont `run.sh` prenait par défaut le cache de modules de Hermeto. Il faut le `.git` du projet à côté | empreinte globale, 1er télé. ; le contrôle de `go.sum` dans la FOD n'est pas lu *(mesuré ensuite, GS2 : refus ; ligne `/go.mod` altérée, GM : refus ; ligne retirée, GR : module vérifié auprès de sum.golang.org)* | 2697 arêtes, 115 directes ; 366 modules liés, contre 410 téléchargés par Hermeto | 361/368, **détectées** (go-license-detector), pas déclarées | échec, code 1, aucun SBOM | test2 ; témoin négatif de `gomod` (`gomod-negatif-1`) |
+| yarn 4 | `fetchYarnBerryDeps`. Le SBOM est identique à celui du propriétaire (C1), sur une copie de la sortie brute. *(Le registre de `.yarnrc.yml` est ignoré, YR ; un paquet seulement privé est demandé à registry.npmjs.org, YQ.)* | empreinte globale et 45 `missing-hashes`, 1er télé. ; aucun témoin d'altération *(lancé ensuite sur un petit projet fait à la main, YA2 et YA4 : refus)* | 1688 arêtes, 46 directes ; 661 contre 662 | 661/661, déclarées | le cache de Hermeto ne suffit pas : échec | test2 (`test2-releve-2`) |
 | `cargo` | `importCargoLock`. Même SBOM, avec la config de Nix réécrite en absolu | checksum du verrou par crate ; 1 empreinte au 1er télé. (dépôt git) | `rustic`, la racine, en toutes cibles : 125 arêtes ; 89/92 avec `--target all`, 41/92 par défaut | `rustic` : 86/88, déclarées | échec | six témoins (`cargo-3`, `cargo-4`) |
-| `npm` | `importNpmLock` ou `fetchNpmDeps`. SBOM hors réseau **pas** identique tel quel. Dans une vraie construction `importNpmLock`, `cyclonedx-npm` échoue (code 254) ; avec `--ignore-npm-errors`, code 0 et 0 empreinte | `importNpmLock` : `integrity` par paquet ; 1 empreinte au 1er télé. (git+ssh remplacé). `fetchNpmDeps` : empreinte globale, 1er télé. ; une `integrity` fausse passe la récupération, l'installation échoue | 118 arêtes ; 77/77 | 74/75, déclarées | échec ; avec `--ignore-npm-errors`, SBOM vide, code 0 | six témoins ; deuxième passe, N1 à C5 (`restes2-npm-1`) |
+| `npm` | `importNpmLock` ou `fetchNpmDeps`. SBOM hors réseau **pas** identique tel quel. Dans une vraie construction `importNpmLock`, `cyclonedx-npm` échoue (code 254) ; avec `--ignore-npm-errors`, code 0 et 0 empreinte. *(Sur un scénario sans dépendance hors registre, NY : code 0 sans cette option, 0 empreinte.)* | `importNpmLock` : `integrity` par paquet ; 1 empreinte au 1er télé. (git+ssh remplacé). `fetchNpmDeps` : empreinte globale, 1er télé. ; une `integrity` fausse passe la récupération, l'installation échoue | 118 arêtes ; 77/77 | 74/75, déclarées | échec ; avec `--ignore-npm-errors`, SBOM vide, code 0 | six témoins ; deuxième passe, N1 à C5 (`restes2-npm-1`) |
 | `pnpm` | `fetchPnpmDeps`. Même SBOM, avec le store de pnpm extrait de la sortie | empreinte globale, 1er télé. | 11 arêtes ; 10/14 (`generic`, espace de travail, noms jsr) | 9/11 avec le store ; **0 sans**, code 0 | SBOM sans licence, sans erreur | six témoins (`pnpm-2`, `pnpm-3`) |
 | `bundler` | bundix vers `gemset.nix`, une conversion, réseau ouvert ; `bundlerEnv` n'est pas construit. `cyclonedx-ruby` ne tourne pas hors réseau | bundix prend 53 empreintes au 1er télé. Les 52 des gems du registre sont égales au verrou (comparaison du témoin) ; le gem git n'a pas de checksum au verrou | **0 arête** ; 53/55 en ligne ; bundix 55/55 | 58/59, du registre, en ligne seulement | 0 gem, code 0, sans avertissement | six témoins (`bundler-5`) ; restes (`bundix-1`) |
 | `pip` | **aucune** : nixpkgs n'a pas de lecteur de verrou Python | — | `requirements` : 0 arête, 11/12. `environment`, après une installation par pip en ligne : 11 arêtes | `requirements` : 0. `environment` : 11/12, dont 7 par classifieurs | `environment` sur un environnement vide : pip seul, code 0 | six témoins (`pip-1`) ; restes (`pipenv-1`) |
@@ -5934,7 +5934,7 @@ Ces deux points peuvent être refusés en un mot.
 
 **Faits transverses** :
 - **Dégradations silencieuses** : sans leur entrée, trois générateurs écrivent un SBOM appauvri ou vide avec le code 0 (`cyclonedx-npm` avec `--ignore-npm-errors`, `pnpm sbom` sans store, `cyclonedx-ruby` hors réseau). S'y ajoutent `cdxgen` hors réseau (0 licence) et `cyclonedx-py environment` sur un environnement vide. `cyclonedx-gomod`, `cargo-cyclonedx` et `cyclonedx-maven-plugin` échouent.
-- **Empreintes de npm dans une vraie construction** : 0 empreinte au SBOM dans les deux voies, telles que les posent les crochets. Pour `fetchNpmDeps`, une étape SBOM qui efface la variable du crochet en retrouve 69 sur 70 ; pour `importNpmLock`, aucune étape de ce genre n'est mesurée. *(Mesuré ensuite, NS : 0 empreinte, la date n'est pas le seul obstacle ; voir « Cases N : verdicts ».)*
+- **Empreintes de npm dans une vraie construction** : 0 empreinte au SBOM dans les deux voies, telles que les posent les crochets. Pour `fetchNpmDeps`, une étape SBOM qui efface la variable du crochet en retrouve 69 sur 70 ; pour `importNpmLock`, aucune étape de ce genre n'est mesurée. *(Mesuré ensuite, NS : 0 empreinte, la date n'est pas le seul obstacle ; voir « Cases N : verdicts ». Puis NY, sans dépendance hors registre : 0 empreinte aussi. `cyclonedx-npm` ne pose aucune référence de distribution pour un `resolved` en `file:`, lu ; voir « Bornes des cases N : verdicts ».)*
 - **Grype 0.104.1** ne lit pas le CycloneDX 1.7, le défaut de `pnpm sbom`, `cyclonedx-npm` 7 et `cdxgen` 13. Régénérés en 1.6, ils sont lus.
 - **Licences** : parmi les générateurs de langage, seul `cyclonedx-gomod` les détecte. Ailleurs, elles sont déclarées par les paquets, ou viennent du registre en ligne. Celles de sbomnix viennent du `meta` des dérivations.
 - **Portée de l'arbre du langage** : il décrit le produit, pas tout ce qui est récupéré. Hermeto, lui, liste ce qu'il télécharge. *(Ajouté après relecture du conseiller.)*
@@ -6124,16 +6124,16 @@ Elles sont faites en place dans la synthèse ci-dessus :
 - **NS1, `npm ls`** : la relecture (`n-npm-relecture-1` et `-4`) donne la cause.
   - **Le verrou caché est accepté**, et `npm ls` sort en `ELSPROBLEMS` pour une autre raison. 3 paquets sont « invalid » : les trois dépendances hors registre du scénario. Le témoin en remplace deux (is-number par l'archive du scénario, is-positive par une source GitHub, `npm.nix`) ; `npm-without-deps`, une archive https, n'est pas remplacé. 2 sont « missing » : `ava` et `xo`, que le `package.json` de la source GitHub d'is-positive déclare en `devDependencies` (lu dans le store).
   - **Ses `resolved` pointent vers le store.** Avec le verrou caché accepté : 113 chemins `file:` relatifs vers le store, 5 `file:` hors du store, aucune adresse de registre. Avec le verrou caché rejeté (N2, deuxième passe) : 68 adresses registry.npmjs.org, 1 GitHub, 6 `file:` hors du store, 1 vers le store.
-  - **0 référence de distribution** chez `cyclonedx-npm`, donc 0 empreinte, malgré 112 `integrity` dans `npm ls`. Le lien avec les `resolved` vers le store est **déduit**, non lu dans `cyclonedx-npm`. Il est cohérent en nombre avec C1 : 69 références de distribution, pour 69 `resolved` en https dans N2.
+  - **0 référence de distribution** chez `cyclonedx-npm`, donc 0 empreinte, malgré 112 `integrity` dans `npm ls`. Le lien avec les `resolved` vers le store est **déduit**, non lu dans `cyclonedx-npm`. *(Lu ensuite dans `cyclonedx-npm` 7.0.1 ; voir « Bornes des cases N : verdicts ».)* Il est cohérent en nombre avec C1 : 69 références de distribution, pour 69 `resolved` en https dans N2.
 - **UV6, alerte** : `cdxgen` signale « running as root ». C'est `unshare -rn`, qui fait de l'utilisateur root dans son espace de noms ; le journal de `cdxgen-hors` porte la même alerte.
 
 **Ce que la passe établit**, sur ces essais seulement :
-- **`gomod`** : dans la FOD `proxyVendor`, go contrôle lui-même `go.sum`. Une ligne altérée fait échouer la construction avant toute sortie, avec un message qui nomme le module et les deux `h1`. C'est mesuré avec `GOPROXY=file://` sur la sortie de Nix. Avec le proxy par défaut, c'est lu (même go, mêmes réglages), non mesuré. Un seul module est altéré, sur la ligne `h1` de son zip : une ligne `/go.mod` altérée et une ligne retirée ne sont pas essayées.
+- **`gomod`** : dans la FOD `proxyVendor`, go contrôle lui-même `go.sum`. Une ligne altérée fait échouer la construction avant toute sortie, avec un message qui nomme le module et les deux `h1`. C'est mesuré avec `GOPROXY=file://` sur la sortie de Nix. Avec le proxy par défaut, c'est lu (même go, mêmes réglages), non mesuré. Un seul module est altéré, sur la ligne `h1` de son zip : une ligne `/go.mod` altérée et une ligne retirée ne sont pas essayées. *(Essayées ensuite, GM : refus ; GR : module vérifié auprès de sum.golang.org ; voir « Bornes des cases N : verdicts ».)*
 - **yarn 4, altération** : `yarn-berry-fetcher` refuse un checksum faux d'un chiffre, qu'il vienne du verrou ou de `missing-hashes`. Il nomme l'adresse refusée (« Fail: ») et affiche le checksum qu'il a calculé. Les valeurs de `missing-hashes` restent prises au premier téléchargement, comme le relève test2.
-- **yarn 4, registre privé** : l'outil ne consulte pas le registre que nomme `.yarnrc.yml` (0 requête). Son affichage montre les deux téléchargements depuis registry.npmjs.org (« Success: »), et il obtient la même sortie que sans `.yarnrc.yml`. Un paquet présent seulement sur un registre privé n'est pas essayé.
+- **yarn 4, registre privé** : l'outil ne consulte pas le registre que nomme `.yarnrc.yml` (0 requête). Son affichage montre les deux téléchargements depuis registry.npmjs.org (« Success: »), et il obtient la même sortie que sans `.yarnrc.yml`. Un paquet présent seulement sur un registre privé n'est pas essayé. *(Essayé ensuite, YQ : l'outil le demande à registry.npmjs.org, puis échoue ; voir « Bornes des cases N : verdicts ».)*
 - **Plugin yarn dans une dérivation** : dans le bac à sable (connexion refusée vers le serveur du poste ; les interfaces ne sont pas relevées), il écrit le même SBOM que le passage du propriétaire, comme C1 hors de Nix.
-- **npm, `importNpmLock`** : la date n'est pas le seul obstacle. Le verrou caché redaté est accepté, mais `npm ls` échoue sur les dépendances hors registre *(corrigé au cadrage des bornes des cases N ; il y avait « les paquets remplacés »)*. Ses `resolved` vers le store ne donnent à `cyclonedx-npm` aucune référence de distribution. C'est un témoin de cause, pas une étape proposée. Les « invalid » sont les trois dépendances hors registre du scénario (`file:`, `github:`, archive https) : un projet sans dépendance hors registre n'est pas essayé.
-- **uv** : sans interpréteur visible, `uv export --frozen` écrit le même SBOM, et `cdxgen` aussi, aux dates près. Le cas sans `--frozen`, celui qui avait utilisé l'interpréteur dans le témoin uv, demande le réseau ; sans interpréteur, il n'est pas mesuré.
+- **npm, `importNpmLock`** : la date n'est pas le seul obstacle. Le verrou caché redaté est accepté, mais `npm ls` échoue sur les dépendances hors registre *(corrigé au cadrage des bornes des cases N ; il y avait « les paquets remplacés »)*. Ses `resolved` vers le store ne donnent à `cyclonedx-npm` aucune référence de distribution. C'est un témoin de cause, pas une étape proposée. Les « invalid » sont les trois dépendances hors registre du scénario (`file:`, `github:`, archive https) : un projet sans dépendance hors registre n'est pas essayé. *(Essayé ensuite, NY : code 0 et 0 empreinte, cause lue dans `cyclonedx-npm` ; voir « Bornes des cases N : verdicts ».)*
+- **uv** : sans interpréteur visible, `uv export --frozen` écrit le même SBOM, et `cdxgen` aussi, aux dates près. Le cas sans `--frozen`, celui qui avait utilisé l'interpréteur dans le témoin uv, demande le réseau ; sans interpréteur, il n'est pas mesuré. *(Mesuré ensuite, UX : code 2, rien de téléchargé ; voir « Bornes des cases N : verdicts ».)*
 - **Aucune altération acceptée.**
 
 **Bornes** : Nix 2.34.9 et nixpkgs `9de57ddb` ; go 1.27.4, un seul module altéré ; `yarn-berry-fetcher` 1.3.2, sur deux paquets feuilles d'un projet fait à la main ; un seul scénario npm, celui des témoins npm, avec `cyclonedx-npm` 7.0.1 ; uv 0.13.9 et `cdxgen` 13.7.0, sur `uv_e2e` ; un seul poste.
@@ -6252,5 +6252,80 @@ Elles sont faites en place dans les verdicts ci-dessus :
 **Sur le poste après la passe** :
 - **dans le store, sans racine** : les deux sources au `go.sum` changé, les archives de NY et les quatre sorties de NY. GM, GR et YQ, à empreinte fausse, ne laissent pas de sortie ;
 - **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum2`, `n-yarn-prive`, `n-npm-registre` et `n-uv2`.
+
+**Aucune recommandation.**
+
+## Bornes des cases N : verdicts (01/12/2026, 13:59:16 UTC)
+
+**Journaux**, tous sans privilège, de 13:55:07 à 13:57:04 UTC (cadrage commité à 13:55:03 UTC, `ff3db118`) :
+
+| Essai | Journal | Note |
+|---|---|---|
+| GM, GR | [cdx-temoin-n-gosum2-1](resultats/cdx-temoin-n-gosum2-1.log) | — |
+| YQ | [cdx-temoin-n-yarn-prive-1](resultats/cdx-temoin-n-yarn-prive-1.log) | son filtre cherchait « Fail: » ; l'outil écrit « Failed to fetch » (voir la relecture) |
+| NY | [cdx-temoin-n-npm-registre-1](resultats/cdx-temoin-n-npm-registre-1.log) | — |
+| UX | [cdx-temoin-n-uv2-1](resultats/cdx-temoin-n-uv2-1.log) | — |
+| YQ, NY, UX, relecture | [cdx-temoin-n-bornes-relecture-1](resultats/cdx-temoin-n-bornes-relecture-1.log) et [-2](resultats/cdx-temoin-n-bornes-relecture-2.log) | sans prédiction, en lecture seule ; -2 ajoute l'étalon du verrou de NY en nom@version distincts |
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| GM | échec, sans « got: » de Nix ; « verifying …/oauth2adapt@v0.3.1/go.mod: checksum mismatch », les deux `h1`, « SECURITY ERROR » | exactement : `downloaded: h1:B1nM4FJDxoDq…`, `go.sum: h1:B1nM4FJDxoBq…` | tenu |
+| GR | issue (a) : le constructeur aboutit, « got: » égal au `vendorHash`, des fichiers dans `cache/download/sumdb`, dont une recherche pour `oauth2adapt@v0.3.1`, et dans `pkg/sumdb` | exactement : « got: » `sha256-s0dd…`, égal au `vendorHash` ; 7 fichiers dans `cache/download/sumdb` (la recherche `lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1` et 6 tuiles), 1 dans `pkg/sumdb` (`latest`) | tenu |
+| YQ | échec, sans « got: » de Nix ; une ligne « Fail: » qui nomme l'adresse sur registry.npmjs.org (forme incertaine) ; « Success: » pour ms et picocolors (incertain) ; 0 requête au registre local pendant l'essai, 1 en tout | échec, sans « got: » de Nix ; « Success: » pour ms et picocolors ; **5 tentatives** sur `https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz` (« Failed to fetch (on try 0/5) » à « 4/5 »), puis « non-successful HTTP response: 404 Not Found » ; 0 requête au registre local pendant l'essai, 1 en tout, celle du contrôle | tenu, à la forme du message près |
+| NY1 | verrou caché rejeté comme dans N2 ; `npm ls` : code 0, 0 `integrity`, `resolved` vers les registres du verrou ; `cyclonedx-npm` : code 0, autour de 72 références de distribution, sans empreinte | verrou caché **accepté** : aucune ligne de rejet, aucun dossier plus récent, un de la même seconde. `npm ls` : code 0 ; 110 objets avec `integrity`, soit 66 nom@version distincts, autant que dans le verrou ; 110 `resolved`, **tous vers le store**. `cyclonedx-npm` : code 0, **0 référence de distribution**, 0 empreinte | **démenti** sur le rejet, les `integrity`, les `resolved` et les références ; tenu sur les codes et sur 0 empreinte |
+| NY1i | comme NY1 | comme NY1 mesuré | tenu, au sens « même résultat que NY1 » |
+| NY2 | verrou caché accepté ; `npm ls` : code 0, 72 `integrity`, `resolved` vers le store ; `cyclonedx-npm` : code 0, 0 référence de distribution, 0 empreinte | exactement. Le verrou compte 72 entrées et 66 nom@version distincts ; `npm ls` en rend 66 avec `integrity` | tenu |
+| NY2i | comme NY2 | comme NY2 | tenu |
+| NY, face à Hermeto | mêmes nom@version, à la racine près (incertain) | 67 contre 67, racine comprise, 0 écart. Le SBOM de `cyclonedx-npm` a aussi 63 licences sur 63 composants, et 110 arêtes, dont 4 directes | tenu |
+| UX1 | code 2, « No interpreter found for Python >=3.12 … » ; 0 fichier dans le cache d'uv ; aucun SBOM ; verrou inchangé | code 2, « No interpreter found for Python >=3.12 in managed installations or search path », avec l'indication que les téléchargements de Python sont réglés sur `never` ; **5 fichiers** dans le cache ; aucun SBOM ; verrou inchangé | tenu, sauf le compte du cache |
+| UX2 | même chose (incertain) | identique à UX1, cache compris | tenu |
+
+**Écarts expliqués** :
+- **NY1, verrou caché** : dans N2, sur le scénario des témoins npm, le rejet disait « out of date, updated: node_modules ». Ici, aucune ligne de rejet. La cause de cette différence n'est pas lue. Ce scénario n'a ni lien, ni espace de travail, ni dépendance hors registre.
+- **NY, `cyclonedx-npm`**, lu dans sa version 7.0.1 (`builders.js`, l. 355 à 368, et `_helpers.js`, l. 107, relevés par la relecture) :
+  - un `resolved` en `file:` ne donne **aucune** référence de distribution (`npmResolvedIgnoreMatcher`, `/^(?:ignore|file):/i`) ;
+  - l'empreinte tirée de l'`integrity` n'est posée que sur cette référence.
+  - Avec des `resolved` vers le store, le SBOM n'a donc aucune empreinte, `integrity` ou pas. Le lien que NS donnait comme **déduit** est désormais **lu**.
+- **YQ, message** : l'outil écrit « Failed to fetch (on try n/5) », et non « Fail: ». Le filtre du journal ne l'a pas vu ; la relecture le relève. Le journal brut de Nix répète chaque ligne : 10 lignes pour 5 tentatives, toutes sur la même adresse.
+- **UX, cache** : les 5 fichiers sont la structure du cache d'uv (`CACHEDIR.TAG`, `.gitignore`, `.lock`, `sdists-v11/.git` et `sdists-v11/.gitignore`). Aucun contenu téléchargé.
+
+**Ce que la passe établit**, sur ces essais seulement :
+- **`gomod`** :
+  - dans la FOD `proxyVendor`, go refuse une ligne `/go.mod` altérée, comme la ligne du zip (GS2) ;
+  - une ligne **retirée** n'est pas refusée. go vérifie alors le module auprès de sum.golang.org, depuis la FOD, et la sortie est celle du `vendorHash`. Ce contrôle dépend de `GOSUMDB`, que nixpkgs ne règle pas, et de l'accès réseau de la FOD.
+- **yarn 4, paquet seulement privé** :
+  - `yarn-berry-fetcher` demande le paquet à registry.npmjs.org, cinq fois, puis échoue (404) ;
+  - le registre que `.yarnrc.yml` rattache à la portée (`npmScopes`) n'est pas consulté ;
+  - l'adresse demandée contient le nom et la version du paquet privé : ils partent vers le registre public.
+- **npm, `importNpmLock`, sans dépendance hors registre** :
+  - les quatre constructions passent (code 0), et le verrou caché est accepté même sans redatage ;
+  - `npm ls` rend l'`integrity` de chaque nom@version du verrou ; le SBOM en garde **0**, par la règle `file:` de `cyclonedx-npm`.
+  - Dans cette voie, les empreintes manquent donc par construction, pas à cause d'une date. Licences et arêtes sont là, et les nom@version sont ceux de Hermeto.
+- **uv** : sans `--frozen` et sans interpréteur, `uv export` échoue (code 2), hors réseau comme en ligne, sans rien télécharger. Sans interpréteur, seul `--frozen` écrit un SBOM (UV5).
+- **Aucune altération acceptée.**
+
+**Bornes** :
+- go 1.27.4 : un seul module, `oauth2adapt` v0.3.1, avec `GOPROXY=file://` ;
+- `yarn-berry-fetcher` 1.3.2 : un projet fait à la main, une portée inventée, un checksum de remplissage ;
+- npm : un seul scénario du corpus, avec `cyclonedx-npm` 7.0.1 ;
+- uv 0.13.9 : `uv_e2e` ;
+- un seul poste.
+
+**Restent non mesurés**, relevés dans cette passe et sans prétendre à l'exhaustivité :
+- `gomod` :
+  - le proxy par défaut : lu, non lancé (environ 374 Mo) ;
+  - une ligne retirée quand sum.golang.org est injoignable depuis la FOD (issue b) ;
+  - `GONOSUMDB`, `GOPRIVATE` ou `GOSUMDB=off` posés.
+- yarn 4 : un paquet privé sans portée, sous un `npmRegistryServer` global (YR montre seulement que ce réglage est ignoré pour des paquets publics) ; un vrai checksum pour le paquet privé.
+- npm : `fetchNpmDeps` sur ce scénario.
+
+Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06, `NIX_HASHED_MIRRORS` par l'environnement du démon, la décision sur le constat M2.
+
+**Sur le poste** :
+- **dans le store, sans racine** : les deux sources au `go.sum` changé, les archives de NY et ses quatre sorties ;
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum2`, `n-yarn-prive` (projet, registre local et archive), `n-npm-registre` et `n-uv2` ;
+- le port 18450 n'écoute plus après YQ (relevé par le journal).
+
+**À relire avant toute poussée, en plus** : ce passage et son cadrage. Ils reprennent des chemins de test2 et décrivent le comportement de `yarn-berry-fetcher` face à un paquet privé.
 
 **Aucune recommandation.**
