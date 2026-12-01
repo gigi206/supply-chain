@@ -357,3 +357,31 @@ Tout le bloc B1 à B14 est désormais mesuré à sec :
 
 Suite de l'ordre de travail : D1 à D4 (changements du dépôt), puis les prédictions du rejeu entier et l'accord de lancement.
 Le relevé du scan planifié passe d'abord, après 11:15Z.
+
+## Additif (note de 2026-12-01T11:01:54Z) : D1, lecteurs de poc/packaging relus à sec
+
+Lecture seule ; rien n'est modifié dans le dépôt. B9 a établi que D1 copie `debian/` et `verrou-deb.txt` de la variante de la
+07d dans `poc/packaging`. Cela fait 1 fichier ajouté et 5 modifiés. Les fichiers rpm, `sources.sh` et le README ne changent
+pas. J'ai relu par `git grep` qui lit la partie deb de `poc/packaging` (`debian/`, `verrou-deb.txt`).
+
+**Dans le rejeu sous (b) : aucun lecteur.**
+- `06/s1.sh amorce` (B1) ne lit pas l'archive de packaging. Elle n'est lue que par `prealables`, `essais` et `relance`,
+  hors rejeu.
+- `s4b.sh` ne compare `verrou-deb.txt` qu'à la l. 82, dans `liste`, appelée par `prealables` et `taches_deb`, hors B3.
+- La 05 ne lit que `sample-app.spec` et `verrou-rpm.json`, que D1 ne touche pas.
+- `rejeu.sh` n'appelle pas `sources.sh`.
+
+**Hors rejeu, ce que D1 change** (à consigner en réserve au moment de D1) :
+- `deb-go-4.sh prealables`, P2 : la variante n'est plus « HEAD + correctif ». C'est connu (état des lieux), et le script de
+  mesure est figé.
+- `06/lintian.sh`, l. 253-256 : « debian/control de 1.0.0-2 égal à celui de HEAD » deviendrait un écart. C'est une mesure
+  figée de la 06.
+- `13a-licences/paquets.sh`, l. 103 : la comparaison au copyright de `poc/packaging` (`REF_CR` par défaut) viserait le
+  copyright 1.0.0-4 (`d8a1747f`).
+- `poc/packaging/sources.sh`, s'il est relancé : la révision et la date de l'orig et du paquet source Debian sont lues dans
+  `debian/changelog` (l. 22 et 31), ce qui donnerait des fichiers 1.0.0-4. L'archive complète de la 05 est datée du commit
+  (l. 33) et ne change pas.
+- `06/s1.sh essais` et `relance` attendent les noms 1.0.0-2 dans l'archive de packaging, mais ne sont pas rejoués.
+
+D1 est donc sans effet sur le rejeu lui-même. Ses effets touchent des scripts de mesure figés des briques closes, à lister en
+réserve dans le commit de D1. Suite : D2 (liste revue), D3 (`g7-etat.sh`), D4 (en-têtes de `rejeu.sh`).
