@@ -1,0 +1,43 @@
+# rejeu-go-amont-bloc-banc.sh, 2026-12-01T12:55:58Z, dépôt 9f4a78b6
+## A  entrées
+OK   A1 rejeu-bloc.sh : sha256 : 1cb37f0e97232d10eff9e0d0930899c52317db6901142f4c84f7d19661bec1d6
+OK   A2 shellcheck de rejeu-bloc.sh, code : 0
+OK   A3 scripts repris (REPRIS) modifiés hors commit : 0
+OK   A4 témoins de la 07d (sha256, 5 fichiers) : 5b509ad80388f748 b6b085acd858c0fc 5e83d7098d892281 c6d060dec3d68a6f 13572cb5848b0cbb
+## chargement des fonctions du script frère (extraites par texte, sans sa boucle d'appel)
+fonctions chargées : 11
+## R  réseau : attendus de charger_reseau contre les politiques versionnées
+OK   R0 charger_reseau, code : 0
+OK   R1 tâches:CNP:NP de charger_reseau = sélection calculée (5 tâches) : égal
+Error: bad file '-': go-yaml load error in scanner (while scanning a simple key) at L18.C7-L19.C3: could not find expected ':'
+KO   R2 dépôts de charger_reseau couverts par la VerificationPolicy versionnée : 8  (attendu : 8 taches-plateforme/enforce)
+## B  builder (B7)
+OK   B0 charger_builder, code : 0
+OK   B1 etape_pipeline chargée = variante sans E12 du banc B7 : True
+OK   B2 PipelineRun rendu = témoin de la 07d (jq -S) : égal
+## F  fermeture (B8)
+OK   F0 charger_fermeture, code : 0
+OK   F1 deux PipelineRuns rendus = témoins de la 07d (jq -S) : égal égal
+## D  deb (B10)
+OK   D0 charger_deb, code : 0
+OK   D1 deux PipelineRuns rendus = témoins de la 07d (jq -S) : égal égal
+OK   D2 PIPEGO, DIGEST_ATTENDU, pipego_rempli chargée : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 pipego_rempli
+## V  variantes (B11, B12, B14) contre celles des bancs
+OK   V0 variante_s4d3, code : 0
+OK   V1 s4d3 : diff avec la variante du banc B11 (retirées, ajoutées ; ligne h06) : 1 1 1
+OK   V2 variante_s6a, code : 0
+OK   V3 s6a : diff avec la variante du banc B12 (retirées, ajoutées ; lignes h06 et R) : 2 2 2
+OK   V4 variante_porte, code : 0
+OK   V5 porte : diff avec la variante du banc B14 (retirées, ajoutées ; lignes h, R et T) : 3 3 3
+  OK   variante de s4d3.sh : syntaxe
+  OK   variante de s6a.sh : syntaxe
+  OK   variante de porte-go-9.sh : lignes retirées, ajoutées : 6 0
+  OK   variante de porte-go-9.sh : syntaxe
+## E  VSA (B13)
+OK   E0 charger_vsa, code : 0
+OK   E1 chemins sous 07d/e9 restants : 0
+OK   E2 copie du manifeste sous $T, lignes printf du manifeste contenues dans rejeu-go-4.sh : 1 1
+## G  étape entree, jouée réellement sous le TAG banc-bloc-1
+KO   G1 entree, code ; lignes KO : 126 0 (attendu : 0 0)
+dossier du banc effacé : oui
+bilan : 23 OK, 2 KO

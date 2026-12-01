@@ -16,16 +16,17 @@
 #   G  étape entree réellement jouée, sous le TAG banc-bloc-1 (hôte seul : outils, archive Go, 8 fichiers signés vérifiés).
 # Non couvert : toutes les étapes qui touchent le cluster, Zot ou une VM (PipelineRuns, poussées, variantes jouées, VSA, porte).
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/08-trust-plane/resultats/rejeu-go-amont-bloc-banc.sh
-#         (journal : resultats/rejeu-go-amont-bloc-banc.log, jamais réécrit ; dossier ~/.cache/supply-chain-poc/rejeu-go-amont/bloc-banc)
+# Passage 2 (01/12/2026) : PASSAGE=2 ; ligne de clé indentée de 8 espaces (bloc data: |), défaut du passage 1 (R2).
+#         (journal : resultats/rejeu-go-amont-bloc-banc[-<passage>].log, jamais réécrit ; dossier ~/.cache/supply-chain-poc/rejeu-go-amont/bloc-banc)
 # shellcheck disable=SC1091,SC2013  # fichiers extraits à l'exécution ; noms de tâches sans espace
 set -uo pipefail
 export LC_ALL=C
 RACINE=$PWD
 RES=$RACINE/poc/bricks/08-trust-plane/resultats
-LOG=$RES/rejeu-go-amont-bloc-banc.log
+LOG=$RES/rejeu-go-amont-bloc-banc${PASSAGE:+-$PASSAGE}.log   # passage 1 sans numéro ; PASSAGE=2 ensuite (note du 01/12)
 B=$HOME/.cache/supply-chain-poc/rejeu-go-amont/bloc-banc
 FRERE=$RACINE/poc/bricks/07d-deb-go126/rejeu-bloc.sh
-TAG_BANC=banc-bloc-1
+TAG_BANC=banc-bloc-${PASSAGE:-1}
 [ ! -e "$LOG" ] || { echo "journal déjà présent, jamais réécrit : $LOG" >&2; exit 2; }
 [ ! -e "$B" ] || { echo "dossier déjà présent : $B" >&2; exit 2; }
 exec > >(tee "$LOG") 2>&1
@@ -81,7 +82,7 @@ for t in $(cut -d: -f1 "$B/r-attendus"); do
 done | sort > "$B/r-calcules"
 diff "$B/r-attendus" "$B/r-calcules" | sed 's/^/  /'
 egal "R1 tâches:CNP:NP de charger_reseau = sélection calculée ($(wc -l < "$B/r-attendus") tâches)" "$(cmp -s "$B/r-attendus" "$B/r-calcules" && echo égal || echo différent)" égal
-sed 's/^@CLE@$/      cle/' "$b/08-trust-plane/politique/verification-policy.yaml" | yq -o json '.' | jq -s '{items: .}' > "$B/vp.json"
+sed 's/^@CLE@$/        cle/' "$b/08-trust-plane/politique/verification-policy.yaml" | yq -o json '.' | jq -s '{items: .}' > "$B/vp.json"
 v=$(sed -n 's/^  for t in \(tekton\/pipelines\/builder-sbuild .*\); do$/\1/p' "$TD/reseau/fonctions.sh" | tr ' ' '\n' | while read -r t; do
   jq -r --arg u "$REG/$t" '[.items[] | select(any(.spec.resources[]; .pattern as $p | $u | test("^" + $p + "$"))) | .metadata.name + "/" + (.spec.mode // "enforce")] | join(",")' "$B/vp.json"
 done | sort | uniq -c | sed 's/^ *//')

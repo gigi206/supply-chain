@@ -44,3 +44,21 @@ même évaluateur que les contrôles d'invariant de la 08c, sur les fichiers de 
 
 Non couvert : tout ce qui touche le cluster, Zot ou une VM (PipelineRuns, poussées, variantes jouées, VSA, porte), et la
 sélection réelle des politiques dans le cluster.
+
+## Résultat du passage 1 (note de 2026-12-01T12:56:32Z)
+
+Passage lancé à 12:55:58Z sur le dépôt `9f4a78b6`. Journal : [rejeu-go-amont-bloc-banc.log](rejeu-go-amont-bloc-banc.log),
+gardé tel quel. Bilan : **23 OK, 2 KO**, code 1. Le dossier du banc est effacé.
+
+- A, R0, R1, B, F, D, V et E : conformes. Les extractions et les variantes du script frère sont celles des bancs B7, B8, B10,
+  B11, B12, B14, et ses chemins sont redirigés sans autre changement. R1 tient : la sélection calculée sur les 10 politiques
+  versionnées de `builds` donne les 5 triplets attendus, ceux de `preparer-deb`, `construire-deb` et `prefetch-deb` compris.
+- **R2, défaut du banc.** Pour rendre lisible le gabarit `verification-policy.yaml`, le banc remplace la ligne `@CLE@` par une
+  ligne indentée de 6 espaces. Or le bloc `data: |` en exige 8 : `yq` refuse, et la sélection rend vide pour les 8 dépôts.
+  Le motif lui-même n'est pas en cause.
+- **G1, défaut du script frère.** Le code est 126 : `rejeu-bloc.sh` n'a pas le bit exécutable (mode 100644). `rejeu.sh`
+  l'aurait appelé ainsi par `mise exec --`, et le rejeu se serait arrêté à `entree`, avant le démontage. L'étape n'a donc pas
+  tourné, et aucun journal n'existe sous `rejeu-bloc-banc-bloc-1/`.
+
+Corrections : le script passe en 100755 ; le banc indente la ligne de 8 espaces, prend un numéro de passage (`PASSAGE=2`,
+journal `-2`) et le TAG `banc-bloc-2`. Le passage 2 garde les 25 prédictions ci-dessus.
