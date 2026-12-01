@@ -486,3 +486,29 @@ Documents du dépôt horodatés par le script (seul champ écrit, contrôle « s
 
 **Non fait** : Grafana compte encore ces entrées comme ouvertes jusqu'au prochain scan de chaque digest (Job depuis le CronJob,
 accord à part, ou passages planifiés du 2026-12-02 : `scan-sample-app` à 09:30 UTC, `scan-sample-app-deb` à 11:15 UTC, horaires et fuseau `Etc/UTC` relus dans `go-amont-1-reprise-3.log`, l. 184-185), puis `entrees-scan.sh verif` (« écartées par un VEX 5 »).
+
+### Scans après les VEX re-signés (prédiction de 2026-12-01T20:12:53Z), NON LANCÉS
+
+Accord du propriétaire, verbatim, à 2026-12-01T20:12:11Z (journal de la session) : « Lance les deux Jobs », en réponse à « Je lance les
+deux Jobs de scan maintenant, ou on attend les passages planifiés de demain ? » (deux pods dans le cluster). Il ne couvre pas
+`entrees-scan.sh verif` (ssh en lecture sur sc-stockage) : question à part.
+
+État lu avant (kubectl, lecture) : CronJob `scan-sample-app` (30 9 * * *, Etc/UTC, non suspendu, cible `f5e6bcb0`) et
+`scan-sample-app-deb` (15 11 * * *, Etc/UTC, non suspendu, cible `17cc214b`), aucun passage planifié encore (`lastScheduleTime`
+vide), aucun pod dans `scan`. Derniers scans du rejeu : 5 vulnérabilités, 0 KEV, 0 écartée par un VEX, pour chacun.
+
+Commandes, l'une après l'autre (pas deux imports de la base de Grype en même temps sur sc-confiance) :
+1. `bash poc/bricks/07c-reconstruction-go/vex-apres-scan.sh poc/bricks/07c-reconstruction-go/resultats/vex-apres-scan-2.log`
+2. `bash poc/bricks/07d-deb-go126/vex-go-4-apres-scan.sh poc/bricks/07d-deb-go126/resultats/vex-go-4-apres-scan-2.log`
+
+Scripts inchangés : seuls leurs commentaires citent encore l'ancien referrer (`b139ef42`, « R9g ») ; leurs contrôles ne lisent
+que le digest visé et le VEX publié.
+
+| N° | Attendu, pour chacun | Confiance |
+|---|---|---|
+| S1 | Job réussi ; `VEX\|1 énoncé(s) vérifié(s), 1 retenu(s), 0 rejeté(s)` (le VEX de 20:08:59Z ou 20:09:11Z, vérifié par `vex.pub` de `scan-config`, égale à la clé VEX neuve en reprise-3) | Haute |
+| S2 | `SCAN\|…, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX` ; `PUBLIE\|` une fois | Moyenne-haute : base de Grype du jour peut-être plus récente que celle du rejeu (une entrée neuve ne serait pas écartée) |
+| S3 | Ligne `SCAN\|` du pod visible dans Grafana (Loki, auditeur) ; tableau de `vex-gabarit.sh` : « écartées par un VEX 5 » | Haute si S2 |
+| S4 | Bilan de chaque script : 6 cas, 0 écart | Comme S2 |
+
+Durée de chaque Job relevée, non prédite (2 min 12 s en R8b, plus l'import de la base, 105 s en reprise-2).
