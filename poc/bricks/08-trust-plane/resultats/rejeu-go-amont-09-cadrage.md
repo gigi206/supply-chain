@@ -99,3 +99,16 @@ lecture anonyme de Zot par `prealables` (D1). Ni cluster, ni OpenBao, ni clé du
 
 **Total attendu : 27 OK, 0 KO.** Sur un écart : relevé, rien n'est corrigé avant d'en comprendre la cause, et un nouveau passage
 prend un nouveau journal (`-2`).
+
+## Résultat du banc (note de 2026-12-01T21:02:16Z)
+
+Code et prédiction commités en `cffbcb77`. Banc lancé de 2026-12-01T21:01:37Z, HEAD `cffbcb77` ;
+[journal](rejeu-go-amont-09-banc.log) : **27 OK, 0 KO, conforme à la prédiction**, y compris D (prealables 11 OK, repetition
+66 OK, comme le 27/11) et E (banc de `signes-go-4.sh` : 24 OK, comme le 27/11). Rien n'a été écrit hors du dossier du banc
+(`git status` : seul le journal du banc). Dossier du banc effacé, en partie depuis l'espace de noms de la répétition (dossiers
+d'apt créés sous un uid de l'espace de noms), comme la 07d.
+
+**L'intégration est prête à sec.** Rien n'est lancé contre le cluster, OpenBao ou Zot en écriture. Remettre `signes/**` en
+service maintenant demande l'accord nommé du propriétaire pour chacun de ces actes : clé Transit `lien`, politique
+`lien-signature` et secret lien ; signature OpenPGP du dépôt apt par la clé du PoC ; écritures définitives dans
+`signes/sample-app-deb` et `signes/depot-apt` ; deux signatures `hashivault://lien` ; puis commit de la clé publique `lien` neuve.
