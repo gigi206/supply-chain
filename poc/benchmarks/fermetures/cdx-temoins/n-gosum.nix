@@ -7,7 +7,11 @@
 # (ajouté pour les bornes des cases N, 01/12/2026 : releverSumdb = true écrit dans le journal de construction, en fin de
 #  construction et avant l'installation qui efface cache/download/sumdb, les fichiers des deux caches de la base de sommes
 #  de go (lignes « gs-sumdb: ») ; false, la valeur par défaut, ne change pas la dérivation)
-{ nom, vendorHash, goSumAltere ? null, releverSumdb ? false }:
+# (ajouté pour les bornes restantes, 01/12/2026 : envSup ajoute des variables à env de la FOD (GOSUMDB, GONOSUMDB, GOPRIVATE,
+#  GONOPROXY) ; proxyAlt est le chemin d'un dossier au format proxy de go, placé avant l'ancienne sortie dans GOPROXY
+#  (« file://alt,file://ancien » : go ne passe à la seconde que sur une absence, 404) ; dès que l'un des deux est donné, la
+#  ligne « gs-env: » relève aussi GOPRIVATE et GONOPROXY. À leurs valeurs par défaut ({} et null), la dérivation ne change pas)
+{ nom, vendorHash, goSumAltere ? null, releverSumdb ? false, envSup ? { }, proxyAlt ? null }:
 let
   nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888";
   pkgs = nixpkgs.legacyPackages.x86_64-linux;
@@ -22,12 +26,14 @@ let
       cp ${gs} $out/go.sum
     '';
   base = import ../test2-temoins/proxyvendor.nix { inherit vendorHash; };
+  alt = if proxyAlt == null then null else builtins.path { path = /. + proxyAlt; name = "proxy-altere"; };
+  enPlus = envSup != { } || proxyAlt != null;
 in
 ((base.overrideAttrs (a: { inherit src; })).goModules).overrideAttrs (m: {
   name = "cdx-temoin-n-gosum-${nom}-go-modules";
-  env = (m.env or { }) // { GOPROXY = "file://${ancien}"; };
+  env = (m.env or { }) // { GOPROXY = (if alt == null then "" else "file://${alt},") + "file://${ancien}"; } // envSup;
   preBuild = ''
-    for v in GOPROXY GOSUMDB GONOSUMDB GOFLAGS GOINSECURE; do echo "gs-env: $v=$(go env $v)"; done
+    for v in GOPROXY GOSUMDB GONOSUMDB GOFLAGS GOINSECURE${if enPlus then " GOPRIVATE GONOPROXY" else ""}; do echo "gs-env: $v=$(go env $v)"; done
   '' + (m.preBuild or "");
 } // (if releverSumdb then {
   postBuild = (m.postBuild or "") + ''

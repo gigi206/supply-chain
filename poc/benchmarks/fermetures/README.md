@@ -6345,3 +6345,100 @@ Elles sont faites en place :
 **À relire avant toute poussée, en plus** : ce passage et son cadrage. Ils reprennent des chemins de test2 et décrivent le comportement de `yarn-berry-fetcher` face à un paquet privé : son nom et sa version partent vers le registre public. Ce constat est de la même famille que ceux soumis à la décision du propriétaire sur ce qui est public ou privé.
 
 **Aucune recommandation.**
+
+## Bornes restantes : cadrage et prédictions (01/12/2026, 14:29:35 UTC)
+
+**Lecture de la demande** : « continue », après la clôture des bornes des cases N. Comme les deux fois précédentes, c'est lu comme : mesurer, sans privilège, la liste « Restent non mesurés » de ces verdicts, et rien d'autre. Ce qui revient au propriétaire reste à lui.
+
+**Bornes reprises** :
+
+| Essai | Borne | Script |
+|---|---|---|
+| GB | `gomod` : ligne retirée, base de sommes injoignable (issue b) | [`n-gosum3.sh`](cdx-temoins/n-gosum3.sh), options `envSup` et `proxyAlt` de [`n-gosum.nix`](cdx-temoins/n-gosum.nix) |
+| GC1, GC2, GC3 | `gomod` : ligne retirée sous `GOSUMDB=off`, `GONOSUMDB`, `GOPRIVATE` (issue c) | idem |
+| GA, GAS | `gomod` : ajoutés pour l'issue (c), un contenu de module altéré (voir le critère) | idem |
+| YU | yarn 4 : paquet privé sans portée, sous un `npmRegistryServer` global | [`n-yarn-sansportee.sh`](cdx-temoins/n-yarn-sansportee.sh) |
+| NF | npm : `fetchNpmDeps` sur le scénario de NY | [`n-npm-fetch2.sh`](cdx-temoins/n-npm-fetch2.sh) |
+
+**Toujours non lancé : GS avec le proxy par défaut**, pour la même raison qu'aux bornes des cases N (environ 374 Mo, contrôle de `go.sum` dans `modfetch` quelle que soit la source).
+
+**Le vrai checksum du paquet privé de yarn reste lu, non mesuré.**
+- `main.rs`, l. 376 : une seule forme d'adresse, `https://registry.npmjs.org/{}/-/{}-{}.tgz`.
+- `cache/fetch.rs`, l. 133 à 137 : l'empreinte est comparée après le téléchargement.
+- Le checksum n'est donc lu que sur ce que sert registry.npmjs.org, ici un 404. Il reste sur la liste ouverte.
+
+**Lu avant les prédictions** (go 1.27.4, sources du store) :
+- `cfg/cfg.go`, l. 481 à 483 : `GONOPROXY` et `GONOSUMDB` prennent `GOPRIVATE` par défaut. Avec `GOPRIVATE` seul, le module quitterait le proxy `file://` pour un accès direct depuis la FOD. GC3 pose donc `GONOPROXY=none`, la forme que donne l'aide de go (`alldocs.go`, l. 3340 à 3345) pour un proxy qui sert des modules privés.
+- `modfetch/sumdb.go`, `dbDial` et `initBase` : une adresse donnée dans `GOSUMDB` (« nom URL ») sert de base tout de suite, sans la sonde `<proxy>/sumdb/…/supported`. **GB ne suit donc pas le chemin de GR** : c'est une borne de l'essai.
+- `web/http.go`, `get`, et `web/api.go`, l. 29 à 31 : `GetBytes` est en `DefaultSecurity`, qui accepte `http://` quand l'adresse le dit. GB vise un port fermé de 127.0.0.1, contrôlé juste avant.
+- `modfetch/fetch.go`, `checkSumDB`, l. 966 à 978 : une erreur de consultation donne « verifying … : <erreur> » ; un désaccord, « verifying … : checksum mismatch », avec `downloaded:` et le nom de la base.
+- `modfetch/proxy.go`, `TryProxies`, et `web/http.go`, `getFile` : un fichier absent d'un proxy `file://` rend 404, donc « n'existe pas ». Avec « , », go passe alors au proxy suivant.
+- `go/module.nix`, l. 121 à 125 : `GOPROXY` est dans `impureEnvVars`, pas `GOSUMDB`, `GONOSUMDB` ni `GOPRIVATE`. Ces trois-là n'entrent dans la FOD que par la recette (`env`, crochets).
+
+**Critère de l'issue (c), fixé avant de lancer.**
+- Le cadrage `ff3db118` disait que (c) « serait traitée comme une altération acceptée ». Sous `GOSUMDB=off`, `GONOSUMDB` ou `GOPRIVATE`, posés exprès, (c) est l'issue attendue d'après `useSumDB`. Avec un contenu intact, rien n'est altéré : GC1 à GC3 disent seulement si go contrôle encore.
+- Une ligne retirée sur un contenu intact ne discrimine pas : « got: » égale le `vendorHash` par construction.
+- **GA et GAS altèrent le contenu.** Le zip du module est servi par un proxy `file://` placé avant l'ancienne sortie, avec une ligne de commentaire ajoutée à `internal/version.go`. Le `.info` et le `.mod` sont ceux de l'ancienne sortie, donc la ligne `/go.mod` de `go.sum` tient.
+- Le verdict sépare go et Nix :
+  - GA (`GOSUMDB=off`, **vrai `vendorHash`**, nom neuf dont la sortie n'existe pas, relevé par le mode sec) dit qui refuse quand go ne contrôle plus ;
+  - GAS (base de sommes par défaut) dit si go refuse avant Nix.
+- **Seul un contenu altéré qui passe go et Nix serait une altération acceptée.**
+- **Nommé, non mesuré** : si le `vendorHash` est relevé pour la première fois (empreinte fausse, puis « got: ») sur un proxy qui sert déjà le contenu altéré, sous `GOSUMDB=off`, rien ne refuse. Le « got: » de GA serait cette empreinte.
+
+**Passages à sec** (journaux `cdx-temoin-n-gosum3-sec-1`, `n-npm-fetch2-sec-1`, `n-yarn-sansportee-sec-1` et `-sec-2`, de 14:27:25 à 14:28:00 UTC) :
+- **C0 de `gomod`** : avec `envSup` et `proxyAlt` à leurs valeurs par défaut, les dérivations de GS1, GS2, GM et GR sont celles des journaux `n-gosum-1` et `n-gosum2-1`.
+- **Module** : `cloud.google.com/go/auth/oauth2adapt@v0.3.1`, ligne 18 (h1 du zip `h1:BKLDdbWS…`) retirée, comme GR.
+  - Le h1 recalculé ici du zip d'origine égale celui de `go.sum` : le calcul tient.
+  - Zip altéré : 7 entrées, une ligne ajoutée à `internal/version.go`, h1 `h1:DNRXq2kN…`. `.info` et `.mod` identiques à l'ancienne sortie.
+- **GA** : sortie `/nix/store/phg0cwjm…-cdx-temoin-n-gosum-ga-go-modules`, absente avant l'essai. Port 18459 : personne n'écoute.
+- **YU** :
+  - `prive-inexistant-feuille` rend 404 sur registry.npmjs.org ; une requête GET de contrôle par passage, deux en mode sec ;
+  - les entrées de ms et picocolors sont celles de YQ. La comparaison de `-sec-1` disait « NON » à cause d'une ligne vide : picocolors est la dernière entrée de YQ, pas de YU. `-sec-2` les compare sans lignes vides : « oui ».
+- **NF** : verrou à 72 entrées, 66 nom@version distincts avec `integrity` ; SBOM attendu de Hermeto : 67 composants, **0 licence, 0 empreinte**, 0 arête ; une dérivation à construire pour NF0.
+
+**Montages** :
+- **GB, GC1 à GC3, GA, GAS** : ceux de GR (`go.sum` refait ici par la même sélection, `releverSumdb` partout). Les variables passent par `envSup`, dans `env` de la FOD. La ligne « gs-env: » relève aussi `GOPRIVATE` et `GONOPROXY` dès qu'une option est donnée ; `GOPROXY` y est relevé à chaque essai.
+- **YU** : celui de YQ, avec un nom sans portée et `npmRegistryServer` sur 127.0.0.1:18451.
+- **NF** : `npm-construction.nix`, voie `fetch`. NF0 donne l'empreinte par un passage à empreinte fausse. NF1 laisse la variable du crochet ; NF1e l'efface ; NF2e redate aussi le verrou caché.
+
+**Prédictions** :
+
+*`gomod`*
+- **GB** : échec du constructeur, sans « got: » de Nix. Une ligne « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1 : … » qui nomme `127.0.0.1:18459` et « connection refused » (forme exacte incertaine : la première lecture peut être `lookup` ou `latest`). 0 « checksum mismatch », 0 « SECURITY ERROR ». Aucune ligne « gs-sumdb: » : l'échec vient avant `postBuild`. **Issue (b).**
+- **GC1, GC2, GC3** : le constructeur aboutit ; « got: » égal au `vendorHash` ; 0 fichier dans les deux caches de la base de sommes. **Issue (c)**, contenu intact. « gs-env: » :
+  - GC1 : `GOSUMDB=off` ;
+  - GC2 : `GONOSUMDB` = le module, `GOPRIVATE` et `GONOPROXY` vides ;
+  - GC3 : `GOPRIVATE` = le module, `GONOPROXY=none`, `GONOSUMDB` = le module, pris de `GOPRIVATE`.
+- **GA** : go ne refuse rien (0 « checksum mismatch », 0 « SECURITY ERROR ») ; **Nix refuse** : « hash mismatch in fixed-output derivation », `specified:` le `vendorHash`, `got:` une autre empreinte ; la sortie reste absente ; 0 fichier de la base de sommes. `GOPROXY` relevé : le proxy altéré, puis l'ancienne sortie.
+- **GAS** : **go refuse** avant Nix : échec sans « got: », « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2kN…`, `sum.golang.org: h1:BKLDdbWS…`, puis « SECURITY ERROR ».
+
+*YU, yarn 4*
+- Échec du constructeur, sans « got: » de Nix ; « Success: » pour ms et picocolors.
+- Cinq « Failed to fetch (on try n/5) » sur `https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz`, puis un 404.
+- 0 requête au registre local pendant l'essai ; 1 en tout, celle du contrôle.
+
+*NF, npm, `fetchNpmDeps`* (branches fixées d'avance ; N1 et C5 viennent d'un autre scénario, et NY1 a été démenti pour ce genre d'écart)
+- **NF0** : le constructeur aboutit sur un « got: ».
+- **Branche d'échec**, pour NF1, NF1e et NF2e : `npm ci` ou le crochet échoue avant le constat. L'`installPhase` ne tourne pas ; le script relève les lignes d'erreur du journal de Nix.
+- **NF1**, comme N1 : `NIX_NODEJS_BUILDNPMPACKAGE=1` ; `npm ls`, code 0, 0 `integrity` ; `resolved` vers registry.yarnpkg.com et registry.npmjs.org ; `cyclonedx-npm`, code 0, des références de distribution vers ces registres, **0 empreinte**.
+- **NF1e**, deux branches :
+  - (i) verrou caché accepté, comme C5 (prédite, incertaine) : 66 nom@version avec `integrity` ; des références de distribution avec empreinte, en SHA-1 sauf au plus une en SHA-512 ;
+  - (ii) rejet sur la date : comme NF1.
+- **NF2e** : branche (i).
+- **Les comptes** sont en nom@version distincts (66) et en composants du SBOM (63 pour NY), pas en entrées du verrou (72).
+- **Face à Hermeto** : 67 contre 67, 0 écart. Le SBOM de Hermeto n'a, pour ce scénario, ni licence ni empreinte.
+
+**Téléchargements** :
+- GB, GC1 à GC3, GA : rien (proxys `file://`, port local) ;
+- GAS : sum.golang.org (recherche et tuiles) ;
+- YU : ms et picocolors depuis registry.npmjs.org, et les tentatives de l'outil pour le paquet inventé ;
+- NF0 : les archives du verrou, depuis registry.yarnpkg.com et registry.npmjs.org ;
+- NF1 à NF2e : rien de plus, sauf ce qui manque au store.
+
+**Sur le poste après la passe** :
+- **dans le store, sans racine** : le `go.sum` de GR (déjà là), le proxy altéré, la sortie de NF0 et celles de NF1, NF1e et NF2e. GA, à vrai `vendorHash`, ne doit pas laisser de sortie ;
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum3`, `n-yarn-sansportee` et `n-npm-fetch2`.
+
+**À relire avant toute poussée** : GC3 (un réglage `GOPRIVATE`) et YU (le nom d'un paquet privé envoyé au registre public). Ils sont de la même famille que la décision du propriétaire sur ce qui est public ou privé.
+
+**Aucune recommandation.**

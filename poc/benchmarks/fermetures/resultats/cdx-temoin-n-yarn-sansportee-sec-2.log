@@ -1,0 +1,10 @@
+2026-12-01T14:27:59Z
+[2026-12-01T14:27:59Z] mode sec ; projet yu
+  entrées 4 ; checksum 3 ; .yarnrc.yml : npmRegistryServer: "http://127.0.0.1:18451" unsafeHttpWhitelist:   - "127.0.0.1" 
+  lignes de ms et picocolors égales à celles de YQ (même extraction, lignes vides retirées) : oui
+  contrôle du nom sur registry.npmjs.org : HTTP 404
+  dry-run yu : à construire 1 ; à télécharger 0
+    offline.drv
+[2026-12-01T14:28:00Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T14:28:00Z

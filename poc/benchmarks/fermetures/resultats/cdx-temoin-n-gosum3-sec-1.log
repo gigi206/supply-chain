@@ -1,0 +1,26 @@
+2026-12-01T14:27:25Z
+[2026-12-01T14:27:25Z] mode sec ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T14:27:25Z] go.sum de GM et GR (même sélection que n-gosum2.sh), proxy altéré
+  module : cloud.google.com/go/auth/oauth2adapt@v0.3.1
+  GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+  h1 recalculé du zip d'origine : h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE= ; égal à go.sum : oui
+  zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+  h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  lignes différentes de GR : 1 ; fichiers du proxy altéré : cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.info cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.mod cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.zip 
+  .info du proxy altéré identique à l'ancienne sortie : oui
+  .mod du proxy altéré identique à l'ancienne sortie : oui
+[2026-12-01T14:27:25Z] C0 : envSup et proxyAlt à leurs valeurs par défaut
+  go.sum altéré de GS : présent
+  GS1 inchangée : oui ; GS2 : oui ; GM : oui ; GR : oui
+[2026-12-01T14:27:29Z] dérivations des essais
+  gb : /nix/store/j50yh6csfyb2ldnm78lxlm58yb7cb19p-cdx-temoin-n-gosum-gb-go-modules.drv ; à construire 1
+  gc1 : /nix/store/kpc0ddp5ls5nxsqlw27ziggq4kc7wpsh-cdx-temoin-n-gosum-gc1-go-modules.drv ; à construire 1
+  gc2 : /nix/store/k4wpbmjjgpbcj7p33dxsfri3l5pb6sxl-cdx-temoin-n-gosum-gc2-go-modules.drv ; à construire 1
+  gc3 : /nix/store/n2hicx10kb8y4a8q2c0vd5jpxh5lrfh4-cdx-temoin-n-gosum-gc3-go-modules.drv ; à construire 1
+  ga : /nix/store/rg3qaasivgdgzlgd6z2x1x1fiwbb1q7z-cdx-temoin-n-gosum-ga-go-modules.drv ; à construire 1
+  gas : /nix/store/7ix8h1bnygpvbwk4m93ilhp0h1idrinw-cdx-temoin-n-gosum-gas-go-modules.drv ; à construire 1
+  sortie de GA : /nix/store/phg0cwjm14zn2j2ik9pxzj1mpzk9np3x-cdx-temoin-n-gosum-ga-go-modules ; déjà présente : non
+  port 18459 à l'écoute : 0
+[2026-12-01T14:27:34Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T14:27:34Z

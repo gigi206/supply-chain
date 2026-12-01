@@ -1,0 +1,9 @@
+2026-12-01T14:27:40Z
+[2026-12-01T14:27:40Z] mode sec ; outil : cyclonedx-npm 7.0.1
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch2/src
+  verrou : entrées 72 ; nom@version distincts avec integrity 66
+  SBOM attendu de Hermeto : composants 67 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  NF0 : /nix/store/rnrlc6am6srwmjwga51ibqf07l31wybl-cdx-temoin-npm-fetch-0-npm-deps.drv ; à construire 1 ; à télécharger 0
+[2026-12-01T14:27:41Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T14:27:41Z
