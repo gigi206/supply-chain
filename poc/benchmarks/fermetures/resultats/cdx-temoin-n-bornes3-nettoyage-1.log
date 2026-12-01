@@ -1,0 +1,38 @@
+2026-12-01T15:29:11Z
+[2026-12-01T15:29:11Z] mode lancer ; 6 chemins ; X = sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; NV0 = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  place du store avant : 100347M 66843M
+  /nix/store/2xwprv4b…-cdx-temoin-n-gosum-t0-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/ks2c1i01…-cdx-temoin-n-gosum-t0-go-modules : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/6p3kncq1…-cdx-temoin-npm-fetch-0-npm-deps : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/9ws2d30l…-cdx-temoin-npm-fetch-construction-0 : présent, valide ; racines 0 ; référents hors liste 0
+[2026-12-01T15:29:12Z] effacement : nix-store --delete, liste entière
+  code 0
+  | finding garbage collector roots...
+  | deleting '/nix/store/2xwprv4b…-cdx-temoin-n-gosum-t0-go-modules'
+  | deleting '/nix/store/6p3kncq1…-cdx-temoin-npm-fetch-0-npm-deps'
+  | deleting '/nix/store/9ws2d30l…-cdx-temoin-npm-fetch-construction-0'
+  | deleting '/nix/store/ks2c1i01…-cdx-temoin-n-gosum-t0-go-modules'
+  | deleting '/nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules'
+  | deleting '/nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps'
+  | deleting unused links...
+  | note: hard linking is currently saving 5.5 GiB
+  | 6 store paths deleted, 358.4 MiB freed
+[2026-12-01T15:29:16Z] après
+  /nix/store/2xwprv4b…-cdx-temoin-n-gosum-t0-go-modules : absent, invalide
+  /nix/store/ks2c1i01…-cdx-temoin-n-gosum-t0-go-modules : absent, invalide
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absent, invalide
+  /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps : absent, invalide
+  /nix/store/6p3kncq1…-cdx-temoin-npm-fetch-0-npm-deps : absent, invalide
+  /nix/store/9ws2d30l…-cdx-temoin-npm-fetch-construction-0 : absent, invalide
+  gardé /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules : présent, valide
+  gardé /nix/store/iqip331m…-source : présent, valide
+  gardé /nix/store/1zfkhshp…-proxy-altere : présent, valide
+  gardé /nix/store/qifm4v9s…-proxy-altere : présent, valide
+  gardé /nix/store/sj2wpjg6…-proxy-altere : présent, valide
+  gardé /nix/store/xva2p4hq…-proxy-altere : présent, valide
+  place du store après : 99954M 67235M
+[2026-12-01T15:29:17Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:29:17Z

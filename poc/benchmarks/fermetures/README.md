@@ -6840,3 +6840,33 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
 - empreinte relevée sur le contenu intact : GA.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (01/12/2026, 15:29:43 UTC)
+
+**Accord** : « Oui, efface-les », en réponse à : effacer du store les 6 copies de banc de cette passe.
+
+**Journaux** : [cdx-temoin-n-bornes3-nettoyage-sec-1](resultats/cdx-temoin-n-bornes3-nettoyage-sec-1.log) et [-1](resultats/cdx-temoin-n-bornes3-nettoyage-1.log), de 15:29:04 à 15:29:17 UTC, script [`n-bornes3-nettoyage.sh`](cdx-temoins/n-bornes3-nettoyage.sh), sans privilège.
+
+**Liste**, 6 chemins recalculés comme dans la relecture. Le script s'arrête si l'ancienne sortie `ciqkgcyx…`, la source `iqip331m…` ou un proxy altéré y figure. Elle compte :
+- T0 : la copie valide (`2xwprv4b…`) et la copie invalide (`ks2c1i01…`) ;
+- T1B (`lf5gq2i3…`) ;
+- NV0 : la copie valide (`y1c2b2in…`) et la copie invalide (`6p3kncq1…`) ;
+- NV1 (`9ws2d30l…`).
+
+**Avant** (mode sec) : les 6 présents ; pour les 4 chemins valides, 0 racine et 0 référent hors de la liste.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 6 store paths deleted, 358.4 MiB freed ». Les copies invalides sont effacées aussi.
+- Le chiffre de Nix est proche d'une seule copie de 358 Mo, bien en dessous de la somme des tailles.
+- Les sorties de T0 et de T1B ont la même empreinte NAR (relecture, R2), et `auto-optimise-store` vaut `true`. Que leurs fichiers aient été partagés par liens durs est déduit de ces deux faits, non relevé ; ce partage expliquerait l'écart.
+
+**Après** : les 6 absents. L'ancienne sortie, la source et les quatre proxys altérés sont présents et valides.
+- Place utilisée du système de fichiers du store : 100 347 Mo avant, 99 954 Mo après (`df`).
+- Ce système de fichiers change aussi hors de ces essais : de 98 727 Mo à 15:15:29 UTC, il était passé à 100 347 Mo à 15:29:05 UTC sans construction de ma part. L'écart de `df` n'est donc pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées ;
+- les proxys altérés, les sources au `go.sum` changé, les dérivations ;
+- la sortie de GS1 et les restes des passes plus anciennes ;
+- les dossiers de `~/.cache/supply-chain-argo-l3/cdx-temoins/` (`n-gosum4`, `n-gosum5`, `n-npm-fetch3` compris).
+
+**Aucune recommandation.**
