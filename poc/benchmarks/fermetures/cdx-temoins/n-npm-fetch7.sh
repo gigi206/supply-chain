@@ -18,7 +18,7 @@
 # (réécrit après le premier passage à sec, n-npm-fetch7-sec-1 : la NV7 de ce passage, sous l'empreinte fausse, avait le
 #  paquet cacert pour SSL_CERT_FILE et aurait refait NV4, refus de certificat déjà mesuré ; elle est retirée. Le témoin sans
 #  réseau de ce passage avait ses arguments décalés ; il est corrigé)
-# (corrigé après le journal n-npm-fetch7-1 : construire_c cherchait le préfixe « <name>> », avec la version « -0 », alors
+# (corrigé le 01/12/2026, après le journal n-npm-fetch7-1 : construire_c cherchait le préfixe « <name>> », avec la version « -0 », alors
 #  que Nix préfixe les lignes par le nom sans version ; le journal n'a donc aucune ligne préfixée pour NC0 et NC1. Les
 #  comptes sont faits sur les journaux bruts gardés par n-npm-fetch7-relecture.sh. construire_c prend maintenant pname)
 source "$(dirname "$0")/commun.sh"

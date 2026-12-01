@@ -1,0 +1,52 @@
+2026-12-01T21:08:15Z
+[2026-12-01T21:08:15Z] S1 : Nix 2.34.9, fonctions qui contiennent les lignes citées
+  unix_build_derivation-builder.cc : sha256 20e6b09df2b4f0b31b7bd4dd4a0f8041d955a7c66ef1852476bf82503cbcb25b (gardé)
+  définitions de méthodes de DerivationBuilderImpl hors classe :
+    516:void DerivationBuilderImpl::killSandbox(bool getStats)
+    525:bool DerivationBuilderImpl::killChild()
+    545:SingleDrvOutputs DerivationBuilderImpl::unprepareBuild()
+    664:bool DerivationBuilderImpl::decideWhetherDiskFull()
+    736:std::optional<Descriptor> DerivationBuilderImpl::startBuild()
+    886:PathsInChroot DerivationBuilderImpl::getPathsInSandbox()
+    961:void DerivationBuilderImpl::prepareSandbox()
+    967:void DerivationBuilderImpl::openSlave()
+    990:std::optional<AwsCredentials> DerivationBuilderImpl::preResolveAwsCredentials()
+    1015:void DerivationBuilderImpl::startChild()
+    1029:void DerivationBuilderImpl::processSandboxSetupMessages()
+    1060:void DerivationBuilderImpl::initEnv()
+    1153:void DerivationBuilderImpl::startDaemon()
+    1217:void DerivationBuilderImpl::stopDaemon()
+    1249:void DerivationBuilderImpl::addDependencyImpl(const StorePath & path)
+    1254:void DerivationBuilderImpl::chownToBuilder(const std::filesystem::path & path)
+    1262:void DerivationBuilderImpl::chownToBuilder(int fd, const std::filesystem::path & path)
+    1270:void DerivationBuilderImpl::writeBuilderFile(const std::string & name, std::string_view contents)
+    1285:void DerivationBuilderImpl::runChild(RunChildArgs args)
+    1385:void DerivationBuilderImpl::setUser()
+    1412:void DerivationBuilderImpl::execBuilder(const Strings & args, const Strings & envStrs)
+    1417:SingleDrvOutputs DerivationBuilderImpl::registerOutputs()
+    2002:void DerivationBuilderImpl::cleanupBuild(bool force)
+    2033:StorePath DerivationBuilderImpl::makeFallbackPath(OutputNameView outputName)
+    2047:StorePath DerivationBuilderImpl::makeFallbackPath(const StorePath & path)
+  ligne 592 (cleanupBuild(false);) : dans la définition ouverte à la ligne 545: SingleDrvOutputs DerivationBuilderImpl::unprepareBuild()
+  ligne 604 (auto builtOutputs = registerOutputs();) : dans la définition ouverte à la ligne 545: SingleDrvOutputs DerivationBuilderImpl::unprepareBuild()
+  ligne 606 (cleanupBuild(true);) : dans la définition ouverte à la ligne 545: SingleDrvOutputs DerivationBuilderImpl::unprepareBuild()
+  ligne 1959 (checkOutputs(store, drvPath, drv.outputs, drvOptions.outputChecks, infos);) : dans la définition ouverte à la ligne 1417: SingleDrvOutputs DerivationBuilderImpl::registerOutputs()
+[2026-12-01T21:08:15Z] S2 : la NV7 du premier passage à sec, réévaluée
+  NV7 : /nix/store/lskxh09xnbry9004lfgsfyjv2vfc1ncd-cdx-temoin-n-npm-nv7-npm-deps.drv ; égale à celle du journal n-npm-fetch7-sec-1 : oui
+  NV7 : SSL_CERT_FILE /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  NV8 : SSL_CERT_FILE /no-cert-file.crt ; outputHash sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+  lib.fakeHash du nixpkgs épinglé : sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; égal à l'empreinte fausse de commun.sh : oui
+[2026-12-01T21:08:17Z] S3 : intégrité de debug, en hexadécimal, face au fichier altéré du cache
+  intégrité au verrou, en hexadécimal : 3d15851ee494dde0… (64 octets)
+  fichier du cache dont l'empreinte n'est pas celle du chemin (n-npm-fetch7-1) : sha512/3d15851ee494dde0…
+  le chemin commence par cette intégrité : oui
+[2026-12-01T21:08:17Z] S4 : journal brut de NC1
+  nc1.log : sha256 d9848de3c2e65446… ; lignes « EINTEGRITY » 0 ; « Z_DATA_ERROR » 0 ; « zlib » 2 ; « ENOTCACHED » 2
+[2026-12-01T21:08:17Z] S5 : ~/.cache, dossiers de cette passe
+  n-npm-fetch7/certificat : absent
+  n-npm-fetch7/sorties : présent
+  n-npm-fetch7/src : présent
+  n-nix-mismatch : absent
+[2026-12-01T21:08:17Z] fin
+CODE DE SORTIE 0
+2026-12-01T21:08:17Z
