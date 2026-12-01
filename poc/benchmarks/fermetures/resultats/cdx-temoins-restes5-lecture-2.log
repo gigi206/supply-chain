@@ -1,0 +1,6 @@
+2026-12-01T11:00:00Z
+[2026-12-01T11:00:00Z] L9 : hashed-mirrors vu par le client, avec et sans --option
+  sans option : «  »
+  avec --option hashed-mirrors http://127.0.0.2:18450/ : « http://127.0.0.2:18450/ »
+CODE DE SORTIE 0
+2026-12-01T11:00:00Z

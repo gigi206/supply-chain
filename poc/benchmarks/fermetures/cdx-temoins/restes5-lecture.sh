@@ -67,6 +67,15 @@ head -2 "$t/err" | sed 's/^/    /'
 echo "  Nix, côté client, avec cette valeur : hashed-mirrors = « $(NIX_CONFIG="${LIGNE#NIX_CONFIG=}" nix config show hashed-mirrors 2>&1) »"
 rm -rf "$t"
 }
+# (Ajouté après relecture du conseiller, après le journal cdx-temoin-restes5-avant-1 : « bash restes5-lecture.sh L9 » ne lance
+#  que L9, la valeur de hashed-mirrors que le client retient quand il reçoit --option, base de la lecture de B3.)
+if [ "${1:-}" = L9 ]; then
+  principal() {
+    h "L9 : hashed-mirrors vu par le client, avec et sans --option"
+    echo "  sans option : « $(nix config show hashed-mirrors 2>&1) »"
+    echo "  avec --option hashed-mirrors http://127.0.0.2:18450/ : « $(nix config show --option hashed-mirrors http://127.0.0.2:18450/ hashed-mirrors 2>&1) »"
+  }
+fi
 n=1; while [ -e "$F/resultats/cdx-temoins-restes5-lecture-$n.log" ]; do n=$((n + 1)); done
 L=$F/resultats/cdx-temoins-restes5-lecture-$n.log
 { date -u +%Y-%m-%dT%H:%M:%SZ; principal 2>&1; echo "CODE DE SORTIE ${PIPESTATUS[0]}"; date -u +%Y-%m-%dT%H:%M:%SZ; } > "$L"

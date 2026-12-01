@@ -5558,7 +5558,7 @@ La première version de ces verdicts est au commit `36cf8138`.
 - **Variables du démon** : toute dérivation à sortie fixe, de tout utilisateur admis, qui nomme `CDX_TEMOIN_U` ou `CDX_TEMOIN_P` les reçoit (P2).
 - **netrc du démon** : il vaut pour tous les ports de 127.0.0.1, dont le service non identifié du port 8443 (P5, un seul autre port mesuré).
 - **Miroirs du démon** : pendant la fenêtre, tout `builtin:fetchurl` à sortie plate construit par toute session interroge d'abord 127.0.0.2:18446, puis 127.0.0.1:18449.
-  - Entre `poser` et `pendant`, rien n'y écoute. Chaque miroir est alors relancé jusqu'à cinq fois, avec avertissements et délais croissants (L5), avant l'URL principale.
+  - Entre `poser` et `pendant`, rien n'y écoute. Chaque miroir est alors essayé jusqu'à cinq fois (quatre relances, mesurées en B1 sur l'URL principale), avec avertissements et délais croissants (L5), avant l'URL principale.
   - Les sorties déjà au store, ou prises au cache binaire, ne sont pas construites, donc pas touchées.
 - **Valeurs en cause** : les identifiants d'essai du scénario `generic_e2e_basic_auth` du corpus.
 
@@ -5570,9 +5570,9 @@ La première version de ces verdicts est au commit `36cf8138`.
 sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-root.sh poser && bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-mesurer.sh pendant ; sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-root.sh retirer ; bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-mesurer.sh apres
 ```
 
-Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le sont quand même. Si la ligne est interrompue, lancer `retirer`, puis `apres`.
+Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le sont quand même. Si la ligne est interrompue, lancer `retirer`, puis `apres`. *(Ajouté après relecture du conseiller.)* `retirer` ne redémarre le démon que s'il trouve la surcharge. Si `apres` dit la fenêtre non fermée alors que `retirer` ne trouve plus rien, lancer `sudo systemctl daemon-reload` puis `sudo systemctl restart nix-daemon.service`, puis `apres`.
 
-**Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un seul netrc du démon, avec une entrée `machine 127.0.0.1` ; Nix 2.34.9, nixpkgs `9de57ddb`.
+**Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un seul netrc du démon, avec une entrée `machine 127.0.0.1` ; Nix 2.34.9, nixpkgs `9de57ddb`. *(Ajouté après relecture du conseiller.)* Pour DB, le miroir servi (18449) est sur l'hôte de l'URL principale : c'est l'analogue de MA5, pas de MA3. Un netrc du démon qui nommerait l'hôte propre d'un miroir n'est pas mesuré pour `builtin:fetchurl`.
 
 **À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2. La décision sur le constat M2 reste ouverte.
 
@@ -5593,9 +5593,13 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 | B6 | longueurs 0 et 0 | 0 et 0 | tenu |
 
 **Remarques** :
-- **B3** : le démon a aussi averti qu'il ignorait `hashed-mirrors`. Le client lui passe ses réglages en se connectant, ici pour le chemin du store. Côté client, le réglage valait pour l'évaluation, et `builtins.fetchurl` ne s'en est pas servi. Ce comportement est mesuré sur un seul cas, contre la documentation du réglage.
+- **B3** : le démon a aussi averti qu'il ignorait `hashed-mirrors`. Le client lui passe ses réglages en se connectant, ici pour le chemin du store. Côté client, le réglage valait pour l'évaluation (mesuré en L9, ci-dessous), et `builtins.fetchurl` ne s'en est pas servi. Ce comportement est mesuré sur un seul cas, contre la documentation du réglage.
 - **B2 et B4** : l'URL principale fermée est relancée par curl lui-même (`Retrying in 1 second`…), et non par Nix.
-- Les chemins de code de la fenêtre sont tous passés, sauf ceux de `restes5-root.sh` qui demandent `sudo` (`install`, `systemctl`, lecture de `/proc`).
+
+**Compléments après relecture du conseiller, avant la fenêtre** :
+- **L9** : journal [cdx-temoins-restes5-lecture-2](resultats/cdx-temoins-restes5-lecture-2.log), 11:00:00 UTC, mode `L9` de `restes5-lecture.sh`. Sans option, le client voit `hashed-mirrors` vide ; avec `--option hashed-mirrors http://127.0.0.2:18450/`, il voit cette valeur. La lecture de B3 tient donc sur une mesure, et non plus sur une déduction.
+- **`apres` à blanc** : journal [cdx-temoin-restes5-apres-1](resultats/cdx-temoin-restes5-apres-1.log), de 11:00:00 à 11:00:11 UTC, code 0, sans rien de posé. R0 donne les longueurs 0 et 0, R1 se comporte comme B4 (1 HEAD, basique faux, 401) et R2 comme B5 (1 GET sans en-tête, 401, 0 requête aux miroirs). Le bloc de clôture conclut « FENÊTRE FERMÉE ». Le journal `apres` de la vraie fenêtre sera donc le numéro 2.
+- **Chemins de code jamais lancés avant la fenêtre** : la garde d'entrée de `pendant`, le retrait du fichier de `miroir-b` entre DB1 et DB2, et, dans `restes5-root.sh`, tout ce qui demande `sudo` (`poser` et `retirer` : `install`, `forme`, `systemctl`, lecture de `/proc`). DA2 passe par le même hôte par défaut que S1, dont la dérivation est contrôlée en C0.
 
 **Reste au propriétaire** : la ligne de lancement de la fenêtre, plus haut.
 
