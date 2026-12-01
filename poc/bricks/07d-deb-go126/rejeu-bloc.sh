@@ -13,12 +13,14 @@
 # Étapes (une par appel, dans l'ordre du rejeu ; Bn = étape du protocole) :
 #   entree           AVANT LE DÉMONTAGE, hôte seul (G2) : TAG, journaux et dossiers du TAG absents, fuseau, SOURCE_DATE_EPOCH,
 #                    tkn, crane, oras, clé des tâches présente (test -s), archive Go (sha256), les 8 fichiers signés (sha256,
-#                    tkn verify contre taches.pub), poc/packaging et les scripts repris sans modification hors commit.
+#                    tkn verify contre taches.pub), poc/packaging et les scripts repris sans modification hors commit, type de
+#                    l'artefact de packaging, ordre des références des fichiers signés, ACCORD présent.
 #   sources          B3 : après « s4b.sh taches_sources sources », fermeture des sources = 50dc73f7 ($W/s4b-06/sources-1.digest).
 #   reseau           B6 : après « s4a.sh reseau » et « s4d.sh reseau », lecture seule : politiques qui sélectionnent les tâches
 #                    de la 07d (requêtes de pipeline-go.sh reseau, étendues aux tâches du deb), coschedule, VerificationPolicy.
-#   taches           B5a : republication sans signature de prefetch-deb, preparer-deb, construire-builder, preparer-builder et de
-#                    la pipeline prefetch-deb-sample-app (TZ=Europe/Paris, compte poc-ecriture).
+#   taches           B5a : republication sans signature de prefetch-deb, preparer-deb, construire-builder et preparer-builder
+#                    (TZ=Europe/Paris, compte poc-ecriture).
+#   pipeline_fermeture  B5a : pipeline prefetch-deb-sample-app (83169ee0), qui cite prefetch-deb@4dac0609 : après taches.
 #   go               B4 : archive Go amont publiée (entrees/builders/go@2dfbca42), logique d'entree-go.sh local et publier.
 #   pipeline_builder B5b : pipeline builder-sbuild (271dbb2f).
 #   builder          B7 : PipelineRun s5-07d-builder-1 (etape_pipeline de pipeline-go.sh sans E12) : image 627a3614.
@@ -74,15 +76,16 @@ FERMETURE_ATTENDUE=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9
 PACKAGING_ATTENDU=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3   # R2, R3 de la 07d ; B9
 DEB_ATTENDU=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
 VSA_ATTENDUE=sha256:5bca79d7   # préfixe du manifeste de la VSA (e9-pousser_vsa.log) ; comparé à l'archive de git, octet par octet
-TYPE_PKG=application/vnd.supply-chain.packaging.v1   # relu dans deb-go-4.sh par entree (attendu égal)
+TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1   # TYPE de deb-go-4.sh (l. 50) et de s4c.sh ; relu par entree
 LIBRE_MIN=1073741824   # m4b.sh, m5b-republier.sh
 # Fichiers signés : chemin (relatif à poc/bricks) | dépôt | sha256 du fichier | digest attendu | tag (lisibilité seulement :
 # tout est relu par digest en aval, additif B11 du protocole)
 F_TACHES="06-deb-sbuild/builder/prefetch-deb.signee.yaml|tekton/tasks/prefetch-deb|1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811|sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5|07d
 06-deb-sbuild/deb/preparer-deb.signee.yaml|tekton/tasks/preparer-deb|5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f|sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492|07d
 07d-deb-go126/builder/construire-builder.signee.yaml|tekton/tasks/construire-builder|069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a|sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed|07d
-07d-deb-go126/builder/preparer-builder.signee.yaml|tekton/tasks/preparer-builder|8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce|sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347|07d
-07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml|tekton/pipelines/prefetch-deb-sample-app|1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f|sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd|07d"
+07d-deb-go126/builder/preparer-builder.signee.yaml|tekton/tasks/preparer-builder|8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce|sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347|07d"
+# La pipeline de fermeture cite prefetch-deb@4dac0609 : groupe à part, après les tâches (republier contrôle avant de pousser)
+F_PIPE_FERMETURE="07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml|tekton/pipelines/prefetch-deb-sample-app|1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f|sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd|07d"
 F_PIPE_BUILDER="07d-deb-go126/builder/builder-sbuild.signee.yaml|tekton/pipelines/builder-sbuild|afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145|sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8|07d"
 F_TACHE_DEB="07d-deb-go126/deb/construire-deb.signee.yaml|tekton/tasks/construire-deb|73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0|sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|07d"
 F_PIPE_DEB="07d-deb-go126/deb/sample-app-deb-4.signee.yaml|tekton/pipelines/sample-app-deb|c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033|sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af|07d-4"
@@ -169,6 +172,36 @@ republier() { # lignes du tableau F_* : contrôles de tous les fichiers, puis po
   done <<< "$1"
 }
 
+# --- ordre des références (contrôle statique, entree) : chaque référence citée par un fichier signé est produite avant le
+# groupe qui la contrôle, par la plateforme (avant le bloc), par une étape antérieure du bloc ou par un groupe antérieur ---
+PLATEFORME_AVANT="amont/library/debian@sha256:7378260c   06 (S1, amorce), B1
+plateforme/outils-horodatage@sha256:c7bebae2   J5
+plateforme/outils-prefetch@sha256:68e0ae70   F2 de la 03
+tekton/tasks/publier-fermeture@sha256:7fa92ad3   F2 de la 03
+tekton/tasks/publier-image@sha256:d21931f3   J7 (construction)
+builds/fermetures/sample-app-sources@sha256:50dc73f7   B3 (sources)"
+ordre_references() { # groupes dans l'ordre du rejeu, avec les produits des étapes qui les précèdent
+  local dispo g f depot sha att tag r k=0
+  dispo=$(cut -d' ' -f1 <<< "$PLATEFORME_AVANT")
+  for g in "F_TACHES|" "F_PIPE_FERMETURE|" "|entrees/builders/go@${GO_ARCHIVE:0:15}" "F_PIPE_BUILDER|" \
+           "|builds/builders/sbuild-debian13@sha256:627a3614" "F_TACHE_DEB|" "|builds/fermetures/sample-app-deb@${FERMETURE_ATTENDUE:0:15}" \
+           "|entrees/sample-app/packaging-deb@${PACKAGING_ATTENDU:0:15}" "F_PIPE_DEB|"; do
+    case $g in
+      \|*) dispo=$(printf '%s\n%s' "$dispo" "${g#|}"); continue ;;   # produit d'une étape du bloc (B4, B7, B8, B9)
+    esac
+    g=${g%|}
+    while IFS='|' read -r f depot sha att tag; do
+      while read -r r; do
+        [ -n "$r" ] || continue
+        r=${r#"$REG"/}; r=${r:0:$(( ${#r} - 56 ))}
+        if grep -qxF "$r" <<< "$dispo"; then :; else echo "     $g : ${f##*/} cite $r, produit après"; k=$((k + 1)); fi
+      done < <(refs_signees "$b/$f")
+    done <<< "${!g}"
+    while IFS='|' read -r f depot sha att tag; do dispo=$(printf '%s\n%s' "$dispo" "$depot@${att:0:15}"); done <<< "${!g}"
+  done
+  attendu "références citées avant d'être produites" "$k" 0
+}
+
 # --- étapes ---
 etape_entree() { # hôte seul, avant le démontage
   local f depot sha att tag s c n=0
@@ -192,6 +225,7 @@ etape_entree() { # hôte seul, avant le démontage
     else echec "${f##*/} : signature refusée ($(grep -m1 '^Error' "$RB/verif.out" | cut -c1-120))"; fi
     n=$((n + 1))
   done <<< "$F_TACHES
+$F_PIPE_FERMETURE
 $F_PIPE_BUILDER
 $F_TACHE_DEB
 $F_PIPE_DEB"
@@ -203,6 +237,11 @@ $F_PIPE_DEB"
   done
   attendu "poc/packaging égal à HEAD" "$(git -C "$repo" status --porcelain -- poc/packaging | wc -l)" 0
   attendu "liste revue égale à HEAD" "$(git -C "$repo" status --porcelain -- poc/bricks/08-trust-plane/politique/porte/taches.yml | wc -l)" 0
+  attendu "type de l'artefact de packaging (TYPE de deb-go-4.sh)" "$(sed -n 's/^TYPE=\([^ ]*\).*/\1/p' "$h/deb-go-4.sh")" "$TYPE_PKG"
+  echo "## ordre des références des fichiers signés (chaque référence produite avant l'étape qui la contrôle)"
+  ordre_references
+  echo "## accord"
+  accord
   echo "HEAD $(git -C "$repo" rev-parse --short=8 HEAD)"
 }
 
@@ -229,20 +268,28 @@ etape_reseau() { # B6, lecture seule
 }
 
 etape_taches() { republier "$F_TACHES"; }            # B5a
+etape_pipeline_fermeture() { republier "$F_PIPE_FERMETURE"; }   # B5a, après les tâches
 etape_pipeline_builder() { republier "$F_PIPE_BUILDER"; }   # B5b
 etape_tache_deb() { republier "$F_TACHE_DEB"; }      # B5c
 etape_pipeline_deb() { republier "$F_PIPE_DEB"; }    # B5d
 
-etape_go() { # B4 : logique d'entree-go.sh local et publier (fonction pousser extraite), dans le dossier de ce TAG
-  local d1 d2 a
-  accord
+charger_go() { # B4 : fonction pousser et constantes d'entree-go.sh
   mkdir -p "$TD/go"
   extraire "$h/entree-go.sh" "$TD/go/fonctions.sh" pousser
   constantes "$h/entree-go.sh" "$TD/go/constantes.sh" V SRC DEPOT TAG TYPE CREE
+}
+go_local() { # B4, hôte seul : deux layouts OCI locaux (étape local d'entree-go.sh), digest égal à l'attendu ; dans un sous-shell chargé
+  local d1 d2
+  attendu "archive (sha256)" "$(sha256sum < "$SRC/$V" | cut -c1-64)" "$GO_SHA"
+  d1=$(pousser "$TD/go/l1:$TAG" --oci-layout); d2=$(pousser "$TD/go/l2:$TAG" --oci-layout)
+  attendu "deux layouts locaux, même digest, égal à l'attendu" "$d1 $d2" "$GO_ARCHIVE $GO_ARCHIVE"
+}
+etape_go() { # B4 : logique d'entree-go.sh local et publier (fonction pousser extraite), dans le dossier de ce TAG
+  local d1 d2 a
+  accord
+  charger_go
   ( . "$TD/go/constantes.sh"; . "$TD/go/fonctions.sh"
-    attendu "archive (sha256)" "$(sha256sum < "$SRC/$V" | cut -c1-64)" "$GO_SHA"
-    d1=$(pousser "$TD/go/l1:$TAG" --oci-layout); d2=$(pousser "$TD/go/l2:$TAG" --oci-layout)
-    attendu "deux layouts locaux, même digest, égal à l'attendu" "$d1 $d2" "$GO_ARCHIVE $GO_ARCHIVE"
+    go_local
     d1=$(present "$DEPOT:$TAG")
     [ "$d1" != "$GO_ARCHIVE" ] || { echo "OK   $DEPOT:$TAG déjà présent sur $d1 (reprise) : rien n'est poussé"; exit 0; }
     attendu "$DEPOT:$TAG avant" "$d1" absent
@@ -295,7 +342,6 @@ etape_fermeture() {
 etape_packaging() { # B9 : poc/packaging (après D1), commande de deb-go-4.sh publier ; d4b7f14c exigé, deux poussées
   local d1 d2 a
   accord
-  attendu "type de l'artefact (deb-go-4.sh)" "$(sed -n 's/^TYPE=\([^ ]*\).*/\1/p' "$h/deb-go-4.sh")" "$TYPE_PKG"
   d1=$(present entrees/sample-app/packaging-deb:07d-4)
   [ "$d1" != "$PACKAGING_ATTENDU" ] || { echo "OK   packaging-deb:07d-4 déjà présent sur $d1 (reprise) : rien n'est poussé"; return 0; }
   attendu "entrees/sample-app/packaging-deb:07d-4 avant" "$d1" absent
@@ -385,7 +431,9 @@ charger_vsa() { # B13 : fonctions et constantes de rejeu-go-4.sh, chemins 07d/e9
   constantes "$h/rejeu-go-4.sh" "$TD/e9/constantes.sh" DEB_DIGEST DEB_SUJET ZOT CA R08 TYPE_VSA DEPOT_VSA TYPE_BUNDLE R10 SECRETS10
   remplacer_texte "$TD/e9/fonctions.sh" '"$HOME"/.cache/supply-chain-poc/07d/e9/?*' '"$TD"/e9/?*' 1
   remplacer_texte "$TD/e9/fonctions.sh" '~/.cache/supply-chain-poc/07d/e9' '"$TD"/e9' 7
-  remplacer_texte "$TD/e9/fonctions.sh" '"$R/e9-vsa-manifeste.json"' '"$T/e9-vsa-manifeste.json"' 1
+  remplacer_texte "$TD/e9/fonctions.sh" '  cp "$x/manifeste.json" "$R/e9-vsa-manifeste.json"' '  cp "$x/manifeste.json" "$T/e9-vsa-manifeste.json"
+  cmp -s "$x/manifeste.json" "$R/e9-vsa-manifeste.json" || { echo "REFUS : manifeste reconstruit différent de resultats/e9-vsa-manifeste.json (git) ; rien poussé"; exit 1; }
+  echo "OK   manifeste reconstruit égal à resultats/e9-vsa-manifeste.json (git), avant le push"' 1
 }
 etape_pousser_vsa() { # B13, ACCORD NOMMÉ : push par poc-replay ; manifeste égal à l'octet à celui de git (5bca79d7)
   accord
@@ -394,8 +442,6 @@ etape_pousser_vsa() { # B13, ACCORD NOMMÉ : push par poc-replay ; manifeste ég
     . "$TD/e9/constantes.sh"; . "$TD/e9/fonctions.sh"
     attendu "DEB_DIGEST de rejeu-go-4.sh" "$DEB_DIGEST" "$DEB_ATTENDU"
     etape_pousser_vsa
-    attendu "manifeste poussé égal à resultats/e9-vsa-manifeste.json (git)" \
-      "$(cmp -s "$T/e9-vsa-manifeste.json" "$R/e9-vsa-manifeste.json" && echo égal || echo différent)" égal
     attendu "digest du manifeste" "sha256:$(sha256sum < "$T/e9-vsa-manifeste.json" | cut -c1-8)" "$VSA_ATTENDUE" )
 }
 etape_lire_vsa() {
@@ -411,7 +457,7 @@ etape_porte() { # B14 : variante de porte-go-9.sh juger (J0, J1, J2) ; après J6
   bash "$TD/variantes/porte-go-9.sh" juger
 }
 
-E="entree sources reseau taches go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
+E="entree sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
 scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte"
 [ $# = 1 ] && [[ " ${E//$'\n'/ } " == *" $1 "* ]] || { echo "usage : TAG=<tag> $0 ${E//[$'\n ']/|}" >&2; exit 2; }
 J=$RB/$1.log

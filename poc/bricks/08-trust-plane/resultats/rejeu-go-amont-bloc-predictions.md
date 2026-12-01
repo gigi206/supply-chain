@@ -78,3 +78,36 @@ banc est effacé.
 Verdict : **script frère tenu à sec.** Il produit les extractions et les variantes tenues par les bancs, et seuls ses chemins
 changent. Le contrôle réseau étendu au deb correspond aux politiques versionnées. Un défaut réel a été trouvé et corrigé : le
 bit exécutable (passage 1). Reste avant les prédictions du rejeu entier : le branchement dans `rejeu.sh`.
+
+## Passage 3 : corrections sur avis du conseiller, prédictions (note de 2026-12-01T13:05:19Z)
+
+Le conseiller a relevé des défauts que le banc ne voyait pas, parce qu'il ne joue aucune poussée. Deux sont confirmés par
+lecture :
+- **B5a aurait échoué sur un Zot neuf.** `republier` contrôle tous les fichiers d'un groupe avant de pousser. Or la pipeline
+  `prefetch-deb-sample-app` cite `prefetch-deb@4dac0609`, du même groupe `F_TACHES`. Elle a maintenant son groupe et son
+  étape, `pipeline_fermeture`, après `taches`, comme `pipeline_fermeture` de M5b.
+- **Le type de l'artefact de packaging était faux.** J'avais écrit `…packaging.v1` sans le lire. `deb-go-4.sh` (l. 50) et
+  `s4c.sh` portent `application/vnd.supply-chain.packaging-deb.v1`. Le digest dépend de ce type. La valeur est corrigée, et
+  `entree` la compare à `deb-go-4.sh` avant le démontage.
+
+Autres corrections :
+- `entree` exige `ACCORD`, et contrôle l'ordre des références des fichiers signés (`ordre_references`) ;
+- `pousser_vsa` compare le manifeste reconstruit à celui de git **avant** le push, et non plus après ;
+- B4 a sa fonction de chargement (`charger_go`) et sa partie locale (`go_local`).
+
+Le passage 3 garde les 25 mesures des passages 1 et 2, et en ajoute 6 :
+
+| Mesure | Prédiction |
+|---|---|
+| O1 `ordre_references` sur les groupes corrigés | code 0, aucune référence citée avant d'être produite |
+| O2 témoin : groupes de `7fc9db05` | code 1, une référence (`prefetch-deb@4dac0609` citée par la pipeline de fermeture) |
+| K1 `publier_une` du script frère | égale à celle de `deb-go-4.sh publier`, aux substitutions `PKGV`, `TYPE`, `TAG4` près |
+| L1 `charger_go` puis `go_local` | code 0, 2 lignes OK : deux layouts OCI à `2dfbca42` |
+| E3 refus avant le push | une ligne de refus dans le texte extrait de `pousser_vsa` |
+| G2 `entree` sans `ACCORD` (TAG `banc-bloc-3-temoin`) | code 1, dernière ligne KO : accord nommé absent |
+
+G1 tourne cette fois avec un `ACCORD` de banc, qui n'est pas un accord du propriétaire. Bilan prédit : **31 OK, 0 KO**.
+
+Toujours non couvert : les poussées dans un Zot. Les commandes de poussée sont celles que les bancs B4, B5 et B9 ont jouées
+dans un Zot jetable : `bundle` de `commun.sh`, `pousser` d'`entree-go.sh`, et `oras push` de `deb-go-4.sh`, comparé par K1.
+L'ordre des contrôles de `republier` est couvert par O1 et O2.

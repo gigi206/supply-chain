@@ -13,12 +13,20 @@
 #   V  variantes : s4d3 = variante du banc B11 à la ligne h06 près ; s6a = variante du banc B12 aux lignes h06 et R près ;
 #      porte-go-9 = variante du banc B14 aux lignes h, R et T près.
 #   E  charger_vsa : plus aucun chemin sous 07d/e9 ; lignes du manifeste contenues telles quelles dans rejeu-go-4.sh.
-#   G  étape entree réellement jouée, sous le TAG banc-bloc-1 (hôte seul : outils, archive Go, 8 fichiers signés vérifiés).
+#   G  étape entree réellement jouée, sous le TAG banc-bloc-<passage> (hôte seul : outils, archive Go, 8 fichiers signés vérifiés) ;
+#      passage 3 : avec ACCORD, et témoin sans ACCORD (refus attendu).
+#   O  passage 3 : ordre des références des fichiers signés (ordre_references) ; témoin : groupes de la version 7fc9db05 (la
+#      pipeline de fermeture dans F_TACHES), une référence citée avant d'être produite.
+#   K  passage 3 : commande de publication du packaging (publier_une) = celle de deb-go-4.sh publier, aux substitutions près.
+#   L  passage 3 : partie locale de go (charger_go, go_local) jouée : deux layouts OCI = 2dfbca42.
 # Non couvert : toutes les étapes qui touchent le cluster, Zot ou une VM (PipelineRuns, poussées, variantes jouées, VSA, porte).
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/08-trust-plane/resultats/rejeu-go-amont-bloc-banc.sh
 # Passage 2 (01/12/2026) : PASSAGE=2 ; ligne de clé indentée de 8 espaces (bloc data: |), défaut du passage 1 (R2).
+# Passage 3 (01/12/2026) : PASSAGE=3, après les corrections du script frère sur avis du conseiller (pipeline de fermeture à part,
+# TYPE_PKG, ACCORD et ordre dans entree, manifeste de la VSA comparé avant le push) ; groupes O, K, L, E3 et G2 ajoutés.
 #         (journal : resultats/rejeu-go-amont-bloc-banc[-<passage>].log, jamais réécrit ; dossier ~/.cache/supply-chain-poc/rejeu-go-amont/bloc-banc)
-# shellcheck disable=SC1091,SC2013  # fichiers extraits à l'exécution ; noms de tâches sans espace
+# shellcheck disable=SC1091,SC2013,SC2016,SC2034  # fichiers extraits à l'exécution ; noms de tâches sans espace ; motifs
+# littéraux cherchés dans les textes extraits ; groupes lus par expansion indirecte (ordre_references)
 set -uo pipefail
 export LC_ALL=C
 RACINE=$PWD
@@ -51,7 +59,8 @@ import re, sys
 n = open(sys.argv[1], encoding='utf-8').read()
 out = ''
 for f in ('echec', 'attendu', 'extraire', 'constantes', 'remplacer_texte', 'charger_reseau', 'charger_builder', 'charger_fermeture',
-          'charger_deb', 'variante_s4d3', 'variante_s6a', 'variante_porte', 'charger_vsa'):
+          'charger_deb', 'variante_s4d3', 'variante_s6a', 'variante_porte', 'charger_vsa', 'refs_signees', 'ordre_references',
+          'charger_go', 'go_local'):
     i = n.index('\n' + f + '() ') + 1
     l = n[i:n.index('\n', i)]
     j = (n.index('\n', i) + 1) if re.search(r';\s*}\s*(#.*)?$', l) else n.index('\n}\n', i) + 3
@@ -59,7 +68,17 @@ for f in ('echec', 'attendu', 'extraire', 'constantes', 'remplacer_texte', 'char
 open(sys.argv[2], 'w', encoding='utf-8').write(out)
 PY
 REG=sc-stockage.poc.test:5000
-for c in PIPE_BUILDER PIPE_FERMETURE FERMETURE_ATTENDUE PIPE_DEB DEB_ATTENDU; do grep -m1 "^$c=" "$FRERE"; done > "$B/constantes.sh"
+affectations() { # script NOM… : affectations « NOM=… », sur plusieurs lignes si la valeur entre guillemets en compte plusieurs
+  python3 -I - "$@" <<'PY2'
+import re, sys
+n = open(sys.argv[1], encoding='utf-8').read()
+for c in sys.argv[2:]:
+    m = re.search(r'^' + c + r'=("[^"]*"|[^\n]*)', n, re.M)
+    print(m.group(0))
+PY2
+}
+affectations "$FRERE" PIPE_BUILDER PIPE_FERMETURE FERMETURE_ATTENDUE PIPE_DEB DEB_ATTENDU GO_SHA GO_ARCHIVE PACKAGING_ATTENDU F_TACHES \
+  F_PIPE_FERMETURE F_PIPE_BUILDER F_TACHE_DEB F_PIPE_DEB PLATEFORME_AVANT TYPE_PKG > "$B/constantes.sh"
 h=$RACINE/poc/bricks/07d-deb-go126; h06=$RACINE/poc/bricks/06-deb-sbuild; b=$RACINE/poc/bricks; TD=$B/td; RB=$B/rb
 export h h06 b TD RB REG
 
@@ -136,14 +155,40 @@ grep -h '^OK \|^KO ' "$B/v.out" | sed 's/^/  /'
 echo "## E  VSA (B13)"
 ( charger_vsa ) > "$B/e.out" 2>&1; egal "E0 charger_vsa, code" "$?" 0
 egal "E1 chemins sous 07d/e9 restants" "$(grep -c 'supply-chain-poc/07d/e9' "$TD/e9/fonctions.sh")" 0
-# shellcheck disable=SC2016  # motif littéral cherché dans le texte extrait
+egal "E3 refus avant le push si le manifeste diffère de celui de git (passage 3)" "$(grep -c 'REFUS : manifeste reconstruit différent' "$TD/e9/fonctions.sh")" 1
 egal "E2 copie du manifeste sous \$T, lignes printf du manifeste contenues dans rejeu-go-4.sh" \
   "$(grep -c '"$T/e9-vsa-manifeste.json"' "$TD/e9/fonctions.sh") $(grep -F 'printf '"'"'{"schemaVersion":2' "$TD/e9/fonctions.sh" | while IFS= read -r l; do grep -c -x -F "$l" "$h/rejeu-go-4.sh"; done)" "1 1"
 
+echo "## O  ordre des références (passage 3)"
+( ordre_references ) > "$B/o.out" 2>&1; rc=$?; sed 's/^/  /' "$B/o.out"
+egal "O1 ordre_references, code" "$rc" 0
+git -C "$RACINE" show 7fc9db05:poc/bricks/07d-deb-go126/rejeu-bloc.sh > "$B/frere-7fc9db05.sh"
+( F_TACHES=$(python3 -I -c 'import re, sys; print(re.search(r"^F_TACHES=\"([^\"]*)\"", open(sys.argv[1]).read(), re.M).group(1))' "$B/frere-7fc9db05.sh")
+  F_PIPE_FERMETURE=$(grep '^07d-deb-go126/fermetures/' <<< "$F_TACHES")
+  ordre_references ) > "$B/o2.out" 2>&1; rc=$?; sed 's/^/  /' "$B/o2.out"
+egal "O2 témoin (groupes de 7fc9db05) : code ; références citées avant d'être produites" "$rc $(sed -n "s/^KO   références citées avant d'être produites : \([0-9]*\) .*/\1/p" "$B/o2.out")" "1 1"
+echo "## K  commande de publication du packaging (passage 3)"
+python3 -I - "$h/deb-go-4.sh" "$FRERE" <<'PY3' > "$B/k.out"
+import sys
+def bloc(t):
+    i = t.index('\n  publier_une() {') + 1; j = t.index('\n  }\n', i) + 5
+    return t[i:j]
+a = bloc(open(sys.argv[1], encoding='utf-8').read())
+for x, y in (('"$PKGV"', '"$repo/poc/packaging"'), ('$TYPE.file', '$TYPE_PKG.file'), ('--artifact-type "$TYPE"', '--artifact-type "$TYPE_PKG"'),
+             ('packaging-deb:$TAG4"', 'packaging-deb:07d-4"')):
+    a = a.replace(x, y)
+print('égal' if a == bloc(open(sys.argv[2], encoding='utf-8').read()) else 'différent')
+PY3
+egal "K1 publier_une du script frère = celle de deb-go-4.sh (PKGV, TYPE, TAG4 substitués)" "$(cat "$B/k.out")" égal
+echo "## L  partie locale de go (passage 3)"
+( charger_go; . "$TD/go/constantes.sh"; . "$TD/go/fonctions.sh"; go_local ) > "$B/l.out" 2>&1; rc=$?; sed 's/^/  /' "$B/l.out"
+egal "L1 go_local, code ; lignes OK" "$rc $(grep -c '^OK ' "$B/l.out")" "0 2"
 echo "## G  étape entree, jouée réellement sous le TAG $TAG_BANC"
-( cd "$RACINE" && TAG=$TAG_BANC "$FRERE" entree ) > "$B/g.out" 2>&1; rc=$?
+( cd "$RACINE" && TAG=$TAG_BANC ACCORD='banc du script frère, hôte seul (pas un accord du propriétaire)' "$FRERE" entree ) > "$B/g.out" 2>&1; rc=$?
 grep -E '^OK |^KO ' "$B/g.out" | sed 's/^/  /'
 egal "G1 entree, code ; lignes KO" "$rc $(grep -c '^KO ' "$B/g.out")" "0 0"
+( cd "$RACINE" && env -u ACCORD TAG="$TAG_BANC-temoin" "$FRERE" entree ) > "$B/g2.out" 2>&1; rc=$?
+egal "G2 témoin sans ACCORD : code ; dernière ligne KO" "$rc $(grep '^KO ' "$B/g2.out" | tail -n 1 | cut -c1-30)" "1 KO   accord nommé absent (ACCO"
 find ~/.cache/supply-chain-poc/rejeu-go-amont/bloc-banc -delete
 echo "dossier du banc effacé : $([ -e "$B" ] && echo non || echo oui)"
 echo "bilan : $n OK, $k KO"
