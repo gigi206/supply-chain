@@ -26,12 +26,17 @@ let
     else if a ? basic then [ "-u" "${a.basic.username}:${a.basic.password}" ]
     else if a ? bearer then [ "-H" "${a.bearer.header or "Authorization"}: ${a.bearer.value}" ]
     else [ ];
+  # (ajouté pour les restes qui demandent sudo : mode = "netrc-env" écrit le netrc à partir de CDX_TEMOIN_U et CDX_TEMOIN_P,
+  #  déclarées dans netrcImpureEnvVars, donc lues dans l'environnement du démon ; aucune valeur n'entre dans la dérivation.
+  #  Dans les autres modes, rien ne change.)
   netrc = x:
     let a = auth x; in
     if mode == "netrc" && a ? basic then
       ''printf 'machine 127.0.0.1 login %s password %s\n' ${lib.escapeShellArg a.basic.username} ${lib.escapeShellArg a.basic.password} > netrc''
+    else if mode == "netrc-env" then
+      ''printf 'machine 127.0.0.1 login %s password %s\n' "$CDX_TEMOIN_U" "$CDX_TEMOIN_P" > netrc''
     else null;
-  fichier = x: pkgs.fetchurl {
+  fichier = x: pkgs.fetchurl ({
     url = x.download_url;
     name = base x;
     hash = if somme != null then somme else x.checksum;
@@ -41,7 +46,9 @@ let
     #  et non dans ses arguments ; la dérivation de GA3b gardait donc le cacert de nixpkgs. Sans ca, derivationArgs vaut {},
     #  sa valeur par défaut : les dérivations des autres variantes ne changent pas.)
     derivationArgs = lib.optionalAttrs (ca != null) { env.SSL_CERT_FILE = "${/. + ca}"; };
-  };
+  } // lib.optionalAttrs (mode == "netrc-env") {
+    netrcImpureEnvVars = [ "CDX_TEMOIN_U" "CDX_TEMOIN_P" ];
+  });
 in
 {
   fichiers = map fichier l.artifacts;

@@ -1,0 +1,42 @@
+2026-12-01T09:08:23Z
+[2026-12-01T09:08:23Z] Z1 : derivation-builder.cc (Nix 2.34.9), lecture du netrc et de l'autorité, puis chroot et changement d'utilisateur
+          /* Make the contents of netrc and the CA certificate bundle
+             available to builtin:fetchurl (which may run under a
+             different uid and/or in a sandbox). */
+          if (drv.isBuiltin() && drv.builder == "builtin:fetchurl") {
+              try {
+                  ctx.netrcData = readFile(fileTransferSettings.netrcFile.get());
+              } catch (SystemError &) {
+              }
+  
+              if (auto & caFile = fileTransferSettings.caFile.get())
+                  try {
+                      ctx.caFileData = readFile(*caFile);
+                  } catch (SystemError &) {
+                  }
+          }
+  
+  1321:        enterChroot();
+  1335:        setUser();
+  1385:void DerivationBuilderImpl::setUser()
+  1405:            if (setuid(buildUser->getUID()) == -1 || getuid() != buildUser->getUID()
+[2026-12-01T09:08:23Z] Z2 : dérivation de S1 (mode netrc-env), évaluée sans construction
+  8n8n9qbwkm8pr0nv1mh28xcwch5c7iwl-r3-sec-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | nom 0
+  impureEnvVars avec CDX_TEMOIN : CDX_TEMOIN_U,CDX_TEMOIN_P
+  netrcPhase : printf 'machine 127.0.0.1 login %s password %s\n' "$CDX_TEMOIN_U" "$CDX_TEMOIN_P" > netrc
+  SSL_CERT_FILE : /nix/store/1b1g5i4kav0qp0fry3838d21d7wbmq4m-cert.pem ; curlOptsList : 0 élément(s)
+  SSL_CERT_FILE (env) : /nix/store/1b1g5i4kav0qp0fry3838d21d7wbmq4m-cert.pem
+  dérivation de GA1 inchangée (mykyn3005sjwdr7d984k228zlcra5jmv-ga1-six-1.17.0-py2.py3-none-any.whl.drv)
+[2026-12-01T09:08:24Z] Z3 : témoin d'exposition et builtin:fetchurl, évalués sans construction
+  haiparirm3arry9jy25pdcgb36qaaglx-cdx-temoin-impure-sec.drv : sortie {"hash":"sha256-Tf4SpRnFVT8QjXJ6TCMCcXJPVX7GHeUnx1SwmZIACfk=","method":"flat"} ; impureEnvVars CDX_TEMOIN_U CDX_TEMOIN_P
+  sdnp747309n8qqbvh6mpmvmsi608bqch-r3-sec-six-1.17.0-py2.py3-none-any.whl.drv : builder builtin:fetchurl ; system builtin ; url http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; identifiants mot de passe 0 | nom 0
+[2026-12-01T09:08:25Z] Z4 : syntaxe des scripts et expressions
+  restes3-root.sh : syntaxe correcte
+  restes3-mesurer.sh : syntaxe correcte
+  restes3-lecture.sh : syntaxe correcte
+  generic-auth.nix : analyse correcte
+  impure-temoin.nix : analyse correcte
+  serveur-auth.py : analyse correcte
+[2026-12-01T09:08:25Z] fin
+CODE DE SORTIE 0
+2026-12-01T09:08:25Z

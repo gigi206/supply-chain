@@ -5180,3 +5180,78 @@ La première version de ces verdicts est au commit `82029e73`. Les changements s
 - **Relecture avant poussée** : les messages de deux commits portent le constat M2.
 
 **Aucune recommandation.**
+
+## Restes qui demandent sudo : préparation à sec (01/12/2026, 09:09:15 UTC)
+
+**Demande du propriétaire** : « Oui, préparer à sec », pour les deux restes qui demandent `sudo` :
+- **S1** : la voie `netrcImpureEnvVars` de `fetchurl`, par l'environnement du démon ;
+- **S2** : `builtin:fetchurl`, avec le `netrc-file` du démon.
+
+Rien n'est posé, et aucun serveur ni aucune construction n'est lancé : les dérivations sont seulement évaluées.
+
+**Journaux** :
+- [cdx-temoins-restes3-lecture-1](resultats/cdx-temoins-restes3-lecture-1.log), de 09:00:14 à 09:00:15 UTC, script [`restes3-lecture.sh`](cdx-temoins/restes3-lecture.sh). Il relit le démon, ses réglages, `fetchurl` de nixpkgs, et quatre fichiers source de Nix 2.34.9, lus sur GitHub et gardés en texte dans `~/.cache/supply-chain-argo-l3/nix-src-2.34.9`.
+- [cdx-temoins-restes3-sec-1](resultats/cdx-temoins-restes3-sec-1.log), de 09:08:23 à 09:08:25 UTC, script [`restes3-sec.sh`](cdx-temoins/restes3-sec.sh) : l'évaluation seule et la syntaxe.
+
+**Ce que disent les lectures** :
+- **Démon** : `nix-daemon.service` est l'unité livrée par Nix 2.34.9, sans fichier de surcharge, sans `Environment`, avec `KillMode=process`. `/etc/nix/netrc` est absent. Seul `trusted-users = root` est de confiance, et `allowed-users = *`.
+  - Les valeurs du démon pour `netrc-file` (`/etc/nix/netrc`) et `ssl-cert-file` sont déduites : le journal montre ce que voit le client, et le `nix.conf` du démon ne les change pas.
+- **`impure-env`** : ce réglage ne vaut que pour un utilisateur de confiance, et demande la fonction expérimentale `configurable-impure-env`, absente ici. La voie sans changer de confiance passe par l'environnement du processus du démon.
+- **Variables impures** (`derivation-builder.cc`, l. 1120-1139) : pour toute dérivation non isolée, donc à sortie fixe, les variables qu'elle nomme dans `impureEnvVars` reçoivent la valeur de l'environnement du démon (`getEnv`). Le client n'y est pour rien.
+- **`builtin:fetchurl`** :
+  - Le démon lit le netrc et l'autorité à chaque construction, en root, avant `enterChroot` et `setUser` (l. 1308-1321 et 1335). Un `/etc/nix/netrc` root en 0600 est donc lu, sans redémarrer le démon.
+  - Ces données sont recopiées dans le bac à sable (`fetchurl.cc`, l. 16-22). curl reçoit `CURLOPT_CAINFO` et `CURLOPT_NETRC` (`filetransfer.cc`, l. 554 et 566-567). Aucune ligne de ce fichier ne nomme `SSL_VERIFYPEER`, `SSL_VERIFYHOST` ni `verifyTLS` : un serveur auto-signé devrait échouer (prédiction A4).
+  - Les miroirs par empreinte du démon sont essayés d'abord, mais `hashed-mirrors` est vide.
+- **nixpkgs** : sa documentation dit que les secrets écrits dans `netrcPhase` sont lisibles par tous, par conception, et renvoie à `netrcImpureEnvVars`. Celle-ci demande un réglage hors de ce que Nix contrôle (`fetchers.chapter.md`, l. 339-351).
+
+**Vérification à sec** (journal `restes3-sec-1`) :
+- La dérivation de S1 ne contient aucun identifiant. Son `netrcPhase` écrit le netrc à partir de `$CDX_TEMOIN_U` et `$CDX_TEMOIN_P`, nommées dans `impureEnvVars`. `SSL_CERT_FILE` est le certificat du témoin.
+- La dérivation de `builtin:fetchurl` (`builder builtin:fetchurl`) ne contient aucun identifiant.
+- La dérivation de GA1 est inchangée : le mode `netrc-env` ajouté à `generic-auth.nix` ne touche pas les autres modes.
+
+**Pièces préparées** :
+- [`restes3-root.sh`](cdx-temoins/restes3-root.sh), à lancer par `sudo`, en deux temps :
+  - `poser` installe `/etc/nix/cdx-temoin.env` (root, 0600, `CDX_TEMOIN_U` et `CDX_TEMOIN_P`), une surcharge de `nix-daemon.service` qui ne contient que `EnvironmentFile=` (0644, sans secret), et `/etc/nix/netrc` (root, 0600, une ligne `machine 127.0.0.1`). Il recharge systemd et redémarre le démon. Il refuse si un de ces fichiers existe, ou si la préparation n'a pas la forme attendue.
+  - `retirer` enlève ce qui est au témoin, puis recharge et redémarre le démon. Il marche seul, quel que soit l'état laissé par `poser`.
+  - Aucune valeur n'apparaît dans une ligne de commande : les fichiers sont copiés depuis la préparation de la phase `avant`, en 0600 dans `~/.cache`.
+- [`restes3-mesurer.sh`](cdx-temoins/restes3-mesurer.sh), sans privilège, en trois phases (`avant`, `pendant`, `apres`). Chaque phase écrit son propre journal dans `resultats/`, sortie masquée, et arrête ses serveurs en fin de phase.
+- [`impure-temoin.nix`](cdx-temoins/impure-temoin.nix) : une dérivation à sortie fixe quelconque, qui nomme les deux variables. Son journal en donne la longueur, jamais la valeur.
+- `serveur-auth.py` reçoit l'option `http` ; sans elle, rien ne change. `generic-auth.nix` reçoit le mode `netrc-env`.
+
+**Lancement, par le propriétaire, depuis son terminal**. La fenêtre où les identifiants sont posés s'ouvre à `poser` et se ferme à `retirer`, sans tour de session entre les deux :
+1. `bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-mesurer.sh avant`
+2. `sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-root.sh poser`
+3. `bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-mesurer.sh pendant`
+4. `sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-root.sh retirer`
+5. `bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-mesurer.sh apres`
+
+La phase `avant` passe par tous les chemins du code avec des contrôles qui échouent par construction. Un défaut s'y voit donc avant que la fenêtre s'ouvre.
+
+**Ce que coûte le lancement** (constats, sans recommandation) :
+- **Démon partagé** : le démon sert aussi les autres sessions, et il est redémarré deux fois. Avec `KillMode=process`, les processus déjà ouverts survivent. Un processus ouvert pendant la fenêtre garde les variables jusqu'à ce que son client le ferme.
+- **Variables du démon** : pendant la fenêtre, toute dérivation à sortie fixe de tout utilisateur admis (`allowed-users = *`) peut lire `CDX_TEMOIN_U` et `CDX_TEMOIN_P` (l. 1129-1139). C'est la prédiction P2.
+- **netrc du démon** : une entrée `machine` vaut pour tous les ports de l'hôte, donc aussi pour le service non identifié du port 8443. C'est la prédiction P5.
+- **Journaux de construction** : ils restent lisibles. Le témoin d'exposition n'y écrit que des longueurs.
+- **Valeurs en cause** : ce sont les identifiants d'essai du scénario `generic_e2e_basic_auth` du corpus.
+
+**Prédictions** : en tête de `restes3-mesurer.sh`, commitées avant tout lancement. En bref :
+- **`avant`** :
+  - Sans variable dans le démon, S1 échoue, sans identifiant juste.
+  - Le témoin d'exposition reçoit des longueurs de 0.
+  - `builtin:fetchurl` en HTTP échoue sur un 401, sans identifiant.
+  - En HTTPS, il échoue sur TLS, sans requête HTTP.
+  - Sur un autre port, il réussit sans en-tête `Authorization`.
+- **`pendant`** :
+  - S1 réussit, avec une requête juste, et sans identifiant dans la dérivation.
+  - Le témoin d'exposition reçoit des longueurs de 12 et 12.
+  - `builtin:fetchurl` en HTTP réussit, avec une requête juste.
+  - En HTTPS, il échoue toujours sur TLS.
+  - Sur un autre port du même hôte, le serveur reçoit un en-tête `Authorization: Basic`.
+- **`apres`** :
+  - Les trois fichiers sont absents, et `DropInPaths` et `EnvironmentFiles` sont vides.
+  - Le témoin d'exposition reçoit des longueurs de 0.
+  - S1 et `builtin:fetchurl` en HTTP échouent à nouveau.
+
+**À relire avant toute poussée, en plus** : ce passage, qui donne la forme des fichiers posés dans `/etc`. La décision sur le constat M2 reste ouverte.
+
+**Aucune recommandation.**

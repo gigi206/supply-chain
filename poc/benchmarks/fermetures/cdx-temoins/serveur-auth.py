@@ -5,7 +5,10 @@ l'authentification de la première entrée du verrou (basique ou porteur), lue d
 en JSON (heure, port, méthode, chemin, authentification absente, juste ou fausse, statut), sans aucune valeur
 d'identifiant.
 
-Usage : python3 -I serveur-auth.py <port> <verrou.json> <fichier servi> <cert.pem> <cle.pem> <journal>
+Usage : python3 -I serveur-auth.py <port> <verrou.json> <fichier servi> <cert.pem> <cle.pem> <journal> [http]
+
+(Ajouté pour les restes qui demandent sudo : un septième argument « http » sert en HTTP simple, toujours sur 127.0.0.1 ; le
+certificat et la clé sont alors ignorés. Sans lui, rien ne change.)
 """
 
 import base64
@@ -17,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 port, verrou, servi, cert, cle, journal = sys.argv[1:7]
+http_simple = sys.argv[7:8] == ["http"]
 entree = json.load(open(verrou))["artifacts"][0]
 chemin = urlsplit(entree["download_url"]).path
 a = entree.get("auth", {})
@@ -66,9 +70,10 @@ class Gestionnaire(BaseHTTPRequestHandler):
         del format, args
 
 
-contexte = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-contexte.load_cert_chain(cert, cle)
 serveur = ThreadingHTTPServer(("127.0.0.1", int(port)), Gestionnaire)
-serveur.socket = contexte.wrap_socket(serveur.socket, server_side=True)
-print(f"écoute 127.0.0.1:{port} ; chemin {chemin} ; authentification {'basique' if 'basic' in a else 'porteur' if 'bearer' in a else 'aucune'}", flush=True)
+if not http_simple:
+    contexte = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    contexte.load_cert_chain(cert, cle)
+    serveur.socket = contexte.wrap_socket(serveur.socket, server_side=True)
+print(f"écoute 127.0.0.1:{port}{' (HTTP)' if http_simple else ''} ; chemin {chemin} ; authentification {'basique' if 'basic' in a else 'porteur' if 'bearer' in a else 'aucune'}", flush=True)
 serveur.serve_forever()

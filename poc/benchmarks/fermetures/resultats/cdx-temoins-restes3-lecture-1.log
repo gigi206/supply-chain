@@ -1,0 +1,78 @@
+2026-12-01T09:00:14Z
+[2026-12-01T09:00:14Z] P0a : démon Nix du poste
+  nix (Nix) 2.34.9 ; magasin : {"trusted":false,"url":"daemon","version":"2.34.9"}
+  unités : active active  ; DropInPaths= Environment= KillMode=process 
+  ExecStart : ExecStart=@/nix/store/ssswpqihnyi8231b9r515k2hmpnk0h1n-nix-2.34.9/bin/nix-daemon nix-daemon --daemon
+  /etc/nix : nix.conf nix.custom.conf  ; netrc absent
+  nix.conf du démon (sans commentaires) : extra-experimental-features = nix-command;auto-optimise-store = true;always-allow-substitutes = true;bash-prompt-prefix = (nix:$name)\040;max-jobs = auto;!include nix.custom.conf;
+  réglages vus par le client : allowed-users = *;experimental-features = fetch-tree flakes nix-command;hashed-mirrors = ;netrc-file = /etc/nix/netrc;sandbox = true;ssl-cert-file = /etc/ssl/certs/ca-certificates.crt;trusted-users = root;
+  impure-env : If the user is trusted (see `trusted-users` option), when building is passed to the builder if they are listed in [`impureEnvVars`](@docroot@/language/advanced-attributes.md#adv-attr-impureEnvVars). 
+[2026-12-01T09:00:14Z] P0b : sources de Nix 2.34.9 (texte)
+  builtins/fetchurl.cc : code 0 ; sha256 924adf8f6b86c8208a244e87b1e6ac43fb263fccc55c67d4d67ce37dae8bbbea ; 94 lignes
+  unix/build/derivation-builder.cc : code 0 ; sha256 20e6b09df2b4f0b31b7bd4dd4a0f8041d955a7c66ef1852476bf82503cbcb25b ; 2150 lignes
+  filetransfer.cc : code 0 ; sha256 d2c8b003204c74cdcb098cadd1933db31f1a571da79b31d3842c3f7560a9a68d ; 1272 lignes
+  include/nix/store/filetransfer.hh : code 0 ; sha256 56d7010fa2e8b9992c76b18092572f31cd9eaf6d90d50fa8697f4a3906faa6ba ; 417 lignes
+  fetchurl.cc, netrc, autorité, miroirs, URL :
+    16:    if (ctx.netrcData != "") {
+    17:        fileTransferSettings.netrcFile = "netrc";
+    18:        writeFile(fileTransferSettings.netrcFile.get(), ctx.netrcData, 0600);
+    21:    fileTransferSettings.caFile = "ca-certificates.crt";
+    22:    writeFile(*fileTransferSettings.caFile.get(), ctx.caFileData, 0600);
+    73:    /* Try the hashed mirrors first. */
+    76:        for (auto hashedMirror : ctx.hashedMirrors)
+    89:    fetch(mainUrl);
+  derivation-builder.cc, données passées à builtin:fetchurl :
+    1310:                ctx.netrcData = readFile(fileTransferSettings.netrcFile.get());
+    1316:                    ctx.caFileData = readFile(*caFile);
+  derivation-builder.cc, variables impures :
+    595:            !derivationType.isSandboxed() || diskFull ? BuildResult::Failure::TransientFailure
+    1120:    /* *Only* if this is a fixed-output derivation, propagate the
+    1122:       `impureEnvVars' attribute to the builder.  This allows for
+    1129:    if (!derivationType.isSandboxed()) {
+    1134:        for (auto & i : drvOptions.impureEnvVars) {
+    1135:            auto envVar = impureEnv.find(i);
+    1139:                env[i] = getEnv(i).value_or("");
+    2108:            useSandbox = params.drv.type().isSandboxed() && !params.drvOptions.noChroot;
+  filetransfer.cc, vérification TLS et netrc :
+    554:                curl_easy_setopt(req, CURLOPT_CAINFO, caFile->c_str());
+    566:            curl_easy_setopt(req, CURLOPT_NETRC_FILE, fileTransfer.settings.netrcFile.get().c_str());
+    567:            curl_easy_setopt(req, CURLOPT_NETRC, CURL_NETRC_OPTIONAL);
+  filetransfer.hh, réglages :
+    59:        "connect-timeout",
+    60-        R"(
+    --
+    101:        "netrc-file",
+    102-        R"(
+    --
+    128:        "ssl-cert-file",
+    129-        R"(
+[2026-12-01T09:00:15Z] P0c : fetchurl de nixpkgs, netrcImpureEnvVars
+        netrcImpureEnvVars ? [ ],
+  191:      netrcImpureEnvVars ? [ ],
+  338:        SSL_CERT_FILE =
+  345:              || netrcPhase != null
+  387:      impureEnvVars = impureEnvVars ++ netrcImpureEnvVars;
+  339-  Since `netrcPhase` needs to be specified in your source Nix code, any secrets that you put directly in it will be world-readable by design (both in your source code, and when the derivation gets
+  340-
+  341:  If you want to avoid this behaviour, see the documentation of `netrcImpureEnvVars` for an alternative way of dealing with these secrets.
+  342-  :::
+  343-
+  344-  _Default value_: `null`.
+  345-
+  346:`netrcImpureEnvVars` (List of String; _optional_)
+  347-: If specified, `fetchurl` will add these environment variable names to the list of [impure environment variables](https://nixos.org/manual/nix/stable/language/advanced-attributes.html#adv-attr-im
+  348-
+  349-  This is useful when used with `netrcPhase` to hide any secrets that are used in it, because the script in `netrcPhase` only needs to reference the environment variables with the secrets in them 
+  350-  However, note that these are called _impure_ variables for a reason:
+  351-  the environment that starts the build needs to have these variables declared for everything to work properly, which means that additional setup is required outside what Nix controls.
+  352-
+  353-  _Default value:_ `[]`.
+  354-
+[2026-12-01T09:00:15Z] P0d : récupérateur intégré, <nix/fetchurl.nix>
+  43:    builder = \"builtin:fetchurl\";
+  55:    system = \"builtin\";
+  58:    preferLocalBuild = true;
+  61:    impureEnvVars = [
+[2026-12-01T09:00:15Z] fin
+CODE DE SORTIE 0
+2026-12-01T09:00:15Z
