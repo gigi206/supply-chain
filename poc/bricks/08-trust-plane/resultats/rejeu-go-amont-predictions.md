@@ -1,0 +1,128 @@
+# Rejeu de zéro « go-amont » : prédictions du rejeu entier (écrites à 2026-12-01T14:23:21Z, avant tout lancement)
+
+Rejeu de zéro sous l'option (b) du propriétaire (2026-12-01T07:36:09Z) : le bloc 06 réduit à B3 et B6, puis le script frère
+`07d-deb-go126/rejeu-bloc.sh` (deb 1.0.0-4 `17cc214b`). Protocole : [rejeu-go-amont-protocole.md](rejeu-go-amont-protocole.md) ;
+branchement tenu à sec : [rejeu-go-amont-branchement-predictions.md](rejeu-go-amont-branchement-predictions.md) (38 OK).
+Modèle : [rejeu-un-trait-1-predictions.md](rejeu-un-trait-1-predictions.md), dernier rejeu entier (23/11).
+
+**Rien n'est lancé.** Le lancement attend l'accord nommé du propriétaire (voir « Ce que couvre l'accord »).
+
+## Commande (racine du dépôt)
+
+```
+DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-5 TAG_07D=go-amont-1 ACCORD='<réponse du propriétaire, verbatim>' mise run confiance:rejeu -- go-amont-1
+```
+
+- Libellé `go-amont-1` : libre, relevé par `find` dans `08-trust-plane/resultats`, `10-independent-replay/resultats` et `20-kpi`
+  (aucun fichier `*go-amont-1*`). Il sert aussi au suffixe Kyverno (`rejeu-go-amont-1`), au `JALON` de la 10
+  (`rejeu-go-amont-1-r5`) et au `REJEU` de la 20.
+- `TAG_05=m5b-5` : libre (journaux de M5b pris : `m5b-1` à `m5b-4`). `TAG_07D=go-amont-1` : libre (dossiers pris :
+  `rejeu-bloc-banc-bloc-2`, `-3`, `-3-temoin`). `entree` de M5b et `entree` du script frère le revérifient avant le démontage.
+- Journal : `rejeu-go-amont-1.log`, jamais réécrit (`tee` écraserait un journal de même libellé : un libellé neuf par tentative).
+
+## Historique des pièces
+
+Aucun rejeu entier n'a tourné depuis `un-trait-1-reprise` (2026-11-23T23:34:39Z). Chaque prédiction porte l'un de ces trois
+historiques, qui fixe sa confiance :
+- **rejoué le 23/11** : passé dans `un-trait-1` ou sa reprise, inchangé depuis ;
+- **changé, jamais rejoué** : modifié depuis le 23/11 (07c, `e61a4da6` à `122168d9` : images d'essai, J2 à J6, Kyverno,
+  cibles du scan et VSA de la 10 portées à `f5e6bcb0` ; D1 et D2 ; réglages Nix de la 19 et de la 19b ; `RESULTATS` par appel) ;
+- **jamais lancé** : le bloc 07d (B3 à B14) et le bloc 20 dans un rejeu.
+
+## Prédictions
+
+| # | Étapes | Attendu (constantes du code à HEAD) | Historique | Confiance |
+|---|---|---|---|---|
+| P1 | gardes d'avant démontage | `m5b-rejeu.sh entree` sous `m5b-5` : copie relue, contrôles tenus ; `rejeu-entrees.sh garder` : 3 OK, « bilan : tenu » ; `rejeu-bloc.sh entree` sous `go-amont-1` : 38 OK, comme le passage réel par `mise exec` sous `banc-bloc-3` (hôte seul, 13:05:23Z) | M5b et `garder` rejoués le 23/11 ; `entree` lancée réellement le 01/12 sous un TAG de banc | haute |
+| P2 | démontage à « J7 (réseau) » | toutes tenues ; « J6 » pose la ConfigMap `porte` depuis `taches.yml` sans `746c2e11` ni `3726ff0b` (D2) ; « J7 (construction) » reconstruit `sample-app@f5e6bcb0` (`APP_REF` de `construction.sh`) | changé, jamais rejoué : `f5e6bcb0` produit une fois dans le cluster par `construction.sh` (07c, `construction-construire.log`), D2 tenue à sec (12 OK) | moyenne |
+| P3 | « J8 (tests) » à « J8 (contrôleurs) » | tenues ; dans « J8 (contrôleurs) », un watch refusé dans les 60 s qui suivent un démarrage de kube-apiserver est écarté (`CONSTAT`), sans KO | `secrets_ctrl_juge` tenue à la reprise du 23/11, jamais d'un seul trait | moyenne |
+| P4 | 01, 19, 19b | tenues ; « 19b (L2) » pose `max_line_size: 960KB` ; « 19 (O3) » déploie l'alerte `LignesPerdues` | changé, jamais rejoué : réglages repris de la branche Nix (`f839b960`), tests `promtool` tenus par la session Nix | moyenne |
+| P5 | 07a (G1 à G8), 07b (clé VEX, accès VEX) | `g2_image` redonne `b799feda…` ; clé VEX neuve : `vex-cle-publique.pem` réécrite, SPKI différente de `aeef0a8c…` ; G4 et le passage périodique portent sur `f5e6bcb0` | changé, jamais rejoué (cibles portées à `f5e6bcb0`) | moyenne |
+| P6 | 10 (VSA), contrôles 6 et 7, G6 | VSA de `f5e6bcb0` re-poussée par le compte `poc-replay`, depuis l'hôte (sc-replay n'est pas sollicitée) : manifeste `f6442817…`, comme le 25/11 (`r5-pousser_vsa.log`), si `f5e6bcb0` est reconstruit à l'identique (P2) ; contrôles 6 et 7 : 0 écart ; G6 tenu | changé, jamais rejoué (`122168d9`) | moyenne |
+| P7 | 08c, « J8 (résolveurs) », « 06 (S1, amorce) », « 06 (entrées de l'hôte) » | tenues comme le 23/11 ; `replacer` : 3 fichiers, `Packages` `4f2c68d6…`, « bilan : tenu » | rejoué le 23/11 | haute |
+| P8 | B3 « 06 (S4b, sources) », « 07d (sources) » | fermeture des sources `50dc73f7…` dans Zot et dans `$W/s4b-06/sources-1.digest` ; journaux `s4b-*.log` dans `07d-deb-go126/resultats/rejeu-bloc-go-amont-1` | jamais lancé seul (limite du banc, voir plus bas) | moyenne |
+| P9 | B6 « 06 (S4a, reseau) », « 06 (S4d, reseau) », « 07d (reseau) » | les 2 NetworkPolicy `builder-sans-sortie` et `construction-deb-sans-sortie` posées ; contrôle en lecture du script frère tenu ; journaux dans le dossier du TAG | jamais lancé seul (limite du banc) | moyenne |
+| P10 | B5a à B5d, B4 | republication sans signature, `TZ=Europe/Paris` : tâches `4dac0609`, `588617b8`, `ee7e49ac`, `b4635986`, `fc29f221` ; pipelines `83169ee0`, `271dbb2f`, `8ca3739a` ; archive Go `2dfbca42`, deux poussées | banc B5 tenu dans un Zot jetable (91 OK) et banc du script frère ; jamais dans le vrai Zot | moyenne |
+| P11 | B7 builder, B8 fermeture, B9 packaging, B10 deb | image `627a3614…` ; fermeture `e47f8719…` (deux PipelineRuns) ; artefact `d4b7f14c…` (deux poussées) ; deb `17cc214b…` (deux PipelineRuns, signés par Chains) | mesurés dans le cluster les 26 et 27/11 (07d), jamais en rejeu ; `prefetch-deb` lit snapshot.debian.org depuis le cluster | moyenne |
+| P12 | B11 déclencheurs | variante de `s4d3.sh` sur la pipeline `8ca3739a` ; le rattrapage reconstruit `17cc214b` | jamais lancé dans le rejeu ; banc B11 (V1 corrigé) ; mesuré en R6 de la 07d | moyenne |
+| P13 | B12 scan, `entrees-scan pose` | scan sans VEX de `17cc214b` : 5 vulnérabilités, 0 KEV (`scan-go-4-cible.log`) ; fraîcheur ; `grafana` tenu | jamais lancé dans le rejeu ; base Grype du jour | moyenne |
+| P14 | B13 VSA, B14 porte (`POUSSER_VSA=1`) | VSA du deb re-poussée sans être refaite : manifeste `5bca79d7…`, relu en anonyme ; porte : deb `17cc214b` admis | jamais lancé dans le rejeu ; bancs B13 et B14 | moyenne |
+| P15 | bloc 05 (M5b, `m5b-5`) | images `70f8c412…` et `6de899ac…`, artefact `333b7322…`, fermeture rpm `09838980…`, rpm `07b7bd6f…` ; journaux dans `05-rpm-mock/resultats` | rejoué le 23/11 (`m5b-4`) ; seul changement : `RESULTATS` par appel (banc du branchement) | haute |
+| P16 | 08 (Kyverno corrigé) | `construire` et `image` : `eec37159…` ; `pose` : témoin officiel FAIL avec erreur interne, puis `horodate` PASS, `sans-provenance` FAIL, `hors-livraison` PASS ; bilan tenu | rejoué le 23/11 ; images d'essai portées à `f5e6bcb0` depuis (`e61a4da6`) | moyenne |
+| P17 | 20 (compte, KPI pose) | compte `kpi-journal` créé (Viewer) ; `au_rejeu` : clés publiques réécrites comptées (au moins 2, scanner et VEX ; Chains et TSA non prédites), `releve-dates.py ecrire` réécrit `dates-git.tsv` (prévu par la procédure de la 20) ; 12 fichiers posés, timer actif, aucune signature refusée | jamais lancé dans un rejeu | basse |
+| P18 | fuites, 08b (CIS) | aucun secret ; CIS : sc-confiance 80 PASS, 5 FAIL, 38 WARN ; sc-build 20 PASS, 61 FAIL, 42 WARN | rejoué le 23/11 | haute |
+
+## Limite du banc du branchement et critère d'arrêt
+
+Le banc ne couvre que l'aiguillage : l'ordre, les variables et les refus. Deux points ne reposent que sur des lectures :
+- **B3 et B6 appelés seuls**, sans `s4b.sh prealables`, ni S4a, S4c ou S4d entières. Les lectures disent qu'ils n'en dépendent
+  pas (additifs de 08:08:55Z et de 09:19:47Z). Un KO dans P8 ou P9 sera classé « défaut du branchement » : arrêt, correction à
+  sec avec son banc, puis reprise.
+- **L'exécution réelle par `mise exec`.** Elle n'est mesurée que pour `entree` (P1). Un KO dû à l'environnement (outil absent,
+  variable perdue) avant la première étape de PipelineRun sera classé de la même façon.
+
+**Critère d'arrêt** : `rejeu.sh` s'arrête seul au premier échec (`set -euo pipefail`), et le script frère au premier digest
+différent de l'attendu. Aucune étape n'est relancée sans un nouveau libellé, un `TAG_05` et un `TAG_07D` neufs. Le journal en échec
+reste tel quel.
+
+**Reprise par zone** (`DEPUIS=<étape>`) :
+
+| Zone | Reprise |
+|---|---|
+| avant le démontage | refus sans dégât ; corriger et relancer sous un nouveau libellé |
+| démontage à « J8 (contrôleurs) » | reprise à l'étape en échec, tant que la 08c n'est pas appliquée |
+| 08c et après | une reprise à une étape antérieure à la 08c casse (`rejeu.sh`, l. 40-43) : reprise à l'étape en échec, ou rejeu de zéro |
+| bloc 07d | `entree` est rejouée avant tout, sous le nouveau `TAG_07D` ; reprise à « 07d (scan_periodique) » au plus tard pour `scan_grafana` ; « 07d (fermeture) » et « 07d (deb) » refusent leurs PipelineRuns existants : retrait sur accord d'abord |
+| bloc 05 | `TAG_05` neuf, comme le 23/11 |
+| Kyverno, 20, fuites, CIS | reprise à l'étape en échec |
+
+## Durée (calcul, non garanti)
+
+- `un-trait-1` : 20:35:05Z à 22:07:01Z, soit 5516 s jusqu'à l'arrêt dans « J8 (contrôleurs) », puis 4805 s pour la reprise ;
+  au total 10321 s.
+- Bloc 06 retiré : 2301 s (somme des durées de la reprise, « 06 (S1, amorce) » à « 06 (S6a, porte) »).
+- Bloc 07d : de 2600 à 6200 s environ. Les deux PipelineRuns du deb ont pris 825 s (26/11) et 2731 s (27/11 ; un sbuild de
+  2197 s) ; le rattrapage reconstruit le deb une fois de plus (810 s pour S4d3 de la 06). `fin_pr` attend 3600 s au plus,
+  au-dessus du pire sbuild mesuré.
+- Bloc 20 : non mesuré dans un rejeu.
+- **Total : environ 3 h à 4 h.**
+
+**Fenêtres.** « 07d (scan_periodique) » attend 13:00 UTC si elle tombe entre 09:00 et 12:59 UTC : c'est un retard, pas un
+échec. Lancé le 01/12 avant 23:00 UTC, le rejeu atteint cette étape avant 09:00 UTC le 02/12, même au pire du calcul.
+« 07a (passage périodique) » ne refuse aucune heure (le 09:00 de `plateforme.sh` l. 1534 est un commentaire ; les refus des
+l. 1689 et 1712 sont dans `g8_suspendre` et `g8_reprendre`, hors du rejeu).
+
+## Ce que couvre l'accord (à nommer au lancement)
+
+- Destruction et recréation de sc-confiance, sc-build et sc-stockage (`vm.sh`, `qemu:///system`, sans sudo). sc-replay n'est
+  pas touchée (`VMS` de `vm.sh`).
+- Pods, Jobs, CronJobs, timers et PipelineRuns dans le cluster neuf.
+- Écritures dans le Zot neuf, dont les deux poussées de VSA (`POUSSER_VSA=1` : VSA de la 10 et VSA du deb).
+- Signatures :
+  - pipeline des sources, re-signée à chaque passage (B3) ;
+  - « 05 (signature) » de M5b, par précaution : sans `SIGNER`, elle reprend les signatures versionnées dans git (lu, non
+    mesuré) ;
+  - clés neuves de Chains, du scanner, de la TSA et du VEX, et ce qu'elles signent dans le cluster.
+- Requêtes externes : images et binaires épinglés, snapshot.debian.org (prefetch), base Grype.
+- `ACCORD` recopie la réponse du propriétaire dans les journaux du script frère.
+- **Reprises par `DEPUIS=`** : couvertes ou non par cet accord, à préciser. Sinon, un arrêt laisse le cluster démonté jusqu'à
+  la réponse.
+
+## Conséquences attendues
+
+- Les clés de la plateforme sont neuves (Chains, scanner, TSA, VEX) : clés publiques à relire et à commiter.
+- Perdus avec les VM (accepté pour la démo) : historiques de Loki et de Grafana, VEX signés (dont `5639b111` du deb), clé
+  Transit `lien`, signatures OpenPGP et attestations de lien de la 09 (rien ne les recrée dans le rejeu), export Hubble
+  (absent de `rejeu.sh`).
+- Pour les autres sessions, non relevé dans le cluster :
+  - clés `nix-transit/` d'OpenBao et image `nix/traefik@aaebc3ab…` dans Zot (session Nix, recréation à sa charge) ;
+  - ce que la session argo-l3 a posé dans le cluster ou dans Zot.
+
+## Après le rejeu
+
+Accords nommés, comme prévu au protocole : clés publiques commitées, `releve-dates.py ecrire`, pose des KPI, VEX re-signés,
+`releve-zot.sh` réécrit. La 09 (intégrée au rejeu ou refaite à la main) reste au choix du propriétaire.
+
+## Résultat
+
+À écrire après la fin, sous ce titre, sans réécrire les prédictions.
