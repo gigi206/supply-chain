@@ -7811,3 +7811,31 @@ Le conseiller tient les verdicts. Il a demandé trois choses :
 **À relire avant toute poussée, en plus** : le message du commit des verdicts, `01cb9f07`, et celui de ces corrections.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (01/12/2026, 20:27:49 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les 5 copies de banc de la cinquième passe.
+
+**Journal** : [cdx-temoin-n-bornes6-nettoyage-1](resultats/cdx-temoin-n-bornes6-nettoyage-1.log), de 20:27:34 à 20:27:39 UTC, script [`n-bornes6-nettoyage.sh`](cdx-temoins/n-bornes6-nettoyage.sh) en mode `lancer`, sans privilège. Le relevé en mode sec est celui des corrections (`n-bornes6-nettoyage-sec-1`).
+
+**Liste** : les 5 chemins, recalculés par le script comme au relevé, qui s'arrête sur une entrée, un proxy altéré ou un nom hors banc :
+- E1 (`8m61q62d…`) et E3 (`dcw0z7gr…`), invalides ;
+- NV5 sous NH (`i5xcb9in…`), invalide ;
+- NV5 sous son vrai hash (`p3i4di59…`), valide, au contenu altéré ;
+- NV6 (`kyjp3mng…`), invalide.
+
+**Avant** : comme au relevé en mode sec. La copie valide de NV5 a 0 racine et 0 référent hors de la liste.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 5 store paths deleted, 1016.2 KiB freed ».
+
+**Après** :
+- les 5 chemins sont absents ;
+- l'ancienne sortie `ciqkgcyx…`, la source `iqip331m…` et les quatre proxys altérés sont présents et valides ;
+- place utilisée du système de fichiers du store (`df`) : 117 631 Mo avant, 117 628 Mo après. Ce système de fichiers change aussi hors de ces essais : l'écart n'est pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées et les proxys altérés ;
+- les dérivations des essais ;
+- dans `~/.cache/supply-chain-argo-l3/`, les dossiers `cdx-temoins/n-nix-echec`, `n-gosum8-direct` et `n-npm-fetch6` (sans leur dossier `certificat`, déjà effacé), ainsi que `nix-src-2.34.9` et `sources-tierces`, que relisent les scripts de lecture.
+
+**Aucune recommandation.**
