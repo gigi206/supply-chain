@@ -1,0 +1,84 @@
+2026-12-01T22:23:20Z
+[2026-12-01T22:23:20Z] mode sec ; X, « got: » de T0 (journal cdx-temoin-n-gosum4-1.log) : sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T22:23:20Z] go.sum de GR et proxy altéré refaits par n-gosum4.sh sec
+  code 0
+    GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+    h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  go.sum de GR : présent ; lignes du module dans go.sum de GR : 1 ; dans go.sum d'origine : 2
+  ligne retirée par GR (diff du go.sum d'origine et de GR) : cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+[2026-12-01T22:23:33Z] dérivations
+  T1B recalculée : /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv ; égale à celle du journal : oui
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absente, invalide
+  recette d'origine : /nix/store/k00dbkkk…-traefik-3.0.0-nix-proxyvendor.drv ; goModules de la recette d'origine : /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules
+  source de T1B : /nix/store/bxc5ydcd…-source-gosum-altere : présente, valide ; go.sum égal à GR : oui
+  avertissements d'évaluation (stderr de nix eval, lignes distinctes) :
+    | 
+    |              |                                                                   ^
+    |              |            ^
+    |            18|   alt = builtins.path { path = /. + proxyAlt; name = "proxy-altere"; };
+    |            19|   recette = { nom, src, proxyVendor, vendorHash, GOFLAGS ? [ ] }: pkgs.buildGo127Module {
+    |            20|     pname = "cdx-temoin-n-gomod9-${nom}";
+    |           408|         drv
+    |           409|         // listToAttrs (
+    |           410|           outputsList
+    |          "-mod=mod"
+    |          - GOFLAGS: in `env`: "-mod=mod -trimpath"; in derivation arguments: [
+    |          - GOFLAGS: in `env`: "-mod=vendor -trimpath"; in derivation arguments: [ ]
+    |          at /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/n-gomod9.nix:19:67:
+    |          at /nix/store/y4qwlnkq…-source/lib/customisation.nix:409:12:
+    |        (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+    |        ]
+    |        error: The `env` attribute set cannot contain any attributes passed to derivation. The following attributes are overlapping:
+    |        … in the left operand of the update (//) operator
+    |        … while calling a functor (an attribute set with a '__functor' attribute)
+    | error:
+    | evaluation warning: use `proxyVendor` to control Go module/vendor behavior instead of setting `-mod=` in GOFLAGS
+path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures" does not contain a 'flake.nix', searching up
+error: path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3" is not part of a flake (neither it nor its parent directories contain a 'flake.nix' file)
+  gv3 :  ; nom  ; FOD : outputHash … ; GOPROXY «  » ; GOSUMDB «  » ; GOFLAGS «  »
+    src égale à celle de T1B : non ; à celle d'origine : non ; phase de construction : 
+path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures" does not contain a 'flake.nix', searching up
+error: path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3" is not part of a flake (neither it nor its parent directories contain a 'flake.nix' file)
+  gv0 :  ; nom  ; FOD : outputHash … ; GOPROXY «  » ; GOSUMDB «  » ; GOFLAGS «  »
+    src égale à celle de T1B : non ; à celle d'origine : non ; phase de construction : 
+path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures" does not contain a 'flake.nix', searching up
+error: path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3" is not part of a flake (neither it nor its parent directories contain a 'flake.nix' file)
+  gv2 :  ; nom  ; FOD : outputHash … ; GOPROXY «  » ; GOSUMDB «  » ; GOFLAGS «  »
+    src égale à celle de T1B : non ; à celle d'origine : non ; phase de construction : 
+path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures" does not contain a 'flake.nix', searching up
+error: path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3" is not part of a flake (neither it nor its parent directories contain a 'flake.nix' file)
+  gm0 :  ; clés d'env qui diffèrent de la recette d'origine : CGO_ENABLED GOARCH GOFLAGS GOOS GOTOOLCHAIN __structuredAttrs allowGoReference buildInputs buildPhase builder checkPhase cmakeFlags configureFlags configurePhase deleteVendor depsBuildBuild depsBuildBuildPropagated depsBuildTarget depsBuildTargetPropagated depsHostHost depsHostHostPropagated depsTargetTarget depsTargetTargetPropagated disallowedReferences doCheck doInstallCheck enableParallelBuilding enableParallelChecking enableParallelInstalling goModules installPhase ldflags mesonFlags modRoot name nativeBuildInputs out outputs patches pname preBuild propagatedBuildInputs propagatedNativeBuildInputs proxyVendor src stdenv strictDeps subPackages system vendorHash version
+    goModules  (ancienne sortie : non ; sortie de T1B : non) ; src égale à celle de T1B : non ; à celle d'origine : non ; GOFLAGS «  »
+path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures" does not contain a 'flake.nix', searching up
+error: path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3" is not part of a flake (neither it nor its parent directories contain a 'flake.nix' file)
+  gm1 :  ; clés d'env qui diffèrent de la recette d'origine : CGO_ENABLED GOARCH GOFLAGS GOOS GOTOOLCHAIN __structuredAttrs allowGoReference buildInputs buildPhase builder checkPhase cmakeFlags configureFlags configurePhase deleteVendor depsBuildBuild depsBuildBuildPropagated depsBuildTarget depsBuildTargetPropagated depsHostHost depsHostHostPropagated depsTargetTarget depsTargetTargetPropagated disallowedReferences doCheck doInstallCheck enableParallelBuilding enableParallelChecking enableParallelInstalling goModules installPhase ldflags mesonFlags modRoot name nativeBuildInputs out outputs patches pname preBuild propagatedBuildInputs propagatedNativeBuildInputs proxyVendor src stdenv strictDeps subPackages system vendorHash version
+    goModules  (ancienne sortie : non ; sortie de T1B : non) ; src égale à celle de T1B : non ; à celle d'origine : non ; GOFLAGS «  »
+path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures" does not contain a 'flake.nix', searching up
+error: path "/home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3" is not part of a flake (neither it nor its parent directories contain a 'flake.nix' file)
+  gm2 :  ; clés d'env qui diffèrent de la recette d'origine : CGO_ENABLED GOARCH GOFLAGS GOOS GOTOOLCHAIN __structuredAttrs allowGoReference buildInputs buildPhase builder checkPhase cmakeFlags configureFlags configurePhase deleteVendor depsBuildBuild depsBuildBuildPropagated depsBuildTarget depsBuildTargetPropagated depsHostHost depsHostHostPropagated depsTargetTarget depsTargetTargetPropagated disallowedReferences doCheck doInstallCheck enableParallelBuilding enableParallelChecking enableParallelInstalling goModules installPhase ldflags mesonFlags modRoot name nativeBuildInputs out outputs patches pname preBuild propagatedBuildInputs propagatedNativeBuildInputs proxyVendor src stdenv strictDeps subPackages system vendorHash version
+    goModules  (ancienne sortie : non ; sortie de T1B : non) ; src égale à celle de T1B : non ; à celle d'origine : non ; GOFLAGS «  »
+  gv3 à sec : «  »
+  gv0 à sec : «  »
+  gv2 à sec : «  »
+  gm0 à sec : «  »
+  gm1 à sec : «  »
+  gm2 à sec : «  »
+[2026-12-01T22:23:40Z] GG et GL : préparation sans réseau
+  copie de la source d'origine : go.mod égal : oui ; go.sum égal à GR : oui ; dossier vendor : absent ; go.work : absent
+  zip de l'API dans l'ancienne sortie : 52792091 octets ; sha512 819d6ba178c3819c…
+  go env de GG (sans réseau) :
+    https://proxy.golang.org,direct
+    sum.golang.org
+    
+    
+    
+    
+    -modcacherw
+    <gg>/gopath/pkg/mod
+    local
+    
+    go1.27.4
+[2026-12-01T22:23:41Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T22:23:41Z

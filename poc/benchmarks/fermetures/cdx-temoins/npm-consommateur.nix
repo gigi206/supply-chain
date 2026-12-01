@@ -7,7 +7,11 @@
 #                     proxy. Le consommateur prend donc ce chemin-là, et non une FOD de son propre nom.
 # buildNpmPackage reçoit npmDeps en argument et le passe tel quel à la dérivation (default.nix, l. 58 et 90, lecture L1 de
 # n-bornes7-lecture-1) ; le crochet ne lit que la variable $npmDeps.
-{ src, npmDepsHash, nom, depsHash ? null, depsNom ? null, proxy ? null }:
+# (ajouté le 01/12/2026 pour la huitième passe : journalComplet = true pose npm_config_loglevel=silly et un crochet
+#  failureHook, joué par stdenv sur un échec (exitHandler), qui écrit dans le journal de construction chaque fichier
+#  $npm_config_cache/_logs/*.log, ligne par ligne, préfixé par « npm-journal: », après une ligne
+#  « npm-journal-fichier: <nom> <n> lignes ». false, la valeur par défaut, ne change pas la dérivation)
+{ src, npmDepsHash, nom, depsHash ? null, depsNom ? null, proxy ? null, journalComplet ? false }:
 let
   base = (import ./npm-fetch.nix { inherit src npmDepsHash; cacheEcrivable = true; }).modules;
 in
@@ -15,4 +19,13 @@ base.overrideAttrs (o: {
   pname = "cdx-temoin-n-npm-${nom}";
 } // (if depsHash == null then { } else {
   npmDeps = import ./npm-fetch-proxy.nix { inherit src proxy; npmDepsHash = depsHash; nom = depsNom; };
+}) // (if !journalComplet then { } else {
+  npm_config_loglevel = "silly";
+  failureHook = ''
+    for f in "''${npm_config_cache:-/inexistant}"/_logs/*.log; do
+      [ -f "$f" ] || continue
+      echo "npm-journal-fichier: $(basename "$f") $(wc -l < "$f") lignes"
+      sed 's/^/npm-journal: /' "$f"
+    done
+  '';
 }))

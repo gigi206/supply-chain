@@ -1,0 +1,57 @@
+2026-12-01T22:30:44Z
+[2026-12-01T22:30:44Z] mode sec ; X, « got: » de T0 (journal cdx-temoin-n-gosum4-1.log) : sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T22:30:44Z] go.sum de GR et proxy altéré refaits par n-gosum4.sh sec
+  code 0
+    GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+    h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  go.sum de GR : présent ; lignes du module dans go.sum de GR : 1 ; dans go.sum d'origine : 2
+  ligne retirée par GR (diff du go.sum d'origine et de GR) : cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+[2026-12-01T22:30:57Z] dérivations
+  T1B recalculée : /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv ; égale à celle du journal : oui
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absente, invalide
+  recette d'origine : /nix/store/k00dbkkk…-traefik-3.0.0-nix-proxyvendor.drv ; goModules de la recette d'origine : /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules
+  source de T1B : /nix/store/bxc5ydcd…-source-gosum-altere : présente, valide ; go.sum égal à GR : oui
+  stderr de nix eval (lignes distinctes) :
+[2026-12-01T22:31:09Z] GE1, GE2 : témoins d'évaluation de GOFLAGS (sans construction)
+  GE1 (argument GOFLAGS = [ "-mod=mod" ]) : code 1 ; drvPath «  » ; « cannot contain any attributes passed to derivation » : 1 ; avertissement « use proxyVendor » : 1
+    | evaluation warning: use `proxyVendor` to control Go module/vendor behavior instead of setting `-mod=` in GOFLAGS
+    | error:
+    | - GOFLAGS: in `env`: "-mod=mod -trimpath"; in derivation arguments: [
+  GE2 (env.GOFLAGS = "-mod=mod" dans la recette) : code 0 ; /nix/store/nk7pxwg0…-cdx-temoin-n-gomod9-ge2-3.0.0.drv ; GOFLAGS de la dérivation « -trimpath » ; stderr : 0 ligne(s)
+  gv3 : /nix/store/1w3vsc8q…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules.drv ; nom cdx-temoin-n-gomod9-gv3-3.0.0-go-modules ; FOD : outputHash sha256-AAAAAAAAA… ; GOPROXY « file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules » ; GOSUMDB « off » ; GOFLAGS « -mod=vendor -trimpath »
+    src égale à celle de T1B : non ; à celle d'origine : oui ; phase de construction : go mod vendor 
+  gv0 : /nix/store/cfkxs9hr…-cdx-temoin-n-gomod9-gv0-3.0.0-go-modules.drv ; nom cdx-temoin-n-gomod9-gv0-3.0.0-go-modules ; FOD : outputHash sha256-AAAAAAAAA… ; GOPROXY « file:///nix/store/sj2wpjg6…-proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules » ; GOSUMDB « off » ; GOFLAGS « -mod=vendor -trimpath »
+    src égale à celle de T1B : oui ; à celle d'origine : non ; phase de construction : go mod vendor 
+  gv2 : /nix/store/qd5fgv1h…-cdx-temoin-n-gomod9-gv2-3.0.0-go-modules.drv ; nom cdx-temoin-n-gomod9-gv2-3.0.0-go-modules ; FOD : outputHash sha256-AAAAAAAAA… ; GOPROXY « file:///nix/store/sj2wpjg6…-proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules » ; GOSUMDB « off » ; GOFLAGS « -mod=vendor -trimpath »
+    src égale à celle de T1B : non ; à celle d'origine : oui ; phase de construction : go mod vendor 
+  gm0 : /nix/store/rfvh7qfa…-cdx-temoin-n-gomod9-gm0-3.0.0.drv ; clés d'env qui diffèrent de la recette d'origine : GOFLAGS name out pname src version
+    goModules /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules (ancienne sortie : oui ; sortie de T1B : non) ; src égale à celle de T1B : oui ; à celle d'origine : non ; GOFLAGS « -mod=mod -trimpath »
+  gm1 : /nix/store/y8jqk6xr…-cdx-temoin-n-gomod9-gm1-3.0.0.drv ; clés d'env qui diffèrent de la recette d'origine : GOFLAGS goModules name out pname src version
+    goModules /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules (ancienne sortie : non ; sortie de T1B : oui) ; src égale à celle de T1B : oui ; à celle d'origine : non ; GOFLAGS « -mod=mod -trimpath »
+  gm2 : /nix/store/qb11s6ls…-cdx-temoin-n-gomod9-gm2-3.0.0.drv ; clés d'env qui diffèrent de la recette d'origine : GOFLAGS goModules name out pname version
+    goModules /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules (ancienne sortie : non ; sortie de T1B : oui) ; src égale à celle de T1B : non ; à celle d'origine : oui ; GOFLAGS « -mod=mod -trimpath »
+  gv3 à sec : « this derivation will be built:   /nix/store/1w3vsc8q…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules.drv  »
+  gv0 à sec : « this derivation will be built:   /nix/store/cfkxs9hr…-cdx-temoin-n-gomod9-gv0-3.0.0-go-modules.drv  »
+  gv2 à sec : « this derivation will be built:   /nix/store/qd5fgv1h…-cdx-temoin-n-gomod9-gv2-3.0.0-go-modules.drv  »
+  gm0 à sec : « this derivation will be built:   /nix/store/rfvh7qfa…-cdx-temoin-n-gomod9-gm0-3.0.0.drv  »
+  gm1 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/y8jqk6xr…-cdx-temoin-n-gomod9-gm1-3.0.0.drv  »
+  gm2 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/qb11s6ls…-cdx-temoin-n-gomod9-gm2-3.0.0.drv  »
+[2026-12-01T22:31:12Z] GG et GL : préparation sans réseau
+  copie de la source d'origine : go.mod égal : oui ; go.sum égal à GR : oui ; dossier vendor : absent ; go.work : absent
+  zip de l'API dans l'ancienne sortie : 52792091 octets ; sha512 819d6ba178c3819c…
+  go env de GG (sans réseau) :
+    https://proxy.golang.org,direct
+    sum.golang.org
+    
+    
+    
+    
+    -modcacherw
+    <gg>/gopath/pkg/mod
+    local
+    
+    go1.27.4
+[2026-12-01T22:31:12Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T22:31:12Z

@@ -1,0 +1,1034 @@
+2026-12-01T22:17:57Z
+[2026-12-01T22:17:57Z] M1 : buildGoModule (nixpkgs épinglé /nix/store/y4qwlnkq…-source)
+  /nix/store/y4qwlnkq…-source/pkgs/build-support/go/module.nix : sha256 46bd5b9e318ad90081dd1a73eaed2787b490218e1da58151f766f8e913b15eca ; 430 lignes
+  FOD : phase de construction et d'installation (go mod vendor ou go mod download) :
+       136	            buildPhase =
+       137	              args.modBuildPhase or (
+       138	                ''
+       139	                  runHook preBuild
+       140	                ''
+       141	                + lib.optionalString finalAttrs.deleteVendor ''
+       142	                  if [ ! -d vendor ]; then
+       143	                    echo "vendor folder does not exist, 'deleteVendor' is not needed"
+       144	                    exit 10
+       145	                  else
+       146	                    rm -rf vendor
+       147	                  fi
+       148	                ''
+       149	                + ''
+       150	                  if [ -d vendor ]; then
+       151	                    echo "vendor folder exists, please set 'vendorHash = null;' in your expression"
+       152	                    exit 10
+       153	                  fi
+       154	
+       155	                  export GIT_SSL_CAINFO=$NIX_SSL_CERT_FILE
+       156	                  ${
+       157	                    if finalAttrs.proxyVendor then
+       158	                      ''
+       159	                        mkdir -p "$GOPATH/pkg/mod/cache/download"
+       160	                        go mod download
+       161	                      ''
+       162	                    else
+       163	                      ''
+       164	                        if (( "''${NIX_DEBUG:-0}" >= 1 )); then
+       165	                          goModVendorFlags+=(-v)
+       166	                        fi
+       167	                        go mod vendor "''${goModVendorFlags[@]}"
+       168	                      ''
+       169	                  }
+       170	
+       171	                  mkdir -p vendor
+       172	
+       173	                  runHook postBuild
+       174	                ''
+       175	              );
+       176	
+       177	            installPhase =
+       178	              args.modInstallPhase or ''
+       179	                runHook preInstall
+       180	
+       181	                ${
+       182	                  if finalAttrs.proxyVendor then
+       183	                    ''
+       184	                      rm -rf "$GOPATH/pkg/mod/cache/download/sumdb"
+       185	                      cp -r --reflink=auto "$GOPATH/pkg/mod/cache/download" $out
+       186	                    ''
+       187	                  else
+       188	                    ''
+       189	                      cp -r --reflink=auto vendor $out
+       190	                    ''
+       191	                }
+       192	
+       193	                if ! [ "$(ls -A $out)" ]; then
+       194	                  echo "vendor folder is empty, please set 'vendorHash = null;' in your expression"
+       195	                  exit 10
+       196	                fi
+       197	
+       198	                runHook postInstall
+       199	              '';
+  GOFLAGS de la dérivation (hérité par la FOD : env = finalAttrs.env, l. 119) :
+       119	            env = finalAttrs.env or { };
+       240	        GOFLAGS = toString (
+       241	          GOFLAGS
+       242	          ++
+       243	            lib.warnIf (lib.any (lib.hasPrefix "-mod=") GOFLAGS)
+       244	              "use `proxyVendor` to control Go module/vendor behavior instead of setting `-mod=` in GOFLAGS"
+       245	              (lib.optional (!finalAttrs.proxyVendor) "-mod=vendor")
+       246	          ++
+       247	            lib.warnIf (builtins.elem "-trimpath" GOFLAGS)
+       248	              "`-trimpath` is added by default to GOFLAGS by buildGoModule when allowGoReference isn't set to true"
+       249	              (lib.optional (!finalAttrs.allowGoReference) "-trimpath")
+       250	        );
+  configuration du consommateur :
+       258	      configurePhase =
+       259	        args.configurePhase or (
+       260	          ''
+       261	            runHook preConfigure
+       262	
+       263	            export GOCACHE=$TMPDIR/go-cache
+       264	            export GOPATH="$TMPDIR/go"
+       265	            export GOPROXY=off
+       266	            export GOSUMDB=off
+       267	            if [ -f "$NIX_CC_FOR_TARGET/nix-support/dynamic-linker" ]; then
+       268	              export GO_LDSO=$(cat $NIX_CC_FOR_TARGET/nix-support/dynamic-linker)
+       269	            fi
+       270	            cd "$modRoot"
+       271	          ''
+       272	          + lib.optionalString (finalAttrs.vendorHash != null) ''
+       273	            ${
+       274	              if finalAttrs.proxyVendor then
+       275	                ''
+       276	                  export GOPROXY="file://$goModules"
+       277	                ''
+       278	              else
+       279	                ''
+       280	                  rm -rf vendor
+       281	                  cp -r --reflink=auto "$goModules" vendor
+       282	                ''
+       283	            }
+       284	          ''
+       285	          + ''
+       286	            runHook postConfigure
+       287	          ''
+       288	        );
+[2026-12-01T22:17:57Z] M2 : go go1.27.4, mode -mod par défaut selon la commande
+  /nix/store/94mdpmz6…-go-1.27.4/share/go/src/cmd/go/internal/modload/init.go : sha256 5040e805a75a74d54efd77dec873d7658e70a4ef1798cb174a7fffdc723f1382 ; 2315 lignes
+      1551	// setDefaultBuildMod sets a default value for cfg.BuildMod if the -mod flag
+      1552	// wasn't provided. setDefaultBuildMod may be called multiple times.
+      1553	func setDefaultBuildMod(ld *Loader) {
+      1554		if cfg.BuildModExplicit {
+      1555			if ld.inWorkspaceMode() && cfg.BuildMod != "readonly" && cfg.BuildMod != "vendor" {
+      1556				switch cfg.CmdName {
+      1557				case "work sync", "mod graph", "mod verify", "mod why":
+      1558					// These commands run with BuildMod set to mod, but they don't take the
+      1559					// -mod flag, so we should never get here.
+      1560					panic("in workspace mode and -mod was set explicitly, but command doesn't support setting -mod")
+      1561				default:
+      1562					base.Fatalf("go: -mod may only be set to readonly or vendor when in workspace mode, but it is set to %q"+
+      1563						"\n\tRemove the -mod flag to use the default readonly value, "+
+      1564						"\n\tor set GOWORK=off to disable workspace mode.", cfg.BuildMod)
+      1565				}
+      1566			}
+      1567			// Don't override an explicit '-mod=' argument.
+      1568			return
+      1569		}
+      1570	
+      1571		// TODO(#40775): commands should pass in the module mode as an option
+      1572		// to modload functions instead of relying on an implicit setting
+      1573		// based on command name.
+      1574		switch cfg.CmdName {
+      1575		case "get", "mod download", "mod init", "mod tidy", "work sync":
+      1576			// These commands are intended to update go.mod and go.sum.
+      1577			cfg.BuildMod = "mod"
+      1578			return
+      1579		case "mod graph", "mod verify", "mod why":
+      1580			// These commands should not update go.mod or go.sum, but they should be
+      1581			// able to fetch modules not in go.sum and should not report errors if
+      1582			// go.mod is inconsistent. They're useful for debugging, and they need
+      1583			// to work in buggy situations.
+      1584			cfg.BuildMod = "mod"
+      1585			return
+      1586		case "mod vendor", "work vendor":
+      1587			cfg.BuildMod = "readonly"
+      1588			return
+      1589		}
+      1590		if ld.modRoots == nil {
+      1591			if ld.allowMissingModuleImports {
+      1592				cfg.BuildMod = "mod"
+      1593			} else {
+      1594				cfg.BuildMod = "readonly"
+      1595			}
+      1596			return
+      1597		}
+       818		}
+       819	
+       820		if mustHaveSums(ld) && !modfetch.HaveSum(ld.Fetcher(), mod) {
+       821			return "", false, module.VersionError(mod, &sumMissingError{})
+       822		}
+       823	
+       824		dir, err = ld.Fetcher().Download(ctx, mod)
+       825		return dir, false, err
+       826	}
+       827	
+       828	// mustHaveSums reports whether we require that all checksums
+       829	// needed to load or build packages are already present in the go.sum file.
+       830	func mustHaveSums(ld *Loader) bool {
+       831		return ld.HasModRoot() && cfg.BuildMod == "readonly" && !ld.inWorkspaceMode()
+       832	}
+  -mod dans GOFLAGS pour une commande qui ne définit pas ce drapeau :
+  /nix/store/94mdpmz6…-go-1.27.4/share/go/src/cmd/go/internal/base/goflags.go : sha256 cf287bd9d900d6f1c3b4b99dad154f226edb675d49c5ec0f315204ff5212239d ; 162 lignes
+       100			where = "%GOFLAGS%"
+       101		}
+       102		for _, goflag := range goflags {
+       103			name, value, hasValue := goflag, "", false
+       104			// Ignore invalid flags like '=' or '=value'.
+       105			// If it is not reported in InitGOFlags it means we don't want to report it.
+       106			if i := strings.Index(goflag, "="); i == 0 {
+       107				continue
+       108			} else if i > 0 {
+       109				name, value, hasValue = goflag[:i], goflag[i+1:], true
+       110			}
+       111			if strings.HasPrefix(name, "--") {
+       112				name = name[1:]
+       113			}
+       114			f := flags.Lookup(name[1:])
+       115			if f == nil {
+       116				continue
+       117			}
+       118	
+       119			// Use flags.Set consistently (instead of f.Value.Set) so that a subsequent
+       120			// call to flags.Visit will correctly visit the flags that have been set.
+       121	
+       122			if fb, ok := f.Value.(boolFlag); ok && fb.IsBoolFlag() {
+       123				if hasValue {
+       124					if err := flags.Set(f.Name, value); err != nil {
+       125						fmt.Fprintf(flags.Output(), "go: invalid boolean value %q for flag %s (from %s): %v\n", value, name, where, err)
+       126						flags.Usage()
+       127					}
+       128				} else {
+       129					if err := flags.Set(f.Name, "true"); err != nil {
+       130						fmt.Fprintf(flags.Output(), "go: invalid boolean flag %s (from %s): %v\n", name, where, err)
+       131						flags.Usage()
+       132					}
+       133				}
+       134			} else {
+       135				if !hasValue {
+  drapeaux de go mod vendor :
+        58	var vendorO string // if set, overrides the default output directory
+        59	
+        60	func init() {
+        61		cmdVendor.Flag.BoolVar(&cfg.BuildV, "v", false, "")
+        62		cmdVendor.Flag.BoolVar(&vendorE, "e", false, "")
+        63		cmdVendor.Flag.StringVar(&vendorO, "o", "", "")
+        64		base.AddChdirFlag(&cmdVendor.Flag)
+        65		base.AddModCommonFlags(&cmdVendor.Flag)
+        66	}
+        75	func AddModCommonFlags(flags *flag.FlagSet) {
+        76		flags.BoolVar(&cfg.ModCacheRW, "modcacherw", false, "")
+        77		flags.StringVar(&cfg.ModFile, "modfile", "", "")
+        78		flags.StringVar(&fsys.OverlayFile, "overlay", "", "")
+        79	}
+  drapeaux de go mod download :
+    81:	downloadJSON  = cmdDownload.Flag.Bool("json", false, "")
+    82:	downloadReuse = cmdDownload.Flag.String("reuse", "", "")
+    89:	cmdDownload.Flag.BoolVar(&cfg.BuildX, "x", false, "")
+    90:	base.AddChdirFlag(&cmdDownload.Flag)
+    91:	base.AddModCommonFlags(&cmdDownload.Flag)
+[2026-12-01T22:17:57Z] M3 : go, empreinte d'un module dans les informations de construction
+      2380		debugModFromModinfo = func(mi *modinfo.ModulePublic) *debug.Module {
+      2381			version := mi.Version
+      2382			if version == "" {
+      2383				version = "(devel)"
+      2384			}
+      2385			dm := &debug.Module{
+      2386				Path:    mi.Path,
+      2387				Version: version,
+      2388			}
+      2389			if mi.Replace != nil {
+      2390				dm.Replace = debugModFromModinfo(mi.Replace)
+      2391			} else if mi.Version != "" && cfg.BuildMod != "vendor" {
+      2392				dm.Sum = modfetch.Sum(ctx, module.Version{Path: mi.Path, Version: mi.Version})
+      2393			}
+      2394			return dm
+      2395		}
+       986	func Sum(ctx context.Context, mod module.Version) string {
+       987		if cfg.GOMODCACHE == "" {
+       988			// Do not use current directory.
+       989			return ""
+       990		}
+       991	
+       992		ziphash, err := CachePath(ctx, mod, "ziphash")
+       993		if err != nil {
+       994			return ""
+       995		}
+       996		data, err := lockedfile.Read(ziphash)
+       997		if err != nil {
+       998			return ""
+       999		}
+      1000		data = bytes.TrimSpace(data)
+      1001		if !isValidSum(data) {
+      1002			return ""
+      1003		}
+      1004		return string(data)
+      1005	}
+[2026-12-01T22:17:57Z] M4 : prefetch-npm-deps
+  /nix/store/y4qwlnkq…-source/pkgs/build-support/node/prefetch-npm-deps/src/parse/lock.rs : sha256 88e2fe9069eba49ed60573cf48176a0d94e9e5b4a20b45a87603b4e45b72d8b6 ; 417 lignes
+  /nix/store/y4qwlnkq…-source/pkgs/build-support/node/prefetch-npm-deps/src/parse/mod.rs : sha256 b0e40421d73b99b786d85eb56876c0ab3b259445178cadaa1a50385e3ff65d5c ; 372 lignes
+  /nix/store/y4qwlnkq…-source/pkgs/build-support/node/prefetch-npm-deps/src/main.rs : sha256 70571a478fa5050b96d304d85c92ea32cdd281cca7f0d89160145eeb5be772a9 ; 653 lignes
+  entrées sans resolved :
+        14	fn warn_unresolved_packages(
+        15	    packages_without_resolved: &[(String, Package)],
+        16	    total_count: usize,
+        17	) {
+        18	    let missing_count = packages_without_resolved.len();
+        19	    if missing_count == 0 {
+        20	        return;
+        21	    }
+        22	
+        23	    let percentage = (missing_count as f64 / total_count as f64) * 100.0;
+        24	    eprintln!(
+        25	        "warning: {} out of {} packages ({:.1}%) are missing 'resolved' URLs and will not be cached.",
+        26	        missing_count, total_count, percentage
+        27	    );
+        28	    eprintln!("warning: Packages without 'resolved' URLs:");
+        29	    for (name, _) in packages_without_resolved.iter().take(10) {
+        30	        eprintln!("warning:   - {}", name.trim_start_matches("node_modules/"));
+        31	    }
+        32	    if missing_count > 10 {
+        33	        eprintln!("warning:   ... and {} more", missing_count - 10);
+        34	    }
+        35	    if percentage > 50.0 {
+        36	        eprintln!(
+        37	            "warning: More than 50% of packages are missing 'resolved' URLs. This may indicate an issue with the lockfile.\n\
+        38	             warning: This is a known issue with some npm versions. See: https://github.com/npm/cli/issues/6301\n\
+        39	             warning: Consider regenerating upstream's lockfile with: npm install --package-lock-only (sending an upstream PR is best)"
+        40	        );
+        44	pub(super) fn packages(content: &str) -> anyhow::Result<Vec<Package>> {
+        45	    let lockfile: Lockfile = serde_json::from_str(content)?;
+        46	
+        47	    let mut packages = match lockfile.version {
+        48	        1 => {
+        49	            let initial_url = get_initial_url()?;
+        50	
+        51	            to_new_packages(lockfile.dependencies.unwrap_or_default(), &initial_url)?
+        52	        }
+        53	        2 | 3 => {
+        54	            let (packages_with_resolved, packages_without_resolved): (Vec<_>, Vec<_>) = lockfile
+        55	                .packages
+        56	                .unwrap_or_default()
+        57	                .into_iter()
+        58	                .filter(|(n, _)| !n.is_empty())
+        59	                .partition(|(_, p)| matches!(p.resolved, Some(UrlOrString::Url(_))));
+        60	
+        61	            let total_count = packages_with_resolved.len() + packages_without_resolved.len();
+        62	            warn_unresolved_packages(&packages_without_resolved, total_count);
+        63	
+        64	            packages_with_resolved
+        65	                .into_iter()
+        66	                .map(|(n, p)| Package {
+        67	                    // Use the package's own name if present (for aliases like string-width-cjs -> string-width),
+        68	                    // otherwise extract from the lockfile key
+        69	                    name: Some(p.name.unwrap_or(n)),
+        70	                    ..p
+        71	                })
+        72	                .collect()
+        73	        }
+  entrée git : récupérée pendant la lecture du verrou, sans intégrité :
+       126	impl Package {
+       127	    fn from_lock(pkg: lock::Package) -> anyhow::Result<Option<Package>> {
+       128	        let mut resolved = match pkg
+       129	            .resolved
+       130	            .expect("at this point, packages should have URLs")
+       131	        {
+       132	            UrlOrString::Url(u) => u,
+       133	            UrlOrString::String(_) => panic!("at this point, all packages should have URLs"),
+       134	        };
+       135	
+       136	        if resolved.scheme() == "file" {
+       137	            return Ok(None);
+       138	        }
+       139	
+       140	        let specifics = match get_hosted_git_url(&resolved)? {
+       141	            Some(hosted) => {
+       142	                let body = util::get_url_body_with_retry(&hosted)?;
+       143	
+       144	                let workdir = tempdir()?;
+       145	
+       146	                let tar_path = workdir.path().join("package");
+       147	
+       148	                fs::create_dir(&tar_path)?;
+       149	
+       150	                let mut cmd = Command::new("tar")
+       151	                    .args(["--extract", "--gzip", "--strip-components=1", "-C"])
+       152	                    .arg(&tar_path)
+       153	                    .stdin(Stdio::piped())
+       154	                    .spawn()?;
+       155	
+       156	                cmd.stdin.take().unwrap().write_all(&body)?;
+       157	
+       158	                let exit = cmd.wait()?;
+       159	
+       160	                if !exit.success() {
+       161	                    bail!(
+       162	                        "failed to extract tarball for {}: tar exited with status code {}",
+       163	                        pkg.name.unwrap(),
+       164	                        exit.code().unwrap()
+       165	                    );
+       166	                }
+       167	
+       168	                resolved = hosted;
+       169	
+       170	                Specifics::Git { workdir }
+       171	            }
+       172	            None => Specifics::Registry {
+       173	                integrity: pkg
+       174	                    .integrity
+       175	                    .expect("non-git dependencies should have associated integrity")
+       176	                    .into_best()
+       177	                    .expect("non-git dependencies should have non-empty associated integrity"),
+       178	            },
+       179	        };
+       180	
+       181	        Ok(Some(Package {
+       182	            name: pkg.name.unwrap(),
+       183	            version: pkg.version,
+       184	            url: resolved,
+       185	            specifics,
+       186	        }))
+       187	    }
+       188	
+       189	    pub fn tarball(&self) -> anyhow::Result<Vec<u8>> {
+       190	        match &self.specifics {
+       191	            Specifics::Registry { .. } => Ok(util::get_url_body_with_retry(&self.url)?),
+       192	            Specifics::Git { workdir } => Ok(Command::new("tar")
+       193	                .args([
+       194	                    "--sort=name",
+       195	                    "--mtime=@0",
+       196	                    "--owner=0",
+       197	                    "--group=0",
+       198	                    "--numeric-owner",
+       199	                    "--format=gnu",
+       200	                    "-I",
+       201	                    "gzip -n -9",
+       202	                    "--create",
+       203	                    "-C",
+       204	                ])
+       205	                .arg(workdir.path())
+       206	                .arg("package")
+       207	                .output()?
+       208	                .stdout),
+       209	        }
+       210	    }
+       211	
+       212	    pub fn integrity(&self) -> Option<&lock::Hash> {
+       213	        match &self.specifics {
+       214	            Specifics::Registry { integrity } => Some(integrity),
+       215	            Specifics::Git { .. } => None,
+       216	        }
+       217	    }
+       218	}
+       221	fn get_hosted_git_url(url: &Url) -> anyhow::Result<Option<Url>> {
+       222	    if ["git", "git+ssh", "git+https", "ssh"].contains(&url.scheme()) {
+       223	        let mut s = url
+       224	            .path_segments()
+       225	            .ok_or_else(|| anyhow!("bad URL: {url}"))?;
+       226	
+       227	        let mut get_url = || match url.host_str()? {
+       228	            "github.com" => {
+       229	                let user = s.next()?;
+       230	                let mut project = s.next()?;
+       231	                let typ = s.next();
+       232	                let mut commit = s.next();
+       233	
+       234	                if typ.is_none() {
+       235	                    commit = url.fragment();
+       236	                } else if typ.is_some() && typ != Some("tree") {
+       237	                    return None;
+       238	                }
+       239	
+       240	                if project.ends_with(".git") {
+       241	                    project = project.strip_suffix(".git")?;
+       242	                }
+       243	
+       244	                let commit = commit.unwrap();
+       245	
+       246	                Some(
+       247	                    Url::parse(&format!(
+       248	                        "https://codeload.github.com/{user}/{project}/tar.gz/{commit}"
+       249	                    ))
+       250	                    .ok()?,
+       251	                )
+       252	            }
+  mise au cache et packuments :
+       431	    // Collect package names and their versions from the lockfile for packument filtering.
+       432	    // For non-aliased packages: extract from lockfile keys like "node_modules/@scope/name" -> "@scope/name"
+       433	    // For aliased packages: the name is already the real package name (e.g., "string-width" not "string-width-cjs")
+       434	    // We only care about packages that have a version string (registry packages).
+       435	    let mut package_versions: HashMap<String, HashSet<String>> = HashMap::new();
+       436	    for p in &packages {
+       437	        if let Some(version) = &p.version {
+       438	            let pkg_name = p
+       439	                .name
+       440	                .rsplit_once("node_modules/")
+       441	                .map(|(_, name)| name.to_string())
+       442	                .unwrap_or_else(|| p.name.clone());
+       443	            package_versions
+       444	                .entry(pkg_name)
+       445	                .or_default()
+       446	                .insert(version.to_string());
+       447	        }
+       448	    }
+       449	
+       450	    // Fetch and cache tarballs
+       451	    packages.into_par_iter().try_for_each(|package| {
+       452	        let tarball = package
+       453	            .tarball()
+       454	            .map_err(|e| anyhow!("couldn't fetch {} at {}: {e:?}", package.name, package.url))?;
+       455	        let integrity = package.integrity().map(ToString::to_string);
+       456	
+       457	        cache
+       458	            .put(
+       459	                format!("make-fetch-happen:request-cache:{}", package.url),
+       460	                package.url,
+       461	                &tarball,
+       462	                integrity,
+       463	                None, // tarballs don't need special request headers
+       464	            )
+       465	            .map_err(|e| anyhow!("couldn't insert cache entry for {}: {e:?}", package.name))?;
+       466	
+       467	        Ok::<_, anyhow::Error>(())
+       468	    })?;
+       469	
+       470	    // Fetch and cache packuments (package metadata) - only for fetcher version 2+
+       471	    let fetcher_version: u32 = env::var("NPM_FETCHER_VERSION")
+       472	        .ok()
+       473	        .and_then(|v| v.parse().ok())
+       474	        .unwrap_or(1);
+       475	
+       476	    if fetcher_version >= 2 {
+       477	        fetch_packuments(&cache, package_versions)?;
+       478	        fs::write(out.join(".fetcher-version"), format!("{fetcher_version}"))?;
+       479	    }
+       480	
+       122	/// Fetch and cache packuments (package metadata) for all packages.
+       123	///
+       124	/// This is needed because npm may query package metadata for optional peer dependencies
+       125	/// and for workspace packages.
+       126	///
+       127	/// npm's cache policy checks that the Accept header matches between the cached
+       128	/// request and the new request. npm can request packuments with two different headers:
+       129	/// 1. "corgiDoc" (abbreviated metadata) - used initially
+       130	/// 2. "fullDoc" (full metadata) - used when npm needs full package info (e.g., workspaces)
+       131	///
+       132	/// We cache both versions to ensure cache hits regardless of which header npm uses.
+       133	/// See: pacote/lib/registry.js and @npmcli/arborist/lib/arborist/build-ideal-tree.js
+       134	fn fetch_packuments(
+       135	    cache: &Cache,
+       136	    package_versions: HashMap<String, HashSet<String>>,
+       137	) -> anyhow::Result<()> {
+       138	    const CORGI_DOC: &str =
+       139	        "application/vnd.npm.install-v1+json; q=1.0, application/json; q=0.8, */*";
+       140	    const FULL_DOC: &str = "application/json";
+       141	
+       142	    info!("Fetching {} packuments", package_versions.len());
+       143	
+       144	    package_versions
+       145	        .into_par_iter()
+       146	        .try_for_each(|(package_name, requested_versions)| {
+       147	            let packument_url = get_packument_url("https://registry.npmjs.org", &package_name)?;
+       148	
+  réécriture du verrou (--fixup-lockfile) :
+       198	/// `fixup_lockfile` rewrites `integrity` hashes to match cache and removes the `integrity` field from Git dependencies.
+       199	///
+       200	/// Sometimes npm has multiple instances of a given `resolved` URL that have different types of `integrity` hashes (e.g. SHA-1
+       201	/// and SHA-512) in the lockfile. Given we only cache one version of these, the `integrity` field must be normalized to the hash
+       202	/// we cache as (which is the strongest available one).
+       203	///
+       204	/// Git dependencies from specific providers can be retrieved from those providers' automatic tarball features.
+       205	/// When these dependencies are specified with a commit identifier, npm generates a tarball, and inserts the integrity hash of that
+       206	/// tarball into the lockfile.
+       207	///
+       208	/// Thus, we remove this hash, to replace it with our own determinstic copies of dependencies from hosted Git providers.
+       209	///
+       210	/// If no fixups were performed, `None` is returned and the lockfile structure should be left as-is. If fixups were performed, the
+       211	/// `dependencies` key in v2 lockfiles designed for backwards compatibility with v1 parsers is removed because of inconsistent data.
+       212	fn fixup_lockfile(
+       213	    mut lock: Map<String, Value>,
+       214	    cache: Option<&HashMap<String, String>>,
+       215	) -> anyhow::Result<Option<Map<String, Value>>> {
+       216	    let mut fixed = false;
+       217	
+       218	    match lock
+       219	        .get("lockfileVersion")
+       220	        .ok_or_else(|| anyhow!("couldn't get lockfile version"))?
+       221	        .as_i64()
+       222	        .ok_or_else(|| anyhow!("lockfile version isn't an int"))?
+       223	    {
+       224	        1 => fixup_v1_deps(
+       225	            lock.get_mut("dependencies")
+       226	                .unwrap()
+       227	                .as_object_mut()
+       228	                .unwrap(),
+       229	            cache,
+       230	            &mut fixed,
+       231	        ),
+       232	        2 | 3 => {
+       233	            for package in lock
+       234	                .get_mut("packages")
+       235	                .ok_or_else(|| anyhow!("couldn't get packages"))?
+       236	                .as_object_mut()
+       237	                .ok_or_else(|| anyhow!("packages isn't a map"))?
+       238	                .values_mut()
+       239	            {
+       240	                if let Some(Value::String(resolved)) = package.get("resolved")
+       241	                    && !resolved.starts_with("file:")
+       242	                    && let Some(Value::String(integrity)) = package.get("integrity")
+       243	                {
+       244	                    if resolved.starts_with("git+") {
+       245	                        fixed = true;
+       246	
+       247	                        package
+       248	                            .as_object_mut()
+       249	                            .ok_or_else(|| anyhow!("package isn't a map"))?
+       250	                            .remove("integrity");
+       251	                    } else if let Some(cache_hashes) = cache {
+       252	                        let cache_hash = cache_hashes
+       253	                            .get(resolved)
+       254	                            .expect("dependency should have a hash");
+       255	
+       256	                        if integrity != cache_hash {
+       257	                            fixed = true;
+       258	
+       259	                            *package
+       260	                                .as_object_mut()
+       261	                                .ok_or_else(|| anyhow!("package isn't a map"))?
+       262	                                .get_mut("integrity")
+       263	                                .unwrap() = Value::String(cache_hash.clone());
+       264	                        }
+       265	                    }
+       266	                }
+       267	            }
+       268	
+       269	            if fixed {
+       270	                lock.remove("dependencies");
+       271	            }
+       272	        }
+       273	        v => bail!("unsupported lockfile version {v}"),
+       274	    }
+       275	
+       276	    if fixed { Ok(Some(lock)) } else { Ok(None) }
+       277	}
+       278	
+  SSL_CERT_FILE de fetchNpmDeps :
+    /nix/store/y4qwlnkq…-source/pkgs/build-support/node/prefetch-npm-deps/default.nix:330:              "/no-cert-file.crt";
+[2026-12-01T22:17:57Z] M5 : importNpmLock
+  /nix/store/y4qwlnkq…-source/pkgs/build-support/node/import-npm-lock/default.nix : sha256 e10d5c22adeec9b0cf37236f90d49b38925c873cabac0e28de7a733df9829ee8 ; 262 lignes
+        29	  # Fetch a module from package-lock.json -> packages
+        30	  fetchModule =
+        31	    {
+        32	      module,
+        33	      npmRoot ? null,
+        34	      fetcherOpts,
+        35	    }:
+        36	    (
+        37	      if module ? "resolved" && module.resolved != null then
+        38	        (
+        39	          let
+        40	            # Parse scheme from URL
+        41	            mUrl = match "(.+)://(.+)" module.resolved;
+        42	            scheme = elemAt mUrl 0;
+        43	          in
+        44	          (
+        45	            if mUrl == null then
+        46	              (
+        47	                assert npmRoot != null;
+        48	                {
+        49	                  outPath = npmRoot + "/${module.resolved}";
+        50	                }
+        51	              )
+        52	            else if (scheme == "http" || scheme == "https") then
+        53	              (fetchurl (
+        54	                {
+        55	                  url = module.resolved;
+        56	                  hash = module.integrity;
+        57	                }
+        58	                // fetcherOpts
+        59	              ))
+        60	            else if lib.hasPrefix "git" module.resolved then
+        61	              let
+        62	                url = elemAt mUrl 1;
+        63	                urlParts = lib.splitString "#" url;
+        64	                commit = if builtins.length urlParts == 2 then elemAt urlParts 1 else null;
+        65	              in
+        66	              (fetchGit (
+        67	                {
+        68	                  url = "${scheme}://${elemAt urlParts 0}";
+        69	                }
+        70	                // lib.optionalAttrs (commit != null) {
+        71	                  rev = commit;
+        72	                }
+        73	                // fetcherOpts
+        74	              ))
+        75	            else
+        76	              throw "Unsupported URL scheme: ${scheme}"
+        77	          )
+        78	        )
+        79	      else
+        80	        null
+        81	    );
+    30:  fetchModule =
+    135:              packageSourceOverrides.${modulePath} or (fetchModule {
+       125	          else
+       126	            version
+       127	        )
+       128	      );
+       129	
+       130	      packageLock' = packageLock // {
+       131	        packages = mapAttrs (
+       132	          modulePath: module:
+       133	          let
+       134	            src =
+       135	              packageSourceOverrides.${modulePath} or (fetchModule {
+       136	                inherit module npmRoot;
+       137	                fetcherOpts = fetcherOpts.${modulePath} or { };
+       138	              });
+       139	          in
+       140	          cleanModule module
+       141	          // lib.optionalAttrs (src != null) {
+       142	            resolved = "file:${src}";
+       143	          }
+       144	          // lib.optionalAttrs (module ? dependencies) {
+       145	            dependencies = mapLockDependencies module.dependencies;
+       146	          }
+       147	          // lib.optionalAttrs (module ? optionalDependencies) {
+       148	            optionalDependencies = mapLockDependencies module.optionalDependencies;
+       149	          }
+       150	        ) packageLock.packages;
+[2026-12-01T22:17:57Z] M6 : crochet de configuration de npm
+  /nix/store/y4qwlnkq…-source/pkgs/build-support/node/build-npm-package/hooks/npm-config-hook.sh : sha256 c7dd33cdb14d6b0e49c07050ed17404689e8d2993fd094cd10c05a8794c57ef2 ; 155 lignes
+        55	    if [[ -f npm-shrinkwrap.json ]]; then
+        56	        local -r srcLockfile="$PWD/npm-shrinkwrap.json"
+        57	    else
+        58	        local -r srcLockfile="$PWD/package-lock.json"
+        59	    fi
+        60	
+        61	    echo "Validating consistency between $srcLockfile and $cacheLockfile"
+        62	
+        63	    if ! @diff@ "$srcLockfile" "$cacheLockfile"; then
+        64	      # If the diff failed, first double-check that the file exists, so we can
+        65	      # give a friendlier error msg.
+        66	      if ! [ -e "$srcLockfile" ]; then
+        67	        echo
+        68	        echo "ERROR: Missing package-lock.json from src. Expected to find it at: $srcLockfile"
+        69	        echo "Hint: You can copy a vendored package-lock.json file via postPatch."
+        70	        echo
+        71	
+        72	        exit 1
+        73	      fi
+        74	
+        75	      if ! [ -e "$cacheLockfile" ]; then
+        76	        echo
+        77	        echo "ERROR: Missing lockfile from cache. Expected to find it at: $cacheLockfile"
+        78	        echo
+        79	
+        80	        exit 1
+        81	      fi
+        82	
+        83	      echo
+        84	      echo "ERROR: npmDepsHash is out of date"
+        85	      echo
+        86	      echo "The package-lock.json in src is not the same as the in $npmDeps."
+        87	      echo
+        88	      echo "To fix the issue:"
+        89	      echo '1. Use `lib.fakeHash` as the npmDepsHash value'
+        90	      echo "2. Build the derivation and wait for it to fail with a hash mismatch"
+        91	      echo "3. Copy the 'got: sha256-' value back into the npmDepsHash field"
+        92	      echo
+        93	
+        94	      exit 1
+        95	    fi
+        96	
+        97	    export CACHE_MAP_PATH="$TMP/MEOW"
+        98	    npmDeps="$npmDeps" @prefetchNpmDeps@ --map-cache
+        99	
+       100	    npmDeps="$npmDeps" @prefetchNpmDeps@ --fixup-lockfile "$srcLockfile"
+       101	
+       102	    local cachePath
+       103	
+       104	    # When a given cache key has multiple entries (which is the case with
+       105	    # fetcher version 2), npm always needs to write to the cache.
+       106	    #
+       107	    # TODO(winter): report upstream?
+       108	    if [ -z "${makeCacheWritable-}" ] && (( fetcherVersion == 1 )); then
+       109	        cachePath="$npmDeps"
+       110	    else
+       111	        echo "Making cache writable"
+       112	        cp -r "$npmDeps" "$TMPDIR/cache"
+       113	        chmod -R 700 "$TMPDIR/cache"
+       114	        cachePath="$TMPDIR/cache"
+       115	    fi
+       116	
+       117	    echo "Setting npm_config_cache to $cachePath"
+       118	    # do not use npm config to avoid modifying .npmrc
+       119	    export npm_config_cache="$cachePath"
+       120	    export npm_config_offline="true"
+       121	    export npm_config_progress="false"
+       122	
+       123	    echo "Installing dependencies"
+       124	
+       125	    if ! npm ci --ignore-scripts $npmInstallFlags "${npmInstallFlagsArray[@]}" $npmFlags "${npmFlagsArray[@]}"; then
+       126	        echo
+       127	        echo "ERROR: npm failed to install dependencies"
+       128	        echo
+       129	        echo "Here are a few things you can try, depending on the error:"
+       130	        echo '1. Set `npmDepsFetcherVersion = 2` (and update `npmDepsHash`)'
+       131	        echo '2. Set `makeCacheWritable = true`'
+       132	        echo "  Note that this won't help if npm is complaining about not being able to write to the logs directory -- look above that for the actual error."
+[2026-12-01T22:17:57Z] M7 : npm 11.19.1, code EINTEGRITY
+  où le code est posé :
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/ssri/lib/index.js:117:      err.code = 'EINTEGRITY'
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/ssri/lib/index.js:454:          code: 'EINTEGRITY',
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/ssri/lib/index.js:477:    err.code = 'EINTEGRITY'
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/ssri/lib/index.js:494:        code: 'EINTEGRITY',
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/content/write.js:202:  err.code = 'EINTEGRITY'
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/content/read.js:161:  err.code = 'EINTEGRITY'
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/verify.js:167:    if (err.code !== 'EINTEGRITY') {
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/pacote/lib/fetcher.js:189:  // Note: cacache will raise a EINTEGRITY error if the integrity doesn't match
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/pacote/lib/fetcher.js:253:    return er.code === 'EINTEGRITY' || er.code === 'Z_DATA_ERROR'
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/pacote/lib/registry.js:166:              ), { code: 'EINTEGRITY' })
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/pacote/lib/registry.js:214:                code: 'EINTEGRITYSIGNATURE',
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/make-fetch-happen/lib/cache/entry.js:349:          if (err.code === 'EINTEGRITY') {
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/make-fetch-happen/lib/cache/entry.js:354:          if (err.code === 'ENOENT' || err.code === 'EINTEGRITY') {
+  lectures du cache par empreinte (cacache) :
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/content/read.js:12:async function read (cache, integrity, opts = {}) {
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/content/read.js:31:    throw integrityError(sri, cpath)
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/content/read.js:54:function readStream (cache, integrity, opts = {}) {
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/content/read.js:159:function integrityError (sri, path) {
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:9:const read = require('./content/read')
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:43:  const memoized = memo.get.byDigest(cache, key, opts)
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:50:    memo.put.byDigest(cache, key, res, opts)
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:54:module.exports.byDigest = getDataByDigest
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:113:  const memoized = memo.get.byDigest(cache, integrity, opts)
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:125:    memoStream.on('collect', data => memo.put.byDigest(
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:135:module.exports.stream.byDigest = getStreamDigest
+    /nix/store/b71pp6v8…-nodejs-24.22.3/lib/node_modules/npm/node_modules/cacache/lib/get.js:168:module.exports.copy.byDigest = copyByDigest
+  ce que pacote écrit (fetcher.js) :
+    195:    log.http(
+    302:          log.warn('tarball', `cached data for ${
+    318:        log.silly('tarball', `no local data for ${
+    330:              log.warn('tarball', `tarball data for ${
+    396:        log.warn('tar', er.message)
+    397:        log.silly('tar', er)
+    453:        log.warn('tar', code, msg)
+    454:        log.silly('tar', code, msg, data)
+       290	  //
+       291	  // This should never be overridden by child classes, but it is public.
+       292	  tarballStream (streamHandler) {
+       293	    // Only short-circuit via cache if we have everything else we'll need,
+       294	    // and the user has not expressed a preference for checking online.
+       295	
+       296	    const fromCache = (
+       297	      !this.preferOnline &&
+       298	      this.integrity &&
+       299	      this.resolved
+       300	    ) ? streamHandler(this.#tarballFromCache()).catch(er => {
+       301	        if (this.isDataCorruptionError(er)) {
+       302	          log.warn('tarball', `cached data for ${
+       303	          this.spec
+       304	        } (${this.integrity}) seems to be corrupted. Refreshing cache.`)
+       305	          return this.cleanupCached().then(() => {
+       306	            throw er
+       307	          })
+       308	        } else {
+       309	          throw er
+       310	        }
+       311	      }) : null
+       312	
+       313	    const fromResolved = er => {
+       314	      if (er) {
+       315	        if (!this.isRetriableError(er)) {
+       316	          throw er
+       317	        }
+       318	        log.silly('tarball', `no local data for ${
+       319	          this.spec
+       320	        }. Extracting by manifest.`)
+       321	      }
+       322	      return this.resolve().then(() => promiseRetry(tryAgain =>
+       323	        streamHandler(this.#istream(this[_.tarballFromResolved]()))
+       324	          .catch(streamErr => {
+       325	          // Most likely data integrity.  A cache ENOENT error is unlikely
+       326	          // here, since we're definitely not reading from the cache, but it
+       327	          // IS possible that the fetch subsystem accessed the cache, and the
+       328	          // entry got blown away or something.  Try one more time to be sure.
+       329	            if (this.isRetriableError(streamErr)) {
+       330	              log.warn('tarball', `tarball data for ${
+       331	              this.spec
+       332	            } (${this.integrity}) seems to be corrupted. Trying again.`)
+       333	              return this.cleanupCached().then(() => tryAgain(streamErr))
+       334	            }
+       335	            throw streamErr
+       336	          }), { retries: 1, minTimeout: 0, maxTimeout: 0 }))
+       337	    }
+       338	
+       339	    return fromCache ? fromCache.catch(fromResolved) : fromResolved()
+       340	  }
+  lecture du cache par empreinte et erreur posée (cacache, ssri, pacote) :
+        12	async function read (cache, integrity, opts = {}) {
+        13	  const { size } = opts
+        14	  const { stat, cpath, sri } = await withContentSri(cache, integrity, async (cpath, sri) => {
+        15	    // get size
+        16	    const stat = size ? { size } : await fs.stat(cpath)
+        17	    return { stat, cpath, sri }
+        18	  })
+        19	
+        20	  if (stat.size > MAX_SINGLE_READ_SIZE) {
+        21	    return readPipeline(cpath, stat.size, sri, new Pipeline()).concat()
+        22	  }
+        23	
+        24	  const data = await fs.readFile(cpath, { encoding: null })
+        25	
+        26	  if (stat.size !== data.length) {
+        27	    throw sizeError(stat.size, data.length)
+        28	  }
+        29	
+        30	  if (!ssri.checkData(data, sri)) {
+        31	    throw integrityError(sri, cpath)
+        32	  }
+        33	
+        34	  return data
+        35	}
+       159	function integrityError (sri, path) {
+       160	  const err = new Error(`Integrity verification failed for ${sri} (${path})`)
+       161	  err.code = 'EINTEGRITY'
+       162	  err.sri = sri
+       163	  err.path = path
+       164	  return err
+       165	}
+       110	      err.code = 'EBADSIZE'
+       111	      err.found = this.size
+       112	      err.expected = this.expectedSize
+       113	      err.sri = this.sri
+       114	      this.emit('error', err)
+       115	    } else if (this.sri && !match) {
+       116	      const err = new Error(`${this.sri} integrity checksum failed when using ${this.algorithm}: wanted ${this.digests} but got ${newSri}. (${this.size} bytes)`)
+       117	      err.code = 'EINTEGRITY'
+       118	      err.found = newSri
+       119	      err.expected = this.digests
+       120	      err.algorithm = this.algorithm
+       470	    err.code = 'EBADSIZE'
+       471	    err.found = data.length
+       472	    err.expected = opts.size
+       473	    err.sri = sri
+       474	    throw err
+       475	  } else {
+       476	    const err = new Error(`Integrity checksum failed when using ${algorithm}: Wanted ${sri}, but got ${newSri}. (${data.length} bytes)`)
+       477	    err.code = 'EINTEGRITY'
+       478	    err.found = newSri
+       479	    err.expected = sri
+       480	    err.algorithm = algorithm
+       185	    }))
+       186	  }
+       187	
+       188	  // private
+       189	  // Note: cacache will raise a EINTEGRITY error if the integrity doesn't match
+       190	  #tarballFromCache () {
+       191	    const startTime = Date.now()
+       192	    const stream = cacache.get.stream.byDigest(this.cache, this.integrity, this.opts)
+       193	    const elapsedTime = Date.now() - startTime
+       194	    // cache is good, so log it as a hit in particular since there was no fetch logged
+       195	    log.http(
+       248	      : this.defaultIntegrityAlgorithm
+       249	  }
+       250	
+       251	  // TODO: check error class, once those are rolled out to our deps
+       252	  isDataCorruptionError (er) {
+       253	    return er.code === 'EINTEGRITY' || er.code === 'Z_DATA_ERROR'
+       254	  }
+       255	
+       256	  // override the types getter
+       257	  get types () {
+       258	    return false
+       259	  }
+       260	
+       261	  #assertType () {
+       262	    if (this.types && !this.types.includes(this.spec.type)) {
+       263	      throw new TypeError(`Wrong spec type (${
+       264	        this.spec.type
+       265	      }) for ${
+       266	        this.constructor.name
+       267	      }. Supported types: ${this.types.join(', ')}`)
+       268	    }
+       269	  }
+       270	
+       271	  // We allow ENOENTs from cacache, but not anywhere else.
+       272	  // An ENOENT trying to read a tgz file, for example, is Right Out.
+       273	  isRetriableError (er) {
+       274	    // TODO: check error class, once those are rolled out to our deps
+       275	    return this.isDataCorruptionError(er) ||
+       276	      er.code === 'ENOENT' ||
+       277	      er.code === 'EISDIR'
+       278	  }
+       279	
+       280	  // Mostly internal, but has some uses
+       155	          // otherwise we end up breaking if we have saved a sha512
+       156	          // previously for the tarball, but the manifest only
+       157	          // provides a sha1, which is possible for older publishes.
+       158	          // Otherwise, this is almost certainly a case of holding it
+       159	          // wrong, and will result in weird or insecure behavior
+       160	          // later on when building package tree.
+       161	          for (const algo of Object.keys(this.integrity)) {
+       162	            if (distIntegrity[algo]) {
+       163	              throw Object.assign(new Error(
+       164	                `Integrity checksum failed when using ${algo}: ` +
+       165	                `wanted ${this.integrity} but got ${distIntegrity}.`
+       166	              ), { code: 'EINTEGRITY' })
+       167	            }
+       168	          }
+       169	        }
+       170	        // made it this far, the integrity is worthwhile.  accept it.
+  journal complet de npm (fichier) :
+       100	      this.#logStream = null
+       101	    }
+       102	  }
+       103	
+       104	  #logHandler = (level, ...args) => {
+       105	    // Ignore pause and resume events since we write everything to the log file
+       106	    if (level === 'pause' || level === 'resume') {
+       107	      return
+       108	    }
+       109	
+       110	    // If the stream is ended then do nothing
+       111	    if (!this.#logStream) {
+       112	      return
+       113	    }
+       114	
+       115	    if (this.#isBuffered) {
+       116	      // Cant do anything but buffer the output if we don't have a file stream yet
+       117	      this.#logStream.push([level, ...args])
+       118	      return
+       119	    }
+       120	
+       121	    const logOutput = this.#formatLogItem(level, ...args)
+       122	    if (logOutput === null) {
+       123	      return
+       124	    }
+       125	
+    64:    log.verbose('logfile', `logs-max:${logsMax} dir:${this.#path}`)
+    104:  #logHandler = (level, ...args) => {
+    106:    if (level === 'pause' || level === 'resume') {
+    117:      this.#logStream.push([level, ...args])
+    121:    const logOutput = this.#formatLogItem(level, ...args)
+    142:  #formatLogItem (level, title, ...args) {
+    144:    if (level === log.KEYS.timing && !this.#timing) {
+    149:    const prefix = [this.#totalLogCount++, level, title || null]
+[2026-12-01T22:17:57Z] M8 : FOD de npm de la septième passe (copie de travail gardée n-npm-fetch8)
+  ns0 : NPM_FETCHER_VERSION 1 ; fetcherVersion 1 ; SSL_CERT_FILE /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt ; outputHash sha256-AAAAAAAAAAAAA…
+  nv9 : NPM_FETCHER_VERSION 1 ; fetcherVersion 1 ; SSL_CERT_FILE /no-cert-file.crt ; outputHash sha256-hzMwAy22PZSRE…
+[2026-12-01T22:17:57Z] M9 : proxy-mitm.py, réponses de redirection
+  /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/proxy-mitm.py : sha256 8cc52e883eecb0aa44545938cc124c2f84a500bfa5aaec7ad176fdea36f96e44 ; 336 lignes
+  lignes qui lisent l'en-tête Location : 0
+    16:#   RÉP <hôte> <chemin> statut <code> longueur <octets du corps> encodage <Content-Encoding ou aucun> sha1 <hex> sha512 <hex>
+    24:#  RÉP garde les empreintes du corps reçu de l'amont ; une ligne de plus est écrite :
+    303:            note(f"n{n} RÉP {hote} {chemin} statut {statut} longueur {len(corps)} "
+CODE DE SORTIE 0
+2026-12-01T22:17:57Z

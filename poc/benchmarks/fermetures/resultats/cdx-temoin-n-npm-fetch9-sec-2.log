@@ -1,0 +1,27 @@
+2026-12-01T22:28:14Z
+[2026-12-01T22:28:14Z] mode sec ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; G9 de la septième passe (journal cdx-temoin-n-npm-fetch8-1.log) : sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c=
+[2026-12-01T22:28:14Z] sources
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch9/src
+  verrou identique à celui de la septième passe : oui
+  verrou NR : entrées hors racine 72 ; sans resolved node_modules/debug ; intégrité de debug gardée : sha512- ; égal au verrou d'origine une fois resolved de debug retiré des deux : oui ; autres fichiers identiques : oui
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch9/src-sg
+  verrou SG : entrées hors racine 81 ; entrées git : node_modules/is-positive ; entrées du registre (https) sans intégrité : node_modules/debug ; égal au verrou du corpus une fois l'intégrité de debug retirée des deux : oui
+  hôtes des adresses du verrou SG : github.com 2 registry.npmjs.org 68 
+  intégrité de debug dans le verrou : sha512-PRWFHuSU3eDtQJPvn… ; chemin au cache : sha512/3d/15/851ee494dde… ; entrée témoin pour NE2 : node_modules/@types/prop-types
+[2026-12-01T22:28:15Z] dérivations
+  NE0 : /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv ; égale à la NV9 de la septième passe (préfixe du journal) : oui
+  NR0 : /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv ; NG1 : /nix/store/x4a0l81d…-cdx-temoin-n-npm-ng1-npm-deps.drv
+  NIC1 recalculée : /nix/store/8pw8hnh7…-cdx-temoin-n-npm-nic1-0.drv ; égale à celle du journal (préfixe) : oui
+  NE1 (sous G9 de la septième passe) : /nix/store/fzki5xc1…-cdx-temoin-n-npm-ne1-0.drv ; clés d'env qui diffèrent de NIC1 : failureHook name npm_config_loglevel out pname ; npm_config_loglevel « silly »
+  à sec, /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv : « this derivation will be built:   /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv  »
+  à sec, /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv : « this derivation will be built:   /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv  »
+  à sec, /nix/store/x4a0l81d…-cdx-temoin-n-npm-ng1-npm-deps.drv : « this derivation will be built:   /nix/store/x4a0l81d…-cdx-temoin-n-npm-ng1-npm-deps.drv  »
+  copie de G9 de la septième passe /nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps : absent, invalide
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18462 0 ; 18465 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+[2026-12-01T22:28:22Z] témoin sans réseau du mode gzip de proxy-mitm.py (après l'ajout de MITM_REDIR)
+  membre package/src/index.js, octet 13, 0x73 -> 0x72 ; position dans le tar 1549 ; octets différents après décompression : [1549] ; longueurs des tar égales : oui ; archive altérée relue : [('package/package.json', 31), ('package/src/index.js', 27), ('package/README.md', 4)] ; deux appels identiques : oui
+[2026-12-01T22:28:22Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T22:28:22Z

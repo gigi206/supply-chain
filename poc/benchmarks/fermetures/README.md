@@ -8431,3 +8431,128 @@ Ce qui revient au propriétaire ne change pas. L'effacement des 7 copies de banc
 - dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, les dossiers que relisent des scripts : `n-gomod-conso`, `n-npm-fetch8` (sans le certificat de banc, déjà effacé) et `n-gosum4`.
 
 **Aucune recommandation.**
+
+## Bornes restantes, huitième passe : cadrage et prédictions (01/12/2026, 22:33:58 UTC)
+
+**Lecture de la demande** : « continue », après une nouvelle compaction de la session. C'est lu comme aux passes précédentes : mesurer, sans privilège, ce qui reste mesurable dans la liste « Restent non mesurés » de la septième passe, et rien d'autre.
+- **Sont repris** :
+  - `gomod` : le consommateur en mode `vendor` d'une FOD altérée ; une recette dont `GOFLAGS` porte `-mod=mod` ; la suite de « go get … » que go propose, jouée hors de Nix ; le lien entre une redirection de proxy.golang.org et une connexion vers storage.googleapis.com ;
+  - npm : le code `EINTEGRITY` lui-même ; une entrée git sans intégrité (en fait : une entrée sans intégrité dans un verrou qui a une entrée git) ; une entrée du registre sans `resolved`.
+- **Ne sont pas lancés** :
+  - la FOD elle-même sous un DNS ou un pare-feu changés, et l'environnement du processus démon : privilège ;
+  - le paquet privé de yarn 4, qui demande d'envoyer un nom privé au registre public ;
+  - le lien avec storage.googleapis.com **dans la FOD** de GPX et GPY : il est mesuré hors de Nix (GL), avec le même go ;
+  - `importNpmLock` sur une entrée git : son `fetchGit` passe par SSH pour une adresse `git+ssh`, ce qui toucherait l'identité SSH du poste. C'est déjà relevé le 30/11 (« Permission denied (publickey) », journal 2 du témoin npm) ;
+  - un consommateur `importNpmLock` du verrou sans `resolved` : seule l'évaluation est mesurée (IR0). npm est mesuré par le consommateur de `fetchNpmDeps` (NRC).
+
+**Conseiller** : indisponible, l'appel fait avant le cadrage a été refusé. Le plan n'a pas été relu par lui. Les verdicts seront relus par un sous-agent en lecture seule, comme aux sixième et septième passes.
+
+**Lectures**, sans privilège ni réseau, avant toute prédiction : script [`n-bornes9-lecture.sh`](cdx-temoins/n-bornes9-lecture.sh), journaux [cdx-temoin-n-bornes9-lecture-1](resultats/cdx-temoin-n-bornes9-lecture-1.log) et [cdx-temoin-n-bornes9-lecture-2](resultats/cdx-temoin-n-bornes9-lecture-2.log).
+- Le premier journal ne trouvait pas où npm pose `EINTEGRITY` (M7 vide). Dans nodejs, les fichiers de npm sont des liens symboliques vers `nodejs-slim-…-npm`, et `grep -r` ne les suit pas. Le script passe à `grep -R` (note datée), et le second journal fait foi.
+
+Ce qu'elles donnent :
+- **M1, buildGoModule** (`module.nix`) :
+  - en mode `vendor`, la FOD lance `go mod vendor` (l. 163 à 168) et installe le dossier `vendor` (l. 189) ; en `proxyVendor`, `go mod download` (l. 157 à 161) ;
+  - la FOD hérite de l'`env` de la dérivation (l. 119), donc de son `GOFLAGS` ;
+  - `GOFLAGS` est calculé depuis l'argument `GOFLAGS` (l. 240 à 250). En mode `vendor`, il reçoit `-mod=vendor` ; le consommateur copie la FOD en `vendor` (l. 280 et 281).
+- **M2, go 1.27.4** (`init.go`, l. 1574 à 1589) :
+  - `go get` et `go mod download` tournent en `-mod=mod` ; **`go mod vendor` tourne en `readonly`** ;
+  - `mustHaveSums` ne vaut qu'en `readonly` (`import.go`, l. 830 à 832) ;
+  - un drapeau de `GOFLAGS` que la commande ne définit pas est ignoré (`goflags.go`, l. 114 à 117). `go mod vendor` ne définit pas `-mod` (`vendor.go`, l. 61 à 65 ; `flag.go`, l. 75 à 79).
+- **M3, empreinte dans le binaire** : hors mode `vendor`, go écrit pour chaque module l'empreinte du fichier `.ziphash` de son cache de modules (`load/pkg.go`, l. 2391 et 2392 ; `fetch.go`, l. 986 à 1005). En mode `vendor`, aucune.
+- **M4, prefetch-npm-deps** :
+  - une entrée sans `resolved` est laissée hors du cache, avec un avertissement (`lock.rs`, l. 14 à 36 et 54 à 62) ;
+  - une entrée git hébergée est récupérée sur codeload **pendant la lecture du verrou** (`parse/mod.rs`, l. 140 à 142), sans intégrité (l. 212 à 217) ;
+  - une entrée du registre sans intégrité fait paniquer (l. 172 à 178) ;
+  - les packuments ne sont mis au cache qu'à partir de la version 2 du récupérateur (`main.rs`, l. 470 à 479). Les FOD de la septième passe sont en version 1 (M8) ;
+  - sous une empreinte réelle, `SSL_CERT_FILE` vaut `/no-cert-file.crt` (`prefetch-npm-deps/default.nix`, l. 330).
+- **M5, importNpmLock** : une entrée sans `resolved` donne `null`, sans erreur (l. 37 et 79 à 80). Une entrée git passe par le `fetchGit` intégré (l. 60 à 74).
+- **M6, crochet de npm** : validation du verrou, réécriture du verrou, cache rendu écrivable, puis `npm ci` (l. 61, 100, 111 à 114, 125 à 127).
+- **M7, `EINTEGRITY`** :
+  - le code est posé par ssri (`index.js`, l. 117 et 477) et par la lecture du cache de cacache (`content/read.js`, l. 161) ;
+  - pacote n'en écrit que deux messages, sans le code : `log.warn` (l. 302 à 304 et 330 à 332). Il écrit aussi un `log.silly`, « no local data … » (l. 318 à 320) ;
+  - make-fetch-happen retire le contenu et l'entrée du cache sur `EINTEGRITY` ou `ENOENT`, sans rien écrire (`cache/entry.js`, l. 349 à 354).
+- **M9, proxy-mitm.py** : il ne lisait pas l'en-tête `Location`. Une ligne `REDIR` est ajoutée sous la variable `MITM_REDIR=1` (note datée), avec l'hôte cible seul, sans chemin ni partie requête. Sans cette variable, rien ne change.
+
+**Correction de la septième passe, relevée par le passage à sec `n-gomod9-sec-1`** : « une recette dont `GOFLAGS` porte `-mod=mod`, que `module.nix` laisse passer avec un avertissement » est faux dans ce nixpkgs.
+- Passé en argument, `GOFLAGS` fait échouer l'évaluation, **même vide** : « The `env` attribute set cannot contain any attributes passed to derivation ».
+- La cause : `module.nix` ne l'exclut pas des arguments de la dérivation (`excludeDrvArgNames`, l. 11 à 13) et le pose aussi dans `env` (l. 240).
+- Aucun fichier `.nix` de `pkgs` ne passe `GOFLAGS = [ … ]` : 0 fichier (`n-gomod9-sec-4`, section GE). 6 fichiers posent `GOFLAGS =` hors de `build-support/go`, dans `env` ou pour d'autres constructeurs ; ils ne sont pas lus un par un.
+- Ce sont maintenant deux témoins d'évaluation, GE1 et GE2. Les consommateurs `-mod=mod` reçoivent `GOFLAGS` par `overrideAttrs`, après le calcul de `module.nix`.
+
+**Essais** (scripts [`n-gomod9.sh`](cdx-temoins/n-gomod9.sh) avec [`n-gomod9.nix`](cdx-temoins/n-gomod9.nix), et [`n-npm-fetch9.sh`](cdx-temoins/n-npm-fetch9.sh) avec [`npm-consommateur.nix`](cdx-temoins/npm-consommateur.nix), complété de `journalComplet`, et [`npm-integrite.js`](cdx-temoins/npm-integrite.js)) :
+
+| Essai | Ce qui est fait |
+|---|---|
+| GE1 | recette de `proxyvendor.nix` réécrite, argument `GOFLAGS = [ "-mod=mod" ]`, évaluée seulement |
+| GE2 | la même, `env.GOFLAGS = "-mod=mod"`, évaluée seulement |
+| GV3 | FOD en mode `vendor`, source d'origine, `GOPROXY=file://` sur l'ancienne sortie, `GOSUMDB=off`, empreinte fausse : témoin |
+| GV0 | la même par la voie de T1B : source de T1B (`go.sum` sans la ligne du zip), proxy altéré d'abord |
+| GV2 | source d'origine (`go.sum` avec la ligne), proxy altéré d'abord |
+| GM0 | consommateur `proxyVendor`, `GOFLAGS` « -mod=mod -trimpath » par `overrideAttrs`, source de T1B, modules d'origine : témoin apparié |
+| GM1 | le même, FOD de T1B (contenu altéré) |
+| GM2 | source d'origine, FOD de T1B |
+| T9 | curl à travers `proxy-mitm.py` vers proxy.golang.org : témoin du banc de GL |
+| GL | `go mod download -x -json google.golang.org/api@v0.316.0`, hors module, configuration par défaut de go, à travers `proxy-mitm.py` (`MITM_REDIR=1`, sans altération) |
+| GG | `go get -x google.golang.org/api/internal@v0.316.0` dans une copie de la source de T1B, configuration par défaut de go (`GOENV=off`, `HOME` de banc), à travers `proxy-journal.py` |
+| NE0 | NV9 rejouée telle quelle (même dérivation), pour refaire la copie au contenu altéré sous G9 |
+| NE2 | lecture de cette copie par le cacache de npm, à l'intégrité de debug et à celle d'une entrée témoin |
+| NE1 | NIC1 avec le journal complet de npm (`npm_config_loglevel=silly`, fichiers `_logs` écrits au journal sur un échec) |
+| NR0 | FOD de `fetchNpmDeps`, verrou sans `resolved` pour debug (intégrité gardée), empreinte fausse, à travers `proxy-journal.py` |
+| NRC | consommateur, `npmDeps` = la copie de NR0 sous son « got: » |
+| IR0 | `importNpmLock` évalué sur ce verrou |
+| NG1 | FOD de `fetchNpmDeps`, verrou du scénario `npm_smoketest_lockfile3` du corpus (entrée git `is-positive`), intégrité de `node_modules/debug` retirée, empreinte fausse, à travers `proxy-journal.py` |
+
+GG et GL ont été séparés avant tout lancement. Un `go get` de paquet interroge aussi comme modules les préfixes de son chemin. Un « non trouvé » de proxy.golang.org renvoie alors go vers `direct`, vers des hôtes que le certificat de banc ne couvre pas. `go mod download` d'un chemin de module n'a pas de candidats.
+
+**Passages à sec** :
+- `gomod` :
+  - `n-gomod9-sec-1` : évaluation en échec (correction ci-dessus) ;
+  - `n-gomod9-sec-2` : conforme. T1B recalculée égale à celle du journal `n-gosum4-1` ; les consommateurs ne diffèrent de la recette d'origine que par `GOFLAGS`, la source, `goModules` et le nom ;
+  - `n-gomod9-sec-3` : conforme, après la séparation de GG et GL ;
+  - `n-gomod9-sec-4` : conforme, après l'ajout du compte des recettes qui passent `GOFLAGS`.
+- npm :
+  - `n-npm-fetch9-sec-1` : aucune autre entrée du verrou n'a d'intégrité sha512, le témoin de NE2 était vide (corrigé, note datée) ;
+  - `n-npm-fetch9-sec-2` : conforme. NE0 égale à la NV9 de la septième passe, NIC1 recalculée égale à celle du journal, NE1 ne diffère de NIC1 que par `failureHook`, `npm_config_loglevel` et le nom ; témoin sans réseau du mode gzip conforme après l'ajout de `MITM_REDIR`.
+
+**Prédictions** :
+
+| Essai | Prédit |
+|---|---|
+| GE1 | code 1 ; « cannot contain any attributes passed to derivation » ; avertissement « use `proxyVendor` … » (déjà vus à sec, rejoués au lancement) |
+| GE2 | code 0 ; `GOFLAGS` de la dérivation « -trimpath » : la valeur de la recette est remplacée sans message |
+| GV3 | « hash mismatch » 1 ; un « got: » V0 ; « missing go.sum entry » 0 ; « checksum mismatch » 0 ; copie sous V0 valide, avec `modules.txt` et le dossier du module, sans le fichier altéré |
+| GV0 | code 1 ; « missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt (imported by google.golang.org/api/internal) » ; aucun « go: downloading » du module ; « checksum mismatch » 0 ; aucun « got: » |
+| GV2 | code 1 ; « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2k…`, `go.sum: h1:BKLDdbWS…`, « SECURITY ERROR » ; aucun « got: » |
+| GM0 | code 0 ; « missing go.sum entry » 0 ; un « go: downloading » du module ; sortie valide ; `go version -m` : `cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS…` |
+| GM1 | T1B reconstruite (1 « building »), valide, zip altéré, `.ziphash` `h1:DNRXq2k…` ; code 0 ; un « go: downloading » du module ; sortie valide ; `go version -m` : `… v0.3.1 h1:DNRXq2k…`. **Altération acceptée jusqu'au binaire**, aux conditions de T1B plus `-mod=mod` posé par `overrideAttrs` |
+| GM2 | 0 « building » de T1B ; code 1 ; « checksum mismatch », `downloaded: h1:DNRXq2k…`, `go.sum: h1:BKLDdbWS…`, « SECURITY ERROR » ; sortie absente |
+| T9 | HTTP 200 ; requête relevée par le proxy |
+| GL | code 0 ; `Sum` du JSON égal à la ligne de l'API dans le `go.sum` d'origine ; toutes les « # get » en « 200 OK » ; proxy : connexions vers proxy.golang.org et storage.googleapis.com seulement (base de sommes servie par proxy.golang.org) ; zip de l'API : réponse 302 de proxy.golang.org, `REDIR` vers storage.googleapis.com, puis une réponse 200 de storage.googleapis.com au sha512 du zip de l'ancienne sortie (52 792 091 octets) ; zip du cache de GL égal à celui de l'ancienne sortie ; 0 « TLS-CLIENT-ÉCHEC », « ÉCHEC », « REFUS », « ERREUR », « ALTÉRÉ » |
+| GG | code 0 ; `go.sum` égal au `go.sum` d'origine (seule ligne ajoutée à GR : `cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS…`) ; `go.mod` inchangé ; `.ziphash` du module `h1:BKLDdbWS…` ; au moins une « # get » de `…/sumdb/sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1` ; tunnels vers proxy.golang.org et storage.googleapis.com ; « ÉCHEC », « REFUS », « ERREUR » 0. Les issues autres que 200 et les hôtes de `direct` sont relevés sans prédiction |
+| NE0 | même dérivation que NV9 ; code 1 ; « hash mismatch » 1 ; « got: » égal au G9 de la septième passe ; une altération de forme gzip, `package/src/browser.js`, octet 3005, `0x64` → `0x65` ; copie sous G9 valide, dériveur NE0 |
+| NE2 | fichier au chemin de l'intégrité de debug présent, 13 254 octets ; lecture en flux : code `EINTEGRITY`, message « … integrity checksum failed when using sha512 … » ; lecture entière : code `EINTEGRITY`, message « Integrity verification failed for … » ; entrée témoin lue sans erreur, des deux façons |
+| NE1 | code 1 ; « seems to be corrupted » 2 ; « no local data for » au moins 1 ; **`EINTEGRITY` 0, journal complet de npm compris** ; « integrity checksum failed » 0 ; « Integrity verification failed » 0 ; `ENOTCACHED` au moins 1 ; au moins un fichier de journal de npm écrit ; « npm failed to install dependencies » 1 ; sortie absente |
+| NR0 | « warning: 1 out of 72 packages (1.4%) are missing 'resolved' URLs and will not be cached. », puis « - debug » ; « hash mismatch » 1 ; « got: » différent de NH ; tunnels vers registry.yarnpkg.com, **0 vers registry.npmjs.org** (debug y était la seule entrée) ; copie valide, avec un fichier de contenu de moins que la copie sous G9 et aucun contenu à l'intégrité de debug ; verrou de la copie égal au verrou NR |
+| NRC | code 1 ; validation du verrou passée (« npmDepsHash is out of date » 0) ; « Fixing lockfile » 1 ; « seems to be corrupted » 0 ; `ENOTCACHED` au moins 1, sur le packument `https://registry.npmjs.org/debug` ; « npm failed to install dependencies » 1 ; sortie absente |
+| IR0 | code 0 ; une dérivation `…-sources.drv` ; aucune ligne d'erreur |
+| NG1 | code 1 ; panique « non-git dependencies should have associated integrity » ; aucun « got: » ; tunnels : **au moins un vers codeload.github.com**, 0 vers registry.npmjs.org, 0 vers github.com ; chemin demandé absent |
+
+Pour NG1, la récupération de codeload pendant la panique dépend de l'ordre des tâches de rayon. La prédiction suit la lecture : les tâches sœurs finissent avant que la panique remonte.
+
+**Réseau** :
+- npm : NE0 à travers le proxy à terminaison TLS (environ 1 Mo, comme NV9) ; NR0 et NG1 à travers le proxy journal ;
+- `gomod` : T9, GL et GG. GL tire environ 53 Mo depuis storage.googleapis.com. GG tire les modules du paquet de l'API, et peut-être des hôtes de `direct`.
+
+**Certificats de banc** : faits par openssl sous `~/.cache` (dossier 700, clé 600), jamais écrits au journal ni dans git. Chaque script efface le sien en fin de course, avec l'heure au journal.
+
+**Copies de banc attendues** :
+- la copie de GV3 ;
+- la sortie de T1B, reconstruite ;
+- les sorties de GM0 et GM1 ;
+- les copies sous G9 et sous le « got: » de NR0 ;
+- les dossiers `n-gomod9` (copies de GG et GL) et `n-npm-fetch9` sous `~/.cache`.
+
+Leur effacement sera demandé après les verdicts.
+
+**Aucune recommandation.** « Faisable » n'est pas « adopté ».

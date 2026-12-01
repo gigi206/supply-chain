@@ -33,19 +33,27 @@
 #   MEMBRE <hôte> <chemin> <nom du membre> octet <position dans le membre> <avant>-><après>
 #  Si le corps ne se décompresse pas ou n'a aucun membre .js, il part tel que reçu, avec la ligne NON-ALTÉRÉ <hôte> <chemin>.
 #  Sans 6e argument, rien ne change.)
+# (Ajouté le 01/12/2026 pour la huitième passe : si la variable d'environnement MITM_REDIR vaut 1, toute réponse de statut
+#  3xx ajoute, après sa ligne RÉP, une ligne
+#   REDIR <hôte> <chemin> statut <code> vers <hôte de l'en-tête Location, ou « relative », ou « aucune »>
+#  sans le chemin ni la partie requête de l'adresse cible (une adresse signée n'est jamais écrite). Sans cette variable,
+#  rien ne change.)
 import gzip
 import hashlib
 import io
+import os
 import socket
 import ssl
 import sys
 import tarfile
 import threading
+import urllib.parse
 import zlib
 
 port, journal, certificat, cle = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
 a_alterer = sys.argv[5] if len(sys.argv) > 5 else None
 mode_gzip = len(sys.argv) > 6 and sys.argv[6] == "gzip"
+releve_redir = os.environ.get("MITM_REDIR") == "1"
 verrou = threading.Lock()
 numero = [0]
 
@@ -303,6 +311,10 @@ def client(c):
             note(f"n{n} RÉP {hote} {chemin} statut {statut} longueur {len(corps)} "
                  f"encodage {rep.get('content-encoding', 'aucun')} "
                  f"sha1 {hashlib.sha1(corps).hexdigest()} sha512 {hashlib.sha512(corps).hexdigest()}")
+            if releve_redir and str(statut).isdigit() and 300 <= int(statut) < 400:
+                loc = rep.get("location", "")
+                vers = (urllib.parse.urlsplit(loc).hostname or "relative") if loc else "aucune"
+                note(f"n{n} REDIR {hote} {chemin} statut {statut} vers {vers}")
             if mode_gzip and a_alterer == chemin:
                 if alteration:
                     envoye, position, membre, dans_membre, avant, apres = alteration
