@@ -426,3 +426,44 @@ réponse à « Je commite les 5 clés publiques neuves et dates-git.tsv ? ». Re
 (Chains, scanner, VEX, témoin G6) et `tsa-chaine.pem` (deux certificats), aucune clé privée ; `dates-git.tsv` est celui que la
 pose a copié sur la VM (`kpi-pose.sh` l. 44 et 134). Restent sur accord nommé : `releve-dates.py ecrire`, VEX re-signés,
 `releve-zot.sh`, choix sur la 09.
+
+## Après le rejeu : VEX re-signés (prédiction de 2026-12-01T20:08:19Z), NON LANCÉE
+
+Accord nommé du propriétaire, verbatim, à 2026-12-01T20:04:58Z (journal de la session) : « Re-signe les VEX », en réponse à
+la liste des suites (« C'est une signature et un push vers Zot »). Il ne couvre pas le Job de scan qui appliquerait le VEX
+(pod dans le cluster) : question à part.
+
+**Liste recomptée à sec** (protocole, « Après le rejeu »), par lecture anonyme du vrai Zot (`192.168.161.13:5000`) le 01/12,
+avant cette prédiction (heure de lecture non relevée) :
+- dans `builds/` : `sample-app@f5e6bcb0…`, `sample-app-deb@17cc214b…` et `sample-app-rpm@07b7bd6f…` (le rpm n'a jamais eu de VEX) ;
+- `f5e6bcb0` et `17cc214b` portent chacun 2 referrers de scan (`builds/scan/…`) et aucun VEX : aucun dépôt `builds/vex/…`
+  au catalogue ;
+- `3a7ca1b1`, `60f25f5c` et `734e2abd` : 404. Sans scan signé, `signer-vex.sh` les refuserait : ils ne sont pas re-signés.
+
+Deux documents, donc : `vex/sample-app-f5e6bcb0.json` (VEX chi de l'image, validé et signé le 24/11) et
+`vex/sample-app-deb-17cc214b.json` (VEX chi du deb, R9 de la 07d, signé le 30/11 sous `5639b111`).
+
+**Dans le dépôt, avant lancement** (commités avec cette prédiction) :
+- horodatages des deux documents remis à vide par `jq` (`piece8-signer.sh` l'exige et compare à `HEAD`) ; sha256 (16) obtenus :
+  `4297ba587b615261` et `77068ed4b59db59c`, égaux aux valeurs validées lues dans les journaux de signature du 24/11 et du 30/11 ;
+- `piece8-signer.sh` : variable facultative `SUF` dans le nom du journal (vide par défaut : comportement inchangé), car les
+  journaux du premier passage existent et ne sont jamais réécrits. `bash -n` passe ; `shellcheck` : les 3 mêmes avis (info)
+  qu'à `HEAD`.
+
+**Commandes**, dans cet ordre (racine du dépôt) :
+1. `SUF=2 mise exec -- bash poc/bricks/07a-sbom-grype/piece8-signer.sh prealables <document> <sha256 (16)>` pour chacun ;
+2. si les deux sont sans écart : `SUF=2 ACCORD='Re-signe les VEX' mise exec -- bash …/piece8-signer.sh signer <document> <sha256 (16)>`,
+   `f5e6bcb0` puis `17cc214b`.
+
+| N° | Attendu | Confiance |
+|---|---|---|
+| V1 | `prealables`, chaque document : 0 écart (sha256, horodatages vides, binaire `bao`, mots de passe présents par `test -s`, `poc-vex` à 200 sur `/v2/`, juge `7dde1a8ed457f254`, redirection ouverte puis fermée, copie horodatée acceptée en code 0, `PUBLIES\|0`) | Moyenne pour « copie acceptée » : clé du scanner neuve et base de Grype du jour (le juge croise noms, alias et sous-composants avec le scan signé du rejeu) ; haute pour le reste |
+| V2 | `signer`, chaque document : 0 écart ; connexion `proprietaire` en code 0, politique `vex-signature`, 900 s ; `PUBLIE\|` une fois ; révocation de soi en code 0 ; redirection fermée ; relecture `PUBLIES\|5` | Moyenne pour la connexion : OpenBao est recréé, les étapes « 07b (clé VEX) » et « 07b (accès VEX) » sont passées en code 0 dans `go-amont-1-reprise-2`, mais aucun login n'a été fait depuis |
+| V3 | Zot relu après : un referrer VEX par digest dans `builds/vex/sample-app` et `builds/vex/sample-app-deb` | Haute si V2 |
+| V4 | Échéances : horodatage neuf + 30 jours (vers le 2026-12-31), et non plus le 2026-12-24 ou le 2026-12-30 | Haute |
+
+Cas d'échec : un `KO` aux préalables arrête tout, rien n'est signé. Après l'horodatage du document, un `KO` laisse le document
+horodaté : il sera remis à vide par `jq` et le passage suivant prendra `SUF=3`. Le journal `KO` reste tel quel.
+
+Ce que la signature seule ne fait pas : Grafana (« écartées par un VEX ») ne change qu'au scan suivant de chaque digest. Soit un
+Job créé depuis le CronJob (accord à part), soit le passage planifié de 11:15Z le 2026-12-02.

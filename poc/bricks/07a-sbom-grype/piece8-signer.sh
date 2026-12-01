@@ -15,7 +15,8 @@
 # Le registre est lu et écrit par 192.168.161.13:5000 (sc-stockage.poc.test ne se résout pas sur l'hôte, note du 23/11).
 # Les lignes de journal évitent les mots « jeton » et « token » (le jeton y est dit « secret »).
 # Usage (racine du dépôt) : [ACCORD='…'] piece8-signer.sh prealables|signer <vex/…json> <sha256 attendu du document, 16 premiers>
-#   journal : resultats/piece8-signer-<étape>-<nom du document>.log (refus s'il existe)
+#   journal : resultats/piece8-signer-<étape>-<nom du document>[-$SUF].log (refus s'il existe) ; SUF facultatif (ajout du
+#   2026-12-01, VEX re-signés après le rejeu de zéro « go-amont ») : numéro d'un nouveau passage sur le même document
 set -uo pipefail
 export LC_ALL=C
 [ $# = 3 ] || { echo "usage : piece8-signer.sh prealables|signer <vex/…json> <sha256 attendu (16)>" >&2; exit 2; }
@@ -24,7 +25,7 @@ case $E in prealables | signer) ;; *) echo "étape inconnue : $E" >&2; exit 2 ;;
 R=poc/bricks/07a-sbom-grype
 test -f "$DOC" || { echo "document introuvable : $DOC" >&2; exit 2; }
 NOM=$(basename "$DOC" .json)
-J=$R/resultats/piece8-signer-$E-$NOM.log
+J=$R/resultats/piece8-signer-$E-$NOM${SUF:+-$SUF}.log   # SUF (facultatif, ajout du 01/12) : nouveau passage, journaux jamais réécrits
 test ! -e "$J" || { echo "existe déjà : $J" >&2; exit 1; }
 if [ "$E" = signer ] && [ -z "${ACCORD:-}" ]; then echo "signer : ACCORD (phrase du propriétaire) absent, rien n'est fait" >&2; exit 2; fi
 S7=$HOME/.cache/supply-chain-poc/07a/secrets
