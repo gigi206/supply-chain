@@ -597,3 +597,20 @@ Calcul à sec, sur git seul : un script du scratchpad importe `recalcul` et rejo
 
 Sur un écart : rien n'est corrigé, le fichier écrit est gardé hors commit et l'écart est relevé. Reste hors de cet accord : la
 copie de `dates-git.tsv` sur la VM du collecteur (`kpi-pose.sh` l. 44 et 134), qui demande un ssh.
+
+## Résultat de `releve-dates.py ecrire` (note de 2026-12-01T20:43:10Z)
+
+Prédiction commitée en `3122e2ed`. Lancé de 2026-12-01T20:42:43Z à 2026-12-01T20:42:50Z (bornes relevées par `date -u` dans la
+commande), par `mise exec -- python3 -I poc/bricks/20-kpi/releve-dates.py ecrire`.
+
+| Cas | Obtenu | Verdict |
+|---|---|---|
+| D1 | « écrit : 5 clés, 24 pins », code 0 | tenu |
+| D2 | `chains.pub` `815d0fbe…`, `scanner.pub` `1315a256…`, `vex.pub` `89a2e030…`, `tsa.pem` `0d27011c…`, datées 1796154991 | tenu |
+| D3 | `vsa.pub` absente du diff, donc inchangée (`b3e9f64b…`, 1793700136) | tenu |
+| D4 | aucune ligne `pin` dans le diff | tenu |
+| D5 | `git diff` : 4 lignes retirées, 4 ajoutées, toutes `cle` | tenu |
+
+**D1 à D5 tenues, 0 écart.** Le relevé versionné porte maintenant les clés du rejeu. La copie sur la VM du collecteur
+(`/etc/kpi/dates-git.tsv`, posée par `kpi-pose.sh`) n'est pas mise à jour : elle demande un ssh, hors de cet accord. `verifier`
+n'a pas été lancé. Reste sur accord nommé : le choix sur la 09.
