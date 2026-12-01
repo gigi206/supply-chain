@@ -54,3 +54,7 @@ Notes datées : [`resultats/07c-carte.md`](resultats/07c-carte.md).
 
 **Additif (note de 2026-11-26T13:41:14Z)** : réserve « scan planifié » levée par un relevé en lecture seule des Jobs gardés par
 Kubernetes (14 cas, 0 écart) ; voir la liste des réserves. Heures : 13:37:33Z à 13:41:14Z.
+
+*Note de 2026-12-01T20:11:49Z* : après le rejeu de zéro « go-amont », le VEX chi `b139ef42` de `f5e6bcb0` est perdu avec Zot. Le même document
+validé est re-signé sur « Re-signe les VEX » (clé `vex` neuve) : referrer `8c0ac6d2` de `f5e6bcb0`, échéance
+2026-12-31T20:08:59Z. Détail : `08-trust-plane/resultats/rejeu-go-amont-predictions.md`.

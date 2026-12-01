@@ -471,7 +471,7 @@ Job créé depuis le CronJob (accord à part), soit le passage planifié de 11:1
 ### VEX re-signés : résultat (écrit à 2026-12-01T20:09:49Z)
 
 Lancés sur `ad52642c`, celui de la prédiction. Un premier appel en boucle (entre 20:08:19Z, prédiction, et 20:08:39Z, premier journal ; heure non relevée) a fini en code 2 sans rien faire : sous zsh,
-`set -- $a` ne découpe pas les mots, le script a refusé ses arguments (usage) avant d'écrire un journal. Relancé commande par
+`set -- $a` ne découpe pas les mots ; seuls le code 2 et l'absence de journal neuf sont vus (sortie filtrée, message non relevé ; code 2 = usage dans le script, déduit). Relancé commande par
 commande.
 
 | N° | Mesure | Verdict |
@@ -485,4 +485,4 @@ Documents du dépôt horodatés par le script (seul champ écrit, contrôle « s
 `1939153e…` et `12759dce…`. Journaux : 0 ligne `jeton`, `token` ni `PRIVATE KEY` ; aucun dossier de travail restant.
 
 **Non fait** : Grafana compte encore ces entrées comme ouvertes jusqu'au prochain scan de chaque digest (Job depuis le CronJob,
-accord à part, ou passage planifié de 11:15Z le 2026-12-02), puis `entrees-scan.sh verif` (« écartées par un VEX 5 »).
+accord à part, ou passages planifiés du 2026-12-02 : `scan-sample-app` à 09:30 UTC, `scan-sample-app-deb` à 11:15 UTC, horaires et fuseau `Etc/UTC` relus dans `go-amont-1-reprise-3.log`, l. 184-185), puis `entrees-scan.sh verif` (« écartées par un VEX 5 »).
