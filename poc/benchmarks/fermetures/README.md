@@ -6184,7 +6184,7 @@ Elles sont faites en place dans les verdicts ci-dessus :
   - GR : ligne 18, le `h1` du zip, est retirée.
 - **YQ** : le nom `@prive-inexistant/feuille` rend 404 sur registry.npmjs.org (une requête GET du mode sec). Une seule dérivation à construire.
 - **NY** :
-  - le verrou : 72 paquets, 72 `integrity` (71 en sha1, 1 en sha512), 71 `resolved` sur registry.yarnpkg.com et 1 sur registry.npmjs.org, aucun lien ;
+  - le verrou : 72 paquets, 72 `integrity` (71 en sha1, 1 en sha512), 71 `resolved` sur registry.yarnpkg.com et 1 sur registry.npmjs.org, aucun lien *(corrigé par les bornes restantes, journal `n-bornes2-relecture-2` : ce compte, comme celui de `n-bornes-relecture-2`, ne lisait que la première empreinte de chaque champ. Comptés empreinte par empreinte, les 66 nom@version portent tous une sha512, et 65 portent aussi une sha1)* ;
   - aucun espace de travail. `foo`, `bar`, `baz` et `spam-packages/spam` ont un `package.json`, mais ne sont ni dans celui du projet, ni dans le verrou. Le relevé de dates les compte quand même : 5 dossiers, racine comprise ;
   - le SBOM attendu de Hermeto : 67 composants, 0 licence, 0 arête ;
   - 48 dérivations à construire, dont 46 archives, et 20 archives prises au cache binaire de NixOS (93,3 Kio).
@@ -6250,7 +6250,7 @@ Elles sont faites en place dans les verdicts ci-dessus :
 - UX2 : peut-être l'index de PyPI.
 
 **Sur le poste après la passe** :
-- **dans le store, sans racine** : les deux sources au `go.sum` changé, les archives de NY et les quatre sorties de NY. GM, GR et YQ, à empreinte fausse, ne laissent pas de sortie ;
+- **dans le store, sans racine** : les deux sources au `go.sum` changé, les archives de NY et les quatre sorties de NY. GM, GR et YQ, à empreinte fausse, ne laissent pas de sortie *(faux pour GR, corrigé par les bornes restantes, R1 du journal `n-bornes2-relecture-1` : Nix enregistre le résultat d'une sortie fixe dont l'empreinte ne concorde pas sous le chemin de son vrai hash. GR laisse une copie valide d'environ 358 Mo sous le `vendorHash`, et une copie invalide sous l'empreinte fausse. GM et YQ échouent dans le constructeur et ne laissent rien)* ;
 - **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum2`, `n-yarn-prive`, `n-npm-registre` et `n-uv2`.
 
 **Aucune recommandation.**
@@ -6323,7 +6323,7 @@ Elles sont faites en place dans les verdicts ci-dessus :
 Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06, `NIX_HASHED_MIRRORS` par l'environnement du démon, la décision sur le constat M2.
 
 **Sur le poste** :
-- **dans le store, sans racine** : les deux sources au `go.sum` changé, les archives de NY et ses quatre sorties ;
+- **dans le store, sans racine** : les deux sources au `go.sum` changé, les archives de NY et ses quatre sorties *(et, relevé par les bornes restantes, les deux copies de GR : une valide sous le `vendorHash`, une invalide sous l'empreinte fausse, environ 358 Mo chacune)* ;
 - **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum2`, `n-yarn-prive` (projet, registre local et archive), `n-npm-registre` et `n-uv2` ;
 - le port 18450 n'écoute plus après YQ (relevé par le journal).
 
@@ -6440,5 +6440,102 @@ Elles sont faites en place :
 - **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum3`, `n-yarn-sansportee` et `n-npm-fetch2`.
 
 **À relire avant toute poussée** : GC3 (un réglage `GOPRIVATE`) et YU (le nom d'un paquet privé envoyé au registre public). Ils sont de la même famille que la décision du propriétaire sur ce qui est public ou privé.
+
+**Aucune recommandation.**
+
+## Bornes restantes : verdicts (01/12/2026, 14:39:32 UTC)
+
+**Journaux**, tous sans privilège, de 14:29:39 à 14:37:18 UTC (cadrage commité à 14:29:35 UTC, `267c09ae`) :
+
+| Essai | Journal | Note |
+|---|---|---|
+| GB à GAS | [cdx-temoin-n-gosum3-1](resultats/cdx-temoin-n-gosum3-1.log) | **montage en échec** pour GC1, GC2, GC3 et GA, gardé (voir ci-dessous) |
+| GB à GAS | [cdx-temoin-n-gosum3-2](resultats/cdx-temoin-n-gosum3-2.log) | les six essais rejoués, de 14:31:16 à 14:32:23 UTC |
+| YU | [cdx-temoin-n-yarn-sansportee-1](resultats/cdx-temoin-n-yarn-sansportee-1.log) | — |
+| NF | [cdx-temoin-n-npm-fetch2-1](resultats/cdx-temoin-n-npm-fetch2-1.log) | — |
+| relecture | [cdx-temoin-n-bornes2-relecture-1](resultats/cdx-temoin-n-bornes2-relecture-1.log) et [-2](resultats/cdx-temoin-n-bornes2-relecture-2.log) | sans prédiction, en lecture seule, sans réseau ; -2 ajoute R5 (empreintes du verrou comptées une à une) |
+
+**Montage en échec, journal `n-gosum3-1`.**
+- GC1, GC2, GC3 et GA s'arrêtent après `go mod download`, sans message de go ni de Nix, juste après la première ligne « gs-sumdb: ».
+- Cause : stdenv lance les crochets sous `set -e` et `pipefail`. Le relevé de `releverSumdb` passe `find` sur un dossier de la base de sommes ; absent, `find` rend 1 et arrête la construction. Dans GR, les deux dossiers existaient.
+- GB et GAS échouent avant ce relevé, avec les mêmes messages qu'en `-2`.
+- Correction : l'option `releveTolerant` de `n-gosum.nix` ajoute « || true » au relevé. Le C0 du journal `-2` vérifie qu'à sa valeur par défaut, GR est inchangée. Les prédictions ne changent pas.
+
+| Essai | Prédit | Mesuré (`-2`) | Verdict |
+|---|---|---|---|
+| GB | échec, sans « got: » ; « verifying … » avec `127.0.0.1:18459` et « connection refused » (forme incertaine) ; 0 « checksum mismatch », 0 « SECURITY ERROR » ; aucune ligne « gs-sumdb: » | échec, sans « got: » ; « verifying module: … Get "http://127.0.0.1:18459/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp 127.0.0.1:18459: connect: connection refused » ; 0 et 0 ; aucune ligne « gs-sumdb: » | tenu ; la première lecture est `lookup` |
+| GC1 | aboutit ; « got: » égal au `vendorHash` ; 0 fichier de la base de sommes ; `GOSUMDB=off` | exactement | tenu |
+| GC2 | idem ; `GONOSUMDB` = le module, `GOPRIVATE` et `GONOPROXY` vides | exactement | tenu |
+| GC3 | idem ; `GOPRIVATE` = le module, `GONOPROXY=none`, `GONOSUMDB` = le module | exactement | tenu |
+| GA | go ne refuse rien ; Nix refuse : « hash mismatch », `specified:` le `vendorHash`, `got:` une autre empreinte ; **la sortie reste absente** ; 0 fichier ; `GOPROXY` : proxy altéré, puis ancienne sortie | go : 0 « checksum mismatch », 0 « SECURITY ERROR » ; Nix : « hash mismatch in fixed-output derivation », `specified: sha256-s0dd…`, `got: sha256-L6dwmIZy…` ; 0 fichier ; `GOPROXY` comme prédit. **Le chemin demandé est présent, invalide ; le contenu altéré est enregistré, valide, sous le chemin de son vrai hash** | tenu sur go et sur le refus de Nix ; **démenti** sur la sortie |
+| GAS | go refuse avant Nix : « verifying …: checksum mismatch », `downloaded: h1:DNRXq2kN…`, `sum.golang.org: h1:BKLDdbWS…`, « SECURITY ERROR » | exactement | tenu |
+| YU | échec, sans « got: » ; « Success: » pour ms et picocolors ; 5 « Failed to fetch » sur `https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz`, puis 404 ; 0 requête au registre local pendant l'essai, 1 en tout | exactement ; le port 18451 n'écoute plus après | tenu |
+| NF0 | aboutit sur un « got: » | `sha256-hzMwAy22…` | tenu |
+| NF1 | variable posée ; `npm ls`, code 0, 0 `integrity`, `resolved` vers les deux registres ; `cyclonedx-npm`, code 0, références vers ces registres, 0 empreinte | exactement : 72 `resolved` (71 registry.yarnpkg.com, 1 registry.npmjs.org) ; 63 composants, 71 imbriqués compris, 71 références (70 et 1), 0 empreinte ; 63 licences, 110 arêtes, 4 directes | tenu |
+| NF1e | branche (i) : 66 nom@version avec `integrity` ; références avec empreinte, **en SHA-1 sauf au plus une en SHA-512** | branche (i) : verrou caché accepté ; 110 objets avec `integrity`, 66 nom@version ; 71 références, 71 avec empreinte, **toutes en SHA-512** | tenu sur la branche et les comptes ; **démenti** sur l'algorithme |
+| NF2e | branche (i) | comme NF1e, verrou caché redaté de 60 s | tenu ; algorithme comme NF1e |
+| NF, face à Hermeto | 67 contre 67, 0 écart | 67 contre 67, 0 écart, pour NF1, NF1e et NF2e | tenu |
+
+**Écarts expliqués** :
+- **GA, sortie.** Lu dans Nix 2.34.9 (`derivation-builder.cc`, extraits dans R3 de la relecture) :
+  - pour une sortie fixe, Nix calcule le chemin à partir de l'empreinte **obtenue** (l. 1794 à 1803 ; l. 1846 à 1851, « hash-mismatching fixed-output derivations ») ;
+  - il enregistre ce résultat comme valide, « so if someone fixes the problem by just changing the wanted hash », le téléchargement n'est pas à refaire (l. 1937 à 1948) ;
+  - puis il compare l'empreinte voulue et l'obtenue, et échoue (l. 1957 à 1960).
+  - **Mesuré** (R1) : sous l'empreinte demandée, le chemin `phg0cwjm…` est présent et **invalide** ; sous l'empreinte obtenue, `5d4y177a…` est **valide**. Les deux font environ 358 Mo, et leur `.ziphash` du module est celui du zip altéré (`h1:DNRXq2kN…`). Pourquoi la copie invalide reste : non lu.
+- **NF1e, algorithme.** Le verrou porte deux empreintes par champ pour 65 nom@version (sha1 et sha512), une seule (sha512) pour le dernier (R5).
+  - Le compte du cadrage, comme celui des bornes des cases N, ne lisait que la première. Ces deux comptes sont corrigés en place.
+  - `prefetch-npm-deps` garde la plus forte : `into_best`, sur des algorithmes rangés par préférence croissante (`parse/lock.rs`, l. 155 à 157 et 198 et 199 ; `parse/mod.rs`, l. 172 à 178). Le cache la reçoit (`cacache.rs`, l. 67 à 83) : l'index du cache de NF0 a 66 entrées, toutes en sha512 (R4).
+  - Le crochet lance `--fixup-lockfile` (`npm-config-hook.sh`, l. 100), qui aligne les `integrity` du verrou sur le cache. Cette réécriture n'est pas observée : le verrou de la construction n'est pas gardé. `npm ls` rend ensuite 66 nom@version en sha512.
+- **NF1, réutilisation** : la dérivation de NF1 prend en entrée le chemin de l'empreinte obtenue par NF0, déjà valide (R2). Le téléchargement n'a pas été refait.
+
+**Ce que la passe établit**, sur ces essais seulement :
+- **`gomod`** :
+  - **base de sommes injoignable** (adresse donnée dans `GOSUMDB`, port fermé) : go refuse la ligne retirée, « verifying module: … connection refused ». C'est l'issue (b). Borne : ce n'est pas le chemin de GR (pas de sonde `supported`) ;
+  - **`GOSUMDB=off`, `GONOSUMDB`, ou `GOPRIVATE` avec `GONOPROXY=none`** : go ne consulte plus la base pour la ligne retirée, et la sortie est celle du `vendorHash`. C'est l'issue (c), que `useSumDB` laissait attendre ; elle est maintenant mesurée ;
+  - **contenu altéré** :
+    - sous `GOSUMDB=off`, go l'accepte, et Nix refuse sur le `vendorHash` (GA) ;
+    - avec la base par défaut, go refuse avant Nix, par « SECURITY ERROR » (GAS).
+  - **Aucune altération acceptée** : aucun contenu altéré ne passe à la fois go et Nix.
+  - **Lu, non mesuré** : le cas nommé au cadrage. Le contenu refusé de GA est valide dans le store, sous son vrai hash ; si ce « got: » était recopié comme `vendorHash`, Nix trouverait ce chemin valide et ne reconstruirait pas.
+- **Store** : une sortie fixe dont le constructeur aboutit sans que l'empreinte concorde laisse son résultat **valide** sous le vrai hash, et une copie **invalide** sous le hash demandé. C'est mesuré pour GR, GC1, GC2, GC3, GA et NF0 (R1, R2). Les essais à empreinte fausse des passes plus anciennes ne sont pas relevés.
+- **yarn 4, paquet privé sans portée, sous un `npmRegistryServer` global** :
+  - même comportement que YQ : `yarn-berry-fetcher` demande le paquet à registry.npmjs.org, cinq fois, puis échoue (404) ;
+  - le registre local n'est pas consulté ;
+  - avec ou sans portée, le nom et la version du paquet privé partent vers le registre public. Le nom inventé y est aussi parti par trois requêtes GET de contrôle (deux en mode sec, une en mode lancer).
+- **npm, `fetchNpmDeps`, sur ce scénario** :
+  - avec la variable telle que la pose le crochet : 0 `integrity`, des références de distribution sans empreinte (comme N1) ;
+  - avec la variable effacée avant l'étape SBOM : 66 nom@version avec `integrity`, et 71 références sur 71 avec une empreinte SHA-512 ;
+  - dans les deux cas : 63 licences sur 63 composants, 110 arêtes, et les nom@version de Hermeto (67 contre 67). Pour ce scénario, le SBOM de Hermeto n'a ni licence ni empreinte.
+  - **Borne** : effacer la variable est une étape de l'essai (`effacerVariable`), pas le comportement par défaut de nixpkgs.
+
+**Bornes** :
+- go 1.27.4 : un module, `GOSUMDB` à adresse explicite ;
+- `yarn-berry-fetcher` 1.3.2 : un projet fait à la main ;
+- npm : un scénario, avec `cyclonedx-npm` 7.0.1 ;
+- Nix 2.34.9 ;
+- un seul poste.
+
+**Restent non mesurés**, sans prétendre à l'exhaustivité :
+- `gomod` :
+  - le proxy par défaut : lu, non lancé (environ 374 Mo) ;
+  - une base de sommes injoignable par le chemin de GR (sonde `supported`, puis sum.golang.org injoignable par le DNS ou un pare-feu) ;
+  - le cas du `vendorHash` relevé sur un contenu déjà altéré : lu, non mesuré.
+- yarn 4 : le vrai checksum du paquet privé, lu, non mesuré.
+- npm : la réécriture du verrou par `--fixup-lockfile`, non observée directement.
+
+Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06, `NIX_HASHED_MIRRORS` par l'environnement du démon, la décision sur le constat M2.
+
+**Sur le poste** :
+- **dans le store, sans racine** :
+  - `gomod` : 10 chemins, environ 2 277 Mo ensemble, liens durs comptés une fois (`auto-optimise-store` vaut `true`). Pour GR, GC1, GC2, GC3 et GA : une copie valide (vrai hash) et une invalide (hash demandé) ;
+  - les deux proxys altérés, un par journal : le zip est réécrit à chaque passage, avec le même h1, et les chemins diffèrent (cause non relevée). S'y ajoute la source au `go.sum` de GR ;
+  - npm : la sortie de NF0 (valide, `y1c2b2in…`) et sa copie invalide, puis les sorties de NF1, NF1e et NF2e ;
+  - la sortie de GS1 des cases N, déjà relevée.
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum3`, `n-yarn-sansportee` et `n-npm-fetch2` ;
+- rien n'est effacé.
+
+**Corrigés en place** : le compte « 71 en sha1 » du cadrage des bornes des cases N, et « GM, GR et YQ, à empreinte fausse, ne laissent pas de sortie » (faux pour GR), avec son relevé du poste.
+
+**À relire avant toute poussée, en plus** : ce passage et son cadrage (GC3, YU).
 
 **Aucune recommandation.**

@@ -1,0 +1,159 @@
+2026-12-01T14:29:39Z
+[2026-12-01T14:29:39Z] mode lancer ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T14:29:39Z] go.sum de GM et GR (même sélection que n-gosum2.sh), proxy altéré
+  module : cloud.google.com/go/auth/oauth2adapt@v0.3.1
+  GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+  h1 recalculé du zip d'origine : h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE= ; égal à go.sum : oui
+  zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+  h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  lignes différentes de GR : 1 ; fichiers du proxy altéré : cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.info cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.mod cloud.google.com/go/auth/oauth2adapt/@v/v0.3.1.zip 
+  .info du proxy altéré identique à l'ancienne sortie : oui
+  .mod du proxy altéré identique à l'ancienne sortie : oui
+[2026-12-01T14:29:39Z] C0 : envSup et proxyAlt à leurs valeurs par défaut
+  go.sum altéré de GS : présent
+  GS1 inchangée : oui ; GS2 : oui ; GM : oui ; GR : oui
+[2026-12-01T14:29:43Z] dérivations des essais
+  gb : /nix/store/j50yh6csfyb2ldnm78lxlm58yb7cb19p-cdx-temoin-n-gosum-gb-go-modules.drv ; à construire 1
+  gc1 : /nix/store/kpc0ddp5ls5nxsqlw27ziggq4kc7wpsh-cdx-temoin-n-gosum-gc1-go-modules.drv ; à construire 1
+  gc2 : /nix/store/k4wpbmjjgpbcj7p33dxsfri3l5pb6sxl-cdx-temoin-n-gosum-gc2-go-modules.drv ; à construire 1
+  gc3 : /nix/store/n2hicx10kb8y4a8q2c0vd5jpxh5lrfh4-cdx-temoin-n-gosum-gc3-go-modules.drv ; à construire 1
+  ga : /nix/store/hk118qqlh4wlx0za5532mda3k4kz2md8-cdx-temoin-n-gosum-ga-go-modules.drv ; à construire 1
+  gas : /nix/store/0y2apis4yg16pz2dymyvxx1fbp87p33i-cdx-temoin-n-gosum-gas-go-modules.drv ; à construire 1
+  sortie de GA : /nix/store/phg0cwjm14zn2j2ik9pxzj1mpzk9np3x-cdx-temoin-n-gosum-ga-go-modules ; déjà présente : non
+  port 18459 à l'écoute : 0
+[2026-12-01T14:29:49Z] gb : construction
+  port 18459 à l'écoute juste avant : 0
+  code 1 ; « got: » de Nix absent ; égal au vendorHash : non
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « connection refused » : 2 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org http://127.0.0.1:18459
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org http://127.0.0.1:18459
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  sortie de GA après l'essai : sans objet
+    | cdx-temoin-n-gosum-gb-go-modules> go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "http://127.0.0.1:18459/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp 127.
+    | error: Cannot build '/nix/store/j50yh6cs…-cdx-temoin-n-gosum-gb-go-modules.drv'.
+    |        > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "http://127.0.0.1:18459/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1": dial tcp 127.0.0.1:18459: connect: con
+[2026-12-01T14:29:55Z] gc1 : construction
+  code 1 ; « got: » de Nix absent ; égal au vendorHash : non
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « connection refused » : 0 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=off
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=off
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  sortie de GA après l'essai : sans objet
+    | error: Cannot build '/nix/store/kpc0ddp5…-cdx-temoin-n-gosum-gc1-go-modules.drv'.
+[2026-12-01T14:30:02Z] gc2 : construction
+  code 1 ; « got: » de Nix absent ; égal au vendorHash : non
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « connection refused » : 0 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  sortie de GA après l'essai : sans objet
+    | error: Cannot build '/nix/store/k4wpbmjj…-cdx-temoin-n-gosum-gc2-go-modules.drv'.
+[2026-12-01T14:30:09Z] gc3 : construction
+  code 1 ; « got: » de Nix absent ; égal au vendorHash : non
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « connection refused » : 0 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GONOPROXY=none
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=cloud.google.com/go/auth/oauth2adapt
+  gs-env: GONOPROXY=none
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  sortie de GA après l'essai : sans objet
+    | error: Cannot build '/nix/store/n2hicx10…-cdx-temoin-n-gosum-gc3-go-modules.drv'.
+[2026-12-01T14:30:16Z] ga : construction
+  code 1 ; « got: » de Nix absent ; égal au vendorHash : non
+  « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « hash mismatch in fixed-output » : 0 ; « connection refused » : 0 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/1zfkhshp23c1hia7hk1hz2wwi5lnhk3j-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=off
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-env: GOPROXY=file:///nix/store/1zfkhshp23c1hia7hk1hz2wwi5lnhk3j-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=off
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  gs-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+  sortie de GA après l'essai : absente
+    | error: Cannot build '/nix/store/hk118qql…-cdx-temoin-n-gosum-ga-go-modules.drv'.
+[2026-12-01T14:30:22Z] gas : construction
+  code 1 ; « got: » de Nix absent ; égal au vendorHash : non
+  « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « hash mismatch in fixed-output » : 0 ; « connection refused » : 0 ; « builder for » : 0
+  gs-env: GOPROXY=file:///nix/store/1zfkhshp23c1hia7hk1hz2wwi5lnhk3j-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  gs-env: GOPROXY=file:///nix/store/1zfkhshp23c1hia7hk1hz2wwi5lnhk3j-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+  sortie de GA après l'essai : sans objet
+    | cdx-temoin-n-gosum-gas-go-modules> go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: checksum mismatch
+    | cdx-temoin-n-gosum-gas-go-modules>      downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    | cdx-temoin-n-gosum-gas-go-modules>      sum.golang.org: h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | cdx-temoin-n-gosum-gas-go-modules> SECURITY ERROR
+    | error: Cannot build '/nix/store/0y2apis4…-cdx-temoin-n-gosum-gas-go-modules.drv'.
+    |        > go: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: checksum mismatch
+    |        >  downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |        >     sum.golang.org: h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    |        > SECURITY ERROR
+[2026-12-01T14:30:29Z] fin
+CODE DE SORTIE 0
+2026-12-01T14:30:29Z

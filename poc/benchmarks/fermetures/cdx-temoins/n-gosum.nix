@@ -11,7 +11,10 @@
 #  GONOPROXY) ; proxyAlt est le chemin d'un dossier au format proxy de go, placé avant l'ancienne sortie dans GOPROXY
 #  (« file://alt,file://ancien » : go ne passe à la seconde que sur une absence, 404) ; dès que l'un des deux est donné, la
 #  ligne « gs-env: » relève aussi GOPRIVATE et GONOPROXY. À leurs valeurs par défaut ({} et null), la dérivation ne change pas)
-{ nom, vendorHash, goSumAltere ? null, releverSumdb ? false, envSup ? { }, proxyAlt ? null }:
+# (ajouté après le journal cdx-temoin-n-gosum3-1 : stdenv lance les crochets sous set -e et pipefail ; le relevé de
+#  releverSumdb arrête donc la construction quand un dossier de la base de sommes est absent (find rend 1), après go mod
+#  download. releveTolerant = true ajoute « || true » au relevé ; false, la valeur par défaut, garde le texte de GR inchangé)
+{ nom, vendorHash, goSumAltere ? null, releverSumdb ? false, envSup ? { }, proxyAlt ? null, releveTolerant ? false }:
 let
   nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888";
   pkgs = nixpkgs.legacyPackages.x86_64-linux;
@@ -35,11 +38,18 @@ in
   preBuild = ''
     for v in GOPROXY GOSUMDB GONOSUMDB GOFLAGS GOINSECURE${if enPlus then " GOPRIVATE GONOPROXY" else ""}; do echo "gs-env: $v=$(go env $v)"; done
   '' + (m.preBuild or "");
-} // (if releverSumdb then {
+} // (if releverSumdb && !releveTolerant then {
   postBuild = (m.postBuild or "") + ''
     for d in "$GOPATH/pkg/mod/cache/download/sumdb" "$GOPATH/pkg/sumdb"; do
       echo "gs-sumdb: ''${d#$GOPATH/} : $(find "$d" -type f 2> /dev/null | wc -l) fichiers"
       find "$d" -type f 2> /dev/null | sed "s|^$GOPATH/|gs-sumdb:   |" | sort | head -12
+    done
+  '';
+} else if releverSumdb then {
+  postBuild = (m.postBuild or "") + ''
+    for d in "$GOPATH/pkg/mod/cache/download/sumdb" "$GOPATH/pkg/sumdb"; do
+      echo "gs-sumdb: ''${d#$GOPATH/} : $( { find "$d" -type f 2> /dev/null || true; } | wc -l) fichiers"
+      { find "$d" -type f 2> /dev/null || true; } | sed "s|^$GOPATH/|gs-sumdb:   |" | sort | head -12 || true
     done
   '';
 } else { }))

@@ -1,0 +1,106 @@
+2026-12-01T14:36:18Z
+[2026-12-01T14:36:18Z] R1 : store, sorties fixes de gomod (nom, empreinte demandée, empreinte obtenue)
+  auto-optimise-store : true
+  gs1 : demandé /nix/store/0b8k8p9xw04b5bv0cbssd2141rbqrg7p-cdx-temoin-n-gosum-gs1-go-modules : présent, valide, 358
+  gr : demandé /nix/store/vq0yzk2kwqnwjb50j091w3dkjzlvzax9-cdx-temoin-n-gosum-gr-go-modules : présent, invalide, 358
+  gr : obtenu  /nix/store/pz70qjj9ndzxbc32i2cmil619kbly5ri-cdx-temoin-n-gosum-gr-go-modules : présent, valide, 358
+  gc1 : demandé /nix/store/fk6ckpxjp2gzz8r8pjbh2clw6h4rlvg8-cdx-temoin-n-gosum-gc1-go-modules : présent, invalide, 358
+  gc1 : obtenu  /nix/store/51wmx4vdazfcffniw2p9jykwy1cpjnsv-cdx-temoin-n-gosum-gc1-go-modules : présent, valide, 358
+  gc2 : demandé /nix/store/gd9hxdka6p4yvchj3fmcwqm38v10c779-cdx-temoin-n-gosum-gc2-go-modules : présent, invalide, 358
+  gc2 : obtenu  /nix/store/yxs5l9jp08cyh9flqqbl3kmwzg3zcpws-cdx-temoin-n-gosum-gc2-go-modules : présent, valide, 358
+  gc3 : demandé /nix/store/b97rs55fhpjdszrc51gf5s1l2lkv771f-cdx-temoin-n-gosum-gc3-go-modules : présent, invalide, 358
+  gc3 : obtenu  /nix/store/6r9fhikl17ac0jqdjl7zqdn5yn5kyhzl-cdx-temoin-n-gosum-gc3-go-modules : présent, valide, 358
+  ga : demandé /nix/store/phg0cwjm14zn2j2ik9pxzj1mpzk9np3x-cdx-temoin-n-gosum-ga-go-modules : présent, invalide, 358
+  ga : obtenu  /nix/store/5d4y177aq3il0vi3s8ywbsgnw5r36mz2-cdx-temoin-n-gosum-ga-go-modules : présent, valide, 358
+  gm : demandé /nix/store/z0fx9klvdfzkv601rgy5b76n7x4c417w-cdx-temoin-n-gosum-gm-go-modules : absent, invalide
+  gb : demandé /nix/store/jzf5b63iai4yyjl7ikj0a1xwlk92c5vq-cdx-temoin-n-gosum-gb-go-modules : absent, invalide
+  gas : demandé /nix/store/55al7wx4qq997dk4iq6jl4w2rkgidq2j-cdx-temoin-n-gosum-gas-go-modules : absent, invalide
+  GA, .ziphash du module dans le chemin demandé : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  GA, .ziphash du module dans le chemin obtenu : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  chemins présents de gr, gc1, gc2, gc3 et ga : 10 ; place occupée ensemble (liens durs comptés une fois) : 2277
+[2026-12-01T14:36:19Z] R2 : store, fetchNpmDeps de NF0
+  demandé /nix/store/6p3kncq1rg52y8gh8fc9cl4j3m4j83px-cdx-temoin-npm-fetch-0-npm-deps : présent, invalide, 1
+  obtenu  /nix/store/y1c2b2in1impzil0vpcsblx7ll3c5vk4-cdx-temoin-npm-fetch-0-npm-deps : présent, valide, 1
+  entrée npm-deps de la dérivation de NF1 : /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps ; égale au chemin obtenu par NF0 : oui
+[2026-12-01T14:36:19Z] R3 : source de Nix 2.34.9, derivation-builder.cc (sha256 20e6b09df2b4f0b3…)
+  -- l. 1794 à 1803
+  | 
+  |                 [&](const DerivationOutput::CAFixed & dof) {
+  |                     auto & wanted = dof.ca.hash;
+  |                     moveOutputToTempDir();
+  |                     return newInfoFromCA(
+  |                         DerivationOutput::CAFloating{
+  |                             .method = dof.ca.method,
+  |                             .hashAlgo = wanted.algo,
+  |                         });
+  |                 },
+  -- l. 1846 à 1851
+  |         dynamicOutputLock.setDeletion(true);
+  |         auto optFixedPath = output->path(store, drv.name, outputName);
+  |         if (!optFixedPath || store.printStorePath(*optFixedPath) != finalDestPath) {
+  |             assert(newInfo.ca);
+  |             dynamicOutputLock.lockPaths({store.toRealPath(newInfo.path)});
+  |         }
+  -- l. 1937 à 1948
+  |             /* If it's a CA path, register it right away. This is necessary if it
+  |                isn't statically known so that we can safely unlock the path before
+  |                the next iteration
+  | 
+  |                This is also good so that if a fixed-output produces the
+  |                wrong path, we still store the result (just don't consider
+  |                the derivation sucessful, so if someone fixes the problem by
+  |                just changing the wanted hash, the redownload (or whateer
+  |                possibly quite slow thing it was) doesn't have to be done
+  |                again. */
+  |             if (newInfo.ca)
+  |                 store.registerValidPaths({{newInfo.path, newInfo}});
+  -- l. 1957 à 1960
+  |     /* Apply output checks. This includes checking of the wanted vs got
+  |        hash of fixed-outputs. */
+  |     checkOutputs(store, drvPath, drv.outputs, drvOptions.outputChecks, infos);
+  | 
+[2026-12-01T14:36:19Z] R4 : NF, origine des SHA-512
+  verrou du projet, integrity par algorithme (nom@version distincts) :
+         65 sha1
+          1 sha512
+  cache de NF0 (/nix/store/y1c2b2in1impzil0vpcsblx7ll3c5vk4-cdx-temoin-npm-fetch-0-npm-deps), entrées de l'index par algorithme :
+         66 "integrity":"sha512-
+  nf1 : npm ls, integrity par algorithme (nom@version distincts) :
+  nf1e : npm ls, integrity par algorithme (nom@version distincts) :
+         66 sha512
+  nf2e : npm ls, integrity par algorithme (nom@version distincts) :
+         66 sha512
+  prefetch-npm-deps : choix de l'empreinte (parse/lock.rs, l. 155 à 157 et 198 et 199 ; parse/mod.rs, l. 172 à 178 ; cacache.rs, l. 67 à 83)
+  |     pub fn into_best(self) -> Option<Hash> {
+  |         self.0.into_iter().max()
+  |     }
+  | // Hash algorithms, in ascending preference.
+  | const ALGOS: &[&str] = &["sha1", "sha512"];
+  |             None => Specifics::Registry {
+  |                 integrity: pkg
+  |                     .integrity
+  |                     .expect("non-git dependencies should have associated integrity")
+  |                     .into_best()
+  |                     .expect("non-git dependencies should have non-empty associated integrity"),
+  |             },
+  |         integrity: Option<String>,
+  |         req_headers: Option<ReqHeaders>,
+  |     ) -> anyhow::Result<()> {
+  |         let (algo, hash, integrity) = if let Some(integrity) = integrity {
+  |             let (algo, hash) = integrity
+  |                 .split_once('-')
+  |                 .expect("hash should be SRI format");
+  | 
+  |             (algo.to_string(), BASE64.decode(hash.as_bytes())?, integrity)
+  |         } else {
+  |             let hash = Sha512::new().chain(data).finalize();
+  | 
+  |             (
+  |                 String::from("sha512"),
+  |                 hash.to_vec(),
+  |                 format!("sha512-{}", BASE64.encode(&hash)),
+  |             )
+  crochet : 7:    export NIX_NODEJS_BUILDNPMPACKAGE=1 100:    npmDeps="$npmDeps" @prefetchNpmDeps@ --fixup-lockfile "$srcLockfile" 
+[2026-12-01T14:36:19Z] fin
+CODE DE SORTIE 0
+2026-12-01T14:36:19Z

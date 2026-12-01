@@ -8,6 +8,8 @@
 #   GC3 : GOPRIVATE=<le module> et GONOPROXY=none (sans GONOPROXY, GOPRIVATE ferait aussi quitter le proxy file://) ;
 #   GA  : le zip du module altéré, servi par un proxy file:// placé avant l'ancienne sortie, GOSUMDB=off, VRAI vendorHash ;
 #   GAS : le même zip altéré, base de sommes par défaut, empreinte fausse.
+# (journal 1 : le relevé de releverSumdb arrêtait GC1, GC2, GC3 et GA après go mod download, un dossier de la base de sommes
+#  étant absent ; les essais passent releveTolerant = true, et C0 vérifie que releveTolerant = false laisse GR inchangée)
 # Tous relèvent la base de sommes (releverSumdb). GB, GC1, GC2, GC3 et GAS partent d'une empreinte fausse ; GA du vendorHash,
 # sous un nom neuf : le mode sec vérifie que sa sortie n'existe pas déjà (piège des sorties fixes).
 # Le go.sum de GR est refait ici, par la même sélection que n-gosum2.sh (qui efface son dossier au démarrage).
@@ -87,11 +89,11 @@ am=$(grep -o 'GM : /nix/store/[^ ]*' "$J2" | awk '{print $3}'); ar=$(grep -o 'GR
 [ -f "$GSA" ] && echo "  go.sum altéré de GS : présent" || echo "  go.sum altéré de GS : ABSENT"
 n1=$(drv gs1 "$VH" ""); n2=$(drv gs2 "$FAUX" "goSumAltere = \"$GSA\";")
 nm=$(drv gm "$FAUX" "goSumAltere = \"$GMF\";"); nr=$(drv gr "$FAUX" "goSumAltere = \"$GR\"; releverSumdb = true;")
-nr0=$(drv gr "$FAUX" "goSumAltere = \"$GR\"; releverSumdb = true; envSup = { }; proxyAlt = null;")
+nr0=$(drv gr "$FAUX" "goSumAltere = \"$GR\"; releverSumdb = true; envSup = { }; proxyAlt = null; releveTolerant = false;")
 echo "  GS1 inchangée : $([ "$a1" = "$n1" ] && echo oui || echo NON) ; GS2 : $([ "$a2" = "$n2" ] && echo oui || echo NON) ; GM : $([ "$am" = "$nm" ] && echo oui || echo NON) ; GR : $([ "$ar" = "$nr" ] && [ "$nr" = "$nr0" ] && echo oui || echo NON)"
 
 h "dérivations des essais"
-R="goSumAltere = \"$GR\"; releverSumdb = true;"
+R="goSumAltere = \"$GR\"; releverSumdb = true; releveTolerant = true;"
 declare -A DV
 DV[gb]=$(drv gb "$FAUX" "$R envSup = { GOSUMDB = \"sum.golang.org http://127.0.0.1:$PORT\"; };")
 DV[gc1]=$(drv gc1 "$FAUX" "$R envSup = { GOSUMDB = \"off\"; };")

@@ -1,0 +1,68 @@
+2026-12-01T14:33:45Z
+[2026-12-01T14:33:45Z] mode lancer ; outil : cyclonedx-npm 7.0.1
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch2/src
+  verrou : entrées 72 ; nom@version distincts avec integrity 66
+  SBOM attendu de Hermeto : composants 67 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  NF0 : /nix/store/rnrlc6am6srwmjwga51ibqf07l31wybl-cdx-temoin-npm-fetch-0-npm-deps.drv ; à construire 1 ; à télécharger 0
+[2026-12-01T14:33:46Z] NF0 : fetchNpmDeps, empreinte fausse
+  code 1 ; « got: » sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; lignes du journal qui nomment registry.yarnpkg.com 0, registry.npmjs.org 0
+  nf1 : /nix/store/i38zfm18fiir8z3wbq3ps5gyci64k44r-cdx-temoin-npm-fetch-construction-0.drv
+  nf1e : /nix/store/f3wclcyix6nhzr6dy081dw3c7sdcjqb2-cdx-temoin-npm-fetch-construction-0.drv
+  nf2e : /nix/store/15kcj0pfkcq2gjsjhfpapfr7h2pkl1sm-cdx-temoin-npm-fetch-construction-0.drv
+[2026-12-01T14:33:50Z] nf1 : vraie construction fetchNpmDeps
+  code 0 ; /nix/store/w6xdikbp526xxpglk18w9p9b2933wpmv-cdx-temoin-npm-fetch-construction-0
+    NIX_NODEJS_BUILDNPMPACKAGE=1
+    dates : verrou caché 1796135631 ; dossiers à package.json 5, plus récents que le verrou caché 0, de même seconde 1
+    npm ls : code 0 | avec integrity 0 | nom@version distincts avec integrity 0 | problems 0 | invalid 0 | missing 0
+    npm ls, resolved par préfixe :
+            1 https://registry.npmjs.org/…
+           71 https://registry.yarnpkg.com/…
+    cyclonedx-npm : code 0
+      composants 63 | licences 63 | empreintes 0 | empreintes sur références 0 | arêtes 110 | directes 4
+      composants, imbriqués compris 71 | avec référence distribution 71 | distribution avec empreinte 0
+      distribution :       1 https://registry.npmjs.org/…
+      distribution :      70 https://registry.yarnpkg.com/…
+      Hermeto 67 | témoin 67 | communs 67
+      seulement Hermeto (0) : 
+      seulement témoin (0) : 
+[2026-12-01T14:33:52Z] nf1e : vraie construction fetchNpmDeps, variable effacée
+  code 0 ; /nix/store/j4lg1g4c2q5yvl8wjn9gwcc1d8g04cif-cdx-temoin-npm-fetch-construction-0
+    NIX_NODEJS_BUILDNPMPACKAGE=1
+    effacée avant npm ls et cyclonedx-npm
+    dates : verrou caché 1796135633 ; dossiers à package.json 5, plus récents que le verrou caché 0, de même seconde 1
+    npm ls : code 0 | avec integrity 110 | nom@version distincts avec integrity 66 | problems 0 | invalid 0 | missing 0
+    npm ls, resolved par préfixe :
+            1 https://registry.npmjs.org/…
+          109 https://registry.yarnpkg.com/…
+    cyclonedx-npm : code 0
+      composants 63 | licences 63 | empreintes 0 | empreintes sur références 63 | arêtes 110 | directes 4
+      composants, imbriqués compris 71 | avec référence distribution 71 | distribution avec empreinte 71
+      distribution :       1 https://registry.npmjs.org/…
+      distribution :      70 https://registry.yarnpkg.com/…
+      algorithme des empreintes de référence :      71 SHA-512
+      Hermeto 67 | témoin 67 | communs 67
+      seulement Hermeto (0) : 
+      seulement témoin (0) : 
+[2026-12-01T14:33:54Z] nf2e : vraie construction fetchNpmDeps, verrou caché redaté, variable effacée
+  code 0 ; /nix/store/1mpv8vpqq8b7n6xqmbpj75r45agzspsm-cdx-temoin-npm-fetch-construction-0
+    NIX_NODEJS_BUILDNPMPACKAGE=1
+    effacée avant npm ls et cyclonedx-npm
+    avant redatage : construction 1796135635 ; 1796135634 node_modules/.package-lock.json
+    après redatage : 1796135695 node_modules/.package-lock.json
+    dates : verrou caché 1796135695 ; dossiers à package.json 5, plus récents que le verrou caché 0, de même seconde 0
+    npm ls : code 0 | avec integrity 110 | nom@version distincts avec integrity 66 | problems 0 | invalid 0 | missing 0
+    npm ls, resolved par préfixe :
+            1 https://registry.npmjs.org/…
+          109 https://registry.yarnpkg.com/…
+    cyclonedx-npm : code 0
+      composants 63 | licences 63 | empreintes 0 | empreintes sur références 63 | arêtes 110 | directes 4
+      composants, imbriqués compris 71 | avec référence distribution 71 | distribution avec empreinte 71
+      distribution :       1 https://registry.npmjs.org/…
+      distribution :      70 https://registry.yarnpkg.com/…
+      algorithme des empreintes de référence :      71 SHA-512
+      Hermeto 67 | témoin 67 | communs 67
+      seulement Hermeto (0) : 
+      seulement témoin (0) : 
+[2026-12-01T14:33:56Z] fin
+CODE DE SORTIE 0
+2026-12-01T14:33:56Z

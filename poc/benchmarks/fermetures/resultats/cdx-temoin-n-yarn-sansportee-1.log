@@ -1,0 +1,33 @@
+2026-12-01T14:33:22Z
+[2026-12-01T14:33:22Z] mode lancer ; projet yu
+  entrées 4 ; checksum 3 ; .yarnrc.yml : npmRegistryServer: "http://127.0.0.1:18451" unsafeHttpWhitelist:   - "127.0.0.1" 
+  lignes de ms et picocolors égales à celles de YQ (même extraction, lignes vides retirées) : oui
+  contrôle du nom sur registry.npmjs.org : HTTP 404
+  dry-run yu : à construire 1 ; à télécharger 0
+    offline.drv
+[2026-12-01T14:33:24Z] registre local : 127.0.0.1:18451, archive faite ici
+  fde3a228cd6a97029532b8658c143b36937ee051ec56af537488f37c8f4a9309  prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz
+  à l'écoute avant le serveur : 0
+  à l'écoute : 1
+  contrôle depuis le poste : 200
+[2026-12-01T14:33:25Z] yu : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » de Nix absent ; « builder for » 0
+  requêtes au registre local pendant l'essai : 0
+  lignes de l'outil (« Success: », « Failed to fetch », erreurs), sans doublon :
+    | offline> Success:  https://registry.npmjs.org/ms/-/ms-2.1.3.tgz
+    | offline> Success:  https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz
+    | offline> Failed to fetch (on try 0/5): https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz
+    | offline> Failed to fetch (on try 1/5): https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz
+    | offline> Failed to fetch (on try 2/5): https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz
+    | offline> Failed to fetch (on try 3/5): https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz
+    | offline> Failed to fetch (on try 4/5): https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz
+    | offline> Error: fetching all sources
+    | offline>     0: finally gave up fetching
+    | offline>     1: non-successful HTTP response: 404 Not Found
+  « Failed to fetch » : 10 lignes ; adresses distinctes : https://registry.npmjs.org/prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz 
+  registre arrêté ; requêtes journalisées en tout : 1
+      1     GET /prive-inexistant-feuille/-/prive-inexistant-feuille-1.0.0.tgz 200
+  à l'écoute après : 0
+[2026-12-01T14:33:42Z] fin
+CODE DE SORTIE 0
+2026-12-01T14:33:42Z

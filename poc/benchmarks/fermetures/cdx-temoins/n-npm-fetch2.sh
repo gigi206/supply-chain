@@ -2,6 +2,8 @@
 # Bornes restantes, npm (01/12/2026) : vraie construction fetchNpmDeps (npm-construction.nix, voie fetch) sur le scénario de NY,
 # npm_yarn_registry_lockfile3 (72 entrées, 66 nom@version distincts, tous avec integrity : 65 sha1 et 1 sha512 ; resolved sur
 # registry.yarnpkg.com et registry.npmjs.org ; ni lien, ni espace de travail, ni remplacement).
+# (corrigé après le journal n-bornes2-relecture-2 : « 65 sha1 et 1 sha512 » ne lisait que la première empreinte de chaque
+#  champ integrity ; les 66 nom@version portent tous une sha512, et 65 portent aussi une sha1)
 # Usage : n-npm-fetch2.sh sec|lancer
 #   NF0 : sommes, par un premier passage de fetchNpmDeps à empreinte fausse (« got: ») ;
 #   NF1 : construction, variable NIX_NODEJS_BUILDNPMPACKAGE telle que la pose le crochet ;
