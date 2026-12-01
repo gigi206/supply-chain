@@ -5108,7 +5108,7 @@ Les sections de ce passage sont corrigées en place. Leur première version va d
 | groupe Maven | absent des PURL | absent ; `org/apache/ant` n'apparaît que dans une propriété de chaque composant | tenu |
 
 **Causes lues** :
-- **N2** : le crochet d'`importNpmLock` travaille encore dans `node_modules` après `npm install` : `patchShebangs` deux fois, `npm rebuild`, puis la réécriture des liens (L5). npm nomme `node_modules`, mais le constat ne relève pas la date de ce dossier. Il relève seulement un dossier du projet plus récent d'une seconde que le verrou caché. L'étape en cause n'est pas isolée.
+- **N2** : le crochet d'`importNpmLock` travaille encore dans `node_modules` après `npm install` : `patchShebangs` deux fois, `npm rebuild`, puis la réécriture des liens (L5). npm nomme `node_modules`, mais le constat ne relève pas la date de ce dossier. Il relève seulement un dossier du projet plus récent d'une seconde que le verrou caché. L'étape en cause n'est pas isolée. *(Non confirmé hors de ce scénario : NY, avec le même crochet, n'a aucun rejet ; voir « Bornes des cases N : verdicts ».)*
 - **X2** : le filtre des noms d'archive n'écarte pas `ant.jar` (L4). sbomnix cherche l'attribut du flake sous le `pname` qu'il tire du nom dans le store (`package_meta.py`, l. 309, 498 et 644, journal lecture-4) :
   - `ant.jar` donne `ant.jar`, alors que l'attribut exposé était `ant` ;
   - `ant-1.10.14` donne `ant`, et `is-number-7.0.0` donne `is-number`.
@@ -5131,7 +5131,7 @@ Les sections de ce passage sont corrigées en place. Leur première version va d
   - Le démon avertit qu'il ignore `netrc-file` et `ssl-cert-file`, mais le téléchargement se fait dans le client.
   - Mesuré seulement en `nix eval --impure`. *(Mesuré aussi sans `--impure` le 01/12, BP1 à BP5 : voir « Restes, quatrième passe : verdicts ».)*
 - **npm dans une vraie construction** :
-  - Avec la variable telle que la pose le crochet, `npm ls` rapporte 0 `integrity` dans les deux voies. Pour `fetchNpmDeps`, c'est la variable. Pour `importNpmLock`, dont le crochet ne la pose pas, c'est un rejet sur la date (« updated: node_modules »).
+  - Avec la variable telle que la pose le crochet, `npm ls` rapporte 0 `integrity` dans les deux voies. Pour `fetchNpmDeps`, c'est la variable. Pour `importNpmLock`, dont le crochet ne la pose pas, c'est un rejet sur la date (« updated: node_modules »). *(Sur le scénario des témoins npm seulement. NY, sans dépendance hors registre, rend 110 `integrity` sans redatage ; voir « Bornes des cases N : verdicts ».)*
   - Les SBOM de `cyclonedx-npm` n'ont alors aucune empreinte (N1, C1).
   - Pour `fetchNpmDeps`, une étape SBOM qui efface la variable dans la construction retrouve 112 `integrity` et 69 empreintes de référence sur 70 ; seule manque `is-positive`, la dépendance git (C5, G1). Pour `importNpmLock`, aucune étape de ce genre n'est mesurée. *(Mesuré le 01/12, NS : le verrou caché redaté est accepté, mais `npm ls` échoue sur les dépendances hors registre, et `cyclonedx-npm` n'écrit aucune référence de distribution, donc 0 empreinte ; voir « Cases N : verdicts ».)*
   - Dans la voie `importNpmLock`, `cyclonedx-npm` demande `--ignore-npm-errors`.
@@ -6133,7 +6133,7 @@ Elles sont faites en place dans la synthèse ci-dessus :
 - **yarn 4, registre privé** : l'outil ne consulte pas le registre que nomme `.yarnrc.yml` (0 requête). Son affichage montre les deux téléchargements depuis registry.npmjs.org (« Success: »), et il obtient la même sortie que sans `.yarnrc.yml`. Un paquet présent seulement sur un registre privé n'est pas essayé. *(Essayé ensuite, YQ : l'outil le demande à registry.npmjs.org, puis échoue ; voir « Bornes des cases N : verdicts ».)*
 - **Plugin yarn dans une dérivation** : dans le bac à sable (connexion refusée vers le serveur du poste ; les interfaces ne sont pas relevées), il écrit le même SBOM que le passage du propriétaire, comme C1 hors de Nix.
 - **npm, `importNpmLock`** : la date n'est pas le seul obstacle. Le verrou caché redaté est accepté, mais `npm ls` échoue sur les dépendances hors registre *(corrigé au cadrage des bornes des cases N ; il y avait « les paquets remplacés »)*. Ses `resolved` vers le store ne donnent à `cyclonedx-npm` aucune référence de distribution. C'est un témoin de cause, pas une étape proposée. Les « invalid » sont les trois dépendances hors registre du scénario (`file:`, `github:`, archive https) : un projet sans dépendance hors registre n'est pas essayé. *(Essayé ensuite, NY : code 0 et 0 empreinte, cause lue dans `cyclonedx-npm` ; voir « Bornes des cases N : verdicts ».)*
-- **uv** : sans interpréteur visible, `uv export --frozen` écrit le même SBOM, et `cdxgen` aussi, aux dates près. Le cas sans `--frozen`, celui qui avait utilisé l'interpréteur dans le témoin uv, demande le réseau ; sans interpréteur, il n'est pas mesuré. *(Mesuré ensuite, UX : code 2, rien de téléchargé ; voir « Bornes des cases N : verdicts ».)*
+- **uv** : sans interpréteur visible, `uv export --frozen` écrit le même SBOM, et `cdxgen` aussi, aux dates près. Le cas sans `--frozen`, celui qui avait utilisé l'interpréteur dans le témoin uv, demande le réseau ; sans interpréteur, il n'est pas mesuré. *(Mesuré ensuite, UX : code 2, cache réduit à sa structure ; voir « Bornes des cases N : verdicts ».)*
 - **Aucune altération acceptée.**
 
 **Bornes** : Nix 2.34.9 et nixpkgs `9de57ddb` ; go 1.27.4, un seul module altéré ; `yarn-berry-fetcher` 1.3.2, sur deux paquets feuilles d'un projet fait à la main ; un seul scénario npm, celui des témoins npm, avec `cyclonedx-npm` 7.0.1 ; uv 0.13.9 et `cdxgen` 13.7.0, sur `uv_e2e` ; un seul poste.
@@ -6257,7 +6257,7 @@ Elles sont faites en place dans les verdicts ci-dessus :
 
 ## Bornes des cases N : verdicts (01/12/2026, 13:59:16 UTC)
 
-**Journaux**, tous sans privilège, de 13:55:07 à 13:57:04 UTC (cadrage commité à 13:55:03 UTC, `ff3db118`) :
+**Journaux**, tous sans privilège, de 13:55:07 à 13:57:19 UTC (cadrage commité à 13:55:03 UTC, `ff3db118`) :
 
 | Essai | Journal | Note |
 |---|---|---|
@@ -6274,7 +6274,7 @@ Elles sont faites en place dans les verdicts ci-dessus :
 | YQ | échec, sans « got: » de Nix ; une ligne « Fail: » qui nomme l'adresse sur registry.npmjs.org (forme incertaine) ; « Success: » pour ms et picocolors (incertain) ; 0 requête au registre local pendant l'essai, 1 en tout | échec, sans « got: » de Nix ; « Success: » pour ms et picocolors ; **5 tentatives** sur `https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz` (« Failed to fetch (on try 0/5) » à « 4/5 »), puis « non-successful HTTP response: 404 Not Found » ; 0 requête au registre local pendant l'essai, 1 en tout, celle du contrôle | tenu, à la forme du message près |
 | NY1 | verrou caché rejeté comme dans N2 ; `npm ls` : code 0, 0 `integrity`, `resolved` vers les registres du verrou ; `cyclonedx-npm` : code 0, autour de 72 références de distribution, sans empreinte | verrou caché **accepté** : aucune ligne de rejet, aucun dossier plus récent, un de la même seconde. `npm ls` : code 0 ; 110 objets avec `integrity`, soit 66 nom@version distincts, autant que dans le verrou ; 110 `resolved`, **tous vers le store**. `cyclonedx-npm` : code 0, **0 référence de distribution**, 0 empreinte | **démenti** sur le rejet, les `integrity`, les `resolved` et les références ; tenu sur les codes et sur 0 empreinte |
 | NY1i | comme NY1 | comme NY1 mesuré | tenu, au sens « même résultat que NY1 » |
-| NY2 | verrou caché accepté ; `npm ls` : code 0, 72 `integrity`, `resolved` vers le store ; `cyclonedx-npm` : code 0, 0 référence de distribution, 0 empreinte | exactement. Le verrou compte 72 entrées et 66 nom@version distincts ; `npm ls` en rend 66 avec `integrity` | tenu |
+| NY2 | verrou caché accepté ; `npm ls` : code 0, 72 `integrity`, `resolved` vers le store ; `cyclonedx-npm` : code 0, 0 référence de distribution, 0 empreinte | comme prédit, sauf le compte : 110 objets avec `integrity` dans l'arbre de `npm ls`, soit 66 nom@version distincts. Le verrou compte 72 entrées et 66 nom@version distincts : la prédiction comptait les entrées | tenu, au compte près |
 | NY2i | comme NY2 | comme NY2 | tenu |
 | NY, face à Hermeto | mêmes nom@version, à la racine près (incertain) | 67 contre 67, racine comprise, 0 écart. Le SBOM de `cyclonedx-npm` a aussi 63 licences sur 63 composants, et 110 arêtes, dont 4 directes | tenu |
 | UX1 | code 2, « No interpreter found for Python >=3.12 … » ; 0 fichier dans le cache d'uv ; aucun SBOM ; verrou inchangé | code 2, « No interpreter found for Python >=3.12 in managed installations or search path », avec l'indication que les téléchargements de Python sont réglés sur `never` ; **5 fichiers** dans le cache ; aucun SBOM ; verrou inchangé | tenu, sauf le compte du cache |
@@ -6284,7 +6284,7 @@ Elles sont faites en place dans les verdicts ci-dessus :
 - **NY1, verrou caché** : dans N2, sur le scénario des témoins npm, le rejet disait « out of date, updated: node_modules ». Ici, aucune ligne de rejet. La cause de cette différence n'est pas lue. Ce scénario n'a ni lien, ni espace de travail, ni dépendance hors registre.
 - **NY, `cyclonedx-npm`**, lu dans sa version 7.0.1 (`builders.js`, l. 355 à 368, et `_helpers.js`, l. 107, relevés par la relecture) :
   - un `resolved` en `file:` ne donne **aucune** référence de distribution (`npmResolvedIgnoreMatcher`, `/^(?:ignore|file):/i`) ;
-  - l'empreinte tirée de l'`integrity` n'est posée que sur cette référence.
+  - dans `builders.js`, l'empreinte tirée de l'`integrity` n'est posée que sur cette référence. Le reste du code de l'outil n'est pas lu.
   - Avec des `resolved` vers le store, le SBOM n'a donc aucune empreinte, `integrity` ou pas. Le lien que NS donnait comme **déduit** est désormais **lu**.
 - **YQ, message** : l'outil écrit « Failed to fetch (on try n/5) », et non « Fail: ». Le filtre du journal ne l'a pas vu ; la relecture le relève. Le journal brut de Nix répète chaque ligne : 10 lignes pour 5 tentatives, toutes sur la même adresse.
 - **UX, cache** : les 5 fichiers sont la structure du cache d'uv (`CACHEDIR.TAG`, `.gitignore`, `.lock`, `sdists-v11/.git` et `sdists-v11/.gitignore`). Aucun contenu téléchargé.
@@ -6292,16 +6292,17 @@ Elles sont faites en place dans les verdicts ci-dessus :
 **Ce que la passe établit**, sur ces essais seulement :
 - **`gomod`** :
   - dans la FOD `proxyVendor`, go refuse une ligne `/go.mod` altérée, comme la ligne du zip (GS2) ;
-  - une ligne **retirée** n'est pas refusée. go vérifie alors le module auprès de sum.golang.org, depuis la FOD, et la sortie est celle du `vendorHash`. Ce contrôle dépend de `GOSUMDB`, que nixpkgs ne règle pas, et de l'accès réseau de la FOD.
+  - une ligne **retirée** n'est pas refusée. go vérifie alors le module auprès de sum.golang.org, depuis la FOD, et la sortie est celle du `vendorHash`.
+  - **Lu, non établi par la passe** : `useSumDB` (`modfetch/sumdb.go`, l. 66) n'autorise cette vérification que si `GOSUMDB` n'est pas `off` et que le module ne correspond pas à `GONOSUMDB`, qui prend `GOPRIVATE` par défaut (`cfg/cfg.go`, l. 483). nixpkgs ne règle aucune de ces variables (`go/module.nix`, lu aux cases N). La vérification demande aussi l'accès réseau de la FOD.
 - **yarn 4, paquet seulement privé** :
   - `yarn-berry-fetcher` demande le paquet à registry.npmjs.org, cinq fois, puis échoue (404) ;
   - le registre que `.yarnrc.yml` rattache à la portée (`npmScopes`) n'est pas consulté ;
-  - l'adresse demandée contient le nom et la version du paquet privé : ils partent vers le registre public.
+  - l'adresse demandée contient le nom et la version du paquet privé : ils partent vers le registre public. Dans cette passe, le nom inventé y est aussi parti par les deux requêtes GET de contrôle, en mode sec puis en mode lancer.
 - **npm, `importNpmLock`, sans dépendance hors registre** :
   - les quatre constructions passent (code 0), et le verrou caché est accepté même sans redatage ;
   - `npm ls` rend l'`integrity` de chaque nom@version du verrou ; le SBOM en garde **0**, par la règle `file:` de `cyclonedx-npm`.
-  - Dans cette voie, les empreintes manquent donc par construction, pas à cause d'une date. Licences et arêtes sont là, et les nom@version sont ceux de Hermeto.
-- **uv** : sans `--frozen` et sans interpréteur, `uv export` échoue (code 2), hors réseau comme en ligne, sans rien télécharger. Sans interpréteur, seul `--frozen` écrit un SBOM (UV5).
+  - Dans cette voie, les empreintes manquent dans les deux branches mesurées. Verrou caché rejeté : des références de distribution sans `integrity` (N2, C1). Verrou caché accepté : des `integrity` sans référence de distribution (NS, NY). Licences et arêtes sont là, et les nom@version sont ceux de Hermeto.
+- **uv** : sans `--frozen` et sans interpréteur, `uv export` échoue (code 2), hors réseau comme en ligne. Son cache n'a que sa structure ; le réseau n'est pas observé. Sans interpréteur, seul `--frozen` écrit un SBOM (UV5).
 - **Aucune altération acceptée.**
 
 **Bornes** :
@@ -6315,7 +6316,7 @@ Elles sont faites en place dans les verdicts ci-dessus :
 - `gomod` :
   - le proxy par défaut : lu, non lancé (environ 374 Mo) ;
   - une ligne retirée quand sum.golang.org est injoignable depuis la FOD (issue b) ;
-  - `GONOSUMDB`, `GOPRIVATE` ou `GOSUMDB=off` posés.
+  - `GONOSUMDB`, `GOPRIVATE` ou `GOSUMDB=off` posés : d'après `useSumDB`, plus de vérification pour une ligne retirée (issue c). C'est lu, non mesuré.
 - yarn 4 : un paquet privé sans portée, sous un `npmRegistryServer` global (YR montre seulement que ce réglage est ignoré pour des paquets publics) ; un vrai checksum pour le paquet privé.
 - npm : `fetchNpmDeps` sur ce scénario.
 
@@ -6326,6 +6327,21 @@ Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la pla
 - **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum2`, `n-yarn-prive` (projet, registre local et archive), `n-npm-registre` et `n-uv2` ;
 - le port 18450 n'écoute plus après YQ (relevé par le journal).
 
-**À relire avant toute poussée, en plus** : ce passage et son cadrage. Ils reprennent des chemins de test2 et décrivent le comportement de `yarn-berry-fetcher` face à un paquet privé.
+### Corrections après relecture du conseiller (01/12/2026, 14:02:58 UTC)
+
+Elles sont faites en place :
+- **Deuxième passe, deux phrases bornées par NY1** :
+  - « pour `importNpmLock`, c'est un rejet sur la date » ne vaut que pour le scénario des témoins npm ;
+  - la cause donnée pour N2 (le crochet qui travaille encore dans `node_modules`) n'est pas confirmée hors de ce scénario. NY a le même crochet, et aucun rejet.
+- **npm, « par construction »** : la phrase écrasait deux branches. Elle les sépare : verrou caché rejeté, des références sans `integrity` (N2, C1) ; verrou caché accepté, des `integrity` sans référence (NS, NY).
+- **Plage d'heures** : elle finit à 13:57:19 UTC, avec la relecture -2, lancée après les autres, et non à 13:57:04. Le message du commit `dddfb4b8` porte l'ancienne plage.
+- **NY2** : « exactement » devient « tenu, au compte près ». La prédiction comptait les 72 entrées du verrou ; la mesure rend 66 nom@version distincts, comme le verrou.
+- **`useSumDB`** : lu en entier (`sumdb.go`, l. 66, et `cfg.go`, l. 483). Ce qu'il dit de `GOSUMDB`, `GONOSUMDB` et `GOPRIVATE` est marqué comme lu, non établi par la passe, et la borne restante le reprend.
+- **Formulations** :
+  - la règle de l'empreinte est bornée à `builders.js` ;
+  - pour UX, le cache n'a que sa structure : le réseau n'est pas observé, et « rien de téléchargé » est retiré ;
+  - pour YQ, le nom inventé est aussi parti vers registry.npmjs.org par les deux requêtes GET de contrôle.
+
+**À relire avant toute poussée, en plus** : ce passage et son cadrage. Ils reprennent des chemins de test2 et décrivent le comportement de `yarn-berry-fetcher` face à un paquet privé : son nom et sa version partent vers le registre public. Ce constat est de la même famille que ceux soumis à la décision du propriétaire sur ce qui est public ou privé.
 
 **Aucune recommandation.**
