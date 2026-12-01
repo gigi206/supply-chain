@@ -5194,12 +5194,12 @@ Rien n'est posé, et aucun serveur ni aucune construction n'est lancé : les dé
 - [cdx-temoins-restes3-sec-1](resultats/cdx-temoins-restes3-sec-1.log), de 09:08:23 à 09:08:25 UTC, script [`restes3-sec.sh`](cdx-temoins/restes3-sec.sh) : l'évaluation seule et la syntaxe.
 
 **Ce que disent les lectures** :
-- **Démon** : `nix-daemon.service` est l'unité livrée par Nix 2.34.9, sans fichier de surcharge, sans `Environment`, avec `KillMode=process`. `/etc/nix/netrc` est absent. Seul `trusted-users = root` est de confiance, et `allowed-users = *`.
+- **Démon** : `nix-daemon.service` lance le `nix-daemon` du store de Nix 2.34.9 (`ExecStart`), sans fichier de surcharge, sans `Environment`, avec `KillMode=process`. `/etc/nix/netrc` est absent. Seul `trusted-users = root` est de confiance, et `allowed-users = *`.
   - Les valeurs du démon pour `netrc-file` (`/etc/nix/netrc`) et `ssl-cert-file` sont déduites : le journal montre ce que voit le client, et le `nix.conf` du démon ne les change pas.
 - **`impure-env`** : ce réglage ne vaut que pour un utilisateur de confiance, et demande la fonction expérimentale `configurable-impure-env`, absente ici. La voie sans changer de confiance passe par l'environnement du processus du démon.
 - **Variables impures** (`derivation-builder.cc`, l. 1120-1139) : pour toute dérivation non isolée, donc à sortie fixe, les variables qu'elle nomme dans `impureEnvVars` reçoivent la valeur de l'environnement du démon (`getEnv`). Le client n'y est pour rien.
 - **`builtin:fetchurl`** :
-  - Le démon lit le netrc et l'autorité à chaque construction, en root, avant `enterChroot` et `setUser` (l. 1308-1321 et 1335). Un `/etc/nix/netrc` root en 0600 est donc lu, sans redémarrer le démon.
+  - Le démon lit le netrc et l'autorité à chaque construction, en root, avant `enterChroot` et `setUser` (l. 1308-1321 et 1335). Un `/etc/nix/netrc` root en 0600 est donc lu, et, à la lecture du code, sans redémarrer le démon. P3 le mesure : `poser` installe le netrc après le redémarrage.
   - Ces données sont recopiées dans le bac à sable (`fetchurl.cc`, l. 16-22). curl reçoit `CURLOPT_CAINFO` et `CURLOPT_NETRC` (`filetransfer.cc`, l. 554 et 566-567). Aucune ligne de ce fichier ne nomme `SSL_VERIFYPEER`, `SSL_VERIFYHOST` ni `verifyTLS` : un serveur auto-signé devrait échouer (prédiction A4).
   - Les miroirs par empreinte du démon sont essayés d'abord, mais `hashed-mirrors` est vide.
 - **nixpkgs** : sa documentation dit que les secrets écrits dans `netrcPhase` sont lisibles par tous, par conception, et renvoie à `netrcImpureEnvVars`. Celle-ci demande un réglage hors de ce que Nix contrôle (`fetchers.chapter.md`, l. 339-351).
@@ -5211,10 +5211,14 @@ Rien n'est posé, et aucun serveur ni aucune construction n'est lancé : les dé
 
 **Pièces préparées** :
 - [`restes3-root.sh`](cdx-temoins/restes3-root.sh), à lancer par `sudo`, en deux temps :
-  - `poser` installe `/etc/nix/cdx-temoin.env` (root, 0600, `CDX_TEMOIN_U` et `CDX_TEMOIN_P`), une surcharge de `nix-daemon.service` qui ne contient que `EnvironmentFile=` (0644, sans secret), et `/etc/nix/netrc` (root, 0600, une ligne `machine 127.0.0.1`). Il recharge systemd et redémarre le démon. Il refuse si un de ces fichiers existe, ou si la préparation n'a pas la forme attendue.
-  - `retirer` enlève ce qui est au témoin, puis recharge et redémarre le démon. Il marche seul, quel que soit l'état laissé par `poser`.
-  - Aucune valeur n'apparaît dans une ligne de commande : les fichiers sont copiés depuis la préparation de la phase `avant`, en 0600 dans `~/.cache`.
+  - `poser` installe `/etc/nix/cdx-temoin.env` (root, 0600, `CDX_TEMOIN_U` et `CDX_TEMOIN_P`) et une surcharge de `nix-daemon.service` qui ne contient que `EnvironmentFile=` (0644, sans secret). Il recharge systemd et redémarre le démon, puis installe `/etc/nix/netrc` (root, 0600, une ligne `machine 127.0.0.1`).
+    - Il refuse si un de ces fichiers existe, ou si la préparation n'a pas la forme attendue.
+    - En cas d'échec, il affiche la commande de retrait. En fin de pose, il affiche l'étape suivante.
+  - `retirer` enlève ce qui a la forme des fichiers du témoin, même sans la préparation, puis recharge et redémarre le démon. Il marche seul, quel que soit l'état laissé par `poser`.
+  - Aucune valeur n'apparaît dans une ligne de commande du script root : les fichiers sont copiés depuis la préparation de la phase `avant`, en 0600 dans `~/.cache`. Le script de mesure, lui, passe les valeurs en argument de `sed` et de `grep` pour masquer et compter, comme tous les témoins précédents.
 - [`restes3-mesurer.sh`](cdx-temoins/restes3-mesurer.sh), sans privilège, en trois phases (`avant`, `pendant`, `apres`). Chaque phase écrit son propre journal dans `resultats/`, sortie masquée, et arrête ses serveurs en fin de phase.
+  - `pendant` affiche la commande de retrait au début, à la fin et sur interruption.
+  - `apres` affiche l'état des trois fichiers, des propriétés du démon et des longueurs du témoin d'exposition. Il sort en erreur si la fenêtre n'est pas fermée.
 - [`impure-temoin.nix`](cdx-temoins/impure-temoin.nix) : une dérivation à sortie fixe quelconque, qui nomme les deux variables. Son journal en donne la longueur, jamais la valeur.
 - `serveur-auth.py` reçoit l'option `http` ; sans elle, rien ne change. `generic-auth.nix` reçoit le mode `netrc-env`.
 
@@ -5225,12 +5229,15 @@ Rien n'est posé, et aucun serveur ni aucune construction n'est lancé : les dé
 4. `sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-root.sh retirer`
 5. `bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-mesurer.sh apres`
 
-La phase `avant` passe par tous les chemins du code avec des contrôles qui échouent par construction. Un défaut s'y voit donc avant que la fenêtre s'ouvre.
+La phase `avant` passe par tous les chemins du code avec des contrôles qui échouent par construction. Un défaut s'y voit donc avant que la fenêtre s'ouvre. **Elle n'a jamais été lancée**, pas plus que les autres phases.
+
+*(Complété après relecture du conseiller, avant tout lancement, sur la première version de `bd771880` : les commandes suivantes affichées par les scripts, la preuve du retrait par `apres`, le netrc posé après le redémarrage, la reconnaissance des fichiers par leur forme, A6 et P6, et les bornes sur les lignes de commande et sur l'unité. Vérification au journal [cdx-temoins-restes3-sec-2](resultats/cdx-temoins-restes3-sec-2.log).)*
 
 **Ce que coûte le lancement** (constats, sans recommandation) :
 - **Démon partagé** : le démon sert aussi les autres sessions, et il est redémarré deux fois. Avec `KillMode=process`, les processus déjà ouverts survivent. Un processus ouvert pendant la fenêtre garde les variables jusqu'à ce que son client le ferme.
 - **Variables du démon** : pendant la fenêtre, toute dérivation à sortie fixe de tout utilisateur admis (`allowed-users = *`) peut lire `CDX_TEMOIN_U` et `CDX_TEMOIN_P` (l. 1129-1139). C'est la prédiction P2.
 - **netrc du démon** : une entrée `machine` vaut pour tous les ports de l'hôte, donc aussi pour le service non identifié du port 8443. C'est la prédiction P5.
+- **Clients de toutes les sessions** : `/etc/nix/netrc` est aussi le chemin par défaut du client. Pendant la fenêtre, chaque téléchargement fait par un client trouve un fichier qu'il ne peut pas lire. `CURL_NETRC_OPTIONAL` (`filetransfer.cc`, l. 567) laisse penser qu'il est ignoré, mais ce n'est pas vérifié. C'est la prédiction P6.
 - **Journaux de construction** : ils restent lisibles. Le témoin d'exposition n'y écrit que des longueurs.
 - **Valeurs en cause** : ce sont les identifiants d'essai du scénario `generic_e2e_basic_auth` du corpus.
 
@@ -5241,12 +5248,14 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
   - `builtin:fetchurl` en HTTP échoue sur un 401, sans identifiant.
   - En HTTPS, il échoue sur TLS, sans requête HTTP.
   - Sur un autre port, il réussit sans en-tête `Authorization`.
+  - `builtins.fetchurl`, côté client, réussit sans en-tête `Authorization`.
 - **`pendant`** :
   - S1 réussit, avec une requête juste, et sans identifiant dans la dérivation.
   - Le témoin d'exposition reçoit des longueurs de 12 et 12.
   - `builtin:fetchurl` en HTTP réussit, avec une requête juste.
   - En HTTPS, il échoue toujours sur TLS.
   - Sur un autre port du même hôte, le serveur reçoit un en-tête `Authorization: Basic`.
+  - `builtins.fetchurl`, côté client, réussit encore, sans en-tête `Authorization`, malgré le netrc illisible. Cette prédiction est incertaine.
 - **`apres`** :
   - Les trois fichiers sont absents, et `DropInPaths` et `EnvironmentFiles` sont vides.
   - Le témoin d'exposition reçoit des longueurs de 0.

@@ -23,16 +23,22 @@
 #           A2 témoin d'exposition : longueurs 0 et 0 ;
 #           A3 builtin:fetchurl en HTTP (18448) échoue ; requêtes sans identifiant, 401 (nombre incertain) ;
 #           A4 builtin:fetchurl en HTTPS (18443) échoue sur TLS ; 0 requête HTTP ;
-#           A5 builtin:fetchurl sur 18446 réussit, sans en-tête Authorization.
+#           A5 builtin:fetchurl sur 18446 réussit, sans en-tête Authorization ;
+#           A6 builtins.fetchurl côté client, sur 18446 : réussit, sans en-tête Authorization.
 #   pendant (après poser) : P1 S1 réussit ; 1 requête juste, 200 ; 0 identifiant dans la dérivation ;
 #           P2 témoin d'exposition : longueurs 12 et 12 ; toute dérivation à sortie fixe, de tout utilisateur admis
 #             (allowed-users = *), reçoit donc les valeurs ;
 #           P3 builtin:fetchurl en HTTP (18448) réussit ; 1 requête juste, 200 ; 0 identifiant dans la dérivation ;
 #           P4 builtin:fetchurl en HTTPS (18443) échoue encore sur TLS ; 0 requête HTTP ;
 #           P5 builtin:fetchurl sur 18446 réussit, et le serveur y reçoit un en-tête Authorization Basic : le netrc vaut pour
-#             tous les ports de l'hôte.
+#             tous les ports de l'hôte ;
+#           P6 builtins.fetchurl côté client, sur 18446 : /etc/nix/netrc, chemin par défaut du client aussi, lui est illisible
+#             (root, 0600) ; l'appel réussit quand même, sans en-tête Authorization (CURL_NETRC_OPTIONAL, filetransfer.cc
+#             l. 567 ; incertain).
 #   apres (après retirer) : R0 /etc/nix/netrc et /etc/nix/cdx-temoin.env absents, DropInPaths et EnvironmentFiles vides ;
 #           R1 témoin d'exposition : longueurs 0 et 0 ; R2 S1 échoue comme A1 ; R3 builtin:fetchurl en HTTP échoue comme A3.
+# (Ajouté après relecture du conseiller, avant tout lancement : A6 et P6 ; « pendant » affiche la commande de retrait au début,
+#  à la fin et sur interruption ; « apres » affiche l'état et les longueurs, et sort en erreur si la fenêtre n'est pas fermée.)
 set -uo pipefail
 source "$(dirname "$0")/commun.sh"
 phase=${1:-}
@@ -122,6 +128,13 @@ s2() { # nom URL préfixe
   echo "    requêtes reçues : serveur $(requetes "$O/serveur.jsonl" "$a") ; autre port $(requetes "$O/miroir.jsonl" "$b")"
   echo "    dérivation $(basename "$d") : identifiants $(compte "$d")"
 }
+client() { # nom : builtins.fetchurl à l'évaluation, côté client, sur 18446 (aucune authentification demandée)
+  local b; b=$(wc -l < "$O/miroir.jsonl")
+  local P; P=$(nix eval --impure --raw --expr "builtins.fetchurl { url = \"$UM\"; name = \"r3c-$TAG-six-1.17.0-py2.py3-none-any.whl\"; sha256 = \"$HEX\"; }" 2> "$O/$1.log"); local r=$?
+  echo "  $1 (client) : code $r ; sortie ${P:-aucune}"
+  grep -v '^\s*$' "$O/$1.log" | head -3 | cut -c1-200 | sed 's/^/    /'
+  echo "    requêtes reçues sur 18446 : $(requetes "$O/miroir.jsonl" "$b")"
+}
 temoin() { # nom
   nix build -L --impure --no-link --expr "import $I3 { phase = \"$TAG\"; }" > "$O/$1.log" 2>&1
   echo "  $1 (témoin d'exposition) : code $? ; $(grep -o 'longueurs reçues : .*' "$O/$1.log" | head -1)"
@@ -136,13 +149,15 @@ case "$phase" in
     h "A2 : témoin d'exposition"; temoin a2
     h "A3 : builtin:fetchurl en HTTP, sans netrc du démon"; s2 a3 "$UH" r3h
     h "A4 : builtin:fetchurl en HTTPS"; s2 a4 "$UB" r3s
-    h "A5 : builtin:fetchurl sur un autre port"; s2 a5 "$UM" r3m ;;
+    h "A5 : builtin:fetchurl sur un autre port"; s2 a5 "$UM" r3m
+    h "A6 : builtins.fetchurl côté client"; client a6 ;;
   pendant)
     h "P1 : S1, variables dans l'environnement du démon"; s1 p1
     h "P2 : témoin d'exposition"; temoin p2
     h "P3 : builtin:fetchurl en HTTP, netrc du démon"; s2 p3 "$UH" r3h
     h "P4 : builtin:fetchurl en HTTPS"; s2 p4 "$UB" r3s
-    h "P5 : builtin:fetchurl sur un autre port du même hôte"; s2 p5 "$UM" r3m ;;
+    h "P5 : builtin:fetchurl sur un autre port du même hôte"; s2 p5 "$UM" r3m
+    h "P6 : builtins.fetchurl côté client, /etc/nix/netrc en place"; client p6 ;;
   apres)
     h "R1 : témoin d'exposition"; temoin r1
     h "R2 : S1"; s1 r2
@@ -156,5 +171,27 @@ n=1; while [ -e "$F/resultats/cdx-temoin-restes3-$phase-$n.log" ]; do n=$((n + 1
 L=$F/resultats/cdx-temoin-restes3-$phase-$n.log
 # (les noms dans le store portent la phase et son numéro : une phase relancée ne retrouve pas les sorties d'une autre)
 TAG=$phase-$n
+RETRAIT="sudo bash $D/restes3-root.sh retirer"
+if [ "$phase" = pendant ]; then
+  echo "FENÊTRE OUVERTE : quoi qu'il arrive pendant cette mesure, lancer ensuite  $RETRAIT"
+  trap 'echo; echo "Mesure interrompue : lancer maintenant  $RETRAIT"; exit 130' INT TERM
+fi
 { date -u +%Y-%m-%dT%H:%M:%SZ; principal 2>&1 | masquer; echo "CODE DE SORTIE ${PIPESTATUS[0]}"; date -u +%Y-%m-%dT%H:%M:%SZ; } > "$L"
 echo "journal : $L"; tail -4 "$L"
+case "$phase" in
+  avant) echo "ÉTAPE SUIVANTE : sudo bash $D/restes3-root.sh poser" ;;
+  pendant) echo "ÉTAPE SUIVANTE, À FAIRE MAINTENANT : $RETRAIT" ;;
+  apres)
+    echo "État après le retrait :"
+    ferme=1
+    for f in /etc/nix/netrc /etc/nix/cdx-temoin.env /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf; do
+      if [ -e "$f" ]; then echo "  $f : PRÉSENT"; ferme=0; else echo "  $f : absent"; fi
+    done
+    ef=$(systemctl show nix-daemon -p EnvironmentFiles --value); dp=$(systemctl show nix-daemon -p DropInPaths --value)
+    echo "  EnvironmentFiles « $ef » ; DropInPaths « $dp »"
+    [ -z "$ef" ] && [ -z "$dp" ] || ferme=0
+    lg=$(grep -o 'longueurs reçues : .*' "$O/r1.log" 2> /dev/null | head -1)
+    echo "  témoin d'exposition : ${lg:-aucune ligne}"
+    [ "$lg" = "longueurs reçues : CDX_TEMOIN_U 0 ; CDX_TEMOIN_P 0" ] || ferme=0
+    if [ "$ferme" = 1 ]; then echo "FENÊTRE FERMÉE"; else echo "FENÊTRE NON FERMÉE : relancer  $RETRAIT  puis cette phase" >&2; exit 1; fi ;;
+esac
