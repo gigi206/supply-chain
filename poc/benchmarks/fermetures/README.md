@@ -5613,35 +5613,41 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 - **Retrait** à 11:01:58 UTC : les trois fichiers sont absents, `DropInPaths` est vide, et le démon passe au pid 509489. Son environnement compte 0 ligne `NIX_CONFIG` et 0 variable.
 - **`apres`** de 11:01:58 à 11:02:09 UTC : journal [cdx-temoin-restes5-apres-2](resultats/cdx-temoin-restes5-apres-2.log), code 0, « FENÊTRE FERMÉE ».
 - **La fenêtre** est donc restée ouverte de 11:01:33 à 11:01:58 UTC.
-- **Tour de session dans la fenêtre** : un seul, ouvert par le message du propriétaire pendant que `pendant` tournait. À 11:01:55 UTC, il a lancé `date` et deux `ls` (`/etc/nix`, `resultats/`), puis lu le terminal jusqu'à la fin de la ligne. Aucune commande Nix, aucun journal lu avant la fermeture.
+- **Tour de session dans la fenêtre** : un seul, ouvert par le message du propriétaire pendant que `pendant` tournait. Il a d'abord lu le terminal, puis, à 11:01:55 UTC, lancé `date` et un `ls` de `resultats/`, de `/etc/nix` et du dossier de surcharge de `nix-daemon`. Il a ensuite lu le terminal jusqu'à la fin de la ligne. Aucune commande Nix, aucun journal lu avant la fermeture. *(Précisé après relecture du conseiller.)*
 
 | Essai | Prédit | Mesuré | Verdict |
 |---|---|---|---|
 | Q0 | longueurs 12 et 12 | 12 et 12 | tenu |
 | DA1 | réussite par le miroir : HEAD et GET, basique juste, 200 ; 0 identifiant dans la dérivation | code 0, sortie à la somme du verrou ; 18446 : 1 HEAD et 1 GET, basique juste, 200, après l'URL principale fermée (3 relances de curl) ; netrc qui nomme 127.0.0.2 ; 0 identifiant dans la dérivation | tenu |
 | DA2 | échec ; 1 HEAD sans en-tête, 401 ; ligne « error checking » ; 0 identifiant | code 1 ; 1 HEAD sans en-tête, 401 ; 2 lignes « error checking the existence » ; 0 identifiant | tenu |
-| DB1 | 18446 : 1 GET sans en-tête, 401 ; 18449 : 1 GET basique juste, 200 ; 18448 : rien ; aucun HEAD ; journal muet sur le 401 (incertain) ; 0 identifiant | exactement ces requêtes, aucun HEAD ; code 0 ; 0 ligne du journal ne nomme 127.0.0.2 ni 18449 ; 0 identifiant | tenu, part incertaine tranchée |
-| DB2 | 18446 : 401 ; 18449 : basique juste, 404 ; 18448 : basique juste, 200 ; réussite ; journal muet | exactement ces requêtes ; code 0 ; 0 ligne sur les miroirs | tenu |
-| DB3 | 18446 : 401 ; 18449 : 404 ; URL principale relancée ; échec ; le message ne nomme que l'URL principale (incertain) | 18446 : 401 ; 18449 : basique juste, 404 ; 4 lignes « retrying » vers 18447 ; code 1 ; 0 ligne ne nomme 127.0.0.2 ni 18449 | tenu, part incertaine tranchée |
+| DB1 | 18446 : 1 GET sans en-tête, 401 ; 18449 : 1 GET basique juste, 200 ; 18448 : rien ; aucun HEAD ; journal muet sur le 401 (incertain) ; 0 identifiant | exactement ces requêtes, aucun HEAD ; code 0 ; affichage du client : 0 ligne ne nomme 127.0.0.2 ni 18449 ; journal gardé par Nix : une activité « downloading » par miroir, avec son URL, et 0 mention de 401 (W1) ; 0 identifiant | requêtes tenues ; journal muet : tenu à l'affichage, démenti au journal gardé, qui nomme les miroirs essayés sans leur code |
+| DB2 | 18446 : 401 ; 18449 : basique juste, 404 ; 18448 : basique juste, 200 ; réussite ; journal muet | exactement ces requêtes ; code 0 ; affichage : 0 ligne sur les miroirs ; journal gardé : les deux miroirs nommés, 0 mention de 401 ni de 404 (W1) | requêtes tenues ; journal muet : comme DB1 |
+| DB3 | 18446 : 401 ; 18449 : 404 ; URL principale relancée ; échec ; le message ne nomme que l'URL principale (incertain) | 18446 : 401 ; 18449 : basique juste, 404 ; 4 lignes « retrying » vers 18447 ; code 1 ; message et affichage : 0 ligne ne nomme 127.0.0.2 ni 18449 ; journal gardé : les deux miroirs nommés, 0 mention de 401 ni de 404 (W1) | tenu pour le message ; journal : comme DB1 |
 | R0 | fichiers absents, unité sans surcharge, longueurs 0 et 0 | absents, `EnvironmentFiles` et `DropInPaths` vides, dossier de surcharge absent ; 0 et 0 | tenu |
 | R1 | échec comme B4 | 1 HEAD, basique faux, 401 ; code 1 | tenu |
 | R2 | comme B5 | 0 requête aux miroirs ; 1 GET sans en-tête, 401 ; code 1 | tenu |
 
 **Relevé après la fenêtre** : journal [cdx-temoins-restes5-releve-1](resultats/cdx-temoins-restes5-releve-1.log), 11:02:40 UTC, script [`restes5-releve.sh`](cdx-temoins/restes5-releve.sh), comptes seulement.
-- **V1** : 0 identifiant dans les journaux de construction gardés par Nix des dix dérivations de la passe (de 14 à 55 lignes), et 0 dans leurs copies.
+- **V1** : 0 identifiant dans les journaux de construction gardés par Nix des dix dérivations dont `sorties-*` garde le chemin (de 14 à 55 lignes), et 0 dans leurs copies. *(Les autres dérivations de la passe sont comptées en W2.)*
 - **V2** : 0 dans les sorties et journaux des serveurs des trois phases, et 0 dans les sorties construites.
-- **V3** : le journal du démon est lisible sans privilège. Sur la fenêtre, il compte 40 lignes, des arrêts et démarrages de systemd, et 0 identifiant.
+- **V3** : le journal du démon est lisible sans privilège. Sur la fenêtre, il compte 40 lignes et 0 identifiant. Elles sont toutes relues en W4 : des arrêts et démarrages de systemd, et des lignes « accepted connection from pid …, user gigi ».
+
+**Relevé complémentaire, après relecture du conseiller** : journal [cdx-temoins-restes5-releve-2](resultats/cdx-temoins-restes5-releve-2.log), de 11:06:54 à 11:06:56 UTC, mode `complement` du même script.
+- **W1 : ce que le journal gardé par Nix dit des miroirs.** Les essais DB n'étaient jugés que sur l'affichage du client (de 3 à 22 lignes). Le journal gardé par Nix en compte de 31 à 55. Il y écrit, en JSON interne (`@nix`, niveau 4), une activité « downloading » par miroir essayé, avec son URL, puis sa fin. Pour DB1 à DB3, chaque miroir y est nommé une fois. Les codes 401 et 404 n'y figurent jamais. B1 et B5, sans miroir du démon, n'en nomment aucun.
+- **W2 : identifiants**. 0 dans les trois dossiers `sorties-*` entiers (16, 18 et 12 fichiers). 0 aussi dans le journal gardé et la dérivation des témoins d'exposition `b6`, `q0` (longueurs 12 et 12) et `r0`, de `b2`, et de `r1` et `r2` d'`apres-1`, dont les copies ont été écrasées par `apres-2`.
+- **W3** : validité des chemins de sortie, ci-dessous.
+- **W4** : les 40 lignes du journal du démon, citées en V3.
 - **V4** : `/etc/nix` ne contient plus que `nix.conf` et `nix.custom.conf`, et le dossier de surcharge est absent : `/etc` est revenu à l'origine. Aucun port de 18446 à 18450 n'écoute.
 
-**Fait non prévu** : chaque `builtin:fetchurl` en échec laisse, sous son chemin de sortie, un fichier vide (`nixbld1`, 644) et un `.lock` (root, 600). C'est le cas de B1, B5, DB3 et des deux R2. Ces chemins ne sont pas valides (`nix-store --check-validity`) : le store ne les enregistre pas. Le relevé V2 a compté celui de DB3 parmi les sorties ; sa somme est celle d'un fichier vide. Les échecs de `fetchurl` de nixpkgs ne laissent qu'un `.lock`.
+**Fait non prévu** (W3) : les cinq échecs de `builtin:fetchurl` de la passe (B1, B5, DB3, et R2 d'`apres-1` et d'`apres-2`) laissent chacun, sous leur chemin de sortie, un fichier vide (`nixbld1`, 644) et un `.lock` (root, 600). Ces chemins ne sont pas valides (`nix-store --check-validity`) : le store ne les enregistre pas. Le relevé V2 a compté celui de DB3 parmi les sorties ; sa somme est celle d'un fichier vide. Les cinq échecs de `fetchurl` de nixpkgs de la passe (B2, B4, DA2, et R1 des deux `apres`) ne laissent qu'un `.lock`.
 
 **Ce que la passe établit**, sur ces essais seulement :
 - **DA** : avec `netrcImpureEnvVars`, un miroir qui exige des identifiants est servi sans identifiant dans la dérivation, si le netrc écrit nomme l'hôte du miroir (DA1 contre DA2). C'est la règle de MA3 et MA4. Le prix reste celui de P2 : toute dérivation à sortie fixe qui nomme les variables les reçoit (Q0).
 - **DB** :
   - `builtin:fetchurl` essaie les miroirs du démon avant l'URL principale, par GET.
   - Il envoie le netrc du démon à un miroir dont l'hôte y figure (18449). Ce miroir, la dérivation ne le nomme pas : il vient du réglage du démon.
-  - Un miroir qui refuse (401) ou n'a pas le fichier (404) est passé sans trace, ni dans le journal de construction ni dans le message d'erreur (DB1 à DB3). `fetchurl` de nixpkgs, lui, écrit « error checking the existence » (MA1, DA2).
-- **Client hors confiance** : il ne peut pas imposer de miroir au démon (B1, B2), et `builtins.fetchurl` n'utilise pas `hashed-mirrors` (B3, un cas).
+  - Un miroir qui refuse (401) ou n'a pas le fichier (404) est passé sans que son code apparaisse nulle part : ni à l'affichage du client, ni dans le journal gardé par Nix, ni dans le message d'erreur (DB1 à DB3, W1). Le journal gardé nomme seulement chaque miroir essayé, par son URL. `fetchurl` de nixpkgs, lui, écrit « error checking the existence » (MA1, DA2). *(Corrigé après relecture du conseiller : la première version disait « sans trace, ni dans le journal de construction », jugé sur l'affichage seul.)*
+- **Client hors confiance** : il ne peut pas imposer de miroir au démon par `--option` (B1) ni par `NIX_HASHED_MIRRORS` dans son environnement (B2). `config.hashedMirrors` de nixpkgs, choisi à l'évaluation, reste à sa main (M2, MA1 à MA5). `builtins.fetchurl` n'utilise pas `hashed-mirrors` (B3, un cas).
 - **Identifiants** : 0 dans les dérivations de DA et de DB (MA2 à MA5 en avaient), dans les journaux de construction, chez les serveurs et dans le journal du démon.
 
 **Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un seul netrc du démon, avec une entrée `machine 127.0.0.1`. Le miroir servi par DB est sur l'hôte de l'URL principale (analogue de MA5) ; un netrc du démon qui nommerait l'hôte propre d'un miroir n'est pas mesuré. Un seul utilisateur ; Nix 2.34.9, nixpkgs `9de57ddb`.

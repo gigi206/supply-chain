@@ -42,6 +42,46 @@ echo "  unité : $(systemctl show nix-daemon -p DropInPaths -p EnvironmentFiles 
 echo "  ports 18446 à 18450 à l'écoute : $(ss -ltn | grep -cE ':184(46|47|48|49|50) ')"
 echo "  préparation : $(stat -c '%n %a' "$P" "$P"/* | sed "s|$T/||" | tr '\n' ' ')"
 }
+# (Ajouté après relecture du conseiller, après le journal releve-1 : « bash restes5-releve.sh complement ».)
+#   W1 : journaux gardés par Nix (nix log) de b1, b5, db1, db2, db3 : lignes, mentions des miroirs (127.0.0.2, :18446, :18449)
+#        et des codes 401 et 404, et ces lignes elles-mêmes (masquées) ; le « sans trace » de DB1 à DB3 était jugé sur
+#        l'affichage du client seulement.
+#   W2 : identifiants dans les dossiers sorties-* entiers, dans le nix log des témoins d'exposition (b6, q0, r0 de apres-2) et
+#        des dérivations sans copie gardée (b2 ; r1 et r2 de apres-1, lues dans son journal).
+#   W3 : validité et forme des chemins de sortie des échecs (fichier vide, .lock), pour les dix essais construits.
+#   W4 : journal du démon sur la fenêtre, lignes entières (masquées).
+if [ "${1:-}" = complement ]; then
+  principal() {
+    h "W1 : journaux gardés par Nix des essais builtin:fetchurl"
+    for f in avant/b1 avant/b5 pendant/db1 pendant/db2 pendant/db3; do
+      d=$(cat "$T/sorties-${f%/*}/${f#*/}.drv"); l=$(nix log "$d" 2> /dev/null)
+      echo "  $f : nix log $(printf '%s\n' "$l" | wc -l) lignes ; copie du client $(wc -l < "$T/sorties-${f%/*}/${f#*/}.log") lignes ; nommant 127.0.0.2 $(printf '%s\n' "$l" | grep -c '127\.0\.0\.2') ; :18446 $(printf '%s\n' "$l" | grep -c ':18446') ; :18449 $(printf '%s\n' "$l" | grep -c ':18449') ; 401 $(printf '%s\n' "$l" | grep -c '401') ; 404 $(printf '%s\n' "$l" | grep -c '404')"
+      printf '%s\n' "$l" | grep -E '127\.0\.0\.2|:18446|:18449|401|404' | cut -c1-220 | sed 's/^/    /'
+    done
+    echo "  db1, nix log entier :"; nix log "$(cat "$T/sorties-pendant/db1.drv")" 2> /dev/null | cut -c1-200 | sed 's/^/    /'
+    h "W2 : identifiants, dossiers et témoins"
+    for ph in avant pendant apres; do echo "  sorties-$ph (dossier entier, $(find "$T/sorties-$ph" -type f | wc -l) fichiers) : $(compte "$T/sorties-$ph")"; done
+    for x in "b6 r5-avant-1" "q0 r5-pendant-1" "r0 r5-apres-2"; do
+      set -- $x; d=$(nix eval --impure --raw --expr "(import $D/impure-temoin.nix { phase = \"$2\"; }).drvPath" 2> /dev/null)
+      echo "  témoin $1 ($(basename "$d")) : nix log $(nix log "$d" 2> /dev/null | compte_flux) ; dérivation $(compte "$d") ; $(nix log "$d" 2> /dev/null | grep -o 'longueurs reçues : .*' | head -1)"
+    done
+    for b in $(grep -o '[a-z0-9]\{32\}-\(b2-r5-avant-1\|r1-r5-apres-1\|r2-r5-apres-1\)-six-1.17.0-py2.py3-none-any.whl.drv' "$F"/resultats/cdx-temoin-restes5-avant-1.log "$F"/resultats/cdx-temoin-restes5-apres-1.log | cut -d: -f2 | sort -u); do
+      echo "  $b : nix log $(nix log "/nix/store/$b" 2> /dev/null | compte_flux) ; dérivation $(compte "/nix/store/$b")"
+    done
+    b2=$(nix eval --impure --raw --expr "(builtins.head (import $D/generic-auth.nix { verrou = \"$T/miroir.json\"; mode = \"aucune\"; prefixe = \"b2-r5-avant-1\"; miroirs = [ ]; }).fichiers).drvPath" 2> /dev/null)
+    echo "  b2 ($(basename "$b2")) : nix log $(nix log "$b2" 2> /dev/null | compte_flux) ; dérivation $(compte "$b2")"
+    h "W3 : chemins de sortie des essais construits"
+    for p in $(find /nix/store -maxdepth 1 -name '*-r5-*-six-1.17.0-py2.py3-none-any.whl*' ! -name '*.drv' | sort -t- -k2); do
+      echo "  $(basename "$p") : $(stat -c '%s octets, %U %a' "$p") ; valide $(nix-store --check-validity "$p" 2> /dev/null && echo oui || echo non)"
+    done
+    h "W4 : journal du démon sur la fenêtre, lignes entières"
+    journalctl -u nix-daemon --since "2026-12-01 11:01:30 UTC" --until "2026-12-01 11:02:05 UTC" --no-pager 2>&1 | cut -c1-200 | sed 's/^/  /'
+  }
+  n=1; while [ -e "$F/resultats/cdx-temoins-restes5-releve-$n.log" ]; do n=$((n + 1)); done
+  L=$F/resultats/cdx-temoins-restes5-releve-$n.log
+  { date -u +%Y-%m-%dT%H:%M:%SZ; principal 2>&1 | masquer; echo "CODE DE SORTIE ${PIPESTATUS[0]}"; date -u +%Y-%m-%dT%H:%M:%SZ; } > "$L"
+  echo "journal : $L"; cat "$L"; exit 0
+fi
 n=1; while [ -e "$F/resultats/cdx-temoins-restes5-releve-$n.log" ]; do n=$((n + 1)); done
 L=$F/resultats/cdx-temoins-restes5-releve-$n.log
 { date -u +%Y-%m-%dT%H:%M:%SZ; principal 2>&1 | masquer; echo "CODE DE SORTIE ${PIPESTATUS[0]}"; date -u +%Y-%m-%dT%H:%M:%SZ; } > "$L"

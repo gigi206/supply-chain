@@ -1,0 +1,118 @@
+2026-12-01T11:06:54Z
+[2026-12-01T11:06:54Z] W1 : journaux gardés par Nix des essais builtin:fetchurl
+  avant/b1 : nix log 25 lignes ; copie du client 23 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; 401 0 ; 404 0
+  avant/b5 : nix log 19 lignes ; copie du client 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; 401 1 ; 404 0
+           [31;1merror:[0m unable to download '[35;1mhttp://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl[0m': HTTP error [35;1m401[0m[35;1m[0m
+  pendant/db1 : nix log 31 lignes ; copie du client 3 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 1 ; 401 0 ; 404 0
+    @nix {"action":"start","fields":["http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967303,"level":4,"parent":0,"text":"downloading 'http://127.0.0.2:18446/sha256/4
+    @nix {"action":"start","fields":["http://127.0.0.1:18449/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967304,"level":4,"parent":0,"text":"downloading 'http://127.0.0.1:18449/sha256/4
+  pendant/db2 : nix log 49 lignes ; copie du client 3 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 1 ; 401 0 ; 404 0
+    @nix {"action":"start","fields":["http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967303,"level":4,"parent":0,"text":"downloading 'http://127.0.0.2:18446/sha256/4
+    @nix {"action":"start","fields":["http://127.0.0.1:18449/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967304,"level":4,"parent":0,"text":"downloading 'http://127.0.0.1:18449/sha256/4
+  pendant/db3 : nix log 55 lignes ; copie du client 22 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 1 ; 401 0 ; 404 0
+    @nix {"action":"start","fields":["http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967303,"level":4,"parent":0,"text":"downloading 'http://127.0.0.2:18446/sha256/4
+    @nix {"action":"start","fields":["http://127.0.0.1:18449/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967304,"level":4,"parent":0,"text":"downloading 'http://127.0.0.1:18449/sha256/4
+  db1, nix log entier :
+    @nix {"action":"start","fields":["http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967303,"level":4,"parent":0,"text":"downloading 'http://127.
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967303,"type":105}
+    @nix {"action":"stop","id":4294967303}
+    @nix {"action":"start","fields":["http://127.0.0.1:18449/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"],"id":4294967304,"level":4,"parent":0,"text":"downloading 'http://127.
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[0,0,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[11050,11050,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[11050,11050,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[11050,11050,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[11050,11050,0,0],"id":4294967304,"type":105}
+    @nix {"action":"result","fields":[11050,11050,0,0],"id":4294967304,"type":105}
+    @nix {"action":"stop","id":4294967304}
+[2026-12-01T11:06:54Z] W2 : identifiants, dossiers et témoins
+  sorties-avant (dossier entier, 16 fichiers) : mot de passe 0 | basique encodé 0
+  sorties-pendant (dossier entier, 18 fichiers) : mot de passe 0 | basique encodé 0
+  sorties-apres (dossier entier, 12 fichiers) : mot de passe 0 | basique encodé 0
+  témoin b6 (fc5h1z8b5ck2g7ysi3a0q3rdf2zggnk6-cdx-temoin-impure-r5-avant-1.drv) : nix log mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0 ; longueurs reçues : CDX_TEMOIN_U 0 ; CDX_TEMOIN_P 0
+  témoin q0 (681gzk4k6pi9l3mn899b4i878kwvm9hy-cdx-temoin-impure-r5-pendant-1.drv) : nix log mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0 ; longueurs reçues : CDX_TEMOIN_U 12 ; CDX_TEMOIN_P 12
+  témoin r0 (mq8xldrvv5if8ydhmbh5cigihxiwli6h-cdx-temoin-impure-r5-apres-2.drv) : nix log mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0 ; longueurs reçues : CDX_TEMOIN_U 0 ; CDX_TEMOIN_P 0
+  bjzdi57rl1b71ryhyabx352wkrif75q4-r2-r5-apres-1-six-1.17.0-py2.py3-none-any.whl.drv : nix log mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0
+  mk1nzblmqmr9304wf3kzyxydfzddk864-r1-r5-apres-1-six-1.17.0-py2.py3-none-any.whl.drv : nix log mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0
+  b2 (0i1fkwa75cjbwargqv3iwndjr11zqz8a-b2-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.drv) : nix log mot de passe 0 | basique encodé 0 ; dérivation mot de passe 0 | basique encodé 0
+[2026-12-01T11:06:56Z] W3 : chemins de sortie des essais construits
+  m56nmd6b7y179sgs02g5izfgs1inz0na-b1-r5-avant-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non
+  m56nmd6b7y179sgs02g5izfgs1inz0na-b1-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  bzjppgf8cgcwah6slrm24b260i9xl1lz-b2-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  j0r91n3qwy9s82qdissq0amwy8pg5lrn-b4-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  34kq1xfrlch40ikssilazhrhxi8p8lgp-b5-r5-avant-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non
+  34kq1xfrlch40ikssilazhrhxi8p8lgp-b5-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  dx8bskj2xwdix7p0w0lmqh4i8scklnkx-da1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : 11050 octets, root 444 ; valide oui
+  74csa4wz8agsmsdcw97pfb4k7l6im29p-da2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  3x355n2w3k3jfj62pvnwmyyb7ghnmgxj-db1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : 11050 octets, root 444 ; valide oui
+  fz425wrpcl2r6r1cqbhay708964s5q5x-db2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : 11050 octets, root 444 ; valide oui
+  mgvrsn3pkpxpydg4nr7nmc3apj8bxgf9-db3-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non
+  mgvrsn3pkpxpydg4nr7nmc3apj8bxgf9-db3-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  6x5cl2hz5dr40a05q63xvn985f3d3f29-r1-r5-apres-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  a4qrzdkgc9lm6dhap6cl03lnjk5i3dxd-r1-r5-apres-2-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  k94qq62nszw39n8dknrgi4lw2m8x02ik-r2-r5-apres-1-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non
+  k94qq62nszw39n8dknrgi4lw2m8x02ik-r2-r5-apres-1-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+  0ih8km3xm8iafpcjcy6yxc0z4dgas7ja-r2-r5-apres-2-six-1.17.0-py2.py3-none-any.whl : 0 octets, nixbld1 644 ; valide non
+  0ih8km3xm8iafpcjcy6yxc0z4dgas7ja-r2-r5-apres-2-six-1.17.0-py2.py3-none-any.whl.lock : 0 octets, root 600 ; valide non
+[2026-12-01T11:06:56Z] W4 : journal du démon sur la fenêtre, lignes entières
+  Dec 01 12:01:33 xps15 systemd[1]: Stopping nix-daemon.service - Nix Daemon...
+  Dec 01 12:01:33 xps15 systemd[1]: nix-daemon.service: Deactivated successfully.
+  Dec 01 12:01:33 xps15 systemd[1]: Stopped nix-daemon.service - Nix Daemon.
+  Dec 01 12:01:33 xps15 systemd[1]: nix-daemon.service: Consumed 3.873s CPU time over 1h 42min 52.580s wall clock time, 58.7M memory peak.
+  Dec 01 12:01:33 xps15 systemd[1]: Started nix-daemon.service - Nix Daemon.
+  Dec 01 12:01:33 xps15 nix-daemon[508067]: accepted connection from pid 508164, user gigi
+  Dec 01 12:01:34 xps15 nix-daemon[508067]: accepted connection from pid 508230, user gigi
+  Dec 01 12:01:35 xps15 nix-daemon[508067]: accepted connection from pid 508292, user gigi
+  Dec 01 12:01:35 xps15 nix-daemon[508067]: accepted connection from pid 508313, user gigi
+  Dec 01 12:01:36 xps15 nix-daemon[508067]: accepted connection from pid 508339, user gigi
+  Dec 01 12:01:43 xps15 nix-daemon[508067]: accepted connection from pid 508442, user gigi
+  Dec 01 12:01:43 xps15 nix-daemon[508067]: accepted connection from pid 508466, user gigi
+  Dec 01 12:01:43 xps15 nix-daemon[508067]: accepted connection from pid 508489, user gigi
+  Dec 01 12:01:44 xps15 nix-daemon[508067]: accepted connection from pid 508531, user gigi
+  Dec 01 12:01:44 xps15 nix-daemon[508067]: accepted connection from pid 508554, user gigi
+  Dec 01 12:01:45 xps15 nix-daemon[508067]: accepted connection from pid 508580, user gigi
+  Dec 01 12:01:52 xps15 nix-daemon[508067]: accepted connection from pid 508684, user gigi
+  Dec 01 12:01:52 xps15 nix-daemon[508067]: accepted connection from pid 508708, user gigi
+  Dec 01 12:01:52 xps15 nix-daemon[508067]: accepted connection from pid 508730, user gigi
+  Dec 01 12:01:52 xps15 nix-daemon[508067]: accepted connection from pid 508772, user gigi
+  Dec 01 12:01:52 xps15 nix-daemon[508067]: accepted connection from pid 508793, user gigi
+  Dec 01 12:01:52 xps15 nix-daemon[508067]: accepted connection from pid 508821, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 508880, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 508907, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 508928, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 508956, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 509016, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 509039, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 509060, user gigi
+  Dec 01 12:01:53 xps15 nix-daemon[508067]: accepted connection from pid 509088, user gigi
+  Dec 01 12:01:57 xps15 nix-daemon[508067]: accepted connection from pid 509235, user gigi
+  Dec 01 12:01:58 xps15 systemd[1]: Stopping nix-daemon.service - Nix Daemon...
+  Dec 01 12:01:58 xps15 systemd[1]: nix-daemon.service: Deactivated successfully.
+  Dec 01 12:01:58 xps15 systemd[1]: Stopped nix-daemon.service - Nix Daemon.
+  Dec 01 12:01:58 xps15 systemd[1]: Started nix-daemon.service - Nix Daemon.
+  Dec 01 12:01:58 xps15 nix-daemon[509489]: accepted connection from pid 509571, user gigi
+  Dec 01 12:01:59 xps15 nix-daemon[509489]: accepted connection from pid 509975, user gigi
+  Dec 01 12:01:59 xps15 nix-daemon[509489]: accepted connection from pid 510068, user gigi
+  Dec 01 12:02:00 xps15 nix-daemon[509489]: accepted connection from pid 510089, user gigi
+  Dec 01 12:02:01 xps15 nix-daemon[509489]: accepted connection from pid 510115, user gigi
+CODE DE SORTIE 0
+2026-12-01T11:06:56Z
