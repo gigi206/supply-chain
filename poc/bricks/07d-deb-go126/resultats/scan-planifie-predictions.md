@@ -56,3 +56,23 @@ le commit.
 Additif (note de 2026-11-30T23:13:20Z, sur avis du conseiller) : le premier essai n'exerçait que le côté KO des greps de cible. Second
 essai, même copie dans le scratchpad, `P` au 30/11 et `B=734e2abd` : 11 cas, 1 écart, le seul attendu (cible du CronJob, qui
 vise `17cc214b`). Q2 (6 cas) et Q3 (`SCAN|` à 5 écartées, `PUBLIE|`) passent. Les deux côtés de chaque contrôle sont exercés.
+
+## Résultat (note de 2026-12-01T11:20:58Z)
+
+Passage unique lancé à 2026-12-01T11:20:19Z sur le dépôt `cf886e3c` (script `79330b3a77434b6e`), en lecture seule. Journal :
+[scan-planifie.log](scan-planifie.log). Bilan : **11 cas, 0 écart**, sortie 0.
+
+- Q1 : CronJob non suspendu, `lastScheduleTime` 2026-12-01T11:15:00Z, `lastSuccessfulTime` 11:17:01Z, cible `17cc214b` ×3.
+- Q2 : Job `scan-sample-app-deb-29935395` présent, à son CronJob (controller), sans annotation de lancement manuel, début
+  11:15:00Z, réussi, cible `17cc214b` ×3. Fin à 11:17:01Z, soit 2 min 01 s, dans la fenêtre prédite (11:16:30Z à 11:22:00Z).
+- Q3 : pod lisible. `SCAN|` sur `17cc214b` : 5 vulnérabilités, 0 KEV, 5 écartées par un VEX. `PUBLIE|` : rapport
+  `builds/scan/sample-app-deb@sha256:77b151ac…`, referrer de `17cc214b`. La base Grype du jour n'a pas changé le compte.
+
+La liste des Jobs de l'espace `scan` montre aussi les deux Jobs manuels du 30/11 sur `17cc214b` (annotation `manual`) et les
+trois passages planifiés de `scan-sample-app` (`f5e6bcb0`), sans propriétaire lisible dans la sortie, comme à la 07c.
+
+Verdict : **Q1, Q2 et Q3 tenues. La réserve « scan planifié » de la 07d est levée** pour le 01/12. Le premier passage
+planifié sur `17cc214b` est prouvé par le nom, le début, `lastScheduleTime` et l'absence d'annotation manuelle.
+
+Heures : de 2026-12-01T11:20:06Z (notification de fin de l'attente, lue dans le jsonl) à 2026-12-01T11:20:58Z, pour le relevé et la
+consignation. Brique close : ces heures restent hors du total de la clôture.

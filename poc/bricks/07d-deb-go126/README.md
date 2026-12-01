@@ -1245,8 +1245,11 @@ porte, et scanné à **0 entrée stdlib** (5 entrées chi, 0 KEV, [mesure](resul
 `5639b111`, KPI relevés, VSA `PASSED` du domaine de rejeu (`5bca79d7`).
 
 **Réserves** (liste complète et classement dans le [bilan](resultats/cloture-predictions.md) et sa correction datée) :
-- scan planifié : `17cc214b` n'a été scanné que par des Jobs manuels créés depuis le CronJob ; premier passage planifié le
-  2026-12-01 à 11:15Z, à lever par un relevé en lecture des Jobs ;
+- ~~scan planifié~~ : **réserve levée** (note de 2026-12-01T11:20:58Z, [relevé](resultats/scan-planifie.log),
+  [prédictions](resultats/scan-planifie-predictions.md)) : Job `scan-sample-app-deb-29935395` lancé par le calendrier du CronJob
+  le 2026-12-01 de 11:15:00Z à 11:17:01Z, réussi, cible `17cc214b` ; 5 vulnérabilités, 0 KEV, 5 écartées par un VEX, referrer
+  publié ; 11 cas, 0 écart. Texte d'avant : `17cc214b` n'a été scanné que par des Jobs manuels créés depuis le CronJob ;
+  premier passage planifié le 2026-12-01 à 11:15Z, à lever par un relevé en lecture des Jobs ;
 - **reporté au chantier du rejeu de zéro** (choix de ce jour) : bascule de `poc/packaging` (`debian/` et verrou encore en
   1.0.0-2), retrait de `construire-builder@746c2e11` et `construire-deb@3726ff0b` de la liste revue, commentaire de `taches.yml`
   (l. 110), `g7-etat.sh`, et le rejeu de zéro lui-même, qui reconstruirait encore `ed471138` et le deb `60f25f5c` exposé à
@@ -1267,3 +1270,7 @@ porte, et scanné à **0 entrée stdlib** (5 entrées chi, 0 KEV, [mesure](resul
 **Additif (note de 2026-11-30T22:58:19Z)** : sur l'accord « Arrête-les » (22:57:28Z), `sc-replay` arrêtée proprement et réseau
 `supply-chain-replay` arrêté (A1-A4 conformes, [journal](resultats/e9-arreter.log), [prédictions](resultats/cloture-predictions.md)).
 La réserve « `sc-replay` et son réseau encore démarrés » est levée ; go1.26.10 reste sous `/opt/go1.26.10` dans la VM.
+
+**Additif (note de 2026-12-01T11:20:58Z)** : réserve « scan planifié » levée par un relevé en lecture seule (`scan-planifie.sh`, un seul
+passage, 11 cas, 0 écart) du Job `scan-sample-app-deb-29935395`, premier passage planifié sur `17cc214b`
+([prédictions et résultat](resultats/scan-planifie-predictions.md)). Heures hors du total de la clôture, notées dans la carte.

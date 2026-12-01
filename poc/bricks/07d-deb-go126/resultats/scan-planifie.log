@@ -1,0 +1,25 @@
+# relevé du Job planifié du scan du deb, 2026-12-01T11:20:19Z, HEAD cf886e3c, script 79330b3a77434b6e
+CronJob : schedule 15 11 * * *, fuseau Etc/UTC, suspend false, succès gardés 3, échecs gardés 3, lastScheduleTime 2026-12-01T11:15:00Z, lastSuccessfulTime 2026-12-01T11:17:01Z
+OK   Q1 CronJob non suspendu : false
+OK   Q1 lastScheduleTime : 2026-12-01T11:15:00Z
+OK   Q1 cible du CronJob : 17cc214b,17cc214b,17cc214b
+Jobs de l'espace scan :
+  scan-sample-app-29932410 | propriétaire aucun | lancement planifié | début 2026-11-29T09:30:00Z | fin 2026-11-29T09:32:58Z | réussi 1 | IMAGE f5e6bcb0,f5e6bcb0,f5e6bcb0
+  scan-sample-app-29933850 | propriétaire aucun | lancement planifié | début 2026-11-30T09:30:00Z | fin 2026-11-30T09:32:03Z | réussi 1 | IMAGE f5e6bcb0,f5e6bcb0,f5e6bcb0
+  scan-sample-app-29935290 | propriétaire aucun | lancement planifié | début 2026-12-01T09:30:00Z | fin 2026-12-01T09:32:01Z | réussi 1 | IMAGE f5e6bcb0,f5e6bcb0,f5e6bcb0
+  scan-sample-app-deb-07d-200849 | propriétaire CronJob controller=true | lancement manual | début 2026-11-30T20:08:49Z | fin 2026-11-30T20:11:01Z | réussi 1 | IMAGE 17cc214b,17cc214b,17cc214b
+  scan-sample-app-deb-07d-vex4-202705 | propriétaire CronJob controller=true | lancement manual | début 2026-11-30T20:27:05Z | fin 2026-11-30T20:33:07Z | réussi 1 | IMAGE 17cc214b,17cc214b,17cc214b
+  scan-sample-app-deb-29935395 | propriétaire CronJob controller=true | lancement planifié | début 2026-12-01T11:15:00Z | fin 2026-12-01T11:17:01Z | réussi 1 | IMAGE 17cc214b,17cc214b,17cc214b
+## passage 2026-12-01T11:15:00Z : Job attendu scan-sample-app-deb-29935395
+OK   Q2 scan-sample-app-deb-29935395 présent : present
+OK   Q2 scan-sample-app-deb-29935395 appartient au CronJob (controller) : 1
+OK   Q2 scan-sample-app-deb-29935395 sans annotation de lancement manuel : planifié
+OK   Q2 scan-sample-app-deb-29935395 début à l'heure planifiée : 2026-12-01T11:15:00Z
+OK   Q2 scan-sample-app-deb-29935395 réussi : 1
+OK   Q2 scan-sample-app-deb-29935395 cible : 17cc214b,17cc214b,17cc214b
+  début 2026-12-01T11:15:00Z, fin 2026-12-01T11:17:01Z
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, 5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX, 1 s
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:77b151acb0bf2a6367a8388e4b179dea9a992abaaafa31cadce701b57b1827ca, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   Q3 scan-sample-app-deb-29935395 SCAN| sur 17cc214b, 5 vulnérabilités, 0 KEV, 5 écartées par un VEX : 1
+OK   Q3 scan-sample-app-deb-29935395 PUBLIE| referrer de 17cc214b : 1
+## bilan : 11 cas, 0 écart(s)
