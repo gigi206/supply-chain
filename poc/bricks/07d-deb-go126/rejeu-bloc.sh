@@ -75,6 +75,7 @@ PIPE_DEB=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb87
 FERMETURE_ATTENDUE=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
 PACKAGING_ATTENDU=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3   # R2, R3 de la 07d ; B9
 DEB_ATTENDU=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+DEB_FICHIER_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf   # fichier sample-app_1.0.0-4_amd64.deb (construction-go-4.sh, DEB_ATTENDU)
 VSA_ATTENDUE=sha256:5bca79d7   # préfixe du manifeste de la VSA (e9-pousser_vsa.log) ; comparé à l'archive de git, octet par octet
 TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1   # TYPE de deb-go-4.sh (l. 50) et de s4c.sh ; relu par entree
 LIBRE_MIN=1073741824   # m4b.sh, m5b-republier.sh
@@ -391,6 +392,10 @@ variante_s6a() { # B12 : DEB_REF de 60f25f5c à 17cc214b ; h06 en clair ; R (jou
   local v=$TD/variantes/s6a.sh
   mkdir -p "$TD/variantes"; cp "$h06/s6a.sh" "$v"
   remplacer_texte "$v" 60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e "${DEB_ATTENDU#sha256:}" 1
+  # Rejeu go-amont-1-reprise-2 (01/12, arrêt à « 07d (scan_periodique) ») : nom et sha256 du fichier deb, cherchés en dur dans
+  # analyser.log (periodique l. 367, grafana l. 503) ; le deb 1.0.0-4 est celui de construction-go-4.sh (DEB_ATTENDU, l. 71).
+  remplacer_texte "$v" sample-app_1.0.0-2_amd64.deb sample-app_1.0.0-4_amd64.deb 3
+  remplacer_texte "$v" f66bbeb2aba31e5220b332ff3941697dce7660259aa182047a58e77f4f51892b "$DEB_FICHIER_SHA" 1
   remplacer_texte "$v" 'h06=$(cd "$(dirname "$0")" && pwd)' "h06=$h06   # rejeu go-amont : variante hors de 06-deb-sbuild" 1
   remplacer_texte "$v" 'R=$h06/resultats' "R=$RB   # rejeu go-amont : journaux de ce TAG" 1
   if bash -n "$v"; then echo "OK   variante de s6a.sh : syntaxe"; else echec "variante de s6a.sh : syntaxe"; fi

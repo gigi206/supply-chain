@@ -324,3 +324,14 @@ avant l'arrêt.
 **Correction prévue** (`rejeu-bloc.sh` seul) : `variante_s6a` remplace aussi `sample-app_1.0.0-2_amd64.deb` par
 `sample-app_1.0.0-4_amd64.deb` (3 occurrences, l. 44, 367 et 503) et `f66bbeb2…` par `b87f58bd…` (`DEB_ATTENDU` de
 `construction-go-4.sh` l. 71, 1 occurrence). Banc hors ligne avant la reprise.
+
+*Note de 2026-12-01T18:46:20Z* : correction écrite dans `rejeu-bloc.sh` (`variante_s6a`, constante `DEB_FICHIER_SHA` ; shellcheck sans
+avertissement). Banc hors ligne [rejeu-go-amont-b12b-banc.sh](rejeu-go-amont-b12b-banc.sh) (journal
+`rejeu-go-amont-b12b-banc.log`) : A1-A2 (syntaxe, `DEB_FICHIER_SHA` égal à `DEB_ATTENDU` de `construction-go-4.sh`) ; B1-B9
+(variante écrite sans KO, aucun reste de `1.0.0-2`, `f66bbeb2` ni `60f25f5c`, 7 lignes changées face à `s6a.sh`, mesure de
+`periodique` et motif de `grafana` sur le deb 1.0.0-4, `DEB_SHA` de la variante) ; C1-C3 (la ligne `DEB|` réelle du Job de la
+reprise, tirée du journal commité : motif de la variante 1, motif d'origine 0, ce qui reproduit l'écart). **Bilan prédit :
+14 OK, 0 KO.**
+
+Limite : le banc juge la variante et une ligne réelle, pas un nouveau Job de scan. La reprise publiera un deuxième referrer de
+scan sur `17cc214b` (`s6a.sh` compte « avant + 1 », et les étapes suivantes « au moins un »).
