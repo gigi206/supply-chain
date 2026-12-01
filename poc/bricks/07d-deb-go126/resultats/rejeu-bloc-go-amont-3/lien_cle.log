@@ -1,0 +1,52 @@
+# rejeu-bloc.sh lien_cle, TAG go-amont-3, 2026-12-01T21:11:34Z, HEAD 8b3bccf5, script 3d557ae05ea42f9d
+accord du propriétaire, recopié : « Lance la 09 »
+OK   variante d'openbao-lien-go.sh : syntaxe
+étape cle_lien commencée : 2026-12-01T21:11:34Z ; 8b3bccf5 ; openbao-lien-go.sh 87520531663115be… ; accord du propriétaire, recopié : « Lance la 09 »
+OpenBao : version 2.7.2, initialisé true, scellé false
+OK   OpenBao initialisé et descellé
+avant :
+     chains ecdsa-p256 1 false
+     scanner ecdsa-p256 1 false
+     tsa ecdsa-p256 1 false
+     vex ecdsa-p256 1 false
+### création (seule écriture de l'étape)
+     | Key                       Value
+     | ---                       -----
+     | allow_plaintext_backup    false
+     | auto_rotate_period        0s
+     | deletion_allowed          false
+     | derived                   false
+     | exportable                false
+     | imported_key              false
+     | keys                      map[1:map[certificate_chain: creation_time:2026-12-01T21:11:36.765001245Z name:P-256 public_key:-----BEGIN PUBLIC KEY-----
+     | MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4x8CsYLAoBJKldyUdPISWrRDmfV6
+     | vOGFMQaX0OPq0JnZqjZSecHiAVNB6+yIF8JMvxXV9Idmk2dLomdDdF/R3g==
+     | -----END PUBLIC KEY-----
+     | ]]
+     | latest_version            1
+     | min_available_version     0
+     | min_decryption_version    1
+     | min_encryption_version    0
+     | name                      lien
+     | soft_deleted              false
+     | supports_decryption       false
+     | supports_derivation       false
+     | supports_encryption       false
+     | supports_signing          true
+     | type                      ecdsa-p256
+OK   bao write -f transit/keys/lien : code 0
+### relecture
+OK   clé lien (type, exportable, sauvegarde en clair, suppression, version, signature) : ecdsa-p256,false,false,false,1,true
+     Public-Key: (256 bit field, 128 bit security level);NIST CURVE: P-256
+OK   clé publique exportée : resultats/rejeu-bloc-go-amont-3/lien-cle-publique.pem (fichier sha256 3c719f18f4eb8390b49c352d1ccacbfc3f3030eec7f70acc67244b85ec442490 ; SPKI sha256 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0)
+après :
+     chains ecdsa-p256 1 false
+     lien ecdsa-p256 1 false
+     scanner ecdsa-p256 1 false
+     tsa ecdsa-p256 1 false
+     vex ecdsa-p256 1 false
+OK   seule différence : transit/keys/lien ajoutée ; les autres clés Transit sont inchangées (type, version, exportable)
+étape cle_lien finie : 2026-12-01T21:11:38Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+[ligne masquée : motif jeton|token]
+# fin 2026-12-01T21:11:38Z

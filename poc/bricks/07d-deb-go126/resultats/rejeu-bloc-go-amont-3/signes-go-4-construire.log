@@ -1,0 +1,18 @@
+étape construire commencée : 2026-12-01T21:12:08Z ; 8b3bccf5 ; signes-go-4.sh 18a6c0005eabc82e… ; lien-go-4.py 7559e8ff5f8231ef… ; o5-signes.py 329c60eaeab808a4… ; o5-lien.py 3230ff72eeaf043f…
+### depot-apt : 6 membre(s) lus
+OK   membres écrits par la brique : aucun bloc privé, aucune adresse hors de .invalid et .example (2 adresse(s) fictive(s))
+OK   lien : InRelease égal à la valeur archivée (7447270e3b5d724230d8338…)
+OK   lien : Release égal à la valeur archivée (96e047d06ce5311d3579f2e…)
+OK   lien : Release.gpg égal à la valeur archivée (9f08a6055538dc61ca3f61e…)
+OK   dépôt apt : texte signé d'InRelease = Release
+OK   lien : deb dans Packages égal à la valeur archivée (['b87f58bde5308977bc4ef…)
+OK   lien : deb du dépôt égal à la valeur archivée (b87f58bde5308977bc4ef4f…)
+OK   dépôt apt : chaîne InRelease/Release → 2 index → Packages → deb ; 6 membres, aucun de trop
+OK   layout sha256:23eca7d80eea… : manifeste, configuration et couche recalculés ; 6 membre(s)
+OK   depot-apt : layout sha256:23eca7d80eea0e76cdfc88f0e81b0ad2961714b1c1a596470b940446654f0eee (couche 2068480 octets, 6 membre(s))
+OK   seconde construction indépendante : mêmes digests (layouts déterministes)
+     dossier gardé pour publier et attester (à effacer après verifier) : /home/gigi/.cache/supply-chain-poc/08/travail/rejeu-bloc-go-amont-3/signes-go-4/construire ; à effacer après archivage (chemin littéral) : /home/gigi/.cache/supply-chain-poc/08/travail/rejeu-bloc-go-amont-3/signes-go-4/construire-bis
+étape construire finie : 2026-12-01T21:12:08Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K5 : valeur du secret lien absente du journal et du dossier de l'étape
+OK   K6 : ni mot de passe, ni hash, ni chaîne d'authentification de poc-lien dans le journal et le dossier de l'étape

@@ -1,0 +1,35 @@
+étape attester commencée : 2026-12-01T21:12:20Z ; 8b3bccf5 ; signes-go-4.sh 18a6c0005eabc82e… ; lien-go-4.py 7559e8ff5f8231ef… ; o5-signes.py 329c60eaeab808a4… ; o5-lien.py 3230ff72eeaf043f… ; accord du propriétaire, recopié : « Lance la 09 »
+OK   valeurs archivées relues (o5-signes.py attendus)
+OK   heure 21:12 UTC : hors de la fenêtre 23:30-08:00 UTC
+OK   digests de construire (journal archivé = dossier) : depot-apt 23eca7d80eea… ; deb = manifeste non signé 17cc214b1e0f…
+OK   configuration de registre de poc-lien présente (mode 600, non lue par la session)
+OK   avant 2026-12-04T21:01:46Z (fin du secret lien relue au journal d'acces_lien, moins 10 minutes)
+OK   secret lien présent dans 07d/secrets (non lu par la session)
+OK   clé publique archivée : SPKI sha256 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+### objets publiés, sans attestation de lien
+OK   signes/sample-app-deb@sha256:17cc214b1e0f… publié, aucune attestation de lien (referrers : 0 0 )
+OK   signes/depot-apt@sha256:23eca7d80eea… publié, aucune attestation de lien (referrers : 0 0 )
+### provenance de Chains et prédicats, avant toute signature
+OK   tiré en anonyme : builds/sample-app-deb@sha256:17cc214b1e0f…
+OK   builds/sample-app-deb : layout contrôlé (o5-zot-controle.py), un seul fichier de sha256 archivé
+OK   clé publique de Chains : sha256 815d0fbebf2c4349…, clé de l'arbre de travail (rejeu go-amont, non comparée à un commit)
+OK   provenance de Chains de builds/sample-app-deb : 8 enveloppe(s), SLSA v1, sujet = manifeste non signé
+OK   lien : sha256 de cle-publique.asc égal à la valeur archivée (20bcaf436ddf28d4a6c0f69…)
+OK   layout sha256:23eca7d80eea… : manifeste, configuration et couche recalculés ; 6 membre(s)
+     prédicat deb : lien identity, origine sha256:17cc214b1e0f…, dépôt signes/sample-app-deb
+     prédicat depot-apt : lien repository, origine sha256:17cc214b1e0f…, dépôt signes/depot-apt, 6 fichiers couverts
+OK   prédicat deb : contrôle indépendant ACCEPTÉ avant signature
+OK   prédicat depot-apt : contrôle indépendant ACCEPTÉ avant signature
+### signature par hashivault://lien
+OK   redirection ouverte : 127.0.0.1:39647 → openbao-0:8200 (processus 1187870)
+OK   cosign attest --key hashivault://lien signes/sample-app-deb@sha256:17cc214b1e0f… : code 0
+OK   cosign attest --key hashivault://lien signes/depot-apt@sha256:23eca7d80eea… : code 0
+OK   redirection fermée : processus 1187870 arrêté, 127.0.0.1:39647 n'écoute plus
+OK   signes/sample-app-deb : une attestation de lien (referrers : 1 1 application/vnd.dev.sigstore.bundle.v0.3+json(https://supply-chain.example/lien-openpgp/v1))
+OK   signes/depot-apt : une attestation de lien (referrers : 1 1 application/vnd.dev.sigstore.bundle.v0.3+json(https://supply-chain.example/lien-openpgp/v1))
+     prédicats signés archivés : resultats/signes-go-4-predicat-{deb,depot-apt}.json
+à effacer après archivage (chemin littéral) : /home/gigi/.cache/supply-chain-poc/08/travail/rejeu-bloc-go-amont-3/signes-go-4/attester
+étape attester finie : 2026-12-01T21:12:26Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K5 : valeur du secret lien absente du journal et du dossier de l'étape
+OK   K6 : ni mot de passe, ni hash, ni chaîne d'authentification de poc-lien dans le journal et le dossier de l'étape

@@ -1,0 +1,18 @@
+étape publier commencée : 2026-12-01T21:12:12Z ; 8b3bccf5 ; signes-go-4.sh 18a6c0005eabc82e… ; lien-go-4.py 7559e8ff5f8231ef… ; o5-signes.py 329c60eaeab808a4… ; o5-lien.py 3230ff72eeaf043f… ; accord du propriétaire, recopié : « Lance la 09 »
+OK   valeurs archivées relues (o5-signes.py attendus)
+OK   heure 21:12 UTC : hors de la fenêtre 23:30-08:00 UTC
+OK   digests de construire (journal archivé = dossier) : depot-apt 23eca7d80eea… ; deb = manifeste non signé 17cc214b1e0f…
+OK   configuration de registre de poc-lien présente (mode 600, non lue par la session)
+OK   tiré en anonyme : builds/sample-app-deb@sha256:17cc214b1e0f…
+OK   builds/sample-app-deb : layout contrôlé (o5-zot-controle.py), un seul fichier de sha256 archivé
+OK   poussé par poc-lien : signes/sample-app-deb@sha256:17cc214b1e0f…
+OK   relu en anonyme : signes/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   signes/sample-app-deb : aucun tag
+OK   poussé par poc-lien : signes/depot-apt@sha256:23eca7d80eea…
+OK   relu en anonyme : signes/depot-apt@sha256:23eca7d80eea0e76cdfc88f0e81b0ad2961714b1c1a596470b940446654f0eee
+OK   signes/depot-apt : aucun tag
+à effacer après archivage (chemin littéral) : /home/gigi/.cache/supply-chain-poc/08/travail/rejeu-bloc-go-amont-3/signes-go-4/publier
+étape publier finie : 2026-12-01T21:12:16Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K5 : valeur du secret lien absente du journal et du dossier de l'étape
+OK   K6 : ni mot de passe, ni hash, ni chaîne d'authentification de poc-lien dans le journal et le dossier de l'étape

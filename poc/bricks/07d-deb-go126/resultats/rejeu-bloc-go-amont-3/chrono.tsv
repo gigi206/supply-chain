@@ -44,3 +44,19 @@ S4d3 chemins fait	2026-12-01T18:41:28Z
 07d rejeu-bloc go-amont-3 declencheurs fait	2026-12-01T18:41:28Z	code 0
 07d rejeu-bloc go-amont-3 scan_periodique	2026-12-01T18:41:28Z	
 S6a periodique	2026-12-01T18:41:28Z	
+07d rejeu-bloc go-amont-3 lien_cle	2026-12-01T21:11:34Z	
+07d rejeu-bloc go-amont-3 lien_cle fait	2026-12-01T21:11:38Z	code 0
+07d rejeu-bloc go-amont-3 lien_acces	2026-12-01T21:11:43Z	
+07d rejeu-bloc go-amont-3 lien_acces fait	2026-12-01T21:11:51Z	code 0
+07d rejeu-bloc go-amont-3 openpgp_prealables	2026-12-01T21:11:56Z	
+07d rejeu-bloc go-amont-3 openpgp_prealables fait	2026-12-01T21:11:57Z	code 0
+07d rejeu-bloc go-amont-3 openpgp_signer	2026-12-01T21:12:01Z	
+07d rejeu-bloc go-amont-3 openpgp_signer fait	2026-12-01T21:12:03Z	code 0
+07d rejeu-bloc go-amont-3 signes_construire	2026-12-01T21:12:08Z	
+07d rejeu-bloc go-amont-3 signes_construire fait	2026-12-01T21:12:08Z	code 0
+07d rejeu-bloc go-amont-3 signes_publier	2026-12-01T21:12:12Z	
+07d rejeu-bloc go-amont-3 signes_publier fait	2026-12-01T21:12:16Z	code 0
+07d rejeu-bloc go-amont-3 signes_attester	2026-12-01T21:12:20Z	
+07d rejeu-bloc go-amont-3 signes_attester fait	2026-12-01T21:12:26Z	code 0
+07d rejeu-bloc go-amont-3 signes_verifier	2026-12-01T21:12:30Z	
+07d rejeu-bloc go-amont-3 signes_verifier fait	2026-12-01T21:12:31Z	code 0

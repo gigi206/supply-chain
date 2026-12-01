@@ -208,3 +208,33 @@ du TAG reçoit des lignes en fin de fichier : c'est le seul fichier déjà commi
 
 Ensuite, `releve-zot.sh` n'est pas relancé (il ne relève `signes/**` que sur une ligne `HORS`). Sur un KO : arrêt, rien n'est
 retenté, l'état est relevé et la suite revient au propriétaire (réserve de reprise ci-dessus).
+
+## Exécution sous `go-amont-3` : résultat (note de 2026-12-01T21:13:03Z)
+
+Prédiction commitée en `8b3bccf5`. Les 8 étapes ont tourné de 2026-12-01T21:11:34Z à 21:12:31Z (bornes des journaux), HEAD
+`8b3bccf5`, avec l'accord recopié « Lance la 09 ». Journaux dans
+[`rejeu-bloc-go-amont-3/`](../../07d-deb-go126/resultats/rejeu-bloc-go-amont-3/).
+
+| Étape | Obtenu | Verdict |
+|---|---|---|
+| `lien_cle` | 7 OK, 0 KO ; avant : `chains`, `scanner`, `tsa`, `vex` ; seule différence : `lien` ajoutée ; SPKI `813fa149af37d62a…` | conforme |
+| `lien_acces` | 25 OK, 0 KO ; politique relue (`ca399363e749d211`), secret 72 h jusqu'au 2026-12-04T21:11:46Z, 11 essais conformes, signature vérifiée par openssl | conforme |
+| `openpgp_prealables` | 11 OK, 0 KO ; deb `b87f58bd` tiré de `17cc214b` | conforme |
+| `openpgp_signer` | 63 OK, 0 KO ; clé `C0658591BCF03A86` ; ligne `outils :` égale à celle du 27/11 ; `InRelease` `7447270e…`, `Release.gpg` `9f08a605…` | conforme |
+| `signes_construire` | 14 OK, 0 KO ; `depot-apt` `sha256:23eca7d8…`, 6 membres, seconde construction égale | conforme |
+| `signes_publier` | 15 OK, 0 KO ; `signes/sample-app-deb@17cc214b…` et `signes/depot-apt@23eca7d8…` relus en anonyme, sans tag | conforme |
+| `signes_attester` | 26 OK, 0 KO ; provenance de Chains : 8 enveloppes ; une attestation de lien par objet ; redirection fermée | conforme |
+| `signes_verifier` | 20 OK, 0 KO ; contrôle indépendant ACCEPTÉ (deb 17 contrôles, dépôt apt 23) ; témoins de clé jetable refusés | conforme |
+
+**8 étapes sur 8 conformes, 0 KO. La 09 est remise en service** : `signes/**` et ses attestations de lien sont dans Zot, signés par
+la clé `lien` neuve.
+
+Constats :
+- La clé de Chains employée (`815d0fbe…`) est celle commitée en `752d2902`. La réserve « non comparée à un commit » vaut pour un
+  rejeu futur, pas pour ce passage.
+- Le libellé « secret lien écrit dans 07d/secrets » de `lien_acces` est du texte repris du script d'origine. Le fichier est dans
+  `07d/secrets-rejeu-go-amont-3`, que la session ne lit pas.
+- `chrono.tsv` du TAG a reçu ses lignes en fin de fichier, comme prévu.
+- Dossiers de vérification effacés par chemins littéraux, en partie depuis l'espace de noms. Le dépôt signé
+  (`openpgp-go-4/signer`) est gardé sous le dossier de travail du TAG, comme en 07d.
+- Clé publique `lien-cle-publique.pem` (`PUBLIC KEY`, aucun bloc privé) commitée avec les journaux, comme prévu par l'accord.

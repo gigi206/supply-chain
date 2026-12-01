@@ -1,0 +1,96 @@
+étape prealables commencée : 2026-12-01T21:11:56Z ; 8b3bccf5 ; openpgp-go-4.sh e3e4ed514b2f3b5f… ; openpgp-interne-4.sh 3d8727a4abd07c8c… ; o2-interne.sh 7c91e50fd7921f89… ; journal openpgp-go-4-prealables.log
+écarts avec la 09 (diff, lignes < et >) : o4.sh 77 ; o4-interne.sh 2
+  14c14
+  < DEB=sample-app_1.0.0-2_amd64.deb
+  ---
+  > DEB=sample-app_1.0.0-4_amd64.deb   # 07d, 1.0.0-4 (R7) : deb de builds/sample-app-deb@17cc214b (seule ligne changée depuis openpgp-interne.sh)
+écarts avec la 1.0.0-3 (diff, lignes < et >) : openpgp-go.sh 32 ; openpgp-interne.sh 2
+  1a2,10
+  > # Brique 07d, révision 1.0.0-4 (27/11/2026), pas R7 : copie d'openpgp-go.sh (1.0.0-3, non modifié) pour le deb
+  > # sample-app_1.0.0-4_amd64.deb (sha256 b87f58bd…, 2 048 776 octets), seul fichier de la couche de
+  > # builds/sample-app-deb@sha256:17cc214b… (R6). Écarts, tous des remplacements explicites : DEB, DEB_SHA, ARTEFACT ; I4 vers
+  > # openpgp-interne-4.sh (une ligne changée, DEB) ; dossiers 07d/openpgp-go-4 et 07d/openpgp-go-4-entree (neufs) ; journaux
+  > # resultats/openpgp-go-4-<étape>[-n].log ; auto-références de l'en-tête du journal et du diff ; diff avec la 1.0.0-3 (openpgp-go.sh,
+  > # openpgp-interne.sh) ajouté au journal des préalables. Le deb tiré par les préalables (07d/openpgp-go-4-entree/deb) est aussi
+  > # l'emplacement stable du deb 1.0.0-4 pour la 13a. Prédictions : resultats/revision-4-predictions.md (R7).
+  > # Usage (racine du dépôt) : [ACCORD='…'] mise exec -- bash poc/bricks/07d-deb-go126/openpgp-go-4.sh <étape>
+  > # Texte d'origine :
+  27c36
+  < I4=$here/openpgp-interne.sh
+  ---
+  > I4=$here/openpgp-interne-4.sh
+  31c40
+  < O4=$HOME/.cache/supply-chain-poc/07d/openpgp-go
+  ---
+  > O4=$HOME/.cache/supply-chain-poc/07d/openpgp-go-4
+  34c43
+  < DEB=sample-app_1.0.0-3_amd64.deb
+  ---
+  > DEB=sample-app_1.0.0-4_amd64.deb
+  36c45
+  < ENTREE=$HOME/.cache/supply-chain-poc/07d/openpgp-go-entree
+  ---
+  > ENTREE=$HOME/.cache/supply-chain-poc/07d/openpgp-go-4-entree
+  38,39c47,48
+  < DEB_SHA=7d39e4281891213f60a6665d6214a10ea16e2f2de432389c2bad61bbb340f048
+  < ARTEFACT=192.168.161.13:5000/builds/sample-app-deb@sha256:734e2abd6ea8db3c937776b58d139a56307b94396dac78ef1e89f87887bf6b97
+  ---
+  > DEB_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+  > ARTEFACT=192.168.161.13:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+  167c176
+  <   echo "écarts avec la 09 (diff, lignes < et >) : o4.sh $(diff "$H09/o4.sh" "$here/openpgp-go.sh" | grep -c '^[<>]' || true) ; o4-interne.sh $(diff "$H09/o4-interne.sh" "$I4" | grep -c '^[<>]' || true)"
+  ---
+  >   echo "écarts avec la 09 (diff, lignes < et >) : o4.sh $(diff "$H09/o4.sh" "$here/openpgp-go-4.sh" | grep -c '^[<>]' || true) ; o4-interne.sh $(diff "$H09/o4-interne.sh" "$I4" | grep -c '^[<>]' || true)"
+  168a178,180
+  >   echo "écarts avec la 1.0.0-3 (diff, lignes < et >) : openpgp-go.sh $(diff "$here/openpgp-go.sh" "$here/openpgp-go-4.sh" | grep -c '^[<>]' || true) ; openpgp-interne.sh $(diff "$here/openpgp-interne.sh" "$I4" | grep -c '^[<>]' || true)"
+  >   diff "$here/openpgp-go.sh" "$here/openpgp-go-4.sh" | sed 's/^/  /' || true
+  >   diff "$here/openpgp-interne.sh" "$I4" | sed 's/^/  /' || true
+  219,220c231,232
+  <     L=$R/openpgp-go-$e.log; k=2
+  <     while [ -e "$L" ]; do L=$R/openpgp-go-$e-$k.log; k=$((k + 1)); done
+  ---
+  >     L=$R/openpgp-go-4-$e.log; k=2
+  >     while [ -e "$L" ]; do L=$R/openpgp-go-4-$e-$k.log; k=$((k + 1)); done
+  222c234
+  <     { echo "étape $e commencée : $(date -u '+%Y-%m-%dT%H:%M:%SZ') ; $(git -C "$here" rev-parse --short=8 HEAD) ; openpgp-go.sh $(sha256sum < "$here/openpgp-go.sh" | cut -c1-16)… ; openpgp-interne.sh $(sha256sum < "$I4" | cut -c1-16)… ; o2-interne.sh $(sha256sum < "$I2" | cut -c1-16)… ; journal ${L##*/}"
+  ---
+  >     { echo "étape $e commencée : $(date -u '+%Y-%m-%dT%H:%M:%SZ') ; $(git -C "$here" rev-parse --short=8 HEAD) ; openpgp-go-4.sh $(sha256sum < "$here/openpgp-go-4.sh" | cut -c1-16)… ; openpgp-interne-4.sh $(sha256sum < "$I4" | cut -c1-16)… ; o2-interne.sh $(sha256sum < "$I2" | cut -c1-16)… ; journal ${L##*/}"
+  14c14
+  < DEB=sample-app_1.0.0-3_amd64.deb   # 07d : deb de builds/sample-app-deb@734e2abd (seule ligne changée depuis o4-interne.sh de la 09)
+  ---
+  > DEB=sample-app_1.0.0-4_amd64.deb   # 07d, 1.0.0-4 (R7) : deb de builds/sample-app-deb@17cc214b (seule ligne changée depuis openpgp-interne.sh)
+OK   manifeste relu au digest demandé (17cc214b1e0f9569…)
+OK   couche a195a249114e3cbd… : le deb seul (sample-app_1.0.0-4_amd64.deb)
+OK   deb tiré de Zot égal à b87f58bde5308977… (2048776 octets)
+OK   o2/racine-debian13/usr/bin/gpg présent
+OK   o2/racine-debian13/usr/bin/apt-ftparchive présent
+OK   o2/racine-debian13/usr/bin/gzip présent
+OK   o2/racine-debian13/usr/bin/gpgconf présent
+paquets de la racine Debian (dpkg-query dans la racine, sans réseau) :
+  apt 3.0.3
+  apt-utils 3.0.3
+  gnupg 2.4.7-21+deb13u1
+  gpg 2.4.7-21+deb13u1+b5
+  gpgv 2.4.7-21+deb13u1+b5
+  gzip 1.13-1+deb13u1
+  sqv 1.3.0-3+b2
+OK   manifeste 7378260c0a09 et couche 37fb86c2a767 de l'amorce Debian 13 contrôlés par sha256
+amorce Debian 13, entrées de la couche (tar -t, sans extraction ; liste lue en entier, sans grep -q dans un tube) :
+  3271 entrées
+  usr/bin/sqv : présent
+  usr/bin/gpgv : absent
+  usr/bin/gpg : absent
+  usr/share/apt/default-sequoia.config : présent
+  etc/apt/apt.conf.d/docker-clean : présent
+chaînes de libapt-pkg.so.7.0 de la racine Debian (grep -a, relevé du choix du vérificateur) :
+        1 /usr/bin/gpgv
+        1 /usr/bin/sqv
+        1 APT::Key::GPGVCommand
+        1 Debug::Acquire::gpgv
+        1 Preparing to exec: 
+utilisateur _apt dans la racine Debian : 1 ligne(s) ; dans la couche de l'amorce : 1 fichier passwd
+OK   clé publique du PoC présente (test -f, dossier non listé)
+place libre sous /home/gigi/.cache/supply-chain-poc/09 : 141642 Mo
+OK   /home/gigi/.cache/supply-chain-poc/08/travail/rejeu-bloc-go-amont-3/openpgp-go-4 absent
+étape prealables finie : 2026-12-01T21:11:57Z
+OK   K3 : aucune ligne de bloc OpenPGP armuré dans le journal
