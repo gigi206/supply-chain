@@ -255,3 +255,29 @@ jamais le contenu).
 - journal de Loki : au moins une ligne « ResourceExhausted » entre 16:13:00Z et 16:17:30Z, et pendant la mesure.
 
 Si `limit=1000` passe avec les deux curl, la cause n'est pas la taille : pas de correction par `limit`, retour au conseiller.
+
+*Note de 2026-12-01T17:47:09Z* : mesure lancée à 17:44:31Z sur `b6907ad0` ([journal](rejeu-go-amont-l4-mesure.log)), code 0, aucune copie
+restante (`mesure-l4` et `lki.out` absents).
+- **Tenu** : curl de linuxbrew, `limit=1000` : HTTP 000 après 60,0 s, « bad decrypt » ; `limit=100`, `10`, `1` : HTTP 200 en
+  0,03 s. `/usr/bin/curl` : `limit=1000` : HTTP 000 après 60,0 s (« decryption failed or bad record mac », OpenSSL 3.5.5) ;
+  `limit=100` : HTTP 200. La pile TLS de l'hôte n'est pas en cause.
+- **Tenu** : journal de Loki, 15 lignes « ResourceExhausted » entre 16:13:00Z et 16:17:30Z, 10 pendant la mesure :
+  `grpc: received message larger than max (4474511 vs. 4194304)`. La cause est celle du 02/11 : un message gRPC interne de
+  Loki au-delà de 4 Mo pour une page de 1 000 lignes.
+- **Non tenu** : aucune ligne longue dans les pages qui passent (100 lignes : 1 614 octets au plus, 75 433 octets en tout).
+  `max_line_size` (960KB) n'est donc pas montré en cause ; le message interne (4,47 Mo pour 1 000 lignes) est bien plus gros
+  que la réponse HTTP. Pourquoi cette page dépasse aujourd'hui et pas le 23/11 n'est pas mesuré.
+
+**Correction prévue** (`journalisation.sh` seul, aucun réglage du cluster) : la pagination passe dans une fonction
+`exporter_pages`, qui divise la limite de page par deux sur échec, jusqu'à 1 (trois essais à 1, puis KO), sans sauter de
+page ni exclure de source. La garde « même horodatage » compare à la limite courante. « export complet » reste le juge.
+Relever `grpc_server_max_recv_msg_size` dans `loki.yaml` serait un changement de configuration du cluster : non retenu sans
+accord.
+
+*Note de 2026-12-01T17:48:24Z* : correction écrite dans `journalisation.sh` (`exporter_pages`, appelée par `etape_secrets` ; shellcheck : aucun
+avertissement nouveau, un de moins). Banc hors ligne
+[rejeu-go-amont-l4-pages-banc.sh](rejeu-go-amont-l4-pages-banc.sh) (journal `rejeu-go-amont-l4-pages-banc.log`) : A1 à A4
+(syntaxe, fonction unique, appel dans `etape_secrets`, plus de `limit=1000` fixe) ; faux Loki qui refuse les pages au-delà d'un
+seuil : B1 sans refus (limite 1000), B2 seuil 300 (limite 250), B3 seuil 999, cas de la reprise (limite 500), B4 horodatages
+égaux par trois (complet), B5 refus permanent (KO après deux nouveaux essais à la limite 1), B6 600 lignes au même horodatage
+(KO « plus de 250 lignes au même horodatage », pas de boucle sans fin). **Bilan prédit : 25 OK, 0 KO.**

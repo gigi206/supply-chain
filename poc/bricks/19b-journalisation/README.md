@@ -697,3 +697,12 @@ depuis une date fixe (`2026-11-01T00:00:00Z`), soit 736 h, au-delà de `max_quer
 dans `loki.yaml`), et Loki répondait 400. `fenetre_export` borne désormais le début à `max(2026-11-01, maintenant - 720 h)`,
 la `retention_period`. Détail et banc : `08-trust-plane/resultats/rejeu-go-amont-predictions.md` et
 `rejeu-go-amont-l4-banc.sh`.
+
+## Note de 2026-12-01T17:48:32Z : limite de page de l'export de `secrets` adaptée sur échec
+
+La reprise `go-amont-1-reprise` du rejeu de zéro s'est arrêtée dans `secrets` sur une page de 1 000 lignes : HTTP 000,
+« bad decrypt », trois fois. Mesuré en lecture seule
+([rejeu-go-amont-l4-mesure.log](../08-trust-plane/resultats/rejeu-go-amont-l4-mesure.log)) : même cause que le 02/11, un message
+gRPC interne de Loki de 4 474 511 octets au-delà de 4 194 304 ; 100 lignes passent en 0,03 s. La pagination est passée dans
+`exporter_pages`, qui divise la limite par deux sur échec jusqu'à 1, sans sauter de page ; « export complet » reste le juge.
+Le réglage de Loki (`grpc_server_max_recv_msg_size`) n'est pas modifié.

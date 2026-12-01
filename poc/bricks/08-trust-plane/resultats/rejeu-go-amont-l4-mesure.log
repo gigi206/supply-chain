@@ -1,0 +1,16 @@
+# rejeu-go-amont-l4-mesure.sh, 2026-12-01T17:44:31Z, HEAD b6907ad0, Loki 192.168.161.13
+requête : {source=~".+"}, start 1796141083744337759, end 1796141616000000000, direction forward
+## curl de linuxbrew (curl 8.23.0 OpenSSL/4.1.0)
+limit=1000 : HTTP 000 0 60.009133 s (curl: (56) OpenSSL SSL_read: OpenSSL/4.1.0: error:1C800064:Provider routines::bad decrypt, errno 0)
+limit=100 : HTTP 200 88778 0.033684 s ; 100 ligne(s), ligne la plus longue : 1614 octets, somme : 75433 octets
+limit=10 : HTTP 200 9767 0.032304 s ; 10 ligne(s), ligne la plus longue : 1000 octets, somme : 4649 octets
+limit=1 : HTTP 200 4274 0.031976 s ; 1 ligne(s), ligne la plus longue : 342 octets, somme : 342 octets
+## /usr/bin/curl (curl 8.18.0 OpenSSL/3.5.5)
+limit=1000 : HTTP 000 0 60.014342 s (curl: (56) OpenSSL SSL_read: OpenSSL/3.5.5: error:0A000119:SSL routines::decryption failed or bad record mac, errno 0)
+limit=100 : HTTP 200 88778 0.032800 s ; 100 ligne(s), ligne la plus longue : 1614 octets, somme : 75433 octets
+## journal de Loki (unite="loki.service"), lignes contenant ResourceExhausted, 16:13:00Z à 16:17:30Z et pendant cette mesure
+2026-12-01T16:13:00Z à 2026-12-01T16:17:30Z : 15 ligne(s)
+  première : ResourceExhausted desc = grpc: received message larger than max (4474511 vs. 4194304)"
+2026-12-01T17:36:31Z à 2026-12-01T17:46:31Z : 10 ligne(s)
+  première : ResourceExhausted desc = grpc: received message larger than max (4474514 vs. 4194304)"
+# fin 2026-12-01T17:46:31Z

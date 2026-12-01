@@ -532,9 +532,41 @@ fenetre_export() { # maintenant (s) : début de l'export en s, max(début du sch
   s=$(date -u -d 2026-11-01T00:00:00Z +%s); b=$(( $1 - 720 * 3600 ))
   if [ "$s" -ge "$b" ]; then echo "$s"; else echo "$b"; fi
 }
+exporter_pages() { # répertoire début fin (ns) : export paginé vers l'avant de tout Loki dans <répertoire>/export (doublons de reprise
+  # compris). Pages de 1 000 lignes (5 000 : message gRPC interne de Loki au-delà de 4 Mo, 02/11) ; sur échec, limite divisée par deux
+  # jusqu'à 1, puis trois essais (01/12 : 4 474 511 octets pour 1 000 lignes, HTTP 000 « bad decrypt » après 60 s, 100 lignes en
+  # 0,03 s : 08-trust-plane/resultats/rejeu-go-amont-l4-mesure.log). Aucune page sautée, aucune source exclue.
+  local x=$1 debut=$2 fin=$3 lim=1000 echecs=0 n precedent=
+  : > "$x/export"
+  while :; do
+    lki controle /loki/api/v1/query_range -G --data-urlencode 'query={source=~".+"}' --data-urlencode "start=$debut" \
+      --data-urlencode "end=$fin" --data-urlencode "limit=$lim" --data-urlencode direction=forward > "$x/code"
+    if [ "$(cat "$x/code")" != 200 ]; then
+      if [ "$lim" -gt 1 ]; then
+        lim=$((lim / 2)); echo "  page à $debut : HTTP $(cat "$x/code") ($(tail -1 "$W/lki.err" | cut -c1-120)), limite ramenée à $lim"
+      else
+        echecs=$((echecs + 1))
+        [ "$echecs" -ge 3 ] && { echo "KO   page d'export : HTTP $(cat "$x/code") ($(tail -1 "$W/lki.err" | cut -c1-200))" >&2; return 1; }
+        echo "  page à $debut : HTTP $(cat "$x/code") ($(tail -1 "$W/lki.err" | cut -c1-120)), nouvel essai"; sleep 3
+      fi
+      continue
+    fi
+    echecs=0
+    cp "$W/lki.out" "$x/page.json"
+    n=$(jq '[.data.result[].values[]] | length' "$x/page.json")
+    jq -r '.data.result[] | .stream as $s | .values[] | "\(.[0]) \($s | tostring) \(.[1])"' "$x/page.json" >> "$x/export"
+    [ "$n" -lt "$lim" ] && break
+    # Reprise à l'horodatage maximal inclus (+1 perdait les lignes de même horodatage au-delà de la page : 213 lignes au troisième
+    # passage) ; les lignes relues sont des doublons exacts, retirés ensuite (Loki dédoublonne déjà les entrées identiques d'un flux).
+    debut=$(jq -r '[.data.result[].values[][0]] | max' "$x/page.json")
+    [ "$debut" = "${precedent:-}" ] && { echo "KO   plus de $lim lignes au même horodatage" >&2; return 1; }
+    precedent=$debut
+  done
+}
+
 etape_secrets() { # aucun secret connu dans Loki : export de tout Loki sur l'hôte (répertoire 0700), recherche par motifs lus dans
   # des fichiers (jamais en argument ni dans une requête) ; témoin positif : une valeur aléatoire écrite dans Loki doit être trouvée
-  local x=$W/secrets-l4 f n debut fin c t total attendu v precedent= maintenant debut0
+  local x=$W/secrets-l4 f debut fin c t total attendu v maintenant debut0
   trap 'rm -rf "${W:?}/secrets-l4" "${W:?}/lki.out" "${W:?}/lki.err" "${D:?}" "${W:?}/refus.out"' EXIT   # copies de secrets
   rm -rf "${x:?}" && (umask 077 && mkdir -p "$x/motifs")
   (umask 077 && openssl rand -hex 24 > "$x/motifs/temoin-positif")
@@ -562,28 +594,9 @@ etape_secrets() { # aucun secret connu dans Loki : export de tout Loki sur l'hô
   echo "motifs : $(ls "$x/motifs" | wc -l) fichiers (dont $(ls "$x/motifs" | grep -c '^vm-') lus sur les VM : $(ls "$x/motifs" | grep '^vm-' | paste -sd' ')), valeurs jamais affichées ; témoin positif compris"
   sleep 5
   maintenant=$(date +%s); debut0=$(fenetre_export "$maintenant")   # début du schéma de Loki, borné à 720 h (fenetre_export)
-  fin=${maintenant}000000000; debut=${debut0}000000000; total=0
+  fin=${maintenant}000000000; debut=${debut0}000000000
   echo "fenêtre d'export : $(date -u -d "@$debut0" +%Y-%m-%dT%H:%M:%SZ) à $(date -u -d "@$maintenant" +%Y-%m-%dT%H:%M:%SZ)"
-  : > "$x/export"
-  while :; do   # pagination vers l'avant, 1 000 lignes par requête (5 000 : message gRPC interne de Loki au-delà de 4 Mo, passages archivés)
-    for _ in 1 2 3; do
-      lki controle /loki/api/v1/query_range -G --data-urlencode 'query={source=~".+"}' --data-urlencode "start=$debut" \
-        --data-urlencode "end=$fin" --data-urlencode limit=1000 --data-urlencode direction=forward > "$x/code"
-      [ "$(cat "$x/code")" = 200 ] && break
-      echo "  page à $debut : HTTP $(cat "$x/code") ($(tail -1 "$W/lki.err" | cut -c1-120)), nouvel essai"; sleep 3
-    done
-    [ "$(cat "$x/code")" = 200 ] || { echo "KO   page d'export : HTTP $(cat "$x/code") ($(tail -1 "$W/lki.err" | cut -c1-200))" >&2; exit 1; }
-    cp "$W/lki.out" "$x/page.json"
-    n=$(jq '[.data.result[].values[]] | length' "$x/page.json")
-    jq -r '.data.result[] | .stream as $s | .values[] | "\(.[0]) \($s | tostring) \(.[1])"' "$x/page.json" >> "$x/export"
-    total=$((total + n))
-    [ "$n" -lt 1000 ] && break
-    # Reprise à l'horodatage maximal inclus (+1 perdait les lignes de même horodatage au-delà de la page : 213 lignes au troisième
-    # passage) ; les lignes relues sont des doublons exacts, retirés ensuite (Loki dédoublonne déjà les entrées identiques d'un flux).
-    debut=$(jq -r '[.data.result[].values[][0]] | max' "$x/page.json")
-    [ "$n" = 1000 ] && [ "$debut" = "${precedent:-}" ] && { echo "KO   plus de 1 000 lignes au même horodatage" >&2; exit 1; }
-    precedent=$debut
-  done
+  exporter_pages "$x" "$debut" "$fin" || exit 1
   sort -u -o "$x/export" "$x/export"
   total=$(wc -l < "$x/export")
   echo "lignes exportées, doublons de reprise retirés : $total ($(du -h "$x/export" | cut -f1))"
