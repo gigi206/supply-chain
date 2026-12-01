@@ -1,0 +1,40 @@
+2026-12-01T08:45:19Z
+[2026-12-01T08:45:19Z] L1 : refus TLS, côté serveur (H3 sans ligne, B2 avec 15)
+  python des serveurs : /home/gigi/.local/share/mise/shims/python3 ; 3.13.12
+  socketserver, _handle_request_noblock :
+    308-        I assume that selector.select() has returned that the socket is
+    310-        blocking in get_request().
+  restes2-hermeto/sorties/serveur-18443.out : lignes 1 ; lignes « ssl » 0 ; erreurs distinctes : 
+  restes2-nix/sorties/serveur-18443.out : lignes 146 ; lignes « ssl » 15 ; erreurs distinctes : 
+[2026-12-01T08:45:19Z] L2 : relances de Hermeto, par essai
+  h1 : « Retrying request » 0 ; exceptions relancées  ; « Downloading » 1
+  h2 : « Retrying request » 0 ; exceptions relancées  ; « Downloading » 1
+  h3 : « Retrying request » 5 ; exceptions relancées  5 exception=ClientConnectorCertificateError  ; « Downloading » 1
+  h4 : « Retrying request » 0 ; exceptions relancées  ; « Downloading » 1
+  h5 : « Retrying request » 0 ; exceptions relancées  ; « Downloading » 1
+  h6 : « Retrying request » 0 ; exceptions relancées  ; « Downloading » 1
+  H5, lignes qui nomment example.com, un statut ou une réponse :
+    3:2026-12-01 08:42:10,953 DEBUG Downloading http://example.com/this_path_should_definitely_not_exist
+    4:2026-12-01 08:42:10,991 ERROR FetchError: Could not download http://example.com/this_path_should_definitely_not_exist
+    5:Error: FetchError: Could not download http://example.com/this_path_should_definitely_not_exist
+  H3, première et dernière heure de tentative : 08:40:37,164 08:42:09,804 
+[2026-12-01T08:45:19Z] L3 : licence déclarée par l'archive ant
+  entrées : META-INF/LICENSE.txt META-INF/NOTICE.txt
+  début de META-INF/LICENSE.txt : /* * Apache License * Version
+[2026-12-01T08:45:19Z] L4 : filtre des noms d'archive de sbomnix, sur les noms des essais Maven
+  ant.jar : écarté False
+  ant-launcher.jar : écarté False
+  ant-1.10.14 : écarté False
+  ant-launcher-1.10.14 : écarté False
+  mentions d'org/apache/ant dans le SBOM de X3, par clé : components.0.properties.2.value ; components.1.properties.2.value
+[2026-12-01T08:45:19Z] L5 : crochet d'importNpmLock, après l'installation
+  37:    if ! npm install --ignore-scripts $npmInstallFlags "${npmInstallFlagsArray[@]}" $npmFlags "${npmFlagsArray[@]}"; then
+  48:    patchShebangs node_modules
+  50:    npm rebuild $npmRebuildFlags "${npmRebuildFlagsArray[@]}" $npmFlags "${npmFlagsArray[@]}"
+  52:    patchShebangs node_modules
+  55:    node @canonicalizeSymlinksScript@ @storePrefix@
+  58:    mv .package.json.orig package.json
+  60:        mv .package-lock.json.orig package-lock.json
+[2026-12-01T08:45:19Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:45:19Z

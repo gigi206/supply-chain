@@ -4,7 +4,9 @@
 # configuration : la variable NIX_NODEJS_BUILDNPMPACKAGE, les dates du verrou caché et des dossiers du projet qui portent un
 # package.json, npm ls --all --long hors réseau (journal verbeux), puis cyclonedx-npm 7.0.1 (copie de l'outil des témoins,
 # ajoutée au store par builtins.path). Les autres phases et options sont celles des deux témoins.
-{ voie, src, npmDepsHash ? "", isPositiveHash ? "", isNumberLocal ? false, outil }:
+# (ajouté après le journal cdx-temoin-restes2-npm-1 : ignorer = true passe --ignore-npm-errors à cyclonedx-npm, comme la copie
+#  hors-ignorer de npm.sh ; false, la valeur par défaut, ne change rien)
+{ voie, src, npmDepsHash ? "", isPositiveHash ? "", isNumberLocal ? false, outil, ignorer ? false }:
 let
   base =
     if voie == "import" then (import ./npm.nix { inherit src isPositiveHash isNumberLocal; }).modules
@@ -23,7 +25,7 @@ base.overrideAttrs (a: {
     export HOME=$TMPDIR
     r=0; npm ls --all --long --json --offline --loglevel verbose > $c/npm-ls.json 2> $c/npm-ls.err || r=$?
     echo $r > $c/npm-ls.code
-    r=0; node ${o}/node_modules/@cyclonedx/cyclonedx-npm/bin/cyclonedx-npm-cli.js --output-format JSON --output-file $c/cdx.json > $c/cdx.log 2>&1 || r=$?
+    r=0; node ${o}/node_modules/@cyclonedx/cyclonedx-npm/bin/cyclonedx-npm-cli.js ${if ignorer then "--ignore-npm-errors " else ""}--output-format JSON --output-file $c/cdx.json > $c/cdx.log 2>&1 || r=$?
     echo $r > $c/cdx.code
   '';
 })

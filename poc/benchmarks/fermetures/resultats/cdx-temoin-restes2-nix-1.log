@@ -1,0 +1,76 @@
+2026-12-01T08:42:31Z
+[2026-12-01T08:42:31Z] préparation : garde-fous, certificat, roue six, miroir, serveurs
+  URL principale du scénario : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; URL des essais du miroir : http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl
+  generic-auth.nix étendu (miroirs), contrôle : dérivation de GA1 inchangée (mykyn3005sjwdr7d984k228zlcra5jmv-ga1-six-1.17.0-py2.py3-none-any.whl.drv)
+  certificat : code 0 ; subject=CN=127.0.0.1 X509v3 Subject Alternative Name: IP Address:127.0.0.1 
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18443 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.1:18446
+[2026-12-01T08:42:33Z] M0 (contrôle du miroir) : curl du poste
+  HEAD 200 ; GET 200 ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; absent : 404
+  requêtes reçues par le miroir : 18446 GET /sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 auth absente statut 200 ×1 ; 18446 HEAD /sha256/0000 auth absente statut 404 ×1 ; 18446 HEAD /sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 auth absente statut 200 ×1
+[2026-12-01T08:42:33Z] M1 : sans identifiant, miroir privé par config.hashedMirrors
+  m1 : code 0 ; sortie /nix/store/2v2ixsxigbx59skc6965gi1xigbanjbg-mp1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    mp1-six> trying http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl
+    mp1-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    mp1-six> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    mp1-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    mp1-six> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    mp1-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    mp1-six> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    mp1-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    requêtes reçues par le miroir : 18446 GET /sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 auth absente statut 200 ×1 ; 18446 HEAD /sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 auth absente statut 200 ×1
+    requêtes reçues par 18443 : aucune
+    liste des miroirs de la dérivation (3df9s73ibapy5wcsi2jcp625nn7vs508-mirrors-list) : _mirror_hashedMirrors=(http://127.0.0.1:18446)
+    dérivation 0708pa03anjn9v91kb3q38ggpw90c971-mp1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; curlOptsList 0 élément(s)
+[2026-12-01T08:42:41Z] M2 : basique par curlOptsList, même miroir
+  m2 : code 0 ; sortie /nix/store/87i7qy14prsxhscbckh7pfs5blsy7mrb-mp2-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    mp2-six> trying http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl
+    mp2-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    mp2-six> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    mp2-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    mp2-six> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    mp2-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    mp2-six> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    mp2-six> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    requêtes reçues par le miroir : 18446 GET /sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 auth Basic statut 200 ×1 ; 18446 HEAD /sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 auth Basic statut 200 ×1
+    requêtes reçues par 18443 : aucune
+    liste des miroirs de la dérivation (3df9s73ibapy5wcsi2jcp625nn7vs508-mirrors-list) : _mirror_hashedMirrors=(http://127.0.0.1:18446)
+    dérivation b2si3gzjd9nd0fa81j6x9n4hcmc9h3d6-mp2-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 1 | basique encodé 0 ; curlOptsList 2 élément(s)
+[2026-12-01T08:42:49Z] M3 : sbomnix sur la sortie de M1
+  code 0 ; composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  nix:fetch_url : http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl ; mentions de 18446 dans le SBOM : 0
+[2026-12-01T08:42:50Z] B : builtins.fetchurl à l'évaluation, netrc-file du client
+  netrc du témoin : droits 600 ; identifiants dans les caches de Nix avant B : mot de passe 0 | basique encodé 0
+[2026-12-01T08:42:51Z] B1 (contrôle positif) : autorité et netrc du témoin
+  b1 : code 0 ; /nix/store/sxavqyxr35bljjm5a06fyck48j1y973x-bf1-six-1.17.0-py2.py3-none-any.whl
+    sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; dériveur : unknown-deriver
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+    requêtes reçues par le serveur : 18443 GET /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl auth juste statut 200 ×1
+    lignes « ssl » ajoutées à la sortie du serveur : 0
+[2026-12-01T08:42:51Z] B2 : netrc du témoin, sans son autorité
+  b2 : code 1 ; aucune sortie
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: unable to download 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': SSL peer certificate or SSH remote key was not OK (60) SSL certificate OpenSSL verify resul
+    warning: unable to download 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': SSL peer certificate or SSH remote key was not OK (60) SSL certificate OpenSSL verify resul
+    warning: unable to download 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': SSL peer certificate or SSH remote key was not OK (60) SSL certificate OpenSSL verify resul
+    warning: unable to download 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': SSL peer certificate or SSH remote key was not OK (60) SSL certificate OpenSSL verify resul
+    error:
+    requêtes reçues par le serveur : aucune
+    lignes « ssl » ajoutées à la sortie du serveur : 15
+[2026-12-01T08:42:55Z] B3 : autorité du témoin, sans son netrc
+  b3 : code 1 ; aucune sortie
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+    error:
+           … while calling the 'fetchurl' builtin
+             at «string»:1:1:
+                1| builtins.fetchurl { url = "https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl"; name = "bf3-six-1.17.0-py2.py3-none-any.whl"; sha256 = "4721f391ed90541fddacab
+                 | ^
+    requêtes reçues par le serveur : 18443 GET /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl auth absente statut 401 ×1
+    lignes « ssl » ajoutées à la sortie du serveur : 0
+  identifiants dans les caches de Nix après B : mot de passe 0 | basique encodé 0
+[2026-12-01T08:42:56Z] fin : ports 18443, 18446 et 18447 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T08:42:56Z

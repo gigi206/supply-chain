@@ -1,0 +1,46 @@
+2026-12-01T08:43:42Z
+[2026-12-01T08:43:42Z] X0 : contrôle du gabarit étendu, scénario generic_e2e
+  { "meta": false } : drvPath identique (3jf10hlv8hvwn3nz549ah3znwm7hnrdr-cdx-temoin-generic.drv) ; attributs identiques ["default","tout"]
+  { "meta": true, "nomPaquet": true } : drvPath identique (imhj2fmfsp2jxd01mmiy4b1ilznbwvjf-cdx-temoin-generic.drv) ; attributs identiques ["default","is-number","tout"]
+  { "meta": true, "nomPaquet": true, "pnameVersion": true } : drvPath identique (d2bgf5q771fcgyim5gipkn5al34rn4xi-cdx-temoin-generic.drv) ; attributs identiques ["default","is-number","tout"]
+[2026-12-01T08:43:45Z] verrou maven du scénario
+  ant.jar | org.apache.ant:ant:1.10.14 | sha256:4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671
+  ant-launcher.jar | org.apache.ant:ant-launcher:1.10.14 | sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5
+[2026-12-01T08:43:45Z] X1 : sans meta
+  x1 { "meta": false } : flake, code 0 ; /nix/store/4qcwfis7kv9axjkkqans5i61pcflsnm6-cdx-temoin-generic
+    attributs : ["default","tout"]
+    sbomnix : code 0 ; composants 2 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 2 | directes 2
+      ant-launcher.jar@ | pkg:nix/ant-launcher.jar | licences 
+      ant.jar@ | pkg:nix/ant.jar | licences 
+    PURL qui nomment org.apache.ant : 2
+[2026-12-01T08:44:04Z] licence déclarée par l'archive ant (META-INF/LICENSE de la sortie de X1)
+  /nix/store/syi2z0988k4zhdv9jbhfv3pahplvzx1s-ant.jar : Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); print(" ".join(z.read("META-INF/LICENSE").decode().split()[:5]))
+                                                                          ~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/zipfile/__init__.py", line 1615, in read
+    with self.open(name, "r", pwd) as fp:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/zipfile/__init__.py", line 1652, in open
+    zinfo = self.getinfo(name)
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/zipfile/__init__.py", line 1580, in getinfo
+    raise KeyError(
+        'There is no item named %r in the archive' % name)
+KeyError: "There is no item named 'META-INF/LICENSE' in the archive"
+[2026-12-01T08:44:04Z] X2 : meta, asl20, nom de fichier gardé
+  x2 { "meta": true, "licence": "asl20" } : flake, code 0 ; /nix/store/4qcwfis7kv9axjkkqans5i61pcflsnm6-cdx-temoin-generic
+    attributs : ["ant","ant-launcher","default","tout"]
+    sbomnix : code 0 ; composants 2 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 2 | directes 2
+      ant-launcher.jar@ | pkg:nix/ant-launcher.jar | licences 
+      ant.jar@ | pkg:nix/ant.jar | licences 
+    PURL qui nomment org.apache.ant : 2
+[2026-12-01T08:44:19Z] X3 : meta, asl20, pname et version des attributs maven
+  x3 { "meta": true, "licence": "asl20", "pnameVersion": true } : flake, code 0 ; /nix/store/s3yxwapg6l92bfks3alnfba7inhr2jb7-cdx-temoin-generic
+    attributs : ["ant","ant-launcher","default","tout"]
+    sbomnix : code 0 ; composants 2 | licences 2 | empreintes 0 | empreintes sur références 0 | arêtes 2 | directes 2
+      ant@1.10.14 | pkg:nix/ant@1.10.14 | licences Apache-2.0
+      ant-launcher@1.10.14 | pkg:nix/ant-launcher@1.10.14 | licences Apache-2.0
+    PURL qui nomment org.apache.ant : 2
+[2026-12-01T08:44:32Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:44:32Z

@@ -1,0 +1,77 @@
+2026-12-01T08:40:32Z
+[2026-12-01T08:40:32Z] H0 : image, copies, garde-fous
+  image : ghcr.io/hermetoproject/hermeto@sha256:5ac14e12034100cee2fa267226ab5e9c4ec67f0078e7931efe16fbe5c806a832 ; version hermeto 0.65.1
+  generic_e2e_auth_wrong_creds : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | authentification basic
+  generic_e2e_basic_auth : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | authentification basic
+  generic_e2e_bearer_auth : https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | authentification bearer
+  generic_file_not_reachable : http://example.com/this_path_should_definitely_not_exist | authentification aucune
+  URL avec identifiants hors de 127.0.0.1:18443 et 18445 : 0 ; restes de 8443 ou 8445 dans les verrous : 0
+  copie de H6 : auth.basic = {"username":"$HERMETO_TEMOIN_U","password":"$HERMETO_TEMOIN_P"} ; identifiants dans la copie (fichiers et dépôt git) : mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+[2026-12-01T08:40:34Z] préparation : certificat auto-signé, roue six, serveurs
+  certificat : code 0 ; subject=CN=127.0.0.1 X509v3 Subject Alternative Name: IP Address:127.0.0.1 
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18443 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | écoute 127.0.0.1:18445 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification porteur
+[2026-12-01T08:40:35Z] H1 (contrôle positif) : basique, autorité du témoin par SSL_CERT_FILE
+  h1 : code 0
+    requêtes reçues : 18443 GET auth juste statut 200 agent hermeto/0.65.1 (+https://github.com/hermetoproject/hermeto) ×1
+    tentatives au journal de Hermeto (« Downloading », niveau debug) : 1
+    lignes « ssl » ajoutées à la sortie des serveurs : 0
+    fichiers de sortie : .build-config.json bom.json deps/generic/six-1.17.0-py2.py3-none-any.whl 
+    SBOM : composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+      pkg:generic/six-1.17.0-py2.py3-none-any.whl?checksum=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274&download_url=https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | distribution https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    identifiants : sortie mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; journal de Hermeto mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+[2026-12-01T08:40:36Z] H2 : porteur, autorité du témoin
+  h2 : code 0
+    requêtes reçues : 18445 GET auth juste statut 200 agent hermeto/0.65.1 (+https://github.com/hermetoproject/hermeto) ×1
+    tentatives au journal de Hermeto (« Downloading », niveau debug) : 1
+    lignes « ssl » ajoutées à la sortie des serveurs : 0
+    fichiers de sortie : .build-config.json bom.json deps/generic/six-1.17.0-py2.py3-none-any.whl 
+    SBOM : composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+      pkg:generic/six-1.17.0-py2.py3-none-any.whl?checksum=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274&download_url=https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | distribution https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    identifiants : sortie mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; journal de Hermeto mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+[2026-12-01T08:40:36Z] H3 : basique, sans l'autorité du témoin
+  h3 : code 15
+    2026-12-01 08:40:43,636 DEBUG Retrying request: retry=1/5 file=six-1.17.0-py2.py3-none-any.whl exception=ClientConnectorCertificateError
+    2026-12-01 08:40:52,432 DEBUG Retrying request: retry=2/5 file=six-1.17.0-py2.py3-none-any.whl exception=ClientConnectorCertificateError
+    2026-12-01 08:41:04,160 DEBUG Retrying request: retry=3/5 file=six-1.17.0-py2.py3-none-any.whl exception=ClientConnectorCertificateError
+    2026-12-01 08:41:27,955 DEBUG Retrying request: retry=4/5 file=six-1.17.0-py2.py3-none-any.whl exception=ClientConnectorCertificateError
+    2026-12-01 08:42:09,804 DEBUG Retrying request: retry=5/5 file=six-1.17.0-py2.py3-none-any.whl exception=ClientConnectorCertificateError
+    2026-12-01 08:42:09,805 ERROR FetchError: Could not download https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    requêtes reçues : aucune
+    tentatives au journal de Hermeto (« Downloading », niveau debug) : 1
+    lignes « ssl » ajoutées à la sortie des serveurs : 0
+    fichiers de sortie : 
+    identifiants : sortie mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; journal de Hermeto mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+[2026-12-01T08:42:09Z] H4 : identifiants faux, autorité du témoin
+  h4 : code 15
+    2026-12-01 08:42:10,401 DEBUG Copying /src to /src/tmpxnpj5p9m.hermeto-source-copy using fast in-kernel copy.
+    2026-12-01 08:42:10,409 ERROR FetchError: Could not download https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    Error: FetchError: Could not download https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+      The error might be intermittent, please try again.
+    requêtes reçues : 18443 GET auth fausse statut 401 agent hermeto/0.65.1 (+https://github.com/hermetoproject/hermeto) ×1
+    tentatives au journal de Hermeto (« Downloading », niveau debug) : 1
+    lignes « ssl » ajoutées à la sortie des serveurs : 0
+    fichiers de sortie : 
+    identifiants : sortie mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; journal de Hermeto mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+[2026-12-01T08:42:10Z] H5 : URL injoignable, autorité du témoin
+  h5 : code 15
+    2026-12-01 08:42:10,991 ERROR FetchError: Could not download http://example.com/this_path_should_definitely_not_exist
+    Error: FetchError: Could not download http://example.com/this_path_should_definitely_not_exist
+      The error might be intermittent, please try again.
+    requêtes reçues : aucune
+    tentatives au journal de Hermeto (« Downloading », niveau debug) : 1
+    lignes « ssl » ajoutées à la sortie des serveurs : 0
+    fichiers de sortie : 
+    identifiants : sortie mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; journal de Hermeto mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+[2026-12-01T08:42:11Z] H6 : basique par références à l'environnement du conteneur
+  h6 : code 0
+    requêtes reçues : 18443 GET auth juste statut 200 agent hermeto/0.65.1 (+https://github.com/hermetoproject/hermeto) ×1
+    tentatives au journal de Hermeto (« Downloading », niveau debug) : 1
+    lignes « ssl » ajoutées à la sortie des serveurs : 0
+    fichiers de sortie : .build-config.json bom.json deps/generic/six-1.17.0-py2.py3-none-any.whl 
+    SBOM : composants 1 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+      pkg:generic/six-1.17.0-py2.py3-none-any.whl?checksum=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274&download_url=https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | distribution https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    identifiants : sortie mot de passe 0 | faux 0 | jeton 0 | basique encodé 0 ; journal de Hermeto mot de passe 0 | faux 0 | jeton 0 | basique encodé 0
+[2026-12-01T08:42:11Z] fin : requêtes reçues au total 4 ; ports 18443 et 18445 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T08:42:11Z

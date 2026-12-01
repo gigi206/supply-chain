@@ -1,0 +1,38 @@
+2026-12-01T08:43:15Z
+[2026-12-01T08:43:15Z] N0 : sommes, par un premier passage à empreinte fausse
+  fetchNpmDeps : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc=
+  importNpmLock, source GitHub d'is-positive : sha256-bZ16c80xOiCjWjc3Pbkullu/Aohq15jtQDzMwQmTsS8=
+  outil : cyclonedx-npm 7.0.1
+[2026-12-01T08:43:18Z] N1 : vraie construction, fetchNpmDeps
+  code 0 ; /nix/store/s25s64yv4qhagfs5xil38cdrfncbjk09-cdx-temoin-npm-fetch-construction-0
+  n1 : NIX_NODEJS_BUILDNPMPACKAGE=1
+    dates : verrou caché 1796114600 ; package-lock.json 1796114599 ; dossiers du projet 6, plus récents que le verrou caché 0, dates distinctes 1 1796114600 
+    npm ls : code 0 | entrées de dependencies 118 | avec integrity 0
+    cyclonedx-npm : code 0 ; composants 75 | licences 74 | empreintes 0 | empreintes sur références 0 | arêtes 118 | directes 12
+    composants 76 | avec référence distribution 70 | distribution avec empreinte 0
+[2026-12-01T08:43:21Z] N2 : vraie construction, importNpmLock
+  code 0 ; /nix/store/9dd2yvhw1bq0wcvr7x835v1scp1nc5wm-cdx-temoin-npm-construction-0
+  n2 : NIX_NODEJS_BUILDNPMPACKAGE=absente
+    dates : verrou caché 1796114602 ; package-lock.json 1 ; dossiers du projet 6, plus récents que le verrou caché 1, dates distinctes 1 1796114603 
+    npm ls : code 1 | entrées de dependencies 120 | avec integrity 0
+          1 shrinkwrap failed to load node_modules/.package-lock.json out of date, updated: node_modules
+    cyclonedx-npm : code 254 ; 
+    journal de cyclonedx-npm :   
+    journal de cyclonedx-npm : 
+    journal de cyclonedx-npm : Error: npm-ls exited with errors: 1 noSignal
+[2026-12-01T08:43:24Z] G1 : écart 112 contre 113 (NC2), entrée par entrée
+  g1-enligne : entrées 118 | avec integrity 113 | contrôle, compte de NC2 113
+  g1-fetch-redate : entrées 118 | avec integrity 112 | contrôle, compte de NC2 112
+  entrées qui diffèrent (< après npm ci, > fetchNpmDeps redaté) :
+    < /is-positive@3.1.0 integrity
+    > /is-positive@3.1.0 sans
+[2026-12-01T08:43:24Z] G2 : lien vers le store de la copie importNpmLock (NC2)
+  motif de NC2 : missing from lockfile: ../../../../../../../nix/store/5hnkq3ar…-source 
+  liens de node_modules vers le store :
+    is-positive -> /nix/store/5hnkq3ar…-source
+  verrou caché, clés qui nomment le store : ../../nix/store/5hnkq3ar…-source 
+  verrou caché, resolved qui nomment le store : node_modules/@types/prop-types -> file:../../nix/store/8wiz5qxg…-prop-types-15.7.5.tgz node_modules/@types/react -> file:../../nix/store/i4j85rwq…-react-18.0.35.tgz node_modules/@types/react-dom -> file:../../nix/store/bf36gaib…-react-dom-18.0.11.tgz node_modules/@types/scheduler -> file:../../nix/store/zna9ylz9…-scheduler-0.16.3.tgz node_modules/abbrev -> file:../../nix/store/dh82mj97…-abbrev-2.0.0.tgz 
+  package-lock.json de la copie, entrées d'is-positive et d'is-number : {"node_modules/is-number":{"version":"7.0.0","resolved":"file:is-number-7.0.0.tgz","integrity":true},"node_modules/is-positive":{"version":"3.1.0","resolved":"git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678","integrity":true}}
+[2026-12-01T08:43:24Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:43:24Z

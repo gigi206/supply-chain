@@ -48,7 +48,9 @@
         // lib.optionalAttrs p.meta { meta.license = licence; });
       paires = map (x: { inherit x; f = fichier x; }) l.artifacts;
       fichiers = map (q: q.f) paires;
-      expose = q: if estMaven q.x then q.x.attributes.artifact_id else attr q.f.name;
+      # (ajouté après le journal cdx-temoin-restes2-maven-1 : avec "attrNom": true, chaque fichier est exposé sous son nom dans
+      #  le store, extension comprise ; absent, rien ne change)
+      expose = q: if p.attrNom or false then q.f.name else if estMaven q.x then q.x.attributes.artifact_id else attr q.f.name;
       tout = pkgs.linkFarm "cdx-temoin-generic" (map (f: { name = f.name; path = f; }) fichiers);
     in
     {
