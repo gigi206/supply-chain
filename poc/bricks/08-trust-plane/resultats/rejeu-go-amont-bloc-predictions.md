@@ -111,3 +111,25 @@ G1 tourne cette fois avec un `ACCORD` de banc, qui n'est pas un accord du propri
 Toujours non couvert : les poussées dans un Zot. Les commandes de poussée sont celles que les bancs B4, B5 et B9 ont jouées
 dans un Zot jetable : `bundle` de `commun.sh`, `pousser` d'`entree-go.sh`, et `oras push` de `deb-go-4.sh`, comparé par K1.
 L'ordre des contrôles de `republier` est couvert par O1 et O2.
+
+## Résultat du passage 3 (note de 2026-12-01T13:05:48Z)
+
+Passage lancé à 13:05:21Z sur le dépôt `f918c53f`. Journal : [rejeu-go-amont-bloc-banc-3.log](rejeu-go-amont-bloc-banc-3.log),
+gardé tel quel. Bilan : **30 OK, 1 KO**, code 1. Le critère littéral (31 OK) n'est pas atteint.
+
+- **G2, KO de forme du banc.** Le témoin sans `ACCORD` s'est comporté comme prédit. Il sort en code 1, et sa dernière ligne
+  est `KO   accord nommé absent (ACCORD='…')` ([journal](../../07d-deb-go126/resultats/rejeu-bloc-banc-bloc-3-temoin/entree.log) :
+  38 OK avant ce refus). Le banc tronque cette ligne par `cut -c1-30`, qui compte en octets sous `LC_ALL=C`. Le « é » de
+  « nommé » prend deux octets, et la ligne tronquée a donc un caractère de moins que l'attendu, écrit en caractères. Le
+  journal n'est pas réécrit, et le banc n'est pas relancé pour ce seul défaut de forme (précédents : B5 et B11).
+- O1 et O2 : les groupes corrigés ne citent aucune référence avant qu'elle soit produite. Le témoin sur les groupes de
+  `7fc9db05` retrouve exactement le défaut : la pipeline de fermeture cite `prefetch-deb@4dac0609` avant sa poussée.
+- K1 : la commande de publication du packaging est celle de `deb-go-4.sh`, aux trois substitutions près.
+- L1 : la partie locale de B4 redonne deux layouts OCI à `2dfbca42`.
+- E3 : le refus avant le push est en place.
+- G1 : `entree` passe avec `ACCORD`, sous le TAG `banc-bloc-3`. La liste revue, le type de l'artefact et l'ordre des
+  références sont conformes, et les 8 signatures sont acceptées.
+
+Verdict : **script frère tenu à sec**, sur O, K, L, E3, G1 et les 25 mesures reprises. Le défaut de G2 tient au banc seul.
+Restent avant le branchement deux lectures demandées par le conseiller : l'état posé par les étapes retirées (S4a, S4b deb,
+S4c, S4d), et la mesure de `RJ` sur l'hôte.
