@@ -1,0 +1,6 @@
+début : 2026-12-01T07:36:39Z ; b38-zot-pod.sh 15ab20add3cdc286… ; étape loki ; crane 0.20.6
+     journaux du pod (3 h) : essais-nix/traefik-nix 17
+     sign/attestation réussies d'OpenBao (3 h), par identité : aucune série
+     audit de Zot, nix/traefik (3 h) : aucune série
+     audit de Kubernetes, espace essais-nix (3 h) : audit-k8s 33
+fin : 2026-12-01T07:36:39Z ; aucun KO

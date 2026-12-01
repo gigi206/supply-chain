@@ -1,0 +1,20 @@
+début : 2026-12-01T07:36:07Z ; b38-zot-pod.sh 15ab20add3cdc286… ; étape pod ; crane 0.20.6
+     espace 186331b9fbf76844 ; pod 9d415ac16c0fa6d2
+namespace/essais-nix created
+OK   espace essais-nix créé (07:36:08)
+OK   pod : dry-run serveur accepté
+OK   pod créé (07:36:08)
+OK   pod prêt (07:36:10)
+     nœud sc-build ; phase Running ; redémarrages 0 ; image sha256:15aa16ae59d613087946243d1e2741d794e421850bf39b6df95f809acf4c18b3 ; imageID sc-stockage.poc.test:5000/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+OK   imageID = sc-stockage.poc.test:5000/nix/traefik@sha256:aaebc3ab955914289a158a6d472a048d3fdd216ce129ae81655d01a7a465fee9
+## contrôles par le proxy de l'API (07:36:10)
+     /ping : « OK »
+     /api/version : {"Version":"3.7.16","Codename":"cheddar","startDate":"2026-12-01T07:36:10.498568455Z"}
+     /dashboard/ : 670 octets
+OK   /dashboard/assets/index-DTNwt7ba.js identique à webuiFinale
+OK   /dashboard/assets/scriptVerificationWorker-C9wwA5Qa.js identique à webuiFinale
+     journal : 0 ERR, 3 WRN, 6 INF
+       2026-12-01T07:36:10Z WRN Traefik can reject some encoded characters in the request path. When your backend is not fully compliant with [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986), it is recommended to set t
+       2026-12-01T07:36:10Z WRN aliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving var
+       2026-12-01T07:36:10Z WRN aliasHeadersStrategy is not configured: the request headers whose name aliases another header name (e.g. X_Auth_User or X.Auth.User for X-Auth-User) are forwarded as is. The backends deriving var
+fin : 2026-12-01T07:36:11Z ; aucun KO

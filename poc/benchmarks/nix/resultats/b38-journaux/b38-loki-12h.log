@@ -1,0 +1,5 @@
+début : 2026-12-01T07:36:49Z ; requêtes de l étape loki sur 12 h (la publication et la poussée datent de 23:12Z à 23:13Z la veille)
+     sign/attestation réussies (12 h), par identité : token-nix-b37-attestation 1 ; token-nix-b38-pub-attestation 1
+     audit de Zot, nix/traefik (12 h) : audit-zot 22
+     audit de Zot, nix/traefik, par méthode et code (12 h) : 201 8 ; 202 14
+fin : 2026-12-01T07:36:49Z
