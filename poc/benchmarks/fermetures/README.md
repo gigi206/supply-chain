@@ -6373,7 +6373,7 @@ Elles sont faites en place :
 - `web/http.go`, `get`, et `web/api.go`, l. 29 à 31 : `GetBytes` est en `DefaultSecurity`, qui accepte `http://` quand l'adresse le dit. GB vise un port fermé de 127.0.0.1, contrôlé juste avant.
 - `modfetch/fetch.go`, `checkSumDB`, l. 966 à 978 : une erreur de consultation donne « verifying … : <erreur> » ; un désaccord, « verifying … : checksum mismatch », avec `downloaded:` et le nom de la base.
 - `modfetch/proxy.go`, `TryProxies`, et `web/http.go`, `getFile` : un fichier absent d'un proxy `file://` rend 404, donc « n'existe pas ». Avec « , », go passe alors au proxy suivant.
-- `go/module.nix`, l. 121 à 125 : `GOPROXY` est dans `impureEnvVars`, pas `GOSUMDB`, `GONOSUMDB` ni `GOPRIVATE`. Ces trois-là n'entrent dans la FOD que par la recette (`env`, crochets).
+- `go/module.nix`, l. 121 à 125 : `GOPROXY` est dans `impureEnvVars`, pas `GOSUMDB`, `GONOSUMDB` ni `GOPRIVATE`. Ces trois-là n'entrent dans la FOD que par la recette (`env`, crochets). *(Borné après relecture du conseiller : d'après `impureEnvVars` seulement ; `GOENV` et le `go.env` de `GOROOT` ne sont pas lus.)*
 
 **Critère de l'issue (c), fixé avant de lancer.**
 - Le cadrage `ff3db118` disait que (c) « serait traitée comme une altération acceptée ». Sous `GOSUMDB=off`, `GONOSUMDB` ou `GOPRIVATE`, posés exprès, (c) est l'issue attendue d'après `useSumDB`. Avec un contenu intact, rien n'est altéré : GC1 à GC3 disent seulement si go contrôle encore.
@@ -6486,7 +6486,7 @@ Elles sont faites en place :
   - Le compte du cadrage, comme celui des bornes des cases N, ne lisait que la première. Ces deux comptes sont corrigés en place.
   - `prefetch-npm-deps` garde la plus forte : `into_best`, sur des algorithmes rangés par préférence croissante (`parse/lock.rs`, l. 155 à 157 et 198 et 199 ; `parse/mod.rs`, l. 172 à 178). Le cache la reçoit (`cacache.rs`, l. 67 à 83) : l'index du cache de NF0 a 66 entrées, toutes en sha512 (R4).
   - Le crochet lance `--fixup-lockfile` (`npm-config-hook.sh`, l. 100), qui aligne les `integrity` du verrou sur le cache. Cette réécriture n'est pas observée : le verrou de la construction n'est pas gardé. `npm ls` rend ensuite 66 nom@version en sha512.
-- **NF1, réutilisation** : la dérivation de NF1 prend en entrée le chemin de l'empreinte obtenue par NF0, déjà valide (R2). Le téléchargement n'a pas été refait.
+- **NF1, réutilisation** : la dérivation de NF1 prend en entrée le chemin de l'empreinte obtenue par NF0, déjà valide (R2). *(Établi par la relecture `-3`, R6 : le dériveur de ce chemin est la dérivation de NF0, à empreinte fausse, et le journal de NF1 ne construit aucune dérivation `npm-deps`.)* Le téléchargement n'a pas été refait.
 
 **Ce que la passe établit**, sur ces essais seulement :
 - **`gomod`** :
@@ -6496,7 +6496,8 @@ Elles sont faites en place :
     - sous `GOSUMDB=off`, go l'accepte, et Nix refuse sur le `vendorHash` (GA) ;
     - avec la base par défaut, go refuse avant Nix, par « SECURITY ERROR » (GAS).
   - **Aucune altération acceptée** : aucun contenu altéré ne passe à la fois go et Nix.
-  - **Lu, non mesuré** : le cas nommé au cadrage. Le contenu refusé de GA est valide dans le store, sous son vrai hash ; si ce « got: » était recopié comme `vendorHash`, Nix trouverait ce chemin valide et ne reconstruirait pas.
+  - **Mesuré sur npm, à contenu intact** (NF0 puis NF1, R6) : une empreinte relevée par « got: », puis recopiée, réutilise le chemin déjà valide sans reconstruire.
+  - **Lu, non mesuré, pour un contenu altéré** : le cas nommé au cadrage. Le contenu refusé de GA est valide dans le store, sous son vrai hash ; si ce « got: » était recopié comme `vendorHash`, Nix trouverait ce chemin valide et ne reconstruirait pas.
 - **Store** : une sortie fixe dont le constructeur aboutit sans que l'empreinte concorde laisse son résultat **valide** sous le vrai hash, et une copie **invalide** sous le hash demandé. C'est mesuré pour GR, GC1, GC2, GC3, GA et NF0 (R1, R2). Les essais à empreinte fausse des passes plus anciennes ne sont pas relevés.
 - **yarn 4, paquet privé sans portée, sous un `npmRegistryServer` global** :
   - même comportement que YQ : `yarn-berry-fetcher` demande le paquet à registry.npmjs.org, cinq fois, puis échoue (404) ;
@@ -6527,7 +6528,7 @@ Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la pla
 
 **Sur le poste** :
 - **dans le store, sans racine** :
-  - `gomod` : 10 chemins, environ 2 277 Mo ensemble, liens durs comptés une fois (`auto-optimise-store` vaut `true`). Pour GR, GC1, GC2, GC3 et GA : une copie valide (vrai hash) et une invalide (hash demandé) ;
+  - `gomod` : 10 chemins, environ 2 277 Mo occupés par ces dix chemins comptés ensemble, liens durs comptés une fois (`auto-optimise-store` vaut `true`). Pour GR, GC1, GC2, GC3 et GA : une copie valide (vrai hash) et une invalide (hash demandé). *(Ajouté après relecture du conseiller : ce qu'un effacement libérerait n'est pas mesuré ; des fichiers peuvent être partagés avec d'autres chemins, l'ancienne sortie ou GS1.)* ;
   - les deux proxys altérés, un par journal : le zip est réécrit à chaque passage, avec le même h1, et les chemins diffèrent (cause non relevée). S'y ajoute la source au `go.sum` de GR ;
   - npm : la sortie de NF0 (valide, `y1c2b2in…`) et sa copie invalide, puis les sorties de NF1, NF1e et NF2e ;
   - la sortie de GS1 des cases N, déjà relevée.
@@ -6537,5 +6538,28 @@ Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la pla
 **Corrigés en place** : le compte « 71 en sha1 » du cadrage des bornes des cases N, et « GM, GR et YQ, à empreinte fausse, ne laissent pas de sortie » (faux pour GR), avec son relevé du poste.
 
 **À relire avant toute poussée, en plus** : ce passage et son cadrage (GC3, YU).
+
+**Aucune recommandation.**
+
+### Corrections après relecture du conseiller (01/12/2026, 14:45:22 UTC)
+
+Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultats/cdx-temoin-n-bornes2-relecture-3.log) (R6 à R8) et [-4](resultats/cdx-temoin-n-bornes2-relecture-4.log) (R8 corrigé, R9), à 14:43:39 et 14:44:22 UTC. Les corrections sont faites en place ou ci-dessous :
+- **GC2, GC3 et GA, « exactement »** : l'affichage que j'ai lu pendant la passe filtrait les lignes « gs-env: » et « gs-sumdb: » déjà vues. Le journal `n-gosum3-2`, relu brut, porte pour chacun les variables prédites et 0 fichier dans les deux caches, `GOSUMDB=off` compris pour GA. Les verdicts tiennent.
+- **Réutilisation d'un « got: »** : elle n'était que déduite de R2. R6 l'établit : le chemin valide de NF0 a pour dériveur la dérivation de NF0 à empreinte fausse, et NF1 ne construit aucune dérivation `npm-deps`.
+  - Elle est donc **mesurée sur npm, à contenu intact**. Le « lu, non mesuré » ne vaut plus que pour un contenu altéré (GA), et le texte des verdicts le dit.
+  - Les chemins valides de GA, GR et GC1 à GC3 ont pour dériveur leur propre dérivation.
+- **Portée rétroactive, nommée sans ré-audit** : toute construction faite à l'empreinte relevée par un passage à empreinte fausse, sous le même nom, réutilise ce résultat ; ce n'est pas un rejeu. Les verdicts plus anciens qui disent qu'une sortie « se construit » dans ce cas ne sont pas relus sous cet angle.
+- **Arbre nixpkgs** : l'arbre que j'ai lu, `p8smj3p2…-source`, **n'est pas** celui du flake épinglé `9de57ddb`, qui est `y4qwlnkq…-source` (R7).
+  - Les neuf fichiers cités dans cette passe sont identiques dans les deux arbres (R9). Les citations tiennent.
+  - Les lectures des passes précédentes ne sont pas relevées sous cet angle.
+- **Deux empreintes par champ, `importNpmLock`** :
+  - `import-npm-lock/default.nix`, l. 56, passe le champ entier à `fetchurl`, qui le reprend comme `outputHash` (`fetchurl/default.nix`, l. 243 à 246) ;
+  - mesuré (R8) : dans la fermeture de NY1, les archives npm sont fixées en **sha1 pour 65, en sha512 pour 1**. C'est la première empreinte du champ. Les 3 dérivations en sha256 de cette fermeture sont des sources d'outils (byacc, icu4c) ;
+  - ce qui écarte la seconde empreinte n'est pas lu.
+- **Relevé tolérant, sans témoin positif** : GR tournait avec l'ancien texte. Aucun essai n'a de fichier de la base de sommes sous `releveTolerant` : GB et GAS échouent avant le relevé, GC1 à GC3 et GA n'en ont pas. Il n'est pas relancé : un témoin positif coûterait environ 716 Mo de store de plus.
+- **Bornes ajoutées en place** :
+  - « n'entrent que par la recette » ne vaut que d'après `impureEnvVars` ; `GOENV` et le `go.env` de `GOROOT` ne sont pas lus ;
+  - les 2 277 Mo sont la place occupée par les dix chemins ; ce qu'un effacement libérerait n'est pas mesuré.
+- **Journal `-3`** : sa ligne R8 compte bien 69 dérivations d'archive, mais `jq` y écrit 68 erreurs sur les entrées, où `outputs` est une liste. Le décompte est refait par `-4`, à l'identique (65, 3, 1), sans erreur.
 
 **Aucune recommandation.**
