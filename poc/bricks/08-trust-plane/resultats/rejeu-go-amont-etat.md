@@ -151,3 +151,105 @@ Après relecture du conseiller, avant de poser la question. Uniquement des `git 
 **Prix de (b), à dire au propriétaire.** La chaîne deb de la 06 n'est plus rejouée. Sa réserve « rejeu de zéro sur 1.0.0-1
 seulement » ne peut alors plus être levée par un rejeu. L'option (a), elle, la lève dans le même passage, mais reconstruit le
 deb exposé et garde `746c2e11` et `3726ff0b` dans la liste revue.
+
+## Choix du propriétaire (note de 2026-12-01T07:36:48Z)
+
+**Option (b)**, verbatim : « Option (b) » (message à 2026-12-01T07:36:09Z), à la question « Quelle chaîne du deb dans le rejeu ? »
+(options (b), recommandée par le conseiller, (a) et (c)). La chaîne de la 07d remplace la partie deb du bloc 06 (S4c à S6b), et
+la fermeture applicative `50dc73f7` de S4b est gardée. Le prix est accepté avec le choix : la chaîne deb de la 06 n'est plus
+rejouée. La 09 entre dans le bloc 07d (R7). L'export Hubble reste hors du chantier, sans décision.
+
+Suite, à sec : relevé, étape par étape, de ce que lit la chaîne de la 07d hors de git ; garde avant démontage ; conception du
+bloc ; révision unique de l'estimation.
+
+## Additif : fermeture réelle de la chaîne 07d, (b) redéfinie, estimation révisée (note de 2026-12-01T07:49:18Z)
+
+**Correction.** La description de (b) donnée au propriétaire, « remplace S4c à S6b, garde `50dc73f7` », est fausse. Les
+scripts de la 07d ont été écrits comme des écarts sur l'état de la 06 en service, et non comme une chaîne autonome. Un relevé
+par un agent de lecture (non archivé tel quel) montre :
+- des lectures de `$W/s4a-06`, `$W/s4b-06` et `$W/s4d-06`, que le démontage efface et qu'aucune garde ne copie ;
+- des gardes sur des digests de la 06 et de la 1.0.0-3 (`PIPE06`, tags `:s4c` et `:07d`, TriggerTemplate sur `517161f1`,
+  `734e2abd`) ;
+- des journaux refusés s'ils existent ;
+- des constantes liées à l'OpenBao et à la clé de Chains en service (`SPKI_LIEN` `b253b5ca`, `CHAINS_REF` `ec784132`,
+  `INVOCATION` `c8945ca4`).
+
+Ces scripts de mesure ne peuvent donc pas être appelés par `rejeu.sh`. Les points porteurs sont relus ci-dessous.
+
+**Fermeture réelle, mesurée.** Les références `@sha256:` des fichiers signés versionnés dans git ont été extraites hors de la
+ligne de signature, comme le fait `m5b-republier.sh` l. 69 :
+
+| Fichier signé (git) | Références |
+|---|---|
+| `07d/builder/builder-sbuild.signee.yaml` | `entrees/builders/go@2dfbca42`, `construire-builder@ee7e49ac`, `preparer-builder@b4635986`, `prefetch-deb@4dac0609`, `publier-image@d21931f3` |
+| `07d/fermetures/prefetch-deb-sample-app.signee.yaml` | `prefetch-deb@4dac0609`, `publier-fermeture@7fa92ad3` |
+| `07d/deb/sample-app-deb-4.signee.yaml` | fermetures `sample-app-deb@e47f8719` et `sample-app-sources@50dc73f7`, `packaging-deb@d4b7f14c`, `construire-deb@fc29f221`, `preparer-deb@588617b8`, `publier-image@d21931f3` |
+| `07d/builder/construire-builder.signee.yaml` | `amont/library/debian@7378260c` |
+| `07d/builder/preparer-builder.signee.yaml` | `outils-horodatage@c7bebae2` |
+| `07d/deb/construire-deb.signee.yaml` | `builds/builders/sbuild-debian13@627a3614` |
+| `06/deb/preparer-deb.signee.yaml` | `outils-horodatage@c7bebae2`, `outils-prefetch@68e0ae70` (×2) |
+| `06/builder/prefetch-deb.signee.yaml` | `amont/library/debian@7378260c` |
+
+**Verdict : (b) tient.** Aucun de ces digests n'est dans la fermeture : `746c2e11`, `3726ff0b`, `749d746c` (ancienne image
+de builder), `bb7599a2` (ancienne fermeture deb), `:s4c` (`f0ed7a71`), `PIPE06`, `517161f1`, ni aucun produit de S4d
+pipeline. Ils ne servent qu'à des comparaisons ou à des gardes des scripts de mesure. Ce point est déduit de l'extraction,
+et confirmé par un `grep` sur les huit fichiers ; il reste à mesurer par un rejeu.
+
+Origine de chaque entrée, dans le rejeu :
+- **plateforme** :
+  - `d21931f3` (J7, `03/bascule.sh` l. 57) ;
+  - `7fa92ad3` (03 F2) ;
+  - `68e0ae70` (03, `prefetch.sh` l. 44) ;
+  - `c7bebae2` (J5) ;
+  - `7378260c` (06 S1 amorce).
+- **tâches signées dans git**, republiées sans signature :
+  - `4dac0609`, `588617b8` (06) ;
+  - `ee7e49ac`, `b4635986`, `fc29f221` (07d) ;
+  - les trois pipelines de la 07d, dont `8ca3739a`.
+
+  `tkn bundle push` redonne le même digest pour un même fichier : c'est mesuré pour M5b (RE1 à RE7), et à remesurer ici.
+- **à produire dans le rejeu**, dans cet ordre :
+  1. `2dfbca42` (archive Go de `~/.cache/supply-chain-poc/10/telechargements`, hors `$W`) ;
+  2. `627a3614` (PipelineRun du builder) ;
+  3. `e47f8719` (PipelineRun de fermeture ; snapshot.debian.org lu dans le cluster) ;
+  4. `d4b7f14c` (packaging) ;
+  5. `50dc73f7` (S4b sources) ;
+  6. `17cc214b` (PipelineRun du deb).
+
+  Chacun a déjà été obtenu deux fois identique (E6, R4, R6a) ; ces mesures sont à refaire au rejeu.
+
+**Ce que (b) devient.** Le bloc 06 de `rejeu.sh` est remplacé par un **script frère, sur le modèle de M5b**
+(`m5b-rejeu.sh` et `m5b-republier.sh`). Il fera :
+- une garde avant démontage ;
+- la republication des tâches et des pipelines signées de git, sans signature, avec arrêt au premier digest différent de
+  l'attendu ;
+- les PipelineRuns du builder, de la fermeture et du deb ;
+- la cible du scan, la fraîcheur, `entrees-scan`, la porte et la VSA, portées sur `17cc214b`.
+
+De la 06, il ne garde que S1 amorce, les entrées de l'hôte et la fermeture des sources. Il faut une variante de S4b limitée
+aux sources, parce que `s4b.sh prealables` lit l'artefact de packaging de S4c (`$W/s4c-06/layout-1`, l. 41 et 106) ;
+avec la bascule de `poc/packaging`, S4c ne passe plus.
+
+**Autres corrections.**
+- « La 09 entre dans le bloc 07d (R7) » ne tient pas. Avec une clé `lien` neuve et une clé de Chains neuve, `signes-go-4.sh`
+  refuse (`SPKI_LIEN`, `CHAINS_REF`), et chaque signature demande un accord nommé. Intégrer la 09 au rejeu, ou la refaire
+  à la main après, reste un choix du propriétaire. Il sera posé quand le protocole arrivera à cette étape.
+- La VSA `5bca79d7` ne se re-pousse pas par `rejeu-go-4.sh pousser_vsa` tel quel : le script refuse ses journaux `e9-*`.
+  Il faut une étape du script frère, sur le modèle de `s6b.sh pousser_vsa` dans `rejeu.sh`. Le bundle archivé reste
+  utilisable si le deb redonne `17cc214b`.
+- `porte-go-9.sh` attend aussi `60f25f5c`, avec sa VSA et son scan, absents sous (b) : il faut une variante.
+- `rejeu-go-4.sh` et `entree-go.sh` ne contrôlent pas `ACCORD`, contrairement à ce que dit leur en-tête. C'est noté ici,
+  sans correction dans ce chantier.
+
+## Estimation révisée (révision unique, note de 2026-12-01T07:49:18Z)
+
+| Poste | Contenu | Avant | Révisée |
+|---|---|---|---|
+| Préparation à sec | Script frère (garde, republication, PipelineRuns, scan, fraîcheur, porte, VSA), variante de S4b limitée aux sources, bascule de `poc/packaging` (avec P2 de `deb-go-4.sh`), variante de la porte, `taches.yml`, `g7-etat.sh`, bancs à sec, prédictions | 6 h | 14 h |
+| Rejeu | Un seul trait, plus le bloc 07d | 4 h | 4 h |
+| Après | Clés publiques, VEX re-signés, KPI, `releve-zot.sh` réécrit, la 09 selon le choix | 3 h | 4 h |
+| **Total** | | 13 h | **22 h** |
+
+Le total révisé reste sous le seuil fixé au départ (26 h). Le seuil du chantier reste donc 26 h, et non 44 h : la révision
+ne repousse pas le seuil. Si le chantier dépasse 26 h, le propriétaire décidera. L'option (a) aurait demandé presque le même
+script frère, puisque les scripts de mesure de la 07d ne sont pas rejouables tels quels. L'ordre des options ne change pas.
