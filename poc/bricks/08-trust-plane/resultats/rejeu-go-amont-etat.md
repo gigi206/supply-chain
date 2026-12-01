@@ -253,3 +253,40 @@ avec la bascule de `poc/packaging`, S4c ne passe plus.
 Le total révisé reste sous le seuil fixé au départ (26 h). Le seuil du chantier reste donc 26 h, et non 44 h : la révision
 ne repousse pas le seuil. Si le chantier dépasse 26 h, le propriétaire décidera. L'option (a) aurait demandé presque le même
 script frère, puisque les scripts de mesure de la 07d ne sont pas rejouables tels quels. L'ordre des options ne change pas.
+
+## Clôture du chantier (note de 2026-12-01T21:26:10Z)
+
+**Choix du propriétaire**, verbatim, à 2026-12-01T21:25:34Z (journal de la session) : « Clore le chantier ». La question était :
+« Clôt-on le chantier du rejeu de zéro (« Clore le chantier »), ou pas encore ? ».
+
+**Effort** : somme des 60 tranches de la [carte](rejeu-go-amont-carte.md), clôture comprise : **5 h 41 min 06 s**, pour 22 h estimées (révision
+unique du 01/12) et un seuil de 26 h. L'attente du propriétaire et les attentes imposées ne comptent pas, comme annoncé.
+
+**Fait**
+- Option (b) : bloc 07d à la place de S4c à S6b, script frère `07d-deb-go126/rejeu-bloc.sh`, branché dans `rejeu.sh`.
+- Rejeu entier allé au bout le 01/12 à 19:06:14Z, P1 à P18 tenues ([prédictions et résultat](rejeu-go-amont-predictions.md)).
+- Après le rejeu, chaque point sur accord nommé : clés publiques et `dates-git.tsv` commités ; VEX re-signés, scans et séries
+  Prometheus tenus ; `releve-zot.sh` réécrit (passage `-6`, 16 cas, 0 écart) ; relevé des dates réécrit ; pose e18 des KPI
+  (clés sans date 4 → 0 dans Grafana).
+- La 09 intégrée au rejeu ([cadrage](rejeu-go-amont-09-cadrage.md)) et rejouée sous `go-amont-3` : 8 étapes sur 8, `signes/**`
+  attesté par une clé `lien` neuve, relu dans Grafana.
+- Poussé jusqu'à `105fbf10` (2026-12-01T21:25:01Z, `ls-remote` conforme).
+
+**Réserves**
+1. Ce n'est pas un rejeu d'un seul trait : trois arrêts, trois corrections commitées avec banc et prédiction (`176026b9`,
+   `faa68a44`, `83af77b4`).
+2. La 09 :
+   - la branche `REJOUER_09=1` de `rejeu.sh` n'est éprouvée que par le banc ; les étapes ont tourné une à une ;
+   - une reprise de la 09 n'est pas outillée (TAG neuf sans `deb.log` ni journal `cle_lien` ; clé et politique refusées si
+     présentes ; écritures de `signes/**` définitives) ;
+   - dans un rejeu futur, la clé de Chains de l'arbre n'est comparée à aucun commit (pour ce passage, c'était celle de
+     `752d2902`) ;
+   - `fuites.sh` ne cherche pas dans Loki le secret `lien` vivant (jusqu'au 2026-12-04T21:11:46Z).
+3. En-têtes périmés, non corrigés pour garder les empreintes jugées par les bancs : `rejeu-bloc.sh` (« PAS ENCORE LANCÉ »),
+   `20-kpi/kpi-pose.sh` l. 13 (« PAS ENCORE REJOUÉ »).
+4. Banc du script frère : G2 garde un défaut de troncature connu (`cut -c1-30` sur des caractères accentués).
+5. La clé publique `lien` du 26/11 (`07d-deb-go126/resultats/lien-cle-publique.pem`, `b253b5ca…`) reste dans git, sans clé
+   correspondante ni lecteur en service.
+6. Perdus, comme accepté pour la démo : historiques de Loki et de Grafana, export Hubble ; clés `nix-transit/` et image
+   `nix/traefik@aaebc3ab` (recréation à la charge de la session Nix).
+7. `releve-zot.sh` ne relève `signes/**` que sur des lignes `HORS`.
