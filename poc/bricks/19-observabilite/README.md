@@ -378,3 +378,12 @@ tels quels les blobs de la branche `claude/nix-flake-s3-cache-b7dd5c` (`e1304e95
 Nix). L'alerte est déjà déployée sur sc-stockage depuis B20. Les tests promtool de ces contenus ont été mesurés par la session
 Nix (`resultats/b20-regles.log` de la branche : promtool 3.13.5, « SUCCESS: 18 rules found », tous les tests en succès), et
 « 19 (O3) regles » les rejoue au rejeu. Sans ce report, « 19 (O3) deployer » retirerait l'alerte.
+
+## Clôture (01/12/2026, 2026-12-01T22:03:54Z)
+
+Décision du propriétaire « Clore avec réserves », verbatim, sur la question « Que fait-on de la 19 ? » (choix proposé : clore sans toucher au cluster, ou rejouer O4 sous RKE2 d'abord). **La 19 est close, seuil atteint avec réserves.**
+
+- **Seuil** : les 5 alertes critiques se déclenchent sur incident simulé, atteint le 02/11/2026 en O4 sous k3s (section « O4, exécuté » et ses deux passages de A2, `9c73fc09`) : A1 et A3 à A5 au premier passage, A2 par son second volet au troisième, retour à la normale et notifications reçues par le récepteur local.
+- **Depuis** : O2 et O3 (cibles, règles et tests `promtool`) sont rejoués à chaque rejeu de zéro, sous RKE2 jusqu'au rejeu « go-amont » du 01/12 ; O4 y est sauté (`rejeu.sh` : « reference, O4 et correctifs : sautés (mesures) »). Grafana, reporté en D3 et hors du seuil, est en service depuis (19b, 20).
+- **Réserves** : incidents simulés jamais rejoués sous RKE2 ; A3 éprouvée sur une série de test seulement, la brique 10 n'émettant pas `replay_dernier_resultat` ; premier volet de A2 (`signing_failures`) jamais déclenché par un incident réel ; second volet calibré sur un seul build normal ; faux positifs de A2 et A5 après un trou de collecte non corrigés (additif du 23/11, correction sur accord) ; Chains v0.29.9 échoue en ouvert sans signataire, l'alerte le détecte sans l'empêcher.
+- **Effort : non mesuré** : estimation 0,5 pw, décision à 1 pw ; la règle des 2× ne peut pas être jugée. Seule la journée du 02/11 (O1 à O4) est datée.
