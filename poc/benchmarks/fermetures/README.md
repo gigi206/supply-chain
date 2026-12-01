@@ -5905,7 +5905,7 @@ Ces deux points peuvent être refusés en un mot.
 - **Projet réel** : seuls `gomod` et yarn 4 sont mesurés sur un projet réel, Traefik `8fcaa7cd`. Les autres types le sont sur de petits scénarios d'intégration du corpus de Hermeto.
 - **Valeurs** : chacune vient de la dernière correction de sa section. La colonne « Où » renvoie à la section et à ses journaux.
 - **Pas de verdict** : faisable n'est pas adopté, et la synthèse ne tranche pas « complètement ». Les faits sont rangés par type ; la conclusion revient au propriétaire.
-- **Hermeto, en face** : chaque SBOM attendu a 0 licence et 0 arête, pour les six scénarios comme pour les deux SBOM de Traefik. Il liste les dépendances directes et indirectes à plat.
+- **Hermeto, en face** : chaque SBOM attendu a 0 licence et 0 arête, pour les six scénarios comme pour les deux SBOM de Traefik. Sur Traefik, il liste 412 modules Go, quand `go.mod` en déclare 122 directs : les indirects y sont, sans arête (`test2-releve-2`).
 
 **Deux arbres, à ne pas confondre** :
 - **Arbre du langage** : celui qu'écrit le générateur CycloneDX de l'écosystème. Il tourne sur la sortie de Nix, mais hors de la dérivation, avec deux exceptions :
@@ -5919,24 +5919,28 @@ Ces deux points peuvent être refusés en un mot.
 
 | Type | Récupération par Nix, hors réseau | Contrôle à la récupération | Arbre : arêtes ; composants face à Hermeto | Licences | Témoin négatif | Où |
 |---|---|---|---|---|---|---|
-| `gomod` | `buildGoModule` avec `proxyVendor`. Même SBOM qu'en ligne, avec le `.git` du projet à côté | empreinte globale, 1er télé. ; le contrôle de `go.sum` dans la FOD n'est pas lu | 2697 arêtes, 115 directes ; 366 modules liés, contre 410 téléchargés par Hermeto | 361/368, **détectées** (go-license-detector), pas déclarées | échec, code 1, aucun SBOM | test2 ; témoin négatif de `gomod` (`gomod-negatif-1`) |
-| yarn 4 | `fetchYarnBerryDeps`. Même SBOM, sur une copie de la sortie brute | empreinte globale et 45 `missing-hashes`, 1er télé. ; aucun témoin d'altération | 1688 arêtes, 46 directes ; 661 contre 662 | 661/661, déclarées | le cache de Hermeto ne suffit pas : échec | test2 (`test2-releve-2`) |
-| `cargo` | `importCargoLock`. Même SBOM, avec la config de Nix réécrite en absolu | checksum du verrou par crate ; 1 empreinte au 1er télé. (dépôt git) | 125 arêtes ; 89/92 avec `--target all`, 41/92 par défaut | 86/88, déclarées | échec | six témoins (`cargo-3`, `cargo-4`) |
-| `npm` | `importNpmLock` ou `fetchNpmDeps`. SBOM hors réseau **pas** identique tel quel | `importNpmLock` : `integrity` par paquet. `fetchNpmDeps` : une `integrity` fausse passe la récupération, l'installation échoue | 118 arêtes ; 77/77 | 74/75, déclarées | avec `--ignore-npm-errors`, SBOM vide, code 0 | six témoins ; deuxième passe, N1 à C5 (`restes2-npm-1`) |
+| `gomod` | `buildGoModule` avec `proxyVendor`. Le SBOM hors réseau est identique à celui du propriétaire (368/368, 2697/2697), dont `run.sh` prenait par défaut le cache de modules de Hermeto. Il faut le `.git` du projet à côté | empreinte globale, 1er télé. ; le contrôle de `go.sum` dans la FOD n'est pas lu | 2697 arêtes, 115 directes ; 366 modules liés, contre 410 téléchargés par Hermeto | 361/368, **détectées** (go-license-detector), pas déclarées | échec, code 1, aucun SBOM | test2 ; témoin négatif de `gomod` (`gomod-negatif-1`) |
+| yarn 4 | `fetchYarnBerryDeps`. Le SBOM est identique à celui du propriétaire (C1), sur une copie de la sortie brute | empreinte globale et 45 `missing-hashes`, 1er télé. ; aucun témoin d'altération | 1688 arêtes, 46 directes ; 661 contre 662 | 661/661, déclarées | le cache de Hermeto ne suffit pas : échec | test2 (`test2-releve-2`) |
+| `cargo` | `importCargoLock`. Même SBOM, avec la config de Nix réécrite en absolu | checksum du verrou par crate ; 1 empreinte au 1er télé. (dépôt git) | `rustic`, la racine, en toutes cibles : 125 arêtes ; 89/92 avec `--target all`, 41/92 par défaut | `rustic` : 86/88, déclarées | échec | six témoins (`cargo-3`, `cargo-4`) |
+| `npm` | `importNpmLock` ou `fetchNpmDeps`. SBOM hors réseau **pas** identique tel quel. Dans une vraie construction `importNpmLock`, `cyclonedx-npm` échoue (code 254) ; avec `--ignore-npm-errors`, code 0 et 0 empreinte | `importNpmLock` : `integrity` par paquet ; 1 empreinte au 1er télé. (git+ssh remplacé). `fetchNpmDeps` : empreinte globale, 1er télé. ; une `integrity` fausse passe la récupération, l'installation échoue | 118 arêtes ; 77/77 | 74/75, déclarées | échec ; avec `--ignore-npm-errors`, SBOM vide, code 0 | six témoins ; deuxième passe, N1 à C5 (`restes2-npm-1`) |
 | `pnpm` | `fetchPnpmDeps`. Même SBOM, avec le store de pnpm extrait de la sortie | empreinte globale, 1er télé. | 11 arêtes ; 10/14 (`generic`, espace de travail, noms jsr) | 9/11 avec le store ; **0 sans**, code 0 | SBOM sans licence, sans erreur | six témoins (`pnpm-2`, `pnpm-3`) |
-| `bundler` | bundix vers `gemset.nix`, une conversion. `cyclonedx-ruby` ne tourne pas hors réseau | 52 empreintes égales au verrou ; 1 au 1er télé. (gem git) | **0 arête** ; 53/55 en ligne ; bundix 55/55 | 58/59, du registre, en ligne seulement | 0 gem, code 0, sans avertissement | six témoins (`bundler-5`) ; restes (`bundix-1`) |
+| `bundler` | bundix vers `gemset.nix`, une conversion, réseau ouvert ; `bundlerEnv` n'est pas construit. `cyclonedx-ruby` ne tourne pas hors réseau | bundix prend 53 empreintes au 1er télé. Les 52 des gems du registre sont égales au verrou (comparaison du témoin) ; le gem git n'a pas de checksum au verrou | **0 arête** ; 53/55 en ligne ; bundix 55/55 | 58/59, du registre, en ligne seulement | 0 gem, code 0, sans avertissement | six témoins (`bundler-5`) ; restes (`bundix-1`) |
 | `pip` | **aucune** : nixpkgs n'a pas de lecteur de verrou Python | — | `requirements` : 0 arête, 11/12. `environment`, après une installation par pip en ligne : 11 arêtes | `requirements` : 0. `environment` : 11/12, dont 7 par classifieurs | `environment` sur un environnement vide : pip seul, code 0 | six témoins (`pip-1`) ; restes (`pipenv-1`) |
 | `x-uv` | **aucune** | — | 3 arêtes ; 3/6 (`uv export`), 4/6 (`cdxgen`) | 0 | sans objet | restes (`uv-1`) |
-| `x-maven` | `buildMavenPackage`. SBOM identique **octet pour octet** | empreinte globale (`mvnHash`), 1er télé. ; les plugins du projet tournent dans la FOD | 73 arêtes ; 40/636 (ni POM parents, ni plugins) | 39/39, déclarées | échec | six témoins (`maven-1`, `maven-2`) |
+| `x-maven` | `buildMavenPackage`. Le SBOM est écrit dans la dérivation qui télécharge ; avec `sandbox-fallback = true`, qu'elle ait tourné sans réseau n'est pas vérifié. Hors de Nix, sous `unshare -rn` et sans `-o`, le même SBOM est écrit, **octet pour octet** | empreinte globale (`mvnHash`), 1er télé. ; les plugins du projet tournent dans la FOD | 73 arêtes ; 40/636 (ni POM parents, ni plugins) | 39/39, déclarées | échec | six témoins (`maven-1`, `maven-2`) |
 | yarn 1 | **échec** de `fetchYarnDeps` (entrée `./` du verrou) | — | `cdxgen` : 117 arêtes ; 57/59 | 0 hors réseau ; 58 en ligne, du registre (`FETCH_LICENSE`) | sans erreur ni licence | restes (`yarn1-1`, `yarn1-2`) |
-| `generic` | `fetchurl` par artefact, avec la somme du verrou telle quelle | somme du verrou, rien au 1er télé. | arêtes de la racine vers les fichiers ; 3/3 par l'URL, aucun PURL égal | 0. Une licence posée à la main n'arrive au SBOM que si le fichier n'a pas un nom d'archive (SM2 bis) | une somme fausse : échec (`hash mismatch`) | `generic` (`generic-1`) ; restes de `generic` |
-| deb, rpm | essais du propriétaire, non mesurés ici | — | — | — | — | décision « Oui, elles comptent » |
+| `generic` | `fetchurl` par artefact, avec la somme du verrou telle quelle. Aucun générateur de langage : la ligne est celle de sbomnix | somme du verrou, rien au 1er télé. | sbomnix : arêtes de la racine vers les fichiers ; 3/3 par l'URL, aucun PURL égal | sbomnix : 0. Une licence posée à la main n'arrive au SBOM que si le fichier n'a pas un nom d'archive (SM2 bis) | une somme fausse : échec (`hash mismatch`) | `generic` (`generic-1`) ; restes de `generic` |
+| deb, rpm | non mesurés ici : essais du propriétaire, non terminés. D'après la décision « Oui, elles comptent », le remplaçant n'a pas à les porter ; « savoir générer les bons sbom » reste ouvert | — | — | — | — | décision « Oui, elles comptent » |
 
 **Faits transverses** :
 - **Dégradations silencieuses** : sans leur entrée, trois générateurs écrivent un SBOM appauvri ou vide avec le code 0 (`cyclonedx-npm` avec `--ignore-npm-errors`, `pnpm sbom` sans store, `cyclonedx-ruby` hors réseau). S'y ajoutent `cdxgen` hors réseau (0 licence) et `cyclonedx-py environment` sur un environnement vide. `cyclonedx-gomod`, `cargo-cyclonedx` et `cyclonedx-maven-plugin` échouent.
 - **Empreintes de npm dans une vraie construction** : 0 empreinte au SBOM dans les deux voies, telles que les posent les crochets. Pour `fetchNpmDeps`, une étape SBOM qui efface la variable du crochet en retrouve 69 sur 70 ; pour `importNpmLock`, aucune étape de ce genre n'est mesurée.
 - **Grype 0.104.1** ne lit pas le CycloneDX 1.7, le défaut de `pnpm sbom`, `cyclonedx-npm` 7 et `cdxgen` 13. Régénérés en 1.6, ils sont lus.
 - **Licences** : parmi les générateurs de langage, seul `cyclonedx-gomod` les détecte. Ailleurs, elles sont déclarées par les paquets, ou viennent du registre en ligne. Celles de sbomnix viennent du `meta` des dérivations.
+- **Portée de l'arbre du langage** : il décrit le produit, pas tout ce qui est récupéré. Hermeto, lui, liste ce qu'il télécharge. *(Ajouté après relecture du conseiller.)*
+  - `gomod` : `app` décrit ce qui est lié dans `cmd/traefik`, en linux/amd64 (366 modules). 44 modules téléchargés sont hors de `app`. `mod -test` échoue hors réseau : 492 modules ne sont dans aucun cache.
+  - `cargo` : 41/92 avec la cible de l'hôte, 89/92 avec `--target all` ; les dépendances de développement sont écartées.
+  - `x-maven` : 40/636, ni POM parents ni plugins.
 - **Consommation par la 05 et la 06** : la 06 appelle Hermeto en `gomod` et `npm`. Qu'elle consomme une fermeture de Nix n'est pas mesuré.
 - **Identifiants et miroirs** : six passes de restes, du 01/12, avec le constat M2. Elles ne sont pas reprises ici.
 
@@ -5947,5 +5951,23 @@ Ces deux points peuvent être refusés en un mot.
   - yarn 4 : un témoin d'altération pour `yarn-berry-fetcher`, un registre privé, le plugin yarn dans une dérivation ;
   - npm : une étape SBOM pour `importNpmLock` ;
   - uv : un poste sans interpréteur.
+
+### Corrections après relecture du conseiller (01/12/2026, 12:59:59 UTC)
+
+Elles sont faites en place dans la synthèse ci-dessus :
+- **`gomod`** : « même SBOM qu'en ligne » devient l'identité mesurée, avec le SBOM du propriétaire, dont `run.sh` prenait par défaut le cache de modules de Hermeto. Même chose pour yarn 4 (C1).
+- **npm** :
+  - la vraie construction `importNpmLock` est ajoutée : `cyclonedx-npm` échoue (code 254) sans `--ignore-npm-errors` ;
+  - la case « Témoin négatif » retrouve « échec » ;
+  - les empreintes prises au premier téléchargement sont ajoutées.
+- **`x-maven`** : la borne de l'erratum revient. Le SBOM est écrit dans la dérivation qui télécharge, et `sandbox-fallback` laisse son passage hors réseau non vérifié. C'est le passage sous `unshare -rn` qui l'établit (MV4 : même sha256).
+- **`bundler`** : les 53 empreintes de bundix sont prises au premier téléchargement ; l'égalité avec le verrou est une comparaison du témoin. `bundlerEnv` n'a pas été construit.
+- **`cargo`** : 125 arêtes et 86/88 sont ceux de `rustic`, la racine.
+- **`generic`** : les cases d'arbre et de licences sont celles de sbomnix.
+- **deb et rpm** : la décision « Oui, elles comptent » est reportée dans la ligne.
+- **Hermeto** : « liste les dépendances directes et indirectes à plat » n'avait pas de journal. La phrase est remplacée par les comptes de `test2-releve-2` (412 modules, 122 directs).
+- **Portée de l'arbre du langage** : le fait est ajouté.
+
+**À relire avant toute poussée, en plus** : les trois sections ouvertes après la sixième passe (cadrage et verdicts du témoin négatif de `gomod`, et cette synthèse). Elles reprennent des passages de la section test2.
 
 **Aucune recommandation.**
