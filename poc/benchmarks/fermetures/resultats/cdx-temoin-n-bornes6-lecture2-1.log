@@ -1,0 +1,177 @@
+2026-12-01T20:03:32Z
+  unix_build_chroot-derivation-builder.cc : sha256 449de15272e6a12c13fbcd2076454e6902af0ab4cd736c83c494a36b0c915441
+  unix_build_linux-derivation-builder.cc : sha256 358bf4288f86e9b0475734c89a288870ca734d012b5143589e36ce62e7b9c888
+  build_derivation-building-goal.cc : sha256 c51b3cd0e9546f332f284b024989acade81f59da719c212b6af884602cff49ff
+  config_ssl.rs : sha256 d85051c29bb0f27cb96bb516c19aa8cab62dee8f9439b94e5d2a3e7e59455d31
+  error.rs : sha256 a71730edc5d8838692e62376ee9f605d883ac9d2f6701af046d2523dfcc8896d
+  vtls_openssl.c : sha256 973be1862430afef1bf15bd92e80eb8733d9fb62b9b32ed1a3063471e9c51331
+[2026-12-01T20:03:32Z] N1 : Nix 2.34.9, chemin demandé après l'échec du constructeur
+  chroot-derivation-builder.cc, dossier du bac à sable dans le store :
+        56	    {
+        57	        /* Create a temporary directory in which we set up the chroot
+        58	           environment using bind-mounts.  We put it in the Nix store
+        59	           so that the build outputs can be moved efficiently from the
+        60	           chroot to their final location. */
+        61	        auto chrootParentDir = store.toRealPath(drvPath);
+        62	        chrootParentDir += ".chroot";
+        63	        deletePath(chrootParentDir);
+        64	
+        65	        /* Clean up the chroot directory automatically. */
+        66	        autoDelChroot = std::make_shared<AutoDelete>(chrootParentDir);
+        67	
+        68	        printMsg(lvlChatty, "setting up chroot environment in %1%", PathFmt(chrootParentDir));
+        69	
+        70	        if (mkdir(chrootParentDir.c_str(), 0700) == -1)
+        71	            throw SysError("cannot create %s", PathFmt(chrootRootDir));
+        72	
+        73	        chrootRootDir = chrootParentDir / "root";
+  chroot-derivation-builder.cc, store du bac à sable :
+       108	           rather than the whole Nix store.  This prevents any access
+       109	           to undeclared dependencies.  Directories are bind-mounted,
+       110	           while other inputs are hard-linked (since only directories
+       111	           can be bind-mounted).  !!! As an extra security
+       112	           precaution, make the fake Nix store only writable by the
+       113	           build user. */
+       114	        std::filesystem::path chrootStoreDir = chrootRootDir / std::filesystem::path(store.storeDir).relative_path();
+       115	        createDirs(chrootStoreDir);
+       116	        chmod(chrootStoreDir, 01775);
+  chroot-derivation-builder.cc, realPathInHost et cleanupBuild :
+       150	    std::filesystem::path realPathInHost(const std::filesystem::path & p) override
+       151	    {
+       152	        // FIXME: why the needsHashRewrite() conditional?
+       153	        return !needsHashRewrite() ? chrootRootDir / p.relative_path()
+       154	                                   : std::filesystem::path(store.toRealPath(store.parseStorePath(p.native())));
+       155	    }
+       156	
+       157	    void cleanupBuild(bool force) override
+       158	    {
+       159	        DerivationBuilderImpl::cleanupBuild(force);
+       160	
+       161	        /* Move paths out of the chroot for easier debugging of
+       162	           build failures. */
+       163	        if (!force && buildMode == bmNormal)
+       164	            for (auto & [_, status] : initialOutputs) {
+       165	                if (!status.known)
+       166	                    continue;
+       167	                if (buildMode != bmCheck && status.known->isValid())
+       168	                    continue;
+       169	                std::filesystem::path p = store.toRealPath(status.known->path);
+       170	                std::filesystem::path chrootPath = chrootRootDir / p.relative_path();
+       171	                if (pathExists(chrootPath))
+       172	                    std::filesystem::rename(chrootPath, p);
+       173	            }
+       174	
+       175	        autoDelChroot.reset(); /* this runs the destructor */
+       176	    }
+  derivation-building-goal.cc, avant la construction :
+       433	        /* If any of the outputs already exist but are not valid, delete
+       434	           them. */
+       435	        if (auto * localStore = dynamic_cast<LocalFSStore *>(&worker.store)) {
+       436	            for (auto & [_, status] : initialOutputs) {
+       437	                if (!status.known || status.known->isValid())
+       438	                    continue;
+       439	                auto storePath = status.known->path;
+       440	                debug("removing invalid path '%s'", worker.store.printStorePath(status.known->path));
+       441	                deletePath(localStore->toRealPath(storePath));
+       442	            }
+       443	        }
+[2026-12-01T20:03:32Z] N2 : Nix 2.34.9, /etc d'une FOD
+  chroot-derivation-builder.cc, /etc/hosts d'une dérivation dans le bac à sable :
+       103	        /* Create /etc/hosts with localhost entry. */
+       104	        if (derivationType.isSandboxed())
+       105	            writeFile(chrootRootDir / "etc" / "hosts", "127.0.0.1 localhost\n::1 localhost\n");
+  linux-derivation-builder.cc, /etc d'une FOD :
+       658	        /* Fixed-output derivations typically need to access the
+       659	           network, so give them access to /etc/resolv.conf and so
+       660	           on. */
+       661	        if (!derivationType.isSandboxed()) {
+       662	            // Only use nss functions to resolve hosts and
+       663	            // services. Don’t use it for anything else that may
+       664	            // be configured for this system. This limits the
+       665	            // potential impurities introduced in fixed-outputs.
+       666	            writeFile(chrootRootDir / "etc" / "nsswitch.conf", "hosts: files dns\nservices: files\n");
+       667	
+       668	            /* N.B. it is realistic that these paths might not exist. It
+       669	               happens when testing Nix building fixed-output derivations
+       670	               within a pure derivation. */
+       671	            for (auto & path : {"/etc/resolv.conf", "/etc/services", "/etc/hosts"})
+       672	                if (pathExists(path))
+       673	                    ss.push_back(path);
+[2026-12-01T20:03:32Z] N3 : isahc 1.7.2
+  config/ssl.rs, effet de SslOption sur curl :
+       391	impl SetOpt for SslOption {
+       392	    fn set_opt<H>(&self, easy: &mut Easy2<H>) -> Result<(), curl::Error> {
+       393	        let mut opt = SslOpt::new();
+       394	        opt.no_revoke(self.contains(Self::DANGER_ACCEPT_REVOKED_CERTS));
+       395	
+       396	        easy.ssl_options(&opt)?;
+       397	        easy.ssl_verify_peer(!self.contains(Self::DANGER_ACCEPT_INVALID_CERTS))?;
+       398	        easy.ssl_verify_host(!self.contains(Self::DANGER_ACCEPT_INVALID_HOSTS))
+       399	    }
+  error.rs, classement des erreurs de curl :
+       229	            curl::Error as error => {
+       230	                Self::with_context(
+       231	                    if error.is_ssl_certproblem() || error.is_ssl_cacert_badfile() {
+       232	                        ErrorKind::BadClientCertificate
+       233	                    } else if error.is_peer_failed_verification()
+       234	                        || error.is_ssl_cacert()
+       235	                        || error.is_ssl_cipher()
+       236	                        || error.is_ssl_issuer_error()
+       237	                    {
+       238	                        ErrorKind::BadServerCertificate
+       239	                    } else if error.is_interface_failed() {
+       240	                        ErrorKind::ClientInitialization
+       241	                    } else if error.is_couldnt_connect() || error.is_ssl_connect_error() {
+  error.rs, is_network et is_timeout :
+       331	    pub fn is_network(&self) -> bool {
+       332	        match self.kind() {
+       333	            ErrorKind::ConnectionFailed | ErrorKind::Io | ErrorKind::NameResolution => true,
+       334	            _ => false,
+       335	        }
+       336	    }
+       360	    pub fn is_timeout(&self) -> bool {
+       361	        self.kind() == ErrorKind::Timeout
+       362	    }
+  error.rs, message de BadServerCertificate :
+       110	            Self::BadServerCertificate => Some("the server certificate could not be validated"),
+[2026-12-01T20:03:32Z] N4 : curl 8.23.0, vtls/openssl.c
+  contrôle du certificat du pair, nom d'hôte d'abord :
+      4803	  server_cert = SSL_get1_peer_certificate(octx->ssl);
+      4804	  if(!server_cert) {
+      4805	    /* no verification at all, this maybe acceptable */
+      4806	    if(!(conn_config->verifypeer || conn_config->verifyhost) &&
+      4807	       !pinned(cf, data))
+      4808	      goto out;
+      4809	
+      4810	    failf(data, "SSL: could not get peer certificate");
+      4811	    result = CURLE_PEER_FAILED_VERIFICATION;
+      4812	    goto out;
+      4813	  }
+      4814	
+      4815	#ifdef CURLVERBOSE
+      4816	  result = ossl_infof_cert(cf, data, server_cert);
+      4817	  if(result)
+      4818	    goto out;
+      4819	  infof_certstack(data, octx->ssl);
+      4820	#endif
+      4821	
+      4822	  if(conn_config->verifyhost) {
+      4823	    result = ossl_verifyhost(data, conn, peer, server_cert);
+      4824	    if(result)
+      4825	      goto out;
+      4826	  }
+      4827	  /* `verifyhost` is either OK or not requested from here on */
+  ossl_verifyhost, nom absent du certificat :
+      2129	  else if(dNSName || iPAddress) {
+      2130	    const char *tname = (peer->type == CURL_SSL_PEER_DNS) ? "hostname" :
+      2131	                        (peer->type == CURL_SSL_PEER_IPV4) ?
+      2132	                        "IPv4 address" : "IPv6 address";
+      2133	    infof(data, " subjectAltName does not match %s %s", tname,
+      2134	          peer->origin->user_hostname);
+      2135	    failf(data, "SSL: no alternative certificate subject name matches "
+      2136	          "target %s '%s'", tname, peer->origin->user_hostname);
+      2137	    result = CURLE_PEER_FAILED_VERIFICATION;
+      2138	  }
+[2026-12-01T20:03:32Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:03:32Z

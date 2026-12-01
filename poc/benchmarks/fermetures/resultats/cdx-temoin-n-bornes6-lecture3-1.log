@@ -1,0 +1,134 @@
+2026-12-01T20:07:18Z
+[2026-12-01T20:07:18Z] P1 : fetchNpmDeps, default.nix
+       268	        nativeBuildInputs = nativeBuildInputs ++ [ prefetch-npm-deps ];
+       269	
+       270	        buildPhase = ''
+       271	          runHook preBuild
+       272	
+       273	          if [[ -f npm-shrinkwrap.json ]]; then
+       274	            local -r srcLockfile="npm-shrinkwrap.json"
+       275	          elif [[ -f package-lock.json ]]; then
+       276	            local -r srcLockfile="package-lock.json"
+       277	          else
+       278	            echo
+       279	            echo "ERROR: No lock file!"
+       280	            echo
+       281	            echo "package-lock.json or npm-shrinkwrap.json is required to make sure"
+       282	            echo "that npmDepsHash doesn't change when packages are updated on npm."
+       283	            echo
+       284	            echo "Hint: You can copy a vendored package-lock.json file via postPatch."
+       285	            echo
+       286	
+       287	            exit 1
+       288	          fi
+       289	
+       290	          outputHash="${hash_.outputHash}" prefetch-npm-deps $srcLockfile $out
+       291	
+       292	          runHook postBuild
+       293	        '';
+       294	
+       295	        dontInstall = true;
+       316	              }.";
+       317	            (toString fetcherVersion);
+       318	
+       319	          SSL_CERT_FILE =
+       320	            if
+       321	              (
+       322	                hash_.outputHash == ""
+       323	                || hash_.outputHash == lib.fakeSha256
+       324	                || hash_.outputHash == lib.fakeSha512
+       325	                || hash_.outputHash == lib.fakeHash
+       326	              )
+       327	            then
+       328	              "${cacert}/etc/ssl/certs/ca-bundle.crt"
+       329	            else
+       330	              "/no-cert-file.crt";
+[2026-12-01T20:07:18Z] P2 : main.rs, chemins d'exécution et récupération
+       356	fn main() -> anyhow::Result<()> {
+       357	    env_logger::init();
+       358	
+       359	    let args = env::args().collect::<Vec<_>>();
+       360	
+       361	    if args.len() < 2 {
+       362	        println!("usage: {} <path/to/package-lock.json>", args[0]);
+       381	    if args[1] == "--fixup-lockfile" {
+       382	        let lock = serde_json::from_str(&fs::read_to_string(&args[2])?)?;
+       383	
+       399	    } else if args[1] == "--map-cache" {
+       400	        let map = map_cache()?;
+       410	    let lock_content = fs::read_to_string(&args[1])?;
+       411	
+       412	    let out_tempdir;
+       413	
+       414	    let (out, print_hash) = if let Some(path) = args.get(2) {
+       415	        (Path::new(path), false)
+       416	    } else {
+       417	        out_tempdir = tempdir()?;
+       418	
+       419	        (out_tempdir.path(), true)
+       420	    };
+       421	
+       422	    let packages = parse::lockfile(
+       423	        &lock_content,
+       424	        env::var("FORCE_GIT_DEPS").is_ok(),
+       425	        env::var("FORCE_EMPTY_CACHE").is_ok(),
+       426	    )?;
+       427	
+       428	    let cache = Cache::new(out.join("_cacache"));
+       429	    cache.init()?;
+       450	    // Fetch and cache tarballs
+       451	    packages.into_par_iter().try_for_each(|package| {
+       452	        let tarball = package
+       453	            .tarball()
+       454	            .map_err(|e| anyhow!("couldn't fetch {} at {}: {e:?}", package.name, package.url))?;
+       455	        let integrity = package.integrity().map(ToString::to_string);
+       456	
+       457	        cache
+       458	            .put(
+       459	                format!("make-fetch-happen:request-cache:{}", package.url),
+       460	                package.url,
+       461	                &tarball,
+       462	                integrity,
+       463	                None, // tarballs don't need special request headers
+       464	            )
+       465	            .map_err(|e| anyhow!("couldn't insert cache entry for {}: {e:?}", package.name))?;
+       466	
+       467	        Ok::<_, anyhow::Error>(())
+       468	    })?;
+[2026-12-01T20:07:18Z] P3 : util.rs, get_url
+        20	pub fn get_url(url: &Url) -> Result<Body, anyhow::Error> {
+        38	    let mut request = Request::get(url.as_str()).redirect_policy(RedirectPolicy::Limit(10));
+        64	    let res = request.body(())?.send()?;
+        65	    if !res.status().is_success() {
+        66	        if res.status().is_client_error() {
+        67	            bail!("Client error: {}", res.status());
+        68	        }
+        69	        if res.status().is_server_error() {
+        70	            bail!("Server error: {}", res.status());
+        71	        }
+        72	        bail!("{}", res.status());
+        73	    }
+        74	    Ok(res.into_body())
+        75	}
+[2026-12-01T20:07:18Z] P4 : comparaisons d'intégrité dans src
+  lignes qui comparent une intégrité (!= ou ==) :
+    src/main.rs:251:                    } else if let Some(cache_hashes) = cache {
+    src/main.rs:252:                        let cache_hash = cache_hashes
+    src/main.rs:256:                        if integrity != cache_hash {
+    src/main.rs:263:                                .unwrap() = Value::String(cache_hash.clone());
+    src/main.rs:302:            } else if let Some(cache_hashes) = cache {
+    src/main.rs:303:                let cache_hash = cache_hashes
+    src/main.rs:307:                if integrity != cache_hash {
+    src/main.rs:313:                        .unwrap() = Value::String(cache_hash.clone());
+    src/parse/lock.rs:398:                        "integrity": "sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G
+  fonctions qui les portent, et leurs appels :
+    212:fn fixup_lockfile(
+    224:        1 => fixup_v1_deps(
+    280:fn fixup_v1_deps(
+    320:            fixup_v1_deps(more_deps, cache, fixed);
+    392:        if let Some(fixed) = fixup_lockfile(lock, cache.as_ref())? {
+    573:            fixup_lockfile(input.as_object().unwrap().clone(), Some(hashes).as_ref())?,
+    646:            fixup_lockfile(input.as_object().unwrap().clone(), Some(hashes).as_ref())?,
+[2026-12-01T20:07:18Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:07:18Z

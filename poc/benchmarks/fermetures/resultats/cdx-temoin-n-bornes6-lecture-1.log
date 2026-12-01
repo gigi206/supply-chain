@@ -1,0 +1,322 @@
+2026-12-01T20:02:07Z
+[2026-12-01T20:02:07Z] M1 : Nix, réglages du poste et chemin demandé après l'échec du constructeur
+  nix (Nix) 2.34.9 ; magasin daemon ; nix-daemon active
+  réglages vus par le client : build-users-group = ;keep-failed = false;sandbox = true;sandbox-fallback = true;
+  clés posées dans /etc/nix/nix.conf parmi ces réglages : 0
+  NixOS/nix/2.34.9/src/libstore/unix/build/chroot-derivation-builder.cc : code 0 ; sha256 449de15272e6a12c13fbcd2076454e6902af0ab4cd736c83c494a36b0c915441 ; 200 lignes
+  NixOS/nix/2.34.9/src/libstore/unix/build/linux-derivation-builder.cc : code 0 ; sha256 358bf4288f86e9b0475734c89a288870ca734d012b5143589e36ce62e7b9c888 ; 866 lignes
+  NixOS/nix/2.34.9/src/libstore/build/derivation-building-goal.cc : code 0 ; sha256 c51b3cd0e9546f332f284b024989acade81f59da719c212b6af884602cff49ff ; 1351 lignes
+  derivation-builder.cc (gardé depuis restes3-lecture), sha256 20e6b09df2b4f0b31b7bd4dd4a0f8041d955a7c66ef1852476bf82503cbcb25b
+  derivation-builder.cc, sortie de travail (scratch) :
+       778	           environment/arguments passed to the build, we replace the
+       779	           hashes of the valid outputs with unique dummy strings;
+       780	           after the build, we discard the redirected outputs
+       781	           corresponding to the valid outputs, and rewrite the
+       782	           contents of the new outputs to replace the dummy strings
+       783	           with the actual hashes. */
+       784	        auto scratchPath = !status.known ? makeFallbackPath(outputName)
+       785	                           : !needsHashRewrite()
+       786	                               /* Can always use original path in sandbox */
+       787	                               ? status.known->path
+       788	                               : !status.known->isPresent()
+       789	                                     /* If path doesn't yet exist can just use it */
+       790	                                     ? status.known->path
+       791	                                     : buildMode != bmRepair && !status.known->isValid()
+       792	                                           /* If we aren't repairing we'll delete a corrupted path, so we
+       793	                                              can use original path */
+       794	                                           ? status.known->path
+       795	                                           : /* If we are repairing or the path is totally valid, we'll need
+       796	                                                to use a temporary path */
+       797	                                           makeFallbackPath(status.known->path);
+       798	        scratchOutputs.insert_or_assign(outputName, scratchPath);
+  derivation-builder.cc, échec du constructeur :
+       586	    /* Check the exit status. */
+       587	    if (!statusOk(status)) {
+       588	
+       589	        /* Check *before* cleaning up. */
+       590	        bool diskFull = decideWhetherDiskFull();
+       591	
+       592	        cleanupBuild(false);
+       593	
+       594	        throw BuilderFailureError{
+       595	            !derivationType.isSandboxed() || diskFull ? BuildResult::Failure::TransientFailure
+       596	                                                      : BuildResult::Failure::PermanentFailure,
+       597	            status,
+       598	            diskFull ? "\nnote: build failure may have been caused by lack of free disk space" : "",
+       599	        };
+       600	    }
+  derivation-builder.cc, cleanupBuild :
+      2002	void DerivationBuilderImpl::cleanupBuild(bool force)
+      2003	{
+      2004	    if (force) {
+      2005	        /* Delete unused redirected outputs (when doing hash rewriting). */
+      2006	        for (auto & i : redirectedOutputs)
+      2007	            deletePath(store.toRealPath(i.second));
+      2008	    }
+      2009	
+      2010	    if (topTmpDir != "") {
+      2011	        /* As an extra precaution, even in the event of `deletePath` failing to
+      2012	         * clean up, the `tmpDir` will be chowned as if we were to move
+      2013	         * it inside the Nix store.
+      2014	         *
+      2015	         * This hardens against an attack which smuggles a file descriptor
+      2016	         * to make use of the temporary directory.
+      2017	         */
+      2018	        chmod(topTmpDir, 0000);
+      2019	
+      2020	        /* Don't keep temporary directories for builtins because they
+      2021	           might have privileged stuff (like a copy of netrc). */
+      2022	        if (settings.keepFailed && !force && !drv.isBuiltin()) {
+      2023	            printError("note: keeping build directory %s", PathFmt(tmpDir));
+      2024	            chmod(topTmpDir, 0755);
+      2025	            chmod(tmpDir, 0755);
+      2026	        } else
+      2027	            deletePath(topTmpDir);
+      2028	        topTmpDir = "";
+  derivation-builder.cc, choix du bac à sable (sandbox = true) :
+      2084	{
+      2085	    bool useSandbox = false;
+      2086	    const LocalSettings & localSettings = store.config->getLocalSettings();
+      2087	
+      2088	    /* Are we doing a sandboxed build? */
+      2089	    {
+      2090	        if (localSettings.sandboxMode == smEnabled) {
+      2091	            if (params.drvOptions.noChroot)
+      2092	                throw Error(
+      2093	                    "derivation '%s' has '__noChroot' set, "
+      2094	                    "but that's not allowed when 'sandbox' is 'true'",
+      2095	                    store.printStorePath(params.drvPath));
+      2096	#ifdef __APPLE__
+      2097	            if (params.drvOptions.additionalSandboxProfile != "")
+      2098	                throw Error(
+      2099	                    "derivation '%s' specifies a sandbox profile, "
+      2100	                    "but this is only allowed when 'sandbox' is 'relaxed'",
+  chroot-derivation-builder.cc, lignes qui nomment le store du bac à sable, les sorties ou le nettoyage :
+    16:    std::filesystem::path chrootRootDir;
+    58:           environment using bind-mounts.  We put it in the Nix store
+    59:           so that the build outputs can be moved efficiently from the
+    61:        auto chrootParentDir = store.toRealPath(drvPath);
+    62:        chrootParentDir += ".chroot";
+    63:        deletePath(chrootParentDir);
+    66:        autoDelChroot = std::make_shared<AutoDelete>(chrootParentDir);
+    68:        printMsg(lvlChatty, "setting up chroot environment in %1%", PathFmt(chrootParentDir));
+    70:        if (mkdir(chrootParentDir.c_str(), 0700) == -1)
+    71:            throw SysError("cannot create %s", PathFmt(chrootRootDir));
+    73:        chrootRootDir = chrootParentDir / "root";
+    75:        if (mkdir(chrootRootDir.c_str(), buildUser && buildUser->getUIDCount() != 1 ? 0755 : 0750) == -1)
+    76:            throw SysError("cannot create %1%", PathFmt(chrootRootDir));
+    80:                   chrootRootDir.c_str(), buildUser->getUIDCount() != 1 ? buildUser->getUID() : 0, buildUser->getGID())
+    82:            throw SysError("cannot change ownership of %1%", PathFmt(chrootRootDir));
+    87:        std::filesystem::path chrootTmpDir = chrootRootDir / "tmp";
+    94:        createDirs(chrootRootDir / "etc");
+    96:            chownToBuilder(chrootRootDir / "etc");
+    105:            writeFile(chrootRootDir / "etc" / "hosts", "127.0.0.1 localhost\n::1 localhost\n");
+    109:           to undeclared dependencies.  Directories are bind-mounted,
+    111:           can be bind-mounted).  !!! As an extra security
+    114:        std::filesystem::path chrootStoreDir = chrootRootDir / std::filesystem::path(store.storeDir).relative_path();
+    115:        createDirs(chrootStoreDir);
+    116:        chmod(chrootStoreDir, 01775);
+    118:        if (buildUser && chown(chrootStoreDir.c_str(), 0, buildUser->getGID()) == -1)
+    119:            throw SysError("cannot change ownership of %1%", PathFmt(chrootStoreDir));
+    129:           multiple-outputs derivation, it's possible that we're
+    133:        for (auto & i : drv.outputsAndOptPaths(store)) {
+    146:        assert(!chrootRootDir.empty());
+    147:        return Strings({store.printStorePath(drvPath), chrootRootDir.native()});
+    150:    std::filesystem::path realPathInHost(const std::filesystem::path & p) override
+    153:        return !needsHashRewrite() ? chrootRootDir / p.relative_path()
+    157:    void cleanupBuild(bool force) override
+    159:        DerivationBuilderImpl::cleanupBuild(force);
+    170:                std::filesystem::path chrootPath = chrootRootDir / p.relative_path();
+    186:            chrootRootDir / std::filesystem::path(store.printStorePath(path)).relative_path();
+    190:            debug("bind-mounting %s -> %s", PathFmt(target), PathFmt(source));
+  derivation-building-goal.cc, lignes qui effacent ou contrôlent un chemin de sortie :
+    89:            if (worker.evalStore.isValidPath(i))
+    95:        if (worker.store.isValidPath(i))
+    145:                        if (drvStore->isValidPath(depDrvPath))
+    440:                debug("removing invalid path '%s'", worker.store.printStorePath(status.known->path));
+    441:                deletePath(localStore->toRealPath(storePath));
+    758:                throw Error("some outputs are unexpectedly invalid");
+    875:                } catch (InvalidPath & e) {
+    1119:    if (worker.settings.buildHook.get().empty() || !worker.tryBuildHook || !worker.store.isValidPath(drvPath))
+    1244:        if (drvStore->isValidPath(drvPath))
+    1267:            // this is an invalid output, gets caught with (!wantedOutputsLeft.empty())
+    1274:                .status = !worker.store.isValidPath(outputPath)               ? PathStatus::Absent
+[2026-12-01T20:02:09Z] M2 : Nix, /etc d'une FOD dans le bac à sable
+  unix_build_chroot-derivation-builder.cc :
+    91:        /* Create a /etc/passwd with entries for the build user and the
+    103:        /* Create /etc/hosts with localhost entry. */
+    104:        if (derivationType.isSandboxed())
+  unix_build_linux-derivation-builder.cc :
+    459:                if (derivationType.isSandboxed())
+    528:           /etc/passwd and /etc/group. */
+    576:        if (derivationType.isSandboxed()) {
+    659:           network, so give them access to /etc/resolv.conf and so
+    661:        if (!derivationType.isSandboxed()) {
+    666:            writeFile(chrootRootDir / "etc" / "nsswitch.conf", "hosts: files dns\nservices: files\n");
+    671:            for (auto & path : {"/etc/resolv.conf", "/etc/services", "/etc/hosts"})
+[2026-12-01T20:02:09Z] M3 : go 1.27.4 sans cgo, ordre de résolution
+  net/cgo_stub.go, contrainte et cgoAvailable :
+    12://go:build (netgo && unix) || (unix && !cgo && !darwin) || js || wasip1
+    18:// cgoAvailable set to false to indicate that the cgo resolver
+    20:const cgoAvailable = false
+  net/conf.go, mustUseGoResolver :
+    196:func (c *conf) mustUseGoResolver(r *Resolver) bool {
+    197-	if !cgoAvailable {
+    198-		return true
+    199-	}
+  net/conf.go, lookupOrder : repli, nsswitch.conf absent, critères, source inconnue, choix final :
+       241	func (c *conf) lookupOrder(r *Resolver, hostname string) (ret hostLookupOrder, dnsConf *dnsConfig) {
+       242		// fallbackOrder is the order we return if we can't figure it out.
+       243		var fallbackOrder hostLookupOrder
+       244	
+       245		var canUseCgo bool
+       246		if c.mustUseGoResolver(r) {
+       247			// Go resolver was explicitly requested
+       248			// or cgo resolver is not available.
+       249			// Figure out the order below.
+       250			fallbackOrder = hostLookupFilesDNS
+       251			canUseCgo = false
+       351		nss := getSystemNSS()
+       352		srcs := nss.sources["hosts"]
+       353		// If /etc/nsswitch.conf doesn't exist or doesn't specify any
+       354		// sources for "hosts", assume Go's DNS will work fine.
+       355		if errors.Is(nss.err, fs.ErrNotExist) || (nss.err == nil && len(srcs) == 0) {
+       356			if canUseCgo && c.goos == "solaris" {
+       357				// illumos defaults to
+       358				// "nis [NOTFOUND=return] files",
+       359				// which the go resolver doesn't support.
+       360				return hostLookupCgo, dnsConf
+       361			}
+       362	
+       363			return hostLookupFilesDNS, dnsConf
+       364		}
+       376		for i, src := range srcs {
+       377			if src.source == "files" || src.source == "dns" {
+       378				if canUseCgo && !src.standardCriteria() {
+       379					// non-standard; let libc deal with it.
+       380					return hostLookupCgo, dnsConf
+       381				}
+       382				if src.source == "files" {
+       383					filesSource = true
+       384				} else {
+       385					hasDNSSource = true
+       386					hasDNSSourceChecked = true
+       387					dnsSource = true
+       388				}
+       389				if first == "" {
+       390					first = src.source
+       391				}
+       392				continue
+       393			}
+       394	
+       395			if canUseCgo {
+       444			if !hasDNSSourceChecked {
+       445				hasDNSSourceChecked = true
+       446				for _, v := range srcs[i+1:] {
+       447					if v.source == "dns" {
+       448						hasDNSSource = true
+       449						break
+       450					}
+       451				}
+       452			}
+       453	
+       454			// If we saw a source we don't recognize, which can only
+       455			// happen if we can't use the cgo resolver, treat it as DNS,
+       456			// but only when there is no dns in all other sources.
+       457			if !hasDNSSource {
+       458				dnsSource = true
+       459				if first == "" {
+       460					first = "dns"
+       461				}
+       462			}
+       463		}
+       464	
+       465		// Cases where Go can handle it without cgo and C thread overhead,
+       466		// or where the Go resolver has been forced.
+       467		switch {
+       468		case filesSource && dnsSource:
+       469			if first == "files" {
+       470				return hostLookupFilesDNS, dnsConf
+       471			} else {
+       472				return hostLookupDNSFiles, dnsConf
+       473			}
+       474		case filesSource:
+       475			return hostLookupFiles, dnsConf
+       476		case dnsSource:
+       477			return hostLookupDNS, dnsConf
+       478		}
+       479	
+       480		// Something weird. Fallback to the default.
+       481		return fallbackOrder, dnsConf
+  poste : ligne hosts « hosts: files mdns4_minimal [NOTFOUND=return] dns mymachines » ; /etc/mdns.allow absent
+  go 1.27.4 :  build CGO_ENABLED=0 
+[2026-12-01T20:02:09Z] M4 : prefetch-npm-deps, libcurl et isahc
+  /nix/store/c5r5hl0w…-prefetch-npm-deps-0.1.0/bin : .prefetch-npm-deps-wrapped prefetch-npm-deps 
+  enveloppe : #! /nix/store/1cyiaq51…-bash-5.3p20/bin/bash -e ; exécute exec -a
+  binaire, bibliothèques demandées : [libcurl.so.4] [libgcc_s.so.1] [libc.so.6] 
+  références : /nix/store/754mnxii…-glibc-2.44-57 /nix/store/1cyiaq51…-bash-5.3p20 /nix/store/2lqi7mpl…-curl-8.23.0 /nix/store/4xqn7w1b…-gcc-16.2.0-lib /nix/store/919gayi0…-gnutar-1.35 /nix/store/y9qqhn4h…-gzip-1.15 /nix/store/c5r5hl0w…-prefetch-npm-deps-0.1.0 
+  curl lié : /nix/store/2lqi7mpl…-curl-8.23.0 ; ses références TLS : /nix/store/riyapa7i…-openssl-3.5.9 
+  Cargo.toml :
+    14:isahc = { version = "1.7.2", default-features = false }
+  Cargo.lock : "curl" "0.4.49" "curl-sys" "0.4.84+curl-8.17.0" "isahc" "1.7.2" "openssl-sys" "0.9.111"
+  sagebind/isahc/1.7.2/src/config/ssl.rs : code 0 ; sha256 d85051c29bb0f27cb96bb516c19aa8cab62dee8f9439b94e5d2a3e7e59455d31 ; 427 lignes
+  sagebind/isahc/1.7.2/src/error.rs : code 0 ; sha256 a71730edc5d8838692e62376ee9f605d883ac9d2f6701af046d2523dfcc8896d ; 529 lignes
+  curl/curl/curl-8_23_0/lib/vtls/openssl.c : code 0 ; sha256 973be1862430afef1bf15bd92e80eb8733d9fb62b9b32ed1a3063471e9c51331 ; 5587 lignes
+  isahc, config/ssl.rs, options et leur effet sur curl :
+    164:    fn set_opt<H>(&self, easy: &mut Easy2<H>) -> Result<(), curl::Error> {
+    268:    fn set_opt<H>(&self, easy: &mut Easy2<H>) -> Result<(), curl::Error> {
+    307:    fn set_opt<H>(&self, easy: &mut Easy2<H>) -> Result<(), curl::Error> {
+    322:    fn set_opt<H>(&self, easy: &mut Easy2<H>) -> Result<(), curl::Error> {
+    352:    pub const DANGER_ACCEPT_INVALID_CERTS: Self = SslOption(0b0001);
+    362:    pub const DANGER_ACCEPT_INVALID_HOSTS: Self = SslOption(0b0010);
+    392:    fn set_opt<H>(&self, easy: &mut Easy2<H>) -> Result<(), curl::Error> {
+    397:        easy.ssl_verify_peer(!self.contains(Self::DANGER_ACCEPT_INVALID_CERTS))?;
+    398:        easy.ssl_verify_host(!self.contains(Self::DANGER_ACCEPT_INVALID_HOSTS))
+    410:        assert!(!options.contains(SslOption::DANGER_ACCEPT_INVALID_CERTS));
+    411:        assert!(!options.contains(SslOption::DANGER_ACCEPT_INVALID_HOSTS));
+    417:        let options = SslOption::DANGER_ACCEPT_INVALID_CERTS;
+    419:        assert!(options.contains(SslOption::DANGER_ACCEPT_INVALID_CERTS));
+    420:        assert!(!options.contains(SslOption::DANGER_ACCEPT_INVALID_HOSTS));
+    422:        let options = SslOption::DANGER_ACCEPT_INVALID_HOSTS;
+    424:        assert!(!options.contains(SslOption::DANGER_ACCEPT_INVALID_CERTS));
+    425:        assert!(options.contains(SslOption::DANGER_ACCEPT_INVALID_HOSTS));
+  isahc, error.rs, is_network, is_timeout, certificat :
+    23:    /// The server certificate could not be validated.
+    24:    BadServerCertificate,
+    110:            Self::BadServerCertificate => Some("the server certificate could not be validated"),
+    112:            Self::ConnectionFailed => Some("failed to connect to the server"),
+    127:            Self::Timeout => {
+    231:                    if error.is_ssl_certproblem() || error.is_ssl_cacert_badfile() {
+    233:                    } else if error.is_peer_failed_verification()
+    234:                        || error.is_ssl_cacert()
+    238:                        ErrorKind::BadServerCertificate
+    241:                    } else if error.is_couldnt_connect() || error.is_ssl_connect_error() {
+    331:    pub fn is_network(&self) -> bool {
+    341:            ErrorKind::BadServerCertificate
+    360:    pub fn is_timeout(&self) -> bool {
+    368:            | ErrorKind::BadServerCertificate
+    476:            ErrorKind::ConnectionFailed => io::ErrorKind::ConnectionRefused,
+    477:            ErrorKind::Timeout => io::ErrorKind::TimedOut,
+  curl 8.23.0, vtls/openssl.c, vérification du nom d'hôte et du pair :
+    2024:static CURLcode ossl_verifyhost(struct Curl_easy *data,
+    2135:    failf(data, "SSL: no alternative certificate subject name matches "
+    2201:      failf(data, "SSL: certificate subject name '%.*s' does not match "
+    3111:  if(!conn_config->verifypeer) {
+    3331:    conn_config->verifypeer &&
+    3383:      if(conn_cfg->verifypeer &&
+    4348:        if(!conn_config->verifypeer && !conn_config->verifyhost &&
+    4537:  bool verify_enabled = (conn_config->verifypeer || conn_config->verifyhost);
+    4732:     (conn_config->verifypeer || conn_config->verifyhost)) {
+    4806:    if(!(conn_config->verifypeer || conn_config->verifyhost) &&
+    4822:  if(conn_config->verifyhost) {
+    4823:    result = ossl_verifyhost(data, conn, peer, server_cert);
+    4827:  /* `verifyhost` is either OK or not requested from here on */
+    4838:  if(!verified && conn_config->verifypeer && conn_config->native_ca_store) {
+    4855:    if(conn_config->verifypeer) {
+[2026-12-01T20:02:10Z] M5 : l'archive à altérer
+  verrou (copie de n-npm-fetch5) : adresses sur registry.npmjs.org 1
+    node_modules/debug https://registry.npmjs.org/debug/-/debug-4.3.4.tgz sha512
+  journal du proxy de NV3 (gardé) : CONNECT vers registry.npmjs.org 1 ; ligne RÉP de l'archive : statut 200 longueur 13252 encodage aucun
+[2026-12-01T20:02:10Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:02:10Z
