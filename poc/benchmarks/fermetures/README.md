@@ -5577,3 +5577,26 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 **À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2. La décision sur le constat M2 reste ouverte.
 
 **Aucune recommandation.**
+
+### Phase `avant` (01/12/2026, 10:53:45 UTC)
+
+**Lancée par la session**, sans privilège, après le commit des prédictions (`fee01733`). Journal : [cdx-temoin-restes5-avant-1](resultats/cdx-temoin-restes5-avant-1.log), de 10:52:49 à 10:53:19 UTC, code 0. Aucun fichier de témoin n'était dans `/etc`, et rien n'y a été posé. Chaque sortie était absente du store avant son essai.
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| C0 | dérivations de GA1, S1 et MA3 inchangées ; DA1 : netrc qui nomme 127.0.0.2, variables déclarées, miroir 127.0.0.2:18446, 0 identifiant ; DB : `builtin:fetchurl`, plate, sans `unpack`, 0 identifiant ; `controler` code 0 ; disposition 200, 401 | les trois inchangées ; DA1 (lue en B4) et DB (lues en B1 et B5) conformes ; `controler` code 0, dossier de surcharge absent ; 18450 sert `/sha256/<hex>` (200, même somme) ; 18446 et 18449 répondent 401 sans identifiant | tenu |
+| B1 | `hashed-mirrors` du client ignoré, avec avertissement ; 0 requête sur 18450 ; échec après relances | avertissement « ignoring the client-specified setting 'hashed-mirrors' » ; 0 requête sur les miroirs ; 4 lignes « retrying » vers 18447 (5 essais) ; code 1 | tenu |
+| B2 | `NIX_HASHED_MIRRORS` du client sans effet ; 0 requête ; échec | liste de miroirs de la dérivation vide ; 0 requête ; code 1 | tenu |
+| B3 | `builtins.fetchurl` n'interroge pas le miroir du client ; échec (incertain) | 0 requête sur 18450 ; 4 lignes « retrying » vers 18447 ; code 1 | tenu, part incertaine tranchée |
+| B4 | DA1 sans variable : 1 HEAD, basique faux, 401 ; ligne « error checking » ; 0 identifiant | 1 HEAD sur 18446, basique faux, 401 ; 2 lignes « error checking the existence » ; code 1 ; 0 identifiant dans la dérivation | tenu |
+| B5 | DB1 sans réglage du démon : 0 requête aux miroirs ; 1 GET sans en-tête, 401, non relancé ; échec | 0 requête aux miroirs ; 1 GET sans en-tête sur 18448, 401 ; 0 ligne « retrying » ; code 1 | tenu |
+| B6 | longueurs 0 et 0 | 0 et 0 | tenu |
+
+**Remarques** :
+- **B3** : le démon a aussi averti qu'il ignorait `hashed-mirrors`. Le client lui passe ses réglages en se connectant, ici pour le chemin du store. Côté client, le réglage valait pour l'évaluation, et `builtins.fetchurl` ne s'en est pas servi. Ce comportement est mesuré sur un seul cas, contre la documentation du réglage.
+- **B2 et B4** : l'URL principale fermée est relancée par curl lui-même (`Retrying in 1 second`…), et non par Nix.
+- Les chemins de code de la fenêtre sont tous passés, sauf ceux de `restes5-root.sh` qui demandent `sudo` (`install`, `systemctl`, lecture de `/proc`).
+
+**Reste au propriétaire** : la ligne de lancement de la fenêtre, plus haut.
+
+**Aucune recommandation.**

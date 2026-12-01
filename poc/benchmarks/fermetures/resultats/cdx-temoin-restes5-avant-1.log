@@ -1,0 +1,88 @@
+2026-12-01T10:52:49Z
+[2026-12-01T10:52:49Z] phase avant : état du démon et des réglages
+  DropInPaths= MainPID=456775 
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin-r5.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf : absent
+  /etc/nix/cdx-temoin.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : absent
+  URL : principale des essais DB http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; fermée http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl ; miroirs du démon prévus par la pose : http://127.0.0.2:18446/ http://127.0.0.1:18449/
+[2026-12-01T10:52:49Z] préparation : fichiers du démon (0600, dossier 0700), verrou à URL fermée
+  prep gigi 700 prep/cdx-temoin-r5.env gigi 600 prep/netrc gigi 600 
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18448 (HTTP) ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.2:18446 (basique exigé) | miroir à l'écoute sur 127.0.0.1:18449 (basique exigé) | miroir à l'écoute sur 127.0.0.2:18450
+  à l'écoute : 127.0.0.1:18448  127.0.0.1:18449  127.0.0.2:18446  127.0.0.2:18450  
+[2026-12-01T10:52:50Z] C0 : contrôles des dérivations, de la préparation et de la disposition des miroirs
+  GA1 : inchangée (mykyn3005sjwdr7d984k228zlcra5jmv-ga1-six-1.17.0-py2.py3-none-any.whl.drv)
+  S1 : inchangée (x1k9szcxslvp6m6f6g3ql850y5xz5bp7-r3-avant-1-six-1.17.0-py2.py3-none-any.whl.drv)
+  MA3 : inchangée (25w45jv7mq3mc091ffixklgzarqlc2vn-ma3-r4-1-six-1.17.0-py2.py3-none-any.whl.drv)
+  restes5-root.sh controler : code 0
+    préparation conforme : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/restes5/prep (0700) ; cdx-temoin-r5.env 3 lignes, netrc 1 ligne, 0600, motifs tenus ; /etc sans fichier de témoin
+    poser ajouterait : /etc/nix/cdx-temoin-r5.env (root 0600), /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf (0644, EnvironmentFile=), puis /etc/nix/netrc (root 0600) après le redémarrage
+  dossier de surcharge de nix-daemon : absent
+  disposition : GET 127.0.0.2:18450/sha256/<hex> 200 (sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274) ; GET 127.0.0.2:18446 sans identifiant 401 ; GET 127.0.0.1:18449 sans identifiant 401
+  requêtes reçues : 18446 GET auth absente statut 401 ×1 ; 18449 GET auth absente statut 401 ×1 ; 18450 GET auth absente statut 200 ×1
+[2026-12-01T10:52:51Z] B1 : builtin:fetchurl, hashed-mirrors passé par le client, URL principale fermée
+  URL principale http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl ; sortie attendue m56nmd6b7y179sgs02g5izfgs1inz0na-b1-r5-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 4 ; « ignoring the client-specified setting » 1 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 6
+    warning: ignoring the client-specified setting 'hashed-mirrors', because it is a restricted setting and you are not a trusted user
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    b1-r5-avant> error:
+    requêtes reçues : URL principale (18448) aucune ; miroirs aucune
+    dérivation g9kzxyadq1wq7xa4lc08vyz4ndbms49p-b1-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T10:52:56Z] B2 : fetchurl de nixpkgs, NIX_HASHED_MIRRORS dans l'environnement du client, liste de miroirs vide, URL fermée
+  sortie attendue bzjppgf8cgcwah6slrm24b260i9xl1lz-b2-r5-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 6 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 10
+    b2-r5-avant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    b2-r5-avant> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    b2-r5-avant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    b2-r5-avant> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    b2-r5-avant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    b2-r5-avant> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    requêtes reçues par les miroirs : aucune
+    liste des miroirs de la dérivation : « _mirror_hashedMirrors=() »
+[2026-12-01T10:53:05Z] B3 : builtins.fetchurl à l'évaluation, côté client, hashed-mirrors passé par le client, URL fermée, sans --impure
+  sortie attendue y3bak7clmx9bybd4nnpj9xyzi1lrr4n7-b3-r5-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 4 ; « ignoring the client-specified setting » 1 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 6
+    warning: ignoring the client-specified setting 'hashed-mirrors', because it is a restricted setting and you are not a trusted user
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    error:
+    requêtes reçues par les miroirs : aucune
+[2026-12-01T10:53:09Z] B4 : DA1 sans variable dans le démon
+  sortie attendue j0r91n3qwy9s82qdissq0amwy8pg5lrn-b4-r5-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 6 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 2 ; nommant 127.0.0.2 2 ; nommant 18449 0 ; nommant 18447 10
+    b4-r5-avant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    b4-r5-avant> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    b4-r5-avant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    b4-r5-avant> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    b4-r5-avant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    b4-r5-avant> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    requêtes reçues par les miroirs : 18446 HEAD auth Basic fausse statut 401 ×1
+    dérivation mr5ivdh5pkggmyikqyjlv2s1a1rljnlg-b4-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; hôte du netrcPhase : machine 127.0.0.2 ; impureEnvVars avec CDX_TEMOIN : CDX_TEMOIN_P,CDX_TEMOIN_U
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+[2026-12-01T10:53:18Z] B5 : DB1 sans réglage du démon
+  URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue 34kq1xfrlch40ikssilazhrhxi8p8lgp-b5-r5-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 0 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 0
+    b5-r5-avant> error:
+    b5-r5-avant>        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    error: Cannot build '/nix/store/d9r7vm6jsa6zlmsk0z9xlrr8491qvbh8-b5-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.drv'.
+           > error:
+           >        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    requêtes reçues : URL principale (18448) 18448 GET auth absente statut 401 ×1 ; miroirs aucune
+    dérivation d9r7vm6jsa6zlmsk0z9xlrr8491qvbh8-b5-r5-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T10:53:19Z] B6 : témoin d'exposition
+  b6 (témoin d'exposition) : code 0 ; longueurs reçues : CDX_TEMOIN_U 0 ; CDX_TEMOIN_P 0
+[2026-12-01T10:53:19Z] fin de la phase avant : ports 18446 à 18450 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T10:53:19Z
