@@ -1,0 +1,44 @@
+2026-12-01T09:18:10Z
+[2026-12-01T09:18:10Z] phase pendant : état du démon et des réglages
+  DropInPaths=/etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf MainPID=454999 EnvironmentFiles=/etc/nix/cdx-temoin.env (ignore_errors=no) 
+  /etc/nix/netrc : root:root 600
+  /etc/nix/cdx-temoin.env : root:root 600
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : root:root 644
+  URL : S1 https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; S2 HTTP http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; S2 HTTPS https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; autre port http://127.0.0.1:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18443 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | écoute 127.0.0.1:18448 (HTTP) ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.1:18446
+[2026-12-01T09:18:11Z] P1 : S1, variables dans l'environnement du démon
+  p1 (S1) : code 0 ; sortie /nix/store/bmqykp5ihk5yrygw562g6pnyv4nkypmx-r3-pendant-1-six-1.17.0-py2.py3-none-any.whl
+    r3-pendant> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    requêtes reçues : 18443 GET auth juste statut 200 ×1
+    dérivation 8j6r1y5cww3vdwvslxvfwcxky3gjf8jd-r3-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; impureEnvVars avec CDX_TEMOIN : CDX_TEMOIN_P,CDX_TEMOIN_U
+[2026-12-01T09:18:12Z] P2 : témoin d'exposition
+  p2 (témoin d'exposition) : code 0 ; longueurs reçues : CDX_TEMOIN_U 12 ; CDX_TEMOIN_P 12
+[2026-12-01T09:18:13Z] P3 : builtin:fetchurl en HTTP, netrc du démon
+  p3 (S2) : code 0 ; sortie /nix/store/hbbmlzjmlnf5ihhd4hhjsf84vk5iymf9-r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl
+    this derivation will be built:
+      /nix/store/cia4xs6x43dbf2pya9rm0smxfdiwnjh2-r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv
+    building '/nix/store/cia4xs6x43dbf2pya9rm0smxfdiwnjh2-r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv'...
+    requêtes reçues : serveur 18448 GET auth juste statut 200 ×1 ; autre port aucune
+    dérivation cia4xs6x43dbf2pya9rm0smxfdiwnjh2-r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0
+[2026-12-01T09:18:13Z] P4 : builtin:fetchurl en HTTPS
+  p4 (S2) : code 1 ; sortie aucune
+    this derivation will be built:
+      /nix/store/82qnl1q38nh8ws4mzm2c7qljiawkwzyj-r3s-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv
+    building '/nix/store/82qnl1q38nh8ws4mzm2c7qljiawkwzyj-r3s-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv'...
+    warning: unable to download 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': SSL peer certificate or SSH remote key was not OK (60) SSL certificate 
+    requêtes reçues : serveur aucune ; autre port aucune
+    dérivation 82qnl1q38nh8ws4mzm2c7qljiawkwzyj-r3s-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0
+[2026-12-01T09:18:18Z] P5 : builtin:fetchurl sur un autre port du même hôte
+  p5 (S2) : code 0 ; sortie /nix/store/cv5il7r07487zamszn55rkyyh5n32dar-r3m-pendant-1-six-1.17.0-py2.py3-none-any.whl
+    this derivation will be built:
+      /nix/store/m6p2xkzfm236gpr8pb74m897s320njvw-r3m-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv
+    building '/nix/store/m6p2xkzfm236gpr8pb74m897s320njvw-r3m-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv'...
+    requêtes reçues : serveur aucune ; autre port 18446 GET auth Basic statut 200 ×1
+    dérivation m6p2xkzfm236gpr8pb74m897s320njvw-r3m-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0
+[2026-12-01T09:18:18Z] P6 : builtins.fetchurl côté client, /etc/nix/netrc en place
+  p6 (client) : code 0 ; sortie /nix/store/1hap2rhgw23hxdarkcl9i7rmj01v5m1f-r3c-pendant-1-six-1.17.0-py2.py3-none-any.whl
+    requêtes reçues sur 18446 : 18446 GET auth absente statut 200 ×1
+[2026-12-01T09:18:18Z] fin de la phase pendant : ports 18443, 18446 et 18448 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T09:18:18Z

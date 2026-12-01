@@ -4937,7 +4937,7 @@ Script : [`restes-complements.sh`](cdx-temoins/restes-complements.sh). `generic-
 - deb et rpm, qui sont les essais du propriétaire ;
 - la place dans la plateforme ;
 - la consommation par la 05 et la 06 ;
-- la voie `netrcImpureEnvVars`, par l'environnement du démon ;
+- la voie `netrcImpureEnvVars`, par l'environnement du démon *(lancée le 01/12 par le propriétaire, voir « Restes qui demandent sudo : verdicts »)* ;
 - un miroir par empreinte privé *(lancé par la deuxième passe)* ;
 - Hermeto face au serveur de remplacement *(lancé par la deuxième passe)* ;
 - l'écart 112 contre 113 de NC2 et le lien vers le store de la copie `importNpmLock` *(lus par la deuxième passe)* ;
@@ -5143,7 +5143,7 @@ Les sections de ce passage sont corrigées en place. Leur première version va d
 
 **Restent non lancés** :
 - deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06 : ils reviennent au propriétaire.
-- La voie `netrcImpureEnvVars` et `builtin:fetchurl` avec le `netrc-file` du démon : ils demandent `sudo`.
+- La voie `netrcImpureEnvVars` et `builtin:fetchurl` avec le `netrc-file` du démon : ils demandent `sudo`. *(Lancés le 01/12 par le propriétaire, voir « Restes qui demandent sudo : verdicts ».)*
 - `builtins.fetchurl` en évaluation pure, sans `--impure`.
 - Un miroir par empreinte qui exige lui-même des identifiants.
 - La requête de GA5 vers `tarballs.nixos.org` reste déduite : M2 mesure le chemin de code sur un miroir privé, pas sur le miroir public.
@@ -5283,6 +5283,56 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
 - La ligne d'état du journal n'affiche pas `EnvironmentFiles` quand la propriété est vide. `systemctl show` ne l'imprime alors pas. Les contrôles de `pendant` et d'`apres` lisent sa valeur à part, avec `--value`.
 - Les chemins de code de la fenêtre sont ainsi tous passés, sauf ceux de `restes3-root.sh`, qui ne peuvent tourner que sous `sudo`.
 
-**Reste au propriétaire** : `poser`, `pendant`, `retirer` et `apres`, dans son terminal.
+**Reste au propriétaire** : `poser`, `pendant`, `retirer` et `apres`, dans son terminal. *(Fait le même jour : voir la section suivante.)*
+
+**Aucune recommandation.**
+
+## Restes qui demandent sudo : verdicts (01/12/2026, 09:19:46 UTC)
+
+**Lancement** : par le propriétaire, dans son terminal, après la phase `avant`.
+- `poser` et `retirer` ne tiennent pas de journal dans `resultats/`. Leur sortie, lue par la session dans le terminal du propriétaire, donne l'heure de chaque étape par `date -u` :
+  - **Pose** à 09:17:57 UTC : les trois fichiers sont en place (`root:root`, 600, 644 et 600), avec `DropInPaths` et `EnvironmentFiles` posés. Le démon a redémarré, et aucun processus fils n'était ouvert avant ni après.
+  - **Retrait** à 09:18:40 UTC : les trois fichiers sont absents, `DropInPaths` est vide, le démon a redémarré, et aucun processus fils n'était ouvert.
+- **La fenêtre** est donc restée ouverte de 09:17:57 à 09:18:40 UTC.
+
+**Journaux** :
+- [cdx-temoin-restes3-pendant-1](resultats/cdx-temoin-restes3-pendant-1.log), de 09:18:10 à 09:18:18 UTC, code 0.
+- [cdx-temoin-restes3-apres-1](resultats/cdx-temoin-restes3-apres-1.log), de 09:18:44 à 09:18:54 UTC, code 0. Dans le terminal, `apres` a affiché `EnvironmentFiles` et `DropInPaths` vides, les longueurs 0 et 0, puis « FENÊTRE FERMÉE ». Le journal ne porte pas `EnvironmentFiles` quand la propriété est vide (voir la phase `avant`).
+
+**Verdicts** :
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| P1 | S1 réussit, 1 requête juste, 0 identifiant dans la dérivation | code 0 ; 1 GET juste, 200 ; dérivation sans identifiant, `impureEnvVars` avec les deux variables | tenu |
+| P2 | longueurs 12 et 12 | 12 et 12, reçues par une dérivation à sortie fixe sans rapport avec le téléchargement | tenu |
+| P3 | `builtin:fetchurl` en HTTP réussit, 1 requête juste | code 0 ; 1 GET juste, 200, sur 18448 ; dérivation sans identifiant. Le netrc avait été posé après le redémarrage : il est lu sans redémarrer le démon | tenu |
+| P4 | HTTPS : échec TLS, 0 requête | code 1 ; curl 60 ; 0 requête HTTP | tenu |
+| P5 | autre port : en-tête `Authorization: Basic` | code 0 ; 1 GET sur 18446 avec `Basic`, 200 | tenu |
+| P6 | client : réussite sans en-tête, malgré le netrc illisible | code 0 ; 1 GET sans en-tête, 200, sur 18446 | tenu |
+| R0 | fichiers absents, propriétés vides | trois fichiers absents ; `DropInPaths` vide au journal ; `EnvironmentFiles` vide dans le terminal | tenu |
+| R1 | longueurs 0 et 0 | 0 et 0 | tenu |
+| R2 | S1 échoue comme A1 | code 1 ; 4 GET, identifiant faux, 401 | tenu |
+| R3 | HTTP échoue comme A3 | code 1 ; 1 GET sans identifiant, 401 | tenu |
+
+**Ce que les deux restes établissent, sur ce poste** :
+- **`netrcImpureEnvVars`** (S1) : les identifiants restent hors du store. La dérivation ne porte que les noms des variables, et les valeurs viennent de l'environnement du démon.
+  - Cela demande `sudo`, un fichier root et une surcharge du service, avec un redémarrage du démon.
+  - Pendant que les valeurs sont dans l'environnement du démon, **toute dérivation à sortie fixe qui nomme ces variables les reçoit**, quel que soit l'utilisateur admis (`allowed-users = *`). Le témoin d'exposition, sans rapport avec le téléchargement, a reçu les deux valeurs (P2).
+- **`builtin:fetchurl` avec le netrc du démon** (S2) :
+  - les identifiants restent hors du store et des dérivations ;
+  - le netrc est lu sans redémarrage ;
+  - le certificat est vérifié avec l'autorité du démon : un dépôt en HTTPS auto-signé demande donc aussi de changer cette autorité ;
+  - **l'entrée `machine` part vers tous les ports de l'hôte**. Un serveur quelconque à l'écoute sur un autre port de 127.0.0.1 a reçu l'en-tête `Authorization: Basic` (P5).
+- **Client** : le netrc root illisible n'a pas empêché un téléchargement fait par le client (P6), sur ce cas sans authentification.
+- **Hermeto**, pour comparaison (H6) : le verrou peut ne porter que des références, développées dans l'environnement du seul processus Hermeto. Celui-ci tourne ici dans un conteneur à usage unique, et non dans un démon partagé.
+
+**Ce qui reste sur le poste, en plus** :
+- **Dans le store, sans racine** : les dérivations et sorties des phases (préfixes `r3-`, `r3h-`, `r3s-`, `r3m-`, `r3c-` et `cdx-temoin-impure-`), toutes sans identifiant compté.
+- **Dans `~/.cache/supply-chain-argo-l3/cdx-temoins/restes3/`** : la préparation `prep/`, en 0700, avec `cdx-temoin.env` et `netrc` en 0600 et les identifiants d'essai du corpus ; le certificat et sa clé ; les journaux des serveurs.
+- **Dans `/etc`** : rien. `nix-daemon` tourne sans surcharge.
+
+**Restent non lancés** : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06 ; `builtins.fetchurl` en évaluation pure ; un miroir qui exige lui-même des identifiants.
+
+**À relire avant toute poussée, en plus** : ce passage. La décision sur le constat M2 reste ouverte.
 
 **Aucune recommandation.**
