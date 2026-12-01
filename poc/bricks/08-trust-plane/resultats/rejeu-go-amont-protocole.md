@@ -425,3 +425,17 @@ L'additif de 11:54:02Z disait D1 « sans effet sur le rejeu » : cela ne vaut qu
 phrase de l'additif D4 de `rejeu.sh` (« reconstruit encore le deb 1.0.0-2 ») est corrigée par une suite datée, et la réserve est
 ajoutée au README de `poc/packaging`. `docs/03` (ligne 07d) et le README de la 07d sont mis à jour. Aucun ADR ne change
 (`0007` dit seulement que le packaging vit dans `poc/packaging`).
+
+## Additif (note de 2026-12-01T12:00:49Z) : D2 appliquée
+
+Sur l'accord du propriétaire « Oui, applique D2 » (12:00:08Z), `taches.yml` perd `construire-builder@746c2e11` et
+`construire-deb@3726ff0b`. C'est la fin de « Garde les deux » (26/11) pour `746c2e11`. Hors commentaires, le fichier est égal à la
+variante du banc D2 (12 OK). Réserves, relues à sec :
+- `pipeline-go.sh prealables` et `construction-go-4.sh prealables` (`listee` sur `CB06`, `CD06`) et `porte-go-9.sh poser` (l. 59)
+  échoueraient si on les relançait ; ce sont des scripts de mesure figés de la 07d ;
+- `porte_test.rego` garde `3726ff0b` comme constante de test ; les 39 tests passent avec la liste réduite ;
+- la ConfigMap `porte` en service n'est pas touchée. Dès qu'elle sera reposée (J6 au rejeu), `60f25f5c` serait refusé s'il était
+  rejugé.
+
+Bloc D terminé : D1, D2, D3 et D4 faits. Suite : prédictions du rejeu entier, puis accord de lancement. Le choix sur les travaux
+Nix (clés `nix-transit/`, Loki 960KB, alerte LignesPerdues) est à poser avant le lancement.

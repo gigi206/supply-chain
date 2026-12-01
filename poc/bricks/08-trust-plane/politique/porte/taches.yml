@@ -61,7 +61,6 @@ trusted_tasks:
   # 49173846 (--no-download : chemin d'un .deb local resté relatif, échec du second passage) et de18e9cf (dpkg -i groupé :
   # pré-dépendances de python3, échec du premier passage), toutes deux retirées de la liste
   oci://sc-stockage.poc.test:5000/tekton/tasks/construire-builder:
-    - ref: sha256:746c2e11858d37ae9a449e22dbd085986ddcdba7c01f3b2708d9b6d70d1198ce
     # Brique 07d, étape 4 (signée le 26/11/2026 à 17:03:54 UTC, builder-go-signer-2.log ; accord du propriétaire « J'autorise ») :
     # 07d-deb-go126/builder/construire-builder.signee.yaml, variante du gabarit de la 06 (même nom, donc même NetworkPolicy
     # builder-sans-sortie ; 33 lignes ajoutées, aucune retirée) : second workspace go en lecture seule, archive Go amont
@@ -70,6 +69,9 @@ trusted_tasks:
     # de Go et couche du chroot ; mmdebstrap non rejoué) : chroot 6e91a3c7, égal au banc. La version de la 06, qui a construit
     # l'image de builder en service (749d746c), reste listée (« Garde les deux », décision du propriétaire du 26/11/2026) jusqu'à
     # l'étape 6 de la 07d ; à revoir à la clôture de la brique
+    # Retrait du 01/12/2026 (rejeu de zéro « go-amont », D2 ; accord du propriétaire « Oui, applique D2 », 12:00:08Z) : la version
+    # de la 06 (746c2e11) n'est plus listée ; le commentaire de la 06 ci-dessus la décrit pour mémoire. Banc à sec :
+    # 08-trust-plane/resultats/rejeu-go-amont-d2-predictions.md (12 OK)
     - ref: sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
   # Brique 07d, étape 4 (signée le 26/11/2026 à 17:01:20 UTC, builder-go-signer.log, reprise sans re-signature dans
   # builder-go-signer-2.log ; accord du propriétaire « J'autorise ») : 07d-deb-go126/builder/preparer-builder.signee.yaml, pod runc
@@ -100,7 +102,6 @@ trusted_tasks:
   # Tâche privilégiée : la porte ne connaît pas encore son nom (règle construction_kata) ; elle sera étendue en S4d2, avant tout
   # trigger
   oci://sc-stockage.poc.test:5000/tekton/tasks/construire-deb:
-    - ref: sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a
     # Brique 07d, étape 6 (signée le 26/11/2026 à 21:16:07 UTC, construction-go-signer_tache.log ; accord du propriétaire
     # « J'autorise ») : 07d-deb-go126/deb/construire-deb.signee.yaml, gabarit de la 06 inchangé, rendu avec l'image de builder
     # builds/builders/sbuild-debian13@627a3614 (Go amont go1.26.11 dans le chroot de sbuild, étape 5) : seule la ligne image change
@@ -108,6 +109,8 @@ trusted_tasks:
     # Script joué tel quel dans un pod d'essai Kata avant signature (20:37:56 à 20:56:53 UTC, deb-go-essai-construire.log) : deb
     # 1.0.0-3 7d39e428, binaire identique au banc. La version de la 06 (3726ff0b) reste listée : la provenance du deb en service
     # (60f25f5c), la pipeline des déclencheurs (ed471138) et le rejeu de zéro en dépendent ; à revoir à la clôture de la 07d
+    # Retrait du 01/12/2026 (rejeu de zéro « go-amont », D2 ; accord du propriétaire « Oui, applique D2 », 12:00:08Z) : la version
+    # de la 06 (3726ff0b) n'est plus listée ; la 07d est close et le rejeu ne reconstruit plus 60f25f5c ni ed471138
     - ref: sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
   # Brique 05, M4b (signée le 18/11/2026 entre 09:57:50 et 09:57:52 UTC, chrono.tsv ; accord permanent du 18/11) :
   # 05-rpm-mock/fermeture/prefetch-rpm.signee.yaml, pod runc restreint (UID 65532, runAsNonRoot, capacités retirées, sans

@@ -61,3 +61,10 @@ Bilan : 12 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
 Verdict : **D2 tenue à sec.** Le retrait ne change ni les tests de la porte ni le jugement des tâches du deb en service. Il
 rendrait refusées les trois étapes ci-dessus si on les relançait ; c'est une réserve à écrire dans le commit de D2. D2 change
 la politique : il attend l'accord du propriétaire.
+
+## Application (note de 2026-12-01T12:00:49Z)
+
+Accord du propriétaire « Oui, applique D2 » (2026-12-01T12:00:08Z). Les deux lignes `ref` sont retirées de
+`politique/porte/taches.yml`, et une phrase datée est ajoutée aux deux commentaires concernés. Il reste 21 références. Hors
+commentaires, le fichier est identique à la variante du banc, et `ec opa eval` le charge. Rien n'est posé dans le cluster : la
+ConfigMap `porte` en service garde les deux digests jusqu'à ce qu'une étape la repose (J6 au rejeu).

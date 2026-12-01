@@ -1284,3 +1284,7 @@ passage, 11 cas, 0 écart) du Job `scan-sample-app-deb-29935395`, premier passag
 - **`g7-etat.sh` corrigé** (D3, v3, `5eeeaa29`) : l. 32 sur `17cc214b`, et aussi l. 30 sur `f5e6bcb0`, périmée depuis la 07c.
 - **Retrait de `746c2e11` et `3726ff0b`** (D2) : tenu à sec (12 OK : 39 tests de la porte, tâches de `17cc214b` toutes
   listées), **non appliqué**, en attente de l'accord du propriétaire. `taches.yml` l. 110 suit D2.
+
+**Additif (note de 2026-12-01T12:00:49Z)** : D2 appliquée sur l'accord du propriétaire « Oui, applique D2 » (12:00:08Z). `taches.yml` ne liste
+plus `construire-builder@746c2e11` ni `construire-deb@3726ff0b`, et le commentaire de la l. 110 est complété. Les étapes
+`prealables` de `pipeline-go.sh` et `construction-go-4.sh`, et `porte-go-9.sh poser`, échoueraient si on les relançait (réserve).
