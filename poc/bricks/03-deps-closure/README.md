@@ -556,3 +556,24 @@ code 0, `lo` seule. [Prédictions](resultats/banc-debian-predictions.md) L1 à L
 - 2026-11-13T13:53:02Z : banc Debian, `lecture` et `simulation` lancées (13:52:21 à 13:52:27 UTC, code 0) : InRelease égal à S1 de la 06 ; fermeture de 69 paquets, 183,7 Mo installés (clôture Nix : 263 Mo) ; L1 à L4, S1 à S3 tenues, S4 non tenue ([prédictions et résultats](resultats/banc-debian-predictions.md)).
 
 - 2026-11-13T13:56:57Z : banc arrêté à la simulation (décision du propriétaire « Oui, arrête-le » à « J'arrête le banc à la simulation et je priorise la reprise du bloc 06 ? », proposition d'une session latérale relayée à sa demande) : les étapes `image`, `essai` et `mesure` auraient mesuré une construction par `dpkg-deb -x` et l'apt de l'hôte, qui n'est pas l'option E ; l'option E se mesurera en construisant `outils-prefetch` dans la chaîne sur le modèle de S4a de la 06 (mmdebstrap, Kata, provenance par Chains), à la reprise du bloc 06, priorité pour terminer S5b.
+
+## Clôture (01/12/2026, 2026-12-01T22:56:55Z)
+
+Décision du propriétaire « Clore avec réserves », verbatim, sur la question « Que fait-on de la 03 ? » (choix proposé : clore avec réserves, ou garder ouverte). **La 03 est close, seuil atteint avec réserves.**
+
+- **Seuil** : fermeture restaurable par digest et déduplication fichier par fichier ≥ 50 %, tenu sur banc : 92,9 % des octets partagés entre oras v1.3.5 et v1.3.6 ; restauration par digest et build hors réseau identiques dans le cloud le 28/10 ([`resultats/bench.log`](resultats/bench.log)) puis sur le laptop le 29/10 ([`resultats/bench-laptop.log`](resultats/bench-laptop.log)) ; blob altéré et pull par tag refusés.
+- **Depuis** :
+  - F1 (Traefik sur l'hôte), F2 (prefetch dans Tekton) et F3 (construction sur la fermeture de la plateforme) exécutés le 03/11 (sections ci-dessus) ;
+  - au rejeu de zéro du 01/12, la plateforme a produit la fermeture `74c265e7` (F2, 2026-12-01T15:32:00Z), publiée, attestée (4 enveloppes valides pour `cosign verify-attestation`) ([`rejeu-go-amont-1.log`](../08-trust-plane/resultats/rejeu-go-amont-1.log), lignes 2780 à 2856) ;
+  - l'intégration de S6 dans `rejeu.sh` (deb de la 06, « pas encore rejouée » au 14/11) ne décrit plus le rejeu : le bloc 07d a remplacé les étapes S4c à S6b ([`rejeu.sh`](../08-trust-plane/rejeu.sh), lignes 92 à 96), et le rejeu du 01/12 a joué scan, VSA et porte sur le deb de la 07d ;
+  - les lignes « Reste à faire sur le laptop » ci-dessus sont périmées pour le prefetch dans Tekton, Traefik et la rétention ([relecture de docs/03](../../../docs/03-validation-briques.md#relecture-des-restes-01122026)).
+- **Réserves** :
+  - npm : restauration par digest mesurée sur le banc de l'hôte seulement ; F2 ne préfetche que gomod (choix « gomod seul ») ;
+  - fermeture montée en lecture seule dans le pod (D5) : **pas une frontière** face à un root privilégié ;
+  - paquets yarn conditionnels sans empreinte (constat de F1 ci-dessus) : seuil de la [brique 04](../04-hermetic-repro/README.md) non atteint pour yarn sur ces paquets ;
+  - chemins canoniques à revérifier pour npm ; `web/dist` reste un intrant produit sur l'hôte ;
+  - option E (`outils-prefetch` construite dans la chaîne) jamais mesurée : banc Debian arrêté à la simulation le 13/11 ;
+  - VSA liée au digest de l'image et non à sa provenance ([brique 10](../10-independent-replay/README.md), lignes 432 à 434) ;
+  - refus réseau du prefetch absents de Grafana (J7 de la 19b, à définir) ;
+  - dédoublonnage entre dépôts du registre non mesuré.
+- **Effort : relevé en partie** : exécutions horodatées le 03/11 (F1 22 min, F2 46 min, F3 7 min) ; temps de la partie locale et des préparations non relevé ; estimation 1 pw au README racine, 1 pw pour F1 à F3 avec décision à 2 pw : la règle des 2× ne peut pas être jugée.
