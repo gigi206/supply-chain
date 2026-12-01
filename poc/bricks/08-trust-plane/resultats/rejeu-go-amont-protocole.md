@@ -161,3 +161,30 @@ Note de 2026-12-01T08:26:44Z, sur avis du conseiller :
   - `d21931f3` : J7 construction (l. 151).
 - Point ouvert pour B7 à B10 : sous quels tags republier, et quelles étapes relisent une pipeline par tag plutôt que par
   digest. À trancher à l'écriture du script frère.
+
+## Additif (note de 2026-12-01T08:51:43Z) : travaux Nix menés à côté, à prendre en compte avant le rejeu
+
+Le propriétaire demande d'en tenir compte : ces travaux ne remplacent rien ici, mais ils éclaireront une décision future. Ils
+sont sur la branche `claude/nix-flake-s3-cache-b7dd5c`, gardée à part : 183 commits depuis `fa1a24be`, tête `e1304e95`.
+L'index des jalons B2 à B38 est `poc/benchmarks/nix/README.md` de cette branche. Relu dans git local, sans requête externe.
+
+Ce qu'un rejeu de zéro lancé depuis cette branche-ci leur ferait :
+
+- **Clés Nix d'OpenBao.** J3 recrée OpenBao, et `rejeu.sh` ne recrée ni le moteur `nix-transit/` ni ses deux clés
+  ed25519, qui sont non exportables. Ces clés sont `supply-chain-nix-1` (narinfo du cache) et
+  `supply-chain-attestation-1` (provenances). Leurs clés publiques changeraient, et tout le cache `cache-openbao` serait à
+  re-signer : 3 598 narinfo et 18 G sur l'hôte, hors du cluster. La branche Nix l'écrit elle-même (b11.md l. 69, b12.md l. 44,
+  b16.md l. 95). Aucun fichier de cette branche-ci ne nomme `nix-transit` (git grep : 0).
+- **Loki et alertes.** `max_line_size: 960KB` (`19b-journalisation/config/loki.yaml`) et l'alerte LignesPerdues
+  (`19-observabilite/config/regles/alertes.yml`, `alertes-tests.yml`) n'existent que dans la branche Nix. `rejeu.sh` pose
+  les deux depuis git (19b L2 `installer`, 19 O3 `deployer`). Le rejeu remettrait donc la limite à 256KB, et les lignes
+  d'audit de 406 000 octets d'une signature de provenance seraient refusées sans alerte.
+- **Zot.** `nix/traefik@sha256:aaebc3ab…` (B38, sans étiquette) disparaîtrait avec sc-stockage.
+- **Outils et contrôle.** `mise.toml` et `mise.lock` (versitygw 1.11.0) et `tools/secrets-depot.sh` (motifs des
+  secrets Nix) n'existent que dans la branche Nix.
+- **Constat de B38, non corrigé.** Sur sc-stockage, `sc-stockage.poc.test` se résout en 127.0.1.1, alors que Zot n'écoute
+  que sur 192.168.161.13:5000. L'origine n'est pas trouvée dans `08-trust-plane`.
+
+Une fusion à blanc (`git merge-tree`) sort à 0, sans conflit. Choix à poser au propriétaire avant tout lancement :
+reporter les fichiers partagés, fusionner la branche, ou rejouer sans eux. Dans les trois cas, il faudra aussi décider du sort
+des clés de `nix-transit/`. Rien n'est reporté ni fusionné.
