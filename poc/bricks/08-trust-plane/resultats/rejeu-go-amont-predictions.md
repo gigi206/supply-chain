@@ -614,3 +614,18 @@ commande), par `mise exec -- python3 -I poc/bricks/20-kpi/releve-dates.py ecrire
 **D1 à D5 tenues, 0 écart.** Le relevé versionné porte maintenant les clés du rejeu. La copie sur la VM du collecteur
 (`/etc/kpi/dates-git.tsv`, posée par `kpi-pose.sh`) n'est pas mise à jour : elle demande un ssh, hors de cet accord. `verifier`
 n'a pas été lancé. Reste sur accord nommé : le choix sur la 09.
+
+*Complément de 2026-12-01T20:44:38Z, sur avis du conseiller* (la section ci-dessus n'est pas réécrite) :
+- **Copie sur la VM, lue dans le code et non mesurée aujourd'hui.** La pose du rejeu (`kpi-pose.sh pose_rejeu`, l. 10 à 13) a
+  copié un relevé dont les lignes `cle` ne connaissent pas les 4 clés réécrites. C'est voulu par sa conception : « exactement
+  autant de clés sans date que de clés différentes de HEAD ». La pose l'a mesuré : « clés sans date : 4 » (P17 plus haut).
+  D'après `tools/metrics-exporter/metrics_exporter.py` (l. 22 à 24 et 257), le collecteur ne publie donc aucune série
+  `kpi_cle_timestamp_seconds` pour Chains, le scanner, les VEX et la TSA, et publie `kpi_cles_non_relevees 4`. Le tableau KPI
+  affiche cette série (`kpi-supply-chain.json` l. 151). La procédure écrite en tête de `kpi-pose.sh` donne la suite : après le
+  commit des clés, « releve-dates.py ecrire », commit, puis « pose ». Cette pose demande sudo sur sc-stockage et un accord
+  nommé. Elle refuse un relevé périmé, par `releve-dates.py verifier` (l. 76).
+- **Précision.** La prédiction dit que cosign vérifie « avec la clé de HEAD ». En fait, `recalcul.cosign` lit le fichier de
+  l'arbre de travail (`os.path.join(BRIQUES, cle)`) ; seule l'empreinte sha256 vient de `git show HEAD:`. Les deux étaient
+  égaux ici : l'arbre était propre pour ces fichiers. Le résultat n'est pas touché.
+- **Restent sur accord nommé** : la pose du relevé sur la VM (`kpi-pose.sh pose`, sudo, qui lance `verifier`), le choix sur
+  la 09, et « Pousse ».
