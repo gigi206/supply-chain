@@ -9,3 +9,4 @@ Estimation : 13 h, révisée à 22 h le 01/12 (seuil 26 h, inchangé), voir l'[�
 | 2026-11-30T23:12:40Z à 23:16:03Z | État des lieux commité (`20ad2e57`) ; relecture du conseiller ; mesures à sec de la frontière de (b) (`50dc73f7`, `d21931f3`, bloc 05, P2, 20, VSA) ; additif |
 | 2026-12-01T07:36:09Z à 2026-12-01T07:36:48Z | Choix « Option (b) » consigné ; relevé des entrées de la chaîne 07d confié à un agent de lecture |
 | 2026-12-01T07:36:48Z à 07:49:18Z | Relevé des entrées de la 07d par l'agent ; relecture du conseiller ; fermeture réelle extraite des 8 fichiers signés ; origine de `68e0ae70` et lecture de S4c par S4b relues ; additif correctif et estimation révisée (22 h) |
+| 2026-12-01T07:49:18Z à 07:50:47Z | Squelette du protocole du bloc 07d (G1-G2, B1-B14, D1-D4), relectures de `rejeu-entrees.sh` et de S4d3 |
