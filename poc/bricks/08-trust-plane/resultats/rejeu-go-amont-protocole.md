@@ -315,3 +315,15 @@ Le point ouvert de B5 sur les tags est tranché pour B7 à B11. Toutes ces étap
 republication de B5 n'est donc qu'un choix de lisibilité, à reprendre de la 07d (`07d`, `07d-4`).
 
 Suite de l'ordre de travail : B12 à B14 (scan, VSA, porte), puis D1 à D4.
+
+## Additif (note de 2026-12-01T10:57:40Z) : B12 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b12-predictions.md) (`d01504b2`) : 9 OK sur 9. B12 est une variante de `s6a.sh` par
+une seule substitution, `DEB_REF` de `60f25f5c` à `17cc214b` (l. 54). Elle est jouée comme aujourd'hui, avec
+`periodique` (attente hors de 09:00-12:59 UTC gardée), `fraicheur`, `entrees-scan.sh pose` et `grafana`.
+
+Le drop-in de fraîcheur qu'elle rend est identique à celui que la 07d a installé en R8 (`6112b4af`). `scan-go-4.sh` n'est
+pas repris, car il fait basculer un état existant. `APP_REF` (`f5e6bcb0`) est reconstruit par J7. L'étape `porte` de
+`s6a.sh` relève de B14.
+
+Suite de l'ordre de travail : B13 (VSA), B14 (porte), puis D1 à D4.

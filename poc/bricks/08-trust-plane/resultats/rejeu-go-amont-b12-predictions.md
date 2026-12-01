@@ -37,3 +37,16 @@ Bilan prédit : 9 OK, 0 KO. Durée : une seconde.
 
 Non couvert : les étapes elles-mêmes (cluster, Zot, sc-stockage, Grafana), le contenu du scan (base Grype du jour, VEX
 `5639b111` à re-signer après le rejeu) et `porte` (B14).
+
+## Résultat (note de 2026-12-01T10:57:40Z)
+
+Passage unique lancé à 10:57:25Z sur le dépôt `d01504b2`. Journal : [rejeu-go-amont-b12-banc.log](rejeu-go-amont-b12-banc.log).
+Bilan : 9 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- V : la variante ne change que la ligne `DEB_REF`.
+- F : le drop-in rendu avec `f5e6bcb0` et `17cc214b` est identique, à l'octet près (`6112b4af…`), à celui que la 07d a
+  installé sur sc-stockage en R8. Le rejeu reposerait donc exactement la configuration en service.
+- E et H : `entrees-scan.sh` n'écrit aucun digest de deb en dur, et l'horaire reste 11:15 UTC.
+
+Verdict : **forme de B12 tenue à sec.** B12 = variante de `s6a.sh` (une substitution) avec `periodique`, `fraicheur` et
+`grafana`, plus `entrees-scan.sh pose`, dans l'ordre de `rejeu.sh` (l. 248-262), après B10.

@@ -1,0 +1,17 @@
+# rejeu-go-amont-b12-banc.sh, 2026-12-01T10:57:25Z, dépôt d01504b2
+## A  entrées
+OK   A1 s6a.sh : sha256 : 38448f6e7b16c87e63ad61bfed7c7176917a24b6c92ea001ae64a70e0dd8d9c9
+OK   A2 occurrences de 60f25f5c dans s6a.sh : 1
+## V  variante de s6a.sh
+OK   V1 diff : lignes retirées, lignes ajoutées : 1 1
+OK   V2 ligne changée : DEB_REF
+OK   V3 variante : syntaxe bash, 60f25f5c restants : OK 0
+## F  drop-in de fraicheur-scan rendu par la variante
+OK   F1 commande printf d'etape_fraicheur, ligne exacte : 1
+OK   F2 drop-in rendu = drop-in installé par la 07d (sha256) : 6112b4af1da1d9fb2a4323863eeabf9436493969e75b49f5bd4518d46509c250
+## E  entrees-scan.sh
+OK   E1 digests de deb écrits en dur (60f25f5c, 734e2abd, 17cc214b) : 0
+## H  horaire
+OK   H1 HORAIRE_DEB de s6a.sh : 15 11 * * *
+dossier du banc effacé : oui
+bilan : 9 OK, 0 KO
