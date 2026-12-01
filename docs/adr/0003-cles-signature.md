@@ -65,3 +65,8 @@ SPKI `813fa149…`), la politique `lien-signature` et un secret de 72 h. La clé
 `b253b5ca…` (07d, 26/11) ne correspond plus à aucune clé d'OpenBao. Comme le 26/11, ni la création de la clé ni l'accès ne
 laissent de trace dans Loki (relevé auditeur : aucune ligne pour `transit/keys/lien` ni `lien-signature`). Détail :
 `poc/bricks/08-trust-plane/resultats/rejeu-go-amont-09-cadrage.md`.
+
+**Additif (rejeu de zéro « go-amont », clés de la plateforme, note de 2026-12-01T21:29:21Z).** Le rejeu du 01/12 a recréé OpenBao : les clés de
+Chains, du scanner, des VEX et de la TSA sont neuves, commitées en `752d2902` sur accord nommé (« Commite-les »). Empreintes sha256
+des fichiers : Chains `815d0fbe…`, scanner `1315a256…`, VEX `89a2e030…`, chaîne TSA `0d27011c…`. Les empreintes `b446c5ff` (Chains,
+`ec784132`) et les témoins antérieurs au 01/12 sont périmés. La clé VSA (hôte) est inchangée (`b3e9f64b…`).

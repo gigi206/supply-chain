@@ -290,3 +290,32 @@ unique du 01/12) et un seuil de 26 h. L'attente du propriétaire et les attentes
 6. Perdus, comme accepté pour la démo : historiques de Loki et de Grafana, export Hubble ; clés `nix-transit/` et image
    `nix/traefik@aaebc3ab` (recréation à la charge de la session Nix).
 7. `releve-zot.sh` ne relève `signes/**` que sur des lignes `HORS`.
+
+## Complément à la clôture, sur avis du conseiller (note de 2026-12-01T21:29:21Z)
+
+La note de clôture n'est pas réécrite.
+
+**Points que la 07d avait renvoyés à ce chantier** (clôture de la 07d, `07d-deb-go126/resultats/cloture-predictions.md` l. 97-98) :
+tous faits, par le bloc D du protocole.
+- Bascule de `poc/packaging` sur la révision 1.0.0-4 : D1, `f9d22e8e`.
+- Retrait de `746c2e11` et `3726ff0b` de la liste revue, avec le commentaire de `taches.yml` l. 110 : D2, `2a4ce9d0`.
+- `g7-etat.sh` sur `f5e6bcb0` et `17cc214b` : D3, `5eeeaa29`.
+- En-têtes de `rejeu.sh` : D4, `5eeeaa29`.
+
+**Effort, en deux chiffres.**
+- Travail actif : somme des 61 tranches de la carte, cette tranche comprise : **5 h 44 min 17 s**. La carte ne compte pas les durées de
+  passage du rejeu (aucune tranche entre 14:38:46Z et 16:08:34Z, par exemple).
+- Durées d'étapes du rejeu, cumulées sur les quatre journaux : 5240 + 0 + 3143 + 1157 s = **2 h 39 min 00 s**.
+- Additionnés sans retirer un éventuel recouvrement : 8 h 23 min 17 s, pour 22 h estimées (dont « Rejeu : 4 h ») et un seuil de 26 h.
+- Le chiffre de la note de clôture (5 h 41 min 06 s) est le travail actif seul.
+
+**En-têtes « PAS ENCORE » périmés** (`grep -n 'PAS ENCORE'`). Aucun n'est modifié, pour ne pas changer les empreintes jugées par
+les bancs :
+- `08-trust-plane/rejeu.sh` : l. 23, 29, 35, 44, 51, 61, 69, 95, 103, 242, 249 (« PAS ENCORE REJOUÉ(E) » ; l. 95 « PAS ENCORE ÉCRIT ») ;
+- `07d-deb-go126/rejeu-bloc.sh` : l. 6 ;
+- `20-kpi/kpi-pose.sh` : l. 13.
+
+**ADR 0003** : il donnait encore la clé de Chains du rejeu du 23/11 (`b446c5ff`, `ec784132`). Un additif daté y donne les quatre
+clés réécrites par ce rejeu (`752d2902`).
+
+**Tâches** : aucune ne tourne. `CronList` est vide, et les 7 tâches planifiées du projet sont toutes désactivées.
