@@ -16,7 +16,13 @@
       brut = x: if (x.filename or "") != "" then baseNameOf x.filename else baseNameOf x.download_url;
       nom = x: if p.nomPaquet or false then lib.removeSuffix ".tgz" (brut x) else brut x;
       attr = n: if p.nomPaquet or false then builtins.head (builtins.match "(.*)-[0-9].*" n) else n;
-      fichier = x: pkgs.fetchurl ({ url = x.download_url; name = nom x; hash = x.checksum; }
+      # (ajouté pour l'erratum des restes : avec "pnameVersion": true, fetchurl reçoit pname et version, tirés du nom sans
+      #  extension, au lieu de name ; absent, rien ne change)
+      pv = x: builtins.match "(.*)-([0-9].*)" (nom x);
+      identite = x: if p.pnameVersion or false
+        then { pname = builtins.elemAt (pv x) 0; version = builtins.elemAt (pv x) 1; }
+        else { name = nom x; };
+      fichier = x: pkgs.fetchurl ({ url = x.download_url; hash = x.checksum; } // identite x
         // lib.optionalAttrs p.meta { meta.license = lib.licenses.mit; });
       fichiers = map fichier l.artifacts;
       tout = pkgs.linkFarm "cdx-temoin-generic" (map (f: { name = f.name; path = f; }) fichiers);
