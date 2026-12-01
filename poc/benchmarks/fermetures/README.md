@@ -5666,3 +5666,73 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 **À relire avant toute poussée, en plus** : ce passage. DB prolonge le constat M2 au netrc du démon. La décision sur le constat M2 reste ouverte.
 
 **Aucune recommandation.**
+
+## Restes, sixième passe : cadrage et prédictions (01/12/2026, 11:59:11 UTC)
+
+**Demande du propriétaire** : « continue », après la cinquième passe. Lue comme : préparer le dernier reste qui ne lui revient pas, `builtin:fetchurl` avec un netrc du démon qui nomme l'hôte propre d'un miroir. Ce reste demande `sudo`. La session prépare, contrôle et lance les phases sans privilège ; la fenêtre revient au propriétaire. Une fois ce reste lancé, il n'en restera aucun qui ne lui revienne pas. `NIX_HASHED_MIRRORS` par l'environnement du démon n'est pas dans cette passe : son ajout revient au propriétaire.
+
+**Ce que la passe ajoute à DB** : à la cinquième passe, le miroir servi (18449) était sur l'hôte de l'URL principale (127.0.0.1), et le netrc du démon nommait cet hôte. Ici, le netrc du démon ne nomme que 127.0.0.2, l'hôte du premier miroir. La seule variable neuve est l'en-tête que reçoit un miroir dont l'hôte figure dans le netrc et diffère de celui de l'URL principale. L'ordre des miroirs, le GET seul, et la lecture de `NIX_CONFIG` et de `/etc/nix/netrc` par le démon sont déjà mesurés (DB1 à DB3).
+
+**Lectures**, dans les sources de Nix 2.34.9 gardées dans `~/.cache/supply-chain-argo-l3/nix-src-2.34.9`, pendant ce cadrage, hors journal :
+- **`unix/build/derivation-builder.cc`** :
+  - l. 1301 : les miroirs passés au builtin sont ceux des réglages du démon ;
+  - l. 1308-1312 : pour `builtin:fetchurl` seulement, le démon lit le fichier `netrc-file` et en passe le contenu au builtin ;
+  - l. 2020-2027 : le dossier de construction d'un builtin n'est jamais gardé, même avec `keep-failed`. Le commentaire en donne la raison : il pourrait contenir une copie du netrc.
+- **`libstore/builtins/fetchurl.cc`**, l. 13-18 : le builtin écrit ce contenu dans un fichier `netrc` de son dossier de construction (0600), parce que curl le veut dans un fichier.
+- **`libstore/daemon.cc`** :
+  - l. 236 : `keep-failed` est appliqué pour tout client, de confiance ou non ;
+  - l. 296-308 : `netrc-file` et `hashed-mirrors`, passés par un client hors confiance, sont ignorés avec un avertissement.
+
+**Sonde hors journal** (11:52:29 et 11:52:49 UTC) : un store local sans privilège (`--store` sur un dossier de `~/.cache`) construit un `builtin:fetchurl` par HTTP sur 127.0.0.2:18460 (1 GET reçu). Son dossier a été effacé ensuite ; aucun verdict n'en dépend.
+
+**Pièces préparées** :
+- **[`restes6-root.sh`](cdx-temoins/restes6-root.sh)**, frère de `restes5-root.sh`, qui n'est pas touché. `poser` **ajoute trois fichiers, sans en modifier aucun** :
+  - `/etc/nix/cdx-temoin-r6.env` (root, 0600) : une seule ligne, sans secret, la même ligne `NIX_CONFIG` qu'à la cinquième passe. Aucune variable d'identifiant ;
+  - une surcharge de `nix-daemon.service` qui ne contient que `EnvironmentFile=` (0644, sans secret) ;
+  - puis, après le redémarrage, `/etc/nix/netrc` (root, 0600), une ligne `machine 127.0.0.2`.
+
+  Il refuse si un fichier de ce témoin, de la cinquième passe ou des restes qui demandent sudo existe. `retirer` et `controler` font comme à la cinquième passe ; un netrc d'une autre forme est laissé, avec un message.
+- **[`restes6-mesurer.sh`](cdx-temoins/restes6-mesurer.sh)**, sans privilège, en trois phases (`avant`, `pendant`, `apres`), dossier `~/.cache/supply-chain-argo-l3/cdx-temoins/restes6`, noms `r6-…` dans le store. Les scripts de la cinquième passe ne sont pas relancés : leur phase `avant` efface leur dossier, que « Ce qui reste sur le poste » décrit.
+- **[`restes6-releve.sh`](cdx-temoins/restes6-releve.sh)** : relevé après la fenêtre, écrit avant elle. Il contient d'emblée les compléments que la cinquième passe a dû ajouter après coup : journaux gardés par Nix, dossiers entiers, store local, validité des sorties, journal du démon sur la fenêtre.
+
+**Montage** :
+- **URL principale** : 127.0.0.1:18448, en HTTP, basique exigé.
+- **Miroirs du démon**, dans cet ordre : 127.0.0.2:18446 et 127.0.0.1:18449, qui exigent tous deux le basique, comme à la cinquième passe.
+- **netrc du démon** : il ne nomme que 127.0.0.2. Le premier miroir reçoit donc l'identifiant ; le second et l'URL principale, non.
+- **Store local** (essais L, phase `avant`, sans privilège) : le client y tient lui-même `netrc-file` et `hashed-mirrors`, sans démon. Ce n'est pas le netrc du démon : c'est le même code du builtin, avec les réglages du client.
+
+**Prédictions** : en tête de `restes6-mesurer.sh`, commitées avant tout lancement. En bref :
+- **`avant`** :
+  - C0 : `controler` tenu ; avec le netrc préparé, curl obtient 200 de 18446 et 401 de 18449 et de 18448. Écoutes génériques comptées : chaque port sur 0.0.0.0 ou `*` est joignable par 127.0.0.2 ; ceux sur `[::]`, incertain ;
+  - B1 : sans réglage du démon, 0 requête aux miroirs, 401 sans en-tête sur 18448, échec ;
+  - B2 : `hashed-mirrors` et `netrc-file` passés au démon par le client sont ignorés, avec deux avertissements ; comme B1 ;
+  - L1 : en store local, avec les mêmes options, 18446 reçoit un GET basique juste, 200, et rien d'autre n'est demandé. Incertain : que `--option netrc-file` atteigne le builtin ;
+  - L2 : fichier retiré de 18446, `--keep-failed` : 18446 404 (basique juste), 18449 et 18448 401 sans en-tête, échec, aucun dossier de construction gardé.
+- **`pendant`** : DC1 comme L1, et DC2 comme L2, cette fois par le netrc et les miroirs du démon. 0 identifiant dans les dérivations, l'affichage et les journaux gardés.
+- **`apres`** : fichiers absents ; R1 comme B1.
+
+**Ce que coûte la fenêtre** (constats, sans recommandation) :
+- **Démon partagé** : il est redémarré deux fois, avec `KillMode=process`.
+- **Variables du démon** : aucune variable d'identifiant n'y est posée. Le prix de P2 (Q0 à la cinquième passe) n'est pas payé ici.
+- **netrc du démon** : il vaut pour tous les ports de 127.0.0.2, pour tout `builtin:fetchurl` de tout utilisateur admis. Les services qui écoutent sur 0.0.0.0, `*` ou `[::]` peuvent y répondre. À 11:52:19 UTC, 16 écoutes génériques sont relevées, dont 8443 sur `*` (le service non identifié de P5). C0 mesure celles que 127.0.0.2 joint, par une connexion TCP seule.
+- **Copie du netrc** : pendant chaque `builtin:fetchurl`, le builtin en écrit une copie dans son dossier de construction. C'est lu, non mesuré. Le dossier est effacé à la fin, et n'est jamais gardé (prédit en L2 et DC2).
+- **Miroirs du démon** : comme à la cinquième passe. Tout `builtin:fetchurl` à sortie plate, de toute session, essaie d'abord 18446, puis 18449. Entre `poser` et `pendant`, rien n'y écoute : chaque miroir est essayé jusqu'à cinq fois, avec avertissements.
+- **Valeurs en cause** : les identifiants d'essai du scénario `generic_e2e_basic_auth` du corpus, dans le netrc seulement.
+
+**Lancement** :
+1. **`avant`, puis `apres` à blanc** : par la session, sans privilège.
+2. **La fenêtre** : par le propriétaire, **en une seule ligne de son terminal, sans revenir à la session avant la fin**.
+
+```bash
+sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes6-root.sh poser && bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes6-mesurer.sh pendant ; sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes6-root.sh retirer ; bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes6-mesurer.sh apres
+```
+
+Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le sont quand même. Si la ligne est interrompue, lancer `retirer`, puis `apres`. `retirer` ne redémarre le démon que s'il trouve la surcharge. Si `apres` dit la fenêtre non fermée alors que `retirer` ne trouve plus rien, lancer `sudo systemctl daemon-reload` puis `sudo systemctl restart nix-daemon.service`, puis `apres`.
+
+3. **Relevé** : par la session, après la fenêtre, `restes6-releve.sh`.
+
+**Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un netrc du démon d'une seule entrée ; un seul utilisateur ; Nix 2.34.9. Les essais L mesurent le builtin en store local, avec les réglages du client. La combinaison du netrc du démon et de l'hôte propre d'un miroir n'est mesurée que par DC1 et DC2.
+
+**À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2 au netrc du démon. La décision sur le constat M2 reste ouverte.
+
+**Aucune recommandation.**
