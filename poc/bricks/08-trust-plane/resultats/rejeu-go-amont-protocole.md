@@ -658,3 +658,43 @@ le confirme : avec `RESULTATS=<brique>/resultats`, `RJ` revient à la brique.
 
 Suite : avis du conseiller sur la cible de la 06, puis branchement (bloc 06 remplacé, `RESULTATS=` sur B3, B6 et M5b, refus
 sans `TAG_07D`), éprouvé dans un banc, puis prédictions du rejeu entier.
+
+## Additif (note de 2026-12-01T14:01:29Z) : cible des journaux de la 06, branchement dans `rejeu.sh`, banc
+
+**Avis du conseiller sur la cible de la 06.** Les journaux de B3 et B6 vont dans le dossier du TAG du script frère
+(`07d-deb-go126/resultats/rejeu-bloc-<TAG_07D>`), créé par `entree` avant le démontage. La règle « journal jamais réécrit »
+tranche :
+- `06/resultats` réécrirait quatre journaux commités d'une brique close ;
+- un dossier indexé par le libellé du rejeu serait réécrit par une reprise sous le même libellé ;
+- les noms ne se heurtent pas (`s4b-taches_sources.log`, `s4b-sources.log`, `s4a-reseau.log` et `s4d-reseau.log`, contre
+  `<étape>.log` pour le script frère), et `chrono.tsv` n'est qu'ajouté.
+
+Les 9 appels de M5b, `entree` comprise, écrivent dans `05/resultats`.
+
+**Mesure de `RJ` complétée**, à la demande du conseiller. Elle couvre tous les scripts que le rejeu appelle encore, y compris
+ceux des tâches `mise` :
+- `03/prefetch.sh` et `10/replay.sh` définissent leur propre `lancer` ;
+- 01 (`forgejo.sh`, `executeur.sh`), 19, 19b, 08b, 08c, 07a (`plateforme.sh`), Kyverno et `06/s1.sh` chargent `commun.sh`
+  avec `here` sur leur brique ;
+- `s6a.sh`, `s6b.sh`, `rejeu-entrees.sh`, `entrees-scan.sh`, `vex-openbao.sh` et `kpi-pose.sh` ne chargent pas
+  `commun.sh`.
+
+Le défaut ne touche donc que M5b et `s4a.sh` à `s4d3.sh`. `fuites.sh` ne lit que les journaux des VM. B3 et B6 ne lisent rien
+par `RJ` ; leurs lectures de `$R` sont dans des étapes retirées.
+
+**Branchement** (`c9feddff`, suite du 2026-12-01 de l'en-tête de `rejeu.sh`) :
+- sous RKE2 et Cilium, `TAG_07D` et `ACCORD` sont exigés, avec un refus avant `garder` et le démontage ; `TAG_07D` est refusé
+  ailleurs ;
+- `entree` est appelée hors de `etape`, après `garder` ;
+- le bloc 06 est réduit à S1 amorce, aux entrées de l'hôte, à B3 et à B6, suivis des étapes du script frère ;
+- `RESULTATS` est posé par appel, jamais exporté.
+
+La règle de reprise est écrite dans l'en-tête :
+- `TAG_07D` neuf, et `entree` rejouée avant le démontage ;
+- `scan_grafana` relit les journaux du même TAG, donc reprise à `scan_periodique` au plus tard ;
+- `fermeture` et `deb` refusent des PipelineRuns existants ; `builder` purge les siens.
+
+**Banc** ([prédictions](rejeu-go-amont-branchement-predictions.md)). Une copie de `rejeu.sh` tourne sous `env -i`, avec un
+`mise` factice et `HOME` déplacé. Passage 1 : 38 OK, 0 KO, comme prédit.
+
+Suite : prédictions du rejeu entier, puis accord de lancement (`TAG_05`, `TAG_07D`, `ACCORD`, `POUSSER_VSA=1`).

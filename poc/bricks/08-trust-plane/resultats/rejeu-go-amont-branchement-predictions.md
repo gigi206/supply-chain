@@ -58,3 +58,18 @@ Bilan prédit : 38 OK, 0 KO. Durée : moins d'une minute.
 
 Non couvert : le contenu des étapes (bancs B3 à B14 et banc du script frère), un `RESULTATS` exporté par le lanceur (que
 `rejeu.sh` ne retire pas), l'exécution réelle par `mise exec`.
+
+## Résultat (note de 2026-12-01T14:01:29Z)
+
+Passage 1 lancé à 14:01:03Z sur le dépôt `c9feddff`. Journal : [rejeu-go-amont-branchement-banc.log](rejeu-go-amont-branchement-banc.log).
+Bilan : 38 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- N : 101 appels. L'ordre est `m5b-rejeu.sh entree`, `garder`, `rejeu-bloc.sh entree`, puis le démontage. Les 20 étapes du
+  script frère sont appelées dans l'ordre de `E`, toutes avec `TAG=t7`, `ACCORD` et `DISTRO=rke2`. `RESULTATS` n'est posé
+  que sur les 3 appels de B3 et B6 (dossier du TAG) et sur les 9 appels de M5b (`05-rpm-mock/resultats`). Aucun appel de
+  `s4c.sh`, `s4d3.sh`, `s6a.sh` ni `s6b.sh`.
+- T, A et K : sans `TAG_07D`, sans `ACCORD`, ou avec `TAG_07D` sous k3s, le refus tombe avant tout appel. E : un échec de
+  `entree` arrête avant le démontage (2 appels : `garder` et `entree`).
+- D : la reprise à `07d (scan_periodique)` rejoue `entree` avant le démontage, saute le démontage et reprend dans l'ordre.
+
+Verdict : **branchement tenu à sec.** `rejeu.sh` n'a jamais été exécuté depuis le dépôt. Suite : prédictions du rejeu entier.
