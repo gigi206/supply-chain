@@ -126,3 +126,48 @@ Accords nommés, comme prévu au protocole : clés publiques commitées, `releve
 ## Résultat
 
 À écrire après la fin, sous ce titre, sans réécrire les prédictions.
+
+## Correction des prédictions (note de 2026-12-01T14:29:30Z), sur avis du conseiller
+
+Trois vérifications de l'écriture n'avaient pas vu ce qu'elles cherchaient (sortie tronquée, littéral au lieu de variable,
+historique tiré du seul `git log` de `rejeu.sh`). Refaites en lecture, sans rien lancer.
+
+**1. Entrées qui donnent `f5e6bcb0` (P2).** `git grep` sans troncature sur les scripts appelés par le rejeu :
+- J2 (`stockage.sh registre`) pousse `f5e6bcb0` depuis `APP_LAYOUT=~/.cache/supply-chain-poc/w/b04-1.26.11/app-layout`,
+  hors de `$W` (`$W` = `~/.cache/supply-chain-poc/08/travail`, le dossier de l'hôte que `vm.sh detruire` efface). Présent, index
+  `sha256:f5e6bcb0e0fb…`.
+- « J7 (voie D) » lit la toolchain dans `$POC_OUTILS/gomodcache/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64`, hors de
+  `$W` : présente. Elle interroge sum.golang.org (requête externe, couverte par l'accord).
+- « J7 (construction) » lit `~/.cache/supply-chain-poc/03/f2/fermeture-1.digest` et `w/b03` : présents.
+- J4 (`tekton.sh` l. 233 et 284) et « J7 (construction) » (`construction.sh` l. 99) poussent leurs images d'essai depuis le même
+  layout. Ce sont, avec J2, les seuls lecteurs du layout parmi les scripts de la 08 et `plateforme.sh` (`git grep` de
+  `b04-1.26.11` et `APP_LAYOUT`). J5, J6, J8, Kyverno et 07a citent le digest comme attendu (`APP_DIGEST`, `IMAGE`).
+- `07c/reference-layout.sh` et `go-domaine.sh` ne sont pas appelés par `rejeu.sh`.
+
+**2. sc-replay (P6, P14).** `etape_pousser_vsa` de `replay.sh`, lue en entier, et le code de tête (hors fonctions) ne
+contiennent ni `$VM`, ni `$VM_IP`, ni `ssh`, ni `virsh` : seules les fonctions `v` et `sur` les portent, et l'étape ne les
+appelle pas. Les fonctions que le script frère extrait de `rejeu-go-4.sh` (`vider`, `hors_zot`, `connexions`, `anon`,
+`etape_pousser_vsa`, `etape_lire_vsa`) non plus. Les deux poussées lisent la copie `10/ca-poc.crt` de la CA du PoC : J2 garde
+la CA tant que sa clé existe (`stockage.sh` l. 48, clé sous `08/secrets`, hors de `$W`) ; copie égale à `08/pki/ca-poc.crt`.
+sc-replay, arrêtée depuis le 30/11, n'est donc pas sollicitée.
+
+**3. Historique des pièces.** `git diff --stat 422203b6 HEAD` (commit en place au lancement de `un-trait-1-reprise`,
+22:14:30Z le 23/11), hors `resultats/` et hors des briques que le rejeu n'appelle pas : 94 fichiers. Reclassement :
+- **P3** : `preuves.sh` changé (07c : `APP_DIGEST`, l. 6, 72, 134 et 2182) → changé, jamais rejoué. Confiance moyenne,
+  inchangée.
+- **P4** : en plus des réglages Nix, `journalisation.sh` (`installer`) copie les tableaux de la 20 et de la 07b
+  (`kpi-supply-chain.json`, `vulnerabilites-vex.json`), et `liste-proxy.sh` est neuf. Confiance moyenne, inchangée.
+- **P7** : `08c-durcissement`, `06-deb-sbuild/s1.sh` et `rejeu-entrees.sh` sont inchangés. `commun.sh` a changé (`RJ` figé,
+  `617d8429`) sans effet sur ces étapes : `here` y est sur leur brique. Il reste rejoué le 23/11, confiance haute.
+- **P15** : `05-rpm-mock` inchangé ; `commun.sh` (`RJ`) corrigé par `RESULTATS` sur chaque appel (banc du branchement).
+  Confiance haute, inchangée.
+- **P18** : `fuites.sh` changé (`b0bbec5f` et `860d15e2`, 24 et 25/11 : mot de passe de `kpi-journal`, secrets des 07a, 09
+  et 10) → changé, jamais rejoué. **Confiance abaissée à moyenne.** CIS (08b) inchangé.
+
+**Commande.** `ACCORD='…'` casserait sur une apostrophe (« J'autorise »). La commande passe à des guillemets doubles :
+
+```
+DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-5 TAG_07D=go-amont-1 ACCORD="<réponse du propriétaire, verbatim>" mise run confiance:rejeu -- go-amont-1
+```
+
+La ligne recopiée dans `rejeu-bloc-go-amont-1/entree.log` sera relue avant la suite.
