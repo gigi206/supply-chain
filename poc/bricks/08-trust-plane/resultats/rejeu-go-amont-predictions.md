@@ -545,3 +545,19 @@ Commande : `mise exec -- poc/bricks/07a-sbom-grype/entrees-scan.sh verif`, sorti
 | E2 | Pour chaque dépôt, séries = jq sur le scan relu : `g=Medium 3, g=Unknown 2, vex g=Medium 3, vex g=Unknown 2, correctif 5, scanne` (valeurs ci-dessus), `vex_documents 1` | Haute |
 | E3 | Loki, pour chaque dépôt et ce scan : 5 lignes, 1 document VEX | Haute |
 | E4 | `bilan : tenu`, code 0 | Haute |
+
+### Séries de Prometheus après les scans : résultat (écrit à 2026-12-01T20:22:35Z)
+
+Lancée à 20:22:26Z sur `4a671ad8`, celui de la prédiction ([journal](../../07d-deb-go126/resultats/entrees-scan-4-verif-3.log)),
+fin 20:22:27Z, code 0, `bilan : tenu`.
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| E1 | 44 séries | tenue |
+| E2 | `sample-app` : séries = jq (`g=Medium 3, g=Unknown 2, vex g=Medium 3, vex g=Unknown 2, correctif 5, scanne 1796156098, vex_documents 1`) ; `sample-app-deb` : idem, `scanne 1796156254` | tenue |
+| E3 | Loki : 5 lignes et 1 document VEX pour chaque dépôt et ce scan | tenue |
+| E4 | `bilan : tenu`, code 0 | tenue |
+
+Lignes de résumé dans Loki sur 24 h : 8 (non prédit). Journal : 0 ligne `jeton`, `token` ni `PRIVATE KEY`.
+**VEX re-signés : terminé.** Les 10 entrées des deux digests sont écartées par les VEX neufs dans les scans signés, Loki et
+Prometheus, lus dans Grafana. Échéances : 2026-12-31T20:08:59Z (image) et 2026-12-31T20:09:11Z (deb).
