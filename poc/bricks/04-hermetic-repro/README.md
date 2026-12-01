@@ -66,3 +66,23 @@ L'écart de l'image **de build** vient donc d'une **entrée** (busybox statique 
 - BuildKit **en pod** (rootless, déjà validé hors pod sur le laptop, ou Kata) dans une tâche Tekton, avec push dans une tâche séparée ; sujets et `resolvedDependencies` de la provenance Chains (B-5, brique 08).
 - ~~2 hôtes à ≥ 1 h d'écart~~ : fait (cloud, laptop) ; reste le replay indépendant (brique 10).
 - Traefik : gomod + yarn berry, interface construite dans l'image de build.
+
+## Clôture (01/12/2026, 2026-12-01T23:06:30Z)
+
+Décision du propriétaire « Clore avec l'écart », verbatim, sur la question « Que fait-on de la 04, dont le seuil n'est pas atteint pour les paquets yarn conditionnels ? » (choix proposé : clore avec l'écart, ou garder ouverte). **La 04 est close avec un écart accepté (yarn conditionnels) et des réserves.**
+
+- **Seuil** :
+  - 0 connexion sortante : tenu, prouvé par des refus ; `--network=none` au banc (28 et 29/10, [`resultats/bench.log`](resultats/bench.log), [`resultats/bench-laptop.log`](resultats/bench-laptop.log)) ; test 6 rejoué sous RKE2 le 01/12 (2026-12-01T18:07:17Z, 0 KO : sorties de `construire-image` refusées `POLICY_DENIED`, adresse usurpée refusée `INVALID_SOURCE_IP`, [`preuves-test6.log`](../08-trust-plane/resultats/preuves-test6.log)) ; construction sans réseau conforme au rejeu du 01/12 ([`rejeu-go-amont-1.log`](../08-trust-plane/resultats/rejeu-go-amont-1.log), `buildkit.sh sans_reseau`) ;
+  - 2 builds, même sha256 : tenu ; banc `3a7ca1b1` (Go 1.26.10 : 4 builds, 2 hôtes, root et rootless, deux BuildKit) ; plateforme le 01/12 `f5e6bcb0` (Go 1.26.11, BuildKit v0.34.1 sous Kata, deux constructions depuis deux chemins, [`rejeu-go-amont-1.log`](../08-trust-plane/resultats/rejeu-go-amont-1.log), `buildkit.sh sample_app`) ; replay indépendant de `f5e6bcb0` (R4 de la [brique 10](../10-independent-replay/README.md)) `PASSED` le 25/11 ;
+  - fermeture altérée refusée : gomod (banc B ; F3 dans `construire-image` le 03/11, « checksum mismatch », [README de la 03](../03-deps-closure/README.md)) ; npm (T3 du banc B, au `npm ci` sur l'hôte, [`hermeto.sh`](../../benchmarks/nix/reference/hermeto.sh)) ; yarn (`YN0018`, F1 de la 03), **sauf les paquets conditionnels**.
+- **Écart accepté** : seuil « fermeture altérée → build refusé » **non atteint** pour les paquets yarn conditionnels (binaires natifs sans checksum dans `yarn.lock`, zip altéré installé hors réseau sans erreur, [relevé](../03-deps-closure/resultats/f1-releve-complementaire.log)) ; limite résiduelle déjà consignée dans l'[ADR 0000](../../../docs/adr/0000-assembler-ou-adopter.md) (constat de la brique 03), aucune note ne change.
+- **Depuis** : fermetures deb (N5 de la [06](../06-deb-sbuild/README.md)) et rpm (M5a de la [05](../05-rpm-mock/README.md)) altérées refusées ; BuildKit en pod, push séparé et NetworkPolicy sans sortie faits en J7 de la 08 ; image de build `8c11e856` citée par digest dans `resolvedDependencies` de la provenance de l'application ([07c](../07c-reconstruction-go/resultats/07c-carte.md)) ; les lignes « Reste à faire sur le laptop » ci-dessus sont périmées ([relecture de docs/03](../../../docs/03-validation-briques.md#relecture-des-restes-01122026)).
+- **Réserves** :
+  - npm et yarn : refus mesurés sur l'hôte seulement, pas dans une tâche ;
+  - Traefik : aucune image construite dans BuildKit sur cette branche ; interface (Node) et `web/dist` construites hors de BuildKit ;
+  - image de build `8c11e856` assemblée sur l'hôte (`voie-d.sh`), sans provenance propre ; l'écart cloud/laptop de l'ancienne image de build (`bdd56bab`, `509f03bb`) n'a jamais été expliqué ; la « brique 11 » n'a pas de dossier ;
+  - BuildKit en root dans un pod Kata privilégié (voie A) : B-5 non rempli ; la lecture seule de D5 n'est pas une frontière face à un root privilégié ;
+  - refus réseau absents de Grafana (J7 de la 19b, à définir) ;
+  - `f5e6bcb0` non reconstruite depuis le rejeu du 01/12 : sa VSA du 25/11 a été re-posée ;
+  - recoupements possibles avec l'évaluation des fermetures menée dans une autre session ([relecture de docs/03](../../../docs/03-validation-briques.md#recoupements-avec-dautres-sessions)).
+- **Effort : relevé en partie** : durées de banc (113 s dans le cloud, 51 s sur le laptop) ; F1 à F3 (protocole commun aux briques 03 et 04) relevés dans la 03 ; temps de la partie locale et des préparations non relevé ; estimation 1,5 pw au README racine, décision à 3 pw : la règle des 2× ne peut pas être jugée.
