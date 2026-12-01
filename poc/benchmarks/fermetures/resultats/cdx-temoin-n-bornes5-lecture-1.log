@@ -1,0 +1,275 @@
+2026-12-01T16:20:01Z
+[2026-12-01T16:20:01Z] L1 : go 1.27.4, ce que -x écrit
+  web/http.go, schéma file:// rendu avant toute ligne « # get » :
+        78	func get(security SecurityMode, url *urlpkg.URL) (*Response, error) {
+        79		start := time.Now()
+        80	
+        81		if url.Scheme == "file" {
+        82			return getFile(url)
+        83		}
+  web/http.go, ligne « # get » avant la requête :
+       108			// despite its historical misuse for this in GOPATH-based go get.
+       109			// We print extra logging in -x mode instead, which traces what
+       110			// commands are executed.
+       111			if cfg.BuildX {
+       112				fmt.Fprintf(os.Stderr, "# get %s\n", url.Redacted())
+       113			}
+  web/http.go, ligne d'issue (adresse demandée et statut final) :
+       254		if cfg.BuildX {
+       255			fmt.Fprintf(os.Stderr, "# get %s: %v (%.3fs)\n", fetched.Redacted(), res.Status, time.Since(start).Seconds())
+       256		}
+  web/http.go, contrôle des redirections (aucune écriture) :
+        55		c := new(http.Client)
+        56		*c = *original
+        57		c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+        58			if len(via) > 0 && via[0].URL.Scheme == "https" && req.URL.Scheme != "https" {
+        59				lastHop := via[len(via)-1].URL
+        60				return fmt.Errorf("redirected from secure URL %s to insecure URL %s", lastHop, req.URL)
+        61			}
+        62			return checkRedirect(req, via)
+        63		}
+        64		return c
+        65	}
+        66	
+        67	func checkRedirect(req *http.Request, via []*http.Request) error {
+        68		// Go's http.DefaultClient allows 10 redirects before returning an error.
+        69		// Mimic that behavior here.
+        70		if len(via) >= 10 {
+        71			return errors.New("stopped after 10 redirects")
+        72		}
+        73	
+        74		intercept.Request(req)
+        75		return nil
+        76	}
+[2026-12-01T16:20:01Z] L2 : go 1.27.4, CONNECT par un proxy
+  net/http/transport.go, délai d'attente de la réponse au CONNECT :
+      1992			// Set a (long) timeout here to make sure we don't block forever
+      1993			// and leak a goroutine if the connection stops replying after
+      1994			// the TCP connect.
+      1995			connectCtx, cancel := testHookProxyConnectTimeout(ctx, 1*time.Minute)
+  net/http/transport.go, réponse autre que 200 :
+      2035	
+      2036			if resp.StatusCode != 200 {
+      2037				_, text, ok := strings.Cut(resp.Status, " ")
+      2038				conn.Close()
+      2039				if !ok {
+      2040					return nil, errors.New("unknown status code")
+      2041				}
+      2042				return nil, errors.New(text)
+[2026-12-01T16:20:01Z] L3 : go 1.27.4, initBase
+       185		//
+       186		// If that request returns a successful (HTTP 200) response, then the proxy
+       187		// supports proxying checksum database requests. In that case, the client
+       188		// should use the proxied access method only, never falling back to a direct
+       189		// connection to the database.
+       190		//
+       191		// If the /sumdb/<sumdb-name>/supported check fails with a “not found” (HTTP
+       192		// 404) or “gone” (HTTP 410) response, or if the proxy is configured to fall
+       193		// back on errors, the client will try the next proxy. If there are no
+       194		// proxies left or if the proxy is "direct" or "off", the client should
+       195		// connect directly to that database.
+       196		//
+       197		// Any other response is treated as the database being unavailable.
+       198		//
+       199		// See https://golang.org/design/25530-sumdb#proxying-a-checksum-database.
+       200		err := TryProxies(func(proxy string) error {
+       201			switch proxy {
+       202			case "noproxy":
+       203				return errUseProxy
+       204			case "direct", "off":
+       205				return errProxyOff
+       206			default:
+       207				proxyURL, err := url.Parse(proxy)
+       208				if err != nil {
+       209					return err
+       210				}
+       211				if _, err := web.GetBytes(web.Join(proxyURL, "sumdb/"+c.name+"/supported")); err != nil {
+       212					return err
+       213				}
+       214				// Success! This proxy will help us.
+       215				c.base = web.Join(proxyURL, "sumdb/"+c.name)
+       216				return nil
+       217			}
+       218		})
+       219		if errors.Is(err, fs.ErrNotExist) {
+       220			// No proxies, or all proxies failed (with 404, 410, or were allowed
+       221			// to fall back), or we reached an explicit "direct" or "off".
+       222			c.base = c.direct
+       223		} else if err != nil {
+       224			c.baseErr = err
+       225		}
+[2026-12-01T16:20:01Z] L4 : buildGoModule, FOD goModules
+       102	            strictDeps = true;
+       103	            __structuredAttrs = true;
+       117	            sourceRoot = finalAttrs.sourceRoot or "";
+       118	            setSourceRoot = finalAttrs.setSourceRoot or "";
+       119	            env = finalAttrs.env or { };
+       120	
+       121	            impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
+       122	              "GIT_PROXY_COMMAND"
+       123	              "SOCKS_SERVER"
+       124	              "GOPROXY"
+       125	            ];
+       155	                  export GIT_SSL_CAINFO=$NIX_SSL_CERT_FILE
+       156	                  ${
+       157	                    if finalAttrs.proxyVendor then
+       158	                      ''
+       159	                        mkdir -p "$GOPATH/pkg/mod/cache/download"
+       160	                        go mod download
+       161	                      ''
+       240	        GOFLAGS = toString (
+       241	          GOFLAGS
+       242	          ++
+       243	            lib.warnIf (lib.any (lib.hasPrefix "-mod=") GOFLAGS)
+       244	              "use `proxyVendor` to control Go module/vendor behavior instead of setting `-mod=` in GOFLAGS"
+       245	              (lib.optional (!finalAttrs.proxyVendor) "-mod=vendor")
+       246	          ++
+       247	            lib.warnIf (builtins.elem "-trimpath" GOFLAGS)
+       248	              "`-trimpath` is added by default to GOFLAGS by buildGoModule when allowGoReference isn't set to true"
+       249	              (lib.optional (!finalAttrs.allowGoReference) "-trimpath")
+       250	        );
+[2026-12-01T16:20:01Z] L5 : prefetch-npm-deps
+  src/util.rs, certificats (seule l'option DANGER_ACCEPT_INVALID_CERTS ; aucune option sur le nom d'hôte) :
+        40	    // Respect SSL_CERT_FILE if environment variable exists
+        41	    if let Ok(ssl_cert_file) = env::var("SSL_CERT_FILE") {
+        42	        if Path::new(&ssl_cert_file).exists() {
+        43	            // When file exists, use it. NIX_SSL_CERT_FILE will still override.
+        44	            request = request.ssl_ca_certificate(CaCertificate::file(ssl_cert_file));
+        45	        } else if env::var("outputHash").is_ok() {
+        46	            // When file does not exist, assume we are downloading in a FOD and
+        47	            // therefore do not need to check certificates, since the output is
+        48	            // already hashed.
+        49	            request = request.ssl_options(SslOption::DANGER_ACCEPT_INVALID_CERTS);
+        50	        }
+        51	    }
+  options SslOption nommées dans src :  1 SslOption::DANGER_ACCEPT_INVALID_CERTS 
+  src/util.rs, reprises (réseau ou délai : transitoire ; le reste : définitif) :
+        77	pub fn get_url_body_with_retry(url: &Url) -> Result<Vec<u8>, anyhow::Error> {
+        78	    retry(ExponentialBackoff::default(), || {
+        79	        get_url(url)
+        80	            .and_then(|mut body| {
+        81	                let mut buf = Vec::new();
+        82	
+        83	                body.read_to_end(&mut buf)?;
+        84	
+        85	                Ok(buf)
+        86	            })
+        87	            .map_err(|err| match err.downcast_ref::<isahc::Error>() {
+        88	                Some(isahc_err) => {
+        89	                    if isahc_err.is_network() || isahc_err.is_timeout() {
+        90	                        backoff::Error::transient(err)
+        91	                    } else {
+        92	                        backoff::Error::permanent(err)
+        93	                    }
+        94	                }
+        95	                None => backoff::Error::permanent(err),
+        96	            })
+  src/parse/mod.rs, intégrité retenue (into_best) et archive d'un paquet du registre :
+       170	                Specifics::Git { workdir }
+       171	            }
+       172	            None => Specifics::Registry {
+       173	                integrity: pkg
+       174	                    .integrity
+       175	                    .expect("non-git dependencies should have associated integrity")
+       176	                    .into_best()
+       177	                    .expect("non-git dependencies should have non-empty associated integrity"),
+       178	            },
+       189	    pub fn tarball(&self) -> anyhow::Result<Vec<u8>> {
+       190	        match &self.specifics {
+       191	            Specifics::Registry { .. } => Ok(util::get_url_body_with_retry(&self.url)?),
+  src/main.rs, mise en cache des archives :
+       449	
+       450	    // Fetch and cache tarballs
+       451	    packages.into_par_iter().try_for_each(|package| {
+       452	        let tarball = package
+       453	            .tarball()
+       454	            .map_err(|e| anyhow!("couldn't fetch {} at {}: {e:?}", package.name, package.url))?;
+       455	        let integrity = package.integrity().map(ToString::to_string);
+       456	
+       457	        cache
+       458	            .put(
+       459	                format!("make-fetch-happen:request-cache:{}", package.url),
+       460	                package.url,
+       461	                &tarball,
+       462	                integrity,
+       463	                None, // tarballs don't need special request headers
+       464	            )
+       465	            .map_err(|e| anyhow!("couldn't insert cache entry for {}: {e:?}", package.name))?;
+       466	
+       467	        Ok::<_, anyhow::Error>(())
+  src/cacache.rs, put (chemin tiré de l'intégrité donnée ; data écrit tel quel) :
+        62	    pub fn put(
+        63	        &self,
+        64	        key: String,
+        65	        url: Url,
+        66	        data: &[u8],
+        67	        integrity: Option<String>,
+        68	        req_headers: Option<ReqHeaders>,
+        69	    ) -> anyhow::Result<()> {
+        70	        let (algo, hash, integrity) = if let Some(integrity) = integrity {
+        71	            let (algo, hash) = integrity
+        72	                .split_once('-')
+        73	                .expect("hash should be SRI format");
+        74	
+        75	            (algo.to_string(), BASE64.decode(hash.as_bytes())?, integrity)
+        76	        } else {
+        77	            let hash = Sha512::new().chain(data).finalize();
+        78	
+        79	            (
+        80	                String::from("sha512"),
+        81	                hash.to_vec(),
+        82	                format!("sha512-{}", BASE64.encode(&hash)),
+        83	            )
+        84	        };
+        85	
+        86	        let content_path = {
+        87	            let mut p = self.0.join("content-v2");
+        88	
+        89	            p.push(algo);
+        90	
+        91	            push_hash_segments(
+        92	                &mut p,
+        93	                &hash.into_iter().fold(String::new(), |mut out, n| {
+        94	                    let _ = write!(out, "{n:02x}");
+        95	                    out
+        96	                }),
+        97	            );
+        98	
+        99	            p
+       100	        };
+       101	
+       102	        fs::create_dir_all(content_path.parent().unwrap())?;
+       103	
+       104	        fs::write(content_path, data)?;
+  src/main.rs et default.nix, version du récupérateur :
+       470	    // Fetch and cache packuments (package metadata) - only for fetcher version 2+
+       471	    let fetcher_version: u32 = env::var("NPM_FETCHER_VERSION")
+       472	        .ok()
+       473	        .and_then(|v| v.parse().ok())
+       474	        .unwrap_or(1);
+       245	      fetcherVersion ? 1,
+       305	          NPM_FETCHER_VERSION =
+       306	            let
+[2026-12-01T16:20:01Z] L6 : le poste
+  résolveurs à l'écoute sur le port 53 en UDP, adresses de bouclage : 127.0.0.1 0 ; 127.0.0.53 1 ; 127.0.0.54 1
+  /etc/resolv.conf : lien vers ../run/systemd/resolve/stub-resolv.conf ; lignes nameserver 1
+  /etc/nsswitch.conf, ligne hosts : « hosts: files mdns4_minimal [NOTFOUND=return] dns mymachines »
+  /etc/hosts : 20 lignes, sha256 daaddbed01602187…
+  apparmor_restrict_unprivileged_userns : 0
+  unshare -rm : montages faits ; dans l espace : 1 nameserver 127.0.0.1, hosts « hosts: files dns »
+  après : /etc/resolv.conf de l'hôte inchangé : 1 ligne 127.0.0.53
+  unshare -rmn : interfaces lo 
+  port 53 lié dans l espace réseau
+  outils : OpenSSL 4.1.0 ; curl 8.23.0 ; python3 3.13.12 OpenSSL 3.5.5 27 Jan 2026
+  /etc/ssl/certs/ca-certificates.crt : présent
+[2026-12-01T16:20:01Z] L7 : verrou de NY et ancienne sortie
+  verrou (copie de n-npm-fetch4) : entrées resolved 72, distinctes 66
+  intégrités par algorithme :  71 sha1 1 sha512 
+  ancienne sortie, zip de plus de 30 Mo (octets, module) :
+    40557599 github.com/klauspost/compress/@v/v1.20.4.zip
+    42134044 github.com/traefik/yaegi/v2/@v/v2.0.0.zip
+    51206377 github.com/huaweicloud/huaweicloud-sdk-go-v3/@v/v0.1.223.zip
+    52792091 google.golang.org/api/@v/v0.316.0.zip
+[2026-12-01T16:20:01Z] fin
+CODE DE SORTIE 0
+2026-12-01T16:20:01Z
