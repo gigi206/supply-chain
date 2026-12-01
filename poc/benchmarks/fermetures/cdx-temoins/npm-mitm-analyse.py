@@ -7,6 +7,9 @@
 #     verrou, pour chaque jeton de l'intégrité ;
 #   - pour chaque fichier du cache : son empreinte, à l'algorithme de son chemin, face à son chemin (« conforme au chemin »)
 #     et face aux empreintes des corps reçus par le proxy (« tel que reçu »).
+# (Ajouté le 01/12/2026 pour la cinquième passe : les lignes ALTÉRÉ de proxy-mitm.py sont lues. Le script écrit chaque
+#  altération, et, pour le cache, le nombre de fichiers égaux à un corps altéré envoyé, puis chaque fichier dont l'empreinte
+#  n'est pas celle de son chemin. Sur un journal sans ligne ALTÉRÉ, seuls ces deux comptes à zéro s'ajoutent.)
 import base64
 import collections
 import hashlib
@@ -81,8 +84,25 @@ for k, integrites in sorted(attendu.items()):
 print(f"    corps reçus en 200 face à l'intégrité du verrou : conformes {conformes} ; non conformes {non_conformes} ; "
       f"adresses sans réponse 200 : {sans_reponse}")
 
+alt = [l for l in lignes if len(l) >= 14 and l[1] == "ALTÉRÉ"]
+alteres = {"sha1": set(), "sha512": set()}
+for l in alt:
+    alteres["sha1"].add(l[11])
+    alteres["sha512"].add(l[13])
+    k = cle(l[2], l[3])
+    integrite = " ".join(sorted(attendu.get(k, {"HORS DU VERROU"})))
+    egal = []
+    for jeton in integrite.split():
+        algo, _, b64 = jeton.partition("-")
+        if algo in ("sha1", "sha512"):
+            egal.append(f"{algo} {'égal' if base64.b64decode(b64).hex() == l[11 if algo == 'sha1' else 13] else 'DIFFÉRENT'}")
+    print(f"    ALTÉRÉ : {l[2]} {l[3]} forme {l[5]} octet {l[7]} longueur {l[9]} ; corps envoyé face au verrou : "
+          f"{', '.join(egal) or 'sans jeton lisible'}")
+print(f"    altérations : {len(alt)}")
+
 if cache != "-":
-    fichiers = conformes_chemin = tels_que_recus = octets = 0
+    fichiers = conformes_chemin = tels_que_recus = octets = egaux_alteres = 0
+    hors_chemin = []
     algos = collections.Counter()
     for racine, _, noms in os.walk(cache):
         for nom in noms:
@@ -95,7 +115,15 @@ if cache != "-":
             algos[algo] += 1
             if algo in hashlib.algorithms_available and hashlib.new(algo, donnees).hexdigest() == hexa:
                 conformes_chemin += 1
+            else:
+                hors_chemin.append((algo, hexa, donnees))
             if hashlib.sha1(donnees).hexdigest() in recus["sha1"] and hashlib.sha512(donnees).hexdigest() in recus["sha512"]:
                 tels_que_recus += 1
+            if hashlib.sha1(donnees).hexdigest() in alteres["sha1"] and hashlib.sha512(donnees).hexdigest() in alteres["sha512"]:
+                egaux_alteres += 1
     print(f"    cache : {fichiers} fichiers, {octets} octets, algorithmes des chemins {dict(algos)} ; "
-          f"empreinte égale au chemin : {conformes_chemin} ; égale à un corps reçu par le proxy (sha1 et sha512) : {tels_que_recus}")
+          f"empreinte égale au chemin : {conformes_chemin} ; égale à un corps reçu par le proxy (sha1 et sha512) : {tels_que_recus} ; "
+          f"égale à un corps altéré envoyé (sha1 et sha512) : {egaux_alteres}")
+    for algo, hexa, donnees in hors_chemin[:5]:
+        print(f"      empreinte différente du chemin : {algo}/{hexa[:16]}… ; {len(donnees)} octets ; égal à un corps altéré envoyé : "
+              f"{'oui' if hashlib.sha512(donnees).hexdigest() in alteres['sha512'] else 'non'}")

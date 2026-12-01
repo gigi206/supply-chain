@@ -1,0 +1,17 @@
+2026-12-01T20:10:44Z
+[2026-12-01T20:10:47Z] mode sec
+  E1 : /nix/store/a1cb32j9…-cdx-temoin-n-echec-e1.drv -> /nix/store/8m61q62d…-cdx-temoin-n-echec-e1 ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; creer 1
+    chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+  E2 : /nix/store/hfmy81q6…-cdx-temoin-n-echec-e2.drv -> /nix/store/jw6m0iaf…-cdx-temoin-n-echec-e2 ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; creer 0
+    chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+  E3 : /nix/store/xn3h7nh7…-cdx-temoin-n-echec-e3.drv -> /nix/store/dcw0z7gr…-cdx-temoin-n-echec-e3 ; outputHash absent ; creer 1
+    chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+  sortie de E1 égale au chemin fixe de l'empreinte fausse : oui ; de E2 : oui
+  poste : /etc/hosts 20 lignes, sha256 daaddbed01602187 ; /etc/resolv.conf présent, lignes nameserver 1 ; /etc/services présent ; ligne hosts de nsswitch.conf « hosts: files mdns4_minimal [NOTFOUND=return] dns mymachines » ; store réel : 12317 entrées
+  réglages vus par le client : sandbox = true;sandbox-fallback = true;ssl-cert-file = /etc/ssl/certs/ca-certificates.crt;
+[2026-12-01T20:10:47Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T20:10:47Z

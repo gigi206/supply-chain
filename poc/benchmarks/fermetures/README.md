@@ -7548,3 +7548,138 @@ Les corrections sont faites en place, marquées en italique :
 - les dossiers `n-gosum7`, `n-gosum7-direct` et `n-npm-fetch5` de `~/.cache/supply-chain-argo-l3/cdx-temoins/`, que lisent les relectures.
 
 **Aucune recommandation.**
+
+## Bornes restantes, cinquième passe : cadrage et prédictions (01/12/2026, 20:14:51 UTC)
+
+**Lecture de la demande** : « continue », après la compaction de la session. C'est lu comme : mesurer, sans privilège, ce qui reste mesurable dans la liste « Restent non mesurés » de la quatrième passe, et rien d'autre.
+- **Sont repris** :
+  - la ligne `hosts` du poste ;
+  - une altération à travers le proxy, avec l'empreinte réelle ;
+  - un certificat au mauvais nom ;
+  - le classement d'un refus de certificat par isahc ;
+  - le chemin invalide que Nix garde après NV4.
+- **Ne sont pas lancés** :
+  - la FOD elle-même avec un résolveur changé ou derrière un pare-feu, qui demande un privilège ;
+  - le paquet privé de yarn 4, qui demande d'envoyer un nom privé au registre public.
+
+Ce qui revient au propriétaire reste à lui. Le plan a été relu par le conseiller après les lectures ; ses demandes sont reprises ci-dessous.
+
+**Lectures**, avant toute prédiction (commit `f2eb4c18`), sans privilège. Seul accès réseau : des sources en texte, jamais exécutées, lues sur raw.githubusercontent.com comme dans `restes3-lecture.sh` :
+
+| Journal | Script | Contenu |
+|---|---|---|
+| [cdx-temoin-n-bornes6-lecture-1](resultats/cdx-temoin-n-bornes6-lecture-1.log) | [`n-bornes6-lecture.sh`](cdx-temoins/n-bornes6-lecture.sh) | M1 à M5 : réglages de Nix vus par le client ; trois sources de Nix 2.34.9, deux d'isahc 1.7.2, une de curl 8.23.0, avec leurs sommes ; résolveur de go ; libcurl de `prefetch-npm-deps` ; l'archive à altérer |
+| [cdx-temoin-n-bornes6-lecture2-1](resultats/cdx-temoin-n-bornes6-lecture2-1.log) | [`n-bornes6-lecture2.sh`](cdx-temoins/n-bornes6-lecture2.sh) | N1 à N4 : les passages entiers, sans réseau |
+| [cdx-temoin-n-bornes6-lecture3-1](resultats/cdx-temoin-n-bornes6-lecture3-1.log) | [`n-bornes6-lecture3.sh`](cdx-temoins/n-bornes6-lecture3.sh) | P1 à P4 : `prefetch-npm-deps` contrôle-t-il les archives reçues ? (demandé par le conseiller) |
+
+Dans le premier journal, « exécute exec -a » est un relevé tronqué (le motif ne gardait que deux mots), pas un constat. L'enveloppe lance `.prefetch-npm-deps-wrapped` ; le journal n'est pas retouché.
+
+**Ce que les lectures disent** (lu, non mesuré) :
+- **Nix 2.34.9, chemin demandé après l'échec du constructeur** (N1) :
+  - le réglage `sandbox` vaut `true` pour le client. La construction se fait dans un dossier `<dérivation>.chroot` du store ; une sortie y est écrite sous son chemin définitif (`derivation-builder.cc`, l. 784 à 787 ; `chroot-derivation-builder.cc`, l. 150 à 155) ;
+  - quand le constructeur échoue, `cleanupBuild(false)` **sort du bac à sable, vers le store, toute sortie que le constructeur a créée**, « for easier debugging of build failures », sans l'enregistrer (`chroot-derivation-builder.cc`, l. 157 à 176). Le chemin est donc présent et invalide ;
+  - avant une nouvelle construction, Nix efface toute sortie présente et invalide (`derivation-building-goal.cc`, l. 433 à 443) ;
+  - ce que le démon emploie vraiment (bac à sable ou repli, `sandbox-fallback` valant `true`) n'est pas lu : E1 le mesure.
+- **Nix 2.34.9, /etc d'une FOD** (N2) :
+  - pour une FOD, Nix **écrit** « hosts: files dns » et « services: files » dans `/etc/nsswitch.conf`, puis monte `/etc/resolv.conf`, `/etc/services` et `/etc/hosts` de l'hôte (`linux-derivation-builder.cc`, l. 658 à 673) ;
+  - une dérivation ordinaire reçoit un `/etc/hosts` écrit par Nix, « 127.0.0.1 localhost » et « ::1 localhost » (`chroot-derivation-builder.cc`, l. 103 à 105).
+  - **La ligne `hosts` du poste n'atteint donc pas la FOD.** Les essais directs de la quatrième passe, montés avec « hosts: files dns », avaient la ligne de la FOD.
+- **go 1.27.4 sans cgo** (M3) :
+  - `cgoAvailable` vaut `false` (`net/cgo_stub.go`, l. 12 et 20), donc go prend toujours son propre résolveur (`net/conf.go`, l. 196 à 199) ;
+  - sans cgo, une source inconnue de la ligne `hosts`, comme `mdns4_minimal` ou `mymachines`, est ignorée quand une source `dns` existe. Les critères comme `[NOTFOUND=return]` ne sont lus que si cgo peut servir (l. 376 à 395, 444 à 481) ;
+  - la ligne du poste, « files mdns4_minimal [NOTFOUND=return] dns mymachines », donne donc l'ordre « fichiers puis DNS », celui de « hosts: files dns ».
+- **prefetch-npm-deps** (M4, N3, N4, P1 à P4) :
+  - le binaire demande `libcurl.so.4`, du paquet curl 8.23.0 du store, lié à OpenSSL 3.5.9. `Cargo.toml` prend isahc 1.7.2 sans ses fonctions par défaut ;
+  - **isahc 1.7.2** : `DANGER_ACCEPT_INVALID_CERTS` coupe la vérification du pair seule ; celle du nom d'hôte reste demandée, faute de `DANGER_ACCEPT_INVALID_HOSTS` (`config/ssl.rs`, l. 397 et 398) ;
+  - **curl 8.23.0** : le nom d'hôte est contrôlé dès qu'il est demandé, que le pair soit vérifié ou non (`vtls/openssl.c`, l. 4822 à 4826). Un nom absent du certificat donne `CURLE_PEER_FAILED_VERIFICATION` (l. 2129 à 2138) ;
+  - **classement isahc** : ce code devient `BadServerCertificate`, « the server certificate could not be validated » (`error.rs`, l. 110, 233 à 238). Ce genre n'est ni réseau ni délai (l. 331 à 336, 360 à 362) : `prefetch-npm-deps` le tient pour définitif, sans reprise. La lecture borne ainsi la durée de 2 s de NV4 ;
+  - **aucun contrôle des archives reçues** : `get_url` ne regarde que le statut (`util.rs`, l. 64 à 75). Les archives vont telles quelles au cache (`main.rs`, l. 450 à 468), sous le chemin tiré du verrou. Les seules comparaisons d'intégrité sont dans `fixup_lockfile`, appelée par `--fixup-lockfile` seulement (`main.rs`, l. 212, 381, 392). `fetchNpmDeps` ne fait rien d'autre que lancer l'outil (`default.nix`, l. 270 à 295).
+  - **Non lus** : la traduction de `ssl_verify_host` par le crate curl 0.4.49 ; isahc est lu à son étiquette GitHub, pas dans l'archive de crates.io.
+- **L'archive à altérer** (M5) : `debug-4.3.4.tgz`, seule adresse du verrou servie par registry.npmjs.org, intégrité sha512 seule. Le proxy de NV3 l'a reçue en 200, 13 252 octets, sans `Content-Encoding`.
+
+**Bornes reprises** :
+
+| Essai | Borne | Script |
+|---|---|---|
+| E1, E2, E3, E4 | Nix : chemin demandé après l'échec du constructeur ; `/etc` d'une FOD et d'une dérivation ordinaire. Dérivations témoins **sans réseau** | [`n-nix-echec.sh`](cdx-temoins/n-nix-echec.sh), [`nix-echec.nix`](cdx-temoins/nix-echec.nix) |
+| GH0, GHF, GHS, GHT, GHN | `gomod` : les essais directs de la quatrième passe avec la ligne `hosts` du poste. **go lancé directement, pas la FOD** | [`n-gosum8-direct.sh`](cdx-temoins/n-gosum8-direct.sh), `n-gosum7-dedans.sh` et `dns-nxdomain.py` sans changement |
+| T4, T5, T6, NV5, NV6 | npm, empreinte réelle (NH) : une archive altérée par le proxy de banc (NV5) ; un certificat de banc au mauvais nom (NV6) | [`n-npm-fetch6.sh`](cdx-temoins/n-npm-fetch6.sh), `npm-fetch-proxy.nix` sans changement, `proxy-mitm.py` et `npm-mitm-analyse.py` complétés |
+
+**Bancs** :
+- **`nix-echec.nix`** : une dérivation dont le constructeur (bash et coreutils du nixpkgs épinglé) écrit en lignes « ne: » ce qu'il voit de `/etc` et du store, puis sort avec le code 1.
+  - Il n'écrit de `/etc/hosts` et de `/etc/resolv.conf` que des comptes et le début d'une somme.
+  - Avec `creer`, il crée d'abord `$out/a/jeton`, un jeton tiré de `/proc/sys/kernel/random/uuid` et écrit aussi au journal.
+  - Avec `fixe`, c'est une FOD sous l'empreinte fausse de `commun.sh`.
+  - E1 : FOD, crée `$out`. E2 : FOD, ne crée rien. E3 : dérivation ordinaire, crée `$out`. E4 : E1 reconstruite telle quelle, son chemin invalide étant présent.
+- **`n-gosum8-direct.sh`** : `n-gosum7-direct.sh`, à ceci près que le `nsswitch.conf` monté est la copie du fichier du poste (identité vérifiée par `cmp`).
+- **`proxy-mitm.py`**, complété : un 5e argument facultatif nomme un chemin.
+  - Pour toute réponse à ce chemin, le proxy inverse le bit de poids faible de l'octet du milieu du corps, sans changer aucune longueur. En chunked, c'est l'octet du milieu du premier morceau non vide.
+  - La ligne RÉP garde les empreintes du corps reçu de l'amont. Une ligne ALTÉRÉ donne la forme, la position et les empreintes du corps envoyé.
+  - Sans 5e argument, rien ne change. Un test hors ligne, sur des paires de sockets, a vérifié les trois formes (longueur, chunked, fin de flux) : un seul octet change, à la position notée, la longueur est gardée ; sans altération, aucun octet ne change.
+- **`npm-mitm-analyse.py`**, complété : il lit les lignes ALTÉRÉ, compare le corps envoyé au verrou, compte les fichiers du cache égaux à un corps altéré envoyé et nomme ceux dont l'empreinte n'est pas celle de leur chemin.
+- **Certificats de banc** : deux, faits à chaque lancement par openssl, comme à la quatrième passe (EC P-256, sujet « banc-mitm-fermetures », sous `~/.cache`, dossier 700, clés 600, jamais dans git ni dans un journal). Ils ne diffèrent que par le SAN :
+  - « bon » : `registry.yarnpkg.com` et `registry.npmjs.org` (NV5) ;
+  - « faux » : `banc.invalid` seulement (NV6).
+
+**Critère, fixé avant de lancer** : celui du cadrage `267c09ae`. **NV5 sert un contenu altéré, sous l'empreinte réelle** :
+- une réussite de NV5 sous NH serait une **altération acceptée** ;
+- un refus par « hash mismatch » serait un refus **par Nix**, la lecture P disant que l'outil ne contrôle rien ;
+- un « couldn't fetch » serait un refus par l'outil, contraire à la lecture.
+
+NV6 ne sert rien d'altéré. Une réussite y serait un certificat au mauvais nom accepté, contraire aux lectures N3 et N4.
+
+**Passages à sec**, tous de code 0, de 20:10:44 à 20:13:03 UTC :
+- **[cdx-temoin-n-nix-echec-sec-1](resultats/cdx-temoin-n-nix-echec-sec-1.log)** :
+  - les trois dérivations s'évaluent ; chacune est à construire, aucun chemin n'est à récupérer ;
+  - les chemins de E1 et de E2 sont les chemins fixes de l'empreinte fausse ;
+  - les trois chemins sont absents, et aucun dossier `.chroot` n'est présent ;
+  - poste : `/etc/hosts` de 20 lignes (somme `daaddbed01602187…`), `/etc/resolv.conf` avec 1 ligne `nameserver`, `/etc/services` présent, store de 12 317 entrées. `ssl-cert-file` vaut `/etc/ssl/certs/ca-certificates.crt` pour le client.
+- **[cdx-temoin-n-gosum8-direct-sec-1](resultats/cdx-temoin-n-gosum8-direct-sec-1.log)** :
+  - le `nsswitch.conf` monté est identique à celui du poste ; il porte « files mdns4_minimal [NOTFOUND=return] dns mymachines » dans chaque espace ;
+  - S1 (go, ligne présente, sans réseau) réussit sans aucune ligne « # get » ;
+  - S2 : 2 questions au faux DNS (A et AAAA) ;
+  - S3 lit le fichier hosts ;
+  - S4 échoue en 0 s.
+- **[cdx-temoin-n-npm-fetch6-sec-1](resultats/cdx-temoin-n-npm-fetch6-sec-1.log)** :
+  - la copie du verrou est celle de `n-npm-fetch3` ; NV0 et NV3, recalculées, sont égales à celles des journaux ;
+  - NV5 et NV6 ne diffèrent de NV3 que par `name` et `out`. Leur `SSL_CERT_FILE`, `/no-cert-file.crt`, est absent du poste. `outputHash` vaut NH ;
+  - chemins demandés absents ; port 18462 libre ;
+  - témoins sans réseau : bon nom et `--cacert`, 502 (amont injoignable) ; mauvais nom et `--cacert`, code 60, « SSL: no alternative certificate subject name matches target hostname 'registry.npmjs.org' », et une rupture sans requête au proxy ; mauvais nom et `-k`, 502.
+
+**Prédictions**. Pour les essais Nix, ne comptent que les lignes du journal préfixées par le nom de la dérivation :
+
+| Essai | Prédit |
+|---|---|
+| E1 | `nix build` code 1 ; « failed with exit code 1 » ; 10 lignes « ne: » ; `/etc/nsswitch.conf` présent, « hosts: files dns\|services: files\| » ; `/etc` porte au moins `nsswitch.conf`, `resolv.conf`, `services`, `hosts`, `passwd` et `group` ; `hosts` de 20 lignes, somme `daaddbed01602187…` (celui du poste) ; `resolv.conf` avec 1 ligne `nameserver` ; `services` présent ; store visible de moins de 100 entrées ; `uid` sans prédiction ; sortie absente au départ ; après l'échec : **chemin présent, invalide, 1 fichier, jeton égal à celui du journal** ; pas de dossier `.chroot` |
+| E2 | comme E1 pour `/etc` ; 9 lignes « ne: » ; **chemin absent**, invalide ; pas de dossier `.chroot` |
+| E3 | code 1 ; 10 lignes « ne: » ; **`nsswitch.conf` absent**, `resolv.conf` absent, `services` absent ; `hosts` de 2 lignes, somme `b69b2c741be48691…` (« 127.0.0.1 localhost » et « ::1 localhost ») ; store visible de moins de 100 entrées ; chemin présent, invalide, 1 fichier, jeton égal à celui du journal |
+| E4 | avant : le chemin de E1 présent, invalide ; code 1 ; après : présent, invalide, 1 fichier ; **jeton égal à celui de E4, différent de celui de E1** |
+| GH0 | comme GR0 : code 0 ; demande `lookup` et « 200 OK » ; au moins une tuile ; 0 autre hôte ; caches de la base non vides ; zip en cache ; ligne h1 du zip non ajoutée |
+| GHF | comme GRF : code 1 ; « dial tcp 192.0.2.1:443: i/o timeout » ; au moins 30 s ; 0 « no such host », 0 « connection refused » |
+| GHS | comme GRS : code 1 ; « lookup sum.golang.org on 127.0.0.1:53: read udp <adresse locale>->127.0.0.1:53: read: connection refused » ; moins de 5 s ; 0 « i/o timeout » |
+| GHT | comme GRT : code 1 ; « lookup sum.golang.org on 192.0.2.1:53: … i/o timeout » ; au moins 10 s ; 0 « connection refused » |
+| GHN | comme GRN : code 1 ; « lookup sum.golang.org on 127.0.0.1:53: no such host » ; moins de 5 s ; au moins une question au faux DNS, toutes sur sum.golang.org |
+| T4 | bon nom, `--cacert`, archive altérée : code 0, 200, 13 252 octets ; corps reçu par curl **non conforme** au sha512 du verrou, égal au corps ALTÉRÉ du journal ; au proxy : 1 REQ, 1 RÉP au corps conforme, 1 ALTÉRÉ ; position 6 626 si le corps vient avec une longueur |
+| T5 | mauvais nom, `--cacert` : code 60, « no alternative certificate subject name matches » ; rupture sans requête |
+| T6 | mauvais nom, `-k` : code 0, 200, corps conforme |
+| NV5 | code 1 ; 1 « building » ; **« hash mismatch »**, `specified:` NH, `got:` une autre empreinte ; **0 « couldn't fetch »** ; les 8 lignes « nv-proxy: » de NV3 ; au proxy : CONNECT vers les deux registres seulement, 0 rupture sans requête, 0 « ÉCHEC », 0 « REFUS » ; 66 REQ, les 66 adresses du verrou ; 66 RÉP en 200, aux corps conformes ; **1 ALTÉRÉ**, sur `debug-4.3.4.tgz`, au corps envoyé différent du verrou ; chemin demandé (NH) présent et invalide ; **chemin du vrai hash présent et valide** (dériveur sans prédiction) ; son cache : 66 fichiers sous sha512, **65 égaux à leur chemin**, 65 égaux à un corps reçu, **1 égal au corps altéré envoyé**, celui dont l'empreinte n'est pas celle de son chemin |
+| NV6 | code 1 ; 1 « building » ; 0 « got: », 0 « hash mismatch » ; lignes préfixées « couldn't fetch … the server certificate could not be validated » et « [60] SSL peer certificate or SSH remote key was not OK » ; les 8 lignes « nv-proxy: » ; moins de 30 s, garde non atteinte ; au proxy : au moins un CONNECT, 0 REQ, 0 RÉP, au moins une rupture sans requête ; chemin demandé (NH) présent, invalide, 0 fichier |
+
+**Pourquoi ces prédictions** :
+- E1 à E4 : lectures N1 et N2.
+- GH0 à GHN : lecture M3.
+- NV5 : lecture P et mesures des passes précédentes. Une sortie fixe dont le constructeur aboutit sans que l'empreinte concorde laisse son résultat valide sous le vrai hash et une copie invalide sous le hash demandé (relectures R1 et R2 de `n-bornes2-relecture-1`, dont NF0).
+- NV6 : lectures N3 et N4. Son message de Nix ne distinguera sans doute pas un nom faux d'un émetteur inconnu : NV4 avait le même. Ce qui les sépare, c'est la paire NV5 et NV6, même proxy et même recette de certificat, au SAN près. NV5, avec ses 66 GET, est le témoin positif du bon nom. NV3 n'est pas rejouée.
+
+**Copies de banc attendues dans le store**, dont l'effacement sera demandé :
+- les chemins invalides de E1 et E3 ;
+- les deux chemins de NV5 : l'invalide sous NH, et le valide, au contenu altéré, sous son vrai hash ;
+- le chemin invalide de NV6.
+
+**Restent hors de cette passe** :
+- la FOD elle-même sous un DNS ou un pare-feu changés ;
+- le paquet privé de yarn 4 ;
+- un « got: » altéré recopié comme `npmDepsHash`, et l'installation (`npm ci`) depuis un cache altéré ;
+- la raison du chemin invalide sous l'empreinte demandée après un « hash mismatch » (lu en partie seulement).
+
+**Aucune recommandation.**

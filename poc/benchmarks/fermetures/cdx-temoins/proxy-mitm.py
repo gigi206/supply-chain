@@ -18,6 +18,12 @@
 #   FERMÉ <cible> requêtes <n>            fin du tunnel ;
 #   REFUS ... (405)                       toute méthode autre que CONNECT ;
 #   ERREUR <type>                         toute autre exception.
+# (Ajouté le 01/12/2026 pour la cinquième passe : 5e argument facultatif, un chemin sans partie requête, par exemple
+#  /debug/-/debug-4.3.4.tgz. Pour toute réponse à ce chemin, le proxy inverse le bit de poids faible de l'octet du milieu
+#  du corps (du premier morceau non vide en chunked) avant de l'envoyer au client, sans changer aucune longueur. La ligne
+#  RÉP garde les empreintes du corps reçu de l'amont ; une ligne de plus est écrite :
+#   ALTÉRÉ <hôte> <chemin> forme <longueur|chunked|fin> octet <position> longueur <octets> sha1 <hex> sha512 <hex>
+#  avec les empreintes du corps envoyé au client. Sans 5e argument, rien ne change.)
 import hashlib
 import socket
 import ssl
@@ -25,6 +31,7 @@ import sys
 import threading
 
 port, journal, certificat, cle = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
+a_alterer = sys.argv[5] if len(sys.argv) > 5 else None
 verrou = threading.Lock()
 numero = [0]
 
@@ -91,8 +98,14 @@ def chemin_seul(cible):
     return cible.split("?", 1)[0].split("#", 1)[0]
 
 
-def relayer_reponse(amont, client, methode):
-    """Relaie une réponse ; rend (statut, champs, corps, fermer)."""
+def basculer(x, i):
+    """Copie de x dont le bit de poids faible de l'octet i est inversé (cinquième passe)."""
+    return x[:i] + bytes([x[i] ^ 0x01]) + x[i + 1:]
+
+
+def relayer_reponse(amont, client, methode, alterer=False):
+    """Relaie une réponse ; rend (statut, champs, corps reçu, fermer, altération ou None).
+    L'altération (cinquième passe) est (forme, position, corps envoyé)."""
     tete = amont.jusqua(b"\r\n\r\n")
     if tete is None:
         raise ConnectionError("réponse amont incomplète")
@@ -100,9 +113,11 @@ def relayer_reponse(amont, client, methode):
     premiere, champs = entetes(tete)
     statut = int(premiere.split()[1])
     corps = b""
+    envoye = b""
+    alteration = None
     fermer = champs.get("connection", "").lower() == "close"
     if methode == "HEAD" or statut in (204, 304) or 100 <= statut < 200:
-        return statut, champs, corps, fermer
+        return statut, champs, corps, fermer, alteration
     if "chunked" in champs.get("transfer-encoding", "").lower():
         while True:
             ligne = amont.jusqua(b"\r\n")
@@ -120,16 +135,30 @@ def relayer_reponse(amont, client, methode):
                         break
                 break
             morceau = amont.exactement(taille + 2)
-            client.sendall(morceau)
-            corps += morceau[:-2]
-    elif "content-length" in champs:
-        corps = amont.exactement(int(champs["content-length"]))
-        client.sendall(corps)
+            donnees = morceau[:-2]
+            if alterer and alteration is None:
+                alteration = ("chunked", len(corps) + taille // 2)
+                donnees_envoyees = basculer(donnees, taille // 2)
+            else:
+                donnees_envoyees = donnees
+            client.sendall(donnees_envoyees + morceau[-2:])
+            corps += donnees
+            envoye += donnees_envoyees
     else:
-        corps = amont.tout()
-        client.sendall(corps)
-        fermer = True
-    return statut, champs, corps, fermer
+        if "content-length" in champs:
+            corps, forme = amont.exactement(int(champs["content-length"])), "longueur"
+        else:
+            corps, forme = amont.tout(), "fin"
+            fermer = True
+        if alterer and corps:
+            alteration = (forme, len(corps) // 2)
+            envoye = basculer(corps, len(corps) // 2)
+        else:
+            envoye = corps
+        client.sendall(envoye)
+    if alteration is not None:
+        alteration = (alteration[0], alteration[1], envoye)
+    return statut, champs, corps, fermer, alteration
 
 
 def client(c):
@@ -192,10 +221,14 @@ def client(c):
                     t.sendall(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
                     break
             amont.s.sendall(tete + corps_req)
-            statut, rep, corps, fermer = relayer_reponse(amont, t, methode)
+            statut, rep, corps, fermer, alteration = relayer_reponse(amont, t, methode, a_alterer == chemin)
             note(f"n{n} RÉP {hote} {chemin} statut {statut} longueur {len(corps)} "
                  f"encodage {rep.get('content-encoding', 'aucun')} "
                  f"sha1 {hashlib.sha1(corps).hexdigest()} sha512 {hashlib.sha512(corps).hexdigest()}")
+            if alteration is not None:
+                forme, position, envoye = alteration
+                note(f"n{n} ALTÉRÉ {hote} {chemin} forme {forme} octet {position} longueur {len(envoye)} "
+                     f"sha1 {hashlib.sha1(envoye).hexdigest()} sha512 {hashlib.sha512(envoye).hexdigest()}")
             if fermer or champs.get("connection", "").lower() == "close":
                 break
         note(f"n{n} FERMÉ {cible} requêtes {requetes}")

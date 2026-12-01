@@ -1,0 +1,40 @@
+2026-12-01T20:12:57Z
+[2026-12-01T20:12:57Z] mode sec ; « got: » de NV0 (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch6/src
+  verrou identique à celui de n-npm-fetch3 : oui
+  NV0 recalculée égale à NF0 (journal cdx-temoin-n-npm-fetch2-1.log) : oui
+  NV3 recalculée égale à celle du journal n-npm-fetch5-1 : oui
+  NV5 : /nix/store/lny6cnsqh4fyd0h7f9sg2wz6ycyijvsa-cdx-temoin-n-npm-nv5-npm-deps.drv
+  NV6 : /nix/store/iqbssbb490066h9hgn9435jm7jd1s2gf-cdx-temoin-n-npm-nv6-npm-deps.drv
+  clés d'env qui diffèrent entre NV3 et NV5 : name out ; entre NV3 et NV6 : name out
+  nv5 : SSL_CERT_FILE /no-cert-file.crt (présent sur le poste : non) ; outputHash sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; port du proxy dans preBuild : HTTPS_PROXY=http://127.0.0.1:18462
+  nv6 : SSL_CERT_FILE /no-cert-file.crt (présent sur le poste : non) ; outputHash sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; port du proxy dans preBuild : HTTPS_PROXY=http://127.0.0.1:18462
+  chemin demandé de NV5 /nix/store/i5xcb9in…-cdx-temoin-n-npm-nv5-npm-deps : absent, invalide ; égal à la sortie de la dérivation : oui
+  chemin demandé de NV6 /nix/store/kyjp3mng…-cdx-temoin-n-npm-nv6-npm-deps : absent, invalide ; égal à la sortie de la dérivation : oui
+  archive à altérer : /debug/-/debug-4.3.4.tgz ; adresses du verrou sur registry.npmjs.org : 1 ; dont celle-ci : 1
+  port à l'écoute : 18462 0
+  certificat « bon » : openssl code 0 ; subject=CN=banc-mitm-fermetures ; SAN  DNS:registry.yarnpkg.com, DNS:registry.npmjs.org ; basicConstraints  CA:TRUE ; clé : droits 600
+  certificat « faux » : openssl code 0 ; subject=CN=banc-mitm-fermetures ; SAN  DNS:banc.invalid ; basicConstraints  CA:TRUE ; clé : droits 600
+  dossier des certificats : droits 700
+[2026-12-01T20:13:01Z] témoins du proxy à terminaison TLS, sans réseau (espace réseau neuf, lo seule)
+  t1 : curl code 0 ; statut 502 ; 
+    | écoute 127.0.0.1:18462
+    | n1 CONNECT registry.npmjs.org:443
+    | n1 REQ GET registry.npmjs.org /temoin-banc ae=aucun
+    | n1 ÉCHEC registry.npmjs.org:443 gaierror (502)
+    | n1 FERMÉ registry.npmjs.org:443 requêtes 1
+  t2 : curl code 60 ; statut 000 ; curl: (60) SSL: no alternative certificate subject name matches target hostname 'registry.npmjs.org'
+    | écoute 127.0.0.1:18462
+    | n1 CONNECT registry.npmjs.org:443
+    | n1 RUPTURE registry.npmjs.org:443 après 0 requêtes (BrokenPipeError)
+    | n1 FERMÉ registry.npmjs.org:443 requêtes 0
+  t3 : curl code 0 ; statut 502 ; 
+    | écoute 127.0.0.1:18462
+    | n1 CONNECT registry.npmjs.org:443
+    | n1 REQ GET registry.npmjs.org /temoin-banc ae=aucun
+    | n1 ÉCHEC registry.npmjs.org:443 gaierror (502)
+    | n1 FERMÉ registry.npmjs.org:443 requêtes 1
+  code de unshare : 0
+[2026-12-01T20:13:03Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T20:13:03Z
