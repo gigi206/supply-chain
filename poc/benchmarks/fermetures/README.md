@@ -5353,3 +5353,54 @@ Le message de `88c3fea7` dit « envoyé à tous les ports de l'hôte ». Un seul
 **À relire avant toute poussée, en plus** : ce passage. La décision sur le constat M2 reste ouverte.
 
 **Aucune recommandation.**
+
+## Restes, quatrième passe : cadrage et prédictions (01/12/2026, 10:28:48 UTC)
+
+**Demande du propriétaire** : « continue », après les verdicts des restes qui demandent `sudo`. Lue comme : lancer les deux restes encore ouverts que la session peut lancer sans `sudo` ni installation.
+
+**Lancés dans cette passe** :
+- **Un miroir par empreinte qui exige lui-même des identifiants** : script [`restes4.sh`](cdx-temoins/restes4.sh), MA0 à MA5.
+- **`builtins.fetchurl` en évaluation pure**, et ce que sbomnix voit d'un fichier ainsi téléchargé : même script, BP0 à BP6b.
+- **Lectures faites pendant ce cadrage, relues au journal** : script [`restes4-lecture.sh`](cdx-temoins/restes4-lecture.sh), L1 à L8, journal [cdx-temoins-restes4-lecture-1](resultats/cdx-temoins-restes4-lecture-1.log) (10:25:36 UTC).
+
+**Restent hors de cette passe** :
+- deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06 : ils reviennent au propriétaire.
+- Un miroir qui exige des identifiants, servi par les voies du démon : `netrcImpureEnvVars`, ou `builtin:fetchurl` avec le `netrc-file` et les `hashed-mirrors` du démon. Elles demandent `sudo`.
+
+**Montage** :
+- **Serveurs**, tous sur la boucle locale :
+  - `serveur-auth.py` en HTTPS auto-signé sur 127.0.0.1:18443, avec le scénario basique du corpus, pour les essais BP ;
+  - `serveur-miroir.py` en HTTP, qui exige le basique du même scénario, sur 127.0.0.2:18446 (MA1 à MA4) et sur 127.0.0.1:18449 (MA5) ;
+  - `serveur-miroir.py` sans option sur 127.0.0.1:18450, pour le contrôle MA0 seulement.
+- **URL principale des essais MA** : `http://127.0.0.1:18447/…`, où rien n'écoute. La liste des miroirs de chaque essai ne nomme que le miroir privé, et le journal l'affiche : `tarballs.nixos.org` n'est pas interrogé.
+- **`serveur-miroir.py`** reçoit deux options :
+  - `exiger` demande le basique de la première entrée d'un verrou, et répond 401 sinon. Le journal note alors « absente », « Basic juste » ou « fausse », jamais une valeur ;
+  - `hote` change l'adresse d'écoute, limitée à 127.0.0.0/8.
+  - Sans elles, rien ne change (contrôle MA0).
+- **`generic-auth.nix`** reçoit `netrcHote`, l'hôte de la ligne `machine` du netrc. Absent, il garde 127.0.0.1 : MA0 contrôle que les dérivations de GA1, GA3, M1 et M2 ne changent pas.
+- **Sorties neuves** : les noms dans le store portent `r4-<n>`, et chaque essai dit si sa sortie était absente du store avant lui. Sinon, un chemin déjà valide réussirait sans requête et ne prouverait rien.
+- **`builtins.fetchurl`** : sans `--impure`, avec le netrc du client par `--option netrc-file` et l'autorité du témoin. Le netrc est dans `~/.cache`, dossier 0700, fichier 0600.
+- **Flake de BP5** : un flake `path:`, lu avec `--no-write-lock-file`. Son dossier ne contient que `flake.nix`, sans identifiant, car il est copié dans le store.
+
+**Prédictions** : en tête du script, commitées avant le lancement. En bref :
+- **Miroir qui exige des identifiants** :
+  - MA1, sans identifiant : échec. Le miroir reçoit une seule requête HEAD, sans en-tête, 401, et aucun GET. Le journal de construction le dit, car le code n'est pas 404 (`builder.sh`, l. 117-120, journal de lecture L2).
+  - MA2, par `curlOptsList` : réussite.
+  - MA3, par `netrcPhase` qui nomme l'hôte du miroir : réussite.
+  - MA4, par `netrcPhase` qui ne nomme que l'hôte de l'URL principale : échec, comme MA1.
+  - MA5, par `netrcPhase` qui nomme 127.0.0.1, avec le miroir sur un autre port de cet hôte : réussite.
+- **`builtins.fetchurl` en évaluation pure** :
+  - BP1 réussit avec une requête juste, sans dériveur, et sans identifiant de plus dans les caches de Nix.
+  - BP2, sans somme : refusé avant toute requête. Le message est lu en L6.
+  - BP3, BP1 relancé : 0 requête, le chemin étant déjà valide.
+  - BP4, somme fausse : échec après une requête. Que le fichier entre quand même dans le store sous sa vraie somme est incertain.
+  - BP5, dans un flake : réussite, et aucun identifiant dans la copie du flake.
+- **sbomnix** :
+  - BP6a, sur le fichier sans dériveur : échec, faute de dériveur (L8).
+  - BP6b, `--buildtime` sur une dérivation qui le prend pour `src` : incertain. Le fichier est absent du SBOM, ou il y figure sans version, sans `nix:fetch_url` ni licence.
+
+**Bornes** : basique seulement ; miroir en HTTP ; une paire d'hôtes, 127.0.0.1 et 127.0.0.2, sur la boucle locale ; Nix 2.34.9, nixpkgs `9de57ddb`, sbomnix 1.10.0.
+
+**À savoir avant le lancement** : comme celle de M2, les dérivations de MA2 à MA5 porteront en clair les identifiants d'essai du corpus.
+
+**Aucune recommandation.**

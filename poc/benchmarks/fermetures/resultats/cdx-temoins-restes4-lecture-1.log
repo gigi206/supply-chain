@@ -1,0 +1,142 @@
+2026-12-01T10:25:36Z
+[2026-12-01T10:25:36Z] L1 : builder.sh, netrc et options de curl (l. 36-46)
+  if ! [ -f "$SSL_CERT_FILE" ]; then
+      curl+=(--insecure)
+  fi
+  
+  # NOTE:
+  # `netrcPhase` should not attempt to access builder.sh implementation details (e.g., the `${curl[@]}` array),
+  # The implementation detail could change in any Nixpkgs revision, including backports.
+  if [[ -n "${netrcPhase-}" ]]; then
+      runPhase netrcPhase
+      curl+=(--netrc-file "$PWD/netrc")
+  fi
+[2026-12-01T10:25:36Z] L2 : builder.sh, miroirs par empreinte (l. 100-123)
+      local mirror
+      for mirror in "${_mirror_hashedMirrors[@]}"; do
+          local url="$mirror/$outputHashAlgo/$outputHash"
+          if "${curl[@]}" --retry 0 --connect-timeout "${NIX_CONNECT_TIMEOUT:-15}" \
+              --fail --silent --show-error --head "$url" \
+              --write-out "%{http_code}" --output /dev/null > code 2> log; then
+              # Directly download to $out, because postFetch doesn't need to run,
+              # since hashed mirrors provide pre-built derivation outputs.
+              tryDownload "$url" "$out"
+  
+              # We skip postFetch here, because hashed-mirrors are
+              # already content addressed. So if $outputHash is in the
+              # hashed-mirror, changes from ‘postFetch’ would already be
+              # made. So, running postFetch will end up applying the
+              # change /again/, which we don’t want.
+              if test -n "$success"; then finish skipPostFetch; fi
+          else
+              # Be quiet about 404 errors, which we interpret as the file
+              # not being present on this particular mirror.
+              if test "$(cat code)" != 404; then
+                  echo "error checking the existence of $url:"
+                  cat log
+              fi
+          fi
+[2026-12-01T10:25:36Z] L3 : builder.sh, ordre des essais (l. 217-219)
+  set +o noglob
+  
+  if test -z "$preferHashedMirrors"; then
+[2026-12-01T10:25:36Z] L4 : default.nix, netrc
+  186:      # Shell code to build a netrc file for BASIC auth
+  187:      netrcPhase ? null,
+  190:      # needed for netrcPhase
+  191:      netrcImpureEnvVars ? [ ],
+  345:              || netrcPhase != null
+  387:      impureEnvVars = impureEnvVars ++ netrcImpureEnvVars;
+[2026-12-01T10:25:36Z] L5 : nix eval sans --impure, puis avec : builtins ? currentTime
+  sans : false ; avec : true
+[2026-12-01T10:25:36Z] L6 : builtins.fetchurl sans somme, sans --impure, vers 127.0.0.1:18447 (rien n'y écoute)
+  error:
+         … while calling the 'fetchurl' builtin
+           at «string»:1:1:
+              1| builtins.fetchurl { url = "http://127.0.0.1:18447/x"; }
+               | ^
+         error: in pure evaluation mode, 'fetchurl' requires a 'sha256' argument
+  code 1
+[2026-12-01T10:25:36Z] L7 : sbomnix, arêtes de construction (closure.py l. 103-141)
+  def derivation_dependencies_df(drv_infos):
+      """Return build-time dependency edges from recursive derivation JSON."""
+      rows = []
+      for target_path, drv_info in drv_infos.items():
+          for src_path in _iter_input_paths(drv_info, target_path):
+              rows.append(
+                  {
+                      cols.SRC_PATH: src_path,
+                      "src_pname": store_path_label(src_path),
+                      cols.TARGET_PATH: target_path,
+                      "target_pname": store_path_label(target_path),
+                  }
+              )
+      return dependency_rows_to_dataframe(rows)
+  
+  
+  def dependency_rows_to_dataframe(rows, columns=DEPENDENCY_COLUMNS):
+      """Return sorted dependency dataframe from row dictionaries."""
+      df_deps = pd.DataFrame.from_records(rows, columns=pd.Index(columns))
+      if not df_deps.empty:
+          df_deps.drop_duplicates(inplace=True)
+          df_deps.sort_values(
+              by=["src_pname", cols.SRC_PATH, "target_pname", cols.TARGET_PATH],
+              inplace=True,
+          )
+      return df_deps
+  
+  
+  def store_path_label(path):
+      """Return the Nix store graph-style label for a store path."""
+      basename = str(path).rstrip("/").rsplit("/", maxsplit=1)[-1]
+      _hash, separator, name = basename.partition("-")
+      return name if separator else basename
+  
+  
+  def _iter_input_paths(drv_info, target_path=None):
+      """Yield validated input derivation and source paths from derivation JSON."""
+      yield from nix_derivation_input_drv_paths(target_path, drv_info)
+      yield from nix_derivation_input_src_paths(target_path, drv_info)
+[2026-12-01T10:25:36Z] L8 : sbomnix, recherche du dériveur (derivers.py l. 17-56)
+  def is_loadable_deriver_path(path):
+      """Return whether path names an existing Nix derivation file."""
+      return (
+          isinstance(path, str)
+          and path != "unknown-deriver"
+          and path.endswith(".drv")
+          and os.path.exists(path)
+      )
+  
+  
+  def find_deriver(path):
+      """Return drv path for the given nix store artifact path."""
+      LOG.log(LOG_SPAM, path)
+      if path.endswith(".drv"):
+          return path
+      cmd = nix_cmd("derivation", "show", path)
+      ret = exec_cmd(cmd, raise_on_error=False, log_error=False)
+      if not ret:
+          LOG.log(LOG_SPAM, "Deriver not found for '%s'", path)
+          return None
+      qvd_json_keys = list(
+          parse_nix_derivation_show(ret.stdout, store_path_hint=path).keys()
+      )
+      if not qvd_json_keys:
+          LOG.log(LOG_SPAM, "Not qvd_deriver for '%s'", path)
+          return None
+      qvd_deriver = qvd_json_keys[0]
+      LOG.log(LOG_SPAM, "qvd_deriver: %s", qvd_deriver)
+      if is_loadable_deriver_path(qvd_deriver):
+          return qvd_deriver
+  
+      if qvd_deriver and qvd_deriver != "unknown-deriver":
+          raise RuntimeError(
+              f"Deriver `{qvd_deriver}` does not exist.  "
+              f"Couldn't find deriver for path `{path}`"
+          )
+      raise RuntimeError(
+          "Cannot determine deriver. Is this really a path into the nix store?",
+          path,
+      )
+CODE DE SORTIE 0
+2026-12-01T10:25:36Z
