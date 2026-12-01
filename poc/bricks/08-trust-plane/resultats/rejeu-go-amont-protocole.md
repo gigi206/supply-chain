@@ -385,3 +385,23 @@ pas. J'ai relu par `git grep` qui lit la partie deb de `poc/packaging` (`debian/
 
 D1 est donc sans effet sur le rejeu lui-même. Ses effets touchent des scripts de mesure figés des briques closes, à lister en
 réserve dans le commit de D1. Suite : D2 (liste revue), D3 (`g7-etat.sh`), D4 (en-têtes de `rejeu.sh`).
+
+## Additif (note de 2026-12-01T11:54:02Z) : D3 et D4 faits, D2 tenue à sec
+
+**D3, élargie à la l. 30.** La relecture de `g7-etat.sh` a montré que la l. 30 était périmée elle aussi : `IMAGE` (`3a7ca1b1`)
+n'est plus la cible du CronJob `scan-sample-app` depuis la 07c (`f5e6bcb0`, `s6a.sh` l. 55). La v3 corrige donc les l. 30 et
+32 (`f5e6bcb0` et `17cc214b`, digests repris des fichiers), et garde `DEB1` (`039949f9`) comme témoin du Zot du 20/11 : un 404
+est attendu après un rejeu, et le script le lit sans échouer (`code` rend le code HTTP). Contrôles : syntaxe, shellcheck (les
+deux avis existaient en v2), diff de 3 lignes changées et 3 lignes d'en-tête. Le script n'est pas lancé. Empreinte : v2
+`a12f0653…`, v3 `6ee60bd0…`. Seule la tâche `supply-chain-g7-premiere-suppression`, désactivée depuis le 23/11 et jamais
+lancée, attend la v2 : elle s'arrêterait à son étape 1. Elle n'est pas touchée.
+
+**D4.** Un additif daté dans l'en-tête de `rejeu.sh` dit de ne pas lancer le rejeu en l'état. Le bloc 06 y reconstruit encore
+`60f25f5c`, et le script frère du bloc 07d n'est pas encore écrit. Seuls des commentaires changent ; la syntaxe est valide.
+
+**D2, tenue à sec** ([prédictions et résultat](rejeu-go-amont-d2-predictions.md), 12 OK). Le retrait de `746c2e11` et de
+`3726ff0b` laisse les 39 tests de la porte et les trois tâches du deb `17cc214b`. Seules des étapes de mesure de la 07d,
+hors rejeu, les lisent encore. **Non appliquée** : c'est un changement de politique, soumis au propriétaire.
+
+**D1 reste à appliquer.** Elle n'a été que relue (additif de 11:01:54Z). B9 attend `d4b7f14c` depuis `poc/packaging` « après
+la bascule », et l'ordre place D1 avant B10. D1 vient donc avant les prédictions du rejeu entier.

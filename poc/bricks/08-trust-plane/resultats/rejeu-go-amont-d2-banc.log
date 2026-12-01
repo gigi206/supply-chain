@@ -1,0 +1,25 @@
+# rejeu-go-amont-d2-banc.sh, 2026-12-01T11:53:58Z, dépôt 5eeeaa29
+ec v0.10.42 ; bibliothèque ebd3fbd270297c15f590f4023360465ffb41d4fe
+## A  entrées
+OK   A1 taches.yml : sha256 : 95a9f5faa9f65411362a8c26135cbd40b52f0b0c42a73f2928f00bfa6018a15d
+OK   A2 références ref: sha256: : 23
+OK   A3 746c2e11 et 3726ff0b, lignes ref : 1 1
+## V  variante
+OK   V1 diff : lignes retirées, lignes ajoutées : 2 0
+OK   V2 références de la variante : 21
+OK   V3 746c2e11 et 3726ff0b dans la variante : 0
+## T  ec opa test (bibliothèque du commit de la porte, sans ses tests)
+OK   T1 ec opa check (variante) : OK
+OK   T head : tests PASS : 39/39
+OK   T d2 : tests PASS : 39/39
+## P  tâches de la provenance du deb 17cc214b
+provenance archivée : sujet 17cc214b
+tâche : construire-deb sha256:fc29f221
+tâche : preparer-deb sha256:588617b8
+tâche : publier-image sha256:d21931f3
+OK   P1 tâches de la provenance dans la variante : 3/3
+## L  lecteurs hors du rejeu sous (b)
+OK   L1 CB06 (pipeline-go.sh) et CD06 (construction-go-4.sh) lus dans : etape_prealables() | etape_prealables()
+OK   L2 porte-go-9.sh : 3726ff0b et 746c2e11 lus dans : etape_poser()
+dossier du banc effacé : oui
+bilan : 12 OK, 0 KO

@@ -45,3 +45,19 @@ Bilan prédit : 12 OK, 0 KO. Durée : moins d'une minute.
 
 Non couvert : le Job de la porte lui-même (`ec validate` avec `trusted_task` de la bibliothèque, dans le cluster), la
 ConfigMap posée par J6 (rendue du fichier au moment du rejeu), et le commentaire de la l. 110 (texte seulement).
+
+## Résultat (note de 2026-12-01T11:54:02Z)
+
+Passage unique lancé à 11:53:58Z sur le dépôt `5eeeaa29`. Journal : [rejeu-go-amont-d2-banc.log](rejeu-go-amont-d2-banc.log).
+Bilan : 12 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- T : les 39 tests de la porte passent avec la liste réduite comme avec celle de HEAD. Ils ne dépendent pas de la présence
+  de `3726ff0b` dans la liste.
+- P : la provenance du deb `17cc214b` cite trois tâches, `preparer-deb@588617b8`, `construire-deb@fc29f221` et
+  `publier-image@d21931f3`. Toutes trois restent dans la liste réduite.
+- L : les deux digests ne sont plus lus que par les `prealables` de `pipeline-go.sh` et de `construction-go-4.sh`, et par
+  `porte-go-9.sh poser`. Ce sont des étapes de mesure de la 07d, hors du rejeu sous (b).
+
+Verdict : **D2 tenue à sec.** Le retrait ne change ni les tests de la porte ni le jugement des tâches du deb en service. Il
+rendrait refusées les trois étapes ci-dessus si on les relançait ; c'est une réserve à écrire dans le commit de D2. D2 change
+la politique : il attend l'accord du propriétaire.
