@@ -197,3 +197,48 @@ des clés de `nix-transit/`. Rien n'est reporté ni fusionné.
 dossier, comparés à la constante `2dfbca42…`. Le compte d'écriture du vrai Zot (`auth_zot`) reste le seul point non mesuré.
 
 Suite de l'ordre de travail : B6 (règles réseau des PipelineRuns), puis B7 à B11.
+
+## Additif (note de 2026-12-01T09:19:47Z) : B6 mesuré à sec, par lecture
+
+Lectures seules, sans banc : il n'y a rien à calculer hors du cluster. Le conseiller a relu la conclusion et demandé trois
+vérifications, faites ci-dessous.
+
+**Qui pose quoi.** La 07d ne pose aucune politique réseau. `pipeline-go.sh reseau` est en lecture seule, et aucun autre script
+de la 07d ne contient `netpol`. Les tâches de la 07d sont couvertes par des politiques déjà en place :
+- `builds-sans-internet` (NotIn `prefetch-gomod`, `prefetch-deb`, `prefetch-rpm`, `prefetch-racine-rpm`) et
+  `prefetch-deb-sortie` sont posées par `08c/sortie-builds.sh rejeu` (`rejeu.sh`, l. 228), **avant** le bloc remplacé. La
+  sortie de `prefetch-deb` vers snapshot.debian.org (B7, B8) est donc déjà là.
+- `builder-sans-sortie` (`tekton.dev/task: construire-builder`) n'est posée que par `s4a.sh reseau` (l. 237).
+- `construction-deb-sans-sortie` (`tekton.dev/task: construire-deb`) n'est posée que par `s4d.sh reseau` (l. 240).
+
+Ces deux dernières sont dans le bloc que (b) remplace : sans B6, elles manqueraient.
+
+**Vérifications du conseiller :**
+1. **`s4a.sh` et `s4d.sh` hors fonctions** (relevé par awk) : il n'y a que des affectations, `. commun.sh`, `mkdir -p $W/s4a-06`
+   (ou `s4d-06`), `trap` et `lancer`. Aucune lecture d'une entrée de S1, S3 ou S4c au chargement. `etape_reseau` ne fait
+   que `kubectl apply` du fichier de git et des relectures. Les deux étapes tournent donc seules sur un `$W` neuf.
+2. **Lecteurs en aval.**
+   - `s4d3.sh prealables` (l. 201) exige `networkpolicy/construction-deb-sans-sortie` : B6 doit passer avant B11.
+   - `05/s1.sh m3_reseau` (l. 273 de `rejeu.sh`, après le bloc) ne fait qu'afficher les noms des politiques de `builds` et
+     ne contrôle que sa propre politique. Le décompte « trois NetworkPolicy, deux CiliumNetworkPolicy » est celui d'un banc
+     (`s1-m3-2-banc.sh`), pas d'une étape du rejeu.
+   - `m1b-pipeline.sh` et `m4a.sh` ne sont pas appelés par `rejeu.sh`.
+   - `git grep` des deux noms hors `resultats/` : `s4a.sh`, `s4d.sh`, `s4d3.sh`, `s5.sh`, `builder-go.sh`,
+     `pipeline-go.sh`. Aucun autre script du rejeu ne les lit.
+3. **Noms des tâches signées** (yq sur les fichiers signés) :
+   - `builder-sbuild.signee.yaml` : `prefetch-deb`, `preparer-builder`, `construire-builder`, `publier-image` ;
+   - `sample-app-deb-4.signee.yaml` : `preparer-deb`, `construire-deb`, `publier-image`.
+
+   La sélection de `construire-builder` par `builds-sans-internet` et `builder-sans-sortie` est **mesurée** en service pour la
+   07d (`pipeline-go-reseau.log`). Pour `construire-deb` de la 07d, aucune mesure archivée de la sélection n'existe : c'est
+   **lu, non mesuré**. Le libellé est le même que dans la 06, où `s4d.sh reseau` l'a mesuré.
+
+**B6 = `s4a.sh reseau` puis `s4d.sh reseau`, tels quels.** Les journaux vont dans `$RJ`, comme aujourd'hui. B6 se place
+après la 08c (l. 228), avant B7 pour la première et avant B10 et B11 pour la seconde, donc en tête du bloc.
+
+**Contrôle en lecture du script frère, avant B7.** Il reprend les requêtes de `pipeline-go.sh reseau` (`selecteurs.jq`) dans
+son propre dossier, sans appeler ce script : il écrit sous `07d/pipeline-go` et ajoute un journal numéroté dans
+`07d/resultats` à chaque passage. Le contrôle est étendu à `construire-deb` et `prefetch-deb`. Il porte aussi les deux
+préconditions de B7 : `coschedule=workspaces` et la VerificationPolicy `taches-plateforme` en `enforce`.
+
+Suite de l'ordre de travail : B7 (PipelineRun du builder), puis B8 à B11.
