@@ -215,3 +215,16 @@ pas prédits.
 La prédiction disait « 6 enveloppes » pour `f5e6bcb0` et « 4 » pour le deb (journal de la 2e reprise, avant la fin du rejeu) ;
 le relevé compte 6 et 8 couches `.att`. Ce n'est pas un cas du relevé : les 4 couches de plus du deb sont à expliquer
 (troisième reprise, pipeline et rattrapage de la 07d), non mesuré ici.
+
+
+### Complément au résultat du passage `-6` (note de 2026-12-01T20:36:39Z), sur avis du conseiller
+
+- **Les 4 couches de plus du deb sont expliquées** par un journal déjà commité. Dans
+  [`rejeu-go-amont-1-reprise-2.log`](../../08-trust-plane/resultats/rejeu-go-amont-1-reprise-2.log), la l. 1823 est l'état
+  « avant l'étape », et la l. 1893 donne `enveloppes de Chains sur builds/sample-app-deb@…17cc214b… : 4 → 8`, après les
+  PipelineRuns du webhook et du rattrapage (même `IMAGE_DIGEST`). La l. 1894 donne `6 → 6` pour l'image. Le « non mesuré »
+  du résultat est donc faux : 8 est l'état attendu après la 2e reprise. Le commentaire « 4 enveloppes » du script reste tel
+  quel (sha256 du passage `-6`).
+- **Dépôts `essais-test8`** : le diff ne portait que sur les lignes `HORS|` visibles. Il faut lire : 8 lignes visibles remplacées
+  par 9, plus 2 lignes masquées par le filtre jeton|token dans ce groupe, à chaque passage. Le compte 159 → 158 reste juste.
+- **shellcheck** relancé avec son code de sortie : code 0, aucun avis.
