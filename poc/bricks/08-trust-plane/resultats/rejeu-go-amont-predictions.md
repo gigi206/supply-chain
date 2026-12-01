@@ -127,6 +127,8 @@ Accords nommés, comme prévu au protocole : clés publiques commitées, `releve
 
 À écrire après la fin, sous ce titre, sans réécrire les prédictions.
 
+*Renvoi* : le résultat est écrit plus bas, dans les notes datées des passages et sous « Résultat du rejeu entier ».
+
 ## Correction des prédictions (note de 2026-12-01T14:29:30Z), sur avis du conseiller
 
 Trois vérifications de l'écriture n'avaient pas vu ce qu'elles cherchaient (sortie tronquée, littéral au lieu de variable,
@@ -397,3 +399,24 @@ prédiction avant chaque reprise :
 après D2). Restent aussi : `releve-dates.py ecrire`, VEX re-signés (`5639b111` du deb perdu avec les VM ; échéance
 2026-12-30), `releve-zot.sh`, le choix sur la 09. Perdus comme prévu : historiques Loki et Grafana, clé Transit `lien`,
 clés `nix-transit/` et image `nix/traefik@aaebc3ab` (session Nix).
+
+*Note de 2026-12-01T19:11:52Z, sur avis du conseiller* : le tableau ci-dessus a été écrit sur l'absence de `KO` pour plusieurs lignes.
+Chaque attendu a depuis été cherché dans une ligne `OK` du bon journal, sans rien afficher de secret :
+- **P4** : section `secrets` de la deuxième reprise, comptée par `awk` sans affichage : 52 comptes pour 52 fichiers de motifs,
+  un seul non nul, le témoin positif. (`etape_secrets` n'échoue pas sur un compte non nul : ce compte est le vrai juge, et
+  « export complet » n'arrête rien.)
+- **P5** : `b799feda` (second assemblage) ; clé VEX neuve, SPKI `3254e716…` contre `aeef0a8c…` à HEAD ; G4 et le passage
+  périodique sur `f5e6bcb0`.
+- **P7** : `Packages` `4f2c68d6…`, « bilan : tenu ».
+- **P8** : `50dc73f7` dans `08/travail/s4b-06/sources-1.digest` ; journaux `s4b-*.log` dans `rejeu-bloc-go-amont-3` (dossier du
+  TAG de ce passage).
+- **P9** : `builder-sans-sortie` (S4a), puis `construction-deb-sans-sortie` (S4d) dans les NetworkPolicy de `builds`.
+- **P10** : les cinq tâches (`4dac0609`, `588617b8`, `ee7e49ac`, `b4635986`, `fc29f221`), les pipelines `83169ee0`,
+  `271dbb2f`, `8ca3739a`, l'archive Go `2dfbca42` (deux layouts, deux poussées, égaux à l'attendu).
+- **P11** : `627a3614` (signé par Chains), `e47f8719` (deux PipelineRuns), `d4b7f14c` (deux poussées), `17cc214b` (deux
+  PipelineRuns signés par Chains).
+- **P12** : rattrapage lancé, enveloppes de Chains sur `17cc214b` de 4 à 8.
+- **P15** : les cinq digests dans des lignes `OK` des journaux `m5b-8` ; 0 `KO` ou `ÉCART` dans ces journaux.
+- **P17** : 4 clés réécrites comptées, 12 fichiers posés, timer actif, 0 signature refusée ; `dates-git.tsv` réécrit (+1 −11).
+
+Le tableau reste juste ligne à ligne. **P1 à P18 tenues**, avec les réserves écrites plus haut.

@@ -44,3 +44,4 @@ Estimation : 13 h, révisée à 22 h le 01/12 (seuil 26 h, inchangé), voir l'[�
 | 2026-12-01T18:43:34Z à 18:47:04Z | arrêt à « 07d (scan_periodique) » (deb 1.0.0-2 en dur dans `s6a.sh`) ; arrêt consigné (`7eb7c932`) ; `variante_s6a` corrigée, banc (14 OK) et prédiction (`83af77b4`, `82fa3b82`) ; troisième reprise lancée |
 | 2026-12-01T18:49:03Z à 19:05:59Z, en 14 tours (37 s) | suivi de la troisième reprise : scan, fraîcheur, grafana, VSA `5bca79d7`, porte, bloc 05, Kyverno, 20, fuites |
 | 2026-12-01T19:06:10Z à 19:08:15Z | fin du rejeu (code 0, aucun KO ni ÉCART) ; P1 à P18 confrontées au journal ; résultat écrit ; `docs/03`, carte ; tri des fichiers réécrits (clés et `dates-git.tsv` hors commit) |
+| 2026-12-01T19:08:15Z à 19:12:11Z | commit des journaux (`92080db4`) ; avis du conseiller ; comptes des 52 motifs de L4 sans affichage ; chaque attendu de P5 à P17 retrouvé dans une ligne `OK` ; note de vérification, renvoi, note de la 19b |

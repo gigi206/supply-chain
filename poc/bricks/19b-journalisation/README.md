@@ -706,3 +706,12 @@ La reprise `go-amont-1-reprise` du rejeu de zéro s'est arrêtée dans `secrets`
 gRPC interne de Loki de 4 474 511 octets au-delà de 4 194 304 ; 100 lignes passent en 0,03 s. La pagination est passée dans
 `exporter_pages`, qui divise la limite par deux sur échec jusqu'à 1, sans sauter de page ; « export complet » reste le juge.
 Le réglage de Loki (`grpc_server_max_recv_msg_size`) n'est pas modifié.
+
+## Note de 2026-12-01T19:12:01Z : résultat de `secrets` au rejeu de zéro « go-amont »
+
+Deuxième reprise du rejeu (`08-trust-plane/resultats/rejeu-go-amont-1-reprise-2.log`) : « 19b (L4) » passée en 322 s, une
+page ramenée à 500 lignes. 52 fichiers de motifs, 0 ligne pour chacun sauf le témoin positif (1 ligne). **ÉCART de l'export :
+303 880 lignes exportées pour 303 846 comptées** (+34). Il s'ajoute aux écarts de même sens relevés plus haut (+39 le 02/11,
++31 ensuite, +31 au rejeu du 23/11) ; il reste non expliqué. Hypothèse non mesurée : messages à saut de ligne, découpés par
+l'export. Précision sur la note précédente : « export complet » n'arrête pas l'étape (il n'écrit qu'un `ÉCART`) ; ce qui juge,
+ce sont les comptes par motif et le témoin positif.
