@@ -102,31 +102,28 @@ grep '^ATT|' "$T/lignes" | awk -F'|' '$4 == "referrer" && $8 != "-" {print $5 "|
 
 echo "## 5. cas prédits (resultats/e1-predictions.md)"
 compte() { grep -c "^ATT|$1|$2|referrer|$3|" "$T/lignes" || true; }
-attendu "VSA de 3a7ca1b1 (builds/vsa/sample-app)" "$(compte builds/sample-app 3a7ca1b14dbf builds/vsa/sample-app)" 1
-# Additif du 27/11 (07d, étape 7) : 0 au passage du 24/11, 1 depuis R5 (VSA f6442817, 10/resultats/f5e6bcb0/r5-pousser_vsa.log).
+prov() { grep -c "^ATT|$1|$2|tag .att|$1|https://slsa.dev/provenance/v1|" "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}'; }
+sujets_de() { grep -c "^SUJET|[^|]*|[^|]*|sha256:$1" "$T/lignes" || true; }
+# Réécriture du 2026-12-01T20:32:47Z (rejeu de zéro « go-amont », accord « Réécris releve-zot », 2026-12-01T20:29:53Z) : Zot recréé de zéro par J3.
+# Retirés (versions précédentes dans git, dernier passage e1-releve-zot-5.log) : VSA et VEX de 3a7ca1b1 et du deb 60f25f5c ; VEX, VSA,
+# scan et provenance du deb 734e2abd. Ces digests renvoient 404 (lecture du 01/12, 08/resultats/rejeu-go-amont-predictions.md,
+# « VEX re-signés ») : un compte de referrers y vaudrait 0 par construction ; remplacés par un cas d'absence par digest (aucune ligne
+# SUJET ; limite : un artefact sans tag reste invisible au relevé). Attendus tirés des journaux du rejeu, pas d'une relecture de Zot.
+# Image f5e6bcb0 : VSA f6442817 re-poussée (08/resultats/rejeu-go-amont-1-reprise-2.log, push de la VSA), VEX 8c0ac6d2 (07a/resultats/
+# piece8-signer-signer-sample-app-f5e6bcb0-2.log), scans du rejeu et b5541362 (07c/resultats/vex-apres-scan-2.log), 6 enveloppes de Chains.
 attendu "VSA de f5e6bcb0 (builds/vsa/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vsa/sample-app)" 1
-attendu "VSA du deb 60f25f5c (builds/vsa/sample-app-deb)" "$(compte builds/sample-app-deb 60f25f5c3fb5 builds/vsa/sample-app-deb)" 1
-attendu "VEX de 3a7ca1b1 (builds/vex/sample-app)" "$(compte builds/sample-app 3a7ca1b14dbf builds/vex/sample-app)" 1
 attendu "VEX de f5e6bcb0 (builds/vex/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vex/sample-app)" 1
-attendu "VEX du deb 60f25f5c (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 60f25f5c3fb5 builds/vex/sample-app-deb)" 1
 attendu "au moins un scan de f5e6bcb0" "$([ "$(compte builds/sample-app f5e6bcb0e0fb builds/scan/sample-app)" -ge 1 ] && echo oui || echo non)" oui
-attendu "provenance SLSA v1 dans le .att de f5e6bcb0" "$(grep -c '^ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
-# Additif du 27/11 (07d, étape 7) : deb reconstruit en Go 1.26.11, 734e2abd. VEX chi 575fe339 (07a/resultats/
-# piece8-signer-signer-sample-app-deb-734e2abd.log) ; scans du 26/11 et du 27/11 ; VSA à 0 jusqu'au rejeu de la 10 (à inverser alors).
-attendu "VEX du deb 734e2abd (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 734e2abd6ea8 builds/vex/sample-app-deb)" 1
-attendu "VSA du deb 734e2abd (builds/vsa/sample-app-deb), avant le rejeu de la 10" "$(compte builds/sample-app-deb 734e2abd6ea8 builds/vsa/sample-app-deb)" 0
-attendu "au moins un scan du deb 734e2abd" "$([ "$(compte builds/sample-app-deb 734e2abd6ea8 builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
-attendu "provenance SLSA v1 dans le .att du deb 734e2abd" "$(grep -c '^ATT|builds/sample-app-deb|734e2abd6ea8|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
-# Additif du 2026-11-30 (07d, révision 1.0.0-4, R10) : deb reconstruit en 1.0.0-4, 17cc214b, en service. 734e2abd reste dans Zot :
-# troisième digest du deb, sans VSA, et le restera (le rejeu de la 10 portera sur 17cc214b) ; « à inverser alors » vaut pour le cas
-# de 17cc214b ci-dessous, plus pour celui de 734e2abd. VEX chi 5639b111 (07a/resultats/piece8-signer-signer-sample-app-deb-17cc214b.log) ;
-# scans de R8b et R9h, puis du CronJob quotidien (d'où « au moins un »).
+attendu "provenance SLSA v1 dans le .att de f5e6bcb0" "$(prov builds/sample-app f5e6bcb0e0fb)" oui
+# Deb 17cc214b : VSA 5bca79d7 re-poussée (rejeu-go-amont-1-reprise-3.log, push de la VSA), VEX 5ef2e7c2 (07a/resultats/
+# piece8-signer-signer-sample-app-deb-17cc214b-2.log), scans du rejeu et ae8325ff (07d/resultats/vex-go-4-apres-scan-2.log), 4 enveloppes.
+attendu "VSA du deb 17cc214b (builds/vsa/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vsa/sample-app-deb)" 1
 attendu "VEX du deb 17cc214b (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vex/sample-app-deb)" 1
-# Additif du 2026-11-30 (07d, étape 9) : 0 jusqu'au rejeu de la 10 ; 1 depuis le push de la VSA du deb (manifeste 5bca79d7,
-# 07d/resultats/e9-pousser_vsa.log, 22:17:40Z).
-attendu "VSA du deb 17cc214b (builds/vsa/sample-app-deb), après le rejeu de la 10" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vsa/sample-app-deb)" 1
 attendu "au moins un scan du deb 17cc214b" "$([ "$(compte builds/sample-app-deb 17cc214b1e0f builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
-attendu "provenance SLSA v1 dans le .att du deb 17cc214b" "$(grep -c '^ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|' "$T/lignes" | awk '{print ($1 >= 1) ? "oui" : "non"}')" oui
+attendu "provenance SLSA v1 dans le .att du deb 17cc214b" "$(prov builds/sample-app-deb 17cc214b1e0f)" oui
+attendu "absent du relevé : 3a7ca1b1 (image, perdue par le rejeu)" "$(sujets_de 3a7ca1b14dbf)" 0
+attendu "absent du relevé : 60f25f5c (deb 1.0.0-2, perdu par le rejeu)" "$(sujets_de 60f25f5c3fb5)" 0
+attendu "absent du relevé : 734e2abd (deb Go 1.26.11, perdu par le rejeu)" "$(sujets_de 734e2abd6ea8)" 0
 attendu "prédicats licences/v1" "$(grep -c '|https://supply-chain.example/licences/v1|' "$T/lignes" || true)" 0
 # Correction du 24/11 après le passage e1-releve-zot.log (2 fautes de la prédiction) : les témoins négatifs voulus (J6 :
 # essai-j6-att-illisible, essai-j6-autre-sujet ; G6 : builds/scan/essai-scan) sont attendus, et non plus comptés comme écarts.

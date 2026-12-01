@@ -155,3 +155,45 @@ la prédiction. Consigné, énoncés non vérifiés :
 - deb `734e2abd` : 6 provenances (`.att`), 2 scans, 1 VEX, 0 VSA ;
 - deb `60f25f5c` : 8 provenances, 5 scans, 1 VEX, 1 VSA (toujours publiés) ;
 - aucun dépôt d'attestations orphelin.
+
+
+## Réécriture après le rejeu de zéro « go-amont » (prédiction de 2026-12-01T20:33:29Z) : passage `e1-releve-zot-6.log`
+
+Accord nommé du propriétaire, verbatim, à 2026-12-01T20:29:53Z (journal de la session) : « Réécris releve-zot », en réponse à
+« Laquelle des suites restantes lance-t-on ? ». Il couvre la réécriture et ce passage (lecture anonyme de Zot, sans ssh, rien
+d'écrit). Il ne couvre ni `releve-dates.py` (même `verifier`), ni la 09, ni la poussée.
+
+Zot a été recréé de zéro par J3 du rejeu. Le script est réécrit en place : sha256 `f9a56bac30d90e90…`. Lancement :
+`SUFFIXE=-6 bash poc/bricks/20-kpi/releve-zot.sh`. **16 cas** au lieu de 21 : 7 cas retirés (VSA et VEX de `3a7ca1b1` et du
+deb `60f25f5c` ; VEX, VSA, scan et provenance du deb `734e2abd`), car ces digests renvoient 404 (lecture du 01/12, section
+« VEX re-signés » de [rejeu-go-amont-predictions.md](../../08-trust-plane/resultats/rejeu-go-amont-predictions.md)) et qu'un
+compte de referrers y vaudrait 0 par construction. Ils sont remplacés par 3 cas d'absence (aucune ligne `SUJET|` pour le
+digest, dans aucun dépôt de `builds/`). Limite : un artefact sans aucun tag reste invisible au relevé. Les libellés « avant » et
+« après le rejeu de la 10 » sont retirés. Les attendus viennent des journaux archivés, pas d'une relecture de Zot.
+
+**Banc avant lancement** : les 15 cas du bloc 5, extraits par texte, rejoués sur les lignes `ATT|` et `SUJET|` du passage
+`-5` (état d'avant le rejeu) : 12 OK, et 3 KO attendus sur les cas d'absence (`3a7ca1b1` : 3 sujets, dans `sample-app`,
+`essai-signature` et `essai-webhook` ; `60f25f5c` : 1 ; `734e2abd` : 1). Chaque `attendu` reçoit 3 arguments (faute du
+passage `-2`). `bash -n` passe ; `shellcheck` : aucun avis, comme à `HEAD`.
+
+| Cas | Attendu | Source |
+|---|---|---|
+| catalogue en anonyme | 200 | passages précédents |
+| VSA de `f5e6bcb0` | 1 | VSA `f6442817` re-poussée ([journal](../../08-trust-plane/resultats/rejeu-go-amont-1-reprise-2.log), l. 661-676) ; aucun démontage depuis (J3 sautée dans `-reprise-3`, l. 98) |
+| VEX de `f5e6bcb0` | 1 | `8c0ac6d2` ([journal](../../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-f5e6bcb0-2.log), l. 36) ; aucun dépôt `builds/vex/…` avant cette signature |
+| au moins un scan de `f5e6bcb0` | oui | scans du rejeu et `b5541362` ([journal](../../07c-reconstruction-go/resultats/vex-apres-scan-2.log)) |
+| provenance SLSA v1 dans le `.att` de `f5e6bcb0` | oui | 6 enveloppes de Chains (`-reprise-2`, l. 900 et 1823), provenance de PipelineRun ; type `slsa.dev/provenance/v1` non relu sur ce digest dans le rejeu : **moins sûr** |
+| VSA du deb `17cc214b` | 1 | VSA `5bca79d7` re-poussée ([journal](../../08-trust-plane/resultats/rejeu-go-amont-1-reprise-3.log), l. 354-365) |
+| VEX du deb `17cc214b` | 1 | `5ef2e7c2` ([journal](../../07a-sbom-grype/resultats/piece8-signer-signer-sample-app-deb-17cc214b-2.log), l. 36) |
+| au moins un scan du deb `17cc214b` | oui | scans du rejeu et `ae8325ff` ([journal](../../07d-deb-go126/resultats/vex-go-4-apres-scan-2.log)) |
+| provenance SLSA v1 dans le `.att` du deb `17cc214b` | oui | 4 enveloppes de Chains (`-reprise-2`, l. 1823) ; même réserve : **moins sûr** |
+| absents du relevé : `3a7ca1b1`, `60f25f5c`, `734e2abd` | 0 sujet chacun | 404 mesurés le 01/12 ; les images d'essai (`essai-signature`, `essai-webhook`) portent désormais `f5e6bcb0` (`rejeu-go-amont-1.log`, l. 810-813 et 1140) |
+| prédicats `licences/v1` | 0 | aucun prédicat de ce type publié |
+| referrers d'un autre type que leur famille, hors témoins | 0 | passages précédents |
+| énoncés qui ne nomment pas leur sujet, hors témoins | 0 | passages précédents |
+| témoins négatifs défectueux | 4 | J6 recréés (`essai-j6-att-illisible`, `essai-j6-autre-sujet` : `rejeu-go-amont-1.log`, l. 1544-1546) ; G6 recréé (`g6-autre-digest`, `g6-illisible` : `-reprise-2`, l. 755 et 761) ; **moins sûr** |
+
+**Écart le plus plausible** : un dépôt neuf sous `builds/` posé depuis le rejeu (par cette session ou par l'autre, worktree
+`supply-chain-argo-l3`). Un témoin neuf hors de la liste `TEMOINS` donnerait un écart : il serait analysé, sans corriger la liste
+ni les attendus après coup ; une correction demanderait un passage `-7`. Les comptes du catalogue (dépôts, sujets) sont consignés,
+pas prédits.
