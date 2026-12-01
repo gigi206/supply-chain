@@ -36,6 +36,19 @@
 #   pousser_vsa      B13, ACCORD NOMMÉ (POUSSER_VSA=1 dans rejeu.sh) : VSA 5bca79d7 re-poussée sans être refaite.
 #   lire_vsa         B13 : relecture anonyme de la VSA.
 #   porte            B14 : variante de porte-go-9.sh juger sans le témoin 60f25f5c : deb 17cc214b admis.
+# La 09 dans le rejeu (choix du propriétaire « L'intégrer au rejeu », 2026-12-01T20:51:59Z ; cadrage
+# 08-trust-plane/resultats/rejeu-go-amont-09-cadrage.md), REJOUER_09=1 dans rejeu.sh, après porte : variantes par le texte
+# d'openbao-lien-go.sh, openpgp-go-4.sh, signes-go-4.sh et lien-go-4.py (07d, non modifiés) ; travail sous $TD, journaux et clé
+# publique lien sous $RB, secret lien dans 07d/secrets-rejeu-<TAG> (jamais lu par la session). ACCORD NOMMÉ pour lien_cle,
+# lien_acces, openpgp_signer, signes_publier et signes_attester.
+#   lien_cle         clé Transit lien (openbao-lien-go.sh cle_lien) ; clé publique $RB/lien-cle-publique.pem.
+#   lien_acces       politique lien-signature et secret lien 72 h (openbao-lien-go.sh acces_lien).
+#   openpgp_prealables  deb 17cc214b tiré de Zot en anonyme (openpgp-go-4.sh prealables).
+#   openpgp_signer   dépôt apt signé par la clé OpenPGP du PoC (openpgp-go-4.sh signer).
+#   signes_construire  layout depot-apt, hôte, sans réseau (signes-go-4.sh construire).
+#   signes_publier   signes/sample-app-deb et signes/depot-apt par poc-lien (signes-go-4.sh publier ; refus de 23:30 à 08:00 UTC).
+#   signes_attester  deux attestations de lien par hashivault://lien (signes-go-4.sh attester).
+#   signes_verifier  lecture anonyme et témoin de clé jetable (signes-go-4.sh verifier).
 # TAG obligatoire, sans défaut, neuf à chaque tentative : un journal n'est jamais réécrit. Les étapes de PipelineRun, la
 # publication et la porte exigent ACCORD='…' (accord nommé du propriétaire, recopié dans le journal).
 # Aucun secret en argument ; les authentifications de Zot sont écrites sous un dossier auth (0700) retiré à la sortie.
@@ -79,6 +92,7 @@ DEB_FICHIER_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
 VSA_ATTENDUE=sha256:5bca79d7   # préfixe du manifeste de la VSA (e9-pousser_vsa.log) ; comparé à l'archive de git, octet par octet
 TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1   # TYPE de deb-go-4.sh (l. 50) et de s4c.sh ; relu par entree
 LIBRE_MIN=1073741824   # m4b.sh, m5b-republier.sh
+S09=$HOME/.cache/supply-chain-poc/07d/secrets-rejeu-$TAG   # 09 : secret lien de ce TAG (écrit et lu par les variantes, jamais par la session)
 # Fichiers signés : chemin (relatif à poc/bricks) | dépôt | sha256 du fichier | digest attendu | tag (lisibilité seulement :
 # tout est relu par digest en aval, additif B11 du protocole)
 F_TACHES="06-deb-sbuild/builder/prefetch-deb.signee.yaml|tekton/tasks/prefetch-deb|1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811|sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5|07d
@@ -93,7 +107,8 @@ F_PIPE_DEB="07d-deb-go126/deb/sample-app-deb-4.signee.yaml|tekton/pipelines/samp
 # Scripts dont ce script extrait du texte ou tire une variante : sha256 au commit d'écriture (entree les relit ; une
 # modification demande de refaire le banc du script frère)
 REPRIS="07d-deb-go126/pipeline-go.sh 07d-deb-go126/fermeture-go.sh 07d-deb-go126/construction-go-4.sh 07d-deb-go126/rejeu-go-4.sh
-07d-deb-go126/porte-go-9.sh 07d-deb-go126/entree-go.sh 07d-deb-go126/deb-go-4.sh 06-deb-sbuild/s4d3.sh 06-deb-sbuild/s6a.sh"
+07d-deb-go126/porte-go-9.sh 07d-deb-go126/entree-go.sh 07d-deb-go126/deb-go-4.sh 06-deb-sbuild/s4d3.sh 06-deb-sbuild/s6a.sh
+07d-deb-go126/openbao-lien-go.sh 07d-deb-go126/openpgp-go-4.sh 07d-deb-go126/signes-go-4.sh 07d-deb-go126/lien-go-4.py"
 
 echec() { echo "KO   $*" >&2; exit 1; }
 attendu() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echec "$1 : $2 (attendu : $3)"; fi; }
@@ -462,8 +477,68 @@ etape_porte() { # B14 : variante de porte-go-9.sh juger (J0, J1, J2) ; après J6
   bash "$TD/variantes/porte-go-9.sh" juger
 }
 
+# --- la 09 dans le rejeu (cadrage rejeu-go-amont-09-cadrage.md) ---
+variante_openbao() { # 09 : chemins de ce TAG ; secret lien dans $S09 ; clé publique et journaux dans $RB
+  local v=$TD/variantes/openbao-lien-go.sh
+  mkdir -p "$TD/variantes"; cp "$h/openbao-lien-go.sh" "$v"
+  remplacer_texte "$v" 'here=$(cd "$(dirname "$0")" && pwd)' "here=$h   # rejeu go-amont : variante hors de 07d-deb-go126" 1
+  remplacer_texte "$v" 'R=$here/resultats' "R=$RB   # rejeu go-amont : journaux et clé publique lien de ce TAG" 1
+  remplacer_texte "$v" 'S9=$HOME/.cache/supply-chain-poc/07d/secrets' "S9=$S09   # rejeu go-amont : secret lien de ce TAG" 1
+  remplacer_texte "$v" 'ESSAI=$HOME/.cache/supply-chain-poc/07d/openbao-essai-signature' "ESSAI=$TD/openbao-essai-signature" 1
+  if bash -n "$v"; then echo "OK   variante d'openbao-lien-go.sh : syntaxe"; else echec "variante d'openbao-lien-go.sh : syntaxe"; fi
+}
+variante_openpgp() { # 09 : dossiers de travail et journaux de ce TAG ; clé du PoC et racines de la 09 inchangées
+  local v=$TD/variantes/openpgp-go-4.sh
+  mkdir -p "$TD/variantes"; cp "$h/openpgp-go-4.sh" "$v"
+  remplacer_texte "$v" 'here=$(cd "$(dirname "$0")" && pwd)' "here=$h   # rejeu go-amont : variante hors de 07d-deb-go126" 1
+  remplacer_texte "$v" 'R=$here/resultats' "R=$RB   # rejeu go-amont : journaux de ce TAG" 1
+  remplacer_texte "$v" 'O4=$HOME/.cache/supply-chain-poc/07d/openpgp-go-4' "O4=$TD/openpgp-go-4" 1
+  remplacer_texte "$v" 'ENTREE=$HOME/.cache/supply-chain-poc/07d/openpgp-go-4-entree' "ENTREE=$TD/openpgp-go-4-entree" 1
+  if bash -n "$v"; then echo "OK   variante d'openpgp-go-4.sh : syntaxe"; else echec "variante d'openpgp-go-4.sh : syntaxe"; fi
+}
+variante_lien_py() { # 09 : H09 en clair ; dépôt signé et journaux relus de ce TAG (deb.log : lignes E3 s6-07d-deb4-N de B10)
+  local v=$TD/variantes/lien-go-4.py
+  mkdir -p "$TD/variantes"; cp "$h/lien-go-4.py" "$v"
+  remplacer_texte "$v" 'H09 = os.path.join(os.path.dirname(ICI), "09-openpgp-signing")' "H09 = \"$b/09-openpgp-signing\"  # rejeu go-amont" 1
+  remplacer_texte "$v" 'O4 = os.path.expanduser("~/.cache/supply-chain-poc/07d/openpgp-go-4/signer")' "O4 = \"$TD/openpgp-go-4/signer\"  # rejeu go-amont" 1
+  remplacer_texte "$v" '"07d-deb-go126/resultats/construction-go-4-pipeline.log"' "\"07d-deb-go126/resultats/rejeu-bloc-$TAG/deb.log\"" 1
+  remplacer_texte "$v" '"07d-deb-go126/resultats/openpgp-go-4-signer.log"' "\"07d-deb-go126/resultats/rejeu-bloc-$TAG/openpgp-go-4-signer.log\"" 1
+  # syntaxe par ast.parse : rien n'est écrit à côté de la variante (py_compile écrirait __pycache__)
+  if python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' "$v"; then
+    echo "OK   variante de lien-go-4.py : syntaxe"; else echec "variante de lien-go-4.py : syntaxe"; fi
+}
+variante_signes() { # 09 : chemins de ce TAG ; SPKI de la clé lien relue dans le journal cle_lien de ce TAG ; clé de Chains de l'arbre
+  local v=$TD/variantes/signes-go-4.sh s
+  s=$(sed -n -E 's/.*clé publique exportée : .* SPKI sha256 ([0-9a-f]{64})\)$/\1/p' "$RB/openbao-lien-go-cle_lien.log" 2> /dev/null)
+  [ "$(grep -c . <<<"$s")" = 1 ] && [ -n "$s" ] || echec "SPKI de la clé lien absente ou ambiguë dans $RB/openbao-lien-go-cle_lien.log (lien_cle d'abord)"
+  echo "OK   SPKI de la clé lien relue dans le journal cle_lien de ce TAG : ${s:0:16}…"
+  variante_lien_py
+  cp "$h/signes-go-4.sh" "$v"
+  remplacer_texte "$v" 'here=$(cd "$(dirname "$0")" && pwd)' "here=$h   # rejeu go-amont : variante hors de 07d-deb-go126" 1
+  remplacer_texte "$v" 'R=$here/resultats' "R=$RB   # rejeu go-amont : journaux, prédicats et énoncés de ce TAG" 1
+  remplacer_texte "$v" 'PY=$here/lien-go-4.py' "PY=$TD/variantes/lien-go-4.py" 1
+  remplacer_texte "$v" 'S7=$HOME/.cache/supply-chain-poc/07d/secrets ' "S7=$S09 " 1
+  remplacer_texte "$v" 'W=$HOME/.cache/supply-chain-poc/07d/signes-go-4' "W=$TD/signes-go-4" 1
+  remplacer_texte "$v" 'SPKI_LIEN=b253b5cad8a16b052b63cd3d248009118d9a30a9eb408c92f7c5415ac0b0bda4' "SPKI_LIEN=$s" 1
+  # Réserve écrite au cadrage : le rejeu réécrit la clé publique de Chains sans la commiter ; elle n'est pas comparée à un commit.
+  # La vérification réelle reste cosign verify-attestation des enveloppes de Chains avec cette clé (fonction chains).
+  remplacer_texte "$v" 'm=$(git -C "$TOP" show "$CHAINS_REF:poc/bricks/08-trust-plane/resultats/chains-cle-publique.pem" | sha256sum | cut -c1-64)' \
+    'm=$(sha256sum < "$CLE_CHAINS" | cut -c1-64)   # rejeu go-amont : clé de l'"'"'arbre, réécrite par le rejeu' 1
+  remplacer_texte "$v" 'égal au fichier du commit $CHAINS_REF (rejeu)' "clé de l'arbre de travail (rejeu go-amont, non comparée à un commit)" 1
+  if bash -n "$v"; then echo "OK   variante de signes-go-4.sh : syntaxe"; else echec "variante de signes-go-4.sh : syntaxe"; fi
+}
+etape_lien_cle() { accord; variante_openbao; ACCORD=$ACCORD bash "$TD/variantes/openbao-lien-go.sh" cle_lien; }
+etape_lien_acces() { accord; variante_openbao; ACCORD=$ACCORD bash "$TD/variantes/openbao-lien-go.sh" acces_lien; }
+etape_openpgp_prealables() { variante_openpgp; bash "$TD/variantes/openpgp-go-4.sh" prealables; }
+etape_openpgp_signer() { accord; variante_openpgp; ACCORD=$ACCORD bash "$TD/variantes/openpgp-go-4.sh" signer; }
+etape_signes_construire() { variante_signes; bash "$TD/variantes/signes-go-4.sh" construire; }
+etape_signes_publier() { accord; variante_signes; ACCORD=$ACCORD bash "$TD/variantes/signes-go-4.sh" publier; }
+etape_signes_attester() { accord; variante_signes; ACCORD=$ACCORD bash "$TD/variantes/signes-go-4.sh" attester; }
+etape_signes_verifier() { variante_signes; bash "$TD/variantes/signes-go-4.sh" verifier; }
+
 E="entree sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
-scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte"
+scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte
+lien_cle lien_acces openpgp_prealables openpgp_signer signes_construire signes_publier signes_attester signes_verifier"
 [ $# = 1 ] && [[ " ${E//$'\n'/ } " == *" $1 "* ]] || { echo "usage : TAG=<tag> $0 ${E//[$'\n ']/|}" >&2; exit 2; }
 J=$RB/$1.log
 [ ! -e "$J" ] || { echo "journal déjà présent, jamais réécrit : ${J/#$HOME/\~} (un TAG neuf par tentative)" >&2; exit 2; }

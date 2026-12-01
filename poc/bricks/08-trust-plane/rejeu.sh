@@ -69,7 +69,7 @@
 # à J8 et cibles du scan (07a, 06) portées à f5e6bcb0 ; tâche publier-essai re-signée sur accord (bundle 17b50c7c, en tête de la liste revue). PAS ENCORE REJOUÉ. Un rejeu recrée la clé vex :
 # les VEX signés ne se vérifient plus (nouvel accord nommé par document).
 #
-# Usage (racine du dépôt) : [POUSSER_VSA=1] [TAG_05=<tag>] [TAG_07D=<tag> ACCORD='…'] mise run confiance:rejeu [-- <libellé>]
+# Usage (racine du dépôt) : [POUSSER_VSA=1] [REJOUER_09=1] [TAG_05=<tag>] [TAG_07D=<tag> ACCORD='…'] mise run confiance:rejeu [-- <libellé>]
 #   (journal : resultats/rejeu-<libellé>.log ; TAG_07D et ACCORD exigés sous RKE2 et Cilium, voir la suite du 2026-12-01)
 set -euo pipefail
 export LC_ALL=C
@@ -304,6 +304,20 @@ if [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then
     etape "07d (porte)" bloc07d porte                             # B14
   else
     echo "## 07d pousser_vsa, lire_vsa et porte : sautées (POUSSER_VSA=1 absent : accord du propriétaire à chaque push de VSA)"
+  fi
+  # La 09 (choix du propriétaire « L'intégrer au rejeu », 2026-12-01T20:51:59Z ; cadrage resultats/rejeu-go-amont-09-cadrage.md) :
+  # clé Transit lien, dépôt apt signé OpenPGP, signes/** et attestations de lien, par le script frère ; accord nommé (ACCORD).
+  if [ "${REJOUER_09:-}" = 1 ]; then
+    etape "09 (lien_cle)" bloc07d lien_cle                         # accord nommé : clé Transit lien
+    etape "09 (lien_acces)" bloc07d lien_acces                     # accord nommé : politique lien-signature, secret lien
+    etape "09 (openpgp_prealables)" bloc07d openpgp_prealables
+    etape "09 (openpgp_signer)" bloc07d openpgp_signer             # accord nommé : signature OpenPGP
+    etape "09 (signes_construire)" bloc07d signes_construire
+    etape "09 (signes_publier)" bloc07d signes_publier             # accord nommé : signes/** ; refus de 23:30 à 08:00 UTC
+    etape "09 (signes_attester)" bloc07d signes_attester           # accord nommé : deux signatures hashivault://lien
+    etape "09 (signes_verifier)" bloc07d signes_verifier
+  else
+    echo "## 09 (clé lien, OpenPGP, signes/**) : sautée (REJOUER_09=1 absent : accord du propriétaire à chaque signature)"
   fi
   # M5b de la 05 (20/11/2026, à sec) : voir l'additif de l'en-tête. Un PipelineRun par pipeline ; 333b7322 et 09838980 exigés.
   # RESULTATS=$b05/resultats (suite du 2026-12-01) : journaux de lancer là où les gardes de M5b les cherchent.

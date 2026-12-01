@@ -78,3 +78,24 @@ publique neuve.
 Poste « Après » de l'estimation révisée (4 h) : la 09 n'y était pas détaillée. Pour cette pièce : préparation à sec 3 h,
 exécution 1 h, sur accord. Somme des tranches de la carte avant ce cadrage : 5 h 15 min 28 s, plus la tranche « Pousse », pour
 22 h estimées et un seuil de 26 h.
+
+## Code écrit et banc, prédiction (2026-12-01T21:01:28Z), NON LANCÉ
+
+**Écrit** : `07d-deb-go126/rejeu-bloc.sh` (+79 lignes : en-tête, `S09`, `REPRIS` étendu aux 4 scripts de la 07d, fonctions
+`variante_openbao`, `variante_openpgp`, `variante_lien_py`, `variante_signes`, 8 étapes, liste `E`) ; `08-trust-plane/rejeu.sh`
+(bloc `REJOUER_09`, usage). `bash -n` et `shellcheck` : 0 pour `rejeu-bloc.sh`, 0 au niveau warning pour `rejeu.sh` (le
+SC1091 de `distro.sh`, de niveau info, existait avant).
+
+**Banc** : [`rejeu-go-amont-09-banc.sh`](rejeu-go-amont-09-banc.sh), journal `rejeu-go-amont-09-banc.log`. Hôte seul, sauf la
+lecture anonyme de Zot par `prealables` (D1). Ni cluster, ni OpenBao, ni clé du PoC, ni écriture dans Zot.
+
+| Cas | Attendu | Confiance |
+|---|---|---|
+| A0 à A14 | variantes : 4/4 lignes changées pour openbao, openpgp et `lien-go-4.py`, 8/8 pour signes ; chemins sur le dossier du banc ; aucun reste de `"$CHAINS_REF`, de `b253b5ca` ni de `S7=$HOME` ; refus sans journal `cle_lien` ; `deb.log` de `go-amont-3` relu par la variante : `17cc214b1e0f`, `b87f58bde5308977` | haute |
+| B1 à B5 | bloc `REJOUER_09=1` : les 8 étapes dans l'ordre ; sans la variable : une ligne « sautée » ; liste `E` ; bloc placé entre `POUSSER_VSA` et le bloc 05 ; `shellcheck -S warning` : 0 ligne | haute |
+| C1, C2 | banc d'`openbao-lien-go.sh` rejoué sur la variante : « bilan : 33 OK, 0 KO », comme le 26/11 (en mode banc, les chemins redirigés sont remplacés par ceux du banc : C juge que la variante n'est pas cassée, A juge les chemins) | haute |
+| D1 à D4 | variante d'`openpgp-go-4.sh` : `prealables` 11 OK et 0 KO, deb `b87f58bd` sous le dossier du banc ; `repetition` 66 OK et 0 KO, comme le 27/11 | moyenne (Zot, unshare) |
+| E1 | banc de `signes-go-4.sh` rejoué sur la variante : « bilan : 24 OK, 0 KO », comme le 27/11 | moyenne (ligne `m=` de `chains` changée) |
+
+**Total attendu : 27 OK, 0 KO.** Sur un écart : relevé, rien n'est corrigé avant d'en comprendre la cause, et un nouveau passage
+prend un nouveau journal (`-2`).
