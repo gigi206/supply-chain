@@ -14,7 +14,11 @@
 # (ajouté après le journal cdx-temoin-n-gosum3-1 : stdenv lance les crochets sous set -e et pipefail ; le relevé de
 #  releverSumdb arrête donc la construction quand un dossier de la base de sommes est absent (find rend 1), après go mod
 #  download. releveTolerant = true ajoute « || true » au relevé ; false, la valeur par défaut, garde le texte de GR inchangé)
-{ nom, vendorHash, goSumAltere ? null, releverSumdb ? false, envSup ? { }, proxyAlt ? null, releveTolerant ? false }:
+# (ajouté pour la deuxième passe des bornes restantes, 01/12/2026 : releverProxy = true écrit, avant go mod download, une
+#  ligne « gs-proxy: » par variable HTTPS_PROXY, https_proxy, NO_PROXY et no_proxy, lue dans le shell (go env ne les donne
+#  pas) : absente, définie et vide, sa valeur si elle a la forme http://127.0.0.1:<port>, sinon sa seule longueur ; false, la
+#  valeur par défaut, ne change pas la dérivation)
+{ nom, vendorHash, goSumAltere ? null, releverSumdb ? false, envSup ? { }, proxyAlt ? null, releveTolerant ? false, releverProxy ? false }:
 let
   nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888";
   pkgs = nixpkgs.legacyPackages.x86_64-linux;
@@ -37,7 +41,16 @@ in
   env = (m.env or { }) // { GOPROXY = (if alt == null then "" else "file://${alt},") + "file://${ancien}"; } // envSup;
   preBuild = ''
     for v in GOPROXY GOSUMDB GONOSUMDB GOFLAGS GOINSECURE${if enPlus then " GOPRIVATE GONOPROXY" else ""}; do echo "gs-env: $v=$(go env $v)"; done
-  '' + (m.preBuild or "");
+  '' + (if releverProxy then ''
+    for v in HTTPS_PROXY https_proxy NO_PROXY no_proxy; do
+      if [ -z "''${!v+x}" ]; then echo "gs-proxy: $v absente"
+      else x=''${!v}
+        if [ -z "$x" ]; then echo "gs-proxy: $v définie, vide"
+        elif [[ "$x" =~ ^http://127\.0\.0\.1:[0-9]+$ ]]; then echo "gs-proxy: $v=$x"
+        else echo "gs-proxy: $v définie, ''${#x} caractères"; fi
+      fi
+    done
+  '' else "") + (m.preBuild or "");
 } // (if releverSumdb && !releveTolerant then {
   postBuild = (m.postBuild or "") + ''
     for d in "$GOPATH/pkg/mod/cache/download/sumdb" "$GOPATH/pkg/sumdb"; do

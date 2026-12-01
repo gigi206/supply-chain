@@ -1,0 +1,28 @@
+2026-12-01T15:09:18Z
+[2026-12-01T15:09:18Z] mode sec ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T15:09:18Z] go.sum de GR (même sélection que n-gosum3.sh), proxy altéré à ZipInfo d'origine
+  module : cloud.google.com/go/auth/oauth2adapt@v0.3.1
+  GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+  h1 recalculé du zip d'origine : h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE= ; égal à go.sum : oui
+  zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+  h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  dates des entrées du zip altéré : [(1980, 0, 0, 0, 0, 0)] ; méthodes : [8]
+  sha256 du zip altéré : 9546d02abdcd829f…
+  go.sum de GR identique à celui de n-gosum3 (même contenu) : oui ; go.sum de GS2 : présent
+  .info du proxy altéré identique à l'ancienne sortie : oui
+  .mod du proxy altéré identique à l'ancienne sortie : oui
+[2026-12-01T15:09:18Z] C0 : releverProxy à sa valeur par défaut
+  GS1 inchangée : oui ; GS2 : oui ; GR : oui ; GM : non recalculée (son go.sum n'est pas refait ici ; journal cdx-temoin-n-gosum2-1.log : présente)
+  gb inchangée : oui
+  gc1 inchangée : oui
+  gc2 inchangée : oui
+  gc3 inchangée : oui
+[2026-12-01T15:09:23Z] dérivations des essais
+  gri : /nix/store/36j4bv4y81jh37bf53daq3nz7cx6cvd9-cdx-temoin-n-gosum-gri-go-modules.drv ; à construire 1
+  t0 : /nix/store/fcjl6cd7pn4hspnsfdqxzk3ymcqk3c2z-cdx-temoin-n-gosum-t0-go-modules.drv ; à construire 1
+  gp : /nix/store/dwy1hzn8q54p38m8l52nl9rb61s4x0hd-cdx-temoin-n-gosum-gp-go-modules.drv ; à construire 1
+  proxy altéré dans le store (dérivation de T0) : /nix/store/sj2wpjg6…-proxy-altere
+  port 18459 à l'écoute : 0
+[2026-12-01T15:09:26Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T15:09:26Z

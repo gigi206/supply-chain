@@ -1,0 +1,260 @@
+2026-12-01T15:06:05Z
+[2026-12-01T15:06:05Z] L1 : Nix 2.34.9, lecture d'une empreinte SRI
+  libutil/hash.cc : code 0 ; sha256 52f6883373f678583aca7f7ad207a9f7a31083d8fb0acd4b66202d8a11630d4a ; 531 lignes
+  libutil/base-n.cc : code 0 ; sha256 84d7fea470156d9521ae0406a191aefc4dfd6a5ef3ba0084464427a807212b12 ; 114 lignes
+  libexpr/primops.cc : code 0 ; sha256 5b00fc244c7983e18ab76ca3e2599dfe0046e07a6ae3fc3f33420b3da51225fb ; 5460 lignes
+  hash.cc, parseLowLevel (décodage, puis contrôle de la longueur) :
+       145	static Hash parseLowLevel(
+       146	    std::string_view rest,
+       147	    HashAlgorithm algo,
+       148	    DecodeNamePair pair,
+       149	    const ExperimentalFeatureSettings & xpSettings = experimentalFeatureSettings)
+       150	{
+       151	    Hash res{algo, xpSettings};
+       152	    std::string d;
+       153	    try {
+       154	        d = pair.decode(rest);
+       155	    } catch (Error & e) {
+       156	        e.addTrace({}, "While decoding hash '%s'", rest);
+       157	    }
+       158	    if (d.size() != res.hashSize)
+       159	        throw BadHash(
+       160	            "invalid %s hash '%s', length %d != expected length %d", pair.encodingName, rest, d.size(), res.hashSize);
+       161	    assert(res.hashSize);
+       162	    memcpy(res.hash, d.data(), res.hashSize);
+       163	
+       164	    return res;
+       165	}
+  hash.cc, parseAnyHelper (« : » d'abord, puis « - » = SRI, toujours en base64) :
+       188	static std::pair<Hash, HashFormat> parseAnyHelper(std::string_view rest, auto resolveAlgo)
+       189	{
+       190	    bool isSRI = false;
+       191	
+       192	    // Parse the hash type before the separator, if there was one.
+       193	    std::optional<HashAlgorithm> optParsedAlgo;
+       194	    {
+       195	        auto hashRaw = splitPrefixTo(rest, ':');
+       196	
+       197	        if (!hashRaw) {
+       198	            hashRaw = splitPrefixTo(rest, '-');
+       199	            if (hashRaw)
+       200	                isSRI = true;
+       201	        }
+       202	        if (hashRaw)
+       203	            optParsedAlgo = parseHashAlgo(*hashRaw);
+       204	    }
+       205	
+       206	    HashAlgorithm algo = resolveAlgo(std::move(optParsedAlgo));
+       207	
+       208	    auto [decode, formatName, format] = [&]() -> std::tuple<decltype(base16::decode) *, std::string_view, HashFormat> {
+       209	        if (isSRI) {
+       210	            /* In the SRI case, we always are using Base64. If the
+       211	               length is wrong, get an error later. */
+       212	            return {base64::decode, "SRI", HashFormat::SRI};
+  base-n.cc, base64::decode :
+        87	    std::string res;
+        88	    // Some sequences are missing the padding consisting of up to two '='.
+        89	    //                    vvv
+        90	    res.reserve((s.size() + 2) / 4 * 3);
+        91	    unsigned int d = 0, bits = 0;
+        92	
+        93	    for (char c : s) {
+        94	        if (c == '=')
+        95	            break;
+        96	        if (c == '\n')
+        97	            continue;
+        98	
+        99	        char digit = base64DecodeChars[(unsigned char) c];
+       100	        if (digit == npos)
+       101	            throw FormatError("invalid character in Base64 string: '%c'", c);
+       102	
+       103	        bits += 6;
+       104	        d = d << 6 | digit;
+       105	        if (bits >= 8) {
+       106	            res.push_back(d >> (bits - 8) & 0xff);
+       107	            bits -= 8;
+       108	        }
+       109	    }
+       110	
+       111	    return res;
+       112	}
+  primops.cc, lecture de outputHash par derivationStrict :
+    1493:    std::optional<std::string> outputHash;
+    1597:                    case EvalState::s.outputHash.getId():
+    1598:                        outputHash = state.forceStringNoCtx(*i->value, pos, context_below);
+    1670:                        case EvalState::s.outputHash.getId():
+    1671:                            outputHash = std::move(s);
+    1753:    if (outputHash) {
+    1763:        auto h = newHashAllowEmpty(*outputHash, outputHashAlgo);
+    2969:            expectedHash = newHashAllowEmpty(
+    4638:    v.mkString(Hash::parseAny(hash, ha).to_string(hf, hf == HashFormat::SRI), state.mem);
+  arbre épinglé, import-npm-lock/default.nix (hash = module.integrity) et fetchurl/default.nix (outputHash = hash) :
+    56:                  hash = module.integrity;
+    243:        if hash != "" && (outputHash == "" && sha1 == "" && sha256 == "" && sha512 == "") then
+    244-          {
+    245-            outputHashAlgo = null;
+    246-            outputHash = hash;
+[2026-12-01T15:06:06Z] L2 : go 1.27.4, client de la base de sommes
+  web/http.go :
+        39	var impatientInsecureHTTPClient = &http.Client{
+        40		CheckRedirect: checkRedirect,
+        41		Timeout:       5 * time.Second,
+        42		Transport: &http.Transport{
+        43			Proxy: http.ProxyFromEnvironment,
+        44			TLSClientConfig: &tls.Config{
+        45				InsecureSkipVerify: true,
+        46			},
+        47		},
+        48	}
+        49	
+        50	var securityPreservingDefaultClient = securityPreservingHTTPClient(http.DefaultClient)
+  web/http.go, choix du client sécurisé :
+    126:			client = securityPreservingDefaultClient
+  modfetch/sumdb.go, initBase et ReadRemote :
+       200		err := TryProxies(func(proxy string) error {
+       201			switch proxy {
+       202			case "noproxy":
+       203				return errUseProxy
+       204			case "direct", "off":
+       205				return errProxyOff
+       206			default:
+       207				proxyURL, err := url.Parse(proxy)
+       208				if err != nil {
+       209					return err
+       210				}
+       211				if _, err := web.GetBytes(web.Join(proxyURL, "sumdb/"+c.name+"/supported")); err != nil {
+       212					return err
+       213				}
+       214				// Success! This proxy will help us.
+       215				c.base = web.Join(proxyURL, "sumdb/"+c.name)
+       216				return nil
+       217			}
+       218		})
+       219		if errors.Is(err, fs.ErrNotExist) {
+       220			// No proxies, or all proxies failed (with 404, 410, or were allowed
+       221			// to fall back), or we reached an explicit "direct" or "off".
+       222			c.base = c.direct
+       223		} else if err != nil {
+       224			c.baseErr = err
+       225		}
+       155	func (c *dbClient) ReadRemote(path string) ([]byte, error) {
+       156		c.once.Do(c.initBase)
+       157		if c.baseErr != nil {
+       158			return nil, c.baseErr
+       159		}
+       160	
+       161		var data []byte
+       162		start := time.Now()
+       163		targ := web.Join(c.base, path)
+       164		data, err := web.GetBytes(targ)
+       165		if false {
+       166			fmt.Fprintf(os.Stderr, "%.3fs %s\n", time.Since(start).Seconds(), targ.Redacted())
+       167		}
+       168		return data, err
+  net/http/transport.go, DefaultTransport :
+    47:var DefaultTransport RoundTripper = &Transport{
+    48-	Proxy: ProxyFromEnvironment,
+    49-	DialContext: defaultTransportDialContext(&net.Dialer{
+    50-		Timeout:   30 * time.Second,
+[2026-12-01T15:06:06Z] L3 : variables impures d'une sortie fixe, env sous attributs structurés
+  derivation-builder.cc (sha256 20e6b09df2b4f0b3…), initEnv : env de la dérivation, puis variables impures :
+      1090	       "passAFile", "expandReferencesGraph", structured attrs, etc. */
+      1091	    for (const auto & [name, info] : desugaredEnv.variables) {
+      1092	        env[name] = info.prependBuildDirectory ? (tmpDirInSandbox() / info.value).string() : info.value;
+      1093	    }
+      1129	    if (!derivationType.isSandboxed()) {
+      1130	        auto & impureEnv = localSettings.impureEnv.get();
+      1131	        if (!impureEnv.empty())
+      1132	            experimentalFeatureSettings.require(Xp::ConfigurableImpureEnv);
+      1133	
+      1134	        for (auto & i : drvOptions.impureEnvVars) {
+      1135	            auto envVar = impureEnv.find(i);
+      1136	            if (envVar != impureEnv.end()) {
+      1137	                env[i] = envVar->second;
+      1138	            } else {
+      1139	                env[i] = getEnv(i).value_or("");
+      1140	            }
+      1141	        }
+      1142	    }
+  stdenv/generic/setup.sh, attributs structurés :
+       576	# When not using structured attributes, those variables are already exported.
+       577	if [[ -n $__structuredAttrs ]]; then
+       578	    for envVar in "${!env[@]}"; do
+       579	        declare -x "${envVar}=${env[${envVar}]}"
+       580	    done
+       581	fi
+  go/module.nix, FOD des modules :
+    103:            __structuredAttrs = true;
+    119:            env = finalAttrs.env or { };
+    124:              "GOPROXY"
+  lib/fetchers.nix, proxyImpureEnvVars :
+"http_proxy""https_proxy""ftp_proxy""all_proxy""no_proxy""HTTP_PROXY""HTTPS_PROXY""FTP_PROXY""ALL_PROXY""NO_PROXY""NIX_SSL_CERT_FILE"
+[2026-12-01T15:06:06Z] L4 : --fixup-lockfile
+  prefetch-npm-deps/src/main.rs, fixup_lockfile (v2 et v3) :
+       240	                if let Some(Value::String(resolved)) = package.get("resolved")
+       241	                    && !resolved.starts_with("file:")
+       242	                    && let Some(Value::String(integrity)) = package.get("integrity")
+       243	                {
+       244	                    if resolved.starts_with("git+") {
+       245	                        fixed = true;
+       246	
+       247	                        package
+       248	                            .as_object_mut()
+       249	                            .ok_or_else(|| anyhow!("package isn't a map"))?
+       250	                            .remove("integrity");
+       251	                    } else if let Some(cache_hashes) = cache {
+       252	                        let cache_hash = cache_hashes
+       253	                            .get(resolved)
+       254	                            .expect("dependency should have a hash");
+       255	
+       256	                        if integrity != cache_hash {
+       257	                            fixed = true;
+       258	
+       259	                            *package
+       260	                                .as_object_mut()
+       261	                                .ok_or_else(|| anyhow!("package isn't a map"))?
+       262	                                .get_mut("integrity")
+       263	                                .unwrap() = Value::String(cache_hash.clone());
+       264	                        }
+       265	                    }
+  main.rs, appel :
+       381	    if args[1] == "--fixup-lockfile" {
+       382	        let lock = serde_json::from_str(&fs::read_to_string(&args[2])?)?;
+       383	
+       384	        let cache = cache_map_path()
+       385	            .map(|map_path| {
+       386	                Ok::<_, anyhow::Error>(serde_json::from_slice::<HashMap<String, String>>(
+       387	                    &fs::read(map_path)?,
+       388	                )?)
+       389	            })
+       390	            .transpose()?;
+       391	
+       392	        if let Some(fixed) = fixup_lockfile(lock, cache.as_ref())? {
+       393	            println!("Fixing lockfile");
+       394	
+       395	            fs::write(&args[2], serde_json::to_string(&fixed)?)?;
+       396	        }
+       397	
+  npm-config-hook.sh :
+    56:        local -r srcLockfile="$PWD/npm-shrinkwrap.json"
+    58:        local -r srcLockfile="$PWD/package-lock.json"
+    98:    npmDeps="$npmDeps" @prefetchNpmDeps@ --map-cache
+    100:    npmDeps="$npmDeps" @prefetchNpmDeps@ --fixup-lockfile "$srcLockfile"
+  journal gardé nf0.log : « Executing npmConfigHook » 0 ; « Fixing lockfile » 0
+  journal gardé nf1.log : « Executing npmConfigHook » 1 ; « Fixing lockfile » 1
+  journal gardé nf1e.log : « Executing npmConfigHook » 1 ; « Fixing lockfile » 1
+  journal gardé nf2e.log : « Executing npmConfigHook » 1 ; « Fixing lockfile » 1
+[2026-12-01T15:06:06Z] L5 : proxys altérés du store
+  1zfkhshp… : enregistré à 14:29:47 ; zip sha256 31b120192e7f6b25…
+  qifm4v9s… : enregistré à 14:27:32 ; zip sha256 5c3fdd1703c4f04c…
+  xva2p4hq… : enregistré à 14:31:24 ; zip sha256 07b394f1c4bfaa48…
+  ancienne sortie : 7 entrées, dates distinctes [(1980, 0, 0, 0, 0, 0)]
+  1zfkhshp… : dates distinctes [(2026, 12, 1, 15, 29, 38)]
+  qifm4v9s… : dates distinctes [(2026, 12, 1, 15, 27, 24)]
+  xva2p4hq… : dates distinctes [(2026, 12, 1, 15, 31, 16)]
+[2026-12-01T15:06:06Z] L6 : verrou du scénario de NY (copie gardée de n-npm-fetch2), empreintes par entrée
+  entrées sans integrity 0 ; à deux empreintes 71 (sha1 puis sha512 : 71) ; à une empreinte 1 (sha512 : 1)
+  entrées : 72 ; lockfileVersion 3 ; lignes du fichier 708
+[2026-12-01T15:06:06Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:06:06Z

@@ -6529,7 +6529,7 @@ Ce qui revient au propriétaire ne change pas : deb et rpm, la place dans la pla
 **Sur le poste** :
 - **dans le store, sans racine** :
   - `gomod` : 10 chemins, environ 2 277 Mo occupés par ces dix chemins comptés ensemble, liens durs comptés une fois (`auto-optimise-store` vaut `true`). Pour GR, GC1, GC2, GC3 et GA : une copie valide (vrai hash) et une invalide (hash demandé). *(Ajouté après relecture du conseiller : ce qu'un effacement libérerait n'est pas mesuré ; des fichiers peuvent être partagés avec d'autres chemins, l'ancienne sortie ou GS1.)* ;
-  - les deux proxys altérés, un par journal : le zip est réécrit à chaque passage, avec le même h1, et les chemins diffèrent (cause non relevée). S'y ajoute la source au `go.sum` de GR ;
+  - les deux proxys altérés, un par journal : le zip est réécrit à chaque passage, avec le même h1, et les chemins diffèrent (cause non relevée). S'y ajoute la source au `go.sum` de GR ; *(Corrigé à la deuxième passe des bornes restantes, journal `n-bornes3-lecture-1`, L5 : il y en a **trois**, un par journal, `n-gosum3-sec-1` compris, enregistrés à 14:27:32, 14:29:47 et 14:31:24 UTC. Cause relevée : chaque entrée du zip porte l'heure de sa création (15:27:24, 15:29:38 et 15:31:16, heure locale), là où l'ancienne sortie porte 1980. `writestr`, appelé avec un nom, date l'entrée de l'heure courante : Python 3.13.12 du poste, `zipfile/__init__.py`, l. 1932 à 1934, lu.)*
   - npm : la sortie de NF0 (valide, `y1c2b2in…`) et sa copie invalide, puis les sorties de NF1, NF1e et NF2e ;
   - la sortie de GS1 des cases N, déjà relevée.
 - **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum3`, `n-yarn-sansportee` et `n-npm-fetch2` ;
@@ -6587,5 +6587,133 @@ Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultat
 - la sortie de GS1 ;
 - les restes des passes plus anciennes ;
 - les dossiers de `~/.cache/supply-chain-argo-l3/cdx-temoins/`.
+
+**Aucune recommandation.**
+
+## Bornes restantes, deuxième passe : cadrage et prédictions (01/12/2026, 15:13:16 UTC)
+
+**Lecture de la demande** : « continue », après l'effacement des copies de banc. Comme les trois fois précédentes, c'est lu comme : mesurer, sans privilège, la liste « Restent non mesurés » des verdicts des bornes restantes, et rien d'autre. Ce qui revient au propriétaire reste à lui.
+
+**Bornes reprises** :
+
+| Essai | Borne | Script |
+|---|---|---|
+| GRI | `gomod` : base de sommes injoignable par le chemin de GR | [`n-gosum4.sh`](cdx-temoins/n-gosum4.sh), option `releverProxy` de [`n-gosum.nix`](cdx-temoins/n-gosum.nix) |
+| T0, T1A, T1B | `gomod` : `vendorHash` relevé sur un contenu déjà altéré | idem |
+| GP | `gomod` : le proxy par défaut | idem |
+| NV0, NV1 | npm : la réécriture du verrou par `--fixup-lockfile` | [`n-npm-fetch3.sh`](cdx-temoins/n-npm-fetch3.sh), option `garderVerrou` de [`npm-construction.nix`](cdx-temoins/npm-construction.nix) |
+| F1 à F6, N1, N4 | npm : ce qui écarte la seconde empreinte dans `importNpmLock` | [`n-sri.sh`](cdx-temoins/n-sri.sh), évaluation seule |
+| — | yarn 4 : le vrai checksum du paquet privé | **non lancé**, voir ci-dessous |
+
+**Le proxy par défaut est lancé cette fois (GP).**
+- Il avait été écarté deux fois pour son coût, pas pour un privilège : environ 374 Mo à télécharger depuis proxy.golang.org.
+- Un échec du constructeur ne laisse pas de chemin dans le store : mesuré pour GB (relecture `n-bornes2-relecture-1`, R1 : chemin demandé absent et invalide). Le script le relève aussi pour GP et GRI.
+
+**Le vrai checksum du paquet privé de yarn n'est pas lancé** ; il reste une borne lue.
+- **Nom privé absent du registre public** (YQ, YU) :
+  - `yarn-berry-fetcher` n'a qu'une forme d'adresse, registry.npmjs.org (`main.rs`, l. 376) ;
+  - le téléchargement échoue (404) avant la comparaison (`cache/fetch.rs`, l. 133 à 137), quel que soit le checksum ;
+  - un essai prédirait « identique à YU », et enverrait encore le nom au registre public.
+- **Nom privé qui existe aussi sur le registre public, avec un autre contenu** :
+  - l'outil télécharge l'archive publique et la compare au checksum du verrou ;
+  - YA2 et YA4 ont mesuré le refus d'un checksum qui diffère de l'archive téléchargée ;
+  - le refus du vrai checksum d'un paquet privé est **composé** de ces mesures et de la lecture. Il n'est pas mesuré tel quel.
+
+**Lu avant les prédictions** (journal [cdx-temoin-n-bornes3-lecture-1](resultats/cdx-temoin-n-bornes3-lecture-1.log), 15:06:05 UTC). Trois fichiers de Nix 2.34.9 sont lus sur raw.githubusercontent.com, comme pour les restes qui demandaient sudo ; le reste est lu dans le store.
+
+- **Nix, empreinte SRI** (L1) :
+  - `derivationStrict` lit `outputHash` par `newHashAllowEmpty` (`primops.cc`, l. 1763), qui appelle `Hash::parseAny` (`hash.cc`, l. 287) ;
+  - sans « : », le préfixe avant le premier « - » donne l'algorithme, et le reste est lu en base64 (`hash.cc`, l. 195 à 212) ;
+  - `base64::decode` **s'arrête au premier « = »** (`base-n.cc`, l. 93 à 95). Seule la longueur décodée est contrôlée ensuite (`hash.cc`, l. 158 à 160) ;
+  - un jeton sha1 de npm finit par « = » (33 caractères), un jeton sha512 par « == » (95). D'après cette lecture, tout ce qui suit le premier jeton est ignoré ;
+  - côté nixpkgs, déjà lu : `import-npm-lock`, l. 56, et `fetchurl`, l. 243 à 246, passent le champ entier.
+- **go, client de la base de sommes** (L2) :
+  - la lecture distante passe par `http.DefaultClient` (`web/http.go`, l. 50 et 126) ;
+  - son transport prend son proxy dans l'environnement (`net/http/transport.go`, l. 47 et 48) ;
+  - sur la voie de GR, la sonde `supported` du proxy `file://` rend 404, et go se tourne vers la base directe (`modfetch/sumdb.go`, l. 200 à 225).
+- **Variables impures** (L3) :
+  - Nix pose d'abord l'environnement de la dérivation (`derivation-builder.cc`, l. 1091 à 1093), puis, pour une sortie fixe, chaque nom de `impureEnvVars` à la valeur du démon, ou à vide (l. 1134 à 1141). `HTTPS_PROXY` est dans cette liste (`lib/fetchers.nix`) ;
+  - la FOD des modules de go a les attributs structurés (`go/module.nix`, l. 103), et `setup.sh` réexporte alors chaque entrée de `env` (l. 576 à 581) ;
+  - une valeur posée par `envSup` doit donc l'emporter, comme `GOPROXY` jusqu'ici. `go env` ne donne pas ces variables : la ligne « gs-proxy: » les relève dans le shell.
+- **`--fixup-lockfile`** (L4) :
+  - pour chaque entrée qui a une `integrity` et dont l'adresse n'est pas `file:`, la valeur est remplacée par celle du cache quand elle en diffère (`prefetch-npm-deps/src/main.rs`, l. 240 à 265) ;
+  - « Fixing lockfile » n'est écrit que si une entrée a changé ; le verrou est alors réécrit en JSON compact (l. 392 à 395) ;
+  - **lu dans les journaux gardés** : « Fixing lockfile » figure une fois dans ceux de NF1, NF1e et NF2e, 0 fois dans celui de NF0. La réécriture a donc eu lieu dans ces trois constructions ; son contenu n'est pas observé.
+- **Proxys altérés** (L5) : voir la correction faite en place dans les verdicts des bornes restantes (trois chemins, dates du zip).
+- **Verrou de NY** (L6) : 72 entrées ; **71 à deux empreintes**, sha1 puis sha512 ; 1 à une seule, sha512. Par nom@version : 65 et 1.
+
+**Critère, fixé avant de lancer** : celui du cadrage `267c09ae`. Un contenu altéré qui passe go et Nix est une **altération acceptée**.
+- T1B est ce cas, déjà nommé là (« rien ne refuse ») : il est prédit accepté.
+- T1A ne dit rien de go : à même nom, Nix réutilise le chemin valide sans construire.
+- Si T1B passe, la phrase « aucune altération acceptée » de la synthèse et des passes précédentes reçoit en place une note datée. Elle nomme les trois conditions : ligne absente de `go.sum`, base de sommes coupée (`GOSUMDB=off`), `vendorHash` relevé sur le contenu déjà altéré. La mémoire suit.
+
+**Passages à sec** (journaux `n-gosum4-sec-1`, `n-npm-fetch3-sec-1` et `-sec-2`, `n-sri-sec-1` et `-sec-2`, de 15:09:18 à 15:09:56 UTC) :
+- **C0 de `gomod`** : avec `releverProxy` à sa valeur par défaut, les dérivations de GS1, GS2, GR, GB, GC1, GC2 et GC3 sont celles des journaux. GM n'est pas recalculée (son `go.sum` n'est pas refait ici).
+- **Zip altéré** : 7 entrées, toutes datées de 1980 comme l'ancienne sortie, méthode 8 (deflate) ; h1 `h1:DNRXq2kN…`, comme à la passe précédente. Son chemin dans le store, `sj2wpjg6…`, ne dépend plus de l'heure.
+- **Port 18459** : personne n'écoute.
+- **npm** : la dérivation de NV0 est celle de NF0 ; C0 : NF1 inchangée avec `garderVerrou` à faux ; les deux chemins de NF0 sont absents (effacés à 14:47 UTC).
+  - **Montage en échec, journal `-sec-1`, gardé** : le script lisait le mauvais champ du journal pour le « got: » de NF0, d'où un C0 « NON ». Corrigé dans `-sec-2`.
+- **Sonde** : le champ de `@types/prop-types` 15.7.5 (registry.yarnpkg.com). `-sec-2` ajoute un contrôle du montage : `--read-only` et `getFlake` s'évaluent ensemble.
+- Après `-sec-1` de `gomod`, le script a reçu deux relevés du mode lancer (chemin demandé de GRI et de GP) ; le mode sec n'a pas changé.
+
+**Prédictions** :
+
+*`gomod`*
+- **GRI** :
+  - échec du constructeur, sans « got: » de Nix ; chemin demandé absent et invalide ;
+  - « gs-proxy: HTTPS_PROXY=http://127.0.0.1:18459 » ; `https_proxy`, `NO_PROXY` et `no_proxy` définies et vides : Nix les pose à vide, le démon n'ayant pas d'`Environment=` au relevé des restes qui demandaient sudo ;
+  - « gs-env: » : `GOPROXY` = l'ancienne sortie seule, `GOSUMDB` = sum.golang.org ;
+  - une ligne « verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: … » qui nomme `https://sum.golang.org/lookup/…`, « proxyconnect » et `127.0.0.1:18459` « connection refused » (forme exacte incertaine) ;
+  - 0 « checksum mismatch », 0 « SECURITY ERROR », aucune ligne « gs-sumdb: ». **Issue (b)**, par le chemin de GR ;
+  - borne : un proxy refusé, pas un échec du DNS ni un pare-feu.
+- **T0** :
+  - le constructeur aboutit ; go ne refuse rien (0 « checksum mismatch », 0 « SECURITY ERROR ») ; 0 fichier de la base de sommes ;
+  - Nix : « hash mismatch », `got:` X. X diffère du `vendorHash`, et de celui de GA (`sha256-L6dwmIZy…`) puisque les dates du zip ont changé ;
+  - sous X, un chemin **valide**, de dériveur la dérivation de T0 ; sous l'empreinte fausse, un chemin présent et invalide ;
+  - dans le chemin valide : `.ziphash` du module `h1:DNRXq2kN…`, et le zip égal au zip altéré.
+- **T1A** : la sortie de sa dérivation est le chemin valide de T0 ; code 0 ; **0 ligne « building »** ; aucune ligne de go ; le dériveur reste la dérivation de T0.
+- **T1B** :
+  - sortie absente avant ; **code 0** ; 1 ligne « building » ;
+  - 0 « checksum mismatch », 0 « SECURITY ERROR », 0 « hash mismatch » ; 0 fichier de la base de sommes ;
+  - sortie présente et valide, de dériveur la dérivation de T1B ; `.ziphash` `h1:DNRXq2kN…` ; zip égal au zip altéré ;
+  - **altération acceptée**, au sens du critère.
+- **GP** :
+  - échec du constructeur, sans « got: » de Nix ; chemin demandé absent et invalide ; `GOPROXY=https://proxy.golang.org,direct` ;
+  - comme GS2 : « verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch », `downloaded: h1:jW1ZLFy9oa5ai…`, `go.sum: h1:jW1ZLFy9oaBai…`, puis « SECURITY ERROR » ;
+  - branche de montage : si go échoue sur autre chose (réseau, module absent du proxy), c'est noté comme un échec du montage, pas comme un verdict.
+
+*npm*
+- **NV0** : le constructeur aboutit sur un « got: » **égal à celui de NF0** (`sha256-hzMwAy22…`) : même verrou, mêmes archives, nouveau téléchargement.
+- **NV1** :
+  - code 0 ; « Executing npmConfigHook » 1, « Fixing lockfile » 1 ;
+  - comme NF1 : variable posée ; `npm ls`, code 0, 0 `integrity` ; `cyclonedx-npm`, code 0, 63 composants, 63 licences, 0 empreinte, 110 arêtes, 4 directes ; 67 contre 67 face à Hermeto ;
+  - **verrou après le crochet** : JSON valide, compact (0 ligne au sens de `wc -l`), moins d'octets que la source ; 72 entrées, mêmes clés ;
+  - après : **72 entrées à une seule empreinte, sha512** ;
+  - **71 entrées changées**, toutes à deux empreintes dans la source ; la valeur après est leur jeton sha512 pour les 71 ; 1 inchangée, à sha512 seule ;
+  - hors `integrity`, les deux verrous sont égaux (comparaison d'objets JSON).
+
+*Sonde des empreintes* (chemins de sortie comparés ; ils dépendent du nom, de l'algorithme et de la valeur)
+- **F1 = F4** : le champ du verrou donne le chemin du jeton sha1 seul.
+- **F2 = F5** : dans l'ordre inverse, le chemin du jeton sha512 seul. C'est le premier jeton qui compte, pas le plus faible ni le plus fort.
+- **F3 = F4** : le texte qui suit le premier jeton est ignoré.
+- **F6** : erreur, « invalid SRI hash », longueur 17 au lieu de 20.
+- **N1 = N4** : même chose sans nixpkgs, avec une `derivation` nue. C'est Nix qui écarte la seconde empreinte.
+
+**Téléchargements** :
+- GRI : rien (sum.golang.org n'est pas joint, le proxy refuse) ;
+- T0, T1A, T1B : rien (proxys `file://`) ;
+- GP : proxy.golang.org, environ 374 Mo ;
+- NV0 : les archives du verrou, depuis registry.yarnpkg.com et registry.npmjs.org ;
+- NV1 : rien de plus, sauf ce qui manque au store ;
+- sonde : rien (évaluation seule, flake déjà dans le store).
+
+**Sur le poste après la passe** :
+- **dans le store, sans racine** :
+  - `gomod` : deux copies de T0 (valide sous X, invalide sous l'empreinte fausse) et la sortie de T1B ; T1A n'ajoute rien ; le proxy altéré `sj2wpjg6…` ;
+  - npm : deux copies de NV0 (valide et invalide) et la sortie de NV1 ;
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum4` et `n-npm-fetch3` ;
+- l'effacement de ces copies sera demandé au propriétaire après les verdicts.
+
+**À relire avant toute poussée** : ce passage, ses verdicts et ses corrections, surtout T1B s'il est tenu.
 
 **Aucune recommandation.**

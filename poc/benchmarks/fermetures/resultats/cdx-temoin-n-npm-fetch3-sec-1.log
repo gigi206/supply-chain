@@ -1,0 +1,11 @@
+2026-12-01T15:09:31Z
+[2026-12-01T15:09:31Z] mode sec ; « got: » de NF0 au journal cdx-temoin-n-npm-fetch2-1.log : »
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch3/src
+  verrou identique à celui de n-npm-fetch2 : oui
+  NV0 : /nix/store/rnrlc6am6srwmjwga51ibqf07l31wybl-cdx-temoin-npm-fetch-0-npm-deps.drv ; égale à celle de NF0 : oui
+  C0 : NF1 inchangée avec garderVerrou = false : NON
+error: hash '»' has wrong length for hash algorithm 'sha256'
+  chemins de NF0 : empreinte obtenue absent ; empreinte fausse absent
+[2026-12-01T15:09:32Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T15:09:32Z
