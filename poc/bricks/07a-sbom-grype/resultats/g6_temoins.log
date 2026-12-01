@@ -1,6 +1,6 @@
-# plateforme.sh g6_temoins, 2026-11-23T22:32:11Z
+# plateforme.sh g6_temoins, 2026-12-01T18:01:37Z
 15 cas, 16 publications
-# preuves.sh temoins_scan, 2026-11-23T22:33:24Z
+# preuves.sh temoins_scan, 2026-12-01T18:02:50Z
 ConfigMap porte-temoin : copie de porte, clé publique jetable à la place de celle du scanner
 VERDICT|g6-propre|false|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-scan
 OK   propre (porte-temoin) : ok, 1 énoncé(s)
@@ -37,4 +37,4 @@ ConfigMap porte-temoin retirée
 VERDICT|g6-reelle|true||trusted_task.tagged|1|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
 OK   image réelle admise par les trois contrôles
 ## bilan : 0 écart(s) aux prédictions
-# fin 2026-11-23T22:35:14Z, code 0
+# fin 2026-12-01T18:04:35Z, code 0

@@ -352,3 +352,48 @@ DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-8 TAG_07D=go-amont-4 ACCORD="Lance, reprise
   (avant : 1), attestation vérifiée, bilan sans écart.
 - Puis la fin de P13 (scan_fraicheur, entrees-scan, scan_grafana) et P14 à P18 (VSA du deb `5bca79d7`, porte, bloc 05 sous
   `m5b-8`, Kyverno, 20, fuites, CIS), inchangées. Durée : de l'ordre de 1 h à 2 h.
+
+## Résultat du rejeu entier (note de 2026-12-01T19:07:34Z)
+
+**Le rejeu de zéro « go-amont » est allé au bout**, en quatre journaux, jamais réécrits :
+[`go-amont-1`](rejeu-go-amont-1.log) (14:38:29Z à 16:08:34Z, arrêt à « 19b (L4) »),
+[`go-amont-1-reprise`](rejeu-go-amont-1-reprise.log) (16:11:00Z à 16:16:58Z, même étape),
+[`go-amont-1-reprise-2`](rejeu-go-amont-1-reprise-2.log) (17:49:04Z à 18:43:34Z, arrêt à « 07d (scan_periodique) »),
+[`go-amont-1-reprise-3`](rejeu-go-amont-1-reprise-3.log) (18:46:57Z à 19:06:14Z, **code 0, aucun `KO` ni `ÉCART`**, 1157 s).
+Durées d'étapes cumulées : 5240 s, 0 s (aucune étape finie à la première reprise), 3143 s et 1157 s.
+
+**Réserve principale** : ce n'est pas un rejeu d'un seul trait. Trois arrêts, trois corrections commitées avec banc et
+prédiction avant chaque reprise :
+1. fenêtre d'export de 736 h, au-delà de `max_query_length` : `fenetre_export` (`176026b9`) — bombe de calendrier du contrôle ;
+2. message gRPC interne de Loki au-delà de 4 Mo pour 1 000 lignes : `exporter_pages` (`faa68a44`) — limite connue depuis le
+   02/11, de nouveau franchie (cause du franchissement non mesurée) ;
+3. nom et sha256 du deb 1.0.0-2 en dur dans `s6a.sh`, que `variante_s6a` ne remplaçait pas (`83af77b4`) — défaut du
+   branchement, non couvert par le banc B12.
+
+| # | Résultat |
+|---|---|
+| P1 | tenue (gardes à chaque passage : `m5b-5` à `m5b-8`, `go-amont-1` à `go-amont-4`) |
+| P2 | tenue : `f5e6bcb0` reconstruite dans `j7-sample-app`, signée par Chains |
+| P3 | tenue : « J8 (contrôleurs) » d'un seul trait |
+| P4 | **tenue après deux corrections** : « 19b (L4) » passée à la deuxième reprise ; 0 ligne pour chaque motif, témoin positif 1 ligne ; **écart d'export de +34 lignes** (303 880 pour 303 846), de même sens qu'à chaque passage depuis le 02/11, réserve non expliquée de la 19b |
+| P5 | tenue : 07a (G1 à G8), 07b (clé VEX, accès VEX) |
+| P6 | tenue : VSA de la 10 `f6442817` identique à l'archive, poussée ; contrôles 6 et 7, G6 |
+| P7 | tenue : 08c entière (appliquée), « J8 (résolveurs) », 06 (S1, entrées) |
+| P8 | tenue : B3, fermeture `50dc73f7` signée par Chains |
+| P9 | tenue : B6 |
+| P10 | tenue : B5a à B5d, B4, sans `KO` |
+| P11 | tenue : builder (201 s), fermeture (150 s), packaging, deb `17cc214b` reconstruit deux fois, égal à l'attendu |
+| P12 | tenue : déclencheurs (711 s), sans `KO` |
+| P13 | **tenue après correction** : scan de `17cc214b` (5 vulnérabilités, 0 KEV, attestation vérifiée), fraîcheur, entrees-scan, grafana « tout OK » ; deux referrers de scan sur le deb (celui de la deuxième reprise et celui de la troisième) |
+| P14 | tenue : VSA du deb `5bca79d7` identique à l'octet à git, relue ; porte : deb admis, `ec` sans violation, VSA et scan ok, 0 écart |
+| P15 | tenue : bloc 05 sous `m5b-8` (`70f8c412`, `6de899ac`, `333b7322`, `09838980`, rpm `07b7bd6f`) |
+| P16 | tenue : Kyverno corrigé `eec37159` ; témoin officiel FAIL avec erreur interne, puis horodate PASS, sans-provenance FAIL, hors-livraison PASS |
+| P17 | tenue : compte `kpi-journal` (Viewer) ; pose « tenu » ; 4 clés publiques réécrites, non commitées, « clés sans date : 4 » |
+| P18 | tenue : aucun secret dans les journaux des trois VM ; CIS identique au prédit (sc-confiance 80/5/38, sc-build 20/61/42) |
+
+**Laissé hors commit, accord nommé requis** (« Après le rejeu ») : les 5 fichiers de clés publiques réécrits
+(`chains-cle-publique.pem`, `tsa-chaine.pem`, `scanner-cle-publique.pem`, `vex-cle-publique.pem`,
+`g6-temoin-cle-publique.pem`) et `20-kpi/releve/dates-git.tsv` réécrit par la pose (+1 −11 : pins retirés, dont `3726ff0b`
+après D2). Restent aussi : `releve-dates.py ecrire`, VEX re-signés (`5639b111` du deb perdu avec les VM ; échéance
+2026-12-30), `releve-zot.sh`, le choix sur la 09. Perdus comme prévu : historiques Loki et Grafana, clé Transit `lien`,
+clés `nix-transit/` et image `nix/traefik@aaebc3ab` (session Nix).

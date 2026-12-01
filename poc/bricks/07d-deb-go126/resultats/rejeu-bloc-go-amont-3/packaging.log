@@ -1,0 +1,6 @@
+# rejeu-bloc.sh packaging, TAG go-amont-3, 2026-12-01T18:18:18Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   entrees/sample-app/packaging-deb:07d-4 avant : absent
+OK   deux poussées sous :07d-4, même digest, égal à l'attendu : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   fichiers tirés par digest égaux à poc/packaging : 9dc8d67bab6be416818838d3c74e0629ce21173e2f989c0d952082cf80ac2c20
+# fin 2026-12-01T18:18:23Z

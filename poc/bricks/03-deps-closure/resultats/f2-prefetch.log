@@ -1,46 +1,46 @@
-# prefetch.sh prefetch, 2026-11-23T21:38:31Z
+# prefetch.sh prefetch, 2026-12-01T15:31:36Z
 ## f2-prefetch-1 créé (commit=6391fd437f26696847041be3226bbbf633f55a2f, depot=https://sc-stockage.poc.test:3000/workspace/sample-app.git)
 ### TaskRun f2-prefetch-1-prefetch (Succeeded), pod f2-prefetch-1-prefetch-pod sur sc-build, tekton.dev/task prefetch-gomod
-     2026/11/23 21:38:37 Entrypoint initialization
-     2026/11/23 21:38:38 Decoded script /tekton/scripts/script-0-9znzg
+     2026/12/01 15:31:41 Entrypoint initialization
+     2026/12/01 15:31:42 Decoded script /tekton/scripts/script-0-thxpg
      hermeto 0.64.0 ; go version go1.26.10 linux/amd64 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f
-     2026-11-23 21:38:42,557 INFO Fetching the gomod dependencies at subpath .
-     2026-11-23 21:38:42,564 INFO Using registry proxy https://proxy.golang.org for registry dependencies
-     2026-11-23 21:38:42,812 INFO All dependencies fetched successfully \o/
+     2026-12-01 15:31:46,881 INFO Fetching the gomod dependencies at subpath .
+     2026-12-01 15:31:46,887 INFO Using registry proxy https://proxy.golang.org for registry dependencies
+     2026-12-01 15:31:47,236 INFO All dependencies fetched successfully \o/
      fermeture : 6 fichiers, 172 Kio
 ### TaskRun f2-prefetch-1-publier (Succeeded), pod f2-prefetch-1-publier-pod sur sc-build, tekton.dev/task publier-fermeture
-     2026/11/23 21:38:44 Entrypoint initialization
-     2026/11/23 21:38:45 Decoded script /tekton/scripts/script-0-sn9fv
-     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd (7 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : aaa93bf309b3f3127ebc0cd080432690862736e17a1181c04656c1ba41968ff1
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd (7 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 19f7a1f32218b10c2c2bc463070e6bc50e46902f897cb3ffbf6369f828b2d1bc
+     2026/12/01 15:31:48 Entrypoint initialization
+     2026/12/01 15:31:49 Decoded script /tekton/scripts/script-0-475l2
 OK   PipelineRun f2-prefetch-1 : True|Succeeded
 fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
 OK   PipelineRun f2-prefetch-1 signé par Chains : true
 Hubble, pod de prefetch f2-prefetch-1-prefetch-pod (IP relevée dans le TaskRun) :
-          24 FORWARDED 10.42.2.100:53 
-          24 FORWARDED 10.42.0.192:53 
-          15 FORWARDED 192.168.161.13:3000 
-           6 FORWARDED 142.251.39.113:443 
+          24 FORWARDED 10.42.2.131:53 
+          24 FORWARDED 10.42.0.111:53 
+          13 FORWARDED 192.168.161.13:3000 
+           6 FORWARDED 172.217.22.209:443 
 ## f2-prefetch-2 créé (commit=6391fd437f26696847041be3226bbbf633f55a2f, depot=https://sc-stockage.poc.test:3000/workspace/sample-app.git)
 ### TaskRun f2-prefetch-2-prefetch (Succeeded), pod f2-prefetch-2-prefetch-pod sur sc-build, tekton.dev/task prefetch-gomod
-     2026/11/23 21:39:08 Entrypoint initialization
-     2026/11/23 21:39:09 Decoded script /tekton/scripts/script-0-l9lxm
+     2026/12/01 15:32:11 Decoded script /tekton/scripts/script-0-kwxvt
      hermeto 0.64.0 ; go version go1.26.10 linux/amd64 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f
-     2026-11-23 21:39:13,648 INFO Fetching the gomod dependencies at subpath .
-     2026-11-23 21:39:13,654 INFO Using registry proxy https://proxy.golang.org for registry dependencies
-     2026-11-23 21:39:13,916 INFO All dependencies fetched successfully \o/
+     2026-12-01 15:32:15,013 INFO Fetching the gomod dependencies at subpath .
+     2026-12-01 15:32:15,020 INFO Using registry proxy https://proxy.golang.org for registry dependencies
+     2026-12-01 15:32:15,311 INFO All dependencies fetched successfully \o/
      fermeture : 6 fichiers, 172 Kio
+     2026/12/01 15:32:10 Entrypoint initialization
 ### TaskRun f2-prefetch-2-publier (Succeeded), pod f2-prefetch-2-publier-pod sur sc-build, tekton.dev/task publier-fermeture
-     2026/11/23 21:39:15 Entrypoint initialization
-     2026/11/23 21:39:16 Decoded script /tekton/scripts/script-0-nhstd
-     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd (7 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : b17902dfaf65e0f7e0e41401db40e6bff463eb94641f6fe2f76cea8dcb701bba
+     2026/12/01 15:32:17 Decoded script /tekton/scripts/script-0-7bxgq
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd (7 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : c36e9e87b343ad957a102dfd74bd4aaea6f6e3c15a54238d2bdd526465704173
+     2026/12/01 15:32:16 Entrypoint initialization
 OK   PipelineRun f2-prefetch-2 : True|Succeeded
 fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
 OK   PipelineRun f2-prefetch-2 signé par Chains : true
 Hubble, pod de prefetch f2-prefetch-2-prefetch-pod (IP relevée dans le TaskRun) :
-          34 FORWARDED 10.42.2.100:53 
+          34 FORWARDED 10.42.2.131:53 
           14 FORWARDED 192.168.161.13:3000 
-          14 FORWARDED 10.42.0.192:53 
-           6 FORWARDED 142.251.39.113:443 
+          14 FORWARDED 10.42.0.111:53 
+           6 FORWARDED 172.217.22.209:443 
 ## comparaisons
 fermeture 1 : 7 fichiers, contenu 35b42fa951d251ee1eab32866a5a805142704897a6519990fcfc0a5f2e2a49bd
 fermeture 2 : 7 fichiers, contenu 35b42fa951d251ee1eab32866a5a805142704897a6519990fcfc0a5f2e2a49bd
@@ -52,4 +52,4 @@ fermeture de l'hôte (sha256:0ab5a507…) : 8 fichiers, contenu 1852dbbd7863300e
      7a8
      > 9144f0e2a4cea7837a698aaf84291cb89a796ef2495b28cb339c90ae78c48751  ./deps/npm/marked-16.4.1.tgz
 OK   deux prefetch du même commit : même fermeture
-# fin 2026-11-23T21:39:27Z
+# fin 2026-12-01T15:32:30Z

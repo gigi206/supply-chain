@@ -1,7 +1,7 @@
-# plateforme.sh g1_grafana, 2026-11-23T22:25:15Z
+# plateforme.sh g1_grafana, 2026-12-01T17:55:18Z
 OK   requête de l'auditeur (HTTP) : 200
-2026-11-23T22:25:10Z 192.168.161.13:5000/vulndb/grype@sha256:3be413f60b71060d38823140161d75718d4ab58e22e1dce0a3634b6b61f9bc78
-2026-11-23T22:25:13Z déjà archivée : 192.168.161.13:5000/vulndb/grype@sha256:3be413f60b71060d38823140161d75718d4ab58e22e1dce0a3634b6b61f9bc78
+2026-12-01T17:55:03Z 192.168.161.13:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09
+2026-12-01T17:55:17Z déjà archivée : 192.168.161.13:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09
 OK   archivage visible dans Grafana
 OK   mot de passe de poc-vulndb absent de la réponse
-# fin 2026-11-23T22:25:16Z, code 0
+# fin 2026-12-01T17:55:20Z, code 0

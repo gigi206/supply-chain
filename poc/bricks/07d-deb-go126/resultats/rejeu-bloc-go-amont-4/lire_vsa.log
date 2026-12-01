@@ -1,0 +1,11 @@
+# rejeu-bloc.sh lire_vsa, TAG go-amont-4, 2026-12-01T18:49:22Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+OK   VSA par COSIGN_REPOSITORY, clé de VSA : accepte (1 vérifiée(s) ; )
+OK   VSA par COSIGN_REPOSITORY, clé de VSA : aucune connexion hors de Zot (1 connect())
+OK   VSA par COSIGN_REPOSITORY, clé de Chains : refus (0 vérifiée(s) ; Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0)
+OK   VSA par COSIGN_REPOSITORY, clé de Chains : aucune connexion hors de Zot (1 connect())
+OK   provenance (tag .att), clé de VSA : refus (0 vérifiée(s) ; Error: no matching attestations: accepted signatures do not match threshold, Found: 0, Expected 1)
+OK   provenance (tag .att), clé de VSA : aucune connexion hors de Zot (1 connect())
+OK   témoin : provenance (tag .att), clé de Chains : accepte (8 vérifiée(s) ; )
+OK   témoin : provenance (tag .att), clé de Chains : aucune connexion hors de Zot (1 connect())
+bilan : tout OK
+# fin 2026-12-01T18:49:22Z

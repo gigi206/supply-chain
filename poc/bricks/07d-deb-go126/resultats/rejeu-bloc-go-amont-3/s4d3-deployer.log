@@ -1,0 +1,45 @@
+# s4d3.sh deployer, 2026-12-01T18:29:38Z
+## départ
+OK   objets Trigger de declencheurs : 0
+pod de l'EventListener : el-forgejo-76596b99b8-2ppxn
+## EventListener : labelSelector (document EventListener de declencheurs.yaml de la 08, seul)
+OK   labelSelector en service : {"matchLabels":{"poc.test/ecouteur":"forgejo"}}
+## declencheur.yaml
+triggertemplate.triggers.tekton.dev/sample-app-deb serverside-applied
+trigger.triggers.tekton.dev/sample-app-deb-push serverside-applied
+serviceaccount/rattrapage-deb serverside-applied
+role.rbac.authorization.k8s.io/rattrapage-deb serverside-applied
+rolebinding.rbac.authorization.k8s.io/rattrapage-deb serverside-applied
+role.rbac.authorization.k8s.io/rattrapage-deb-pipelineruns serverside-applied
+rolebinding.rbac.authorization.k8s.io/rattrapage-deb-pipelineruns serverside-applied
+cronjob.batch/rattrapage-deb serverside-applied
+OK   pod de l'EventListener inchangé (aucun redémarrage) : el-forgejo-76596b99b8-2ppxn
+OK   CronJob rattrapage-deb suspendu : true
+OK   CronJob rattrapage repris (inchangé) : false
+## droits (kubectl auth can-i)
+OK   rattrapage-deb : get triggertemplate sample-app-deb : yes
+OK   rattrapage-deb : get triggertemplate sample-app : no
+OK   rattrapage-deb : create pipelineruns dans builds : yes
+OK   rattrapage-deb : delete pipelineruns dans builds : no
+OK   rattrapage-deb : get secrets dans declencheurs : no
+OK   rattrapage : get triggertemplate sample-app-deb : no
+OK   el-forgejo : list triggers dans declencheurs : yes
+## PipelineRun du gabarit, à blanc
+OK   au nom de el-forgejo : admis à blanc
+OK   spec admise identique à celle de s6-07d-deb4-1
+OK   au nom de rattrapage-deb : admis à blanc
+OK   spec admise identique à celle de s6-07d-deb4-1
+## livraisons refusées (commit fictif 1111111111111111111111111111111111111111), adressées directement à l'EventListener
+non signée : HTTP 202 {"eventID":"5ee85dd9-91d1-450c-b19a-3ce3b11856f2"}
+autre secret : HTTP 202 {"eventID":"bea6cca2-8af1-450a-8474-a8ab2c3a38f8"}
+corps modifié (signature valide d'un autre corps) : HTTP 202 {"eventID":"3a2373f1-4fb2-4dee-8daf-ed391e292771"}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"no X-Hub-Signature-256 header set"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"no X-Hub-Signature-256 header set"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+{"t":"18:29:50","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+OK   refus « no X-Hub-Signature-256 header set » (un par trigger) : 2
+OK   refus « payload signature check failed » (deux livraisons, deux triggers) : 4
+OK   refus des intercepteurs, en tout : 6
+OK   PipelineRuns du commit fictif : 0

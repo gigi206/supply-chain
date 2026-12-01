@@ -1,4 +1,4 @@
-# journalisation.sh evenements, 2026-11-23T22:20:08Z
+# journalisation.sh evenements, 2026-12-01T16:04:09Z
 serviceaccount/alloy-evenements serverside-applied
 secret/alloy-evenements-jeton serverside-applied
 clusterrole.rbac.authorization.k8s.io/lecture-evenements serverside-applied

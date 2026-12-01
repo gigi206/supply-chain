@@ -1,0 +1,40 @@
+# s4b.sh sources, 2026-12-01T18:11:19Z
+## s4b-sources-1 créé à 18:11:19 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71)
+### TaskRun s4b-sources-1-prefetch (Succeeded), pod s4b-sources-1-prefetch-pod sur sc-build, runtimeClassName «  », tekton.dev/task prefetch-gomod
+     2026/12/01 18:11:24 Entrypoint initialization
+     2026/12/01 18:11:25 Decoded script /tekton/scripts/script-0-m2vzr
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     hermeto 0.64.0 ; go version go1.26.10 linux/amd64 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     2026-12-01 18:11:29,454 INFO Fetching the gomod dependencies at subpath .
+     2026-12-01 18:11:29,460 INFO Using registry proxy https://proxy.golang.org for registry dependencies
+     2026-12-01 18:11:29,968 INFO Verifying checksums of marked-16.4.1.tgz
+     2026-12-01 18:11:29,977 INFO All dependencies fetched successfully \o/
+     fermeture : 7 fichiers, 284 Kio
+### TaskRun s4b-sources-1-publier (Succeeded), pod s4b-sources-1-publier-pod sur sc-build, runtimeClassName «  », tekton.dev/task publier-fermeture
+     2026/12/01 18:11:31 Entrypoint initialization
+     2026/12/01 18:11:32 Decoded script /tekton/scripts/script-0-mp7nj
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (8 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : c37d
+OK   PipelineRun s4b-sources-1 : True|Succeeded
+fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   PipelineRun s4b-sources-1 signé par Chains : true
+## s4b-sources-2 créé à 18:11:48 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71)
+### TaskRun s4b-sources-2-prefetch (Succeeded), pod s4b-sources-2-prefetch-pod sur sc-build, runtimeClassName «  », tekton.dev/task prefetch-gomod
+     2026/12/01 18:11:53 Entrypoint initialization
+     2026/12/01 18:11:54 Decoded script /tekton/scripts/script-0-fv76h
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     hermeto 0.64.0 ; go version go1.26.10 linux/amd64 ; git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     2026-12-01 18:11:58,574 INFO Fetching the gomod dependencies at subpath .
+     2026-12-01 18:11:58,580 INFO Using registry proxy https://proxy.golang.org for registry dependencies
+     2026-12-01 18:11:59,022 INFO Verifying checksums of marked-16.4.1.tgz
+     2026-12-01 18:11:59,032 INFO All dependencies fetched successfully \o/
+     fermeture : 7 fichiers, 284 Kio
+### TaskRun s4b-sources-2-publier (Succeeded), pod s4b-sources-2-publier-pod sur sc-build, runtimeClassName «  », tekton.dev/task publier-fermeture
+     2026/12/01 18:12:00 Entrypoint initialization
+     2026/12/01 18:12:01 Decoded script /tekton/scripts/script-0-wcdl7
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (8 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 9ccd
+OK   PipelineRun s4b-sources-2 : True|Succeeded
+fermeture publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   PipelineRun s4b-sources-2 signé par Chains : true
+OK   deux exécutions, même fermeture : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21

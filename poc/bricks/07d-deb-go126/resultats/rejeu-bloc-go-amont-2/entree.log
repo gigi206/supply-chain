@@ -1,0 +1,49 @@
+# rejeu-bloc.sh entree, TAG go-amont-2, 2026-12-01T16:11:00Z, HEAD 63b6e015, script 8785d3f6ad0e006e
+## TAG go-amont-2
+OK   dossier de travail du TAG absent : absent
+OK   journaux du TAG : seul celui de cette étape : 0
+## outils et environnement
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+OK   oras : 1.3.6
+OK   clé des tâches présente (test -s, jamais lue ici) : présente
+## entrées hors de git (hors de $W, que le démontage efface)
+OK   archive Go amont (sha256) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+## fichiers signés, vérifiés contre la clé publique des tâches
+OK   prefetch-deb.signee.yaml (sha256) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   prefetch-deb.signee.yaml : signature acceptée
+OK   preparer-deb.signee.yaml (sha256) : 5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f
+OK   preparer-deb.signee.yaml : signature acceptée
+OK   construire-builder.signee.yaml (sha256) : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   construire-builder.signee.yaml : signature acceptée
+OK   preparer-builder.signee.yaml (sha256) : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   preparer-builder.signee.yaml : signature acceptée
+OK   prefetch-deb-sample-app.signee.yaml (sha256) : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+OK   prefetch-deb-sample-app.signee.yaml : signature acceptée
+OK   builder-sbuild.signee.yaml (sha256) : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   builder-sbuild.signee.yaml : signature acceptée
+OK   construire-deb.signee.yaml (sha256) : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   construire-deb.signee.yaml : signature acceptée
+OK   sample-app-deb-4.signee.yaml (sha256) : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   sample-app-deb-4.signee.yaml : signature acceptée
+OK   fichiers signés contrôlés : 8
+## dépôt : scripts repris et poc/packaging sans modification hors commit
+OK   07d-deb-go126/pipeline-go.sh égal à HEAD : 0
+OK   07d-deb-go126/fermeture-go.sh égal à HEAD : 0
+OK   07d-deb-go126/construction-go-4.sh égal à HEAD : 0
+OK   07d-deb-go126/rejeu-go-4.sh égal à HEAD : 0
+OK   07d-deb-go126/porte-go-9.sh égal à HEAD : 0
+OK   07d-deb-go126/entree-go.sh égal à HEAD : 0
+OK   07d-deb-go126/deb-go-4.sh égal à HEAD : 0
+OK   06-deb-sbuild/s4d3.sh égal à HEAD : 0
+OK   06-deb-sbuild/s6a.sh égal à HEAD : 0
+OK   poc/packaging égal à HEAD : 0
+OK   liste revue égale à HEAD : 0
+OK   type de l'artefact de packaging (TYPE de deb-go-4.sh) : application/vnd.supply-chain.packaging-deb.v1
+## ordre des références des fichiers signés (chaque référence produite avant l'étape qui la contrôle)
+OK   références citées avant d'être produites : 0
+## accord
+accord du propriétaire, recopié : « Lance, reprises comprises »
+HEAD 63b6e015
+# fin 2026-12-01T16:11:00Z

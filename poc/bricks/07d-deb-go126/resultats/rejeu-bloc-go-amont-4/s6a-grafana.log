@@ -1,0 +1,26 @@
+# s6a.sh grafana, 2026-12-01T18:49:17Z
+## préalables
+periodique à partir de 2026-12-01T18:46:58Z, fraicheur à partir de 2026-12-01T18:49:04Z
+OK   aucun passage planifié depuis periodique (scan-sample-app, scan-sample-app-deb)
+## journaux du passage s6a-manuel, lus par l'auditeur (Loki ingère avec quelques secondes de retard)
+15 ligne(s) après 1 essai(s), non affichées
+OK   visible dans Grafana : ^SOURCE| : oui
+OK   visible dans Grafana : ^BASE| : oui
+OK   visible dans Grafana : ^DEB|sample-app_1.0.0-4_amd64.deb : oui
+OK   visible dans Grafana : ^ARTEFACT|deb,  : oui
+OK   visible dans Grafana : ^SCAN| : oui
+OK   visible dans Grafana : ^ATTESTATION| : oui
+OK   visible dans Grafana : ^PUBLIE| : oui
+OK   visible dans Grafana : jeton du rôle scanner révoqué : oui
+OK   PUBLIE dans Grafana égal au journal de periodique : sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:eeb51b94c5d0d2984a42237e3c2ca490eec0d17d0e5bba2386e1de52c661e218, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+## audit d'OpenBao et de Zot, lus par l'auditeur
+OK   signature du scanner dans l'audit d'OpenBao, visible dans Grafana : oui
+  2 ligne(s) d'audit (non affichées)
+OK   poussage par poc-scan dans builds/scan/sample-app-deb, visible dans Grafana : oui
+## journal de fraicheur-scan, lu par l'auditeur
+  scan builds/scan/sample-app=1796148020 builds/scan/sample-app-deb=1796150933, base 1796106490
+OK   mesures des deux dépôts visibles dans Grafana : oui
+## identifiants de poc-scan absents des réponses
+OK   mot de passe de poc-scan ou son encodage docker dans les réponses de Grafana : non
+OK   requêtes de l'auditeur en HTTP 200 : oui
+bilan : tout OK

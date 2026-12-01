@@ -1,0 +1,8 @@
+# rejeu-bloc.sh go, TAG go-amont-3, 2026-12-01T18:12:19Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   archive (sha256) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   deux layouts locaux, même digest, égal à l'attendu : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   entrees/builders/go:go1.26.11 avant : absent
+OK   deux poussées dans Zot, même digest, égal à l'attendu : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   archive tirée par digest égale à l'originale : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+# fin 2026-12-01T18:12:23Z

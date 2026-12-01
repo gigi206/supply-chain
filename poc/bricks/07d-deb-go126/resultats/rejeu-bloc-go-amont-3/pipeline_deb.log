@@ -1,0 +1,13 @@
+# rejeu-bloc.sh pipeline_deb, TAG go-amont-3, 2026-12-01T18:18:23Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/deb/sample-app-deb-4.signee.yaml
+OK   sha256 du fichier : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   référence du contenu signé présente dans Zot : builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   référence du contenu signé présente dans Zot : builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   référence du contenu signé présente dans Zot : entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   référence du contenu signé présente dans Zot : tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   référence du contenu signé présente dans Zot : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+octets libres sur / de sc-stockage avant les poussées : 17858420736
+OK   poussée 1, tekton/pipelines/sample-app-deb:07d-4 (TZ=Europe/Paris) : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   tekton/pipelines/sample-app-deb:07d-4 relu (anonyme) : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+# fin 2026-12-01T18:18:25Z

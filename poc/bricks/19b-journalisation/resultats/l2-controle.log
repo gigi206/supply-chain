@@ -1,13 +1,13 @@
-# journalisation.sh controle, 2026-11-23T22:20:03Z
+# journalisation.sh controle, 2026-12-01T16:04:04Z
 ## écoute sur sc-stockage
-192.168.161.13:3001 users:(("grafana",pid=20208,fd=68))
-192.168.161.13:3100 users:(("loki",pid=20159,fd=7))
-127.0.0.1:9096 users:(("loki",pid=20159,fd=8))
+192.168.161.13:3001 users:(("grafana",pid=19963,fd=67))
+192.168.161.13:3100 users:(("loki",pid=19914,fd=7))
+127.0.0.1:9096 users:(("loki",pid=19914,fd=8))
 ## Loki
 sans certificat client : HTTP 000 (curl: (56) OpenSSL SSL_read: OpenSSL/4.1.0: error:0A00045C:SSL routines::tlsv13 alert certificate required, errno 0)
 OK   refusé à la poignée TLS
 avec le certificat controle : /ready HTTP 503
-écriture de la ligne témoin temoin-l2-1795472403953355874 : HTTP 204
+écriture de la ligne témoin temoin-l2-1796141044808425527 : HTTP 204
 OK   ligne témoin relue (HTTP 200)
 demande de suppression : HTTP 403 (deletion is not available for this tenant)
 OK   suppression refusée
@@ -17,7 +17,7 @@ OK   anonyme refusé
 santé de la source prometheus : HTTP 200 {"status":"OK","message":"Successfully queried the Prometheus API."}
 santé de la source loki : HTTP 200 {"status":"OK","message":"Data source successfully connected."}
 OK   auditeur : ligne témoin lue dans Loki par Grafana (HTTP 200)
-auditeur, Prometheus (up) : HTTP 200, 5 série(s)
+auditeur, Prometheus (up) : HTTP 200, 6 série(s)
 auditeur, création de tableau : HTTP 403
 auditeur, création de source : HTTP 403
 administrateur, suppression de la source provisionnée loki : HTTP 403 ({"message":"Cannot delete read-only data source"})
@@ -32,12 +32,12 @@ redirection de / sans session : https://192.168.161.13:3001/login
 ## connexions sortantes de loki et grafana hors du réseau du PoC (après le démarrage)
   aucune
 ## mémoire
-Mem:            5931        1469         451           3        4308        4462
-loki : 54 Mi
-grafana : 303 Mi
-prometheus : 44 Mi
+Mem:            5931        1478         341           3        4409        4453
+loki : 82 Mi
+grafana : 316 Mi
+prometheus : 49 Mi
 ## mesure du disque
 # HELP disque_utilise_ratio Part utilisée du système de fichiers (df), entre 0 et 1.
 # TYPE disque_utilise_ratio gauge
-disque_utilise_ratio{point="/"} 0.3190
-Mon 2026-11-23 22:20:54 UTC  46s Mon 2026-11-23 22:19:54 UTC 13s ago disque-metriques.timer disque-metriques.service
+disque_utilise_ratio{point="/"} 0.3189
+Tue 2026-12-01 16:04:57 UTC  48s Tue 2026-12-01 16:03:57 UTC 11s ago disque-metriques.timer disque-metriques.service

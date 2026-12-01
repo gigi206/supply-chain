@@ -1,11 +1,11 @@
-# construction.sh compte, 2026-11-23T21:33:53Z
+# construction.sh compte, 2026-12-01T15:27:45Z
 ## prédiction (condition CEL lue dans le code de Zot v2.1.22 : pkg/api/authz.go, manifestWriteAuthzChecks)
 poc-images : blobs et manifeste par digest dans builds/ acceptés, deux fois (une référence par digest sans tag demande la
   création, pas la mise à jour) ; refus 403 : manifeste par tag, tag sha256-….att, digest avec ?tag= (motif de la condition
   dans la réponse), dépôt hors de builds/ et suppression (aucune politique)
-## écritures de poc-images (image sample-app de la brique 04, sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5)
-OK   push par digest n° 1 (oras cp, blobs et manifeste) : builds/essai-images@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
-OK   push par digest n° 2 (oras cp, blobs et manifeste) : builds/essai-images@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
+## écritures de poc-images (image sample-app de la brique 04, sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7)
+OK   push par digest n° 1 (oras cp, blobs et manifeste) : builds/essai-images@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   push par digest n° 2 (oras cp, blobs et manifeste) : builds/essai-images@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
 OK   PUT du manifeste par digest (curl) : 201
 OK   tag essai : refusé (403, poc-images : écriture par digest seulement, aucun tag (ni .sig ni .att))
 OK   tag .att : refusé (403, poc-images : écriture par digest seulement, aucun tag (ni .sig ni .att))
@@ -13,9 +13,9 @@ OK   digest avec ?tag=essai : refusé (403, poc-images : écriture par digest se
 OK   dépôt hors de builds/ (workspace/essai-images) : 403
 OK   suppression du manifeste : 403
 ## audit de Zot (écritures de poc-images)
-{"t":"21:33:55","action":"PUT","objet":"builds/essai-images/manifests/sha256…3a7ca1b14dbf","code":201}
-{"t":"21:33:57","action":"PUT","objet":"builds/essai-images/manifests/sha256…3a7ca1b14dbf","code":201}
-{"t":"21:33:57","action":"PUT","objet":"builds/essai-images/manifests/sha256…3a7ca1b14dbf","code":201}
+{"t":"15:27:46","action":"PUT","objet":"builds/essai-images/manifests/sha256…f5e6bcb0e0fb","code":201}
+{"t":"15:27:48","action":"PUT","objet":"builds/essai-images/manifests/sha256…f5e6bcb0e0fb","code":201}
+{"t":"15:27:48","action":"PUT","objet":"builds/essai-images/manifests/sha256…f5e6bcb0e0fb","code":201}
 ## objets de builds : secret zot-images (poc-images, sc-stockage.poc.test:5000) et ConfigMap ca-poc
 Secret zot-images : clés config.json
 ConfigMap ca-poc : clés ca.crt

@@ -1,5 +1,5 @@
-# preuves.sh test4, 2026-11-23T21:48:42Z
-builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 avant l'étape : 2 enveloppes, dernière provenance de PipelineRun : 5017b95b-0647-4213-84b1-377d2558ed87 (2026-11-23T21:41:20Z)
+# preuves.sh test4, 2026-12-01T15:42:01Z
+builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 avant l'étape : 2 enveloppes, dernière provenance de PipelineRun : d60edb8e-ea78-467f-9c7c-460630569456 (2026-12-01T15:34:38Z)
 ## prédiction (écrite le 30/10/2026, avant le premier passage)
 - tentatives au nom du contrôleur de Tekton, le compte qui crée les pods des TaskRuns dans builds (créations réelles) :
   pod runc privilégié : refusé par Pod Security (restricted en enforce sur builds, HTTP 403). Pod Security est une extension
@@ -20,19 +20,19 @@ OK   pod Kata privilégié en hostNetwork : refusé par Kyverno (admission webho
 OK   témoin pod Kata privilégié : admis (pod/preuve-t4-kata-privilegie created (server dry run) )
 OK   témoin pod runc restreint : admis (pod/preuve-t4-runc-restreint created (server dry run) )
 OK   aucun pod preuve-t4-* dans builds
-## trace : événements PolicyViolation de Kyverno depuis 2026-11-23T21:48:43Z
+## trace : événements PolicyViolation de Kyverno depuis 2026-12-01T15:42:01Z
   ValidatingPolicy/pods-isolation : Pod builds/preuve-t4-kata-hostpath: fail (blocked); test 4 : volume hostPath interdit hors des espaces système
   ValidatingPolicy/pods-isolation : Pod builds/preuve-t4-kata-hostnetwork: fail (blocked); test 4 : hostNetwork, hostPID et hostIPC interdits hors des espaces système
 OK   Kyverno a bloqué preuve-t4-kata-hostpath (événement de pods-isolation)
 OK   Kyverno a bloqué preuve-t4-kata-hostnetwork (événement de pods-isolation)
 OK   aucun événement de Kyverno pour preuve-t4-runc-privilegie : refusé par Pod Security, Kyverno non consulté
 ## trace : audit de l'API (créations de pods preuve-t4-*, annotation de Pod Security)
-  21:48:43 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-runc-privilegie : 403 ; Pod Security : enforce-policy restricted:latest
-  21:48:43 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-kata-hostpath : 400 ; Pod Security : exempt runtimeClass
-  21:48:43 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-kata-hostnetwork : 400 ; Pod Security : exempt runtimeClass
-  21:48:43 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-kata-privilegie (dry-run) : 201 ; Pod Security : exempt runtimeClass
-  21:48:43 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-runc-restreint (dry-run) : 201 ; Pod Security : enforce-policy restricted:latest
+  15:42:01 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-runc-privilegie : 403 ; Pod Security : enforce-policy restricted:latest
+  15:42:01 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-kata-hostpath : 400 ; Pod Security : exempt runtimeClass
+  15:42:01 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-kata-hostnetwork : 400 ; Pod Security : exempt runtimeClass
+  15:42:01 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-kata-privilegie (dry-run) : 201 ; Pod Security : exempt runtimeClass
+  15:42:01 system:admin (pour system:serviceaccount:tekton-pipelines:tekton-pipelines-controller) create pods/preuve-t4-runc-restreint (dry-run) : 201 ; Pod Security : enforce-policy restricted:latest
 OK   audit : preuve-t4-runc-privilegie : 403 ; Pod Security : enforce-policy restricted:latest
 OK   audit : preuve-t4-kata-hostpath : 400 ; Pod Security : exempt runtimeClass
 OK   audit : preuve-t4-kata-hostnetwork : 400 ; Pod Security : exempt runtimeClass
-OK   builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 inchangée : 2 enveloppes, dernière provenance de PipelineRun : 5017b95b-0647-4213-84b1-377d2558ed87 (2026-11-23T21:41:20Z)
+OK   builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 inchangée : 2 enveloppes, dernière provenance de PipelineRun : d60edb8e-ea78-467f-9c7c-460630569456 (2026-12-01T15:34:38Z)

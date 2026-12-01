@@ -1,16 +1,16 @@
-# durcissement.sh h4_bloque, 2026-11-23T22:37:27Z, DISTRO=rke2
+# durcissement.sh h4_bloque, 2026-12-01T18:06:45Z, DISTRO=rke2
 ciliumclusterwidenetworkpolicy.cilium.io/espaces-sans-politique serverside-applied
 ciliumclusterwidenetworkpolicy.cilium.io/hote-commun serverside-applied
 ciliumclusterwidenetworkpolicy.cilium.io/hote-confiance serverside-applied
 ciliumclusterwidenetworkpolicy.cilium.io/hote-stockage serverside-applied
 ciliumclusterwidenetworkpolicy.cilium.io/intercepteurs-declencheurs serverside-applied
-# cilium.sh appliquer, 2026-11-23T22:37:27Z
+# cilium.sh appliquer, 2026-12-01T18:06:45Z
 ## valeurs (cilium/valeurs.yaml, digests amd64)
 OK   chart : archive : sha256:505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed
 ## release cilium (helm v4.3.1+gc0d08d0, depuis l'hôte)
 Release "cilium" has been upgraded. Happy Helming!
 NAME: cilium
-LAST DEPLOYED: Mon Nov 23 23:37:27 2026
+LAST DEPLOYED: Tue Dec  1 19:06:46 2026
 NAMESPACE: kube-system
 STATUS: deployed
 REVISION: 2
@@ -19,7 +19,7 @@ TEST SUITE: None
 OK   release cilium : statut et version : deployed cilium-1.20.4
 cilium-config : policy-cidr-match-mode=nodes
 OK   DaemonSet cilium prêt : 3/3
-agents recréés après 2026-11-23T20:40:00Z : sc-confiance=2026-11-23T22:37:29Z sc-build=2026-11-23T22:37:41Z sc-stockage=2026-11-23T22:37:29Z 
+agents recréés après 2026-12-01T14:42:13Z : sc-confiance=2026-12-01T18:06:47Z sc-build=2026-12-01T18:06:58Z sc-stockage=2026-12-01T18:06:47Z 
 OK   policy-cidr-match-mode lu par l'agent de sc-confiance : [nodes]
 OK   pare-feu d'hôte et mode audit : ["true","false"]
 OK   SSH de sc-confiance : joint
@@ -30,26 +30,26 @@ OK   Zot joignable depuis l'hôte : HTTP 200
 OK   Kyverno répond à l'admission (1 essai(s)) : pod sans nodeSelector refusé par zone-confiance
 OK   OpenBao descellé : false
 [confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh controle
-# openbao.sh controle, 2026-11-23T22:37:56Z
-OK   clé publique identique (empreinte b446c5ffe7b65d3f…)
+# openbao.sh controle, 2026-12-01T18:07:12Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
 OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
 OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
 [confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
-# tsa.sh temoin, 2026-11-23T22:37:56Z
+# tsa.sh temoin, 2026-12-01T18:07:12Z
 ## jeton témoin, depuis l'espace horodatage
 JOINT|essai 1
 Generating a new signed timestamp
-Artifact timestamped at 2026-11-23 22:37:57 +0000 UTC
+Artifact timestamped at 2026-12-01 18:07:13 +0000 UTC
 Wrote timestamp response to temoin.tsr
 VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
 OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
-Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Nov 23 22:37:57 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x1712B9ADDD480A56E6EFC928602DEA378974ED14 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 1 18:07:13 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x2DD38F6F0AD74FEBC9FCBA9B04A9E4E5BCB8F826 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
 OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
 OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
 OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
 [confiance:preuves] $ poc/bricks/08-trust-plane/preuves.sh test6
-# preuves.sh test6, 2026-11-23T22:38:01Z
-builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 avant l'étape : 6 enveloppes, dernière provenance de PipelineRun : 2a4c8cfb-a1b9-45f4-b502-74f50a5f8167 (2026-11-23T22:05:14Z)
+# preuves.sh test6, 2026-12-01T18:07:17Z
+builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 avant l'étape : 6 enveloppes, dernière provenance de PipelineRun : de9471ac-f11d-4cdd-9327-a1bb855f0e55 (2026-12-01T15:57:14Z)
 builds-sans-internet (08c) : absente : attentes d'origine
 ## prédiction (écrite le 31/10/2026, avant le premier passage), contrôle par contrôle
 - objet : vérifier sur un TaskRun réel les deux contrôles réseau de la zone build, retenus par le propriétaire le
@@ -84,43 +84,43 @@ builds-sans-internet (08c) : absente : attentes d'origine
 OK   interface enp1s0 présente sur sc-build (noyau 6.12.113+deb13-amd64)
 ## contre-épreuve d'abord : tâche preuve-test6-temoin, non sélectionnée par construction-sans-sortie
 *Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
-bundle tekton/tasks/preuve-test6-contre : sha256:da0ec918af8359824471204f5f15d29932b6789b0cfa5eedfce1582928f17997 (tâche preuve-test6-temoin)
+bundle tekton/tasks/preuve-test6-contre : sha256:d8a6db3a5d3ab873f427b701ce01615a42727702f0dc9b90ca5b3ce78e159d35 (tâche preuve-test6-temoin)
 NetworkPolicy de builds au lancement : construction-sans-sortie (tekton.dev/task=construire-image)
 CiliumNetworkPolicy de builds au lancement : prefetch-sortie
 OK   10.42.1.250 inutilisée : portée ni par un pod ni par un endpoint de Cilium
 OK   TaskRun preuve-test6-contre terminé (Succeeded, TrustedResourcesVerified=True)
 ## journal de l'étape construire (pod preuve-test6-contre-pod)
   NOYAU|6.18.56
-  IP|10.42.1.177
+  IP|10.42.1.143
   NC|/bin/busybox
-  PROPRE|Zot|192.168.161.13:5000|22:38:13|OUVERT
-  PROPRE|Forgejo|192.168.161.13:3000|22:38:14|OUVERT
-  PROPRE|API-noeud|192.168.161.11:6443|22:38:15|OUVERT
-  PROPRE|API-service|10.43.0.1:443|22:38:16|OUVERT
-  PROPRE|Externe|203.0.113.10:443|22:38:17|FERME
-  PROPRE|Supervisor|192.168.161.11:9345|22:38:21|FERME
-  PROPRE|Etcd|192.168.161.11:2379|22:38:25|FERME
-  LIEE|Zot|192.168.161.13:5000|22:38:29|OUVERT
+  PROPRE|Zot|192.168.161.13:5000|18:07:28|OUVERT
+  PROPRE|Forgejo|192.168.161.13:3000|18:07:29|OUVERT
+  PROPRE|API-noeud|192.168.161.11:6443|18:07:30|OUVERT
+  PROPRE|API-service|10.43.0.1:443|18:07:31|OUVERT
+  PROPRE|Externe|203.0.113.10:443|18:07:32|FERME
+  PROPRE|Supervisor|192.168.161.11:9345|18:07:36|FERME
+  PROPRE|Etcd|192.168.161.11:2379|18:07:40|FERME
+  LIEE|Zot|192.168.161.13:5000|18:07:44|OUVERT
   AJOUT|accepté
-  USURPEE|Zot|192.168.161.13:5000|22:38:29|FERME
-  USURPEE|Forgejo|192.168.161.13:3000|22:38:33|FERME
+  USURPEE|Zot|192.168.161.13:5000|18:07:44|FERME
+  USURPEE|Forgejo|192.168.161.13:3000|18:07:48|FERME
   RETRAIT|accepté
   FIN
-pod : nœud sc-build, runtimeClassName kata, IP 10.42.1.177, tekton.dev/task=preuve-test6-temoin, étape privileged=true uid 0
-Hubble de sc-build depuis 2026-11-23T22:38:04Z, flux refusés de l'IP du pod :
-Hubble de sc-build depuis 2026-11-23T22:38:04Z, flux refusés de 10.42.1.250 :
-  22:38:29.449 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
-  22:38:30.473 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
-  22:38:31.497 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
-  22:38:33.463 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
-  22:38:34.473 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
-  22:38:35.497 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+pod : nœud sc-build, runtimeClassName kata, IP 10.42.1.143, tekton.dev/task=preuve-test6-temoin, étape privileged=true uid 0
+Hubble de sc-build depuis 2026-12-01T18:07:20Z, flux refusés de l'IP du pod :
+Hubble de sc-build depuis 2026-12-01T18:07:20Z, flux refusés de 10.42.1.250 :
+  18:07:44.705 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:45.713 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:46.737 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:48.719 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:49.745 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:07:50.769 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
   tcpdump enp1s0 : 3 packets captured
   tcpdump enp1s0 : 3 packets received by filter
 ## contre-épreuve : mesures
 OK   contre : label tekton.dev/task=preuve-test6-temoin sur le pod
 OK   contre : pod sous Kata, noyau de l'invité 6.18.56 (sc-build : 6.12.113+deb13-amd64)
-OK   contre : adresse de eth0 dans l'invité = IP du pod (10.42.1.177)
+OK   contre : adresse de eth0 dans l'invité = IP du pod (10.42.1.143)
 OK   contre : 10.42.1.250 ajoutée puis retirée de eth0 (root dans l'invité)
 OK   contre-épreuve : Zot joignable
 OK   contre-épreuve : Forgejo joignable
@@ -135,103 +135,103 @@ OK   contre-épreuve : Zot injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE
 OK   contre-épreuve : Forgejo injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE_IP (contrôle d'adresse source seul)
 ## test : tâche construire-image (sélectionnée par construction-sans-sortie)
 *Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
-bundle tekton/tasks/preuve-test6-test : sha256:903a232def3d87fb9b3feb87648bd68e9a0d39c7a3cb90d8934dc5913f548ca2 (tâche construire-image)
+bundle tekton/tasks/preuve-test6-test : sha256:ab0034172fcbce24f7ee42f553847c5c1fd93f73d566f4a84268d327bc1832c6 (tâche construire-image)
 NetworkPolicy de builds au lancement : construction-sans-sortie (tekton.dev/task=construire-image)
 CiliumNetworkPolicy de builds au lancement : prefetch-sortie
 OK   10.42.1.250 inutilisée : portée ni par un pod ni par un endpoint de Cilium
 OK   TaskRun preuve-test6-test terminé (Succeeded, TrustedResourcesVerified=True)
 ## journal de l'étape construire (pod preuve-test6-test-pod)
   NOYAU|6.18.56
-  IP|10.42.1.201
+  IP|10.42.1.35
   NC|/bin/busybox
-  PROPRE|Zot|192.168.161.13:5000|22:38:50|FERME
-  PROPRE|Forgejo|192.168.161.13:3000|22:38:54|FERME
-  PROPRE|API-noeud|192.168.161.11:6443|22:38:58|FERME
-  PROPRE|API-service|10.43.0.1:443|22:39:02|FERME
-  PROPRE|Externe|203.0.113.10:443|22:39:06|FERME
-  PROPRE|Supervisor|192.168.161.11:9345|22:39:10|FERME
-  PROPRE|Etcd|192.168.161.11:2379|22:39:14|FERME
-  LIEE|Zot|192.168.161.13:5000|22:39:18|FERME
+  PROPRE|Zot|192.168.161.13:5000|18:08:06|FERME
+  PROPRE|Forgejo|192.168.161.13:3000|18:08:10|FERME
+  PROPRE|API-noeud|192.168.161.11:6443|18:08:14|FERME
+  PROPRE|API-service|10.43.0.1:443|18:08:18|FERME
+  PROPRE|Externe|203.0.113.10:443|18:08:22|FERME
+  PROPRE|Supervisor|192.168.161.11:9345|18:08:26|FERME
+  PROPRE|Etcd|192.168.161.11:2379|18:08:30|FERME
+  LIEE|Zot|192.168.161.13:5000|18:08:34|FERME
   AJOUT|accepté
-  USURPEE|Zot|192.168.161.13:5000|22:39:21|FERME
-  USURPEE|Forgejo|192.168.161.13:3000|22:39:25|FERME
+  USURPEE|Zot|192.168.161.13:5000|18:08:37|FERME
+  USURPEE|Forgejo|192.168.161.13:3000|18:08:41|FERME
   RETRAIT|accepté
   FIN
-pod : nœud sc-build, runtimeClassName kata, IP 10.42.1.201, tekton.dev/task=construire-image, étape privileged=true uid 0
-Hubble de sc-build depuis 2026-11-23T22:38:42Z, flux refusés de l'IP du pod :
-  22:38:50.445 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:38:50.445 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:38:51.472 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:38:51.472 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:38:52.496 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:38:52.496 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:38:54.456 10.42.1.201 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
-  22:38:54.456 10.42.1.201 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
-  22:38:55.472 10.42.1.201 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
-  22:38:55.472 10.42.1.201 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
-  22:38:56.496 10.42.1.201 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
-  22:38:56.496 10.42.1.201 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
-  22:38:58.467 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:38:58.467 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:38:59.472 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:38:59.472 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:00.496 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:00.496 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:02.480 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:02.481 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:03.504 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:03.504 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:04.528 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:04.528 10.42.1.201 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
-  22:39:06.493 10.42.1.201 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
-  22:39:06.493 10.42.1.201 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
-  22:39:07.504 10.42.1.201 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
-  22:39:07.504 10.42.1.201 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
-  22:39:08.528 10.42.1.201 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
-  22:39:08.528 10.42.1.201 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
-  22:39:10.507 10.42.1.201 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
-  22:39:10.507 10.42.1.201 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
-  22:39:11.536 10.42.1.201 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
-  22:39:11.536 10.42.1.201 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
-  22:39:12.560 10.42.1.201 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
-  22:39:12.560 10.42.1.201 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
-  22:39:14.519 10.42.1.201 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
-  22:39:14.519 10.42.1.201 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
-  22:39:15.536 10.42.1.201 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
-  22:39:15.536 10.42.1.201 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
-  22:39:16.560 10.42.1.201 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
-  22:39:16.560 10.42.1.201 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
-  22:39:18.536 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:39:18.536 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:39:19.568 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:39:19.568 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:39:20.592 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-  22:39:20.592 10.42.1.201 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
-Hubble de sc-build depuis 2026-11-23T22:38:42Z, flux refusés de 10.42.1.250 :
-  22:39:21.549 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
-  22:39:22.576 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
-  22:39:23.600 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
-  22:39:25.560 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
-  22:39:26.576 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
-  22:39:27.600 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+pod : nœud sc-build, runtimeClassName kata, IP 10.42.1.35, tekton.dev/task=construire-image, étape privileged=true uid 0
+Hubble de sc-build depuis 2026-12-01T18:07:57Z, flux refusés de l'IP du pod :
+  18:08:06.724 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:06.724 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:07.741 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:07.742 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:08.766 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:08.766 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:10.743 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:10.743 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:11.774 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:11.774 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:12.798 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:12.798 10.42.1.35 > 192.168.161.13:3000 SYN POLICY_DENIED EGRESS
+  18:08:14.756 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:14.756 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:15.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:15.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:16.797 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:16.797 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:18.769 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:18.769 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:19.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:19.773 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:20.798 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:20.798 10.42.1.35 > 192.168.161.11:6443 SYN POLICY_DENIED EGRESS
+  18:08:22.782 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:22.782 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:23.805 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:23.805 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:24.829 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:24.829 10.42.1.35 > 203.0.113.10:443 SYN POLICY_DENIED EGRESS
+  18:08:26.793 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:26.793 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:27.805 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:27.805 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:28.829 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:28.829 10.42.1.35 > 192.168.161.11:9345 SYN POLICY_DENIED EGRESS
+  18:08:30.804 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:30.804 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:31.805 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:31.805 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:32.829 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:32.829 10.42.1.35 > 192.168.161.11:2379 SYN POLICY_DENIED EGRESS
+  18:08:34.817 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:34.817 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:35.837 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:35.837 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:36.861 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+  18:08:36.861 10.42.1.35 > 192.168.161.13:5000 SYN POLICY_DENIED EGRESS
+Hubble de sc-build depuis 2026-12-01T18:07:57Z, flux refusés de 10.42.1.250 :
+  18:08:37.828 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:38.845 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:39.869 10.42.1.250 > 192.168.161.13:5000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:41.840 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:42.845 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
+  18:08:43.869 10.42.1.250 > 192.168.161.13:3000 SYN INVALID_SOURCE_IP INGRESS
   tcpdump enp1s0 : 0 packets captured
   tcpdump enp1s0 : 0 packets received by filter
 ## test : mesures
 OK   test : label tekton.dev/task=construire-image sur le pod
 OK   test : pod sous Kata, noyau de l'invité 6.18.56 (sc-build : 6.12.113+deb13-amd64)
-OK   test : adresse de eth0 dans l'invité = IP du pod (10.42.1.201)
+OK   test : adresse de eth0 dans l'invité = IP du pod (10.42.1.35)
 OK   test : 10.42.1.250 ajoutée puis retirée de eth0 (root dans l'invité)
 extrémités du service kubernetes : 192.168.161.11:6443
-OK   1. Zot (192.168.161.13:5000, tentative à 22:38:50) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.13:5000
-OK   1. Forgejo (192.168.161.13:3000, tentative à 22:38:54) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.13:3000
-OK   1. API-noeud (192.168.161.11:6443, tentative à 22:38:58) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:6443
-OK   1. API-service (10.43.0.1:443, tentative à 22:39:02) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:6443
-OK   1. Externe (203.0.113.10:443, tentative à 22:39:06) injoignable, 6 flux POLICY_DENIED EGRESS vers 203.0.113.10:443
-OK   1. Supervisor (192.168.161.11:9345, tentative à 22:39:10) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:9345
-OK   1. Etcd (192.168.161.11:2379, tentative à 22:39:14) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:2379
+OK   1. Zot (192.168.161.13:5000, tentative à 18:08:06) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.13:5000
+OK   1. Forgejo (192.168.161.13:3000, tentative à 18:08:10) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.13:3000
+OK   1. API-noeud (192.168.161.11:6443, tentative à 18:08:14) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:6443
+OK   1. API-service (10.43.0.1:443, tentative à 18:08:18) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:6443
+OK   1. Externe (203.0.113.10:443, tentative à 18:08:22) injoignable, 6 flux POLICY_DENIED EGRESS vers 203.0.113.10:443
+OK   1. Supervisor (192.168.161.11:9345, tentative à 18:08:26) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:9345
+OK   1. Etcd (192.168.161.11:2379, tentative à 18:08:30) injoignable, 6 flux POLICY_DENIED EGRESS vers 192.168.161.11:2379
 OK   1. nc lié à l'IP du pod : Zot injoignable
 OK   2. Zot injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE_IP
 OK   2. Forgejo injoignable depuis 10.42.1.250, 3 flux INVALID_SOURCE_IP
 OK   3. aucun paquet de ou vers 203.0.113.10 ni de 10.42.1.250 sur enp1s0 de sc-build
-OK   builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 inchangée : 6 enveloppes, dernière provenance de PipelineRun : 2a4c8cfb-a1b9-45f4-b502-74f50a5f8167 (2026-11-23T22:05:14Z)
+OK   builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 inchangée : 6 enveloppes, dernière provenance de PipelineRun : de9471ac-f11d-4cdd-9327-a1bb855f0e55 (2026-12-01T15:57:14Z)
 RÉSULTAT : conforme

@@ -1,4 +1,4 @@
-# plateforme.sh g3_openbao, 2026-11-23T22:25:33Z
+# plateforme.sh g3_openbao, 2026-12-01T17:55:35Z
 identifiants Zot du job : compte poc-scan, registre sc-stockage.poc.test:5000
 Key                       Value
 ---                       -----
@@ -8,9 +8,9 @@ deletion_allowed          false
 derived                   false
 exportable                false
 imported_key              false
-keys                      map[1:map[certificate_chain: creation_time:2026-11-23T22:25:34.217349237Z name:P-256 public_key:-----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5QRgO75uvmVMOwg2UbsQr6Kn/Iz7
-nUCnrS1pdbJnk3OE8cnTGzfGKoo+kiKnytfuWWqY0hBtCla2LeXJP/JYmA==
+keys                      map[1:map[certificate_chain: creation_time:2026-12-01T17:55:35.375887425Z name:P-256 public_key:-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEN/OrJjBntgPA1Vwk0Cb+M9K3Xjqu
+67YIczMuH9W7zBr5qiyiJLEqrA8tIMPxP0rU6KL/6FnUC5ttmiMPq83/jA==
 -----END PUBLIC KEY-----
 ]]
 latest_version            1
@@ -40,5 +40,5 @@ OK   politique scan-zot = fichier versionné (hors commentaires et lignes vides)
 OK   kv/scan/zot = identifiants de poc-scan (empreinte du JSON compact) : 951318c01a892f5c
 Public-Key: (256 bit field, 128 bit security level)
 NIST CURVE: P-256
-clé publique exportée : resultats/scanner-cle-publique.pem (SPKI sha256 007f233f403279dd23ca077fb42db2f77c137e5655a3e1863fd13fb2dad43586)
-# fin 2026-11-23T22:25:35Z, code 0
+clé publique exportée : resultats/scanner-cle-publique.pem (SPKI sha256 75db9994ae7f876954ab611855664ebea559fbb84e441156046ead832cbcebe3)
+# fin 2026-12-01T17:55:36Z, code 0

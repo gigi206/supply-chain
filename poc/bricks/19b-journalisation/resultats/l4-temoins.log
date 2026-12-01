@@ -1,13 +1,13 @@
-# journalisation.sh temoins, 2026-11-23T22:21:50Z
+# journalisation.sh temoins, 2026-12-01T17:49:05Z
 OK   contre-épreuve : marqueur jamais émis absent
-OK   J1 journal de sc-confiance : t4-journal-sc-confiance-1795472632695735679 lu par l'auditeur dans Grafana en 5 s
-OK   J1 journal de sc-build : t4-journal-sc-build-1795472637098876608 lu par l'auditeur dans Grafana en 4 s
-OK   J1 journal de sc-stockage : t4-journal-sc-stockage-1795472641407682663 lu par l'auditeur dans Grafana en 2 s
-OK   J2 pods de sc-confiance (openbao-0) : t4-pods-confiance-1795472643753289314 lu par l'auditeur dans Grafana en 3 s
-OK   J2 pods de sc-build (cilium-sbvwd) : t4-pods-build-1795472646064222341 lu par l'auditeur dans Grafana en 2 s
-OK   J3 audit de l'API : t4-audit-k8s-1795472648210835431 lu par l'auditeur dans Grafana en 2 s
-OK   J4 événements : t4-evenement-1795472650400681528 lu par l'auditeur dans Grafana en 2 s
-OK   J5 audit d'OpenBao (sortie du pod) : t4-openbao-1795472652554247850 lu par l'auditeur dans Grafana en 4 s
-OK   J6 audit de Zot (poc-ecriture, essais-19b/temoin) : t4-zot-1795472656816587763 lu par l'auditeur dans Grafana en 2 s
+OK   J1 journal de sc-confiance : t4-journal-sc-confiance-1796147466778566982 lu par l'auditeur dans Grafana en 2 s
+OK   J1 journal de sc-build : t4-journal-sc-build-1796147469124516669 lu par l'auditeur dans Grafana en 2 s
+OK   J1 journal de sc-stockage : t4-journal-sc-stockage-1796147471380453269 lu par l'auditeur dans Grafana en 2 s
+OK   J2 pods de sc-confiance (openbao-0) : t4-pods-confiance-1796147473655077907 lu par l'auditeur dans Grafana en 4 s
+OK   J2 pods de sc-build (cilium-dvl2w) : t4-pods-build-1796147477868457009 lu par l'auditeur dans Grafana en 2 s
+OK   J3 audit de l'API : t4-audit-k8s-1796147479999431915 lu par l'auditeur dans Grafana en 2 s
+OK   J4 événements : t4-evenement-1796147482176305647 lu par l'auditeur dans Grafana en 2 s
+OK   J5 audit d'OpenBao (sortie du pod) : t4-openbao-1796147484304504579 lu par l'auditeur dans Grafana en 2 s
+OK   J6 audit de Zot (poc-ecriture, essais-19b/temoin) : t4-zot-1796147486532600268 lu par l'auditeur dans Grafana en 2 s
 récepteur : HTTP 200
-OK   J8 récepteur d'alertes : t4-recepteur-1795472660629067416 lu par l'auditeur dans Grafana en 2 s
+OK   J8 récepteur d'alertes : t4-recepteur-1796147490258459031 lu par l'auditeur dans Grafana en 2 s

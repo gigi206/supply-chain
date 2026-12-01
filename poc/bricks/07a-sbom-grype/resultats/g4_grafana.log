@@ -1,16 +1,16 @@
-# plateforme.sh g4_grafana, 2026-11-23T22:28:37Z
+# plateforme.sh g4_grafana, 2026-12-01T17:58:19Z
 ## journaux du job, lus par l'auditeur
-BASE|2026-11-23, sc-stockage.poc.test:5000/vulndb/grype@sha256:3be413f60b71060d38823140161d75718d4ab58e22e1dce0a3634b6b61f9bc78, empreinte sha256:3d24f57cd3587e2c73f686de
-IMPORT|3397 Mo, 125 s ; 3594 Mo dans le volume, au plus haut
+BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcd
+IMPORT|3504 Mo, 105 s ; 3706 Mo dans le volume, au plus haut
 ARTEFACT|image, 2 PURL versionnées dans l'artefact seul
-SBOM|5 composants avec PURL (D1 a), 1 s
+SBOM|5 composants avec PURL (D1 a), 2 s
 VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 1 : no matching attestations: 
-SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5, 6 vulnérabilités, 0 KEV, 0 écartée(s) par un
-PREDICAT|sha256 368116dcda53840a84b4ca8f4419a0da20e97174e3780012217c001bfb141e1a, 131 s en tout
-ATTESTATION|sujet sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5, prédicat https://supply-chain.example/scan/v1, bundle sha256 7440f393693aabb87
+SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un
+PREDICAT|sha256 681d9c79f9d08603c2ac7c9435d05517e5f21d87ac6f239115180738805d7246, 110 s en tout
+ATTESTATION|sujet sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, prédicat https://supply-chain.example/scan/v1, bundle sha256 6a99a224327cba984
 identifiants Zot lus dans OpenBao (rôle scan-zot) ; jeton révoqué
 jeton du rôle scanner obtenu
-PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:4e19e8aaa20884586e4e54e225bacab77cdde6b63a9354f4f6c732fd96492241, referrer de sha256:3a7ca1b14dbf13c6655c50
+PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:81801226146a766330c598135aa712d301f1b8c511797ef501c6f70041aa38e5, referrer de sha256:f5e6bcb0e0fb4c88608f5d
 jeton du rôle scanner révoqué ; identifiants et jeton effacés
 SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
 OK   visible dans Grafana : ^SOURCE|
@@ -27,4 +27,4 @@ lignes d'audit de Zot : 5
 OK   poussage du manifeste par poc-scan visible dans Grafana
 ## identifiants de poc-scan absents des réponses
 OK   ni le mot de passe ni son encodage docker dans les réponses de Grafana
-# fin 2026-11-23T22:28:41Z, code 0
+# fin 2026-12-01T17:58:23Z, code 0

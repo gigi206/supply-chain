@@ -1,40 +1,41 @@
-# journalisation.sh controle_l3, 2026-11-23T22:20:42Z
+# journalisation.sh controle_l3, 2026-12-01T16:04:42Z
 ## lignes reçues par Loki dans les 10 dernières minutes, par nœud et par source
-  noeud=sc-build,source=journal 258
-  noeud=sc-build,source=rke2 8486
-  noeud=sc-confiance,source=audit-k8s 4077
-  noeud=sc-confiance,source=journal 1006
-  noeud=sc-confiance,source=pods 202
-  noeud=sc-confiance,source=rke2 13659
+  noeud=sc-build,source=journal 1632
+  noeud=sc-build,source=pods 224
+  noeud=sc-build,source=rke2 8520
+  noeud=sc-confiance,source=audit-k8s 4504
+  noeud=sc-confiance,source=pods 267
+  noeud=sc-confiance,source=rke2 6938
   noeud=sc-stockage,source=audit-zot 2421
-  noeud=sc-stockage,source=evenements-k8s 152
-  noeud=sc-stockage,source=journal 7428
-  noeud=sc-stockage,source=rke2 726
+  noeud=sc-stockage,source=evenements-k8s 312
+  noeud=sc-stockage,source=journal 8715
+  noeud=sc-stockage,source=rke2 725
   source=controle-l2 1
 ## sources attendues (J1 à J6 et J8)
-{noeud="sc-confiance", source="journal", unite="rke2-server.service"}                                          711
-{noeud="sc-build", source="journal"}                                                                           17297
-{noeud="sc-stockage", source="journal", unite="forgejo.service"}                                               756
+{noeud="sc-confiance", source="journal", unite="rke2-server.service"}                                          708
+{noeud="sc-build", source="journal"}                                                                           17457
+{noeud="sc-stockage", source="journal", unite="forgejo.service"}                                               719
 {noeud="sc-stockage", source="journal", unite="recepteur-alertes.service"}                                     0
-{noeud="sc-confiance", source="pods", espace="tekton-chains"}                                                  653
-{noeud="sc-build", source="pods"}                                                                              2791
-{noeud="sc-confiance", source="audit-k8s"}                                                                     4077
-{source="evenements-k8s"}                                                                                      2526
-{noeud="sc-confiance", espace="openbao"} |= "\"type\":\"request\""                                             244
+{noeud="sc-confiance", source="pods", espace="tekton-chains"}                                                  115
+{noeud="sc-build", source="pods"}                                                                              2814
+{noeud="sc-confiance", source="audit-k8s"}                                                                     4504
+{source="evenements-k8s"}                                                                                      2998
+{noeud="sc-confiance", espace="openbao"} |= "\"type\":\"request\""                                             15
 {noeud="sc-stockage", source="audit-zot"}                                                                      2421
-{noeud="sc-build", source="rke2", composant="kubelet"}                                                         2835
-{noeud="sc-confiance", source="rke2", composant="containerd"}                                                  11499
+{noeud="sc-build", source="rke2", composant="kubelet"}                                                         2855
+{noeud="sc-confiance", source="rke2", composant="containerd"}                                                  4121
 ## D17 : relais en écriture seule, nœud imposé
 certificat de sc-build vers Loki : 000
 certificat de sc-build vers le port de sc-confiance : 000
 certificat de sc-build vers son port, ligne étiquetée noeud=sc-confiance : HTTP 204
-  stockée sous :   noeud=sc-build 1
 ## Grafana : l'auditeur lit le journal de k3s
 HTTP 200, 2 ligne(s)
 ## Alloy : état et erreurs sur les trois VM
-sc-confiance : active, 121 Mi, erreurs depuis le démarrage : 0
-sc-build : active, 87 Mi, erreurs depuis le démarrage : 0
-sc-stockage : active, 156 Mi, erreurs depuis le démarrage : 0
-192.168.161.13:3502 users:(("alloy",pid=20605,fd=4))
-192.168.161.13:3501 users:(("alloy",pid=20605,fd=8))
-127.0.0.1:12345 users:(("alloy",pid=20605,fd=12))
+sc-confiance : active, 178 Mi, erreurs depuis le démarrage : 0
+sc-build : active, 86 Mi, erreurs depuis le démarrage : 0
+sc-stockage : active, 158 Mi, erreurs depuis le démarrage : 5
+ts=2026-12-01T16:04:50.894569953Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.sortie component=endpoint host=192.168.161.13:310
+ts=2026-12-01T16:04:52.319088438Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.sortie component=endpoint host=192.168.161.13:310
+192.168.161.13:3502 users:(("alloy",pid=20360,fd=7))
+192.168.161.13:3501 users:(("alloy",pid=20360,fd=9))
+127.0.0.1:12345 users:(("alloy",pid=20360,fd=14))

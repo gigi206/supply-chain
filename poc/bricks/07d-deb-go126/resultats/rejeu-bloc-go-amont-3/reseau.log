@@ -1,0 +1,21 @@
+# rejeu-bloc.sh reseau, TAG go-amont-3, 2026-12-01T18:12:12Z, HEAD 04014a30, script 8785d3f6ad0e006e
+OK   preparer-builder : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   preparer-builder : NetworkPolicy qui le sélectionnent : 
+OK   construire-builder : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   construire-builder : NetworkPolicy qui le sélectionnent : builder-sans-sortie
+OK   preparer-deb : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   preparer-deb : NetworkPolicy qui le sélectionnent : 
+OK   construire-deb : CiliumNetworkPolicy qui le sélectionnent : builds-sans-internet
+OK   construire-deb : NetworkPolicy qui le sélectionnent : construction-deb-sans-sortie
+OK   prefetch-deb : CiliumNetworkPolicy qui le sélectionnent : prefetch-deb-sortie
+OK   prefetch-deb : NetworkPolicy qui le sélectionnent : 
+OK   Tekton : coschedule (affinity assistant par workspace) : workspaces
+OK   VerificationPolicy qui couvrent tekton/pipelines/builder-sbuild : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/preparer-builder : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/construire-builder : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/pipelines/prefetch-deb-sample-app : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/pipelines/sample-app-deb : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/prefetch-deb : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/preparer-deb : taches-plateforme/enforce
+OK   VerificationPolicy qui couvrent tekton/tasks/construire-deb : taches-plateforme/enforce
+# fin 2026-12-01T18:12:12Z

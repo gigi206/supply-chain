@@ -1,0 +1,9 @@
+# rejeu-bloc.sh pipeline_fermeture, TAG go-amont-3, 2026-12-01T18:12:18Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml
+OK   sha256 du fichier : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+OK   référence du contenu signé présente dans Zot : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5 : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+octets libres sur / de sc-stockage avant les poussées : 19088633856
+OK   poussée 1, tekton/pipelines/prefetch-deb-sample-app:07d (TZ=Europe/Paris) : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   tekton/pipelines/prefetch-deb-sample-app:07d relu (anonyme) : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+# fin 2026-12-01T18:12:19Z

@@ -1,6 +1,12 @@
-# fuites.sh synchro-s3, 2026-11-23T22:17:37Z
-## sc-confiance : 109916 lignes de journaux
+# fuites.sh synchro-s3, 2026-12-01T16:01:41Z
+## sc-confiance : 101277 lignes de journaux
 témoin retrouvé (1)
+0    07a-openbao-proprietaire.password
+0    07a-zot-poc-vex.password
+0    09-cle-openpgp.asc
+0    09-openbao-lien.secret
+0    09-zot-poc-lien.password
+0    10-zot-poc-replay.password
 0    alloy-evenements.token
 0    alloy-sc-build.key
 0    alloy-sc-confiance.key
@@ -20,6 +26,7 @@ témoin retrouvé (1)
 0    grafana-admin.password
 0    grafana-auditeur.password
 0    grafana-client.key
+0    grafana-kpi-journal.password
 0    grafana.key
 0    k3s-jeton-agent
 0    k3s-jeton-agent-securise
@@ -46,8 +53,14 @@ témoin retrouvé (1)
 0    zot-poc-scan.password
 0    zot-poc-vulndb.password
 0    zot.key
-## sc-build : 34627 lignes de journaux
+## sc-build : 34799 lignes de journaux
 témoin retrouvé (1)
+0    07a-openbao-proprietaire.password
+0    07a-zot-poc-vex.password
+0    09-cle-openpgp.asc
+0    09-openbao-lien.secret
+0    09-zot-poc-lien.password
+0    10-zot-poc-replay.password
 0    alloy-evenements.token
 0    alloy-sc-build.key
 0    alloy-sc-confiance.key
@@ -67,6 +80,7 @@ témoin retrouvé (1)
 0    grafana-admin.password
 0    grafana-auditeur.password
 0    grafana-client.key
+0    grafana-kpi-journal.password
 0    grafana.key
 0    k3s-jeton-agent
 0    k3s-jeton-agent-securise
@@ -93,8 +107,14 @@ témoin retrouvé (1)
 0    zot-poc-scan.password
 0    zot-poc-vulndb.password
 0    zot.key
-## sc-stockage : 53316 lignes de journaux
+## sc-stockage : 50911 lignes de journaux
 témoin retrouvé (1)
+0    07a-openbao-proprietaire.password
+0    07a-zot-poc-vex.password
+0    09-cle-openpgp.asc
+0    09-openbao-lien.secret
+0    09-zot-poc-lien.password
+0    10-zot-poc-replay.password
 0    alloy-evenements.token
 0    alloy-sc-build.key
 0    alloy-sc-confiance.key
@@ -114,6 +134,7 @@ témoin retrouvé (1)
 0    grafana-admin.password
 0    grafana-auditeur.password
 0    grafana-client.key
+0    grafana-kpi-journal.password
 0    grafana.key
 0    k3s-jeton-agent
 0    k3s-jeton-agent-securise

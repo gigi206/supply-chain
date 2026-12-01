@@ -1,0 +1,28 @@
+# rejeu-bloc.sh taches, TAG go-amont-3, 2026-12-01T18:12:12Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 06-deb-sbuild/builder/prefetch-deb.signee.yaml
+OK   sha256 du fichier : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   référence du contenu signé présente dans Zot : amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392 : sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+OK   dans la liste revue : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+## 06-deb-sbuild/deb/preparer-deb.signee.yaml
+OK   sha256 du fichier : 5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f
+OK   référence du contenu signé présente dans Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   référence du contenu signé présente dans Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   dans la liste revue : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+## 07d-deb-go126/builder/construire-builder.signee.yaml
+OK   sha256 du fichier : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   référence du contenu signé présente dans Zot : amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392 : sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+OK   dans la liste revue : tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+## 07d-deb-go126/builder/preparer-builder.signee.yaml
+OK   sha256 du fichier : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   référence du contenu signé présente dans Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   dans la liste revue : tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+octets libres sur / de sc-stockage avant les poussées : 19089051648
+OK   poussée 1, tekton/tasks/prefetch-deb:07d (TZ=Europe/Paris) : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   tekton/tasks/prefetch-deb:07d relu (anonyme) : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   poussée 2, tekton/tasks/preparer-deb:07d (TZ=Europe/Paris) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   tekton/tasks/preparer-deb:07d relu (anonyme) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   poussée 3, tekton/tasks/construire-builder:07d (TZ=Europe/Paris) : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   tekton/tasks/construire-builder:07d relu (anonyme) : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   poussée 4, tekton/tasks/preparer-builder:07d (TZ=Europe/Paris) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   tekton/tasks/preparer-builder:07d relu (anonyme) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+# fin 2026-12-01T18:12:18Z

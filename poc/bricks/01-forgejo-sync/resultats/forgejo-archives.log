@@ -1,8 +1,8 @@
-# forgejo.sh archives, 2026-11-23T22:15:01Z
+# forgejo.sh archives, 2026-12-01T15:59:07Z
 OK   branche essai/archive par poc-amont : accepté
-branch-created           heads/essai/archive  - -> 97e6a8126750
+branch-created           heads/essai/archive  - -> 2ebb276007e2
 OK   force-push de essai/archive par poc-amont : accepté
-force-push-unprotected   heads/essai/archive  97e6a8126750 -> b84cd4706a96
-sync.py : code 0 ; événement : force-push-unprotected refs/archive/20261123T221503Z/heads/essai/archive
+force-push-unprotected   heads/essai/archive  2ebb276007e2 -> dd31f7d59c63
+sync.py : code 0 ; événement : force-push-unprotected refs/archive/20261201T155909Z/heads/essai/archive
 OK   force-push non sensible : code 0, archivé
-OK   archive refs/archive/20261123T221503Z/heads/essai/archive publiée dans mirror/sample-app (Forgejo accepte refs/archive/*)
+OK   archive refs/archive/20261201T155909Z/heads/essai/archive publiée dans mirror/sample-app (Forgejo accepte refs/archive/*)

@@ -1,35 +1,35 @@
-# stockage.sh registre, 2026-11-23T20:40:40Z
+# stockage.sh registre, 2026-12-01T14:42:43Z
 OK   ouverture d'un envoi de blob sans identifiants : HTTP 401
 OK   push anonyme : refusé (basic credential not found)
 OK   push avec un mauvais mot de passe : refusé (401)
-Copying 965ee3102e59 application/vnd.oci.image.layer.v1.tar+gzip
-Copying 0672b88de149 application/vnd.oci.image.config.v1+json
-Copied  965ee3102e59 application/vnd.oci.image.layer.v1.tar+gzip
-Copied  0672b88de149 application/vnd.oci.image.config.v1+json
-Copying 3a7ca1b14dbf application/vnd.oci.image.manifest.v1+json
-Copied  3a7ca1b14dbf application/vnd.oci.image.manifest.v1+json
-Copied [oci-layout] ~/.cache/supply-chain-poc/w/b04/app-layout@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 => [registry] 192.168.161.13:5000/workspace/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
-Digest: sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
-OK   push par digest : 192.168.161.13:5000/workspace/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 (compte poc-ecriture)
-OK   relecture anonyme du manifeste : sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
+Copying 3b169908b239 application/vnd.oci.image.layer.v1.tar+gzip
+Copying b2ebfe8d7a14 application/vnd.oci.image.config.v1+json
+Copied  b2ebfe8d7a14 application/vnd.oci.image.config.v1+json
+Copied  3b169908b239 application/vnd.oci.image.layer.v1.tar+gzip
+Copying f5e6bcb0e0fb application/vnd.oci.image.manifest.v1+json
+Copied  f5e6bcb0e0fb application/vnd.oci.image.manifest.v1+json
+Copied [oci-layout] ~/.cache/supply-chain-poc/w/b04-1.26.11/app-layout@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 => [registry] 192.168.161.13:5000/workspace/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+Digest: sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   push par digest : 192.168.161.13:5000/workspace/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 (compte poc-ecriture)
+OK   relecture anonyme du manifeste : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
 OK   pull anonyme par digest : blobs identiques à ceux de la brique 04
 OK   suppression du manifeste par poc-ecriture : refusé (denied)
 OK   lecture sans la CA du PoC : refusé (certificate)
-OK   push par poc-build dans builds/ : 192.168.161.13:5000/builds/essai-compte@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
+OK   push par poc-build dans builds/ : 192.168.161.13:5000/builds/essai-compte@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
 OK   push par poc-build hors de builds/ (workspace/) : refusé (denied)
 OK   suppression par poc-build dans builds/ : refusé (denied)
-manifeste toujours présent après la tentative de suppression : sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
+manifeste toujours présent après la tentative de suppression : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
 ## journal d'audit de Zot (écritures acceptées)
-{"time":"2026-11-23T20:40:51.784715678Z","subject":"poc-build","action":"POST","object":"/v2/builds/essai-compte/blobs/uploads/","status":202}
-{"time":"2026-11-23T20:40:51.790223313Z","subject":"poc-build","action":"POST","object":"/v2/builds/essai-compte/blobs/uploads/","status":202}
-{"time":"2026-11-23T20:40:52.118574101Z","subject":"poc-build","action":"PUT","object":"/v2/builds/essai-compte/blobs/uploads/3e7b8d19-f4ea-4686-8b6c-9cd80fc9eab8?digest=sha256%3A0672b88de1499ba30c9581ea2c388bad29d7f723eb4818c5776b709c2d79c0eb","status":201}
-{"time":"2026-11-23T20:40:52.13289346Z","subject":"poc-build","action":"PUT","object":"/v2/builds/essai-compte/blobs/uploads/a6f0c33e-3230-4e52-bcd4-7efe72ea6b5e?digest=sha256%3A965ee3102e598ece280d4f56e56caa349041be76803b5624d685f8a732d70acd","status":201}
-{"time":"2026-11-23T20:40:52.475109276Z","subject":"poc-build","action":"PUT","object":"/v2/builds/essai-compte/manifests/sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5","status":201}
+{"time":"2026-12-01T14:42:53.095070809Z","subject":"poc-build","action":"POST","object":"/v2/builds/essai-compte/blobs/uploads/","status":202}
+{"time":"2026-12-01T14:42:53.103109473Z","subject":"poc-build","action":"POST","object":"/v2/builds/essai-compte/blobs/uploads/","status":202}
+{"time":"2026-12-01T14:42:53.318222624Z","subject":"poc-build","action":"PUT","object":"/v2/builds/essai-compte/blobs/uploads/d6bb859b-94d8-401f-8fd9-92c0598c21d4?digest=sha256%3Ab2ebfe8d7a141da5bb39ab29c61e9f9397786beff5ba024ded6c8eff4642a6cf","status":201}
+{"time":"2026-12-01T14:42:53.322746698Z","subject":"poc-build","action":"PUT","object":"/v2/builds/essai-compte/blobs/uploads/c16265ec-6a8f-479a-acc3-6b0495010be6?digest=sha256%3A3b169908b239b9e2cafd4ca98ffd4a55b15d9aaac210b7bab1144fcb26f7d9c1","status":201}
+{"time":"2026-12-01T14:42:53.582686366Z","subject":"poc-build","action":"PUT","object":"/v2/builds/essai-compte/manifests/sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7","status":201}
 ## journal de Zot : refus de cet essai (hors défis 401 sans identifiants, qui précèdent chaque requête authentifiée)
-{"time":"2026-11-23T20:40:45.347820222Z","username":null,"method":"POST","path":"/v2/workspace/essai/blobs/uploads/","statusCode":401,"authorization":"******"}
-{"time":"2026-11-23T20:40:45.353007455Z","username":null,"method":"POST","path":"/v2/workspace/essai/blobs/uploads/","statusCode":401,"authorization":"******"}
-{"time":"2026-11-23T20:40:50.328244335Z","username":"poc-ecriture","method":"DELETE","path":"/v2/workspace/sample-app/manifests/sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5","statusCode":403,"authorization":"******"}
-{"time":"2026-11-23T20:40:55.238143451Z","username":"poc-build","method":"POST","path":"/v2/workspace/essai-build/blobs/uploads/","statusCode":403,"authorization":"******"}
-{"time":"2026-11-23T20:40:55.243438472Z","username":"poc-build","method":"POST","path":"/v2/workspace/essai-build/blobs/uploads/","statusCode":403,"authorization":"******"}
-{"time":"2026-11-23T20:40:57.613109728Z","username":"poc-build","method":"DELETE","path":"/v2/builds/essai-compte/manifests/sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5","statusCode":403,"authorization":"******"}
+{"time":"2026-12-01T14:42:47.54963271Z","username":null,"method":"POST","path":"/v2/workspace/essai/blobs/uploads/","statusCode":401,"authorization":"******"}
+{"time":"2026-12-01T14:42:47.55450076Z","username":null,"method":"POST","path":"/v2/workspace/essai/blobs/uploads/","statusCode":401,"authorization":"******"}
+{"time":"2026-12-01T14:42:51.775585433Z","username":"poc-ecriture","method":"DELETE","path":"/v2/workspace/sample-app/manifests/sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7","statusCode":403,"authorization":"******"}
+{"time":"2026-12-01T14:42:56.026752173Z","username":"poc-build","method":"POST","path":"/v2/workspace/essai-build/blobs/uploads/","statusCode":403,"authorization":"******"}
+{"time":"2026-12-01T14:42:56.030699562Z","username":"poc-build","method":"POST","path":"/v2/workspace/essai-build/blobs/uploads/","statusCode":403,"authorization":"******"}
+{"time":"2026-12-01T14:42:58.248973255Z","username":"poc-build","method":"DELETE","path":"/v2/builds/essai-compte/manifests/sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7","statusCode":403,"authorization":"******"}
 défis 401 sans identifiants : 13

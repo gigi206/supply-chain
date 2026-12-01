@@ -1,0 +1,9 @@
+# rejeu-bloc.sh tache_deb, TAG go-amont-3, 2026-12-01T18:15:46Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/deb/construire-deb.signee.yaml
+OK   sha256 du fichier : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   référence du contenu signé présente dans Zot : builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   dans la liste revue : tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+octets libres sur / de sc-stockage avant les poussées : 18042712064
+OK   poussée 1, tekton/tasks/construire-deb:07d (TZ=Europe/Paris) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   tekton/tasks/construire-deb:07d relu (anonyme) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+# fin 2026-12-01T18:15:48Z

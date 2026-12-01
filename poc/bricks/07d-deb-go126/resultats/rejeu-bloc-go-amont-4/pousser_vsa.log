@@ -1,0 +1,25 @@
+# rejeu-bloc.sh pousser_vsa, TAG go-amont-4, 2026-12-01T18:49:17Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   DEB_DIGEST de rejeu-go-4.sh : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+## bundle archivé, revérifié sur l'hôte
+verify-blob-attestation, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+OK   énoncé du bundle identique à e9-vsa-enonce.json ; sujet sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f… ; PASSED ; ['POC_REPLAY_BIT_IDENTIQUE'] ; timeVerified 2026-11-30T21:57:40Z
+## sujet dans Zot (lecture anonyme)
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6", "size": 400}
+referrers du deb dans builds/sample-app-deb, avant : 0
+étiquettes de builds/sample-app-deb, avant : {"name":"builds/sample-app-deb","tags":["sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.att","sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.sig"]}
+OK   manifeste reconstruit égal à resultats/e9-vsa-manifeste.json (git), avant le push
+## push (poc-replay, par digest, dans builds/vsa/sample-app-deb)
+blob du bundle poussé
+config vide poussée
+Digest: sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75
+## relecture anonyme
+referrers du deb dans builds/vsa/sample-app-deb : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75')]
+étiquettes de builds/vsa/sample-app-deb : {"name":"builds/vsa/sample-app-deb","tags":[]}
+OK   referrers du deb dans builds/sample-app-deb inchangés (0)
+OK   étiquettes de builds/sample-app-deb inchangées
+manifeste poussé : sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75 (copie : resultats/e9-vsa-manifeste.json)
+bilan : tout OK
+OK   digest du manifeste : sha256:5bca79d7
+# fin 2026-12-01T18:49:22Z

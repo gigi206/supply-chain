@@ -1,3 +1,3 @@
-# openbao.sh deverrouiller, 2026-11-26T18:46:20Z
+# openbao.sh deverrouiller, 2026-12-01T18:09:00Z
 {"sealed":false,"t":1,"n":1,"progress":0}
 {"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}

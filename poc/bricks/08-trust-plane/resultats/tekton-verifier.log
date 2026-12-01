@@ -1,7 +1,7 @@
-# tekton.sh verifier, 2026-11-23T20:48:01Z
+# tekton.sh verifier, 2026-12-01T14:48:53Z
 [confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh cle
-clé publique chains : {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}, empreinte b446c5ffe7b65d3f…
-OK   signature de l'image vérifiée avec la clé Transit chains : [{"type":"cosign container image signature","digest":"3a7ca1b14dbf","ref":"sc-stockage.poc.test:5000/builds/essai-signature"}]
+clé publique chains : {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}, empreinte 815d0fbebf2c4349…
+OK   signature de l'image vérifiée avec la clé Transit chains : [{"type":"cosign container image signature","digest":"f5e6bcb0e0fb","ref":"sc-stockage.poc.test:5000/builds/essai-signature"}]
 OK   attestation SLSA v1 vérifiée (1 enveloppe(s))
 {
   "predicateType": "https://slsa.dev/provenance/v1",
@@ -9,7 +9,7 @@ OK   attestation SLSA v1 vérifiée (1 enveloppe(s))
     {
       "name": "sc-stockage.poc.test:5000/builds/essai-signature",
       "digest": {
-        "sha256": "3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5"
+        "sha256": "f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7"
       }
     }
   ],
@@ -53,7 +53,7 @@ OK   attestation SLSA v1 vérifiée (1 enveloppe(s))
             "computeResources": {},
             "image": "sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f",
             "name": "publier",
-            "script": "#!/bin/sh\nprintf '%s' 'sc-stockage.poc.test:5000/builds/essai-signature' > $(results.IMAGE_URL.path)\nprintf '%s' 'sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5' > $(results.IMAGE_DIGEST.path)\n"
+            "script": "#!/bin/sh\nprintf '%s' 'sc-stockage.poc.test:5000/builds/essai-signature' > $(results.IMAGE_URL.path)\nprintf '%s' 'sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7' > $(results.IMAGE_DIGEST.path)\n"
           }
         ]
       },
@@ -92,9 +92,9 @@ OK   attestation SLSA v1 vérifiée (1 enveloppe(s))
   "invocationId": null
 }
 OK   signature vérifiée avec une autre clé : refusé (no matching signatures)
-## audit d'OpenBao pendant l'essai (depuis 2026-11-23T20:47:45Z)
-{"time":"20:47:52","chemin":"auth/jwt/login","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
-{"time":"20:47:52","chemin":"transit/keys/chains","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
-{"time":"20:47:52","chemin":"transit/sign/chains/sha2-256","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
-{"time":"20:47:55","chemin":"transit/sign/chains/sha2-256","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
-{"time":"20:48:01","chemin":"transit/keys/chains","compte":"root","politiques":["root"],"erreur":null}
+## audit d'OpenBao pendant l'essai (depuis 2026-12-01T14:48:43Z)
+{"time":"14:48:49","chemin":"auth/jwt/login","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
+{"time":"14:48:49","chemin":"transit/keys/chains","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
+{"time":"14:48:49","chemin":"transit/sign/chains/sha2-256","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
+{"time":"14:48:51","chemin":"transit/sign/chains/sha2-256","compte":"jwt-system:serviceaccount:tekton-chains:tekton-chains-controller","politiques":["chains-signature"],"erreur":null}
+{"time":"14:48:54","chemin":"transit/keys/chains","compte":"root","politiques":["root"],"erreur":null}

@@ -1,5 +1,5 @@
-# openbao.sh configurer, 2026-11-23T20:44:12Z
-OK   clé publique de service.key : kid d7Xb2OK5G5QheP82gf7IwuOUTzAle-aXUNXndoAEzlg = celui du JWKS (émetteur https://kubernetes.default.svc.cluster.local)
+# openbao.sh configurer, 2026-12-01T14:45:50Z
+OK   clé publique de service.key : kid 0fdzdF7lgHdkETTFilBpKcYkbHiBTU0pCaur_BMMxes = celui du JWKS (émetteur https://kubernetes.default.svc.cluster.local)
 Success! Enabled the transit secrets engine at: transit/
 Key                       Value
 ---                       -----
@@ -9,9 +9,9 @@ deletion_allowed          false
 derived                   false
 exportable                false
 imported_key              false
-keys                      map[1:map[certificate_chain: creation_time:2026-11-23T20:44:13.654287697Z name:P-256 public_key:-----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbS+J3YbGnw062Yix62cS3XdpwQdk
-vyaVvT4K6CrWxZ4KMRb2GmEeVOABv58DdK9uYaVr/6ufGgPFr8nr5LAWAg==
+keys                      map[1:map[certificate_chain: creation_time:2026-12-01T14:45:51.180568069Z name:P-256 public_key:-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgIHnq3uadhFOtBB6Xrn5jZbKCaII
+mFtuOjlinJR3P+TV95VaFDfSYAhcJBrS7LLDx0DfQ2i9+oM8RL4vkYl+6Q==
 -----END PUBLIC KEY-----
 ]]
 latest_version            1

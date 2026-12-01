@@ -1,10 +1,10 @@
 {
   "malicious": [],
-  "scannedAt": "2026-11-23T22:28:25.126701296Z",
+  "scannedAt": "2026-12-01T17:58:02.718823917Z",
   "scanner": {
     "db": {
-      "built": "2026-11-23T06:28:32Z",
-      "ref": "sc-stockage.poc.test:5000/vulndb/grype@sha256:3be413f60b71060d38823140161d75718d4ab58e22e1dce0a3634b6b61f9bc78",
+      "built": "2026-12-01T06:28:10Z",
+      "ref": "sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09",
       "schema": "v6.1.10"
     },
     "id": "grype",
@@ -32,7 +32,7 @@
       "aliases": [
         "CVE-2026-114437"
       ],
-      "epss": 0.00129,
+      "epss": 0.00135,
       "fixedIn": [
         "5.4.0"
       ],
@@ -46,7 +46,7 @@
       "aliases": [
         "CVE-2025-69725"
       ],
-      "epss": 0.00264,
+      "epss": 0.00464,
       "fixedIn": [
         "5.2.4"
       ],
@@ -83,21 +83,6 @@
       "kevCves": [],
       "package": "pkg:golang/github.com/go-chi/chi@v5.2.3#v5",
       "severity": "Unknown"
-    },
-    {
-      "aliases": [
-        "CVE-2026-97054"
-      ],
-      "epss": 0.00479,
-      "fixedIn": [
-        "1.26.11",
-        "1.27.4"
-      ],
-      "id": "GO-2026-6859",
-      "kev": false,
-      "kevCves": [],
-      "package": "pkg:golang/stdlib@1.26.10",
-      "severity": "Medium"
     }
   ]
 }

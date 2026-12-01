@@ -1,0 +1,40 @@
+# rejeu-bloc.sh fermeture, TAG go-amont-3, 2026-12-01T18:15:48Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   s6-07d-fermeture-1 absent avant : 
+## s6-07d-fermeture-1 créé à 18:15:48 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd)
+fin à 18:17:24 : True|Succeeded
+### TaskRun s6-07d-fermeture-1-prefetch (Succeeded), pod s6-07d-fermeture-1-prefetch-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:15:54 Decoded script /tekton/scripts/script-0-tr25z
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.4 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 158 paquets, 144073816 octets, en 24 s
+     2026/12/01 18:15:53 Entrypoint initialization
+### TaskRun s6-07d-fermeture-1-publier (Succeeded), pod s6-07d-fermeture-1-publier-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:16:24 Decoded script /tekton/scripts/script-0-7bscl
+     /tekton/scripts/script-0-7bscl: line 17: can't open bom.json: no such file
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 (163 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 
+     2026/12/01 18:16:23 Entrypoint initialization
+OK   P1 s6-07d-fermeture-1 réussi : True|Succeeded
+OK   P2 s6-07d-fermeture-1 : fermeture publiée égale à la fermeture prédite : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   P3 s6-07d-fermeture-1 signé par Chains : true
+OK   s6-07d-fermeture-2 absent avant : 
+## s6-07d-fermeture-2 créé à 18:17:31 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd)
+fin à 18:18:12 : True|Succeeded
+### TaskRun s6-07d-fermeture-2-prefetch (Succeeded), pod s6-07d-fermeture-2-prefetch-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:17:36 Entrypoint initialization
+     2026/12/01 18:17:36 Decoded script /tekton/scripts/script-0-zkb9p
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.4 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 158 paquets, 144073816 octets, en 24 s
+### TaskRun s6-07d-fermeture-2-publier (Succeeded), pod s6-07d-fermeture-2-publier-pod sur sc-build, runtimeClassName «  »
+     2026/12/01 18:18:04 Entrypoint initialization
+     2026/12/01 18:18:05 Decoded script /tekton/scripts/script-0-2trqx
+     /tekton/scripts/script-0-2trqx: line 17: can't open bom.json: no such file
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 (163 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 
+OK   P1 s6-07d-fermeture-2 réussi : True|Succeeded
+OK   P2 s6-07d-fermeture-2 : fermeture publiée égale à la fermeture prédite : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   P3 s6-07d-fermeture-2 signé par Chains : true
+écarts : 0
+# fin 2026-12-01T18:18:18Z

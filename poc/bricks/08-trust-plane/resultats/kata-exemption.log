@@ -1,4 +1,4 @@
-# kata.sh exemption, 2026-11-23T21:20:53Z
+# kata.sh exemption, 2026-12-01T15:17:22Z
 ## prédiction
 kube-apiserver relancé avec --admission-control-config-file=/etc/rancher/rke2/pod-security.yaml (fichier d'appoint de config.yaml.d, clé kube-apiserver-arg+)
 server k3s redémarré sans arrêter les conteneurs de sc-confiance (unité k3s en KillMode=process) : mêmes conteneurs, mêmes
@@ -9,45 +9,65 @@ admission (dry-run serveur) : dans builds, pod Kata privilégié admis, pod Kata
   RuntimeClass lui ajoute le nodeSelector et la tolérance de la zone build)
 ## état avant
 [confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh temoin
-# openbao.sh temoin, 2026-11-23T21:20:53Z
-témoin : message signé par la clé chains ; empreinte de la clé publique b446c5ffe7b65d3f… ; {"latest_version":1,"exportable":false}
+# openbao.sh temoin, 2026-12-01T15:17:22Z
+témoin : message signé par la clé chains ; empreinte de la clé publique 815d0fbebf2c4349… ; {"latest_version":1,"exportable":false}
 26 pods durables et 27 conteneurs en cours sur sc-confiance
 kube-apiserver : --admission-control-config-file=/etc/rancher/rke2/rke2-pss.yaml --enable-admission-plugins=NodeRestriction
 rattrapage suspendu ; aucun PipelineRun actif
 ## pose sur sc-confiance (0600) et redémarrage du server k3s
-API prête et trois nœuds Ready 44 s après le redémarrage ; k3s : active
+API prête et trois nœuds Ready 43 s après le redémarrage ; k3s : active
 ## après le redémarrage
 OK   kube-apiserver : --admission-control-config-file=/etc/rancher/rke2/pod-security.yaml --enable-admission-plugins=NodeRestriction
 CONSTAT conteneurs de sc-confiance changés par le redémarrage :
-6c6
-< kube-system/kube-apiserver-sc-confiance kube-apiserver 9948aa9bb187cdfd28ee71309e9728ce9eb85b695fafaad6c342807b7963d49d
+3,4c3,4
+< kube-system/cilium-operator-5c896b4b74-x4wl5 cilium-operator 8f2626216049fd65a272f00f347664053d88b706518e0e4874b797c669d51ec0
+< kube-system/cloud-controller-manager-sc-confiance cloud-controller-manager 2cdf34cee6478ec2ffe3ba0f64130e51fc269f5854747ed20444dd65d49ab1f5
 ---
-> kube-system/kube-apiserver-sc-confiance kube-apiserver b7bcac85cb8144b68bc7437974198798d3891d23ff3746a133c604d819d3b11b
+> kube-system/cilium-operator-5c896b4b74-x4wl5 cilium-operator ef26b4d5898385e724dc8b568feb97a6b1d3bf8ad71e84f13dbdb8818a50fb09
+> kube-system/cloud-controller-manager-sc-confiance cloud-controller-manager dd736f0160c443e82d655892adbed5503e7ab7616723e2af0f689e5f7616ab5e
+6,8c6,8
+< kube-system/kube-apiserver-sc-confiance kube-apiserver 66b78ff31bd0820f7c0ea276dea81b32bd90792add220b2784424ed075628197
+< kube-system/kube-controller-manager-sc-confiance kube-controller-manager 4f03def91502922f548da8c0325cd952e9735af1b566cdcb587296b9156b6899
+< kube-system/kube-scheduler-sc-confiance kube-scheduler b5173ba9c035a9b10c32c055a0dee9a5a1b188d57c286c7a2a20db1f4c5d9210
+---
+> kube-system/kube-apiserver-sc-confiance kube-apiserver 6bc3b037a4c2b54d67c8b1cedd9a6f4ee0e9ce5d4c938032e6072d88f9029a24
+> kube-system/kube-controller-manager-sc-confiance kube-controller-manager a61fe7a7cb8d4c2f5e9e46df6e182e8e687b5bd5efc085e27b366bb8c03f97e0
+> kube-system/kube-scheduler-sc-confiance kube-scheduler 08a707e131cad71c7d9df1f6e5662df480ac5929615de0fe1520293fbf1acba6
+12,15c12,15
+< kyverno/kyverno-admission-controller-6b78f498b9-b2t8s kyverno 727b73e06374352b0ec7bcc8dddb043182703235046ccffcab8dc6013f2390bf
+< kyverno/kyverno-background-controller-76bd696776-hvjvf controller 9a787cbdabb2edc5daf3077639b100f7d17014d902620d327fbd4db3081a9e01
+< kyverno/kyverno-cleanup-controller-5647df8554-7qrpq controller 4f02cc18598864ebbfb14b57b891e80a050e11b61655c88de444e029ae45789b
+< kyverno/kyverno-reports-controller-7696b58bd5-s6tbz controller c9684568446144cac44af4341c9bd999f9b1242fedb1b767ab15523989ebd4b8
+---
+> kyverno/kyverno-admission-controller-6b78f498b9-b2t8s kyverno 8e5ebd4f253014915b338cea46444bafb0653f44eaa6b0ff4b46cb5afef2873c
+> kyverno/kyverno-background-controller-76bd696776-hvjvf controller 96317c2c7cc255610479600a6e223c9916a90a785c915d9f5604e1c966048362
+> kyverno/kyverno-cleanup-controller-5647df8554-7qrpq controller 4189051893a6b95fadd9ac03059fc1267e0aac9c413f934e0740f15a707bbdda
+> kyverno/kyverno-reports-controller-7696b58bd5-s6tbz controller ef1e03219038d3e6a41f587edd8d537e396cdb7fdbb6c537b50e419cdfb1010c
 OK   Kyverno répond à l'admission (1 essai(s)) : pod sans nodeSelector refusé par zone-confiance
 exec dans openbao-0 servi après 1 essai(s)
 OK   OpenBao descellé après le redémarrage du server
 [confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh controle
-# openbao.sh controle, 2026-11-23T21:21:41Z
-OK   clé publique identique (empreinte b446c5ffe7b65d3f…)
+# openbao.sh controle, 2026-12-01T15:18:07Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
 OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
 OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
 [confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
-# tsa.sh temoin, 2026-11-23T21:21:42Z
+# tsa.sh temoin, 2026-12-01T15:18:08Z
 ## jeton témoin, depuis l'espace horodatage
 JOINT|essai 1
 Generating a new signed timestamp
-Artifact timestamped at 2026-11-23 21:21:43 +0000 UTC
+Artifact timestamped at 2026-12-01 15:18:15 +0000 UTC
 Wrote timestamp response to temoin.tsr
 VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
 OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
-Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Nov 23 21:21:43 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x646A9492B80256681A3B36ABDCC2C2186DD8A51B TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 1 15:18:15 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x37451FEAA5ED6AA3487E151157F168AD675EEA8D TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
 OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
 OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
 OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
-## CronJobs : un passage réussi de chacun, créé après le redémarrage (2026-11-23T21:21:39Z)
-passage horodatage-29924482 : ATTESTATIONS_ILLISIBLES 1 ; DEJA_HORODATEE 29 ; Defaulted 1 ; FIN 1 ; JOINT 1 ; REFUSEE 2 ; 
+## CronJobs : un passage réussi de chacun, créé après le redémarrage (2026-12-01T15:18:06Z)
+passage horodatage-29935639 : ATTESTATIONS_ILLISIBLES 1 ; DEJA_HORODATEE 29 ; Defaulted 1 ; FIN 1 ; JOINT 1 ; REFUSEE 2 ; 
 OK   horodatage/horodatage : passage réussi après le retour du TSA
-passage rattrapage-29924482 : JOINT 1 ; PRESENT 1 ; TETE 1 ; 
+passage rattrapage-29935639 : JOINT 1 ; PRESENT 1 ; TETE 1 ; 
 OK   declencheurs/rattrapage : passage réussi après le retour du TSA
 ## admission (dry-run serveur)
 OK   pod Kata privilégié dans builds : admis (pod/j7-exemption created (server dry run))
@@ -58,7 +78,7 @@ OK   pod Kata privilégié dans tsa, sans nodeSelector : refusé (zone confiance
 ## témoin Kata
 OK   runtime kata chargé par containerd sur sc-build
 exemption Pod Security de la RuntimeClass kata : lue par kube-apiserver (étape exemption)
-### j7-kata (runtimeClassName kata, annotation -) : nœud sc-build, conteneur lancé 7 s après la création
+### j7-kata (runtimeClassName kata, annotation -) : nœud sc-build, conteneur lancé 4 s après la création
      noyau : 6.18.56
      vCPU : 1
      MemTotal:         196852 kB

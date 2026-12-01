@@ -1,4 +1,4 @@
-# politique.sh taches, 2026-11-23T21:00:17Z
+# politique.sh taches, 2026-12-01T14:58:08Z
 ## clé des tâches de la plateforme (ADR 0003 : clés séparées par usage)
 clé existante
 clé publique : ~/.cache/supply-chain-poc/08/pki/taches.pub, sha256 9e118e036265b4de…
@@ -8,12 +8,12 @@ OK   distincte de la clé de Chains et de celle du TSA
 *Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
 *Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
 annotation tekton.dev/signature : 1 (signée), 0 (non signée) ; modifiée : 1 ligne changée, même annotation
-bundle tekton/tasks/essai-confiance ← signee.yaml : sha256:5aa6fe3ab12891d617c0437a58304c13a701971431cb65b092fcd0a405cf44ad
+bundle tekton/tasks/essai-confiance ← signee.yaml : sha256:64d15d53e532cb3803667244623e3ee3ef6f89a14e19c1d06fffa8fd52af3d63
 bundle tekton/tasks/essai-non-signee ← tache.yaml : sha256:92560481b2f9dbbee59dddd566c6d3b9c5e0c01ce51226afc627f07b8d5bcf3b
-bundle tekton/tasks/essai-modifiee ← modifiee.yaml : sha256:f44dcd2d7c216b47294f00ce225e8dbb93140aa4f5fe75b2123948e644577b8f
-bundle tekton/tasks/essai-autre-cle ← autre-cle.yaml : sha256:45373a1a7b96b21b8203150e5423bb130baa7ca47cf8a609f90a95086e801e9a
-bundle essais-j6/tasks/essai-confiance ← signee.yaml : sha256:5aa6fe3ab12891d617c0437a58304c13a701971431cb65b092fcd0a405cf44ad
-bundle tekton/tasks/essai-v1 ← signee-v1.yaml : sha256:52251d0fa5013b4d2386b52958286ed8edbc44a364cd9bc2facf83bba15cba72
+bundle tekton/tasks/essai-modifiee ← modifiee.yaml : sha256:4da68da3bd3d6fa4ef5f1705715dfa4f96435dd15788781ae4d059179afc64ec
+bundle tekton/tasks/essai-autre-cle ← autre-cle.yaml : sha256:d98387fc059a5d5c1e89f65f0d68180c500071c1746bec27e15990a3c091224e
+bundle essais-j6/tasks/essai-confiance ← signee.yaml : sha256:64d15d53e532cb3803667244623e3ee3ef6f89a14e19c1d06fffa8fd52af3d63
+bundle tekton/tasks/essai-v1 ← signee-v1.yaml : sha256:7e6878f33aca2d234e1233490676f1401a6f92afdcd26631b65c4be44fb861e3
 ## Tekton : vérification obligatoire, specs en ligne interdites, résolveur bundles seul
 feature-flags : trusted-resources-verification-no-match-policy=fail, disable-inline-spec=pipeline,pipelinerun,taskrun
 résolveurs : enable-bundles-resolver=true, enable-cluster-resolver=false, enable-git-resolver=false, enable-http-resolver=false, enable-hub-resolver=false
@@ -25,8 +25,8 @@ OK   tâche modifiée après signature : refusée, ResourceVerificationFailed : 
 OK   tâche signée par une autre clé : refusée, ResourceVerificationFailed : resource verification failed: resource essai-confiance in namespace  fails verification ; TrustedResourcesVerified=False
 OK   tâche v1 signée par tkn (constat tektoncd/cli#2894) : refusée, TaskRunResolutionFailed : invalid runtime object: strict decoding error: unknown field "spec.stepTemplate.resources", unknown field "spec.steps[0].resources" ; TrustedResourcesVerified=-
 OK   tâche signée, hors de tekton/ (essais-j6/) : refusée, ResourceVerificationFailed : failed to get matched policies: no policies are matched: no matching policies are found for resource: essai-confiance against source: sc-stockage.poc.test:5000/essais-j6/tasks/essai-confiance ; TrustedResourcesVerified=False
-OK   résolveur git désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/git-8cc907ca2ffc48711cd5edd1f06614a8": cannot handle resolution request, enable-git-resolver feature flag not true ; TrustedResourcesVerified=-
-OK   résolveur http désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/http-03e7d98d7836e55c4df86f72163ec670": cannot handle resolution request, enable-http-resolver feature flag not true ; TrustedResourcesVerified=-
-OK   résolveur hub désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/hub-dc89ab56325964b967a98e78afa6c6dd": cannot handle resolution request, enable-hub-resolver feature flag not true ; TrustedResourcesVerified=-
-OK   résolveur cluster désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/cluster-2eed65551fdb3a103712cc2df49b657e": cannot handle resolution request, enable-cluster-resolver feature flag not true ; TrustedResourcesVerified=-
+OK   résolveur git désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/git-94c7197b1fdffe641e7c0484f121106b": cannot handle resolution request, enable-git-resolver feature flag not true ; TrustedResourcesVerified=-
+OK   résolveur http désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/http-efdb7473bbd5567cb455eea1f93d3473": cannot handle resolution request, enable-http-resolver feature flag not true ; TrustedResourcesVerified=-
+OK   résolveur hub désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/hub-e2bafa1cd9b4590932ab45258760141e": cannot handle resolution request, enable-hub-resolver feature flag not true ; TrustedResourcesVerified=-
+OK   résolveur cluster désactivé : refusée, TaskRunResolutionFailed : error requesting remote resource: invalid resource request "builds/cluster-1d9227c670b8d52fb6249215bad18ab9": cannot handle resolution request, enable-cluster-resolver feature flag not true ; TrustedResourcesVerified=-
 OK   taskSpec en ligne (TaskRun), webhook de Tekton : refusé (must not set the field(s): spec.taskSpec)

@@ -1,0 +1,20 @@
+# rejeu-bloc.sh porte, TAG go-amont-4, 2026-12-01T18:49:22Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   variante de porte-go-9.sh : lignes retirées, ajoutées : 6 0
+OK   variante de porte-go-9.sh : syntaxe
+# porte-go-9.sh juger, 2026-12-01T18:49:22Z, 82fa3b82, journal porte-go-9-juger.log
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   J0 taches.yml du cluster = dépôt (étape poser) : f21ec945501be82d
+OK   J0 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29935850
+## deb neuf builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (prédiction : ec en succès, sans violation ; horodatage complet ; VSA et scan ok ; Job réussi)
+VERDICT|07d-deb9|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   J1 deb neuf : succès de ec : true
+OK   J1 deb neuf : violations : 
+OK   J1 deb neuf : avertissements : trusted_task.tagged
+OK   J1 deb neuf : horodatage, enveloppes toutes couvertes (8/8) : ok|toutes
+OK   J1 deb neuf : règles du PoC parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   J2 deb neuf : VSA : ok
+OK   J2 deb neuf : scan : ok
+écarts : 0
+# fin 2026-12-01T18:50:18Z

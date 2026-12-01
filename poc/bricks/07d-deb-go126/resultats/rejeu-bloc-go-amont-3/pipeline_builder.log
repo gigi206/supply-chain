@@ -1,0 +1,12 @@
+# rejeu-bloc.sh pipeline_builder, TAG go-amont-3, 2026-12-01T18:12:23Z, HEAD 04014a30, script 8785d3f6ad0e006e
+## 07d-deb-go126/builder/builder-sbuild.signee.yaml
+OK   sha256 du fichier : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   référence du contenu signé présente dans Zot : entrees/builders/go@sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   référence du contenu signé présente dans Zot : tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   référence du contenu signé présente dans Zot : tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5 : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   référence du contenu signé présente dans Zot : tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347 : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+octets libres sur / de sc-stockage avant les poussées : 19021385728
+OK   poussée 1, tekton/pipelines/builder-sbuild:07d (TZ=Europe/Paris) : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   tekton/pipelines/builder-sbuild:07d relu (anonyme) : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+# fin 2026-12-01T18:12:25Z

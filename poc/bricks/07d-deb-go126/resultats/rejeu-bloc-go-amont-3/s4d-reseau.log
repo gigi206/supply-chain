@@ -1,0 +1,5 @@
+# s4d.sh reseau, 2026-12-01T18:12:12Z
+NetworkPolicy de builds : builder-sans-sortie, construction-deb-sans-sortie, construction-racine-rpm-sans-sortie, construction-sans-sortie
+OK   politiques qui sélectionnent construire-deb, sans entrée ni sortie : 1
+OK   politiques de builds qui autorisent du trafic : 0
+OK   CiliumNetworkPolicy de builds qui sélectionnent construire-deb et autorisent du trafic : 

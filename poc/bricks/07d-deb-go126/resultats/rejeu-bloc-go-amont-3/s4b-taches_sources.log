@@ -1,0 +1,10 @@
+# s4b.sh taches_sources, 2026-12-01T18:11:16Z
+## prefetch-gomod v2 (tkn 0.46.2)
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+OK   prefetch-gomod : signature versionnée conforme au gabarit rendu, signature exceptée
+OK   prefetch-gomod dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod@sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   v2 distincte de la version 1 de la voie image (5e7e5662)
+## pipeline prefetch-sources-sample-app
+OK   demande Hermeto rendue dans la pipeline sources : [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71

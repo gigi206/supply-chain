@@ -1,0 +1,49 @@
+# rejeu-bloc.sh scan_periodique, TAG go-amont-3, 2026-12-01T18:41:28Z, HEAD 04014a30, script 8785d3f6ad0e006e
+OK   variante de s6a.sh : syntaxe
+# s6a.sh periodique, 2026-12-01T18:41:28Z
+## préalables
+OK   s6a-scanner-deb.patch appliqué et commité
+OK   builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 présent dans Zot
+## rendu, dry-run serveur, comparaison au CronJob de l'image
+limites de revocation (limites.tsv) : requêtes 10m et 32Mi, limites 500m et 256Mi
+OK   gabarit du Job du deb égal à celui de scan-sample-app, hors image, nom, dépôt et NATURE
+OK   NATURE dans analyser : deb
+OK   horaire, fuseau, concurrence : 15 11 * * * Etc/UTC Forbid
+OK   horaire de scan-sample-app (inchangé) : 30 9 * * *
+OK   hors des fenêtres planifiées (18 h UTC), aucun pod actif dans scan
+## ConfigMap scan-config (comme cm_scan de la 07a), scanner.sh corrigé
+configmap/scan-config serverside-applied
+OK   vex.pub de scan-config égale à la clé publique VEX archivée (ou absente des deux côtés) : 89a2e0301160e78b22fc3ea32624b9b1b37d3894b2e0c77d5091e32066dc8909
+OK   scanner.sh de scan-config égal à l'arbre : 7251df1567c1cfdd5585b837411b40b4c816c911436dc554079325ab7ff2965c
+## CronJob scan-sample-app-deb et un passage lancé depuis lui
+cronjob.batch/scan-sample-app-deb serverside-applied
+referrers du deb dans builds/scan/sample-app-deb avant : 0
+job.batch/s6a-manuel created
+job 1/ après 124 s ; place libre la plus basse sur sc-confiance pendant le job : 10319 Mo
+[ligne masquée : motif jeton|token]
+  SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+[ligne masquée : motif jeton|token]
+  BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e, 2 s
+  IMPORT|3504 Mo, 105 s ; 3706 Mo dans le volume, au plus haut
+  DEB|sample-app_1.0.0-4_amd64.deb, sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf, 2048776 octets
+  EXTRAIT|4 fichiers dans data.tar
+  ARTEFACT|deb, 2 PURL versionnées dans l'artefact seul
+  SBOM|5 composants avec PURL (D1 a), 2 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-deb|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 1 s
+  PREDICAT|sha256 d677362a5a23d2e416284e1bc77b2d15d188cc5d7686d638d62a6b6a4523ce28, 110 s en tout
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+  ATTESTATION|sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, prédicat https://supply-chain.example/scan/v1, bundle sha256 0873e7a258b76ab616396dd153f45a831e89c4f6213eb52fc9026859549e1ac9, vérifié avec la clé publique
+[ligne masquée : motif jeton|token]
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:6f83d80d4757cd45fb63afa6d5209bd4fb25583826b0baa46eeed47958f68f56, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+[ligne masquée : motif jeton|token]
+OK   job : 1
+ÉCART deb extrait dans analyser : 0 (attendu : 1)
+OK   plancher de l'artefact seul tenu (PURL versionnées > 0) : oui
+OK   referrers du deb dans builds/scan/sample-app-deb : 1
+OK   sujet du referrer publié : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   bundle vérifié sur l'hôte : clé du scanner, sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+{"sujet":["sample-app-deb"],"scannedAt":"2026-12-01T18:43:20.471818288Z","base":{"built":"2026-12-01T06:28:10Z","ref":"sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09","schema":"v6.1.10"},"vulnerabilites":5,"kev":0}
+job s6a-manuel supprimé (journaux archivés ici et dans Loki)
+KO   1 écart(s)

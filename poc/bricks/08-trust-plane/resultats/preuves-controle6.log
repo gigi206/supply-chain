@@ -1,11 +1,11 @@
-# preuves.sh controle6, 2026-11-23T22:31:20Z
+# preuves.sh controle6, 2026-12-01T18:00:48Z
 ## ConfigMap porte : contrôle 6 ajouté (vsa.sh, clé publique du domaine de replay)
 clé de VSA : 578dd771bcedd5829267820e8cad77182e91184692843cf423b4942250d1e96a (empreinte DER ; R2 : 578dd771…)
 OK   ConfigMap porte : vsa.sh, vsa.pub et horodatage.sh identiques aux fichiers versionnés
 referrers de l'image : builds/sample-app 0 ; builds/vsa/sample-app 1
 ## C1 image réelle, source attendue
 VERDICT|c6-reelle|true||trusted_task.tagged|1|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
-    RETENU|énoncé 17a75bddc3f9e993
+    RETENU|énoncé 6fb1e51dc7d85537
     VSA|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app
 OK   C1 ec (success, violations, avertissements) : true||trusted_task.tagged
 OK   C1 contrôle 9 : ok

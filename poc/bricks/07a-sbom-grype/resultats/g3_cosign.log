@@ -1,4 +1,4 @@
-# plateforme.sh g3_cosign, 2026-11-23T22:25:39Z
+# plateforme.sh g3_cosign, 2026-12-01T17:55:40Z
 ## pod scan-cosign (app=scan) : jeton du rôle scanner, cosign sign-blob --key hashivault://scanner, révocation
 jeton du rôle scanner obtenu (essai 1)
 JOINT|Zot|réponse 2xx
@@ -11,7 +11,7 @@ jeton du rôle scanner révoqué
 OK   pod scan-cosign : Succeeded
 OK   sondes du pod app=scan : JOINT|Zot JOINT|Forgejo INJOIGNABLE|Grafana INJOIGNABLE|Internet (1.1.1.1)
 ## bundle vérifié sur l'hôte
-OK   clé publique lue par cosign = clé exportée (SPKI sha256) : 007f233f403279dd23ca077fb42db2f77c137e5655a3e1863fd13fb2dad43586
+OK   clé publique lue par cosign = clé exportée (SPKI sha256) : 75db9994ae7f876954ab611855664ebea559fbb84e441156046ead832cbcebe3
 {"mediaType":"application/vnd.dev.sigstore.bundle.v0.3+json","materiel":["publicKey"],"signature":["messageDigest","signature"],"condensat":"SHA2_256"}
 OK   bundle vérifié par cosign verify-blob avec resultats/scanner-cle-publique.pem (Verified OK)
 OK   contre-épreuve : contenu modifié refusé (invalid signature when validating ASN.1 encoded signature)
@@ -20,8 +20,8 @@ OK   contre-épreuve : clé publique de Chains refusée (invalid signature when 
 JOINT|Zot|réponse 2xx
 INJOIGNABLE|OpenBao|wget: download timed out
 OK   sondes du pod sans app=scan : JOINT|Zot INJOIGNABLE|OpenBao
-## audit d'OpenBao depuis 2026-11-23T22:25:39Z (chemins appelés par cosign)
-{"chemin":"auth/jwt/login","op":"update","role":null,"politiques":null,"erreur":"hmac-sha256:267c1ceba0676127becc53b094ea18fff600d2f4b35069a8f1e27e393f8db554"} ×4
+## audit d'OpenBao depuis 2026-12-01T17:55:40Z (chemins appelés par cosign)
+{"chemin":"auth/jwt/login","op":"update","role":null,"politiques":null,"erreur":"hmac-sha256:812fee3ef9b13da6518499622da7446b1683372adf0c1f5d784b44bba3aaf4f0"} ×2
 {"chemin":"auth/jwt/login","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
 {"chemin":"transit/keys/scanner","op":"read","role":"scanner","politiques":["scanner-signature"],"erreur":null} ×2
 {"chemin":"transit/sign/scanner/sha2-256","op":"update","role":"scanner","politiques":["scanner-signature"],"erreur":null}
@@ -29,4 +29,4 @@ OK   sondes du pod sans app=scan : JOINT|Zot INJOIGNABLE|OpenBao
 {"chemin":"auth/jwt/login","op":"update","role":"horodatage","politiques":["horodatage-zot"],"erreur":null}
 {"chemin":"kv/horodatage/zot","op":"read","role":"horodatage","politiques":["horodatage-zot"],"erreur":null}
 {"chemin":"auth/token/revoke-self","op":"update","role":"horodatage","politiques":["horodatage-zot"],"erreur":null}
-# fin 2026-11-23T22:26:03Z, code 0
+# fin 2026-12-01T17:56:03Z, code 0

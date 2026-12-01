@@ -1,19 +1,19 @@
-# forgejo.sh traefik, 2026-11-23T22:18:11Z
+# forgejo.sh traefik, 2026-12-01T16:02:15Z
 ## espace avant
-/dev/vda1      31491104768 7708422144 22451998720  26% /
-39599	/var/lib/forgejo/data/repos/mirror
-68563	/var/lib/forgejo/data/repos/workspace
-premier run (sans fork) : code 0, 1795472345.2 s (journal de l'unité) ; {"status":"ok","evenements":{"branch-created":30,"tag-created":599},"bundle":{"fichier":"20261123T221812Z.bundle","refs":629,"prerequis":0}}
-  taille du bundle : 116229099 octets
+/dev/vda1      31491104768 7706583040 22453837824  26% /
+39593	/var/lib/forgejo/data/repos/mirror
+68559	/var/lib/forgejo/data/repos/workspace
+premier run (sans fork) : code 0, 0.0 s (journal de l'unité) ; {"status":"ok","evenements":{"branch-created":30,"tag-created":599},"bundle":{"fichier":"20261201T160216Z.bundle","refs":629,"prerequis":0}}
+  taille du bundle : 116158295 octets
 OK   master de mirror/traefik = master de GitHub
 FORK=https://192.168.161.13:3000/workspace/traefik.git
-second run (avec fork, incrément depuis le premier) : code 0, 0.9 s (journal de l'unité) ; {"status":"ok","evenements":null,"bundle":null}
+second run (avec fork, incrément depuis le premier) : code 0, 1.0 s (journal de l'unité) ; {"status":"ok","evenements":null,"bundle":null}
 ## espace après
-/dev/vda1      31491104768 8087244800 22073176064  27% /
-120089921	/var/lib/synchro/traefik/miroir.git
-116229099	/var/lib/synchro/traefik/bundles
-119860816	/var/lib/forgejo/data/repos/mirror
-175347	/var/lib/forgejo/data/repos/workspace
+/dev/vda1      31491104768 8084668416 22075752448  27% /
+120025800	/var/lib/synchro/traefik/miroir.git
+116158295	/var/lib/synchro/traefik/bundles
+119795926	/var/lib/forgejo/data/repos/mirror
+175343	/var/lib/forgejo/data/repos/workspace
 Created symlink '/etc/systemd/system/timers.target.wants/synchro@traefik.timer' -> '/etc/systemd/system/synchro@.timer'.
 NEXT LEFT LAST                          PASSED UNIT                  ACTIVATES
--       - Mon 2026-11-23 22:19:34 UTC 31ms ago synchro@traefik.timer synchro@traefik.service
+-       - Tue 2026-12-01 16:03:38 UTC 25ms ago synchro@traefik.timer synchro@traefik.service

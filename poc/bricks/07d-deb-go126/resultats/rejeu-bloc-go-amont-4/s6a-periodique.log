@@ -1,0 +1,48 @@
+# s6a.sh periodique, 2026-12-01T18:46:58Z
+## préalables
+OK   s6a-scanner-deb.patch appliqué et commité
+OK   builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 présent dans Zot
+## rendu, dry-run serveur, comparaison au CronJob de l'image
+limites de revocation (limites.tsv) : requêtes 10m et 32Mi, limites 500m et 256Mi
+Warning: resource cronjobs/scan-sample-app-deb is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+OK   gabarit du Job du deb égal à celui de scan-sample-app, hors image, nom, dépôt et NATURE
+OK   NATURE dans analyser : deb
+OK   horaire, fuseau, concurrence : 15 11 * * * Etc/UTC Forbid
+OK   horaire de scan-sample-app (inchangé) : 30 9 * * *
+OK   hors des fenêtres planifiées (18 h UTC), aucun pod actif dans scan
+## ConfigMap scan-config (comme cm_scan de la 07a), scanner.sh corrigé
+configmap/scan-config serverside-applied
+OK   vex.pub de scan-config égale à la clé publique VEX archivée (ou absente des deux côtés) : 89a2e0301160e78b22fc3ea32624b9b1b37d3894b2e0c77d5091e32066dc8909
+OK   scanner.sh de scan-config égal à l'arbre : 7251df1567c1cfdd5585b837411b40b4c816c911436dc554079325ab7ff2965c
+## CronJob scan-sample-app-deb et un passage lancé depuis lui
+cronjob.batch/scan-sample-app-deb serverside-applied
+referrers du deb dans builds/scan/sample-app-deb avant : 1
+job.batch/s6a-manuel created
+job 1/ après 125 s ; place libre la plus basse sur sc-confiance pendant le job : 10314 Mo
+### source (0 ligne(s) filtrée(s), jeton|token)
+  SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+### analyser (0 ligne(s) filtrée(s), jeton|token)
+  BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e, 2 s
+  IMPORT|3504 Mo, 103 s ; 3706 Mo dans le volume, au plus haut
+  DEB|sample-app_1.0.0-4_amd64.deb, sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf, 2048776 octets
+  EXTRAIT|4 fichiers dans data.tar
+  ARTEFACT|deb, 2 PURL versionnées dans l'artefact seul
+  SBOM|5 composants avec PURL (D1 a), 2 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-deb|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 1 s
+  PREDICAT|sha256 2c5dd56aa1974d38aa3a2d5dbc7e85ae1563be88ff5e7951cd2cb93aa8c73649, 108 s en tout
+### jetons (2 ligne(s) filtrée(s), jeton|token)
+### attester (0 ligne(s) filtrée(s), jeton|token)
+  ATTESTATION|sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, prédicat https://supply-chain.example/scan/v1, bundle sha256 134426283b64e2c0fb448536b2db5d2768fb38b94f999a2f54beaa37d6d2a4d2, vérifié avec la clé publique
+### publier (0 ligne(s) filtrée(s), jeton|token)
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:eeb51b94c5d0d2984a42237e3c2ca490eec0d17d0e5bba2386e1de52c661e218, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+### revocation (1 ligne(s) filtrée(s), jeton|token)
+OK   job : 1
+OK   deb extrait dans analyser : 1
+OK   plancher de l'artefact seul tenu (PURL versionnées > 0) : oui
+OK   referrers du deb dans builds/scan/sample-app-deb : 2
+OK   sujet du referrer publié : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   bundle vérifié sur l'hôte : clé du scanner, sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+{"sujet":["sample-app-deb"],"scannedAt":"2026-12-01T18:48:48.606152576Z","base":{"built":"2026-12-01T06:28:10Z","ref":"sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09","schema":"v6.1.10"},"vulnerabilites":5,"kev":0}
+job s6a-manuel supprimé (journaux archivés ici et dans Loki)
+bilan : tout OK

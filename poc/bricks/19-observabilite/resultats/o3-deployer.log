@@ -1,4 +1,4 @@
-# observabilite.sh deployer, 2026-11-23T22:21:44Z
+# observabilite.sh deployer, 2026-12-01T16:05:42Z
 active
   /etc/prometheus/regles/alertes.yml	OpenBaoScelle	unknown	unknown
   /etc/prometheus/regles/alertes.yml	ChainsEchecSignature	unknown	unknown
@@ -10,8 +10,11 @@ active
   /etc/prometheus/regles/alertes.yml	ScanEnRetard	unknown	unknown
   /etc/prometheus/regles/alertes.yml	ScanBientotRefuse	unknown	unknown
   /etc/prometheus/regles/alertes.yml	BaseGrypeVieillie	unknown	unknown
+  /etc/prometheus/regles/alertes.yml	KpiPassageEnRetard	unknown	unknown
+  /etc/prometheus/regles/alertes.yml	KpiSignatureRefusee	unknown	unknown
   /etc/prometheus/regles/alertes.yml	DisqueStockagePlein	unknown	unknown
   /etc/prometheus/regles/alertes.yml	SourceMuette	unknown	unknown
   /etc/prometheus/regles/alertes.yml	EvenementsMuets	unknown	unknown
   /etc/prometheus/regles/alertes.yml	LokiInjoignable	unknown	unknown
+  /etc/prometheus/regles/alertes.yml	LignesPerdues	unknown	unknown
   /etc/prometheus/regles/alertes.yml	CollecteEnPanne	unknown	unknown

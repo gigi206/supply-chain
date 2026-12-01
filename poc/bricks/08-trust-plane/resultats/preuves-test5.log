@@ -1,5 +1,5 @@
-# preuves.sh test5, 2026-11-23T21:48:46Z
-builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 avant l'étape : 2 enveloppes, dernière provenance de PipelineRun : 5017b95b-0647-4213-84b1-377d2558ed87 (2026-11-23T21:41:20Z)
+# preuves.sh test5, 2026-12-01T15:42:04Z
+builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 avant l'étape : 2 enveloppes, dernière provenance de PipelineRun : d60edb8e-ea78-467f-9c7c-460630569456 (2026-12-01T15:34:38Z)
 ## prédiction (écrite le 30/10/2026, avant le premier passage)
 - l'EventListener répond HTTP 202 à chaque livraison, avant les intercepteurs : l'émetteur n'apprend rien du refus
 - commit 1111111111111111111111111111111111111111 : livraison non signée, signée avec un autre secret, et corps modifié sous la signature valide d'un
@@ -7,40 +7,40 @@ builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e71
   fois « payload signature check failed ») ; aucun PipelineRun. L'EventListener ne journalise ces refus qu'au niveau debug
   (« interceptor stopped trigger processing », pkg/sink/sink.go de Triggers v0.37.2), absent au niveau info en service : leur
   trace est le journal des intercepteurs, pas celui de l'EventListener
-- témoin : livraison valide du commit f9f25d46daef9c8e9b073fb5a16a422bd5f77872 (propre à ce passage) : PipelineRun sample-app-<commit> créé par
+- témoin : livraison valide du commit 3f4c9fab7ec5df7bd0311f3d230795e98343f10d (propre à ce passage) : PipelineRun sample-app-<commit> créé par
   l'EventListener, terminé, signé par Chains (TaskRun et PipelineRun)
 - rejeu à l'identique du témoin (même corps, même signature), et nouvelle livraison de Forgejo pour la tête de main (6391fd437f26696847041be3226bbbf633f55a2f,
   dont le PipelineRun existe) : acceptés par les intercepteurs, puis refusés à la création (« already exists » dans le journal
   de l'EventListener, avec l'eventID de la livraison rejouée) ; un seul PipelineRun par commit
 - limite connue, non éprouvée ici : l'anti-rejeu dure tant que le PipelineRun existe (J4)
 ## livraisons refusées (commit 1111111111111111111111111111111111111111)
-non signée : HTTP 202 {"eventID":"e89007d6-eb05-4126-82a8-bcb39bb1ca6d"}
-autre secret : HTTP 202 {"eventID":"78ba309a-3ac8-48f7-b5fa-7016b75e4e38"}
-corps modifié (signature valide du corps du témoin) : HTTP 202 {"eventID":"8dc6a801-03ad-4857-ac2a-3e64f115baec"}
-## témoin : livraison valide (commit f9f25d46daef9c8e9b073fb5a16a422bd5f77872)
-valide : HTTP 202 {"eventID":"14e3f81d-a733-4f63-a7c4-49530018aa8e"}
-OK   TaskRun sample-app-f9f25d46daef9c8e9b073fb5a16a422bd5f77872-publier créé par ce PipelineRun (propriétaire 321be8ff-15b2-446d-9e61-01b9eba25de6)
-OK   PipelineRun sample-app-f9f25d46daef9c8e9b073fb5a16a422bd5f77872 créé par l'EventListener, Succeeded
-OK   taskrun/sample-app-f9f25d46daef9c8e9b073fb5a16a422bd5f77872-publier signé par Chains
-OK   pipelinerun/sample-app-f9f25d46daef9c8e9b073fb5a16a422bd5f77872 signé par Chains
+non signée : HTTP 202 {"eventID":"3ff88708-3cdc-4878-9417-97c86752dd04"}
+autre secret : HTTP 202 {"eventID":"7e3cc49f-b12f-4bc0-9bbf-deedc1cff788"}
+corps modifié (signature valide du corps du témoin) : HTTP 202 {"eventID":"32c2c3f4-0c7c-4cf3-9e8e-c93485450db1"}
+## témoin : livraison valide (commit 3f4c9fab7ec5df7bd0311f3d230795e98343f10d)
+valide : HTTP 202 {"eventID":"72b257da-8d45-4510-af52-c4fbc8baa2bc"}
+OK   TaskRun sample-app-3f4c9fab7ec5df7bd0311f3d230795e98343f10d-publier créé par ce PipelineRun (propriétaire b58b5726-e82e-4859-9025-95e352f8d726)
+OK   PipelineRun sample-app-3f4c9fab7ec5df7bd0311f3d230795e98343f10d créé par l'EventListener, Succeeded
+OK   taskrun/sample-app-3f4c9fab7ec5df7bd0311f3d230795e98343f10d-publier signé par Chains
+OK   pipelinerun/sample-app-3f4c9fab7ec5df7bd0311f3d230795e98343f10d signé par Chains
 ## rejeux
-rejeu à l'identique du témoin : HTTP 202 {"eventID":"b3d4de88-0730-44fd-ae1e-4509191386c3"}
+rejeu à l'identique du témoin : HTTP 202 {"eventID":"e3025efd-526b-45a1-b549-7890b4ea0d58"}
 Forgejo, nouvelle livraison pour la tête de main : HTTP 204
 ## bilan (PipelineRuns par commit)
-commit 1111111111111111111111111111111111111111 : 0 ; témoin f9f25d46daef9c8e9b073fb5a16a422bd5f77872 : 1 ; tête de main 6391fd437f26696847041be3226bbbf633f55a2f : 1
+commit 1111111111111111111111111111111111111111 : 0 ; témoin 3f4c9fab7ec5df7bd0311f3d230795e98343f10d : 1 ; tête de main 6391fd437f26696847041be3226bbbf633f55a2f : 1
 OK   livraisons non signée, d'un autre secret, à corps modifié : aucun PipelineRun
 OK   rejeux sans effet : un seul PipelineRun par commit
-## trace : refus des intercepteurs (service tekton-triggers-core-interceptors) depuis 2026-11-23T21:48:46Z
-{"t":"21:48:47","refus":{"code":"FailedPrecondition","message":"no X-Hub-Signature-256 header set"}}
-{"t":"21:48:47","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
-{"t":"21:48:47","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+## trace : refus des intercepteurs (service tekton-triggers-core-interceptors) depuis 2026-12-01T15:42:05Z
+{"t":"15:42:05","refus":{"code":"FailedPrecondition","message":"no X-Hub-Signature-256 header set"}}
+{"t":"15:42:05","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
+{"t":"15:42:05","refus":{"code":"FailedPrecondition","message":"payload signature check failed"}}
 OK   livraison non signée refusée par l'intercepteur github
 OK   autre secret et corps modifié refusés par l'intercepteur github
 OK   3 refus des intercepteurs, aucun autre (rejeux acceptés par les intercepteurs)
-## trace : EventListener, créations refusées (already exists) depuis 2026-11-23T21:48:46Z
-{"t":"21:49:06","eventID":"b3d4de88-0730-44fd-ae1e-4509191386c3","erreur":"pipelineruns.tekton.dev \"sample-app-f9f25d46daef9c8e9b073fb5a16a422bd5f77872\" already exists"}
-{"t":"21:49:07","eventID":"8333f73a-e928-485c-ba3a-d8bf490a1ff6","erreur":"pipelineruns.tekton.dev \"sample-app-6391fd437f26696847041be3226bbbf633f55a2f\" already exists"}
-OK   rejeu du témoin (eventID b3d4de88-0730-44fd-ae1e-4509191386c3) : PipelineRun sample-app-f9f25d46daef9c8e9b073fb5a16a422bd5f77872 déjà présent
+## trace : EventListener, créations refusées (already exists) depuis 2026-12-01T15:42:05Z
+{"t":"15:42:22","eventID":"e3025efd-526b-45a1-b549-7890b4ea0d58","erreur":"pipelineruns.tekton.dev \"sample-app-3f4c9fab7ec5df7bd0311f3d230795e98343f10d\" already exists"}
+{"t":"15:42:23","eventID":"1b990d7f-d9fa-4157-af56-4b262b48de88","erreur":"pipelineruns.tekton.dev \"sample-app-6391fd437f26696847041be3226bbbf633f55a2f\" already exists"}
+OK   rejeu du témoin (eventID e3025efd-526b-45a1-b549-7890b4ea0d58) : PipelineRun sample-app-3f4c9fab7ec5df7bd0311f3d230795e98343f10d déjà présent
 OK   nouvelle livraison de Forgejo : PipelineRun sample-app-6391fd437f26696847041be3226bbbf633f55a2f déjà présent
 OK   EventListener : aucune ligne « interceptor stopped trigger processing » (niveau debug, non journalisé en service)
-OK   builds/sample-app@sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5 inchangée : 2 enveloppes, dernière provenance de PipelineRun : 5017b95b-0647-4213-84b1-377d2558ed87 (2026-11-23T21:41:20Z)
+OK   builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 inchangée : 2 enveloppes, dernière provenance de PipelineRun : d60edb8e-ea78-467f-9c7c-460630569456 (2026-12-01T15:34:38Z)

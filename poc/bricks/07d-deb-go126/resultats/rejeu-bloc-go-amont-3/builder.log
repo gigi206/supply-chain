@@ -1,0 +1,64 @@
+# rejeu-bloc.sh builder, TAG go-amont-3, 2026-12-01T18:12:25Z, HEAD 04014a30, script 8785d3f6ad0e006e
+accord du propriétaire (verbatim) : « Lance, reprises comprises »
+OK   pipeline : bundle poussé = bundle prédit : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+## s5-07d-builder-1 créé à 18:12:25 (sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8)
+## s5-07d-builder-1 terminé à 18:15:38 : True|Succeeded|Tasks Completed: 4 (Failed: 0, Cancelled 0), Skipped: 0
+### TaskRun s5-07d-builder-1-construire (Succeeded, 2026-12-01T18:13:11Z → 2026-12-01T18:15:23Z), pod s5-07d-builder-1-construire-pod
+     W: gpg --version failed: cannot infer signed-by value
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.pMSkr6vzpY
+     tmpfs /w : 275 Mo (après racine)
+     mmdebstrap chroot : rc 0 en 19 s, 451786240 octets, sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+     W: gpg --version failed: cannot infer signed-by value
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.uBpgDoeTAq
+     tmpfs /w : 706 Mo (après chroot)
+     chroot sans Go amont : sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086, 451786240 octets
+     chroot avec Go amont : sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8, 696913920 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+     tmpfs /w : 1202 Mo (Go amont ajouté au chroot)
+     tmpfs /w : 1604 Mo (couche du chroot écrite)
+     couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; couche du chroot sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets), chroot intérieur sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 ; configuration sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac ; manifeste sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     image.tar : 984811520 octets en 11 s
+     pic du tmpfs /w : 403 Mo sur 64 relevés ; memory.peak du cgroup : 2360770560
+OK   E1 s5-07d-builder-1-construire : runtimeClassName : kata
+OK   E1 s5-07d-builder-1-construire : nœud : sc-build
+### TaskRun s5-07d-builder-1-prefetch (Succeeded, 2026-12-01T18:12:26Z → 2026-12-01T18:13:11Z), pod s5-07d-builder-1-prefetch-pod
+     2026/12/01 18:12:30 Entrypoint initialization
+     2026/12/01 18:12:31 Decoded script /tekton/scripts/script-0-wdv4w
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.4 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 199 paquets, 133065812 octets, en 36 s
+OK   E1 s5-07d-builder-1-prefetch : runtimeClassName : 
+OK   E1 s5-07d-builder-1-prefetch : nœud : sc-build
+### TaskRun s5-07d-builder-1-preparer (Succeeded, 2026-12-01T18:12:26Z → 2026-12-01T18:12:36Z), pod s5-07d-builder-1-preparer-pod
+     2026/12/01 18:12:29 Entrypoint initialization
+     2026/12/01 18:12:30 Decoded script /tekton/scripts/script-0-rfl5m
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   E1 s5-07d-builder-1-preparer : runtimeClassName : 
+OK   E1 s5-07d-builder-1-preparer : nœud : sc-build
+### TaskRun s5-07d-builder-1-publier (Succeeded, 2026-12-01T18:15:23Z → 2026-12-01T18:15:38Z), pod s5-07d-builder-1-publier-pod
+     2026/12/01 18:15:24 Entrypoint initialization
+     2026/12/01 18:15:25 Decoded script /tekton/scripts/script-0-wlspt
+     publiée : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e (relue en lecture anonyme)
+OK   E1 s5-07d-builder-1-publier : runtimeClassName : 
+OK   E1 s5-07d-builder-1-publier : nœud : sc-build
+OK   E1 PipelineRun s5-07d-builder-1 : True|Succeeded
+OK   E1 prefetch (2026-12-01T18:12:26Z 2026-12-01T18:13:11Z) et preparer (2026-12-01T18:12:26Z 2026-12-01T18:12:36Z) en parallèle : oui
+OK   E2 archive tirée par preparer : go1.26.11.linux-amd64.tar.gz 66999944 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   E3 mmdebstrap racine : 287874560 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   E3 chroot sans Go amont : 451786240 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+OK   E4 chroot avec Go amont : 696913920 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+OK   E5 couche du chroot, configuration : afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 696924160 ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac
+image publiée : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   E6 digest publié : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   E7 image.tar : 984811520
+OK   E8 tmpfs /w, Go amont ajouté au chroot (Mo) : 1202 (entre 1198 et 1208)
+OK   E8 tmpfs /w, couche du chroot écrite (Mo) : 1604 (entre 1599 et 1609)
+OK   E8 memory.peak (octets) : 2360770560 (entre 1800613889 et 6442450944)
+E8 pour mémoire, échantillonneur : 403 Mo sur 64 relevés
+OK   E9 PipelineRun s5-07d-builder-1 signé par Chains : true
+écarts : 0
+# fin 2026-12-01T18:15:46Z

@@ -1,0 +1,2004 @@
+# rejeu.sh go-amont-1-reprise-3, 2026-12-01T18:46:57Z
+réseau : cilium ; reprise à 07d (scan_periodique)
+# m5b-rejeu.sh entree, 2026-12-01T18:46:57Z
+## TAG m5b-8 : journaux et dossiers absents
+OK   journaux de ce TAG présents (un journal n'est jamais réécrit) : 0
+OK   dossiers de ce TAG présents sous $W : 0
+## outils et environnement
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+OK   clé des tâches présente (test -s, jamais lue ici) : présente
+## entrées de l'hôte, gardées hors de $W (vm.sh detruire l'efface)
+copie présente, relue : ~/.cache/supply-chain-poc/05/rejeu-entrees
+OK   copie : rendu de prealables prefetch-racine-rpm.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : b0fdff3895df59897ebc30333689b24f748124ed98e1f610cb4405a170534a05
+OK   copie : rendu de prealables construire-racine-rpm.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : de77ba0a70b4cee401448e7f6dc161094c71b2594204425a838d7dc45bf97b08
+OK   copie : rendu de prealables pipeline-o.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : 13836c388b47fe701360631db59239f67b8d787568d2af3491707422d78bfda0
+OK   copie : rendu de prealables pipeline-b.yaml (sha256, RENDUS_SHA de m1b-signature.sh) : b2443188125b63b71539cb61c73d314dd21f11aaba3a673ab263a644794870f7
+OK   rendus contrôlés : 4
+## mesure d'un autre jour : m1bt-20 (~/.cache/supply-chain-poc/05/rejeu-entrees/m1bt-20-05)
+OK   o : digest du banc de m1bt-20 égal à celui de m1bt3 : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   o : DIGEST_CONSTRUIT de l'essai m1bt-20-co égal au banc : 1
+o : image.tar de l'essai m1bt-20-co : 343951360 octets
+OK   b : digest du banc de m1bt-20 égal à celui de m1bt3 : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   b : DIGEST_CONSTRUIT de l'essai m1bt-20-cb égal au banc : 1
+b : image.tar de l'essai m1bt-20-cb : 241991680 octets
+OK   copie : layout de M4a, manifeste sha256:41c639b7f0f2… (sha256 du blob) : sha256:41c639b7f0f283cb245c61b315cc6f7842a00dc5d7a6819d5b96d08b3db3a5b8
+## fichiers du dépôt
+OK   arbre de l'essai de la cascade (sha256) : a731fbce8ba11021508ff700e2ba6f72d976a92c5c835ba8e419b4ff88db014a
+OK   arbre de l'essai de la cascade : fichiers : 230
+OK   verrou de la cascade (sha256) : c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+OK   fermeture/prefetch-rpm.m1b.signee.yaml (sha256, m5b-republier.sh) : d28acd2283bdf9648619c22055001b2436ddf228e1c1350d107cbe9af0a142e2
+OK   construction/construire-rpm.m1b.signee.yaml (sha256, m5b-republier.sh) : 90151d43270fc2fa1a77765f4c6acdacdc2ecd2033d9bc0aa8494c5517f0a31b
+OK   construction/preparer-rpm.signee.yaml (sha256, m5b-republier.sh) : b32d073f75ca03aa48100f7052a23316297b8d5e318e7796ebc8a729b1d7acf9
+OK   fermeture/prefetch-rpm-sample-app.m1b.signee.yaml (sha256, m5b-republier.sh) : be99c8f946849d92fa92b7db354138bee1880ee123186406107d012f18215ffd
+OK   construction/sample-app-rpm.m1b.signee.yaml (sha256, m5b-republier.sh) : 8b96852f970da6e1bccab3491587705cff16cafdf3649e312f9d6b87208e66e8
+OK   fichiers signés contrôlés : 5
+entrée : rien n'a été écrit dans Zot ni dans le cluster
+# rejeu-entrees.sh garder, 2026-12-01T18:46:57Z
+copie présente, relue : ~/.cache/supply-chain-poc/06/rejeu-entrees
+OK   copie s1-06/hote/InRelease : 0584fba32e13e0ab…
+OK   copie s1-06/hote/Packages.xz : 7778d3e3f303b7dd…
+OK   copie s3-06/build-1/sample-app_1.0.0-2_amd64.deb : f66bbeb2aba31e52…
+bilan : tenu
+# rejeu-bloc.sh entree, TAG go-amont-4, 2026-12-01T18:46:57Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+## TAG go-amont-4
+OK   dossier de travail du TAG absent : absent
+OK   journaux du TAG : seul celui de cette étape : 0
+## outils et environnement
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+OK   oras : 1.3.6
+OK   clé des tâches présente (test -s, jamais lue ici) : présente
+## entrées hors de git (hors de $W, que le démontage efface)
+OK   archive Go amont (sha256) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+## fichiers signés, vérifiés contre la clé publique des tâches
+OK   prefetch-deb.signee.yaml (sha256) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   prefetch-deb.signee.yaml : signature acceptée
+OK   preparer-deb.signee.yaml (sha256) : 5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f
+OK   preparer-deb.signee.yaml : signature acceptée
+OK   construire-builder.signee.yaml (sha256) : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   construire-builder.signee.yaml : signature acceptée
+OK   preparer-builder.signee.yaml (sha256) : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   preparer-builder.signee.yaml : signature acceptée
+OK   prefetch-deb-sample-app.signee.yaml (sha256) : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+OK   prefetch-deb-sample-app.signee.yaml : signature acceptée
+OK   builder-sbuild.signee.yaml (sha256) : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   builder-sbuild.signee.yaml : signature acceptée
+OK   construire-deb.signee.yaml (sha256) : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   construire-deb.signee.yaml : signature acceptée
+OK   sample-app-deb-4.signee.yaml (sha256) : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   sample-app-deb-4.signee.yaml : signature acceptée
+OK   fichiers signés contrôlés : 8
+## dépôt : scripts repris et poc/packaging sans modification hors commit
+OK   07d-deb-go126/pipeline-go.sh égal à HEAD : 0
+OK   07d-deb-go126/fermeture-go.sh égal à HEAD : 0
+OK   07d-deb-go126/construction-go-4.sh égal à HEAD : 0
+OK   07d-deb-go126/rejeu-go-4.sh égal à HEAD : 0
+OK   07d-deb-go126/porte-go-9.sh égal à HEAD : 0
+OK   07d-deb-go126/entree-go.sh égal à HEAD : 0
+OK   07d-deb-go126/deb-go-4.sh égal à HEAD : 0
+OK   06-deb-sbuild/s4d3.sh égal à HEAD : 0
+OK   06-deb-sbuild/s6a.sh égal à HEAD : 0
+OK   poc/packaging égal à HEAD : 0
+OK   liste revue égale à HEAD : 0
+OK   type de l'artefact de packaging (TYPE de deb-go-4.sh) : application/vnd.supply-chain.packaging-deb.v1
+## ordre des références des fichiers signés (chaque référence produite avant l'étape qui la contrôle)
+OK   références citées avant d'être produites : 0
+## accord
+accord du propriétaire, recopié : « Lance, reprises comprises »
+HEAD 82fa3b82
+# fin 2026-12-01T18:46:57Z
+## démontage : sautée (reprise à 07d (scan_periodique))
+## VM : sautée (reprise à 07d (scan_periodique))
+## RKE2 : sautée (reprise à 07d (scan_periodique))
+## Cilium : sautée (reprise à 07d (scan_periodique))
+## J2 : sautée (reprise à 07d (scan_periodique))
+## J3 : sautée (reprise à 07d (scan_periodique))
+## J4 : sautée (reprise à 07d (scan_periodique))
+## J5 : sautée (reprise à 07d (scan_periodique))
+## J6 : sautée (reprise à 07d (scan_periodique))
+## test 5 (J6) : sautée (reprise à 07d (scan_periodique))
+## J6 (suite) : sautée (reprise à 07d (scan_periodique))
+## J7 : sautée (reprise à 07d (scan_periodique))
+## J7 (admission) : sautée (reprise à 07d (scan_periodique))
+## J7 (BuildKit) : sautée (reprise à 07d (scan_periodique))
+## J7 (voie D) : sautée (reprise à 07d (scan_periodique))
+## J7 (voie A, sample-app) : sautée (reprise à 07d (scan_periodique))
+## J7 (sans réseau) : sautée (reprise à 07d (scan_periodique))
+## J7 (construction, entrées) : sautée (reprise à 07d (scan_periodique))
+## J7 (fermeture, F2 de la 03) : sautée (reprise à 07d (scan_periodique))
+## J7 (construction) : sautée (reprise à 07d (scan_periodique))
+## J7 (réseau) : sautée (reprise à 07d (scan_periodique))
+## reserve_c : sautée (non rejouable : dépôts d'essai du test 8 du 01/11 nommés en dur ; mesure du 01/11 gardée, ADR 0000)
+## J8 (tests) : sautée (reprise à 07d (scan_periodique))
+## J8 (bascule) : sautée (reprise à 07d (scan_periodique))
+## J8 (helm-cilium) : sautée (reprise à 07d (scan_periodique))
+## J8 (contrôleurs) : sautée (reprise à 07d (scan_periodique))
+## 01 (S2, S4) : sautée (reprise à 07d (scan_periodique))
+## 01 (S3) : sautée (reprise à 07d (scan_periodique))
+## 01 (S4, négatifs) : sautée (reprise à 07d (scan_periodique))
+## 01 S5 : sautée (déduit du code, non mesuré : D6 refuserait l'image du fork, sans fermeture propre ; digest 3a7ca1b1 en dur dans declencheur.sh)
+## 01 reverification, retrait, refspec, niveaux : sautées (mesures ponctuelles du 02/11/2026)
+## 01 (S6) : sautée (reprise à 07d (scan_periodique))
+## 19 telecharger : sautée (archives en cache, sha256 revérifiés par installer) ; reference, O4 et correctifs : sautés (mesures)
+## 19 (O2) : sautée (reprise à 07d (scan_periodique))
+## 19b (L2) : sautée (reprise à 07d (scan_periodique))
+## 19b (L3) : sautée (reprise à 07d (scan_periodique))
+## 19b (L5) : sautée (reprise à 07d (scan_periodique))
+## 19 (O2, suite) : sautée (reprise à 07d (scan_periodique))
+## 19 (O3) : sautée (reprise à 07d (scan_periodique))
+## 19b L1, avant_grpc, grpc_tls, pertes_grpc : sautées (L2 et L3 posent déjà la configuration finale) ; muette, L7 : sautées
+## 19b (L6, contrôle) : sautée (reprise à 07d (scan_periodique))
+## 19b (L4) : sautée (reprise à 07d (scan_periodique))
+## 07a (G1) : sautée (reprise à 07d (scan_periodique))
+## 07a (G2) : sautée (reprise à 07d (scan_periodique))
+## 07a (G3) : sautée (reprise à 07d (scan_periodique))
+## 07b (clé VEX) : sautée (reprise à 07d (scan_periodique))
+## 07b (accès VEX) : sautée (reprise à 07d (scan_periodique))
+## 07a (G4) : sautée (reprise à 07d (scan_periodique))
+## 07a (passage périodique) : sautée (reprise à 07d (scan_periodique))
+## 07a (G8) : sautée (reprise à 07d (scan_periodique))
+## 10 (VSA) : sautée (reprise à 07d (scan_periodique))
+## J8 (contrôle 6) : sautée (reprise à 07d (scan_periodique))
+## J8 (contrôle 7) : sautée (reprise à 07d (scan_periodique))
+## 07a (G6) : sautée (reprise à 07d (scan_periodique))
+## 08c (H1) : sautée (reprise à 07d (scan_periodique))
+## 08c (H4) : sautée (reprise à 07d (scan_periodique))
+## 08c (S1) : sautée (reprise à 07d (scan_periodique))
+## 08c (H5, limites) : sautée (reprise à 07d (scan_periodique))
+## 08c (H5, Deny) : sautée (reprise à 07d (scan_periodique))
+## 08c (H5, rôles) : sautée (reprise à 07d (scan_periodique))
+## 08c (sortie des builds) : sautée (reprise à 07d (scan_periodique))
+## J8 (résolveurs) : sautée (reprise à 07d (scan_periodique))
+## 06 (S1, amorce) : sautée (reprise à 07d (scan_periodique))
+## 06 (entrées de l'hôte) : sautée (reprise à 07d (scan_periodique))
+## 06 (S4b, sources) : sautée (reprise à 07d (scan_periodique))
+## 07d (sources) : sautée (reprise à 07d (scan_periodique))
+## 06 (S4a, reseau) : sautée (reprise à 07d (scan_periodique))
+## 06 (S4d, reseau) : sautée (reprise à 07d (scan_periodique))
+## 07d (reseau) : sautée (reprise à 07d (scan_periodique))
+## 07d (taches) : sautée (reprise à 07d (scan_periodique))
+## 07d (pipeline_fermeture) : sautée (reprise à 07d (scan_periodique))
+## 07d (go) : sautée (reprise à 07d (scan_periodique))
+## 07d (pipeline_builder) : sautée (reprise à 07d (scan_periodique))
+## 07d (builder) : sautée (reprise à 07d (scan_periodique))
+## 07d (tache_deb) : sautée (reprise à 07d (scan_periodique))
+## 07d (fermeture) : sautée (reprise à 07d (scan_periodique))
+## 07d (packaging) : sautée (reprise à 07d (scan_periodique))
+## 07d (pipeline_deb) : sautée (reprise à 07d (scan_periodique))
+## 07d (deb) : sautée (reprise à 07d (scan_periodique))
+## 07d (declencheurs) : sautée (reprise à 07d (scan_periodique))
+# rejeu-bloc.sh scan_periodique, TAG go-amont-4, 2026-12-01T18:46:58Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+OK   variante de s6a.sh : syntaxe
+# s6a.sh periodique, 2026-12-01T18:46:58Z
+## préalables
+OK   s6a-scanner-deb.patch appliqué et commité
+OK   builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 présent dans Zot
+## rendu, dry-run serveur, comparaison au CronJob de l'image
+limites de revocation (limites.tsv) : requêtes 10m et 32Mi, limites 500m et 256Mi
+Warning: resource cronjobs/scan-sample-app-deb is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+OK   gabarit du Job du deb égal à celui de scan-sample-app, hors image, nom, dépôt et NATURE
+OK   NATURE dans analyser : deb
+OK   horaire, fuseau, concurrence : 15 11 * * * Etc/UTC Forbid
+OK   horaire de scan-sample-app (inchangé) : 30 9 * * *
+OK   hors des fenêtres planifiées (18 h UTC), aucun pod actif dans scan
+## ConfigMap scan-config (comme cm_scan de la 07a), scanner.sh corrigé
+configmap/scan-config serverside-applied
+OK   vex.pub de scan-config égale à la clé publique VEX archivée (ou absente des deux côtés) : 89a2e0301160e78b22fc3ea32624b9b1b37d3894b2e0c77d5091e32066dc8909
+OK   scanner.sh de scan-config égal à l'arbre : 7251df1567c1cfdd5585b837411b40b4c816c911436dc554079325ab7ff2965c
+## CronJob scan-sample-app-deb et un passage lancé depuis lui
+cronjob.batch/scan-sample-app-deb serverside-applied
+referrers du deb dans builds/scan/sample-app-deb avant : 1
+job.batch/s6a-manuel created
+job 1/ après 125 s ; place libre la plus basse sur sc-confiance pendant le job : 10314 Mo
+[ligne masquée : motif jeton|token]
+  SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+[ligne masquée : motif jeton|token]
+  BASE|2026-12-01, sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09, empreinte sha256:5d7de3a261b5fe0c6d777dcdc669e72911b6fa37873d04aacdd3350d6f3abe7e, 2 s
+  IMPORT|3504 Mo, 103 s ; 3706 Mo dans le volume, au plus haut
+  DEB|sample-app_1.0.0-4_amd64.deb, sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf, 2048776 octets
+  EXTRAIT|4 fichiers dans data.tar
+  ARTEFACT|deb, 2 PURL versionnées dans l'artefact seul
+  SBOM|5 composants avec PURL (D1 a), 2 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-deb|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, 5 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 1 s
+  PREDICAT|sha256 2c5dd56aa1974d38aa3a2d5dbc7e85ae1563be88ff5e7951cd2cb93aa8c73649, 108 s en tout
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+  ATTESTATION|sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, prédicat https://supply-chain.example/scan/v1, bundle sha256 134426283b64e2c0fb448536b2db5d2768fb38b94f999a2f54beaa37d6d2a4d2, vérifié avec la clé publique
+[ligne masquée : motif jeton|token]
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:eeb51b94c5d0d2984a42237e3c2ca490eec0d17d0e5bba2386e1de52c661e218, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+[ligne masquée : motif jeton|token]
+OK   job : 1
+OK   deb extrait dans analyser : 1
+OK   plancher de l'artefact seul tenu (PURL versionnées > 0) : oui
+OK   referrers du deb dans builds/scan/sample-app-deb : 2
+OK   sujet du referrer publié : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   bundle vérifié sur l'hôte : clé du scanner, sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+{"sujet":["sample-app-deb"],"scannedAt":"2026-12-01T18:48:48.606152576Z","base":{"built":"2026-12-01T06:28:10Z","ref":"sc-stockage.poc.test:5000/vulndb/grype@sha256:be0ff825b19d0a96a6891606b4428def8da5bf3460b750a5a639b492fa06be09","schema":"v6.1.10"},"vulnerabilites":5,"kev":0}
+job s6a-manuel supprimé (journaux archivés ici et dans Loki)
+bilan : tout OK
+# fin 2026-12-01T18:49:03Z
+## durée 07d (scan_periodique) : 126 s
+# rejeu-bloc.sh scan_fraicheur, TAG go-amont-4, 2026-12-01T18:49:04Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+OK   variante de s6a.sh : syntaxe
+# s6a.sh fraicheur, 2026-12-01T18:49:04Z
+## préalables
+OK   s6a-fraicheur-deb.patch appliqué et commité
+OK   builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 présent dans Zot
+OK   un referrer au moins dans chaque dépôt de scan
+# Brique 06, S6a : deux dépôts de scan (fraicheur-scan.py corrigé par s6a-fraicheur-deb.patch) ; SCANS remplace DEPOT_SCAN et DIGEST.
+[Service]
+Environment="SCANS=builds/scan/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6"
+## installation sur sc-stockage
+OK   fraicheur-scan.py installé identique : 6a08cc6e43221a56e4509575a96faa6956fa8fb7badb448b8b9d46468df95834
+success
+active
+/etc/systemd/system/fraicheur-scan.service.d/s6a-deb.conf
+fraicheur-scan.service: Deactivated successfully.
+Finished fraicheur-scan.service - Fraîcheur du scan et de la base Grype en métriques (brique 07a).
+scan_dernier_referrer_timestamp_seconds{depot="builds/scan/sample-app"} 1796148020
+scan_dernier_referrer_timestamp_seconds{depot="builds/scan/sample-app-deb"} 1796150933
+base_grype_construite_timestamp_seconds{depot="vulndb/grype"} 1796106490
+OK   résultat du service : success
+## lecture témoin depuis l'hôte, par un autre chemin que le script (comme g8_metriques)
+OK   séries lues dans Prometheus : base_grype_construite_timestamp_seconds{vulndb/grype}=1796106490 scan_dernier_referrer_timestamp_seconds{builds/scan/sample-app-deb}=1796150933 scan_dernier_referrer_timestamp_seconds{builds/scan/sample-app}=1796148020
+bilan : tout OK
+# fin 2026-12-01T18:49:15Z
+## durée 07d (scan_fraicheur) : 12 s
+début : 2026-12-01T18:49:15Z, étape pose, entrees-scan.py 9a43286a7bc87c0b…
+OK   deux artefacts dans SCANS : 2
+Created symlink '/etc/systemd/system/timers.target.wants/entrees-scan.timer' -> '/etc/systemd/system/entrees-scan.timer'.
+OK   entrees-scan.py installé identique : 9a43286a7bc87c0bae798b9c6733f07e248108767c96471e384ed75767e3197b
+OK   résultat du premier passage : success
+OK   timer actif : active
+## premier passage : résumé et nombre de lignes d'entrée au journal (lignes elles-mêmes non archivées)
+entrées builds/scan/sample-app=5@2026-12-01T18:00:16.445857625Z builds/scan/sample-app-deb=5@2026-12-01T18:48:48.606152576Z
+entrees-scan.service: Deactivated successfully.
+Finished entrees-scan.service - Entrées du scan signé en métriques et dans le journal (brique 07b, tranche 1).
+lignes d'entrée : 10
+## séries écrites
+  scan_entrees{depot="builds/scan/sample-app",gravite="Critical"} 0
+  scan_entrees{depot="builds/scan/sample-app",gravite="High"} 0
+  scan_entrees{depot="builds/scan/sample-app",gravite="Medium"} 3
+  scan_entrees{depot="builds/scan/sample-app",gravite="Low"} 0
+  scan_entrees{depot="builds/scan/sample-app",gravite="Negligible"} 0
+  scan_entrees{depot="builds/scan/sample-app",gravite="Unknown"} 2
+  scan_entrees{depot="builds/scan/sample-app",gravite="autre"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app",gravite="Critical"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app",gravite="High"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app",gravite="Medium"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app",gravite="Low"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app",gravite="Negligible"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app",gravite="Unknown"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app",gravite="autre"} 0
+  scan_entrees_kev{depot="builds/scan/sample-app"} 0
+  scan_entrees_kev_vex{depot="builds/scan/sample-app"} 0
+  scan_entrees_avec_correctif{depot="builds/scan/sample-app"} 5
+  scan_entrees_scanne_timestamp_seconds{depot="builds/scan/sample-app"} 1796148016
+  scan_vex_documents{depot="builds/scan/sample-app"} 0
+  scan_vex_rejetes{depot="builds/scan/sample-app"} 0
+  scan_vex_ecartees_sans_exemption{depot="builds/scan/sample-app"} 0
+  scan_vex_repli{depot="builds/scan/sample-app"} 0
+  scan_entrees{depot="builds/scan/sample-app-deb",gravite="Critical"} 0
+  scan_entrees{depot="builds/scan/sample-app-deb",gravite="High"} 0
+  scan_entrees{depot="builds/scan/sample-app-deb",gravite="Medium"} 3
+  scan_entrees{depot="builds/scan/sample-app-deb",gravite="Low"} 0
+  scan_entrees{depot="builds/scan/sample-app-deb",gravite="Negligible"} 0
+  scan_entrees{depot="builds/scan/sample-app-deb",gravite="Unknown"} 2
+  scan_entrees{depot="builds/scan/sample-app-deb",gravite="autre"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Critical"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="High"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Medium"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Low"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Negligible"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Unknown"} 0
+  scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="autre"} 0
+  scan_entrees_kev{depot="builds/scan/sample-app-deb"} 0
+  scan_entrees_kev_vex{depot="builds/scan/sample-app-deb"} 0
+  scan_entrees_avec_correctif{depot="builds/scan/sample-app-deb"} 5
+  scan_entrees_scanne_timestamp_seconds{depot="builds/scan/sample-app-deb"} 1796150928
+  scan_vex_documents{depot="builds/scan/sample-app-deb"} 0
+  scan_vex_rejetes{depot="builds/scan/sample-app-deb"} 0
+  scan_vex_ecartees_sans_exemption{depot="builds/scan/sample-app-deb"} 0
+  scan_vex_repli{depot="builds/scan/sample-app-deb"} 0
+OK   séries écrites : 44
+-> Overall exposure level for entrees-scan.service: 2.9 OK :-)
+fraicheur-scan, pour comparer : -> Overall exposure level for fraicheur-scan.service: 2.9 OK :-)
+fin : 2026-12-01T18:49:17Z, bilan : tenu
+## durée 07b (entrees-scan, pose) : 2 s
+# rejeu-bloc.sh scan_grafana, TAG go-amont-4, 2026-12-01T18:49:17Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+OK   variante de s6a.sh : syntaxe
+# s6a.sh grafana, 2026-12-01T18:49:17Z
+## préalables
+periodique à partir de 2026-12-01T18:46:58Z, fraicheur à partir de 2026-12-01T18:49:04Z
+OK   aucun passage planifié depuis periodique (scan-sample-app, scan-sample-app-deb)
+## journaux du passage s6a-manuel, lus par l'auditeur (Loki ingère avec quelques secondes de retard)
+15 ligne(s) après 1 essai(s), non affichées
+OK   visible dans Grafana : ^SOURCE| : oui
+OK   visible dans Grafana : ^BASE| : oui
+OK   visible dans Grafana : ^DEB|sample-app_1.0.0-4_amd64.deb : oui
+OK   visible dans Grafana : ^ARTEFACT|deb,  : oui
+OK   visible dans Grafana : ^SCAN| : oui
+OK   visible dans Grafana : ^ATTESTATION| : oui
+OK   visible dans Grafana : ^PUBLIE| : oui
+[ligne masquée : motif jeton|token]
+OK   PUBLIE dans Grafana égal au journal de periodique : sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:eeb51b94c5d0d2984a42237e3c2ca490eec0d17d0e5bba2386e1de52c661e218, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+## audit d'OpenBao et de Zot, lus par l'auditeur
+OK   signature du scanner dans l'audit d'OpenBao, visible dans Grafana : oui
+  2 ligne(s) d'audit (non affichées)
+OK   poussage par poc-scan dans builds/scan/sample-app-deb, visible dans Grafana : oui
+## journal de fraicheur-scan, lu par l'auditeur
+  scan builds/scan/sample-app=1796148020 builds/scan/sample-app-deb=1796150933, base 1796106490
+OK   mesures des deux dépôts visibles dans Grafana : oui
+## identifiants de poc-scan absents des réponses
+OK   mot de passe de poc-scan ou son encodage docker dans les réponses de Grafana : non
+OK   requêtes de l'auditeur en HTTP 200 : oui
+bilan : tout OK
+# fin 2026-12-01T18:49:17Z
+## durée 07d (scan_grafana) : 0 s
+# rejeu-bloc.sh pousser_vsa, TAG go-amont-4, 2026-12-01T18:49:17Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   DEB_DIGEST de rejeu-go-4.sh : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+## bundle archivé, revérifié sur l'hôte
+verify-blob-attestation, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+OK   énoncé du bundle identique à e9-vsa-enonce.json ; sujet sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f… ; PASSED ; ['POC_REPLAY_BIT_IDENTIQUE'] ; timeVerified 2026-11-30T21:57:40Z
+## sujet dans Zot (lecture anonyme)
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6", "size": 400}
+referrers du deb dans builds/sample-app-deb, avant : 0
+étiquettes de builds/sample-app-deb, avant : {"name":"builds/sample-app-deb","tags":["sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.att","sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.sig"]}
+OK   manifeste reconstruit égal à resultats/e9-vsa-manifeste.json (git), avant le push
+## push (poc-replay, par digest, dans builds/vsa/sample-app-deb)
+blob du bundle poussé
+config vide poussée
+Digest: sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75
+## relecture anonyme
+referrers du deb dans builds/vsa/sample-app-deb : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75')]
+étiquettes de builds/vsa/sample-app-deb : {"name":"builds/vsa/sample-app-deb","tags":[]}
+OK   referrers du deb dans builds/sample-app-deb inchangés (0)
+OK   étiquettes de builds/sample-app-deb inchangées
+manifeste poussé : sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75 (copie : resultats/e9-vsa-manifeste.json)
+bilan : tout OK
+OK   digest du manifeste : sha256:5bca79d7
+# fin 2026-12-01T18:49:22Z
+## durée 07d (pousser_vsa) : 5 s
+# rejeu-bloc.sh lire_vsa, TAG go-amont-4, 2026-12-01T18:49:22Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+OK   VSA par COSIGN_REPOSITORY, clé de VSA : accepte (1 vérifiée(s) ; )
+OK   VSA par COSIGN_REPOSITORY, clé de VSA : aucune connexion hors de Zot (1 connect())
+OK   VSA par COSIGN_REPOSITORY, clé de Chains : refus (0 vérifiée(s) ; Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0)
+OK   VSA par COSIGN_REPOSITORY, clé de Chains : aucune connexion hors de Zot (1 connect())
+OK   provenance (tag .att), clé de VSA : refus (0 vérifiée(s) ; Error: no matching attestations: accepted signatures do not match threshold, Found: 0, Expected 1)
+OK   provenance (tag .att), clé de VSA : aucune connexion hors de Zot (1 connect())
+OK   témoin : provenance (tag .att), clé de Chains : accepte (8 vérifiée(s) ; )
+OK   témoin : provenance (tag .att), clé de Chains : aucune connexion hors de Zot (1 connect())
+bilan : tout OK
+# fin 2026-12-01T18:49:22Z
+## durée 07d (lire_vsa) : 0 s
+# rejeu-bloc.sh porte, TAG go-amont-4, 2026-12-01T18:49:22Z, HEAD 82fa3b82, script 8d66dab8c4d36b36
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   variante de porte-go-9.sh : lignes retirées, ajoutées : 6 0
+OK   variante de porte-go-9.sh : syntaxe
+# porte-go-9.sh juger, 2026-12-01T18:49:22Z, 82fa3b82, journal porte-go-9-juger.log
+accord du propriétaire, recopié : « Lance, reprises comprises »
+OK   J0 taches.yml du cluster = dépôt (étape poser) : f21ec945501be82d
+OK   J0 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29935850
+## deb neuf builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (prédiction : ec en succès, sans violation ; horodatage complet ; VSA et scan ok ; Job réussi)
+VERDICT|07d-deb9|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   J1 deb neuf : succès de ec : true
+OK   J1 deb neuf : violations : 
+OK   J1 deb neuf : avertissements : trusted_task.tagged
+OK   J1 deb neuf : horodatage, enveloppes toutes couvertes (8/8) : ok|toutes
+OK   J1 deb neuf : règles du PoC parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   J2 deb neuf : VSA : ok
+OK   J2 deb neuf : scan : ok
+écarts : 0
+# fin 2026-12-01T18:50:18Z
+## durée 07d (porte) : 56 s
+# s1.sh amorce, 2026-12-01T18:50:18Z
+copié dans Zot : 192.168.161.13:5000/amont/rockylinux/rockylinux@sha256:ed654c694190a670bb5c33f68995b862214fc96ffbdca95e07a8935ba0a3717d (cache telechargements/oci/amont/rockylinux/rockylinux)
+copié dans Zot : 192.168.161.13:5000/amont/rockylinux/rockylinux@sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2 (cache telechargements/oci/amont/rockylinux/rockylinux)
+OK   digest de l'amorce 9.8 dans Zot : sha256:ed654c694190a670bb5c33f68995b862214fc96ffbdca95e07a8935ba0a3717d
+OK   digest du bootstrap 9.7 dans Zot : sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2
+# s1.sh m3_reseau, 2026-12-01T18:50:23Z
+OK   politique du dépôt : nom, sélecteur, types, règles : ["builds","construction-rpm-sans-sortie",{"matchLabels":{"tekton.dev/task":"construire-rpm"}},["Egress","Ingress"],[],[]]
+OK   politique admise en dry-run serveur
+networkpolicy.networking.k8s.io/construction-rpm-sans-sortie created
+politiques de builds : NetworkPolicy builder-sans-sortie, NetworkPolicy construction-deb-sans-sortie, NetworkPolicy construction-racine-rpm-sans-sortie, NetworkPolicy construction-rpm-sans-sortie, NetworkPolicy construction-sans-sortie, CiliumNetworkPolicy builds-sans-internet, CiliumNetworkPolicy prefetch-deb-sortie, CiliumNetworkPolicy prefetch-racine-rpm-sortie, CiliumNetworkPolicy prefetch-rpm-sortie, CiliumNetworkPolicy prefetch-sortie
+OK   construction-rpm-sans-sortie : sélecteur, types, règles d'entrée et de sortie : [[{"matchLabels":{"tekton.dev/task":"construire-rpm"}},["Egress","Ingress"],[],[]]]
+OK   politiques de builds qui sélectionnent construire-rpm et autorisent du trafic : 
+## durée 05 (S1, amorce et m3_reseau) : 5 s
+# m5b-rejeu.sh signature, 2026-12-01T18:50:23Z
+OK   publier-image, lue dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+rendu lu : ~/.cache/supply-chain-poc/05/rejeu-entrees/m1bt-20-05
+OK   prefetch-racine-rpm.yaml rendu égal à celui validé par Tekton (TD1, sha256) : b0fdff3895df59897ebc30333689b24f748124ed98e1f610cb4405a170534a05
+OK   construire-racine-rpm.yaml rendu égal à celui validé par Tekton (TD1, sha256) : de77ba0a70b4cee401448e7f6dc161094c71b2594204425a838d7dc45bf97b08
+OK   pipeline-o.yaml rendu égal à celui validé par Tekton (TD1, sha256) : 13836c388b47fe701360631db59239f67b8d787568d2af3491707422d78bfda0
+OK   pipeline-b.yaml rendu égal à celui validé par Tekton (TD1, sha256) : b2443188125b63b71539cb61c73d314dd21f11aaba3a673ab263a644794870f7
+## admission en dry-run serveur, rien n'est créé
+OK   prefetch-racine-rpm admis (code de kubectl) : 0
+OK   construire-racine-rpm admis (code de kubectl) : 0
+OK   pipeline-o admis (code de kubectl) : 0
+OK   pipeline-b admis (code de kubectl) : 0
+## signatures des tâches (tkn 0.46.2) ; relues avant tout versionnement et toute poussée
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+OK   prefetch-racine-rpm signée : annotation de signature : true
+OK   prefetch-racine-rpm signée : égale à la tâche rendue (TD1), signature exceptée (normalisées) : égale
+OK   prefetch-racine-rpm signée : images des pas : sc-stockage.poc.test:5000/amont/rockylinux/rockylinux@sha256:ed654c694190a670bb5c33f68995b862214fc96ffbdca95e07a8935ba0a3717d
+OK   construire-racine-rpm signée : annotation de signature : true
+OK   construire-racine-rpm signée : égale à la tâche rendue (TD1), signature exceptée (normalisées) : égale
+OK   construire-racine-rpm signée : images des pas : sc-stockage.poc.test:5000/amont/rockylinux/rockylinux@sha256:ed654c694190a670bb5c33f68995b862214fc96ffbdca95e07a8935ba0a3717d
+relevé : octets libres sur / de sc-stockage (porte /var/lib/zot) avant les poussées : 17687851008
+OK   prefetch-racine-rpm : signature versionnée conforme à la tâche rendue, signature exceptée : conforme
+builders/prefetch-racine-rpm.signee.yaml : sha256 14e83b3dd3c66c12f878653ff638cdcf0413ceed363876944afa38dcc2d39262
+OK   construire-racine-rpm : signature versionnée conforme à la tâche rendue, signature exceptée : conforme
+builders/construire-racine-rpm.signee.yaml : sha256 9069ad2613a8a1270d02f7dec685f48f41e0698a0ad4648eb77dfb4c973ef058
+OK   prefetch-racine-rpm dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251
+OK   construire-racine-rpm dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f
+## pipeline builder-mock-rocky9, tâches de la liste revue
+OK   builder-mock-rocky9 rendue : références factices des trois tâches : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:0000000000000000000000000000000000000000000000000000000000000000 sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:0000000000000000000000000000000000000000000000000000000000000000 sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:0000000000000000000000000000000000000000000000000000000000000000
+OK   builder-mock-rocky9 : références des tâches : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251 sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   builder-mock-rocky9 : seul changement, les trois références (normalisées, références remises à factice) : égale
+OK   builder-mock-rocky9 (références réelles) admise (code de kubectl) : 0
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+OK   builder-mock-rocky9 signée : annotation de signature : true
+OK   builder-mock-rocky9 signée : égale à la pipeline relue, signature exceptée : égale
+sc-stockage.poc.test:5000/tekton/pipelines/builder-mock-rocky9@sha256:d00934d2adfdcfcf2bff75593a199de3566be8c6ba63a762f81113ff22ca2e57
+## pipeline builder-rocky9-bootstrap, tâches de la liste revue
+OK   builder-rocky9-bootstrap rendue : références factices des trois tâches : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:0000000000000000000000000000000000000000000000000000000000000000 sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:0000000000000000000000000000000000000000000000000000000000000000 sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:0000000000000000000000000000000000000000000000000000000000000000
+OK   builder-rocky9-bootstrap : références des tâches : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251 sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   builder-rocky9-bootstrap : seul changement, les trois références (normalisées, références remises à factice) : égale
+OK   builder-rocky9-bootstrap (références réelles) admise (code de kubectl) : 0
+*Warning*: This is an experimental command, its usage and behavior can change in the next release(s)
+OK   builder-rocky9-bootstrap signée : annotation de signature : true
+OK   builder-rocky9-bootstrap signée : égale à la pipeline relue, signature exceptée : égale
+sc-stockage.poc.test:5000/tekton/pipelines/builder-rocky9-bootstrap@sha256:2e7af86d5f882bba4b7f190baa04894a3709ac1e249cc7bf71ab45053c4d1b26
+## durée 05 (signature) : 7 s
+# m5b-rejeu.sh images, 2026-12-01T18:50:30Z
+## mesure d'un autre jour : m1bt-20 (~/.cache/supply-chain-poc/05/rejeu-entrees/m1bt-20-05)
+OK   o : digest du banc de m1bt-20 égal à celui de m1bt3 : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   o : DIGEST_CONSTRUIT de l'essai m1bt-20-co égal au banc : 1
+o : image.tar de l'essai m1bt-20-co : 343951360 octets
+OK   b : digest du banc de m1bt-20 égal à celui de m1bt3 : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   b : DIGEST_CONSTRUIT de l'essai m1bt-20-cb égal au banc : 1
+b : image.tar de l'essai m1bt-20-cb : 241991680 octets
+## pipeline builder-mock-rocky9
+OK   builder-mock-rocky9 relue dans Zot au tag m1b (lecture anonyme) : sc-stockage.poc.test:5000/tekton/pipelines/builder-mock-rocky9@sha256:d00934d2adfdcfcf2bff75593a199de3566be8c6ba63a762f81113ff22ca2e57
+OK   builder-mock-rocky9 signée : nom : builder-mock-rocky9
+OK   builder-mock-rocky9 signée : tâches (celles de la signature et publier-image) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251 sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   builder-mock-rocky9 signée : dépôt publié : sc-stockage.poc.test:5000/builds/builders/mock-rocky9
+OK   builder-mock-rocky9 signée : racine fixée : 7c07083cd7bee149d391180633ad9cca6c82c7ad0dfa5c6bf248acad0b1ef9b7
+## pipeline builder-rocky9-bootstrap
+OK   builder-rocky9-bootstrap relue dans Zot au tag m1b (lecture anonyme) : sc-stockage.poc.test:5000/tekton/pipelines/builder-rocky9-bootstrap@sha256:2e7af86d5f882bba4b7f190baa04894a3709ac1e249cc7bf71ab45053c4d1b26
+OK   builder-rocky9-bootstrap signée : nom : builder-rocky9-bootstrap
+OK   builder-rocky9-bootstrap signée : tâches (celles de la signature et publier-image) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251 sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/prefetch-racine-rpm@sha256:16a32993160ae0f6f8e766658b3d594403f6734c295baa5048dcb05c674bf251
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/construire-racine-rpm@sha256:bdde08ed7c2b58dcad95b091892988243953b0381cac7cc690dcc29529b32f0f
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   builder-rocky9-bootstrap signée : dépôt publié : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap
+OK   builder-rocky9-bootstrap signée : racine fixée : b063feb3206deb3f1c0ad4eb7b497d683693967d194c7fdd366a2b0094823348
+## politiques de builds (lecture seule)
+politiques de builds : NetworkPolicy builder-sans-sortie, NetworkPolicy construction-deb-sans-sortie, NetworkPolicy construction-racine-rpm-sans-sortie, NetworkPolicy construction-rpm-sans-sortie, NetworkPolicy construction-sans-sortie, CiliumNetworkPolicy builds-sans-internet, CiliumNetworkPolicy prefetch-deb-sortie, CiliumNetworkPolicy prefetch-racine-rpm-sortie, CiliumNetworkPolicy prefetch-rpm-sortie, CiliumNetworkPolicy prefetch-sortie
+OK   NotIn de builds-sans-internet : prefetch-deb,prefetch-gomod,prefetch-racine-rpm,prefetch-rpm
+OK   politiques qui sélectionnent un pod de prefetch-racine-rpm : CiliumNetworkPolicy prefetch-racine-rpm-sortie
+OK   politiques qui sélectionnent un pod de construire-racine-rpm : CiliumNetworkPolicy builds-sans-internet, NetworkPolicy construction-racine-rpm-sans-sortie
+OK   politiques qui autorisent du trafic à un pod de construire-racine-rpm : 
+OK   types des NetworkPolicy qui sélectionnent un pod de construire-racine-rpm : Egress+Ingress
+## PipelineRuns absents, avant toute création
+OK   m5b-8-o-1 absent
+OK   m5b-8-o-2 absent
+OK   m5b-8-b-1 absent
+OK   m5b-8-b-2 absent
+## dépôts des images et place dans Zot, avant toute création
+OK   dépôt sc-stockage.poc.test:5000/builds/builders/mock-rocky9 absent (aucune publication antérieure ; sinon décision avant toute relance) : 1
+OK   dépôt sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap absent (aucune publication antérieure ; sinon décision avant toute relance) : 1
+/ de sc-stockage : 17687425024 octets libres à 18:50:30 (garde d'entrée : 1073741824 + 343951360 + 241991680)
+relevé : / de sc-build : 18138075136 octets libres (PVC local-path)
+## m5b-8-o-1 (builder-mock-rocky9)
+/ de sc-stockage : 17687326720 octets libres à 18:50:31 (garde : 1073741824 + 343951360)
+OK   m5b-8-o-1 : podTemplate commun sans env ; Kata pour construire seule ; aucun paramètre : [false,["construire:kata"],false]
+OK   m5b-8-o-1 admis en dry-run serveur (ni résolveur, ni signatures, ni pods) : code de kubectl : 0
+m5b-8-o-1 créé à 18:50:31 (sc-stockage.poc.test:5000/tekton/pipelines/builder-mock-rocky9@sha256:d00934d2adfdcfcf2bff75593a199de3566be8c6ba63a762f81113ff22ca2e57)
+m5b-8-o-1 : condition Succeeded « True|Succeeded », relevée à 18:53:39
+     début 2026-12-01T18:50:31Z ; fin 2026-12-01T18:53:37Z
+### TaskRun m5b-8-o-1-construire (tâche construire) : True|Succeeded ; début 2026-12-01T18:51:52Z ; fin 2026-12-01T18:53:28Z
+     résultat DIGEST_CONSTRUIT : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+     pod m5b-8-o-1-construire-pod : nœud sc-build, runtimeClassName « kata », tekton.dev/task construire-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-construire : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-construire : demandes {"cpu":"2","memory":"6Gi"} ; limites {"cpu":"2","memory":"6Gi"}
+     journal de step-construire : 27 lignes
+       invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 0 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+       versions : rpm-4.16.1.3-40.el9.x86_64 dnf-4.14.0-34.el9_8.rocky.0.1.noarch python3-dnf-4.14.0-34.el9_8.rocky.0.1.noarch libsolv-0.7.24-4.el9.x86_64 libdnf-0.69.0-18.el9.rocky.0.1.x86_64 tar-2:1.34-11.el9.x86_64 
+       témoin DNS dl.rockylinux.org : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+       entrées revérifiées : 2 clé(s), 3 dépôt(s), 199 rpm, couche aucune
+       %_install_langs lu par rpm de python, env -i HOME=/m/h : [en_US] ; umask 0022
+       tmpfs /w : 1 Mo (avant dnf)
+       limite de fichiers ouverts dans le sous-shell de dnf : 1024 / 1024 ; limite du shell après : 1073741824 / 1073741824
+       dnf-3 code 0 en 40 s ; 883 lignes de journal
+       résumé de la transaction : Install  199 Packages
+       paquets installés : 201, dont gpg-pubkey 2
+       tmpfs /w : 534 Mo (après dnf)
+       racine passée en 555 ; etc/machine-id : 33 octet(s), exclu de l'archive
+       racine : 343930880 octets, 13332 membres, sha256 7c07083cd7bee149d391180633ad9cca6c82c7ad0dfa5c6bf248acad0b1ef9b7
+       racine conforme à la valeur fixée par la pipeline
+       tmpfs /w : 329 Mo (racine archivée, arbre retiré)
+       fichier de configuration etc/containers/storage.conf : 87 octets
+       fichier de configuration etc/mock/poc-rocky-9.7-pret-x86_64.cfg : 1047 octets
+       fichier de configuration etc/mock/poc-rocky-9.7-x86_64.cfg : 1043 octets
+       sha256 0d58dc2b87a8fc12582dd81e39be8f97e238a52f339c2b55a4fa00f813cbed39  etc/containers/storage.conf
+       sha256 0fc0b59ae434303098cb5c2785adf94b2851b93056425ecfa6f1a63aa6a176af  etc/mock/poc-rocky-9.7-pret-x86_64.cfg
+       sha256 a8e5f2bc8d2b4a54f6b5fb7fea62ebd55628e3499abd8608014e38285bc6ea31  etc/mock/poc-rocky-9.7-x86_64.cfg
+       couche de configuration : 10240 octets, sha256 04f0fe15c7f1594432bcdb10944e197f143b4a8cbd80783be1f3fb594e93953f
+       couches : 2 ; configuration sha256:f4d99de2ad5db30a2b2bec8657e30165713e76ed0d91087f009c48849e4639a8 (294 octets) ; manifeste sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae (553 octets)
+       image.tar : 343951360 octets, sha256 26ce192f90b645aedf3e02ef925d38bbea17a127c3b0707c4aa564764f1dd659, en 5 s
+       pic du tmpfs /w : 862 Mo sur 85 relevés ; memory.peak du cgroup : 1395798016
+### TaskRun m5b-8-o-1-prefetch (tâche prefetch) : True|Succeeded ; début 2026-12-01T18:50:31Z ; fin 2026-12-01T18:51:52Z
+     pod m5b-8-o-1-prefetch-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task prefetch-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-prefetch : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-prefetch : demandes {"cpu":"2","memory":"2Gi"} ; limites {"cpu":"2","memory":"2Gi"}
+     journal de step-prefetch : 13 lignes
+       uid=65532 gid=65532 groups=65532 ; RPM version 4.16.1.3 ; gpgv (GnuPG) 2.3.3 ; curl 7.76.1 ; Python 3.9.25
+       clé RPM-GPG-KEY-Rocky-9 (image) : 1750 octets, sha256 et empreinte conformes
+       clé RPM-GPG-KEY-EPEL-9 (paramètre cle_sup) : 1656 octets, sha256 et empreinte conformes
+       baseos98 : repomd.xml abac8b17ece74b6f242af937c8143f2e76537eb6a82bdc876682bac38b1af163, signature valide (RPM-GPG-KEY-Rocky-9)
+       baseos98 : 6 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       appstream98 : repomd.xml a3ca4230ce7eda565514f3ab084ce1811903c3eb6308a4c0e0cc7b8af819907b, signature valide (RPM-GPG-KEY-Rocky-9)
+       appstream98 : 7 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       epel9 : repomd.xml e86fdcd8122292255cddfe6b9ac46f734cd53df89ba0230abbf62efd8cc71e61, non signé (ancre : sha256 fixé par la pipeline)
+       epel9 : 5 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       rpm téléchargés, sha256 égal à la liste et à primary : 199, 113665783 octets
+       rpm -K : rc 0, 199 OK sur 199
+       aucune base : BASE_ARTIFACT_INPUTS non écrit
+       entrées : 224 fichiers, 227117890 octets ; liste des sha256 : 93f2a63ef2e49607d2844e07d7dfc7f793537f350be492c4acf82815ec280535 ; en 69 s
+### TaskRun m5b-8-o-1-publier (tâche publier) : True|Succeeded ; début 2026-12-01T18:53:28Z ; fin 2026-12-01T18:53:37Z
+     résultat IMAGE_DIGEST : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+     résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/mock-rocky9
+     pod m5b-8-o-1-publier-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task publier-image, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-publier : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-publier : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     journal de step-publier : 1 lignes
+       publiée : sc-stockage.poc.test:5000/builds/builders/mock-rocky9@sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae (relue en lecture anonyme)
+résultat de IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/mock-rocky9
+résultat de IMAGE_DIGEST : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   PipelineRun m5b-8-o-1 : True|Succeeded
+OK   m5b-8-o-1, prefetch : tekton.dev/task|runtimeClassName|nœud : prefetch-racine-rpm||sc-build
+OK   m5b-8-o-1, construire : tekton.dev/task|runtimeClassName|nœud : construire-racine-rpm|kata|sc-build
+OK   m5b-8-o-1, publier : tekton.dev/task|runtimeClassName|nœud : publier-image||sc-build
+OK   prefetch : rpm -K : 1
+OK   prefetch : entrées (nombre, liste des sha256 égale à l'essai de m1bt3) : 224 93f2a63ef2e49607d2844e07d7dfc7f793537f350be492c4acf82815ec280535
+relevé : outillage, BASE_ARTIFACT_INPUTS déclaré : 1 ; ligne « non écrit » : 1
+OK   prefetch (outillage) : BASE_ARTIFACT_INPUTS absent des résultats du TaskRun : 0
+OK   construire : témoins réseau en échec : 3
+OK   construire : entrées en lecture seule : 1
+OK   construire : racine conforme à la valeur fixée par la pipeline : 1
+OK   construire : racine (sha256) : 7c07083cd7bee149d391180633ad9cca6c82c7ad0dfa5c6bf248acad0b1ef9b7
+OK   construire : manifeste : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   dépôt publié : sc-stockage.poc.test:5000/builds/builders/mock-rocky9
+OK   construire : DIGEST_CONSTRUIT égal au digest publié : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   publier : ligne de publication : 1
+OK   manifeste relu dans Zot (lecture anonyme) : digest du descripteur, couches : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae 2
+OK   digest publié égal au banc et aux essais (m1bt3 et mesure d'un autre jour) : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   PipelineRun m5b-8-o-1 signé par Chains : true
+/ de sc-stockage : 17344696320 octets libres à 18:53:44
+## m5b-8-o-2 (builder-mock-rocky9)
+/ de sc-stockage : 17344696320 octets libres à 18:53:44 (garde : 1073741824 + 343951360)
+OK   m5b-8-o-2 : podTemplate commun sans env ; Kata pour construire seule ; aucun paramètre : [false,["construire:kata"],false]
+OK   m5b-8-o-2 admis en dry-run serveur (ni résolveur, ni signatures, ni pods) : code de kubectl : 0
+m5b-8-o-2 créé à 18:53:44 (sc-stockage.poc.test:5000/tekton/pipelines/builder-mock-rocky9@sha256:d00934d2adfdcfcf2bff75593a199de3566be8c6ba63a762f81113ff22ca2e57)
+m5b-8-o-2 : condition Succeeded « True|Succeeded », relevée à 18:56:51
+     début 2026-12-01T18:53:44Z ; fin 2026-12-01T18:56:49Z
+### TaskRun m5b-8-o-2-construire (tâche construire) : True|Succeeded ; début 2026-12-01T18:55:06Z ; fin 2026-12-01T18:56:42Z
+     résultat DIGEST_CONSTRUIT : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+     pod m5b-8-o-2-construire-pod : nœud sc-build, runtimeClassName « kata », tekton.dev/task construire-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-construire : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-construire : demandes {"cpu":"2","memory":"6Gi"} ; limites {"cpu":"2","memory":"6Gi"}
+     journal de step-construire : 27 lignes
+       invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 0 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+       versions : rpm-4.16.1.3-40.el9.x86_64 dnf-4.14.0-34.el9_8.rocky.0.1.noarch python3-dnf-4.14.0-34.el9_8.rocky.0.1.noarch libsolv-0.7.24-4.el9.x86_64 libdnf-0.69.0-18.el9.rocky.0.1.x86_64 tar-2:1.34-11.el9.x86_64 
+       témoin DNS dl.rockylinux.org : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+       entrées revérifiées : 2 clé(s), 3 dépôt(s), 199 rpm, couche aucune
+       %_install_langs lu par rpm de python, env -i HOME=/m/h : [en_US] ; umask 0022
+       tmpfs /w : 1 Mo (avant dnf)
+       limite de fichiers ouverts dans le sous-shell de dnf : 1024 / 1024 ; limite du shell après : 1073741824 / 1073741824
+       dnf-3 code 0 en 39 s ; 883 lignes de journal
+       résumé de la transaction : Install  199 Packages
+       paquets installés : 201, dont gpg-pubkey 2
+       tmpfs /w : 534 Mo (après dnf)
+       racine passée en 555 ; etc/machine-id : 33 octet(s), exclu de l'archive
+       racine : 343930880 octets, 13332 membres, sha256 7c07083cd7bee149d391180633ad9cca6c82c7ad0dfa5c6bf248acad0b1ef9b7
+       racine conforme à la valeur fixée par la pipeline
+       tmpfs /w : 329 Mo (racine archivée, arbre retiré)
+       fichier de configuration etc/containers/storage.conf : 87 octets
+       fichier de configuration etc/mock/poc-rocky-9.7-pret-x86_64.cfg : 1047 octets
+       fichier de configuration etc/mock/poc-rocky-9.7-x86_64.cfg : 1043 octets
+       sha256 0d58dc2b87a8fc12582dd81e39be8f97e238a52f339c2b55a4fa00f813cbed39  etc/containers/storage.conf
+       sha256 0fc0b59ae434303098cb5c2785adf94b2851b93056425ecfa6f1a63aa6a176af  etc/mock/poc-rocky-9.7-pret-x86_64.cfg
+       sha256 a8e5f2bc8d2b4a54f6b5fb7fea62ebd55628e3499abd8608014e38285bc6ea31  etc/mock/poc-rocky-9.7-x86_64.cfg
+       couche de configuration : 10240 octets, sha256 04f0fe15c7f1594432bcdb10944e197f143b4a8cbd80783be1f3fb594e93953f
+       couches : 2 ; configuration sha256:f4d99de2ad5db30a2b2bec8657e30165713e76ed0d91087f009c48849e4639a8 (294 octets) ; manifeste sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae (553 octets)
+       image.tar : 343951360 octets, sha256 26ce192f90b645aedf3e02ef925d38bbea17a127c3b0707c4aa564764f1dd659, en 5 s
+       pic du tmpfs /w : 862 Mo sur 84 relevés ; memory.peak du cgroup : 1378594816
+### TaskRun m5b-8-o-2-prefetch (tâche prefetch) : True|Succeeded ; début 2026-12-01T18:53:45Z ; fin 2026-12-01T18:55:06Z
+     pod m5b-8-o-2-prefetch-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task prefetch-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-prefetch : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-prefetch : demandes {"cpu":"2","memory":"2Gi"} ; limites {"cpu":"2","memory":"2Gi"}
+     journal de step-prefetch : 13 lignes
+       uid=65532 gid=65532 groups=65532 ; RPM version 4.16.1.3 ; gpgv (GnuPG) 2.3.3 ; curl 7.76.1 ; Python 3.9.25
+       clé RPM-GPG-KEY-Rocky-9 (image) : 1750 octets, sha256 et empreinte conformes
+       clé RPM-GPG-KEY-EPEL-9 (paramètre cle_sup) : 1656 octets, sha256 et empreinte conformes
+       baseos98 : repomd.xml abac8b17ece74b6f242af937c8143f2e76537eb6a82bdc876682bac38b1af163, signature valide (RPM-GPG-KEY-Rocky-9)
+       baseos98 : 6 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       appstream98 : repomd.xml a3ca4230ce7eda565514f3ab084ce1811903c3eb6308a4c0e0cc7b8af819907b, signature valide (RPM-GPG-KEY-Rocky-9)
+       appstream98 : 7 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       epel9 : repomd.xml e86fdcd8122292255cddfe6b9ac46f734cd53df89ba0230abbf62efd8cc71e61, non signé (ancre : sha256 fixé par la pipeline)
+       epel9 : 5 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       rpm téléchargés, sha256 égal à la liste et à primary : 199, 113665783 octets
+       rpm -K : rc 0, 199 OK sur 199
+       aucune base : BASE_ARTIFACT_INPUTS non écrit
+       entrées : 224 fichiers, 227117890 octets ; liste des sha256 : 93f2a63ef2e49607d2844e07d7dfc7f793537f350be492c4acf82815ec280535 ; en 71 s
+### TaskRun m5b-8-o-2-publier (tâche publier) : True|Succeeded ; début 2026-12-01T18:56:42Z ; fin 2026-12-01T18:56:49Z
+     résultat IMAGE_DIGEST : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+     résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/mock-rocky9
+     pod m5b-8-o-2-publier-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task publier-image, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-publier : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-publier : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     journal de step-publier : 1 lignes
+       publiée : sc-stockage.poc.test:5000/builds/builders/mock-rocky9@sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae (relue en lecture anonyme)
+résultat de IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/mock-rocky9
+résultat de IMAGE_DIGEST : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   PipelineRun m5b-8-o-2 : True|Succeeded
+OK   m5b-8-o-2, prefetch : tekton.dev/task|runtimeClassName|nœud : prefetch-racine-rpm||sc-build
+OK   m5b-8-o-2, construire : tekton.dev/task|runtimeClassName|nœud : construire-racine-rpm|kata|sc-build
+OK   m5b-8-o-2, publier : tekton.dev/task|runtimeClassName|nœud : publier-image||sc-build
+OK   prefetch : rpm -K : 1
+OK   prefetch : entrées (nombre, liste des sha256 égale à l'essai de m1bt3) : 224 93f2a63ef2e49607d2844e07d7dfc7f793537f350be492c4acf82815ec280535
+relevé : outillage, BASE_ARTIFACT_INPUTS déclaré : 1 ; ligne « non écrit » : 1
+OK   prefetch (outillage) : BASE_ARTIFACT_INPUTS absent des résultats du TaskRun : 0
+OK   construire : témoins réseau en échec : 3
+OK   construire : entrées en lecture seule : 1
+OK   construire : racine conforme à la valeur fixée par la pipeline : 1
+OK   construire : racine (sha256) : 7c07083cd7bee149d391180633ad9cca6c82c7ad0dfa5c6bf248acad0b1ef9b7
+OK   construire : manifeste : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   dépôt publié : sc-stockage.poc.test:5000/builds/builders/mock-rocky9
+OK   construire : DIGEST_CONSTRUIT égal au digest publié : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   publier : ligne de publication : 1
+OK   manifeste relu dans Zot (lecture anonyme) : digest du descripteur, couches : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae 2
+OK   digest publié égal au banc et aux essais (m1bt3 et mesure d'un autre jour) : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+OK   PipelineRun m5b-8-o-2 signé par Chains : true
+/ de sc-stockage : 17332506624 octets libres à 18:56:56
+OK   builder-mock-rocky9 : deux exécutions, même digest : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+## m5b-8-b-1 (builder-rocky9-bootstrap)
+/ de sc-stockage : 17332506624 octets libres à 18:56:56 (garde : 1073741824 + 241991680)
+OK   m5b-8-b-1 : podTemplate commun sans env ; Kata pour construire seule ; aucun paramètre : [false,["construire:kata"],false]
+OK   m5b-8-b-1 admis en dry-run serveur (ni résolveur, ni signatures, ni pods) : code de kubectl : 0
+m5b-8-b-1 créé à 18:56:56 (sc-stockage.poc.test:5000/tekton/pipelines/builder-rocky9-bootstrap@sha256:2e7af86d5f882bba4b7f190baa04894a3709ac1e249cc7bf71ab45053c4d1b26)
+m5b-8-b-1 : condition Succeeded « True|Succeeded », relevée à 18:58:18
+     début 2026-12-01T18:56:56Z ; fin 2026-12-01T18:58:18Z
+### TaskRun m5b-8-b-1-construire (tâche construire) : True|Succeeded ; début 2026-12-01T18:57:14Z ; fin 2026-12-01T18:58:09Z
+     résultat DIGEST_CONSTRUIT : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+     pod m5b-8-b-1-construire-pod : nœud sc-build, runtimeClassName « kata », tekton.dev/task construire-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-construire : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-construire : demandes {"cpu":"2","memory":"6Gi"} ; limites {"cpu":"2","memory":"6Gi"}
+     journal de step-construire : 22 lignes
+       invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 0 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+       versions : rpm-4.16.1.3-40.el9.x86_64 dnf-4.14.0-34.el9_8.rocky.0.1.noarch python3-dnf-4.14.0-34.el9_8.rocky.0.1.noarch libsolv-0.7.24-4.el9.x86_64 libdnf-0.69.0-18.el9.rocky.0.1.x86_64 tar-2:1.34-11.el9.x86_64 
+       témoin DNS dl.rockylinux.org : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+       entrées revérifiées : 1 clé(s), 1 dépôt(s), 10 rpm, couche 812c44127102…
+       %_install_langs lu par rpm de python, env -i HOME=/m/h : [all] ; umask 0022
+       couche extraite par le tar de l'amorce : racine 755 ; rpm -qa avant : 147 lignes
+       tmpfs /w : 238 Mo (avant dnf)
+       limite de fichiers ouverts dans le sous-shell de dnf : 1024 / 1024 ; limite du shell après : 1073741824 / 1073741824
+       dnf-3 code 0 en 4 s ; 85 lignes de journal
+       résumé de la transaction : Install  6 Packages
+       résumé de la transaction : Upgrade  4 Packages
+       paquets installés : 153, dont gpg-pubkey 1
+       tmpfs /w : 272 Mo (après dnf)
+       racine passée en 555 ; etc/machine-id : 0 octet(s), exclu de l'archive
+       racine : 241981440 octets, 11472 membres, sha256 b063feb3206deb3f1c0ad4eb7b497d683693967d194c7fdd366a2b0094823348
+       racine conforme à la valeur fixée par la pipeline
+       tmpfs /w : 231 Mo (racine archivée, arbre retiré)
+       couches : 1 ; configuration sha256:ff96017c3f06a35a11d06a454930ec797002708cd0187ac46d7febe0891444a2 (163 octets) ; manifeste sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 (624 octets)
+       image.tar : 241991680 octets, sha256 e574aaa17ed8c4a68b58f2580f762e2e5718f43a7e7734fabfffab95fc3b321b, en 4 s
+       pic du tmpfs /w : 503 Mo sur 45 relevés ; memory.peak du cgroup : 750043136
+### TaskRun m5b-8-b-1-prefetch (tâche prefetch) : True|Succeeded ; début 2026-12-01T18:56:56Z ; fin 2026-12-01T18:57:14Z
+     résultat BASE_ARTIFACT_INPUTS : {"digest":"sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2","uri":"oci://sc-stockage.poc.test:5000/amont/rockylinux/rockylinux"}
+     pod m5b-8-b-1-prefetch-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task prefetch-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-prefetch : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-prefetch : demandes {"cpu":"2","memory":"2Gi"} ; limites {"cpu":"2","memory":"2Gi"}
+     journal de step-prefetch : 10 lignes
+       uid=65532 gid=65532 groups=65532 ; RPM version 4.16.1.3 ; gpgv (GnuPG) 2.3.3 ; curl 7.76.1 ; Python 3.9.25
+       clé RPM-GPG-KEY-Rocky-9 (image) : 1750 octets, sha256 et empreinte conformes
+       baseos97 : repomd.xml fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258, signature valide (RPM-GPG-KEY-Rocky-9)
+       baseos97 : 6 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       rpm téléchargés, sha256 égal à la liste et à primary : 10, 1984355 octets
+       rpm -K : rc 0, 10 OK sur 10
+       manifeste de base amont/rockylinux/rockylinux@sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2 : 573 octets, image OCI à une couche, sha256:812c44127102f257d376d2c571aa5be68fbe4e46316a772cfeb9ac359f1adf09
+       couche amont/rockylinux/rockylinux sha256:812c44127102f257d376d2c571aa5be68fbe4e46316a772cfeb9ac359f1adf09 : 87054388 octets, conforme
+       résultat BASE_ARTIFACT_INPUTS : oci://sc-stockage.poc.test:5000/amont/rockylinux/rockylinux sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2
+       entrées : 20 fichiers, 115664404 octets ; liste des sha256 : 7af63de76df231b2c106629aff7ce628282053dd5831d50bc157dafcb6ca2325 ; en 10 s
+### TaskRun m5b-8-b-1-publier (tâche publier) : True|Succeeded ; début 2026-12-01T18:58:09Z ; fin 2026-12-01T18:58:18Z
+     résultat IMAGE_DIGEST : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+     résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap
+     pod m5b-8-b-1-publier-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task publier-image, phase Running
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-publier : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-publier : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     journal de step-publier : 1 lignes
+       publiée : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap@sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 (relue en lecture anonyme)
+résultat de IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap
+résultat de IMAGE_DIGEST : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   PipelineRun m5b-8-b-1 : True|Succeeded
+OK   m5b-8-b-1, prefetch : tekton.dev/task|runtimeClassName|nœud : prefetch-racine-rpm||sc-build
+OK   m5b-8-b-1, construire : tekton.dev/task|runtimeClassName|nœud : construire-racine-rpm|kata|sc-build
+OK   m5b-8-b-1, publier : tekton.dev/task|runtimeClassName|nœud : publier-image||sc-build
+OK   prefetch : rpm -K : 1
+OK   prefetch : entrées (nombre, liste des sha256 égale à l'essai de m1bt3) : 20 7af63de76df231b2c106629aff7ce628282053dd5831d50bc157dafcb6ca2325
+OK   prefetch (bootstrap) : BASE_ARTIFACT_INPUTS (clés triées) : {"digest":"sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2","uri":"oci://sc-stockage.poc.test:5000/amont/rockylinux/rockylinux"}
+OK   construire : témoins réseau en échec : 3
+OK   construire : entrées en lecture seule : 1
+OK   construire : racine conforme à la valeur fixée par la pipeline : 1
+OK   construire : racine (sha256) : b063feb3206deb3f1c0ad4eb7b497d683693967d194c7fdd366a2b0094823348
+OK   construire : manifeste : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   dépôt publié : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap
+OK   construire : DIGEST_CONSTRUIT égal au digest publié : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   publier : ligne de publication : 1
+OK   manifeste relu dans Zot (lecture anonyme) : digest du descripteur, couches : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 1
+OK   digest publié égal au banc et aux essais (m1bt3 et mesure d'un autre jour) : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   PipelineRun m5b-8-b-1 signé par Chains : true
+/ de sc-stockage : 17098395648 octets libres à 18:58:25
+## m5b-8-b-2 (builder-rocky9-bootstrap)
+/ de sc-stockage : 17098387456 octets libres à 18:58:25 (garde : 1073741824 + 241991680)
+OK   m5b-8-b-2 : podTemplate commun sans env ; Kata pour construire seule ; aucun paramètre : [false,["construire:kata"],false]
+OK   m5b-8-b-2 admis en dry-run serveur (ni résolveur, ni signatures, ni pods) : code de kubectl : 0
+m5b-8-b-2 créé à 18:58:25 (sc-stockage.poc.test:5000/tekton/pipelines/builder-rocky9-bootstrap@sha256:2e7af86d5f882bba4b7f190baa04894a3709ac1e249cc7bf71ab45053c4d1b26)
+m5b-8-b-2 : condition Succeeded « True|Succeeded », relevée à 18:59:47
+     début 2026-12-01T18:58:25Z ; fin 2026-12-01T18:59:46Z
+### TaskRun m5b-8-b-2-construire (tâche construire) : True|Succeeded ; début 2026-12-01T18:58:43Z ; fin 2026-12-01T18:59:38Z
+     résultat DIGEST_CONSTRUIT : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+     pod m5b-8-b-2-construire-pod : nœud sc-build, runtimeClassName « kata », tekton.dev/task construire-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-construire : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-construire : demandes {"cpu":"2","memory":"6Gi"} ; limites {"cpu":"2","memory":"6Gi"}
+     journal de step-construire : 22 lignes
+       invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 0 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+       versions : rpm-4.16.1.3-40.el9.x86_64 dnf-4.14.0-34.el9_8.rocky.0.1.noarch python3-dnf-4.14.0-34.el9_8.rocky.0.1.noarch libsolv-0.7.24-4.el9.x86_64 libdnf-0.69.0-18.el9.rocky.0.1.x86_64 tar-2:1.34-11.el9.x86_64 
+       témoin DNS dl.rockylinux.org : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+       entrées revérifiées : 1 clé(s), 1 dépôt(s), 10 rpm, couche 812c44127102…
+       %_install_langs lu par rpm de python, env -i HOME=/m/h : [all] ; umask 0022
+       couche extraite par le tar de l'amorce : racine 755 ; rpm -qa avant : 147 lignes
+       tmpfs /w : 238 Mo (avant dnf)
+       limite de fichiers ouverts dans le sous-shell de dnf : 1024 / 1024 ; limite du shell après : 1073741824 / 1073741824
+       dnf-3 code 0 en 4 s ; 85 lignes de journal
+       résumé de la transaction : Install  6 Packages
+       résumé de la transaction : Upgrade  4 Packages
+       paquets installés : 153, dont gpg-pubkey 1
+       tmpfs /w : 272 Mo (après dnf)
+       racine passée en 555 ; etc/machine-id : 0 octet(s), exclu de l'archive
+       racine : 241981440 octets, 11472 membres, sha256 b063feb3206deb3f1c0ad4eb7b497d683693967d194c7fdd366a2b0094823348
+       racine conforme à la valeur fixée par la pipeline
+       tmpfs /w : 231 Mo (racine archivée, arbre retiré)
+       couches : 1 ; configuration sha256:ff96017c3f06a35a11d06a454930ec797002708cd0187ac46d7febe0891444a2 (163 octets) ; manifeste sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 (624 octets)
+       image.tar : 241991680 octets, sha256 e574aaa17ed8c4a68b58f2580f762e2e5718f43a7e7734fabfffab95fc3b321b, en 4 s
+       pic du tmpfs /w : 503 Mo sur 44 relevés ; memory.peak du cgroup : 750768128
+### TaskRun m5b-8-b-2-prefetch (tâche prefetch) : True|Succeeded ; début 2026-12-01T18:58:26Z ; fin 2026-12-01T18:58:43Z
+     résultat BASE_ARTIFACT_INPUTS : {"digest":"sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2","uri":"oci://sc-stockage.poc.test:5000/amont/rockylinux/rockylinux"}
+     pod m5b-8-b-2-prefetch-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task prefetch-racine-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-prefetch : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-prefetch : demandes {"cpu":"2","memory":"2Gi"} ; limites {"cpu":"2","memory":"2Gi"}
+     journal de step-prefetch : 10 lignes
+       uid=65532 gid=65532 groups=65532 ; RPM version 4.16.1.3 ; gpgv (GnuPG) 2.3.3 ; curl 7.76.1 ; Python 3.9.25
+       clé RPM-GPG-KEY-Rocky-9 (image) : 1750 octets, sha256 et empreinte conformes
+       baseos97 : repomd.xml fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258, signature valide (RPM-GPG-KEY-Rocky-9)
+       baseos97 : 6 fichier(s) de métadonnées, sha256 conformes à repomd.xml
+       rpm téléchargés, sha256 égal à la liste et à primary : 10, 1984355 octets
+       rpm -K : rc 0, 10 OK sur 10
+       manifeste de base amont/rockylinux/rockylinux@sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2 : 573 octets, image OCI à une couche, sha256:812c44127102f257d376d2c571aa5be68fbe4e46316a772cfeb9ac359f1adf09
+       couche amont/rockylinux/rockylinux sha256:812c44127102f257d376d2c571aa5be68fbe4e46316a772cfeb9ac359f1adf09 : 87054388 octets, conforme
+       résultat BASE_ARTIFACT_INPUTS : oci://sc-stockage.poc.test:5000/amont/rockylinux/rockylinux sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2
+       entrées : 20 fichiers, 115664404 octets ; liste des sha256 : 7af63de76df231b2c106629aff7ce628282053dd5831d50bc157dafcb6ca2325 ; en 8 s
+### TaskRun m5b-8-b-2-publier (tâche publier) : True|Succeeded ; début 2026-12-01T18:59:38Z ; fin 2026-12-01T18:59:46Z
+     résultat IMAGE_DIGEST : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+     résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap
+     pod m5b-8-b-2-publier-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task publier-image, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-publier : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-publier : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     journal de step-publier : 1 lignes
+       publiée : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap@sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 (relue en lecture anonyme)
+résultat de IMAGE_URL : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap
+résultat de IMAGE_DIGEST : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   PipelineRun m5b-8-b-2 : True|Succeeded
+OK   m5b-8-b-2, prefetch : tekton.dev/task|runtimeClassName|nœud : prefetch-racine-rpm||sc-build
+OK   m5b-8-b-2, construire : tekton.dev/task|runtimeClassName|nœud : construire-racine-rpm|kata|sc-build
+OK   m5b-8-b-2, publier : tekton.dev/task|runtimeClassName|nœud : publier-image||sc-build
+OK   prefetch : rpm -K : 1
+OK   prefetch : entrées (nombre, liste des sha256 égale à l'essai de m1bt3) : 20 7af63de76df231b2c106629aff7ce628282053dd5831d50bc157dafcb6ca2325
+OK   prefetch (bootstrap) : BASE_ARTIFACT_INPUTS (clés triées) : {"digest":"sha256:ee90dc0e23c2f59af63886aed78c495fc847c8f0af7e825f48746547ddb7fbe2","uri":"oci://sc-stockage.poc.test:5000/amont/rockylinux/rockylinux"}
+OK   construire : témoins réseau en échec : 3
+OK   construire : entrées en lecture seule : 1
+OK   construire : racine conforme à la valeur fixée par la pipeline : 1
+OK   construire : racine (sha256) : b063feb3206deb3f1c0ad4eb7b497d683693967d194c7fdd366a2b0094823348
+OK   construire : manifeste : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   dépôt publié : sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap
+OK   construire : DIGEST_CONSTRUIT égal au digest publié : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   publier : ligne de publication : 1
+OK   manifeste relu dans Zot (lecture anonyme) : digest du descripteur, couches : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 1
+OK   digest publié égal au banc et aux essais (m1bt3 et mesure d'un autre jour) : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   PipelineRun m5b-8-b-2 signé par Chains : true
+/ de sc-stockage : 17093107712 octets libres à 18:59:52
+OK   builder-rocky9-bootstrap : deux exécutions, même digest : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+écarts : 0
+## durée 05 (images) : 562 s
+# m5b-republier.sh taches, 2026-12-01T18:59:52Z
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+registre (hôte) : 192.168.161.13:5000 ; tag : m5b-8 ; liste revue : sha256 f21ec945501be82d41d428074ef42da460a26adebd376840a33d7ad5c3577fe5
+## fermeture/prefetch-rpm.m1b.signee.yaml
+OK   sha256 du fichier : d28acd2283bdf9648619c22055001b2436ddf228e1c1350d107cbe9af0a142e2
+OK   annotation de signature : true
+OK   tekton/tasks/prefetch-rpm@sha256:b9bbeba3e8c62113431cdb88aa74afe76bab13a28ab548a5b5ae6ffed22675dc dans la liste revue : listée
+OK   référence du contenu signé présente dans Zot : builds/builders/mock-rocky9@sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+références par digest du contenu signé : 1
+OK   tekton/tasks/prefetch-rpm:m5b-8 avant la poussée : absent
+## construction/construire-rpm.m1b.signee.yaml
+OK   sha256 du fichier : 90151d43270fc2fa1a77765f4c6acdacdc2ecd2033d9bc0aa8494c5517f0a31b
+OK   annotation de signature : true
+OK   tekton/tasks/construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5 dans la liste revue : listée
+OK   référence du contenu signé présente dans Zot : builds/builders/mock-rocky9@sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae : sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+références par digest du contenu signé : 1
+OK   tekton/tasks/construire-rpm:m5b-8 avant la poussée : absent
+## construction/preparer-rpm.signee.yaml
+OK   sha256 du fichier : b32d073f75ca03aa48100f7052a23316297b8d5e318e7796ebc8a729b1d7acf9
+OK   annotation de signature : true
+OK   tekton/tasks/preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f dans la liste revue : listée
+OK   référence du contenu signé présente dans Zot : plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   référence du contenu signé présente dans Zot : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+références par digest du contenu signé : 2
+OK   tekton/tasks/preparer-rpm:m5b-8 avant la poussée : absent
+relevé : octets libres sur / de sc-stockage (porte /var/lib/zot) avant les poussées : 17093099520
+## poussées (tag m5b-8, tkn 0.46.2, TZ=Europe/Paris)
+poussée 1 : tekton/tasks/prefetch-rpm:m5b-8
+OK   fermeture/prefetch-rpm.m1b.signee.yaml poussé, digest : sha256:b9bbeba3e8c62113431cdb88aa74afe76bab13a28ab548a5b5ae6ffed22675dc
+OK   tekton/tasks/prefetch-rpm:m5b-8 relu (lecture anonyme) : sha256:b9bbeba3e8c62113431cdb88aa74afe76bab13a28ab548a5b5ae6ffed22675dc
+poussée 2 : tekton/tasks/construire-rpm:m5b-8
+OK   construction/construire-rpm.m1b.signee.yaml poussé, digest : sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+OK   tekton/tasks/construire-rpm:m5b-8 relu (lecture anonyme) : sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+poussée 3 : tekton/tasks/preparer-rpm:m5b-8
+OK   construction/preparer-rpm.signee.yaml poussé, digest : sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+OK   tekton/tasks/preparer-rpm:m5b-8 relu (lecture anonyme) : sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+poussées : 3
+## durée 05 (taches) : 5 s
+# m5b-rejeu.sh artefact, 2026-12-01T18:59:57Z
+## A1 sources (sha256)
+OK   A1 poc/packaging/sample-app.spec : 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6
+OK   A1 resultats/m1b-verrou.json : c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+OK   A1 poc/packaging/verrou-rpm.json (verrou de M4a, inchangé) : b6d0f8f15c33c8de68d034dae0525febaefd60143f1d8bc436e5a469f9e8af6f
+## A2 verrou neuf contre des sources indépendantes
+OK   A2 verrou neuf : version 1.1.0, 222 rpm (222 nom.arch distincts), égaux à ceux du verrou de M4a : True, 0 URL hors de vault 9.7, bootstrap_image sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap@sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3, id ff96017c3f06…, ready True, amd64
+OK   A2 image_digest, forme seule (prédiction de M4b, non contrôlée ici) : 77cff1767fea08670831a740051c2cc0c4025e74b48ed1c96d59cf06824e89ca
+## A3 témoin de méthode : verrou de M4a, tag m5b-8, zone neuve
+OK   zone temoin : fichiers : sample-app.spec f verrou-rpm.json f
+OK   zone temoin : copies égales aux sources : égales
+OK   A3 digest du témoin égal à celui de M4a : sha256:41c639b7f0f283cb245c61b315cc6f7842a00dc5d7a6819d5b96d08b3db3a5b8
+## A4 artefact neuf, deux layouts locaux
+OK   zone paquet : fichiers : sample-app.spec f verrou-rpm.json f
+OK   zone paquet : copies égales aux sources : égales
+artefact : sample-app.spec verrou-rpm.json
+     918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6  sample-app.spec
+     c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83  verrou-rpm.json
+OK   A4 deux poussées locales, même digest : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+## A5 manifeste neuf contre celui de M4a
+     .layers[1].digest : sha256:b6d0f8f15c33c8de68d034dae0525febaefd60143f1d8bc436e5a469f9e8af6f -> sha256:c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+     .layers[1].size : 111561 -> 111567
+OK   A5 manifeste neuf contre celui de M4a : 2 feuille(s) différente(s), prévues : couche 1 (verrou-rpm.json), digest et taille ; titres ['sample-app.spec', 'verrou-rpm.json']
+manifeste neuf : 849 octets ; couches : 118762 octets
+digest attendu dans Zot : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48 (tag m5b-8)
+## publication (etape_publier de m1b-artefact.sh, sans le tag m4a)
+OK   digest local égal à l'artefact cité par la pipeline signée : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   P0 sources inchangées depuis local : 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6 c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+OK   P0 zone de préparation inchangée : 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6 c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+OK   artefact attendu, avant la poussée : absent
+OK   G1 entrees/sample-app/packaging-rpm:m5b-8, lecture anonyme : absent
+OK   G3 octets libres sur / de sc-stockage (porte /var/lib/zot) : 17092714496 (seuil 1073741824)
+OK   P1 deux poussées dans Zot, même digest : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   P1 digest Zot égal au digest local : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   P2 fichiers tirés par digest égaux à la zone de préparation : de37a2889bceb32428a62efceddf824369bef139223a5eca8679fc4aeedd6ac3
+OK   P3 entrees/sample-app/packaging-rpm:m5b-8, lecture anonyme après : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+octets libres sur / de sc-stockage après : 17092489216
+## durée 05 (artefact) : 3 s
+# m5b-republier.sh pipeline_fermeture, 2026-12-01T19:00:00Z
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+registre (hôte) : 192.168.161.13:5000 ; tag : m5b-8 ; liste revue : sha256 f21ec945501be82d41d428074ef42da460a26adebd376840a33d7ad5c3577fe5
+## fermeture/prefetch-rpm-sample-app.m1b.signee.yaml
+OK   sha256 du fichier : be99c8f946849d92fa92b7db354138bee1880ee123186406107d012f18215ffd
+OK   annotation de signature : true
+OK   digest attendu égal à PIPELINE_REF de m1b-fermeture.sh : sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c
+OK   référence du contenu signé présente dans Zot : builds/builders/rocky9-bootstrap@sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 : sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+OK   référence du contenu signé présente dans Zot : tekton/tasks/prefetch-rpm@sha256:b9bbeba3e8c62113431cdb88aa74afe76bab13a28ab548a5b5ae6ffed22675dc : sha256:b9bbeba3e8c62113431cdb88aa74afe76bab13a28ab548a5b5ae6ffed22675dc
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+références par digest du contenu signé : 3
+OK   tekton/pipelines/prefetch-rpm-sample-app:m5b-8 avant la poussée : absent
+relevé : octets libres sur / de sc-stockage (porte /var/lib/zot) avant les poussées : 17092489216
+## poussées (tag m5b-8, tkn 0.46.2, TZ=Europe/Paris)
+poussée 1 : tekton/pipelines/prefetch-rpm-sample-app:m5b-8
+OK   fermeture/prefetch-rpm-sample-app.m1b.signee.yaml poussé, digest : sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c
+OK   tekton/pipelines/prefetch-rpm-sample-app:m5b-8 relu (lecture anonyme) : sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c
+poussées : 1
+## durée 05 (pipeline_fermeture) : 2 s
+# m5b-rejeu.sh fermeture, 2026-12-01T19:00:02Z
+## gardes, avant toute création
+OK   PIPELINE_REF de m1b-fermeture.sh : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-rpm-sample-app@sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c
+OK   fermeture attendue, FERMETURE_NEUVE de m1b-fermeture.sh : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   pipeline présente dans Zot par digest (lecture anonyme) : sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/prefetch-rpm@sha256:b9bbeba3e8c62113431cdb88aa74afe76bab13a28ab548a5b5ae6ffed22675dc
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   arbre de l'essai de la cascade (sha256), égal à l'arbre prédit : a731fbce8ba11021508ff700e2ba6f72d976a92c5c835ba8e419b4ff88db014a
+OK   fermeture attendue, avant le PipelineRun : absent
+/ de sc-stockage : 17092276224 octets libres à 19:00:02 (garde : 1073741824)
+OK   m5b-8-rpm-1 : pipeline par digest : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-rpm-sample-app@sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c
+OK   m5b-8-rpm-1 admis en dry-run serveur (ni résolveur, ni signatures, ni pods) : code de kubectl : 0
+## m5b-8-rpm-1
+m5b-8-rpm-1 créé à 19:00:02 (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-rpm-sample-app@sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c)
+m5b-8-rpm-1 : condition Succeeded « True|Succeeded », relevée à 19:02:32
+     début 2026-12-01T19:00:03Z ; fin 2026-12-01T19:02:31Z
+### TaskRun m5b-8-rpm-1-prefetch : True|Succeeded
+     résultat BOOTSTRAP_ARTIFACT_INPUTS : {"digest":"sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3","uri":"oci://sc-stockage.poc.test:5000/builds/builders/rocky9-bootstrap"}
+     pod m5b-8-rpm-1-prefetch-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task prefetch-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-prefetch : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-prefetch : demandes {"cpu":"2","memory":"2Gi"} ; limites {"cpu":"2","memory":"2Gi"}
+     place-scripts : commande ["sh"], 2 argument(s), dernier argument 59877 octets (reconstruit à sec : non refait ici (59848 en M4b))
+     journal de step-prefetch : 34 lignes, dont 28 de repomd.xml imprimé (non répétées)
+       téléchargés et contrôlés (sha256, taille) : 222
+       clé de Rocky de l'image : empreinte conforme (gpg)
+       rpm -K : rc 0, 222 OK sur 222
+       repodata V2 : repomd.xml 239a5a71c887d4370228ffdff016517282086f19de93418ee740482c089be164 ; fichiers 4 ; en 1 s
+       skopeo copy --preserve-digests : en 1 s ; manifeste sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
+       fermeture : 230 fichiers, 462223097 octets
+### TaskRun m5b-8-rpm-1-publier : True|Succeeded
+     résultat IMAGE_DIGEST : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+     résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/fermetures/sample-app-rpm
+     pod m5b-8-rpm-1-publier-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task publier-fermeture, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-publier : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-publier : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     place-scripts : commande ["sh"], 2 argument(s), dernier argument 1893 octets (reconstruit à sec : non refait ici (59848 en M4b))
+     journal de step-publier : 2 lignes, dont 0 de repomd.xml imprimé (non répétées)
+       /tekton/scripts/script-0-rd9wc: line 17: can't open bom.json: no such file
+       publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-rpm@sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f (230 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : 
+résultat de IMAGE_URL : sc-stockage.poc.test:5000/builds/fermetures/sample-app-rpm
+résultat de IMAGE_DIGEST : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   PipelineRun m5b-8-rpm-1 : True|Succeeded
+OK   dépôt publié : sc-stockage.poc.test:5000/builds/fermetures/sample-app-rpm
+OK   fermeture publiée, égale à l'attendue : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   manifeste relu dans Zot (lecture anonyme) : couches : 230
+OK   PipelineRun m5b-8-rpm-1 signé par Chains : true
+/ de sc-stockage : 16850477056 octets libres à 19:02:39
+## durée 05 (fermeture) : 157 s
+# m5b-republier.sh pipeline_construction, 2026-12-01T19:02:39Z
+OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+OK   SOURCE_DATE_EPOCH : absente
+OK   tkn (client) : 0.46.2
+registre (hôte) : 192.168.161.13:5000 ; tag : m5b-8 ; liste revue : sha256 f21ec945501be82d41d428074ef42da460a26adebd376840a33d7ad5c3577fe5
+## construction/sample-app-rpm.m1b.signee.yaml
+OK   sha256 du fichier : 8b96852f970da6e1bccab3491587705cff16cafdf3649e312f9d6b87208e66e8
+OK   annotation de signature : true
+OK   digest attendu égal à PIPELINE_REF de m1b-construction.sh : sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   référence du contenu signé présente dans Zot : builds/fermetures/sample-app-rpm@sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   référence du contenu signé présente dans Zot : builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   référence du contenu signé présente dans Zot : entrees/sample-app/packaging-rpm@sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48 : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   référence du contenu signé présente dans Zot : tekton/tasks/construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5 : sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+OK   référence du contenu signé présente dans Zot : tekton/tasks/preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f : sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+OK   référence du contenu signé présente dans Zot : tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+références par digest du contenu signé : 6
+OK   tekton/pipelines/sample-app-rpm:m5b-8 avant la poussée : absent
+relevé : octets libres sur / de sc-stockage (porte /var/lib/zot) avant les poussées : 16850477056
+## poussées (tag m5b-8, tkn 0.46.2, TZ=Europe/Paris)
+poussée 1 : tekton/pipelines/sample-app-rpm:m5b-8
+OK   construction/sample-app-rpm.m1b.signee.yaml poussé, digest : sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   tekton/pipelines/sample-app-rpm:m5b-8 relu (lecture anonyme) : sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+poussées : 1
+## durée 05 (pipeline_construction) : 1 s
+# m5b-rejeu.sh construction_rpm, 2026-12-01T19:02:41Z
+## gardes, avant toute création
+OK   PIPELINE_REF de m1b-construction.sh : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-rpm@sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   FERMETURE_RPM et PACKAGING de m1b-construction.sh : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   pipeline présente dans Zot par digest (lecture anonyme) : sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   entrée présente dans Zot par digest : builds/fermetures/sample-app-rpm@sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   entrée présente dans Zot par digest : builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   entrée présente dans Zot par digest : entrees/sample-app/packaging-rpm@sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48 : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+OK   dans la liste revue : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+politiques de builds : NetworkPolicy builder-sans-sortie, NetworkPolicy construction-deb-sans-sortie, NetworkPolicy construction-racine-rpm-sans-sortie, NetworkPolicy construction-rpm-sans-sortie, NetworkPolicy construction-sans-sortie, CiliumNetworkPolicy builds-sans-internet, CiliumNetworkPolicy prefetch-deb-sortie, CiliumNetworkPolicy prefetch-racine-rpm-sortie, CiliumNetworkPolicy prefetch-rpm-sortie, CiliumNetworkPolicy prefetch-sortie
+OK   construction-rpm-sans-sortie : sélecteur, types, règles d'entrée et de sortie : [[{"matchLabels":{"tekton.dev/task":"construire-rpm"}},["Egress","Ingress"],[],[]]]
+OK   politiques de builds qui sélectionnent construire-rpm et autorisent du trafic : 
+relevé : politiques de builds qui sélectionnent preparer-rpm : CiliumNetworkPolicy CiliumNetworkPolicy builds-sans-internet
+/ de sc-stockage : 16850378752 octets libres à 19:02:41 (garde : 1073741824)
+OK   m5b-8-construction-1 : pipeline par digest : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-rpm@sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   m5b-8-construction-1 : podTemplate commun sans env ; Kata pour construire seule : [false,["construire:kata"]]
+OK   m5b-8-construction-1 admis en dry-run serveur (ni résolveur, ni signatures, ni pods) : code de kubectl : 0
+## m5b-8-construction-1
+m5b-8-construction-1 créé à 19:02:41 (sc-stockage.poc.test:5000/tekton/pipelines/sample-app-rpm@sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a)
+m5b-8-construction-1 : condition Succeeded « True|Succeeded », relevée à 19:04:52
+     début 2026-12-01T19:02:41Z ; fin 2026-12-01T19:04:51Z
+### TaskRun m5b-8-construction-1-construire (tâche construire) : True|Succeeded
+     résultat DIGEST_CONSTRUIT : sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119
+     pod m5b-8-construction-1-construire-pod : nœud sc-build, runtimeClassName « kata », tekton.dev/task construire-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-construire : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-construire : demandes {"cpu":"2","memory":"6Gi"} ; limites {"cpu":"2","memory":"6Gi"}
+     journal de step-construire : 247 lignes, dont 222 « paquet » (non répétées)
+       invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 0, gid 0 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+       mock-6.9-1.el9.noarch ; tar (GNU tar) 1.34 ; gzip 1.12
+       témoin DNS dl.rockylinux.org : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+       témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+       témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+       dossier dir: sc-stockage.poc.test@sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3 ; image_digest du verrou 77cff1767fea08670831a740051c2cc0c4025e74b48ed1c96d59cf06824e89ca
+       fermeture confrontée au verrou : 222 rpm (noms et sigmd5), image de bootstrap (manifest.json égal au pull_digest), repodata 4 fichiers, dossier dir: 4 fichiers, aucun autre objet
+       Source0 sample-app-1.0.0.tar.gz (époque 1793229566) : 07521c1e60cdbed8a29912ad775e52201daf95003f7f54ccee76b3270742d9bb ; spec 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6
+       avant mock, capacité de /w : 3059832 kB ; utilisés : 452724 kB
+       mock --hermetic-build : rc 0 en 44 s
+       lignes « Using container image: dir: » : sortie 1 ; root.log 1
+       lignes « Checking image digest: 77cff1767fea08670831a740051c2cc0c4025e74b48ed1c96d59cf06824e89ca » : sortie 1 ; root.log 1
+       lignes « falling back to chroot installation » : sortie 0 ; root.log 0
+       lignes « Expected digest for image » : sortie 0 ; root.log 0
+       lignes « No space left on device » : sortie 0 ; root.log 0
+       lignes http ou https de mock.out : 0
+       lignes http ou https de root.log : 0
+       lignes http ou https de build.log : 0
+       paquets du buildroot (rpm --root) : 222
+       après mock (buildroot gardé), capacité de /w : 3059832 kB ; utilisés : 1592640 kB
+       rpm : sample-app-1.0.0-2.el9.src.rpm sha256 c802e60a511c140e3a6761752b0c9966b2d8959a909d2a3b73d85f9b4bfd1128 (151068 octets) ; NEVRA sample-app-1.0.0-2.el9.x86_64 ; BUILDHOST reproducible ; BUILDTIME 1794787200
+       rpm : sample-app-1.0.0-2.el9.x86_64.rpm sha256 864d55f486f423cec854cdeecd3458b13e83a5e4f4d70f77345b7e99b808c68f (2173376 octets) ; NEVRA sample-app-1.0.0-2.el9.x86_64 ; BUILDHOST reproducible ; BUILDTIME 1794787200
+       couche sha256:ac3e3ef14c6e54fbba4f297b00f32bfeff840ef9bbe55a1a95bda853ee55e8e4 (2181120 octets) ; configuration sha256:48c5e33207f73ac7907cfae080f9fbd0a501d79565d06905688b351a53aa0cc4 ; manifeste sha256:07b7bd6feb489bff10aa92b7fd632a50a7958
+       image.tar : 2191360 octets
+### TaskRun m5b-8-construction-1-preparer (tâche preparer) : True|Succeeded
+     résultat CHAINS-GIT_COMMIT : 6391fd437f26696847041be3226bbbf633f55a2f
+     résultat CHAINS-GIT_URL : https://sc-stockage.poc.test:3000/workspace/sample-app.git
+     résultat FERMETURE_RPM_ARTIFACT_INPUTS : {"digest":"sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f","uri":"oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-rpm"}
+     résultat FERMETURE_SOURCES_ARTIFACT_INPUTS : {"digest":"sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21","uri":"oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources"}
+     résultat PACKAGING_ARTIFACT_INPUTS : {"digest":"sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48","uri":"oci://sc-stockage.poc.test:5000/entrees/sample-app/packaging-rpm"}
+     pod m5b-8-construction-1-preparer-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task preparer-rpm, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-assemblage : terminated code 0 raison Completed
+     conteneur step-entrees : terminated code 0 raison Completed
+     conteneur step-sources : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-sources : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-entrees : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-assemblage : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     journal de step-sources : 1 lignes, dont 0 « paquet » (non répétées)
+       git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+     journal de step-entrees : 1 lignes, dont 0 « paquet » (non répétées)
+       fermeture rpm : 230 fichiers ; fermeture applicative : 8 fichiers ; packaging : 2 fichiers
+     journal de step-assemblage : 4 lignes, dont 0 « paquet » (non répétées)
+       all modules verified
+       go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+       marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+       entrées prêtes : src (41 fichiers), fermeture rpm (230 fichiers), spec 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6, verrou c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+### TaskRun m5b-8-construction-1-publier (tâche publier) : True|Succeeded
+     résultat IMAGE_DIGEST : sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119
+     résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/sample-app-rpm
+     pod m5b-8-construction-1-publier-pod : nœud sc-build, runtimeClassName «  », tekton.dev/task publier-image, phase Succeeded
+     conteneur prepare : terminated code 0 raison Completed
+     conteneur place-scripts : terminated code 0 raison Completed
+     conteneur step-publier : terminated code 0 raison Completed
+     ressources prepare : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources place-scripts : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     ressources step-publier : demandes {"cpu":"50m","memory":"64Mi"} ; limites {"cpu":"1","memory":"512Mi"}
+     journal de step-publier : 1 lignes, dont 0 « paquet » (non répétées)
+       publiée : sc-stockage.poc.test:5000/builds/sample-app-rpm@sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119 (relue en lecture anonyme)
+résultat de IMAGE_URL : sc-stockage.poc.test:5000/builds/sample-app-rpm
+résultat de IMAGE_DIGEST : sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119
+OK   PipelineRun m5b-8-construction-1 : True|Succeeded
+OK   construire : témoins réseau en échec : 4
+OK   construire : mock --hermetic-build rc 0 : 1
+OK   construire : aucune ligne http ou https (mock.out, root.log, build.log) : 3
+OK   dépôt publié : sc-stockage.poc.test:5000/builds/sample-app-rpm
+OK   construire : DIGEST_CONSTRUIT égal au digest publié : sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119
+OK   manifeste relu dans Zot (lecture anonyme) : digest du descripteur, couches : sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119 1
+relevé : artefact rpm sc-stockage.poc.test:5000/builds/sample-app-rpm@sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119 ; celui de la cascade sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119 : égaux (relevé, non exigé)
+OK   PipelineRun m5b-8-construction-1 signé par Chains : true
+/ de sc-stockage : 16856715264 octets libres à 19:04:59
+## durée 05 (construction_rpm) : 139 s
+# kyverno-admission.sh construire, 2026-12-01T19:04:59Z
+OK   tête e63308f1e16c
+OK   correctif v2 présent (patch final applicable à l'envers)
+fichiers modifiés ou non suivis : 4 (arbre « sale », comme le binaire officiel)
+go version go1.26.9 linux/amd64
+OK   construit : ~/.cache/supply-chain-poc/08/kyverno-correctif/bin/kyverno-admission-v1.19.2-v2
+~/.cache/supply-chain-poc/08/kyverno-correctif/bin/kyverno-admission-v1.19.2-v2: go1.26.9
+	mod	github.com/kyverno/kyverno	v1.19.2+dirty	
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	vcs.revision=e63308f1e16c05cd009ac4864be6ec25c66b49be
+	build	vcs.modified=true
+sha256 corrigé : 2b36652a98c380f0b97fee5236c7006e26f004db55bd5cc600856b136294067f
+OK   différent du binaire officiel (7913082b95920ca27f3490a80c5fe63fc5b0b894d2aab5791e16b2a1f044f7b3)
+  dr-xr-xr-x 0/0               0 1970-01-01 01:00 ko-app/
+  -r-xr-xr-x 0/0       141267106 1970-01-01 01:00 ko-app/kyverno
+sha256 couche (non compressée) : ee53788edc1a2a6b21d85caadfc454a332f4f2d7341fdb5b504ef55845574c6e
+bilan : OK
+## durée 08 (Kyverno corrigé, image) : 1 s
+# kyverno-admission.sh image, 2026-12-01T19:05:00Z
+## base : 192.168.161.13:5000/amont/kyverno/kyverno@sha256:6f0c520054d863a4a3df53ac7bb67d571d20421b77b99809013a62ec5f1d5947 (manifeste amd64 de l'index sha256:c8c4dd09e720d2cd7fd24ca73ac28e46651001372f988e0cba3f2f612f04b955)
+OK   manifeste de base lu, digest conforme
+## envoi : 192.168.161.13:5000/essais/kyverno-correctif:v1.19.2-v2 (poc-ecriture)
+image corrigée : sc-stockage.poc.test:5000/essais/kyverno-correctif@sha256:eec37159789d9ab1cf75adc69db6589e09f0f96d4718a31508c6a3047ca70d8e
+## contrôles de l'image poussée
+OK   4 couches (3 officielles et la couche ajoutée)
+OK   trois premières couches identiques à l'officielle (base, kodata, binaire officiel masqué)
+OK   point d'entrée, utilisateur, environnement identiques : {"Entrypoint":["/ko-app/kyverno"],"User":"65532"}
+OK   binaire de la couche ajoutée identique au binaire construit
+digest écrit dans ~/Documents/git/github/gigi206/supply-chain/poc/bricks/08-trust-plane/resultats/kyverno-admission-image.digest
+bilan : OK
+## durée 08 (Kyverno corrigé, image poussée) : 8 s
+# kyverno-permanent.sh pose, 2026-12-01T19:05:08Z
+OK   image en service : officielle
+## espace et politique (19:05:08 UTC)
+namespace/livraison created
+imagevalidatingpolicy.policies.kyverno.io/horodatage-livraison created
+OK   politique horodatage-livraison prête
+## témoin : image officielle
+OK   temoin-officiel : FAIL ; erreur interne : oui
+## bascule du contrôleur d'admission
+## bascule : sc-stockage.poc.test:5000/essais/kyverno-correctif@sha256:eec37159789d9ab1cf75adc69db6589e09f0f96d4718a31508c6a3047ca70d8e (19:05:11 UTC)
+Waiting for deployment "kyverno-admission-controller" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "kyverno-admission-controller" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "kyverno-admission-controller" rollout to finish: 1 old replicas are pending termination...
+deployment "kyverno-admission-controller" successfully rolled out
+  kyverno-admission-controller-5946f47655-xp6q6 sc-stockage.poc.test:5000/essais/kyverno-correctif@sha256:eec37159789d9ab1cf75adc69db6589e09f0f96d4718a31508c6a3047ca70d8e
+OK   tous les pods sur sha256:eec37159789d9ab1cf75adc69db6589e09f0f96d4718a31508c6a3047ca70d8e
+OK   webhook à l'écoute (2 s)
+## recette : image corrigée
+OK   horodate : PASS ; erreur interne : non
+OK   sans-provenance : FAIL ; erreur interne : non
+OK   hors-livraison : PASS ; erreur interne : non
+OK   image en service : corrigée (sha256:eec37159789d9ab1cf75adc69db6589e09f0f96d4718a31508c6a3047ca70d8e)
+retour arrière (sur accord) : poc/bricks/08-trust-plane/kyverno-permanent.sh retour
+# fin 2026-12-01T19:05:38Z
+bilan : tenue
+## durée 08 (Kyverno corrigé, pose) : 30 s
+début : 2026-12-01T19:05:38Z, étape compte, dépôt 82fa3b82
+OK   mot de passe, droits : 600
+OK   création du compte : 200
+OK   liste des comptes : 200
+OK   rôle de kpi-journal : Viewer
+OK   connexion de kpi-journal : 200 kpi-journal
+fin : 2026-12-01T19:05:38Z, bilan : tenu
+## durée 20 (compte) : 0 s
+début : 2026-12-01T19:05:38Z, étape pose_rejeu, dépôt 82fa3b82
+clés publiques réécrites, pas encore commitées : 4
+écrit : 5 clés, 24 pins
+OK   relevé des dates de git : à jour
+OK   fichiers à poser : 12
+OK   aucune clé privée parmi eux : 0
+OK   mot de passe de kpi-journal : présent
+OK   proxy de Grafana vers Loki, auditeur, GET /loki/api/v1/status/buildinfo : 403
+Created symlink '/etc/systemd/system/timers.target.wants/kpi.timer' → '/etc/systemd/system/kpi.timer'.
+OK   metrics_exporter.py installé identique : fc0b8e0dc63bdb4f2cc7c753f8d5ec712f4146181ce0b3b66e93fc80ec15cf1f
+OK   lecteur_loki.py installé identique : 2a37871827f965921717a22f547d5edc2a3945057f6710ad68e13aaad2407aba
+OK   dossier d'installation effacé : effacé
+OK   résultat du premier passage, kpi-journal : success
+OK   résultat du premier passage, kpi : success
+OK   timer : active
+OK   le compte kpi ne lit pas le mot de passe : refusé
+OK   filtre réseau des deux unités : 2
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="entree",nom="web-dist",pin="47f72275aa78",retire="0"} 1793376604
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="fermeture",nom="sample-app",pin="74c265e703fb",retire="0"} 1793732132
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="image",nom="builder-go-voie-d",pin="8c11e856b10f",retire="0"} 1795526430
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="image",nom="buildkit",pin="ace6811c2133",retire="0"} 1793368831
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="image",nom="outils-horodatage",pin="c7bebae2bd33",retire="0"} 1793308207
+  kpi_pin_non_epingle{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="pipeline",nom="sample-app",pin="2f0961fecca9"} 1
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="source",nom="sample-app.git",pin="6391fd437f26",retire="0"} 1793298058
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="tache",nom="construire-image",pin="4dcbc4b74681",retire="0"} 1795526695
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="tache",nom="preparer-entrees",pin="2070d601ae3c",retire="0"} 1793385395
+  kpi_pin_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb",genre="tache",nom="publier-image",pin="d21931f3807b",retire="0"} 1793376604
+  kpi_pins_non_releves{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 0
+  kpi_enonces_refuses{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 0
+  kpi_l3_verifie{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 1
+  kpi_provenance_chains_verifiee{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 1
+  kpi_provenances_pipelinerun{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 3
+  kpi_replay_identique{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 1
+  kpi_scan_ecartees{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 0
+  kpi_scan_entrees{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 5
+  kpi_scan_kev{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 0
+  kpi_scan_kev_ecartees{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 0
+  kpi_scan_timestamp_seconds{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 1796148016
+  kpi_vex_verifies{depot="builds/sample-app",digest="f5e6bcb0e0fb"} 0
+  kpi_signatures_verifiees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="prov"} 6
+  kpi_signatures_verifiees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="scan"} 2
+  kpi_signatures_verifiees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="sig"} 1
+  kpi_signatures_verifiees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="vex"} 0
+  kpi_signatures_verifiees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="vsa"} 1
+  kpi_signatures_refusees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="prov"} 0
+  kpi_signatures_refusees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="scan"} 0
+  kpi_signatures_refusees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="sig"} 0
+  kpi_signatures_refusees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="vex"} 0
+  kpi_signatures_refusees{depot="builds/sample-app",digest="f5e6bcb0e0fb",famille="vsa"} 0
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="entree",nom="packaging-deb",pin="d4b7f14ce56b",retire="0"} 1795789760
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="fermeture",nom="sample-app-deb",pin="e47f8719bf35",retire="0"} 1795728006
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="fermeture",nom="sample-app-sources",pin="50dc73f72d04",retire="0"} 1794420322
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="image",nom="outils-horodatage",pin="c7bebae2bd33",retire="0"} 1793308207
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="image",nom="outils-prefetch",pin="68e0ae705de5",retire="0"} 1793727678
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="image",nom="sbuild-debian13",pin="627a3614d734",retire="0"} 1795722675
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="pipeline",nom="sample-app-deb",pin="8ca3739a22dc",retire="0"} 1795792206
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="source",nom="sample-app.git",pin="6391fd437f26",retire="0"} 1793298058
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="tache",nom="construire-deb",pin="fc29f2213557",retire="0"} 1795727960
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="tache",nom="preparer-deb",pin="588617b83825",retire="0"} 1794426056
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f",genre="tache",nom="publier-image",pin="d21931f3807b",retire="0"} 1793376604
+  kpi_pins_non_releves{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 0
+  kpi_enonces_refuses{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 0
+  kpi_l3_verifie{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 0
+  kpi_provenance_chains_verifiee{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 1
+  kpi_provenances_pipelinerun{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 4
+  kpi_replay_identique{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 1
+  kpi_scan_ecartees{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 0
+  kpi_scan_entrees{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 5
+  kpi_scan_kev{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 0
+  kpi_scan_kev_ecartees{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 0
+  kpi_scan_timestamp_seconds{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 1796150928
+  kpi_vex_verifies{depot="builds/sample-app-deb",digest="17cc214b1e0f"} 0
+  kpi_signatures_verifiees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="prov"} 8
+  kpi_signatures_verifiees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="scan"} 2
+  kpi_signatures_verifiees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="sig"} 1
+  kpi_signatures_verifiees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="vex"} 0
+  kpi_signatures_verifiees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="vsa"} 1
+  kpi_signatures_refusees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="prov"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="scan"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="sig"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="vex"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-deb",digest="17cc214b1e0f",famille="vsa"} 0
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="entree",nom="packaging-rpm",pin="333b7322290a",retire="0"} 1795180486
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="fermeture",nom="sample-app-rpm",pin="0983898054a9",retire="0"} 1795173420
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="fermeture",nom="sample-app-sources",pin="50dc73f72d04",retire="0"} 1794420322
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="image",nom="mock-rocky9",pin="70f8c4124532",retire="0"} 1795113732
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="image",nom="outils-horodatage",pin="c7bebae2bd33",retire="0"} 1793308207
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="image",nom="outils-prefetch",pin="68e0ae705de5",retire="0"} 1793727678
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="pipeline",nom="sample-app-rpm",pin="7d361cb1d5ea",retire="0"} 1795181844
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="source",nom="sample-app.git",pin="6391fd437f26",retire="0"} 1793298058
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="tache",nom="construire-rpm",pin="ca03f18908d0",retire="0"} 1795172388
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="tache",nom="preparer-rpm",pin="2f65f3903e98",retire="0"} 1795014970
+  kpi_pin_timestamp_seconds{depot="builds/sample-app-rpm",digest="07b7bd6feb48",genre="tache",nom="publier-image",pin="d21931f3807b",retire="0"} 1793376604
+  kpi_pins_non_releves{depot="builds/sample-app-rpm",digest="07b7bd6feb48"} 0
+  kpi_enonces_refuses{depot="builds/sample-app-rpm",digest="07b7bd6feb48"} 0
+  kpi_l3_verifie{depot="builds/sample-app-rpm",digest="07b7bd6feb48"} 0
+  kpi_provenance_chains_verifiee{depot="builds/sample-app-rpm",digest="07b7bd6feb48"} 1
+  kpi_provenances_pipelinerun{depot="builds/sample-app-rpm",digest="07b7bd6feb48"} 1
+  kpi_replay_identique{depot="builds/sample-app-rpm",digest="07b7bd6feb48"} 0
+  kpi_vex_verifies{depot="builds/sample-app-rpm",digest="07b7bd6feb48"} 0
+  kpi_signatures_verifiees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="prov"} 2
+  kpi_signatures_verifiees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="scan"} 0
+  kpi_signatures_verifiees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="sig"} 1
+  kpi_signatures_verifiees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="vex"} 0
+  kpi_signatures_verifiees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="vsa"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="prov"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="scan"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="sig"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="vex"} 0
+  kpi_signatures_refusees{depot="builds/sample-app-rpm",digest="07b7bd6feb48",famille="vsa"} 0
+  kpi_exportateur_journal_illisible 0
+  kpi_exportateur_journal_timestamp_seconds 1796151954
+  kpi_cle_timestamp_seconds{cle="vsa",empreinte="b3e9f64b7d5e"} 1793700136
+  kpi_cles_non_relevees 4
+  kpi_exportateur_passage_timestamp_seconds 1796151955
+OK   signatures refusées : 0 présentes
+OK   signatures vérifiées : oui
+OK   clés sans date : 4
+OK   pins sans date, journal illisible : 0 présentes
+  NAME                                                        DESCRIPTION                                                        EXPOSURE
+✗ RemoveIPC=                                                  Service user may leave SysV IPC objects around                          0.1
+✗ RootDirectory=/RootImage=                                   Service runs within the host's root directory                           0.1
+✗ SupplementaryGroups=                                        Service runs with supplementary groups                                  0.1
+✓ User=/DynamicUser=                                          Service runs under a static non-root user identity                 
+✓ RestrictRealtime=                                           Service realtime scheduling access is restricted                   
+✓ CapabilityBoundingSet=~CAP_SYS_TIME                         Service processes cannot change the system clock                   
+✓ NoNewPrivileges=                                            Service processes cannot acquire new privileges                    
+✓ AmbientCapabilities=                                        Service process does not receive ambient capabilities              
+✓ CapabilityBoundingSet=~CAP_BPF                              Service may not load BPF programs                                  
+✓ SystemCallArchitectures=                                    Service may execute system calls only with native ABI              
+✗ RestrictAddressFamilies=~AF_UNIX                            Service may allocate local sockets                                      0.1
+✗ RestrictAddressFamilies=~AF_(INET|INET6)                    Service may allocate Internet sockets                                   0.3
+✓ ProtectSystem=                                              Service has strict read-only access to the OS file hierarchy       
+✓ CapabilityBoundingSet=~CAP_SYS_RAWIO                        Service has no raw I/O access                                      
+✓ CapabilityBoundingSet=~CAP_SYS_PTRACE                       Service has no ptrace() debugging abilities                        
+✓ CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)              Service has no privileges to change resource use parameters        
+✓ CapabilityBoundingSet=~CAP_NET_ADMIN                        Service has no network configuration privileges                    
+✓ CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has no elevated networking privileges                      
+✓ CapabilityBoundingSet=~CAP_AUDIT_*                          Service has no audit subsystem access                              
+✓ CapabilityBoundingSet=~CAP_SYS_ADMIN                        Service has no administrator privileges                            
+✓ PrivateTmp=                                                 Service has no access to other software's temporary files          
+✓ CapabilityBoundingSet=~CAP_SYSLOG                           Service has no access to kernel logging                            
+✓ ProtectHome=                                                Service has no access to home directories                          
+✓ PrivateDevices=                                             Service has no access to hardware devices                          
+✗ ProtectProc=                                                Service has full access to process tree (/proc hidepid=)                0.2
+✗ ProcSubset=                                                 Service has full access to non-process /proc files (/proc subset=)      0.1
+✗ PrivateNetwork=                                             Service has access to the host's network                                0.5
+✗ PrivateUsers=                                               Service has access to other users                                       0.2
+✗ DeviceAllow=                                                Service has a device ACL with some special devices: char-rtc:r          0.1
+✓ KeyringMode=                                                Service doesn't share key material with other services             
+✓ Delegate=                                                   Service does not maintain its own delegated control group subtree  
+✗ SystemCallFilter=~@clock                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@cpu-emulation                            Service does not filter system calls                                    0.1
+✗ SystemCallFilter=~@debug                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@module                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@mount                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@obsolete                                 Service does not filter system calls                                    0.1
+✗ SystemCallFilter=~@privileged                               Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@raw-io                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@reboot                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@resources                                Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@swap                                     Service does not filter system calls                                    0.2
+✗ IPAddressDeny=                                              Service defines IP address allow list with non-localhost entries        0.1
+✓ NotifyAccess=                                               Service child processes cannot alter service state                 
+✓ ProtectClock=                                               Service cannot write to the hardware clock or system clock         
+✓ CapabilityBoundingSet=~CAP_SYS_PACCT                        Service cannot use acct()                                          
+✓ CapabilityBoundingSet=~CAP_KILL                             Service cannot send UNIX signals to arbitrary processes            
+✓ ProtectKernelLogs=                                          Service cannot read from or write to the kernel log ring buffer    
+✓ CapabilityBoundingSet=~CAP_WAKE_ALARM                       Service cannot program timers that wake up the system              
+✓ CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)         Service cannot override UNIX file/IPC permission checks            
+✓ ProtectControlGroups=                                       Service cannot modify the control group file system                
+✓ CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE                  Service cannot mark files immutable                                
+✓ CapabilityBoundingSet=~CAP_IPC_LOCK                         Service cannot lock memory into RAM                                
+✓ ProtectKernelModules=                                       Service cannot load or read kernel modules                         
+✓ CapabilityBoundingSet=~CAP_SYS_MODULE                       Service cannot load kernel modules                                 
+✓ CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG                   Service cannot issue vhangup()                                     
+✓ CapabilityBoundingSet=~CAP_SYS_BOOT                         Service cannot issue reboot()                                      
+✓ CapabilityBoundingSet=~CAP_SYS_CHROOT                       Service cannot issue chroot()                                      
+✓ PrivateMounts=                                              Service cannot install system mounts                               
+✓ CapabilityBoundingSet=~CAP_BLOCK_SUSPEND                    Service cannot establish wake locks                                
+✓ MemoryDenyWriteExecute=                                     Service cannot create writable executable memory mappings          
+✓ RestrictNamespaces=~user                                    Service cannot create user namespaces                              
+✓ RestrictNamespaces=~pid                                     Service cannot create process namespaces                           
+✓ RestrictNamespaces=~net                                     Service cannot create network namespaces                           
+✓ RestrictNamespaces=~uts                                     Service cannot create hostname namespaces                          
+✓ RestrictNamespaces=~mnt                                     Service cannot create file system namespaces                       
+✓ CapabilityBoundingSet=~CAP_LEASE                            Service cannot create file leases                                  
+✓ CapabilityBoundingSet=~CAP_MKNOD                            Service cannot create device nodes                                 
+✓ RestrictNamespaces=~cgroup                                  Service cannot create cgroup namespaces                            
+✓ RestrictNamespaces=~ipc                                     Service cannot create IPC namespaces                               
+✓ ProtectHostname=                                            Service cannot change system host/domainname                       
+✓ CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)           Service cannot change file ownership/access mode/capabilities      
+✓ CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)                Service cannot change UID/GID identities/capabilities              
+✓ LockPersonality=                                            Service cannot change ABI personality                              
+✓ ProtectKernelTunables=                                      Service cannot alter kernel tunables (/proc/sys, …)                
+✓ RestrictAddressFamilies=~AF_PACKET                          Service cannot allocate packet sockets                             
+✓ RestrictAddressFamilies=~AF_NETLINK                         Service cannot allocate netlink sockets                            
+✓ RestrictAddressFamilies=~…                                  Service cannot allocate exotic sockets                             
+✓ CapabilityBoundingSet=~CAP_MAC_*                            Service cannot adjust SMACK MAC                                    
+✓ RestrictSUIDSGID=                                           SUID/SGID file creation by service is restricted                   
+✗ UMask=                                                      Files created by service are world-readable by default                  0.1
+
+→ Overall exposure level for kpi.service: 3.0 OK :-)
+
+  NAME                                                        DESCRIPTION                                                        EXPOSURE
+✗ RemoveIPC=                                                  Service user may leave SysV IPC objects around                          0.1
+✗ RootDirectory=/RootImage=                                   Service runs within the host's root directory                           0.1
+✓ User=/DynamicUser=                                          Service runs under a static non-root user identity                 
+✓ RestrictRealtime=                                           Service realtime scheduling access is restricted                   
+✓ CapabilityBoundingSet=~CAP_SYS_TIME                         Service processes cannot change the system clock                   
+✓ NoNewPrivileges=                                            Service processes cannot acquire new privileges                    
+✓ AmbientCapabilities=                                        Service process does not receive ambient capabilities              
+✓ CapabilityBoundingSet=~CAP_BPF                              Service may not load BPF programs                                  
+✓ SystemCallArchitectures=                                    Service may execute system calls only with native ABI              
+✗ RestrictAddressFamilies=~AF_UNIX                            Service may allocate local sockets                                      0.1
+✗ RestrictAddressFamilies=~AF_(INET|INET6)                    Service may allocate Internet sockets                                   0.3
+✓ ProtectSystem=                                              Service has strict read-only access to the OS file hierarchy       
+✓ SupplementaryGroups=                                        Service has no supplementary groups                                
+✓ CapabilityBoundingSet=~CAP_SYS_RAWIO                        Service has no raw I/O access                                      
+✓ CapabilityBoundingSet=~CAP_SYS_PTRACE                       Service has no ptrace() debugging abilities                        
+✓ CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)              Service has no privileges to change resource use parameters        
+✓ CapabilityBoundingSet=~CAP_NET_ADMIN                        Service has no network configuration privileges                    
+✓ CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has no elevated networking privileges                      
+✓ CapabilityBoundingSet=~CAP_AUDIT_*                          Service has no audit subsystem access                              
+✓ CapabilityBoundingSet=~CAP_SYS_ADMIN                        Service has no administrator privileges                            
+✓ PrivateTmp=                                                 Service has no access to other software's temporary files          
+✓ CapabilityBoundingSet=~CAP_SYSLOG                           Service has no access to kernel logging                            
+✓ ProtectHome=                                                Service has no access to home directories                          
+✓ PrivateDevices=                                             Service has no access to hardware devices                          
+✗ ProtectProc=                                                Service has full access to process tree (/proc hidepid=)                0.2
+✗ ProcSubset=                                                 Service has full access to non-process /proc files (/proc subset=)      0.1
+✗ PrivateNetwork=                                             Service has access to the host's network                                0.5
+✗ PrivateUsers=                                               Service has access to other users                                       0.2
+✗ DeviceAllow=                                                Service has a device ACL with some special devices: char-rtc:r          0.1
+✓ KeyringMode=                                                Service doesn't share key material with other services             
+✓ Delegate=                                                   Service does not maintain its own delegated control group subtree  
+✗ SystemCallFilter=~@clock                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@cpu-emulation                            Service does not filter system calls                                    0.1
+✗ SystemCallFilter=~@debug                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@module                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@mount                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@obsolete                                 Service does not filter system calls                                    0.1
+✗ SystemCallFilter=~@privileged                               Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@raw-io                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@reboot                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@resources                                Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@swap                                     Service does not filter system calls                                    0.2
+✗ IPAddressDeny=                                              Service defines IP address allow list with non-localhost entries        0.1
+✓ NotifyAccess=                                               Service child processes cannot alter service state                 
+✓ ProtectClock=                                               Service cannot write to the hardware clock or system clock         
+✓ CapabilityBoundingSet=~CAP_SYS_PACCT                        Service cannot use acct()                                          
+✓ CapabilityBoundingSet=~CAP_KILL                             Service cannot send UNIX signals to arbitrary processes            
+✓ ProtectKernelLogs=                                          Service cannot read from or write to the kernel log ring buffer    
+✓ CapabilityBoundingSet=~CAP_WAKE_ALARM                       Service cannot program timers that wake up the system              
+✓ CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)         Service cannot override UNIX file/IPC permission checks            
+✓ ProtectControlGroups=                                       Service cannot modify the control group file system                
+✓ CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE                  Service cannot mark files immutable                                
+✓ CapabilityBoundingSet=~CAP_IPC_LOCK                         Service cannot lock memory into RAM                                
+✓ ProtectKernelModules=                                       Service cannot load or read kernel modules                         
+✓ CapabilityBoundingSet=~CAP_SYS_MODULE                       Service cannot load kernel modules                                 
+✓ CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG                   Service cannot issue vhangup()                                     
+✓ CapabilityBoundingSet=~CAP_SYS_BOOT                         Service cannot issue reboot()                                      
+✓ CapabilityBoundingSet=~CAP_SYS_CHROOT                       Service cannot issue chroot()                                      
+✓ PrivateMounts=                                              Service cannot install system mounts                               
+✓ CapabilityBoundingSet=~CAP_BLOCK_SUSPEND                    Service cannot establish wake locks                                
+✓ MemoryDenyWriteExecute=                                     Service cannot create writable executable memory mappings          
+✓ RestrictNamespaces=~user                                    Service cannot create user namespaces                              
+✓ RestrictNamespaces=~pid                                     Service cannot create process namespaces                           
+✓ RestrictNamespaces=~net                                     Service cannot create network namespaces                           
+✓ RestrictNamespaces=~uts                                     Service cannot create hostname namespaces                          
+✓ RestrictNamespaces=~mnt                                     Service cannot create file system namespaces                       
+✓ CapabilityBoundingSet=~CAP_LEASE                            Service cannot create file leases                                  
+✓ CapabilityBoundingSet=~CAP_MKNOD                            Service cannot create device nodes                                 
+✓ RestrictNamespaces=~cgroup                                  Service cannot create cgroup namespaces                            
+✓ RestrictNamespaces=~ipc                                     Service cannot create IPC namespaces                               
+✓ ProtectHostname=                                            Service cannot change system host/domainname                       
+✓ CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)           Service cannot change file ownership/access mode/capabilities      
+✓ CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)                Service cannot change UID/GID identities/capabilities              
+✓ LockPersonality=                                            Service cannot change ABI personality                              
+✓ ProtectKernelTunables=                                      Service cannot alter kernel tunables (/proc/sys, …)                
+✓ RestrictAddressFamilies=~AF_PACKET                          Service cannot allocate packet sockets                             
+✓ RestrictAddressFamilies=~AF_NETLINK                         Service cannot allocate netlink sockets                            
+✓ RestrictAddressFamilies=~…                                  Service cannot allocate exotic sockets                             
+✓ CapabilityBoundingSet=~CAP_MAC_*                            Service cannot adjust SMACK MAC                                    
+✓ RestrictSUIDSGID=                                           SUID/SGID file creation by service is restricted                   
+✗ UMask=                                                      Files created by service are group-readable by default                  0.1
+
+→ Overall exposure level for kpi-journal.service: 2.9 OK :-)
+
+  NAME                                                        DESCRIPTION                                                        EXPOSURE
+✗ RemoveIPC=                                                  Service user may leave SysV IPC objects around                          0.1
+✗ RootDirectory=/RootImage=                                   Service runs within the host's root directory                           0.1
+✓ User=/DynamicUser=                                          Service runs under a static non-root user identity                 
+✓ RestrictRealtime=                                           Service realtime scheduling access is restricted                   
+✓ CapabilityBoundingSet=~CAP_SYS_TIME                         Service processes cannot change the system clock                   
+✓ NoNewPrivileges=                                            Service processes cannot acquire new privileges                    
+✓ AmbientCapabilities=                                        Service process does not receive ambient capabilities              
+✓ CapabilityBoundingSet=~CAP_BPF                              Service may not load BPF programs                                  
+✓ SystemCallArchitectures=                                    Service may execute system calls only with native ABI              
+✗ RestrictAddressFamilies=~AF_UNIX                            Service may allocate local sockets                                      0.1
+✗ RestrictAddressFamilies=~AF_(INET|INET6)                    Service may allocate Internet sockets                                   0.3
+✓ ProtectSystem=                                              Service has strict read-only access to the OS file hierarchy       
+✓ SupplementaryGroups=                                        Service has no supplementary groups                                
+✓ CapabilityBoundingSet=~CAP_SYS_RAWIO                        Service has no raw I/O access                                      
+✓ CapabilityBoundingSet=~CAP_SYS_PTRACE                       Service has no ptrace() debugging abilities                        
+✓ CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)              Service has no privileges to change resource use parameters        
+✓ CapabilityBoundingSet=~CAP_NET_ADMIN                        Service has no network configuration privileges                    
+✓ CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has no elevated networking privileges                      
+✓ CapabilityBoundingSet=~CAP_AUDIT_*                          Service has no audit subsystem access                              
+✓ CapabilityBoundingSet=~CAP_SYS_ADMIN                        Service has no administrator privileges                            
+✓ PrivateTmp=                                                 Service has no access to other software's temporary files          
+✓ CapabilityBoundingSet=~CAP_SYSLOG                           Service has no access to kernel logging                            
+✓ ProtectHome=                                                Service has no access to home directories                          
+✓ PrivateDevices=                                             Service has no access to hardware devices                          
+✗ ProtectProc=                                                Service has full access to process tree (/proc hidepid=)                0.2
+✗ ProcSubset=                                                 Service has full access to non-process /proc files (/proc subset=)      0.1
+✗ PrivateNetwork=                                             Service has access to the host's network                                0.5
+✗ PrivateUsers=                                               Service has access to other users                                       0.2
+✗ DeviceAllow=                                                Service has a device ACL with some special devices: char-rtc:r          0.1
+✓ KeyringMode=                                                Service doesn't share key material with other services             
+✓ Delegate=                                                   Service does not maintain its own delegated control group subtree  
+✗ SystemCallFilter=~@clock                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@cpu-emulation                            Service does not filter system calls                                    0.1
+✗ SystemCallFilter=~@debug                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@module                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@mount                                    Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@obsolete                                 Service does not filter system calls                                    0.1
+✗ SystemCallFilter=~@privileged                               Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@raw-io                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@reboot                                   Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@resources                                Service does not filter system calls                                    0.2
+✗ SystemCallFilter=~@swap                                     Service does not filter system calls                                    0.2
+✗ IPAddressDeny=                                              Service defines IP address allow list with non-localhost entries        0.1
+✓ NotifyAccess=                                               Service child processes cannot alter service state                 
+✓ ProtectClock=                                               Service cannot write to the hardware clock or system clock         
+✓ CapabilityBoundingSet=~CAP_SYS_PACCT                        Service cannot use acct()                                          
+✓ CapabilityBoundingSet=~CAP_KILL                             Service cannot send UNIX signals to arbitrary processes            
+✓ ProtectKernelLogs=                                          Service cannot read from or write to the kernel log ring buffer    
+✓ CapabilityBoundingSet=~CAP_WAKE_ALARM                       Service cannot program timers that wake up the system              
+✓ CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)         Service cannot override UNIX file/IPC permission checks            
+✓ ProtectControlGroups=                                       Service cannot modify the control group file system                
+✓ CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE                  Service cannot mark files immutable                                
+✓ CapabilityBoundingSet=~CAP_IPC_LOCK                         Service cannot lock memory into RAM                                
+✓ ProtectKernelModules=                                       Service cannot load or read kernel modules                         
+✓ CapabilityBoundingSet=~CAP_SYS_MODULE                       Service cannot load kernel modules                                 
+✓ CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG                   Service cannot issue vhangup()                                     
+✓ CapabilityBoundingSet=~CAP_SYS_BOOT                         Service cannot issue reboot()                                      
+✓ CapabilityBoundingSet=~CAP_SYS_CHROOT                       Service cannot issue chroot()                                      
+✓ PrivateMounts=                                              Service cannot install system mounts                               
+✓ CapabilityBoundingSet=~CAP_BLOCK_SUSPEND                    Service cannot establish wake locks                                
+✓ MemoryDenyWriteExecute=                                     Service cannot create writable executable memory mappings          
+✓ RestrictNamespaces=~user                                    Service cannot create user namespaces                              
+✓ RestrictNamespaces=~pid                                     Service cannot create process namespaces                           
+✓ RestrictNamespaces=~net                                     Service cannot create network namespaces                           
+✓ RestrictNamespaces=~uts                                     Service cannot create hostname namespaces                          
+✓ RestrictNamespaces=~mnt                                     Service cannot create file system namespaces                       
+✓ CapabilityBoundingSet=~CAP_LEASE                            Service cannot create file leases                                  
+✓ CapabilityBoundingSet=~CAP_MKNOD                            Service cannot create device nodes                                 
+✓ RestrictNamespaces=~cgroup                                  Service cannot create cgroup namespaces                            
+✓ RestrictNamespaces=~ipc                                     Service cannot create IPC namespaces                               
+✓ ProtectHostname=                                            Service cannot change system host/domainname                       
+✓ CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)           Service cannot change file ownership/access mode/capabilities      
+✓ CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)                Service cannot change UID/GID identities/capabilities              
+✓ LockPersonality=                                            Service cannot change ABI personality                              
+✓ ProtectKernelTunables=                                      Service cannot alter kernel tunables (/proc/sys, …)                
+✓ RestrictAddressFamilies=~AF_PACKET                          Service cannot allocate packet sockets                             
+✓ RestrictAddressFamilies=~AF_NETLINK                         Service cannot allocate netlink sockets                            
+✓ RestrictAddressFamilies=~…                                  Service cannot allocate exotic sockets                             
+✓ CapabilityBoundingSet=~CAP_MAC_*                            Service cannot adjust SMACK MAC                                    
+✓ RestrictSUIDSGID=                                           SUID/SGID file creation by service is restricted                   
+✗ UMask=                                                      Files created by service are world-readable by default                  0.1
+
+→ Overall exposure level for entrees-scan.service: 2.9 OK :-)
+
+UNIT                 EXPOSURE PREDICATE HAPPY
+kpi.service               3.0 OK        :-)
+kpi-journal.service       2.9 OK        :-)
+entrees-scan.service      2.9 OK        :-)
+fin : 2026-12-01T19:05:56Z, bilan : tenu
+## durée 20 (KPI, pose) : 18 s
+## 08d : rien à rejouer (relevés seuls, rien installé ; cert-manager lié à l'exposition de services, D7)
+[confiance:fuites] $ poc/bricks/08-trust-plane/fuites.sh go-amont-1-reprise-3
+# fuites.sh go-amont-1-reprise-3, 2026-12-01T19:05:57Z
+## sc-confiance : 242290 lignes de journaux
+témoin retrouvé (1)
+0    07a-openbao-proprietaire.password
+0    07a-zot-poc-vex.password
+0    09-cle-openpgp.asc
+0    09-openbao-lien.secret
+0    09-zot-poc-lien.password
+0    10-zot-poc-replay.password
+0    alloy-evenements.token
+0    alloy-sc-build.key
+0    alloy-sc-confiance.key
+0    alloy-stockage.key
+0    ca-poc.key
+0    ca-sc-build.key
+0    ca-sc-confiance.key
+0    controle.key
+0    forgejo-admin.password
+0    forgejo-admin.token
+0    forgejo-poc-amont.token
+0    forgejo-poc-dev.token
+0    forgejo-poc-sync.token
+0    forgejo-webhook-sync.secret
+0    forgejo-webhook.secret
+0    forgejo.key
+0    grafana-admin.password
+0    grafana-auditeur.password
+0    grafana-client.key
+0    grafana-kpi-journal.password
+0    grafana.key
+0    k3s-jeton-agent
+0    k3s-jeton-agent-securise
+0    k3s-jeton-serveur
+0    loki-interne.key
+0    loki.key
+0    openbao-descellement.b64
+0    openbao-descellement.hex
+0    openbao-root.token
+0    openbao.key
+0    prometheus-lecture.token
+0    relais.key
+0    rke2-jeton-agent
+0    rke2-jeton-agent-securise
+0    rke2-jeton-serveur
+0    taches.key
+0    tsa-racine.key
+0    zot-poc-build.password
+0    zot-poc-ecriture.password
+0    zot-poc-fermetures.password
+0    zot-poc-horodatage.password
+0    zot-poc-images.password
+0    zot-poc-metriques.password
+0    zot-poc-scan.password
+0    zot-poc-vulndb.password
+0    zot.key
+## sc-build : 55449 lignes de journaux
+témoin retrouvé (1)
+0    07a-openbao-proprietaire.password
+0    07a-zot-poc-vex.password
+0    09-cle-openpgp.asc
+0    09-openbao-lien.secret
+0    09-zot-poc-lien.password
+0    10-zot-poc-replay.password
+0    alloy-evenements.token
+0    alloy-sc-build.key
+0    alloy-sc-confiance.key
+0    alloy-stockage.key
+0    ca-poc.key
+0    ca-sc-build.key
+0    ca-sc-confiance.key
+0    controle.key
+0    forgejo-admin.password
+0    forgejo-admin.token
+0    forgejo-poc-amont.token
+0    forgejo-poc-dev.token
+0    forgejo-poc-sync.token
+0    forgejo-webhook-sync.secret
+0    forgejo-webhook.secret
+0    forgejo.key
+0    grafana-admin.password
+0    grafana-auditeur.password
+0    grafana-client.key
+0    grafana-kpi-journal.password
+0    grafana.key
+0    k3s-jeton-agent
+0    k3s-jeton-agent-securise
+0    k3s-jeton-serveur
+0    loki-interne.key
+0    loki.key
+0    openbao-descellement.b64
+0    openbao-descellement.hex
+0    openbao-root.token
+0    openbao.key
+0    prometheus-lecture.token
+0    relais.key
+0    rke2-jeton-agent
+0    rke2-jeton-agent-securise
+0    rke2-jeton-serveur
+0    taches.key
+0    tsa-racine.key
+0    zot-poc-build.password
+0    zot-poc-ecriture.password
+0    zot-poc-fermetures.password
+0    zot-poc-horodatage.password
+0    zot-poc-images.password
+0    zot-poc-metriques.password
+0    zot-poc-scan.password
+0    zot-poc-vulndb.password
+0    zot.key
+## sc-stockage : 192819 lignes de journaux
+témoin retrouvé (1)
+0    07a-openbao-proprietaire.password
+0    07a-zot-poc-vex.password
+0    09-cle-openpgp.asc
+0    09-openbao-lien.secret
+0    09-zot-poc-lien.password
+0    10-zot-poc-replay.password
+0    alloy-evenements.token
+0    alloy-sc-build.key
+0    alloy-sc-confiance.key
+0    alloy-stockage.key
+0    ca-poc.key
+0    ca-sc-build.key
+0    ca-sc-confiance.key
+0    controle.key
+0    forgejo-admin.password
+0    forgejo-admin.token
+0    forgejo-poc-amont.token
+0    forgejo-poc-dev.token
+0    forgejo-poc-sync.token
+0    forgejo-webhook-sync.secret
+0    forgejo-webhook.secret
+0    forgejo.key
+0    grafana-admin.password
+0    grafana-auditeur.password
+0    grafana-client.key
+0    grafana-kpi-journal.password
+0    grafana.key
+0    k3s-jeton-agent
+0    k3s-jeton-agent-securise
+0    k3s-jeton-serveur
+0    loki-interne.key
+0    loki.key
+0    openbao-descellement.b64
+0    openbao-descellement.hex
+0    openbao-root.token
+0    openbao.key
+0    prometheus-lecture.token
+0    relais.key
+0    rke2-jeton-agent
+0    rke2-jeton-agent-securise
+0    rke2-jeton-serveur
+0    taches.key
+0    tsa-racine.key
+0    zot-poc-build.password
+0    zot-poc-ecriture.password
+0    zot-poc-fermetures.password
+0    zot-poc-horodatage.password
+0    zot-poc-images.password
+0    zot-poc-metriques.password
+0    zot-poc-scan.password
+0    zot-poc-vulndb.password
+0    zot.key
+OK   aucun secret dans les journaux des trois VM
+## durée fuites : 14 s
+# rke2.sh cis, 2026-12-01T19:06:10Z
+OK   kube-bench_0.16.0_linux_amd64.tar.gz
+## sc-confiance, profil rke2-cis-1.9 (Kubernetes 1.35 : profil le plus proche, pas le sien)
+[WARN] 1.1.8 Ensure that the etcd pod specification file ownership is set to root:root (Manual)
+[WARN] 1.1.20 Ensure that the Kubernetes PKI certificate file permissions are set to 600 or more restrictive (Manual)
+[WARN] 1.2.3 Ensure that the --DenyServiceExternalIPs is set (Manual)
+[WARN] 1.2.9 Ensure that the admission control plugin EventRateLimit is set (Manual)
+[WARN] 1.2.11 Ensure that the admission control plugin AlwaysPullImages is set (Manual)
+== Summary master ==
+54 checks PASS
+0 checks FAIL
+5 checks WARN
+0 checks INFO
+== Summary etcd ==
+7 checks PASS
+0 checks FAIL
+0 checks WARN
+0 checks INFO
+[WARN] 3.1.1 Client certificate authentication should not be used for users (Manual)
+[WARN] 3.1.2 Service account token authentication should not be used for users (Manual)
+[WARN] 3.1.3 Bootstrap token authentication should not be used for users (Manual)
+[WARN] 3.2.2 Ensure that the audit policy covers key security concerns (Manual)
+== Summary controlplane ==
+1 checks PASS
+0 checks FAIL
+4 checks WARN
+0 checks INFO
+[FAIL] 4.3.1 Ensure that the kube-proxy metrics service is bound to localhost (Automated)
+== Summary node ==
+18 checks PASS
+1 checks FAIL
+0 checks WARN
+5 checks INFO
+[FAIL] 5.1.1 Ensure that the cluster-admin role is only used where required (Automated)
+[FAIL] 5.1.3 Minimize wildcard use in Roles and ClusterRoles (Automated)
+[FAIL] 5.1.5 Ensure that default service accounts are not actively used. (Automated)
+[FAIL] 5.1.6 Ensure that Service Account Tokens are only mounted where necessary (Automated)
+[WARN] 5.1.7 Avoid use of system:masters group (Manual)
+[WARN] 5.1.8 Limit use of the Bind, Impersonate and Escalate permissions in the Kubernetes cluster (Manual)
+[WARN] 5.1.9 Minimize access to create persistent volumes (Manual)
+[WARN] 5.1.10 Minimize access to the proxy sub-resource of nodes (Manual)
+[WARN] 5.1.11 Minimize access to the approval sub-resource of certificatesigningrequests objects (Manual)
+[WARN] 5.1.12 Minimize access to webhook configuration objects (Manual)
+[WARN] 5.1.13 Minimize access to the service account token creation (Manual)
+[WARN] 5.2.1 Ensure that the cluster has at least one active policy control mechanism in place (Manual)
+[WARN] 5.2.2 Minimize the admission of privileged containers (Manual)
+[WARN] 5.2.3 Minimize the admission of containers wishing to share the host process ID namespace (Manual)
+[WARN] 5.2.4 Minimize the admission of containers wishing to share the host IPC namespace (Manual)
+[WARN] 5.2.5 Minimize the admission of containers wishing to share the host network namespace (Manual)
+[WARN] 5.2.6 Minimize the admission of containers with allowPrivilegeEscalation (Manual)
+[WARN] 5.2.7 Minimize the admission of root containers (Manual)
+[WARN] 5.2.8 Minimize the admission of containers with the NET_RAW capability (Manual)
+[WARN] 5.2.9 Minimize the admission of containers with added capabilities (Manual)
+[WARN] 5.2.10 Minimize the admission of containers with capabilities assigned (Manual)
+[WARN] 5.2.11 Minimize the admission of Windows HostProcess containers (Manual)
+[WARN] 5.2.12 Minimize the admission of HostPath volumes (Manual)
+[WARN] 5.2.13 Minimize the admission of containers which use HostPorts (Manual)
+[WARN] 5.3.1 Ensure that the CNI in use supports NetworkPolicies (Manual)
+[WARN] 5.3.2 Ensure that all Namespaces have NetworkPolicies defined (Manual)
+[WARN] 5.4.1 Prefer using Secrets as files over Secrets as environment variables (Manual)
+[WARN] 5.4.2 Consider external secret storage (Manual)
+[WARN] 5.5.1 Configure Image Provenance using ImagePolicyWebhook admission controller (Manual)
+[WARN] 5.7.1 Create administrative boundaries between resources using namespaces (Manual)
+[WARN] 5.7.2 Ensure that the seccomp profile is set to docker/default in your Pod definitions (Manual)
+[WARN] 5.7.3 Apply SecurityContext to your Pods and Containers (Manual)
+[WARN] 5.7.4 The default namespace should not be used (Manual)
+== Summary policies ==
+0 checks PASS
+4 checks FAIL
+29 checks WARN
+2 checks INFO
+== Summary total ==
+80 checks PASS
+5 checks FAIL
+38 checks WARN
+7 checks INFO
+## sc-build, profil rke2-cis-1.9 (Kubernetes 1.35 : profil le plus proche, pas le sien)
+[FAIL] 1.1.1 Ensure that the API server pod specification file permissions are set to 600 or more restrictive (Automated)
+[FAIL] 1.1.2 Ensure that the API server pod specification file ownership is set to root:root (Automated)
+[FAIL] 1.1.3 Ensure that the controller manager pod specification file permissions are set to 600 or more restrictive (Automated)
+[FAIL] 1.1.4 Ensure that the controller manager pod specification file ownership is set to root:root (Automated)
+[FAIL] 1.1.5 Ensure that the scheduler pod specification file permissions are set to 600 or more restrictive (Automated)
+[FAIL] 1.1.6 Ensure that the scheduler pod specification file ownership is set to root:root (Automated)
+[WARN] 1.1.7 Ensure that the etcd pod specification file permissions are set to 600 or more restrictive (Manual)
+[WARN] 1.1.8 Ensure that the etcd pod specification file ownership is set to root:root (Manual)
+[WARN] 1.1.11 Ensure that the etcd data directory permissions are set to 700 or more restrictive (Manual)
+[WARN] 1.1.12 Ensure that the etcd data directory ownership is set to etcd:etcd (Manual)
+[FAIL] 1.1.13 Ensure that the admin.conf file permissions are set to 600 or more restrictive (Automated)
+[FAIL] 1.1.14 Ensure that the admin.conf file ownership is set to root:root (Automated)
+[FAIL] 1.1.15 Ensure that the scheduler.conf file permissions are set to 600 or more restrictive (Automated)
+[FAIL] 1.1.16 Ensure that the scheduler.conf file ownership is set to root:root (Automated)
+[FAIL] 1.1.17 Ensure that the controller-manager.conf file permissions are set to 600 or more restrictive (Automated)
+[FAIL] 1.1.18 Ensure that the controller-manager.conf file ownership is set to root:root (Automated)
+[FAIL] 1.1.19 Ensure that the Kubernetes PKI directory and file ownership is set to root:root (Automated)
+[WARN] 1.1.20 Ensure that the Kubernetes PKI certificate file permissions are set to 600 or more restrictive (Manual)
+[FAIL] 1.1.21 Ensure that the Kubernetes PKI key file permissions are set to 600 (Automated)
+[FAIL] 1.2.1 Ensure that the --anonymous-auth argument is set to false (Automated)
+[FAIL] 1.2.2 Ensure that the --token-auth-file parameter is not set (Automated)
+[WARN] 1.2.3 Ensure that the --DenyServiceExternalIPs is set (Manual)
+[FAIL] 1.2.4 Ensure that the --kubelet-client-certificate and --kubelet-client-key arguments are set as appropriate (Automated)
+[FAIL] 1.2.5 Ensure that the --kubelet-certificate-authority argument is set as appropriate (Automated)
+[FAIL] 1.2.6 Ensure that the --authorization-mode argument is not set to AlwaysAllow (Automated)
+[FAIL] 1.2.7 Ensure that the --authorization-mode argument includes Node (Automated)
+[FAIL] 1.2.8 Ensure that the --authorization-mode argument includes RBAC (Automated)
+[WARN] 1.2.9 Ensure that the admission control plugin EventRateLimit is set (Manual)
+[FAIL] 1.2.10 Ensure that the admission control plugin AlwaysAdmit is not set (Automated)
+[WARN] 1.2.11 Ensure that the admission control plugin AlwaysPullImages is set (Manual)
+[FAIL] 1.2.12 Ensure that the admission control plugin ServiceAccount is set (Automated)
+[FAIL] 1.2.13 Ensure that the admission control plugin NamespaceLifecycle is set (Automated)
+[FAIL] 1.2.14 Ensure that the admission control plugin NodeRestriction is set (Automated)
+[FAIL] 1.2.15 Ensure that the --profiling argument is set to false (Automated)
+[FAIL] 1.2.16 Ensure that the --audit-log-path argument is set (Automated)
+[FAIL] 1.2.17 Ensure that the --audit-log-maxage argument is set to 30 or as appropriate (Automated)
+[FAIL] 1.2.18 Ensure that the --audit-log-maxbackup argument is set to 10 or as appropriate (Automated)
+[FAIL] 1.2.19 Ensure that the --audit-log-maxsize argument is set to 100 or as appropriate (Automated)
+[FAIL] 1.2.20 Ensure that the --request-timeout argument is set as appropriate (Automated)
+[FAIL] 1.2.21 Ensure that the --service-account-lookup argument is set to true (Automated)
+[FAIL] 1.2.22 Ensure that the --service-account-key-file argument is set as appropriate (Automated)
+[FAIL] 1.2.23 Ensure that the --etcd-certfile and --etcd-keyfile arguments are set as appropriate (Automated)
+[FAIL] 1.2.24 Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate (Automated)
+[FAIL] 1.2.25 Ensure that the --client-ca-file argument is set as appropriate (Automated)
+[FAIL] 1.2.26 Ensure that the --etcd-cafile argument is set as appropriate (Automated)
+[FAIL] 1.2.27 Ensure that the --encryption-provider-config argument is set as appropriate (Automated)
+[FAIL] 1.2.28 Ensure that encryption providers are appropriately configured (Automated)
+[FAIL] 1.2.29 Ensure that the API Server only makes use of Strong Cryptographic Ciphers (Automated)
+[WARN] 1.3.1 Ensure that the --terminated-pod-gc-threshold argument is set as appropriate (Manual)
+[FAIL] 1.3.2 Ensure that the --profiling argument is set to false (Automated)
+[FAIL] 1.3.3 Ensure that the --use-service-account-credentials argument is set to true (Automated)
+[FAIL] 1.3.4 Ensure that the --service-account-private-key-file argument is set as appropriate (Automated)
+[FAIL] 1.3.5 Ensure that the --root-ca-file argument is set as appropriate (Automated)
+[FAIL] 1.3.6 Ensure that the RotateKubeletServerCertificate argument is set to true (Automated)
+[FAIL] 1.3.7 Ensure that the --bind-address argument is set to 127.0.0.1 (Automated)
+[FAIL] 1.4.1 Ensure that the --profiling argument is set to false (Automated)
+[FAIL] 1.4.2 Ensure that the --bind-address argument is set to 127.0.0.1 (Automated)
+== Summary master ==
+2 checks PASS
+48 checks FAIL
+9 checks WARN
+0 checks INFO
+[FAIL] 2.1 Ensure that the --cert-file and --key-file arguments are set as appropriate (Automated)
+[FAIL] 2.2 Ensure that the --client-cert-auth argument is set to true (Automated)
+[FAIL] 2.3 Ensure that the --auto-tls argument is not set to true (Automated)
+[FAIL] 2.4 Ensure that the --peer-cert-file and --peer-key-file arguments are set as appropriate (Automated)
+[FAIL] 2.5 Ensure that the --peer-client-cert-auth argument is set to true (Automated)
+[FAIL] 2.6 Ensure that the --peer-auto-tls argument is not set to true (Automated)
+[FAIL] 2.7 Ensure that a unique Certificate Authority is used for etcd (Automated)
+== Summary etcd ==
+0 checks PASS
+7 checks FAIL
+0 checks WARN
+0 checks INFO
+[WARN] 3.1.1 Client certificate authentication should not be used for users (Manual)
+[WARN] 3.1.2 Service account token authentication should not be used for users (Manual)
+[WARN] 3.1.3 Bootstrap token authentication should not be used for users (Manual)
+[FAIL] 3.2.1 Ensure that a minimal audit policy is created (Automated)
+[WARN] 3.2.2 Ensure that the audit policy covers key security concerns (Manual)
+== Summary controlplane ==
+0 checks PASS
+1 checks FAIL
+4 checks WARN
+0 checks INFO
+[FAIL] 4.3.1 Ensure that the kube-proxy metrics service is bound to localhost (Automated)
+== Summary node ==
+18 checks PASS
+1 checks FAIL
+0 checks WARN
+5 checks INFO
+[FAIL] 5.1.1 Ensure that the cluster-admin role is only used where required (Automated)
+[FAIL] 5.1.3 Minimize wildcard use in Roles and ClusterRoles (Automated)
+[FAIL] 5.1.5 Ensure that default service accounts are not actively used. (Automated)
+[FAIL] 5.1.6 Ensure that Service Account Tokens are only mounted where necessary (Automated)
+[WARN] 5.1.7 Avoid use of system:masters group (Manual)
+[WARN] 5.1.8 Limit use of the Bind, Impersonate and Escalate permissions in the Kubernetes cluster (Manual)
+[WARN] 5.1.9 Minimize access to create persistent volumes (Manual)
+[WARN] 5.1.10 Minimize access to the proxy sub-resource of nodes (Manual)
+[WARN] 5.1.11 Minimize access to the approval sub-resource of certificatesigningrequests objects (Manual)
+[WARN] 5.1.12 Minimize access to webhook configuration objects (Manual)
+[WARN] 5.1.13 Minimize access to the service account token creation (Manual)
+[WARN] 5.2.1 Ensure that the cluster has at least one active policy control mechanism in place (Manual)
+[WARN] 5.2.2 Minimize the admission of privileged containers (Manual)
+[WARN] 5.2.3 Minimize the admission of containers wishing to share the host process ID namespace (Manual)
+[WARN] 5.2.4 Minimize the admission of containers wishing to share the host IPC namespace (Manual)
+[WARN] 5.2.5 Minimize the admission of containers wishing to share the host network namespace (Manual)
+[WARN] 5.2.6 Minimize the admission of containers with allowPrivilegeEscalation (Manual)
+[WARN] 5.2.7 Minimize the admission of root containers (Manual)
+[WARN] 5.2.8 Minimize the admission of containers with the NET_RAW capability (Manual)
+[WARN] 5.2.9 Minimize the admission of containers with added capabilities (Manual)
+[WARN] 5.2.10 Minimize the admission of containers with capabilities assigned (Manual)
+[WARN] 5.2.11 Minimize the admission of Windows HostProcess containers (Manual)
+[WARN] 5.2.12 Minimize the admission of HostPath volumes (Manual)
+[WARN] 5.2.13 Minimize the admission of containers which use HostPorts (Manual)
+[WARN] 5.3.1 Ensure that the CNI in use supports NetworkPolicies (Manual)
+[WARN] 5.3.2 Ensure that all Namespaces have NetworkPolicies defined (Manual)
+[WARN] 5.4.1 Prefer using Secrets as files over Secrets as environment variables (Manual)
+[WARN] 5.4.2 Consider external secret storage (Manual)
+[WARN] 5.5.1 Configure Image Provenance using ImagePolicyWebhook admission controller (Manual)
+[WARN] 5.7.1 Create administrative boundaries between resources using namespaces (Manual)
+[WARN] 5.7.2 Ensure that the seccomp profile is set to docker/default in your Pod definitions (Manual)
+[WARN] 5.7.3 Apply SecurityContext to your Pods and Containers (Manual)
+[WARN] 5.7.4 The default namespace should not be used (Manual)
+== Summary policies ==
+0 checks PASS
+4 checks FAIL
+29 checks WARN
+2 checks INFO
+== Summary total ==
+20 checks PASS
+61 checks FAIL
+42 checks WARN
+7 checks INFO
+## durée 08b (CIS) : 4 s
+## durée totale : 1157 s
