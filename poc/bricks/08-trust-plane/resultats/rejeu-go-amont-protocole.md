@@ -269,3 +269,15 @@ constantes. Les deux PipelineRuns rendus sont identiques à ceux qui ont publié
 un autre texte, donc B7 et B8 tournent chacune dans son sous-shell. Prérequis : B1, B5a et la plateforme (`7fa92ad3`).
 
 Suite de l'ordre de travail : B9 (artefact de packaging `d4b7f14c`), puis B10 et B11.
+
+## Additif (note de 2026-12-01T10:30:27Z) : B9 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b9-predictions.md) (`74655781`) : 13 OK sur 13. Une copie de `poc/packaging` de HEAD,
+basculée (`debian/` et `verrou-deb.txt` de la variante, rien d'autre), redonne `entrees/sample-app/packaging-deb@d4b7f14c`
+par la commande de `s4c.sh` et `deb-go-4.sh`, sous tous les fuseaux. La même méthode sur HEAD redonne `f0ed7a71`.
+
+D1 se réduit donc à cette copie : 1 fichier ajouté, 5 modifiés, et l'empaquetage rpm de la 05 intact. Aucun script ne lit
+`packaging-deb` par tag : le tag de publication reste un choix de lisibilité. B9 ne référence rien et se place dès que Zot
+est en service, après D1 et avant B10.
+
+Suite de l'ordre de travail : B10 (PipelineRun du deb), puis B11.

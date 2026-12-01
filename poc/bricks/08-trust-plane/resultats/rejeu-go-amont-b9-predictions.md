@@ -42,3 +42,18 @@ Bilan prédit : 13 OK, 0 KO. Durée : quelques secondes. Place : moins de 1 Mio.
 
 Non couvert : la publication dans le vrai Zot (TLS, `poc-ecriture`) et les autres lecteurs de `poc/packaging` que D1 touche
 (`deb-go-4.sh prealables` P2, `s4c.sh`, `s4b.sh`, la 05). Ils sont à relire à l'étape D1.
+
+## Résultat (note de 2026-12-01T10:30:27Z)
+
+Passage unique lancé à 10:30:16Z sur le dépôt `74655781`. Journal : [rejeu-go-amont-b9-banc.log](rejeu-go-amont-b9-banc.log).
+Bilan : 13 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé et `poc/packaging` n'a pas changé.
+
+- H : la méthode reproduit `f0ed7a71`, le packaging de la 06 en service, depuis `poc/packaging` de HEAD.
+- V et D : `d4b7f14c` deux fois depuis la variante, et deux fois depuis `poc/packaging` après la bascule simulée. R2
+  (« même digest quel que soit l'emplacement ») est donc mesuré sur `poc/packaging`.
+- D : la bascule ajoute `debian/sample-app.lintian-overrides` et modifie `changelog`, `control`, `copyright`, `rules` et
+  `verrou-deb.txt`. Les fichiers rpm, `sources.sh` et le README sont inchangés.
+- U : le fuseau ne change rien.
+
+Verdict : **B9 tenue à sec.** B9 = `pousser` de `deb-go-4.sh` depuis `poc/packaging` après D1, comparé à `d4b7f14c`. D1
+copie `debian/` et `verrou-deb.txt` de la variante. Ses autres lecteurs restent à relire à l'étape D1.

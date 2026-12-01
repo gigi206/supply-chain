@@ -1,0 +1,22 @@
+# rejeu-go-amont-b9-banc.sh, 2026-12-01T10:30:16Z, dépôt 74655781
+## A  outils et état
+OK   A1 oras : 1.3.6
+OK   A2 poc/packaging sans modification hors commit : 0
+OK   A3 variante de la 07d sans modification hors commit : 0
+## B  fonction pousser extraite de deb-go-4.sh
+OK   B1 pousser contenue telle quelle (7 lignes) : True
+OK   B2 type, ligne de deb-go-4.sh : 1
+OK   B3 date de création fixe dans pousser : 1
+## H  témoin : poc/packaging de HEAD, avant la bascule
+OK   H1 deux layouts : sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f
+## V  variante de la 07d de HEAD
+OK   V1 deux layouts : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+## D  bascule D1 simulée sur une copie de poc/packaging de HEAD
+OK   D1 deux layouts depuis poc/packaging basculé : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   D2 fichiers hors artefact inchangés (README.md, sample-app.spec, sources.sh, verrou-rpm.json) : 708d93d571c8c1f3b564e04a781cd0610392ddf7d319b299ab7e26a101a7bb43
+OK   D3 fichiers changés par la bascule (M modifié, A ajouté) : A debian/sample-app.lintian-overrides M debian/changelog M debian/control M debian/copyright M debian/rules M verrou-deb.txt
+## U  fuseaux
+OK   U1 TZ=UTC : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   U2 TZ=Europe/Paris : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+dossier du banc effacé : oui
+bilan : 13 OK, 0 KO
