@@ -1,0 +1,44 @@
+2026-12-01T20:50:18Z
+[2026-12-01T20:50:18Z] mode lancer
+  E1 recalculée avec nix-echec.nix complété : /nix/store/a1cb32j9…-cdx-temoin-n-echec-e1.drv ; égale à celle du journal cdx-temoin-n-nix-echec-1.log : oui
+  E2 recalculée avec nix-echec.nix complété : /nix/store/hfmy81q6…-cdx-temoin-n-echec-e2.drv ; égale à celle du journal cdx-temoin-n-nix-echec-1.log : oui
+  E3 recalculée avec nix-echec.nix complété : /nix/store/xn3h7nh7…-cdx-temoin-n-echec-e3.drv ; égale à celle du journal cdx-temoin-n-nix-echec-1.log : oui
+  E5 égale à celle du premier passage à sec (n-nix-mismatch-sec-1) : oui
+  E5 : /nix/store/m9awpivg…-cdx-temoin-n-echec-e5.drv -> /nix/store/6ky17hf8…-cdx-temoin-n-echec-e5 ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; creer 1
+    sortie égale au chemin fixe de l'empreinte fausse : oui ; chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+    texte du constructeur : « exit 0 » 1 ; « exit 1 » 0
+  poste : candidat 1 /etc/ssl/certs/ca-certificates.crt : 180744 octets, sha256 67518dcdea3c2d09 ; candidat 2 /nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt : 530886 octets, sha256 1f3bd399c0b37191 ; identiques : non
+  réglages vus par le client : auto-optimise-store = true;sandbox = true;ssl-cert-file = /etc/ssl/certs/ca-certificates.crt;
+[2026-12-01T20:50:20Z] E5 : FOD, le constructeur aboutit sous l'empreinte fausse
+  code 1 ; durée 0 s ; sortie imprimée : «  » ; « hash mismatch in fixed-output derivation » : 1 ; « failed with exit code » : 0 ; lignes « ne: » préfixées : 12
+    | ne: nsswitch.conf présent : hosts: files dns|services: files|
+    | ne: /etc : group hosts nsswitch.conf passwd resolv.conf services ssl
+    | ne: hosts : 20 lignes, sha256 daaddbed01602187
+    | ne: resolv.conf présent, lignes nameserver 1
+    | ne: services présent
+    | ne: store visible : 16 entrées
+    | ne: uid 1000 gid 100
+    | ne: sortie /nix/store/6ky17hf8…-cdx-temoin-n-echec-e5 ; présente au départ : non
+    | ne: jeton 5ad78443-3b48-434e-b612-0fd55a8ee638
+    | ne: /etc/ssl/certs : ca-certificates.crt
+    | ne: ca-certificates.crt : 180744 octets, sha256 67518dcdea3c2d09
+    | ne: fin, code 0
+    ! specified: sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    ! got:    sha256-z25AU7Jn2SPEWLO+LWinzu780qlDXGCkB4UgSH2A1QE=
+  « got: » sha256-z25AU7Jn2SPEWLO+LWinzu780qlDXGCkB4UgSH2A1QE= ; jeton du journal 5ad78443-3b48-434e-b612-0fd55a8ee638
+  chemin demandé (empreinte fausse) /nix/store/6ky17hf8…-cdx-temoin-n-echec-e5 : présent, invalide, 1 fichier(s), jeton 5ad78443-3b48-434e-b612-0fd55a8ee638, inode 43215, liens 1
+  chemin du vrai hash /nix/store/58l97by5…-cdx-temoin-n-echec-e5 : présent, valide, 1 fichier(s), jeton 5ad78443-3b48-434e-b612-0fd55a8ee638, inode 43226, liens 2 ; dériveur /nix/store/m9awpivg…-cdx-temoin-n-echec-e5.drv ; égal à E5 : oui
+  jetons : demandé = journal oui ; vrai hash = journal oui ; fichiers identiques (cmp) oui ; même inode non
+  empreinte NAR (nix hash path) : demandé sha256-z25AU7Jn2SPEWLO+LWinzu780qlDXGCkB4UgSH2A1QE= ; vrai hash sha256-z25AU7Jn2SPEWLO+LWinzu780qlDXGCkB4UgSH2A1QE= ; enregistrée sha256-z25AU7Jn2SPEWLO+LWinzu780qlDXGCkB4UgSH2A1QE= ; « got: » sha256-z25AU7Jn2SPEWLO+LWinzu780qlDXGCkB4UgSH2A1QE=
+  fichier de certificats vu par la FOD : sha256 67518dcdea3c2d09 ; égal au candidat 1 (/etc/ssl/certs/ca-certificates.crt) : oui ; au candidat 2 : non
+  dossier .chroot : absent
+[2026-12-01T20:50:21Z] E6 : E5, même nom, sous le « got: » de E5 recopié
+  E6 : /nix/store/nx8vav4m…-cdx-temoin-n-echec-e5.drv ; différente de E5 : oui ; outputHash sha256-z25AU7Jn2SPEWLO+LWinzu780qlDXGCkB4UgSH2A1QE= ; sortie /nix/store/58l97by5…-cdx-temoin-n-echec-e5, égale au chemin du vrai hash de E5 : oui
+  avant : présent, valide, 1 fichier(s), jeton 5ad78443-3b48-434e-b612-0fd55a8ee638, inode 43226, liens 2
+  à sec : «  »
+  code 0 ; durée 0 s ; sortie imprimée : « /nix/store/58l97by5…-cdx-temoin-n-echec-e5  » ; lignes « building » : 0 ; lignes « ne: » préfixées : 0
+  après : présent, valide, 1 fichier(s), jeton 5ad78443-3b48-434e-b612-0fd55a8ee638, inode 43226, liens 2 ; jeton égal à celui du journal de E5 : oui ; dériveur /nix/store/m9awpivg…-cdx-temoin-n-echec-e5.drv (E5 : /nix/store/m9awpivg…-cdx-temoin-n-echec-e5.drv)
+[2026-12-01T20:50:21Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:50:21Z

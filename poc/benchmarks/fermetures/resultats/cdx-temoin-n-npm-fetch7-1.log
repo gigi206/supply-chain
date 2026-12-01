@@ -1,0 +1,88 @@
+2026-12-01T20:50:25Z
+[2026-12-01T20:50:25Z] mode lancer ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; « got: » de NV5 (journal cdx-temoin-n-npm-fetch6-1.log), G5 : sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch7/src
+  verrou identique à celui de n-npm-fetch3 : oui ; entrées hors racine : 72 ; sans intégrité : 0
+  NV5 recalculée égale à celle du journal cdx-temoin-n-npm-fetch6-1.log : oui
+  NV8 : /nix/store/hgvxvr1gi8jns66w3f42x01xxy9ss07w-cdx-temoin-n-npm-nv5-npm-deps.drv
+  clés d'env qui diffèrent entre NV5 et NV8 : buildPhase hash out outputHash ; SSL_CERT_FILE de NV8 : /no-cert-file.crt (présent sur le poste : non) ; outputHash sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+  chemin de NV8 /nix/store/p3i4di59…-cdx-temoin-n-npm-nv5-npm-deps : absent, invalide ; égal à la sortie de NV8 : oui ; égal à la copie de NV5 effacée (p3i4di59…, journal n-bornes6-nettoyage-1) : oui
+  NC0 : /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv ; NC1 : /nix/store/pq1d8hmx…-cdx-temoin-n-npm-nc1-0.drv
+  clés d'env qui diffèrent entre NC0 et NC1 : name npmDeps out pname
+  npmDeps de NC1 égal au chemin de NV8 : oui ; npmDeps de NC0 : /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps, absent, invalide ; égal au chemin fixe de NH sous le nom de npm-fetch.nix : oui
+  nc0 : name cdx-temoin-n-npm-nc0-0 ; makeCacheWritable 1 ; NIX_NPM_FETCHER_VERSION 1 ; npmFlags --ignore-scripts ; nodejs /nix/store/b71pp6v8…-nodejs-24.22.3 
+  nc1 : name cdx-temoin-n-npm-nc1-0 ; makeCacheWritable 1 ; NIX_NPM_FETCHER_VERSION 1 ; npmFlags --ignore-scripts ; nodejs /nix/store/b71pp6v8…-nodejs-24.22.3 
+  à sec, /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv : « these 2 derivations will be built:   /nix/store/lmfp7hxm…-cdx-temoin-npm-fetch-0-npm-deps.drv   /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv  »
+  à sec, /nix/store/pq1d8hmx…-cdx-temoin-n-npm-nc1-0.drv : « these 2 derivations will be built:   /nix/store/hgvxvr1g…-cdx-temoin-n-npm-nv5-npm-deps.drv   /nix/store/pq1d8hmx…-cdx-temoin-n-npm-nc1-0.drv  »
+  sorties attendues des consommateurs : NC0 /nix/store/4949pdjv…-cdx-temoin-n-npm-nc0-0 (absent, invalide) ; NC1 /nix/store/w0bvf5hk…-cdx-temoin-n-npm-nc1-0 (absent, invalide)
+  archive à altérer : /debug/-/debug-4.3.4.tgz ; adresses du verrou sur registry.npmjs.org : 1 ; dont celle-ci : 1
+  port à l'écoute : 18462 0
+  certificat « bon » : openssl code 0 ; subject=CN=banc-mitm-fermetures ; SAN  DNS:registry.yarnpkg.com, DNS:registry.npmjs.org ; clé : droits 600
+  dossier des certificats : droits 700
+[2026-12-01T20:50:30Z] témoin du proxy à terminaison TLS, sans réseau (espace réseau neuf, lo seule)
+  t1 : curl code 0 ; statut 502 ; 
+    | écoute 127.0.0.1:18462
+    | n1 CONNECT registry.npmjs.org:443
+    | n1 REQ GET registry.npmjs.org /debug/-/debug-4.3.4.tgz ae=aucun
+    | n1 ÉCHEC registry.npmjs.org:443 gaierror (502)
+    | n1 FERMÉ registry.npmjs.org:443 requêtes 1
+  code de unshare : 0
+[2026-12-01T20:50:31Z] témoin avec réseau : l'archive à altérer, sur registry.npmjs.org
+  proxy à terminaison TLS, certificat « bon », altère /debug/-/debug-4.3.4.tgz : port 18462 à l'écoute : 1
+  T7, archive altérée, --cacert : curl code 0 ; statut 200 ; 13252 octets ; corps reçu conforme au sha512 du verrou : NON ; égal au corps ALTÉRÉ du journal : oui
+  proxy arrêté ; port 18462 à l'écoute : 0
+    journal : {'ALTÉRÉ': 1, 'CONNECT': 1, 'FERMÉ': 1, 'REQ': 1, 'RÉP': 1}
+    CONNECT par cible : {'registry.npmjs.org:443': 1}
+    REQ : 1 ; méthodes {'GET': 1} ; chemins distincts 1 ; Accept-Encoding {'ae=aucun': 1}
+    RÉP : 1 ; statuts {'200': 1} ; encodages {'aucun': 1}
+    adresses distinctes du verrou : 66 ; demandées : 1 ; non demandées : 65 ; demandes hors du verrou : 0
+    adresses du verrou à plusieurs intégrités : 0
+    corps reçus en 200 face à l'intégrité du verrou : conformes 1 ; non conformes 0 ; adresses sans réponse 200 : 65
+    ALTÉRÉ : registry.npmjs.org /debug/-/debug-4.3.4.tgz forme longueur octet 6626 longueur 13252 ; corps envoyé face au verrou : sha512 DIFFÉRENT
+    altérations : 1
+[2026-12-01T20:50:31Z] NV8 : NV5 sous son « got: » recopié (G5), même nom, à travers le proxy qui altère la même archive
+  proxy à terminaison TLS, certificat « bon », altère /debug/-/debug-4.3.4.tgz : port 18462 à l'écoute : 1
+  code 0 ; sortie /nix/store/p3i4di59…-cdx-temoin-n-npm-nv5-npm-deps ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 20
+  « nv-proxy: » 8 ; « couldn't fetch » 0
+  proxy arrêté ; port 18462 à l'écoute : 0
+  chemin /nix/store/p3i4di59…-cdx-temoin-n-npm-nv5-npm-deps : présent, valide, 133 fichier(s), 259 dossier(s) ; dériveur /nix/store/hgvxvr1g…-cdx-temoin-n-npm-nv5-npm-deps.drv ; égal à NV8 : oui ; empreinte NAR enregistrée sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+    journal : {'ALTÉRÉ': 1, 'CONNECT': 17, 'FERMÉ': 17, 'REQ': 66, 'RÉP': 66}
+    CONNECT par cible : {'registry.npmjs.org:443': 1, 'registry.yarnpkg.com:443': 16}
+    REQ : 66 ; méthodes {'GET': 66} ; chemins distincts 66 ; Accept-Encoding {'ae=deflate,gzip,br,zstd': 66}
+    RÉP : 66 ; statuts {'200': 66} ; encodages {'aucun': 66}
+    adresses distinctes du verrou : 66 ; demandées : 66 ; non demandées : 0 ; demandes hors du verrou : 0
+    adresses du verrou à plusieurs intégrités : 0
+    corps reçus en 200 face à l'intégrité du verrou : conformes 66 ; non conformes 0 ; adresses sans réponse 200 : 0
+    ALTÉRÉ : registry.npmjs.org /debug/-/debug-4.3.4.tgz forme longueur octet 6626 longueur 13252 ; corps envoyé face au verrou : sha512 DIFFÉRENT
+    altérations : 1
+    cache : 66 fichiers, 947124 octets, algorithmes des chemins {'sha512': 66} ; empreinte égale au chemin : 65 ; égale à un corps reçu par le proxy (sha1 et sha512) : 65 ; égale à un corps altéré envoyé (sha1 et sha512) : 1
+      empreinte différente du chemin : sha512/3d15851ee494dde0… ; 13252 octets ; égal à un corps altéré envoyé : oui
+[2026-12-01T20:50:33Z] NC0 : consommateur, dépendances sous l'empreinte réelle (NH), témoin positif
+  code 0 ; sortie /nix/store/4949pdjv…-cdx-temoin-n-npm-nc0-0 ; « got: »  ; durée 2 s ; lignes « building » : 2 ; « hash mismatch » : 0
+  lignes préfixées : 0
+    « Validating consistency » : 0
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 0
+    « Making cache writable » : 0
+    « Installing dependencies » : 0
+    « seems to be corrupted » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+  sortie /nix/store/4949pdjv…-cdx-temoin-n-npm-nc0-0 : présent, valide, 578 fichier(s), 127 dossier(s) ; debug 4.3.4 ; entrées de node_modules 62
+[2026-12-01T20:50:35Z] NC1 : consommateur, npmDeps = NV8 (contenu altéré, « got: » recopié)
+  npmDeps de NC1 égal au chemin de NV8 : oui ; à sec : « this derivation will be built:   /nix/store/pq1d8hmx…-cdx-temoin-n-npm-nc1-0.drv  »
+  code 1 ; sortie ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 0
+    « Validating consistency » : 0
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 0
+    « Making cache writable » : 0
+    « Installing dependencies » : 0
+    « seems to be corrupted » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+  sortie /nix/store/w0bvf5hk…-cdx-temoin-n-npm-nc1-0 : absent, invalide
+  chemin de NV8 après NC1 : présent, valide, 133 fichier(s), 259 dossier(s)
+[2026-12-01T20:50:36Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:50:36Z

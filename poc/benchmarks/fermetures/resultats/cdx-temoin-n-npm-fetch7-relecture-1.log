@@ -1,0 +1,42 @@
+2026-12-01T20:51:05Z
+[2026-12-01T20:51:05Z] relecture des journaux bruts de NC0 et NC1
+  nc0 : journal brut nc0.log, sha256 3d4e959a7329ef4e…, 57 lignes ; name cdx-temoin-n-npm-nc0-0 ; pname cdx-temoin-n-npm-nc0
+    lignes préfixées « cdx-temoin-n-npm-nc0-0> » : 0 ; « cdx-temoin-n-npm-nc0> » : 40 ; lignes « building » : 2
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    lignes qui nomment debug : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    lignes de Nix hors préfixe (error, Cannot build) :
+  nc1 : journal brut nc1.log, sha256 d9848de3c2e65446…, 64 lignes ; name cdx-temoin-n-npm-nc1-0 ; pname cdx-temoin-n-npm-nc1
+    lignes préfixées « cdx-temoin-n-npm-nc1-0> » : 0 ; « cdx-temoin-n-npm-nc1> » : 29 ; lignes « building » : 1
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 2
+    « npm error » : 3
+    « npm failed to install dependencies » : 1
+    lignes qui nomment debug : 4
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn tar zlib: invalid distance too far back
+    | npm warn tarball cached data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Refreshing cache.
+    | npm warn tarball tarball data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Trying again.
+    | npm error code ENOTCACHED
+    | npm error request to https://registry.npmjs.org/debug/-/debug-4.3.4.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm error A complete log of this run can be found in: /build/cache/_logs/2026-12-01T20_50_36_135Z-debug-0.log
+    lignes de Nix hors préfixe (error, Cannot build) :
+    ! error: Cannot build '/nix/store/pq1d8hmx…-cdx-temoin-n-npm-nc1-0.drv'.
+[2026-12-01T20:51:06Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:51:06Z

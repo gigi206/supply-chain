@@ -7862,7 +7862,7 @@ Le plan a été relu par le conseiller après une première orientation ; ses de
   - il lance ensuite `prefetch-npm-deps --map-cache`, puis `--fixup-lockfile` (l. 97 à 100), recopie le cache si `makeCacheWritable` est posé (l. 108 à 115), et lance `npm ci` hors ligne (l. 117 à 137).
 - **L2, prefetch-npm-deps** :
   - `Cache::put` écrit à l'index l'intégrité **tirée du verrou** quand le verrou en porte une. Le contenu va sous le chemin tiré de cette intégrité. L'intégrité n'est calculée sur le contenu que si le verrou n'en porte pas (`cacache.rs`, l. 62 à 125) ;
-  - `fixup_lockfile` ne réécrit une intégrité du verrou que si elle diffère de celle de l'index (`main.rs`, l. 251 à 264). `map_cache` lit l'index (l. 325 à 354). Pour une archive du verrou qui porte une intégrité, les deux sont donc égales : rien n'est réécrit.
+  - `fixup_lockfile` ne réécrit une intégrité du verrou que si elle diffère de celle de l'index (`main.rs`, l. 251 à 264). `map_cache` lit l'index (l. 325 à 354). Pour une archive du verrou qui porte une intégrité, les deux sont donc égales : rien n'est réécrit. *(Démenti par les verdicts : vrai pour une entrée à une seule empreinte. Les 71 entrées du verrou à deux empreintes, sha1 et sha512, sont ramenées à leur jeton sha512, comme NV1 l'avait mesuré à la deuxième passe ; « Fixing lockfile » apparaît dans NC0 et NC1. L'entrée de `debug`, à sha512 seule, n'est pas réécrite.)*
 - **L3, npm de la dérivation** :
   - le nodejs de la dérivation `modules` est `b71pp6v8…-nodejs-24.22.3` : npm 11.19.1, pacote 21.5.1, cacache 20.0.4, make-fetch-happen 15.0.6, ssri 13.0.1. `makeCacheWritable` vaut 1, `NIX_NPM_FETCHER_VERSION` 1 ;
   - pacote lit d'abord l'archive au cache par l'intégrité du verrou (`fetcher.js`, l. 190 à 200, 296 à 300) ;
@@ -7956,5 +7956,102 @@ Déjà journalisés, repris tels quels : le choix de `SSL_CERT_FILE` par `fetchN
 Le dossier `certificat` de `n-npm-fetch7` sera effacé après le lancement : aucun script ne le relit.
 
 **À relire avant toute poussée, en plus** : cette passe (comportements de npm, pacote, cacache et `prefetch-npm-deps`) et les messages de ses commits.
+
+**Aucune recommandation.**
+
+## Bornes restantes, sixième passe : verdicts (01/12/2026, 20:54:32 UTC)
+
+**Journaux**, tous sans privilège et de code 0. Le cadrage est commité à 20:50:12 UTC (`4649601a`) :
+
+| Essais | Journal | Note |
+|---|---|---|
+| E5, E6 | [cdx-temoin-n-nix-mismatch-1](resultats/cdx-temoin-n-nix-mismatch-1.log) | de 20:50:18 à 20:50:21 UTC, sans réseau |
+| T7, NV8, NC0, NC1 | [cdx-temoin-n-npm-fetch7-1](resultats/cdx-temoin-n-npm-fetch7-1.log) | de 20:50:25 à 20:50:36 UTC ; NV8 à 20:50:31, NC0 à 20:50:33, NC1 à 20:50:35 UTC |
+| NC0, NC1 : comptes des lignes préfixées | [cdx-temoin-n-npm-fetch7-relecture-1](resultats/cdx-temoin-n-npm-fetch7-relecture-1.log) | à 20:51:05 UTC, sans réseau, sur les journaux bruts gardés |
+| la même, complétée du verrou | [cdx-temoin-n-npm-fetch7-relecture-2](resultats/cdx-temoin-n-npm-fetch7-relecture-2.log) | à 20:53:59 UTC : forme des intégrités du verrou, intégrité de `debug` face à celle que nomme npm |
+
+**Erreur de montage, corrigée par relecture** : le journal `n-npm-fetch7-1` ne compte aucune ligne préfixée pour NC0 et NC1. Le script cherchait le préfixe « `<name>`> », dont le nom porte la version (`-0`). Or Nix préfixe les lignes par le nom sans version (`cdx-temoin-n-npm-nc0`).
+- Les journaux bruts de Nix, gardés dans `~/.cache`, sont relus par [`n-npm-fetch7-relecture.sh`](cdx-temoins/n-npm-fetch7-relecture.sh), avec les comptes du cadrage, inchangés ; chaque somme est relevée.
+- Le script corrigé porte une note datée ; NC0 et NC1 ne sont pas rejouées.
+- Le code de sortie, l'état des chemins et la sortie de NC0 viennent du journal `n-npm-fetch7-1`.
+
+| Essai | Prédit (résumé) | Mesuré | Verdict |
+|---|---|---|---|
+| E5 | code 1 ; 1 « hash mismatch in fixed-output derivation » ; 12 « ne: » ; `/etc/ssl/certs` : `ca-certificates.crt` seul, 180 744 octets, `67518dcdea3c2d09…` ; **chemin demandé présent, invalide, jeton du journal** ; **chemin du vrai hash présent, valide, jeton du journal, dériveur E5** ; jetons identiques, **inodes différents** ; empreintes NAR égales au `got:` et à celle enregistrée | exactement. `got:` `sha256-z25AU7Jn…` ; chemin demandé `6ky17hf8…`, chemin du vrai hash `58l97by5…` ; inodes 43 215 et 43 226 ; 0 s | tenu |
+| E6 | dérivation différente, sortie = chemin du vrai hash de E5 ; rien à construire ; code 0 ; **0 « building »**, 0 « ne: » ; jeton inchangé ; dériveur toujours E5 | exactement : dérivation `nx8vav4m…`, sortie `58l97by5…`, dériveur `m9awpivg…` (E5) ; 0 s | tenu |
+| T7 | 200, 13 252 octets, corps **non conforme**, égal au corps ALTÉRÉ ; amont conforme ; octet 6 626, forme « longueur » | exactement | tenu |
+| NV8 | **code 0** ; 1 « building » ; 0 « hash mismatch » ; 8 « nv-proxy: », 0 « couldn't fetch » ; `p3i4di59…` **valide**, dériveur NV8, NAR G5 ; CONNECT vers les deux registres ; 66 REQ, 66 RÉP 200 conformes ; **1 ALTÉRÉ** ; cache : 66 fichiers, 65 égaux à leur chemin, 1 égal au corps altéré | exactement : 17 CONNECT (16 vers registry.yarnpkg.com, 1 vers registry.npmjs.org) ; ALTÉRÉ sur `debug-4.3.4.tgz`, octet 6 626 ; le fichier `sha512/3d15851ee494dde0…` est le corps altéré ; 1 s | tenu |
+| NC0 | **code 0** ; 2 « building » ; « Validating consistency » 1, « out of date » 0, **« Fixing lockfile » 0**, « Making cache writable » 1, « Installing dependencies » 1, « corrupted » 0, « npm error » 0, « npm failed » 0 ; sortie valide, `debug` 4.3.4 | tout, sauf **« Fixing lockfile » 1**. Sortie `4949pdjv…`, 62 entrées dans `node_modules` ; 2 s | **écart** (« Fixing lockfile ») |
+| NC1 | **code 1** ; 1 « building » ; « Validating consistency » 1, « out of date » 0, **« Fixing lockfile » 0**, « Making cache writable » 1, « Installing dependencies » 1, **au moins une « seems to be corrupted » qui nomme `debug`**, au moins une « npm error », « npm failed to install dependencies » 1 ; sortie absente ; **chemin de NV8 toujours valide** | tout, sauf **« Fixing lockfile » 1**. 2 « seems to be corrupted », 3 « npm error » ; code final de npm `ENOTCACHED` (sans prédiction) ; 1 s | **écart** (« Fixing lockfile ») ; **critère : refus par npm** |
+
+**Un écart, le même dans NC0 et NC1** : « Fixing lockfile » apparaît une fois, alors que le cadrage prédisait 0.
+- **Cause, déjà mesurée** : 71 des 72 entrées du verrou portent deux empreintes, sha1 et sha512. Une seule, celle de `debug`, porte sha512 seule (`n-npm-fetch7-relecture-2`). À la deuxième passe, sur le même verrou, NV1 a observé que `--fixup-lockfile` ramène ces 71 entrées à leur seul jeton sha512 et laisse l'autre telle quelle.
+- **Ce qui manquait au cadrage** : la lecture L2 concluait que l'intégrité de l'index et celle du verrou sont égales. C'est vrai pour une entrée à une seule empreinte, pas pour une entrée à deux. Le choix du jeton par `prefetch-npm-deps` (`parse`) n'est pas relu ici ; NV1 en a mesuré l'effet.
+- **Effet sur NC1** : aucun. L'entrée de `debug` n'est pas réécrite. L'intégrité que nomme npm, `sha512-PRWFHuSU…`, est celle du verrou de la source ; en hexadécimal, elle commence par `3d15851ee494dde0`, le chemin du fichier altéré du cache (`n-npm-fetch7-relecture-2`).
+
+**Hors prédiction** :
+- liens du fichier jeton de E5 : 1 pour l'original sous l'empreinte demandée, 2 pour la copie sous le vrai hash. Cela s'accorde avec l'optimisation du store (`auto-optimise-store` à `true`), qui n'est pas lue au-delà de son appel ;
+- **NC1, ordre des messages** :
+  - d'abord « npm warn tar zlib: invalid distance too far back » ;
+  - puis « cached data for debug@… (sha512-PRWFHuSU…) seems to be corrupted. Refreshing cache. » ;
+  - puis « tarball data for debug@… seems to be corrupted. Trying again. » ;
+  - enfin `ENOTCACHED`, « cache mode is 'only-if-cached' but no cached response is available ».
+
+  Le message de zlib dit que la décompression a cassé : le bit inversé est au milieu du flux compressé. pacote tient pour données corrompues `EINTEGRITY` et `Z_DATA_ERROR`, code des erreurs de zlib (`fetcher.js`, l. 252 à 254, journal `n-bornes7-lecture-1`). Que l'erreur relevée porte ce code est déduit : il n'est pas écrit au journal. **Le premier signal relevé est donc l'erreur de zlib, non le contrôle d'intégrité seul** ;
+- « lignes qui nomment debug » : 4 dans NC1. L'une est le nom du journal de npm (`…-debug-0.log`) ; trois nomment l'archive.
+
+**Ce que la passe établit**, sur ces essais seulement :
+- **Nix, FOD dont l'empreinte ne concorde pas** (E5, lecture L4) :
+  - sous l'empreinte demandée reste **l'original**, invalide, sorti du bac à sable par le nettoyage ;
+  - sous le vrai hash, **une copie**, valide : même contenu (jetons et empreintes NAR égaux), inodes différents.
+  - La raison, restée « lue en partie » à la cinquième passe, est ainsi lue et mesurée. Nix enregistre la copie avant de contrôler l'empreinte, pour qu'on n'ait pas à tout récupérer de nouveau en recopiant le `got:` (commentaire l. 1941 à 1946).
+- **Nix, `got:` recopié** (E6) : sous ce `got:`, même nom, **rien n'est reconstruit**. Nix rend le chemin déjà valide, dont le dériveur reste la dérivation de l'empreinte fausse. Un contenu reçu à la première construction devient ainsi, sans nouvelle récupération, le résultat sous l'empreinte recopiée.
+- **Nix, `ssl-cert-file` du démon** (E5, L5) :
+  - la FOD voit, sous `/etc/ssl/certs/ca-certificates.crt`, le fichier de même nom du poste, de même taille et de même somme, et non le paquet du profil par défaut ;
+  - avec l'unité sans `Environment` et `nix.conf` sans clé, cela s'accorde avec la valeur par défaut lue ;
+  - l'environnement réel du processus démon reste non lu (privilège).
+- **npm, `got:` de NV5 recopié** (NV8, NC0, NC1) :
+  - **Nix accepte** : sous G5, la FOD aboutit avec le contenu altéré, valide (NV8). Ici, celui qui altère était encore là. Dans le cas où la copie de NV5 serait restée dans le store, E6 montre que rien ne serait même récupéré ;
+  - **npm refuse à l'installation** : NC1 échoue sur `debug`, sous l'intégrité sha512 du verrou, alors que NC0, même recette sur le cache conforme, réussit. **Critère du cadrage : refus par npm.** L'archive altérée n'atteint pas `node_modules` ;
+  - la sortie de la FOD altérée, elle, reste **valide dans le store** après NC1.
+  - **Pour `gomod`, la même marche passait** (T1B, deuxième passe : ligne `go.sum` absente et `GOSUMDB=off`). Pour npm, c'est l'intégrité du verrou, relue à l'installation, qui arrête l'altération.
+
+**Bornes** :
+- un scénario npm, une seule archive altérée, un seul bit, au milieu du flux compressé ;
+- le refus de NC1 passe d'abord par zlib : **le contrôle d'intégrité seul n'est pas isolé**. Une altération qui garde un flux gzip valide (par exemple dans l'en-tête, hors de tout contrôle de gzip) l'isolerait ; elle n'est pas mesurée ;
+- une entrée du verrou **sans intégrité** reste lue, non mesurée. L'index porterait alors l'empreinte du contenu reçu (`cacache.rs`, l. 76 à 83). C'est l'analogue, pour npm, de la ligne `go.sum` absente ;
+- les consommateurs autres que `npm ci` (un outil qui lirait le cache ou la sortie de la FOD) ne sont pas mesurés. Que le SBOM de cyclonedx-npm, fait après l'installation, manque est déduit de l'échec, non mesuré ;
+- Nix 2.34.9, un poste ; npm 11.19.1.
+
+**Restent non mesurés**, sans prétendre à l'exhaustivité :
+- la FOD elle-même sous un DNS ou un pare-feu changés : **sans privilège, cela ne se mesure plus** ;
+- le paquet privé de yarn 4 : **borne composée, non lancée** ;
+- `gomod` : le lien entre le tunnel vers storage.googleapis.com et une redirection ;
+- npm : le contrôle d'intégrité seul, avec un flux gzip resté valide ; une entrée sans intégrité ;
+- Nix : l'environnement du processus démon (privilège).
+
+Ce qui revient au propriétaire ne change pas :
+- deb et rpm ;
+- la place dans la plateforme ;
+- la consommation par la 05 et la 06 ;
+- `NIX_HASHED_MIRRORS` par l'environnement du démon ;
+- la décision sur le constat M2.
+
+S'y ajoute la relecture de cette passe avant toute poussée.
+
+**Sur le poste** :
+- **dans le store**, copies de banc relevées en mode sec : [cdx-temoin-n-bornes7-nettoyage-sec-1](resultats/cdx-temoin-n-bornes7-nettoyage-sec-1.log), à 20:52:41 UTC, script [`n-bornes7-nettoyage.sh`](cdx-temoins/n-bornes7-nettoyage.sh). Toutes sont sans racine, et les valides sans référent hors de la liste :
+  - E5 : l'original invalide `6ky17hf8…` et la copie valide `58l97by5…` (NAR de 488 octets) ;
+  - NV8 : `p3i4di59…`, **valide, au contenu altéré** (NAR de 1 081 792 octets) ;
+  - NC0 : ses dépendances conformes `y1c2b2in…` (NAR de 1 081 792 octets) et sa sortie `4949pdjv…` (NAR de 4 121 648 octets).
+
+  L'effacement de ces cinq chemins est demandé au propriétaire. Le mode `lancer` du script ne sera joué que sur son accord.
+- **dans `~/.cache/supply-chain-argo-l3/`** :
+  - `cdx-temoins/n-nix-mismatch` et `n-npm-fetch7` sont gardés : journaux bruts, que relit `n-npm-fetch7-relecture.sh`, et copie du scénario, que relit `n-bornes7-nettoyage.sh` ;
+  - le dossier `certificat` de `n-npm-fetch7`, qui portait le certificat de banc et sa clé, est **effacé** (20:52:12 UTC) : aucun script ne le relit.
+
+**À relire avant toute poussée, en plus** :
+- cette passe, NC1 surtout (comportements de npm, pacote, cacache et `prefetch-npm-deps`) ;
+- les messages des commits `4b037371` (lectures), `4649601a` (cadrage) et de ces verdicts.
 
 **Aucune recommandation.**

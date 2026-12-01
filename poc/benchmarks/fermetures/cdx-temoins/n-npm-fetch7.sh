@@ -18,6 +18,9 @@
 # (réécrit après le premier passage à sec, n-npm-fetch7-sec-1 : la NV7 de ce passage, sous l'empreinte fausse, avait le
 #  paquet cacert pour SSL_CERT_FILE et aurait refait NV4, refus de certificat déjà mesuré ; elle est retirée. Le témoin sans
 #  réseau de ce passage avait ses arguments décalés ; il est corrigé)
+# (corrigé après le journal n-npm-fetch7-1 : construire_c cherchait le préfixe « <name>> », avec la version « -0 », alors
+#  que Nix préfixe les lignes par le nom sans version ; le journal n'a donc aucune ligne préfixée pour NC0 et NC1. Les
+#  comptes sont faits sur les journaux bruts gardés par n-npm-fetch7-relecture.sh. construire_c prend maintenant pname)
 source "$(dirname "$0")/commun.sh"
 mode=${1:-sec}
 T=$W/n-npm-fetch7; O=$T/sorties; C=$T/certificat
@@ -122,7 +125,7 @@ echo "  chemin $(echo "$g5" | court) : $(etat "$g5") ; dériveur $(nix-store -q 
 analyse "$O/mitm-nv8.log" "$([ -d "$g5/_cacache/content-v2" ] && echo "$g5/_cacache/content-v2" || echo -)"
 
 construire_c() { # cas dérivation
-  local n s; n=$(jq -r '.env.name' "$O/$1.json")
+  local n s; n=$(jq -r '.env.pname' "$O/$1.json")
   construire "$1" "$2" "$n"
   for m in 'Validating consistency' 'npmDepsHash is out of date' 'Fixing lockfile' 'Making cache writable' 'Installing dependencies' 'seems to be corrupted' 'npm error' 'npm failed to install dependencies'; do
     printf '    « %s » : %s\n' "$m" "$(prefixees "$1" "$n" | grep -c "$m")"
