@@ -1,0 +1,26 @@
+2026-12-01T18:28:23Z
+[2026-12-01T18:28:23Z] mode lancer ; 2 chemins ; NV0 = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  place du store avant : 112316M 54873M
+  /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1001843 octets selon du
+  /nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps : présent, invalide ; racines - ; référents hors liste - ; 0 octets selon du
+[2026-12-01T18:28:24Z] effacement : nix-store --delete, liste entière
+  code 0
+  | finding garbage collector roots...
+  | deleting '/nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps'
+  | deleting '/nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps'
+  | deleting unused links...
+  | note: hard linking is currently saving 5.5 GiB
+  | 2 store paths deleted, 24.8 KiB freed
+[2026-12-01T18:28:27Z] après
+  /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps : absent, invalide
+  /nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps : absent, invalide
+  gardé /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules : présent, valide
+  gardé /nix/store/iqip331m…-source : présent, valide
+  gardé /nix/store/1zfkhshp…-proxy-altere : présent, valide
+  gardé /nix/store/qifm4v9s…-proxy-altere : présent, valide
+  gardé /nix/store/sj2wpjg6…-proxy-altere : présent, valide
+  gardé /nix/store/xva2p4hq…-proxy-altere : présent, valide
+  place du store après : 112315M 54874M
+[2026-12-01T18:28:27Z] fin
+CODE DE SORTIE 0
+2026-12-01T18:28:27Z

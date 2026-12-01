@@ -1,0 +1,8 @@
+2026-12-01T18:28:18Z
+[2026-12-01T18:28:18Z] mode sec ; 2 chemins ; NV0 = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  place du store avant : 112332M 54858M
+  /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1001843 octets selon du
+  /nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps : présent, invalide ; racines - ; référents hors liste - ; 0 octets selon du
+[2026-12-01T18:28:18Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T18:28:18Z

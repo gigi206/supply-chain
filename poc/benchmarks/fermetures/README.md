@@ -7517,3 +7517,34 @@ Les corrections sont faites en place, marquées en italique :
 **À relire avant toute poussée, en plus** : les messages des commits `de4a35b8` (cadrage), `371ce55b` (verdicts, qui nomme l'écart retiré de GRJ) et de ce commit de corrections.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (01/12/2026, 18:28:44 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les deux copies de banc de NV3 et NV4.
+
+**Journaux** : [cdx-temoin-n-bornes5-nettoyage-sec-1](resultats/cdx-temoin-n-bornes5-nettoyage-sec-1.log) et [-1](resultats/cdx-temoin-n-bornes5-nettoyage-1.log), de 18:28:18 à 18:28:27 UTC, script [`n-bornes5-nettoyage.sh`](cdx-temoins/n-bornes5-nettoyage.sh), sans privilège.
+
+**Liste** : 2 chemins, recalculés comme dans la relecture. Le script s'arrête si l'ancienne sortie `ciqkgcyx…`, la source `iqip331m…` ou un proxy altéré y figure. Elle compte :
+- NV3, la sortie valide sous NH (`rhw9s654…`) ;
+- NV4, le chemin invalide sous l'empreinte fausse (`dkfcf452…`).
+
+**Avant** (mode sec, puis mode lancer) :
+- les 2 chemins sont présents ;
+- NV3 est valide, avec 0 racine et 0 référent hors de la liste, et 1 001 843 octets selon `du` ;
+- NV4 est invalide, avec 0 octet selon `du`.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 2 store paths deleted, 24.8 KiB freed ». Ce chiffre est très en dessous de la taille de NV3 selon `du`. Que les fichiers de NV3 aient partagé leurs inodes avec d'autres chemins du store, par les liens durs que Nix dit lui faire économiser, est **déduit, non relevé**.
+
+**Après** :
+- les 2 chemins sont absents ;
+- l'ancienne sortie, la source et les quatre proxys altérés sont présents et valides ;
+- place utilisée du système de fichiers du store (`df`) : 112 316 Mo avant le mode lancer, 112 315 Mo après. Ce système de fichiers change aussi hors de ces essais : l'écart n'est pas attribué à l'effacement seul.
+
+**Effacé aussi, hors du store, avant l'accord** : le dossier `certificat` de `~/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch5`, qui portait le certificat et la clé de banc. C'est un dossier de banc à moi, qu'aucun script ne relit : `n-npm-fetch5.sh` le refait à chaque lancement.
+
+**Gardés** :
+- les entrées ;
+- les proxys altérés, les sources au `go.sum` changé, les dérivations ;
+- les dossiers `n-gosum7`, `n-gosum7-direct` et `n-npm-fetch5` de `~/.cache/supply-chain-argo-l3/cdx-temoins/`, que lisent les relectures.
+
+**Aucune recommandation.**
