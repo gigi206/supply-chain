@@ -44,3 +44,16 @@ Bilan prédit : 9 OK, 0 KO. Durée : une seconde.
 
 Non couvert : le push lui-même (compte `poc-replay`), `lire_vsa`, et la validité d'une VSA datée du 30/11 pour la porte après
 le rejeu (B14).
+
+## Résultat (note de 2026-12-01T10:59:29Z)
+
+Passage unique lancé à 10:59:17Z sur le dépôt `9c39d9e6`. Journal : [rejeu-go-amont-b13-banc.log](rejeu-go-amont-b13-banc.log).
+Bilan : 9 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- M : les trois lignes `printf` de `etape_pousser_vsa` reconstruisent le manifeste à l'octet près. Elles prennent le bundle de
+  git (2 571 octets) et le sujet `17cc214b` (400 octets), et le digest obtenu est `5bca79d7`.
+- J : l'appel tel quel est refusé, puisque le journal existe, et les deux étapes écrivent sous `07d/e9`.
+
+Verdict : **B13 tenue à sec**, sous condition de B10. La VSA `5bca79d7` est re-poussable telle quelle si le deb redonne
+`17cc214b`. B13 extrait `etape_pousser_vsa` et `etape_lire_vsa`, avec deux substitutions : le chemin `07d/e9` et le
+journal. Le push garde son accord nommé (`POUSSER_VSA=1`).

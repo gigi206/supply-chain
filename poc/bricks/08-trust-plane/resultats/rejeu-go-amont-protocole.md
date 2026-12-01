@@ -327,3 +327,16 @@ pas repris, car il fait basculer un état existant. `APP_REF` (`f5e6bcb0`) est r
 `s6a.sh` relève de B14.
 
 Suite de l'ordre de travail : B13 (VSA), B14 (porte), puis D1 à D4.
+
+## Additif (note de 2026-12-01T10:59:29Z) : B13 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b13-predictions.md) (`9c39d9e6`) : 9 OK sur 9. Le manifeste de la VSA, reconstruit par
+les lignes de `rejeu-go-4.sh pousser_vsa` avec le bundle de git et le sujet `17cc214b`, est identique à l'octet près au
+manifeste poussé le 30/11 (`5bca79d7`). Aucun champ ne dépend de la date. La VSA se re-pousse donc sans être refaite, si B10
+redonne `17cc214b`.
+
+`rejeu-go-4.sh` n'est pas appelable tel quel : son journal existe, et il écrit sous `07d/e9`. Le script frère extrait les
+deux étapes et ne change que ce chemin et le journal. Ouvert pour B14 : une VSA datée du 30/11 est-elle admise par la porte
+après le rejeu ?
+
+Suite de l'ordre de travail : B14 (porte), puis D1 à D4. Le relevé du scan planifié passe en premier après 11:15Z.

@@ -1,0 +1,17 @@
+# rejeu-go-amont-b13-banc.sh, 2026-12-01T10:59:17Z, dépôt 9c39d9e6
+## A  entrées
+OK   A1 rejeu-go-4.sh : sha256 : 8dc5448bde1adda00cc8a3a69e60c31c196cd512d3aeeeb70e6ca8e6b4dc4be6
+OK   A2 bundle, énoncé et manifeste archivés sans modification hors commit : 0
+OK   A3 manifeste archivé : sha256 : sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75
+bundle : sha256 f2462c3502a372cb…, 2571 octets
+## M  manifeste reconstruit par les lignes de etape_pousser_vsa
+OK   M1 lignes printf extraites, contenues telles quelles (3 lignes) : True
+descripteur du sujet (forme de etape_pousser_vsa) : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6", "size": 400}
+OK   M2 sujet du manifeste archivé : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   M3 manifeste reconstruit = manifeste archivé (octets) : identiques
+OK   M4 digest du manifeste reconstruit : sha256:5bca79d71aeda433773d5d639fe4f9ed510e4b5ed25151c393175eb048de8a75
+## J  appel tel quel
+OK   J1 journal e9-pousser_vsa.log déjà présent (rejeu-go-4.sh refuse) : présent
+OK   J2 chemins littéraux sous ~/.cache/supply-chain-poc/07d/e9 dans etape_pousser_vsa et etape_lire_vsa : présents
+dossier du banc effacé : oui
+bilan : 9 OK, 0 KO
