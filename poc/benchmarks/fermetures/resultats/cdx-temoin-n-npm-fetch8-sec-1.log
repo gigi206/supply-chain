@@ -1,0 +1,21 @@
+2026-12-01T21:30:14Z
+[2026-12-01T21:30:14Z] mode sec ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; G5 (journal cdx-temoin-n-npm-fetch6-1.log) : sha256-BwhPNujjIKWKGyWx/t/iOJCUZwtFst5rix5G0TPoGuI=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch8/src
+  verrou identique à celui de la sixième passe : oui ; lockfileVersion 3 ; entrées hors racine 72 ; sans intégrité 0
+  verrou NS : entrées sans intégrité node_modules/debug ; égal au verrou d'origine une fois l'intégrité de debug retirée des deux : oui ; autres fichiers de la source identiques : oui
+  NS0 : /nix/store/b85gq68f…-cdx-temoin-n-npm-ns0-npm-deps.drv ; NS1 : /nix/store/hiis78r7…-cdx-temoin-n-npm-ns1-npm-deps.drv ; NV9 : /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv
+  clés d'env qui diffèrent entre NS0 et NS1 : name out src ; SSL_CERT_FILE de NS0 : /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt
+  clés d'env qui diffèrent entre NV5 (recalculée) et NV9 : name out ; NV5 égale à celle du journal cdx-temoin-n-npm-fetch6-1.log : oui ; SSL_CERT_FILE de NV9 : /no-cert-file.crt
+  NC0 : /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv ; égale à la NC0 de la sixième passe (préfixe du journal n-npm-fetch7-1) : oui ; npmDeps /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps
+  à sec, /nix/store/b85gq68f…-cdx-temoin-n-npm-ns0-npm-deps.drv : « this derivation will be built:   /nix/store/b85gq68f…-cdx-temoin-n-npm-ns0-npm-deps.drv  »
+  à sec, /nix/store/hiis78r7…-cdx-temoin-n-npm-ns1-npm-deps.drv : « this derivation will be built:   /nix/store/hiis78r7…-cdx-temoin-n-npm-ns1-npm-deps.drv  »
+  à sec, /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv : « this derivation will be built:   /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv  »
+  à sec, /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv : « these 2 derivations will be built:   /nix/store/lmfp7hxm…-cdx-temoin-npm-fetch-0-npm-deps.drv   /nix/store/1nrwqpdp…-cdx-temoin-n-npm-nc0-0.drv  »
+  ports à l'écoute : 18462 0 ; 18465 0
+  adresse à altérer dans le verrou : 1 entrée(s)
+  certificat de banc : openssl code 0 ; subject=CN=banc-mitm-fermetures ; clé : droits 600 ; dossier : droits 700
+[2026-12-01T21:30:19Z] témoin sans réseau du mode gzip de proxy-mitm.py
+  membre package/src/index.js, octet 13, 0x73 -> 0x72 ; position dans le tar 1549 ; octets différents après décompression : [1549] ; longueurs des tar égales : oui ; archive altérée relue : [('package/package.json', 31), ('package/src/index.js', 27), ('package/README.md', 4)] ; deux appels identiques : oui
+[2026-12-01T21:30:19Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T21:30:19Z

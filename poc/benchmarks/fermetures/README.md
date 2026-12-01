@@ -8139,3 +8139,107 @@ Le conseiller n'a pas relu cette passe : c'est à savoir pour cette relecture.
 - dans `~/.cache/supply-chain-argo-l3/`, le dossier `cdx-temoins/n-npm-fetch7` (journaux bruts et copie du scénario), que relisent `n-npm-fetch7-relecture.sh` et `n-bornes7-lecture2.sh`.
 
 **Aucune recommandation.**
+
+## Bornes restantes, septième passe : cadrage et prédictions (01/12/2026, 21:32:20 UTC)
+
+**Lecture de la demande** : « continue », après une nouvelle compaction de la session. C'est lu comme aux passes précédentes : mesurer, sans privilège, ce qui reste mesurable dans la liste « Restent non mesurés » de la sixième passe, et rien d'autre.
+- **Sont repris** :
+  - `gomod` : la construction qui consomme la FOD de T1B ;
+  - npm : le contrôle d'intégrité seul, sur une archive altérée qui reste un gzip et un tar valides ;
+  - npm : une entrée du verrou sans intégrité.
+- **Ne sont pas lancés** :
+  - la FOD elle-même sous un DNS ou un pare-feu changés, qui demande un privilège ;
+  - le paquet privé de yarn 4, qui demande d'envoyer un nom privé au registre public ;
+  - le lien entre le tunnel vers storage.googleapis.com et une redirection : le conseiller l'a tenu pour le point le moins utile à la sixième passe, et le mesurer demanderait de passer go par le proxy à terminaison TLS ;
+  - l'environnement du processus démon, qui demande un privilège.
+
+**Conseiller** : indisponible à cette passe, l'appel fait avant le cadrage a été refusé. Le plan n'a donc pas été relu par lui. Les verdicts seront relus par un sous-agent en lecture seule, comme à la sixième passe.
+
+**Lectures**, sans privilège ni réseau, avant toute prédiction :
+- commit `59ff0e62` : journal [cdx-temoin-n-bornes8-lecture-1](resultats/cdx-temoin-n-bornes8-lecture-1.log), script [`n-bornes8-lecture.sh`](cdx-temoins/n-bornes8-lecture.sh), avec [`go-chaine-imports.py`](cdx-temoins/go-chaine-imports.py) ;
+- puis, ajoutées après, deux lectures : journal [cdx-temoin-n-bornes8-lecture2-1](resultats/cdx-temoin-n-bornes8-lecture2-1.log), script [`n-bornes8-lecture2.sh`](cdx-temoins/n-bornes8-lecture2.sh).
+
+Ce qu'elles donnent :
+- **L1, buildGoModule** (`module.nix`) :
+  - `goModules` est un attribut de la dérivation (l. 79). Sa FOD prend la source de la dérivation (l. 105) et a des attributs structurés (l. 103) ;
+  - avec `proxyVendor`, `GOFLAGS` ne reçoit que `-trimpath`. Il n'a pas de `-mod=` (l. 240 à 250) ;
+  - la configuration pose `GOPROXY=off` et `GOSUMDB=off`, puis `GOPROXY=file://$goModules` (l. 263 à 284).
+- **L2, go 1.27.4 de la dérivation** :
+  - sans dossier `vendor`, `-mod` vaut `readonly` par défaut (`init.go`, l. 1599 à 1656) ;
+  - en `readonly`, go refuse un module dont `go.sum` n'a pas de ligne `h1:`, **avant tout téléchargement** (`import.go`, l. 820 à 822 et 830 à 832). Le message est « missing go.sum entry for module providing package … » (l. 193) ;
+  - si la ligne est là, go compare l'empreinte du zip téléchargé : « verifying …: checksum mismatch », puis « SECURITY ERROR » (`fetch.go`, l. 915 à 942 et 1171 à 1179) ;
+  - `GOSUMDB=off` ne retire que la consultation de la base de sommes (l. 888 à 894).
+- **L3, chaîne d'imports**, lecture approchée sans étiquettes de construction : `cmd/traefik` → `pkg/provider/acme` → `lego/v5/providers/dns` → `…/gcloud` → `google.golang.org/api/dns/v1` → `…/api/internal` (`creds.go`) → `cloud.google.com/go/auth/oauth2adapt`, le module altéré de T1B. La source n'a pas de dossier `vendor` ; son `go.mod` dit `go 1.27.0`. Son `go.sum` porte deux lignes de ce module, l. 18 (zip) et 19 (`/go.mod`).
+- **L4, T1B tel que mesuré** :
+  - GR retire la l. 18 ;
+  - le zip altéré a une ligne de commentaire de plus dans `internal/version.go` ; son `h1:` est `DNRXq2k…` ;
+  - X vaut `sha256-WpEpVQ9o…`. La dérivation est `kykjiv50…`, la sortie `lf5gq2i3…`, effacée depuis ;
+  - le consommateur de la recette (témoin X3' de test2) est construit et valide. Son `goModules` est l'ancienne sortie, son `GOFLAGS` « -trimpath ».
+- **L5 et L8, prefetch-npm-deps** :
+  - pour un verrou v2 ou v3, seules les entrées qui ont une adresse `resolved` sont gardées (`lock.rs`, l. 53 à 73) ;
+  - pour une entrée qui ne vient pas de git, `integrity` est exigée par un `expect` : « non-git dependencies should have associated integrity » (`parse/mod.rs`, l. 172 à 178) ;
+  - le verrou est lu (`parse::lockfile`, `main.rs`, l. 422) avant toute récupération d'archive (l. 450 à 468) ou de packument (l. 470 à 478) ;
+  - le calcul d'intégrité de `Cache::put` (sixième passe, L2) ne sert donc qu'aux entrées git et aux packuments, qui n'ont pas d'intégrité (`main.rs`, l. 164).
+- **L6 et L9, importNpmLock** : pour une adresse http(s), `fetchurl { url = module.resolved; hash = module.integrity; }`, sans contrôler que `integrity` existe (l. 52 à 59). Chaque résultat va dans le verrou réécrit (l. 135 et 142), puis dans un `toJSON` de la dérivation (l. 175).
+- **L7, npm** :
+  - pacote tient une archive pour corrompue sur `EINTEGRITY` ou `Z_DATA_ERROR` (`fetcher.js`, l. 253, rappel de `n-bornes7-lecture-1`) ;
+  - le verrou du scénario a 72 entrées hors racine. Aucune n'est sans intégrité, et 71 ont deux empreintes ; celle de `debug` n'a qu'un sha512.
+
+**Bancs** :
+- `gomod` : [`n-gomod-conso.sh`](cdx-temoins/n-gomod-conso.sh) et [`n-gomod-conso.nix`](cdx-temoins/n-gomod-conso.nix), nouveaux. La recette de traefik de X3' n'a que trois attributs remplacés : `pname`, `src` (celle de T1B ou celle d'origine) et `goModules` (la FOD de T1B ou l'ancienne sortie). Le `go.sum` de GR et le proxy altéré sont refaits par `n-gosum4.sh` en mode sec.
+  - Passage à sec `n-gomod-conso-sec-1` : sa comparaison des sources lisait `env`, alors que la FOD de T1B range sa source dans `structuredAttrs` ; corrigé.
+  - Passage `n-gomod-conso-sec-2` :
+    - T1B recalculée égale à celle du journal ;
+    - témoin neutre (`goModules` remis à sa valeur) égal à la recette d'origine ;
+    - GC0 et GC1 ont la source de T1B, GC2 celle d'origine ;
+    - GC1 et GC2 ont la sortie de T1B, GC0 l'ancienne sortie.
+- **npm** : [`n-npm-fetch8.sh`](cdx-temoins/n-npm-fetch8.sh), nouveau, avec :
+  - [`proxy-mitm.py`](cdx-temoins/proxy-mitm.py), complété d'un mode gzip (note datée). Il altère d'un bit le milieu des données du premier membre `.js` et recompresse ; les en-têtes tar ne changent pas ;
+  - [`proxy-mitm-essai-gzip.py`](cdx-temoins/proxy-mitm-essai-gzip.py), son témoin sans réseau ;
+  - [`npm-gzip-controle.py`](cdx-temoins/npm-gzip-controle.py).
+
+  Passage à sec `n-npm-fetch8-sec-1` :
+  - le verrou NS ne diffère du verrou d'origine que par l'intégrité de `debug` ;
+  - NS0 et NS1 ne diffèrent que par `name` et `src`, NV5 et NV9 que par `name` ;
+  - NC0 est égale à celle de la sixième passe ;
+  - le témoin sans réseau altère un seul octet des données du membre `.js`, et l'archive se relit.
+
+**Prédictions** (écrites avant tout lancement ; « préfixées » = lignes du journal de Nix au nom de la dérivation) :
+
+| Essai | Ce qu'il fait | Prédit |
+|---|---|---|
+| GC0 | source de T1B (sans la ligne), modules d'origine | code ≠ 0 ; « missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt » ≥ 1 ; « checksum mismatch » 0 ; sortie absente ; traefik pas compilé |
+| GC1 | source de T1B, FOD de T1B | T1B reconstruite (1 « building »), valide, dériveur `kykjiv50…`, zip du module égal au zip altéré ; puis le même refus que GC0, au même message |
+| GC2 | source d'origine (avec la ligne), FOD de T1B | T1B non reconstruite ; code ≠ 0 ; « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2k…`, `go.sum: h1:BKLDdbWS…` ; « SECURITY ERROR » ≥ 1 ; « missing go.sum entry » 0 ; sortie absente |
+| T8 | `debug-4.3.4.tgz` tiré directement, puis à travers le proxy en mode gzip | deux curl à code 0, statut 200 ; une ligne ALTÉRÉ forme gzip et une MEMBRE ; les deux archives se décompressent et se lisent ; mêmes membres ; **un seul octet** diffère, dans les données d'un `.js` ; référence égale au sha512 du verrou, altérée non |
+| NS0 | verrou d'origine, empreinte fausse, proxy journal | code 1 ; « hash mismatch » ≥ 1 ; `got:` = NH ; tunnels ouverts ≥ 1 |
+| NS1 | verrou sans l'intégrité de `debug`, empreinte fausse, proxy journal | code 1 ; « non-git dependencies should have associated integrity » ≥ 1 et « panicked » ≥ 1 (préfixées) ; « hash mismatch » 0 ; aucun `got:` ; **tunnels ouverts 0** |
+| IL0 | importNpmLock évalué, verrou d'origine | code 0, un `drvPath` |
+| IL1 | importNpmLock évalué, verrou sans l'intégrité de `debug` | code ≠ 0 ; « attribute 'integrity' missing » ≥ 1 |
+| NV9 | verrou d'origine, empreinte réelle NH, nom neuf, proxy en mode gzip | code 1 ; « hash mismatch » ≥ 1 ; `got:` G9 différente de NH et de G5 ; une ligne ALTÉRÉ et une MEMBRE ; copie valide sous G9, dériveur NV9 ; au cache, un fichier égal au corps altéré, sous un chemin dont il n'a pas l'empreinte |
+| NC0 | consommateur sous NH | code 0 ; comptes de la sixième passe (Validating, Fixing lockfile, Making cache writable, Installing : 1 chacun) ; `debug` 4.3.4 ; 62 entrées de `node_modules` |
+| NIC1 | consommateur, `npmDeps` = FOD de NV9 sous G9 | code ≠ 0 ; « seems to be corrupted » ≥ 1, au nom de `debug` ; « zlib » 0 et « TAR_ » 0 ; `ENOTCACHED` ≥ 1 ; « npm failed to install dependencies » 1 ; sortie absente |
+
+**Critères** :
+- **GC** : un refus de GC0 et de GC1 au même message dirait que le consommateur refuse la configuration de T1B (ligne absente) quel que soit le contenu. GC2 dirait ce qui arrive si `go.sum` est rétabli et que la FOD est gardée sous la même empreinte.
+  - Si go compilait traefik sans demander `oauth2adapt`, la chaîne de L3, qui ne tient pas compte des étiquettes de construction, serait démentie : ce serait un écart.
+  - La garde est de 1800 s par cas.
+- **NI** : le contrôle d'intégrité seul est isolé si :
+  - T8 montre une archive gzip et tar valide, à un octet près dans les données ;
+  - NIC1 refuse sans aucune ligne « zlib » ni « TAR_ ».
+
+  pacote n'écrit pas le code d'erreur dans son avertissement (L7). Les lignes `EINTEGRITY` sont relevées, mais elles ne sont pas un critère : NC1 n'en avait aucune.
+- **NS** : un refus de NS1 avant tout tunnel, et un refus d'IL1 à l'évaluation, diraient que les deux voies de nixpkgs refusent une entrée du registre sans intégrité, avant de récupérer quoi que ce soit.
+  - Ce qui suivrait si l'une acceptait ne sera pas lancé à cette passe.
+  - NS0 et NS1 diffèrent aussi par leur nom, propre à chaque essai.
+
+**Copies de banc attendues** :
+- la sortie de T1B (`lf5gq2i3…`) ;
+- la copie de NS0 sous NH ;
+- la copie altérée de NV9 sous G9 ;
+- les dépendances et la sortie de NC0 ;
+- les sources copiées au store par les évaluations.
+
+Elles seront relevées après les verdicts ; leur effacement sera demandé.
+
+**Aucune recommandation.**

@@ -24,14 +24,28 @@
 #  RÉP garde les empreintes du corps reçu de l'amont ; une ligne de plus est écrite :
 #   ALTÉRÉ <hôte> <chemin> forme <longueur|chunked|fin> octet <position> longueur <octets> sha1 <hex> sha512 <hex>
 #  avec les empreintes du corps envoyé au client. Sans 5e argument, rien ne change.)
+# (Ajouté le 01/12/2026 pour la septième passe : 6e argument facultatif « gzip », avec le 5e. Pour une réponse à ce chemin,
+#  de statut 200 et sans Content-Encoding, le proxy lit tout le corps avant d'envoyer quoi que ce soit, le décompresse
+#  (gzip), inverse le bit de poids faible de l'octet du milieu des données du premier membre régulier de l'archive tar dont
+#  le nom finit par « .js » (aucun en-tête tar ne change), recompresse (gzip, niveau 9, mtime 0) et envoie la réponse avec
+#  Content-Length à la nouvelle longueur, sans Transfer-Encoding. Deux lignes de plus :
+#   ALTÉRÉ <hôte> <chemin> forme gzip octet <position dans le tar décompressé> longueur <octets envoyés> sha1 <hex> sha512 <hex>
+#   MEMBRE <hôte> <chemin> <nom du membre> octet <position dans le membre> <avant>-><après>
+#  Si le corps ne se décompresse pas ou n'a aucun membre .js, il part tel que reçu, avec la ligne NON-ALTÉRÉ <hôte> <chemin>.
+#  Sans 6e argument, rien ne change.)
+import gzip
 import hashlib
+import io
 import socket
 import ssl
 import sys
+import tarfile
 import threading
+import zlib
 
 port, journal, certificat, cle = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
 a_alterer = sys.argv[5] if len(sys.argv) > 5 else None
+mode_gzip = len(sys.argv) > 6 and sys.argv[6] == "gzip"
 verrou = threading.Lock()
 numero = [0]
 
@@ -161,6 +175,67 @@ def relayer_reponse(amont, client, methode, alterer=False):
     return statut, champs, corps, fermer, alteration
 
 
+def alterer_gzip(corps):
+    """Septième passe : (corps envoyé, position dans le tar, membre, position dans le membre, avant, après), ou None."""
+    tar = gzip.decompress(corps)
+    with tarfile.open(fileobj=io.BytesIO(tar), mode="r:") as t:
+        membre = next((m for m in t.getmembers() if m.isfile() and m.name.endswith(".js") and m.size > 0), None)
+    if membre is None:
+        return None
+    i = membre.offset_data + membre.size // 2
+    tar2 = basculer(tar, i)
+    return gzip.compress(tar2, compresslevel=9, mtime=0), i, membre.name, membre.size // 2, tar[i], tar2[i]
+
+
+def relayer_reponse_gzip(amont, client, methode):
+    """Septième passe : lit toute la réponse, l'altère si elle s'y prête, puis l'envoie. Rend (statut, champs, corps reçu,
+    fermer, altération ou None) ; l'altération est (corps envoyé, position dans le tar, membre, position dans le membre,
+    avant, après), ou () si le corps est parti tel que reçu faute de pouvoir l'altérer."""
+    tete = amont.jusqua(b"\r\n\r\n")
+    if tete is None:
+        raise ConnectionError("réponse amont incomplète")
+    premiere, champs = entetes(tete)
+    statut = int(premiere.split()[1])
+    fermer = champs.get("connection", "").lower() == "close"
+    sans_corps = methode == "HEAD" or statut in (204, 304) or 100 <= statut < 200
+    corps = b""
+    if not sans_corps:
+        if "chunked" in champs.get("transfer-encoding", "").lower():
+            while True:
+                ligne = amont.jusqua(b"\r\n")
+                if ligne is None:
+                    raise ConnectionError("morceau chunked incomplet")
+                taille = int(ligne.split(b";", 1)[0].strip(), 16)
+                if taille == 0:
+                    while True:
+                        fin = amont.jusqua(b"\r\n")
+                        if fin is None:
+                            raise ConnectionError("fin chunked incomplète")
+                        if fin == b"\r\n":
+                            break
+                    break
+                corps += amont.exactement(taille + 2)[:-2]
+        elif "content-length" in champs:
+            corps = amont.exactement(int(champs["content-length"]))
+        else:
+            corps = amont.tout()
+            fermer = True
+    alteration = None
+    if not sans_corps and statut == 200 and corps and "content-encoding" not in champs:
+        try:
+            alteration = alterer_gzip(corps) or ()
+        except (OSError, EOFError, tarfile.TarError, zlib.error):
+            alteration = ()
+    if sans_corps:
+        client.sendall(tete)
+        return statut, champs, corps, fermer, alteration
+    envoye = alteration[0] if alteration else corps
+    lignes = tete.split(b"\r\n")
+    garder = [x for x in lignes[1:] if x and x.split(b":", 1)[0].strip().lower() not in (b"content-length", b"transfer-encoding")]
+    client.sendall(b"\r\n".join([lignes[0]] + garder + [b"Content-Length: %d" % len(envoye), b"", b""]) + envoye)
+    return statut, champs, corps, fermer, alteration
+
+
 def client(c):
     with verrou:
         numero[0] += 1
@@ -221,11 +296,22 @@ def client(c):
                     t.sendall(b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
                     break
             amont.s.sendall(tete + corps_req)
-            statut, rep, corps, fermer, alteration = relayer_reponse(amont, t, methode, a_alterer == chemin)
+            if mode_gzip and a_alterer == chemin:
+                statut, rep, corps, fermer, alteration = relayer_reponse_gzip(amont, t, methode)
+            else:
+                statut, rep, corps, fermer, alteration = relayer_reponse(amont, t, methode, a_alterer == chemin)
             note(f"n{n} RÉP {hote} {chemin} statut {statut} longueur {len(corps)} "
                  f"encodage {rep.get('content-encoding', 'aucun')} "
                  f"sha1 {hashlib.sha1(corps).hexdigest()} sha512 {hashlib.sha512(corps).hexdigest()}")
-            if alteration is not None:
+            if mode_gzip and a_alterer == chemin:
+                if alteration:
+                    envoye, position, membre, dans_membre, avant, apres = alteration
+                    note(f"n{n} ALTÉRÉ {hote} {chemin} forme gzip octet {position} longueur {len(envoye)} "
+                         f"sha1 {hashlib.sha1(envoye).hexdigest()} sha512 {hashlib.sha512(envoye).hexdigest()}")
+                    note(f"n{n} MEMBRE {hote} {chemin} {membre} octet {dans_membre} {avant:#04x}->{apres:#04x}")
+                elif alteration is not None:
+                    note(f"n{n} NON-ALTÉRÉ {hote} {chemin}")
+            elif alteration is not None:
                 forme, position, envoye = alteration
                 note(f"n{n} ALTÉRÉ {hote} {chemin} forme {forme} octet {position} longueur {len(envoye)} "
                      f"sha1 {hashlib.sha1(envoye).hexdigest()} sha512 {hashlib.sha512(envoye).hexdigest()}")

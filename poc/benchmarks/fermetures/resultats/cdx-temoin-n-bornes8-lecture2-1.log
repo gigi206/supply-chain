@@ -1,0 +1,168 @@
+2026-12-01T21:31:22Z
+[2026-12-01T21:31:22Z] L8 : prefetch-npm-deps, ordre de main
+  main.rs : sha256 70571a478fa5050b96d304d85c92ea32cdd281cca7f0d89160145eeb5be772a9 ; 653 lignes
+       356	fn main() -> anyhow::Result<()> {
+       357	    env_logger::init();
+       358	
+       359	    let args = env::args().collect::<Vec<_>>();
+       360	
+       361	    if args.len() < 2 {
+       362	        println!("usage: {} <path/to/package-lock.json>", args[0]);
+       363	        println!();
+       364	        println!("Prefetches npm dependencies for usage by fetchNpmDeps.");
+       365	
+       366	        process::exit(1);
+       367	    }
+       368	
+       369	    if let Ok(jobs) = env::var("NIX_BUILD_CORES")
+       370	        && !jobs.is_empty()
+       371	    {
+       372	        rayon::ThreadPoolBuilder::new()
+       373	            .num_threads(
+       374	                jobs.parse()
+       375	                    .expect("NIX_BUILD_CORES must be a whole number"),
+       376	            )
+       377	            .build_global()
+       378	            .unwrap();
+       379	    }
+       380	
+       381	    if args[1] == "--fixup-lockfile" {
+       382	        let lock = serde_json::from_str(&fs::read_to_string(&args[2])?)?;
+       383	
+       384	        let cache = cache_map_path()
+       385	            .map(|map_path| {
+       386	                Ok::<_, anyhow::Error>(serde_json::from_slice::<HashMap<String, String>>(
+       387	                    &fs::read(map_path)?,
+       388	                )?)
+       389	            })
+       390	            .transpose()?;
+       391	
+       392	        if let Some(fixed) = fixup_lockfile(lock, cache.as_ref())? {
+       393	            println!("Fixing lockfile");
+       394	
+       395	            fs::write(&args[2], serde_json::to_string(&fixed)?)?;
+       396	        }
+       397	
+       398	        return Ok(());
+       399	    } else if args[1] == "--map-cache" {
+       400	        let map = map_cache()?;
+       401	
+       402	        fs::write(
+       403	            cache_map_path().expect("CACHE_MAP_PATH environment variable must be set"),
+       404	            serde_json::to_string(&map)?,
+       405	        )?;
+       406	
+       407	        return Ok(());
+       408	    }
+       409	
+       410	    let lock_content = fs::read_to_string(&args[1])?;
+       411	
+       412	    let out_tempdir;
+       413	
+       414	    let (out, print_hash) = if let Some(path) = args.get(2) {
+       415	        (Path::new(path), false)
+       416	    } else {
+       417	        out_tempdir = tempdir()?;
+       418	
+       419	        (out_tempdir.path(), true)
+       420	    };
+       421	
+       422	    let packages = parse::lockfile(
+       423	        &lock_content,
+       424	        env::var("FORCE_GIT_DEPS").is_ok(),
+       425	        env::var("FORCE_EMPTY_CACHE").is_ok(),
+       426	    )?;
+       427	
+       428	    let cache = Cache::new(out.join("_cacache"));
+       429	    cache.init()?;
+       430	
+       449	
+       450	    // Fetch and cache tarballs
+       451	    packages.into_par_iter().try_for_each(|package| {
+       452	        let tarball = package
+       453	            .tarball()
+       454	            .map_err(|e| anyhow!("couldn't fetch {} at {}: {e:?}", package.name, package.url))?;
+       455	        let integrity = package.integrity().map(ToString::to_string);
+       456	
+       457	        cache
+       458	            .put(
+       459	                format!("make-fetch-happen:request-cache:{}", package.url),
+       460	                package.url,
+       461	                &tarball,
+       462	                integrity,
+       463	                None, // tarballs don't need special request headers
+       464	            )
+       465	            .map_err(|e| anyhow!("couldn't insert cache entry for {}: {e:?}", package.name))?;
+       466	
+       467	        Ok::<_, anyhow::Error>(())
+       468	    })?;
+       469	
+       470	    // Fetch and cache packuments (package metadata) - only for fetcher version 2+
+       471	    let fetcher_version: u32 = env::var("NPM_FETCHER_VERSION")
+       472	        .ok()
+       473	        .and_then(|v| v.parse().ok())
+       474	        .unwrap_or(1);
+       475	
+       476	    if fetcher_version >= 2 {
+       477	        fetch_packuments(&cache, package_versions)?;
+       478	        fs::write(out.join(".fetcher-version"), format!("{fetcher_version}"))?;
+       479	    }
+       480	
+[2026-12-01T21:31:22Z] L9 : importNpmLock, emploi du résultat de fetchModule
+  default.nix : sha256 e10d5c22adeec9b0cf37236f90d49b38925c873cabac0e28de7a733df9829ee8 ; 262 lignes
+       130	      packageLock' = packageLock // {
+       131	        packages = mapAttrs (
+       132	          modulePath: module:
+       133	          let
+       134	            src =
+       135	              packageSourceOverrides.${modulePath} or (fetchModule {
+       136	                inherit module npmRoot;
+       137	                fetcherOpts = fetcherOpts.${modulePath} or { };
+       138	              });
+       139	          in
+       140	          cleanModule module
+       141	          // lib.optionalAttrs (src != null) {
+       142	            resolved = "file:${src}";
+       143	          }
+       144	          // lib.optionalAttrs (module ? dependencies) {
+       145	            dependencies = mapLockDependencies module.dependencies;
+       146	          }
+       147	          // lib.optionalAttrs (module ? optionalDependencies) {
+       148	            optionalDependencies = mapLockDependencies module.optionalDependencies;
+       149	          }
+       150	        ) packageLock.packages;
+       151	      };
+       152	
+       153	      mapPackageDependencies = mapAttrs (
+       154	        name: _: packageLock'.packages.${"node_modules/${name}"}.resolved
+       155	      );
+       156	
+       157	      # Substitute dependency references in package.json with Nix store paths
+       158	      packageJSON' =
+       159	        package
+       160	        // lib.optionalAttrs (package ? dependencies) {
+       161	          dependencies = mapPackageDependencies package.dependencies;
+       162	        }
+       163	        // lib.optionalAttrs (package ? devDependencies) {
+       164	          devDependencies = mapPackageDependencies package.devDependencies;
+       165	        };
+       166	
+       167	      pname = package.name or "unknown";
+       168	
+       169	    in
+       170	    runCommand "${pname}-${version}-sources"
+       171	      {
+       172	        inherit pname version;
+       173	
+       174	        package = toJSON packageJSON';
+       175	        packageLock = toJSON packageLock';
+       176	
+       177	        __structuredAttrs = true;
+       178	      }
+       179	      ''
+       180	        mkdir $out
+       181	        printf "%s" "$package" > $out/package.json
+       182	        printf "%s" "$packageLock" > $out/package-lock.json
+       183	      '';
+CODE DE SORTIE 0
+2026-12-01T21:31:22Z
