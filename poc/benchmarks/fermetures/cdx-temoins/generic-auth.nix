@@ -13,6 +13,8 @@
 #   les dérivations des autres variantes ne changent pas.
 #   netrcHote : (ajouté pour les restes, quatrième passe) hôte de la ligne machine du netrc en mode "netrc" ; null, la valeur
 #   par défaut, garde 127.0.0.1 : la chaîne de netrcPhase, donc la dérivation, ne change pas.
+#   (Étendu au mode "netrc-env" pour les restes, cinquième passe, avec la même règle : null garde la chaîne, donc la
+#   dérivation de S1.)
 { verrou, mode ? "curl", prefixe ? "ga", somme ? null, ca ? null, miroirs ? null, netrcHote ? null }:
 let
   nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888";
@@ -36,7 +38,7 @@ let
     if mode == "netrc" && a ? basic then
       ''printf 'machine ${if netrcHote == null then "127.0.0.1" else netrcHote} login %s password %s\n' ${lib.escapeShellArg a.basic.username} ${lib.escapeShellArg a.basic.password} > netrc''
     else if mode == "netrc-env" then
-      ''printf 'machine 127.0.0.1 login %s password %s\n' "$CDX_TEMOIN_U" "$CDX_TEMOIN_P" > netrc''
+      ''printf 'machine ${if netrcHote == null then "127.0.0.1" else netrcHote} login %s password %s\n' "$CDX_TEMOIN_U" "$CDX_TEMOIN_P" > netrc''
     else null;
   fichier = x: pkgs.fetchurl ({
     url = x.download_url;

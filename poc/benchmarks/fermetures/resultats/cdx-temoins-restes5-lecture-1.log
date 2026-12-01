@@ -1,0 +1,101 @@
+2026-12-01T10:47:01Z
+[2026-12-01T10:47:01Z] L1 : démon du poste et /etc/nix
+  nix (Nix) 2.34.9 ; DropInPaths= MainPID=456775 KillMode=process 
+  /etc/nix : nix.conf nix.custom.conf 
+  nix.custom.conf, lignes hors commentaires : 0
+  nix.conf, lignes hors commentaires : extra-experimental-features = nix-command;auto-optimise-store = true;always-allow-substitutes = true;bash-prompt-prefix = (nix:$name)\040;max-jobs = auto;!include nix.custom.conf;
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin.env : absent
+  /etc/nix/cdx-temoin-r5.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf : absent
+  réglages vus par le client : allowed-users = *;download-attempts = 5;hashed-mirrors = ;netrc-file = /etc/nix/netrc;trusted-users = root;
+[2026-12-01T10:47:01Z] L2 à L5 : sources de Nix 2.34.9 (texte)
+  libstore/globals.cc : code 0 ; sha256 e99921ccfb4e42565775046f8f953d1f63bc5e5d83cc18fe868383d3ac31a944 ; 619 lignes
+  libstore/daemon.cc : code 0 ; sha256 6b12a1104f03ecc3d62d8c6252adaec077bd8eebd481c23ceb2ec2fd414eeadd ; 1140 lignes
+  libstore/include/nix/store/local-settings.hh : code 0 ; sha256 6a600a7fa88e0b18458adc58236b5ef00476aa11d291137108899a36ab200fd6 ; 718 lignes
+  libstore/builtins/fetchurl.cc : code 0 ; sha256 924adf8f6b86c8208a244e87b1e6ac43fb263fccc55c67d4d67ce37dae8bbbea ; 94 lignes
+  libstore/filetransfer.cc : code 0 ; sha256 d2c8b003204c74cdcb098cadd1933db31f1a571da79b31d3842c3f7560a9a68d ; 1272 lignes
+  libstore/include/nix/store/filetransfer.hh : code 0 ; sha256 56d7010fa2e8b9992c76b18092572f31cd9eaf6d90d50fa8697f4a3906faa6ba ; 417 lignes
+  libexpr/primops/fetchTree.cc : code 0 ; sha256 5a38ad12d699bc6246d3dc5dcf0c17687993bf1dc02d5a4907f13845bd5de1a5 ; 803 lignes
+[2026-12-01T10:47:02Z] L2 : NIX_CONFIG
+  128:void loadConfFile(AbstractConfig & config)
+  149:    auto nixConfEnv = getEnv("NIX_CONFIG");
+  151:        config.applyConfig(nixConfEnv.value(), "NIX_CONFIG");
+  584:void initLibStore(bool loadConfig)
+  592:        loadConfFile(globalConfig);
+[2026-12-01T10:47:02Z] L3 : réglages d'un client hors confiance
+                  } else if (
+                      trusted || name == settings.getWorkerSettings().buildTimeout.name
+                      || name == settings.getWorkerSettings().maxSilentTime.name
+                      || name == settings.getWorkerSettings().pollInterval.name || name == "connect-timeout"
+                      || (name == "builders" && value == "")) {
+                      settings.set(name, value);
+                      fileTransferSettings.set(name, value);
+                  } else if (setSubstituters(settings.getWorkerSettings().substituters))
+                      ;
+                  else
+                      warn(
+                          "ignoring the client-specified setting '%s', because it is a restricted setting and you are not a trusted user",
+                          name);
+[2026-12-01T10:47:02Z] L4 : hashed-mirrors
+  626:        "hashed-mirrors",
+  627-        R"(
+  628-          A list of web servers used by `builtins.fetchurl` to obtain files by
+  629-          hash. Given a hash algorithm *ha* and a base-16 hash *h*, Nix tries to
+  lecteurs de hashedMirrors : local-settings.hh 1 ; fetchurl.cc 1 ; fetchTree.cc (builtins.fetchurl) 0
+      /* Try the hashed mirrors first. */
+      auto dof = std::get_if<DerivationOutput::CAFixed>(&out->raw);
+      if (dof && dof->ca.method.getFileIngestionMethod() == FileIngestionMethod::Flat)
+          for (auto hashedMirror : ctx.hashedMirrors)
+              try {
+                  if (!hasSuffix(hashedMirror, "/"))
+                      hashedMirror += '/';
+                  fetch(
+                      hashedMirror + printHashAlgo(dof->ca.hash.algo) + "/"
+                      + dof->ca.hash.to_string(HashFormat::Base16, false));
+                  return;
+              } catch (Error & e) {
+                  debug(e.what());
+              }
+  
+      /* Otherwise try the specified URL. */
+      fetch(mainUrl);
+[2026-12-01T10:47:02Z] L5 : relances de filetransfer
+  662:                Error err = Transient;
+  667:                } else if (httpStatus == 401 || httpStatus == 403 || httpStatus == 407) {
+  669:                    err = Forbidden;
+  747:                if (err == Transient && attempt < fileTransfer.settings.tries
+  763:                            "%s; retrying in %d ms (attempt %d/%d)",
+  76:    Setting<unsigned int> tries{
+  77-        this, 5, "download-attempts", "The number of times Nix attempts to download a file before giving up."};
+  download-attempts vu par le client : 5
+[2026-12-01T10:47:02Z] L6 : fetchurl de nixpkgs, NIX_HASHED_MIRRORS
+    impureEnvVars =
+      lib.fetchers.proxyImpureEnvVars
+      ++ [
+        # This variable allows the user to pass additional options to curl
+        "NIX_CURL_FLAGS"
+  
+        # This variable allows the user to override hashedMirrors from the
+        # command-line.
+        "NIX_HASHED_MIRRORS"
+  
+        # This variable allows overriding the timeout for connecting to
+        # the hashed mirrors.
+        "NIX_CONNECT_TIMEOUT"
+      ]
+      ++ (map (site: "NIX_MIRRORS_${site}") sites);
+      if test -n "$NIX_HASHED_MIRRORS"; then
+          IFS=' ' read -r -a _mirror_hashedMirrors <<< "$NIX_HASHED_MIRRORS"
+      fi
+[2026-12-01T10:47:02Z] L7 : <nix/fetchurl.nix>
+  35:  executable ? false,
+  36:  unpack ? false,
+  43:    builder = \"builtin:fetchurl\";
+  46:    outputHashMode = if unpack || executable then \"recursive\" else \"flat\";
+[2026-12-01T10:47:02Z] L8 : la ligne NIX_CONFIG, lue par systemd puis par Nix
+  systemd-run --user : code 0 ; valeur lue « hashed-mirrors = http://127.0.0.2:18446/ http://127.0.0.1:18449/ » ; identique à la ligne : oui
+  Nix, côté client, avec cette valeur : hashed-mirrors = « http://127.0.0.2:18446/ http://127.0.0.1:18449/ »
+CODE DE SORTIE 0
+2026-12-01T10:47:02Z

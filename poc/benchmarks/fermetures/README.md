@@ -5497,3 +5497,83 @@ La première version de ces verdicts est au commit `36cf8138`.
 - **Ce qui reste sur le poste** : les journaux de construction comptés (K3) et la sortie de K1 sont ajoutés.
 
 **Aucune recommandation.**
+
+## Restes, cinquième passe : cadrage et prédictions (01/12/2026, 10:52:45 UTC)
+
+**Demande du propriétaire** : « continue », après la quatrième passe. Lue comme : préparer à sec le dernier reste qui ne lui revient pas, un miroir par empreinte qui exige des identifiants, servi par les voies du démon. Ce reste demande `sudo`. La session prépare, contrôle et lance la phase sans privilège ; la fenêtre revient au propriétaire.
+
+**Deux voies, celles que nomme le cadrage de la quatrième passe** :
+- **DA** : `fetchurl` de nixpkgs avec `netrcImpureEnvVars`. Le netrc est écrit avec les variables de l'environnement du démon, et le miroir vient de `config.hashedMirrors`. C'est la composition de P1 (restes qui demandent sudo) et de MA3/MA4. Ce qu'elle ajoute : un miroir qui exige des identifiants, servi sans identifiant dans la dérivation.
+- **DB** : `builtin:fetchurl`, avec le `netrc-file` et les `hashed-mirrors` du démon. C'est le chemin neuf. Les miroirs y sont essayés **avant** l'URL principale, par GET, et leurs erreurs partent en `debug` (`fetchurl.cc`, l. 73-89).
+
+**Ajout, hors de cette passe** : `fetchurl` de nixpkgs déclare `NIX_HASHED_MIRRORS` dans ses variables impures (`default.nix`, l. 120-122 ; `builder.sh`, l. 96-98). Placée dans l'environnement du démon, elle remplacerait la liste de miroirs de chaque `fetchurl` de nixpkgs, pour tout utilisateur. C'est lu pendant ce cadrage, non mesuré. Elle n'est pas dans la fenêtre : posée dans l'environnement du démon, elle changerait aussi la liste de miroirs des essais DA. Son ajout revient au propriétaire.
+
+**Lectures** : journal [cdx-temoins-restes5-lecture-1](resultats/cdx-temoins-restes5-lecture-1.log), de 10:47:01 à 10:47:02 UTC, script [`restes5-lecture.sh`](cdx-temoins/restes5-lecture.sh). Sept fichiers source de Nix 2.34.9 y sont lus, et gardés en texte dans `~/.cache/supply-chain-argo-l3/nix-src-2.34.9`.
+- **L1** : aucun fichier des témoins dans `/etc`. `nix.custom.conf` n'a aucune ligne active. Le client voit `hashed-mirrors` vide et `download-attempts` à 5.
+- **L2** : le démon applique `NIX_CONFIG` au chargement de sa configuration (`globals.cc`, l. 149-151, appelé par `initLibStore`, l. 592).
+- **L3** : un client hors confiance ne passe au démon que quelques réglages. Les autres, dont `hashed-mirrors`, sont ignorés avec un avertissement (`daemon.cc`, l. 296-308).
+- **L4** : dans les fichiers lus, `hashed-mirrors` n'a qu'un lecteur, `builtin:fetchurl`. `fetchTree.cc`, qui porte `builtins.fetchurl`, ne le nomme pas, alors que la documentation du réglage nomme `builtins.fetchurl`.
+- **L5** : un 401 n'est pas relancé (`filetransfer.cc`, l. 667-669). Un refus de connexion l'est, avec un avertissement, jusqu'à `download-attempts` essais (l. 747-767).
+- **L6** : la déclaration de `NIX_HASHED_MIRRORS`, citée plus haut.
+- **L7** : `<nix/fetchurl.nix>` donne une sortie plate, sauf avec `unpack` ou `executable`. Seule une sortie plate passe par les miroirs.
+- **L8** : la ligne `NIX_CONFIG=hashed-mirrors = …` est lue telle quelle par systemd dans un `EnvironmentFile` (unité éphémère de l'utilisateur), puis par Nix côté client.
+
+**Pièces préparées** :
+- **`generic-auth.nix`** : le mode `netrc-env` suit maintenant `netrcHote`. Absent, il garde 127.0.0.1, et la dérivation de S1 ne change pas (contrôle C0).
+- **[`restes5-root.sh`](cdx-temoins/restes5-root.sh)**, frère de `restes3-root.sh`, qui n'est pas touché :
+  - `poser` **ajoute trois fichiers, sans en modifier aucun** :
+    - `/etc/nix/cdx-temoin-r5.env` (root, 0600), avec les deux variables et la ligne `NIX_CONFIG` ;
+    - une surcharge de `nix-daemon.service` qui ne contient que `EnvironmentFile=` (0644, sans secret) ;
+    - puis, après le redémarrage, `/etc/nix/netrc` (root, 0600, une ligne `machine 127.0.0.1`).
+
+    Il refuse si un fichier de ce témoin ou de celui des restes qui demandent sudo existe. En fin de pose, il compte dans l'environnement du processus du démon la ligne `NIX_CONFIG` et les deux variables, sans afficher de valeur.
+  - `retirer` reconnaît les fichiers à leur forme, et marche seul, quel que soit l'état laissé par `poser`. Le dossier de surcharge, absent aujourd'hui, est retiré s'il est vide : `/etc` revient à l'origine.
+  - `controler`, sans privilège, contrôle la forme de la préparation et l'absence des fichiers dans `/etc`. La phase `avant` le lance. Le code de la fenêtre tourne ainsi avant elle, sauf `install`, `systemctl` et la lecture de `/proc`.
+- **[`restes5-mesurer.sh`](cdx-temoins/restes5-mesurer.sh)**, sans privilège, en trois phases (`avant`, `pendant`, `apres`), comme pour les restes qui demandent sudo. Chaque phase écrit son journal, masqué, et arrête ses serveurs.
+
+**Montage** :
+- **URL principale des essais DB** : 127.0.0.1:18448, en HTTP, basique exigé. **URL fermée** : 127.0.0.1:18447.
+- **Miroirs du démon**, dans cet ordre : 127.0.0.2:18446 et 127.0.0.1:18449, qui exigent tous deux le basique.
+- **Miroir sans option** sur 127.0.0.2:18450, pour B1 à B3.
+- **netrc du démon** : il ne nomme que 127.0.0.1. Le premier miroir ne reçoit donc pas d'identifiant, le second si.
+
+**Prédictions** : en tête de `restes5-mesurer.sh`, commitées avant tout lancement. En bref :
+- **`avant`** :
+  - C0 : contrôles tenus ;
+  - B1 : `hashed-mirrors` passé par le client est ignoré par le démon, avec un avertissement, et le miroir ne reçoit rien ;
+  - B2 : `NIX_HASHED_MIRRORS` du client n'atteint pas la dérivation ;
+  - B3 : `builtins.fetchurl`, à l'évaluation, n'interroge pas le miroir que le client lui donne. C'est incertain : `libfetchers` n'est pas lu ;
+  - B4 et B5 : sans réglage du démon, échecs sur 401 ;
+  - B6 : longueurs 0 et 0.
+- **`pendant`** :
+  - Q0 : longueurs 12 et 12 ;
+  - DA1 : réussite par le miroir, basique juste, sans identifiant dans la dérivation. DA2, dont le netrc ne nomme pas le miroir : échec bruyant, comme MA4 ;
+  - DB1 : le premier miroir reçoit un GET sans en-tête, 401 ; le second, un GET basique juste, 200 ; l'URL principale ne reçoit rien. Le journal de construction ne dit rien du 401 (incertain) ;
+  - DB2 : le second miroir répond 404, puis l'URL principale sert le fichier, avec le basique ;
+  - DB3 : URL principale fermée, échec. Le message ne nomme que l'URL principale (incertain).
+- **`apres`** : fichiers absents, longueurs 0, et échecs comme B4 et B5.
+
+**Ce que coûte la fenêtre** (constats, sans recommandation) :
+- **Démon partagé** : il est redémarré deux fois, avec `KillMode=process`, comme pour les restes qui demandent sudo.
+- **Variables du démon** : toute dérivation à sortie fixe, de tout utilisateur admis, qui nomme `CDX_TEMOIN_U` ou `CDX_TEMOIN_P` les reçoit (P2).
+- **netrc du démon** : il vaut pour tous les ports de 127.0.0.1, dont le service non identifié du port 8443 (P5, un seul autre port mesuré).
+- **Miroirs du démon** : pendant la fenêtre, tout `builtin:fetchurl` à sortie plate construit par toute session interroge d'abord 127.0.0.2:18446, puis 127.0.0.1:18449.
+  - Entre `poser` et `pendant`, rien n'y écoute. Chaque miroir est alors relancé jusqu'à cinq fois, avec avertissements et délais croissants (L5), avant l'URL principale.
+  - Les sorties déjà au store, ou prises au cache binaire, ne sont pas construites, donc pas touchées.
+- **Valeurs en cause** : les identifiants d'essai du scénario `generic_e2e_basic_auth` du corpus.
+
+**Lancement** :
+1. **`avant`** : par la session, sans privilège.
+2. **La fenêtre** : par le propriétaire, **en une seule ligne de son terminal, sans revenir à la session avant la fin**. La dernière fois, deux tours de session sont tombés dans la fenêtre.
+
+```bash
+sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-root.sh poser && bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-mesurer.sh pendant ; sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-root.sh retirer ; bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes5-mesurer.sh apres
+```
+
+Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le sont quand même. Si la ligne est interrompue, lancer `retirer`, puis `apres`.
+
+**Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un seul netrc du démon, avec une entrée `machine 127.0.0.1` ; Nix 2.34.9, nixpkgs `9de57ddb`.
+
+**À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2. La décision sur le constat M2 reste ouverte.
+
+**Aucune recommandation.**
