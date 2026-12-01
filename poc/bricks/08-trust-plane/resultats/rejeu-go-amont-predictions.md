@@ -335,3 +335,20 @@ reprise, tirée du journal commité : motif de la variante 1, motif d'origine 0,
 
 Limite : le banc juge la variante et une ligne réelle, pas un nouveau Job de scan. La reprise publiera un deuxième referrer de
 scan sur `17cc214b` (`s6a.sh` compte « avant + 1 », et les étapes suivantes « au moins un »).
+
+*Note de 2026-12-01T18:46:41Z* : banc lancé à 18:46:23Z sur `83af77b4` ([journal](rejeu-go-amont-b12b-banc.log)) : **14 OK, 0 KO, code 0,
+comme prédit.**
+
+**Troisième reprise, prédiction** (accord « Lance, reprises comprises ») :
+
+```
+DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-8 TAG_07D=go-amont-4 ACCORD="Lance, reprises comprises" DEPUIS='07d (scan_periodique)' mise run confiance:rejeu -- go-amont-1-reprise-3
+```
+
+- Libellé et TAG libres (`find` sous `poc/bricks`, `08/travail`, `05` et `07d` : rien). Reprise à l'étape en échec,
+  la 08c étant appliquée : permise (zone « bloc 07d », `scan_grafana` relira les journaux de ce TAG).
+- R0 : les trois gardes tenues, `entree` du script frère sous `go-amont-4` ; étapes jusqu'à « 07d (declencheurs) » sautées.
+- R2 : « 07d (scan_periodique) » tenue : Job `s6a-manuel` réussi, `OK   deb extrait dans analyser : 1`, referrers « avant + 1 »
+  (avant : 1), attestation vérifiée, bilan sans écart.
+- Puis la fin de P13 (scan_fraicheur, entrees-scan, scan_grafana) et P14 à P18 (VSA du deb `5bca79d7`, porte, bloc 05 sous
+  `m5b-8`, Kyverno, 20, fuites, CIS), inchangées. Durée : de l'ordre de 1 h à 2 h.

@@ -1,0 +1,16 @@
+# rejeu-go-amont-b12b-banc.sh, 2026-12-01T18:46:23Z, HEAD 83af77b4
+OK   A1 rejeu-bloc.sh : syntaxe : OK
+OK   A2 DEB_FICHIER_SHA égal à DEB_ATTENDU de construction-go-4.sh : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+OK   B1 variante écrite, syntaxe : 1
+OK   B2 aucun KO de remplacement : 0
+OK   B3 restes du deb 1.0.0-2 (nom) : 0
+OK   B4 restes du deb 1.0.0-2 (f66bbeb2) : 0
+OK   B5 restes de 60f25f5c : 0
+OK   B6 lignes changées face à s6a.sh (retirées, ajoutées) : 7 7
+OK   B7 mesure de periodique sur le deb 1.0.0-4 : 1
+OK   B8 motif de grafana sur le deb 1.0.0-4 : 2
+OK   B9 DEB_SHA de la variante : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+OK   C1 ligne DEB| du Job de la reprise (journal commité) : 1
+OK   C2 motif de la variante sur cette ligne (mesure attendue : 1) : 1
+OK   C3 motif de s6a.sh d'origine sur cette ligne (écart de la reprise : 0) : 0
+bilan : 14 OK, 0 KO
