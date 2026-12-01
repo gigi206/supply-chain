@@ -77,7 +77,7 @@ Aucune clôture ici : chaque clôture reste un choix du propriétaire (questions
 
 ### 08b RKE2 et 08c durcissement
 
-- **08b** : le cluster tourne en `v1.35.9+rke2r1` ; `kube-bench` `rke2-cis-1.9` au rejeu « go-amont » du 01/12 (`rejeu-go-amont-1-reprise-3.log`) : `sc-confiance` 80 PASS et 5 FAIL (4.3.1 sans objet ; 5.1.1, 5.1.3, 5.1.5 et 5.1.6 réels), `sc-build` 20 PASS et 61 FAIL (le 06/11 : 78 PASS et 5 FAIL, puis 18 PASS et 61 FAIL dont 56 sans objet sur un agent ; composition du 01/12 non recomptée). **B** : seuil « atteint avec un écart accepté, pas au sens strict » (README 08b:314) ; aucun rejeu de zéro n'est passé d'un seul tenant (06/11, S5b du 11 au 13/11, `un-trait-1` du 23/11 et « go-amont » du 01/12 ont tous eu des reprises ou plusieurs passages). La ligne « RKE2 » plus bas s'arrête au 19/11.
+- **08b** : le cluster tourne en `v1.35.9+rke2r1` ; `kube-bench` `rke2-cis-1.9` au rejeu « go-amont » du 01/12 (`rejeu-go-amont-1-reprise-3.log`) : `sc-confiance` 80 PASS et 5 FAIL (4.3.1 sans objet ; 5.1.1, 5.1.3, 5.1.5 et 5.1.6 réels), `sc-build` 20 PASS et 61 FAIL (le 06/11 : 78 PASS et 5 FAIL, puis 18 PASS et 61 FAIL dont 56 sans objet sur un agent ; composition du 01/12 non recomptée). **B** : seuil « atteint avec un écart accepté, pas au sens strict » (README 08b:314) ; aucun rejeu de zéro n'est passé d'un seul tenant (06/11, S5b du 13/11, `un-trait-1` du 23/11 et « go-amont » du 01/12 ont tous eu des reprises ou plusieurs passages). La ligne « RKE2 » plus bas s'arrête au 19/11.
 - **08c** close le 09/11 (`b2460740`). **A** : règles Kyverno en `Deny` repassées le 01/12 ; sortie Internet des `builds` intégrée au rejeu. **B** : jonction d'un nœud, scan daté du futur, balayage des ports d'hôte (non couverts, README 08c:1255). **C** : option (b) (refus par défaut, autorisation par tâche) ; OIDC de Zot, secrets restants, WireGuard (H6) ; issue chez Alloy (rangée en fin de projet).
 
 ### 19 observabilité et 19b journalisation
@@ -108,7 +108,7 @@ Aucune n'était tranchée à l'écriture de la section ; les réponses du propri
 7. **08b** : accepter l'écart (aucun rejeu d'un seul tenant) ou exiger ce rejeu ? **Répondu le 01/12/2026 (2026-12-01T21:49:48Z) : « Accepter l'écart »**, verbatim ; additif dans le [README de la 08b](../poc/bricks/08b-rke2/README.md). **08b close le 01/12/2026 (2026-12-01T21:51:20Z)** : « Clore la 08b », verbatim, sur la question « Clôt-on la 08b avec cet écart ? ».
 8. **19 et 19b** : rejouer les incidents simulés sous RKE2 avant de les tenir pour acquis, ou garder les mesures sous k3s ?
 
-Effort : de 2026-12-01T21:38:05Z à 2026-12-01T21:47:58Z, pour 2 h estimées.
+Effort de la relecture seule : de 2026-12-01T21:38:05Z à 2026-12-01T21:47:58Z, pour 2 h estimées (les réponses aux questions sont comptées à part).
 
 ## Rejeu sur le laptop (29/10/2026)
 
