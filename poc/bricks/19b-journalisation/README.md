@@ -689,3 +689,11 @@ Sur le choix du propriétaire « Reporter les 2 réglages » (2026-12-01T13:24:2
 jalon B20 de la session Nix) : 4 lignes ajoutées, `max_line_size: 960KB` dans `limits_config`. Ce réglage est déjà en service
 sur sc-stockage depuis B20 (27/11). Sans ce report, « 19b (L2) installer » du rejeu reposerait la limite par défaut de 256KB.
 Les étapes `ligne_longue` et `pertes_ligne` de la branche ne sont pas reportées : le rejeu installe le fichier entier.
+
+## Note de 2026-12-01T16:10:35Z : fenêtre de l'export de `secrets` bornée à 720 h
+
+Le rejeu de zéro `go-amont-1` de la 08 s'est arrêté le 01/12 à 16:08:34Z dans « 19b (L4) » : `secrets` exportait Loki
+depuis une date fixe (`2026-11-01T00:00:00Z`), soit 736 h, au-delà de `max_query_length` (721 h par défaut, non réglé
+dans `loki.yaml`), et Loki répondait 400. `fenetre_export` borne désormais le début à `max(2026-11-01, maintenant - 720 h)`,
+la `retention_period`. Détail et banc : `08-trust-plane/resultats/rejeu-go-amont-predictions.md` et
+`rejeu-go-amont-l4-banc.sh`.

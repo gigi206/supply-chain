@@ -175,3 +175,48 @@ La ligne recopiée dans `rejeu-bloc-go-amont-1/entree.log` sera relue avant la s
 ## Accord de lancement (note de 2026-12-01T14:38:16Z)
 
 Accord du propriétaire, verbatim, à 2026-12-01T14:38:02Z (journal de la session) : « Lance, reprises comprises », en réponse à « Je lance le rejeu de zéro « go-amont-1 » ? ». Il couvre ce qu'énumère « Ce que couvre l'accord » et les reprises par `DEPUIS=` à l'étape en échec, sous un libellé, un `TAG_05` et un `TAG_07D` neufs, sans nouveau démontage ni retrait de PipelineRuns. Recopié tel quel dans `ACCORD`.
+
+## Résultat du passage `go-amont-1` : arrêt à « 19b (L4) » (note de 2026-12-01T16:10:25Z)
+
+Journal : [rejeu-go-amont-1.log](rejeu-go-amont-1.log), jamais réécrit. Lancé à 14:38:29Z, **arrêt à 16:08:34Z, code 1**,
+dans « 19b (L4) », étape `secrets` de `journalisation.sh` : `KO   page d'export : HTTP 400 ()`, trois essais. 36 étapes passées
+avant l'arrêt (5240 s cumulées), sans aucun autre `KO`.
+
+| # | Résultat |
+|---|---|
+| P1 | **tenue** : `entree` de M5b sous `m5b-5` (5 fichiers signés), `garder` (« bilan : tenu »), `entree` du script frère sous `go-amont-1` (8 fichiers signés, 0 référence citée avant d'être produite, accord recopié tel quel) ; démontage en 4 s |
+| P2 | **tenue** : J2 à J7 passées ; « J7 (construction) » : `sample-app@f5e6bcb0…` reconstruite dans le PipelineRun `j7-sample-app`, signée par Chains |
+| P3 | **tenue** : « J8 (tests) » à « J8 (contrôleurs) » passées, « J8 (contrôleurs) » en 20 s, sans `KO` (première fois d'un seul trait) |
+| P4 | **non tenue** : 01, 19, « 19b (L2) » à « 19b (L6, contrôle) » passées ; arrêt dans « 19b (L4) », `temoins` passé (J1 à J8 lus par l'auditeur dans Grafana), `secrets` en échec |
+| P5 à P18 | non atteintes |
+
+**Cause, lue dans le code** (aucune requête à Loki) : `etape_secrets` exporte tout Loki depuis une date fixe, le début du
+schéma (`2026-11-01T00:00:00Z`, `journalisation.sh` l. 557), jusqu'à maintenant. À 16:08:34Z le 01/12, la fenêtre fait
+2 650 114 s (736 h). `loki.yaml` ne règle pas `max_query_length`, dont le défaut est de 721 h : Loki refuse la requête (400).
+Le 23/11, la fenêtre faisait 22 jours. C'est une **bombe de calendrier du contrôle**, pas un défaut du rejeu, des droits ni de
+la journalisation. Seul `journalisation.sh` porte cette date fixe (l. 557 et 581, `git grep`) ; l'exportateur des KPI
+interroge Loki sur 720 h.
+
+**Correction** (`journalisation.sh`) : une fonction `fenetre_export` rend `max(début du schéma, maintenant - 720 h)`.
+720 h est la `retention_period` de `loki.yaml` : la rétention efface les lignes plus anciennes. Le compte de contrôle
+(`count_over_time`, l. 581) prend la même fenêtre. La fenêtre est écrite dans le journal. Rien d'autre ne change.
+
+**Banc hors ligne, prédiction** ([rejeu-go-amont-l4-banc.sh](rejeu-go-amont-l4-banc.sh), journal
+`rejeu-go-amont-l4-banc.log`) : A1 à A3 (syntaxe, fonction unique, plus de date fixe hors d'elle), B1 à B3 (23/11 22:00Z et
+01/12 00:00Z : début du schéma ; 01/12 16:08:34Z : `2026-11-01T16:08:34Z`), C1 à C3 (fenêtre corrigée de 720 h, ancienne de
+2 650 114 s, 720 h dans six mois). **Bilan prédit : 9 OK, 0 KO.**
+
+**Reprise, prédiction** (accord « Lance, reprises comprises ») :
+
+```
+DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-6 TAG_07D=go-amont-2 ACCORD="Lance, reprises comprises" DEPUIS='19b (L4)' mise run confiance:rejeu -- go-amont-1-reprise
+```
+
+- Libellé `go-amont-1-reprise`, `TAG_05=m5b-6` et `TAG_07D=go-amont-2` libres (relevé par `ls`). La 08c n'est pas encore
+  appliquée : la reprise à « 19b (L4) » est permise (`rejeu.sh` l. 40-43).
+- R0 : les trois gardes rejouées avant le démontage, tenues comme P1 ; démontage à « 19b (L6, contrôle) » « sautées ».
+- R1 : « 19b (L4) » tenue : `temoins` comme au passage 1, `secrets` avec une fenêtre de 720 h au plus (depuis le début des
+  lignes du cluster neuf, toutes d'aujourd'hui), « export complet » et 0 ligne pour chaque motif, témoin positif retrouvé.
+- Puis P5 à P18, inchangées. Durée : de l'ordre de 2 h à 3 h (calcul : total prévu moins les 5240 s passées).
+- **Réserve** : ce n'est plus un rejeu d'un seul trait ; le démontage et les étapes jusqu'à « 19b (L6, contrôle) » viennent
+  du passage `go-amont-1`.

@@ -525,9 +525,16 @@ EOF
   rm -f "${W:?}/graf.out"
 }
 
+fenetre_export() { # maintenant (s) : début de l'export en s, max(début du schéma, maintenant - 720 h). Rejeu go-amont-1 du
+  # 01/12/2026 (arrêt à 16:08:34Z) : la fenêtre fixe depuis 2026-11-01 dépassait max_query_length de Loki (721 h par défaut,
+  # non réglé dans loki.yaml), d'où un HTTP 400. 720 h = retention_period : la rétention efface les lignes plus anciennes.
+  local s b
+  s=$(date -u -d 2026-11-01T00:00:00Z +%s); b=$(( $1 - 720 * 3600 ))
+  if [ "$s" -ge "$b" ]; then echo "$s"; else echo "$b"; fi
+}
 etape_secrets() { # aucun secret connu dans Loki : export de tout Loki sur l'hôte (répertoire 0700), recherche par motifs lus dans
   # des fichiers (jamais en argument ni dans une requête) ; témoin positif : une valeur aléatoire écrite dans Loki doit être trouvée
-  local x=$W/secrets-l4 f n debut fin c t total attendu v precedent=
+  local x=$W/secrets-l4 f n debut fin c t total attendu v precedent= maintenant debut0
   trap 'rm -rf "${W:?}/secrets-l4" "${W:?}/lki.out" "${W:?}/lki.err" "${D:?}" "${W:?}/refus.out"' EXIT   # copies de secrets
   rm -rf "${x:?}" && (umask 077 && mkdir -p "$x/motifs")
   (umask 077 && openssl rand -hex 24 > "$x/motifs/temoin-positif")
@@ -554,7 +561,9 @@ etape_secrets() { # aucun secret connu dans Loki : export de tout Loki sur l'hô
   for f in "$x"/motifs/*; do [ -s "$f" ] || { echo "motif vide écarté : ${f##*/}"; rm -f "${f:?}"; }; done
   echo "motifs : $(ls "$x/motifs" | wc -l) fichiers (dont $(ls "$x/motifs" | grep -c '^vm-') lus sur les VM : $(ls "$x/motifs" | grep '^vm-' | paste -sd' ')), valeurs jamais affichées ; témoin positif compris"
   sleep 5
-  fin=$(date +%s)000000000; debut=$(date -u -d 2026-11-01T00:00:00Z +%s)000000000; total=0   # début du schéma de Loki
+  maintenant=$(date +%s); debut0=$(fenetre_export "$maintenant")   # début du schéma de Loki, borné à 720 h (fenetre_export)
+  fin=${maintenant}000000000; debut=${debut0}000000000; total=0
+  echo "fenêtre d'export : $(date -u -d "@$debut0" +%Y-%m-%dT%H:%M:%SZ) à $(date -u -d "@$maintenant" +%Y-%m-%dT%H:%M:%SZ)"
   : > "$x/export"
   while :; do   # pagination vers l'avant, 1 000 lignes par requête (5 000 : message gRPC interne de Loki au-delà de 4 Mo, passages archivés)
     for _ in 1 2 3; do
@@ -578,7 +587,7 @@ etape_secrets() { # aucun secret connu dans Loki : export de tout Loki sur l'hô
   sort -u -o "$x/export" "$x/export"
   total=$(wc -l < "$x/export")
   echo "lignes exportées, doublons de reprise retirés : $total ($(du -h "$x/export" | cut -f1))"
-  attendu=$(lki controle /loki/api/v1/query -G --data-urlencode "query=sum(count_over_time({source=~\".+\"}[$(( (fin - $(date -u -d 2026-11-01T00:00:00Z +%s)000000000) / 1000000000 ))s]))" \
+  attendu=$(lki controle /loki/api/v1/query -G --data-urlencode "query=sum(count_over_time({source=~\".+\"}[$(( maintenant - debut0 ))s]))" \
     --data-urlencode "time=$fin" >/dev/null; jq -r '.data.result[0].value[1] // "?"' "$W/lki.out")
   echo "lignes comptées par Loki sur la même fenêtre : $attendu"
   [ "$attendu" = "$total" ] && echo "OK   export complet" || echo "ÉCART export incomplet ou doublons : $total exportées pour $attendu"
