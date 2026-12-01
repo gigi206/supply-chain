@@ -42,3 +42,19 @@ Tests unitaires ([`tools/index/test_index.py`](../../../tools/index/test_index.p
 - Le recrawl incrémental relit tous les tags. Au-delà de quelques dizaines de milliers d'artefacts, il faudra s'abonner aux **événements de Zot** (extension `events`, à vérifier) ou à ceux de Chains, et garder le recrawl complet en contrôle périodique.
 - Les artefacts supprimés du registre ne disparaissent de l'index qu'au prochain `--rebuild`.
 - **Sur le laptop** : indexer la vraie provenance de Chains (brique 08), y compris les rpm et deb poussés avec ORAS ; mesurer sur le volume réel de Traefik.
+
+## Clôture (01/12/2026, 2026-12-01T22:23:47Z)
+
+Décision du propriétaire « Clore avec réserves », verbatim, sur la question « Que fait-on de la 02 ? » (choix proposé : clore avec réserves, ou garder ouverte). **La 02 est close, seuil atteint en local avec réserves.**
+
+- **Seuil** : attestations récupérables (referrers et tags `.att`) et deux requêtes en moins d'une minute, tenu sur banc : registre Zot local, 10 000 artefacts synthétiques et les 17 images cosign du banc C ; requêtes exactes en 1 ms au plus, reconstruction en 58 s dans le cloud le 28/10 ([`resultats/bench.log`](resultats/bench.log)), en 22,8 s sur le laptop le 29/10 ([`resultats/bench-laptop.log`](resultats/bench-laptop.log)).
+- **Depuis** : les 5 tests unitaires de [`tools/index`](../../../tools/index/test_index.py) repassent le 01/12 (lancés à 2026-12-01T22:23:24Z, registre en mémoire, hôte seul). `tools/index` n'a aucun commit depuis `521ea184` (28/10) ; hors de `bench.sh` et du `Makefile`, rien ne l'appelle.
+- **Réserves** :
+  - l'index n'a jamais lu le vrai Zot ni la provenance réelle de Chains : « attestations récupérables » n'est mesuré que sur le banc ;
+  - sujets non-image (deb, rpm et binaires poussés par ORAS) non chiffrés ([brique 05](../05-rpm-mock/README.md), « Hors du seuil ») ;
+  - volume réel de Traefik non mesuré ;
+  - événements de Zot jamais branchés : le recrawl relit tous les tags, alors que [l'architecture](../../../docs/02-architecture.md) parle de « listes et événements CloudEvents » ;
+  - un artefact supprimé ne sort de l'index qu'au `--rebuild` ;
+  - la détection d'un digest modifié par `tools/index` ([exigences](../../../docs/01-exigences.md), menace G) n'est appuyée par aucune mesure ;
+  - autorité de certification d'un Zot en TLS non lue dans `index.py` (seul `INDEX_REGISTRY_AUTH` est prévu) : indexer le vrai Zot demanderait sans doute du code.
+- **Effort : non mesuré** : estimation 1,5 pw, décision à 3 pw ; la règle des 2× ne peut pas être jugée.
