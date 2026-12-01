@@ -62,3 +62,69 @@ Nom provisoire : `07d-deb-go126/rejeu-bloc.sh`.
 2. B4, B6 à B11 ;
 3. B12 à B14, D1 à D4 ;
 4. Prédictions du rejeu entier ; accord de lancement, avec `TAG_05` et libellé neufs, et `POUSSER_VSA=1` nommé à part.
+
+## Additif (note de 2026-12-01T08:08:55Z) : G1, G2, B2 et B3 mesurés à sec
+
+Lectures seules (code et journaux), sur avis du conseiller. Rien n'est lancé.
+
+**Ce que le démontage efface.** `vm.sh detruire` (l. 152-155) n'efface sur l'hôte que `$W`, le kubeconfig du PoC et les volumes
+des VM. Les caches de la 07d (`~/.cache/supply-chain-poc/07d/…`), `10/telechargements`, `03/f2/f-1` et `08/secrets` survivent.
+
+**G1.** Les phases `pipeline` de `pipeline-go.sh`, `fermeture-go.sh` et `construction-go-4.sh` ne lisent rien sous `$W`. Elles
+prennent une référence de bundle, un podTemplate et, pour le deb, `COMMIT` et `DEPOT_GIT`. Toutes les lectures de `s4a-06`,
+`s4b-06` et `s4d-06` par la 07d sont des témoins de la 06, dans les étapes `prealables` : elles sont écartées.
+- Le rejeu reproduit déjà le commit `6391fd43` (`rejeu-un-trait-1.log`, l. 486) et la fermeture des sources `50dc73f7`
+  (`rejeu-06-reprise-a.log`, l. 438, deux exécutions).
+- **Rien à copier pour B3 à B10.** Pour B11 à B14, relevé par grep (`rejeu-entrees.sh`, `s4d3.sh`, `s6a.sh`, `s6b.sh`,
+  `entrees-scan.sh`, `.py` et `rejeu/` de la 07d) :
+  - `s4d3.sh` (l. 43-44) lit `$W/s4d-06/pipeline.ref` et refuse s'il manque : B11 devra fournir `8ca3739a` ou passer par une
+    variante, à trancher à l'écriture de B11 ;
+  - `s6a.sh` (l. 44) et `s6b.sh` (l. 102) lisent le deb de S3 sous `$W`, mais seulement dans `etape_releve`, hors rejeu ;
+  - `s6b.sh` (l. 412) lit la comparaison de S4a dans `etape_chroot`, hors rejeu ;
+  - aucune autre lecture sous `$W` ; le contenu des variantes de B12 à B14 reste à relire.
+- **Contrainte du script frère** : il ne lit rien sous `~/.cache/supply-chain-poc/07d/` (`pipeline.ref`, `bundle-predit`,
+  `fermeture-predite`…). Ses attendus sont des constantes tirées de git. Sinon ces caches deviendraient des entrées à épingler.
+- **Entrées de l'hôte hors de `$W`**, mesurées le 2026-12-01T08:05:18Z :
+
+  | Fichier | sha256 | Octets | Concordance |
+  |---|---|---|---|
+  | `10/telechargements/go1.26.11.linux-amd64.tar.gz` | `9849f4e0…` | 66999944 | `GO_SHA` de `entree-go.sh` |
+  | `07d/asc/go1.26.11.linux-amd64.tar.gz.asc` | `4ac6cc78…` | 833 | `asc-emetteur.log` |
+  | `07d/asc-cle/google.gpg` | `9e479e8c…` | 14946 | empreinte de clé `EB4C1BFD…` (`asc-cle.log`, l. 12) ; sha256 du fichier jamais archivé avant |
+
+  `entree-go.sh publier` ne lit que l'archive : épingler le `.asc` et la clé reste facultatif.
+- **G1 n'a donc rien à garder : il devient un contrôle et fusionne avec G2.**
+
+**G2**, sur le modèle de `rejeu_entree` de `05-rpm-mock/m5b-rejeu.sh` (l. 111 et suivantes), avant tout démontage :
+- journaux et dossiers du libellé absents ;
+- client `tkn`, fuseau, `SOURCE_DATE_EPOCH` absente ;
+- `test -s` de `taches.key` ;
+- sha256 de l'archive Go ;
+- `tkn … verify` des 8 fichiers signés de la fermeture contre `taches.pub`.
+
+**B2.** Les entrées remises par `replacer` (InRelease et Packages.xz de S1, deb de S3) ne sont lues que par S4a, S4c et S4d
+(grep), et par les `releve` de S6a et S6b, hors rejeu. Sans S4a, S4c ni S4d, B2 n'a plus de lecteur. La garder est sans effet, et
+`garder` contrôle toujours ces empreintes. La retirer allège le rejeu. À décider à l'écriture du script frère.
+
+**B3 : il n'y a pas de variante à écrire.** Le texte « variante à écrire » du tableau est corrigé par cet additif.
+- Le couplage à S4c se limite à quatre étapes de `s4b.sh` :
+  - `prealables` : l. 106, packaging tiré du layout de S4c, puis `liste`, qui exige 162 lignes et un verrou égal à
+    `poc/packaging` ;
+  - `taches_deb` : `liste` ;
+  - `deb` : la fermeture à 162 paquets, remplacée par B8 ;
+  - `comparaison` : elle lit `deb-1.digest` en premier.
+- `taches_sources` et `sources` sont autonomes :
+  - `remplacer` ne reçoit pas `LISTE` ;
+  - `ref_revue` lit `taches.yml` (`publier-fermeture` `7fa92ad3`, que D2 garde) ;
+  - `bundle` (commun.sh) lit `$T/auth/docker`, écrit par `taches_sources` ;
+  - `executer` lit `$T/prefetch-sources-sample-app.ref`, écrit par `signer_pipeline`.
+- **B3 = `s4b.sh taches_sources sources` tel quel**, plus, dans le script frère, un contrôle de `$W/s4b-06/sources-1.digest`
+  égal à `sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21`. Aujourd'hui `executer` ne compare que
+  les deux passages entre eux. Ni copie ni option dans `s4b.sh`, qui reste appelé par le rejeu actuel.
+- Ce qui est perdu, couvert par l'épingle du digest :
+  - la moitié « sources » de `comparaison` (fichiers gomod égaux à F2, integrity npm) ;
+  - les essais de `prealables` (contrôle npm de la v2, faux miroir de `publier-fermeture`).
+- Rappel : `taches_sources` re-signe la pipeline des sources à chaque passage (signature non versionnée). L'accord est donné au
+  lancement, comme aujourd'hui.
+
+Suite de l'ordre de travail : B5, banc de republication dans un Zot jetable, comme M5b.
