@@ -1,0 +1,65 @@
+2026-12-01T08:14:24Z
+[2026-12-01T08:14:24Z] E1 : lectures jusqu'ici hors journal
+  openssl du poste : OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)
+  test_generic.py :
+    21:                expected_output="Could not download",
+    113:                os.getenv("HERMETO_TEST_LOCAL_NEXUS") != "1",
+    124:                os.getenv("HERMETO_TEST_LOCAL_NEXUS") != "1",
+    133:                expected_output="Could not download",
+    137:                os.getenv("HERMETO_TEST_LOCAL_NEXUS") != "1",
+  fetchurl, default.nix :
+          curlOptsList ? [ ],
+          netrcPhase ? null,
+          # Disable TLS verification only when we know the hash and no credentials are
+          # needed to access the resource
+          env = {
+          impureEnvVars = impureEnvVars ++ netrcImpureEnvVars;
+  arborist, shrinkwrap.js l. 193-203 :
+        // A workspace/fsChild dir outside node_modules, e.g. packages/a.
+        const i = loc.indexOf('/node_modules/')
+        const root = i === -1 ? loc : loc.slice(0, i)
+        if (root && !/(^|\/)node_modules(\/|$)/.test(root) && !linkTargets.has(root)) {
+          extraDirs.add(root)
+        }
+      }
+      for (const rel of extraDirs) {
+        await assertNoNewer(path, data, lockTime, resolve(path, rel), seen)
+      }
+    
+  Hermeto, models.py (validateurs des champs) :
+        @field_validator("username", "password")
+        @classmethod
+        def _expand_env_vars_in_fields(cls, value: str) -> str:
+            """Expand environment variables in the fields."""
+        @field_validator("value")
+        @classmethod
+        def _expand_env_vars_in_fields(cls, value: str) -> str:
+            """Expand environment variables in the fields."""
+  Hermeto, main.py (ordre : lecture du verrou, puis téléchargement) :
+    87:    lockfile = _load_lockfile(lockfile_path, output_dir)
+    99:    asyncio.run(
+  generic-auth.nix : identifiants pris tels quels dans le verrou (lignes) :
+    22:    else if a ? basic then [ "-u" "${a.basic.username}:${a.basic.password}" ]
+    23:    else if a ? bearer then [ "-H" "${a.bearer.header or "Authorization"}: ${a.bearer.value}" ]
+    28:      ''printf 'machine 127.0.0.1 login %s password %s\n' ${lib.escapeShellArg a.basic.username} ${lib.escapeShellArg a.basic.password} > netrc''
+[2026-12-01T08:14:24Z] E2 : identité de la sortie de RC2
+  sortie /nix/store/0gb7ay0lgk9qwd178phndc962hn1c025-rc2-this_path_should_definitely_not_exist ; sha256 31e066137a962676e89f69d1b65382de95a7ef7d914b8cb956f41ea72e0f516b
+  entrées : 315 ; premières : hello-2.10/ hello-2.10/COPYING hello-2.10/tests/ 
+[2026-12-01T08:14:25Z] E3 : cyclonedx-npm hors réseau sur la copie fetchNpmDeps au verrou caché redaté
+  verrou caché 1796111994 ; outil 7.0.1
+  code 0 ; composants 75 | licences 74 | empreintes 0 | empreintes sur références 68 | arêtes 118 | directes 12
+  restes-erratum/sorties/e3.cdx.json : composants 76 | avec référence distribution 70 | distribution avec empreinte 69
+  npm-fetch/sorties/hors.cdx.json : composants 76 | avec référence distribution 70 | distribution avec empreinte 0
+  npm/sorties/enligne.cdx.json : composants 76 | avec référence distribution 70 | distribution avec empreinte 70
+[2026-12-01T08:14:26Z] E4 : témoin de GA4, présence de NIX_CURL_FLAGS dans l'environnement du client
+  NIX_CURL_FLAGS dans l'environnement de nix build : 29 caractères ; exportée : 1
+  nix build : code 1
+  requêtes reçues : GET auth absente statut 401 ×4
+[2026-12-01T08:14:35Z] E5 : fetchurl avec pname et version, licence posée à la main, attribut is-number
+  flake : code 0 ; /nix/store/qa7mpmf4yl5mxfk658ykjxaak85dxlpk-cdx-temoin-generic
+  is-number : name is-number-7.0.0 ; pname is-number ; version 7.0.0 ; sortie /nix/store/2418d6ps3bwcj0qfn8iny8n0icdkq9sn-is-number-7.0.0
+  sbomnix : code 0 ; composants 1 | licences 1 | empreintes 0 | empreintes sur références 0 | arêtes 1 | directes 1
+    library | is-number@7.0.0 | pkg:nix/is-number@7.0.0 | licences MIT
+[2026-12-01T08:14:46Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:14:46Z

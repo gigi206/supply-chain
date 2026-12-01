@@ -1,0 +1,12 @@
+2026-12-01T08:15:52Z
+[2026-12-01T08:15:52Z] fetchurl, builder.sh : URL d'un miroir par empreinte
+  tryHashedMirrors() {
+      for mirror in "${_mirror_hashedMirrors[@]}"; do
+          local url="$mirror/$outputHashAlgo/$outputHash"
+[2026-12-01T08:15:52Z] assemblage des copies npm des témoins (cp -r de la source, puis cp -a du node_modules de Nix)
+  npm.sh:44:  local c=$T/$1; chmod -R u+w "$c" "$c.home" 2> /dev/null; rm -rf "$c" "$c.home"; cp -r "$T/src" "$c"; mkdir -p "$c.home"
+  npm.sh:46:  [ "$3" = nix ] && { cp -a "$M/node_modules" "$c/"; chmod -R u+w "$c/node_modules"; }
+  npm-fetch.sh:34:  local c=$T/$1; chmod -R u+w "$c" "$c.home" 2> /dev/null; rm -rf "$c" "$c.home"; cp -r "$T/src" "$c"; mkdir -p "$c.home"
+  npm-fetch.sh:35:  cp -a "$M/node_modules" "$c/"; chmod -R u+w "$c/node_modules"
+CODE DE SORTIE 0
+2026-12-01T08:15:52Z
