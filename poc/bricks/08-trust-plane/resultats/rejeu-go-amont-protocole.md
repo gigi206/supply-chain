@@ -536,3 +536,42 @@ prédire tel quel.
 
 Suite : branchement dans `rejeu.sh` (bloc 06 remplacé, refus sans `TAG_07D` sous RKE2 et Cilium), puis prédictions du rejeu
 entier.
+
+## Additif (note de 2026-12-01T13:06:40Z) : script frère corrigé (passage 3), choix sur les travaux Nix préparé
+
+**Script frère.** Le conseiller a relevé des défauts que le banc ne voyait pas, faute d'y jouer les poussées. Deux sont
+confirmés par lecture et corrigés (`f918c53f`) :
+- la pipeline `prefetch-deb-sample-app` cite `prefetch-deb@4dac0609`, du même groupe : B5a aurait échoué sur un Zot neuf.
+  Elle a maintenant son étape, `pipeline_fermeture` ;
+- le type de l'artefact de packaging était faux (`…packaging.v1` au lieu de `…packaging-deb.v1`).
+
+`entree` exige aussi `ACCORD` et contrôle l'ordre des références. La VSA est comparée à git avant le push. Passage 3 du
+[banc](rejeu-go-amont-bloc-predictions.md) : 30 OK, 1 KO de forme du banc (G2 : le témoin sans `ACCORD` est refusé comme
+prédit, mais la ligne est tronquée en octets). Le script frère compte maintenant 20 étapes.
+
+**Restent avant le branchement**, sur avis du conseiller :
+- relire l'état posé par les étapes retirées (S4a, S4b deb, S4c, S4d) : tout `kubectl apply|create|patch|label`, tout `sudo`
+  sur une VM, et l'auteur de `coschedule=workspaces` ;
+- mesurer `RJ` sur l'hôte, puis chercher quelles étapes du rejeu relisent un journal de `lancer` sous `$R`. La correction
+  passerait par `RESULTATS=` sur les appels de `rejeu.sh`, sans toucher `commun.sh`.
+
+Au branchement : `entree` est appelée hors de `etape`, comme M5b, et le refus sans `TAG_07D` est éprouvé dans un banc, jamais
+en exécutant `rejeu.sh`. La règle de reprise est écrite avec : TAG neuf, `scan_grafana` relit les journaux du même TAG, et
+`deb` refuse des PipelineRuns existants.
+
+**Choix sur les travaux Nix, préparé à sec** (lectures de git local, branche `claude/nix-flake-s3-cache-b7dd5c` à `e1304e95`) :
+- **Les deux réglages en service se reportent seuls.** Il s'agit de `max_line_size: 960KB` dans `19b/config/loki.yaml`
+  (`78c73c5a`), et de l'alerte `LignesPerdues` avec ses deux groupes de tests dans `19/config/regles/alertes.yml` et
+  `alertes-tests.yml` (`69477cb9`). Depuis la base commune `fa1a24be`, HEAD n'a pas touché ces trois fichiers : le diff
+  n'est fait que d'ajouts (4, 11 et 44 lignes). `rejeu.sh` les pose depuis git, par « 19b (L2) installer » et
+  « 19 (O3) regles deployer », sans empreinte épinglée. Les étapes `ligne_longue` et `pertes_ligne` de `journalisation.sh`
+  ne servent pas au rejeu.
+- **Les tests de règles passent** sur ces mêmes contenus, mesurés par la session Nix (`19/resultats/b20-regles.log` de la
+  branche) : promtool 3.13.5, « SUCCESS: 18 rules found », puis tous les tests en succès. « 19 (O3) regles » les rejoue
+  dans la VM au rejeu.
+- Sans report, le rejeu ferait régresser le service : retour à 256KB, et plus d'alerte sur les pertes.
+- **Les clés `nix-transit/` ne sont pas un choix.** J3 recrée OpenBao : `supply-chain-nix-1` et
+  `supply-chain-attestation-1` sont perdues dans tous les cas, et le cache `cache-openbao` serait à re-signer. Leur
+  recréation revient à la session Nix.
+
+Question posée au propriétaire : reporter les deux réglages, fusionner la branche, ou rejouer sans.
