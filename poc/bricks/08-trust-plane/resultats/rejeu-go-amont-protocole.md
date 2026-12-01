@@ -698,3 +698,21 @@ La règle de reprise est écrite dans l'en-tête :
 `mise` factice et `HOME` déplacé. Passage 1 : 38 OK, 0 KO, comme prédit.
 
 Suite : prédictions du rejeu entier, puis accord de lancement (`TAG_05`, `TAG_07D`, `ACCORD`, `POUSSER_VSA=1`).
+
+**Complément (note de 2026-12-01T14:06:53Z), sur avis du conseiller, lectures seules :**
+- **Héritage de `RESULTATS` par les processus fils et les scripts sourcés.** `git grep` sur les `.sh` ne trouve qu'un
+  lecteur : `commun.sh` (l. 6). `replay.sh` (l. 566) la pose pour `preuves.sh` hors du rejeu, et le script frère la pose
+  pour lui-même.
+  - `m5b-rejeu.sh` source `m1b-signature.sh`, `m1b-pipeline.sh`, `m1b-artefact.sh`, `m1b-fermeture.sh`,
+    `m1b-construction.sh` et `m5b-republier.sh`. Chacun recharge `commun.sh`, puis remet `R` sur la 05 : avec
+    `RESULTATS=05/resultats`, `RJ` reste sur la 05 dans tous ces sous-shells. Les gardes lisent `$R` et aucun script ne
+    compare `RJ` à `R`.
+  - B3 (`s4b.sh taches_sources sources`) et B6 (`s4a.sh` et `s4d.sh reseau`) ne lancent aucun autre script.
+  - La valeur arrive non normalisée (`…/08-trust-plane/../05-rpm-mock/resultats`) ; elle désigne le même dossier.
+- **Libellés d'étapes retirés** (`06 (S4c)`, `06 (S4a)`, `06 (S4b)`, `06 (S4d…)`, `06 (S4d3)`, `06 (S6…)`). Hors de
+  `resultats/`, ils ne figurent que dans des notes historiques : README de la 05, de la 06, de la 07a, de la 07d et de la 08,
+  `docs/03`, `rejeu-s6.patch` (déjà appliqué) et les commentaires de `rejeu-entrees.sh`. Aucun script ne lit
+  `## durée 06 (…)`.
+- **Limite du banc.** Il ne couvre que l'aiguillage : l'ordre, les variables et les refus. Deux points ne reposent que sur des
+  lectures : B3 et B6 appelés seuls, sans `prealables` (bancs G1, B3 et B6), et l'exécution réelle par `mise exec`. Ce risque,
+  avec son critère d'arrêt, est à reporter dans les prédictions du rejeu entier.
