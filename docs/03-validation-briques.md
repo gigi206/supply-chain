@@ -62,7 +62,7 @@ Aucune clôture ici : chaque clôture reste un choix du propriétaire (questions
 
 - **A** : rejeu sous RKE2 (README 07a:244) ; blocage réseau de `fraicheur-scan` (README 07a:282) ; CronJob en échec repris (README 07a:287) ; `distro=` sur un deb et un rpm isolés : non, mesuré (README 07a:292, 321) ; **scan du deb dans la plateforme** (CronJob `scan-sample-app-deb` depuis le 14/11 ; passage planifié du 01/12 sur `17cc214b`, README 07d:1249, `cd152d0b`) ; replanification de G7 réglée par décision (« Ne plus attendre », `g7-replanification.md`:838) ; « reste publié » de la 07b (« Remplacement », `07b-carte.md`:661) ; base Grype du 24/11 ; pièce 8 ; `GO-2026-6859` et réserves 07b du deb (07c close, deb 1.0.0-4 de la 07d : 5 entrées chi écartées par VEX) ; VEX re-signés après le rejeu « go-amont » (`062508ec`) ; `g7-etat.sh` corrigé (D3 du rejeu).
 - **B** : scan du rpm dans la plateforme (jamais fait, hors du seuil de la 05) ; `distro=` des paquets de distribution ; aucune suppression réelle de Zot observée (rétention mesurée sur une copie seulement) ; marge d'audit de `sc-confiance` sous RKE2 non mesurée ; « Grype seul scanner sur EL » non documenté (README 07a:55, 278) ; renouvellement des VEX avant le 31/12/2026 ; Dependency-Track rangé en fin de projet.
-- **C** : D14, refus de la porte ou `--distro` pour les SBOM rpm (README 07a:323).
+- **C** : D14, refus de la porte ou `--distro` pour les SBOM rpm (README 07a:323). **D14 reportée le 01/12/2026 (2026-12-01T23:12:05Z)** : « Reporter au scan rpm », verbatim, sur la question « Que retient-on pour D14 (SBOM de paquets rpm ou deb sans distro) ? » ; réserve nommée de la 07a ([README de la 07a](../poc/bricks/07a-sbom-grype/README.md)).
 
 ### 13a licences
 

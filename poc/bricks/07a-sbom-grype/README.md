@@ -439,3 +439,13 @@ Projection, calculée : premières suppressions réelles le 28/11 entre 01:37 et
 - **Résultat** : la demande du 20/11 (« les cve trouvées et les failles réelles (VEX) ») est tenue pour sample-app et le deb, dans le tableau Grafana « Vulnérabilités et VEX ».
 - **Réserves** : voir la [carte](resultats/07b-carte.md), dernière note.
 - **Heures** : au plus 16 h 00 min 19 s, pour 10 h estimées.
+
+## Décision D14 (01/12/2026, 2026-12-01T23:12:05Z)
+
+Décision du propriétaire « Reporter au scan rpm », verbatim, sur la question « Que retient-on pour D14 (SBOM de paquets rpm ou deb sans distro) ? » (choix proposés : reporter au scan rpm, `--distro` par le job, les deux, refus seul). **D14 est reportée au premier scan de rpm dans la plateforme** ; elle reste une réserve nommée de la 07a.
+
+État lu dans le code le 01/12/2026, non mesuré :
+- [`politique/scanner.sh`](politique/scanner.sh) ne connaît que `NATURE=image` et `NATURE=deb` ; pour le deb, Syft lit le contenu extrait de `data.tar` (le binaire Go, jugé sans `distro`) ; aucun scan de rpm, aucun `--distro` ;
+- ni le prédicat de scan ([`outil/main.go`](outil/main.go)) ni la porte ([`politique/porte/scan.rego`](politique/porte/scan.rego)) ne lisent `distro`.
+
+Prix noté pour la reprise : la branche « refus » demande un champ neuf dans le prédicat (image `outils-scan` reconstruite, tâche re-signée) et une règle de porte bornée aux SBOM qui contiennent des composants `pkg:rpm` ou `pkg:deb`, faute de quoi elle refuserait le scan du deb en service ; seule, elle refuserait tous les SBOM de rpm isolés (mesure du 20/11). La branche « `--distro` » n'a rien à appliquer tant qu'aucun scan de rpm n'existe.
