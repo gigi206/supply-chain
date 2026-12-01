@@ -512,3 +512,17 @@ que le digest visé et le VEX publié.
 | S4 | Bilan de chaque script : 6 cas, 0 écart | Comme S2 |
 
 Durée de chaque Job relevée, non prédite (2 min 12 s en R8b, plus l'import de la base, 105 s en reprise-2).
+
+### Scans après les VEX re-signés : résultat (écrit à 2026-12-01T20:18:36Z)
+
+Lancés sur `22c55534`, celui de la prédiction, l'un après l'autre.
+
+| N° | Image `f5e6bcb0` ([journal](../../07c-reconstruction-go/resultats/vex-apres-scan-2.log)) | Deb `17cc214b` ([journal](../../07d-deb-go126/resultats/vex-go-4-apres-scan-2.log)) | Verdict |
+|---|---|---|---|
+| S1 | Job `scan-sample-app-07c-vex-201305`, 20:13:05Z à 20:15:07Z (2 min 02 s), réussi ; `VEX\|1 … 1 retenu(s), 0 rejeté(s)` | Job `scan-sample-app-deb-07d-vex4-201540`, 20:15:40Z à 20:17:43Z (2 min 03 s), réussi ; idem | tenue |
+| S2 | `5 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX` ; scan publié `b5541362…` | idem ; scan publié `ae8325ff…` | tenue |
+| S3 | ligne du pod dans Grafana : 1 ; tableau : « écartées par un VEX 5 », les 5 en `not_affected` (20:08:59Z) | idem (20:09:11Z) | tenue |
+| S4 | 6 cas, 0 écart | 6 cas, 0 écart | tenue |
+
+Journaux : 0 ligne `jeton`, `token` ni `PRIVATE KEY`. Les 10 entrées sont écartées dans les scans signés et dans Loki.
+**Non fait** : les séries de Prometheus (`entrees-scan.sh verif`, qui lit `SCANS` par ssh sur sc-stockage) ; accord à part.
