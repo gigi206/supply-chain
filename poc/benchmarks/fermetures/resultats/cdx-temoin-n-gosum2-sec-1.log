@@ -1,0 +1,26 @@
+2026-12-01T13:50:57Z
+[2026-12-01T13:50:57Z] mode sec ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T13:50:57Z] C0 : releverSumdb à sa valeur par défaut
+  go.sum altéré de GS : présent
+  GS1, journal : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS1, recalculé : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS1, releverSumdb = false : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS2, journal : /nix/store/hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv
+  GS2, recalculé : /nix/store/hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv
+  GS1 inchangée : oui ; GS2 inchangée : oui
+[2026-12-01T13:50:59Z] go.sum de GM et GR
+  module : cloud.google.com/go/auth/oauth2adapt@v0.3.1
+  GM : ligne 19, /go.mod h1:B1nM4FJDxoDqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg= devient h1:B1nM4FJDxoBqAt3PXFG4IflUoQ5kvWAOOM3R+5wAszg=
+  GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+  lignes différentes : GM 2 ; GR 1 ; lignes de go.sum : origine 2037, GR 2036
+  GM : /nix/store/j4jd0x7c9248hqg8l11g7d2p4wpx8c43-cdx-temoin-n-gosum-gm-go-modules.drv
+  GR : /nix/store/r7y8l1z2nc00z1aqrzsczn9an2vbcj6l-cdx-temoin-n-gosum-gr-go-modules.drv
+  dry-run j4jd0x7c9248hqg8l11g7d2p4wpx8c43-cdx-temoin-n-gosum-gm-go-modules.drv : à construire 2 ; à télécharger 0
+    source-gosum-altere.drv
+    cdx-temoin-n-gosum-gm-go-modules.drv
+  dry-run r7y8l1z2nc00z1aqrzsczn9an2vbcj6l-cdx-temoin-n-gosum-gr-go-modules.drv : à construire 2 ; à télécharger 0
+    source-gosum-altere.drv
+    cdx-temoin-n-gosum-gr-go-modules.drv
+[2026-12-01T13:51:01Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T13:51:01Z

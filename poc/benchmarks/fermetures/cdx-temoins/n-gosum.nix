@@ -4,7 +4,10 @@
 #   - un nom propre à l'essai : à nom et empreinte égaux, la sortie déjà valide ne serait pas reconstruite ;
 #   - go env relevé dans le journal de construction (ligne « gs-env: »).
 # goSumAltere : chemin d'un go.sum qui remplace celui de la source ; null laisse la source inchangée.
-{ nom, vendorHash, goSumAltere ? null }:
+# (ajouté pour les bornes des cases N, 01/12/2026 : releverSumdb = true écrit dans le journal de construction, en fin de
+#  construction et avant l'installation qui efface cache/download/sumdb, les fichiers des deux caches de la base de sommes
+#  de go (lignes « gs-sumdb: ») ; false, la valeur par défaut, ne change pas la dérivation)
+{ nom, vendorHash, goSumAltere ? null, releverSumdb ? false }:
 let
   nixpkgs = builtins.getFlake "github:NixOS/nixpkgs/9de57ddbd4f8f6001f08020a2db0187e2e499888";
   pkgs = nixpkgs.legacyPackages.x86_64-linux;
@@ -26,4 +29,11 @@ in
   preBuild = ''
     for v in GOPROXY GOSUMDB GONOSUMDB GOFLAGS GOINSECURE; do echo "gs-env: $v=$(go env $v)"; done
   '' + (m.preBuild or "");
-})
+} // (if releverSumdb then {
+  postBuild = (m.postBuild or "") + ''
+    for d in "$GOPATH/pkg/mod/cache/download/sumdb" "$GOPATH/pkg/sumdb"; do
+      echo "gs-sumdb: ''${d#$GOPATH/} : $(find "$d" -type f 2> /dev/null | wc -l) fichiers"
+      find "$d" -type f 2> /dev/null | sed "s|^$GOPATH/|gs-sumdb:   |" | sort | head -12
+    done
+  '';
+} else { }))

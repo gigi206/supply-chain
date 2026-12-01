@@ -1,0 +1,25 @@
+2026-12-01T13:52:37Z
+[2026-12-01T13:52:37Z] mode sec ; outil : cyclonedx-npm 7.0.1
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-registre/src
+  verrou : lockfileVersion 3 ; paquets 72 ; avec integrity 72 ; liens 0
+    resolved :       1 https://registry.npmjs.org
+    resolved :      71 https://registry.yarnpkg.com
+    integrity :      71 sha1
+    integrity :       1 sha512
+  espaces de travail dans package.json : 0 ; dossiers à package.json hors de la racine : 4
+  SBOM attendu de Hermeto : composants 67 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  ny1 : /nix/store/3qjvy98s7cm47kzfan0dzwjp2cz35ra4-cdx-temoin-npm-construction-0.drv
+  ny1i : /nix/store/3xrf5zp0m74bxi77x7xf68329mv9hy63-cdx-temoin-npm-construction-0.drv
+  ny2 : /nix/store/92h7q5gpvb15al022gv4m9gjwlibw4ac-cdx-temoin-npm-construction-0.drv
+  ny2i : /nix/store/jgwjv92w3dnmbqgwfk3dv8n9jmxk9brw-cdx-temoin-npm-construction-0.drv
+  dry-run ny1 : à construire 48 ; à télécharger 20
+    construit : 2 ms.drv
+    construit : 1 type-is.drv
+    construit : 1 toidentifier.drv
+    construit : 1 statuses.drv
+    construit : 1 side-channel.drv
+    construit : 1 setprototypeof.drv
+    lignes du dry-run qui nomment un registre : 0
+[2026-12-01T13:52:40Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T13:52:40Z

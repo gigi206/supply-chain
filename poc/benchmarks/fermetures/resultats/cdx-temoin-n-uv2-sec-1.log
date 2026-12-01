@@ -1,0 +1,9 @@
+2026-12-01T13:52:50Z
+[2026-12-01T13:52:50Z] mode sec
+  présent : /nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv
+  présent : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/uv/sorties/uv-frozen-hors.cdx.json
+  uv : uv 0.13.9 (x86_64-unknown-linux-gnu) ; sha256 du verrou : ceec45de027b5686… ; requires-python : requires-python = ">=3.12"
+  contenu de /nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin : uv uvx 
+[2026-12-01T13:52:50Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T13:52:50Z

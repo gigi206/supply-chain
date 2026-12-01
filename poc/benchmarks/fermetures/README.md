@@ -6132,7 +6132,7 @@ Elles sont faites en place dans la synthèse ci-dessus :
 - **yarn 4, altération** : `yarn-berry-fetcher` refuse un checksum faux d'un chiffre, qu'il vienne du verrou ou de `missing-hashes`. Il nomme l'adresse refusée (« Fail: ») et affiche le checksum qu'il a calculé. Les valeurs de `missing-hashes` restent prises au premier téléchargement, comme le relève test2.
 - **yarn 4, registre privé** : l'outil ne consulte pas le registre que nomme `.yarnrc.yml` (0 requête). Son affichage montre les deux téléchargements depuis registry.npmjs.org (« Success: »), et il obtient la même sortie que sans `.yarnrc.yml`. Un paquet présent seulement sur un registre privé n'est pas essayé.
 - **Plugin yarn dans une dérivation** : dans le bac à sable (connexion refusée vers le serveur du poste ; les interfaces ne sont pas relevées), il écrit le même SBOM que le passage du propriétaire, comme C1 hors de Nix.
-- **npm, `importNpmLock`** : la date n'est pas le seul obstacle. Le verrou caché redaté est accepté, mais `npm ls` échoue sur les paquets remplacés. Ses `resolved` vers le store ne donnent à `cyclonedx-npm` aucune référence de distribution. C'est un témoin de cause, pas une étape proposée. Les « invalid » sont les trois dépendances hors registre du scénario (`file:`, `github:`, archive https) : un projet sans dépendance hors registre n'est pas essayé.
+- **npm, `importNpmLock`** : la date n'est pas le seul obstacle. Le verrou caché redaté est accepté, mais `npm ls` échoue sur les dépendances hors registre *(corrigé au cadrage des bornes des cases N ; il y avait « les paquets remplacés »)*. Ses `resolved` vers le store ne donnent à `cyclonedx-npm` aucune référence de distribution. C'est un témoin de cause, pas une étape proposée. Les « invalid » sont les trois dépendances hors registre du scénario (`file:`, `github:`, archive https) : un projet sans dépendance hors registre n'est pas essayé.
 - **uv** : sans interpréteur visible, `uv export --frozen` écrit le même SBOM, et `cdxgen` aussi, aux dates près. Le cas sans `--frozen`, celui qui avait utilisé l'interpréteur dans le témoin uv, demande le réseau ; sans interpréteur, il n'est pas mesuré.
 - **Aucune altération acceptée.**
 
@@ -6156,5 +6156,101 @@ Elles sont faites en place dans les verdicts ci-dessus :
 - **Ports** 18450 et 18451 : plus rien n'y écoute (vérifié après la passe).
 
 **À relire avant toute poussée, en plus** : ce passage et son cadrage. Ils reprennent des chemins et des passages de la section test2.
+
+**Aucune recommandation.**
+
+## Bornes des cases N : cadrage et prédictions (01/12/2026, 13:55:03 UTC)
+
+**Lecture de la demande** : « continue », après la clôture des cases N. Comme pour le premier « continue », c'est lu comme : mesurer, sans privilège, les bornes que les verdicts des cases N laissent ouvertes. Rien d'autre n'est repris ; ce qui revient au propriétaire reste à lui.
+
+**Bornes reprises**, chacune avec un script et un journal :
+
+| Essai | Borne laissée par | Script |
+|---|---|---|
+| GM | GS : une ligne `/go.mod` altérée | [`n-gosum2.sh`](cdx-temoins/n-gosum2.sh), option `releverSumdb` de [`n-gosum.nix`](cdx-temoins/n-gosum.nix) |
+| GR | GS : une ligne retirée | idem |
+| YQ | YR : un paquet présent seulement sur un registre privé | [`n-yarn-prive.sh`](cdx-temoins/n-yarn-prive.sh) |
+| NY | NS : un projet sans dépendance hors registre | [`n-npm-registre.sh`](cdx-temoins/n-npm-registre.sh) |
+| UX | UV : `uv export` sans `--frozen`, sans interpréteur | [`n-uv2.sh`](cdx-temoins/n-uv2.sh) |
+
+**Non lancé : GS avec le proxy par défaut.** Il retéléchargerait environ 374 Mo de modules pour un essai peu discriminant : le contrôle de `go.sum` est dans `modfetch` (`checkModSum`, lu ci-dessous), quelle que soit la source des modules. Ce cas reste lu, non mesuré.
+
+**Reste d'une correction** : dans « Ce que la passe établit » des cases N, la phrase npm disait encore « échoue sur les paquets remplacés ». La correction `d02c8b6e` l'avait faite ailleurs, pas là. Elle est faite en place : « dépendances hors registre ».
+
+**Passages à sec** (journaux `cdx-temoin-n-gosum2-sec-1`, `n-yarn-prive-sec-1`, `n-npm-registre-sec-1` et `n-uv2-sec-1`, de 13:50:57 à 13:52:50 UTC) :
+- **C0 de `gomod`** : avec `releverSumdb` à sa valeur par défaut, les dérivations de GS1 et GS2 sont celles du journal `n-gosum-1`.
+- **Module choisi** : le premier de `go.sum` à version publiée dont le `.zip` et le `.mod` sont dans la sortie `proxyVendor`, `cloud.google.com/go/auth/oauth2adapt@v0.3.1` :
+  - GM : ligne 19, le `h1` de `/go.mod` est changé d'un caractère ;
+  - GR : ligne 18, le `h1` du zip, est retirée.
+- **YQ** : le nom `@prive-inexistant/feuille` rend 404 sur registry.npmjs.org (une requête GET du mode sec). Une seule dérivation à construire.
+- **NY** :
+  - le verrou : 72 paquets, 72 `integrity` (71 en sha1, 1 en sha512), 71 `resolved` sur registry.yarnpkg.com et 1 sur registry.npmjs.org, aucun lien ;
+  - aucun espace de travail. `foo`, `bar`, `baz` et `spam-packages/spam` ont un `package.json`, mais ne sont ni dans celui du projet, ni dans le verrou. Le relevé de dates les compte quand même : 5 dossiers, racine comprise ;
+  - le SBOM attendu de Hermeto : 67 composants, 0 licence, 0 arête ;
+  - 48 dérivations à construire, dont 46 archives, et 20 archives prises au cache binaire de NixOS (93,3 Kio).
+- **UX** : uv 0.13.9 ; le dossier `bin` ne contient que `uv` et `uvx` ; `requires-python = ">=3.12"`.
+
+**Lu avant les prédictions** (go 1.27.4, sources du store) :
+- `modload/init.go`, l. 1574 à 1578 : `mod download` tourne en `-mod=mod`.
+- `modfetch/fetch.go`, `checkModSum` (l. 863 et suivantes) :
+  - une ligne présente et différente : `haveModSumLocked` arrête go par « checksum mismatch » ;
+  - une ligne absente : si `useSumDB` le permet, go consulte la base de sommes (`checkSumDB`), puis ajoute la somme en mémoire. `mod download` sans argument ne l'écrit pas dans `go.sum` (`modcmd/download.go`, l. 224 à 238 et 351) ;
+  - `GOSUMDB=sum.golang.org` et `GONOSUMDB` vide, relevés par GS1 : la consultation a lieu.
+- `modfetch/sumdb.go`, l. 180 à 225 : go demande d'abord `<proxy>/sumdb/sum.golang.org/supported`. L'ancienne sortie n'a plus de `sumdb`, donc go passe en direct sur sum.golang.org. **GR contacte sum.golang.org depuis la FOD.**
+- `go/module.nix`, l. 184 : l'installation efface `cache/download/sumdb`. Avec `releverSumdb`, la construction écrit, avant, les fichiers de ce cache et de `pkg/sumdb` (lignes « gs-sumdb: »).
+
+**Le discriminant change pour GR.** Une ligne retirée n'est pas une somme fausse : la base de sommes peut la remplacer. Trois issues sont fixées avant de lancer :
+- **(a)** le constructeur aboutit, « got: » égal au `vendorHash`, et des fichiers de la base de sommes sont relevés : go a vérifié le module ailleurs que dans `go.sum` ;
+- **(b)** échec sur la consultation de la base de sommes ;
+- **(c)** le constructeur aboutit sans aucun fichier de la base de sommes : le module serait accepté sans contrôle. Seule (c) serait traitée comme une altération acceptée (verdicts, liste avant poussée, message de commit neutre).
+
+**Montages** :
+- **GM, GR** : ceux de GS, empreinte fausse. GR ajoute `releverSumdb`.
+- **YQ** :
+  - YA1, plus `@prive-inexistant/feuille` 1.0.0. `.yarnrc.yml` rattache la portée à un registre local sur 127.0.0.1:18450 (`npmScopes`) ;
+  - ce registre sert une archive faite ici et journalise chaque requête ; un contrôle depuis le poste précède l'essai ;
+  - **borne** : le checksum de ce paquet dans le verrou est une valeur de remplissage (128 zéros), yarn n'ayant pas tourné. Il n'est lu que si l'outil télécharge le paquet ; c'est alors le journal du registre local qui dit d'où vient l'archive ;
+  - **preuve que le montage tient** : ms et picocolors sont les entrées de YA1, sous le même en-tête. Une ligne « Fail: » qui nomme registry.npmjs.org, et des « Success: » pour ms et picocolors, montrent que l'outil a lu le verrou.
+- **NY** : la vraie construction `importNpmLock` des cases NS, sur ce scénario, sans remplacement. Quatre essais : NY1 sans redatage, NY2 avec, et chacun avec `--ignore-npm-errors` (NY1i, NY2i). L'étalon est le verrou : 72 `integrity`.
+- **UX** : le montage d'UV. UX1 est hors réseau (`unshare -rn`), UX2 en ligne. Le contrôle avec interpréteur existe déjà : UV1 hors réseau, UV2 en ligne.
+
+**Prédictions** :
+
+*GM, GR, `gomod`*
+- **GM** : échec du constructeur, sans « got: » de Nix. « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1/go.mod: checksum mismatch », avec `downloaded: h1:B1nM4FJDxoDq…` et `go.sum: h1:B1nM4FJDxoBq…`, puis « SECURITY ERROR ».
+- **GR** : issue (a). Le constructeur aboutit ; « got: » égal au `vendorHash` (`sha256-s0dd…`) ; des fichiers dans `cache/download/sumdb`, dont une recherche (`lookup`) pour `oauth2adapt@v0.3.1`, et dans `pkg/sumdb`.
+
+*YQ, yarn 4*
+- Échec du constructeur, sans « got: » de Nix.
+- L'outil demande l'archive à registry.npmjs.org : une ligne « Fail: » qui nomme `https://registry.npmjs.org/@prive-inexistant/feuille/-/feuille-1.0.0.tgz` (forme exacte incertaine). Des « Success: » pour ms et picocolors (incertain : l'outil peut s'arrêter avant).
+- 0 requête au registre local pendant l'essai ; 1 en tout, celle du contrôle.
+
+*NY, npm, `importNpmLock`*
+- **NY1** :
+  - le verrou caché est rejeté comme dans N2 (« out of date, updated: node_modules ») : le crochet est le même ;
+  - `npm ls` : code 0, puisqu'il n'y a aucune dépendance hors registre ; 0 `integrity`. Ses `resolved` sont les adresses du verrou du projet : 71 registry.yarnpkg.com et 1 registry.npmjs.org (incertain) ;
+  - `cyclonedx-npm` : code 0 ; des références de distribution vers ces adresses (autour de 72), **sans empreinte**.
+- **NY1i** : comme NY1.
+- **NY2** :
+  - le verrou caché redaté est accepté : `npm ls`, code 0, 72 `integrity`. Ses `resolved` vont vers le store ;
+  - `cyclonedx-npm` : code 0, **0 référence de distribution**, donc 0 empreinte. Cela confirmerait le lien déduit en NS, cette fois sans `ELSPROBLEMS`.
+- **NY2i** : comme NY2.
+- **Face à Hermeto** : mêmes nom@version, à la racine près (incertain).
+- **Si NY2 rend des références de distribution avec empreinte**, le lien déduit en NS est démenti. Cela sera consigné tel quel.
+
+*UX, uv*
+- **UX1** : code 2, « No interpreter found for Python >=3.12 … », comme UP ; 0 fichier dans le cache d'uv ; aucun SBOM ; verrou inchangé.
+- **UX2** : même chose (incertain : uv peut joindre l'index avant de chercher l'interpréteur, puis échouer sur les métadonnées du sdist `packaging`, comme UV1).
+
+**Téléchargements** :
+- GM : rien ;
+- GR : des requêtes à sum.golang.org depuis la FOD (recherche et tuiles) ;
+- YQ : ms et picocolors depuis registry.npmjs.org, et la requête de l'outil pour le paquet inventé ;
+- NY : 46 archives depuis registry.yarnpkg.com et registry.npmjs.org, et 20 depuis le cache binaire de NixOS ;
+- UX2 : peut-être l'index de PyPI.
+
+**Sur le poste après la passe** :
+- **dans le store, sans racine** : les deux sources au `go.sum` changé, les archives de NY et les quatre sorties de NY. GM, GR et YQ, à empreinte fausse, ne laissent pas de sortie ;
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum2`, `n-yarn-prive`, `n-npm-registre` et `n-uv2`.
 
 **Aucune recommandation.**
