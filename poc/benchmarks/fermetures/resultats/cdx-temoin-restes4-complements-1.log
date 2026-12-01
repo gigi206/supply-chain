@@ -1,0 +1,26 @@
+2026-12-01T10:34:36Z
+[2026-12-01T10:34:36Z] préparation : aucun serveur à l'écoute
+  ports 18443 à 18450 à l'écoute : 0
+[2026-12-01T10:34:36Z] K1 : sbomnix sans --buildtime, sortie qui pointe vers le fichier de BP1
+  fichier de BP1 sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl : présent oui
+  construction sans --impure : code 0 ; /nix/store/p4c9p5xhyb0711wyr3xmw7g8q39nji6a-bp7-r4c-1
+    this derivation will be built:
+      /nix/store/72jaiqg9pwh5s2zqc1r9wbygb0zaqicm-bp7-r4c-1.drv
+    building '/nix/store/72jaiqg9pwh5s2zqc1r9wbygb0zaqicm-bp7-r4c-1.drv'...
+  lien : sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl ; clôture d'exécution : sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl p4c9p5xhyb0711wyr3xmw7g8q39nji6a-bp7-r4c-1 
+  sbomnix : code 0 ; SBOM écrit : oui ; composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  mentions de bp1- dans le SBOM : 0
+[2026-12-01T10:34:38Z] K2 : sbomnix sans --buildtime, sortie de P3 (builtin:fetchurl avec le netrc du démon)
+  sortie hbbmlzjmlnf5ihhd4hhjsf84vk5iymf9-r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl ; dérivation cia4xs6x43dbf2pya9rm0smxfdiwnjh2-r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv ; présente oui ; constructeur builtin:fetchurl
+  sbomnix : code 0 ; composants 0 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 0 | directes 0
+  racine du SBOM : nom r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl ; nix:fetch_url http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+[2026-12-01T10:34:39Z] K3 : identifiants dans les journaux de construction de MA1 à MA5 et dans les sorties des serveurs
+  ma1 : journal gardé par Nix (12 lignes) mot de passe 0 | basique encodé 0 ; copie dans ~/.cache mot de passe 0 | basique encodé 0
+  ma2 : journal gardé par Nix (18 lignes) mot de passe 0 | basique encodé 0 ; copie dans ~/.cache mot de passe 0 | basique encodé 0
+  ma3 : journal gardé par Nix (20 lignes) mot de passe 0 | basique encodé 0 ; copie dans ~/.cache mot de passe 0 | basique encodé 0
+  ma4 : journal gardé par Nix (14 lignes) mot de passe 0 | basique encodé 0 ; copie dans ~/.cache mot de passe 0 | basique encodé 0
+  ma5 : journal gardé par Nix (20 lignes) mot de passe 0 | basique encodé 0 ; copie dans ~/.cache mot de passe 0 | basique encodé 0
+  sorties et journaux des serveurs : mot de passe 0 | basique encodé 0
+  SBOM des compléments : mot de passe 0 | basique encodé 0
+CODE DE SORTIE 0
+2026-12-01T10:34:39Z

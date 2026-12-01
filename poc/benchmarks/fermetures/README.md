@@ -5122,7 +5122,7 @@ Les sections de ce passage sont corrigées en place. Leur première version va d
   - Il vérifie TLS : sans l'autorité du témoin, il échoue, après 5 relances (de 08:40:37 à 08:42:09).
   - Il ne relance ni le 401 ni l'échec sur example.com.
 - **`fetchurl` de nixpkgs** :
-  - Les identifiants de `curlOptsList` partent aussi aux miroirs par empreinte (M2). C'est mesuré pour l'identifiant basique par `curlOptsList` seulement. `netrcPhase` n'est pas couvert, car le miroir et l'entrée du netrc partageaient l'hôte 127.0.0.1. *(Couvert le 01/12 par MA3 à MA5 : par `netrcPhase`, les identifiants n'atteignent le miroir que si le netrc nomme son hôte. Voir « Restes, quatrième passe : verdicts ».)*
+  - Les identifiants de `curlOptsList` partent aussi aux miroirs par empreinte (M2). C'est mesuré pour l'identifiant basique par `curlOptsList` seulement. `netrcPhase` n'est pas couvert, car le miroir et l'entrée du netrc partageaient l'hôte 127.0.0.1. *(Couvert le 01/12 par MA3 à MA5 : par `netrcPhase`, les identifiants n'atteignent le miroir que si le netrc nomme son hôte. C'est mesuré pour une entrée `machine` et une paire d'hôtes ; une entrée `default` n'est pas mesurée. Voir « Restes, quatrième passe : verdicts ».)*
   - Un miroir par empreinte privé se pose sans `sudo`, par `config.hashedMirrors`, et remplace alors `tarballs.nixos.org` (M1).
   - sbomnix inscrit toujours l'URL du verrou, même quand le fichier vient du miroir (M3).
 - **`builtins.fetchurl`**, à l'évaluation, avec le netrc du client :
@@ -5428,7 +5428,7 @@ Le message de `88c3fea7` dit « envoyé à tous les ports de l'hôte ». Un seul
 | MA4 | `netrcPhase` qui ne nomme que 127.0.0.1 : échec comme MA1 | code 1 ; 1 HEAD, en-tête absent, 401, aucun GET ; `machine 127.0.0.1` ; mot de passe en clair dans la dérivation | tenu |
 | MA5 | `netrcPhase` sur 127.0.0.1, miroir sur 18449 : réussite | code 0, somme égale ; HEAD puis GET sur 18449, basique juste, 200 | tenu |
 | BP0 | sans `--impure` : false ; avec : true | false ; true | tenu |
-| BP1 | réussite ; 1 GET juste ; chemin fixe attendu, sans dériveur ; 0 identifiant de plus dans les caches | code 0 ; 1 GET juste, 200 ; chemin égal, `unknown-deriver` ; caches : 0 avant et après. Le démon avertit qu'il ignore `netrc-file` et `ssl-cert-file`, comme en B1 | tenu |
+| BP1 | réussite ; 1 GET juste ; chemin fixe attendu, sans dériveur ; 0 identifiant de plus dans les caches | code 0 ; 1 GET juste, 200 ; chemin égal, `unknown-deriver` ; caches (`fetcher-cache-v*.sqlite*`, `eval-cache-v6`) : 0 avant et après. Le démon avertit qu'il ignore `netrc-file` et `ssl-cert-file`, comme en B1 | tenu |
 | BP2 | refus sans somme ; 0 requête | code 1 ; « in pure evaluation mode, 'fetchurl' requires a 'sha256' argument » ; aucune requête | tenu |
 | BP3 | même chemin ; 0 requête | code 0 ; même chemin ; aucune requête | tenu |
 | BP4 | échec sur l'empreinte après 1 GET juste ; chemin attendu absent ; chemin de la vraie somme incertain | code 102 ; « hash mismatch in file downloaded from » ; 1 GET juste, 200 ; chemin de la somme fausse absent ; **chemin de la vraie somme, sous le nom de l'essai, présent**, sans dériveur ni racine (C4) | tenu ; l'incertain est tranché : le fichier entre dans le store |
@@ -5440,18 +5440,20 @@ Le message de `88c3fea7` dit « envoyé à tous les ports de l'hôte ». Un seul
 - **Miroir par empreinte qui exige des identifiants**, avec `fetchurl` de nixpkgs :
   - Sans identifiant, l'échec se voit : une seule requête HEAD, refusée en 401, et une ligne « error checking the existence » au journal de construction. Un 404 serait passé sous silence (L2).
   - Par `curlOptsList`, les identifiants atteignent le miroir (MA2), comme en M2.
-  - Par `netrcPhase`, ils ne l'atteignent que si le netrc nomme l'hôte du miroir (MA3 contre MA4). Une entrée vaut pour tous les ports de l'hôte qu'elle nomme (MA5). Cela comble le trou noté après M2.
-  - Dans les trois essais qui réussissent, le mot de passe d'essai est en clair dans la dérivation. Une voie sans identifiant dans le store, `netrcImpureEnvVars`, passe par le démon. Elle n'est pas mesurée avec un miroir.
+  - Par `netrcPhase`, ils ne l'atteignent que si le netrc nomme l'hôte du miroir (MA3 contre MA4). C'est mesuré pour une entrée `machine` et une paire d'hôtes ; une entrée `default` n'est pas mesurée. Une entrée a servi aussi sur un autre port de l'hôte qu'elle nomme (MA5, un seul autre port mesuré). Cela comble le trou noté après M2. *(Bornes ajoutées après relecture du conseiller.)*
+  - Dans les trois essais qui réussissent, le mot de passe d'essai est en clair dans la dérivation. Les journaux de construction n'en portent aucun (K3). Une voie sans identifiant dans le store, `netrcImpureEnvVars`, passe par le démon. Elle n'est pas mesurée avec un miroir.
 - **`builtins.fetchurl` en évaluation pure**, avec le netrc du client :
   - Il réussit sans `--impure`, avec une somme, à l'évaluation d'une expression comme d'un flake `path:` (BP1, BP5).
   - Sans somme, il est refusé avant toute requête (BP2).
-  - Quand le chemin est déjà valide, il n'y a aucune requête (BP3).
+  - Relancé à l'identique, il rend le même chemin sans aucune requête (BP3). La cause, chemin déjà valide ou cache du récupérateur, n'est pas isolée. *(Corrigé après relecture du conseiller.)*
   - Avec une somme fausse, il échoue, mais le fichier téléchargé reste dans le store sous sa vraie somme, sans dériveur ni racine (BP4).
-  - Aucun identifiant n'est compté dans les caches de Nix, ni dans la copie du flake.
-- **sbomnix face à un fichier de `builtins.fetchurl`** :
-  - Il refuse le fichier lui-même, faute de dériveur (BP6a).
-  - Dans le SBOM d'une dérivation qui le prend pour `src`, le fichier est absent, comme les autres entrées sources (BP6b, C2). Il n'a donc ni PURL, ni URL, ni licence.
-  - Un `fetchurl` de nixpkgs, lui, est une dérivation : il figure au SBOM avec `nix:fetch_url` (M3).
+  - Aucun identifiant n'est compté dans les caches de Nix comptés (`fetcher-cache-v*.sqlite*` et `eval-cache-v6`), ni dans la copie du flake.
+- **sbomnix face à un fichier de `builtins.fetchurl`** *(complété et borné après relecture du conseiller)* :
+  - Pris pour cible directe, il est refusé, faute de dériveur (BP6a). À cible égale, un fichier de `fetchurl` de nixpkgs (M3) ou de `builtin:fetchurl` avec le netrc du démon (K2) devient la racine du SBOM, avec `nix:fetch_url`.
+  - En mode `--buildtime`, dans le SBOM d'une dérivation qui le prend pour `src`, il est absent, comme les autres entrées sources de cette dérivation (BP6b, C2).
+  - En mode d'exécution, dans le SBOM d'une dérivation dont la sortie pointe vers lui, il est absent aussi, sans échec de sbomnix (K1).
+  - Dans ces SBOM, il n'a donc ni PURL, ni URL, ni licence.
+  - Dans X3, en mode d'exécution sur une cible de flake qui pointe vers des fichiers de `fetchurl` de nixpkgs, ces fichiers sont des composants. La cible de K1 est un chemin du store, pas une cible de flake : la comparaison n'est pas faite à cible égale.
   - BP6b compte 0 licence sur 578 composants, avec un chemin du store pour cible. Ce passage n'en mesure pas la cause.
 
 **Restent non lancés** : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06 ; un miroir qui exige des identifiants, servi par les voies du démon (`sudo`).
@@ -5461,13 +5463,37 @@ Le message de `88c3fea7` dit « envoyé à tous les ports de l'hôte ». Un seul
   - les dérivations de MA2 à MA5, avec en clair les identifiants d'essai du corpus ;
   - les sorties `ma2`, `ma3` et `ma5` ;
   - les fichiers `bp1`, `bp4` (sous sa vraie somme) et `bp5`, sans dériveur ;
-  - la sortie `bp6-r4-1` et la copie du flake de BP5 (`flake.nix` seul).
+  - la sortie `bp6-r4-1` et la copie du flake de BP5 (`flake.nix` seul) ;
+  - la sortie `bp7-r4c-1` de K1 ;
+  - les journaux de construction de MA1 à MA5 gardés par Nix : 0 identifiant compté (K3).
 - **Dans `~/.cache/supply-chain-argo-l3/cdx-temoins/restes4/`** :
   - `prep/`, en 0700, avec deux netrc en 0600 qui portent les identifiants d'essai du corpus ;
   - les verrous JSON, qui les portent aussi ;
-  - le certificat et sa clé, le dossier du miroir, les sorties et les journaux des serveurs, les SBOM.
+  - le certificat et sa clé, le dossier du miroir, les sorties et les journaux des serveurs, les SBOM. Dans les journaux de construction copiés, les sorties des serveurs et les SBOM : 0 identifiant compté (K3) ;
+  - `complements/`, les SBOM et journaux de K1 et K2.
 - **Serveurs** : aucun port de 18443 à 18450 à l'écoute en fin de journal.
 
 **À relire avant toute poussée, en plus** : ce passage. MA2 prolonge le constat M2, et MA3 à MA5 le bornent. La décision sur le constat M2 reste ouverte.
+
+**Aucune recommandation.**
+
+### Compléments et corrections après relecture du conseiller (01/12/2026, 10:35:49 UTC)
+
+La première version de ces verdicts est au commit `36cf8138`.
+
+**Journal** : [cdx-temoin-restes4-complements-1](resultats/cdx-temoin-restes4-complements-1.log), de 10:34:36 à 10:34:39 UTC, code 0, script [`restes4-complements.sh`](cdx-temoins/restes4-complements.sh). Ses prédictions sont en tête du script, commité avant le lancement (`a63f16f1`). Aucun serveur n'écoutait.
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| K1 | sbomnix en mode d'exécution, sortie qui pointe vers le fichier de BP1 : construction sans requête ; puis échec faute de dériveur, ou fichier absent du SBOM (incertain) | construction sans `--impure`, code 0, sans serveur ; clôture d'exécution : la sortie et le fichier de BP1 ; sbomnix : code 0, 0 composant, aucune mention du fichier | tenu, seconde branche : absent, sans échec |
+| K2 | sbomnix sur la sortie de P3 : un composant, avec `nix:fetch_url` = l'URL de P3 | dérivation encore présente, constructeur `builtin:fetchurl` ; sbomnix : code 0, 0 composant ; le fichier est la racine du SBOM, avec `nix:fetch_url` = `http://127.0.0.1:18448/…` | tenu en partie : `nix:fetch_url` présente, mais sur la racine et non dans `components`. M3 avait la même forme |
+| K3 | 0 identifiant dans les journaux de construction de MA1 à MA5 et dans les sorties des serveurs | 0 partout : journaux gardés par Nix (12 à 20 lignes), copies dans `~/.cache`, sorties et journaux des serveurs, SBOM des compléments | tenu |
+
+**Corrections faites en place** :
+- **sbomnix** : la comparaison avec M3 est reprise à cible égale (BP6a contre M3 et K2). K1 ajoute le mode d'exécution, et X3 est cité avec sa borne : sa cible est un flake.
+- **MA3 à MA5** : la portée est bornée à une entrée `machine`, une paire d'hôtes et un seul autre port mesuré. L'annotation ajoutée après M2 est bornée de même.
+- **BP3** : la cause du « 0 requête » n'est pas isolée.
+- **Caches** : les caches comptés sont nommés.
+- **Ce qui reste sur le poste** : les journaux de construction comptés (K3) et la sortie de K1 sont ajoutés.
 
 **Aucune recommandation.**
