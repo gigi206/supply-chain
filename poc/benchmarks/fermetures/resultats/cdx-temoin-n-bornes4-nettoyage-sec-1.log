@@ -1,0 +1,10 @@
+2026-12-01T15:59:00Z
+[2026-12-01T15:59:00Z] mode sec ; 4 chemins ; X = sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; NV0 = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  place du store avant : 101706M 65483M
+  /nix/store/94191bqf…-cdx-temoin-n-gosum-gn-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/2g7y78s4…-cdx-temoin-n-gosum-gv-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/wgs30f56…-cdx-temoin-n-npm-nv2-npm-deps : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/533024jb…-cdx-temoin-n-npm-nv2-npm-deps : présent, invalide ; racines - ; référents hors liste -
+[2026-12-01T15:59:01Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T15:59:01Z

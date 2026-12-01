@@ -6861,7 +6861,7 @@ Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur 
 
 **Effacement** : `nix-store --delete` sur la liste entière, code 0, « 6 store paths deleted, 358.4 MiB freed ». Les copies invalides sont effacées aussi.
 - Le chiffre de Nix est proche d'une seule copie de 358 Mo, bien en dessous de la somme des tailles.
-- Les sorties de T0 et de T1B ont la même empreinte NAR (relecture, R2), et `auto-optimise-store` vaut `true`. Que leurs fichiers aient été partagés par liens durs est déduit de ces deux faits, non relevé ; ce partage expliquerait l'écart.
+- Les sorties de T0 et de T1B ont la même empreinte NAR (relecture, R2), et `auto-optimise-store` vaut `true`. Que leurs fichiers aient été partagés par liens durs est déduit de ces deux faits, non relevé ; ce partage expliquerait l'écart. *(Troisième passe, 01/12/2026, relevé `n-bornes4-liens-1` : tous les fichiers de l'ancienne sortie ont au moins 4 liens durs, et la sortie de GS1 en partage les inodes. Une autre lecture est donc possible : les copies valides de T0 et T1B partageaient leurs fichiers avec l'ancienne sortie, et les 358.4 MiB viendraient de la copie invalide de T0, si elle n'était pas optimisée. Aucune des deux lectures n'est relevée.)*
 
 **Après** : les 6 absents. L'ancienne sortie, la source et les quatre proxys altérés sont présents et valides.
 - Place utilisée du système de fichiers du store : 100 347 Mo avant, 99 954 Mo après (`df`).
@@ -7118,5 +7118,35 @@ Les corrections sont faites en place, marquées en italique :
   - les certificats non vérifiés par `prefetch-npm-deps` avec une empreinte réelle : lu, non mesuré ;
   - « les archives sont gardées telles que reçues », à la prédiction de NV2 : supposé, non lu.
 - **Liste à relire avant toute poussée** : s'y ajoutent les messages des commits `ccc497fa` et `fce29329`, qui nomment GV, `GOPRIVATE` et les altérations acceptées. C'est le traitement déjà fait pour les messages du constat SRI ; les commits ne sont pas réécrits.
+
+**Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (01/12/2026, 16:00:21 UTC)
+
+**Accord** : « Oui, efface-les », en réponse à : effacer du store les 4 copies de banc de cette passe.
+
+**Journaux** : [cdx-temoin-n-bornes4-nettoyage-sec-1](resultats/cdx-temoin-n-bornes4-nettoyage-sec-1.log) et [-1](resultats/cdx-temoin-n-bornes4-nettoyage-1.log), de 15:59:00 à 15:59:08 UTC, script [`n-bornes4-nettoyage.sh`](cdx-temoins/n-bornes4-nettoyage.sh), sans privilège. Puis un relevé des liens durs, sans prédiction : [cdx-temoin-n-bornes4-liens-1](resultats/cdx-temoin-n-bornes4-liens-1.log), à 15:59:47 UTC, script [`n-bornes4-liens.sh`](cdx-temoins/n-bornes4-liens.sh).
+
+**Liste**, 4 chemins recalculés comme dans la relecture. Le script s'arrête si l'ancienne sortie `ciqkgcyx…`, la source `iqip331m…` ou un proxy altéré y figure. Elle compte :
+- GN (`94191bqf…`) et GV (`2g7y78s4…`) ;
+- NV2 : la copie valide (`wgs30f56…`) et la copie invalide (`533024jb…`).
+
+**Avant** (mode sec, puis mode lancer) : les 4 présents ; pour les 3 chemins valides, 0 racine et 0 référent hors de la liste.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 4 store paths deleted, 1003.2 KiB freed ».
+- Le chiffre de Nix est proche de la taille de la seule copie invalide de NV2 (1 001 843 octets selon `du`), et très en dessous d'une sortie de GN ou de GV (NAR de 375 448 528 octets).
+- **Relevé après** : tous les fichiers de l'ancienne sortie, gardée, ont au moins 4 liens durs (2 554 fichiers, 374 328 774 octets, à 4 liens) ; un zip a le même inode dans l'ancienne sortie et dans la sortie de GS1, gardée elle aussi.
+- Que les fichiers de GN et de GV aient partagé ces inodes, d'où le peu d'octets libérés, est déduit, non relevé : les deux sorties étaient effacées avant le relevé.
+
+**Après** : les 4 absents. L'ancienne sortie, la source et les quatre proxys altérés sont présents et valides.
+- Place utilisée du système de fichiers du store : 101 708 Mo avant, 101 691 Mo après (`df`). Ce système de fichiers change aussi hors de ces essais : l'écart n'est pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées ;
+- les proxys altérés, les sources au `go.sum` changé, les dérivations ;
+- la sortie de GS1 et les restes des passes plus anciennes ;
+- les dossiers de `~/.cache/supply-chain-argo-l3/cdx-temoins/` (`n-gosum6` et `n-npm-fetch4` compris).
+
+**Borné en place** : l'explication de l'écart au premier effacement (bornes restantes, deuxième passe), qui reçoit l'autre lecture que permet ce relevé.
 
 **Aucune recommandation.**

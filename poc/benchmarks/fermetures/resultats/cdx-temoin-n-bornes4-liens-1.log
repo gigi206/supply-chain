@@ -1,0 +1,27 @@
+2026-12-01T15:59:47Z
+[2026-12-01T15:59:47Z] liens durs
+  réglage auto-optimise-store : true
+  ancienne sortie : fichiers par nombre de liens (nombre de liens : fichiers, octets) :
+    4 : 2554 fichiers, 374328774 octets
+    7 : 254 fichiers, 33194 octets
+    8 : 2 fichiers, 572 octets
+    10 : 87 fichiers, 16461 octets
+    13 : 92 fichiers, 8564 octets
+    16 : 74 fichiers, 7108 octets
+    19 : 34 fichiers, 7336 octets
+    22 : 14 fichiers, 714 octets
+    25 : 16 fichiers, 256 octets
+    28 : 45 fichiers, 5202 octets
+    31 : 30 fichiers, 5030 octets
+    34 : 33 fichiers, 2156 octets
+    37 : 12 fichiers, 96 octets
+    40 : 13 fichiers, 325 octets
+    73 : 24 fichiers, 792 octets
+    97 : 32 fichiers, 224 octets
+    160 : 53 fichiers, 1749 octets
+    2573 : 410 fichiers, 0 octets
+  sortie de GS1 /nix/store/0b8k8p9x…-cdx-temoin-n-gosum-gs1-go-modules : présente, valide
+  un zip, même inode dans l'ancienne sortie et dans GS1 : oui ; liens 4
+[2026-12-01T15:59:47Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:59:47Z
