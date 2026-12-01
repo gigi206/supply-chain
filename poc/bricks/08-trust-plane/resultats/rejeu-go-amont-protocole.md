@@ -590,3 +590,71 @@ service depuis B20.
 
 Les prédictions du rejeu entier attendront donc, pour « 19b (L2) » et « 19 (O3) », la limite de 960KB, 18 règles et les tests
 de `LignesPerdues`. Les clés de `nix-transit/` restent perdues par J3 : leur recréation revient à la session Nix.
+
+## Additif (note de 2026-12-01T13:44:48Z) : état posé par S4a à S4d relu, `RJ` mesuré
+
+Lectures du code (awk par fonction sur `s4a.sh`, `s4b.sh`, `s4c.sh` et `s4d.sh`) et une mesure sur l'hôte. Rien n'est lancé
+contre le cluster, Zot ni les VM. Le conseiller était indisponible pendant cette tranche : rien n'est recommandé ici.
+
+**Ce que posaient les étapes retirées.**
+- **Cluster.** Deux `kubectl apply` seulement, tous deux dans `etape_reseau` : `builder-sans-sortie` (`s4a.sh` l. 223) et
+  `construction-deb-sans-sortie` (`s4d.sh` l. 295). B6 les garde, par `s4a.sh reseau` et `s4d.sh reseau` tels quels. Le
+  reste se limite aux `kubectl create` des PipelineRuns et aux pods d'essai, que leurs étapes suppriment.
+- **VM.** Aucun `sudo`, `sur`, `ssh` ni appel de `vm.sh` dans les quatre scripts.
+- **`coschedule=workspaces`.** Aucun script ne le pose. C'est la valeur par défaut de la ConfigMap `feature-flags` dans le
+  `release.yaml` de Tekton v1.15.5 installé par J4 (sha256 `c2fe5c2a…`, relu par python). `politique.sh` (l. 400) ne
+  fusionne que deux autres clés. La VerificationPolicy `taches-plateforme` vient de J6 (`politique.sh` l. 407).
+- **Zot.**
+  - Bundles signés poussés sous les tags `s4a`, `s4b` et `s4d`. Le bloc republie les 8 fichiers de la fermeture sous `07d`
+    et `07d-4`.
+  - Packaging de la 1.0.0-2 sous `entrees/sample-app/packaging-deb:s4c`, que B9 remplace par `d4b7f14c` sous `07d-4`.
+  - Images `749d746c`, `60f25f5c` et `f0ed7a71`, que le rejeu sous (b) ne reconstruit plus.
+- **Lecteurs de ces tags dans le rejeu** (`git grep` de `:s4[abcd]`) : aucun. Les seuls lecteurs du tag `s4c` sont
+  `deb-go.sh` et `deb-go-4.sh` (U0 et U3, étapes de mesure de la 07d), et `s4b.sh prealables` (l. 41). Aucun des trois n'est
+  dans le rejeu. Les images n'ont pas de lecteur (additif de 12:45:36Z, lecture 3).
+- **Hôte.** `digest-attendu`, écrit par `s4d.sh prealables`, n'est lu que par `essai`, `pipeline` et `comparaison` de
+  `s4d.sh`, toutes retirées. L'étape « 06 (S4d, prealables) » n'a donc plus de lecteur.
+
+**`RJ` mesuré sur l'hôte** (2026-12-01T13:44:48Z). Pour chaque script, les lignes de chargement (`h05` ou `h06`, `here`, `. commun.sh`,
+`R=`) sont exécutées dans un sous-shell neuf, d'abord sans `RESULTATS`, puis avec `RESULTATS=<brique>/resultats`. Le script
+de mesure est hors du dépôt.
+
+| Script | `R` | `RJ` sans `RESULTATS` | `RJ` avec `RESULTATS` |
+|---|---|---|---|
+| `05/m5b-rejeu.sh`, `05/m5b-republier.sh` | `05/resultats` | `08-trust-plane/resultats` | `05/resultats` |
+| `06/s4a.sh`, `s4b.sh`, `s4c.sh`, `s4d.sh` | `06/resultats` | `08-trust-plane/resultats` | `06/resultats` |
+
+Le constat de 12:57:23Z est donc mesuré. Sa cause est lue dans `617d8429` (24/11) : `R=${RESULTATS:-$here/resultats}` y
+devient `R=$here/resultats` et `RJ=${RESULTATS:-$R}`. `lancer` et `chrono` écrivent depuis dans `RJ`, figé au chargement.
+Les scripts qui réaffectent `R` après le chargement n'y changent plus rien. Le dernier rejeu (`0836894a`, un-trait-1) est
+antérieur à ce changement : il écrivait encore dans la brique.
+
+**Scripts du rejeu qui chargent `commun.sh`** (relevé dans le scratchpad) :
+- `R` réaffecté après le chargement : `m5b-rejeu.sh`, `m5b-republier.sh`, `s4a.sh`, `s4b.sh`, `s4c.sh`, `s4d.sh` et `s4d3.sh` ;
+- `08c/secrets.sh` réaffecte `R` à la même valeur et n'appelle pas `lancer` : sans effet ;
+- les autres posent `here` sur leur propre brique (`06/s1.sh`, `05/s1.sh`, `08c`, `07a`, `20`, `kyverno-*`) : `RJ` est déjà
+  leur dossier.
+
+Après le branchement, restent appelés par `rejeu.sh` : `s4a.sh reseau`, `s4d.sh reseau`, `s4b.sh taches_sources sources`
+(B3 et B6) et les 8 étapes de M5b. `s4c.sh`, `s4d3.sh` et les autres étapes de `s4a.sh` à `s4d.sh` sortent du rejeu. Le script
+frère fixe lui-même `RESULTATS` pour ses variantes.
+
+**Effets sans correction.**
+- **Bloc 05.** Les journaux `m5b-rejeu-<TAG_05>-*.log` et `m5b-republier-<TAG_05>-*.log` iraient dans `08/resultats`. Or les
+  trois gardes « journal déjà présent » regardent `$R` de la 05 : `rejeu_entree` (`m5b-rejeu.sh` l. 115-116),
+  `construction_rpm` (l. 340) et `pipeline_construction` (`m5b-republier.sh` l. 140). Elles ne verraient rien. Le TAG neuf de
+  chaque tentative évite seul l'écrasement.
+- **B3 et B6.** `s4a-reseau.log`, `s4d-reseau.log`, `s4b-taches_sources.log` et `s4b-sources.log` iraient dans
+  `08/resultats`, où ces noms sont absents. Aucune de ces quatre étapes ne relit un journal sous `$R`. Les seules lectures de
+  `$R` dans `s4a.sh` (l. 116) et `s4d.sh` (l. 368, 441, 526, 558) sont dans des étapes retirées. Les mêmes noms existent dans
+  `06/resultats`, réécrits à chaque rejeu jusqu'au 24/11 (`0836894a`, de 4 à 7 commits par fichier).
+- `chrono.tsv` : les lignes de ces scripts vont dans `08/resultats/chrono.tsv`. C'est sans lecteur dans le rejeu.
+
+**Correction.** Elle reste celle de 13:06:40Z : `RESULTATS=` sur les appels de `rejeu.sh`, sans toucher `commun.sh`. La mesure
+le confirme : avec `RESULTATS=<brique>/resultats`, `RJ` revient à la brique.
+- Pour la 05, la cible est `05/resultats`. Elle rend leur effet aux trois gardes, et les noms portent le TAG.
+- Pour la 06, la cible reste à choisir avec le conseiller. `06/resultats` réécrirait quatre journaux commités, comme les
+  rejeux d'avant le 24/11. Un sous-dossier propre au libellé du rejeu n'écraserait rien.
+
+Suite : avis du conseiller sur la cible de la 06, puis branchement (bloc 06 remplacé, `RESULTATS=` sur B3, B6 et M5b, refus
+sans `TAG_07D`), éprouvé dans un banc, puis prédictions du rejeu entier.
