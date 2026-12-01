@@ -42,3 +42,20 @@ chacun, plus la copie tirée).
 
 Non couvert : TLS, authentification et compte `poc-ecriture` du vrai Zot ; tirage de l'archive dans le cluster par la tâche
 `preparer-builder`.
+
+## Résultat (note de 2026-12-01T08:59:05Z)
+
+Passage unique lancé à 08:58:48Z sur le dépôt `609f7a89`. Journal : [rejeu-go-amont-b4-banc.log](rejeu-go-amont-b4-banc.log).
+Bilan : 28 OK, 0 KO, sortie 0, comme prédit.
+
+- L et H : le digest `2dfbca42…` est retrouvé dans deux layouts OCI et dans deux poussées vers le Zot jetable. L'archive
+  tirée par digest est égale à l'originale (`9849f4e0…`).
+- P et U : même digest sous `TZ=Europe/Paris` et sous `TZ=UTC`. B4 ne dépend pas du fuseau, contrairement à B5.
+- C : les quatre lecteurs de l'attendu sont dans git. Parmi eux, la pipeline signée `271dbb2f` (l. 238), dont la tâche
+  `preparer-builder` tire l'archive par digest (`oras pull`, l. 54).
+- Durée : 2 s. Place : 256 Mio pour le banc (prédit : moins de 300 Mio), dont 64 Mio pour le registre. Le Zot jetable est
+  arrêté (`pgrep -a -x zot` ne trouve rien) et le dossier du banc est effacé (`find … -delete`).
+
+Verdict : **B4 tenue à sec.** Le script frère reprend `pousser` et les constantes de `entree-go.sh`, dans son propre dossier.
+Il épingle `2dfbca42…` en citant `entree-go-publier.log`, et ne lit rien sous `07d/`. B4 ne référence rien : il se place dès que Zot est en service, et
+avant B5b.

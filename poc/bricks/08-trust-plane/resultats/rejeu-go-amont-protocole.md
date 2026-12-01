@@ -188,3 +188,12 @@ Ce qu'un rejeu de zéro lancé depuis cette branche-ci leur ferait :
 Une fusion à blanc (`git merge-tree`) sort à 0, sans conflit. Choix à poser au propriétaire avant tout lancement :
 reporter les fichiers partagés, fusionner la branche, ou rejouer sans eux. Dans les trois cas, il faudra aussi décider du sort
 des clés de `nix-transit/`. Rien n'est reporté ni fusionné.
+
+## Additif (note de 2026-12-01T08:59:05Z) : B4 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b4-predictions.md) (`609f7a89`) : 28 OK sur 28. L'archive Go republiée par la logique de
+`entree-go.sh` redonne `entrees/builders/go@2dfbca42…`, sous TZ absente, sous Europe/Paris et sous UTC. Elle ne lit que
+`10/telechargements`, ni `.asc` ni clé. Dans le script frère, B4 est donc `local` puis `publier` enchaînés dans son propre
+dossier, comparés à la constante `2dfbca42…`. Le compte d'écriture du vrai Zot (`auth_zot`) reste le seul point non mesuré.
+
+Suite de l'ordre de travail : B6 (règles réseau des PipelineRuns), puis B7 à B11.
