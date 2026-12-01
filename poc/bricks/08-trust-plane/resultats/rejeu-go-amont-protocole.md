@@ -150,3 +150,14 @@ Banc [rejeu-go-amont-b5-banc.sh](rejeu-go-amont-b5-banc.sh) dans un Zot jetable 
 - Non couvert : TLS, authentification et compte `poc-ecriture` du vrai Zot, admission par Trusted Resources, Kyverno.
 
 Suite de l'ordre de travail : B4, puis B6 à B11.
+
+Note de 2026-12-01T08:26:44Z, sur avis du conseiller :
+- Critère littéral des prédictions (92 OK) non atteint : 91 sur 92. Le verdict « tenue » repose sur H, P et U ; C3 a été relu
+  hors journal.
+- Les attendus sont les valeurs consignées dans git (liste revue, journaux de poussée), pas une lecture du vrai Zot.
+- Prérequis de plateforme de B5a à B5d, situés dans `rejeu.sh` avant la l. 234 (origines : état des lieux) :
+  - `c7bebae2` : J5 (l. 131) ;
+  - `68e0ae70` et `7fa92ad3` : F2 de la 03 (l. 150) ;
+  - `d21931f3` : J7 construction (l. 151).
+- Point ouvert pour B7 à B10 : sous quels tags republier, et quelles étapes relisent une pipeline par tag plutôt que par
+  digest. À trancher à l'écriture du script frère.
