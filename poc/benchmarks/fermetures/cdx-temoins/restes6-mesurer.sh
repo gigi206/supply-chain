@@ -84,7 +84,9 @@ compte_flux() { local t; t=$(cat); echo "mot de passe $(printf '%s' "$t" | grep 
 # codes HTTP comptés comme mots isolés : la somme en hexadécimal des URL de miroir peut contenir « 401 » ou « 404 »
 CODE401='(^|[^0-9A-Za-z])401([^0-9A-Za-z]|$)'; CODE404='(^|[^0-9A-Za-z])404([^0-9A-Za-z]|$)'
 garde() { # journal gardé par Nix, sur l'entrée : lignes, mentions des miroirs et des codes, identifiants
-  local t; t=$(cat)
+  # (corrigé après le journal cdx-temoin-restes6-avant-1 : le journal gardé colore le code, « [35;1m401 », et le motif de mot
+  #  isolé ne le comptait pas ; les codes de couleur sont retirés avant de compter)
+  local t; t=$(sed 's/\x1b\[[0-9;]*m//g')
   echo "$(printf '%s\n' "$t" | grep -c .) lignes ; nommant 127.0.0.2 $(printf '%s\n' "$t" | grep -c '127\.0\.0\.2') ; :18446 $(printf '%s\n' "$t" | grep -c ':18446') ; :18449 $(printf '%s\n' "$t" | grep -c ':18449') ; :18448 $(printf '%s\n' "$t" | grep -c ':18448') ; 401 $(printf '%s\n' "$t" | grep -c -E "$CODE401") ; 404 $(printf '%s\n' "$t" | grep -c -E "$CODE404") ; $(printf '%s' "$t" | compte_flux)"
 }
 K=$(jq -r '.artifacts[0].checksum' "$JB"); HEX=${K#sha256:}

@@ -1,0 +1,74 @@
+2026-12-01T11:59:14Z
+[2026-12-01T11:59:14Z] phase avant : état du démon et des réglages
+  DropInPaths= MainPID=509489 
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin-r6.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r6.conf : absent
+  /etc/nix/cdx-temoin-r5.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf : absent
+  /etc/nix/cdx-temoin.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : absent
+  URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; miroirs du démon prévus par la pose : http://127.0.0.2:18446/ http://127.0.0.1:18449/ ; netrc du démon prévu : machine 127.0.0.2
+[2026-12-01T11:59:14Z] préparation : fichiers du démon (0600, dossier 0700)
+  prep gigi 700 prep/cdx-temoin-r6.env gigi 600 prep/netrc gigi 600 
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18448 (HTTP) ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.2:18446 (basique exigé) | miroir à l'écoute sur 127.0.0.1:18449 (basique exigé)
+  à l'écoute : 127.0.0.1:18448  127.0.0.1:18449  127.0.0.2:18446  
+[2026-12-01T11:59:15Z] C0 : contrôles de la préparation, disposition des miroirs, écoutes génériques
+  restes6-root.sh controler : code 0
+    préparation conforme : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/restes6/prep (0700) ; cdx-temoin-r6.env 1 ligne, netrc 1 ligne (machine 127.0.0.2), 0600, motifs tenus ; /etc sans fichier de témoin
+    poser ajouterait : /etc/nix/cdx-temoin-r6.env (root 0600), /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r6.conf (0644, EnvironmentFile=), puis /etc/nix/netrc (root 0600) après le redémarrage
+  dossier de surcharge de nix-daemon : absent
+  disposition : 18446 sans identifiant 401 ; avec le netrc préparé : 18446 200 (sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274) ; 18449 401 ; 18448 401
+  requêtes reçues : miroirs 18446 GET auth Basic juste statut 200 ×1 ; 18446 GET auth absente statut 401 ×1 ; 18449 GET auth absente statut 401 ×1 ; URL principale 18448 GET auth absente statut 401 ×1
+  écoutes génériques (16) : *:22000 *:8443 0.0.0.0:111 0.0.0.0:2049 0.0.0.0:37003 0.0.0.0:46671 0.0.0.0:52951 0.0.0.0:53541 0.0.0.0:54935 [::]:111 [::]:2049 [::]:36599 [::]:44493 [::]:46377 [::]:48021 [::]:49537 
+    sur 0.0.0.0 : 7 port(s), joignables par 127.0.0.2 (connexion TCP seule, rien d'envoyé) : 7 (111 2049 37003 46671 52951 53541 54935 )
+    sur * : 2 port(s), joignables par 127.0.0.2 (connexion TCP seule, rien d'envoyé) : 2 (8443 22000 )
+    sur [::] : 7 port(s), joignables par 127.0.0.2 (connexion TCP seule, rien d'envoyé) : 2 (111 2049 36599 44493 46377 48021 49537 )
+  dossier de la cinquième passe, non touché : 55 fichiers
+[2026-12-01T11:59:15Z] B1 : builtin:fetchurl, store du démon, sans réglage du démon
+  store : celui du démon ; URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue pcyj81k6g1nivsmpkyn42iz3yhz2glb5-b1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    affichage du client : 18 lignes ; « retrying » 0 ; « ignoring the client-specified setting » 0 ; « keeping build directory » 0 ; nommant 127.0.0.2 0 ; :18449 0 ; « HTTP error 401 » 2
+    b1-r6-avant> error:
+    b1-r6-avant>        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    error: Cannot build '/nix/store/nsjj8y0nb6x3vifsfx9w3bp97b0vrhdx-b1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.drv'.
+           > error:
+           >        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    requêtes reçues : URL principale (18448) 18448 GET auth absente statut 401 ×1 ; miroirs aucune
+    journal gardé par Nix : 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; :18448 2 ; 401 0 ; 404 0 ; mot de passe 0 | basique encodé 0
+    dérivation nsjj8y0nb6x3vifsfx9w3bp97b0vrhdx-b1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:59:16Z] B2 : comme B1, hashed-mirrors et netrc-file passés au démon par le client
+  store : celui du démon ; URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue 67znxhdm6l1m2rl7g2hbqzl19lv5dqy5-b2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    affichage du client : 20 lignes ; « retrying » 0 ; « ignoring the client-specified setting » 2 ; « keeping build directory » 0 ; nommant 127.0.0.2 0 ; :18449 0 ; « HTTP error 401 » 2
+    warning: ignoring the client-specified setting 'hashed-mirrors', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    b2-r6-avant> error:
+    b2-r6-avant>        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    error: Cannot build '/nix/store/yav05iigxdndkq64xzwji5991fsfcv24-b2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.drv'.
+           > error:
+    requêtes reçues : URL principale (18448) 18448 GET auth absente statut 401 ×1 ; miroirs aucune
+    journal gardé par Nix : 18 lignes ; nommant 127.0.0.2 0 ; :18446 0 ; :18449 0 ; :18448 2 ; 401 0 ; 404 0 ; mot de passe 0 | basique encodé 0
+    dérivation yav05iigxdndkq64xzwji5991fsfcv24-b2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:59:16Z] L1 : store local sans privilège, mêmes options, réglages tenus par le client
+  store : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/restes6/store-local ; URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue wwppkgcj8fzybkhpif6rf9jmp497anfc-l1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 0 ; sortie /nix/store/wwppkgcj8fzybkhpif6rf9jmp497anfc-l1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    affichage du client : 3 lignes ; « retrying » 0 ; « ignoring the client-specified setting » 0 ; « keeping build directory » 0 ; nommant 127.0.0.2 0 ; :18449 0 ; « HTTP error 401 » 0
+    requêtes reçues : URL principale (18448) aucune ; miroirs 18446 GET auth Basic juste statut 200 ×1
+    journal gardé par Nix : 16 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 0 ; :18448 0 ; 401 0 ; 404 0 ; mot de passe 0 | basique encodé 0
+    dérivation g3kfxjydjq4ar4c6s8gymfx0rfkj1myi-l1-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:59:16Z] L2 : comme L1, fichier retiré du dossier de 18446 (0 fichier), --keep-failed
+  store : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/restes6/store-local ; URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue l685hgl6bfjskfsif5ad4f26krpcbxry-l2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    affichage du client : 11 lignes ; « retrying » 0 ; « ignoring the client-specified setting » 0 ; « keeping build directory » 0 ; nommant 127.0.0.2 0 ; :18449 0 ; « HTTP error 401 » 1
+    l2-r6-avant> error:
+    l2-r6-avant>        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    error: Cannot build '/nix/store/94gwkva2j0v4mxciy4ar69qf8m8bg9n0-l2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.drv'.
+    requêtes reçues : URL principale (18448) 18448 GET auth absente statut 401 ×1 ; miroirs 18446 GET auth Basic juste statut 404 ×1 ; 18449 GET auth absente statut 401 ×1
+    journal gardé par Nix : 48 lignes ; nommant 127.0.0.2 1 ; :18446 1 ; :18449 1 ; :18448 2 ; 401 0 ; 404 0 ; mot de passe 0 | basique encodé 0
+    dérivation 94gwkva2j0v4mxciy4ar69qf8m8bg9n0-l2-r6-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:59:17Z] fin de la phase avant : ports 18446, 18448 et 18449 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T11:59:17Z

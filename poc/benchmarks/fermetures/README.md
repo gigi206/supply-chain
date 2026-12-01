@@ -5736,3 +5736,40 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 **À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2 au netrc du démon. La décision sur le constat M2 reste ouverte.
 
 **Aucune recommandation.**
+
+### Phase `avant` (01/12/2026, 12:01:09 UTC)
+
+**Lancée par la session**, sans privilège, après le commit des prédictions (`83277a50`). Aucun fichier de témoin n'était dans `/etc`, et rien n'y a été posé. Chaque sortie était absente de son store avant son essai.
+
+**Deux journaux** :
+- **[cdx-temoin-restes6-avant-1](resultats/cdx-temoin-restes6-avant-1.log)**, de 11:59:14 à 11:59:17 UTC, code 0. Ses comptes de « 401 » dans les journaux gardés par Nix sont faux. Ces journaux colorent le code (`[35;1m401`), et le motif de mot isolé ne le reconnaissait pas. Les requêtes, les codes de retour et les comptes d'identifiants ne passent pas par ce motif.
+- **Correction** : `garde()` retire maintenant les codes de couleur avant de compter, dans `restes6-mesurer.sh` et dans `restes6-releve.sh`.
+- **Journal de référence** : [cdx-temoin-restes6-avant-2](resultats/cdx-temoin-restes6-avant-2.log), de 11:59:57 à 12:00:00 UTC, code 0. Il donne les mêmes requêtes et les mêmes codes de retour qu'`avant-1`. Le tableau le suit.
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| C0 | `controler` code 0 ; surcharge absente ; 18446 sans identifiant 401 ; avec le netrc préparé : 18446 200, somme du verrou, 18449 et 18448 401 ; ports sur 0.0.0.0 et `*` joignables par 127.0.0.2 ; ceux sur `[::]` incertains | tout cela ; 16 écoutes génériques : sur 0.0.0.0, 7 joignables sur 7 ; sur `*`, 2 sur 2 (8443 et 22000) ; sur `[::]`, 2 sur 7 | tenu ; part incertaine tranchée |
+| B1 | 0 requête aux miroirs ; 18448 : 1 GET sans en-tête, 401, non relancé ; échec | exactement ; 0 ligne « retrying » ; code 1 | tenu |
+| B2 | deux avertissements ; comme B1 | « ignoring the client-specified setting 'hashed-mirrors' » et « … 'netrc-file' » ; mêmes requêtes ; code 1 | tenu |
+| L1 | 18446 : 1 GET basique juste, 200 ; rien sur 18449 ni 18448 ; réussite à la somme du verrou ; affichage muet sur les miroirs ; journal gardé : 18446 nommé, 0 code, 0 identifiant. Incertain : `--option netrc-file` atteint le builtin | exactement ; code 0, somme du verrou ; affichage : 3 lignes, 0 ne nomme 127.0.0.2 ; journal gardé : 16 lignes, 18446 nommé une fois, 0 code, 0 identifiant | tenu ; part incertaine tranchée (le basique juste est arrivé) |
+| L2 | 18446 : GET basique juste, 404 ; 18449 : sans en-tête, 401 ; 18448 : sans en-tête, 401, non relancé ; échec ; le message ne nomme que l'URL principale, avec « HTTP error 401 » ; 0 ligne « keeping build directory » | exactement ; code 1 ; message conforme ; 0 ligne « keeping build directory » ; journal gardé : 48 lignes, chaque miroir nommé une fois, un seul « 401 » (la ligne d'erreur de l'URL principale), 0 « 404 » ; 0 identifiant | tenu |
+
+**Remarques** :
+- **C0, ports joignables** : 111 et 2049 écoutent aussi sur 0.0.0.0, donc 127.0.0.2 les joint forcément. Les deux ports de `[::]` comptés sont donc ceux-là, et les cinq autres ne sont pas joignables par 127.0.0.2. En tout, neuf ports distincts sont joignables par 127.0.0.2 : les sept de 0.0.0.0, plus 8443 et 22000. Le netrc du démon vaudrait pour chacun, pour tout `builtin:fetchurl` qui le viserait. Les services ne sont pas identifiés.
+- **B2** : un client hors confiance ne peut pas donner son netrc au démon. L'avertissement sur `netrc-file` n'avait été vu dans aucune passe.
+- **L2 contre DB3** : en store local, l'échec ne laisse qu'un `.lock` (`gigi`, 600) sous le chemin de sortie, sans fichier vide (relevé à blanc, V3). Dans le store du démon, un échec de `builtin:fetchurl` laisse un fichier vide et un `.lock` (fait non prévu de la cinquième passe, revu ici sur B1, B2 et R1).
+
+**Compléments, avant la fenêtre** :
+- **`apres` à blanc** : journal [cdx-temoin-restes6-apres-1](resultats/cdx-temoin-restes6-apres-1.log), de 12:00:04 à 12:00:05 UTC, code 0, rien de posé. R1 se comporte comme B1, et le bloc de clôture conclut « FENÊTRE FERMÉE ». Le journal `apres` de la vraie fenêtre sera donc le numéro 2.
+- **Relevé à blanc** : journal [cdx-temoins-restes6-releve-1](resultats/cdx-temoins-restes6-releve-1.log), de 12:00:09 à 12:00:10 UTC, code 0. Il donne 0 identifiant dans les journaux gardés, les copies, les dossiers `sorties-*` et le store local. V4 n'a rien à relever, faute de journal `pendant`. Le dossier de la cinquième passe compte 55 fichiers, comme en C0. Le relevé de la vraie fenêtre sera donc le numéro 2.
+- **Chemins de code jamais lancés avant la fenêtre** :
+  - la garde d'entrée de `pendant` ;
+  - un essai dans le store du démon avec `--keep-failed` (DC2) : `--keep-failed` n'a tourné qu'en store local (L2) ;
+  - la branche de V4 qui lit le journal du démon ;
+  - dans `restes6-root.sh`, tout ce qui demande `sudo` : `poser` et `retirer`, avec `install`, `forme`, `systemctl` et la lecture de `/proc`.
+
+  Le retrait du fichier de `miroir-a` entre DC1 et DC2 est la même commande qu'entre L1 et L2.
+
+**Reste au propriétaire** : la ligne de lancement de la fenêtre, dans le cadrage plus haut.
+
+**Aucune recommandation.**

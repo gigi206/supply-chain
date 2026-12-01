@@ -21,8 +21,8 @@ compte() {
 }
 compte_flux() { local t; t=$(cat); echo "mot de passe $(printf '%s' "$t" | grep -F -c -- "$PW") | basique encodé $(printf '%s' "$t" | grep -F -c -- "$B64")"; }
 CODE401='(^|[^0-9A-Za-z])401([^0-9A-Za-z]|$)'; CODE404='(^|[^0-9A-Za-z])404([^0-9A-Za-z]|$)'
-garde() {
-  local t; t=$(cat)
+garde() { # (codes de couleur retirés avant de compter : voir garde() dans restes6-mesurer.sh)
+  local t; t=$(sed 's/\x1b\[[0-9;]*m//g')
   echo "$(printf '%s\n' "$t" | grep -c .) lignes ; nommant 127.0.0.2 $(printf '%s\n' "$t" | grep -c '127\.0\.0\.2') ; :18446 $(printf '%s\n' "$t" | grep -c ':18446') ; :18449 $(printf '%s\n' "$t" | grep -c ':18449') ; 401 $(printf '%s\n' "$t" | grep -c -E "$CODE401") ; 404 $(printf '%s\n' "$t" | grep -c -E "$CODE404") ; $(printf '%s' "$t" | compte_flux)"
 }
 dernier() { # préfixe : chemin du journal de plus haut numéro
