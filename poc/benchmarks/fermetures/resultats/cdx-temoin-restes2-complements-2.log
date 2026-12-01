@@ -1,0 +1,19 @@
+2026-12-01T08:54:29Z
+[2026-12-01T08:54:29Z] C4 : contrôle de l'ajout effacerVariable
+  N1 : dérivation inchangée (4pqrhbqkkbbid0qqzz3arnhvbscyj3sb-cdx-temoin-npm-fetch-construction-0.drv)
+[2026-12-01T08:54:30Z] C5 (N1 bis) : fetchNpmDeps, vraie construction, variable effacée avant npm ls et cyclonedx-npm
+  code 0 ; /nix/store/kry85q38yzpd8a3zy5vzj71ya9nv54if-cdx-temoin-npm-fetch-construction-0
+  variable : NIX_NODEJS_BUILDNPMPACKAGE=1 effacée avant npm ls et cyclonedx-npm 
+  dates : verrou caché 1796115271 ; dossiers du projet 6, plus récents que le verrou caché 1
+  npm ls : code 0 | entrées de dependencies 118 | avec integrity 112 | is-positive avec integrity 0
+  cyclonedx-npm : code 0 ; composants 75 | licences 74 | empreintes 0 | empreintes sur références 68 | arêtes 118 | directes 12
+  composants 76 | avec référence distribution 70 | distribution avec empreinte 69
+[2026-12-01T08:54:32Z] C6 : lecture, certificats de la dérivation de GA5
+  fajws2rvm3df9y1mwmv33r68dh5k5ry9-ga5-six-1.17.0-py2.py3-none-any.whl.drv : SSL_CERT_FILE /no-cert-file.crt ; netrcPhase 
+  builder.sh :
+    if ! [ -f "$SSL_CERT_FILE" ]; then
+        curl+=(--insecure)
+    fi
+[2026-12-01T08:54:32Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:54:32Z
