@@ -246,3 +246,12 @@ La pile de l'hôte (curl 8.23.0 et OpenSSL 4.1.0 de linuxbrew, installés les 15
 affichés, effacés) : même requête, même `start` et même `end`, avec `limit` à 1000, 100, 10 et 1 (code, octets, durée) ;
 la même avec `/usr/bin/curl` (OpenSSL 3.5.5) à `limit=1000` ; longueur maximale des lignes des pages qui passent (`jq`,
 jamais le contenu).
+
+*Note de 2026-12-01T17:44:23Z* : mesure écrite ([rejeu-go-amont-l4-mesure.sh](rejeu-go-amont-l4-mesure.sh), journal
+`rejeu-go-amont-l4-mesure.log`), lecture seule vers Loki depuis l'hôte, aucun ssh. **Prédiction** :
+- curl de linuxbrew, `limit=1000` : HTTP 000, « bad decrypt », comme la reprise ; `limit=100`, `10` et `1` : HTTP 200 ;
+- `/usr/bin/curl` (OpenSSL 3.5.5), `limit=1000` : échec aussi (code 000 ou erreur plus claire), `limit=100` : HTTP 200 ;
+- les pages qui passent montrent au moins une ligne bien plus longue que la moyenne (centaines de Ko) ;
+- journal de Loki : au moins une ligne « ResourceExhausted » entre 16:13:00Z et 16:17:30Z, et pendant la mesure.
+
+Si `limit=1000` passe avec les deux curl, la cause n'est pas la taille : pas de correction par `limit`, retour au conseiller.
