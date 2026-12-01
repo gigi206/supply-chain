@@ -4866,7 +4866,7 @@ Script : [`restes-complements.sh`](cdx-temoins/restes-complements.sh). `generic-
 - **GA3b** : tenue au journal 2, avec le montage corrigé.
   - Au journal 1, le certificat n'avait pas atteint la dérivation (`SSL_CERT_FILE` restait le `cacert`), et la construction a échoué comme GA3.
   - Au journal 2, `SSL_CERT_FILE` est le certificat du serveur, copié dans le store. La construction réussit, avec une requête juste, et les identifiants sont dans le `.drv`.
-- **GA4**, `NIX_CURL_FLAGS` dans l'environnement du client : tenue. Le serveur reçoit 4 requêtes sans authentification (401), et la construction échoue. Que la variable soit lue dans l'environnement du démon n'est ni lu ni mesuré.
+- **GA4**, `NIX_CURL_FLAGS` dans l'environnement du client : tenue. Le serveur reçoit 4 requêtes sans authentification (401), et la construction échoue. Que la variable soit lue dans l'environnement du démon n'est ni lu ni mesuré. *(Lu le 01/12 dans `derivation-builder.cc`, l. 1129-1139 : les variables impures d'une dérivation à sortie fixe prennent la valeur de l'environnement du démon. Le mécanisme est mesuré par P1 et P2, dans « Restes qui demandent sudo : verdicts », mais pas pour `NIX_CURL_FLAGS` elle-même.)*
 - **GA5**, identifiants faux : tenue. Le serveur reçoit 4 requêtes avec l'identifiant faux (401), puis la construction échoue (« cannot download … from any mirror »). L'identifiant faux est aussi dans le `.drv`. *(Deuxième passe : après ces requêtes, `builder.sh` interroge les miroirs par empreinte avec le même tableau `curl`, et M2 mesure qu'un miroir reçoit alors l'en-tête `Authorization`. Une requête HEAD vers `tarballs.nixos.org`, avec ces faux identifiants, est donc probable. Elle est déduite, pas observée.)*
 - **GA6**, URL injoignable du corpus : tenue. 4 réponses 404, puis échec. Le miroir répond 404 pour cette somme (HEAD, journal 2).
 - **GA7** : démentie.
@@ -4914,8 +4914,8 @@ Script : [`restes-complements.sh`](cdx-temoins/restes-complements.sh). `generic-
 ### Ce que ce passage établit, sur ces scénarios
 
 - **Identifiants avec `fetchurl` de nixpkgs** :
-  - Dans les deux voies lancées, `curlOptsList` et `netrcPhase`, le témoin a écrit l'identifiant tel quel, lu dans le verrou (`generic-auth.nix`, l. 22, 23 et 28). Il est alors en clair dans le `.drv`, lisible par tous sur le poste. *(Borné par l'erratum : c'est vrai de valeurs littérales écrites ainsi, et pour le `fetchurl` de nixpkgs seulement. Le récupérateur intégré de Nix, avec `netrc-file`, n'est ni lu ni lancé.)* *(Deuxième passe : `builtins.fetchurl` à l'évaluation, avec le netrc du client, est lancé, B1 à B3. `builtin:fetchurl` ne l'est toujours pas.)*
-  - Celle qui passerait par l'environnement du démon n'est pas lancée. L'environnement du client n'atteint pas la construction : la variable y était bien posée (29 caractères, exportée, erratum E4).
+  - Dans les deux voies lancées, `curlOptsList` et `netrcPhase`, le témoin a écrit l'identifiant tel quel, lu dans le verrou (`generic-auth.nix`, l. 22, 23 et 28). Il est alors en clair dans le `.drv`, lisible par tous sur le poste. *(Borné par l'erratum : c'est vrai de valeurs littérales écrites ainsi, et pour le `fetchurl` de nixpkgs seulement. Le récupérateur intégré de Nix, avec `netrc-file`, n'est ni lu ni lancé.)* *(Deuxième passe : `builtins.fetchurl` à l'évaluation, avec le netrc du client, est lancé, B1 à B3. `builtin:fetchurl` ne l'est toujours pas.)* *(Lancé le 01/12 par le propriétaire, avec le netrc du démon : P3 à P5.)*
+  - Celle qui passerait par l'environnement du démon n'est pas lancée. *(Lancée le 01/12 par le propriétaire, P1 et P2 : les identifiants restent hors du store, mais toute dérivation à sortie fixe qui nomme les variables les reçoit.)* L'environnement du client n'atteint pas la construction : la variable y était bien posée (29 caractères, exportée, erratum E4).
   - Hermeto lit l'identifiant dans le verrou, ou dans une variable d'environnement développée à la lecture du verrou, juste avant le téléchargement (lu, pas lancé). *(Corrigé par l'erratum : la première version disait « au téléchargement ».)* *(Lancé par la deuxième passe, H1 à H6, avec l'image 0.65.1.)*
   - Ni sbomnix ni le SBOM attendu de Hermeto ne contiennent d'identifiant.
 - **TLS** : avec une somme connue et un identifiant par `curlOptsList`, le certificat du serveur n'est pas vérifié. Avec `netrcPhase`, il l'est, contre le `cacert` de nixpkgs. Pour GA3b bis, le témoin a fourni le certificat du serveur par `derivationArgs`. *(Reformulé par l'erratum : la première version avait la forme d'un conseil.)*
@@ -4970,7 +4970,7 @@ Les sections de ce passage sont corrigées en place. Leur première version va d
 **Synthèse bornée** :
 - **npm** : la cause mesurée tient à l'assemblage des copies du témoin (source par `cp -r`, `node_modules` par `cp -a`). Trois cas sont maintenant séparés : `fetchNpmDeps`, `importNpmLock`, et une vraie construction, non mesurée. *(Mesurée par la deuxième passe : N1, N2, C1 et C5.)*
 - **Licences de sbomnix** : une seule disposition a donné une licence, et ses trois éléments n'ont pas été isolés. La version manquait parce que seul `name` était passé. *(Isolés en partie par la deuxième passe, X2 et C2.)*
-- **Identifiants** : la synthèse vaut pour des valeurs littérales et pour le `fetchurl` de nixpkgs. Le récupérateur intégré de Nix, avec `netrc-file`, rejoint les restes.
+- **Identifiants** : la synthèse vaut pour des valeurs littérales et pour le `fetchurl` de nixpkgs. Le récupérateur intégré de Nix, avec `netrc-file`, rejoint les restes. *(Lancé ensuite : `builtins.fetchurl` par la deuxième passe, B1 à B3 ; `builtin:fetchurl` par le propriétaire, P3 à P5.)*
 - **GA7** : l'URL `//sha256-…` est composée par le témoin. Aucune requête au miroir n'est journalisée.
 - **Hermeto** : les variables d'environnement sont développées à la lecture du verrou, par les validateurs des champs, et non « au téléchargement ».
 - **Conseil** : la phrase « un certificat privé doit être fourni à part » est réécrite en fait du témoin.
@@ -5222,7 +5222,7 @@ Rien n'est posé, et aucun serveur ni aucune construction n'est lancé : les dé
 - [`impure-temoin.nix`](cdx-temoins/impure-temoin.nix) : une dérivation à sortie fixe quelconque, qui nomme les deux variables. Son journal en donne la longueur, jamais la valeur.
 - `serveur-auth.py` reçoit l'option `http` ; sans elle, rien ne change. `generic-auth.nix` reçoit le mode `netrc-env`.
 
-**Lancement, par le propriétaire, depuis son terminal**. La fenêtre où les identifiants sont posés s'ouvre à `poser` et se ferme à `retirer`, sans tour de session entre les deux :
+**Lancement, par le propriétaire, depuis son terminal**. La fenêtre où les identifiants sont posés s'ouvre à `poser` et se ferme à `retirer`, sans tour de session entre les deux *(en fait, deux tours ont eu lieu, sans commande Nix : voir les verdicts)* :
 1. `bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-mesurer.sh avant`
 2. `sudo bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-root.sh poser`
 3. `bash /home/gigi/Documents/git/github/gigi206/supply-chain-argo-l3/poc/benchmarks/fermetures/cdx-temoins/restes3-mesurer.sh pendant`
@@ -5236,7 +5236,7 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
 **Ce que coûte le lancement** (constats, sans recommandation) :
 - **Démon partagé** : le démon sert aussi les autres sessions, et il est redémarré deux fois. Avec `KillMode=process`, les processus déjà ouverts survivent. Un processus ouvert pendant la fenêtre garde les variables jusqu'à ce que son client le ferme.
 - **Variables du démon** : pendant la fenêtre, toute dérivation à sortie fixe de tout utilisateur admis (`allowed-users = *`) peut lire `CDX_TEMOIN_U` et `CDX_TEMOIN_P` (l. 1129-1139). C'est la prédiction P2.
-- **netrc du démon** : une entrée `machine` vaut pour tous les ports de l'hôte, donc aussi pour le service non identifié du port 8443. C'est la prédiction P5.
+- **netrc du démon** : une entrée `machine` vaut pour tous les ports de l'hôte, donc aussi pour le service non identifié du port 8443. C'est la prédiction P5. *(Mesuré sur un seul autre port, en HTTP ; le port 8443 reste déduit.)*
 - **Clients de toutes les sessions** : `/etc/nix/netrc` est aussi le chemin par défaut du client. Pendant la fenêtre, chaque téléchargement fait par un client trouve un fichier qu'il ne peut pas lire. `CURL_NETRC_OPTIONAL` (`filetransfer.cc`, l. 567) laisse penser qu'il est ignoré, mais ce n'est pas vérifié. C'est la prédiction P6.
 - **Journaux de construction** : ils restent lisibles. Le témoin d'exposition n'y écrit que des longueurs.
 - **Valeurs en cause** : ce sont les identifiants d'essai du scénario `generic_e2e_basic_auth` du corpus.
@@ -5294,9 +5294,18 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
   - **Pose** à 09:17:57 UTC : les trois fichiers sont en place (`root:root`, 600, 644 et 600), avec `DropInPaths` et `EnvironmentFiles` posés. Le démon a redémarré, et aucun processus fils n'était ouvert avant ni après.
   - **Retrait** à 09:18:40 UTC : les trois fichiers sont absents, `DropInPaths` est vide, le démon a redémarré, et aucun processus fils n'était ouvert.
 - **La fenêtre** est donc restée ouverte de 09:17:57 à 09:18:40 UTC.
+- **Tours de session dans la fenêtre** : la préparation voulait qu'il n'y en ait aucun. Il y en a eu deux, ouverts par les commandes du propriétaire.
+  - Le premier a lu le terminal pour voir la sortie de `poser`.
+  - Le second a seulement répondu.
+  - Aucun n'a lancé de commande Nix ni lu de journal. *(Ajouté après relecture du conseiller.)*
 
 **Journaux** :
 - [cdx-temoin-restes3-pendant-1](resultats/cdx-temoin-restes3-pendant-1.log), de 09:18:10 à 09:18:18 UTC, code 0.
+- [cdx-temoins-restes3-releve-1](resultats/cdx-temoins-restes3-releve-1.log), à 09:22:19-20 UTC, script [`restes3-releve.sh`](cdx-temoins/restes3-releve.sh), en lecture seule et après la fenêtre, à la demande du conseiller. Il relève :
+  - **les identifiants** : aucun dans les journaux de construction gardés par Nix pour les dérivations de la phase `pendant`, ni dans les journaux et sorties du témoin ;
+  - **les longueurs** : le nom et le mot de passe d'essai font 12 caractères ;
+  - **l'état final** : `/etc/nix` réduit à `nix.conf` et `nix.custom.conf`, pas de `nix-daemon.service.d`, `EnvironmentFiles` et `DropInPaths` vides, démon actif depuis 09:18:40 UTC, aucun processus fils.
+  - Le journal Nix du témoin d'exposition compte « 0 ligne » parce que sa seule ligne n'a pas de saut final. Elle porte bien les longueurs 12 et 12.
 - [cdx-temoin-restes3-apres-1](resultats/cdx-temoin-restes3-apres-1.log), de 09:18:44 à 09:18:54 UTC, code 0. Dans le terminal, `apres` a affiché `EnvironmentFiles` et `DropInPaths` vides, les longueurs 0 et 0, puis « FENÊTRE FERMÉE ». Le journal ne porte pas `EnvironmentFiles` quand la propriété est vide (voir la phase `avant`).
 
 **Verdicts** :
@@ -5317,21 +5326,29 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
 **Ce que les deux restes établissent, sur ce poste** :
 - **`netrcImpureEnvVars`** (S1) : les identifiants restent hors du store. La dérivation ne porte que les noms des variables, et les valeurs viennent de l'environnement du démon.
   - Cela demande `sudo`, un fichier root et une surcharge du service, avec un redémarrage du démon.
-  - Pendant que les valeurs sont dans l'environnement du démon, **toute dérivation à sortie fixe qui nomme ces variables les reçoit**, quel que soit l'utilisateur admis (`allowed-users = *`). Le témoin d'exposition, sans rapport avec le téléchargement, a reçu les deux valeurs (P2).
+  - Pendant que les valeurs sont dans l'environnement du démon, **une dérivation à sortie fixe qui nomme ces variables les reçoit**. Le témoin d'exposition, sans rapport avec le téléchargement, a reçu les deux valeurs (P2). C'est mesuré avec un seul utilisateur. Que tout utilisateur admis les reçoive est lu dans le code (l. 1129-1139) et dans `allowed-users = *`, non mesuré.
 - **`builtin:fetchurl` avec le netrc du démon** (S2) :
-  - les identifiants restent hors du store et des dérivations ;
+  - les identifiants restent hors du store, des dérivations et des journaux de construction (relevé V2) ;
   - le netrc est lu sans redémarrage ;
-  - le certificat est vérifié avec l'autorité du démon : un dépôt en HTTPS auto-signé demande donc aussi de changer cette autorité ;
-  - **l'entrée `machine` part vers tous les ports de l'hôte**. Un serveur quelconque à l'écoute sur un autre port de 127.0.0.1 a reçu l'en-tête `Authorization: Basic` (P5).
+  - le certificat est vérifié avec l'autorité du démon : le refus du serveur auto-signé est mesuré (A4, P4). Ce qu'il faudrait changer pour l'accepter ne l'est pas ;
+  - **l'entrée `machine` n'est pas liée au port** : un autre port de 127.0.0.1, en HTTP, a reçu l'en-tête `Authorization: Basic` (P5). Un seul autre port est mesuré. Que le service du port 8443 la reçoive aussi est déduit.
 - **Client** : le netrc root illisible n'a pas empêché un téléchargement fait par le client (P6), sur ce cas sans authentification.
-- **Hermeto**, pour comparaison (H6) : le verrou peut ne porter que des références, développées dans l'environnement du seul processus Hermeto. Celui-ci tourne ici dans un conteneur à usage unique, et non dans un démon partagé.
+- **Hermeto**, pour comparaison : H6 mesure qu'un verrou qui ne porte que des références `$VARIABLE` suffit, les valeurs venant de l'environnement passé au conteneur de Hermeto. Qui d'autre peut lire cet environnement n'est pas mesuré. L'exposition de S1 tient, elle, à un démon partagé entre utilisateurs. La voie `impure-env`, réservée aux utilisateurs de confiance, n'est pas lancée.
 
 **Ce qui reste sur le poste, en plus** :
-- **Dans le store, sans racine** : les dérivations et sorties des phases (préfixes `r3-`, `r3h-`, `r3s-`, `r3m-`, `r3c-` et `cdx-temoin-impure-`), toutes sans identifiant compté.
+- **Dans le store, sans racine** : les dérivations et sorties des phases (préfixes `r3-`, `r3h-`, `r3s-`, `r3m-`, `r3c-` et `cdx-temoin-impure-`). Aucun identifiant n'est compté dans les dérivations, ni dans les journaux de construction de la phase `pendant` (relevé V2).
 - **Dans `~/.cache/supply-chain-argo-l3/cdx-temoins/restes3/`** : la préparation `prep/`, en 0700, avec `cdx-temoin.env` et `netrc` en 0600 et les identifiants d'essai du corpus ; le certificat et sa clé ; les journaux des serveurs.
 - **Dans `/etc`** : rien. `nix-daemon` tourne sans surcharge.
 
 **Restent non lancés** : deb et rpm, la place dans la plateforme, la consommation par la 05 et la 06 ; `builtins.fetchurl` en évaluation pure ; un miroir qui exige lui-même des identifiants.
+
+**Corrections après relecture du conseiller** (première version au commit `88c3fea7`) :
+- le relevé V1 à V4 est ajouté ;
+- les deux tours de session dans la fenêtre sont dits ;
+- quatre formulations sont bornées : les ports, les utilisateurs, l'autorité TLS et la comparaison avec Hermeto ;
+- les phrases périmées des passages précédents sont annotées en place.
+
+Le message de `88c3fea7` dit « envoyé à tous les ports de l'hôte ». Un seul autre port est mesuré.
 
 **À relire avant toute poussée, en plus** : ce passage. La décision sur le constat M2 reste ouverte.
 

@@ -1,0 +1,31 @@
+2026-12-01T09:22:19Z
+[2026-12-01T09:22:19Z] V1 : longueur des identifiants d'essai du scénario
+  nom 12 caractères ; mot de passe 12 caractères
+[2026-12-01T09:22:19Z] V2 : journaux de construction gardés par Nix, dérivations de la phase pendant
+  8j6r1y5cww3vdwvslxvfwcxky3gjf8jd-r3-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : journal Nix 10 lignes ; mot de passe 0 | nom 0 | basique encodé 0
+  m00xx1a074cfgii983a29yy5g0mq098x-cdx-temoin-impure-pendant-1.drv : journal Nix 0 lignes ; mot de passe 0 | nom 0 | basique encodé 0
+  cia4xs6x43dbf2pya9rm0smxfdiwnjh2-r3h-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : journal Nix 15 lignes ; mot de passe 0 | nom 0 | basique encodé 0
+  82qnl1q38nh8ws4mzm2c7qljiawkwzyj-r3s-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : journal Nix 29 lignes ; mot de passe 0 | nom 0 | basique encodé 0
+  m6p2xkzfm236gpr8pb74m897s320njvw-r3m-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : journal Nix 15 lignes ; mot de passe 0 | nom 0 | basique encodé 0
+  ligne du témoin d'exposition dans le journal Nix : longueurs reçues : CDX_TEMOIN_U 12 ; CDX_TEMOIN_P 12
+[2026-12-01T09:22:20Z] V3 : journaux et sorties du témoin, phase pendant (~/.cache)
+  p1.log : mot de passe 0 | nom 0 | basique encodé 0
+  p2.log : mot de passe 0 | nom 0 | basique encodé 0
+  p3.log : mot de passe 0 | nom 0 | basique encodé 0
+  p4.log : mot de passe 0 | nom 0 | basique encodé 0
+  p5.log : mot de passe 0 | nom 0 | basique encodé 0
+  p6.log : mot de passe 0 | nom 0 | basique encodé 0
+  source.log : mot de passe 0 | nom 0 | basique encodé 0
+  miroir-18446.out : mot de passe 0 | nom 0 | basique encodé 0
+  serveur-18443.out : mot de passe 0 | nom 0 | basique encodé 0
+  serveur-18448.out : mot de passe 0 | nom 0 | basique encodé 0
+  miroir.jsonl : mot de passe 0 | nom 0 | basique encodé 0
+  serveur.jsonl : mot de passe 0 | nom 0 | basique encodé 0
+[2026-12-01T09:22:20Z] V4 : état final du démon et de /etc
+  /etc/nix : nix.conf nix.custom.conf 
+  nix-daemon.service.d : absent
+  EnvironmentFiles «  » ; DropInPaths «  » ; actif active
+  processus fils du démon : 0 ; démarré Tue 2026-12-01 10:18:40 CET
+[2026-12-01T09:22:20Z] fin
+CODE DE SORTIE 0
+2026-12-01T09:22:20Z
