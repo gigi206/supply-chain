@@ -1,0 +1,31 @@
+2026-12-01T13:16:28Z
+[2026-12-01T13:16:28Z] mode lancer ; source GitHub d'is-positive : sha256-bZ16c80xOiCjWjc3Pbkullu/Aohq15jtQDzMwQmTsS8= ; outil : cyclonedx-npm 7.0.1
+[2026-12-01T13:16:28Z] C0 : redater = false
+  sans le paramètre : /nix/store/9dd2yvhw1bq0wcvr7x835v1scp1nc5wm-cdx-temoin-npm-construction-0
+  redater = false : /nix/store/9dd2yvhw1bq0wcvr7x835v1scp1nc5wm-cdx-temoin-npm-construction-0
+  égales entre elles : oui ; égales à la sortie de N2 : oui
+  dry-run v7g5mf82rwrsm1rsdsv0q1pvr4vjwnlh-cdx-temoin-npm-construction-0.drv : à construire 1 ; à télécharger 0
+    cdx-temoin-npm-construction-0.drv
+  dry-run a2ammizyji3wmxk3i91zvjlypjia1hlx-cdx-temoin-npm-construction-0.drv : à construire 1 ; à télécharger 0
+    cdx-temoin-npm-construction-0.drv
+[2026-12-01T13:16:31Z] ns1 : vraie construction importNpmLock, verrou caché redaté
+  code 0 ; /nix/store/q7w9asdz89yyf0zps94nz1y1xq1zh61m-cdx-temoin-npm-construction-0
+    avant redatage : construction 1796130993 ; 1796130992 node_modules/.package-lock.json
+    après redatage : 1796131053 node_modules/.package-lock.json
+    dates : verrou caché 1796131053 ; dossiers du projet 6, plus récents que le verrou caché 0, de même seconde 0
+    npm ls : code 1 | entrées de dependencies 120 | avec integrity 112
+    cyclonedx-npm : code 254 ; 
+    journal de cyclonedx-npm : 
+    journal de cyclonedx-npm : Error: npm-ls exited with errors: 1 noSignal
+[2026-12-01T13:16:33Z] ns2 : vraie construction importNpmLock, verrou caché redaté, --ignore-npm-errors
+  code 0 ; /nix/store/b3s2axk9hps34hqgrh8lhv7y0agqim6a-cdx-temoin-npm-construction-0
+    avant redatage : construction 1796130995 ; 1796130994 node_modules/.package-lock.json
+    après redatage : 1796131055 node_modules/.package-lock.json
+    dates : verrou caché 1796131055 ; dossiers du projet 6, plus récents que le verrou caché 0, de même seconde 0
+    npm ls : code 1 | entrées de dependencies 120 | avec integrity 112
+    cyclonedx-npm : code 0 ; composants 75 | licences 74 | empreintes 0 | empreintes sur références 0 | arêtes 118 | directes 12
+    journal de cyclonedx-npm :   npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-01T13_16_35_659Z-debug-0.log
+    journal de cyclonedx-npm :   
+[2026-12-01T13:16:35Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:16:35Z

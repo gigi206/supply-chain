@@ -37,7 +37,10 @@ def chiffre(h):  # change le 11e chiffre hexadécimal
     return h[:10] + ("b" if h[10] != "b" else "c") + h[11:]
 def ecrire(nom, blocs_, mh=None, yarnrc=None):
     d = os.path.join(t, nom); os.makedirs(d)
-    open(os.path.join(d, "yarn.lock"), "w").write(tete + "\n" + "\n\n".join(blocs_) + "\n")
+    # (corrigé après le journal cdx-temoin-n-yarn-1 : le bloc racine finissait par un saut de ligne, d'où deux lignes vides
+    #  avant l'entrée suivante, et l'outil refusait le verrou à l'analyse, positif compris ; chaque bloc est désormais
+    #  débarrassé de ses sauts de ligne finaux, et les entrées sont séparées par une seule ligne vide, comme chez Traefik)
+    open(os.path.join(d, "yarn.lock"), "w").write(tete + "\n" + "\n\n".join(b.rstrip("\n") for b in blocs_) + "\n")
     json.dump(paquet, open(os.path.join(d, "package.json"), "w"), indent=2)
     if mh is not None:
         json.dump(mh, open(os.path.join(t, nom + "-missing-hashes.json"), "w"), indent=2)
@@ -98,7 +101,10 @@ if [ "${H1:-absent}" != absent ]; then
   echo "  code $? ; sortie ${p:-aucune}"
   [ -n "$p" ] && find "$p" -type f | sed "s|$p/||" | sort | sed 's/^/    /'
 fi
-echo "  ya1 et yr, même verrou : « got: » égaux : $([ "$(awk '$1 == "ya1" {print $2}' "$O/got.txt")" = "$(awk '$1 == "yr" {print $2}' "$O/got.txt")" ] && echo oui || echo non)"
+# (corrigé après le journal cdx-temoin-n-yarn-1 : deux « absent » se comparaient comme égaux)
+g1=$(awk '$1 == "ya1" {print $2}' "$O/got.txt"); gr=$(awk '$1 == "yr" {print $2}' "$O/got.txt")
+if [ "$g1" = absent ] || [ "$gr" = absent ]; then echo "  ya1 et yr, même verrou : comparaison impossible (« got: » absent)"
+else echo "  ya1 et yr, même verrou : « got: » égaux : $([ "$g1" = "$gr" ] && echo oui || echo non)"; fi
 kill "$SP" 2> /dev/null; wait "$SP" 2> /dev/null
 echo "  registre arrêté ; requêtes journalisées en tout : $(wc -l < "$O/registre.jsonl")"
 jq -r '"    \(.methode // .method) \(.chemin // .path) \(.statut // .status)"' "$O/registre.jsonl" 2> /dev/null | sort | uniq -c

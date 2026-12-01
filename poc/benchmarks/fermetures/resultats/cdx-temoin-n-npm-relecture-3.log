@@ -1,0 +1,98 @@
+2026-12-01T13:17:31Z
+[2026-12-01T13:17:31Z] q7w9asdz89yyf0zps94nz1y1xq1zh61m-cdx-temoin-npm-construction-0
+  npm ls, problems : 5
+    | invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, lignes « npm error » : 7
+    | npm error code ELSPROBLEMS
+    | npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, entrées invalides ou manquantes : invalid 3 ; missing 2 ; extraneous 0
+    | is-number@7.0.0 invalid="file:is-number-7.0.0.tgz" from the root project missing=false
+    | is-positive@3.1.0 invalid="github:kevva/is-positive" from the root project missing=false
+    | ?@? invalid=false missing=true
+    | ?@? invalid=false missing=true
+    | npm-without-deps@1.0.0 invalid="https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz" from the root project missing=false
+  cyclonedx-npm, lignes du journal : 21
+    |       2   npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    |       2   npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    |       2   npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    |       2   npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    |       2   npm error code ELSPROBLEMS
+    |       2   npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-01T13_16_33_652Z-debug-0.log
+    |       1 Error: npm-ls exited with errors: 1 noSignal
+    |       1   Command failed: /nix/store/c3whhi07…-nodejs-slim-24.22.3/bin/node -- /nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/bin/npm-cli.js ls --json --long --all
+  npm ls, resolved par préfixe :
+        118 file: (hors du store)
+[2026-12-01T13:17:31Z] b3s2axk9hps34hqgrh8lhv7y0agqim6a-cdx-temoin-npm-construction-0
+  npm ls, problems : 5
+    | invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, lignes « npm error » : 7
+    | npm error code ELSPROBLEMS
+    | npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, entrées invalides ou manquantes : invalid 3 ; missing 2 ; extraneous 0
+    | is-number@7.0.0 invalid="file:is-number-7.0.0.tgz" from the root project missing=false
+    | is-positive@3.1.0 invalid="github:kevva/is-positive" from the root project missing=false
+    | ?@? invalid=false missing=true
+    | ?@? invalid=false missing=true
+    | npm-without-deps@1.0.0 invalid="https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz" from the root project missing=false
+  cyclonedx-npm, lignes du journal : 19
+    |       2   npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    |       2   npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    |       2   npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    |       2   npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    |       2   npm error code ELSPROBLEMS
+    |       2   npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-01T13_16_35_659Z-debug-0.log
+    |       1   Command failed: /nix/store/c3whhi07…-nodejs-slim-24.22.3/bin/node -- /nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/bin/npm-cli.js ls --json --long --all
+  npm ls, resolved par préfixe :
+        118 file: (hors du store)
+  SBOM : composants 76 | référence distribution 0 | distribution avec empreinte 0
+[2026-12-01T13:17:31Z] 9dd2yvhw1bq0wcvr7x835v1scp1nc5wm-cdx-temoin-npm-construction-0
+  npm ls, problems : 3
+    | invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, lignes « npm error » : 5
+    | npm error code ELSPROBLEMS
+    | npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-01T08_43_23_345Z-debug-0.log
+  npm ls, entrées invalides ou manquantes : invalid 1 ; missing 2 ; extraneous 0
+    | is-positive@3.1.0 invalid="github:kevva/is-positive" from the root project missing=false
+    | ?@? invalid=false missing=true
+    | ?@? invalid=false missing=true
+  cyclonedx-npm, lignes du journal : 17
+    |       2   npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    |       2   npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    |       2   npm error code ELSPROBLEMS
+    |       2   npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-01T08_43_23_832Z-debug-0.log
+    |       1 Error: npm-ls exited with errors: 1 noSignal
+    |       1   Command failed: /nix/store/c3whhi07…-nodejs-slim-24.22.3/bin/node -- /nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/bin/npm-cli.js ls --json --long --all
+  npm ls, resolved par préfixe :
+          7 file: (hors du store)
+          1 https://github.com/…
+         68 https://registry.npmjs.org/…
+[2026-12-01T13:17:31Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:17:31Z

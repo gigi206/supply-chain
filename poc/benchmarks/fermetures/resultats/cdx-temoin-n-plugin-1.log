@@ -1,0 +1,31 @@
+2026-12-01T13:16:09Z
+[2026-12-01T13:16:09Z] mode lancer
+  plugin : @cyclonedx/yarn-plugin-cyclonedx 3.4.0 ; référence : sha256 590d73b009ef4d8e…
+  dérivation : /nix/store/rpprxdanapmqqn4778afsphd38vqzwgl-cdx-temoin-n-plugin.drv
+  dry-run : à construire 1 ; à télécharger 0
+    cdx-temoin-n-plugin.drv
+  bash de la sonde : /nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20 (présent)
+  serveur du poste à l'écoute : 1
+[2026-12-01T13:16:11Z] contrôle de la sonde, depuis le poste
+HTTP/1.0 404 Not Found
+  connexion : oui
+[2026-12-01T13:16:11Z] construction
+  code 0 ; sortie /nix/store/b6qd017nc62x7qab7s4l4p17g0g4v2dq-cdx-temoin-n-plugin
+  requêtes reçues par le serveur du poste :
+      1     /sonde-hote 404
+  interfaces vues par la construction : ls: cannot access '/sys/class/net': No such file or directory 
+  sonde de la construction :
+    | /nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20/bin/bash: connect: Connection refused
+    | /nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20/bin/bash: line 1: /dev/tcp/127.0.0.1/18451: Connection refused
+    | /nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20/bin/bash: line 1: 3: Bad file descriptor
+    | /nix/store/f2vx9dwv62pmwpz26nsv94kq5jb7b3gp-bash-interactive-5.3p20/bin/bash: line 1: 3: Bad file descriptor
+    | connexion : non
+  zips avant 661 ; après 665 ; code du plugin 0
+    | LOG   | gathering BOM data ...
+    | LOG   | serializing BOM ...
+    | LOG   | writing BOM to: /nix/store/b6qd017nc62x7qab7s4l4p17g0g4v2dq-cdx-temoin-n-plugin/yarn.cdx.json
+  composants 661 | licences 661 | empreintes 0 | empreintes sur références 0 | arêtes 1688 | directes 46
+  lignes différentes face au SBOM du propriétaire : 0
+[2026-12-01T13:16:15Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:16:15Z

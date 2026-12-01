@@ -1,0 +1,220 @@
+2026-12-01T13:17:16Z
+[2026-12-01T13:17:16Z] q7w9asdz89yyf0zps94nz1y1xq1zh61m-cdx-temoin-npm-construction-0
+  npm ls, problems : 5
+    | invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, lignes « npm error » : 7
+    | npm error code ELSPROBLEMS
+    | npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, entrées invalides ou manquantes : invalid 3 ; missing 2 ; extraneous 0
+    | is-number@7.0.0 invalid="file:is-number-7.0.0.tgz" from the root project missing=false
+    | is-positive@3.1.0 invalid="github:kevva/is-positive" from the root project missing=false
+    | ?@? invalid=false missing=true
+    | ?@? invalid=false missing=true
+    | npm-without-deps@1.0.0 invalid="https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz" from the root project missing=false
+  cyclonedx-npm, lignes du journal : 21
+    |       2   npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    |       2   npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    |       2   npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    |       2   npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    |       2   npm error code ELSPROBLEMS
+    |       2   npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-01T13_16_33_652Z-debug-0.log
+    |       1 Error: npm-ls exited with errors: 1 noSignal
+    |       1   Command failed: /nix/store/c3whhi07…-nodejs-slim-24.22.3/bin/node -- /nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/bin/npm-cli.js ls --json --long --all
+  npm ls, resolved par préfixe :
+          1 file:../../../nix/store/5hnkq3ar9a1vdandkbhifzgvjp8lv430-source
+          1 file:../../nix/store/0dbgz54sqlrbwfyjk7zz98p8dk8p0mys-methods-1.1.2.tgz
+          1 file:../../nix/store/1qiy4lh7sxy6lfhlqlhwff0s7fcmyldc-negotiator-0.6.3.tgz
+          1 file:../../nix/store/21cgwbgvcfgimgkwfldrap2nvpgsgs7d-raw-body-2.5.1.tgz
+          1 file:../../nix/store/25sxkx913fkd5ip5pab7aw4yy3knmc57-colors-1.4.0.tgz
+          1 file:../../nix/store/45339zmszih7b3w07qfz09ifw6q6rf84-sax-0.1.1.tgz
+          1 file:../../nix/store/45xjwi1ck1zi902xi7v0mlb7mnzph9x6-finalhandler-1.2.0.tgz
+          1 file:../../nix/store/4czhrmq7kqn41ygvizcwpd1szwjyr8w7-mime-1.6.0.tgz
+          4 file:../../nix/store/4lfni1l1qcd8xp0sgiy47n29crwzgbg0-escape-html-1.0.3.tgz
+          4 file:../../nix/store/4nwi4rkfrn1b68k6p9j14y22sd8z1cpi-statuses-2.0.1.tgz
+          2 file:../../nix/store/4y7qk96d178p7cvjvmf07dcd4amwszg1-bytes-3.1.2.tgz
+          1 file:../../nix/store/5mjkbd03nrb2qnf6jd7drhids88wl3ci-has-1.0.3.tgz
+          4 file:../../nix/store/6yp2c1sfb9p25g515vdhdqw53wglbjzp-on-finished-2.4.1.tgz
+          1 file:../../nix/store/74z98z2f5v2cpv29l4g85nf9mjdkhdag-cookie-signature-1.0.6.tgz
+          1 file:../../nix/store/75la9rg3pxahjkg7gd3d394n820frc9m-ipaddr.js-1.9.1.tgz
+          2 file:../../nix/store/7clqq3rzl071l10r5x6vagzzs1ijdl8k-qs-6.11.0.tgz
+          1 file:../../nix/store/7i0zahkmh0yjmfn19rpj44yd97rw434s-toidentifier-1.0.1.tgz
+          1 file:../../nix/store/7kbzbijbzvv83braw2q680psck3yymz5-ee-first-1.1.1.tgz
+          1 file:../../nix/store/8wiz5qxg8g6ghhsz81k5y6ndkwb78gq4-prop-types-15.7.5.tgz
+          1 file:../../nix/store/8x3b474w44q334im76r7yy0a6asdwppp-serve-static-1.15.0.tgz
+          2 file:../../nix/store/91mlv7pjhhaqz2hjbc1kyk9ahmzy8sw5-destroy-1.2.0.tgz
+          2 file:../../nix/store/9cnrb44a4pgbfjpnc9v1045972vnndmw-safe-buffer-5.2.1.tgz
+          4 file:../../nix/store/9fcmdg9l5iz1haq61y4fccrfrwnp4vii-http-errors-2.0.0.tgz
+          1 file:../../nix/store/9g0d2avkzap8hi7cw7vyqb6a901vhw4i-cookie-0.5.0.tgz
+          3 file:../../nix/store/9gxaxxjpyzsgjhqmzd2l1gilf6bya3z6-function-bind-1.1.1.tgz
+          1 file:../../nix/store/9iwxfnq6plnydqgl1r896g5agydqkhwx-body-parser-1.20.1.tgz
+          2 file:../../nix/store/a0jb5nv2xp90lgzpnjxwqkr2w2yf30hx-mime-types-2.1.35.tgz
+          1 file:../../nix/store/avrk4iasa7a7lrxwgvjmzwc95a5zlfja-is-number-7.0.0.tgz
+          1 file:../../nix/store/azvzr4mg5gc3av5b7jr3wzs20ldjrkxz-inherits-2.0.4.tgz
+          1 file:../../nix/store/bcb75hsypk74jjaprssf38lldnbz9p98-merge-descriptors-1.0.1.tgz
+          1 file:../../nix/store/bf36gaib6c9img7m4377bv15bbqbqgd4-react-dom-18.0.11.tgz
+          5 file:../../nix/store/c87mxz88kja781hbmb4ap2fkzmmdhh3f-debug-2.6.9.tgz
+          1 file:../../nix/store/c9lh6h0pbyrk8wcr7ancyshnhhh2xcrx-object-inspect-1.12.3.tgz
+          1 file:../../nix/store/cq659nc5ci8b2izcdiam8i5096rr34cx-call-bind-1.0.2.tgz
+          1 file:../../nix/store/cv892m9wya32rxq912rdyg3238xf59y4-path-to-regexp-0.1.7.tgz
+          1 file:../../nix/store/dh82mj97zfxv8jmzaz9j1i5v5f0k4290-abbrev-2.0.0.tgz
+          1 file:../../nix/store/faf594nphq98jd0m1nc5c60921gfpya7-has-symbols-1.0.3.tgz
+          1 file:../../nix/store/gdi8dqmh2xnhqw504lwxqrmq0z31ysiz-accepts-1.3.8.tgz
+          3 file:../../nix/store/gj9sa2sdhwbvya5zlrkrvrzv5qi6vpwc-unpipe-1.0.0.tgz
+          1 file:../../nix/store/gsfwgvjbyjxs7irgjl7d6rlga3gby79j-uuid-9.0.0.tgz
+          1 file:../../nix/store/i4j85rwqmcqmx799mn6ikh1iqspcv50z-react-18.0.35.tgz
+          1 file:../../nix/store/j61p632zqgq51dv55z1s6hc7djm58li3-classnames-2.3.2.tgz
+          1 file:../../nix/store/jnsx7gcpnbbblx5wxx8465l7av5rgp9k-proxy-addr-2.0.7.tgz
+          1 file:../../nix/store/khbmvk8rv5rjhdvjladn05r6dar24lvm-side-channel-1.0.4.tgz
+          1 file:../../nix/store/kmx02gx995f4n4lh2rq8la9w200ailp2-media-typer-0.3.0.tgz
+          2 file:../../nix/store/kpf6pg29pza477ayxx8m9kh9kwylqd9d-iconv-lite-0.4.24.tgz
+          1 file:../../nix/store/lcc0r3y839b6ffzwa740da06jmsasyj5-array-flatten-1.1.1.tgz
+          2 file:../../nix/store/m80prx2lwir58cjal785bcfq2zl90vbw-type-is-1.6.18.tgz
+          1 file:../../nix/store/m9c2z7f1g16i2y1x2g5s282jn9kdgsbr-ms-2.0.0.tgz
+          2 file:../../nix/store/mhq7dkfgjycbzxvhl7mdwv440gkikgxc-etag-1.8.1.tgz
+          3 file:../../nix/store/mvp4ffg547qwq4dq19mmgsj0csfx4fyn-parseurl-1.3.3.tgz
+          4 file:../../nix/store/n1is6gp8h5a120227wahz6apnx118g56-encodeurl-1.0.2.tgz
+          1 file:../../nix/store/n2bk7nl2lrdr0n9606pk5swch77mskn6-dateformat-5.0.3.tgz
+          2 file:../../nix/store/n6fi3kivbpzsr4hwkkmvwiv9zp7kbzpx-content-type-1.0.5.tgz
+          2 file:../../nix/store/ndkqzy47913vdsbb0simbb4cfwpmaasj-get-intrinsic-1.2.0.tgz
+          2 file:../../nix/store/nszz30m3pic8lq3qp1wg8igixxsspfr7-setprototypeof-1.2.0.tgz
+          1 file:../../nix/store/nyjhgv4dh970fs5d125nbn7sc3dzxjzx-ms-2.1.3.tgz
+          1 file:../../nix/store/p2a55pi17q2i9dnwlcbfc9mk0iwmw9dl-safer-buffer-2.1.2.tgz
+          1 file:../../nix/store/qc82w1c4nfjcvlrrdl7h2w5hdkmwqqrr-b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz
+          1 file:../../nix/store/qxzb0x4wv4smvsg6siv94sji9fkx50sa-vary-1.1.2.tgz
+          1 file:../../nix/store/rs623d0h9zv1zyl68bzlxdpx1zrhk81m-forwarded-0.2.0.tgz
+          2 file:../../nix/store/s6dpcifbplm7sj5ig8v96mccr5kgxacj-range-parser-1.2.1.tgz
+          2 file:../../nix/store/szyq41r4na6ffzgnmhazvnvg152ls30q-send-0.18.0.tgz
+          4 file:../../nix/store/vabzydhyjnbnx1jap6cp6aji4jha999w-depd-2.0.0.tgz
+          1 file:../../nix/store/vb5r2v9w5f7583vsbd0x0la96n04xhc2-express-4.18.2.tgz
+          1 file:../../nix/store/vkjhs473qph7i5qp95bfxpkr9q9xqr3g-mime-db-1.52.0.tgz
+          1 file:../../nix/store/vy7305m33bhg8an9vchfdkw99qmydyjz-content-disposition-0.5.4.tgz
+          1 file:../../nix/store/wgg5gk2ybdaaa11ing8aff6g7lw23crk-csstype-3.1.2.tgz
+          2 file:../../nix/store/x5sh35k7h1dcaawgwxq0r95hcf0c5mym-fresh-0.5.2.tgz
+          1 file:../../nix/store/y9k1y8s86jw0gsfpv5d058c4jkmc28r7-utils-merge-1.0.1.tgz
+          1 file:../../nix/store/zna9ylz91yh9yvmac8cr3mxqvnqxbzk8-scheduler-0.16.3.tgz
+          1 file:../bar
+          1 file:../baz
+          1 file:../eggs-packages/eggs
+          1 file:../foo
+          1 file:../spam-packages/spam
+[2026-12-01T13:17:16Z] b3s2axk9hps34hqgrh8lhv7y0agqim6a-cdx-temoin-npm-construction-0
+  npm ls, problems : 5
+    | invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, lignes « npm error » : 7
+    | npm error code ELSPROBLEMS
+    | npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    | npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    | npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    | npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    | npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+  npm ls, entrées invalides ou manquantes : invalid 3 ; missing 2 ; extraneous 0
+    | is-number@7.0.0 invalid="file:is-number-7.0.0.tgz" from the root project missing=false
+    | is-positive@3.1.0 invalid="github:kevva/is-positive" from the root project missing=false
+    | ?@? invalid=false missing=true
+    | ?@? invalid=false missing=true
+    | npm-without-deps@1.0.0 invalid="https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz" from the root project missing=false
+  cyclonedx-npm, lignes du journal : 19
+    |       2   npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    |       2   npm error missing: xo@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error missing: ava@*, required by 5hnkq3ar9a1vdandkbhifzgvjp8lv430-source@npm:is-positive@3.1.0
+    |       2   npm error invalid: npm-without-deps@1.0.0 /build/src/node_modules/npm-without-deps
+    |       2   npm error invalid: is-positive@3.1.0 /build/src/node_modules/is-positive
+    |       2   npm error invalid: is-number@7.0.0 /build/src/node_modules/is-number
+    |       2   npm error code ELSPROBLEMS
+    |       2   npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-01T13_16_35_659Z-debug-0.log
+    |       1   Command failed: /nix/store/c3whhi07…-nodejs-slim-24.22.3/bin/node -- /nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/bin/npm-cli.js ls --json --long --all
+  npm ls, resolved par préfixe :
+          1 file:../../../nix/store/5hnkq3ar9a1vdandkbhifzgvjp8lv430-source
+          1 file:../../nix/store/0dbgz54sqlrbwfyjk7zz98p8dk8p0mys-methods-1.1.2.tgz
+          1 file:../../nix/store/1qiy4lh7sxy6lfhlqlhwff0s7fcmyldc-negotiator-0.6.3.tgz
+          1 file:../../nix/store/21cgwbgvcfgimgkwfldrap2nvpgsgs7d-raw-body-2.5.1.tgz
+          1 file:../../nix/store/25sxkx913fkd5ip5pab7aw4yy3knmc57-colors-1.4.0.tgz
+          1 file:../../nix/store/45339zmszih7b3w07qfz09ifw6q6rf84-sax-0.1.1.tgz
+          1 file:../../nix/store/45xjwi1ck1zi902xi7v0mlb7mnzph9x6-finalhandler-1.2.0.tgz
+          1 file:../../nix/store/4czhrmq7kqn41ygvizcwpd1szwjyr8w7-mime-1.6.0.tgz
+          4 file:../../nix/store/4lfni1l1qcd8xp0sgiy47n29crwzgbg0-escape-html-1.0.3.tgz
+          4 file:../../nix/store/4nwi4rkfrn1b68k6p9j14y22sd8z1cpi-statuses-2.0.1.tgz
+          2 file:../../nix/store/4y7qk96d178p7cvjvmf07dcd4amwszg1-bytes-3.1.2.tgz
+          1 file:../../nix/store/5mjkbd03nrb2qnf6jd7drhids88wl3ci-has-1.0.3.tgz
+          4 file:../../nix/store/6yp2c1sfb9p25g515vdhdqw53wglbjzp-on-finished-2.4.1.tgz
+          1 file:../../nix/store/74z98z2f5v2cpv29l4g85nf9mjdkhdag-cookie-signature-1.0.6.tgz
+          1 file:../../nix/store/75la9rg3pxahjkg7gd3d394n820frc9m-ipaddr.js-1.9.1.tgz
+          2 file:../../nix/store/7clqq3rzl071l10r5x6vagzzs1ijdl8k-qs-6.11.0.tgz
+          1 file:../../nix/store/7i0zahkmh0yjmfn19rpj44yd97rw434s-toidentifier-1.0.1.tgz
+          1 file:../../nix/store/7kbzbijbzvv83braw2q680psck3yymz5-ee-first-1.1.1.tgz
+          1 file:../../nix/store/8wiz5qxg8g6ghhsz81k5y6ndkwb78gq4-prop-types-15.7.5.tgz
+          1 file:../../nix/store/8x3b474w44q334im76r7yy0a6asdwppp-serve-static-1.15.0.tgz
+          2 file:../../nix/store/91mlv7pjhhaqz2hjbc1kyk9ahmzy8sw5-destroy-1.2.0.tgz
+          2 file:../../nix/store/9cnrb44a4pgbfjpnc9v1045972vnndmw-safe-buffer-5.2.1.tgz
+          4 file:../../nix/store/9fcmdg9l5iz1haq61y4fccrfrwnp4vii-http-errors-2.0.0.tgz
+          1 file:../../nix/store/9g0d2avkzap8hi7cw7vyqb6a901vhw4i-cookie-0.5.0.tgz
+          3 file:../../nix/store/9gxaxxjpyzsgjhqmzd2l1gilf6bya3z6-function-bind-1.1.1.tgz
+          1 file:../../nix/store/9iwxfnq6plnydqgl1r896g5agydqkhwx-body-parser-1.20.1.tgz
+          2 file:../../nix/store/a0jb5nv2xp90lgzpnjxwqkr2w2yf30hx-mime-types-2.1.35.tgz
+          1 file:../../nix/store/avrk4iasa7a7lrxwgvjmzwc95a5zlfja-is-number-7.0.0.tgz
+          1 file:../../nix/store/azvzr4mg5gc3av5b7jr3wzs20ldjrkxz-inherits-2.0.4.tgz
+          1 file:../../nix/store/bcb75hsypk74jjaprssf38lldnbz9p98-merge-descriptors-1.0.1.tgz
+          1 file:../../nix/store/bf36gaib6c9img7m4377bv15bbqbqgd4-react-dom-18.0.11.tgz
+          5 file:../../nix/store/c87mxz88kja781hbmb4ap2fkzmmdhh3f-debug-2.6.9.tgz
+          1 file:../../nix/store/c9lh6h0pbyrk8wcr7ancyshnhhh2xcrx-object-inspect-1.12.3.tgz
+          1 file:../../nix/store/cq659nc5ci8b2izcdiam8i5096rr34cx-call-bind-1.0.2.tgz
+          1 file:../../nix/store/cv892m9wya32rxq912rdyg3238xf59y4-path-to-regexp-0.1.7.tgz
+          1 file:../../nix/store/dh82mj97zfxv8jmzaz9j1i5v5f0k4290-abbrev-2.0.0.tgz
+          1 file:../../nix/store/faf594nphq98jd0m1nc5c60921gfpya7-has-symbols-1.0.3.tgz
+          1 file:../../nix/store/gdi8dqmh2xnhqw504lwxqrmq0z31ysiz-accepts-1.3.8.tgz
+          3 file:../../nix/store/gj9sa2sdhwbvya5zlrkrvrzv5qi6vpwc-unpipe-1.0.0.tgz
+          1 file:../../nix/store/gsfwgvjbyjxs7irgjl7d6rlga3gby79j-uuid-9.0.0.tgz
+          1 file:../../nix/store/i4j85rwqmcqmx799mn6ikh1iqspcv50z-react-18.0.35.tgz
+          1 file:../../nix/store/j61p632zqgq51dv55z1s6hc7djm58li3-classnames-2.3.2.tgz
+          1 file:../../nix/store/jnsx7gcpnbbblx5wxx8465l7av5rgp9k-proxy-addr-2.0.7.tgz
+          1 file:../../nix/store/khbmvk8rv5rjhdvjladn05r6dar24lvm-side-channel-1.0.4.tgz
+          1 file:../../nix/store/kmx02gx995f4n4lh2rq8la9w200ailp2-media-typer-0.3.0.tgz
+          2 file:../../nix/store/kpf6pg29pza477ayxx8m9kh9kwylqd9d-iconv-lite-0.4.24.tgz
+          1 file:../../nix/store/lcc0r3y839b6ffzwa740da06jmsasyj5-array-flatten-1.1.1.tgz
+          2 file:../../nix/store/m80prx2lwir58cjal785bcfq2zl90vbw-type-is-1.6.18.tgz
+          1 file:../../nix/store/m9c2z7f1g16i2y1x2g5s282jn9kdgsbr-ms-2.0.0.tgz
+          2 file:../../nix/store/mhq7dkfgjycbzxvhl7mdwv440gkikgxc-etag-1.8.1.tgz
+          3 file:../../nix/store/mvp4ffg547qwq4dq19mmgsj0csfx4fyn-parseurl-1.3.3.tgz
+          4 file:../../nix/store/n1is6gp8h5a120227wahz6apnx118g56-encodeurl-1.0.2.tgz
+          1 file:../../nix/store/n2bk7nl2lrdr0n9606pk5swch77mskn6-dateformat-5.0.3.tgz
+          2 file:../../nix/store/n6fi3kivbpzsr4hwkkmvwiv9zp7kbzpx-content-type-1.0.5.tgz
+          2 file:../../nix/store/ndkqzy47913vdsbb0simbb4cfwpmaasj-get-intrinsic-1.2.0.tgz
+          2 file:../../nix/store/nszz30m3pic8lq3qp1wg8igixxsspfr7-setprototypeof-1.2.0.tgz
+          1 file:../../nix/store/nyjhgv4dh970fs5d125nbn7sc3dzxjzx-ms-2.1.3.tgz
+          1 file:../../nix/store/p2a55pi17q2i9dnwlcbfc9mk0iwmw9dl-safer-buffer-2.1.2.tgz
+          1 file:../../nix/store/qc82w1c4nfjcvlrrdl7h2w5hdkmwqqrr-b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz
+          1 file:../../nix/store/qxzb0x4wv4smvsg6siv94sji9fkx50sa-vary-1.1.2.tgz
+          1 file:../../nix/store/rs623d0h9zv1zyl68bzlxdpx1zrhk81m-forwarded-0.2.0.tgz
+          2 file:../../nix/store/s6dpcifbplm7sj5ig8v96mccr5kgxacj-range-parser-1.2.1.tgz
+          2 file:../../nix/store/szyq41r4na6ffzgnmhazvnvg152ls30q-send-0.18.0.tgz
+          4 file:../../nix/store/vabzydhyjnbnx1jap6cp6aji4jha999w-depd-2.0.0.tgz
+          1 file:../../nix/store/vb5r2v9w5f7583vsbd0x0la96n04xhc2-express-4.18.2.tgz
+          1 file:../../nix/store/vkjhs473qph7i5qp95bfxpkr9q9xqr3g-mime-db-1.52.0.tgz
+          1 file:../../nix/store/vy7305m33bhg8an9vchfdkw99qmydyjz-content-disposition-0.5.4.tgz
+          1 file:../../nix/store/wgg5gk2ybdaaa11ing8aff6g7lw23crk-csstype-3.1.2.tgz
+          2 file:../../nix/store/x5sh35k7h1dcaawgwxq0r95hcf0c5mym-fresh-0.5.2.tgz
+          1 file:../../nix/store/y9k1y8s86jw0gsfpv5d058c4jkmc28r7-utils-merge-1.0.1.tgz
+          1 file:../../nix/store/zna9ylz91yh9yvmac8cr3mxqvnqxbzk8-scheduler-0.16.3.tgz
+          1 file:../bar
+          1 file:../baz
+          1 file:../eggs-packages/eggs
+          1 file:../foo
+          1 file:../spam-packages/spam
+  SBOM : composants 76 | référence distribution 0 | distribution avec empreinte 0
+[2026-12-01T13:17:16Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:17:16Z

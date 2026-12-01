@@ -1,0 +1,57 @@
+2026-12-01T13:15:55Z
+  sorties déjà présentes : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-yarn/sorties (effacées)
+[2026-12-01T13:15:55Z] mode lancer ; projets
+picocolors 10c0/e2e3e8170ab9d7c7… ; altéré 10c0/e2e3e8170ac9d7c7…
+ms 10c0/d924b57e7312b3b6… ; altéré dans missing-hashes d924b57e73b2b3b6…
+  ya1 : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml non
+  ya2 : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml non
+  ya3 : entrées 3 ; checksum 1 ; missing-hashes oui ; .yarnrc.yml non
+  ya4 : entrées 3 ; checksum 1 ; missing-hashes oui ; .yarnrc.yml non
+  yr : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml oui
+  lignes différentes ya1/ya2 : 2 ; ya1/ya3 : 1 ; ya1/yr (verrou) : 0
+  dry-run ya1 : à construire 1 ; à télécharger 0
+    offline.drv
+[2026-12-01T13:15:56Z] registre local : 127.0.0.1:18450, tarballs du registre npm
+  f6616e15e530ed552f9daa2d3ce71963947c6bc7c98c9b64fd3e673fd02622c6  ms/-/ms-2.1.3.tgz
+  d3aedb2807967b7eb37fd11b03b7e3701e725af79c650d0812ff7213f8f882d9  picocolors/-/picocolors-1.1.1.tgz
+  à l'écoute : 1
+  contrôle depuis le poste : 200
+[2026-12-01T13:15:57Z] ya1 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » sha256-U+xh1t6Tj2aTliuQPcORxb6LKEOEvRclcVCc0GNJlf0= ; « builder for » 0
+    | error: hash mismatch in fixed-output derivation '/nix/store/p7kvk8bjqmva0avhvrl21irn49x0mhjw-offline.drv':
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:15:58Z] ya2 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » absent ; « builder for » 0
+    | offline> Error: fetching all sources
+    | offline>     got wrong hash
+    | error: Cannot build '/nix/store/daspags6x57px6j4wid6hq9as1qhn1g9-offline.drv'.
+    |        > Error: fetching all sources
+    |        >     got wrong hash
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:15:59Z] ya3 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » sha256-kdK5uSUGEl3hekNwLxreSjoAK7dGy1QRs4UMtscrfY4= ; « builder for » 0
+    | error: hash mismatch in fixed-output derivation '/nix/store/srqvsr6fybxzrzz5f5cdhlqm7cr31n9f-offline.drv':
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:16:00Z] ya4 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » absent ; « builder for » 0
+    | offline> Error: fetching all sources
+    | offline>     got wrong hash
+    | error: Cannot build '/nix/store/520qya1118b2s799ybn0h6zbm5kxrdfl-offline.drv'.
+    |        > Error: fetching all sources
+    |        >     got wrong hash
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:16:01Z] yr : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » sha256-U+xh1t6Tj2aTliuQPcORxb6LKEOEvRclcVCc0GNJlf0= ; « builder for » 0
+    | error: hash mismatch in fixed-output derivation '/nix/store/wb63xj98pvm25xacpcv8s6pzy20b84x6-offline.drv':
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:16:03Z] ya1 : construction avec l'empreinte obtenue
+  code 0 ; sortie /nix/store/z019h27qf229w145sjzj7c9yzrcikrbx-offline
+    cache/ms-npm-2.1.3-81ff3cfac1-d924b57e73.zip
+    cache/picocolors-npm-1.1.1-4fede47cf1-e2e3e8170a.zip
+    yarn.lock
+  ya1 et yr, même verrou : « got: » égaux : oui
+  registre arrêté ; requêtes journalisées en tout : 1
+      1     GET /ms/-/ms-2.1.3.tgz 200
+[2026-12-01T13:16:03Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:16:03Z

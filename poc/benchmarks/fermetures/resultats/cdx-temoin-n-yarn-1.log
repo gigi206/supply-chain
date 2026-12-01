@@ -1,0 +1,69 @@
+2026-12-01T13:15:28Z
+  sorties déjà présentes : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-yarn/sorties (effacées)
+[2026-12-01T13:15:28Z] mode lancer ; projets
+picocolors 10c0/e2e3e8170ab9d7c7… ; altéré 10c0/e2e3e8170ac9d7c7…
+ms 10c0/d924b57e7312b3b6… ; altéré dans missing-hashes d924b57e73b2b3b6…
+  ya1 : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml non
+  ya2 : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml non
+  ya3 : entrées 3 ; checksum 1 ; missing-hashes oui ; .yarnrc.yml non
+  ya4 : entrées 3 ; checksum 1 ; missing-hashes oui ; .yarnrc.yml non
+  yr : entrées 3 ; checksum 2 ; missing-hashes non ; .yarnrc.yml oui
+  lignes différentes ya1/ya2 : 2 ; ya1/ya3 : 1 ; ya1/yr (verrou) : 0
+  dry-run ya1 : à construire 1 ; à télécharger 0
+    offline.drv
+[2026-12-01T13:15:29Z] registre local : 127.0.0.1:18450, tarballs du registre npm
+  f6616e15e530ed552f9daa2d3ce71963947c6bc7c98c9b64fd3e673fd02622c6  ms/-/ms-2.1.3.tgz
+  d3aedb2807967b7eb37fd11b03b7e3701e725af79c650d0812ff7213f8f882d9  picocolors/-/picocolors-1.1.1.tgz
+  à l'écoute : 1
+  contrôle depuis le poste : 200
+[2026-12-01T13:15:30Z] ya1 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » absent ; « builder for » 0
+    | offline> Error: parsing lockfile
+    | offline>     1: Error parsing yarn.lock file
+    | offline>     2: Parsing Failure: VerboseError { errors: [("descriptor does not end with : followed by newline", Nom(Fail)), ("\n", Context("descriptors")), ("\n", Context("entry"))] }
+    | error: Cannot build '/nix/store/4hkcbwywc0mzml71gh2kzj0ji4v6lbc6-offline.drv'.
+    |        > Error: parsing lockfile
+    |        >     1: Error parsing yarn.lock file
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:15:31Z] ya2 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » absent ; « builder for » 0
+    | offline> Error: parsing lockfile
+    | offline>     1: Error parsing yarn.lock file
+    | offline>     2: Parsing Failure: VerboseError { errors: [("descriptor does not end with : followed by newline", Nom(Fail)), ("\n", Context("descriptors")), ("\n", Context("entry"))] }
+    | error: Cannot build '/nix/store/cnbr7y8kmq18sbn24cldgi4w5riy3h7h-offline.drv'.
+    |        > Error: parsing lockfile
+    |        >     1: Error parsing yarn.lock file
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:15:32Z] ya3 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » absent ; « builder for » 0
+    | offline> Error: parsing lockfile
+    | offline>     1: Error parsing yarn.lock file
+    | offline>     2: Parsing Failure: VerboseError { errors: [("descriptor does not end with : followed by newline", Nom(Fail)), ("\n", Context("descriptors")), ("\n", Context("entry"))] }
+    | error: Cannot build '/nix/store/yfs8dcy9pc9qd8kd5i3m3ik86q8c1qkv-offline.drv'.
+    |        > Error: parsing lockfile
+    |        >     1: Error parsing yarn.lock file
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:15:33Z] ya4 : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » absent ; « builder for » 0
+    | offline> Error: parsing lockfile
+    | offline>     1: Error parsing yarn.lock file
+    | offline>     2: Parsing Failure: VerboseError { errors: [("descriptor does not end with : followed by newline", Nom(Fail)), ("\n", Context("descriptors")), ("\n", Context("entry"))] }
+    | error: Cannot build '/nix/store/gwmz9i60lm16ynczq1wh02mxfpwywj2g-offline.drv'.
+    |        > Error: parsing lockfile
+    |        >     1: Error parsing yarn.lock file
+  requêtes au registre local pendant l'essai : 0
+[2026-12-01T13:15:34Z] yr : fetchYarnBerryDeps, empreinte fausse
+  code 1 ; « got: » absent ; « builder for » 0
+    | offline> Error: parsing lockfile
+    | offline>     1: Error parsing yarn.lock file
+    | offline>     2: Parsing Failure: VerboseError { errors: [("descriptor does not end with : followed by newline", Nom(Fail)), ("\n", Context("descriptors")), ("\n", Context("entry"))] }
+    | error: Cannot build '/nix/store/ayxq3gkxswgqrkhcgi7r31lgpxv38q30-offline.drv'.
+    |        > Error: parsing lockfile
+    |        >     1: Error parsing yarn.lock file
+  requêtes au registre local pendant l'essai : 0
+  ya1 et yr, même verrou : « got: » égaux : oui
+  registre arrêté ; requêtes journalisées en tout : 1
+      1     GET /ms/-/ms-2.1.3.tgz 200
+[2026-12-01T13:15:35Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:15:35Z

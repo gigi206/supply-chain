@@ -1,0 +1,49 @@
+2026-12-01T13:15:11Z
+[2026-12-01T13:15:11Z] mode lancer ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+  ligne 16 : cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a
+  go.sum d'origine : h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+  go.sum altéré    : h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+  lignes différentes entre les deux go.sum : 2
+  GS1 : /nix/store/8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv
+  GS2 : /nix/store/hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv
+  dry-run 8581p55hdphppnlxcpimzb6n69j1xhfb-cdx-temoin-n-gosum-gs1-go-modules.drv : à construire 1 ; à télécharger 0
+    construit : cdx-temoin-n-gosum-gs1-go-modules.drv
+  dry-run hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv : à construire 2 ; à télécharger 0
+    construit : source-gosum-altere.drv
+    construit : cdx-temoin-n-gosum-gs2-go-modules.drv
+[2026-12-01T13:15:12Z] gs1 : construction
+  code 0 ; sortie /nix/store/0b8k8p9xw04b5bv0cbssd2141rbqrg7p-cdx-temoin-n-gosum-gs1-go-modules
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  « got: » : 0 ; « checksum mismatch » : 0 ; « SECURITY ERROR » : 0 ; « builder for » : 0
+  .zip 410 ; .mod 1501 ; .info 410 ; sumdb absent
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+  narHash : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4= ; contre l'ancienne sortie : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-01T13:15:21Z] gs2 : construction
+  code 1 ; sortie aucune
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPROXY=file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=sum.golang.org
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  « got: » : 0 ; « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « builder for » : 0
+    | cdx-temoin-n-gosum-gs2-go-modules> verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch
+    | cdx-temoin-n-gosum-gs2-go-modules>      downloaded: h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    | cdx-temoin-n-gosum-gs2-go-modules>      go.sum:     h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    | cdx-temoin-n-gosum-gs2-go-modules> SECURITY ERROR
+    | error: Cannot build '/nix/store/hdwr5n23m3p1ambyx63l3aal6nw75lgw-cdx-temoin-n-gosum-gs2-go-modules.drv'.
+    |        > verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch
+    |        >         downloaded: h1:jW1ZLFy9oa5ai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+    |        >     go.sum:     h1:jW1ZLFy9oaBai8LOI40z6s+DL1cO/L1KSm9hVGnibn8=
+[2026-12-01T13:15:23Z] fin
+CODE DE SORTIE 0
+2026-12-01T13:15:23Z
