@@ -6,7 +6,9 @@
 # ajoutée au store par builtins.path). Les autres phases et options sont celles des deux témoins.
 # (ajouté après le journal cdx-temoin-restes2-npm-1 : ignorer = true passe --ignore-npm-errors à cyclonedx-npm, comme la copie
 #  hors-ignorer de npm.sh ; false, la valeur par défaut, ne change rien)
-{ voie, src, npmDepsHash ? "", isPositiveHash ? "", isNumberLocal ? false, outil, ignorer ? false }:
+# (ajouté après la relecture du conseiller : effacerVariable = true retire NIX_NODEJS_BUILDNPMPACKAGE, après l'avoir relevée,
+#  avant npm ls et cyclonedx-npm ; false, la valeur par défaut, ne change pas le texte de la phase)
+{ voie, src, npmDepsHash ? "", isPositiveHash ? "", isNumberLocal ? false, outil, ignorer ? false, effacerVariable ? false }:
 let
   base =
     if voie == "import" then (import ./npm.nix { inherit src isPositiveHash isNumberLocal; }).modules
@@ -18,7 +20,7 @@ base.overrideAttrs (a: {
   installPhase = ''
     mkdir -p $out/constat
     c=$out/constat
-    echo "NIX_NODEJS_BUILDNPMPACKAGE=''${NIX_NODEJS_BUILDNPMPACKAGE-absente}" > $c/variable.txt
+    echo "NIX_NODEJS_BUILDNPMPACKAGE=''${NIX_NODEJS_BUILDNPMPACKAGE-absente}" > $c/variable.txt${if effacerVariable then "; unset NIX_NODEJS_BUILDNPMPACKAGE; echo 'effacée avant npm ls et cyclonedx-npm' >> $c/variable.txt" else ""}
     # (stdenv lance les phases sous set -e : chaque code est relevé sans arrêter la phase)
     stat -c '%Y %n' node_modules/.package-lock.json package-lock.json > $c/dates.txt 2>&1 || true
     find . -name package.json -not -path './node_modules/*' -printf '%h\n' | sort | while read -r d; do stat -c '%Y %n' "$d"; done >> $c/dates.txt || true
