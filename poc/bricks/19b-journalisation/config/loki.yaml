@@ -78,6 +78,10 @@ limits_config:
   deletion_mode: disabled
   reject_old_samples: true
   reject_old_samples_max_age: 168h
+  # Jalon B20 du banc Nix (27/11/2026, choix « Relever la limite Loki ») : défaut 256KB ; les lignes d'audit d'OpenBao de la
+  # signature d'une provenance (PAE en clair) faisaient 300 Ko et étaient rejetées. 960KB = 983 040 octets (Loki lit KB comme
+  # 1 024), sous le lot de 1MiB de loki.write d'Alloy, plus petit plafond du trajet ; sans troncature (| json resterait cassé).
+  max_line_size: 960KB
 
 pattern_ingester:
   enabled: false

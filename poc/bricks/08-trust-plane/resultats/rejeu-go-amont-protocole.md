@@ -575,3 +575,18 @@ en exécutant `rejeu.sh`. La règle de reprise est écrite avec : TAG neuf, `sca
   recréation revient à la session Nix.
 
 Question posée au propriétaire : reporter les deux réglages, fusionner la branche, ou rejouer sans.
+
+## Additif (note de 2026-12-01T13:25:02Z) : réglages Nix reportés
+
+Choix du propriétaire, mot pour mot : « Reporter les 2 réglages » (2026-12-01T13:24:24Z), sur la question « Que fait-on des
+réglages Nix en service avant le rejeu ? ». Les trois fichiers sont repris tels quels de `e1304e95` :
+- `19b-journalisation/config/loki.yaml` : 4 lignes ajoutées ;
+- `19-observabilite/config/regles/alertes.yml` : 11 lignes ajoutées ;
+- `19-observabilite/config/regles/alertes-tests.yml` : 44 lignes ajoutées.
+
+Les blobs sont identiques à ceux de la branche, et les trois fichiers YAML sont lisibles. Rien d'autre n'est repris de la
+branche Nix, qui reste à part et n'est pas fusionnée. Rien n'est posé dans le cluster : les deux réglages y sont déjà en
+service depuis B20.
+
+Les prédictions du rejeu entier attendront donc, pour « 19b (L2) » et « 19 (O3) », la limite de 960KB, 18 règles et les tests
+de `LignesPerdues`. Les clés de `nix-transit/` restent perdues par J3 : leur recréation revient à la session Nix.

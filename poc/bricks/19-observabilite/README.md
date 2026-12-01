@@ -369,3 +369,12 @@ Les étapes `preuves.sh decision3`, `politique.sh restreint` et `construction.sh
 **Additif du 09/11/2026, 22:43 UTC (chantier des Events, README de la 08c) : divergence de 17:32 résolue.** `config/regles/alertes.yml` déployé sur `sc-stockage` par `observabilite.sh deployer` (JALON=evenements, journal `resultats/evenements-deployer.log`) : `EvenementsMuets` chargée, `ok inactive`, le 09/11 entre 22:37 et 22:43 UTC, sur accord du propriétaire. Le dépôt et la VM sont de nouveau alignés pour ce fichier. Détail : additif de 22:43 UTC des prédictions de la 08c.
 
 **Additif du 23/11/2026, 12:25 UTC (carte de la 07b, relevés en lecture seule) : faux positifs de A2 et A5 après un trou de collecte.** Après la panne de sc-stockage (06:40 à 08:33 UTC), `ChainsEchecSignature` (A2) et `KyvernoRefusAnormaux` (A5) se sont déclenchées à la reprise (de 08:35:00 à 08:44:00 et à 08:39:30), sans nouvel échec de signature ni nouveau refus : compteurs sommés égaux avant et après (19 et 10). Les séries lues étaient absentes pendant le trou (08:25 à 08:33) et présentes à 08:35 : la clause « série apparue depuis moins de 10 min » (5 min pour A5), prévue pour le redémarrage du contrôleur, voit aussi comme nouvelle toute série après un trou de collecte. Réserve ; correction des règles sur accord du propriétaire, non faite. Détail : [`07b-carte.md`](../07a-sbom-grype/resultats/07b-carte.md), [`base-grype-24.sh`](../07a-sbom-grype/resultats/base-grype-24.sh) (étapes `alertes_23`, `compteurs_23`, `fins_23`).
+
+## Note de 2026-12-01T13:25:02Z : alerte `LignesPerdues` reportée de la branche Nix
+
+Sur le choix du propriétaire « Reporter les 2 réglages » (2026-12-01T13:24:24Z, chantier du rejeu de zéro « go-amont »),
+`config/regles/alertes.yml` (11 lignes ajoutées) et `alertes-tests.yml` (44 lignes ajoutées, deux groupes de tests) reprennent
+tels quels les blobs de la branche `claude/nix-flake-s3-cache-b7dd5c` (`e1304e95`, commit `69477cb9`, jalon B20 de la session
+Nix). L'alerte est déjà déployée sur sc-stockage depuis B20. Les tests promtool de ces contenus ont été mesurés par la session
+Nix (`resultats/b20-regles.log` de la branche : promtool 3.13.5, « SUCCESS: 18 rules found », tous les tests en succès), et
+« 19 (O3) regles » les rejoue au rejeu. Sans ce report, « 19 (O3) deployer » retirerait l'alerte.

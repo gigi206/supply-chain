@@ -437,6 +437,50 @@ tests:
         exp_alerts:
           - exp_labels: {alerte: loki, severite: critique}
 
+  # Lignes perdues (écart Loki de B20) : 70 entrées perdues d'un coup à 5 min (refus 400 du 27/11), puis compteur figé ; une
+  # entrée trop grande pour un lot à 8 min ; les autres raisons restent à 0. Fenêtre de 10 min, ouverte à gauche.
+  - interval: 1m
+    input_series:
+      - series: 'loki_write_dropped_entries_total{job="alloy", instance="local", reason="ingester_error"}'
+        values: '0x4 70x20'
+      - series: 'loki_write_dropped_entries_total{job="alloy", instance="local", reason="batch_too_large"}'
+        values: '0x7 1x20'
+      - series: 'loki_write_dropped_entries_total{job="alloy", instance="local", reason="rate_limited"}'
+        values: '0x25'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: LignesPerdues
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: LignesPerdues
+        exp_alerts:
+          - exp_labels: {alerte: loki, severite: critique, reason: ingester_error}
+      - eval_time: 9m
+        alertname: LignesPerdues
+        exp_alerts:
+          - exp_labels: {alerte: loki, severite: critique, reason: ingester_error}
+          - exp_labels: {alerte: loki, severite: critique, reason: batch_too_large}
+      - eval_time: 16m
+        alertname: LignesPerdues
+        exp_alerts:
+          - exp_labels: {alerte: loki, severite: critique, reason: batch_too_large}
+      - eval_time: 19m
+        alertname: LignesPerdues
+        exp_alerts: []
+
+  # Lignes perdues : état du 27/11 après l'écart (compteur figé à 70), puis redémarrage d'Alloy (remise à zéro) : rien.
+  - interval: 1m
+    input_series:
+      - series: 'loki_write_dropped_entries_total{job="alloy", instance="local", reason="ingester_error"}'
+        values: '70x10 0x10'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: LignesPerdues
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: LignesPerdues
+        exp_alerts: []
+
   # Events muets (chantier des Events, 08c) : compteur qui avance jusqu'à 10 min (600 à 10 min) puis figé ; Alloy répond. Prometheus 3 :
   # à 23 min, la fenêtre (8m, 23m] voit encore 540 ; à 24 min, (9m, 24m] ne voit que 600, en attente ; déclenchée à 29 min.
   - interval: 1m

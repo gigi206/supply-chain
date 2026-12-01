@@ -681,3 +681,11 @@ Restent : le suivi en direct de l'explorateur non essayé, les porteurs d'un cer
 ## Second tableau de Grafana (brique 20, note de 2026-11-24T22:05:39Z)
 
 « KPI supply-chain » ([`kpi-supply-chain.json`](config/provisioning/dashboards/tableaux/kpi-supply-chain.json)) posé le 24/11 à 21:57:56 UTC (accord « Tableau seul (Recommandé) », [40 cas, 0 KO](../20-kpi/resultats/e6-tableau-pose.log)), par le même fournisseur, sans redémarrage. `journalisation.sh` (étape `installer`) le copie aussi : `bash -n` seulement, jamais rejoué. Affichage non vu.
+
+## Note de 2026-12-01T13:25:02Z : `max_line_size: 960KB` reporté de la branche Nix
+
+Sur le choix du propriétaire « Reporter les 2 réglages » (2026-12-01T13:24:24Z, chantier du rejeu de zéro « go-amont »),
+`config/loki.yaml` reprend tel quel le blob de la branche `claude/nix-flake-s3-cache-b7dd5c` (`e1304e95`, commit `78c73c5a`,
+jalon B20 de la session Nix) : 4 lignes ajoutées, `max_line_size: 960KB` dans `limits_config`. Ce réglage est déjà en service
+sur sc-stockage depuis B20 (27/11). Sans ce report, « 19b (L2) installer » du rejeu reposerait la limite par défaut de 256KB.
+Les étapes `ligne_longue` et `pertes_ligne` de la branche ne sont pas reportées : le rejeu installe le fichier entier.
