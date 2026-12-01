@@ -102,6 +102,8 @@ Les outils de packaging (mock, sbuild unshare, Buildah, BuildKit rootless) deman
 
 > **Additif du 09/11/2026, 13:11 UTC** : [brique 08c](../../poc/bricks/08c-durcissement/README.md) close par décision du propriétaire, documentation seulement. Aucune note ne change. Seuil tenu sur les 8 tests, la porte et les contrôles 6 et 7 sous RKE2 durci H1 à H5 ; ports d'hôte tenus sur les ports essayés seulement, sans balayage. Non couverts écrits dans le README de la brique, dont la jonction d'un nœud et H6 (WireGuard), retirée après mesure.
 
+> **Additif du 01/12/2026, 21:51 UTC** : [brique 08b](../../poc/bricks/08b-rke2/README.md) close par décision du propriétaire (« Clore la 08b », verbatim, sur la question « Clôt-on la 08b avec cet écart ? »). Seuil atteint avec un écart accepté : aucun rejeu de zéro d'un seul tenant sous RKE2 (06/11, S5b du 11 au 13/11, 23/11, 01/12, tous allés au bout après des reprises ou plusieurs passages). Aucune note ne change : RKE2 `v1.35.9+rke2r1` en profil `cis` reste la distribution du PoC.
+
 ## Conséquences
 
 - La brique 08 ne démarre qu'une fois l'infrastructure fixée. L'administrateur du replay doit être nommé **avant la brique 10** : la brique 08 ne touche ni au domaine de replay ni à la clé de VSA (verrou levé par le propriétaire le 29/10/2026).
