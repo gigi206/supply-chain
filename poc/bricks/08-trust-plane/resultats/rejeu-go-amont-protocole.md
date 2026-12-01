@@ -340,3 +340,20 @@ deux étapes et ne change que ce chemin et le journal. Ouvert pour B14 : une VSA
 après le rejeu ?
 
 Suite de l'ordre de travail : B14 (porte), puis D1 à D4. Le relevé du scan planifié passe en premier après 11:15Z.
+
+## Additif (note de 2026-12-01T11:00:56Z) : B14 mesuré à sec ; bloc B1 à B14 complet à sec
+
+[Banc et prédictions](rejeu-go-amont-b14-predictions.md) (`113606d0`) : 8 OK sur 8. B14 est une variante de
+`porte-go-9.sh juger`, sans `DEB06` ni le témoin J3 sur `60f25f5c`, que (b) ne reconstruit plus. La porte ne juge pas la
+date de la VSA (`vsa.sh`) : la VSA `5bca79d7` reste recevable après le rejeu.
+
+Tout le bloc B1 à B14 est désormais mesuré à sec :
+- B1 et B2 sont gardées ;
+- B3 et B6 sont des étapes de la 06 appelées telles quelles ;
+- B4 et B9 sont des poussées comparées à une constante ;
+- B5 est une republication sous `TZ=Europe/Paris` ;
+- B7, B8, B10 et B13 extraient du texte de la 07d, chacune dans son sous-shell ;
+- B11, B12 et B14 sont des variantes par substitution ou par retrait de lignes, produites par le script frère.
+
+Suite de l'ordre de travail : D1 à D4 (changements du dépôt), puis les prédictions du rejeu entier et l'accord de lancement.
+Le relevé du scan planifié passe d'abord, après 11:15Z.

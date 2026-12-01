@@ -1,0 +1,14 @@
+# rejeu-go-amont-b14-banc.sh, 2026-12-01T11:00:45Z, dépôt 113606d0
+## A  entrées
+OK   A1 porte-go-9.sh : sha256 : 4130eacaea25b2a32a7f61888699f8f3db17ab0988ca4fb7e9df73ce1d9f5d67
+OK   A2 lignes hors commentaires qui citent 60f25f5c : 1
+## V  variante sans le témoin 60f25f5c
+OK   V1 diff : lignes retirées, lignes ajoutées : 6 0
+OK   V2 variante : syntaxe bash : OK
+OK   V3 variante : DEB06, J3 et 60f25f5c hors commentaires : 0
+OK   V4 variante : contrôles J1 et J2 gardés : 7
+## P  porte : jugement de la VSA
+OK   P1 vsa.sh : contrôle de date (timeVerified, created, date) : 0
+OK   P2 vsa.sh : critères retenus : predicateType sujet verifier.id verificationResult
+dossier du banc effacé : oui
+bilan : 8 OK, 0 KO

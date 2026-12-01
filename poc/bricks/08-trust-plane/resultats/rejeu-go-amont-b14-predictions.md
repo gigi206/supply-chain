@@ -36,3 +36,16 @@ Bilan prédit : 8 OK, 0 KO. Durée : une seconde.
   refaire, sur accord.
 
 Non couvert : le Job de la porte lui-même, la ConfigMap posée par le rejeu et la fraîcheur du scan (posée par B12).
+
+## Résultat (note de 2026-12-01T11:00:56Z)
+
+Passage unique lancé à 11:00:45Z sur le dépôt `113606d0`. Journal : [rejeu-go-amont-b14-banc.log](rejeu-go-amont-b14-banc.log).
+Bilan : 8 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- V : la variante retire 6 lignes (`DEB06` et le bloc J3) et garde les 7 contrôles J1 et J2.
+- P : `vsa.sh` ne contrôle aucune date. Il retient une VSA sur quatre critères : `predicateType`, sujet, `verifier.id` et
+  `verificationResult`. La VSA `5bca79d7` du 30/11 reste donc recevable après le rejeu. La question laissée ouverte par B13
+  est tranchée.
+
+Verdict : **forme de B14 tenue à sec.** B14 = variante de `porte-go-9.sh juger` (`T` et journal redirigés), après J6, B12
+et B13.
