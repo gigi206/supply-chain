@@ -220,3 +220,5 @@ DISTRO=rke2 POUSSER_VSA=1 TAG_05=m5b-6 TAG_07D=go-amont-2 ACCORD="Lance, reprise
 - Puis P5 à P18, inchangées. Durée : de l'ordre de 2 h à 3 h (calcul : total prévu moins les 5240 s passées).
 - **Réserve** : ce n'est plus un rejeu d'un seul trait ; le démontage et les étapes jusqu'à « 19b (L6, contrôle) » viennent
   du passage `go-amont-1`.
+
+*Note de 2026-12-01T16:10:51Z* : banc lancé à 16:10:44Z sur `176026b9` ([journal](rejeu-go-amont-l4-banc.log)) : **9 OK, 0 KO, code 0, comme prédit.** Suite : reprise selon la commande ci-dessus.

@@ -1,0 +1,11 @@
+# rejeu-go-amont-l4-banc.sh, 2026-12-01T16:10:44Z, HEAD 176026b9
+OK   A1 journalisation.sh : syntaxe : OK
+OK   A2 fonction fenetre_export définie une fois : 1
+OK   A3 date fixe hors de fenetre_export : 0
+OK   B1 23/11 22:00Z (rejeu un-trait-1) : début du schéma : 2026-11-01T00:00:00Z
+OK   B2 01/12 00:00Z (720 h pile) : début du schéma : 2026-11-01T00:00:00Z
+OK   B3 01/12 16:08:34Z (arrêt de go-amont-1) : maintenant - 720 h : 2026-11-01T16:08:34Z
+OK   C1 fenêtre corrigée à l'arrêt, en heures (<= 721) : 720
+OK   C2 ancienne fenêtre à l'arrêt, en secondes (> 721 h = 2595600 s) : 2650114
+OK   C3 dans six mois : fenêtre de 720 h : 720
+bilan : 9 OK, 0 KO
