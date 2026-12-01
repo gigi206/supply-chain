@@ -62,3 +62,19 @@ gardé tel quel. Bilan : **23 OK, 2 KO**, code 1. Le dossier du banc est effacé
 
 Corrections : le script passe en 100755 ; le banc indente la ligne de 8 espaces, prend un numéro de passage (`PASSAGE=2`,
 journal `-2`) et le TAG `banc-bloc-2`. Le passage 2 garde les 25 prédictions ci-dessus.
+
+## Résultat du passage 2 (note de 2026-12-01T12:56:58Z)
+
+Passage lancé à 12:56:44Z sur le dépôt `b7cf3cbb`. Journal :
+[rejeu-go-amont-bloc-banc-2.log](rejeu-go-amont-bloc-banc-2.log). Bilan : **25 OK, 0 KO**, code 0, comme prédit. Le dossier du
+banc est effacé.
+
+- R2 : les 8 dépôts du contrôle réseau sont couverts par `taches-plateforme` en `enforce`.
+- G1 : l'étape `entree` a tourné sous le TAG `banc-bloc-2` (journal
+  [entree.log](../../07d-deb-go126/resultats/rejeu-bloc-banc-bloc-2/entree.log), script `1cb37f0e`). Les outils, le fuseau,
+  l'archive Go et la clé des tâches sont conformes. Les 8 fichiers signés ont l'empreinte attendue, et leur signature est
+  acceptée par `tkn verify` contre `taches.pub`. Les 9 scripts repris, `poc/packaging` et la liste revue sont égaux à HEAD.
+
+Verdict : **script frère tenu à sec.** Il produit les extractions et les variantes tenues par les bancs, et seuls ses chemins
+changent. Le contrôle réseau étendu au deb correspond aux politiques versionnées. Un défaut réel a été trouvé et corrigé : le
+bit exécutable (passage 1). Reste avant les prédictions du rejeu entier : le branchement dans `rejeu.sh`.

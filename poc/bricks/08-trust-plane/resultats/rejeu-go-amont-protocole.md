@@ -496,3 +496,43 @@ depuis l'arbre (après D1 et D2), ce qui le rend différent de HEAD : c'est pré
 
 Suite : écriture du script frère, son banc, puis le branchement dans `rejeu.sh` et les prédictions du rejeu entier. Le choix
 sur les travaux Nix conditionne les prédictions de « 19b (L2) » et « 19 (O3) » : il est posé avant leur commit.
+
+## Additif (note de 2026-12-01T12:57:23Z) : script frère écrit et tenu à sec
+
+`07d-deb-go126/rejeu-bloc.sh` est écrit (`1c9ff5ef`, mode 100755 depuis `b7cf3cbb`), et jamais lancé contre le cluster. Il
+compte 19 étapes, dans l'ordre du rejeu :
+- `entree` : G2, avant le démontage ;
+- `sources` : B3 ;
+- `reseau` : B6 ;
+- `taches`, `go`, `pipeline_builder` : B5a, B4, B5b ;
+- `builder`, `tache_deb`, `fermeture`, `packaging` : B7, B5c, B8, B9 ;
+- `pipeline_deb`, `deb` : B5d, B10 ;
+- `declencheurs` : B11 ;
+- `scan_periodique`, `scan_fraicheur`, `scan_grafana` : B12 ;
+- `pousser_vsa`, `lire_vsa`, `porte` : B13 et B14.
+
+Le TAG est obligatoire. Les journaux vont sous `07d-deb-go126/resultats/rejeu-bloc-<TAG>/`, et le travail sous
+`$W/rejeu-bloc-<TAG>`. Rien n'est lu sous `~/.cache/supply-chain-poc/07d/`.
+
+Différences avec les bancs, toutes vérifiées par le banc du script frère :
+- l'extraction de B10 ajoute `pipego_rempli`, qu'`etape_pipeline` appelle et que le banc B10 n'avait pas extraite ;
+- `reseau` étend le contrôle à `preparer-deb`, `construire-deb` et `prefetch-deb`, et aux 8 dépôts signés ;
+- les variantes et l'extraction de B13 redirigent les chemins vers le dossier et les journaux du TAG ;
+- B4 et B9 ne poussent rien si l'objet est déjà présent avec le digest attendu (reprise).
+
+[Banc et prédictions](rejeu-go-amont-bloc-predictions.md) :
+- **Passage 1** : 23 OK, 2 KO, gardé tel quel. R2 était un défaut du banc. G1 était un défaut réel : le script n'avait pas le
+  bit exécutable, et le rejeu se serait arrêté à `entree`.
+- **Passage 2** : 25 OK, comme prédit. La sélection réseau calculée sur les 10 politiques versionnées de `builds` donne les
+  triplets attendus. `entree` a tourné sous le TAG `banc-bloc-2`, et les 8 signatures sont acceptées.
+
+**Constat en passant (lu, non mesuré).** Depuis le 24/11 (`617d8429`, 07c), `commun.sh` fige `RJ=${RESULTATS:-$R}` à son
+chargement, avec `R` = `08-trust-plane/resultats`. `lancer` et `chrono` écrivent dans `RJ`. Les scripts de la 05 et de la 06 qui
+réaffectent `R` après le chargement (`m5b-rejeu.sh`, `m5b-republier.sh`, `s4d3.sh`…) écriraient donc leurs journaux dans
+`08-trust-plane/resultats` au prochain rejeu, et non plus dans leur brique. Les gardes « journal déjà présent » de M5b, qui
+regardent `$R` de la 05, ne protégeraient plus rien. Les derniers journaux `m5b-rejeu-m5b-*` de la 05 datent du 23/11, d'avant
+ce changement. Le script frère fixe `RESULTATS` et `RJ` lui-même. Pour le bloc 05, c'est à corriger avant le rejeu, ou à
+prédire tel quel.
+
+Suite : branchement dans `rejeu.sh` (bloc 06 remplacé, refus sans `TAG_07D` sous RKE2 et Cilium), puis prédictions du rejeu
+entier.
