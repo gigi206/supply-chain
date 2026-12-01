@@ -8112,3 +8112,30 @@ S'y ajoute la relecture de cette passe avant toute poussée.
 Le conseiller n'a pas relu cette passe : c'est à savoir pour cette relecture.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (01/12/2026, 21:11:19 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les 5 copies de banc de la sixième passe.
+
+**Journal** : [cdx-temoin-n-bornes7-nettoyage-1](resultats/cdx-temoin-n-bornes7-nettoyage-1.log), de 21:11:02 à 21:11:05 UTC, script [`n-bornes7-nettoyage.sh`](cdx-temoins/n-bornes7-nettoyage.sh) en mode `lancer`, sans privilège. Le relevé en mode sec est `n-bornes7-nettoyage-sec-1`.
+
+**Liste** : les 5 chemins, recalculés par le script comme au relevé. Le script s'arrête sur une entrée, un proxy altéré ou un nom hors banc :
+- E5 : l'invalide `6ky17hf8…` et le valide `58l97by5…` ;
+- NV8 : `p3i4di59…`, valide, au contenu altéré ;
+- NC0 : ses dépendances `y1c2b2in…` et sa sortie `4949pdjv…`, valides.
+
+**Avant** : comme au relevé en mode sec. Les quatre chemins valides ont 0 racine et 0 référent hors de la liste.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 5 store paths deleted, 511.6 KiB freed ». Selon `du`, ces chemins faisaient environ 5,8 Mo. Nix ne compte libéré que ce que ne partagent plus d'autres liens durs ; l'écart n'est pas relevé plus avant.
+
+**Après** :
+- les 5 chemins sont absents ;
+- l'ancienne sortie `ciqkgcyx…`, la source `iqip331m…` et les quatre proxys altérés sont présents et valides ;
+- place utilisée du système de fichiers du store (`df`) : 117 692 Mo avant, 117 691 Mo après. Ce système de fichiers change aussi hors de ces essais : l'écart n'est pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées et les proxys altérés ;
+- les dérivations des essais ;
+- dans `~/.cache/supply-chain-argo-l3/`, le dossier `cdx-temoins/n-npm-fetch7` (journaux bruts et copie du scénario), que relisent `n-npm-fetch7-relecture.sh` et `n-bornes7-lecture2.sh`.
+
+**Aucune recommandation.**
