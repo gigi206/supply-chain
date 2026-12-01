@@ -1,0 +1,1106 @@
+2026-12-01T20:41:48Z
+[2026-12-01T20:41:48Z] L1 : buildNpmPackage, argument npmDeps et crochet de configuration
+  nixpkgs épinglé : /nix/store/y4qwlnkq…-source ; présent : oui
+  default.nix : sha256 0af04e16a7b1518f20ea9b3b09a8bb4f6792a6c9bf76f2a00ea4d0ccadc66766 ; 118 lignes
+  npm-config-hook.sh : sha256 c7dd33cdb14d6b0e49c07050ed17404689e8d2993fd094cd10c05a8794c57ef2 ; 155 lignes
+        55	      # Value for npm `--workspace` flag and directory in which the files to be installed are found.
+        56	      npmWorkspace ? null,
+        57	      nodejs ? topLevelArgs.nodejs,
+        58	      npmDeps ? fetchNpmDeps {
+        59	        inherit
+        60	          forceGitDeps
+        61	          forceEmptyCache
+        62	          src
+        63	          srcs
+        64	          sourceRoot
+        65	          prePatch
+        66	          patches
+        67	          postPatch
+        68	          patchFlags
+        69	          ;
+        70	        name = "${name}-npm-deps";
+        71	        hash = npmDepsHash;
+        72	        fetcherVersion = npmDepsFetcherVersion;
+        73	      },
+        74	      # Custom npmConfigHook
+        75	      npmConfigHook ? null,
+        76	      # Custom npmBuildHook
+        77	      npmBuildHook ? null,
+        78	      # Custom npmInstallHook
+        79	      npmInstallHook ? null,
+        80	      ...
+        81	    }@args:
+        82	
+        83	    let
+        84	      # .override {} negates splicing, so we need to use buildPackages explicitly
+        85	      npmHooks = buildPackages.npmHooks.override {
+        86	        inherit nodejs;
+        87	      };
+        88	    in
+        89	    {
+        90	      inherit npmDeps npmBuildScript;
+        91	
+        92	      env = (args.env or { }) // {
+        93	        NIX_NPM_FETCHER_VERSION = npmDepsFetcherVersion;
+        94	      };
+        95	
+        30	
+        31	    if [[ -e "$npmDeps/.fetcher-version" ]]; then
+        32	      local -r fetcherVersion=$(cat "$npmDeps/.fetcher-version")
+        33	    else
+        34	      local -r fetcherVersion="1"
+        35	    fi
+        36	
+        37	    # Only run this in buildNpmPackage, this is just for a nicer error message; we trust that
+        38	    # people using the setup hook directly also know how FODs work. ;)
+        39	    if [[ -n ${NIX_NPM_FETCHER_VERSION+x} ]] && [[ $NIX_NPM_FETCHER_VERSION != $fetcherVersion ]]; then
+        40	      echo
+        41	      echo "ERROR: npmDepsHash is out of date"
+        42	      echo
+        43	      echo "The fetcher version in the arguments to buildNpmPackage ($NIX_NPM_FETCHER_VERSION) is not the same as the one in $npmDeps ($fetcherVersion)."
+        44	      echo
+        45	      echo "To fix the issue:"
+        46	      echo '1. Use `lib.fakeHash` as the npmDepsHash value'
+        47	      echo "2. Build the derivation and wait for it to fail with a hash mismatch"
+        48	      echo "3. Copy the 'got: sha256-' value back into the npmDepsHash field"
+        49	      echo
+        50	
+        51	      exit 1
+        52	    fi
+        53	
+        54	    local -r cacheLockfile="$npmDeps/package-lock.json"
+        55	    if [[ -f npm-shrinkwrap.json ]]; then
+        56	        local -r srcLockfile="$PWD/npm-shrinkwrap.json"
+        57	    else
+        58	        local -r srcLockfile="$PWD/package-lock.json"
+        59	    fi
+        60	
+        61	    echo "Validating consistency between $srcLockfile and $cacheLockfile"
+        62	
+        63	    if ! @diff@ "$srcLockfile" "$cacheLockfile"; then
+        64	      # If the diff failed, first double-check that the file exists, so we can
+        65	      # give a friendlier error msg.
+        66	      if ! [ -e "$srcLockfile" ]; then
+        67	        echo
+        68	        echo "ERROR: Missing package-lock.json from src. Expected to find it at: $srcLockfile"
+        69	        echo "Hint: You can copy a vendored package-lock.json file via postPatch."
+        70	        echo
+        71	
+        72	        exit 1
+        73	      fi
+        74	
+        75	      if ! [ -e "$cacheLockfile" ]; then
+        76	        echo
+        77	        echo "ERROR: Missing lockfile from cache. Expected to find it at: $cacheLockfile"
+        78	        echo
+        79	
+        80	        exit 1
+        81	      fi
+        82	
+        83	      echo
+        84	      echo "ERROR: npmDepsHash is out of date"
+        85	      echo
+        86	      echo "The package-lock.json in src is not the same as the in $npmDeps."
+        87	      echo
+        88	      echo "To fix the issue:"
+        89	      echo '1. Use `lib.fakeHash` as the npmDepsHash value'
+        90	      echo "2. Build the derivation and wait for it to fail with a hash mismatch"
+        91	      echo "3. Copy the 'got: sha256-' value back into the npmDepsHash field"
+        92	      echo
+        93	
+        94	      exit 1
+        95	    fi
+        96	
+        97	    export CACHE_MAP_PATH="$TMP/MEOW"
+        98	    npmDeps="$npmDeps" @prefetchNpmDeps@ --map-cache
+        99	
+       100	    npmDeps="$npmDeps" @prefetchNpmDeps@ --fixup-lockfile "$srcLockfile"
+       101	
+       102	    local cachePath
+       103	
+       104	    # When a given cache key has multiple entries (which is the case with
+       105	    # fetcher version 2), npm always needs to write to the cache.
+       106	    #
+       107	    # TODO(winter): report upstream?
+       108	    if [ -z "${makeCacheWritable-}" ] && (( fetcherVersion == 1 )); then
+       109	        cachePath="$npmDeps"
+       110	    else
+       111	        echo "Making cache writable"
+       112	        cp -r "$npmDeps" "$TMPDIR/cache"
+       113	        chmod -R 700 "$TMPDIR/cache"
+       114	        cachePath="$TMPDIR/cache"
+       115	    fi
+       116	
+       117	    echo "Setting npm_config_cache to $cachePath"
+       118	    # do not use npm config to avoid modifying .npmrc
+       119	    export npm_config_cache="$cachePath"
+       120	    export npm_config_offline="true"
+       121	    export npm_config_progress="false"
+       122	
+       123	    echo "Installing dependencies"
+       124	
+       125	    if ! npm ci --ignore-scripts $npmInstallFlags "${npmInstallFlagsArray[@]}" $npmFlags "${npmFlagsArray[@]}"; then
+       126	        echo
+       127	        echo "ERROR: npm failed to install dependencies"
+       128	        echo
+       129	        echo "Here are a few things you can try, depending on the error:"
+       130	        echo '1. Set `npmDepsFetcherVersion = 2` (and update `npmDepsHash`)'
+       131	        echo '2. Set `makeCacheWritable = true`'
+       132	        echo "  Note that this won't help if npm is complaining about not being able to write to the logs directory -- look above that for the actual error."
+       133	        echo '3. Set `npmFlags = [ "--legacy-peer-deps" ]`'
+       134	        echo
+       135	
+       136	        exit 1
+       137	    fi
+       138	
+       139	    patchShebangs node_modules
+       140	
+[2026-12-01T20:41:48Z] L2 : prefetch-npm-deps, Cache::put, fixup_lockfile, map_cache
+  cacache.rs : sha256 2d47f28a1f76cfb19134d2b14a178a093cb34c874f3c32c4616d027e5aa9236f ; 150 lignes
+  main.rs : sha256 70571a478fa5050b96d304d85c92ea32cdd281cca7f0d89160145eeb5be772a9 ; 653 lignes
+         1	use data_encoding::BASE64;
+         2	use digest::{Digest, Update};
+         3	use serde::{Deserialize, Serialize};
+         4	use sha1::Sha1;
+         5	use sha2::{Sha256, Sha512};
+         6	use std::{
+         7	    fmt::Write as FmtWrite,
+         8	    fs::{self, File},
+         9	    io::Write,
+        10	    path::PathBuf,
+        11	};
+        12	use url::Url;
+        13	
+        14	#[allow(clippy::struct_field_names)]
+        15	#[derive(Serialize, Deserialize)]
+        16	pub(super) struct Key {
+        17	    pub(super) key: String,
+        18	    pub(super) integrity: String,
+        19	    pub(super) time: u8,
+        20	    pub(super) size: usize,
+        21	    pub(super) metadata: Metadata,
+        22	}
+        23	
+        24	#[derive(Serialize, Deserialize)]
+        25	pub(super) struct Metadata {
+        26	    pub(super) url: Url,
+        27	    #[serde(rename = "reqHeaders", skip_serializing_if = "Option::is_none")]
+        28	    pub(super) req_headers: Option<ReqHeaders>,
+        29	    pub(super) options: Options,
+        30	}
+        31	
+        32	#[derive(Serialize, Deserialize)]
+        33	pub struct ReqHeaders {
+        34	    pub accept: String,
+        35	}
+        36	
+        37	#[derive(Serialize, Deserialize)]
+        38	pub(super) struct Options {
+        39	    pub(super) compress: bool,
+        40	}
+        41	
+        42	pub struct Cache(PathBuf);
+        43	
+        44	fn push_hash_segments(path: &mut PathBuf, hash: &str) {
+        45	    path.push(&hash[0..2]);
+        46	    path.push(&hash[2..4]);
+        47	    path.push(&hash[4..]);
+        48	}
+        49	
+        50	impl Cache {
+        51	    pub fn new(path: PathBuf) -> Cache {
+        52	        Cache(path)
+        53	    }
+        54	
+        55	    pub fn init(&self) -> anyhow::Result<()> {
+        56	        fs::create_dir_all(self.0.join("content-v2"))?;
+        57	        fs::create_dir_all(self.0.join("index-v5"))?;
+        58	
+        59	        Ok(())
+        60	    }
+        61	
+        62	    pub fn put(
+        63	        &self,
+        64	        key: String,
+        65	        url: Url,
+        66	        data: &[u8],
+        67	        integrity: Option<String>,
+        68	        req_headers: Option<ReqHeaders>,
+        69	    ) -> anyhow::Result<()> {
+        70	        let (algo, hash, integrity) = if let Some(integrity) = integrity {
+        71	            let (algo, hash) = integrity
+        72	                .split_once('-')
+        73	                .expect("hash should be SRI format");
+        74	
+        75	            (algo.to_string(), BASE64.decode(hash.as_bytes())?, integrity)
+        76	        } else {
+        77	            let hash = Sha512::new().chain(data).finalize();
+        78	
+        79	            (
+        80	                String::from("sha512"),
+        81	                hash.to_vec(),
+        82	                format!("sha512-{}", BASE64.encode(&hash)),
+        83	            )
+        84	        };
+        85	
+        86	        let content_path = {
+        87	            let mut p = self.0.join("content-v2");
+        88	
+        89	            p.push(algo);
+        90	
+        91	            push_hash_segments(
+        92	                &mut p,
+        93	                &hash.into_iter().fold(String::new(), |mut out, n| {
+        94	                    let _ = write!(out, "{n:02x}");
+        95	                    out
+        96	                }),
+        97	            );
+        98	
+        99	            p
+       100	        };
+       101	
+       102	        fs::create_dir_all(content_path.parent().unwrap())?;
+       103	
+       104	        fs::write(content_path, data)?;
+       105	
+       106	        let index_path = {
+       107	            let mut p = self.0.join("index-v5");
+       108	
+       109	            push_hash_segments(
+       110	                &mut p,
+       111	                &format!("{:x}", Sha256::new().chain(&key).finalize()),
+       112	            );
+       113	
+       114	            p
+       115	        };
+       116	
+       117	        fs::create_dir_all(index_path.parent().unwrap())?;
+       118	
+       119	        let data = serde_json::to_string(&Key {
+       120	            key,
+       121	            integrity,
+       122	            time: 0,
+       123	            size: data.len(),
+       124	            metadata: Metadata {
+       125	                url,
+       198	/// `fixup_lockfile` rewrites `integrity` hashes to match cache and removes the `integrity` field from Git dependencies.
+       199	///
+       200	/// Sometimes npm has multiple instances of a given `resolved` URL that have different types of `integrity` hashes (e.g. SHA-1
+       201	/// and SHA-512) in the lockfile. Given we only cache one version of these, the `integrity` field must be normalized to the hash
+       202	/// we cache as (which is the strongest available one).
+       203	///
+       204	/// Git dependencies from specific providers can be retrieved from those providers' automatic tarball features.
+       205	/// When these dependencies are specified with a commit identifier, npm generates a tarball, and inserts the integrity hash of that
+       206	/// tarball into the lockfile.
+       207	///
+       208	/// Thus, we remove this hash, to replace it with our own determinstic copies of dependencies from hosted Git providers.
+       209	///
+       210	/// If no fixups were performed, `None` is returned and the lockfile structure should be left as-is. If fixups were performed, the
+       211	/// `dependencies` key in v2 lockfiles designed for backwards compatibility with v1 parsers is removed because of inconsistent data.
+       212	fn fixup_lockfile(
+       213	    mut lock: Map<String, Value>,
+       214	    cache: Option<&HashMap<String, String>>,
+       215	) -> anyhow::Result<Option<Map<String, Value>>> {
+       216	    let mut fixed = false;
+       217	
+       218	    match lock
+       219	        .get("lockfileVersion")
+       220	        .ok_or_else(|| anyhow!("couldn't get lockfile version"))?
+       221	        .as_i64()
+       222	        .ok_or_else(|| anyhow!("lockfile version isn't an int"))?
+       223	    {
+       224	        1 => fixup_v1_deps(
+       225	            lock.get_mut("dependencies")
+       226	                .unwrap()
+       227	                .as_object_mut()
+       228	                .unwrap(),
+       229	            cache,
+       230	            &mut fixed,
+       231	        ),
+       232	        2 | 3 => {
+       233	            for package in lock
+       234	                .get_mut("packages")
+       235	                .ok_or_else(|| anyhow!("couldn't get packages"))?
+       236	                .as_object_mut()
+       237	                .ok_or_else(|| anyhow!("packages isn't a map"))?
+       238	                .values_mut()
+       239	            {
+       240	                if let Some(Value::String(resolved)) = package.get("resolved")
+       241	                    && !resolved.starts_with("file:")
+       242	                    && let Some(Value::String(integrity)) = package.get("integrity")
+       243	                {
+       244	                    if resolved.starts_with("git+") {
+       245	                        fixed = true;
+       246	
+       247	                        package
+       248	                            .as_object_mut()
+       249	                            .ok_or_else(|| anyhow!("package isn't a map"))?
+       250	                            .remove("integrity");
+       251	                    } else if let Some(cache_hashes) = cache {
+       252	                        let cache_hash = cache_hashes
+       253	                            .get(resolved)
+       254	                            .expect("dependency should have a hash");
+       255	
+       256	                        if integrity != cache_hash {
+       257	                            fixed = true;
+       258	
+       259	                            *package
+       260	                                .as_object_mut()
+       261	                                .ok_or_else(|| anyhow!("package isn't a map"))?
+       262	                                .get_mut("integrity")
+       263	                                .unwrap() = Value::String(cache_hash.clone());
+       264	                        }
+       265	                    }
+       266	                }
+       267	            }
+       268	
+       269	            if fixed {
+       270	                lock.remove("dependencies");
+       271	            }
+       272	        }
+       273	        v => bail!("unsupported lockfile version {v}"),
+       274	    }
+       275	
+       276	    if fixed { Ok(Some(lock)) } else { Ok(None) }
+       277	}
+       325	fn map_cache() -> anyhow::Result<HashMap<Url, String>> {
+       326	    let mut hashes = HashMap::new();
+       327	
+       328	    let content_path = Path::new(&env::var_os("npmDeps").unwrap()).join("_cacache/index-v5");
+       329	
+       330	    for entry in WalkDir::new(content_path) {
+       331	        let entry = entry?;
+       332	
+       333	        if entry.file_type().is_file() {
+       334	            let content = fs::read_to_string(entry.path())?;
+       335	            // cacache index format: each line is <sha1_hash>\t<json>
+       336	            // Multiple entries can exist in the same file (e.g., same URL with different headers)
+       337	            for line in content.lines() {
+       338	                if line.is_empty() {
+       339	                    continue;
+       340	                }
+       341	                // Split on tab, not whitespace, because JSON values may contain spaces
+       342	                let json_part = line
+       343	                    .split_once('\t')
+       344	                    .map(|(_, json)| json)
+       345	                    .ok_or_else(|| anyhow!("invalid cache index entry: missing tab separator"))?;
+       346	                let key: Key = serde_json::from_str(json_part)?;
+       347	
+       348	                hashes.insert(key.metadata.url, key.integrity);
+       349	            }
+       350	        }
+       351	    }
+       352	
+       353	    Ok(hashes)
+       354	}
+       381	    if args[1] == "--fixup-lockfile" {
+       382	        let lock = serde_json::from_str(&fs::read_to_string(&args[2])?)?;
+       383	
+       384	        let cache = cache_map_path()
+       385	            .map(|map_path| {
+       386	                Ok::<_, anyhow::Error>(serde_json::from_slice::<HashMap<String, String>>(
+       387	                    &fs::read(map_path)?,
+       388	                )?)
+       389	            })
+       390	            .transpose()?;
+       391	
+       392	        if let Some(fixed) = fixup_lockfile(lock, cache.as_ref())? {
+       393	            println!("Fixing lockfile");
+       394	
+       395	            fs::write(&args[2], serde_json::to_string(&fixed)?)?;
+       396	        }
+       397	
+       398	        return Ok(());
+       399	    } else if args[1] == "--map-cache" {
+       400	        let map = map_cache()?;
+       401	
+       402	        fs::write(
+       403	            cache_map_path().expect("CACHE_MAP_PATH environment variable must be set"),
+       404	            serde_json::to_string(&map)?,
+       405	        )?;
+       406	
+       407	        return Ok(());
+       450	    // Fetch and cache tarballs
+       451	    packages.into_par_iter().try_for_each(|package| {
+       452	        let tarball = package
+       453	            .tarball()
+       454	            .map_err(|e| anyhow!("couldn't fetch {} at {}: {e:?}", package.name, package.url))?;
+       455	        let integrity = package.integrity().map(ToString::to_string);
+       456	
+       457	        cache
+       458	            .put(
+       459	                format!("make-fetch-happen:request-cache:{}", package.url),
+       460	                package.url,
+       461	                &tarball,
+       462	                integrity,
+       463	                None, // tarballs don't need special request headers
+       464	            )
+       465	            .map_err(|e| anyhow!("couldn't insert cache entry for {}: {e:?}", package.name))?;
+       466	
+       467	        Ok::<_, anyhow::Error>(())
+       468	    })?;
+[2026-12-01T20:41:48Z] L3 : npm de la dérivation modules
+  NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; copie du scénario /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch6/src : présente
+  dérivation modules (cacheEcrivable) : /nix/store/w045qb3f…-cdx-temoin-npm-fetch-0.drv
+  nodejs dans l'environnement de la dérivation : /nix/store/b71pp6v8…-nodejs-24.22.3 
+  makeCacheWritable dans l'environnement : 1
+  NIX_NPM_FETCHER_VERSION : 1
+  nodejs lu : /nix/store/b71pp6v8…-nodejs-24.22.3 ; présent : oui
+  npm 11.19.1 ; pacote 21.5.1 ; cacache 20.0.4 ; make-fetch-happen 15.0.6 ; ssri 13.0.1 ; npm-registry-fetch 19.1.1 ; 
+  pacote, lecture d'une archive depuis le cache et reprise :
+       188	  // private
+       189	  // Note: cacache will raise a EINTEGRITY error if the integrity doesn't match
+       190	  #tarballFromCache () {
+       191	    const startTime = Date.now()
+       192	    const stream = cacache.get.stream.byDigest(this.cache, this.integrity, this.opts)
+       193	    const elapsedTime = Date.now() - startTime
+       194	    // cache is good, so log it as a hit in particular since there was no fetch logged
+       195	    log.http(
+       196	      'cache',
+       197	      `${this.spec} ${elapsedTime}ms (cache hit)`
+       198	    )
+       199	    return stream
+       200	  }
+       246	  pickIntegrityAlgorithm () {
+       247	    return this.integrity ? this.integrity.pickAlgorithm(this.opts)
+       248	      : this.defaultIntegrityAlgorithm
+       249	  }
+       250	
+       251	  // TODO: check error class, once those are rolled out to our deps
+       252	  isDataCorruptionError (er) {
+       253	    return er.code === 'EINTEGRITY' || er.code === 'Z_DATA_ERROR'
+       254	  }
+       255	
+       256	  // override the types getter
+       257	  get types () {
+       258	    return false
+       259	  }
+       260	
+       261	  #assertType () {
+       262	    if (this.types && !this.types.includes(this.spec.type)) {
+       263	      throw new TypeError(`Wrong spec type (${
+       264	        this.spec.type
+       265	      }) for ${
+       266	        this.constructor.name
+       267	      }. Supported types: ${this.types.join(', ')}`)
+       268	    }
+       269	  }
+       270	
+       271	  // We allow ENOENTs from cacache, but not anywhere else.
+       272	  // An ENOENT trying to read a tgz file, for example, is Right Out.
+       273	  isRetriableError (er) {
+       274	    // TODO: check error class, once those are rolled out to our deps
+       275	    return this.isDataCorruptionError(er) ||
+       276	      er.code === 'ENOENT' ||
+       277	      er.code === 'EISDIR'
+       278	  }
+       279	
+       280	  // Mostly internal, but has some uses
+       281	  // Pass in a function which returns a promise
+       282	  // Function will be called 1 or more times with streams that may fail.
+       283	  // Retries:
+       284	  // Function MUST handle errors on the stream by rejecting the promise,
+       285	  // so that retry logic can pick it up and either retry or fail whatever
+       286	  // promise it was making (ie, failing extraction, etc.)
+       287	  //
+       288	  // The return value of this method is a Promise that resolves the same
+       289	  // as whatever the streamHandler resolves to.
+       290	  //
+       291	  // This should never be overridden by child classes, but it is public.
+       292	  tarballStream (streamHandler) {
+       293	    // Only short-circuit via cache if we have everything else we'll need,
+       294	    // and the user has not expressed a preference for checking online.
+       295	
+       296	    const fromCache = (
+       297	      !this.preferOnline &&
+       298	      this.integrity &&
+       299	      this.resolved
+       300	    ) ? streamHandler(this.#tarballFromCache()).catch(er => {
+       301	        if (this.isDataCorruptionError(er)) {
+       302	          log.warn('tarball', `cached data for ${
+       303	          this.spec
+       304	        } (${this.integrity}) seems to be corrupted. Refreshing cache.`)
+       305	          return this.cleanupCached().then(() => {
+       306	            throw er
+       307	          })
+       308	        } else {
+       309	          throw er
+       310	        }
+       311	      }) : null
+       312	
+       313	    const fromResolved = er => {
+       314	      if (er) {
+       315	        if (!this.isRetriableError(er)) {
+       316	          throw er
+       317	        }
+       318	        log.silly('tarball', `no local data for ${
+       319	          this.spec
+       320	        }. Extracting by manifest.`)
+       321	      }
+       322	      return this.resolve().then(() => promiseRetry(tryAgain =>
+       323	        streamHandler(this.#istream(this[_.tarballFromResolved]()))
+       324	          .catch(streamErr => {
+       325	          // Most likely data integrity.  A cache ENOENT error is unlikely
+       326	          // here, since we're definitely not reading from the cache, but it
+       327	          // IS possible that the fetch subsystem accessed the cache, and the
+       328	          // entry got blown away or something.  Try one more time to be sure.
+       329	            if (this.isRetriableError(streamErr)) {
+       330	              log.warn('tarball', `tarball data for ${
+       331	              this.spec
+       332	            } (${this.integrity}) seems to be corrupted. Trying again.`)
+       333	              return this.cleanupCached().then(() => tryAgain(streamErr))
+       334	            }
+       335	            throw streamErr
+       336	          }), { retries: 1, minTimeout: 0, maxTimeout: 0 }))
+       337	    }
+       338	
+       339	    return fromCache ? fromCache.catch(fromResolved) : fromResolved()
+       340	  }
+       341	
+       342	  cleanupCached () {
+       343	    return cacache.rm.content(this.cache, this.integrity, this.opts)
+       344	  }
+       345	
+  cacache, lecture d'un contenu et contrôle d'intégrité :
+        37	const readPipeline = (cpath, size, sri, stream) => {
+        38	  stream.push(
+        39	    new fsm.ReadStream(cpath, {
+        40	      size,
+        41	      readSize: MAX_SINGLE_READ_SIZE,
+        42	    }),
+        43	    ssri.integrityStream({
+        44	      integrity: sri,
+        45	      size,
+        46	    })
+        47	  )
+        48	  return stream
+        49	}
+        50	
+        51	module.exports.stream = readStream
+        52	module.exports.readStream = readStream
+        53	
+        54	function readStream (cache, integrity, opts = {}) {
+        55	  const { size } = opts
+        56	  const stream = new Pipeline()
+        57	  // Set all this up to run on the stream and then just return the stream
+        58	  Promise.resolve().then(async () => {
+        59	    const { stat, cpath, sri } = await withContentSri(cache, integrity, async (cpath, sri) => {
+        60	      // get size
+        61	      const stat = size ? { size } : await fs.stat(cpath)
+        62	      return { stat, cpath, sri }
+        63	    })
+        64	
+        65	    return readPipeline(cpath, stat.size, sri, stream)
+        66	  }).catch(err => stream.emit('error', err))
+        67	
+        68	  return stream
+        69	}
+       107	async function withContentSri (cache, integrity, fn) {
+       108	  const sri = ssri.parse(integrity)
+       109	  // If `integrity` has multiple entries, pick the first digest
+       110	  // with available local data.
+       111	  const algo = sri.pickAlgorithm()
+       112	  const digests = sri[algo]
+       113	
+       114	  if (digests.length <= 1) {
+       115	    const cpath = contentPath(cache, digests[0])
+       116	    return fn(cpath, digests[0])
+       117	  } else {
+       118	    // Can't use race here because a generic error can happen before
+       119	    // a ENOENT error, and can happen before a valid result
+       120	    const results = await Promise.all(digests.map(async (meta) => {
+       121	      try {
+       122	        return await withContentSri(cache, meta, fn)
+       123	      } catch (err) {
+       124	        if (err.code === 'ENOENT') {
+       125	          return Object.assign(
+       126	            new Error('No matching content found for ' + sri.toString()),
+       127	            { code: 'ENOENT' }
+       128	          )
+       129	        }
+       130	        return err
+       131	      }
+       132	    }))
+       133	    // Return the first non error if it is found
+       134	    const result = results.find((r) => !(r instanceof Error))
+       135	    if (result) {
+       136	      return result
+       137	    }
+       138	
+       139	    // Throw the No matching content found error
+       140	    const enoentError = results.find((r) => r.code === 'ENOENT')
+       141	    if (enoentError) {
+       142	      throw enoentError
+       143	    }
+       144	
+       145	    // Throw generic error
+       146	    throw results.find((r) => r instanceof Error)
+       147	  }
+       148	}
+       149	
+       150	function sizeError (expected, found) {
+       151	  /* eslint-disable-next-line max-len */
+       152	  const err = new Error(`Bad data size: expected inserted data to be ${expected} bytes, but got ${found} instead`)
+       153	  err.expected = expected
+       154	  err.found = found
+       155	  err.code = 'EBADSIZE'
+       156	  return err
+       157	}
+       158	
+       159	function integrityError (sri, path) {
+       160	  const err = new Error(`Integrity verification failed for ${sri} (${path})`)
+       161	  err.code = 'EINTEGRITY'
+       162	  err.sri = sri
+       163	  err.path = path
+       164	  return err
+       165	}
+  make-fetch-happen, réponse tirée du cache :
+       330	  async respond (method, options, status) {
+       331	    let response
+       332	    if (method === 'HEAD' || [301, 308].includes(this.response.status)) {
+       333	      // if the request is a HEAD, or the response is a redirect,
+       334	      // then the metadata in the entry already includes everything
+       335	      // we need to build a response
+       336	      response = this.response
+       337	    } else {
+       338	      // we're responding with a full cached response, so create a body
+       339	      // that reads from cacache and attach it to a new Response
+       340	      const body = new Minipass()
+       341	      const headers = { ...this.policy.responseHeaders() }
+       342	
+       343	      const onResume = () => {
+       344	        const cacheStream = cacache.get.stream.byDigest(
+       345	          this.options.cachePath, this.entry.integrity, { memoize: this.options.memoize }
+       346	        )
+       347	        cacheStream.on('error', async (err) => {
+       348	          cacheStream.pause()
+       349	          if (err.code === 'EINTEGRITY') {
+       350	            await cacache.rm.content(
+       351	              this.options.cachePath, this.entry.integrity, { memoize: this.options.memoize }
+       352	            )
+       353	          }
+       354	          if (err.code === 'ENOENT' || err.code === 'EINTEGRITY') {
+       355	            await CacheEntry.invalidate(this.request, this.options)
+       356	          }
+       357	          body.emit('error', err)
+       358	          cacheStream.resume()
+       359	        })
+       360	        // emit the integrity and size events based on our metadata so we're consistent
+       361	        body.emit('integrity', this.entry.integrity)
+       362	        body.emit('size', Number(headers['content-length']))
+       363	        cacheStream.pipe(body)
+       364	      }
+       365	
+       366	      body.once('resume', onResume)
+       367	      body.once('end', () => body.removeListener('resume', onResume))
+       368	      response = new Response(body, {
+       369	        url: this.entry.metadata.url,
+       370	        counter: options.counter,
+       371	        status: 200,
+       372	        headers,
+         1	const { NotCachedError } = require('./errors.js')
+         2	const CacheEntry = require('./entry.js')
+         3	const remote = require('../remote.js')
+         4	
+         5	// do whatever is necessary to get a Response and return it
+         6	const cacheFetch = async (request, options) => {
+         7	  // try to find a cached entry that satisfies this request
+         8	  const entry = await CacheEntry.find(request, options)
+         9	  if (!entry) {
+        10	    // no cached result, if the cache mode is 'only-if-cached' that's a failure
+        11	    if (options.cache === 'only-if-cached') {
+        12	      throw new NotCachedError(request.url)
+        13	    }
+        14	
+        15	    // otherwise, we make a request, store it and return it
+        16	    const response = await remote(request, options)
+        17	    const newEntry = new CacheEntry({ request, response, options })
+        18	    return newEntry.store('miss')
+        19	  }
+        20	
+        21	  // we have a cached response that satisfies this request, however if the cache
+        22	  // mode is 'no-cache' then we send the revalidation request no matter what
+        23	  if (options.cache === 'no-cache') {
+        24	    return entry.revalidate(request, options)
+        25	  }
+        26	
+        27	  // if the cached entry is not stale, or if the cache mode is 'force-cache' or
+        28	  // 'only-if-cached' we can respond with the cached entry. set the status
+        29	  // based on the result of needsRevalidation and respond
+        30	  const _needsRevalidation = entry.policy.needsRevalidation(request)
+        31	  if (options.cache === 'force-cache' ||
+        32	      options.cache === 'only-if-cached' ||
+        33	      !_needsRevalidation) {
+        34	    return entry.respond(request.method, options, _needsRevalidation ? 'stale' : 'hit')
+        35	  }
+        36	
+        37	  // if we got here, the cache entry is stale so revalidate it
+        38	  return entry.revalidate(request, options)
+        39	}
+        40	
+         1	class NotCachedError extends Error {
+         2	  constructor (url) {
+         3	    /* eslint-disable-next-line max-len */
+         4	    super(`request to ${url} failed: cache mode is 'only-if-cached' but no cached response is available.`)
+         5	    this.code = 'ENOTCACHED'
+         6	  }
+         7	}
+         8	
+         9	module.exports = {
+        10	  NotCachedError,
+  ssri, erreurs EINTEGRITY :
+    117:      err.code = 'EINTEGRITY'
+    454:          code: 'EINTEGRITY',
+    477:    err.code = 'EINTEGRITY'
+    494:        code: 'EINTEGRITY',
+       105	    }).join(' '), this.opts)
+       106	    // Integrity verification mode
+       107	    const match = this.goodSri && newSri.match(this.sri, this.opts)
+       108	    if (typeof this.expectedSize === 'number' && this.size !== this.expectedSize) {
+       109	      const err = new Error(`stream size mismatch when checking ${this.sri}.\n  Wanted: ${this.expectedSize}\n  Found: ${this.size}`)
+       110	      err.code = 'EBADSIZE'
+       111	      err.found = this.size
+       112	      err.expected = this.expectedSize
+       113	      err.sri = this.sri
+       114	      this.emit('error', err)
+       115	    } else if (this.sri && !match) {
+       116	      const err = new Error(`${this.sri} integrity checksum failed when using ${this.algorithm}: wanted ${this.digests} but got ${newSri}. (${this.size} bytes)`)
+       117	      err.code = 'EINTEGRITY'
+       118	      err.found = newSri
+       119	      err.expected = this.digests
+       120	      err.algorithm = this.algorithm
+       121	      err.sri = this.sri
+       122	      this.emit('error', err)
+       123	    } else {
+       124	      this.#emittedSize = this.size
+       125	      this.emit('size', this.size)
+  npm, mode hors ligne :
+      1593	  offline: new Definition('offline', {
+      1594	    default: false,
+      1595	    type: Boolean,
+      1596	    description: `
+      1597	      Force offline mode: no network requests will be done during install. To allow
+      1598	      the CLI to fill in missing cache data, see \`--prefer-offline\`.
+      1599	    `,
+      1600	    flatten,
+      1601	  }),
+       200	  if (!registry) {
+       201	    registry = opts.registry || defaultOpts.registry
+       202	  }
+       203	
+       204	  return registry
+       205	}
+       206	
+       207	function getCacheMode (opts) {
+       208	  return opts.offline ? 'only-if-cached'
+       209	    : opts.preferOffline ? 'force-cache'
+       210	    : opts.preferOnline ? 'no-cache'
+       211	    : 'default'
+       212	}
+       213	
+       214	function getHeaders (uri, auth, opts) {
+       215	  const headers = Object.assign({
+[2026-12-01T20:41:49Z] L4 : Nix 2.34.9, FOD dont l'empreinte ne concorde pas
+  NixOS/nix/2.34.9/src/libstore/build/derivation-check.cc : code 0 ; sha256 6b25fbf28c427a22e4f7f8048861b6afa939568c8bbba5469dc27381eda00ae8 ; 199 lignes
+  unix_build_derivation-builder.cc : sha256 20e6b09df2b4f0b31b7bd4dd4a0f8041d955a7c66ef1852476bf82503cbcb25b ; 2150 lignes (gardé)
+  unix_build_chroot-derivation-builder.cc : sha256 449de15272e6a12c13fbcd2076454e6902af0ab4cd736c83c494a36b0c915441 ; 200 lignes (gardé)
+  build_derivation-building-goal.cc : sha256 c51b3cd0e9546f332f284b024989acade81f59da719c212b6af884602cff49ff ; 1351 lignes (gardé)
+  derivation-check.cc, lignes qui portent « hash mismatch » ou « fixed-output » :
+    10:void checkOutputs(
+    40:                    BuildResult::Failure::HashMismatch,
+    41:                    "hash mismatch in fixed-output derivation '%s':\n  specified: %s\n     got:    %s",
+    49:                    BuildResult::Failure::HashMismatch,
+    50:                    "fixed-output derivations must not reference store paths: '%s' references %d distinct paths, e.g. '%s'",
+        19	        outputsByPath.emplace(output.second.path, output.second);
+        20	
+        21	    for (auto & pair : outputs) {
+        22	        // We can't use auto destructuring here because
+        23	        // clang-tidy seems to complain about it.
+        24	        const std::string & outputName = pair.first;
+        25	        const auto & info = pair.second;
+        26	
+        27	        auto * outputSpec = get(drvOutputs, outputName);
+        28	        assert(outputSpec);
+        29	
+        30	        if (const auto * dof = std::get_if<DerivationOutput::CAFixed>(&outputSpec->raw)) {
+        31	            auto & wanted = dof->ca.hash;
+        32	
+        33	            /* Check wanted hash */
+        34	            assert(info.ca);
+        35	            auto & got = info.ca->hash;
+        36	            if (wanted != got) {
+        37	                /* Throw an error after registering the path as
+        38	                   valid. */
+        39	                throw BuildError(
+        40	                    BuildResult::Failure::HashMismatch,
+        41	                    "hash mismatch in fixed-output derivation '%s':\n  specified: %s\n     got:    %s",
+        42	                    store.printStorePath(drvPath),
+        43	                    wanted.to_string(HashFormat::SRI, true),
+        44	                    got.to_string(HashFormat::SRI, true));
+        45	            }
+        46	            if (!info.references.empty()) {
+        47	                auto numViolations = info.references.size();
+        48	                throw BuildError(
+        49	                    BuildResult::Failure::HashMismatch,
+        50	                    "fixed-output derivations must not reference store paths: '%s' references %d distinct paths, e.g. '%s'",
+        51	                    store.printStorePath(drvPath),
+        52	                    numViolations,
+        53	                    store.printStorePath(*info.references.begin()));
+        54	            }
+        55	        }
+  derivation-builder.cc :
+       137	    /**
+       138	     * Cleanup code to run when destroying any DerivationBuilderImpl implementation.
+       139	     */
+       140	    void cleanupOnDestruction() noexcept
+       141	    {
+       142	        /* Careful: we should never ever throw an exception from a
+       143	           noexcept function. */
+       144	        try {
+       145	            killChild();
+       146	        } catch (...) {
+       147	            ignoreExceptionInDestructor();
+       148	        }
+       149	        try {
+       150	            stopDaemon();
+       151	        } catch (...) {
+       152	            ignoreExceptionInDestructor();
+       153	        }
+       154	        try {
+       155	            cleanupBuild(false);
+       156	        } catch (...) {
+       157	            ignoreExceptionInDestructor();
+       158	        }
+       159	    }
+       586	    /* Check the exit status. */
+       587	    if (!statusOk(status)) {
+       588	
+       589	        /* Check *before* cleaning up. */
+       590	        bool diskFull = decideWhetherDiskFull();
+       591	
+       592	        cleanupBuild(false);
+       593	
+       594	        throw BuilderFailureError{
+       595	            !derivationType.isSandboxed() || diskFull ? BuildResult::Failure::TransientFailure
+       596	                                                      : BuildResult::Failure::PermanentFailure,
+       597	            status,
+       598	            diskFull ? "\nnote: build failure may have been caused by lack of free disk space" : "",
+       599	        };
+       600	    }
+       601	
+       602	    /* Compute the FS closure of the outputs and register them as
+       603	       being valid. */
+       604	    auto builtOutputs = registerOutputs();
+       605	
+       606	    cleanupBuild(true);
+       607	
+       608	    return builtOutputs;
+      1591	    for (auto & outputName : sortedOutputNames) {
+      1592	        auto output = get(drv.outputs, outputName);
+      1593	        auto scratchPath = get(scratchOutputs, outputName);
+      1594	        assert(output && scratchPath);
+      1595	        auto actualPath = realPathInHost(store.printStorePath(*scratchPath));
+      1751	        auto moveOutputToTempDir = [&]() -> void {
+      1752	            std::filesystem::path tempDir;
+      1753	            std::tie(tempDir, tempDirFd) = store.createTempDirInStore();
+      1754	            delTempDir = AutoDelete(tempDir);
+      1755	
+      1756	            auto tmpOutput = tempDir / "x";
+      1757	
+      1758	            /* Serialise and create a fresh copy of the output to break
+      1759	               any stale writable file descriptors. Copy through the
+      1760	               serialisation/deserialisation. TODO: Use copyRecursive here and
+      1761	               make use of reflinking. */
+      1762	            auto source = sinkToSource([&](Sink & nextSink) { dumpPath(actualPath, nextSink); });
+      1763	            restorePath(tmpOutput, *source, store.config->getLocalSettings().fsyncStorePaths);
+      1764	            /* This makes it slightly harder to make sense of the control flow. The rule
+      1765	               of thumb is that actualPath points to the current location of the stuff
+      1766	               that we'll end up registering. */
+      1767	            actualPath = std::move(tmpOutput);
+      1795	                [&](const DerivationOutput::CAFixed & dof) {
+      1796	                    auto & wanted = dof.ca.hash;
+      1797	                    moveOutputToTempDir();
+      1798	                    return newInfoFromCA(
+      1799	                        DerivationOutput::CAFloating{
+      1800	                            .method = dof.ca.method,
+      1801	                            .hashAlgo = wanted.algo,
+      1802	                        });
+      1803	                },
+      1837	        /* Calculate where we'll move the output files. In the checking case we
+      1838	           will leave leave them where they are, for now, rather than move to
+      1839	           their usual "final destination" */
+      1840	        auto finalDestPath = store.printStorePath(newInfo.path);
+      1841	
+      1842	        /* Lock final output path, if not already locked. This happens with
+      1843	           floating CA derivations and hash-mismatching fixed-output
+      1844	           derivations. */
+      1845	        PathLocks dynamicOutputLock;
+      1846	        dynamicOutputLock.setDeletion(true);
+      1847	        auto optFixedPath = output->path(store, drv.name, outputName);
+      1848	        if (!optFixedPath || store.printStorePath(*optFixedPath) != finalDestPath) {
+      1849	            assert(newInfo.ca);
+      1850	            dynamicOutputLock.lockPaths({store.toRealPath(newInfo.path)});
+      1851	        }
+      1852	
+      1853	        /* Move files, if needed */
+      1854	        if (store.toRealPath(newInfo.path) != actualPath) {
+      1855	            if (buildMode == bmRepair) {
+      1856	                /* Path already exists, need to replace it */
+      1857	                replaceValidPath(store.toRealPath(newInfo.path), actualPath);
+      1858	            } else if (buildMode == bmCheck) {
+      1859	                /* Path already exists, and we want to compare, so we leave out
+      1860	                   new path in place. */
+      1861	            } else if (store.isValidPath(newInfo.path)) {
+      1862	                /* Path already exists because CA path produced by something
+      1863	                   else. No moving needed. */
+      1864	                assert(newInfo.ca);
+      1865	                /* Can delete our scratch copy now. */
+      1866	                deletePath(actualPath);
+      1867	            } else {
+      1868	                auto destPath = store.toRealPath(newInfo.path);
+      1869	                deletePath(destPath);
+      1870	                movePath(actualPath, destPath);
+      1871	            }
+      1872	        }
+      1926	            }
+      1927	
+      1928	            if (!store.isValidPath(newInfo.path))
+      1929	                store.optimisePath(store.toRealPath(newInfo.path), NoRepair); // FIXME: combine with scanForReferences()
+      1930	
+      1931	            newInfo.deriver = drvPath;
+      1932	            newInfo.ultimate = true;
+      1933	            store.signPathInfo(newInfo);
+      1934	
+      1935	            finish(newInfo.path);
+      1936	
+      1937	            /* If it's a CA path, register it right away. This is necessary if it
+      1938	               isn't statically known so that we can safely unlock the path before
+      1939	               the next iteration
+      1940	
+      1941	               This is also good so that if a fixed-output produces the
+      1942	               wrong path, we still store the result (just don't consider
+      1943	               the derivation sucessful, so if someone fixes the problem by
+      1944	               just changing the wanted hash, the redownload (or whateer
+      1945	               possibly quite slow thing it was) doesn't have to be done
+      1946	               again. */
+      1947	            if (newInfo.ca)
+      1948	                store.registerValidPaths({{newInfo.path, newInfo}});
+      1949	        }
+      1950	
+      1951	        /* Do this in both the check and non-check cases, because we
+      1952	           want `checkOutputs` below to work, which needs these path
+      1953	           infos. */
+      1954	        infos.emplace(outputName, std::move(newInfo));
+      1955	    }
+      1956	
+      1957	    /* Apply output checks. This includes checking of the wanted vs got
+      1958	       hash of fixed-outputs. */
+      1959	    checkOutputs(store, drvPath, drv.outputs, drvOptions.outputChecks, infos);
+      2069	void DerivationBuilderDeleter::operator()(DerivationBuilder * builder) noexcept
+      2070	{
+      2071	    if (!builder) /* Idempotent and handles nullptr as any deleter must. */
+      2072	        return;
+      2073	
+      2074	    if (auto builderImpl = dynamic_cast<DerivationBuilderImpl *>(builder))
+      2075	        /* Note that this might call into virtual functions, which we can't do in a destructor of
+      2076	           the DerivationBuilderImpl itself. */
+      2077	        builderImpl->cleanupOnDestruction();
+      2078	
+      2079	    delete builder;
+      2080	}
+  chroot-derivation-builder.cc :
+       157	    void cleanupBuild(bool force) override
+       158	    {
+       159	        DerivationBuilderImpl::cleanupBuild(force);
+       160	
+       161	        /* Move paths out of the chroot for easier debugging of
+       162	           build failures. */
+       163	        if (!force && buildMode == bmNormal)
+       164	            for (auto & [_, status] : initialOutputs) {
+       165	                if (!status.known)
+       166	                    continue;
+       167	                if (buildMode != bmCheck && status.known->isValid())
+       168	                    continue;
+       169	                std::filesystem::path p = store.toRealPath(status.known->path);
+       170	                std::filesystem::path chrootPath = chrootRootDir / p.relative_path();
+       171	                if (pathExists(chrootPath))
+       172	                    std::filesystem::rename(chrootPath, p);
+       173	            }
+       174	
+       175	        autoDelChroot.reset(); /* this runs the destructor */
+       176	    }
+  derivation-building-goal.cc :
+       966	
+       967	    SingleDrvOutputs builtOutputs;
+       968	    try {
+       969	        builtOutputs = builder->unprepareBuild();
+       970	    } catch (BuilderFailureError & e) {
+       971	        builder.reset();
+       972	        outputLocks.unlock();
+       973	        co_return doneFailure(fixupBuilderFailureErrorMessage(std::move(e), *buildLog));
+       974	    } catch (BuildError & e) {
+       975	        builder.reset();
+       976	        outputLocks.unlock();
+       977	        co_return doneFailure(std::move(e));
+       978	    }
+[2026-12-01T20:41:50Z] L5 : Nix 2.34.9, ssl-cert-file
+  libstore_filetransfer.cc : sha256 d2c8b003204c74cdcb098cadd1933db31f1a571da79b31d3842c3f7560a9a68d ; 1272 lignes (gardé)
+  libstore_include_nix_store_filetransfer.hh : sha256 56d7010fa2e8b9992c76b18092572f31cd9eaf6d90d50fa8697f4a3906faa6ba ; 417 lignes (gardé)
+        37	std::filesystem::path FileTransferSettings::getDefaultSSLCertFile()
+        38	{
+        39	    for (auto & fn :
+        40	         {"/etc/ssl/certs/ca-certificates.crt", "/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt"})
+        41	        if (pathAccessible(fn))
+        42	            return fn;
+        43	    return "";
+        44	}
+        45	
+        46	FileTransferSettings::FileTransferSettings()
+        47	{
+        48	    auto sslOverride = getEnv("NIX_SSL_CERT_FILE").value_or(getEnv("SSL_CERT_FILE").value_or(""));
+        49	    if (sslOverride != "")
+        50	        caFile = sslOverride;
+        51	}
+       120	          > This must be an absolute path, and `~` is not resolved. For
+       121	          > example, `~/.netrc` won't resolve to your home directory's
+       122	          > `.netrc`.
+       123	        )"};
+       124	
+       125	    Setting<std::optional<AbsolutePath>> caFile{
+       126	        this,
+       127	        getDefaultSSLCertFile(),
+       128	        "ssl-cert-file",
+       129	        R"(
+       130	          The path of a file containing CA certificates used to
+       131	          authenticate `https://` downloads. Nix by default uses
+       132	          the first of the following files that exists:
+       133	
+       134	          1. `/etc/ssl/certs/ca-certificates.crt`
+       135	          2. `/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt`
+       136	
+       137	          The path can be overridden by the following environment
+       138	          variables, in order of precedence:
+       139	
+       140	          1. `NIX_SSL_CERT_FILE`
+       141	          2. `SSL_CERT_FILE`
+       142	        )",
+       143	        {},
+       144	        // Don't document the machine-specific default value
+       145	        false};
+       146	};
+       147	
+       148	extern FileTransferSettings fileTransferSettings;
+       149	
+       150	extern const unsigned int RETRY_TIME_MS_DEFAULT;
+  poste, sans privilège :
+    réglage vu par le client : /etc/ssl/certs/ca-certificates.crt
+    unité du démon : /etc/systemd/system/nix-daemon.service ; lignes Environment de l'unité : 0 ; compléments (drop-in) : «  » ; Environment vu par systemd : 0 entrée(s)
+    environnement du gestionnaire systemd, noms seulement : LANG PATH 
+    clés ssl ou cert dans /etc/nix/nix.conf et nix.custom.conf : 0
+    inclusions de nix.conf : !include nix.custom.conf 
+    candidat /etc/ssl/certs/ca-certificates.crt : présent ; lien vers /etc/ssl/certs/ca-certificates.crt ; 180744 octets ; sha256 67518dcdea3c2d09…
+    candidat /nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt : présent ; lien vers /nix/store/5jpvc9pz…-nss-cacert-static-x86_64-unknown-linux-musl-3.117/etc/ssl/certs/ca-bundle.crt ; 530886 octets ; sha256 1f3bd399c0b37191…
+    les deux candidats sont différents
+[2026-12-01T20:41:50Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:41:50Z
