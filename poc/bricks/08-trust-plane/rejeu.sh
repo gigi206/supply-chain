@@ -86,6 +86,14 @@ export RESEAU   # même réseau pour k3s.sh, lancé par mise
 # les trois produits (le bloc 05 compris : sans builds/sample-app-rpm au catalogue, l'exportateur refuse). pose_rejeu réécrit
 # 20-kpi/releve/dates-git.tsv dans l'arbre, et tolère exactement les clés publiques réécrites et pas encore commitées, sans date jusque-là : clés à
 # relire et commiter, puis « releve-dates.py ecrire », commit, « kpi-pose.sh pose ». fuites cherche aussi le mot de passe de kpi-journal. PAS ENCORE REJOUÉ.
+#
+# Additif du 2026-12-01 (rejeu de zéro « go-amont », option (b) du propriétaire, protocole 08-trust-plane/resultats/
+# rejeu-go-amont-protocole.md, D4) : NE PAS LANCER EN L'ÉTAT. Le bloc 06 ci-dessous (S4c à S6b) reconstruit encore le deb 1.0.0-2
+# 60f25f5c, exposé à GO-2026-6859, et y remet scan, fraîcheur et VSA ; la 07d (close le 30/11) a remplacé ce deb par 17cc214b
+# (1.0.0-4, Go amont 1.26.11). Le bloc 07d prendra la place des étapes S4c à S6b par un script frère (nom provisoire
+# 07d-deb-go126/rejeu-bloc.sh, modèle m5b-rejeu.sh), PAS ENCORE ÉCRIT : ses étapes B1 à B14 sont tenues à sec, le 01/12, par des
+# bancs sur l'hôte seul. À son branchement, l'additif du 14/11/2026 (S6 sur le deb de la 06) cesse de décrire le rejeu ; la liste
+# revue de la ConfigMap porte (J6) perd 746c2e11 et 3726ff0b (D2, sur accord).
 . "$here/distro.sh"   # DISTRO=rke2 (brique 08b) : rke2.sh à la place de k3s.sh ; préalable sur l'hôte : rke2.sh telecharger
 export DISTRO
 DEPUIS=${DEPUIS:-}
