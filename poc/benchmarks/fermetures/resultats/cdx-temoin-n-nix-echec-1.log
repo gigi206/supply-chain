@@ -1,0 +1,72 @@
+2026-12-01T20:15:04Z
+[2026-12-01T20:15:05Z] mode lancer
+  E1 : /nix/store/a1cb32j9…-cdx-temoin-n-echec-e1.drv -> /nix/store/8m61q62d…-cdx-temoin-n-echec-e1 ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; creer 1
+    chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+  E2 : /nix/store/hfmy81q6…-cdx-temoin-n-echec-e2.drv -> /nix/store/jw6m0iaf…-cdx-temoin-n-echec-e2 ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; creer 0
+    chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+  E3 : /nix/store/xn3h7nh7…-cdx-temoin-n-echec-e3.drv -> /nix/store/dcw0z7gr…-cdx-temoin-n-echec-e3 ; outputHash absent ; creer 1
+    chemin : absent, invalide ; dossier .chroot : absent
+    à sec : this derivation will be built: 
+  sortie de E1 égale au chemin fixe de l'empreinte fausse : oui ; de E2 : oui
+  poste : /etc/hosts 20 lignes, sha256 daaddbed01602187 ; /etc/resolv.conf présent, lignes nameserver 1 ; /etc/services présent ; ligne hosts de nsswitch.conf « hosts: files mdns4_minimal [NOTFOUND=return] dns mymachines » ; store réel : 12319 entrées
+  réglages vus par le client : sandbox = true;sandbox-fallback = true;ssl-cert-file = /etc/ssl/certs/ca-certificates.crt;
+[2026-12-01T20:15:05Z] E1 : FOD, crée $out puis échoue
+  code 1 ; durée 0 s ; « failed with exit code 1 » : 1 ; lignes « ne: » préfixées : 10
+    | ne: nsswitch.conf présent : hosts: files dns|services: files|
+    | ne: /etc : group hosts nsswitch.conf passwd resolv.conf services ssl
+    | ne: hosts : 20 lignes, sha256 daaddbed01602187
+    | ne: resolv.conf présent, lignes nameserver 1
+    | ne: services présent
+    | ne: store visible : 16 entrées
+    | ne: uid 1000 gid 100
+    | ne: sortie /nix/store/8m61q62d…-cdx-temoin-n-echec-e1 ; présente au départ : non
+    | ne: jeton 4c6ba773-91f9-48db-b699-61e34ad86197
+    | ne: fin, code 1
+  chemin /nix/store/8m61q62d…-cdx-temoin-n-echec-e1 : présent, invalide, 1 fichier(s), jeton 4c6ba773-91f9-48db-b699-61e34ad86197 ; dossier .chroot : absent
+  jeton du journal égal à celui du chemin : oui
+[2026-12-01T20:15:06Z] E2 : FOD, échoue sans créer $out
+  code 1 ; durée 0 s ; « failed with exit code 1 » : 1 ; lignes « ne: » préfixées : 9
+    | ne: nsswitch.conf présent : hosts: files dns|services: files|
+    | ne: /etc : group hosts nsswitch.conf passwd resolv.conf services ssl
+    | ne: hosts : 20 lignes, sha256 daaddbed01602187
+    | ne: resolv.conf présent, lignes nameserver 1
+    | ne: services présent
+    | ne: store visible : 16 entrées
+    | ne: uid 1000 gid 100
+    | ne: sortie /nix/store/jw6m0iaf…-cdx-temoin-n-echec-e2 ; présente au départ : non
+    | ne: fin, code 1
+  chemin /nix/store/jw6m0iaf…-cdx-temoin-n-echec-e2 : absent, invalide ; dossier .chroot : absent
+[2026-12-01T20:15:06Z] E3 : dérivation ordinaire, crée $out puis échoue
+  code 1 ; durée 0 s ; « failed with exit code 1 » : 1 ; lignes « ne: » préfixées : 10
+    | ne: nsswitch.conf absent
+    | ne: /etc : group hosts passwd
+    | ne: hosts : 2 lignes, sha256 b69b2c741be48691
+    | ne: resolv.conf absent
+    | ne: services absent
+    | ne: store visible : 16 entrées
+    | ne: uid 1000 gid 100
+    | ne: sortie /nix/store/dcw0z7gr…-cdx-temoin-n-echec-e3 ; présente au départ : non
+    | ne: jeton 00440fee-ef87-4efc-aba8-9f58975a36fd
+    | ne: fin, code 1
+  chemin /nix/store/dcw0z7gr…-cdx-temoin-n-echec-e3 : présent, invalide, 1 fichier(s), jeton 00440fee-ef87-4efc-aba8-9f58975a36fd ; dossier .chroot : absent
+  jeton du journal égal à celui du chemin : oui
+[2026-12-01T20:15:06Z] E4 : E1 reconstruite, son chemin invalide étant présent
+  avant : présent, invalide, 1 fichier(s), jeton 4c6ba773-91f9-48db-b699-61e34ad86197
+  code 1 ; durée 0 s ; « failed with exit code 1 » : 1 ; lignes « ne: » préfixées : 10
+    | ne: nsswitch.conf présent : hosts: files dns|services: files|
+    | ne: /etc : group hosts nsswitch.conf passwd resolv.conf services ssl
+    | ne: hosts : 20 lignes, sha256 daaddbed01602187
+    | ne: resolv.conf présent, lignes nameserver 1
+    | ne: services présent
+    | ne: store visible : 16 entrées
+    | ne: uid 1000 gid 100
+    | ne: sortie /nix/store/8m61q62d…-cdx-temoin-n-echec-e1 ; présente au départ : non
+    | ne: jeton f8b9de46-0cbd-4ed4-b519-918634e7917a
+    | ne: fin, code 1
+  chemin /nix/store/8m61q62d…-cdx-temoin-n-echec-e1 : présent, invalide, 1 fichier(s), jeton f8b9de46-0cbd-4ed4-b519-918634e7917a ; dossier .chroot : absent
+  jeton de E4 égal à celui du chemin : oui ; différent de celui de E1 : oui
+[2026-12-01T20:15:06Z] fin
+CODE DE SORTIE 0
+2026-12-01T20:15:06Z
