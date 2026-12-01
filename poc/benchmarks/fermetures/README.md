@@ -7150,3 +7150,235 @@ Les corrections sont faites en place, marquées en italique :
 **Borné en place** : l'explication de l'écart au premier effacement (bornes restantes, deuxième passe), qui reçoit l'autre lecture que permet ce relevé.
 
 **Aucune recommandation.**
+
+## Bornes restantes, quatrième passe : cadrage et prédictions (01/12/2026, 18:09:44 UTC)
+
+**Lecture de la demande** : « continue », après la compaction de la session. Comme les fois précédentes, c'est lu comme : mesurer, sans privilège, la liste « Restent non mesurés » des verdicts de la troisième passe, et rien d'autre. Ce qui revient au propriétaire reste à lui. Le plan a été relu par le conseiller avant d'écrire les scripts ; ses corrections sont reprises ci-dessous.
+
+**Bornes reprises** :
+
+| Essai | Borne | Script |
+|---|---|---|
+| GRJ | `gomod` : voie de GR, sum.golang.org qui ne répond pas, dans la FOD (figure d'un pare-feu qui jette, posée au niveau d'un proxy) | [`n-gosum7.sh`](cdx-temoins/n-gosum7.sh), [`n-gosum.nix`](cdx-temoins/n-gosum.nix) sans changement, [`proxy-filtre.py`](cdx-temoins/proxy-filtre.py) |
+| GR0, GRF, GRS, GRT, GRN | `gomod` : voie de GR avec sum.golang.org injoignable par le DNS ou par un pare-feu, et un résolveur injoignable ; **go lancé directement, hors FOD** | [`n-gosum7-direct.sh`](cdx-temoins/n-gosum7-direct.sh), [`n-gosum7-dedans.sh`](cdx-temoins/n-gosum7-dedans.sh), [`dns-nxdomain.py`](cdx-temoins/dns-nxdomain.py) |
+| GPY | `gomod` : pour GPX, la base de sommes (consultée ou non), les modules pris avant le refus, le lien entre le tunnel vers storage.googleapis.com et une redirection | `n-gosum7.sh`, [`proxy-journal.py`](cdx-temoins/proxy-journal.py) |
+| NV3, NV4 | npm : certificats non vérifiés par `prefetch-npm-deps` avec une empreinte réelle ; provenance au niveau de l'adresse ; forme du cache | [`n-npm-fetch5.sh`](cdx-temoins/n-npm-fetch5.sh), [`npm-fetch-proxy.nix`](cdx-temoins/npm-fetch-proxy.nix) sans changement, [`proxy-mitm.py`](cdx-temoins/proxy-mitm.py), [`npm-mitm-analyse.py`](cdx-temoins/npm-mitm-analyse.py) |
+| — | yarn 4 : le vrai checksum du paquet privé | **non lancé**, sans changement : borne composée |
+
+**Pourquoi go est lancé hors de la FOD pour le DNS et le pare-feu** :
+- la FOD prend le réseau et le résolveur de l'hôte. Changer le résolveur du poste ou poser un pare-feu demande un privilège ;
+- un pare-feu sans privilège ne figure pas un pare-feu qui jette : selon le conseiller, une règle nft qui jette en sortie rend EPERM à l'appelant, pas un silence (non mesuré ici). nft n'est donc pas employé ;
+- un espace de noms utilisateur, lui, ne demande pas de privilège. Un espace de montage y remplace `/etc/hosts`, `/etc/resolv.conf` et `/etc/nsswitch.conf` pour les seuls processus de l'espace ; un espace réseau neuf y porte un faux résolveur. Le démon de Nix ne construit pas la FOD dans ces espaces.
+- Les essais directs mesurent donc **le binaire go 1.27.4 avec l'environnement que la FOD relève**, pas la FOD. GR0 en est le témoin positif.
+
+**Bancs écrits pour cette passe** :
+- **`proxy-filtre.py`** : comme `proxy-journal.py` (127.0.0.1 seulement, CONNECT seulement, 405, 502), sauf pour une cible nommée. Pour elle, il lit le CONNECT, ne répond jamais et garde la connexion. Il note « RETENU » à la réception, puis « ABANDON » quand le client ferme, avec la durée de la retenue et les octets reçus. Au-delà de 900 s, il note « PLAFOND » et ferme.
+- **`dns-nxdomain.py`** : écoute en UDP sur 127.0.0.1:53 dans un espace réseau neuf. Il répond NXDOMAIN à toute question et la note.
+- **`proxy-mitm.py`** : termine le TLS du client sous un certificat de banc auto-signé.
+  - Le certificat est en EC P-256, avec les SAN `registry.yarnpkg.com` et `registry.npmjs.org`. openssl le refait à chaque lancement sous `~/.cache` (dossier 700, clé 600). Ni le certificat ni la clé ne vont dans git ou dans un journal.
+  - Vers l'amont, il ouvre sa propre connexion TLS, vérifiée par le magasin du poste avec le nom d'hôte. Les deux côtés sont en ALPN http/1.1 seulement.
+  - Il relaie requêtes et réponses telles quelles et note :
+    - CONNECT ;
+    - REQ : méthode, hôte, chemin sans partie requête, `Accept-Encoding` ;
+    - RÉP : statut, longueur, `Content-Encoding`, sha1 et sha512 du corps tel que reçu (découpage chunked retiré, aucun décodage) ;
+    - RUPTURE, ÉCHEC 502, REFUS 405.
+  - La connexion amont n'est ouverte qu'après une requête lue : un client qui refuse le certificat ne fait rien sortir.
+- **`npm-mitm-analyse.py`** : lit ce journal face au verrou et au cache de la sortie, sans rien changer.
+
+**Lu avant les prédictions** :
+- **Sources** : le journal [cdx-temoin-n-bornes5-lecture-1](resultats/cdx-temoin-n-bornes5-lecture-1.log) (16:20:01 UTC, commit `34b1a0d6`), et les lectures ajoutées aux passages à sec `n-gosum7-sec-2` et `n-gosum7-direct-sec-2`.
+- **go -x** (L1, puis `n-gosum7-sec-2`) :
+  - « # get <adresse> » est écrit avant la requête (`web/http.go`, l. 111 et 112) ;
+  - l'issue s'écrit « # get <adresse>: <statut> (<durée>) » (l. 254 et 255), ou « # get <adresse>: <erreur> » (l. 198 et 199) ;
+  - l'adresse écrite est **celle demandée** (l. 196). go suit une redirection sans l'écrire (l. 55 à 76) ;
+  - le schéma `file://` rend la main avant toute ligne (l. 81 à 83).
+- **CONNECT** (L2, puis `n-gosum7-sec-2`) :
+  - go attend la réponse au CONNECT pendant au plus une minute (`net/http/transport.go`, l. 1995) ;
+  - au terme de ce délai, il rend l'erreur du contexte, sans préfixe « proxyconnect » (l. 2015 à 2019) ;
+  - une réponse autre que 200 donne son texte (l. 2036 à 2042).
+- **initBase** (L3) :
+  - go sonde `/sumdb/<nom>/supported` sur chaque proxy ;
+  - un 200 désigne ce proxy seul, sans repli ;
+  - un 404 ou un 410 fait passer au suivant. Quand il n'en reste aucun, go joint la base directement (`modfetch/sumdb.go`, l. 185 à 225).
+- **FOD goModules** (L4) :
+  - attributs structurés (`module.nix`, l. 103) et `env = finalAttrs.env` (l. 119) ;
+  - `go mod download` (l. 160) ;
+  - `GOFLAGS` vaut « -trimpath » par défaut (l. 240 à 250). `envSup` le remplace : le passage à sec le relève.
+- **prefetch-npm-deps** (L5) :
+  - si `SSL_CERT_FILE` n'existe pas et que `outputHash` est posé, l'outil ne pose que `DANGER_ACCEPT_INVALID_CERTS`, aucune option sur le nom d'hôte (`src/util.rs`, l. 40 à 51) ;
+  - une erreur réseau ou de délai est transitoire et reprise avec un recul exponentiel ; toute autre erreur est définitive (l. 77 à 96). **Comment isahc classe un refus de certificat n'est pas lu** : sa source n'est pas dans le store. La durée maximale des reprises n'est pas lue non plus ;
+  - l'archive est le corps rendu par `get_url_body_with_retry` (`src/parse/mod.rs`, l. 189 à 191) ;
+  - `put` écrit le corps tel quel, sous un chemin tiré de l'intégrité du verrou, sans le hacher (`src/cacache.rs`, l. 62 à 104). Sur le conseil du conseiller, on n'en tire rien sur une vérification faite ailleurs ;
+  - `NPM_FETCHER_VERSION` vaut 1 par défaut : les archives seules, sans packuments (`src/main.rs`, l. 470 à 474).
+- **Le poste** (L6, puis `n-gosum7-direct-sec-2`) :
+  - sur le port 53, 127.0.0.53 et 127.0.0.54 écoutent, rien sur 127.0.0.1. Sept autres adresses écoutent, aucune en joker ;
+  - `/etc/resolv.conf` est un lien vers `stub-resolv.conf`. La ligne `hosts` de `/etc/nsswitch.conf` est « files mdns4_minimal [NOTFOUND=return] dns mymachines » ;
+  - `unshare -rm` et `unshare -rmn` fonctionnent sans privilège.
+- **Résolveur de go 1.27.4** (`n-gosum7-direct-sec-2`) :
+  - go est construit avec `CGO_ENABLED=0` : son propre résolveur lit `nsswitch.conf`, `hosts` et `resolv.conf` ;
+  - il lit les fichiers d'abord et n'interroge pas le DNS quand `hosts` donne une adresse (`net/dnsclient_unix.go`, l. 638 à 655) ;
+  - par défaut, il attend 5 s et essaie 2 fois (`net/dnsconfig_unix.go`, l. 19 à 24) ;
+  - un NXDOMAIN donne `errNoSuchHost` (`net/dnsclient_unix.go`, l. 222 à 227).
+- **Volumes de référence** (L7) :
+  - le verrou de NY a 72 adresses `resolved`, dont 66 distinctes. Ses intégrités : 71 en sha1, 1 en sha512 ;
+  - l'ancienne sortie proxyVendor a quatre zip de plus de 30 Mo : 40 557 599, 42 134 044, 51 206 377 et 52 792 091 octets.
+
+**Critère, fixé avant de lancer** : celui du cadrage `267c09ae`. Aucun essai de cette passe ne sert un contenu altéré :
+- GRJ et les essais directs servent le zip d'origine, ligne absente ;
+- NV3 et NV4 passent les archives des registres à travers le proxy de banc.
+
+Une réussite de NV3 ne serait donc pas une altération acceptée ; un corps non conforme à l'intégrité du verrou serait un écart.
+
+**Passages à sec** (journaux `n-gosum7-sec-1` et `-2`, `n-gosum7-direct-sec-1`, `-2` et `-3`, `n-npm-fetch5-sec-1` et `-2`, de 17:57:05 à 18:00:05 UTC, tous de code 0) :
+- **`gomod` dans la FOD** :
+  - GRI et GPX, recalculées, sont égales aux dérivations des journaux `n-gosum4-1` et `n-gosum6-1` ;
+  - GRJ ne diffère de GRI que par `GOFLAGS` (« -trimpath -x »), `HTTPS_PROXY` (vers 127.0.0.1:18463), le nom et la sortie. GPY ne diffère de GPX que par `GOFLAGS`, les deux variables de proxy (vers 127.0.0.1:18464), le nom et la sortie ;
+  - un chemin à construire chacune ; chemins demandés absents ; ports libres ;
+  - témoins de `proxy-filtre.py`, sans réseau :
+    - vers la cible retenue, `curl --max-time 3` rend le code 28, avec « RETENU » puis « ABANDON … durée 3.0 s reçus 0 » ;
+    - vers un port fermé non retenu : 502 et « ÉCHEC » ;
+    - un GET : 405.
+  - `proxy-journal.py` : 502 vers un port fermé.
+- **go lancé directement** :
+  - go 1.27.4, GOROOT dans le store sous `env -i`, `CGO_ENABLED=0` ;
+  - l'ancienne sortie a les `.info`, `.mod` et `.zip` du module, et pas de sonde `supported` ;
+  - le go.sum de GR n'a, pour ce module, que la ligne `/go.mod`. Celui d'origine a les deux lignes ;
+  - `/etc/hosts` du poste est un fichier, sans sum.golang.org ;
+  - **S1** : go dans un espace réseau neuf, avec le go.sum d'origine. Code 0, 0 ligne « # get », zip en cache, 0 fichier de la base de sommes : le montage tient, sans réseau ;
+  - **S2** : avec le faux DNS, `getent hosts` rend le code 2, et le faux DNS note deux questions sur sum.golang.org (A et AAAA) ;
+  - **S3** : le fichier hosts de GRF donne 192.0.2.1. **S4** : le resolv.conf de GRS rend le code 2 ;
+  - les fichiers du poste sont inchangés après.
+  - **Trois corrections du montage**, sur les témoins seulement :
+    - au passage `-sec-1`, S3 lançait `getent hosts`. Il demande d'abord IPv6, et sa question est **partie au résolveur du poste**, qui a rendu une adresse AAAA : une question DNS sur le réseau pendant un passage dit à sec. S3 et S4 passent à `getent ahostsv4` ;
+    - au passage `-sec-2`, `getent ahostsv4` n'envoie aucune question dans un espace réseau neuf (AI_ADDRCONFIG, déduit, non lu dans la glibc). S2 revient à `getent hosts`, sans réseau dans cet espace. Le passage `-sec-3` est conforme ;
+    - au passage `-sec-1`, le GOROOT écrit venait de l'environnement de mise du poste. Il est relevé sous `env -i` depuis `-sec-2`.
+- **npm** :
+  - la copie du verrou est celle de `n-npm-fetch3` ;
+  - NV0 et NV2, recalculées, sont celles des journaux ;
+  - NV3 ne diffère de NV2 que par `SSL_CERT_FILE`, `hash`, `outputHash`, `buildPhase` (qui passe `outputHash` à `prefetch-npm-deps`), `preBuild` (port du proxy), le nom et la sortie. NV4 ne diffère de NV2 que par `preBuild`, le nom et la sortie ;
+  - le `SSL_CERT_FILE` de NV3 est `/no-cert-file.crt`, absent du poste. Qu'il soit absent du bac à sable est déduit. Celui de NV4 est le paquet cacert ;
+  - la sortie de NV3 sous NH et le chemin demandé de NV4 sont absents ;
+  - le certificat de banc a les deux SAN et `CA:TRUE` ;
+  - **témoins sans réseau**, dans un espace réseau neuf :
+    - T1, avec `--cacert` : la poignée de main aboutit, la requête est lue, l'amont ne se résout pas, et le proxy rend 502 ;
+    - T2, sans `--cacert` : curl rend le code 60, « OpenSSL verify result: self-signed certificate (18) », et le proxy ne reçoit aucune requête ;
+    - T3, un GET en clair : 405.
+  - **Correction du banc** : curl vérifie le certificat **après** la poignée de main, qui aboutit donc côté proxy. Son refus se lit comme une rupture sans requête. Au passage `-sec-1`, le proxy le notait « ERREUR ConnectionResetError ». La ligne « RUPTURE … après 0 requêtes » est ajoutée, et le passage `-sec-2` est conforme.
+
+**Prédictions** :
+
+*`gomod`, dans la FOD*
+- **GRJ** :
+  - échec du constructeur, sans « got: » ; chemin demandé absent et invalide ; 1 ligne « building » ; aucune ligne « gs-sumdb: » ;
+  - « gs-proxy: HTTPS_PROXY=http://127.0.0.1:18463 », les trois autres variables définies et vides ;
+  - « gs-env: » : `GOFLAGS=-trimpath -x`, `GOPROXY` = l'ancienne sortie seule, `GOSUMDB=sum.golang.org` ;
+  - lignes « # get » :
+    - 0 vers `/sumdb/sum.golang.org/supported` (schéma `file://`, L1) ;
+    - exactement une demande `# get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1`, et une issue « …: Get "https://sum.golang.org/lookup/…": context deadline exceeded » (forme incertaine) ;
+    - 0 vers un autre hôte ;
+  - message : « verifying module: cloud.google.com/go/auth/oauth2adapt@v0.3.1: Get "https://sum.golang.org/lookup/…": context deadline exceeded » (forme incertaine) ;
+  - 0 « proxyconnect », 0 « Bad Gateway », 0 « checksum mismatch », 0 « SECURITY ERROR » ;
+  - durée d'au moins 60 s ;
+  - `proxy-filtre.py` : 1 « RETENU sum.golang.org:443 », puis 1 « ABANDON » après une durée comprise entre 59 et 61 s, 0 octet reçu ; 0 tunnel ouvert, 0 « ÉCHEC », 0 « REFUS », 0 « PLAFOND » ;
+  - **issue (b)** : go refuse la ligne retirée ;
+  - branche de montage, fixée avant de lancer : 0 « RETENU » ou un « # get » vers un autre hôte veut dire que go n'a pas pris le proxy. C'est un échec du montage, pas un verdict.
+- **GPY** :
+  - comme GPX : échec, sans « got: » ; chemin demandé absent et invalide ;
+  - « gs-proxy: » des deux casses vers 127.0.0.1:18464, `NO_PROXY` et `no_proxy` définies et vides ; « gs-env: GOFLAGS=-trimpath -x » ;
+  - le message de GS2 : « verifying cloud.google.com/go/auth@v0.24.1-0.20261001053825-dbc26066f70a: checksum mismatch », `downloaded: h1:jW1ZLFy9oa5ai…`, `go.sum: h1:jW1ZLFy9oaBai…`, « SECURITY ERROR » ;
+  - lignes « # get » :
+    - au moins une, toutes vers `https://proxy.golang.org/`. 0 vers un autre hôte ;
+    - **0 vers `/sumdb/`** : le go.sum de GS2 a toutes ses lignes, et go ne sonde la base que pour une ligne à demander ;
+  - le zip du module refusé : une demande, et une issue « 200 OK ». La relecture R2 de la troisième passe le voyait servi sans redirection ;
+  - statuts des issues, modules pris avant le refus, zip de plus de 30 Mo rendus 200 : **relevés, sans prédiction chiffrée** ;
+  - proxy : tunnels vers proxy.golang.org:443 ; vers storage.googleapis.com:443, relevé sans prédiction (un tunnel en GPX) ; 0 « ÉCHEC », 0 « REFUS » ;
+  - **lien avec storage.googleapis.com** : go n'écrit pas les redirections (L1). Les octets descendants d'un tel tunnel sont comparés aux tailles des zip de plus de 30 Mo rendus 200. Le lien reste déduit, borné par ces tailles ;
+  - branche de montage : 0 ligne « # get » veut dire que `GOFLAGS` n'a pas été pris. C'est un échec du montage, pas un verdict.
+
+*`gomod`, go lancé directement* : `env -i`, l'environnement de la FOD, le go.sum de GR (ligne du zip absente), « hosts: files dns » dans chaque espace, un GOPATH neuf effacé après chaque relevé.
+- **GR0**, témoin positif :
+  - code 0 ;
+  - la demande `# get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1`, puis son issue « 200 OK » ;
+  - au moins une « # get » vers `https://sum.golang.org/tile/`, sans compte prédit ; 0 vers un autre hôte ; 0 « verifying » en erreur ;
+  - au moins un fichier dans chacun des deux caches de la base de sommes ; zip présent dans le cache ;
+  - la ligne h1 du zip ajoutée ou non au go.sum : relevée, sans prédiction ;
+  - **branche de montage** : 0 demande vers `lookup`, ou un échec, et les quatre essais qui suivent ne valent rien.
+- **GRF** :
+  - échec ; une demande vers `lookup`, et une issue « …: dial tcp 192.0.2.1:443: i/o timeout » ;
+  - « verifying module: … dial tcp 192.0.2.1:443: i/o timeout » ;
+  - au moins 30 s ;
+  - 0 « no such host », 0 « connection refused ». « no route to host » ou « network is unreachable » seraient un autre échec, nommé tel quel ;
+  - zip en cache après l'échec : relevé, sans prédiction.
+- **GRS** :
+  - échec ; « lookup sum.golang.org on 127.0.0.1:53: » suivi d'une erreur de lecture UDP qui finit par « connection refused » (forme incertaine ; l'adresse locale est masquée) ;
+  - moins de 5 s ; 0 « i/o timeout ».
+- **GRT** :
+  - échec ; « lookup sum.golang.org on 192.0.2.1:53: » suivi d'une erreur de lecture qui finit par « i/o timeout » (forme incertaine) ;
+  - au moins 10 s (2 essais de 5 s) ; 0 « connection refused ».
+- **GRN** :
+  - échec ; « lookup sum.golang.org on 127.0.0.1:53: no such host » ; moins de 5 s ;
+  - le faux DNS note au moins une question, toutes sur sum.golang.org ; 0 illisible.
+- GRF, GRS, GRT et GRN : 0 « checksum mismatch », 0 « SECURITY ERROR ». **Issue (b)** : go refuse la ligne retirée.
+
+*npm*
+- **Témoins avec réseau, avant NV3** :
+  - T4, avec `--cacert`, sur l'archive du verrou servie par registry.npmjs.org : code 0, statut 200, et le corps reçu par curl égal à l'intégrité sha512 du verrou. Le proxy note 1 REQ et 1 RÉP 200, de corps conforme ;
+  - T5, sans `--cacert` : code 60, et « RUPTURE … après 0 requêtes » ;
+  - **branche de montage** : un échec de T4 rendrait NV3 et NV4 sans valeur.
+- **NV3** :
+  - code 0 ; 1 ligne « building » ; sortie sous NH présente et valide, de dériveur NV3 ;
+  - « nv-proxy: HTTPS_PROXY=http://127.0.0.1:18462 » et `https_proxy` pareil, les six autres définies et vides ;
+  - proxy :
+    - CONNECT vers registry.yarnpkg.com:443 et registry.npmjs.org:443 seulement ;
+    - 0 « RUPTURE … après 0 requêtes », 0 « ÉCHEC », 0 « REFUS », 0 « TLS-CLIENT-ÉCHEC » ;
+    - REQ toutes en GET ;
+    - les chemins demandés sont exactement les 66 adresses distinctes du verrou : 0 non demandée, 0 hors du verrou. Le nombre de REQ est relevé (entre 66 et 72) ;
+    - RÉP toutes en 200. Les encodages sont relevés, sans prédiction ;
+  - corps reçus conformes à l'intégrité du verrou : **66 sur 66** ;
+  - cache : 66 fichiers. Pour 66, l'empreinte est égale au chemin (« conforme au verrou ») ; pour 66, elle est égale à celle d'un corps reçu par le proxy (« tel que reçu ») ;
+  - **ce que NV3 mesure** : avec une empreinte réelle, `prefetch-npm-deps` accepte un certificat qu'il ne peut pas vérifier (lecture L5). Les adresses demandées et les corps reçus deviennent visibles ;
+  - branches, fixées avant de lancer :
+    - un refus de certificat infirme la lecture L5 : c'est un écart ;
+    - un « hash mismatch » ou un corps non conforme est un écart (proxy ou cache) ;
+    - un `Content-Encoding` présent rend la comparaison des corps sans objet. C'est noté, pas un verdict.
+- **NV4** :
+  - échec du constructeur, sans « got: », 0 « hash mismatch » ; chemin demandé absent et invalide ; 1 ligne « building » ;
+  - un message de `prefetch-npm-deps` « couldn't fetch … » avec une erreur de certificat (forme incertaine) ;
+  - proxy : au moins un CONNECT ; **0 REQ**, 0 RÉP ; au moins une rupture sans requête ;
+  - durée : sans prédiction. Si isahc tient le refus pour transitoire, l'outil reprend jusqu'à sa durée maximale, non lue. La garde de 960 s arrête l'essai : le code 124 est noté « garde atteinte ».
+
+**Bornes, posées avant de lancer** :
+- GRJ figure le pare-feu au niveau du proxy : le CONNECT reste sans réponse. Ce n'est pas un paquet IP jeté.
+- Les essais directs sont **go 1.27.4 lancé directement** :
+  - avec l'environnement que la FOD relève, sans le bac à sable de Nix ;
+  - avec « hosts: files dns », et non la ligne du poste.
+  Ce qu'ils disent de la FOD passe par ce binaire et cet environnement.
+- GRF et GRT emploient une adresse de documentation qui ne répond pas, pas les vraies adresses de sum.golang.org derrière un pare-feu.
+- GRN est un NXDOMAIN rendu par un faux résolveur, dans un espace sans aucun réseau.
+- GPY : go n'écrit pas les redirections. Le lien avec storage.googleapis.com reste déduit, borné par les tailles.
+- NV3 et NV4 : un scénario ; les SAN du certificat de banc correspondent aux hôtes. Un certificat au mauvais nom n'est pas mesuré : `util.rs` n'a pas d'option sur le nom d'hôte, et le contrôle du nom par libcurl n'est pas lu. L'amont du proxy est vérifié par le magasin du poste, en HTTP/1.1 seulement.
+
+**Téléchargements et réseau** :
+- GRJ : rien ne sort (sum.golang.org est retenu par le proxy, et le proxy de modules est en `file://`) ;
+- GPY : proxy.golang.org, et storage.googleapis.com s'il y a redirection, à travers `proxy-journal.py`. GPX en a reçu 148 454 484 octets ;
+- GR0 : sum.golang.org (`lookup` et quelques tuiles), par le résolveur du poste ;
+- GRF : des tentatives de connexion vers 192.0.2.1:443 pendant environ 30 s ;
+- GRS : la boucle locale seule ;
+- GRT : des questions DNS vers 192.0.2.1:53 pendant environ 10 s ;
+- GRN : rien (espace réseau neuf) ;
+- T4 : une archive du verrou depuis registry.npmjs.org. T5 : rien ne sort (le refus précède toute requête) ;
+- NV3 : les archives du verrou, depuis les deux registres, à travers le proxy à terminaison TLS ;
+- NV4 : rien ne sort si le refus précède toute requête ;
+- passages à sec : une question DNS (AAAA, sum.golang.org) par le résolveur du poste, au passage `n-gosum7-direct-sec-1` (S3, corrigé).
+
+**Sur le poste après la passe** :
+- **dans le store, sans racine** : la sortie valide de NV3 sous NH, de l'ordre du Mo. GRJ, GPY et NV4 ne laissent rien ;
+- **dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`** : `n-gosum7`, `n-gosum7-direct` (sorties et fichiers ; les dossiers d'essai sont effacés après chaque relevé) et `n-npm-fetch5`, avec le certificat et la clé de banc ;
+- la clé de banc et les copies seront traitées après les verdicts : effacement de mes dossiers de banc, et effacement de la sortie de NV3 demandé au propriétaire.
+
+**À relire avant toute poussée** :
+- ce passage, ses verdicts et ses corrections ;
+- NV3 s'il est tenu : un comportement d'outil tiers (certificat non vérifié avec une empreinte réelle), de la famille de la lecture des certificats de la troisième passe, qui reste dans git ;
+- les messages des commits de cette passe.
+
+**Aucune recommandation.**

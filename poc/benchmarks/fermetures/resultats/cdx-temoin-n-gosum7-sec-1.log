@@ -1,0 +1,32 @@
+2026-12-01T17:57:05Z
+[2026-12-01T17:57:05Z] mode sec
+  go.sum de GR : présent, lignes h1 du zip du module : 0 ; go.sum de GS2 : présent
+  GRI recalculée égale à celle du journal n-gosum4-1 : oui
+  GPX recalculée égale à celle du journal n-gosum6-1 : oui
+  clés qui diffèrent entre GRI et GRJ : GOFLAGS HTTPS_PROXY name nom_drv out
+  clés qui diffèrent entre GPX et GPY : GOFLAGS HTTPS_PROXY https_proxy name nom_drv out
+  grj : /nix/store/1s38ml6yrdvw69skf7c6j56mliw2i49s-cdx-temoin-n-gosum-grj-go-modules.drv ; à construire 1 ; GOFLAGS « -trimpath -x » ; HTTPS_PROXY « http://127.0.0.1:18463 » ; https_proxy « non posée »
+    chemin demandé /nix/store/xxah11q6…-cdx-temoin-n-gosum-grj-go-modules : absent
+  gpy : /nix/store/0k6nfgjl65mj3hi5v0jv0virqqgm2w51-cdx-temoin-n-gosum-gpy-go-modules.drv ; à construire 1 ; GOFLAGS « -trimpath -x » ; HTTPS_PROXY « http://127.0.0.1:18464 » ; https_proxy « http://127.0.0.1:18464 »
+    chemin demandé /nix/store/fms2mfza…-cdx-temoin-n-gosum-gpy-go-modules : absent
+  ports à l'écoute : 18459 0 ; 18465 0 ; 18463 0 ; 18464 0
+[2026-12-01T17:57:09Z] témoins de proxy-filtre.py, sans réseau (cible retenue : 127.0.0.1:18459)
+  proxy-filtre.py : port 18463 à l'écoute : 1
+  CONNECT vers la cible retenue, curl --max-time 3 : code 28 ; 4 s ; curl: (28) Connection timed out after 3001 milliseconds
+  CONNECT vers 127.0.0.1:18465 (fermé, non retenu) : curl code 7 ; curl: (7) CONNECT tunnel failed, response 502
+  GET par le proxy : curl code 0 ; statut 405
+  proxy de banc arrêté ; port 18463 à l'écoute : 0
+    | écoute 127.0.0.1:18463, cible retenue 127.0.0.1:18459
+    | n1 RETENU 127.0.0.1:18459
+    | n1 ABANDON 127.0.0.1:18459 durée 3.0 s reçus 0
+    | n2 ÉCHEC 127.0.0.1:18465 ConnectionRefusedError (502)
+    | n3 REFUS méthode GET (405)
+[2026-12-01T17:57:14Z] témoins de proxy-journal.py, sans réseau
+  proxy-journal.py : port 18464 à l'écoute : 1
+  CONNECT vers 127.0.0.1:18459 (fermé) : curl code 7 ; curl: (7) CONNECT tunnel failed, response 502
+  proxy de banc arrêté ; port 18464 à l'écoute : 0
+    | écoute 127.0.0.1:18464
+    | n1 ÉCHEC 127.0.0.1:18459 ConnectionRefusedError (502)
+[2026-12-01T17:57:14Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T17:57:14Z

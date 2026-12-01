@@ -1,0 +1,33 @@
+2026-12-01T17:59:19Z
+[2026-12-01T17:59:19Z] mode sec ; « got: » de NV0 (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch5/src
+  verrou identique à celui de n-npm-fetch3 : oui
+  NV0 recalculée égale à NF0 (journal cdx-temoin-n-npm-fetch2-1.log) : oui
+  NV2 recalculée égale à celle du journal cdx-temoin-n-npm-fetch4-1.log : oui
+  NV3 : /nix/store/6z5j0i80qd06zxyd1ab6al7mv09n011z-cdx-temoin-n-npm-nv3-npm-deps.drv
+  NV4 : /nix/store/pdfc9cvnk91g3l9wzzzh6gn7fhjqs2hx-cdx-temoin-n-npm-nv4-npm-deps.drv
+  attributs structurés : NV3 false, NV4 false
+  clés d'env qui diffèrent entre NV2 et NV3 : SSL_CERT_FILE buildPhase hash name out outputHash preBuild
+  clés d'env qui diffèrent entre NV2 et NV4 : name out preBuild
+  nv3 : SSL_CERT_FILE /no-cert-file.crt (présent sur le poste : non) ; outputHash sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; port du proxy dans preBuild : HTTPS_PROXY=http://127.0.0.1:18462
+  nv4 : SSL_CERT_FILE /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt (présent sur le poste : oui) ; outputHash sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; port du proxy dans preBuild : HTTPS_PROXY=http://127.0.0.1:18462
+  sortie de NV3 sous NH /nix/store/rhw9s654…-cdx-temoin-n-npm-nv3-npm-deps : absente ; égale à celle de la dérivation : oui ; chemin demandé de NV4 /nix/store/dkfcf452…-cdx-temoin-n-npm-nv4-npm-deps : absent
+  adresses resolved du verrou : 72, distinctes 66
+  port à l'écoute : 18462 0
+  certificat de banc : openssl code 0 ; subject=CN=banc-mitm-fermetures ; SAN  DNS:registry.yarnpkg.com, DNS:registry.npmjs.org ; basicConstraints  CA:TRUE ; clé : droits 600, dossier 700
+[2026-12-01T17:59:22Z] témoins du proxy à terminaison TLS, sans réseau (espace réseau neuf, lo seule)
+  T1, --cacert du certificat de banc : curl code 0 ; statut 502 ; 
+  T2, magasin du poste seul : curl code 60 ; statut 000 ; curl: (60) SSL certificate OpenSSL verify result: self-signed certificate (18)
+  T3, GET en clair par le proxy : curl code 0 ; statut 405
+  code de unshare : 143
+    | écoute 127.0.0.1:18462
+    | n1 CONNECT registry.npmjs.org:443
+    | n1 REQ GET registry.npmjs.org /temoin-banc ae=aucun
+    | n1 ÉCHEC registry.npmjs.org:443 gaierror (502)
+    | n1 FERMÉ registry.npmjs.org:443 requêtes 1
+    | n2 CONNECT registry.npmjs.org:443
+    | n2 ERREUR ConnectionResetError
+    | n3 REFUS méthode GET (405)
+[2026-12-01T17:59:23Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T17:59:23Z
