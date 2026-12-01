@@ -1,0 +1,98 @@
+# rejeu-go-amont-bloc-banc.sh, 2026-12-01T21:09:17Z, dépôt 24a982f6
+## A  entrées
+OK   A1 rejeu-bloc.sh : sha256 : 3d557ae05ea42f9d91121a638fd19fa09d2f6c7ced7992c2100815ed8944cfc5
+OK   A2 shellcheck de rejeu-bloc.sh, code : 0
+OK   A3 scripts repris (REPRIS) modifiés hors commit : 0
+OK   A4 témoins de la 07d (sha256, 5 fichiers) : 5b509ad80388f748 b6b085acd858c0fc 5e83d7098d892281 c6d060dec3d68a6f 13572cb5848b0cbb
+## chargement des fonctions du script frère (extraites par texte, sans sa boucle d'appel)
+fonctions chargées : 15
+## R  réseau : attendus de charger_reseau contre les politiques versionnées
+OK   R0 charger_reseau, code : 0
+OK   R1 tâches:CNP:NP de charger_reseau = sélection calculée (5 tâches) : égal
+OK   R2 dépôts de charger_reseau couverts par la VerificationPolicy versionnée : 8 taches-plateforme/enforce
+## B  builder (B7)
+OK   B0 charger_builder, code : 0
+OK   B1 etape_pipeline chargée = variante sans E12 du banc B7 : True
+OK   B2 PipelineRun rendu = témoin de la 07d (jq -S) : égal
+## F  fermeture (B8)
+OK   F0 charger_fermeture, code : 0
+OK   F1 deux PipelineRuns rendus = témoins de la 07d (jq -S) : égal égal
+## D  deb (B10)
+OK   D0 charger_deb, code : 0
+OK   D1 deux PipelineRuns rendus = témoins de la 07d (jq -S) : égal égal
+OK   D2 PIPEGO, DIGEST_ATTENDU, pipego_rempli chargée : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 pipego_rempli
+## V  variantes (B11, B12, B14) contre celles des bancs
+OK   V0 variante_s4d3, code : 0
+OK   V1 s4d3 : diff avec la variante du banc B11 (retirées, ajoutées ; ligne h06) : 1 1 1
+OK   V2 variante_s6a, code : 0
+OK   V3 s6a : diff avec la variante du banc B12 (retirées, ajoutées ; lignes h06 et R) : 2 2 2
+OK   V4 variante_porte, code : 0
+OK   V5 porte : diff avec la variante du banc B14 (retirées, ajoutées ; lignes h, R et T) : 3 3 3
+  OK   variante de s4d3.sh : syntaxe
+  OK   variante de s6a.sh : syntaxe
+  OK   variante de porte-go-9.sh : lignes retirées, ajoutées : 6 0
+  OK   variante de porte-go-9.sh : syntaxe
+## E  VSA (B13)
+OK   E0 charger_vsa, code : 0
+OK   E1 chemins sous 07d/e9 restants : 0
+OK   E3 refus avant le push si le manifeste diffère de celui de git (passage 3) : 1
+OK   E2 copie du manifeste sous $T, lignes printf du manifeste contenues dans rejeu-go-4.sh : 1 1
+## O  ordre des références (passage 3)
+  OK   références citées avant d'être produites : 0
+OK   O1 ordre_references, code : 0
+       F_TACHES : prefetch-deb-sample-app.signee.yaml cite tekton/tasks/prefetch-deb@sha256:4dac0609, produit après
+  KO   références citées avant d'être produites : 1 (attendu : 0)
+OK   O2 témoin (groupes de 7fc9db05) : code ; références citées avant d'être produites : 1 1
+## K  commande de publication du packaging (passage 3)
+OK   K1 publier_une du script frère = celle de deb-go-4.sh (PKGV, TYPE, TAG4 substitués) : égal
+## L  partie locale de go (passage 3)
+  OK   archive (sha256) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+  OK   deux layouts locaux, même digest, égal à l'attendu : sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   L1 go_local, code ; lignes OK : 0 2
+## G  étape entree, jouée réellement sous le TAG banc-bloc-5
+  OK   dossier de travail du TAG absent : absent
+  OK   journaux du TAG : seul celui de cette étape : 0
+  OK   fuseau : décalage de l'époque 0 (TZ=Europe/Paris) : +01:00
+  OK   SOURCE_DATE_EPOCH : absente
+  OK   tkn (client) : 0.46.2
+  OK   oras : 1.3.6
+  OK   clé des tâches présente (test -s, jamais lue ici) : présente
+  OK   archive Go amont (sha256) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+  OK   prefetch-deb.signee.yaml (sha256) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+  OK   prefetch-deb.signee.yaml : signature acceptée
+  OK   preparer-deb.signee.yaml (sha256) : 5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f
+  OK   preparer-deb.signee.yaml : signature acceptée
+  OK   construire-builder.signee.yaml (sha256) : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+  OK   construire-builder.signee.yaml : signature acceptée
+  OK   preparer-builder.signee.yaml (sha256) : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+  OK   preparer-builder.signee.yaml : signature acceptée
+  OK   prefetch-deb-sample-app.signee.yaml (sha256) : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+  OK   prefetch-deb-sample-app.signee.yaml : signature acceptée
+  OK   builder-sbuild.signee.yaml (sha256) : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+  OK   builder-sbuild.signee.yaml : signature acceptée
+  OK   construire-deb.signee.yaml (sha256) : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+  OK   construire-deb.signee.yaml : signature acceptée
+  OK   sample-app-deb-4.signee.yaml (sha256) : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+  OK   sample-app-deb-4.signee.yaml : signature acceptée
+  OK   fichiers signés contrôlés : 8
+  OK   07d-deb-go126/pipeline-go.sh égal à HEAD : 0
+  OK   07d-deb-go126/fermeture-go.sh égal à HEAD : 0
+  OK   07d-deb-go126/construction-go-4.sh égal à HEAD : 0
+  OK   07d-deb-go126/rejeu-go-4.sh égal à HEAD : 0
+  OK   07d-deb-go126/porte-go-9.sh égal à HEAD : 0
+  OK   07d-deb-go126/entree-go.sh égal à HEAD : 0
+  OK   07d-deb-go126/deb-go-4.sh égal à HEAD : 0
+  OK   06-deb-sbuild/s4d3.sh égal à HEAD : 0
+  OK   06-deb-sbuild/s6a.sh égal à HEAD : 0
+  OK   07d-deb-go126/openbao-lien-go.sh égal à HEAD : 0
+  OK   07d-deb-go126/openpgp-go-4.sh égal à HEAD : 0
+  OK   07d-deb-go126/signes-go-4.sh égal à HEAD : 0
+  OK   07d-deb-go126/lien-go-4.py égal à HEAD : 0
+  OK   poc/packaging égal à HEAD : 0
+  OK   liste revue égale à HEAD : 0
+  OK   type de l'artefact de packaging (TYPE de deb-go-4.sh) : application/vnd.supply-chain.packaging-deb.v1
+  OK   références citées avant d'être produites : 0
+OK   G1 entree, code ; lignes KO : 0 0
+KO   G2 témoin sans ACCORD : code ; dernière ligne KO : 1 KO   accord nommé absent (ACC (attendu : 1 KO   accord nommé absent (ACCO)
+dossier du banc effacé : oui
+bilan : 30 OK, 1 KO

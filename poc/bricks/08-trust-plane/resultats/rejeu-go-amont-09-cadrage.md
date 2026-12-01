@@ -170,3 +170,15 @@ trouvé. `08-trust-plane/fuites.sh` (recherche dans Loki) n'a pas été modifié
     sous `banc-bloc-4` (code 0, 0 KO).
   - Additif daté du banc (passage 5) : `DEB_FICHIER_SHA` chargée ; référence de V3 = variante B12 plus les remplacements de `b12b`.
   - **Prédiction du passage 5** : 30 OK, 1 KO (G2 seul) ; V2 code 0 ; V3 `2 2 2`.
+
+## Bancs de non-régression : résultats (note de 2026-12-01T21:09:41Z)
+
+- **script frère, passage 5** ([journal](rejeu-go-amont-bloc-banc-5.log), 21:09:17Z, HEAD `24a982f6`) : **30 OK, 1 KO, conforme**
+  (G2 seul, défaut de troncature connu) ; V2 code 0, V3 `2 2 2`.
+- **branchement, passage 2** ([journal](rejeu-go-amont-branchement-banc-2.log), 21:09:19Z) : **46 OK, 0 KO, conforme** : liste `E` à
+  28 étapes ; sans `REJOUER_09`, mêmes appels qu'au passage 1 et une ligne de saut de la 09 ; avec `REJOUER_09=1`, les 28 étapes
+  dans l'ordre, la 09 après `porte` et avant M5b.
+
+**L'intégration de la 09 au rejeu est tenue à sec.** Restent, chacun sur accord nommé : l'exécution maintenant sous `go-amont-3`
+(clé Transit et politique, signature OpenPGP, écritures dans `signes/**`, deux signatures `lien`, commit de la clé publique),
+avec la réserve d'une reprise non outillée et le refus d'écrire dans Zot de 23:30 à 08:00 UTC.
