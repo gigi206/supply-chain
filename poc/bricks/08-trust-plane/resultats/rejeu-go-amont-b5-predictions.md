@@ -68,3 +68,26 @@ Si le script frère reprend le contrôle « références présentes dans Zot » 
 
 Non couvert : TLS, authentification et compte `poc-ecriture` du vrai Zot ; admission par Trusted Resources dans Tekton ;
 Kyverno.
+
+## Résultat (note de 2026-12-01T08:25:05Z)
+
+Passage unique lancé à 08:24:26Z, dépôt `d8b03e85`, journal [rejeu-go-amont-b5-banc.log](rejeu-go-amont-b5-banc.log) :
+91 OK, 1 KO, sortie 1. Le journal n'est pas réécrit et le banc n'est pas relancé.
+
+- Le KO est C3 de `sample-app-deb-4` : le contrôle cherchait `sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a…`
+  dans `construction-go-4.sh`, qui écrit `$REG/tekton/…` (l. 67). C'est une erreur du contrôle, pas de la mesure. Relu après
+  coup : la référence sans registre figure une fois dans `construction-go-4.sh` (l. 67), et la forme complète dans
+  `construction-go-4-bundle_pipeline.log` (l. 8) et `construction-go-4-signer_pipeline.log` (l. 13, BUNDLE PRÉDIT). Le script
+  frère épinglera `8ca3739a` en citant ces lignes.
+- Mesures porteuses toutes tenues :
+  - H : 24 sur 24. Sous `TZ` absente, les 8 digests sont ceux de la liste revue et des pipelines en service, sous deux tags,
+    avec la date de création `1970-01-01T01:00:00+01:00`.
+  - P : 8 sur 8 sous `TZ=Europe/Paris` explicite.
+  - U : 16 sur 16. Sous UTC, les 8 digests diffèrent, avec la date `1970-01-01T00:00:00Z`. Le contrôle du fuseau discrimine
+    pour chacun des 8 fichiers.
+  - C4 : les 19 références par digest sont égales à la liste épinglée.
+- Durée des poussées : 1 s. Place : 524 Kio (prédit : moins de 1 Mio). Le Zot jetable est arrêté et le dossier du banc
+  effacé (`find … -delete`).
+
+Verdict : **B5 tenue à sec**, sous réserve de la correction de C3. Le script frère portera `export TZ=Europe/Paris` et
+`unset SOURCE_DATE_EPOCH` en tête, et suivra le découpage B5a à B5d ci-dessus.

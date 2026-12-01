@@ -128,3 +128,25 @@ prennent une référence de bundle, un podTemplate et, pour le deb, `COMMIT` et 
   lancement, comme aujourd'hui.
 
 Suite de l'ordre de travail : B5, banc de republication dans un Zot jetable, comme M5b.
+
+## Additif (note de 2026-12-01T08:25:05Z) : B5 mesuré à sec
+
+Banc [rejeu-go-amont-b5-banc.sh](rejeu-go-amont-b5-banc.sh) dans un Zot jetable 2.1.22 sur loopback, prédictions et résultat dans
+[rejeu-go-amont-b5-predictions.md](rejeu-go-amont-b5-predictions.md) : 91 OK, 1 KO, qui vient du contrôle (C3, forme `$REG/…` de
+`construction-go-4.sh` l. 67) et non de la mesure.
+
+- Les 8 fichiers signés de git redonnent les digests en service, sous `TZ` absente (fuseau de l'hôte, `Europe/Paris`) comme
+  sous `TZ=Europe/Paris`, et en diffèrent tous sous UTC. Le script frère fixe donc `TZ=Europe/Paris` et retire
+  `SOURCE_DATE_EPOCH`, comme `m5b-republier.sh`. `commun.sh` et `rejeu.sh` ne fixent pas `TZ` : ils dépendent du fuseau de
+  l'hôte.
+- Attendus des pipelines, à épingler avec leur source : `271dbb2f…` (`pipeline-go-bundle.log` l. 10), `83169ee0…`
+  (`fermeture-go-bundle.log` l. 5), `8ca3739a…` (`construction-go-4.sh` l. 67, `construction-go-4-bundle_pipeline.log` l. 8).
+  Les tâches ont leur référence exacte dans `taches.yml`.
+- B5 n'est pas une étape unique si le contrôle « références présentes dans Zot » est gardé :
+  - B5a : tâches `4dac0609`, `588617b8`, `ee7e49ac`, `b4635986`, puis la pipeline `83169ee0`, après B1 ;
+  - B5b : pipeline `271dbb2f`, après B4 ;
+  - B5c : tâche `fc29f221`, après B7 ;
+  - B5d : pipeline `8ca3739a`, après B3, B8, B9 et B5c.
+- Non couvert : TLS, authentification et compte `poc-ecriture` du vrai Zot, admission par Trusted Resources, Kyverno.
+
+Suite de l'ordre de travail : B4, puis B6 à B11.

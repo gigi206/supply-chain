@@ -1,0 +1,113 @@
+# rejeu-go-amont-b5-banc.sh, 2026-12-01T08:24:26Z, dépôt d8b03e85
+## A  outils et environnement
+OK   A1 tkn (client) : 0.46.2
+OK   A2 crane : 0.20.6
+OK   A3 zot : v2.1.22-0-g6bbc7e5
+OK   A4 SOURCE_DATE_EPOCH : absente
+OK   A5 TZ héritée de l'hôte (celle de rejeu.sh) : absente
+OK   A6 décalage de l'époque 0, TZ absente : +01:00
+OK   A7 décalage de l'époque 0, TZ=UTC : +00:00
+## B  fonction bundle extraite de commun.sh
+commun.sh : sha256 92f640bdc4e7900c… ; fonction extraite : 5 lignes
+OK   B1 bundle contenue telle quelle dans commun.sh : True
+OK   B2 bundle : tkn bundle push vers REG_HOTE : 1
+OK   B3 bundle : digest lu par crane : 1
+OK   B4 bundle : ni TZ ni --ctime : 0
+OK   B5 config.json du banc : {}
+registre jetable : prêt (zot, http, 127.0.0.1:5079, adresse 127.0.0.1)
+## C  fichiers signés de git (8 ; hors périmètre : 07d-deb-go126/deb/sample-app-deb.signee.yaml, 517161f1)
+### 06-deb-sbuild/builder/prefetch-deb.signee.yaml
+OK   C1 sha256 du fichier : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   C2 annotation de signature présente : true
+OK   C3 tekton/tasks/prefetch-deb@4dac0609 dans taches.yml (référence exacte) : listée
+OK   C4 références par digest du contenu signé : amont/library/debian@7378260c
+### 06-deb-sbuild/deb/preparer-deb.signee.yaml
+OK   C1 sha256 du fichier : 5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f
+OK   C2 annotation de signature présente : true
+OK   C3 tekton/tasks/preparer-deb@588617b8 dans taches.yml (référence exacte) : listée
+OK   C4 références par digest du contenu signé : plateforme/outils-horodatage@c7bebae2,plateforme/outils-prefetch@68e0ae70
+### 07d-deb-go126/builder/construire-builder.signee.yaml
+OK   C1 sha256 du fichier : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   C2 annotation de signature présente : true
+OK   C3 tekton/tasks/construire-builder@ee7e49ac dans taches.yml (référence exacte) : listée
+OK   C4 références par digest du contenu signé : amont/library/debian@7378260c
+### 07d-deb-go126/builder/preparer-builder.signee.yaml
+OK   C1 sha256 du fichier : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   C2 annotation de signature présente : true
+OK   C3 tekton/tasks/preparer-builder@b4635986 dans taches.yml (référence exacte) : listée
+OK   C4 références par digest du contenu signé : plateforme/outils-horodatage@c7bebae2
+### 07d-deb-go126/deb/construire-deb.signee.yaml
+OK   C1 sha256 du fichier : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   C2 annotation de signature présente : true
+OK   C3 tekton/tasks/construire-deb@fc29f221 dans taches.yml (référence exacte) : listée
+OK   C4 références par digest du contenu signé : builds/builders/sbuild-debian13@627a3614
+### 07d-deb-go126/builder/builder-sbuild.signee.yaml
+OK   C1 sha256 du fichier : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   C2 annotation de signature présente : true
+OK   C3 sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8 écrit dans 07d-deb-go126/resultats/pipeline-go-bundle.log : 1
+OK   C4 références par digest du contenu signé : entrees/builders/go@2dfbca42,tekton/tasks/construire-builder@ee7e49ac,tekton/tasks/prefetch-deb@4dac0609,tekton/tasks/preparer-builder@b4635986,tekton/tasks/publier-image@d21931f3
+### 07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml
+OK   C1 sha256 du fichier : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+OK   C2 annotation de signature présente : true
+OK   C3 sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd écrit dans 07d-deb-go126/resultats/fermeture-go-bundle.log : 1
+OK   C4 références par digest du contenu signé : tekton/tasks/prefetch-deb@4dac0609,tekton/tasks/publier-fermeture@7fa92ad3
+### 07d-deb-go126/deb/sample-app-deb-4.signee.yaml
+OK   C1 sha256 du fichier : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   C2 annotation de signature présente : true
+KO   C3 sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af écrit dans 07d-deb-go126/construction-go-4.sh : 0 (attendu : 1)
+OK   C4 références par digest du contenu signé : builds/fermetures/sample-app-deb@e47f8719,builds/fermetures/sample-app-sources@50dc73f7,entrees/sample-app/packaging-deb@d4b7f14c,tekton/tasks/construire-deb@fc29f221,tekton/tasks/preparer-deb@588617b8,tekton/tasks/publier-image@d21931f3
+références par digest, total des 8 fichiers : 19
+## H  TZ absente (fuseau de l'hôte), tags rejeu puis banc2
+OK   H1 prefetch-deb.signee.yaml (tekton/tasks/prefetch-deb:rejeu) : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   H2 prefetch-deb.signee.yaml (tekton/tasks/prefetch-deb:banc2) : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   H3 prefetch-deb.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+OK   H1 preparer-deb.signee.yaml (tekton/tasks/preparer-deb:rejeu) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   H2 preparer-deb.signee.yaml (tekton/tasks/preparer-deb:banc2) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   H3 preparer-deb.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+OK   H1 construire-builder.signee.yaml (tekton/tasks/construire-builder:rejeu) : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   H2 construire-builder.signee.yaml (tekton/tasks/construire-builder:banc2) : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   H3 construire-builder.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+OK   H1 preparer-builder.signee.yaml (tekton/tasks/preparer-builder:rejeu) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   H2 preparer-builder.signee.yaml (tekton/tasks/preparer-builder:banc2) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   H3 preparer-builder.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+OK   H1 construire-deb.signee.yaml (tekton/tasks/construire-deb:rejeu) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   H2 construire-deb.signee.yaml (tekton/tasks/construire-deb:banc2) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   H3 construire-deb.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+OK   H1 builder-sbuild.signee.yaml (tekton/pipelines/builder-sbuild:rejeu) : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   H2 builder-sbuild.signee.yaml (tekton/pipelines/builder-sbuild:banc2) : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   H3 builder-sbuild.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+OK   H1 prefetch-deb-sample-app.signee.yaml (tekton/pipelines/prefetch-deb-sample-app:rejeu) : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   H2 prefetch-deb-sample-app.signee.yaml (tekton/pipelines/prefetch-deb-sample-app:banc2) : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   H3 prefetch-deb-sample-app.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+OK   H1 sample-app-deb-4.signee.yaml (tekton/pipelines/sample-app-deb:rejeu) : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   H2 sample-app-deb-4.signee.yaml (tekton/pipelines/sample-app-deb:banc2) : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   H3 sample-app-deb-4.signee.yaml : date de création de la configuration : 1970-01-01T01:00:00+01:00
+## P  TZ=Europe/Paris explicite, tag paris
+OK   P1 prefetch-deb.signee.yaml (tekton/tasks/prefetch-deb:paris) : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   P1 preparer-deb.signee.yaml (tekton/tasks/preparer-deb:paris) : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   P1 construire-builder.signee.yaml (tekton/tasks/construire-builder:paris) : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   P1 preparer-builder.signee.yaml (tekton/tasks/preparer-builder:paris) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   P1 construire-deb.signee.yaml (tekton/tasks/construire-deb:paris) : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   P1 builder-sbuild.signee.yaml (tekton/pipelines/builder-sbuild:paris) : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   P1 prefetch-deb-sample-app.signee.yaml (tekton/pipelines/prefetch-deb-sample-app:paris) : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   P1 sample-app-deb-4.signee.yaml (tekton/pipelines/sample-app-deb:paris) : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+## U  TZ=UTC, témoin négatif, tag utc
+OK   U1 prefetch-deb.signee.yaml (tekton/tasks/prefetch-deb:utc) : sha256:9ae0e73b84bba484cce49580f2d62ef77884ae6be0001e47a8ede29f15c3c489 (différent de sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5)
+OK   U2 prefetch-deb.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+OK   U1 preparer-deb.signee.yaml (tekton/tasks/preparer-deb:utc) : sha256:96f348b22e2ddb801eadd5eb6277de95b6962ed7a891df73a7924493f7ebad83 (différent de sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492)
+OK   U2 preparer-deb.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+OK   U1 construire-builder.signee.yaml (tekton/tasks/construire-builder:utc) : sha256:82a414acc5b4f7135f0eb3fa67dccb06875039703f29324ce58a9210b7d54bf7 (différent de sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed)
+OK   U2 construire-builder.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+OK   U1 preparer-builder.signee.yaml (tekton/tasks/preparer-builder:utc) : sha256:fcf1bad9cc1dd3d91d72c3819dd102b1217c9be19c0036d8533fdc8b57d71947 (différent de sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347)
+OK   U2 preparer-builder.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+OK   U1 construire-deb.signee.yaml (tekton/tasks/construire-deb:utc) : sha256:54b89b01164d70de494616fb24bc749d142e81c89a0d9e0ae2c878488a4570ee (différent de sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb)
+OK   U2 construire-deb.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+OK   U1 builder-sbuild.signee.yaml (tekton/pipelines/builder-sbuild:utc) : sha256:cf00a5240ee6f11345eaae91e33225f1551d711ca44b5492675d2adb79019337 (différent de sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8)
+OK   U2 builder-sbuild.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+OK   U1 prefetch-deb-sample-app.signee.yaml (tekton/pipelines/prefetch-deb-sample-app:utc) : sha256:a8f7a96a894b010a9f262659a8750e45e8794eb71c8cbe833253f1d72211190d (différent de sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd)
+OK   U2 prefetch-deb-sample-app.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+OK   U1 sample-app-deb-4.signee.yaml (tekton/pipelines/sample-app-deb:utc) : sha256:a650d5edd1e28d72a1bd35b081a0e844354b0d0561ac5cef37e4e45cfa4c1c58 (différent de sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af)
+OK   U2 sample-app-deb-4.signee.yaml : date de création de la configuration : 1970-01-01T00:00:00Z
+durée des poussées : 1 s ; place du registre jetable : 524 Kio
+dépôts du registre jetable : tekton/pipelines/builder-sbuild tekton/pipelines/prefetch-deb-sample-app tekton/pipelines/sample-app-deb tekton/tasks/construire-builder tekton/tasks/construire-deb tekton/tasks/prefetch-deb tekton/tasks/preparer-builder tekton/tasks/preparer-deb
+bilan : 91 OK, 1 KO
