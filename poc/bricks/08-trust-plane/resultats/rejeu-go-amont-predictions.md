@@ -420,3 +420,9 @@ Chaque attendu a depuis été cherché dans une ligne `OK` du bon journal, sans 
 - **P17** : 4 clés réécrites comptées, 12 fichiers posés, timer actif, 0 signature refusée ; `dates-git.tsv` réécrit (+1 −11).
 
 Le tableau reste juste ligne à ligne. **P1 à P18 tenues**, avec les réserves écrites plus haut.
+
+*Note de 2026-12-01T19:56:27Z* : accord nommé du propriétaire, verbatim, à 2026-12-01T19:56:13Z (journal de la session) : « Commite-les », en
+réponse à « Je commite les 5 clés publiques neuves et dates-git.tsv ? ». Relus avant le commit : quatre fichiers `PUBLIC KEY`
+(Chains, scanner, VEX, témoin G6) et `tsa-chaine.pem` (deux certificats), aucune clé privée ; `dates-git.tsv` est celui que la
+pose a copié sur la VM (`kpi-pose.sh` l. 44 et 134). Restent sur accord nommé : `releve-dates.py ecrire`, VEX re-signés,
+`releve-zot.sh`, choix sur la 09.
