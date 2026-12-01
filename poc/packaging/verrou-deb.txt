@@ -40,10 +40,6 @@ gcc-14-x86-64-linux-gnu 14.2.0-19 amd64 a17ef039f1ba482051c3efb5c2c24070002e60dd
 gcc-x86-64-linux-gnu 4:14.2.0-1 amd64 04c28c2760b0094b3d7758154ac095303dd00599b63ebad4086a325b607308b7 1436 pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_14.2.0-1_amd64.deb
 gettext 0.23.1-2 amd64 25293e75989db79a1d4a6b942674b0e7243da54a0985f8d9df1b345d255d262b 1680396 pool/main/g/gettext/gettext_0.23.1-2_amd64.deb
 gettext-base 0.23.1-2 amd64 1a3dfadd661520ff01d379fd89cd0d49972a5a775d490609f1712134ee3d62ca 243192 pool/main/g/gettext/gettext-base_0.23.1-2_amd64.deb
-golang-1.24-go 1.24.4-1 amd64 93c6c109bbc0f1d55523282a16739d10634499c04f6d066a6aa58b67b687a44f 28672232 pool/main/g/golang-1.24/golang-1.24-go_1.24.4-1_amd64.deb
-golang-1.24-src 1.24.4-1 all c396bc2c2e94606e0a060cff52b9bbbf1d7cefacb040eb3c40a55604111e66e1 21182488 pool/main/g/golang-1.24/golang-1.24-src_1.24.4-1_all.deb
-golang-go 2:1.24~2 amd64 884c2158ecd8ed3205bdaf70bbb3a3afe03c48298c6cd527d86a6ddf2c7e8f5a 44336 pool/main/g/golang-defaults/golang-go_1.24~2_amd64.deb
-golang-src 2:1.24~2 all e1cc08319df53c17b7468d1136bc39154d06734601b144a07dba81181fae8016 5136 pool/main/g/golang-defaults/golang-src_1.24~2_all.deb
 grep 3.11-4 amd64 2d78ed07d86a530ebf538f05cb2415f37c8daf908596bc32fc2563cc7e88c55a 431488 pool/main/g/grep/grep_3.11-4_amd64.deb
 groff-base 1.23.0-9 amd64 cb13bd856be0837d683377d618f2c0cc9b56b4abb2a821aafe33baf2b8ac215c 1187176 pool/main/g/groff/groff-base_1.23.0-9_amd64.deb
 gzip 1.13-1+deb13u1 amd64 74cf12212beee4ab8d473bdc0107abf9e8cef737492198e2f4944a19f142b0ac 138608 pool/main/g/gzip/gzip_1.13-1+deb13u1_amd64.deb

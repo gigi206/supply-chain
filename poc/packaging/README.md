@@ -70,3 +70,21 @@ celles du commit de sample-app » ne vaut donc plus pour l'entrée de tête du r
 [détail](../bricks/05-rpm-mock/resultats/m2-predictions.md)) : la copie du spec dans le cache est à jour (sha256 `918a83f5…`) ;
 l'archive rpm, l'orig et le paquet source Debian 1.0.0-2 ont les mêmes sommes qu'avant. La phrase « La copie du spec dans le cache
 attend un nouveau passage » de la note précédente ne vaut plus.
+
+## Note du 2026-12-01 (écrit à 2026-12-01T11:55:01Z ; rien n'est réécrit)
+
+Bascule du deb sur la révision 1.0.0-4 de la brique 07d (point D1 du rejeu de zéro « go-amont »,
+[protocole](../bricks/08-trust-plane/resultats/rejeu-go-amont-protocole.md)). `debian/` et `verrou-deb.txt` sont désormais ceux de
+[`07d-deb-go126/packaging`](../bricks/07d-deb-go126/packaging), à l'octet près : `debian/sample-app.lintian-overrides` ajouté,
+`changelog`, `control`, `copyright`, `rules` et `verrou-deb.txt` modifiés. Les fichiers rpm, `sources.sh` et cette page avant la
+note ne changent pas. L'artefact de packaging deb tiré de ce dossier vaut `d4b7f14c` (mesuré sur une copie, banc B9).
+
+Ce qui ne vaut plus pour le deb :
+- la ligne « Debian 13 | `golang-go` 1.24 » du tableau des compilateurs : le deb est construit avec Go amont go1.26.11, présent
+  dans le chroot de l'image de builder (`/usr/local/go`, `debian/rules`), et `golang-go` n'est plus dans `Build-Depends` ;
+- la section « Licences » : `debian/copyright` est généré depuis l'archive go1.26.11 et porte aussi les notices de la
+  bibliothèque standard de Go liées au binaire (brique 07d, étape 8 et révision 1.0.0-4).
+
+Effets hors du rejeu, gardés en réserve (scripts de mesure figés des briques closes, non relancés) : `deb-go-4.sh prealables`
+(P2), `06/lintian.sh` (l. 253-256), `13a-licences/paquets.sh` (l. 103, copyright de référence), `06/s1.sh essais` et `relance`
+(noms 1.0.0-2). `sources.sh`, s'il est relancé, produirait l'orig et le paquet source Debian en 1.0.0-4.

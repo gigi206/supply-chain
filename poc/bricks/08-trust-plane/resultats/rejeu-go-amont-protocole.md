@@ -405,3 +405,14 @@ hors rejeu, les lisent encore. **Non appliquée** : c'est un changement de polit
 
 **D1 reste à appliquer.** Elle n'a été que relue (additif de 11:01:54Z). B9 attend `d4b7f14c` depuis `poc/packaging` « après
 la bascule », et l'ordre place D1 avant B10. D1 vient donc avant les prédictions du rejeu entier.
+
+## Additif (note de 2026-12-01T11:55:23Z) : D1 appliquée
+
+`poc/packaging/debian/` et `poc/packaging/verrou-deb.txt` sont remplacés par ceux de `07d-deb-go126/packaging`, tirés de HEAD
+par `git archive`. Cela fait 1 fichier ajouté (`debian/sample-app.lintian-overrides`) et 5 modifiés. Les blobs et les modes
+indexés sont identiques à ceux de la variante : B9 a mesuré `d4b7f14c` sur exactement ces octets. Les fichiers rpm, `sources.sh`
+et le README avant sa note ne changent pas. Une note datée du README de `poc/packaging` dit ce qui ne vaut plus pour le deb
+(`golang-go` 1.24, licences) et liste en réserve les effets hors rejeu relus à 11:01:54Z.
+
+État du bloc D : D1, D3 et D4 faits ; D2 tenue à sec, en attente de l'accord du propriétaire. Suite : prédictions du rejeu
+entier, puis accord de lancement.
