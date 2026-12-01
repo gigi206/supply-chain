@@ -281,3 +281,16 @@ D1 se réduit donc à cette copie : 1 fichier ajouté, 5 modifiés, et l'empaque
 est en service, après D1 et avant B10.
 
 Suite de l'ordre de travail : B10 (PipelineRun du deb), puis B11.
+
+## Additif (note de 2026-12-01T10:38:28Z) : B10 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b10-predictions.md) (`a8ab430e`) : 23 OK sur 23. B10 reprend
+`construction-go-4.sh pipeline` par extraction de texte, sans ligne retirée. `pr_json` ne lit que des constantes :
+`PIPEGO` (`8ca3739a`), `COMMIT` (`6391fd43`) et `DEPOT_GIT`. Les deux PipelineRuns rendus sont identiques à ceux qui ont
+publié `17cc214b`, déjà obtenu quatre fois (essai, deux PipelineRuns, rattrapage).
+
+Seule adaptation : `R` et `SUF` sur le dossier du script frère, car `etape_pipeline` copie le journal de `construire` dans
+`$R`. B7, B8 et B10 tournent chacune dans son sous-shell. Prérequis : B3, B5a, B5c, B5d, B6, B7, B8, B9, et le commit
+`6391fd43` dans le Forgejo du rejeu.
+
+Suite de l'ordre de travail : B11 (déclencheurs sur `8ca3739a`, `pipeline.ref` de `s4d3.sh`), puis B12 à B14.

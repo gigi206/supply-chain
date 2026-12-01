@@ -45,3 +45,21 @@ Bilan prédit : 23 OK, 0 KO. Durée : quelques secondes. Place : moins de 1 Mio.
 Non couvert : les PipelineRuns eux-mêmes, Chains et le vrai Zot. Le commit `6391fd43` doit être dans le Forgejo du rejeu
 (reproduit par `rejeu.sh`, `rejeu-un-trait-1.log`, l. 486). Prérequis : B3 (`50dc73f7`), B5a, B5c, B5d, B6, B7 (`627a3614`),
 B8 (`e47f8719`) et B9 (`d4b7f14c`).
+
+## Résultat (note de 2026-12-01T10:38:28Z)
+
+Passage unique lancé à 10:38:10Z sur le dépôt `a8ab430e`. Journal : [rejeu-go-amont-b10-banc.log](rejeu-go-amont-b10-banc.log).
+Bilan : 23 OK, 0 KO, sortie 0, comme prédit. Le dossier du banc est effacé.
+
+- B et K : les 5 fonctions et les 5 constantes sont reprises telles quelles. `etape_pipeline` fait 36 lignes.
+- C : les deux PipelineRuns rendus par le script frère sont identiques (jq -S) à ceux qui ont publié `17cc214b`.
+- D : `etape_pipeline` ne lit rien sous `$T` qu'il n'ait écrit lui-même. Sous `$R`, il ne touche que la copie du journal
+  de `construire`.
+- E : `17cc214b` est confirmé par les deux PipelineRuns. Pour le rattrapage et l'essai, le banc vérifie seulement que le
+  digest est cité dans le journal. Relu après coup, hors journal du banc, ce sont bien des mesures :
+  - `declencheurs-go-4-reconstruire.log`, l. 36 : « R3 artefact … IMAGE_DIGEST=sha256:17cc214b… » ;
+  - `deb-go-4-analyse.log`, l. 10 : « A4 manifeste de image.tar égal au journal ».
+- G : `pr_json` et `etape_pipeline` diffèrent de B8 ; `fin_pr`, `attendu` et `mesure` sont identiques.
+
+Verdict : **forme de B10 tenue à sec.** Le script frère joue B10 dans un sous-shell, avec `R` et `SUF` sur son propre dossier,
+et `ACCORD` et `ECARTS=0` définis. Les PipelineRuns eux-mêmes ne sont pas mesurables à sec.

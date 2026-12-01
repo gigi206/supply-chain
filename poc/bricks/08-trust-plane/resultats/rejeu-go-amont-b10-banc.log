@@ -1,0 +1,33 @@
+# rejeu-go-amont-b10-banc.sh, 2026-12-01T10:38:10Z, dépôt a8ab430e
+## A  entrées
+OK   A1 construction-go-4.sh : sha256 : 40b09b082c4d45f3c09453b8f91d47e4df88d7d03833387fcd1ed730117a8322
+OK   A2 témoin pr-s6-07d-deb4-1.json : sha256 : c6d060dec3d68a6f12a8382504fcd672c0d151c248286e8c9de440bdd3e21983
+OK   A3 témoin pr-s6-07d-deb4-2.json : sha256 : 13572cb5848b0cbb03d6495c9c7888378adfdc7a1da4812d923022826d1ad9d9
+## B  fonctions extraites de construction-go-4.sh
+OK   B pr_json contenue telle quelle (11 lignes) : True
+OK   B fin_pr contenue telle quelle (8 lignes) : True
+OK   B attendu contenue telle quelle (1 lignes) : True
+OK   B mesure contenue telle quelle (1 lignes) : True
+OK   B etape_pipeline contenue telle quelle (36 lignes) : True
+## K  constantes de construction-go-4.sh (début de ligne exact)
+OK   K PIPEGO : 1
+OK   K DIGEST_ATTENDU : 1
+OK   K COMMIT : 1
+OK   K DEPOT_GIT : 1
+OK   K PRS : 1
+## C  PipelineRuns rendus par le script frère
+OK   C s6-07d-deb4-1 rendu = PipelineRun de la 07d (jq -S) : égal
+OK   C s6-07d-deb4-2 rendu = PipelineRun de la 07d (jq -S) : égal
+## D  chemins sous $T et $R dans etape_pipeline
+OK   D1 sous $T : $T/$pr.digest $T/$t.log $T/pr-$pr.json
+OK   D2 sous $R (écritures et lectures) : $R/construction-go-4-pipeline$SUF-$i-construire.log
+## E  artefact publié, quatre constructions archivées
+OK   E s6-07d-deb4-1 (construction-go-4-pipeline.log) : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   E s6-07d-deb4-2 (construction-go-4-pipeline.log) : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   E rattrapage (declencheurs-go-4-reconstruire.log, lignes qui citent 17cc214b) : oui
+OK   E essai (deb-go-4-analyse.log, lignes qui citent 17cc214b) : oui
+## G  fonctions de même nom dans fermeture-go.sh (B8)
+OK   G1 textes différents de B8 (à isoler) : pr_json etape_pipeline
+OK   G2 textes identiques à B8 : fin_pr attendu mesure
+dossier du banc effacé : oui
+bilan : 23 OK, 0 KO
