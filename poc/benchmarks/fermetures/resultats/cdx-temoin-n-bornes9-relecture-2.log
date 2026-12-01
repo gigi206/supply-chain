@@ -1,0 +1,300 @@
+2026-12-01T22:51:36Z
+[2026-12-01T22:51:36Z] R1 : NE1, comptes par origine des lignes
+  lignes préfixées : 243 ; dont « npm-journal: » : 111 ; « npm-journal-fichier: » : 1
+  « seems to be corrupted » : stderr de npm 2 ; fichier de journal de npm 2
+  « Refreshing cache » : stderr de npm 1 ; fichier de journal de npm 1
+  « Trying again » : stderr de npm 1 ; fichier de journal de npm 1
+  « no local data for » : stderr de npm 1 ; fichier de journal de npm 1
+  « ENOTCACHED » : stderr de npm 1 ; fichier de journal de npm 1
+  « EINTEGRITY » : stderr de npm 0 ; fichier de journal de npm 0
+  « integrity checksum failed » : stderr de npm 0 ; fichier de journal de npm 0
+  « Integrity verification failed » : stderr de npm 0 ; fichier de journal de npm 0
+  niveaux du fichier de journal de npm (deuxième champ) : error 3 http 73 info 2 silly 14 verbose 14 warn 5 
+[2026-12-01T22:51:36Z] R2 : IR0, importNpmLock et dépendances directes
+       130	      packageLock' = packageLock // {
+       131	        packages = mapAttrs (
+       132	          modulePath: module:
+       133	          let
+       134	            src =
+       135	              packageSourceOverrides.${modulePath} or (fetchModule {
+       136	                inherit module npmRoot;
+       137	                fetcherOpts = fetcherOpts.${modulePath} or { };
+       138	              });
+       139	          in
+       140	          cleanModule module
+       141	          // lib.optionalAttrs (src != null) {
+       142	            resolved = "file:${src}";
+       143	          }
+       144	          // lib.optionalAttrs (module ? dependencies) {
+       145	            dependencies = mapLockDependencies module.dependencies;
+       146	          }
+       147	          // lib.optionalAttrs (module ? optionalDependencies) {
+       148	            optionalDependencies = mapLockDependencies module.optionalDependencies;
+       149	          }
+       150	        ) packageLock.packages;
+       151	      };
+       152	
+       153	      mapPackageDependencies = mapAttrs (
+       154	        name: _: packageLock'.packages.${"node_modules/${name}"}.resolved
+       155	      );
+       156	
+       157	      # Substitute dependency references in package.json with Nix store paths
+       158	      packageJSON' =
+       159	        package
+       160	        // lib.optionalAttrs (package ? dependencies) {
+       161	          dependencies = mapPackageDependencies package.dependencies;
+       162	        }
+       163	        // lib.optionalAttrs (package ? devDependencies) {
+       164	          devDependencies = mapPackageDependencies package.devDependencies;
+       165	        };
+  dépendances du package.json du scénario (copie src-nr) : {"@types/react-dom":"^18.0.1","debug":"","express":"^4.18.2","sax":"0.1.1"}
+  entrée node_modules/debug du verrou NR : {"version":"4.3.4","resolved":null,"integrity":"sha512-PRWFH"}
+  erreur complète de IR0 :
+    | error:
+    |        … while evaluating the attribute 'deps.drvPath'
+    |          at /nix/store/y4qwlnkq…-source/lib/customisation.nix:420:11:
+    |           419|         // {
+    |           420|           drvPath =
+    |              |           ^
+    |           421|             assert condition;
+    | 
+    |        … while calling the 'derivationStrict' builtin
+    |          at «nix-internal»/derivation-internal.nix:37:12:
+    |            36|
+    |            37|   strict = derivationStrict drvAttrs;
+    |              |            ^
+    |            38|
+    | 
+    |        (stack trace truncated; use '--show-trace' to show the full, detailed trace)
+    | 
+    |        error: attribute 'resolved' missing
+    |        at /nix/store/y4qwlnkq…-source/pkgs/build-support/node/import-npm-lock/default.nix:154:18:
+    |           153|       mapPackageDependencies = mapAttrs (
+    |           154|         name: _: packageLock'.packages.${"node_modules/${name}"}.resolved
+    |              |                  ^
+    |           155|       );
+[2026-12-01T22:51:36Z] R3 : NG1
+    | Running phase: unpackPhase
+    | unpacking source archive /nix/store/vp2zg6lm…-src-sg
+    | source root is src-sg
+    | Running phase: patchPhase
+    | Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | Running phase: configurePhase
+    | no configure script, doing nothing
+    | Running phase: buildPhase
+    | nv-proxy: HTTPS_PROXY=http://127.0.0.1:18465
+    | nv-proxy: https_proxy=http://127.0.0.1:18465
+    | nv-proxy: HTTP_PROXY définie, vide
+    | nv-proxy: http_proxy définie, vide
+    | nv-proxy: ALL_PROXY définie, vide
+    | nv-proxy: all_proxy définie, vide
+    | nv-proxy: NO_PROXY définie, vide
+    | nv-proxy: no_proxy définie, vide
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - spam-packages/spam
+    | warning:   - bar
+    | warning:   - not-baz
+    | warning:   - spam
+    | warning:   - eggs
+    | warning:   - baz
+    | warning:   - eggs-packages/eggs
+    | warning:   - bar
+    | warning:   - foo
+    | warning:   - foo
+    | 
+    | thread '<unnamed>' (41) panicked at src/parse/mod.rs:175:22:
+    | non-git dependencies should have associated integrity
+    | note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  journal du proxy :
+    | écoute 127.0.0.1:18465
+    | n1 OUVERT codeload.github.com:443
+    | n1 FERMÉ codeload.github.com:443 montant 1920 descendant 6123
+[2026-12-01T22:51:36Z] R4 : gomod, messages de go
+  gv3 : journal entier : « hash mismatch » 1 ; « got: » got:    sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= 
+  gv3 : lignes préfixées 421 ; « go: downloading » 408 ; dont le module 1
+    | gs-env: GOPROXY=file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules
+    | gs-env: GOSUMDB=off
+    | gs-env: GONOSUMDB=
+    | gs-env: GOFLAGS=-mod=vendor -trimpath
+    | gs-env: GOINSECURE=
+  gv0 : journal entier : « hash mismatch » 0 ; « got: » 
+  gv0 : lignes préfixées 426 ; « go: downloading » 407 ; dont le module 0
+    | gs-env: GOPROXY=file:///nix/store/sj2wpjg6…-proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules
+    | gs-env: GOSUMDB=off
+    | gs-env: GONOSUMDB=
+    | gs-env: GOFLAGS=-mod=vendor -trimpath
+    | gs-env: GOINSECURE=
+    | go: github.com/traefik/traefik/v3/pkg/provider/acme imports
+    |        github.com/go-acme/lego/v5/providers/dns imports
+    |        github.com/go-acme/lego/v5/providers/dns/gcloud imports
+    |        google.golang.org/api/dns/v1 imports
+    |        google.golang.org/api/internal imports
+    |        cloud.google.com/go/auth/oauth2adapt: missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt (imported by google.golang.org/api/internal); to add:
+    |        go get google.golang.org/api/internal@v0.316.0
+  gv2 : journal entier : « hash mismatch » 0 ; « got: » 
+  gv2 : lignes préfixées 429 ; « go: downloading » 407 ; dont le module 1
+    | gs-env: GOPROXY=file:///nix/store/sj2wpjg6…-proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules
+    | gs-env: GOSUMDB=off
+    | gs-env: GONOSUMDB=
+    | gs-env: GOFLAGS=-mod=vendor -trimpath
+    | gs-env: GOINSECURE=
+    | verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    |        downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |        go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | 
+    | SECURITY ERROR
+    | This download does NOT match an earlier download recorded in go.sum.
+    | The bits may have been replaced on the origin server, or an attacker may
+    | have intercepted the download attempt.
+    | 
+    | For more information, see 'go help module-auth'.
+  gm2 : journal entier : « hash mismatch » 0 ; « got: » 
+  gm2 : lignes préfixées 383 ; « go: downloading » 365 ; dont le module 1
+    | Building subPackage ./cmd/traefik
+    | verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    |        downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |        go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | 
+    | SECURITY ERROR
+    | This download does NOT match an earlier download recorded in go.sum.
+    | The bits may have been replaced on the origin server, or an attacker may
+    | have intercepted the download attempt.
+    | 
+    | For more information, see 'go help module-auth'.
+  gm0 : sortie /nix/store/cxzwj914…-cdx-temoin-n-gomod9-gm0-3.0.0 ; lignes préfixées 384 ; « go: downloading » 366 ; dont le module 1
+    | 	path	github.com/traefik/traefik/v3/cmd/traefik
+    | 	mod	github.com/traefik/traefik/v3	(devel)	
+    | 	dep	cloud.google.com/go/auth/oauth2adapt	v0.3.1	h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | 	build	-buildmode=exe
+    | 	build	-compiler=gc
+    | 	build	-trimpath=true
+    | 	build	CGO_ENABLED=0
+    | 	build	GOARCH=amd64
+    | 	build	GOOS=linux
+    | 	build	GOAMD64=v1
+  gm1 : sortie /nix/store/qk5n73r3…-cdx-temoin-n-gomod9-gm1-3.0.0 ; lignes préfixées 384 ; « go: downloading » 366 ; dont le module 1
+    | 	path	github.com/traefik/traefik/v3/cmd/traefik
+    | 	mod	github.com/traefik/traefik/v3	(devel)	
+    | 	dep	cloud.google.com/go/auth/oauth2adapt	v0.3.1	h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    | 	build	-buildmode=exe
+    | 	build	-compiler=gc
+    | 	build	-trimpath=true
+    | 	build	CGO_ENABLED=0
+    | 	build	GOARCH=amd64
+    | 	build	GOOS=linux
+    | 	build	GOAMD64=v1
+[2026-12-01T22:51:36Z] R5 : GL, proxy à terminaison TLS
+    | CONNECT proxy.golang.org:443
+    | REQ GET proxy.golang.org /google.golang.org/api/@v/v0.316.0.info ae=gzip
+    | RÉP proxy.golang.org /google.golang.org/api/@v/v0.316.0.info statut 200 longueur 211 encodage aucun sha512 3aecd313c2b1bda0…
+    | REQ GET proxy.golang.org /google.golang.org/api/@v/v0.316.0.mod ae=gzip
+    | RÉP proxy.golang.org /google.golang.org/api/@v/v0.316.0.mod statut 200 longueur 1584 encodage aucun sha512 51ad97a975389bc3…
+    | REQ GET proxy.golang.org /sumdb/sum.golang.org/supported ae=gzip
+    | RÉP proxy.golang.org /sumdb/sum.golang.org/supported statut 404 longueur 9 encodage aucun sha512 7c696247f98aa6fe…
+    | CONNECT proxy.golang.org:443
+    | REQ GET proxy.golang.org /sumdb/sum.golang.org/supported ae=gzip
+    | RÉP proxy.golang.org /sumdb/sum.golang.org/supported statut 404 longueur 9 encodage aucun sha512 7c696247f98aa6fe…
+    | CONNECT sum.golang.org:443
+    | REQ GET sum.golang.org /lookup/google.golang.org/api@v0.316.0 ae=gzip
+    | RÉP sum.golang.org /lookup/google.golang.org/api@v0.316.0 statut 200 longueur 363 encodage aucun sha512 a1404b963a708531…
+    | REQ GET sum.golang.org /tile/8/0/x279/570 ae=gzip
+    | CONNECT sum.golang.org:443
+    | CONNECT sum.golang.org:443
+    | CONNECT sum.golang.org:443
+    | CONNECT sum.golang.org:443
+    | CONNECT sum.golang.org:443
+    | REQ GET sum.golang.org /tile/8/1/x001/107.p/250 ae=gzip
+    | REQ GET sum.golang.org /tile/8/1/x001/092 ae=gzip
+    | REQ GET sum.golang.org /tile/8/0/x283/642.p/176 ae=gzip
+    | REQ GET sum.golang.org /tile/8/2/004.p/83 ae=gzip
+    | REQ GET sum.golang.org /tile/8/3/000.p/4 ae=gzip
+    | RÉP sum.golang.org /tile/8/0/x279/570 statut 200 longueur 8192 encodage aucun sha512 5f2573ad5685e6bd…
+    | RÉP sum.golang.org /tile/8/2/004.p/83 statut 200 longueur 2656 encodage aucun sha512 07a659d32f2e63c4…
+    | RÉP sum.golang.org /tile/8/3/000.p/4 statut 200 longueur 128 encodage aucun sha512 1a67b683d034ffa3…
+    | RÉP sum.golang.org /tile/8/1/x001/107.p/250 statut 200 longueur 8000 encodage aucun sha512 af14dff2611845d2…
+    | RÉP sum.golang.org /tile/8/0/x283/642.p/176 statut 200 longueur 5632 encodage aucun sha512 1911d8836094a60f…
+    | FERMÉ sum.golang.org:443 requêtes 1
+    | FERMÉ sum.golang.org:443 requêtes 1
+    | RÉP sum.golang.org /tile/8/1/x001/092 statut 200 longueur 8192 encodage aucun sha512 e948c86a7b492982…
+    | FERMÉ sum.golang.org:443 requêtes 1
+    | FERMÉ sum.golang.org:443 requêtes 2
+    | REQ GET proxy.golang.org /google.golang.org/api/@v/v0.316.0.zip ae=gzip
+    | RÉP proxy.golang.org /google.golang.org/api/@v/v0.316.0.zip statut 302 longueur 0 encodage aucun sha512 cf83e1357eefb8bd…
+    | REDIR proxy.golang.org /google.golang.org/api/@v/v0.316.0.zip statut 302 vers storage.googleapis.com
+    | CONNECT storage.googleapis.com:443
+    | REQ GET storage.googleapis.com <chemin> ae=gzip
+    | FERMÉ proxy.golang.org:443 requêtes 3
+    | FERMÉ sum.golang.org:443 requêtes 1
+    | FERMÉ proxy.golang.org:443 requêtes 2
+    | FERMÉ sum.golang.org:443 requêtes 1
+    | RÉP storage.googleapis.com <chemin> statut 200 longueur 52792091 encodage aucun sha512 819d6ba178c3819c…
+    | FERMÉ storage.googleapis.com:443 requêtes 1
+[2026-12-01T22:51:36Z] R6 : GG
+  « # get » par issue :
+    |    1576 200 OK 
+    |       3 404 Not Found 
+  « # get » d'issue autre que 200 :
+    | # get https://proxy.golang.org/google.golang.org/@v/v0.316.0.info: 404 Not Found
+    | # get https://proxy.golang.org/google.golang.org/api/internal/@v/v0.316.0.info: 404 Not Found
+    | # get https://proxy.golang.org/sumdb/sum.golang.org/supported: 404 Not Found
+  « # get » de sum.golang.org par chemin (tuiles regroupées) :
+    |       2 # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    |       2 # get https://sum.golang.org/lookup/cloud.google.com/go/auth@v0.24.5
+    |       2 # get https://sum.golang.org/lookup/github.com/googleapis/enterprise-certificate-proxy@v0.3.26
+    |       2 # get https://sum.golang.org/lookup/google.golang.org/api@v0.317.0
+    |       2 # get https://sum.golang.org/lookup/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261201194521-28d205f37f71
+    |      40 # get https://sum.golang.org/tile/…
+  issues de la lookup du module : 200 OK 
+  « # get » sans issue écrite : 1579
+  lignes autres que « # get » et « go: downloading » :
+  journal du proxy (tunnels) :
+    | écoute 127.0.0.1:18467
+    | n3 OUVERT proxy.golang.org:443
+    | n13 OUVERT proxy.golang.org:443
+    | n9 OUVERT proxy.golang.org:443
+    | n14 OUVERT proxy.golang.org:443
+    | n5 OUVERT proxy.golang.org:443
+    | n2 OUVERT proxy.golang.org:443
+    | n6 OUVERT proxy.golang.org:443
+    | n8 OUVERT proxy.golang.org:443
+    | n12 OUVERT proxy.golang.org:443
+    | n11 OUVERT proxy.golang.org:443
+    | n7 OUVERT proxy.golang.org:443
+    | n10 OUVERT proxy.golang.org:443
+    | n15 OUVERT proxy.golang.org:443
+    | n1 OUVERT proxy.golang.org:443
+    | n16 OUVERT proxy.golang.org:443
+    | n4 OUVERT proxy.golang.org:443
+    | n3 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n8 FERMÉ proxy.golang.org:443 montant 1620 descendant 11432
+    | n11 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n4 FERMÉ proxy.golang.org:443 montant 1620 descendant 11432
+    | n1 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n2 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n10 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n15 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n5 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n13 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n16 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n9 FERMÉ proxy.golang.org:443 montant 1620 descendant 11432
+    | n12 FERMÉ proxy.golang.org:443 montant 1620 descendant 11432
+    | n6 FERMÉ proxy.golang.org:443 montant 1620 descendant 11433
+    | n7 FERMÉ proxy.golang.org:443 montant 1620 descendant 11434
+    | n17 OUVERT storage.googleapis.com:443
+    | n18 OUVERT sum.golang.org:443
+    | n18 FERMÉ sum.golang.org:443 montant 4504 descendant 127502
+    | n14 FERMÉ proxy.golang.org:443 montant 163354 descendant 21129983
+    | n17 FERMÉ storage.googleapis.com:443 montant 91818 descendant 52959904
+[2026-12-01T22:51:36Z] R7 : GG, versions du go.mod d'origine des quatre modules cherchés en plus dans la base de sommes (ajouté le 01/12/2026)
+    131:	cloud.google.com/go/auth v0.24.1-0.20261001053825-dbc26066f70a // indirect
+    256:	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
+    404:	google.golang.org/api v0.316.0 // indirect
+    406:	google.golang.org/genproto/googleapis/rpc v0.0.0-20261104224025-d1e00e9f33ab // indirect
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth@v0.24.5
+    | # get https://sum.golang.org/lookup/github.com/googleapis/enterprise-certificate-proxy@v0.3.26
+    | # get https://sum.golang.org/lookup/google.golang.org/api@v0.317.0
+    | # get https://sum.golang.org/lookup/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261201194521-28d205f37f71
+CODE DE SORTIE 0
+2026-12-01T22:51:36Z

@@ -1,0 +1,159 @@
+2026-12-01T22:34:06Z
+[2026-12-01T22:34:06Z] mode lancer ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; G9 de la septième passe (journal cdx-temoin-n-npm-fetch8-1.log) : sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c=
+[2026-12-01T22:34:06Z] sources
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch9/src
+  verrou identique à celui de la septième passe : oui
+  verrou NR : entrées hors racine 72 ; sans resolved node_modules/debug ; intégrité de debug gardée : sha512- ; égal au verrou d'origine une fois resolved de debug retiré des deux : oui ; autres fichiers identiques : oui
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch9/src-sg
+  verrou SG : entrées hors racine 81 ; entrées git : node_modules/is-positive ; entrées du registre (https) sans intégrité : node_modules/debug ; égal au verrou du corpus une fois l'intégrité de debug retirée des deux : oui
+  hôtes des adresses du verrou SG : github.com 2 registry.npmjs.org 68 
+  intégrité de debug dans le verrou : sha512-PRWFHuSU3eDtQJPvn… ; chemin au cache : sha512/3d/15/851ee494dde… ; entrée témoin pour NE2 : node_modules/@types/prop-types
+[2026-12-01T22:34:07Z] dérivations
+  NE0 : /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv ; égale à la NV9 de la septième passe (préfixe du journal) : oui
+  NR0 : /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv ; NG1 : /nix/store/x4a0l81d…-cdx-temoin-n-npm-ng1-npm-deps.drv
+  NIC1 recalculée : /nix/store/8pw8hnh7…-cdx-temoin-n-npm-nic1-0.drv ; égale à celle du journal (préfixe) : oui
+  NE1 (sous G9 de la septième passe) : /nix/store/fzki5xc1…-cdx-temoin-n-npm-ne1-0.drv ; clés d'env qui diffèrent de NIC1 : failureHook name npm_config_loglevel out pname ; npm_config_loglevel « silly »
+  à sec, /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv : « this derivation will be built:   /nix/store/jhqngz3r…-cdx-temoin-n-npm-ni1-npm-deps.drv  »
+  à sec, /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv : « this derivation will be built:   /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv  »
+  à sec, /nix/store/x4a0l81d…-cdx-temoin-n-npm-ng1-npm-deps.drv : « this derivation will be built:   /nix/store/x4a0l81d…-cdx-temoin-n-npm-ng1-npm-deps.drv  »
+  copie de G9 de la septième passe /nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps : absent, invalide
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18462 0 ; 18465 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+[2026-12-01T22:34:15Z] témoin sans réseau du mode gzip de proxy-mitm.py (après l'ajout de MITM_REDIR)
+  membre package/src/index.js, octet 13, 0x73 -> 0x72 ; position dans le tar 1549 ; octets différents après décompression : [1549] ; longueurs des tar égales : oui ; archive altérée relue : [('package/package.json', 31), ('package/src/index.js', 27), ('package/README.md', 4)] ; deux appels identiques : oui
+[2026-12-01T22:34:16Z] NE0 : NV9 rejouée, empreinte réelle NH, à travers le proxy en mode gzip
+  proxy à terminaison TLS, mode gzip sur /debug/-/debug-4.3.4.tgz : port 18462 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 20
+  proxy arrêté ; ports à l'écoute : 18462 0, 18465 0
+  « got: » sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c= ; égal au G9 de la septième passe : oui ; égal à NH : non
+  | ALTÉRÉ registry.npmjs.org /debug/-/debug-4.3.4.tgz forme gzip octet 5565 longueur 13254 sha1 9236b7cf05c9a771c7f88fc8b2fb216a73d56be2 sha512 28c862faedc307e4b72257a68b5fb2b5d0407a0543e922884ddcbf5d7
+  | MEMBRE registry.npmjs.org /debug/-/debug-4.3.4.tgz package/src/browser.js octet 3005 0x64->0x65
+  copie sous G9 /nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps : présent, valide, 133 fichier(s) ; dériveur égal à NE0 : oui
+  condition de NE1 et NE2 (« got: » égal au G9 de la septième passe, copie valide) : oui
+[2026-12-01T22:34:17Z] NE2 : lecture de la copie sous G9 par le cacache de npm
+  fichier au chemin de l'intégrité de debug : présent, 13254 octets, sha512 28c862faedc307e4…
+  | intégrité donnée, flux : flux en erreur après 13254 octets, code EINTEGRITY, message « sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ== integrity checksum failed when using sha512: wanted sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ== but got sha512-KMhi+u3DB+S3Ilemi1+ytdBAegVD6SKITdy/XXxzKCVKWtBw+
+  | intégrité donnée, entier : erreur, code EINTEGRITY, message « Integrity verification failed for sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ== (<cache>/content-v2/sha512/3d/15/851ee494dde0ed4093ef9cd63b25c91eb758f4b793ae3ac1733cfcec7a40f9d9997ca947c520f122b305ea22f1d61951ce817fbb1bfbc234d85e870c5f91) »
+  | intégrité témoin, flux : flux lu en entier, 2656 octets, aucune erreur
+  | intégrité témoin, entier : lu, 2656 octets, aucune erreur
+  copie sous G9 après NE2 : présent, valide, 133 fichier(s)
+[2026-12-01T22:34:18Z] NE1 : NIC1 avec le journal complet de npm
+  code 1 ; sortie ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 243
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 4
+    « no local data for » : 2
+    « EINTEGRITY » : 0
+    « integrity checksum failed » : 0
+    « Integrity verification failed » : 0
+    « ENOTCACHED » : 2
+    « npm error » : 3
+    « npm failed to install dependencies » : 1
+    « npm-journal-fichier: » : 1
+    « npm-journal: » : 111
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn tarball cached data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Refreshing cache.
+    | npm silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz. Extracting by manifest.
+    | npm warn tarball tarball data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Trying again.
+    | npm verbose stack Error: request to https://registry.npmjs.org/debug/-/debug-4.3.4.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm verbose stack     at cacheFetch (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/make-fetch-happen/lib/cache/index.js:12:13)
+    | npm verbose stack     at async fetch (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/make-fetch-happen/lib/fetch.js:98:7)
+    | npm error code ENOTCACHED
+    | npm error request to https://registry.npmjs.org/debug/-/debug-4.3.4.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm error A complete log of this run can be found in: /build/cache/_logs/2026-12-01T22_34_18_786Z-debug-0.log
+    | npm-journal-fichier: 2026-12-01T22_34_18_786Z-debug-0.log 111 lignes
+    | npm-journal: 93 warn tarball cached data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Refreshing cache.
+    | npm-journal: 94 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz. Extracting by manifest.
+    | npm-journal: 95 warn tarball tarball data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Trying again.
+  sortie /nix/store/jfpxjapl…-cdx-temoin-n-npm-ne1-0 : absent, invalide
+  lignes « npm-journal: » qui nomment debug : 13
+    | npm-journal: 66 http cache encodeurl@https://registry.yarnpkg.com/encodeurl/-/encodeurl-1.0.2.tgz 0ms (cache hit)
+    | npm-journal: 71 http cache debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz 0ms (cache hit)
+    | npm-journal: 84 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 89 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 90 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 92 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 93 warn tarball cached data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Refreshing cache.
+    | npm-journal: 94 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz. Extracting by manifest.
+    | npm-journal: 95 warn tarball tarball data for debug@https://registry.npmjs.org/debug/-/debug-4.3.4.tgz (sha512-PRWFHuSU3eDtQJPvnNY7Jcket1j0t5OuOsFzPPzsekD52Zl8qUfFIPEiswXqIvHWGVHOgX+7G/vCNNhehwxfkQ==) seems to be corrupted. Trying again.
+    | npm-journal: 96 verbose stack Error: request to https://registry.npmjs.org/debug/-/debug-4.3.4.tgz failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm-journal: 96 verbose stack     at cacheFetch (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/make-fetch-happen/lib/cache/index.js:12:13)
+    | npm-journal: 96 verbose stack     at async fetch (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/make-fetch-happen/lib/fetch.js:98:7)
+    | npm-journal: 97 error code ENOTCACHED
+    | npm-journal: 107 verbose code 1
+  copie sous G9 après NE1 : présent, valide, 133 fichier(s)
+[2026-12-01T22:34:19Z] NR0 : verrou sans resolved pour debug, empreinte fausse, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18465 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-lcgiZ1EIHtyh7whhXa61fNUY9ShbgqBFhnNkpDN5vBc= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 23
+  proxy arrêté ; ports à l'écoute : 18462 0, 18465 0
+  tunnels ouverts : 16 ; par cible : registry.yarnpkg.com:443 16  ; « got: » sha256-lcgiZ1EIHtyh7whhXa61fNUY9ShbgqBFhnNkpDN5vBc= ; égal à NH : non
+    | warning: 1 out of 72 packages (1.4%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - debug
+  copie sous « got: » /nix/store/hlvl4kx5…-cdx-temoin-n-npm-nr0-npm-deps : présent, valide, 131 fichier(s) ; fichiers de contenu : 65 (copie sous G9 : 66) ; contenu à l'intégrité de debug : absent ; verrou de la copie égal au verrou NR : oui
+[2026-12-01T22:34:21Z] NRC : consommateur, npmDeps = la copie de NR0
+  NRC : /nix/store/j58l5lav…-cdx-temoin-n-npm-nrc-0.drv ; npmDeps égal à la copie de NR0 : oui
+  code 1 ; sortie ; « got: »  ; durée 2 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 26
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « no local data for » : 0
+    « EINTEGRITY » : 0
+    « integrity checksum failed » : 0
+    « Integrity verification failed » : 0
+    « ENOTCACHED » : 1
+    « npm error » : 3
+    « npm failed to install dependencies » : 1
+    « npm-journal-fichier: » : 0
+    « npm-journal: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm error code ENOTCACHED
+    | npm error request to https://registry.npmjs.org/debug failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm error A complete log of this run can be found in: /build/cache/_logs/2026-12-01T22_34_24_348Z-debug-0.log
+  sortie /nix/store/qr104dww…-cdx-temoin-n-npm-nrc-0 : absent, invalide
+    | npm error request to https://registry.npmjs.org/debug failed: cache mode is 'only-if-cached' but no cached response is available.
+[2026-12-01T22:34:25Z] IR0 : importNpmLock (npm.nix) évalué sur le verrou NR, sans construction
+  IR0 : code 1 ;  ; stderr : 20 ligne(s)
+    | error:
+    |        … while evaluating the attribute 'deps.drvPath'
+    |        error: attribute 'resolved' missing
+    |           154|         name: _: packageLock'.packages.${"node_modules/${name}"}.resolved
+[2026-12-01T22:34:26Z] NG1 : verrou du corpus avec une entrée git, intégrité de debug retirée, empreinte fausse, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18465 à l'écoute : 1
+  code 1 ; sortie ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 32
+  proxy arrêté ; ports à l'écoute : 18462 0, 18465 0
+  tunnels ouverts : 1 ; par cible : codeload.github.com:443 1 
+    « non-git dependencies should have associated integrity » (lignes préfixées) : 1
+    « panicked » (lignes préfixées) : 1
+    « hash mismatch » (lignes préfixées) : 0
+    « is-positive » (lignes préfixées) : 0
+    « codeload » (lignes préfixées) : 0
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - spam-packages/spam
+    | warning:   - bar
+    | warning:   - not-baz
+    | warning:   - spam
+    | warning:   - eggs
+    | warning:   - baz
+  chemin demandé /nix/store/090cp4kw…-cdx-temoin-n-npm-ng1-npm-deps : absent, invalide
+  dossier du certificat de banc effacé à 2026-12-01T22:34:27Z : oui
+[2026-12-01T22:34:27Z] fin
+CODE DE SORTIE 0
+2026-12-01T22:34:27Z
