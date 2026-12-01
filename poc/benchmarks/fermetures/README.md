@@ -5787,7 +5787,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 - **`apres`** de 12:38:56 à 12:38:57 UTC : journal [cdx-temoin-restes6-apres-2](resultats/cdx-temoin-restes6-apres-2.log), code 0, « FENÊTRE FERMÉE ».
 - **La fenêtre** est donc restée ouverte de 12:38:54 à 12:38:56 UTC.
 - **Tour de session dans la fenêtre** : aucun. La ligne a tourné dans le terminal de l'app, et sa sortie n'a ouvert le tour de la session qu'après sa fin.
-- **Requêtes reçues par les serveurs pendant `pendant`** : quatre en tout, exactement celles de DC1 et de DC2. Aucune autre session n'a touché les miroirs pendant qu'ils écoutaient. Entre la pose et leur démarrage, en moins d'une seconde, rien n'est observable.
+- **Requêtes reçues par les serveurs pendant `pendant`** : quatre en tout, exactement celles de DC1 et de DC2. Aucune autre session n'a touché les miroirs pendant qu'ils écoutaient. Entre la pose (12:38:54 UTC) et l'écoute des serveurs, relevée avant DC1 (12:38:55 UTC), rien n'est observable. *(Corrigé après relecture du conseiller : la première version donnait une durée qui n'était pas mesurée.)*
 
 | Essai | Prédit | Mesuré | Verdict |
 |---|---|---|---|
@@ -5796,8 +5796,10 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 | R0 | fichiers absents, unité sans surcharge | absents ; `EnvironmentFiles` et `DropInPaths` vides ; dossier de surcharge absent | tenu |
 | R1 | comme B1 | 0 requête aux miroirs ; 18448 : 1 GET sans en-tête, 401 ; code 1 | tenu |
 
+*(Après relecture du conseiller : `apres-2` a été relu en entier, ce qui confirme la ligne R1. L'absence de « 404 » à l'affichage a été comptée dans les copies de DC2 et de L2 : 0 chacune, et 0 ligne ne nomme 18446. Ces copies ne portent que les « 401 » de l'URL principale, 2 pour DC2 et 1 pour L2.)*
+
 **Relevé après la fenêtre** : journal [cdx-temoins-restes6-releve-2](resultats/cdx-temoins-restes6-releve-2.log), 12:39:09 UTC, script [`restes6-releve.sh`](cdx-temoins/restes6-releve.sh), comptes seulement.
-- **V1** : 0 identifiant dans les journaux gardés par Nix des huit dérivations de la passe dont un chemin est gardé (`b1`, `b2`, `l1`, `l2` d'`avant-2`, `dc1`, `dc2`, et `r1` d'`apres-1` et d'`apres-2`), et 0 dans leurs copies. Celles d'`avant-1` ont été comptées dans son journal (0). Les journaux gardés de DC1 et DC2 ont les mêmes comptes que ceux de L1 et L2.
+- **V1** : 0 identifiant dans les journaux gardés par Nix des huit dérivations de la passe dont un chemin est gardé (`b1`, `b2`, `l1`, `l2` d'`avant-2`, `dc1`, `dc2`, et `r1` d'`apres-1` et d'`apres-2`). 0 aussi dans les copies des sept qui en ont une : celle de `r1` d'`apres-1` a été écrasée par `apres-2` *(précisé après relecture du conseiller)*. Celles d'`avant-1` ont été comptées dans son journal (0). Les journaux gardés de DC1 et DC2 ont les mêmes comptes que ceux de L1 et L2.
 - **V2** : 0 dans les dossiers `sorties-*` entiers (20, 12 et 9 fichiers) et dans le store local entier (16 fichiers).
 - **V3** : la sortie de DC1 est valide (`root`, 444, 11 050 octets). Chaque échec dans le store du démon laisse un fichier vide (`nixbld1`, 644) et un `.lock` (`root`, 600), non valides : `b1` et `b2` d'`avant-1` et d'`avant-2`, `dc2`, et `r1` d'`apres-1` et d'`apres-2`. En store local, `l1` est valide, et `l2` ne laisse qu'un `.lock`.
 - **V4** : le journal du démon, de 12:37:54 à 12:39:02 UTC, compte 23 lignes et 0 identifiant. Ce sont des arrêts et démarrages de systemd, et des connexions de l'utilisateur `gigi` : 9 au démon de la fenêtre, 5 au suivant. Le journal affiche l'heure locale (13:38).
@@ -5807,9 +5809,9 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 - **Hôte propre d'un miroir** : `builtin:fetchurl` envoie le netrc du démon au miroir dont ce netrc nomme l'hôte, même quand cet hôte diffère de celui de l'URL principale (DC1). Ce miroir, ni la dérivation ni aucun netrc d'une dérivation ne le nomme : il vient du réglage du démon. Avec DB1 de la cinquième passe, les deux cas sont mesurés : le netrc du démon qui nomme l'hôte de l'URL principale, et celui qui nomme l'hôte propre d'un miroir.
 - **Association par hôte** : un miroir ou une URL dont l'hôte n'est pas dans le netrc reçoit sa requête sans en-tête (DC2 : 18449 et 18448).
 - **Miroir qui n'a pas le fichier** : son 404 est passé comme à la cinquième passe. Le code n'apparaît ni à l'affichage, ni au journal gardé, ni dans le message ; le journal gardé nomme seulement chaque miroir essayé.
-- **`--keep-failed`** : un client hors confiance peut le demander, mais Nix n'annonce aucun dossier de construction gardé pour le builtin (0 ligne, DC2 et L2), comme l'écrivent les sources. Le dossier de construction du démon, réservé à root, n'a pas été lu.
+- **`--keep-failed`** : qu'un client hors confiance puisse le demander est lu (`daemon.cc`, l. 236), non mesuré. Nix n'annonce aucun dossier de construction gardé pour le builtin (0 ligne, DC2 et L2), comme l'écrivent les sources. Ce zéro ne distingue pas une option appliquée, dont le builtin est exclu, d'une option non appliquée. Le dossier de construction du démon, réservé à root, n'a pas été lu. *(Borné après relecture du conseiller. Un témoin positif laisserait un dossier de construction gardé sur le poste : il n'est pas lancé.)*
 - **Même code, deux voies** : le builtin donne les mêmes requêtes avec les réglages du client en store local (L1, L2) qu'avec ceux du démon (DC1, DC2).
-- **Client hors confiance** : il ne peut imposer au démon ni son netrc ni ses miroirs (B2).
+- **Client hors confiance** : par `--option`, il ne peut imposer au démon ni son netrc ni ses miroirs (B2). Les voies propres à une dérivation (`netrcPhase`, `config.hashedMirrors` de nixpkgs) restent à sa main (M2, MA1 à MA5). *(Borné après relecture du conseiller.)*
 - **Identifiants** : 0 dans les dérivations, l'affichage, les journaux gardés, les serveurs, le store local et le journal du démon.
 
 **Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un netrc du démon d'une seule entrée ; un seul utilisateur ; Nix 2.34.9. La portée du netrc du démon sur les autres ports de 127.0.0.2, dont les neuf ports joignables relevés en C0, est déduite de P5, non mesurée.
