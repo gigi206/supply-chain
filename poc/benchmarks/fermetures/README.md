@@ -5829,3 +5829,41 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 **À relire avant toute poussée, en plus** : ce passage. DC1 prolonge le constat M2 : le netrc du démon part vers un miroir que seul le réglage du démon nomme. La décision sur le constat M2 reste ouverte.
 
 **Aucune recommandation.**
+
+## Témoin négatif de `gomod`, puis synthèse : cadrage et prédictions (01/12/2026, 12:51:39 UTC)
+
+**Demande du propriétaire** : « continue », après la sixième passe. Lue comme :
+- **Lancer le témoin négatif de `gomod`.** Dans le côte à côte des huit types, sa case dit « non lancé (N) ». Depuis, aucune ligne « Restent non lancés » ne le nomme. La phrase « Il ne reste plus aucun reste que la session puisse lancer seule » était donc fausse : dans les verdicts de la sixième passe, dans le message de `905d6736` et dans la mémoire de la session. C'est la même omission que `generic` (erratum du 01/12, 07:41:28 UTC). Le témoin se lance sans privilège, comme `generic`.
+- **Écrire ensuite une synthèse datée**, après les verdicts et sans recommandation. Elle reprend la phrase du propriétaire citée dans la section test2 (récupération hors réseau, arbre complet, licences), type par type, à partir des dernières valeurs.
+
+Ces deux points peuvent être refusés en un mot.
+
+**Installations** : aucune. Les entrées de X3' (section test2) sont encore sur le poste, vérifiées avant ce cadrage :
+- dans le store : `cyclonedx-gomod` 1.12.0, go 1.27.4, la source de Nix et la sortie `proxyVendor` ;
+- dans `~/test2` (lecture seule) : le `.git` du clone et le SBOM `app` du propriétaire.
+
+**Montage** : celui de X3' (`test2-temoins/test2-temoin2-sbom.sh`).
+- Chaque essai part d'une copie neuve de la source de Nix, à laquelle est ajouté le `.git` du clone.
+- Réglages : `-mod=mod`, `GOSUMDB=off`, `GOTOOLCHAIN=local`, caches de modules et de construction neufs, réseau coupé par `unshare -rn`.
+- Deux réglages s'ajoutent : un `HOME` privé et `GOENV=off`. Aucun fichier de configuration de Go n'existe sur le poste ; ces réglages l'écartent quand même pour GN2, qui garde la valeur par défaut de `GOPROXY`.
+- Seule change d'un essai à l'autre la source des modules.
+
+**Essais** (script [`gomod-negatif.sh`](cdx-temoins/gomod-negatif.sh), journal `cdx-temoin-gomod-negatif-1`) :
+- **GP**, contrôle positif : `GOPROXY=file://` sur la sortie `proxyVendor` de Nix, comme X3'. Il montre que le montage marche encore aujourd'hui.
+- **GN1**, négatif : `GOPROXY=file://` sur un dossier vide.
+- **GN2**, négatif : `GOPROXY` retiré. Go prend sa valeur par défaut, `https://proxy.golang.org,direct`, avec le réseau coupé.
+
+**Prédictions** :
+- **GP1** : code 0. Le SBOM a 368 composants, 361 licences, 367 empreintes, 2697 arêtes et 115 directes. Il est identique au SBOM `app` du propriétaire : 368 lignes sur 368 (nom@version, empreinte, licence) et 2697 arêtes sur 2697.
+- **GP2** : `go.mod` et `go.sum` de la copie sont inchangés.
+- **GN1** : code non nul, aucun SBOM écrit, 0 `.zip` dans le cache de modules. Le message nomme un module introuvable par le proxy (forme incertaine).
+- **GN2** : code non nul, aucun SBOM écrit, 0 `.zip`. Le message est une erreur réseau (forme incertaine).
+- **Si GN1 ou GN2 écrit un SBOM avec le code 0**, c'est une dégradation silencieuse, comme celles de `cyclonedx-npm`, `pnpm sbom` et `cyclonedx-ruby`. Elle sera consignée telle quelle.
+
+**Pas mesuré par ce témoin** :
+- `bin`, car il décrit un binaire déjà construit ;
+- `mod -test`, qui échoue déjà hors réseau (section test2).
+
+**Sur le poste après le témoin** : le script efface les caches extraits et les copies, après comptage. Les SBOM et les journaux restent dans `~/.cache/supply-chain-argo-l3/cdx-temoins/gomod-negatif/`.
+
+**Aucune recommandation.**
