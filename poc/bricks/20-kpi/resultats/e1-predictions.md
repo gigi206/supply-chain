@@ -197,3 +197,21 @@ passage `-2`). `bash -n` passe ; `shellcheck` : aucun avis, comme à `HEAD`.
 `supply-chain-argo-l3`). Un témoin neuf hors de la liste `TEMOINS` donnerait un écart : il serait analysé, sans corriger la liste
 ni les attendus après coup ; une correction demanderait un passage `-7`. Les comptes du catalogue (dépôts, sujets) sont consignés,
 pas prédits.
+
+
+### Résultat du passage `-6` (note de 2026-12-01T20:34:23Z)
+
+[Journal](e1-releve-zot-6.log) : passage de 2026-12-01T20:33:39Z, dépôt `ff308d2b`, script `f9a56bac30d90e90`, code 0.
+**16 cas, 0 écart**, conformes à la prédiction, y compris les trois cas « moins sûrs » (provenances SLSA v1 des deux produits,
+4 témoins négatifs). Consigné, énoncés non vérifiés :
+- 158 dépôts au catalogue (159 au passage `-5`) ; sous `builds/`, les mêmes 31 dépôts. Hors de `builds/` : les 8 dépôts
+  `horodatage/essais-test8/*-20261123t215704z` sont remplacés par 9 dépôts datés `20261201t155005z` (dont `aucun`, neuf) ;
+  `signes/depot-apt` et `signes/sample-app-deb` ont disparu (signatures OpenPGP de la 09, non refaite) ;
+- sujets : produit 3 (5 au passage `-5`), builder 3 (4), fermeture 5 (6), autre 26 ;
+- `f5e6bcb0` : 6 provenances (`.att`), 1 VSA, 1 VEX, scans ; deb `17cc214b` : 8 provenances, 1 VSA, 1 VEX, scans ;
+  rpm `07b7bd6f` : 2 provenances ;
+- aucun dépôt d'attestations orphelin ; 4 lignes masquées par le filtre jeton|token, comme au passage `-5` (noms de dépôts).
+
+La prédiction disait « 6 enveloppes » pour `f5e6bcb0` et « 4 » pour le deb (journal de la 2e reprise, avant la fin du rejeu) ;
+le relevé compte 6 et 8 couches `.att`. Ce n'est pas un cas du relevé : les 4 couches de plus du deb sont à expliquer
+(troisième reprise, pipeline et rattrapage de la 07d), non mesuré ici.

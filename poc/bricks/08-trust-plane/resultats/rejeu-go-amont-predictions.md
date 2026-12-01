@@ -561,3 +561,12 @@ fin 20:22:27Z, code 0, `bilan : tenu`.
 Lignes de résumé dans Loki sur 24 h : 8 (non prédit). Journal : 0 ligne `jeton`, `token` ni `PRIVATE KEY`.
 **VEX re-signés : terminé.** Les 10 entrées des deux digests sont écartées par les VEX neufs dans les scans signés, Loki et
 Prometheus, lus dans Grafana. Échéances : 2026-12-31T20:08:59Z (image) et 2026-12-31T20:09:11Z (deb).
+
+
+## Après le rejeu : `releve-zot.sh` réécrit (note de 2026-12-01T20:34:36Z)
+
+Accord nommé du propriétaire, verbatim, à 2026-12-01T20:29:53Z (journal de la session) : « Réécris releve-zot ». Prédiction et
+résultat dans [e1-predictions.md](../../20-kpi/resultats/e1-predictions.md) (prédiction commitée avec la réécriture, `ff308d2b`) :
+les 7 cas portant sur `3a7ca1b1`, `60f25f5c` et `734e2abd` (404 depuis le rejeu) sont remplacés par 3 cas d'absence ;
+passage `-6` à 20:33:39Z : **16 cas, 0 écart**. Restent sur accord nommé : `releve-dates.py ecrire`, choix sur la 09 ;
+poussée sur « Pousse » seulement.

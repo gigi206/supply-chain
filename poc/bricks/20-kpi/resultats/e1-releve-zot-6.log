@@ -1,0 +1,346 @@
+# releve-zot.sh, 2026-12-01T20:33:39Z, dépôt ff308d2b, script f9a56bac30d90e90
+# lecture seule, anonyme, API de Zot (https://192.168.161.13:5000/v2) ; signatures non vérifiées ; aucun contenu d'énoncé archivé
+OK   catalogue en anonyme : 200
+## 1. dépôts : 158 au catalogue, 31 sous builds/ ; hors builds/ (non relevés), un par ligne :
+HORS|amont/kyverno/background-controller
+HORS|amont/kyverno/cleanup-controller
+HORS|amont/kyverno/kyverno
+HORS|amont/kyverno/kyvernopre
+HORS|amont/kyverno/reports-controller
+HORS|amont/library/debian
+HORS|amont/moby/buildkit
+HORS|amont/openbao/openbao
+HORS|amont/rancher/mirrored-library-busybox
+HORS|amont/rockylinux/rockylinux
+HORS|amont/sigstore/cosign/cosign
+HORS|amont/sigstore/timestamp-server
+HORS|amont/tektoncd/chains/github.com/tektoncd/chains/cmd/controller
+HORS|amont/tektoncd/pipeline/controller-10a3e32792f33651396d02b6855a6e36
+HORS|amont/tektoncd/pipeline/entrypoint-bff0a22da108bc2f16c818c97641a296
+HORS|amont/tektoncd/pipeline/events-a9042f7efb0cbade2a868a1ee5ddd52c
+HORS|amont/tektoncd/pipeline/nop-8eac7c133edad5df719dc37b36b62482
+HORS|amont/tektoncd/pipeline/resolvers-ff86b24f130c42b88983d3c13993056d
+HORS|amont/tektoncd/pipeline/sidecarlogresults-7501c6a20d741631510a448b48ab098f
+HORS|amont/tektoncd/pipeline/webhook-d4749e605405422fd87700164e31b2d1
+HORS|amont/tektoncd/pipeline/workingdirinit-0c558922ec6a1b739e550e349f2d5fc1
+HORS|amont/tektoncd/triggers/controller-f656ca31de179ab913fa76abc255c315
+HORS|amont/tektoncd/triggers/eventlistenersink-7ad1faa98cddbcb0c24990303b220bb8
+HORS|amont/tektoncd/triggers/interceptors-3176d6a3f314c3655b30bfd36e421dd5
+HORS|amont/tektoncd/triggers/webhook-dd1edc925ee1772a9f76e2c1bc291ef6
+HORS|bench/c1-rogue
+HORS|bench/c1-unsigned
+HORS|bench/c10-vex-expired
+HORS|bench/c2-bad-builder
+HORS|bench/c2-no-prov
+HORS|bench/c3-bad-source
+HORS|bench/c4-external-dep
+HORS|bench/c4-unpinned
+HORS|bench/c5-untrusted-task
+HORS|bench/c6-no-vsa
+HORS|bench/c6-vsa-failed
+HORS|bench/c6-vsa-wrong-key
+HORS|bench/c7-kev
+HORS|bench/c7-kev-vex-ok
+HORS|bench/c7-mal
+HORS|bench/c8-licence
+HORS|bench/ok
+HORS|entrees/builders/go
+HORS|entrees/sample-app/fermeture
+HORS|entrees/sample-app/packaging-deb
+HORS|entrees/sample-app/packaging-rpm
+HORS|entrees/sample-app/web-dist
+HORS|essais-19b/temoin
+HORS|essais-j5/autre-signature
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+HORS|essais-j5/tsa-etrangere
+HORS|essais-j6/tasks/essai-confiance
+HORS|essais-j7/sample-app-voie-d
+HORS|essais-j8/regle-c
+HORS|essais-j8/test7
+HORS|essais-j8/test8
+HORS|essais/kyverno-correctif
+HORS|horodatage/bundles
+HORS|horodatage/essais-test8/aucun-20261201t155005z
+HORS|horodatage/essais-test8/autre-digest-20261201t155005z
+HORS|horodatage/essais-test8/autre-signature-20261201t155005z
+HORS|horodatage/essais-test8/copie-20261201t155005z
+HORS|horodatage/essais-test8/illisible-20261201t155005z
+[ligne masquée : motif jeton|token]
+HORS|horodatage/essais-test8/melange-20261201t155005z
+HORS|horodatage/essais-test8/partiel-20261201t155005z
+[ligne masquée : motif jeton|token]
+HORS|horodatage/essais-test8/tsa-etrangere-20261201t155005z
+HORS|horodatage/essais-test8/webhook-seul-20261201t155005z
+HORS|plateforme/builder-go-voie-d
+HORS|plateforme/outils-horodatage
+HORS|plateforme/outils-prefetch
+HORS|plateforme/outils-scan
+HORS|plateforme/porte
+HORS|plateforme/rattrapage
+HORS|tekton/pipelines/builder-mock-rocky9
+HORS|tekton/pipelines/builder-rocky9-bootstrap
+HORS|tekton/pipelines/builder-sbuild
+HORS|tekton/pipelines/essai-modifiee
+HORS|tekton/pipelines/porte-hors-liste
+HORS|tekton/pipelines/porte-slsa
+HORS|tekton/pipelines/porte-version-non-listee
+HORS|tekton/pipelines/prefetch-deb-sample-app
+HORS|tekton/pipelines/prefetch-rpm-sample-app
+HORS|tekton/pipelines/prefetch-sample-app
+HORS|tekton/pipelines/prefetch-sources-sample-app
+HORS|tekton/pipelines/preuve-decision3
+HORS|tekton/pipelines/preuve-enveloppes
+HORS|tekton/pipelines/preuve-test7
+HORS|tekton/pipelines/sample-app
+HORS|tekton/pipelines/sample-app-deb
+HORS|tekton/pipelines/sample-app-essai
+HORS|tekton/pipelines/sample-app-rpm
+HORS|tekton/pipelines/sans-restriction
+HORS|tekton/tasks/construire-builder
+HORS|tekton/tasks/construire-deb
+HORS|tekton/tasks/construire-image
+HORS|tekton/tasks/construire-racine-rpm
+HORS|tekton/tasks/construire-rpm
+HORS|tekton/tasks/essai-autre-cle
+HORS|tekton/tasks/essai-confiance
+HORS|tekton/tasks/essai-modifiee
+HORS|tekton/tasks/essai-non-signee
+HORS|tekton/tasks/essai-v1
+HORS|tekton/tasks/prefetch-deb
+HORS|tekton/tasks/prefetch-gomod
+HORS|tekton/tasks/prefetch-racine-rpm
+HORS|tekton/tasks/prefetch-rpm
+HORS|tekton/tasks/preparer-builder
+HORS|tekton/tasks/preparer-deb
+HORS|tekton/tasks/preparer-entrees
+HORS|tekton/tasks/preparer-rpm
+HORS|tekton/tasks/preuve-decision3
+HORS|tekton/tasks/preuve-enveloppes
+HORS|tekton/tasks/preuve-test1
+HORS|tekton/tasks/preuve-test6-contre
+HORS|tekton/tasks/preuve-test6-test
+HORS|tekton/tasks/preuve-test7
+HORS|tekton/tasks/publier-essai
+HORS|tekton/tasks/publier-fermeture
+HORS|tekton/tasks/publier-hors-liste
+HORS|tekton/tasks/publier-image
+HORS|tekton/tasks/publier-sans-restriction
+HORS|vulndb/essai-07a
+HORS|vulndb/grype
+HORS|workspace/sample-app
+DEPOT|builds/builders/mock-rocky9|builder
+DEPOT|builds/builders/rocky9-bootstrap|builder
+DEPOT|builds/builders/sbuild-debian13|builder
+DEPOT|builds/essai-07a|autre
+DEPOT|builds/essai-compte|autre
+DEPOT|builds/essai-decision3|autre
+DEPOT|builds/essai-enveloppes|autre
+DEPOT|builds/essai-images|autre
+DEPOT|builds/essai-j6-att-illisible|autre
+DEPOT|builds/essai-j6-autre-cle|autre
+DEPOT|builds/essai-j6-autre-sujet|autre
+DEPOT|builds/essai-porte|autre
+DEPOT|builds/essai-scan|autre
+DEPOT|builds/essai-signature|autre
+DEPOT|builds/essai-webhook|autre
+DEPOT|builds/fermetures/essai|fermeture
+DEPOT|builds/fermetures/sample-app|fermeture
+DEPOT|builds/fermetures/sample-app-deb|fermeture
+DEPOT|builds/fermetures/sample-app-rpm|fermeture
+DEPOT|builds/fermetures/sample-app-sources|fermeture
+DEPOT|builds/sample-app|produit
+DEPOT|builds/sample-app-deb|produit
+DEPOT|builds/sample-app-rpm|produit
+DEPOT|builds/scan/essai-07a|attestation
+DEPOT|builds/scan/essai-scan|attestation
+DEPOT|builds/scan/sample-app|attestation
+DEPOT|builds/scan/sample-app-deb|attestation
+DEPOT|builds/vex/sample-app|attestation
+DEPOT|builds/vex/sample-app-deb|attestation
+DEPOT|builds/vsa/sample-app|attestation
+DEPOT|builds/vsa/sample-app-deb|attestation
+## 2. sujets et attestations (tag .att, referrers des familles)
+ATT|builds/builders/mock-rocky9|70f8c4124532|tag .att|builds/builders/mock-rocky9|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/builders/mock-rocky9|70f8c4124532|tag .att|builds/builders/mock-rocky9|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/builders/mock-rocky9|70f8c4124532|tag .att|builds/builders/mock-rocky9|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/builders/mock-rocky9|70f8c4124532|tag .att|builds/builders/mock-rocky9|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/builders/mock-rocky9|builder|sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae|manifeste 200|sig 1|att 4
+ATT|builds/builders/rocky9-bootstrap|6de899ac5da4|tag .att|builds/builders/rocky9-bootstrap|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/builders/rocky9-bootstrap|6de899ac5da4|tag .att|builds/builders/rocky9-bootstrap|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/builders/rocky9-bootstrap|6de899ac5da4|tag .att|builds/builders/rocky9-bootstrap|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/builders/rocky9-bootstrap|6de899ac5da4|tag .att|builds/builders/rocky9-bootstrap|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/builders/rocky9-bootstrap|builder|sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3|manifeste 200|sig 1|att 4
+ATT|builds/builders/sbuild-debian13|627a3614d734|tag .att|builds/builders/sbuild-debian13|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/builders/sbuild-debian13|627a3614d734|tag .att|builds/builders/sbuild-debian13|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/builders/sbuild-debian13|builder|sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e|manifeste 200|sig 1|att 2
+SUJET|builds/essai-decision3|autre|sha256:7a35997f773c45aba2351f7f9a24ce3958114cf7ac9df37241ef1066d86586f0|manifeste 200|sig 0|att 0
+ATT|builds/essai-decision3|812d342ded39|tag .att|builds/essai-decision3|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-decision3|autre|sha256:812d342ded391fd513e34a2baefdf395a25e1b5087fcb81ec1accdc859817265|manifeste 200|sig 1|att 1
+ATT|builds/essai-enveloppes|3d5b7b2408e1|tag .att|builds/essai-enveloppes|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-enveloppes|3d5b7b2408e1|tag .att|builds/essai-enveloppes|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-enveloppes|autre|sha256:3d5b7b2408e1eea54b734e4c3e15d05dd1ff9752e1e22a21588791bd8e4cb6d6|manifeste 200|sig 1|att 2
+ATT|builds/essai-j6-att-illisible|4eee7d404fb7|tag .att|builds/essai-j6-att-illisible|illisible|-|-
+SUJET|builds/essai-j6-att-illisible|autre|sha256:4eee7d404fb7a1382bb5c23ac1c0de542c3dcb32eb5bcb3ca9298208d3956a72|manifeste 200|sig 0|att 1
+ATT|builds/essai-j6-autre-cle|f214bf05c70c|tag .att|builds/essai-j6-autre-cle|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-j6-autre-cle|autre|sha256:f214bf05c70cc5ca049aba8cd927fbcd246688d044ac52ce15ea43db2ccc309e|manifeste 200|sig 0|att 1
+ATT|builds/essai-j6-autre-sujet|d50a20b12897|tag .att|builds/essai-j6-autre-sujet|https://slsa.dev/provenance/v1|non|-
+SUJET|builds/essai-j6-autre-sujet|autre|sha256:d50a20b1289772091fa0fb01c1fd7d056e5650f1bfad8ec9cc918fa16b6772b1|manifeste 200|sig 0|att 1
+SUJET|builds/essai-porte|autre|sha256:41e357bc50ec5108f80b10367e0c8ff2460224d8b4321fcc9c51c5731a12aec3|manifeste 200|sig 0|att 0
+ATT|builds/essai-porte|7bcac3223ecd|tag .att|builds/essai-porte|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-porte|7bcac3223ecd|tag .att|builds/essai-porte|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-porte|autre|sha256:7bcac3223ecd2f9638a526015999231ea490ec1c96385ab0934b1801af9ea3e3|manifeste 200|sig 1|att 2
+ATT|builds/essai-porte|b026e6098638|tag .att|builds/essai-porte|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-porte|b026e6098638|tag .att|builds/essai-porte|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-porte|autre|sha256:b026e6098638592ef14e684f24be99b4c66213b43f743b1f1a3523746f5ed4e6|manifeste 200|sig 1|att 2
+ATT|builds/essai-porte|b05c39d660c9|tag .att|builds/essai-porte|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-porte|b05c39d660c9|tag .att|builds/essai-porte|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-porte|autre|sha256:b05c39d660c940f943ad9f70e378ef00b1a6db8d513766fb0600a2500c29ef69|manifeste 200|sig 1|att 2
+SUJET|builds/essai-scan|autre|sha256:205ab8e3f0b4a5be657f3fb479f334e66a8ea94c7cbb06eca48ef93aca3fda64|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|205ab8e3f0b4|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:11Z
+SUJET|builds/essai-scan|autre|sha256:20c9ac09606111ddceb7bfdaa63be0894fed60ce5b79bf1f93dec52fefeaa850|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|20c9ac096061|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:34Z
+ATT|builds/essai-scan|20c9ac096061|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:37Z
+SUJET|builds/essai-scan|autre|sha256:37b495bc76c077dfd40c2888367f42b62b52c7adf4ae43cf480bea29ad5cd44a|manifeste 200|sig 0|att 0
+SUJET|builds/essai-scan|autre|sha256:51c13c502f954331ce7cf227e87d39bbcd119ab374984aa273b76335b58e8934|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|51c13c502f95|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:28Z
+SUJET|builds/essai-scan|autre|sha256:5960b1875c3c346b961a8b0a446f7647d759c1393d212e37f36773cab9318f7c|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|5960b1875c3c|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:46Z
+ATT|builds/essai-scan|5960b1875c3c|referrer|builds/scan/essai-scan|illisible|-|2026-12-01T18:02:48Z
+SUJET|builds/essai-scan|autre|sha256:5a75f0eb8cbcc7c083dc3fbd9a06252a191811c617109721fca2e4b8ac905cb5|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|5a75f0eb8cbc|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:08Z
+SUJET|builds/essai-scan|autre|sha256:62b2ed08561ad29c16aae8df9aa7a4097996cb39f8a9799540bddaa563382b26|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|62b2ed08561a|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:05Z
+SUJET|builds/essai-scan|autre|sha256:8693edafc94ae40361603897c3725095576a1c220a737237e7c8d2d47a835454|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|8693edafc94a|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:16Z
+SUJET|builds/essai-scan|autre|sha256:9d4299cae25516fd4503b694ebc70d5fcfd5563f11581913fa790ec70081f6b3|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|9d4299cae255|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|non|2026-12-01T18:02:31Z
+SUJET|builds/essai-scan|autre|sha256:db02795f75c55f20ce1937382c4360698fe0d36bb52f28f3d2b8568bb914d583|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|db02795f75c5|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:19Z
+SUJET|builds/essai-scan|autre|sha256:e4bd9c3d3f8bd96bb1de78c519a2c3ae249e887b77789bdcd2c9b08073d4b580|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|e4bd9c3d3f8b|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:22Z
+SUJET|builds/essai-scan|autre|sha256:e61b6150a43ffc4a5e2f9b0961925cea52e278852e82341b6fa68061d97fc593|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|e61b6150a43f|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:13Z
+SUJET|builds/essai-scan|autre|sha256:ec8a0129757ecf220a2d16bdb91a60aebe4f1f876ddf9f066bc1a944277f449a|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|ec8a0129757e|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:40Z
+ATT|builds/essai-scan|ec8a0129757e|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:43Z
+SUJET|builds/essai-scan|autre|sha256:fdd91de1cb4babbe784e50f7450330b39b161dff7f41e9619d41d40db9f4c7a6|manifeste 200|sig 0|att 0
+ATT|builds/essai-scan|fdd91de1cb4b|referrer|builds/scan/essai-scan|https://supply-chain.example/scan/v1|oui|2026-12-01T18:02:25Z
+ATT|builds/essai-signature|f5e6bcb0e0fb|tag .att|builds/essai-signature|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-signature|autre|sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7|manifeste 200|sig 1|att 1
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/essai-webhook|f5e6bcb0e0fb|tag .att|builds/essai-webhook|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/essai-webhook|autre|sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7|manifeste 200|sig 1|att 30
+SUJET|builds/fermetures/essai|fermeture|sha256:8dc5282d1b517245ef59cb08b03d9f93943aed8199aeaccfc4fdeaaf444cc432|manifeste 200|sig 0|att 0
+ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app|74c265e703fb|tag .att|builds/fermetures/sample-app|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/fermetures/sample-app|fermeture|sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd|manifeste 200|sig 1|att 4
+ATT|builds/fermetures/sample-app-deb|e47f8719bf35|tag .att|builds/fermetures/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app-deb|e47f8719bf35|tag .att|builds/fermetures/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app-deb|e47f8719bf35|tag .att|builds/fermetures/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app-deb|e47f8719bf35|tag .att|builds/fermetures/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/fermetures/sample-app-deb|fermeture|sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7|manifeste 200|sig 1|att 4
+ATT|builds/fermetures/sample-app-rpm|0983898054a9|tag .att|builds/fermetures/sample-app-rpm|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app-rpm|0983898054a9|tag .att|builds/fermetures/sample-app-rpm|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/fermetures/sample-app-rpm|fermeture|sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f|manifeste 200|sig 1|att 2
+ATT|builds/fermetures/sample-app-sources|50dc73f72d04|tag .att|builds/fermetures/sample-app-sources|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app-sources|50dc73f72d04|tag .att|builds/fermetures/sample-app-sources|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app-sources|50dc73f72d04|tag .att|builds/fermetures/sample-app-sources|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/fermetures/sample-app-sources|50dc73f72d04|tag .att|builds/fermetures/sample-app-sources|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/fermetures/sample-app-sources|fermeture|sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21|manifeste 200|sig 1|att 4
+ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app|f5e6bcb0e0fb|tag .att|builds/sample-app|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/sample-app|produit|sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7|manifeste 200|sig 1|att 6
+ATT|builds/sample-app|f5e6bcb0e0fb|referrer|builds/scan/sample-app|https://supply-chain.example/scan/v1|oui|2026-12-01T17:58:08Z
+ATT|builds/sample-app|f5e6bcb0e0fb|referrer|builds/scan/sample-app|https://supply-chain.example/scan/v1|oui|2026-12-01T18:00:20Z
+ATT|builds/sample-app|f5e6bcb0e0fb|referrer|builds/scan/sample-app|https://supply-chain.example/scan/v1|oui|2026-12-01T20:15:03Z
+ATT|builds/sample-app|f5e6bcb0e0fb|referrer|builds/vsa/sample-app|https://slsa.dev/verification_summary/v1|oui|-
+ATT|builds/sample-app|f5e6bcb0e0fb|referrer|builds/vex/sample-app|https://openvex.dev/ns/v0.2.0|oui|2026-12-01T20:09:00Z
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|tag .att|builds/sample-app-deb|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/sample-app-deb|produit|sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6|manifeste 200|sig 1|att 8
+ATT|builds/sample-app-deb|17cc214b1e0f|referrer|builds/scan/sample-app-deb|https://supply-chain.example/scan/v1|oui|2026-12-01T18:43:26Z
+ATT|builds/sample-app-deb|17cc214b1e0f|referrer|builds/scan/sample-app-deb|https://supply-chain.example/scan/v1|oui|2026-12-01T18:48:53Z
+ATT|builds/sample-app-deb|17cc214b1e0f|referrer|builds/scan/sample-app-deb|https://supply-chain.example/scan/v1|oui|2026-12-01T20:17:38Z
+ATT|builds/sample-app-deb|17cc214b1e0f|referrer|builds/vsa/sample-app-deb|https://slsa.dev/verification_summary/v1|oui|-
+ATT|builds/sample-app-deb|17cc214b1e0f|referrer|builds/vex/sample-app-deb|https://openvex.dev/ns/v0.2.0|oui|2026-12-01T20:09:12Z
+ATT|builds/sample-app-rpm|07b7bd6feb48|tag .att|builds/sample-app-rpm|https://slsa.dev/provenance/v1|oui|-
+ATT|builds/sample-app-rpm|07b7bd6feb48|tag .att|builds/sample-app-rpm|https://slsa.dev/provenance/v1|oui|-
+SUJET|builds/sample-app-rpm|produit|sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119|manifeste 200|sig 1|att 2
+## 3. dépôts d'attestations sans dépôt de sujets du même nom (referrers non cherchés)
+## 4. synthèse
+sujets par classe : autre 26 ; builder 3 ; fermeture 5 ; produit 3 ; 
+attestations par classe du sujet, forme et type (énoncés non vérifiés) :
+  15 autre|referrer|https://supply-chain.example/scan/v1
+  1 autre|referrer|illisible
+  42 autre|tag .att|https://slsa.dev/provenance/v1
+  1 autre|tag .att|illisible
+  10 builder|tag .att|https://slsa.dev/provenance/v1
+  14 fermeture|tag .att|https://slsa.dev/provenance/v1
+  2 produit|referrer|https://openvex.dev/ns/v0.2.0
+  2 produit|referrer|https://slsa.dev/verification_summary/v1
+  6 produit|referrer|https://supply-chain.example/scan/v1
+  16 produit|tag .att|https://slsa.dev/provenance/v1
+dates de création annotées, par dépôt d'attestations (plus ancienne, plus récente, nombre) :
+  DATES|builds/scan/essai-scan|2026-12-01T18:02:05Z|2026-12-01T18:02:48Z|16
+  DATES|builds/scan/sample-app-deb|2026-12-01T18:43:26Z|2026-12-01T20:17:38Z|3
+  DATES|builds/scan/sample-app|2026-12-01T17:58:08Z|2026-12-01T20:15:03Z|3
+  DATES|builds/vex/sample-app-deb|2026-12-01T20:09:12Z|2026-12-01T20:09:12Z|1
+  DATES|builds/vex/sample-app|2026-12-01T20:09:00Z|2026-12-01T20:09:00Z|1
+## 5. cas prédits (resultats/e1-predictions.md)
+OK   VSA de f5e6bcb0 (builds/vsa/sample-app) : 1
+OK   VEX de f5e6bcb0 (builds/vex/sample-app) : 1
+OK   au moins un scan de f5e6bcb0 : oui
+OK   provenance SLSA v1 dans le .att de f5e6bcb0 : oui
+OK   VSA du deb 17cc214b (builds/vsa/sample-app-deb) : 1
+OK   VEX du deb 17cc214b (builds/vex/sample-app-deb) : 1
+OK   au moins un scan du deb 17cc214b : oui
+OK   provenance SLSA v1 dans le .att du deb 17cc214b : oui
+OK   absent du relevé : 3a7ca1b1 (image, perdue par le rejeu) : 0
+OK   absent du relevé : 60f25f5c (deb 1.0.0-2, perdu par le rejeu) : 0
+OK   absent du relevé : 734e2abd (deb Go 1.26.11, perdu par le rejeu) : 0
+OK   prédicats licences/v1 : 0
+OK   referrers dont le type ne suit pas la famille, hors témoins : 0
+OK   énoncés qui ne nomment pas leur sujet, hors témoins : 0
+OK   témoins négatifs : énoncés illisibles ou qui ne nomment pas leur sujet : 4
+## bilan : 16 cas, 0 écart(s)
