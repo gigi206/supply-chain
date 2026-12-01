@@ -238,3 +238,14 @@ Constats :
 - Dossiers de vérification effacés par chemins littéraux, en partie depuis l'espace de noms. Le dépôt signé
   (`openpgp-go-4/signer`) est gardé sous le dossier de travail du TAG, comme en 07d.
 - Clé publique `lien-cle-publique.pem` (`PUBLIC KEY`, aucun bloc privé) commitée avec les journaux, comme prévu par l'accord.
+
+## Relecture dans Grafana, prédiction (2026-12-01T21:15:11Z), NON LANCÉE
+
+`07d-deb-go126/releve-grafana-etape7.sh` (26/11) rejoué tel quel : lecture seule par le compte auditeur, ni ssh ni écriture.
+Journal : `rejeu-bloc-go-amont-3/releve-grafana-09.log`. Référence : `07d-deb-go126/resultats/releve-grafana-etape7.log` (26/11).
+
+| Cas | Attendu | Confiance |
+|---|---|---|
+| G1 | Loki, 3 h : au moins une ligne pour `signes/sample-app-deb`, `signes/depot-apt` et `poc-lien` (journal de Zot, `loki.source.journal.journal`) | haute |
+| G2 | Loki, 3 h : aucune ligne pour `transit/keys/lien` ni `lien-signature`, comme le 26/11 (l'audit d'OpenBao ne cite pas ces chemins dans Loki) | moyenne |
+| G3 | alertes actives : 0 | moyenne (non relevé depuis la pose e18) |
