@@ -1,0 +1,21 @@
+2026-12-01T14:47:22Z
+[2026-12-01T14:47:23Z] mode sec ; 15 chemins
+  place du store avant : 95387M 71802M
+  /nix/store/vq0yzk2k…-cdx-temoin-n-gosum-gr-go-modules : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/pz70qjj9…-cdx-temoin-n-gosum-gr-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/fk6ckpxj…-cdx-temoin-n-gosum-gc1-go-modules : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/51wmx4vd…-cdx-temoin-n-gosum-gc1-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/gd9hxdka…-cdx-temoin-n-gosum-gc2-go-modules : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/yxs5l9jp…-cdx-temoin-n-gosum-gc2-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/b97rs55f…-cdx-temoin-n-gosum-gc3-go-modules : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/6r9fhikl…-cdx-temoin-n-gosum-gc3-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/phg0cwjm…-cdx-temoin-n-gosum-ga-go-modules : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/5d4y177a…-cdx-temoin-n-gosum-ga-go-modules : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/6p3kncq1…-cdx-temoin-npm-fetch-0-npm-deps : présent, invalide ; racines - ; référents hors liste -
+  /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/w6xdikbp…-cdx-temoin-npm-fetch-construction-0 : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/j4lg1g4c…-cdx-temoin-npm-fetch-construction-0 : présent, valide ; racines 0 ; référents hors liste 0
+  /nix/store/1mpv8vpq…-cdx-temoin-npm-fetch-construction-0 : présent, valide ; racines 0 ; référents hors liste 0
+[2026-12-01T14:47:25Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-01T14:47:25Z

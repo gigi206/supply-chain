@@ -6563,3 +6563,29 @@ Relecture complémentaire : journaux [cdx-temoin-n-bornes2-relecture-3](resultat
 - **Journal `-3`** : sa ligne R8 compte bien 69 dérivations d'archive, mais `jq` y écrit 68 erreurs sur les entrées, où `outputs` est une liste. Le décompte est refait par `-4`, à l'identique (65, 3, 1), sans erreur.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (01/12/2026, 14:47:53 UTC)
+
+**Accord** : « Oui, efface-les », en réponse à : effacer du store les copies de banc nommées (`gomod` et NF), sans toucher aux entrées.
+
+**Journaux** : [cdx-temoin-n-bornes2-nettoyage-sec-1](resultats/cdx-temoin-n-bornes2-nettoyage-sec-1.log) et [-1](resultats/cdx-temoin-n-bornes2-nettoyage-1.log), de 14:47:22 à 14:47:36 UTC, script [`n-bornes2-nettoyage.sh`](cdx-temoins/n-bornes2-nettoyage.sh), sans privilège.
+
+**Liste**, 15 chemins recalculés comme dans la relecture. Le script s'arrête si l'ancienne sortie `ciqkgcyx…` ou la source `iqip331m…` y figure. Elle compte :
+- pour GR, GC1, GC2, GC3 et GA, la copie valide et la copie invalide ;
+- pour NF0, idem ;
+- les sorties de NF1, NF1e et NF2e.
+
+**Avant** (mode sec) : les 15 présents ; 0 racine et 0 référent hors de la liste pour les 9 chemins valides.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 15 store paths deleted, 1.7 GiB freed ». Les copies invalides sont effacées aussi.
+
+**Après** : les 15 absents. Place utilisée du système de fichiers du store : 95 387 Mo avant, 93 473 Mo après (`df`).
+
+**Gardés** :
+- les entrées ;
+- les proxys altérés, les sources au `go.sum` changé, les dérivations ;
+- la sortie de GS1 ;
+- les restes des passes plus anciennes ;
+- les dossiers de `~/.cache/supply-chain-argo-l3/cdx-temoins/`.
+
+**Aucune recommandation.**
