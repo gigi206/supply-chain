@@ -526,3 +526,22 @@ Lancés sur `22c55534`, celui de la prédiction, l'un après l'autre.
 
 Journaux : 0 ligne `jeton`, `token` ni `PRIVATE KEY`. Les 10 entrées sont écartées dans les scans signés et dans Loki.
 **Non fait** : les séries de Prometheus (`entrees-scan.sh verif`, qui lit `SCANS` par ssh sur sc-stockage) ; accord à part.
+
+### Séries de Prometheus après les scans (prédiction de 2026-12-01T20:22:20Z), NON LANCÉE
+
+Accord du propriétaire, verbatim, à 2026-12-01T20:21:55Z (journal de la session) : « J'autorise le ssh », en réponse à « Je relis les séries de
+Prometheus par ssh (entrees-scan.sh verif) ? ». Le ssh ne fait que lire `SCANS` de l'unité `fraicheur-scan` sur sc-stockage.
+
+Condition de lancement (R9i) vérifiée sans ssh, dans Grafana par l'auditeur, à 20:22:08Z : `scan_entrees_scanne_timestamp_seconds`
+vaut 1796156098 (2026-12-01T20:14:58Z) pour `builds/scan/sample-app` et 1796156254 (20:17:34Z) pour `builds/scan/sample-app-deb`,
+dans les fenêtres des deux Jobs.
+
+Commande : `mise exec -- poc/bricks/07a-sbom-grype/entrees-scan.sh verif`, sortie dans
+`poc/bricks/07d-deb-go126/resultats/entrees-scan-4-verif-3.log` (en-tête : heure, HEAD, accord ; code de sortie en fin).
+
+| N° | Attendu | Confiance |
+|---|---|---|
+| E1 | 44 séries `scan_entrees*` et `scan_vex*` | Haute (44 le 30/11, mêmes deux dépôts) |
+| E2 | Pour chaque dépôt, séries = jq sur le scan relu : `g=Medium 3, g=Unknown 2, vex g=Medium 3, vex g=Unknown 2, correctif 5, scanne` (valeurs ci-dessus), `vex_documents 1` | Haute |
+| E3 | Loki, pour chaque dépôt et ce scan : 5 lignes, 1 document VEX | Haute |
+| E4 | `bilan : tenu`, code 0 | Haute |
