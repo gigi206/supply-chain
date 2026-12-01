@@ -1,0 +1,11 @@
+2026-12-01T08:39:55Z
+[2026-12-01T08:39:55Z] H0 : image, copies, garde-fous
+  image : ghcr.io/hermetoproject/hermeto@sha256:5ac14e12034100cee2fa267226ab5e9c4ec67f0078e7931efe16fbe5c806a832 ; version hermeto 0.65.1
+  generic_e2e_auth_wrong_creds : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | authentification basic
+  generic_e2e_basic_auth : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | authentification basic
+  generic_e2e_bearer_auth : https://127.0.0.1:18445/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl | authentification bearer
+  generic_file_not_reachable : http://example.com/this_path_should_definitely_not_exist | authentification aucune
+  URL hors de 127.0.0.1:18443 et 18445 : 1 ; restes de 8443 ou 8445 dans les verrous : 0
+  garde-fou : arrêt
+CODE DE SORTIE 1
+2026-12-01T08:39:55Z

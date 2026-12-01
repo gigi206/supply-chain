@@ -1,0 +1,80 @@
+2026-12-01T08:39:47Z
+[2026-12-01T08:39:47Z] R0a : image de Hermeto du poste (la source citée jusqu'ici est la 0.64.0 du corpus)
+  ghcr.io/hermetoproject/hermeto:latest | ghcr.io/hermetoproject/hermeto@sha256:5ac14e12034100cee2fa267226ab5e9c4ec67f0078e7931efe16fbe5c806a832 | créée 2026-11-26 15:33:58.176141287 +0000 UTC
+  version : hermeto 0.65.1
+  core/package_managers/generic/main.py : identique à la 0.64.0
+  core/package_managers/generic/models.py : 2 lignes diffèrent de la 0.64.0
+  core/package_managers/general.py : 13 lignes diffèrent de la 0.64.0
+  core/config.py : 179 lignes diffèrent de la 0.64.0
+  différences, generic/models.py :
+    278a279
+    >             "java-source": "jar",
+    280d280
+    <             "javadoc-source": "jar",
+  différences, general.py :
+    > from hermeto import APP_NAME, APP_VERSION
+    > # Library-default User-Agents (e.g. "python-requests/2.34.2") look like scraper traffic to
+    > # registries such as Maven Central, which then throttle or block the whole source IP, see
+    > # https://central.sonatype.org/faq/429-tooling-provider/
+    > USER_AGENT = f"{APP_NAME}/{APP_VERSION} (+https://github.com/hermetoproject/hermeto)"
+    >         _pkg_requests_session.headers["User-Agent"] = USER_AGENT
+    <             url, timeout=timeout, raise_for_status=True, ssl=ssl_context, headers=headers
+    >             url,
+    >             timeout=timeout,
+    >             raise_for_status=True,
+    >             ssl=ssl_context,
+    >             headers=(headers or {}) | {"User-Agent": USER_AGENT},
+    >         headers={"User-Agent": USER_AGENT},
+  image, general.py : 37:STATUS_FORCELIST = (429, 500, 502, 503, 504)
+  image, config.py : 182: max_retries: int = 5 
+  image, general.py, relances de tenacity : 203: retry=retry_if_exception_type(requests.exceptions.ChunkedEncodingError), 275: retry=retry_if_exception_type(aiohttp.client_exceptions.ClientPayloadError), 
+  image, general.py, relances d'aiohttp_retry : 403: attempts=max_retries, 404: statuses=set(STATUS_FORCELIST), 
+  image, generic/main.py, téléchargement : 100: async_download_files( 
+  image, generic/models.py, variables dans les identifiants : 66: template = Template(value) 75: return template.substitute(os.environ) 
+  Python de l'image : python 3.12.16 | aiohttp 3.14.5 | SSL_CERT_FILE sinon /etc/pki/tls/cert.pem | truststore False
+  aiohttp de l'image, contexte TLS par défaut : 901:def _make_ssl_context(verified: bool) -> SSLContext: 911: sslcontext = ssl.create_default_context() 928:_SSL_CONTEXT_VERIFIED = _make_ssl_context(True) 
+[2026-12-01T08:39:48Z] R0b : Nix du poste
+  nix (Nix) 2.34.9 ; magasin : {"trusted":false,"url":"daemon","version":"2.34.9"}
+  réglages : download-attempts = 5;netrc-file = /etc/nix/netrc;trusted-users = root;
+  /etc/nix/netrc : absent
+[2026-12-01T08:39:49Z] R0c : fetchurl de nixpkgs, miroirs par empreinte
+  config.nix : default = [ "https://tarballs.nixos.org" ];
+  all-packages.nix : 562: inherit (config) hashedMirrors rewriteURL;
+  default.nix : 34: inherit hashedMirrors;|47: toFile "mirrors-list" (toShellVars mirrorsPrefixed);|122: "NIX_HASHED_MIRRORS"|382: mirrorsListFile|
+  builder.sh :
+    l. 6 : source "$mirrorsListFile"
+    l. 24 : curl=(
+    l. 36 : if ! [ -f "$SSL_CERT_FILE" ]; then
+    l. 37 :     curl+=(--insecure)
+    l. 38 : fi
+    l. 44 :     runPhase netrcPhase
+    l. 45 :     curl+=(--netrc-file "$PWD/netrc")
+    l. 46 : fi
+    l. 47 : 
+    l. 48 : curl+=("${curlOptsList[@]}")
+    l. 49 : concatTo curl curlOpts NIX_CURL_FLAGS
+    l. 101 :     for mirror in "${_mirror_hashedMirrors[@]}"; do
+    l. 102 :         local url="$mirror/$outputHashAlgo/$outputHash"
+    l. 103 :         if "${curl[@]}" --retry 0 --connect-timeout "${NIX_CONNECT_TIMEOUT:-15}" \
+    l. 104 :             --fail --silent --show-error --head "$url" \
+    l. 117 :             # Be quiet about 404 errors, which we interpret as the file
+    l. 118 :             # not being present on this particular mirror.
+    l. 119 :             if test "$(cat code)" != 404; then
+    l. 191 : if test -n "$preferHashedMirrors"; then
+    l. 192 :     tryHashedMirrors
+    l. 219 : if test -z "$preferHashedMirrors"; then
+    l. 220 :     tryHashedMirrors
+[2026-12-01T08:39:49Z] R0d : GA5 (identifiants faux par curlOptsList), étape des miroirs
+  fajws2rvm3df9y1mwmv33r68dh5k5ry9-ga5-six-1.17.0-py2.py3-none-any.whl.drv : outputHashAlgo sha256 | outputHash 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 | preferHashedMirrors false | curlOptsList 2 élément(s) | urls https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+  liste des miroirs inp8gnpw36jljbvq2zwxd3s0m4c14q1g-mirrors-list : _mirror_hashedMirrors=(https://tarballs.nixos.org)
+  journal de GA5 : réponses 401 8 | lignes « tarballs » 0 | « cannot download » 2
+[2026-12-01T08:39:49Z] R0e : crochets npm de nixpkgs qui posent NIX_NODEJS_BUILDNPMPACKAGE
+  pkgs/build-support/node/build-npm-package/hooks/npm-config-hook.sh:7:    export NIX_NODEJS_BUILDNPMPACKAGE=1
+  crochet d'importNpmLock : canonicalize-symlinks.js default.nix link-node-modules-hook.sh link-node-modules.js npm-config-hook.sh  ; mentions de la variable 0
+  unpackFile, source en dossier : 1260: cp -r --preserve=timestamps --reflink=auto -- "$fn" "$destination" 
+[2026-12-01T08:39:49Z] R0f : builtins.fetchurl accepte name et sha256 (fichier local, essai de forme)
+  name seul : /nix/store/4nvs8ifkk9gq8bxiwinc9ixhd8md8qb4-r0f-essai
+  name et sha256 : /nix/store/rqsz17yi07nqid63g4wnx4rvzpwlag0h-r0f-essai-2
+[2026-12-01T08:39:49Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:39:49Z

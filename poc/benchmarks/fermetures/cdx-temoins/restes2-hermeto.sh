@@ -11,7 +11,8 @@
 #   H3 : basique, sans l'autorité du témoin : échec « Could not download » ; 0 requête HTTP au serveur, qui note un refus TLS.
 #   H4 : identifiants faux : échec « Could not download » ; GET faux, 401, une seule fois (401 n'est pas dans les statuts
 #      relancés ; incertain).
-#   H5 : URL injoignable : échec ; GET, 404, une seule fois (incertain).
+#   H5 : URL injoignable : échec ; GET, 404, une seule fois (incertain). (Après le journal 1 : l'URL est http://example.com/…,
+#      la requête se lit donc au journal de Hermeto, pas à celui du serveur.)
 #   H6 : basique, verrou réduit aux références $HERMETO_TEMOIN_U et $HERMETO_TEMOIN_P, valeurs passées par l'environnement du
 #      conteneur : 0 identifiant dans le verrou ; code 0 ; 1 GET juste, 200 ; 0 identifiant dans la sortie.
 source "$(dirname "$0")/commun.sh"
@@ -51,9 +52,13 @@ echo "  image : $(podman image inspect $IMG --format '{{index .RepoDigests 0}}')
 for f in "$T"/*.json; do
   echo "  $(basename "$f" .json) : $(jq -r '.artifacts[] | "\(.download_url) | authentification \((.auth // {}) | keys | join(",") | if . == "" then "aucune" else . end)"' "$f")"
 done
-n=$(jq -r '.artifacts[].download_url' "$T"/*.json | grep -c -v -E '^https://127\.0\.0\.1:1844[35]/')
+# (corrigé après le journal cdx-temoin-restes2-hermeto-1 : le garde-fou arrêtait sur l'URL de generic_file_not_reachable,
+#  http://example.com/…, que le cadrage croyait locale. Il ne vise plus que les artefacts qui portent des identifiants. H5
+#  interroge donc example.com sans identifiant, comme GA6, et ses requêtes ne passent pas par le serveur du témoin.)
+# (Ajouté au même moment : Hermeto tourne en --log-level debug, pour compter ses tentatives au journal, « Downloading ».)
+n=$(jq -r '.artifacts[] | select(.auth != null) | .download_url' "$T"/*.json | grep -c -v -E '^https://127\.0\.0\.1:1844[35]/')
 m=$(grep -c -E '127\.0\.0\.1:844[35]' "$T"/*/artifacts.lock.yaml | awk -F: '{s+=$NF} END {print s+0}')
-echo "  URL hors de 127.0.0.1:18443 et 18445 : $n ; restes de 8443 ou 8445 dans les verrous : $m"
+echo "  URL avec identifiants hors de 127.0.0.1:18443 et 18445 : $n ; restes de 8443 ou 8445 dans les verrous : $m"
 [ "$n" = 0 ] && [ "$m" = 0 ] || { echo "  garde-fou : arrêt"; exit 1; }
 for p in 18443 18445; do [ "$(ss -ltn | grep -cE ":$p ")" = 0 ] || { echo "  port $p déjà pris : arrêt"; exit 1; }; done
 for s in generic_e2e_basic_auth generic_e2e_bearer_auth generic_e2e_auth_wrong_creds generic_file_not_reachable; do deposer "$T/$s"; done
@@ -81,10 +86,11 @@ lancer() { # nom copie [options podman en plus…]
   local out=$T/out-$n; mkdir -p "$out"
   local a; a=$(wc -l < "$O/serveur.jsonl")
   local e; e=$(cat "$O"/serveur-1844?.out | grep -c -i 'ssl')
-  podman run --rm --pull=never --network host -v "$c:/src" -v "$out:/out" "$@" $IMG fetch-deps --source /src --output /out generic > "$O/$n.log" 2>&1
+  podman run --rm --pull=never --network host -v "$c:/src" -v "$out:/out" "$@" $IMG --log-level debug fetch-deps --source /src --output /out generic > "$O/$n.log" 2>&1
   echo "  $n : code $?"
   grep -iE 'error|could not|ssl|certificate|401|404|unauthorized|not found' "$O/$n.log" | grep -v '^\s*$' | head -6 | cut -c1-220 | sed 's/^/    /'
   echo "    requêtes reçues : $(tail -n +$((a + 1)) "$O/serveur.jsonl" | jq -s -r 'if length == 0 then "aucune" else group_by([.port, .methode, .auth, .statut, .agent]) | map("\(.[0].port) \(.[0].methode) auth \(.[0].auth) statut \(.[0].statut) agent \(.[0].agent) ×\(length)") | join(" ; ") end')"
+  echo "    tentatives au journal de Hermeto (« Downloading », niveau debug) : $(grep -c 'Downloading ' "$O/$n.log")"
   echo "    lignes « ssl » ajoutées à la sortie des serveurs : $(( $(cat "$O"/serveur-1844?.out | grep -c -i 'ssl') - e ))"
   echo "    fichiers de sortie : $(find "$out" -type f | sed "s|$out/||" | sort | tr '\n' ' ')"
   if [ -f "$out/bom.json" ]; then
