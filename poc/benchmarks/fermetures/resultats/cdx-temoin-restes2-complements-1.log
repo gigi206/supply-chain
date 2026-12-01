@@ -1,0 +1,47 @@
+2026-12-01T08:46:58Z
+[2026-12-01T08:46:58Z] C0 : contrôles des deux ajouts
+  N1 : dérivation inchangée (4pqrhbqkkbbid0qqzz3arnhvbscyj3sb-cdx-temoin-npm-fetch-construction-0.drv)
+  N2 : dérivation inchangée (1hax9il9g26xwgwgn707nsszgskdqhyi-cdx-temoin-npm-construction-0.drv)
+  attributs exposés, paramètres de X2 : ["ant","ant-launcher","default","tout"]
+[2026-12-01T08:46:59Z] C1 (N2 bis) : importNpmLock, vraie construction, cyclonedx-npm avec --ignore-npm-errors
+  code 0 ; /nix/store/d4vvz5zl4kjarlifyh5q81s7cdxz0yv2-cdx-temoin-npm-construction-0
+  NIX_NODEJS_BUILDNPMPACKAGE=absente ; npm ls : code 1 | avec integrity 0
+  cyclonedx-npm : code 0 ; composants 75 | licences 74 | empreintes 0 | empreintes sur références 0 | arêtes 118 | directes 12
+  composants 76 | avec référence distribution 69 | distribution avec empreinte 0
+  références distribution, premières URL : https://registry.npmjs.org/@types/react-dom/-/react-dom-18.0.11.tgz https://registry.npmjs.org/debug/-/debug-2.6.9.tgz https://registry.npmjs.org/express/-/express-4.18.2.tgz
+  messages « npm-ls exited with errors » : 0
+[2026-12-01T08:47:03Z] C2 (X2 bis) : meta, asl20, nom de fichier gardé, exposé sous son nom dans le store
+  flake : code 0 ; /nix/store/4qcwfis7kv9axjkkqans5i61pcflsnm6-cdx-temoin-generic
+  attributs : ["ant-launcher.jar","ant.jar","default","tout"] ; licence lue par nix eval sous "ant.jar" : Apache-2.0
+  sbomnix : code 0 ; composants 2 | licences 2 | empreintes 0 | empreintes sur références 0 | arêtes 2 | directes 2
+    ant-launcher.jar@ | pkg:nix/ant-launcher.jar | licences Apache-2.0
+    ant.jar@ | pkg:nix/ant.jar | licences Apache-2.0
+[2026-12-01T08:47:14Z] C3 : lecture, erreurs d'acceptation dans socketserver, et sortie du serveur pendant B2
+      def _handle_request_noblock(self):
+          readable before this function was called, so there should be no risk of
+          blocking in get_request().
+          try:
+              request, client_address = self.get_request()
+          except OSError:
+              return
+          if self.verify_request(request, client_address):
+              try:
+                  self.process_request(request, client_address)
+              except Exception:
+                  self.handle_error(request, client_address)
+                  self.shutdown_request(request)
+              except:
+                  self.shutdown_request(request)
+                  raise
+          else:
+              self.shutdown_request(request)
+  restes2-nix, serveur-18443.out, lignes d'erreur distinctes :
+         5 BrokenPipeError: [Errno 32] Broken pipe
+         1 Exception occurred during processing of request from ('127.0.0.1', 54156)
+         1 Exception occurred during processing of request from ('127.0.0.1', 54160)
+         1 Exception occurred during processing of request from ('127.0.0.1', 54162)
+         1 Exception occurred during processing of request from ('127.0.0.1', 54178)
+         1 Exception occurred during processing of request from ('127.0.0.1', 54184)
+[2026-12-01T08:47:14Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:47:14Z

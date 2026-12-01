@@ -1,0 +1,25 @@
+2026-12-01T08:50:42Z
+[2026-12-01T08:50:42Z] package_meta.py : filtre, pname tiré du nom, premiers paliers de candidats
+  9:module accepts metadata only when the returned drvPath/outPath matches a
+  48:_STD_PNAME_RE = re.compile(
+  59:_BARE_NAME_RE = re.compile(r"^(?P<pname>[a-zA-Z0-9][a-zA-Z0-9_+.-]*)")
+  277:        if _is_non_package_artifact(component):
+  309:        pname = _pname_from_package_name(name)
+  389:            pname = _pname_from_package_name(name)
+  449:    parsed_pname = _pname_from_package_name(name)
+  472:def _candidate_tiers(name, pname, version="", *, candidate_attrs=None):
+  498:    _add_tier(tiers, [_candidate(pname, specs), _kde_exact_candidate(name, pname)])
+  644:def _pname_from_package_name(value):
+  650:        _STD_PNAME_RE,
+  651:        _BARE_NAME_RE,
+[2026-12-01T08:50:42Z] pname tiré par sbomnix des noms des essais
+  ant.jar : pname « ant.jar »
+  ant-launcher.jar : pname « ant-launcher.jar »
+  ant-1.10.14 : pname « ant »
+  is-number-7.0.0 : pname « is-number »
+  is-number-7.0.0.tgz : pname « is-number »
+[2026-12-01T08:50:43Z] artifacts.py : lignes qui nomment jar
+  0 ligne(s)
+[2026-12-01T08:50:43Z] fin
+CODE DE SORTIE 0
+2026-12-01T08:50:43Z
