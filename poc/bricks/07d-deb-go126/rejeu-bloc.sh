@@ -509,7 +509,8 @@ variante_lien_py() { # 09 : H09 en clair ; dépôt signé et journaux relus de c
 }
 variante_signes() { # 09 : chemins de ce TAG ; SPKI de la clé lien relue dans le journal cle_lien de ce TAG ; clé de Chains de l'arbre
   local v=$TD/variantes/signes-go-4.sh s
-  s=$(sed -n -E 's/.*clé publique exportée : .* SPKI sha256 ([0-9a-f]{64})\)$/\1/p' "$RB/openbao-lien-go-cle_lien.log" 2> /dev/null)
+  # || true : sous set -e, l'affectation s'arrêterait en silence sur un journal absent (mesuré, banc -2 de la 09)
+  s=$(sed -n -E 's/.*clé publique exportée : .* SPKI sha256 ([0-9a-f]{64})\)$/\1/p' "$RB/openbao-lien-go-cle_lien.log" 2> /dev/null || true)
   [ "$(grep -c . <<<"$s")" = 1 ] && [ -n "$s" ] || echec "SPKI de la clé lien absente ou ambiguë dans $RB/openbao-lien-go-cle_lien.log (lien_cle d'abord)"
   echo "OK   SPKI de la clé lien relue dans le journal cle_lien de ce TAG : ${s:0:16}…"
   variante_lien_py

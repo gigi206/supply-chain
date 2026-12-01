@@ -13,14 +13,16 @@
 #   E  entree du bloc 07d en échec.  D  reprise par DEPUIS= à « 07d (scan_periodique) ».
 # Non couvert : le contenu des étapes (bancs B3 à B14 et banc du script frère), un RESULTATS exporté par le lanceur (rejeu.sh ne
 # le retire pas), l'exécution réelle de mise exec.
-# Usage (racine du dépôt) : mise exec -- bash poc/bricks/08-trust-plane/resultats/rejeu-go-amont-branchement-banc.sh
+# Passage 2 (01/12/2026, la 09 dans le rejeu, cadrage rejeu-go-amont-09-cadrage.md) : PASSAGE=2 ; liste E à 28 étapes (8 de la
+# 09 en fin) ; N et S comparés à E sans la 09 (REJOUER_09 absent) ; ligne de saut de la 09 (N13, S5) ; cas R9 avec REJOUER_09=1.
+# Usage (racine du dépôt) : [PASSAGE=<n>] mise exec -- bash poc/bricks/08-trust-plane/resultats/rejeu-go-amont-branchement-banc.sh
 #         (journal : resultats/rejeu-go-amont-branchement-banc.log, jamais réécrit ;
 #          dossier ~/.cache/supply-chain-poc/rejeu-go-amont/branchement-banc, effacé à la fin)
 set -uo pipefail
 export LC_ALL=C
 RACINE=$PWD
 RES=$RACINE/poc/bricks/08-trust-plane/resultats
-LOG=$RES/rejeu-go-amont-branchement-banc.log
+LOG=$RES/rejeu-go-amont-branchement-banc${PASSAGE:+-$PASSAGE}.log   # passage 1 sans numéro
 B=$HOME/.cache/supply-chain-poc/rejeu-go-amont/branchement-banc
 SRC=$RACINE/poc/bricks/08-trust-plane/rejeu.sh
 [ ! -e "$LOG" ] || { echo "journal déjà présent, jamais réécrit : $LOG" >&2; exit 2; }
@@ -68,13 +70,16 @@ egal "Z1 copie égale au dépôt, dépôt égal à HEAD" \
   "$(cmp -s "$SRC" "$BR/08-trust-plane/rejeu.sh" && echo égale || echo différente) $(git -C "$RACINE" status --porcelain -- poc/bricks/08-trust-plane/rejeu.sh | wc -l)" "égale 0"
 egal "Z2 shellcheck -S warning de rejeu.sh : lignes" "$(shellcheck -S warning "$SRC" 2>&1 | wc -l)" 0
 E=$(sed -n '/^E="/,/"$/p' "$RACINE/poc/bricks/07d-deb-go126/rejeu-bloc.sh" | tr -d '"' | sed 's/^E=//' | tr -s ' \n' '  ' | sed 's/ *$//')
-egal "Z3 liste E de rejeu-bloc.sh : étapes" "$(wc -w <<< "$E")" 20
-E_SANS=$(sed 's/ pousser_vsa lire_vsa porte$//' <<< "$E")
+egal "Z3 liste E de rejeu-bloc.sh : étapes" "$(wc -w <<< "$E")" 28
+E09="lien_cle lien_acces openpgp_prealables openpgp_signer signes_construire signes_publier signes_attester signes_verifier"
+E_BASE=${E% "$E09"}   # passage 2 : étapes appelées sans REJOUER_09
+egal "Z4 liste E : les 8 étapes de la 09 en fin" "$(wc -w <<< "$E_BASE")" 20
+E_SANS=${E_BASE% pousser_vsa lire_vsa porte}
 
 echo "## N  nominal : RKE2, Cilium, POUSSER_VSA=1, TAG_05=t5, TAG_07D=t7, ACCORD"
 cas n DISTRO=rke2 POUSSER_VSA=1 TAG_05=t5 TAG_07D=t7 ACCORD=banc
 egal "N1 code" "$(cat "$B/n.rc")" 0
-egal "N2 étapes du script frère, dans l'ordre" "$(etapes n)" "$E"
+egal "N2 étapes du script frère, dans l'ordre" "$(etapes n)" "$E_BASE"
 egal "N3 appels du script frère avec TAG=t7, ACCORD=banc, DISTRO=rke2" \
   "$(awk -F'\t' '$1 ~ /rejeu-bloc\.sh / && $2 == "TAG=t7" && $4 == "ACCORD=banc" && $5 == "DISTRO=rke2"' "$B/n.appels" | wc -l)/$(grep -c 'rejeu-bloc\.sh ' "$B/n.appels")" 20/20
 egal "N4 garder avant entree (07d), entree avant le démontage" \
@@ -96,6 +101,17 @@ egal "N11 suite de s4b.sh à reseau (07d)" \
   "s4b.sh taches_sources sources|rejeu-bloc.sh sources|s4a.sh reseau|s4d.sh reseau|rejeu-bloc.sh reseau"
 egal "N12 fin atteinte, aucun message de S6 de la 06" \
   "$(grep -c '^## durée totale' "$B/n.out") $(grep -c '## 06 s6b\|06 s4d3 porte' "$B/n.out")" "1 0"
+egal "N13 ligne de saut de la 09 (REJOUER_09 absent)" "$(grep -c '^## 09 (clé lien, OpenPGP, signes/\*\*) : sautée' "$B/n.out")" 1
+
+echo "## R9  nominal avec REJOUER_09=1 (passage 2)"
+cas r9 DISTRO=rke2 POUSSER_VSA=1 REJOUER_09=1 TAG_05=t5 TAG_07D=t7 ACCORD=banc
+egal "R9-1 code" "$(cat "$B/r9.rc")" 0
+egal "R9-2 étapes du script frère, dans l'ordre (liste E entière)" "$(etapes r9)" "$E"
+egal "R9-3 appels du script frère avec TAG=t7, ACCORD=banc, DISTRO=rke2" \
+  "$(awk -F'\t' '$1 ~ /rejeu-bloc\.sh / && $2 == "TAG=t7" && $4 == "ACCORD=banc" && $5 == "DISTRO=rke2"' "$B/r9.appels" | wc -l)/$(grep -c 'rejeu-bloc\.sh ' "$B/r9.appels")" 28/28
+egal "R9-4 la 09 après porte, avant M5b" \
+  "$(avant r9 'rejeu-bloc.sh porte' 'rejeu-bloc.sh lien_cle') $(avant r9 'rejeu-bloc.sh signes_verifier' 'm5b-rejeu.sh signature')" "oui oui"
+egal "R9-5 ligne de saut absente, fin atteinte" "$(grep -c '^## 09 .* sautée' "$B/r9.out") $(grep -c '^## durée totale' "$B/r9.out")" "0 1"
 
 echo "## S  sans POUSSER_VSA ni TAG_05"
 cas s DISTRO=rke2 TAG_07D=t7 ACCORD=banc
@@ -103,6 +119,7 @@ egal "S1 code" "$(cat "$B/s.rc")" 0
 egal "S2 étapes du script frère, dans l'ordre" "$(etapes s)" "$E_SANS"
 egal "S3 message des étapes sautées" "$(grep -c '^## 07d pousser_vsa, lire_vsa et porte : sautées' "$B/s.out")" 1
 egal "S4 appels de M5b" "$(grep -c -E 'm5b-(rejeu|republier)\.sh ' "$B/s.appels")" 0
+egal "S5 ligne de saut de la 09" "$(grep -c '^## 09 (clé lien, OpenPGP, signes/\*\*) : sautée' "$B/s.out")" 1
 
 echo "## T  RKE2 et Cilium sans TAG_07D"
 cas t DISTRO=rke2 POUSSER_VSA=1 TAG_05=t5 ACCORD=banc

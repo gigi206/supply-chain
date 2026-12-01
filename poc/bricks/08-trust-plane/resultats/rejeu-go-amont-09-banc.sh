@@ -33,7 +33,7 @@ for f in remplacer_texte variante_openbao variante_openpgp variante_lien_py vari
   awk -v f="$f" '$0 ~ "^" f "\\(\\) \\{" {s = 1} s {print} s && /^}/ {s = 0}' "$RBS" >> "$x"
 done
 egal "A0 fonctions extraites de rejeu-bloc.sh" "$(grep -c -E '^(remplacer_texte|variante_[a-z_]+)\(\) \{' "$x")" 5
-echec() { echo "KO   $*"; exit 1; }   # comme rejeu-bloc.sh : arrêt de la variante (appelée dans un sous-shell)
+echec() { echo "KO   $*"; exit 1; }   # comme rejeu-bloc.sh : arrêt de la variante (appelée dans un sous-shell, sous set -euo pipefail comme le script)
 # shellcheck disable=SC1090  # fonctions extraites à l'exécution
 . "$x"
 TAG=go-amont-3 TD=$B/td RB=$B/rb S09=$B/secrets09   # TAG du rejeu du 01/12 : deb.log commité, lu en A et E
@@ -43,18 +43,18 @@ val() { grep -m1 "^$1=" "$2" | cut -d' ' -f1; }
 
 echo "## A : variantes"
 SPKI_FAUX=$(printf 'ab%.0s' $(seq 32))
-egal "A1 refus sans journal cle_lien (variante_signes)" "$( (variante_signes) 2>&1 | grep -c '^KO   SPKI de la clé lien absente')" 1
+egal "A1 refus sans journal cle_lien (variante_signes)" "$( (set -euo pipefail; variante_signes) 2>&1 | grep -c '^KO   SPKI de la clé lien absente')" 1
 printf 'OK   clé publique exportée : resultats/banc/lien-cle-publique.pem (fichier sha256 %s ; SPKI sha256 %s)\n' "$(printf 'cd%.0s' $(seq 32))" "$SPKI_FAUX" > "$RB/openbao-lien-go-cle_lien.log"
 v=$TD/variantes
-egal "A2 variante_openbao : lignes OK" "$( (variante_openbao) 2>&1 | grep -c '^OK   variante')" 1
+egal "A2 variante_openbao : lignes OK" "$( (set -euo pipefail; variante_openbao) 2>&1 | grep -c '^OK   variante')" 1
 egal "A3 openbao-lien-go.sh : lignes retirées, ajoutées" "$(diffs "$h/openbao-lien-go.sh" "$v/openbao-lien-go.sh")" "4 4"
 egal "A4 openbao : R, S9, ESSAI, here" "$(val R "$v/openbao-lien-go.sh") $(val S9 "$v/openbao-lien-go.sh") $(val ESSAI "$v/openbao-lien-go.sh") $(val here "$v/openbao-lien-go.sh")" \
   "R=$RB S9=$S09 ESSAI=$TD/openbao-essai-signature here=$h"
-egal "A5 variante_openpgp : lignes OK" "$( (variante_openpgp) 2>&1 | grep -c '^OK   variante')" 1
+egal "A5 variante_openpgp : lignes OK" "$( (set -euo pipefail; variante_openpgp) 2>&1 | grep -c '^OK   variante')" 1
 egal "A6 openpgp-go-4.sh : lignes retirées, ajoutées" "$(diffs "$h/openpgp-go-4.sh" "$v/openpgp-go-4.sh")" "4 4"
 egal "A7 openpgp : R, O4, ENTREE, here" "$(val R "$v/openpgp-go-4.sh") $(val O4 "$v/openpgp-go-4.sh") $(val ENTREE "$v/openpgp-go-4.sh") $(val here "$v/openpgp-go-4.sh")" \
   "R=$RB O4=$TD/openpgp-go-4 ENTREE=$TD/openpgp-go-4-entree here=$h"
-egal "A8 variante_signes : lignes OK (SPKI, lien-go-4.py, signes-go-4.sh)" "$( (variante_signes) 2>&1 | grep -c -E '^OK   (SPKI|variante)')" 3
+egal "A8 variante_signes : lignes OK (SPKI, lien-go-4.py, signes-go-4.sh)" "$( (set -euo pipefail; variante_signes) 2>&1 | grep -c -E '^OK   (SPKI|variante)')" 3
 egal "A9 signes-go-4.sh : lignes retirées, ajoutées" "$(diffs "$h/signes-go-4.sh" "$v/signes-go-4.sh")" "8 8"
 egal "A10 signes : R, PY, S7, W, SPKI_LIEN, here" \
   "$(for n in R PY S7 W SPKI_LIEN here; do val $n "$v/signes-go-4.sh"; done | paste -sd' ')" \

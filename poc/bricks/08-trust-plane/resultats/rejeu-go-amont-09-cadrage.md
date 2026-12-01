@@ -112,3 +112,46 @@ d'apt créés sous un uid de l'espace de noms), comme la 07d.
 service maintenant demande l'accord nommé du propriétaire pour chacun de ces actes : clé Transit `lien`, politique
 `lien-signature` et secret lien ; signature OpenPGP du dépôt apt par la clé du PoC ; écritures définitives dans
 `signes/sample-app-deb` et `signes/depot-apt` ; deux signatures `hashivault://lien` ; puis commit de la clé publique `lien` neuve.
+
+## Complément sur avis du conseiller (2026-12-01T21:07:52Z)
+
+Le cadrage et le résultat du banc ci-dessus ne sont pas réécrits.
+
+**Défaut corrigé dans `rejeu-bloc.sh` : `set -e`.** Le banc tournait sans `-e`, le script frère avec. Mesuré sur l'hôte : sous
+`set -euo pipefail`, l'affectation `s=$(sed … journal absent)` de `variante_signes` arrête le script en silence (code 2), sans la
+ligne `KO` attendue. A1 jugeait donc un message que le vrai script n'aurait jamais écrit. Corrigé par `|| true` ; le banc joue
+désormais les variantes sous `set -euo pipefail` (passage `-2`).
+
+**Clé de Chains : correction du cadrage.** Le cadrage annonçait une comparaison à la clé employée par la porte (B14). Le code
+écrit compare le fichier de l'arbre à lui-même : la ligne « OK clé publique de Chains » de la variante ne peut pas échouer. Le
+seul contrôle réel est `cosign verify-attestation` des enveloppes de Chains avec cette clé (fonction `chains`). C'est une
+réserve, et la formulation du cadrage venait d'un avis mal relu.
+
+**Ancienne clé publique `lien`.** `07d-deb-go126/resultats/lien-cle-publique.pem` (SPKI `b253b5ca…`, 26/11) reste dans git. Elle ne
+correspond plus à aucune clé d'OpenBao. Lecteurs (`git grep`, hors journaux) : `openbao-lien-go.sh`, `signes-go.sh` et
+`signes-go-4.sh` de la 07d, par `$R` ; les variantes du rejeu lisent `$RB/lien-cle-publique.pem`. Aucun lecteur en service : la
+porte ne juge pas l'attestation de lien (réserve de la 09).
+
+**Reprise : non outillée.** C'est une réserve, et elle sera dite dans la question.
+- `rejeu-bloc.sh` refuse une étape dont le journal existe.
+- Un TAG neuf n'a ni `deb.log` ni journal `cle_lien`. La reprise du 01/12 (`go-amont-4`, à `scan_periodique`) n'a pas `deb.log`
+  (mesuré : 13 fichiers, aucun `deb.log`).
+- OpenBao refuse une clé `lien` ou une politique `lien-signature` déjà présentes, et `attester` refuse un referrer de lien déjà
+  posé. Les écritures dans `signes/**` sont définitives.
+- Un arrêt en cours de 09 laisse donc un état que seule une intervention à la main, sur accord, peut lever : clé Transit
+  (`deletion_allowed` faux), politique, dossiers de travail, journaux du TAG.
+- Pour une exécution maintenant, le TAG est `go-amont-3` : il porte `entree.log` et `deb.log`. Son dossier de travail existe
+  (`variantes/` et les produits du bloc) ; `openpgp-go-4/` et `signes-go-4/` y sont absents.
+
+**Contrôle d'avant commit.** `tools/secrets-depot.sh` cherchait le secret `lien` de la 09 (`09/secrets`), mais ni celui de la 07d
+(`07d/secrets`, 26/11), ni celui d'un TAG du rejeu. Jusqu'ici, seul le contrôle K5 des scripts le gardait. Ajout de ces fichiers
+nommés (`07d/secrets/openbao-lien.secret`, `07d/secrets-rejeu-*/openbao-lien.secret`). Mesuré : 56 motifs au lieu de 55, 0 secret
+trouvé. `08-trust-plane/fuites.sh` (recherche dans Loki) n'a pas été modifié : c'est une réserve.
+
+**Bancs de non-régression, prédiction** (journaux neufs) :
+
+| Banc | Journal | Attendu |
+|---|---|---|
+| la 09 | `rejeu-go-amont-09-banc-2.log` | 27 OK, 0 KO (A1 sous `set -e`) |
+| script frère | `rejeu-go-amont-bloc-banc-4.log` (`PASSAGE=4`) | 30 OK, 1 KO, comme au passage 3 : G2 garde son défaut de troncature (`cut -c1-30` sur des caractères accentués). A1 égal à HEAD ; A3 : 0 pour les 13 scripts de `REPRIS` ; G1 : `entree` réellement jouée sous `banc-bloc-4`, code 0, 0 KO, avec 4 contrôles de plus (scripts repris) |
+| branchement | `rejeu-go-amont-branchement-banc-2.log` (`PASSAGE=2`, additif daté) | 46 OK, 0 KO : les 38 du passage 1, plus Z4, N13, S5 et les 5 cas de R9 |

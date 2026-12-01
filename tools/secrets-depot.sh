@@ -19,6 +19,13 @@ for f in "$Z"/cle-openpgp.asc "$Z"/revocation.asc "$Z"/openbao-lien.secret "$Z"/
 done
 # 09 : authentification de poc-lien dans zot-poc-lien-docker/config.json = base64 de « poc-lien:<mot de passe> », calculée sans argument.
 [ ! -f "$Z/zot-poc-lien.password" ] || { printf 'poc-lien:'; tr -d '\n' < "$Z/zot-poc-lien.password"; } | base64 -w0 > "$M/motif-09-zot-poc-lien-auth"
+# 07d (ajout du 01/12/2026, la 09 dans le rejeu de zéro « go-amont ») : secret lien de la 07d (07d/secrets, 26/11) et de chaque TAG du
+# rejeu (07d/secrets-rejeu-<TAG>), fichier nommé seulement ; jusqu'ici gardé par le seul contrôle K5 des scripts qui l'emploient.
+for f in "$HOME"/.cache/supply-chain-poc/07d/secrets/openbao-lien.secret "$HOME"/.cache/supply-chain-poc/07d/secrets-rejeu-*/openbao-lien.secret; do
+  [ -f "$f" ] || continue
+  d=${f%/openbao-lien.secret}
+  grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-07d-${d##*/}-openbao-lien.secret" || true
+done
 # 07a (ajout du 23/11/2026, brique 07b) : mot de passe OpenBao du propriétaire (pièce 2) et de poc-vex (pièce 4), fichiers nommés ;
 # authentification de poc-vex en base64, calculée sans argument.
 Z7="$HOME"/.cache/supply-chain-poc/07a/secrets
