@@ -1,0 +1,122 @@
+2026-12-01T10:28:51Z
+[2026-12-01T10:28:51Z] préparation : garde-fous, netrc, certificat, roue six, miroirs, serveurs
+  URL du scénario : https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; URL principale des essais MA : http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl
+  prep 700 prep/netrc 600 prep/netrc-controle 600 
+  certificat : code 0 ; subject=CN=127.0.0.1 X509v3 Subject Alternative Name: IP Address:127.0.0.1 
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18443 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.2:18446 (basique exigé) | miroir à l'écoute sur 127.0.0.1:18449 (basique exigé) | miroir à l'écoute sur 127.0.0.1:18450
+  à l'écoute : 127.0.0.1:18443  127.0.0.1:18449  127.0.0.1:18450  127.0.0.2:18446  
+[2026-12-01T10:28:52Z] MA0 (contrôles) : dérivations des essais précédents, avec generic-auth.nix étendu
+  GA1 : inchangée (mykyn3005sjwdr7d984k228zlcra5jmv-ga1-six-1.17.0-py2.py3-none-any.whl.drv)
+  GA3 : inchangée (xbbn3d3ja2kgrlcf5nd7ygsyak4d7z44-ga3-six-1.17.0-py2.py3-none-any.whl.drv)
+  M1 : inchangée (0708pa03anjn9v91kb3q38ggpw90c971-mp1-six-1.17.0-py2.py3-none-any.whl.drv)
+  M2 : inchangée (b2si3gzjd9nd0fa81j6x9n4hcmc9h3d6-mp2-six-1.17.0-py2.py3-none-any.whl.drv)
+[2026-12-01T10:28:54Z] MA0 (contrôles) : serveurs de miroir, curl du poste
+  sans option (18450) : HEAD 200 ; GET 200 ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  qui exige (127.0.0.2:18446) : HEAD sans identifiant 401 ; basique faux 401 ; basique juste 200
+  qui exige (127.0.0.1:18449) : HEAD sans identifiant 401 ; basique juste 200
+  requêtes reçues : 18446 HEAD auth Basic fausse statut 401 ×1 ; 18446 HEAD auth Basic juste statut 200 ×1 ; 18446 HEAD auth absente statut 401 ×1 ; 18449 HEAD auth Basic juste statut 200 ×1 ; 18449 HEAD auth absente statut 401 ×1 ; 18450 GET auth absente statut 200 ×1 ; 18450 HEAD auth absente statut 200 ×1
+[2026-12-01T10:28:54Z] MA1 : sans identifiant, miroir qui exige (127.0.0.2:18446)
+  sortie attendue p5b7krqs788dq0ni0j1n7q2b2hxanzfy-ma1-r4-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    lignes « trying » vers 18447 : 2 ; lignes « error checking the existence » : 2
+    ma1-r4> error checking the existence of http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274:
+    ma1-r4> curl: (22) The requested URL returned error: 401
+    ma1-r4> error: cannot download ma1-r4-1-six-1.17.0-py2.py3-none-any.whl from any mirror
+           > error checking the existence of http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274:
+    requêtes reçues par les miroirs : 18446 HEAD auth absente statut 401 ×1
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+    dérivation 887wjjl1mf7zzmhk173g7y2nz7wlfq4r-ma1-r4-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; curlOptsList 0 élément(s) ; netrcPhase absente
+[2026-12-01T10:29:03Z] MA2 : basique par curlOptsList
+  sortie attendue dpqjdapakby53y1fz18w97ipjbvq4mx2-ma2-r4-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 0 ; sortie /nix/store/dpqjdapakby53y1fz18w97ipjbvq4mx2-ma2-r4-1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    lignes « trying » vers 18447 : 1 ; lignes « error checking the existence » : 0
+    requêtes reçues par les miroirs : 18446 GET auth Basic juste statut 200 ×1 ; 18446 HEAD auth Basic juste statut 200 ×1
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+    dérivation xafqmzk3jhwjycvaqpr659cp7c5gkdxg-ma2-r4-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 1 | basique encodé 0 ; curlOptsList 2 élément(s) ; netrcPhase absente
+[2026-12-01T10:29:11Z] MA3 : netrcPhase qui nomme 127.0.0.2, l'hôte du miroir
+  sortie attendue yjmwsz5i7nyxrf0w6dddxfkxjlv59g8b-ma3-r4-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 0 ; sortie /nix/store/yjmwsz5i7nyxrf0w6dddxfkxjlv59g8b-ma3-r4-1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    lignes « trying » vers 18447 : 1 ; lignes « error checking the existence » : 0
+    requêtes reçues par les miroirs : 18446 GET auth Basic juste statut 200 ×1 ; 18446 HEAD auth Basic juste statut 200 ×1
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+    dérivation 25w45jv7mq3mc091ffixklgzarqlc2vn-ma3-r4-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 1 | basique encodé 0 ; curlOptsList 0 élément(s) ; netrcPhase machine 127.0.0.2
+[2026-12-01T10:29:21Z] MA4 : netrcPhase qui ne nomme que 127.0.0.1, l'hôte de l'URL principale
+  sortie attendue 0v8q2s3xyj9731fvsrdx42mv10c3nv7d-ma4-r4-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    lignes « trying » vers 18447 : 2 ; lignes « error checking the existence » : 2
+    ma4-r4> error checking the existence of http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274:
+    ma4-r4> curl: (22) The requested URL returned error: 401
+    ma4-r4> error: cannot download ma4-r4-1-six-1.17.0-py2.py3-none-any.whl from any mirror
+           > error checking the existence of http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274:
+    requêtes reçues par les miroirs : 18446 HEAD auth absente statut 401 ×1
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+    dérivation 123yfm8xfd4aqrbhb9fsgagrzvimy7pr-ma4-r4-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 1 | basique encodé 0 ; curlOptsList 0 élément(s) ; netrcPhase machine 127.0.0.1
+[2026-12-01T10:29:30Z] MA5 : netrcPhase qui nomme 127.0.0.1, miroir sur 127.0.0.1:18449
+  sortie attendue g4cf1kwgpqhhfyqa6csqh9s7kpxvlmzm-ma5-r4-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 0 ; sortie /nix/store/g4cf1kwgpqhhfyqa6csqh9s7kpxvlmzm-ma5-r4-1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    lignes « trying » vers 18447 : 1 ; lignes « error checking the existence » : 0
+    requêtes reçues par les miroirs : 18449 GET auth Basic juste statut 200 ×1 ; 18449 HEAD auth Basic juste statut 200 ×1
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.1:18449)
+    dérivation mj8ynrwryagljv5qfra2n9apykl8a1sw-ma5-r4-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 1 | basique encodé 0 ; curlOptsList 0 élément(s) ; netrcPhase machine 127.0.0.1
+[2026-12-01T10:29:39Z] BP0 (contrôle du mode pur) : builtins ? currentTime
+  sans --impure : false ; avec --impure : true
+[2026-12-01T10:29:39Z] BP1 : sans --impure, builtins.fetchurl avec sha256, netrc et autorité du témoin
+  chemin fixe attendu sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl ; absent du store avant : oui
+  identifiants dans les caches de Nix avant : mot de passe 0 | basique encodé 0
+  code 0 ; /nix/store/sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+    requêtes reçues par 18443 : 18443 GET auth juste statut 200 ×1
+    égal au chemin attendu : oui ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; dériveur : unknown-deriver
+  identifiants dans les caches de Nix après : mot de passe 0 | basique encodé 0
+[2026-12-01T10:29:40Z] BP2 : sans --impure, sans sha256, vers le serveur à l'écoute
+  code 1 ; aucune sortie
+    error:
+           error: in pure evaluation mode, 'fetchurl' requires a 'sha256' argument
+    requêtes reçues par 18443 : aucune
+[2026-12-01T10:29:40Z] BP3 : BP1 relancé tel quel
+  code 0 ; /nix/store/sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+    requêtes reçues par 18443 : aucune
+    même chemin que BP1 : oui
+[2026-12-01T10:29:40Z] BP4 : sans --impure, somme fausse
+  avant : chemin de la somme fausse absent ; chemin de la vraie somme sous ce nom absent
+  code 102 ; aucune sortie
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+    error:
+           error: hash mismatch in file downloaded from 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl':
+    requêtes reçues par 18443 : 18443 GET auth juste statut 200 ×1
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+           error: hash mismatch in file downloaded from 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl':
+  après : chemin de la somme fausse absent ; chemin de la vraie somme sous ce nom PRÉSENT
+[2026-12-01T10:29:40Z] BP5 : flake path:, sans --impure, --no-write-lock-file
+  contenu du dossier du flake : flake.nix  ; identifiants : mot de passe 0 | basique encodé 0
+  chemin fixe attendu 30xsywyvf7rs4fya80xwga2nia2nzvhf-bp5-r4-1-six-1.17.0-py2.py3-none-any.whl ; absent du store avant : oui
+  code 0 ; /nix/store/30xsywyvf7rs4fya80xwga2nia2nzvhf-bp5-r4-1-six-1.17.0-py2.py3-none-any.whl
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'netrc-file', because it is a restricted setting and you are not a trusted user
+    warning: ignoring the client-specified setting 'ssl-cert-file', because it is a restricted setting and you are not a trusted user
+    requêtes reçues par 18443 : 18443 GET auth juste statut 200 ×1
+    égal au chemin attendu : oui ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    copie du flake dans le store : 9iyysp4nkmdfnyibbk533bf2c8512ycs-source ; fichiers : flake.nix  ; identifiants : mot de passe 0 | basique encodé 0
+    lock écrit dans le dossier : non
+[2026-12-01T10:29:41Z] BP6a : sbomnix sur le chemin de BP1, sans dériveur
+  code 1 ; SBOM écrit : non
+[2026-12-01T10:29:42Z] BP6b : sbomnix --buildtime sur une dérivation qui prend le chemin de BP1 pour src
+  construction sans --impure : code 0 ; /nix/store/nky0kfhncbw6sn344hg2sl4xbjqsj5j6-bp6-r4-1 ; requêtes reçues par 18443 : aucune
+  entrées sources de la dérivation qui nomment bp1 : sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl
+  sbomnix : code 0 ; composants 578 | licences 0 | empreintes 0 | empreintes sur références 0 | arêtes 2852 | directes 2
+  mentions de bp1- dans le SBOM : 0
+  dépendances qui nomment bp1- : 0
+  identifiants dans les caches de Nix en fin de passe : mot de passe 0 | basique encodé 0 ; dans les SBOM : mot de passe 0 | basique encodé 0
+[2026-12-01T10:29:44Z] fin : ports 18443 à 18450 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T10:29:44Z

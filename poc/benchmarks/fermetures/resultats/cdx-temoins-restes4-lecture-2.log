@@ -1,0 +1,23 @@
+2026-12-01T10:30:15Z
+[2026-12-01T10:30:15Z] C1 : sbomnix pour BP6a, fin du journal (2 lignes)
+  INFO     Generating SBOM for target '/nix/store/sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl'
+  CRITICAL No derivation metadata found for: '/nix/store/sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl'
+[2026-12-01T10:30:15Z] C2 : entrées sources de la dérivation de BP6b, et mentions dans son SBOM
+  sortie nky0kfhncbw6sn344hg2sl4xbjqsj5j6-bp6-r4-1 ; dérivation rva5s6phz9bdxiifx7x8zg7kn44g3xf8-bp6-r4-1.drv
+  l622p70vy8k5sh7y5wizi5f2mic6ynpg-source-stdenv.sh : mentions dans le SBOM 0 ; nom seul 0
+  sdiddp649lblxv82xfsilk5i0smqrysj-bp1-r4-1-six-1.17.0-py2.py3-none-any.whl : mentions dans le SBOM 0 ; nom seul 0
+  shkw4qm9qcw5sc5n1k5jznc83ny02r39-default-builder.sh : mentions dans le SBOM 0 ; nom seul 0
+  dérivations d'entrée de BP6b : 2
+  8zy5xvcncihy3jdkaq376r8bh32h37lx-stdenv-linux-no-cc : mentions dans le SBOM 76
+  y4y6sfl3xlq6rwy04zmn47ljgjlgjm2b-bash-5.3p20 : mentions dans le SBOM 60
+  composant racine du SBOM : bp6-r4-1 
+[2026-12-01T10:30:16Z] C3 : MA1, lignes « trying » et « error checking », numérotées
+  5:ma1-r4> trying http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl
+  13:ma1-r4> error checking the existence of http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274:
+  22:       > trying http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl
+  30:       > error checking the existence of http://127.0.0.2:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274:
+  lignes du journal de MA1 : 34 ; ligne du résumé d'erreur de Nix : 
+[2026-12-01T10:30:16Z] C4 : BP4, chemin de la vraie somme sous le nom bp4
+  xx9bl1q3kfx8lbyksinm9g1737x7iyzn-bp4-r4-1-six-1.17.0-py2.py3-none-any.whl : présent oui ; dériveur unknown-deriver ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; racines 0
+CODE DE SORTIE 0
+2026-12-01T10:30:16Z
