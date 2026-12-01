@@ -1,0 +1,41 @@
+2026-12-01T11:02:40Z
+[2026-12-01T11:02:40Z] V1 : journaux de construction, gardés par Nix et copiés
+  avant/b1 : nix log (25 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  avant/b4 : nix log (14 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  avant/b5 : nix log (19 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  pendant/da1 : nix log (20 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  pendant/da2 : nix log (14 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  pendant/db1 : nix log (31 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  pendant/db2 : nix log (49 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  pendant/db3 : nix log (55 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  apres/r1 : nix log (14 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+  apres/r2 : nix log (19 lignes) mot de passe 0 | basique encodé 0 ; copie mot de passe 0 | basique encodé 0
+[2026-12-01T11:02:40Z] V2 : serveurs et sorties
+  avant : sorties et journaux des serveurs mot de passe 0 | basique encodé 0
+  pendant : sorties et journaux des serveurs mot de passe 0 | basique encodé 0
+  apres : sorties et journaux des serveurs mot de passe 0 | basique encodé 0
+  sortie 3x355n2w3k3jfj62pvnwmyyb7ghnmgxj-db1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; mot de passe 0 | basique encodé 0
+  sortie dx8bskj2xwdix7p0w0lmqh4i8scklnkx-da1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; mot de passe 0 | basique encodé 0
+  sortie fz425wrpcl2r6r1cqbhay708964s5q5x-db2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; mot de passe 0 | basique encodé 0
+  sortie mgvrsn3pkpxpydg4nr7nmc3apj8bxgf9-db3-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl : sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 ; mot de passe 0 | basique encodé 0
+[2026-12-01T11:02:40Z] V3 : journal du démon pendant la fenêtre
+  journalctl : code 0 ; 40 lignes ; mot de passe 0 | basique encodé 0
+    Dec 01 12:01:33 xps15 systemd[1]: Stopping nix-daemon.service - Nix Daemon...
+    Dec 01 12:01:33 xps15 systemd[1]: nix-daemon.service: Deactivated successfully.
+    Dec 01 12:01:33 xps15 systemd[1]: Stopped nix-daemon.service - Nix Daemon.
+    Dec 01 12:01:33 xps15 systemd[1]: nix-daemon.service: Consumed 3.873s CPU time over 1h 42min 52.580s wall clock time, 58.7M memory peak.
+    Dec 01 12:01:33 xps15 systemd[1]: Started nix-daemon.service - Nix Daemon.
+    Dec 01 12:01:58 xps15 systemd[1]: Stopping nix-daemon.service - Nix Daemon...
+    Dec 01 12:01:58 xps15 systemd[1]: nix-daemon.service: Deactivated successfully.
+    Dec 01 12:01:58 xps15 systemd[1]: Stopped nix-daemon.service - Nix Daemon.
+[2026-12-01T11:02:40Z] V4 : état final
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin-r5.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf : absent
+  /etc/systemd/system/nix-daemon.service.d : absent
+  /etc/nix : nix.conf nix.custom.conf 
+  unité : ActiveState=active DropInPaths= MainPID=509489 
+  ports 18446 à 18450 à l'écoute : 0
+  préparation : prep 700 prep/cdx-temoin-r5.env 600 prep/netrc 600 
+CODE DE SORTIE 0
+2026-12-01T11:02:40Z

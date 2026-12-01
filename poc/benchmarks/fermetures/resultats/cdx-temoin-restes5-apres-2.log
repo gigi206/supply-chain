@@ -1,0 +1,41 @@
+2026-12-01T11:01:58Z
+[2026-12-01T11:01:58Z] phase apres : état du démon et des réglages
+  DropInPaths= MainPID=509489 
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin-r5.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf : absent
+  /etc/nix/cdx-temoin.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : absent
+  URL : principale des essais DB http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; fermée http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl ; miroirs du démon prévus par la pose : http://127.0.0.2:18446/ http://127.0.0.1:18449/
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18448 (HTTP) ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.2:18446 (basique exigé) | miroir à l'écoute sur 127.0.0.1:18449 (basique exigé) | miroir à l'écoute sur 127.0.0.2:18450
+  à l'écoute : 127.0.0.1:18448  127.0.0.1:18449  127.0.0.2:18446  127.0.0.2:18450  
+[2026-12-01T11:01:59Z] R0 : témoin d'exposition
+  r0 (témoin d'exposition) : code 0 ; longueurs reçues : CDX_TEMOIN_U 0 ; CDX_TEMOIN_P 0
+[2026-12-01T11:01:59Z] R1 : DA1
+  sortie attendue a4qrzdkgc9lm6dhap6cl03lnjk5i3dxd-r1-r5-apres-2-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 6 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 2 ; nommant 127.0.0.2 2 ; nommant 18449 0 ; nommant 18447 10
+    r1-r5-apres> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    r1-r5-apres> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    r1-r5-apres> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    r1-r5-apres> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    r1-r5-apres> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    r1-r5-apres> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    requêtes reçues par les miroirs : 18446 HEAD auth Basic fausse statut 401 ×1
+    dérivation qipcjj7k0mkhb4cz28xh5884nqh5nf7q-r1-r5-apres-2-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; hôte du netrcPhase : machine 127.0.0.2 ; impureEnvVars avec CDX_TEMOIN : CDX_TEMOIN_P,CDX_TEMOIN_U
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+[2026-12-01T11:02:08Z] R2 : DB1
+  URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue 0ih8km3xm8iafpcjcy6yxc0z4dgas7ja-r2-r5-apres-2-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 0 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 0
+    r2-r5-apres> error:
+    r2-r5-apres>        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    error: Cannot build '/nix/store/rpsl0s7j65p2hqx6p95i8rk9642mskfd-r2-r5-apres-2-six-1.17.0-py2.py3-none-any.whl.drv'.
+           > error:
+           >        error: unable to download 'http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': HTTP error 401
+    requêtes reçues : URL principale (18448) 18448 GET auth absente statut 401 ×1 ; miroirs aucune
+    dérivation rpsl0s7j65p2hqx6p95i8rk9642mskfd-r2-r5-apres-2-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:02:09Z] fin de la phase apres : ports 18446 à 18450 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T11:02:09Z

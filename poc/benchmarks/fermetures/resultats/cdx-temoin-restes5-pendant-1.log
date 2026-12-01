@@ -1,0 +1,70 @@
+2026-12-01T11:01:33Z
+[2026-12-01T11:01:33Z] phase pendant : état du démon et des réglages
+  DropInPaths=/etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf MainPID=508067 EnvironmentFiles=/etc/nix/cdx-temoin-r5.env (ignore_errors=no) 
+  /etc/nix/netrc : root:root 600
+  /etc/nix/cdx-temoin-r5.env : root:root 600
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin-r5.conf : root:root 644
+  /etc/nix/cdx-temoin.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : absent
+  URL : principale des essais DB http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; fermée http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl ; miroirs du démon prévus par la pose : http://127.0.0.2:18446/ http://127.0.0.1:18449/
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18448 (HTTP) ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.2:18446 (basique exigé) | miroir à l'écoute sur 127.0.0.1:18449 (basique exigé) | miroir à l'écoute sur 127.0.0.2:18450
+  à l'écoute : 127.0.0.1:18448  127.0.0.1:18449  127.0.0.2:18446  127.0.0.2:18450  
+[2026-12-01T11:01:34Z] Q0 : témoin d'exposition
+  q0 (témoin d'exposition) : code 0 ; longueurs reçues : CDX_TEMOIN_U 12 ; CDX_TEMOIN_P 12
+[2026-12-01T11:01:35Z] DA1 : netrc-env nommant 127.0.0.2, miroir 127.0.0.2:18446, URL principale fermée
+  sortie attendue dx8bskj2xwdix7p0w0lmqh4i8scklnkx-da1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 0 ; sortie /nix/store/dx8bskj2xwdix7p0w0lmqh4i8scklnkx-da1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    journal : lignes « retrying » 3 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 0 ; nommant 127.0.0.2 1 ; nommant 18449 0 ; nommant 18447 5
+    da1-r5-pendant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    da1-r5-pendant> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    da1-r5-pendant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    da1-r5-pendant> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    da1-r5-pendant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    da1-r5-pendant> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    requêtes reçues par les miroirs : 18446 GET auth Basic juste statut 200 ×1 ; 18446 HEAD auth Basic juste statut 200 ×1
+    dérivation ardgdqavqqkh1myr6pvy8gqhy0gxj1g2-da1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; hôte du netrcPhase : machine 127.0.0.2 ; impureEnvVars avec CDX_TEMOIN : CDX_TEMOIN_P,CDX_TEMOIN_U
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+[2026-12-01T11:01:43Z] DA2 : netrc-env nommant 127.0.0.1 (défaut), même miroir
+  sortie attendue 74csa4wz8agsmsdcw97pfb4k7l6im29p-da2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 6 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 2 ; nommant 127.0.0.2 2 ; nommant 18449 0 ; nommant 18447 10
+    da2-r5-pendant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    da2-r5-pendant> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    da2-r5-pendant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    da2-r5-pendant> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    da2-r5-pendant> curl: (7) Failed to connect to 127.0.0.1:18447 after 0 ms: Could not connect to server
+    da2-r5-pendant> Warning: Problem (retrying all errors). Retrying in 4 seconds. 1 retry left.
+    requêtes reçues par les miroirs : 18446 HEAD auth absente statut 401 ×1
+    dérivation k0xvkfhaxm1nhhbh823vkpbjgagarx8z-da2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; hôte du netrcPhase : machine 127.0.0.1 ; impureEnvVars avec CDX_TEMOIN : CDX_TEMOIN_P,CDX_TEMOIN_U
+    liste des miroirs de la dérivation : _mirror_hashedMirrors=(http://127.0.0.2:18446)
+[2026-12-01T11:01:52Z] DB1 : builtin:fetchurl, miroirs et netrc du démon, URL principale 18448
+  URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue 3x355n2w3k3jfj62pvnwmyyb7ghnmgxj-db1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 0 ; sortie /nix/store/3x355n2w3k3jfj62pvnwmyyb7ghnmgxj-db1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    journal : lignes « retrying » 0 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 0
+    requêtes reçues : URL principale (18448) aucune ; miroirs 18446 GET auth absente statut 401 ×1 ; 18449 GET auth Basic juste statut 200 ×1
+    dérivation pxdkcxg4zg7ddlcjz4dibi1bwcbrc58s-db1-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:01:53Z] DB2 : comme DB1, fichier retiré du dossier de 18449 (0 fichier)
+  URL principale http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; sortie attendue fz425wrpcl2r6r1cqbhay708964s5q5x-db2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 0 ; sortie /nix/store/fz425wrpcl2r6r1cqbhay708964s5q5x-db2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl
+    sha256 de la sortie 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    journal : lignes « retrying » 0 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 0
+    requêtes reçues : URL principale (18448) 18448 GET auth juste statut 200 ×1 ; miroirs 18446 GET auth absente statut 401 ×1 ; 18449 GET auth Basic juste statut 404 ×1
+    dérivation 2jbrnl82gfr9z86fjpg7g72zhz1widps-db2-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:01:53Z] DB3 : comme DB2, URL principale fermée
+  URL principale http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl ; sortie attendue mgvrsn3pkpxpydg4nr7nmc3apj8bxgf9-db3-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl ; absente du store avant l'essai : oui
+  code 1 ; sortie aucune
+    journal : lignes « retrying » 4 ; « ignoring the client-specified setting » 0 ; « error checking the existence » 0 ; nommant 127.0.0.2 0 ; nommant 18449 0 ; nommant 18447 6
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    warning: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to server; retrying in 
+    db3-r5-pendant> error:
+    db3-r5-pendant>        error: unable to download 'http://127.0.0.1:18447/absent/six-1.17.0-py2.py3-none-any.whl': Could not connect to server (7) Failed to connect to 127.0.0.1 port 18447 after 0 ms: Could not connect to
+    requêtes reçues : URL principale (18448) aucune ; miroirs 18446 GET auth absente statut 401 ×1 ; 18449 GET auth Basic juste statut 404 ×1
+    dérivation 30g34bzhw9vqnrj8vmjhykzvm5gxaszx-db3-r5-pendant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; builder builtin:fetchurl ; outputHashMode flat ; unpack «  » ; executable «  »
+[2026-12-01T11:01:57Z] fin de la phase pendant : ports 18446 à 18450 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T11:01:57Z
