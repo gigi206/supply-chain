@@ -6823,3 +6823,20 @@ Les corrections sont faites en place, ou ci-dessous :
 - **Téléchargements** : rien (proxys `file://`). **Sur le poste** : rien de plus dans le store si go refuse ; `~/.cache/supply-chain-argo-l3/cdx-temoins/n-gosum5`.
 
 **Aucune recommandation.**
+
+### GL : verdict (01/12/2026, 15:21:34 UTC)
+
+**Journal** : [cdx-temoin-n-gosum5-1](resultats/cdx-temoin-n-gosum5-1.log), de 15:21:13 à 15:21:15 UTC, sans privilège (cadrage commité à 15:21:09 UTC, `67c3a04d`).
+
+| Prédit | Mesuré | Verdict |
+|---|---|---|
+| échec, sans « got: » ; chemin demandé absent et invalide ; `GOSUMDB=off` ; aucune ligne « gs-sumdb: » ; « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2kN…`, `go.sum: h1:BKLDdbWS…`, « SECURITY ERROR » ; 0 « hash mismatch » | exactement | tenu |
+
+**Ce que GL établit** : sous `GOSUMDB=off`, une ligne de `go.sum` présente suffit à faire refuser par go le zip altéré.
+
+Les trois conditions de T1B sont donc chacune mesurées comme nécessaires, sur ce module. Quand l'une manque, go ou Nix refuse :
+- ligne d'origine présente : GL ;
+- base de sommes par défaut : GAS ;
+- empreinte relevée sur le contenu intact : GA.
+
+**Aucune recommandation.**

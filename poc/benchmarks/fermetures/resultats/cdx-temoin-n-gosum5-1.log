@@ -1,0 +1,30 @@
+2026-12-01T15:21:13Z
+[2026-12-01T15:21:13Z] mode lancer
+  ligne du zip dans le go.sum d'origine : 1 (h1:BKLDdbWS7…)
+  zip du proxy altéré : 9546d02abdcd829f… ; dossier gardé de n-gosum4 : présent
+  gl : /nix/store/gxz7h1x8w7vb3dkcv65580w9sxx5g9ad-cdx-temoin-n-gosum-gl-go-modules.drv
+  proxy altéré dans le store : /nix/store/sj2wpjg6…-proxy-altere
+  source : 1 référence à la source d'origine (go.sum inchangé)
+  chemin demandé /nix/store/alsiwv1b…-cdx-temoin-n-gosum-gl-go-modules : absent
+[2026-12-01T15:21:14Z] gl : construction
+  code 1 ; « got: » de Nix absent
+  « checksum mismatch » : 2 ; « SECURITY ERROR » : 2 ; « hash mismatch in fixed-output » : 0 ; lignes « building » : 1
+  gs-env: GOPROXY=file:///nix/store/sj2wpjg679xdpnz2pajhyiii6j6baxgp-proxy-altere,file:///nix/store/ciqkgcyx3mayqaawzxlai0zyx9qs9dg5-traefik-3.0.0-nix-proxyvendor-go-modules
+  gs-env: GOSUMDB=off
+  gs-env: GONOSUMDB=
+  gs-env: GOFLAGS=-trimpath
+  gs-env: GOINSECURE=
+  gs-env: GOPRIVATE=
+  gs-env: GONOPROXY=
+    | cdx-temoin-n-gosum-gl-go-modules> verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    | cdx-temoin-n-gosum-gl-go-modules>       downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    | cdx-temoin-n-gosum-gl-go-modules>       go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | cdx-temoin-n-gosum-gl-go-modules> SECURITY ERROR
+    |        > verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    |        >     downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |        >     go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    |        > SECURITY ERROR
+  chemin demandé : absent, invalide
+[2026-12-01T15:21:15Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:21:15Z
