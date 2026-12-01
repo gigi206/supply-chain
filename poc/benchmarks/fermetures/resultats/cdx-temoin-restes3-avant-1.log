@@ -1,0 +1,55 @@
+2026-12-01T09:16:07Z
+[2026-12-01T09:16:07Z] phase avant : état du démon et des réglages
+  DropInPaths= MainPID=3622612 
+  /etc/nix/netrc : absent
+  /etc/nix/cdx-temoin.env : absent
+  /etc/systemd/system/nix-daemon.service.d/cdx-temoin.conf : absent
+  URL : S1 https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; S2 HTTP http://127.0.0.1:18448/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; S2 HTTPS https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; autre port http://127.0.0.1:18446/sha256/4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+[2026-12-01T09:16:07Z] préparation : fichiers du démon (0600), certificat, roue six, miroir
+  cdx-temoin.env gigi 600 netrc gigi 600 
+  certificat : code 0 ; subject=CN=127.0.0.1 X509v3 Subject Alternative Name: IP Address:127.0.0.1 
+  roue : /nix/store/qxzfdpbp38q33m52z4f8d63p5dhf4332-ga-source-six-1.17.0-py2.py3-none-any.whl ; sha256 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 ; verrou 4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+  serveurs : écoute 127.0.0.1:18443 ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | écoute 127.0.0.1:18448 (HTTP) ; chemin /repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl ; authentification basique | miroir à l'écoute sur 127.0.0.1:18446
+[2026-12-01T09:16:08Z] A0 : dérivations, et contrôle de generic-auth.nix étendu
+  dérivation de GA1 inchangée
+[2026-12-01T09:16:09Z] A1 : S1 sans variable dans le démon
+  a1 (S1) : code 1 ; sortie aucune
+    r3-avant> trying https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl
+    r3-avant> curl: (22) The requested URL returned error: 401
+    r3-avant> Warning: Problem (retrying all errors). Retrying in 1 second. 3 retries left.
+    r3-avant> curl: (22) The requested URL returned error: 401
+    r3-avant> Warning: Problem (retrying all errors). Retrying in 2 seconds. 2 retries left.
+    r3-avant> curl: (22) The requested URL returned error: 401
+    requêtes reçues : 18443 GET auth fausse statut 401 ×4
+    dérivation x1k9szcxslvp6m6f6g3ql850y5xz5bp7-r3-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0 ; impureEnvVars avec CDX_TEMOIN : CDX_TEMOIN_P,CDX_TEMOIN_U
+[2026-12-01T09:16:17Z] A2 : témoin d'exposition
+  a2 (témoin d'exposition) : code 0 ; longueurs reçues : CDX_TEMOIN_U 0 ; CDX_TEMOIN_P 0
+[2026-12-01T09:16:18Z] A3 : builtin:fetchurl en HTTP, sans netrc du démon
+  a3 (S2) : code 1 ; sortie aucune
+    this derivation will be built:
+      /nix/store/5b5p3js02ppzmnmsywqb9g13f9ig5r1b-r3h-avant-1-six-1.17.0-py2.py3-none-any.whl.drv
+    building '/nix/store/5b5p3js02ppzmnmsywqb9g13f9ig5r1b-r3h-avant-1-six-1.17.0-py2.py3-none-any.whl.drv'...
+    r3h-avant> error:
+    requêtes reçues : serveur 18448 GET auth absente statut 401 ×1 ; autre port aucune
+    dérivation 5b5p3js02ppzmnmsywqb9g13f9ig5r1b-r3h-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0
+[2026-12-01T09:16:18Z] A4 : builtin:fetchurl en HTTPS
+  a4 (S2) : code 1 ; sortie aucune
+    this derivation will be built:
+      /nix/store/hiyy3zi7fw8zqlm9l6p80j561frc6r9y-r3s-avant-1-six-1.17.0-py2.py3-none-any.whl.drv
+    building '/nix/store/hiyy3zi7fw8zqlm9l6p80j561frc6r9y-r3s-avant-1-six-1.17.0-py2.py3-none-any.whl.drv'...
+    warning: unable to download 'https://127.0.0.1:18443/repository/pypi-proxy/packages/six/1.17.0/six-1.17.0-py2.py3-none-any.whl': SSL peer certificate or SSH remote key was not OK (60) SSL certificate 
+    requêtes reçues : serveur aucune ; autre port aucune
+    dérivation hiyy3zi7fw8zqlm9l6p80j561frc6r9y-r3s-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0
+[2026-12-01T09:16:23Z] A5 : builtin:fetchurl sur un autre port
+  a5 (S2) : code 0 ; sortie /nix/store/4kz1pkad6h12ina28980bn896397vl3q-r3m-avant-1-six-1.17.0-py2.py3-none-any.whl
+    this derivation will be built:
+      /nix/store/m2b44qgrp72bkm3jmggmr365095sis3c-r3m-avant-1-six-1.17.0-py2.py3-none-any.whl.drv
+    building '/nix/store/m2b44qgrp72bkm3jmggmr365095sis3c-r3m-avant-1-six-1.17.0-py2.py3-none-any.whl.drv'...
+    requêtes reçues : serveur aucune ; autre port 18446 GET auth absente statut 200 ×1
+    dérivation m2b44qgrp72bkm3jmggmr365095sis3c-r3m-avant-1-six-1.17.0-py2.py3-none-any.whl.drv : identifiants mot de passe 0 | basique encodé 0
+[2026-12-01T09:16:25Z] A6 : builtins.fetchurl côté client
+  a6 (client) : code 0 ; sortie /nix/store/6b48afi5prh46j9sqj0yl79fl24sqza2-r3c-avant-1-six-1.17.0-py2.py3-none-any.whl
+    requêtes reçues sur 18446 : 18446 GET auth absente statut 200 ×1
+[2026-12-01T09:16:25Z] fin de la phase avant : ports 18443, 18446 et 18448 encore à l'écoute : 0
+CODE DE SORTIE 0
+2026-12-01T09:16:25Z

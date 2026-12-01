@@ -5264,3 +5264,25 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
 **À relire avant toute poussée, en plus** : ce passage, qui donne la forme des fichiers posés dans `/etc`. La décision sur le constat M2 reste ouverte.
 
 **Aucune recommandation.**
+
+### Phase `avant` (01/12/2026, 09:16:56 UTC)
+
+**Lancée par la session** sur « Oui, lance avant », sans privilège. Journal : [cdx-temoin-restes3-avant-1](resultats/cdx-temoin-restes3-avant-1.log), de 09:16:07 à 09:16:25 UTC, code 0. Les trois fichiers du témoin étaient absents, et rien n'a été posé.
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| A0 | dérivations sans identifiant, variables nommées, GA1 inchangée | dérivation de S1 : 0 identifiant, `impureEnvVars` avec `CDX_TEMOIN_U` et `CDX_TEMOIN_P` ; dérivations de `builtin:fetchurl` : 0 identifiant ; GA1 inchangée | tenu |
+| A1 | S1 échoue, 4 requêtes sans identifiant juste | code 1 ; 4 GET, identifiant faux, 401 : le netrc est écrit avec des valeurs vides, et curl envoie quand même un en-tête | tenu |
+| A2 | longueurs 0 et 0 | 0 et 0 | tenu |
+| A3 | HTTP : échec, 401 sans identifiant | code 1 ; 1 GET sans identifiant, 401, sur 18448 | tenu |
+| A4 | HTTPS : échec TLS, 0 requête | code 1 ; curl 60 ; 0 requête HTTP | tenu |
+| A5 | autre port : réussite, sans en-tête | code 0 ; 1 GET sans en-tête, 200, sur 18446 | tenu |
+| A6 | côté client : réussite, sans en-tête | code 0 ; 1 GET sans en-tête, 200, sur 18446 | tenu |
+
+**Remarques** :
+- La ligne d'état du journal n'affiche pas `EnvironmentFiles` quand la propriété est vide. `systemctl show` ne l'imprime alors pas. Les contrôles de `pendant` et d'`apres` lisent sa valeur à part, avec `--value`.
+- Les chemins de code de la fenêtre sont ainsi tous passés, sauf ceux de `restes3-root.sh`, qui ne peuvent tourner que sous `sudo`.
+
+**Reste au propriétaire** : `poser`, `pendant`, `retirer` et `apres`, dans son terminal.
+
+**Aucune recommandation.**
