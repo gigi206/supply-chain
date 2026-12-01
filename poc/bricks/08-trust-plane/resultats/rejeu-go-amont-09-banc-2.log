@@ -1,0 +1,38 @@
+# rejeu-go-amont-09-banc.sh, 2026-12-01T21:08:03Z, HEAD bebf3013, rejeu-bloc.sh 3d557ae05ea42f9d, rejeu.sh de665e8c4e1c93dc
+OK   A0 fonctions extraites de rejeu-bloc.sh : 5
+## A : variantes
+OK   A1 refus sans journal cle_lien (variante_signes) : 1
+OK   A2 variante_openbao : lignes OK : 1
+OK   A3 openbao-lien-go.sh : lignes retirées, ajoutées : 4 4
+OK   A4 openbao : R, S9, ESSAI, here : R=/home/gigi/.cache/supply-chain-poc/07d/banc-09/rb S9=/home/gigi/.cache/supply-chain-poc/07d/banc-09/secrets09 ESSAI=/home/gigi/.cache/supply-chain-poc/07d/banc-09/td/openbao-essai-signature here=/home/gigi/Documents/git/github/gigi206/supply-chain/poc/bricks/07d-deb-go126
+OK   A5 variante_openpgp : lignes OK : 1
+OK   A6 openpgp-go-4.sh : lignes retirées, ajoutées : 4 4
+OK   A7 openpgp : R, O4, ENTREE, here : R=/home/gigi/.cache/supply-chain-poc/07d/banc-09/rb O4=/home/gigi/.cache/supply-chain-poc/07d/banc-09/td/openpgp-go-4 ENTREE=/home/gigi/.cache/supply-chain-poc/07d/banc-09/td/openpgp-go-4-entree here=/home/gigi/Documents/git/github/gigi206/supply-chain/poc/bricks/07d-deb-go126
+OK   A8 variante_signes : lignes OK (SPKI, lien-go-4.py, signes-go-4.sh) : 3
+OK   A9 signes-go-4.sh : lignes retirées, ajoutées : 8 8
+OK   A10 signes : R, PY, S7, W, SPKI_LIEN, here : R=/home/gigi/.cache/supply-chain-poc/07d/banc-09/rb PY=/home/gigi/.cache/supply-chain-poc/07d/banc-09/td/variantes/lien-go-4.py S7=/home/gigi/.cache/supply-chain-poc/07d/banc-09/secrets09 W=/home/gigi/.cache/supply-chain-poc/07d/banc-09/td/signes-go-4 SPKI_LIEN=abababababababababababababababababababababababababababababababab here=/home/gigi/Documents/git/github/gigi206/supply-chain/poc/bricks/07d-deb-go126
+OK   A11 signes : restes de CHAINS_REF dans le code, de b253b5ca, du chemin 07d/secrets : 0 0 0
+OK   A12 lien-go-4.py : lignes retirées, ajoutées : 4 4
+OK   A13 lien-go-4.py : pas de __pycache__ écrit à côté : 0
+OK   A14 deb.log de go-amont-3 relu par la variante (manifeste E3, fichier deb) : 17cc214b1e0f b87f58bde5308977 rejeu-bloc-go-amont-3 True True
+## B : branchement
+OK   B1 REJOUER_09=1 : étapes du bloc : lien_cle lien_acces openpgp_prealables openpgp_signer signes_construire signes_publier signes_attester signes_verifier
+OK   B2 sans REJOUER_09 : ligne visible de saut : 1
+OK   B3 liste E de rejeu-bloc.sh : dernière ligne : lien_cle lien_acces openpgp_prealables openpgp_signer signes_construire signes_publier signes_attester signes_verifier"
+OK   B4 bloc 09 après pousser_vsa et avant le bloc 05 dans rejeu.sh : oui
+OK   B5 shellcheck -S warning : rejeu.sh, rejeu-bloc.sh (lignes) : 0
+## C : banc d'openbao-lien-go.sh sur la variante
+     copie du banc redirigée (4 remplacements)
+OK   C1 bilan du banc d'openbao-lien-go.sh sur la variante (archivé le 26/11 : 33 OK, 0 KO) : bilan : 33 OK, 0 KO
+OK   C2 la variante est bien celle jouée : en-tête lu
+## D : variante d'openpgp-go-4.sh, prealables et repetition
+OK   D1 prealables : OK, KO (archivé le 27/11 : 11 OK, 0 KO) : 11 0
+OK   D2 deb tiré dans le dossier du banc : b87f58bde5308977
+OK   D3 repetition : OK, KO (archivé le 27/11 : 66 OK, 0 KO) : 66 0
+OK   D4 dépôt de la répétition sous le dossier du banc : présent
+## E : banc de signes-go-4.sh sur la variante
+     copies pour E : dépôt signé et journal du 27/11 (3 remplacements)
+     copie du banc redirigée (7 remplacements)
+OK   E1 bilan du banc de signes-go-4.sh sur la variante (archivé le 27/11 : 24 OK, 0 KO) : bilan : 24 OK, 0 KO
+bilan : 27 OK, 0 KO
+à effacer après archivage (chemin littéral) : ~/.cache/supply-chain-poc/07d/banc-09

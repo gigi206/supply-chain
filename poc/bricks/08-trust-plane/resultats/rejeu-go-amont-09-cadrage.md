@@ -155,3 +155,18 @@ trouvé. `08-trust-plane/fuites.sh` (recherche dans Loki) n'a pas été modifié
 | la 09 | `rejeu-go-amont-09-banc-2.log` | 27 OK, 0 KO (A1 sous `set -e`) |
 | script frère | `rejeu-go-amont-bloc-banc-4.log` (`PASSAGE=4`) | 30 OK, 1 KO, comme au passage 3 : G2 garde son défaut de troncature (`cut -c1-30` sur des caractères accentués). A1 égal à HEAD ; A3 : 0 pour les 13 scripts de `REPRIS` ; G1 : `entree` réellement jouée sous `banc-bloc-4`, code 0, 0 KO, avec 4 contrôles de plus (scripts repris) |
 | branchement | `rejeu-go-amont-branchement-banc-2.log` (`PASSAGE=2`, additif daté) | 46 OK, 0 KO : les 38 du passage 1, plus Z4, N13, S5 et les 5 cas de R9 |
+
+## Banc de la 09, passage 2, et écart du banc du script frère, passage 4 (note de 2026-12-01T21:09:06Z)
+
+- **la 09, passage `-2`** ([journal](rejeu-go-amont-09-banc-2.log), 21:08:03Z, HEAD `bebf3013`) : **27 OK, 0 KO, conforme** ; A1
+  tient sous `set -euo pipefail`. Dossier du banc effacé.
+- **script frère, passage 4** ([journal](rejeu-go-amont-bloc-banc-4.log), 21:08:22Z) : **28 OK, 3 KO, ÉCART** à la prédiction
+  (30 OK, 1 KO). G2 est le KO attendu. Les deux autres sont V2 (`variante_s6a`, code 1) et V3 (diff avec la référence B12 :
+  `3 3 0` au lieu de `2 2 2`).
+  - Cause, lue dans le code du banc : sa liste de constantes chargées (`affectations`, l. 80) n'a pas `DEB_FICHIER_SHA`.
+    `variante_s6a` l'emploie depuis la correction `83af77b4` (19:46Z, banc `b12b`), faite pendant le rejeu, après le passage 3.
+    Sous `set -u`, la variante s'arrête, et la référence de V3 n'a pas les deux remplacements du deb.
+  - L'écart vient de cette correction, pas de la 09 : A1, A3, G1 et les autres groupes sont conformes, et `entree` a tourné
+    sous `banc-bloc-4` (code 0, 0 KO).
+  - Additif daté du banc (passage 5) : `DEB_FICHIER_SHA` chargée ; référence de V3 = variante B12 plus les remplacements de `b12b`.
+  - **Prédiction du passage 5** : 30 OK, 1 KO (G2 seul) ; V2 code 0 ; V3 `2 2 2`.

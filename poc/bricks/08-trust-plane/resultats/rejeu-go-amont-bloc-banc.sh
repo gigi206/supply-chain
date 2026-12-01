@@ -24,6 +24,8 @@
 # Passage 2 (01/12/2026) : PASSAGE=2 ; ligne de clé indentée de 8 espaces (bloc data: |), défaut du passage 1 (R2).
 # Passage 3 (01/12/2026) : PASSAGE=3, après les corrections du script frère sur avis du conseiller (pipeline de fermeture à part,
 # TYPE_PKG, ACCORD et ordre dans entree, manifeste de la VSA comparé avant le push) ; groupes O, K, L, E3 et G2 ajoutés.
+# Passage 5 (01/12/2026, après l'écart V2/V3 du passage 4, cadrage de la 09) : DEB_FICHIER_SHA chargée (variante_s6a l'emploie
+# depuis la correction 83af77b4, banc b12b) ; référence de V3 = variante du banc B12 plus les deux remplacements du deb de b12b.
 #         (journal : resultats/rejeu-go-amont-bloc-banc[-<passage>].log, jamais réécrit ; dossier ~/.cache/supply-chain-poc/rejeu-go-amont/bloc-banc)
 # shellcheck disable=SC1091,SC2013,SC2016,SC2034  # fichiers extraits à l'exécution ; noms de tâches sans espace ; motifs
 # littéraux cherchés dans les textes extraits ; groupes lus par expansion indirecte (ordre_references)
@@ -78,7 +80,7 @@ for c in sys.argv[2:]:
 PY2
 }
 affectations "$FRERE" PIPE_BUILDER PIPE_FERMETURE FERMETURE_ATTENDUE PIPE_DEB DEB_ATTENDU GO_SHA GO_ARCHIVE PACKAGING_ATTENDU F_TACHES \
-  F_PIPE_FERMETURE F_PIPE_BUILDER F_TACHE_DEB F_PIPE_DEB PLATEFORME_AVANT TYPE_PKG > "$B/constantes.sh"
+  F_PIPE_FERMETURE F_PIPE_BUILDER F_TACHE_DEB F_PIPE_DEB PLATEFORME_AVANT TYPE_PKG DEB_FICHIER_SHA > "$B/constantes.sh"   # passage 5 : DEB_FICHIER_SHA
 h=$RACINE/poc/bricks/07d-deb-go126; h06=$RACINE/poc/bricks/06-deb-sbuild; b=$RACINE/poc/bricks; TD=$B/td; RB=$B/rb
 export h h06 b TD RB REG
 
@@ -145,7 +147,9 @@ open(sys.argv[2], 'w', encoding='utf-8').write(s)
 PY
 egal "V1 s4d3 : diff avec la variante du banc B11 (retirées, ajoutées ; ligne h06)" "$(diff "$B/b11.sh" "$TD/variantes/s4d3.sh" | grep -c '^<') $(diff "$B/b11.sh" "$TD/variantes/s4d3.sh" | grep -c '^>') $(diff "$B/b11.sh" "$TD/variantes/s4d3.sh" | grep '^>' | grep -c '^> h06=')" "1 1 1"
 ( variante_s6a ) >> "$B/v.out" 2>&1; egal "V2 variante_s6a, code" "$?" 0
-sed "s/60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e/${DEB_ATTENDU#sha256:}/" "$h06/s6a.sh" > "$B/b12.sh"
+# passage 5 : remplacements de b12b (rejeu-go-amont-b12b-banc.sh, B3 et B4 : nom et sha256 du fichier deb 1.0.0-4)
+sed -e "s/60f25f5c3fb58b7c4be625c4e20222aeef35b1490f18af4f58cadc1e27f8279e/${DEB_ATTENDU#sha256:}/" -e 's/sample-app_1\.0\.0-2_amd64\.deb/sample-app_1.0.0-4_amd64.deb/g' \
+  -e "s/f66bbeb2aba31e5220b332ff3941697dce7660259aa182047a58e77f4f51892b/$DEB_FICHIER_SHA/" "$h06/s6a.sh" > "$B/b12.sh"
 egal "V3 s6a : diff avec la variante du banc B12 (retirées, ajoutées ; lignes h06 et R)" "$(diff "$B/b12.sh" "$TD/variantes/s6a.sh" | grep -c '^<') $(diff "$B/b12.sh" "$TD/variantes/s6a.sh" | grep -c '^>') $(diff "$B/b12.sh" "$TD/variantes/s6a.sh" | grep -c -e '^> h06=' -e '^> R=')" "2 2 2"
 ( variante_porte ) >> "$B/v.out" 2>&1; egal "V4 variante_porte, code" "$?" 0
 awk '/^DEB06=/ {next} /echo "## deb en service \$DEB06/ {s = 1} s && /^  echo "écarts : / {s = 0} s {next} {print}' "$h/porte-go-9.sh" > "$B/b14.sh"
