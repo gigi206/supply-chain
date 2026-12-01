@@ -1,0 +1,19 @@
+début : 2026-12-01T20:46:54Z, étape sec, dépôt 130600c2
+OK   clés publiques de l'arbre différentes de HEAD : 0
+OK   relevé des dates de git : à jour
+OK   fichiers à poser : 12
+OK   aucune clé privée parmi eux : 0
+815d0fbebf2c4349  ./cles/chains.pub
+1315a2567f470ba5  ./cles/scanner.pub
+0d27011c17322405  ./cles/tsa.pem
+4975c03dd2ad43f3  ./cles/vecteur.pub
+89a2e0301160e78b  ./cles/vex.pub
+b3e9f64b7d5ea4b1  ./cles/vsa.pub
+51801efa8bdb11c8  ./dates-git.tsv
+580b53a6bff5fd50  ./kpi-journal.service
+af0ba596bd61c771  ./kpi.service
+803167cc1669b51d  ./kpi.timer
+2a37871827f96592  ./lecteur_loki.py
+fc0b8e0dc63bdb4f  ./metrics_exporter.py
+mot de passe de kpi-journal : présent
+fin : 2026-12-01T20:47:02Z, bilan : tenu

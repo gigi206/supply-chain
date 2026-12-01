@@ -629,3 +629,7 @@ n'a pas été lancé. Reste sur accord nommé : le choix sur la 09.
   égaux ici : l'arbre était propre pour ces fichiers. Le résultat n'est pas touché.
 - **Restent sur accord nommé** : la pose du relevé sur la VM (`kpi-pose.sh pose`, sudo, qui lance `verifier`), le choix sur
   la 09, et « Pousse ».
+
+*Note de 2026-12-01T20:47:58Z* : accord nommé du propriétaire, verbatim, à 2026-12-01T20:45:26Z (journal de la session) : « Pose le relevé ».
+Pose e18 tenue ([prédictions et résultats](../../20-kpi/resultats/e18-predictions.md)) : `kpi_cles_non_relevees` passe de 4 à 0
+dans Grafana, et les 5 clés y sont datées. Restent sur accord nommé : le choix sur la 09, et « Pousse ».

@@ -1,0 +1,34 @@
+# lecture des séries de clés par l'auditeur dans Grafana (Prometheus, requêtes instantanées) après la pose e18 (rejeu de zéro go-amont), 2026-12-01T20:47:23Z ; script du scratchpad, recopié ci-dessous (sha256 03eae7d3b5439a3a), adapté de celui d'e17-grafana.log (1ea06216c36124a8), lancé avec recalcul.py de 130600c2, ATTENDRE=600
+  | import os, sys, time
+  | ATTENDRE = int(os.environ.get("ATTENDRE", "600"))  # 0 : lecture immédiate (état d'avant la pose)
+  | sys.dont_write_bytecode = True
+  | sys.path.insert(0, sys.argv[1])
+  | import recalcul as r
+  | def lire(e, t):
+  |     try:
+  |         return r.prom(e, t)
+  |     except IndexError:
+  |         return []
+  | debut = time.time()
+  | while True:
+  |     t = int(time.time())
+  |     v = [x for l, x in lire("kpi_cles_non_relevees", t)]
+  |     if v and float(v[0]) == 0 or time.time() - debut >= ATTENDRE:
+  |         break
+  |     time.sleep(20)
+  | print("lu à", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)))
+  | for e in ["kpi_cles_non_relevees", "kpi_cle_timestamp_seconds", "sum(kpi_pins_non_releves)", "sum(kpi_signatures_refusees)", "kpi_exportateur_passage_timestamp_seconds"]:
+  |     for l, x in lire(e, t):
+  |         print(e.split("(")[-1].rstrip(")"), l.get("cle", ""), l.get("empreinte", ""), x)
+## sortie
+lu à 2026-12-01T20:47:43Z
+kpi_cles_non_relevees   0
+kpi_cle_timestamp_seconds vsa b3e9f64b7d5e 1793700136
+kpi_cle_timestamp_seconds chains 815d0fbebf2c 1796154991
+kpi_cle_timestamp_seconds scanner 1315a2567f47 1796154991
+kpi_cle_timestamp_seconds tsa 0d27011c1732 1796154991
+kpi_cle_timestamp_seconds vex 89a2e0301160 1796154991
+kpi_pins_non_releves   0
+kpi_signatures_refusees   0
+kpi_exportateur_passage_timestamp_seconds   1796158037
+# fin 2026-12-01T20:47:43Z
