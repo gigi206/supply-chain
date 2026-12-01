@@ -157,4 +157,7 @@ debut=$(date +%s)
 nix build -L --no-link "${DV[gp]}^*" > /dev/null 2> "$O/gp.log"; r=$?
 got=$(empreinte_obtenue "$O/gp.log"); echo "  code $r ; « got: » de Nix ${got:-absent} ; durée $(( $(date +%s) - debut )) s"
 releve gp
-q=$(fixe "$FAUX" gp); echo "  chemin demandé $(echo "$q" | court) : $([ -e "$q" ] && echo présent || echo absent), $(nix path-info "$q" > /dev/null 2>&1 && echo valide || echo invalide)"h "fin"
+q=$(fixe "$FAUX" gp); echo "  chemin demandé $(echo "$q" | court) : $([ -e "$q" ] && echo présent || echo absent), $(nix path-info "$q" > /dev/null 2>&1 && echo valide || echo invalide)"
+# (corrigé après le journal n-gosum4-1 : une édition faite avant le cadrage avait collé « h "fin" » à la ligne précédente ; le
+#  journal finit donc par « invalideh fin », sans ligne « fin » horodatée. Rien d'autre n'en dépend.)
+h "fin"

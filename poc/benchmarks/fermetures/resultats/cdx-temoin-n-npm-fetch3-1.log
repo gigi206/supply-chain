@@ -1,0 +1,27 @@
+2026-12-01T15:13:33Z
+[2026-12-01T15:13:33Z] mode lancer ; « got: » de NF0 au journal cdx-temoin-n-npm-fetch2-1.log : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch3/src
+  verrou identique à celui de n-npm-fetch2 : oui
+  NV0 : /nix/store/rnrlc6am6srwmjwga51ibqf07l31wybl-cdx-temoin-npm-fetch-0-npm-deps.drv ; égale à celle de NF0 : oui
+  C0 : NF1 inchangée avec garderVerrou = false : oui
+  chemins de NF0 : empreinte obtenue absent ; empreinte fausse absent
+[2026-12-01T15:13:35Z] NV0 : fetchNpmDeps, empreinte fausse
+  code 1 ; « got: » sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg= ; égal à celui de NF0 : oui
+[2026-12-01T15:13:36Z] NV1 : construction, verrou gardé après le crochet
+  dérivation : /nix/store/2yr439b5miafa6r3iyh8p3qzj0wkip2x-cdx-temoin-npm-fetch-construction-0.drv
+  code 0 ; /nix/store/9ws2d30l…-cdx-temoin-npm-fetch-construction-0
+  journal : « Executing npmConfigHook » 1 ; « Fixing lockfile » 1
+  variable : NIX_NODEJS_BUILDNPMPACKAGE=1 ; npm ls code 0, avec integrity 0 ; cyclonedx-npm code 0
+  composants 63 | licences 63 | empreintes 0 | empreintes sur références 0 | arêtes 110 | directes 4
+  Hermeto 67 | témoin 67 | communs 67
+  seulement Hermeto (0) : 
+  seulement témoin (0) : 
+  verrou après le crochet : présent ; JSON valide : oui ; lignes 0 ; octets 21383 (source : 708 lignes, 29339 octets)
+  entrées : source 72, après 72 ; mêmes clés : oui
+  après, empreintes par entrée : sha512 : 72
+  entrées changées : 71, dont à deux empreintes dans la source 71 ; valeur après = jeton sha512 de la source : 71
+  entrées inchangées : 1 ; empreintes de la source : ['sha512']
+  hors integrity, verrous égaux (comparaison d'objets JSON) : oui
+[2026-12-01T15:13:40Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:13:40Z

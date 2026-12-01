@@ -1,0 +1,23 @@
+2026-12-01T15:15:28Z
+[2026-12-01T15:15:28Z] R1 : chemins de la passe ; X = sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; NV0 = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  /nix/store/2xwprv4b…-cdx-temoin-n-gosum-t0-go-modules : valide ; NAR 358 Mo ; enregistré 15:13:46 ; dériveur /nix/store/fcjl6cd7…-cdx-temoin-n-gosum-t0-go-modules.drv
+  /nix/store/ks2c1i01…-cdx-temoin-n-gosum-t0-go-modules : présent, invalide, 376 Mo (du)
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : valide ; NAR 358 Mo ; enregistré 15:13:57 ; dériveur /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv
+  /nix/store/n7bhr2k5…-cdx-temoin-n-gosum-gri-go-modules : absent, invalide
+  /nix/store/cvk3awqy…-cdx-temoin-n-gosum-gp-go-modules : absent, invalide
+  /nix/store/y1c2b2in…-cdx-temoin-npm-fetch-0-npm-deps : valide ; NAR 1 Mo ; enregistré 15:13:36 ; dériveur /nix/store/rnrlc6am…-cdx-temoin-npm-fetch-0-npm-deps.drv
+  /nix/store/6p3kncq1…-cdx-temoin-npm-fetch-0-npm-deps : présent, invalide, 3 Mo (du)
+  /nix/store/9ws2d30l…-cdx-temoin-npm-fetch-construction-0 : valide ; NAR 0 Mo ; enregistré 15:13:39 ; dériveur /nix/store/2yr439b5…-cdx-temoin-npm-fetch-construction-0.drv
+  /nix/store/1zfkhshp…-proxy-altere : valide ; NAR 0 Mo ; enregistré 14:29:47 ; dériveur -
+  /nix/store/qifm4v9s…-proxy-altere : valide ; NAR 0 Mo ; enregistré 14:27:32 ; dériveur -
+  /nix/store/sj2wpjg6…-proxy-altere : valide ; NAR 0 Mo ; enregistré 15:09:24 ; dériveur -
+  /nix/store/xva2p4hq…-proxy-altere : valide ; NAR 0 Mo ; enregistré 14:31:24 ; dériveur -
+[2026-12-01T15:15:29Z] R2 : empreinte NAR des sorties de T0 et T1B
+  /nix/store/2xwprv4b…-cdx-temoin-n-gosum-t0-go-modules : narHash sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; ca fixed:r:sha256:0xhqy7ksj9jffyrh775ajn50cz2a12hybgzb3dx02zk81xajk4as
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : narHash sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; ca fixed:r:sha256:0xhqy7ksj9jffyrh775ajn50cz2a12hybgzb3dx02zk81xajk4as
+  X (« got: » de T0) en nix32 : 0xhqy7ksj9jffyrh775ajn50cz2a12hybgzb3dx02zk81xajk4as
+[2026-12-01T15:15:29Z] R3 : place
+  98727M 68462M
+[2026-12-01T15:15:29Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:15:29Z

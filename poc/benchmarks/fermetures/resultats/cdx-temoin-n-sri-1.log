@@ -1,0 +1,17 @@
+2026-12-01T15:13:25Z
+[2026-12-01T15:13:25Z] mode lancer ; champ : https://registry.yarnpkg.com/… ; jetons : sha1 (33 caractères, finit par « = »), sha512 (95 caractères, finit par « == »)
+  adresse : https://registry.yarnpkg.com/@types/prop-types/-/prop-types-15.7.5.tgz
+  montage, --read-only et getFlake : /nix/store/dcg4mi1h…-hello-2.12.3
+[2026-12-01T15:13:26Z] fetchurl de nixpkgs 9de57ddb
+  F1 : /nix/store/1vdvv2vqr7jgbjqls0g1sb0qpb4d6z4d-prop-types-15.7.5.tgz
+  F4 : /nix/store/1vdvv2vqr7jgbjqls0g1sb0qpb4d6z4d-prop-types-15.7.5.tgz
+  F2 : /nix/store/8wiz5qxg8g6ghhsz81k5y6ndkwb78gq4-prop-types-15.7.5.tgz
+  F5 : /nix/store/8wiz5qxg8g6ghhsz81k5y6ndkwb78gq4-prop-types-15.7.5.tgz
+  F3 : /nix/store/1vdvv2vqr7jgbjqls0g1sb0qpb4d6z4d-prop-types-15.7.5.tgz
+  F6 : ERREUR : error: error: invalid SRI hash 'XxnSuFqY6VWANvajysyIGUI=', length 17 != expected length 20 
+[2026-12-01T15:13:29Z] derivation nue
+  N1 : /nix/store/y3s8bdyp13w205fnazz01dr14id2flvx-cdx-temoin-sri
+  N4 : /nix/store/y3s8bdyp13w205fnazz01dr14id2flvx-cdx-temoin-sri
+[2026-12-01T15:13:29Z] fin
+CODE DE SORTIE 0
+2026-12-01T15:13:29Z
