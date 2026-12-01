@@ -1,0 +1,20 @@
+# rejeu-go-amont-b11-banc.sh, 2026-12-01T10:55:17Z, dépôt 17b05eb3
+## A  entrées
+OK   A1 s4d3.sh : sha256 : 71449b147cc4e72a20561cb8049c0a6c4026cd416acae51222f73c81cc9169be
+OK   A2 image du rattrapage (politique.sh) : sc-stockage.poc.test:5000/plateforme/rattrapage@sha256:c3992728ff77d2d7b412626ab2c34de8d84154bb384aae572042b9aabe0e3c03
+OK   A3 image du rattrapage (declencheurs-go-4.sh) : sc-stockage.poc.test:5000/plateforme/rattrapage@sha256:c3992728ff77d2d7b412626ab2c34de8d84154bb384aae572042b9aabe0e3c03
+## V  variante de s4d3.sh par trois substitutions
+KO   V1 occurrences remplacées (PIPE_DEB, DEB_DIGEST, s4d-deb-1) : 1 1 11 (attendu : 1 1 7)
+OK   V2 diff : lignes retirées, lignes ajoutées : 9 9
+OK   V3 variante : syntaxe bash : OK
+OK   V4 variante : traces de S4d et de 60f25f5c (s4d-06, s4d-deb-1, 60f25f5c) : 0
+## R  declencheur.yaml rendu par s4d3.sh et par declencheurs-go-4.sh
+OK   R1 commande de rendu de s4d3.sh, ligne exacte : 1
+OK   R2 commande de rendu de declencheurs-go-4.sh, ligne exacte : 1
+OK   R3 variables restantes hors commentaires : 0
+OK   R4 rendu : cite la pipeline 8ca3739a et l'image du rattrapage : oui
+## E  mesures de la 07d : référence s6-07d-deb4-1
+OK   E el-forgejo : spec admise = spec de s6-07d-deb4-1 : 1
+OK   E rattrapage-deb : spec admise = spec de s6-07d-deb4-1 : 1
+dossier du banc effacé : oui
+bilan : 12 OK, 1 KO

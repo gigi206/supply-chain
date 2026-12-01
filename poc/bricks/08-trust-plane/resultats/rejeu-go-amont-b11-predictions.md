@@ -42,3 +42,26 @@ Bilan prédit : 13 OK, 0 KO. Durée : une seconde. Place : moins de 1 Mio.
 
 Non couvert : `deployer` et `chemins` eux-mêmes (webhook de Forgejo, CronJob, Chains, enveloppes « +4 » sur `17cc214b`) et
 `porte`, qui relève de B14.
+
+## Résultat (note de 2026-12-01T10:55:37Z)
+
+Passage unique lancé à 10:55:17Z sur le dépôt `17b05eb3`. Journal : [rejeu-go-amont-b11-banc.log](rejeu-go-amont-b11-banc.log).
+Bilan : 12 OK, 1 KO, sortie 1. Le critère littéral (13 OK) n'est pas atteint. Le journal n'est pas réécrit et le banc n'est
+pas relancé.
+
+- **Le KO est V1, une erreur de prédiction.** J'avais prédit 7 occurrences de `s4d-deb-1` à partir de `grep -c`, qui compte
+  des lignes : il y en a 11 sur 7 lignes. Relu après coup, hors journal :
+  - l. 12 : 1 ; l. 136 : 2 ; l. 137 : 1 ; l. 246 : 2 ; l. 249 : 2 ; l. 250 : 1 ; l. 279 : 2.
+
+  V2 (9 lignes retirées et 9 ajoutées, soit 7 lignes pour `s4d-deb-1` plus `PIPE_DEB` et `DEB_DIGEST`) et V4 (plus aucune
+  trace) confirment que la substitution touche exactement les lignes prévues.
+- A, R et E sont tous tenus :
+  - même image du rattrapage dans les deux scripts ;
+  - même commande de rendu ;
+  - rendu complet, qui cite `8ca3739a` ;
+  - référence `s6-07d-deb4-1` justifiée par les deux mesures de la 07d.
+
+Verdict : **forme de B11 tenue à sec**, sous réserve de la correction du compte V1. B11 = variante de `s4d3.sh` par trois
+substitutions, jouée avec `retirer prealables deployer chemins` après B10. La variante est un fichier produit par le script
+frère (`s4d3.sh` n'est pas modifié). Le diff attendu est de 9 lignes, et 11 occurrences de `s4d-deb-1` sont à contrôler à
+chaque génération.

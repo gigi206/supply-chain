@@ -294,3 +294,24 @@ Seule adaptation : `R` et `SUF` sur le dossier du script frère, car `etape_pipe
 `6391fd43` dans le Forgejo du rejeu.
 
 Suite de l'ordre de travail : B11 (déclencheurs sur `8ca3739a`, `pipeline.ref` de `s4d3.sh`), puis B12 à B14.
+
+## Additif (note de 2026-12-01T10:55:37Z) : B11 mesuré à sec
+
+[Banc et prédictions](rejeu-go-amont-b11-predictions.md) (`17b05eb3`) : 12 OK, 1 KO, une erreur de prédiction sur le compte
+d'occurrences : 11 et non 7, sur 7 lignes. `s4d3.sh` ne tourne pas tel quel sous (b) : il lit `$W/s4d-06/pipeline.ref`,
+compare à `s4d-deb-1` et attend `60f25f5c`.
+
+B11 = une variante produite par le script frère, avec trois substitutions :
+- `PIPE_DEB` devient la constante `8ca3739a` ;
+- `DEB_DIGEST` devient `17cc214b` ;
+- `s4d-deb-1` devient `s6-07d-deb4-1`.
+
+Le diff fait 9 lignes, et plus rien ne renvoie à S4d. La référence est justifiée par les mesures de la 07d :
+`declencheurs-go-4-sec-2.log`, l. 30 et 37, où la spec produite par le gabarit est égale à celle de `s6-07d-deb4-1`.
+`declencheurs-go-4.sh` n'est pas repris : il fait basculer un état existant. L'étape `porte` de `s4d3.sh` relève de B14.
+
+Le point ouvert de B5 sur les tags est tranché pour B7 à B11. Toutes ces étapes lisent les pipelines par digest
+(`pipeline.ref`, `PIPEGO`, `PIPE_DEB` constants), et les images et artefacts sont publiés par digest. Le tag de
+republication de B5 n'est donc qu'un choix de lisibilité, à reprendre de la 07d (`07d`, `07d-4`).
+
+Suite de l'ordre de travail : B12 à B14 (scan, VSA, porte), puis D1 à D4.
