@@ -8728,3 +8728,64 @@ Chaque point a été vérifié. Ce qui n'était pas journalisé l'est maintenant
 Ce qui revient au propriétaire ne change pas. L'effacement des 9 copies de banc reste **à demander**.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (02/12/2026, 07:09:46 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les 9 copies de banc de la huitième passe.
+
+**Journal** : [cdx-temoin-n-bornes9-nettoyage-1](resultats/cdx-temoin-n-bornes9-nettoyage-1.log), le 02/12/2026 de 07:08:26 à 07:08:33 UTC. Il est produit par le script [`n-bornes9-nettoyage.sh`](cdx-temoins/n-bornes9-nettoyage.sh) en mode `lancer`, sans privilège.
+
+Le relevé en mode sec qui précède l'accord est [cdx-temoin-n-bornes9-nettoyage-sec-3](resultats/cdx-temoin-n-bornes9-nettoyage-sec-3.log), de 06:56:34 à 06:56:39 UTC. Il trouve le même état que `n-bornes9-nettoyage-sec-2`, la veille à 22:50:14 UTC.
+
+**Liste** : les 9 chemins, recalculés par le script comme au relevé. Le script s'arrête sur une entrée, un proxy altéré, une source, un chemin vide ou un nom hors banc :
+- GV3 :
+  - la copie valide `g1yk7ybb…`, sous le « got: » de la FOD en mode `vendor` ;
+  - l'original invalide `in27gk5a…`, sous l'empreinte fausse ;
+- T1B : la sortie `lf5gq2i3…`, valide, au module altéré. Elle avait été effacée à la septième passe, puis reconstruite pour GM1 ;
+- GM0 : la sortie `cxzwj914…`, valide ;
+- GM1 : la sortie `qk5n73r3…`, valide. C'est le binaire dont le module est altéré ;
+- NE0 (nom `ni1`) :
+  - l'original invalide `yk1yaibm…` ;
+  - la copie valide `g2naaisw…`, au contenu altéré ;
+- NR0 :
+  - l'original invalide `yxprwy9g…` ;
+  - la copie valide `hlvl4kx5…`.
+
+**Avant** : l'état est celui du relevé en mode sec.
+- Les six chemins valides ont 0 racine et 0 référent hors de la liste.
+- Sont absents :
+  - les chemins demandés par GV0, GV2 et NG1 ;
+  - la sortie de GM2 ;
+  - les sorties de NE1 et de NRC.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 9 store paths deleted, 439.1 MiB freed ».
+- Selon `du`, ces chemins faisaient 1 288 500 876 octets, soit environ 1,29 Go. La sortie de T1B en fait 374 Mo, les deux chemins de GV3 235 et 242 Mo, les sorties de GM0 et GM1 216 Mo chacune.
+- Nix ne compte comme libéré que ce que ne partagent plus d'autres liens durs. Il écrit d'ailleurs « hard linking is currently saving 5.5 GiB ».
+- L'écart entre les deux chiffres n'a pas été examiné plus avant.
+
+**Après** :
+- les 9 chemins sont absents et invalides ;
+- restent présents et valides :
+  - l'ancienne sortie `ciqkgcyx…` ;
+  - la source `iqip331m…` ;
+  - les trois sources `source-gosum-altere` ;
+  - les quatre proxys altérés ;
+- place utilisée du système de fichiers du store (`df`) : 119 920 Mo avant, 119 391 Mo après. Ce système de fichiers change aussi en dehors de ces essais : l'écart n'est donc pas attribué à l'effacement seul.
+
+**Effacées plus tôt, par la session, sans accord demandé** : les copies de travail de GG et de GL, sous `~/.cache/supply-chain-argo-l3/cdx-temoins/n-gomod9/`.
+- Selon `du -sh`, `gg` faisait 639 Mo et `gl` 467 Mo.
+- Les deux scripts qui relisent ce dossier, `n-bornes9-relecture.sh` et `n-bornes9-nettoyage.sh`, ne les nomment pas : le compte de `n-gomod9/gg`, `n-gomod9/gl`, `GGD` et `GLD` y est de 0.
+- Elles ont été effacées le 01/12/2026 à 23:11:07 UTC, heure relevée par `date -u` dans la même commande. Il ne restait ensuite que `sorties`.
+- Cet effacement suit la règle du propriétaire sur les dossiers de banc qu'aucun script ne relit. Il n'a pas de journal sous `resultats/`.
+
+**Gardés** :
+- les entrées, les sources et les proxys altérés ;
+- les dérivations des essais ;
+- dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, les dossiers que relisent des scripts :
+  - `n-gomod9/sorties` ;
+  - `n-npm-fetch9` ;
+  - `n-gosum4`.
+
+  Les deux certificats de banc de cette passe étaient déjà effacés.
+
+**Aucune recommandation.**

@@ -1,0 +1,56 @@
+2026-12-02T07:08:26Z
+[2026-12-02T07:08:26Z] mode lancer ; V0 (GV3) = sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= ; G9 (NE0) = sha256-n46Q9Y6tge2VtOP4X8EaXHCTnBvtiwgl7zsdfAkX+9c= ; « got: » de NR0 = sha256-lcgiZ1EIHtyh7whhXa61fNUY9ShbgqBFhnNkpDN5vBc= ; X = sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; NH = sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+  chemins dans la liste : 9 ; place du store avant : 119920M 47270M
+  /nix/store/g1yk7ybb…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 246991544 ; 235407020 octets selon du ; 21945 fichiers
+  /nix/store/in27gk5a…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 241941518 octets selon du ; 21945 fichiers
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 375448528 ; 374357524 octets selon du ; 3779 fichiers
+  /nix/store/cxzwj914…-cdx-temoin-n-gomod9-gm0-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 216407888 ; 216407408 octets selon du ; 1 fichiers
+  /nix/store/qk5n73r3…-cdx-temoin-n-gomod9-gm1-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 216407888 ; 216407408 octets selon du ; 1 fichiers
+  /nix/store/yk1yaibm…-cdx-temoin-n-npm-ni1-npm-deps : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 1001845 octets selon du ; 133 fichiers
+  /nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 1081792 ; 1001845 octets selon du ; 133 fichiers
+  /nix/store/yxprwy9g…-cdx-temoin-n-npm-nr0-npm-deps : présent, invalide ; racines - ; référents hors liste - ; NAR - ; 988154 octets selon du ; 131 fichiers
+  /nix/store/hlvl4kx5…-cdx-temoin-n-npm-nr0-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; NAR 1067048 ; 988154 octets selon du ; 131 fichiers
+  relevés, non effacés (absents ou invalides attendus) :
+    chemin demandé par gv0 : absent, invalide
+    chemin demandé par gv2 : absent, invalide
+    sortie de GM2 : absent, invalide
+    sortie de NE1 : 0 chemin(s) dans le store
+    sortie de NRC : 0 chemin(s) dans le store
+    chemin demandé par NG1 : absent, invalide
+[2026-12-02T07:08:30Z] effacement : nix-store --delete, liste entière
+  code 0
+  | finding garbage collector roots...
+  | deleting '/nix/store/cxzwj914…-cdx-temoin-n-gomod9-gm0-3.0.0'
+  | deleting '/nix/store/g1yk7ybb…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules'
+  | deleting '/nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps'
+  | deleting '/nix/store/hlvl4kx5…-cdx-temoin-n-npm-nr0-npm-deps'
+  | deleting '/nix/store/in27gk5a…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules'
+  | deleting '/nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules'
+  | deleting '/nix/store/qk5n73r3…-cdx-temoin-n-gomod9-gm1-3.0.0'
+  | deleting '/nix/store/yk1yaibm…-cdx-temoin-n-npm-ni1-npm-deps'
+  | deleting '/nix/store/yxprwy9g…-cdx-temoin-n-npm-nr0-npm-deps'
+  | deleting unused links...
+  | note: hard linking is currently saving 5.5 GiB
+  | 9 store paths deleted, 439.1 MiB freed
+[2026-12-02T07:08:32Z] après
+  /nix/store/g1yk7ybb…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules : absent, invalide
+  /nix/store/in27gk5a…-cdx-temoin-n-gomod9-gv3-3.0.0-go-modules : absent, invalide
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absent, invalide
+  /nix/store/cxzwj914…-cdx-temoin-n-gomod9-gm0-3.0.0 : absent, invalide
+  /nix/store/qk5n73r3…-cdx-temoin-n-gomod9-gm1-3.0.0 : absent, invalide
+  /nix/store/yk1yaibm…-cdx-temoin-n-npm-ni1-npm-deps : absent, invalide
+  /nix/store/g2naaisw…-cdx-temoin-n-npm-ni1-npm-deps : absent, invalide
+  /nix/store/yxprwy9g…-cdx-temoin-n-npm-nr0-npm-deps : absent, invalide
+  /nix/store/hlvl4kx5…-cdx-temoin-n-npm-nr0-npm-deps : absent, invalide
+  gardé /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules : présent, valide
+  gardé /nix/store/iqip331m…-source : présent, valide
+  gardé /nix/store/bxc5ydcd…-source-gosum-altere : présent, valide
+  gardé /nix/store/j3mqvf44…-source-gosum-altere : présent, valide
+  gardé /nix/store/jrcp0kwg…-source-gosum-altere : présent, valide
+  gardé /nix/store/1zfkhshp…-proxy-altere : présent, valide
+  gardé /nix/store/qifm4v9s…-proxy-altere : présent, valide
+  gardé /nix/store/sj2wpjg6…-proxy-altere : présent, valide
+  gardé /nix/store/xva2p4hq…-proxy-altere : présent, valide
+  place du store après : 119391M 47798M
+CODE DE SORTIE 0
+2026-12-02T07:08:33Z
