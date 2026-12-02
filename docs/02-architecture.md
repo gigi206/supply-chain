@@ -236,7 +236,7 @@ EL8 n'est pas mis automatiquement à 0.
 | ADR | Question | Quand |
 |---|---|---|
 | 0000 | Adopter Konflux ou OBS, ou assembler ? Challengers Nix (build) et Kyverno seul (politique). **Tranché par les bancs : assembler** | Fin de 2a (bancs terminés) |
-| 0001 | Runtime et isolation (k3s, Kata, gVisor, userns) ; infra du PoC ; administrateur du replay | Provisoire en phase 1, définitif en phase 3 (version définitive rédigée le 02/12/2026, à accepter) |
+| 0001 | Runtime et isolation (k3s, Kata, gVisor, userns) ; infra du PoC ; administrateur du replay | Provisoire en phase 1, définitif en phase 3 (version définitive acceptée le 02/12/2026) |
 | 0002 | Snapshots de distros : Pulp ou aptly ; fermetures ; si Pulp, plugins manquants à écrire, comme `pulp_go` (exigence du propriétaire, 30/10/2026) | Fin de 2c |
 | 0003 | Clés, OpenPGP, TSA, TUF, PKI TLS (cert-manager et PKI d'OpenBao, reporté le 02/11/2026) | Phase 3 |
 | 0004 | Vulnérabilités et VEX (OpenVEX ou CSAF) | Phase 3 |

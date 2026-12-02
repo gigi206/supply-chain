@@ -1,6 +1,6 @@
 # ADR 0001 : runtime, isolation des builds et infrastructure du PoC
 
-- **Statut** : **Proposé (version définitive rédigée le 02/12/2026, 2026-12-02T20:30:16Z)**, à accepter par le propriétaire : voir [Décision définitive](#décision-définitive-phase-3). Historique : Proposé (provisoire), version définitive prévue en phase 3, après les briques 05, 06 et 08.
+- **Statut** : **Accepté** le 2026-12-02 (décision du propriétaire, verbatim : « Accepter l'ADR 0001 », sur la question « Accepte-t-on l'ADR 0001 tel qu'il est rédigé ? » ; note de 2026-12-02T20:41:48Z) : voir [Décision définitive](#décision-définitive-phase-3). Historique : Proposé (version définitive rédigée le 02/12/2026, 2026-12-02T20:30:16Z) ; avant, Proposé (provisoire), version définitive prévue en phase 3, après les briques 05, 06 et 08.
 - **Date** : 2026-10-28 ; infra du PoC inventoriée le 2026-10-29
 - **Décideurs** : propriétaire du projet ; administrateur du domaine de replay : le propriétaire pour le PoC (écart D1 (b) de la 10), un autre administrateur nommé en production
 
@@ -108,7 +108,7 @@ Les outils de packaging (mock, sbuild unshare, Buildah, BuildKit rootless) deman
 
 ## Décision définitive (phase 3)
 
-*Rédigée le 02/12/2026 (2026-12-02T20:30:16Z), sur « Phase 3 (ADR) », verbatim, réponse du propriétaire à la question « Par quoi continue-t-on ? » ; retouchée à 2026-12-02T20:34:16Z puis à 2026-12-02T20:37:05Z, après deux relectures du conseiller.* Cette section reprend les décisions déjà prises par le propriétaire et les mesures, sans décision nouvelle. Elle reste **Proposé** jusqu'à son acceptation par le propriétaire. Les sections « Options », « Décision provisoire » et leurs additifs restent l'historique. Aucune note de l'[ADR 0000](0000-assembler-ou-adopter.md) ne change. Les versions et les relevés viennent du rejeu de zéro du 01/12/2026 : [journal principal](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1.log), [reprise 2](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1-reprise-2.log), [reprise 3](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1-reprise-3.log). « Lu » signale une valeur lue dans un fichier du dépôt, pas relevée sur le système.
+*Rédigée le 02/12/2026 (2026-12-02T20:30:16Z), sur « Phase 3 (ADR) », verbatim, réponse du propriétaire à la question « Par quoi continue-t-on ? » ; retouchée à 2026-12-02T20:34:16Z puis à 2026-12-02T20:37:05Z, après deux relectures du conseiller.* Cette section reprend les décisions déjà prises par le propriétaire et les mesures, sans décision nouvelle. Elle est **acceptée** par le propriétaire le 02/12/2026 (2026-12-02T20:41:48Z) : « Accepter l'ADR 0001 », verbatim, avec les réserves de la colonne « Réserve ». Les sections « Options », « Décision provisoire » et leurs additifs restent l'historique. Aucune note de l'[ADR 0000](0000-assembler-ou-adopter.md) ne change. Les versions et les relevés viennent du rejeu de zéro du 01/12/2026 : [journal principal](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1.log), [reprise 2](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1-reprise-2.log), [reprise 3](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1-reprise-3.log). « Lu » signale une valeur lue dans un fichier du dépôt, pas relevée sur le système.
 
 ### Pour le PoC
 
