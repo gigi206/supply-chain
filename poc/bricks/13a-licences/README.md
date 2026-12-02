@@ -198,3 +198,7 @@ deb 1.0.0-3 conforme ; `modules` sans `Static-Built-Using` mesuré ; `stdlib_amo
 à `paquets.py`, `BSD-1-Clause` et `SunPro` ajoutés à `allow` de `policy.json` (version 2026-11-27), deux entrées dans la table. Banc
 `-3` à 21 cas (le `-2` avait raté par ma faute) ; `stdlib_amont` `-3` conforme : `BSD-3-Clause AND MIT AND BSD-1-Clause AND SunPro`
 ([A7, A8](resultats/paquets-predictions.md)).
+
+## Point C1, notice Sun du rpm (02/12/2026, 2026-12-02T08:45:12Z)
+
+Décision du propriétaire « Mesurer, puis reporter », verbatim, sur la question « Que fait-on de la notice Sun du rpm (point C1 de la 13a) ? » (choix proposés : mesurer, puis reporter ; reporter sans mesurer ; corriger le spec maintenant), sur l'avis du conseiller. Mesure hors réseau sur le rpm livré `864d55f4` (M4c, M5b de la 05) et le golang-src 1.25.9 de sa fermeture : U1 à U5 tenues ([prédictions et résultats](resultats/sun-predictions.md), [journal](resultats/sun-fichiers.log), [en-tête](resultats/sun-entete.log)). Sur 15 fichiers de Go à en-tête Sun, **seul `math/log.go` est compilé dans le binaire** (go1.25.9) ; son en-tête exige que la notice soit préservée, et le spec ne la reproduit pas (ligne 89). **Reporté au volet rpm** : réserve nommée de la 13a, obligation de notice non tenue dans un paquet livré, à corriger à la prochaine Release du rpm avec la notice tirée du golang-src de la fermeture.

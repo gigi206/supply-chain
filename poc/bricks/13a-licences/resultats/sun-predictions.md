@@ -25,3 +25,17 @@
 - Au moins un fichier à en-tête Sun lié : la notice Sun exigée par cet en-tête n'est pas reproduite pour du code compilé dans un paquet livré ; réserve nommée de la 13a, correction à la prochaine Release du rpm (volet rpm), avec la liste mesurée.
 - Aucun : la ligne 89 reste une attribution inexacte mais sans code de Sun compilé ; réserve plus légère, même report.
 - Un témoin faux ou un sha256 différent : mesure non concluante, rien n'est consigné comme fait.
+
+## Résultats (écrit à 2026-12-02T08:45:12Z)
+
+Mesure lancée à 2026-12-02T08:44:28Z, code 0 ([`sun-fichiers.log`](sun-fichiers.log)) ; complément de 2026-12-02T08:44:53Z, code 0 ([`sun-entete.py`](sun-entete.py), [`sun-entete.log`](sun-entete.log)), écrit après la mesure pour archiver l'en-tête lu.
+
+- **U1 tenue** : sha256 conformes ; `sample-app-1.0.0-2.el9.x86_64` ; charges `cpio/zstd` ; binaire `4da41556…` (5 978 032 octets).
+- **U2 tenue** : `go1.25.9 (Red Hat 1.25.9-1.el9_7)`, `-trimpath=true`, `CGO_ENABLED=0`.
+- **U3 tenue** : 15 fichiers de `src/` à en-tête Sun, tous dans `math/`, dont `math/log.go` et `math/log1p.go`.
+- **U4 tenue** : `math/log.go` présent dans la table des lignes du binaire.
+- **U5 tenue** : témoin positif présent, témoin négatif absent.
+- Non prédit : les 14 autres fichiers à en-tête Sun sont absents, dont `math/log1p.go` (les occurrences `math/frexp.go` et `p224_sqrt.go` relevées par le motif ne sont pas les fichiers cherchés).
+- En-tête de `math/log.go` dans golang-src 1.25.9 (sha256 `d8675d3d…`) : « Copyright (C) 1993 by Sun Microsystems, Inc. », « provided that this notice is preserved » (1 occurrence).
+
+**Lecture** : du code sous en-tête Sun (`math/log.go`, SunPro) est compilé dans le rpm livré `864d55f4`, et le spec ne reproduit pas la notice que cet en-tête exige (ligne 89 : attribution seule, 0 « is preserved »). Réserve nommée de la 13a : **obligation de notice non tenue dans un paquet livré** ; correction reportée à la prochaine Release du rpm (volet rpm), avec la notice tirée du golang-src de la fermeture du rpm, pas du copyright Debian.

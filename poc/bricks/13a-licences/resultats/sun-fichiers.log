@@ -1,0 +1,26 @@
+# sun-fichiers.sh, 2026-12-02T08:44:28Z, sun-fichiers.py 428625c56a074b7c4bff6146b1c97b73c37182d9eb8218f7c42f09a148276fbb, 3.13.12, *** Zstandard CLI (64-bit) v1.6.0, by Yann Collet ***
+rpm : sample-app-1.0.0-2.el9.x86_64.rpm ; sha256 864d55f486f423cec854cdeecd3458b13e83a5e4f4d70f77345b7e99b808c68f ; sample-app-1.0.0-2.el9.x86_64 ; charge cpio/zstd
+binaire : 5978032 octets, sha256 4da415564c448a529d462eae1cabab3440ef492aa5059c03118f040915ff800d
+version de Go inscrite dans le binaire : go1.25.9 (Red Hat 1.25.9-1.el9_7)
+réglages de build lus : ['-buildmode=exe', '-compiler=gc', '-trimpath=true', 'CGO_ENABLED=0', 'DefaultGODEBUG=containermaxprocs=0,decoratemappings=0,tlssha1=1,updatemaxprocs=0,x509sha256skid=0', 'GOAMD64=v2', 'GOARCH=amd64', 'GOOS=linux']
+rpm : golang-src-1.25.9-1.el9_7.noarch.rpm ; sha256 5c2190690660a46f7efa938d99fa067ca861f734bc838c4709ace2b27cfed2bb ; golang-src-1.25.9-1.el9_7.noarch ; charge cpio/zstd
+fichiers de src/ contenant « Sun Microsystems » : 15
+Sun  bibliothèque math/acosh.go                      : absent  ; occurrences : aucune
+Sun  bibliothèque math/asinh.go                      : absent  ; occurrences : aucune
+Sun  bibliothèque math/atanh.go                      : absent  ; occurrences : aucune
+Sun  bibliothèque math/cbrt.go                       : absent  ; occurrences : aucune
+Sun  bibliothèque math/erf.go                        : absent  ; occurrences : aucune
+Sun  bibliothèque math/exp.go                        : absent  ; occurrences : ['math/frexp.go', 'regexp/regexp.go', 'regexp/syntax/regexp.go']
+Sun  bibliothèque math/expm1.go                      : absent  ; occurrences : aucune
+Sun  bibliothèque math/j0.go                         : absent  ; occurrences : aucune
+Sun  bibliothèque math/j1.go                         : absent  ; occurrences : aucune
+Sun  bibliothèque math/jn.go                         : absent  ; occurrences : aucune
+Sun  bibliothèque math/lgamma.go                     : absent  ; occurrences : aucune
+Sun  bibliothèque math/log.go                        : PRÉSENT ; occurrences : ['internal/testlog/log.go', 'log/log.go', 'math/log.go']
+Sun  bibliothèque math/log1p.go                      : absent  ; occurrences : aucune
+Sun  bibliothèque math/remainder.go                  : absent  ; occurrences : aucune
+Sun  bibliothèque math/sqrt.go                       : absent  ; occurrences : ['crypto/internal/fips140/nistec/p224_sqrt.go']
+témoin positif    runtime/asm_amd64.s                : PRÉSENT ; occurrences : ['crypto/internal/fips140/nistec/p256_asm_amd64.s', 'reflect/asm_amd64.s', 'runtime/asm_amd64.s']
+témoin négatif    runtime/asm_arm.s                  : absent  ; occurrences : aucune
+bilan : 1 fichier(s) à en-tête Sun lié(s) au binaire du rpm : ['math/log.go']
+# code 0, fin 2026-12-02T08:44:28Z

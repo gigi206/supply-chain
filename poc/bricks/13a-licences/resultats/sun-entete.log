@@ -1,0 +1,38 @@
+# sun-entete.py, 2026-12-02T08:44:53Z, sun-entete.py 4ef48f24824f491881afdfaf8f48dc21c8367632688450a04fdf0cbb7373b39c, sous unshare -rn
+math/log.go : 3953 octets, sha256 d8675d3d9c665ec0db5cc15478c03efb244301bfa1268d02ae1861bf6f2812ab
+     // Copyright 2009 The Go Authors. All rights reserved.
+     // Use of this source code is governed by a BSD-style
+     // license that can be found in the LICENSE file.
+     // The original C code, the long comment, and the constants
+     // below are from FreeBSD's /usr/src/lib/msun/src/e_log.c
+     // and came with this notice. The go code is a simpler
+     // version of the original C.
+     //
+     // ====================================================
+     // Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+     //
+     // Developed at SunPro, a Sun Microsystems, Inc. business.
+     // Permission to use, copy, modify, and distribute this
+     // software is freely granted, provided that this notice
+     // is preserved.
+     // ====================================================
+     //
+     // __ieee754_log(x)
+     // Return the logarithm of x
+     //
+     // Method :
+     //   1. Argument Reduction: find k and f such that
+     //			x = 2**k * (1+f),
+     //	   where  sqrt(2)/2 < 1+f < sqrt(2) .
+     //
+     //   2. Approximation of log(1+f).
+     //	Let s = f/(2+f) ; based on log(1+f) = log(1+s) - log(1-s)
+     //		 = 2s + 2/3 s**3 + 2/5 s**5 + .....,
+     //	     	 = 2s + s*R
+     //      We use a special Reme algorithm on [0,0.1716] to generate
+     //	a polynomial of degree 14 to approximate R.  The maximum error
+     //	of this polynomial approximation is bounded by 2**-58.45. In
+     //	other words,
+« is preserved » dans l'en-tête : 1
+membres math/log.go lus : 1
+# code 0, fin 2026-12-02T08:44:54Z
