@@ -9508,3 +9508,45 @@ Chaque point a été vérifié. Ce qui n'était pas journalisé l'est maintenant
 L'effacement des **24 copies de banc du store** reste **à demander**.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (02/12/2026, 19:32:30 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les 24 copies de banc de la dixième passe.
+
+**Journal** : [cdx-temoin-n-bornes11-nettoyage-1](resultats/cdx-temoin-n-bornes11-nettoyage-1.log), le 02/12/2026 de 19:31:42 à 19:32:07 UTC, script [`n-bornes11-nettoyage.sh`](cdx-temoins/n-bornes11-nettoyage.sh) en mode `lancer`, sans privilège. Le relevé en mode sec, refait juste avant, est [cdx-temoin-n-bornes11-nettoyage-sec-2](resultats/cdx-temoin-n-bornes11-nettoyage-sec-2.log) : même liste, même taille que `nettoyage-sec-1`.
+
+**Liste** : les 24 chemins, recalculés par le script comme au relevé. Le script s'arrête sur une entrée, un proxy altéré, une source, un chemin vide ou un nom hors banc :
+- `gomod` :
+  - la sortie de T1B `lf5gq2i3…`, au module altéré ;
+  - la FOD de GD `4m57mzi6…` ;
+  - les sorties de GS0 `c4p049rv…` et GS1 `0m3gms6v…` (binaire au module altéré) ;
+  - le dossier modifié `qk4kcad9…`, la source avec `vendor/` `x3kbfndx…`, et les sorties de GD2 `yxlx8msp…` et GD3 `rvzc6mzx…` (binaires au code altéré) ;
+  - la sortie de PE0 `c5wl17fz…`, la FOD des modules de peirates `57yym906…` et sa source `x57nz7g9…` ;
+- npm :
+  - la sortie de NAT `hyfnxcnl…` ;
+  - pour NH0 : l'original invalide `yy4g6gai…` et la copie valide `99l7sdss…`, au contenu altéré ;
+  - la sortie de NATC `5bjg2p5r…` ;
+  - pour NVT : l'original invalide `kgkmxc2w…` et la copie `v4nrp3g4…`, et la sortie de NVTC `dsh091mq…` ;
+  - pour NA2T : l'original invalide `4a67vmcg…` et la copie `ppbp5mia…`, et la sortie de NA2TC `d694qb0b…` ;
+  - pour NA20 : l'original invalide `7ncgbwzy…` et la copie valide `76zzgmy3…`, au contenu altéré, et la sortie de NA21 `d8rgqgqi…` (`node_modules` au fichier altéré).
+
+GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors liste, absents du store.
+
+**Avant** : l'état est celui du relevé en mode sec. Les 20 chemins valides ont 0 racine et 0 référent hors de la liste.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 24 store paths deleted, 554.3 MiB freed ».
+- Selon `du`, ces chemins faisaient 2 151 229 518 octets, soit environ 2,15 Go.
+- Comme aux passes précédentes, Nix ne compte comme libéré que ce que ne partagent plus d'autres liens durs ; il écrit « hard linking is currently saving 5.5 GiB ». L'écart entre les deux chiffres n'est pas examiné plus avant.
+
+**Après** :
+- les 24 chemins sont absents et invalides ;
+- restent présents et valides : l'ancienne sortie `ciqkgcyx…`, la source `iqip331m…`, les trois sources `source-gosum-altere` et les quatre proxys altérés ;
+- place utilisée du système de fichiers du store (`df`) : 120 447 Mo avant, 119 820 Mo après. Ce système de fichiers change aussi en dehors de ces essais : l'écart n'est pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées, les sources et les proxys altérés ;
+- les dérivations des essais ;
+- les sources mises au store par les évaluations (`…-src-sa`, `…-src`) ;
+- dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, les dossiers que relisent des scripts : `n-gomod11/sorties` (les dossiers de `go get` ont été effacés à 10:54:06 UTC, voir les corrections) et `n-npm-fetch11`.
+
+**Aucune recommandation.**
