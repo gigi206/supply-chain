@@ -1,0 +1,74 @@
+[2026-12-02T10:13:30Z] mode sec ; X (journal cdx-temoin-n-gosum4-1.log) : sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; V0 (GV3, journal cdx-temoin-n-gomod9-1.log) : sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-02T10:13:30Z] go.sum de GR et proxy altéré refaits par n-gosum4.sh sec
+  code 0
+    GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+    h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; ligne du module dans le go.sum d'origine : h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE= ; lignes du module dans le go.sum de GR : 0
+[2026-12-02T10:13:38Z] dérivations
+  T1B recalculée : /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv ; égale à celle du journal cdx-temoin-n-gosum4-1.log : oui
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absente, invalide
+  source de T1B : /nix/store/bxc5ydcd…-source-gosum-altere : présente, valide ; go.sum égal à GR : oui
+  stderr de nix eval (lignes distinctes) :
+  FOD de GD : /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv ; empreinte de sortie sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= (égale à V0 : oui) ; sortie /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : absente, invalide
+  dossier vendor modifié : /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv ; FOD : non ; sortie /nix/store/qk4kcad9…-cdx-temoin-n-gomod11-gd2-vendor-modifie : absente, invalide
+  source avec vendor/ : /nix/store/00925bi9…-cdx-temoin-n-gomod11-gd3-source.drv ; FOD : non ; sortie /nix/store/x3kbfndx…-cdx-temoin-n-gomod11-gd3-source : absente, invalide
+  gs0 : /nix/store/l40pgi12…-cdx-temoin-n-gomod11-gs0-3.0.0.drv ; attributs structurés : true ; clés qui diffèrent de la recette d'origine : CGO_ENABLED __structuredAttrs allowGoReference buildInputs cmakeFlags configureFlags deleteVendor depsBuildBuild depsBuildBuildPropagated depsBuildTarget depsBuildTargetPropagated depsHostHost depsHos
+    goModules : ancienne sortie oui ; sortie de T1B non ; src : de T1B oui, d'origine non ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gh-env: GOFLAGS=$(go env GOFLAGS)"|
+  gs1 : /nix/store/653lfjx3…-cdx-temoin-n-gomod11-gs1-3.0.0.drv ; attributs structurés : true ; clés qui diffèrent de la recette d'origine : CGO_ENABLED __structuredAttrs allowGoReference buildInputs cmakeFlags configureFlags deleteVendor depsBuildBuild depsBuildBuildPropagated depsBuildTarget depsBuildTargetPropagated depsHostHost depsHos
+    goModules : ancienne sortie non ; sortie de T1B oui ; src : de T1B oui, d'origine non ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gh-env: GOFLAGS=$(go env GOFLAGS)"|
+  gh2 : /nix/store/131mxjp0…-cdx-temoin-n-gomod11-gh2-3.0.0.drv ; attributs structurés : false ; clés qui diffèrent de la recette d'origine : goModules name out pname preBuild version
+    goModules : ancienne sortie non ; sortie de T1B oui ; src : de T1B non, d'origine oui ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gh-env: GOFLAGS=$(go env GOFLAGS)"|
+  gh3 : /nix/store/yjrs8xkq…-cdx-temoin-n-gomod11-gh3-3.0.0.drv ; attributs structurés : false ; clés qui diffèrent de la recette d'origine : goModules name out pname src version
+    goModules : ancienne sortie non ; sortie de T1B oui ; src : de T1B oui, d'origine non ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : rm -rf webui/static|cp -r /nix/store/5y4fk35m…-traefik-webui-3.0.0 webui/static|
+  GS0 et GS1 ne diffèrent que par : goModules name pname
+  gd2 : /nix/store/58pkf96w…-cdx-temoin-n-gomod11-gd2-3.0.0.drv ; clés qui diffèrent de la recette d'origine : GOFLAGS configurePhase goModules name out pname proxyVendor vendorHash version
+    goModules : dossier modifié oui, « /nix/store/qk4kcad9…-cdx-temoin-n-gomod11-gd2-vendor-modifie » ; src : d'origine oui, avec vendor/ non ; GOFLAGS « -mod=vendor -trimpath » ; proxyVendor «  » ; vendorHash « sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= »
+  gd3 : /nix/store/dljrw8gq…-cdx-temoin-n-gomod11-gd3-3.0.0.drv ; clés qui diffèrent de la recette d'origine : GOFLAGS configurePhase goModules name out pname proxyVendor src vendorHash version
+    goModules : dossier modifié non, «  » ; src : d'origine non, avec vendor/ oui ; GOFLAGS « -mod=vendor -trimpath » ; proxyVendor «  » ; vendorHash « absente »
+  peirates d'origine : /nix/store/shar9yaq…-peirates-1.29a.drv ; FOD des modules /nix/store/57yym906…-peirates-1.29a-go-modules
+  pe0 : /nix/store/wdxgd7p3…-peirates-1.29a.drv ; clés qui diffèrent de peirates d'origine : postBuild postConfigure ; FOD des modules égale à celle d'origine (chemin de sortie) : oui ; preBuild « export GOFLAGS="$GOFLAGS -mod=mod"|| »
+  pe1 : /nix/store/yfwrmih4…-peirates-1.29a.drv ; clés qui diffèrent de peirates d'origine : postBuild postConfigure preBuild ; FOD des modules égale à celle d'origine (chemin de sortie) : oui ; preBuild « | »
+  gs0 à sec : « this derivation will be built:   /nix/store/l40pgi12…-cdx-temoin-n-gomod11-gs0-3.0.0.drv  »
+  gs1 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/653lfjx3…-cdx-temoin-n-gomod11-gs1-3.0.0.drv  »
+  gh2 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/131mxjp0…-cdx-temoin-n-gomod11-gh2-3.0.0.drv  »
+  gh3 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/yjrs8xkq…-cdx-temoin-n-gomod11-gh3-3.0.0.drv  »
+  gd2 à sec : « these 3 derivations will be built:   /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv   /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv   /nix/store/58pkf96w…-cdx-temoin-n-gomod11-gd2-3.0.0.drv  »
+  gd3 à sec : « these 4 derivations will be built:   /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv   /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv   /nix/store/00925bi9…-cdx-temoin-n-gomod11-gd3-source.drv   /nix/store/dljrw8gq…-cdx-temoin-n-gomod11-gd3-3.0.0.drv  »
+  pe0 à sec : « this derivation will be built:   /nix/store/wdxgd7p3…-peirates-1.29a.drv this path will be fetched (54.7 MiB download, 60.8 MiB unpacked):   /nix/store/57yym906…-peirates-1.29a-go-modules  »
+  pe1 à sec : « this derivation will be built:   /nix/store/yfwrmih4…-peirates-1.29a.drv this path will be fetched (54.7 MiB download, 60.8 MiB unpacked):   /nix/store/57yym906…-peirates-1.29a-go-modules  »
+[2026-12-02T10:13:50Z] peirates : source (récupérée depuis cache.nixos.org si absente), go.mod et go.sum
+  source /nix/store/x57nz7g9…-source avant : présente, valide
+  nix-store --realise : code 0 ; après : présente, valide
+  go.mod : 90 lignes ; directive go « 1.23.0 » ; toolchain « go1.23.8 » ; replace : 0 ; vendor/ : absent
+  fichiers go.* à la racine : go.mod  ; go.sum ailleurs dans la source : 0
+  go.sum : ABSENT
+  modules requis au go.mod : 79 ; sans ligne h1 de zip au go.sum : 79
+    | github.com/aws/aws-sdk-go v1.42.4
+    | github.com/ergochat/readline v0.1.0
+    | gopkg.in/yaml.v3 v3.0.1
+    | k8s.io/kubectl v0.32.3
+    | github.com/Azure/go-ansiterm v0.0.0-20230124172434-306776ec8161
+    | github.com/MakeNowJust/heredoc v1.0.0
+    | github.com/blang/semver/v4 v4.0.0
+    | github.com/chai2010/gettext-go v1.0.2
+    | github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
+    | github.com/distribution/reference v0.6.0
+  sans ligne /go.mod au go.sum : 79
+[2026-12-02T10:13:51Z] GT2, GT3 et GT4 : préparation sans réseau
+  gt2 : go.mod égal à l'origine : oui ; go.sum égal à GR : oui ; vendor : absent
+  gt3 : go.mod égal à l'origine : oui ; go.sum égal à GR : oui ; vendor : absent
+  gt4 : go.mod égal à l'origine : oui ; go.sum égal à GR : oui ; vendor : absent
+  go env de gt2 :
+    file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules sum.golang.org    -modcacherw local 
+  go env de gt3 :
+    file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules sum.golang.org cloud.google.com/go/auth/oauth2adapt   -modcacherw local 
+  go env de gt4 :
+    file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules sum.golang.org cloud.google.com/go/auth/oauth2adapt cloud.google.com/go/auth/oauth2adapt none -modcacherw local 
+  proxy altéré : fichiers sous le module 3 ; base de sommes servie : altéré non, ancienne sortie non
+  ports à l'écoute : 18474 0
+[2026-12-02T10:13:51Z] fin du mode sec

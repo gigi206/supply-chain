@@ -1,0 +1,29 @@
+[2026-12-02T10:16:07Z] mode sec ; HS (journal cdx-temoin-npm-fetch-2.log) : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+[2026-12-02T10:16:07Z] sources
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch11/src-sa
+  verrou SA égal à celui de la neuvième passe : oui
+  entrée git : git+ssh://git@github.com/kevva/is-positive.git#<commit> ; chemin chez codeload : /kevva/is-positive/tar.gz/<commit> ; commit de 40 caractères : oui
+  npm-without-deps : https://github.com/hermetoproject/integration-tests/archive/<commit>.tar.gz ; intégrité au verrou : sha512-jBq/ZI ; chemin attendu chez codeload après la redirection : /hermetoproject/integration-tests/tar.gz/<commit> ; égal au chemin du journal de NA0 (neuvième passe) : oui
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch11/src
+  verrou d'origine du scénario NR égal à celui de la neuvième passe : oui ; debug au verrou : {"version":"4.3.4","resolved":"registry.npmjs.org/…"}
+[2026-12-02T10:16:07Z] dérivations
+  NAT /nix/store/b6mhn543…-cdx-temoin-n-npm-nat-npm-deps.drv ; NH0 /nix/store/7q43cyy8…-cdx-temoin-n-npm-nh0-npm-deps.drv ; NAB /nix/store/9n58rvnh…-cdx-temoin-n-npm-nab-npm-deps.drv ; NVT /nix/store/8s4vigvi…-cdx-temoin-n-npm-nvt-npm-deps.drv ; NA2T /nix/store/kflzcdh9…-cdx-temoin-n-npm-na2t-npm-deps.drv
+  NH0 ne diffère de NAT que par : name out preBuild ; NAB : name out preBuild
+  NA2T ne diffère de NAT que par : NPM_FETCHER_VERSION SSL_CERT_FILE buildPhase hash name out outputHash ; NPM_FETCHER_VERSION « 2 » ; SSL_CERT_FILE : NAT « /no-cert-file.crt », NA2T « /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt »
+  NVT : NPM_FETCHER_VERSION « 2 » ; src : verrou d'origine du scénario NR
+  sortie attendue de nat sous HS : absent, invalide
+  sortie attendue de nh0 sous HS : absent, invalide
+  sortie attendue de nab sous HS : absent, invalide
+  NATC /nix/store/2206lj7c…-cdx-temoin-n-npm-natc-0.drv ; npmDeps égal à la sortie de NAT : oui ; NIX_NPM_FETCHER_VERSION « 1 »
+  NVTC (sous l'empreinte fausse, pour la forme) : NIX_NPM_FETCHER_VERSION « 2 » ; npm_config_loglevel « silly »
+  NA2TC (sous l'empreinte fausse, pour la forme) : NIX_NPM_FETCHER_VERSION « 2 » ; npm_config_loglevel « absente »
+  à sec, /nix/store/b6mhn543…-cdx-temoin-n-npm-nat-npm-deps.drv : « this derivation will be built:   /nix/store/b6mhn543…-cdx-temoin-n-npm-nat-npm-deps.drv  »
+  à sec, /nix/store/7q43cyy8…-cdx-temoin-n-npm-nh0-npm-deps.drv : « this derivation will be built:   /nix/store/7q43cyy8…-cdx-temoin-n-npm-nh0-npm-deps.drv  »
+  à sec, /nix/store/9n58rvnh…-cdx-temoin-n-npm-nab-npm-deps.drv : « this derivation will be built:   /nix/store/9n58rvnh…-cdx-temoin-n-npm-nab-npm-deps.drv  »
+  à sec, /nix/store/8s4vigvi…-cdx-temoin-n-npm-nvt-npm-deps.drv : « this derivation will be built:   /nix/store/8s4vigvi…-cdx-temoin-n-npm-nvt-npm-deps.drv  »
+  à sec, /nix/store/kflzcdh9…-cdx-temoin-n-npm-na2t-npm-deps.drv : « this derivation will be built:   /nix/store/kflzcdh9…-cdx-temoin-n-npm-na2t-npm-deps.drv  »
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18475 0 ; 18476 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+[2026-12-02T10:16:15Z] fin du mode sec
+  dossier du certificat de banc effacé : oui

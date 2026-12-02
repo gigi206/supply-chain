@@ -38,6 +38,9 @@
 #   REDIR <hôte> <chemin> statut <code> vers <hôte de l'en-tête Location, ou « relative », ou « aucune »>
 #  sans le chemin ni la partie requête de l'adresse cible (une adresse signée n'est jamais écrite). Sans cette variable,
 #  rien ne change.)
+# (Ajouté le 02/12/2026 pour la dixième passe : en mode gzip, si la variable d'environnement MITM_SUFFIXE est posée, le
+#  membre altéré est le premier membre régulier non vide dont le nom finit par sa valeur, et non par « .js ». Sans cette
+#  variable, rien ne change.)
 import gzip
 import hashlib
 import io
@@ -54,6 +57,7 @@ port, journal, certificat, cle = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys
 a_alterer = sys.argv[5] if len(sys.argv) > 5 else None
 mode_gzip = len(sys.argv) > 6 and sys.argv[6] == "gzip"
 releve_redir = os.environ.get("MITM_REDIR") == "1"
+suffixe_gzip = os.environ.get("MITM_SUFFIXE", ".js")
 verrou = threading.Lock()
 numero = [0]
 
@@ -187,7 +191,7 @@ def alterer_gzip(corps):
     """Septième passe : (corps envoyé, position dans le tar, membre, position dans le membre, avant, après), ou None."""
     tar = gzip.decompress(corps)
     with tarfile.open(fileobj=io.BytesIO(tar), mode="r:") as t:
-        membre = next((m for m in t.getmembers() if m.isfile() and m.name.endswith(".js") and m.size > 0), None)
+        membre = next((m for m in t.getmembers() if m.isfile() and m.name.endswith(suffixe_gzip) and m.size > 0), None)
     if membre is None:
         return None
     i = membre.offset_data + membre.size // 2
