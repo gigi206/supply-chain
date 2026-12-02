@@ -1,6 +1,6 @@
 # Verdicts proposés au doc 04 après le relevé J1
 
-**Statut : proposé, non inscrit.** Rien n'est écrit au doc 04 ni dans `projects.tsv` avant la réponse du propriétaire.
+**Statut** : verdicts proposés le 02/12/2026. Depuis, le propriétaire a fait inscrire au doc 04 ceux de Pulp (pulpcore, pulp_rpm, pulp_deb) et d'aptly ; pulp_rpm et pulp_deb ont été ajoutés à `projects.tsv`. dnf-plugins-core reste proposé.
 
 - **Accord** : « Lancer J1 », 02/12/2026.
 - **Mesures**
@@ -18,7 +18,7 @@
 - **Avis de sécurité** : seuls les avis GitHub du dépôt sont comptés. Un processus tenu ailleurs (liste de diffusion, site du projet) n'est pas mesuré.
 - **Non mesurés** : les signatures et la provenance des releases (PyPI, images), le délai de correction des CVE et le CLA.
 - **Scorecard** : l'API publique répond **HTTP 404** pour pulpcore, pulp_rpm, pulp_deb, createrepo_c et dnf-plugins-core, et HTTP 200 pour aptly (complément, même heure). Le « n/d » est donc une absence d'analyse, pas une erreur. Le CLI demanderait une installation et un jeton : il n'a pas été lancé.
-- **Colonnes « stockage » et « non » du tableau Scorecard** : elles sont posées par le script, pas mesurées. Elles donnent à createrepo_c un troisième classement, après `projects.tsv` (chemin critique) et le doc 04 (hors chemin critique).
+- **Colonnes « stockage » et « non » du tableau Scorecard** : elles sont posées par le script, pas mesurées. Pour createrepo_c, elles s'écartent de `projects.tsv` (chemin critique) et du doc 04, qui le range « chemin critique » à la ligne 137 et « hors chemin critique » à la ligne 134.
 - **Lignes des README qui citent rpm ou deb** : un indice de couverture, pas une preuve.
 
 ## Grille du doc 04 (§1), dépôt par dépôt
@@ -40,8 +40,8 @@
 | pulp_rpm | **À surveiller** | Bus factor proche de 1 pour les fusions humaines (dralley). SECURITY.md absent, Scorecard n/d. |
 | pulp_deb | **À surveiller** | SECURITY.md absent, Scorecard n/d. Fusions réparties entre ATIX et Red Hat (domaines seulement). |
 | aptly | **À surveiller**, confirmé par le propriétaire (« À surveiller », réponse reçue à 2026-12-02T22:22:12Z, inscrit au doc 04 à 2026-12-02T22:22:41Z) | Un seul fusionneur (100 sur 100), une release par an, Scorecard 3,8. À la lettre, « mainteneur unique sans soutien » peut donner Risqué, et son soutien n'est pas établi. Pour libsolv, un cas comparable, le propriétaire a tranché (« À surveiller », 18/11/2026). Description du dépôt : « aptly - Debian repository management tool ». |
-| createrepo_c | **À surveiller** (inchangé) | Déjà au doc 04 (ligne 134) ; activité tenue ; un écart de classement « chemin critique » est à lever entre [`projects.tsv`](../../../../tools/health/projects.tsv) et le doc 04 (ligne 134). |
-| dnf-plugins-core | **Risqué, à la lettre** (aucune release depuis plus de 12 mois) : **question à part** | Il est **déjà exécuté** par la brique 05, close : `python3-dnf-plugins-core` 0:4.3.0-24.el9_7 (paquet de Rocky) figure dans l'image dérivée de mock ([`s1.sh`](../../05-rpm-mock/s1.sh), lignes 190 et 829 à 845, lecture locale). Son exécution est établie : mock appelle `dnf-3 builddep`, une commande de ce greffon, dans le build hermétique de M3 ([`s1-m3_build1-mock.log`](../../05-rpm-mock/resultats/s1-m3_build1-mock.log), lignes 2723 et 2725). C'est la même situation que dnf 4 le 18/11/2026, que le propriétaire a pondéré en « À surveiller ». Il n'était pas au doc 04. |
+| createrepo_c | **À surveiller** (inchangé) | Déjà au doc 04 en « À surveiller, chemin critique » (ligne 137, brique 05, voie 2 de M2), ce qui est cohérent avec [`projects.tsv`](../../../../tools/health/projects.tsv) ; activité tenue. La mention « hors chemin critique » de la ligne 134 semble périmée : l'écart est interne au doc 04. |
+| dnf-plugins-core | **Risqué, à la lettre** (aucune release depuis plus de 12 mois) : **question à part** | Il est **déjà exécuté** par la brique 05, close : `python3-dnf-plugins-core` 0:4.3.0-24.el9_7 (paquet de Rocky) figure dans l'image de bootstrap dérivée de mock (lignes de verrou de [`s1.sh`](../../05-rpm-mock/s1.sh), lignes 189-190 et 829 à 845, lecture locale ; sha256 dans [`bootstrap-liste.txt`](../../05-rpm-mock/builders/bootstrap-liste.txt)). Son exécution est établie : mock lance `dnf-3 builddep`, une commande de ce greffon, dans le build hermétique de M3 (que l'appel tourne dans le bootstrap est une déduction tirée de `--installroot`) ([`s1-m3_build1-mock.log`](../../05-rpm-mock/resultats/s1-m3_build1-mock.log), lignes 2723 et 2725). La portée relevée pour dnf 4 le 18/11/2026 ([`m1b-dnf-portee.log`](../../05-rpm-mock/resultats/m1b-dnf-portee.log)) compte déjà ces appels `dnf-3`, mais le verdict « À surveiller » du doc 04 ne nomme que dnf 4, libdnf, librepo et libsolv : le greffon n'y est pas. |
 
 ## Conséquences pour la brique 14 (déductions, non mesurées)
 
@@ -56,6 +56,6 @@
 [Journal](dnfpc-changelog.log), [script](../dnfpc-changelog.sh). Rien n'a été téléchargé. Le paquet lu est déjà dans le cache local de la 05 : `python3-dnf-plugins-core-4.3.0-24.el9_7.noarch.rpm`, de sha256 `3da2880e…` égal à celui de [`bootstrap-liste.txt`](../../05-rpm-mock/builders/bootstrap-liste.txt). C'est donc le paquet de l'image de bootstrap de mock, que la 05 exécute.
 
 - **Construction** : par Rocky (Peridot), le 11/11/2025.
-- **Changelog** : 13 entrées en tout, **aucune depuis un an**. La plus récente date du 03/10/2025 (4.3.0-24).
-- **Lecture** : la 05 résout contre `vault/rocky/9.7` (D2 (a)), un dépôt figé qui ne reçoit plus de correctifs. Le paquet en service ne bouge donc plus. Contrairement à dnf 4 le 18/11/2026, aucun correctif de la distribution sur 12 mois n'est relevé pour ce paquet.
-- **Non mesuré** : une version plus récente dans Rocky 9.8 demanderait de joindre `dl.rockylinux.org`, ce qui sort de l'accord de J1.
+- **Changelog** : 13 entrées en tout ; la plus récente date du 03/10/2025 (4.3.0-24). Le décompte « depuis un an » (0) ne mesure rien : le paquet a été construit avant le début de la fenêtre.
+- **Lecture** : la 05 résout contre `vault/rocky/9.7` (D2 (a)), un dépôt figé. Le gel vaut pour tout le bootstrap, pas pour ce seul paquet.
+- **Rocky 9.8, hors ligne** (complément de 2026-12-02T22:27:03Z) : le primary de `vault/rocky/9.8/BaseOS`, relevé par la 05 le 18/11/2026 ([`m1b-sources.log`](../../05-rpm-mock/resultats/m1b-sources.log), lignes 24 à 26 : repomd `abac8b17…` signé par la clé de Rocky, primary contrôlé), est encore dans le cache. Son sha256 est égal à l'`open-checksum` du repomd (`aa7c8171…`). Il contient **`dnf-plugins-core` et `python3-dnf-plugins-core` en 4.3.0-26.el9, construits le 16/02/2026**. Rocky reconstruisait donc ce paquet après la 9.7, à l'état du 18/11/2026. Aucune requête réseau ; l'état actuel n'est pas relevé.

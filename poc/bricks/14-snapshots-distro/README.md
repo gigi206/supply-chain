@@ -37,7 +37,7 @@ Le rebuild sans réseau depuis une fermeture est donc déjà mesuré. Ce qui man
 - **Couverture**
   - Le doc 00 décrit aptly comme « Snapshots deb simples ». La session en déduit qu'il ne gère pas les dépôts rpm, sans l'avoir vérifié (à confirmer en J1). Si c'est le cas, l'alternative « Pulp ou aptly » n'a pas de repli pour rpm.
   - Côté rpm, la session n'a cherché que deux outils au doc 04, sans le balayer en entier :
-    - createrepo_c, « À surveiller, hors chemin critique » (ligne 134), alors que [`projects.tsv`](../../../tools/health/projects.tsv) le classe en chemin critique : écart à lever ;
+    - createrepo_c, « À surveiller, chemin critique » (ligne 137), cohérent avec [`projects.tsv`](../../../tools/health/projects.tsv) ; la mention « hors chemin critique » de la ligne 134 semble périmée (écart interne au doc 04 ; correction du cadrage du 02/12, qui plaçait l'écart avec `projects.tsv`) ;
     - dnf 4, « À surveiller » par décision du 18/11/2026.
   - Le greffon `reposync` n'a pas de verdict propre.
 
@@ -62,7 +62,7 @@ Lancé sur « Lancer J1 », verbatim, réponse du propriétaire à « Lance-t-on
 
 - **Pulp** : pulpcore, pulp_rpm et pulp_deb sont actifs (releases du 26/11, du 28/10 et du 11/09/2026). Aucun n'a de Scorecard (API : HTTP 404) ni de SECURITY.md dans le dépôt (HTTP 404 sur trois chemins ; la politique éventuelle de l'organisation n'est pas mesurée). Pour pulp_rpm, 74 fusions sur 100 viennent d'une seule personne. Verdict proposé : **À surveiller** pour les trois.
 - **aptly** : une release en un an, 100 fusions sur 100 par une seule personne, Scorecard 3,8 ; il se décrit comme un outil de dépôts Debian, et aucune ligne de son README ne cite rpm. Verdict **à trancher** : À surveiller (actuel) ou Risqué (« mainteneur unique sans soutien », à la lettre).
-- **dnf-plugins-core** (`reposync`) : la dernière release date du 11/03/2025. C'est donc **Risqué à la lettre**. Or il est **déjà exécuté par la 05**, close : `python3-dnf-plugins-core` 4.3.0-24.el9_7 de Rocky est dans l'image dérivée de mock. C'est le précédent de dnf 4 (18/11/2026) : question à part.
+- **dnf-plugins-core** (`reposync`) : la dernière release date du 11/03/2025. C'est donc **Risqué à la lettre**. Or il est **déjà exécuté par la 05**, close : `python3-dnf-plugins-core` 4.3.0-24.el9_7 de Rocky est dans l'image de bootstrap dérivée de mock, et mock lance `dnf-3 builddep`. Le verdict de dnf 4 (18/11/2026) ne le nomme pas. Côté distribution, hors ligne : Rocky 9.8 le reconstruit en 4.3.0-26.el9 (16/02/2026), d'après le primary vérifié par la 05 le 18/11 ([grille](resultats/verdict-j1.md), additif). Question à part.
 
 **Verdict de Pulp inscrit** (2026-12-02T22:11:06Z) : « À surveiller », verbatim, réponse reçue à 2026-12-02T22:10:44Z à la question « Quel verdict inscrit-on au doc 04 pour pulpcore, pulp_rpm et pulp_deb ? ». Inscrit au [doc 04](../../../docs/04-sante-projets.md) (Pulp retiré de « Sain », nouvelle ligne datée) ; pulp_rpm et pulp_deb ajoutés à [`projects.tsv`](../../../tools/health/projects.tsv). Reste proposé, non inscrit : dnf-plugins-core (question à part).
 
