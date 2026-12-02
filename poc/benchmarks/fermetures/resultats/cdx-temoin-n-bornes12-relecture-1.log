@@ -1,0 +1,160 @@
+[2026-12-02T20:05:12Z] R1 : PF0
+  requêtes (lignes « # get » sans issue) : 705 ; vers sum.golang.org : lookup 142, tile 262, autres 0 ; vers proxy.golang.org : .mod 142, .zip 79, .info 79, autres 1
+    | # get https://proxy.golang.org/sumdb/sum.golang.org/supported
+    | # get https://proxy.golang.org/sumdb/sum.golang.org/supported: 404 Not Found
+  première requête vers sum.golang.org : rang 53 ; sonde supported : rang 45
+    | pf-gosum: avant, go.sum absent
+    | pf-gosum: après go mod download, go.sum présent, 142 lignes
+    | pf-sumdb: pkg/mod/cache/download/sumdb : 404 fichiers
+    | pf-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/lookup/github.com/!azure/go-ansiterm@v0.0.0-20230124172434-306776ec8161
+    | pf-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/lookup/github.com/!make!now!just/heredoc@v1.0.0
+    | pf-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/lookup/github.com/aws/aws-sdk-go@v1.42.4
+    | pf-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/lookup/github.com/blang/semver/v4@v4.0.0
+    | pf-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/lookup/github.com/chai2010/gettext-go@v1.0.2
+    | pf-sumdb:   pkg/mod/cache/download/sumdb/sum.golang.org/lookup/github.com/cpuguy83/go-md2man/v2@v2.0.4
+    | pf-sumdb: pkg/sumdb : 1 fichiers
+    | pf-sumdb:   pkg/sumdb/sum.golang.org/latest
+  sortie de PF0 /nix/store/vghaqlll…-cdx-temoin-n-gomod12-pf0-go-modules : présent, valide ; zip de plus de 10 Mio :
+    | 23239475 github.com/aws/aws-sdk-go/@v/v1.42.4.zip
+  octets des zip de la sortie : 63553869
+[2026-12-02T20:05:12Z] R2 : PF1
+  requêtes vers sum.golang.org : lookup 142, tile 256 ; issues autres que 200 : 0
+    | Running phase: unpackPhase
+    | unpacking source archive /nix/store/x57nz7g9…-source
+    | source root is source
+    | Running phase: patchPhase
+    | Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | Running phase: configurePhase
+    | Running phase: buildPhase
+    | go: github.com/josharian/intern@v1.0.0: verifying module: checksum mismatch
+    |    downloaded: h1:fEu3nl/qgrc1DF2jhULowDZ7JEJs0VPIyykM6uW6kVo=
+    |    sum.golang.org: h1:vlS4z54oSdjm0bgjRigI+G1HpF+tI+9rE5LLzOg8HmY=
+    | 
+    | SECURITY ERROR
+    | This download does NOT match the one reported by the checksum server.
+    | The bits may have been replaced on the origin server, or an attacker may
+    | have intercepted the download attempt.
+    | 
+    | For more information, see 'go help module-auth'.
+[2026-12-02T20:05:12Z] R3 : PF2
+  copie sous « got: » sha256-Ag9DWfdEgIEo1HBbdTSruYdQAMG5UQPsABpNWkJFOJQ= /nix/store/g3a2dbw4…-cdx-temoin-n-gomod12-pf2-go-modules : présent, valide ; fichiers qui diffèrent de la sortie de PF0 :
+    | Files PF0/github.com/josharian/intern/@v/v1.0.0.zip and COPIE/github.com/josharian/intern/@v/v1.0.0.zip differ
+    | Files PF0/github.com/josharian/intern/@v/v1.0.0.ziphash and COPIE/github.com/josharian/intern/@v/v1.0.0.ziphash differ
+    | pf-env: GOPROXY=file:///nix/store/fl5335mv…-proxy-altere-pe,file:///nix/store/vghaqlll…-cdx-temoin-n-gomod12-pf0-go-modules
+    | pf-env: GOSUMDB=off
+    | pf-env: GONOSUMDB=
+    | pf-env: GOFLAGS=-trimpath -x -mod=mod
+    | pf-env: GOPRIVATE=
+    | pf-env: GONOPROXY=
+    | pf-proxy: HTTPS_PROXY=http://127.0.0.1:18477
+    | pf-proxy: https_proxy=http://127.0.0.1:18477
+    | pf-proxy: NO_PROXY définie, vide
+    | pf-proxy: no_proxy définie, vide
+    | pf-gosum: avant, go.sum absent
+    | pf-gosum: après go mod download, go.sum présent, 142 lignes
+    | pf-sumdb: pkg/mod/cache/download/sumdb : 0 fichiers
+    | pf-sumdb: pkg/sumdb : 0 fichiers
+[2026-12-02T20:05:12Z] R4 : NF1 et NF1C
+  copie de NF1 (/nix/store/pqs820k1…-cdx-temoin-n-npm-nf1-npm-deps), membre finissant par cdx-temoin-ajout.js :
+    | entrée : intégrité sha512-s2hK/6qXA… ; taille 2028 ; sha512 du contenu b3684affaa970344… ; membre package/cdx-temoin-ajout.js : 45 octets, sha256 0c7915359d850b83…
+  copie de NF1 (/nix/store/pqs820k1…-cdx-temoin-n-npm-nf1-npm-deps), membre finissant par index.js :
+    | entrée : intégrité sha512-s2hK/6qXA… ; taille 2028 ; sha512 du contenu b3684affaa970344… ; membre package/index.js : 106 octets, sha256 980749f60fdd758c…
+  sortie de NAT (/nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps), membre finissant par index.js :
+    | entrée : intégrité sha512-ly9/+dtEG… ; taille 1971 ; sha512 du contenu 972f7ff9db441b29… ; membre package/index.js : 106 octets, sha256 980749f60fdd758c…
+  sortie de NAT (/nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps), membre finissant par cdx-temoin-ajout.js :
+    | entrée : intégrité sha512-ly9/+dtEG… ; taille 1971 ; sha512 du contenu 972f7ff9db441b29… ; aucun membre en « cdx-temoin-ajout.js »
+  sortie de NF1C /nix/store/w6l7d5f7…-cdx-temoin-n-npm-nf1c-0 : présent, valide ; package.json de is-positive : {"name":"is-positive","version":"3.1.0","files":["index.js"]}
+  nodejs de NF1C : 1 dérivation(s) nodejs-24.22.3 parmi ses entrées ; /nix/store/b71pp6v8…-nodejs-24.22.3 : présent, valide
+  versions : npm 11.19.1, pacote 21.5.1, npm-packlist 10.0.4
+  pacote/lib/git.js : archive d'une dépendance git refaite par DirFetcher :
+       218	
+       219	  [_.tarballFromResolved] () {
+       220	    const stream = new Minipass()
+       221	    stream.resolved = this.resolved
+       222	    stream.from = this.from
+       223	
+       224	    // check it out and then shell out to the DirFetcher tarball packer
+       225	    this.#clone(dir => this.#prepareDir(dir)
+       226	      .then(() => new Promise((res, rej) => {
+       227	        if (!this.Arborist) {
+       228	          throw new Error('GitFetcher requires an Arborist constructor to pack a tarball')
+       229	        }
+       230	        const df = new DirFetcher(`file:${dir}`, {
+       231	          ...this.opts,
+       232	          Arborist: this.Arborist,
+       233	          resolved: null,
+       234	          integrity: null,
+       235	        })
+       236	        const dirStream = df[_.tarballFromResolved]()
+       237	        dirStream.on('error', rej)
+       238	        dirStream.on('end', res)
+       239	        dirStream.pipe(stream)
+       240	      }))).catch(
+       241	      /* istanbul ignore next: very unlikely and hard to test */
+  pacote/lib/git.js : archive hébergée récupérée par RemoteFetcher, sans intégrité :
+       254	  #clone (handler, tarballOk = true) {
+       255	    const o = { tmpPrefix: 'git-clone' }
+       256	    const ref = this.resolvedSha || this.spec.gitCommittish
+       257	    const h = this.spec.hosted
+       258	    const resolved = this.resolved
+       259	
+       260	    // can be set manually to false to fall back to actual git clone
+       261	    tarballOk = tarballOk &&
+       262	      h && resolved === repoUrl(h, { noCommittish: false }) && h.tarball
+       263	
+       264	    return cacache.tmp.withTmp(this.cache, o, async tmp => {
+       265	      // if we're resolved, and have a tarball url, shell out to RemoteFetcher
+       266	      if (tarballOk) {
+       267	        const nameat = this.spec.name ? `${this.spec.name}@` : ''
+       268	        return new RemoteFetcher(h.tarball({ noCommittish: false }), {
+       269	          ...this.opts,
+       270	          allowGitIgnore: true,
+       271	          pkgid: `git:${nameat}${this.resolved}`,
+       272	          resolved: this.resolved,
+       273	          integrity: null, // it'll always be different, if we have one
+       274	        }).extract(tmp).then(() => handler(`${tmp}${this.spec.gitSubdir || ''}`), er => {
+  pacote/lib/dir.js : liste des fichiers par npm-packlist :
+        71	    // run the prepare script, get the list of files, and tar it up
+        72	    // pipe to the stream, and proxy errors the chain.
+        73	    this.#prepareDir()
+        74	      .then(async () => {
+        75	        if (!this.tree) {
+        76	          const arb = new this.Arborist({ path: this.resolved })
+        77	          this.tree = await arb.loadActual()
+        78	        }
+        79	        return packlist(this.tree, { path: this.resolved, prefix, workspaces })
+        80	      })
+        81	      .then(files => tar.c(tarCreateOptions(this.package), files)
+        82	        .on('error', er => stream.emit('error', er)).pipe(stream))
+  git.js diffère de git.js.orig (correctif de nixpkgs) par : 18 ligne(s) ajoutée(s), 0 retirée(s) ; plage : 188a189,206 
+[2026-12-02T20:05:12Z] R5 : NF5
+    | Running phase: unpackPhase
+    | unpacking source archive /nix/store/91n3d8jr…-src-sa
+    | source root is src-sa
+    | Running phase: patchPhase
+    | Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | Running phase: configurePhase
+    | no configure script, doing nothing
+    | Running phase: buildPhase
+    | nv-proxy: HTTPS_PROXY=http://127.0.0.1:18478
+    | nv-proxy: https_proxy=http://127.0.0.1:18478
+    | nv-proxy: HTTP_PROXY définie, vide
+    | nv-proxy: http_proxy définie, vide
+    | nv-proxy: ALL_PROXY définie, vide
+    | nv-proxy: all_proxy définie, vide
+    | nv-proxy: NO_PROXY définie, vide
+    | nv-proxy: no_proxy définie, vide
+    | 
+    | gzip: stdin: invalid compressed data--length error
+    | tar: Child returned status 1
+    | tar: Error is not recoverable: exiting now
+    | Error: failed to parse data for node_modules/is-positive
+    | 
+    | Caused by:
+    |     failed to extract tarball for node_modules/is-positive: tar exited with status code 2
+[2026-12-02T20:05:12Z] R6 : chemins demandés laissés sur le disque
+  PF2 : /nix/store/jbdr7ikm…-cdx-temoin-n-gomod12-pf2-go-modules : présent, invalide ; nix path-info : don't know how to build these paths:
+  NF1 : /nix/store/pi6bqhky…-cdx-temoin-n-npm-nf1-npm-deps : présent, invalide ; nix path-info : don't know how to build these paths:
+  NF3 : /nix/store/8x1zn2qq…-cdx-temoin-n-npm-nf3-npm-deps : présent, invalide ; nix path-info : don't know how to build these paths:
+  GD5 : /nix/store/2qphz0vn…-cdx-temoin-n-gomod12-gd5-source : présent, invalide ; nix path-info : don't know how to build these paths:
+[2026-12-02T20:05:13Z] fin

@@ -9686,3 +9686,102 @@ GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors list
 - sous `~/.cache` : `n-gomod12` (archives du serveur HTTP de banc) et `n-npm-fetch12`.
 
 **Aucune recommandation.**
+
+## Bornes restantes, onzième passe : verdicts (02/12/2026, 20:06:36 UTC)
+
+**Journaux**, sans privilège :
+- [cdx-temoin-n-gomod12-1](resultats/cdx-temoin-n-gomod12-1.log), de 19:57:00 à 20:02:53 UTC ;
+- [cdx-temoin-n-npm-fetch12-1](resultats/cdx-temoin-n-npm-fetch12-1.log), de 20:02:53 à 20:03:13 UTC ;
+- relecture des sorties brutes, sans réseau : [`n-bornes12-relecture.sh`](cdx-temoins/n-bornes12-relecture.sh), journal [cdx-temoin-n-bornes12-relecture-1](resultats/cdx-temoin-n-bornes12-relecture-1.log), R1 à R6.
+
+Les deux séries ont rendu le code 0. Le certificat de banc a été effacé à 20:03:13 UTC.
+
+| Cas | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| T1B | code 0, NAR égal à X | code 0, 9 s ; NAR égal à X | tenu |
+| GH2S | code 1 ; « checksum mismatch » et « SECURITY ERROR » sur le module ; « gh-env: » avec `-mod=mod` | code 1 ; « gh-env: GOFLAGS=-trimpath -mod=mod » ; `verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch`, h1 altéré contre celui du `go.sum`, « SECURITY ERROR » | tenu |
+| GH3S | code 1 ; « missing go.sum entry » ; « checksum mismatch » 0 | code 1 ; « missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt » ; « checksum mismatch » 0 | tenu |
+| GK | code 0 ; « gk-env: » avec `-mod=mod` ; « flag provided but not defined » 0 ; NAR égal à X, contenu égal à T1B | code 0 ; « gk-env: GOFLAGS=-trimpath -mod=mod » ; 0 ; NAR égal à X ; contenu égal | tenu |
+| PF0 | code 0 ; NAR égal à HP ; « pf-env: » attendus ; go.sum absent avant ; sonde `supported` et `lookup` par proxy.golang.org, **0 vers sum.golang.org** ; issues toutes « 200 OK » ; caches de la base de sommes remplis ; tunnels vers proxy.golang.org, **0 vers sum.golang.org**, storage.googleapis.com relevé | code 0, 6 s ; NAR égal à HP ; `GOPROXY=https://proxy.golang.org,direct`, `GOSUMDB=sum.golang.org`, `GOFLAGS=-trimpath -x -mod=mod` ; go.sum absent avant. **La sonde `proxy.golang.org/sumdb/sum.golang.org/supported` reçoit 404** : go va directement à sum.golang.org (R1, 142 `lookup` et 262 `tile`) ; 704 issues « 200 OK » et ce 404. 404 fichiers dans `cache/download/sumdb`, `pkg/sumdb/sum.golang.org/latest`. Tunnels : 16 vers proxy.golang.org, **16 vers sum.golang.org**, 1 vers storage.googleapis.com | **écart** (hôte de la base de sommes) |
+| PF1 | code 1 ; « SECURITY ERROR » et « checksum mismatch » sur le module altéré ; aucun « got: » ; « # get » vers sum.golang.org au moins un, vers proxy.golang.org 0 ; tunnels vers sum.golang.org seulement ; chemin demandé absent et invalide | code 1, 3 s ; `github.com/josharian/intern@v1.0.0: verifying module: checksum mismatch`, h1 altéré contre celui de sum.golang.org, « SECURITY ERROR » ; aucun « got: » ; 142 `lookup` et 256 `tile` vers sum.golang.org, 0 vers proxy.golang.org ; 16 tunnels, tous vers sum.golang.org ; chemin demandé absent et invalide | tenu |
+| PF2 | go va au bout ; « hash mismatch », « got: » différent de HP ; chemin demandé absent et invalide ; copie valide ; zip égal au zip altéré, `.ziphash` égal à son h1 ; 0 tunnel, 0 « # get » | « got: » `sha256-Ag9DWfd…`, différent de HP ; chemin demandé **présent** et invalide ; copie valide ; zip égal, `.ziphash` égal ; seuls ce zip et ce `.ziphash` diffèrent de la sortie de PF0 (R3) ; 0 tunnel, 0 « # get » | tenu (forme : chemin présent) |
+| GDF | code 1 ; « vendor folder exists » ; aucun « got: » ; aucun « go: downloading » | code 1 ; « vendor folder exists, please set 'vendorHash = null;' in your expression » ; aucun « got: » ; 0 | tenu |
+| GDT | code 0 ; sortie valide ; contenu égal à la source | code 0, 8 s ; valide ; contenu égal | tenu |
+| GD5 | code 1 ; « hash mismatch » ; « got: » égal au NAR de la source avec `vendor/` modifié ; copie valide | code 1 ; « got: » `sha256-zVHBQAt…`, égal à ce NAR ; copie valide | tenu |
+| GD4C | rien n'est récupéré pour la source ; code 0 ; la marque | seule la dérivation de GD4C est construite ; code 0, 112 s ; `traefik version` : code 0, marque sur la sortie d'erreur | tenu |
+| GDP | code 0 ; FOD des modules non construite ; « gp-env: » `GOFLAGS=-trimpath`, `vendor/modules.txt` présent ; la marque | code 0, 105 s ; 0 construction de la FOD des modules ; « gp-env: GOFLAGS=-trimpath ; GOPROXY=file://<ancienne sortie> ; vendor/modules.txt présent » ; `traefik version` : code 0, **marque sur la sortie d'erreur** | tenu |
+| NAT | code 0 ; aucun « got: » ; sortie valide sous HS | code 0 ; valide sous HS ; 17 tunnels | tenu |
+| NF1 | code 1 ; « hash mismatch » ; « got: » différent de HS ; ALTÉRÉ et FORME ; chemin demandé absent et invalide ; copie valide | code 1 ; « got: » `sha256-JMIrmaD…` ; « membres 10 -> 11 » ; chemin demandé **présent** et invalide ; copie valide, avec `package/cdx-temoin-ajout.js` de 45 octets dans l'archive du cache (R4) | tenu (forme : chemin présent) |
+| NF1C | code 0 ; `node_modules/is-positive/cdx-temoin-ajout.js` présent | code 0 ; `node_modules/is-positive` : `index.js`, `license`, `package.json`, `readme.md`, **sans le fichier ajouté** | **écart** |
+| NF2 | code 0 ; aucun « got: » ; valide sous HS ; contenu égal à NAT | code 0 ; valide sous HS ; contenu et NAR égaux à ceux de NAT | tenu |
+| NF3 | code 1 ; « hash mismatch » ; « got: » différent de HS ; copie valide | code 1 ; « got: » `sha256-iRZ01Dp…` ; chemin demandé présent et invalide ; copie valide | tenu |
+| NF4 | code 0 ; aucun « got: » ; valide sous HS ; contenu égal à NAT ; OCTET position 4 | code 0 ; valide sous HS ; contenu et NAR égaux ; « position 4 sur 2112 0x00->0x01 » | tenu |
+| NF5 | code 1 ; « failed to extract tarball » ; aucun « got: » ; chemin demandé absent et invalide | code 1 ; `gzip: stdin: invalid compressed data--length error`, `tar exited with status code 2` (R5) ; aucun « got: » ; absent et invalide ; un seul tunnel, vers codeload | tenu |
+
+**Deux écarts** :
+1. **PF0, hôte de la base de sommes.** La lecture de go (L3) tient : go sonde chaque proxy, puis passe directement à la base. L'écart vient d'une supposition que je n'avais pas vérifiée : que proxy.golang.org relaie la base de sommes.
+   - Mesure : sa sonde reçoit 404, au rang 45 des lignes de go, avant la première requête à sum.golang.org, au rang 53.
+   - Conséquence : **la FOD de peirates, reconstruite, va à deux hôtes de Google** : proxy.golang.org pour les modules, et sum.golang.org pour les sommes.
+   - Elle ouvre aussi un tunnel vers storage.googleapis.com : 23 329 013 octets descendants. Le seul zip de plus de 10 Mio de la sortie est `github.com/aws/aws-sdk-go` v1.42.4, de 23 239 475 octets (R1). Le lien avec une redirection reste déduit, borné par cette taille, comme à la quatrième passe. Mais le tunnel vers storage.googleapis.com est cette fois **mesuré dans une FOD**.
+2. **NF1C, fichier ajouté non installé.** La copie de NF1 garde le fichier ajouté dans l'archive de son cache (R4), mais npm ne l'installe pas. Cause lue dans le pacote de npm 11.19.1 (nodejs 24.22.3, pacote 21.5.1) :
+   - une dépendance git hébergée est récupérée par `RemoteFetcher` avec `integrity: null` (`git.js`, l. 266 à 273) ;
+   - elle est extraite, puis réempaquetée par `DirFetcher` (l. 224 à 239) ;
+   - `DirFetcher` ne garde que la liste de `npm-packlist` (`dir.js`, l. 73 à 81) ;
+   - `is-positive` déclare `"files": ["index.js"]` : un fichier hors de cette liste est écarté à l'installation.
+
+   Le correctif de nixpkgs sur `git.js` (18 lignes ajoutées après la l. 188) ne touche qu'à la préparation. Un fichier altéré qui figure dans la liste est installé (NA1, NA21). Un fichier ajouté qui y figurerait, ou un paquet sans champ `files`, n'est pas mesuré.
+
+**Écarts de forme** : pour PF2, NF1 et NF3, le chemin demandé sous l'empreinte attendue est **présent et invalide**, et non absent (R6). Nix laisse sur le disque le résultat refusé, sans l'enregistrer, comme pour NA0 (neuvième passe) et NH0 (dixième passe), dont les journaux portent déjà « présent, invalide ». Pour NF3, un appel à `nix-store -q --hash` sur ce chemin invalide a écrit une ligne d'erreur au journal ; il ne change aucune mesure.
+
+**Ce que la passe établit**, sur ces essais seulement :
+- `gomod` :
+  - sous attributs structurés, les deux conditions du consommateur restent chacune nécessaires : la ligne absente du `go.sum` (GH2S) et `-mod=mod` (GH3S) ;
+  - le crochet `-mod=mod` est **sans effet sur la FOD** : même sortie, octet pour octet (GK) ;
+  - la FOD des modules de peirates, reconstruite, consulte la base de sommes pour chaque module, faute de `go.sum` (PF0, 142 `lookup`). **Un module altéré y est refusé par go** (PF1). Sous `GOSUMDB=off`, qui demande de changer la recette, go l'accepte et **Nix le refuse** sous l'empreinte de la recette (PF2) ;
+  - **une source à dossier `vendor/`** :
+    - la FOD des modules la refuse quand elle est construite (GDF) ;
+    - par `fetchzip`, une archive altérée est refusée sous l'empreinte d'origine (GD5) ;
+    - sous l'empreinte relevée sur le contenu altéré, le consommateur à `vendorHash = null` exécute le code altéré (GD4C, comme GD3) ;
+  - **GDP, altération acceptée jusqu'au binaire, la recette ayant un `vendorHash`**. Une recette `proxyVendor` dont la FOD des modules garde son nom et son empreinte n'est pas reconstruite : son chemin de sortie est déjà valide, ou substituable. Si sa source contient un dossier `vendor/`, go le prend par défaut, puisque `buildGoModule` ne pose aucun `-mod` en `proxyVendor`. Le binaire exécute le code de ce dossier.
+
+    Conditions réunies ici : la source change à nom et version égaux (sinon le nom de la FOD change, elle est reconstruite et refuse, comme GDF), elle porte un `vendor/` cohérent avec son `go.mod`, et sa directive `go` est au moins 1.14. La voie qui amène un tel `vendor/` dans la source n'est pas mesurée en dehors de GD5 et GD4C.
+- npm, archive d'une entrée git, version 1 du récupérateur, sous l'empreinte réelle :
+  - une altération qui ne change pas le contenu extrait passe sans changer la sortie : dossier racine renommé (NF2), date de l'en-tête gzip (NF4). `prefetch-npm-deps` refait l'archive à partir du contenu extrait ;
+  - un membre ajouté (NF1) ou renommé (NF3) change la sortie, et Nix la refuse ;
+  - un bit inversé dans la fin gzip arrête l'extraction (NF5), comme au milieu du flux (NAB).
+
+**À relire avant toute poussée** (comportements d'outils tiers) :
+- GDP ;
+- la réponse 404 de proxy.golang.org à la sonde de la base de sommes, et le tunnel vers storage.googleapis.com dans la FOD ;
+- l'écart de NF1C (pacote et `npm-packlist`) ;
+- NF2 et NF4 ;
+- PF1 et PF2 ;
+- les messages des commits de cette passe.
+
+**Restent non mesurés**, sans prétendre à l'exhaustivité :
+- la FOD sous un DNS ou un pare-feu changés, et l'environnement du processus démon : **privilège** ;
+- le paquet privé de yarn 4 : **non lancé** ;
+- `gomod` :
+  - le lien entre le tunnel vers storage.googleapis.com et une redirection, **dans la FOD** : toujours déduit ;
+  - `go get` sous `GOPRIVATE` seul ;
+  - dans GG, l'absence de `direct` et le contrôle des retraits pris à part ;
+  - GDP par une source récupérée par une FOD, et sous un substituant plutôt qu'avec un chemin déjà valide ;
+  - la base de sommes relayée par un proxy qui répond à la sonde ;
+- npm :
+  - un fichier ajouté qui figure dans le champ `files`, ou un paquet sans ce champ ;
+  - la version 2 du récupérateur sur ces formes ;
+  - l'ordre entre la récupération d'une entrée git et la panique ;
+  - npm en ligne, le code de la seconde erreur de pacote, `npm ci` en ligne ;
+  - `importNpmLock` sur une entrée `git+https` : **non lancé**.
+
+**Ce qui revient au propriétaire** :
+- deb et rpm ;
+- la place dans la plateforme, et l'usage par les briques 05 et 06 ;
+- `NIX_HASHED_MIRRORS` par l'environnement du démon ;
+- la décision M2 ;
+- `importNpmLock` sur une entrée `git+https` ;
+- toute poussée.
+
+**Copies de banc** : celles listées au cadrage. L'effacement est **à demander**, après la relecture indépendante.
+
+**Aucune recommandation.**

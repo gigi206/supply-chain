@@ -1,0 +1,171 @@
+[2026-12-02T20:02:53Z] mode lancer ; HS (journal cdx-temoin-npm-fetch-2.log) : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+[2026-12-02T20:02:53Z] source
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch12/src-sa
+  verrou SA égal à celui de la dixième passe : oui
+  entrée git : git+ssh://git@github.com/kevva/is-positive.git#<commit> ; chemin chez codeload : /kevva/is-positive/tar.gz/<commit> ; commit de 40 caractères : oui ; intégrité au verrou : sha512-8ND1j3y9/HP94TOvGzr69/FgbkX2ruOldhLEsTWwcJVfo4oRjwemJmJxt7RJkKYH8tz7vYBP9JcKQY8CLuJ90Q==
+[2026-12-02T20:02:53Z] dérivations
+  NAT /nix/store/b43784vd…-cdx-temoin-n-npm-nat-npm-deps.drv ; NPM_FETCHER_VERSION « 1 »
+  NF1 /nix/store/r0maz3s0…-cdx-temoin-n-npm-nf1-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF2 /nix/store/4b8igb6s…-cdx-temoin-n-npm-nf2-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF3 /nix/store/pqjar4lq…-cdx-temoin-n-npm-nf3-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF4 /nix/store/2wsgdf6f…-cdx-temoin-n-npm-nf4-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF5 /nix/store/gdwcid29…-cdx-temoin-n-npm-nf5-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  sortie attendue de nat sous HS : absent, invalide
+  sortie attendue de nf1 sous HS : absent, invalide
+  sortie attendue de nf2 sous HS : absent, invalide
+  sortie attendue de nf3 sous HS : absent, invalide
+  sortie attendue de nf4 sous HS : absent, invalide
+  sortie attendue de nf5 sous HS : absent, invalide
+  NF1C (sous l'empreinte fausse, pour la forme) : /nix/store/c3b05n6r…-cdx-temoin-n-npm-nf1c-0.drv ; NIX_NPM_FETCHER_VERSION « 1 »
+  à sec, nat : « this derivation will be built:   /nix/store/b43784vd…-cdx-temoin-n-npm-nat-npm-deps.drv  »
+  à sec, nf1 : « this derivation will be built:   /nix/store/r0maz3s0…-cdx-temoin-n-npm-nf1-npm-deps.drv  »
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18478 0 ; 18479 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+  proxy-mitm.py, forme ajout, sans réseau : démarrage et arrêt
+  proxy à terminaison TLS, mode gzip, forme ajout : port 18478 à l'écoute : 1
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  journal de l'essai : écoute 127.0.0.1:18478
+[2026-12-02T20:03:00Z] NAT : FOD sous HS, verrou SA, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18479 à l'écoute : 1
+  code 0 ; sortie /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps ; « got: »  ; durée 2 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 32 ; « failed to extract tarball » : 0
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - bar
+    | warning:   - eggs
+    | warning:   - not-baz
+    | warning:   - eggs-packages/eggs
+    | warning:   - spam-packages/spam
+    | warning:   - spam
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  tunnels ouverts : 17 ; par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 15 
+  sortie sous HS /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps : présent, valide, 141 fichier(s)
+[2026-12-02T20:03:02Z] NF1 : FOD sous HS, archive de is-positive, membre ajouté (mode gzip, MITM_FORME=ajout)
+  proxy à terminaison TLS, mode gzip, forme ajout : port 18478 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-JMIrmaD2b/4LCua2wrUEvwQ5MMKFiHdHsRvG6NuW+KY= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 32 ; « failed to extract tarball » : 0
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - spam
+    | warning:   - foo
+    | warning:   - not-baz
+    | warning:   - baz
+    | warning:   - bar
+    | warning:   - eggs-packages/eggs
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  proxy : CONNECT par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 15  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0 ; « NON-ALTÉRÉ » 0
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme gzip-ajout longueur 2252
+  | FORME codeload.github.com /kevva/is-positive/tar.gz/<commit> ajout is-positive-<commit>/cdx-temoin-ajout.js longueur 45 ; membres 10 -> 11
+  | REDIR github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 vers codeload.github.com
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  | RÉP codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> statut 200 longueur 518 encodage aucun
+  « got: » sha256-JMIrmaD2b/4LCua2wrUEvwQ5MMKFiHdHsRvG6NuW+KY= ; égal à HS : non
+  chemin demandé sous HS /nix/store/pi6bqhky…-cdx-temoin-n-npm-nf1-npm-deps : présent, invalide, 141 fichier(s)
+  copie sous « got: » /nix/store/pqs820k1…-cdx-temoin-n-npm-nf1-npm-deps : présent, valide, 141 fichier(s)
+  fichiers du cache qui diffèrent de la sortie de NAT :
+    | Only in TÉMOIN/_cacache/content-v2/sha512/…: 2f
+    | Only in COPIE/_cacache/content-v2/sha512: b3
+    | Files TÉMOIN/_cacache/index-v5/… and COPIE/_cacache/index-v5/… differ
+[2026-12-02T20:03:04Z] NF1C : consommateur de la copie de NF1
+  NF1C : /nix/store/70myb2nz…-cdx-temoin-n-npm-nf1c-0.drv ; npmDeps égal à la copie de NF1 : oui
+  code 0 ; sortie /nix/store/w6l7d5f7…-cdx-temoin-n-npm-nf1c-0 ; « got: »  ; durée 2 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 41 ; « failed to extract tarball » : 0
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 0
+  sortie /nix/store/w6l7d5f7…-cdx-temoin-n-npm-nf1c-0 : présent, valide, 617 fichier(s)
+  node_modules/is-positive : présent, fichiers index.js license package.json readme.md 
+[2026-12-02T20:03:07Z] NF2 : FOD sous HS, archive de is-positive, MITM_FORME=racine (mode gzip)
+  proxy à terminaison TLS, mode gzip, forme racine : port 18478 à l'écoute : 1
+  code 0 ; sortie /nix/store/rbchzdna…-cdx-temoin-n-npm-nf2-npm-deps ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 32 ; « failed to extract tarball » : 0
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - foo
+    | warning:   - bar
+    | warning:   - spam-packages/spam
+    | warning:   - spam
+    | warning:   - eggs-packages/eggs
+    | warning:   - baz
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  proxy : CONNECT par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 16  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0 ; « NON-ALTÉRÉ » 0
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme gzip-racine longueur 2189
+  | FORME codeload.github.com /kevva/is-positive/tar.gz/<commit> racine is-positive-<commit> -> cdx-temoin-racine ; membres 10, dont hors racine 0
+  | REDIR github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 vers codeload.github.com
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  | RÉP codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> statut 200 longueur 518 encodage aucun
+  « got: » absent ; chemin demandé sous HS /nix/store/rbchzdna…-cdx-temoin-n-npm-nf2-npm-deps : présent, valide, 141 fichier(s)
+  contenu égal à la sortie de NAT : OUI ; NAR égal : oui
+[2026-12-02T20:03:08Z] NF3 : FOD sous HS, archive de is-positive, MITM_FORME=renomme (mode gzip)
+  proxy à terminaison TLS, mode gzip, forme renomme : port 18478 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-iRZ01DpIbpb7I4fQXm582M+ruE/s5tserfuNBM2V4Mw= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 32 ; « failed to extract tarball » : 0
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - not-baz
+    | warning:   - foo
+    | warning:   - bar
+    | warning:   - eggs-packages/eggs
+    | warning:   - eggs
+    | warning:   - baz
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  proxy : CONNECT par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 15  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0 ; « NON-ALTÉRÉ » 0
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme gzip-renomme longueur 2197
+  | FORME codeload.github.com /kevva/is-positive/tar.gz/<commit> renomme is-positive-<commit>/index.js -> is-positive-<commit>/index-cdx-temoin.js
+  | REDIR github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 vers codeload.github.com
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  | RÉP codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> statut 200 longueur 518 encodage aucun
+  « got: » sha256-iRZ01DpIbpb7I4fQXm582M+ruE/s5tserfuNBM2V4Mw= ; chemin demandé sous HS /nix/store/8x1zn2qq…-cdx-temoin-n-npm-nf3-npm-deps : présent, invalide, 141 fichier(s)
+error: path '/nix/store/8x1zn2qqk0s80plrz7qckj3q1dlrqk0h-cdx-temoin-n-npm-nf3-npm-deps' is not valid
+  contenu égal à la sortie de NAT : non ; NAR égal : non
+  copie sous « got: » /nix/store/lksf8baf…-cdx-temoin-n-npm-nf3-npm-deps : présent, valide, 141 fichier(s)
+  fichiers du cache qui diffèrent de la sortie de NAT :
+    | Only in TÉMOIN/_cacache/content-v2/sha512/…: 2f
+    | Only in COPIE/_cacache/content-v2/sha512: 9e
+    | Files TÉMOIN/_cacache/index-v5/… and COPIE/_cacache/index-v5/… differ
+[2026-12-02T20:03:10Z] NF4 : FOD sous HS, archive de is-positive, MITM_OCTET=4 (mode sans gzip)
+  proxy à terminaison TLS, mode bit, octet 4 : port 18478 à l'écoute : 1
+  code 0 ; sortie /nix/store/gh1s4wri…-cdx-temoin-n-npm-nf4-npm-deps ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 32 ; « failed to extract tarball » : 0
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - bar
+    | warning:   - foo
+    | warning:   - eggs-packages/eggs
+    | warning:   - baz
+    | warning:   - not-baz
+    | warning:   - spam
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  proxy : CONNECT par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 16  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0 ; « NON-ALTÉRÉ » 0
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme octet-fixe octet 4 longueur 2112
+  | OCTET codeload.github.com /kevva/is-positive/tar.gz/<commit> position 4 sur 2112 0x00->0x01
+  | REDIR github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 vers codeload.github.com
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  | RÉP codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> statut 200 longueur 518 encodage aucun
+  « got: » absent ; chemin demandé sous HS /nix/store/gh1s4wri…-cdx-temoin-n-npm-nf4-npm-deps : présent, valide, 141 fichier(s)
+  contenu égal à la sortie de NAT : OUI ; NAR égal : oui
+[2026-12-02T20:03:12Z] NF5 : FOD sous HS, archive de is-positive, MITM_OCTET=-1 (mode sans gzip)
+  proxy à terminaison TLS, mode bit, octet -1 : port 18478 à l'écoute : 1
+  code 1 ; sortie ; « got: »  ; durée 0 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 36 ; « failed to extract tarball » : 1
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - baz
+    | warning:   - foo
+    | warning:   - bar
+    | warning:   - not-baz
+    | warning:   - spam
+    | warning:   - eggs-packages/eggs
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  proxy : CONNECT par cible : codeload.github.com:443 1  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0 ; « NON-ALTÉRÉ » 0
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme octet-fixe octet 2111 longueur 2112
+  | OCTET codeload.github.com /kevva/is-positive/tar.gz/<commit> position 2111 sur 2112 0x00->0x01
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  « got: » absent ; chemin demandé sous HS /nix/store/1vp1jjcq…-cdx-temoin-n-npm-nf5-npm-deps : absent, invalide
+  dossier du certificat de banc effacé à 2026-12-02T20:03:13Z : oui
+[2026-12-02T20:03:13Z] fin
