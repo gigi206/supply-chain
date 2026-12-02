@@ -70,7 +70,7 @@ Détails, alternatives et sources : [`docs/00-etude-existant.md`](docs/00-etude-
 | [`docs/02-architecture.md`](docs/02-architecture.md) | Architecture cible, flux de build, modèle de provenance, stockage, porte et score, clés, observabilité |
 | [`docs/03-validation-briques.md`](docs/03-validation-briques.md) | Résultats des bancs et des briques, et liste de ce qui reste à valider sur l'infra du PoC |
 | [`docs/04-sante-projets.md`](docs/04-sante-projets.md) | Audit de santé des projets (Scorecard, activité, signatures), plans de sortie |
-| [`docs/adr/`](docs/adr/README.md) | Décisions d'architecture (ADR 0000 : grilles et résultats des bancs ; ADR 0001 provisoire) |
+| [`docs/adr/`](docs/adr/README.md) | Décisions d'architecture (ADR 0000 : grilles et résultats des bancs ; ADR 0001 : version définitive rédigée le 02/12/2026, à accepter) |
 | [`tools/health/`](tools/health/) | Script de ré-audit trimestriel (`scorecard.sh`, `projects.tsv`) |
 
 ## Briques principales
