@@ -21,6 +21,8 @@ Zot	project-zot/zot	stockage	oui
 ORAS	oras-project/oras	stockage	oui
 Harbor	goharbor/harbor	stockage	non
 Pulp (pulpcore)	pulp/pulpcore	stockage	non
+pulp_rpm	pulp/pulp_rpm	stockage	non
+pulp_deb	pulp/pulp_deb	stockage	non
 aptly	aptly-dev/aptly	stockage	non
 Verdaccio	verdaccio/verdaccio	stockage	non
 Athens	gomods/athens	stockage	non
