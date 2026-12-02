@@ -1,0 +1,7 @@
+# dnfpc-changelog.sh, début 2026-12-02T22:23:30Z ; entrées comptées depuis 2025-12-02
+sha256 attendu (bootstrap-liste.txt de la 05) : 1 ligne(s)
+sha256 du fichier lu : 3da2880ea5da6191bebb5f5fcdb66a807b04a58237011046d91c84db456d58bf
+paquet : python3-dnf-plugins-core-4.3.0-24.el9_7 ; construit le Tue Nov 11 22:03:42 2025 ; Rocky Enterprise Software Foundation ; Rocky Linux Build System (Peridot) <adresse retirée>
+changelog : 13 entrées en tout ; 0 depuis un an
+entrée la plus récente : 2025-10-03 ; Petr Pisar <adresse retirée> - 4.3.0-24
+# fin 2026-12-02T22:23:30Z

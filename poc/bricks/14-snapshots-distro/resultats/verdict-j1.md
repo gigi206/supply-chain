@@ -50,3 +50,12 @@
   - createrepo_c écrit des métadonnées sans rien télécharger (connaissance de l'outil, non mesurée ici), et `reposync` dépend du verdict de dnf-plugins-core.
 - **Côté deb** : pulp_deb et aptly sont actifs. La description d'aptly (« Debian repository management tool ») et son README, qui ne cite jamais rpm, vont dans le sens de l'indice du doc 00 sans le prouver.
 - **Pulp** : aucun de ses trois dépôts n'est Risqué. Mais aucun n'a de Scorecard ni de SECURITY.md dans le dépôt : le verdict de synthèse « Sain » ne tient pas sans justification.
+
+## Additif : dnf-plugins-core côté distribution, hors ligne (relevé de 2026-12-02T22:23:30Z)
+
+[Journal](dnfpc-changelog.log), [script](../dnfpc-changelog.sh). Rien n'a été téléchargé. Le paquet lu est déjà dans le cache local de la 05 : `python3-dnf-plugins-core-4.3.0-24.el9_7.noarch.rpm`, de sha256 `3da2880e…` égal à celui de [`bootstrap-liste.txt`](../../05-rpm-mock/builders/bootstrap-liste.txt). C'est donc le paquet de l'image de bootstrap de mock, que la 05 exécute.
+
+- **Construction** : par Rocky (Peridot), le 11/11/2025.
+- **Changelog** : 13 entrées en tout, **aucune depuis un an**. La plus récente date du 03/10/2025 (4.3.0-24).
+- **Lecture** : la 05 résout contre `vault/rocky/9.7` (D2 (a)), un dépôt figé qui ne reçoit plus de correctifs. Le paquet en service ne bouge donc plus. Contrairement à dnf 4 le 18/11/2026, aucun correctif de la distribution sur 12 mois n'est relevé pour ce paquet.
+- **Non mesuré** : une version plus récente dans Rocky 9.8 demanderait de joindre `dl.rockylinux.org`, ce qui sort de l'accord de J1.
