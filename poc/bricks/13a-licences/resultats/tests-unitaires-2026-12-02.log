@@ -1,0 +1,16 @@
+# test_licences.py, 2026-12-02T19:38:44Z, test_licences.py 075329ed7626e7ba27f2eb925d25aaee5ce8935e5a66c613d5e0ed78befe3ec4, licences.py c708a5bce0b67ba04af9bf6f5039718fee7bb1d21a5be71568b359413e26319a, policy.json 7406e4807b46c77eb143c71ad7fdcf56576d9b902dc2753d5afedd51ca10cda3, Python 3.13.12, sous unshare -rn, sans écriture de bytecode
+test_curation_trouvee_malgre_un_purl_ecrit_autrement (__main__.LicencesTest.test_curation_trouvee_malgre_un_purl_ecrit_autrement) ... ok
+test_entree_non_spdx_ignoree_avec_avertissement (__main__.LicencesTest.test_entree_non_spdx_ignoree_avec_avertissement) ... ok
+test_expressions_invalides (__main__.LicencesTest.test_expressions_invalides) ... ok
+test_expressions_valides_et_normalisees (__main__.LicencesTest.test_expressions_valides_et_normalisees) ... ok
+test_fichiers_et_types_exclus (__main__.LicencesTest.test_fichiers_et_types_exclus) ... ok
+test_licence_hors_politique_et_licenseref (__main__.LicencesTest.test_licence_hors_politique_et_licenseref) ... ok
+test_noassertion_est_une_erreur_et_la_curation_la_leve (__main__.LicencesTest.test_noassertion_est_une_erreur_et_la_curation_la_leve) ... ok
+test_obligation_de_sources (__main__.LicencesTest.test_obligation_de_sources) ... ok
+test_or_favorable_and_defavorable (__main__.LicencesTest.test_or_favorable_and_defavorable) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+OK
+# code 0, fin 2026-12-02T19:38:44Z
