@@ -100,6 +100,8 @@ gtx() { # dossier proxy commande…
 for c in gt0 gt1; do
   echo "  go env de $c :"; (cd "$T/$c/src" && gtx "$T/$c" "${GP[$c]}" go env GOPROXY GOSUMDB GONOSUMDB GOPRIVATE GONOPROXY GOFLAGS GOTOOLCHAIN 2>&1) | sed "s|$W|<cache>|g" | court | sed 's/^/    /'
 done
+# (note du 02/12/2026, après la relecture indépendante : cette ligne a été réécrite après n-gomod10-sec-1 sans note ; elle
+#  comptait mal les modules du proxy altéré)
 echo "  proxy altéré : fichiers sous le module $(find "$ALT/$MOD" -type f 2> /dev/null | wc -l) ; modules servis (dossiers @v) : $(find "$ALT" -type d -name '@v' | sed "s|^$ALT/||; s|/@v$||" | tr '\n' ' ')"
 echo "  ports à l'écoute : $PJ $(ss -ltn | grep -c ":$PJ ")"
 [ "$mode" = lancer ] || [ "$mode" = gt ] || { h "fin du mode sec"; exit 0; }
@@ -115,6 +117,9 @@ construire() { # cas
   timeout 1800 nix build -L --no-link --max-jobs 1 --cores 6 --print-out-paths "${DV[$1]}^*" > "$O/$1.out" 2> "$O/$1.log"; r=$?
   echo "  code $r$([ "$r" = 124 ] && echo ' (GARDE ATTEINTE)') ; durée $(( $(date +%s) - debut )) s ; lignes « building » : $(grep -c "building '/nix/store/" "$O/$1.log") ; dont T1B : $(grep -c "building '/nix/store/[a-z0-9]*-cdx-temoin-n-gosum-t1b-go-modules.drv'" "$O/$1.log") ; dont FOD de GD : $(grep -c "building '$DFG'" "$O/$1.log") ; dont dossier altéré : $(grep -c "building '$DVA'" "$O/$1.log")"
   s=$(nix-store -q --outputs "${DV[$1]}"); echo "  sortie $(echo "$s" | court) : $(etat "$s")"
+  # (note du 02/12/2026, après la relecture indépendante : ce filtre prend gnostic-models par « -mod », et son motif de
+  #  l'API, avec une espace, ne voit pas les lignes séparées par des tabulations ; les lignes dep et leurs empreintes sont
+  #  relevées en entier par n-bornes10-lecture3-1, P9. Le filtre est laissé tel quel, le journal n-gomod10-1 en dépend)
   if [ -x "$s/bin/traefik" ]; then
     echo "  go version -m (lignes du module, de l'API, mode et GOFLAGS) :"
     "$GO/bin/go" version -m "$s/bin/traefik" 2>&1 | grep -E "$MOD|google.golang.org/api |-mod|GOFLAGS|^\s+mod" | court | sed 's/^/    | /'

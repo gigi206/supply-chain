@@ -23,7 +23,11 @@ HS=$(grep -o 'premier téléchargement : sha256-[^ ]*' "$F/resultats/cdx-temoin-
 GA=$(awk '/\] NA0 :/{x=1} /\] NATC :/{x=0} x' "$F/resultats/cdx-temoin-n-npm-fetch10-1.log" | grep -o '« got: » sha256-[A-Za-z0-9+/=]*' | awk '{print $4}' | head -1)
 for v in "nat $HS" "na0 $GA"; do
   set -- $v; c=$(nix-store --print-fixed-path --recursive sha256 "$2" "cdx-temoin-n-npm-$1-npm-deps")
-  echo "  $1 : membres de l'archive de codeload :"
-  python3 -I "$D/npm-cache-lire.py" "$c/_cacache" membre codeload.github.com/kevva .json | masque | sed 's/^/    | /'
+  # (corrigé le 02/12/2026 après la relecture indépendante : le journal relecture-1 passait le suffixe « .json » et
+  #  n'affichait que package.json ; l'en-tête annonce index.js, le membre altéré par NA0)
+  for m in index.js package.json; do
+    echo "  $1 : membre $m de l'archive de codeload :"
+    python3 -I "$D/npm-cache-lire.py" "$c/_cacache" membre codeload.github.com/kevva "$m" | masque | sed 's/^/    | /'
+  done
 done
 h "fin"

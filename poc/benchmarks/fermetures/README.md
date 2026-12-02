@@ -8812,8 +8812,8 @@ Le relevé en mode sec qui précède l'accord est [cdx-temoin-n-bornes9-nettoyag
 - npm en ligne, et le code de la seconde erreur de pacote : c'est hors de la voie de Nix, puisque le crochet pose `npm_config_offline=true` (l. 120) ;
 - l'ordre entre la récupération d'une entrée git et la panique : c'est une course entre tâches parallèles, qu'un passage ne borne pas ;
 - **`importNpmLock` sur une entrée `git+https`** :
-  - son `fetchGit` lance le git du poste à l'évaluation ;
-  - le `~/.gitconfig` du poste a une section `[credential]` avec une clé `helper`, et `~/.git-credentials` existe (lecture L19 : noms de clés seulement, aucune valeur) ;
+  - son `fetchGit` lance le git du poste à l'évaluation ; *(Précisé après relecture indépendante : `fetchGit` est appelé à l'évaluation (`import-npm-lock/default.nix`, l. 66 à 74) ; qu'il passe par la configuration et l'aide d'identification de git du poste est une déduction, non journalisée.)*
+  - le `~/.gitconfig` du poste a une section `[credential]` avec une clé `helper`, et `~/.git-credentials` existe (lecture L19 : noms de clés seulement, aucune valeur) ; *(Précisé après relecture indépendante : L19 comptait la clé dans tout le fichier ; `n-bornes10-lecture3-1`, P16 : elle est à la l. 6, dans la section `[credential]`.)*
   - la requête pourrait donc porter une identité du poste ;
   - ce cas revient au propriétaire ;
 - peirates lui-même, et la forme à attributs structurés : la recette de banc n'a pas `__structuredAttrs`, peirates si.
@@ -8832,7 +8832,7 @@ Le relevé en mode sec qui précède l'accord est [cdx-temoin-n-bornes9-nettoyag
 
 **Lectures**, sans privilège ni réseau : script [`n-bornes10-lecture.sh`](cdx-temoins/n-bornes10-lecture.sh), journaux 1 à 5. **Le journal [cdx-temoin-n-bornes10-lecture-5](resultats/cdx-temoin-n-bornes10-lecture-5.log) fait foi.** Les précédents ont servi à corriger le script, chaque fois par une note datée :
 - le journal 1 ne voyait pas les consultations directes de sum.golang.org (motif) ;
-- les journaux 2 et 3 ajoutent des lectures ;
+- les journaux 2 et 3 ajoutent des lectures ; *(Corrigé après relecture indépendante : le journal 4 en ajoute aussi, L17 à L19.)*
 - le journal 4 ne décodait pas la casse codée des chemins (`%21`).
 
 Ce qu'elles donnent :
@@ -8840,18 +8840,18 @@ Ce qu'elles donnent :
 - **L2, L10, L15 : pourquoi GG ne passe pas par `direct`** (lu, cohérent avec GG, non mesuré à part) :
   - `QueryPattern` lance la requête de tous les candidats à l'intérieur d'un seul `TryProxies` (`query.go`, l. 780 à 826) ;
   - les candidats sont interrogés en parallèle sous un même proxy (l. 868 à 890) ;
-  - dès qu'un module est trouvé, les autres erreurs ne deviennent pas l'erreur de retour (l. 941 à 952, puis 961 à 980). Les « 404 » sont dans ce cas ;
+  - dès qu'un module est trouvé, les autres erreurs ne deviennent pas l'erreur de retour (l. 941 à 952, puis 961 à 980). Les « 404 » sont dans ce cas ; *(Corrigé après relecture indépendante : un « 404 » est `fs.ErrNotExist` (`web/api.go`, l. 72 et 73) ; il passe par la branche `notExistErr` (`query.go`, l. 933 à 936), et ne devient l'erreur de retour que si rien n'est trouvé (l. 961, 973 et 974). Les l. 941 à 952 concernent les erreurs non classées. La conclusion tient (`n-bornes10-lecture3-1`, P8).)*
   - `TryProxies` rend la main au premier proxy sans erreur (`proxy.go`, l. 163 à 165).
 
   `google.golang.org/api` étant trouvé chez proxy.golang.org, `direct` n'est jamais essayé.
 - **L3, L15, L17 : les versions plus récentes consultées** (lu et rapproché) :
   - `CheckRetractions` (`modfile.go`, l. 213 à 217) et `CheckDeprecation` (l. 321 à 325) cherchent la dernière version du module et chargent son `go.mod` ;
-  - GG a demandé 1 505 fichiers `.mod`. Parmi ceux pris à une autre version que celle de `go.mod`, 1 093 ont leur ligne `/go.mod` au `go.sum` d'origine. **Exactement quatre ne l'ont pas** : `cloud.google.com/go/auth` v0.24.5, `github.com/googleapis/enterprise-certificate-proxy` v0.3.26, `google.golang.org/api` v0.317.0, et une version plus récente de `google.golang.org/genproto/googleapis/rpc` ;
+  - GG a demandé 1 505 fichiers `.mod`. Parmi ceux pris à une autre version que celle de `go.mod`, 1 093 ont leur ligne `/go.mod` au `go.sum` d'origine. **Exactement quatre ne l'ont pas** : `cloud.google.com/go/auth` v0.24.5, `github.com/googleapis/enterprise-certificate-proxy` v0.3.26, `google.golang.org/api` v0.317.0, et une version plus récente de `google.golang.org/genproto/googleapis/rpc` ; *(Précisé après relecture indépendante : « à une autre version que celle de `go.mod` » compte aussi les modules absents de `go.mod` (`n-bornes10-lecture.sh`, l. 114 et 115).)*
   - chacun est consulté une fois dans la base de sommes, sur deux lignes « # get » ;
   - lequel des deux contrôles les demande n'est pas distingué.
 - **L5, L12, version 2 du récupérateur** :
   - les packuments sont demandés à `https://registry.npmjs.org` (`main.rs`, l. 147), pour chaque nom qui a une version parmi les paquets mis au cache (l. 431 à 447) ;
-  - leurs versions sont filtrées sur celles du verrou (l. 100 à 102) ;
+  - leurs versions sont filtrées sur celles du verrou (l. 100 à 102) ; *(Corrigé après relecture indépendante : filtrées sur les versions des paquets mis au cache (`main.rs`, l. 436 à 447), et non sur celles du verrou ; `debug` 4.3.4 est au verrou, mais hors du cache.)*
   - `.fetcher-version` est écrit (l. 476 à 479).
 
   Le verrou NR a 63 noms distincts parmi les entrées avec version et `resolved` (L9). `node_modules/debug` 4.3.4, sans `resolved`, n'est pas mis au cache. Le packument de `debug` ne garderait donc que 2.6.9 (prédit, mesuré dans la copie).
@@ -8903,7 +8903,7 @@ Ce qu'elles donnent :
 
 **Passages à sec** :
 - `gomod` :
-  - `n-gomod10-sec-1` : conforme, sauf deux défauts d'écriture, corrigés par une note datée. La comparaison de la FOD de GD à V0 lisait un champ absent (attributs structurés), et le compte des modules du proxy altéré était mal formé ;
+  - `n-gomod10-sec-1` : conforme, sauf deux défauts d'écriture, corrigés par une note datée. La comparaison de la FOD de GD à V0 lisait un champ absent (attributs structurés), et le compte des modules du proxy altéré était mal formé ; *(Corrigé après relecture indépendante : une seule note datée a été posée à ce moment ; la réécriture du compte des modules du proxy altéré a reçu la sienne après la relecture.)*
   - `n-gomod10-sec-2` : conforme.
     - T1B recalculée égale à celle du journal `n-gosum4-1`.
     - GH0 ne diffère de la recette d'origine que par `name`, `pname`, `version`, `out`, `src` et `preBuild` ; GH1, en plus, par `goModules`. `GOFLAGS` reste « -trimpath ».
@@ -8911,9 +8911,9 @@ Ce qu'elles donnent :
     - La FOD de GD est sous V0.
     - Les deux GT ont `GOPROXY` en `file://` seulement et `GOSUMDB=off`.
 - npm :
-  - `n-npm-fetch10-sec-1` : conforme, sauf le contrôle de NR0. Il recalculait NR0 avec le proxy de cette passe, alors que l'adresse du proxy est écrite dans la dérivation. Corrigé par une note datée ;
+  - `n-npm-fetch10-sec-1` : conforme, sauf le contrôle de NR0. Il recalculait NR0 avec le proxy de cette passe, alors que l'adresse du proxy est écrite dans la dérivation. Corrigé par une note datée ; *(Précisé après relecture indépendante : la ligne d'IRT a aussi été réécrite entre les deux passages, sans note (posée après la relecture) ; son compte final vaut toujours 0, `grep` sans `-E`, et n'est pas lu. IR1C n'a pas eu de passage à sec, et ses téléchargements ne sont pas relevés.)*
   - `n-npm-fetch10-sec-2` : conforme.
-    - NR0 et NRC de la huitième passe sont recalculées égales.
+    - NR0 et NRC de la huitième passe sont recalculées égales. *(Précisé après relecture indépendante : la comparaison du passage à sec ne portait que sur un préfixe de 8 caractères ; `n-bornes10-lecture3-1`, P11, la refait en chemin complet : égales.)*
     - NV2 ne diffère de NR0 que par `NPM_FETCHER_VERSION` (« 2 ») et le nom ; NA0 ne diffère de NAT que par le nom et le crochet (le proxy).
     - `SSL_CERT_FILE` de NAT vaut `/no-cert-file.crt`.
     - Les verrous SA, NR et NR d'origine sont égaux à ceux de la huitième passe.
@@ -8979,7 +8979,7 @@ Leur effacement sera demandé après les verdicts.
 
 NAT et NA0 ouvrent chacun **un tunnel vers github.com**, prédit à 0. La cause est dans le verrou du corpus (R1, R2) :
 - l'entrée `node_modules/npm-without-deps` est une archive GitHub à adresse https, avec intégrité ;
-- github.com y répond par une redirection 302, suivie d'une réponse 200 de codeload.
+- github.com y répond par une redirection 302, suivie d'une réponse 200 de codeload. *(Précisé après relecture indépendante : la redirection n'est mesurée que dans NA0, par le proxy à terminaison TLS (R2) ; pour NAT, le proxy journal ne voit que le tunnel, et elle est déduite du même verrou.)*
 
 Le cadrage n'avait pas relu les hôtes du verrou SA.
 
@@ -9004,25 +9004,25 @@ Le cadrage n'avait pas relu les hôtes du verrou SA.
 
 **Ce que la passe établit**, sans recommandation :
 - `gomod` :
-  - **`-mod=mod` posé par un crochet du shell** a le même effet que par `overrideAttrs` (GM1). La recette de banc est sans attributs structurés ; son consommateur de la FOD de T1B accepte l'altération jusqu'au binaire.
-    - Les cinq conditions de GM1 restent les mêmes ; seule la forme qui pose `-mod=mod` change.
+  - **`-mod=mod` posé par un crochet du shell** a le même effet que par `overrideAttrs` (GM1). La recette de banc est sans attributs structurés ; son consommateur de la FOD de T1B accepte l'altération jusqu'au binaire. *(Précisé après relecture indépendante : le crochet est lui-même ajouté par `overrideAttrs` (`n-gomod10.nix`) ; les deux formes diffèrent par `env.GOFLAGS` (GM1) contre un `export` dans `preBuild` (GH1).)*
+    - Les cinq conditions de GM1 restent les mêmes ; seule la forme qui pose `-mod=mod` change. *(Précisé après relecture indépendante : c'est une déduction. Sous la forme du crochet, seule la configuration où les cinq sont réunies est mesurée (GH1, avec son témoin GH0) ; leur nécessité n'y est pas remesurée.)*
     - Rien n'est mesuré sur peirates elle-même.
-  - **Mode `vendor`** : un dossier `vendor` altéré est accepté par le consommateur, et son code s'exécute.
+  - **Mode `vendor`** : un dossier `vendor` altéré est accepté par le consommateur, et son code s'exécute. *(Précisé après relecture indépendante : seul un fichier **ajouté**, dont `init` écrit une marque, est mesuré ; un fichier modifié ne l'est pas. L14 ne lisait `checkVendorConsistency` que jusqu'à la l. 200 ; `n-bornes10-lecture3-1`, P7, la lit jusqu'à sa fin (l. 284) : les erreurs n'y portent que sur `modules.txt`, `go.mod` et les remplacements, aucune sur le contenu.)*
     - go ne compare que `vendor/modules.txt` à `go.mod` (L14).
-    - En mode `vendor`, le binaire ne porte aucune empreinte `h1` des modules : l'altération ne se voit pas dans `go version -m`.
+    - En mode `vendor`, le binaire ne porte aucune empreinte `h1` des modules : l'altération ne se voit pas dans `go version -m`. *(Précisé après relecture indépendante : le journal `n-gomod10-1` n'en montrait que deux lignes, son filtre étant défectueux (note datée dans `n-gomod10.sh`). `n-bornes10-lecture3-1`, P9 : 0 empreinte `h1` sur 367 lignes `dep` pour GD0 et GD1, dont les `go version -m` sont identiques ; 364 sur 367 pour GH0 et GH1. La marque est dans le binaire de GD1 (1 occurrence), pas dans celui de GD0.)*
     - Le dossier altéré est ici une dérivation ordinaire écrite par le banc. Aucune voie mesurée ne le produit par la FOD en mode `vendor` (GV0 et GV2, huitième passe).
   - **`go get` aux conditions de T1B** (`GOSUMDB=off`, proxy altéré d'abord, sans `direct`) écrit au `go.sum` le h1 du zip altéré, sans réseau.
 
-    La commande que go propose ne rétablit donc la ligne d'origine que si le proxy sert le contenu d'origine (GT0) ou si la base de sommes est consultée (GG, huitième passe).
+    La commande que go propose ne rétablit donc la ligne d'origine que si le proxy sert le contenu d'origine (GT0) ou si la base de sommes est consultée (GG, huitième passe). *(Corrigé après relecture indépendante : go écrit au `go.sum` l'empreinte du zip reçu (`fetch.go`, l. 476 et 480) ; la base de sommes ne fait que la vérifier (l. 889 à 893), et un écart y donne « checksum mismatch » (l. 977 et 978) (`n-bornes10-lecture3-1`, P1). Avec un proxy altéré et la base consultée, l'attendu est donc un refus, pas la ligne d'origine ; ce n'est pas mesuré. La ligne d'origine n'est mesurée qu'avec le contenu d'origine (GT0, et GG, où les deux conditions étaient réunies).)*
   - **GG** : l'absence de `direct` et les quatre consultations de versions plus récentes sont expliquées par lecture (cadrage). Ce n'est pas mesuré à part.
 - npm :
   - **Entrée git hébergée** :
-    - Son archive est prise chez codeload. Elle est mise au cache sans intégrité tirée du verrou ; le cache calcule seulement l'empreinte de contenu de ce qu'il reçoit. Le crochet retire ensuite l'intégrité du verrou.
+    - Son archive est prise chez codeload. Elle est mise au cache sans intégrité tirée du verrou ; le cache calcule seulement l'empreinte de contenu de ce qu'il reçoit. Le crochet retire ensuite l'intégrité du verrou. *(Corrigé après relecture indépendante : le cache reçoit l'archive réarchivée par `prefetch-npm-deps`, 1 971 octets (relecture R4, journal [cdx-temoin-n-bornes10-relecture-2](resultats/cdx-temoin-n-bornes10-relecture-2.log)), et non les 2 112 octets reçus de codeload (R2).)*
     - Une altération en transit change l'empreinte de la FOD : sous HS, Nix refuse (NA0).
     - Mais la copie sous son « got: » est installée sans erreur, et le fichier altéré est dans `node_modules` (NA1).
-    - Pour une archive du registre, la même forme était refusée par npm sur l'intégrité du verrou (NC1, sixième passe). Pour l'entrée git, rien ne contrôle l'archive en dehors de l'empreinte de la FOD.
+    - Pour une archive du registre, la même forme était refusée par npm sur l'intégrité du verrou (NC1, sixième passe). Pour l'entrée git, rien ne contrôle l'archive en dehors de l'empreinte de la FOD. *(Corrigé après relecture indépendante : la même forme, gzip recompressé, sur une archive du registre, c'est NIC1 (septième passe), refusée par npm (« seems to be corrupted ») et dont le code `EINTEGRITY` est relevé par NE2 (huitième passe). NC1 portait sur un bit inversé dans le flux compressé, refusé d'abord par zlib (`n-bornes10-lecture3-1`, P2). Portée de « rien ne contrôle » : une seule forme d'altération, la version 1 du récupérateur, `npm ci` hors ligne et une empreinte réelle ; sous une empreinte fausse, le client vérifie TLS avec le paquet d'autorités (`prefetch-npm-deps/default.nix`, l. 319 à 330).)*
   - **Version 2 du récupérateur** :
-    - les packuments sont demandés à registry.npmjs.org pour 63 noms, et filtrés sur les versions du verrou ;
+    - les packuments sont demandés à registry.npmjs.org pour 63 noms, et filtrés sur les versions du verrou ; *(Corrigé après relecture indépendante : sur les versions des paquets mis au cache, voir la note du cadrage.)*
     - une entrée sans `resolved` reste hors du cache, et le packument mis au cache ne porte pas sa version ;
     - npm échoue en `ETARGET` (NVC), là où la version 1 échouait en `ENOTCACHED` (NRC).
   - **`importNpmLock`** :
@@ -9042,9 +9042,9 @@ Le cadrage n'avait pas relu les hôtes du verrou SA.
   - l'ordre entre la récupération d'une entrée git et la panique ;
   - npm en ligne, et le code de la seconde erreur de pacote ;
   - `importNpmLock` sur une entrée `git+https` : **non lancé**, à cause de l'aide d'identification de git sur le poste. Revient au propriétaire ;
-  - une archive GitHub à adresse https, comme `npm-without-deps`, altérée en transit. Elle a une intégrité au verrou : un refus par npm comme NC1 est attendu, mais pas mesuré.
+  - une archive GitHub à adresse https, comme `npm-without-deps`, altérée en transit. Elle a une intégrité au verrou : un refus par npm comme NC1 est attendu, mais pas mesuré. *(Corrigé après relecture indépendante : comme NIC1, et non NC1.)*
 
-**Copies de banc** (relevé à sec [cdx-temoin-n-bornes10-nettoyage-sec-1](resultats/cdx-temoin-n-bornes10-nettoyage-sec-1.log), script [`n-bornes10-nettoyage.sh`](cdx-temoins/n-bornes10-nettoyage.sh)) : 15 chemins, 1 727 210 985 octets selon `du`. Les chemins valides ont 0 racine et 0 référent hors de la liste.
+**Copies de banc** (relevé à sec [cdx-temoin-n-bornes10-nettoyage-sec-1](resultats/cdx-temoin-n-bornes10-nettoyage-sec-1.log), script [`n-bornes10-nettoyage.sh`](cdx-temoins/n-bornes10-nettoyage.sh)) : 15 chemins, 1 727 210 985 octets selon `du`. Les chemins valides ont 0 racine et 0 référent hors de la liste. *(Corrigé après relecture indépendante : 16 chemins, 1 727 235 146 octets selon `du`. S'ajoute la sortie des sources de `importNpmLock` construite par IR1C (`…-npm-yarn-registry-test-1.0.0-sources`, 24 161 octets), relevé [cdx-temoin-n-bornes10-nettoyage-sec-2](resultats/cdx-temoin-n-bornes10-nettoyage-sec-2.log). Celle du verrou d'origine date du 01/12 ; elle n'est pas de cette passe et reste hors liste.)*
 - `gomod` :
   - la sortie de T1B, reconstruite, au module altéré ;
   - la FOD de GD ;
@@ -9057,6 +9057,70 @@ Le cadrage n'avait pas relu les hôtes du verrou SA.
   - l'original invalide de NV2 et sa copie ;
   - la sortie d'IRT.
 
-**Leur effacement est à demander.** Les dossiers `n-gomod10` et `n-npm-fetch10` sous `~/.cache` sont gardés : `n-bornes10-relecture.sh` les relit.
+**Leur effacement est à demander.** Les dossiers `n-gomod10` et `n-npm-fetch10` sous `~/.cache` sont gardés : `n-bornes10-relecture.sh` les relit. *(Corrigé après relecture indépendante : le rejeu de GT en mode `gt` a refait le dossier `n-gomod10` (`rm -rf`, `n-gomod10.sh`, l. 21) et effacé les sorties brutes de GH0, GH1, GD0 et GD1 ; `n-gomod10/sorties` ne garde que celles de GT et les descriptions de dérivations (`n-bornes10-lecture3-1`, P3). Les verdicts de GH et GD reposent sur le journal `n-gomod10-1`, sur le store et sur `n-bornes10-lecture3-1`, P9, qui relit les binaires.)*
+
+**Aucune recommandation.**
+
+### Corrections après relecture indépendante (02/12/2026, 08:57:28 UTC)
+
+**Relecture** : le conseiller, disponible avant le cadrage, était indisponible pour la relecture finale. Un sous-agent a relu les deux sections ci-dessus en lecture seule, face aux journaux, aux scripts, aux sorties brutes, au store et aux sources. Il a relevé **20 points**, dont 7 de gravité moyenne et aucun de gravité forte. **Aucun ne contredit un verdict du tableau.**
+
+Chaque point a été vérifié. Ce qui n'était pas journalisé l'est maintenant :
+- [`n-bornes10-lecture3.sh`](cdx-temoins/n-bornes10-lecture3.sh), journal [cdx-temoin-n-bornes10-lecture3-1](resultats/cdx-temoin-n-bornes10-lecture3-1.log), sans réseau ni construction (évaluations seulement) ;
+- la relecture R4 refaite, [cdx-temoin-n-bornes10-relecture-2](resultats/cdx-temoin-n-bornes10-relecture-2.log) ;
+- le relevé à sec des copies, refait : [cdx-temoin-n-bornes10-nettoyage-sec-2](resultats/cdx-temoin-n-bornes10-nettoyage-sec-2.log).
+
+Les notes en italique des deux sections portent les corrections. Les scripts touchés portent une note datée.
+
+**Gravité moyenne** :
+1. **`go get` et base de sommes.** La phrase « ou si la base de sommes est consultée » n'était appuyée par rien. go écrit l'empreinte du zip reçu, et la base de sommes ne fait que la vérifier (P1). Avec un proxy altéré et la base consultée, l'attendu est un refus ; ce n'est pas mesuré.
+2. **Mauvaise référence.** La même forme d'altération sur une archive du registre, c'est NIC1 (septième passe) et NE2 (huitième), pas NC1 (P2). La portée de « rien ne contrôle l'archive » est bornée : une forme d'altération, la version 1 du récupérateur, `npm ci` hors ligne, empreinte réelle.
+3. **Sorties brutes de GH et GD effacées par le rejeu de GT** en mode `gt` (P3). Les verdicts reposent sur le journal 1, le store, et P9, qui relit les binaires.
+4. **« Rien ne contrôle »** était plus large que le mesuré (voir 2).
+5. **Packuments filtrés** sur les versions des paquets mis au cache, non sur celles du verrou.
+6. **Les cinq conditions de GM1 sous la forme du crochet** : c'est une déduction. Seule la configuration où elles sont réunies est mesurée.
+7. **Mode `vendor`** : seul un fichier ajouté est mesuré. `checkVendorConsistency`, lu jusqu'à sa fin (P7), ne contrôle aucun contenu.
+
+**Gravité faible** :
+8. Le « 404 » passe par la branche `notExistErr` (P8). La conclusion sur `direct` tient.
+9. L'absence d'empreinte `h1` en mode `vendor` est maintenant journalisée (P9) : 0 sur 367 lignes `dep` pour GD0 et GD1, contre 364 sur 367 pour GH0 et GH1.
+10. Il y a **16 copies de banc, et non 15** : s'y ajoutent les sources de `importNpmLock` construites par IR1C.
+11. NR0 et NRC de la huitième passe sont égales en chemin complet (P11).
+12. Changements de scripts non notés : la ligne du proxy altéré dans `n-gomod10.sh`, et celle d'IRT dans `n-npm-fetch10.sh`, dont le compte vaut toujours 0. IR1C n'a pas eu de passage à sec. Le filtre de `go version -m` dans `n-gomod10.sh` est défectueux. Tout cela porte une note datée.
+13. Le journal de lecture 4 ajoutait aussi des lectures.
+14. Le cache reçoit l'archive réarchivée (1 971 octets), non celle reçue de codeload (2 112 octets).
+15. Le compte de L17 inclut les modules absents de `go.mod`.
+16. La clé `helper` est bien dans la section `[credential]` (P16). Que `fetchGit` passe par l'aide d'identification de git est une déduction.
+17. La redirection 302 n'est mesurée que dans NA0. Pour NAT, elle est déduite. R4 affiche maintenant `index.js`.
+18. Le crochet est lui-même ajouté par `overrideAttrs` : les deux formes diffèrent par `env.GOFLAGS` contre un `export` dans `preBuild`.
+19. NV2 et NVC n'ont pas de témoin apparié (verrou d'origine en version 2) : ajouté aux restes.
+20. Des restes manquaient : ils sont ajoutés ci-dessous.
+
+**Restent non mesurés**, mis à jour, sans prétendre à l'exhaustivité :
+- la FOD elle-même sous un DNS ou un pare-feu changés, et l'environnement du processus démon : **privilège** ;
+- le paquet privé de yarn 4 : **borne composée, non lancée** ;
+- `gomod` :
+  - le lien avec storage.googleapis.com **dans la FOD** de GPX et GPY ;
+  - `-mod=mod` sur peirates elle-même, sous attributs structurés, et la nécessité des cinq conditions sous la forme du crochet ;
+  - `go get` sous `GONOSUMDB` ou `GOPRIVATE`, et avec un proxy altéré et la base de sommes consultée ;
+  - une voie qui produirait un dossier `vendor` altéré, par exemple un dossier `vendor/` dans la source avec `vendorHash = null`, et un fichier modifié plutôt qu'ajouté ;
+  - l'absence de `direct` dans GG, lue seulement, et lequel des deux contrôles demande les versions plus récentes ;
+- npm :
+  - l'ordre entre la récupération d'une entrée git et la panique ;
+  - npm en ligne, et le code de la seconde erreur de pacote ;
+  - une archive GitHub à adresse https, comme `npm-without-deps`, altérée en transit ;
+  - l'archive d'une entrée git altérée, sous une autre forme, en version 2 du récupérateur, ou avec `npm ci` en ligne ;
+  - un témoin apparié de NV2 et NVC (verrou d'origine en version 2) ;
+  - `importNpmLock` sur une entrée `git+https` : **non lancé**, à cause de l'aide d'identification de git du poste.
+
+**Ce qui revient au propriétaire** :
+- deb et rpm ;
+- la place dans la plateforme, et l'usage par les briques 05 et 06 ;
+- `NIX_HASHED_MIRRORS` par l'environnement du démon ;
+- la décision M2 ;
+- `importNpmLock` sur une entrée `git+https`, à lancer ou non sous une configuration de git qui n'a pas d'aide d'identification ;
+- toute poussée.
+
+L'effacement des 16 copies de banc reste **à demander**.
 
 **Aucune recommandation.**

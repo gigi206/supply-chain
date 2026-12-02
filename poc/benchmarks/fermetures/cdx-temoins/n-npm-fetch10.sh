@@ -111,6 +111,9 @@ echo "  consommateur sans versionRecup ni journal : NIX_NPM_FETCHER_VERSION « $
 for d in "$DNT" "$DNA" "$DV2"; do echo "  à sec, $(echo "$d" | court) : « $(nix build --dry-run "$d^*" 2>&1 | grep -A3 -E 'will be (built|fetched)' | court | tr '\n' ' ') »"; done
 IRX() { nix eval --impure --raw --expr "(import $D/npm.nix { src = \"$1\"; }).$2.drvPath" 2>> "$O/eval.err"; }
 DIT=$(IRX "$T/src" modules)
+# (note du 02/12/2026, après la relecture indépendante : cette ligne a été réécrite après n-npm-fetch10-sec-1 sans note ;
+#  le compte final, fait par grep sans -E sur une alternative, vaut toujours 0 et n'est pas lu. IR1C n'a pas eu de passage
+#  à sec ; sa dérivation n'existe qu'après l'évaluation d'IR1)
 echo "  IRT : $(echo "$DIT" | court) ; à sec : « $(nix build --dry-run "$DIT^*" 2>&1 | grep -A2 -E 'will be (built|fetched)' | court | tr '\n' ' ' | cut -c1-300) » ; chemins à récupérer ou construire : $(nix build --dry-run "$DIT^*" 2>&1 | grep -c '^ *(/nix/store/|/nix/store)')"
 echo "  stderr de nix eval (lignes distinctes) :"; sort -u "$O/eval.err" | court | cut -c1-200 | sed 's/^/    | /'
 echo "  ports à l'écoute : $PP $(ss -ltn | grep -c ":$PP ") ; $PJ $(ss -ltn | grep -c ":$PJ ")"

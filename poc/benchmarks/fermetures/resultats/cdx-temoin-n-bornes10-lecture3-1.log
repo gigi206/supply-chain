@@ -1,0 +1,265 @@
+2026-12-02T08:54:57Z
+[2026-12-02T08:54:57Z] P1 : go, empreinte écrite au go.sum et base de sommes
+       470	// hashZip reads the zip file opened in f, then writes the hash to ziphashfile,
+       471	// overwriting that file if it exists.
+       472	//
+       473	// If the hash does not match go.sum (or the sumdb if enabled), hashZip returns
+       474	// an error and does not write ziphashfile.
+       475	func hashZip(f *Fetcher, mod module.Version, zipfile, ziphashfile string) (err error) {
+       476		hash, err := dirhash.HashZip(zipfile, dirhash.DefaultHash)
+       477		if err != nil {
+       478			return err
+       479		}
+       480		if err := checkModSum(f, mod, hash); err != nil {
+       481			return err
+       482		}
+       483		hf, err := lockedfile.Create(ziphashfile)
+       484		if err != nil {
+       485			return err
+       486		}
+       487		defer func() {
+       488			if closeErr := hf.Close(); err == nil && closeErr != nil {
+       489				err = closeErr
+       490			}
+       491		}()
+       492		if err := hf.Truncate(int64(len(hash))); err != nil {
+       493			return err
+       494		}
+       495		if _, err := hf.WriteAt([]byte(hash), 0); err != nil {
+       496			return err
+       497		}
+       498		return nil
+       499	}
+       500	
+       863	func checkModSum(f *Fetcher, mod module.Version, h string) error {
+       864		// We lock goSum when manipulating it,
+       865		// but we arrange to release the lock when calling checkSumDB,
+       866		// so that parallel calls to checkModHash can execute parallel calls
+       867		// to checkSumDB.
+       868	
+       869		// Check whether mod+h is listed in go.sum already. If so, we're done.
+       870		f.mu.Lock()
+       871		inited, err := f.initGoSum()
+       872		if err != nil {
+       873			f.mu.Unlock()
+       874			return err
+       875		}
+       876		done := inited && haveModSumLocked(f, mod, h)
+       877		if inited {
+       878			st := f.sumState.status[modSum{mod, h}]
+       879			st.used = true
+       880			f.sumState.status[modSum{mod, h}] = st
+       881		}
+       882		f.mu.Unlock()
+       883	
+       884		if done && mod.Path != "golang.org/toolchain" {
+       885			return nil
+       886		}
+       887	
+       888		// Consult checksum database if appropriate.
+       889		if useSumDB(mod) {
+       890			// Calls base.Fatalf if mismatch detected.
+       891			if err := checkSumDB(mod, h); err != nil {
+       892				return err
+       893			}
+       894		}
+       895	
+       896		if done {
+       897			return nil
+       898		}
+       899	
+       900		// Add mod+h to go.sum, if it hasn't appeared already.
+       946	func addModSumLocked(f *Fetcher, mod module.Version, h string) {
+       947		if haveModSumLocked(f, mod, h) {
+       948			return
+       949		}
+       950		if len(f.sumState.m[mod]) > 0 {
+       951			fmt.Fprintf(os.Stderr, "warning: verifying %s@%s: unknown hashes in go.sum: %v; adding %v"+hashVersionMismatch, mod.Path, mod.Version, strings.Join(f.sumState.m[mod], ", "), h)
+       952		}
+       953		f.sumState.m[mod] = append(f.sumState.m[mod], h)
+       954	}
+       955	
+       956	// checkSumDB checks the mod, h pair against the Go checksum database.
+       957	// It calls base.Fatalf if the hash is to be rejected.
+       958	func checkSumDB(mod module.Version, h string) error {
+       959		modWithoutSuffix := mod
+       960		noun := "module"
+       961		if before, found := strings.CutSuffix(mod.Version, "/go.mod"); found {
+       962			noun = "go.mod"
+       963			modWithoutSuffix.Version = before
+       964		}
+       965	
+       966		db, lines, err := lookupSumDB(mod)
+       967		if err != nil {
+       968			return module.VersionError(modWithoutSuffix, fmt.Errorf("verifying %s: %v", noun, err))
+       969		}
+       970	
+       971		have := mod.Path + " " + mod.Version + " " + h
+       972		prefix := mod.Path + " " + mod.Version + " h1:"
+       973		for _, line := range lines {
+       974			if line == have {
+       975				return nil
+       976			}
+       977			if strings.HasPrefix(line, prefix) {
+       978				return module.VersionError(modWithoutSuffix, fmt.Errorf("verifying %s: checksum mismatch\n\tdownloaded: %v\n\t%s: %v"+sumdbMismatch, noun, h, db, line[len(prefix)-len("h1:"):]))
+       979			}
+       980		}
+       981		return module.VersionError(modWithoutSuffix, fmt.Errorf("verifying %s: checksum missing from sumdb response"+sumdbAbsent, noun))
+       982	}
+       983	
+       984	// Sum returns the checksum for the downloaded copy of the given module,
+       985	// if present in the download cache.
+[2026-12-02T08:54:57Z] P2 : README, NC1, NIC1, NV9, NE1, NE2
+    7941:| NC1 | **code 1** ; 1 « building » (NC1 seule) ; « Validating consistency » 1, « npmDepsHash is out of date » 0, **« Fixing lockfile » 0**, « Making cache writable » 1, « Installing dependencies » 1, **au moins une « seems to be corrupted »
+    7985:| NC1 | **code 1** ; 1 « building » ; « Validating consistency » 1, « out of date » 0, **« Fixing lockfile » 0**, « Making cache writable » 1, « Installing dependencies » 1, **au moins une « seems to be corrupted » qui nomme `debug`**, au mo
+    8219:| NV9 | verrou d'origine, empreinte réelle NH, nom neuf, proxy en mode gzip | code 1 ; « hash mismatch » ≥ 1 ; `got:` G9 différente de NH et de G5 ; une ligne ALTÉRÉ et une MEMBRE ; copie valide sous G9, dériveur NV9 ; au cache, un fichier égal 
+    8221:| NIC1 | consommateur, `npmDeps` = FOD de NV9 sous G9 | code ≠ 0 ; « seems to be corrupted » ≥ 1, au nom de `debug` ; « zlib » 0 et « TAR_ » 0 ; `ENOTCACHED` ≥ 1 ; « npm failed to install dependencies » 1 ; sortie absente |
+    8267:| NV9 | code 1, G9 ≠ NH et ≠ G5, copie valide sous G9, un fichier du cache égal au corps altéré | **tenu** : code 1, « hash mismatch » 1, G9 = `sha256-n46Q9Y6t…`, différente de NH et de G5 ; 66 réponses 200, conformes au verrou ; 1 altératio
+    8269:| NIC1 | refus ; « seems to be corrupted » ≥ 1 ; « zlib » 0 ; « TAR_ » 0 ; `ENOTCACHED` ≥ 1 ; sortie absente | **tenu** : code 1 ; « seems to be corrupted » 2, au nom de `debug` et de l'intégrité du verrou (« Refreshing cache », puis « Tr
+    8499:| NE2 | lecture de cette copie par le cacache de npm, à l'intégrité de debug et à celle d'une entrée témoin |
+    8500:| NE1 | NIC1 avec le journal complet de npm (`npm_config_loglevel=silly`, fichiers `_logs` écrits au journal sur un échec) |
+    8534:| NE2 | fichier au chemin de l'intégrité de debug présent, 13 254 octets ; lecture en flux : code `EINTEGRITY`, message « … integrity checksum failed when using sha512 … » ; lecture entière : code `EINTEGRITY`, message « Integrity verification 
+    8535:| NE1 | code 1 ; « seems to be corrupted » 2 ; « no local data for » au moins 1 ; **`EINTEGRITY` 0, journal complet de npm compris** ; « integrity checksum failed » 0 ; « Integrity verification failed » 0 ; `ENOTCACHED` au moins 1 ; au moins un fi
+    8594:| NE2 | fichier présent, 13 254 octets ; `EINTEGRITY` en flux et en lecture entière ; témoin lu sans erreur | **tenu** : fichier au chemin de l'intégrité de debug présent, 13 254 octets, sha512 `28c862fa…` ; flux : code `EINTEGRITY`, « sha512-PRW
+    8595:| NE1 | code 1 ; « seems to be corrupted » 2 ; « no local data for » ≥ 1 ; `EINTEGRITY` 0, journal complet compris ; `ENOTCACHED` ≥ 1 ; journal de npm écrit ; sortie absente | **écart de compte, sans effet sur le verdict** : « seems to be corru
+    8021:- le refus de NC1 passe d'abord par zlib : **le contrôle d'intégrité seul n'est pas isolé**. Une altération qui garde un flux gzip valide (par exemple dans l'en-tête, hors de tout contrôle
+    8102:  - **le contrôle d'intégrité seul n'est pas isolé** : le bit inversé casse d'abord la décompression.
+[2026-12-02T08:54:57Z] P3 : dossier n-gomod10/sorties après le rejeu en mode gt
+  fichiers : base.json eval.err fodgd.json gd0.json gd1.json gh0.json gh1.json gosum4-sec.log gt0.log gt0.out gt1.log gt1.out journal-gt0.log journal-gt1.log va.json 
+    21:chmod -R u+w "$T" 2> /dev/null; rm -rf "$T"; mkdir -p "$O"
+[2026-12-02T08:54:57Z] P7 : go, fin de checkVendorConsistency
+       200		describe := func(m module.Version) string {
+       201			if m.Version == "" {
+       202				return m.Path
+       203			}
+       204			return m.Path + "@" + m.Version
+       205		}
+       206	
+       207		// We need to verify *all* replacements that occur in modfile: even if they
+       208		// don't directly apply to any module in the vendor list, the replacement
+       209		// go.mod file can affect the selected versions of other (transitive)
+       210		// dependencies
+       211		seenrep := make(map[module.Version]bool)
+       212		checkReplace := func(replaces []*modfile.Replace) {
+       213			for _, r := range replaces {
+       214				if seenrep[r.Old] {
+       215					continue // Don't print the same error more than once
+       216				}
+       217				seenrep[r.Old] = true
+       218				rNew, modRoot, replacementSource := replacementFrom(ld, r.Old)
+       219				rNewCanonical := canonicalizeReplacePath(ld, rNew, modRoot)
+       220				vr := vendorMeta[r.Old].Replacement
+       221				if vr == (module.Version{}) {
+       222					if rNewCanonical == (module.Version{}) {
+       223						// r.Old is not actually replaced. It might be a main module.
+       224						// Don't return an error.
+       225					} else if pre114 && (r.Old.Version == "" || vendorVersion[r.Old.Path] != r.Old.Version) {
+       226						// Before 1.14, modules.txt omitted wildcard replacements and
+       227						// replacements for modules that did not have any packages to vendor.
+       228					} else {
+       229						vendErrorf(r.Old, "is replaced in %s, but not marked as replaced in vendor/modules.txt", base.ShortPath(replacementSource))
+       230					}
+       231				} else if vr != rNewCanonical {
+       232					vendErrorf(r.Old, "is replaced by %s in %s, but marked as replaced by %s in vendor/modules.txt", describe(rNew), base.ShortPath(replacementSource), describe(vr))
+       233				}
+       234			}
+       235		}
+       236		for _, modFile := range modFiles {
+       237			checkReplace(modFile.Replace)
+       238		}
+       239		if ld.MainModules.workFile != nil {
+       240			checkReplace(ld.MainModules.workFile.Replace)
+       241		}
+       242	
+       243		for _, mod := range vendorList {
+       244			meta := vendorMeta[mod]
+       245			if meta.Explicit {
+       246				// in workspace mode, check that it's required by at least one of the main modules
+       247				var foundRequire bool
+       248				for _, index := range indexes {
+       249					if _, inGoMod := index.require[mod]; inGoMod {
+       250						foundRequire = true
+       251					}
+       252				}
+       253				if !foundRequire {
+       254					article := ""
+       255					if ld.inWorkspaceMode() {
+       256						article = "a "
+       257					}
+       258					vendErrorf(mod, "is marked as explicit in vendor/modules.txt, but not explicitly required in %vgo.mod", article)
+       259				}
+       260	
+       261			}
+       262		}
+       263	
+       264		for _, mod := range vendorReplaced {
+       265			r := Replacement(ld, mod)
+       266			replacementSource := "go.mod"
+       267			if ld.inWorkspaceMode() {
+       268				replacementSource = "the workspace"
+       269			}
+       270			if r == (module.Version{}) {
+       271				vendErrorf(mod, "is marked as replaced in vendor/modules.txt, but not replaced in %s", replacementSource)
+       272				continue
+       273			}
+       274			// If both replacements exist, we've already reported that they're different above.
+       275		}
+       276	
+       277		if vendErrors.Len() > 0 {
+       278			subcmd := "mod"
+       279			if ld.inWorkspaceMode() {
+       280				subcmd = "work"
+       281			}
+       282			base.Fatalf("go: inconsistent vendoring in %s:%s\n\n\tTo ignore the vendor directory, use -mod=readonly or -mod=mod.\n\tTo sync the vendor directory, run:\n\t\tgo %s vendor", filepath.Dir(VendorDir(ld)), vendErrors, subcmd)
+       283		}
+       284	}
+[2026-12-02T08:54:57Z] P8 : go, classement d'un 404 ; branche notExistErr
+        66			return fmt.Sprintf("reading %s: %v", e.URL, eErr)
+        67		}
+        68	
+        69		return fmt.Sprintf("reading %s: %v", e.URL, e.Status)
+        70	}
+        71	
+        72	func (e *HTTPError) Is(target error) bool {
+        73		return target == fs.ErrNotExist && (e.StatusCode == 404 || e.StatusCode == 410)
+        74	}
+        75	
+        76	func (e *HTTPError) Unwrap() error {
+       930					invalidPath = rErr
+       931				}
+       932			default:
+       933				if errors.Is(rErr, fs.ErrNotExist) {
+       934					if notExistErr == nil {
+       935						notExistErr = rErr
+       936					}
+       937				} else if _, ok := errors.AsType[*module.InvalidVersionError](rErr); ok {
+[2026-12-02T08:54:57Z] P9 : binaires de GH0, GH1, GD0 et GD1
+  gh0 : /nix/store/2phkn3c6…-cdx-temoin-n-gomod10-gh0-3.0.0 : valide ; lignes dep 367 ; dont avec h1 364 ; ligne du module : dep cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE= ; ligne de l'API : dep google.golang.org/api v0.316.0 h1:nwaBinxtopJcOPwNYkvuRo7JA2nKppWzzk1sSORUWp4=
+    réglages de construction (build) : -buildmode=exe -compiler=gc -trimpath=true CGO_ENABLED=0 GOARCH=amd64 GOOS=linux GOAMD64=v1 
+    occurrences de la marque dans le binaire : 0
+  gh1 : /nix/store/nwszpa8l…-cdx-temoin-n-gomod10-gh1-3.0.0 : valide ; lignes dep 367 ; dont avec h1 364 ; ligne du module : dep cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; ligne de l'API : dep google.golang.org/api v0.316.0 h1:nwaBinxtopJcOPwNYkvuRo7JA2nKppWzzk1sSORUWp4=
+    réglages de construction (build) : -buildmode=exe -compiler=gc -trimpath=true CGO_ENABLED=0 GOARCH=amd64 GOOS=linux GOAMD64=v1 
+    occurrences de la marque dans le binaire : 0
+  gd0 : /nix/store/vd36hyjq…-cdx-temoin-n-gomod10-gd0-3.0.0 : valide ; lignes dep 367 ; dont avec h1 0 ; ligne du module : dep cloud.google.com/go/auth/oauth2adapt v0.3.1  ; ligne de l'API : dep google.golang.org/api v0.316.0 
+    réglages de construction (build) : -buildmode=exe -compiler=gc -trimpath=true CGO_ENABLED=0 GOARCH=amd64 GOOS=linux GOAMD64=v1 
+    occurrences de la marque dans le binaire : 0
+  gd1 : /nix/store/bsca6cf3…-cdx-temoin-n-gomod10-gd1-3.0.0 : valide ; lignes dep 367 ; dont avec h1 0 ; ligne du module : dep cloud.google.com/go/auth/oauth2adapt v0.3.1  ; ligne de l'API : dep google.golang.org/api v0.316.0 
+    réglages de construction (build) : -buildmode=exe -compiler=gc -trimpath=true CGO_ENABLED=0 GOARCH=amd64 GOOS=linux GOAMD64=v1 
+    occurrences de la marque dans le binaire : 1
+  go version -m de GD0 et GD1 identiques (chemin du binaire mis à part) : oui
+  gd0 : traefik version, code 0 ; marque sur la sortie d'erreur : 0
+  gd1 : traefik version, code 0 ; marque sur la sortie d'erreur : 1
+[2026-12-02T08:55:01Z] P10 : sources de importNpmLock pour le scénario NR
+  /nix/store/allhprnn…-npm-yarn-registry-test-1.0.0-sources : dériveur /nix/store/llpvzf5w…-npm-yarn-registry-test-1.0.0-sources.drv ; enregistré 2026-12-01T13:56:04Z ; racines 0 ; référents 
+  /nix/store/xg5az5qa…-npm-yarn-registry-test-1.0.0-sources : dériveur /nix/store/r8ww9is6…-npm-yarn-registry-test-1.0.0-sources.drv ; enregistré 2026-12-02T08:32:25Z ; racines 0 ; référents 
+  dérivation des sources de importNpmLock pour src : /nix/store/llpvzf5w…-npm-yarn-registry-test-1.0.0-sources.drv
+  dérivation des sources de importNpmLock pour src-ir1 : /nix/store/r8ww9is6…-npm-yarn-registry-test-1.0.0-sources.drv
+[2026-12-02T08:55:02Z] P11 : NR0 et NRC de la huitième passe, en chemin complet
+  NR0 : préfixe au journal cdx-temoin-n-npm-fetch9-1.log /nix/store/2xbaamgf… ; dérivations du store à ce préfixe : 1 ; égale en chemin complet à la recalculée : oui
+  NRC : préfixe au journal cdx-temoin-n-npm-fetch9-1.log /nix/store/j58l5lav… ; dérivations du store à ce préfixe : 1 ; égale en chemin complet à la recalculée : oui
+[2026-12-02T08:55:04Z] P16 : ~/.gitconfig, place de la clé helper (aucune valeur)
+    ligne 6 : clé helper dans la section [credential]
+  sections du fichier : user credential core status commit gpg 
+[2026-12-02T08:55:04Z] fin
+CODE DE SORTIE 0
+2026-12-02T08:55:04Z

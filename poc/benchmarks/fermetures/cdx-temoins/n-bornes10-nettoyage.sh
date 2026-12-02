@@ -47,10 +47,14 @@ C+=("$(sortie "$(cons natc "$HS" nat http://127.0.0.1:18473)")")
 C+=("$(fixe "$FAUX" cdx-temoin-n-npm-nv2-npm-deps)")
 [ -n "$G2" ] && C+=("$(fixe "$G2" cdx-temoin-n-npm-nv2-npm-deps)")
 C+=("$(sortie "(import $D/npm.nix { src = \"$T/src\"; }).modules.drvPath")")
+# (ajouté le 02/12/2026 après la relecture indépendante : la sortie des sources de importNpmLock construite par IR1C,
+#  npm-yarn-registry-test-1.0.0-sources, manquait ; celle du verrou d'origine (IRT) date du 01/12 et n'est pas de cette
+#  passe, elle reste hors liste ; journal n-bornes10-lecture3-1, P10)
+C+=("$(sortie "(import $D/npm.nix { src = \"$T/src-ir1\"; }).deps.drvPath")")
 L=()
 for p in "${C[@]}"; do
   case $p in *ciqkgcyx*|*iqip331m*|*-proxy-altere|*-source-gosum-altere|"") echo "  ARRÊT : entrée, proxy altéré, source ou chemin vide : '$p'"; exit 1;; esac
-  case $p in */nix/store/*-cdx-temoin-n-gosum-t1b-go-modules|*/nix/store/*-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules|*/nix/store/*-cdx-temoin-n-gomod10-g[hd][01]-3.0.0|*/nix/store/*-cdx-temoin-n-gomod10-gd1-vendor-altere|*/nix/store/*-cdx-temoin-n-npm-n[av][t02]-npm-deps|*/nix/store/*-cdx-temoin-n-npm-natc-0|*/nix/store/*-cdx-temoin-n-npm-na1-0|*/nix/store/*-cdx-temoin-npm-0) ;; *) echo "  ARRÊT : chemin hors des noms de banc : '$p'"; exit 1;; esac
+  case $p in */nix/store/*-cdx-temoin-n-gosum-t1b-go-modules|*/nix/store/*-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules|*/nix/store/*-cdx-temoin-n-gomod10-g[hd][01]-3.0.0|*/nix/store/*-cdx-temoin-n-gomod10-gd1-vendor-altere|*/nix/store/*-cdx-temoin-n-npm-n[av][t02]-npm-deps|*/nix/store/*-cdx-temoin-n-npm-natc-0|*/nix/store/*-cdx-temoin-n-npm-na1-0|*/nix/store/*-cdx-temoin-npm-0|*/nix/store/*-npm-yarn-registry-test-1.0.0-sources) ;; *) echo "  ARRÊT : chemin hors des noms de banc : '$p'"; exit 1;; esac
   if [ -e "$p" ] || nix path-info "$p" > /dev/null 2>&1; then L+=("$p"); else echo "  hors liste, absent du store : $p" | court; fi
 done
 echo "  chemins dans la liste : ${#L[@]} ; place du store avant : $(df -BM --output=used,avail /nix/store | tail -1)"
