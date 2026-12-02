@@ -29,6 +29,13 @@
 # tous publics. Un packument en échec est écrit au journal et n'arrête rien (l. 188 à 191).
 # Le certificat de banc et sa clé sont faits par openssl sous ~/.cache (dossier 700, clé 600), jamais écrits au journal ni
 # dans git, et effacés en fin de script (heure au journal). Les commits des entrées git sont masqués au journal.
+# (note du 02/12/2026, après la relecture indépendante, sans changement de code :
+#  - « tous publics » est faux pour npm-without-deps : le registre public répond 404 à son nom (journal du proxy de NA20,
+#    n-bornes11-lecture2-1, P1). La version 2 demande au registre public le nom de toute entrée qui a une version, git et
+#    archive https comprises ;
+#  - un packument en échec est écrit par info! (main.rs, l. 190), invisible sans RUST_LOG, absent de la FOD ;
+#  - les commits ne sont pas masqués dans les noms de membres des lignes MEMBRE (deux lignes du journal n-npm-fetch11-1,
+#    P15) ; ils sont publics, comme à la neuvième passe)
 source "$(dirname "$0")/commun.sh"
 mode=${1:-sec}
 T=$W/n-npm-fetch11; O=$T/sorties; C=$T/certificat

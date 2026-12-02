@@ -21,6 +21,9 @@
 #       GT4 : GOSUMDB=sum.golang.org, GOPRIVATE=cloud.google.com/go/auth/oauth2adapt, GONOPROXY=none (forme de GC3) ;
 #     GOPRIVATE seul n'est pas lancé : le module quitterait le proxy pour un accès direct par le git du poste.
 # Le go.sum de GR et le proxy altéré sont refaits par n-gosum4.sh en mode sec. Le mode sec ne construit rien ; il récupère
+# (note du 02/12/2026, après la relecture indépendante : « 414 Kio » vient d'une orientation non journalisée ; aux
+#  journaux, environ 0,4 Mio : 55,1 Mio annoncés pour la source et la FOD des modules (sec-1), 54,7 pour la FOD seule
+#  (sec-2). Les dossiers gt2, gt3 et gt4 sous ~/.cache, lus par aucun script, ont été effacés le 02/12 à 10:54:06 UTC)
 # seulement la source de peirates depuis cache.nixos.org (414 Kio annoncés), pour lire son go.mod et son go.sum, et ses
 # nix build --dry-run interrogent le cache binaire. Le mode lancer construit GS0, GS1, GH2, GH3, GD2, GD3, PE0 et PE1,
 # chacun sous une garde de 1800 s, avec --max-jobs 1 et --cores 6, puis joue GT2, GT3 et GT4. Le mode gt rejoue la

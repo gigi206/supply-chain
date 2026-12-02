@@ -80,6 +80,9 @@ J9=$W/n-npm-fetch10/sorties/mitm-na0.log
 echo "  journal du proxy de NA0 (neuvième passe), lignes de l'archive de npm-without-deps, empreintes retirées :"
 grep -E 'integration-tests' "$J9" | cut -d' ' -f2- | sed 's/ sha1 .*//' | sed 's/^/    | /'
 
+# (note du 02/12/2026, après la relecture indépendante : la plage 186 à 196 a été lue à 10:08, avant l'ajout de
+#  MITM_SUFFIXE ; depuis, alterer_gzip est aux l. 190 à 200, lues par n-bornes11-lecture2-1, P13. La plage est laissée
+#  telle quelle, le journal n-bornes11-lecture-1 en dépend)
 h "L8 : proxy-mitm.py, membre altéré en mode gzip"
 num "$D/proxy-mitm.py" 186 196
 h "fin"

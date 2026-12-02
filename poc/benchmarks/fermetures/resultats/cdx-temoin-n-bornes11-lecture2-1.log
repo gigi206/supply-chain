@@ -1,0 +1,139 @@
+[2026-12-02T10:53:21Z] P1 : packuments hors registre, niveau des messages
+  mitm-nh0 : réponses de registry.npmjs.org par statut : 200 68 
+  mitm-nab : réponses de registry.npmjs.org par statut : 
+  mitm-na20 : réponses de registry.npmjs.org par statut : 200 136 404 1 
+    | REQ GET registry.npmjs.org /is-positive ae=deflate,gzip,br,zstd
+    | RÉP registry.npmjs.org /is-positive statut 200 longueur 2125 encodage gzip
+    | REQ GET registry.npmjs.org /npm-without-deps ae=deflate,gzip,br,zstd
+    | RÉP registry.npmjs.org /npm-without-deps statut 404 longueur 21 encodage aucun
+       142	    info!("Fetching {} packuments", package_versions.len());
+       188	                Err(e) => {
+       189	                    // Log but don't fail - some packages might not need packuments
+       190	                    info!("Warning: couldn't fetch packument for {package_name}: {e}");
+       191	                }
+       355	
+       356	fn main() -> anyhow::Result<()> {
+       357	    env_logger::init();
+       358	
+  nvt : RUST_LOG dans l'env de la FOD : absente ; dans impureEnvVars : 0 ; lignes « Fetching » au journal : 0
+  na2t : RUST_LOG dans l'env de la FOD : absente ; dans impureEnvVars : 0 ; lignes « Fetching » au journal : 0
+  na20 : RUST_LOG dans l'env de la FOD : absente ; dans impureEnvVars : 0 ; lignes « Fetching » au journal : 0
+[2026-12-02T10:53:21Z] P2 : dossiers de go get sous ~/.cache/…/n-gomod11
+  gt2 : 620799560 octets selon du
+  gt3 : 620825888 octets selon du
+  gt4 : 620825888 octets selon du
+  sorties : 273132 octets selon du
+  scripts qui nomment n-gomod11 : n-bornes11-lecture2.sh n-bornes11-nettoyage.sh n-bornes11-relecture.sh n-gomod11.sh 
+  lignes de ces scripts qui lisent sous n-gomod11 hors de sorties/ : 1
+[2026-12-02T10:53:21Z] P4 : lignes de go.sum de PE0 contre les .ziphash de la FOD de peirates
+  FOD des modules : /nix/store/57yym906…-peirates-1.29a-go-modules ; présente : oui
+  lignes de zip au journal (les 20 premières lignes ajoutées seulement) : 10 ; égales au .ziphash de la FOD : 10
+[2026-12-02T10:53:22Z] P7 : go mod download et cfg.BuildMod
+      1574		switch cfg.CmdName {
+      1575		case "get", "mod download", "mod init", "mod tidy", "work sync":
+      1576			// These commands are intended to update go.mod and go.sum.
+      1577			cfg.BuildMod = "mod"
+      1578			return
+[2026-12-02T10:53:22Z] P8 : go get, drapeaux
+      1663		relevantMods := make(map[module.Version]modFlags)
+      1664		for path, reason := range r.resolvedVersion {
+      1665			m := module.Version{Path: path, Version: reason.version}
+      1666			relevantMods[m] |= resolved
+      1667		}
+      1707				if m := ld.PackageModule(pkg); m.Path != "" {
+      1708					relevantMods[m] |= hasPkg
+      1709				}
+      1710			}
+      1711			for _, match := range matches {
+      1712				for _, pkg := range match.Pkgs {
+      1713					m := ld.PackageModule(pkg)
+      1714					relevantMods[m] |= named
+      1715				}
+      1716			}
+      1717		}
+      1718	
+      1719		reqs := modload.LoadModFile(ld, ctx)
+      1720		for m := range relevantMods {
+      1721			if reqs.IsDirect(m.Path) {
+      1722				relevantMods[m] |= direct
+      1723			}
+       243	// LoadPackages identifies the set of packages matching the given patterns and
+       244	// loads the packages in the import graph rooted at that set.
+       245	func LoadPackages(ld *Loader, ctx context.Context, opts PackageOpts, patterns ...string) (matches []*search.Match, loadedPackages []string) {
+       502		for _, pkg := range pld.pkgs {
+       503			if !pkg.isTest() {
+       504				loadedPackages = append(loadedPackages, pkg.path)
+       505			}
+[2026-12-02T10:53:22Z] P11 : version 2 et cache inscriptible
+       104	    # When a given cache key has multiple entries (which is the case with
+       105	    # fetcher version 2), npm always needs to write to the cache.
+       106	    #
+       107	    # TODO(winter): report upstream?
+       108	    if [ -z "${makeCacheWritable-}" ] && (( fetcherVersion == 1 )); then
+       109	        cachePath="$npmDeps"
+       110	    else
+       111	        echo "Making cache writable"
+       112	        cp -r "$npmDeps" "$TMPDIR/cache"
+       113	        chmod -R 700 "$TMPDIR/cache"
+       476	    if fetcher_version >= 2 {
+       477	        fetch_packuments(&cache, package_versions)?;
+       478	        fs::write(out.join(".fetcher-version"), format!("{fetcher_version}"))?;
+       479	    }
+[2026-12-02T10:53:22Z] P12 : taille annoncée de la source de peirates
+  n-gomod11-sec-1 :
+    | will be fetched (55.1 MiB download, 61.4 MiB unpacked)
+  n-gomod11-sec-2 :
+    | will be fetched (54.7 MiB download, 60.8 MiB unpacked)
+[2026-12-02T10:53:22Z] P13 : lignes citées hors du journal de lecture 1
+       189	    pub fn tarball(&self) -> anyhow::Result<Vec<u8>> {
+       190	        match &self.specifics {
+       191	            Specifics::Registry { .. } => Ok(util::get_url_body_with_retry(&self.url)?),
+       455		}
+       456	
+       457		// Hash the zip file and check the sum before renaming to the final location.
+       458		if err := hashZip(f, mod, file.Name(), ziphashfile); err != nil {
+       459			return err
+       460		}
+       461		if err := os.Rename(file.Name(), zipfile); err != nil {
+       462			return err
+       463		}
+       464	
+       465		// TODO(bcmills): Should we make the .zip and .ziphash files read-only to discourage tampering?
+       466	
+       467		return nil
+       468	}
+       469	
+       470	// hashZip reads the zip file opened in f, then writes the hash to ziphashfile,
+       471	// overwriting that file if it exists.
+       472	//
+       473	// If the hash does not match go.sum (or the sumdb if enabled), hashZip returns
+       474	// an error and does not write ziphashfile.
+       475	func hashZip(f *Fetcher, mod module.Version, zipfile, ziphashfile string) (err error) {
+       476		hash, err := dirhash.HashZip(zipfile, dirhash.DefaultHash)
+       477		if err != nil {
+       478			return err
+       479		}
+       480		if err := checkModSum(f, mod, hash); err != nil {
+       481			return err
+       482		}
+  proxy-mitm.py, alterer_gzip après l'ajout de MITM_SUFFIXE :
+       190	def alterer_gzip(corps):
+       191	    """Septième passe : (corps envoyé, position dans le tar, membre, position dans le membre, avant, après), ou None."""
+       192	    tar = gzip.decompress(corps)
+       193	    with tarfile.open(fileobj=io.BytesIO(tar), mode="r:") as t:
+       194	        membre = next((m for m in t.getmembers() if m.isfile() and m.name.endswith(suffixe_gzip) and m.size > 0), None)
+       195	    if membre is None:
+       196	        return None
+       197	    i = membre.offset_data + membre.size // 2
+       198	    tar2 = basculer(tar, i)
+       199	    return gzip.compress(tar2, compresslevel=9, mtime=0), i, membre.name, membre.size // 2, tar[i], tar2[i]
+       200	
+[2026-12-02T10:53:22Z] P15 : commits en clair dans le journal npm de lancement
+  lignes avec un commit de 40 caractères en clair : 2 ; dont lignes MEMBRE : 2
+[2026-12-02T10:53:22Z] P16 : resolved chez registry.npmjs.org, verrou NR de la neuvième passe
+  verrou NR : 0 ; entrées qui diffèrent du verrou d'origine : node_modules/debug
+[2026-12-02T10:53:22Z] P17 : sources mises au store par les évaluations npm
+  nat : /nix/store/91n3d8jr…-src-sa : valide
+  nvt : /nix/store/yxi3rigf…-src : valide
+  na2t : /nix/store/91n3d8jr…-src-sa : valide
+[2026-12-02T10:53:22Z] fin

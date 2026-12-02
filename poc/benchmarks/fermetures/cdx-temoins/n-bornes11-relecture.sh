@@ -44,6 +44,9 @@ for c in "nvt $GV" "na2t $G2"; do
 done
 echo "  verrou NR de la neuvième passe et verrou d'origine : resolved de node_modules/debug : $(jq -r '.packages["node_modules/debug"].resolved // "absent" | sub("^https://(?<h>[^/]+)/.*"; "\(.h)")' "$W/n-npm-fetch10/src-nr/package-lock.json") et $(jq -r '.packages["node_modules/debug"].resolved // "absent" | sub("^https://(?<h>[^/]+)/.*"; "\(.h)")' "$W/n-npm-fetch11/src/package-lock.json") ; autres resolved chez registry.npmjs.org au verrou d'origine : $(jq -r '[.packages | to_entries[] | select(.key != "node_modules/debug") | .value.resolved // "" | select(startswith("https://registry.npmjs.org/"))] | length' "$W/n-npm-fetch11/src/package-lock.json")"
 
+# (note du 02/12/2026, après la relecture indépendante : la ligne ci-dessus compte les resolved vers registry.npmjs.org
+#  du verrou d'origine, et non du verrou NR de la neuvième passe ; ce dernier en a 0, et ne diffère du verrou d'origine
+#  que par node_modules/debug (n-bornes11-lecture2-1, P16))
 h "R2 : NAB, lignes d'erreur"
 # (corrigé le 02/12/2026 après le journal n-bornes11-relecture-1, qui n'écrivait que le début de la construction : le
 #  filtre retient maintenant les lignes d'erreur)
