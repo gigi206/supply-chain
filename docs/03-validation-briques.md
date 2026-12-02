@@ -112,6 +112,19 @@ Aucune n'était tranchée à l'écriture de la section ; les réponses du propri
 
 Effort de la relecture seule : de 2026-12-01T21:38:05Z à 2026-12-01T21:47:58Z, pour 2 h estimées (les réponses aux questions sont comptées à part).
 
+## Phase 3 : ADR (02/12/2026)
+
+*Note de 2026-12-02T21:17:18Z.* Phase ouverte sur « Phase 3 (ADR) », verbatim, réponse du propriétaire à « Par quoi continue-t-on ? » ; close le même jour. Dépôt seul : ni cluster, ni VM, ni mesure nouvelle ; chaque ADR reprend des décisions déjà prises et des mesures archivées, relues dans les fichiers cités.
+
+| ADR | Résultat | Décision du propriétaire, verbatim |
+|---|---|---|
+| [0001](adr/0001-runtime-isolation.md) | version définitive rédigée (RKE2 en profil `cis`, Cilium, Kata et voie A, stockage en services systemd, domaine de replay), **acceptée** avec ses réserves | « Accepter l'ADR 0001 » |
+| [0003](adr/0003-cles-signature.md) | inventaire des clés, horodatage, rotation jamais exercée, révocation OpenPGP jamais éprouvée, pas de TUF ni de cérémonie, PKI TLS reportée à l'exposition de services ; **accepté** avec ses réserves | « Accepter l'ADR 0003 » |
+| [0004](adr/0004-vulnerabilites-vex.md) | déjà accepté le 24/11/2026 | « Oui, Accepté » |
+| 0005 | **reporté à la brique 13b** : listes de la politique de la 13a jamais validées (sauf `BSD-1-Clause` et `SunPro`), ORT, ScanCode et curations non mesurés | « Reporter à la 13b » |
+
+Point de décision « go 2c » : « Go 2c », verbatim, sur la question « Lance-t-on la phase 2c ? ». Aucun critère n'était écrit pour ce point ; 07b et 20, deux briques de 2c, étaient déjà faites. Reste de 2c : 13b, 11, 14, 15, 16 et 17, ADR 0002 et 0006 ; chaque brique garde son préalable soumis à l'accord du propriétaire. Les ADR 0000 et 0007 restent « Proposé », hors de la phase 3. Avant chaque acceptation, le conseiller a relu l'ADR : après le commit pour le 0001, avant pour le 0003.
+
 ## Rejeu sur le laptop (29/10/2026)
 
 Outils déclarés dans [`mise.toml`](../mise.toml) aux versions du cloud, sommes et signatures vérifiées ([`poc/infra`](../poc/infra/README.md)) ; registre Zot local ; BuildKit **rootless**.

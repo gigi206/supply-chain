@@ -11,7 +11,7 @@ Plateforme de **supply-chain logicielle** auto-hébergée. Elle vise à :
 - produire des **rpm et deb** multi-distro (Debian, Ubuntu, Rocky, Alma, CentOS Stream) ;
 - atteindre **SLSA Build L3**.
 
-> **Statut au 02/12/2026 (écrit à 2026-12-02T19:56:57Z) : PoC sur un laptop (trois VM), sous RKE2, rebâti par le rejeu de zéro du 01/12 ; toutes les briques de 2b-1 et de 2b-2 sont closes ou ont leur seuil déclaré, avec réserves (04 close avec un seuil non atteint) ; en 2c, 07b close et seuil de la 20 atteint.** L'avancement détaillé, daté et sourcé, est suivi dans [`docs/03-validation-briques.md`](docs/03-validation-briques.md) ; les restes y sont reclassés dans la [relecture des restes](docs/03-validation-briques.md#relecture-des-restes-01122026).
+> **Statut au 02/12/2026 (écrit à 2026-12-02T19:56:57Z, complété à 2026-12-02T21:17:18Z pour la phase 3) : PoC sur un laptop (trois VM), sous RKE2, rebâti par le rejeu de zéro du 01/12 ; toutes les briques de 2b-1 et de 2b-2 sont closes ou ont leur seuil déclaré, avec réserves (04 close avec un seuil non atteint) ; en 2c, 07b close et seuil de la 20 atteint ; phase 3 close le 02/12 (ADR 0001 et 0003 acceptés, 0005 reporté à la 13b) et « go 2c » donné le 02/12.** L'avancement détaillé, daté et sourcé, est suivi dans [`docs/03-validation-briques.md`](docs/03-validation-briques.md) ; les restes y sont reclassés dans la [relecture des restes](docs/03-validation-briques.md#relecture-des-restes-01122026).
 >
 > - **Bancs de l'ADR 0000** : terminés (voir plus bas).
 > - **Plateforme** :
@@ -29,6 +29,7 @@ Plateforme de **supply-chain logicielle** auto-hébergée. Elle vise à :
 >   - signature OpenPGP (09) : seuil atteint le 19/11, avec réserves ; la porte ne juge pas l'attestation de lien, et la clé OpenPGP est un fichier sur l'hôte, pour le PoC seulement ([clôture](poc/bricks/09-openpgp-signing/README.md)) ;
 >   - licences (13a) : close le 02/12, avec réserves, dont le volet rpm, pas lancé, et l'absence de tout verdict de licences produit par la plateforme ([clôture](poc/bricks/13a-licences/README.md)).
 > - **Briques ajoutées** : reconstruction de Go (07c), seuil atteint le 26/11 ; deb en Go 1.26 amont (07d), seuil atteint le 30/11 ; toutes deux avec réserves.
+> - **Phase 3 (ADR)** : close le 02/12/2026. ADR [0001](docs/adr/0001-runtime-isolation.md) (version définitive) et [0003](docs/adr/0003-cles-signature.md) acceptés le 02/12, avec leurs réserves et leurs points non mesurés ; 0004 accepté le 24/11 ; 0005 reporté à la brique 13b ; 0000 et 0007 restent « Proposé », hors phase 3. Point de décision « go 2c » : « Go 2c », verbatim, sur la question « Lance-t-on la phase 2c ? » (2026-12-02T21:17:18Z) ; aucun critère n'était écrit pour ce point, la décision suit l'ordre du plan.
 > - **Phase 2c** : 07b (VEX, [ADR 0004](docs/adr/0004-vulnerabilites-vex.md) accepté) close le 24/11, avec réserves, sans la projection Dependency-Track, reportée en fin de projet, ni score (des comptes à la place) ; KPI (20) : seuil atteint le 26/11, avec réserves ; aucun dossier sur cette branche pour 11, 13b, 14, 15, 16 et 17.
 > - **Décisions du 18/11** :
 >   - Tekton Triggers est gardé : Pipelines as Code n'est pas retenu ([`poc/benchmarks/pac`](poc/benchmarks/pac/README.md)) ;
@@ -99,7 +100,7 @@ Les efforts sont en personnes-semaines (pw), estimés au départ : le total ne c
 | **2a. Adopter ou assembler** (bancs terminés) | Grille pondérée fixée d'avance ; benchmarks Konflux, OBS, Nix (build) et Kyverno seul (politique) → **ADR 0000** | ~2,5 pw |
 | **2b-1. Cœur L3** | Briques 01, 08, 19, 03, 04, 02, 07a, 10 | ~14 pw |
 | **2b-2. Packaging** | Briques 05, 06, 09, 13a | ~7 pw |
-| **3. ADR** | ADR 0001 (définitif), 0003, 0004, 0005, puis **point de décision « go 2c »** ; 0001 et 0003 acceptés le 02/12/2026, 0005 reporté à la 13b le 02/12/2026 | ~1 pw |
+| **3. ADR** | ADR 0001 (définitif), 0003, 0004, 0005, puis **point de décision « go 2c »** ; 0001 et 0003 acceptés le 02/12/2026, 0005 reporté à la 13b le 02/12/2026 ; « go 2c » donné le 02/12/2026 | ~1 pw |
 | **2c. Élargissement** | Briques 07b, 13b, 11, 14, 15, 16, 17, 20 ; ADR 0002 et 0006 | ~18,5 pw |
 | **4. E2E** | Projet réel mirroré : **Traefik** (Go + interface web yarn 4 embarquée), avec branche custom de packaging ; matrice complète ; sauvegarde/restauration (12) | ~4 pw |
 | Option O8 | Radar amont et tableau de bord (18) | ~3 pw |
