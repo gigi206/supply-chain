@@ -1,0 +1,57 @@
+# Brique 14 : snapshots-distro (cadrage)
+
+Seuil (README racine, brique 14) : rebuild offline depuis un snapshot ; ADR 0002. Estimation : 2 pw (règle des 2× : 4 pw).
+
+## Ouverture
+
+Ouverte le 02/12/2026 (2026-12-02T21:59:27Z) sur « Brique 14 (snapshots) », verbatim, réponse du propriétaire à la question « Par quelle brique de 2c commence-t-on ? ». Cette réponse choisit la brique. Elle ne choisit ni l'outil (Pulp ou aptly : objet de l'[ADR 0002](../../../docs/adr/README.md)), ni une installation, ni un téléchargement, ni `pulp_go`. Chaque action suivante soumise à accord fera l'objet d'une question à part.
+
+Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que la règle des 2× puisse être jugée. La réponse du propriétaire est arrivée à 2026-12-02T21:56:01Z (heure du message dans le journal de la session, tronquée à la seconde) : la lecture de J0 a commencé là, avant la première ligne du chrono.
+
+## Correction
+
+En proposant cette brique, la session a écrit que Pulp est « Sain » au doc 04. C'est le verdict de synthèse ([doc 04](../../../docs/04-sante-projets.md), ligne 129). Mais la ligne du relevé (ligne 58) est vide : Scorecard « n/d », aucune colonne mesurée. Le [doc 00](../../../docs/00-etude-existant.md), §18, range ce score parmi les points non vérifiés. **Un relevé de santé est donc un préalable à toute installation.**
+
+## Existant (lu, non mesuré ici)
+
+- **05** (rpm) : la fermeture compte 235 fichiers, dont 222 rpm, pour 319 086 430 octets. Elle est poussée dans Zot. Deux builds `--hermetic-build` tournent sans réseau depuis la fermeture restaurée (M3). La source de résolution est `vault/rocky/9.7`, en `baseurl` fixes (D2 (a)) : un dépôt figé, mais sans durée de conservation garantie d'après le doc 00. L'outillage vient de Rocky 9.8 par digest (D4 (a)) ([README de la 05](../05-rpm-mock/README.md)).
+- **06** (deb, Debian 13) : la résolution se fait contre l'instantané `snapshot.debian.org` `20261105T000000Z`, puis seule la fermeture compte ([README de la 06](../06-deb-sbuild/README.md)).
+- **07d** : la chaîne deb en service (Go amont) garde le seul instantané `20261105T000000Z`. L'instantané de trixie-backports `20261121T080000Z` est le plan de sortie mesuré, pas la voie en service ([doc 04](../../../docs/04-sante-projets.md), ligne 219 ; [README de la 07d](../07d-deb-go126/README.md)).
+- **Doc 00, §11**
+  - Les snapshots publics servent **en secours seulement**.
+  - Les vaults Rocky et Alma n'ont **pas de durée de conservation garantie**.
+  - Pour CentOS Stream, un snapshot local est **obligatoire**.
+  - En mode `on_demand`, un snapshot Pulp n'est pas une archive.
+
+Le rebuild sans réseau depuis une fermeture est donc déjà mesuré. Ce qui manque : une **source de résolution locale et figée** dans la zone Stockage, à la place des sources publiques.
+
+## Contraintes (lues)
+
+- **Emplacement**
+  - L'[ADR 0001](../../../docs/adr/0001-runtime-isolation.md), accepté le 02/12/2026, place les services de stockage en services systemd durcis sur `sc-stockage`, depuis les binaires vérifiés de `mise.toml`.
+  - La forme d'installation de Pulp n'est pas relevée. Si elle sort de ce cadre, son emplacement touche un ADR accepté : c'est une décision du propriétaire.
+- **Capacité**
+  - `sc-stockage` : 2 vCPU, 6 Gi de mémoire ([définition libvirt](../08-trust-plane/libvirt/sc-stockage.xml)), 30 Go de disque ([`vm.sh`](../08-trust-plane/vm.sh), ligne 25 ; « Agrandir maintenant », 20/11/2026).
+  - Hôte : mémoire totale 61,3 Gi, disponible 21,3 Gi ; disque `/` : 46 Gi libres (lu dans `/proc/meminfo` et par `statvfs`, 2026-12-02T21:59:27Z).
+  - La taille d'un instantané local n'est pas connue. Un miroir partiel (les paquets des fermetures) et un miroir complet ne pèsent pas pareil.
+- **Couverture**
+  - Le doc 00 décrit aptly comme « Snapshots deb simples ». La session en déduit qu'il ne gère pas les dépôts rpm, sans l'avoir vérifié (à confirmer en J1). Si c'est le cas, l'alternative « Pulp ou aptly » n'a pas de repli pour rpm.
+  - Côté rpm, la session n'a cherché que deux outils au doc 04, sans le balayer en entier :
+    - createrepo_c, « À surveiller, hors chemin critique » (ligne 134), alors que [`projects.tsv`](../../../tools/health/projects.tsv) le classe en chemin critique : écart à lever ;
+    - dnf 4, « À surveiller » par décision du 18/11/2026.
+  - Le greffon `reposync` n'a pas de verdict propre.
+
+## Jalons proposés (chacun soumis à accord)
+
+| Jalon | Contenu | Accord requis pour |
+|---|---|---|
+| J0 | Ce cadrage, à sec | (fait) |
+| J1 | Relevé de santé de pulpcore, pulp_rpm, pulp_deb, aptly, createrepo_c et dnf-plugins-core, sur le modèle de `releve_depot` de la [05](../05-rpm-mock/sante.sh) et de [`scorecard.sh`](../../../tools/health/scorecard.sh) ; hôtes joints : `api.github.com` et `api.securityscorecards.dev` | requêtes externes |
+| J2 | Choix de l'outil, de sa forme d'installation, de son emplacement, de la lecture mesurable du seuil et du sort de `pulp_go` | décision du propriétaire |
+| J3 | Instantané local, d'abord partiel (paquets des fermetures de la 05 et de la 06) | téléchargements, installation |
+| J4 | Résolution contre l'instantané local sans sortie Internet, avec témoin négatif, puis rebuild | pods et Jobs du cluster |
+| J5 | ADR 0002 rédigé, à accepter | acceptation par le propriétaire |
+
+**`pulp_go`, à trancher en J2** : l'exigence du propriétaire du 30/10/2026 ([doc 00](../../../docs/00-etude-existant.md), §11) dit que si Pulp est retenu, les plugins manquants sont écrits, comme `pulp_go`. La session en déduit que les 2 pw de l'estimation ne comptent pas ce travail, sans l'avoir vérifié. Brancher un GOPROXY toucherait aussi le prefetch Go, hors de cette brique.
+
+**Lecture du seuil proposée pour J2, à trancher** : la résolution se fait contre l'instantané local, sans sortie Internet. Un témoin montre qu'elle échoue sans cet instantané. Le build qui suit donne les mêmes empreintes que celui de la brique d'origine.
