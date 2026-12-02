@@ -449,3 +449,27 @@ Décision du propriétaire « Reporter au scan rpm », verbatim, sur la question
 - ni le prédicat de scan ([`outil/main.go`](outil/main.go)) ni la porte ([`politique/porte/scan.rego`](politique/porte/scan.rego)) ne lisent `distro`.
 
 Prix noté pour la reprise : la branche « refus » demande un champ neuf dans le prédicat (image `outils-scan` reconstruite, tâche re-signée) et une règle de porte bornée aux SBOM qui contiennent des composants `pkg:rpm` ou `pkg:deb`, faute de quoi elle refuserait le scan du deb en service ; seule, elle refuserait tous les SBOM de rpm isolés (mesure du 20/11). La branche « `--distro` » n'a rien à appliquer tant qu'aucun scan de rpm n'existe.
+
+## Clôture (02/12/2026, 2026-12-02T06:54:42Z)
+
+Décision du propriétaire « Clore avec réserves », verbatim, sur la question « Que fait-on de la 07a ? » (choix proposé : clore avec réserves, ou garder ouverte). **La 07a est close, seuil atteint avec réserves.**
+
+- **Seuil** :
+  - Syft + Grype avec la base officielle archivée : sur banc le 28/10, base restaurée par digest et importée dans un cache vierge ([`resultats/bench.log`](resultats/bench.log)) ; sur la plateforme au rejeu du 01/12, base `vulndb/grype@sha256:be0ff825…` archivée, empreinte vérifiée contre le `latest.json` du même hôte (intégrité, pas authenticité), archive tronquée refusée (`g1_essai`), puis scan signé de `f5e6bcb0` (`g4_scan` : 5 vulnérabilités, 0 KEV) ([`rejeu-go-amont-1-reprise-2.log`](../08-trust-plane/resultats/rejeu-go-amont-1-reprise-2.log)) ;
+  - sans egress : sur banc, sous `unshare -rn` ; sur la plateforme le 01/12, depuis un pod `app=scan`, Internet (1.1.1.1) et Grafana injoignables (`g3_cosign`, fin à 2026-12-01T17:56:03Z) ; l'archivage quotidien de la base sort vers l'amont, par conception ;
+  - la porte bloque un cas KEV de test : sur banc, log4j 2.14.1 refusé par Conforma et Kyverno ; sur la plateforme le 01/12 (`g6_temoins`, 2026-12-01T18:01:37Z), Job de la porte en service avec la ConfigMap `porte-temoin` (clé publique jetable à la place de celle du scanner) : 15 cas, 0 écart, témoin KEV refusé `scan.kev_without_vex` ([prédictions de G6](resultats/g6-predictions.md)) ;
+  - bloc 07a du rejeu du 01/12 : 18 étapes de `g1_oras` à `g6_temoins`, toutes en code 0, aucun `KO` (le seul `KO` du journal, au scan du deb hors de ce bloc, est expliqué : [`rejeu-go-amont-predictions.md`](../08-trust-plane/resultats/rejeu-go-amont-predictions.md), ligne 321).
+- **Depuis** : 07b close le 24/11 ([carte](resultats/07b-carte.md)) ; VEX re-signés après le rejeu du 01/12 (`062508ec`) ; D14 reportée au premier scan de rpm (section ci-dessus).
+- **Réserves** :
+  - D14 reportée ; aucun rpm scanné dans la plateforme ; `distro=` des paquets de distribution non traité (le deb est jugé par son binaire Go) ;
+  - aucune suppression réelle par la rétention de Zot observée (mesurée sur des copies ; observation abandonnée sur « Ne plus attendre », le 23/11) ;
+  - marge d'audit de `sc-confiance` sous RKE2 non mesurée ;
+  - « Grype seul scanner sur EL » non documenté (errata de Rocky non utilisés, rôle des données d'Alma non mesuré) ;
+  - VEX à renouveler avant leur échéance du 31/12/2026 ;
+  - SBOM fusionné effacé après le scan, non publié ; porte sans seuil de gravité ; `-q` masque l'avertissement de Grype sur une distribution inconnue ;
+  - empreinte de la base lue dans le `latest.json` du même hôte : intégrité seulement ;
+  - sortie Internet sondée depuis un pod `app=scan`, pas depuis le Job de scan ; blocage par délai dépassé, absent de Grafana (J7 de la 19b) ;
+  - [`vex-pub.sh`](vex-pub.sh) épingle encore l'ancienne SPKI `2b81df72…` (ligne 32 ; lu, non lancé) ;
+  - aucun passage planifié de l'archivage ni du scan relevé depuis la fin du rejeu du 01/12 ;
+  - Dependency-Track rangé en fin de projet.
+- **Effort : non mesuré** : estimation 1 pw au README racine, 10,5 h pour G0 à G7 avec décision à 21 h ; les durées du rejeu ne sont pas un effort : la règle des 2× ne peut pas être jugée.
