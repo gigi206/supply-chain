@@ -11,26 +11,25 @@ Plateforme de **supply-chain logicielle** auto-hébergée. Elle vise à :
 - produire des **rpm et deb** multi-distro (Debian, Ubuntu, Rocky, Alma, CentOS Stream) ;
 - atteindre **SLSA Build L3**.
 
-> **Statut au 19/11/2026 : PoC en service sur un laptop (trois VM), sous RKE2 ; phase 2b-2 (packaging) en cours, 2b-1 pas entièrement close.** L'avancement détaillé, daté et sourcé, est suivi dans [`docs/03-validation-briques.md`](docs/03-validation-briques.md).
+> **Statut au 02/12/2026 (écrit à 2026-12-02T19:56:57Z) : PoC sur un laptop (trois VM), sous RKE2, rebâti par le rejeu de zéro du 01/12 ; toutes les briques de 2b-1 et de 2b-2 sont closes ou ont leur seuil déclaré, avec réserves (04 close avec un seuil non atteint) ; en 2c, 07b close et seuil de la 20 atteint.** L'avancement détaillé, daté et sourcé, est suivi dans [`docs/03-validation-briques.md`](docs/03-validation-briques.md) ; les restes y sont reclassés dans la [relecture des restes](docs/03-validation-briques.md#relecture-des-restes-01122026).
 >
 > - **Bancs de l'ADR 0000** : terminés (voir plus bas).
 > - **Plateforme** :
->   - chaîne de confiance (08) : J1 à J8 faits le 02/11 ;
->   - cluster converti à RKE2, en profil CIS (08b) : seuil atteint le 06/11 avec un écart accepté, aucun passage d'un seul tenant ;
->   - durcissement (08c) : brique close le 09/11 ;
->   - rejeu de zéro sous RKE2 (S5b) : terminé le 13/11, en plusieurs passages, sans écart de la plateforme ;
+>   - chaîne de confiance (08) : seuil déclaré atteint le 02/12, avec réserves ; 8 tests négatifs sans KO sous k3s (02/11) et sous RKE2 (01/12) ([clôture](poc/bricks/08-trust-plane/README.md)) ;
+>   - cluster RKE2 en profil CIS (08b) : seuil atteint le 06/11 avec un écart accepté (aucun rejeu d'un seul tenant), close le 01/12 ;
+>   - durcissement (08c) : close le 09/11 ;
+>   - rejeu de zéro « go-amont » : allé au bout le 01/12, en plusieurs reprises ; chantier clos le 01/12 ;
 >   - cert-manager (08d) : non installé.
-> - **Seuils atteints sur le laptop** (ligne mise à jour le 02/12/2026, 2026-12-02T19:54:25Z) : 01 (02/11), 19 et 19b (02/11, sous k3s ; closes le 01/12), 10 (03/11, avec les écarts D1 (b) et D2 (a)), 08 (déclaré le 02/12, avec réserves). Closes avec réserves : 02 et 03 le 01/12, 07a et 13a le 02/12 ; 04 close le 01/12 avec un écart, seuil non atteint pour les paquets yarn conditionnels. Le scan de la 07a est en service. Détail dans la [relecture des restes](docs/03-validation-briques.md#relecture-des-restes-01122026).
-> - **deb (06)** :
->   - jalons S1 à S5a tenus les 10 et 11/11, reprise après le rejeu de zéro le 13/11, S6a et S6b faits le 14/11 ;
->   - révision 1.0.0-2 portée jusqu'à la VSA et à la porte le 16/11 ;
->   - **seuil atteint le 19/11**, avec réserves, dont un rejeu de zéro mesuré sur 1.0.0-1 seulement ([clôture](poc/bricks/06-deb-sbuild/README.md)).
-> - **rpm (05)** :
->   - M2 à M4 et M5a tenus les 17 et 18/11 ;
->   - M1 non réévalué : les images d'outillage ont été construites hors de la plateforme ;
->   - M1b en cours, pour que la plateforme les construise sans réseau ;
->   - rejeu M5b pas avant le 28/11.
-> - **Licences (13a)** (mis à jour le 02/12/2026) : volet deb fait le 14/11 (deb 1.0.0-4 conforme le 27/11), volet rpm pas lancé ; brique close le 02/12 avec réserves, dont le volet rpm et l'absence de tout verdict de licences produit par la plateforme ([clôture](poc/bricks/13a-licences/README.md)). **Signature OpenPGP (09)** : **seuil atteint le 19/11**, avec réserves : rpm, deb (par le dépôt apt) et dépôts rpm et apt signés sur l'hôte, publiés dans Zot avec une attestation de lien vérifiée par cosign et par un contrôle indépendant ; la porte ne juge pas le lien, et la clé OpenPGP est un fichier sur l'hôte, pour le PoC seulement ([clôture](poc/bricks/09-openpgp-signing/README.md)).
+> - **Phase 2b-1** (hors 08, rangée sous « Plateforme ») :
+>   - seuils atteints : 01 (02/11), 10 (03/11, avec les écarts D1 (b) et D2 (a)), 19 et 19b (02/11, sous k3s ; closes le 01/12) ;
+>   - closes avec réserves : 02 et 03 le 01/12, 07a le 02/12 ; 04 close le 01/12 avec un écart, seuil non atteint pour les paquets yarn conditionnels ; le scan de la 07a est en service.
+> - **Phase 2b-2** :
+>   - rpm (05) : seuil atteint le 24/11, avec réserves ([README](poc/bricks/05-rpm-mock/README.md)) ;
+>   - deb (06) : seuil atteint le 19/11, avec réserves, dont un rejeu de zéro mesuré sur 1.0.0-1 seulement ([clôture](poc/bricks/06-deb-sbuild/README.md)) ;
+>   - signature OpenPGP (09) : seuil atteint le 19/11, avec réserves ; la porte ne juge pas l'attestation de lien, et la clé OpenPGP est un fichier sur l'hôte, pour le PoC seulement ([clôture](poc/bricks/09-openpgp-signing/README.md)) ;
+>   - licences (13a) : close le 02/12, avec réserves, dont le volet rpm, pas lancé, et l'absence de tout verdict de licences produit par la plateforme ([clôture](poc/bricks/13a-licences/README.md)).
+> - **Briques ajoutées** : reconstruction de Go (07c), seuil atteint le 26/11 ; deb en Go 1.26 amont (07d), seuil atteint le 30/11 ; toutes deux avec réserves.
+> - **Phase 2c** : 07b (VEX, [ADR 0004](docs/adr/0004-vulnerabilites-vex.md) accepté) close le 24/11, avec réserves, sans la projection Dependency-Track, reportée en fin de projet, ni score (des comptes à la place) ; KPI (20) : seuil atteint le 26/11, avec réserves ; aucun dossier sur cette branche pour 11, 13b, 14, 15, 16 et 17.
 > - **Décisions du 18/11** :
 >   - Tekton Triggers est gardé : Pipelines as Code n'est pas retenu ([`poc/benchmarks/pac`](poc/benchmarks/pac/README.md)) ;
 >   - la plateforme reste déployée par ses scripts : Argo CD, Flux et helmfile ne sont pas retenus ([`poc/benchmarks/deploiement`](poc/benchmarks/deploiement/README.md)).
