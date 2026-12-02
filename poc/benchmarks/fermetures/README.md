@@ -9585,7 +9585,7 @@ GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors list
   - sa seule variable `GO*` impure est `GOPROXY` (l. 121 à 125) ;
   - le crochet passe avant `go mod download` (l. 139, puis l. 159 et 160) ;
   - **un dossier `vendor/` dans la source fait échouer la FOD** : « vendor folder exists », code 10 (l. 150 à 153) ;
-  - l'installation retire `cache/download/sumdb` avant de copier (l. 172 à 186) ;
+  - l'installation retire `cache/download/sumdb` avant de copier (l. 172 à 186) ; *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : l'installation va des l. 177 à 186 ; l'effacement est à la l. 184, la copie à la l. 185, P7.)*
   - côté consommateur, `-mod=vendor` n'est posé qu'hors `proxyVendor` (l. 245). En `proxyVendor`, `GOPROXY=file://$goModules` (l. 276), et rien d'autre ne touche au dossier `vendor/` de la source. En mode vendor, ce dossier est remplacé par la FOD (l. 278 à 281).
 - **L2, go 1.27.4** :
   - un dossier `vendor/`, avec une version au moins égale à 1.14 au `go.mod`, donne `-mod=vendor` par défaut (`modload/init.go`, l. 1623 à 1646) ;
@@ -9616,7 +9616,7 @@ GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors list
 - **L7, `fetchzip`** :
   - l'empreinte est récursive (l. 72) ;
   - l'archive est dépaquetée (l. 88) ;
-  - un seul dossier racine est exigé et déplacé en sortie (l. 92 à 101).
+  - un seul dossier racine est exigé et déplacé en sortie (l. 92 à 101). *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : le code exige « a single file or directory » (l. 94 et 95), et le déplace en sortie à la l. 103, P7.)*
 - **L8, état** : l'ancienne sortie, la source d'origine et l'interface web sont présentes et valides ; les ports 18477 à 18480 sont libres.
 
 **Outils** :
@@ -9624,7 +9624,7 @@ GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors list
   - `MITM_FORME` (`ajout`, `racine`, `renomme`), en mode gzip, réécrit l'archive tar par le module `tarfile` ;
   - `MITM_OCTET`, hors mode gzip, inverse le bit de poids faible d'un octet choisi, compté depuis la fin s'il est négatif.
 - [`proxy-mitm-essai-formes.py`](cdx-temoins/proxy-mitm-essai-formes.py) est le banc hors réseau de L6.
-- [`proxy-mitm-essai-gzip.py`](cdx-temoins/proxy-mitm-essai-gzip.py) est corrigé : il ne donnait pas à `alterer_gzip` les variables du module qu'elle lit depuis la dixième passe, et échouait donc par `NameError`. Il n'avait pas été lancé à cette passe.
+- [`proxy-mitm-essai-gzip.py`](cdx-temoins/proxy-mitm-essai-gzip.py) est corrigé : il ne donnait pas à `alterer_gzip` les variables du module qu'elle lit depuis la dixième passe, et échouait donc par `NameError`. Il n'avait pas été lancé à cette passe. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : il n'avait pas été lancé à la dixième passe, et son échec sur la version de cette passe-là est déduit ; sur la version de la onzième, avant correction, il a échoué par `NameError` sur `forme_gzip`, sortie non journalisée.)*
 - Scripts de la passe :
   - [`n-gomod12.nix`](cdx-temoins/n-gomod12.nix) et [`n-gomod12.sh`](cdx-temoins/n-gomod12.sh) pour `gomod` ;
   - [`n-npm-fetch12.sh`](cdx-temoins/n-npm-fetch12.sh) pour npm.
@@ -9683,7 +9683,7 @@ GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors list
   - fodGd, le dossier modifié, les deux sources avec `vendor/` ;
   - GDT, la copie de GD5, GD4C et GDP ;
 - npm : NAT, la copie de NF1, NF1C, NF2, la copie de NF3, et NF4 ;
-- sous `~/.cache` : `n-gomod12` (archives du serveur HTTP de banc) et `n-npm-fetch12`.
+- sous `~/.cache` : `n-gomod12` (archives du serveur HTTP de banc) et `n-npm-fetch12`. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : la liste est reprise, complétée, à la section des corrections.)*
 
 **Aucune recommandation.**
 
@@ -9694,7 +9694,7 @@ GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors list
 - [cdx-temoin-n-npm-fetch12-1](resultats/cdx-temoin-n-npm-fetch12-1.log), de 20:02:53 à 20:03:13 UTC ;
 - relecture des sorties brutes, sans réseau : [`n-bornes12-relecture.sh`](cdx-temoins/n-bornes12-relecture.sh), journal [cdx-temoin-n-bornes12-relecture-1](resultats/cdx-temoin-n-bornes12-relecture-1.log), R1 à R6.
 
-Les deux séries ont rendu le code 0. Le certificat de banc a été effacé à 20:03:13 UTC.
+Les deux séries ont rendu le code 0. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : ce code, écrit par le lanceur hors des journaux, est celui de la dernière commande de chaque script, qui ne s'arrête pas sur une erreur. Ce qui est établi : les deux séries sont allées jusqu'à leur ligne « fin ».)* Le certificat de banc a été effacé à 20:03:13 UTC.
 
 | Cas | Prédiction | Mesure | Verdict |
 |---|---|---|---|
@@ -9719,24 +9719,24 @@ Les deux séries ont rendu le code 0. Le certificat de banc a été effacé à 2
 | NF5 | code 1 ; « failed to extract tarball » ; aucun « got: » ; chemin demandé absent et invalide | code 1 ; `gzip: stdin: invalid compressed data--length error`, `tar exited with status code 2` (R5) ; aucun « got: » ; absent et invalide ; un seul tunnel, vers codeload | tenu |
 
 **Deux écarts** :
-1. **PF0, hôte de la base de sommes.** La lecture de go (L3) tient : go sonde chaque proxy, puis passe directement à la base. L'écart vient d'une supposition que je n'avais pas vérifiée : que proxy.golang.org relaie la base de sommes.
-   - Mesure : sa sonde reçoit 404, au rang 45 des lignes de go, avant la première requête à sum.golang.org, au rang 53.
-   - Conséquence : **la FOD de peirates, reconstruite, va à deux hôtes de Google** : proxy.golang.org pour les modules, et sum.golang.org pour les sommes.
-   - Elle ouvre aussi un tunnel vers storage.googleapis.com : 23 329 013 octets descendants. Le seul zip de plus de 10 Mio de la sortie est `github.com/aws/aws-sdk-go` v1.42.4, de 23 239 475 octets (R1). Le lien avec une redirection reste déduit, borné par cette taille, comme à la quatrième passe. Mais le tunnel vers storage.googleapis.com est cette fois **mesuré dans une FOD**.
+1. **PF0, hôte de la base de sommes.** La lecture de go (L3) tient : go sonde chaque proxy, puis passe directement à la base. L'écart vient d'une supposition que je n'avais pas vérifiée : que proxy.golang.org relaie la base de sommes. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : cette supposition contredisait une mesure de la huitième passe : GL avait déjà mesuré, hors de Nix, le 404 de la sonde et l'accès direct à sum.golang.org, et GG la recherche directe (P1). PF0 le retrouve dans une FOD. Le 404 n'est pas un fait nouveau.)*
+   - Mesure : sa sonde reçoit 404, au rang 45 des lignes de go, avant la première requête à sum.golang.org, au rang 53. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : les rangs sont ceux des lignes du journal de construction préfixées par le nom de la dérivation, dont les 18 premières ne viennent pas de go. La sonde est demandée au rang 45 ; sa réponse 404 arrive au rang 52, juste avant la première requête à sum.golang.org, au rang 53, P2.)*
+   - Conséquence : **la FOD de peirates, reconstruite, va à deux hôtes de Google** : proxy.golang.org pour les modules, et sum.golang.org pour les sommes. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : trois hôtes sont mesurés : proxy.golang.org pour les modules, sum.golang.org pour les sommes, et storage.googleapis.com, un tunnel, dont le lien avec une redirection est déduit.)*
+   - Elle ouvre aussi un tunnel vers storage.googleapis.com : 23 329 013 octets descendants. Le seul zip de plus de 10 Mio de la sortie est `github.com/aws/aws-sdk-go` v1.42.4, de 23 239 475 octets (R1). Le lien avec une redirection reste déduit, borné par cette taille, comme à la quatrième passe. Mais le tunnel vers storage.googleapis.com est cette fois **mesuré dans une FOD**. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : c'est faux. GPX et GPY avaient déjà relevé ce tunnel dans la FOD de traefik (troisième et quatrième passes, P1). Il l'est ici aussi dans celle de peirates, qui aboutit. Le zip d'aws-sdk-go est la dernière requête de go (P2). Les autres zips font ensemble 40 314 394 octets, contre 40 717 558 reçus de proxy.golang.org : le lien reste déduit.)*
 2. **NF1C, fichier ajouté non installé.** La copie de NF1 garde le fichier ajouté dans l'archive de son cache (R4), mais npm ne l'installe pas. Cause lue dans le pacote de npm 11.19.1 (nodejs 24.22.3, pacote 21.5.1) :
    - une dépendance git hébergée est récupérée par `RemoteFetcher` avec `integrity: null` (`git.js`, l. 266 à 273) ;
    - elle est extraite, puis réempaquetée par `DirFetcher` (l. 224 à 239) ;
    - `DirFetcher` ne garde que la liste de `npm-packlist` (`dir.js`, l. 73 à 81) ;
-   - `is-positive` déclare `"files": ["index.js"]` : un fichier hors de cette liste est écarté à l'installation.
+   - `is-positive` déclare `"files": ["index.js"]` : un fichier hors de cette liste est écarté à l'installation. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : que npm passe par `RemoteFetcher` puis `DirFetcher` est lu, et déduit d'une installation hors ligne sans `ENOTCACHED`, sans mesure de la branche. Ce qui est mesuré : l'archive du cache de la copie de NF1 contient aussi `test.js`, `.editorconfig`, `.gitattributes`, `.gitignore` et `.travis.yml`, comme celle de NAT, et aucun n'est installé, P6.)*
 
    Le correctif de nixpkgs sur `git.js` (18 lignes ajoutées après la l. 188) ne touche qu'à la préparation. Un fichier altéré qui figure dans la liste est installé (NA1, NA21). Un fichier ajouté qui y figurerait, ou un paquet sans champ `files`, n'est pas mesuré.
 
-**Écarts de forme** : pour PF2, NF1 et NF3, le chemin demandé sous l'empreinte attendue est **présent et invalide**, et non absent (R6). Nix laisse sur le disque le résultat refusé, sans l'enregistrer, comme pour NA0 (neuvième passe) et NH0 (dixième passe), dont les journaux portent déjà « présent, invalide ». Pour NF3, un appel à `nix-store -q --hash` sur ce chemin invalide a écrit une ligne d'erreur au journal ; il ne change aucune mesure.
+**Écarts de forme** : pour PF2, NF1 et NF3, le chemin demandé sous l'empreinte attendue est **présent et invalide**, et non absent (R6). Nix laisse sur le disque le résultat refusé, sans l'enregistrer, comme pour NA0 (neuvième passe) et NH0 (dixième passe), dont les journaux portent déjà « présent, invalide ». Pour NF3, un appel à `nix-store -q --hash` sur ce chemin invalide a écrit une ligne d'erreur au journal ; il ne change aucune mesure. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : NF3 n'avait pas de prédiction sur ce chemin, ni GD5, qui est dans le même état ; seuls PF2 et NF1, prédits absents, sont des écarts de forme. L'appel en échec rend sans valeur la ligne « NAR égal : non » de NF3, artefact de `compare_nat`.)*
 
 **Ce que la passe établit**, sur ces essais seulement :
 - `gomod` :
   - sous attributs structurés, les deux conditions du consommateur restent chacune nécessaires : la ligne absente du `go.sum` (GH2S) et `-mod=mod` (GH3S) ;
-  - le crochet `-mod=mod` est **sans effet sur la FOD** : même sortie, octet pour octet (GK) ;
+  - le crochet `-mod=mod` est **sans effet sur la FOD** : même sortie, octet pour octet (GK) ; *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : mesuré sur la seule FOD `proxyVendor` de T1B ; la raison est lue : `go mod download` passe déjà en mode `mod`, `modload/init.go`, l. 1574 à 1578.)*
   - la FOD des modules de peirates, reconstruite, consulte la base de sommes pour chaque module, faute de `go.sum` (PF0, 142 `lookup`). **Un module altéré y est refusé par go** (PF1). Sous `GOSUMDB=off`, qui demande de changer la recette, go l'accepte et **Nix le refuse** sous l'empreinte de la recette (PF2) ;
   - **une source à dossier `vendor/`** :
     - la FOD des modules la refuse quand elle est construite (GDF) ;
@@ -9744,11 +9744,11 @@ Les deux séries ont rendu le code 0. Le certificat de banc a été effacé à 2
     - sous l'empreinte relevée sur le contenu altéré, le consommateur à `vendorHash = null` exécute le code altéré (GD4C, comme GD3) ;
   - **GDP, altération acceptée jusqu'au binaire, la recette ayant un `vendorHash`**. Une recette `proxyVendor` dont la FOD des modules garde son nom et son empreinte n'est pas reconstruite : son chemin de sortie est déjà valide, ou substituable. Si sa source contient un dossier `vendor/`, go le prend par défaut, puisque `buildGoModule` ne pose aucun `-mod` en `proxyVendor`. Le binaire exécute le code de ce dossier.
 
-    Conditions réunies ici : la source change à nom et version égaux (sinon le nom de la FOD change, elle est reconstruite et refuse, comme GDF), elle porte un `vendor/` cohérent avec son `go.mod`, et sa directive `go` est au moins 1.14. La voie qui amène un tel `vendor/` dans la source n'est pas mesurée en dehors de GD5 et GD4C.
+    Conditions réunies ici : la source change à nom et version égaux (sinon le nom de la FOD change, elle est reconstruite et refuse, comme GDF), elle porte un `vendor/` cohérent avec son `go.mod`, et sa directive `go` est au moins 1.14. La voie qui amène un tel `vendor/` dans la source n'est pas mesurée en dehors de GD5 et GD4C. *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : la recette est construite ; c'est sa FOD des modules qui ne l'est pas, son nom et son empreinte étant inchangés. « Ou substituable » est déduit. Une condition manque : aucun `-mod` explicite, puisque go ne remplace jamais un `-mod` donné (`modload/init.go`, l. 1553 à 1568, P4) ; peirates, qui pose `-mod=mod` par son crochet, ne prendrait donc pas `vendor/` (lu, non mesuré). La nécessité de chaque condition est lue dans `init.go`, sauf la reconstruction de la FOD, appuyée par GDF. La source de GDP a été remplacée par `overrideAttrs` par une dérivation ordinaire : GDP suppose une recette dont la source, ou son empreinte, change à `vendorHash` inchangé, et non une altération en transit. Traces mesurées du mode vendor : 0 « go: downloading » pour GDP et GD4C, contre 365 pour GH2S et GH3S, et 0 ligne `dep` avec h1, contre 364 pour les constructions `proxyVendor` de la dixième passe, P5. La colonne `-mod` vide de `go version -m` ne prouve rien.)*
 - npm, archive d'une entrée git, version 1 du récupérateur, sous l'empreinte réelle :
   - une altération qui ne change pas le contenu extrait passe sans changer la sortie : dossier racine renommé (NF2), date de l'en-tête gzip (NF4). `prefetch-npm-deps` refait l'archive à partir du contenu extrait ;
   - un membre ajouté (NF1) ou renommé (NF3) change la sortie, et Nix la refuse ;
-  - un bit inversé dans la fin gzip arrête l'extraction (NF5), comme au milieu du flux (NAB).
+  - un bit inversé dans la fin gzip arrête l'extraction (NF5), comme au milieu du flux (NAB). *(Corrigé après relecture indépendante, journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log) : seul le dernier octet est mesuré. Pour NF2, toute l'archive est réécrite au format pax par `tarfile`, puis recompressée en gzip de niveau 9 à date nulle, et pas seulement renommée ; pour NF4, un seul bit change, 0x00 en 0x01 à l'octet 4. Le « seul tunnel » de NF5 est un CONNECT au proxy à terminaison TLS, P9.)*
 
 **À relire avant toute poussée** (comportements d'outils tiers) :
 - GDP ;
@@ -9783,5 +9783,117 @@ Les deux séries ont rendu le code 0. Le certificat de banc a été effacé à 2
 - toute poussée.
 
 **Copies de banc** : celles listées au cadrage. L'effacement est **à demander**, après la relecture indépendante.
+
+**Aucune recommandation.**
+
+### Corrections après relecture indépendante (02/12/2026, 20:28:14 UTC)
+
+**Relecture** : le conseiller était indisponible. Un sous-agent a relu les deux sections ci-dessus en lecture seule, face aux journaux, aux scripts, aux sorties brutes, au store, aux sources et aux passes précédentes du README. Il a relevé **18 points** : 2 de gravité forte, 5 de gravité moyenne, 11 de gravité faible. **Aucun chiffre du tableau des verdicts n'est contredit**, et aucun verdict ne change.
+
+Chaque point a été vérifié. Ce qui n'était pas journalisé l'est maintenant par [`n-bornes12-lecture2.sh`](cdx-temoins/n-bornes12-lecture2.sh), journal [cdx-temoin-n-bornes12-lecture2-1](resultats/cdx-temoin-n-bornes12-lecture2-1.log), P1 à P10, sans réseau ni construction. Les notes en italique des deux sections portent les corrections. Les scripts touchés portent une note datée, sans changement de code : `n-gomod12.sh`, `n-npm-fetch12.sh`, `n-bornes12-relecture.sh`, `proxy-mitm-essai-gzip.py`.
+
+**Gravité forte** :
+1. **Le tunnel vers storage.googleapis.com n'était pas mesuré pour la première fois dans une FOD.** GPX et GPY l'avaient relevé dans la FOD de traefik (P1). PF0 le relève dans celle de peirates, qui aboutit. Le lien avec une redirection reste déduit.
+2. **Le 404 de la sonde de la base de sommes était déjà mesuré.** GL, à la huitième passe, l'avait mesuré hors de Nix, avec l'accès direct à sum.golang.org (P1). La prédiction de PF0 l'ignorait. PF0 le retrouve dans une FOD.
+
+**Gravité moyenne** :
+
+3. Écarts de forme :
+   - seuls PF2 et NF1, prédits absents, en sont ;
+   - NF3 et GD5, sans prédiction sur ce point, sont dans le même état : présents et invalides.
+4. **Liste des copies de banc** : elle est reprise ci-dessous. Les dossiers `http/` et `http-essai/` sous `~/.cache/.../n-gomod12`, que lit aucun script, ont été effacés par moi le 02/12/2026 à 20:07:34 UTC (`rm -rf` sur leurs chemins, code 0). Ils pesaient 158 709 894 octets selon `du`, et leurs mesures sont au journal `n-gomod12-1`. Cet effacement n'était consigné nulle part.
+5. **GDP** :
+   - c'est la FOD des modules qui n'est pas reconstruite, pas la recette ;
+   - « ou substituable » est déduit ;
+   - une condition manque : aucun `-mod` explicite (P4). Pour une recette comme peirates, qui pose `-mod=mod`, `vendor/` ne serait pas pris (lu) ;
+   - la nécessité de chaque condition est lue, sauf la reconstruction de la FOD, appuyée par GDF ;
+   - GDP suppose une source, ou son empreinte, changée à `vendorHash` inchangé, et non une altération en transit.
+7. PF0 va à **trois** hôtes, et non deux : proxy.golang.org, sum.golang.org et storage.googleapis.com.
+8. **« peirates sur une FOD altérée »** : PF1 et PF2 ne mesurent que la FOD. Aucun consommateur peirates n'est construit sur la copie de PF2. Ce point est ajouté aux restes.
+
+**Gravité faible** :
+
+6. GDP : traces mesurées du mode vendor, 0 « go: downloading » et 0 ligne `dep` avec h1 (P5). La colonne `-mod` vide de `go version -m` ne prouve rien.
+9. Rangs de PF0 : ce sont ceux du journal de construction de la dérivation. La sonde est demandée au rang 45 et reçoit son 404 au rang 52, juste avant la première requête vers sum.golang.org, au rang 53 (P2).
+10. « Code 0 » : c'est le code de la dernière commande de chaque script. Les deux séries sont allées jusqu'à « fin ».
+11. **GDT a téléchargé** `glibc-locales` et `unzip` depuis cache.nixos.org, soit 535,9 Kio (P3). Ce n'était ni prévu au cadrage, ni relevé aux verdicts.
+12. Citations corrigées :
+    - `module.nix` : installation des l. 177 à 186 ;
+    - `fetchzip` : l. 94, 95 et 103 (P7).
+13. `proxy-mitm-essai-gzip.py` :
+    - l'échec sur la version de la dixième passe est déduit ;
+    - sur celle de la onzième, il a été observé avant correction, mais hors journal.
+14. Tableau des verdicts :
+    - la prédiction de NF1C portait aussi « 45 octets » ;
+    - la mesure de PF2 omet le code 1, « hash mismatch », « go.sum présent, 142 lignes » et la phase d'installation (P10) ;
+    - celle de GD5 omet « hash mismatch » (P10).
+15. NF1C :
+    - le passage par `RemoteFetcher` puis `DirFetcher` est lu et déduit, pas mesuré ;
+    - mesuré : `test.js` et quatre fichiers cachés de l'archive du cache ne sont pas installés non plus (P6).
+16. GK : mesuré sur la seule FOD `proxyVendor` de T1B.
+17. NF3 : la ligne « NAR égal : non » est un artefact d'un appel en échec.
+18. NF2 : l'archive est réécrite en entier par `tarfile` puis recompressée. NF4 : un seul bit change. NF5 : un seul octet est mesuré dans la fin gzip, et son « tunnel » est un CONNECT au proxy à terminaison TLS (P9).
+
+**À relire avant toute poussée**, liste reprise :
+- GDP ;
+- PF0 : la FOD de peirates, reconstruite, va à sum.golang.org et à storage.googleapis.com. Le 404 de la sonde est connu depuis GL ;
+- l'écart de NF1C (pacote et `npm-packlist`) ;
+- NF2 et NF4, PF1 et PF2 ;
+- les messages des commits de cette passe. Celui des verdicts (43c24966) dit aussi le tunnel « mesuré dans une FOD » comme nouveau.
+
+**Restent non mesurés**, mis à jour, sans prétendre à l'exhaustivité :
+- la FOD sous un DNS ou un pare-feu changés, et l'environnement du processus démon : **privilège** ;
+- le paquet privé de yarn 4 : **non lancé** ;
+- `gomod` :
+  - le lien entre le tunnel vers storage.googleapis.com et une redirection, dans une FOD ;
+  - `go get` sous `GOPRIVATE` seul ;
+  - dans GG, l'absence de `direct` et le contrôle des retraits pris à part ;
+  - **le consommateur peirates sur la copie de PF2** ;
+  - GDP :
+    - par une source récupérée par une FOD ;
+    - sous un substituant plutôt qu'avec un chemin déjà valide ;
+    - sur une recette à `-mod` explicite (lu : `vendor/` non pris) ;
+  - la base de sommes relayée par un proxy qui répond à la sonde ;
+- npm :
+  - un fichier ajouté qui figure dans le champ `files`, ou un paquet sans ce champ ;
+  - la branche de pacote prise pour une dépendance git ;
+  - la version 2 du récupérateur sur ces formes ;
+  - d'autres octets de la fin gzip ;
+  - l'ordre entre la récupération d'une entrée git et la panique ;
+  - npm en ligne, le code de la seconde erreur de pacote, `npm ci` en ligne ;
+  - `importNpmLock` sur une entrée `git+https` : **non lancé**.
+
+**Ce qui revient au propriétaire** :
+- deb et rpm ;
+- la place dans la plateforme, et l'usage par les briques 05 et 06 ;
+- `NIX_HASHED_MIRRORS` par l'environnement du démon ;
+- la décision M2 ;
+- `importNpmLock` sur une entrée `git+https` ;
+- toute poussée.
+
+**Copies de banc**, relevé à sec [cdx-temoin-n-bornes12-nettoyage-sec-1](resultats/cdx-temoin-n-bornes12-nettoyage-sec-1.log), script [`n-bornes12-nettoyage.sh`](cdx-temoins/n-bornes12-nettoyage.sh) :
+- **23 chemins du store**, sans racine ni référent hors de la liste, 1 260 309 010 octets selon `du` (un fichier lié plusieurs fois compté une fois) :
+  - `gomod` :
+    - T1B, GK ;
+    - PF0, la source de peirates ;
+    - le chemin demandé de PF2 (présent, invalide) et sa copie ;
+    - fodGd, le dossier modifié, les deux sources avec `vendor/` ;
+    - GDT, le chemin demandé de GD5 (présent, invalide) et sa copie ;
+    - GD4C et GDP ;
+  - npm :
+    - NAT, NF2, NF4 ;
+    - les chemins demandés de NF1 et NF3 (présents, invalides) et leurs copies ;
+    - NF1C ;
+- **hors liste**, absents du store : les chemins demandés de PF1, GDF et NF5, et les sorties de GH2S et GH3S ;
+- **gardés** :
+  - les entrées ;
+  - les proxys altérés, dont les deux `proxy-altere-pe` :
+    - `fl5335mv…`, avec le zip altéré de `josharian/intern` ;
+    - `5r8aprbq…`, vide, issu du passage à sec (P8) ;
+  - la sortie de la recette d'origine `9zi1lbxv…` ;
+  - les dépendances substituées pour `fetchzip` ;
+  - sous `~/.cache` : `n-gomod12` (`sorties/`, `proxy-altere-pe/`, `proxy-altere-pe-vide/`) et `n-npm-fetch12`, que lisent les scripts de relecture.
+
+L'effacement des **23 chemins du store** est **à demander**.
 
 **Aucune recommandation.**

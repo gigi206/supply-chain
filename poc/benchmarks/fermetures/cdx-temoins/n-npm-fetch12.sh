@@ -16,6 +16,9 @@
 # Le certificat de banc et sa clé sont faits par openssl sous ~/.cache (dossier 700, clé 600), jamais écrits au journal ni
 # dans git, et effacés en fin de script (heure au journal). Les commits des entrées git sont masqués par court() ; ils sont
 # publics (dixième passe, P15).
+# (note du 02/12/2026, après la relecture indépendante, sans changement de code : compare_nat appelle nix-store -q --hash
+#  sur le chemin demandé même s'il est invalide ; pour NF3, l'appel a échoué et la ligne « NAR égal : non » est sans
+#  valeur. Le « tunnel » d'un cas passé par proxy-mitm.py est un CONNECT au proxy à terminaison TLS)
 source "$(dirname "$0")/commun.sh"
 mode=${1:-sec}
 T=$W/n-npm-fetch12; O=$T/sorties; C=$T/certificat

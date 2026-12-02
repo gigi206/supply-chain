@@ -10,6 +10,8 @@
 #        (npm de nodejs 24.22.3) : une dépendance git refaite par DirFetcher et npm-packlist, sans intégrité ;
 #   R5 : NF5 : message d'extraction ;
 #   R6 : chemins demandés laissés présents et invalides (PF2, NF1, NF3, GD5).
+# (note du 02/12/2026, après la relecture indépendante, sans changement de code : les rangs de R1 sont ceux des lignes du
+#  journal de construction préfixées par le nom de la dérivation, et non des seules lignes de go)
 source "$(dirname "$0")/commun.sh"
 OG=$W/n-gomod12/sorties; ON=$W/n-npm-fetch12/sorties
 court() { sed -E 's|/nix/store/([a-z0-9]{8})[a-z0-9]*|/nix/store/\1…|g; s|(tar\.gz/)[0-9a-f]{7,40}|\1<commit>|g; s|(is-positive-)[0-9a-f]{7,40}|\1<commit>|g'; }

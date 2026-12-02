@@ -1,0 +1,145 @@
+[2026-12-02T20:26:36Z] P1 : README, passes précédentes
+  l. 7049 : **Un écart, GPX** : un tunnel est allé vers storage.googleapis.com, que la prédiction excluait.
+  l. 7050 : - **Relevé** : storage.googleapis.com:443, 1 tunnel, 58 557 146 octets descendants ; proxy.golang.org:443, 16 tunnels, 89 897 338 octets.
+  l. 7403 : | GPY | comme GPX ; « gs-env: GOFLAGS=-trimpath -x » ; au moins une « # get », toutes vers proxy.golang.org ; **0 vers `/sumdb/`** ; zip du module refusé : demande et « 200 OK » ; storage.googleapis.com relevé ; 0 « ÉCHEC », 0 « REFUS » | exactement : 4 097 lignes « # get », toutes vers proxy.golang.org, 0 vers `/sumdb/`. Demandes : 410 `.info`, 1 501 `.mod`, 141 `.zip`. Issues : 2 
+  l. 8576 :   - `/sumdb/sum.golang.org/supported` y répond 404, deux fois. go va alors directement à sum.golang.org (6 connexions).
+  l. 8577 :   - Une « # get » n'est donc pas en « 200 OK ». Le lien avec storage.googleapis.com, lui, est tenu.
+  l. 8578 : - **GG, écart de forme** : la recherche du module dans la base de sommes est bien faite, en « 200 OK », mais directement vers `https://sum.golang.org/lookup/…`, pas par `…/sumdb/…` (R6). Le compte du journal de lancement, qui cherchait `sumdb/`, en donnait 0.
+  l. 8621 : - **`gomod`, lien avec storage.googleapis.com** : pour le zip de l'API, proxy.golang.org répond par une redirection 302 vers storage.googleapis.com. Le contenu reçu est le zip de l'ancienne sortie, au même sha512 (GL). go n'écrit que l'issue finale, « 200 OK ». C'est mesuré hors de Nix, avec le même go. Le tunnel de GPX et GPY, dans la FOD, reste relié par déduction.
+[2026-12-02T20:26:36Z] P2 : PF0, rangs dans les lignes préfixées du journal de construction
+       1  Running phase: unpackPhase
+       2  unpacking source archive /nix/store/x57nz7g92v5fdrfgi51dns6qg6whzws2-source
+       3  source root is source
+      17  pf-proxy: no_proxy définie, vide
+      18  pf-gosum: avant, go.sum absent
+      19  # get https://proxy.golang.org/github.com/go-openapi/jsonpointer/@v/v0.21.0.mod
+      20  # get https://proxy.golang.org/github.com/aws/aws-sdk-go/@v/v1.42.4.mod
+      44  # get https://proxy.golang.org/github.com/go-openapi/jsonreference/@v/v0.20.2.mod: 200 OK
+      45  # get https://proxy.golang.org/sumdb/sum.golang.org/supported
+      46  # get https://proxy.golang.org/github.com/chai2010/gettext-go/@v/v1.0.2.mod: 200 OK
+      47  # get https://proxy.golang.org/github.com/fatih/camelcase/@v/v1.0.0.mod: 200 OK
+      48  # get https://proxy.golang.org/github.com/go-errors/errors/@v/v1.4.2.mod: 200 OK
+      49  # get https://proxy.golang.org/github.com/aws/aws-sdk-go/@v/v1.42.4.mod: 200 OK
+      50  # get https://proxy.golang.org/github.com/emicklei/go-restful/v3/@v/v3.11.0.mod: 200 OK
+      51  # get https://proxy.golang.org/github.com/ergochat/readline/@v/v0.1.0.mod: 200 OK
+      52  # get https://proxy.golang.org/sumdb/sum.golang.org/supported: 404 Not Found
+      53  # get https://sum.golang.org/lookup/github.com/fxamacker/cbor/v2@v2.7.0
+      54  # get https://sum.golang.org/lookup/github.com/go-openapi/jsonpointer@v0.21.0
+  première ligne « # get » : rang 19 ; lignes avant elle qui ne commencent ni par « # get » ni par « pf- » : 7
+  dernière ligne de go : # get https://proxy.golang.org/github.com/aws/aws-sdk-go/@v/v1.42.4.zip: 200 OK
+[2026-12-02T20:26:36Z] P3 : GDT, chemins copiés
+    | these 2 paths will be fetched (535.9 KiB download, 3.4 MiB unpacked):
+    | copying path '/nix/store/l0jjnzip…-glibc-locales-2.44-57' from 'https://cache.nixos.org'...
+    | copying path '/nix/store/i7hk9cvz…-unzip-6.0' from 'https://cache.nixos.org'...
+[2026-12-02T20:26:36Z] P4 : go, -mod
+      1550	
+      1551	// setDefaultBuildMod sets a default value for cfg.BuildMod if the -mod flag
+      1552	// wasn't provided. setDefaultBuildMod may be called multiple times.
+      1553	func setDefaultBuildMod(ld *Loader) {
+      1554		if cfg.BuildModExplicit {
+      1555			if ld.inWorkspaceMode() && cfg.BuildMod != "readonly" && cfg.BuildMod != "vendor" {
+      1556				switch cfg.CmdName {
+      1557				case "work sync", "mod graph", "mod verify", "mod why":
+      1558					// These commands run with BuildMod set to mod, but they don't take the
+      1559					// -mod flag, so we should never get here.
+      1560					panic("in workspace mode and -mod was set explicitly, but command doesn't support setting -mod")
+      1561				default:
+      1562					base.Fatalf("go: -mod may only be set to readonly or vendor when in workspace mode, but it is set to %q"+
+      1563						"\n\tRemove the -mod flag to use the default readonly value, "+
+      1564						"\n\tor set GOWORK=off to disable workspace mode.", cfg.BuildMod)
+      1565				}
+      1566			}
+      1567			// Don't override an explicit '-mod=' argument.
+      1568			return
+      1569		}
+      1570	
+      1627						// Since a vendor directory exists, we should record why we didn't use it.
+      1628						// This message won't normally be shown, but it may appear with import errors.
+      1629						cfg.BuildModReason = fmt.Sprintf("Go version in "+versionSource+" is %s, so vendor directory was not used.", goVersion)
+      1630					} else {
+      1631						vendoredWorkspace, err := modulesTextIsForWorkspace(vendorDir)
+      1632						if err != nil {
+      1633							base.Fatalf("go: reading modules.txt for vendor directory: %v", err)
+      1634						}
+      1635						if vendoredWorkspace != (versionSource == "go.work") {
+      1636							if vendoredWorkspace {
+      1637								cfg.BuildModReason = "Outside workspace mode, but vendor directory is for a workspace."
+      1638							} else {
+      1639								cfg.BuildModReason = "In workspace mode, but vendor directory is not for a workspace"
+      1640							}
+      1641						} else {
+      1642							// The Go version is at least 1.14, a vendor directory exists, and
+    2391:		} else if mi.Version != "" && cfg.BuildMod != "vendor" {
+[2026-12-02T20:26:36Z] P5 : GDP et GD4C face aux constructions proxyVendor
+  gdp : « go: downloading » 0
+  gd4c : « go: downloading » 0
+  gh2s : « go: downloading » 365
+  gh3s : « go: downloading » 365
+    gomod12 390:  go version -m : -mod «  » ; lignes dep 367 ; dont avec h1 0
+    gomod12 415:  go version -m : -mod «  » ; lignes dep 367 ; dont avec h1 0
+    gomod11 79:  go version -m traefik : lignes dep 367 ; dont avec h1 364 ; réglages :
+    gomod11 104:  go version -m traefik : lignes dep 367 ; dont avec h1 364 ; réglages :
+    gomod11 174:  go version -m traefik : lignes dep 367 ; dont avec h1 0 ; réglages :
+    gomod11 199:  go version -m traefik : lignes dep 367 ; dont avec h1 0 ; réglages :
+    gomod11 227:  go version -m peirates : lignes dep 77 ; dont avec h1 77 ; réglages :
+[2026-12-02T20:26:36Z] P6 : NF1 et NF1C
+  copie de NF1 (/nix/store/pqs820k1…-cdx-temoin-n-npm-nf1-npm-deps) : membres de l'archive de codeload au cache :
+    | clé /kevva/is-positive/tar.gz/<commit> ; package/.editorconfig(231) package/.gitattributes(12) package/.gitignore(13) package/.travis.yml(77) package/cdx-temoin-ajout.js(45) package/index.js(106) package/license(1125) package/package.json(543) package/readme.md(833) package/test.js(238)
+  sortie de NAT (/nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps) : membres de l'archive de codeload au cache :
+    | clé /kevva/is-positive/tar.gz/<commit> ; package/.editorconfig(231) package/.gitattributes(12) package/.gitignore(13) package/.travis.yml(77) package/index.js(106) package/license(1125) package/package.json(543) package/readme.md(833) package/test.js(238)
+  NF1C, node_modules/is-positive : ./index.js ./license ./package.json ./readme.md 
+  journal de NF1C : lignes « ENOTCACHED » 0 ; « git » 0
+[2026-12-02T20:26:36Z] P7 : module.nix (installation), fetchzip (dossier racine)
+       177	            installPhase =
+       178	              args.modInstallPhase or ''
+       179	                runHook preInstall
+       180	
+       181	                ${
+       182	                  if finalAttrs.proxyVendor then
+       183	                    ''
+       184	                      rm -rf "$GOPATH/pkg/mod/cache/download/sumdb"
+       185	                      cp -r --reflink=auto "$GOPATH/pkg/mod/cache/download" $out
+       186	                    ''
+        92	        if finalAttrs.stripRoot then
+        93	          ''
+        94	            if [ $(ls -A "$unpackDir" | wc -l) != 1 ]; then
+        95	              echo "error: zip file must contain a single file or directory."
+        96	              echo "hint: Pass stripRoot=false; to fetchzip to assume flat list of files."
+        97	              exit 1
+        98	            fi
+        99	            fn=$(cd "$unpackDir" && ls -A)
+       100	            if [ -f "$unpackDir/$fn" ]; then
+       101	              mkdir $out
+       102	            fi
+       103	            mv "$unpackDir/$fn" "$out"
+       104	          ''
+[2026-12-02T20:26:36Z] P8 : proxys altérés de peirates au store, dossier de travail
+  /nix/store/5r8aprbq…-proxy-altere-pe : présent, valide ; 0 octets ; fichiers : 
+  /nix/store/fl5335mv…-proxy-altere-pe : présent, valide ; 2645 octets ; fichiers : ./github.com/josharian/intern/@v/v1.0.0.info ./github.com/josharian/intern/@v/v1.0.0.mod ./github.com/josharian/intern/@v/v1.0.0.zip 
+  ~/.cache/supply-chain-argo-l3/cdx-temoins/n-gomod12 : proxy-altere-pe proxy-altere-pe-vide sorties  ; http/ absent ; http-essai/ absent
+[2026-12-02T20:26:36Z] P9 : NF3 et NF5
+    103:  contenu égal à la sortie de NAT : OUI ; NAR égal : oui
+    124:error: path '/nix/store/8x1zn2qq…-cdx-temoin-n-npm-nf3-npm-deps' is not valid
+    125:  contenu égal à la sortie de NAT : non ; NAR égal : non
+    151:  contenu égal à la sortie de NAT : OUI ; NAR égal : oui
+    | CONNECT codeload.github.com:443
+    | REQ GET codeload.github.com /kevva/is-positive/tar.gz/<commit> ae=deflate,gzip,br,zstd
+    | FERMÉ codeload.github.com:443 requêtes 1
+[2026-12-02T20:26:36Z] P10 : PF2 et GD5
+  pf2 :
+    | cdx-temoin-n-gomod12-pf2-go-modules> Running phase: unpackPhase
+    | cdx-temoin-n-gomod12-pf2-go-modules> Running phase: patchPhase
+    | cdx-temoin-n-gomod12-pf2-go-modules> Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | cdx-temoin-n-gomod12-pf2-go-modules> Running phase: configurePhase
+    | cdx-temoin-n-gomod12-pf2-go-modules> Running phase: buildPhase
+    | cdx-temoin-n-gomod12-pf2-go-modules> pf-gosum: avant, go.sum absent
+    | cdx-temoin-n-gomod12-pf2-go-modules> pf-gosum: après go mod download, go.sum présent, 142 lignes
+    | cdx-temoin-n-gomod12-pf2-go-modules> Running phase: installPhase
+    | error: hash mismatch in fixed-output derivation '/nix/store/ji9frx14…-cdx-temoin-n-gomod12-pf2-go-modules.drv':
+    |          specified: sha256-QwESK8ZTlb0boI+PCvoXYbVG6a47Ws1k8nrc7yQWPtE=
+    |             got:    sha256-Ag9DWfdEgIEo1HBbdTSruYdQAMG5UQPsABpNWkJFOJQ=
+  gd5 :
+    | error: hash mismatch in fixed-output derivation '/nix/store/1rx706k7…-cdx-temoin-n-gomod12-gd5-source.drv':
+    |          specified: sha256-Pvt42GGKbR0P4+aCrn300r9q/G7nBNy/B6iKazCvUd8=
+    |             got:    sha256-zVHBQAtiDssS4wNC9G9vcz//rqybkAkc8Sswe5+WYQc=
+[2026-12-02T20:26:36Z] fin

@@ -27,6 +27,10 @@
 # interrogent le cache binaire ; il évalue PF1 et PF2 sur un dossier vide à la place du proxy altéré de peirates. Le
 # mode lancer construit chaque cas sous une garde de 1800 s, avec --max-jobs 1 et --cores 6. Seules comptent les lignes
 # du journal de Nix préfixées par le nom de la dérivation sans version.
+# (note du 02/12/2026, après la relecture indépendante, sans changement de code : la colonne -mod de lancer_marque, tirée
+#  de go version -m, ne prouve rien du mode de construction ; le code de sortie du script est celui de sa dernière
+#  commande, h « fin ». GDT a récupéré glibc-locales et unzip depuis cache.nixos.org, 535,9 Kio, ce que l'en-tête ne
+#  disait pas. Les dossiers http/ et http-essai/, lus par aucun script, ont été effacés le 02/12 à 20:07:34 UTC)
 source "$(dirname "$0")/commun.sh"
 mode=${1:-sec}
 T=$W/n-gomod12; O=$T/sorties; HT=$T/http

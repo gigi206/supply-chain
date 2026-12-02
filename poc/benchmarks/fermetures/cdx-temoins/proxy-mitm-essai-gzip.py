@@ -5,7 +5,9 @@ applique à une archive npm synthétique (package.json, un fichier .js, un READM
 octets qui diffèrent après décompression, si l'archive altérée se relit, et si deux appels donnent le même résultat.
 (Corrigé le 02/12/2026, onzième passe : alterer_gzip lit deux variables du module, suffixe_gzip depuis la dixième passe et
 forme_gzip depuis la onzième, que ce banc ne lisait pas : il échouait par NameError depuis la dixième passe, où il n'a pas
-été lancé. Elles reçoivent ici leur valeur sans variable d'environnement : « .js » et None.)"""
+été lancé. Elles reçoivent ici leur valeur sans variable d'environnement : « .js » et None.
+Précisé après la relecture indépendante : l'échec sur la version de la dixième passe est déduit ; sur celle de la onzième,
+avant correction, il a été observé, NameError sur forme_gzip, sortie non journalisée.)"""
 import ast
 import gzip
 import io
