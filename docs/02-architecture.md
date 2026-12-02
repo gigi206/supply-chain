@@ -240,6 +240,6 @@ EL8 n'est pas mis automatiquement à 0.
 | 0002 | Snapshots de distros : Pulp ou aptly ; fermetures ; si Pulp, plugins manquants à écrire, comme `pulp_go` (exigence du propriétaire, 30/10/2026) | Fin de 2c |
 | 0003 | Clés, OpenPGP, TSA, TUF, PKI TLS (cert-manager et PKI d'OpenBao, reporté le 02/11/2026) | Phase 3 (accepté le 02/12/2026) |
 | 0004 | Vulnérabilités et VEX (OpenVEX ou CSAF) | Phase 3 |
-| 0005 | Licences (politique, curations) | Phase 3 |
+| 0005 | Licences (politique, curations) | Brique 13b (reporté de la phase 3 le 02/12/2026) |
 | 0006 | Archive WORM (Ceph hors cluster ou S3 Object Lock compliance) | Fin de 2c |
 | 0001 | **Cluster final** (note du propriétaire du 30/10/2026, hors PoC) : Kubernetes sécurisé (durcissement RKE2, audit), journalisation, métriques et alertes ; **mTLS entre services par un service mesh** (Linkerd, Istio, ou Cilium : retenu comme contrôleur réseau pour le PoC le 30/10/2026, à confirmer pour le cluster final). Chaque candidat est d'abord évalué au doc 04 | Mise en place du cluster final, pas dans le PoC |
