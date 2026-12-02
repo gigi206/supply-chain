@@ -9897,3 +9897,52 @@ Chaque point a été vérifié. Ce qui n'était pas journalisé l'est maintenant
 L'effacement des **23 chemins du store** est **à demander**.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (02/12/2026, 20:35:00 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les 23 copies de banc de la onzième passe.
+
+**Journal** : [cdx-temoin-n-bornes12-nettoyage-1](resultats/cdx-temoin-n-bornes12-nettoyage-1.log), le 02/12/2026 de 20:34:16 à 20:34:34 UTC, script [`n-bornes12-nettoyage.sh`](cdx-temoins/n-bornes12-nettoyage.sh) en mode `lancer`, sans privilège. Le relevé en mode sec, refait juste avant, est [cdx-temoin-n-bornes12-nettoyage-sec-2](resultats/cdx-temoin-n-bornes12-nettoyage-sec-2.log) : identique à `nettoyage-sec-1`, heures et place libre mises à part.
+
+**Liste** : les 23 chemins, recalculés par le script comme au relevé. Le script s'arrête sur une entrée, un proxy altéré, une source d'entrée, un chemin vide, un nom hors banc, ou si la sortie de GDP égale celle de la recette d'origine.
+- `gomod` :
+  - T1B `lf5gq2i3…` et GK `4x5g75qz…` ;
+  - PF0 `vghaqlll…` et la source de peirates `x57nz7g9…` ;
+  - pour PF2 : le chemin demandé `jbdr7ikm…` (présent, invalide) et la copie `g3a2dbw4…`, au module altéré ;
+  - fodGd `4m57mzi6…`, le dossier modifié `qk4kcad9…`, la source avec `vendor/` modifié `x3kbfndx…`, et la source d'origine plus `vendor/` `6h1j9ndz…` ;
+  - GDT `vnk47ngh…` ;
+  - pour GD5 : le chemin demandé `2qphz0vn…` (présent, invalide) et la copie `f6nfbb3d…`, au code altéré ;
+  - les sorties de GD4C `sfnpkqrx…` et de GDP `fx0z6gvb…`, binaires au code altéré ;
+- npm :
+  - NAT `hyfnxcnl…`, NF2 `rbchzdna…`, NF4 `gh1s4wri…` ;
+  - pour NF1 : le chemin demandé `pi6bqhky…` (présent, invalide) et la copie `pqs820k1…` ;
+  - pour NF3 : le chemin demandé `8x1zn2qq…` (présent, invalide) et la copie `lksf8baf…` ;
+  - NF1C `w6l7d5f7…`.
+
+Les chemins demandés de PF1, GDF et NF5, et les sorties de GH2S et GH3S, sont hors liste : absents du store.
+
+**Avant** : l'état est celui du relevé en mode sec. Les 19 chemins valides ont 0 racine et 0 référent hors de la liste ; les 4 autres sont présents et invalides.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 23 store paths deleted, 588.9 MiB freed ».
+- Selon `du`, ces chemins faisaient 1 260 309 010 octets, un fichier lié plusieurs fois étant compté une fois.
+- Comme aux passes précédentes, Nix ne compte comme libéré que ce que ne partagent plus d'autres liens durs ; il écrit « hard linking is currently saving 5.5 GiB ». L'écart entre les deux chiffres n'est pas examiné plus avant.
+
+**Après** :
+- les 23 chemins sont absents et invalides ;
+- restent présents et valides :
+  - les entrées : l'ancienne sortie `ciqkgcyx…`, la source `iqip331m…`, l'interface web `5y4fk35m…` ;
+  - les trois sources `source-gosum-altere` ;
+  - les quatre proxys `proxy-altere` et les deux `proxy-altere-pe` ;
+  - la sortie de la recette d'origine `9zi1lbxv…` ;
+- place utilisée du système de fichiers du store (`df`) : 120 612 Mo avant, 119 839 Mo après. Ce système de fichiers change aussi en dehors de ces essais : l'écart n'est pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées, les sources et les proxys altérés ;
+- les dérivations des essais ;
+- les sources mises au store par les évaluations ;
+- les dépendances substituées pour `fetchzip` (`glibc-locales`, `unzip`) ;
+- dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, les dossiers que lisent des scripts :
+  - `n-gomod12` : `sorties/`, `proxy-altere-pe/`, `proxy-altere-pe-vide/` (les dossiers `http/` et `http-essai/` ont été effacés à 20:07:34 UTC, voir les corrections) ;
+  - `n-npm-fetch12`.
+
+**Aucune recommandation.**
