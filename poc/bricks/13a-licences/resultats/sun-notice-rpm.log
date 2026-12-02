@@ -1,0 +1,9 @@
+# sun-notice-rpm.py, 2026-12-02T08:47:36Z, sun-notice-rpm.py e5363ab299c712bdca484327d4dcb65371f4f704b81bc0e0ceff3f60e61869ad, sous unshare -rn
+usr/share/licenses/sample-app/Apache-2.0.txt                    10280 octets : « Sun Microsystems » 0, « is preserved » 0
+usr/share/licenses/sample-app/LICENSE                            1123 octets : « Sun Microsystems » 0, « is preserved » 0
+usr/share/licenses/sample-app/LICENSE.md                         2942 octets : « Sun Microsystems » 0, « is preserved » 0
+usr/share/licenses/sample-app/golang-LICENSE                     1453 octets : « Sun Microsystems » 0, « is preserved » 0
+usr/share/licenses/sample-app/golang-NOTICES                     2178 octets : « Sun Microsystems » 1, « is preserved » 0
+usr/share/licenses/sample-app/golang-PATENTS                     1303 octets : « Sun Microsystems » 0, « is preserved » 0
+total hors binaire : « Sun Microsystems » 1, « is preserved » 0
+# code 0, fin 2026-12-02T08:47:36Z

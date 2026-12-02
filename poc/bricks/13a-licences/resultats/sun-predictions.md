@@ -38,4 +38,10 @@ Mesure lancée à 2026-12-02T08:44:28Z, code 0 ([`sun-fichiers.log`](sun-fichier
 - Non prédit : les 14 autres fichiers à en-tête Sun sont absents, dont `math/log1p.go` (les occurrences `math/frexp.go` et `p224_sqrt.go` relevées par le motif ne sont pas les fichiers cherchés).
 - En-tête de `math/log.go` dans golang-src 1.25.9 (sha256 `d8675d3d…`) : « Copyright (C) 1993 by Sun Microsystems, Inc. », « provided that this notice is preserved » (1 occurrence).
 
-**Lecture** : du code sous en-tête Sun (`math/log.go`, SunPro) est compilé dans le rpm livré `864d55f4`, et le spec ne reproduit pas la notice que cet en-tête exige (ligne 89 : attribution seule, 0 « is preserved »). Réserve nommée de la 13a : **obligation de notice non tenue dans un paquet livré** ; correction reportée à la prochaine Release du rpm (volet rpm), avec la notice tirée du golang-src de la fermeture du rpm, pas du copyright Debian.
+**Lecture** : du code sous en-tête Sun (`math/log.go`, SunPro) est compilé dans le rpm livré `864d55f4`, et le spec ne reproduit pas la notice que cet en-tête exige (ligne 89 : attribution seule, 0 « is preserved »). Réserve nommée de la 13a : **notice SunPro non reproduite pour du code compilé dans le rpm** ; correction reportée à la prochaine Release du rpm (volet rpm), avec la notice tirée du golang-src de la fermeture du rpm, pas du copyright Debian.
+
+## Complément (écrit à 2026-12-02T08:47:48Z)
+
+- Notice comptée dans le rpm lui-même, pas seulement dans le spec ([`sun-notice-rpm.py`](sun-notice-rpm.py), [`sun-notice-rpm.log`](sun-notice-rpm.log), 2026-12-02T08:47:36Z, code 0) : six fichiers hors binaire ; « Sun Microsystems » 1 fois (`golang-NOTICES`), « is preserved » 0 fois.
+- Rpm en service : le rejeu de zéro du 01/12 a reconstruit le même rpm `864d55f4` ([`rejeu-go-amont-1-reprise-3.log`](../../08-trust-plane/resultats/rejeu-go-amont-1-reprise-3.log), ligne 1126) ; c'est aussi celui de M4c et de M5b.
+- Formulation corrigée sur l'avis du conseiller : le fait mesuré est une notice non reproduite, pas une conclusion juridique. Précédent : pour le deb 1.0.0-4, le propriétaire a fait ajouter SunPro (« Ajouter les deux », 27/11/2026).
