@@ -20,7 +20,7 @@ Plateforme de **supply-chain logicielle** auto-hébergée. Elle vise à :
 >   - durcissement (08c) : brique close le 09/11 ;
 >   - rejeu de zéro sous RKE2 (S5b) : terminé le 13/11, en plusieurs passages, sans écart de la plateforme ;
 >   - cert-manager (08d) : non installé.
-> - **Seuils atteints sur le laptop** : 01 (02/11), 19 et 19b (02/11), 10 (03/11, avec les écarts D1 (b) et D2 (a)). Les briques 02, 03, 04, 07a et 13a sont validées en local et restent à compléter ; le scan de la 07a est en service.
+> - **Seuils atteints sur le laptop** (ligne mise à jour le 02/12/2026, 2026-12-02T19:54:25Z) : 01 (02/11), 19 et 19b (02/11, sous k3s ; closes le 01/12), 10 (03/11, avec les écarts D1 (b) et D2 (a)), 08 (déclaré le 02/12, avec réserves). Closes avec réserves : 02 et 03 le 01/12, 07a et 13a le 02/12 ; 04 close le 01/12 avec un écart, seuil non atteint pour les paquets yarn conditionnels. Le scan de la 07a est en service. Détail dans la [relecture des restes](docs/03-validation-briques.md#relecture-des-restes-01122026).
 > - **deb (06)** :
 >   - jalons S1 à S5a tenus les 10 et 11/11, reprise après le rejeu de zéro le 13/11, S6a et S6b faits le 14/11 ;
 >   - révision 1.0.0-2 portée jusqu'à la VSA et à la porte le 16/11 ;
@@ -30,7 +30,7 @@ Plateforme de **supply-chain logicielle** auto-hébergée. Elle vise à :
 >   - M1 non réévalué : les images d'outillage ont été construites hors de la plateforme ;
 >   - M1b en cours, pour que la plateforme les construise sans réseau ;
 >   - rejeu M5b pas avant le 28/11.
-> - **Licences (13a)** : volet deb fait le 14/11, volet rpm pas lancé. **Signature OpenPGP (09)** : **seuil atteint le 19/11**, avec réserves : rpm, deb (par le dépôt apt) et dépôts rpm et apt signés sur l'hôte, publiés dans Zot avec une attestation de lien vérifiée par cosign et par un contrôle indépendant ; la porte ne juge pas le lien, et la clé OpenPGP est un fichier sur l'hôte, pour le PoC seulement ([clôture](poc/bricks/09-openpgp-signing/README.md)).
+> - **Licences (13a)** (mis à jour le 02/12/2026) : volet deb fait le 14/11 (deb 1.0.0-4 conforme le 27/11), volet rpm pas lancé ; brique close le 02/12 avec réserves, dont le volet rpm et l'absence de tout verdict de licences produit par la plateforme ([clôture](poc/bricks/13a-licences/README.md)). **Signature OpenPGP (09)** : **seuil atteint le 19/11**, avec réserves : rpm, deb (par le dépôt apt) et dépôts rpm et apt signés sur l'hôte, publiés dans Zot avec une attestation de lien vérifiée par cosign et par un contrôle indépendant ; la porte ne juge pas le lien, et la clé OpenPGP est un fichier sur l'hôte, pour le PoC seulement ([clôture](poc/bricks/09-openpgp-signing/README.md)).
 > - **Décisions du 18/11** :
 >   - Tekton Triggers est gardé : Pipelines as Code n'est pas retenu ([`poc/benchmarks/pac`](poc/benchmarks/pac/README.md)) ;
 >   - la plateforme reste déployée par ses scripts : Argo CD, Flux et helmfile ne sont pas retenus ([`poc/benchmarks/deploiement`](poc/benchmarks/deploiement/README.md)).
