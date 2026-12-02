@@ -55,3 +55,11 @@ Le rebuild sans réseau depuis une fermeture est donc déjà mesuré. Ce qui man
 **`pulp_go`, à trancher en J2** : l'exigence du propriétaire du 30/10/2026 ([doc 00](../../../docs/00-etude-existant.md), §11) dit que si Pulp est retenu, les plugins manquants sont écrits, comme `pulp_go`. La session en déduit que les 2 pw de l'estimation ne comptent pas ce travail, sans l'avoir vérifié. Brancher un GOPROXY toucherait aussi le prefetch Go, hors de cette brique.
 
 **Lecture du seuil proposée pour J2, à trancher** : la résolution se fait contre l'instantané local, sans sortie Internet. Un témoin montre qu'elle échoue sans cet instantané. Le build qui suit donne les mêmes empreintes que celui de la brique d'origine.
+
+## J1 : relevé de santé (note de 2026-12-02T22:05:20Z, retouchée à 2026-12-02T22:07:54Z après relecture du conseiller)
+
+Lancé sur « Lancer J1 », verbatim, réponse du propriétaire à « Lance-t-on le relevé de santé J1 (requêtes vers GitHub et Scorecard) ? ». [Journal](resultats/sante-j1.log) et [complément](resultats/sante-j1-complement.log) ; aucune installation ni aucun téléchargement hors des réponses d'API. [Grille et verdicts proposés](resultats/verdict-j1.md), **non inscrits au doc 04** avant la décision du propriétaire.
+
+- **Pulp** : pulpcore, pulp_rpm et pulp_deb sont actifs (releases du 26/11, du 28/10 et du 11/09/2026). Aucun n'a de Scorecard (API : HTTP 404) ni de SECURITY.md dans le dépôt (HTTP 404 sur trois chemins ; la politique éventuelle de l'organisation n'est pas mesurée). Pour pulp_rpm, 74 fusions sur 100 viennent d'une seule personne. Verdict proposé : **À surveiller** pour les trois.
+- **aptly** : une release en un an, 100 fusions sur 100 par une seule personne, Scorecard 3,8 ; il se décrit comme un outil de dépôts Debian, et aucune ligne de son README ne cite rpm. Verdict **à trancher** : À surveiller (actuel) ou Risqué (« mainteneur unique sans soutien », à la lettre).
+- **dnf-plugins-core** (`reposync`) : la dernière release date du 11/03/2025. C'est donc **Risqué à la lettre**. Or il est **déjà exécuté par la 05**, close : `python3-dnf-plugins-core` 4.3.0-24.el9_7 de Rocky est dans l'image dérivée de mock. C'est le précédent de dnf 4 (18/11/2026) : question à part.

@@ -1,0 +1,127 @@
+# sante.sh j1, 2026-12-02T22:03:01Z
+Fenêtres : commits depuis 2026-09-03T00:00:00Z (90 jours), avis et releases depuis 2025-12-02 (un an)
+
+Relevé du 2026-12-02 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| pulpcore | pulp/pulpcore | stockage | non | n/d | — | — | — | — | — |
+| pulp_rpm | pulp/pulp_rpm | stockage | non | n/d | — | — | — | — | — |
+| pulp_deb | pulp/pulp_deb | stockage | non | n/d | — | — | — | — | — |
+| aptly | aptly-dev/aptly | stockage | non | 3.8 | 2026-11-30 | 10 | 0 | 10 | ? |
+| createrepo_c | rpm-software-management/createrepo_c | stockage | non | n/d | — | — | — | — | — |
+| dnf-plugins-core | rpm-software-management/dnf-plugins-core | stockage | non | n/d | — | — | — | — | — |
+
+## pulp/pulpcore
+nom final pulp/pulpcore, archivé false, licence GPL-2.0, dernier push 2026-12-01
+description : Pulp 3 pulpcore package https://pypi.org/project/pulpcore/
+dernière release : 3.125.1 du 2026-11-26
+releases publiées depuis 2025-12-02 (100 dernières lues) : 100
+première étiquette listée : 3.125.1, commit du 2026-11-26
+commits depuis 2026-09-03T00:00:00Z : 130 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+       17 gerrod3	gmail.com
+       14 dralley	redhat.com
+       10 mdellweg	redhat.com
+        4 jobselko	redhat.com
+        4 aKlimau	gmail.com
+        3 ggainey	redhat.com
+        2 pedro-psb	gmail.com
+        2 pablomh	redhat.com
+        2 decko	redhat.com
+        2 dbrennand	users.noreply.github.com
+fusionneurs des 100 dernières PR : dkliban 1, dralley 22, gerrod3 2, ggainey 5, jobselko 13, mdellweg 21, pedro-psb 1, pulpbot 35
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+README : 26 lignes ; lignes citant rpm : 0 ; lignes citant deb : 0
+
+## pulp/pulp_rpm
+nom final pulp/pulp_rpm, archivé false, licence GPL-2.0, dernier push 2026-12-01
+description : RPM support for Pulp Platform
+dernière release : 3.39.5 du 2026-10-28
+releases publiées depuis 2025-12-02 (100 dernières lues) : 48
+première étiquette listée : pulp-rpm-pulp-2.3.1-0.5.beta, commit du 2013-12-17
+commits depuis 2026-09-03T00:00:00Z : 32 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+       11 dralley	redhat.com
+        2 -	telcobridges.com
+        1 quba42	atix.de
+        1 pedro-psb	gmail.com
+        1 ggainey	redhat.com
+        1 aevnsvi	avsystem.com
+        1 Moustafa-Moustafa	microsoft.com
+fusionneurs des 100 dernières PR : dralley 74, ggainey 1, pedro-psb 6, pulpbot 19
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+README : 13 lignes ; lignes citant rpm : 7 ; lignes citant deb : 0
+
+## pulp/pulp_deb
+nom final pulp/pulp_deb, archivé false, licence GPL-2.0, dernier push 2026-11-23
+description : Debian repository plugin for Pulp (pulpproject.org)
+dernière release : 3.11.1 du 2026-09-11
+releases publiées depuis 2025-12-02 (100 dernières lues) : 9
+première étiquette listée : python-pulp-deb-1.0.0-0.3.beta, commit du 2015-07-02
+commits depuis 2026-09-03T00:00:00Z : 42 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+       12 hstct	users.noreply.github.com
+        9 quba42	atix.de
+        5 hstct	atix.de
+        2 jobselko	users.noreply.github.com
+        1 pedro-psb	gmail.com
+        1 dralley	redhat.com
+        1 daviddavis	users.noreply.github.com
+fusionneurs des 100 dernières PR : dralley 3, ggainey 1, hstct 29, jobselko 23, mdellweg 4, quba42 40
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+README : 63 lignes ; lignes citant rpm : 0 ; lignes citant deb : 30
+
+## aptly-dev/aptly
+nom final aptly-dev/aptly, archivé false, licence MIT, dernier push 2026-12-02
+description : aptly - Debian repository management tool
+dernière release : v1.6.3 du 2026-06-25
+releases publiées depuis 2025-12-02 (100 dernières lues) : 1
+première étiquette listée : v1.6.3, commit du 2026-06-24
+commits depuis 2026-09-03T00:00:00Z : 104 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+       43 neolynx	gmail.com
+       16 hjmitsd	itsd.de
+        8 barnumbirr	simon.tf
+        5 Rascalov	cyso.group
+        5 -	fdjunited.com
+        2 voegelas	andreasvoegele.com
+        2 mmayabi	users.noreply.github.com
+        2 luanmdang	gmail.com
+        2 NathanGray-ChurchillNavigation	churchillnavigation.com
+        2 Hybrid512	lezard-visuel.com
+fusionneurs des 100 dernières PR : neolynx 100
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+README : 145 lignes ; lignes citant rpm : 0 ; lignes citant deb : 15
+
+## rpm-software-management/createrepo_c
+nom final rpm-software-management/createrepo_c, archivé false, licence GPL-2.0, dernier push 2026-11-18
+description : C implementation of the createrepo.
+dernière release : 1.2.6 du 2026-10-27
+releases publiées depuis 2025-12-02 (100 dernières lues) : 5
+première étiquette listée : 1.2.6, commit du 2026-10-27
+commits depuis 2026-09-03T00:00:00Z : 16 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+        9 dralley	redhat.com
+        4 ppisar	redhat.com
+        1 prownd	kylinos.cn
+        1 fundawang	yeah.net
+fusionneurs des 100 dernières PR : Conan-Kudo 7, evan-goode 2, inknos 1, j-mracek 2, jan-kolarik 3, kontura 51, m-blaha 6, pkratoch 1, ppisar 27
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+README : 349 lignes ; lignes citant rpm : 14 ; lignes citant deb : 2
+
+## rpm-software-management/dnf-plugins-core
+nom final rpm-software-management/dnf-plugins-core, archivé false, licence GPL-2.0, dernier push 2026-11-02
+description : Core DNF Plugins
+dernière release : 4.10.1 du 2025-03-11
+releases publiées depuis 2025-12-02 (100 dernières lues) : 0
+première étiquette listée : dnf-plugins-core-2.1.3-1, commit du 2017-07-24
+commits depuis 2026-09-03T00:00:00Z : 4 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+        2 ekohl	kohlvanwijngaarden.nl
+        1 kontura	redhat.com
+        1 fhbash	fellipeh.com
+fusionneurs des 100 dernières PR : dcantrell 1, evan-goode 19, fhbash 2, inknos 3, j-mracek 3, jan-kolarik 15, jrohel 3, kontura 27, m-blaha 10, pkratoch 8, ppisar 9
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+README : 101 lignes ; lignes citant rpm : 5 ; lignes citant deb : 2
+

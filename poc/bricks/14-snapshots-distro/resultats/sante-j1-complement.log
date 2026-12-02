@@ -1,0 +1,39 @@
+# complément du relevé J1 (même accord, mêmes dépôts, api.github.com), 2026-12-02T22:04:11Z
+## rpm-software-management/dnf-plugins-core : étiquettes triées par version (toutes pages)
+  dnf-plugins-core-2.1.1-1 : commit du 2017-06-12
+  dnf-plugins-core-2.1.2-1 : commit du 2017-07-01
+  dnf-plugins-core-2.1.3-1 : commit du 2017-07-24
+## aptly-dev/aptly : étiquettes triées par version (toutes pages)
+  v1.6.1 : commit du 2025-02-15
+  v1.6.2 : commit du 2025-06-09
+  v1.6.3 : commit du 2026-06-24
+## rpm-software-management/dnf-plugins-core : étiquettes numériques seules, triées par version (correction du tri ci-dessus, 2026-12-02T22:04:20Z)
+  4.9.0 : commit du 2024-08-15
+  4.10.0 : commit du 2024-11-12
+  4.10.1 : commit du 2025-03-11
+## SECURITY.md et Scorecard avec codes HTTP (même accord, mêmes dépôts, mêmes hôtes), 2026-12-02T22:07:08Z
+  pulp/pulpcore SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulpcore .github/SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulpcore docs/SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulpcore Scorecard API : HTTP 404
+  pulp/pulp_rpm SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulp_rpm .github/SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulp_rpm docs/SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulp_rpm Scorecard API : HTTP 404
+  pulp/pulp_deb SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulp_deb .github/SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulp_deb docs/SECURITY.md : HTTP/2.0 404 Not Found
+  pulp/pulp_deb Scorecard API : HTTP 404
+  aptly-dev/aptly SECURITY.md : HTTP/2.0 404 Not Found
+  aptly-dev/aptly .github/SECURITY.md : HTTP/2.0 404 Not Found
+  aptly-dev/aptly docs/SECURITY.md : HTTP/2.0 404 Not Found
+  aptly-dev/aptly Scorecard API : HTTP 200
+  rpm-software-management/createrepo_c SECURITY.md : HTTP/2.0 404 Not Found
+  rpm-software-management/createrepo_c .github/SECURITY.md : HTTP/2.0 404 Not Found
+  rpm-software-management/createrepo_c docs/SECURITY.md : HTTP/2.0 404 Not Found
+  rpm-software-management/createrepo_c Scorecard API : HTTP 404
+  rpm-software-management/dnf-plugins-core SECURITY.md : HTTP/2.0 404 Not Found
+  rpm-software-management/dnf-plugins-core .github/SECURITY.md : HTTP/2.0 404 Not Found
+  rpm-software-management/dnf-plugins-core docs/SECURITY.md : HTTP/2.0 404 Not Found
+  rpm-software-management/dnf-plugins-core Scorecard API : HTTP 404
+  quota api.github.com restant : 4809
