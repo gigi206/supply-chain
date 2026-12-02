@@ -37,7 +37,7 @@ Le rebuild sans réseau depuis une fermeture est donc déjà mesuré. Ce qui man
 - **Couverture**
   - Le doc 00 décrit aptly comme « Snapshots deb simples ». La session en déduit qu'il ne gère pas les dépôts rpm, sans l'avoir vérifié (à confirmer en J1). Si c'est le cas, l'alternative « Pulp ou aptly » n'a pas de repli pour rpm.
   - Côté rpm, la session n'a cherché que deux outils au doc 04, sans le balayer en entier :
-    - createrepo_c, « À surveiller, chemin critique » (ligne 137), cohérent avec [`projects.tsv`](../../../tools/health/projects.tsv) ; la mention « hors chemin critique » de la ligne 134 semble périmée (écart interne au doc 04 ; correction du cadrage du 02/12, qui plaçait l'écart avec `projects.tsv`) ;
+    - createrepo_c, « À surveiller, chemin critique » (ligne 137), cohérent avec [`projects.tsv`](../../../tools/health/projects.tsv) ; la mention « hors chemin critique » de la ligne 134 (28/10) était périmée ; elle est barrée le 02/12/2026 (correction du cadrage, qui plaçait l'écart avec `projects.tsv`) ;
     - dnf 4, « À surveiller » par décision du 18/11/2026.
   - Le greffon `reposync` n'a pas de verdict propre.
 
@@ -67,3 +67,5 @@ Lancé sur « Lancer J1 », verbatim, réponse du propriétaire à « Lance-t-on
 **Verdict de Pulp inscrit** (2026-12-02T22:11:06Z) : « À surveiller », verbatim, réponse reçue à 2026-12-02T22:10:44Z à la question « Quel verdict inscrit-on au doc 04 pour pulpcore, pulp_rpm et pulp_deb ? ». Inscrit au [doc 04](../../../docs/04-sante-projets.md) (Pulp retiré de « Sain », nouvelle ligne datée) ; pulp_rpm et pulp_deb ajoutés à [`projects.tsv`](../../../tools/health/projects.tsv). Reste proposé, non inscrit : dnf-plugins-core (question à part).
 
 **Verdict d'aptly confirmé** (2026-12-02T22:22:41Z) : « À surveiller », verbatim, réponse reçue à 2026-12-02T22:22:12Z à la question « Quel verdict inscrit-on au doc 04 pour aptly ? ». Mention d'aptly au doc 04 complétée (mesures de J1, bus factor de 1, soutien non mesuré).
+
+**Verdict de dnf-plugins-core inscrit** (2026-12-02T22:31:04Z) : « À surveiller », verbatim, réponse reçue à 2026-12-02T22:30:52Z à la question « Quel verdict inscrit-on au doc 04 pour dnf-plugins-core ? ». Nouvelle ligne datée au doc 04 (Risqué à la lettre, pondéré comme dnf 4, même condition de retour) ; ajouté à la ligne de dnf 4 du tableau des plans de sortie (plan non mesuré) et à `projects.tsv`. Le relevé réseau chez Rocky, d'abord annoncé, n'a pas été lancé : le primary vérifié par la 05 y répondait hors ligne.

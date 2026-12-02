@@ -8,6 +8,7 @@ Conforma policy	conforma/policy	politique	oui
 Kyverno	kyverno/kyverno	politique	oui
 Hermeto	hermetoproject/hermeto	dépendances	oui
 mock	rpm-software-management/mock	packaging	oui
+dnf-plugins-core	rpm-software-management/dnf-plugins-core	packaging	oui
 BuildKit	moby/buildkit	construction	oui
 Buildah	containers/buildah	construction	non
 Syft	anchore/syft	sbom	oui
