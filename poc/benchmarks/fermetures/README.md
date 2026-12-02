@@ -9124,3 +9124,47 @@ Les notes en italique des deux sections portent les corrections. Les scripts tou
 L'effacement des 16 copies de banc reste **à demander**.
 
 **Aucune recommandation.**
+
+### Effacement des copies de banc, sur accord du propriétaire (02/12/2026, 09:49:06 UTC)
+
+**Accord** : « Efface », en réponse à : effacer du store les 16 copies de banc de la neuvième passe.
+
+**Journal** : [cdx-temoin-n-bornes10-nettoyage-1](resultats/cdx-temoin-n-bornes10-nettoyage-1.log), le 02/12/2026 de 09:48:32 à 09:48:47 UTC, script [`n-bornes10-nettoyage.sh`](cdx-temoins/n-bornes10-nettoyage.sh) en mode `lancer`, sans privilège. Le relevé en mode sec qui précède l'accord est `n-bornes10-nettoyage-sec-2`.
+
+**Liste** : les 16 chemins, recalculés par le script comme au relevé. Le script s'arrête sur une entrée, un proxy altéré, une source, un chemin vide ou un nom hors banc :
+- `gomod` :
+  - la sortie de T1B `lf5gq2i3…`, au module altéré ;
+  - la FOD de GD `4m57mzi6…` ;
+  - le dossier altéré `pbw71kl5…` ;
+  - les sorties de GH0 `2phkn3c6…`, GH1 `nwszpa8l…` (binaire au module altéré), GD0 `vd36hyjq…` et GD1 `bsca6cf3…` (binaire au code altéré) ;
+- npm :
+  - la sortie de NAT `hyfnxcnl…` ;
+  - pour NA0 : l'original invalide `xmz18h0g…` et la copie valide `z50khvgm…`, au contenu altéré ;
+  - les sorties de NATC `5bjg2p5r…` et NA1 `z3a7rz4c…` (`node_modules` au fichier altéré) ;
+  - pour NV2 : l'original invalide `533024jb…` et la copie `hl004wzx…` ;
+  - la sortie d'IRT `8l28lw15…` ;
+  - les sources de `importNpmLock` construites par IR1C, `xg5az5qa…`.
+
+**Avant** : l'état est celui du relevé en mode sec. Les 14 chemins valides ont 0 racine et 0 référent hors de la liste.
+
+**Effacement** : `nix-store --delete` sur la liste entière, code 0, « 16 store paths deleted, 415.3 MiB freed ».
+- Selon `du`, ces chemins faisaient 1 727 235 146 octets, soit environ 1,73 Go.
+- Nix ne compte comme libéré que ce que ne partagent plus d'autres liens durs. Il écrit d'ailleurs « hard linking is currently saving 5.5 GiB ».
+- L'écart entre les deux chiffres n'est pas examiné plus avant.
+
+**Après** :
+- les 16 chemins sont absents et invalides ;
+- restent présents et valides :
+  - l'ancienne sortie `ciqkgcyx…` ;
+  - la source `iqip331m…` ;
+  - les trois sources `source-gosum-altere` ;
+  - les quatre proxys altérés ;
+- place utilisée du système de fichiers du store (`df`) : 120 020 Mo avant, 119 559 Mo après. Ce système de fichiers change aussi en dehors de ces essais : l'écart n'est donc pas attribué à l'effacement seul.
+
+**Gardés** :
+- les entrées, les sources et les proxys altérés ;
+- les dérivations des essais ;
+- la sortie des sources de `importNpmLock` du verrou d'origine, qui date du 01/12 ;
+- dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, les dossiers que relisent des scripts : `n-gomod10` (sorties de GT seulement, voir les corrections), `n-npm-fetch10` et `n-gosum4`.
+
+**Aucune recommandation.**

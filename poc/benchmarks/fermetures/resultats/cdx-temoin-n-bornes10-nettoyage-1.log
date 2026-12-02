@@ -1,0 +1,70 @@
+2026-12-02T09:48:32Z
+[2026-12-02T09:48:32Z] mode lancer ; X = sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; V0 = sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= ; HS = sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; GA (NA0) = sha256-arvO3zxI7abmOFN1DM44aI/57HgZGF7ehnE4Y51IVQ8= ; G2 (NV2) = sha256-tF7KNny5US1oiZAcgL2gp4KXVfb1MupcV6vTV7viP7s=
+  chemins dans la liste : 16 ; place du store avant : 120020M 47170M
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présent, valide ; racines 0 ; référents hors liste 0 ; 374357524 octets selon du
+  /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : présent, valide ; racines 0 ; référents hors liste 0 ; 235407020 octets selon du
+  /nix/store/2phkn3c6…-cdx-temoin-n-gomod10-gh0-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216407408 octets selon du
+  /nix/store/nwszpa8l…-cdx-temoin-n-gomod10-gh1-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216407408 octets selon du
+  /nix/store/vd36hyjq…-cdx-temoin-n-gomod10-gd0-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216373808 octets selon du
+  /nix/store/bsca6cf3…-cdx-temoin-n-gomod10-gd1-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216373840 octets selon du
+  /nix/store/pbw71kl5…-cdx-temoin-n-gomod10-gd1-vendor-altere : présent, valide ; racines 0 ; référents hors liste 0 ; 235407101 octets selon du
+  /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1001345 octets selon du
+  /nix/store/xmz18h0g…-cdx-temoin-n-npm-na0-npm-deps : présent, invalide ; racines - ; référents hors liste - ; 1001345 octets selon du
+  /nix/store/z50khvgm…-cdx-temoin-n-npm-na0-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1001345 octets selon du
+  /nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0 : présent, valide ; racines 0 ; référents hors liste 0 ; 3746025 octets selon du
+  /nix/store/z3a7rz4c…-cdx-temoin-n-npm-na1-0 : présent, valide ; racines 0 ; référents hors liste 0 ; 3746025 octets selon du
+  /nix/store/533024jb…-cdx-temoin-n-npm-nv2-npm-deps : présent, invalide ; racines - ; référents hors liste - ; 1094104 octets selon du
+  /nix/store/hl004wzx…-cdx-temoin-n-npm-nv2-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1094104 octets selon du
+  /nix/store/8l28lw15…-cdx-temoin-npm-0 : présent, valide ; racines 0 ; référents hors liste 0 ; 3792583 octets selon du
+  /nix/store/xg5az5qa…-npm-yarn-registry-test-1.0.0-sources : présent, valide ; racines 0 ; référents hors liste 0 ; 24161 octets selon du
+[2026-12-02T09:48:44Z] effacement : nix-store --delete, liste entière
+  code 0
+  | finding garbage collector roots...
+  | deleting '/nix/store/2phkn3c6…-cdx-temoin-n-gomod10-gh0-3.0.0'
+  | deleting '/nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules'
+  | deleting '/nix/store/533024jb…-cdx-temoin-n-npm-nv2-npm-deps'
+  | deleting '/nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0'
+  | deleting '/nix/store/8l28lw15…-cdx-temoin-npm-0'
+  | deleting '/nix/store/bsca6cf3…-cdx-temoin-n-gomod10-gd1-3.0.0'
+  | deleting '/nix/store/hl004wzx…-cdx-temoin-n-npm-nv2-npm-deps'
+  | deleting '/nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps'
+  | deleting '/nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules'
+  | deleting '/nix/store/nwszpa8l…-cdx-temoin-n-gomod10-gh1-3.0.0'
+  | deleting '/nix/store/pbw71kl5…-cdx-temoin-n-gomod10-gd1-vendor-altere'
+  | deleting '/nix/store/vd36hyjq…-cdx-temoin-n-gomod10-gd0-3.0.0'
+  | deleting '/nix/store/xg5az5qa…-npm-yarn-registry-test-1.0.0-sources'
+  | deleting '/nix/store/xmz18h0g…-cdx-temoin-n-npm-na0-npm-deps'
+  | deleting '/nix/store/z3a7rz4c…-cdx-temoin-n-npm-na1-0'
+  | deleting '/nix/store/z50khvgm…-cdx-temoin-n-npm-na0-npm-deps'
+  | deleting unused links...
+  | note: hard linking is currently saving 5.5 GiB
+  | 16 store paths deleted, 415.3 MiB freed
+[2026-12-02T09:48:45Z] après
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absent, invalide
+  /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : absent, invalide
+  /nix/store/2phkn3c6…-cdx-temoin-n-gomod10-gh0-3.0.0 : absent, invalide
+  /nix/store/nwszpa8l…-cdx-temoin-n-gomod10-gh1-3.0.0 : absent, invalide
+  /nix/store/vd36hyjq…-cdx-temoin-n-gomod10-gd0-3.0.0 : absent, invalide
+  /nix/store/bsca6cf3…-cdx-temoin-n-gomod10-gd1-3.0.0 : absent, invalide
+  /nix/store/pbw71kl5…-cdx-temoin-n-gomod10-gd1-vendor-altere : absent, invalide
+  /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps : absent, invalide
+  /nix/store/xmz18h0g…-cdx-temoin-n-npm-na0-npm-deps : absent, invalide
+  /nix/store/z50khvgm…-cdx-temoin-n-npm-na0-npm-deps : absent, invalide
+  /nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0 : absent, invalide
+  /nix/store/z3a7rz4c…-cdx-temoin-n-npm-na1-0 : absent, invalide
+  /nix/store/533024jb…-cdx-temoin-n-npm-nv2-npm-deps : absent, invalide
+  /nix/store/hl004wzx…-cdx-temoin-n-npm-nv2-npm-deps : absent, invalide
+  /nix/store/8l28lw15…-cdx-temoin-npm-0 : absent, invalide
+  /nix/store/xg5az5qa…-npm-yarn-registry-test-1.0.0-sources : absent, invalide
+  gardé /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules : présent, valide
+  gardé /nix/store/iqip331m…-source : présent, valide
+  gardé /nix/store/bxc5ydcd…-source-gosum-altere : présent, valide
+  gardé /nix/store/j3mqvf44…-source-gosum-altere : présent, valide
+  gardé /nix/store/jrcp0kwg…-source-gosum-altere : présent, valide
+  gardé /nix/store/1zfkhshp…-proxy-altere : présent, valide
+  gardé /nix/store/qifm4v9s…-proxy-altere : présent, valide
+  gardé /nix/store/sj2wpjg6…-proxy-altere : présent, valide
+  gardé /nix/store/xva2p4hq…-proxy-altere : présent, valide
+  place du store après : 119559M 47630M
+CODE DE SORTIE 0
+2026-12-02T09:48:47Z
