@@ -1,0 +1,17 @@
+# dnfpc-rocky98.sh, début 2026-12-02T22:30:01Z
+## 1. fichiers du rpm python3-dnf-plugins-core-4.3.0-24.el9_7.noarch.rpm
+sha256 conforme à bootstrap-liste.txt de la 05
+fichiers : 97 ; citant builddep : 3
+  /usr/lib/python3.9/site-packages/dnf-plugins/__pycache__/builddep.cpython-39.opt-1.pyc
+  /usr/lib/python3.9/site-packages/dnf-plugins/__pycache__/builddep.cpython-39.pyc
+  /usr/lib/python3.9/site-packages/dnf-plugins/builddep.py
+## 2. primary de vault/rocky/9.8/BaseOS (cache de la 05, 18/11/2026)
+repomd : sha256 attendu (m1b-sources.log) abac8b17ece74b6f242af937c8143f2e76537eb6a82bdc876682bac38b1af163 ; lu abac8b17ece74b6f242af937c8143f2e76537eb6a82bdc876682bac38b1af163 ; conforme
+  m1b-sources.log : vault98-baseos98 : repomd.xml.asc présent, signataire valide : 21CB256AE16FC54C6E652949702D426D350D275D
+  m1b-sources.log : vault98-baseos98 : primary contrôlé par repomd.xml
+primary : open-checksum du repomd aa7c817120939e0c1ca63bc03a2a11ad17a97f55c12ed3a14e05c119e255e153 ; sha256 lu aa7c817120939e0c1ca63bc03a2a11ad17a97f55c12ed3a14e05c119e255e153 ; conforme
+  dnf-plugins-core 4.3.0-26.el9 noarch ; construit le 2026-02-16 ; sha256 2af0175e6746ff40fc87e3caa9d8decf6abd205ad3d3e6afe6ac4c1ad34c7209
+  python3-dnf-plugins-core 4.3.0-26.el9 noarch ; construit le 2026-02-16 ; sha256 3ceeed90f5f3bd5dadcebff42ef3efbe6cdb8242de0a8345ab71f887ca7239cd
+## 3. changelogs de vault 9.8 dans le cache
+fichiers other de vault98-baseos98 : 0 ; contenu des mises à jour 4.3.0-25 et 4.3.0-26 non lu
+# fin 2026-12-02T22:30:11Z
