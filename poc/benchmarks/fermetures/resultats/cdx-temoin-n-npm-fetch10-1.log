@@ -1,0 +1,176 @@
+2026-12-02T08:31:59Z
+[2026-12-02T08:31:59Z] mode lancer ; HS (journal cdx-temoin-npm-fetch-2.log) : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+[2026-12-02T08:31:59Z] sources
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch10/src-sa
+  verrou SA égal au verrou du corpus copié par la huitième passe : oui
+  entrée git : git+ssh://git@github.com/kevva/is-positive.git#<commit> ; intégrité au verrou : sha512-8ND ; chemin attendu chez codeload : /kevva/is-positive/tar.gz/<commit> ; commit de 40 caractères : oui
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch10/src
+  verrou d'origine du scénario NR égal à celui de la huitième passe : oui
+  verrou NR égal à celui de la huitième passe : oui
+  verrou IR1 : entrées sans resolved hors racine : node_modules/express/node_modules/debug ; dans dependencies du package.json : true (express), true (debug)
+  IR2 : package.json dependencies ["@types/react-dom","express","sax"] devDependencies ["debug"] ; debug sans resolved au verrou : true
+[2026-12-02T08:31:59Z] dérivations
+  NAT : /nix/store/l0qm11vs…-cdx-temoin-n-npm-nat-npm-deps.drv ; NA0 : /nix/store/3l862gvw…-cdx-temoin-n-npm-na0-npm-deps.drv ; NV2 : /nix/store/a2aahqdg…-cdx-temoin-n-npm-nv2-npm-deps.drv
+  avec les paramètres de la huitième passe : NR0 /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv (au journal cdx-temoin-n-npm-fetch9-1.log : /nix/store/2xbaamgf…) ; égale : oui
+    NRC sous le « got: » de NR0 (sha256-lcgiZ1EIH…) /nix/store/j58l5lav…-cdx-temoin-n-npm-nrc-0.drv (au journal : /nix/store/j58l5lav…) ; égale : oui
+  NV2 ne diffère de NR0 que par : NPM_FETCHER_VERSION name out ; NPM_FETCHER_VERSION « 2 » (NR0 « 1 »)
+  NA0 ne diffère de NAT que par : name out preBuild ; SSL_CERT_FILE de NAT « /no-cert-file.crt »
+  sortie du 30/11 sous HS /nix/store/l3c9rshv…-cdx-temoin-npm-fetch-npm-deps : absent, invalide
+  sortie attendue de nat sous HS : absent, invalide
+  sortie attendue de na0 sous HS : absent, invalide
+  NATC : /nix/store/l6623iy5…-cdx-temoin-n-npm-natc-0.drv ; npmDeps égal à la sortie de NAT : oui ; NIX_NPM_FETCHER_VERSION « 1 »
+  NVC (sous l'empreinte fausse, pour la forme) : NIX_NPM_FETCHER_VERSION « 2 » ; npm_config_loglevel « silly »
+  consommateur sans versionRecup ni journal : NIX_NPM_FETCHER_VERSION « 1 »
+  à sec, /nix/store/l0qm11vs…-cdx-temoin-n-npm-nat-npm-deps.drv : « this derivation will be built:   /nix/store/l0qm11vs…-cdx-temoin-n-npm-nat-npm-deps.drv  »
+  à sec, /nix/store/3l862gvw…-cdx-temoin-n-npm-na0-npm-deps.drv : « this derivation will be built:   /nix/store/3l862gvw…-cdx-temoin-n-npm-na0-npm-deps.drv  »
+  à sec, /nix/store/a2aahqdg…-cdx-temoin-n-npm-nv2-npm-deps.drv : « this derivation will be built:   /nix/store/a2aahqdg…-cdx-temoin-n-npm-nv2-npm-deps.drv  »
+  IRT : /nix/store/jcyfxgy1…-cdx-temoin-npm-0.drv ; à sec : « this derivation will be built:   /nix/store/jcyfxgy1…-cdx-temoin-npm-0.drv  » ; chemins à récupérer ou construire : 0
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18472 0 ; 18473 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+[2026-12-02T08:32:09Z] NAT : FOD sous HS, verrou du corpus inchangé, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18473 à l'écoute : 1
+  code 0 ; sortie /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 32
+  proxy arrêté ; ports à l'écoute : 18472 0, 18473 0
+  tunnels ouverts : 17 ; par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 15 
+  sortie sous HS /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps : présent, valide, 141 fichier(s)
+    | entrée : intégrité sha512-ly9/+dtEG… ; taille 1971 ; sha512 du contenu 972f7ff9db441b29… ; membre package/index.js : 106 octets, sha256 980749f60fdd758c…
+[2026-12-02T08:32:11Z] NA0 : FOD sous HS, à travers le proxy en mode gzip sur l'archive de codeload
+  proxy à terminaison TLS, mode gzip : port 18472 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-arvO3zxI7abmOFN1DM44aI/57HgZGF7ehnE4Y51IVQ8= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 32
+  proxy arrêté ; ports à l'écoute : 18472 0, 18473 0
+  « got: » sha256-arvO3zxI7abmOFN1DM44aI/57HgZGF7ehnE4Y51IVQ8= ; égal à HS : non
+  proxy : CONNECT par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 16  ; « ÉCHEC » 0 ; « REFUS » 0 ; RÉP de codeload : statut 200 statut 200 
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme gzip octet 6197 longueur 2084
+  | MEMBRE codeload.github.com /kevva/is-positive/tar.gz/<commit> is-positive-97edff6f525f192a3f83cea1944765f769ae2678/index.js octet 53 0x20->0x21
+  chemin demandé sous HS /nix/store/xmz18h0g…-cdx-temoin-n-npm-na0-npm-deps : présent, invalide, 141 fichier(s)
+  copie sous « got: » /nix/store/z50khvgm…-cdx-temoin-n-npm-na0-npm-deps : présent, valide, 141 fichier(s)
+    | entrée : intégrité sha512-q+KxushyO… ; taille 1971 ; sha512 du contenu abe2b1bac8723bd5… ; membre package/index.js : 106 octets, sha256 a0be55791a2b25cb…
+  verrou de la copie égal à celui de la sortie de NAT : oui ; fichiers du cache égaux en nombre : 140 contre 140
+[2026-12-02T08:32:13Z] NATC : consommateur de la sortie de NAT
+  code 0 ; sortie /nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0 ; « got: »  ; durée 2 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 41
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « ETARGET » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    « npm-journal-fichier: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  sortie /nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0 : présent, valide, 617 fichier(s)
+[2026-12-02T08:32:15Z] NA1 : consommateur de la copie de NA0
+  NA1 : /nix/store/lh1xvyzw…-cdx-temoin-n-npm-na1-0.drv ; npmDeps égal à la copie de NA0 : oui ; ne diffère de NATC que par : name npmDeps out pname
+  code 0 ; sortie /nix/store/z3a7rz4c…-cdx-temoin-n-npm-na1-0 ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 41
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « ETARGET » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    « npm-journal-fichier: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  sortie /nix/store/z3a7rz4c…-cdx-temoin-n-npm-na1-0 : présent, valide, 617 fichier(s)
+  is-positive/index.js : NA1 présent, 106 octets ; NATC présent, 106 octets ; octets qui diffèrent : 1
+    | octet, NATC, NA1 (octal) :  54  40  41
+  autres fichiers de node_modules/is-positive égaux : oui
+  verrou caché de NA1, entrée is-positive : {"resolved":"git+ssh://git@github.com/kevva/is-positive.git#<commit>","integrity":"absente"}
+[2026-12-02T08:32:17Z] NV2 : version 2 du récupérateur, verrou NR, empreinte fausse, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18473 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-tF7KNny5US1oiZAcgL2gp4KXVfb1MupcV6vTV7viP7s= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 23
+  proxy arrêté ; ports à l'écoute : 18472 0, 18473 0
+  tunnels ouverts : 32 ; par cible : registry.npmjs.org:443 16 registry.yarnpkg.com:443 16  ; « got: » sha256-tF7KNny5US1oiZAcgL2gp4KXVfb1MupcV6vTV7viP7s=
+  octets descendants par cible : registry.npmjs.org:443 1574593 registry.yarnpkg.com:443 1015876 
+    | warning: 1 out of 72 packages (1.4%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - debug
+  copie sous « got: » /nix/store/hl004wzx…-cdx-temoin-n-npm-nv2-npm-deps : présent, valide, 258 fichier(s) ; .fetcher-version : « 2 »
+    | clés de packuments : 63
+    | entrée debug : accept « application/vnd.npm.install-v1+json; q=1 » ; versions 2.6.9 ; dist-tags null
+    | entrée debug : accept « application/json » ; versions 2.6.9 ; dist-tags null
+[2026-12-02T08:32:19Z] NVC : consommateur de la copie de NV2, version 2, journal complet de npm
+  NVC : /nix/store/hz574rds…-cdx-temoin-n-npm-nvc-0.drv ; npmDeps égal à la copie : oui ; NIX_NPM_FETCHER_VERSION « 2 »
+  code 1 ; sortie ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 261
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « ETARGET » : 2
+    « EINTEGRITY » : 0
+    « npm error » : 4
+    « npm failed to install dependencies » : 1
+    « npm-journal-fichier: » : 1
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm verbose stack debug: No matching version found for debug@4.3.4.
+    | npm error code ETARGET
+    | npm error notarget No matching version found for debug@4.3.4.
+    | npm error notarget In most cases you or one of your dependencies are requesting a package version that doesn't exist.
+    | npm error A complete log of this run can be found in: /build/cache/_logs/2026-12-02T08_32_21_634Z-debug-0.log
+    | npm-journal-fichier: 2026-12-02T08_32_21_634Z-debug-0.log 120 lignes
+    | npm-journal: 96 verbose stack debug: No matching version found for debug@4.3.4.
+    | npm-journal: 97 error code ETARGET
+    | npm-journal: 98 error notarget No matching version found for debug@4.3.4.
+  sortie /nix/store/p3r3bhc8…-cdx-temoin-n-npm-nvc-0 : absent, invalide
+    | npm-journal: 85 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 87 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 88 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 92 http cache debug@https://registry.yarnpkg.com/debug/-/debug-2.6.9.tgz 0ms (cache hit)
+    | npm-journal: 96 verbose stack debug: No matching version found for debug@4.3.4.
+    | npm-journal: 96 verbose stack     at module.exports (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/npm-pick-manifest/lib/index.js:210:23)
+    | npm-journal: 96 verbose stack     at RegistryFetcher.manifest (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/pacote/lib/registry.js:130:54)
+    | npm-journal: 96 verbose stack     at async RegistryFetcher.resolve (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/pacote/lib/registry.js:55:5)
+    | npm-journal: 96 verbose stack     at async #extractOrLink (/nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:775:7)
+    | npm-journal: 96 verbose stack     at async /nix/store/64xc55ms…-nodejs-slim-24.22.3-npm/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:699:7
+[2026-12-02T08:32:22Z] IRT : importNpmLock (npm.nix), verrou d'origine du scénario NR, construction
+  code 0 ; sortie /nix/store/8l28lw15…-cdx-temoin-npm-0 ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 33
+[2026-12-02T08:32:23Z] IR1 : importNpmLock, resolved retiré d'une entrée transitive, évaluation
+  IR1 : code 0 ; /nix/store/r8ww9is6…-npm-yarn-registry-test-1.0.0-sources.drv ; stderr : 0 ligne(s)
+[2026-12-02T08:32:24Z] IR1C : la même, construction
+  code 1 ; sortie ; « got: »  ; durée 2 s ; lignes « building » : 2 ; « hash mismatch » : 0
+  lignes préfixées : 24
+    « ENOTCACHED » : 1
+    « npm error » : 3
+    « npm failed to install dependencies » : 1
+    « debug » : 2
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm error code ENOTCACHED
+    | npm error request to https://registry.npmjs.org/debug failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm error A complete log of this run can be found in: /build/.npm/_logs/2026-12-02T08_32_25_717Z-debug-0.log
+    | ERROR: npm failed to install dependencies
+  sortie /nix/store/ipjd9y2q…-cdx-temoin-npm-0 : absent, invalide
+[2026-12-02T08:32:26Z] IR2 : importNpmLock, debug sans resolved passé en devDependencies, évaluation
+  IR2 : code 1 ;  ; stderr : 20 ligne(s)
+    | error:
+    |        … while evaluating the attribute 'deps.drvPath'
+    |        error: attribute 'resolved' missing
+    |        at /nix/store/y4qwlnkq…-source/pkgs/build-support/node/import-npm-lock/default.nix:154:18:
+    |           154|         name: _: packageLock'.packages.${"node_modules/${name}"}.resolved
+  dossier du certificat de banc effacé à 2026-12-02T08:32:26Z : oui
+[2026-12-02T08:32:26Z] fin
+CODE DE SORTIE 0
+2026-12-02T08:32:26Z

@@ -1,0 +1,21 @@
+2026-12-02T08:34:04Z
+[2026-12-02T08:34:04Z] R1 : hôtes des adresses du verrou SA
+  par hôte : github.com 2 registry.npmjs.org 68 
+  entrées chez github.com (https) : node_modules/npm-without-deps (intégrité sha512-)
+  entrées git : node_modules/is-positive
+[2026-12-02T08:34:04Z] R2 : réponses de github.com et de codeload.github.com pendant NA0
+    | RÉP codeload.github.com <chemin> statut 200 longueur 2112 encodage aucun
+    | RÉP github.com <chemin> statut 302 longueur 0 encodage aucun
+    | RÉP codeload.github.com <chemin> statut 200 longueur 518 encodage aucun
+  tunnels vers github.com : NAT 1 ; NA0 (CONNECT) 1
+[2026-12-02T08:34:04Z] R3 : lignes de go de GT0 et GT1 hors « go: downloading »
+  gt0 : 15 lignes ; hors « go: downloading » : 0
+  gt1 : 15 lignes ; hors « go: downloading » : 0
+[2026-12-02T08:34:04Z] R4 : archive de codeload au cache de NAT et de NA0
+  nat : membres de l'archive de codeload :
+    | entrée : intégrité sha512-ly9/+dtEG… ; taille 1971 ; sha512 du contenu 972f7ff9db441b29… ; membre package/package.json : 543 octets, sha256 abe438247416ce38…
+  na0 : membres de l'archive de codeload :
+    | entrée : intégrité sha512-q+KxushyO… ; taille 1971 ; sha512 du contenu abe2b1bac8723bd5… ; membre package/package.json : 543 octets, sha256 abe438247416ce38…
+[2026-12-02T08:34:04Z] fin
+CODE DE SORTIE 0
+2026-12-02T08:34:04Z

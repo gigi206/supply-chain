@@ -8965,3 +8965,98 @@ Ce qu'elles donnent :
 Leur effacement sera demandé après les verdicts.
 
 **Aucune recommandation.** « Faisable » n'est pas « adopté ».
+
+## Bornes restantes, neuvième passe : verdicts (02/12/2026, 08:35:46 UTC)
+
+**Journaux**, sans privilège :
+- `gomod` : [cdx-temoin-n-gomod10-1](resultats/cdx-temoin-n-gomod10-1.log), de 08:24:26 à 08:31:58 UTC, pour GH0, GH1, GD0 et GD1.
+  - GT0 et GT1 n'y ont pas tourné : la garde `timeout` lançait une fonction du shell, code 127. C'est un défaut du banc.
+  - Corrigé par une note datée, GT0 et GT1 sont rejoués seuls (mode `gt`, sans construction) : [cdx-temoin-n-gomod10-2](resultats/cdx-temoin-n-gomod10-2.log), de 08:33:19 à 08:33:42 UTC.
+- npm : [cdx-temoin-n-npm-fetch10-1](resultats/cdx-temoin-n-npm-fetch10-1.log), de 08:31:59 à 08:32:26 UTC.
+- Relecture des sorties brutes, sans réseau : script [`n-bornes10-relecture.sh`](cdx-temoins/n-bornes10-relecture.sh), journal [cdx-temoin-n-bornes10-relecture-1](resultats/cdx-temoin-n-bornes10-relecture-1.log).
+
+**Un écart de prédiction sur les hôtes, aucun écart de verdict.**
+
+NAT et NA0 ouvrent chacun **un tunnel vers github.com**, prédit à 0. La cause est dans le verrou du corpus (R1, R2) :
+- l'entrée `node_modules/npm-without-deps` est une archive GitHub à adresse https, avec intégrité ;
+- github.com y répond par une redirection 302, suivie d'une réponse 200 de codeload.
+
+Le cadrage n'avait pas relu les hôtes du verrou SA.
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| GH0 | code 0 ; « gh-env: GOFLAGS=-trimpath -mod=mod » ; 0 « missing go.sum entry » ; un « go: downloading » du module ; binaire `h1:BKLDdbWS…` | exactement : 105 s ; 366 « go: downloading » en tout, dont 1 du module | tenu |
+| GH1 | T1B reconstruite ; code 0 ; même « gh-env: » ; binaire `h1:DNRXq2k…` | exactement : 1 « building » de T1B, dont le zip est le zip altéré, `.ziphash` `h1:DNRXq2k…` ; 114 s ; `go version -m` : `cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:DNRXq2k…` | tenu. **Altération acceptée jusqu'au binaire, `-mod=mod` posé par un crochet du shell** |
+| GD0 | FOD de GD construite sous V0 ; code 0 ; 0 « inconsistent vendoring » ; ligne du module sans `h1` ; `traefik version` sans marque | exactement : 1 « building » de la FOD, 414 modules à `modules.txt` ; 114 s ; `traefik version` code 0, marque 0 | tenu |
+| GD1 | dossier altéré construit ; code 0 ; 0 « inconsistent vendoring » ; **marque 1 sur la sortie d'erreur** | exactement : dossier altéré construit (1 « building »), un fichier de marque, du paquet `oauth2adapt`, autres fichiers égaux à la FOD ; 100 s ; `traefik version` code 0, marque 1 sur la sortie d'erreur, 0 sur la sortie | tenu. **Code altéré exécuté** |
+| GT0 | code 0 ; 0 tunnel ; `go.sum` égal à l'origine ; `go.mod` inchangé ; `.ziphash` `h1:BKLDdbWS…` | exactement (journal 2) : 3 s ; 0 « # get » ; 1 « go: downloading » du module | tenu |
+| GT1 | code 0 ; 0 tunnel ; une ligne ajoutée, **le h1 du zip altéré** ; `go.mod` inchangé | exactement (journal 2) : la ligne ajoutée est `h1:DNRXq2k…`, égale au h1 du zip altéré ; `.ziphash` `h1:DNRXq2k…` | tenu |
+| NAT | code 0 ; sortie sous HS valide ; tunnels vers codeload et les registres, 0 vers github.com | code 0 ; **HS reproduite**, sortie valide ; tunnels : codeload.github.com 1, registry.npmjs.org 15, **github.com 1** ; entrée de codeload au cache avec `index.js` | tenu, **écart sur les hôtes** |
+| NA0 | code 1 ; « hash mismatch » 1 ; « got: » autre que HS ; 1 ALTÉRÉ sur codeload, membre `index.js` ; copie valide ; `index.js` de même taille, d'autre sha256 | exactement : ALTÉRÉ en forme gzip ; membre `index.js`, octet 53, `0x20` → `0x21` ; chemin demandé sous HS présent et invalide ; copie sous le « got: » valide ; `index.js` de 106 octets dans les deux caches, sha256 différents ; même nombre de fichiers et même verrou que NAT. Même tunnel vers github.com que NAT | tenu (même écart sur les hôtes) |
+| NATC | code 0 ; « Fixing lockfile » 1 ; `is-positive/index.js` présent | exactement | tenu |
+| NA1 | code 0 ; « Fixing lockfile » 1 ; 0 « seems to be corrupted », 0 `EINTEGRITY` ; **1 octet diffère de NATC** | exactement : `index.js` de 106 octets des deux côtés, un octet diffère (`040` → `041` en octal) ; autres fichiers d'`is-positive` égaux ; au verrou caché, l'entrée garde son adresse `git+ssh` et n'a pas d'intégrité | tenu. **Altération acceptée** (entrée git) |
+| NV2 | code 1 ; « hash mismatch » 1 ; avertissement « 1 out of 72 » ; tunnels vers registry.yarnpkg.com et registry.npmjs.org ; copie valide ; `.fetcher-version` « 2 » ; 63 clés ; `debug` en 2.6.9 seulement | exactement : 16 tunnels vers chacun ; 1 574 593 octets descendus de registry.npmjs.org, 1 015 876 de registry.yarnpkg.com ; deux entrées pour `debug` (en-têtes `accept` « install-v1 » et « application/json »), toutes deux en 2.6.9 seulement | tenu |
+| NVC | 0 « out of date » ; « Making cache writable » 1 ; code 1 ; code de npm relevé sans prédiction | code 1 ; 4 « npm error » ; **`ETARGET`, « No matching version found for debug@4.3.4 »** (pacote `registry.js`, l. 130, par `npm-pick-manifest`) ; sortie absente | tenu, code relevé |
+| IRT | code 0 ; sortie valide | exactement | tenu |
+| IR1 | code 0 ; `…-sources.drv` ; aucune erreur | exactement | tenu |
+| IR1C | code 1 ; code de npm relevé sans prédiction | code 1 ; **`ENOTCACHED`**, sur la requête de `https://registry.npmjs.org/debug` (« cache mode is 'only-if-cached' ») ; sortie absente | tenu, code relevé |
+| IR2 | code 1 ; « attribute 'resolved' missing » ; l. 154 | exactement | tenu |
+
+**Ce que la passe établit**, sans recommandation :
+- `gomod` :
+  - **`-mod=mod` posé par un crochet du shell** a le même effet que par `overrideAttrs` (GM1). La recette de banc est sans attributs structurés ; son consommateur de la FOD de T1B accepte l'altération jusqu'au binaire.
+    - Les cinq conditions de GM1 restent les mêmes ; seule la forme qui pose `-mod=mod` change.
+    - Rien n'est mesuré sur peirates elle-même.
+  - **Mode `vendor`** : un dossier `vendor` altéré est accepté par le consommateur, et son code s'exécute.
+    - go ne compare que `vendor/modules.txt` à `go.mod` (L14).
+    - En mode `vendor`, le binaire ne porte aucune empreinte `h1` des modules : l'altération ne se voit pas dans `go version -m`.
+    - Le dossier altéré est ici une dérivation ordinaire écrite par le banc. Aucune voie mesurée ne le produit par la FOD en mode `vendor` (GV0 et GV2, huitième passe).
+  - **`go get` aux conditions de T1B** (`GOSUMDB=off`, proxy altéré d'abord, sans `direct`) écrit au `go.sum` le h1 du zip altéré, sans réseau.
+
+    La commande que go propose ne rétablit donc la ligne d'origine que si le proxy sert le contenu d'origine (GT0) ou si la base de sommes est consultée (GG, huitième passe).
+  - **GG** : l'absence de `direct` et les quatre consultations de versions plus récentes sont expliquées par lecture (cadrage). Ce n'est pas mesuré à part.
+- npm :
+  - **Entrée git hébergée** :
+    - Son archive est prise chez codeload. Elle est mise au cache sans intégrité tirée du verrou ; le cache calcule seulement l'empreinte de contenu de ce qu'il reçoit. Le crochet retire ensuite l'intégrité du verrou.
+    - Une altération en transit change l'empreinte de la FOD : sous HS, Nix refuse (NA0).
+    - Mais la copie sous son « got: » est installée sans erreur, et le fichier altéré est dans `node_modules` (NA1).
+    - Pour une archive du registre, la même forme était refusée par npm sur l'intégrité du verrou (NC1, sixième passe). Pour l'entrée git, rien ne contrôle l'archive en dehors de l'empreinte de la FOD.
+  - **Version 2 du récupérateur** :
+    - les packuments sont demandés à registry.npmjs.org pour 63 noms, et filtrés sur les versions du verrou ;
+    - une entrée sans `resolved` reste hors du cache, et le packument mis au cache ne porte pas sa version ;
+    - npm échoue en `ETARGET` (NVC), là où la version 1 échouait en `ENOTCACHED` (NRC).
+  - **`importNpmLock`** :
+    - une entrée transitive sans `resolved` passe l'évaluation (IR1) et échoue à l'installation (`ENOTCACHED`, IR1C) ;
+    - une dépendance de `devDependencies` sans `resolved` échoue à l'évaluation, comme une dépendance de `dependencies` (IR2, l. 154).
+
+**À relire avant poussée** (comportements d'outils tiers), en plus des listes précédentes : GH1, GD1, GT1 et NA1, et le message de ce commit.
+
+**Restent non mesurés**, sans prétendre à l'exhaustivité :
+- la FOD elle-même sous un DNS ou un pare-feu changés, et l'environnement du processus démon : **privilège** ;
+- le paquet privé de yarn 4 : **borne composée, non lancée** ;
+- `gomod` :
+  - le lien avec storage.googleapis.com **dans la FOD** de GPX et GPY ;
+  - `-mod=mod` sur peirates elle-même, et sous attributs structurés ;
+  - lequel des deux contrôles, retraits ou dépréciations, demande les versions plus récentes ;
+- npm :
+  - l'ordre entre la récupération d'une entrée git et la panique ;
+  - npm en ligne, et le code de la seconde erreur de pacote ;
+  - `importNpmLock` sur une entrée `git+https` : **non lancé**, à cause de l'aide d'identification de git sur le poste. Revient au propriétaire ;
+  - une archive GitHub à adresse https, comme `npm-without-deps`, altérée en transit. Elle a une intégrité au verrou : un refus par npm comme NC1 est attendu, mais pas mesuré.
+
+**Copies de banc** (relevé à sec [cdx-temoin-n-bornes10-nettoyage-sec-1](resultats/cdx-temoin-n-bornes10-nettoyage-sec-1.log), script [`n-bornes10-nettoyage.sh`](cdx-temoins/n-bornes10-nettoyage.sh)) : 15 chemins, 1 727 210 985 octets selon `du`. Les chemins valides ont 0 racine et 0 référent hors de la liste.
+- `gomod` :
+  - la sortie de T1B, reconstruite, au module altéré ;
+  - la FOD de GD ;
+  - le dossier altéré ;
+  - les sorties de GH0, GH1 (binaire au module altéré), GD0 et GD1 (binaire au code altéré).
+- npm :
+  - la sortie de NAT ;
+  - l'original invalide de NA0 et sa copie valide, au contenu altéré ;
+  - les sorties de NATC et NA1 (`node_modules` au fichier altéré) ;
+  - l'original invalide de NV2 et sa copie ;
+  - la sortie d'IRT.
+
+**Leur effacement est à demander.** Les dossiers `n-gomod10` et `n-npm-fetch10` sous `~/.cache` sont gardés : `n-bornes10-relecture.sh` les relit.
+
+**Aucune recommandation.**

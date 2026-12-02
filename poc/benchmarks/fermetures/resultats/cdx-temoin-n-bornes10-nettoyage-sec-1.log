@@ -1,0 +1,21 @@
+2026-12-02T08:34:39Z
+[2026-12-02T08:34:39Z] mode sec ; X = sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; V0 = sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= ; HS = sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; GA (NA0) = sha256-arvO3zxI7abmOFN1DM44aI/57HgZGF7ehnE4Y51IVQ8= ; G2 (NV2) = sha256-tF7KNny5US1oiZAcgL2gp4KXVfb1MupcV6vTV7viP7s=
+  chemins dans la liste : 15 ; place du store avant : 119975M 47215M
+  /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présent, valide ; racines 0 ; référents hors liste 0 ; 374357524 octets selon du
+  /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : présent, valide ; racines 0 ; référents hors liste 0 ; 235407020 octets selon du
+  /nix/store/2phkn3c6…-cdx-temoin-n-gomod10-gh0-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216407408 octets selon du
+  /nix/store/nwszpa8l…-cdx-temoin-n-gomod10-gh1-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216407408 octets selon du
+  /nix/store/vd36hyjq…-cdx-temoin-n-gomod10-gd0-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216373808 octets selon du
+  /nix/store/bsca6cf3…-cdx-temoin-n-gomod10-gd1-3.0.0 : présent, valide ; racines 0 ; référents hors liste 0 ; 216373840 octets selon du
+  /nix/store/pbw71kl5…-cdx-temoin-n-gomod10-gd1-vendor-altere : présent, valide ; racines 0 ; référents hors liste 0 ; 235407101 octets selon du
+  /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1001345 octets selon du
+  /nix/store/xmz18h0g…-cdx-temoin-n-npm-na0-npm-deps : présent, invalide ; racines - ; référents hors liste - ; 1001345 octets selon du
+  /nix/store/z50khvgm…-cdx-temoin-n-npm-na0-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1001345 octets selon du
+  /nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0 : présent, valide ; racines 0 ; référents hors liste 0 ; 3746025 octets selon du
+  /nix/store/z3a7rz4c…-cdx-temoin-n-npm-na1-0 : présent, valide ; racines 0 ; référents hors liste 0 ; 3746025 octets selon du
+  /nix/store/533024jb…-cdx-temoin-n-npm-nv2-npm-deps : présent, invalide ; racines - ; référents hors liste - ; 1094104 octets selon du
+  /nix/store/hl004wzx…-cdx-temoin-n-npm-nv2-npm-deps : présent, valide ; racines 0 ; référents hors liste 0 ; 1094104 octets selon du
+  /nix/store/8l28lw15…-cdx-temoin-npm-0 : présent, valide ; racines 0 ; référents hors liste 0 ; 3792583 octets selon du
+[2026-12-02T08:34:49Z] fin du mode sec
+CODE DE SORTIE 0
+2026-12-02T08:34:49Z

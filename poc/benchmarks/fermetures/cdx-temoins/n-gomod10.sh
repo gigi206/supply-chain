@@ -91,15 +91,18 @@ for c in gt0 gt1; do
   echo "  $c : go.mod égal à l'origine : $(cmp -s "$SRCN/go.mod" "$d/src/go.mod" && echo oui || echo NON) ; go.sum égal à GR : $(cmp -s "$GR" "$d/src/go.sum" && echo oui || echo NON) ; vendor : $([ -e "$d/src/vendor" ] && echo PRÉSENT || echo absent)"
 done
 declare -A GP; GP[gt0]="file://$ANCIEN"; GP[gt1]="file://$ALT,file://$ANCIEN"
+# (corrigé le 02/12/2026 après le journal de lancement n-gomod10-1 : « timeout 900 gtx … » échouait, code 127, « No such
+#  file or directory », timeout ne pouvant lancer une fonction du shell ; GT0 et GT1 n'ont pas tourné. La garde passe dans
+#  la fonction, et un mode « gt » rejoue la préparation à sec puis GT0 et GT1 seuls, sans reconstruire GH ni GD)
 gtx() { # dossier proxy commande…
-  env -i HOME="$1/home" PATH="$GO/bin:/usr/bin:/bin" GOENV=off GOTOOLCHAIN=local GOPATH="$1/gopath" GOCACHE="$1/gocache" GOFLAGS=-modcacherw GOSUMDB=off GOPROXY="$2" HTTPS_PROXY="$Q" https_proxy="$Q" HTTP_PROXY="$Q" http_proxy="$Q" "${@:3}"
+  timeout 900 env -i HOME="$1/home" PATH="$GO/bin:/usr/bin:/bin" GOENV=off GOTOOLCHAIN=local GOPATH="$1/gopath" GOCACHE="$1/gocache" GOFLAGS=-modcacherw GOSUMDB=off GOPROXY="$2" HTTPS_PROXY="$Q" https_proxy="$Q" HTTP_PROXY="$Q" http_proxy="$Q" "${@:3}"
 }
 for c in gt0 gt1; do
   echo "  go env de $c :"; (cd "$T/$c/src" && gtx "$T/$c" "${GP[$c]}" go env GOPROXY GOSUMDB GONOSUMDB GOPRIVATE GONOPROXY GOFLAGS GOTOOLCHAIN 2>&1) | sed "s|$W|<cache>|g" | court | sed 's/^/    /'
 done
 echo "  proxy altéré : fichiers sous le module $(find "$ALT/$MOD" -type f 2> /dev/null | wc -l) ; modules servis (dossiers @v) : $(find "$ALT" -type d -name '@v' | sed "s|^$ALT/||; s|/@v$||" | tr '\n' ' ')"
 echo "  ports à l'écoute : $PJ $(ss -ltn | grep -c ":$PJ ")"
-[ "$mode" = lancer ] || { h "fin du mode sec"; exit 0; }
+[ "$mode" = lancer ] || [ "$mode" = gt ] || { h "fin du mode sec"; exit 0; }
 
 releve() { # cas préfixe
   echo "  lignes préfixées par $2 : $(prefixees "$1" "$2" | wc -l)"
@@ -117,12 +120,14 @@ construire() { # cas
     "$GO/bin/go" version -m "$s/bin/traefik" 2>&1 | grep -E "$MOD|google.golang.org/api |-mod|GOFLAGS|^\s+mod" | court | sed 's/^/    | /'
   fi
 }
-for n in gh0 gh1; do
+[ "$mode" = gt ] && GHGD="" || GHGD="gh0 gh1"
+for n in $GHGD; do
   h "$n : consommateur, -mod=mod posé par un crochet du shell"
   construire "$n"; releve "$n" "cdx-temoin-n-gomod10-$n"
   echo "  sortie de T1B $(echo "$P1B" | court) : $(etat "$P1B")$([ -e "$P1B" ] && echo " ; zip du module égal au zip altéré : $(cmp -s "$P1B/$MOD/@v/v0.3.1.zip" "$ALT/$MOD/@v/v0.3.1.zip" && echo oui || echo NON) ; .ziphash $(cat "$P1B/$MOD/@v/v0.3.1.ziphash" 2> /dev/null || echo absent)")"
 done
-for n in gd0 gd1; do
+[ "$mode" = gt ] && GHGD="" || GHGD="gd0 gd1"
+for n in $GHGD; do
   h "$n : consommateur en mode vendor"
   construire "$n"; releve "$n" "cdx-temoin-n-gomod10-$n"
   echo "  FOD de GD $(echo "$PFG" | court) : $(etat "$PFG")$([ -e "$PFG" ] && echo " ; modules.txt : $(grep -c '^# ' "$PFG/modules.txt") modules ; fichier de la marque : $(ls "$PFG/$MOD"/zz_cdx_temoin.go 2> /dev/null | wc -l)")"
@@ -141,7 +146,7 @@ for c in gt0 gt1; do
   for _ in $(seq 1 50); do ss -ltn | grep -q ":$PJ " && break; sleep 0.1; done
   echo "  proxy journal : port $PJ à l'écoute : $(ss -ltn | grep -c ":$PJ ")"
   debut=$(date +%s)
-  (cd "$T/$c/src" && timeout 900 gtx "$T/$c" "${GP[$c]}" go get -x google.golang.org/api/internal@v0.316.0) > "$O/$c.out" 2> "$O/$c.log"; r=$?
+  (cd "$T/$c/src" && gtx "$T/$c" "${GP[$c]}" go get -x google.golang.org/api/internal@v0.316.0) > "$O/$c.out" 2> "$O/$c.log"; r=$?
   echo "  code $r$([ "$r" = 124 ] && echo ' (GARDE ATTEINTE)') ; durée $(( $(date +%s) - debut )) s ; lignes de go : $(wc -l < "$O/$c.log")"
   sleep 0.5; kill "$PID" 2> /dev/null; wait "$PID" 2> /dev/null
   echo "  tunnels : $(grep -c ' OUVERT ' "$LJ") ; ports à l'écoute : $PJ $(ss -ltn | grep -c ":$PJ ")"
