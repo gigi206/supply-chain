@@ -91,13 +91,13 @@ Détails, alternatives et sources : [`docs/00-etude-existant.md`](docs/00-etude-
 
 ## Phases et effort
 
-Les efforts sont en personnes-semaines (pw), estimés au départ : le total ne compte ni la 19b ni les briques 08b à 08d, ajoutées depuis. Une brique qui dépasse 2× son estimation déclenche une décision.
+Les efforts sont en personnes-semaines (pw), estimés au départ : le total ne compte ni la 19b, ni les briques 08b à 08d, ni les 07c et 07d, ajoutées depuis. Une brique qui dépasse 2× son estimation déclenche une décision.
 
 | Phase | Contenu | Effort |
 |---|---|---|
 | **1. Étude** (faite) | Étude, exigences, architecture, audit de santé, ADR 0001 provisoire | ~2 pw |
 | **2a. Adopter ou assembler** (bancs terminés) | Grille pondérée fixée d'avance ; benchmarks Konflux, OBS, Nix (build) et Kyverno seul (politique) → **ADR 0000** | ~2,5 pw |
-| **2b-1. Cœur L3** (en cours) | Briques 01, 08, 19, 03, 04, 02, 07a, 10 | ~14 pw |
+| **2b-1. Cœur L3** | Briques 01, 08, 19, 03, 04, 02, 07a, 10 | ~14 pw |
 | **2b-2. Packaging** | Briques 05, 06, 09, 13a | ~7 pw |
 | **3. ADR** | ADR 0001 (définitif), 0003, 0004, 0005, puis **point de décision « go 2c »** | ~1 pw |
 | **2c. Élargissement** | Briques 07b, 13b, 11, 14, 15, 16, 17, 20 ; ADR 0002 et 0006 | ~18,5 pw |
@@ -126,6 +126,8 @@ Les efforts sont en personnes-semaines (pw), estimés au départ : le total ne c
 | 09 | openpgp-signing | 2b-2 | 1,5 | rpm, deb et dépôt signés ; attestation de lien vérifiée |
 | 13a | licences déclarées + REUSE | 2b-2 | 1 | 0 `NOASSERTION`, 0 violation ERROR, sources GPL attachées |
 | 07b | DT v5 + VEX + OSV + score | 2c | 3 | Ré-ingest testé ; test négatif sur la correspondance des PURL dans les VEX |
+| 07c | reconstruction de sample-app en Go 1.26.11 (ajoutée le 24/11/2026 : « oui » du propriétaire à la reconstruction, puis « Chantier à part » sur l'enveloppe ; hors du total ci-dessus) | — | 10 h | Image reconstruite en Go 1.26.11 par la pipeline de la plateforme, signée (Chains), admise par la porte, scannée par le CronJob : 0 entrée stdlib, entrées chi écartées par un VEX signé |
+| 07d | deb de sample-app compilé en Go 1.26 amont (ajoutée le 26/11/2026, choix du propriétaire « Deb en Go 1.26 » ; hors du total ci-dessus) | — | 16 h | Deb compilé par Go amont (go1.26.11, archive vérifiée par sha256 et `.asc`) dans la racine de sbuild de l'image de builder construite par la pipeline de la plateforme, signé (Chains, OpenPGP de la 09), admis par la porte, scanné par le CronJob `scan/scan-sample-app-deb` sans entrée `stdlib@1.24.4` (seuil réécrit le 26/11 : celui de l'ouverture nommait trixie-backports) |
 | 13b | ORT + ScanCode | 2c | 3 | 0 egress hors plateforme ; précision et rappel ≥ 95 % (avec un référent juridique) |
 | 11 | builder-bootstrap | 2c | 1,5 | Toolchain Go StageX reproduite ; images mock et sbuild reconstruites ; **images Tekton, Conforma et Zot reconstruites depuis les sources** (leurs signatures amont ne sont pas vérifiables, voir doc 04 §5) |
 | 14 | snapshots-distro | 2c | 2 | Rebuild offline depuis un snapshot ; ADR 0002 |
