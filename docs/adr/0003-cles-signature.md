@@ -1,12 +1,12 @@
 # ADR 0003 : clés, signature (OpenBao, OpenPGP), horodatage, TUF
 
-- **Statut** : **Proposé (rédigé le 02/12/2026, 2026-12-02T20:59:14Z)**, à accepter par le propriétaire : voir [Décision (phase 3)](#décision-phase-3). Historique : À rédiger ; seules les deux sections de la brique 09 étaient écrites.
+- **Statut** : **Accepté** le 2026-12-02 (décision du propriétaire, verbatim : « Accepter l'ADR 0003 », sur la question « Accepte-t-on l'ADR 0003 tel qu'il est rédigé ? » ; note de 2026-12-02T21:06:48Z) : voir [Décision (phase 3)](#décision-phase-3). Historique : Proposé (rédigé le 02/12/2026, 2026-12-02T20:59:14Z) ; avant, À rédiger, seules les deux sections de la brique 09 étant écrites.
 - **Date** : 2026-11-20 (sections de la brique 09, écrites à 2026-11-20T00:14:01Z UTC) ; décision de la phase 3 rédigée le 2026-12-02 (2026-12-02T20:59:14Z)
 - **Décideurs** : propriétaire du projet
 
 ## Décision (phase 3)
 
-*Rédigée le 02/12/2026 (2026-12-02T20:59:14Z), sur « Phase 3 (ADR) », verbatim, réponse du propriétaire à la question « Par quoi continue-t-on ? » ; retouchée à 2026-12-02T21:03:23Z après relecture du conseiller.* Cette section recense les clés du PoC et reprend les décisions déjà prises par le propriétaire et les mesures, sans décision nouvelle. Elle reste **Proposé** jusqu'à son acceptation par le propriétaire. Les sections reprises de la brique 09 et leurs additifs, plus bas, restent inchangés. Sauf mention, l'état est celui du rejeu de zéro du 01/12/2026 ([journal principal](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1.log)). Le tableau du [doc 02, §6](../02-architecture.md#6-clés-et-confiance-adr-0003) est la cible, pas une décision de cet ADR.
+*Rédigée le 02/12/2026 (2026-12-02T20:59:14Z), sur « Phase 3 (ADR) », verbatim, réponse du propriétaire à la question « Par quoi continue-t-on ? » ; retouchée à 2026-12-02T21:03:23Z après relecture du conseiller.* Cette section recense les clés du PoC et reprend les décisions déjà prises par le propriétaire et les mesures, sans décision nouvelle. Elle est **acceptée** par le propriétaire le 02/12/2026 (2026-12-02T21:06:48Z) : « Accepter l'ADR 0003 », verbatim, avec ses réserves et ses points non mesurés. Les sections reprises de la brique 09 et leurs additifs, plus bas, restent inchangés. Sauf mention, l'état est celui du rejeu de zéro du 01/12/2026 ([journal principal](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-1.log)). Le tableau du [doc 02, §6](../02-architecture.md#6-clés-et-confiance-adr-0003) est la cible, pas une décision de cet ADR.
 
 ### Séparation des clés par usage (PoC)
 
