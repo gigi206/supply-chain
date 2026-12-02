@@ -11,14 +11,20 @@
 #  failureHook, joué par stdenv sur un échec (exitHandler), qui écrit dans le journal de construction chaque fichier
 #  $npm_config_cache/_logs/*.log, ligne par ligne, préfixé par « npm-journal: », après une ligne
 #  « npm-journal-fichier: <nom> <n> lignes ». false, la valeur par défaut, ne change pas la dérivation)
-{ src, npmDepsHash, nom, depsHash ? null, depsNom ? null, proxy ? null, journalComplet ? false }:
+# (ajouté le 02/12/2026 pour la neuvième passe : versionRecup, s'il est donné, est passé à npm-fetch-proxy.nix et pose
+#  NIX_NPM_FETCHER_VERSION de l'env du consommateur, que buildNpmPackage tire de npmDepsFetcherVersion (default.nix, l. 92
+#  à 94) et que le crochet compare au fichier .fetcher-version de npmDeps (npm-config-hook.sh, l. 31 à 43, lecture L13 de
+#  n-bornes10-lecture-3). null, la valeur par défaut, ne change pas la dérivation)
+{ src, npmDepsHash, nom, depsHash ? null, depsNom ? null, proxy ? null, journalComplet ? false, versionRecup ? null }:
 let
   base = (import ./npm-fetch.nix { inherit src npmDepsHash; cacheEcrivable = true; }).modules;
 in
 base.overrideAttrs (o: {
   pname = "cdx-temoin-n-npm-${nom}";
 } // (if depsHash == null then { } else {
-  npmDeps = import ./npm-fetch-proxy.nix { inherit src proxy; npmDepsHash = depsHash; nom = depsNom; };
+  npmDeps = import ./npm-fetch-proxy.nix { inherit src proxy versionRecup; npmDepsHash = depsHash; nom = depsNom; };
+}) // (if versionRecup == null then { } else {
+  env = o.env // { NIX_NPM_FETCHER_VERSION = versionRecup; };
 }) // (if !journalComplet then { } else {
   npm_config_loglevel = "silly";
   failureHook = ''

@@ -1,0 +1,34 @@
+2026-12-02T08:21:56Z
+[2026-12-02T08:21:56Z] mode sec ; HS (journal cdx-temoin-npm-fetch-2.log) : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+[2026-12-02T08:21:56Z] sources
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch10/src-sa
+  verrou SA égal au verrou du corpus copié par la huitième passe : oui
+  entrée git : git+ssh://git@github.com/kevva/is-positive.git#<commit> ; intégrité au verrou : sha512-8ND ; chemin attendu chez codeload : /kevva/is-positive/tar.gz/<commit> ; commit de 40 caractères : oui
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch10/src
+  verrou d'origine du scénario NR égal à celui de la huitième passe : oui
+  verrou NR égal à celui de la huitième passe : oui
+  verrou IR1 : entrées sans resolved hors racine : node_modules/express/node_modules/debug ; dans dependencies du package.json : true (express), true (debug)
+  IR2 : package.json dependencies ["@types/react-dom","express","sax"] devDependencies ["debug"] ; debug sans resolved au verrou : true
+[2026-12-02T08:21:57Z] dérivations
+  NAT : /nix/store/l0qm11vs…-cdx-temoin-n-npm-nat-npm-deps.drv ; NA0 : /nix/store/3l862gvw…-cdx-temoin-n-npm-na0-npm-deps.drv ; NV2 : /nix/store/a2aahqdg…-cdx-temoin-n-npm-nv2-npm-deps.drv
+  avec les paramètres de la huitième passe : NR0 /nix/store/2xbaamgf…-cdx-temoin-n-npm-nr0-npm-deps.drv (au journal cdx-temoin-n-npm-fetch9-1.log : /nix/store/2xbaamgf…) ; égale : oui
+    NRC sous le « got: » de NR0 (sha256-lcgiZ1EIH…) /nix/store/j58l5lav…-cdx-temoin-n-npm-nrc-0.drv (au journal : /nix/store/j58l5lav…) ; égale : oui
+  NV2 ne diffère de NR0 que par : NPM_FETCHER_VERSION name out ; NPM_FETCHER_VERSION « 2 » (NR0 « 1 »)
+  NA0 ne diffère de NAT que par : name out preBuild ; SSL_CERT_FILE de NAT « /no-cert-file.crt »
+  sortie du 30/11 sous HS /nix/store/l3c9rshv…-cdx-temoin-npm-fetch-npm-deps : absent, invalide
+  sortie attendue de nat sous HS : absent, invalide
+  sortie attendue de na0 sous HS : absent, invalide
+  NATC : /nix/store/l6623iy5…-cdx-temoin-n-npm-natc-0.drv ; npmDeps égal à la sortie de NAT : oui ; NIX_NPM_FETCHER_VERSION « 1 »
+  NVC (sous l'empreinte fausse, pour la forme) : NIX_NPM_FETCHER_VERSION « 2 » ; npm_config_loglevel « silly »
+  consommateur sans versionRecup ni journal : NIX_NPM_FETCHER_VERSION « 1 »
+  à sec, /nix/store/l0qm11vs…-cdx-temoin-n-npm-nat-npm-deps.drv : « this derivation will be built:   /nix/store/l0qm11vs…-cdx-temoin-n-npm-nat-npm-deps.drv  »
+  à sec, /nix/store/3l862gvw…-cdx-temoin-n-npm-na0-npm-deps.drv : « this derivation will be built:   /nix/store/3l862gvw…-cdx-temoin-n-npm-na0-npm-deps.drv  »
+  à sec, /nix/store/a2aahqdg…-cdx-temoin-n-npm-nv2-npm-deps.drv : « this derivation will be built:   /nix/store/a2aahqdg…-cdx-temoin-n-npm-nv2-npm-deps.drv  »
+  IRT : /nix/store/jcyfxgy1…-cdx-temoin-npm-0.drv ; à sec : « this derivation will be built:   /nix/store/jcyfxgy1…-cdx-temoin-npm-0.drv  » ; chemins à récupérer ou construire : 0
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18472 0 ; 18473 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+[2026-12-02T08:22:07Z] fin du mode sec
+  dossier du certificat de banc effacé : oui
+CODE DE SORTIE 0
+2026-12-02T08:22:07Z

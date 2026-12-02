@@ -1,0 +1,789 @@
+2026-12-02T08:06:44Z
+[2026-12-02T08:06:44Z] L1 : buildGoModule, consommateur (module.nix) ; peirates
+       286	            runHook postConfigure
+       287	          ''
+       288	        );
+       289	
+       290	      buildPhase =
+       291	        args.buildPhase or (
+       292	          lib.warnIf (builtins.elem "-buildid=" ldflags)
+       293	            "`-buildid=` is set by default as ldflag by buildGoModule"
+       294	            ''
+       295	              runHook preBuild
+       296	
+       297	              exclude='\(/_\|examples\|Godeps\|testdata'
+       298	              if [[ -n "$excludedPackages" ]]; then
+       299	                IFS=' ' read -r -a excludedArr <<<"''${excludedPackages[@]}"
+       300	                printf -v excludedAlternates '%s\\|' "''${excludedArr[@]}"
+       301	                excludedAlternates=''${excludedAlternates%\\|} # drop final \| added by printf
+       302	                exclude+='\|'"$excludedAlternates"
+       303	              fi
+       304	              exclude+='\)'
+       305	
+       306	              buildGoDir() {
+       307	                local cmd="$1" dir="$2"
+       308	
+       309	                declare -a flags
+       310	                flags+=(''${tags:+-tags=$(concatStringsSep "," tags)})
+       311	                flags+=(''${ldflags:+-ldflags="''${ldflags[*]}"})
+       312	                flags+=("-p" "$NIX_BUILD_CORES")
+       352	              fi
+       353	              for pkg in $(getGoDirs ""); do
+       354	                ${
+       355	                  if buildTestBinaries then
+       356	                    ''
+       357	                      echo "Building test binary for $pkg"
+       358	                      buildGoDir "test -c -o $GOPATH/bin/" "$pkg"
+       359	                    ''
+       360	                  else
+       361	                    ''
+       362	                      echo "Building subPackage $pkg"
+       363	                      buildGoDir install "$pkg"
+       364	                    ''
+       365	                }
+       366	              done
+         7	buildGoModule (finalAttrs: {
+         8	  pname = "peirates";
+         9	  version = "1.29a";
+        10	
+        11	  src = fetchFromGitHub {
+        12	    owner = "inguardians";
+        13	    repo = "peirates";
+        14	    tag = "v${finalAttrs.version}";
+        15	    hash = "sha256-VSb0l1yLFl5dZQn0Pb0HWLbeFiTUhZQBsJcjmrt4C7g=";
+        16	  };
+        17	
+        18	  __structuredAttrs = true;
+        19	
+        20	  vendorHash = "sha256-QwESK8ZTlb0boI+PCvoXYbVG6a47Ws1k8nrc7yQWPtE=";
+        21	
+        22	  proxyVendor = true;
+        23	
+        24	  preBuild = ''
+        25	    export GOFLAGS="$GOFLAGS -mod=mod"
+        26	  '';
+        27	
+[2026-12-02T08:06:44Z] L2 : repli vers direct et candidats d'un paquet
+       138	func TryProxies(f func(proxy string) error) error {
+       139		proxies, err := proxyList()
+       140		if err != nil {
+       141			return err
+       142		}
+       143		if len(proxies) == 0 {
+       144			panic("GOPROXY list is empty")
+       145		}
+       146	
+       147		// We try to report the most helpful error to the user. "direct" and "noproxy"
+       148		// errors are best, followed by proxy errors other than ErrNotExist, followed
+       149		// by ErrNotExist.
+       150		//
+       151		// Note that errProxyOff, errNoproxy, and errUseProxy are equivalent to
+       152		// ErrNotExist. errUseProxy should only be returned if "noproxy" is the only
+       153		// proxy. errNoproxy should never be returned, since there should always be a
+       154		// more useful error from "noproxy" first.
+       155		const (
+       156			notExistRank = iota
+       157			proxyRank
+       158			directRank
+       159		)
+       160		var bestErr error
+       161		bestErrRank := notExistRank
+       162		for _, proxy := range proxies {
+       163			err := f(proxy.url)
+       164			if err == nil {
+       165				return nil
+       166			}
+       167			isNotExistErr := errors.Is(err, fs.ErrNotExist)
+       168	
+       169			if proxy.url == "direct" || (proxy.url == "noproxy" && err != errUseProxy) {
+       170				bestErr = err
+       171				bestErrRank = directRank
+       172			} else if bestErrRank <= proxyRank && !isNotExistErr {
+       173				bestErr = err
+       174				bestErrRank = proxyRank
+       175			} else if bestErrRank == notExistRank {
+       176				bestErr = err
+       177			}
+       178	
+       179			if !proxy.fallBackOnError && !isNotExistErr {
+       180				break
+       181			}
+       182		}
+       183		return bestErr
+       184	}
+       185	
+        86	
+        87		return queryReuse(ld, ctx, path, query, current, allowed, nil)
+        88	}
+        89	
+        90	// queryReuse is like Query but also takes a map of module info that can be reused
+        91	// if the validation criteria in Origin are met.
+        92	func queryReuse(ld *Loader, ctx context.Context, path, query, current string, allowed AllowedFunc, reuse map[module.Version]*modinfo.ModulePublic) (*modfetch.RevInfo, error) {
+        93		var info *modfetch.RevInfo
+        94		err := modfetch.TryProxies(func(proxy string) (err error) {
+        95			info, err = queryProxy(ld, ctx, proxy, path, query, current, allowed, reuse)
+        96			return err
+        97		})
+        98		return info, err
+        99	}
+       100	
+       101	// checkReuse checks whether a revision of a given module
+       102	// for a given module may be reused, according to the information in origin.
+       103	func checkReuse(ld *Loader, ctx context.Context, m module.Version, old *codehost.Origin) error {
+       104		return modfetch.TryProxies(func(proxy string) error {
+       105			repo, err := lookupRepo(ld, ctx, proxy, m.Path)
+       106			if err != nil {
+       107				return err
+       108			}
+       109			return checkReuseRepo(ctx, repo, m.Path, m.Version, old)
+       110		})
+       868	func queryPrefixModules(ld *Loader, ctx context.Context, candidateModules []string, queryModule func(ctx context.Context, path string) (QueryResult, error)) (found []QueryResult, err error) {
+       869		ctx, span := trace.StartSpan(ctx, "modload.queryPrefixModules")
+       870		defer span.Done()
+       871	
+       872		// If the path we're attempting is not in the module cache and we don't have a
+       873		// fetch result cached either, we'll end up making a (potentially slow)
+       874		// request to the proxy or (often even slower) the origin server.
+       875		// To minimize latency, execute all of those requests in parallel.
+       876		type result struct {
+       877			QueryResult
+       878			err error
+       879		}
+       880		results := make([]result, len(candidateModules))
+       881		var wg sync.WaitGroup
+       882		wg.Add(len(candidateModules))
+       883		for i, p := range candidateModules {
+       884			ctx := trace.StartGoroutine(ctx)
+       885			go func(p string, r *result) {
+       886				r.QueryResult, r.err = queryModule(ctx, p)
+       887				wg.Done()
+       888			}(p, &results[i])
+       889		}
+       890		wg.Wait()
+       891	
+       892		// Classify the results. In case of failure, identify the error that the user
+       893		// is most likely to find helpful: the most useful class of error at the
+       894		// longest matching path.
+       895		var (
+       896			noPackage      *PackageNotInModuleError
+       897			noVersion      *NoMatchingVersionError
+       898			noPatchBase    *NoPatchBaseError
+       899			invalidPath    *module.InvalidPathError // see comment in case below
+       900			invalidVersion error
+       901			notExistErr    error
+       902		)
+       903		for _, r := range results {
+       904			switch rErr := r.err.(type) {
+       905			case nil:
+       906				found = append(found, r.QueryResult)
+       907			case *PackageNotInModuleError:
+       908				// Given the option, prefer to attribute “package not in module”
+       909				// to modules other than the main one.
+       910				if noPackage == nil || ld.MainModules.Contains(noPackage.Mod.Path) {
+       911					noPackage = rErr
+       912				}
+       913			case *NoMatchingVersionError:
+       914				if noVersion == nil {
+       915					noVersion = rErr
+       916				}
+       917			case *NoPatchBaseError:
+       918				if noPatchBase == nil {
+       919					noPatchBase = rErr
+       920				}
+       921			case *module.InvalidPathError:
+       922				// The prefix was not a valid module path, and there was no replacement.
+       923				// Prefixes like this may appear in candidateModules, since we handle
+       924				// replaced modules that weren't required in the repo lookup process
+       925				// (see lookupRepo).
+       926				//
+       927				// A shorter prefix may be a valid module path and may contain a valid
+       928				// import path, so this is a low-priority error.
+       929				if invalidPath == nil {
+       930					invalidPath = rErr
+       931				}
+       932			default:
+       933				if errors.Is(rErr, fs.ErrNotExist) {
+       934					if notExistErr == nil {
+       935						notExistErr = rErr
+[2026-12-02T08:06:44Z] L3 : go get, retraits et dépréciations
+      1726		// Load retractions for modules mentioned on the command line and modules
+      1727		// needed to build named packages. We care about retractions of indirect
+      1728		// dependencies, since we might be able to upgrade away from them.
+      1729		type modMessage struct {
+      1730			m       module.Version
+      1731			message string
+      1732		}
+      1733		retractions := make([]modMessage, 0, len(relevantMods))
+      1734		for m, flags := range relevantMods {
+      1735			if flags&(resolved|named|hasPkg) != 0 {
+      1736				retractions = append(retractions, modMessage{m: m})
+      1737			}
+      1738		}
+      1739		sort.Slice(retractions, func(i, j int) bool { return retractions[i].m.Path < retractions[j].m.Path })
+      1740		for i := range retractions {
+      1741			i := i
+      1742			r.work.Add(func() {
+      1743				err := ld.CheckRetractions(ctx, retractions[i].m)
+      1744				if _, ok := errors.AsType[*modload.ModuleRetractedError](err); ok {
+      1745					retractions[i].message = err.Error()
+      1746				}
+      1747			})
+      1748		}
+      1749	
+      1750		// Load deprecations for modules mentioned on the command line. Only load
+      1751		// deprecations for indirect dependencies if they're also direct dependencies
+      1752		// of the main module or workspace modules. Deprecations of purely indirect
+      1753		// dependencies are not actionable.
+      1754		deprecations := make([]modMessage, 0, len(relevantMods))
+      1755		for m, flags := range relevantMods {
+      1756			if flags&(resolved|named) != 0 || flags&(hasPkg|direct) == hasPkg|direct {
+      1757				deprecations = append(deprecations, modMessage{m: m})
+      1758			}
+      1759		}
+      1760		sort.Slice(deprecations, func(i, j int) bool { return deprecations[i].m.Path < deprecations[j].m.Path })
+      1761		for i := range deprecations {
+      1762			i := i
+      1763			r.work.Add(func() {
+      1764				deprecation, err := modload.CheckDeprecation(ld, ctx, deprecations[i].m)
+      1765				if err != nil || deprecation == "" {
+      1766					return
+      1767				}
+      1768				deprecations[i].message = modload.ShortMessage(deprecation, "")
+      1769			})
+      1770		}
+      1771	
+      1772		// exit the workspace if we had entered it earlier. We want to add the sums
+      1773		// to the go.sum file for the module we're running go get from.
+      1774		if exitWorkspace != nil {
+      1775			// Wait for retraction and deprecation checks (that depend on the global
+       175	func (ld *Loader) CheckRetractions(ctx context.Context, m module.Version) (err error) {
+       176		defer func() {
+       177			if err == nil {
+       178				return
+       179			}
+       180			if _, ok := errors.AsType[*ModuleRetractedError](err); ok {
+       181				return
+       182			}
+       183			// Attribute the error to the version being checked, not the version from
+       184			// which the retractions were to be loaded.
+       185			if mErr, ok := errors.AsType[*module.ModuleError](err); ok {
+       186				err = mErr.Err
+       187			}
+       188			err = &retractionLoadingError{m: m, err: err}
+       189		}()
+       190	
+       191		if m.Version == "" {
+       192			// Main module, standard library, or file replacement module.
+       193			// Cannot be retracted.
+       194			return nil
+       195		}
+       196		if repl := Replacement(ld, module.Version{Path: m.Path}); repl.Path != "" {
+       197			// All versions of the module were replaced.
+       198			// Don't load retractions, since we'd just load the replacement.
+       199			return nil
+       200		}
+       303	func CheckDeprecation(ld *Loader, ctx context.Context, m module.Version) (deprecation string, err error) {
+       304		defer func() {
+       305			if err != nil {
+       306				err = fmt.Errorf("loading deprecation for %s: %w", m.Path, err)
+       307			}
+       308		}()
+       309	
+       310		if m.Version == "" {
+       311			// Main module, standard library, or file replacement module.
+       312			// Don't look up deprecation.
+       313			return "", nil
+       314		}
+       315		if repl := Replacement(ld, module.Version{Path: m.Path}); repl.Path != "" {
+       316			// All versions of the module were replaced.
+       317			// We'll look up deprecation separately for the replacement.
+       318			return "", nil
+       319		}
+       320	
+       828	func queryLatestVersionIgnoringRetractions(ld *Loader, ctx context.Context, path string) (latest module.Version, err error) {
+       829		return latestVersionIgnoringRetractionsCache.Do(path, func() (module.Version, error) {
+       830			ctx, span := trace.StartSpan(ctx, "queryLatestVersionIgnoringRetractions "+path)
+       831			defer span.Done()
+       832	
+       833			if repl := Replacement(ld, module.Version{Path: path}); repl.Path != "" {
+       834				// All versions of the module were replaced.
+       835				// No need to query.
+       836				return repl, nil
+       837			}
+       838	
+       839			// Find the latest version of the module.
+       840			// Ignore exclusions from the main module's go.mod.
+       841			const ignoreSelected = ""
+       842			var allowAll AllowedFunc
+       843			rev, err := Query(ld, ctx, path, "latest", ignoreSelected, allowAll)
+       844			if err != nil {
+       845				return module.Version{}, err
+       846			}
+       847			latest := module.Version{Path: path, Version: rev.Version}
+       848			if repl := resolveReplacement(ld, latest); repl.Path != "" {
+       849				latest = repl
+       850			}
+[2026-12-02T08:06:44Z] L4 : GG (huitième passe), données
+  « # get » d'issue autre que 200 :
+    | # get https://proxy.golang.org/google.golang.org/@v/v0.316.0.info: 404 Not Found
+    | # get https://proxy.golang.org/google.golang.org/api/internal/@v/v0.316.0.info: 404 Not Found
+    | # get https://proxy.golang.org/sumdb/sum.golang.org/supported: 404 Not Found
+  consultations de la base de sommes (lookup), distinctes :
+  requêtes @latest ou @v/list, distinctes :
+    | # get https://proxy.golang.org/github.com/google/s2a-go/@v/list
+    | # get https://proxy.golang.org/github.com/googleapis/gax-go/v2/@v/list
+    | # get https://proxy.golang.org/golang.org/x/crypto/@v/list
+    | # get https://proxy.golang.org/golang.org/x/oauth2/@v/list
+    | # get https://proxy.golang.org/google.golang.org/api/@v/list
+    | # get https://proxy.golang.org/golang.org/x/sys/@v/list
+    | # get https://proxy.golang.org/golang.org/x/net/@v/list
+    | # get https://proxy.golang.org/golang.org/x/text/@v/list
+    | # get https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/list
+    | # get https://proxy.golang.org/github.com/googleapis/enterprise-certificate-proxy/@v/list
+    | # get https://proxy.golang.org/cloud.google.com/go/auth/oauth2adapt/@v/list
+    | # get https://proxy.golang.org/google.golang.org/grpc/@v/list
+    | # get https://proxy.golang.org/cloud.google.com/go/auth/@v/list
+    | # get https://proxy.golang.org/google.golang.org/protobuf/@v/list
+    | # get https://proxy.golang.org/cloud.google.com/go/compute/metadata/@v/list
+    | # get https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@latest
+  tunnels du proxy journal de GG par cible : proxy.golang.org:443 16 storage.googleapis.com:443 1 sum.golang.org:443 1 
+[2026-12-02T08:06:44Z] L5 : prefetch-npm-deps, packuments et réécriture du verrou
+       122	/// Fetch and cache packuments (package metadata) for all packages.
+       123	///
+       124	/// This is needed because npm may query package metadata for optional peer dependencies
+       125	/// and for workspace packages.
+       126	///
+       127	/// npm's cache policy checks that the Accept header matches between the cached
+       128	/// request and the new request. npm can request packuments with two different headers:
+       129	/// 1. "corgiDoc" (abbreviated metadata) - used initially
+       130	/// 2. "fullDoc" (full metadata) - used when npm needs full package info (e.g., workspaces)
+       131	///
+       132	/// We cache both versions to ensure cache hits regardless of which header npm uses.
+       133	/// See: pacote/lib/registry.js and @npmcli/arborist/lib/arborist/build-ideal-tree.js
+       134	fn fetch_packuments(
+       135	    cache: &Cache,
+       136	    package_versions: HashMap<String, HashSet<String>>,
+       137	) -> anyhow::Result<()> {
+       138	    const CORGI_DOC: &str =
+       139	        "application/vnd.npm.install-v1+json; q=1.0, application/json; q=0.8, */*";
+       140	    const FULL_DOC: &str = "application/json";
+       141	
+       142	    info!("Fetching {} packuments", package_versions.len());
+       143	
+       144	    package_versions
+       145	        .into_par_iter()
+       146	        .try_for_each(|(package_name, requested_versions)| {
+       147	            let packument_url = get_packument_url("https://registry.npmjs.org", &package_name)?;
+       148	
+       149	            match util::get_url_body_with_retry(&packument_url) {
+       150	                Ok(packument_data) => {
+       212	fn fixup_lockfile(
+       213	    mut lock: Map<String, Value>,
+       214	    cache: Option<&HashMap<String, String>>,
+       215	) -> anyhow::Result<Option<Map<String, Value>>> {
+       216	    let mut fixed = false;
+       217	
+       218	    match lock
+       219	        .get("lockfileVersion")
+       220	        .ok_or_else(|| anyhow!("couldn't get lockfile version"))?
+       221	        .as_i64()
+       222	        .ok_or_else(|| anyhow!("lockfile version isn't an int"))?
+       223	    {
+       224	        1 => fixup_v1_deps(
+       225	            lock.get_mut("dependencies")
+       226	                .unwrap()
+       227	                .as_object_mut()
+       228	                .unwrap(),
+       229	            cache,
+       230	            &mut fixed,
+       231	        ),
+       232	        2 | 3 => {
+       233	            for package in lock
+       234	                .get_mut("packages")
+       235	                .ok_or_else(|| anyhow!("couldn't get packages"))?
+       236	                .as_object_mut()
+       237	                .ok_or_else(|| anyhow!("packages isn't a map"))?
+       238	                .values_mut()
+       239	            {
+       240	                if let Some(Value::String(resolved)) = package.get("resolved")
+       241	                    && !resolved.starts_with("file:")
+       242	                    && let Some(Value::String(integrity)) = package.get("integrity")
+       243	                {
+       244	                    if resolved.starts_with("git+") {
+       245	                        fixed = true;
+       246	
+       247	                        package
+       248	                            .as_object_mut()
+       249	                            .ok_or_else(|| anyhow!("package isn't a map"))?
+       250	                            .remove("integrity");
+       251	                    } else if let Some(cache_hashes) = cache {
+       252	                        let cache_hash = cache_hashes
+       253	                            .get(resolved)
+       254	                            .expect("dependency should have a hash");
+       255	
+       256	                        if integrity != cache_hash {
+       257	                            fixed = true;
+       258	
+       259	                            *package
+       260	                                .as_object_mut()
+       261	                                .ok_or_else(|| anyhow!("package isn't a map"))?
+       262	                                .get_mut("integrity")
+       425	        env::var("FORCE_EMPTY_CACHE").is_ok(),
+       426	    )?;
+       427	
+       428	    let cache = Cache::new(out.join("_cacache"));
+       429	    cache.init()?;
+       430	
+       431	    // Collect package names and their versions from the lockfile for packument filtering.
+       432	    // For non-aliased packages: extract from lockfile keys like "node_modules/@scope/name" -> "@scope/name"
+       433	    // For aliased packages: the name is already the real package name (e.g., "string-width" not "string-width-cjs")
+       434	    // We only care about packages that have a version string (registry packages).
+       435	    let mut package_versions: HashMap<String, HashSet<String>> = HashMap::new();
+       436	    for p in &packages {
+       437	        if let Some(version) = &p.version {
+       438	            let pkg_name = p
+       439	                .name
+       440	                .rsplit_once("node_modules/")
+       441	                .map(|(_, name)| name.to_string())
+       442	                .unwrap_or_else(|| p.name.clone());
+       443	            package_versions
+       444	                .entry(pkg_name)
+       445	                .or_default()
+       446	                .insert(version.to_string());
+       447	        }
+       448	    }
+       449	
+       450	    // Fetch and cache tarballs
+       451	    packages.into_par_iter().try_for_each(|package| {
+       452	        let tarball = package
+       453	            .tarball()
+       454	            .map_err(|e| anyhow!("couldn't fetch {} at {}: {e:?}", package.name, package.url))?;
+       455	        let integrity = package.integrity().map(ToString::to_string);
+       456	
+       457	        cache
+       458	            .put(
+       459	                format!("make-fetch-happen:request-cache:{}", package.url),
+       460	                package.url,
+       461	                &tarball,
+       462	                integrity,
+       463	                None, // tarballs don't need special request headers
+       464	            )
+       465	            .map_err(|e| anyhow!("couldn't insert cache entry for {}: {e:?}", package.name))?;
+       466	
+       467	        Ok::<_, anyhow::Error>(())
+       468	    })?;
+       469	
+       470	    // Fetch and cache packuments (package metadata) - only for fetcher version 2+
+       471	    let fetcher_version: u32 = env::var("NPM_FETCHER_VERSION")
+       472	        .ok()
+       473	        .and_then(|v| v.parse().ok())
+       474	        .unwrap_or(1);
+       475	
+       476	    if fetcher_version >= 2 {
+       477	        fetch_packuments(&cache, package_versions)?;
+       478	        fs::write(out.join(".fetcher-version"), format!("{fetcher_version}"))?;
+       479	    }
+       480	
+[2026-12-02T08:06:44Z] L6 : prefetch-npm-deps, entrées git
+        40	
+        41	    let mut new = Vec::new();
+        42	
+        43	    for pkg in packages
+        44	        .iter()
+        45	        .filter(|p| matches!(p.specifics, Specifics::Git { .. }))
+        46	    {
+        47	        let dir = match &pkg.specifics {
+        48	            Specifics::Git { workdir } => workdir,
+        49	            Specifics::Registry { .. } => unimplemented!(),
+        50	        };
+        51	
+        52	        let path = dir.path().join("package");
+        53	
+        54	        info!(
+        55	            "recursively parsing lockfile for {} at {}",
+        56	            pkg.name,
+        57	            path.display()
+        58	        );
+        59	
+        60	        let lockfile_contents = fs::read_to_string(path.join("package-lock.json"));
+        61	
+        62	        let package_json_path = path.join("package.json");
+        63	        let mut package_json: Map<String, Value> =
+        64	            serde_json::from_str(&fs::read_to_string(package_json_path)?)?;
+        65	
+        66	        if let Some(scripts) = package_json
+        67	            .get_mut("scripts")
+        68	            .and_then(Value::as_object_mut)
+        69	        {
+        70	            // https://github.com/npm/pacote/blob/272edc1bac06991fc5f95d06342334bbacfbaa4b/lib/git.js#L166-L172
+        71	            for typ in [
+        72	                "postinstall",
+        73	                "build",
+        74	                "preinstall",
+        75	                "install",
+        76	                "prepack",
+        77	                "prepare",
+        78	            ] {
+        79	                if scripts.contains_key(typ) && lockfile_contents.is_err() && !force_git_deps {
+        80	                    bail!(
+        81	                        "Git dependency {} contains install scripts, but has no lockfile, which is something that will probably break. Open an issue if you can't feasibly patch this dependency out, and we'll come up with a workaround.\nIf you'd like to attempt to try to use this dependency anyways, set `forceGitDeps = true`.",
+        82	                        pkg.name
+        83	                    );
+        84	                }
+        85	            }
+        86	        }
+        87	
+        88	        if let Ok(lockfile_contents) = lockfile_contents {
+        89	            new.append(&mut lockfile(
+        90	                &lockfile_contents,
+        91	                force_git_deps,
+        92	                // force_empty_cache is turned on here since recursively parsed lockfiles should be
+        93	                // allowed to have an empty cache without erroring by default
+        94	                true,
+        95	            )?);
+        96	        }
+        97	    }
+        98	
+        99	    packages.append(&mut new);
+       100	
+       130	            .expect("at this point, packages should have URLs")
+       131	        {
+       132	            UrlOrString::Url(u) => u,
+       133	            UrlOrString::String(_) => panic!("at this point, all packages should have URLs"),
+       134	        };
+       135	
+       136	        if resolved.scheme() == "file" {
+       137	            return Ok(None);
+       138	        }
+       139	
+       140	        let specifics = match get_hosted_git_url(&resolved)? {
+       141	            Some(hosted) => {
+       142	                let body = util::get_url_body_with_retry(&hosted)?;
+       143	
+       144	                let workdir = tempdir()?;
+       145	
+       146	                let tar_path = workdir.path().join("package");
+       147	
+       148	                fs::create_dir(&tar_path)?;
+       149	
+       150	                let mut cmd = Command::new("tar")
+       151	                    .args(["--extract", "--gzip", "--strip-components=1", "-C"])
+       152	                    .arg(&tar_path)
+       153	                    .stdin(Stdio::piped())
+       154	                    .spawn()?;
+       155	
+       156	                cmd.stdin.take().unwrap().write_all(&body)?;
+       157	
+       158	                let exit = cmd.wait()?;
+       159	
+       160	                if !exit.success() {
+       161	                    bail!(
+       162	                        "failed to extract tarball for {}: tar exited with status code {}",
+       163	                        pkg.name.unwrap(),
+       164	                        exit.code().unwrap()
+       165	                    );
+       166	                }
+       167	
+       168	                resolved = hosted;
+       169	
+       170	                Specifics::Git { workdir }
+       171	            }
+       172	            None => Specifics::Registry {
+       173	                integrity: pkg
+       174	                    .integrity
+       175	                    .expect("non-git dependencies should have associated integrity")
+       176	                    .into_best()
+       177	                    .expect("non-git dependencies should have non-empty associated integrity"),
+       178	            },
+       179	        };
+       180	
+       181	        Ok(Some(Package {
+       182	            name: pkg.name.unwrap(),
+       183	            version: pkg.version,
+       184	            url: resolved,
+       185	            specifics,
+       186	        }))
+       187	    }
+       188	
+       189	    pub fn tarball(&self) -> anyhow::Result<Vec<u8>> {
+       190	        match &self.specifics {
+       191	            Specifics::Registry { .. } => Ok(util::get_url_body_with_retry(&self.url)?),
+       192	            Specifics::Git { workdir } => Ok(Command::new("tar")
+       193	                .args([
+       194	                    "--sort=name",
+       195	                    "--mtime=@0",
+       196	                    "--owner=0",
+       197	                    "--group=0",
+       198	                    "--numeric-owner",
+       199	                    "--format=gnu",
+       200	                    "-I",
+       201	                    "gzip -n -9",
+       202	                    "--create",
+       203	                    "-C",
+       204	                ])
+       205	                .arg(workdir.path())
+       206	                .arg("package")
+       207	                .output()?
+       208	                .stdout),
+       209	        }
+       210	    }
+       211	
+       212	    pub fn integrity(&self) -> Option<&lock::Hash> {
+       213	        match &self.specifics {
+       214	            Specifics::Registry { integrity } => Some(integrity),
+       215	            Specifics::Git { .. } => None,
+       216	        }
+       217	    }
+       218	}
+       219	
+       220	#[allow(clippy::case_sensitive_file_extension_comparisons)]
+[2026-12-02T08:06:44Z] L7 : crochet de configuration npm
+        90	      echo "2. Build the derivation and wait for it to fail with a hash mismatch"
+        91	      echo "3. Copy the 'got: sha256-' value back into the npmDepsHash field"
+        92	      echo
+        93	
+        94	      exit 1
+        95	    fi
+        96	
+        97	    export CACHE_MAP_PATH="$TMP/MEOW"
+        98	    npmDeps="$npmDeps" @prefetchNpmDeps@ --map-cache
+        99	
+       100	    npmDeps="$npmDeps" @prefetchNpmDeps@ --fixup-lockfile "$srcLockfile"
+       101	
+       102	    local cachePath
+       103	
+       104	    # When a given cache key has multiple entries (which is the case with
+       105	    # fetcher version 2), npm always needs to write to the cache.
+       106	    #
+       107	    # TODO(winter): report upstream?
+       108	    if [ -z "${makeCacheWritable-}" ] && (( fetcherVersion == 1 )); then
+       109	        cachePath="$npmDeps"
+       110	    else
+       111	        echo "Making cache writable"
+       112	        cp -r "$npmDeps" "$TMPDIR/cache"
+       113	        chmod -R 700 "$TMPDIR/cache"
+       114	        cachePath="$TMPDIR/cache"
+       115	    fi
+       116	
+       117	    echo "Setting npm_config_cache to $cachePath"
+       118	    # do not use npm config to avoid modifying .npmrc
+       119	    export npm_config_cache="$cachePath"
+       120	    export npm_config_offline="true"
+       121	    export npm_config_progress="false"
+       122	
+       123	    echo "Installing dependencies"
+       124	
+       125	    if ! npm ci --ignore-scripts $npmInstallFlags "${npmInstallFlagsArray[@]}" $npmFlags "${npmFlagsArray[@]}"; then
+       126	        echo
+       127	        echo "ERROR: npm failed to install dependencies"
+       128	        echo
+[2026-12-02T08:06:44Z] L8 : importNpmLock
+        29	  # Fetch a module from package-lock.json -> packages
+        30	  fetchModule =
+        31	    {
+        32	      module,
+        33	      npmRoot ? null,
+        34	      fetcherOpts,
+        35	    }:
+        36	    (
+        37	      if module ? "resolved" && module.resolved != null then
+        38	        (
+        39	          let
+        40	            # Parse scheme from URL
+        41	            mUrl = match "(.+)://(.+)" module.resolved;
+        42	            scheme = elemAt mUrl 0;
+        43	          in
+        44	          (
+        45	            if mUrl == null then
+        46	              (
+        47	                assert npmRoot != null;
+        48	                {
+        49	                  outPath = npmRoot + "/${module.resolved}";
+        50	                }
+        51	              )
+        52	            else if (scheme == "http" || scheme == "https") then
+        53	              (fetchurl (
+        54	                {
+        55	                  url = module.resolved;
+        56	                  hash = module.integrity;
+        57	                }
+        58	                // fetcherOpts
+        59	              ))
+        60	            else if lib.hasPrefix "git" module.resolved then
+        61	              let
+        62	                url = elemAt mUrl 1;
+        63	                urlParts = lib.splitString "#" url;
+        64	                commit = if builtins.length urlParts == 2 then elemAt urlParts 1 else null;
+        65	              in
+        66	              (fetchGit (
+        67	                {
+        68	                  url = "${scheme}://${elemAt urlParts 0}";
+        69	                }
+        70	                // lib.optionalAttrs (commit != null) {
+        71	                  rev = commit;
+        72	                }
+        73	                // fetcherOpts
+        74	              ))
+        75	            else
+        76	              throw "Unsupported URL scheme: ${scheme}"
+        77	          )
+        78	        )
+        79	      else
+        80	        null
+        81	    );
+        82	
+       128	      );
+       129	
+       130	      packageLock' = packageLock // {
+       131	        packages = mapAttrs (
+       132	          modulePath: module:
+       133	          let
+       134	            src =
+       135	              packageSourceOverrides.${modulePath} or (fetchModule {
+       136	                inherit module npmRoot;
+       137	                fetcherOpts = fetcherOpts.${modulePath} or { };
+       138	              });
+       139	          in
+       140	          cleanModule module
+       141	          // lib.optionalAttrs (src != null) {
+       142	            resolved = "file:${src}";
+       143	          }
+       144	          // lib.optionalAttrs (module ? dependencies) {
+       145	            dependencies = mapLockDependencies module.dependencies;
+       146	          }
+       147	          // lib.optionalAttrs (module ? optionalDependencies) {
+       148	            optionalDependencies = mapLockDependencies module.optionalDependencies;
+       149	          }
+       150	        ) packageLock.packages;
+       151	      };
+       152	
+       153	      mapPackageDependencies = mapAttrs (
+       154	        name: _: packageLock'.packages.${"node_modules/${name}"}.resolved
+       155	      );
+       156	
+       157	      # Substitute dependency references in package.json with Nix store paths
+       158	      packageJSON' =
+       159	        package
+       160	        // lib.optionalAttrs (package ? dependencies) {
+       161	          dependencies = mapPackageDependencies package.dependencies;
+       162	        }
+       163	        // lib.optionalAttrs (package ? devDependencies) {
+       164	          devDependencies = mapPackageDependencies package.devDependencies;
+       165	        };
+       166	
+       167	      pname = package.name or "unknown";
+       168	
+       169	    in
+       170	    runCommand "${pname}-${version}-sources"
+[2026-12-02T08:06:44Z] L9 : verrous NR et SG (copies de travail de la huitième passe, hors de git)
+  NR : entrées nommées debug : node_modules/body-parser/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;node_modules/debug 4.3.4 sans resolved;node_modules/express/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;node_modules/finalhandler/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;node_modules/send/node_modules/debug 2.6.9 https://registry.yarnpkg.com/debug/-/deb;
+  NR : dependencies et devDependencies du package.json : {"d":["@types/react-dom","debug","express","sax"],"dv":[]}
+  NR : entrées hors racine marquées dev : 0
+  SG (verrou du corpus, avant retrait de l'intégrité de debug) : entrées hors racine 81
+  SG : entrées sans intégrité : bar (-) ; baz (-) ; eggs-packages/eggs (-) ; foo (-) ; node_modules/bar (bar) ; node_modules/eggs (eggs-packages/eggs) ; node_modules/foo (foo) ; node_modules/not-baz (baz) ; node_modules/spam (spam-packages/spam) ; spam-packages/spam (-)
+  SG : entrées git : node_modules/is-positive 3.1.0 git+ssh://git@github.com/kevva/is-positive.git#…
+  SG : entrées locales ou liens : node_modules/bar node_modules/eggs node_modules/foo node_modules/is-number node_modules/not-baz node_modules/spam
+  SG : package.json : {"d":["@types/react-dom","debug","express","is-number","is-positive","npm-without-deps","sax"],"dv":[],"ws":["foo","./bar","baz","spam-packages/spam","eggs-packages/*"]}
+[2026-12-02T08:06:44Z] fin
+CODE DE SORTIE 0
+2026-12-02T08:06:44Z

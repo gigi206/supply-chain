@@ -6,12 +6,18 @@
 # Le crochet est nécessaire : sans attributs structurés, Nix pose l'environnement de la dérivation, puis remet chaque nom de
 # impureEnvVars (dont HTTPS_PROXY) à la valeur du démon, ou à vide (journal n-bornes3-lecture-1, L3). Un attribut de la
 # dérivation ne survivrait donc pas ; un export dans le crochet, joué après, si.
-{ src, npmDepsHash, nom, proxy }:
+# (ajouté le 02/12/2026 pour la neuvième passe : versionRecup, s'il est donné, remplace NPM_FETCHER_VERSION de l'env de la
+#  FOD, seule trace de fetcherVersion dans fetchNpmDeps (prefetch-npm-deps/default.nix, l. 305 à 317, lecture L16 de
+#  n-bornes10-lecture-3). null, la valeur par défaut, ne change pas la dérivation)
+{ src, npmDepsHash, nom, proxy, versionRecup ? null }:
 let
   deps = (import ./npm-fetch.nix { inherit src npmDepsHash; }).deps;
 in
 deps.overrideAttrs (o: {
   name = "cdx-temoin-n-npm-${nom}-npm-deps";
+} // (if versionRecup == null then { } else {
+  env = o.env // { NPM_FETCHER_VERSION = toString versionRecup; };
+}) // {
   preBuild = ''
     export HTTPS_PROXY=${proxy} https_proxy=${proxy}
     for v in HTTPS_PROXY https_proxy HTTP_PROXY http_proxy ALL_PROXY all_proxy NO_PROXY no_proxy; do
