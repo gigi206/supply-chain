@@ -1,0 +1,243 @@
+2026-12-02T10:27:26Z
+[2026-12-02T10:27:26Z] mode lancer ; HS (journal cdx-temoin-npm-fetch-2.log) : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+[2026-12-02T10:27:26Z] sources
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch11/src-sa
+  verrou SA égal à celui de la neuvième passe : oui
+  entrée git : git+ssh://git@github.com/kevva/is-positive.git#<commit> ; chemin chez codeload : /kevva/is-positive/tar.gz/<commit> ; commit de 40 caractères : oui
+  npm-without-deps : https://github.com/hermetoproject/integration-tests/archive/<commit>.tar.gz ; intégrité au verrou : sha512-jBq/ZI ; chemin attendu chez codeload après la redirection : /hermetoproject/integration-tests/tar.gz/<commit> ; égal au chemin du journal de NA0 (neuvième passe) : oui
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch11/src
+  verrou d'origine du scénario NR égal à celui de la neuvième passe : oui ; debug au verrou : {"version":"4.3.4","resolved":"registry.npmjs.org/…"}
+[2026-12-02T10:27:26Z] dérivations
+  NAT /nix/store/b6mhn543…-cdx-temoin-n-npm-nat-npm-deps.drv ; NH0 /nix/store/7q43cyy8…-cdx-temoin-n-npm-nh0-npm-deps.drv ; NAB /nix/store/9n58rvnh…-cdx-temoin-n-npm-nab-npm-deps.drv ; NVT /nix/store/8s4vigvi…-cdx-temoin-n-npm-nvt-npm-deps.drv ; NA2T /nix/store/kflzcdh9…-cdx-temoin-n-npm-na2t-npm-deps.drv
+  NH0 ne diffère de NAT que par : name out preBuild ; NAB : name out preBuild
+  NA2T ne diffère de NAT que par : NPM_FETCHER_VERSION SSL_CERT_FILE buildPhase hash name out outputHash ; NPM_FETCHER_VERSION « 2 » ; SSL_CERT_FILE : NAT « /no-cert-file.crt », NA2T « /nix/store/59xjwn1g…-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt »
+  NVT : NPM_FETCHER_VERSION « 2 » ; src : verrou d'origine du scénario NR
+  sortie attendue de nat sous HS : absent, invalide
+  sortie attendue de nh0 sous HS : absent, invalide
+  sortie attendue de nab sous HS : absent, invalide
+  NATC /nix/store/2206lj7c…-cdx-temoin-n-npm-natc-0.drv ; npmDeps égal à la sortie de NAT : oui ; NIX_NPM_FETCHER_VERSION « 1 »
+  NVTC (sous l'empreinte fausse, pour la forme) : NIX_NPM_FETCHER_VERSION « 2 » ; npm_config_loglevel « silly »
+  NA2TC (sous l'empreinte fausse, pour la forme) : NIX_NPM_FETCHER_VERSION « 2 » ; npm_config_loglevel « absente »
+  à sec, /nix/store/b6mhn543…-cdx-temoin-n-npm-nat-npm-deps.drv : « this derivation will be built:   /nix/store/b6mhn543…-cdx-temoin-n-npm-nat-npm-deps.drv  »
+  à sec, /nix/store/7q43cyy8…-cdx-temoin-n-npm-nh0-npm-deps.drv : « this derivation will be built:   /nix/store/7q43cyy8…-cdx-temoin-n-npm-nh0-npm-deps.drv  »
+  à sec, /nix/store/9n58rvnh…-cdx-temoin-n-npm-nab-npm-deps.drv : « this derivation will be built:   /nix/store/9n58rvnh…-cdx-temoin-n-npm-nab-npm-deps.drv  »
+  à sec, /nix/store/8s4vigvi…-cdx-temoin-n-npm-nvt-npm-deps.drv : « this derivation will be built:   /nix/store/8s4vigvi…-cdx-temoin-n-npm-nvt-npm-deps.drv  »
+  à sec, /nix/store/kflzcdh9…-cdx-temoin-n-npm-na2t-npm-deps.drv : « this derivation will be built:   /nix/store/kflzcdh9…-cdx-temoin-n-npm-na2t-npm-deps.drv  »
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18475 0 ; 18476 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+[2026-12-02T10:27:34Z] NAT : FOD sous HS, verrou SA, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18476 à l'écoute : 1
+  code 0 ; sortie /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 32
+  proxy arrêté ; ports à l'écoute : 18475 0, 18476 0
+  tunnels ouverts : 17 ; par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 15 
+  sortie sous HS /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps : présent, valide, 141 fichier(s)
+[2026-12-02T10:27:36Z] NH0 : FOD sous HS, archive de npm-without-deps altérée en transit (mode gzip, membre en .json)
+  proxy à terminaison TLS, mode gzip, suffixe du membre .json : port 18475 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-G6xX192y1GtBz7wOcuUH66vojaDT1oEn5cocIqwYqHw= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 32
+  proxy arrêté ; ports à l'écoute : 18475 0, 18476 0
+  « got: » sha256-G6xX192y1GtBz7wOcuUH66vojaDT1oEn5cocIqwYqHw= ; égal à HS : non
+  proxy : CONNECT par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 16  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0
+  | REDIR github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 vers codeload.github.com
+  | ALTÉRÉ codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> forme gzip octet 4135 longueur 498
+  | MEMBRE codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> integration-tests-b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81/package-lock.json octet 39 0x69->0x68
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  | RÉP github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 longueur 0 encodage aucun
+  | RÉP codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> statut 200 longueur 518 encodage aucun
+  chemin demandé sous HS /nix/store/yy4g6gai…-cdx-temoin-n-npm-nh0-npm-deps : présent, invalide, 141 fichier(s)
+  copie sous « got: » /nix/store/99l7sdss…-cdx-temoin-n-npm-nh0-npm-deps : présent, valide, 141 fichier(s)
+  verrou de la copie égal à celui de la sortie de NAT : oui ; fichiers du cache qui diffèrent de la sortie de NAT :
+    | Files TÉMOIN/_cacache/content-v2/sha512/… and COPIE/_cacache/content-v2/sha512/… differ
+    | Files TÉMOIN/_cacache/index-v5/… and COPIE/_cacache/index-v5/… differ
+[2026-12-02T10:27:38Z] NAB : FOD sous HS, archive de is-positive, un bit inversé dans le flux compressé
+  proxy à terminaison TLS, mode bit : port 18475 à l'écoute : 1
+  code 1 ; sortie ; « got: »  ; durée 0 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 36
+  proxy arrêté ; ports à l'écoute : 18475 0, 18476 0
+  « got: » absent ; « failed to extract tarball » : 1
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - foo
+    | warning:   - baz
+    | warning:   - spam
+    | warning:   - eggs
+    | warning:   - spam-packages/spam
+    | warning:   - bar
+    | warning:   - eggs-packages/eggs
+    | warning:   - not-baz
+  proxy : CONNECT par cible : codeload.github.com:443 1  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme longueur octet 1056 longueur 2112
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  chemin demandé sous HS /nix/store/igdgzn6v…-cdx-temoin-n-npm-nab-npm-deps : absent, invalide
+[2026-12-02T10:27:39Z] NATC : consommateur de la sortie de NAT
+  code 0 ; sortie /nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0 ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 41
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « ETARGET » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    « npm-journal-fichier: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  sortie /nix/store/5bjg2p5r…-cdx-temoin-n-npm-natc-0 : présent, valide, 617 fichier(s)
+[2026-12-02T10:27:40Z] NH1 : consommateur de la copie de NH0
+  NH1 : /nix/store/qsd261cc…-cdx-temoin-n-npm-nh1-0.drv ; npmDeps égal à la copie de NH0 : oui ; ne diffère de NATC que par : name npmDeps out pname
+  code 1 ; sortie ; « got: »  ; durée 0 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 28
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 2
+    « ENOTCACHED » : 1
+    « ETARGET » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 3
+    « npm failed to install dependencies » : 1
+    « npm-journal-fichier: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn tarball cached data for npm-without-deps@https://github.com/hermetoproject/integration-tests/archive/<commit>.tar.gz (sha512-jBq/ZIQaRF6zhMWqXCbDpR1UyHbbYnd6O1/D5N69KeK/aOS3T+b7wyKh0MTPAv0maKXfc669QRjFSTHRjKCGoQ==) seems to be corrupted. Refreshing cache.
+    | npm warn tarball tarball data for npm-without-deps@https://github.com/hermetoproject/integration-tests/archive/<commit>.tar.gz (sha512-jBq/ZIQaRF6zhMWqXCbDpR1UyHbbYnd6O1/D5N69KeK/aOS3T+b7wyKh0MTPAv0maKXfc669QRjFSTHRjKCGoQ==) seems to be corrupted. Trying again.
+    | npm error code ENOTCACHED
+    | npm error request to https://github.com/hermetoproject/integration-tests/archive/<commit>.tar.gz failed: cache mode is 'only-if-cached' but no cached response is available.
+    | npm error A complete log of this run can be found in: /build/cache/_logs/2026-12-02T10_27_42_393Z-debug-0.log
+  sortie /nix/store/sy4hkxf9…-cdx-temoin-n-npm-nh1-0 : absent, invalide
+  npm-without-deps chez NATC : présent, 4 fichier(s)
+[2026-12-02T10:27:42Z] NVT : version 2, verrou d'origine du scénario NR, empreinte fausse, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18476 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-lZfnsrerQMqUdu35Zc/l0jGeE+Yh14Vwq9LARSxuHPE= ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 20
+  proxy arrêté ; ports à l'écoute : 18475 0, 18476 0
+  tunnels ouverts : 16 ; par cible : registry.npmjs.org:443 1 registry.yarnpkg.com:443 15  ; « got: » sha256-lZfnsrerQMqUdu35Zc/l0jGeE+Yh14Vwq9LARSxuHPE=
+  octets descendants par cible : registry.npmjs.org:443 1537262 registry.yarnpkg.com:443 1013351 
+  copie sous « got: » /nix/store/v4nrp3g4…-cdx-temoin-n-npm-nvt-npm-deps : présent, valide, 260 fichier(s) ; .fetcher-version : « 2 »
+    | clés de packuments : 64
+    | entrée debug : accept « application/vnd.npm.install-v1+json; q=1 » ; versions 2.6.9 4.3.4 ; dist-tags null
+    | entrée debug : accept « application/json » ; versions 2.6.9 4.3.4 ; dist-tags null
+[2026-12-02T10:27:44Z] NVTC : consommateur de la copie de NVT, version 2, journal complet de npm
+  NVTC : /nix/store/6325khrv…-cdx-temoin-n-npm-nvtc-0.drv ; npmDeps égal à la copie : oui ; NIX_NPM_FETCHER_VERSION « 2 »
+  code 0 ; sortie /nix/store/dsh091mq…-cdx-temoin-n-npm-nvtc-0 ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 227
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « ETARGET » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    « npm-journal-fichier: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  sortie /nix/store/dsh091mq…-cdx-temoin-n-npm-nvtc-0 : présent, valide, 578 fichier(s)
+  debug installé : 4.3.4 ; sous express : 2.6.9
+[2026-12-02T10:27:47Z] NA2T : version 2, verrou SA, empreinte fausse, à travers le proxy journal
+  proxy journal (tunnel, TLS de bout en bout) : port 18476 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-bOGS1BbEiiCvJ95WA/SSICjN8sLzR3P8ylTc/2l9GFc= ; durée 2 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 32
+  proxy arrêté ; ports à l'écoute : 18475 0, 18476 0
+  tunnels ouverts : 17 ; par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 15  ; « got: » sha256-bOGS1BbEiiCvJ95WA/SSICjN8sLzR3P8ylTc/2l9GFc=
+  octets descendants par cible : codeload.github.com:443 7262 github.com:443 8196 registry.npmjs.org:443 2656916 
+    | warning: 10 out of 81 packages (12.3%) are missing 'resolved' URLs and will not be cached.
+    | warning: Packages without 'resolved' URLs:
+    | warning:   - foo
+    | warning:   - baz
+    | warning:   - not-baz
+    | warning:   - eggs-packages/eggs
+    | warning:   - bar
+    | warning:   - spam
+    | warning:   - spam-packages/spam
+    | warning:   - eggs
+  copie sous « got: » /nix/store/ppbp5mia…-cdx-temoin-n-npm-na2t-npm-deps : présent, valide, 278 fichier(s) ; .fetcher-version : « 2 »
+    | entrée : intégrité sha512-ly9/+dtEG… ; taille 1971 ; sha512 du contenu 972f7ff9db441b29… ; membre package/index.js : 106 octets, sha256 980749f60fdd758c…
+  packument is-positive :
+    | clés de packuments : 136
+    | entrée is-positive : accept « application/vnd.npm.install-v1+json; q=1 » ; versions 3.1.0 ; dist-tags null
+    | entrée is-positive : accept « application/json » ; versions 3.1.0 ; dist-tags null
+  packument npm-without-deps :
+    | clés de packuments : 136
+[2026-12-02T10:27:49Z] NA2TC : consommateur de la copie de NA2T, version 2
+  NA2TC : /nix/store/bfmd6a9a…-cdx-temoin-n-npm-na2tc-0.drv ; npmDeps égal à la copie : oui
+  code 0 ; sortie /nix/store/d694qb0b…-cdx-temoin-n-npm-na2tc-0 ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 41
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « ETARGET » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    « npm-journal-fichier: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  sortie /nix/store/d694qb0b…-cdx-temoin-n-npm-na2tc-0 : présent, valide, 617 fichier(s)
+[2026-12-02T10:27:52Z] NA20 : version 2, verrou SA sous le « got: » de NA2T, archive de is-positive altérée en transit (mode gzip)
+  NA20 : /nix/store/n9rm8ym9…-cdx-temoin-n-npm-na20-npm-deps.drv ; ne diffère de NA2T que par : SSL_CERT_FILE buildPhase hash name out outputHash preBuild ; SSL_CERT_FILE « /no-cert-file.crt »
+  proxy à terminaison TLS, mode gzip : port 18475 à l'écoute : 1
+  code 1 ; sortie ; « got: » sha256-7MosYtSSbHBZYKm0fgpbrzGgSalboNN6n8QqXQmYz/g= ; durée 2 s ; lignes « building » : 1 ; « hash mismatch » : 1
+  lignes préfixées : 32
+  proxy arrêté ; ports à l'écoute : 18475 0, 18476 0
+  « got: » sha256-7MosYtSSbHBZYKm0fgpbrzGgSalboNN6n8QqXQmYz/g= ; égal à celui de NA2T : non
+  proxy : CONNECT par cible : codeload.github.com:443 1 github.com:443 1 registry.npmjs.org:443 16  ; « ÉCHEC » 0 ; « REFUS » 0 ; « TLS-CLIENT-ÉCHEC » 0
+  | ALTÉRÉ codeload.github.com /kevva/is-positive/tar.gz/<commit> forme gzip octet 6197 longueur 2084
+  | MEMBRE codeload.github.com /kevva/is-positive/tar.gz/<commit> is-positive-97edff6f525f192a3f83cea1944765f769ae2678/index.js octet 53 0x20->0x21
+  | REDIR github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 vers codeload.github.com
+  | RÉP codeload.github.com /kevva/is-positive/tar.gz/<commit> statut 200 longueur 2112 encodage aucun
+  | RÉP github.com /hermetoproject/integration-tests/archive/<commit>.tar.gz statut 302 longueur 0 encodage aucun
+  | RÉP codeload.github.com /hermetoproject/integration-tests/tar.gz/<commit> statut 200 longueur 518 encodage aucun
+  chemin demandé sous le « got: » de NA2T /nix/store/7ncgbwzy…-cdx-temoin-n-npm-na20-npm-deps : présent, invalide, 278 fichier(s)
+  copie sous « got: » /nix/store/76zzgmy3…-cdx-temoin-n-npm-na20-npm-deps : présent, valide, 278 fichier(s) ; .fetcher-version « 2 »
+    | entrée : intégrité sha512-q+KxushyO… ; taille 1971 ; sha512 du contenu abe2b1bac8723bd5… ; membre package/index.js : 106 octets, sha256 a0be55791a2b25cb…
+  fichiers du cache qui diffèrent de la copie de NA2T :
+    | Only in TÉMOIN/_cacache/content-v2/sha512/…: 2f
+    | Only in COPIE/_cacache/content-v2/sha512/…: e2
+    | Files TÉMOIN/_cacache/index-v5/… and COPIE/_cacache/index-v5/… differ
+[2026-12-02T10:27:55Z] NA21 : consommateur de la copie de NA20, version 2
+  NA21 : /nix/store/2gnrris1…-cdx-temoin-n-npm-na21-0.drv ; npmDeps égal à la copie de NA20 : oui ; ne diffère de NA2TC que par : name npmDeps out pname
+  code 0 ; sortie /nix/store/d8rgqgqi…-cdx-temoin-n-npm-na21-0 ; « got: »  ; durée 1 s ; lignes « building » : 1 ; « hash mismatch » : 0
+  lignes préfixées : 41
+    « Validating consistency » : 1
+    « npmDepsHash is out of date » : 0
+    « Fixing lockfile » : 1
+    « Making cache writable » : 1
+    « Installing dependencies » : 1
+    « seems to be corrupted » : 0
+    « ENOTCACHED » : 0
+    « ETARGET » : 0
+    « EINTEGRITY » : 0
+    « npm error » : 0
+    « npm failed to install dependencies » : 0
+    « npm-journal-fichier: » : 0
+    | npm warn Unknown env config "nodedir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "platform". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+    | npm warn Unknown env config "arch". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+  sortie /nix/store/d8rgqgqi…-cdx-temoin-n-npm-na21-0 : présent, valide, 617 fichier(s)
+  is-positive/index.js : NA21 présent, 106 octets ; NA2TC présent, 106 octets ; octets qui diffèrent : 1 ; NA2TC égal à NATC : oui
+    | octet, NA2TC, NA21 (octal) :  54  40  41
+  autres fichiers de node_modules/is-positive égaux : oui
+  dossier du certificat de banc effacé à 2026-12-02T10:27:58Z : oui
+[2026-12-02T10:27:58Z] fin
+CODE DE SORTIE 0
+2026-12-02T10:27:58Z

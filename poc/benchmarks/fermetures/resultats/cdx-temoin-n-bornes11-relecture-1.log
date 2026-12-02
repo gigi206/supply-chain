@@ -1,0 +1,61 @@
+[2026-12-02T10:29:17Z] R1 : clés sous registry.npmjs.org
+  copie de nvt /nix/store/v4nrp3g4…-cdx-temoin-n-npm-nvt-npm-deps :
+  clés sous registry.npmjs.org : 64 ; archives (/-/) : 1 ; packuments : 63
+  archives : debug-4.3.4.tgz
+  packument npm-without-deps : absent ; is-positive : absent
+  clés hors registry.npmjs.org : 65
+  lignes de prefetch-npm-deps sur les packuments :
+  copie de na2t /nix/store/ppbp5mia…-cdx-temoin-n-npm-na2t-npm-deps :
+  clés sous registry.npmjs.org : 136 ; archives (/-/) : 68 ; packuments : 68
+  archives : prop-types-15.7.5.tgz react-dom-18.0.11.tgz react-18.0.35.tgz scheduler-0.16.3.tgz abbrev-2.0.0.tgz accepts-1.3.8.tgz array-flatten-1.1.1.tgz body-parser-1.20.1.tgz bytes-3.1.2.tgz call-bind-1.0.2.tgz classnames-2.3.2.tgz colors-1.4.0.tgz content-disposition-0.5.4.tgz content-type-1.0.5.tgz cookie-s
+  packument npm-without-deps : absent ; is-positive : présent
+  clés hors registry.npmjs.org : 2
+  lignes de prefetch-npm-deps sur les packuments :
+  verrou NR de la neuvième passe et verrou d'origine : resolved de node_modules/debug : absent et registry.npmjs.org ; autres resolved chez registry.npmjs.org au verrou d'origine : 0
+[2026-12-02T10:29:17Z] R2 : NAB, lignes d'erreur
+    | Running phase: unpackPhase
+    | unpacking source archive /nix/store/91n3d8jr…-src-sa
+    | source root is src-sa
+    | Running phase: patchPhase
+    | Running phase: updateAutotoolsGnuConfigScriptsPhase
+    | Running phase: configurePhase
+    | no configure script, doing nothing
+    | Running phase: buildPhase
+    | nv-proxy: HTTPS_PROXY=http://127.0.0.1:18475
+    | nv-proxy: https_proxy=http://127.0.0.1:18475
+    | nv-proxy: HTTP_PROXY définie, vide
+    | nv-proxy: http_proxy définie, vide
+[2026-12-02T10:29:17Z] R3 : archive de npm-without-deps dans le cache, NH0 et NAT
+  nh0 /nix/store/99l7sdss…-cdx-temoin-n-npm-nh0-npm-deps :
+    intégrité de l'index sha512-jBq/ZIQaRF6zh… ; taille à l'index 498 ; contenu rangé sous cette intégrité : 498 octets, sha512 réel sha512-hA9goWlyji8LF… ; égal à l'intégrité : NON
+  nat /nix/store/hyfnxcnl…-cdx-temoin-n-npm-nat-npm-deps :
+    intégrité de l'index sha512-jBq/ZIQaRF6zh… ; taille à l'index 518 ; contenu rangé sous cette intégrité : 518 octets, sha512 réel sha512-jBq/ZIQaRF6zh… ; égal à l'intégrité : oui
+  intégrité au verrou SA : sha512-jBq/ZIQaRF6zh…
+[2026-12-02T10:29:17Z] R4 : PE0 et PE1
+    | pe-avant: go.sum absent
+    | pe-avant: go.mod 90 lignes
+    | pe-env: GOFLAGS=-trimpath -mod=mod ; GOPROXY=file:///nix/store/57yym906……-peirates-1.29a-go-modules ; GOSUMDB=off
+    | pe-gosum: après la construction présent, 154 lignes ; ajoutées 154 ; retirées 0
+    | pe-gomod: ajoutées 0 ; retirées 0
+  PE1, dernières lignes :
+    | config.go:16:2: missing go.sum entry for module providing package gopkg.in/yaml.v3 (imported by github.com/inguardians/peirates); to add:
+    |       go get github.com/inguardians/peirates
+    | kubectl_wrappers.go:20:2: missing go.sum entry for module providing package k8s.io/kubectl/pkg/cmd (imported by github.com/inguardians/peirates); to add:
+    |       go get github.com/inguardians/peirates
+[2026-12-02T10:29:17Z] R5 : GT2, requêtes à sum.golang.org
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: 200 OK
+    | # get https://sum.golang.org/tile/8/1/x001/072
+    | # get https://sum.golang.org/tile/8/0/x274/672
+    | # get https://sum.golang.org/tile/8/2/004.p/84
+    | # get https://sum.golang.org/tile/8/0/x283/802.p/56
+    | # get https://sum.golang.org/tile/8/1/x001/108.p/154
+    | # get https://sum.golang.org/tile/8/3/000.p/4
+    | # get https://sum.golang.org/tile/8/2/004.p/84: 200 OK
+    | # get https://sum.golang.org/tile/8/3/000.p/4: 200 OK
+    | # get https://sum.golang.org/tile/8/1/x001/072: 200 OK
+    | # get https://sum.golang.org/tile/8/0/x283/802.p/56: 200 OK
+    | # get https://sum.golang.org/tile/8/1/x001/108.p/154: 200 OK
+    | # get https://sum.golang.org/tile/8/0/x274/672: 200 OK
+  proxy journal de GT2 : 1 tunnel(s) ; cibles : sum.golang.org:443 
+[2026-12-02T10:29:17Z] fin

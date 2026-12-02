@@ -43,6 +43,10 @@ def contenu(integrite):
 tout = [e for e in entrees() if e.get("integrity")]
 if mode == "packument":
     nom = sys.argv[3]
+    # (note du 02/12/2026, dixième passe : ce compte prend toutes les clés sous registry.npmjs.org, archives comprises
+    #  (chemin en /-/), et pas seulement les packuments. Pour le verrou NR de la neuvième passe, aucune archive n'y était
+    #  prise : 63 est bien le nombre de packuments. Journal n-bornes11-relecture-2, R1. Le compte est laissé tel quel, des
+    #  journaux en dépendent)
     pref = "make-fetch-happen:request-cache:https://registry.npmjs.org/"
     cles = sorted({e["key"] for e in tout if e["key"].startswith(pref)})
     print(f"clés de packuments : {len(cles)}")

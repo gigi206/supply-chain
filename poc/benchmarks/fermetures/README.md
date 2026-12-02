@@ -9334,3 +9334,110 @@ L'effacement des 16 copies de banc reste **à demander**.
 Leur effacement sera demandé après les verdicts.
 
 **Aucune recommandation.** « Faisable » n'est pas « adopté ».
+
+## Bornes restantes, dixième passe : verdicts (02/12/2026, 10:31:35 UTC)
+
+**Journaux**, sans privilège :
+- `gomod` : [cdx-temoin-n-gomod11-1](resultats/cdx-temoin-n-gomod11-1.log), de 10:18:42 à 10:27:26 UTC ;
+- npm : [cdx-temoin-n-npm-fetch11-1](resultats/cdx-temoin-n-npm-fetch11-1.log), de 10:27:26 à 10:27:58 UTC ;
+- relecture des sorties brutes, sans réseau : script [`n-bornes11-relecture.sh`](cdx-temoins/n-bornes11-relecture.sh), journaux 1 et 2. **Le journal [cdx-temoin-n-bornes11-relecture-2](resultats/cdx-temoin-n-bornes11-relecture-2.log) fait foi.** Le premier n'écrivait que le début de la construction de NAB (R2) ; le filtre est corrigé par une note datée.
+
+**Aucun écart de verdict, aucun écart de prédiction.** Deux points de forme :
+- **NH0** : le premier membre en `.json` de l'archive de `npm-without-deps` est `package-lock.json`, et non `package.json`. La prédiction disait « un membre en `.json` ».
+- **Compte des packuments** : `npm-cache-lire.py` compte comme « clés de packuments » toutes les clés sous registry.npmjs.org, archives comprises (R1). Pour NVT, ses 64 clés sont 63 packuments plus l'archive de `debug` 4.3.4, prise chez registry.npmjs.org. Pour NA2T, ses 136 clés sont 68 archives et 68 packuments. Le compte de NV2 (63, neuvième passe) tient : son verrou n'y prenait aucune archive. Une note datée est posée dans le script.
+
+| Essai | Prédit | Mesuré | Verdict |
+|---|---|---|---|
+| GS0 | code 0 ; « gh-env: GOFLAGS=-trimpath -mod=mod » ; 0 « missing go.sum entry » ; binaire `h1:BKLDdbWS…` | exactement : 105 s ; 366 « go: downloading », dont 1 du module ; 364 empreintes `h1` sur 367 lignes `dep` | tenu |
+| GS1 | T1B reconstruite ; code 0 ; même « gh-env: » ; binaire `h1:DNRXq2k…` | exactement : 1 « building » de T1B, zip égal au zip altéré, `.ziphash` `h1:DNRXq2k…` ; 115 s ; `go version -m` : `cloud.google.com/go/auth/oauth2adapt v0.3.1 h1:DNRXq2k…` | tenu. **Altération acceptée jusqu'au binaire, sous attributs structurés** |
+| GH2 | code 1 ; « gh-env: » présente ; « checksum mismatch » et « SECURITY ERROR » ; sortie absente | exactement : 7 s ; « verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch », `downloaded: h1:DNRXq2k…`, `go.sum: h1:BKLDdbWS…`, « SECURITY ERROR » | tenu. **Refus** |
+| GH3 | code 1 ; « missing go.sum entry » ; « gh-env: » 0 ; sortie absente | exactement : 8 s ; « missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt » | tenu. **Refus** |
+| GD2 | FOD de GD et dossier modifié construits ; seul `oauth2adapt.go` diffère ; code 0 ; **marque 1 sur la sortie d'erreur** | exactement : 3 « building » ; `oauth2adapt.go` de 6 269 octets dans la FOD, 6 330 dans le dossier modifié, 2 lignes ajoutées, 0 fichier en plus ; 116 s ; 0 « inconsistent vendoring » ; `traefik version` code 0, marque 1 sur la sortie d'erreur, 0 sur la sortie ; 0 empreinte `h1` sur 367 lignes `dep` | tenu. **Fichier modifié accepté, code altéré exécuté** |
+| GD3 | source avec `vendor/` construite ; code 0 ; **marque 1** | exactement : 1 « building » de la source ; `vendor/` égal au dossier modifié, reste égal à la source d'origine ; 103 s ; `traefik version` code 0, marque 1 sur la sortie d'erreur | tenu. **Code altéré exécuté, `vendorHash = null`** |
+| PE0 | FOD substituée ; code 0 ; « go.sum absent » ; `GOFLAGS` « -trimpath -mod=mod », `GOSUMDB` « off » ; `go.sum` créé, lignes ajoutées plus de 0, retirées 0 | exactement : 1 « copying path » (FOD des modules) ; 37 s ; 77 « go: downloading » ; `go.sum` créé, **154 lignes ajoutées**, 0 retirée ; `go.mod` : 0 ajoutée, 0 retirée ; 77 lignes `dep`, toutes avec `h1` | tenu |
+| PE1 | code 1 ; « missing go.sum entry » ; sortie absente | exactement : **8 « missing go.sum entry »**, pour `aws-sdk-go`, `readline`, `yaml.v3` et `kubectl` | tenu. **Refus** |
+| GT2 | code 1 ; « checksum mismatch » et « SECURITY ERROR » ; tunnels vers sum.golang.org seulement ; `go.sum` égal à GR ; `go.mod` inchangé ; `.ziphash` absent | exactement : 3 s ; « verifying module: checksum mismatch », `downloaded: h1:DNRXq2k…`, `sum.golang.org: h1:BKLDdbWS…`, « SECURITY ERROR » ; 1 tunnel, vers sum.golang.org ; 7 requêtes (1 recherche du module, 6 tuiles), toutes « 200 OK » (R5) ; zip absent du cache | tenu. **Refus par la base de sommes** |
+| GT3 | code 0 ; 0 tunnel ; une ligne ajoutée, `h1:DNRXq2k…` ; `go.mod` inchangé | exactement : 4 s ; 0 « # get » | tenu. **Altération acceptée** |
+| GT4 | comme GT3 | exactement : 3 s | tenu. **Altération acceptée** |
+| NAT | code 0 ; HS reproduite ; tunnels vers codeload, registry.npmjs.org et github.com | exactement : codeload.github.com 1, github.com 1, registry.npmjs.org 15 | tenu |
+| NH0 | code 1 ; « hash mismatch » 1 ; « got: » autre que HS ; 302 puis 1 ALTÉRÉ sur codeload, membre en `.json` ; copie valide ; contenu rangé sous l'intégrité du verrou différent | exactement : `REDIR … statut 302 vers codeload.github.com` ; ALTÉRÉ en forme gzip, 498 octets envoyés pour 518 reçus ; membre `…/package-lock.json`, octet 39, `0x69` → `0x68` ; chemin demandé sous HS présent et invalide. Dans le cache de la copie, l'index garde l'intégrité du verrou, et le contenu rangé dessous (498 octets) a un autre sha512 ; chez NAT, les deux sont égaux (R3) | tenu |
+| NAB | code 1 ; « failed to extract tarball » ; aucun « got: » ; 1 ALTÉRÉ sur codeload ; chemin absent | exactement : ALTÉRÉ en forme longueur, octet 1 056 sur 2 112 ; « gzip: stdin: invalid compressed data--crc error », tar code 2, « failed to extract tarball for node_modules/is-positive » (R2) ; une seule connexion, vers codeload | tenu. **Refus à l'extraction** |
+| NATC | code 0 ; « Fixing lockfile » 1 | exactement | tenu |
+| NH1 | code 1 ; « seems to be corrupted » ou `EINTEGRITY` ; sortie absente | code 1 ; « seems to be corrupted » 2, au nom de `npm-without-deps` et de l'intégrité du verrou (« Refreshing cache », puis « Trying again ») ; `EINTEGRITY` 0 ; **`ENOTCACHED`** 1 sur la requête de l'archive ; sortie absente. C'est la forme de NIC1 (septième passe) | tenu. **Refus par npm** |
+| NVT | code 1 ; « hash mismatch » 1 ; tunnels vers registry.yarnpkg.com et registry.npmjs.org ; `.fetcher-version` « 2 » ; packument de `debug` avec 2.6.9 et 4.3.4 | exactement : registry.yarnpkg.com 15, registry.npmjs.org 1 ; 63 packuments et 1 archive sous registry.npmjs.org (R1) ; `debug` en 2.6.9 et 4.3.4 sous les deux en-têtes `accept` | tenu |
+| NVTC | code 0 ; 0 « out of date », `ETARGET`, `ENOTCACHED` ; `debug` 4.3.4 installé | exactement : `debug` 4.3.4 à la racine, 2.6.9 sous `express` | tenu |
+| NA2T | code 1 ; « hash mismatch » 1 ; tunnels vers codeload, github.com et registry.npmjs.org ; `.fetcher-version` « 2 » | exactement : codeload.github.com 1, github.com 1, registry.npmjs.org 15 ; 68 packuments, dont `is-positive` (3.1.0 seulement) ; **pas de packument de `npm-without-deps`**, sans ligne au journal | tenu |
+| NA2TC | code 0 ; `is-positive/index.js` égal à celui de NATC | exactement | tenu |
+| NA20 | code 1 ; « hash mismatch » 1 ; « got: » autre ; 1 ALTÉRÉ, membre `index.js` ; copie valide | exactement : membre `index.js`, octet 53, `0x20` → `0x21` ; chemin demandé présent et invalide | tenu |
+| NA21 | code 0 ; 0 « seems to be corrupted », 0 `EINTEGRITY` ; **1 octet diffère de NA2TC** | exactement : `index.js` de 106 octets des deux côtés, un octet diffère (`040` → `041` en octal), autres fichiers égaux | tenu. **Altération acceptée en version 2** |
+
+**Ce que la passe établit**, sans recommandation :
+- `gomod` :
+  - **Crochet sous attributs structurés** : même effet qu'à la neuvième passe. La FOD de T1B donne au binaire l'empreinte altérée (GS1, témoin GS0).
+  - **Sous la forme du crochet**, les deux conditions qui tiennent au consommateur sont nécessaires :
+    - avec la ligne d'origine au `go.sum`, `-mod=mod` n'ouvre rien : « checksum mismatch » (GH2) ;
+    - sans `-mod=mod`, « missing go.sum entry » (GH3).
+
+    Les trois autres tiennent à la FOD (base de sommes coupée, empreinte relevée sur le contenu altéré, `proxyVendor`). Elles ne sont pas remesurées : le crochet n'entre dans la FOD que par le `preBuild` hérité, et `go mod download` ignore `-mod` (L1, L3, lu).
+  - **Mode `vendor`** :
+    - un fichier existant modifié est accepté, et son code s'exécute (GD2) ;
+    - avec `vendorHash = null`, un dossier `vendor/` de la source est pris tel quel : pas de FOD des modules, aucun contrôle du contenu par go (GD3). Ce contenu n'est alors tenu que par l'empreinte de la source. Ici, la source est une dérivation de banc ; une source récupérée par une FOD n'est pas essayée.
+  - **peirates elle-même** :
+    - sa source n'a pas de `go.sum` ;
+    - sans `-mod=mod`, son consommateur refuse (PE1) ;
+    - avec, il écrit 154 lignes de `go.sum`, calculées sur le contenu de la FOD sous `GOSUMDB=off`, sans rien comparer (PE0).
+
+    Le contenu des modules n'est donc tenu que par la FOD : son empreinte fixe, et la base de sommes que `go mod download` consulterait pour chaque module, puisque sa recette ne pose pas `GOSUMDB` (L2, L5). Cette consultation est lue, non mesurée.
+  - **`go get`** :
+    - avec la base de sommes consultée et un proxy altéré, **refus** (GT2) : `go.sum` inchangé, zip écarté. C'est l'attendu écrit dans les corrections de la neuvième passe, maintenant mesuré ;
+    - sous `GONOSUMDB` (GT3), ou sous `GOPRIVATE` avec `GONOPROXY=none` (GT4), l'empreinte du zip altéré est écrite au `go.sum`, sans réseau, comme pour la FOD (GN, GV).
+  - **GG** : les versions plus récentes des trois modules indirects sont demandées par le contrôle des retraits ; celle de l'API, par les deux contrôles, en une requête (L4, lu).
+- npm :
+  - **Archive GitHub à adresse https** (`npm-without-deps`) :
+    - elle est traitée comme une archive du registre (L6) ;
+    - altérée en transit, elle est refusée par Nix sous HS (NH0) ;
+    - la copie sous son « got: » range le contenu altéré sous l'intégrité du verrou (R3), et npm le refuse à l'installation (NH1), comme NIC1 pour une archive du registre.
+  - **Archive git, un bit inversé dans le flux compressé** : l'extraction échoue (erreur CRC de gzip), et la FOD échoue sans « got: » (NAB). Le refus vient de la décompression, pas d'un contrôle d'intégrité.
+  - **Version 2** :
+    - sur le verrou d'origine, la version 2 installe (NVTC). L'`ETARGET` de NVC vient donc de l'entrée sans `resolved`, et non de la version 2 seule ;
+    - l'archive git altérée est acceptée comme en version 1 (NA21, à comparer à NA1). La version 2 n'ajoute que les packuments ; le chemin des archives ne change pas (`main.rs`, l. 450 à 468).
+
+**À relire avant poussée** (comportements d'outils tiers), en plus des listes précédentes :
+- GS1, GD2, GD3, GT3 et NA21 ;
+- PE0 et PE1 : une recette du nixpkgs dont la source n'a pas de `go.sum` ;
+- GT4, un réglage `GOPRIVATE`, de la même famille que GC3 ;
+- le message de ce commit.
+
+**Restent non mesurés**, sans prétendre à l'exhaustivité :
+- la FOD elle-même sous un DNS ou un pare-feu changés, et l'environnement du processus démon : **privilège** ;
+- le paquet privé de yarn 4 : **borne composée, non lancée** ;
+- `gomod` :
+  - le lien avec storage.googleapis.com **dans la FOD** de GPX et GPY ;
+  - `go get` sous `GOPRIVATE` seul (accès direct par le git du poste) ;
+  - la FOD des modules de peirates reconstruite, et sa consultation de la base de sommes ;
+  - la FOD sous le crochet (lu : sans effet sur `go mod download`) ;
+  - une source à dossier `vendor/` récupérée par une FOD ;
+  - le contrôle des retraits de GG, lu, non mesuré à part ;
+- npm :
+  - l'ordre entre la récupération d'une entrée git et la panique ;
+  - npm en ligne, le code de la seconde erreur de pacote, et `npm ci` en ligne ;
+  - l'archive d'une entrée git altérée sous d'autres formes (fichier ajouté, membre renommé) ;
+  - `importNpmLock` sur une entrée `git+https` : **non lancé**, à cause de l'aide d'identification de git du poste. Revient au propriétaire.
+
+**Copies de banc** (relevé à sec [cdx-temoin-n-bornes11-nettoyage-sec-1](resultats/cdx-temoin-n-bornes11-nettoyage-sec-1.log), script [`n-bornes11-nettoyage.sh`](cdx-temoins/n-bornes11-nettoyage.sh)) : **24 chemins**, 2 151 229 518 octets selon `du`. Les chemins valides ont 0 racine et 0 référent hors de la liste.
+- `gomod` :
+  - la sortie de T1B, reconstruite, au module altéré ;
+  - les sorties de GS0 et GS1 (binaire au module altéré) ;
+  - la FOD de GD, le dossier modifié, la source avec `vendor/`, et les sorties de GD2 et GD3 (binaires au code altéré) ;
+  - la sortie de PE0, la FOD des modules et la source de peirates, substituées ;
+- npm :
+  - la sortie de NAT ;
+  - l'original invalide de NH0 et sa copie valide, au contenu altéré ;
+  - la sortie de NATC ;
+  - l'original invalide de NVT et sa copie, et la sortie de NVTC ;
+  - l'original invalide de NA2T et sa copie, et la sortie de NA2TC ;
+  - l'original invalide de NA20 et sa copie valide, au contenu altéré, et la sortie de NA21 (`node_modules` au fichier altéré).
+
+GH2, GH3, PE1, NAB et NH1 n'ont pas de sortie. **L'effacement est à demander.** Les dossiers `n-gomod11` et `n-npm-fetch11` sous `~/.cache` sont gardés : `n-bornes11-relecture.sh` et `n-bornes11-nettoyage.sh` les relisent.
+
+**Aucune recommandation.**

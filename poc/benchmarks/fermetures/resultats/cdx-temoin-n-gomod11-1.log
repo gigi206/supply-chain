@@ -1,0 +1,331 @@
+2026-12-02T10:18:42Z
+[2026-12-02T10:18:43Z] mode lancer ; X (journal cdx-temoin-n-gosum4-1.log) : sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; V0 (GV3, journal cdx-temoin-n-gomod9-1.log) : sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-02T10:18:43Z] go.sum de GR et proxy altéré refaits par n-gosum4.sh sec
+  code 0
+    GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+    h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+  h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; ligne du module dans le go.sum d'origine : h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE= ; lignes du module dans le go.sum de GR : 0
+[2026-12-02T10:18:50Z] dérivations
+  T1B recalculée : /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv ; égale à celle du journal cdx-temoin-n-gosum4-1.log : oui
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absente, invalide
+  source de T1B : /nix/store/bxc5ydcd…-source-gosum-altere : présente, valide ; go.sum égal à GR : oui
+  stderr de nix eval (lignes distinctes) :
+  FOD de GD : /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv ; empreinte de sortie sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= (égale à V0 : oui) ; sortie /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : absente, invalide
+  dossier vendor modifié : /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv ; FOD : non ; sortie /nix/store/qk4kcad9…-cdx-temoin-n-gomod11-gd2-vendor-modifie : absente, invalide
+  source avec vendor/ : /nix/store/00925bi9…-cdx-temoin-n-gomod11-gd3-source.drv ; FOD : non ; sortie /nix/store/x3kbfndx…-cdx-temoin-n-gomod11-gd3-source : absente, invalide
+  gs0 : /nix/store/l40pgi12…-cdx-temoin-n-gomod11-gs0-3.0.0.drv ; attributs structurés : true ; clés qui diffèrent de la recette d'origine : CGO_ENABLED __structuredAttrs allowGoReference buildInputs cmakeFlags configureFlags deleteVendor depsBuildBuild depsBuildBuildPropagated depsBuildTarget depsBuildTargetPropagated depsHostHost depsHos
+    goModules : ancienne sortie oui ; sortie de T1B non ; src : de T1B oui, d'origine non ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gh-env: GOFLAGS=$(go env GOFLAGS)"|
+  gs1 : /nix/store/653lfjx3…-cdx-temoin-n-gomod11-gs1-3.0.0.drv ; attributs structurés : true ; clés qui diffèrent de la recette d'origine : CGO_ENABLED __structuredAttrs allowGoReference buildInputs cmakeFlags configureFlags deleteVendor depsBuildBuild depsBuildBuildPropagated depsBuildTarget depsBuildTargetPropagated depsHostHost depsHos
+    goModules : ancienne sortie non ; sortie de T1B oui ; src : de T1B oui, d'origine non ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gh-env: GOFLAGS=$(go env GOFLAGS)"|
+  gh2 : /nix/store/131mxjp0…-cdx-temoin-n-gomod11-gh2-3.0.0.drv ; attributs structurés : false ; clés qui diffèrent de la recette d'origine : goModules name out pname preBuild version
+    goModules : ancienne sortie non ; sortie de T1B oui ; src : de T1B non, d'origine oui ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gh-env: GOFLAGS=$(go env GOFLAGS)"|
+  gh3 : /nix/store/yjrs8xkq…-cdx-temoin-n-gomod11-gh3-3.0.0.drv ; attributs structurés : false ; clés qui diffèrent de la recette d'origine : goModules name out pname src version
+    goModules : ancienne sortie non ; sortie de T1B oui ; src : de T1B oui, d'origine non ; GOFLAGS de la dérivation « -trimpath »
+    fin du preBuild : rm -rf webui/static|cp -r /nix/store/5y4fk35m…-traefik-webui-3.0.0 webui/static|
+  GS0 et GS1 ne diffèrent que par : goModules name pname
+  gd2 : /nix/store/58pkf96w…-cdx-temoin-n-gomod11-gd2-3.0.0.drv ; clés qui diffèrent de la recette d'origine : GOFLAGS configurePhase goModules name out pname proxyVendor vendorHash version
+    goModules : dossier modifié oui, « /nix/store/qk4kcad9…-cdx-temoin-n-gomod11-gd2-vendor-modifie » ; src : d'origine oui, avec vendor/ non ; GOFLAGS « -mod=vendor -trimpath » ; proxyVendor «  » ; vendorHash « sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= »
+  gd3 : /nix/store/dljrw8gq…-cdx-temoin-n-gomod11-gd3-3.0.0.drv ; clés qui diffèrent de la recette d'origine : GOFLAGS configurePhase goModules name out pname proxyVendor src vendorHash version
+    goModules : dossier modifié non, «  » ; src : d'origine non, avec vendor/ oui ; GOFLAGS « -mod=vendor -trimpath » ; proxyVendor «  » ; vendorHash « absente »
+  peirates d'origine : /nix/store/shar9yaq…-peirates-1.29a.drv ; FOD des modules /nix/store/57yym906…-peirates-1.29a-go-modules
+  pe0 : /nix/store/wdxgd7p3…-peirates-1.29a.drv ; clés qui diffèrent de peirates d'origine : postBuild postConfigure ; FOD des modules égale à celle d'origine (chemin de sortie) : oui ; preBuild « export GOFLAGS="$GOFLAGS -mod=mod"|| »
+  pe1 : /nix/store/yfwrmih4…-peirates-1.29a.drv ; clés qui diffèrent de peirates d'origine : postBuild postConfigure preBuild ; FOD des modules égale à celle d'origine (chemin de sortie) : oui ; preBuild « | »
+  gs0 à sec : « this derivation will be built:   /nix/store/l40pgi12…-cdx-temoin-n-gomod11-gs0-3.0.0.drv  »
+  gs1 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/653lfjx3…-cdx-temoin-n-gomod11-gs1-3.0.0.drv  »
+  gh2 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/131mxjp0…-cdx-temoin-n-gomod11-gh2-3.0.0.drv  »
+  gh3 à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/yjrs8xkq…-cdx-temoin-n-gomod11-gh3-3.0.0.drv  »
+  gd2 à sec : « these 3 derivations will be built:   /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv   /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv   /nix/store/58pkf96w…-cdx-temoin-n-gomod11-gd2-3.0.0.drv  »
+  gd3 à sec : « these 4 derivations will be built:   /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv   /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv   /nix/store/00925bi9…-cdx-temoin-n-gomod11-gd3-source.drv   /nix/store/dljrw8gq…-cdx-temoin-n-gomod11-gd3-3.0.0.drv  »
+  pe0 à sec : « this derivation will be built:   /nix/store/wdxgd7p3…-peirates-1.29a.drv this path will be fetched (54.7 MiB download, 60.8 MiB unpacked):   /nix/store/57yym906…-peirates-1.29a-go-modules  »
+  pe1 à sec : « this derivation will be built:   /nix/store/yfwrmih4…-peirates-1.29a.drv this path will be fetched (54.7 MiB download, 60.8 MiB unpacked):   /nix/store/57yym906…-peirates-1.29a-go-modules  »
+[2026-12-02T10:19:02Z] peirates : source (récupérée depuis cache.nixos.org si absente), go.mod et go.sum
+  source /nix/store/x57nz7g9…-source avant : présente, valide
+  nix-store --realise : code 0 ; après : présente, valide
+  go.mod : 90 lignes ; directive go « 1.23.0 » ; toolchain « go1.23.8 » ; replace : 0 ; vendor/ : absent
+  fichiers go.* à la racine : go.mod  ; go.sum ailleurs dans la source : 0
+  go.sum : ABSENT
+  modules requis au go.mod : 79 ; sans ligne h1 de zip au go.sum : 79
+    | github.com/aws/aws-sdk-go v1.42.4
+    | github.com/ergochat/readline v0.1.0
+    | gopkg.in/yaml.v3 v3.0.1
+    | k8s.io/kubectl v0.32.3
+    | github.com/Azure/go-ansiterm v0.0.0-20230124172434-306776ec8161
+    | github.com/MakeNowJust/heredoc v1.0.0
+    | github.com/blang/semver/v4 v4.0.0
+    | github.com/chai2010/gettext-go v1.0.2
+    | github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc
+    | github.com/distribution/reference v0.6.0
+  sans ligne /go.mod au go.sum : 79
+[2026-12-02T10:19:03Z] GT2, GT3 et GT4 : préparation sans réseau
+  gt2 : go.mod égal à l'origine : oui ; go.sum égal à GR : oui ; vendor : absent
+  gt3 : go.mod égal à l'origine : oui ; go.sum égal à GR : oui ; vendor : absent
+  gt4 : go.mod égal à l'origine : oui ; go.sum égal à GR : oui ; vendor : absent
+  go env de gt2 :
+    file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules sum.golang.org    -modcacherw local 
+  go env de gt3 :
+    file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules sum.golang.org cloud.google.com/go/auth/oauth2adapt   -modcacherw local 
+  go env de gt4 :
+    file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules sum.golang.org cloud.google.com/go/auth/oauth2adapt cloud.google.com/go/auth/oauth2adapt none -modcacherw local 
+  proxy altéré : fichiers sous le module 3 ; base de sommes servie : altéré non, ancienne sortie non
+  ports à l'écoute : 18474 0
+[2026-12-02T10:19:03Z] gs0 : consommateur en proxyVendor, -mod=mod posé par un crochet du shell, attributs structurés
+  sortie attendue /nix/store/c4p049rv…-cdx-temoin-n-gomod11-gs0-3.0.0 : absente, invalide
+  code 0 ; durée 105 s ; lignes « building » : 1 ; dont T1B : 0 ; dont FOD de GD : 0 ; dont dossier modifié : 0 ; dont source avec vendor/ : 0 ; « copying path » : 0
+  sortie /nix/store/c4p049rv…-cdx-temoin-n-gomod11-gs0-3.0.0 : présente, valide
+  go version -m traefik : lignes dep 367 ; dont avec h1 364 ; réglages :
+    | 	mod	github.com/traefik/traefik/v3	(devel)	
+    | 	dep	cloud.google.com/go/auth/oauth2adapt	v0.3.1	h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | 	build	-trimpath=true
+  lignes préfixées par cdx-temoin-n-gomod11-gs0 : 385
+    « gh-env: » : 1
+    « pe- » : 0
+    « missing go.sum entry » : 0
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 0
+    « SECURITY ERROR » : 0
+    « go: downloading » : 366
+    « cloud.google.com/go/auth/oauth2adapt » : 1
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+    | gh-env: GOFLAGS=-trimpath -mod=mod
+    | go: downloading github.com/hashicorp/go-multierror v1.1.1
+    | go: downloading github.com/pkg/errors v0.9.1
+    | go: downloading github.com/go-errors/errors v1.0.1
+    | go: downloading cloud.google.com/go/auth/oauth2adapt v0.3.1
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absente, invalide
+[2026-12-02T10:20:48Z] gs1 : consommateur en proxyVendor, -mod=mod posé par un crochet du shell, attributs structurés
+  sortie attendue /nix/store/0m3gms6v…-cdx-temoin-n-gomod11-gs1-3.0.0 : absente, invalide
+  code 0 ; durée 115 s ; lignes « building » : 2 ; dont T1B : 1 ; dont FOD de GD : 0 ; dont dossier modifié : 0 ; dont source avec vendor/ : 0 ; « copying path » : 0
+  sortie /nix/store/0m3gms6v…-cdx-temoin-n-gomod11-gs1-3.0.0 : présente, valide
+  go version -m traefik : lignes dep 367 ; dont avec h1 364 ; réglages :
+    | 	mod	github.com/traefik/traefik/v3	(devel)	
+    | 	dep	cloud.google.com/go/auth/oauth2adapt	v0.3.1	h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    | 	build	-trimpath=true
+  lignes préfixées par cdx-temoin-n-gomod11-gs1 : 385
+    « gh-env: » : 1
+    « pe- » : 0
+    « missing go.sum entry » : 0
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 0
+    « SECURITY ERROR » : 0
+    « go: downloading » : 366
+    « cloud.google.com/go/auth/oauth2adapt » : 1
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+    | gh-env: GOFLAGS=-trimpath -mod=mod
+    | go: downloading github.com/hashicorp/go-multierror v1.1.1
+    | go: downloading github.com/pkg/errors v0.9.1
+    | go: downloading github.com/go-errors/errors v1.0.1
+    | go: downloading cloud.google.com/go/auth/oauth2adapt v0.3.1
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présente, valide ; zip du module égal au zip altéré : oui ; .ziphash h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+[2026-12-02T10:22:43Z] gh2 : consommateur en proxyVendor, -mod=mod posé par un crochet du shell
+  sortie attendue /nix/store/cc0s1g1y…-cdx-temoin-n-gomod11-gh2-3.0.0 : absente, invalide
+  code 1 ; durée 7 s ; lignes « building » : 1 ; dont T1B : 0 ; dont FOD de GD : 0 ; dont dossier modifié : 0 ; dont source avec vendor/ : 0 ; « copying path » : 0
+  sortie /nix/store/cc0s1g1y…-cdx-temoin-n-gomod11-gh2-3.0.0 : absente, invalide
+  lignes préfixées par cdx-temoin-n-gomod11-gh2 : 384
+    « gh-env: » : 1
+    « pe- » : 0
+    « missing go.sum entry » : 0
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 1
+    « SECURITY ERROR » : 1
+    « go: downloading » : 365
+    « cloud.google.com/go/auth/oauth2adapt » : 2
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+    | gh-env: GOFLAGS=-trimpath -mod=mod
+    | go: downloading github.com/hashicorp/go-multierror v1.1.1
+    | go: downloading github.com/pkg/errors v0.9.1
+    | go: downloading github.com/go-errors/errors v1.0.1
+    | go: downloading cloud.google.com/go/auth/oauth2adapt v0.3.1
+    | verifying cloud.google.com/go/auth/oauth2adapt@v0.3.1: checksum mismatch
+    |       downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    |       go.sum:     h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | SECURITY ERROR
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présente, valide ; zip du module égal au zip altéré : oui ; .ziphash h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+[2026-12-02T10:22:50Z] gh3 : consommateur en proxyVendor, sans crochet
+  sortie attendue /nix/store/dv0x1c0w…-cdx-temoin-n-gomod11-gh3-3.0.0 : absente, invalide
+  code 1 ; durée 8 s ; lignes « building » : 1 ; dont T1B : 0 ; dont FOD de GD : 0 ; dont dossier modifié : 0 ; dont source avec vendor/ : 0 ; « copying path » : 0
+  sortie /nix/store/dv0x1c0w…-cdx-temoin-n-gomod11-gh3-3.0.0 : absente, invalide
+  lignes préfixées par cdx-temoin-n-gomod11-gh3 : 375
+    « gh-env: » : 0
+    « pe- » : 0
+    « missing go.sum entry » : 1
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 0
+    « SECURITY ERROR » : 0
+    « go: downloading » : 365
+    « cloud.google.com/go/auth/oauth2adapt » : 1
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+    | go: downloading github.com/hashicorp/go-multierror v1.1.1
+    | go: downloading github.com/pkg/errors v0.9.1
+    | go: downloading github.com/go-errors/errors v1.0.1
+    | ../go/pkg/mod/google.golang.org/api@v0.316.0/internal/creds.go:20:2: missing go.sum entry for module providing package cloud.google.com/go/auth/oauth2adapt (imported by google.golang.org/api/internal); to add:
+  sortie de T1B /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : présente, valide ; zip du module égal au zip altéré : oui ; .ziphash h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+[2026-12-02T10:22:58Z] gd2 : consommateur en mode vendor, fichier existant modifié
+  sortie attendue /nix/store/yxlx8msp…-cdx-temoin-n-gomod11-gd2-3.0.0 : absente, invalide
+  code 0 ; durée 116 s ; lignes « building » : 3 ; dont T1B : 0 ; dont FOD de GD : 1 ; dont dossier modifié : 1 ; dont source avec vendor/ : 0 ; « copying path » : 0
+  sortie /nix/store/yxlx8msp…-cdx-temoin-n-gomod11-gd2-3.0.0 : présente, valide
+  go version -m traefik : lignes dep 367 ; dont avec h1 0 ; réglages :
+    | 	mod	github.com/traefik/traefik/v3	(devel)	
+    | 	dep	cloud.google.com/go/auth/oauth2adapt	v0.3.1	
+    | 	build	-trimpath=true
+  lignes préfixées par cdx-temoin-n-gomod11-gd2 : 18
+    « gh-env: » : 0
+    « pe- » : 0
+    « missing go.sum entry » : 0
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 0
+    « SECURITY ERROR » : 0
+    « go: downloading » : 0
+    « cloud.google.com/go/auth/oauth2adapt » : 0
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+  FOD de GD /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : présente, valide
+  dossier modifié /nix/store/qk4kcad9…-cdx-temoin-n-gomod11-gd2-vendor-modifie : présente, valide ; fichiers qui diffèrent de la FOD : Files FOD/cloud.google.com/go/auth/oauth2adapt/oauth2adapt.go and MOD/cloud.google.com/go/auth/oauth2adapt/oauth2adapt.go differ  ; fichiers en plus : 0
+    oauth2adapt.go : 6269 octets dans la FOD, 6330 dans le dossier modifié ; lignes ajoutées : 2
+    | > 
+    | > func init() { println("cdx-temoin : code altere execute") }
+  traefik version : code 0 ; lignes de la marque sur la sortie d'erreur : 1 ; sur la sortie : 0 ; première ligne de la sortie : Version:      dev
+[2026-12-02T10:24:54Z] gd3 : source avec vendor/, vendorHash = null
+  sortie attendue /nix/store/rvzc6mzx…-cdx-temoin-n-gomod11-gd3-3.0.0 : absente, invalide
+  code 0 ; durée 103 s ; lignes « building » : 2 ; dont T1B : 0 ; dont FOD de GD : 0 ; dont dossier modifié : 0 ; dont source avec vendor/ : 1 ; « copying path » : 0
+  sortie /nix/store/rvzc6mzx…-cdx-temoin-n-gomod11-gd3-3.0.0 : présente, valide
+  go version -m traefik : lignes dep 367 ; dont avec h1 0 ; réglages :
+    | 	mod	github.com/traefik/traefik/v3	(devel)	
+    | 	dep	cloud.google.com/go/auth/oauth2adapt	v0.3.1	
+    | 	build	-trimpath=true
+  lignes préfixées par cdx-temoin-n-gomod11-gd3 : 18
+    « gh-env: » : 0
+    « pe- » : 0
+    « missing go.sum entry » : 0
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 0
+    « SECURITY ERROR » : 0
+    « go: downloading » : 0
+    « cloud.google.com/go/auth/oauth2adapt » : 0
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+  FOD de GD /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : présente, valide
+  dossier modifié /nix/store/qk4kcad9…-cdx-temoin-n-gomod11-gd2-vendor-modifie : présente, valide ; fichiers qui diffèrent de la FOD : Files FOD/cloud.google.com/go/auth/oauth2adapt/oauth2adapt.go and MOD/cloud.google.com/go/auth/oauth2adapt/oauth2adapt.go differ  ; fichiers en plus : 0
+    oauth2adapt.go : 6269 octets dans la FOD, 6330 dans le dossier modifié ; lignes ajoutées : 2
+    | > 
+    | > func init() { println("cdx-temoin : code altere execute") }
+  source avec vendor/ /nix/store/x3kbfndx…-cdx-temoin-n-gomod11-gd3-source : présente, valide ; vendor/ égal au dossier modifié : oui ; reste égal à la source d'origine : oui
+  traefik version : code 0 ; lignes de la marque sur la sortie d'erreur : 1 ; sur la sortie : 0 ; première ligne de la sortie : Version:      dev
+[2026-12-02T10:26:37Z] pe0 : peirates, recette d origine
+  FOD des modules de peirates /nix/store/57yym906…-peirates-1.29a-go-modules avant : absente, invalide
+  sortie attendue /nix/store/c5wl17fz…-peirates-1.29a : absente, invalide
+  code 0 ; durée 37 s ; lignes « building » : 1 ; dont T1B : 0 ; dont FOD de GD : 0 ; dont dossier modifié : 0 ; dont source avec vendor/ : 0 ; « copying path » : 1
+    | copying path '/nix/store/57yym906…-peirates-1.29a-go-modules'
+  sortie /nix/store/c5wl17fz…-peirates-1.29a : présente, valide
+  go version -m peirates : lignes dep 77 ; dont avec h1 77 ; réglages :
+    | 	mod	github.com/inguardians/peirates	(devel)	
+    | 	build	-trimpath=true
+  lignes préfixées par peirates : 119
+    « gh-env: » : 0
+    « pe- » : 25
+    « missing go.sum entry » : 0
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 0
+    « SECURITY ERROR » : 0
+    « go: downloading » : 77
+    « cloud.google.com/go/auth/oauth2adapt » : 0
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+    | pe-avant: go.sum absent
+    | pe-avant: go.mod 90 lignes
+    | go: downloading github.com/pkg/errors v0.9.1
+    | go: downloading github.com/go-errors/errors v1.4.2
+    | pe-env: GOFLAGS=-trimpath -mod=mod ; GOPROXY=file:///nix/store/57yym906……-peirates-1.29a-go-modules ; GOSUMDB=off
+    | pe-gosum: après la construction présent, 154 lignes ; ajoutées 154 ; retirées 0
+    | pe-gosum-ligne: > github.com/MakeNowJust/heredoc v1.0.0 h1:cXCdzVdstXyiTqTvfqk9SDHpKNjxuom+DOlyEeQ4pzQ=
+    | pe-gosum-ligne: > github.com/MakeNowJust/heredoc v1.0.0/go.mod h1:mG5amYoWBHf8vpLOuehzbGGw0EHxpZZ6lCpQ4fNJ8LE=
+    | pe-gosum-ligne: > github.com/aws/aws-sdk-go v1.42.4 h1:L3gadqlmmdWCDE7aD52l3A5TKVG9jPBHZG1/65x9GVw=
+    | pe-gosum-ligne: > github.com/aws/aws-sdk-go v1.42.4/go.mod h1:585smgzpB/KqRA+K3y/NL/oYRqQvpNJYvLm+LY1U59Q=
+    | pe-gosum-ligne: > github.com/blang/semver/v4 v4.0.0 h1:1PFHFE6yCCTv8C1TeyNNarDzntLi7wMI5i/pzqYIsAM=
+    | pe-gosum-ligne: > github.com/blang/semver/v4 v4.0.0/go.mod h1:IbckMUScFkM3pff0VJDNKRiT6TG/YpiHIM2yvyW5YoQ=
+    | pe-gosum-ligne: > github.com/chai2010/gettext-go v1.0.2 h1:1Lwwip6Q2QGsAdl/ZKPCwTe9fe0CjlUbqj5bFNSjIRk=
+    | pe-gosum-ligne: > github.com/chai2010/gettext-go v1.0.2/go.mod h1:y+wnP2cHYaVj19NZhYKAwEMH2CI1gNHeQQ+5AjwawxA=
+    | pe-gosum-ligne: > github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
+    | pe-gosum-ligne: > github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
+  FOD des modules de peirates après : présente, valide
+[2026-12-02T10:27:14Z] pe1 : peirates, preBuild vidé (sans -mod=mod)
+  FOD des modules de peirates /nix/store/57yym906…-peirates-1.29a-go-modules avant : présente, valide
+  sortie attendue /nix/store/m1wyafsq…-peirates-1.29a : absente, invalide
+  code 1 ; durée 0 s ; lignes « building » : 1 ; dont T1B : 0 ; dont FOD de GD : 0 ; dont dossier modifié : 0 ; dont source avec vendor/ : 0 ; « copying path » : 0
+  sortie /nix/store/m1wyafsq…-peirates-1.29a : absente, invalide
+  lignes préfixées par peirates : 26
+    « gh-env: » : 0
+    « pe- » : 2
+    « missing go.sum entry » : 8
+    « updates to go.mod needed » : 0
+    « checksum mismatch » : 0
+    « SECURITY ERROR » : 0
+    « go: downloading » : 0
+    « cloud.google.com/go/auth/oauth2adapt » : 0
+    « inconsistent vendoring » : 0
+    « hash mismatch » : 0
+    | pe-avant: go.sum absent
+    | pe-avant: go.mod 90 lignes
+    | aws.go:16:2: missing go.sum entry for module providing package github.com/aws/aws-sdk-go/aws (imported by github.com/inguardians/peirates); to add:
+    | aws.go:17:2: missing go.sum entry for module providing package github.com/aws/aws-sdk-go/aws/credentials (imported by github.com/inguardians/peirates); to add:
+    | aws.go:18:2: missing go.sum entry for module providing package github.com/aws/aws-sdk-go/aws/session (imported by github.com/inguardians/peirates); to add:
+    | aws.go:19:2: missing go.sum entry for module providing package github.com/aws/aws-sdk-go/service/s3 (imported by github.com/inguardians/peirates); to add:
+    | aws.go:20:2: missing go.sum entry for module providing package github.com/aws/aws-sdk-go/service/sts (imported by github.com/inguardians/peirates); to add:
+    | config.go:15:2: missing go.sum entry for module providing package github.com/ergochat/readline (imported by github.com/inguardians/peirates); to add:
+    | config.go:16:2: missing go.sum entry for module providing package gopkg.in/yaml.v3 (imported by github.com/inguardians/peirates); to add:
+    | kubectl_wrappers.go:20:2: missing go.sum entry for module providing package k8s.io/kubectl/pkg/cmd (imported by github.com/inguardians/peirates); to add:
+  FOD des modules de peirates après : présente, valide
+[2026-12-02T10:27:14Z] gt2 : go get google.golang.org/api/internal@v0.316.0, hors de Nix, GOSUMDB=sum.golang.org, GOPROXY « file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules »
+  proxy journal : port 18474 à l'écoute : 1
+  code 1 ; durée 3 s ; lignes de go : 41
+  tunnels : 1 ; par cible : sum.golang.org:443 1  ; ports à l'écoute : 18474 0
+  « # get » : 14 ; dont http(s) : 14 ; « go: downloading » du module : 1 ; « checksum mismatch » : 1 ; « SECURITY ERROR » : 1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1
+    | # get https://sum.golang.org/lookup/cloud.google.com/go/auth/oauth2adapt@v0.3.1: 200 OK
+    | # get https://sum.golang.org/tile/8/1/x001/072
+    | # get https://sum.golang.org/tile/8/0/x274/672
+    | # get https://sum.golang.org/tile/8/2/004.p/84
+    | # get https://sum.golang.org/tile/8/0/x283/802.p/56
+    | # get https://sum.golang.org/tile/8/1/x001/108.p/154
+    | # get https://sum.golang.org/tile/8/3/000.p/4
+    | go: google.golang.org/api/internal imports
+    | 	cloud.google.com/go/auth/oauth2adapt: cloud.google.com/go/auth/oauth2adapt@v0.3.1: verifying module: checksum mismatch
+    | 	downloaded: h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+    | 	sum.golang.org: h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    | 
+    | SECURITY ERROR
+    | This download does NOT match the one reported by the checksum server.
+    | The bits may have been replaced on the origin server, or an attacker may
+    | have intercepted the download attempt.
+    | 
+    | For more information, see 'go help module-auth'.
+    | 
+  go.sum après gt2 : égal au go.sum d'origine : NON ; égal à GR : oui ; lignes ajoutées à GR : 0 ; retirées : 0
+  ligne du module : absente ; égale à celle du go.sum d'origine : non ; égale au h1 du zip altéré : non
+  go.mod après gt2 égal à l'origine : oui ; .ziphash du module au cache : absent ; zip du module au cache : absent
+[2026-12-02T10:27:18Z] gt3 : go get google.golang.org/api/internal@v0.316.0, hors de Nix, GOSUMDB=sum.golang.org GONOSUMDB=cloud.google.com/go/auth/oauth2adapt, GOPROXY « file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules »
+  proxy journal : port 18474 à l'écoute : 1
+  code 0 ; durée 4 s ; lignes de go : 15
+  tunnels : 0 ; par cible :  ; ports à l'écoute : 18474 0
+  « # get » : 0 ; dont http(s) : 0 ; « go: downloading » du module : 1 ; « checksum mismatch » : 0 ; « SECURITY ERROR » : 0
+  go.sum après gt3 : égal au go.sum d'origine : NON ; égal à GR : NON ; lignes ajoutées à GR : 1 ; retirées : 0
+  ligne du module : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; égale à celle du go.sum d'origine : non ; égale au h1 du zip altéré : OUI
+  go.mod après gt3 égal à l'origine : oui ; .ziphash du module au cache : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; zip du module au cache : présent
+[2026-12-02T10:27:22Z] gt4 : go get google.golang.org/api/internal@v0.316.0, hors de Nix, GOSUMDB=sum.golang.org GOPRIVATE=cloud.google.com/go/auth/oauth2adapt GONOPROXY=none, GOPROXY « file://<cache>/n-gosum4/proxy-altere,file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules »
+  proxy journal : port 18474 à l'écoute : 1
+  code 0 ; durée 3 s ; lignes de go : 15
+  tunnels : 0 ; par cible :  ; ports à l'écoute : 18474 0
+  « # get » : 0 ; dont http(s) : 0 ; « go: downloading » du module : 1 ; « checksum mismatch » : 0 ; « SECURITY ERROR » : 0
+  go.sum après gt4 : égal au go.sum d'origine : NON ; égal à GR : NON ; lignes ajoutées à GR : 1 ; retirées : 0
+  ligne du module : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; égale à celle du go.sum d'origine : non ; égale au h1 du zip altéré : OUI
+  go.mod après gt4 égal à l'origine : oui ; .ziphash du module au cache : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU= ; zip du module au cache : présent
+[2026-12-02T10:27:26Z] fin
+CODE DE SORTIE 0
+2026-12-02T10:27:26Z
