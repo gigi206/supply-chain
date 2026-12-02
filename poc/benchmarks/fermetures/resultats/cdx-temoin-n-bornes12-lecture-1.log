@@ -1,0 +1,486 @@
+[2026-12-02T19:47:49Z] L1 : buildGoModule (module.nix)
+       100	            ];
+       101	
+       102	            strictDeps = true;
+       103	            __structuredAttrs = true;
+       104	
+       105	            inherit (finalAttrs) src modRoot goSum;
+       106	
+       107	            # The following inheritance behavior is not trivial to expect, and some may
+       108	            # argue it's not ideal. Changing it may break vendor hashes in Nixpkgs and
+       109	            # out in the wild. In anycase, it's documented in:
+       110	            # doc/languages-frameworks/go.section.md.
+       111	            prePatch = finalAttrs.prePatch or "";
+       112	            patches = finalAttrs.patches or [ ];
+       113	            patchFlags = finalAttrs.patchFlags or [ ];
+       114	            postPatch = finalAttrs.postPatch or "";
+       115	            preBuild = finalAttrs.preBuild or "";
+       116	            postBuild = finalAttrs.modPostBuild or "";
+       117	            sourceRoot = finalAttrs.sourceRoot or "";
+       118	            setSourceRoot = finalAttrs.setSourceRoot or "";
+       119	            env = finalAttrs.env or { };
+       120	
+       121	            impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
+       122	              "GIT_PROXY_COMMAND"
+       123	              "SOCKS_SERVER"
+       124	              "GOPROXY"
+       125	            ];
+       126	
+       136	            buildPhase =
+       137	              args.modBuildPhase or (
+       138	                ''
+       139	                  runHook preBuild
+       140	                ''
+       141	                + lib.optionalString finalAttrs.deleteVendor ''
+       142	                  if [ ! -d vendor ]; then
+       143	                    echo "vendor folder does not exist, 'deleteVendor' is not needed"
+       144	                    exit 10
+       145	                  else
+       146	                    rm -rf vendor
+       147	                  fi
+       148	                ''
+       149	                + ''
+       150	                  if [ -d vendor ]; then
+       151	                    echo "vendor folder exists, please set 'vendorHash = null;' in your expression"
+       152	                    exit 10
+       153	                  fi
+       154	
+       155	                  export GIT_SSL_CAINFO=$NIX_SSL_CERT_FILE
+       156	                  ${
+       157	                    if finalAttrs.proxyVendor then
+       158	                      ''
+       159	                        mkdir -p "$GOPATH/pkg/mod/cache/download"
+       160	                        go mod download
+       161	                      ''
+       162	                    else
+       163	                      ''
+       164	                        if (( "''${NIX_DEBUG:-0}" >= 1 )); then
+       165	                          goModVendorFlags+=(-v)
+       166	                        fi
+       172	
+       173	                  runHook postBuild
+       174	                ''
+       175	              );
+       176	
+       177	            installPhase =
+       178	              args.modInstallPhase or ''
+       179	                runHook preInstall
+       180	
+       181	                ${
+       182	                  if finalAttrs.proxyVendor then
+       183	                    ''
+       184	                      rm -rf "$GOPATH/pkg/mod/cache/download/sumdb"
+       185	                      cp -r --reflink=auto "$GOPATH/pkg/mod/cache/download" $out
+       186	                    ''
+       202	
+       203	            outputHashMode = "recursive";
+       204	            outputHash = finalAttrs.vendorHash;
+       205	            # Handle empty `vendorHash`; avoid error:
+       240	        GOFLAGS = toString (
+       241	          GOFLAGS
+       242	          ++
+       243	            lib.warnIf (lib.any (lib.hasPrefix "-mod=") GOFLAGS)
+       244	              "use `proxyVendor` to control Go module/vendor behavior instead of setting `-mod=` in GOFLAGS"
+       245	              (lib.optional (!finalAttrs.proxyVendor) "-mod=vendor")
+       246	          ++
+       247	            lib.warnIf (builtins.elem "-trimpath" GOFLAGS)
+       248	              "`-trimpath` is added by default to GOFLAGS by buildGoModule when allowGoReference isn't set to true"
+       249	              (lib.optional (!finalAttrs.allowGoReference) "-trimpath")
+       250	        );
+       258	      configurePhase =
+       259	        args.configurePhase or (
+       260	          ''
+       261	            runHook preConfigure
+       262	
+       263	            export GOCACHE=$TMPDIR/go-cache
+       264	            export GOPATH="$TMPDIR/go"
+       265	            export GOPROXY=off
+       266	            export GOSUMDB=off
+       267	            if [ -f "$NIX_CC_FOR_TARGET/nix-support/dynamic-linker" ]; then
+       268	              export GO_LDSO=$(cat $NIX_CC_FOR_TARGET/nix-support/dynamic-linker)
+       269	            fi
+       270	            cd "$modRoot"
+       271	          ''
+       272	          + lib.optionalString (finalAttrs.vendorHash != null) ''
+       273	            ${
+       274	              if finalAttrs.proxyVendor then
+       275	                ''
+       276	                  export GOPROXY="file://$goModules"
+       277	                ''
+       278	              else
+       279	                ''
+       280	                  rm -rf vendor
+       281	                  cp -r --reflink=auto "$goModules" vendor
+       282	                ''
+       283	            }
+       284	          ''
+[2026-12-02T19:47:49Z] L2 : go, mode vendor par défaut, -x
+      1598	
+      1599		if len(ld.modRoots) >= 1 {
+      1600			var goVersion string
+      1601			var versionSource string
+      1602			if ld.inWorkspaceMode() {
+      1603				versionSource = "go.work"
+      1604				if wfg := ld.MainModules.WorkFile().Go; wfg != nil {
+      1605					goVersion = wfg.Version
+      1606				}
+      1607			} else {
+      1608				versionSource = "go.mod"
+      1609				index := ld.MainModules.GetSingleIndexOrNil(ld)
+      1610				if index != nil {
+      1611					goVersion = index.goVersion
+      1612				}
+      1613			}
+      1614			vendorDir := ""
+      1615			if ld.workFilePath != "" {
+      1616				vendorDir = filepath.Join(filepath.Dir(ld.workFilePath), "vendor")
+      1617			} else {
+      1618				if len(ld.modRoots) != 1 {
+      1619					panic(fmt.Errorf("outside workspace mode, but have %v modRoots", ld.modRoots))
+      1620				}
+      1621				vendorDir = filepath.Join(ld.modRoots[0], "vendor")
+      1622			}
+      1623			if fi, err := fsys.Stat(vendorDir); err == nil && fi.IsDir() {
+      1624				if goVersion != "" {
+      1625					if gover.Compare(goVersion, "1.14") < 0 {
+      1626						// The go version is less than 1.14. Don't set -mod=vendor by default.
+      1627						// Since a vendor directory exists, we should record why we didn't use it.
+      1628						// This message won't normally be shown, but it may appear with import errors.
+      1629						cfg.BuildModReason = fmt.Sprintf("Go version in "+versionSource+" is %s, so vendor directory was not used.", goVersion)
+      1630					} else {
+      1631						vendoredWorkspace, err := modulesTextIsForWorkspace(vendorDir)
+      1632						if err != nil {
+      1633							base.Fatalf("go: reading modules.txt for vendor directory: %v", err)
+      1634						}
+      1635						if vendoredWorkspace != (versionSource == "go.work") {
+      1636							if vendoredWorkspace {
+      1637								cfg.BuildModReason = "Outside workspace mode, but vendor directory is for a workspace."
+      1638							} else {
+      1639								cfg.BuildModReason = "In workspace mode, but vendor directory is not for a workspace"
+      1640							}
+      1641						} else {
+      1642							// The Go version is at least 1.14, a vendor directory exists, and
+      1643							// the modules.txt was generated in the same mode the command is running in.
+      1644							// Set -mod=vendor by default.
+      1645							cfg.BuildMod = "vendor"
+      1646							cfg.BuildModReason = "Go version in " + versionSource + " is at least 1.14 and vendor directory exists."
+      1647							return
+      1648						}
+      1649					}
+      1650				} else {
+      1651					cfg.BuildModReason = fmt.Sprintf("Go version in %s is unspecified, so vendor directory was not used.", versionSource)
+      1652				}
+      1653			}
+      1654		}
+      1655	
+      1656		cfg.BuildMod = "readonly"
+  directive go du go.mod de la source d'origine (/nix/store/iqip331m…-source) : go 1.27.0
+        85	func init() {
+        86		cmdDownload.Run = runDownload // break init cycle
+        87	
+        88		// TODO(jayconrod): https://golang.org/issue/35849 Apply -x to other 'go mod' commands.
+        89		cmdDownload.Flag.BoolVar(&cfg.BuildX, "x", false, "")
+        90		base.AddChdirFlag(&cmdDownload.Flag)
+        91		base.AddModCommonFlags(&cmdDownload.Flag)
+        92	}
+       108			// despite its historical misuse for this in GOPATH-based go get.
+       109			// We print extra logging in -x mode instead, which traces what
+       110			// commands are executed.
+       111			if cfg.BuildX {
+       112				fmt.Fprintf(os.Stderr, "# get %s\n", url.Redacted())
+       113			}
+       252		// Note: accepting a non-200 OK here, so people can serve a
+       253		// meta import in their http 404 page.
+       254		if cfg.BuildX {
+       255			fmt.Fprintf(os.Stderr, "# get %s: %v (%.3fs)\n", fetched.Redacted(), res.Status, time.Since(start).Seconds())
+       256		}
+[2026-12-02T19:47:49Z] L3 : base de sommes
+        55			// as HTTPS, and in particular they'd be susceptible to MITM
+        56			// attacks on systems with less-than-trustworthy root certificates.
+        57			// The checksum database provides a stronger guarantee,
+        58			// so we don't make that exception.
+        59	
+        60			// Otherwise, require the checksum database.
+        61			if must {
+        62				return true
+        63			}
+        64		}
+        65		return cfg.GOSUMDB != "off" && !module.MatchPrefixPatterns(cfg.GONOSUMDB, mod.Path)
+        66	}
+        67	
+        68	// lookupSumDB returns the Go checksum database's go.sum lines for the given module,
+        69	// along with the name of the database.
+        70	func lookupSumDB(mod module.Version) (dbname string, lines []string, err error) {
+       176	func (c *dbClient) initBase() {
+       177		if c.base != nil {
+       178			return
+       179		}
+       180	
+       181		// Try proxies in turn until we find out how to connect to this database.
+       182		//
+       183		// Before accessing any checksum database URL using a proxy, the proxy
+       184		// client should first fetch <proxyURL>/sumdb/<sumdb-name>/supported.
+       185		//
+       186		// If that request returns a successful (HTTP 200) response, then the proxy
+       187		// supports proxying checksum database requests. In that case, the client
+       188		// should use the proxied access method only, never falling back to a direct
+       189		// connection to the database.
+       190		//
+       191		// If the /sumdb/<sumdb-name>/supported check fails with a “not found” (HTTP
+       192		// 404) or “gone” (HTTP 410) response, or if the proxy is configured to fall
+       193		// back on errors, the client will try the next proxy. If there are no
+       194		// proxies left or if the proxy is "direct" or "off", the client should
+       195		// connect directly to that database.
+       196		//
+       197		// Any other response is treated as the database being unavailable.
+       198		//
+       199		// See https://golang.org/design/25530-sumdb#proxying-a-checksum-database.
+       200		err := TryProxies(func(proxy string) error {
+       201			switch proxy {
+       202			case "noproxy":
+       203				return errUseProxy
+       204			case "direct", "off":
+       205				return errProxyOff
+       206			default:
+       207				proxyURL, err := url.Parse(proxy)
+       208				if err != nil {
+       209					return err
+       210				}
+       211				if _, err := web.GetBytes(web.Join(proxyURL, "sumdb/"+c.name+"/supported")); err != nil {
+       212					return err
+       213				}
+       214				// Success! This proxy will help us.
+       215				c.base = web.Join(proxyURL, "sumdb/"+c.name)
+       216				return nil
+       217			}
+       218		})
+       219		if errors.Is(err, fs.ErrNotExist) {
+       220			// No proxies, or all proxies failed (with 404, 410, or were allowed
+       221			// to fall back), or we reached an explicit "direct" or "off".
+       222			c.base = c.direct
+       223		} else if err != nil {
+       224			c.baseErr = err
+       225		}
+       226	}
+       863	func checkModSum(f *Fetcher, mod module.Version, h string) error {
+       864		// We lock goSum when manipulating it,
+       865		// but we arrange to release the lock when calling checkSumDB,
+       866		// so that parallel calls to checkModHash can execute parallel calls
+       867		// to checkSumDB.
+       868	
+       869		// Check whether mod+h is listed in go.sum already. If so, we're done.
+       870		f.mu.Lock()
+       871		inited, err := f.initGoSum()
+       872		if err != nil {
+       873			f.mu.Unlock()
+       874			return err
+       875		}
+       876		done := inited && haveModSumLocked(f, mod, h)
+       877		if inited {
+       878			st := f.sumState.status[modSum{mod, h}]
+       879			st.used = true
+       880			f.sumState.status[modSum{mod, h}] = st
+       881		}
+       882		f.mu.Unlock()
+       883	
+       884		if done && mod.Path != "golang.org/toolchain" {
+       885			return nil
+       886		}
+       887	
+       888		// Consult checksum database if appropriate.
+       889		if useSumDB(mod) {
+       890			// Calls base.Fatalf if mismatch detected.
+       891			if err := checkSumDB(mod, h); err != nil {
+       892				return err
+       893			}
+       894		}
+       895	
+       896		if done {
+       897			return nil
+       898		}
+[2026-12-02T19:47:49Z] L4 : peirates
+         7	buildGoModule (finalAttrs: {
+         8	  pname = "peirates";
+         9	  version = "1.29a";
+        10	
+        11	  src = fetchFromGitHub {
+        12	    owner = "inguardians";
+        13	    repo = "peirates";
+        14	    tag = "v${finalAttrs.version}";
+        15	    hash = "sha256-VSb0l1yLFl5dZQn0Pb0HWLbeFiTUhZQBsJcjmrt4C7g=";
+        16	  };
+        17	
+        18	  __structuredAttrs = true;
+        19	
+        20	  vendorHash = "sha256-QwESK8ZTlb0boI+PCvoXYbVG6a47Ws1k8nrc7yQWPtE=";
+        21	
+        22	  proxyVendor = true;
+        23	
+        24	  preBuild = ''
+        25	    export GOFLAGS="$GOFLAGS -mod=mod"
+        26	  '';
+        27	
+        28	  ldflags = [ "-s" ];
+  FOD des modules : /nix/store/jl38cam7…-peirates-1.29a-go-modules.drv
+  nom peirates-1.29a-go-modules ; empreinte sha256-QwESK8ZTlb0boI+PCvoXYbVG6a47Ws1k8nrc7yQWPtE= (mode recursive) ; attributs structurés true
+  clés de env : CGO_ENABLED GOARCH GOFLAGS GOOS GOTOOLCHAIN
+  env.GOFLAGS « -trimpath » ; GOSUMDB « absente » ; GOPROXY « absente » ; HTTPS_PROXY « absente »
+  impureEnvVars : http_proxy https_proxy ftp_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY NO_PROXY NIX_SSL_CERT_FILE GIT_PROXY_COMMAND SOCKS_SERVER GOPROXY
+  preBuild « export GOFLAGS="$GOFLAGS -mod=mod" |  »
+  src /nix/store/x57nz7g9…-source : absent, invalide
+  goModules /nix/store/57yym906…-peirates-1.29a-go-modules : absent, invalide
+[2026-12-02T19:47:51Z] L5 : prefetch-npm-deps, entrée git hébergée
+       136	        if resolved.scheme() == "file" {
+       137	            return Ok(None);
+       138	        }
+       139	
+       140	        let specifics = match get_hosted_git_url(&resolved)? {
+       141	            Some(hosted) => {
+       142	                let body = util::get_url_body_with_retry(&hosted)?;
+       143	
+       144	                let workdir = tempdir()?;
+       145	
+       146	                let tar_path = workdir.path().join("package");
+       147	
+       148	                fs::create_dir(&tar_path)?;
+       149	
+       150	                let mut cmd = Command::new("tar")
+       151	                    .args(["--extract", "--gzip", "--strip-components=1", "-C"])
+       152	                    .arg(&tar_path)
+       153	                    .stdin(Stdio::piped())
+       154	                    .spawn()?;
+       155	
+       156	                cmd.stdin.take().unwrap().write_all(&body)?;
+       157	
+       158	                let exit = cmd.wait()?;
+       159	
+       160	                if !exit.success() {
+       161	                    bail!(
+       162	                        "failed to extract tarball for {}: tar exited with status code {}",
+       163	                        pkg.name.unwrap(),
+       164	                        exit.code().unwrap()
+       165	                    );
+       166	                }
+       167	
+       168	                resolved = hosted;
+       169	
+       170	                Specifics::Git { workdir }
+       189	    pub fn tarball(&self) -> anyhow::Result<Vec<u8>> {
+       190	        match &self.specifics {
+       191	            Specifics::Registry { .. } => Ok(util::get_url_body_with_retry(&self.url)?),
+       192	            Specifics::Git { workdir } => Ok(Command::new("tar")
+       193	                .args([
+       194	                    "--sort=name",
+       195	                    "--mtime=@0",
+       196	                    "--owner=0",
+       197	                    "--group=0",
+       198	                    "--numeric-owner",
+       199	                    "--format=gnu",
+       200	                    "-I",
+       201	                    "gzip -n -9",
+       202	                    "--create",
+       203	                    "-C",
+       204	                ])
+       205	                .arg(workdir.path())
+       206	                .arg("package")
+       207	                .output()?
+       208	                .stdout),
+       209	        }
+       210	    }
+       211	
+       212	    pub fn integrity(&self) -> Option<&lock::Hash> {
+       213	        match &self.specifics {
+       214	            Specifics::Registry { integrity } => Some(integrity),
+       215	            Specifics::Git { .. } => None,
+       216	        }
+[2026-12-02T19:47:51Z] L6 : bancs hors réseau de proxy-mitm.py
+  tar du poste : tar (GNU tar) 1.35 ; gzip du poste : gzip 1.14 ; Python 3.13.12
+  formes (proxy-mitm-essai-formes.py) :
+    origine : 345 octets ; extraite, fichiers ['index.js', 'license', 'package.json', 'readme.md']
+    forme-ajout : ajout x-0123456/cdx-temoin-ajout.js longueur 45 ; membres 5 -> 6 ; corps changé : oui ; deux appels identiques : oui ; extraction code 0
+      fichiers extraits qui diffèrent : ['seulement altéré : cdx-temoin-ajout.js'] ; archive refaite égale à celle de l'origine : non
+    forme-racine : racine x-0123456 -> cdx-temoin-racine ; membres 5, dont hors racine 0 ; corps changé : oui ; deux appels identiques : oui ; extraction code 0
+      fichiers extraits qui diffèrent : aucun ; archive refaite égale à celle de l'origine : OUI
+    forme-renomme : renomme x-0123456/index.js -> x-0123456/index-cdx-temoin.js ; corps changé : oui ; deux appels identiques : oui ; extraction code 0
+      fichiers extraits qui diffèrent : ['seulement altéré : index-cdx-temoin.js', 'seulement témoin : index.js'] ; archive refaite égale à celle de l'origine : non
+    octet-4 : position 4 sur 345 0x00->0x01 ; corps changé : oui ; deux appels identiques : oui ; extraction code 0
+      fichiers extraits qui diffèrent : aucun ; archive refaite égale à celle de l'origine : OUI
+    octet--1 : position 344 sur 345 0x00->0x01 ; corps changé : oui ; deux appels identiques : oui ; extraction code 2 « gzip: stdin: invalid compressed data--length error »
+    octet-None : bit au milieu, octet 172 ; corps changé : oui ; deux appels identiques : oui ; extraction code 2 « gzip: stdin: invalid compressed data--crc error »
+  mode gzip sans MITM_FORME (proxy-mitm-essai-gzip.py, corrigé) :
+    membre package/src/index.js, octet 13, 0x73 -> 0x72 ; position dans le tar 1549 ; octets différents après décompression : [1549] ; longueurs des tar égales : oui ; archive altérée relue : [('package/package.json', 31), ('package/src/index.js', 27), ('package/README.md', 4)] ; deux appels identiques : oui
+  dossier de travail effacé : oui
+[2026-12-02T19:47:51Z] L7 : fetchzip
+        60	    }@args:
+        61	
+        62	    let
+        63	      tmpFilename =
+        64	        if finalAttrs.extension != null then
+        65	          "download.${finalAttrs.extension}"
+        66	        else
+        67	          baseNameOf (if url != "" then url else head urls);
+        68	    in
+        69	
+        70	    {
+        71	      inherit name;
+        72	      recursiveHash = true;
+        73	
+        74	      downloadToTemp = true;
+        75	
+        76	      # Have to pull in glibcLocalesUtf8 for unzip in setup-hook.sh to handle
+        77	      # UTF-8 aware locale:
+        78	      #   https://github.com/NixOS/nixpkgs/issues/176225#issuecomment-1146617263
+        79	      nativeBuildInputs = optionals withUnzip unzipBuildInputs ++ nativeBuildInputs;
+        80	
+        81	      postFetch = ''
+        82	        unpackDir="$TMPDIR/unpack"
+        83	        mkdir "$unpackDir"
+        84	        cd "$unpackDir"
+        85	
+        86	        renamed="$TMPDIR/${tmpFilename}"
+        87	        mv "$downloadedFile" "$renamed"
+        88	        unpackFile "$renamed"
+        89	        chmod -R +w "$unpackDir"
+        90	      ''
+        91	      + (
+        92	        if finalAttrs.stripRoot then
+        93	          ''
+        94	            if [ $(ls -A "$unpackDir" | wc -l) != 1 ]; then
+        95	              echo "error: zip file must contain a single file or directory."
+        96	              echo "hint: Pass stripRoot=false; to fetchzip to assume flat list of files."
+        97	              exit 1
+        98	            fi
+        99	            fn=$(cd "$unpackDir" && ls -A)
+       100	            if [ -f "$unpackDir/$fn" ]; then
+       101	              mkdir $out
+       102	            fi
+       103	            mv "$unpackDir/$fn" "$out"
+       104	          ''
+       105	        else
+       106	          ''
+       107	            mv "$unpackDir" "$out"
+       108	          ''
+       109	      )
+       110	      + ''
+       111	        ${postFetch}
+       112	        ${
+       113	          if extraPostFetch != "" then
+       114	            warn "use 'postFetch' instead of 'extraPostFetch' with 'fetchzip' and 'fetchFromGitHub' or 'fetchFromGitLab'." extraPostFetch
+       115	          else
+       116	            extraPostFetch
+       117	        }
+       118	        chmod 755 "$out"
+       119	      '';
+       120	      # ^ Remove non-owner write permissions
+[2026-12-02T19:47:51Z] L8 : état
+  /nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules : présent, valide
+  /nix/store/iqip331m…-source : présent, valide
+  /nix/store/5y4fk35m…-traefik-webui-3.0.0 : présent, valide
+  port 18477 à l'écoute : 0
+  port 18478 à l'écoute : 0
+  port 18479 à l'écoute : 0
+  port 18480 à l'écoute : 0
+  Filesystem      Size  Used Avail Use% Mounted on
+  /dev/nvme0n1p7  173G  117G   47G  72% /
+  /dev/nvme0n1p6  573G  430G  137G  76% /home
+[2026-12-02T19:47:51Z] fin

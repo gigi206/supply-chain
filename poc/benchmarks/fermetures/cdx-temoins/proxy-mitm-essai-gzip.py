@@ -2,7 +2,10 @@
 Usage : python3 -I proxy-mitm-essai-gzip.py <proxy-mitm.py>
 Lit dans proxy-mitm.py les imports et les seules fonctions basculer et alterer_gzip (le serveur n'est pas lancé), puis les
 applique à une archive npm synthétique (package.json, un fichier .js, un README) : écrit le membre touché, l'octet, les
-octets qui diffèrent après décompression, si l'archive altérée se relit, et si deux appels donnent le même résultat."""
+octets qui diffèrent après décompression, si l'archive altérée se relit, et si deux appels donnent le même résultat.
+(Corrigé le 02/12/2026, onzième passe : alterer_gzip lit deux variables du module, suffixe_gzip depuis la dixième passe et
+forme_gzip depuis la onzième, que ce banc ne lisait pas : il échouait par NameError depuis la dixième passe, où il n'a pas
+été lancé. Elles reçoivent ici leur valeur sans variable d'environnement : « .js » et None.)"""
 import ast
 import gzip
 import io
@@ -12,7 +15,7 @@ import tarfile
 arbre = ast.parse(open(sys.argv[1], encoding="utf-8").read())
 corps: list[ast.stmt] = [n for n in arbre.body if isinstance(n, (ast.Import, ast.ImportFrom))
                          or (isinstance(n, ast.FunctionDef) and n.name in ("basculer", "alterer_gzip"))]
-espace: dict = {}
+espace: dict = {"suffixe_gzip": ".js", "forme_gzip": None}
 exec(compile(ast.Module(body=corps, type_ignores=[]), sys.argv[1], "exec"), espace)
 b = io.BytesIO()
 with tarfile.open(fileobj=b, mode="w:") as t:

@@ -1,0 +1,30 @@
+[2026-12-02T19:54:35Z] mode sec ; HS (journal cdx-temoin-npm-fetch-2.log) : sha256-wPzw+IXw/kAsDnwX5/6TdfqwO1fSGfuh/0XSLMhxEtc= ; NH (journal cdx-temoin-n-npm-fetch3-1.log) : sha256-hzMwAy22PZSREjgHhPlK+CeOKymQc06vwdbmhCxBgQg=
+[2026-12-02T19:54:35Z] source
+  copie : /home/gigi/.cache/supply-chain-argo-l3/cdx-temoins/n-npm-fetch12/src-sa
+  verrou SA égal à celui de la dixième passe : oui
+  entrée git : git+ssh://git@github.com/kevva/is-positive.git#<commit> ; chemin chez codeload : /kevva/is-positive/tar.gz/<commit> ; commit de 40 caractères : oui ; intégrité au verrou : sha512-8ND1j3y9/HP94TOvGzr69/FgbkX2ruOldhLEsTWwcJVfo4oRjwemJmJxt7RJkKYH8tz7vYBP9JcKQY8CLuJ90Q==
+[2026-12-02T19:54:35Z] dérivations
+  NAT /nix/store/b43784vd…-cdx-temoin-n-npm-nat-npm-deps.drv ; NPM_FETCHER_VERSION « 1 »
+  NF1 /nix/store/r0maz3s0…-cdx-temoin-n-npm-nf1-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF2 /nix/store/4b8igb6s…-cdx-temoin-n-npm-nf2-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF3 /nix/store/pqjar4lq…-cdx-temoin-n-npm-nf3-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF4 /nix/store/2wsgdf6f…-cdx-temoin-n-npm-nf4-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  NF5 /nix/store/gdwcid29…-cdx-temoin-n-npm-nf5-npm-deps.drv ; ne diffère de NAT que par : name out preBuild
+  sortie attendue de nat sous HS : absent, invalide
+  sortie attendue de nf1 sous HS : absent, invalide
+  sortie attendue de nf2 sous HS : absent, invalide
+  sortie attendue de nf3 sous HS : absent, invalide
+  sortie attendue de nf4 sous HS : absent, invalide
+  sortie attendue de nf5 sous HS : absent, invalide
+  NF1C (sous l'empreinte fausse, pour la forme) : /nix/store/c3b05n6r…-cdx-temoin-n-npm-nf1c-0.drv ; NIX_NPM_FETCHER_VERSION « 1 »
+  à sec, nat : « this derivation will be built:   /nix/store/b43784vd…-cdx-temoin-n-npm-nat-npm-deps.drv  »
+  à sec, nf1 : « this derivation will be built:   /nix/store/r0maz3s0…-cdx-temoin-n-npm-nf1-npm-deps.drv  »
+  stderr de nix eval (lignes distinctes) :
+  ports à l'écoute : 18478 0 ; 18479 0
+  certificat de banc : openssl code 0 ; clé : droits 600 ; dossier : droits 700
+  proxy-mitm.py, forme ajout, sans réseau : démarrage et arrêt
+  proxy à terminaison TLS, mode gzip, forme ajout : port 18478 à l'écoute : 1
+  proxy arrêté ; ports à l'écoute : 18478 0, 18479 0
+  journal de l'essai : écoute 127.0.0.1:18478
+[2026-12-02T19:54:43Z] fin du mode sec
+  dossier du certificat de banc effacé : oui

@@ -1,0 +1,43 @@
+[2026-12-02T19:52:22Z] mode sec ; X (journal cdx-temoin-n-gosum4-1.log) : sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= ; V0 (GV3, journal cdx-temoin-n-gomod9-1.log) : sha256-FTLMkpz0XKavC5IwJ2qzQn7SgVO7Oe4ebn7MMQUpD+k= ; vendorHash de X3' : sha256-s0ddUKs2C0OI/ZLJzRQly5zmZvcNrGNMcxUcKsXsvg4=
+[2026-12-02T19:52:22Z] go.sum de GR et proxy altéré refaits par n-gosum4.sh sec
+  code 0
+    GR : ligne 18 retirée, h1 du zip h1:BKLDdbWS7pafd820dsyFDF6fPEzIGqr7ny6hbTzCCgE=
+    zip altéré : fichier cloud.google.com/go/auth/oauth2adapt@v0.3.1/internal/version.go, une ligne de commentaire ajoutée ; 7 entrées
+    h1 du zip altéré : h1:DNRXq2kNMM9LsXRYdX+6XhBUH+gTsUFTgJJVgVJ0yMU=
+[2026-12-02T19:52:30Z] dérivations
+  stderr de nix eval (lignes distinctes) :
+  T1B recalculée égale à celle du journal cdx-temoin-n-gosum4-1.log : oui ; sortie /nix/store/lf5gq2i3…-cdx-temoin-n-gosum-t1b-go-modules : absente, invalide
+  gh2s : /nix/store/1jwbqrji…-cdx-temoin-n-gomod11-gh2s-3.0.0.drv ; attributs structurés : true ; goModules = sortie de T1B : oui ; src d'origine : oui ; GOFLAGS « -trimpath »
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gh-env: GOFLAGS=$(go env GOFLAGS)"|
+  gh3s : /nix/store/da6mrq68…-cdx-temoin-n-gomod11-gh3s-3.0.0.drv ; attributs structurés : true ; goModules = sortie de T1B : oui ; src d'origine : non ; GOFLAGS « -trimpath »
+    fin du preBuild : rm -rf webui/static|cp -r /nix/store/5y4fk35m…-traefik-webui-3.0.0 webui/static|
+  gk : /nix/store/cbn7k0xg…-cdx-temoin-n-gomod12-gk-go-modules.drv ; empreinte sha256-WpEpVQ9ofgF6G+u/5aEISnwGipWqnAOzd04mqefxGHY= (égale à X : oui) ; clés qui diffèrent de T1B : name nom_drv out preBuild ; sortie attendue /nix/store/4x5g75qz…-cdx-temoin-n-gomod12-gk-go-modules : absente, invalide
+    fin du preBuild : export GOFLAGS="$GOFLAGS -mod=mod"|echo "gk-env: GOFLAGS=$(go env GOFLAGS)"|
+  FOD d'origine de peirates : empreinte sha256-QwESK8ZTlb0boI+PCvoXYbVG6a47Ws1k8nrc7yQWPtE= ; sortie /nix/store/57yym906…-peirates-1.29a-go-modules : absente, invalide
+  pf0 : /nix/store/lj34ahji…-cdx-temoin-n-gomod12-pf0-go-modules.drv ; empreinte égale à celle de peirates : oui ; clés qui diffèrent de la FOD d'origine : GOFLAGS HTTPS_PROXY https_proxy name nom_drv out postBuild preBuild
+    GOPROXY « absente » ; GOSUMDB « absente » ; GOFLAGS « -trimpath -x » ; HTTPS_PROXY « http://127.0.0.1:18477 » ; https_proxy « http://127.0.0.1:18477 »
+  pf1 : /nix/store/69p9z2sf…-cdx-temoin-n-gomod12-pf1-go-modules.drv ; empreinte égale à celle de peirates : oui ; clés qui diffèrent de la FOD d'origine : GOFLAGS GOPROXY HTTPS_PROXY https_proxy name nom_drv out postBuild preBuild
+    GOPROXY « file:///nix/store/5r8aprbq…-proxy-altere-pe,file:///nix/store/vghaqlll…-cdx-temoin-n-gomod12-pf0-go-modules » ; GOSUMDB « absente » ; GOFLAGS « -trimpath -x » ; HTTPS_PROXY « http://127.0.0.1:18477 » ; https_proxy « http://127.0.0.1:18477 »
+  pf2 : /nix/store/zl2fvh49…-cdx-temoin-n-gomod12-pf2-go-modules.drv ; empreinte égale à celle de peirates : oui ; clés qui diffèrent de la FOD d'origine : GOFLAGS GOPROXY GOSUMDB HTTPS_PROXY https_proxy name nom_drv out postBuild preBuild
+    GOPROXY « file:///nix/store/5r8aprbq…-proxy-altere-pe,file:///nix/store/vghaqlll…-cdx-temoin-n-gomod12-pf0-go-modules » ; GOSUMDB « off » ; GOFLAGS « -trimpath -x » ; HTTPS_PROXY « http://127.0.0.1:18477 » ; https_proxy « http://127.0.0.1:18477 »
+  sortie attendue de PF0 /nix/store/vghaqlll…-cdx-temoin-n-gomod12-pf0-go-modules : absente, invalide ; sortie de pf0 selon nix : égale
+  dérivation de PF0 parmi les entrées de PF1 : 1
+  gdf : nom « cdx-temoin-n-gomod12-gdf-3.0.0-nix-proxyvendor-go-modules » ; empreinte égale à celle de X3' : oui ; src = source avec vendor/ : oui ; GOPROXY « file:///nix/store/ciqkgcyx…-traefik-3.0.0-nix-proxyvendor-go-modules »
+  gdp : /nix/store/jn49fyxy…-traefik-3.0.0-nix-proxyvendor.drv ; goModules = ancienne sortie : OUI ; src = source avec vendor/ : oui ; clés qui diffèrent de la recette d'origine : out postBuild src ; GOFLAGS « -trimpath »
+  gdtSource /nix/store/6h1j9ndz…-cdx-temoin-n-gomod12-gdt-source : absente, invalide ; sourceVendor /nix/store/x3kbfndx…-cdx-temoin-n-gomod11-gd3-source : absente, invalide ; fodGd /nix/store/4m57mzi6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules : absente, invalide
+  gdt : nom « cdx-temoin-n-gomod12-gdt-source » ; url « ? » ; empreinte sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; mode « nar »
+  gd5 : nom « cdx-temoin-n-gomod12-gd5-source » ; url « ? » ; empreinte sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ; mode « nar »
+  gd4c : src « /nix/store/h55vdkyi…-cdx-temoin-n-gomod12-gd5-source » ; vendorHash « absente » ; GOFLAGS « -mod=vendor -trimpath »
+  gh2s à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/1jwbqrji…-cdx-temoin-n-gomod11-gh2s-3.0.0.drv  »
+  gh3s à sec : « these 2 derivations will be built:   /nix/store/kykjiv50…-cdx-temoin-n-gosum-t1b-go-modules.drv   /nix/store/da6mrq68…-cdx-temoin-n-gomod11-gh3s-3.0.0.drv  »
+  gk à sec : « this derivation will be built:   /nix/store/cbn7k0xg…-cdx-temoin-n-gomod12-gk-go-modules.drv  »
+  pf0 à sec : « this derivation will be built:   /nix/store/lj34ahji…-cdx-temoin-n-gomod12-pf0-go-modules.drv this path will be fetched (413.8 KiB download, 634.5 KiB unpacked):   /nix/store/x57nz7g9…-source  »
+  gdf à sec : « these 4 derivations will be built:   /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv   /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv   /nix/store/00925bi9…-cdx-temoin-n-gomod11-gd3-source.drv   /nix/store/ljc2i5h5…-cdx-temoin-n-gomod12-gdf-3.0.0-nix-proxyvendor-go-modules.drv  »
+  gdp à sec : « these 4 derivations will be built:   /nix/store/wmfpmkh6…-cdx-temoin-n-gomod9-gd0-3.0.0-go-modules.drv   /nix/store/6llmd85f…-cdx-temoin-n-gomod11-gd2-vendor-modifie.drv   /nix/store/00925bi9…-cdx-temoin-n-gomod11-gd3-source.drv   /nix/store/jn49fyxy…-traefik-3.0.0-nix-proxyvendor.drv  »
+  serveur HTTP de banc, essai sans réseau :
+  serveur HTTP de banc : port 18480 à l'écoute : 1
+  présent : 200 ; absent : 404
+  serveur HTTP arrêté ; port 18480 à l'écoute : 0
+  lignes du journal du serveur : 3
+  ports à l'écoute : 18477 0 ; 18480 0
+[2026-12-02T19:52:46Z] fin du mode sec

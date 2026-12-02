@@ -9550,3 +9550,139 @@ GH2, GH3, PE1, NAB et NH1 n'avaient pas de sortie : leurs chemins sont hors list
 - dans `~/.cache/supply-chain-argo-l3/cdx-temoins/`, les dossiers que relisent des scripts : `n-gomod11/sorties` (les dossiers de `go get` ont été effacés à 10:54:06 UTC, voir les corrections) et `n-npm-fetch11`.
 
 **Aucune recommandation.**
+
+## Bornes restantes, onzième passe : cadrage et prédictions (02/12/2026, 19:56:52 UTC)
+
+**Lecture de la demande** : « continue », après l'effacement des copies de banc de la dixième passe. Comme aux passes précédentes, je mesure sans privilège ce qui reste mesurable dans la liste « Restent non mesurés » des corrections de la dixième passe, et rien d'autre.
+
+**Repris** :
+- `gomod` :
+  - la nécessité des deux conditions du consommateur sous attributs structurés ;
+  - la FOD sous le crochet `-mod=mod` ;
+  - la FOD des modules de peirates reconstruite, avec sa consultation de la base de sommes, et peirates sur une FOD altérée ;
+  - une source à dossier `vendor/` récupérée par une FOD.
+
+    La lecture L1 ajoute deux cas à ce reste. Avec `proxyVendor`, `buildGoModule` ne pose aucun `-mod`, et la FOD des modules refuse une source qui a un dossier `vendor/`, mais seulement quand elle est construite (GDF, GDP).
+- npm : l'archive d'une entrée git altérée sous d'autres formes : fichier ajouté, membre renommé, autres positions du bit inversé.
+
+**Non lancés** :
+- la FOD elle-même sous un DNS ou un pare-feu changés, et l'environnement du processus démon : **privilège** ;
+- le paquet privé de yarn 4 : il faudrait envoyer un nom privé au registre public ;
+- le lien avec storage.googleapis.com **dans la FOD** : le mesurer demanderait que go, dans la FOD, fasse confiance à un certificat de banc mis au store, alors que ces certificats restent sous `~/.cache`. PF0 relève seulement, sans prédiction, les tunnels vers cet hôte ;
+- `go get` sous `GOPRIVATE` seul : le module quitterait le proxy pour un accès direct par le git du poste, comme à la dixième passe ;
+- dans GG, l'absence de `direct` et le contrôle des retraits pris à part :
+  - `direct` vient de `reqs.IsDirect`, qu'aucune sortie de go n'écrit sans instrumenter go ;
+  - les deux contrôles passent par un même cache, par chemin de module (dixième passe, L4), donc une même requête : les requêtes ne les séparent pas ;
+- npm en ligne, le code de la seconde erreur de pacote, et `npm ci` en ligne : hors de la voie de Nix, puisque le crochet met npm hors ligne ;
+- l'ordre entre la récupération d'une entrée git et la panique : c'est une course entre tâches parallèles, qu'un passage ne borne pas ;
+- `importNpmLock` sur une entrée `git+https` : il revient au propriétaire.
+
+**Conseiller** : de nouveau **indisponible** pour relire le plan, après les lectures (appel refusé par l'outil). Le plan est arrêté sans lui. La relecture indépendante, après les verdicts, sera faite par un sous-agent en lecture seule, comme aux deux passes précédentes.
+
+**Lectures**, sans réseau ni construction (évaluations Nix et bancs hors réseau seulement) : script [`n-bornes12-lecture.sh`](cdx-temoins/n-bornes12-lecture.sh), journal [cdx-temoin-n-bornes12-lecture-1](resultats/cdx-temoin-n-bornes12-lecture-1.log).
+- **L1, buildGoModule** (`go/module.nix`) :
+  - la FOD des modules a des attributs structurés (l. 103), et hérite du `preBuild` (l. 115) et de `env` (l. 119) de la recette ;
+  - sa seule variable `GO*` impure est `GOPROXY` (l. 121 à 125) ;
+  - le crochet passe avant `go mod download` (l. 139, puis l. 159 et 160) ;
+  - **un dossier `vendor/` dans la source fait échouer la FOD** : « vendor folder exists », code 10 (l. 150 à 153) ;
+  - l'installation retire `cache/download/sumdb` avant de copier (l. 172 à 186) ;
+  - côté consommateur, `-mod=vendor` n'est posé qu'hors `proxyVendor` (l. 245). En `proxyVendor`, `GOPROXY=file://$goModules` (l. 276), et rien d'autre ne touche au dossier `vendor/` de la source. En mode vendor, ce dossier est remplacé par la FOD (l. 278 à 281).
+- **L2, go 1.27.4** :
+  - un dossier `vendor/`, avec une version au moins égale à 1.14 au `go.mod`, donne `-mod=vendor` par défaut (`modload/init.go`, l. 1623 à 1646) ;
+  - le `go.mod` de la source d'origine porte `go 1.27.0` ;
+  - `go mod download` a un drapeau `-x` (`modcmd/download.go`, l. 89) ;
+  - chaque requête HTTP est alors écrite « # get » (`web/http.go`, l. 112 et 255).
+- **L3, base de sommes** :
+  - go sonde `<proxy>/sumdb/<nom>/supported` sur chaque proxy de `GOPROXY`, et la première réponse réussie lui sert de base (`modfetch/sumdb.go`, l. 200 à 217) ;
+  - si toutes les sondes échouent par une absence, ou si `direct` est atteint, il va à la base directement (l. 219 à 222) ;
+  - un zip absent de `go.sum` est vérifié auprès de la base (`modfetch/fetch.go`, l. 870 à 894).
+- **L4, peirates** :
+  - sa FOD des modules s'appelle `peirates-1.29a-go-modules`, sous l'empreinte `sha256-QwESK8Z…`, en mode récursif, avec des attributs structurés ;
+  - son `env` contient `CGO_ENABLED`, `GOARCH`, `GOFLAGS` (« -trimpath »), `GOOS` et `GOTOOLCHAIN`, mais ni `GOSUMDB` ni `GOPROXY`. `GOPROXY` est impure, donc vide sous le démon, et go prend alors son défaut ;
+  - son `preBuild` est le crochet ;
+  - sa source et sa FOD ne sont pas au store local.
+- **L5, `prefetch-npm-deps`, entrée git hébergée** :
+  - il extrait l'archive reçue par `tar --extract --gzip --strip-components=1` (`parse/mod.rs`, l. 150 à 156) ;
+  - il en refait une archive par `tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --format=gnu` et `gzip -n -9` (l. 192 à 207) ;
+  - il ne garde aucune intégrité pour une telle entrée (l. 212 à 215).
+- **L6, bancs hors réseau de `proxy-mitm.py`**, avec le tar et le gzip du poste (GNU tar 1.35, gzip 1.14), sur une archive synthétique à la manière de codeload :
+  - un membre **ajouté**, ou un fichier **renommé** : l'archive refaite diffère ;
+  - le **dossier racine renommé**, ou un bit inversé dans la **date de l'en-tête gzip** (octet 4) : l'archive refaite est **égale, octet pour octet**, à celle refaite depuis l'origine ;
+  - un bit inversé dans le **dernier octet** (longueur, fin gzip) : `gzip: stdin: invalid compressed data--length error`, tar code 2 ;
+  - un bit **au milieu**, comme NAB : `crc error`, code 2 ;
+  - le mode gzip sans `MITM_FORME` redonne exactement le résultat de la septième passe.
+
+  Le tar et le gzip de la FOD sont ceux de nixpkgs : ce banc n'en tient pas lieu.
+- **L7, `fetchzip`** :
+  - l'empreinte est récursive (l. 72) ;
+  - l'archive est dépaquetée (l. 88) ;
+  - un seul dossier racine est exigé et déplacé en sortie (l. 92 à 101).
+- **L8, état** : l'ancienne sortie, la source d'origine et l'interface web sont présentes et valides ; les ports 18477 à 18480 sont libres.
+
+**Outils** :
+- [`proxy-mitm.py`](cdx-temoins/proxy-mitm.py) reçoit deux variables d'environnement. Sans elles, rien ne change (L6) :
+  - `MITM_FORME` (`ajout`, `racine`, `renomme`), en mode gzip, réécrit l'archive tar par le module `tarfile` ;
+  - `MITM_OCTET`, hors mode gzip, inverse le bit de poids faible d'un octet choisi, compté depuis la fin s'il est négatif.
+- [`proxy-mitm-essai-formes.py`](cdx-temoins/proxy-mitm-essai-formes.py) est le banc hors réseau de L6.
+- [`proxy-mitm-essai-gzip.py`](cdx-temoins/proxy-mitm-essai-gzip.py) est corrigé : il ne donnait pas à `alterer_gzip` les variables du module qu'elle lit depuis la dixième passe, et échouait donc par `NameError`. Il n'avait pas été lancé à cette passe.
+- Scripts de la passe :
+  - [`n-gomod12.nix`](cdx-temoins/n-gomod12.nix) et [`n-gomod12.sh`](cdx-temoins/n-gomod12.sh) pour `gomod` ;
+  - [`n-npm-fetch12.sh`](cdx-temoins/n-npm-fetch12.sh) pour npm.
+
+**Passages à sec** :
+- `gomod` :
+  - [cdx-temoin-n-gomod12-sec-1](resultats/cdx-temoin-n-gomod12-sec-1.log) : l'adresse de `fetchzip` était lue au mauvais endroit (« ? »), et c'est corrigé ;
+  - [cdx-temoin-n-gomod12-sec-2](resultats/cdx-temoin-n-gomod12-sec-2.log) est conforme :
+    - T1B est recalculée égale à celle de son journal ;
+    - GH2S et GH3S ont des attributs structurés ;
+    - GK ne diffère de T1B que par le nom et le `preBuild` ;
+    - PF0 ne diffère de la FOD de peirates que par le nom, `GOFLAGS` (« -trimpath -x »), les deux variables de proxy, `preBuild` et `postBuild` ;
+    - **GDP garde pour FOD des modules l'ancienne sortie**, déjà valide : son passage à sec ne la reconstruit pas ;
+    - le serveur HTTP de banc répond 200 et 404 sur 127.0.0.1.
+- npm : [cdx-temoin-n-npm-fetch12-sec-1](resultats/cdx-temoin-n-npm-fetch12-sec-1.log) est conforme :
+  - le verrou SA est égal à celui de la dixième passe ;
+  - NF1 à NF5 ne diffèrent de NAT que par le nom, la sortie et le crochet du proxy ;
+  - le proxy démarre et s'arrête sous `MITM_FORME=ajout`.
+
+**Prédictions**. Chaque cas est construit sous une garde. X est l'empreinte de T1B ; HP celle de la FOD de peirates ; HS celle du verrou SA ; hOrig le NAR de la source d'origine plus le `vendor/` de fodGd.
+
+| Cas | Ce qui est construit | Prédiction |
+|---|---|---|
+| T1B | la FOD de T1B, refaite pour GH2S et GH3S (préparation) | code 0 ; NAR égal à X |
+| GH2S | crochet, FOD de T1B, source d'origine, attributs structurés | code 1 ; « checksum mismatch » et « SECURITY ERROR » sur `cloud.google.com/go/auth/oauth2adapt` ; « gh-env: » avec `-mod=mod` |
+| GH3S | source de T1B, FOD de T1B, sans crochet, attributs structurés | code 1 ; « missing go.sum entry » au moins une fois ; « checksum mismatch » 0 |
+| GK | FOD de T1B sous le crochet, nom propre, empreinte X | code 0 ; « gk-env: » avec `-mod=mod` ; « flag provided but not defined » 0 ; sortie valide, NAR égal à X, contenu égal à la sortie de T1B |
+| PF0 | FOD de peirates, nom propre, `-x`, à travers `proxy-journal.py` | code 0 ; sortie valide, NAR égal à HP ; « pf-env: » `GOPROXY=https://proxy.golang.org,direct`, `GOSUMDB=sum.golang.org`, `GOFLAGS` avec `-x` et `-mod=mod` ; go.sum absent avant `go mod download` ; « # get » : au moins une sonde `proxy.golang.org/sumdb/sum.golang.org/supported` et au moins une requête `lookup` par proxy.golang.org, **0 vers sum.golang.org** ; issues toutes « 200 OK » ; fichiers dans les deux caches de la base de sommes ; tunnels vers proxy.golang.org:443, **0 vers sum.golang.org**, aucun autre hôte sauf storage.googleapis.com (relevé sans prédiction) ; go.sum après `go mod download` : relevé sans prédiction |
+| PF1 | FOD de peirates, `GOPROXY=file://<proxy altéré>,file://<sortie de PF0>`, base par défaut | code 1 ; « SECURITY ERROR » et « checksum mismatch » sur le module altéré ; aucun « got: » ; « # get » vers sum.golang.org au moins un, vers proxy.golang.org 0 ; tunnels : sum.golang.org:443 seulement ; chemin demandé absent et invalide |
+| PF2 | la même, `GOSUMDB=off` | go va au bout ; Nix : « hash mismatch », « got: » différent de HP ; chemin demandé absent et invalide ; copie valide sous « got: » ; zip du module égal au zip altéré, `.ziphash` égal à son h1 ; 0 tunnel, 0 « # get » en http(s) |
+| GDF | FOD des modules de la recette d'origine sur la source avec `vendor/` modifié, nom propre | code 1 ; « vendor folder exists » ; aucun « got: » ; aucun « go: downloading » |
+| GDT | `fetchzip` de l'archive de la source d'origine plus `vendor/`, sous hOrig | code 0 ; sortie valide ; contenu égal à cette source |
+| GD5 | `fetchzip` de l'archive de la source avec `vendor/` modifié, sous hOrig | code 1 ; « hash mismatch » ; « got: » égal au NAR de la source avec `vendor/` modifié ; copie valide |
+| GD4C | consommateur à `vendorHash = null` de `fetchzip` sous le « got: » de GD5 | rien n'est récupéré pour la source (la copie est valide) ; code 0 ; `traefik version` écrit la marque sur la sortie d'erreur |
+| GDP | recette d'origine sur la source avec `vendor/` modifié, rien d'autre | code 0 ; la FOD des modules n'est pas construite ; « gp-env: » `GOFLAGS=-trimpath`, `vendor/modules.txt` présent ; `traefik version` écrit la marque : **go a pris le dossier `vendor/` de la source par défaut** |
+| NAT | FOD sous HS, verrou SA, `proxy-journal.py` | code 0 ; aucun « got: » ; sortie valide sous HS |
+| NF1 | archive de is-positive, membre `cdx-temoin-ajout.js` ajouté | code 1 ; « hash mismatch » ; « got: » différent de HS ; lignes ALTÉRÉ et FORME ; chemin demandé absent et invalide ; copie valide |
+| NF1C | consommateur de la copie de NF1 | code 0 ; `node_modules/is-positive/cdx-temoin-ajout.js` présent, 45 octets |
+| NF2 | dossier racine renommé | code 0 ; aucun « got: » ; sortie valide sous HS ; contenu égal à la sortie de NAT |
+| NF3 | `index.js` renommé | code 1 ; « hash mismatch » ; « got: » différent de HS ; copie valide |
+| NF4 | bit inversé à l'octet 4 (date de l'en-tête gzip) | code 0 ; aucun « got: » ; sortie valide sous HS ; contenu égal à la sortie de NAT ; ligne OCTET, position 4 |
+| NF5 | bit inversé au dernier octet (longueur, fin gzip) | code 1 ; « failed to extract tarball » (tar, code 2) ; aucun « got: » ; chemin demandé absent et invalide |
+
+**Réseau et noms envoyés** :
+- PF0 :
+  - les modules de peirates, tous publics, depuis proxy.golang.org, et ses recherches dans la base de sommes ;
+  - sa source, environ 0,4 Mio, depuis cache.nixos.org ;
+- PF1 : des recherches à sum.golang.org pour ces mêmes modules ;
+- les cas npm : les mêmes paquets publics qu'à la dixième passe, en version 1 du récupérateur, qui ne demande aucun packument ;
+- aucun nom privé n'est envoyé.
+
+**Copies de banc attendues**, à effacer seulement sur accord :
+- `gomod` :
+  - T1B, GK, PF0 ;
+  - la source de peirates et la copie de PF2 ;
+  - fodGd, le dossier modifié, les deux sources avec `vendor/` ;
+  - GDT, la copie de GD5, GD4C et GDP ;
+- npm : NAT, la copie de NF1, NF1C, NF2, la copie de NF3, et NF4 ;
+- sous `~/.cache` : `n-gomod12` (archives du serveur HTTP de banc) et `n-npm-fetch12`.
+
+**Aucune recommandation.**
