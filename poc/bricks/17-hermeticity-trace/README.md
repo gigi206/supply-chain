@@ -171,6 +171,8 @@ Lectures faites le 03/12/2026 dans le dépôt seul, après le choix « Essai com
 
 *Retouche* : le commit d'inscription du choix (`f5dc4daf`) écrivait « un redémarrage de kube-apiserver » pour la voie « politiques ». Pose et retrait comptés, ce sont deux ; le paragraphe du choix est corrigé.
 
+*Additif du 03/12/2026* : la question de la voie a d'abord été posée sans recommandation. Le propriétaire a répondu par une question, « que recommande l'advisor ? » (2026-12-03T22:07:38Z, heure du message dans le journal de la session, tronquée à la seconde). **Recommandation du conseiller, donnée à cette demande : la voie « politiques ».** Elle s'appuie sur des lectures du dépôt, pas sur des mesures. Elle offre un point d'arrêt après le noyau, sans politique ni handler des cinq tâches touchés. La bascule touche la chaîne de preuve : un build d'`el-forgejo` serait signé `kata` sous un autre noyau, sans que la porte le voie. Les poses de la voie « politiques » ont un précédent (`etape_h1_api` de la 08c). Limites : plus d'accords, dont deux redémarrages de `rke2-server` en zone de confiance ; aucun contrôle lu ne relève l'écart des règles pendant l'essai, donc le retrait et le contrôle du retour à l'état versionné iront dans les prédictions et le script ; noyau hors de `/opt/kata` non lu ; état du cluster non relu. Aucune décision n'est inscrite.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
