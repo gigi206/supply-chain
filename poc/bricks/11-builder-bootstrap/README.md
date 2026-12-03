@@ -415,11 +415,12 @@ Temps : 3 h 5 min 11 s, pour un seuil de 3 pw à la règle des 2×.
 
 ## Décision sur le point 1 (03/12/2026)
 
-**« Binaire = amont »**, verbatim : c'est la réponse du propriétaire, reçue à 2026-12-03T16:26:58Z, à la question « Que doit prouver « reconstruite » pour Tekton, Conforma et Zot ? ». L'option disait : binaire identique au bit près à celui de l'amont, aux digests épinglés.
+**« Binaire = amont »**, verbatim : c'est la réponse du propriétaire, reçue à 2026-12-03T16:26:58Z, à la question « Que doit prouver « reconstruite » pour Tekton, Conforma et Zot ? ». L'option, telle qu'affichée : « mesuré pour 14 binaires sur 15. À mon avis, sans que ce soit tranché, les images épinglées restent alors en place, et il n'y a rien à signer ni à remplacer. Restent `ec`, et la question de savoir où s'arrête la reconstruction ».
 
 **Ce qui en découle, à la lettre de l'option** :
 
-- pour Tekton (13 binaires) et Zot, la clause « reconstruites depuis les sources » est **mesurée** (J2 à J4) ;
+- la clause « reconstruites depuis les sources » est **mesurée pour le binaire** de Tekton (13 images) et de Zot (J2 à J4). Pour les images de Tekton, le reste dépend du point 2, laissé ouvert par l'option ;
+- *point 4, lecture de la session, non tranché explicitement* : Zot tourne en binaire, donc sa clause est couverte ;
 - **Conforma (`ec`) ne l'est pas** ;
 - *lecture de la session, non tranchée* : les images épinglées restent en place, et rien n'est à signer ni à remplacer pour ces outils. L'action du doc 04 (§5, ligne 196 : « puis les signer avec notre clé et inscrire leur provenance ») n'est pas réécrite. Si elle doit changer, c'est au propriétaire de le dire.
 
@@ -428,6 +429,7 @@ Temps : 3 h 5 min 11 s, pour un seuil de 3 pw à la règle des 2×.
 - le point 2, où s'arrête la reconstruction (couches de base, données de ko, busybox) ;
 - le point 3, la clause « Go StageX » ;
 - le point 5, Conforma ;
+- le point 4, sauf la lecture de la session ci-dessus ;
 - les points 6 et 7, renvois hérités et mise en service.
 
 La décision vaut pour les outils amont ; les images mock et sbuild restent jugées sous les lectures 2 et 3.
