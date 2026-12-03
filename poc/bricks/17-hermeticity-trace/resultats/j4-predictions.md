@@ -2,7 +2,7 @@
 
 Objet : première étape de la voie « politiques » (réponse du propriétaire à 2026-12-03T22:17:08Z). Elle dit si le noyau `-debug` livré par l'archive Kata 4.3.1 démarre sous Kata et expose BTF, sans toucher aux politiques ni au handler `kata` des cinq tâches. Si BTF n'apparaît pas, l'essai complet s'arrête là.
 
-Accord : **aucun pour l'instant**. J4 attend un accord nommé. Le script serait écrit après l'accord et commité avant le passage.
+Accord : « Lance J4 (Recommandé) », réponse du propriétaire à 2026-12-03T22:21:50Z. Prédictions écrites et commitées avant la question, inchangées ; script [`j4-noyau.sh`](../j4-noyau.sh) écrit après l'accord et commité avant le passage, avec le fichier d'appoint et la RuntimeClass d'essai ([`essai/`](../essai/)). Avant l'accord : J4 attendait un accord nommé.
 
 *Retouches après relecture du conseiller, avant la question* (le commit précédent portait la première version) : témoin du noyau démarré (argument `-kernel` de QEMU), compte exact des pods (quatre, dont un avant la pose), dry-run serveur avant tout ssh, branches d'échec, `DISTRO=rke2` exigé, P8 jugée par comptage.
 
