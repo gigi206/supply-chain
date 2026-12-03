@@ -1,0 +1,11 @@
+# j2-reposync-banc.sh, début 2026-12-03T09:16:14Z
+OK   reposync.py de b-all : c0aa7f77…
+sortie : ~/.cache/supply-chain-poc/14/j2/reposync-banc-20261203T091614Z
+source : ~/.cache/supply-chain-poc/05/m1b-repro3-20261118T201556Z/racine/m/depot ; 222 rpm ; repomd.xml sha256 239a5a71c887d4370228ffdff016517282086f19de93418ee740482c089be164
+dnf reposync : code 0 en 14 s ; 224 lignes de sortie
+  (80/222): libgpg-error-1.42-5.el9.x86_64.rpm     70 MB/s | 211 kB     00:00    
+copie : 222 rpm ; métadonnées : 152feb18d71a8880aff41cce804bf2a6949dba4955aa62014d9a8e446345ddd7-filelists.xml.gz 82ecf122061ff6969c76ee80363011022d54941e70d22f4b81268832dea2181d-primary.xml.gz 8d40856db0aeb2f1ee4aaa49b2ef7342279da1473825c08bb45f8014975b376e-other.xml.gz repomd.xml 
+repomd.xml de la copie : sha256 239a5a71c887d4370228ffdff016517282086f19de93418ee740482c089be164 ; égal à la source
+rpm de la source retrouvés identiques dans la copie : 222 sur 222
+arbre de b-all intact : 0 entrée(s) dans /mnt, /srv et /tmp hors espace de noms
+# fin 2026-12-03T09:16:30Z

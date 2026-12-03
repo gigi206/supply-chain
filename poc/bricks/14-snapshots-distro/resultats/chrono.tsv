@@ -39,3 +39,7 @@
 14 J2 relevé complémentaire	2026-12-03T09:03:09Z	j2-pulp-forme.sh sante (09:02:44Z-09:03:09Z), relecture hors ligne 09:03:33Z
 14 J2 verdicts proposés	2026-12-03T09:03:58Z	README, docs/03
 14 J2 verdicts repris	2026-12-03T09:07:33Z	grille incomplète, deux lectures de pulp-oci-images, paquets trixie (09:07:16Z)
+14 J2 réponse « Risqué » (pulp-oci-images)	2026-12-03T09:12:24Z	heure du message dans le journal de la session
+14 J2 verdict pulp-oci-images inscrit	2026-12-03T09:12:50Z	doc 04, projects.tsv, README, docs/03
+14 J2 reposync hors ligne	2026-12-03T09:16:30Z	j2-reposync-banc.sh (09:16:14Z-09:16:30Z)
+14 J2 question de la forme	2026-12-03T09:16:51Z	ordre changé après relecture du conseiller

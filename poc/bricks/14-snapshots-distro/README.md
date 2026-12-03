@@ -319,3 +319,29 @@ Aucun verdict « Sain » ne peut donc être proposé sur ces seules mesures. Pou
 - **« À surveiller »** : l'image est admise pour le banc seulement, par digest, sans signature établie, avec le défaut de licence consigné. Suivraient une lecture du registre et les verdicts de ce qu'elle embarque (CentOS Stream 10, PGDG).
 
 Les verdicts de valkey, nginx et PostgreSQL suivront, un par un. La question de la forme suivra aussi, et elle proposera de nouveau « reposync seul » : « Banc des deux » a été choisi avant que ce prix ne soit connu.
+
+**Verdict de pulp-oci-images inscrit** (2026-12-03T09:12:50Z) : « Risqué », verbatim, réponse reçue à 2026-12-03T09:12:24Z à la question « Quel verdict inscrit-on au doc 04 pour pulp-oci-images ? ».
+- Il est porté au doc 04 (§3, avec la lecture pondérée et le motif de licence) et ajouté à `projects.tsv`.
+- L'image est écartée : si Pulp reste au banc, il passera par un venv et des services installés par la session.
+- **Ordre changé** (après relecture du conseiller) : la forme est demandée avant les verdicts de valkey, nginx et PostgreSQL. Ces verdicts n'ont d'objet que si Pulp reste au banc.
+
+## J2 : premier passage réel de reposync, hors ligne (note de 2026-12-03T09:16:51Z)
+
+[`j2-reposync-banc.sh`](j2-reposync-banc.sh), sans accord : aucune requête réseau, rien d'installé ([journal](resultats/j2-reposync-banc.log)).
+- **Conditions** : `dnf reposync --download-metadata --gpgcheck` dans la racine `b-all` de la 05, sous `unshare -n`. La source est le dépôt local du troisième banc de M1b (les 222 rpm de la fermeture, repodata de createrepo_c), montée en lecture seule. Rien n'est écrit dans l'arbre de la 05 (sortie et tmpfs dans l'espace de noms).
+- **Résultat** : code 0 en 14 s. Le `repomd.xml` de la copie est **identique** à celui de la source. Les **222 rpm sont identiques**, et les trois fichiers de métadonnées sont copiés sous leur nom.
+- **Non prouvé** : la conservation du `repomd.xml.asc`, absent de cette source ; le refus d'un rpm altéré par `--gpgcheck` (aucun témoin) ; le passage des métadonnées de modules. Tous trois relèvent du banc sur extras et du passage « métadonnées seules ».
+
+**Question au propriétaire** (« Comment poursuit-on le banc des outils ? ») :
+- **reposync d'abord, Pulp décidé sur son résultat** (recommandé par la session). Pulp reviendrait au banc si l'une de ces conditions, écrites avant le banc sur extras, se réalise :
+  1. le `repomd.xml` et le `repomd.xml.asc` de Rocky ne sont pas copiés à l'identique ;
+  2. un rpm altéré n'est pas écarté par `--gpgcheck` ;
+  3. les métadonnées de modules d'AppStream ou de CRB ne passent pas dans le passage « métadonnées seules » ;
+  4. la copie ne peut pas être figée par un manifeste sha256 de tous ses fichiers, vérifié avant J4.
+
+  Prix : une question de plus plus tard, et Pulp ne serait jamais mesuré si reposync tient.
+- **reposync seul** : prix, l'ADR 0002 est écrit sans mesure de Pulp, et `pulp_go` n'a pas de place.
+- **Pulp gardé au banc dès maintenant** : prix, sous accord à chaque étape :
+  - une lecture externe de ce qu'il faut pour l'installer hors conteneur, et des cinq critères du doc 04 non lus ;
+  - un verdict par service établi comme nécessaire (PostgreSQL à ce jour) ;
+  - des installations système.
