@@ -191,11 +191,11 @@ Les autres renvois du dépôt au doc 04 par numéro de ligne ne sont pas recalé
 | Chains v0.29.9 | 1.26.10 | oui (1.26.10, 1.26.11) |
 | Triggers v0.37.2 | 1.26.10 | oui (1.26.10, 1.26.11) |
 | conforma/cli v0.10.42 | 1.26.7 | oui |
-| Pipelines v1.15.5 | 1.27.3 | non par mise ; **go1.27.3 déjà local** (voir plus bas) |
+| Pipelines v1.15.5 | 1.27.3 | oui : module go1.27.3 de mise (tâche `outils:go-1.27`, brique 03), employé en J3 ; l'archive `go-dl` de la 08 en est une autre copie |
 
 *Annotation du 03/12 (après J2)* : sous la lecture « identique à l'amont », ce tableau ne dit rien d'utile. C'est le buildinfo du binaire officiel qui fixe le Go, pas la directive `go` : Chains déclare 1.26.10 et sort en go1.27.1. Les Go réels sont dans l'inventaire plus bas.
 
-| Zot v2.1.22 | 1.27.0 | non par mise ; **go1.27.3 déjà local** |
+| Zot v2.1.22 | 1.27.0 | oui : go1.27.3 de mise (le binaire officiel est en go1.27.1, voir l'inventaire) |
 
 Le plancher 1.27 ne touche donc que deux cibles sur cinq, et un Go 1.27.3 est déjà sur l'hôte. Que le même Go suffise à reproduire les binaires officiels n'est pas mesuré : la version de Go des binaires officiels n'est pas lue.
 
@@ -325,7 +325,7 @@ Choix du propriétaire : « Triggers et Pipelines », verbatim, réponse reçue 
 
 - **Script** : [`j3-tekton.sh`](j3-tekton.sh), même méthode que J2.
 - **Prédictions** : [`j3-predictions.md`](resultats/j3-predictions.md).
-- **Étape `officiel`, faite sur l'hôte seul** : les 12 binaires officiels sont lus dans le cache OCI local, conformes à leurs digests. Arbres propres, aucun `-ldflags`, go1.27.3 pour Pipelines et go1.27.1 pour Triggers, deux Go déjà locaux.
+- **Étape `officiel`, faite sur l'hôte seul** : les 12 binaires officiels sont lus dans le cache OCI local, conformes à leurs digests. Arbres propres, aucun `-ldflags` enregistré (non concluant avec `-trimpath`), go1.27.3 pour Pipelines et go1.27.1 pour Triggers, deux Go déjà locaux.
 - **Banc de profondeur, hors réseau** : un clone de profondeur 1 de la source de Chains, aux options exactes de `sources`, redonne `c564579f…`. Le risque R4 est levé.
 - **Étape `sources` durcie** : git sans configuration de l'hôte ni identifiants, commit contrôlé contre `vcs.revision`, étiquette décrite sans vérification de signature.
 - **Images de base** : 6 couches autres que la dernière, distinctes sur les 12 images, non traitées.
@@ -339,11 +339,11 @@ Passage lancé sur « Lance J3 », verbatim, réponse reçue à 2026-12-03T15:29
 - **Étiquettes légères**, sans signature.
 - **Reconstruction** des 12 binaires hors réseau (go1.27.3 et go1.27.1), puis comparaison : **identiques au bit près**, buildinfo complets égaux. Pipelines : `controller`, `entrypoint`, `events`, `nop`, `resolvers`, `sidecarlogresults`, `webhook`, `workingdirinit`. Triggers : `controller`, `eventlistenersink`, `interceptors`, `webhook`.
 
-Avec Chains (J2), **les 13 binaires Go des images de Tekton en service sont reproduits au bit près** depuis leurs étiquettes, pour les digests épinglés par la 08. Le cluster n'est pas relu le 03/12.
+Avec Chains (J2), **le binaire `ko-app/*` de chacune des 13 images de Tekton est reproduit au bit près** depuis son étiquette, pour les digests épinglés par la 08. Les autres couches ne sont pas reconstruites, et le cluster n'est pas relu le 03/12. Les étiquettes étant légères, la source n'est authentifiée que par GitHub et par l'identifiant du commit.
 
 **Restent hors de J3** :
 
-- les images de base, soit 6 couches distinctes plus celles de Chains ;
+- les couches autres que le binaire : 3 couches de base (`static-base` dans 12 images, `tini-git` en deux couches pour `resolvers`) et 4 couches de données de ko (`var/run`). Classement dans [`j3-predictions.md`](resultats/j3-predictions.md), section « Compléments » ;
 - l'image busybox ;
 - la provenance des Go employés (modules de proxy.golang.org vérifiés par sum.golang.org, sans `.asc`) ;
 - la clause « Go StageX » ;
@@ -351,3 +351,5 @@ Avec Chains (J2), **les 13 binaires Go des images de Tekton en service sont repr
 - toute image reconstruite, signée ou mise en service.
 
 Détail dans [`j3-predictions.md`](resultats/j3-predictions.md).
+
+**Zot et ec, d'après les compléments** : tous deux sont strippés, donc construits avec des `-ldflags` que le buildinfo n'inscrit pas. zot porte en plus `-buildmode=pie`, onze `-tags` et `GOEXPERIMENT=jsonv2`. Leur recette est à lire dans leurs sources au tag.

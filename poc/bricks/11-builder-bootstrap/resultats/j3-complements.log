@@ -1,0 +1,24 @@
+# j3-complements.sh, 2026-12-03T15:35:56Z (hôte seul, sans réseau)
+## 1. -ldflags et -trimpath (go1.27.3)
+options [-trimpath] -ldflags "-s -w -X main.v=1" : lignes build inscrites : -buildmode=exe -compiler=gc -trimpath=true CGO_ENABLED=0 GOARCH=amd64 GOOS=linux GOAMD64=v1 
+options [sans -trimpath] -ldflags "-s -w -X main.v=1" : lignes build inscrites : -buildmode=exe -compiler=gc -ldflags="-s -w -X main.v=1" CGO_ENABLED=0 GOARCH=amd64 GOOS=linux GOAMD64=v1 
+## 2. zot et ec (mise) : lignes build complètes, table des symboles
+zot : -buildmode=pie -compiler=gc -tags=events,imagetrust,lint,metrics,mgmt,profile,scrub,search,sync,ui,userprefs -trimpath=true CGO_ENABLED=0 GOARCH=amd64 GOEXPERIMENT=jsonv2 GOOS=linux GOAMD64=v1 vcs=git vcs.revision=6bbc7e56db2b7a64eee589324efe5813245e3a28 vcs.modified=false 
+zot : stripped ; sections .symtab : 0
+ec : -buildmode=exe -compiler=gc -trimpath=true CGO_ENABLED=0 GOARCH=amd64 GOOS=linux GOAMD64=v1 vcs=git vcs.revision=5d22a0b518446fb00a5fc0fd81430866b385c9b8 vcs.modified=false 
+ec : stripped ; sections .symtab : 0
+## 3. couches autres que la dernière, sur les 13 images de Tekton (Chains compris)
+        1 manifeste workingdirinit-0c558922ec6a1b739e550e349f2d5fc1:v1.15.5 : annotations {"org.opencontainers.image.base.digest":"sha256:85e381749b4d05d364af77eeb6189782a580b5c39b9dffc717df5e676dc9b4b7","org.opencontainers.image.base.name":"ghcr.io/tektoncd/pipeline/combined-base-image@sh
+        1 manifeste webhook-dd1edc925ee1772a9f76e2c1bc291ef6:v0.37.2 : annotations {"org.opencontainers.image.base.digest":"sha256:85e381749b4d05d364af77eeb6189782a580b5c39b9dffc717df5e676dc9b4b7","org.opencontainers.image.base.name":"ghcr.io/tektoncd/plumbing/static-base@sha256:e15
+        1 manifeste webhook-d4749e605405422fd87700164e31b2d1:v1.15.5 : annotations {"org.opencontainers.image.base.digest":"sha256:85e381749b4d05d364af77eeb6189782a580b5c39b9dffc717df5e676dc9b4b7","org.opencontainers.image.base.name":"ghcr.io/tektoncd/plumbing/static-base@sha256:e15
+couche 250c06f7c38e : 127 octets ; images : 3 ; premier niveau : var var/run 
+couche 279f4cbabb93 : 14202422 octets ; images : 6 ; premier niveau : var var/run 
+couche 32f85ef326f5 : 6170703 octets ; images : 1 ; premier niveau : etc/ etc/apk lib/ lib/apk sbin/ sbin/tini usr/ usr/bin 
+couche b8cbc0e1d306 : 14442059 octets ; images : 3 ; premier niveau : var var/run 
+couche bf5998ea3644 : 310232 octets ; images : 12 ; premier niveau : bin dev dev/console dev/null dev/random dev/urandom dev/zero etc 
+couche deef28583639 : 32165776 octets ; images : 1 ; premier niveau : var var/run 
+couche fe07684b16b8 : 3796846 octets ; images : 1 ; premier niveau : bin/ bin/arch bin/ash bin/base64 bin/bbconfig bin/busybox bin/cat bin/chattr 
+## 4. go1.27.3 employé en J3 : module de mise (tâche outils:go-1.27)
+ziphash : h1:r0ub+FnqzZxoWm/dSUOI9DcIqYWn/mNYGFJcv7PyBzs=
+trace sumdb : golang.org/toolchain v0.0.1-go1.27.3.linux-amd64 h1:r0ub+FnqzZxoWm/dSUOI9DcIqYWn/mNYGFJcv7PyBzs=
+# fin, 2026-12-03T15:35:59Z

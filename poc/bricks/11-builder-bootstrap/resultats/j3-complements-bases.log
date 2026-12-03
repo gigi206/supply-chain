@@ -1,0 +1,14 @@
+# bases déclarées (annotation org.opencontainers.image.base.name) des 13 images de Tekton, 2026-12-03T15:36:11Z, hôte seul
+chains/controller:v0.29.9	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+pipeline/controller:v1.15.5	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+pipeline/entrypoint:v1.15.5	ghcr.io/tektoncd/pipeline/combined-base-image@885eed077be3…	3 couches
+pipeline/events:v1.15.5	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+pipeline/nop:v1.15.5	ghcr.io/tektoncd/pipeline/combined-base-image@885eed077be3…	3 couches
+pipeline/resolvers:v1.15.5	ghcr.io/tektoncd/plumbing/tini-git@2c18f0b3ed43…	4 couches
+pipeline/sidecarlogresults:v1.15.5	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+pipeline/webhook:v1.15.5	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+pipeline/workingdirinit:v1.15.5	ghcr.io/tektoncd/pipeline/combined-base-image@885eed077be3…	3 couches
+triggers/controller:v0.37.2	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+triggers/eventlistenersink:v0.37.2	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+triggers/interceptors:v0.37.2	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches
+triggers/webhook:v0.37.2	ghcr.io/tektoncd/plumbing/static-base@e150c89001e3…	3 couches

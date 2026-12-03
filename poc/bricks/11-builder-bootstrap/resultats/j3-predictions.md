@@ -10,7 +10,7 @@ Journaux : [`j3-officiel-passage1.log`](j3-officiel-passage1.log), puis [`j3-off
 
 - **Pipelines** (8 binaires) : go1.27.3, `vcs.revision=7c7d6de97aae…`.
 - **Triggers** (4 binaires) : go1.27.1, `vcs.revision=799a5fbb9c58…`, `DefaultGODEBUG` déduit par Go.
-- **Les 12** : `-trimpath=true`, `CGO_ENABLED=0`, `GOAMD64=v1`, **`vcs.modified=false`**, **aucun `-ldflags`**, modules embarqués (aucune somme `h1:`, inventaire).
+- **Les 12** : `-trimpath=true`, `CGO_ENABLED=0`, `GOAMD64=v1`, **`vcs.modified=false`**, aucun `-ldflags` **enregistré**, modules embarqués (aucune somme `h1:`, inventaire). *Correction du 03/12 : avec `-trimpath`, Go n'inscrit pas les `-ldflags` ([`j3-complements.log`](j3-complements.log), section 1). L'absence n'est donc pas concluante ; c'est l'égalité au bit près qui tranche.*
 
 ## Ce que le passage touchera
 
@@ -48,3 +48,26 @@ D'un trait, de 15:29:34Z à 15:31:32Z. Journaux : [officiel](j3-officiel.log), [
 | R3 | **Tenue** : `bilan : 12 binaires identiques au bit près sur 12`, buildinfo complets égaux pour chacun |
 | R4 | Levée avant le passage (banc de profondeur) ; confirmée par R3 |
 | R5 | **Tenue** : configuration git effective vide avant le clone. Les étiquettes `v0.37.2` et `v1.15.5` sont des étiquettes **légères** (objet `commit`), sans bloc de signature : il n'y a pas de signature d'étiquette à vérifier |
+
+## Compléments locaux, après relecture du conseiller (qui a eu lieu après le commit `e380724d`)
+
+Journaux : [`j3-complements.sh`](../j3-complements.sh) et [`j3-complements.log`](j3-complements.log) (15:35:56Z) ; [`j3-complements-bases.log`](j3-complements-bases.log) (15:36:11Z). Hôte seul, sans réseau.
+
+1. **`-ldflags` et `-trimpath`** : un programme d'une ligne, construit en go1.27.3 avec `-ldflags "-s -w -X main.v=1"`. Avec `-trimpath`, aucune ligne `-ldflags` dans le buildinfo ; sans `-trimpath`, la ligne y est. « Aucun `-ldflags` » ne veut donc rien dire pour des binaires construits avec `-trimpath`.
+2. **zot et ec** (mise) : tous deux **strippés** (aucune section `.symtab`), donc construits avec des `-ldflags` non inscrits.
+   - zot : `-buildmode=pie`, `-tags=events,imagetrust,lint,metrics,mgmt,profile,scrub,search,sync,ui,userprefs`, `GOEXPERIMENT=jsonv2`.
+   - ec : `-buildmode=exe`.
+   - Leur recette complète est à lire dans leurs sources au tag (Makefile, workflow de release).
+3. **Couches des 13 images de Tekton.** Chaque manifeste porte l'annotation `org.opencontainers.image.base.name`, avec trois bases épinglées par digest :
+   - **`static-base@e150c890…`** : 9 images ;
+   - **`combined-base-image@885eed07…`** : `entrypoint`, `nop` et `workingdirinit`, épinglée par digest dans l'image, alors que le `.ko.yaml` du tag dit `:latest` ;
+   - **`tini-git@2c18f0b3…`** : `resolvers`.
+
+   Classement des couches autres que la dernière :
+   - **base** : `bf5998ea3644` (310 232 octets, `bin`, `dev`, `etc`…), dans 12 images ; `fe07684b16b8` (busybox) et `32f85ef326f5` (tini, apk), dans `resolvers` seulement ;
+   - **données de ko sous `var/run`** (kodata) : `250c06f7c38e`, `279f4cbabb93`, `b8cbc0e1d306` et `deef28583639` (Chains), de 127 octets à 32 Mo, propres à chaque dépôt.
+
+   « Ce sont les images de base » était inexact : 3 couches de base et 4 couches de données de ko.
+4. **go1.27.3 employé en J3** : c'est le module `golang.org/toolchain` du cache de mise (tâche `outils:go-1.27`, brique 03), et non l'archive `go-dl` de la 08. `ziphash` `h1:r0ub+FnqzZxoWm/dSUOI9DcIqYWn/mNYGFJcv7PyBzs=`, égal à la trace sumdb.
+
+**Limite ajoutée** : les étiquettes `v0.37.2` et `v1.15.5` sont légères. La source n'est donc authentifiée que par GitHub (https) et par l'identifiant du commit, égal au `vcs.revision` des binaires officiels.
