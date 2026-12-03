@@ -1,0 +1,47 @@
+# banc à sec n° 3 (buildinfo FICTIF : mod v0.29.9+dirty, vcs.modified=true, -tags=essai non appliqué ; aucune lecture de Zot) : copie du journal de construire
+# j2-chains.sh construire, 2026-12-03T14:43:22Z
+OK   Go de l'officiel (go1.26.10) présent en local : toolchain de mise
+réglages appliqués : -ldflags=[] CGO_ENABLED=[0] -trimpath=[true] GOAMD64=[v1] vcs=[git] vcs.modified=[true]
+réglages NON APPLIQUÉS (présents dans l'officiel, à juger en cas d'écart) :
+  -tags=essai
+OK   tête 89219ea5443f (étiquette v0.29.9, J1)
+OK   arbre propre (dossiers de banc de la 08 absents du clone)
+version du module principal dans l'officiel : [v0.29.9+dirty]
+OK   étiquette locale v0.29.9 posée sur 89219ea5443f (rien de lu ni d'écrit ailleurs)
+OK   arbre rendu « sale » par un fichier non suivi vide (.arbre-sale-j2), comme l'officiel
+go version go1.26.10 linux/amd64
+OK   construit hors réseau
+sha256 reconstruit : 5b46ea3db5a1f40a781d696ed73423115cbda6ff0faa39c979f1345afb38fc6b
+modules dep déclarés : 306
+# fin construire, 2026-12-03T14:43:29Z
+## buildinfo fictif employé
+officiel: go1.26.10
+	path	github.com/tektoncd/chains/cmd/controller
+	mod	github.com/tektoncd/chains	v0.29.9+dirty	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	-tags=essai
+	build	vcs=git
+	build	vcs.modified=true
+## buildinfo du binaire du banc
+reconstruit: go1.26.10
+	path	github.com/tektoncd/chains/cmd/controller
+	mod	github.com/tektoncd/chains	v0.0.0-20261022071925-89219ea5443f+dirty	
+	=>	github.com/vdemeester/cr-20160607	v1.0.1	
+	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=89219ea5443fe3164715b9a93f7e6fd16d56b38a
+	build	vcs.time=2026-10-22T07:19:25Z
+	build	vcs.modified=true

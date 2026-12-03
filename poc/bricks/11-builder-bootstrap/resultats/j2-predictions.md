@@ -24,13 +24,26 @@ Ni ko, ni image, ni signature, ni mise en service. Script : [`j2-chains.sh`](../
 |---|---|---|
 | [1](j2-banc-a-sec-1.log) (14:35:33Z) | Fictif : go1.26.10, `-trimpath=true`, `CGO_ENABLED=0`, `vcs=git`, sans `-ldflags` | Construit hors réseau en 50 s ; sha256 `8bc86a27…` ; 306 modules `dep` ; `mod` en pseudo-version `v0.0.0-20261022071925-89219ea5443f` ; `vcs.modified=false` |
 | [2](j2-banc-a-sec-2.log) | Le même, avec `mod … v0.29.9` | Étiquette locale `v0.29.9` posée sur le commit, mais **même sha256 et même pseudo-version** : l'étiquette locale ne change pas la version inscrite. Cause non établie |
+| [3](j2-banc-a-sec-3.log) (14:43:22Z, après relecture du conseiller) | Fictif : `mod … v0.29.9+dirty`, `vcs.modified=true`, `-tags=essai` | Arbre rendu « sale » par un fichier non suivi vide : `vcs.modified=true` et suffixe `+dirty` reproduits ; version toujours en pseudo-version ; `-tags=essai` signalé « NON APPLIQUÉ » ; sha256 `5b46ea3d…` |
+
+Le passage 3 suit la relecture du conseiller, qui a eu lieu **après** le commit `b582e709` :
+
+- lecture rendue anonyme par une configuration docker vide ;
+- nom du membre `ko-app/controller` toléré avec `./` ou `/` en tête (éprouvé sur deux couches fabriquées en local) ;
+- restes des passages effacés en tête d'étape ;
+- arbre « sale » traité, `GOAMD64` appliqué, réglages non appliqués listés.
+
+Les caches des bancs (1,8 Go de cache de compilation) sont effacés : le passage repartira de zéro.
+
+**Écart à signaler** : la préparation annoncée était « prédictions et script ». Les bancs ont aussi **compilé trois fois le contrôleur sur l'hôte**, en local et hors réseau, sans rien installer.
 
 ## Prédictions
 
 | # | Prédiction | Ce qui la tranche |
 |---|---|---|
-| Q1 | Le manifeste lu a le digest `2200972d…`. Une seule couche porte `ko-app/controller` | `j2-officiel.log` |
+| Q1 | Le manifeste lu a le digest `2200972d…`. Une seule couche porte `ko-app/controller`. Aucune sha256 du binaire officiel n'est archivée dans la 08 ni dans la 19 : `48b2a801…`, dans le journal de la 19, est le binaire de l'essai modifié. La valeur attendue n'est donc pas épinglée | `j2-officiel.log` |
 | Q2 | Le binaire officiel est construit en **go1.26.10** (lecture de la 19), avec `-trimpath=true` et `CGO_ENABLED=0` | `j2-officiel-buildinfo.txt` |
 | Q3 | La construction aboutit hors réseau, avec le Go lu en Q2, présent parmi les toolchains de mise | `j2-construire.log` |
-| Q4 | **Le binaire reconstruit est identique au bit près à l'officiel.** Prédiction tenue avec une confiance moyenne. Risques connus : la ligne `mod` (bancs 1 et 2), les `-ldflags` de la release, et les champs `vcs.*`, si la release n'a pas été construite depuis une copie git propre | `j2-comparer.log` |
+| Q4 | **Le binaire reconstruit est identique au bit près à l'officiel.** Prédiction tenue avec une confiance moyenne. Risques connus : la ligne `mod` (bancs 1 à 3 : une étiquette locale ne change pas la pseudo-version ; si l'officiel porte `v0.29.9`, le premier test, local, sera de vérifier que git voit l'étiquette dans l'espace de noms de la construction), les `-ldflags` de la release, un réglage non appliqué | `j2-comparer.log` |
 | Q5 | En cas d'écart, il porte sur les lignes du buildinfo (version du module, `-ldflags`, `vcs.*`), et la liste des modules `dep` est identique | `j2-comparer.log` |
+| Q6 | Si `sc-stockage` est arrêtée ou si Zot refuse la lecture anonyme, `officiel` s'arrête en « NON JUGÉ » : la VM n'est pas démarrée et aucun identifiant n'est employé | `j2-officiel.log` |

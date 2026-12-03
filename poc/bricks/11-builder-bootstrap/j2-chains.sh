@@ -27,19 +27,23 @@ GOLIRE=$TOOLCHAINS/toolchain@v0.0.1-go1.26.11.linux-amd64/bin/go   # lecture des
 mkdir -p "$R" "$T"
 
 etape_officiel() {
-  local l n=0 c
-  export SSL_CERT_FILE=$CA
+  local l n=0 c m
+  [ -f "$HOME/.cache/supply-chain-poc/11/j2/officiel" ] && find "$HOME/.cache/supply-chain-poc/11/j2/officiel" -delete   # reste d'un passage
+  # lecture ANONYME : configuration docker vide (aucun identifiant de l'hôte) ; un refus de Zot s'arrête en NON JUGÉ
+  mkdir -p "$T/docker-vide"; export DOCKER_CONFIG=$T/docker-vide SSL_CERT_FILE=$CA
+  [ -z "$(ls -A "$T/docker-vide")" ] && echo "OK   configuration docker vide : lecture anonyme" || { echo "KO   configuration docker non vide"; return 1; }
   echo "## manifeste : $REG_HOTE/$DEPOT@$AMD64 (lecture anonyme)"
-  crane manifest "$REG_HOTE/$DEPOT@$AMD64" > "$T/manifeste.json" || { echo "NON JUGÉ : manifeste illisible"; return 3; }
+  crane manifest "$REG_HOTE/$DEPOT@$AMD64" > "$T/manifeste.json" || { echo "NON JUGÉ : manifeste illisible (VM arrêtée ou lecture anonyme refusée) ; arrêt, rien d'autre tenté"; return 3; }
   [ "sha256:$(sha256sum < "$T/manifeste.json" | cut -c1-64)" = "$AMD64" ] && echo "OK   digest du manifeste conforme" || { echo "KO   digest du manifeste"; return 1; }
   echo "couches : $(jq -r '[.layers[].digest[7:19]] | join(" ")' "$T/manifeste.json")"
   for l in $(jq -r '.layers[].digest' "$T/manifeste.json"); do
     n=$((n + 1))
     crane blob "$REG_HOTE/$DEPOT@$l" > "$T/couche-$n.tgz" || { echo "KO   couche $n illisible"; return 1; }
     [ "sha256:$(sha256sum < "$T/couche-$n.tgz" | cut -c1-64)" = "$l" ] && c="digest conforme" || { echo "KO   digest de la couche $n"; return 1; }
-    if tar -tzf "$T/couche-$n.tgz" | grep -qx 'ko-app/controller'; then
-      tar -xzOf "$T/couche-$n.tgz" ko-app/controller > "$T/officiel"
-      echo "OK   ko-app/controller dans la couche $n (${l:7:12}…, $c) ; mode et propriétaire : $(tar -tvzf "$T/couche-$n.tgz" ko-app/controller | awk '{print $1, $2}')"
+    m=$(tar -tzf "$T/couche-$n.tgz" | grep -E '^(\./|/)?ko-app/controller$' | head -1)   # ko écrit « ko-app/… » (couche Kyverno de la 08) ; ./ ou / tolérés
+    if [ -n "$m" ]; then
+      tar -xzOf "$T/couche-$n.tgz" "$m" > "$T/officiel"
+      echo "OK   $m dans la couche $n (${l:7:12}…, $c) ; mode et propriétaire : $(tar -tvzf "$T/couche-$n.tgz" "$m" | awk '{print $1, $2}')"
     else echo "--   couche $n (${l:7:12}…, $c) : pas de ko-app/controller"; fi
   done
   [ -s "$T/officiel" ] || { echo "KO   binaire officiel introuvable"; return 1; }
@@ -55,30 +59,37 @@ reglage() { # valeur d'un réglage « build » du buildinfo ; go version -m met 
 }
 
 etape_construire() {
-  local g goroot ldf cgo trim vcs b mv
+  local g goroot ldf cgo trim vcs b mv sale amd
+  [ -f "$HOME/.cache/supply-chain-poc/11/j2/reconstruit" ] && find "$HOME/.cache/supply-chain-poc/11/j2/reconstruit" -delete   # reste d'un passage ou d'un banc
   [ -s "$R/j2-officiel-buildinfo.txt" ] || { echo "NON JUGÉ : étape officiel non faite"; return 3; }
   g=$(awk 'NR == 1 {print $2}' "$R/j2-officiel-buildinfo.txt")
   goroot=$TOOLCHAINS/toolchain@v0.0.1-$g.linux-amd64
   [ -x "$goroot/bin/go" ] && echo "OK   Go de l'officiel ($g) présent en local : toolchain de mise" || { echo "NON JUGÉ : $g absent des toolchains locales (téléchargement à demander)"; return 3; }
-  ldf=$(reglage -ldflags); cgo=$(reglage CGO_ENABLED); trim=$(reglage -trimpath); vcs=$(reglage vcs)
-  echo "réglages lus : -ldflags=[${ldf}] CGO_ENABLED=[${cgo}] -trimpath=[${trim}] vcs=[${vcs}] ; autres lignes build :"
-  awk -F'\t' '$2 == "build" && $3 !~ /^(-ldflags|CGO_ENABLED|-trimpath|-compiler|GOARCH|GOOS|GOAMD64)=/ {print "  " $3}' "$R/j2-officiel-buildinfo.txt"
+  ldf=$(reglage -ldflags); cgo=$(reglage CGO_ENABLED); trim=$(reglage -trimpath); vcs=$(reglage vcs); sale=$(reglage vcs.modified); amd=$(reglage GOAMD64)
+  echo "réglages appliqués : -ldflags=[${ldf}] CGO_ENABLED=[${cgo}] -trimpath=[${trim}] GOAMD64=[${amd}] vcs=[${vcs}] vcs.modified=[${sale}]"
+  echo "réglages NON APPLIQUÉS (présents dans l'officiel, à juger en cas d'écart) :"
+  awk -F'\t' '$2 == "build" && $3 !~ /^(-ldflags|CGO_ENABLED|-trimpath|-compiler|-buildmode|GOARCH|GOOS|GOAMD64|vcs|vcs\.revision|vcs\.time|vcs\.modified)=/ {print "  " $3; n++} END {if (!n) print "  aucun"}' "$R/j2-officiel-buildinfo.txt"
   [ -d "$HOME/.cache/supply-chain-poc/11/j2/src" ] && find "$HOME/.cache/supply-chain-poc/11/j2/src" -delete
-  git clone -q --no-hardlinks "$SRC08" "$T/src" && git -C "$T/src" -c advice.detachedHead=false checkout -q --detach "$TETE_COURTE" || { echo "KO   clone local"; return 1; }
+  git -c advice.detachedHead=false clone -q --no-hardlinks "$SRC08" "$T/src" && git -C "$T/src" -c advice.detachedHead=false checkout -q --detach "$TETE_COURTE" || { echo "KO   clone local"; return 1; }
   [ "$(git -C "$T/src" rev-parse --short=12 HEAD)" = "$TETE_COURTE" ] && echo "OK   tête $TETE_COURTE (étiquette v0.29.9, J1)" || { echo "KO   tête"; return 1; }
   [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre propre (dossiers de banc de la 08 absents du clone)" || { echo "KO   arbre modifié"; return 1; }
   # version du module principal : Go la tire des étiquettes du dépôt ; le clone de la 08 n'en a aucune (banc à sec du 03/12 :
   # pseudo-version v0.0.0-…-89219ea5443f). Si l'officiel porte une version d'étiquette, on pose cette étiquette en local.
   mv=$(awk -F'\t' '$2 == "mod" {print $4; exit}' "$R/j2-officiel-buildinfo.txt")
   echo "version du module principal dans l'officiel : [${mv}]"
-  if [[ $mv =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    git -C "$T/src" tag "$mv" HEAD && echo "OK   étiquette locale $mv posée sur $TETE_COURTE (rien de lu ni d'écrit ailleurs)"
+  if [[ $mv =~ ^(v[0-9]+\.[0-9]+\.[0-9]+)(\+dirty)?$ ]]; then
+    git -C "$T/src" tag "${BASH_REMATCH[1]}" HEAD && echo "OK   étiquette locale ${BASH_REMATCH[1]} posée sur $TETE_COURTE (rien de lu ni d'écrit ailleurs)"
+  fi
+  # arbre « sale » : comme pour Kyverno (08), l'officiel peut porter vcs.modified=true ; un fichier non suivi, hors des paquets
+  # compilés, suffit à le reproduire (avec -trimpath et vendor, son contenu n'entre pas dans le binaire)
+  if [ "$sale" = true ]; then
+    : > "$T/src/.arbre-sale-j2" && echo "OK   arbre rendu « sale » par un fichier non suivi vide (.arbre-sale-j2), comme l'officiel"
   fi
   b=$T/reconstruit
   # hors réseau : espace de noms réseau vide ; aucun proxy, aucune toolchain automatique, modules du dossier vendor
   unshare --map-root-user --net env -i HOME="$T" PATH="$goroot/bin:/usr/bin:/bin" GOROOT="$goroot" GOTOOLCHAIN=local GOFLAGS=-mod=vendor \
     GOPROXY=off GOSUMDB=off GOENV=off GOTELEMETRY=off GOCACHE="$T/gocache" GOPATH="$T/gopath" GOTMPDIR="$T" \
-    CGO_ENABLED="${cgo:-0}" GOOS=linux GOARCH=amd64 \
+    CGO_ENABLED="${cgo:-0}" GOOS=linux GOARCH=amd64 GOAMD64="${amd:-v1}" \
     bash -c 'cd "$1" || exit 1; a=(); [ -n "$2" ] && a+=(-trimpath); [ -n "$3" ] && a+=(-ldflags "$3"); go version && go build "${a[@]}" -buildvcs="$4" -o "$5" ./cmd/controller' _ \
       "$T/src" "$([ "$trim" = true ] && echo 1)" "$ldf" "$([ -n "$vcs" ] && echo true || echo false)" "$b" \
     && echo "OK   construit hors réseau" || { echo "KO   construction"; return 1; }

@@ -229,7 +229,7 @@ La méthode est celle de Kyverno :
 
 Script : [`j2-chains.sh`](j2-chains.sh). Prédictions et bancs : [`j2-predictions.md`](resultats/j2-predictions.md).
 
-- **Bancs à sec** : deux bancs, sur un buildinfo fictif, sans lecture de Zot.
+- **Bancs à sec** : trois bancs, sur un buildinfo fictif, sans lecture de Zot. Le troisième, passé après la relecture du conseiller, couvre l'arbre « sale ». Écart à signaler : la préparation annoncée était « prédictions et script », mais les bancs ont aussi **compilé trois fois le contrôleur sur l'hôte**, en local et hors réseau, sans rien installer.
   - La construction tourne hors réseau en 50 s, avec go1.26.10 de mise et les modules embarqués.
   - Une étiquette locale `v0.29.9` ne change pas la version inscrite (pseudo-version). Cause non établie : c'est un risque connu pour Q4.
 - **Passage** : il attend un accord nommé, parce que l'étape `officiel` lit le vrai Zot (lecture anonyme, aucune écriture).

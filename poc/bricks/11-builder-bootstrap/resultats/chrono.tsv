@@ -9,3 +9,4 @@
 11 J1 lectures locales	2026-12-03T13:39:06Z	plancher de Go par cible, précédent Kyverno relu, renvois au doc 04 listés
 11 lectures locales de Chains	2026-12-03T13:43:08Z	src29 au tag, vendor, go1.27.3 local, Go de la release, essai de la 19
 11 J2 préparé à sec	2026-12-03T14:37:14Z	j2-chains.sh, bancs à sec 1 et 2 (buildinfo fictif, hors réseau, 50 s)
+11 J2 retouches et banc 3	2026-12-03T14:44:08Z	lecture anonyme, filtre tar, restes effacés, arbre sale, GOAMD64, réglages non appliqués ; caches des bancs effacés
