@@ -484,3 +484,32 @@ Lecture faite sur « Lance la lecture », verbatim, réponse reçue à 2026-12-0
 - **« Sain » comme « À surveiller » laissent le banc continuer** ; seul « Risqué » l'arrêterait.
 
 **Verdict de PostgreSQL inscrit** (2026-12-03T09:56:40Z) : « À surveiller », verbatim, réponse reçue à 2026-12-03T09:56:16Z à la question « Quel verdict inscrit-on au doc 04 pour PostgreSQL ? ». Il est porté au doc 04 (§4, projets hors GitHub, avec les critères non lus et le fait des 47 CVE) et ajouté à `projects.tsv` sans dépôt GitHub (« - », comme Forgejo : GitHub n'en a qu'un miroir).
+
+## J3 : lieu du banc de Pulp, lectures locales (note de 2026-12-03T10:02:06Z)
+
+Lectures sans accord ni réseau ([`j3-forme-lectures.sh`](j3-forme-lectures.sh), [journal](resultats/j3-forme-lectures.log)), faites sur relecture du conseiller **avant** l'écriture des options.
+
+- **Aucune installation sans image n'est documentée** par pulpcore 3.125.1 : sous `docs/`, seuls deux tutoriels de développement (`quickstart`) citent l'installation. Toute forme de banc sera **assemblée par la session**.
+  - Points d'entrée disponibles : `pulpcore-manager`, `pulpcore-api`, `pulpcore-content`, `pulpcore-worker`.
+  - À créer : `SECRET_KEY` (seul réglage requis), une clé de chiffrement de la base (`DB_ENCRYPTION_KEY`) et un mot de passe d'administration. Les règles du propriétaire sur les secrets s'y appliquent.
+  - Aucune version minimale de PostgreSQL n'est citée dans ce qui a été lu.
+- **PostgreSQL sur l'hôte** (simulation `apt-get -s` sur les listes locales, mises à jour le 03/12 à 00:34) : 11 paquets, dont `postgresql-18` **18.6** d'Ubuntu 26.04. L'amont a publié 18.7 le 12/11 avec les correctifs de sécurité de ce jour-là, et Ubuntu ne la livre pas encore. Aucune voie sans sudo n'est prouvée.
+- **sc-stockage** (dépôt seulement) : paquets installés par apt depuis les dépôts Debian signés, sortie NAT vers `deb.debian.org`. Restent **non lus** : la version de PostgreSQL proposée, la sortie de la VM vers `pypi.org` et `dl.rockylinux.org` (Cilium et pare-feu d'hôte posés par une autre session), et la mémoire déjà prise par Forgejo et Zot sur ses 6 Gi.
+- **Provenance PyPI** : les attestations de pulpcore et de pulp-rpm nomment comme éditeur le workflow `publish.yml` de `pulp/pulpcore` et de `pulp/pulp_rpm` sur GitHub (environnement `pypi`). Elles ne sont pas vérifiées cryptographiquement : l'outil n'est pas installé.
+- **Borne de ressources** : une unité `systemd-run --user` à `CPUQuota=200%` et `MemoryMax=6G` couvre tout l'arbre de processus (5 processus dans le même cgroup, `memory.max` 6 442 450 944, `cpu.max` 200000/100000).
+- **pulp_rpm** documente la politique de téléchargement `on_demand` : elle permettrait de synchroniser AppStream et CRB sans rapatrier les rpm.
+
+**Question au propriétaire** (« Où tourne le banc de Pulp ? »), sans recommandation de la session :
+- **Hôte** :
+  - Pulp dans un venv sous `~/.cache`, sans sudo. On le retire en effaçant le dossier.
+  - PostgreSQL 18.6 d'Ubuntu, par une installation système (sudo, 11 paquets, retirée par `apt purge`), à l'écoute de `localhost` seulement.
+  - L'ensemble est borné à 2 CPU et 6 Gi par `systemd-run`. Le critère 4 n'y mesure que le pic de Pulp, pas la cohabitation avec Forgejo et Zot.
+  - Si Pulp est retenu, il faudra l'installer une seconde fois sur `sc-stockage`.
+  - Prix : 18.6 tourne avant les correctifs du 12/11.
+- **sc-stockage** :
+  - Pulp dans un venv, PostgreSQL de Debian et services systemd : la forme de l'ADR 0001 (lecture de la session).
+  - Le critère 4 y est mesuré en vrai, à côté de Forgejo et Zot.
+  - Prix : des actions et des installations système dans la VM en service, une sortie vers PyPI non lue, et 16,85 Go libres. On défait par `apt purge` et en effaçant le venv. Un échec toucherait la VM de stockage en service.
+- **Renoncer à Pulp** : reposync est retenu sur les résultats de J3, et Pulp est consigné comme non mesuré, avec le prix ci-dessus.
+
+Chaque étape suivante aura son propre accord nommé : le fichier de verrouillage de pip (résolution en ligne), les téléchargements, l'installation, puis la synchronisation.

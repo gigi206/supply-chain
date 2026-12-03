@@ -35,3 +35,8 @@ Pulp sera mis au banc sur extras sous les mêmes conditions 1 à 4, avec le mêm
 4. sa charge mesurée (services, mémoire) tient dans `sc-stockage` (2 vCPU, 6 Gi).
 
 Sinon, reposync est retenu, et Pulp est consigné comme mesuré et non retenu dans l'ADR 0002.
+
+## Amendement des critères de retenue de Pulp (écrit le 2026-12-03T10:02:06Z, avant tout banc de Pulp, après relecture du conseiller)
+
+- **Critère 4 (charge)** : sur l'hôte, une borne de 2 CPU et 6 Gi ne prouve pas que Pulp tient à côté de Forgejo et Zot. On relèvera donc le pic de mémoire de Pulp et de PostgreSQL, et on le comparera à la mémoire libre de `sc-stockage`, qui n'est pas relevée à ce jour. Sans ce relevé, le critère reste « non mesuré ».
+- **Critère 2 (témoin) et condition 3 (modules)** : extras seul ne peut pas les tester. Le témoin est dans CRB, et les modules sont dans AppStream et CRB. Le banc de Pulp ajoutera donc AppStream et CRB en politique `on_demand` (métadonnées sans rpm). BaseOS sera servi par le cache de la 05, comme pour reposync.
