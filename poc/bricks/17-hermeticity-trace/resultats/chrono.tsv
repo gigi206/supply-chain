@@ -63,3 +63,4 @@
 17 retouches de la préparation après relecture du conseiller	2026-12-03T23:18:57Z	host* refusés même sous kata (forme admissible sans host*), inconnue PID partagée avec branche shareProcessNamespace, conditions de la variante kube-system (contraintes de builds, jumeau en dry-run), écart kubectl get nodes
 17 variante kube-system choisie	2026-12-03T23:25:09Z	« Variante kube-system (Recommandé) », heure du message dans le journal de la session
 17 choix inscrit	2026-12-03T23:25:27Z	README, Décisions, docs/03, statut
+17 préparation de l origine de l image	2026-12-03T23:26:16Z	lectures du dépôt (trois voies : vrai Zot, archive sur sc-build, tirage direct), nom de l image non lu ; question à poser

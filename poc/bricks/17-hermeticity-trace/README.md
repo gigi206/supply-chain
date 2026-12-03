@@ -209,6 +209,18 @@ Lectures faites le 03/12/2026 dans le dépôt seul, après J4, sur « continue �
 
 **Choix du propriétaire : « Variante kube-system (Recommandé) »**, verbatim, réponse à 2026-12-03T23:25:09Z (heure du message dans le journal de la session, tronquée à la seconde). La question portait la recommandation du conseiller. Ce choix ne vaut que la préparation à sec : reposer `kata-essai`, télécharger et vérifier l'image, la mettre à portée de `sc-build`, créer le pod restent des accords nommés, après des prédictions commitées. La voie « politiques » n'est pas jouée : `pods-isolation` et l'exemption Pod Security restent intouchées.
 
+### Origine de l'image de Tetragon (lectures du dépôt, sans réseau ni ssh)
+
+Lectures faites le 03/12/2026, après le choix de la variante. **Le nom exact de l'image et les arguments de sa vérification ne sont pas lus** : J3 n'a retenu de `verify.md` que les lignes qui citent un motif (lignes 18, 23 et 63 ; l'URL de l'image et la suite de la commande, lignes 24 à 29, ne le sont pas). Les lire, puis télécharger l'image et vérifier sa signature, sont des requêtes externes, à demander à part ([journal de J3](resultats/j3-docs.log), lignes 5 à 15).
+
+| Voie | Ce qu'elle demande | Lu dans le dépôt |
+|---|---|---|
+| Copie dans le vrai Zot | Écriture dans le vrai Zot (accord nommé), dans un dépôt d'essai, par digest. Le pod tire l'image comme les autres pods de `sc-build`. Son jumeau dans `builds` passe aussi la règle des images. L'écriture est journalisée dans Loki, donc consultable dans Grafana. Le retrait de l'image de Zot n'est pas lu | Précédent : `oras cp` vers le vrai Zot dans la 03 ([`prefetch.sh`](../03-deps-closure/prefetch.sh), lignes 116 et 152) ; CA seule dans [`registries.yaml`](../08-trust-plane/stockage/registries.yaml) |
+| Archive importée sur `sc-build` | ssh et sudo dans la VM (changement de configuration, accord nommé), import dans containerd, retrait après l'essai. Rien n'est écrit dans Zot. Ce qui en reste dans Grafana n'est pas lu (journal de la VM) | Précédent : images système déposées en archives à l'installation ([`rke2.sh`](../08b-rke2/rke2.sh), lignes 118 à 120) |
+| Tirage direct par le nœud | Le nœud hostile joint le registre public. Possible seulement dans `kube-system`, puisque la règle des images n'y vaut pas. Aucune trace dans Zot | La sortie des nœuds vers un registre public n'est pas lue ; aucun miroir dans `registries.yaml` |
+
+*Lecture de la session, non mesurée* : `sc-stockage`, qui porte Zot, a été injoignable environ 40 h (cause non établie). La première voie dépend d'elle ; les deux autres non.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
