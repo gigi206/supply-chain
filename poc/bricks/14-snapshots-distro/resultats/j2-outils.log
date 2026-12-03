@@ -1,4 +1,4 @@
-# j2-outils.sh, début 2026-12-03T08:48:53Z
+# j2-outils.sh, début 2026-12-03T08:53:49Z
 OK   python3-dnf-plugins-core-4.3.0-24.el9_7.noarch.rpm : sha256 conforme à bootstrap-liste.txt de la 05
 reposync.py : sha256 c0aa7f77dc3ee28eb086bb28a9a0ad7fc6983addb4f72e26fda6945d11fd3a6e
 ## options
@@ -22,4 +22,19 @@ reposync.py : sha256 c0aa7f77dc3ee28eb086bb28a9a0ad7fc6983addb4f72e26fda6945d11f
   235-          part of an older module version)
   236-        - all packages from the latest stream version
   237-        """
-# fin 2026-12-03T08:48:53Z
+## racine b-all de la 05 (banc m1b-boot-langue) : reposync jouable sans installation ?
+  dnf-4.14.0-31.el9.rocky.0.1.noarch
+  python3-dnf-plugins-core-4.3.0-24.el9_7.noarch
+  rocky-release-9.7-1.3.el9.noarch
+  reposync.py de b-all : sha256 c0aa7f77dc3ee28eb086bb28a9a0ad7fc6983addb4f72e26fda6945d11fd3a6e
+  dnf-3 reposync --help sans réseau : 1 ligne d'usage
+  /etc/pki/tls/certs/ca-bundle.crt : absent
+  /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9 : présent
+  /etc/resolv.conf : absent
+  /etc/dnf/dnf.conf : présent
+## types de métadonnées des quatre dépôts de vault 9.7 (lecture du 03/12)
+  baseos97 : primary filelists other primary_db filelists_db other_db group group_xz updateinfo 
+  appstream97 : primary filelists other primary_db filelists_db other_db group group_xz modules updateinfo 
+  crb97 : primary filelists other primary_db filelists_db other_db group group_xz modules updateinfo 
+  extras97 : primary filelists other primary_db filelists_db other_db 
+# fin 2026-12-03T08:53:49Z

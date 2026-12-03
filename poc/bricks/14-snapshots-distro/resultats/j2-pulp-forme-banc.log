@@ -1,0 +1,41 @@
+# j2-pulp-forme.sh banc, début 2026-12-03T08:54:38Z
+sortie du banc : ~/.cache/supply-chain-poc/14/j2/pulp-forme-banc-20261203T085438Z
+## relevé sur la doublure
+## pulp/pulpcore : dernière release v-fictif 2026-01-01 (HTTP 200)
+  pyproject.toml à v-fictif : HTTP 200, 4 lignes
+  python requis : >=3.11
+  dépendances déclarées : 2
+    a-fictif>=1
+    b-fictif<2
+## pulp/pulp_rpm : dernière release w-fictif 2026-01-02 (HTTP 200)
+  pyproject.toml à w-fictif : HTTP 200, 5 lignes
+  python requis : None
+  dépendances dynamiques, lues dans requirements.txt :
+  requirements.txt à w-fictif : HTTP 200, 4 lignes
+    c-fictif==3
+    d-fictif
+## pulp/pulp-oci-images : dernière release aucune (HTTP 404) (HTTP 404)
+  README : HTTP 200, 1 lignes ; lignes par mot-clé (indice) :
+    « pulp/pulp » : 1
+    « pulp-minimal » : 0
+    « single » : 0
+    « postgres » : 1
+    « redis » : 0
+    « podman » : 0
+    « docker » : 0
+    « quay.io » : 0
+    « ghcr.io » : 0
+    « cosign » : 0
+    « sign » : 0
+  workflows (HTTP 200) : wf.yml absent.yml 
+    wf.yml : cosign 1 ; sigstore 0 ; attest 0 (indice)
+    absent.yml : HTTP 404
+## pulp/pulp-operator : dernière release x-fictif 2026-01-03 (HTTP 200)
+OK   dépendances statiques imprimées en entier
+OK   dépendances dynamiques lues dans le fichier désigné
+OK   release absente notée HTTP 404
+OK   workflow absent noté HTTP 404
+## témoin : HTTP 403 arrête
+KO   repos/limite/x : HTTP 403, arrêt (absence et erreur ne sont pas confondues)
+OK   banc tenu
+# fin 2026-12-03T08:54:38Z

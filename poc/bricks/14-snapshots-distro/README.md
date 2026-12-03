@@ -215,3 +215,32 @@ Ce qui n'est **ni lu ni mesuré** :
 - **Banc des deux sur extras, puis complet avec le retenu** : extras compte 58 rpm (3,6 Mo). Les deux outils y sont comparés sur la signature de Rocky, l'immuabilité, la place et la charge ; les 74 Go ne sont tirés qu'une fois, par l'outil retenu. Prix : deux installations, chacune sous accord.
 - **Pulp seul** : suit le doc 00 et l'énoncé de l'ADR 0002. Prix : un service lourd à installer avant toute mesure.
 - **reposync seul** : aucun nouveau composant de synchronisation. Prix : l'ADR 0002 n'aurait pas d'outil de snapshots au sens du doc 00.
+
+**Outil retenu pour la suite** (2026-12-03T08:50:45Z) : **banc des deux sur extras, puis complet avec le retenu**, sur « Banc des deux », verbatim, réponse reçue à 2026-12-03T08:50:31Z à la question « Quel outil pour l'instantané rpm ? ».
+- Pulp 3 (pulpcore et pulp_rpm) et `dnf reposync` synchroniseront chacun vault 9.7 extras (58 rpm, 3,6 Mo).
+- Ils seront comparés sur quatre points : la signature de Rocky, l'immuabilité, la place et la charge.
+- Les 74 Go ne seront tirés qu'une fois, par l'outil retenu.
+- Chaque installation passe par un accord.
+- Restent à trancher : la forme d'installation de chacun, le lieu du banc, le lieu de J4 et `pulp_go`.
+
+## J2 : formes d'installation, préparées à sec (note de 2026-12-03T08:51:40Z, réécrite à 2026-12-03T08:55:00Z après relecture du conseiller)
+
+**reposync, sans rien installer : à prouver.** Constats ([`j2-outils.log`](resultats/j2-outils.log)) :
+- la racine `b-all` du banc `m1b-boot-langue` de la 05 est en Rocky 9.7, avec dnf 4.14.0 et python3-dnf-plugins-core 4.3.0-24.el9_7 ;
+- son `reposync.py` a le même sha256 que celui lu dans le rpm (`c0aa7f77…`) ;
+- `dnf-3 reposync --help` y répond, sans réseau.
+
+Il y manque toutefois `ca-bundle.crt` et `resolv.conf` : il faudra les monter depuis l'hôte. Une synchronisation réelle n'y a jamais tourné.
+
+**Pulp : rien n'est lu sur ses formes d'installation.** [`j2-pulp-forme.sh`](j2-pulp-forme.sh) les lira par `api.github.com` seulement, avec l'identifiant GitHub enregistré du propriétaire (comme J1), sous accord nommé. Ce qu'il lira :
+- pulpcore et pulp_rpm : dernière release, toutes les dépendances déclarées ;
+- pulp-oci-images : images publiées, services embarqués. Les mots-clés de signature ne seront qu'un indice ;
+- pulp-operator : dernière release seulement.
+
+Chaque appel relève son code HTTP : 404 est noté comme une absence, tout autre échec arrête le script. Le banc hors ligne avec un `gh` factice est tenu ([journal](resultats/j2-pulp-forme-banc.log)). Le lieu du banc de Pulp (podman sans root sur l'hôte, ou `sc-stockage`) sera demandé après cette lecture.
+
+**Limites du banc sur extras** (le choix « Banc des deux » tient) :
+- 3,6 Mo ne disent rien de la place ni de la charge à 74 Go : deux des quatre points de comparaison ne seront pas départagés ;
+- extras n'a ni CRB ni métadonnées de modules (`modules` présent dans AppStream et CRB seulement).
+
+D'où un **passage « métadonnées seules » sur AppStream et CRB**, pour les deux outils, inscrit aux [prédictions de J3](resultats/j3-predictions.md) et soumis à son propre accord. Sans lui, un échec pendant la synchronisation complète coûterait un second téléchargement de 74 Go.

@@ -26,4 +26,17 @@ echo "## métadonnées : copie confiée à libdnf"
 grep -n -A3 'def download_metadata' "$P" | sed 's/^/  /'
 echo "## --newest-only et modules"
 grep -n -A8 'def _get_latest' "$P" | sed 's/^/  /'
+echo "## racine b-all de la 05 (banc m1b-boot-langue) : reposync jouable sans installation ?"
+B=$HOME/.cache/supply-chain-poc/05/m1b-boot-langue-20261119T125140Z/b-all
+unshare --map-auto --map-root-user -n chroot "$B" rpm -q dnf python3-dnf-plugins-core rocky-release 2>&1 | sed 's/^/  /'
+echo "  reposync.py de b-all : sha256 $(sha256sum "$B/usr/lib/python3.9/site-packages/dnf-plugins/reposync.py" | cut -c1-64)"
+echo "  dnf-3 reposync --help sans réseau : $(unshare --map-auto --map-root-user -n chroot "$B" /usr/bin/dnf-3 reposync --help 2>/dev/null | grep -c '^usage: dnf reposync') ligne d'usage"
+for f in /etc/pki/tls/certs/ca-bundle.crt /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9 /etc/resolv.conf /etc/dnf/dnf.conf; do
+  echo "  $f : $( [ -e "$B$f" ] && echo présent || echo absent)"
+done
+echo "## types de métadonnées des quatre dépôts de vault 9.7 (lecture du 03/12)"
+W=$(find "$HOME/.cache/supply-chain-poc/14" -maxdepth 1 -type d -name 'meta97-*' | sort | tail -1)
+for n in baseos97 appstream97 crb97 extras97; do
+  echo "  $n : $(grep -o 'data type="[a-z_]*"' "$W/$n/repomd.xml" | sed 's/data type=//; s/"//g' | tr '\n' ' ')"
+done
 echo "# fin $(date -u +%FT%TZ)"
