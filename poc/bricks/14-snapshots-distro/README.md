@@ -696,9 +696,34 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 
 - **L'archive se forme sans rien retoucher** : les 222 rpm de sample-app sont replacés au chemin que cite le primary signé de Rocky. Avec les métadonnées signées, ils forment un dépôt que dnf lit avec `repo_gpgcheck=1` et `gpgcheck=1`.
 - **Elle passe par Zot à l'identique** : un artefact de métadonnées par dépôt, étiqueté par le début du sha256 de son repomd, et un artefact par verrou, étiqueté par le début du sha256 de la liste.
-- **Résolu et installé sans réseau** : les 222 NEVRA épinglés s'installent dans une racine vide depuis l'archive restaurée. C'est « résolu et installé », pas « construit » : la construction de sample-app relève de J4.
+- **Résolu et installé sans réseau** : les 222 NEVRA épinglés s'installent dans une racine vide depuis l'archive restaurée, avec `gpgcheck=1` et le code 0 de dnf. Aucun témoin de rpm altéré n'a été joué dans ce banc. C'est « résolu et installé », pas « construit » : la construction de sample-app relève de J4.
 - **Le témoin sépare l'archive de M3** : contre l'archive, `protobuf-compiler` est résolu puis refusé au téléchargement, faute de ses deux rpm. Contre la fermeture de la 05, il n'est pas résolu du tout.
 - **L'altération est refusée** : un octet changé dans un repomd fait refuser sa signature.
 - **R4 en KO à la lettre** : 18 paquets au lieu de 19, à cause de `install_weak_deps=0` posé par ce banc (dépendance faible `glibc-gconv-extra`). Le fond tient.
 - **Lecture du modèle public de Zot** (`08-trust-plane/stockage/zot.json`, non mesurée) : `gc` actif (délai 1 h, passage toutes les 24 h) ; un dépôt hors de `vulndb/grype` et de `builds/scan/**` tombe sous la règle `**` (`deleteUntagged` et `deleteReferrers` à faux, sans `keepTags`). Ce que Zot fait des étiquettes quand `keepTags` est absent n'a pas été lu. C'est à établir avant de pousser l'archive dans le vrai Zot.
 - **Restes** : le dossier du banc a été effacé une fois les mesures archivées.
+
+## J4 : lieu de la construction depuis l'archive, préparé à sec (note de 2026-12-03T11:12:59Z, relue par le conseiller avant le commit)
+
+**Ce que J4 doit montrer** : jalon J4, « Résolution contre l'instantané local sans sortie Internet, avec témoin négatif, puis rebuild ». La lecture proposée en J2 (ligne 57) ajoutait « Le build qui suit donne les mêmes empreintes que celui de la brique d'origine ». Elle n'a jamais été retenue : c'est A qui l'a été, puis remplacée par l'archive de l'utilisé. Le banc de J3 a donné « résolu et installé », pas « construit ».
+
+**Lectures faites dans la 05 (dépôt seul)** :
+- `hermetic-build.cfg` de mock 6.9, égal à celui du tag ([`m2-releve.log`](../05-rpm-mock/resultats/m2-releve.log)) : **un seul dépôt**, `[offline]`, en `file://`, avec `gpgcheck=0` et sans `repo_gpgcheck`.
+- `config.py` de mock, lignes 835 à 868 ([`m2-releve2.log`](../05-rpm-mock/resultats/m2-releve2.log)) :
+  - le dossier donné à `--hermetic-build` doit porter un `repodata` ;
+  - l'image de bootstrap est lue **dans ce même dossier** (`dir:` suivi du pullspec et du digest), sans repli possible ;
+  - la racine de build est créée par `install *` : tous les paquets du dépôt.
+- **Conséquence** : contre l'archive, qui cite 13 579 paquets dans ses métadonnées et n'en porte que 222, `install *` viserait des rpm absents. mock hermétique attend un dépôt à plat qui ne contient que le verrou, et l'image de bootstrap à côté. Remplacer sa configuration par quatre dépôts signés : faisabilité non lue, et `install *` y resterait.
+- **Sources de sample-app** : `sample-app-1.0.0.tar.gz` (`a1ab6c08…`) et `sample-app.spec` (`085a149d…`) sont dans le cache de la 05 (par exemple `~/.cache/supply-chain-poc/05/banc-m3/pkg/`), avec les sha256 de `SHA256SUMS.s1` (contrôle hors ligne).
+
+**Les trois lieux du README, prix revus** :
+
+| Lieu | Ce qu'il mesure de neuf (ni M3 ni le banc ne l'ont) | Prix | Ce qu'il laisse en réserve |
+|---|---|---|---|
+| **Hôte** (recommandé par la session, après relecture du conseiller) | Les rpm sont, d'après R1, les octets que M3 a déjà utilisés. Seule la chaîne est neuve : archive signée, racine installée par dnf (comme R3), puis `rpmbuild` de sample-app sans réseau, avec les sources contrôlées | aucun accord : ni cluster, ni vrai Zot, ni signature | mock contre l'archive reste non mesuré, et la chaîne signée n'est pas en jeu ; comparaison aux sha256 de M3 non prédite |
+| **Pod de `s1.sh`** (modèle de M3) | l'archive restaurée depuis le vrai Zot, signatures vérifiées, puis mise à plat du verrou pour mock (`createrepo_c`, comme la 05) : mock rejoue M3 sur des rpm venus de l'archive | archive poussée dans le vrai Zot (accord nommé ; avant cela, sémantique de `keepTags` absent à établir et banc hors ligne du cumul de deux verrous) ; image de bootstrap à tirer de la fermeture de la 05 dans Zot, car l'archive n'en a pas ; pod Kata (accord) ; une étape ajoutée à `s1.sh`. Cilium : Zot déjà ouvert à `prefetch-rpm` d'après le dépôt, état en service non relu | la mise à plat recalcule le repodata : mock ne lit pas la signature de Rocky ; hors de la chaîne signée |
+| **Tâches signées** | le même enchaînement sur le chemin de production : tâche de prefetch qui tire l'archive de Zot, vérifie et met à plat | les prix du pod, plus tâches et pipelines réécrites et re-signées | la même mise à plat ; c'est le lieu le plus cher |
+
+**Commun aux trois lieux** : la moitié positive du témoin (`protobuf-compiler` tiré une fois en ligne, puis installé ou construit sans réseau) demande les 2 rpm du vault, donc un accord nommé. Les 17,00 Mo de métadonnées absents pour BaseOS y seront joints.
+
+**Question au propriétaire** (« Où se joue J4 ? ») : **Hôte** (recommandé : le seul lieu sans accord ; les deux autres ajoutent une écriture dans le vrai Zot et un pod pour rejouer M3 après une mise à plat), **Pod de `s1.sh`**, ou **Tâches signées**.

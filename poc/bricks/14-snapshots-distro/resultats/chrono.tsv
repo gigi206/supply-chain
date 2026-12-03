@@ -82,3 +82,4 @@
 14 J3 périmètre rouvert	2026-12-03T10:56:45Z	message du propriétaire à 2026-12-03T10:53:53Z ; archive de l'utilisé chiffrée (219,5 Mo de rpm, ~72 Mo de métadonnées) ; README
 14 J3 périmètre « archive de l'utilisé » retenu	2026-12-03T11:00:27Z	réponse du propriétaire à 2026-12-03T10:59:18Z ; lectures locales (222 rpm identiques sur l'hôte, métadonnées 88,96 Mo dont 17 Mo absents pour BaseOS) ; README, docs/03
 14 J3 banc hors ligne de l'archive	2026-12-03T11:06:43Z	R1-R3, R5, R6 tenues ; R4 KO à la lettre (18 au lieu de 19, install_weak_deps=0) ; README, prédictions
+14 J4 lieu préparé à sec	2026-12-03T11:12:59Z	lectures de la 05 (hermetic-build.cfg : un dépôt, gpgcheck=0 ; config.py : install *, image de bootstrap dans le dossier) ; sources contrôlées ; question « Où se joue J4 ? » ; README, docs/03
