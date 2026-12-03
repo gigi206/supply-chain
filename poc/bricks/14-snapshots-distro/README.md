@@ -807,3 +807,13 @@ Sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z ([
 **Temps de la 14** (note de 2026-12-03T12:45:22Z, calculé par commande depuis le chrono) : 5 h 2 min 9 s (35 min 3 s le 02/12, de 21:56:01Z à 22:31:04Z ; 4 h 27 min 6 s le 03/12, de 08:18:16Z à 12:45:22Z), attentes des réponses comprises. La règle des 2× est à 4 pw.
 
 **Relecture** : celle du conseiller a eu lieu après le commit `cca1ea54` ; ses retouches (docs 00 et 02, README racine, temps) sont dans le commit suivant.
+
+## Clôture (note de 2026-12-03T12:48:43Z)
+
+**Brique 14 close avec réserves**, sur « Clore avec réserves », verbatim, réponse reçue à 2026-12-03T12:47:51Z à la question « Que fait-on de la brique 14 ? ». Choix recommandé par la session après relecture du conseiller.
+- **Seuil atteint sur le laptop avec un écart accepté.** Le seuil racine, « rebuild offline depuis un snapshot », est mesuré sur l'hôte : sample-app construit sans réseau depuis l'archive de l'utilisé, rpm binaire égal à celui de M3 ; témoin négatif puis positif tenus.
+- **Écart** : la lecture du seuil retenue par la session (« gardée dans Zot ») n'a pas été validée par l'acceptation de l'ADR, et le vrai Zot est vide. Tout s'est joué avec un Zot jetable sur 127.0.0.1.
+- **Réserves** : mock contre l'archive ; la chaîne signée ; la rétention dans Zot (`keepTags` absent, sémantique non lue) ; l'archive n'existe nulle part de façon durable ; l'étiquette du verrou suit deux schémas ; R4 KO à la lettre.
+- **Temps** : 5 h 2 min 9 s jusqu'à 12:45:22Z (attentes comprises), sous les 4 pw de la règle des 2×.
+- **Nettoyage** : 19 dossiers et fichiers de banc qu'aucun script ne relit sont effacés sous `~/.cache/supply-chain-poc/14` (881 568 Kio d'après `du`, sous-dossiers d'espace de noms non comptés). Gardés : les caches relus par les scripts (`meta97-*`, `j2/banc-arbre`, `j2/dnfpc`, `j2/rocky.gpg`, `j2/reposync-banc-*`, `j3/reseau-meta-*`, `j3/reseau-extras-*`, `j3/pip-outil`, `j3/verrou-*`, `pulp-forme-*`, `pulp-sante-*`, `pulp-lecture-*`, `sante/`, `j4/temoin-*`) et les deux dossiers de l'incident (`j3/reseau-banc-20261203T092039Z` et `…T092120Z`). Reste : 856 Mio.
+
