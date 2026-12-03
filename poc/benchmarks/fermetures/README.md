@@ -5151,7 +5151,7 @@ Les sections de ce passage sont corrigées en place. Leur première version va d
 
 **À relire avant toute poussée, en plus** : ce passage et le cadrage. Ils notent :
 - la requête probable de GA5 vers `tarballs.nixos.org` avec les faux identifiants du corpus, en HTTPS sans vérification du certificat (C6). Elle est déduite.
-- le constat M2, l'envoi des identifiants de `curlOptsList` aux miroirs par empreinte. Le propriétaire décide s'il reste dans un dépôt public ou s'il passe par un signalement privé, comme pour Hermeto. Le constat figure aussi dans les messages des commits `62069e64` et `82029e73` : corriger le README ne l'en retire pas.
+- le constat M2, l'envoi des identifiants de `curlOptsList` aux miroirs par empreinte. Décision du propriétaire (03/12) : il est publié tel quel, sans signalement. Le constat figure aussi dans les messages des commits `62069e64` et `82029e73` : corriger le README ne l'en retire pas.
 - le netrc et la dérivation de M2, qui portent les identifiants d'essai du corpus.
 - l'image de Hermeto utilisée, `ghcr.io/hermetoproject/hermeto:latest`, au digest `5ac14e12…`.
 
@@ -5250,7 +5250,7 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
   - Le témoin d'exposition reçoit des longueurs de 0.
   - S1 et `builtin:fetchurl` en HTTP échouent à nouveau.
 
-**À relire avant toute poussée, en plus** : ce passage, qui donne la forme des fichiers posés dans `/etc`. La décision sur le constat M2 reste ouverte.
+**À relire avant toute poussée, en plus** : ce passage, qui donne la forme des fichiers posés dans `/etc`. Décision du propriétaire (03/12) : publier le constat M2 tel quel, sans signalement.
 
 **Aucune recommandation.**
 
@@ -5339,7 +5339,7 @@ La phase `avant` passe par tous les chemins du code avec des contrôles qui éch
 
 Le message de `88c3fea7` dit « envoyé à tous les ports de l'hôte ». Un seul autre port est mesuré.
 
-**À relire avant toute poussée, en plus** : ce passage. La décision sur le constat M2 reste ouverte.
+**À relire avant toute poussée, en plus** : ce passage. Décision du propriétaire (03/12) : publier le constat M2 tel quel, sans signalement.
 
 **Aucune recommandation.**
 
@@ -5462,7 +5462,7 @@ Le message de `88c3fea7` dit « envoyé à tous les ports de l'hôte ». Un seul
   - `complements/`, les SBOM et journaux de K1 et K2.
 - **Serveurs** : aucun port de 18443 à 18450 à l'écoute en fin de journal.
 
-**À relire avant toute poussée, en plus** : ce passage. MA2 prolonge le constat M2, et MA3 à MA5 le bornent. La décision sur le constat M2 reste ouverte.
+**À relire avant toute poussée, en plus** : ce passage. MA2 prolonge le constat M2, et MA3 à MA5 le bornent. Décision du propriétaire (03/12) : publier le constat M2 tel quel, sans signalement.
 
 **Aucune recommandation.**
 
@@ -5563,7 +5563,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 
 **Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un seul netrc du démon, avec une entrée `machine 127.0.0.1` ; Nix 2.34.9, nixpkgs `9de57ddb`. *(Ajouté après relecture du conseiller.)* Pour DB, le miroir servi (18449) est sur l'hôte de l'URL principale : c'est l'analogue de MA5, pas de MA3. Un netrc du démon qui nommerait l'hôte propre d'un miroir n'est pas mesuré pour `builtin:fetchurl`.
 
-**À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2. La décision sur le constat M2 reste ouverte.
+**À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2. Décision du propriétaire (03/12) : publier le constat M2 tel quel, sans signalement.
 
 **Aucune recommandation.**
 
@@ -5652,7 +5652,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 - **Dans `~/.cache/supply-chain-argo-l3/nix-src-2.34.9/`** : neuf fichiers source de Nix de plus, en texte. Trois sont les fichiers des restes qui demandent sudo, repris sous un autre nom (mêmes tailles). Deux, `globals.hh` et `config-global.cc`, ont été lus pendant l'exploration du cadrage, hors journal ; aucun verdict n'en dépend.
 - **`/etc`** : revenu à l'origine. Le démon tourne sous un nouveau pid (509489).
 
-**À relire avant toute poussée, en plus** : ce passage. DB prolonge le constat M2 au netrc du démon. La décision sur le constat M2 reste ouverte.
+**À relire avant toute poussée, en plus** : ce passage. DB prolonge le constat M2 au netrc du démon. Décision du propriétaire (03/12) : publier le constat M2 tel quel, sans signalement.
 
 **Aucune recommandation.**
 
@@ -5726,7 +5726,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
 
 **Bornes** : basique seulement ; HTTP ; une paire d'hôtes sur la boucle locale ; un netrc du démon d'une seule entrée ; un seul utilisateur ; Nix 2.34.9. Les essais L mesurent le builtin en store local, avec les réglages du client. La combinaison du netrc du démon et de l'hôte propre d'un miroir n'est mesurée que par DC1 et DC2.
 
-**À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2 au netrc du démon. La décision sur le constat M2 reste ouverte.
+**À relire avant toute poussée, en plus** : ce passage. Il donne la forme des fichiers posés dans `/etc`, et il prolonge le constat M2 au netrc du démon. Décision du propriétaire (03/12) : publier le constat M2 tel quel, sans signalement.
 
 **Aucune recommandation.**
 
@@ -5815,7 +5815,7 @@ Si `poser` échoue, `pendant` n'est pas lancé, mais `retirer` et `apres` le son
   - les dossiers des miroirs, les sorties des trois phases (0 identifiant, V2) et le store local (0 identifiant).
 - **`/etc`** : revenu à l'origine. Le démon tourne sous un nouveau pid (571414).
 
-**À relire avant toute poussée, en plus** : ce passage. DC1 prolonge le constat M2 : le netrc du démon part vers un miroir que seul le réglage du démon nomme. La décision sur le constat M2 reste ouverte.
+**À relire avant toute poussée, en plus** : ce passage. DC1 prolonge le constat M2 : le netrc du démon part vers un miroir que seul le réglage du démon nomme. Décision du propriétaire (03/12) : publier les constats M2 et DC1 tels quels, sans signalement.
 
 **Aucune recommandation.**
 
