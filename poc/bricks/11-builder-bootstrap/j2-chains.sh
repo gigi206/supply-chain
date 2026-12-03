@@ -77,10 +77,13 @@ etape_construire() {
   g=$(awk 'NR == 1 {print $2}' "$R/j2-officiel-buildinfo.txt")
   goroot=$TOOLCHAINS/toolchain@v0.0.1-$g.linux-amd64
   [ -x "$goroot/bin/go" ] && echo "OK   Go de l'officiel ($g) présent en local : toolchain de mise" || { echo "NON JUGÉ : $g absent des toolchains locales (téléchargement à demander)"; return 3; }
+  echo "empreinte du module golang.org/toolchain $g (ziphash, vérifiée par sum.golang.org au téléchargement) : $(cat "$TOOLCHAINS/../cache/download/golang.org/toolchain/@v/v0.0.1-$g.linux-amd64.ziphash" 2>/dev/null || echo absente)"
   ldf=$(reglage -ldflags); cgo=$(reglage CGO_ENABLED); trim=$(reglage -trimpath); vcs=$(reglage vcs); sale=$(reglage vcs.modified); amd=$(reglage GOAMD64)
   echo "réglages appliqués : -ldflags=[${ldf}] CGO_ENABLED=[${cgo}] -trimpath=[${trim}] GOAMD64=[${amd}] vcs=[${vcs}] vcs.modified=[${sale}]"
   echo "réglages NON APPLIQUÉS (présents dans l'officiel, à juger en cas d'écart) :"
-  awk -F'\t' '$2 == "build" && $3 !~ /^(-ldflags|CGO_ENABLED|-trimpath|-compiler|-buildmode|GOARCH|GOOS|GOAMD64|vcs|vcs\.revision|vcs\.time|vcs\.modified)=/ {print "  " $3; n++} END {if (!n) print "  aucun"}' "$R/j2-officiel-buildinfo.txt"
+  # DefaultGODEBUG n'est pas un réglage : Go le déduit de la directive go du go.mod et de sa propre version (diagnostic du 03/12)
+  awk -F'\t' '$2 == "build" && $3 !~ /^(-ldflags|CGO_ENABLED|-trimpath|-compiler|-buildmode|GOARCH|GOOS|GOAMD64|vcs|vcs\.revision|vcs\.time|vcs\.modified|DefaultGODEBUG)=/ {print "  " $3; n++} END {if (!n) print "  aucun"}' "$R/j2-officiel-buildinfo.txt"
+  awk -F'\t' '$2 == "build" && $3 ~ /^DefaultGODEBUG=/ {print "  (déduit par Go, non appliqué : " $3 ")"}' "$R/j2-officiel-buildinfo.txt"
   [ -d "$HOME/.cache/supply-chain-poc/11/j2/src" ] && find "$HOME/.cache/supply-chain-poc/11/j2/src" -delete
   git -c advice.detachedHead=false clone -q --no-hardlinks "$SRC08" "$T/src" && git -C "$T/src" -c advice.detachedHead=false checkout -q --detach "$TETE_COURTE" || { echo "KO   clone local"; return 1; }
   [ "$(git -C "$T/src" rev-parse --short=12 HEAD)" = "$TETE_COURTE" ] && echo "OK   tête $TETE_COURTE (étiquette v0.29.9, J1)" || { echo "KO   tête"; return 1; }

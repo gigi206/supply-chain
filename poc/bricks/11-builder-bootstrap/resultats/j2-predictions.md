@@ -72,6 +72,8 @@ Les prédictions Q1 à Q5 restent celles écrites plus haut. Q1 s'ajoute ce cont
 
 ## Passage 2 (SOURCE=layout, 15:07:17Z à 15:07:18Z) : officiel lu, construction non jugée
 
+« Image au digest en service » veut dire ici : au digest épinglé par la 08 (tsv du 29/10). Le cluster n'est pas relu le 03/12.
+
 Journaux : [officiel](j2-officiel-passage2.log), [construire](j2-construire-passage2.log), [comparer](j2-comparer-passage2.log) ; buildinfo : [`j2-officiel-buildinfo.txt`](j2-officiel-buildinfo.txt).
 
 | # | Résultat |
@@ -83,8 +85,30 @@ Journaux : [officiel](j2-officiel-passage2.log), [construire](j2-construire-pass
 
 **Diagnostic local** ([`j2-diagnostic.sh`](../j2-diagnostic.sh), [journal](j2-diagnostic.log), 15:07:50Z, hors réseau, avec go1.27.3 déjà local). Le même arbre (étiquette locale `v0.29.9`, un fichier non suivi) donne `v0.29.9+dirty`, `vcs.modified=true` et le même `DefaultGODEBUG` que l'officiel.
 
-- La pseudo-version des bancs 1 à 3 vient donc du **Go 1.26** : un Go 1.27 inscrit la version de l'étiquette en mode vendor, pas le go1.26.10 employé. Ce n'est pas l'étiquette qui manquait. Le mécanisme exact n'est pas lu dans les sources de Go.
+- Sur le même arbre, **go1.27.3** inscrit la version de l'étiquette en mode vendor, alors que **go1.26.10** inscrivait une pseudo-version (bancs 1 à 3). Ce n'est pas l'étiquette qui manquait. Que go1.27.1 se comporte comme go1.27.3 est une prédiction du passage 3. Le mécanisme n'est pas lu dans les sources de Go. Écart : cette quatrième compilation sur l'hôte n'était pas annoncée.
 - Dans le même espace de noms, git voit l'étiquette (`git tag --points-at HEAD`, `git describe --exact-match`).
 - Le binaire du diagnostic n'est pas comparé (Go différent) et il est effacé.
 
 **Pour juger Q3 à Q5** : il faut go1.27.1. Une tâche `outils:go-1.27.1` est préparée dans `mise.toml`, sur le modèle de `outils:go-1.27` : module `golang.org/toolchain` tiré de `proxy.golang.org` et vérifié par `sum.golang.org`. **Elle n'est pas lancée** : ce téléchargement demande un accord nommé.
+
+## Passage 3, prédictions écrites avant l'accord : go1.27.1, puis construire et comparer
+
+**Lancement** :
+
+1. `mise run outils:go-1.27.1` ;
+2. `SOURCE=layout mise exec -- poc/bricks/11-builder-bootstrap/j2-chains.sh officiel construire comparer`. Les trois étapes sont relancées depuis le cache local : avec la source par défaut, `officiel` retenterait Zot.
+
+**Téléchargement** :
+
+- Module `golang.org/toolchain@v0.0.1-go1.27.1.linux-amd64`, environ 70 Mo, rangé dans le cache de mise (`~/.cache/supply-chain-poc/outils/gomodcache`).
+- Pris sur `proxy.golang.org` et vérifié par `sum.golang.org`. C'est le niveau de vérification des tâches `outils:go-*` existantes : sans `.asc`, contrairement à l'archive de Go amont de la 07d.
+- Hôtes : ceux que fixe la configuration (`GOPROXY`, `GOSUMDB`). Aucun journal réseau d'une tâche précédente ne confirme qu'il n'y en a pas d'autre : c'est une limite.
+- L'empreinte du module (`ziphash`) est archivée par `construire`.
+- En cas d'échec, arrêt, sans autre source.
+- L'exécutable ne sert qu'à la comparaison, hors réseau. Rien n'est mis en service.
+
+| # | Prédiction |
+|---|---|
+| Q3' | Le module se télécharge et se vérifie. La construction aboutit hors réseau en go1.27.1. « NON APPLIQUÉS » : aucun (`DefaultGODEBUG`, déduit par Go, est annoté à part) |
+| Q4' | **Buildinfo reconstruit égal à l'officiel**, ligne à ligne : `go1.27.1`, `v0.29.9+dirty`, `vcs.*`, `DefaultGODEBUG`, 306 `dep`. **sha256 égal à `c564579f…`** (confiance moyenne) |
+| Q5' | Si les buildinfo sont égaux et les sha256 différents, premier suspect : **ce qui a modifié l'arbre à la release**. Le fichier vide reproduit le drapeau `vcs.modified`, pas une source modifiée. Un fichier non suivi hors des paquets compilés n'entre pas dans le binaire ; une source modifiée, si |
