@@ -9,3 +9,4 @@
 17 J1 retouches et lecture locale	2026-12-03T20:21:39Z	signatures des images non lues (écart), noyau invité de Kata lu dans l archive locale (hors liste), P8 bornée, ligne 211 en lecture, additifs
 17 verdict de Tetragon	2026-12-03T20:29:06Z	« Sain », heure du message dans le journal de la session
 17 verdict inscrit	2026-12-03T20:29:38Z	doc 04 (cellule de la ligne 130), grille, README, docs/03, statut
+17 retouches après relecture du conseiller	2026-12-03T20:31:37Z	titre, ligne 4 du doc 04, additif du verdict, noyau de sc-build non lu
