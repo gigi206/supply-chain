@@ -80,7 +80,7 @@ Décision du propriétaire « Clore avec l'écart », verbatim, sur la question 
 - **Réserves** :
   - npm et yarn : refus mesurés sur l'hôte seulement, pas dans une tâche ;
   - Traefik : aucune image construite dans BuildKit sur cette branche ; interface (Node) et `web/dist` construites hors de BuildKit ;
-  - image de build `8c11e856` assemblée sur l'hôte (`voie-d.sh`), sans provenance propre ; l'écart cloud/laptop de l'ancienne image de build (`bdd56bab`, `509f03bb`) n'a jamais été expliqué ; la « brique 11 » n'a pas de dossier ;
+  - image de build `8c11e856` assemblée sur l'hôte (`voie-d.sh`), sans provenance propre ; l'écart cloud/laptop de l'ancienne image de build (`bdd56bab`, `509f03bb`) n'a jamais été expliqué ; la « brique 11 » n'a pas de dossier (*additif du 03/12/2026, 2026-12-03T13:19:31Z : elle en a un désormais, en [cadrage à sec](../11-builder-bootstrap/README.md), où ce renvoi est listé, non adopté*) ;
   - BuildKit en root dans un pod Kata privilégié (voie A) : B-5 non rempli ; la lecture seule de D5 n'est pas une frontière face à un root privilégié ;
   - refus réseau absents de Grafana (J7 de la 19b, à définir) ;
   - `f5e6bcb0` non reconstruite depuis le rejeu du 01/12 : sa VSA du 25/11 a été re-posée ;
