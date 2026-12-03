@@ -180,3 +180,26 @@ Le chemin critique n'est pas tranché : ko n'y entrerait que si la reconstructio
 
 
 **Note du 03/12/2026** : les numéros de ligne du doc 04 cités dans ce README sont ceux d'après l'inscription de ko, qui a ajouté deux lignes au doc 04 (lignes 120 et 152).
+Les autres renvois du dépôt au doc 04 par numéro de ligne ne sont pas recalés : 09 (`A-REPORTER.md`, ligne 322), 14 (README, lignes 13 et 19 ; `verdict-j1.md`, lignes 39, 66 et 67). Ce sont des relevés de brique datés ; aucun n'est dans un ADR ni dans docs/03.
+
+## Lectures locales après J1 (03/12/2026)
+
+**Plancher de Go par cible.** Les Go déjà employés et vérifiés par mise sont go1.26.9, go1.26.10 et go1.26.11 : modules `golang.org/toolchain` contrôlés par sum.golang.org, tâches `outils:go-1.26.9`, `outils:go-toolchain` et `outils:go-1.26.11` de [`mise.toml`](../../../mise.toml).
+
+| Cible | Directive `go` (J1) | Go déjà employé qui l'atteint |
+|---|---|---|
+| Chains v0.29.9 | 1.26.10 | oui (1.26.10, 1.26.11) |
+| Triggers v0.37.2 | 1.26.10 | oui (1.26.10, 1.26.11) |
+| conforma/cli v0.10.42 | 1.26.7 | oui |
+| Pipelines v1.15.5 | 1.27.3 | **non** |
+| Zot v2.1.22 | 1.27.0 | **non** |
+
+Le plancher 1.27 ne bloque donc que deux cibles sur cinq. Que le même Go suffise à reproduire les binaires officiels n'est pas mesuré : la version de Go des binaires officiels n'est pas lue.
+
+**Précédent Kyverno, relu.** Le binaire officiel de Kyverno v1.19.2 a été **reproduit au bit près**, le 09/11/2026 ([`kyverno-correctif-c-reproduction.log`](../08-trust-plane/resultats/kyverno-correctif-c-reproduction.log)) :
+
+- construction par `go build -trimpath -ldflags "-s -w -X …BuildVersion=v1.19.2"`, sans ko, avec go1.26.9 ;
+- clone du tag et modules du cache, hors ligne ;
+- sha256 `7913082b…` égal au binaire extrait de la couche de l'image officielle, avec l'arbre « sale » comme l'officiel. L'arbre propre donne `b36353ea…`.
+
+C'est la seule mesure archivée sur ce que « reconstruite » peut prouver : un binaire égal à l'officiel, posé en couche sur l'image officielle. L'image de base n'est pas reconstruite.
