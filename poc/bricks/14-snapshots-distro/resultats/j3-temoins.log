@@ -1,0 +1,23 @@
+# j3-temoins.sh, début 2026-12-03T09:19:13Z
+sortie : ~/.cache/supply-chain-poc/14/j3/temoins-20261203T091913Z
+## condition 2a : rpm non signé (sample-app construit par la 05)
+sample-app-1.0.0-2.el9.x86_64.rpm : sha256 864d55f486f423cec854cdeecd3458b13e83a5e4f4d70f77345b7e99b808c68f
+rpm -Kv : Header SHA256 digest: OK;Header SHA1 digest: OK;Payload SHA256 digest: OK;MD5 digest: OK
+non-signe : dépôt de 4 rpm, repodata écrit
+non-signe : reposync --gpgcheck code 1 ; rpm restés dans la copie : 3 ; témoin présent : 0
+  Removing sample-app-1.0.0-2.el9.x86_64.rpm: Package sample-app-1.0.0-2.el9.x86_64.rpm is not signed
+  Error: GPG signature check failed.
+OK   rpm non signé écarté, code non nul
+## condition 2b : rpm de Rocky altéré d'un octet (en fin de fichier)
+rpm -Kv de la copie altérée : Header V4 RSA/SHA256 Signature, key ID 350d275d: OK;Header SHA256 digest: OK;Header SHA1 digest: OK;Payload SHA256 ALT digest: BAD (Expected 0096a42bd9124155ddc0175b774979b8dd7a7c39696b83b9e187fa7dd9733818 != 2d959f4ce0afd7b97856258df0ed445ebc57c41c6989c542412c902f960ad92e);Payload SHA256 digest: BAD (Expected b6fee3fc6b25206d81d441dbc19ede2aab4c40fcb18f13a3eeedf38f24956f34 != 2d959f4ce0afd7b97856258df0ed445ebc57c41c6989c542412c902f960ad92e);MD5 digest: BAD (Expected 415f8fb73ee020b229344cba9cfc297d != be6baf02ff9a41fe2fdf1e807b0a155d)
+altere : dépôt de 4 rpm, repodata écrit
+altere : reposync --gpgcheck code 1 ; rpm restés dans la copie : 3 ; témoin présent : 0
+  Removing sed-4.8-9.el9.x86_64.rpm: Problem opening package sed-4.8-9.el9.x86_64.rpm
+  Error: GPG signature check failed.
+OK   rpm altéré écarté, code non nul
+## condition 4 : manifeste sha256 de la copie de j2-reposync-banc.sh
+manifeste : 226 fichiers, sha256 du manifeste d897a6a2a9e39edf768fd1196ba811e5f96c640d55531103f4849da046a93957
+OK   copie conforme au manifeste
+OK   altération détectée : 1 fichier(s) en échec
+OK   conditions 2 et 4 tenues hors ligne
+# fin 2026-12-03T09:19:15Z

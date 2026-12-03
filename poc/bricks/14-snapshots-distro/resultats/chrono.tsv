@@ -43,3 +43,8 @@
 14 J2 verdict pulp-oci-images inscrit	2026-12-03T09:12:50Z	doc 04, projects.tsv, README, docs/03
 14 J2 reposync hors ligne	2026-12-03T09:16:30Z	j2-reposync-banc.sh (09:16:14Z-09:16:30Z)
 14 J2 question de la forme	2026-12-03T09:16:51Z	ordre changé après relecture du conseiller
+14 J3 réponse « reposync d'abord »	2026-12-03T09:17:54Z	heure du message dans le journal de la session
+14 J3 témoins hors ligne	2026-12-03T09:19:15Z	j3-temoins.sh
+14 J3 banc réseau préparé	2026-12-03T09:21:49Z	j3-reposync-reseau.sh banc ; incident des deux requêtes sans accord
+14 J3 note	2026-12-03T09:22:20Z	README, docs/03
+14 J3 incident relevé et banc repris	2026-12-03T09:26:32Z	j3-incident.sh (09:24:53Z), banc avec garde-fou et verdicts (09:26:04Z-09:26:08Z)

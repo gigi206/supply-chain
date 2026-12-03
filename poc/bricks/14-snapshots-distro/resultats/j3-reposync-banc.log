@@ -1,0 +1,50 @@
+# j3-reposync-reseau.sh banc, début 2026-12-03T09:26:04Z
+OK   clé de Rocky de b-all : empreinte 21CB256AE16FC54C6E652949702D426D350D275D, celle vérifiée par la 05
+sortie : ~/.cache/supply-chain-poc/14/j3/reseau-banc-20261203T092604Z
+## complet, file://, sans réseau
+src : options unshare : --map-auto --map-root-user --mount --pid --fork --net ; interfaces de l'espace de noms : lo 
+src : reposync code 0 en 2 s ; réseau non ; métadonnées seules non ; repo_gpgcheck 0
+  (18/222): curl-7.76.1-35.el9_7.3.x86_64.rpm      39 MB/s | 292 kB     00:00    
+  (70/222): libcurl-7.76.1-35.el9_7.3.x86_64.rpm  169 MB/s | 283 kB     00:00    
+  (80/222): libgpg-error-1.42-5.el9.x86_64.rpm    105 MB/s | 211 kB     00:00    
+  types cités : 3 (primary filelists other) ; à leur checksum : 3
+OK   banc complet : condition 3, chaque type cité par le repomd est copié à son checksum
+  rpm dans la copie : 222
+  rpm du primary présents à leur sha256 : 222
+OK   banc complet : 222 rpm, chacun au sha256 du primary
+## métadonnées seules, file://, sans réseau
+src : options unshare : --map-auto --map-root-user --mount --pid --fork --net ; interfaces de l'espace de noms : lo 
+src : reposync code 0 en 0 s ; réseau non ; métadonnées seules oui ; repo_gpgcheck 0
+  types cités : 3 (primary filelists other) ; à leur checksum : 3
+OK   banc métadonnées : condition 3, chaque type cité par le repomd est copié à son checksum
+  rpm dans la copie : 0
+OK   banc métadonnées : 0 rpm, chacun au sha256 du primary
+## témoin : repo_gpgcheck=1 sur un dépôt sans repomd.xml.asc
+src : options unshare : --map-auto --map-root-user --mount --pid --fork --net ; interfaces de l'espace de noms : lo 
+src : reposync code 1 en 0 s ; réseau non ; métadonnées seules oui ; repo_gpgcheck 1
+  Errors during downloading metadata for repository 'src':
+    - Curl error (37): Couldn't read a file:// file for file:///mnt/repodata/repomd.xml.asc [Couldn't open file /mnt/repodata/repomd.xml.asc]
+  Error: Failed to download metadata for repo 'src': GPG verification is enabled, but GPG signature is not available. This may be an error or the repository does not support GPG verification: Curl error (37): Couldn't read a file:// file for file:///mnt/repodata/repomd.xml.asc [Couldn't open file /mnt/repodata/repomd.xml.asc]
+OK   repo_gpgcheck=1 refuse un repomd sans signature
+## témoin : https sans réseau
+extras : options unshare : --map-auto --map-root-user --mount --pid --fork --net ; interfaces de l'espace de noms : lo 
+extras : reposync code 1 en 0 s ; réseau non ; métadonnées seules oui ; repo_gpgcheck 1
+  Errors during downloading metadata for repository 'extras':
+    - Curl error (6): Couldn't resolve host name for https://dl.rockylinux.org/vault/rocky/9.7/extras/x86_64/os/repodata/repomd.xml [Could not resolve host: dl.rockylinux.org]
+  Error: Failed to download metadata for repo 'extras': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried
+OK   sans réseau, la synchronisation https échoue à la résolution
+## fonctions de verdict sur les repomd lus à 08:35 (meta97), puis sur une copie altérée
+OK   banc extras (lecture de 08:35) : repomd.xml égal au relevé du 17/11 (54ec0c5362c12097f0eb495aff9b4618171f6a67c458d8da4aaa69adc23c40c1)
+OK   banc extras (lecture de 08:35) : repomd.xml.asc valide (VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D)
+OK   banc extras (lecture de 08:35) : repomd.xml.asc identique à celui lu à 08:35 (~/.cache/supply-chain-poc/14/meta97-20261203T083537Z/extras97/repomd.xml.asc)
+OK   banc appstream (lecture de 08:35) : repomd.xml égal au relevé du 17/11 (06f01d405f2d4743dd3fea4a3bf4e2ffada91b652b94d9458468064db15287d6)
+OK   banc appstream (lecture de 08:35) : repomd.xml.asc valide (VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D)
+OK   banc appstream (lecture de 08:35) : repomd.xml.asc identique à celui lu à 08:35 (~/.cache/supply-chain-poc/14/meta97-20261203T083537Z/appstream97/repomd.xml.asc)
+OK   banc crb (lecture de 08:35) : repomd.xml égal au relevé du 17/11 (3936113ee8724d84af42f17f17ad50b67a1cb10e8db9bd246e8609deebdf134f)
+OK   banc crb (lecture de 08:35) : repomd.xml.asc valide (VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D)
+OK   banc crb (lecture de 08:35) : repomd.xml.asc identique à celui lu à 08:35 (~/.cache/supply-chain-poc/14/meta97-20261203T083537Z/crb97/repomd.xml.asc)
+  lignes KO sur la copie altérée (attendu 2 : repomd et signature) : 2
+OK   témoin altéré refusé deux fois
+b-all : resolv.conf toujours absent (rien écrit)
+OK   étape banc tenue
+# fin 2026-12-03T09:26:08Z

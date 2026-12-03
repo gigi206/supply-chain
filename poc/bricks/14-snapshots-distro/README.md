@@ -345,3 +345,43 @@ Les verdicts de valkey, nginx et PostgreSQL suivront, un par un. La question de 
   - une lecture externe de ce qu'il faut pour l'installer hors conteneur, et des cinq critères du doc 04 non lus ;
   - un verdict par service établi comme nécessaire (PostgreSQL à ce jour) ;
   - des installations système.
+
+**Suite retenue** (2026-12-03T09:22:20Z) : **reposync d'abord**, Pulp décidé sur son résultat, sur « reposync d'abord », verbatim, réponse reçue à 2026-12-03T09:17:54Z à la question « Comment poursuit-on le banc des outils ? ». Les quatre conditions de retour de Pulp sont celles écrites dans la note précédente, avant tout banc sur extras.
+
+## J3 : conditions de retour de Pulp, témoins hors ligne (note de 2026-12-03T09:22:20Z)
+
+**Conditions 2 et 4, tenues hors ligne** ([`j3-temoins.sh`](j3-temoins.sh), [journal](resultats/j3-temoins.log)) :
+- **2a, rpm non signé** : le rpm de sample-app construit par la 05 (`864d55f4…`), ajouté à trois rpm de Rocky dans un dépôt témoin, est retiré par `reposync --gpgcheck` (« is not signed »), avec un code de sortie 1.
+- **2b, rpm de Rocky altéré d'un octet** : il est retiré aussi (« Problem opening package »), avec un code 1, alors que le repodata du dépôt témoin avait été recalculé sur le fichier altéré.
+- **4, manifeste sha256** : il couvre les 226 fichiers de la copie hors ligne et la valide ; une copie dont un rpm est altéré d'un octet est détectée.
+
+**Conditions 1 et 3, préparées** ([`j3-reposync-reseau.sh`](j3-reposync-reseau.sh)) :
+- reposync tourne dans `b-all` à travers une surcouche : `resolv.conf` est posé dans la couche haute, et rien n'est écrit dans `b-all`.
+- Les certificats passent par l'option `sslcacert`. gpgme (`repo_gpgcheck`) demande un `/proc` neuf, donc un espace de noms de processus propre.
+- Banc hors ligne tenu ([journal](resultats/j3-reposync-banc.log)) :
+  - passe complète par `file://` : 222 rpm ;
+  - passe « métadonnées seules » (`excludepkgs='*'`) : aucun rpm, métadonnées à leur checksum ;
+  - `repo_gpgcheck=1` refuse un repomd sans `.asc` ;
+  - sans réseau, la synchronisation https échoue (« Could not resolve host »).
+- Volume annoncé par les repomd de vault 9.7 : extras complet, 3,6 Mo de rpm et 0,1 Mo de métadonnées ; métadonnées d'AppStream, 38,4 Mo ; de CRB, 9,4 Mo.
+
+**Incident : deux passages du banc ont joint `dl.rockylinux.org` sans accord** (note reprise à 2026-12-03T09:26:32Z après relecture du conseiller ; [relevé](resultats/j3-incident.log)).
+- **Cause** : dans les passages lancés à 09:20:39Z et 09:21:20Z, l'option « sans réseau » était écrite `$( … && echo -n )`. `echo` prend `-n` pour une option : rien n'était imprimé, donc l'espace de noms gardait le réseau de l'hôte. Le témoin « réseau coupé » a joint vault 9.7 extras, en plusieurs requêtes à chaque passage.
+- **Premier passage** : il a tiré `repomd.xml` et son `.asc` (la vérification de signature a été atteinte), puis a échoué faute de moteur gpgme.
+- **Second passage** : il a laissé dans la copie 8 fichiers, 72 614 octets (repomd, `.asc`, primary, filelists, other et leurs trois bases sqlite). Le cache de dnf en garde 21 364 octets de plus (repomd, `.asc`, primary, filelists). Le transfert va donc de 72 614 à 93 978 octets, selon que les fichiers communs ont été tirés une ou deux fois. Aucun rpm.
+- **Ce que ce passage a montré malgré lui** : le chemin réseau va jusqu'au bout, et la copie contient un `repomd.xml.asc`. Ce n'est pas une mesure : le passage autorisé doit le confirmer ([prédictions](resultats/j3-predictions.md), écrites avant).
+- **Ce qui en est fait** : rien n'est utilisé comme mesure, et les dossiers sont gardés comme trace (`~/.cache/supply-chain-poc/14/j3/reseau-banc-20261203T092039Z` et `…T092120Z`). Les journaux de ces deux passages ont été écrasés par le suivant ; le relevé les remplace.
+- **Correction** :
+  - l'option passe par un tableau, journalisé ;
+  - un garde-fou indépendant de l'option arrête tout avant dnf si l'espace de noms voit une autre interface que `lo` ;
+  - `extras` et `metadonnees` rendent un verdict OK ou KO par condition, et sortent avec un code non nul au moindre KO ;
+  - l'empreinte de la clé de Rocky de `b-all` est comparée à celle vérifiée par la 05.
+
+  Le banc repris est tenu ([journal](resultats/j3-reposync-banc.log)).
+- Les autres scripts de la 14 écrivent `-n` en clair ; ils ne sont pas touchés.
+
+**Question au propriétaire** (« J'autorise le banc réseau de reposync, extras et métadonnées ? ») :
+- **Hôte** : `dl.rockylinux.org` seulement, dit par la configuration du dépôt. L'espace de noms a tout le réseau de l'hôte, et rien d'autre ne restreint dnf.
+- **Contenu** : extras complet (58 rpm, 3,6 Mo, plus 0,1 Mo de métadonnées) et les métadonnées d'AppStream (38,4 Mo) et de CRB (9,4 Mo), soit environ 51,5 Mo.
+- **Transfert** : jusqu'à environ 76 Mo, si primary et filelists sont tirés deux fois comme le cache le suggère. Aucun plafond n'est imposé.
+- **Destination** : `~/.cache/supply-chain-poc/14/j3/`.

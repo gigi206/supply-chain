@@ -1,0 +1,31 @@
+# j3-incident.sh, début 2026-12-03T09:24:53Z
+## reseau-banc-20261203T092039Z (témoin « réseau coupé », vault 9.7 extras)
+  copie : absent
+  cache : 1 fichiers, 2 octets
+    2 expired_repos.json
+  lignes d'erreur de reposync.out :
+    Error: Failed to download metadata for repo 'extras': repomd.xml GPG signature verification error: gpgme_engine_check_version() error: Invalid crypto engine
+## reseau-banc-20261203T092120Z (témoin « réseau coupé », vault 9.7 extras)
+  copie : 8 fichiers, 72614 octets
+    11621 extras/repodata/384388a05ccb4bd7f209efcfba229679748fd18ef65d46540c81bbf291efca94-other.sqlite.bz2
+    9009 extras/repodata/4d5dfad3631c329054be0dffade9bb6e300ecffa55799259a18111029964734e-filelists.sqlite.bz2
+    5602 extras/repodata/70adfaef17a6c015cc379db04b73c7c42927a1383cea096cf5c067765bb09a52-filelists.xml.gz
+    11763 extras/repodata/907a3d0bdea528ef0add6dfa8b2d85a12e02ca709c20fbd42a340b777dbaaf45-primary.xml.gz
+    22251 extras/repodata/b7e8415e5c485316380cb27aeb045be1ef6e373092a971a06b9731e6a75380e2-primary.sqlite.bz2
+    8369 extras/repodata/fe38b5e837c4ae4d907c489bca2809573ed8c5168384ab44cc7271be9b9d9d56-other.xml.gz
+    3166 extras/repodata/repomd.xml
+    833 extras/repodata/repomd.xml.asc
+  cache : 10 fichiers, 47688 octets
+    2 expired_repos.json
+    1380 extras-043dc99190b3a3b3/pubring/pubring.kbx
+    32 extras-043dc99190b3a3b3/pubring/pubring.kbx~
+    1200 extras-043dc99190b3a3b3/pubring/trustdb.gpg
+    5602 extras-043dc99190b3a3b3/repodata/70adfaef17a6c015cc379db04b73c7c42927a1383cea096cf5c067765bb09a52-filelists.xml.gz
+    11763 extras-043dc99190b3a3b3/repodata/907a3d0bdea528ef0add6dfa8b2d85a12e02ca709c20fbd42a340b777dbaaf45-primary.xml.gz
+    3166 extras-043dc99190b3a3b3/repodata/repomd.xml
+    833 extras-043dc99190b3a3b3/repodata/repomd.xml.asc
+    3017 extras-filenames.solvx
+    20693 extras.solv
+  lignes d'erreur de reposync.out :
+    aucune
+# fin 2026-12-03T09:24:54Z
