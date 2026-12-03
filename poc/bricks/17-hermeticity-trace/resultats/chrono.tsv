@@ -55,3 +55,5 @@
 17 diagnostic de sc-stockage	2026-12-03T22:49:27Z	ssh refusé (No route to host), invité vivant mais muet sur vnet6, systemd ré-exécuté le 02/12 vers 06:37Z ; écarts : virsh en lecture, état des trois autres VM lu, ip neigh et capture non annoncés
 17 sc-stockage redémarrée	2026-12-03T22:49:37Z	virsh reboot (ACPI), ssh revenu à 22:50:24Z, nœud Ready, Zot et Grafana HTTP 200 ; piste : unattended-upgrade du 02/12 06:37Z (libc6), networkd redémarré, DHCP
 17 retouches du diagnostic après relecture du conseiller	2026-12-03T22:54:47Z	38 paquets, ré-exécution en lecture de la session, DHCP=yes bail 1 h sans ligne DHCP au journal, noyau 6.12.118 (précédent non lu), grafana.service active, nœud sans taint, Cilium prêt, Alloy 1547 Events, Zot sans sample-app, prochain apt-daily-upgrade 04/12 06:47:39Z
+17 lecture de sc-build et sc-confiance accordée	2026-12-03T22:55:23Z	« Lis les 2 VM (Recommandé) », heure du message dans le journal de la session
+17 lecture des deux VM faite	2026-12-03T22:56:21Z	même mise à jour le 02/12 ; bail DHCP aussitôt obtenu sur sc-build et sc-confiance, aucun sur sc-stockage ; minuteurs le 04/12 06:00Z-06:48Z

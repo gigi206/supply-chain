@@ -1,0 +1,44 @@
+# lecture de sc-build et sc-confiance par ssh, en lecture seule, 2026-12-03T22:55:39Z (accord « Lis les 2 VM (Recommandé) », 2026-12-03T22:55:23Z)
+## 192.168.161.12
+hôte : sc-build ; démarré : 2026-12-01 14:38:45 ; noyau : 6.12.113+deb13-amd64
+passages d unattended-upgrade (dates) : 2026-12-02
+libc6 mis à jour : 2026-12-02 06:07:09
+ré-exécutions de systemd (démarrage en cours) : 1
+2026-12-02T06:07:10+00:00 sc-build systemd[1]: Reexecuting.
+2026-12-02T06:07:11+00:00 sc-build systemd[1]: Stopped systemd-networkd.service - Network Configuration.
+enp1s0 : inet 192.168.161.12/24 dynamic valid_lft 2276sec
+.network : DHCP=yes
+apt-daily-upgrade.timer : enabled ; prochain : Fri 2026-12-04 06:00:42 UTC
+journal persistant, démarrages connus : 2
+code ssh : 0
+## 192.168.161.11
+hôte : sc-confiance ; démarré : 2026-12-01 14:38:45 ; noyau : 6.12.113+deb13-amd64
+passages d unattended-upgrade (dates) : 2026-12-02
+libc6 mis à jour : 2026-12-02 06:14:35
+ré-exécutions de systemd (démarrage en cours) : 1
+2026-12-02T06:14:36+00:00 sc-confiance systemd[1]: Reexecuting.
+2026-12-02T06:14:37+00:00 sc-confiance systemd[1]: Stopped systemd-networkd.service - Network Configuration.
+enp1s0 : inet 192.168.161.11/24 dynamic valid_lft 2670sec
+.network : DHCP=yes
+apt-daily-upgrade.timer : enabled ; prochain : Fri 2026-12-04 06:42:39 UTC
+journal persistant, démarrages connus : 2
+code ssh : 0
+## lignes réseau après la ré-exécution de systemd, 2026-12-03T22:55:55Z
+sc-build (journal -b 0, 02/12 06:00Z-08:00Z) : lignes DHCPv4 1 ; wait-online expiré 0 ; enp1s0 5 lignes
+2026-12-02T06:07:11+00:00 sc-build systemd-networkd[75443]: enp1s0: DHCPv4 address 192.168.161.12/24, gateway 192.168.161.1 acquired from 192.168.161.
+sc-confiance (journal -b 0, 02/12 06:00Z-08:00Z) : lignes DHCPv4 1 ; wait-online expiré 0 ; enp1s0 5 lignes
+2026-12-02T06:14:37+00:00 sc-confiance systemd-networkd[3035153]: enp1s0: DHCPv4 address 192.168.161.11/24, gateway 192.168.161.1 acquired from 192.16
+sc-stockage (journal -b -1, 02/12 06:00Z-08:00Z) : lignes DHCPv4 0 ; wait-online expiré 1 ; enp1s0 4 lignes
+## lecture de la session
+- Les trois VM ont eu le même passage d'unattended-upgrade le 02/12 (libc6 mis à jour, systemd ré-exécuté,
+  systemd-networkd redémarré) : sc-build à 06:07Z, sc-confiance à 06:14Z, sc-stockage à 06:37Z. Toutes sont en DHCP
+  (netplan, DHCP=yes), toutes ont apt-daily-upgrade.timer actif.
+- Différence mesurée : après le redémarrage de networkd, sc-build et sc-confiance obtiennent aussitôt un bail DHCPv4
+  (une ligne « DHCPv4 address … acquired » chacune, aucun délai de wait-online). sc-stockage n'en obtient aucun
+  (0 ligne DHCPv4) et wait-online expire à 06:39:14Z.
+- Lecture la plus simple : sc-stockage garde l'adresse de son bail précédent (environ 1 h) sans pouvoir le renouveler ;
+  l'adresse tombe à l'expiration, ce qui colle avec le dernier signal du kubelet à 07:05:59Z. Non vérifié : pourquoi
+  aucun bail ne vient sur sc-stockage (requête non envoyée, réponse bloquée, par exemple par le pare-feu d'hôte de
+  Cilium, ou autre).
+- Risque : les trois minuteurs repassent le 04/12 (sc-build 06:00:42Z, sc-confiance 06:42:39Z, sc-stockage 06:47:39Z).
+  Un passage qui redémarre de nouveau networkd peut reproduire la panne, sur sc-stockage au moins.
