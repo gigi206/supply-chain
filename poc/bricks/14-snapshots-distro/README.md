@@ -658,3 +658,9 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 - **Suite** :
   1. le compte hors ligne par `--urls`, prédiction écrite avant ;
   2. la question « qui sert la copie », posée en premier. Il faut d'abord vérifier si, avec Zot, J4 exige la copie complète dans la VM. Si ce n'est pas le cas, l'arrivée dans la VM et le changement de VM peuvent attendre.
+
+**Compte hors ligne par `reposync --urls`** (2026-12-03T10:50:44Z ; [étape `compte`](j3-reposync-reseau.sh), [journal](resultats/j3-reposync-compte.log), prédiction U1 écrite avant) :
+- Sans réseau et sans rien télécharger, contre les quatre jeux de métadonnées déjà sur disque, avec `repo_gpgcheck=1`.
+- reposync téléchargerait **13 579 rpm** : BaseOS 2 160, AppStream 8 708, CRB 2 653, extras 58. C'est le compte du primary de chaque dépôt, i686 compris, sans filtrage des modules. U1 est tenue.
+- Les deux inconnues que devait lever le passage sur BaseOS sont donc levées sans téléchargement. **La taille à retenir est 74,11 Go**, et non 71,99 Go. Le contrôle des modules prévu « avant AppStream et CRB » est fait.
+- Seules la durée et la reprise sur le réseau restent non mesurées. Elles le seront pendant la vraie synchronisation.

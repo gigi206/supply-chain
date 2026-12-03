@@ -16,6 +16,9 @@
 #                métadonnées annoncées), --download-metadata --gpgcheck, repo_gpgcheck=1.
 #   metadonnees  REQUÊTE EXTERNE, même accord : AppStream et CRB de vault 9.7, métadonnées seules (excludepkgs='*').
 #   banc_signature_baseos  hors ligne : signature_ok de l'étape baseos sur le cache BaseOS de la 05 (repomd et .asc), puis un témoin altéré.
+#   compte       hors ligne : reposync --urls (rien téléchargé) contre les quatre jeux de métadonnées déjà sur disque (BaseOS : cache de
+#                la 05 ; AppStream et CRB : banc réseau, métadonnées seules ; extras : banc réseau), repo_gpgcheck=1 ; rpm listés par dépôt
+#                face au primary (MESURE de j2-meta97-lecture.log), noms manquants classés par architecture.
 #   banc_reprise hors ligne : la même reprise (passe coupée, puis reprise) contre le dépôt local du troisième banc de M1b.
 #   baseos       REQUÊTE EXTERNE, ACCORD NOMMÉ (ACCORD='<réponse>') : vault/rocky/9.7/BaseOS complet (2 160 paquets, 12,86 Go annoncés
 #                par le primary signé, lu en J2), premier passage réel de reposync à cette échelle. Garde-fou : au moins 20 Go libres
@@ -28,7 +31,7 @@
 #   valide par gpgv et identique à celui lu à 08:35 ; condition 3, chaque type cité par le repomd copié à son checksum, au moins un
 #   fichier modules pour AppStream et CRB ; aucun rpm dans les passes de métadonnées, 58 rpm dans extras, chacun au sha256 du primary.
 # Sortie : ~/.cache/supply-chain-poc/14/j3/reseau-<étape>-<horodatage>/.
-# Usage (racine du dépôt) : [ACCORD='…'] [COUPURE=…] bash poc/bricks/14-snapshots-distro/j3-reposync-reseau.sh <banc|banc_reprise|banc_signature_baseos|extras|metadonnees|baseos> > poc/bricks/14-snapshots-distro/resultats/j3-reposync-<étape>.log 2>&1
+# Usage (racine du dépôt) : [ACCORD='…'] [COUPURE=…] bash poc/bricks/14-snapshots-distro/j3-reposync-reseau.sh <banc|banc_reprise|banc_signature_baseos|compte|extras|metadonnees|baseos> > poc/bricks/14-snapshots-distro/resultats/j3-reposync-<étape>.log 2>&1
 set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
@@ -260,6 +263,49 @@ etape_baseos() {
   reprise "$O" baseos "$VAULT97/BaseOS/x86_64/os/" oui "${COUPURE:-120}" 2160 "" 1
   [ "$COUPEE" = oui ] || echo "note : passe 1 finie avant la coupure, reprise non mesurée"
   signature_ok "$O/copie/baseos/repodata" baseos97 baseos "$BASEOS05/repomd.xml.asc"
+}
+
+etape_compte() {
+  cle_ball
+  local O n d src J3=$HOME/.cache/supply-chain-poc/14/j3
+  O=$J3/reseau-compte-$(date -u +%Y%m%dT%H%M%SZ); echo "sortie : $(court "$O")"
+  for n in baseos appstream crb extras; do
+    case $n in
+      baseos) src=${BASEOS05%/repodata} ;;
+      appstream|crb) src=$(find "$J3" -maxdepth 1 -type d -name 'reseau-meta-*' | sort | tail -1)/$n/copie/$n ;;
+      extras) src=$(find "$J3" -maxdepth 1 -type d -name 'reseau-extras-*' | sort | tail -1)/copie/extras ;;
+    esac
+    d=$O/$n; mkdir -p "$d/haut" "$d/travail" "$d/racine"
+    printf '[%s]\nname=%s\nbaseurl=file:///mnt/\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9\n' "$n" "$n" > "$d/$n.repo"
+    unshare --map-auto --map-root-user --mount --pid --fork --net sh -c "
+      i=\$(awk 'NR > 2 {sub(\":\", \"\", \$1); print \$1}' /proc/self/net/dev | tr '\n' ' '); [ \"\$i\" = 'lo ' ] || { echo 'GARDE-FOU : réseau présent'; exit 97; }
+      mount -t overlay overlay -o 'lowerdir=$B,upperdir=$d/haut,workdir=$d/travail' '$d/racine' &&
+      for x in null zero urandom random; do touch '$d/racine/dev/'\$x && mount --bind /dev/\$x '$d/racine/dev/'\$x; done &&
+      mount -t proc proc '$d/racine/proc' &&
+      mount --bind -o ro '$src' '$d/racine/mnt' &&
+      mount --bind '$d' '$d/racine/srv' &&
+      for x in tmp var/cache/dnf var/log var/lib/dnf; do mount -t tmpfs tmpfs '$d/racine/'\$x; done &&
+      chroot '$d/racine' /usr/bin/dnf-3 -y --setopt=reposdir=/srv --setopt=cachedir=/srv/cache --setopt=logdir=/srv/log \
+        --disablerepo='*' --enablerepo='$n' reposync --urls
+    " > "$d/urls.out" 2>&1 || ko "$n : reposync --urls en échec ($(grep -m1 -i -E 'error|GARDE' "$d/urls.out" | cut -c1-120))"
+    grep -E '^file:///mnt/.*\.rpm$' "$d/urls.out" | sed 's#^file:///mnt/##' | sort > "$d/urls.txt" || true
+    python3 -I - "$src" "$d/urls.txt" "$n" "$repo/poc/bricks/14-snapshots-distro/resultats/j2-meta97-lecture.log" <<'PY2' || KO=1
+import collections, gzip, os, sys, xml.etree.ElementTree as ET
+c, u, n, mes = sys.argv[1:5]
+nr = {'r': 'http://linux.duke.edu/metadata/repo'}; nc = {'c': 'http://linux.duke.edu/metadata/common'}
+x = [d for d in ET.parse(os.path.join(c, 'repodata', 'repomd.xml')).getroot().findall('r:data', nr) if d.attrib['type'] == 'primary'][0]
+prim = {p.find('c:location', nc).attrib['href']: p.find('c:arch', nc).text for p in ET.fromstring(gzip.decompress(open(os.path.join(c, x.find('r:location', nr).attrib['href']), 'rb').read())).findall('c:package', nc)}
+urls = set(l.strip() for l in open(u) if l.strip())
+attendu = int(next(l.split('\t')[2] for l in open(mes) if l.startswith(f'MESURE\t{n}97\t')))
+manq = [k for k in prim if k not in urls]; hors = [k for k in urls if k not in prim]
+par = collections.Counter(prim[k] for k in manq)
+print(f"{n} : listés {len(urls)} ; primary {len(prim)} ; mesure de J2 {attendu} ; manquants {len(manq)} ({dict(par) or '-'}) ; hors primary {len(hors)}")
+for k in manq[:5]: print(f"  manquant : {k}")
+ok = len(urls) == len(prim) == attendu and not hors
+print(("OK   " if ok else "KO   ") + f"{n} : compte de reposync --urls égal au primary et à la mesure de J2")
+sys.exit(0 if ok else 1)
+PY2
+  done
 }
 
 etape_banc_signature_baseos() { # hors ligne : signature_ok de l'étape baseos jouée sur le cache BaseOS de la 05, puis sur une copie altérée

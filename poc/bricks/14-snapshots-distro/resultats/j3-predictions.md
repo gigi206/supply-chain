@@ -65,3 +65,12 @@ V1 : **cas d'échec**. La résolution s'arrête sur `drf-access-policy<1.5.1,>=1
 - Un KO de B3, de B4 ou de B5 (hors écart d'architecture) sur ce premier passage à l'échelle rouvre la question de l'outil avant AppStream et CRB. Le plan de sortie (curl et gpgv, non mesuré) deviendrait alors la voie à mesurer.
 - Un écart d'architecture seul ne rouvre rien. Il change la taille à retenir (71,99 Go au lieu de 74,11 Go), et le témoin sera à rejouer.
 - Un échec réseau ou un timeout ne juge pas l'outil. Le passage est repris sur la même sortie.
+
+## Prédiction du compte hors ligne par `reposync --urls` (écrite le 2026-12-03T10:50:14Z, avant le passage)
+
+- **U1** : sans réseau, contre les quatre jeux de métadonnées déjà sur disque, `reposync --urls` liste autant de rpm que le primary de chaque dépôt : BaseOS 2 160, AppStream 8 708, CRB 2 653, extras 58, soit **13 579**. Cela vaut i686 compris, et sans filtrage des modules : c'est la lecture du code (`IGNORE_MODULAR_EXCLUDES`, architecture filtrée seulement par `--arch`).
+- **Écarts possibles** : un compte plus bas peut venir de chemins de téléchargement en double (reposync les saute), d'i686 écarté ou d'un filtrage des modules. Les noms manquants seront relevés et classés par architecture.
+
+### Résultat (relevé le 2026-12-03T10:50:44Z)
+
+U1 **tenue** ([journal](j3-reposync-compte.log), de 10:50:21Z à 10:50:32Z, sans réseau, `repo_gpgcheck=1`) : BaseOS 2 160, AppStream 8 708, CRB 2 653, extras 58, soit 13 579 rpm listés, égaux au primary et à la mesure de J2. Aucun ne manque, aucun n'est hors du primary.

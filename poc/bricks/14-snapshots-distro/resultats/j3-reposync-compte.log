@@ -1,0 +1,13 @@
+# j3-reposync-reseau.sh compte, début 2026-12-03T10:50:21Z
+OK   clé de Rocky de b-all : empreinte 21CB256AE16FC54C6E652949702D426D350D275D, celle vérifiée par la 05
+sortie : ~/.cache/supply-chain-poc/14/j3/reseau-compte-20261203T105021Z
+baseos : listés 2160 ; primary 2160 ; mesure de J2 2160 ; manquants 0 (-) ; hors primary 0
+OK   baseos : compte de reposync --urls égal au primary et à la mesure de J2
+appstream : listés 8708 ; primary 8708 ; mesure de J2 8708 ; manquants 0 (-) ; hors primary 0
+OK   appstream : compte de reposync --urls égal au primary et à la mesure de J2
+crb : listés 2653 ; primary 2653 ; mesure de J2 2653 ; manquants 0 (-) ; hors primary 0
+OK   crb : compte de reposync --urls égal au primary et à la mesure de J2
+extras : listés 58 ; primary 58 ; mesure de J2 58 ; manquants 0 (-) ; hors primary 0
+OK   extras : compte de reposync --urls égal au primary et à la mesure de J2
+OK   étape compte tenue
+# fin 2026-12-03T10:50:32Z
