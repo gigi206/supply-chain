@@ -274,3 +274,33 @@ Accord : « Oui, les attaques ». Cluster effacé ; RKE2 identique avant et apr�
 - OpenBao en mode dev et HTTP, Zot sans identifiant, déclencheur par imitation du compte, aucun horodatage. Le déclencheur réel et l'identifiant d'écriture de Zot restent à faire.
 - Sans NetworkPolicy, la construction joint Internet, OpenBao et le SSH de l'hôte par le pont libvirt ; avec elles, seulement l'API, le DNS et Zot (`kindnet` les applique).
 
+## Jalon 1a de l'ADR 0008, passe A : versions et idempotence, prédictions (écrites le 03/12/2026 à 23:33:00 UTC, avant le code)
+
+Cadre : D1 = (a), D2 = (a) et D3 = (a) tranchées par le propriétaire le 03/12 (évaluation jusqu'au jalon 2, sans adopter). Le jalon 1a se fait à sec : ni cluster, ni réseau, ni poussée. La base est retrouvée avant toute modification : 178 tests et sous-tests ([`go-2.log`](resultats/go-2.log)), 100 mutations sur 100 ([`mutations-10.log`](resultats/mutations-10.log)).
+
+**Défaut à corriger** (ADR 0008, l. 43) : l'énoncé porte la version d'Argo et celle de l'attesteur prises dans la configuration au moment du jugement, et `Deja` compare l'énoncé octet pour octet. Lu dans le code :
+- Un Workflow attesté puis rejugé après une montée de l'**attesteur** (constante `version`) donnerait un énoncé différent, donc une seconde provenance. Les Workflows n'ont pas de TTL (ADR 0008, conflits), donc tous ceux dont les pods existent encore seraient concernés.
+- Une montée d'**Argo** change l'image de l'exécuteur dans la configuration. Les pods d'un Workflow ancien portent alors l'ancienne image : `jugerPod` refuse déjà (`pod-conteneurs`), et il n'y a pas de seconde provenance. Un Workflow non attesté dans ce cas reste refusé, et le refus est journalisé une fois.
+
+**Ce qui change** :
+- `builder.version` n'inscrit plus que ce qui est observé :
+  - `argoexec` : le digest de l'image de l'exécuteur lu dans le statut du conteneur `wait` de chaque pod. Il doit être égal à celui de la configuration, sinon refus `pod-image` ;
+  - `attesteur` : la version de l'attesteur qui juge.
+
+  La version du contrôleur n'est pas observable dans les pods : elle n'est plus inscrite. Le champ `versionArgo` de la configuration reste lu, comme étiquette.
+- La constante `version` passe à `0.2.0`, puisque la forme de l'énoncé change.
+- `Deja` devient une fonction pure, `dejaAtteste`, appliquée aux bundles du sujet. Pour une provenance, un bundle signé de notre clé vaut « déjà attesté » s'il porte la même invocation et le même sujet, et le même énoncé une fois `builder.version` retiré. S'il porte la même invocation avec un autre énoncé, le refus `divergent` sort, et rien n'est publié. Pour l'énoncé de signature, la comparaison octet pour octet reste.
+
+**Prédictions** :
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| PA1 | Écrit avant la correction, le test « même invocation, version de l'attesteur changée » échoue : l'énoncé n'est pas reconnu comme déjà attesté | haute |
+| PA2 | Après la correction : déjà attesté pour le même énoncé, et pour la même invocation aux versions différentes ; pas déjà attesté pour une autre invocation au même sujet (construction reproductible) ni pour un bundle d'une autre clé ; refus `divergent` pour la même invocation à l'énoncé différent hors versions | haute |
+| PA3 | Les captures a et b restent acceptées. Leur provenance porte `argoexec` = `sha256:28432d91…` et ne porte plus `argo-workflows` | haute |
+| PA4 | Le banc synthétique des tests donne au statut de `wait` l'image de `main` : `TestIntegre` échoue tant que ce cas de test n'est pas corrigé. C'est une correction du test, pas du code | moyenne |
+| PA5 | Exécuteur de la configuration changé, pods inchangés : refus (`pod-conteneurs` ou `pod-image`), comme avant | haute |
+| PA6 | Tous les tests passent ; leur nombre dépasse 178. Les mutations des gardes neuves sont toutes tuées, et les 100 anciennes le restent | moyenne |
+| PA7 | `TestZot` (Zot local, `essais.sh cosign`) reste conforme : la signature et la provenance d'un passage, puis rien au second passage | moyenne |
+
+**Limites connues avant le passage** : les statuts des conteneurs d'initialisation ne sont pas lus (le type `Pod` ne les porte pas). Le refus `divergent` est un constat à suivre (alerte à écrire au jalon 3), pas une réparation.
