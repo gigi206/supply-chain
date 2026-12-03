@@ -1,0 +1,11 @@
+# contrôle hors ligne des métadonnées de l'archive, début 2026-12-03T12:21:58Z
+# chaque fichier cité par les quatre repomd (BaseOS : cache de la 05 et 5 fichiers tirés en J4 ; AppStream, CRB, extras : banc réseau de J3) comparé au sha256 déclaré
+baseos : repomd sha256 fa6d50542ea30eff…, .asc présent
+OK   baseos : 9 fichiers cités au sha256 du repomd, 0 écart(s)
+appstream : repomd sha256 06f01d405f2d4743…, .asc présent
+OK   appstream : 10 fichiers cités au sha256 du repomd, 0 écart(s)
+crb : repomd sha256 3936113ee8724d84…, .asc présent
+OK   crb : 10 fichiers cités au sha256 du repomd, 0 écart(s)
+extras : repomd sha256 54ec0c5362c12097…, .asc présent
+OK   extras : 6 fichiers cités au sha256 du repomd, 0 écart(s)
+# fin 2026-12-03T12:21:58Z

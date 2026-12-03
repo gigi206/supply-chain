@@ -770,9 +770,14 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 
 Sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z ([téléchargement](resultats/j4-temoin-positif-reseau.log), [cumul et construction](resultats/j4-cumul.log), [script du cumul](j4-cumul.sh)). T1 à T5 sont tenues.
 
-- **Une dépendance nouvelle entre dans l'archive** : `protobuf` et `protobuf-compiler` ont été tirés une fois de vault 9.7 (2 s), contrôlés contre le jeu signé, puis ajoutés comme second verrou. Les métadonnées de BaseOS sont maintenant complètes (9 fichiers sur 9).
+- **Une dépendance nouvelle entre dans l'archive** : `protobuf` et `protobuf-compiler` ont été tirés une fois de vault 9.7 (2 s), contrôlés contre le jeu signé, puis ajoutés comme second verrou. Les métadonnées des quatre dépôts sont maintenant complètes : les 35 fichiers cités par les quatre repomd ont le sha256 déclaré, et chaque repomd a son `.asc` ([contrôle hors ligne](resultats/j4-metadonnees-controle.log)).
 - **Le cumul fonctionne** : deux verrous qui se recouvrent sont restaurés dans le même arbre, et Zot ne stocke que la différence (environ 2 Mo).
-- **Construit sans réseau** : contre l'archive cumulée, dnf installe les dépendances de build du spec témoin, signatures vérifiées. sample-app se construit, et son rpm est **égal bit à bit à celui de M3**.
+- **Construit sans réseau** : contre l'archive cumulée, dnf installe les dépendances de build du spec témoin, avec `gpgcheck=1` et le code 0 (aucun témoin de rpm altéré dans ce passage). sample-app se construit, et son rpm est **égal bit à bit à celui de M3**. Le spec témoin n'appelle pas `protoc` : la dépendance est installée et admise par rpmbuild, pas utilisée.
 - **Le témoin est complet** : hors ligne, la dépendance nouvelle est refusée (H4) ; tirée une fois puis archivée, elle se construit sans réseau (T4, T5).
 - **Gardé sur l'hôte** : les 7 fichiers tirés, sous `~/.cache/supply-chain-poc/14/j4/temoin-20261203T121726Z/`, car `j4-cumul.sh` les relit. Le dossier du cumul a été effacé une fois les mesures archivées.
 - **Réserves inchangées** : mock contre l'archive, la chaîne signée, le vrai Zot et la rétention (`keepTags` absent). L'archive n'existe toujours pas de façon durable.
+- **Relecture** : celle du conseiller a eu lieu après le commit `9eadaf3b`. Ses retouches sont faites dans le commit suivant.
+
+**Temps de la 14** (note de 2026-12-03T12:22:20Z) : 4 h 36 min 19 s, d'après les heures extrêmes du chrono de chaque jour (35 min 3 s le 02/12, de 21:56:01Z à 22:31:04Z ; 4 h 1 min 16 s le 03/12, de 08:18:16Z à 12:19:32Z). Les attentes des réponses du propriétaire sont comprises, comme dans le calcul précédent. La règle des 2× est à 4 pw.
+
+**Suite** : J5, rédaction de l'ADR 0002.
