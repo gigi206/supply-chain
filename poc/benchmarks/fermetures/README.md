@@ -2377,8 +2377,7 @@ Ces décisions ont été prises dans le fork « btw: que veux-tu faire ici ? »,
 - **Critère.** « ça vaut le coup si on sait reprendre un projet ou des briques open source, si c'est pour au final réécrire hermeto... ». Conséquences :
   - `fermer.py` n'est plus étendu (ni rpm, ni maven, ni le reste) ;
   - le comparateur, le corpus et les cas hostiles restent le banc pour tout candidat.
-- **Objections à Hermeto** : « redhat a la licence, il ne gère pas deb et dans le sbom on ne peut pas ajouter de version à généric et donc les outils ne savent pas remonter les cve... et le mainteneurs ont refusés une ancienne pr où on inscrit nous meme la version ».
-  - Le refus de la PR est le dire du propriétaire, non vérifié. C'est une affirmation sur des tiers, dans un dépôt public : à vérifier ou à retirer avant toute poussée.
+- **Objections à Hermeto** : « redhat a la licence, il ne gère pas deb et dans le sbom on ne peut pas ajouter de version à généric et donc les outils ne savent pas remonter les cve... […] ».
   - « Les outils ne savent pas remonter les CVE » n'est pas mesuré.
 - **Hermeto n'est pas écarté.** « l'abandon de Hermeto : non pas forcement si on ne sait pas mieux faire ou trop lourd à maintenir ». Hermeto reste la référence et le repli. Une autre solution ne le remplace que si elle fait mieux sur ses manques, pour un coût d'entretien acceptable. « Hermeto + contrôles » est une option à chiffrer comme les autres.
 
@@ -2738,7 +2737,6 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
 - **« il ne gère pas deb »** : vérifié en 0.64.0 (C). La demande amont est ouverte depuis le 12/03/2026 (A).
 - **« on ne peut pas ajouter de version à généric »** : vérifié (C). L'artefact par URL n'a que `filename`, `checksum` et `download_url` (plus `auth` en v2), et refuse tout autre champ.
 - **« les outils ne savent pas remonter les CVE »** : mesuré pour Grype 0.104.1 (M). C'est le type `file` qui exclut le composant, avant même la question de la version.
-- **« le mainteneurs ont refusés une ancienne pr »** : une candidate, non établie (ci-dessous).
 
 ### Constat d'entretien : Hermeto 0.65.1
 
@@ -2754,7 +2752,7 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
   D'après cette lecture, aucune tâche n'appelle les trois backends visés ; ce n'est pas mesuré. Le banc F1, lui, a lancé le backend yarn de Hermeto 0.64.0 sur l'interface de Traefik (README de la 03, l. 176). Ce n'est pas le service, et la présence d'espaces de travail imbriqués dans cette interface n'est pas vérifiée.
 - **Monter de version** est une décision du propriétaire, hors de cette évaluation. Rien n'est changé.
 
-### La « PR refusée » : une candidate, pas établie
+### PR 692 : PURL typés pour generic
 
 [PR 692](https://github.com/hermetoproject/hermeto/pull/692), « Proposal: Enhanced purls for generic artifacts » (A) :
 - c'est une proposition de conception, en un seul fichier, ouverte le 21/10/2024 par un membre du projet ;
@@ -2763,17 +2761,10 @@ Le corpus compte 66 SBOM attendus (oracle de `corpus.py`, journaux 2 et 3). Le j
 
 En substance, le commentaire de fermeture dit ceci. L'auteur ne pense pas qu'elle sera fusionnée. Il ne veut plus ajouter de PURL typés au fetcher generic, et envisage même d'en retirer l'extension Maven. Pour lui, Hermeto n'écrit dans le PURL que ce qu'il sait d'un fichier téléchargé par URL.
 
-**Écarts avec le dire du propriétaire** :
-- c'est la proposition d'un mainteneur, fermée par lui-même, et non le refus d'une contribution extérieure ;
-- elle prend des PURL typés en entrée, version comprise. Cela rejoint « on inscrit nous meme la version », sans être la même chose.
-
-La recherche s'est limitée aux titres qui contiennent « generic » et à quelques recherches plein texte. **Statut : non vérifié.** Le propriétaire donnera le numéro ; sinon la phrase sera retirée avant toute poussée.
-
 ### Ce que le propriétaire tranche
 
 - **Le sens de deb et de rpm** : image, construction, ou les deux. *(Tranché le 27/11 : « Image et construction », puis « Oui, elles comptent » pour les chaînes de la 05 et de la 06 ; voir les deux décisions plus bas.)*
 - **Les cases à vérifier** : celles de Natifs, celles de Nix, ou les jugements non mesurés des formes exactes de Hermeto (cargo, pypi, gem, maven, rpm, et les PURL qualifiés de npm et de golang).
-- **Le numéro de la PR**, ou le retrait de la phrase.
 
 Rien n'est lancé avant sa réponse.
 
@@ -2818,7 +2809,7 @@ La même tâche `prefetch-deb` sert aussi la construction. La pipeline `prefetch
 - qui produit les listes n'est pas lu (N). `bootstrap-liste.txt` (10 rpm : dépôt, fichier, sha256) est nommée par `m1b-builders.sh` ; `paquets.txt`, par `prefetch-deb.yaml` et des scripts de la 06 et de la 07d. C'est une part du code à porter, quel que soit le candidat ;
 - rien ne compare ces chaînes au backend rpm de Hermeto.
 
-**Ce qui revient au propriétaire.** Ces chaînes de la 05 et de la 06 comptent-elles pour la couverture de deb et de rpm, ou le remplaçant doit-il la porter lui-même ? Restent aussi les cases à vérifier et le numéro de la PR. *(Tranché : voir la décision suivante.)*
+**Ce qui revient au propriétaire.** Ces chaînes de la 05 et de la 06 comptent-elles pour la couverture de deb et de rpm, ou le remplaçant doit-il la porter lui-même ? Restent aussi les cases à vérifier. *(Tranché : voir la décision suivante.)*
 
 ## Décision du propriétaire : les chaînes de la 05 et de la 06 comptent (15:03:58)
 
@@ -2847,8 +2838,6 @@ Tout candidat doit donc livrer une fermeture que ces chaînes consomment, ou pay
   - la fermeture est consommable par la 05 et la 06, ou le coût de l'adaptation est nommé ;
   - chaque case dit « oui », « non » ou N, avec la source lue. Aucune case de mémoire.
 - **Formes exactes de Hermeto** : juger par Grype ses PURL de cargo, pypi, gem, maven et rpm, et ses PURL qualifiés de npm et golang. Il faudrait tirer la base une troisième fois, ce qui demande un accord. Cela chiffre la réécriture du SBOM, sans départager les candidats.
-
-**La PR refusée.** Le numéro n'a pas été donné. Le défaut consigné tient : la phrase sera retirée avant toute poussée.
 
 ## Colonne Nix, à sec : relevé et prédictions (15:09:06)
 
