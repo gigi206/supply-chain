@@ -141,4 +141,14 @@ Passage du 2026-12-03T12:01:31Z au 2026-12-03T12:02:29Z ([journal](j4-hote.log))
 - **H3** : par `--rebuild`, le src.rpm (`d3c54cf6…`) et le rpm (`153ce6ca…`) diffèrent de M3. La charge utile est la même : 7 fichiers aux mêmes sha256, binaire `sample-app` compris, et le même `PAYLOADDIGEST`.
 - **H3b tenue** : avec `rpm -i` du src.rpm puis `rpmbuild -bb`, le rpm est **égal à celui de M3, bit à bit** (`864d55f486f423ce…`). L'écart de H3 tenait donc à la balise `Cookie` posée par `--rebuild`.
 - **H4 tenue** : `rpmbuild -bb` du spec témoin s'arrête avec le code 11 (« Failed build dependencies: protobuf-compiler is needed »). `dnf builddep` contre l'archive résout `protobuf-compiler` et `protobuf`, puis refuse le téléchargement des deux rpm absents.
-- **Non comparé** : le src.rpm de M3 (`c802e60a…`), absent de l'hôte. Le src.rpm de H3b n'a pas été relevé.
+- **src.rpm** : celui de H2 (`d3c54cf6…`) diffère de celui de M3 (`c802e60a…`), cause non établie. Le src.rpm de M3 est absent de l'hôte (recherche complète sous `~/.cache/supply-chain-poc/05` : quatre sha256 distincts, aucun égal), donc ses en-têtes ne sont pas comparés. Lecture : mock produit le sien par `rpmbuild -bs --noclean --target x86_64 --nodeps`, sans `--target` ici.
+
+## Prédictions de la moitié positive du témoin (écrites le 2026-12-03T12:06:37Z, avant tout passage)
+
+Script [`j4-temoin-positif.sh`](../j4-temoin-positif.sh) ; banc hors ligne tenu ([journal](j4-temoin-positif-banc.log)). La suite hors ligne (cumul et construction) sera écrite après le passage réseau, sur ces prédictions.
+
+- **T1, passage réseau** : les 7 fichiers de la liste fermée (18 940 556 octets) arrivent de `dl.rockylinux.org`, sans redirection, à la taille et au sha256 du jeu signé.
+- **T2, BaseOS complet** : avec les 5 fichiers ajoutés, les 9 fichiers cités par le repomd de BaseOS (`fa6d5054…`) sont présents, et `makecache` le vérifie comme avant.
+- **T3, cumul** : deux artefacts de verrou dans un Zot jetable, le premier à 222 rpm, le second à 224 (les 222 et les 2 nouveaux), restaurés dans le même arbre. On obtient 224 rpm distincts, aux sha256 du primary signé ; les blobs communs sont dédupliqués.
+- **T4, construction** : contre l'archive restaurée, `dnf builddep` du spec témoin installe `protobuf` et `protobuf-compiler` avec `gpgcheck=1`, sans réseau. `rpmbuild -bb` du spec témoin rend le code 0.
+- **T5, empreinte** : le rpm binaire du spec témoin est **égal à celui de M3** (`864d55f4…`). Une `BuildRequires` ajoutée n'entre pas dans l'en-tête du rpm binaire (lecture, non mesurée).

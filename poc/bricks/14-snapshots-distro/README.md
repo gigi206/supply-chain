@@ -738,7 +738,7 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 [Script](j4-hote.sh), [journal](resultats/j4-hote.log), [premier passage](resultats/j4-hote-passage1.log), prédictions H1 à H4 et H3b écrites avant les passages ([prédictions](resultats/j3-predictions.md)). Sans réseau, sans accord, rien d'installé sur l'hôte.
 
 - **La chaîne complète tient sans réseau** : archive assemblée et contrôlée contre les métadonnées signées de Rocky, aller et retour dans un Zot jetable, racine de 222 paquets installée par dnf avec `repo_gpgcheck=1` et `gpgcheck=1`, puis construction de sample-app dans cette racine.
-- **Le rpm est identique bit à bit à celui de M3** (`864d55f4…`), si l'on construit comme mock : `rpm -i` du src.rpm, puis `rpmbuild -bb` avec les quatre macros de la 05. Avec `rpmbuild --rebuild`, seule la balise `Cookie` de l'en-tête diffère ; la charge utile est la même.
+- **Le rpm est identique bit à bit à celui de M3** (`864d55f4…`), si l'on construit comme mock : `rpm -i` du src.rpm, puis `rpmbuild -bb` avec les quatre macros de la 05. mock fait de même dans M3 : `rpmbuild -bs`, puis `rpmbuild -bb --noclean --target x86_64 --nodeps` sur le spec réinstallé depuis le src.rpm ([`s1-m3_build1-mock.log`](../05-rpm-mock/resultats/s1-m3_build1-mock.log), lignes 3298 à 3312). Avec `rpmbuild --rebuild`, seule la balise `Cookie` de l'en-tête diffère ; la charge utile est la même.
 - **Le témoin négatif tient** : avec `protobuf-compiler` ajouté aux dépendances de build, rpmbuild refuse de construire. dnf le résout contre l'archive, puis refuse le téléchargement de ses deux rpm absents.
 - **Premier passage** : H4 y avait échoué sur « Bad source », parce que `--rebuild` efface les sources. C'était une erreur du script, corrigée avant le second passage.
 - **Correction d'une affirmation précédente** : les sources citées dans la préparation de J4 (`a1ab6c08…`, `085a149d…`, sous `banc-m3/pkg/`) sont des **fichiers factices de banc** (le spec contient « spec factice »). Leur contrôle par `SHA256SUMS.s1` ne portait que sur ces fichiers. Les vraies sources sont dans `~/.cache/supply-chain-poc/packaging/` (`07521c1e…`, `918a83f5…`), contrôlées par son `SHA256SUMS`. Ce sont celles que `s1.sh` livre à M3 (`PKG`, ligne 180), dont le journal relève « sources livrées : rc 0 ».
@@ -748,3 +748,20 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
   - la moitié positive du témoin (2 rpm du vault, accord nommé, avec les 17,00 Mo de BaseOS) ;
   - le cumul de plusieurs verrous dans l'archive, et la rétention de Zot (`keepTags` absent).
 - **Restes** : le dossier du passage a été effacé une fois les mesures archivées.
+- **Réserve sur la durée de vie de l'archive** : le seuil dit « gardée dans Zot », mais l'archive n'existe encore nulle part de façon durable. Chaque passage la réassemble depuis les caches de la 05 et du banc réseau, puis la jette avec le Zot jetable. Le vrai Zot ne contient rien.
+- **Relecture** : celle du conseiller a eu lieu après le commit `d4a7889b`. Il avait validé « Hôte » sous condition du contrôle des sources. Ce contrôle avait porté sur des fichiers factices, mais les vraies sources tiennent : le choix ne change pas.
+
+## J4 : moitié positive du témoin, préparée (note de 2026-12-03T12:06:37Z)
+
+[Script](j4-temoin-positif.sh), [banc hors ligne](resultats/j4-temoin-positif-banc.log), prédictions T1 à T5 écrites avant ([prédictions](resultats/j3-predictions.md)).
+
+- **Liste fermée**, lue dans les métadonnées signées déjà sur disque (aucune résolution en ligne) : 7 fichiers, 18 940 556 octets, tous sous `https://dl.rockylinux.org/vault/rocky/9.7/` :
+  - `AppStream/x86_64/os/Packages/p/protobuf-3.14.0-17.el9_7.x86_64.rpm`, 1 053 207 octets, sha256 `fa56a95f…` ;
+  - `CRB/x86_64/os/Packages/p/protobuf-compiler-3.14.0-17.el9_7.x86_64.rpm`, 882 707 octets, sha256 `d5f5a321…` ;
+  - 5 fichiers de `BaseOS/x86_64/os/repodata/` (`other`, trois bases sqlite, `group_xz`), 17,00 Mo. Ils servent seulement à compléter le jeu signé : dnf n'en a pas eu besoin pour résoudre.
+- **Contrôles** : https seul, aucune redirection suivie, taille plafonnée à celle annoncée, sha256 comparé au jeu signé, hôte admis `dl.rockylinux.org`. Les signatures rpm seront vérifiées par dnf (`gpgcheck=1`) à l'installation hors ligne.
+- **Banc hors ligne tenu** : le fichier juste est admis ; le fichier altéré, l'autre hôte et la taille dépassée sont refusés ; aucun fichier refusé ne reste sous son nom final.
+- **Ce passage mesure aussi le cumul** : le second verrou (224 rpm) recouvre le premier (222).
+- **Question au propriétaire** (« Joue-t-on la moitié positive du témoin ? ») :
+  - **Lance le témoin** (recommandé par la session, après relecture du conseiller) : c'est la seule opération propre à l'archive encore non mesurée, pour 18,9 Mo. Accord nommé pour l'étape `reseau`, puis cumul et construction hors ligne.
+  - **ADR 0002 sans** : la moitié positive et le cumul vont en réserve, sans nouveau banc.

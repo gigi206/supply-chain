@@ -1,0 +1,22 @@
+# j4-temoin-positif.sh banc, début 2026-12-03T12:06:06Z
+sortie du banc : ~/.cache/supply-chain-poc/14/j4/temoin-banc-20261203T120606Z ; interfaces : lo 
+## liste fermée lue dans les métadonnées signées
+  3767f6bf48a91ec34e073dedd20a0445438abf0e23135b534f7712ad42a05457-other.xml.gz 3767f6bf48a91ec3… 2336694 octets (baseos-repodata)
+  3e42337277756e40b0cbba76be7ef4bdfa212ce0fbf6265a5c1ef822d1c6b306-primary.sqlite.xz 3e42337277756e40… 12691168 octets (baseos-repodata)
+  2b8842474696aa3fc41edfa77e169d27199688d61394e1d3e65ee8bba7a16c91-filelists.sqlite.xz 2b8842474696aa3f… 1484816 octets (baseos-repodata)
+  ca52c44e386a25ecece5f16dad7c9e45d38928e47b154cb133086a3a19537072-other.sqlite.xz ca52c44e386a25ec… 436460 octets (baseos-repodata)
+  6242e7738bb556d74d32dfa19861e51c27bc19dd9da057e1a2054023671f4744-comps-BaseOS.x86_64.xml.xz 6242e7738bb556d7… 55504 octets (baseos-repodata)
+  protobuf-3.14.0-17.el9_7.x86_64.rpm fa56a95f91886936… 1053207 octets (appstream)
+  protobuf-compiler-3.14.0-17.el9_7.x86_64.rpm d5f5a321ef033433… 882707 octets (crb)
+entrées : 7 ; octets : 18940556
+## fonction de téléchargement, URL file://
+OK   bash-5.1.8-9.el9.x86_64.rpm : 1738842 octets, sha256 2c1cfef019e5fecf… du jeu signé
+KO   altere.rpm : sha256 différent du jeu signé
+OK   fichier altéré refusé
+KO   bash-5.1.8-9.el9.x86_64.rpm : hôte « ailleurs.example » refusé avant toute requête
+OK   autre hôte refusé
+KO   bash-5.1.8-9.el9.x86_64.rpm : curl curl: (63) Exceeded the maximum allowed file size (1000) with 1000 bytes
+OK   taille dépassée refusée
+OK   aucun fichier refusé laissé sous son nom final
+OK   banc tenu
+# fin 2026-12-03T12:06:07Z
