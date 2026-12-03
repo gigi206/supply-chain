@@ -646,3 +646,15 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 **Question au propriétaire** (« Lance-t-on le passage réel de reposync sur BaseOS ? ») :
 - **Lance BaseOS** (recommandé par la session, après relecture du conseiller) : téléchargement de 12,86 Go depuis `dl.rockylinux.org`, sous accord nommé. Durée non mesurée, bornée à 6 h. Il donne la durée, le débit et la reprise sur le réseau avant le choix de la voie. La copie est gardée.
 - **Choisir la voie d'abord** : la question « comment la copie arrive sur `sc-stockage`, et qui la sert » est posée sans cette mesure.
+
+**Mesure préalable sur BaseOS retirée** (2026-12-03T10:49:41Z) : « c'est overkill, non ? pourquoi télécharger presque 13G ? », verbatim, message reçu à 2026-12-03T10:47:29Z. Ce message n'est ni un accord pour le passage, ni la réponse « Choisir la voie d'abord ».
+- **Le propriétaire a raison sur la mesure préalable.** Aucun des choix à venir ne dépend du débit ni de la reprise sur le réseau : ni l'arrivée de la copie dans la VM, ni qui la sert. La recommandation « Lance BaseOS » venait de la session et du conseiller, pas d'un besoin. Elle est retirée, et rien n'a été lancé.
+- **Les 12,86 Go ne sont pas un surcoût.** C'est BaseOS, une part des 74,11 Go de « 1 : complet ». Il sera téléchargé une seule fois, lors de la vraie synchronisation. L'étape `baseos` et les prédictions B1 à B6 sont gardées pour ce passage.
+- **Ce que le passage devait apprendre** :
+  - la durée : elle reste non mesurée, et le passage réel est borné par un timeout ;
+  - la reprise sur le réseau : elle est éprouvée hors ligne seulement (`banc_reprise`) ;
+  - le compte réel de rpm, i686 compris, et l'effet du filtrage des modules : ce compte se mesure hors ligne, par `reposync --urls` contre les métadonnées déjà copiées.
+- **Lecture du code** de `reposync.py` dans `b-all` : la liste part d'une requête `IGNORE_MODULAR_EXCLUDES`, et l'architecture n'est filtrée qu'avec `--arch`. C'est une lecture, pas une mesure.
+- **Suite** :
+  1. le compte hors ligne par `--urls`, prédiction écrite avant ;
+  2. la question « qui sert la copie », posée en premier. Il faut d'abord vérifier si, avec Zot, J4 exige la copie complète dans la VM. Si ce n'est pas le cas, l'arrivée dans la VM et le changement de VM peuvent attendre.
