@@ -96,3 +96,59 @@ Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus
    - `go.mod` de `conforma/cli` v0.10.42.
 
 Les points de périmètre 1 à 7 restent ouverts. Ils se tranchent après J1, avec le propriétaire.
+
+## J1 : relevé à distance (fait le 03/12/2026)
+
+Lancé sur « Lance J1 », réponse du propriétaire à 2026-12-03T13:23:34Z, à la question « Je lance J1, le relevé à distance en lecture seule ? ». Passage de 13:24:44Z à 13:28:42Z.
+
+- **Hôtes joints** : les trois prévus, pas d'autre (`api.securityscorecards.dev`, `api.github.com`, `codeberg.org`).
+- **Rien d'installé ni d'exécuté.** Les réponses brutes restent sous `~/.cache/supply-chain-poc/11/j1`, hors de git.
+- **Aucun identifiant de personne** dans les journaux : auteurs, fusionneurs et signataires sont comptés, pas nommés.
+- **Script** : [`j1-releve.sh`](j1-releve.sh).
+- **Prédictions et résultats** : [`j1-predictions.md`](resultats/j1-predictions.md). P1, P3, P4 et P6 tiennent, P7 avec un écart. P2 est fausse, et P5 l'est pour Pipelines.
+
+### ko (`ko-build/ko`), absent du doc 04 ([journal](resultats/j1-ko.log))
+
+| Critère | Mesure |
+|---|---|
+| Scorecard | **n/d** (absent de l'analyse automatique) |
+| Dépôt | Non archivé, Apache-2.0, dernier push le 03/12/2026 |
+| Releases | Dernière : **v0.19.1 du 29/06/2026**. Trois en un an |
+| Pièces de la v0.19.1 | `checksums.txt` et `multiple.intoto.jsonl` (provenance). Ni `.sig`, ni `.pem`, ni bundle |
+| Activité sur 90 jours | 34 commits, 10 comptes humains ; le plus actif fait 48 % des commits humains |
+| Fusions | **2 comptes** pour les 100 dernières PR fusionnées, dont un pour 76 |
+| Sécurité | **SECURITY.md absent**, 0 avis publié |
+
+Un verdict au doc 04 est à donner avant tout usage de ko, si la reconstruction de Tekton passe par lui. Le verdict revient au propriétaire.
+
+### StageX ([journal](resultats/j1-stagex.log), [Go](resultats/j1-stagexgo.log), [signatures](resultats/j1-stagexsig.log))
+
+- **Activité.** `stagex/stagex` est non archivé, avec un dernier commit le 28/11/2026. `stagex/signatures` a son dernier commit le 24/11/2026.
+- **Releases.** Trois étiquettes sont venues après 2026.09.0, la release relevée au doc 04 : 2026.10.0, 2026.11.0 et 2026.11.1 (commit daté du 28/11).
+- **Go.** `packages/core/go` est à **`version = "1.27.4"`** à l'étiquette 2026.11.1. Le `package.toml` porte deux autres lignes de version, 1.4 et 1.19.11, lues comme une chaîne d'amorçage, non vérifiée. 489 paquets sont listés sous quatre familles : `bootstrap`, `core`, `pallet` et `user`.
+- **Signatures de l'image `core-go`**, via `signatures/stagex`, lue par l'API des arbres git :
+  - 2026.09.0, 2026.10.0 et 2026.11.0 portent le même digest, `e9000876…`, avec **3 fichiers de signature**. La session ne sait pas si un fichier correspond à un signataire : non vérifié.
+  - Le digest de 2026.11.1, `750948d5…` (Go 1.27.4), **n'a aucune entrée** dans le dépôt de signatures, dont le dernier commit est antérieur à l'étiquette.
+  - La version de Go des trois étiquettes signées n'est pas lue.
+- **Passages ratés, archivés** :
+  - filtre d'étiquettes sur `sx` (`j1-stagex-passage1.log`) ;
+  - listage par l'API `contents`, en délai dépassé puis en 504 (`j1-stagexgo-passage1.log`, `j1-stagexgo.log`) ;
+  - format de `digests/core.txt` mal lu, puis dernière étiquette seule (`j1-stagexsig-passage1.log`, `-passage2.log`).
+
+### Recettes aux tags en service ([journal](resultats/j1-recettes.log))
+
+| Dépôt, tag | Directive `go` | Image de base ou de construction |
+|---|---|---|
+| tektoncd/pipeline v1.15.5 | **1.27.3** | `.ko.yaml` : `static-base@sha256:e150c890…` par défaut ; `entrypoint`, `nop` et `workingdirinit` sur **`combined-base-image:latest`** (étiquette mobile) ; `resolvers` sur `tini-git@sha256:2c18f0b3…` |
+| tektoncd/chains v0.29.9 | 1.26.10 | `static-base@sha256:e150c890…` |
+| tektoncd/triggers v0.37.2 | 1.26.10 | `static-base@sha256:e150c890…` |
+| project-zot/zot v2.1.22 | **1.27.0** | `build/Dockerfile` : `ghcr.io/project-zot/golang:1.27` (**sans digest**), puis `$BASE_IMAGE` ; pas de `.ko.yaml` |
+| conforma/cli v0.10.42 | 1.26.7 | `Dockerfile` : `golang:1.26.7@sha256:e30143be…`, puis `ubi9/ubi-minimal@sha256:c4c285d4…` |
+
+Aucun `go.mod` ne porte de directive `toolchain`.
+
+### Ce que J1 change pour les points ouverts (lecture de la session, rien de tranché)
+
+- **Point 3, le Go de départ.** Pipelines v1.15.5 et Zot v2.1.22 déclarent `go 1.27.3` et `go 1.27.0`. Aucun Go employé ou construit sur nos chaînes n'atteint ce niveau : mise 1.26.10, Go amont 1.26.11, branche Nix 1.26.10. Le Go de StageX à 1.27.4 (2026.11.1) n'a pas de signature publiée au 03/12. Avec un Go 1.26, `go build` de ces deux tags refuserait la directive ou chercherait une autre toolchain, ce qui n'est pas mesuré.
+- **Point 2, où s'arrête la reconstruction.** Les images de base de Tekton sont elles-mêmes des images du projet (`static-base`, `combined-base-image`, `tini-git`), dont une sur une étiquette mobile.
+- **ko.** Il n'a pas de verdict au doc 04, et son relevé montre deux comptes de fusion et pas de SECURITY.md.

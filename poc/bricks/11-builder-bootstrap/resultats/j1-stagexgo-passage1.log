@@ -1,0 +1,15 @@
+# j1-releve.sh stagexgo, 2026-12-03T13:26:27Z
+dernière étiquette : 2026.11.1
+## packages/core/go à 2026.11.1 : fichiers Containerfile package.toml
+  name = "go"
+  version = "1.27.4"
+  version = "1.4"
+  version = "1.19.11"
+  lignes citant bootstrap ou gcc : 1
+## packages/pallet/go à 2026.11.1 : fichiers Containerfile package.toml
+  name = "go"
+  lignes citant bootstrap ou gcc : 0
+## digests/ à 2026.11.1 : 4 entrées ; entrées citant go : 0
+curl: (28) Operation timed out after 30001 milliseconds with 0 bytes received
+KO   signatures/stagex illisible
+# fin stagexgo, 2026-12-03T13:26:59Z

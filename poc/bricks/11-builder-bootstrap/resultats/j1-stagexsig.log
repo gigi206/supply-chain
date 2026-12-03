@@ -1,0 +1,15 @@
+# j1-releve.sh stagexsig, 2026-12-03T13:28:37Z
+digests/core.txt à 2026.11.1 : 234 lignes ; lignes du paquet go :
+  750948d5ea2e0364066f5598b82de2928b5667544e17e827cf736da5feac656e core-go
+signatures/stagex : 5435 entrées lues ; entrées du paquet go (core-go) : 15
+  exemple : core-go@sha256=0a8ba07d9e207fd660df309d007eea01e56a45c776dbb859a98154908f1f8e0c
+  exemple : core-go@sha256=0d1cd5c6d9bd8d11a9ebe7e49d743c37629fc473350b9ac38b60f687757c0102
+  exemple : core-go@sha256=15858182c28eb955be77530768a12acbb4da5ed5570f39c978de1eda388e9bc7
+  exemple : core-go@sha256=3f6552b84cb4f409924c049bfd507c3977c9e7293c39285f8650c8576b0f6b4a
+  exemple : core-go@sha256=51ca60b47da218db83c3c3c0c315d6d6294b0f6b77941227f6e371d891f3a8c9
+grep: write error: Broken pipe
+2026.09.0 : core-go e9000876ce6a… : 3 fichiers de signature (signataires non nommés ici)
+2026.10.0 : core-go e9000876ce6a… : 3 fichiers de signature (signataires non nommés ici)
+2026.11.0 : core-go e9000876ce6a… : 3 fichiers de signature (signataires non nommés ici)
+2026.11.1 : core-go 750948d5ea2e… : aucune entrée dans signatures/stagex
+# fin stagexsig, 2026-12-03T13:28:42Z

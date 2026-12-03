@@ -1,0 +1,37 @@
+# j1-releve.sh recettes, 2026-12-03T13:25:14Z
+## tektoncd/pipeline v1.15.5 (commit de l'étiquette : 7c7d6de97aae)
+go.mod : go 1.27.3; ; require directs et indirects : 210
+.ko.yaml :
+  defaultBaseImage: ghcr.io/tektoncd/plumbing/static-base@sha256:e150c89001e336b6a0200a6bac766a7b455e5573bf91c6c37f3ef8cf2fdccf0a
+  baseImageOverrides:
+    github.com/tektoncd/pipeline/cmd/entrypoint: ghcr.io/tektoncd/pipeline/github.com/tektoncd/pipeline/combined-base-image:latest
+    github.com/tektoncd/pipeline/cmd/nop: ghcr.io/tektoncd/pipeline/github.com/tektoncd/pipeline/combined-base-image:latest
+    github.com/tektoncd/pipeline/cmd/workingdirinit: ghcr.io/tektoncd/pipeline/github.com/tektoncd/pipeline/combined-base-image:latest
+    github.com/tektoncd/pipeline/cmd/resolvers: ghcr.io/tektoncd/plumbing/tini-git@sha256:2c18f0b3ed4394e27068b5c70bb55419797e8fc743d8ea9e0c2766001b36b5b4
+## tektoncd/chains v0.29.9 (commit de l'étiquette : 89219ea5443f)
+go.mod : go 1.26.10; ; require directs et indirects : 486
+.ko.yaml :
+  defaultBaseImage: ghcr.io/tektoncd/plumbing/static-base@sha256:e150c89001e336b6a0200a6bac766a7b455e5573bf91c6c37f3ef8cf2fdccf0a
+## tektoncd/triggers v0.37.2 (commit de l'étiquette : 799a5fbb9c58)
+go.mod : go 1.26.10; ; require directs et indirects : 160
+.ko.yaml :
+  defaultBaseImage: ghcr.io/tektoncd/plumbing/static-base@sha256:e150c89001e336b6a0200a6bac766a7b455e5573bf91c6c37f3ef8cf2fdccf0a
+## project-zot/zot v2.1.22 (commit de l'étiquette : 6bbc7e56db2b)
+go.mod : go 1.27.0; ; require directs et indirects : 564
+.ko.yaml : absent
+build/Dockerfile : étapes FROM :
+  FROM --platform=$BUILDPLATFORM ghcr.io/project-zot/golang:1.27 AS builder
+  FROM $BASE_IMAGE AS final
+Makefile : lignes citant go build : 6 ; variables de version de Go :
+  GO_VERSION=$(shell go version | awk '{print $$3}')
+  GOLINTER := $(TOOLSDIR)/bin/golangci-lint
+  GOLINTER_VERSION := v2.13.2
+  GO_PROTOC_VERSION := 1.31.0
+  GO_CMD_TAGS := $(if $(BUILD_LABELS),-tags $(BUILD_LABELS),)
+## conforma/cli v0.10.42 (commit de l'étiquette : 5d22a0b51844)
+go.mod : go 1.26.7; ; require directs et indirects : 402
+.ko.yaml : absent
+Dockerfile : étapes FROM :
+  FROM docker.io/library/golang:1.26.7@sha256:e30143be198ab04cf7ba25fba83ab3a692ca584c994aad0bf131fa0eb32dd8c1 AS build
+  FROM registry.access.redhat.com/ubi9/ubi-minimal:latest@sha256:c4c285d42941ebb2bd4da878479008e1e4536bb599aad1dbe568f89de9053661
+# fin recettes, 2026-12-03T13:25:28Z

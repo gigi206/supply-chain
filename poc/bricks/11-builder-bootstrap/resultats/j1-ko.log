@@ -1,0 +1,19 @@
+# j1-releve.sh ko, 2026-12-03T13:24:44Z
+Relevé du 2026-12-03 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| ko | ko-build/ko | construction | non | n/d | — | — | — | — | — |
+
+nom final ko-build/ko, archivé false, licence Apache-2.0, dernier push 2026-12-03
+dernière release : v0.19.1 du 2026-06-29
+releases publiées depuis 2025-12-03 : 3
+pièces de la release v0.19.1 : 26 ; sommes : 1 ; .sig : 0 ; .pem : 0 ; intoto : 1 ; bundle : 0 ; sbom : 0
+  checksums.txt
+  multiple.intoto.jsonl
+commits depuis 2026-09-04T00:00:00Z : 34 ; comptes humains distincts : 10
+part du compte humain le plus actif : 12 sur 25 (48 %)
+100 dernières PR fusionnées : comptes de fusion distincts 2 ; part du premier 76 sur 100
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+# fin ko, 2026-12-03T13:24:51Z

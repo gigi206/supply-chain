@@ -1,0 +1,24 @@
+# j1-releve.sh stagex, 2026-12-03T13:26:07Z
+## codeberg.org/stagex/stagex
+archivé false, dernière mise à jour 2026-12-02, branche main
+dernier commit : 2026-11-28 ; commits datés depuis 2025-12-03 parmi les 50 derniers : 50
+racine : 15 entrées (noms gardés hors git)
+## codeberg.org/stagex/signatures
+archivé false, dernière mise à jour 2026-11-28, branche main
+dernier commit : 2026-11-24 ; commits datés depuis 2025-12-03 parmi les 50 derniers : 46
+racine : 4 entrées (noms gardés hors git)
+## étiquettes de stagex/stagex (50 dernières listées)
+  2026.06.0
+  2026.09.0
+  2026.10.0
+  2026.11.0
+  2026.11.1
+étiquettes postérieures à 2026.09.0 : 3
+## paquets Go de stagex/stagex
+familles sous packages/ : bootstrap core pallet user 
+paquets listés : 489 ; paquets dont le nom commence par go : 4
+  core/go
+  core/gobject-introspection
+  pallet/go
+  user/go-md2man
+# fin stagex, 2026-12-03T13:26:27Z
