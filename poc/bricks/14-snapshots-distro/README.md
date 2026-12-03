@@ -680,10 +680,25 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 
 **Périmètre retenu** (2026-12-03T11:00:27Z) : **archive de l'utilisé**, sur « Archive de l'utilisé », verbatim, réponse reçue à 2026-12-03T10:59:18Z à la question « Quel périmètre pour l'instantané rpm ? ».
 - **La lecture A du seuil (« rpm complet ») et le périmètre « 1 : complet » sont abandonnés.** Le complet reste chiffré (74,11 Go, 13 579 rpm, compte hors ligne) et sera consigné dans l'ADR 0002 comme non déployé.
-- **Le seuil se lit désormais ainsi** : une archive locale des métadonnées signées de Rocky (vault 9.7 : BaseOS, AppStream, CRB, extras) et des rpm de chaque verrou, gardée dans Zot. sample-app doit se résoudre et se construire sans réseau depuis cette archive. Le témoin `protobuf-compiler` doit se résoudre sans réseau, puis être refusé au téléchargement tant qu'il n'a pas été tiré en ligne.
+- **Le seuil se lit désormais ainsi** (lecture de la session, la question portait sur le périmètre) : une archive locale des métadonnées signées de Rocky (vault 9.7 : BaseOS, AppStream, CRB, extras) et des rpm de chaque verrou, gardée dans Zot. sample-app doit se résoudre et se construire sans réseau depuis cette archive. Le témoin `protobuf-compiler` doit se résoudre sans réseau, puis être refusé au téléchargement tant qu'il n'a pas été tiré en ligne.
 - **Abandonnés avec le complet** : le disque de données sur `/home`, sudo, le changement de configuration de `sc-stockage` et le téléchargement de 74 Go. L'étape `baseos` de [`j3-reposync-reseau.sh`](j3-reposync-reseau.sh) et les prédictions B1 à B6 restent dans le dépôt, sans usage prévu.
 - **Ce qui est déjà sur l'hôte** (lectures locales de 2026-12-03T11:00:27Z) :
   - les 222 rpm de sample-app, sous `~/.cache/supply-chain-poc/05/m1b-repro3-20261118T201556Z/racine/m/depot`, **avec les mêmes noms et les mêmes sha256** que la liste signée [`m4b-liste.txt`](../05-rpm-mock/resultats/m4b-liste.txt) ;
   - les métadonnées complètes et signées d'AppStream (10 fichiers cités par le repomd, 38,35 Mo), de CRB (10 fichiers, 9,35 Mo) et d'extras (6 fichiers, 0,07 Mo), chacune avec son `repomd.xml.asc`, copiées par le banc réseau de 09:30 ;
-  - pour BaseOS, le cache de la 05 (repomd `fa6d5054…` et son `.asc`), avec 4 des 9 fichiers cités : `primary`, `filelists`, `group`, `updateinfo`. Il manque 17,00 Mo sur 41,19 Mo : `other`, les trois bases sqlite et `group_xz`, dont dnf n'a pas besoin pour résoudre.
+  - pour BaseOS, le cache de la 05 (repomd `fa6d5054…` et son `.asc`), avec 4 des 9 fichiers cités : `primary`, `filelists`, `group`, `updateinfo`. Il manque 17,00 Mo sur 41,19 Mo : `other`, les trois bases sqlite et `group_xz`, dont dnf n'a pas eu besoin pour résoudre : [`j3-resolution.log`](resultats/j3-resolution.log) a tourné sur ce cache à quatre fichiers, signatures des repomd vérifiées.
 - **Correction** : les métadonnées complètes des quatre dépôts pèsent **88,96 Mo**, et non environ 72 Mo. Le chiffre précédent comptait BaseOS incomplet (24,19 Mo).
+- **Deux questions en attente sont fermées par ce choix** : l'arrivée de la copie dans la VM (plus de copie de 74 Go à y faire entrer) et « qui sert la copie » (Zot, déjà en service pour les fermetures). Elles ne seront plus posées.
+- **Réserve** : les 17,00 Mo de métadonnées absents pour BaseOS ne sont pas tirés en préalable, car aucun choix n'en dépend. Ils seront joints au prochain accord réseau, s'il y en a un.
+
+## J3 : banc hors ligne de l'archive de l'utilisé (note de 2026-12-03T11:06:43Z)
+
+[Script](j3-archive-banc.sh), [journal](resultats/j3-archive-banc.log), prédictions R1 à R6 écrites avant le passage ([prédictions](resultats/j3-predictions.md)). Sans réseau et sans accord : Zot jetable sur 127.0.0.1, dnf de `b-all` en surcouche, garde-fou `lo` seul dans chaque espace de noms.
+
+- **L'archive se forme sans rien retoucher** : les 222 rpm de sample-app sont replacés au chemin que cite le primary signé de Rocky. Avec les métadonnées signées, ils forment un dépôt que dnf lit avec `repo_gpgcheck=1` et `gpgcheck=1`.
+- **Elle passe par Zot à l'identique** : un artefact de métadonnées par dépôt, étiqueté par le début du sha256 de son repomd, et un artefact par verrou, étiqueté par le début du sha256 de la liste.
+- **Résolu et installé sans réseau** : les 222 NEVRA épinglés s'installent dans une racine vide depuis l'archive restaurée. C'est « résolu et installé », pas « construit » : la construction de sample-app relève de J4.
+- **Le témoin sépare l'archive de M3** : contre l'archive, `protobuf-compiler` est résolu puis refusé au téléchargement, faute de ses deux rpm. Contre la fermeture de la 05, il n'est pas résolu du tout.
+- **L'altération est refusée** : un octet changé dans un repomd fait refuser sa signature.
+- **R4 en KO à la lettre** : 18 paquets au lieu de 19, à cause de `install_weak_deps=0` posé par ce banc (dépendance faible `glibc-gconv-extra`). Le fond tient.
+- **Lecture du modèle public de Zot** (`08-trust-plane/stockage/zot.json`, non mesurée) : `gc` actif (délai 1 h, passage toutes les 24 h) ; un dépôt hors de `vulndb/grype` et de `builds/scan/**` tombe sous la règle `**` (`deleteUntagged` et `deleteReferrers` à faux, sans `keepTags`). Ce que Zot fait des étiquettes quand `keepTags` est absent n'a pas été lu. C'est à établir avant de pousser l'archive dans le vrai Zot.
+- **Restes** : le dossier du banc a été effacé une fois les mesures archivées.

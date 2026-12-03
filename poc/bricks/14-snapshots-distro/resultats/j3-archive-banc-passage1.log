@@ -1,0 +1,28 @@
+# j3-archive-banc.sh, début 2026-12-03T11:05:12Z
+sortie : ~/.cache/supply-chain-poc/14/j3/archive-banc-20261203T110512Z
+zot : 33b9b5bfe05d6788… ; oras : 2be7e2b668fc3232… ; liste : 95541ee86a3c8891…
+## 1. assemblage, contrôlé contre le primary signé
+OK   R1 : 222 rpm sur 222 replacés au location href du primary signé, sha256 du primary = liste = fichier ; appstream 93, baseos 129
+## 2. aller et retour dans un Zot jetable
+zot : HTTP 200 sur /v2/ (lo seul)
+métadonnées baseos : 6 fichiers, étiquette fa6d50542ea30eff
+métadonnées appstream : 12 fichiers, étiquette 06f01d405f2d4743
+métadonnées crb : 12 fichiers, étiquette 3936113ee8724d84
+métadonnées extras : 8 fichiers, étiquette 54ec0c5362c12097
+verrou : 222 rpm, étiquette 95541ee86a3c8891 (sha256 de m4b-liste.txt), manifeste 57863 octets
+aller et retour : 1 s ; stockage de Zot : 293693730 octets
+OK   R2 : 260 fichiers restaurés, mêmes chemins et mêmes sha256 (liste fca7abb677ac619e…)
+## 3. dnf de b-all contre l'archive restaurée
+repomd.xml d'AppStream altéré : ~/.cache/supply-chain-poc/14/j3/archive-banc-20261203T110512Z/restaure/appstream/repodata/repomd.xml ~/.cache/supply-chain-poc/14/j3/archive-banc-20261203T110512Z/altere/repodata/repomd.xml differ: char 152, line 3
+installe : makecache EN ÉCHEC ; dnf code 1 ; 0 paquets dans la transaction
+installe : 1 s
+  par dépôt : 
+KO   R3 : 0 paquets dans la racine, dont gpg-pubkey 0
+temoin : makecache EN ÉCHEC ; dnf code 1 ; 0 paquets dans la transaction
+KO   R4 : protobuf 0 ligne(s), erreurs citant protobuf 0
+inverse : makecache EN ÉCHEC ; dnf code 1 ; 0 paquets dans la transaction
+KO   R5 : --- dnf code 1
+altere : makecache EN ÉCHEC ; dnf code 1 ; 0 paquets dans la transaction
+KO   R6 : makecache en échec sans motif de signature
+place : source 291525101 octets ; restaure 291525101 octets
+# fin 2026-12-03T11:05:21Z

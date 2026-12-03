@@ -74,3 +74,33 @@ V1 : **cas d'échec**. La résolution s'arrête sur `drf-access-policy<1.5.1,>=1
 ### Résultat (relevé le 2026-12-03T10:50:44Z)
 
 U1 **tenue** ([journal](j3-reposync-compte.log), de 10:50:21Z à 10:50:32Z, sans réseau, `repo_gpgcheck=1`) : BaseOS 2 160, AppStream 8 708, CRB 2 653, extras 58, soit 13 579 rpm listés, égaux au primary et à la mesure de J2. Aucun ne manque, aucun n'est hors du primary.
+
+## Prédictions du banc hors ligne de l'archive de l'utilisé (écrites le 2026-12-03T11:03:32Z, avant le passage)
+
+Banc [`j3-archive-banc.sh`](../j3-archive-banc.sh), sans réseau et sans accord : Zot jetable sur 127.0.0.1, dnf de `b-all` en surcouche. Les sources sont déjà sur l'hôte : les 222 rpm de sample-app (copie à plat de la 05) et les métadonnées signées des quatre dépôts (BaseOS sans les 17,00 Mo absents).
+
+- **R1, assemblage** : chaque rpm de `m4b-liste.txt` est replacé, sous son dépôt, au chemin de son URL. Ce chemin est le `location href` du primary signé, et le sha256 du primary est celui de la liste. Résultat attendu : 222 sur 222, BaseOS 129 et AppStream 93.
+- **R2, aller et retour dans Zot** : un artefact de métadonnées par dépôt (4) et un artefact pour le verrou (222 rpm). Restaurés dans un dossier neuf, ils redonnent la même arborescence aux mêmes sha256.
+- **R3, construction de la racine** : dnf, avec `repo_gpgcheck=1` et `gpgcheck=1`, contre l'archive restaurée, installe les 222 NEVRA épinglés dans une racine vide. La transaction compte 222 paquets, tous tirés de l'archive, signatures vérifiées. La racine finale porte 222 paquets, plus la clé `gpg-pubkey`.
+- **R4, témoin hors fermeture** : `protobuf-compiler` est résolu contre l'archive en 19 paquets, comme dans `j3-resolution.log`. Le téléchargement échoue ensuite sur les 2 rpm absents, `protobuf` et `protobuf-compiler`.
+- **R5, témoin inverse** : contre le repodata recalculé de la 05 (copie à plat, non signée), `protobuf-compiler` n'est pas résolu (« No match »). C'est ce qui sépare l'archive de M3.
+- **R6, témoin d'altération** : un octet changé dans le `repomd.xml` restauré d'AppStream fait refuser à dnf la signature du dépôt.
+
+**Ce que le banc ne montre pas** : la construction de sample-app. R3 donne « résolu et installé », pas « construit ». Le lieu et la forme de J4 sont une question à part.
+
+**Ce qu'un KO change** :
+- R1 en KO (chemin ou sha256 différent du primary) : l'archive ne peut pas reprendre les métadonnées signées telles quelles, et la forme est à revoir.
+- R3 en KO à la résolution : le verrou ne suffit pas contre les métadonnées complètes. Il faudrait borner la résolution, par exemple par une liste d'exclusion.
+- R3 en KO au déroulement d'un scriptlet seul : c'est une limite du banc sans privilège, pas de l'archive. Elle sera relevée et classée.
+- R4 résolu et téléchargé : un rpm hors fermeture serait présent, et c'est le banc qui serait faux.
+
+### Résultat (relevé le 2026-12-03T11:06:43Z)
+
+Passage du 2026-12-03T11:05:30Z au 2026-12-03T11:06:02Z ([journal](j3-archive-banc.log)). Un premier passage, à 11:05:12Z, s'est arrêté à la partie dnf : le dossier de journal de dnf n'existait pas (« Failed to open log file »). Le script a été corrigé (création du dossier), le passage effacé puis rejoué ; R1 et R2 y étaient déjà tenues ([journal du premier passage](j3-archive-banc-passage1.log)).
+
+- **R1 tenue** : 222 rpm sur 222 replacés au `location href` du primary signé (BaseOS 129, AppStream 93). Le sha256 du primary, celui de la liste et celui du fichier sont égaux.
+- **R2 tenue** : 4 artefacts de métadonnées et 1 artefact de verrou (222 couches, manifeste de 57 863 octets), poussés et tirés en 1 s. 260 fichiers restaurés, mêmes chemins et mêmes sha256. Le stockage de Zot pèse 293 693 730 octets.
+- **R3 tenue** : `makecache` tenu (signatures des quatre repomd vérifiées). La transaction compte 222 paquets (BaseOS 129, AppStream 93), installés en 18 s avec `gpgcheck=1`. La racine porte 223 entrées : les 222 paquets et `gpg-pubkey`. dnf rend le code 0, et aucune ligne d'erreur ni d'avertissement n'apparaît.
+- **R4 tenue sur le fond, en KO à la lettre** : `protobuf-compiler` est résolu, puis refusé au téléchargement sur les deux seuls rpm absents (« Error opening /mnt/appstream/Packages/p/protobuf-3.14.0-17… » et « …/crb/Packages/p/protobuf-compiler-3.14.0-17… : No such file or directory »). La transaction compte **18 paquets, et non 19**. Cause mesurée : ce banc pose `install_weak_deps=0`, que `j3-resolution.sh` ne posait pas. La seule différence entre les deux transactions est `glibc-gconv-extra`, rangé par dnf sous « Installing weak dependencies » dans `j3-resolution.log`. La prédiction n'est pas réécrite.
+- **R5 tenue** : contre le repodata recalculé de la 05, « No match for argument: protobuf-compiler ».
+- **R6 tenue** : « repomd.xml GPG signature verification error: Bad GPG signature » sur le repomd.xml d'AppStream altéré d'un octet.
