@@ -1,0 +1,4 @@
+# j4-zot.sh modules-controle, 2026-12-03T15:46:45Z
+sommes h1 des 473 lignes dep de l'officiel égales au ziphash du cache : 473 ; absentes ou différentes : 0
+(chaque ziphash est écrit par go mod download après contrôle contre go.sum et sum.golang.org)
+# fin modules-controle, 2026-12-03T15:46:47Z

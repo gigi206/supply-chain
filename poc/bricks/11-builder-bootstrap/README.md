@@ -362,3 +362,12 @@ Choix du propriétaire : « Zot », verbatim, réponse reçue à 2026-12-03T15:3
 - **Étape `officiel`, faite sur l'hôte seul.** Le binaire de mise, celui de la release et de `sc-stockage`, est conforme à l'épinglage de la 08. Il est construit en go1.27.1, en `pie`, avec onze `-tags` et `GOEXPERIMENT=jsonv2`, et il est strippé. Ses 473 modules ne sont pas embarqués.
 - **Passage, en deux temps.** D'abord le clone et les modules (réseau, accord nommé), puis la lecture de la recette. Ensuite la construction et la comparaison, avec des `-ldflags` écrits d'après le Makefile.
 - **Risque fort** : l'interface web (`-tags ui`) peut demander un téléchargement de plus.
+
+### Premier temps de J4 : clone, modules et recette (03/12/2026)
+
+Passage lancé sur « Lance J4 », verbatim, réponse reçue à 2026-12-03T15:44:23Z.
+
+- **Clone et modules** : clone anonyme conforme au `vcs.revision` de l'officiel ; 473 modules téléchargés, 473 sommes égales à celles de l'officiel.
+- **Défauts du script, corrigés** : `go mod verify` appelé avec des arguments, et une lecture décalée des sommes. Le contrôle a été refait en local, et le journal raté est archivé.
+- **Recette lue** : les `-ldflags` sont reconstitués d'après la règle `binary` du Makefile, et ils produisent les valeurs lues dans l'officiel.
+- **Z4 réalisée** : l'interface web embarquée vient de `zui.tgz` (release `commit-8e8457d` de `project-zot/zui`), téléchargée par le Makefile sans somme ni signature. **La construction attend un accord pour ce téléchargement.**

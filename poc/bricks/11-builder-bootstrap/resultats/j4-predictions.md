@@ -55,3 +55,32 @@ Le passage se fera en **deux temps**. D'abord `sources`, `modules` et `recette`.
 | # | Prédiction ajoutée |
 |---|---|
 | Z3' | Les `-ldflags` du Makefile contiennent `-s -w` et des `-X` qui produisent exactement les quatre valeurs ci-dessus |
+
+## Premier temps (« Lance J4 », réponse du propriétaire à 2026-12-03T15:44:23Z)
+
+D'un trait, de 15:44:29Z à 15:45:53Z. Journaux : [officiel](j4-officiel.log), [sources](j4-sources.log), [modules](j4-modules-passage1.log), [recette](j4-recette.log) ; contrôle local refait : [modules-controle](j4-modules-controle.log) (15:46:45Z).
+
+| # | Résultat |
+|---|---|
+| Z1 | **Tenue**. Clone de 17 Mo, sans `vendor`, arbre propre. Tête égale au `vcs.revision` de l'officiel et au commit de J1 (`6bbc7e56…`). L'étiquette `v2.1.22` est légère (objet `commit`). Le commit pointé porte **1 bloc de signature** (`gpgsig`), non vérifié faute de clé épinglée |
+| Z2 | **Tenue après correction du script**. `go mod download` de la liste fermée : code 0, 473 modules, cache de 3,3 Go (espace libre avant : 133 Go). Arbre resté propre. Deux défauts du script au passage 1 : `go mod verify` n'accepte pas d'argument (code 123) ; la lecture des lignes `dep` décalait les champs (0 somme égale annoncée). Contrôle local refait : **473 sommes `h1:` sur 473 égales à celles de l'officiel**. Chaque `ziphash` est écrit par `go mod download` après contrôle contre `go.sum` et sum.golang.org |
+| Z3 | **Tenue**. Règle `binary` (Makefile, ligne 206) : `-buildmode=pie`, `-tags $(BUILD_LABELS)`, `-trimpath`, `CGO_ENABLED=0`, `GOEXPERIMENT=jsonv2` et `-ldflags "-X …ReleaseTag=${RELEASE_TAG} -X …Commit=${COMMIT} -X …BinaryType=$(extended-name) -X …GoVersion=${GO_VERSION} -s -w"`. Paquet `pkg/buildinfo` de `zotregistry.dev/zot/v2` (`MODULE_PATH := $(shell go list -m)`) |
+| Z4 | **Réalisée**. La règle `binary` dépend de la cible `ui` quand l'étiquette `ui` est posée. `pkg/extensions/extension_ui.go` embarque `pkg/extensions/build/`, exclu par `.gitignore`, ligne 15 : c'est pourquoi l'officiel porte `vcs.modified=false`. La cible `ui` télécharge `https://github.com/project-zot/zui/releases/download/commit-8e8457d/zui.tgz` (`ZUI_VERSION := commit-8e8457d`), **sans somme ni signature**. **Nouvel accord nécessaire** |
+
+**Origine de l'asset de release** : `.github/workflows/build.yaml`, ligne 80, `make binary …` avec les valeurs par défaut du Makefile. Matrice `linux/amd64`, Go pris dans `.go-version` (`1.27.x`). Le `commit` de l'officiel (`v2.1.22-0-g6bbc7e5`) est celui de `git describe --always --tags --long`, et non le `COMMIT=<étiquette>-<sha>` de l'image stacker (`publish.yaml`).
+
+**`-ldflags` reconstitués d'après la recette** (`LDFLAGS_ZOT`), avant toute construction :
+
+```
+-X zotregistry.dev/zot/v2/pkg/buildinfo.ReleaseTag=v2.1.22 -X zotregistry.dev/zot/v2/pkg/buildinfo.Commit=v2.1.22-0-g6bbc7e5 -X zotregistry.dev/zot/v2/pkg/buildinfo.BinaryType=-events-imagetrust-lint-metrics-mgmt-profile-scrub-search-sync-ui-userprefs -X zotregistry.dev/zot/v2/pkg/buildinfo.GoVersion=go1.27.1 -s -w
+```
+
+`ReleaseTag` vaut `git describe --tags --abbrev=0`, soit `v2.1.22` : c'est une prédiction, car `--version` ne l'affiche pas. Les trois autres valeurs sont lues dans l'officiel.
+
+## Second temps, prédictions écrites avant l'accord pour zui
+
+| # | Prédiction |
+|---|---|
+| Z6 | `zui.tgz` (`commit-8e8457d`) se télécharge et s'extrait sous `pkg/extensions/build`, et l'arbre reste propre pour git. Sa sha256 est relevée. Aucune somme publiée n'est connue : son contenu n'est vérifié que par l'égalité finale du binaire, puisqu'il est embarqué |
+| Z7 | La construction hors réseau aboutit avec les 473 modules, sans réglage non appliqué. Si elle réclame d'autres fichiers `.mod` du graphe : repli `modules-graphe`, déjà accordé |
+| Z5 | Binaire **identique au bit près**, confiance moyenne : la recette et toutes les valeurs injectées sauf une sont maintenant lues |

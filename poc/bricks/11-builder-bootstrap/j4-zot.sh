@@ -7,6 +7,8 @@
 #   modules   RÉSEAU (même accord) : go mod download de la LISTE FERMÉE des 473 module@version de l'officiel, dans un GOMODCACHE
 #             propre à la brique, proxy.golang.org et sum.golang.org, go mod verify, h1 comparés aux ziphash ;
 #             modules-graphe : repli nommé dans le même accord (graphe entier du go.mod)
+#   modules-controle HÔTE SEUL : sommes h1 des lignes dep de l'officiel comparées aux ziphash du cache
+#   zui       RÉSEAU (accord nommé à part) : zui.tgz de la release épinglée par ZUI_VERSION, comme la cible ui du Makefile
 #   recette   HÔTE SEUL : lignes du Makefile et du workflow de release qui fixent -ldflags, -tags, -buildmode, GOEXPERIMENT
 #   construire HÔTE SEUL, HORS RÉSEAU : Go, -buildmode, -tags, GOEXPERIMENT et vcs lus dans le buildinfo ; -ldflags non inscrits
 #             par Go avec -trimpath (j3-complements.log) : pris dans LDFLAGS_ZOT, écrit d'après la recette ; sinon NON JUGÉ
@@ -68,16 +70,20 @@ etape_modules() { # LISTE FERMÉE : les 473 module@version des lignes dep de l'o
   echo "liste fermée : $(wc -l < "$T/liste-dep.txt") module@version"
   ( cd "$T/src" && genv "$g" GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org xargs -a "$T/liste-dep.txt" go mod download ) > "$T/modules-brut.txt" 2>&1
   c=$?; [ "$c" = 0 ] && echo "OK   go mod download (liste fermée) : code 0" || { echo "KO   go mod download : code $c ($(wc -l < "$T/modules-brut.txt") lignes gardées hors git) ; arrêt"; return 1; }
-  ( cd "$T/src" && genv "$g" GOPROXY=off xargs -a "$T/liste-dep.txt" go mod verify ) > "$T/verify-brut.txt" 2>&1
-  c=$?; [ "$c" = 0 ] && echo "OK   go mod verify : code 0" || echo "KO   go mod verify : code $c (sortie gardée hors git)"
-  n=0; k=0
-  while IFS=$'\t' read -r _ _ m v h; do
+  etape_modules_controle
+  echo "modules (zip) dans le cache : $(find "$T/gomodcache/cache/download" -name '*.zip' | wc -l) ; taille du cache : $(du -sh "$T/gomodcache" | cut -f1)"
+  [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre resté propre après modules" || echo "KO   arbre modifié après modules (go.mod ou go.sum ?)"
+}
+
+etape_modules_controle() { # HÔTE SEUL. Passage 1 : « go mod verify » n'accepte pas d'argument (code 123) et la lecture des
+  # lignes dep décalait les champs (IFS tabulation : la tabulation de tête est absorbée) ; d'où ce contrôle local séparé
+  local n=0 k=0 m v h e f
+  while IFS=$'\t' read -r _ m v h; do
     e=$(echo "$m" | sed 's/[A-Z]/!\L&/g'); f=$T/gomodcache/cache/download/$e/@v/$v.ziphash
     if [ -f "$f" ] && [ "$(cat "$f")" = "$h" ]; then n=$((n + 1)); else k=$((k + 1)); fi
   done < <(grep -P '^\tdep\t' "$T/officiel.bi")
-  echo "sommes h1 des lignes dep de l'officiel égales au ziphash du cache : $n ; absentes ou différentes : $k"
-  echo "modules (zip) dans le cache : $(find "$T/gomodcache/cache/download" -name '*.zip' | wc -l) ; taille du cache : $(du -sh "$T/gomodcache" | cut -f1)"
-  [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre resté propre après modules" || echo "KO   arbre modifié après modules (go.mod ou go.sum ?)"
+  echo "sommes h1 des 473 lignes dep de l'officiel égales au ziphash du cache : $n ; absentes ou différentes : $k"
+  echo "(chaque ziphash est écrit par go mod download après contrôle contre go.sum et sum.golang.org)"
 }
 
 etape_modules_graphe() { # REPLI, nommé dans le même accord : graphe entier du go.mod, si construire réclame d'autres modules
@@ -102,10 +108,24 @@ etape_recette() {
   echo "fichiers présents sous pkg/extensions/build dans le clone : $(find "$T/src/pkg/extensions/build" -type f 2>/dev/null | wc -l) ; règle d'exclusion git : $(git -C "$T/src" check-ignore -v pkg/extensions/build/index.html 2>/dev/null || echo aucune)"
 }
 
+etape_zui() { # RÉSEAU (accord nommé à part) : fichiers de l'interface web, comme la cible ui du Makefile (ZUI_VERSION épinglé)
+  local v
+  v=$(awk -F':= *' '/^ZUI_VERSION *:=/ {print $2}' "$T/src/Makefile")
+  [ -n "$v" ] || { echo "NON JUGÉ : ZUI_VERSION introuvable"; return 3; }
+  [ -e "$T/src/pkg/extensions/build" ] && { echo "NON JUGÉ : pkg/extensions/build existe déjà"; return 3; }
+  ( cd "$T" && env -i PATH=/usr/bin:/bin HOME="$T" curl -fsS --proto '=https' --max-time 300 -o "$T/zui.tgz" "https://github.com/project-zot/zui/releases/download/$v/zui.tgz" ) \
+    || { echo "KO   téléchargement de zui.tgz ($v) : arrêt, aucune autre source"; return 1; }
+  echo "zui.tgz ($v) : $(stat -c %s "$T/zui.tgz") octets ; sha256 $(sha256sum < "$T/zui.tgz" | cut -c1-64) (aucune somme publiée relevée : vérifié seulement par l'égalité finale du binaire)"
+  echo "membres : $(tar -tzf "$T/zui.tgz" | wc -l) ; premier niveau : $(tar -tzf "$T/zui.tgz" | cut -d/ -f1 | sort -u | tr '\n' ' ')"
+  tar -xzf "$T/zui.tgz" -C "$T/src/pkg/extensions/" && echo "OK   extrait sous pkg/extensions/ (dossier exclu par .gitignore)"
+  [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre toujours propre pour git" || echo "KO   arbre modifié"
+}
+
 etape_construire() {
   local g p h pkg tags bm exp
   [ -f "$HOME/.cache/supply-chain-poc/11/j4/reconstruit" ] && find "$HOME/.cache/supply-chain-poc/11/j4/reconstruit" -delete
   [ -n "${LDFLAGS_ZOT:-}" ] || { echo "NON JUGÉ : LDFLAGS_ZOT non fixé (à écrire d'après l'étape recette)"; return 3; }
+  [ -f "$T/src/pkg/extensions/build/index.html" ] || { echo "NON JUGÉ : fichiers de l'interface absents (étape zui)"; return 3; }
   g=$TOOLCHAINS/toolchain@v0.0.1-$("$GOLIRE" version "$T/officiel" | awk '{print $NF}').linux-amd64
   p=$(grep -P '^\tpath\t' "$T/officiel.bi" | cut -f3); h=$(grep -P '^\tmod\t' "$T/officiel.bi" | cut -f3); pkg=./${p#"$h"/}
   tags=$(reglage -tags); bm=$(reglage -buildmode); exp=$(reglage GOEXPERIMENT)

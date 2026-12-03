@@ -1,0 +1,9 @@
+# j4-zot.sh modules, 2026-12-03T15:44:31Z
+espace libre sous ~/.cache avant : 133G
+liste fermée : 473 module@version
+OK   go mod download (liste fermée) : code 0
+KO   go mod verify : code 123 (sortie gardée hors git)
+sommes h1 des lignes dep de l'officiel égales au ziphash du cache : 0 ; absentes ou différentes : 473
+modules (zip) dans le cache : 473 ; taille du cache : 3.3G
+OK   arbre resté propre après modules
+# fin modules, 2026-12-03T15:45:53Z

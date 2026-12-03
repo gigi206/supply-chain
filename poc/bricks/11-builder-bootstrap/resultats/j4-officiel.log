@@ -1,4 +1,4 @@
-# j4-zot.sh officiel, 2026-12-03T15:39:29Z
+# j4-zot.sh officiel, 2026-12-03T15:44:29Z
 OK   binaire de mise = sha256 épinglée dans la 08 (33b9b5bfe05d…)
 buildinfo (sans les lignes dep, archivé dans j4-officiel-buildinfo.txt) :
   officiel: go1.27.1
@@ -19,4 +19,4 @@ buildinfo (sans les lignes dep, archivé dans j4-officiel-buildinfo.txt) :
   	build	vcs.modified=false
 lignes dep : 473 ; avec somme h1 : 473 ; remplacements (=>) : 0
 table des symboles : 0 section(s) .symtab ; ELF 64-bit LSB pie executable, x86-64
-# fin officiel, 2026-12-03T15:39:29Z
+# fin officiel, 2026-12-03T15:44:30Z
