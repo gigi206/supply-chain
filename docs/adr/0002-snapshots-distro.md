@@ -1,6 +1,6 @@
 # ADR 0002 : fermeture des dépendances et instantanés de distribution (rpm)
 
-- **Statut** : **Proposé** (rédigé le 03/12/2026, 2026-12-03T12:39:35Z, jalon J5 de la brique 14). Historique : À rédiger.
+- **Statut** : **Accepté** le 2026-12-03 (décision du propriétaire, verbatim : « Accepter l'ADR 0002 », réponse reçue à 2026-12-03T12:42:35Z à la question « Accepte-t-on l'ADR 0002 tel qu'il est rédigé ? » ; note de 2026-12-03T12:42:55Z), avec ses réserves, ses points non fixés et ses questions ouvertes. L'acceptation ne clôt pas la brique 14. Historique : Proposé (rédigé le 03/12/2026, 2026-12-03T12:39:35Z, jalon J5 de la brique 14 ; retouché après relecture du conseiller, commit `c6c35661`) ; avant, À rédiger.
 - **Date** : 2026-12-03
 - **Décideurs** : propriétaire du projet
 - **Références** : [README de la brique 14](../../poc/bricks/14-snapshots-distro/README.md), [prédictions et résultats](../../poc/bricks/14-snapshots-distro/resultats/j3-predictions.md), [doc 00, §11](../00-etude-existant.md), [doc 04](../04-sante-projets.md), [ADR 0000, §1](0000-assembler-ou-adopter.md), [ADR 0001](0001-runtime-isolation.md)
@@ -57,7 +57,7 @@ Un message du propriétaire, reçu à 2026-12-03T10:53:53Z et cité dans le [REA
 - point 5, distributions cibles : **Rocky 9.7 seulement**. Alma, CentOS Stream, Debian et Ubuntu ne sont pas couverts ;
 - points 1 et 3 : non mesurés ici. L'archive n'est pas un outil de construction, et la licence de Zot et d'ORAS n'a pas été relue dans la 14.
 
-## Décision (proposée)
+## Décision
 
 Pour le rpm de la cible (vault 9.7) :
 
@@ -130,6 +130,6 @@ Toutes sur l'hôte, sans réseau sauf T1, avec un Zot jetable (Zot 2.1.22 et ora
 ## Questions ouvertes (propriétaire)
 
 - **Doc 00, lignes 234 et 235** : l'ADR 0002 devait trancher entre Athens et `pulp_go` pour Go, et le doc 00 écrit « devpi remplacé par Pulp ». Pulp n'étant pas retenu, ces deux choix sont rouverts ; ils ne sont pas tranchés ici.
-- **Doc 02, ligne 40** : le schéma nomme « Pulp snapshots ». Il n'est pas réécrit avant l'acceptation de cet ADR.
+- **Doc 02, ligne 40** : le schéma nomme « Pulp snapshots ». Il n'était pas réécrit avant l'acceptation ; sa réécriture reste à faire, comme la mise à jour des lignes 234 et 235 du doc 00.
 - **Vrai Zot** : pousser l'archive dans le vrai Zot demande un accord nommé et, avant, la sémantique de la rétention.
 - **deb** : l'écart au doc 00 reste ouvert ; aptly et pulp_deb n'ont jamais été mis au banc.

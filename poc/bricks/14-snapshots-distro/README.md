@@ -798,3 +798,8 @@ Sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z ([
   - le gain sur la 05 est la résolution hors liste et la signature de Rocky gardée, pas l'absence du vault pour les dépendances déjà tirées.
 - **Correction** : les métadonnées pèsent **88,97 Mo** (88 965 656 octets cités par les quatre repomd), et non 88,96 Mo, qui venait d'une somme d'arrondis ([mesure](resultats/j5-metadonnees-taille.log)).
 - **Suite** : acceptation par le propriétaire. Accepter l'ADR ne clôt pas la brique.
+
+**ADR 0002 accepté** (note de 2026-12-03T12:42:55Z) : « Accepter l'ADR 0002 », verbatim, réponse reçue à 2026-12-03T12:42:35Z à la question « Accepte-t-on l'ADR 0002 tel qu'il est rédigé ? ».
+- L'ADR passe à « Accepté » avec ses réserves, ses points non fixés et ses questions ouvertes. Recommandation de la session, après relecture du conseiller : le classement des options ne dépend pas du vrai Zot.
+- **La brique 14 n'est pas close.** Restent en réserve : mock contre l'archive, la chaîne signée, le vrai Zot et sa rétention, l'archive sans existence durable.
+- **Restent à faire hors de la 14** : réécrire le schéma du doc 02 (ligne 40) et les lignes 234 et 235 du doc 00, qui nomment encore Pulp.
