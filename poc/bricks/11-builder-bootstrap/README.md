@@ -83,7 +83,7 @@ Chaque étape fera l'objet d'une question à part :
 - écriture dans le vrai Zot ;
 - mise en service.
 
-## J1 proposé (non lancé) : relevé à distance, en lecture seule
+## J1 tel que proposé : relevé à distance, en lecture seule (fait, voir plus bas)
 
 Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus.
 
@@ -102,6 +102,14 @@ Les points de périmètre 1 à 7 restent ouverts. Ils se tranchent après J1, av
 Lancé sur « Lance J1 », réponse du propriétaire à 2026-12-03T13:23:34Z, à la question « Je lance J1, le relevé à distance en lecture seule ? ». Passage de 13:24:44Z à 13:28:42Z.
 
 - **Hôtes joints** : les trois prévus, pas d'autre (`api.securityscorecards.dev`, `api.github.com`, `codeberg.org`).
+- **Lectures hors de la liste annoncée**, sur ces mêmes hôtes (écart consigné) :
+  - le `Dockerfile` de `conforma/cli` v0.10.42 ;
+  - le `package.toml` du Go de StageX (sa version) ;
+  - `digests/core.txt` de StageX à quatre étiquettes ;
+  - l'arbre git de `stagex/signatures` ;
+  - des sondes de fichiers absents (`.ko.yaml` de Zot et de Conforma, `Dockerfile` et `Containerfile` des dépôts de Tekton).
+
+  La liste annoncée nommait : la santé de ko, la dernière release de StageX, ses signataires et la présence de Go, puis les `go.mod`, les `.ko.yaml`, le `Makefile` et le `Dockerfile` de Zot.
 - **Rien d'installé ni d'exécuté.** Les réponses brutes restent sous `~/.cache/supply-chain-poc/11/j1`, hors de git.
 - **Aucun identifiant de personne** dans les journaux : auteurs, fusionneurs et signataires sont comptés, pas nommés.
 - **Script** : [`j1-releve.sh`](j1-releve.sh).
@@ -119,16 +127,19 @@ Lancé sur « Lance J1 », réponse du propriétaire à 2026-12-03T13:23:34Z, à
 | Fusions | **2 comptes** pour les 100 dernières PR fusionnées, dont un pour 76 |
 | Sécurité | **SECURITY.md absent**, 0 avis publié |
 
-Un verdict au doc 04 est à donner avant tout usage de ko, si la reconstruction de Tekton passe par lui. Le verdict revient au propriétaire.
+Les colonnes « construction » et « non » du tableau Scorecard sont posées par le script, sur un fichier d'une ligne : ce n'est pas un classement au chemin critique.
+
+Un verdict au doc 04 est à donner avant tout usage de ko, si la reconstruction de Tekton passe par lui ; il revient au propriétaire. La grille à la lettre est dans [`verdict-ko.md`](resultats/verdict-ko.md). Contrôle local fait dans le cache : aucun des deux comptes de fusion n'est un robot d'après son nom.
 
 ### StageX ([journal](resultats/j1-stagex.log), [Go](resultats/j1-stagexgo.log), [signatures](resultats/j1-stagexsig.log))
 
-- **Activité.** `stagex/stagex` est non archivé, avec un dernier commit le 28/11/2026. `stagex/signatures` a son dernier commit le 24/11/2026.
+- **Activité.** `stagex/stagex` est non archivé, avec un dernier commit le 28/11/2026. Pour `stagex/signatures`, le dernier commit de `main` date du 24/11/2026, et le dépôt est mis à jour le 28/11 : une autre branche n'est pas lue.
 - **Releases.** Trois étiquettes sont venues après 2026.09.0, la release relevée au doc 04 : 2026.10.0, 2026.11.0 et 2026.11.1 (commit daté du 28/11).
 - **Go.** `packages/core/go` est à **`version = "1.27.4"`** à l'étiquette 2026.11.1. Le `package.toml` porte deux autres lignes de version, 1.4 et 1.19.11, lues comme une chaîne d'amorçage, non vérifiée. 489 paquets sont listés sous quatre familles : `bootstrap`, `core`, `pallet` et `user`.
 - **Signatures de l'image `core-go`**, via `signatures/stagex`, lue par l'API des arbres git :
   - 2026.09.0, 2026.10.0 et 2026.11.0 portent le même digest, `e9000876…`, avec **3 fichiers de signature**. La session ne sait pas si un fichier correspond à un signataire : non vérifié.
-  - Le digest de 2026.11.1, `750948d5…` (Go 1.27.4), **n'a aucune entrée** dans le dépôt de signatures, dont le dernier commit est antérieur à l'étiquette.
+  - **Écart avec le doc 04** (ligne 161) : il compte 2 signataires sur sx2026.09.0, J1 lit 3 fichiers pour l'image Go de la même étiquette. L'écart n'est pas expliqué, et le doc 04 n'est pas modifié.
+  - Le digest de 2026.11.1, `750948d5…` (Go 1.27.4), **n'a aucune entrée sur la branche `main`** du dépôt de signatures, dont le dernier commit est antérieur à l'étiquette. Les autres branches ne sont pas lues.
   - La version de Go des trois étiquettes signées n'est pas lue.
 - **Passages ratés, archivés** :
   - filtre d'étiquettes sur `sx` (`j1-stagex-passage1.log`) ;
@@ -145,10 +156,13 @@ Un verdict au doc 04 est à donner avant tout usage de ko, si la reconstruction 
 | project-zot/zot v2.1.22 | **1.27.0** | `build/Dockerfile` : `ghcr.io/project-zot/golang:1.27` (**sans digest**), puis `$BASE_IMAGE` ; pas de `.ko.yaml` |
 | conforma/cli v0.10.42 | 1.26.7 | `Dockerfile` : `golang:1.26.7@sha256:e30143be…`, puis `ubi9/ubi-minimal@sha256:c4c285d4…` |
 
-Aucun `go.mod` ne porte de directive `toolchain`.
+Aucun `go.mod` ne porte de directive `toolchain`. Ces recettes sont celles des tags : les images de base réellement employées par les 14 images en service ne sont pas lues.
 
 ### Ce que J1 change pour les points ouverts (lecture de la session, rien de tranché)
 
-- **Point 3, le Go de départ.** Pipelines v1.15.5 et Zot v2.1.22 déclarent `go 1.27.3` et `go 1.27.0`. Aucun Go employé ou construit sur nos chaînes n'atteint ce niveau : mise 1.26.10, Go amont 1.26.11, branche Nix 1.26.10. Le Go de StageX à 1.27.4 (2026.11.1) n'a pas de signature publiée au 03/12. Avec un Go 1.26, `go build` de ces deux tags refuserait la directive ou chercherait une autre toolchain, ce qui n'est pas mesuré.
-- **Point 2, où s'arrête la reconstruction.** Les images de base de Tekton sont elles-mêmes des images du projet (`static-base`, `combined-base-image`, `tini-git`), dont une sur une étiquette mobile.
+- **Point 3, le Go de départ.** J1 fixe un **plancher** : Pipelines v1.15.5 et Zot v2.1.22 déclarent `go 1.27.3` et `go 1.27.0`.
+  - Aucun Go employé aujourd'hui sur nos chaînes n'atteint ce plancher : 1.26.10 par mise, 1.26.11 en Go amont, 1.26.10 au jalon B7 de la branche Nix.
+  - **J1 n'écarte aucun candidat.** Go amont et la branche Nix sont des sources, pas des versions figées : une version 1.27 y serait à tirer ou à construire, ce qui n'est pas mesuré.
+  - Le Go de StageX est à 1.27.4 à l'étiquette 2026.11.1, sans entrée de signature sur `main` au 03/12.
+- **Point 2, où s'arrête la reconstruction.** D'après les `.ko.yaml` des tags, les images de base de Tekton sont elles-mêmes des images du projet (`static-base`, `combined-base-image`, `tini-git`), dont une sur une étiquette mobile. Ce que la release a réellement employé n'est pas lu.
 - **ko.** Il n'a pas de verdict au doc 04, et son relevé montre deux comptes de fusion et pas de SECURITY.md.

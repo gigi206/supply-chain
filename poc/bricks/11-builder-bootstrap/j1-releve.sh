@@ -4,6 +4,8 @@
 #             pièces de signature de la dernière release ; auteurs et fusionneurs COMPTÉS, jamais nommés
 #   stagex    codeberg.org/stagex/stagex et stagex/signatures : étiquettes, derniers commits, paquets Go ; comptes seulement
 #   stagexgo  complément (même hôte, même objet) : version de Go de StageX à la dernière étiquette, digests, signatures
+#   stagexsig complément : signatures de l'image core-go aux quatre dernières étiquettes, par l'API git/trees (le listage par
+#             contents dépasse le délai) ; CB_MAX = délai de curl vers codeberg.org en secondes (30 par défaut)
 #   recettes  aux tags en service : directives go et toolchain des go.mod, .ko.yaml de Tekton, Dockerfile et Makefile de Zot,
 #             go.mod de conforma/cli
 #   Hôtes joints : api.securityscorecards.dev (curl), api.github.com (gh, sans GITHUB_TOKEN), codeberg.org (curl). Rien n'est
