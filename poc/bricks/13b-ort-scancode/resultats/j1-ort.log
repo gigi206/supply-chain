@@ -1,0 +1,88 @@
+# j1-releve.sh ort, 2026-12-03T18:16:13Z
+Relevé du 2026-12-03 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| ort | oss-review-toolkit/ort | licences | non | 6.3 | 2026-12-03 | 10 | 8 | 10 | 0 |
+
+nom final oss-review-toolkit/ort, archivé false, licence Apache-2.0, dernier push 2026-12-03
+releases publiées (hors brouillons) depuis 2025-12-03 : 65 ; dont préversions : 0
+releases stables depuis 2026-06-03 : 34
+cinq dernières releases (étiquette, date, préversion) :
+  100.0.0	2026-12-03	false
+  99.3.0	2026-11-27	false
+  99.2.0	2026-11-26	false
+  99.1.0	2026-11-19	false
+  99.0.0	2026-11-12	false
+dernière release stable (releases/latest) : 100.0.0 du 2026-12-03
+pièces de la release 100.0.0 : 8 ; sommes : 0 ; .sig : 0 ; .asc : 4 ; .pem : 0 ; intoto : 0 ; bundle : 0 ; sbom : 0
+  ort-100.0.0.tgz
+  ort-100.0.0.tgz.asc
+  ort-100.0.0.zip
+  ort-100.0.0.zip.asc
+  orth-100.0.0.tgz
+  orth-100.0.0.tgz.asc
+  orth-100.0.0.zip
+  orth-100.0.0.zip.asc
+commits depuis 2026-09-04T00:00:00Z : 744 ; comptes humains distincts : 15
+part du compte humain le plus actif : 244 sur 529 (46 %)
+100 dernières PR fusionnées : comptes de fusion distincts 4 ; part du premier 51 sur 100
+SECURITY.md : absent
+.github/SECURITY.md : absent
+docs/SECURITY.md : absent
+avis publiés : 1 ; depuis un an : 1
+## lectures à l'étiquette 100.0.0
+arbre à 100.0.0 (commit 846e58c847f3) : 3720 fichiers ; tronqué : false
+Java ou JVM (Dockerfile, fichiers Gradle et versions) :
+  Dockerfile : 3 lignes
+    # Use OpenJDK Eclipe Temurin Ubuntu LTS
+    FROM eclipse-temurin:$JAVA_VERSION-jdk-$UBUNTU_VERSION AS base
+    RUN curl -ksSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain $RUST_VERSION
+  build.gradle.kts : 7 lignes
+    val javaLanguageVersion = project.property("javaLanguageVersion") as String
+                    defaults(Gradle::class.java) {
+                        jvmArgs = "-Dkotest.assertions.multi-line-diff=simple"
+    tasks.named<UpdateDaemonJvm>("updateDaemonJvm") {
+        languageVersion = JavaLanguageVersion.of(javaLanguageVersion)
+        vendor = JvmVendorSpec.ADOPTIUM
+  buildSrc/build.gradle.kts : 0 lignes
+  gradle.properties : 4 lignes
+    org.gradle.jvmargs = -Xmx4g -XX:MaxMetaspaceSize=3g -Dfile.encoding=UTF-8
+    # The version of the JDK to use for building ORT.
+    # Keep this aligned with `toolchainVersion` in `gradle/gradle-daemon-jvm.properties`.
+    javaLanguageVersion = 25
+  gradle/libs.versions.toml : 9 lignes
+    bouncyCastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncyCastle" }
+    cyclonedx = { module = "org.cyclonedx:cyclonedx-core-java", version.ref = "cyclonedx" }
+    diffUtils = { module = "io.github.java-diff-utils:java-diff-utils", version.ref = "diffUtils" }
+    jiraRestClient-api = { module = "com.atlassian.jira:jira-rest-java-client-api", version.ref = "jiraRestClient" }
+    jiraRestClient-app = { module = "com.atlassian.jira:jira-rest-java-client-app", version.ref = "jiraRestClient" }
+    kotlinx-html = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kotlinxHtml" }
+fichiers de configuration de référence (chemins) :
+  model/src/main/resources/reference.yml
+ClearlyDefined et fournisseurs de curations dans la configuration de référence :
+  model/src/main/resources/reference.yml : 17 lignes
+      enableRepositoryPackageCurations: true
+      - type: "DefaultLicenseTextCuration"
+      - type: "LicenseTextCuration"
+          dir: '/ort-config/license-text-curations'
+      # Package curation providers are listed from highest to lowest priority. Technically, they are applied in reverse
+      # order: The provider with the highest priority is applied last, so it can overwrite any previously applied curations.
+documentation : pages dont le chemin cite curation, analyzer, scanner, offline ou proxy :
+  website/docs/configuration/package-curations.md
+  website/docs/tools/analyzer.md
+  website/docs/tools/scanner.md
+réseau dans ces pages (ClearlyDefined, réseau, offline, proxy, download) :
+  website/docs/configuration/package-curations.md : 3 lignes
+        Thus, when the flag is set, the *downloader* just skips the download and the *scanner* skips the scan.
+      * Override the source code origins priority configured in the downloader configuration by the given one.
+    Similarly, ORT can use [ClearlyDefined](https://clearlydefined.io/) as a source for curated metadata.
+  website/docs/tools/analyzer.md : 0 lignes
+  website/docs/tools/scanner.md : 12 lignes
+    If passed an ORT result file with an analyzer result (`-i`), the *scanner* will automatically download the sources of the dependencies via the *downloader* and scan them afterward.
+    To not download or scan any previously scanned sources again, or to reuse scan results generated via other services, the *scanner* can be configured to use so-called storage backends.
+    Otherwise, the package's source code is downloaded and scanned.
+    If this does not yield any results either, a service like [ClearlyDefined](https://clearlydefined.io) can be queried.
+    ### ClearlyDefined Storage
+    [ClearlyDefined](https://clearlydefined.io) is a service offering curated metadata for Open Source components.
+# fin ort, 2026-12-03T18:16:33Z

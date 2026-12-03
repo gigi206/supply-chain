@@ -17,3 +17,27 @@ Script : [`j1-releve.sh`](../j1-releve.sh), écrit après l'accord, sur le modè
 | P9 | La documentation d'ORT, à cette étiquette, décrit un analyzer qui appelle les gestionnaires de paquets, et un fournisseur de curations ClearlyDefined actif par défaut, qu'on peut désactiver | basse | `j1-ort.log` |
 
 **P6 compte le plus.** *Lecture de la session* : si elle tient, la date exacte de la dernière release, stable ou RC, dit combien de temps ScanCode reste hors de la règle « Risqué » du doc 04, qui l'interdirait. Le verdict reste une décision du propriétaire, comme pour ko à la 11.
+
+## Résultats (passage du 03/12/2026, 18:16:13Z à 18:16:47Z, complément `ortref` à 18:17:09Z)
+
+Journaux : [`j1-ort.log`](j1-ort.log), [`j1-scancode.log`](j1-scancode.log), [`j1-ortref.log`](j1-ortref.log). D'un trait, sans reprise. Le complément `ortref` est un écart annoncé ici : même hôte, même objet, ajouté au script après le passage parce que `extraits` ne montrait que 6 des 17 lignes de `reference.yml`.
+
+| # | Tenue ? | Mesure |
+|---|---|---|
+| P1 | **Tenue** | ORT 100.0.0 du 03/12/2026 ; 65 releases en un an, aucune préversion |
+| P2 | **Tenue** | Scorecard 6,3 (relevé du 03/12 ; Maintained 10, Signed-Releases 8, Code-Review 10, Vulnerabilities 0) |
+| P3 | **Tenue** | SECURITY.md absent à la racine, sous `.github/` et sous `docs/` ; 1 avis publié en un an |
+| P4 | **Fausse** | 8 pièces, dont 4 signatures `.asc` (archives `ort` et `orth`, `.tgz` et `.zip`) ; aucun fichier de sommes. La clé des `.asc` n'est ni lue ni vérifiée |
+| P5 | **Tenue** | Scorecard « n/d » pour ScanCode toolkit |
+| P6 | **Fausse** | **ScanCode toolkit v33.0.0, release stable du 01/12/2026.** Les autres releases du dépôt sont celles de `commoncode` (dernière du 29/10). Le critère « release ≤ 6 mois » est tenu |
+| P7 | **Fausse en partie** | Archives Linux par version de Python (3.10 à 3.14), plus roues et sources : 25 pièces. **Aucun fichier de sommes, aucune signature** |
+| P8 | **Tenue pour la construction** | `gradle.properties` à 100.0.0 : `javaLanguageVersion = 25` (JDK de construction) ; le Dockerfile part de `eclipse-temurin:$JAVA_VERSION-jdk`. Le Java demandé à l'exécution n'est pas lu |
+| P9 | **En partie** | Analyzer : « Analysis works by querying the detected package managers » (`analyzer.md`, ligne 9). ClearlyDefined figure dans `reference.yml` (ligne 97) comme fournisseur de curations, et en lecteur de résultats de scan (ligne 366). **« Actif par défaut » n'est pas établi** : ce fichier est une configuration de référence, avec des valeurs d'exemple (`secret`, `localhost`) |
+
+**Santé, comptée (aucun nom)** :
+
+- ORT : 744 commits en 90 jours, 15 comptes humains, le plus actif à 46 % ; 4 comptes de fusion sur les 100 dernières PR, le premier à 51.
+- ScanCode toolkit : 62 commits en 90 jours, 7 comptes humains, le plus actif à 65 % ; 5 comptes de fusion, le premier à 78 sur 100 ; aucun avis publié ; licence du dépôt `NOASSERTION` pour l'API GitHub ; Python ≥ 3.10.
+- Employeurs : non établis, pour les deux.
+
+**Ce que J1 ne ferme pas** : aucun des 8 points du cadrage. *Lecture de la session* : les verdicts du doc 04 tiennent tels quels (ORT « Sain » sans SECURITY.md ; ScanCode « À surveiller », sans signature ni SECURITY.md, release récente). Les changer serait une décision du propriétaire.

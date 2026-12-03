@@ -1,0 +1,40 @@
+# j1-releve.sh ortref, 2026-12-03T18:17:09Z
+## reference.yml à l'étiquette 100.0.0 : lignes citant ClearlyDefined, avec 4 lignes avant et 2 après
+lignes : 425 ; lignes citant ClearlyDefined : 5
+93-      path: '/some-path/curations-dir'
+94-      mustExist: false
+95-  - type: OrtConfig
+96-    enabled: '${USE_ORT_CONFIG_CURATIONS:-true}'
+97:  - type: ClearlyDefined
+98-    options:
+99:      serverUrl: 'https://api.clearlydefined.io'
+100-      minTotalLicenseScore: 80
+101-  - type: Spring
+--
+340-            customEndpoint: "http://localhost:4567"
+341-            pathStyleAccess: false # Required for some non-AWS S3 providers that do not support DNS style access.
+342-            secretAccessKey: "secret"
+343-
+344:      clearlyDefined:
+345:        serverUrl: 'https://api.clearlydefined.io'
+346-
+347-      postgres:
+--
+362-          minimumIdle: 600000
+363-        type: PROVENANCE_BASED
+364-
+365-    # Storage readers are listed from highest to lower priority, i.e. the first match wins.
+366:    storageReaders: [local, postgres, http, aws, clearlyDefined]
+367-
+368-    # For storage writers no priority is implied by the order; scan results are stored for all writers.
+## analyzer.md à l'étiquette 100.0.0 : lignes citant les gestionnaires de paquets, la résolution ou le réseau
+9:Analysis works by querying the detected package managers; **no modifications** to your existing project source code, like applying build system plugins, are necessary for that to work if the followi
+11:* All projects use one of the package managers listed below in a reasonably recent version, and they are configured according to common best practices.
+18:Currently, the following package managers (grouped by the programming language they are most commonly used with) are supported:
+23:  * Also see: [Fallback Package Managers](#fallback-package-managers)
+67:  * This is a special "package manager" that manages all files that cannot be associated with any of the other package managers.
+69:## Fallback Package Managers
+71:If another package manager that is not part of the list above is used (or no package manager at all),
+74:### ORT Project package manager
+76:The [ORT Project package manager](../plugins/package-managers/ORT%20Project%20File.md) can be used to manually define
+# fin ortref, 2026-12-03T18:17:11Z

@@ -3,6 +3,7 @@
 #   ort       santé d'oss-review-toolkit/ort (Scorecard, dépôt, releases, pièces de la dernière release, SECURITY.md, avis) ;
 #             à la dernière étiquette : lignes citant Java ou la JVM (Dockerfile, fichiers Gradle) ; lignes citant ClearlyDefined
 #             ou les fournisseurs de curations dans les fichiers de configuration de référence et la documentation
+#   ortref    complément (même hôte, même objet) : lignes ClearlyDefined de reference.yml en entier, analyzer.md
 #   scancode  santé d'aboutcode-org/scancode-toolkit (mêmes lectures) ; dernière release stable et dernière préversion, avec
 #             leurs dates et leurs pièces ; version de Python demandée (setup.cfg) à la dernière étiquette stable
 #   Auteurs et fusionneurs COMPTÉS, jamais nommés. Hôtes joints : api.securityscorecards.dev (curl, par tools/health/scorecard.sh)
@@ -92,6 +93,18 @@ etape_ort() {
   grep -E '^website/docs/.*\.(md|mdx)$' "$T/arbre.txt" | grep -iE 'curation|analyzer|scanner|offline|proxy' | head -15 | sed 's/^/  /'
   echo "réseau dans ces pages (ClearlyDefined, réseau, offline, proxy, download) :"
   extraits "$r" "$t" '^website/docs/.*(curation|analyzer|scanner|offline|proxy).*\.(md|mdx)$' 'clearlydefined|network|offline|proxy|download'
+}
+
+etape_ortref() { # complément (même hôte, même objet) : extraits() ne montrait que 6 des 17 lignes de reference.yml
+  local r=oss-review-toolkit/ort t
+  t=$(gh api "repos/$r/releases/latest" --jq '.tag_name' 2>/dev/null) || return
+  echo "## reference.yml à l'étiquette $t : lignes citant ClearlyDefined, avec 4 lignes avant et 2 après"
+  lire "$r" "$t" model/src/main/resources/reference.yml || { echo "KO   reference.yml illisible"; return; }
+  echo "lignes : $(wc -l < "$T/f") ; lignes citant ClearlyDefined : $(grep -ci clearlydefined "$T/f")"
+  grep -n -i -B4 -A2 clearlydefined "$T/f" | cut -c1-200
+  echo "## analyzer.md à l'étiquette $t : lignes citant les gestionnaires de paquets, la résolution ou le réseau"
+  lire "$r" "$t" website/docs/tools/analyzer.md || { echo "KO   analyzer.md illisible"; return; }
+  grep -n -i -E 'package manager|resolv|network|internet|offline|lockfile|lock file' "$T/f" | head -12 | cut -c1-200
 }
 
 etape_scancode() {

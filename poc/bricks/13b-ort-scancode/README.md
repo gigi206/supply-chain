@@ -1,4 +1,4 @@
-# Brique 13b : ORT + ScanCode (cadrage à sec, ouverte le 03/12/2026)
+# Brique 13b : ORT + ScanCode (ouverte le 03/12/2026, J1 fait)
 
 Seuil (README racine, ligne 132) : « 0 egress hors plateforme ; précision et rappel ≥ 95 % (avec un référent juridique) ». Estimation : 3 pw (règle des 2× : 6 pw).
 
@@ -84,7 +84,7 @@ Chaque étape fera l'objet d'une question à part :
 - écriture dans le vrai Zot ;
 - mise en service.
 
-## J1 proposé (non lancé) : relevé à distance, en lecture seule
+## J1 : relevé à distance, en lecture seule (proposé au cadrage, fait le 03/12/2026)
 
 Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus.
 
@@ -93,3 +93,13 @@ Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus
 3. **Fonctionnement hors réseau**, lu dans la documentation aux tags : ce que l'analyzer, le scanner et l'evaluator d'ORT appellent sur le réseau, et ce que ScanCode embarque.
 
 Hôtes : `api.securityscorecards.dev` et `api.github.com`. Les points 1 à 8 restent ouverts. Ils se tranchent après J1, avec le propriétaire.
+
+### Passage de J1 (« Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-03T18:15:16Z)
+
+Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`06e43b42`). Passage de 18:16:13Z à 18:16:47Z, plus un complément (`ortref`, 18:17:09Z) sur le même hôte et le même objet, ajouté après coup : c'est un écart, annoncé dans les [prédictions et résultats](resultats/j1-predictions.md).
+
+- **ORT** : 100.0.0 du 03/12, 65 releases en un an ; Scorecard 6,3 ; SECURITY.md absent ; archives signées en `.asc` (clé non lue), sans fichier de sommes ; JDK de construction 25 ; l'analyzer interroge les gestionnaires de paquets ; ClearlyDefined figure dans la configuration de référence, sans qu'un usage par défaut soit établi.
+- **ScanCode toolkit** : **v33.0.0 du 01/12** (la prédiction P6, release stable de plus de 6 mois, est fausse) ; Scorecard « n/d » ; SECURITY.md absent ; aucun fichier de sommes ni signature sur 25 pièces ; Python ≥ 3.10 ; 7 comptes humains en 90 jours, un compte fusionne 78 des 100 dernières PR.
+- Prédictions : 5 tenues (P1, P2, P3, P5, P8 pour la construction), 2 fausses (P4, P6), 2 en partie (P7, P9).
+
+J1 ne ferme aucun des points 1 à 8. *Lecture de la session* : les verdicts du doc 04 tiennent tels quels ; un additif daté y note le relevé, sans changer de verdict.

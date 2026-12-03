@@ -1,0 +1,86 @@
+# j1-releve.sh scancode, 2026-12-03T18:16:33Z
+Relevé du 2026-12-03 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| scancode | aboutcode-org/scancode-toolkit | licences | non | n/d | — | — | — | — | — |
+
+nom final aboutcode-org/scancode-toolkit, archivé false, licence NOASSERTION, dernier push 2026-12-03
+releases publiées (hors brouillons) depuis 2025-12-03 : 7 ; dont préversions : 1
+releases stables depuis 2026-06-03 : 5
+cinq dernières releases (étiquette, date, préversion) :
+  v33.0.0	2026-12-01	false
+  commoncode-v33.0.0	2026-10-29	false
+  commoncode-v32.5.2	2026-08-07	false
+  commoncode-v32.5.1	2026-06-11	false
+  commoncode-v32.5.0	2026-06-11	false
+dernière release stable (releases/latest) : v33.0.0 du 2026-12-01
+pièces de la release v33.0.0 : 25 ; sommes : 0 ; .sig : 0 ; .asc : 0 ; .pem : 0 ; intoto : 0 ; bundle : 0 ; sbom : 0
+  commoncode-33.0.1-py3-none-any.whl
+  licensedcode_data-33.0.0-py3-none-any.whl
+  licensedcode_data-33.0.0.tar.gz
+  licensedcode_index-33.0.0-py3-none-any.whl
+  licensedcode_index-33.0.0.tar.gz
+  scancode-toolkit-v33.0.0_py3.10-linux.tar.gz
+  scancode-toolkit-v33.0.0_py3.10-macos.tar.gz
+  scancode-toolkit-v33.0.0_py3.10-windows.zip
+  scancode-toolkit-v33.0.0_py3.11-linux.tar.gz
+  scancode-toolkit-v33.0.0_py3.11-macos.tar.gz
+  scancode-toolkit-v33.0.0_py3.11-windows.zip
+  scancode-toolkit-v33.0.0_py3.12-linux.tar.gz
+  scancode-toolkit-v33.0.0_py3.12-macos.tar.gz
+  scancode-toolkit-v33.0.0_py3.12-windows.zip
+  scancode-toolkit-v33.0.0_py3.13-linux.tar.gz
+  scancode-toolkit-v33.0.0_py3.13-macos.tar.gz
+  scancode-toolkit-v33.0.0_py3.13-windows.zip
+  scancode-toolkit-v33.0.0_py3.14-linux.tar.gz
+  scancode-toolkit-v33.0.0_py3.14-macos.tar.gz
+  scancode-toolkit-v33.0.0_py3.14-windows.zip
+  scancode-toolkit-v33.0.0_sources.tar.gz
+  scancode_toolkit-33.0.0-py3-none-any.whl
+  scancode_toolkit-33.0.0.tar.gz
+  scancode_toolkit_mini-33.0.0-py3-none-any.whl
+  scancode_toolkit_mini-33.0.0.tar.gz
+commits depuis 2026-09-04T00:00:00Z : 62 ; comptes humains distincts : 7
+part du compte humain le plus actif : 40 sur 62 (65 %)
+100 dernières PR fusionnées : comptes de fusion distincts 5 ; part du premier 78 sur 100
+SECURITY.md : absent
+.github/SECURITY.md : absent
+docs/SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+## lectures à l'étiquette stable v33.0.0
+arbre à v33.0.0 (commit f86a744781a6) : 60653 fichiers ; tronqué : true
+version de Python demandée :
+  pyproject.toml : 6 lignes
+    requires-python = ">=3.10"
+        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
+réseau dans la documentation de l'installation (chemins, puis lignes) :
+  docs/source/getting-started/installation/index.rst
+  docs/source/getting-started/installation/install-scancode-from-release-archives.rst
+  docs/source/getting-started/installation/install-scancode-from-source.rst
+  docs/source/getting-started/installation/install-scancode-using-docker.rst
+  docs/source/getting-started/installation/install-scancode-using-pip.rst
+  docs/source/how-to-guides/how-to-install-new-license-plugin.rst
+  docs/source/getting-started/installation/index.rst : 3 lignes
+         - | Our **recommended method for new users** is to install Python, download and extract
+    Alternatively you can download and install Python 3.9 from https://www.python.org/
+    Download and install Python 3.9 from https://www.python.org/
+  docs/source/getting-started/installation/install-scancode-from-release-archives.rst : 4 lignes
+    Download the archive for your operating system and extract
+        for Python that has to be downloaded and installed separately.
+    - Download the latest ScanCode release zip file for Windows from the latest
+    - In the File Explorer, select the downloaded ScanCode zip and right-click.
+  docs/source/getting-started/installation/install-scancode-from-source.rst : 2 lignes
+    You can download the source code of the ScanCode and build it locally.
+    Download ScanCode source code
+  docs/source/getting-started/installation/install-scancode-using-docker.rst : 1 lignes
+    Download ScanCode sources
+  docs/source/getting-started/installation/install-scancode-using-pip.rst : 2 lignes
+        Apple M1 chips, as some non-native dependencies do not have pre-built wheels
+            pip install --upgrade pip setuptools wheel
+  docs/source/how-to-guides/how-to-install-new-license-plugin.rst : 0 lignes
+# fin scancode, 2026-12-03T18:16:47Z
