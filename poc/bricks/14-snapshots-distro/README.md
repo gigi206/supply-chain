@@ -802,4 +802,8 @@ Sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z ([
 **ADR 0002 accepté** (note de 2026-12-03T12:42:55Z) : « Accepter l'ADR 0002 », verbatim, réponse reçue à 2026-12-03T12:42:35Z à la question « Accepte-t-on l'ADR 0002 tel qu'il est rédigé ? ».
 - L'ADR passe à « Accepté » avec ses réserves, ses points non fixés et ses questions ouvertes. Recommandation de la session, après relecture du conseiller : le classement des options ne dépend pas du vrai Zot.
 - **La brique 14 n'est pas close.** Restent en réserve : mock contre l'archive, la chaîne signée, le vrai Zot et sa rétention, l'archive sans existence durable.
-- **Restent à faire hors de la 14** : réécrire le schéma du doc 02 (ligne 40) et les lignes 234 et 235 du doc 00, qui nomment encore Pulp.
+- **Docs 00 et 02 mis à jour après l'acceptation** : nœud du schéma renommé (doc 02, ligne 40), additifs datés au tableau des ADR du doc 02 et aux lignes 234 et 235 du doc 00. Athens ou `pulp_go` et devpi restent ouverts, non tranchés.
+
+**Temps de la 14** (note de 2026-12-03T12:45:22Z, calculé par commande depuis le chrono) : 5 h 2 min 9 s (35 min 3 s le 02/12, de 21:56:01Z à 22:31:04Z ; 4 h 27 min 6 s le 03/12, de 08:18:16Z à 12:45:22Z), attentes des réponses comprises. La règle des 2× est à 4 pw.
+
+**Relecture** : celle du conseiller a eu lieu après le commit `cca1ea54` ; ses retouches (docs 00 et 02, README racine, temps) sont dans le commit suivant.

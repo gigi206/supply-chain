@@ -37,7 +37,7 @@ flowchart LR
   subgraph STORE["Zone Stockage"]
     ZOT[("Zot<br/>artefacts · fermetures · attestations<br/>OCI referrers")]
     IDX[tools/index<br/>index de provenance]
-    PULP[("Pulp snapshots<br/>2c, ADR 0002")]
+    PULP[("Instantanés rpm<br/>archive de l'utilisé dans Zot<br/>2c, ADR 0002")]
     WORM[("Archive WORM<br/>2c, ADR 0006")]
   end
 
@@ -237,7 +237,7 @@ EL8 n'est pas mis automatiquement à 0.
 |---|---|---|
 | 0000 | Adopter Konflux ou OBS, ou assembler ? Challengers Nix (build) et Kyverno seul (politique). **Tranché par les bancs : assembler** | Fin de 2a (bancs terminés) |
 | 0001 | Runtime et isolation (k3s, Kata, gVisor, userns) ; infra du PoC ; administrateur du replay | Provisoire en phase 1, définitif en phase 3 (version définitive acceptée le 02/12/2026) |
-| 0002 | Snapshots de distros : Pulp ou aptly ; fermetures ; si Pulp, plugins manquants à écrire, comme `pulp_go` (exigence du propriétaire, 30/10/2026) | Fin de 2c |
+| 0002 | Snapshots de distros : Pulp ou aptly ; fermetures ; si Pulp, plugins manquants à écrire, comme `pulp_go` (exigence du propriétaire, 30/10/2026). **Additif du 03/12/2026** : [ADR 0002](adr/0002-snapshots-distro.md) accepté (« Accepter l'ADR 0002 ») ; Pulp non retenu (« Arrêter Pulp ici ») ; instantanés rpm = archive de l'utilisé dans Zot ; deb inchangé | Fin de 2c |
 | 0003 | Clés, OpenPGP, TSA, TUF, PKI TLS (cert-manager et PKI d'OpenBao, reporté le 02/11/2026) | Phase 3 (accepté le 02/12/2026) |
 | 0004 | Vulnérabilités et VEX (OpenVEX ou CSAF) | Phase 3 |
 | 0005 | Licences (politique, curations) | Brique 13b (reporté de la phase 3 le 02/12/2026) |

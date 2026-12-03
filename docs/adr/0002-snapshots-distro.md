@@ -130,6 +130,6 @@ Toutes sur l'hôte, sans réseau sauf T1, avec un Zot jetable (Zot 2.1.22 et ora
 ## Questions ouvertes (propriétaire)
 
 - **Doc 00, lignes 234 et 235** : l'ADR 0002 devait trancher entre Athens et `pulp_go` pour Go, et le doc 00 écrit « devpi remplacé par Pulp ». Pulp n'étant pas retenu, ces deux choix sont rouverts ; ils ne sont pas tranchés ici.
-- **Doc 02, ligne 40** : le schéma nomme « Pulp snapshots ». Il n'était pas réécrit avant l'acceptation ; sa réécriture reste à faire, comme la mise à jour des lignes 234 et 235 du doc 00.
+- **Doc 02, ligne 40** : le nœud « Pulp snapshots » est renommé après l'acceptation (« Instantanés rpm, archive de l'utilisé dans Zot ») ; additifs datés au tableau des ADR du doc 02 et aux lignes 234 et 235 du doc 00.
 - **Vrai Zot** : pousser l'archive dans le vrai Zot demande un accord nommé et, avant, la sémantique de la rétention.
 - **deb** : l'écart au doc 00 reste ouvert ; aptly et pulp_deb n'ont jamais été mis au banc.
