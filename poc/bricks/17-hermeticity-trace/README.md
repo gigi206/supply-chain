@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet retenu à sec)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques » retenu à sec)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -173,6 +173,8 @@ Lectures faites le 03/12/2026 dans le dépôt seul, après le choix « Essai com
 
 *Additif du 03/12/2026* : la question de la voie a d'abord été posée sans recommandation. Le propriétaire a répondu par une question, « que recommande l'advisor ? » (2026-12-03T22:07:38Z, heure du message dans le journal de la session, tronquée à la seconde). **Recommandation du conseiller, donnée à cette demande : la voie « politiques ».** Elle s'appuie sur des lectures du dépôt, pas sur des mesures. Elle offre un point d'arrêt après le noyau, sans politique ni handler des cinq tâches touchés. La bascule touche la chaîne de preuve : un build d'`el-forgejo` serait signé `kata` sous un autre noyau, sans que la porte le voie. Les poses de la voie « politiques » ont un précédent (`etape_h1_api` de la 08c). Limites : plus d'accords, dont deux redémarrages de `rke2-server` en zone de confiance ; aucun contrôle lu ne relève l'écart des règles pendant l'essai, donc le retrait et le contrôle du retour à l'état versionné iront dans les prédictions et le script ; noyau hors de `/opt/kata` non lu ; état du cluster non relu. Aucune décision n'est inscrite.
 
+**Choix du propriétaire : « Voie politiques »**, verbatim, réponse à 2026-12-03T22:17:08Z (heure du message dans le journal de la session, tronquée à la seconde), à la question reposée avec la recommandation du conseiller (« Voie politiques (Recommandé) »). Ce choix ne vaut que la préparation à sec : chaque étape (copie sur `sc-build`, fichier d'appoint et redémarrage de `rke2-agent`, RuntimeClass, pods, téléchargement, écriture dans le vrai Zot, changements de politique et redémarrages de `rke2-server`) reste un accord nommé, après des prédictions commitées. Première étape : le noyau d'essai sous le handler d'essai, sans politique touchée.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -184,3 +186,4 @@ Lectures faites le 03/12/2026 dans le dépôt seul, après le choix « Essai com
 | 2026-12-03T20:50:44Z | « Lance J2 (Recommandé) » | Je lance J2 de la 17 ? C'est un relevé à distance en lecture seule des prérequis noyau de Tetragon […] | J2 fait |
 | 2026-12-03T21:14:07Z | « Lance J3 (Recommandé) » | Je lance J3 de la 17 ? C'est un relevé à distance en lecture seule des 3 avis de sécurité de Tetragon […] | J3 fait |
 | 2026-12-03T21:58:22Z | « Essai complet » | Brique 17 : comment met-on à l'essai « Processus dans l'invité » ? […] | Essai complet retenu, à sec ; voie à choisir |
+| 2026-12-03T22:17:08Z | « Voie politiques » | Par quelle voie fait-on l'essai complet : voie « politiques » (Recommandé), voie « bascule », ou revenir à l'essai du noyau seul ? | Voie « politiques » retenue, à sec ; recommandation du conseiller donnée à la demande du propriétaire (22:07:38Z) |
