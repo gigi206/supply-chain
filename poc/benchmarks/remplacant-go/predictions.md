@@ -46,3 +46,21 @@
 |---|---|---|---|
 | P16a | Hermeto 0.64.0 refuse un `package-lock.json` de `lockfileVersion` 1 | moyenne | il l'accepte |
 | P16b | Pour au moins un des types npm, pnpm, yarn, cargo et uv, Hermeto 0.64.0 accepte une version de verrou que `fermer.py` refuse (versions de `fermer.py` : section 3 du cadrage) | basse | les versions acceptées par Hermeto sont incluses dans celles de `fermer.py`, pour les cinq types |
+
+## Additif (2026-12-03T23:25:15Z) : portée des arêtes, toujours avant toute mesure
+
+**Motif** : le propriétaire demande la portée de chaque dépendance (build, test, run…) (additif du cadrage, même heure). Ces prédictions portent sur le fichier qui la porte, type par type, dans les verrous du corpus et, au besoin, dans les manifestes à côté. J1 les relève en même temps que les autres, sans rien lancer.
+
+**Déjà lu, donc hors des prédictions** : les schémas CycloneDX 1.6 et 1.7 (portée par composant : `required`, `optional`, `excluded`), SPDX 2.3 (types de relation `BUILD_`, `TEST_`, `RUNTIME_`, `DEV_`, `OPTIONAL_`, `PROVIDED_DEPENDENCY_OF`) et le vocabulaire `LifecycleScopeType` de SPDX 3.0.1 ; la taxonomie des propriétés CycloneDX (npm, maven, poetry) ; l'état de SPDX 3 dans `spdx/tools-golang` v0.5.7 et `spdx/tools-python` v0.8.5.
+
+| N° | Prédiction | Confiance | Ce qui la démentirait |
+|---|---|---|---|
+| P17 | `package-lock.json` v2 et v3 : les entrées de `packages` portent des marques `dev`, `optional` ou `devOptional` ; le verrou seul distingue développement et exécution, mais ni build ni test | moyenne | aucune marque, ou une marque propre au build ou au test |
+| P18 | `pnpm-lock.yaml` v9 : les `importers` séparent `dependencies`, `devDependencies` et `optionalDependencies` ; la portée des dépendances indirectes n'y est pas écrite par paquet | moyenne | une portée écrite pour chaque paquet indirect |
+| P19 | `yarn.lock`, v1 comme berry : aucune marque de portée ; il faut le `package.json` | moyenne | une marque de développement dans le verrou |
+| P20 | `Cargo.lock` : aucune sorte de dépendance (normale, développement, build) ; elle est dans le `Cargo.toml` de chaque crate | haute | une sorte écrite dans `Cargo.lock` |
+| P21 | `uv.lock` : les groupes de développement et les extras sont écrits (`dev-dependencies`, `optional-dependencies`) ; les dépendances de construction des sdists ne le sont pas | moyenne | groupes absents, ou dépendances de construction écrites |
+| P22 | `Gemfile.lock` : aucun groupe ; les groupes (`:test`, `:development`) ne sont que dans le `Gemfile`, du code Ruby | haute | des groupes écrits dans `Gemfile.lock` |
+| P23 | `go.mod` et `go.sum` : aucune distinction entre build, test et exécution ; elle exige le graphe des paquets | haute | une distinction écrite dans l'un des deux |
+| P24 | `lockfile.json` de maven-lockfile : une portée Maven par dépendance (`compile`, `runtime`, `test`, `provided`) | moyenne | aucune portée par dépendance |
+| P25 | `requirements.txt` : aucune portée ; Hermeto lit les dépendances de construction dans un fichier à part (`requirements-build.txt`) | haute | une portée dans le fichier, ou pas de fichier de construction à part dans le code de Hermeto |

@@ -179,3 +179,56 @@ Le banc existant reste l'oracle pour tout candidat (décision du 27/11, l. 2379)
 ## 9. Suite proposée, à sec : J1
 
 Un relevé journalisé, en lecture seule, sans rien installer ni construire, sur le corpus local et le code des backends de la même archive (`~/.cache/supply-chain-argo-l3/hermeto`, archive contrôlée par `corpus.py`, rien d'exécuté), et sur les sources des bibliothèques à leur étiquette. Il répond aux prédictions de [predictions.md](predictions.md). Aucun code de l'outil n'est écrit en J1.
+
+## Additif du 2026-12-03T23:25:15Z : le propriétaire précise le but
+
+**Mots du propriétaire**, tels quels (deux messages du 03/12, après le cadrage) :
+
+> « en fait je veux faire mieux que hermeto :
+> * ne pas être bloquer sur les langages qu'ils ne sait pas gérer
+> * générer les sbom avec les arretes, etc et préciser si c'est depenances de build, de tests, de run, etc et avoir les licences
+>
+> J'ai pensé au lagage go mais peut être que ce n'est pas le meilleur lagage pour cela »
+
+> « l'idée est de pouvoir générer en SPDX ou CycloneDX mais je crois que SPDX offre de meilleurs résultats pour dire quels type d'arretes il s'agit ! »
+
+**Ce que l'additif change dans ce cadrage**, sans réécrire les sections au-dessus :
+- **But 3** : « au moins Hermeto » devient « mieux que Hermeto ». La lecture de « couvrir » (section 1) et la question 2 de la section 8 sont dépassées par cette précision.
+- **Le langage est ouvert** : Go n'est plus posé. Le titre de ce cadrage et celui de l'ADR 0009 gardent « en Go » ; l'ADR porte un additif.
+- **Nouvelle exigence : la portée de chaque arête** (build, test, run, etc.).
+- **Deux formats de sortie** : SPDX et CycloneDX.
+- **Le gel et le critère du 27/11** ne sont pas levés par cette précision. La question reste posée.
+
+**« Ne pas être bloqué sur les langages »** a deux lectures :
+- plus d'écosystèmes couverts : `fermer.py` lit déjà 9 formats hors de Hermeto (composer, conan, meson, cmake, sous-modules git, poetry, pipfile, gradle, nuget ; `au_dela.py`, l. 249) ;
+- un repli quand l'écosystème est inconnu : un format `generic` qui porte PURL, version, licence et portée, ce que le modèle de Hermeto refuse (l. 2738).
+
+Les deux rejoignent l'exigence de l'ADR 0007 (« n'importe quel projet dans n'importe quel langage », un prefetch par écosystème).
+
+**Formats : ce qui est lu** (schémas téléchargés le 03/12 dans le dossier de travail de la session, hors du dépôt ; sha256 tronqués : CycloneDX 1.6 `18f57f748259`, 1.7 `73308edec3ab`, SPDX 2.3 `4126dc29f15e`) :
+
+| Format | Où vit la portée | Valeurs | Lu, non mesuré |
+|---|---|---|---|
+| CycloneDX 1.6 et 1.7 | **sur le composant**, pas sur l'arête (`dependency` n'a que `ref`, `dependsOn`, `provides`) | `scope` : `required` (« required for runtime »), `optional`, `excluded` (« test and other non-runtime purposes ») ; build et test ne se distinguent pas. Taxonomie des propriétés : `cdx:npm:package:development`, `cdx:maven:package:test`, `cdx:poetry:group`, rien de générique | ce que Grype et la fusion de la 07a font d'un composant `excluded` : N |
+| SPDX 2.3 (schéma `support/2.3`, titre « SPDX 2.3.1 ») | **sur la relation** | `DEPENDS_ON`, `DEPENDENCY_OF`, `BUILD_DEPENDENCY_OF`, `TEST_DEPENDENCY_OF`, `RUNTIME_DEPENDENCY_OF`, `DEV_DEPENDENCY_OF`, `OPTIONAL_DEPENDENCY_OF`, `PROVIDED_DEPENDENCY_OF`, `DEPENDENCY_MANIFEST_OF` | lecture par Grype 0.104.1 : N ; la sortie SPDX de Hermeto n'est pas mesurée (l. 2713) |
+| SPDX 3.0.1 | **sur la relation** (`LifecycleScopedRelationship`, propriété `scope`) | `design`, `development`, `build`, `test`, `runtime`, `other` | Grype : demande de prise en charge de SPDX 3.0 ouverte (anchore/grype#2752, titre lu) |
+
+**Bibliothèques des formats** (relevé du 03/12, `gh api`) : SPDX 3 n'est pas dans la version publiée de `spdx/tools-golang` (v0.5.7 du 12/01/2026 ; dossier `spdx/v3` absent à l'étiquette, présent sur `main`) ; `spdx/tools-python` v0.8.5 l'a en expérimental, écriture seule (README, l. 19 à 23) ; `cyclonedx-python-lib` v11.14.0 (30/11/2026) et `cyclonedx-go` v0.12.0 existent pour CycloneDX. Ces bibliothèques ne départagent pas les langages.
+
+**Conséquence pour le modèle interne**, à confirmer : chaque arête porte sa portée, et chaque format reçoit ce qu'il sait exprimer. SPDX 2.3 et 3.0.1 gardent la portée par arête. CycloneDX la ramène au composant : un paquet de test pour une racine et d'exécution pour une autre ne s'y écrit pas sans perte.
+
+**La portée n'est pas relevée** : quel fichier la porte pour chaque type (verrou, manifeste, ou outil à lancer) fait l'objet des prédictions P17 à P25, ajoutées avant J1. Deux faits mesurés la bornent déjà :
+- `cyclonedx-gomod` en mode `mod -test` échoue hors réseau : 492 modules ne sont dans aucun cache (l. 3600). La portée « test » de Go peut demander une fermeture plus large que celle de Hermeto ;
+- `cargo-cyclonedx` écarte les dépendances de développement (l. 5931).
+
+Si la portée ne se lit qu'en lançant l'outil de l'écosystème, la classe 4 revient (section 4).
+
+**Règle de choix du langage, proposée et à trancher** (le seuil N revient au propriétaire) : Go si un lecteur existant (osv-scalibr, Trivy ou Syft) rend, sans tirer tout son module, l'empreinte, les arêtes et la portée pour au moins N types de la section 3 ; sinon Python, par le dégel de `fermer.py` (option O4 de l'ADR 0009), seul candidat dont la moitié R est mesurée. Rust : aucune lecture faite.
+
+**Qui lira la portée** : aucun scan en service ne lit le SBOM de la fermeture (l. 2714). Le consommateur visé oriente le format retenu en premier.
+
+**Questions ajoutées pour le propriétaire** :
+- le gel et le critère du 27/11, face à « mieux que Hermeto » ;
+- le seuil N de la règle de choix du langage, ou une autre règle ;
+- le consommateur de la portée (scan, revue humaine, porte, licences de la 13b) ;
+- les deux lectures de « ne pas être bloqué ».

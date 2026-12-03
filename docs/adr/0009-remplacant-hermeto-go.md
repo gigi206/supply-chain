@@ -76,3 +76,12 @@ La moitié S est écrite autour d'un récupérateur existant (Hermeto aujourd'hu
 - **O3 et O4** : ce que le verrou ne porte pas (cadrage, section 3) demande une politique, type par type : refus, ou complément relu. L'option `--proposer` de `fermer.py` est un premier relevé et ne vaut pas complément.
 - **Plan de sortie** : revenir à Hermeto, toujours en service. Pour O3 et O4, la sortie retire une tâche de la liste revue de la porte. Le 27/11, cette liste a été préparée puis retirée, sans avoir été posée (l. 2347).
 - **Suite à sec possible quelle que soit l'option** : le relevé J1 du cadrage (section 9), sur les prédictions écrites avant lui.
+
+## Additif du 2026-12-03T23:25:15Z : « mieux que Hermeto », langage ouvert
+
+Le propriétaire précise le but (mots tels quels dans l'additif du cadrage) : faire **mieux** que Hermeto, ne pas être bloqué par les langages qu'il ne gère pas, des SBOM avec arêtes, **portée** (build, test, run…) et licences, en **SPDX ou CycloneDX**. Il doute que Go soit le meilleur langage.
+
+- **Le titre « écrit en Go » n'est plus le cadre** : il est gardé tel quel, le langage est ouvert. Les options O1 à O4 restent valables ; O3 devient « port complet dans un autre langage ».
+- **Règle de choix proposée, à trancher** : Go si un lecteur existant (osv-scalibr, Trivy ou Syft) rend, sans tirer tout son module, l'empreinte, les arêtes et la portée pour au moins N types ; sinon Python par O4, seul candidat dont la moitié R est mesurée. Rust : rien lu.
+- **Formats** (lu dans les schémas, non mesuré) : SPDX 2.3 et 3.0.1 portent la portée sur la relation ; CycloneDX 1.6 et 1.7 seulement sur le composant (`required` ou `excluded`), sans séparer build et test. La lecture de SPDX 2.3 par Grype 0.104.1 est N.
+- **Le gel et le critère du 27/11 ne sont pas levés** par cette précision : la question reste au propriétaire.
