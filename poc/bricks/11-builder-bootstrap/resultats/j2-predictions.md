@@ -52,7 +52,20 @@ Les caches des bancs (1,8 Go de cache de compilation) sont effacés : le passage
 
 De 15:02:21Z à 15:02:25Z ([officiel](j2-officiel-passage1.log), [construire](j2-construire-passage1.log), [comparer](j2-comparer-passage1.log)).
 
-- `crane manifest` échoue sur `192.168.161.13:5000` : « no route to host », en https puis en http. crane retente en http clair, comme il le fait pour une adresse privée. Seule la requête `GET /v2/` est partie, sans identifiant ni contenu, et n'a pas abouti.
+- `crane manifest` échoue sur `192.168.161.13:5000` : « no route to host », avec une tentative en https puis une en http. **La connexion a échoué : aucune requête n'a été émise.** Une tentative en http ne réduirait pas la mesure, puisque le manifeste et les couches sont contrôlés à leur digest, sans identifiants.
 - **Q6 tenue** : arrêt en « NON JUGÉ », sans identifiant, sans démarrer de VM et sans rien tenter d'autre. `construire` et `comparer` s'arrêtent aussi en « NON JUGÉ ».
 - **Q1 à Q5 : non jugées.**
-- **Cause non établie.** `sc-stockage` peut être arrêtée, ou le réseau de l'hôte vers les VM peut être coupé. L'état des VM n'est pas lu : c'est une action sur les VM, soumise à l'accord du propriétaire.
+- **Cause non établie.** L'état des VM n'est pas lu : c'est une action sur les VM, soumise à l'accord du propriétaire. Les interfaces de l'hôte, lues sans toucher aux VM, montrent `virbr-scpoc` actif (192.168.161.1/24) avec trois interfaces `vnet` : ce n'est pas une preuve que les VM tournent.
+
+## Passage 2, écrit avant de le lancer : même image, lue dans le cache OCI local du miroir de la 08
+
+Le miroir de la 08 (`08/commun.sh`, fonction `miroir`) copie chaque image amont par digest dans un cache OCI local de l'hôte (`~/.cache/supply-chain-poc/08/telechargements/oci/<dépôt>`), puis de ce cache vers Zot. Les octets poussés dans Zot sont ceux de ce cache.
+
+Contrôles faits en local, le 03/12, avant le passage :
+
+- le manifeste `2200972d…` y est présent, et sa sha256 est égale au digest du tsv de la 08 ;
+- ses trois couches sont présentes, et leurs préfixes sont ceux relevés par la 19 (`bf5998ea3644`, `deef28583639`, `7d13a28e25a6`).
+
+**Écart de méthode** : l'étape `officiel` lit **l'image au digest en service**, depuis la copie locale du miroir, et non dans le service. Tout se joue sur l'hôte, sans réseau ni VM : l'accord « Lance J2 » couvrait une lecture de Zot, plus large que celle-ci. Le script prend `SOURCE=layout`, garde les contrôles par digest et ajoute celui des préfixes de la 19.
+
+Les prédictions Q1 à Q5 restent celles écrites plus haut. Q1 s'ajoute ce contrôle : couches égales aux préfixes de la 19. Q6 ne s'applique pas (pas de Zot).
