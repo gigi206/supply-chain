@@ -1,0 +1,76 @@
+# ADR 0009 : remplaçant de Hermeto écrit en Go, et gel de `fermer.py`
+
+- **Statut** : **Proposé**. Aucune décision n'est prise. Rien n'est modifié ailleurs : ni les autres ADR, ni l'index (`README.md` de ce dossier, comme pour l'ADR 0008), ni la plateforme en service. Faisable n'est pas adopté.
+- **Date** : 2026-12-03, rédaction commencée à 23:09:23Z (`date -u`)
+- **Décideurs** : propriétaire du projet
+- **Cadrage** : [`poc/benchmarks/remplacant-go/README.md`](../../poc/benchmarks/remplacant-go/README.md) ; prédictions à part, [`predictions.md`](../../poc/benchmarks/remplacant-go/predictions.md)
+
+## Contexte
+
+Le propriétaire demande d'évaluer un remplaçant de Hermeto écrit en Go. Il récupère les dépendances hors réseau d'après les verrous, contrôle chaque paquet contre le verrou sans empreinte prise au premier téléchargement, et produit des SBOM CycloneDX avec l'arbre complet et les licences. Il couvre au moins les types de Hermeto.
+
+**Le gel en vigueur.** Le 27/11, le propriétaire a fixé un critère : « ça vaut le coup si on sait reprendre un projet ou des briques open source, si c'est pour au final réécrire hermeto... ». Conséquence écrite : `fermer.py` n'est plus étendu ([`fermetures/README.md`](../../poc/benchmarks/fermetures/README.md), l. 2377 et 2378). Hermeto n'est pas écarté : il reste la référence et le repli (l. 2382).
+
+**La lettre et la raison du gel.** La lettre vise `fermer.py`, en Python, qu'un outil en Go n'étend pas. La raison est le critère, qui vise toute réécriture de Hermeto. **C'est le critère que cet ADR demande de lever ou non**, pas seulement la lettre.
+
+**Deux moitiés** (cadrage, section 2) :
+- **R, récupérer et contrôler** : c'est la partie « réécrire Hermeto ». `fermer.py` la fait déjà, au code gelé `2c396824` : 21 clés pour 19 lecteurs de verrou, 177 refus tenus un à un (`mutations-11`). Il a été joué une fois dans la plateforme, en essai, sans entrer en service : PipelineRun `sans-hermeto-prefetch-1`, bundles `sans-hermeto` et fermeture `essai@51a822e6` dans Zot (l. 2187, 2370). La liste revue de la porte a été retirée (l. 2347).
+- **S, SBOM** : générateur de chaque écosystème, contrôle que son SBOM n'est pas appauvri, sinon écriture depuis le verrou et les métadonnées. Le README la dit commune à tout candidat (l. 2714).
+
+**Faits établis qui pèsent** :
+- **Hermeto** écrit 0 licence et 0 arête pour chaque type mesuré (synthèse du 01/12, l. 5897). Il accepte avec un avertissement une entrée sans empreinte pour npm, pnpm, uv, bundler, et pip sans `--hash` (l. 2996 à 3003). Il est sous GPL-3.0-only (l. 2727). Le service est en 0.64.0, dans les plages de trois avis corrigés en 0.65.1 (l. 2743 à 2747).
+- **Les générateurs de chaque écosystème** donnent l'arbre et les licences déclarées. Plusieurs se dégradent en code 0 hors de leur environnement (cadrage, section 4).
+- **Le critère « au moins Hermeto »** et le refus de toute entrée sans empreinte se contredisent pour certains projets : K2 aurait refusé 2 SBOM gomod, 1 npm, 1 pip et 2 uv du corpus (l. 3136). Le cadrage lit « couvrir » comme « lire les mêmes types et formats de verrou ».
+- **Le motif du choix de Go** n'est pas écrit dans la demande. Cet ADR ne le suppose pas.
+
+## Options
+
+Les pièces sont comptées sur ce qui existe, jamais en heures (même règle que le chiffrage du 27/11, l. 3055 à 3061).
+
+### O1 : gel tenu, « Hermeto + contrôles »
+
+- **Lève** : les manques lus de b, par K2 (aucun format de verrou) et K3 (`pnpm-lock.yaml`, `Gemfile.lock`) ; les trois avis, par une montée en 0.65.1 (l. 3136 à 3150).
+- **Ne lève pas** : l'arbre et les licences (but 2) ; les N de go, yarn 1, yarn 2+ et cargo ; R1 (`.pom` de Maven), R2 (`GOTOOLCHAIN=auto`), R3 (`cargo vendor`) ; la licence GPL ; la dépendance à l'amont.
+- **Pièces** : K1 existe (58 lignes, tâche de la 06) ; K2 ; K3, 2 formats ; une montée de version, sans analogue mesuré (l. 3169).
+- **Critère du 27/11** : respecté.
+
+### O2 : gel tenu pour la moitié R ; moitié S seule
+
+La moitié S est écrite autour d'un récupérateur existant (Hermeto aujourd'hui).
+- **Lève** : l'arbre et les licences déclarées, là où le générateur tourne sur la fermeture de ce récupérateur. Mesuré pour `gomod` : le `run.sh` du propriétaire prenait par défaut le cache de Hermeto, et le SBOM hors réseau est identique (l. 5911). **Démenti pour yarn 4** : le plugin échoue sur le cache de Hermeto (« Missing sources », C2, l. 3627 à 3635). Les autres types : N.
+- **Ne lève pas** : tout ce que O1 ne lève pas pour la moitié R.
+- **Pièces** : par type, un générateur à épingler, l'environnement qu'il exige, le contrôle d'appauvrissement (cadrage, section 5) et un repli. 11 types de langage, plus rpm selon la lecture retenue.
+- **Critère du 27/11** : à juger par le propriétaire. La moitié S enveloppe des générateurs open source ; elle ne réécrit pas la récupération.
+
+### O3 : port complet en Go (moitiés R et S)
+
+- **Lève** : tous les buts, sous réserve des témoins ; le contrôle par paquet, avec refus ou complément relu ; la licence GPL ; la classe 4 hors yarn 4 (cadrage, section 3).
+- **Ne lève pas** : yarn 4 reste ouvert (zip de yarn, registre, ou yarn lancé) ; R1 reste un complément à relire pour chaque `.pom`.
+- **Pièces** :
+  - **référence à porter** : 3 071 lignes de Python (`fermer.py` 1 434, `verrous/` 1 637), dont `au_dela.py` (250 lignes) sert des types hors de Hermeto ;
+  - **177 refus** à reproduire ;
+  - **bancs** à rebrancher sur le binaire : 61 essais, 13 essais de lecteurs, 177 mutations, `hors_reseau*`, `vendor_go.py`, `reel.py` (13 projets réels), `sample_app.py` ;
+  - **moitié S**, comme O2 ;
+  - **place dans la plateforme** : analogue mesuré, 7 étapes, 7 scripts (2 336 lignes), 88 journaux (l. 3176, 3320).
+- **Bibliothèques** : `golang.org/x/mod` v0.43.0 (h1 par `sumdb/dirhash`), `cyclonedx-go` v0.12.0 (écriture en 1.6 explicite, défaut 1.7), `packageurl-go` v0.1.7. Lecteurs de verrous existants en Go : Trivy, osv-scalibr, Syft, tous Apache-2.0 ; leurs empreintes, leurs arêtes et le poids de leurs dépendances sont N (cadrage, section 7).
+- **Critère du 27/11** : c'est une réécriture de Hermeto. L'option demande de **lever le critère** pour la moitié R.
+
+### O4 : dégel du Python
+
+`fermer.py` est étendu pour la moitié S (et rpm selon la lecture retenue).
+- **Lève** : comme O3. La moitié R existe et elle est mesurée.
+- **Ne lève pas** : comme O3.
+- **Pièces** : la moitié S, comme O2 ; aucun port.
+- **Critère du 27/11** : lève la **lettre** du gel, et le critère pour la moitié R.
+
+## Décision
+
+**Aucune.** Le propriétaire choisit une option, ou aucune. Aucune option n'est préférée dans ce texte.
+
+## Conséquences (y compris le plan de sortie)
+
+- **Toutes les options** : Hermeto reste la référence et le repli (décision du 27/11). La tâche `prefetch-gomod` en service n'est pas touchée tant qu'un remplaçant n'a pas tenu les témoins du cadrage (section 6).
+- **O2, O3, O4** : la moitié S doit écrire du CycloneDX 1.6 (Grype 0.104.1 refuse le 1.7) et ne jamais se fier au code 0 d'un générateur.
+- **O3 et O4** : ce que le verrou ne porte pas (cadrage, section 3) demande une politique, type par type : refus, ou complément relu. L'option `--proposer` de `fermer.py` est un premier relevé et ne vaut pas complément.
+- **Plan de sortie** : revenir à Hermeto, toujours en service. Pour O3 et O4, la sortie retire une tâche de la liste revue de la porte. Le 27/11, cette liste a été préparée puis retirée, sans avoir été posée (l. 2347).
+- **Suite à sec possible quelle que soit l'option** : le relevé J1 du cadrage (section 9), sur les prédictions écrites avant lui.
