@@ -85,3 +85,17 @@ Le propriétaire précise le but (mots tels quels dans l'additif du cadrage) : f
 - **Règle de choix proposée, à trancher** : Go si un lecteur existant (osv-scalibr, Trivy ou Syft) rend, sans tirer tout son module, l'empreinte, les arêtes et la portée pour au moins N types ; sinon Python par O4, seul candidat dont la moitié R est mesurée. Rust : rien lu.
 - **Formats** (lu dans les schémas, non mesuré) : SPDX 2.3 et 3.0.1 portent la portée sur la relation ; CycloneDX 1.6 et 1.7 seulement sur le composant (`required` ou `excluded`), sans séparer build et test. La lecture de SPDX 2.3 par Grype 0.104.1 est N.
 - **Le gel et le critère du 27/11 ne sont pas levés** par cette précision : la question reste au propriétaire.
+
+## Additif du 2026-12-03T23:51:53Z : outil à nous, sans lecteur ni générateur tiers
+
+**Mots du propriétaire**, tels quels (après J1) :
+
+> « non on developpe dans un langage qui télécharge les dépendances comme le fait hermeto et génère les depndances comme le fait hermeto
+> on utilise pas syft ou autre »
+
+**Lecture**, à confirmer par le propriétaire :
+- **O1** (Hermeto + contrôles) et **O2** (moitié S autour de générateurs ou de lecteurs tiers) sont écartées : l'outil récupère et écrit le SBOM lui-même, comme Hermeto.
+- **Restent O3** (port dans un autre langage) **et O4** (dégel de `fermer.py`, en Python). Le langage n'est pas choisi.
+- **Le critère du 27/11** (« si c'est pour au final réécrire hermeto ») est levé de fait pour ce remplaçant : c'est une lecture de ce message, pas une décision écrite. La lettre du gel ne tombe que si O4 est retenue.
+- **La règle de choix du langage** de l'additif de 23:25:15Z tombe : elle portait sur la reprise de lecteurs tiers.
+- **La moitié S** devient le repli du cadrage (section 4) : arbre, portée et licences déclarées tirés du verrou, des manifestes et des métadonnées des paquets contrôlés. Aucun générateur n'est lancé : la classe 4 de la moitié S disparaît, sauf là où la portée ou l'arbre exigerait d'évaluer un fichier du projet (`Gemfile`, patchs intégrés et `resolutions` de yarn berry).

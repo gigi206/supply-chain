@@ -246,3 +246,9 @@ J1 a tourné sur « Lance J1 », en lecture seule ; verdicts et erratum dans [j1
   - personne ne distingue build et test, hors de la portée `test` de Maven ;
   - le coût d'import d'un lecteur Go est N.
 - **Questions ajoutées** : une nouvelle règle de choix du langage, ou un essai de Syft comme lecteur de la moitié S ; la licence des journaux qui recopient du code de Hermeto, avant toute poussée.
+
+## Additif du 2026-12-03T23:51:53Z : outil à nous, sans lecteur ni générateur tiers
+
+**Mots du propriétaire**, tels quels : « non on developpe dans un langage qui télécharge les dépendances comme le fait hermeto et génère les depndances comme le fait hermeto / on utilise pas syft ou autre ».
+
+**Effets**, détaillés dans l'additif de même heure de l'ADR 0009 : options O1 et O2 écartées, restent O3 et O4 ; plus de générateur ni de lecteur tiers (Syft, Trivy, scalibr, `cyclonedx-gomod`, `pnpm sbom`…) ; la moitié S est écrite par l'outil depuis le verrou, les manifestes et les métadonnées. La section 4 (« Générateur mesuré ») ne sert plus que de point de comparaison ; ses colonnes « Repli » deviennent la voie principale. Question reportée : la règle de choix du langage, qui ne porte plus sur des lecteurs tiers.
