@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 fait, Tetragon « Sain » au doc 04)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 fait, Tetragon « Sain » au doc 04, point 2 tranché)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -42,7 +42,7 @@ Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que 
 Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose aucun seuil.
 
 1. **Verdict de Tetragon au doc 04.** Il vient avant tout usage (doc 04, ligne 4). S'il entre dans la chaîne de preuve, il est sur le chemin critique, avec un plan de sortie. **Tranché le 03/12/2026 : « Sain »**, verbatim, réponse du propriétaire à 2026-12-03T20:29:06Z, contre la recommandation de la session (« À surveiller ») ; [grille](resultats/verdict-tetragon.md). Chemin critique non tranché.
-2. **Kata.** Pour les cinq tâches sous Kata, que doit voir la trace : les processus dans l'invité (un agent dans l'invité, si son noyau le permet), l'hyperviseur, ou seulement les flux réseau du pod ? Voir la lecture de la session plus haut, et la [préparation du point 2](#préparation-du-point-2-lectures-locales-sans-réseau-ni-ssh).
+2. **Kata.** Pour les cinq tâches sous Kata, que doit voir la trace : les processus dans l'invité (un agent dans l'invité, si son noyau le permet), l'hyperviseur, ou seulement les flux réseau du pod ? Voir la lecture de la session plus haut, et la [préparation du point 2](#préparation-du-point-2-lectures-locales-sans-réseau-ni-ssh). **Tranché le 03/12/2026 : « Processus dans l'invité »**, verbatim, réponse du propriétaire à 2026-12-03T20:41:58Z, question posée sans recommandation. Ce choix ne vaut que la préparation à sec : ni installation, ni changement de configuration de Kata ou de `sc-build`. Il fixe l'exigence minimale : la trace doit voir les processus des cinq tâches dans la VM invitée. *Lecture de la session* : il rend le point 4 plus serré, puisque l'agent tournerait dans la VM où le build est root sans seccomp ; dire ce qui garde la trace « signée hors du build » revient au point 4. La faisabilité (noyau `-debug`, place de l'agent, prérequis de Tetragon) n'est pas établie.
 3. **Contenu de la trace.** Événements retenus (exécutions, connexions, fichiers), filtre par tâche, sujet de l'attestation (artefact construit ou exécution de tâche), lien avec la provenance de Chains.
 4. **« Signée hors du build ».** Qui produit le prédicat `runtime-trace` (Tetragon, un outil tiers, ou un convertisseur à écrire), quel composant signe, avec quelle clé (une clé nouvelle dans OpenBao serait un changement de configuration), et où la trace est publiée.
 5. **Ce qu'une trace prouve.** Le doc 00 juge faible une trace « vide » seule. Il reste à dire ce qui la rend probante : un témoin positif, comme à J7 de la 19b, ou autre chose.
@@ -112,3 +112,4 @@ J1 ne ferme aucun des points 1 à 8. Le verdict de Tetragon au doc 04 attend le 
 | 2026-12-03T20:08:18Z | « 17 (trace Tetragon) » | La 13b est en attente. Quelle est la priorité maintenant ? | Ouverture à sec |
 | 2026-12-03T20:15:54Z | « Lance J1 (Recommandé) » | Je lance J1 de la 17, le relevé à distance en lecture seule […] ? | J1 fait |
 | 2026-12-03T20:29:06Z | « Sain » | Quel verdict inscrit-on au doc 04 pour Tetragon (cilium/tetragon) ? […] | Point 1 tranché ; Tetragon « Sain » au doc 04 (ligne 130), chemin critique non tranché |
+| 2026-12-03T20:41:58Z | « Processus dans l'invité » | Point 2 de la 17 : pour les cinq tâches sous Kata, que doit voir la trace au minimum ? […] | Point 2 tranché, à sec ; faisabilité non établie |
