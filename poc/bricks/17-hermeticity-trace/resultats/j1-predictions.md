@@ -1,8 +1,8 @@
-# Brique 17, J1 : prédictions (écrites avant tout passage, non lancé)
+# Brique 17, J1 : prédictions (écrites avant le passage)
 
-J1 n'est pas lancé. Il demande un accord nommé, parce qu'il sort vers deux hôtes : `api.securityscorecards.dev` et `api.github.com`. **`gh` sert les identifiants enregistrés du propriétaire** (trousseau) : les requêtes partent sous son compte GitHub, sans `GITHUB_TOKEN` dans l'environnement. Rien ne sera installé ni exécuté depuis l'extérieur : seuls des textes de réponse d'API seront lus. J1 ne mesure pas ce que Tetragon voit sous Kata.
+Accord : « Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-03T20:15:54Z, sur la question « Je lance J1 de la 17, le relevé à distance en lecture seule (santé de Tetragon, sa doc sur Kata, le prédicat runtime-trace d'in-toto, le noyau invité de Kata 4.3.1) ? ». Prédictions écrites avant l'accord, inchangées. J1 sort vers deux hôtes : `api.securityscorecards.dev` et `api.github.com`. **`gh` sert les identifiants enregistrés du propriétaire** (trousseau) : les requêtes partent sous son compte GitHub, sans `GITHUB_TOKEN` dans l'environnement. Rien ne sera installé ni exécuté depuis l'extérieur : seuls des textes de réponse d'API seront lus. J1 ne mesure pas ce que Tetragon voit sous Kata.
 
-Le script reprendra la fonction `sante()` de [`j1-releve.sh`](../../13b-ort-scancode/j1-releve.sh) de la 13b. Il sera écrit après l'accord et commité avant le passage. Les réponses brutes resteront sous `~/.cache` (hors git), puis seront effacées. Les journaux ne contiendront aucun identifiant de personne : auteurs et fusionneurs comptés, pas nommés.
+Script : [`j1-releve.sh`](../j1-releve.sh), qui reprend la fonction `sante()` de celui de la [13b](../../13b-ort-scancode/j1-releve.sh), écrit après l'accord et commité avant le passage. Les réponses brutes resteront sous `~/.cache` (hors git), puis seront effacées. Les journaux ne contiendront aucun identifiant de personne : auteurs et fusionneurs comptés, pas nommés.
 
 | # | Prédiction | Confiance | Ce qui la tranche |
 |---|---|---|---|
