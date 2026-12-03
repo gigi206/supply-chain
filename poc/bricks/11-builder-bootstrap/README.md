@@ -259,7 +259,7 @@ L'image au digest épinglé par la 08 (en service d'après le tsv de la 08 ; le 
 
 Détail dans [`j2-predictions.md`](resultats/j2-predictions.md).
 
-**Conséquence, lecture de la session (rien de tranché).** Si « reconstruite » veut dire « identique à l'amont » (point 1, première lecture), le Go est imposé par l'amont pour chaque cible : go1.27.1 pour Chains. Le choix entre StageX, Go amont et le Go de hex0 (point 3) ne reste ouvert que sous les deux autres lectures.
+~~**Conséquence, lecture de la session (rien de tranché).** Si « reconstruite » veut dire « identique à l'amont » (point 1, première lecture), le Go est imposé par l'amont pour chaque cible : go1.27.1 pour Chains. Le choix entre StageX, Go amont et le Go de hex0 (point 3) ne reste ouvert que sous les deux autres lectures.~~ *Corrigé le 03/12 (point d'étape n° 1, après relecture du conseiller)* : l'amont impose une **version** de Go, pas un constructeur. Le choix entre StageX, Go amont et hex0 reste ouvert sous toutes les lectures, pourvu que le Go candidat ait la même version, ce que la sha256 du binaire reproduit permet de juger.
 
 **Renvois décalés.**
 
@@ -399,7 +399,7 @@ Détail dans [`j4-predictions.md`](resultats/j4-predictions.md).
 
 **ec (Conforma), lecture locale du binaire de mise après J4.**
 
-- Version inscrite : `v0.10.42-0.20261023151807-5d22a0b51844`. C'est une pseudo-version qui suppose qu'à la construction, l'étiquette précédente (v0.10.41) était visible et l'étiquette v0.10.42 ne l'était pas. Un clone de profondeur 1 à l'étiquette v0.10.42 donnerait `v0.10.42` : la reproduction demanderait un clone avec historique, sans l'étiquette v0.10.42 (lecture de la session, non mesurée).
+- Version inscrite : `v0.10.42-0.20261023151807-5d22a0b51844`, une pseudo-version de **cause non établie**. Deux hypothèses : l'étiquette v0.10.42 était invisible à la construction, ou c'est le comportement de go1.26, puisqu'aux bancs 1 à 3 de J2, go1.26.10 inscrivait une pseudo-version alors que l'étiquette était posée sur le commit. Dans les deux cas, la reproduction demanderait un clone avec historique (lecture de la session, non mesurée).
 - Une ligne `dep` sans somme, remplacée par une ligne `=>` (pseudo-version, somme présente).
 - Ses autres traits : go1.26.7, à télécharger ; 347 modules hors vendor ; binaire strippé ; recette non lue.
 
