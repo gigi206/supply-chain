@@ -165,7 +165,9 @@ Zot, manifeste workspace/sample-app@sha256:3a7ca1b1… (chemin de redemarrer.sh 
 ## lecture de la session sur les contrôles complémentaires
 - grafana-server : nom d'unité deviné, faux ; l'unité est grafana.service, active.
 - Nœud sans taint, agent Cilium de sc-stockage prêt, Alloy a transmis 1547 lignes d'Events depuis son démarrage.
-- Zot répond (/v2/ en 200), mais workspace/sample-app n'a aucune étiquette et le manifeste par digest attendu par
-  redemarrer.sh (3a7ca1b1…) rend 404 : le contrôle de redemarrer.sh ne tiendrait pas sur ce Zot. La 14 avait noté un
-  vrai Zot vide ; non approfondi ici.
+- Zot répond (/v2/ en 200). workspace/sample-app n'a aucune étiquette, et le manifeste 3a7ca1b1… de redemarrer.sh rend 404,
+  ce qui était attendu après le rejeu de zéro (voir la correction plus bas et vm-mises-a-jour.log).
 - Prochain passage d'apt-daily-upgrade sur sc-stockage : 2026-12-04T06:47:39Z.
+## Zot relu avec le digest du rejeu du 01/12 (f5e6bcb0…), 2026-12-03T23:00:53Z
+workspace/sample-app@f5e6bcb0… : HTTP 200
+builds/sample-app@f5e6bcb0… : HTTP 200

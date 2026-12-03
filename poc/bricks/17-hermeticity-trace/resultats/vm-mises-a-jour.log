@@ -42,3 +42,20 @@ sc-stockage (journal -b -1, 02/12 06:00Z-08:00Z) : lignes DHCPv4 0 ; wait-online
   Cilium, ou autre).
 - Risque : les trois minuteurs repassent le 04/12 (sc-build 06:00:42Z, sc-confiance 06:42:39Z, sc-stockage 06:47:39Z).
   Un passage qui redémarre de nouveau networkd peut reproduire la panne, sur sc-stockage au moins.
+## lectures complémentaires après relecture du conseiller (dépôt et kubectl en lecture), 2026-12-03 vers 23:01Z
+- Zot : le manifeste f5e6bcb0… publié par le rejeu du 01/12 est servi (HTTP 200 sous workspace/ et builds/). Le 404 relevé
+  plus tôt visait 3a7ca1b1…, que redemarrer.sh (ligne 27) dit ne plus être poussé après un rejeu de zéro : il était
+  attendu. « 0 étiquette » ne veut pas dire dépôt vide. Le rapprochement avec le « vrai Zot vide » de la 14 est retiré :
+  la 14 parlait de ses propres instantanés.
+- Règles d'hôte de Cilium en service : hote-commun (tous les nœuds, entrée TCP 22, 10250, 4240, 4244), hote-confiance,
+  hote-stockage (zone stockage, entrée TCP 3000, 3001, 3100, 3501, 3502, 5000), espaces-sans-politique (53),
+  intercepteurs-declencheurs (8443). Aucune ne vise UDP 67 ou 68 ; aucune règle de sortie d'hôte. Les trois nœuds portent
+  la même règle commune : les règles lues n'expliquent pas pourquoi sc-stockage seule n'a pas eu de bail.
+- Réseau libvirt (poc/bricks/08-trust-plane/libvirt/reseau.xml) : adresses des trois VM réservées par MAC dans le DHCP de
+  libvirt ; aucune mention des mises à jour automatiques dans vm.sh. Précédent : la 08c a noté le 07/11 un noyau des hôtes
+  mis à jour par unattended-upgrades.
+- Fenêtre de la panne : le dernier signal du kubelet (07:05:59Z) est un rapport périodique ; la perte se situe entre
+  07:05:59Z et 07:11:39Z (passage à Unknown). « Zot injoignable depuis l'hôte » noté par la 11 le 03/12 à 15:02Z tombe dans
+  la fenêtre de la panne.
+- La panne est restée environ 40 h sans alerte : Grafana et Loki étaient sur le nœud tombé.
+- Écart : le second passage ssh a dépassé les trois points annoncés (lignes DHCP et wait-online) et a relu sc-stockage.
