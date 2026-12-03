@@ -563,3 +563,14 @@ Passage lancé sur « Lance le verrouillage », verbatim, réponse reçue à 202
   - d'abord, une lecture de l'âge et du type de publication des 49 dépendances directes (fonction `roues`, déjà au banc ; `pypi.org` seul ; rien d'exécuté ; dépendances transitives toujours non lues) ;
   - puis un verdict au doc 04 pour chaque dépendance « Risqué » à la lettre ;
   - puis l'admission de `drf-access-policy` en source. pip exécuterait alors son outil de construction, avec des dépendances de construction que le verrou ne couvre pas. L'autre voie : construire la roue une fois, sous accord, en relever le sha256 et épingler cette roue locale.
+
+**Pulp arrêté** (2026-12-03T10:29:08Z) : « Arrêter Pulp ici », verbatim, réponse reçue à 2026-12-03T10:28:27Z à la question « Comment poursuit-on avec Pulp ? ».
+- **reposync est retenu** pour l'instantané rpm, sur ses résultats de J3 : conditions 1 à 4, témoin résolu hors ligne, modules appliqués.
+- **Pulp est consigné comme mesuré jusqu'au verrou** et non retenu :
+  - aucune installation sans image n'est documentée ;
+  - l'image est « Risqué » ;
+  - le verrou s'arrête sur une dépendance en sources seules ;
+  - au moins quatre dépendances sont « Risqué » à la lettre.
+- **`pulp_go`** : l'exigence du 30/10/2026 vaut « si Pulp est retenu ». Pulp ne l'étant pas, elle ne s'applique pas à la 14 (lecture de la session).
+- **Restes sur l'hôte**, sous `~/.cache/supply-chain-poc/14/j3/` : le venv d'outil `pip-outil` et le cache de pip du verrou. Ils sont gardés, car `j3-verrou-cache.sh` relit ce cache. On les retire en effaçant ces dossiers. PostgreSQL n'a pas été installé.
+- **Restent pour la 14** : où tourne la synchronisation complète (74 Go) et qui sert la copie, le lieu de J4, puis l'ADR 0002 (J5).
