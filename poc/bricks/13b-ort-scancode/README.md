@@ -61,7 +61,7 @@ Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que 
 
 Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose aucun seuil.
 
-1. **Le référent juridique.** Qui il est, et ce qu'il valide. Sans lui, la clause « précision et rappel » ne peut pas être jugée.
+1. **Le référent juridique.** Qui il est, et ce qu'il valide. Sans lui, la clause « précision et rappel » ne peut pas être jugée. **Tranché le 03/12/2026 : « Moi »**, verbatim, réponse du propriétaire à 2026-12-03T18:39:24Z à la question « Qui tient le rôle de référent juridique pour la 13b ? Le seuil « précision et rappel ≥ 95 % » en dépend, et aucun référent n'est nommé dans le dépôt. » (choix proposés : moi, un tiers à nommer, personne pour le PoC, plus tard ; sans recommandation). Le propriétaire tient le rôle. Ce qu'il valide (vérité de référence, avis en attente comme C5) relève du point 2 et reste ouvert.
 2. **Précision et rappel.** Unité de compte (composant, fichier, expression). Corpus (oras, sample-app, deb de la 07d, rpm de la 05, images d'outils de la plateforme). Vérité de référence, et qui l'établit.
 3. **« Hors plateforme ».** Ce qui compte comme plateforme (Zot, fermeture Hermeto, cluster), et comment on mesure l'egress. docs/01 (ligne 103) et docs/02 (lignes 48 et 74) en donnent une lecture, pas une définition pour la 13b.
 4. **Place d'ORT.** Il peut remplacer `licences.py`, l'alimenter, ou n'en reprendre qu'une partie (scanner, evaluator, reporter). L'analyzer d'ORT lance les gestionnaires de paquets, en réseau. Le schéma de docs/02 le place dans la zone d'analyse, alimenté par Zot, sans dire ce qu'il y lit.
@@ -103,3 +103,11 @@ Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`06e43b42`). `
 - Prédictions : 5 tenues (P1, P2, P3, P5, P8 pour la construction), 2 fausses (P4, P6), 2 en partie (P7, P9).
 
 J1 ne ferme aucun des points 1 à 8. *Lecture de la session* : les verdicts du doc 04 tiennent tels quels ; un additif daté y note le relevé, sans changer de verdict.
+
+## Décisions
+
+| Heure (UTC) | Réponse, verbatim | Question | Effet |
+|---|---|---|---|
+| 2026-12-03T17:48:42Z | « 13b (ORT + ScanCode) » | Quelle brique de 2c ouvre-t-on, en cadrage à sec seulement ? | Ouverture à sec |
+| 2026-12-03T18:15:16Z | « Lance J1 (Recommandé) » | Je lance J1 de la 13b, le relevé à distance en lecture seule […] ? | J1 fait |
+| 2026-12-03T18:39:24Z | « Moi » | Qui tient le rôle de référent juridique pour la 13b ? […] | Point 1 tranché : le propriétaire est le référent |
