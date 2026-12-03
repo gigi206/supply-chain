@@ -49,3 +49,27 @@ Le script exige `DISTRO=rke2` et s'arrête sinon. Aucun hôte extérieur n'est j
 - les politiques : `pods-isolation` et l'exemption Pod Security ne sont pas touchées ;
 - un build sous le `-debug` ;
 - ce qu'un agent verrait dans l'invité.
+
+## Résultats (passage du 03/12/2026, 22:25:04Z à 22:29:13Z)
+
+Journaux : [`j4-avant.log`](j4-avant.log), [`j4-pose.log`](j4-pose.log), [`j4-mesure.log`](j4-mesure.log), [`j4-retrait.log`](j4-retrait.log). Passage d'un trait, sans reprise : les quatre étapes rendent le code 0. Le dry-run serveur a admis le pod d'essai, puis le rattrapage s'est suspendu sans attente, à la pose comme au retrait. L'archive est revérifiée, et la configuration qu'elle livre est celle du manifeste. Le diff de la configuration d'essai ne touche que la ligne 17 (`kernel`). Cache local effacé après le passage.
+
+| # | Tenue ? | Mesure |
+|---|---|---|
+| P1 | **Tenue** | Le pod 3 sous `kata-essai` est prêt puis terminé : le shim accepte un noyau et une configuration posés dans `/var/lib/kata-essai/` |
+| P2 | **Tenue** | Pod 3 (`kata-essai`) : `btf : présent, 5532558 octets`. Pods 1, 2 et 4 (`kata`) : `btf : absent` |
+| P3 | **Tenue** | `uname -r` rend `6.18.56` sous les deux handlers |
+| P4 | **Tenue** | `/opt/kata` conforme au manifeste avant la pose, après la pose et après le retrait |
+| P5 | **Tenue** | Section `kata` de `crictl info` identique avant et après la pose, puis après le retrait (`ConfigPath` de `/opt/kata`, `PodAnnotations` vide) |
+| P6 | **Tenue** | Aucun PipelineRun actif ni pod hors DaemonSet sur `sc-build` aux deux suspensions ; `sc-build` `Ready` 23 s après le premier redémarrage de `rke2-agent`, 22 s après le second |
+| P7 | **Tenue** | Après le retrait : `kata-essai` absent de `crictl info`, RuntimeClass absente, dossier d'essai effacé (0), seul `kata.toml` reste en fichier d'appoint, `/opt/kata` conforme, pod 4 sous `kata` en `6.18.56` sans BTF |
+| P8 | **Non tranchée** | Grafana injoignable depuis l'hôte (`192.168.161.13:3001`, « Could not connect to server », trois fois) : aucun compte lu. Les pods ont pourtant tiré leur image de Zot, sur la même VM, depuis `sc-build`. Cause non établie ; Zot était déjà injoignable depuis l'hôte le 03/12 à 15:02Z. Le script a rendu le code 0 malgré cet échec : la valeur « illisible » n'est pas comptée comme un échec |
+| P9 | **Tenue** | `-kernel` de QEMU : `/var/lib/kata-essai/vmlinux-6.18.56-208-debug` pour le pod 3, `/opt/kata/share/kata-containers/vmlinux-6.18.56-208` pour les pods 1, 2 et 4 ; un seul processus QEMU par bac à sable à chaque lecture |
+
+**Autres mesures** : 1 vCPU sous les deux handlers ; `MemTotal` de 188356 kB sous le `-debug`, contre 196852 kB sous le noyau posé (8496 kB de moins). Empreintes posées : noyau `a0272010e327…`, configuration d'essai `f74f440ff108…`.
+
+*Lectures de la session* :
+
+- Le noyau `-debug` livré par l'archive démarre sous Kata 4.3.1 et expose BTF dans l'invité. La première condition de Tetragon lue à J2 est remplie sous le handler d'essai. Les autres conditions ne sont pas mesurées, ni `tetra probe`.
+- `uname -r` ne départage pas les noyaux ; l'argument `-kernel` de QEMU et la présence de BTF le font.
+- J4 ne dit rien de Tetragon, des politiques ni d'un build sous le `-debug`. La suite de la voie « politiques » (pod privilégié, `pods-isolation`, exemption Pod Security, image dans le vrai Zot) reste à préparer et à accorder.

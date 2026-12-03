@@ -1,0 +1,27 @@
+# j4-noyau.sh pose, 2026-12-03T22:25:38Z
+## section kata avant la pose
+{"runtimeType":"io.containerd.kata.v2","runtimePath":"/opt/kata/runtime-rs/bin/containerd-shim-kata-v2","privileged_without_host_devices":true,"PodAnnotations":[],"ContainerAnnotations":["io.kubernetes.container.terminationMessage*"],"ConfigPath":"/opt/kata/share/defaults/kata-containers/runtime-rs/configuration-qemu-runtime-rs.toml"}
+## /opt/kata conforme au manifeste avant la pose : oui
+## rattrapage
+rattrapage suspendu ; aucun PipelineRun actif, aucun pod hors DaemonSet sur sc-build
+## archive : sha256 1463a2b86845f4d3d8e87f2f764ec59856fc0fee3520967a79ade32762be2e97 revérifié
+OK   configuration de l'archive = celle du manifeste (sha256 915b45824b6e…)
+diff de la configuration d'essai :
+  17c17
+  < kernel = "/opt/kata/share/kata-containers/vmlinux.container"
+  ---
+  > kernel = "/var/lib/kata-essai/vmlinux-6.18.56-208-debug"
+  sha256 a0272010e327c389205b73e145657dc1c970a3c2a6d203e2969cb744a06232b8  vmlinux-6.18.56-208-debug
+  sha256 f74f440ff1085162a49a650312e5dd22489cc16bf74c9810bc81893a6af00dc7  configuration-essai.toml
+## sc-build : place libre sous /var/lib : 13192 Mo
+OK   /var/lib/kata-essai de sc-build : 2 fichiers, sha256 conformes
+## fichier d'appoint
+OK   kata-essai.toml posé, identique au fichier versionné
+## redémarrage de rke2-agent
+rke2-agent : active ; kata chargé : oui ; kata-essai chargé : oui ; sc-build Ready 23 s après le redémarrage
+rattrapage repris
+## sections après la pose
+kata-essai : {"runtimeType":"io.containerd.kata.v2","runtimePath":"/opt/kata/runtime-rs/bin/containerd-shim-kata-v2","privileged_without_host_devices":true,"PodAnnotations":[],"ContainerAnnotations":["io.kubernetes.container.terminationMessage*"],"ConfigPath":"/var/lib/kata-essai/configuration-essai.toml"}
+OK   section kata identique avant et après la pose
+## /opt/kata conforme au manifeste après la pose : oui
+# fin pose (code 0), 2026-12-03T22:26:16Z

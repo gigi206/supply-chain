@@ -40,3 +40,12 @@
 17 retouches des prédictions de J4 après relecture du conseiller	2026-12-03T22:20:32Z	témoin -kernel de QEMU (P9), quatre pods, dry-run avant ssh, branches d échec, DISTRO=rke2 exigé, P8 par comptage
 17 J4 accordé	2026-12-03T22:21:50Z	« Lance J4 (Recommandé) », heure du message dans le journal de la session
 17 J4 script écrit	2026-12-03T22:24:53Z	j4-noyau.sh, essai/kata-essai.toml, essai/runtimeclass-essai.yaml
+17 J4 avant	2026-12-03T22:25:04Z	
+17 J4 avant fait	2026-12-03T22:25:38Z	code 0
+17 J4 pose	2026-12-03T22:25:38Z	
+17 J4 pose fait	2026-12-03T22:26:16Z	code 0
+17 J4 mesure	2026-12-03T22:26:16Z	
+17 J4 mesure fait	2026-12-03T22:28:14Z	code 0
+17 J4 retrait	2026-12-03T22:28:14Z	
+17 J4 retrait fait	2026-12-03T22:29:13Z	code 0
+17 J4 résultats écrits	2026-12-03T22:29:51Z	j4-predictions.md, README, docs/03, statut ; cache effacé

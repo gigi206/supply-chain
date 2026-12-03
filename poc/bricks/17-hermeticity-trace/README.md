@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques » retenu à sec)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -177,7 +177,14 @@ Lectures faites le 03/12/2026 dans le dépôt seul, après le choix « Essai com
 
 ## J4 : noyau d'essai sous un handler d'essai (« Lance J4 (Recommandé) », réponse du propriétaire à 2026-12-03T22:21:50Z)
 
-Prédictions P1 à P9 écrites et commitées avant la question, retouchées après relecture du conseiller avant la question ([prédictions](resultats/j4-predictions.md)). Script [`j4-noyau.sh`](j4-noyau.sh), fichier d'appoint [`kata-essai.toml`](essai/kata-essai.toml) et RuntimeClass [`runtimeclass-essai.yaml`](essai/runtimeclass-essai.yaml) écrits après l'accord, commités avant le passage. Résultats à venir.
+Prédictions P1 à P9 écrites et commitées avant la question, retouchées après relecture du conseiller avant la question ([prédictions](resultats/j4-predictions.md)). Script [`j4-noyau.sh`](j4-noyau.sh), fichier d'appoint [`kata-essai.toml`](essai/kata-essai.toml) et RuntimeClass [`runtimeclass-essai.yaml`](essai/runtimeclass-essai.yaml) écrits après l'accord, commités avant le passage. Passage d'un trait de 22:25:04Z à 22:29:13Z, quatre étapes au code 0 ([résultats](resultats/j4-predictions.md)). Huit prédictions tenues, P8 non tranchée.
+
+- **Le noyau `-debug` démarre sous Kata et expose BTF** : sous `kata-essai`, `/sys/kernel/btf/vmlinux` est présent (5532558 octets), et QEMU charge `/var/lib/kata-essai/vmlinux-6.18.56-208-debug`. Sous `kata`, BTF est absent et QEMU charge le noyau de `/opt/kata`. `uname -r` rend `6.18.56` dans les deux cas.
+- **Rien n'a touché le handler des cinq tâches** : section `kata` identique avant, pendant et après, `/opt/kata` conforme au manifeste tout du long, deux redémarrages de `rke2-agent` (23 s et 22 s jusqu'à `Ready`), sans PipelineRun actif.
+- **Retrait complet** : handler et RuntimeClass d'essai absents, dossier d'essai effacé, pod de contrôle sous `kata` sans BTF.
+- **Loki non lu** : Grafana était injoignable depuis l'hôte (cause non établie). Le script n'a pas compté cet échec, d'où un code 0.
+
+La suite de la voie « politiques » (Tetragon dans un pod privilégié, image dans le vrai Zot, `pods-isolation` et exemption Pod Security) reste à préparer, chaque étape sur accord nommé.
 
 ## Décisions
 
@@ -191,4 +198,4 @@ Prédictions P1 à P9 écrites et commitées avant la question, retouchées apr�
 | 2026-12-03T21:14:07Z | « Lance J3 (Recommandé) » | Je lance J3 de la 17 ? C'est un relevé à distance en lecture seule des 3 avis de sécurité de Tetragon […] | J3 fait |
 | 2026-12-03T21:58:22Z | « Essai complet » | Brique 17 : comment met-on à l'essai « Processus dans l'invité » ? […] | Essai complet retenu, à sec ; voie à choisir |
 | 2026-12-03T22:17:08Z | « Voie politiques » | Par quelle voie fait-on l'essai complet : voie « politiques » (Recommandé), voie « bascule », ou revenir à l'essai du noyau seul ? | Voie « politiques » retenue, à sec ; recommandation du conseiller donnée à la demande du propriétaire (22:07:38Z) |
-| 2026-12-03T22:21:50Z | « Lance J4 (Recommandé) » | Je lance J4 de la brique 17 (pose, mesure et retrait du noyau d'essai) ? | J4 lancé |
+| 2026-12-03T22:21:50Z | « Lance J4 (Recommandé) » | Je lance J4 de la brique 17 (pose, mesure et retrait du noyau d'essai) ? | J4 fait : BTF présent sous le `-debug`, tout retiré |

@@ -1,0 +1,14 @@
+# j4-noyau.sh avant, 2026-12-03T22:25:04Z
+## noyau de l'hôte sc-build : non lu (aucun ssh avant la pose)
+## section kata de containerd (crictl info) : lue à la pose
+## pod 1 sous kata
+### j4-1-kata-avant (runtimeClassName kata) : nœud sc-build ; QEMU du bac à sable bf382a18f241 : 1 processus ; -kernel /opt/kata/share/kata-containers/vmlinux-6.18.56-208
+     noyau : 6.18.56
+     vCPU : 1
+     MemTotal:         196852 kB
+     btf : absent
+## RuntimeClass kata-essai
+{"handler":"kata-essai","overhead":{"podFixed":{"cpu":"250m","memory":"320Mi"}},"scheduling":{"nodeSelector":{"zone":"build"},"tolerations":[{"effect":"NoSchedule","key":"zone","operator":"Equal","value":"build"}]}}
+## pod d'essai sous kata-essai, dry-run serveur
+OK   admis : pod/j4-3-kata-essai created (server dry run)
+# fin avant (code 0), 2026-12-03T22:25:38Z

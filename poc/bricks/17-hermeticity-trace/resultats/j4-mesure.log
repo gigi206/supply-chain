@@ -1,0 +1,21 @@
+# j4-noyau.sh mesure, 2026-12-03T22:26:16Z
+## pod 2 sous kata
+### j4-2-kata (runtimeClassName kata) : nœud sc-build ; QEMU du bac à sable 42ff20fc8e0d : 1 processus ; -kernel /opt/kata/share/kata-containers/vmlinux-6.18.56-208
+     noyau : 6.18.56
+     vCPU : 1
+     MemTotal:         196852 kB
+     btf : absent
+## pod 3 sous kata-essai
+### j4-3-kata-essai (runtimeClassName kata-essai) : nœud sc-build ; QEMU du bac à sable 4808ffd8e5b7 : 1 processus ; -kernel /var/lib/kata-essai/vmlinux-6.18.56-208-debug
+     noyau : 6.18.56
+     vCPU : 1
+     MemTotal:         188356 kB
+     btf : présent, 5532558 octets
+## Loki (après 30 s)
+curl: (7) Failed to connect to 192.168.161.13:3001 after 14306 ms: Could not connect to server
+lignes de j4-1-kata-avant dans Loki (1 h) : illisible
+curl: (7) Failed to connect to 192.168.161.13:3001 after 3108 ms: Could not connect to server
+lignes de j4-2-kata dans Loki (1 h) : illisible
+curl: (7) Failed to connect to 192.168.161.13:3001 after 3053 ms: Could not connect to server
+lignes de j4-3-kata-essai dans Loki (1 h) : illisible
+# fin mesure (code 0), 2026-12-03T22:28:14Z

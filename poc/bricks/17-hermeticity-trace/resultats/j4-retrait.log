@@ -1,0 +1,21 @@
+# j4-noyau.sh retrait, 2026-12-03T22:28:14Z
+## rattrapage
+rattrapage suspendu ; aucun PipelineRun actif, aucun pod hors DaemonSet sur sc-build
+## fichier d'appoint et dossier d'essai supprimés
+dossier d essai restant (0 attendu) puis fichiers d appoint : 0 kata.toml
+## redémarrage de rke2-agent
+rke2-agent : active ; kata chargé : oui ; kata-essai chargé : non ; sc-build Ready 22 s après le redémarrage
+rattrapage repris
+## RuntimeClass kata-essai
+RuntimeClass kata-essai : 0 (0 attendu)
+## état après le retrait
+kata-essai dans crictl info : absent
+OK   section kata identique à celle d'avant la pose
+/opt/kata conforme au manifeste : oui
+## pod 4 sous kata
+### j4-4-kata-apres (runtimeClassName kata) : nœud sc-build ; QEMU du bac à sable 3b783da5a0ee : 1 processus ; -kernel /opt/kata/share/kata-containers/vmlinux-6.18.56-208
+     noyau : 6.18.56
+     vCPU : 1
+     MemTotal:         196852 kB
+     btf : absent
+# fin retrait (code 0), 2026-12-03T22:29:13Z
