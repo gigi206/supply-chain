@@ -199,3 +199,4 @@ La suite de la voie « politiques » (Tetragon dans un pod privilégié, image d
 | 2026-12-03T21:58:22Z | « Essai complet » | Brique 17 : comment met-on à l'essai « Processus dans l'invité » ? […] | Essai complet retenu, à sec ; voie à choisir |
 | 2026-12-03T22:17:08Z | « Voie politiques » | Par quelle voie fait-on l'essai complet : voie « politiques » (Recommandé), voie « bascule », ou revenir à l'essai du noyau seul ? | Voie « politiques » retenue, à sec ; recommandation du conseiller donnée à la demande du propriétaire (22:07:38Z) |
 | 2026-12-03T22:21:50Z | « Lance J4 (Recommandé) » | Je lance J4 de la brique 17 (pose, mesure et retrait du noyau d'essai) ? | J4 fait : BTF présent sous le `-debug`, tout retiré |
+| 2026-12-03T22:42:47Z | « Je regarde la VM » | Que fait-on pour sc-stockage, injoignable depuis le 02/12 ? […] | Le propriétaire examine `sc-stockage` lui-même ; aucune action de la session sur la VM ; suite de la 17 en attente |
