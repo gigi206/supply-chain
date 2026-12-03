@@ -63,8 +63,11 @@ done
 motifs() { # $1 dépôt, $2 étiquette, $3 dossier : fichiers .go hors essais, lignes qui parlent d'empreinte, d'arête ou de portée
   local p
   # journal 1 : les parse_testcase.go de Trivy sont des données d'essai, exclues à partir du journal 2
+  # journal 4 : taille de chaque fichier lu (un fichier non récupéré se distingue d'un fichier sans motif) et motifs élargis
+  # (DepGroup, Groups, ParentIDs ; Syft : relations et Requires) après la relecture du conseiller
   for p in $(arbre "$1" "$2" | tail -n +2 | grep "^$3/[^/]*\.go$" | grep -v -E '_test\.go$|testcase'); do
-    fichier "$1" "$2" "$p" | grep -n -E 'Integrity|Checksum|checksum|Digest|SHA|Sha256|Hash|DependsOn|Dependencies|Deps\b|DepGroups|Dev\b|dev\b|Indirect|Relationship|Scope|scope' \
+    echo "    [$p : $(fichier "$1" "$2" "$p" | wc -c) octets]"
+    fichier "$1" "$2" "$p" | grep -n -E 'Integrity|Checksum|checksum|Digest|SHA|Sha256|Hash|DependsOn|Dependencies|Deps\b|DepGroup|Groups|ParentIDs|Dev\b|dev\b|Indirect|Relationship|relationship|Requires|Scope|scope' \
       | grep -v -E '^\s*[0-9]+:\s*//' | sed "s|^|    $p:|" | cut -c1-200 || true  # journal 2 : un fichier sans motif arrêtait le script
   done
 }
@@ -85,5 +88,10 @@ for dir in extractor/filesystem/language/golang/gomod extractor/filesystem/langu
 done
 echo "== type Package de scalibr (extractor/extractor.go)"
 fichier google/osv-scalibr v0.5.4 extractor/extractor.go | awk '/^type Package struct/,/^}/' | grep -v '^\s*//' | sed 's|^|    |' | cut -c1-200
+
+echo; echo "## Syft v1.57.2, sans prédiction (ajout du journal 4, sur relecture du conseiller)"
+for dir in syft/pkg/cataloger/javascript syft/pkg/cataloger/rust syft/pkg/cataloger/python syft/pkg/cataloger/ruby syft/pkg/cataloger/golang syft/pkg/cataloger/java syft/pkg/cataloger/redhat; do
+  echo "== $dir"; motifs anchore/syft v1.57.2 "$dir"
+done
 
 echo; echo "# fin $(date -u +%Y-%m-%dT%H:%M:%SZ)"

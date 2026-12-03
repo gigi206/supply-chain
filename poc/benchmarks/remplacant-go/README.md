@@ -232,3 +232,17 @@ Si la portée ne se lit qu'en lançant l'outil de l'écosystème, la classe 4 re
 - le seuil N de la règle de choix du langage, ou une autre règle ;
 - le consommateur de la portée (scan, revue humaine, porte, licences de la 13b) ;
 - les deux lectures de « ne pas être bloqué ».
+
+## Additif du 2026-12-03T23:39:27Z : J1 joué, effets sur ce cadrage
+
+J1 a tourné sur « Lance J1 », en lecture seule ; verdicts et erratum dans [j1-verdicts.md](j1-verdicts.md). Effets, sans réécrire les sections au-dessus :
+- **Section 3, ce que le verrou ne porte pas (P2)** : sur les verrous du corpus de Hermeto lui-même, 8 entrées du registre npm n'ont pas d'`integrity`, 71 entrées d'un autre registre n'ont qu'un sha1, et 4 dépendances `git+ssh` en ont une. Un outil strict refuse les 79 premières ou demande un complément relu : la contrainte B est confirmée.
+- **Section 4, repli depuis le verrou (P5)** : le graphe tiré du verrou seul atteint toutes les entrées pour npm, pnpm, yarn 1, cargo et uv. Pour yarn berry, il faut en plus deux règles de yarn hors du verrou : les patchs intégrés (`~builtin<compat/…>`) et `resolutions` du `package.json`.
+- **Section 4, rpm (P8)** : chaque paquet de `rpms.lock.yaml` porte `sourcerpm` ; le PURL `upstream=` s'écrit depuis le verrou. Aucun champ de licence.
+- **Portée (P17 à P25)** : le verrou la porte pour npm (développement, optionnel), pnpm (directes de chaque `importer`) et Maven (`compile`, `runtime`, `test`, `provided`). Elle est absente du verrou pour yarn, cargo, bundler, Go et pip ; où elle se trouve n'est pas lu. La construction n'apparaît que par `requirements-build.txt` de pip. uv n'est pas tranché (aucun groupe dans le corpus).
+- **Règle de choix du langage** : elle ne départage pas telle qu'écrite (erratum de J1). Ce que J1 montre :
+  - l'existant Python (`fermer.py`) tient la moitié R et aucune arête ;
+  - l'existant Go (Trivy, Syft, lus par motifs) tient des arêtes et une marque de développement pour plusieurs types, sans rien récupérer ni contrôler ;
+  - personne ne distingue build et test, hors de la portée `test` de Maven ;
+  - le coût d'import d'un lecteur Go est N.
+- **Questions ajoutées** : une nouvelle règle de choix du langage, ou un essai de Syft comme lecteur de la moitié S ; la licence des journaux qui recopient du code de Hermeto, avant toute poussée.

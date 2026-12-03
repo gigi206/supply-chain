@@ -85,3 +85,51 @@ La règle proposée (additif du cadrage, 23:25:15Z) : Go si un lecteur existant 
 **Bornes** : un seul corpus (scénarios d'intégration de Hermeto, petits) ; lecture par motifs des bibliothèques, sur les fichiers des dossiers nommés seulement ; aucun lecteur exécuté ; Syft non lu.
 
 **Aucune recommandation** : les verdicts vont au conseiller, puis au propriétaire.
+
+## Erratum du 2026-12-03T23:39:27Z, sur relecture du conseiller
+
+**Contrôles refaits** (journaux ajoutés) :
+
+| Journal | Heures (UTC) | Objet |
+|---|---|---|
+| `j1-controles-1.log` | 23:38:18 | [`j1-controles.py`](j1-controles.py) : `package.json` de `yarn_e2e` lu en entier ; `resolved` des entrées npm de P2 |
+| `j1-biblio-4.log` | 23:38:37 à 23:39:04 | taille de chaque fichier lu, motifs élargis (`DepGroup`, `Groups`, `ParentIDs`, relations, `Requires`), Syft lu **sans prédiction** |
+
+Montages faux ou incomplets gardés : `j1-releve-1`, `j1-releve-2`, `j1-biblio-1`, `j1-biblio-2` ; `j1-biblio-3` est complété par `j1-biblio-4`.
+
+**Corrections** :
+- **P5, `ccto-wo-deps`** : « origine non établie » était faux. La sortie lue avant était coupée à 700 caractères. Le patch est nommé par `resolutions` du `package.json` (l. 32). Les entrées berry non atteintes demandent donc deux règles de yarn hors du verrou : les patchs intégrés (`~builtin<compat/…>`) et `resolutions` du `package.json`. P5 reste démentie pour berry.
+- **P5, borne** : la liaison berry du journal 3 a un repli par préfixe de descripteur, qui peut atteindre une entrée à tort. Les comptes « 0 non atteinte » de berry sont des bornes basses de ce qui manque.
+- **P2, contrôlé** : les 4 entrées « git avec sha512 » sont des dépendances `git+ssh` qui portent une `integrity` (`npm_aliased_deps`, `npm_multiple_dep_versions` deux fois, `npm_smoketest_lockfile3`) ; les 8 entrées du registre sans `integrity` sont celles de `third_pkg` (chai et ses dépendances, sax). Verdict inchangé : démentie.
+- **scalibr** : tous les fichiers ont été récupérés (2 040 à 14 063 octets). Avec les motifs élargis :
+  - groupes : npm, pnpm (`dev`), uv (extras, `optional-dependencies`), Maven (portée du POM) ;
+  - empreinte : `requirements` seul ;
+  - arêtes : `ParentIDs` n'est rempli par aucun des fichiers lus ;
+  - gomod, cargolock, gemfilelock et rpm : aucun motif.
+
+  P13 reste tenue.
+- **« Sans tirer tout le module : non »** était une déduction fausse. En Go, importer un paquet ne compile que les paquets qu'il importe, de proche en proche ; le nombre de `require` du `go.mod` ne mesure pas ce coût. P14 et P15 gardent leurs verdicts, mais la ligne du tableau devient **N** : la fermeture des `import` des lecteurs n'est pas lue.
+- **« La portée est dans le manifeste »** : J1 établit son **absence du verrou** pour yarn 1 et berry, cargo, bundler, Go et pip. Où elle se trouve n'est pas lu : aucun manifeste ni `.crate` n'a été ouvert.
+- **« Build et test ne sont distingués que par Maven »** : Maven distingue `test` ; `provided` n'est pas une portée de construction. La construction n'apparaît que par le fichier à part de pip (`requirements-build.txt`).
+
+**Tableau corrigé** (Syft ajouté, lu par motifs ; `fermer.py` ajouté, lu dans son code) :
+
+| Critère | `fermer.py` (Python, gelé) | Trivy v0.77.0 | osv-scalibr v0.5.4 | Syft v1.57.2 (sans prédiction) |
+|---|---|---|---|---|
+| Récupère et **contrôle** chaque fichier contre le verrou (moitié R) | **oui**, 19 lecteurs, 177 refus tenus | non : lecteur seul | non : lecteur seul | non : lecteur seul |
+| Empreinte du verrou lue | oui, tous ses types | 0 sur 5 | 1 sur 10 (`--hash` de pip) | npm, pnpm, yarn (`integrity`, `checksum`), Go (h1), uv (`hash`), pip (`hashes`) ; cargo, bundler : aucun motif |
+| Arêtes | **aucune** au SBOM (l. 1293 à 1351) | 5 sur 5 | 0 sur 10 | npm, pnpm, yarn, cargo (`Requires`), Go (relations), Python (`Requires`) ; bundler : aucun motif |
+| Portée | `cdx:npm:package:development` seule (l. 1270) | `Dev` : npm, pnpm, uv | `DepGroups` : npm, pnpm, uv, Maven | `Dev` : npm, pnpm, yarn (par `package.json`), uv |
+| Build et test distingués | non | non | Maven (`test`) par le POM | non |
+| Coût d'import | sans objet | N | N | N |
+
+**Ce que J1 montre, corrigé** :
+- **L'existant Python tient la moitié R** (récupérer et contrôler) et rien de la moitié S : aucune arête.
+- **L'existant Go tient une partie de la moitié S** : des arêtes et une marque de développement, pour 5 types chez Trivy, davantage chez Syft (lu par motifs). Aucun ne récupère ni ne contrôle.
+- **Personne ne tient build et test**, sauf la portée `test` de Maven.
+- **La règle de choix de l'additif de 23:25:15Z ne départage pas** telle qu'écrite : elle met l'empreinte au rang des arêtes, alors que l'empreinte est la pièce la moins chère (déjà écrite dans `fermer.py`), et c'est elle seule qui écarte Trivy. Elle n'est pas close : Syft n'a ni prédiction ni essai, et le coût d'import est N.
+- **Syft 1.38.0 est en service** (scan), avec des limites mesurées : instable sur yarn 2+, 31 paquets manquants sur Traefik, dépendances de développement écartées par défaut, `go list` lancé si go est dans le `PATH` (README des fermetures, l. 2715 à 2719).
+
+**Effets reportés au cadrage** : additif du cadrage de la même heure.
+
+**Licence des journaux** : `j1-hermeto-extraits-1.log` et la section Hermeto de `j1-releve-*.log` recopient des lignes du code de Hermeto (GPL-3.0-only), comme les journaux `hermeto-releve-*` des fermetures, déjà poussés. Les journaux `j1-biblio-*` recopient des lignes de Trivy, scalibr et Syft (Apache-2.0). À trancher par le propriétaire avant toute poussée de cette branche.

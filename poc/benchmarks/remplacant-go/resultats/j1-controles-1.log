@@ -1,0 +1,24 @@
+début 2026-12-03T23:38:18Z ; script db7edfe1e64b6ee1
+# archive contrôlée (b54a4c4fae6c89c3…)
+
+## 1. yarn_e2e
+clés de package.json : ['bin', 'dependencies', 'devDependencies', 'name', 'optionalDependencies', 'packageManager', 'peerDependencies', 'resolutions', 'scripts', 'workspaces']
+resolutions : {"ccto-wo-deps": "patch:ccto-wo-deps@https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz#./.yarn/patches/ccto-wo-deps-git@github.com-e0fce8c89c.patch"}
+dependencies.ccto-wo-deps : https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz
+package.json:19: "ccto-wo-deps": "https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz",
+package.json:32: "ccto-wo-deps": "patch:ccto-wo-deps@https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz#./.yarn/patches/ccto-wo-deps-git@github.com-e0fce8c89c.p
+
+## 2. P2 : entrées npm
+npm/scenarios/npm_aliased_deps/in/package-lock.json : node_modules/fecha-4.2.0 : resolved git+ssh://git@github.com/taylorhakes/fecha.git#91680e4db1415fea33eac878cfd889c80a7b55c7 ; integrity oui
+npm/scenarios/npm_multiple_dep_versions/in/package-lock.json : foo/node_modules/is-positive : resolved git+ssh://git@github.com/kevva/is-positive.git#75dd3a181375162eda014984f2decc663199b09e ; integrity oui
+npm/scenarios/npm_multiple_dep_versions/in/package-lock.json : node_modules/is-positive : resolved git+ssh://git@github.com/kevva/is-positive.git#1187a61f2e18cf7c11c23d61a1bd52b9fa6a5fdf ; integrity oui
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/assertion-error : resolved https://registry.npmjs.org/assertion-error/-/assertion-error-1.1.0.tgz ; integrity non
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/chai : resolved https://registry.npmjs.org/chai/-/chai-4.2.0.tgz ; integrity non
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/check-error : resolved https://registry.npmjs.org/check-error/-/check-error-1.0.2.tgz ; integrity non
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/deep-eql : resolved https://registry.npmjs.org/deep-eql/-/deep-eql-3.0.1.tgz ; integrity non
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/get-func-name : resolved https://registry.npmjs.org/get-func-name/-/get-func-name-2.0.2.tgz ; integrity non
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/pathval : resolved https://registry.npmjs.org/pathval/-/pathval-1.1.1.tgz ; integrity non
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/sax : resolved https://registry.npmjs.org/sax/-/sax-0.1.1.tgz ; integrity non
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : node_modules/type-detect : resolved https://registry.npmjs.org/type-detect/-/type-detect-4.0.8.tgz ; integrity non
+npm/scenarios/npm_smoketest_lockfile3/in/package-lock.json : node_modules/is-positive : resolved git+ssh://git@github.com/kevva/is-positive.git#97edff6f525f192a3f83cea1944765f769ae2678 ; integrity oui
+code 0 ; fin 2026-12-03T23:38:18Z

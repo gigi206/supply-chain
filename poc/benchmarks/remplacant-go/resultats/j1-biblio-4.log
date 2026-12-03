@@ -1,0 +1,861 @@
+# J1 bibliothèques : début 2026-12-03T23:38:37Z ; script ab09dc86938416b9
+golang/mod v0.43.0 : #tronqué false commit d4f320b9266480df5ed3d791e0c68e64c58c5dde ; fichiers 137
+CycloneDX/cyclonedx-go v0.12.0 : #tronqué false commit 717afd1da9a45403bfd0c44071b63fa95354498e ; fichiers 236
+aquasecurity/trivy v0.77.0 : #tronqué false commit 4443afacf0ed5869ea54462418ba06d9aaecdc0d ; fichiers 3478
+anchore/syft v1.57.2 : #tronqué false commit 1a72047fd46c72e0a12ee77e24b23d2316753d08 ; fichiers 3189
+google/osv-scalibr v0.5.4 : #tronqué false commit 249c1139e7460666f74ef942ced01eb9d522f382 ; fichiers 2606
+
+## P9 : paquets de golang.org/x/mod v0.43.0
+gosumcheck internal/lazyregexp modfile module semver sumdb sumdb/dirhash sumdb/note sumdb/storage sumdb/tlog zip 
+dossiers nommés mvs : 0
+lignes « package mvs » : 0
+
+## P10, P14 : go.mod des dépôts
+golang/mod v0.43.0 go.mod : require directs 1 ; indirects 0
+CycloneDX/cyclonedx-go v0.12.0 go.mod : require directs 4 ; indirects 5
+aquasecurity/trivy v0.77.0 go.mod : require directs 126 ; indirects 349
+anchore/syft v1.57.2 go.mod : require directs 99 ; indirects 240
+google/osv-scalibr v0.5.4 go.mod : require directs 76 ; indirects 109
+
+## P15 : go.mod hors de la racine
+golang/mod v0.43.0 : 
+CycloneDX/cyclonedx-go v0.12.0 : 
+aquasecurity/trivy v0.77.0 : 
+anchore/syft v1.57.2 : .make/go.mod syft/pkg/cataloger/golang/internal/gotestdata/go-source/go.mod 
+google/osv-scalibr v0.5.4 : 
+
+## P11, P12 : lecteurs de Trivy v0.77.0
+== pkg/dependency/parser/nodejs/npm
+    [pkg/dependency/parser/nodejs/npm/parse.go : 14298 octets]
+    pkg/dependency/parser/nodejs/npm/parse.go:30:	Dependencies    map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:36:	Dev          bool                  `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:37:	Dependencies map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:38:	Requires     map[string]string     `json:"requires"`
+    pkg/dependency/parser/nodejs/npm/parse.go:49:	Dependencies         map[string]string   `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:50:	OptionalDependencies map[string]string   `json:"optionalDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:51:	DevDependencies      map[string]string   `json:"devDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:52:	PeerDependencies     map[string]string   `json:"peerDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:54:	Dev                  bool                `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:102:		pkgs, deps = p.parseV1(lockFile.Dependencies, make(map[string]string))
+    pkg/dependency/parser/nodejs/npm/parse.go:107:	return utils.UniquePackages(pkgs), uniqueDeps(deps), nil
+    pkg/dependency/parser/nodejs/npm/parse.go:118:	directDeps := set.New[string]()
+    pkg/dependency/parser/nodejs/npm/parse.go:119:	for name, version := range lo.Assign(packages[""].Dependencies, packages[""].OptionalDependencies, packages[""].DevDependencies, packages[""].PeerDep
+    pkg/dependency/parser/nodejs/npm/parse.go:128:		directDeps.Append(pkgPath)
+    pkg/dependency/parser/nodejs/npm/parse.go:152:		pkgIndirect := isIndirectPkg(pkgPath, directDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:157:			savedPkg.Dev = savedPkg.Dev && pkg.Dev
+    pkg/dependency/parser/nodejs/npm/parse.go:158:			if savedPkg.Relationship == ftypes.RelationshipIndirect && !pkgIndirect {
+    pkg/dependency/parser/nodejs/npm/parse.go:159:				savedPkg.Relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/npm/parse.go:186:			Relationship:       lo.Ternary(pkgIndirect, ftypes.RelationshipIndirect, ftypes.RelationshipDirect),
+    pkg/dependency/parser/nodejs/npm/parse.go:187:			Dev:                pkg.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:197:		dependencies := lo.Assign(pkg.Dependencies, pkg.OptionalDependencies, pkg.PeerDependencies)
+    pkg/dependency/parser/nodejs/npm/parse.go:200:			depID, err := findDependsOn(pkgPath, depName, packages)
+    pkg/dependency/parser/nodejs/npm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:243:	if rootPkg.Dependencies == nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:244:		rootPkg.Dependencies = make(map[string]string)
+    pkg/dependency/parser/nodejs/npm/parse.go:270:				rootPkg.Dependencies[p.pkgNameFromPath(linkPath)] = pkg.Version
+    pkg/dependency/parser/nodejs/npm/parse.go:290:func findDependsOn(pkgPath, depName string, packages map[string]Package) (string, error) {
+    pkg/dependency/parser/nodejs/npm/parse.go:339:			Dev:                dep.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:340:			Relationship:       ftypes.RelationshipUnknown, // lockfile v1 schema doesn't have information about direct dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:346:		dependsOn := make([]string, 0, len(dep.Requires))
+    pkg/dependency/parser/nodejs/npm/parse.go:347:		for pName, requiredVer := range dep.Requires {
+    pkg/dependency/parser/nodejs/npm/parse.go:349:			if resolvedDep, ok := dep.Dependencies[pName]; ok {
+    pkg/dependency/parser/nodejs/npm/parse.go:369:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:373:		if dep.Dependencies != nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:375:			childpkgs, childDeps := p.parseV1(dep.Dependencies, maps.Clone(versions))
+    pkg/dependency/parser/nodejs/npm/parse.go:377:			deps = append(deps, childDeps...)
+    pkg/dependency/parser/nodejs/npm/parse.go:406:func uniqueDeps(deps []ftypes.Dependency) []ftypes.Dependency {
+    pkg/dependency/parser/nodejs/npm/parse.go:407:	var uniqDeps ftypes.Dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:411:		sort.Strings(dep.DependsOn)
+    pkg/dependency/parser/nodejs/npm/parse.go:412:		depKey := fmt.Sprintf("%s:%s", dep.ID, strings.Join(dep.DependsOn, ","))
+    pkg/dependency/parser/nodejs/npm/parse.go:415:			uniqDeps = append(uniqDeps, dep)
+    pkg/dependency/parser/nodejs/npm/parse.go:419:	sort.Sort(uniqDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:420:	return uniqDeps
+    pkg/dependency/parser/nodejs/npm/parse.go:423:func isIndirectPkg(pkgPath string, directDeps set.Set[string]) bool {
+    pkg/dependency/parser/nodejs/npm/parse.go:427:	if directDeps.Contains(pkgPath) {
+== pkg/dependency/parser/nodejs/pnpm
+    [pkg/dependency/parser/nodejs/pnpm/parse.go : 14403 octets]
+    pkg/dependency/parser/nodejs/pnpm/parse.go:71:	sort.Sort(ftypes.Dependencies(deps))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:82:		if info.IsDev {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:100:		dependencies := make([]string, 0, len(info.Dependencies))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:101:		for depName, depVer := range info.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:109:			Relationship:       lo.Ternary(isDirectPkg(name, lockFile.Dependencies), ftypes.RelationshipDirect, ftypes.RelationshipIndirect),
+    pkg/dependency/parser/nodejs/pnpm/parse.go:117:				DependsOn: dependencies,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:130:	resolvedDeps := make(map[SnapshotKey]ftypes.Dependency)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:142:	directDevDeps := set.New[string]()  // packageIDs of direct dev dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:143:	directProdDeps := set.New[string]() // packageIDs of direct production dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:145:		for n, v := range importer.DevDependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:146:			directDevDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:148:		for n, v := range importer.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:149:			directProdDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:174:		dev := true
+    pkg/dependency/parser/nodejs/pnpm/parse.go:175:		relationship := ftypes.RelationshipIndirect // Assume transitive by default
+    pkg/dependency/parser/nodejs/pnpm/parse.go:178:		if directDevDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:179:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:181:		if directProdDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:182:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:183:			dev = false // This is a production dependency, not a dev dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:193:			Relationship:       relationship,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:194:			Dev:                dev,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:201:		for depName, depVer := range lo.Assign(snapshot.OptionalDependencies, snapshot.Dependencies) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:202:			normalizedDepVer := p.trimPeerDeps(depVer, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:210:			resolvedDeps[snapshotKey] = ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:224:		if !pkg.Dev { // If this is a production dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:226:			p.markRootPkgs(SnapshotKey(pkg.ID), resolvedPkgs, resolvedDeps, visited)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:230:	return lo.Values(resolvedPkgs), lo.Values(resolvedDeps)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:249:	pkg.Dev = false
+    pkg/dependency/parser/nodejs/pnpm/parse.go:254:	for _, depID := range deps[id].DependsOn {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:288:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:289:	scope, dPath = p.separateScope(dPath)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:295:	if scope != "" {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:296:		name = fmt.Sprintf("%s/%s", scope, name)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:299:	ver := p.trimPeerDeps(dPath, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:329:func (p *Parser) separateScope(pnpmKey string) (string, string) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:330:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:332:		scope, pnpmKey, _ = strings.Cut(pnpmKey, "/")
+    pkg/dependency/parser/nodejs/pnpm/parse.go:334:	return scope, pnpmKey
+    pkg/dependency/parser/nodejs/pnpm/parse.go:361:func (p *Parser) trimPeerDeps(version string, lockVer float64) string {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:390:func isDirectPkg(name string, directDeps map[string]any) bool {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:391:	_, ok := directDeps[name]
+    [pkg/dependency/parser/nodejs/pnpm/types.go : 3063 octets]
+    pkg/dependency/parser/nodejs/pnpm/types.go:27:	Dependencies    map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:28:	DevDependencies map[string]string `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:29:	IsDev           bool              `yaml:"dev,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:36:	Dependencies    map[string]any             `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:37:	DevDependencies map[string]any             `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:46:	Dependencies               map[string]ImporterDepVersion `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:47:	DevDependencies            map[string]ImporterDepVersion `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:48:	ConfigDependencies         map[string]any                `yaml:"configDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:49:	PackageManagerDependencies map[string]any                `yaml:"packageManagerDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:58:		if importer.ConfigDependencies != nil || importer.PackageManagerDependencies != nil {
+    pkg/dependency/parser/nodejs/pnpm/types.go:70:	Dependencies         map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:71:	OptionalDependencies map[string]string `yaml:"optionalDependencies,omitempty"`
+== pkg/dependency/parser/nodejs/yarn
+    [pkg/dependency/parser/nodejs/yarn/parse.go : 8761 octets]
+    pkg/dependency/parser/nodejs/yarn/parse.go:28:	Dependencies map[string]Dependency
+    pkg/dependency/parser/nodejs/yarn/parse.go:132:func parseResults(patternIDs map[string]string, dependsOn map[string][]string) (deps ftypes.Dependencies) {
+    pkg/dependency/parser/nodejs/yarn/parse.go:140:			DependsOn: depIDs,
+    pkg/dependency/parser/nodejs/yarn/parse.go:212:			deps = parseDependencies(scanner)
+    pkg/dependency/parser/nodejs/yarn/parse.go:257:func parseDependencies(scanner *LineScanner) (deps []string) {
+== pkg/dependency/parser/rust/cargo
+    [pkg/dependency/parser/rust/cargo/naive_pkg_parser.go : 1574 octets]
+    [pkg/dependency/parser/rust/cargo/parse.go : 3595 octets]
+    pkg/dependency/parser/rust/cargo/parse.go:23:	Dependencies []string `toml:"dependencies,omitempty"`
+    pkg/dependency/parser/rust/cargo/parse.go:60:	var deps ftypes.Dependencies
+    pkg/dependency/parser/rust/cargo/parse.go:78:		dep := p.parseDependencies(pkgID, lpkg, pkgMap)
+    pkg/dependency/parser/rust/cargo/parse.go:87:func (p *Parser) parseDependencies(pkgId string, pkg cargoPkg, pkgs map[string]cargoPkg) *ftypes.Dependency {
+    pkg/dependency/parser/rust/cargo/parse.go:90:	for _, pkgDep := range pkg.Dependencies {
+    pkg/dependency/parser/rust/cargo/parse.go:123:			DependsOn: dependOn,
+== pkg/dependency/parser/python/uv
+    [pkg/dependency/parser/python/uv/parse.go : 5780 octets]
+    pkg/dependency/parser/python/uv/parse.go:35:func prodDeps(root string, workspaces set.Set[string], packages map[string]Package) set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:38:		walkPackageDeps(root, packages, visited)
+    pkg/dependency/parser/python/uv/parse.go:41:		walkPackageDeps(name, packages, visited)
+    pkg/dependency/parser/python/uv/parse.go:46:func walkPackageDeps(name string, packages map[string]Package, visited set.Set[string]) {
+    pkg/dependency/parser/python/uv/parse.go:55:	for depName := range pkg.nonDevDeps().Iter() {
+    pkg/dependency/parser/python/uv/parse.go:56:		walkPackageDeps(depName, packages, visited)
+    pkg/dependency/parser/python/uv/parse.go:65:func (l Lock) rootAndWorkspaces() (root string, workspaces, directDeps set.Set[string], err error) {
+    pkg/dependency/parser/python/uv/parse.go:67:	directDeps = set.New[string]()
+    pkg/dependency/parser/python/uv/parse.go:76:			directDeps.Append(pkg.directDeps().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:79:			directDeps.Append(pkg.directDeps().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:83:	return root, workspaces, directDeps, nil
+    pkg/dependency/parser/python/uv/parse.go:90:	Dependencies         Dependencies            `toml:"dependencies"`
+    pkg/dependency/parser/python/uv/parse.go:91:	DevDependencies      map[string]Dependencies `toml:"dev-dependencies"`
+    pkg/dependency/parser/python/uv/parse.go:92:	OptionalDependencies map[string]Dependencies `toml:"optional-dependencies"`
+    pkg/dependency/parser/python/uv/parse.go:95:func (p Package) directDeps() set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:96:	deps := p.nonDevDeps()
+    pkg/dependency/parser/python/uv/parse.go:97:	for _, groupDeps := range p.DevDependencies {
+    pkg/dependency/parser/python/uv/parse.go:98:		deps.Append(groupDeps.toSet().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:103:func (p Package) nonDevDeps() set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:104:	deps := p.Dependencies.toSet()
+    pkg/dependency/parser/python/uv/parse.go:105:	for _, groupDeps := range p.OptionalDependencies {
+    pkg/dependency/parser/python/uv/parse.go:106:		deps.Append(groupDeps.toSet().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:111:type Dependencies []struct {
+    pkg/dependency/parser/python/uv/parse.go:115:func (d Dependencies) toSet() set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:149:	root, workspaces, directDeps, err := lock.rootAndWorkspaces()
+    pkg/dependency/parser/python/uv/parse.go:158:	prodDeps := prodDeps(root, workspaces, packages)
+    pkg/dependency/parser/python/uv/parse.go:162:		deps ftypes.Dependencies
+    pkg/dependency/parser/python/uv/parse.go:167:		relationship := ftypes.RelationshipIndirect
+    pkg/dependency/parser/python/uv/parse.go:170:			relationship = ftypes.RelationshipRoot
+    pkg/dependency/parser/python/uv/parse.go:172:			relationship = ftypes.RelationshipWorkspace
+    pkg/dependency/parser/python/uv/parse.go:173:		case directDeps.Contains(pkg.Name):
+    pkg/dependency/parser/python/uv/parse.go:174:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/python/uv/parse.go:181:			Relationship: relationship,
+    pkg/dependency/parser/python/uv/parse.go:182:			Dev:          !prodDeps.Contains(pkg.Name),
+    pkg/dependency/parser/python/uv/parse.go:185:		depNames := pkg.directDeps()
+    pkg/dependency/parser/python/uv/parse.go:204:				DependsOn: dependsOn,
+== type Package de Trivy (pkg/fanal/types)
+    pkg/fanal/types/package.go: type Package struct {
+    pkg/fanal/types/package.go: 	ID                 string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Name               string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Identifier         PkgIdentifier `json:",omitzero"`
+    pkg/fanal/types/package.go: 	Version            string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Release            string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Epoch              int           `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Arch               string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Dev                bool          `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcName            string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcVersion         string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcRelease         string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcEpoch           int           `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Licenses           []string      `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Maintainer         string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	ExternalReferences []ExternalRef `json:"-" hash:"ignore"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	Modularitylabel string     `json:",omitempty"` // only for Red Hat based distributions
+    pkg/fanal/types/package.go: 	BuildInfo       *BuildInfo `json:",omitempty"` // only for Red Hat
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Repository indicates where the package was distributed from.
+    pkg/fanal/types/package.go: 	Repository PackageRepository `json:",omitzero"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	Indirect     bool         `json:",omitempty"` // Deprecated: Use relationship. Kept for backward compatibility.
+    pkg/fanal/types/package.go: 	Relationship Relationship `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Dependencies of this package
+    pkg/fanal/types/package.go: 	// Note:　it may have interdependencies, which may lead to infinite loops.
+    pkg/fanal/types/package.go: 	DependsOn []string `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	Layer Layer `json:",omitzero"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Each package metadata have the file path, while the package from lock files does not have.
+    pkg/fanal/types/package.go: 	FilePath string `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Digest is the single digest reported before Digests was introduced. For backward
+    pkg/fanal/types/package.go: 	// compatibility, the collectors that already reported it keep populating it; new
+    pkg/fanal/types/package.go: 	// collectors fill Digests only.
+    pkg/fanal/types/package.go: 	//
+    pkg/fanal/types/package.go: 	// Deprecated: Use Digests instead.
+    pkg/fanal/types/package.go: 	Digest digest.Digest `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Digests holds the collected digests with the sources they were acquired from, one value
+    pkg/fanal/types/package.go: 	// per algorithm and source. Values with the same algorithm but different sources are kept
+    pkg/fanal/types/package.go: 	// apart, as they may cover different bytes.
+    pkg/fanal/types/package.go: 	Digests []digest.SourcedDigest `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// lines from the lock file where the dependency is written
+    pkg/fanal/types/package.go: 	Locations Locations `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Files installed by the package
+    pkg/fanal/types/package.go: 	InstalledFiles []string `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// AnalyzedBy indicates which analyzer detected this package.
+    pkg/fanal/types/package.go: 	// This is not a property of the package itself, but metadata about the detection process.
+    pkg/fanal/types/package.go: 	AnalyzedBy AnalyzerType `json:",omitempty"`
+    pkg/fanal/types/package.go: }
+
+## P13 : extracteurs de osv-scalibr v0.5.4 (types de la section 3 du cadrage)
+extractor/filesystem/language/clojure/projectclj extractor/filesystem/language/cpp/conanlock extractor/filesystem/language/dart/packageconfig extractor/filesystem/language/dart/pubspec extractor/filesystem/language/dotnet/common extractor/filesystem/language/dotnet/csproj extractor/filesystem/language/dotnet/depsjson extractor/filesystem/language/dotnet/dotnetpe extractor/filesystem/language/dotnet/nugetcpm extractor/filesystem/language/dotnet/packagesconfig extractor/filesystem/language/dotnet/packageslockjson extractor/filesystem/language/dotnet/paketdependencies extractor/filesystem/language/dotnet/paketlock extractor/filesystem/language/dotnet/projectassetsjson extractor/filesystem/language/elixir/mixlock extractor/filesystem/language/erlang/mixlock extractor/filesystem/language/erlang/rebarlock extractor/filesystem/language/gleam/gleamtoml extractor/filesystem/language/golang/common extractor/filesystem/language/golang/gobinary extractor/filesystem/language/golang/gomod extractor/filesystem/language/golang/gowork extractor/filesystem/language/golang/metadata extractor/filesystem/language/golang/purl extractor/filesystem/language/golang/vendormodules extractor/filesystem/language/haskell/cabalconf extractor/filesystem/language/haskell/cabalprojectfreeze extractor/filesystem/language/haskell/stacklock extractor/filesystem/language/java/archive extractor/filesystem/language/java/gradlelockfile extractor/filesystem/language/java/gradleverificationmetadataxml extractor/filesystem/language/java/gradleversioncatalog extractor/filesystem/language/java/groupid extractor/filesystem/language/java/javalockfile extractor/filesystem/language/java/pomxml extractor/filesystem/language/java/purl extractor/filesystem/language/javascript/bunlock extractor/filesystem/language/javascript/denohelper extractor/filesystem/language/javascript/denojson extractor/filesystem/language/javascript/denometadata extractor/filesystem/language/javascript/denotssource extractor/filesystem/language/javascript/electronasar extractor/filesystem/language/javascript/metadata extractor/filesystem/language/javascript/packagejson extractor/filesystem/language/javascript/packagelockjson extractor/filesystem/language/javascript/pnpmlock extractor/filesystem/language/javascript/purl extractor/filesystem/language/javascript/vsix extractor/filesystem/language/javascript/yarnlock extractor/filesystem/language/julia/manifesttoml extractor/filesystem/language/julia/projecttoml extractor/filesystem/language/lua/luarocks extractor/filesystem/language/nim/nimble extractor/filesystem/language/ocaml/opam extractor/filesystem/language/perl/cpan extractor/filesystem/language/php/composerlock extractor/filesystem/language/php/purl extractor/filesystem/language/python/condameta extractor/filesystem/language/python/ipythoninstall extractor/filesystem/language/python/pdmlock extractor/filesystem/language/python/pipfilelock extractor/filesystem/language/python/poetrylock extractor/filesystem/language/python/pylock extractor/filesystem/language/python/pypipurl extractor/filesystem/language/python/pyprojecttoml extractor/filesystem/language/python/requirements extractor/filesystem/language/python/setup extractor/filesystem/language/python/setupcfg extractor/filesystem/language/python/uvlock extractor/filesystem/language/python/wheelegg extractor/filesystem/language/r/renvlock extractor/filesystem/language/r/rpkg extractor/filesystem/language/ruby/gem extractor/filesystem/language/ruby/gemfilelock extractor/filesystem/language/ruby/gemspec extractor/filesystem/language/rust/cargoauditable extractor/filesystem/language/rust/cargolock extractor/filesystem/language/rust/cargotoml extractor/filesystem/language/swift/packageresolved extractor/filesystem/language/swift/podfilelock extractor/filesystem/language/swift/swiftutils extractor/filesystem/language/zig/buildzigzon extractor/filesystem/os/apk/apkutil extractor/filesystem/os/apk/metadata extractor/filesystem/os/chocolatey/metadata extractor/filesystem/os/cos/metadata extractor/filesystem/os/dpkg/metadata extractor/filesystem/os/flatpak/metadata extractor/filesystem/os/freebsd/metadata extractor/filesystem/os/homebrew/metadata extractor/filesystem/os/kernel/module extractor/filesystem/os/kernel/vmlinuz extractor/filesystem/os/macports/metadata extractor/filesystem/os/nix/metadata extractor/filesystem/os/pacman/metadata extractor/filesystem/os/portage/metadata extractor/filesystem/os/rpm/metadata extractor/filesystem/os/snap/metadata extractor/filesystem/os/spack/metadata extractor/filesystem/os/winget/metadata 
+== extractor/filesystem/language/golang/gomod
+    [extractor/filesystem/language/golang/gomod/gomod.go : 7304 octets]
+    extractor/filesystem/language/golang/gomod/gomod.go:49:	excludeIndirect bool
+    extractor/filesystem/language/golang/gomod/gomod.go:57:		excludeIndirect: specific.GetExcludeIndirect(),
+    extractor/filesystem/language/golang/gomod/gomod.go:113:		} else if !e.excludeIndirect {
+    extractor/filesystem/language/golang/gomod/gomod.go:138:		if e.excludeIndirect && require.Indirect {
+    [extractor/filesystem/language/golang/gomod/gosum.go : 2185 octets]
+== extractor/filesystem/language/javascript/packagelockjson
+    [extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go : 14063 octets]
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:59:	DepGroups []string
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:72:func mergeNpmDepsGroups(a, b packageDetails) []string {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:74:	if len(a.DepGroups) == 0 || len(b.DepGroups) == 0 {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:78:	combined := make([]string, 0, len(a.DepGroups)+len(b.DepGroups))
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:79:	combined = append(combined, a.DepGroups...)
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:80:	combined = append(combined, b.DepGroups...)
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:104:		details.DepGroups = mergeNpmDepsGroups(existing, details)
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:113:func parseNpmLockDependencies(dependencies map[string]packagelockjson.Dependency, finder *linefinder.JSONLineFinder,
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:119:		if detail.Dependencies != nil {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:120:			nestedDeps := parseNpmLockDependencies(detail.Dependencies, finder, currentPath+".dependencies")
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:121:			for k, v := range nestedDeps {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:177:			DepGroups: detail.DepGroups(),
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:187:	maybeScope := path.Base(path.Dir(name))
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:190:	if strings.HasPrefix(maybeScope, "@") {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:191:		pkgName = maybeScope + "/" + pkgName
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:299:			DepGroups: detail.DepGroups(),
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:313:	return parseNpmLockDependencies(lockfile.Dependencies, finder, "dependencies")
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:438:		if pkg.DepGroups == nil {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:439:			pkg.DepGroups = []string{}
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:456:				DepGroupVals: pkg.DepGroups,
+== extractor/filesystem/language/javascript/pnpmlock
+    [extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go : 10235 octets]
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:58:	Dev        bool                      `yaml:"dev"`
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:112:		dependencyPath, isScoped := strings.CutPrefix(dependencyPath, "@")
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:121:		if isScoped {
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:238:		depGroups := []string{}
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:239:		if pkg.Dev {
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:240:			depGroups = append(depGroups, "dev")
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:252:			Metadata: &osv.DepGroupMetadata{
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:253:				DepGroupVals: depGroups,
+== extractor/filesystem/language/javascript/yarnlock
+    [extractor/filesystem/language/javascript/yarnlock/yarnlock.go : 7453 octets]
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:28:	"deps.dev/util/semver"
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:124:	isScoped := strings.HasPrefix(str, "@")
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:126:	if isScoped {
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:142:	if isScoped {
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:231:	packageGroups, err := groupYarnPackageDescriptions(ctx, scanner)
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:236:	packages := make([]*extractor.Package, 0, len(packageGroups))
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:238:	for _, group := range packageGroups {
+== extractor/filesystem/language/rust/cargolock
+    [extractor/filesystem/language/rust/cargolock/cargolock.go : 4868 octets]
+== extractor/filesystem/language/python/requirements
+    [extractor/filesystem/language/python/requirements/metadata.go : 2040 octets]
+    extractor/filesystem/language/python/requirements/metadata.go:30:	HashCheckingModeValues []string
+    extractor/filesystem/language/python/requirements/metadata.go:40:		HashCheckingModeValues: m.HashCheckingModeValues,
+    extractor/filesystem/language/python/requirements/metadata.go:52:		HashCheckingModeValues: m.GetHashCheckingModeValues(),
+    [extractor/filesystem/language/python/requirements/requirements.go : 11719 octets]
+    extractor/filesystem/language/python/requirements/requirements.go:63:	reHashOption                    = regexp.MustCompile(`(?:\s+|^)--hash=(\S+)`)
+    extractor/filesystem/language/python/requirements/requirements.go:264:				HashCheckingModeValues: hashOptions,
+    extractor/filesystem/language/python/requirements/requirements.go:377:	for _, hashOptionMatch := range reHashOption.FindAllStringSubmatch(s, -1) {
+== extractor/filesystem/language/python/uvlock
+    [extractor/filesystem/language/python/uvlock/uvlock.go : 6499 octets]
+    extractor/filesystem/language/python/uvlock/uvlock.go:57:	Groups map[string][]uvOptionalDependency `toml:"optional-dependencies"`
+    extractor/filesystem/language/python/uvlock/uvlock.go:116:		groups = parsedLockfile.Packages[len(parsedLockfile.Packages)-1].Groups
+    extractor/filesystem/language/python/uvlock/uvlock.go:152:		pkgDetails.Metadata = &osv.DepGroupMetadata{
+    extractor/filesystem/language/python/uvlock/uvlock.go:153:			DepGroupVals: depGroupVals,
+== extractor/filesystem/language/ruby/gemfilelock
+    [extractor/filesystem/language/ruby/gemfilelock/gemfilelock.go : 5134 octets]
+== extractor/filesystem/language/java/pomxml
+    [extractor/filesystem/language/java/pomxml/pomxml.go : 6760 octets]
+    extractor/filesystem/language/java/pomxml/pomxml.go:30:	"deps.dev/util/maven"
+    extractor/filesystem/language/java/pomxml/pomxml.go:113:	rawDeps := linetracker.RawDependencyLinesList(content)
+    extractor/filesystem/language/java/pomxml/pomxml.go:141:	project.ProcessDependencies(func(groupID, artifactID, version maven.String) (maven.DependencyManagement, error) {
+    extractor/filesystem/language/java/pomxml/pomxml.go:149:	usedRawDeps := make(map[int]bool)
+    extractor/filesystem/language/java/pomxml/pomxml.go:151:	for _, dep := range project.Dependencies {
+    extractor/filesystem/language/java/pomxml/pomxml.go:169:			DepGroupVals: []string{},
+    extractor/filesystem/language/java/pomxml/pomxml.go:178:			RawDeps:     rawDeps,
+    extractor/filesystem/language/java/pomxml/pomxml.go:179:			UsedRawDeps: usedRawDeps,
+    extractor/filesystem/language/java/pomxml/pomxml.go:191:		if scope := strings.TrimSpace(string(dep.Scope)); scope != "" && scope != "compile" {
+    extractor/filesystem/language/java/pomxml/pomxml.go:193:			metadata.DepGroupVals = []string{scope}
+== extractor/filesystem/os/rpm
+    [extractor/filesystem/os/rpm/rpm.go : 7890 octets]
+== type Package de scalibr (extractor/extractor.go)
+    type Package struct {
+    	Name string
+    	ID string
+    	ParentIDs map[string]bool
+    	Version string
+    	SourceCode *SourceCodeIdentifier
+    	Location PackageLocation
+    	ScanRoot string
+    	PURLType string
+    	Plugins []string
+    	ExploitabilitySignals []*vex.PackageExploitabilitySignal
+    	LayerMetadata *LayerMetadata
+    	Metadata metadata.Protoable
+    	Licenses []string
+    	Deprecated bool
+    }
+
+## Syft v1.57.2, sans prédiction (ajout du journal 4, sur relecture du conseiller)
+== syft/pkg/cataloger/javascript
+    [syft/pkg/cataloger/javascript/cataloger.go : 1318 octets]
+    [syft/pkg/cataloger/javascript/config.go : 1553 octets]
+    syft/pkg/cataloger/javascript/config.go:14:	IncludeDevDependencies bool `json:"include-dev-dependencies" yaml:"include-dev-dependencies" mapstructure:"include-dev-dependencies"`
+    syft/pkg/cataloger/javascript/config.go:36:func (j CatalogerConfig) WithIncludeDevDependencies(input bool) CatalogerConfig {
+    syft/pkg/cataloger/javascript/config.go:37:	j.IncludeDevDependencies = input
+    [syft/pkg/cataloger/javascript/dependency.go : 2792 octets]
+    syft/pkg/cataloger/javascript/dependency.go:24:	for name, dependencySpecifier := range meta.Dependencies {
+    syft/pkg/cataloger/javascript/dependency.go:36:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/javascript/dependency.go:38:			Requires: requires,
+    syft/pkg/cataloger/javascript/dependency.go:54:	for name := range meta.Dependencies {
+    syft/pkg/cataloger/javascript/dependency.go:58:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/javascript/dependency.go:60:			Requires: requires,
+    syft/pkg/cataloger/javascript/dependency.go:76:	for name := range meta.Dependencies {
+    syft/pkg/cataloger/javascript/dependency.go:80:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/javascript/dependency.go:82:			Requires: requires,
+    syft/pkg/cataloger/javascript/dependency.go:98:	for name := range meta.Dependencies {
+    syft/pkg/cataloger/javascript/dependency.go:101:	for name := range meta.OptionalDependencies {
+    syft/pkg/cataloger/javascript/dependency.go:105:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/javascript/dependency.go:107:			Requires: requires,
+    [syft/pkg/cataloger/javascript/license.go : 2274 octets]
+    [syft/pkg/cataloger/javascript/package.go : 10798 octets]
+    syft/pkg/cataloger/javascript/package.go:118:			Metadata:  pkg.NpmPackageLockEntry{Resolved: u.Resolved, Integrity: u.Integrity},
+    syft/pkg/cataloger/javascript/package.go:144:			Metadata:  pkg.NpmPackageLockEntry{Resolved: u.Resolved, Integrity: u.Integrity, Dependencies: u.Dependencies},
+    syft/pkg/cataloger/javascript/package.go:164:			Metadata:  pkg.PnpmLockEntry{Resolution: pkg.PnpmLockResolution{Integrity: integrity}, Dependencies: dependencies},
+    syft/pkg/cataloger/javascript/package.go:184:			Metadata:  pkg.YarnLockEntry{Resolved: resolved, Integrity: integrity, Dependencies: dependencies},
+    syft/pkg/cataloger/javascript/package.go:205:				Integrity:            integrity,
+    syft/pkg/cataloger/javascript/package.go:206:				Dependencies:         metadata.Dependencies,
+    syft/pkg/cataloger/javascript/package.go:207:				OptionalDependencies: metadata.OptionalDependencies,
+    syft/pkg/cataloger/javascript/package.go:208:				PeerDependencies:     metadata.PeerDependencies,
+    [syft/pkg/cataloger/javascript/parse_bun_lock.go : 9428 octets]
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:27:	Integrity string
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:33:	Dependencies         map[string]string `json:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:34:	OptionalDependencies map[string]string `json:"optionalDependencies"`
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:35:	PeerDependencies     map[string]string `json:"peerDependencies"`
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:51:	Dependencies    map[string]string `json:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:52:	DevDependencies map[string]string `json:"devDependencies"`
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:68:func (a genericBunLockAdapter) parseBunLock(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) 
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:91:	devDeps := make(map[string]bool)
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:93:		for devDepName := range workspace.DevDependencies {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:94:			devDeps[devDepName] = true
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:99:	prodDeps := make(map[string]string)
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:101:		maps.Copy(prodDeps, workspace.Dependencies)
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:104:	devOnlyPkgs := findDevOnlyBunPkgs(bunPkgs, prodDeps, devDeps)
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:108:		if devOnlyPkgs[p.Name] && !a.cfg.IncludeDevDependencies {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:111:		packages = append(packages, newBunPackage(ctx, a.licenseResolver, resolver, reader.Location, p.Name, p.Version, p.Integrity, p.Metadata))
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:159:			Integrity: integrity,
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:187:			if err := json.Unmarshal(raw, &s); err == nil && isIntegrityHash(s) {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:198:func isIntegrityHash(s string) bool {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:240:func findDevOnlyBunPkgs(bunPkgs []bunPackage, prodDeps map[string]string, devDeps map[string]bool) map[string]bool {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:245:		for depName := range p.Metadata.Dependencies {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:248:		for depName := range p.Metadata.OptionalDependencies {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:267:	for prodDep := range prodDeps {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:273:	var visitDev func(string)
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:274:	visitDev = func(name string) {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:280:			visitDev(dep)
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:284:	for devDep := range devDeps {
+    syft/pkg/cataloger/javascript/parse_bun_lock.go:285:		visitDev(devDep)
+    [syft/pkg/cataloger/javascript/parse_deno_lock.go : 7923 octets]
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:29:	Integrity    string   `json:"integrity"`
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:30:	Dependencies []string `json:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:34:	Integrity    string   `json:"integrity"`
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:35:	Dependencies []string `json:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:48:func (a genericDenoLockAdapter) parseDenoLock(_ context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:139:			Integrity:    meta.Integrity,
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:140:			Dependencies: meta.Dependencies,
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:156:			Integrity: meta.Integrity,
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:173:			Integrity: integrity,
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:276:	for _, dep := range meta.Dependencies {
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:284:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/javascript/parse_deno_lock.go:286:			Requires: requires,
+    [syft/pkg/cataloger/javascript/parse_package_json.go : 7229 octets]
+    syft/pkg/cataloger/javascript/parse_package_json.go:38:	Dependencies    map[string]string `json:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_package_json.go:39:	DevDependencies map[string]string `json:"devDependencies"`
+    syft/pkg/cataloger/javascript/parse_package_json.go:62:func parsePackageJSON(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []
+    syft/pkg/cataloger/javascript/parse_package_json.go:93:		fields := internal.MatchNamedCaptureGroups(authorPattern, authorStr)
+    [syft/pkg/cataloger/javascript/parse_package_lock.go : 5311 octets]
+    syft/pkg/cataloger/javascript/parse_package_lock.go:22:	Requires        bool `json:"requires"`
+    syft/pkg/cataloger/javascript/parse_package_lock.go:24:	Dependencies    map[string]lockDependency
+    syft/pkg/cataloger/javascript/parse_package_lock.go:32:	Integrity    string                    `json:"integrity"`
+    syft/pkg/cataloger/javascript/parse_package_lock.go:33:	Dev          bool                      `json:"dev"`
+    syft/pkg/cataloger/javascript/parse_package_lock.go:34:	Dependencies map[string]lockDependency `json:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_package_lock.go:41:	Integrity    string             `json:"integrity"`
+    syft/pkg/cataloger/javascript/parse_package_lock.go:43:	Dev          bool               `json:"dev"`
+    syft/pkg/cataloger/javascript/parse_package_lock.go:44:	Dependencies map[string]string  `json:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_package_lock.go:63:func (a genericPackageLockAdapter) parsePackageLock(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.Location
+    syft/pkg/cataloger/javascript/parse_package_lock.go:83:		pkgs = append(pkgs, a.packageLockV1Packages(ctx, resolver, reader.Location, lock.Dependencies)...)
+    syft/pkg/cataloger/javascript/parse_package_lock.go:96:			if !a.cfg.IncludeDevDependencies && pkgMeta.Dev {
+    syft/pkg/cataloger/javascript/parse_package_lock.go:123:			if !a.cfg.IncludeDevDependencies && pkgMeta.Dev {
+    syft/pkg/cataloger/javascript/parse_package_lock.go:133:			walk(pkgMeta.Dependencies)
+    [syft/pkg/cataloger/javascript/parse_pnpm_lock.go : 13707 octets]
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:31:	Integrity    string
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:32:	Dependencies map[string]string
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:33:	Dev          bool
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:45:	Dependencies map[string]string `yaml:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:46:	Dev          bool              `yaml:"dev"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:51:	Dependencies map[string]any                `yaml:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:56:	Dependencies               map[string]string `yaml:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:58:	OptionalDependencies       map[string]string `yaml:"optionalDependencies"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:59:	TransitivePeerDependencies []string          `yaml:"transitivePeerDependencies"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:64:	PeerDependencies map[string]string `yaml:"peerDependencies"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:65:	Dev              bool              `yaml:"dev"`
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:99:	for name, info := range sortedIter(p.Dependencies) {
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:135:		for depName, depVersion := range sortedIter(pkgInfo.Dependencies) {
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:143:		packages[pkgKey] = pnpmPackage{Name: name, Version: ver, Integrity: integrity, Dependencies: dependencies, Dev: pkgInfo.Dev}
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:167:		packages[pkgKey] = pnpmPackage{Name: name, Version: ver, Integrity: entry.Resolution["integrity"], Dev: entry.Dev}
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:178:			pkg.Dependencies = make(map[string]string)
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:179:			for name, versionSpecifier := range sortedIter(snapshotInfo.Dependencies) {
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:181:				pkg.Dependencies[name] = normalizedVersion
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:201:func (a genericPnpmLockAdapter) parsePnpmLock(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadClos
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:218:		if p.Dev && !a.cfg.IncludeDevDependencies {
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:221:		packages = append(packages, newPnpmPackage(ctx, a.licenseResolver, resolver, reader.Location, p.Name, p.Version, p.Integrity, p.Dependencies)
+    syft/pkg/cataloger/javascript/parse_pnpm_lock.go:308:		if existing, ok := into[key]; ok && existing.Integrity != "" && p.Integrity != "" && existing.Integrity != p.Integrity {
+    [syft/pkg/cataloger/javascript/parse_yarn_lock.go : 12023 octets]
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:58:	Integrity    string
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:59:	Dependencies map[string]string
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:65:	Checksum     string            `yaml:"checksum"`
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:66:	Dependencies map[string]string `yaml:"dependencies"`
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:86:func readPackageJSONDeps(resolver file.Resolver, lockfileLocation file.Location) (prod, dev map[string]string) {
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:88:	dev = make(map[string]string)
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:91:		return prod, dev
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:96:		log.WithFields("lockfile", lockfileLocation.FullNestedPath()).Debug("could not find package.json for dev dependency detection")
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:97:		return prod, dev
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:102:		log.WithFields("location", pkgJSONLocation.FullNestedPath(), "error", err).Debug("could not read package.json for dev dependency detection")
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:103:		return prod, dev
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:109:		log.WithFields("location", pkgJSONLocation.FullNestedPath(), "error", err).Debug("could not parse package.json for dev dependency detection")
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:110:		return prod, dev
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:113:	if pkgJSON.Dependencies != nil {
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:114:		prod = pkgJSON.Dependencies
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:116:	if pkgJSON.DevDependencies != nil {
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:117:		dev = pkgJSON.DevDependencies
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:120:	return prod, dev
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:143:			for depName := range pkg.Dependencies {
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:154:func findDevOnlyPkgs(yarnPkgs []yarnPackage, prodDeps, devDeps map[string]string) map[string]bool {
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:160:	prodTransitive := findReachable(prodDeps, pkgByName)
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:161:	devTransitive := findReachable(devDeps, pkgByName)
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:194:			pkg.Dependencies = dependencies
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:227:		pkg.Dependencies = dependencies
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:256:		pkg.Integrity = value
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:276:		var pkg = yarnPackage{Name: packageName, Version: value.Version, Resolved: value.Resolution, Integrity: value.Checksum, Dependencies: value.D
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:288:func (a genericYarnLockAdapter) parseYarnLock(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadClos
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:316:	prodDeps, devDeps := readPackageJSONDeps(resolver, reader.Location)
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:318:	devOnlyPkgs := findDevOnlyPkgs(yarnPkgs, prodDeps, devDeps)
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:322:		if devOnlyPkgs[p.Name] && !a.cfg.IncludeDevDependencies {
+    syft/pkg/cataloger/javascript/parse_yarn_lock.go:325:		packages = append(packages, newYarnLockPackage(ctx, a.licenseResolver, resolver, reader.Location, p.Name, p.Version, p.Resolved, p.Integrity,
+== syft/pkg/cataloger/rust
+    [syft/pkg/cataloger/rust/cataloger.go : 896 octets]
+    [syft/pkg/cataloger/rust/package.go : 1785 octets]
+    [syft/pkg/cataloger/rust/parse_audit_binary.go : 4620 octets]
+    syft/pkg/cataloger/rust/parse_audit_binary.go:11:	"github.com/anchore/syft/internal/relationship"
+    syft/pkg/cataloger/rust/parse_audit_binary.go:20:func parseAuditBinary(_ context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.Relati
+    syft/pkg/cataloger/rust/parse_audit_binary.go:22:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/rust/parse_audit_binary.go:31:		auditPkgs, auditRelationships := processAuditVersionInfo(reader.Location, versionInfo)
+    syft/pkg/cataloger/rust/parse_audit_binary.go:33:		relationships = append(relationships, auditRelationships...)
+    syft/pkg/cataloger/rust/parse_audit_binary.go:36:	return pkgs, relationships, err
+    syft/pkg/cataloger/rust/parse_audit_binary.go:76:func processAuditVersionInfo(location file.Location, versionInfo rustaudit.VersionInfo) ([]pkg.Package, []artifact.Relationship) {
+    syft/pkg/cataloger/rust/parse_audit_binary.go:97:	var rels []artifact.Relationship
+    syft/pkg/cataloger/rust/parse_audit_binary.go:101:		for _, ogPkgIndex := range parentPair.rustPkg.Dependencies {
+    syft/pkg/cataloger/rust/parse_audit_binary.go:117:			rels = append(rels, artifact.Relationship{
+    syft/pkg/cataloger/rust/parse_audit_binary.go:120:				Type: artifact.DependencyOfRelationship,
+    syft/pkg/cataloger/rust/parse_audit_binary.go:125:	relationship.Sort(rels)
+    [syft/pkg/cataloger/rust/parse_cargo_lock.go : 2740 octets]
+    syft/pkg/cataloger/rust/parse_cargo_lock.go:26:func parseCargoLock(_ context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.Relationsh
+    syft/pkg/cataloger/rust/parse_cargo_lock.go:41:		if p.Dependencies == nil {
+    syft/pkg/cataloger/rust/parse_cargo_lock.go:42:			p.Dependencies = make([]string, 0)
+    syft/pkg/cataloger/rust/parse_cargo_lock.go:85:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/rust/parse_cargo_lock.go:87:			Requires: rustMeta.Dependencies,
+== syft/pkg/cataloger/python
+    [syft/pkg/cataloger/python/cataloger.go : 1924 octets]
+    syft/pkg/cataloger/python/cataloger.go:43:		).WithResolvingProcessors(wheelEggRelationships)
+    [syft/pkg/cataloger/python/config.go : 1610 octets]
+    [syft/pkg/cataloger/python/dependency.go : 10989 octets]
+    syft/pkg/cataloger/python/dependency.go:11:	"github.com/anchore/syft/internal/relationship"
+    syft/pkg/cataloger/python/dependency.go:30:	for _, dep := range meta.Dependencies {
+    syft/pkg/cataloger/python/dependency.go:50:	var variants []dependency.ProvidesRequires
+    syft/pkg/cataloger/python/dependency.go:53:			dependency.ProvidesRequires{
+    syft/pkg/cataloger/python/dependency.go:58:				Requires: extractPackageNames(extra.Dependencies),
+    syft/pkg/cataloger/python/dependency.go:64:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/python/dependency.go:66:			Requires: requires,
+    syft/pkg/cataloger/python/dependency.go:99:	for _, dep := range meta.Dependencies {
+    syft/pkg/cataloger/python/dependency.go:108:	var variants []dependency.ProvidesRequires
+    syft/pkg/cataloger/python/dependency.go:117:		var variantRequires []string
+    syft/pkg/cataloger/python/dependency.go:118:		for _, dep := range extraVariant.Dependencies {
+    syft/pkg/cataloger/python/dependency.go:124:			variantRequires = append(variantRequires, depName)
+    syft/pkg/cataloger/python/dependency.go:128:			variants = append(variants, dependency.ProvidesRequires{
+    syft/pkg/cataloger/python/dependency.go:130:				Requires: variantRequires,
+    syft/pkg/cataloger/python/dependency.go:136:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/python/dependency.go:138:			Requires: requires,
+    syft/pkg/cataloger/python/dependency.go:161:	for _, depSpecifier := range meta.RequiresDist {
+    syft/pkg/cataloger/python/dependency.go:170:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/python/dependency.go:172:			Requires: requires,
+    syft/pkg/cataloger/python/dependency.go:200:func wheelEggRelationships(ctx context.Context, resolver file.Resolver, pkgs []pkg.Package, rels []artifact.Relationship, err error) ([]pkg.Package, []a
+    syft/pkg/cataloger/python/dependency.go:225:	relationshipsProcessor := dependency.Processor(wheelEggDependencySpecifier)
+    syft/pkg/cataloger/python/dependency.go:226:	relationshipIndex := relationship.NewIndex(rels...)
+    syft/pkg/cataloger/python/dependency.go:231:		_, siteRels, err := relationshipsProcessor(sitePkgs, nil, nil)
+    syft/pkg/cataloger/python/dependency.go:233:			return nil, nil, fmt.Errorf("failed to resolve relationships for global site package %q: %w", globalSitePackage, err)
+    syft/pkg/cataloger/python/dependency.go:235:		relationshipIndex.Add(siteRels...)
+    syft/pkg/cataloger/python/dependency.go:244:		_, siteRels, err := relationshipsProcessor(sitePkgs, nil, nil)
+    syft/pkg/cataloger/python/dependency.go:246:			return nil, nil, fmt.Errorf("failed to resolve relationships for virtualenv site package %q: %w", venv.SitePackagesPath, err)
+    syft/pkg/cataloger/python/dependency.go:248:		relationshipIndex.Add(siteRels...)
+    syft/pkg/cataloger/python/dependency.go:260:		_, siteRels, err := relationshipsProcessor(sitePkgs, nil, nil)
+    syft/pkg/cataloger/python/dependency.go:262:			return nil, nil, fmt.Errorf("failed to resolve relationships for virtualenv + global site package path %q + %q: %w", venv.SitePackagesPath, globalSit
+    syft/pkg/cataloger/python/dependency.go:265:		relationshipIndex.Add(siteRels...)
+    syft/pkg/cataloger/python/dependency.go:268:	return pkgs, relationshipIndex.All(), err
+    [syft/pkg/cataloger/python/license.go : 3837 octets]
+    [syft/pkg/cataloger/python/package.go : 3386 octets]
+    [syft/pkg/cataloger/python/parse_pdm_lock.go : 7101 octets]
+    syft/pkg/cataloger/python/parse_pdm_lock.go:20:		Groups      []string `toml:"groups"`
+    syft/pkg/cataloger/python/parse_pdm_lock.go:23:		ContentHash string   `toml:"content_hash"`
+    syft/pkg/cataloger/python/parse_pdm_lock.go:31:	RequiresPython string               `toml:"requires_python"`
+    syft/pkg/cataloger/python/parse_pdm_lock.go:34:	Dependencies   []string             `toml:"dependencies"`
+    syft/pkg/cataloger/python/parse_pdm_lock.go:41:	Hash string `toml:"hash"`
+    syft/pkg/cataloger/python/parse_pdm_lock.go:100:			if colonIndex := strings.Index(f.Hash, ":"); colonIndex != -1 {
+    syft/pkg/cataloger/python/parse_pdm_lock.go:101:				algorithm := f.Hash[:colonIndex]
+    syft/pkg/cataloger/python/parse_pdm_lock.go:102:				value := f.Hash[colonIndex+1:]
+    syft/pkg/cataloger/python/parse_pdm_lock.go:106:					Digest: pkg.PythonFileDigest{
+    syft/pkg/cataloger/python/parse_pdm_lock.go:117:			entry.RequiresPython = p.RequiresPython
+    syft/pkg/cataloger/python/parse_pdm_lock.go:118:			entry.Dependencies = p.Dependencies
+    syft/pkg/cataloger/python/parse_pdm_lock.go:125:				Dependencies: p.Dependencies,
+    syft/pkg/cataloger/python/parse_pdm_lock.go:145:		entry.RequiresPython = packages[0].RequiresPython
+    syft/pkg/cataloger/python/parse_pdm_lock.go:146:		entry.Dependencies = packages[0].Dependencies
+    syft/pkg/cataloger/python/parse_pdm_lock.go:160:		if a[i].URL != b[i].URL || a[i].Digest.Algorithm != b[i].Digest.Algorithm || a[i].Digest.Value != b[i].Digest.Value {
+    syft/pkg/cataloger/python/parse_pdm_lock.go:168:func (plp pdmLockParser) parsePdmLock(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, 
+    syft/pkg/cataloger/python/parse_pdm_lock.go:176:	packageGroups := make(map[string][]pdmLockPackage)
+    syft/pkg/cataloger/python/parse_pdm_lock.go:179:		packageGroups[key] = append(packageGroups[key], p)
+    syft/pkg/cataloger/python/parse_pdm_lock.go:184:	for _, group := range packageGroups {
+    syft/pkg/cataloger/python/parse_pdm_lock.go:206:	relationships := dependency.Resolve(pdmLockDependencySpecifier, pkgs)
+    syft/pkg/cataloger/python/parse_pdm_lock.go:208:	return pkgs, relationships, unknown.IfEmptyf(pkgs, "unable to determine packages")
+    [syft/pkg/cataloger/python/parse_pipfile_lock.go : 2430 octets]
+    syft/pkg/cataloger/python/parse_pipfile_lock.go:19:		Hash struct {
+    syft/pkg/cataloger/python/parse_pipfile_lock.go:20:			Sha256 string `json:"sha256"`
+    syft/pkg/cataloger/python/parse_pipfile_lock.go:23:		Requires    struct {
+    syft/pkg/cataloger/python/parse_pipfile_lock.go:37:	Hashes  []string `json:"hashes"`
+    syft/pkg/cataloger/python/parse_pipfile_lock.go:55:func (plp pipfileLockParser) parsePipfileLock(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pk
+    syft/pkg/cataloger/python/parse_pipfile_lock.go:79:			pkgs = append(pkgs, newPackageForIndexWithMetadata(ctx, plp.licenseResolver, name, version, pkg.PythonPipfileLockEntry{Index: index, Hashes: p
+    [syft/pkg/cataloger/python/parse_poetry_lock.go : 5200 octets]
+    syft/pkg/cataloger/python/parse_poetry_lock.go:36:	DependenciesUnmarshal map[string]toml.Primitive `toml:"dependencies"`
+    syft/pkg/cataloger/python/parse_poetry_lock.go:38:	Dependencies          map[string][]poetryPackageDependency
+    syft/pkg/cataloger/python/parse_poetry_lock.go:61:func (plp poetryLockParser) parsePoetryLock(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.P
+    syft/pkg/cataloger/python/parse_poetry_lock.go:82:		for pkgName, du := range p.DependenciesUnmarshal {
+    syft/pkg/cataloger/python/parse_poetry_lock.go:100:		metadata.Packages[i].Dependencies = dependencies
+    syft/pkg/cataloger/python/parse_poetry_lock.go:123:		Dependencies: extractPoetryDependencies(p),
+    syft/pkg/cataloger/python/parse_poetry_lock.go:136:func extractPoetryDependencies(p poetryPackage) []pkg.PythonPoetryLockDependencyEntry {
+    syft/pkg/cataloger/python/parse_poetry_lock.go:138:	for name, dependencies := range p.Dependencies {
+    syft/pkg/cataloger/python/parse_poetry_lock.go:159:			Dependencies: deps,
+    [syft/pkg/cataloger/python/parse_requirements.go : 9272 octets]
+    syft/pkg/cataloger/python/parse_requirements.go:64:	Hashes            string `mapstructure:"hashes"`
+    syft/pkg/cataloger/python/parse_requirements.go:70:	values := internal.MatchNamedCaptureGroups(requirementPattern, raw)
+    syft/pkg/cataloger/python/parse_requirements.go:80:	r.Hashes = strings.TrimSpace(r.Hashes)
+    syft/pkg/cataloger/python/parse_requirements.go:103:func (rp requirementsParser) parseRequirementsTxt(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) 
+    [syft/pkg/cataloger/python/parse_setup.go : 4310 octets]
+    syft/pkg/cataloger/python/parse_setup.go:37:func (sp setupFileParser) parseSetupFile(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, [
+    syft/pkg/cataloger/python/parse_setup.go:46:		packages = sp.processQuotedDependencies(ctx, line, reader, packages)
+    syft/pkg/cataloger/python/parse_setup.go:56:func (sp setupFileParser) processQuotedDependencies(ctx context.Context, line string, reader file.LocationReadCloser, packages []pkg.Package) []pkg.Pack
+    [syft/pkg/cataloger/python/parse_uv_lock.go : 8441 octets]
+    syft/pkg/cataloger/python/parse_uv_lock.go:33:	RequiresPython string      `toml:"requires-python"`
+    syft/pkg/cataloger/python/parse_uv_lock.go:41:	Dependencies         uvDependencies            `toml:"dependencies"`
+    syft/pkg/cataloger/python/parse_uv_lock.go:42:	DevDependencies      map[string]uvDependencies `toml:"dev-dependencies"`
+    syft/pkg/cataloger/python/parse_uv_lock.go:43:	OptionalDependencies map[string]uvDependencies `toml:"optional-dependencies"`
+    syft/pkg/cataloger/python/parse_uv_lock.go:49:type uvDependencies []uvDependency
+    syft/pkg/cataloger/python/parse_uv_lock.go:61:	Hash string `toml:"hash"`
+    syft/pkg/cataloger/python/parse_uv_lock.go:65:type uvRequiresDist []struct {
+    syft/pkg/cataloger/python/parse_uv_lock.go:73:	RequiresDist   uvRequiresDist `toml:"requires-dist"`
+    syft/pkg/cataloger/python/parse_uv_lock.go:90:func (ulp uvLockParser) parseUvLock(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []ar
+    syft/pkg/cataloger/python/parse_uv_lock.go:113:func extractUvDependencies(p uvPackage) []pkg.PythonUvLockDependencyEntry {
+    syft/pkg/cataloger/python/parse_uv_lock.go:115:	for _, d := range p.Dependencies {
+    syft/pkg/cataloger/python/parse_uv_lock.go:130:	for name, depsStruct := range p.OptionalDependencies {
+    syft/pkg/cataloger/python/parse_uv_lock.go:131:		var extraDeps []string
+    syft/pkg/cataloger/python/parse_uv_lock.go:133:			extraDeps = append(extraDeps, deps.Name)
+    syft/pkg/cataloger/python/parse_uv_lock.go:137:			Dependencies: extraDeps,
+    syft/pkg/cataloger/python/parse_uv_lock.go:149:		Dependencies: extractUvDependencies(p),
+    syft/pkg/cataloger/python/parse_uv_lock.go:211:	for _, dep := range p.Dependencies {
+    syft/pkg/cataloger/python/parse_uv_lock.go:215:		requires = append(requires, uvLockRequires(dep)...)
+    syft/pkg/cataloger/python/parse_uv_lock.go:218:	var variants []dependency.ProvidesRequires
+    syft/pkg/cataloger/python/parse_uv_lock.go:219:	for _, extra := range slices.Sorted(maps.Keys(p.OptionalDependencies)) {
+    syft/pkg/cataloger/python/parse_uv_lock.go:220:		var extraRequires []string
+    syft/pkg/cataloger/python/parse_uv_lock.go:221:		for _, dep := range p.OptionalDependencies[extra] {
+    syft/pkg/cataloger/python/parse_uv_lock.go:222:			extraRequires = append(extraRequires, uvLockRequires(dep)...)
+    syft/pkg/cataloger/python/parse_uv_lock.go:225:			dependency.ProvidesRequires{
+    syft/pkg/cataloger/python/parse_uv_lock.go:227:				Requires: extraRequires,
+    syft/pkg/cataloger/python/parse_uv_lock.go:233:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/python/parse_uv_lock.go:235:			Requires: requires,
+    syft/pkg/cataloger/python/parse_uv_lock.go:249:func uvLockRequires(dep uvDependency) []string {
+    [syft/pkg/cataloger/python/parse_wheel_egg.go : 11919 octets]
+    syft/pkg/cataloger/python/parse_wheel_egg.go:24:func parseWheelOrEgg(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact
+    syft/pkg/cataloger/python/parse_wheel_egg.go:149:	Hash string `json:"hash"`
+    [syft/pkg/cataloger/python/parse_wheel_egg_metadata.go : 5799 octets]
+    syft/pkg/cataloger/python/parse_wheel_egg_metadata.go:35:	"RequiresDist":  true,
+    [syft/pkg/cataloger/python/parse_wheel_egg_record.go : 2653 octets]
+    syft/pkg/cataloger/python/parse_wheel_egg_record.go:62:				record.Digest = &pkg.PythonFileDigest{
+    [syft/pkg/cataloger/python/virtual_env.go : 4448 octets]
+== syft/pkg/cataloger/ruby
+    [syft/pkg/cataloger/ruby/cataloger.go : 1147 octets]
+    [syft/pkg/cataloger/ruby/package.go : 1354 octets]
+    [syft/pkg/cataloger/ruby/parse_gemfile_lock.go : 1753 octets]
+    syft/pkg/cataloger/ruby/parse_gemfile_lock.go:22:func parseGemFileLockEntries(_ context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact
+    [syft/pkg/cataloger/ruby/parse_gemspec.go : 6903 octets]
+    syft/pkg/cataloger/ruby/parse_gemspec.go:74:func parseGemSpecEntries(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact
+    syft/pkg/cataloger/ruby/parse_gemspec.go:91:			matchMap := internal.MatchNamedCaptureGroups(pattern, sanitizedLine)
+== syft/pkg/cataloger/golang
+    [syft/pkg/cataloger/golang/billy_adapter.go : 1664 octets]
+    [syft/pkg/cataloger/golang/cataloger.go : 1216 octets]
+    syft/pkg/cataloger/golang/cataloger.go:14:var versionCandidateGroups = regexp.MustCompile(`(?P<version>\d+(\.\d+)?(\.\d+)?)(?P<candidate>\w*)`)
+    [syft/pkg/cataloger/golang/config.go : 8789 octets]
+    syft/pkg/cataloger/golang/config.go:57:	CaptureSymbols cataloging.SymbolScope `yaml:"capture-symbols" json:"capture-symbols" mapstructure:"capture-symbols"`
+    syft/pkg/cataloger/golang/config.go:95:		CaptureSymbols:    cataloging.SymbolScopeNone,
+    syft/pkg/cataloger/golang/config.go:204:func (g CatalogerConfig) WithCaptureSymbols(input cataloging.SymbolScope) CatalogerConfig {
+    [syft/pkg/cataloger/golang/license_finder.go : 4365 octets]
+    [syft/pkg/cataloger/golang/licenses.go : 13901 octets]
+    syft/pkg/cataloger/golang/licenses.go:424:				Hash: *hash,
+    [syft/pkg/cataloger/golang/package.go : 3048 octets]
+    syft/pkg/cataloger/golang/package.go:55:		H1Digest:          dep.Sum,
+    [syft/pkg/cataloger/golang/parse_go_binary.go : 16123 octets]
+    syft/pkg/cataloger/golang/parse_go_binary.go:98:	return cloneSymbolGroups(c.stdlibSymbols[coord])
+    syft/pkg/cataloger/golang/parse_go_binary.go:103:func cloneSymbolGroups(groups map[string][]string) map[string][]string {
+    syft/pkg/cataloger/golang/parse_go_binary.go:115:func (c *goBinaryCataloger) parseGoBinary(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]p
+    syft/pkg/cataloger/golang/parse_go_binary.go:133:	var rels []artifact.Relationship
+    syft/pkg/cataloger/golang/parse_go_binary.go:138:			rels = createModuleRelationships(*mainPkg, depPkgs)
+    syft/pkg/cataloger/golang/parse_go_binary.go:147:func createModuleRelationships(main pkg.Package, deps []pkg.Package) []artifact.Relationship {
+    syft/pkg/cataloger/golang/parse_go_binary.go:148:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/golang/parse_go_binary.go:151:		relationships = append(relationships, artifact.Relationship{
+    syft/pkg/cataloger/golang/parse_go_binary.go:154:			Type: artifact.DependencyOfRelationship,
+    syft/pkg/cataloger/golang/parse_go_binary.go:158:	return relationships
+    syft/pkg/cataloger/golang/parse_go_binary.go:191:	symbolsByModule, stdlibSymbols := moduleSymbols(mod.symbols, &mod.Main, mod.Deps)
+    syft/pkg/cataloger/golang/parse_go_binary.go:200:	for _, dep := range mod.Deps {
+    syft/pkg/cataloger/golang/parse_go_binary.go:344:	matchMetadata, err := internal.MatchNamedCaptureGroupsFromReader(semverPattern, reader)
+    syft/pkg/cataloger/golang/parse_go_binary.go:364:		groups := internal.MatchNamedCaptureGroups(newPattern, ldflags)
+    syft/pkg/cataloger/golang/parse_go_binary.go:475:	for i, dep := range existing.Deps {
+    syft/pkg/cataloger/golang/parse_go_binary.go:487:		existing.Deps = slices.Delete(existing.Deps, usedIndex, usedIndex+1)
+    [syft/pkg/cataloger/golang/parse_go_mod.go : 19749 octets]
+    syft/pkg/cataloger/golang/parse_go_mod.go:41:func (c *goModCataloger) parseGoModFile(ctx context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) (pkgs []pk
+    syft/pkg/cataloger/golang/parse_go_mod.go:71:		var sourceDependencies map[string][]string
+    syft/pkg/cataloger/golang/parse_go_mod.go:74:		sourcePackages, sourceModules, sourceDependencies, err = c.loadPackages(filepath.Dir(realPath), reader.Location)
+    syft/pkg/cataloger/golang/parse_go_mod.go:76:		relationships = buildModuleRelationships(catalogedModules, sourceDependencies, sourceModuleToPkg)
+    syft/pkg/cataloger/golang/parse_go_mod.go:86:	return pkgs, relationships, err
+    syft/pkg/cataloger/golang/parse_go_mod.go:116:		Mode:  packages.NeedModule | packages.NeedName | packages.NeedFiles | packages.NeedDeps | packages.NeedImports,
+    syft/pkg/cataloger/golang/parse_go_mod.go:297:func buildModuleRelationships(
+    syft/pkg/cataloger/golang/parse_go_mod.go:301:) []artifact.Relationship {
+    syft/pkg/cataloger/golang/parse_go_mod.go:302:	var rels []artifact.Relationship
+    syft/pkg/cataloger/golang/parse_go_mod.go:320:			rels = append(rels, artifact.Relationship{
+    syft/pkg/cataloger/golang/parse_go_mod.go:323:				Type: artifact.DependencyOfRelationship,
+    syft/pkg/cataloger/golang/parse_go_mod.go:362:					H1Digest: digests[fmt.Sprintf("%s %s", m.Mod.Path, m.Mod.Version)],
+    syft/pkg/cataloger/golang/parse_go_mod.go:396:				H1Digest: digests[fmt.Sprintf("%s %s", finalPath, m.New.Version)],
+    syft/pkg/cataloger/golang/parse_go_mod.go:466:func createSourceMetadata(h1Digest string) pkg.GolangSourceEntry {
+    syft/pkg/cataloger/golang/parse_go_mod.go:468:		H1Digest:        h1Digest,
+    [syft/pkg/cataloger/golang/scan_binary.go : 15650 octets]
+    [syft/pkg/cataloger/golang/stdlib_package.go : 3426 octets]
+    syft/pkg/cataloger/golang/stdlib_package.go:15:func (c *goBinaryCataloger) stdlibProcessor(ctx context.Context, _ file.Resolver, pkgs []pkg.Package, relationships []artifact.Relationship, err erro
+    syft/pkg/cataloger/golang/stdlib_package.go:16:	compilerPkgs, newRelationships := c.stdlibPackageAndRelationships(ctx, pkgs)
+    syft/pkg/cataloger/golang/stdlib_package.go:17:	return append(pkgs, compilerPkgs...), append(relationships, newRelationships...), err
+    syft/pkg/cataloger/golang/stdlib_package.go:20:func (c *goBinaryCataloger) stdlibPackageAndRelationships(ctx context.Context, pkgs []pkg.Package) ([]pkg.Package, []artifact.Relationship) {
+    syft/pkg/cataloger/golang/stdlib_package.go:22:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/golang/stdlib_package.go:43:			relationships = append(relationships, artifact.Relationship{
+    syft/pkg/cataloger/golang/stdlib_package.go:46:				Type: artifact.DependencyOfRelationship,
+    syft/pkg/cataloger/golang/stdlib_package.go:50:	return goCompilerPkgs, relationships
+    syft/pkg/cataloger/golang/stdlib_package.go:91:	captureGroups := internal.MatchNamedCaptureGroups(versionCandidateGroups, version)
+    syft/pkg/cataloger/golang/stdlib_package.go:92:	vr, ok := captureGroups["version"]
+    syft/pkg/cataloger/golang/stdlib_package.go:97:	cpeString := fmt.Sprintf("cpe:2.3:a:golang:go:%s:-:*:*:*:*:*:*", captureGroups["version"])
+    syft/pkg/cataloger/golang/stdlib_package.go:98:	if candidate, ok := captureGroups["candidate"]; ok && candidate != "" {
+    [syft/pkg/cataloger/golang/subfs.go : 1730 octets]
+    [syft/pkg/cataloger/golang/symbol_selector.go : 4462 octets]
+    syft/pkg/cataloger/golang/symbol_selector.go:16:var scopePatterns = map[cataloging.SymbolScope][]string{
+    syft/pkg/cataloger/golang/symbol_selector.go:17:	cataloging.SymbolScopeExtendedStdlib: {"golang.org/x/**"},
+    syft/pkg/cataloger/golang/symbol_selector.go:24:	scope    cataloging.SymbolScope
+    syft/pkg/cataloger/golang/symbol_selector.go:28:func newSymbolSelector(scope cataloging.SymbolScope, modules []string) symbolSelector {
+    syft/pkg/cataloger/golang/symbol_selector.go:32:	scope = scope.Parse()
+    syft/pkg/cataloger/golang/symbol_selector.go:35:	for _, pattern := range slices.Concat(scopePatterns[scope], modules) {
+    syft/pkg/cataloger/golang/symbol_selector.go:45:	return symbolSelector{scope: scope, patterns: patterns}
+    syft/pkg/cataloger/golang/symbol_selector.go:50:	return s.scope != cataloging.SymbolScopeNone
+    syft/pkg/cataloger/golang/symbol_selector.go:56:	switch s.scope {
+    syft/pkg/cataloger/golang/symbol_selector.go:57:	case cataloging.SymbolScopeNone:
+    syft/pkg/cataloger/golang/symbol_selector.go:59:	case cataloging.SymbolScopeAll:
+    syft/pkg/cataloger/golang/symbol_selector.go:98:	switch s.scope {
+    syft/pkg/cataloger/golang/symbol_selector.go:99:	case cataloging.SymbolScopeNone:
+    syft/pkg/cataloger/golang/symbol_selector.go:101:	case cataloging.SymbolScopeAll:
+    [syft/pkg/cataloger/golang/symbols.go : 16140 octets]
+    syft/pkg/cataloger/golang/symbols.go:383:		sortCompactGroups(byImport)
+    syft/pkg/cataloger/golang/symbols.go:385:	sortCompactGroups(stdlib)
+    syft/pkg/cataloger/golang/symbols.go:429:func sortCompactGroups(groups map[string][]string) {
+    [syft/pkg/cataloger/golang/upx.go : 55585 octets]
+== syft/pkg/cataloger/java
+    [syft/pkg/cataloger/java/archive_entries.go : 4517 octets]
+    [syft/pkg/cataloger/java/archive_filename.go : 4592 octets]
+    [syft/pkg/cataloger/java/archive_parser.go : 39553 octets]
+    syft/pkg/cataloger/java/archive_parser.go:60:var javaArchiveHashes = []crypto.Hash{
+    syft/pkg/cataloger/java/archive_parser.go:61:	crypto.SHA1,
+    syft/pkg/cataloger/java/archive_parser.go:74:	archiveDigests []file.Digest
+    syft/pkg/cataloger/java/archive_parser.go:92:func (gap genericArchiveParserAdapter) parseJavaArchive(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) (
+    syft/pkg/cataloger/java/archive_parser.go:97:func (gap genericArchiveParserAdapter) processJavaArchive(ctx context.Context, reader file.LocationReadCloser, parentPkg *pkg.Package) ([]pkg.Package, 
+    syft/pkg/cataloger/java/archive_parser.go:137:	digests, err := getDigestsFromArchive(ctx, archivePath)
+    syft/pkg/cataloger/java/archive_parser.go:146:		archiveDigests: digests,
+    syft/pkg/cataloger/java/archive_parser.go:166:		archiveDigests: trav.Digests,
+    syft/pkg/cataloger/java/archive_parser.go:178:func (j *archiveParser) parse(ctx context.Context, parentPkg *pkg.Package) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/java/archive_parser.go:180:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/java/archive_parser.go:201:			relationships = append(relationships, artifact.Relationship{
+    syft/pkg/cataloger/java/archive_parser.go:204:				Type: artifact.DependencyOfRelationship,
+    syft/pkg/cataloger/java/archive_parser.go:216:			relationships = append(relationships, artifact.Relationship{
+    syft/pkg/cataloger/java/archive_parser.go:219:				Type: artifact.DependencyOfRelationship,
+    syft/pkg/cataloger/java/archive_parser.go:227:		nestedPkgs, nestedRelationships, err := j.discoverPkgsFromNestedArchives(ctx, mainPkg)
+    syft/pkg/cataloger/java/archive_parser.go:232:		relationships = append(relationships, nestedRelationships...)
+    syft/pkg/cataloger/java/archive_parser.go:247:	return pkgs, relationships, errs
+    syft/pkg/cataloger/java/archive_parser.go:318:			ArchiveDigests: j.archiveDigests,
+    syft/pkg/cataloger/java/archive_parser.go:670:func getDigestsFromArchive(ctx context.Context, archivePath string) ([]file.Digest, error) {
+    syft/pkg/cataloger/java/archive_parser.go:678:	digests, err := intFile.NewDigestsFromFile(ctx, archiveCloser, javaArchiveHashes)
+    syft/pkg/cataloger/java/archive_parser.go:804:func (j *archiveParser) discoverPkgsFromNestedArchives(ctx context.Context, parentPkg *pkg.Package) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/java/archive_parser.go:815:func discoverPkgsFromZip(ctx context.Context, location file.Location, archivePath, contentPath string, fileManifest intFile.ZipFileManifest, parentPkg
+    syft/pkg/cataloger/java/archive_parser.go:826:func discoverPkgsFromOpeners(ctx context.Context, location file.Location, openers map[string]intFile.Opener, parentPkg *pkg.Package, cfg ArchiveCatalo
+    syft/pkg/cataloger/java/archive_parser.go:828:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/java/archive_parser.go:831:		nestedPkgs, nestedRelationships, err := discoverPkgsFromOpener(ctx, location, pathWithinArchive, archiveOpener, cfg, parentPkg)
+    syft/pkg/cataloger/java/archive_parser.go:848:		relationships = append(relationships, nestedRelationships...)
+    syft/pkg/cataloger/java/archive_parser.go:851:	return pkgs, relationships, nil
+    syft/pkg/cataloger/java/archive_parser.go:855:func discoverPkgsFromOpener(ctx context.Context, location file.Location, pathWithinArchive string, archiveOpener intFile.Opener, cfg ArchiveCatalogerC
+    syft/pkg/cataloger/java/archive_parser.go:870:	nestedPkgs, nestedRelationships, err := gap.processJavaArchive(ctx, file.LocationReadCloser{
+    syft/pkg/cataloger/java/archive_parser.go:878:	return nestedPkgs, nestedRelationships, nil
+    [syft/pkg/cataloger/java/cataloger.go : 6183 octets]
+    syft/pkg/cataloger/java/cataloger.go:58:func (c *archiveCataloger) Catalog(ctx context.Context, resolver file.Resolver) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/java/cataloger.go:75:func (c *archiveCataloger) catalogExtracted(ctx context.Context, trav *archive.Traversal, resolver file.Resolver) ([]pkg.Package, []artifact.Relationship, e
+    syft/pkg/cataloger/java/cataloger.go:89:	pkgs, relationships, err := parser.parse(ctx, parent)
+    syft/pkg/cataloger/java/cataloger.go:100:		return pkgs, relationships, unknown.New(trav.Location, err)
+    syft/pkg/cataloger/java/cataloger.go:102:	return pkgs, relationships, nil
+    [syft/pkg/cataloger/java/config.go : 4894 octets]
+    syft/pkg/cataloger/java/config.go:39:	ResolveTransitiveDependencies bool `yaml:"resolve-transitive-dependencies" json:"resolve-transitive-dependencies" mapstructure:"resolve-transitive-dependencie
+    syft/pkg/cataloger/java/config.go:56:		ResolveTransitiveDependencies: false,
+    syft/pkg/cataloger/java/config.go:82:func (j ArchiveCatalogerConfig) WithResolveTransitiveDependencies(resolveTransitiveDependencies bool) ArchiveCatalogerConfig {
+    syft/pkg/cataloger/java/config.go:83:	j.ResolveTransitiveDependencies = resolveTransitiveDependencies
+    [syft/pkg/cataloger/java/graalvm_native_image_cataloger.go : 23303 octets]
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:29:	fetchPkgs() ([]pkg.Package, []artifact.Relationship, error)
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:110:func decompressSbom(dataBuf []byte, sbomStart, lengthStart uint64) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:148:	return pkgs, sbom.Relationships, nil
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:294:func (ni nativeImageElf) fetchPkgs() (pkgs []pkg.Package, relationships []artifact.Relationship, retErr error) {
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:374:func (ni nativeImageMachO) fetchPkgs() (pkgs []pkg.Package, relationships []artifact.Relationship, retErr error) {
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:522:func (ni nativeImagePE) fetchPkgs() (pkgs []pkg.Package, relationships []artifact.Relationship, retErr error) {
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:577:func fetchPkgs(reader unionreader.UnionReader, location file.Location) ([]pkg.Package, []artifact.Relationship) {
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:579:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:602:			newPkgs, newRelationships, err := ni.fetchPkgs()
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:611:				relationships = append(relationships, newRelationships...)
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:618:	return pkgs, relationships
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:622:func (c *nativeImageCataloger) Catalog(_ context.Context, resolver file.Resolver) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:624:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:631:		newPkgs, newRelationships, err := processLocation(location, resolver)
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:636:		relationships = append(relationships, newRelationships...)
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:639:	return pkgs, relationships, nil
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:642:func processLocation(location file.Location, resolver file.Resolver) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:654:	pkgs, relationships := fetchPkgs(reader, location)
+    syft/pkg/cataloger/java/graalvm_native_image_cataloger.go:655:	return pkgs, relationships, nil
+    [syft/pkg/cataloger/java/package_url.go : 4033 octets]
+    [syft/pkg/cataloger/java/parse_gradle_lockfile.go : 2323 octets]
+    syft/pkg/cataloger/java/parse_gradle_lockfile.go:22:func parseGradleLockfile(_ context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.
+    [syft/pkg/cataloger/java/parse_java_manifest.go : 10171 octets]
+    [syft/pkg/cataloger/java/parse_jvm_release.go : 13645 octets]
+    syft/pkg/cataloger/java/parse_jvm_release.go:15:	stereoFile "github.com/anchore/stereoscope/pkg/file"
+    syft/pkg/cataloger/java/parse_jvm_release.go:62:func parseJVMRelease(_ context.Context, resolver file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.R
+    [syft/pkg/cataloger/java/parse_pom_properties.go : 1149 octets]
+    [syft/pkg/cataloger/java/parse_pom_xml.go : 11056 octets]
+    syft/pkg/cataloger/java/parse_pom_xml.go:32:func (p pomXMLCataloger) Catalog(ctx context.Context, fileResolver file.Resolver) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/java/parse_pom_xml.go:60:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/java/parse_pom_xml.go:83:		newPkgs, newRelationships, newErrs := collectDependencies(ctx, r, resolved, mainPkg, pom, location, p.cfg.ResolveTransitiveDependencies)
+    syft/pkg/cataloger/java/parse_pom_xml.go:85:		relationships = append(relationships, newRelationships...)
+    syft/pkg/cataloger/java/parse_pom_xml.go:89:	return pkgs, relationships, errs
+    syft/pkg/cataloger/java/parse_pom_xml.go:158:func collectDependencies(ctx context.Context, r *maven.Resolver, resolved map[maven.ID]*pkg.Package, parentPkg *pkg.Package, pom *maven.Project, loc fi
+    syft/pkg/cataloger/java/parse_pom_xml.go:161:	var relationships []artifact.Relationship
+    syft/pkg/cataloger/java/parse_pom_xml.go:164:	for _, dep := range maven.DirectPomDependencies(pom) {
+    syft/pkg/cataloger/java/parse_pom_xml.go:190:			if includeTransitiveDependencies && depID.Valid() {
+    syft/pkg/cataloger/java/parse_pom_xml.go:196:					transitivePkgs, transitiveRelationships, transitiveErrs := collectDependencies(ctx, r, resolved, depPkg, depPom, loc, includeTransitiveDependencie
+    syft/pkg/cataloger/java/parse_pom_xml.go:198:					relationships = append(relationships, transitiveRelationships...)
+    syft/pkg/cataloger/java/parse_pom_xml.go:206:			relationships = append(relationships, artifact.Relationship{
+    syft/pkg/cataloger/java/parse_pom_xml.go:209:				Type: artifact.DependencyOfRelationship,
+    syft/pkg/cataloger/java/parse_pom_xml.go:214:	return pkgs, relationships, errs
+    syft/pkg/cataloger/java/parse_pom_xml.go:264:			Scope:      r.ResolveProperty(ctx, pom, dep.Scope),
+    [syft/pkg/cataloger/java/save_archive_to_tmp.go : 1368 octets]
+    [syft/pkg/cataloger/java/tar_wrapped_archive_parser.go : 2674 octets]
+    syft/pkg/cataloger/java/tar_wrapped_archive_parser.go:61:func (gtp genericTarWrappedJavaArchiveParser) parseTarWrappedJavaArchive(ctx context.Context, _ file.Resolver, _ *generic.Environment, read
+    syft/pkg/cataloger/java/tar_wrapped_archive_parser.go:77:func discoverPkgsFromTar(ctx context.Context, location file.Location, archivePath, contentPath string, cfg ArchiveCatalogerConfig) ([]pkg.P
+    [syft/pkg/cataloger/java/zip_wrapped_archive_parser.go : 2090 octets]
+    syft/pkg/cataloger/java/zip_wrapped_archive_parser.go:33:func (gzp genericZipWrappedJavaArchiveParser) parseZipWrappedJavaArchive(ctx context.Context, _ file.Resolver, _ *generic.Environment, read
+== syft/pkg/cataloger/redhat
+    [syft/pkg/cataloger/redhat/cataloger.go : 1765 octets]
+    syft/pkg/cataloger/redhat/cataloger.go:25:func denySelfReferences(pkgs []pkg.Package, rels []artifact.Relationship, err error) ([]pkg.Package, []artifact.Relationship, error) {
+    syft/pkg/cataloger/redhat/cataloger.go:29:		if rels[i].Type != artifact.DependencyOfRelationship {
+    [syft/pkg/cataloger/redhat/dependency.go : 1773 octets]
+    syft/pkg/cataloger/redhat/dependency.go:37:	for _, key := range meta.Requires {
+    syft/pkg/cataloger/redhat/dependency.go:48:		ProvidesRequires: dependency.ProvidesRequires{
+    syft/pkg/cataloger/redhat/dependency.go:50:			Requires: requires,
+    [syft/pkg/cataloger/redhat/package.go : 3899 octets]
+    [syft/pkg/cataloger/redhat/parse_rpm_archive.go : 7053 octets]
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:28:	HashAlgo   uint8
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:34:	HashAlgo   uint8
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:44:	HashAlgo   uint8
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:55:	0x02: "SHA1",
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:56:	0x08: "SHA256",
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:60:func parseRpmArchive(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.Rela
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:80:	digestAlgorithm := getDigestAlgorithm(reader.Location, rpm.Header)
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:173:				HashAlgorithm:      hashLookup[sig.HashAlgo],
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:199:		hashAlgo = hashLookup[sig.HashAlgo]
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:210:		hashAlgo = hashLookup[sig.HashAlgo]
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:216:		HashAlgorithm:      hashAlgo,
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:222:func getDigestAlgorithm(location file.Location, header *rpmutils.RpmHeader) string {
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:242:		digest := file.Digest{}
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:243:		if f.Digest() != "" {
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:244:			digest = file.Digest{
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:246:				Value:     f.Digest(),
+    syft/pkg/cataloger/redhat/parse_rpm_archive.go:253:			Digest:    digest,
+    [syft/pkg/cataloger/redhat/parse_rpm_db.go : 6714 octets]
+    syft/pkg/cataloger/redhat/parse_rpm_db.go:24:func parseRpmDB(ctx context.Context, resolver file.Resolver, env *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.Relat
+    syft/pkg/cataloger/redhat/parse_rpm_db.go:89:			Requires:        entry.Requires,
+    syft/pkg/cataloger/redhat/parse_rpm_db.go:173:			HashAlgorithm:      hash,
+    syft/pkg/cataloger/redhat/parse_rpm_db.go:211:				Digest: file.Digest{
+    syft/pkg/cataloger/redhat/parse_rpm_db.go:212:					Value:     record.Digest,
+    syft/pkg/cataloger/redhat/parse_rpm_db.go:213:					Algorithm: entry.DigestAlgorithm.String(),
+    [syft/pkg/cataloger/redhat/parse_rpm_manifest.go : 1355 octets]
+    syft/pkg/cataloger/redhat/parse_rpm_manifest.go:19:func parseRpmManifest(ctx context.Context, _ file.Resolver, _ *generic.Environment, reader file.LocationReadCloser) ([]pkg.Package, []artifact.Re
+
+# fin 2026-12-03T23:39:04Z
+code 0
