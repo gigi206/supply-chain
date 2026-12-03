@@ -31,3 +31,26 @@ Journaux : [`j2-tetragon.log`](j2-tetragon.log) (passage d'un trait, sans repris
 **Ce que J2 ne ferme pas** : la faisabilité d'un agent dans l'invité (place de l'agent dans le pod Kata, droits, ce qu'il voit) n'est pas mesurée ; les points 3 à 8 restent ouverts.
 
 **Contrôle des tiers dans les journaux de J1 (13b et 17), après J2** : 21 adresses relevées par le motif des adresses électroniques et des URL. Aucune adresse électronique, aucun domaine personnel. On ne trouve que des URL d'API, de projets et d'organisations (Scorecard, ClearlyDefined, in-toto, kernel.org, python.org, rustup, `localhost`), et trois chemins `github.com/<organisation>/<projet>` (Tetragon, Lima, UTM), qui relèvent de la règle ouverte. Rien n'est masqué.
+
+## Lecture locale hors liste, annoncée avant d'être lancée (03/12/2026, 20:56:23Z)
+
+Archive `kata-static-4.3.1-amd64.tar.zst` du cache de la 08, empreinte revérifiée (`sha256sum -c` : OK), lue par `tar` sans extraction sur disque, sans réseau ([`j2-noyau-debug.log`](j2-noyau-debug.log)).
+
+- **Le binaire `-debug` est livré** : `vmlinux-6.18.56-208-debug` (367 312 440 octets), avec le lien `vmlinux-debug.container`. Il n'est pas copié sur `sc-build` (manifeste de la 08).
+- **Options du bloc de la FAQ, noyau posé / noyau `-debug`** :
+  - BTF : absent / `y` ;
+  - `CONFIG_FTRACE_SYSCALLS` : absent / `y` ;
+  - `CONFIG_BPF_EVENTS` : absent / `y` ;
+  - `CONFIG_BPF_JIT` : non posé / `y` ;
+  - `CONFIG_BPF_JIT_DEFAULT_ON` : absent / `y` ;
+  - `CONFIG_BPF`, `CONFIG_BPF_SYSCALL`, `CONFIG_HAVE_EBPF_JIT` : `y` dans les deux ;
+  - `CONFIG_HAVE_BPF_JIT` : absent des deux (l'exemple de la FAQ le montre à `n`).
+- **Absents des deux noyaux** : `CONFIG_DEBUG_INFO_BTF_MODULES` et `CONFIG_BPF_KPROBE_OVERRIDE`. Les modules ne sont activés dans aucun des deux (`# CONFIG_MODULES is not set`), et `CONFIG_BPF_LSM` n'est pas posé dans le `-debug`.
+- **Hors du bloc**, kprobes (`CONFIG_KPROBES`, `CONFIG_KPROBE_EVENTS`) et `CONFIG_TRACEPOINTS` : absents ou non posés dans le noyau posé, `y` dans le `-debug`.
+
+*Lectures de la session, non mesurées* :
+
+- Sans modules, `CONFIG_DEBUG_INFO_BTF_MODULES` n'a pas d'objet.
+- `CONFIG_BPF_KPROBE_OVERRIDE` sert à modifier le retour d'une fonction (application d'une politique), pas à observer.
+- Le `-debug` couvre donc ce que la trace demande. Seuls `tetra probe` ou un essai dans l'invité le diraient, sur accord.
+- Le passer en service reste deux changements de configuration de `sc-build`.

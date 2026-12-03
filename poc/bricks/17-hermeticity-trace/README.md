@@ -114,6 +114,8 @@ Prédictions écrites et commitées avant la question ; script [`j2-releve.sh`](
 - **Fait lu** : BTF est exigé, et le noyau invité posé n'en a pas. *Lecture de la session* : il n'a pas non plus `CONFIG_FTRACE`, donc pas `CONFIG_FTRACE_SYSCALLS`. Seul `tetra probe` lancé dans l'invité trancherait, ce qui est une exécution, sur accord. Un fichier BTF externe ne comblerait que BTF. Le noyau `-debug` a BTF, kprobes, ftrace et `CONFIG_BPF_EVENTS` ; trois options requises n'y sont pas lues.
 - **Écarts** : complément local tiré du cache du passage, sans requête (lignes des pages `installation/`) ; URL masquées après coup dans les deux journaux (adresse électronique et domaine personnel de tiers).
 
+**Lecture locale hors liste, annoncée** (20:56:23Z, archive Kata du cache de la 08, sans réseau) : le binaire `-debug` est livré (non copié sur `sc-build`) et a BTF, `CONFIG_FTRACE_SYSCALLS`, `CONFIG_BPF_EVENTS`, kprobes et le JIT ; le noyau posé n'a ni BTF, ni ftrace, ni le JIT BPF. Les deux noyaux sont sans modules ni `CONFIG_BPF_KPROBE_OVERRIDE` ([résultats](resultats/j2-predictions.md#lecture-locale-hors-liste-annoncée-avant-dêtre-lancée-03122026-205623z)).
+
 J2 ne mesure pas ce qu'un agent verrait dans l'invité. Les points 3 à 8 restent ouverts.
 
 ## Décisions
