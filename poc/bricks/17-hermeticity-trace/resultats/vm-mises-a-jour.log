@@ -59,3 +59,19 @@ sc-stockage (journal -b -1, 02/12 06:00Z-08:00Z) : lignes DHCPv4 0 ; wait-online
   la fenêtre de la panne.
 - La panne est restée environ 40 h sans alerte : Grafana et Loki étaient sur le nœud tombé.
 - Écart : le second passage ssh a dépassé les trois points annoncés (lignes DHCP et wait-online) et a relu sc-stockage.
+## paquets en attente (listes locales d'apt, sans apt update), 2026-12-03T23:02:36Z
+sc-build : 0 paquet(s) en attente ; listes d apt du 2026-12-03 15:29:49 (heure locale de la VM) ; dernier apt-daily : Thu 2026-12-03 16:46:35 UTC
+  
+  libc6 ou systemd en attente : 0
+sc-confiance : 0 paquet(s) en attente ; listes d apt du 2026-12-03 02:16:50 (heure locale de la VM) ; dernier apt-daily : Thu 2026-12-03 07:56:30 UTC
+  
+  libc6 ou systemd en attente : 0
+sc-stockage : 0 paquet(s) en attente ; listes d apt du 2026-12-01 19:03:19 (heure locale de la VM) ; dernier apt-daily : Thu 2026-12-03 11:48:38 UTC
+  
+  libc6 ou systemd en attente : 0
+## lecture de la session (accord « Lis l'attente », 2026-12-03T23:02:25Z)
+- Aucun paquet en attente sur les trois VM, d'après leurs listes d'apt locales (aucun apt update lancé) : la condition de
+  l'accord (libc6 ou systemd en attente sur sc-stockage) n'est pas remplie ; aucun minuteur n'est suspendu, rien n'est changé.
+- Limite : les listes de sc-stockage datent du 01/12 (19:03), car elle était hors réseau ; celles de sc-build du 03/12 (15:29)
+  ne montrent rien en attente non plus. Le passage d'apt-daily qui précède la mise à jour du 04/12 rechargera les listes :
+  un paquet publié depuis pourrait encore s'installer.

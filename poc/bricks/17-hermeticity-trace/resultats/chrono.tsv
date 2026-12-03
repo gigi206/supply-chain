@@ -58,3 +58,4 @@
 17 lecture de sc-build et sc-confiance accordée	2026-12-03T22:55:23Z	« Lis les 2 VM (Recommandé) », heure du message dans le journal de la session
 17 lecture des deux VM faite	2026-12-03T22:56:21Z	même mise à jour le 02/12 ; bail DHCP aussitôt obtenu sur sc-build et sc-confiance, aucun sur sc-stockage ; minuteurs le 04/12 06:00Z-06:48Z
 17 lectures complémentaires après relecture du conseiller	2026-12-03T23:01:39Z	Zot sert f5e6bcb0 (404 attendu sur 3a7ca1b1), règles d hôte de Cilium sans UDP 67/68 et communes aux trois nœuds, adresses réservées par MAC, fenêtre 07:05:59Z-07:11:39Z, 40 h sans alerte ; additif docs/03 pour la plateforme
+17 lecture des paquets en attente	2026-12-03T23:02:25Z	« Lis l attente » ; aucun paquet en attente sur les trois VM, aucun minuteur suspendu
