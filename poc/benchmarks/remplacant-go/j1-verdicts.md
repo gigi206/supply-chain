@@ -1,0 +1,87 @@
+# Remplaçant de Hermeto : verdicts du relevé à sec J1
+
+**Accord** : « Lance J1 » (03/12). **Verdicts rédigés** à partir de 2026-12-03T23:34:40Z (`date -u`). Prédictions : [predictions.md](predictions.md), commitées avant toute mesure (edacf7d7, be51ce4d, 03c0f8ad).
+
+**Ce qui a tourné**, en lecture seule, sans rien installer, construire ni exécuter du corpus :
+- [`j1-releve.py`](j1-releve.py), par `python3 -I`, sur le corpus de Hermeto 0.64.0 (archive contrôlée par `corpus.py` en tête, sha256 `b54a4c4f…`) et le code de ses backends ;
+- [`j1-biblio.sh`](j1-biblio.sh), par `gh api` : sources des bibliothèques Go à leur étiquette, téléchargées comme texte dans `~/.cache/supply-chain-argo-l3/remplacant-j1/` (hors du dépôt), lues par motifs. Une lecture par motifs dit « lu », jamais « marche ».
+
+**Journaux** (`resultats/`) :
+
+| Journal | Heures (UTC) | Note |
+|---|---|---|
+| `j1-releve-1.log` | 23:30:03 | **montage faux**, gardé : liens vers les espaces de travail npm et alias pnpm comptés « non atteints » par erreur du script |
+| `j1-releve-2.log` | 23:30:45 | **montage faux**, gardé : descripteurs berry `link:` (suffixe `::locator=`) et `patch:` mal liés |
+| `j1-releve-3.log` | 23:31:09 | **référence** |
+| `j1-hermeto-extraits-1.log` | 23:31:34 | corps des contrôles de version de Hermeto (P16) |
+| `j1-biblio-1.log` | 23:32:33 | **montage bruité**, gardé : données d'essai `parse_testcase.go` de Trivy lues comme du code |
+| `j1-biblio-2.log` | 23:33:12 | **montage en échec**, gardé : arrêt sur un fichier sans motif (`pipefail`) |
+| `j1-biblio-3.log` | 23:33:23 à 23:33:34 | **référence** |
+
+Chaque correction du script est annotée dans le script, avec le journal qu'elle corrige.
+
+## Corpus et Hermeto
+
+| N° | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| P1 | — | retirée par l'erratum de 23:16:56Z | sans objet |
+| P2 | toute entrée du registre npmjs porte une `integrity` sha512 ; aucune entrée git n'en porte | registre npmjs : 281 avec sha512, **8 sans** (`npm_multiple_packages/third_pkg`) ; git : 6 sans, **4 avec** sha512 ; en plus, 71 entrées d'un autre registre en **sha1** seul (`npm_yarn_registry_lockfile3`) | **démentie** (deux moitiés) |
+| P3 | moins de 20 % des entrées portent `license` | 81 sur 441, soit 18,4 % (de 0 % à 93 % selon le verrou) | tenue |
+| P4 | au moins un `Gemfile.lock` sans `CHECKSUMS` | 4 sur 6 sans | tenue |
+| P5 | le graphe tiré du verrou seul atteint toutes les entrées, dans chaque scénario | npm, pnpm, yarn 1, cargo, uv : 0 non atteinte. **yarn berry** : 7 verrous sur 11 gardent 1 à 3 entrées `patch:` non atteintes : les patchs intégrés de yarn (`~builtin<compat/typescript>`, `<compat/fsevents>`), qu'aucun descripteur du verrou ne nomme, et un patch de `ccto-wo-deps` que ni le verrou ni `resolutions` du `package.json` ne nomment (origine non établie) | **démentie pour berry** ; tenue pour les cinq autres |
+| P6 | checksums berry préfixés par une clé de cache (`10c0/`) ; au moins un verrou avec des entrées sans checksum | préfixe seulement dans 2 verrous sur 11 (`10/` pour cacheKey 10, `10c0/` pour cacheKey 10c0) ; les 8 de cacheKey 8 ont un hexadécimal nu. Entrées sans checksum : `workspace`, `link`, `patch`, `portal` | **démentie** sur la première moitié, tenue sur la seconde |
+| P7 | plus de lignes `/go.mod` que de lignes de zip | 110 contre 88 sur 21 `go.sum` ; 5 fichiers en ont strictement plus, les autres autant | tenue |
+| P8 | par paquet : adresse, empreinte, taille, dépôt ; ni licence ni paquet source | champs `url`, `checksum`, `size`, `repoid`, `name`, `evr` et **`sourcerpm`** ; aucune licence ; 3 entrées sans `checksum`, 1 sans `repoid` ; une section `source` (SRPM) dans `rpm_e2e_modularity` | **démentie** (paquet source présent) ; tenue pour la licence |
+| P16a | Hermeto refuse `lockfileVersion` 1 | refus si la version n'est pas 2 ou 3 (`javascript/npm/project.py`, l. 192 à 195) | tenue (lu) |
+| P16b | Hermeto accepte une version de verrou que `fermer.py` refuse, pour au moins un type | pnpm : toute version majeure 9 (`pnpm/project.py`, l. 137 et 138) contre `"9.0"` seul (`verrous/javascript.py`, l. 371) ; cargo : aucun contrôle de version chez Hermeto, qui s'en remet à cargo, contre 3 et 4 (`verrous/autres.py`, l. 82). npm et uv : mêmes versions. yarn : Hermeto contrôle la version de yarn (3 à 4, `yarn/main.py`, l. 275), pas celle du verrou | tenue (lu, aucun verrou essayé) |
+| P17 | npm : marques `dev`, `optional`, `devOptional` ; ni build ni test | `dev` 114, `optional` 5, `peer` 3, `devOptional` 0 ; aucune autre marque | tenue |
+| P18 | pnpm : `importers` séparés ; pas de portée par paquet indirect | `importers` : `dependencies`, `devDependencies`, `optionalDependencies` ; snapshots : `dependencies` et `optional` (1 cas) ; packages : sans portée | tenue |
+| P19 | yarn : aucune marque de développement | v1 : `version`, `resolved`, `integrity`, `uid`, `dependencies` ; berry : `dependenciesMeta` et `peerDependenciesMeta` (optionnel), aucune marque de développement | tenue |
+| P20 | `Cargo.lock` : aucune sorte de dépendance | champs `name`, `version`, `source`, `checksum`, `dependencies` | tenue |
+| P21 | `uv.lock` : groupes et extras écrits ; dépendances de construction absentes | aucun groupe ni extra dans les 3 verrous ; mais aucun des 3 `pyproject.toml` n'en déclare (0 ligne). Dépendances de construction : hors de `uv.lock` (`uv_e2e` a un `requirements-build.txt`) | **non tranchée** : le corpus n'exerce pas les groupes |
+| P22 | `Gemfile.lock` : aucun groupe | 0 ligne contenant « group » dans les 6 ; le `Gemfile` n'est pas lu | tenue pour le verrou |
+| P23 | `go.mod` et `go.sum` : aucune distinction build, test, exécution | seuls `// indirect` (36) et `toolchain` (2) | tenue |
+| P24 | maven-lockfile : une portée par dépendance | 1 190 artefacts sur 2 355 portent `scope` : `compile` 325, `runtime` 248, `test` 73, `provided` 544 ; les autres sont BOM, parents, greffons | tenue |
+| P25 | `requirements.txt` sans portée ; Hermeto lit la construction dans un fichier à part | options rencontrées : `--hash` (716) et `--index-url` (1) ; les autres comptes du journal sont des morceaux de noms de paquets pris par le motif. Hermeto : `requirements-build.txt` (`pip/main.py`, l. 72 et 584) | tenue |
+
+## Bibliothèques
+
+| N° | Prédiction | Mesuré (lu) | Verdict |
+|---|---|---|---|
+| P9 | x/mod a `modfile` et `module`, rien qui exporte MVS | paquets : `gosumcheck`, `modfile`, `module`, `semver`, `sumdb` (`dirhash`, `note`, `storage`, `tlog`), `zip` ; 0 dossier ni paquet `mvs` | tenue |
+| P10 | x/mod au plus 2 `require` ; cyclonedx-go au plus 5 | x/mod : 1 ; cyclonedx-go : 4 directs **et 5 indirects** | **démentie** pour cyclonedx-go (9 lignes `require`) ; tenue pour x/mod |
+| P11 | les lecteurs de Trivy (npm, pnpm, yarn, cargo, uv) rendent des arêtes | `DependsOn` rendu par les cinq (npm l. 212, pnpm l. 212, yarn l. 140, cargo l. 121 à 123, uv l. 202 à 204) | tenue |
+| P12 | au plus 2 sur 5 rendent l'empreinte du verrou | aucun motif d'empreinte dans les cinq lecteurs ; le type `Package` a pourtant `Digest` et `Digests` | tenue (0 sur 5) |
+| P13 | scalibr : empreinte ou arêtes pour au plus la moitié des types | empreinte : `requirements` seul (`--hash`, en métadonnée) ; arêtes : le type `Package` a `ParentIDs`, qu'aucun des 10 extracteurs lus ne remplit ; `generic` sans extracteur | tenue (1 sur 12) |
+| P14 | Trivy, Syft et scalibr ont chacun plus de 80 `require` directs | Trivy 126 (+349 indirects), Syft 99 (+240), **scalibr 76** (+109) | **démentie** (scalibr) |
+| P15 | aucun ne range ses lecteurs dans un module à part | aucun `go.mod` sous les dossiers des lecteurs ; ceux de Syft sont `.make/` et des données d'essai | tenue |
+
+**Bilan des prédictions** : 25 rendues (P2 à P15, P16a et P16b, P17 à P25 ; P1 retirée). Tenues : 18. Démenties : 6 (P2, P5 pour berry, P6, P8, P10 pour cyclonedx-go, P14). Non tranchée : 1 (P21). P16a et P16b sont tenues à la lecture du code seulement.
+
+## Ce que J1 établit pour la règle de choix du langage
+
+La règle proposée (additif du cadrage, 23:25:15Z) : Go si un lecteur existant rend, sans tirer tout son module, l'empreinte, les arêtes et la portée pour au moins N types.
+
+| Critère | Trivy v0.77.0 | osv-scalibr v0.5.4 | Syft v1.57.2 |
+|---|---|---|---|
+| Empreinte du verrou | 0 sur 5 lecteurs lus | 1 sur 10 extracteurs lus (`--hash` de pip) | non lu |
+| Arêtes | 5 sur 5 | 0 sur 10 | non lu |
+| Portée | `Dev` (booléen) et direct/indirect ; npm, pnpm, uv | `DepGroups` : npm, pnpm (`dev`), Maven (portée du POM) | non lu |
+| Sans tirer tout le module | non : aucun module à part (P15) ; 126 directs, 349 indirects | non : 76 directs, 109 indirects | non : 99 directs, 240 indirects |
+
+**Sur ces lectures, aucun des deux lecteurs relus ne remplit la règle**, quel que soit N ≥ 1 : aucun ne rend à la fois empreinte, arêtes et portée pour un même type, et aucun ne s'importe sans son module entier. Syft n'est pas lu (N). C'est une lecture par motifs, non un essai : un champ rempli ailleurs, hors des fichiers lus, n'est pas vu.
+
+**Ce que J1 établit pour la portée**, sur le corpus :
+- **Le verrou suffit** pour npm (développement, optionnel, pair), pnpm (dépendances directes de chaque `importer`) et Maven (portée par artefact, `test` compris).
+- **Le verrou ne suffit pas** pour yarn 1 et berry, cargo, bundler, Go et pip : la portée est dans le manifeste (`package.json`, `Cargo.toml`, `Gemfile`), dans le graphe des paquets (Go), ou dans des fichiers séparés (`requirements-build.txt`). Pour bundler, le `Gemfile` est du code Ruby : le lire, c'est la classe 4.
+- **Build et test** ne sont distingués que par Maven (`test`, `provided`) ; ailleurs, au mieux « développement ».
+- **uv** : non tranché, le corpus n'a aucun groupe.
+
+**Effets sur le cadrage** (à reporter, non reportés ici) :
+- P2 : 8 entrées du registre sans `integrity` et 71 en sha1 seul dans le corpus. Un outil strict les refuse, ou demande un complément relu : c'est la contrainte B du cadrage, confirmée sur les verrous de Hermeto lui-même.
+- P5 : pour yarn berry, le graphe tiré du verrou demande les règles de yarn (patchs intégrés). Le repli « depuis le verrou » de la section 4 n'est pas complet pour berry sans elles.
+- P8 : `sourcerpm` est dans le verrou rpm : le PURL `upstream=` s'écrit sans autre source.
+
+**Bornes** : un seul corpus (scénarios d'intégration de Hermeto, petits) ; lecture par motifs des bibliothèques, sur les fichiers des dossiers nommés seulement ; aucun lecteur exécuté ; Syft non lu.
+
+**Aucune recommandation** : les verdicts vont au conseiller, puis au propriétaire.

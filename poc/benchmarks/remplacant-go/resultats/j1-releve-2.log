@@ -1,0 +1,450 @@
+début 2026-12-03T23:30:45Z ; script 68c55a1c8d823486
+# J1 : archive de Hermeto contrôlée (b54a4c4fae6c89c3…) ; racine /home/gigi/.cache/supply-chain-argo-l3/hermeto
+
+## npm : package-lock.json et npm-shrinkwrap.json (P2, P3, P5, P17)
+multiple/scenarios/multiple_gomod_and_npm/in/npm-package/package-lock.json : lockfileVersion 3 ; drapeau dev 0 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 1 ; license 1 ; racine ou lien 1 ; registre npmjs / integrity sha512 1
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_aliased_deps/in/package-lock.json : lockfileVersion 3 ; drapeau dev 0 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 3 ; git / integrity sha512 1 ; license 1 ; racine ou lien 1 ; registre npmjs / integrity sha512 2
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_bundled_lockfile3/in/package-lock.json : lockfileVersion 3 ; drapeau dev 51 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 54 ; license 50 ; racine ou lien 1 ; registre npmjs / integrity sha512 4 ; sans resolved / integrity aucune 50
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_dev_optional_peer_deps/in/package-lock.json : lockfileVersion 3 ; autre https / integrity sha512 2 ; drapeau dev 4 ; drapeau devOptional 0 ; drapeau optional 5 ; drapeau peer 3 ; entrées 12 ; git / integrity aucune 2 ; license 10 ; racine ou lien 2 ; registre npmjs / integrity sha512 7 ; sans resolved / integrity aucune 1
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_multiple_dep_versions/in/package-lock.json : lockfileVersion 3 ; drapeau dev 1 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 4 ; git / integrity aucune 1 ; git / integrity sha512 2 ; license 3 ; racine ou lien 2 ; sans resolved / integrity aucune 1
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_multiple_packages/in/first_pkg/package-lock.json : lockfileVersion 3 ; autre https / integrity sha512 1 ; drapeau dev 58 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 65 ; git / integrity aucune 1 ; license 1 ; racine ou lien 1 ; registre npmjs / integrity sha512 63
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_multiple_packages/in/second_pkg/package-lock.json : lockfileVersion 3 ; drapeau dev 0 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 67 ; license 0 ; racine ou lien 1 ; registre npmjs / integrity sha512 67
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_multiple_packages/in/third_pkg/package-lock.json : lockfileVersion 3 ; autre https / integrity sha512 1 ; drapeau dev 0 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 11 ; file / integrity sha512 1 ; git / integrity aucune 1 ; license 2 ; racine ou lien 1 ; registre npmjs / integrity aucune 8
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_smoketest_lockfile2/in/package-lock.json : lockfileVersion 2 ; autre https / integrity sha512 1 ; drapeau dev 0 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 76 ; file / integrity sha512 1 ; git / integrity aucune 1 ; license 7 ; racine ou lien 6 ; registre npmjs / integrity sha512 68 ; sans resolved / integrity aucune 5
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_smoketest_lockfile3/in/package-lock.json : lockfileVersion 3 ; autre https / integrity sha512 1 ; drapeau dev 0 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 76 ; file / integrity sha512 1 ; git / integrity sha512 1 ; license 6 ; racine ou lien 6 ; registre npmjs / integrity sha512 68 ; sans resolved / integrity aucune 5
+    non atteintes depuis la racine : 0
+npm/scenarios/npm_yarn_registry_lockfile3/in/package-lock.json : lockfileVersion 3 ; autre https / integrity sha1 71 ; drapeau dev 0 ; drapeau devOptional 0 ; drapeau optional 0 ; drapeau peer 0 ; entrées 72 ; license 0 ; racine ou lien 1 ; registre npmjs / integrity sha512 1
+    non atteintes depuis la racine : 0
+TOTAL npm : autre https / integrity sha1 71 ; autre https / integrity sha512 6 ; drapeau dev 114 ; drapeau devOptional 0 ; drapeau optional 5 ; drapeau peer 3 ; entrées 441 ; file / integrity sha512 3 ; git / integrity aucune 6 ; git / integrity sha512 4 ; license 81 ; non atteintes 0 ; racine ou lien 23 ; registre npmjs / integrity aucune 8 ; registre npmjs / integrity sha512 281 ; sans resolved / integrity aucune 62
+
+## pnpm : pnpm-lock.yaml (P5, P18)
+pnpm/scenarios/pnpm_e2e_v10/in/pnpm-lock.yaml : lockfileVersion 9.0 ; importers ['.', 'packages/ui']
+    importer '.' : sections ['dependencies', 'devDependencies', 'optionalDependencies']
+    importer 'packages/ui' : sections ['dependencies']
+    clés des snapshots : {'dependencies': 2, 'optional': 1}
+    clés des packages : {'resolution': 11, 'version': 3, 'engines': 3, 'peerDependencies': 1, 'peerDependenciesMeta': 1, 'hasBin': 2}
+    snapshots non atteints depuis les importers : 0 sur 11
+pnpm/scenarios/pnpm_e2e_v11/in/pnpm-lock.yaml : lockfileVersion 9.0 ; importers ['.', 'packages/ui']
+    importer '.' : sections ['dependencies', 'devDependencies', 'optionalDependencies']
+    importer 'packages/ui' : sections ['dependencies']
+    clés des snapshots : {'dependencies': 2, 'optional': 1}
+    clés des packages : {'resolution': 11, 'version': 3, 'engines': 3, 'peerDependencies': 1, 'peerDependenciesMeta': 1, 'hasBin': 2}
+    snapshots non atteints depuis les importers : 0 sur 11
+
+## yarn : yarn.lock v1 et berry (P5, P6, P19)
+yarn/scenarios/yarn_correct_version_is_installed_by_corepack/in/yarn.lock : berry, __metadata {'version': '6'} ; 1 entrées ; préfixes des checksum {'aucun': 1} ; sans checksum 1 {'workspace': 1} ; champs {'version': 1, 'resolution': 1, 'languageName': 1, 'linkType': 1} ; racines 1 ; non atteintes 0
+yarn/scenarios/yarn_disallowed_protocols/in/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 158 entrées ; préfixes des checksum {'hex nu': 152, 'aucun': 6} ; sans checksum 6 {'link': 1, 'workspace': 3, 'patch': 1, 'portal': 1} ; champs {'version': 158, 'resolution': 158, 'dependencies': 79, 'checksum': 152, 'languageName': 158, 'linkType': 158, 'peerDependencies': 1, 'dependenciesMeta': 3, 'bin': 12, 'peerDependenciesMeta': 1, 'conditions': 3} ; racines 3 ; non atteintes 16 : ['ansi-regex-link@link:external-packages/ansi-regex::locator=berryscary%40workspace%3A.', 'ansi-regex@npm:^3.0.0', 'ccto-wo-deps@patch:ccto-wo-deps@https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz#./.yarn/patches/ccto-wo-deps-git@github.com-e0fce8c89c.patch::locator=berryscary%40workspace%3A.', 'fsevents@npm:^2.3.2']
+yarn/scenarios/yarn_e2e/in/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 158 entrées ; préfixes des checksum {'hex nu': 151, 'aucun': 7} ; sans checksum 7 {'link': 2, 'workspace': 3, 'patch': 1, 'portal': 1} ; champs {'version': 158, 'resolution': 158, 'dependencies': 79, 'checksum': 151, 'languageName': 158, 'linkType': 158, 'peerDependencies': 1, 'dependenciesMeta': 3, 'bin': 12, 'peerDependenciesMeta': 1, 'conditions': 3} ; racines 3 ; non atteintes 16 : ['ansi-regex-link@link:external-packages/ansi-regex::locator=berryscary%40workspace%3A.', 'ansi-regex@npm:^3.0.0', 'ccto-wo-deps@patch:ccto-wo-deps@https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz#./.yarn/patches/ccto-wo-deps-git@github.com-e0fce8c89c.patch::locator=berryscary%40workspace%3A.', 'fsevents@npm:^2.3.2']
+yarn/scenarios/yarn_e2e_multiple_packages/in/first-pkg/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 71 entrées ; préfixes des checksum {'hex nu': 70, 'aucun': 1} ; sans checksum 1 {'workspace': 1} ; champs {'version': 71, 'resolution': 71, 'dependencies': 28, 'checksum': 70, 'languageName': 71, 'linkType': 71, 'peerDependenciesMeta': 1, 'bin': 1} ; racines 1 ; non atteintes 0
+yarn/scenarios/yarn_e2e_multiple_packages/in/second-pkg/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 71 entrées ; préfixes des checksum {'hex nu': 70, 'aucun': 1} ; sans checksum 1 {'workspace': 1} ; champs {'version': 71, 'resolution': 71, 'dependencies': 28, 'checksum': 70, 'languageName': 71, 'linkType': 71, 'peerDependenciesMeta': 1, 'bin': 1} ; racines 1 ; non atteintes 0
+yarn/scenarios/yarn_e2e_workspace_focus/in/yarn.lock : berry, __metadata {'version': '9', 'cacheKey': '10c0'} ; 11 entrées ; préfixes des checksum {'aucun': 5, '10c0/': 6} ; sans checksum 5 {'workspace': 5} ; champs {'version': 11, 'resolution': 11, 'dependencies': 6, 'languageName': 11, 'linkType': 11, 'checksum': 6, 'bin': 1, 'peerDependencies': 1} ; racines 5 ; non atteintes 0
+yarn/scenarios/yarn_git_resolve_permissive/in/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 156 entrées ; préfixes des checksum {'hex nu': 149, 'aucun': 7} ; sans checksum 7 {'link': 2, 'workspace': 3, 'patch': 1, 'portal': 1} ; champs {'version': 156, 'resolution': 156, 'dependencies': 77, 'checksum': 149, 'languageName': 156, 'linkType': 156, 'peerDependencies': 1, 'dependenciesMeta': 3, 'bin': 12, 'peerDependenciesMeta': 1, 'conditions': 3} ; racines 3 ; non atteintes 123 : ['@isaacs/cliui@npm:^8.0.2', '@npmcli/fs@npm:^3.1.0', '@pkgjs/parseargs@npm:^0.11.0', '@tootallnate/once@npm:2']
+yarn/scenarios/yarn_immutable_installs/in/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 158 entrées ; préfixes des checksum {'hex nu': 151, 'aucun': 7} ; sans checksum 7 {'link': 2, 'workspace': 3, 'patch': 1, 'portal': 1} ; champs {'version': 158, 'resolution': 158, 'dependencies': 79, 'checksum': 151, 'languageName': 158, 'linkType': 158, 'peerDependencies': 1, 'dependenciesMeta': 3, 'bin': 12, 'peerDependenciesMeta': 1, 'conditions': 3} ; racines 3 ; non atteintes 16 : ['ansi-regex-link@link:external-packages/ansi-regex::locator=berryscary%40workspace%3A.', 'ansi-regex@npm:^3.0.0', 'ccto-wo-deps@patch:ccto-wo-deps@https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz#./.yarn/patches/ccto-wo-deps-git@github.com-e0fce8c89c.patch::locator=berryscary%40workspace%3A.', 'fsevents@npm:^2.3.2']
+yarn/scenarios/yarn_incorrect_checksum/in/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 4 entrées ; préfixes des checksum {'aucun': 2, 'hex nu': 2} ; sans checksum 2 {'workspace': 2} ; champs {'version': 4, 'resolution': 4, 'dependencies': 1, 'bin': 3, 'languageName': 4, 'linkType': 4, 'checksum': 2} ; racines 2 ; non atteintes 1 : ['typescript@patch:typescript@^5.1.6#~builtin<compat/typescript>']
+yarn/scenarios/yarn_missing_lockfile/in/yarn.lock : berry, __metadata {'version': '6', 'cacheKey': '8'} ; 158 entrées ; préfixes des checksum {'hex nu': 151, 'aucun': 7} ; sans checksum 7 {'link': 2, 'workspace': 3, 'patch': 1, 'portal': 1} ; champs {'version': 158, 'resolution': 158, 'dependencies': 79, 'checksum': 151, 'languageName': 158, 'linkType': 158, 'peerDependencies': 1, 'dependenciesMeta': 3, 'bin': 12, 'peerDependenciesMeta': 1, 'conditions': 3} ; racines 3 ; non atteintes 16 : ['ansi-regex-link@link:external-packages/ansi-regex::locator=berryscary%40workspace%3A.', 'ansi-regex@npm:^3.0.0', 'ccto-wo-deps@patch:ccto-wo-deps@https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz#./.yarn/patches/ccto-wo-deps-git@github.com-e0fce8c89c.patch::locator=berryscary%40workspace%3A.', 'fsevents@npm:^2.3.2']
+yarn/scenarios/yarn_v4/in/yarn.lock : berry, __metadata {'version': '8', 'cacheKey': '10'} ; 158 entrées ; préfixes des checksum {'10/': 151, 'aucun': 7} ; sans checksum 7 {'link': 2, 'workspace': 3, 'patch': 1, 'portal': 1} ; champs {'version': 158, 'resolution': 158, 'dependencies': 79, 'checksum': 151, 'languageName': 158, 'linkType': 158, 'peerDependencies': 1, 'dependenciesMeta': 3, 'bin': 12, 'peerDependenciesMeta': 1, 'conditions': 3} ; racines 3 ; non atteintes 16 : ['ansi-regex-link@link:external-packages/ansi-regex::locator=berryscary%40workspace%3A.', 'ansi-regex@npm:^3.0.0', 'ccto-wo-deps@patch:ccto-wo-deps@https://github.com/hermetoproject/integration-tests/archive/b7dacdbf112ce0ea17a75c389e9e0f2f70f5be81.tar.gz#./.yarn/patches/ccto-wo-deps-git@github.com-e0fce8c89c.patch::locator=berryscary%40workspace%3A.', 'fsevents@npm:^2.3.2']
+yarn_classic/scenarios/yarn_classic_corepack_ignored/in/yarn.lock : v1 ; 0 entrées ; sans integrity 0 ; résolu {} ; champs {} ; sections {} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_e2e/in/yarn.lock : v1 ; 57 entrées ; sans integrity 5 ; résolu {'sha1 #': 56, 'sans #': 1} ; champs {'version': 57, 'resolved': 56, 'integrity': 52, 'uid': 1} ; sections {'dependencies': 22} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_e2e_multiple_packages/in/first-pkg/yarn.lock : v1 ; 72 entrées ; sans integrity 0 ; résolu {'sha1 #': 72} ; champs {'version': 72, 'resolved': 72, 'integrity': 72} ; sections {'dependencies': 28} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_e2e_multiple_packages/in/second-pkg/yarn.lock : v1 ; 72 entrées ; sans integrity 0 ; résolu {'sha1 #': 72} ; champs {'version': 72, 'resolved': 72, 'integrity': 72} ; sections {'dependencies': 28} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_invalid_checksum/in/yarn.lock : v1 ; 57 entrées ; sans integrity 4 ; résolu {'sha1 #': 57} ; champs {'version': 57, 'resolved': 57, 'integrity': 53} ; sections {'dependencies': 23} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_lifecycle_scripts/in/yarn.lock : v1 ; 0 entrées ; sans integrity 0 ; résolu {} ; champs {} ; sections {} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_offline_mirror_collision/in/yarn.lock : v1 ; 2 entrées ; sans integrity 2 ; résolu {'sha1 #': 2} ; champs {'version': 2, 'resolved': 2} ; sections {} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_updating_frozen_lockfile_fails/in/yarn.lock : v1 ; 57 entrées ; sans integrity 4 ; résolu {'sha1 #': 57} ; champs {'version': 57, 'resolved': 57, 'integrity': 53} ; sections {'dependencies': 23} ; non atteintes 0
+yarn_classic/scenarios/yarn_classic_yarn_path_ignored/in/yarn.lock : v1 ; 0 entrées ; sans integrity 0 ; résolu {} ; champs {} ; sections {} ; non atteintes 0
+
+## cargo : Cargo.lock (P5, P20)
+cargo/scenarios/cargo_e2e/in/Cargo.lock : version 3 ; 92 paquets ; champs {'name': 92, 'version': 92, 'source': 88, 'checksum': 84, 'dependencies': 44} ; du dehors sans checksum 4 ; non atteints depuis les paquets sans source 0
+cargo/scenarios/cargo_just_a_crate_dependency/in/Cargo.lock : version 4 ; 7 paquets ; champs {'name': 7, 'version': 7, 'source': 6, 'checksum': 6, 'dependencies': 3} ; du dehors sans checksum 0 ; non atteints depuis les paquets sans source 0
+cargo/scenarios/cargo_just_a_git_dependency/in/Cargo.lock : version 4 ; 2 paquets ; champs {'name': 2, 'version': 2, 'dependencies': 1, 'source': 1} ; du dehors sans checksum 1 ; non atteints depuis les paquets sans source 0
+cargo/scenarios/cargo_mixed_git_crate_dependency/in/Cargo.lock : version 4 ; 3 paquets ; champs {'name': 3, 'version': 3, 'source': 2, 'checksum': 1, 'dependencies': 1} ; du dehors sans checksum 1 ; non atteints depuis les paquets sans source 0
+cargo/scenarios/cargo_uses_resolver_v3/in/Cargo.lock : version 4 ; 2 paquets ; champs {'name': 2, 'version': 2, 'source': 1, 'checksum': 1, 'dependencies': 1} ; du dehors sans checksum 0 ; non atteints depuis les paquets sans source 0
+
+## uv : uv.lock (P5, P21)
+pip/scenarios/pip_e2e_rust_extensions/in/uv.lock : {'version': 1, 'revision': 3, 'requires-python': '>=3.12'} ; 5 paquets ; sources {'registry': 3, 'url': 1, 'virtual': 1} ; champs {'name': 5, 'version': 5, 'source': 5, 'dependencies': 4, 'sdist': 4, 'wheels': 3, 'metadata': 2} ; non atteints depuis les projets 0
+    cryptography : metadata, clés ['provides-extras', 'requires-dist']
+    integration-tests : metadata, clés ['requires-dist']
+uv/scenarios/uv_e2e/in/uv.lock : {'version': 1, 'revision': 3, 'requires-python': '>=3.12'} ; 4 paquets ; sources {'registry': 1, 'git': 1, 'url': 1, 'editable': 1} ; champs {'name': 4, 'version': 4, 'source': 4, 'sdist': 2, 'wheels': 1, 'dependencies': 1, 'metadata': 1} ; non atteints depuis les projets 0
+    uv-e2e : metadata, clés ['requires-dist']
+uv/scenarios/uv_sdist_only_sources/in/uv.lock : {'version': 1, 'revision': 3, 'requires-python': '>=3.12'} ; 5 paquets ; sources {'registry': 1, 'git': 1, 'path': 1, 'url': 1, 'editable': 1} ; champs {'name': 5, 'version': 5, 'source': 5, 'sdist': 3, 'wheels': 1, 'dependencies': 1, 'metadata': 1} ; non atteints depuis les projets 0
+    uv-sdist-sources : metadata, clés ['requires-dist']
+
+## bundler : Gemfile.lock (P4, P22)
+bundler/scenarios/bundler_checksum_mismatch/in/Gemfile.lock : sections ['GEM', 'PLATFORMS', 'DEPENDENCIES', 'CHECKSUMS', 'BUNDLED WITH'] ; lignes contenant « group » 0
+bundler/scenarios/bundler_e2e_missing_gemspec/in/Gemfile.lock : sections ['GIT', 'GEM', 'GEM', 'PLATFORMS', 'DEPENDENCIES', 'BUNDLED WITH'] ; lignes contenant « group » 0
+bundler/scenarios/bundler_e2e_ruby33/in/Gemfile.lock : sections ['GIT', 'PATH', 'PATH', 'GEM', 'GEM', 'PLATFORMS', 'DEPENDENCIES', 'CHECKSUMS', 'BUNDLED WITH'] ; lignes contenant « group » 0
+bundler/scenarios/bundler_e2e_ruby33/in/quux/Gemfile.lock : sections ['GEM', 'PLATFORMS', 'DEPENDENCIES', 'BUNDLED WITH'] ; lignes contenant « group » 0
+bundler/scenarios/bundler_missing_gemfile/in/Gemfile.lock : sections ['GIT', 'PATH', 'GEM', 'GEM', 'PLATFORMS', 'DEPENDENCIES', 'BUNDLED WITH'] ; lignes contenant « group » 0
+bundler/scenarios/bundler_missing_git_revision/in/Gemfile.lock : sections ['GIT', 'PATH', 'GEM', 'GEM', 'PLATFORMS', 'DEPENDENCIES', 'BUNDLED WITH'] ; lignes contenant « group » 0
+
+## gomod : go.sum et go.mod (P7, P23)
+gomod/scenarios/gomod_correct_vendor_in_submodule_passes_vendor_check/in/submodule/go.sum : zip 4 ; /go.mod 4
+gomod/scenarios/gomod_correct_vendor_passes_vendor_check/in/go.sum : zip 3 ; /go.mod 3
+gomod/scenarios/gomod_e2e_1_18/in/go.sum : zip 8 ; /go.mod 14
+gomod/scenarios/gomod_e2e_1_21/in/go.sum : zip 8 ; /go.mod 14
+gomod/scenarios/gomod_e2e_1_22_workspace_vendoring/in/echo/go.sum : zip 16 ; /go.mod 19
+gomod/scenarios/gomod_e2e_1_22_workspace_vendoring/in/hello/go.sum : zip 1 ; /go.mod 1
+gomod/scenarios/gomod_e2e_1_22_workspace_vendoring/in/hi/hiii/go.sum : zip 1 ; /go.mod 1
+gomod/scenarios/gomod_e2e_multiple_modules/in/eggs-module/go.sum : zip 3 ; /go.mod 3
+gomod/scenarios/gomod_e2e_multiple_modules/in/spam-module/go.sum : zip 3 ; /go.mod 3
+gomod/scenarios/gomod_e2e_vendor_nonvendor_module_mix_ordering_1/in/non-vendored-module/go.sum : zip 1 ; /go.mod 1
+gomod/scenarios/gomod_e2e_vendor_nonvendor_module_mix_ordering_1/in/vendored-module/go.sum : zip 1 ; /go.mod 1
+gomod/scenarios/gomod_empty_vendor_fails_vendor_check/in/go.sum : zip 3 ; /go.mod 3
+gomod/scenarios/gomod_missing_checksums/in/eggs-module/go.sum : zip 1 ; /go.mod 1
+gomod/scenarios/gomod_missing_checksums/in/spam-module/go.sum : zip 2 ; /go.mod 2
+gomod/scenarios/gomod_with_deps/in/go.sum : zip 3 ; /go.mod 3
+gomod/scenarios/gomod_workspaces/in/workspace_modules/echo/go.sum : zip 14 ; /go.mod 15
+gomod/scenarios/gomod_workspaces/in/workspace_modules/hello/go.sum : zip 1 ; /go.mod 1
+gomod/scenarios/gomod_workspaces/in/workspace_modules/hi/hiii/go.sum : zip 1 ; /go.mod 1
+gomod/scenarios/gomod_wrong_vendor_fails_vendor_check/in/go.sum : zip 4 ; /go.mod 4
+gomod/scenarios/gomod_wrong_vendor_in_submodule_fails_vendor_check/in/submodule/go.sum : zip 4 ; /go.mod 4
+multiple/scenarios/multiple_gomod_and_npm/in/gomod-package/go.sum : zip 6 ; /go.mod 12
+TOTAL go.sum : 21 fichiers ; zip 88 ; /go.mod 110 ; fichiers où /go.mod > zip : 5
+commentaires et directives des go.mod (hors lignes de commentaire seules) : {'indirect': 36, 'directive toolchain': 2}
+
+## rpm : rpms.lock.yaml (P8)
+multiple/scenarios/multiple_gomod_and_npm/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 117}
+pip/scenarios/pip_e2e_rust_extensions/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 108}
+rpm/scenarios/rpm_dnf_tls_client_auth/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 1}
+rpm/scenarios/rpm_e2e/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 4}
+rpm/scenarios/rpm_e2e_modularity/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 5, 'source : checksum,evr,name,repoid,size,url': 3, 'module_metadata : checksum,repoid,size,url': 1}
+rpm/scenarios/rpm_missing_checksum/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : evr,name,repoid,size,sourcerpm,url': 1}
+rpm/scenarios/rpm_multiple_archs/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 2}
+rpm/scenarios/rpm_multiple_packages/in/another-project/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 3}
+rpm/scenarios/rpm_multiple_packages/in/this-project/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 2, 'packages : evr,name,repoid,size,sourcerpm,url': 1}
+rpm/scenarios/rpm_multiple_packages_summary/in/another-project/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 3}
+rpm/scenarios/rpm_multiple_packages_summary/in/this-project/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 2, 'packages : evr,name,repoid,size,sourcerpm,url': 1}
+rpm/scenarios/rpm_repo_file/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 2, 'packages : checksum,evr,name,size,sourcerpm,url': 1}
+rpm/scenarios/rpm_repo_metadata_compression_type/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 32}
+rpm/scenarios/rpm_unexpected_size/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 1}
+rpm/scenarios/rpm_unmatched_checksum/in/rpms.lock.yaml : lockfileVersion 1 ; {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 1}
+TOTAL rpm : {'packages : checksum,evr,name,repoid,size,sourcerpm,url': 283, 'source : checksum,evr,name,repoid,size,url': 3, 'module_metadata : checksum,repoid,size,url': 1, 'packages : evr,name,repoid,size,sourcerpm,url': 3, 'packages : checksum,evr,name,size,sourcerpm,url': 1}
+
+## maven : lockfile.json (P24)
+maven/scenarios/maven_e2e/in/lockfile.json : clés de tête ['artifactId', 'boms', 'dependencies', 'groupId', 'lockFileVersion', 'mavenExtensions', 'mavenPlugins', 'metaData', 'pom', 'version']
+    clés des artefacts {'artifactId': 2355, 'groupId': 2355, 'version': 2355, 'pom': 1, 'lockFileVersion': 1, 'dependencies': 10, 'mavenPlugins': 1, 'mavenExtensions': 1, 'metaData': 1, 'boms': 1349, 'relativePath': 1, 'checksumAlgorithm': 2354, 'checksum': 2354, 'parent': 1586, 'resolved': 2353, 'repositoryId': 2353, 'scope': 1190, 'selectedVersion': 1190, 'included': 1190, 'id': 1190, 'children': 1190, 'parentPom': 411, 'classifier': 5} ; valeurs de scope {'None': 1165, 'compile': 325, 'runtime': 248, 'test': 73, 'provided': 544}
+
+## pip : requirements*.txt (P25)
+pip/scenarios/pip_binary_exclusions/in/requirements.txt : 9 lignes
+pip/scenarios/pip_custom_index/in/requirements.txt : 4 lignes
+pip/scenarios/pip_e2e/in/requirements.txt : 5 lignes
+pip/scenarios/pip_e2e_rust_extensions/in/requirements.txt : 93 lignes
+pip/scenarios/pip_e2e_wheels/in/requirements.txt : 178 lignes
+pip/scenarios/pip_local_path/in/requirements.txt : 1 lignes
+pip/scenarios/pip_missing_hashes/in/requirements.txt : 5 lignes
+pip/scenarios/pip_multiple_packages/in/first/requirements.txt : 3 lignes
+pip/scenarios/pip_multiple_packages/in/second/requirements.txt : 3 lignes
+pip/scenarios/pip_no_metadata/in/requirements.txt : 12 lignes
+pip/scenarios/pip_no_metadata/in/subpath1/subpath2/requirements.txt : 88 lignes
+pip/scenarios/pip_no_sdists/in/requirements.txt : 178 lignes
+pip/scenarios/pip_no_wheels/in/requirements.txt : 4 lignes
+pip/scenarios/pip_rust_dependency_unusual_cargo_toml_location/in/requirements.txt : 3 lignes
+pip/scenarios/pip_rust_extension_lock_and_config_mismatch_permissive/in/requirements.txt : 77 lignes
+pip/scenarios/pip_yanked/in/requirements.txt : 6 lignes
+pip/scenarios/pip_e2e/in/requirements-build.txt : 3 lignes
+pip/scenarios/pip_e2e_rust_extensions/in/requirements-build.txt : 112 lignes
+uv/scenarios/uv_e2e/in/requirements-build.txt : 6 lignes
+options rencontrées : {'--hash': 716, '--index-url': 1, '-proxy': 1, '-client': 1, '-py': 2, '-data-server': 2, '-normalizer': 2, '-core': 4, '-version': 1, '-rust': 1, '-scm': 1, '-extensions': 1}
+
+## Hermeto 0.64.0 : versions de verrou acceptées (P16) et requirements-build (P25), lignes relevées
+cargo/main.py:15: LockfileNotFound,
+cargo/main.py:42: lockfile_was_generated: bool
+cargo/main.py:45: class PackageWithCorruptLockfileRejected(PackageRejected):
+cargo/main.py:48: _exit_error: ClassVar[ExitError] = ExitError.ERR_PACKAGE_WITH_CORRUPT_LOCKFILE_REJECTED
+cargo/main.py:71: _verify_lockfile_is_present(package_dir)
+cargo/main.py:83: if vendor_result.lockfile_was_generated:
+cargo/main.py:97: def _verify_lockfile_is_present(package_dir: RootedPath) -> None:
+cargo/main.py:100: lockfile = package_dir.path / "Cargo.lock"
+cargo/main.py:101: if lockfile.exists():
+cargo/main.py:107: raise LockfileNotFound(
+cargo/main.py:108: lockfile,
+cargo/main.py:109: solution=f"Cargo.lock not found in {package_dir}, run `cargo generate-lockfile` or use permissive mode",
+cargo/main.py:166: update_cargo_lock_cmd = ["cargo", "generate-lockfile"]
+cargo/main.py:169: return CargoVendorResult(config_template=stdout, lockfile_was_generated=False)
+cargo/main.py:177: # Since Cargo version 1.93.0, the error message for an unsynchronized lockfile has changed.
+cargo/main.py:189: # Extract env from params if present to pass to cargo generate-lockfile
+cargo/main.py:195: return CargoVendorResult(config_template=stdout, lockfile_was_generated=True)
+cargo/main.py:197: raise PackageWithCorruptLockfileRejected(str(package_dir))
+cargo/main.py:210: text = f"{APP_NAME}:permissive-mode:cargo:generated-lockfile"
+cargo/resolver.py:171: parsed_lockfile = _parse_toml_project_file(package_dir.path / "Cargo.lock")
+cargo/resolver.py:173: all_packages = parsed_lockfile.get("package", [])
+javascript/metayarn.py:3: from hermeto.core.errors import LockfileNotFound
+javascript/metayarn.py:9: from hermeto.core.package_managers.javascript.yarn_classic.main import NotV1Lockfile
+javascript/metayarn.py:25: except (LockfileNotFound, NotV1Lockfile) as e:
+javascript/npm/project.py:15: InvalidLockfileFormat,
+javascript/npm/project.py:18: UnsupportedFeature,
+javascript/npm/project.py:119: # In v2+ lockfiles, direct dependencies do have "inBundle": true if they are to be
+javascript/npm/project.py:143: def __init__(self, lockfile_path: RootedPath, lockfile_data: dict[str, Any]) -> None:
+javascript/npm/project.py:146: self._lockfile_path = lockfile_path
+javascript/npm/project.py:147: self._lockfile_data = lockfile_data
+javascript/npm/project.py:161: def lockfile_data(self) -> dict[str, Any]:
+javascript/npm/project.py:163: return self._lockfile_data
+javascript/npm/project.py:168: "packages" not in self._lockfile_data
+javascript/npm/project.py:169: or "" not in self._lockfile_data["packages"]
+javascript/npm/project.py:170: or "workspaces" not in self._lockfile_data["packages"][""]
+javascript/npm/project.py:174: main_package_workspaces = self._lockfile_data["packages"][""]["workspaces"]
+javascript/npm/project.py:183: pkg_path = self._lockfile_path.join_within_root("..")
+javascript/npm/project.py:187: def from_file(cls, lockfile_path: RootedPath) -> "PackageLock":
+javascript/npm/project.py:189: lockfile_data = _load_json_file(lockfile_path.path)
+javascript/npm/project.py:191: lockfile_version = lockfile_data.get("lockfileVersion")
+javascript/npm/project.py:192: if lockfile_version not in (2, 3):
+javascript/npm/project.py:193: raise UnsupportedFeature(
+javascript/npm/project.py:194: f"lockfileVersion {lockfile_version} from {lockfile_path} is not supported. lockfileVersion 1 was deprecated.",
+javascript/npm/project.py:195: solution="Please use a supported lockfileVersion, which are versions 2 and 3",
+javascript/npm/project.py:198: return cls(lockfile_path, lockfile_data)
+javascript/npm/project.py:203: abspath=self._lockfile_path.path.resolve(),
+javascript/npm/project.py:204: template=json.dumps(self._lockfile_data, indent=2) + "\n",
+javascript/npm/project.py:219: for package_path, package_data in self._lockfile_data.get("packages", {}).items():
+javascript/npm/project.py:221: # for elsewhere in the lockfile
+javascript/npm/project.py:242: name = self._lockfile_data.get("name")
+javascript/npm/project.py:245: version = self._lockfile_data.get("version")
+javascript/npm/project.py:276: missing_hash_in_file = Path(self._lockfile_path.subpath_from_root)
+javascript/npm/project.py:390: raise InvalidLockfileFormat(
+javascript/npm/project.py:391: lockfile_path=file_path,
+javascript/npm/resolver.py:15: from hermeto.core.errors import LockfileNotFound, MissingChecksum, PackageRejected
+javascript/npm/resolver.py:263: raise LockfileNotFound(
+javascript/npm/resolver.py:267: "checked in to the repository, or the supplied lockfile path is correct."
+javascript/npm/utils.py:15: """Normalize the resolved URL format used in npm lockfiles."""
+javascript/package_json.py:7: from hermeto.core.errors import InvalidLockfileFormat, LockfileNotFound
+javascript/package_json.py:22: raise LockfileNotFound(
+javascript/package_json.py:31: raise InvalidLockfileFormat(
+javascript/package_json.py:32: lockfile_path=path,
+javascript/pnpm/main.py:46: lockfile = PnpmLock.from_dir(project_dir.path)
+javascript/pnpm/main.py:47: packages, updated_lockfile = _resolve_pnpm_project(deps_dir, lockfile)
+javascript/pnpm/main.py:48: project_files.append(updated_lockfile)
+javascript/pnpm/main.py:50: components.extend(generate_sbom_components(project_dir, packages, lockfile))
+javascript/pnpm/main.py:57: # https://pnpm.io/blog/releases/11.3#trustlockfile
+javascript/pnpm/main.py:59: EnvironmentVariable(name="PNPM_CONFIG_TRUST_LOCKFILE", value="true"),
+javascript/pnpm/main.py:67: deps_dir: Path, lockfile: PnpmLock
+javascript/pnpm/main.py:70: packages = parse_packages(lockfile)
+javascript/pnpm/main.py:71: log.info("Parsed %d packages from %s", len(packages), lockfile.path)
+javascript/pnpm/main.py:74: return packages, _prepare_lockfile_for_hermetic_build(lockfile, non_local)
+javascript/pnpm/main.py:124: def _prepare_lockfile_for_hermetic_build(
+javascript/pnpm/main.py:125: lockfile: PnpmLock, packages: list[PnpmPackage]
+javascript/pnpm/main.py:127: lockfile_copy = copy.deepcopy(lockfile)
+javascript/pnpm/main.py:130: data = lockfile_copy.packages[package.id]
+javascript/pnpm/main.py:138: abspath=lockfile_copy.path, template=yaml.safe_dump(lockfile_copy.data, sort_keys=False)
+javascript/pnpm/project.py:10: from hermeto.core.errors import InvalidLockfileFormat, LockfileNotFound, UnsupportedFeature
+javascript/pnpm/project.py:24: _ensure_lockfile_version_is_supported(self)
+javascript/pnpm/project.py:30: raise LockfileNotFound(
+javascript/pnpm/project.py:38: raise InvalidLockfileFormat(
+javascript/pnpm/project.py:73: # For JSR dependencies, version is not a semver, it's the full lockfile package ID.
+javascript/pnpm/project.py:91: # FIXME: Non-registry dependencies may lack the integrity field in lockfiles generated by pnpm v10.
+javascript/pnpm/project.py:97: # Once pnpm v10 is EOL and unsupported by Hermeto, integrity should be required.
+javascript/pnpm/project.py:127: def _ensure_lockfile_version_is_supported(lockfile: PnpmLock) -> None:
+javascript/pnpm/project.py:128: """Ensure Hermeto supports the lockfile version in the pnpm-lock.yaml file."""
+javascript/pnpm/project.py:129: raw_version = str(lockfile.get("lockfileVersion", ""))
+javascript/pnpm/project.py:131: raise InvalidLockfileFormat(
+javascript/pnpm/project.py:132: lockfile.path,
+javascript/pnpm/project.py:134: solution="The pnpm-lock.yaml file must contain a lockfileVersion field.",
+javascript/pnpm/project.py:139: raise UnsupportedFeature(f"Unsupported lockfileVersion: '{raw_version}'")
+javascript/pnpm/project.py:142: def parse_packages(lockfile: PnpmLock) -> list[PnpmPackage]:
+javascript/pnpm/project.py:146: for id, data in lockfile.packages.items():
+javascript/pnpm/resolver.py:13: from hermeto.core.errors import LockfileNotFound, NotAGitRepo, PackageRejected
+javascript/pnpm/resolver.py:40: project_dir: RootedPath, packages: list[PnpmPackage], lockfile: PnpmLock
+javascript/pnpm/resolver.py:57: *_create_dependency_components(packages, vcs_qualifiers, lockfile, workspace_data),
+javascript/pnpm/resolver.py:64: lockfile: PnpmLock,
+javascript/pnpm/resolver.py:70: non_dev_dependencies = _find_non_dev_dependencies(lockfile)
+javascript/pnpm/resolver.py:182: except LockfileNotFound:
+javascript/pnpm/resolver.py:219: def _find_non_dev_dependencies(lockfile: PnpmLock) -> set[str]:
+javascript/pnpm/resolver.py:226: seen = set(lockfile.direct_dependencies)
+javascript/pnpm/resolver.py:231: current_snapshot = lockfile.snapshots.get(current_id, {})
+javascript/pnpm/resolver.py:243: # the «packages» section of the lockfile. See:
+javascript/yarn/locators.py:11: from hermeto.core.errors import UnexpectedFormat, UnsupportedFeature
+javascript/yarn/locators.py:169: :raises UnsupportedFeature: if the locator has a type that we don't support
+javascript/yarn/locators.py:179: raise UnsupportedFeature(
+javascript/yarn/locators.py:184: # Locators that still carry a commit here are unsupported forms (e.g. workspace
+javascript/yarn/locators.py:186: raise UnsupportedFeature(
+javascript/yarn/locators.py:189: "Plain Git dependencies are supported with --mode=permissive. "
+javascript/yarn/locators.py:191: "inside the cloned repository are not supported."
+javascript/yarn/locators.py:249: raise UnsupportedFeature(
+javascript/yarn/locators.py:276: raise UnsupportedFeature(
+javascript/yarn/main.py:83: ignore (non-git, unparseable, supported npm/tarball patches), or raises for
+javascript/yarn/main.py:84: unsupported git forms.
+javascript/yarn/main.py:88: :raises UnsupportedFeature: if the resolution is a patched git dep or selects a
+javascript/yarn/main.py:111: # Raises UnsupportedFeature for #workspace=…&commit=…
+javascript/yarn/main.py:125: """Raise if the resolution is unsupported; discard the parsed locator."""
+javascript/yarn/main.py:203: git_deps = _parse_lockfile_git_deps(project)
+javascript/yarn/main.py:205: # Reject before mutating yarnrc / the lockfile when git deps need permissive mode.
+javascript/yarn/main.py:209: "because the lockfile must be modified to reference local tarballs."
+javascript/yarn/main.py:226: # lockfile with local tarball references) and then resolve (to parse
+javascript/yarn/main.py:227: # package data from the now-modified lockfile).
+javascript/yarn/main.py:233: project_files.append(_build_lockfile_project_file(project, output_dir))
+javascript/yarn/main.py:277: f"Unsupported Yarn version '{version}' detected",
+javascript/yarn/main.py:376: Yarn refuses to change the lockfile when enableImmutableInstalls is true
+javascript/yarn/main.py:413: filename = project.yarn_rc.get("lockfileFilename", "yarn.lock")
+javascript/yarn/main.py:414: lockfile = project.source_dir.join_within_root(filename)
+javascript/yarn/main.py:415: content = lockfile.path.read_text()
+javascript/yarn/main.py:417: run_yarn_cmd(["install", "--mode", "update-lockfile"], project.source_dir)
+javascript/yarn/main.py:424: lockfile.path.write_text(content)
+javascript/yarn/main.py:529: def _parse_lockfile_git_deps(project: Project) -> list[GitDep]:
+javascript/yarn/main.py:532: Loads the lockfile from disk, then delegates classification to
+javascript/yarn/main.py:533: ``_git_deps_from_lockfile``.
+javascript/yarn/main.py:537: :raises UnsupportedFeature: if a patched or workspace-selecting git dep is found.
+javascript/yarn/main.py:539: with project.lockfile_path.path.open("r") as f:
+javascript/yarn/main.py:540: lockfile_data: dict[str, Any] = yaml.safe_load(f) or {}
+javascript/yarn/main.py:541: return _git_deps_from_lockfile(lockfile_data)
+javascript/yarn/main.py:544: def _git_deps_from_lockfile(lockfile_data: dict[str, Any]) -> list[GitDep]:
+javascript/yarn/main.py:548: unsupported variants (patched git deps, workspace+commit) so Hermeto never
+javascript/yarn/main.py:549: rewrites ``resolutions`` over them. Supported npm/tarball patches are ignored.
+javascript/yarn/main.py:551: :param lockfile_data: parsed yarn.lock contents.
+javascript/yarn/main.py:553: :raises UnsupportedFeature: if a patched or workspace-selecting git dep is found.
+javascript/yarn/main.py:557: for key, entry in lockfile_data.items():
+javascript/yarn/main.py:558: if key == "__metadata":
+javascript/yarn/main.py:709: def _build_lockfile_project_file(project: Project, output_dir: RootedPath) -> ProjectFile:
+javascript/yarn/main.py:714: lockfile_path = project.lockfile_path.path
+javascript/yarn/main.py:715: lockfile_content = lockfile_path.read_text()
+javascript/yarn/main.py:718: lockfile_content = lockfile_content.replace(output_dir_str, "${output_dir}")
+javascript/yarn/main.py:721: abspath=lockfile_path.resolve(),
+javascript/yarn/main.py:722: template=lockfile_content,
+javascript/yarn/project.py:19: from hermeto.core.errors import LockfileNotFound, PackageRejected, PathOutsideRoot, UnexpectedFormat
+javascript/yarn/project.py:105: def lockfile_path(self) -> RootedPath:
+javascript/yarn/project.py:106: """The path to the lockfile for this project.
+javascript/yarn/project.py:108: The lockfile name is affected by the lockfileFilename configuration in yarnrc.
+javascript/yarn/project.py:110: filename = self.yarn_rc.get("lockfileFilename", "yarn.lock")
+javascript/yarn/project.py:126: Validates yarnrc paths, rejects zero-installs, and requires a lockfile
+javascript/yarn/project.py:140: _check_lockfile(project)
+javascript/yarn/project.py:174: (f"Yarn zero install detected, PnP zero installs are unsupported by {APP_NAME}"),
+javascript/yarn/project.py:183: def _check_lockfile(project: Project) -> None:
+javascript/yarn/project.py:184: if not project.lockfile_path.path.exists():
+javascript/yarn/project.py:185: raise LockfileNotFound(
+javascript/yarn/project.py:186: files=project.lockfile_path.path,
+javascript/yarn/resolver.py:32: UnsupportedFeature,
+javascript/yarn/resolver.py:154: :raises UnsupportedFeature: if an unsupported locator type is found in 'yarn info' output
+javascript/yarn/resolver.py:162: n_unsupported = 0
+javascript/yarn/resolver.py:166: except UnsupportedFeature as e:
+javascript/yarn/resolver.py:168: n_unsupported += 1
+javascript/yarn/resolver.py:170: if n_unsupported > 0:
+javascript/yarn/resolver.py:171: raise UnsupportedFeature(
+javascript/yarn/resolver.py:172: f"Found {n_unsupported} unsupported dependencies, more details in the logs."
+javascript/yarn/resolver.py:183: if e.stderr and "isn't supported by any available resolver" in e.stderr:
+javascript/yarn/resolver.py:184: raise UnsupportedFeature(
+javascript/yarn/resolver.py:185: "Found an unsupported dependency, more details in the logs.",
+javascript/yarn/resolver.py:562: raise UnsupportedFeature(f"{patch_locator}: {msg}")
+javascript/yarn/resolver.py:580: raise UnsupportedFeature(f"{patch} is not a builtin patch from plugin-compat")
+javascript/yarn_classic/main.py:13: LockfileNotFound,
+javascript/yarn_classic/main.py:45: _yarn_classic_pattern = "yarn lockfile v1"  # See [yarn_classic_trait].
+javascript/yarn_classic/main.py:48: class NotV1Lockfile(PackageRejected):
+javascript/yarn_classic/main.py:49: """Indicate that a lockfile is of wrong tyrpoe."""
+javascript/yarn_classic/main.py:51: _exit_error: ClassVar[ExitError] = ExitError.ERR_NOT_V1_LOCKFILE
+javascript/yarn_classic/main.py:54: """Initialize a Missing Lockfile error."""
+javascript/yarn_classic/main.py:117: frozen_lockfile: bool = False,
+javascript/yarn_classic/main.py:125: :param frozen_lockfile: don't generate a lockfile and fail if an update is needed
+javascript/yarn_classic/main.py:137: if frozen_lockfile:
+javascript/yarn_classic/main.py:138: cmd.append("--frozen-lockfile")
+javascript/yarn_classic/main.py:159: _run_yarn_install(source_dir, env, frozen_lockfile=True)
+javascript/yarn_classic/main.py:202: reason=(f"Yarn PnP install detected; PnP installs are unsupported by {APP_NAME}"),
+javascript/yarn_classic/main.py:216: def _reject_if_wrong_lockfile_version(project: Project) -> None:
+javascript/yarn_classic/main.py:220: raise NotV1Lockfile(project.source_dir)
+javascript/yarn_classic/main.py:223: def _reject_if_lockfile_is_missing(project: Project) -> None:
+javascript/yarn_classic/main.py:226: raise LockfileNotFound(
+javascript/yarn_classic/main.py:232: _reject_if_lockfile_is_missing(project)
+javascript/yarn_classic/main.py:233: _reject_if_wrong_lockfile_version(project)
+javascript/yarn_classic/project.py:12: from pyarn import lockfile  # type: ignore
+javascript/yarn_classic/project.py:14: from hermeto.core.errors import InvalidLockfileFormat, LockfileNotFound, PackageRejected
+javascript/yarn_classic/project.py:24: yarn_lockfile: lockfile.Lockfile
+javascript/yarn_classic/project.py:30: yarn_lockfile = lockfile.Lockfile.from_file(path)
+javascript/yarn_classic/project.py:32: raise LockfileNotFound(
+javascript/yarn_classic/project.py:40: raise InvalidLockfileFormat(
+javascript/yarn_classic/project.py:41: lockfile_path=path.path,
+javascript/yarn_classic/project.py:46: if not yarn_lockfile:
+javascript/yarn_classic/project.py:52: return cls(yarn_lockfile.data, yarn_lockfile)
+javascript/yarn_classic/resolver.py:13: from pyarn.lockfile import Package as PYarnPackage
+javascript/yarn_classic/resolver.py:310: def _get_packages_from_lockfile(
+javascript/yarn_classic/resolver.py:314: pyarn_packages: list[PYarnPackage] = yarn_lock.yarn_lockfile.packages()
+javascript/yarn_classic/resolver.py:361: _get_packages_from_lockfile(project.source_dir, mirror_dir, yarn_lock, runtime_deps)
+javascript/yarn_classic/utils.py:8: from pyarn.lockfile import Package as PYarnPackage
+python/pip/main.py:24: LockfileNotFound,
+python/pip/main.py:27: UnsupportedFeature,
+python/pip/main.py:72: DEFAULT_BUILD_REQUIREMENTS_FILE = "requirements-build.txt"
+python/pip/main.py:193: except UnsupportedFeature:
+python/pip/main.py:326: """Fetch a Python package from VCS (only git is supported)."""
+python/pip/main.py:563: raise LockfileNotFound(
+python/pip/main.py:598: :raises PackageRejected | UnsupportedFeature: if the package is not compatible with our
+python/pip/main.py:720: f"which does not have a known supported extension.",
+python/pip/project_files.py:355: # Relative import (supported only to the extent that one leading '.' is ignored)
+python/pip/project_files.py:442: Some supported examples:
+python/pip/project_files.py:658: log.error("setup kwarg %r is an unsupported expression: %s", arg_name, expr_type)
+python/pip/requirements.py:23: UnsupportedFeature,
+python/pip/requirements.py:33: # All supported sdist formats, see https://docs.python.org/3/distutils/sourcedist.html
+python/pip/requirements.py:344: Only ``url`` and ``vcs`` direct access requirements are supported. ``file`` is not.
+python/pip/requirements.py:424: raise UnsupportedFeature(
+python/pip/requirements.py:425: f"Direct references with {scheme!r} scheme are not supported, {line!r}"
+python/pip/requirements.py:468: raise UnsupportedFeature(
+python/pip/requirements.py:536: | -i --index-url      | Supported                                               |
+python/pip/requirements.py:542: :raise UnsupportedFeature: If any option was rejected
+python/pip/requirements.py:588: raise UnsupportedFeature(msg)
+python/pip/requirements.py:599: :raise UnsupportedFeature: If any requirement uses unsupported features
+python/pip/requirements.py:621: raise UnsupportedFeature(
+python/pip/requirements.py:622: f"Unsupported VCS for {req.download_line}: {url.scheme} (only git is supported)"
+python/pip/requirements.py:663: :raise UnsupportedFeature: If any VCS requirement is used in a hash-locked requirements file
+python/pip/requirements.py:675: raise UnsupportedFeature(
+python/pip/requirements.py:676: f"VCS requirements are not supported in hash-locked requirements files: {req.download_line}",
+python/pip/rust.py:62: if lockfiles := list(source_dir.rglob("Cargo.lock")):
+python/pip/rust.py:63: return _shortest_path_parent(lockfiles)
+python/uv/build_deps.py:19: """Download build-time dependencies listed in requirements-build.txt, if present.
+python/uv/build_deps.py:37: that gets here was declared in the uv project's own requirements-build.txt,
+python/uv/main.py:41: load_lockfile_document,
+python/uv/main.py:48: DEFAULT_LOCKFILE_NAME = "uv.lock"
+python/uv/main.py:69: rewritten_lockfile: ProjectFile | None
+python/uv/main.py:82: if resolution_result.rewritten_lockfile is not None:
+python/uv/main.py:83: project_files.append(resolution_result.rewritten_lockfile)
+python/uv/main.py:109: lockfile_doc = load_lockfile_document(package_dir)
+python/uv/main.py:110: lock = UvLock.from_toml(lockfile_doc, package_dir.join_within_root(DEFAULT_LOCKFILE_NAME).path)
+python/uv/main.py:111: log.debug("Parsed %d packages from %s", len(lock.packages), DEFAULT_LOCKFILE_NAME)
+python/uv/main.py:127: rewritten_lockfile=_rewrite_lockfile(lockfile_doc, package_dir, lock),
+python/uv/main.py:155: log.info("Downloading %d artifacts from %s", len(files_to_download), DEFAULT_LOCKFILE_NAME)
+python/uv/main.py:185: lockfile_relpath: str,
+python/uv/main.py:189: frozenset({lockfile_relpath}) if package.records_no_checksum else frozenset()
+python/uv/main.py:218: lockfile_relpath = str(package_dir.join_within_root(DEFAULT_LOCKFILE_NAME).subpath_from_root)
+python/uv/main.py:223: lockfile_relpath=lockfile_relpath,
+python/uv/main.py:231: Both the download and the lockfile rewrite go through this, so the
+python/uv/main.py:261: def _rewrite_lockfile(
+python/uv/main.py:267: back to UV_FIND_LINKS, so the lockfile itself must point at the prefetched
+python/uv/main.py:272: Returns None if the lockfile references no remote artifacts.
+python/uv/main.py:313: lockfile_path = package_dir.join_within_root(DEFAULT_LOCKFILE_NAME)
+python/uv/main.py:314: return ProjectFile(abspath=lockfile_path.path, template=tomlkit.dumps(doc))
+python/uv/models.py:17: InvalidLockfileFormat,
+python/uv/models.py:18: LockfileNotFound,
+python/uv/models.py:26: SUPPORTED_LOCKFILE_VERSION = 1
+python/uv/models.py:119: never produces - the lockfile must have been altered.
+python/uv/models.py:125: solution="The lockfile looks corrupted. Regenerate it with `uv lock`.",
+python/uv/models.py:178: uv requires one, and ``artifacts_to_download`` rejects a lockfile that
+python/uv/models.py:220: "This lockfile was likely generated against a local dependency or index "
+python/uv/models.py:255: modelling the field keeps such a lockfile readable instead of rejected as
+python/uv/models.py:278: Downloads are saved under it, and the lockfile rewrite redirects the
+python/uv/models.py:293: solution="Regenerate the lockfile with `uv lock`.",
+python/uv/models.py:339: name, and the rewritten lockfile pointed at that name. Refusing beats
+python/uv/models.py:419: solution="The lockfile looks corrupted. Regenerate it with `uv lock`.",
+python/uv/models.py:433: "uv requires a hash for URL dependencies, so this lockfile looks "
+python/uv/models.py:447: split once they are supported. Local sources need no fetching and git
+python/uv/models.py:495: def load_lockfile_document(directory: RootedPath) -> tomlkit.TOMLDocument:
+python/uv/models.py:499: lockfile rewrite edits it in place to preserve fields and formatting the
+python/uv/models.py:502: :raises LockfileNotFound: if no uv.lock file is found in the directory.
+python/uv/models.py:503: :raises InvalidLockfileFormat: if the file is not valid TOML.
+python/uv/models.py:507: raise LockfileNotFound(
+python/uv/models.py:516: raise InvalidLockfileFormat(
+python/uv/models.py:517: lockfile_path=path.path,
+python/uv/models.py:519: solution="Regenerate the lockfile with `uv lock`.",
+python/uv/models.py:538: def _supported_version(cls, version: int) -> int:
+python/uv/models.py:539: if version != SUPPORTED_LOCKFILE_VERSION:
+python/uv/models.py:541: f"unsupported uv.lock version: {version} "
+python/uv/models.py:542: f"(only version {SUPPORTED_LOCKFILE_VERSION} is supported)"
+python/uv/models.py:547: def from_toml(cls, doc: tomlkit.TOMLDocument, lockfile_path: Path) -> "UvLock":
+python/uv/models.py:550: :raises InvalidLockfileFormat: if the document does not match the
+python/uv/models.py:557: raise InvalidLockfileFormat(
+python/uv/models.py:558: lockfile_path=lockfile_path,
+python/uv/models.py:560: solution="Regenerate the lockfile with `uv lock` (matching your uv version).",
+python/uv/models.py:567: :raises InvalidLockfileFormat: if the file is not valid TOML, or does not
+python/uv/models.py:569: :raises LockfileNotFound: if no uv.lock file is found in the directory.
+python/uv/models.py:572: return cls.from_toml(load_lockfile_document(directory), path.path)
+code 0 ; fin 2026-12-03T23:30:45Z

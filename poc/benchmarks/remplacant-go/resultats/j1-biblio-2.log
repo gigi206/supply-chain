@@ -1,0 +1,134 @@
+# J1 bibliothèques : début 2026-12-03T23:33:12Z ; script ed254b66862a2198
+golang/mod v0.43.0 : #tronqué false commit d4f320b9266480df5ed3d791e0c68e64c58c5dde ; fichiers 137
+CycloneDX/cyclonedx-go v0.12.0 : #tronqué false commit 717afd1da9a45403bfd0c44071b63fa95354498e ; fichiers 236
+aquasecurity/trivy v0.77.0 : #tronqué false commit 4443afacf0ed5869ea54462418ba06d9aaecdc0d ; fichiers 3478
+anchore/syft v1.57.2 : #tronqué false commit 1a72047fd46c72e0a12ee77e24b23d2316753d08 ; fichiers 3189
+google/osv-scalibr v0.5.4 : #tronqué false commit 249c1139e7460666f74ef942ced01eb9d522f382 ; fichiers 2606
+
+## P9 : paquets de golang.org/x/mod v0.43.0
+gosumcheck internal/lazyregexp modfile module semver sumdb sumdb/dirhash sumdb/note sumdb/storage sumdb/tlog zip 
+dossiers nommés mvs : 0
+lignes « package mvs » : 0
+
+## P10, P14 : go.mod des dépôts
+golang/mod v0.43.0 go.mod : require directs 1 ; indirects 0
+CycloneDX/cyclonedx-go v0.12.0 go.mod : require directs 4 ; indirects 5
+aquasecurity/trivy v0.77.0 go.mod : require directs 126 ; indirects 349
+anchore/syft v1.57.2 go.mod : require directs 99 ; indirects 240
+google/osv-scalibr v0.5.4 go.mod : require directs 76 ; indirects 109
+
+## P15 : go.mod hors de la racine
+golang/mod v0.43.0 : 
+CycloneDX/cyclonedx-go v0.12.0 : 
+aquasecurity/trivy v0.77.0 : 
+anchore/syft v1.57.2 : .make/go.mod syft/pkg/cataloger/golang/internal/gotestdata/go-source/go.mod 
+google/osv-scalibr v0.5.4 : 
+
+## P11, P12 : lecteurs de Trivy v0.77.0
+== pkg/dependency/parser/nodejs/npm
+    pkg/dependency/parser/nodejs/npm/parse.go:30:	Dependencies    map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:36:	Dev          bool                  `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:37:	Dependencies map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:49:	Dependencies         map[string]string   `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:50:	OptionalDependencies map[string]string   `json:"optionalDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:51:	DevDependencies      map[string]string   `json:"devDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:52:	PeerDependencies     map[string]string   `json:"peerDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:54:	Dev                  bool                `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:102:		pkgs, deps = p.parseV1(lockFile.Dependencies, make(map[string]string))
+    pkg/dependency/parser/nodejs/npm/parse.go:107:	return utils.UniquePackages(pkgs), uniqueDeps(deps), nil
+    pkg/dependency/parser/nodejs/npm/parse.go:118:	directDeps := set.New[string]()
+    pkg/dependency/parser/nodejs/npm/parse.go:119:	for name, version := range lo.Assign(packages[""].Dependencies, packages[""].OptionalDependencies, packages[""].DevDependencies, packages[""].PeerDep
+    pkg/dependency/parser/nodejs/npm/parse.go:128:		directDeps.Append(pkgPath)
+    pkg/dependency/parser/nodejs/npm/parse.go:152:		pkgIndirect := isIndirectPkg(pkgPath, directDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:157:			savedPkg.Dev = savedPkg.Dev && pkg.Dev
+    pkg/dependency/parser/nodejs/npm/parse.go:158:			if savedPkg.Relationship == ftypes.RelationshipIndirect && !pkgIndirect {
+    pkg/dependency/parser/nodejs/npm/parse.go:159:				savedPkg.Relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/npm/parse.go:186:			Relationship:       lo.Ternary(pkgIndirect, ftypes.RelationshipIndirect, ftypes.RelationshipDirect),
+    pkg/dependency/parser/nodejs/npm/parse.go:187:			Dev:                pkg.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:197:		dependencies := lo.Assign(pkg.Dependencies, pkg.OptionalDependencies, pkg.PeerDependencies)
+    pkg/dependency/parser/nodejs/npm/parse.go:200:			depID, err := findDependsOn(pkgPath, depName, packages)
+    pkg/dependency/parser/nodejs/npm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:243:	if rootPkg.Dependencies == nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:244:		rootPkg.Dependencies = make(map[string]string)
+    pkg/dependency/parser/nodejs/npm/parse.go:270:				rootPkg.Dependencies[p.pkgNameFromPath(linkPath)] = pkg.Version
+    pkg/dependency/parser/nodejs/npm/parse.go:290:func findDependsOn(pkgPath, depName string, packages map[string]Package) (string, error) {
+    pkg/dependency/parser/nodejs/npm/parse.go:339:			Dev:                dep.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:340:			Relationship:       ftypes.RelationshipUnknown, // lockfile v1 schema doesn't have information about direct dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:349:			if resolvedDep, ok := dep.Dependencies[pName]; ok {
+    pkg/dependency/parser/nodejs/npm/parse.go:369:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:373:		if dep.Dependencies != nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:375:			childpkgs, childDeps := p.parseV1(dep.Dependencies, maps.Clone(versions))
+    pkg/dependency/parser/nodejs/npm/parse.go:377:			deps = append(deps, childDeps...)
+    pkg/dependency/parser/nodejs/npm/parse.go:406:func uniqueDeps(deps []ftypes.Dependency) []ftypes.Dependency {
+    pkg/dependency/parser/nodejs/npm/parse.go:407:	var uniqDeps ftypes.Dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:411:		sort.Strings(dep.DependsOn)
+    pkg/dependency/parser/nodejs/npm/parse.go:412:		depKey := fmt.Sprintf("%s:%s", dep.ID, strings.Join(dep.DependsOn, ","))
+    pkg/dependency/parser/nodejs/npm/parse.go:415:			uniqDeps = append(uniqDeps, dep)
+    pkg/dependency/parser/nodejs/npm/parse.go:419:	sort.Sort(uniqDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:420:	return uniqDeps
+    pkg/dependency/parser/nodejs/npm/parse.go:423:func isIndirectPkg(pkgPath string, directDeps set.Set[string]) bool {
+    pkg/dependency/parser/nodejs/npm/parse.go:427:	if directDeps.Contains(pkgPath) {
+== pkg/dependency/parser/nodejs/pnpm
+    pkg/dependency/parser/nodejs/pnpm/parse.go:71:	sort.Sort(ftypes.Dependencies(deps))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:82:		if info.IsDev {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:100:		dependencies := make([]string, 0, len(info.Dependencies))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:101:		for depName, depVer := range info.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:109:			Relationship:       lo.Ternary(isDirectPkg(name, lockFile.Dependencies), ftypes.RelationshipDirect, ftypes.RelationshipIndirect),
+    pkg/dependency/parser/nodejs/pnpm/parse.go:117:				DependsOn: dependencies,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:130:	resolvedDeps := make(map[SnapshotKey]ftypes.Dependency)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:142:	directDevDeps := set.New[string]()  // packageIDs of direct dev dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:143:	directProdDeps := set.New[string]() // packageIDs of direct production dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:145:		for n, v := range importer.DevDependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:146:			directDevDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:148:		for n, v := range importer.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:149:			directProdDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:174:		dev := true
+    pkg/dependency/parser/nodejs/pnpm/parse.go:175:		relationship := ftypes.RelationshipIndirect // Assume transitive by default
+    pkg/dependency/parser/nodejs/pnpm/parse.go:178:		if directDevDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:179:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:181:		if directProdDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:182:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:183:			dev = false // This is a production dependency, not a dev dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:193:			Relationship:       relationship,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:194:			Dev:                dev,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:201:		for depName, depVer := range lo.Assign(snapshot.OptionalDependencies, snapshot.Dependencies) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:202:			normalizedDepVer := p.trimPeerDeps(depVer, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:210:			resolvedDeps[snapshotKey] = ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:224:		if !pkg.Dev { // If this is a production dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:226:			p.markRootPkgs(SnapshotKey(pkg.ID), resolvedPkgs, resolvedDeps, visited)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:230:	return lo.Values(resolvedPkgs), lo.Values(resolvedDeps)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:249:	pkg.Dev = false
+    pkg/dependency/parser/nodejs/pnpm/parse.go:254:	for _, depID := range deps[id].DependsOn {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:288:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:289:	scope, dPath = p.separateScope(dPath)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:295:	if scope != "" {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:296:		name = fmt.Sprintf("%s/%s", scope, name)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:299:	ver := p.trimPeerDeps(dPath, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:329:func (p *Parser) separateScope(pnpmKey string) (string, string) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:330:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:332:		scope, pnpmKey, _ = strings.Cut(pnpmKey, "/")
+    pkg/dependency/parser/nodejs/pnpm/parse.go:334:	return scope, pnpmKey
+    pkg/dependency/parser/nodejs/pnpm/parse.go:361:func (p *Parser) trimPeerDeps(version string, lockVer float64) string {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:390:func isDirectPkg(name string, directDeps map[string]any) bool {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:391:	_, ok := directDeps[name]
+    pkg/dependency/parser/nodejs/pnpm/types.go:27:	Dependencies    map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:28:	DevDependencies map[string]string `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:29:	IsDev           bool              `yaml:"dev,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:36:	Dependencies    map[string]any             `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:37:	DevDependencies map[string]any             `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:46:	Dependencies               map[string]ImporterDepVersion `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:47:	DevDependencies            map[string]ImporterDepVersion `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:48:	ConfigDependencies         map[string]any                `yaml:"configDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:49:	PackageManagerDependencies map[string]any                `yaml:"packageManagerDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:58:		if importer.ConfigDependencies != nil || importer.PackageManagerDependencies != nil {
+    pkg/dependency/parser/nodejs/pnpm/types.go:70:	Dependencies         map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:71:	OptionalDependencies map[string]string `yaml:"optionalDependencies,omitempty"`
+== pkg/dependency/parser/nodejs/yarn
+    pkg/dependency/parser/nodejs/yarn/parse.go:28:	Dependencies map[string]Dependency
+    pkg/dependency/parser/nodejs/yarn/parse.go:132:func parseResults(patternIDs map[string]string, dependsOn map[string][]string) (deps ftypes.Dependencies) {
+    pkg/dependency/parser/nodejs/yarn/parse.go:140:			DependsOn: depIDs,
+    pkg/dependency/parser/nodejs/yarn/parse.go:212:			deps = parseDependencies(scanner)
+    pkg/dependency/parser/nodejs/yarn/parse.go:257:func parseDependencies(scanner *LineScanner) (deps []string) {
+== pkg/dependency/parser/rust/cargo
+code 1

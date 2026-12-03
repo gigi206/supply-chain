@@ -1,0 +1,525 @@
+# J1 bibliothèques : début 2026-12-03T23:32:33Z ; script 584196c3341bed44
+golang/mod v0.43.0 : #tronqué false commit d4f320b9266480df5ed3d791e0c68e64c58c5dde ; fichiers 137
+CycloneDX/cyclonedx-go v0.12.0 : #tronqué false commit 717afd1da9a45403bfd0c44071b63fa95354498e ; fichiers 236
+aquasecurity/trivy v0.77.0 : #tronqué false commit 4443afacf0ed5869ea54462418ba06d9aaecdc0d ; fichiers 3478
+anchore/syft v1.57.2 : #tronqué false commit 1a72047fd46c72e0a12ee77e24b23d2316753d08 ; fichiers 3189
+google/osv-scalibr v0.5.4 : #tronqué false commit 249c1139e7460666f74ef942ced01eb9d522f382 ; fichiers 2606
+
+## P9 : paquets de golang.org/x/mod v0.43.0
+gosumcheck internal/lazyregexp modfile module semver sumdb sumdb/dirhash sumdb/note sumdb/storage sumdb/tlog zip 
+dossiers nommés mvs : 0
+lignes « package mvs » : 0
+
+## P10, P14 : go.mod des dépôts
+golang/mod v0.43.0 go.mod : require directs 1 ; indirects 0
+CycloneDX/cyclonedx-go v0.12.0 go.mod : require directs 4 ; indirects 5
+aquasecurity/trivy v0.77.0 go.mod : require directs 126 ; indirects 349
+anchore/syft v1.57.2 go.mod : require directs 99 ; indirects 240
+google/osv-scalibr v0.5.4 go.mod : require directs 76 ; indirects 109
+
+## P15 : go.mod hors de la racine
+golang/mod v0.43.0 : 
+CycloneDX/cyclonedx-go v0.12.0 : 
+aquasecurity/trivy v0.77.0 : 
+anchore/syft v1.57.2 : .make/go.mod syft/pkg/cataloger/golang/internal/gotestdata/go-source/go.mod 
+google/osv-scalibr v0.5.4 : 
+
+## P11, P12 : lecteurs de Trivy v0.77.0
+== pkg/dependency/parser/nodejs/npm
+    pkg/dependency/parser/nodejs/npm/parse.go:30:	Dependencies    map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:36:	Dev          bool                  `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:37:	Dependencies map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:49:	Dependencies         map[string]string   `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:50:	OptionalDependencies map[string]string   `json:"optionalDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:51:	DevDependencies      map[string]string   `json:"devDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:52:	PeerDependencies     map[string]string   `json:"peerDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:54:	Dev                  bool                `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:102:		pkgs, deps = p.parseV1(lockFile.Dependencies, make(map[string]string))
+    pkg/dependency/parser/nodejs/npm/parse.go:107:	return utils.UniquePackages(pkgs), uniqueDeps(deps), nil
+    pkg/dependency/parser/nodejs/npm/parse.go:118:	directDeps := set.New[string]()
+    pkg/dependency/parser/nodejs/npm/parse.go:119:	for name, version := range lo.Assign(packages[""].Dependencies, packages[""].OptionalDependencies, packages[""].DevDependencies, packages[""].PeerDep
+    pkg/dependency/parser/nodejs/npm/parse.go:128:		directDeps.Append(pkgPath)
+    pkg/dependency/parser/nodejs/npm/parse.go:152:		pkgIndirect := isIndirectPkg(pkgPath, directDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:157:			savedPkg.Dev = savedPkg.Dev && pkg.Dev
+    pkg/dependency/parser/nodejs/npm/parse.go:158:			if savedPkg.Relationship == ftypes.RelationshipIndirect && !pkgIndirect {
+    pkg/dependency/parser/nodejs/npm/parse.go:159:				savedPkg.Relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/npm/parse.go:186:			Relationship:       lo.Ternary(pkgIndirect, ftypes.RelationshipIndirect, ftypes.RelationshipDirect),
+    pkg/dependency/parser/nodejs/npm/parse.go:187:			Dev:                pkg.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:197:		dependencies := lo.Assign(pkg.Dependencies, pkg.OptionalDependencies, pkg.PeerDependencies)
+    pkg/dependency/parser/nodejs/npm/parse.go:200:			depID, err := findDependsOn(pkgPath, depName, packages)
+    pkg/dependency/parser/nodejs/npm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:243:	if rootPkg.Dependencies == nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:244:		rootPkg.Dependencies = make(map[string]string)
+    pkg/dependency/parser/nodejs/npm/parse.go:270:				rootPkg.Dependencies[p.pkgNameFromPath(linkPath)] = pkg.Version
+    pkg/dependency/parser/nodejs/npm/parse.go:290:func findDependsOn(pkgPath, depName string, packages map[string]Package) (string, error) {
+    pkg/dependency/parser/nodejs/npm/parse.go:339:			Dev:                dep.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:340:			Relationship:       ftypes.RelationshipUnknown, // lockfile v1 schema doesn't have information about direct dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:349:			if resolvedDep, ok := dep.Dependencies[pName]; ok {
+    pkg/dependency/parser/nodejs/npm/parse.go:369:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:373:		if dep.Dependencies != nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:375:			childpkgs, childDeps := p.parseV1(dep.Dependencies, maps.Clone(versions))
+    pkg/dependency/parser/nodejs/npm/parse.go:377:			deps = append(deps, childDeps...)
+    pkg/dependency/parser/nodejs/npm/parse.go:406:func uniqueDeps(deps []ftypes.Dependency) []ftypes.Dependency {
+    pkg/dependency/parser/nodejs/npm/parse.go:407:	var uniqDeps ftypes.Dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:411:		sort.Strings(dep.DependsOn)
+    pkg/dependency/parser/nodejs/npm/parse.go:412:		depKey := fmt.Sprintf("%s:%s", dep.ID, strings.Join(dep.DependsOn, ","))
+    pkg/dependency/parser/nodejs/npm/parse.go:415:			uniqDeps = append(uniqDeps, dep)
+    pkg/dependency/parser/nodejs/npm/parse.go:419:	sort.Sort(uniqDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:420:	return uniqDeps
+    pkg/dependency/parser/nodejs/npm/parse.go:423:func isIndirectPkg(pkgPath string, directDeps set.Set[string]) bool {
+    pkg/dependency/parser/nodejs/npm/parse.go:427:	if directDeps.Contains(pkgPath) {
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:20:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:21:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:39:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:40:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:58:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:59:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:77:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:78:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:96:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:97:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:115:			Dev:          true,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:116:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:134:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:135:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:157:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:158:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:176:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:177:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:195:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:196:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:214:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:215:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:233:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:234:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:252:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:253:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:271:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:272:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:290:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:291:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:309:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:310:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:328:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:329:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:347:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:348:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:366:			Dev:          true,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:367:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:385:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:386:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:404:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:405:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:427:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:428:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:446:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:447:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:465:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:466:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:484:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:485:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:503:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:504:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:522:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:523:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:541:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:542:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:560:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:561:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:579:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:580:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:598:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:599:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:616:	npmDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:619:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:634:			DependsOn: []string{"ms@0.7.2"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:638:			DependsOn: []string{"ms@2.0.0"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:642:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:654:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:663:			DependsOn: []string{"safer-buffer@2.1.2"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:667:			DependsOn: []string{"mime-db@1.52.0"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:671:			DependsOn: []string{"ee-first@1.1.1"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:675:			DependsOn: []string{"asap@2.0.6"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:679:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:688:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:721:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:722:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:734:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:735:			Relationship: ftypes.RelationshipUnknown,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:745:	npmV1WithBundledDepsDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:748:			DependsOn: []string{"ms@2.0.0"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:764:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:765:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:783:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:784:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:802:			Dev:          true,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:803:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:821:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:822:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:840:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:841:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:859:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:860:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:878:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:879:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:897:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:898:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:916:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:917:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:935:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:936:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:958:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:959:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:977:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:978:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:996:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:997:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1015:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1016:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1034:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1035:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1053:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1054:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1072:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1073:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1091:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1092:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1110:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1111:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1129:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1130:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1148:			Dev:          true,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1149:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1167:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1168:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1190:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1191:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1209:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1210:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1228:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1229:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1247:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1248:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1266:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1267:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1285:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1286:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1304:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1305:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1323:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1324:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1342:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1343:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1378:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1397:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1416:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1434:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1452:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1470:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1486:	npmV3WithWorkspaceDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1489:			DependsOn: []string{"ms@0.7.2"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1493:			DependsOn: []string{"ms@2.0.0"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1497:			DependsOn: []string{"nested_func@1.0.0"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1501:			DependsOn: []string{"debug@2.6.9"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1510:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1529:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1553:	npmV3WithPeerDependenciesPkgs = []ftypes.Package{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1559:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1578:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1597:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1616:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1635:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1650:	npmV3WithPeerDependenciesDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1653:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1660:			DependsOn: []string{"triple-beam@1.4.1"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1676:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1694:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1712:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1742:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1761:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1778:	npmV3WithoutRootDepsFieldDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1781:			DependsOn: []string{"ms@2.0.0"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1785:			DependsOn: []string{"debug@2.6.9"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1794:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1795:			Dev:          true,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1813:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1814:			Dev:          false,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1838:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1839:			Dev:          true,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1852:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1853:			Dev:          true,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1863:	npmV3WithSameDevAndNonDevDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1866:			DependsOn: []string{"node-pre-gyp@0.12.0"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1870:			DependsOn: []string{"minimist@0.0.8"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1874:			DependsOn: []string{"mkdirp@0.5.1"},
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1884:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1904:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/npm/parse_testcase.go:1923:			Relationship: ftypes.RelationshipDirect,
+== pkg/dependency/parser/nodejs/pnpm
+    pkg/dependency/parser/nodejs/pnpm/parse.go:71:	sort.Sort(ftypes.Dependencies(deps))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:82:		if info.IsDev {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:100:		dependencies := make([]string, 0, len(info.Dependencies))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:101:		for depName, depVer := range info.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:109:			Relationship:       lo.Ternary(isDirectPkg(name, lockFile.Dependencies), ftypes.RelationshipDirect, ftypes.RelationshipIndirect),
+    pkg/dependency/parser/nodejs/pnpm/parse.go:117:				DependsOn: dependencies,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:130:	resolvedDeps := make(map[SnapshotKey]ftypes.Dependency)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:142:	directDevDeps := set.New[string]()  // packageIDs of direct dev dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:143:	directProdDeps := set.New[string]() // packageIDs of direct production dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:145:		for n, v := range importer.DevDependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:146:			directDevDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:148:		for n, v := range importer.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:149:			directProdDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:174:		dev := true
+    pkg/dependency/parser/nodejs/pnpm/parse.go:175:		relationship := ftypes.RelationshipIndirect // Assume transitive by default
+    pkg/dependency/parser/nodejs/pnpm/parse.go:178:		if directDevDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:179:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:181:		if directProdDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:182:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:183:			dev = false // This is a production dependency, not a dev dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:193:			Relationship:       relationship,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:194:			Dev:                dev,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:201:		for depName, depVer := range lo.Assign(snapshot.OptionalDependencies, snapshot.Dependencies) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:202:			normalizedDepVer := p.trimPeerDeps(depVer, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:210:			resolvedDeps[snapshotKey] = ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:224:		if !pkg.Dev { // If this is a production dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:226:			p.markRootPkgs(SnapshotKey(pkg.ID), resolvedPkgs, resolvedDeps, visited)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:230:	return lo.Values(resolvedPkgs), lo.Values(resolvedDeps)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:249:	pkg.Dev = false
+    pkg/dependency/parser/nodejs/pnpm/parse.go:254:	for _, depID := range deps[id].DependsOn {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:288:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:289:	scope, dPath = p.separateScope(dPath)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:295:	if scope != "" {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:296:		name = fmt.Sprintf("%s/%s", scope, name)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:299:	ver := p.trimPeerDeps(dPath, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:329:func (p *Parser) separateScope(pnpmKey string) (string, string) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:330:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:332:		scope, pnpmKey, _ = strings.Cut(pnpmKey, "/")
+    pkg/dependency/parser/nodejs/pnpm/parse.go:334:	return scope, pnpmKey
+    pkg/dependency/parser/nodejs/pnpm/parse.go:361:func (p *Parser) trimPeerDeps(version string, lockVer float64) string {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:390:func isDirectPkg(name string, directDeps map[string]any) bool {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:391:	_, ok := directDeps[name]
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:17:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:23:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:29:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:32:	pnpmNormalDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:35:			DependsOn: []string{"asap@2.0.6"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:44:	pnpmWithDev = []ftypes.Package{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:49:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:55:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:61:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:67:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:73:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:79:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:82:	pnpmWithDevDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:85:			DependsOn: []string{"regenerator-runtime@0.13.9"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:89:			DependsOn: []string{"js-tokens@4.0.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:93:			DependsOn: []string{"loose-envify@1.4.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:97:			DependsOn: []string{"@babel/runtime@7.18.3"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:111:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:117:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:123:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:129:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:135:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:141:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:147:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:153:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:159:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:165:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:171:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:177:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:183:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:189:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:195:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:201:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:207:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:213:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:219:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:225:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:231:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:237:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:243:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:249:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:255:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:261:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:267:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:273:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:279:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:285:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:291:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:297:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:303:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:309:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:315:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:321:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:327:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:333:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:339:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:345:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:351:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:357:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:363:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:369:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:375:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:381:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:387:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:393:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:399:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:405:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:411:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:417:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:423:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:429:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:435:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:441:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:444:	pnpmManyDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:447:			DependsOn: []string{"regenerator-runtime@0.13.9"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:451:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:460:			DependsOn: []string{"safer-buffer@2.1.2"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:464:			DependsOn: []string{"tweetnacl@0.14.5"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:468:			DependsOn: []string{"delayed-stream@1.0.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:472:			DependsOn: []string{"assert-plus@1.0.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:476:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:483:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:491:			DependsOn: []string{"assert-plus@1.0.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:495:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:502:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:510:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:519:			DependsOn: []string{"js-tokens@4.0.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:523:			DependsOn: []string{"mime-db@1.52.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:527:			DependsOn: []string{"loose-envify@1.4.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:531:			DependsOn: []string{"@babel/runtime@7.18.3"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:535:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:560:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:574:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:581:			DependsOn: []string{"safe-buffer@5.2.1"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:585:			DependsOn: []string{"punycode@2.1.1"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:589:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:622:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:628:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:634:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:640:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:646:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:652:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:656:	pnpmArchivesDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:659:			DependsOn: []string{"ms@2.1.2"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:663:			DependsOn: []string{"asynckit@0.4.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:672:	pnpmV6Deps = pnpmNormalDeps
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:679:	pnpmV6WithDev = []ftypes.Package{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:684:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:690:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:696:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:702:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:708:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:714:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:717:	pnpmV6WithDevDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:720:			DependsOn: []string{"regenerator-runtime@0.13.11"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:724:			DependsOn: []string{"js-tokens@4.0.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:728:			DependsOn: []string{"loose-envify@1.4.0"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:732:			DependsOn: []string{"@babel/runtime@7.22.3"},
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:741:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:747:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:753:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:759:			Dev:          true,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:760:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:766:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:772:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:778:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:784:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:790:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:796:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:802:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:808:			Dev:          true,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:809:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:815:			Dev:          true,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:816:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:822:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:828:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:834:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:839:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:845:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:851:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:857:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:863:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:869:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:872:	pnpmV9Deps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:875:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:881:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:887:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:899:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:905:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:911:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:922:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:928:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:934:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:940:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:946:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:952:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:958:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:961:	pnpmV9CyclicImportDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:964:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:973:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:986:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:992:			Dev:          true,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:993:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:999:			Dev:          true,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1000:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1006:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1012:			Dev:          true,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1013:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1019:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1025:			Relationship: ftypes.RelationshipIndirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1028:	pnpmV9SameVersDiffPeersDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1031:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1037:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1043:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1049:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1055:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1061:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1067:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1089:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1092:	pnpmV9MultipleDocumentsDeps = []ftypes.Dependency{}
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1116:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1122:			Relationship: ftypes.RelationshipDirect,
+    pkg/dependency/parser/nodejs/pnpm/parse_testcase.go:1125:	pnpmV9MultiVersionDeps = []ftypes.Dependency{}
+    pkg/dependency/parser/nodejs/pnpm/types.go:27:	Dependencies    map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:28:	DevDependencies map[string]string `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:29:	IsDev           bool              `yaml:"dev,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:36:	Dependencies    map[string]any             `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:37:	DevDependencies map[string]any             `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:46:	Dependencies               map[string]ImporterDepVersion `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:47:	DevDependencies            map[string]ImporterDepVersion `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:48:	ConfigDependencies         map[string]any                `yaml:"configDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:49:	PackageManagerDependencies map[string]any                `yaml:"packageManagerDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:58:		if importer.ConfigDependencies != nil || importer.PackageManagerDependencies != nil {
+    pkg/dependency/parser/nodejs/pnpm/types.go:70:	Dependencies         map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:71:	OptionalDependencies map[string]string `yaml:"optionalDependencies,omitempty"`
+== pkg/dependency/parser/nodejs/yarn
+    pkg/dependency/parser/nodejs/yarn/parse.go:28:	Dependencies map[string]Dependency
+    pkg/dependency/parser/nodejs/yarn/parse.go:132:func parseResults(patternIDs map[string]string, dependsOn map[string][]string) (deps ftypes.Dependencies) {
+    pkg/dependency/parser/nodejs/yarn/parse.go:140:			DependsOn: depIDs,
+    pkg/dependency/parser/nodejs/yarn/parse.go:212:			deps = parseDependencies(scanner)
+    pkg/dependency/parser/nodejs/yarn/parse.go:257:func parseDependencies(scanner *LineScanner) (deps []string) {
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:27:	yarnHappyDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:30:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:36:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:42:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:49:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:55:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:61:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:86:	yarnV2HappyDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:89:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:95:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:102:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:108:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:114:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:120:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:132:	yarnWithLocalDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:135:			DependsOn: []string{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:162:	yarnV2WithDependenciesMeta = []ftypes.Package{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:167:	yarnV2WithDependenciesMetaDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:170:			DependsOn: []string{"ms@2.1.2"},
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:189:	yarnV2DepsWithProtocolDeps = []ftypes.Dependency{
+    pkg/dependency/parser/nodejs/yarn/parse_testcase.go:192:			DependsOn: []string{"ms@2.1.2"},
+== pkg/dependency/parser/rust/cargo
+code 1

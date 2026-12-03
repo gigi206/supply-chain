@@ -1,0 +1,314 @@
+# J1 bibliothèques : début 2026-12-03T23:33:23Z ; script a91024f8194a60f5
+golang/mod v0.43.0 : #tronqué false commit d4f320b9266480df5ed3d791e0c68e64c58c5dde ; fichiers 137
+CycloneDX/cyclonedx-go v0.12.0 : #tronqué false commit 717afd1da9a45403bfd0c44071b63fa95354498e ; fichiers 236
+aquasecurity/trivy v0.77.0 : #tronqué false commit 4443afacf0ed5869ea54462418ba06d9aaecdc0d ; fichiers 3478
+anchore/syft v1.57.2 : #tronqué false commit 1a72047fd46c72e0a12ee77e24b23d2316753d08 ; fichiers 3189
+google/osv-scalibr v0.5.4 : #tronqué false commit 249c1139e7460666f74ef942ced01eb9d522f382 ; fichiers 2606
+
+## P9 : paquets de golang.org/x/mod v0.43.0
+gosumcheck internal/lazyregexp modfile module semver sumdb sumdb/dirhash sumdb/note sumdb/storage sumdb/tlog zip 
+dossiers nommés mvs : 0
+lignes « package mvs » : 0
+
+## P10, P14 : go.mod des dépôts
+golang/mod v0.43.0 go.mod : require directs 1 ; indirects 0
+CycloneDX/cyclonedx-go v0.12.0 go.mod : require directs 4 ; indirects 5
+aquasecurity/trivy v0.77.0 go.mod : require directs 126 ; indirects 349
+anchore/syft v1.57.2 go.mod : require directs 99 ; indirects 240
+google/osv-scalibr v0.5.4 go.mod : require directs 76 ; indirects 109
+
+## P15 : go.mod hors de la racine
+golang/mod v0.43.0 : 
+CycloneDX/cyclonedx-go v0.12.0 : 
+aquasecurity/trivy v0.77.0 : 
+anchore/syft v1.57.2 : .make/go.mod syft/pkg/cataloger/golang/internal/gotestdata/go-source/go.mod 
+google/osv-scalibr v0.5.4 : 
+
+## P11, P12 : lecteurs de Trivy v0.77.0
+== pkg/dependency/parser/nodejs/npm
+    pkg/dependency/parser/nodejs/npm/parse.go:30:	Dependencies    map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:36:	Dev          bool                  `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:37:	Dependencies map[string]Dependency `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:49:	Dependencies         map[string]string   `json:"dependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:50:	OptionalDependencies map[string]string   `json:"optionalDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:51:	DevDependencies      map[string]string   `json:"devDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:52:	PeerDependencies     map[string]string   `json:"peerDependencies"`
+    pkg/dependency/parser/nodejs/npm/parse.go:54:	Dev                  bool                `json:"dev"`
+    pkg/dependency/parser/nodejs/npm/parse.go:102:		pkgs, deps = p.parseV1(lockFile.Dependencies, make(map[string]string))
+    pkg/dependency/parser/nodejs/npm/parse.go:107:	return utils.UniquePackages(pkgs), uniqueDeps(deps), nil
+    pkg/dependency/parser/nodejs/npm/parse.go:118:	directDeps := set.New[string]()
+    pkg/dependency/parser/nodejs/npm/parse.go:119:	for name, version := range lo.Assign(packages[""].Dependencies, packages[""].OptionalDependencies, packages[""].DevDependencies, packages[""].PeerDep
+    pkg/dependency/parser/nodejs/npm/parse.go:128:		directDeps.Append(pkgPath)
+    pkg/dependency/parser/nodejs/npm/parse.go:152:		pkgIndirect := isIndirectPkg(pkgPath, directDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:157:			savedPkg.Dev = savedPkg.Dev && pkg.Dev
+    pkg/dependency/parser/nodejs/npm/parse.go:158:			if savedPkg.Relationship == ftypes.RelationshipIndirect && !pkgIndirect {
+    pkg/dependency/parser/nodejs/npm/parse.go:159:				savedPkg.Relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/npm/parse.go:186:			Relationship:       lo.Ternary(pkgIndirect, ftypes.RelationshipIndirect, ftypes.RelationshipDirect),
+    pkg/dependency/parser/nodejs/npm/parse.go:187:			Dev:                pkg.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:197:		dependencies := lo.Assign(pkg.Dependencies, pkg.OptionalDependencies, pkg.PeerDependencies)
+    pkg/dependency/parser/nodejs/npm/parse.go:200:			depID, err := findDependsOn(pkgPath, depName, packages)
+    pkg/dependency/parser/nodejs/npm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:243:	if rootPkg.Dependencies == nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:244:		rootPkg.Dependencies = make(map[string]string)
+    pkg/dependency/parser/nodejs/npm/parse.go:270:				rootPkg.Dependencies[p.pkgNameFromPath(linkPath)] = pkg.Version
+    pkg/dependency/parser/nodejs/npm/parse.go:290:func findDependsOn(pkgPath, depName string, packages map[string]Package) (string, error) {
+    pkg/dependency/parser/nodejs/npm/parse.go:339:			Dev:                dep.Dev,
+    pkg/dependency/parser/nodejs/npm/parse.go:340:			Relationship:       ftypes.RelationshipUnknown, // lockfile v1 schema doesn't have information about direct dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:349:			if resolvedDep, ok := dep.Dependencies[pName]; ok {
+    pkg/dependency/parser/nodejs/npm/parse.go:369:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/npm/parse.go:373:		if dep.Dependencies != nil {
+    pkg/dependency/parser/nodejs/npm/parse.go:375:			childpkgs, childDeps := p.parseV1(dep.Dependencies, maps.Clone(versions))
+    pkg/dependency/parser/nodejs/npm/parse.go:377:			deps = append(deps, childDeps...)
+    pkg/dependency/parser/nodejs/npm/parse.go:406:func uniqueDeps(deps []ftypes.Dependency) []ftypes.Dependency {
+    pkg/dependency/parser/nodejs/npm/parse.go:407:	var uniqDeps ftypes.Dependencies
+    pkg/dependency/parser/nodejs/npm/parse.go:411:		sort.Strings(dep.DependsOn)
+    pkg/dependency/parser/nodejs/npm/parse.go:412:		depKey := fmt.Sprintf("%s:%s", dep.ID, strings.Join(dep.DependsOn, ","))
+    pkg/dependency/parser/nodejs/npm/parse.go:415:			uniqDeps = append(uniqDeps, dep)
+    pkg/dependency/parser/nodejs/npm/parse.go:419:	sort.Sort(uniqDeps)
+    pkg/dependency/parser/nodejs/npm/parse.go:420:	return uniqDeps
+    pkg/dependency/parser/nodejs/npm/parse.go:423:func isIndirectPkg(pkgPath string, directDeps set.Set[string]) bool {
+    pkg/dependency/parser/nodejs/npm/parse.go:427:	if directDeps.Contains(pkgPath) {
+== pkg/dependency/parser/nodejs/pnpm
+    pkg/dependency/parser/nodejs/pnpm/parse.go:71:	sort.Sort(ftypes.Dependencies(deps))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:82:		if info.IsDev {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:100:		dependencies := make([]string, 0, len(info.Dependencies))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:101:		for depName, depVer := range info.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:109:			Relationship:       lo.Ternary(isDirectPkg(name, lockFile.Dependencies), ftypes.RelationshipDirect, ftypes.RelationshipIndirect),
+    pkg/dependency/parser/nodejs/pnpm/parse.go:117:				DependsOn: dependencies,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:130:	resolvedDeps := make(map[SnapshotKey]ftypes.Dependency)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:142:	directDevDeps := set.New[string]()  // packageIDs of direct dev dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:143:	directProdDeps := set.New[string]() // packageIDs of direct production dependencies
+    pkg/dependency/parser/nodejs/pnpm/parse.go:145:		for n, v := range importer.DevDependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:146:			directDevDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:148:		for n, v := range importer.Dependencies {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:149:			directProdDeps.Append(packageID(n, p.trimPeerDeps(v.Version, lockVer)))
+    pkg/dependency/parser/nodejs/pnpm/parse.go:174:		dev := true
+    pkg/dependency/parser/nodejs/pnpm/parse.go:175:		relationship := ftypes.RelationshipIndirect // Assume transitive by default
+    pkg/dependency/parser/nodejs/pnpm/parse.go:178:		if directDevDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:179:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:181:		if directProdDeps.Contains(pkgID) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:182:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/nodejs/pnpm/parse.go:183:			dev = false // This is a production dependency, not a dev dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:193:			Relationship:       relationship,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:194:			Dev:                dev,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:201:		for depName, depVer := range lo.Assign(snapshot.OptionalDependencies, snapshot.Dependencies) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:202:			normalizedDepVer := p.trimPeerDeps(depVer, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:210:			resolvedDeps[snapshotKey] = ftypes.Dependency{
+    pkg/dependency/parser/nodejs/pnpm/parse.go:212:				DependsOn: dependsOn,
+    pkg/dependency/parser/nodejs/pnpm/parse.go:224:		if !pkg.Dev { // If this is a production dependency
+    pkg/dependency/parser/nodejs/pnpm/parse.go:226:			p.markRootPkgs(SnapshotKey(pkg.ID), resolvedPkgs, resolvedDeps, visited)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:230:	return lo.Values(resolvedPkgs), lo.Values(resolvedDeps)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:249:	pkg.Dev = false
+    pkg/dependency/parser/nodejs/pnpm/parse.go:254:	for _, depID := range deps[id].DependsOn {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:288:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:289:	scope, dPath = p.separateScope(dPath)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:295:	if scope != "" {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:296:		name = fmt.Sprintf("%s/%s", scope, name)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:299:	ver := p.trimPeerDeps(dPath, lockVer)
+    pkg/dependency/parser/nodejs/pnpm/parse.go:329:func (p *Parser) separateScope(pnpmKey string) (string, string) {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:330:	var scope string
+    pkg/dependency/parser/nodejs/pnpm/parse.go:332:		scope, pnpmKey, _ = strings.Cut(pnpmKey, "/")
+    pkg/dependency/parser/nodejs/pnpm/parse.go:334:	return scope, pnpmKey
+    pkg/dependency/parser/nodejs/pnpm/parse.go:361:func (p *Parser) trimPeerDeps(version string, lockVer float64) string {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:390:func isDirectPkg(name string, directDeps map[string]any) bool {
+    pkg/dependency/parser/nodejs/pnpm/parse.go:391:	_, ok := directDeps[name]
+    pkg/dependency/parser/nodejs/pnpm/types.go:27:	Dependencies    map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:28:	DevDependencies map[string]string `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:29:	IsDev           bool              `yaml:"dev,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:36:	Dependencies    map[string]any             `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:37:	DevDependencies map[string]any             `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:46:	Dependencies               map[string]ImporterDepVersion `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:47:	DevDependencies            map[string]ImporterDepVersion `yaml:"devDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:48:	ConfigDependencies         map[string]any                `yaml:"configDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:49:	PackageManagerDependencies map[string]any                `yaml:"packageManagerDependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:58:		if importer.ConfigDependencies != nil || importer.PackageManagerDependencies != nil {
+    pkg/dependency/parser/nodejs/pnpm/types.go:70:	Dependencies         map[string]string `yaml:"dependencies,omitempty"`
+    pkg/dependency/parser/nodejs/pnpm/types.go:71:	OptionalDependencies map[string]string `yaml:"optionalDependencies,omitempty"`
+== pkg/dependency/parser/nodejs/yarn
+    pkg/dependency/parser/nodejs/yarn/parse.go:28:	Dependencies map[string]Dependency
+    pkg/dependency/parser/nodejs/yarn/parse.go:132:func parseResults(patternIDs map[string]string, dependsOn map[string][]string) (deps ftypes.Dependencies) {
+    pkg/dependency/parser/nodejs/yarn/parse.go:140:			DependsOn: depIDs,
+    pkg/dependency/parser/nodejs/yarn/parse.go:212:			deps = parseDependencies(scanner)
+    pkg/dependency/parser/nodejs/yarn/parse.go:257:func parseDependencies(scanner *LineScanner) (deps []string) {
+== pkg/dependency/parser/rust/cargo
+    pkg/dependency/parser/rust/cargo/parse.go:23:	Dependencies []string `toml:"dependencies,omitempty"`
+    pkg/dependency/parser/rust/cargo/parse.go:60:	var deps ftypes.Dependencies
+    pkg/dependency/parser/rust/cargo/parse.go:78:		dep := p.parseDependencies(pkgID, lpkg, pkgMap)
+    pkg/dependency/parser/rust/cargo/parse.go:87:func (p *Parser) parseDependencies(pkgId string, pkg cargoPkg, pkgs map[string]cargoPkg) *ftypes.Dependency {
+    pkg/dependency/parser/rust/cargo/parse.go:90:	for _, pkgDep := range pkg.Dependencies {
+    pkg/dependency/parser/rust/cargo/parse.go:123:			DependsOn: dependOn,
+== pkg/dependency/parser/python/uv
+    pkg/dependency/parser/python/uv/parse.go:35:func prodDeps(root string, workspaces set.Set[string], packages map[string]Package) set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:38:		walkPackageDeps(root, packages, visited)
+    pkg/dependency/parser/python/uv/parse.go:41:		walkPackageDeps(name, packages, visited)
+    pkg/dependency/parser/python/uv/parse.go:46:func walkPackageDeps(name string, packages map[string]Package, visited set.Set[string]) {
+    pkg/dependency/parser/python/uv/parse.go:55:	for depName := range pkg.nonDevDeps().Iter() {
+    pkg/dependency/parser/python/uv/parse.go:56:		walkPackageDeps(depName, packages, visited)
+    pkg/dependency/parser/python/uv/parse.go:65:func (l Lock) rootAndWorkspaces() (root string, workspaces, directDeps set.Set[string], err error) {
+    pkg/dependency/parser/python/uv/parse.go:67:	directDeps = set.New[string]()
+    pkg/dependency/parser/python/uv/parse.go:76:			directDeps.Append(pkg.directDeps().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:79:			directDeps.Append(pkg.directDeps().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:83:	return root, workspaces, directDeps, nil
+    pkg/dependency/parser/python/uv/parse.go:90:	Dependencies         Dependencies            `toml:"dependencies"`
+    pkg/dependency/parser/python/uv/parse.go:91:	DevDependencies      map[string]Dependencies `toml:"dev-dependencies"`
+    pkg/dependency/parser/python/uv/parse.go:92:	OptionalDependencies map[string]Dependencies `toml:"optional-dependencies"`
+    pkg/dependency/parser/python/uv/parse.go:95:func (p Package) directDeps() set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:96:	deps := p.nonDevDeps()
+    pkg/dependency/parser/python/uv/parse.go:97:	for _, groupDeps := range p.DevDependencies {
+    pkg/dependency/parser/python/uv/parse.go:98:		deps.Append(groupDeps.toSet().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:103:func (p Package) nonDevDeps() set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:104:	deps := p.Dependencies.toSet()
+    pkg/dependency/parser/python/uv/parse.go:105:	for _, groupDeps := range p.OptionalDependencies {
+    pkg/dependency/parser/python/uv/parse.go:106:		deps.Append(groupDeps.toSet().Items()...)
+    pkg/dependency/parser/python/uv/parse.go:111:type Dependencies []struct {
+    pkg/dependency/parser/python/uv/parse.go:115:func (d Dependencies) toSet() set.Set[string] {
+    pkg/dependency/parser/python/uv/parse.go:149:	root, workspaces, directDeps, err := lock.rootAndWorkspaces()
+    pkg/dependency/parser/python/uv/parse.go:158:	prodDeps := prodDeps(root, workspaces, packages)
+    pkg/dependency/parser/python/uv/parse.go:162:		deps ftypes.Dependencies
+    pkg/dependency/parser/python/uv/parse.go:167:		relationship := ftypes.RelationshipIndirect
+    pkg/dependency/parser/python/uv/parse.go:170:			relationship = ftypes.RelationshipRoot
+    pkg/dependency/parser/python/uv/parse.go:172:			relationship = ftypes.RelationshipWorkspace
+    pkg/dependency/parser/python/uv/parse.go:173:		case directDeps.Contains(pkg.Name):
+    pkg/dependency/parser/python/uv/parse.go:174:			relationship = ftypes.RelationshipDirect
+    pkg/dependency/parser/python/uv/parse.go:181:			Relationship: relationship,
+    pkg/dependency/parser/python/uv/parse.go:182:			Dev:          !prodDeps.Contains(pkg.Name),
+    pkg/dependency/parser/python/uv/parse.go:185:		depNames := pkg.directDeps()
+    pkg/dependency/parser/python/uv/parse.go:204:				DependsOn: dependsOn,
+== type Package de Trivy (pkg/fanal/types)
+    pkg/fanal/types/package.go: type Package struct {
+    pkg/fanal/types/package.go: 	ID                 string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Name               string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Identifier         PkgIdentifier `json:",omitzero"`
+    pkg/fanal/types/package.go: 	Version            string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Release            string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Epoch              int           `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Arch               string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Dev                bool          `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcName            string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcVersion         string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcRelease         string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	SrcEpoch           int           `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Licenses           []string      `json:",omitempty"`
+    pkg/fanal/types/package.go: 	Maintainer         string        `json:",omitempty"`
+    pkg/fanal/types/package.go: 	ExternalReferences []ExternalRef `json:"-" hash:"ignore"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	Modularitylabel string     `json:",omitempty"` // only for Red Hat based distributions
+    pkg/fanal/types/package.go: 	BuildInfo       *BuildInfo `json:",omitempty"` // only for Red Hat
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Repository indicates where the package was distributed from.
+    pkg/fanal/types/package.go: 	Repository PackageRepository `json:",omitzero"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	Indirect     bool         `json:",omitempty"` // Deprecated: Use relationship. Kept for backward compatibility.
+    pkg/fanal/types/package.go: 	Relationship Relationship `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Dependencies of this package
+    pkg/fanal/types/package.go: 	// Note:　it may have interdependencies, which may lead to infinite loops.
+    pkg/fanal/types/package.go: 	DependsOn []string `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	Layer Layer `json:",omitzero"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Each package metadata have the file path, while the package from lock files does not have.
+    pkg/fanal/types/package.go: 	FilePath string `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Digest is the single digest reported before Digests was introduced. For backward
+    pkg/fanal/types/package.go: 	// compatibility, the collectors that already reported it keep populating it; new
+    pkg/fanal/types/package.go: 	// collectors fill Digests only.
+    pkg/fanal/types/package.go: 	//
+    pkg/fanal/types/package.go: 	// Deprecated: Use Digests instead.
+    pkg/fanal/types/package.go: 	Digest digest.Digest `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Digests holds the collected digests with the sources they were acquired from, one value
+    pkg/fanal/types/package.go: 	// per algorithm and source. Values with the same algorithm but different sources are kept
+    pkg/fanal/types/package.go: 	// apart, as they may cover different bytes.
+    pkg/fanal/types/package.go: 	Digests []digest.SourcedDigest `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// lines from the lock file where the dependency is written
+    pkg/fanal/types/package.go: 	Locations Locations `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// Files installed by the package
+    pkg/fanal/types/package.go: 	InstalledFiles []string `json:",omitempty"`
+    pkg/fanal/types/package.go: 
+    pkg/fanal/types/package.go: 	// AnalyzedBy indicates which analyzer detected this package.
+    pkg/fanal/types/package.go: 	// This is not a property of the package itself, but metadata about the detection process.
+    pkg/fanal/types/package.go: 	AnalyzedBy AnalyzerType `json:",omitempty"`
+    pkg/fanal/types/package.go: }
+
+## P13 : extracteurs de osv-scalibr v0.5.4 (types de la section 3 du cadrage)
+extractor/filesystem/language/clojure/projectclj extractor/filesystem/language/cpp/conanlock extractor/filesystem/language/dart/packageconfig extractor/filesystem/language/dart/pubspec extractor/filesystem/language/dotnet/common extractor/filesystem/language/dotnet/csproj extractor/filesystem/language/dotnet/depsjson extractor/filesystem/language/dotnet/dotnetpe extractor/filesystem/language/dotnet/nugetcpm extractor/filesystem/language/dotnet/packagesconfig extractor/filesystem/language/dotnet/packageslockjson extractor/filesystem/language/dotnet/paketdependencies extractor/filesystem/language/dotnet/paketlock extractor/filesystem/language/dotnet/projectassetsjson extractor/filesystem/language/elixir/mixlock extractor/filesystem/language/erlang/mixlock extractor/filesystem/language/erlang/rebarlock extractor/filesystem/language/gleam/gleamtoml extractor/filesystem/language/golang/common extractor/filesystem/language/golang/gobinary extractor/filesystem/language/golang/gomod extractor/filesystem/language/golang/gowork extractor/filesystem/language/golang/metadata extractor/filesystem/language/golang/purl extractor/filesystem/language/golang/vendormodules extractor/filesystem/language/haskell/cabalconf extractor/filesystem/language/haskell/cabalprojectfreeze extractor/filesystem/language/haskell/stacklock extractor/filesystem/language/java/archive extractor/filesystem/language/java/gradlelockfile extractor/filesystem/language/java/gradleverificationmetadataxml extractor/filesystem/language/java/gradleversioncatalog extractor/filesystem/language/java/groupid extractor/filesystem/language/java/javalockfile extractor/filesystem/language/java/pomxml extractor/filesystem/language/java/purl extractor/filesystem/language/javascript/bunlock extractor/filesystem/language/javascript/denohelper extractor/filesystem/language/javascript/denojson extractor/filesystem/language/javascript/denometadata extractor/filesystem/language/javascript/denotssource extractor/filesystem/language/javascript/electronasar extractor/filesystem/language/javascript/metadata extractor/filesystem/language/javascript/packagejson extractor/filesystem/language/javascript/packagelockjson extractor/filesystem/language/javascript/pnpmlock extractor/filesystem/language/javascript/purl extractor/filesystem/language/javascript/vsix extractor/filesystem/language/javascript/yarnlock extractor/filesystem/language/julia/manifesttoml extractor/filesystem/language/julia/projecttoml extractor/filesystem/language/lua/luarocks extractor/filesystem/language/nim/nimble extractor/filesystem/language/ocaml/opam extractor/filesystem/language/perl/cpan extractor/filesystem/language/php/composerlock extractor/filesystem/language/php/purl extractor/filesystem/language/python/condameta extractor/filesystem/language/python/ipythoninstall extractor/filesystem/language/python/pdmlock extractor/filesystem/language/python/pipfilelock extractor/filesystem/language/python/poetrylock extractor/filesystem/language/python/pylock extractor/filesystem/language/python/pypipurl extractor/filesystem/language/python/pyprojecttoml extractor/filesystem/language/python/requirements extractor/filesystem/language/python/setup extractor/filesystem/language/python/setupcfg extractor/filesystem/language/python/uvlock extractor/filesystem/language/python/wheelegg extractor/filesystem/language/r/renvlock extractor/filesystem/language/r/rpkg extractor/filesystem/language/ruby/gem extractor/filesystem/language/ruby/gemfilelock extractor/filesystem/language/ruby/gemspec extractor/filesystem/language/rust/cargoauditable extractor/filesystem/language/rust/cargolock extractor/filesystem/language/rust/cargotoml extractor/filesystem/language/swift/packageresolved extractor/filesystem/language/swift/podfilelock extractor/filesystem/language/swift/swiftutils extractor/filesystem/language/zig/buildzigzon extractor/filesystem/os/apk/apkutil extractor/filesystem/os/apk/metadata extractor/filesystem/os/chocolatey/metadata extractor/filesystem/os/cos/metadata extractor/filesystem/os/dpkg/metadata extractor/filesystem/os/flatpak/metadata extractor/filesystem/os/freebsd/metadata extractor/filesystem/os/homebrew/metadata extractor/filesystem/os/kernel/module extractor/filesystem/os/kernel/vmlinuz extractor/filesystem/os/macports/metadata extractor/filesystem/os/nix/metadata extractor/filesystem/os/pacman/metadata extractor/filesystem/os/portage/metadata extractor/filesystem/os/rpm/metadata extractor/filesystem/os/snap/metadata extractor/filesystem/os/spack/metadata extractor/filesystem/os/winget/metadata 
+== extractor/filesystem/language/golang/gomod
+    extractor/filesystem/language/golang/gomod/gomod.go:49:	excludeIndirect bool
+    extractor/filesystem/language/golang/gomod/gomod.go:57:		excludeIndirect: specific.GetExcludeIndirect(),
+    extractor/filesystem/language/golang/gomod/gomod.go:113:		} else if !e.excludeIndirect {
+    extractor/filesystem/language/golang/gomod/gomod.go:138:		if e.excludeIndirect && require.Indirect {
+== extractor/filesystem/language/javascript/packagelockjson
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:59:	DepGroups []string
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:74:	if len(a.DepGroups) == 0 || len(b.DepGroups) == 0 {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:78:	combined := make([]string, 0, len(a.DepGroups)+len(b.DepGroups))
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:79:	combined = append(combined, a.DepGroups...)
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:80:	combined = append(combined, b.DepGroups...)
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:104:		details.DepGroups = mergeNpmDepsGroups(existing, details)
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:113:func parseNpmLockDependencies(dependencies map[string]packagelockjson.Dependency, finder *linefinder.JSONLineFinder,
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:119:		if detail.Dependencies != nil {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:120:			nestedDeps := parseNpmLockDependencies(detail.Dependencies, finder, currentPath+".dependencies")
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:121:			for k, v := range nestedDeps {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:177:			DepGroups: detail.DepGroups(),
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:187:	maybeScope := path.Base(path.Dir(name))
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:190:	if strings.HasPrefix(maybeScope, "@") {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:191:		pkgName = maybeScope + "/" + pkgName
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:299:			DepGroups: detail.DepGroups(),
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:313:	return parseNpmLockDependencies(lockfile.Dependencies, finder, "dependencies")
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:438:		if pkg.DepGroups == nil {
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:439:			pkg.DepGroups = []string{}
+    extractor/filesystem/language/javascript/packagelockjson/packagelockjson.go:456:				DepGroupVals: pkg.DepGroups,
+== extractor/filesystem/language/javascript/pnpmlock
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:58:	Dev        bool                      `yaml:"dev"`
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:112:		dependencyPath, isScoped := strings.CutPrefix(dependencyPath, "@")
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:121:		if isScoped {
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:239:		if pkg.Dev {
+    extractor/filesystem/language/javascript/pnpmlock/pnpmlock.go:240:			depGroups = append(depGroups, "dev")
+== extractor/filesystem/language/javascript/yarnlock
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:28:	"deps.dev/util/semver"
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:124:	isScoped := strings.HasPrefix(str, "@")
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:126:	if isScoped {
+    extractor/filesystem/language/javascript/yarnlock/yarnlock.go:142:	if isScoped {
+== extractor/filesystem/language/rust/cargolock
+== extractor/filesystem/language/python/requirements
+    extractor/filesystem/language/python/requirements/metadata.go:30:	HashCheckingModeValues []string
+    extractor/filesystem/language/python/requirements/metadata.go:40:		HashCheckingModeValues: m.HashCheckingModeValues,
+    extractor/filesystem/language/python/requirements/metadata.go:52:		HashCheckingModeValues: m.GetHashCheckingModeValues(),
+    extractor/filesystem/language/python/requirements/requirements.go:63:	reHashOption                    = regexp.MustCompile(`(?:\s+|^)--hash=(\S+)`)
+    extractor/filesystem/language/python/requirements/requirements.go:264:				HashCheckingModeValues: hashOptions,
+    extractor/filesystem/language/python/requirements/requirements.go:377:	for _, hashOptionMatch := range reHashOption.FindAllStringSubmatch(s, -1) {
+== extractor/filesystem/language/python/uvlock
+== extractor/filesystem/language/ruby/gemfilelock
+== extractor/filesystem/language/java/pomxml
+    extractor/filesystem/language/java/pomxml/pomxml.go:30:	"deps.dev/util/maven"
+    extractor/filesystem/language/java/pomxml/pomxml.go:113:	rawDeps := linetracker.RawDependencyLinesList(content)
+    extractor/filesystem/language/java/pomxml/pomxml.go:141:	project.ProcessDependencies(func(groupID, artifactID, version maven.String) (maven.DependencyManagement, error) {
+    extractor/filesystem/language/java/pomxml/pomxml.go:149:	usedRawDeps := make(map[int]bool)
+    extractor/filesystem/language/java/pomxml/pomxml.go:151:	for _, dep := range project.Dependencies {
+    extractor/filesystem/language/java/pomxml/pomxml.go:178:			RawDeps:     rawDeps,
+    extractor/filesystem/language/java/pomxml/pomxml.go:179:			UsedRawDeps: usedRawDeps,
+    extractor/filesystem/language/java/pomxml/pomxml.go:191:		if scope := strings.TrimSpace(string(dep.Scope)); scope != "" && scope != "compile" {
+    extractor/filesystem/language/java/pomxml/pomxml.go:193:			metadata.DepGroupVals = []string{scope}
+== extractor/filesystem/os/rpm
+== type Package de scalibr (extractor/extractor.go)
+    type Package struct {
+    	Name string
+    	ID string
+    	ParentIDs map[string]bool
+    	Version string
+    	SourceCode *SourceCodeIdentifier
+    	Location PackageLocation
+    	ScanRoot string
+    	PURLType string
+    	Plugins []string
+    	ExploitabilitySignals []*vex.PackageExploitabilitySignal
+    	LayerMetadata *LayerMetadata
+    	Metadata metadata.Protoable
+    	Licenses []string
+    	Deprecated bool
+    }
+
+# fin 2026-12-03T23:33:34Z
+code 0

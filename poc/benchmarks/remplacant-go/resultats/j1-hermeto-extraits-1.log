@@ -1,0 +1,73 @@
+début 2026-12-03T23:31:34Z ; archive contrôlée par j1-releve-3 ; extraits de src/hermeto/core/package_managers
+== javascript/pnpm/project.py l. 127-140
+   127	def _ensure_lockfile_version_is_supported(lockfile: PnpmLock) -> None:
+   128	    """Ensure Hermeto supports the lockfile version in the pnpm-lock.yaml file."""
+   129	    raw_version = str(lockfile.get("lockfileVersion", ""))
+   130	    if not raw_version:
+   131	        raise InvalidLockfileFormat(
+   132	            lockfile.path,
+   133	            err_details=None,
+   134	            solution="The pnpm-lock.yaml file must contain a lockfileVersion field.",
+   135	        )
+   136	
+   137	    version = Version.parse(raw_version, optional_minor_and_patch=True)
+   138	    if version.major != 9:
+   139	        raise UnsupportedFeature(f"Unsupported lockfileVersion: '{raw_version}'")
+   140	
+== javascript/yarn/main.py l. 262-282
+   262	
+   263	    version = yarn_path_version if yarn_path_version else package_manager_version
+   264	
+   265	    # this check is done here to make mypy understand that version can't be Optional anymore
+   266	    if version is None:
+   267	        raise PackageRejected(
+   268	            "Unable to determine the yarn version to use to process the request",
+   269	            solution=(
+   270	                "Ensure that either yarnPath is defined in .yarnrc.yml or that packageManager "
+   271	                "is defined in package.json"
+   272	            ),
+   273	        )
+   274	
+   275	    if version not in VersionsRange("3.0.0", "5.0.0"):
+   276	        raise PackageRejected(
+   277	            f"Unsupported Yarn version '{version}' detected",
+   278	            solution="Please pick a different version of Yarn (3.0.0<= Yarn version <5.0.0)",
+   279	        )
+   280	
+   281	    if (
+   282	        yarn_path_version
+== javascript/yarn_classic/main.py l. 216-232
+   216	def _reject_if_wrong_lockfile_version(project: Project) -> None:
+   217	    yarnlock_path = _get_path_to_yarn_lock(project)
+   218	    text = yarnlock_path.read_text()
+   219	    if _yarn_classic_pattern not in text:
+   220	        raise NotV1Lockfile(project.source_dir)
+   221	
+   222	
+   223	def _reject_if_lockfile_is_missing(project: Project) -> None:
+   224	    yarnlock_path = _get_path_to_yarn_lock(project)
+   225	    if not yarnlock_path.exists():
+   226	        raise LockfileNotFound(
+   227	            files=yarnlock_path,
+   228	        )
+   229	
+   230	
+   231	def _verify_repository(project: Project) -> None:
+   232	    _reject_if_lockfile_is_missing(project)
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:26:SUPPORTED_LOCKFILE_VERSION = 1
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:410:                    f"{self.name}=={self.version} has no sdist in uv.lock; "
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:418:                f"registry sdist for {self.name}=={self.version} has no URL in uv.lock",
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:526:    Only ``version`` and ``packages`` are modelled. ``revision`` is ignored
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:527:    because revisions are forward/backward compatible within a major version;
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:538:    def _supported_version(cls, version: int) -> int:
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:539:        if version != SUPPORTED_LOCKFILE_VERSION:
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:541:                f"unsupported uv.lock version: {version} "
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:542:                f"(only version {SUPPORTED_LOCKFILE_VERSION} is supported)"
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:551:            expected uv.lock structure/version.
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:560:                solution="Regenerate the lockfile with `uv lock` (matching your uv version).",
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/python/uv/models.py:568:            match the expected uv.lock structure/version.
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/cargo/main.py:177:        # Since Cargo version 1.93.0, the error message for an unsynchronized lockfile has changed.
+/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/hermeto/core/package_managers/cargo/resolver.py:217:            # Local packages have no other fields in the Cargo.lock file besides the name and version.
+72:DEFAULT_BUILD_REQUIREMENTS_FILE = "requirements-build.txt"
+584:    filename = DEFAULT_BUILD_REQUIREMENTS_FILE if devel else DEFAULT_REQUIREMENTS_FILE
+fin 2026-12-03T23:31:34Z
