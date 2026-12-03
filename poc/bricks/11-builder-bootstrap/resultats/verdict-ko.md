@@ -1,6 +1,6 @@
 # Verdict proposé au doc 04 pour ko, après le relevé J1
 
-**Statut** : verdict proposé le 03/12/2026. Il n'est **pas inscrit** au doc 04 : le verdict revient au propriétaire.
+**Statut** : verdict proposé le 03/12/2026, puis **inscrit au doc 04** sur décision du propriétaire : « À surveiller », verbatim, réponse reçue à 2026-12-03T13:33:50Z à la question « Quel verdict pour ko au doc 04 ? » (inscription à 2026-12-03T13:34:18Z ; ko ajouté à `tools/health/projects.tsv`). Le chemin critique n'est pas tranché.
 
 - **Accord** : « Lance J1 », réponse du propriétaire à 2026-12-03T13:23:34Z.
 - **Mesure** : [`j1-ko.log`](j1-ko.log), relevé lancé à 2026-12-03T13:24:44Z.
@@ -40,6 +40,6 @@
 
 **Lecture à la lettre : « À surveiller ».** Un critère au moins manque (processus de sécurité), le bus factor est de 2 et la maturité est 0.x. Aucun cas de « Risqué » n'est réalisé parmi ceux que le relevé mesure.
 
-**Précédent** : pulp_rpm a été inscrit « À surveiller » le 02/12/2026 avec SECURITY.md absent, Scorecard n/d et 74 fusions sur 100 par un même compte ([doc 04](../../../../docs/04-sante-projets.md), ligne 149). Le cas de ko est de même forme.
+**Précédent** : pulp_rpm a été inscrit « À surveiller » le 02/12/2026 avec SECURITY.md absent, Scorecard n/d et 74 fusions sur 100 par un même compte ([doc 04](../../../../docs/04-sante-projets.md), ligne 150, depuis l'inscription de ko). Le cas de ko est de même forme.
 
 **Chemin critique** : ko ne servirait que si la reconstruction de Tekton passe par lui (point 2 du cadrage). Ce classement n'est pas tranché.

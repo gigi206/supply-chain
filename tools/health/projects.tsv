@@ -83,6 +83,7 @@ Vector	vectordotdev/vector	observabilité	non
 Fluent Bit	fluent/fluent-bit	observabilité	non
 podman	containers/podman	construction	oui
 skopeo	containers/skopeo	construction	oui
+ko	ko-build/ko	construction	non
 createrepo_c	rpm-software-management/createrepo_c	packaging	oui
 rpm	rpm-software-management/rpm	packaging	oui
 images Rocky	rocky-linux/sig-cloud-instance-images	image de base	oui
