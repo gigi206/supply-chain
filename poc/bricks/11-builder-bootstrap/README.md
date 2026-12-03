@@ -234,3 +234,13 @@ Script : [`j2-chains.sh`](j2-chains.sh). Prédictions et bancs : [`j2-prediction
   - Une étiquette locale `v0.29.9` ne change pas la version inscrite (pseudo-version). Cause non établie : c'est un risque connu pour Q4.
 - **Passage** : il attend un accord nommé, parce que l'étape `officiel` lit le vrai Zot (lecture anonyme, aucune écriture).
 - **Ce que J2 ne traite pas** : la clause « Go StageX », l'image de base (`static-base`), Pipelines, Triggers, Zot et Conforma.
+
+### Passage 1 de J2 : non jugé (03/12/2026)
+
+Le passage est lancé sur « Lance J2 », verbatim, réponse reçue à 2026-12-03T15:02:16Z à la question « Je lance J2, lecture anonyme de Zot comprise ? ». Il dure de 15:02:21Z à 15:02:25Z.
+
+- **Zot ne répond pas.** `192.168.161.13:5000` renvoie « no route to host ». crane a retenté en http clair, comme il le fait pour une adresse privée, sans identifiant ni contenu.
+- **Q6 tenue.** Le script s'arrête en « NON JUGÉ », sans démarrer de VM. Q1 à Q5 ne sont pas jugées.
+- **État des VM non lu.** C'est une action sur les VM, soumise à l'accord du propriétaire.
+
+Détail dans [`j2-predictions.md`](resultats/j2-predictions.md).

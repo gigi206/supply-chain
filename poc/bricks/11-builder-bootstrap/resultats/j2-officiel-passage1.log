@@ -1,0 +1,6 @@
+# j2-chains.sh officiel, 2026-12-03T15:02:21Z
+OK   configuration docker vide : lecture anonyme
+## manifeste : 192.168.161.13:5000/amont/tektoncd/chains/github.com/tektoncd/chains/cmd/controller@sha256:2200972dcead7b8b84f301f87616b33766afb8bd80b7bf50fd3deda487f0ae5a (lecture anonyme)
+Error: fetching manifest 192.168.161.13:5000/amont/tektoncd/chains/github.com/tektoncd/chains/cmd/controller@sha256:2200972dcead7b8b84f301f87616b33766afb8bd80b7bf50fd3deda487f0ae5a: Get "https://192.168.161.13:5000/v2/": dial tcp 192.168.161.13:5000: connect: no route to host; Get "http://192.168.161.13:5000/v2/": dial tcp 192.168.161.13:5000: connect: no route to host
+NON JUGÉ : manifeste illisible (VM arrêtée ou lecture anonyme refusée) ; arrêt, rien d'autre tenté
+# fin officiel, 2026-12-03T15:02:25Z

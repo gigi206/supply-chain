@@ -47,3 +47,12 @@ Les caches des bancs (1,8 Go de cache de compilation) sont effacés : le passage
 | Q4 | **Le binaire reconstruit est identique au bit près à l'officiel.** Prédiction tenue avec une confiance moyenne. Risques connus : la ligne `mod` (bancs 1 à 3 : une étiquette locale ne change pas la pseudo-version ; si l'officiel porte `v0.29.9`, le premier test, local, sera de vérifier que git voit l'étiquette dans l'espace de noms de la construction), les `-ldflags` de la release, un réglage non appliqué | `j2-comparer.log` |
 | Q5 | En cas d'écart, il porte sur les lignes du buildinfo (version du module, `-ldflags`, `vcs.*`), et la liste des modules `dep` est identique | `j2-comparer.log` |
 | Q6 | Si `sc-stockage` est arrêtée ou si Zot refuse la lecture anonyme, `officiel` s'arrête en « NON JUGÉ » : la VM n'est pas démarrée et aucun identifiant n'est employé | `j2-officiel.log` |
+
+## Passage 1 (« Lance J2 », réponse du propriétaire à 2026-12-03T15:02:16Z) : non jugé
+
+De 15:02:21Z à 15:02:25Z ([officiel](j2-officiel-passage1.log), [construire](j2-construire-passage1.log), [comparer](j2-comparer-passage1.log)).
+
+- `crane manifest` échoue sur `192.168.161.13:5000` : « no route to host », en https puis en http. crane retente en http clair, comme il le fait pour une adresse privée. Seule la requête `GET /v2/` est partie, sans identifiant ni contenu, et n'a pas abouti.
+- **Q6 tenue** : arrêt en « NON JUGÉ », sans identifiant, sans démarrer de VM et sans rien tenter d'autre. `construire` et `comparer` s'arrêtent aussi en « NON JUGÉ ».
+- **Q1 à Q5 : non jugées.**
+- **Cause non établie.** `sc-stockage` peut être arrêtée, ou le réseau de l'hôte vers les VM peut être coupé. L'état des VM n'est pas lu : c'est une action sur les VM, soumise à l'accord du propriétaire.
