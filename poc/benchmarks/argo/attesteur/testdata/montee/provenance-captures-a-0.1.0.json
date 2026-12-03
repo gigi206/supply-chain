@@ -1,0 +1,105 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "zot.registre.svc:5055/builds/banc",
+      "digest": {
+        "sha256": "09fccf18f2ea73222d8b491e47af6bfe1a41dea7d2e6de00eb4f1914ef048ce8"
+      }
+    }
+  ],
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://supply-chain.example/buildtypes/argo-workflow/v1",
+      "externalParameters": {
+        "spec": {
+          "arguments": {
+            "parameters": [
+              {
+                "name": "depot",
+                "value": "https://forgejo.poc.test/workspace/sample-app.git"
+              },
+              {
+                "name": "commit",
+                "value": "6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ]
+          },
+          "workflowTemplateRef": {
+            "name": "banc-v1"
+          }
+        }
+      },
+      "internalParameters": {
+        "modele": {
+          "nom": "banc-v1",
+          "specSha256": "84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea"
+        },
+        "pods": [
+          {
+            "etape": "construire",
+            "nom": "banc-a-construire-1184227209",
+            "uid": "2d8d4673-9aac-4f4c-99b6-8e7aeb7a6fd0",
+            "noeud": "argo-l3-control-plane",
+            "runtimeClass": "",
+            "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+            "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa"
+          },
+          {
+            "etape": "preparer",
+            "nom": "banc-a-preparer-3867999366",
+            "uid": "14a733c1-a893-4492-968b-7182542fa05c",
+            "noeud": "argo-l3-control-plane",
+            "runtimeClass": "",
+            "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+            "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa"
+          },
+          {
+            "etape": "publier",
+            "nom": "banc-a-publier-2972598828",
+            "uid": "27f9b0e8-4a4a-4935-962e-c6ddef0920ba",
+            "noeud": "argo-l3-control-plane",
+            "runtimeClass": "",
+            "image": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa",
+            "imageID": "zot.registre.svc:5055/outils/etape@sha256:c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa"
+          }
+        ]
+      },
+      "resolvedDependencies": [
+        {
+          "uri": "git+https://forgejo.poc.test/workspace/sample-app.git",
+          "digest": {
+            "gitCommit": "6391fd43aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        {
+          "uri": "workflowtemplate:builds/banc-v1",
+          "digest": {
+            "sha256": "84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea"
+          }
+        },
+        {
+          "uri": "oci://zot.registre.svc:5055/outils/etape",
+          "digest": {
+            "sha256": "c867ce7cba549a1a26adc9a514e032a9eeff86152e3a10cc78480a4691e567aa"
+          }
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "https://supply-chain.example/builders/argo-attesteur@v1",
+        "version": {
+          "argo-workflows": "v4.1.6",
+          "attesteur": "0.1.0"
+        }
+      },
+      "metadata": {
+        "finishedOn": "2026-11-24T19:41:12Z",
+        "invocationId": "k8s://argo-l3/builds/workflows/banc-a?uid=3246379a-1a18-4cc7-8d6f-2f51904e6ec2",
+        "startedOn": "2026-11-24T19:40:42Z"
+      }
+    }
+  }
+}

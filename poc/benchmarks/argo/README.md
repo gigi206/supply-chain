@@ -334,3 +334,18 @@ Cadre : D1 = (a), D2 = (a) et D3 = (a) tranchées par le propriétaire le 03/12 
 - La brique 10 n'est pas touchée.
 
 La passe B (entrées épinglées, Secret de publication, ressources, modèle `sample-app`) suit, avec ses propres prédictions.
+
+## Jalon 1a, passe A, suite : la montée elle-même (prédictions écrites le 03/12/2026 à 23:43:54 UTC, avant le code)
+
+**Constat, après la relecture du conseiller** : les prédictions de la passe A oubliaient le cas que la passe crée elle-même. Elle ajoute `executeurID` dans `internalParameters.pods`, hors de `builder.version`. Mesure faite à 23:43:07 UTC (`mesure-montee.py`, sorties sous `~/.cache/supply-chain-argo-l3/mesure-1a`) : l'énoncé 0.1.0 de la capture a ([`provenance-captures-a.json`](resultats/provenance-captures-a.json), 24/11) et celui de l'attesteur 0.2.0 pour la même capture, sous la configuration de `rejouer.sh`, ont la même invocation. Une fois `builder.version` retiré, ils ne diffèrent que par `executeurID` des trois pods. La règle de la passe A rend donc `divergent` à la montée 0.1.0 → 0.2.0 : tout Workflow déjà attesté et encore présent serait refusé, la tête de `main` comprise, puisque les Workflows n'ont pas de TTL. L'alerte prévue sur les refus sonnerait à chaque montée qui change la forme.
+
+**Règle corrigée** : pour une provenance de la même invocation, signée de notre clé :
+- si la version d'attesteur inscrite diffère : déjà attesté, sans comparer le reste. Cela suppose que `version` change à chaque changement de forme de l'énoncé, ce que la passe A fait déjà (0.1.0 → 0.2.0) ;
+- si c'est la même version et d'autres octets : `divergent`, mais seulement après avoir lu tous les bundles. Un bundle identique trouvé ensuite l'emporte, quel que soit l'ordre des référents.
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| PA8 | Écrit avant le code, le test « montée réelle 0.1.0 → 0.2.0 » échoue sur le code de la passe A : il rend `divergent`. Ce test oppose l'énoncé 0.1.0 de la capture a, copié en `testdata/montee/` et signé de la clé du test, à l'énoncé 0.2.0 de la même capture | haute |
+| PA9 | Après correction : déjà attesté pour la montée réelle et pour toute autre version d'attesteur ; `divergent` pour la même version et d'autres octets ; un énoncé identique placé après un énoncé divergent, ou avant, donne « déjà attesté » | haute |
+| PA10 | Au niveau du passage, une provenance divergente au registre (même invocation, même version, fin du Workflow changée) donne un refus. Aucun bundle n'est ajouté : l'énoncé de signature, identique, est sauté | haute |
+| PA11 | Tous les tests passent. Mutations : trois des neuf de la passe A visent du code retiré ; elles sont remplacées par trois mutations de la règle corrigée, pour 107 au total, toutes tuées | moyenne |
