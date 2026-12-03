@@ -128,6 +128,27 @@ Prédictions écrites et commitées avant la question ; script [`j3-releve.sh`](
 
 Rien n'est téléchargé ni vérifié. La vérification des signatures joindrait les registres et Sigstore : elle vient avec l'étape d'installation, sur accord. Les points 3 à 8 restent ouverts.
 
+## Préparation de l'essai du point 2 (lectures du dépôt, sans réseau ni ssh)
+
+Lectures faites le 03/12/2026 dans le dépôt seul, après J3. Rien n'est mesuré dans le cluster ni dans les VM. Question : comment mettre à l'essai « Processus dans l'invité », sans toucher les cinq tâches en service ?
+
+| Lecture | Ce qu'elle dit | Source |
+|---|---|---|
+| Le nom `kata` est exigé à trois endroits | **Kyverno** : `pods-isolation` n'admet un conteneur privilégié ou une capacité ajoutée que si `runtimeClassName == 'kata'`, dans tous les espaces sauf `kube-system` et `kyverno`. **Pod Security** : l'exemption ne vise que `runtimeClasses: [kata]` (fichier de la 08c, lu par kube-apiserver sur `sc-confiance`). **Porte** : `porte.construction_kata` refuse un TaskRun de construction dont la spec signée ne porte pas `runtimeClassName` `kata` | [`admission.yaml`](../08-trust-plane/politique/admission.yaml), lignes 2 et 67 à 105 ; [`admission.yaml` de la 08c](../08c-durcissement/config/admission.yaml), ligne 21 ; [`porte.rego`](../08-trust-plane/politique/porte/porte.rego), lignes 46 à 52 |
+| Un second handler est possible dans containerd | Le handler `kata` est une section du fichier d'appoint `config-v3.toml.d/kata.toml`, avec son propre `ConfigPath`. Une seconde section, dans un autre fichier d'appoint, pourrait pointer une autre configuration du shim. Poser ou retirer un fichier d'appoint demande un redémarrage de `rke2-agent` sur `sc-build`, rattrapage suspendu, comme `kata.sh installer` | [`containerd-kata.toml`](../08-trust-plane/kata/containerd-kata.toml) ; [`kata.sh`](../08-trust-plane/kata.sh), lignes 60 et 217 à 259 ; [`distro.sh`](../08-trust-plane/distro.sh), lignes 22 à 25 |
+| `/opt/kata` est contrôlé « sans rien en trop » | `conforme_vm` exige que `/opt/kata` de `sc-build` soit égal au manifeste, sans fichier ni lien en trop. `kata.sh temoin` passe par lui après chaque redémarrage des VM (`redemarrer.sh`), et le rejeu par `installer`. Un noyau `-debug` ou une configuration d'essai posés sous `/opt/kata` le feraient échouer tant qu'ils y sont | [`kata.sh`](../08-trust-plane/kata.sh), lignes 190 à 194 ; [`redemarrer.sh`](../08-trust-plane/redemarrer.sh), ligne 169 ; [`rejeu.sh`](../08-trust-plane/rejeu.sh), ligne 176 |
+| Un conteneur ajouté aux tâches | Les tâches de construction sont des bundles signés, et la règle `tekton-references` borne le `podTemplate` (ni volume, ni `hostNetwork`). *Lecture de la session, documentation de Tekton non relue* : un `podTemplate` n'ajoute pas de conteneur ; un agent à côté du build serait un `sidecar` de la tâche, donc une tâche modifiée et re-signée, pour chacune des cinq | [`admission.yaml`](../08-trust-plane/politique/admission.yaml), lignes 5 à 7 et 59 à 63 |
+| Autres configurations du shim livrées par l'archive | **Non lu** | — |
+
+*Lectures de la session, non mesurées* :
+
+- **Un handler d'essai ne vaut que pour l'essai.** En service, la porte exige `kata` dans la spec signée. Passer les cinq tâches sous le `-debug` voudrait donc dire changer le noyau du handler `kata` lui-même, ou toucher la porte, qui reste hors de cette brique. Aucun build n'est mesuré sous le `-debug`.
+- **L'essai se coupe en deux.** Un pod non privilégié, conforme à `restricted`, sous une RuntimeClass d'essai, n'est visé par aucune des règles lues : il peut lire `uname -r` et la présence de `/sys/kernel/btf/vmlinux`. Tetragon, lui, demande un conteneur privilégié dans l'invité. Sous un autre nom que `kata`, ce conteneur serait refusé par `pods-isolation` et par Pod Security. Il faudrait alors deux changements de politique, dont un redémarrage de kube-apiserver sur `sc-confiance`, ou bien basculer le noyau du handler `kata` le temps de l'essai, sans aucun build pendant ce temps.
+- **Fichiers d'essai hors de `/opt/kata`.** Un noyau et une configuration d'essai posés ailleurs laisseraient `conforme_vm` vrai. Que le shim accepte un noyau hors de `/opt/kata` n'est pas lu.
+- **Place de l'agent en service** : un conteneur ajouté imposerait la re-signature des cinq tâches. Une image invitée refaite sortirait de la méthode « archive attestée » et du manifeste. Dans les deux cas, l'agent tournerait sous le même root que le build (point 4). Cette décision vient après l'essai : elle dépend de ce qu'il montrera.
+
+**Coût, face aux 1,5 pw estimées (3 pw pour la règle des 2×)** : l'effort relevé jusqu'à J3 est de 1 h 10 min 34 s (de 20:08:18Z à 21:18:52Z au [chrono](resultats/chrono.tsv)). La session ne chiffre pas la suite en heures ; elle compte les accords de chaque option dans la question.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
