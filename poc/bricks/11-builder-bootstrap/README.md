@@ -161,7 +161,7 @@ Aucun `go.mod` ne porte de directive `toolchain`. Ces recettes sont celles des t
 ### Ce que J1 change pour les points ouverts (lecture de la session, rien de tranché)
 
 - **Point 3, le Go de départ.** J1 fixe un **plancher** : Pipelines v1.15.5 et Zot v2.1.22 déclarent `go 1.27.3` et `go 1.27.0`.
-  - Aucun Go employé aujourd'hui sur nos chaînes n'atteint ce plancher : 1.26.10 par mise, 1.26.11 en Go amont, 1.26.10 au jalon B7 de la branche Nix.
+  - Aucun Go employé aujourd'hui sur nos chaînes n'atteint ce plancher : 1.26.10 par mise, 1.26.11 en Go amont, 1.26.10 au jalon B7 de la branche Nix. *Correction du 03/12 (2026-12-03T16:36:50Z) : c'est faux, mise porte aussi go1.27.3 (tâche `outils:go-1.27`, brique 03), employé en J3.*
   - **J1 n'écarte aucun candidat.** Go amont et la branche Nix sont des sources, pas des versions figées : une version 1.27 y serait à tirer ou à construire, ce qui n'est pas mesuré.
   - Le Go de StageX est à 1.27.4 à l'étiquette 2026.11.1, sans entrée de signature sur `main` au 03/12.
 - **Point 2, où s'arrête la reconstruction.** D'après les `.ko.yaml` des tags, les images de base de Tekton sont elles-mêmes des images du projet (`static-base`, `combined-base-image`, `tini-git`), dont une sur une étiquette mobile. Ce que la release a réellement employé n'est pas lu.
@@ -184,7 +184,7 @@ Les autres renvois du dépôt au doc 04 par numéro de ligne ne sont pas recalé
 
 ## Lectures locales après J1 (03/12/2026)
 
-**Plancher de Go par cible.** Les Go déjà employés et vérifiés par mise sont go1.26.9, go1.26.10 et go1.26.11 : modules `golang.org/toolchain` contrôlés par sum.golang.org, tâches `outils:go-1.26.9`, `outils:go-toolchain` et `outils:go-1.26.11` de [`mise.toml`](../../../mise.toml).
+**Plancher de Go par cible.** Les Go déjà employés et vérifiés par mise sont go1.26.9, go1.26.10 et go1.26.11 *(correction du 03/12, 2026-12-03T16:36:50Z : et go1.27.3, tâche `outils:go-1.27` de la brique 03, omis ici)* : modules `golang.org/toolchain` contrôlés par sum.golang.org, tâches `outils:go-1.26.9`, `outils:go-toolchain` et `outils:go-1.26.11` de [`mise.toml`](../../../mise.toml).
 
 | Cible | Directive `go` (J1) | Go déjà employé qui l'atteint |
 |---|---|---|
@@ -438,7 +438,7 @@ La décision vaut pour les outils amont ; les images mock et sbuild restent jug�
 
 **« Clore avec écarts »**, verbatim : c'est la réponse du propriétaire, reçue à 2026-12-03T16:31:53Z, à la question « Que fait-on de la brique 11 ? ». Close à 2026-12-03T16:32:20Z.
 
-- **Seuil atteint pour les binaires amont**, sous la lecture « Binaire = amont » (point 1) : les binaires des 13 images de Tekton (Chains, 8 de Pipelines, 4 de Triggers) et de Zot sont reconstruits hors réseau depuis leurs étiquettes, **identiques au bit près**.
+- **Seuil atteint pour les binaires de Tekton et de Zot**, sous la lecture « Binaire = amont » (point 1) : les binaires des 13 images de Tekton (Chains, 8 de Pipelines, 4 de Triggers) et de Zot sont reconstruits hors réseau depuis leurs étiquettes, **identiques au bit près**.
 - **Deux écarts acceptés** au seuil, par le libellé de l'option choisie :
   - la clause « Toolchain Go StageX reproduite » n'est pas mesurée ;
   - Conforma (`ec`) n'est pas reproduit.
@@ -451,5 +451,7 @@ La décision vaut pour les outils amont ; les images mock et sbuild restent jug�
   - journaux hors de Grafana, étapes hors du rejeu de zéro ;
   - Zot injoignable depuis l'hôte à 15:02Z, non remesuré.
 - **Restent ouverts** : les points 2, 3, 5, 6 et 7 du cadrage. Le point 4 n'est clos qu'en lecture de la session.
-- **Temps** : 3 h 17 min 42 s, de 13:14:19Z à 16:32:01Z (`date -u`), en temps écoulé. Estimation : 1,5 pw ; seuil de la règle des 2× : 3 pw.
+- **Temps** : 3 h 17 min 42 s, de 13:14:19Z à 16:32:01Z (heure de fin prise par python dans la commande de mesure), en temps écoulé. Estimation : 1,5 pw ; seuil de la règle des 2× : 3 pw.
 - **Nettoyage** : tous les caches de la brique sous `~/.cache/supply-chain-poc/11` sont effacés. Les modules Go `golang.org/toolchain` go1.27.1, ajoutés au cache de mise par la tâche `outils:go-1.27.1`, restent, comme les autres Go de mise.
+
+**Additifs de l'ouverture** (docs/03, puces B ; README de la 04, ligne 83) : ils disent « en cadrage à sec ». La 11 est close sans traiter ces renvois (Node dans l'image de build, entrées de l'image de build archivées par digest).
