@@ -1,0 +1,17 @@
+# j2-chains.sh construire, 2026-12-03T15:14:06Z, SOURCE=layout
+OK   Go de l'officiel (go1.27.1) présent en local : toolchain de mise
+empreinte du module golang.org/toolchain go1.27.1 (ziphash, vérifiée par sum.golang.org au téléchargement) : h1:MeqkXdYlyiVdqJXENOTyX7xd8QjDM/mxR52RKOFBS0M=
+réglages appliqués : -ldflags=[] CGO_ENABLED=[0] -trimpath=[true] GOAMD64=[v1] vcs=[git] vcs.modified=[true]
+réglages NON APPLIQUÉS (présents dans l'officiel, à juger en cas d'écart) :
+  aucun
+  (déduit par Go, non appliqué : DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0)
+OK   tête 89219ea5443f (étiquette v0.29.9, J1)
+OK   arbre propre (dossiers de banc de la 08 absents du clone)
+version du module principal dans l'officiel : [v0.29.9+dirty]
+OK   étiquette locale v0.29.9 posée sur 89219ea5443f (rien de lu ni d'écrit ailleurs)
+OK   arbre rendu « sale » par un fichier non suivi vide (.arbre-sale-j2), comme l'officiel
+go version go1.27.1 linux/amd64
+OK   construit hors réseau
+sha256 reconstruit : c564579fcb687a3daeeca8359fdaaf9d766c435acd96ab5b8f9f4b857ba4d85a
+modules dep déclarés : 306
+# fin construire, 2026-12-03T15:15:05Z

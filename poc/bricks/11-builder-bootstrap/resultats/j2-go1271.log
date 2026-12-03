@@ -1,0 +1,9 @@
+# mise run outils:go-1.27.1, 2026-12-03T15:13:48Z
+[outils:go-1.27.1] $ GOMODCACHE="$POC_OUTILS/gomodcache" GOTOOLCHAIN=go1.27.1 GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org go version
+go: downloading go1.27.1 (linux/amd64)
+go version go1.27.1 linux/amd64
+go version go1.27.1 linux/amd64
+code : 0
+ziphash : h1:MeqkXdYlyiVdqJXENOTyX7xd8QjDM/mxR52RKOFBS0M=
+taille du zip : 75704807 octets
+# fin, 2026-12-03T15:14:03Z

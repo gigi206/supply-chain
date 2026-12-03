@@ -112,3 +112,22 @@ Journaux : [officiel](j2-officiel-passage2.log), [construire](j2-construire-pass
 | Q3' | Le module se télécharge et se vérifie. La construction aboutit hors réseau en go1.27.1. « NON APPLIQUÉS » : aucun (`DefaultGODEBUG`, déduit par Go, est annoté à part) |
 | Q4' | **Buildinfo reconstruit égal à l'officiel**, ligne à ligne : `go1.27.1`, `v0.29.9+dirty`, `vcs.*`, `DefaultGODEBUG`, 306 `dep`. **sha256 égal à `c564579f…`** (confiance moyenne) |
 | Q5' | Si les buildinfo sont égaux et les sha256 différents, premier suspect : **ce qui a modifié l'arbre à la release**. Le fichier vide reproduit le drapeau `vcs.modified`, pas une source modifiée. Un fichier non suivi hors des paquets compilés n'entre pas dans le binaire ; une source modifiée, si |
+
+## Passage 3 (« Lance le passage 3 », réponse du propriétaire à 2026-12-03T15:13:40Z) : **binaire identique au bit près**
+
+1. **go1.27.1** ([journal](j2-go1271.log), 15:13:48Z à 15:14:03Z). `mise run outils:go-1.27.1` télécharge le module, `go: downloading go1.27.1 (linux/amd64)`, code 0. Zip de 75 704 807 octets ; `ziphash` `h1:MeqkXdYlyiVdqJXENOTyX7xd8QjDM/mxR52RKOFBS0M=`, vérifié par sum.golang.org au téléchargement.
+2. **Passage 3 proprement dit** (15:14:06Z à 15:15:05Z) :
+   - `officiel` : **NON JUGÉ**, à cause d'un bug du script ([journal](j2-officiel-passage3.log)). `cp` gardait le mode en lecture seule des blobs OCI : la copie du passage 2 ne pouvait pas être réécrite, et le binaire officiel venait d'être effacé en tête d'étape.
+   - `construire` : fait ([journal](j2-construire-passage3.log)). go1.27.1, aucun réglage non appliqué, construit hors réseau en 59 s, sha256 `c564579f…`.
+   - `comparer` : non jugé, faute du binaire officiel ([journal](j2-comparer-passage3.log)).
+3. **Reprise** de `officiel` et `comparer` après correction (écriture par redirection, copies précédentes effacées ; `construire` non rejoué ; 15:15:26Z à 15:15:28Z).
+   - `officiel` ([journal](j2-officiel.log)) : mêmes contrôles qu'au passage 2, sha256 `c564579f…`, buildinfo identique à celui du passage 2 ([copie](j2-officiel-buildinfo-passage2.txt)).
+   - `comparer` ([journal](j2-comparer.log)) : **`OK   binaire reconstruit identique au bit près à l'officiel`**. sha256 `c564579fcb687a3daeeca8359fdaaf9d766c435acd96ab5b8f9f4b857ba4d85a` des deux côtés, 165 125 385 octets. Buildinfo complets égaux, avec les 306 `dep`, contrôle ajouté au journal.
+
+| # | Résultat |
+|---|---|
+| Q3' | **Tenue** : module téléchargé et vérifié, construction hors réseau en go1.27.1, aucun réglage non appliqué |
+| Q4' | **Tenue** : buildinfo égaux ligne à ligne (`go1.27.1`, `v0.29.9+dirty`, `vcs.*`, `DefaultGODEBUG`, 306 `dep`) et **sha256 égal à `c564579f…`** |
+| Q5' | Sans objet. L'arbre « sale » de la release ne laisse aucune trace dans le binaire au-delà du drapeau : un fichier non suivi vide suffit à le reproduire |
+
+**Q1 à Q5 initiales** : Q1 tenue (passage 2) ; Q2 fausse (go1.27.1, pas 1.26.10) ; Q3 et Q4 tenues sous leur forme Q3' et Q4' ; Q5 sans objet ; Q6 tenue (passage 1).

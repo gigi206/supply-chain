@@ -263,3 +263,24 @@ Détail dans [`j2-predictions.md`](resultats/j2-predictions.md).
 - L'additif au README de la 19 y ajoute deux lignes après la ligne 323 : le renvoi de ce README est recalé (ligne 379).
 - La tâche `outils:go-1.27.1` ajoute dix lignes à `mise.toml` après la ligne 71. Les renvois de ce README à `mise.toml` portent sur les lignes 13 et 27, avant les lignes ajoutées.
 - Sous les formes cherchées, le dépôt n'a aucun autre renvoi par numéro de ligne au README de la 19.
+
+### Passage 3 de J2 : binaire du contrôleur de Chains v0.29.9 reproduit au bit près (03/12/2026)
+
+Passage lancé sur « Lance le passage 3 », verbatim, réponse reçue à 2026-12-03T15:13:40Z à la question « Je télécharge go1.27.1 et je lance le passage 3 ? ».
+
+- **go1.27.1** : téléchargé par la tâche `outils:go-1.27.1`, module `golang.org/toolchain` vérifié par sum.golang.org, `ziphash` archivé.
+- **Construction** : hors réseau, en 59 s, depuis le clone au commit de l'étiquette v0.29.9. Avec une étiquette locale, un fichier non suivi vide et les modules embarqués.
+- **Résultat** : le binaire est **identique au bit près** au binaire officiel `/ko-app/controller` de l'image au digest `2200972d…`. sha256 `c564579f…` des deux côtés, buildinfo complets égaux.
+- **Écart** : un bug de copie (fichiers en lecture seule) a fait échouer la première lecture du passage. Corrigé, puis `officiel` et `comparer` ont été rejoués. Le journal raté est archivé.
+
+**Ce que cela établit** : le binaire de signature de la plateforme (Chains) correspond à sa source au tag v0.29.9, compilée par go1.27.1. C'est la première des trois lectures du point 1 (« identique à l'amont »), pour le binaire seulement.
+
+**Ce que cela n'établit pas** :
+
+- l'image de base (`static-base`) et les deux autres couches de l'image ;
+- la provenance du Go employé (module de proxy.golang.org, sans `.asc`) ;
+- la clause « Go StageX » du seuil ;
+- les 13 autres images de Tekton, Zot et Conforma ;
+- une image reconstruite, signée ou mise en service.
+
+Détail dans [`j2-predictions.md`](resultats/j2-predictions.md).

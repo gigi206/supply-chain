@@ -36,7 +36,10 @@ etape_officiel() {
   [ -f "$HOME/.cache/supply-chain-poc/11/j2/officiel" ] && find "$HOME/.cache/supply-chain-poc/11/j2/officiel" -delete   # reste d'un passage
   if [ "$SOURCE" = layout ]; then
     echo "## manifeste : cache OCI local du miroir de la 08, $(echo "$LAYOUT" | sed "s#$HOME#~#")@$AMD64 (hôte seul, aucun réseau)"
-    cp "$LAYOUT/blobs/sha256/${AMD64#sha256:}" "$T/manifeste.json" || { echo "NON JUGÉ : manifeste absent du cache local"; return 3; }
+    # passage 3 : les blobs du cache OCI sont en lecture seule et cp en gardait le mode, d'où un refus de réécrire au passage
+    # suivant ; on écrit désormais par redirection, après effacement des copies d'un passage précédent
+    find "$HOME/.cache/supply-chain-poc/11/j2" -maxdepth 1 \( -name manifeste.json -o -name 'couche-*.tgz' \) -delete
+    cat "$LAYOUT/blobs/sha256/${AMD64#sha256:}" > "$T/manifeste.json" || { echo "NON JUGÉ : manifeste absent du cache local"; return 3; }
   else
   # lecture ANONYME : configuration docker vide (aucun identifiant de l'hôte) ; un refus de Zot s'arrête en NON JUGÉ
   mkdir -p "$T/docker-vide"; export DOCKER_CONFIG=$T/docker-vide SSL_CERT_FILE=$CA
@@ -49,7 +52,7 @@ etape_officiel() {
   [ "$(jq -r '[.layers[].digest[7:19]] | join(" ")' "$T/manifeste.json")" = "$COUCHES_19" ] && echo "OK   couches égales aux préfixes relevés par la 19 ($COUCHES_19)" || { echo "KO   couches différentes de celles de la 19"; return 1; }
   for l in $(jq -r '.layers[].digest' "$T/manifeste.json"); do
     n=$((n + 1))
-    if [ "$SOURCE" = layout ]; then cp "$LAYOUT/blobs/sha256/${l#sha256:}" "$T/couche-$n.tgz" || { echo "KO   couche $n absente du cache local"; return 1; }
+    if [ "$SOURCE" = layout ]; then cat "$LAYOUT/blobs/sha256/${l#sha256:}" > "$T/couche-$n.tgz" || { echo "KO   couche $n absente du cache local"; return 1; }
     else crane blob "$REG_HOTE/$DEPOT@$l" > "$T/couche-$n.tgz" || { echo "KO   couche $n illisible"; return 1; }; fi
     [ "sha256:$(sha256sum < "$T/couche-$n.tgz" | cut -c1-64)" = "$l" ] && c="digest conforme" || { echo "KO   digest de la couche $n"; return 1; }
     m=$(tar -tzf "$T/couche-$n.tgz" | grep -E '^(\./|/)?ko-app/controller$' | head -1)   # ko écrit « ko-app/… » (couche Kyverno de la 08) ; ./ ou / tolérés

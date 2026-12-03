@@ -1,0 +1,5 @@
+# j2-chains.sh officiel, 2026-12-03T15:14:06Z, SOURCE=layout
+## manifeste : cache OCI local du miroir de la 08, ~/.cache/supply-chain-poc/08/telechargements/oci/amont/tektoncd/chains/github.com/tektoncd/chains/cmd/controller@sha256:2200972dcead7b8b84f301f87616b33766afb8bd80b7bf50fd3deda487f0ae5a (hôte seul, aucun réseau)
+cp: cannot create regular file '~/.cache/supply-chain-poc/11/j2/manifeste.json': Permission denied
+NON JUGÉ : manifeste absent du cache local
+# fin officiel, 2026-12-03T15:14:06Z
