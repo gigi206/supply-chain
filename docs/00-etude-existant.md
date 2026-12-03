@@ -291,7 +291,7 @@ Sources : [vunnel](https://github.com/anchore/vunnel/tree/main/src/vunnel/provid
 | Option | Pour | Contre | Verdict |
 |---|---|---|---|
 | **ORT** (OSS Review Toolkit) | Chaîne complète : analyzer, scanner, evaluator en Kotlin, reporter (NOTICE, SPDX, CycloneDX, WebApp) ; curations dans git (`ort-config`) ; LF/ACT. Scorecard 6,3 | Pas de rpm/deb natif. Majeures cassantes chaque semaine. Pas de SECURITY.md. L'analyzer lance les gestionnaires de paquets (réseau) | **Retenu** (2c), en tâche Tekton de confiance |
-| **ScanCode toolkit** | Licences et copyrights fichier par fichier, **offline** | Lent ; stable de 01/2026, v33 en RC | **Retenu** comme scanner d'ORT |
+| **ScanCode toolkit** | Licences et copyrights fichier par fichier, **offline** | Lent ; stable de 01/2026, v33 en RC (*additif du 03/12/2026, brique 13b, J1 : v33.0.0 publiée le 01/12/2026, sans fichier de sommes ni signature*) | **Retenu** comme scanner d'ORT |
 | ScanCode.io + DejaCode | UI, pipelines, attributions | DejaCode en AGPL | Alternative |
 | FOSSology + SW360 | Clearing juridique | Lourds ; FOSSology sans politique de sécurité | Alternative |
 | FOSSA CLI | — | Sans le SaaS, il ne reste presque rien ; pas d'air-gap. Licence actuelle NV | Écarté |

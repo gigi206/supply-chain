@@ -2,7 +2,7 @@
 
 Accord : « Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-03T18:15:16Z, sur la question « Je lance J1 de la 13b, le relevé à distance en lecture seule (santé d'ORT et de ScanCode toolkit, forme de leurs releases, fonctionnement hors réseau) ? ». Prédictions écrites avant l'accord (commit `5951f1db`), inchangées. J1 sort vers deux hôtes : `api.securityscorecards.dev` et `api.github.com`. Rien ne sera installé ni exécuté depuis l'extérieur : seuls des textes de réponse d'API seront lus.
 
-Script : [`j1-releve.sh`](../j1-releve.sh), écrit après l'accord, sur le modèle de celui de la 11 (étapes `ort` et `scancode`), et commité avant le passage. `gh` sera lancé sans `GITHUB_TOKEN`, et curl sans `-L`. Les réponses brutes resteront sous `~/.cache` (hors git). Les journaux ne contiendront aucun identifiant de personne : les auteurs et les fusionneurs seront comptés, pas nommés.
+Script : [`j1-releve.sh`](../j1-releve.sh), écrit après l'accord, sur le modèle de celui de la 11 (étapes `ort` et `scancode`), et commité avant le passage. `gh` sera lancé sans `GITHUB_TOKEN`, et curl sans `-L`. *Correctif du 03/12/2026, après le passage : `gh` a servi les identifiants enregistrés dans le trousseau (`gh auth status` : connecté). L'option de la question disait « gh sans jeton » : c'était inexact. Le relevé de la 11 était dans le même cas.* Les réponses brutes resteront sous `~/.cache` (hors git). Les journaux ne contiendront aucun identifiant de personne : les auteurs et les fusionneurs seront comptés, pas nommés.
 
 | # | Prédiction | Confiance | Ce qui la tranche |
 |---|---|---|---|
@@ -29,15 +29,17 @@ Journaux : [`j1-ort.log`](j1-ort.log), [`j1-scancode.log`](j1-scancode.log), [`j
 | P3 | **Tenue** | SECURITY.md absent à la racine, sous `.github/` et sous `docs/` ; 1 avis publié en un an |
 | P4 | **Fausse** | 8 pièces, dont 4 signatures `.asc` (archives `ort` et `orth`, `.tgz` et `.zip`) ; aucun fichier de sommes. La clé des `.asc` n'est ni lue ni vérifiée |
 | P5 | **Tenue** | Scorecard « n/d » pour ScanCode toolkit |
-| P6 | **Fausse** | **ScanCode toolkit v33.0.0, release stable du 01/12/2026.** Les autres releases du dépôt sont celles de `commoncode` (dernière du 29/10). Le critère « release ≤ 6 mois » est tenu |
+| P6 | **Fausse** | **ScanCode toolkit v33.0.0, release stable du 01/12/2026.** Quatre des cinq dernières releases du dépôt sont celles de `commoncode` (dernière du 29/10). Relu dans le cache local, sans réseau : stable précédente v32.5.0 du 15/01/2026, préversion v33.0.0rc1 du 19/05/2026. Le critère « release ≤ 6 mois » est tenu depuis le 01/12 ; il ne l'était plus par une release stable de mi-juillet au 30/11 |
 | P7 | **Fausse en partie** | Archives Linux par version de Python (3.10 à 3.14), plus roues et sources : 25 pièces. **Aucun fichier de sommes, aucune signature** |
 | P8 | **Tenue pour la construction** | `gradle.properties` à 100.0.0 : `javaLanguageVersion = 25` (JDK de construction) ; le Dockerfile part de `eclipse-temurin:$JAVA_VERSION-jdk`. Le Java demandé à l'exécution n'est pas lu |
-| P9 | **En partie** | Analyzer : « Analysis works by querying the detected package managers » (`analyzer.md`, ligne 9). ClearlyDefined figure dans `reference.yml` (ligne 97) comme fournisseur de curations, et en lecteur de résultats de scan (ligne 366). **« Actif par défaut » n'est pas établi** : ce fichier est une configuration de référence, avec des valeurs d'exemple (`secret`, `localhost`) |
+| P9 | **En partie** | Analyzer : « Analysis works by querying the detected package managers » (`analyzer.md`, ligne 9). ClearlyDefined figure dans `reference.yml` (ligne 97) comme fournisseur de curations, et en lecteur de résultats de scan (ligne 366). Le fournisseur `OrtConfig` y est activé par `enabled: '${USE_ORT_CONFIG_CURATIONS:-true}'` (lignes 95 et 96). Le scanner « will automatically download the sources of the dependencies via the *downloader* » (`scanner.md`). **« Actif par défaut » n'est établi pour aucun d'eux** : ce fichier est une configuration de référence, avec des valeurs d'exemple (`secret`, `localhost`) |
 
 **Santé, comptée (aucun nom)** :
 
 - ORT : 744 commits en 90 jours, 15 comptes humains, le plus actif à 46 % ; 4 comptes de fusion sur les 100 dernières PR, le premier à 51.
 - ScanCode toolkit : 62 commits en 90 jours, 7 comptes humains, le plus actif à 65 % ; 5 comptes de fusion, le premier à 78 sur 100 ; aucun avis publié ; licence du dépôt `NOASSERTION` pour l'API GitHub ; Python ≥ 3.10.
 - Employeurs : non établis, pour les deux.
+
+**Limites du relevé** : l'arbre de ScanCode à v33.0.0 est tronqué par l'API (60 653 fichiers listés) ; les pages d'installation ont été trouvées, mais la liste peut être incomplète. « SECURITY.md absent » vaut pour les trois chemins lus dans chaque dépôt, pas pour un dépôt `.github` de l'organisation, non lu. Les réponses brutes (`~/.cache/supply-chain-poc/13b/j1`, hors git) sont effacées après ces relectures.
 
 **Ce que J1 ne ferme pas** : aucun des 8 points du cadrage. *Lecture de la session* : les verdicts du doc 04 tiennent tels quels (ORT « Sain » sans SECURITY.md ; ScanCode « À surveiller », sans signature ni SECURITY.md, release récente). Les changer serait une décision du propriétaire.

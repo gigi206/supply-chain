@@ -96,10 +96,10 @@ Hôtes : `api.securityscorecards.dev` et `api.github.com`. Les points 1 à 8 res
 
 ### Passage de J1 (« Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-03T18:15:16Z)
 
-Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`06e43b42`). Passage de 18:16:13Z à 18:16:47Z, plus un complément (`ortref`, 18:17:09Z) sur le même hôte et le même objet, ajouté après coup : c'est un écart, annoncé dans les [prédictions et résultats](resultats/j1-predictions.md).
+Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`06e43b42`). `gh` a servi ses identifiants enregistrés : « sans jeton », dans la question posée, était inexact. Passage de 18:16:13Z à 18:16:47Z, plus un complément (`ortref`, 18:17:09Z) sur le même hôte et le même objet, ajouté après coup : c'est un écart, annoncé dans les [prédictions et résultats](resultats/j1-predictions.md).
 
-- **ORT** : 100.0.0 du 03/12, 65 releases en un an ; Scorecard 6,3 ; SECURITY.md absent ; archives signées en `.asc` (clé non lue), sans fichier de sommes ; JDK de construction 25 ; l'analyzer interroge les gestionnaires de paquets ; ClearlyDefined figure dans la configuration de référence, sans qu'un usage par défaut soit établi.
-- **ScanCode toolkit** : **v33.0.0 du 01/12** (la prédiction P6, release stable de plus de 6 mois, est fausse) ; Scorecard « n/d » ; SECURITY.md absent ; aucun fichier de sommes ni signature sur 25 pièces ; Python ≥ 3.10 ; 7 comptes humains en 90 jours, un compte fusionne 78 des 100 dernières PR.
+- **ORT** : 100.0.0 du 03/12, 65 releases en un an ; Scorecard 6,3 ; SECURITY.md absent des trois chemins lus ; archives signées en `.asc` (clé non lue), sans fichier de sommes ; JDK de construction 25 ; l'analyzer interroge les gestionnaires de paquets ; le scanner télécharge les sources des dépendances ; ClearlyDefined et `OrtConfig` figurent dans la configuration de référence, sans qu'un usage par défaut soit établi.
+- **ScanCode toolkit** : **v33.0.0 du 01/12** (la prédiction P6, release stable de plus de 6 mois, est fausse) ; Scorecard « n/d » ; SECURITY.md absent des trois chemins lus ; aucun fichier de sommes ni signature sur 25 pièces ; stable précédente v32.5.0 du 15/01, préversion du 19/05 ; Python ≥ 3.10 ; 7 comptes humains en 90 jours, un compte fusionne 78 des 100 dernières PR.
 - Prédictions : 5 tenues (P1, P2, P3, P5, P8 pour la construction), 2 fausses (P4, P6), 2 en partie (P7, P9).
 
 J1 ne ferme aucun des points 1 à 8. *Lecture de la session* : les verdicts du doc 04 tiennent tels quels ; un additif daté y note le relevé, sans changer de verdict.
