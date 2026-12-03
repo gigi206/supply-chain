@@ -9,6 +9,10 @@
 #            Pour pulp/pulp-oci-images : dernière release, README (comptes de lignes par mot-clé), noms des workflows et comptes
 #            de mots-clés de signature : un INDICE, un compte nul ne prouve pas que les images ne sont pas signées.
 #            Pour pulp/pulp-operator : dernière release seulement.
+#   sante    REQUÊTE EXTERNE, ACCORD NOMMÉ : santé, selon le doc 04 (§1), des composants que Pulp embarque sans verdict au doc 04
+#            (pulp-oci-images, redis, valkey en comparaison, nginx, postgres en miroir), par api.github.com et
+#            api.securityscorecards.dev ; puis les fichiers de construction de pulp-oci-images (lignes FROM, redis, valkey,
+#            postgres, nginx) pour savoir ce que l'image embarque.
 #   Chaque appel relève son code HTTP ; 404 est noté comme absence ; tout autre échec (limite, identifiant expiré, réseau) arrête.
 #   Les textes lus restent dans ~/.cache/supply-chain-poc/14/pulp-forme-<horodatage>/ ; le journal ne garde que des codes, des
 #   comptes, des noms et des lignes de dépendances.
@@ -151,6 +155,92 @@ etape_lecture() {
   mkdir -p "$W"
   echo "dossier : $(court "$W")"
   releve
+}
+
+depot_sante() { # $1 = dépôt GitHub ; critères du doc 04 (§1), chaque appel avec son code HTTP
+  local r=$1 n
+  echo "## $r"
+  if appel "repos/$r" '"archivé \(.archived) ; licence \(.license.spdx_id) ; dernier push \(.pushed_at[0:10]) ; branche \(.default_branch)"' "$W/x.txt"; then sed 's/^/  /' "$W/x.txt"; else echo "  dépôt : HTTP 404"; return 0; fi
+  if appel "repos/$r/releases/latest" '"\(.tag_name) du \(.published_at[0:10])"' "$W/x.txt"; then echo "  dernière release : $(cat "$W/x.txt")"; else echo "  dernière release : HTTP 404"; fi
+  appel "repos/$r/releases?per_page=100" "[.[] | select(.draft | not) | select(.published_at > \"$UN_AN\")] | length" "$W/x.txt" && echo "  releases depuis $UN_AN (100 dernières lues) : $(cat "$W/x.txt")"
+  appel "repos/$r/tags?per_page=5" '.[].name' "$W/x.txt" && echo "  cinq premières étiquettes listées : $(tr '\n' ' ' < "$W/x.txt")"
+  appel "repos/$r/commits?since=$DEPUIS&per_page=100" '.[] | [(.author.login // "-"), (.author.type // "-")] | @tsv' "$W/c.txt" || : > "$W/c.txt"
+  n=$(awk -F'\t' '$2 != "Bot" && $1 !~ /bot/ && $1 != "-"' "$W/c.txt" | cut -f1 | sort -u | wc -l)
+  echo "  commits depuis $DEPUIS (100 premiers lus) : $(wc -l < "$W/c.txt") ; auteurs humains distincts : $n ; trois plus actifs :"
+  awk -F'\t' '$2 != "Bot" && $1 !~ /bot/' "$W/c.txt" | cut -f1 | sort | uniq -c | sort -rn | head -3 | sed 's/^/    /'
+  for f in SECURITY.md .github/SECURITY.md; do
+    if appel "repos/$r/contents/$f" .name "$W/x.txt"; then echo "  $f : HTTP 200"; else echo "  $f : HTTP 404"; fi
+  done
+  n=$(curl -sS -o "$W/sc.json" -w '%{http_code}' --max-time 30 "https://api.securityscorecards.dev/projects/github.com/$r") || n=erreur
+  if [ "$n" = 200 ]; then echo "  Scorecard : HTTP 200, score $(jq -r .score "$W/sc.json") du $(jq -r '.date[0:10]' "$W/sc.json")"
+  elif [ "$n" = 404 ]; then echo "  Scorecard : HTTP 404"
+  else echo "KO   Scorecard de $r : $n, arrêt"; exit 1; fi
+}
+
+contenu_image() { # fichiers de construction de pulp-oci-images : quels redis, PostgreSQL et nginx l'image embarque
+  local r=pulp/pulp-oci-images f
+  echo "## $r : fichiers de construction"
+  appel "repos/$r/git/trees/HEAD?recursive=1" '.tree[] | select(.type == "blob") | .path' "$W/arbre.txt" || { echo "  arbre : HTTP 404"; return 0; }
+  echo "  arbre : HTTP 200, $(wc -l < "$W/arbre.txt") fichiers ; fichiers de construction : $(grep -c -i -E '(Containerfile|Dockerfile)' "$W/arbre.txt" || true)"
+  grep -i -E '(Containerfile|Dockerfile)' "$W/arbre.txt" > "$W/cf.txt" || true
+  while read -r f; do
+    [ -n "$f" ] || continue
+    contenu "$r" "$f" HEAD "$W/cf-$(echo "$f" | tr '/' '_')" > /dev/null || { echo "  $f : HTTP 404"; continue; }
+    echo "  $f :"
+    grep -n -i -E '^FROM|redis|valkey|postgres|nginx' "$W/cf-$(echo "$f" | tr '/' '_')" | cut -c1-160 | sed 's/^/    /' || true
+  done < "$W/cf.txt"
+}
+
+etape_sante() {
+  [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD)"; exit 1; }
+  echo "accord : « $ACCORD »"
+  W=$C/pulp-sante-$(date -u +%Y%m%dT%H%M%SZ)
+  mkdir -p "$W"
+  DEPUIS=$(date -u -d '90 days ago' +%Y-%m-%dT00:00:00Z); UN_AN=$(date -u -d '1 year ago' +%Y-%m-%d)
+  echo "dossier : $(court "$W") ; fenêtres : commits depuis $DEPUIS, releases depuis $UN_AN"
+  local r
+  for r in pulp/pulp-oci-images redis/redis valkey-io/valkey nginx/nginx postgres/postgres; do depot_sante "$r"; done
+  echo "  (postgres/postgres est un miroir : le développement de PostgreSQL ne passe pas par GitHub ; releases et PR y sont sans portée)"
+  contenu_image
+}
+
+etape_banc_sante() {
+  W=$C/j2/pulp-sante-banc-$(date -u +%Y%m%dT%H%M%SZ)
+  local F=$W/doublure
+  mkdir -p "$F"
+  echo "sortie du banc : $(court "$W")"
+  DEPUIS=2026-09-04T00:00:00Z; UN_AN=2025-12-03
+  printf 'FROM fictif:1\nRUN dnf install -y redis-fictif postgresql-fictif\n' > "$F/cf"
+  gh() {
+    case $2 in
+      repos/fictif/a) echo "archivé false ; licence MIT ; dernier push 2026-12-01 ; branche main" ;;
+      repos/fictif/a/releases/latest) echo "gh: Not Found (HTTP 404)" >&2; return 1 ;;
+      repos/fictif/a/releases*) echo 0 ;;
+      repos/fictif/a/tags*) printf 't1\nt2\n' ;;
+      repos/fictif/a/commits*) printf 'alice\tUser\nbob\tUser\nalice\tUser\nrobot[bot]\tBot\n' ;;
+      repos/fictif/a/contents/SECURITY.md) echo "gh: Not Found (HTTP 404)" >&2; return 1 ;;
+      repos/fictif/a/contents/.github/SECURITY.md) echo SECURITY.md ;;
+      repos/fictif/b) echo "gh: Not Found (HTTP 404)" >&2; return 1 ;;
+      repos/fictif/c*) echo "gh: Bad credentials (HTTP 401)" >&2; return 1 ;;
+      repos/pulp/pulp-oci-images/git/trees/HEAD*) printf 'images/x/Containerfile\nREADME.md\n' ;;
+      repos/pulp/pulp-oci-images/contents/images/x/Containerfile*) base64 -w0 < "$F/cf" ;;
+      *) echo "gh: chemin imprévu (HTTP 599)" >&2; return 1 ;;
+    esac
+  }
+  curl() { # doublure : écrit un Scorecard fictif ; code 200 pour fictif/a
+    local o=""; while [ $# -gt 0 ]; do case $1 in -o) o=$2; shift 2 ;; *) shift ;; esac; done
+    printf '{"score": 4.2, "date": "2026-11-30T00:00:00Z"}' > "$o"; printf 200
+  }
+  local ok=0
+  depot_sante fictif/a | tee "$W/a.out"
+  grep -q 'dernière release : HTTP 404' "$W/a.out" && grep -q 'auteurs humains distincts : 2' "$W/a.out" && grep -q '  SECURITY.md : HTTP 404' "$W/a.out" \
+    && grep -q '.github/SECURITY.md : HTTP 200' "$W/a.out" && grep -q 'Scorecard : HTTP 200, score 4.2 du 2026-11-30' "$W/a.out" && echo "OK   dépôt présent : absences notées, robots écartés, Scorecard lu" || ok=1
+  depot_sante fictif/b | tee "$W/b.out"
+  grep -q 'dépôt : HTTP 404' "$W/b.out" && echo "OK   dépôt absent noté HTTP 404" || ok=1
+  if ( depot_sante fictif/c ) > "$W/c.out" 2>&1; then ok=1; echo "KO   401 admis"; else grep '^KO' "$W/c.out"; fi
+  contenu_image | tee "$W/img.out"
+  grep -q 'redis-fictif postgresql-fictif' "$W/img.out" && grep -q 'FROM fictif:1' "$W/img.out" && echo "OK   lignes FROM, redis et postgres relevées dans les fichiers de construction" || ok=1
+  [ "$ok" = 0 ] && echo "OK   banc tenu" || { echo "KO   banc non tenu"; exit 1; }
 }
 
 for e in "$@"; do

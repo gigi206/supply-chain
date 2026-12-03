@@ -244,3 +244,37 @@ Chaque appel relève son code HTTP : 404 est noté comme une absence, tout autre
 - extras n'a ni CRB ni métadonnées de modules (`modules` présent dans AppStream et CRB seulement).
 
 D'où un **passage « métadonnées seules » sur AppStream et CRB**, pour les deux outils, inscrit aux [prédictions de J3](resultats/j3-predictions.md) et soumis à son propre accord. Sans lui, un échec pendant la synchronisation complète coûterait un second téléchargement de 74 Go.
+
+## J2 : formes d'installation de Pulp, lues (note de 2026-12-03T08:57:10Z, reprise à 2026-12-03T09:00:11Z après relecture du conseiller)
+
+Lecture faite sur « Lance la lecture Pulp », verbatim, réponse reçue à 2026-12-03T08:56:25Z, de 08:56:33Z à 08:56:38Z, par `api.github.com` seulement ([journal](resultats/j2-pulp-forme-lecture.log)).
+
+- **Versions** : pulpcore 3.125.1 du 26/11/2026, pulp_rpm 3.39.5 du 28/10/2026, pulp-operator 2.0.0 du 17/03/2026.
+- **Dépendances de pulpcore** : 40 dépendances Python déclarées, dont `psycopg[binary]` (client PostgreSQL), `redis` et `pysequoia`. Python 3.11 au moins.
+- **Dépendances de pulp_rpm** : 10 dépendances, dont `createrepo_c`, `solv` et `rpm-rs`, que la session lit comme des liaisons à des bibliothèques natives. Au total, 49 dépendances directes distinctes ; les dépendances transitives ne sont pas comptées.
+- **pulp-oci-images** (README lu en local, non recopié) :
+  - pas de release publiée (HTTP 404) ;
+  - une image multi-processus `pulp`, qui fait tout tourner dans un seul conteneur, et des images mono-processus `pulp-minimal` et `pulp-web`, à assembler par compose ;
+  - Pulp, ce sont trois services propres (`pulp-api`, `pulp-content`, `pulp-worker`) et trois services tiers. Le README nomme comme « backends » PostgreSQL et redis, ce dernier comme serveur de cache ; il ne dit pas si redis est obligatoire. nginx sert de frontal ;
+  - ni le registre ni l'étiquette de l'image ne figurent dans les lignes lues ;
+  - aucun des trois workflows ne cite cosign, sigstore ni attest. C'est un indice, pas la preuve que les images ne sont pas signées ;
+  - lecture locale de `release.yml` en cache : il tourne chaque nuit (cron `0 1 * * *`), pousse `pulp`, `pulp-minimal` et `pulp-web` sur `ghcr.io/pulp/…`, puis passe des identifiants quay à une action non lue. Les étiquettes bougent donc chaque nuit : seul un digest épingle l'image ;
+  - les versions de pulpcore et de pulp_rpm dans l'image ne sont pas connues : 3.125.1 est la release GitHub, pas forcément ce que l'image contient.
+
+**Formes possibles pour le banc sur extras** :
+- **Image multi-processus `pulp` sous podman sans root, sur l'hôte**, bornée à 2 CPU et 6 Gi comme `sc-stockage`. Rien n'est installé au niveau du système, et c'est réversible. Prix : une lecture du registre (digest, taille, signature) puis un téléchargement, chacun sous accord. Une signature n'est pas établie.
+- **Paquets Python dans un venv, avec PostgreSQL, redis et nginx en systemd sur `sc-stockage`** : c'est la forme de l'ADR 0001 pour le stockage (lecture de la session). Prix : des installations système dans la VM avant le choix de l'outil, et 49 dépendances directes plus leurs dépendances transitives, épinglées par empreinte. Les roues disponibles pour le Python de Debian 13 ne sont pas lues.
+- **pulp-minimal avec compose** : compose n'a jamais été mesuré dans le PoC.
+- **pulp-operator** : il placerait le stockage dans des pods, ce que la session lit comme contraire à l'ADR 0001.
+
+**Vérifications locales** :
+- podman 5.7.0 est installé sur l'hôte, et le cgroup de l'utilisateur délègue `cpu` et `memory` : une limite à 2 CPU et 6 Gi tiendrait sans root.
+- La règle « pas d'image d'outils construite avec le réseau » (10/11/2026) vise les tâches privilégiées du cluster, pas un conteneur de banc sur l'hôte.
+- **Le doc 04 ne donne aucun verdict pour PostgreSQL, redis, nginx ni pulp-oci-images.** Les verdicts « À surveiller » de Pulp ne couvrent que pulpcore, pulp_rpm et pulp_deb. La licence du redis embarqué n'est pas lue (ADR 0000, §1, point 3). Ces manques valent pour les deux formes, puisque les services sont les mêmes.
+
+**La question de la forme est donc reportée** après un relevé de santé complémentaire. L'étape `sante` de [`j2-pulp-forme.sh`](j2-pulp-forme.sh) le fera, sous accord nommé, par `api.github.com` et `api.securityscorecards.dev` :
+- dépôts relevés : pulp-oci-images, redis, valkey (en comparaison), nginx, et postgres, qui n'est qu'un miroir ;
+- pour chacun, avec son code HTTP : archivage, licence, releases, commits et auteurs sur 90 jours, SECURITY.md et Scorecard ;
+- puis les fichiers de construction de pulp-oci-images, pour savoir quels redis, PostgreSQL et nginx l'image embarque.
+
+Le banc hors ligne de cette étape est tenu, avec des doublures de `gh` et de `curl` ([journal](resultats/j2-pulp-sante-banc.log)).
