@@ -29,3 +29,5 @@
 17 retouches J3 après relecture du conseiller	2026-12-03T21:18:52Z	P4 bornée au motif, sans clé lu pour le SBOM seul, résumé de l avis seul lu, additifs au doc 04 et à la grille
 17 préparation de l essai du point 2	2026-12-03T21:43:28Z	lectures du dépôt (nom kata exigé à trois endroits, second handler, conforme_vm, tâches signées), question sans recommandation
 17 retouches de la préparation après relecture du conseiller	2026-12-03T21:45:37Z	temoin hors de conforme_vm (précédent de pod restreint), bascule du handler kata casse installer, uname -r non départageant (BTF avec contrôle), rke2-agent sourcé, commentaires de fichiers bornés
+17 essai du point 2 choisi	2026-12-03T21:58:22Z	« Essai complet », heure du message dans le journal de la session
+17 choix inscrit	2026-12-03T21:58:49Z	README, Décisions, docs/03, statut
