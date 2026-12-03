@@ -120,11 +120,11 @@ J2 ne mesure pas ce qu'un agent verrait dans l'invité. Les points 3 à 8 resten
 
 ## J3 : avis de sécurité et vérification des images (« Lance J3 (Recommandé) », réponse du propriétaire à 2026-12-03T21:14:07Z)
 
-Prédictions écrites et commitées avant la question ; script [`j3-releve.sh`](j3-releve.sh) commité avant le passage (`9eb21697`). Passage d'un trait, de 21:14:41Z à 21:15:18Z, sous le compte GitHub du propriétaire ([prédictions et résultats](resultats/j3-predictions.md)). Les 5 prédictions sont tenues, P3 en partie et P5 pour le SBOM seulement.
+Prédictions écrites et commitées avant la question ; script [`j3-releve.sh`](j3-releve.sh) commité avant le passage (`9eb21697`). Passage d'un trait, de 21:14:41Z à 21:15:18Z, sous le compte GitHub du propriétaire ([prédictions et résultats](resultats/j3-predictions.md)). Les 5 prédictions sont tenues : P3 en partie, P4 sur le motif cherché, P5 pour le SBOM seulement.
 
-- **Avis** : 3 avis publiés, aucun ne touche la v1.8.0. Le plus grave, « high » (CVE-2026-65960), porte sur l'API gRPC d'administration sans authentification, joignable depuis les pods en `hostNetwork` ; il est corrigé en v1.7.0.
-- **Images** : signées par cosign depuis la 0.8.4, sans clé, par l'identité du workflow GitHub, avec un SBOM signé. Les arguments de la commande de vérification des images ne sont pas lus. Aucune provenance, SLSA ni in-toto n'est citée.
-- **Chart** : aucune signature décrite.
+- **Avis** : 3 avis publiés, aucun ne touche la v1.8.0. Le plus grave, « high » (CVE-2026-65960), porte sur l'API gRPC d'administration sans authentification, joignable depuis les pods en `hostNetwork` ; il est corrigé en v1.7.0 (résumé seul lu, description et correctif non lus).
+- **Images** : signées par cosign depuis la 0.8.4 (ligne 18), avec un SBOM signé sans clé par l'identité du workflow GitHub (ligne 63). Pour les images, « sans clé » n'est pas lu : les arguments de leur commande de vérification ne le sont pas. Aucune provenance, SLSA ni in-toto n'est citée.
+- **Chart** : non lu au-delà du motif cherché (« helm » et une signature sur la même ligne) ; aucune ligne retenue n'en décrit la signature.
 
 Rien n'est téléchargé ni vérifié. La vérification des signatures joindrait les registres et Sigstore : elle vient avec l'étape d'installation, sur accord. Les points 3 à 8 restent ouverts.
 

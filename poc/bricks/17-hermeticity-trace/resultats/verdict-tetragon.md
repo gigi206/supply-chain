@@ -24,3 +24,4 @@ Le doc 04 classe « Sain » quand « Tous les critères sont remplis (ou presque
 - Le verdict ne vaut ni téléchargement, ni installation, ni changement du cluster.
 - Le chemin critique n'est pas tranché. Le doc 04 (ligne 4) ne demande explicitement un plan de sortie que pour un projet « À surveiller » du chemin critique.
 - Restent à lire à l'installation : signatures des images et du chart, et les 3 avis de sécurité.
+- *Additif du 03/12/2026 (J3, [résultats](j3-predictions.md))* : les 3 avis sont lus, aucun ne touche la v1.8.0. La signature des images par cosign est documentée (`installation/verify.md`, ligne 18), mais n'est pas vérifiée. Aucune provenance n'est citée. Le chart n'est pas lu au-delà du motif cherché. Ces critères restent non établis.
