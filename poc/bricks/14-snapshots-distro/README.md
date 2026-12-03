@@ -482,3 +482,5 @@ Lecture faite sur « Lance la lecture », verbatim, réponse reçue à 2026-12-0
 - Prix : une lecture externe de plus (signature des sources amont, CLA, suivi de Debian) pourrait appuyer « Sain » plus tard.
 - Criticité : hors chemin critique (lecture de la session : Pulp n'est pas retenu à ce jour).
 - **« Sain » comme « À surveiller » laissent le banc continuer** ; seul « Risqué » l'arrêterait.
+
+**Verdict de PostgreSQL inscrit** (2026-12-03T09:56:40Z) : « À surveiller », verbatim, réponse reçue à 2026-12-03T09:56:16Z à la question « Quel verdict inscrit-on au doc 04 pour PostgreSQL ? ». Il est porté au doc 04 (§4, projets hors GitHub, avec les critères non lus et le fait des 47 CVE) et ajouté à `projects.tsv` sans dépôt GitHub (« - », comme Forgejo : GitHub n'en a qu'un miroir).

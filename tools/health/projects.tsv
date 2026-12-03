@@ -25,6 +25,7 @@ Pulp (pulpcore)	pulp/pulpcore	stockage	non
 pulp_rpm	pulp/pulp_rpm	stockage	non
 pulp_deb	pulp/pulp_deb	stockage	non
 pulp-oci-images	pulp/pulp-oci-images	stockage	non
+PostgreSQL	-	stockage	non
 aptly	aptly-dev/aptly	stockage	non
 Verdaccio	verdaccio/verdaccio	stockage	non
 Athens	gomods/athens	stockage	non

@@ -61,3 +61,5 @@
 14 J3 lecture Pulp	2026-12-03T09:45:45Z	j3-pulp-lecture.sh lecture (09:45:31Z-09:45:45Z), employeurs relus 09:46:29Z
 14 J3 résultats inscrits	2026-12-03T09:46:56Z	README, docs/03
 14 J3 note reprise	2026-12-03T09:51:00Z	employeurs et CVE relus (09:50:38Z), verdict À surveiller recommandé
+14 J3 réponse « À surveiller » (PostgreSQL)	2026-12-03T09:56:16Z	heure du message dans le journal de la session
+14 J3 verdict PostgreSQL inscrit	2026-12-03T09:56:40Z	doc 04 §4, projects.tsv, README, docs/03
