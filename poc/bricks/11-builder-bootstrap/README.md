@@ -402,3 +402,13 @@ Détail dans [`j4-predictions.md`](resultats/j4-predictions.md).
 - Version inscrite : `v0.10.42-0.20261023151807-5d22a0b51844`. C'est une pseudo-version qui suppose qu'à la construction, l'étiquette précédente (v0.10.41) était visible et l'étiquette v0.10.42 ne l'était pas. Un clone de profondeur 1 à l'étiquette v0.10.42 donnerait `v0.10.42` : la reproduction demanderait un clone avec historique, sans l'étiquette v0.10.42 (lecture de la session, non mesurée).
 - Une ligne `dep` sans somme, remplacée par une ligne `=>` (pseudo-version, somme présente).
 - Ses autres traits : go1.26.7, à télécharger ; 347 modules hors vendor ; binaire strippé ; recette non lue.
+
+## Point d'étape n° 1 (03/12/2026, à sec)
+
+Choix du propriétaire : « Point d'étape à sec », verbatim, réponse reçue à 2026-12-03T16:19:02Z. Le tableau du seuil, clause par clause, est dans [`point-etape-1.md`](resultats/point-etape-1.md). En bref :
+
+- **Binaires reproduits au bit près** : 14 binaires amont (Chains, Pipelines, Triggers, Zot).
+- **Images mock et sbuild** : construites par la plateforme, reproductibles, signées. C'est mesuré par les briques 05, 06 et 07d, depuis des amorces non signées.
+- **Non faits** : la clause « Go StageX », les couches de base et les données de ko des images de Tekton, Conforma, la signature et la provenance des reconstructions, la mise en service.
+
+Temps : 3 h 5 min 11 s, pour un seuil de 3 pw à la règle des 2×.
