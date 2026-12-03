@@ -310,7 +310,7 @@ Cadre : D1 = (a), D2 = (a) et D3 = (a) tranchées par le propriétaire le 03/12 
 | # | Verdict | Preuve |
 |---|---|---|
 | PA1 | **Tenue.** Avant la correction, avec l'ancienne règle (égalité des octets) : « même invocation, version de l'attesteur changée » échoue. Le cas divergent échoue aussi, puisque rien ne le détecte | [`1a-passe-a-avant.log`](resultats/1a-passe-a-avant.log) |
-| PA2 | **Tenue.** `TestDeja` : 12 cas, les 9 prévus et 3 ajoutés pour tuer des mutations (autre énoncé de signature, même invocation sous un autre type de prédicat, puis sous un autre type d'énoncé) | [`go-4.log`](resultats/go-4.log) |
+| PA2 | **Tenue**, règle corrigée ensuite (voir « passe A, suite »). `TestDeja` : 12 cas, les 9 prévus et 3 ajoutés pour tuer des mutations (autre énoncé de signature, même invocation sous un autre type de prédicat, puis sous un autre type d'énoncé) | [`go-4.log`](resultats/go-4.log) |
 | PA3 | **Tenue.** Les captures a et b restent acceptées. `builder.version` vaut `{"argoexec":"sha256:28432d91…","attesteur":"0.2.0"}`, sans `argo-workflows` | [`go-4.log`](resultats/go-4.log) |
 | PA4 | **Tenue.** Premier passage : le banc synthétique est refusé par la garde neuve (`pod-image`, l'exécuteur tiré y était l'image de `main`). Seul le test est corrigé | [`1a-passe-a-1.log`](resultats/1a-passe-a-1.log), [`1a-passe-a-2.log`](resultats/1a-passe-a-2.log) |
 | PA5 | **Tenue.** Exécuteur de la configuration changé, pods anciens : `pod-conteneurs`. Exécuteur tiré d'un autre digest : `pod-image`. Sans digest : `pod-etat` | [`go-4.log`](resultats/go-4.log) |
@@ -349,3 +349,21 @@ La passe B (entrées épinglées, Secret de publication, ressources, modèle `sa
 | PA9 | Après correction : déjà attesté pour la montée réelle et pour toute autre version d'attesteur ; `divergent` pour la même version et d'autres octets ; un énoncé identique placé après un énoncé divergent, ou avant, donne « déjà attesté » | haute |
 | PA10 | Au niveau du passage, une provenance divergente au registre (même invocation, même version, fin du Workflow changée) donne un refus. Aucun bundle n'est ajouté : l'énoncé de signature, identique, est sauté | haute |
 | PA11 | Tous les tests passent. Mutations : trois des neuf de la passe A visent du code retiré ; elles sont remplacées par trois mutations de la règle corrigée, pour 107 au total, toutes tuées | moyenne |
+
+## Jalon 1a, passe A, suite : résultats (03/12/2026, de 23:44:37 à 23:47:24 UTC, à sec)
+
+| # | Verdict | Preuve |
+|---|---|---|
+| PA8 | **Tenue.** Sur le code de la passe A, la montée réelle 0.1.0 → 0.2.0 de la capture a rend `divergent`. « Identique après un divergent » rend aussi `divergent` : le verdict dépendait de l'ordre des référents | [`1a-passe-a-montee-avant.log`](resultats/1a-passe-a-montee-avant.log) |
+| PA9 | **Tenue.** Avec la règle corrigée, la montée réelle est reconnue comme déjà attestée, comme toute autre version d'attesteur. La même version avec d'autres octets donne `divergent`. Un énoncé identique, avant ou après un divergent, donne « déjà attesté » | [`go-5.log`](resultats/go-5.log) |
+| PA10 | **Tenue.** `TestPassageDivergent` : la fin du Workflow est changée après un premier passage. Le refus `divergent` est journalisé, aucun bundle n'est ajouté, et l'énoncé de signature est sauté | [`go-5.log`](resultats/go-5.log) |
+| PA11 | **Tenue, après une correction du banc de mutations.** 199 tests et sous-tests, couverture 73,4 %. Mutations : [passage 14](resultats/mutations-14.log), une qui ne compilait pas (même faute de ma part : variable inutilisée) ; [passage 15](resultats/mutations-15.log), **107 sur 107 tuées**. `TestZot` passe encore, 33 cas conformes ([`cosign-6.log`](resultats/cosign-6.log)) | journaux cités |
+
+**Ce qui change** :
+- `invocation` ne normalise plus l'énoncé. Elle rend l'invocation et la version d'attesteur inscrite.
+- `dejaAtteste` lit tous les bundles avant de refuser.
+- Le test de la montée réelle s'appuie sur une copie de l'énoncé du 24/11 ([`testdata/montee/`](attesteur/testdata/montee/provenance-captures-a-0.1.0.json)).
+
+**Corrections de la passe A** :
+- **PA2** : sa règle « même invocation, énoncé différent hors versions → `divergent` » est remplacée. Devient `divergent` la même invocation, à la même version, avec d'autres octets ; une autre version vaut « déjà attesté ». Le cas de test correspondant est renommé.
+- **Limites** : la règle repose sur une discipline, changer `version` à chaque changement de forme de l'énoncé. Si une forme change sans que la version change, le résultat est un refus `divergent`, jamais une seconde provenance.

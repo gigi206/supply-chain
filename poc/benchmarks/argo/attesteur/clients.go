@@ -240,10 +240,13 @@ func (r *Registre) Deja(ctx context.Context, depot, digest string, k *ecdsa.Publ
 }
 
 // dejaAtteste : parmi les bundles du sujet, un bundle signé de notre clé porte-t-il déjà cet énoncé ? Fonction pure.
-// Même octets : oui. Provenance de la même invocation : oui si l'énoncé est le même une fois builder.version retiré (une
-// montée de version ne donne pas de seconde provenance) ; sinon refus « divergent », et rien n'est publié.
+// Mêmes octets : oui. Provenance de la même invocation, inscrite par une autre version de l'attesteur : oui, sans
+// comparer le reste (la forme de l'énoncé change avec la version ; une montée ne donne pas de seconde provenance).
+// Même invocation, même version, autres octets : refus « divergent », rien n'est publié ; décidé après lecture de tous
+// les bundles, pour qu'un bundle identique l'emporte quel que soit l'ordre des référents.
 func dejaAtteste(k *ecdsa.PublicKey, bundles [][]byte, charge []byte) (bool, error) {
-	inv, norme := invocation(charge)
+	inv, ver := invocation(charge)
+	divergent := false
 	for _, b := range bundles {
 		c, err := ouvrir(k, b)
 		if err != nil {
@@ -252,34 +255,43 @@ func dejaAtteste(k *ecdsa.PublicKey, bundles [][]byte, charge []byte) (bool, err
 		if bytes.Equal(c, charge) {
 			return true, nil
 		}
-		if i, n := invocation(c); inv != "" && i == inv {
-			if bytes.Equal(n, norme) {
-				return true, nil
-			}
-			return false, refus("divergent", "invocation %s : une provenance signée diffère hors versions", inv)
+		i, v := invocation(c)
+		if inv == "" || i != inv {
+			continue
 		}
+		if v != ver {
+			return true, nil
+		}
+		divergent = true
+	}
+	if divergent {
+		return false, refus("divergent", "invocation %s : une provenance signée de la même version diffère", inv)
 	}
 	return false, nil
 }
 
-// invocation : pour un énoncé de provenance, son invocationId et l'énoncé canonique sans runDetails.builder.version ;
-// rien pour un autre énoncé ou une charge illisible.
-func invocation(charge []byte) (string, []byte) {
-	var e map[string]any
-	if decoder(bytes.NewReader(charge), &e) != nil || e["_type"] != typeEnonce || e["predicateType"] != typeProvenance {
-		return "", nil
+// invocation : pour un énoncé de provenance, son invocationId et la version d'attesteur qu'il inscrit ; rien pour un
+// autre énoncé ou une charge illisible.
+func invocation(charge []byte) (string, string) {
+	var e struct {
+		Type          string `json:"_type"`
+		PredicateType string `json:"predicateType"`
+		Predicate     struct {
+			RunDetails struct {
+				Builder struct {
+					Version map[string]any `json:"version"`
+				} `json:"builder"`
+				Metadata struct {
+					InvocationID string `json:"invocationId"`
+				} `json:"metadata"`
+			} `json:"runDetails"`
+		} `json:"predicate"`
 	}
-	p, _ := e["predicate"].(map[string]any)
-	rd, _ := p["runDetails"].(map[string]any)
-	md, _ := rd["metadata"].(map[string]any)
-	b, _ := rd["builder"].(map[string]any)
-	inv, _ := md["invocationId"].(string) // vide : dejaAtteste ne compare pas par invocation
-	delete(b, "version")
-	n, err := canonique(e)
-	if err != nil {
-		return "", nil
+	if json.Unmarshal(charge, &e) != nil || e.Type != typeEnonce || e.PredicateType != typeProvenance {
+		return "", ""
 	}
-	return inv, n
+	v, _ := e.Predicate.RunDetails.Builder.Version["attesteur"].(string)
+	return e.Predicate.RunDetails.Metadata.InvocationID, v
 }
 
 func (r *Registre) blob(ctx context.Context, depot string, b []byte) (string, error) {

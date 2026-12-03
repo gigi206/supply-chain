@@ -114,11 +114,13 @@ mutations = [
     # jalon 1a, passe A (03/12) : l'ancienne mutation « err == nil && bytes.Equal(c, charge) » visait le code d'avant ;
     # remplacée par les gardes de dejaAtteste et d'invocation, puis celles de l'exécuteur observé dans jugerPod.
     (C, "if bytes.Equal(c, charge) {", "if !bytes.Equal(c, charge) && false {"),
-    (C, 'inv != "" && i == inv', "i == inv"),
-    (C, "if bytes.Equal(n, norme) {", "if len(n)+len(norme) >= 0 {"),
-    (C, 'e["_type"] != typeEnonce || ', ""),
-    (C, ' || e["predicateType"] != typeProvenance', ""),
-    (C, 'delete(b, "version")', 'delete(b, "")'),
+    # passe A, suite (règle corrigée après la mesure de la montée 0.1.0 → 0.2.0) : trois mutations de la normalisation
+    # retirée (« inv != "" && i == inv », « bytes.Equal(n, norme) », « delete(b, "version") ») remplacées par celles-ci.
+    (C, 'if inv == "" || i != inv {', "if i != inv {"),
+    (C, "if v != ver {", "if v != ver && false {"),
+    (C, "divergent = true", "divergent = false"),
+    (C, "e.Type != typeEnonce || ", ""),
+    (C, " || e.PredicateType != typeProvenance", ""),
     (E, " || !reImageID.MatchString(exe)", ""),
     (E, 'exe[strings.Index(exe, "@"):] != c.ImageExecuteur[strings.Index(c.ImageExecuteur, "@"):]', "false"),
     (E, 'if st.Name == "wait" {', "if false {"),

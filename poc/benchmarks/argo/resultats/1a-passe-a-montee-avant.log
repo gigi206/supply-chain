@@ -1,0 +1,43 @@
+2026-12-03T23:44:31Z
+PA8 et PA9 : tests de la montée réelle et de l'ordre des référents, sur le code de la passe A, avant correction
+=== RUN   TestDejaMontee
+    deja_test.go:66: montée 0.1.0 → 0.2.0 : déjà attesté false, divergent : invocation k8s://argo-l3/builds/workflows/banc-a?uid=3246379a-1a18-4cc7-8d6f-2f51904e6ec2 : une provenance signée diffère hors versions
+--- FAIL: TestDejaMontee (0.00s)
+=== RUN   TestDeja
+=== RUN   TestDeja/même_énoncé
+=== RUN   TestDeja/même_invocation,_version_de_l'attesteur_changée
+=== RUN   TestDeja/autre_invocation_au_même_sujet_(construction_reproductible)
+=== RUN   TestDeja/même_énoncé_signé_d'une_autre_clé
+=== RUN   TestDeja/même_invocation,_même_version,_autres_octets
+=== RUN   TestDeja/même_invocation,_autre_version_et_autre_contenu_(montée_qui_change_la_forme)
+    deja_test.go:132: erreur inattendue : divergent : invocation k8s://banc/builds/workflows/banc-abcde?uid=u1 : une provenance signée diffère hors versions
+=== RUN   TestDeja/identique_après_un_divergent
+    deja_test.go:132: erreur inattendue : divergent : invocation k8s://banc/builds/workflows/banc-abcde?uid=u1 : une provenance signée diffère hors versions
+=== RUN   TestDeja/identique_avant_un_divergent
+=== RUN   TestDeja/charge_signée_illisible,_puis_le_même_énoncé
+=== RUN   TestDeja/énoncé_de_signature_identique
+=== RUN   TestDeja/énoncé_de_signature_face_à_une_provenance
+=== RUN   TestDeja/énoncé_de_signature_d'un_autre_sujet
+=== RUN   TestDeja/même_invocation_sous_un_autre_type_de_prédicat
+=== RUN   TestDeja/même_invocation_sous_un_autre_type_d'énoncé
+=== RUN   TestDeja/aucun_bundle
+--- FAIL: TestDeja (0.00s)
+    --- PASS: TestDeja/même_énoncé (0.00s)
+    --- PASS: TestDeja/même_invocation,_version_de_l'attesteur_changée (0.00s)
+    --- PASS: TestDeja/autre_invocation_au_même_sujet_(construction_reproductible) (0.00s)
+    --- PASS: TestDeja/même_énoncé_signé_d'une_autre_clé (0.00s)
+    --- PASS: TestDeja/même_invocation,_même_version,_autres_octets (0.00s)
+    --- FAIL: TestDeja/même_invocation,_autre_version_et_autre_contenu_(montée_qui_change_la_forme) (0.00s)
+    --- FAIL: TestDeja/identique_après_un_divergent (0.00s)
+    --- PASS: TestDeja/identique_avant_un_divergent (0.00s)
+    --- PASS: TestDeja/charge_signée_illisible,_puis_le_même_énoncé (0.00s)
+    --- PASS: TestDeja/énoncé_de_signature_identique (0.00s)
+    --- PASS: TestDeja/énoncé_de_signature_face_à_une_provenance (0.00s)
+    --- PASS: TestDeja/énoncé_de_signature_d'un_autre_sujet (0.00s)
+    --- PASS: TestDeja/même_invocation_sous_un_autre_type_de_prédicat (0.00s)
+    --- PASS: TestDeja/même_invocation_sous_un_autre_type_d'énoncé (0.00s)
+    --- PASS: TestDeja/aucun_bundle (0.00s)
+FAIL
+FAIL	supply-chain.example/argo-attesteur	0.008s
+FAIL
+code 1

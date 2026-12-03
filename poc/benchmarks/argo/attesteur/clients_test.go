@@ -179,6 +179,26 @@ func TestPassage(t *testing.T) {
 	}
 }
 
+// PA10 : une provenance divergente au registre (même invocation, même version, fin du Workflow changée) donne un refus,
+// journalisé, et aucun bundle de plus ; l'énoncé de signature, identique, est sauté.
+func TestPassageDivergent(t *testing.T) {
+	m := monter(t)
+	if err := m.a.passage(context.Background()); err != nil || m.bundles() != 2 {
+		t.Fatalf("premier passage : %v, %d bundles", err, m.bundles())
+	}
+	m.k.wf.Status.FinishedAt = "2026-11-24T10:02:00Z"
+	if err := m.a.passage(context.Background()); err != nil || m.bundles() != 2 {
+		t.Fatalf("second passage : %v, %d bundles", err, m.bundles())
+	}
+	vu := false
+	for c := range m.a.dit {
+		vu = vu || strings.Contains(c, "divergent :")
+	}
+	if !vu {
+		t.Fatalf("refus divergent non journalisé : %v", m.a.dit)
+	}
+}
+
 func TestRienSansCondition(t *testing.T) {
 	l := map[string]func(*montage){
 		"image absente du registre": func(m *montage) { delete(m.r.man, "sha256:"+sha(m.img)) },

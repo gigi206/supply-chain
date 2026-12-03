@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"os"
 	"testing"
 )
 
@@ -34,6 +35,36 @@ func bundleDeTest(t *testing.T, p *ecdsa.PrivateKey, charge []byte) []byte {
 		t.Fatal(err)
 	}
 	return b
+}
+
+// PA8 : la montée réelle 0.1.0 → 0.2.0. L'énoncé 0.1.0 de la capture a (resultats/provenance-captures-a.json, copié en
+// testdata/montee), signé de la clé du test, face à l'énoncé que l'attesteur actuel produit pour la même capture, sous la
+// configuration de rejouer.sh (cluster argo-l3, dépôt zot.registre.svc:5055/builds/banc).
+func TestDejaMontee(t *testing.T) {
+	notre := cleDeTest(t)
+	ancien, err := os.ReadFile("testdata/montee/provenance-captures-a-0.1.0.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	k := capture(t, "a")
+	k.c.Cluster = "argo-l3"
+	m := k.c.Modeles["banc-v1"]
+	m.DepotImage = "zot.registre.svc:5055/builds/banc"
+	k.c.Modeles["banc-v1"] = m
+	r, err := Evaluer(k.c, k.wf, k.md, k.pods)
+	if err != nil {
+		t.Fatal(err)
+	}
+	charge, _ := json.Marshal(r.Provenance)
+	ia, _ := invocation(ancien)
+	in, _ := invocation(charge)
+	if ia == "" || ia != in {
+		t.Fatalf("invocations : %q et %q", ia, in)
+	}
+	deja, err := dejaAtteste(&notre.PublicKey, [][]byte{bundleDeTest(t, notre, ancien)}, charge)
+	if err != nil || !deja {
+		t.Fatalf("montée 0.1.0 → 0.2.0 : déjà attesté %v, %v", deja, err)
+	}
 }
 
 // provenanceDeTest : un énoncé de provenance minimal, de la forme de celui d'Evaluer.
@@ -79,7 +110,10 @@ func TestDeja(t *testing.T) {
 		{"même invocation, version de l'attesteur changée", [][]byte{bundleDeTest(t, notre, e1)}, provenanceDeTest(t, "u1", "0.2.0", "c1"), true, ""},
 		{"autre invocation au même sujet (construction reproductible)", [][]byte{bundleDeTest(t, notre, e1)}, provenanceDeTest(t, "u2", "0.1.0", "c1"), false, ""},
 		{"même énoncé signé d'une autre clé", [][]byte{bundleDeTest(t, autre, e1)}, e1, false, ""},
-		{"même invocation, énoncé différent hors versions", [][]byte{bundleDeTest(t, notre, e1)}, provenanceDeTest(t, "u1", "0.2.0", "c2"), false, "divergent"},
+		{"même invocation, même version, autres octets", [][]byte{bundleDeTest(t, notre, e1)}, provenanceDeTest(t, "u1", "0.1.0", "c2"), false, "divergent"},
+		{"même invocation, autre version et autre contenu (montée qui change la forme)", [][]byte{bundleDeTest(t, notre, e1)}, provenanceDeTest(t, "u1", "0.2.0", "c2"), true, ""},
+		{"identique après un divergent", [][]byte{bundleDeTest(t, notre, provenanceDeTest(t, "u1", "0.1.0", "c2")), bundleDeTest(t, notre, e1)}, e1, true, ""},
+		{"identique avant un divergent", [][]byte{bundleDeTest(t, notre, e1), bundleDeTest(t, notre, provenanceDeTest(t, "u1", "0.1.0", "c2"))}, e1, true, ""},
 		{"charge signée illisible, puis le même énoncé", [][]byte{bundleDeTest(t, notre, []byte("pas du JSON")), bundleDeTest(t, notre, e1)}, e1, true, ""},
 		{"énoncé de signature identique", [][]byte{bundleDeTest(t, notre, signature)}, signature, true, ""},
 		{"énoncé de signature face à une provenance", [][]byte{bundleDeTest(t, notre, e1)}, signature, false, ""},
