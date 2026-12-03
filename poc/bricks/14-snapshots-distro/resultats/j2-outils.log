@@ -1,0 +1,25 @@
+# j2-outils.sh, début 2026-12-03T08:48:53Z
+OK   python3-dnf-plugins-core-4.3.0-24.el9_7.noarch.rpm : sha256 conforme à bootstrap-liste.txt de la 05
+reposync.py : sha256 c0aa7f77dc3ee28eb086bb28a9a0ad7fc6983addb4f72e26fda6945d11fd3a6e
+## options
+'--arch' '--delete' '--download-metadata' '--gpgcheck' '--downloadcomps' '--metadata-path' '--newest-only' '--norepopath' '--download-path' '--remote-time' '--source' '--urls' 
+  aide : delete local packages no longer present in repository
+  aide : download all the metadata.
+  aide : Remove packages that fail GPG signature checking 
+  aide : download only newest packages per-repo
+## métadonnées : copie confiée à libdnf
+  224:    def download_metadata(self, repo):
+  225-        repo_target = self.metadata_target(repo)
+  226-        repo._repo.downloadMetadata(repo_target)
+  227-        return True
+## --newest-only et modules
+  229:    def _get_latest(self, query):
+  230-        """
+  231-        return union of these queries:
+  232-        - the latest NEVRAs from non-modular packages
+  233-        - all packages from stream version with the latest package NEVRA
+  234-          (this should not be needed but the latest package NEVRAs might be
+  235-          part of an older module version)
+  236-        - all packages from the latest stream version
+  237-        """
+# fin 2026-12-03T08:48:53Z

@@ -183,3 +183,35 @@ Prix de l'option 1 :
 - **Place** : `/home` a 146,31 Go libres et porte aussi `~/.cache/supply-chain-poc` (139 Go en taille apparente). Il resterait environ 72 Go.
 - **Surcoût de l'outil** : 74 Go, c'est le contenu seul. La base de données, l'espace de synchronisation et la mémoire de `sc-stockage` (6 Gi) ne sont pas mesurés.
 - **Rejeu de zéro** : il retéléchargerait les 74 Go, à moins que le disque reste hors du rejeu.
+
+**Périmètre de A retenu** (2026-12-03T08:47:55Z) : **1, complet**, sur « 1 : complet », verbatim, réponse reçue à 2026-12-03T08:47:39Z à la question « Quel périmètre de A retient-on, maintenant que la cible pèse 74 Go ? ».
+- Instantané local complet de vault 9.7 (BaseOS, AppStream, CRB, extras) : 74,11 Go de contenu, 13 579 rpm.
+- Il ira sur un disque de données posé sur `/home` et attaché à `sc-stockage`. Ce choix ouvre trois accords à venir : sudo, la configuration de la VM et le téléchargement de J3.
+- Le témoin `protobuf-compiler` (CRB) doit être résolu et construit sans réseau.
+- Restent à trancher : l'outil, ce qu'on met au banc, la forme d'installation, le lieu de J4 et `pulp_go`.
+
+## J2 : choix de l'outil, préparé à sec (note de 2026-12-03T08:49:07Z)
+
+Deux candidats passent le critère de santé de l'ADR 0000 (§1, point 4 : aucun verdict « Risqué »). aptly est hors jeu pour un périmètre rpm : il se décrit comme « Debian repository management tool » et son README ne cite pas rpm (relevé de J1).
+
+**Pulp 3 (pulpcore et pulp_rpm)** : « À surveiller », hors chemin critique à ce jour. Ce que dit le doc 00, sans mesure ici :
+- versions de dépôt immuables, déduplication ;
+- pulp_deb pour plus tard ; c'est aussi le seul outil où `pulp_go` a sa place.
+
+Ce qui n'est **ni lu ni mesuré** :
+- la forme d'installation et les services qu'elle demande. La session pense que Pulp exige PostgreSQL, sans l'avoir vérifié ;
+- le poids sur `sc-stockage` (2 vCPU, 6 Gi) ;
+- ce que devient la signature du repomd de Rocky : Pulp publie ses propres métadonnées ;
+- `~/pulp_go`, lu en local, ne donne qu'un environnement de CI, pas une forme de production.
+
+**`dnf reposync`** (greffon de dnf-plugins-core, « À surveiller, chemin critique », déjà exécuté par la 05) :
+- lu dans le rpm en cache ([`j2-outils.sh`](j2-outils.sh), [journal](resultats/j2-outils.log)) : `--download-metadata` (copie confiée à libdnf), `--gpgcheck`, `--delete`, `--newest-only` (qui tient compte des flux de modules) ;
+- vault 9.7 étant figé, une copie complète datée est un instantané ;
+- **non lu** : si le repomd signé par Rocky et son `.asc` sont gardés tels quels ;
+- pas de versions ni de déduplication entre instantanés : pour une distribution continue comme CentOS Stream, chaque instantané serait une copie de plus ;
+- il faut un serveur pour servir la copie (aucun n'est choisi) ; un banc sur l'hôte peut s'en passer.
+
+**Question au propriétaire** (« Quel outil pour l'instantané rpm ? »), posée sans recommandation : le conseiller était indisponible (limite de débit) :
+- **Banc des deux sur extras, puis complet avec le retenu** : extras compte 58 rpm (3,6 Mo). Les deux outils y sont comparés sur la signature de Rocky, l'immuabilité, la place et la charge ; les 74 Go ne sont tirés qu'une fois, par l'outil retenu. Prix : deux installations, chacune sous accord.
+- **Pulp seul** : suit le doc 00 et l'énoncé de l'ADR 0002. Prix : un service lourd à installer avant toute mesure.
+- **reposync seul** : aucun nouveau composant de synchronisation. Prix : l'ADR 0002 n'aurait pas d'outil de snapshots au sens du doc 00.

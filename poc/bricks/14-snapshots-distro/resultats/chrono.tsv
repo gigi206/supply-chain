@@ -24,3 +24,6 @@
 14 J2 mesure inscrite	2026-12-03T08:37:01Z	README et docs/03
 14 J2 mesure corrigée	2026-12-03T08:39:50Z	marge de / non vérifiée, témoin protobuf-compiler, A reposée
 14 J2 question reposée	2026-12-03T08:42:33Z	périmètre de A (options 1 à 4), après seconde relecture du conseiller
+14 J2 réponse « 1 : complet »	2026-12-03T08:47:39Z	heure du message dans le journal de la session
+14 J2 périmètre 1 inscrit	2026-12-03T08:47:55Z	README, docs/03, index des ADR
+14 J2 outil préparé à sec	2026-12-03T08:49:07Z	j2-outils.sh, ~/pulp_go lu en local
