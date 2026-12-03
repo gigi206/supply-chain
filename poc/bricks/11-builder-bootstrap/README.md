@@ -385,13 +385,20 @@ Passage lancé sur « Lance la suite de J4 », verbatim, réponse reçue à 2026
 - **`zui.tgz`** (`commit-8e8457d`) : servi par `release-assets.githubusercontent.com` après la redirection de github.com, sha256 `5221a4fa…`, archive contrôlée. **Ses 34 fichiers se retrouvent tels quels dans le binaire officiel.**
 - **Reconstruction** hors réseau, en go1.27.1, avec les réglages du buildinfo et les `-ldflags` de la recette : le binaire est **identique au bit près** au `zot` de la release, celui de mise et de `sc-stockage` (sha256 `33b9b5bf…`, épinglée par la 08). Buildinfo complets égaux.
 
-**Ce que cela établit** : le binaire Zot en service (sha256 épinglée par la 08 ; `sc-stockage` n'est pas relu le 03/12) correspond à la source au tag v2.1.22, aux 473 modules aux sommes de sum.golang.org, et à l'archive `zui.tgz` lue ce jour. Pour Zot, qui tourne en binaire, c'est toute la clause du seuil sous la lecture « identique à l'amont ».
+**Ce que cela établit** : le binaire de sha256 `33b9b5bf…` correspond à la source au tag v2.1.22, aux 473 modules et à l'archive `zui.tgz` lue ce jour. Cette sha256 est épinglée par la 08, et la 08c l'a relevée sur `sc-stockage` (`/usr/local/bin/zot`) le 05/11/2026 ([`releve-secrets-zot.log`](../08c-durcissement/resultats/releve-secrets-zot.log)). Depuis, `stockage.sh` n'installe ce binaire qu'après contrôle de cette sha256. `sc-stockage` n'est pas relu le 03/12. Les 473 modules sont mesurés ainsi : téléchargement en code 0, et sommes `h1:` égales à celles inscrites dans l'officiel ; la consultation de sum.golang.org n'est pas tracée pour eux. *Lecture de la session, non tranchée (point 4)* : pour Zot, qui tourne en binaire, c'est toute la clause du seuil sous la lecture « identique à l'amont ».
 
 **Ce que cela n'établit pas** :
 
 - la provenance de `zui.tgz` au-delà de GitHub (sans somme ni signature publiées, et sa construction depuis les sources de zui n'est pas refaite) ;
 - la provenance de go1.27.1 (module de proxy.golang.org, sans `.asc`) ;
 - la signature du commit (non vérifiée) ;
+- la reproductibilité chez nous : une seule construction, contrairement à Chains ;
 - toute reconstruction par la pipeline, signature ou mise en service.
 
 Détail dans [`j4-predictions.md`](resultats/j4-predictions.md).
+
+**ec (Conforma), lecture locale du binaire de mise après J4.**
+
+- Version inscrite : `v0.10.42-0.20261023151807-5d22a0b51844`. C'est une pseudo-version qui suppose qu'à la construction, l'étiquette précédente (v0.10.41) était visible et l'étiquette v0.10.42 ne l'était pas. Un clone de profondeur 1 à l'étiquette v0.10.42 donnerait `v0.10.42` : la reproduction demanderait un clone avec historique, sans l'étiquette v0.10.42 (lecture de la session, non mesurée).
+- Une ligne `dep` sans somme, remplacée par une ligne `=>` (pseudo-version, somme présente).
+- Ses autres traits : go1.26.7, à télécharger ; 347 modules hors vendor ; binaire strippé ; recette non lue.

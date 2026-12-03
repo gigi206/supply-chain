@@ -124,3 +124,9 @@ D'un trait, de 16:11:13Z à 16:12:42Z. Journaux : [zui](j4-zui.log), [construire
 | Z8 | **Tenue** : **34 fichiers extraits sur 34 retrouvés tels quels dans le binaire officiel** |
 | Z7 | **Tenue** : construction hors réseau en 87 s, avec le graphe complet. Réglages du buildinfo appliqués, `-ldflags` de la recette ; aucun réglage non appliqué |
 | Z5 | **Tenue** : sha256 **`33b9b5bfe05d6788c076de951a01920477dbd6395c330146e23cc2340073e52e`** des deux côtés (226 423 084 octets), égale à l'épinglage de la 08 ; buildinfo complets égaux, avec les 473 `dep` |
+
+**Précisions après relecture du conseiller** (qui a eu lieu après le commit `a976a630`) :
+
+- Z2 mesure un téléchargement en code 0 et des sommes égales à celles de l'officiel. La consultation de sum.golang.org n'est pas tracée pour ces 473 modules, et le cache est effacé.
+- La sha256 `33b9b5bf…` a été relevée sur `sc-stockage` par la 08c le 05/11/2026. `sc-stockage` n'est pas relu le 03/12.
+- Une seule construction : la reproductibilité chez nous n'est pas mesurée pour Zot.
