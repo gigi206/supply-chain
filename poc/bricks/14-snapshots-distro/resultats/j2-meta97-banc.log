@@ -1,0 +1,21 @@
+# j2-meta97.sh banc, début 2026-12-03T08:34:24Z
+OK   clé de Rocky : sha256 3a66e521e7a4abac9768d889c7cd60a8250f59512b275cf576c8a10ff34624c1
+sortie du banc : ~/.cache/supply-chain-poc/14/j2/banc-20261203T083424Z
+## nominal : lire_depot en file://, téléchargement du primary (pas de reprise du cache)
+baseos97 : repomd.xml sha256 fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258 ; relevé du 17/11 fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258 ; égal
+baseos97 : primary annoncé à 21469219 octets par le repomd signé
+OK   baseos97 : repomd.xml signé par 21CB256AE16FC54C6E652949702D426D350D275D
+OK   baseos97 : 992a27c23b8d59070d247f034b8c646230cb24a07e95d7cdb189e56a56d56829-primary.xml.gz conforme au checksum du repomd (21469219 octets)
+baseos97 : 2160 paquets, 12861281974 octets (12.86 Go) ; x86_64 et noarch : 12621218160 octets (12.62 Go)
+MESURE	baseos97	2160	12861281974	12621218160
+OK   banc : mesure égale à j2-lectures.log
+## reprise : repomd égal au 17/11, primary repris du cache
+baseos97 : repomd égal au 17/11, primary repris du cache (~/.cache/supply-chain-poc/05/m1b-boot-langue-20261119T125140Z/cache-all/baseos97-1e2155c6704ce0dd/repodata), rien téléchargé
+MESURE	baseos97	2160	12861281974	12621218160
+## témoin : plafond à 1 octet
+KO   baseos97 : primary annoncé à 21469219 octets, au-delà du plafond 1, non téléchargé
+OK   témoin : primary présents dans la sortie : 0
+## témoin : repomd.xml altéré
+KO   baseos97 : repomd.xml non signé par 21CB256AE16FC54C6E652949702D426D350D275D (), primary non téléchargé
+OK   témoin : primary présents dans la sortie : 0
+# fin 2026-12-03T08:34:31Z

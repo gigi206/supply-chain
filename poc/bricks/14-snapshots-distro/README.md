@@ -128,3 +128,10 @@ Le témoin commun est une dépendance de build ajoutée à sample-app, hors de l
   - télécharger par les tâches signées demande leurs re-signatures, celles des pipelines et une modification de Cilium ;
   - un banc sur l'hôte ne demande ni l'un ni l'autre.
 - **Question suivante, pour A, B et D** : lire les métadonnées de vault 9.7 (AppStream, CRB, extras) pour mesurer la cible. C'est une requête externe, soumise à accord.
+
+**Lecture du seuil retenue** (2026-12-03T08:29:53Z) : **A**, sur « A : rpm complet », verbatim, réponse reçue à 2026-12-03T08:29:09Z à la question « Quelle lecture du seuil retient-on pour la 14 ? ».
+- Le seuil se lit ainsi : un instantané local complet de la cible rpm (vault 9.7 BaseOS, AppStream, CRB et extras), puis le témoin hors fermeture résolu et construit sans réseau.
+- Le deb reste sur snapshot.debian.org : l'écart au doc 00 demeure. L'ADR 0002 sera décidé sur le seul rpm ; aptly et pulp_deb ne passeront pas au banc.
+- Restent à trancher : l'outil (A n'implique pas Pulp), ce qu'on met au banc, la forme d'installation, l'emplacement et l'agrandissement du disque, le lieu de J4 (banc sur l'hôte, pod de `s1.sh` ou tâches signées) et `pulp_go`.
+- Étape suivante : mesurer la cible par les métadonnées de vault 9.7, ce qui demande une requête externe soumise à accord.
+- Lecture des métadonnées préparée à sec ([`j2-meta97.sh`](j2-meta97.sh)) : banc hors ligne tenu en `file://` sur le BaseOS 9.7 du cache, mesure égale à `j2-lectures.log`, primary repris du cache quand le repomd est égal au 17/11, refus avant tout téléchargement sur plafond et sur repomd altéré ([journal du banc](resultats/j2-meta97-banc.log)). L'étape `lecture` attend l'accord.
