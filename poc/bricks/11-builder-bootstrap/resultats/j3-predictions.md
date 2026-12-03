@@ -36,3 +36,15 @@ Journaux : [`j3-officiel-passage1.log`](j3-officiel-passage1.log), puis [`j3-off
 - Le banc de profondeur ajoute une compilation sur l'hôte, hors réseau. Son cache est effacé.
 - L'effacement d'un clone précédent par un chemin en variable est retiré : un clone déjà présent arrête `sources` en « NON JUGÉ ».
 - **Couches autres que la dernière, distinctes sur les 12 images : 6** (`250c06f7c38e`, `279f4cbabb93`, `32f85ef326f5`, `b8cbc0e1d306`, `bf5998ea3644`, `fe07684b16b8`). `bf5998ea3644` est aussi la première couche de Chains. Ce sont les images de base, non traitées par J3.
+
+## Passage (« Lance J3 », réponse du propriétaire à 2026-12-03T15:29:28Z) : **12 binaires sur 12 identiques au bit près**
+
+D'un trait, de 15:29:34Z à 15:31:32Z. Journaux : [officiel](j3-officiel.log), [sources](j3-sources.log), [construire](j3-construire.log), [comparer](j3-comparer.log). Les deux lectures précédentes d'`officiel` sont archivées (`-passage1`, `-passage2`).
+
+| # | Résultat |
+|---|---|
+| R1 | **Tenue**. Les deux clones aboutissent en 10 s : triggers 133 Mo (vendor 109 Mo), pipeline 141 Mo (vendor 105 Mo), un commit chacun. Têtes égales au commit de J1 et au `vcs.revision` complet des officiels. Arbres propres |
+| R2 | **Tenue** : 12 constructions hors réseau, en go1.27.3 et go1.27.1, de 15:29:52Z à 15:31:31Z. Aucun réglage « NON APPLIQUÉ » |
+| R3 | **Tenue** : `bilan : 12 binaires identiques au bit près sur 12`, buildinfo complets égaux pour chacun |
+| R4 | Levée avant le passage (banc de profondeur) ; confirmée par R3 |
+| R5 | **Tenue** : configuration git effective vide avant le clone. Les étiquettes `v0.37.2` et `v1.15.5` sont des étiquettes **légères** (objet `commit`), sans bloc de signature : il n'y a pas de signature d'étiquette à vérifier |

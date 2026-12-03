@@ -330,3 +330,24 @@ Choix du propriétaire : « Triggers et Pipelines », verbatim, réponse reçue 
 - **Étape `sources` durcie** : git sans configuration de l'hôte ni identifiants, commit contrôlé contre `vcs.revision`, étiquette décrite sans vérification de signature.
 - **Images de base** : 6 couches autres que la dernière, distinctes sur les 12 images, non traitées.
 - **Passage** : il attend l'accord nommé pour les deux clones depuis github.com.
+
+### Passage de J3 : 12 binaires sur 12 identiques au bit près (03/12/2026)
+
+Passage lancé sur « Lance J3 », verbatim, réponse reçue à 2026-12-03T15:29:28Z à la question « Je clone triggers et pipeline et je lance J3 ? ». Il s'est fait d'un trait, de 15:29:34Z à 15:31:32Z.
+
+- **Clones anonymes** depuis github.com, sans configuration git de l'hôte, en profondeur 1 : triggers 133 Mo, pipeline 141 Mo. Têtes égales au `vcs.revision` des binaires officiels.
+- **Étiquettes légères**, sans signature.
+- **Reconstruction** des 12 binaires hors réseau (go1.27.3 et go1.27.1), puis comparaison : **identiques au bit près**, buildinfo complets égaux. Pipelines : `controller`, `entrypoint`, `events`, `nop`, `resolvers`, `sidecarlogresults`, `webhook`, `workingdirinit`. Triggers : `controller`, `eventlistenersink`, `interceptors`, `webhook`.
+
+Avec Chains (J2), **les 13 binaires Go des images de Tekton en service sont reproduits au bit près** depuis leurs étiquettes, pour les digests épinglés par la 08. Le cluster n'est pas relu le 03/12.
+
+**Restent hors de J3** :
+
+- les images de base, soit 6 couches distinctes plus celles de Chains ;
+- l'image busybox ;
+- la provenance des Go employés (modules de proxy.golang.org vérifiés par sum.golang.org, sans `.asc`) ;
+- la clause « Go StageX » ;
+- Zot et Conforma ;
+- toute image reconstruite, signée ou mise en service.
+
+Détail dans [`j3-predictions.md`](resultats/j3-predictions.md).

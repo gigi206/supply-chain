@@ -1,0 +1,38 @@
+# j3-tekton.sh officiel, 2026-12-03T15:27:46Z
+OK   pipeline-controller : manifeste 922d86c3f230… et couches conformes ; /ko-app/controller ; sha256 d216441d9c1de17df8de08a79f480328ef20c958db3f78a103fa2a3504432ecd
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/controller ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   pipeline-entrypoint : manifeste 4627f27b93e2… et couches conformes ; /ko-app/entrypoint ; sha256 e3d1c2f6e0501168f70af007e6f55a2fd87d7907bad8906f2e44c42681f8e04c
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/entrypoint ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   pipeline-events : manifeste 2e8346b44279… et couches conformes ; /ko-app/events ; sha256 fdcae1a304b2125ed361db1cedf6420eae1d31f1d8462732afd9d585396c7419
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/events ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   pipeline-nop : manifeste f03429f84f52… et couches conformes ; /ko-app/nop ; sha256 e4d3acd99a80fb1245f1f5aac9d13a5fcfb4ad254ab8d58546e1ca8516859528
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/nop ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   pipeline-resolvers : manifeste 12ac07273611… et couches conformes ; /ko-app/resolvers ; sha256 668ae51581224e4de13b4919df6e1790a9fa370975c24643673e312f9d8439ef
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/resolvers ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   pipeline-sidecarlogresults : manifeste a660a7b9d119… et couches conformes ; /ko-app/sidecarlogresults ; sha256 7b50b397982abb490d5aaca8b057a732fd371d38d7da1219c5559e4e4c56fed7
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/sidecarlogresults ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   pipeline-webhook : manifeste 61ef794b055f… et couches conformes ; /ko-app/webhook ; sha256 98d9487be786b45321bec333c7e8b817245b96f00b79d0d3b19d6b3ce413b628
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/webhook ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   pipeline-workingdirinit : manifeste aa1ab5775fc2… et couches conformes ; /ko-app/workingdirinit ; sha256 2812c70965c92062fb80ae4f56e15898b1e3ed6cd240a33d6cf0d0b2312a79c9
+     go1.27.3 ; github.com/tektoncd/pipeline/cmd/workingdirinit ; -trimpath=true CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0 vcs.modified=false 
+OK   triggers-controller : manifeste 94b30be58cdf… et couches conformes ; /ko-app/controller ; sha256 5498a91d1c5cbf19a56c9dc19d9f4ba05e11d8c9ec8c855120b1c8d9fdcae254
+     go1.27.1 ; github.com/tektoncd/triggers/cmd/controller ; -trimpath=true DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0 CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=799a5fbb9c5856ca758594efef572c1675af83c8 vcs.modified=false 
+OK   triggers-eventlistenersink : manifeste d7ecfc50960f… et couches conformes ; /ko-app/eventlistenersink ; sha256 fdf1090c36c5d9f09e8220d04054b3eb047c4ad2b24207e9e4468c18087988aa
+     go1.27.1 ; github.com/tektoncd/triggers/cmd/eventlistenersink ; -trimpath=true DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0 CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=799a5fbb9c5856ca758594efef572c1675af83c8 vcs.modified=false 
+OK   triggers-interceptors : manifeste cef0f4936b68… et couches conformes ; /ko-app/interceptors ; sha256 37703e34292e50aa2de3fab7f115c5ebc24ba64b1c558e2fb8e77ab34e6a1d64
+     go1.27.1 ; github.com/tektoncd/triggers/cmd/interceptors ; -trimpath=true DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0 CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=799a5fbb9c5856ca758594efef572c1675af83c8 vcs.modified=false 
+OK   triggers-webhook : manifeste dd01d6de851a… et couches conformes ; /ko-app/webhook ; sha256 e38b875d687fb7881e7728eeacb00e79f82956cc029b2538cfa18726642d2bbc
+     go1.27.1 ; github.com/tektoncd/triggers/cmd/webhook ; -trimpath=true DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0 CGO_ENABLED=0 GOAMD64=v1 vcs=git vcs.revision=799a5fbb9c5856ca758594efef572c1675af83c8 vcs.modified=false 
+binaires officiels lus : 12 (attendu : 12)
+couches hors binaire, distinctes sur les 12 images : 250c06f7c38e 279f4cbabb93 32f85ef326f5 b8cbc0e1d306 bf5998ea3644 fe07684b16b8 
+  réglage :      12 -buildmode=exe
+  réglage :      12 -compiler=gc
+  réglage :      12 -trimpath=true
+  réglage :      12 CGO_ENABLED=0
+  réglage :       4 DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+  réglage :      12 GOAMD64=v1
+  réglage :      12 GOARCH=amd64
+  réglage :      12 GOOS=linux
+  réglage :      12 vcs.modified=false
+  réglage :      12 vcs=git
+# fin officiel, 2026-12-03T15:27:53Z

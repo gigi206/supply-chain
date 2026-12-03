@@ -1,0 +1,15 @@
+# j3-tekton.sh sources, 2026-12-03T15:29:42Z
+OK   configuration git effective vide (hors credential.helper vidé) : https anonyme, sans réécriture d'adresse
+## git clone https://github.com/tektoncd/triggers.git, étiquette v0.37.2 (une branche, profondeur 1, sans identifiants)
+OK   triggers : tête = commit de l'étiquette relevé en J1 (799a5fbb9c58)
+OK   triggers : tête = vcs.revision complet des binaires officiels (799a5fbb9c5856ca758594efef572c1675af83c8)
+     étiquette v0.37.2 : objet commit ; blocs de signature dans l'objet : 0 (signature non vérifiée : aucune clé épinglée)
+     étiquettes visibles : v0.37.2  ; profondeur : 1 commit(s) ; vendor : 109M ; dépôt : 133M
+OK   triggers : arbre propre
+## git clone https://github.com/tektoncd/pipeline.git, étiquette v1.15.5 (une branche, profondeur 1, sans identifiants)
+OK   pipeline : tête = commit de l'étiquette relevé en J1 (7c7d6de97aae)
+OK   pipeline : tête = vcs.revision complet des binaires officiels (7c7d6de97aae26ba2de1bc0d2f6765c6ff6b49e0)
+     étiquette v1.15.5 : objet commit ; blocs de signature dans l'objet : 0 (signature non vérifiée : aucune clé épinglée)
+     étiquettes visibles : v1.15.5  ; profondeur : 1 commit(s) ; vendor : 105M ; dépôt : 141M
+OK   pipeline : arbre propre
+# fin sources, 2026-12-03T15:29:52Z
