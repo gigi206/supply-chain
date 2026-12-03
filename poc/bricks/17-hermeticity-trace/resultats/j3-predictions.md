@@ -2,7 +2,7 @@
 
 Objet : avant toute installation de Tetragon, lire ses avis de sécurité, et ce que sa documentation dit de la vérification de ses images et de son chart. J1 a compté 3 avis publiés en un an, sans les lire. Les signatures des images et du chart n'ont pas été lues (écart de J1).
 
-J3 n'est pas lancé : il attend un accord nommé. Il sortirait vers un seul hôte, `api.github.com`. **`gh` sert les identifiants enregistrés du propriétaire** (trousseau) : les requêtes partiraient sous son compte GitHub, sans `GITHUB_TOKEN` dans l'environnement. J3 lit des textes : les avis et la documentation à l'étiquette v1.8.0. Il ne télécharge ni image, ni chart, et ne vérifie aucune signature. Cette vérification joindrait les registres et Sigstore : elle reviendra à l'étape d'installation, avec son propre accord. Le script serait écrit après l'accord et commité avant le passage.
+Accord : « Lance J3 (Recommandé) », réponse du propriétaire à 2026-12-03T21:14:07Z. Prédictions écrites et commitées avant la question, inchangées ; script [`j3-releve.sh`](../j3-releve.sh) écrit après l'accord et commité avant le passage. Avant l'accord, J3 attendait un accord nommé. Il sortirait vers un seul hôte, `api.github.com`. **`gh` sert les identifiants enregistrés du propriétaire** (trousseau) : les requêtes partiraient sous son compte GitHub, sans `GITHUB_TOKEN` dans l'environnement. J3 lit des textes : les avis et la documentation à l'étiquette v1.8.0. Il ne télécharge ni image, ni chart, et ne vérifie aucune signature. Cette vérification joindrait les registres et Sigstore : elle reviendra à l'étape d'installation, avec son propre accord. Le script serait écrit après l'accord et commité avant le passage.
 
 | # | Prédiction | Confiance | Ce qui la tranche |
 |---|---|---|---|
