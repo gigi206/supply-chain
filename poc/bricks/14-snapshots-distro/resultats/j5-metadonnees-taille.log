@@ -1,0 +1,7 @@
+# taille des métadonnées signées de l'archive, lue hors ligne dans les quatre repomd, 2026-12-03T12:41:25Z
+# BaseOS : repomd du cache de la 05 (les 5 fichiers qui lui manquaient, tirés en J4, sont sous 14/j4/temoin-20261203T121726Z) ; AppStream, CRB : banc réseau de J3 (reseau-meta-20261203T093036Z) ; extras : reseau-extras-20261203T093028Z ; tailles déclarées par chaque repomd signé
+baseos : repomd fa6d50542ea30eff… ; 9 fichiers cités, 41194213 octets déclarés ; repomd et .asc : 5278 octets
+appstream : repomd 06f01d405f2d4743… ; 10 fichiers cités, 38350046 octets déclarés ; repomd et .asc : 5746 octets
+crb : repomd 3936113ee8724d84… ; 10 fichiers cités, 9352782 octets déclarés ; repomd et .asc : 5715 octets
+extras : repomd 54ec0c5362c12097… ; 6 fichiers cités, 68615 octets déclarés ; repomd et .asc : 3999 octets
+total des fichiers cités : 88965656 octets (88.97 Mo) ; avec les quatre repomd et .asc : 88986394 octets (88.99 Mo)

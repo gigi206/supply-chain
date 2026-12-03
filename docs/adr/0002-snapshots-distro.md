@@ -28,7 +28,7 @@ Cet ADR ne porte que sur le **rpm**. Il n'a pas de grille chiffrée : l'ADR 0000
 | 2026-12-02T22:30:52Z | « À surveiller » | verdict de dnf-plugins-core | « Risqué » à la lettre, pondéré comme dnf 4 |
 | 2026-12-03T08:29:09Z | « A : rpm complet » | lecture du seuil | instantané complet de la cible rpm ; deb inchangé |
 | 2026-12-03T08:47:39Z | « 1 : complet » | périmètre de A, à 74 Go | vault 9.7 complet sur un disque de données |
-| 2026-12-03T08:50:31Z | « Banc des deux » | outil | Pulp et reposync au banc ; aptly hors jeu pour le rpm |
+| 2026-12-03T08:50:31Z | « Banc des deux » | outil | Pulp et reposync au banc ; aptly n'y est pas |
 | 2026-12-03T09:12:24Z | « Risqué » | verdict de pulp-oci-images | image de Pulp écartée |
 | 2026-12-03T09:17:54Z | « reposync d'abord » | suite du banc | Pulp revient si l'une de quatre conditions se réalise |
 | 2026-12-03T09:37:56Z | « Mesurer Pulp quand même » | Pulp hors du banc ? | Pulp remis au banc, accord par étape |
@@ -46,14 +46,14 @@ Un message du propriétaire, reçu à 2026-12-03T10:53:53Z et cité dans le [REA
 | Option | Ce qui est mesuré | Santé (doc 04) | Sort |
 |---|---|---|---|
 | **Pulp 3** (pulpcore, pulp_rpm) | santé (J1, J2) ; formes d'installation lues ; verrou de ses dépendances Python arrêté sur `drf-access-policy`, qui ne publie que des sources ([journal](../../poc/bricks/14-snapshots-distro/resultats/j3-pulp-verrou-verrou.log), [relecture du cache](../../poc/bricks/14-snapshots-distro/resultats/j3-verrou-cache.log)). **Jamais installé** ; les conditions 1 à 4 ne lui ont jamais été appliquées | pulpcore, pulp_rpm : « À surveiller » ; pulp-oci-images : « Risqué » ; 4 dépendances sur 17 lues sans dépôt depuis plus de 12 mois, « Risqué » à la lettre, sans verdict propre | **arrêté par décision** (« Arrêter Pulp ici »), non mesuré sur les conditions de comparaison. Ce n'est pas un échec au banc |
-| **aptly** | santé (J1) ; il se décrit comme outil de dépôts Debian, et son README ne cite pas rpm | « À surveiller » | **jamais au banc** ; hors jeu pour le rpm (« Banc des deux ») |
+| **aptly** | santé (J1) ; il se décrit comme outil de dépôts Debian, et son README ne cite pas rpm | « À surveiller » | **jamais au banc** : « Banc des deux » n'a choisi que Pulp et reposync. Hors jeu pour le rpm : lecture de la session, d'après son README |
 | **Instantané complet** par `dnf reposync` | cible comptée hors ligne : **13 579 rpm, 74,11 Go** ([lecture](../../poc/bricks/14-snapshots-distro/resultats/j2-meta97-lecture.log), [compte par `reposync --urls`](../../poc/bricks/14-snapshots-distro/resultats/j3-reposync-compte.log)) ; reposync tenu sur les quatre conditions, sur extras complet et sur les métadonnées d'AppStream et de CRB ([témoins](../../poc/bricks/14-snapshots-distro/resultats/j3-temoins.log), [extras](../../poc/bricks/14-snapshots-distro/resultats/j3-reposync-extras.log), [métadonnées](../../poc/bricks/14-snapshots-distro/resultats/j3-reposync-metadonnees.log)) ; reprise éprouvée hors ligne seulement | dnf-plugins-core : « Risqué » à la lettre, pondéré « À surveiller, chemin critique » | **jamais téléchargé** ; durée et reprise sur le réseau non mesurées. Retenu à 10:28:27Z, abandonné à 10:59:18Z. Prix : disque de données sur `/home`, sudo, changement de configuration de `sc-stockage` |
 | **Fermeture seule** (statu quo de la 05) | témoin non résolu contre le repodata recalculé (R5, [journal](../../poc/bricks/14-snapshots-distro/resultats/j3-archive-banc.log)) | createrepo_c : « À surveiller, chemin critique » | reste en service pour mock (voir Conséquences) ; ne remplit pas le seuil |
 | **Archive de l'utilisé** | J3 et J4 (ci-dessous) | dnf-plugins-core, dnf 4 : « À surveiller » par décision ; Zot et ORAS : « Sain » (Zot : image v2.1.22 non signée, doc 04, §5) | **retenue** (« Archive de l'utilisé ») |
 
 **Critères éliminatoires de l'ADR 0000, §1, lus pour l'option retenue** (lecture de la session, sans note) :
 - point 2, fonctionnement hors ligne : mesuré sur l'hôte (H2, T4) ;
-- point 4, santé : aucun composant de l'archive n'a de verdict « Risqué » en vigueur. Ceux qui en ont un (pulp-oci-images) ou qui le remplissent à la lettre sans verdict propre (quatre dépendances de Pulp) appartiennent à l'option écartée ;
+- point 4, santé : les composants employés par l'archive (dnf 4 et dnf-plugins-core, « À surveiller » par décision ; curl, « À surveiller, chemin critique » depuis le 19/11/2026 ; Zot et ORAS, « Sain ») n'ont pas de verdict « Risqué » en vigueur. Ceux qui en ont un (pulp-oci-images) ou qui le remplissent à la lettre sans verdict propre (quatre dépendances de Pulp) appartiennent à l'option écartée ;
 - point 5, distributions cibles : **Rocky 9.7 seulement**. Alma, CentOS Stream, Debian et Ubuntu ne sont pas couverts ;
 - points 1 et 3 : non mesurés ici. L'archive n'est pas un outil de construction, et la licence de Zot et d'ORAS n'a pas été relue dans la 14.
 
@@ -83,21 +83,23 @@ Toutes sur l'hôte, sans réseau sauf T1, avec un Zot jetable (Zot 2.1.22 et ora
 | R4 | `protobuf-compiler` résolu puis refusé au téléchargement. **KO à la lettre** : 18 paquets au lieu des 19 prédits, à cause de `install_weak_deps=0` posé par le banc. Le fond tient | idem |
 | R5 | contre le repodata recalculé de la 05, `protobuf-compiler` n'est pas résolu | idem |
 | R6 | un octet changé dans un repomd : signature refusée par dnf | idem |
-| H2, H3b | sample-app construit sans réseau dans une racine installée depuis l'archive. Par `rpm -i` du src.rpm puis `rpmbuild -bb` avec les macros de la 05, comme mock dans M3 : rpm **égal bit à bit** à celui de M3 (`864d55f4…`). Par `rpmbuild --rebuild`, seule la balise `Cookie` de l'en-tête diffère | [j4-hote.log](../../poc/bricks/14-snapshots-distro/resultats/j4-hote.log) |
+| H2, H3b | sample-app construit sans réseau dans une racine installée depuis l'archive. Par `rpm -i` du src.rpm puis `rpmbuild -bb` avec les macros de la 05, comme mock dans M3 : rpm binaire **égal bit à bit** à celui de M3 (`864d55f4…`). Le src.rpm diffère de celui de M3 (`c802e60a…`), cause non établie. Par `rpmbuild --rebuild`, seule la balise `Cookie` de l'en-tête du rpm binaire diffère | [j4-hote.log](../../poc/bricks/14-snapshots-distro/resultats/j4-hote.log) |
 | H4 | témoin négatif : rpmbuild refuse sans `protobuf-compiler` ; dnf le résout contre l'archive, puis refuse le téléchargement de ses deux rpm absents | idem |
 | T1 | 7 fichiers tirés de vault 9.7 en 2 s, 18 940 556 octets, tailles et sha256 du jeu signé | [j4-temoin-positif-reseau.log](../../poc/bricks/14-snapshots-distro/resultats/j4-temoin-positif-reseau.log) |
-| T2 | métadonnées des quatre dépôts complètes : les 35 fichiers cités par les quatre repomd au sha256 déclaré, chaque `.asc` présent (88,96 Mo) | [j4-metadonnees-controle.log](../../poc/bricks/14-snapshots-distro/resultats/j4-metadonnees-controle.log) |
+| T2 | BaseOS complété : 9 fichiers cités sur 9 présents ; les deux verrous (222 et 224 rpm) au sha256 du primary signé | [j4-cumul.log](../../poc/bricks/14-snapshots-distro/resultats/j4-cumul.log) |
 | T3 | deux verrous (222 puis 224 rpm) restaurés dans le même arbre ; le second ajoute 1 994 519 octets au stockage de Zot | [j4-cumul.log](../../poc/bricks/14-snapshots-distro/resultats/j4-cumul.log) |
 | T4 | `dnf builddep` installe `protobuf` et `protobuf-compiler` depuis l'archive (`gpgcheck=1`, code 0, aucun témoin de rpm altéré) ; spec témoin construit sans réseau. Le spec n'appelle pas `protoc` : la dépendance est installée et admise par rpmbuild, pas utilisée | idem |
 | T5 | rpm binaire du spec témoin égal à celui de M3 | idem |
+| Complément, après T5 | les 35 fichiers cités par les quatre repomd au sha256 déclaré, chaque `.asc` présent. Contrôle ajouté après relecture du conseiller, hors des prédictions | [j4-metadonnees-controle.log](../../poc/bricks/14-snapshots-distro/resultats/j4-metadonnees-controle.log) |
+| Taille | 88 965 656 octets (88,97 Mo) cités par les quatre repomd, 88,99 Mo avec les repomd et leurs `.asc`. Le chiffre de 88,96 Mo écrit en J3 venait d'une somme d'arrondis | [j5-metadonnees-taille.log](../../poc/bricks/14-snapshots-distro/resultats/j5-metadonnees-taille.log) |
 
 ## Conséquences
 
 **Ce que la décision apporte** :
 - les métadonnées gardées sont celles que Rocky signe : la vérification va jusqu'à la clé de Rocky, contrairement au repodata recalculé de la 05 ;
-- aucune dépendance déjà tirée ne demande plus le vault public ;
+- une dépendance hors de la liste se résout sans réseau, ce que la fermeture de la 05 ne permet pas (R5) ;
 - ni disque de données, ni sudo, ni changement de configuration de VM ;
-- le poids suit l'usage : 88,96 Mo de métadonnées, plus les rpm des verrous. Dans le Zot jetable, métadonnées et deux verrous occupaient 312 695 815 octets ([j4-cumul.log](../../poc/bricks/14-snapshots-distro/resultats/j4-cumul.log)).
+- le poids suit l'usage : 88,97 Mo de métadonnées, plus les rpm des verrous. Dans le Zot jetable, métadonnées et deux verrous occupaient 312 695 815 octets ([j4-cumul.log](../../poc/bricks/14-snapshots-distro/resultats/j4-cumul.log)).
 
 **Écart au doc 00, §11** :
 - une dépendance nouvelle exige encore le vault public, une fois. Si vault 9.7 disparaissait avant ce tirage, la dépendance ne serait plus obtenable ;

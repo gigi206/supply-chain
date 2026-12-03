@@ -791,4 +791,10 @@ Sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z ([
 - **Rien n'est en service**, et l'ADR le dit : vrai Zot vide, aucun script durable d'assemblage, mock et chaîne signée non joués.
 - **Non fixés** : étiquette du verrou (deux schémas), rétention dans Zot, renouvellement des métadonnées, qui tire une dépendance nouvelle.
 - **Questions ouvertes** : Athens ou `pulp_go` et devpi (doc 00, lignes 234 et 235) ; le schéma du doc 02 (ligne 40), non réécrit avant l'acceptation.
+- **Retouches après relecture du conseiller** (après le commit `77dde720`) :
+  - T2 est remise à ce que le journal mesure (BaseOS, 9 fichiers sur 9 ; verrous au sha256 du primary) ; le contrôle des 35 fichiers devient un complément, hors des prédictions ;
+  - « égal bit à bit » ne vaut que pour le rpm binaire : le src.rpm diffère de M3, cause non établie ;
+  - aptly « hors jeu pour le rpm » est marqué lecture de la session ; le point 4 de l'ADR 0000 nomme les composants employés, curl compris ;
+  - le gain sur la 05 est la résolution hors liste et la signature de Rocky gardée, pas l'absence du vault pour les dépendances déjà tirées.
+- **Correction** : les métadonnées pèsent **88,97 Mo** (88 965 656 octets cités par les quatre repomd), et non 88,96 Mo, qui venait d'une somme d'arrondis ([mesure](resultats/j5-metadonnees-taille.log)).
 - **Suite** : acceptation par le propriétaire. Accepter l'ADR ne clôt pas la brique.
