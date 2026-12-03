@@ -113,3 +113,14 @@ D'un trait, de 15:44:29Z à 15:45:53Z. Journaux : [officiel](j4-officiel.log), [
 | # | Prédiction ajoutée |
 |---|---|
 | Z8 | La redirection mène à un hôte `*.githubusercontent.com`. Tous les fichiers extraits se retrouvent tels quels dans le binaire officiel (Go embarque les fichiers sans les compresser). Si c'est le cas, un écart final ne pourra plus venir de l'archive |
+
+## Second temps (« Lance la suite de J4 », réponse du propriétaire à 2026-12-03T16:11:04Z) : **identique au bit près**
+
+D'un trait, de 16:11:13Z à 16:12:42Z. Journaux : [zui](j4-zui.log), [construire](j4-construire.log), [comparer](j4-comparer.log).
+
+| # | Résultat |
+|---|---|
+| Z6 | **Tenue**. Requête à github.com, HTTP 302 vers **`release-assets.githubusercontent.com`**, suivie en https. `zui.tgz` : 1 142 636 octets, gzip valide, sha256 `5221a4fa7749fb1ac925c840b2e68865b5e15967fdc9c58f0a7b65433c98a0dc`. 36 membres, tous ordinaires sous `build/`. Extrait ; arbre toujours propre pour git |
+| Z8 | **Tenue** : **34 fichiers extraits sur 34 retrouvés tels quels dans le binaire officiel** |
+| Z7 | **Tenue** : construction hors réseau en 87 s, avec le graphe complet. Réglages du buildinfo appliqués, `-ldflags` de la recette ; aucun réglage non appliqué |
+| Z5 | **Tenue** : sha256 **`33b9b5bfe05d6788c076de951a01920477dbd6395c330146e23cc2340073e52e`** des deux côtés (226 423 084 octets), égale à l'épinglage de la 08 ; buildinfo complets égaux, avec les 473 `dep` |

@@ -1,0 +1,6 @@
+# j4-zot.sh comparer, 2026-12-03T16:12:41Z
+officiel    33b9b5bfe05d6788c076de951a01920477dbd6395c330146e23cc2340073e52e (226423084 octets)
+reconstruit 33b9b5bfe05d6788c076de951a01920477dbd6395c330146e23cc2340073e52e (226423084 octets)
+OK   buildinfo complets égaux, dep compris
+OK   binaire reconstruit identique au bit près à l'officiel
+# fin comparer, 2026-12-03T16:12:42Z

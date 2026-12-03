@@ -377,3 +377,21 @@ Passage lancé sur « Lance J4 », verbatim, réponse reçue à 2026-12-03T15:44
 - les valeurs injectées sont mesurées dans le clone (`git describe`) et égales à l'officiel ;
 - le graphe de paquets chargé hors réseau réclamait 17 modules de plus : le repli « graphe entier », nommé dans l'accord, a été lancé (565 modules, 4,1 Go), et le graphe est maintenant complet ;
 - l'étape `zui` contrôle la redirection et l'archive (contrôle éprouvé à sec), puis compare chaque fichier extrait au binaire officiel.
+
+### Second temps de J4 : Zot v2.1.22 reproduit au bit près (03/12/2026)
+
+Passage lancé sur « Lance la suite de J4 », verbatim, réponse reçue à 2026-12-03T16:11:04Z à la question « Je télécharge zui.tgz et je lance la construction de Zot ? ».
+
+- **`zui.tgz`** (`commit-8e8457d`) : servi par `release-assets.githubusercontent.com` après la redirection de github.com, sha256 `5221a4fa…`, archive contrôlée. **Ses 34 fichiers se retrouvent tels quels dans le binaire officiel.**
+- **Reconstruction** hors réseau, en go1.27.1, avec les réglages du buildinfo et les `-ldflags` de la recette : le binaire est **identique au bit près** au `zot` de la release, celui de mise et de `sc-stockage` (sha256 `33b9b5bf…`, épinglée par la 08). Buildinfo complets égaux.
+
+**Ce que cela établit** : le binaire Zot en service (sha256 épinglée par la 08 ; `sc-stockage` n'est pas relu le 03/12) correspond à la source au tag v2.1.22, aux 473 modules aux sommes de sum.golang.org, et à l'archive `zui.tgz` lue ce jour. Pour Zot, qui tourne en binaire, c'est toute la clause du seuil sous la lecture « identique à l'amont ».
+
+**Ce que cela n'établit pas** :
+
+- la provenance de `zui.tgz` au-delà de GitHub (sans somme ni signature publiées, et sa construction depuis les sources de zui n'est pas refaite) ;
+- la provenance de go1.27.1 (module de proxy.golang.org, sans `.asc`) ;
+- la signature du commit (non vérifiée) ;
+- toute reconstruction par la pipeline, signature ou mise en service.
+
+Détail dans [`j4-predictions.md`](resultats/j4-predictions.md).

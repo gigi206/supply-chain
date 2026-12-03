@@ -1,0 +1,6 @@
+# j4-zot.sh construire, 2026-12-03T16:11:14Z
+OK   tête = vcs.revision
+OK   arbre propre (vcs.modified=false dans l'officiel)
+réglages : paquet ./cmd/zot ; -buildmode=pie ; -tags=events,imagetrust,lint,metrics,mgmt,profile,scrub,search,sync,ui,userprefs ; GOEXPERIMENT=jsonv2 ; -trimpath ; CGO_ENABLED=0 ; -ldflags=[-X zotregistry.dev/zot/v2/pkg/buildinfo.ReleaseTag=v2.1.22 -X zotregistry.dev/zot/v2/pkg/buildinfo.Commit=v2.1.22-0-g6bbc7e5 -X zotregistry.dev/zot/v2/pkg/buildinfo.BinaryType=-events-imagetrust-lint-metrics-mgmt-profile-scrub-search-sync-ui-userprefs -X zotregistry.dev/zot/v2/pkg/buildinfo.GoVersion=go1.27.1 -s -w]
+OK   construit hors réseau ; sha256 33b9b5bfe05d6788c076de951a01920477dbd6395c330146e23cc2340073e52e
+# fin construire, 2026-12-03T16:12:41Z

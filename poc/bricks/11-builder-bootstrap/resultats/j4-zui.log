@@ -1,0 +1,8 @@
+# j4-zot.sh zui, 2026-12-03T16:11:13Z
+github.com, release commit-8e8457d : HTTP 302, redirection vers l'hôte release-assets.githubusercontent.com
+OK   zui.tgz reçu : 1142636 octets, gzip valide, sha256 5221a4fa7749fb1ac925c840b2e68865b5e15967fdc9c58f0a7b65433c98a0dc
+OK   36 membres, tous fichiers ou dossiers ordinaires sous build/
+OK   extrait sous pkg/extensions/ (dossier exclu par .gitignore)
+OK   arbre toujours propre pour git
+fichiers extraits retrouvés tels quels dans le binaire officiel : 34 sur 34
+# fin zui, 2026-12-03T16:11:14Z
