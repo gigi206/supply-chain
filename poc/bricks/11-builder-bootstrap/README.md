@@ -192,6 +192,9 @@ Les autres renvois du dépôt au doc 04 par numéro de ligne ne sont pas recalé
 | Triggers v0.37.2 | 1.26.10 | oui (1.26.10, 1.26.11) |
 | conforma/cli v0.10.42 | 1.26.7 | oui |
 | Pipelines v1.15.5 | 1.27.3 | non par mise ; **go1.27.3 déjà local** (voir plus bas) |
+
+*Annotation du 03/12 (après J2)* : sous la lecture « identique à l'amont », ce tableau ne dit rien d'utile. C'est le buildinfo du binaire officiel qui fixe le Go, pas la directive `go` : Chains déclare 1.26.10 et sort en go1.27.1. Les Go réels sont dans l'inventaire plus bas.
+
 | Zot v2.1.22 | 1.27.0 | non par mise ; **go1.27.3 déjà local** |
 
 Le plancher 1.27 ne touche donc que deux cibles sur cinq, et un Go 1.27.3 est déjà sur l'hôte. Que le même Go suffise à reproduire les binaires officiels n'est pas mesuré : la version de Go des binaires officiels n'est pas lue.
@@ -273,14 +276,45 @@ Passage lancé sur « Lance le passage 3 », verbatim, réponse reçue à 2026-1
 - **Résultat** : le binaire est **identique au bit près** au binaire officiel `/ko-app/controller` de l'image au digest `2200972d…`. sha256 `c564579f…` des deux côtés, buildinfo complets égaux.
 - **Écart** : un bug de copie (fichiers en lecture seule) a fait échouer la première lecture du passage. Corrigé, puis `officiel` et `comparer` ont été rejoués. Le journal raté est archivé.
 
-**Ce que cela établit** : le binaire de signature de la plateforme (Chains) correspond à sa source au tag v0.29.9, compilée par go1.27.1. C'est la première des trois lectures du point 1 (« identique à l'amont »), pour le binaire seulement.
+**Ce que cela établit** : le binaire `/ko-app/controller` de l'image au digest épinglé par la 08 (`2200972d…`) correspond à sa source au tag v0.29.9, compilée par go1.27.1. Le cluster n'est pas relu le 03/12 et Zot est injoignable : que ce soit le binaire qui tourne n'est pas remesuré. C'est la première des trois lectures du point 1 (« identique à l'amont »), pour le binaire seulement.
 
 **Ce que cela n'établit pas** :
 
-- l'image de base (`static-base`) et les deux autres couches de l'image ;
+- l'image de base (`static-base`) et les deux autres couches de l'image ; l'arbre modifié de la release n'a pas touché le binaire, mais a pu toucher ces couches ;
 - la provenance du Go employé (module de proxy.golang.org, sans `.asc`) ;
 - la clause « Go StageX » du seuil ;
 - les 13 autres images de Tekton, Zot et Conforma ;
 - une image reconstruite, signée ou mise en service.
 
 Détail dans [`j2-predictions.md`](resultats/j2-predictions.md).
+
+### Passage 4 de J2 : rejeu d'un trait (03/12/2026)
+
+Le passage 3 s'était fait en deux morceaux : `construire` avec le script d'avant la correction, puis `officiel` et `comparer` rejoués, et une ligne ajoutée à la main au journal. Après la relecture du conseiller, qui a eu lieu après le commit `a08d05df` :
+
+- l'égalité des buildinfo complets est passée dans le script ;
+- les trois étapes sont rejouées d'un trait (`SOURCE=layout`, 15:19:06Z à 15:19:56Z), avec un cache de compilation vide.
+
+Résultat ([officiel](resultats/j2-officiel.log), [construire](resultats/j2-construire.log), [comparer](resultats/j2-comparer.log)) :
+
+- **sha256 `c564579f…` des deux côtés** ;
+- **buildinfo complets égaux, dep compris** ;
+- **identique au bit près**.
+
+La construction du passage 3 et celle du passage 4 sont indépendantes, et donnent la même sha256. Pour ce binaire, cela mesure aussi la deuxième lecture du point 1 (reproductible chez nous).
+
+**Vérification de go1.27.1.** Le cache de modules de mise garde la consultation de sum.golang.org (`cache/download/sumdb/sum.golang.org/lookup/golang.org/toolchain@v0.0.1-go1.27.1.linux-amd64`). Son empreinte `h1:MeqkXdYl…` est égale au `ziphash` du module. `go env` ne pose ni `GONOSUMDB`, ni `GONOSUMCHECK`, ni `GOINSECURE`, ni `GOPRIVATE`.
+
+## Inventaire local des autres cibles (03/12/2026)
+
+Script [`j2-inventaire.sh`](j2-inventaire.sh), [journal](resultats/j2-inventaire.log), 15:20:29Z, hôte seul. Les images de Tekton sont lues dans le cache OCI local du miroir de la 08, contrôlées par digest. Les binaires `zot` et `ec` sont ceux de mise, contrôlés contre les sha256 épinglées dans la 08.
+
+| Cible | Go du binaire officiel | Go sur l'hôte | Modules | Arbre | Ce que la reproduction demanderait |
+|---|---|---|---|---|---|
+| Chains (1 binaire) | go1.27.1 | oui | vendor | modifié | **fait (J2)** |
+| Triggers v0.37.2 (4 binaires) | go1.27.1 | **oui** | vendor (0 `h1:`) | propre | clone de la source au tag |
+| Pipelines v1.15.5 (8 binaires) | go1.27.3 | **oui** | vendor (0 `h1:`) | propre | clone de la source au tag |
+| Zot v2.1.22 | go1.27.1 | **oui** | **non vendor** (473 `h1:`) | propre | clone, plus téléchargement de 473 modules |
+| ec v0.10.42 | **go1.26.7** | non | **non vendor** (347 `h1:` sur 348) | propre ; version en pseudo-version | clone, téléchargement de go1.26.7 et des modules |
+
+Les 13 binaires de Tekton portent la version de leur étiquette (`v1.15.5`, `v0.37.2`). `ec` porte `v0.10.42-0.20261023151807-5d22a0b51844` : la release n'a pas été construite depuis l'étiquette elle-même, ou sans qu'elle soit visible.

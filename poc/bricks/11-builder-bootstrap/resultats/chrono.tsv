@@ -18,3 +18,5 @@
 11 J2 passage 3	2026-12-03T15:13:48Z	sur « Lance le passage 3 »
 11 J2 passage 3, reprise de officiel et comparer	2026-12-03T15:15:26Z	copie en lecture seule corrigée ; construire non rejoué
 11 J2 passage 3 consigné	2026-12-03T15:15:59Z	binaire identique au bit près (c564579f)
+11 J2 passage 4, rejeu d un trait	2026-12-03T15:19:06Z	cache effacé, trois étapes, égalité des buildinfo dans le script
+11 J2 passage 4 et inventaire consignés	2026-12-03T15:21:17Z	rejeu d un trait identique ; inventaire des 13 binaires Tekton, zot, ec ; additif doc 04 §5

@@ -122,6 +122,9 @@ etape_comparer() {
   a=$(sha256sum < "$T/officiel" | cut -c1-64); b=$(sha256sum < "$T/reconstruit" | cut -c1-64)
   echo "officiel    $a ($(stat -c %s "$T/officiel") octets)"
   echo "reconstruit $b ($(stat -c %s "$T/reconstruit") octets)"
+  # passage 4 : égalité des buildinfo complets (dep compris) dans le script, et non plus ajoutée à la main
+  diff <("$GOLIRE" version -m "$T/officiel" | sed 1d) <("$GOLIRE" version -m "$T/reconstruit" | sed 1d) >/dev/null \
+    && echo "OK   buildinfo complets égaux, dep compris (lus par $("$GOLIRE" version | awk '{print $3}'))" || echo "DIFFÉRENT : buildinfo complets"
   if [ "$a" = "$b" ]; then echo "OK   binaire reconstruit identique au bit près à l'officiel"
   else
     echo "DIFFÉRENT : diff des buildinfo (officiel, puis reconstruit)"

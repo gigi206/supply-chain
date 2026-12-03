@@ -131,3 +131,9 @@ Journaux : [officiel](j2-officiel-passage2.log), [construire](j2-construire-pass
 | Q5' | Sans objet. L'arbre « sale » de la release ne laisse aucune trace dans le binaire au-delà du drapeau : un fichier non suivi vide suffit à le reproduire |
 
 **Q1 à Q5 initiales** : Q1 tenue (passage 2) ; Q2 fausse (go1.27.1, pas 1.26.10) ; Q3 et Q4 tenues sous leur forme Q3' et Q4' ; Q5 sans objet ; Q6 tenue (passage 1).
+
+## Passage 4 : rejeu d'un trait, après relecture du conseiller
+
+15:19:06Z à 15:19:56Z, `SOURCE=layout`, cache de compilation vidé. Égalité des buildinfo complets dans le script. Résultat : `OK   buildinfo complets égaux, dep compris` et `OK   binaire reconstruit identique au bit près à l'officiel` (`c564579f…`). C'est une seconde construction indépendante à la même sha256.
+
+Les journaux du passage 3 sont archivés : `-passage3` pour la première partie, `-passage3-reprise` pour la reprise, et `j2-reconstruit-buildinfo-passage3.txt`.

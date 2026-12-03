@@ -1,4 +1,4 @@
-# j2-chains.sh officiel, 2026-12-03T15:15:26Z, SOURCE=layout
+# j2-chains.sh officiel, 2026-12-03T15:19:06Z, SOURCE=layout
 ## manifeste : cache OCI local du miroir de la 08, ~/.cache/supply-chain-poc/08/telechargements/oci/amont/tektoncd/chains/github.com/tektoncd/chains/cmd/controller@sha256:2200972dcead7b8b84f301f87616b33766afb8bd80b7bf50fd3deda487f0ae5a (hôte seul, aucun réseau)
 OK   digest du manifeste conforme
 couches : bf5998ea3644 deef28583639 7d13a28e25a6
@@ -30,4 +30,4 @@ buildinfo (sans les lignes dep, archivé dans j2-officiel-buildinfo.txt) :
   	build	vcs.time=2026-10-22T07:19:25Z
   	build	vcs.modified=true
 modules dep déclarés : 306
-# fin officiel, 2026-12-03T15:15:28Z
+# fin officiel, 2026-12-03T15:19:08Z

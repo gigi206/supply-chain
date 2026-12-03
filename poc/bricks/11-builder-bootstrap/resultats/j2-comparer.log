@@ -1,6 +1,6 @@
-# j2-chains.sh comparer, 2026-12-03T15:15:28Z, SOURCE=layout
+# j2-chains.sh comparer, 2026-12-03T15:19:55Z, SOURCE=layout
 officiel    c564579fcb687a3daeeca8359fdaaf9d766c435acd96ab5b8f9f4b857ba4d85a (165125385 octets)
 reconstruit c564579fcb687a3daeeca8359fdaaf9d766c435acd96ab5b8f9f4b857ba4d85a (165125385 octets)
+OK   buildinfo complets égaux, dep compris (lus par go1.26.11)
 OK   binaire reconstruit identique au bit près à l'officiel
-# fin comparer, 2026-12-03T15:15:28Z
-buildinfo complets égaux, dep compris
+# fin comparer, 2026-12-03T15:19:56Z

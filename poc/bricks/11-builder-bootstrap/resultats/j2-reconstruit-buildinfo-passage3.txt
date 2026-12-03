@@ -1,0 +1,17 @@
+reconstruit: go1.27.1
+	path	github.com/tektoncd/chains/cmd/controller
+	mod	github.com/tektoncd/chains	v0.29.9+dirty	
+	=>	github.com/vdemeester/cr-20160607	v1.0.1	
+	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=89219ea5443fe3164715b9a93f7e6fd16d56b38a
+	build	vcs.time=2026-10-22T07:19:25Z
+	build	vcs.modified=true
