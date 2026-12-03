@@ -132,16 +132,40 @@ apt apt-utils base-files dhcpcd-base grub-common grub-efi-amd64-bin grub-efi-amd
 ### état actuel : enp1s0           UP             192.168.161.13/24 metric 100 fe80::5054:ff:fe5c:813/64 
   2 enp1s0          ether    routable configured
 ## lecture de la session après le redémarrage (piste, pas cause établie)
-- 02/12 06:36:50Z : apt-daily-upgrade (unattended-upgrade) met à jour 39 paquets, dont libc6, dhcpcd-base, linux-image-amd64,
-  openssl, sudo ; la mise à jour de libc6 fait ré-exécuter systemd (06:37:13Z), qui redémarre systemd-networkd.
+- 02/12 06:36:50Z : apt-daily-upgrade (unattended-upgrade) met à jour 38 paquets (recompte), dont libc6, dhcpcd-base,
+  linux-image-amd64, openssl, sudo ; la ré-exécution de systemd est demandée depuis apt-daily-upgrade (06:37:13Z), puis
+  systemd-networkd redémarre. Que ce soit la mise à jour de libc6 qui la demande est une lecture de la session.
 - 06:39:14Z : systemd-networkd-wait-online expire (« Timeout occurred while waiting for network connectivity ») : enp1s0
   n'est plus déclarée configurée après le redémarrage de networkd.
 - enp1s0 est configurée par netplan (cloud-init, 50-cloud-init.yaml, rendu dans /run/systemd/network) ; l'adresse actuelle
-  porte « metric 100 », signe d'une adresse DHCP (non relu dans le fichier .network, illisible sans sudo).
+  est dynamique (DHCP=yes dans le fichier .network, relu avec sudo ; bail restant 3367 s au relevé, soit un bail d'environ 1 h).
 - Dernier signal du kubelet à 07:05:59Z, environ 29 min après : compatible avec un bail DHCP non renouvelé après le
-  redémarrage de networkd, qui aurait retiré l'adresse à son expiration. Non vérifié : durée du bail, rôle éventuel du
-  pare-feu d'hôte de Cilium sur le DHCP.
+  redémarrage de networkd. Mais le journal ne montre aucune ligne DHCP de networkd entre 06:37Z et 07:30Z : la perte de
+  l'adresse n'y est pas lue. Non vérifiés : le rôle éventuel du pare-feu d'hôte de Cilium sur le DHCP, et ce qui s'est
+  passé à 07:05Z.
 - unattended-upgrades est actif sur sc-stockage (apt-daily-upgrade.timer enabled). L'état des deux autres VM n'est pas relu
   (hors accord) : elles pourraient subir la même chose à une prochaine mise à jour de libc6 ou de systemd.
-- Le redémarrage a chargé le noyau mis à jour le 02/12 ; Loki n'a rien reçu de sc-stockage ni par sc-stockage du 02/12
-  07:06Z au 03/12 22:50Z (trou probable dans les journaux, non mesuré).
+- Noyau en service après le redémarrage : 6.12.118+deb13-amd64. Celui du démarrage précédent n'est pas lu (ligne absente
+  du journal conservé) ; sc-build était en 6.12.113 le 01/12 : le noyau a probablement changé au redémarrage.
+- Trou probable dans Loki du 02/12 07:06Z au 03/12 22:50Z : non mesuré. CronJobs, scans et KPI pendant la panne : non relus.
+## contrôles complémentaires après relecture du conseiller, 2026-12-03T22:54:06Z
+paquets mis à jour le 02/12 (tous noms) : 38
+noyau en service : 6.12.118+deb13-amd64
+noyau du démarrage précédent : 
+enp1s0 : inet 192.168.161.13/24 dynamic valid_lft 3367sec
+.network : DHCP=yes
+unités grafana : grafana.service ; actives : grafana.service=active 
+prochain apt-daily-upgrade : Fri 2026-12-04 06:47:39 UTC
+Alloy, lignes d Events transmises : 1547
+taints de sc-stockage : aucun
+agent Cilium de sc-stockage : cilium prêt=true
+Zot, manifeste sample-app par digest (comme redemarrer.sh) : HTTP 404
+Zot, manifeste workspace/sample-app@sha256:3a7ca1b1… (chemin de redemarrer.sh ; le premier essai visait plateforme/, chemin erroné) : HTTP 404
+étiquettes de workspace/sample-app : 0
+## lecture de la session sur les contrôles complémentaires
+- grafana-server : nom d'unité deviné, faux ; l'unité est grafana.service, active.
+- Nœud sans taint, agent Cilium de sc-stockage prêt, Alloy a transmis 1547 lignes d'Events depuis son démarrage.
+- Zot répond (/v2/ en 200), mais workspace/sample-app n'a aucune étiquette et le manifeste par digest attendu par
+  redemarrer.sh (3a7ca1b1…) rend 404 : le contrôle de redemarrer.sh ne tiendrait pas sur ce Zot. La 14 avait noté un
+  vrai Zot vide ; non approfondi ici.
+- Prochain passage d'apt-daily-upgrade sur sc-stockage : 2026-12-04T06:47:39Z.
