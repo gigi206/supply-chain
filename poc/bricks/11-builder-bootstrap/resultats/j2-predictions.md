@@ -69,3 +69,22 @@ Contrôles faits en local, le 03/12, avant le passage :
 **Écart de méthode** : l'étape `officiel` lit **l'image au digest en service**, depuis la copie locale du miroir, et non dans le service. Tout se joue sur l'hôte, sans réseau ni VM : l'accord « Lance J2 » couvrait une lecture de Zot, plus large que celle-ci. Le script prend `SOURCE=layout`, garde les contrôles par digest et ajoute celui des préfixes de la 19.
 
 Les prédictions Q1 à Q5 restent celles écrites plus haut. Q1 s'ajoute ce contrôle : couches égales aux préfixes de la 19. Q6 ne s'applique pas (pas de Zot).
+
+## Passage 2 (SOURCE=layout, 15:07:17Z à 15:07:18Z) : officiel lu, construction non jugée
+
+Journaux : [officiel](j2-officiel-passage2.log), [construire](j2-construire-passage2.log), [comparer](j2-comparer-passage2.log) ; buildinfo : [`j2-officiel-buildinfo.txt`](j2-officiel-buildinfo.txt).
+
+| # | Résultat |
+|---|---|
+| Q1 | **Tenue** : manifeste `2200972d…` conforme, couches égales aux préfixes de la 19, digests conformes. Une seule couche, la 3e (`7d13a28e25a6…`), porte le binaire, écrit **`/ko-app/controller`** avec un `/` en tête, ce que le filtre retouché après relecture tolère. Mode `-r-xr-xr-x`, `0/0`. sha256 officiel : **`c564579fcb687a3daeeca8359fdaaf9d766c435acd96ab5b8f9f4b857ba4d85a`** |
+| Q2 | **Fausse** : construit en **go1.27.1**, pas en 1.26.10 (la lecture de la 19 était inexacte ; additif daté dans son README). `-trimpath=true` et `CGO_ENABLED=0` tenus. Aussi : `mod … v0.29.9+dirty`, `vcs.modified=true`, `vcs.revision=89219ea5…`, `DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0`, 306 modules `dep` sans somme `h1:` (mode vendor) |
+| Q3 | **Non jugée** : go1.27.1 absent des toolchains locales (1.26.9, 1.26.10, 1.26.11, 1.27.3) ; arrêt en « NON JUGÉ », sans téléchargement |
+| Q4, Q5 | **Non jugées** |
+
+**Diagnostic local** ([`j2-diagnostic.sh`](../j2-diagnostic.sh), [journal](j2-diagnostic.log), 15:07:50Z, hors réseau, avec go1.27.3 déjà local). Le même arbre (étiquette locale `v0.29.9`, un fichier non suivi) donne `v0.29.9+dirty`, `vcs.modified=true` et le même `DefaultGODEBUG` que l'officiel.
+
+- La pseudo-version des bancs 1 à 3 vient donc du **Go 1.26** : un Go 1.27 inscrit la version de l'étiquette en mode vendor, pas le go1.26.10 employé. Ce n'est pas l'étiquette qui manquait. Le mécanisme exact n'est pas lu dans les sources de Go.
+- Dans le même espace de noms, git voit l'étiquette (`git tag --points-at HEAD`, `git describe --exact-match`).
+- Le binaire du diagnostic n'est pas comparé (Go différent) et il est effacé.
+
+**Pour juger Q3 à Q5** : il faut go1.27.1. Une tâche `outils:go-1.27.1` est préparée dans `mise.toml`, sur le modèle de `outils:go-1.27` : module `golang.org/toolchain` tiré de `proxy.golang.org` et vérifié par `sum.golang.org`. **Elle n'est pas lancée** : ce téléchargement demande un accord nommé.

@@ -322,6 +322,8 @@ Le correctif amont `b1c0af9` (#1834) n'est dans aucune release, ni dans aucune b
 
 **Image d'essai** ([`o4-correctif_image.log`](resultats/o4-correctif_image.log)) : v0.29.9 + #1834 + le correctif, Go 1.27.3 (archive vérifiée par sha256 ; la release est construite avec 1.26.10), options de ko ; l'image officielle plus une couche `/ko-app/controller`, dans `essais-chains/controller` (non signée, sans attestation). Même incident que le troisième passage d'A2, puis remise en état ([`o4-correctif_a2.log`](resultats/o4-correctif_a2.log), prédictions dans [`o4-correctif-chains-predictions.md`](resultats/o4-correctif-chains-predictions.md)).
 
+*Additif du 03/12/2026 (2026-12-03T15:09:21Z), brique 11, J2* : « la release est construite avec 1.26.10 » est **inexact**. Le buildinfo du binaire officiel du contrôleur v0.29.9, lu dans l'image au digest en service (`2200972d…`), porte **go1.27.1**, `v0.29.9+dirty` et `vcs.modified=true` ([`j2-officiel-buildinfo.txt`](../11-builder-bootstrap/resultats/j2-officiel-buildinfo.txt)). Le constat de la 19 sur son image d'essai n'en change pas.
+
 | # | Mesure | Verdict |
 |---|---|---|
 | 1 | digest `8aa1200d…` ; couches de l'officielle + `1df7048f…`, binaire relu dans Zot identique ; pod prêt 6 s après le changement | conforme |

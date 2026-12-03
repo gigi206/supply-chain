@@ -1,0 +1,8 @@
+# j2-diagnostic.sh, 2026-12-03T15:07:50Z
+étiquettes du clone : v0.29.9  ; non suivis : ?? .arbre-sale-j2 
+go version go1.27.3 linux/amd64
+OK   construit hors réseau
+~/.cache/supply-chain-poc/11/j2/diag-go1273: go1.27.3
+	mod	github.com/tektoncd/chains	v0.29.9+dirty	
+	build	DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+	build	vcs.modified=true

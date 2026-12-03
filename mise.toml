@@ -69,6 +69,14 @@ GOMODCACHE="$POC_OUTILS/gomodcache" GOTOOLCHAIN=go1.26.10 GOPROXY=https://proxy.
 "$GOROOT_DIR/bin/go" version
 '''
 
+[tasks."outils:go-1.27.1"]
+description = "Go 1.27.1 comme module golang.org/toolchain, vérifié par sum.golang.org (brique 11, J2 : Go du binaire officiel du contrôleur de Chains v0.29.9 ; préparée le 03/12/2026, lancée sur accord nommé seulement)"
+run = '''
+set -eu
+GOMODCACHE="$POC_OUTILS/gomodcache" GOTOOLCHAIN=go1.27.1 GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org go version
+"$POC_OUTILS/gomodcache/golang.org/toolchain@v0.0.1-go1.27.1.linux-amd64/bin/go" version
+'''
+
 [tasks."outils:go-1.27"]
 description = "Go 1.27.3 comme module golang.org/toolchain, vérifié par sum.golang.org (brique 03, F1 : Traefik v3.7.17 exige go 1.27.0)"
 run = '''

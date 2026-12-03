@@ -1,0 +1,33 @@
+# j2-chains.sh officiel, 2026-12-03T15:07:17Z, SOURCE=layout
+## manifeste : cache OCI local du miroir de la 08, ~/.cache/supply-chain-poc/08/telechargements/oci/amont/tektoncd/chains/github.com/tektoncd/chains/cmd/controller@sha256:2200972dcead7b8b84f301f87616b33766afb8bd80b7bf50fd3deda487f0ae5a (hôte seul, aucun réseau)
+OK   digest du manifeste conforme
+couches : bf5998ea3644 deef28583639 7d13a28e25a6
+OK   couches égales aux préfixes relevés par la 19 (bf5998ea3644 deef28583639 7d13a28e25a6)
+--   couche 1 (bf5998ea3644…, digest conforme) : pas de ko-app/controller
+tar: Removing leading `/' from member names
+--   couche 2 (deef28583639…, digest conforme) : pas de ko-app/controller
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+tar: Removing leading `/' from member names
+OK   /ko-app/controller dans la couche 3 (7d13a28e25a6…, digest conforme) ; mode et propriétaire : -r-xr-xr-x 0/0
+sha256 officiel : c564579fcb687a3daeeca8359fdaaf9d766c435acd96ab5b8f9f4b857ba4d85a
+buildinfo (sans les lignes dep, archivé dans j2-officiel-buildinfo.txt) :
+  officiel: go1.27.1
+  	path	github.com/tektoncd/chains/cmd/controller
+  	mod	github.com/tektoncd/chains	v0.29.9+dirty	
+  	=>	github.com/vdemeester/cr-20160607	v1.0.1	
+  	
+  	build	-buildmode=exe
+  	build	-compiler=gc
+  	build	-trimpath=true
+  	build	DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+  	build	CGO_ENABLED=0
+  	build	GOARCH=amd64
+  	build	GOOS=linux
+  	build	GOAMD64=v1
+  	build	vcs=git
+  	build	vcs.revision=89219ea5443fe3164715b9a93f7e6fd16d56b38a
+  	build	vcs.time=2026-10-22T07:19:25Z
+  	build	vcs.modified=true
+modules dep déclarés : 306
+# fin officiel, 2026-12-03T15:07:18Z

@@ -210,7 +210,7 @@ C'est la seule mesure relue ici d'un **outil amont reproduit à l'identique** : 
 - **Source au tag.** `~/.cache/supply-chain-poc/chains-v0300/src29` est un clone de Chains au commit `89219ea5443f`, celui de l'étiquette v0.29.9 relevé en J1. Il porte deux dossiers ajoutés par la 08 (`cmd/banc`, `cmd/banc-signature`).
 - **Modules.** Chains v0.29.9 embarque ses modules dans `vendor/` (188 Mo) : aucun téléchargement de modules n'est à prévoir pour cette cible.
 - **Go 1.27.3 déjà local.** `~/.cache/supply-chain-poc/chains-correctif/go-dl/go.tgz` a pour sha256 `65efbc80fdc1…`, relu le 03/12. Le 25/11, la 08 l'a déclaré égal à celui que publie go.dev ([`chains-v0300-predictions.md`](../08-trust-plane/resultats/chains-v0300-predictions.md), ligne 7). Le binaire de banc `banc29` est compilé en go1.27.3 (`go version`, lu le 03/12).
-- **Go de la release officielle.** La 19 écrit que « la release est construite avec 1.26.10 » ([README de la 19](../19-observabilite/README.md), ligne 323). go1.26.10 est la version de `outils:go-toolchain`.
+- **Go de la release officielle.** La 19 écrit que « la release est construite avec 1.26.10 » ([README de la 19](../19-observabilite/README.md), ligne 323). go1.26.10 est la version de `outils:go-toolchain`. *Additif du 03/12 : c'est inexact. Le buildinfo officiel, lu en J2, porte go1.27.1.*
 - **Reconstruction déjà faite, mais modifiée.** La 19 a construit le 02/11 une image d'essai du contrôleur :
   - v0.29.9, plus #1834, plus son correctif, compilés en Go 1.27.3 avec les options de ko ;
   - posés en couche sur l'image officielle (`8aa1200d…`, [`o4-correctif_image.log`](../19-observabilite/resultats/o4-correctif_image.log)).
@@ -242,5 +242,16 @@ Le passage est lancé sur « Lance J2 », verbatim, réponse reçue à 2026-12-0
 - **Zot ne répond pas.** `192.168.161.13:5000` renvoie « no route to host ». crane a retenté en http clair, comme il le fait pour une adresse privée, sans identifiant ni contenu.
 - **Q6 tenue.** Le script s'arrête en « NON JUGÉ », sans démarrer de VM. Q1 à Q5 ne sont pas jugées.
 - **État des VM non lu.** C'est une action sur les VM, soumise à l'accord du propriétaire.
+
+Détail dans [`j2-predictions.md`](resultats/j2-predictions.md).
+
+### Passage 2 de J2 : binaire officiel lu, construction non jugée (03/12/2026)
+
+L'image au digest en service est lue dans le cache OCI local du miroir de la 08, sur l'hôte, sans réseau ni VM. C'est un écart de méthode, écrit avant le passage.
+
+- **Binaire officiel** : sha256 `c564579f…`, construit en **go1.27.1**, avec `v0.29.9+dirty` et un arbre modifié. La 19 écrivait 1.26.10 : un additif daté la corrige.
+- **Construction** : non jugée, car go1.27.1 n'est pas sur l'hôte.
+- **Diagnostic local** : en go1.27.3, la version `v0.29.9+dirty` est bien reproduite. C'était le Go qui manquait, pas l'étiquette.
+- **Suite** : la tâche `outils:go-1.27.1` est préparée dans `mise.toml`, non lancée, en attente d'un accord nommé.
 
 Détail dans [`j2-predictions.md`](resultats/j2-predictions.md).
