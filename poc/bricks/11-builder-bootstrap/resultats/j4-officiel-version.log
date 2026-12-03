@@ -1,0 +1,5 @@
+# zot --version du binaire officiel (mise, sha256 33b9b5bf…), lancé hors réseau (unshare --net), 2026-12-03T15:43:27Z
+commit : v2.1.22-0-g6bbc7e5
+binary-type : -events-imagetrust-lint-metrics-mgmt-profile-scrub-search-sync-ui-userprefs
+go version : go1.27.1
+distribution-spec : 1.1.1

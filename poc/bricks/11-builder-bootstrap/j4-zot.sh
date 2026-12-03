@@ -4,8 +4,9 @@
 #   officiel  HÔTE SEUL : binaire de mise contrôlé contre la sha256 épinglée dans la 08 (stockage.sh) ; buildinfo archivé
 #   sources   RÉSEAU (accord nommé) : git clone https://github.com/project-zot/zot.git à v2.1.22, profondeur 1, git sans
 #             configuration de l'hôte ; tête contrôlée contre vcs.revision
-#   modules   RÉSEAU (même accord) : go mod download dans un GOMODCACHE propre à la brique, proxy.golang.org et sum.golang.org,
-#             puis go mod verify ; versions comparées aux lignes dep de l'officiel
+#   modules   RÉSEAU (même accord) : go mod download de la LISTE FERMÉE des 473 module@version de l'officiel, dans un GOMODCACHE
+#             propre à la brique, proxy.golang.org et sum.golang.org, go mod verify, h1 comparés aux ziphash ;
+#             modules-graphe : repli nommé dans le même accord (graphe entier du go.mod)
 #   recette   HÔTE SEUL : lignes du Makefile et du workflow de release qui fixent -ldflags, -tags, -buildmode, GOEXPERIMENT
 #   construire HÔTE SEUL, HORS RÉSEAU : Go, -buildmode, -tags, GOEXPERIMENT et vcs lus dans le buildinfo ; -ldflags non inscrits
 #             par Go avec -trimpath (j3-complements.log) : pris dans LDFLAGS_ZOT, écrit d'après la recette ; sinon NON JUGÉ
@@ -54,31 +55,51 @@ etape_sources() {
   echo "dépôt : $(du -sh "$T/src" | cut -f1) ; vendor : $([ -d "$T/src/vendor" ] && echo présent || echo absent) ; arbre : $([ -z "$(git -C "$T/src" status --porcelain)" ] && echo propre || echo modifié)"
 }
 
-etape_modules() {
-  local g
+genv() { env -i HOME="$T" PATH="$1/bin:/usr/bin:/bin" GOROOT="$1" GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOMODCACHE="$T/gomodcache" \
+  GONOSUMDB= GONOSUMCHECK= GOPRIVATE= GOINSECURE= GOENV=off GOTELEMETRY=off GOCACHE="$T/gocache" "${@:2}"; }
+
+etape_modules() { # LISTE FERMÉE : les 473 module@version des lignes dep de l'officiel ; sortie brute gardée sous ~/.cache (chemins
+  # de modules au nom de comptes) ; le journal ne porte que des comptes. Repli, même accord : étape modules-graphe.
+  local g c n k
   g=$TOOLCHAINS/toolchain@v0.0.1-$("$GOLIRE" version "$T/officiel" | awk '{print $NF}').linux-amd64
   [ -d "$T/src" ] && [ -x "$g/bin/go" ] || { echo "NON JUGÉ : sources ou Go absents"; return 3; }
-  # cache de modules propre à la brique ; proxy et base de sommes publics seulement (pas de « direct ») ; aucune variable qui
-  # désactiverait la vérification
-  ( cd "$T/src" && env -i HOME="$T" PATH="$g/bin:/usr/bin:/bin" GOROOT="$g" GOTOOLCHAIN=local GOFLAGS=-mod=readonly \
-      GOMODCACHE="$T/gomodcache" GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org GONOSUMDB= GONOSUMCHECK= GOPRIVATE= \
-      GOINSECURE= GOENV=off GOTELEMETRY=off GOCACHE="$T/gocache" go mod download && \
-    env -i HOME="$T" PATH="$g/bin:/usr/bin:/bin" GOROOT="$g" GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOMODCACHE="$T/gomodcache" \
-      GOPROXY=off GOENV=off GOTELEMETRY=off go mod verify ) 2>&1 | tail -3 | sed 's/^/  /'
-  echo "modules téléchargés (zip) : $(find "$T/gomodcache/cache/download" -name '*.zip' | wc -l) ; taille du cache : $(du -sh "$T/gomodcache" | cut -f1)"
-  echo "versions des lignes dep de l'officiel absentes du cache : $(grep -P '^\tdep\t' "$T/officiel.bi" | awk -F'\t' '{print $3 "@" $4}' | while read -r m; do p=${m%@*}; v=${m#*@}; e=$(echo "$p" | sed 's/[A-Z]/!\L&/g'); [ -f "$T/gomodcache/cache/download/$e/@v/$v.zip" ] || echo x; done | wc -l)"
+  echo "espace libre sous ~/.cache avant : $(df -h --output=avail "$T" | tail -1 | tr -d ' ')"
+  grep -P '^\tdep\t' "$T/officiel.bi" | awk -F'\t' '{print $3 "@" $4}' > "$T/liste-dep.txt"
+  echo "liste fermée : $(wc -l < "$T/liste-dep.txt") module@version"
+  ( cd "$T/src" && genv "$g" GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org xargs -a "$T/liste-dep.txt" go mod download ) > "$T/modules-brut.txt" 2>&1
+  c=$?; [ "$c" = 0 ] && echo "OK   go mod download (liste fermée) : code 0" || { echo "KO   go mod download : code $c ($(wc -l < "$T/modules-brut.txt") lignes gardées hors git) ; arrêt"; return 1; }
+  ( cd "$T/src" && genv "$g" GOPROXY=off xargs -a "$T/liste-dep.txt" go mod verify ) > "$T/verify-brut.txt" 2>&1
+  c=$?; [ "$c" = 0 ] && echo "OK   go mod verify : code 0" || echo "KO   go mod verify : code $c (sortie gardée hors git)"
+  n=0; k=0
+  while IFS=$'\t' read -r _ _ m v h; do
+    e=$(echo "$m" | sed 's/[A-Z]/!\L&/g'); f=$T/gomodcache/cache/download/$e/@v/$v.ziphash
+    if [ -f "$f" ] && [ "$(cat "$f")" = "$h" ]; then n=$((n + 1)); else k=$((k + 1)); fi
+  done < <(grep -P '^\tdep\t' "$T/officiel.bi")
+  echo "sommes h1 des lignes dep de l'officiel égales au ziphash du cache : $n ; absentes ou différentes : $k"
+  echo "modules (zip) dans le cache : $(find "$T/gomodcache/cache/download" -name '*.zip' | wc -l) ; taille du cache : $(du -sh "$T/gomodcache" | cut -f1)"
+  [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre resté propre après modules" || echo "KO   arbre modifié après modules (go.mod ou go.sum ?)"
+}
+
+etape_modules_graphe() { # REPLI, nommé dans le même accord : graphe entier du go.mod, si construire réclame d'autres modules
+  local g c
+  g=$TOOLCHAINS/toolchain@v0.0.1-$("$GOLIRE" version "$T/officiel" | awk '{print $NF}').linux-amd64
+  ( cd "$T/src" && genv "$g" GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org go mod download ) > "$T/graphe-brut.txt" 2>&1
+  c=$?; [ "$c" = 0 ] && echo "OK   go mod download (graphe entier) : code 0" || { echo "KO   code $c ; arrêt"; return 1; }
+  echo "modules (zip) dans le cache : $(find "$T/gomodcache/cache/download" -name '*.zip' | wc -l) ; taille : $(du -sh "$T/gomodcache" | cut -f1)"
+  [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre resté propre" || echo "KO   arbre modifié"
 }
 
 etape_recette() {
   [ -d "$T/src" ] || { echo "NON JUGÉ : sources absentes"; return 3; }
-  echo "## Makefile : variables et cible du binaire"
-  grep -nE '^(BUILD_LABELS|EXTENSIONS|LDFLAGS|GO_CMD_TAGS|GOEXPERIMENT|RELEASE_TAG|COMMIT|GO_VERSION|BINARY_|OS|ARCH)\b|ldflags|-buildmode|GOEXPERIMENT|^binary|^\.PHONY: binary' "$T/src/Makefile" | sed 's/^/  /'
-  echo "## interface web (étiquette ui) : d'où viennent les fichiers embarqués ?"
-  grep -nE 'ZUI|zui|^ui:|^\$\(ZUI|embed' "$T/src/Makefile" | sed 's/^/  /'
-  grep -rlE '//go:embed' "$T/src/pkg/extensions" 2>/dev/null | sed "s#$T/src/#  embed : #"
-  echo "fichiers présents sous pkg/extensions/build dans le clone : $(find "$T/src/pkg/extensions/build" -type f 2>/dev/null | wc -l)"
+  echo "## Makefile : variables (début de fichier) et règle binary entière"
+  grep -nE '^[A-Z_]+ *[:?]?=' "$T/src/Makefile" | grep -E 'COMMIT|TAG|LDFLAGS|BUILD|LABEL|EXTENSION|GO|ZUI|BINARY|OS|ARCH|VERSION|TOOLS' | sed 's/^/  /'
+  awk '/^binary:/ {f=1} f {print "  " NR ": " $0} f && /^$/ {exit}' "$T/src/Makefile"
   echo "## workflow de release (lignes qui appellent make ou fixent ses variables)"
-  grep -rnE 'make (binary|binary-[a-z-]+)|RELEASE_TAG|GOEXPERIMENT|EXTENSIONS|BUILD_LABELS' "$T/src/.github/workflows" 2>/dev/null | sed "s#$T/src/##" | cut -c1-220 | sed 's/^/  /'
+  grep -rnE 'make (binary|binary-[a-z-]+)|RELEASE_TAG|GOEXPERIMENT|EXTENSIONS|BUILD_LABELS|fetch-depth' "$T/src/.github/workflows" 2>/dev/null | sed "s#$T/src/##" | cut -c1-220 | sed 's/^/  /'
+  echo "## interface web (étiquette ui) : d'où viennent les fichiers embarqués ?"
+  grep -nE 'ZUI|zui|^ui:' "$T/src/Makefile" | sed 's/^/  /'
+  grep -rlE '//go:embed' "$T/src/pkg/extensions" 2>/dev/null | sed "s#$T/src/#  embed : #"
+  echo "fichiers présents sous pkg/extensions/build dans le clone : $(find "$T/src/pkg/extensions/build" -type f 2>/dev/null | wc -l) ; règle d'exclusion git : $(git -C "$T/src" check-ignore -v pkg/extensions/build/index.html 2>/dev/null || echo aucune)"
 }
 
 etape_construire() {
@@ -88,6 +109,8 @@ etape_construire() {
   g=$TOOLCHAINS/toolchain@v0.0.1-$("$GOLIRE" version "$T/officiel" | awk '{print $NF}').linux-amd64
   p=$(grep -P '^\tpath\t' "$T/officiel.bi" | cut -f3); h=$(grep -P '^\tmod\t' "$T/officiel.bi" | cut -f3); pkg=./${p#"$h"/}
   tags=$(reglage -tags); bm=$(reglage -buildmode); exp=$(reglage GOEXPERIMENT)
+  [ "$(git -C "$T/src" rev-parse HEAD)" = "$(reglage vcs.revision)" ] && echo "OK   tête = vcs.revision" || { echo "KO   tête différente de vcs.revision"; return 1; }
+  [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre propre (vcs.modified=false dans l'officiel)" || { echo "KO   arbre modifié"; return 1; }
   echo "réglages : paquet $pkg ; -buildmode=$bm ; -tags=$tags ; GOEXPERIMENT=$exp ; -trimpath ; CGO_ENABLED=$(reglage CGO_ENABLED) ; -ldflags=[$LDFLAGS_ZOT]"
   awk -F'\t' '$2 == "build" && $3 !~ /^(-ldflags|-tags|CGO_ENABLED|-trimpath|-compiler|-buildmode|GOARCH|GOOS|GOAMD64|GOEXPERIMENT|vcs|vcs\.revision|vcs\.time|vcs\.modified|DefaultGODEBUG)=/ {print "NON APPLIQUÉ : " $3}' "$T/officiel.bi"
   unshare --map-root-user --net env -i HOME="$T" PATH="$g/bin:/usr/bin:/bin" GOROOT="$g" GOTOOLCHAIN=local GOFLAGS=-mod=readonly \
@@ -110,6 +133,6 @@ etape_comparer() {
 
 for e in "$@"; do
   echo "# j4-zot.sh $e, $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$R/j4-$e.log"
-  "etape_$e" 2>&1 | sed "s#$HOME#~#g" | tee -a "$R/j4-$e.log"
+  "etape_${e//-/_}" 2>&1 | sed "s#$HOME#~#g" | tee -a "$R/j4-$e.log"
   echo "# fin $e, $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$R/j4-$e.log"
 done

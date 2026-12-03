@@ -21,7 +21,7 @@ Le binaire `zot` de mise est l'asset `zot-linux-amd64` de la release v2.1.22, ce
 | Étape | Touche | Accord |
 |---|---|---|
 | `sources` | **Réseau** : `git clone --depth 1 --single-branch --branch v2.1.22 https://github.com/project-zot/zot.git`, git sans configuration de l'hôte | **nommé** |
-| `modules` | **Réseau** : `go mod download` dans un cache propre à la brique (`~/.cache/supply-chain-poc/11/j4/gomodcache`), `GOPROXY=https://proxy.golang.org` sans `direct`, `GOSUMDB=sum.golang.org`, puis `go mod verify` | **nommé, même accord** |
+| `modules` | **Réseau** : `go mod download` de la **liste fermée** des 473 `module@version` des lignes `dep` de l'officiel, dans un cache propre à la brique (`~/.cache/supply-chain-poc/11/j4/gomodcache`), `GOPROXY=https://proxy.golang.org` sans `direct`, `GOSUMDB=sum.golang.org`. Puis `go mod verify`, sommes `h1:` comparées aux `ziphash`, arbre contrôlé propre. Sortie brute gardée hors git (chemins au nom de comptes), comptes seulement au journal. **Repli** `modules-graphe` (graphe entier du `go.mod`) si la construction en réclame d'autres | **nommé, même accord** |
 | `recette` | Hôte seul : lecture du Makefile et du workflow de release au tag | — |
 | `construire`, `comparer` | Hôte seul, hors réseau | — |
 
@@ -36,3 +36,22 @@ Le passage se fera en **deux temps**. D'abord `sources`, `modules` et `recette`.
 | Z3 | Le Makefile fixe des `-ldflags` avec `-s -w`, l'origine du binaire strippé, et des `-X` de version ou de commit |
 | Z4 | **Risque fort** : l'étiquette `ui` embarque les fichiers de l'interface web (zui), que le Makefile télécharge à part, depuis une release d'un autre dépôt, et qui ne sont pas dans le clone. Si c'est le cas, la construction demandera ce téléchargement : nouvel accord, avec la version épinglée lue dans le Makefile |
 | Z5 | Si Z4 est levée, le binaire reconstruit est **identique au bit près** (confiance **basse à moyenne**, plus basse que pour Tekton). Il y a plus de réglages, des `-ldflags` à reconstituer, des modules hors vendor, et une construction de release (workflow GitHub) peut-être différente du Makefile |
+
+## Compléments avant l'accord (après relecture du conseiller, qui a eu lieu après le commit `cf06efaa`)
+
+- **Valeurs injectées par `-X`, lues dans l'officiel** ([`j4-officiel-version.log`](j4-officiel-version.log)) :
+  - `commit` : `v2.1.22-0-g6bbc7e5` ;
+  - `binary-type` : `-events-imagetrust-lint-metrics-mgmt-profile-scrub-search-sync-ui-userprefs` ;
+  - `go version` : `go1.27.1` ;
+  - `distribution-spec` : `1.1.1`.
+
+  Le relevé de la 08c donnait déjà ce commit. **Écart** : pour les lire, le binaire officiel de mise, déjà installé et déjà employé par les bancs, a été lancé avec `--version`, dans un espace de noms réseau vide. Le code cloné, lui, ne sera jamais exécuté.
+- **Profondeur du clone.** Le `commit` a la forme d'un `git describe --tags --long`, avec un identifiant abrégé à **7** caractères. C'est le minimum de git, et un clone de profondeur 1 (peu d'objets) donne aussi 7. La profondeur 1 est gardée. Si le Makefile calcule autrement, la recette le montrera avant `construire`.
+- **Étape `modules` réécrite** : liste fermée, codes de retour testés (arrêt sur échec), sommes comparées, arbre contrôlé, sortie brute hors git.
+- **`construire`** : garde-fous de J2 et J3 remis (tête égale à `vcs.revision`, arbre propre).
+- **`recette`** : règle `binary` entière, `fetch-depth` du workflow, `git check-ignore` sur `pkg/extensions/build`. L'officiel porte `vcs.modified=false` : les fichiers de l'interface sont donc dans le dépôt, ou exclus par git.
+- **Contrôle de configuration de `sources`** éprouvé à sec, ligne exacte du script : vide.
+
+| # | Prédiction ajoutée |
+|---|---|
+| Z3' | Les `-ldflags` du Makefile contiennent `-s -w` et des `-X` qui produisent exactement les quatre valeurs ci-dessus |
