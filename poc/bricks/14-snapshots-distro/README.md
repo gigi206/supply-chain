@@ -535,3 +535,31 @@ Chaque étape suivante aura son propre accord nommé : le fichier de verrouillag
   - un vrai rapport de pip 25.3, produit hors ligne sur sa propre roue, est lu par la même fonction, avec le sha256 sous `archive_info.hashes` ;
   - trois rapports fabriqués fautifs sont refusés.
 - **Avant l'installation** : le verrou sera la première liste complète de ce que Pulp fait tourner. Seuls pulpcore et pulp_rpm y ont un verdict au doc 04. Cette question sera posée avant l'accord d'installation.
+
+## J3 : verrouillage des dépendances de Pulp, premier passage (note de 2026-12-03T10:10:38Z, reprise à 2026-12-03T10:14:31Z après relecture du conseiller)
+
+Passage lancé sur « Lance le verrouillage », verbatim, réponse reçue à 2026-12-03T10:09:42Z, de 10:09:50Z à 10:09:52Z ([journal](resultats/j3-pulp-verrou-verrou.log)).
+- **Ce qui a été tiré** : pip a lu les pages d'index de `pypi.org` et 16 fichiers de métadonnées de roue sur `files.pythonhosted.org` (de 1,9 à 14 Ko chacun). Aucune roue entière, rien d'installé. Le cache de pip fait 2 285 213 octets.
+- **V1 tombe dans son cas d'échec**, écrit avant le passage. La résolution s'arrête sur `drf-access-policy<1.5.1,>=1.1.2`, demandé par pulpcore : aucune version trouvée en roues seules (« from versions: none »). Aucun verrou n'est écrit, et V2 à V4 ne sont pas jugées.
+- **Cause, lue hors ligne dans le cache de pip** ([relecture](resultats/j3-verrou-cache.log)) : `drf-access-policy` ne publie **que des sources** (29 fichiers, aucune roue). Sa dernière version, 1.5.0, a été déposée le **02/03/2023**.
+- **Premier échantillon de l'âge des dépendances** : les 17 pages d'index lues avant l'arrêt montrent quatre paquets sans dépôt depuis plus de 12 mois, soit « Risqué » à la lettre du doc 04 :
+
+  | Paquet | Dernier dépôt |
+  |---|---|
+  | `drf-access-policy` | 02/03/2023, sources seules |
+  | `asyncio-throttle` | 07/04/2021 |
+  | `backoff` | 05/10/2022 |
+  | `djangorestframework-queryfields` | 22/11/2023 |
+
+  Les dépendances non atteintes avant l'arrêt, et toutes les dépendances transitives, ne sont pas lues. Par ailleurs, pulpcore 3.125.2 a été déposée le 03/12/2026.
+- **Correction d'une note antérieure** : « aucune compilation ne serait donc nécessaire » ne valait que pour les quinze paquets choisis à la main.
+
+**Question au propriétaire** (« Comment poursuit-on avec Pulp ? »), sans recommandation de la session :
+- **Arrêter Pulp ici** :
+  - reposync est retenu sur ses résultats de J3 ;
+  - Pulp est consigné comme mesuré jusqu'au verrou : au moins quatre de ses dépendances sont « Risqué » à la lettre, dont une ne publie que des sources ;
+  - « Renoncer à Pulp » revient dans les choix, car le prix annoncé pour « Mesurer Pulp quand même » ne comprenait ni compilation ni verdicts sur ses dépendances.
+- **Poursuivre** :
+  - d'abord, une lecture de l'âge et du type de publication des 49 dépendances directes (fonction `roues`, déjà au banc ; `pypi.org` seul ; rien d'exécuté ; dépendances transitives toujours non lues) ;
+  - puis un verdict au doc 04 pour chaque dépendance « Risqué » à la lettre ;
+  - puis l'admission de `drf-access-policy` en source. pip exécuterait alors son outil de construction, avec des dépendances de construction que le verrou ne couvre pas. L'autre voie : construire la roue une fois, sous accord, en relever le sha256 et épingler cette roue locale.

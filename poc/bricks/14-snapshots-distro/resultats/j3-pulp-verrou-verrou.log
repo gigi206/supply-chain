@@ -1,0 +1,10 @@
+# j3-pulp-verrou.sh verrou, début 2026-12-03T10:09:50Z
+accord : « Lance le verrouillage »
+sortie : ~/.cache/supply-chain-poc/14/j3/verrou-20261203T100950Z
+venv : ~/.cache/supply-chain-poc/14/j3/pip-outil ; Python 3.13.12 ; pip 25.3
+pip config debug : 0 fichier(s) de configuration présent(s)
+pip : code 1 en 2 s
+roues entières tirées (métadonnées non servies à part) : 0 ; métadonnées seules : 32 ligne(s)
+cache de pip après la résolution : 2285213 octets
+  ERROR: Could not find a version that satisfies the requirement drf-access-policy<1.5.1,>=1.1.2 (from pulpcore) (from versions: none)
+  ERROR: No matching distribution found for drf-access-policy<1.5.1,>=1.1.2

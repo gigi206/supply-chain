@@ -47,3 +47,7 @@ Sinon, reposync est retenu, et Pulp est consigné comme mesuré et non retenu da
 - **V2** : toutes les entrées viennent de `files.pythonhosted.org`, avec un sha256.
 - **V3** : le nombre de paquets du verrou dépasse nettement les 49 dépendances directes (Django et ses dépendances, aiohttp…). Pas de chiffre parié.
 - **V4** : peu de roues sont tirées en entier, la plupart des métadonnées étant servies à part. Le cache de pip borne le transfert.
+
+### Résultat du premier passage (2026-12-03T10:10:38Z)
+
+V1 : **cas d'échec**. La résolution s'arrête sur `drf-access-policy<1.5.1,>=1.1.2` : aucune version trouvée en roues seules (« from versions: none ») ; le paquet ne publie que des sources, la dernière déposée le 02/03/2023 ([relecture du cache](j3-verrou-cache.log)). Rien n'est installé. V2 à V4 ne sont pas jugées.
