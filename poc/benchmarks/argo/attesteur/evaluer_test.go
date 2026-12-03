@@ -106,6 +106,9 @@ func base(t *testing.T) *cas {
 		p.Status.Phase = "Succeeded"
 		for _, n := range []string{"main", "wait"} {
 			s := Statut{Name: n, ImageID: main.Image}
+			if n == "wait" { // jalon 1a, passe A : le statut de wait porte l'image de l'exécuteur, comme dans les captures
+				s.ImageID = execV
+			}
 			s.State.Terminated = &Termine{Reason: "Completed"}
 			p.Status.ContainerStatuses = append(p.Status.ContainerStatuses, s)
 		}
@@ -174,6 +177,12 @@ func TestCaptures(t *testing.T) {
 		}
 		if r.Digest != "sha256:09fccf18f2ea73222d8b491e47af6bfe1a41dea7d2e6de00eb4f1914ef048ce8" {
 			t.Errorf("%s : %s", p, r.Digest)
+		}
+		// PA3 : version de l'exécuteur observée dans les pods, plus de version d'Argo prise dans la configuration
+		b, _ := json.Marshal(r.Provenance)
+		if !strings.Contains(string(b), `"version":{"argoexec":"sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00","attesteur":"0.2.0"}`) ||
+			strings.Contains(string(b), "argo-workflows") {
+			t.Errorf("%s : builder.version inattendu", p)
 		}
 	}
 }
@@ -388,6 +397,14 @@ func TestRefus(t *testing.T) {
 			k.pods[1].Status.ContainerStatuses[0].ImageID = "registre.banc/outils@sha256:" + strings.Repeat("3", 64)
 		}},
 		{"imageID sans digest", "pod-etat", func(k *cas) { k.pods[1].Status.ContainerStatuses[0].ImageID = "outils:latest" }},
+		// Jalon 1a, passe A : l'exécuteur tiré est celui de la configuration (PA5 : montée d'Argo, pods anciens)
+		{"exécuteur tiré d'un autre digest", "pod-image", func(k *cas) {
+			k.pods[1].Status.ContainerStatuses[1].ImageID = "quay.io/argoproj/argoexec@sha256:" + strings.Repeat("4", 64)
+		}},
+		{"exécuteur tiré sans digest", "pod-etat", func(k *cas) { k.pods[1].Status.ContainerStatuses[1].ImageID = "argoexec:v4.1.6" }},
+		{"exécuteur de la configuration changé, pods anciens", "pod-conteneurs", func(k *cas) {
+			k.c.ImageExecuteur = "quay.io/argoproj/argoexec@sha256:" + strings.Repeat("5", 64)
+		}},
 		// T4, après coup : ce qu'un contournement de Strict laisserait sur le pod
 		{"autre compte", "pod-compte", func(k *cas) { k.pods[1].Spec.ServiceAccountName = "argo" }},
 		{"jeton monté d'office", "pod-compte", func(k *cas) { k.pods[1].Spec.Automount = &vrai }},

@@ -220,6 +220,7 @@ func (r *Registre) Deja(ctx context.Context, depot, digest string, k *ecdsa.Publ
 	if err := json.Unmarshal(b, &ix); err != nil {
 		return false, err
 	}
+	var bundles [][]byte
 	for _, d := range ix.Manifests {
 		if d.ArtifactType != typeBundle || !reDigest.MatchString(d.Digest) {
 			continue
@@ -233,11 +234,52 @@ func (r *Registre) Deja(ctx context.Context, depot, digest string, k *ecdsa.Publ
 		if err != nil || st != 200 {
 			continue
 		}
-		if c, err := ouvrir(k, b); err == nil && bytes.Equal(c, charge) {
+		bundles = append(bundles, b)
+	}
+	return dejaAtteste(k, bundles, charge)
+}
+
+// dejaAtteste : parmi les bundles du sujet, un bundle signé de notre clé porte-t-il déjà cet énoncé ? Fonction pure.
+// Même octets : oui. Provenance de la même invocation : oui si l'énoncé est le même une fois builder.version retiré (une
+// montée de version ne donne pas de seconde provenance) ; sinon refus « divergent », et rien n'est publié.
+func dejaAtteste(k *ecdsa.PublicKey, bundles [][]byte, charge []byte) (bool, error) {
+	inv, norme := invocation(charge)
+	for _, b := range bundles {
+		c, err := ouvrir(k, b)
+		if err != nil {
+			continue
+		}
+		if bytes.Equal(c, charge) {
 			return true, nil
+		}
+		if i, n := invocation(c); inv != "" && i == inv {
+			if bytes.Equal(n, norme) {
+				return true, nil
+			}
+			return false, refus("divergent", "invocation %s : une provenance signée diffère hors versions", inv)
 		}
 	}
 	return false, nil
+}
+
+// invocation : pour un énoncé de provenance, son invocationId et l'énoncé canonique sans runDetails.builder.version ;
+// rien pour un autre énoncé ou une charge illisible.
+func invocation(charge []byte) (string, []byte) {
+	var e map[string]any
+	if decoder(bytes.NewReader(charge), &e) != nil || e["_type"] != typeEnonce || e["predicateType"] != typeProvenance {
+		return "", nil
+	}
+	p, _ := e["predicate"].(map[string]any)
+	rd, _ := p["runDetails"].(map[string]any)
+	md, _ := rd["metadata"].(map[string]any)
+	b, _ := rd["builder"].(map[string]any)
+	inv, _ := md["invocationId"].(string) // vide : dejaAtteste ne compare pas par invocation
+	delete(b, "version")
+	n, err := canonique(e)
+	if err != nil {
+		return "", nil
+	}
+	return inv, n
 }
 
 func (r *Registre) blob(ctx context.Context, depot string, b []byte) (string, error) {

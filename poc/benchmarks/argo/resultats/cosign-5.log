@@ -1,0 +1,58 @@
+2026-12-03T23:39:34Z
+GitVersion:    v3.1.4
+OK   témoin, sortie réseau : refusé
+## sur fichiers : commande enonce, signature openssl, commande bundle
+ENONCE|k8s://banc/builds/workflows/banc-abcde?uid=11111111-2222-3333-4444-555555555555|registre.banc:5000/builds/banc@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+OK   PR1 provenance : accepté
+OK   PR1 signature d'image : accepté
+OK   PR2 autre clé : refusé
+       motif : Error: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+OK   PR2 provenance présentée comme signature : refusé
+       motif : Error: invalid predicate type, expected https://sigstore.dev/cosign/sign/v1 got https://slsa.dev/provenance/v1
+OK   PR2 signature présentée comme provenance : refusé
+       motif : Error: invalid predicate type, expected https://slsa.dev/provenance/v1 got https://sigstore.dev/cosign/sign/v1
+OK   PR2 autre digest : refusé
+       motif : Error: failed to verify signature: provided artifact digest does not match any digest in statement
+OK   PR2 commit changé dans la charge : refusé
+       motif : Error: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+OK   bundle, clé épinglée différente : refusé
+OK   enonce, modèle étranger : refusé
+OK   relire, modèle du banc : accepté
+## dans Zot : client de registre de l'attesteur, puis cosign par la référence de l'image
+ATTESTE|k8s://banc/builds/workflows/banc-abcde?uid=11111111-2222-3333-4444-555555555555|127.0.0.1:5055/builds/banc@sha256:8048d24fc15d9678f32878b1cbe668a86cb7ee786f47d8f7274ad0d6dd664ccf|https://sigstore.dev/cosign/sign/v1|referrer sha256:3f701434d20cab786a2afe72a7a6ddb4c46c0c1f87be851d858db6d943fb22f6
+ATTESTE|k8s://banc/builds/workflows/banc-abcde?uid=11111111-2222-3333-4444-555555555555|127.0.0.1:5055/builds/banc@sha256:8048d24fc15d9678f32878b1cbe668a86cb7ee786f47d8f7274ad0d6dd664ccf|https://slsa.dev/provenance/v1|referrer sha256:04a631ac69f3b48af372740132731f199953ab09395a2b938922bc700a90b750
+PASS
+OK   referrers de l'image a après deux passages : 2
+OK   referrers de l'image b : 1
+OK   a, provenance : accepté
+OK   a, signature (contrôle strict) : accepté
+OK   a, cosign verify : accepté
+OK   a, autre clé : refusé
+       motif : Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1
+OK   b, provenance : accepté
+OK   PR3 b sans signature, cosign verify (constat du banc C) : accepté
+OK   PR3 b sans signature, contrôle strict : refusé
+       motif : Error: none of the attestations matched the predicate type: https://sigstore.dev/cosign/sign/v1, found: https://slsa.dev/provenance/v1
+## politique de vérification (Rego, par cosign)
+OK   politique, attentes justes : accepté
+OK   politique, autre constructeur : refusé
+       motif : Error: 1 validation errors occurred
+OK   politique, autre type de construction : refusé
+OK   politique, autre dépôt : refusé
+OK   politique, autre commit : refusé
+OK   politique, autre modèle : refusé
+## PR12 : deux provenances de notre clé sur le même digest, une conforme et une d'un autre commit
+OK   référents de c1 (conforme puis autre commit) : 2
+OK   PR12 c1, politique : refusé
+       motif : Error: 1 validation errors occurred
+OK   référents de c2 (autre commit puis conforme) : 2
+OK   PR12 c2, politique : refusé
+       motif : Error: 1 validation errors occurred
+## PR13 : énoncé de signature, l'attesteur face à cosign sign
+OK   cosign sign : accepté
+     cosign    : {"_type":"https://in-toto.io/Statement/v1", "subject":[{"digest":{"sha256":"7bfbf5abe6546af0f65a909395040ff118d05524adec25b5d89c08a1013b1979"}, "annotations":{}}], "predicateType":"https://sigstore.dev/cosign/sign/v1", "predicate":{}}
+     attesteur : {"_type":"https://in-toto.io/Statement/v1","subject":[{"name":"127.0.0.1:5055/builds/banc","digest":{"sha256":"8048d24fc15d9678f32878b1cbe668a86cb7ee786f47d8f7274ad0d6dd664ccf"}}],"predicateType":"https://sigstore.dev/cosign/sign/v1","predicate":{}}
+OK   PR13, constat connu : seul écart, cosign écrit annotations vide et pas de nom : {"annotations":{}}
+OK   PR13, le reste de l'énoncé : ["https://in-toto.io/Statement/v1","https://sigstore.dev/cosign/sign/v1",{},1,["sha256"]]
+2026-12-03T23:39:36Z
+cas conformes : 33 ; écarts : 0

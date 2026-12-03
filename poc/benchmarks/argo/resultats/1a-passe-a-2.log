@@ -1,0 +1,6 @@
+2026-12-03T23:34:48Z
+Passe A, après correction du banc de test (wait porte l'image de l'exécuteur)
+    zot_test.go:18: ARGO_BANC_ZOT absent
+    zot_test.go:121: ARGO_BANC_EXPORT absent
+ok  	supply-chain.example/argo-attesteur	0.112s
+code 0

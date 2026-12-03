@@ -1,0 +1,28 @@
+2026-12-03T23:34:13Z
+PA1 : TestDeja sur dejaAtteste à l'ancienne règle (égalité des octets), avant correction
+=== RUN   TestDeja
+=== RUN   TestDeja/même_énoncé
+=== RUN   TestDeja/même_invocation,_version_de_l'attesteur_changée
+    deja_test.go:86: déjà attesté : false, attendu true
+=== RUN   TestDeja/autre_invocation_au_même_sujet_(construction_reproductible)
+=== RUN   TestDeja/même_énoncé_signé_d'une_autre_clé
+=== RUN   TestDeja/même_invocation,_énoncé_différent_hors_versions
+    deja_test.go:82: refus "divergent" attendu, obtenu <nil>
+=== RUN   TestDeja/charge_signée_illisible,_puis_le_même_énoncé
+=== RUN   TestDeja/énoncé_de_signature_identique
+=== RUN   TestDeja/énoncé_de_signature_face_à_une_provenance
+=== RUN   TestDeja/aucun_bundle
+--- FAIL: TestDeja (0.00s)
+    --- PASS: TestDeja/même_énoncé (0.00s)
+    --- FAIL: TestDeja/même_invocation,_version_de_l'attesteur_changée (0.00s)
+    --- PASS: TestDeja/autre_invocation_au_même_sujet_(construction_reproductible) (0.00s)
+    --- PASS: TestDeja/même_énoncé_signé_d'une_autre_clé (0.00s)
+    --- FAIL: TestDeja/même_invocation,_énoncé_différent_hors_versions (0.00s)
+    --- PASS: TestDeja/charge_signée_illisible,_puis_le_même_énoncé (0.00s)
+    --- PASS: TestDeja/énoncé_de_signature_identique (0.00s)
+    --- PASS: TestDeja/énoncé_de_signature_face_à_une_provenance (0.00s)
+    --- PASS: TestDeja/aucun_bundle (0.00s)
+FAIL
+FAIL	supply-chain.example/argo-attesteur	0.004s
+FAIL
+code 1

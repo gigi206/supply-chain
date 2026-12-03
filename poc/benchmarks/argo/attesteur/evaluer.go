@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	version        = "0.1.0"
+	version        = "0.2.0"
 	typeEnonce     = "https://in-toto.io/Statement/v1"
 	typeProvenance = "https://slsa.dev/provenance/v1"
 	typeSignature  = "https://sigstore.dev/cosign/sign/v1"
@@ -47,6 +47,7 @@ type preuvePod struct {
 	RuntimeClass string `json:"runtimeClass"`
 	Image        string `json:"image"`
 	ImageID      string `json:"imageID"`
+	ExecuteurID  string `json:"executeurID"` // image de l'exécuteur tirée par le nœud (statut de wait)
 }
 
 // Constat : ce que l'attesteur tient pour établi.
@@ -128,7 +129,9 @@ func Evaluer(c *Config, wf *Workflow, md *Modele, pods []Pod) (*Constat, error) 
 			"resolvedDependencies": deps,
 		},
 		"runDetails": map[string]any{
-			"builder":  map[string]any{"id": c.Constructeur, "version": map[string]string{"argo-workflows": c.VersionArgo, "attesteur": version}},
+			// Versions observées seulement : l'exécuteur tiré par les pods (égal à celui de la configuration, contrôlé par
+			// jugerPod), et l'attesteur qui juge. La version du contrôleur ne se lit pas dans les pods : elle n'est pas inscrite.
+			"builder":  map[string]any{"id": c.Constructeur, "version": map[string]string{"argoexec": preuves[0].ExecuteurID[strings.Index(preuves[0].ExecuteurID, "@")+1:], "attesteur": version}},
 			"metadata": map[string]any{"invocationId": inv, "startedOn": wf.Status.StartedAt, "finishedOn": wf.Status.FinishedAt},
 		},
 	}
@@ -411,7 +414,7 @@ func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, 
 		return nil, "", refus("pod-etat", "%s : %s", n, p.Status.Phase)
 	}
 	vus := map[string]bool{}
-	var img, msg string
+	var img, exe, msg string
 	for _, st := range p.Status.ContainerStatuses {
 		t := st.State.Terminated
 		if t == nil || t.ExitCode != 0 || st.RestartCount != 0 || vus[st.Name] {
@@ -421,15 +424,23 @@ func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, 
 		if st.Name == "main" {
 			img, msg = strings.TrimPrefix(st.ImageID, "docker-pullable://"), t.Message
 		}
+		if st.Name == "wait" {
+			exe = strings.TrimPrefix(st.ImageID, "docker-pullable://")
+		}
 	}
-	if len(vus) != 2 || !vus["wait"] || !reImageID.MatchString(img) {
+	// Sans statut de wait, exe est vide : la garde de son digest couvre aussi l'absence (passe A, garde « !vus["wait"] » retirée).
+	if len(vus) != 2 || !reImageID.MatchString(img) || !reImageID.MatchString(exe) {
 		return nil, "", refus("pod-etat", "%s : statuts incomplets ou image sans digest", n)
 	}
 	// Le digest tiré par le nœud est celui du gabarit (à confirmer en kind sur une image multi-architecture).
 	if img[strings.Index(img, "@"):] != main.Image[strings.Index(main.Image, "@"):] {
 		return nil, "", refus("pod-image", "%s : tirée %s, gabarit %s", n, img, main.Image)
 	}
-	return &preuvePod{etape, n, p.Metadata.UID, s.NodeName, s.RuntimeClassName, main.Image, img}, msg, nil
+	// L'exécuteur tiré est celui de la configuration : c'est lui que l'énoncé inscrit.
+	if exe[strings.Index(exe, "@"):] != c.ImageExecuteur[strings.Index(c.ImageExecuteur, "@"):] {
+		return nil, "", refus("pod-image", "%s : exécuteur tiré %s, configuration %s", n, exe, c.ImageExecuteur)
+	}
+	return &preuvePod{etape, n, p.Metadata.UID, s.NodeName, s.RuntimeClassName, main.Image, img, exe}, msg, nil
 }
 
 func privilegie(k *Conteneur) bool {

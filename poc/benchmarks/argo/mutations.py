@@ -91,7 +91,7 @@ mutations = [
     (E, 'p.Status.Phase != "Succeeded"', "false"),
     (E, "t == nil || t.ExitCode != 0", "t == nil"),
     (E, " || st.RestartCount != 0", ""),
-    (E, ' || !vus["wait"]', ""),
+    # jalon 1a, passe A : garde « || !vus["wait"] » retirée, redondante avec celle du digest de l'exécuteur (survivait au passage 11)
     (E, ' || strings.HasPrefix(v.MountPath, "/var/run/secrets")', ""),
     (E, ' || strings.HasPrefix(v.MountPath, "/run/secrets")', ""),
     (E, " || vus[st.Name] {", " {"),
@@ -111,7 +111,17 @@ mutations = [
     (D, "if !verifier(k, charge, sig) {", "if false {"),
     (D, "err != nil || !verifier(k, charge, sig)", "err != nil || len(sig) == 0"),
     (C, 'st != 200 || "sha256:"+sha(b) != digest', "st != 200"),
-    (C, "err == nil && bytes.Equal(c, charge)", "err == nil || c != nil || true"),
+    # jalon 1a, passe A (03/12) : l'ancienne mutation « err == nil && bytes.Equal(c, charge) » visait le code d'avant ;
+    # remplacée par les gardes de dejaAtteste et d'invocation, puis celles de l'exécuteur observé dans jugerPod.
+    (C, "if bytes.Equal(c, charge) {", "if !bytes.Equal(c, charge) && false {"),
+    (C, 'inv != "" && i == inv', "i == inv"),
+    (C, "if bytes.Equal(n, norme) {", "if len(n)+len(norme) >= 0 {"),
+    (C, 'e["_type"] != typeEnonce || ', ""),
+    (C, ' || e["predicateType"] != typeProvenance', ""),
+    (C, 'delete(b, "version")', 'delete(b, "")'),
+    (E, " || !reImageID.MatchString(exe)", ""),
+    (E, 'exe[strings.Index(exe, "@"):] != c.ImageExecuteur[strings.Index(c.ImageExecuteur, "@"):]', "false"),
+    (E, 'if st.Name == "wait" {', "if false {"),
     (C, "err != nil || u.Host != base.Host", "err != nil"),
     (C, "return http.ErrUseLastResponse", "return nil"),
     (M, "if err != nil || deja {", "if err != nil || deja && false {"),

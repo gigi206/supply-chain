@@ -304,3 +304,33 @@ Cadre : D1 = (a), D2 = (a) et D3 = (a) tranchées par le propriétaire le 03/12 
 | PA7 | `TestZot` (Zot local, `essais.sh cosign`) reste conforme : la signature et la provenance d'un passage, puis rien au second passage | moyenne |
 
 **Limites connues avant le passage** : les statuts des conteneurs d'initialisation ne sont pas lus (le type `Pod` ne les porte pas). Le refus `divergent` est un constat à suivre (alerte à écrire au jalon 3), pas une réparation.
+
+## Jalon 1a, passe A : résultats (03/12/2026, de 23:34:13 à 23:39:36 UTC, à sec)
+
+| # | Verdict | Preuve |
+|---|---|---|
+| PA1 | **Tenue.** Avant la correction, avec l'ancienne règle (égalité des octets) : « même invocation, version de l'attesteur changée » échoue. Le cas divergent échoue aussi, puisque rien ne le détecte | [`1a-passe-a-avant.log`](resultats/1a-passe-a-avant.log) |
+| PA2 | **Tenue.** `TestDeja` : 12 cas, les 9 prévus et 3 ajoutés pour tuer des mutations (autre énoncé de signature, même invocation sous un autre type de prédicat, puis sous un autre type d'énoncé) | [`go-4.log`](resultats/go-4.log) |
+| PA3 | **Tenue.** Les captures a et b restent acceptées. `builder.version` vaut `{"argoexec":"sha256:28432d91…","attesteur":"0.2.0"}`, sans `argo-workflows` | [`go-4.log`](resultats/go-4.log) |
+| PA4 | **Tenue.** Premier passage : le banc synthétique est refusé par la garde neuve (`pod-image`, l'exécuteur tiré y était l'image de `main`). Seul le test est corrigé | [`1a-passe-a-1.log`](resultats/1a-passe-a-1.log), [`1a-passe-a-2.log`](resultats/1a-passe-a-2.log) |
+| PA5 | **Tenue.** Exécuteur de la configuration changé, pods anciens : `pod-conteneurs`. Exécuteur tiré d'un autre digest : `pod-image`. Sans digest : `pod-etat` | [`go-4.log`](resultats/go-4.log) |
+| PA6 | **Tenue, après deux corrections du banc de mutations.** 194 tests et sous-tests (178 avant), couverture 73,3 % ([`go-3.log`](resultats/go-3.log), [`go-4.log`](resultats/go-4.log)). Mutations : [passage 11](resultats/mutations-11.log), 108 dont 1 survivante et 2 qui ne compilaient pas (mes mutations laissaient une variable inutilisée) ; [passage 12](resultats/mutations-12.log), 1 qui ne compilait pas encore ; [passage 13](resultats/mutations-13.log), **107 sur 107 tuées** | journaux cités |
+| PA7 | **Tenue.** `TestZot` passe : l'image a a 2 référents après deux passages. 33 cas conformes, 0 écart, comme au [passage 4](resultats/cosign-4.log) | [`cosign-5.log`](resultats/cosign-5.log) |
+
+**Ce qui a changé dans le code** :
+- `dejaAtteste` et `invocation` (`clients.go`) ; `Deja` ne fait plus que lire les bundles du registre.
+- `jugerPod` lit l'image de l'exécuteur dans le statut de `wait`, exige qu'elle ait un digest égal à celui de la configuration, et l'inscrit (`executeurID`).
+- `builder.version` ne porte que des versions observées ; `version` passe à `0.2.0`.
+
+**Garde retirée** : `|| !vus["wait"]` survivait à sa mutation au passage 11, parce que la garde du digest de l'exécuteur couvre aussi l'absence du statut de `wait`. Elle est retirée, avec sa mutation.
+
+**Mutation remplacée** : « `err == nil && bytes.Equal(c, charge)` » visait le code d'avant. Elle est remplacée par six mutations de `dejaAtteste` et d'`invocation`, et trois de l'exécuteur observé : 100 − 2 + 9 = 107.
+
+**Limites** :
+- Les statuts des conteneurs d'initialisation ne sont pas lus.
+- Le refus `divergent` est un constat ; son alerte est à écrire au jalon 3.
+- La version du contrôleur n'est plus inscrite.
+- Le champ `versionArgo` de la configuration n'est plus qu'une étiquette.
+- La brique 10 n'est pas touchée.
+
+La passe B (entrées épinglées, Secret de publication, ressources, modèle `sample-app`) suit, avec ses propres prédictions.
