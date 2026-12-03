@@ -12,3 +12,6 @@
 14 J1 corrections et primary 9.8 hors ligne fait	2026-12-02T22:27:03Z	détour : doc 04 et brique 05 (dnf-plugins-core, createrepo_c)
 14 J1 primary 9.8 et builddep archivés	2026-12-02T22:30:22Z	détour : doc 04 et brique 05
 14 J1 verdict dnf-plugins-core inscrit	2026-12-02T22:31:04Z	réponse reçue à 2026-12-02T22:30:52Z
+14 J2 lectures locales	2026-12-03T08:18:16Z	j2-lectures.sh (08:17:52Z-08:18:04Z), préparation à sec
+14 J2 lectures complétées	2026-12-03T08:24:22Z	résolution, dépôts actifs, EPEL, place libre ; note du README
+14 J2 question du seuil préparée	2026-12-03T08:28:34Z	seconde relecture du conseiller : miroir signé de M1b, CRB, doc 00 ; options A-D

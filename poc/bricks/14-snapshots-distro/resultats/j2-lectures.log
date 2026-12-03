@@ -1,0 +1,94 @@
+# j2-lectures.sh, début 2026-12-03T08:27:43Z
+## 1a. vault/rocky/9.7 BaseOS complet
+OK   repomd.xml de baseos97 = ancre de m1b-builders.sh : fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258
+clé de Rocky : sha256 3a66e521e7a4abac9768d889c7cd60a8250f59512b275cf576c8a10ff34624c1
+OK   signature de repomd.xml : VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D
+OK   primary.xml.gz de baseos97 conforme au checksum du repomd
+vault 9.7 BaseOS : 2160 paquets, 12861281974 octets (12.86 Go) ; par architecture : i686 361, noarch 303, x86_64 1496
+  x86_64 et noarch seuls : 12621218160 octets (12.62 Go)
+## 1b. vault/rocky/9.8 (AppStream, CRB et extras 9.7 absents du cache ; 9.8 n’en est pas un substitut, voir le rapport BaseOS)
+OK   primary de vault98-baseos98 conforme à l'open-checksum de son repomd
+vault98-baseos98 : 3689 paquets, 23245345745 octets (23.25 Go) ; par architecture : i686 414, noarch 351, x86_64 2924
+  x86_64 et noarch seuls : 22968823352 octets (22.97 Go)
+  rapport BaseOS 9.7 / BaseOS 9.8 : 0.55
+OK   primary de vault98-appstream98 conforme à l'open-checksum de son repomd
+vault98-appstream98 : 11212 paquets, 35182404297 octets (35.18 Go) ; par architecture : i686 1467, noarch 3365, x86_64 6380
+  x86_64 et noarch seuls : 33499270451 octets (33.50 Go)
+## 1c. pub/archive/epel/9.8 (outillage de M1b)
+OK   primary de archive-9.8 conforme à l'open-checksum de son repomd
+archive/epel/9.8 Everything x86_64 : 26637 paquets, 20719521368 octets (20.72 Go) ; par architecture : noarch 17948, x86_64 8689
+  x86_64 et noarch seuls : 20719521368 octets (20.72 Go)
+OK   repomd.xml de archive/epel/9.8 = ancre epel9 de m1b-builders.sh : e86fdcd8122292255cddfe6b9ac46f734cd53df89ba0230abbf62efd8cc71e61
+signature de repomd.xml d'archive/epel/9.8 : 0 fichier .asc dans le cache (README de la 05 : « non signé »)
+## 1d. Debian trixie main amd64, instantané 20261105T000000Z
+OK   InRelease de la 06 = valeur fixée par la pipeline signée de la 07d : 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+OK   Packages.xz = sha256 lu dans l'InRelease : 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498
+InRelease : Date: Sat, 12 Sep 2026 07:55:41 UTC ; Components: main contrib non-free-firmware non-free
+trixie main binary-amd64 : 68825 paquets (dont 33690 en all), 119500326544 octets (119.50 Go)
+hors mesure : sources (dists/trixie/main/source), contrib, non-free, trixie-updates, trixie-security, trixie-backports
+## 1e. fermetures en service, pour comparaison
+  rpm de la fermeture de la 05 par dépôt :      93 AppStream
+  rpm de la fermeture de la 05 par dépôt :     129 BaseOS
+  rpm de la fermeture de la 05 : 222 fichiers, 219543349 octets
+## 2. EPEL : URL admises par les tâches rpm
+  builders/prefetch-racine-rpm.signee.yaml:100:case $url in https://dl.rockylinux.org/vault/rocky/9.[0-9]/*|https://dl.fedoraproject.org/pub/archive/epel/9.[0-9]/*)
+  fermeture/prefetch-rpm.signee.yaml:77:case $url in https://dl.rockylinux.org/vault/rocky/9.7/*.rpm)
+## 3. source de téléchargement dans les tâches de prefetch (versions signées)
+  06-deb-sbuild/builder/prefetch-deb.signee.yaml:53:case $INSTANTANE in http://snapshot.debian.org/archive/debian/[0-9]*T[0-9]*Z)
+  07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml:19-      value: http://snapshot.debian.org/archive/debian/20261105T000000Z
+  paramètres des tâches : prefetch-racine-rpm (depots, liste, cles, cle_sup, couche) ; prefetch-rpm (source, dossier, empreinte, repomd, liste) ; prefetch-deb (instantane, inrelease, liste)
+## 3b. sortie réseau des politiques propres aux tâches
+  poc/bricks/05-rpm-mock/politiques/prefetch-rpm-sortie.yaml : ports port: 443 port: 5000 port: 53 
+    37:  - toCIDRSet:
+    38:    - cidr: 0.0.0.0/0
+    39:      except:
+    40:      - 10.0.0.0/8
+    41:      - 172.16.0.0/12
+    42:      - 192.168.0.0/16
+    43:      - 169.254.0.0/16
+    44:      - 127.0.0.0/8
+    49:  - toCIDR:
+    50:    - 192.168.161.13/32
+  poc/bricks/08c-durcissement/politiques/cilium-sortie/prefetch-deb-sortie.yaml : ports port: 53 port: 80 
+    36:  - toCIDRSet:
+    37:    - cidr: 0.0.0.0/0
+    38:      except:
+    39:      - 10.0.0.0/8
+    40:      - 172.16.0.0/12
+    41:      - 192.168.0.0/16
+    42:      - 169.254.0.0/16
+    43:      - 127.0.0.0/8
+## 4. lieu de la résolution (calcul du verrou)
+  05-rpm-mock/s1.sh:193:DEPOTS97=(BaseOS AppStream CRB extras)   # dépôts actifs du modèle rocky-9 de mock-core-configs 45.2 (enabled=1)
+  05-rpm-mock/README.md:418:étape `verrou_derivee` passée le 17/11/2026 de 15:26:17 à 15:27:52 UTC (« Oui, lance-la ») : VD1 à VD17 tenues ; bootstrap de mock égal à l'image dérivée (153 paquets), verrou calculé (`b6d0f8f1…`, 222 rpm égaux à ceux de `verrou_brut`, `bootstrap_image_ready=True`) 
+  05-rpm-mock/README.md:400:étape `verrou` de S1 passée le 17/11/2026 de 12:47:47 à 12:48:49 UTC 
+  lieu : pod Kata privilégié du cluster lancé par s1.sh depuis l'hôte (helper kubectl create/exec, s1.sh l.215-225), hors pipeline signée ; liste figée ensuite sous signature
+  05-rpm-mock/resultats/s1-derivee-banc-applique.log:405:OK   rocky-9.tpl : dépôts actifs = DEPOTS97 : baseos appstream crb extras 
+  05-rpm-mock/resultats/m2-releve6.log:1101:dépôt [crb] : enabled=1 ; baseurl=https://dl.rockylinux.org/vault/rocky/9.7/CRB/x86_64/os/
+  05-rpm-mock/resultats/m2-releve6.log:1102:dépôt [extras] : enabled=1 ; mirrorlist=https://mirrors.rockylinux.org/mirrorlist?arch=$basearch&repo=extras-$releasever
+  résolution hors ligne déjà signée (images de M1b) :
+    05-rpm-mock/builders/construire-racine-rpm.signee.yaml:170:dnf-3 -y -c /m/dnf.conf
+    05-rpm-mock/builders/prefetch-racine-rpm.yaml (en-tête):10:chaque fichier de métadonnées cité par repomd.xml à son sha256
+    05-rpm-mock/builders/bootstrap-dnf.conf:10:baseurl=file:///m/miroir/baseos97/
+    05-rpm-mock/builders/outillage-dnf.conf:10:baseurl=file:///m/miroir/baseos98/
+    05-rpm-mock/builders/outillage-dnf.conf:15:baseurl=file:///m/miroir/appstream98/
+    05-rpm-mock/builders/outillage-dnf.conf:20:baseurl=file:///m/miroir/epel9/
+  06-deb-sbuild/README.md:1060:- **Étape `verrou`** (16:25:30 UTC, hôte seul, sans accord) : C1 à C4 tenues. Le verrou est tiré des `Installed-Build-Depends` de S2, rapprochés du `Packages` contrôlé par l'InRelease `0584fba3…`. Il est égal à la fermeture de S2
+## 4b. EPEL cité par les scripts du chemin en service (rejeu de la 05, outillage de M1b)
+  05-rpm-mock/m5b-rejeu.sh : pub/epel/9 0 ligne(s) ; archive/epel 0 ligne(s)
+  05-rpm-mock/m5b-republier.sh : pub/epel/9 0 ligne(s) ; archive/epel 0 ligne(s)
+  05-rpm-mock/m1b-builders.sh : pub/epel/9 0 ligne(s) ; archive/epel 1 ligne(s)
+  05-rpm-mock/m1b-pipeline.sh : pub/epel/9 0 ligne(s) ; archive/epel 0 ligne(s)
+## 4c. doc 00, §11
+  docs/00-etude-existant.md:247:**Snapshots publics**, utilisés **en secours uniquement** :
+  docs/00-etude-existant.md:248-- snapshot.debian.org ;
+  docs/00-etude-existant.md:249-- snapshot.ubuntu.com, qui couvre depuis le 01/03/2023 ;
+  docs/00-etude-existant.md:250-- vaults Rocky et Alma, **sans durée de conservation garantie**.
+## 5. place libre
+  hôte, 2026-12-03T08:27:56Z :
+    / : 49404772352 octets (49.40 Go)
+    /home : 146423066624 octets (146.42 Go)
+  disques des VM : POOL_DIR=/var/lib/libvirt/supply-chain-poc (sur /)
+  08-trust-plane/resultats/rejeu-go-amont-1-reprise-3.log (rejeu du 01/12):1064:relevé : octets libres sur / de sc-stockage (porte /var/lib/zot) avant les poussées : 16850477056
+  disque de sc-stockage : [sc-stockage]=30G
+# fin 2026-12-03T08:27:56Z

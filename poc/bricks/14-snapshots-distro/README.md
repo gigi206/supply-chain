@@ -69,3 +69,62 @@ Lancé sur « Lancer J1 », verbatim, réponse du propriétaire à « Lance-t-on
 **Verdict d'aptly confirmé** (2026-12-02T22:22:41Z) : « À surveiller », verbatim, réponse reçue à 2026-12-02T22:22:12Z à la question « Quel verdict inscrit-on au doc 04 pour aptly ? ». Mention d'aptly au doc 04 complétée (mesures de J1, bus factor de 1, soutien non mesuré).
 
 **Verdict de dnf-plugins-core inscrit** (2026-12-02T22:31:04Z) : « À surveiller », verbatim, réponse reçue à 2026-12-02T22:30:52Z à la question « Quel verdict inscrit-on au doc 04 pour dnf-plugins-core ? ». Nouvelle ligne datée au doc 04 (Risqué à la lettre, pondéré comme dnf 4, même condition de retour) ; ajouté à la ligne de dnf 4 du tableau des plans de sortie (plan non mesuré) et à `projects.tsv`. Le relevé réseau chez Rocky, d'abord annoncé, n'a pas été lancé : le primary vérifié par la 05 y répondait hors ligne.
+
+## Préparation de J2 : lectures locales (note de 2026-12-03T08:24:10Z, retouchée à 2026-12-03T08:28:06Z après relecture du conseiller)
+
+Lectures hors ligne, sans requête réseau ni connexion aux VM ([`j2-lectures.sh`](j2-lectures.sh), [journal](resultats/j2-lectures.log)). Chaque index lu est contrôlé contre une ancre déjà vérifiée par la 05 ou la 06.
+
+**Résolution et téléchargement sont deux étapes distinctes.**
+- La **résolution** est le calcul du verrou. Contre la source publique, elle s'est faite dans des étapes ponctuelles, hors pipeline signée :
+  - rpm : mock dans un pod Kata lancé par `s1.sh` depuis l'hôte (étapes `verrou_brut` puis `verrou_derivee`, 17/11/2026), contre vault 9.7. Quatre dépôts sont actifs : BaseOS, AppStream, CRB et extras (relevé réel `m2-releve6.log`, lignes 1101-1102, et banc de la dérivée) ;
+  - deb : verrou tiré des `Installed-Build-Depends` de S2 de la 06, contre l'instantané `20261105T000000Z`.
+- La liste obtenue est ensuite figée sous signature. Les tâches de prefetch de la fermeture ne résolvent rien : elles **téléchargent** cette liste.
+- **Une pipeline signée résout déjà sans réseau.** Pour les images de bootstrap et d'outillage de M1b, `prefetch-racine-rpm` copie toutes les métadonnées citées par le repomd, mais seulement les rpm de la liste. `construire-racine-rpm` lance ensuite `dnf install` sans réseau contre ce miroir partiel. Ce n'est pas le cas de la fermeture de sample-app.
+- Le téléchargement n'admet que des URL publiques, par des motifs écrits dans les scripts signés : `dl.rockylinux.org/vault/rocky/9.x` (9.7 pour la fermeture), `pub/archive/epel/9.x`, `http://snapshot.debian.org/archive/debian/<instantané>`.
+- Les politiques Cilium propres à ces tâches ouvrent `0.0.0.0/0` sauf les plages privées. Seul Zot (`192.168.161.13:5000`) est joignable en privé, et pour le rpm seulement.
+- **Prix d'un J4 dans le cluster depuis un instantané local** : tâches réécrites et re-signées, pipelines re-signées, politiques Cilium modifiées.
+
+**Tailles des dépôts complets** (somme des tailles de paquets dans les index) :
+
+| Dépôt | Paquets | Taille | Lecture |
+|---|---|---|---|
+| vault 9.7 BaseOS (cible) | 2 160 | 12,86 Go (12,62 Go en x86_64 et noarch) | mesurée, repomd signé, ancre de la pipeline |
+| vault 9.7 AppStream, CRB, extras (cible) | ? | ? | absents du cache, non mesurés |
+| vault 9.8 BaseOS (outillage) | 3 689 | 23,25 Go (22,97 Go) | mesurée |
+| vault 9.8 AppStream (outillage) | 11 212 | 35,18 Go (33,50 Go) | mesurée |
+| archive/epel/9.8 (outillage) | 26 637 | 20,72 Go | mesurée, métadonnées non signées |
+| Debian trixie main amd64 (06, 07d) | 68 825 | 119,50 Go | mesurée, sans sources, updates, security ni backports |
+
+- BaseOS 9.7 ne pèse que 0,55 fois BaseOS 9.8 : la 9.8 ne remplace pas la mesure de la 9.7.
+- La cible rpm (BaseOS et AppStream 9.7, x86_64 et noarch) ferait environ 31 Go si AppStream suivait le même rapport, environ 46 Go s'il égalait la 9.8. **Ce sont deux hypothèses, pas des bornes.** CRB et extras n'y sont pas comptés.
+- L'outillage complet (9.8 et EPEL, x86_64 et noarch) pèse 77,19 Go.
+- Pour comparaison, la fermeture rpm en service compte 222 rpm et 219,5 Mo (129 de BaseOS, 93 d'AppStream). La fermeture entière, image de bootstrap comprise, fait 319 Mo.
+
+**EPEL** : la cible n'en utilise pas. L'outillage tire `pub/archive/epel/9.8`, figé (révision du 10/11/2026) mais sans métadonnées signées. `pub/epel/9`, qui bouge, ne figure plus dans les scripts du chemin en service (rejeu de la 05, M1b). Il reste cité dans `s1.sh`.
+
+**Place libre** :
+- `sc-stockage` : 30 Go de disque, dont 16,85 Go libres au dernier relevé archivé (rejeu du 01/12, avant les poussées ; aucune lecture depuis) ;
+- hôte : 49,42 Go sur `/`, qui porte les disques des VM ; 146,42 Go sur `/home`.
+
+**Conséquences (déduites, non mesurées)** :
+- Le deb complet ne tient ni sur `sc-stockage` ni sur `/`.
+- Le rpm complet de la cible ne tient pas dans les 16,85 Go libres de `sc-stockage`, même dans l'hypothèse basse.
+- Le seul témoin qui sépare un instantané de M3 est une résolution **hors de la fermeture actuelle**, par exemple une dépendance de build ajoutée à sample-app. M3 échoue, un instantané complet réussit, un instantané partiel échoue. Rejouer la même fermeture donnerait le même résultat avec un instantané complet ou partiel.
+- Doc 00, §11 : les instantanés publics servent « en secours uniquement », snapshot.debian.org comme les vaults de Rocky. Seuls les vaults y sont dits « sans durée de conservation garantie ». La 06 et la 07d tirent pourtant le deb de snapshot.debian.org en service : c'est un écart déjà présent, dont la 14 hérite.
+
+**Question du seuil, posée au propriétaire** (« Quelle lecture du seuil retient-on pour la 14 ? ») :
+
+Le témoin commun est une dépendance de build ajoutée à sample-app, hors de la fermeture actuelle, à résoudre puis à construire sans réseau.
+
+| Option | rpm | deb | Témoin prédit | Prix |
+|---|---|---|---|---|
+| **A** (recommandée par la session) | instantané complet local de la cible : vault 9.7 BaseOS, AppStream, CRB et extras | inchangé : snapshot.debian.org, en service malgré le doc 00 | résolu et construit sans réseau | BaseOS seul prend 12,62 Go des 16,85 Go libres : `sc-stockage` à agrandir d'environ 15 à 30 Go, plus CRB et extras, sur les 49,42 Go libres de `/` de l'hôte (décision du propriétaire) ; ADR 0002 décidé sur le seul rpm ; aptly et pulp_deb jamais au banc |
+| **B** | métadonnées complètes, rpm tirés à la demande | même forme possible | résolu sans réseau, puis échec au téléchargement, sauf rpm tirés d'avance | peu de disque ; forme déjà présente dans le miroir signé de M1b, servie par un nouvel outil ; doc 00 : un instantané à la demande n'est pas une archive |
+| **C** | fermeture seule | fermeture seule | échec à la résolution, ou résultat égal à M3 | presque rien de neuf face à M3 |
+| **D** | comme A | instantané complet de trixie main amd64 (119,50 Go) | résolu et construit sans réseau | plus de 150 Go : ni `sc-stockage` ni `/` de l'hôte, seulement `/home`, écart à l'ADR 0001 |
+
+- **Prix de J4, quelle que soit l'option** :
+  - résoudre à nouveau dans le pod de `s1.sh` demande une modification de Cilium, sans signature ;
+  - télécharger par les tâches signées demande leurs re-signatures, celles des pipelines et une modification de Cilium ;
+  - un banc sur l'hôte ne demande ni l'un ni l'autre.
+- **Question suivante, pour A, B et D** : lire les métadonnées de vault 9.7 (AppStream, CRB, extras) pour mesurer la cible. C'est une requête externe, soumise à accord.
