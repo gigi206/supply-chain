@@ -152,3 +152,12 @@ Script [`j4-temoin-positif.sh`](../j4-temoin-positif.sh) ; banc hors ligne tenu 
 - **T3, cumul** : deux artefacts de verrou dans un Zot jetable, le premier à 222 rpm, le second à 224 (les 222 et les 2 nouveaux), restaurés dans le même arbre. On obtient 224 rpm distincts, aux sha256 du primary signé ; les blobs communs sont dédupliqués.
 - **T4, construction** : contre l'archive restaurée, `dnf builddep` du spec témoin installe `protobuf` et `protobuf-compiler` avec `gpgcheck=1`, sans réseau. `rpmbuild -bb` du spec témoin rend le code 0.
 - **T5, empreinte** : le rpm binaire du spec témoin est **égal à celui de M3** (`864d55f4…`). Une `BuildRequires` ajoutée n'entre pas dans l'en-tête du rpm binaire (lecture, non mesurée).
+
+### Résultat de la moitié positive du témoin (relevé le 2026-12-03T12:19:32Z)
+
+- **T1 tenue** ([journal](j4-temoin-positif-reseau.log)) : passage réseau de 2026-12-03T12:17:26Z à 12:17:29Z, sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z. Les 7 fichiers (18 940 556 octets) sont arrivés en 2 s, à la taille et au sha256 du jeu signé.
+- **T2 tenue** ([journal](j4-cumul.log), de 12:18:38Z à 12:19:10Z, sans réseau) : les 9 fichiers cités par le repomd de BaseOS sont présents, et `makecache` rend le code 0.
+- **T3 tenue** : verrou 1 (222 rpm) puis verrou 2 (224 rpm) poussés, puis restaurés dans le même arbre. On obtient 224 rpm distincts, et l'arbre restauré (272 fichiers) est égal à la source. Le second verrou n'a ajouté que 1 994 519 octets au stockage de Zot (310 701 296 puis 312 695 815) : les blobs communs sont dédupliqués.
+- **T4 tenue** : `dnf builddep` du spec témoin installe `protobuf-compiler` et `protobuf` depuis l'archive, avec `gpgcheck=1` et le code 0. La racine compte 225 entrées : 222 paquets, `gpg-pubkey` et les 2 nouveaux. `rpmbuild -bs`, `rpm -i` et `rpmbuild -bb` rendent le code 0. Le src.rpm témoin déclare bien `protobuf-compiler` en dépendance de build.
+- **T5 tenue** : le rpm binaire du spec témoin est **égal à celui de M3** (`864d55f4…`). Son src.rpm (`c624e875…`) diffère, comme attendu, puisqu'il porte la dépendance ajoutée.
+- Retouche faite avant ce passage, hors prédiction : le contrôle de la racine attendait 224 entrées et en compte 225, car `rpm -qa` liste aussi `gpg-pubkey`.

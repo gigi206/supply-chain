@@ -765,3 +765,14 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 - **Question au propriétaire** (« Joue-t-on la moitié positive du témoin ? ») :
   - **Lance le témoin** (recommandé par la session, après relecture du conseiller) : c'est la seule opération propre à l'archive encore non mesurée, pour 18,9 Mo. Accord nommé pour l'étape `reseau`, puis cumul et construction hors ligne.
   - **ADR 0002 sans** : la moitié positive et le cumul vont en réserve, sans nouveau banc.
+
+## J4 : moitié positive du témoin et cumul (note de 2026-12-03T12:19:32Z)
+
+Sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z ([téléchargement](resultats/j4-temoin-positif-reseau.log), [cumul et construction](resultats/j4-cumul.log), [script du cumul](j4-cumul.sh)). T1 à T5 sont tenues.
+
+- **Une dépendance nouvelle entre dans l'archive** : `protobuf` et `protobuf-compiler` ont été tirés une fois de vault 9.7 (2 s), contrôlés contre le jeu signé, puis ajoutés comme second verrou. Les métadonnées de BaseOS sont maintenant complètes (9 fichiers sur 9).
+- **Le cumul fonctionne** : deux verrous qui se recouvrent sont restaurés dans le même arbre, et Zot ne stocke que la différence (environ 2 Mo).
+- **Construit sans réseau** : contre l'archive cumulée, dnf installe les dépendances de build du spec témoin, signatures vérifiées. sample-app se construit, et son rpm est **égal bit à bit à celui de M3**.
+- **Le témoin est complet** : hors ligne, la dépendance nouvelle est refusée (H4) ; tirée une fois puis archivée, elle se construit sans réseau (T4, T5).
+- **Gardé sur l'hôte** : les 7 fichiers tirés, sous `~/.cache/supply-chain-poc/14/j4/temoin-20261203T121726Z/`, car `j4-cumul.sh` les relit. Le dossier du cumul a été effacé une fois les mesures archivées.
+- **Réserves inchangées** : mock contre l'archive, la chaîne signée, le vrai Zot et la rétention (`keepTags` absent). L'archive n'existe toujours pas de façon durable.

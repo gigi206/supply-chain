@@ -1,0 +1,14 @@
+# j4-temoin-positif.sh reseau, début 2026-12-03T12:17:26Z
+accord : « Lance le témoin (réponse à 2026-12-03T12:17:17Z) »
+sortie : ~/.cache/supply-chain-poc/14/j4/temoin-20261203T121726Z
+entrées : 7 ; octets : 18940556
+OK   3767f6bf48a91ec34e073dedd20a0445438abf0e23135b534f7712ad42a05457-other.xml.gz : 2336694 octets, sha256 3767f6bf48a91ec3… du jeu signé
+OK   3e42337277756e40b0cbba76be7ef4bdfa212ce0fbf6265a5c1ef822d1c6b306-primary.sqlite.xz : 12691168 octets, sha256 3e42337277756e40… du jeu signé
+OK   2b8842474696aa3fc41edfa77e169d27199688d61394e1d3e65ee8bba7a16c91-filelists.sqlite.xz : 1484816 octets, sha256 2b8842474696aa3f… du jeu signé
+OK   ca52c44e386a25ecece5f16dad7c9e45d38928e47b154cb133086a3a19537072-other.sqlite.xz : 436460 octets, sha256 ca52c44e386a25ec… du jeu signé
+OK   6242e7738bb556d74d32dfa19861e51c27bc19dd9da057e1a2054023671f4744-comps-BaseOS.x86_64.xml.xz : 55504 octets, sha256 6242e7738bb556d7… du jeu signé
+OK   protobuf-3.14.0-17.el9_7.x86_64.rpm : 1053207 octets, sha256 fa56a95f91886936… du jeu signé
+OK   protobuf-compiler-3.14.0-17.el9_7.x86_64.rpm : 882707 octets, sha256 d5f5a321ef033433… du jeu signé
+durée : 2 s
+OK   7 fichiers tirés, tailles et sha256 du jeu signé
+# fin 2026-12-03T12:17:29Z
