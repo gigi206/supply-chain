@@ -1,8 +1,8 @@
-# Brique 13b, J1 : prédictions (écrites avant tout passage, non lancé)
+# Brique 13b, J1 : prédictions (écrites avant le passage)
 
-J1 n'est pas lancé. Il demande un accord nommé, parce qu'il sort vers deux hôtes : `api.securityscorecards.dev` et `api.github.com`. Rien ne sera installé ni exécuté depuis l'extérieur : seuls des textes de réponse d'API seront lus.
+Accord : « Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-03T18:15:16Z, sur la question « Je lance J1 de la 13b, le relevé à distance en lecture seule (santé d'ORT et de ScanCode toolkit, forme de leurs releases, fonctionnement hors réseau) ? ». Prédictions écrites avant l'accord (commit `5951f1db`), inchangées. J1 sort vers deux hôtes : `api.securityscorecards.dev` et `api.github.com`. Rien ne sera installé ni exécuté depuis l'extérieur : seuls des textes de réponse d'API seront lus.
 
-Le script sera écrit sur le modèle de [`j1-releve.sh`](../../11-builder-bootstrap/j1-releve.sh) de la 11 (étapes `ort` et `scancode`), avant le passage, et commité avec lui. `gh` sera lancé sans `GITHUB_TOKEN`, et curl sans `-L`. Les réponses brutes resteront sous `~/.cache` (hors git). Les journaux ne contiendront aucun identifiant de personne : les auteurs et les fusionneurs seront comptés, pas nommés.
+Script : [`j1-releve.sh`](../j1-releve.sh), écrit après l'accord, sur le modèle de celui de la 11 (étapes `ort` et `scancode`), et commité avant le passage. `gh` sera lancé sans `GITHUB_TOKEN`, et curl sans `-L`. Les réponses brutes resteront sous `~/.cache` (hors git). Les journaux ne contiendront aucun identifiant de personne : les auteurs et les fusionneurs seront comptés, pas nommés.
 
 | # | Prédiction | Confiance | Ce qui la tranche |
 |---|---|---|---|
