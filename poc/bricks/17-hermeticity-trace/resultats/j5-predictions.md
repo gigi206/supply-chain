@@ -25,4 +25,16 @@ Ce que J5 ne fait pas : ni téléchargement, ni vérification par cosign, ni ssh
 | P7 | L'agent a une option qui désigne le chemin de procfs (`--procfs` ou équivalent) | Non lu |
 | P8 | Aucune ligne lue ne dit comment Tetragon relie un événement à un conteneur voisin sans l'espace PID racine | J1 : la documentation ne cite ni Kata ni gVisor |
 
+## Additif avant la question (relecture du conseiller, après le commit `38ea4c2b`)
+
+- **Étape ajoutée, `manifeste`** : la question du téléchargement devra annoncer le nom, la source et la taille de l'image, et GitHub ne donne ni l'une ni l'autre. Si `verify.md` et `values.yaml` nomment bien `quay.io/cilium/tetragon` (P1 et P3), J5 lit **le seul manifeste** de l'image à l'étiquette nommée, en anonyme, avec une configuration de registre vide (`crane` 0.20.6, épinglé dans `mise.toml`) : digest de l'index, digest de la variante amd64, somme des tailles de ses couches. Aucune couche n'est tirée. Si le registre lu diffère de P1, l'étape s'arrête sans requête. Second hôte joint : `quay.io`.
+- **`verify.md`** : J5 archive les titres et les blocs de commande avec leurs numéros de ligne, entiers, sans coupe à 200 caractères (c'est elle qui avait tronqué la ligne 63 à J3), et pas la prose. La page brute reste dans le cache, effacé après.
+- **Étape `options` élargie** : elle cherche aussi si l'agent démarre sans l'API de Kubernetes (`k8s-api`, `kubeconfig`, `cri`) et s'il monte lui-même bpffs, tracefs ou cgroup (`mount`). Elle écrit où elle a cherché. Si aucune ligne n'est trouvée dans les `.md`, elle se rabat sur les fichiers de l'arbre dont le nom contient « flags » : zéro ligne dans les `.md` seuls ne prouverait rien.
+- **Noms de tiers** : de `Chart.yaml`, J5 n'extrait que `version` et `appVersion` (le fichier liste d'ordinaire ses mainteneurs).
+
+| N° | Prédiction ajoutée | Sur quoi elle repose |
+|---|---|---|
+| P9 | L'image est publiée en index multi-architecture, avec une variante amd64 ; ses couches font entre 50 et 300 Mo compressées | Taille habituelle d'un agent eBPF en Go ; non lu |
+| P10 | L'agent a une option pour démarrer sans l'API de Kubernetes | Non lu |
+
 *Ce qui en dépend* : P4 à P7 disent quelle forme du pod d'essai reste sans aucun champ `host*`, la seule admissible en service (voir la préparation de l'étape Tetragon dans le README). Si l'agent ne peut pas tourner sans ces montages, l'essai mesurera aussi ce manque.
