@@ -1,0 +1,52 @@
+# j3-pulp-lecture.sh banc, début 2026-12-03T09:44:37Z
+sortie du banc : ~/.cache/supply-chain-poc/14/j3/pulp-lecture-banc-20261203T094437Z ; interfaces : lo 
+## pulp/pulpcore à 3.125.1 : documentation
+  arbre : HTTP 200, 3 fichiers ; sous docs/ et retenus par le motif : 1 ; lus : 1 ; écartés : 0
+  docs/admin/install.md : HTTP 200, 2 lignes
+    « postgres » : 1 ligne(s)
+      PostgreSQL is required.
+    « redis » : 1 ligne(s)
+      Redis is optional, see CACHE_ENABLED.
+    « required » : 1 ligne(s)
+      PostgreSQL is required.
+    « optional » : 1 ligne(s)
+      Redis is optional, see CACHE_ENABLED.
+    « CACHE_ENABLED » : 1 ligne(s)
+      Redis is optional, see CACHE_ENABLED.
+    « REDIS » : 1 ligne(s)
+      Redis is optional, see CACHE_ENABLED.
+## pulp/pulpcore à 3.125.1 : réglages par défaut
+  pulpcore/app/settings.py : HTTP 200, 2 lignes
+    « CACHE_ENABLED » : 1 ligne(s)
+      CACHE_ENABLED = False
+    « REDIS_URL » : 1 ligne(s)
+      REDIS_URL = None
+## pulp/pulp_rpm à 3.39.5 : documentation
+  arbre : HTTP 404
+## pypi.org : version admise par la plage déclarée, puis roue pour CPython 3.13 sur Linux x86_64 (indice)
+  solv 0.7.35 (plage « ~=0.7.21 ») : 1 fichier(s) ; aucune roue utilisable ; plus haute version admise avec roue utilisable : 0.7.30 (roue cp313) ; licence de la dernière version : BSD
+  redirection 301 de https://pypi.org/pypi/jq/json vers https://pypi.org/pypi/JQ/json (même hôte, suivie)
+  jq 1.13.1 (plage « >=1.6.0,<1.14.0 ») : 1 fichier(s) ; source seule ; plus haute version admise avec roue utilisable : AUCUNE (compilation depuis la source) ; licence de la dernière version : BSD
+  pulpcore 3.125.1 (plage « ==3.125.1 ») : 1 fichier(s) ; pure Python ; plus haute version admise avec roue utilisable : 3.125.1 (pure Python) ; licence de la dernière version : GPL-2.0-or-later
+  pulp-rpm : HTTP 404
+## www.postgresql.org : projet amont (le paquet qui tournerait serait postgresql-17 17.11 de Debian 13)
+  /about/licence/ : HTTP 404
+  /versions.json : HTTP 200, 164 octets
+    branches : 2 ; maintenues : 1 ; 18.1 du 2026-11-13
+  /support/security/ : HTTP 200, 48 octets
+    CVE distinctes citées : 2 ; de 2026 : 1 ; de 2025 : 1 (délai de correction : non mesuré par ce compte)
+  /support/versioning/ : HTTP 404
+  /community/contributors/ : HTTP 404
+## pypi.org : attestations de provenance (API d'intégrité ; code noté, jamais bloquant)
+  pulpcore 3.125.1 pulpcore-3.125.1-py3-none-any.whl : provenance HTTP 200 (1 lot(s))
+  pulp-rpm : JSON absent
+OK   documentation : docs/ seul (requirements.txt écarté par le chemin)
+OK   réglages par défaut lus
+OK   plage ~= : 0.8.0 exclu ; 0.7.35 (cp313t seul) sans roue, 0.7.30 retenue avec roue
+OK   redirection même hôte suivie ; cp314-abi3 refusée pour CPython 3.13 ; source seule
+OK   version épinglée retenue, pas la dernière
+OK   provenance lue
+OK   versions.json lu, 404 noté
+KO   https://pypi.org/pypi/ailleurs/json : HTTP 302 https://exemple.invalid/x, arrêt
+OK   banc tenu
+# fin 2026-12-03T09:44:37Z

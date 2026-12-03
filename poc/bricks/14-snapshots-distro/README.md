@@ -418,3 +418,28 @@ Banc lancé sur « Lance le banc réseau », verbatim, réponse reçue à 2026-1
 - **Pulp mesuré quand même** : prix connu, sous accord à chaque étape. Une lecture externe de son installation hors conteneur et des cinq critères du doc 04 non lus ; un verdict pour PostgreSQL ; des installations système.
 
 Les questions suivantes porteront sur le lieu de la synchronisation complète et sur qui sert la copie.
+
+**Pulp mesuré quand même** (2026-12-03T09:38:23Z) : « Mesurer Pulp quand même », verbatim, réponse reçue à 2026-12-03T09:37:56Z à la question « Pulp reste-t-il hors du banc ? ».
+- Pulp revient au banc sur extras, avec un accord à chaque étape. L'image pulp-oci-images est écartée (« Risqué ») ; la forme d'installation reste à choisir.
+- Étapes annoncées avec ce choix :
+  - une lecture externe de son installation hors conteneur et des critères du doc 04 non lus ;
+  - un verdict pour PostgreSQL ;
+  - des installations système.
+- reposync garde ses résultats de J3. Pulp sera comparé à lui sur les mêmes conditions 1 à 4 et sur le témoin.
+
+**Lecture préparée** (2026-12-03T09:39:33Z, reprise à 2026-12-03T09:44:37Z après relecture du conseiller ; [`j3-pulp-lecture.sh`](j3-pulp-lecture.sh)), soumise à accord nommé. Trois hôtes, HTTPS seul ; une redirection n'est suivie qu'une fois, et seulement vers le même hôte.
+- **`api.github.com`** (`gh`, avec l'identifiant GitHub enregistré du propriétaire) :
+  - la documentation de pulpcore à 3.125.1 et de pulp_rpm à 3.39.5, sous `docs/` seulement, au plus 15 fichiers par dépôt (le nombre écarté est noté) ;
+  - le module de réglages par défaut de pulpcore (cache, redis, base de données) ;
+  - pour pulp_rpm, les pages de synchronisation, de miroir et de signature : elles disent si Pulp peut garder le repomd de Rocky et sa signature (condition 1).
+- **`pypi.org`** :
+  - pour pulpcore 3.125.1, pulp-rpm 3.39.5 et douze dépendances à code natif choisies à la main, la plus haute version admise par la plage déclarée, puis la plus haute qui a une roue utilisable pour CPython 3.13 sur Linux x86_64. Les étiquettes sont lues champ par champ ;
+  - c'est un **indice** : les dépendances transitives ne sont pas suivies. Le comparateur de versions est minimal, car `packaging` n'est pas installé sur l'hôte ;
+  - en dernier, l'attestation de provenance PyPI de leurs roues. Son code est noté, sans jamais arrêter le script.
+- **`www.postgresql.org`** :
+  - licence, liste des versions (`versions.json`, si servie), sécurité, politique de versions, contributeurs ;
+  - on juge le projet amont, comme le doc 04 pour curl. Le paquet qui tournerait serait `postgresql-17` 17.11 de Debian 13 ; le suivi de sécurité de Debian n'est pas lu ;
+  - le délai de correction des CVE et les employeurs ne sont pas mesurés par des comptes : ces cases resteront « non mesuré » si la lecture ne les donne pas.
+- **Volume** : environ 55 requêtes. Au plus 20 Mo par fichier pour curl ; aucun plafond pour `gh`. Destination : `~/.cache/supply-chain-poc/14/`.
+
+Chaque appel relève son code HTTP : 404 est noté, et tout autre échec arrête le script, sauf pour la provenance. Le banc à doublures est tenu, joué dans un espace de noms sans réseau vérifié ([journal](resultats/j3-pulp-lecture-banc.log)).

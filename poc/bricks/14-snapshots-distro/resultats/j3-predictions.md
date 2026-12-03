@@ -25,3 +25,13 @@ P1, P2, P3 et P4 tenues. P5 tenue, bornée : entre 51 380 410 et 78 217 058 octe
 ## Prédiction de J4 (écrite le 2026-12-03T09:36:02Z)
 
 Résolution hors ligne contre les métadonnées copiées ([`j3-resolution.log`](j3-resolution.log)) : le témoin `protobuf-compiler` se résout (19 paquets, dont `protobuf-compiler` de CRB et `protobuf` d'AppStream hors de la fermeture), et `nodejs` en 1:16.20.2-8.el9_4 (modules appliqués). Prédiction : avec les rpm de l'instantané complet, la construction de sample-app avec `protobuf-compiler` en dépendance de build passe sans réseau.
+
+## Ce qui ferait retenir Pulp plutôt que reposync (écrit le 2026-12-03T09:44:37Z, avant tout banc de Pulp ; proposition de la session)
+
+Pulp sera mis au banc sur extras sous les mêmes conditions 1 à 4, avec le même témoin. **Pulp serait retenu**, et reposync écarté, seulement si, à la fois :
+1. il tient les conditions 1 à 4 au moins aussi bien que reposync. Pour la condition 1 : le repomd de Rocky et son `.asc` sont servis à l'identique, ou bien des métadonnées republiées et signées par une clé du PoC sont acceptées par décision du propriétaire ;
+2. le témoin `protobuf-compiler` se résout contre ce qu'il sert ;
+3. il apporte une mesure que reposync n'a pas : des versions immuables de dépôt, ou une déduplication mesurée entre deux instantanés ;
+4. sa charge mesurée (services, mémoire) tient dans `sc-stockage` (2 vCPU, 6 Gi).
+
+Sinon, reposync est retenu, et Pulp est consigné comme mesuré et non retenu dans l'ADR 0002.
