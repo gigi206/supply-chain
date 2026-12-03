@@ -443,3 +443,42 @@ Les questions suivantes porteront sur le lieu de la synchronisation complète et
 - **Volume** : environ 55 requêtes. Au plus 20 Mo par fichier pour curl ; aucun plafond pour `gh`. Destination : `~/.cache/supply-chain-poc/14/`.
 
 Chaque appel relève son code HTTP : 404 est noté, et tout autre échec arrête le script, sauf pour la provenance. Le banc à doublures est tenu, joué dans un espace de noms sans réseau vérifié ([journal](resultats/j3-pulp-lecture-banc.log)).
+
+## J3 : installation de Pulp, lue (note de 2026-12-03T09:46:56Z, reprise à 2026-12-03T09:51:00Z après relecture du conseiller)
+
+Lecture faite sur « Lance la lecture », verbatim, réponse reçue à 2026-12-03T09:45:23Z (postérieure à la réponse identique de 08:35:30Z), de 09:45:31Z à 09:45:45Z, par `api.github.com`, `pypi.org` et `www.postgresql.org` ([journal](resultats/j3-pulp-lecture-lecture.log)).
+
+**Services** (documentation de pulpcore 3.125.1 et réglages par défaut) :
+- **PostgreSQL est requis** : la documentation des réglages le dit seule base supportée, et le moteur par défaut est `django.db.backends.postgresql`.
+- **redis est facultatif** : `CACHE_ENABLED = False` par défaut, et `WORKER_TYPE = "pulpcore"` coordonne les tâches par des verrous de PostgreSQL. redis n'est exigé que si le cache est activé.
+- **nginx n'est pas établi comme nécessaire** : la documentation lue parle d'un mandataire inverse sans l'exiger.
+- Pulp lui-même, ce sont trois processus : l'API, le serveur de contenu et le worker.
+
+**Condition 1 pour Pulp** (documentation de pulp_rpm 3.39.5, paragraphe lu en entier dans la copie en cache) : la politique `mirror_complete` crée une publication qui doit être une copie exacte, « bit à bit », du dépôt synchronisé, et garde intactes les sommes de contrôle des métadonnées. **Elle n'est pas possible pour tous les dépôts** : certains emploient des fonctions incompatibles avec une copie exacte. Le texte ne parle pas du `.asc`. Il faudra donc mesurer au banc si le repomd de Rocky et sa signature sont servis tels quels. pulp_rpm sait aussi signer des métadonnées republiées, par un service de signature.
+
+**Roues Python** (indice, versions les plus hautes admises par les plages déclarées) : pulpcore 3.125.1, pulp-rpm 3.39.5 et les douze dépendances à code natif relevées ont toutes une roue utilisable pour CPython 3.13 sur Linux x86_64 (cp313, abi3 ou pure Python). Aucune compilation ne serait donc nécessaire pour celles-là ; les dépendances transitives ne sont pas suivies. Pour pulp-rpm, les deux champs de licence lus sur PyPI sont vides (classifieurs non lus) ; son dépôt déclare GPL-2.0 (relevé de J1).
+
+**Provenance** : l'API d'intégrité de PyPI sert une attestation de provenance (un lot) pour la roue de pulpcore 3.125.1 et pour celle de pulp-rpm 3.39.5. Elle n'est pas vérifiée ici.
+
+**PostgreSQL, grille du doc 04 (§1)** : projet amont, comme pour curl ; les employeurs viennent de la page des contributeurs, relue hors ligne sans nom ni adresse ([employeurs](resultats/j3-pg-employeurs.log)).
+
+| Critère | Mesure |
+|---|---|
+| Release ≤ 6 mois | oui : 15.20, 16.16, 17.12 et 18.7 du 12/11/2026, 19.0 du 19/11/2026 (`versions.json`, 5 branches maintenues) |
+| Commits sur 90 jours | oui, mesuré sur le miroir GitHub : 17 auteurs humains dans les 100 derniers commits |
+| ≥ 3 contributeurs, ≥ 2 employeurs | oui, par approximation : la Core Team (instance de gouvernance, prise ici pour les contributeurs actifs) compte 7 membres et 6 employeurs distincts (premiers mots, script) |
+| Processus de sécurité | oui : page de sécurité (118 CVE citées, dont 96 de 2026), `SECURITY.md` dans `.github/` du miroir |
+| Releases signées avec provenance | **non lu** |
+| Délai de correction des CVE | **non mesuré** |
+| CLA | **non lu** |
+| Scorecard ≥ 6 | oui, sur le miroir : 6,1 |
+| Licence | PostgreSQL License (page de licence lue) |
+
+**Fait à joindre au verdict** ([relevé](resultats/j3-pg-employeurs.log)) : la page de sécurité compte 96 lignes de CVE de 2026, dont **47 corrigées en 17.12, publiée le 12/11/2026**. Si une forme d'installation prenait PostgreSQL 17 dans l'instantané Debian du 05/11 (`postgresql-17` 17.11), elle tournerait avant ces corrections. Le suivi de sécurité de Debian n'est pas lu. La forme est la question suivante ; l'hôte est en Ubuntu, pas en Debian.
+
+**Verdict recommandé par la session : « À surveiller »** (lecture de la session : le doc 04 ne dit rien des critères non lus).
+- Trois critères ne sont pas lus : signatures, délai de correction, CLA. Deux autres, commits et Scorecard, reposent sur un miroir.
+- La ligne de curl au doc 04 (« À surveiller », chemin critique) donne ses critères manquants. Ici, ce sont des critères non lus, pas manquants.
+- Prix : une lecture externe de plus (signature des sources amont, CLA, suivi de Debian) pourrait appuyer « Sain » plus tard.
+- Criticité : hors chemin critique (lecture de la session : Pulp n'est pas retenu à ce jour).
+- **« Sain » comme « À surveiller » laissent le banc continuer** ; seul « Risqué » l'arrêterait.

@@ -1,0 +1,13 @@
+# j3-pg-employeurs.sh, début 2026-12-03T09:50:38Z
+membres de la Core Team : 7
+  après l'adresse : EDB Dresden, Germany
+  après l'adresse : Microsoft Western Mass, USA
+  après l'adresse : Redpill Linpro Stockholm, Sweden
+  après l'adresse : Databricks New York, NY
+  après l'adresse : Snowflake Inc Pittsburgh, Pennsylvania, 
+  après l'adresse : EDB Newtown Square, Pennsylvania, USA
+  après l'adresse : pgEdge Oxfordshire, United Kingdom
+premiers mots distincts (indice d'employeurs distincts) : 6
+## page de sécurité : CVE de 2026 et version corrigée
+lignes du tableau citant une CVE de 2026 : 96 ; dont corrigées en 17.12 (colonne « Fixed ») : 47
+# fin 2026-12-03T09:50:38Z

@@ -1,0 +1,125 @@
+# j3-pulp-lecture.sh lecture, début 2026-12-03T09:45:31Z
+accord : « Lance la lecture »
+dossier : ~/.cache/supply-chain-poc/14/pulp-lecture-20261203T094531Z ; pyproject lus dans ~/.cache/supply-chain-poc/14/pulp-forme-20261203T085633Z
+## pulp/pulpcore à 3.125.1 : documentation
+  arbre : HTTP 200, 780 fichiers ; sous docs/ et retenus par le motif : 6 ; lus : 6 ; écartés : 0
+  docs/admin/guides/configure-pulp/access-policy.md : HTTP 200, 54 lignes
+  docs/admin/guides/configure-pulp/configure-storages.md : HTTP 200, 196 lignes
+    « signature » : 1 ligne(s)
+      "signature_version": "s3v4",
+  docs/admin/guides/configure-pulp/db-encryption.md : HTTP 200, 50 lignes
+  docs/admin/guides/configure-pulp/index.md : HTTP 200, 80 lignes
+    « required » : 1 ligne(s)
+      For dynaconf to work, it'a required to set `DJANGO_SETTINGS_MODULE` to the django settings module location.
+  docs/admin/reference/settings.md : HTTP 200, 660 lignes
+    « postgres » : 3 ligne(s)
+      By default, Pulp uses PostgreSQL on localhost.
+      PostgreSQL is the only supported database.
+      - `"pulpcore"` (default): Uses PostgreSQL advisory locks for task coordination. This is the traditional worker implementation.
+    « redis » : 16 ligne(s)
+      - `Redis settings` Pulp is using
+      Store cached responses from the content app into Redis.
+      - `"redis"`: Uses Redis distributed locks for task coordination. This implementation produces less load on the DB.
+    « required » : 5 ligne(s)
+      There is one required setting, although specific plugins may have additional required settings.
+      [storages upgrade guide]: https://discourse.pulpproject.org/t/action-required-upgrade-your-storage-settings-before-pulpcore-3-85/2072>
+      1. Set up your storage and gather required credentials and specific configs.
+    « optional » : 7 ligne(s)
+      A string containing the `protocol`, `fqdn`, and optionally `port` where the content app is reachable by users.
+      An optional list of plugin names.
+      That's available as an optional dependency for pulpcore: `pulpcore[uvloop]`.
+    « CACHE_ENABLED » : 1 ligne(s)
+      To enable usage of Redis the [CACHE\_ENABLED](#cache_enabled) option must be set to `True`.
+    « REDIS » : 16 ligne(s)
+      - `Redis settings` Pulp is using
+      Store cached responses from the content app into Redis.
+      - `"redis"`: Uses Redis distributed locks for task coordination. This implementation produces less load on the DB.
+  docs/dev/reference/code-api/platform-api/app/settings.md : HTTP 200, 3 lignes
+## pulp/pulpcore à 3.125.1 : réglages par défaut
+  pulpcore/app/settings.py : HTTP 200, 715 lignes
+    « CACHE_ENABLED » : 7 ligne(s)
+      # https://pulpproject.org/pulpcore/docs/admin/reference/settings/?h=settings#cache_enabled
+      CACHE_ENABLED = False
+      cache_enabled_validator = Validator("CACHE_ENABLED", eq=True)
+    « REDIS_URL » : 6 ligne(s)
+      REDIS_URL = None
+      redis_url_validator = Validator("REDIS_URL", must_exist=True, when=cache_enabled_validator)
+      cache_validator = redis_url_validator | (redis_host_validator & redis_port_validator)
+    « REDIS_HOST » : 6 ligne(s)
+      REDIS_HOST = None
+      redis_host_validator = Validator("REDIS_HOST", must_exist=True, when=cache_enabled_validator)
+      cache_validator = redis_url_validator | (redis_host_validator & redis_port_validator)
+    « DATABASES » : 2 ligne(s)
+      # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
+      DATABASES = {
+    « ENGINE » : 1 ligne(s)
+      "ENGINE": "django.db.backends.postgresql",
+    « WORKER_TYPE » : 17 ligne(s)
+      WORKER_TYPE = "pulpcore"
+      worker_type_allowed_values_validator = Validator(
+      "WORKER_TYPE",
+## pulp/pulp_rpm à 3.39.5 : documentation
+  arbre : HTTP 200, 309 fichiers ; sous docs/ et retenus par le motif : 5 ; lus : 5 ; écartés : 0
+  docs/admin/guides/add-signing-services.md : HTTP 200, 79 lignes
+    « required » : 1 ligne(s)
+      - The script should return a json-formatted output. No signature is required, since its embedded.
+    « signature » : 3 ligne(s)
+      RPM metadata signing uses detached signature, which is already provided by pulpcore.
+      - The script should return a json-formatted output. No signature is required, since its embedded.
+      --define "_signature gpg" \
+  docs/admin/reference/settings.md : HTTP 200, 78 lignes
+  docs/user/guides/metadata_signing.md : HTTP 200, 74 lignes
+    « signing_service » : 3 ligne(s)
+      SIGNING_SERVICE_HREF=$(pulp signing-service show --name 'sign-metadata' | jq -r '.pulp_href')
+      export SIGNING_SERVICE_HREF
+      metadata_signing_service="${SIGNING_SERVICE_HREF}" \
+    « signature » : 2 ligne(s)
+      The publication will automatically contain a detached ascii-armored signature and a public key.
+      Both the detached signature and the public key are used by package managers during the process of
+  docs/user/guides/sign-packages.md : HTTP 200, 50 lignes
+    « required » : 1 ligne(s)
+      # Create a Repository w/ required params
+    « signing_service » : 2 ligne(s)
+      - Both `package_signing_service` and `package_signing_fingerprint` must be set.
+      package_signing_service=$SIGNING_SERVICE_HREF \
+  docs/user/tutorials/create_sync_publish.md : HTTP 200, 349 lignes
+    « optional » : 3 ligne(s)
+      Optionally, you can skip `SRPM` packages by using `--skip_type srpm`
+      Optionally, you can skip kickstart-trees referred to by a parent repository by using `--skip_type treeinfo`
+      A publication can only be created once a sync task completes. The following optional parameters are available:
+    « mirror_complete » : 2 ligne(s)
+      - `mirror_complete` will act as `mirror_content_only` does, but additionally it will automatically create a publication that will be an \_exact\_ bit-
+      If the `--mirror` option is used, this will change the default `sync_policy` to `mirror_complete`, 
+    « signing_service » : 1 ligne(s)
+      - metadata_signing_service:
+## pypi.org : version admise par la plage déclarée, puis roue pour CPython 3.13 sur Linux x86_64 (indice)
+  cryptography 50.0.2 (plage « >=49.0.0,<51.0 ») : 59 fichier(s) ; roue abi3 ; plus haute version admise avec roue utilisable : 50.0.2 (roue abi3) ; licence de la dernière version : Apache-2.0 OR BSD-3-Clause
+  jq 1.13.0 (plage « >=1.6.0,<1.14.0 ») : 80 fichier(s) ; roue cp313 ; plus haute version admise avec roue utilisable : 1.13.0 (roue cp313) ; licence de la dernière version : BSD-2-Clause
+  psycopg-binary 3.3.9 (plage « >=3.3.4,<3.4 ») : 66 fichier(s) ; roue cp313 ; plus haute version admise avec roue utilisable : 3.3.9 (roue cp313) ; licence de la dernière version : LGPL-3.0-only
+  pysequoia 0.1.36 (plage « >=0.1.36,<0.2.0 ») : 128 fichier(s) ; roue cp313 ; plus haute version admise avec roue utilisable : 0.1.36 (roue cp313) ; licence de la dernière version : Apache-2.0
+  uuid-utils 1.3.0 (plage « >=1.1.0,<2.0 ») : 59 fichier(s) ; roue abi3 ; plus haute version admise avec roue utilisable : 1.3.0 (roue abi3) ; licence de la dernière version : BSD-3-Clause
+  pyyaml 6.0.4 (plage « >=5.1.1,<6.1 ») : 75 fichier(s) ; roue cp313 ; plus haute version admise avec roue utilisable : 6.0.4 (roue cp313) ; licence de la dernière version : MIT
+  aiohttp 3.14.5 (plage « >=3.10.10,<3.15 ») : 161 fichier(s) ; pure Python, roue cp313 ; plus haute version admise avec roue utilisable : 3.14.5 (pure Python, roue cp313) ; licence de la dernière version : Apache-2.0 AND MIT
+  yarl 1.25.1 (plage « >=1.12.0,<1.26 ») : 138 fichier(s) ; pure Python, roue cp313 ; plus haute version admise avec roue utilisable : 1.25.1 (pure Python, roue cp313) ; licence de la dernière version : Apache-2.0
+  protobuf 7.36.2 (plage « >=4.21.1,<8.0 ») : 8 fichier(s) ; pure Python, roue abi3 ; plus haute version admise avec roue utilisable : 7.36.2 (pure Python, roue abi3) ; licence de la dernière version : 3-Clause BSD License
+  createrepo-c 1.2.6 (plage « ~=1.2.6 ») : 11 fichier(s) ; roue cp313 ; plus haute version admise avec roue utilisable : 1.2.6 (roue cp313) ; licence de la dernière version : GPL-2.0-or-later
+  solv 0.7.39 (plage « ~=0.7.21 ») : 9 fichier(s) ; roue cp313 ; plus haute version admise avec roue utilisable : 0.7.39 (roue cp313) ; licence de la dernière version : BSD-3-Clause
+  rpm-rs 0.30.2 (plage « >=0.30,<0.31 ») : 5 fichier(s) ; roue abi3 ; plus haute version admise avec roue utilisable : 0.30.2 (roue abi3) ; licence de la dernière version : Apache-2.0 OR MIT
+  rpmrepo-metadata 0.9.1 (plage « >=0.9.1,<0.10.0 ») : 5 fichier(s) ; roue abi3 ; plus haute version admise avec roue utilisable : 0.9.1 (roue abi3) ; licence de la dernière version : MPL-2.0
+  pulpcore 3.125.1 (plage « ==3.125.1 ») : 2 fichier(s) ; pure Python ; plus haute version admise avec roue utilisable : 3.125.1 (pure Python) ; licence de la dernière version : GPL-2.0-or-later
+  pulp-rpm 3.39.5 (plage « ==3.39.5 ») : 2 fichier(s) ; pure Python ; plus haute version admise avec roue utilisable : 3.39.5 (pure Python) ; licence de la dernière version : -
+## www.postgresql.org : projet amont (le paquet qui tournerait serait postgresql-17 17.11 de Debian 13)
+  /about/licence/ : HTTP 200, 8058 octets
+    lignes citant « PostgreSQL License » : 2 ; « permission to use, copy, modify » : 1
+  /versions.json : HTTP 200, 4686 octets
+    branches : 30 ; maintenues : 5 ; 15.20 du 2026-11-12; 16.16 du 2026-11-12; 17.12 du 2026-11-12; 18.7 du 2026-11-12; 19.0 du 2026-11-19
+  /support/security/ : HTTP 200, 103942 octets
+    CVE distinctes citées : 118 ; de 2026 : 96 ; de 2025 : 7 (délai de correction : non mesuré par ce compte)
+  /support/versioning/ : HTTP 200, 12815 octets
+    lignes citant « minor » : 13 ; « five years » : 0 ; « quarter » : 0
+  /community/contributors/ : HTTP 200, 73639 octets
+    lignes citant « Core Team » : 3 (employeurs : à lire dans la page, non comptés ici)
+## pypi.org : attestations de provenance (API d'intégrité ; code noté, jamais bloquant)
+  pulpcore 3.125.1 pulpcore-3.125.1-py3-none-any.whl : provenance HTTP 200 (1 lot(s))
+  pulp-rpm 3.39.5 pulp_rpm-3.39.5-py3-none-any.whl : provenance HTTP 200 (1 lot(s))
+# fin 2026-12-03T09:45:45Z
