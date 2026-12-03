@@ -1,0 +1,28 @@
+# j3-reposync-reseau.sh metadonnees, début 2026-12-03T09:30:36Z
+accord : « Lance le banc réseau »
+OK   clé de Rocky de b-all : empreinte 21CB256AE16FC54C6E652949702D426D350D275D, celle vérifiée par la 05
+sortie : ~/.cache/supply-chain-poc/14/j3/reseau-meta-20261203T093036Z
+appstream : options unshare : --map-auto --map-root-user --mount --pid --fork ; interfaces de l'espace de noms : 18
+appstream : reposync code 0 en 8 s ; réseau oui ; métadonnées seules oui ; repo_gpgcheck 1
+OK   appstream : reposync code 0
+OK   appstream : repomd.xml égal au relevé du 17/11 (06f01d405f2d4743dd3fea4a3bf4e2ffada91b652b94d9458468064db15287d6)
+OK   appstream : repomd.xml.asc valide (VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D)
+OK   appstream : repomd.xml.asc identique à celui lu à 08:35 (~/.cache/supply-chain-poc/14/meta97-20261203T083537Z/appstream97/repomd.xml.asc)
+  types cités : 10 (primary filelists other primary_db filelists_db other_db group group_xz modules updateinfo) ; à leur checksum : 10
+OK   appstream : condition 3, chaque type cité par le repomd est copié à son checksum
+  rpm dans la copie : 0
+OK   appstream : 0 rpm, chacun au sha256 du primary
+transfert appstream : copie 38355792 octets ; cache de dnf 46076375 octets
+crb : options unshare : --map-auto --map-root-user --mount --pid --fork ; interfaces de l'espace de noms : 18
+crb : reposync code 0 en 4 s ; réseau oui ; métadonnées seules oui ; repo_gpgcheck 1
+OK   crb : reposync code 0
+OK   crb : repomd.xml égal au relevé du 17/11 (3936113ee8724d84af42f17f17ad50b67a1cb10e8db9bd246e8609deebdf134f)
+OK   crb : repomd.xml.asc valide (VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D)
+OK   crb : repomd.xml.asc identique à celui lu à 08:35 (~/.cache/supply-chain-poc/14/meta97-20261203T083537Z/crb97/repomd.xml.asc)
+  types cités : 10 (primary filelists other primary_db filelists_db other_db group group_xz modules updateinfo) ; à leur checksum : 10
+OK   crb : condition 3, chaque type cité par le repomd est copié à son checksum
+  rpm dans la copie : 0
+OK   crb : 0 rpm, chacun au sha256 du primary
+transfert crb : copie 9358497 octets ; cache de dnf 11240026 octets
+OK   étape metadonnees tenue
+# fin 2026-12-03T09:30:48Z

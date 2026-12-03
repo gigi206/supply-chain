@@ -385,3 +385,36 @@ Les verdicts de valkey, nginx et PostgreSQL suivront, un par un. La question de 
 - **Contenu** : extras complet (58 rpm, 3,6 Mo, plus 0,1 Mo de métadonnées) et les métadonnées d'AppStream (38,4 Mo) et de CRB (9,4 Mo), soit environ 51,5 Mo.
 - **Transfert** : jusqu'à environ 76 Mo, si primary et filelists sont tirés deux fois comme le cache le suggère. Aucun plafond n'est imposé.
 - **Destination** : `~/.cache/supply-chain-poc/14/j3/`.
+
+## J3 : banc réseau de reposync (note de 2026-12-03T09:31:09Z, reprise à 2026-12-03T09:36:02Z après relecture du conseiller)
+
+Banc lancé sur « Lance le banc réseau », verbatim, réponse reçue à 2026-12-03T09:30:20Z ([extras](resultats/j3-reposync-extras.log), de 09:30:28Z à 09:30:32Z ; [métadonnées](resultats/j3-reposync-metadonnees.log), de 09:30:36Z à 09:30:48Z). Seul hôte visé par la configuration : `dl.rockylinux.org`. L'espace de noms avait le réseau de l'hôte (18 interfaces). La clé de Rocky de `b-all` a l'empreinte vérifiée par la 05.
+
+| Prédiction | Résultat |
+|---|---|
+| P1, extras, condition 1 | **tenue** : repomd égal au relevé du 17/11, `.asc` valide (VALIDSIG 21CB256A…) et identique à celui lu à 08:35 ; `.asc` copié avec `repo_gpgcheck=1` |
+| P2, extras, comptes | **tenue** : 58 rpm, chacun au sha256 du primary ; 6 types de métadonnées sur 6 à leur checksum ; manifeste de 66 fichiers (`9a715e5b…`) |
+| P3, AppStream et CRB, condition 1 | **tenue**, pour les deux dépôts |
+| P4, AppStream et CRB, condition 3 | **tenue** : 10 types sur 10 à leur checksum, `modules` compris ; aucun rpm |
+| P5, transfert | **tenue, bornée** : entre 51 380 410 octets (les copies seules) et 78 217 058 (les copies plus les métadonnées téléchargées dans le cache de dnf) ; les `.solv` du cache sont calculés sur place ([bornes](resultats/j3-transfert.log)) |
+
+**Aucune des quatre conditions de retour de Pulp, écrites avant le banc, ne s'est réalisée** : conditions 2 et 4 hors ligne ([témoins](resultats/j3-temoins.log)), conditions 1 et 3 ici.
+
+**Résolution hors ligne contre les métadonnées copiées** (prédiction de J4, pas une cinquième condition ; [`j3-resolution.sh`](j3-resolution.sh), [journal](resultats/j3-resolution.log)) :
+- **Conditions** : le dnf de `b-all`, sans réseau, contre les quatre dépôts de vault 9.7 par `file://`. BaseOS vient du cache de la 05 (repomd `fa6d5054…`) ; AppStream, CRB et extras viennent du banc réseau. `repo_gpgcheck=1` : les quatre repomd sont vérifiés par dnf.
+- **Témoin `protobuf-compiler`** : résolu, 19 paquets dans une racine vide (17 de BaseOS, 1 d'AppStream, 1 de CRB). Deux sont hors de la fermeture de la 05 : `protobuf-compiler` (CRB) et `protobuf` (AppStream).
+- **Modules** : `nodejs` se résout en 1:16.20.2-8.el9_4, la version de la fermeture. dnf applique donc le fichier `modules` copié ; sans lui, la construction modulaire 22 serait la plus haute.
+- **Constat en chemin** : `--assumeno` refuse aussi l'import de la clé de Rocky, et dnf le rapporte comme « Bad GPG signature ». Le script fait donc d'abord un `makecache -y`.
+
+**Ce que reposync n'a pas encore montré** :
+- BaseOS n'est jamais passé par reposync (il vient du cache de la 05) ;
+- rien n'est mesuré à 74 Go : ni la durée, ni la charge, ni la reprise après une interruption ;
+- il n'y a ni versions ni déduplication entre instantanés.
+
+**Plan de sortie de dnf-plugins-core** (le doc 04 l'exige pour un outil « À surveiller » du chemin critique ; il y est encore « non mesuré ») : un miroir par curl et gpgv sur le modèle de `prefetch-racine-rpm` (05) et de `lire_depot` ([`j2-meta97.sh`](j2-meta97.sh)). Il vérifierait le repomd signé, puis chaque fichier à son checksum, étendu à tous les rpm du primary. Ce plan n'est pas mesuré.
+
+**Question au propriétaire** (« Pulp reste-t-il hors du banc ? ») :
+- **Pulp reste hors du banc** (recommandé par la session) : l'ADR 0002 est écrit sans mesure de Pulp, et `pulp_go` n'a pas de place dans la 14 (lecture de la session de l'exigence du 30/10/2026). Les limites ci-dessus restent ouvertes, pour J3 et J4.
+- **Pulp mesuré quand même** : prix connu, sous accord à chaque étape. Une lecture externe de son installation hors conteneur et des cinq critères du doc 04 non lus ; un verdict pour PostgreSQL ; des installations système.
+
+Les questions suivantes porteront sur le lieu de la synchronisation complète et sur qui sert la copie.

@@ -1,0 +1,19 @@
+# j3-reposync-reseau.sh extras, début 2026-12-03T09:30:28Z
+accord : « Lance le banc réseau »
+OK   clé de Rocky de b-all : empreinte 21CB256AE16FC54C6E652949702D426D350D275D, celle vérifiée par la 05
+sortie : ~/.cache/supply-chain-poc/14/j3/reseau-extras-20261203T093028Z
+extras : options unshare : --map-auto --map-root-user --mount --pid --fork ; interfaces de l'espace de noms : 18
+extras : reposync code 0 en 4 s ; réseau oui ; métadonnées seules non ; repo_gpgcheck 1
+OK   extras : reposync code 0
+OK   extras : repomd.xml égal au relevé du 17/11 (54ec0c5362c12097f0eb495aff9b4618171f6a67c458d8da4aaa69adc23c40c1)
+OK   extras : repomd.xml.asc valide (VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D)
+OK   extras : repomd.xml.asc identique à celui lu à 08:35 (~/.cache/supply-chain-poc/14/meta97-20261203T083537Z/extras97/repomd.xml.asc)
+  types cités : 6 (primary filelists other primary_db filelists_db other_db) ; à leur checksum : 6
+OK   extras : condition 3, chaque type cité par le repomd est copié à son checksum
+  rpm dans la copie : 58
+  rpm du primary présents à leur sha256 : 58
+OK   extras : 58 rpm, chacun au sha256 du primary
+manifeste : 66 fichiers, sha256 9a715e5b4386dfb47533e8dd8860ae4be0656aef3b92d3049d25b9dd2fdb7b11
+transfert : copie 3666121 octets ; cache de dnf 47688 octets
+OK   étape extras tenue
+# fin 2026-12-03T09:30:32Z

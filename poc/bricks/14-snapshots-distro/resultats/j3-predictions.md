@@ -17,3 +17,11 @@ Un passage du banc a joint vault 9.7 extras sans accord ([incident](j3-incident.
 - **P3, AppStream et CRB, condition 1** : comme P1. Prédit tenu, par analogie avec extras.
 - **P4, AppStream et CRB, condition 3** : chaque type cité par le repomd est copié à son checksum, fichier `modules` compris. Pas de pari : extras n'a pas de modules.
 - **P5, transfert** : de l'ordre de 52 à 76 Mo pour l'ensemble.
+
+## Résultats (2026-12-03T09:31:09Z)
+
+P1, P2, P3 et P4 tenues. P5 tenue, bornée : entre 51 380 410 et 78 217 058 octets ([bornes](j3-transfert.log)). Journaux : [`j3-reposync-extras.log`](j3-reposync-extras.log), [`j3-reposync-metadonnees.log`](j3-reposync-metadonnees.log).
+
+## Prédiction de J4 (écrite le 2026-12-03T09:36:02Z)
+
+Résolution hors ligne contre les métadonnées copiées ([`j3-resolution.log`](j3-resolution.log)) : le témoin `protobuf-compiler` se résout (19 paquets, dont `protobuf-compiler` de CRB et `protobuf` d'AppStream hors de la fermeture), et `nodejs` en 1:16.20.2-8.el9_4 (modules appliqués). Prédiction : avec les rpm de l'instantané complet, la construction de sample-app avec `protobuf-compiler` en dépendance de build passe sans réseau.

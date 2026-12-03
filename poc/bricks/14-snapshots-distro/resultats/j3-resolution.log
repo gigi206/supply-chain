@@ -1,0 +1,20 @@
+# j3-resolution.sh, début 2026-12-03T09:35:06Z
+sortie : ~/.cache/supply-chain-poc/14/j3/resolution-20261203T093506Z
+OK   BaseOS : repomd au sha256 fa6d5054… (relevé du 17/11)
+BaseOS, fichiers du cache : comps-BaseOS.x86_64.xml filelists.xml.gz updateinfo.xml.gz primary.xml.gz repomd.xml repomd.xml.asc 
+## 1. témoin protobuf-compiler, racine vide
+temoin : makecache (signatures des quatre repomd vérifiées par dnf, clé importée avec -y) tenu
+temoin : 19 paquets dans la transaction
+  Operation aborted.
+  par dépôt : appstream 1, baseos 17, crb 1
+  hors de la fermeture de la 05 : 2 sur 19
+  protobuf-compiler-3.14.0-17.el9_7.x86_64 (crb)
+  protobuf-3.14.0-17.el9_7.x86_64 (appstream)
+  premiers hors fermeture : protobuf-compiler-3.14.0-17.el9_7 (crb), protobuf-3.14.0-17.el9_7 (appstream)
+## 2. modules : nodejs
+nodejs : makecache (signatures des quatre repomd vérifiées par dnf, clé importée avec -y) tenu
+nodejs : 48 paquets dans la transaction
+  Operation aborted.
+  nodejs retenu : 1:16.20.2-8.el9_4 (appstream)
+OK   nodejs résolu à la version de la fermeture : le fichier modules est appliqué
+# fin 2026-12-03T09:35:19Z
