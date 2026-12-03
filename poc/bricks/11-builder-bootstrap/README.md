@@ -1,4 +1,4 @@
-# Brique 11 : builder-bootstrap (cadrage à sec)
+# Brique 11 : builder-bootstrap (close le 03/12/2026, avec deux écarts)
 
 Seuil (README racine, ligne 133) : « Toolchain Go StageX reproduite ; images mock et sbuild reconstruites ; **images Tekton, Conforma et Zot reconstruites depuis les sources** (leurs signatures amont ne sont pas vérifiables, voir doc 04 §5) ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -433,3 +433,23 @@ Temps : 3 h 5 min 11 s, pour un seuil de 3 pw à la règle des 2×.
 - les points 6 et 7, renvois hérités et mise en service.
 
 La décision vaut pour les outils amont ; les images mock et sbuild restent jugées sous les lectures 2 et 3.
+
+## Clôture (03/12/2026)
+
+**« Clore avec écarts »**, verbatim : c'est la réponse du propriétaire, reçue à 2026-12-03T16:31:53Z, à la question « Que fait-on de la brique 11 ? ». Close à 2026-12-03T16:32:20Z.
+
+- **Seuil atteint pour les binaires amont**, sous la lecture « Binaire = amont » (point 1) : les binaires des 13 images de Tekton (Chains, 8 de Pipelines, 4 de Triggers) et de Zot sont reconstruits hors réseau depuis leurs étiquettes, **identiques au bit près**.
+- **Deux écarts acceptés** au seuil, par le libellé de l'option choisie :
+  - la clause « Toolchain Go StageX reproduite » n'est pas mesurée ;
+  - Conforma (`ec`) n'est pas reproduit.
+- **Réserves** :
+  - couches de base et données de ko des images de Tekton non reconstruites (point 2 ouvert) ;
+  - une seule construction pour Pipelines, Triggers et Zot (deux pour Chains) ;
+  - provenance de `zui.tgz` et des Go limitée à GitHub, proxy.golang.org et sum.golang.org ;
+  - ni signature ni provenance des reconstructions (action du doc 04, non réécrite) ;
+  - images mock et sbuild mesurées par les 05, 06 et 07d, depuis des amorces non signées ;
+  - journaux hors de Grafana, étapes hors du rejeu de zéro ;
+  - Zot injoignable depuis l'hôte à 15:02Z, non remesuré.
+- **Restent ouverts** : les points 2, 3, 5, 6 et 7 du cadrage. Le point 4 n'est clos qu'en lecture de la session.
+- **Temps** : 3 h 17 min 42 s, de 13:14:19Z à 16:32:01Z (`date -u`), en temps écoulé. Estimation : 1,5 pw ; seuil de la règle des 2× : 3 pw.
+- **Nettoyage** : tous les caches de la brique sous `~/.cache/supply-chain-poc/11` sont effacés. Les modules Go `golang.org/toolchain` go1.27.1, ajoutés au cache de mise par la tâche `outils:go-1.27.1`, restent, comme les autres Go de mise.
