@@ -1,6 +1,10 @@
-# Brique 13b : ORT + ScanCode (ouverte le 03/12/2026, J1 fait)
+# Brique 13b : ORT + ScanCode (ouverte le 03/12/2026, J1 fait, en attente depuis le 03/12/2026)
 
 Seuil (README racine, ligne 132) : « 0 egress hors plateforme ; précision et rappel ≥ 95 % (avec un référent juridique) ». Estimation : 3 pw (règle des 2× : 6 pw).
+
+## En attente (03/12/2026)
+
+« on verra pour les licences plus tard, ce n'est pas la priorité », verbatim : réponse libre du propriétaire, à 2026-12-03T19:37:16Z, à la question « Quelle unité compte-t-on pour précision et rappel dans la 13b (point 2) ? » (choix proposés : expression par composant, licence par composant, licence par fichier, plus tard ; sans recommandation). La brique est mise en attente, ni close ni abandonnée. Ce qui est acquis : cadrage, J1, point 1 (le propriétaire est le référent juridique), corpus du point 2. Restent ouverts : l'unité, la liste des images d'outils, l'agrégation, et les points 3 à 8. Rien n'est installé ; aucune ressource n'est laissée en place (cache de J1 effacé).
 
 ## Ouverture
 
@@ -119,3 +123,4 @@ J1 ne ferme aucun des points 1 à 8. *Lecture de la session* : les verdicts du d
 | 2026-12-03T18:15:16Z | « Lance J1 (Recommandé) » | Je lance J1 de la 13b, le relevé à distance en lecture seule […] ? | J1 fait |
 | 2026-12-03T18:39:24Z | « Moi » | Qui tient le rôle de référent juridique pour la 13b ? […] | Point 1 tranché : le propriétaire est le référent |
 | 2026-12-03T18:44:14Z | « oras v1.3.6, sample-app, deb 1.0.0-4 (07d), Images d'outils » | Sur quel corpus mesure-t-on précision et rappel pour la 13b (point 2) ? […] | Corpus du point 2 tranché ; unité, liste des images et agrégation ouvertes |
+| 2026-12-03T19:37:16Z | « on verra pour les licences plus tard, ce n'est pas la priorité » | Quelle unité compte-t-on pour précision et rappel dans la 13b (point 2) ? […] | Brique mise en attente ; unité non tranchée |
