@@ -216,3 +216,21 @@ C'est la seule mesure relue ici d'un **outil amont reproduit à l'identique** : 
   - posés en couche sur l'image officielle (`8aa1200d…`, [`o4-correctif_image.log`](../19-observabilite/resultats/o4-correctif_image.log)).
 
   Ce n'est pas une reproduction : le code et le Go diffèrent de la release. Le binaire officiel n'y est pas comparé à un binaire reconstruit au même code.
+
+## J2 : reproduire le binaire officiel du contrôleur de Chains v0.29.9 (préparé à sec)
+
+Cible choisie par le propriétaire : « Chains v0.29.9 », verbatim, réponse reçue à 2026-12-03T14:33:27Z à la question « Par quelle cible commence la reconstruction ? ». Ce choix ne vaut que la préparation à sec.
+
+La méthode est celle de Kyverno :
+
+1. lire le binaire officiel dans l'image en service, au miroir Zot ;
+2. le reconstruire au tag, hors réseau, avec le Go et les réglages lus dans son buildinfo ;
+3. comparer les deux binaires.
+
+Script : [`j2-chains.sh`](j2-chains.sh). Prédictions et bancs : [`j2-predictions.md`](resultats/j2-predictions.md).
+
+- **Bancs à sec** : deux bancs, sur un buildinfo fictif, sans lecture de Zot.
+  - La construction tourne hors réseau en 50 s, avec go1.26.10 de mise et les modules embarqués.
+  - Une étiquette locale `v0.29.9` ne change pas la version inscrite (pseudo-version). Cause non établie : c'est un risque connu pour Q4.
+- **Passage** : il attend un accord nommé, parce que l'étape `officiel` lit le vrai Zot (lecture anonyme, aucune écriture).
+- **Ce que J2 ne traite pas** : la clause « Go StageX », l'image de base (`static-base`), Pipelines, Triggers, Zot et Conforma.

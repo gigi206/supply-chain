@@ -1,0 +1,30 @@
+# banc à sec n° 1 (buildinfo FICTIF, sans ligne mod ; aucune lecture de Zot) : copie du journal de construire
+# j2-chains.sh construire, 2026-12-03T14:35:33Z
+OK   Go de l'officiel (go1.26.10) présent en local : toolchain de mise
+réglages lus : -ldflags=[] CGO_ENABLED=[0] -trimpath=[true] vcs=[git] ; autres lignes build :
+  -buildmode=exe
+  vcs=git
+OK   tête 89219ea5443f (étiquette v0.29.9, J1)
+OK   arbre propre (dossiers de banc de la 08 absents du clone)
+go version go1.26.10 linux/amd64
+OK   construit hors réseau
+sha256 reconstruit : 8bc86a271831d2215fb896aebcdfffbeba72c4d721f1ede98a46ee4e642ca8ea
+modules dep déclarés : 306
+# fin construire, 2026-12-03T14:36:23Z
+## buildinfo du binaire du banc
+reconstruit: go1.26.10
+	path	github.com/tektoncd/chains/cmd/controller
+	mod	github.com/tektoncd/chains	v0.0.0-20261022071925-89219ea5443f	
+	=>	github.com/vdemeester/cr-20160607	v1.0.1	
+	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=89219ea5443fe3164715b9a93f7e6fd16d56b38a
+	build	vcs.time=2026-10-22T07:19:25Z
+	build	vcs.modified=false
