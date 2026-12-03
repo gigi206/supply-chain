@@ -40,3 +40,10 @@ Sinon, reposync est retenu, et Pulp est consigné comme mesuré et non retenu da
 
 - **Critère 4 (charge)** : sur l'hôte, une borne de 2 CPU et 6 Gi ne prouve pas que Pulp tient à côté de Forgejo et Zot. On relèvera donc le pic de mémoire de Pulp et de PostgreSQL, et on le comparera à la mémoire libre de `sc-stockage`, qui n'est pas relevée à ce jour. Sans ce relevé, le critère reste « non mesuré ».
 - **Critère 2 (témoin) et condition 3 (modules)** : extras seul ne peut pas les tester. Le témoin est dans CRB, et les modules sont dans AppStream et CRB. Le banc de Pulp ajoutera donc AppStream et CRB en politique `on_demand` (métadonnées sans rpm). BaseOS sera servi par le cache de la 05, comme pour reposync.
+
+## Prédictions du verrouillage des dépendances de Pulp (écrites le 2026-12-03T10:08:13Z, avant le passage)
+
+- **V1** : la résolution aboutit sur des roues seules. Les quinze paquets relevés le 03/12 ont une roue pour CPython 3.13, mais les dépendances transitives n'ont pas été lues : pas de pari ferme. **Cas d'échec** : un paquet sans roue arrête la résolution, rien n'est installé, et il faudra un nouvel accord (compilation, ou autre version).
+- **V2** : toutes les entrées viennent de `files.pythonhosted.org`, avec un sha256.
+- **V3** : le nombre de paquets du verrou dépasse nettement les 49 dépendances directes (Django et ses dépendances, aiohttp…). Pas de chiffre parié.
+- **V4** : peu de roues sont tirées en entier, la plupart des métadonnées étant servies à part. Le cache de pip borne le transfert.

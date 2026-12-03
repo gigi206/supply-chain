@@ -64,3 +64,7 @@
 14 J3 réponse « À surveiller » (PostgreSQL)	2026-12-03T09:56:16Z	heure du message dans le journal de la session
 14 J3 verdict PostgreSQL inscrit	2026-12-03T09:56:40Z	doc 04 §4, projects.tsv, README, docs/03
 14 J3 lectures du lieu	2026-12-03T10:02:06Z	j3-forme-lectures.sh (10:01Z), question « Où tourne le banc de Pulp ? »
+14 J3 réponse « Sur l'hôte »	2026-12-03T10:02:49Z	heure du message dans le journal de la session
+14 J3 lieu inscrit	2026-12-03T10:03:11Z	README, docs/03
+14 J3 verrou préparé	2026-12-03T10:04:02Z	j3-pulp-verrou.sh, banc tenu (10:03:49Z)
+14 J3 verrou repris	2026-12-03T10:08:13Z	banc sur vrai rapport (10:07:53Z), prédictions V1-V4

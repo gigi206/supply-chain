@@ -1,0 +1,20 @@
+# j3-pulp-verrou.sh banc, début 2026-12-03T10:07:53Z
+sortie du banc : ~/.cache/supply-chain-poc/14/j3/verrou-banc-20261203T100753Z ; interfaces : lo 
+venv : ~/.cache/supply-chain-poc/14/j3/pip-outil ; Python 3.13.12 ; pip 25.3
+pip config debug : 0 fichier(s) de configuration présent(s)
+## témoin : sans index, la résolution échoue
+OK   résolution sans index refusée : ERROR: Could not find a version that satisfies the requirement pulpcore==3.125.1 (from versions: none)
+## vrai rapport de pip, hors ligne, sur la roue de pip embarquée
+roues embarquées : pip-25.3-py3-none-any.whl 
+rapport : pip 25.3 ; 1 paquets ; hôtes : file
+verrou : 1 lignes
+OK   rapport réel de pip 25.3 : sha256 lu sous archive_info.hashes (pip==25.3 --hash=sha256:9655943313a94722…)
+## lecture de rapports fabriqués
+rapport : pip 25.3 ; 1 paquets ; hôtes : files.pythonhosted.org
+verrou : 1 lignes
+OK   rapport valide : verrou écrit
+OK   sans-hash refusé : KO   b 2 : pas de sha256
+OK   ailleurs refusé : KO   c 3 : adresse https://ailleurs.example/c-3-py3-none-any.whl
+OK   source refusé : KO   d 4 : pas une roue (d-4.tar.gz)
+OK   banc tenu
+# fin 2026-12-03T10:07:54Z

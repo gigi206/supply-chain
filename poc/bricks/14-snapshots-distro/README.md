@@ -513,3 +513,25 @@ Lectures sans accord ni réseau ([`j3-forme-lectures.sh`](j3-forme-lectures.sh),
 - **Renoncer à Pulp** : reposync est retenu sur les résultats de J3, et Pulp est consigné comme non mesuré, avec le prix ci-dessus.
 
 Chaque étape suivante aura son propre accord nommé : le fichier de verrouillage de pip (résolution en ligne), les téléchargements, l'installation, puis la synchronisation.
+
+**Lieu du banc de Pulp retenu** (2026-12-03T10:03:11Z) : **sur l'hôte**, sur « Sur l'hôte », verbatim, réponse reçue à 2026-12-03T10:02:49Z à la question « Où tourne le banc de Pulp ? ».
+- Pulp ira dans un venv sous `~/.cache`, sans sudo.
+- PostgreSQL 18.6 d'Ubuntu demandera une installation système (sudo), à l'écoute de `localhost` seulement.
+- L'ensemble sera borné à 2 CPU et 6 Gi par `systemd-run --user`.
+- Prix annoncé dans la question : 18.6 tourne avant les correctifs du 12/11 ; la cohabitation avec Forgejo et Zot n'est pas mesurée ; Pulp serait installé une seconde fois sur `sc-stockage` s'il était retenu.
+- Étapes suivantes, chacune sous accord nommé : le verrouillage des dépendances par pip, les téléchargements, l'installation de PostgreSQL (sudo), celle de Pulp, puis la synchronisation.
+
+**Verrouillage des dépendances préparé** (note reprise à 2026-12-03T10:08:13Z après relecture du conseiller ; [`j3-pulp-verrou.sh`](j3-pulp-verrou.sh)) :
+- **Méthode** : le résolveur de pip (`install --dry-run --report`), sur des roues seules et sans compilation. Rien n'est installé. Le résultat est un verrou « nom==version --hash=sha256:… » tiré du rapport, recopié dans `resultats/`.
+- **Ce que le verrou garantit** : en essai à blanc, pip peut lire les métadonnées d'une roue sans la tirer. Le sha256 est alors celui que l'index déclare. **Le verrou épingle ; c'est l'étape de téléchargement qui vérifiera.**
+- **Portée** : il vaut pour le Python 3.13.12 de mise et la glibc de cet hôte, pas pour `sc-stockage`.
+- **Outil** : un venv sous `~/.cache/supply-chain-poc/14/j3/pip-outil`. Le banc l'a déjà créé, hors ligne, avec le pip 25.3 embarqué ; on le retire en effaçant le dossier.
+- **Isolation** : `--isolated` écarte fichiers de configuration et variables d'environnement, et `--no-input` et `--disable-pip-version-check` sont passés en options. `pip config debug` ne trouve aucun fichier de configuration, et il n'y a pas de `~/.netrc` : pip n'envoie aucun identifiant.
+- **Réseau et cache** : index explicite `https://pypi.org/simple`, cache sous le dossier de sortie (pas `~/.cache/pip`), `timeout` de 1 800 s.
+- **Hôtes** : `pypi.org` (index) et `files.pythonhosted.org` (métadonnées des roues, ou roue entière quand l'index ne sert pas ses métadonnées à part). Aucun plafond ; le cache relevé après coup bornera le transfert.
+- **Contrôles** : le verrou refuse toute entrée sans sha256, hors de `files.pythonhosted.org` ou qui n'est pas une roue.
+- **Banc hors ligne tenu** ([journal](resultats/j3-pulp-verrou-banc.log)) :
+  - la résolution échoue sans index ;
+  - un vrai rapport de pip 25.3, produit hors ligne sur sa propre roue, est lu par la même fonction, avec le sha256 sous `archive_info.hashes` ;
+  - trois rapports fabriqués fautifs sont refusés.
+- **Avant l'installation** : le verrou sera la première liste complète de ce que Pulp fait tourner. Seuls pulpcore et pulp_rpm y ont un verdict au doc 04. Cette question sera posée avant l'accord d'installation.
