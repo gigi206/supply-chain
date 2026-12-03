@@ -252,3 +252,17 @@ J1 a tourné sur « Lance J1 », en lecture seule ; verdicts et erratum dans [j1
 **Mots du propriétaire**, tels quels : « non on developpe dans un langage qui télécharge les dépendances comme le fait hermeto et génère les depndances comme le fait hermeto / on utilise pas syft ou autre ».
 
 **Effets**, détaillés dans l'additif de même heure de l'ADR 0009 : options O1 et O2 écartées, restent O3 et O4 ; plus de générateur ni de lecteur tiers (Syft, Trivy, scalibr, `cyclonedx-gomod`, `pnpm sbom`…) ; la moitié S est écrite par l'outil depuis le verrou, les manifestes et les métadonnées. La section 4 (« Générateur mesuré ») ne sert plus que de point de comparaison ; ses colonnes « Repli » deviennent la voie principale. Question reportée : la règle de choix du langage, qui ne porte plus sur des lecteurs tiers.
+
+## Additif du 2026-12-03T23:55:03Z : troisième pièce, l'environnement de construction
+
+**Mots du propriétaire**, tels quels : « hermeto permet aussi de creer l'environnement pour que le binaire trouve ses dépendances il me semble ».
+
+**Vérifié dans Hermeto 0.64.0** (copie contrôlée du corpus, lecture seule) : à côté de `fetch-deps`, deux commandes, `generate-env` (« Generate the environment variables needed to use the fetched dependencies », `interface/cli.py`, l. 437 à 463) et `inject-files` (« Inject the project files needed to use the fetched dependencies », l. 464 et suivantes). Relevé par motifs dans les backends :
+- **variables d'environnement** : pip (`PIP_FIND_LINKS`, `PIP_NO_INDEX`, `CARGO_HOME` pour le Rust), uv (`UV_OFFLINE`, `UV_FIND_LINKS`, `UV_FROZEN`, `UV_NO_BINARY`), bundler (`BUNDLE_APP_CONFIG`, `GIT_CONFIG_COUNT`), pnpm (`PNPM_CONFIG_TRUST_LOCKFILE`), Maven (`MAVEN_ARGS`), yarn 1 (`YARN_YARN_OFFLINE_MIRROR…`), yarn berry (`YARN_ENABLE_MIRROR`, `YARN_GLOBAL_FOLDER`…), Go (non relevé par ce motif ; d'après la brique Konflux : `GOMODCACHE`, `GOPROXY=file://…`, `GOSUMDB=off`) ;
+- **fichiers réécrits** (`ProjectFile`) : npm (verrou), pnpm, yarn, cargo (`config.py`), pip, uv, bundler, Maven. Le détail de chaque réécriture n'est pas lu.
+
+**Sur la plateforme** (principale, `claude/focused-fermi-ul5y20`, lue par `git grep`) : aucune tâche en service n'appelle `generate-env` ni `inject-files`. Chaque consommateur écrit son propre environnement Go : `GOPROXY=file://…` sur la fermeture et `GOMODCACHE` neuf (`03-deps-closure/traefik.sh`, l. 59 et 60), `GOPROXY=off` avec `GOMODCACHE` (05 `preparer-rpm.signee.yaml`, l. 122 ; 06 `preparer-deb.signee.yaml`, l. 136). Le banc Nix de référence appelle `inject-files` mais écarte `generate-env` pour Go : cet environnement fait de la fermeture le `GOMODCACHE`, « que Go croit sans revérifier », et le banc B y a fait passer un zip altéré (`nix/reference/hermeto.sh`, l. 41 à 44 ; `konflux/resultats/README.md`, l. 160). La règle retenue : la fermeture servie en `GOPROXY` en lecture seule, caches neufs à chaque construction.
+
+**`fermer.py`** n'a qu'une pièce de ce genre : `--deballer` (dépôts git nus et réglage git `insteadOf`, l. 5 et 433). Il n'écrit ni variables ni fichiers réécrits pour les autres types.
+
+**Effet sur le cadrage** : l'outil a trois pièces, pas deux : **R** (récupérer et contrôler), **S** (SBOM), **E** (environnement de construction : variables et fichiers réécrits pour que la construction hors réseau trouve la fermeture). E est à écrire dans les deux langages. Pour Go, la règle mesurée de la plateforme (`GOPROXY` en lecture seule) est la référence, pas l'environnement de Hermeto.
