@@ -61,12 +61,19 @@ Journaux : [`j4-avant.log`](j4-avant.log), [`j4-pose.log`](j4-pose.log), [`j4-me
 | P3 | **Tenue** | `uname -r` rend `6.18.56` sous les deux handlers |
 | P4 | **Tenue** | `/opt/kata` conforme au manifeste avant la pose, après la pose et après le retrait |
 | P5 | **Tenue** | Section `kata` de `crictl info` identique avant et après la pose, puis après le retrait (`ConfigPath` de `/opt/kata`, `PodAnnotations` vide) |
-| P6 | **Tenue** | Aucun PipelineRun actif ni pod hors DaemonSet sur `sc-build` aux deux suspensions ; `sc-build` `Ready` 23 s après le premier redémarrage de `rke2-agent`, 22 s après le second |
-| P7 | **Tenue** | Après le retrait : `kata-essai` absent de `crictl info`, RuntimeClass absente, dossier d'essai effacé (0), seul `kata.toml` reste en fichier d'appoint, `/opt/kata` conforme, pod 4 sous `kata` en `6.18.56` sans BTF |
-| P8 | **Non tranchée** | Grafana injoignable depuis l'hôte (`192.168.161.13:3001`, « Could not connect to server », trois fois) : aucun compte lu. Les pods ont pourtant tiré leur image de Zot, sur la même VM, depuis `sc-build`. Cause non établie ; Zot était déjà injoignable depuis l'hôte le 03/12 à 15:02Z. Le script a rendu le code 0 malgré cet échec : la valeur « illisible » n'est pas comptée comme un échec |
+| P6 | **Tenue** | Aucun PipelineRun actif ni pod hors DaemonSet sur `sc-build` aux deux suspensions. *Additif* : aucun PipelineRun créé dans `builds` entre 22:25Z et 22:30Z (lecture `kubectl` après le passage ; `el-forgejo` n'était pas arrêté) ; `sc-build` `Ready` 23 s après le premier redémarrage de `rke2-agent`, 22 s après le second |
+| P7 | **Tenue** | Après le retrait : `kata-essai` absent de `crictl info`, RuntimeClass absente, dossier d'essai effacé (0), seul `kata.toml` reste en fichier d'appoint, `/opt/kata` conforme, pod 4 sous `kata` en `6.18.56` sans BTF. *Additif* (lecture `kubectl` après le passage) : `rattrapage` a `spec.suspend` à `false`, aucun pod `j4-` ne reste dans `builds` |
+| P8 | **Non tranchée** | Grafana injoignable depuis l'hôte (`192.168.161.13:3001`, « Could not connect to server », trois fois) : aucun compte lu. *Additif (lecture `kubectl` hors liste, après le passage, 22:32Z)* : **le nœud `sc-stockage`, qui porte Zot, Grafana et Loki, est `Ready=Unknown` (`NodeStatusUnknown`) depuis 2026-12-02T07:11:39Z ; dernier signal du kubelet à 07:05:59Z.** Les pods de J4 n'ont donc pas tiré leur image de Zot : leurs Events ne comptent aucun `Pulling`, l'image était déjà sur `sc-build`. Zot était injoignable depuis l'hôte le 03/12 à 15:02Z, ce qui va dans le même sens. Cause non établie (aucun ssh). Le script a rendu le code 0 malgré cet échec : la valeur « illisible » n'est pas comptée comme un échec |
 | P9 | **Tenue** | `-kernel` de QEMU : `/var/lib/kata-essai/vmlinux-6.18.56-208-debug` pour le pod 3, `/opt/kata/share/kata-containers/vmlinux-6.18.56-208` pour les pods 1, 2 et 4 ; un seul processus QEMU par bac à sable à chaque lecture |
 
 **Autres mesures** : 1 vCPU sous les deux handlers ; `MemTotal` de 188356 kB sous le `-debug`, contre 196852 kB sous le noyau posé (8496 kB de moins). Empreintes posées : noyau `a0272010e327…`, configuration d'essai `f74f440ff108…`.
+
+**Écarts** :
+
+- `shellcheck` a tourné sur le script avant le commit, sans être annoncé (binaire installé) ;
+- le `test -s` sur l'archive du cache a tourné avant l'accord ;
+- l'étape `mesure` rend le code 0 alors que P8 n'a pas été lue ;
+- les lectures `kubectl` des additifs (Events comptés par raison, PipelineRuns, CronJob, nœuds) sont hors liste, annoncées dans le tour où elles ont tourné, sans accord. La reprise de la lecture de Loki n'est pas faite : `sc-stockage` ne répond pas au cluster.
 
 *Lectures de la session* :
 
