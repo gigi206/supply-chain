@@ -59,7 +59,7 @@ J=$HOME/.cache/supply-chain-poc/14/j3
 META=$(find "$J" -maxdepth 1 -type d -name 'reseau-meta-*' | sort | tail -1)
 EXTRAS=$(find "$J" -maxdepth 1 -type d -name 'reseau-extras-*' | sort | tail -1)/copie/extras
 LISTE=$repo/poc/bricks/05-rpm-mock/resultats/m4b-liste.txt
-O=$J/archive-banc-$(date -u +%Y%m%dT%H%M%SZ)
+O=${ARCHIVE_O:-$J/archive-banc-$(date -u +%Y%m%dT%H%M%SZ)}
 echo "# j3-archive-banc.sh, début $(date -u +%FT%TZ)"
 echo "sortie : $(court "$O")"
 echo "zot : $(sha256sum "$ZOT" | cut -c1-16)… ; oras : $(sha256sum "$ORAS" | cut -c1-16)… ; liste : $(sha256sum "$LISTE" | cut -c1-16)…"

@@ -104,3 +104,41 @@ Passage du 2026-12-03T11:05:30Z au 2026-12-03T11:06:02Z ([journal](j3-archive-ba
 - **R4 tenue sur le fond, en KO à la lettre** : `protobuf-compiler` est résolu, puis refusé au téléchargement sur les deux seuls rpm absents (« Error opening /mnt/appstream/Packages/p/protobuf-3.14.0-17… » et « …/crb/Packages/p/protobuf-compiler-3.14.0-17… : No such file or directory »). La transaction compte **18 paquets, et non 19**. Cause mesurée : ce banc pose `install_weak_deps=0`, que `j3-resolution.sh` ne posait pas. La seule différence entre les deux transactions est `glibc-gconv-extra`, rangé par dnf sous « Installing weak dependencies » dans `j3-resolution.log`. La prédiction n'est pas réécrite.
 - **R5 tenue** : contre le repodata recalculé de la 05, « No match for argument: protobuf-compiler ».
 - **R6 tenue** : « repomd.xml GPG signature verification error: Bad GPG signature » sur le repomd.xml d'AppStream altéré d'un octet.
+
+## Prédictions de J4 sur l'hôte (écrites le 2026-12-03T11:58:48Z, avant le passage)
+
+Script [`j4-hote.sh`](../j4-hote.sh), sans réseau et sans accord. Il rejoue d'abord le banc de l'archive ([`j3-archive-banc.sh`](../j3-archive-banc.sh)), puis construit sample-app dans la racine que R3 installe depuis l'archive restaurée.
+
+**Sources** : celles de `~/.cache/supply-chain-poc/packaging/`, contrôlées par son `SHA256SUMS` (`sample-app-1.0.0.tar.gz` `07521c1e…`, `sample-app.spec` `918a83f5…`). Ce sont celles que `s1.sh` livre à M3 (`PKG`, ligne 180). Les macros de mock de la 05 (`s1.sh`, lignes 467 à 470) sont passées à `rpmbuild` : `_buildhost`, `source_date_epoch_from_changelog`, `use_source_date_epoch_as_buildtime` et `clamp_mtime_to_source_date_epoch`.
+
+- **H1, chaîne de l'archive** : R1 à R6 donnent les mêmes résultats qu'au banc de J3, R4 compris à 18 paquets.
+- **H2, construction** : dans la racine installée depuis l'archive, sans réseau, `rpmbuild -bs` puis `rpmbuild --rebuild` rendent le code 0. On obtient `sample-app-1.0.0-2.el9.src.rpm` et `sample-app-1.0.0-2.el9.x86_64.rpm`, avec `BUILDHOST` à `reproducible` et `BUILDTIME` à 1794787200, comme M3.
+- **H3, comparaison à M3** : pas de pari. Les sha256 du src.rpm, du rpm et du binaire `sample-app` qu'il contient sont relevés et comparés à ceux de M3 (`s1-m3_build1.log` : src.rpm `c802e60a…`, rpm `864d55f4…`).
+- **H4, témoin négatif** : une copie du spec, avec `BuildRequires: protobuf-compiler` en plus, passée à `dnf builddep` contre l'archive dans la même racine. La résolution aboutit, puis le téléchargement est refusé sur `protobuf` et `protobuf-compiler`. `rpmbuild` sur cette copie s'arrête sur « Failed build dependencies ».
+
+**Ce qu'un KO change** :
+- H2 en KO à cause d'un paquet manquant dans la racine : le verrou de la 05 ne suffit pas sans mock. L'écart sera relevé et classé.
+- H2 en KO sur une limite de l'espace de noms sans privilège : c'est une limite du banc, à classer comme telle.
+- H3 n'a pas d'issue KO. Un écart sera expliqué, en premier par le diff des en-têtes rpm.
+
+### Premier passage de J4 (2026-12-03T11:59:56Z à 12:00:44Z) et ajout écrit avant le second (le 2026-12-03T12:01:17Z)
+
+[Journal du premier passage](j4-hote-passage1.log) :
+- H1 et H2 sont tenues.
+- H3 : le rpm diffère de M3 (`153ce6ca…` contre `864d55f4…`), mais les 7 fichiers de la charge utile ont les mêmes sha256, binaire `sample-app` compris, et `PAYLOADDIGEST` est égal. La comparaison des en-têtes (`rpm -qp --xml`) ne trouve qu'une balise de différence : `Cookie` (« reproducible 1794787200 »), présente chez nous et absente chez M3. Les autres écarts (`Sha1header`, `Sha256header`, `Sigmd5`, `Sigsize`) en découlent. Explication, lue et non mesurée : `rpmbuild --rebuild` pose `Cookie`, alors que mock installe le src.rpm puis construit le spec par `-bb`.
+- H4 : `dnf builddep` résout `protobuf` et `protobuf-compiler`, puis le téléchargement est refusé, comme prédit. Mais `rpmbuild -bb` du spec témoin échoue sur « Bad source » et non sur les dépendances de build : `--rebuild` avait effacé les sources. **C'est une erreur du script**, et la vérification des dépendances par rpmbuild n'a pas été mesurée.
+
+**Ajouts pour le second passage** :
+- **H3b** : le src.rpm produit est installé (`rpm -i`) dans un second `_topdir`, puis construit par `rpmbuild -bb`, comme le fait mock. Le rpm obtenu est **égal à celui de M3** (`864d55f4…`).
+- Le spec témoin reçoit de nouveau l'archive de sources avant `rpmbuild -bb`. H4 est inchangée.
+
+### Résultat du second passage (relevé le 2026-12-03T12:02:51Z)
+
+Passage du 2026-12-03T12:01:31Z au 2026-12-03T12:02:29Z ([journal](j4-hote.log)), sans réseau (garde-fou `lo` seul dans chaque espace de noms).
+
+- **H1 tenue** : R1, R2, R3, R5 et R6 sont tenues, et R4 donne de nouveau 18 paquets (en KO à la lettre, comme au banc de J3).
+- **H2 tenue** : `rpmbuild -bs` puis `--rebuild` rendent le code 0 (8 s pour la construction). `BUILDHOST` vaut `reproducible` et `BUILDTIME` 1794787200.
+- **H3** : par `--rebuild`, le src.rpm (`d3c54cf6…`) et le rpm (`153ce6ca…`) diffèrent de M3. La charge utile est la même : 7 fichiers aux mêmes sha256, binaire `sample-app` compris, et le même `PAYLOADDIGEST`.
+- **H3b tenue** : avec `rpm -i` du src.rpm puis `rpmbuild -bb`, le rpm est **égal à celui de M3, bit à bit** (`864d55f486f423ce…`). L'écart de H3 tenait donc à la balise `Cookie` posée par `--rebuild`.
+- **H4 tenue** : `rpmbuild -bb` du spec témoin s'arrête avec le code 11 (« Failed build dependencies: protobuf-compiler is needed »). `dnf builddep` contre l'archive résout `protobuf-compiler` et `protobuf`, puis refuse le téléchargement des deux rpm absents.
+- **Non comparé** : le src.rpm de M3 (`c802e60a…`), absent de l'hôte. Le src.rpm de H3b n'a pas été relevé.

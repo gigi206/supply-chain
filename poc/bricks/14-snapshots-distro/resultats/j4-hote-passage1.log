@@ -1,0 +1,58 @@
+# j4-hote.sh, début 2026-12-03T11:59:56Z
+sortie : ~/.cache/supply-chain-poc/14/j4/hote-20261203T115956Z
+sources : sample-app-1.0.0.tar.gz: OK
+sources : sample-app.spec: OK
+sources : 07521c1e60cdbed8 918a83f592c31d32 (tar.gz, spec)
+rpm de M3 : 864d55f4… (s1-m3_build1.log)
+## 1. H1 : chaîne de l'archive (j3-archive-banc.sh)
+  OK   R1 : 222 rpm sur 222 replacés au location href du primary signé, sha256 du primary = liste = fichier ; appstream 93, baseos 129
+  OK   R2 : 260 fichiers restaurés, mêmes chemins et mêmes sha256 (liste fca7abb677ac619e…)
+  installe : makecache tenu ; dnf code 0 ; 222 paquets dans la transaction
+  installe : 19 s
+  OK   R3 : racine de 222 paquets et la clé gpg-pubkey, signatures vérifiées (gpgcheck=1), tirés de l'archive
+  temoin : makecache tenu ; dnf code 1 ; 18 paquets dans la transaction
+  KO   R4 : protobuf 2 ligne(s), erreurs citant protobuf 2
+  inverse : makecache tenu ; dnf code 1 ; 0 paquets dans la transaction
+  OK   R5 : contre le repodata recalculé de la 05, protobuf-compiler non résolu (No match for argument: protobuf-compiler)
+  altere : makecache EN ÉCHEC ; dnf code 1 ; 0 paquets dans la transaction
+  OK   R6 : repomd.xml altéré, signature refusée par dnf
+## 2. H2 : construction dans la racine installée depuis l'archive
+rpmbuild bs : code 0 en 0 s
+rpmbuild rebuild : code 0 en 7 s
+en-tête : sample-app-1.0.0-2.el9.x86_64.rpm reproducible 1794787200
+en-tête : sample-app-1.0.0-2.el9.x86_64.rpm reproducible 1794787200
+produit : sample-app-1.0.0-2.el9.src.rpm sha256 d3c54cf6849b4ae8146dad5a103d8f228d5d448f1cafef92e9080e62b8ec3624
+produit : sample-app-1.0.0-2.el9.x86_64.rpm sha256 153ce6ca62dc01b3b9d06c1d9ad88469bcc4c436fbf36f0805b3e603e608c0a4
+OK   H2 : construit sans réseau depuis l'archive, BUILDHOST reproducible, BUILDTIME 1794787200
+## 3. H3 : comparaison à M3
+src.rpm : différent de M3 (c802e60a…), d3c54cf6849b4ae8…
+rpm : différent de M3 (864d55f4…), 153ce6ca62dc01b3…
+fichier (nôtre | M3) : ./usr/bin/sample-app 4da415564c448a52 4da415564c448a52
+fichier (nôtre | M3) : ./usr/share/licenses/sample-app/Apache-2.0.txt 074e6e32c86a4c0e 074e6e32c86a4c0e
+fichier (nôtre | M3) : ./usr/share/licenses/sample-app/LICENSE a2d51b7515acfaff a2d51b7515acfaff
+fichier (nôtre | M3) : ./usr/share/licenses/sample-app/LICENSE.md 8e3a3f82f59a6095 8e3a3f82f59a6095
+fichier (nôtre | M3) : ./usr/share/licenses/sample-app/golang-LICENSE 911f8f5782931320 911f8f5782931320
+fichier (nôtre | M3) : ./usr/share/licenses/sample-app/golang-NOTICES b55ad0c8a612da46 b55ad0c8a612da46
+fichier (nôtre | M3) : ./usr/share/licenses/sample-app/golang-PATENTS 96f408bfae65bf13 96f408bfae65bf13
+--- fichiers m3 7 ; nôtres 7
+fichiers m3 7 ; nôtres 7
+champ (nôtre | M3) : BUILDHOST reproducible | reproducible
+champ (nôtre | M3) : BUILDTIME 1794787200 | 1794787200
+champ (nôtre | M3) : PAYLOADDIGEST 7042078a036784231d30791be9a8abc4b1622a9d | 7042078a036784231d30791be9a8abc4b1622a9d
+champ (nôtre | M3) : SIGMD5 4fb5290c60d6d3757c167bb6f064c28e | 30cec3d90473ff36044f6a52d45da9ac
+champ (nôtre | M3) : SHA256HEADER 5c618a17e41a20d5a627696b4afd83ce18cdf6fd | 7d4d47e7ea5440de29072ad2ac7a40a22f550dd6
+champ (nôtre | M3) : SIZE 5997311 | 5997311
+champ (nôtre | M3) : ARCHIVESIZE 5998668 | 5998668
+champ (nôtre | M3) : RPMVERSION 4.16.1.3 | 4.16.1.3
+champ (nôtre | M3) : OPTFLAGS -O2 -flto=auto -ffat-lto-objects -fexcep | -O2 -flto=auto -ffat-lto-objects -fexcep
+champ (nôtre | M3) : PLATFORM x86_64-redhat-linux-gnu | x86_64-redhat-linux-gnu
+## 4. H4 : témoin négatif
+rpmbuild -bb du spec témoin : code 1
+dnf builddep : dnf code 1 ; 2 paquets dans la transaction
+  protobuf-compiler-3.14.0-17.el9_7 (crb)
+  protobuf-3.14.0-17.el9_7 (appstream)
+  Error opening /mnt/appstream/Packages/p/protobuf-3.14.0-17.el9_7.x86_64.rpm: No such file or directory
+  Error opening /mnt/crb/Packages/p/protobuf-compiler-3.14.0-17.el9_7.x86_64.rpm: No such file or directory
+  Error: Some packages from local repository have incorrect checksum
+KO   H4 : erreurs d'ouverture citant protobuf 2
+# fin 2026-12-03T12:00:44Z

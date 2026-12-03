@@ -727,3 +727,24 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 **Commun aux trois lieux** : la moitié positive du témoin (`protobuf-compiler` tiré une fois en ligne, puis installé ou construit sans réseau) demande les 2 rpm du vault, donc un accord nommé. Les 17,00 Mo de métadonnées absents pour BaseOS y seront joints.
 
 **Question au propriétaire** (« Où se joue J4 ? ») : **Hôte** (recommandé : le seul lieu sans accord ; les deux autres ajoutent une écriture dans le vrai Zot et un pod pour rejouer M3 après une mise à plat), **Pod de `s1.sh`**, ou **Tâches signées**.
+
+**Lieu de J4 retenu** (2026-12-03T11:57:45Z) : **Hôte**, sur « Hôte », verbatim, réponse reçue à 2026-12-03T11:57:27Z à la question « Où se joue J4 ? ».
+- J4 se joue sur l'hôte, sans réseau et sans accord. La racine est installée depuis l'archive restaurée, puis sample-app y est construit par `rpmbuild`.
+- Restent en réserve : mock contre l'archive, la chaîne signée et l'écriture dans le vrai Zot. Aucune comparaison aux sha256 de M3 n'est prédite.
+- La moitié positive du témoin (2 rpm du vault, plus les 17,00 Mo de BaseOS) reste soumise à un accord nommé.
+
+## J4 : construction sur l'hôte depuis l'archive (note de 2026-12-03T12:02:51Z)
+
+[Script](j4-hote.sh), [journal](resultats/j4-hote.log), [premier passage](resultats/j4-hote-passage1.log), prédictions H1 à H4 et H3b écrites avant les passages ([prédictions](resultats/j3-predictions.md)). Sans réseau, sans accord, rien d'installé sur l'hôte.
+
+- **La chaîne complète tient sans réseau** : archive assemblée et contrôlée contre les métadonnées signées de Rocky, aller et retour dans un Zot jetable, racine de 222 paquets installée par dnf avec `repo_gpgcheck=1` et `gpgcheck=1`, puis construction de sample-app dans cette racine.
+- **Le rpm est identique bit à bit à celui de M3** (`864d55f4…`), si l'on construit comme mock : `rpm -i` du src.rpm, puis `rpmbuild -bb` avec les quatre macros de la 05. Avec `rpmbuild --rebuild`, seule la balise `Cookie` de l'en-tête diffère ; la charge utile est la même.
+- **Le témoin négatif tient** : avec `protobuf-compiler` ajouté aux dépendances de build, rpmbuild refuse de construire. dnf le résout contre l'archive, puis refuse le téléchargement de ses deux rpm absents.
+- **Premier passage** : H4 y avait échoué sur « Bad source », parce que `--rebuild` efface les sources. C'était une erreur du script, corrigée avant le second passage.
+- **Correction d'une affirmation précédente** : les sources citées dans la préparation de J4 (`a1ab6c08…`, `085a149d…`, sous `banc-m3/pkg/`) sont des **fichiers factices de banc** (le spec contient « spec factice »). Leur contrôle par `SHA256SUMS.s1` ne portait que sur ces fichiers. Les vraies sources sont dans `~/.cache/supply-chain-poc/packaging/` (`07521c1e…`, `918a83f5…`), contrôlées par son `SHA256SUMS`. Ce sont celles que `s1.sh` livre à M3 (`PKG`, ligne 180), dont le journal relève « sources livrées : rc 0 ».
+- **Ce qui reste en réserve** :
+  - mock contre l'archive : mock hermétique exige un dépôt à plat (`install *`) ;
+  - la chaîne signée et le vrai Zot ;
+  - la moitié positive du témoin (2 rpm du vault, accord nommé, avec les 17,00 Mo de BaseOS) ;
+  - le cumul de plusieurs verrous dans l'archive, et la rétention de Zot (`keepTags` absent).
+- **Restes** : le dossier du passage a été effacé une fois les mesures archivées.
