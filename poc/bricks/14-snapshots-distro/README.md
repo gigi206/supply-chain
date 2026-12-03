@@ -781,3 +781,14 @@ Sur « Lance le témoin », verbatim, réponse reçue à 2026-12-03T12:17:17Z ([
 **Temps de la 14** (note de 2026-12-03T12:22:20Z) : 4 h 36 min 19 s, d'après les heures extrêmes du chrono de chaque jour (35 min 3 s le 02/12, de 21:56:01Z à 22:31:04Z ; 4 h 1 min 16 s le 03/12, de 08:18:16Z à 12:19:32Z). Les attentes des réponses du propriétaire sont comprises, comme dans le calcul précédent. La règle des 2× est à 4 pw.
 
 **Suite** : J5, rédaction de l'ADR 0002.
+
+## J5 : ADR 0002 rédigé (note de 2026-12-03T12:39:35Z)
+
+[ADR 0002](../../../docs/adr/0002-snapshots-distro.md), statut **Proposé**. Le conseiller a relu le plan avant la rédaction.
+- **Décision proposée, rpm seul** : archive de l'utilisé dans Zot, faite des métadonnées signées de Rocky (un artefact par dépôt) et des rpm de chaque verrou (un artefact par verrou, cumulés). Une dépendance nouvelle est tirée une fois du vault public, par une liste fermée contrôlée contre le jeu signé.
+- **Candidats** : Pulp arrêté par décision, jamais installé ni comparé sur les conditions 1 à 4 ; aptly jamais au banc ; complet compté hors ligne (74,11 Go, 13 579 rpm), jamais téléchargé ; le rôle de reposync n'est pas tranché.
+- **Pas de grille chiffrée** : l'ADR 0000 n'en fixe aucune pour ce choix.
+- **Rien n'est en service**, et l'ADR le dit : vrai Zot vide, aucun script durable d'assemblage, mock et chaîne signée non joués.
+- **Non fixés** : étiquette du verrou (deux schémas), rétention dans Zot, renouvellement des métadonnées, qui tire une dépendance nouvelle.
+- **Questions ouvertes** : Athens ou `pulp_go` et devpi (doc 00, lignes 234 et 235) ; le schéma du doc 02 (ligne 40), non réécrit avant l'acceptation.
+- **Suite** : acceptation par le propriétaire. Accepter l'ADR ne clôt pas la brique.
