@@ -1,0 +1,126 @@
+# complément local de J2, 2026-12-03T20:52:05Z : lignes retenues par j2-releve.sh (cache lignes.txt), pages docs/content/en/docs/installation/*, sans requête réseau
+docs/content/en/docs/installation/configuration.md:28 :   -v /sys/kernel:/sys/kernel \
+docs/content/en/docs/installation/configuration.md:71 :   -v /sys/kernel:/sys/kernel \
+docs/content/en/docs/installation/container.md:19 :     -v /sys/kernel/btf/vmlinux:/var/lib/tetragon/btf \
+docs/content/en/docs/installation/container.md:33 :    -v /sys/kernel/btf/vmlinux:/var/lib/tetragon/btf \
+docs/content/en/docs/installation/container.md:38 : If Tetragon does not start due to BTF issues, please refer to the
+docs/content/en/docs/installation/container.md:39 : [corresponding question in the FAQ]({{< ref "/docs/installation/faq#tetragon-failed-to-start-complaining-about-a-missing-btf-file" >}})
+docs/content/en/docs/installation/container.md:53 :         -v /sys/kernel:/sys/kernel \
+docs/content/en/docs/installation/container.md:67 :         -v /sys/kernel:/sys/kernel \
+docs/content/en/docs/installation/container.md:82 :         -v /sys/kernel:/sys/kernel \
+docs/content/en/docs/installation/faq.md:8 : ### What is the minimum Linux kernel version to run Tetragon?
+docs/content/en/docs/installation/faq.md:10 : Tetragon needs Linux kernel version 4.19 or greater.
+docs/content/en/docs/installation/faq.md:12 : We currently run tests on stable long-term support kernels 4.19, 5.4, 5.10,
+docs/content/en/docs/installation/faq.md:14 : for up to date information. Not all Tetragon features work with older kernel
+docs/content/en/docs/installation/faq.md:16 : kernel possible to get the most out of Tetragon's features.
+docs/content/en/docs/installation/faq.md:19 : For arm64 kernels 4.19 and 5.4, some features, like reading exec arguments,
+docs/content/en/docs/installation/faq.md:21 : [kernel bug]([lien masqué]).
+docs/content/en/docs/installation/faq.md:22 : The bug fix was rejected from stable kernels by maintainers. For full
+docs/content/en/docs/installation/faq.md:23 : functionality on arm64, we recommend using kernel 5.10 or later.
+docs/content/en/docs/installation/faq.md:26 : Note that Tetragon needs [BTF support]({{< ref "/docs/installation/faq#tetragon-failed-to-start-complaining-about-a-missing-btf-file">}})
+docs/content/en/docs/installation/faq.md:27 : which might take some work on older kernels.
+docs/content/en/docs/installation/faq.md:29 : ### What are the Linux kernel configuration options needed to run Tetragon?
+docs/content/en/docs/installation/faq.md:31 : Tetragon requires specific kernel configuration options to function properly.
+docs/content/en/docs/installation/faq.md:32 : You can verify your kernel configuration and runtime capabilities using the
+docs/content/en/docs/installation/faq.md:35 : #### Check kernel configuration with `tetra probe config`
+docs/content/en/docs/installation/faq.md:37 : As a first step to verify your kernel configuration, you can use the
+docs/content/en/docs/installation/faq.md:38 : `tetra probe config` command. This will output a list of detected kernel
+docs/content/en/docs/installation/faq.md:39 : features relevant to Tetragon. Missing features can indicate that your kernel
+docs/content/en/docs/installation/faq.md:50 : CONFIG_AUDITSYSCALL:y
+docs/content/en/docs/installation/faq.md:51 : CONFIG_BPF:y
+docs/content/en/docs/installation/faq.md:52 : CONFIG_BPF_EVENTS:y
+docs/content/en/docs/installation/faq.md:53 : CONFIG_BPF_JIT:y
+docs/content/en/docs/installation/faq.md:54 : CONFIG_BPF_JIT_DEFAULT_ON:y
+docs/content/en/docs/installation/faq.md:55 : CONFIG_BPF_KPROBE_OVERRIDE:y
+docs/content/en/docs/installation/faq.md:56 : CONFIG_BPF_SYSCALL:y
+docs/content/en/docs/installation/faq.md:57 : CONFIG_CGROUPS:y
+docs/content/en/docs/installation/faq.md:58 : CONFIG_DEBUG_INFO_BTF:y
+docs/content/en/docs/installation/faq.md:59 : CONFIG_DEBUG_INFO_BTF_MODULES:y
+docs/content/en/docs/installation/faq.md:60 : CONFIG_FTRACE_SYSCALLS:y
+docs/content/en/docs/installation/faq.md:61 : CONFIG_HAVE_BPF_JIT:n
+docs/content/en/docs/installation/faq.md:62 : CONFIG_HAVE_EBPF_JIT:y
+docs/content/en/docs/installation/faq.md:63 : CONFIG_SECURITY:y
+docs/content/en/docs/installation/faq.md:68 : To probe if your kernel has sufficient features turned on at runtime, you can
+docs/content/en/docs/installation/faq.md:90 : kprobe_multi: false
+docs/content/en/docs/installation/faq.md:98 : missed_stats_kprobe_multi: false
+docs/content/en/docs/installation/faq.md:99 : missed_stats_kprobe: false
+docs/content/en/docs/installation/faq.md:107 : #### List of required kernel configurations
+docs/content/en/docs/installation/faq.md:114 : CONFIG_BPF
+docs/content/en/docs/installation/faq.md:115 : CONFIG_BPF_JIT
+docs/content/en/docs/installation/faq.md:116 : CONFIG_BPF_JIT_DEFAULT_ON
+docs/content/en/docs/installation/faq.md:117 : CONFIG_BPF_EVENTS
+docs/content/en/docs/installation/faq.md:118 : CONFIG_BPF_SYSCALL
+docs/content/en/docs/installation/faq.md:119 : CONFIG_HAVE_BPF_JIT
+docs/content/en/docs/installation/faq.md:120 : CONFIG_HAVE_EBPF_JIT
+docs/content/en/docs/installation/faq.md:121 : CONFIG_FTRACE_SYSCALLS
+docs/content/en/docs/installation/faq.md:123 : # BTF
+docs/content/en/docs/installation/faq.md:124 : CONFIG_DEBUG_INFO_BTF
+docs/content/en/docs/installation/faq.md:125 : CONFIG_DEBUG_INFO_BTF_MODULES
+docs/content/en/docs/installation/faq.md:128 : CONFIG_BPF_KPROBE_OVERRIDE
+docs/content/en/docs/installation/faq.md:131 : CONFIG_CGROUPS=y        Control Group support
+docs/content/en/docs/installation/faq.md:132 : CONFIG_MEMCG=y          Memory Control group
+docs/content/en/docs/installation/faq.md:133 : CONFIG_BLK_CGROUP=y     Generic block IO controller
+docs/content/en/docs/installation/faq.md:134 : CONFIG_CGROUP_SCHED=y
+docs/content/en/docs/installation/faq.md:135 : CONFIG_CGROUP_PIDS=y    Process Control group
+docs/content/en/docs/installation/faq.md:136 : CONFIG_CGROUP_FREEZER=y Freeze and unfreeze tasks controller
+docs/content/en/docs/installation/faq.md:137 : CONFIG_CPUSETS=y        Manage CPUSETs
+docs/content/en/docs/installation/faq.md:138 : CONFIG_PROC_PID_CPUSET=y
+docs/content/en/docs/installation/faq.md:139 : CONFIG_CGROUP_DEVICE=Y  Devices Control group
+docs/content/en/docs/installation/faq.md:140 : CONFIG_CGROUP_CPUACCT=y CPU accouting controller
+docs/content/en/docs/installation/faq.md:141 : CONFIG_CGROUP_PERF=y
+docs/content/en/docs/installation/faq.md:142 : CONFIG_CGROUP_BPF=y     Attach eBPF programs to a cgroup
+docs/content/en/docs/installation/faq.md:152 : If the system is still on the old Cgroupv1 interface and the running kernel version
+docs/content/en/docs/installation/faq.md:153 : is >= 6.11 then these kernel config options are required:
+docs/content/en/docs/installation/faq.md:155 : # CGROUPv1 Process tracking on kernels >= 6.11
+docs/content/en/docs/installation/faq.md:156 : CONFIG_MEMCG_V1=y
+docs/content/en/docs/installation/faq.md:157 : CONFIG_CPUSETS_V1=y
+docs/content/en/docs/installation/faq.md:160 : ### Tetragon failed to start complaining about a missing BTF file
+docs/content/en/docs/installation/faq.md:164 : level=info msg="BTF discovery: default kernel btf file does not exist" btf-file=/sys/kernel/btf/vmlinux
+docs/content/en/docs/installation/faq.md:165 : level=info msg="BTF discovery: candidate btf file does not exist" btf-file=/var/lib/tetragon/metadata/vmlinux-5.15.49-linuxkit
+docs/content/en/docs/installation/faq.md:166 : level=info msg="BTF discovery: candidate btf file does not exist" btf-file=/var/lib/tetragon/btf
+docs/content/en/docs/installation/faq.md:168 : level=fatal msg="Failed to start tetragon" error="tetragon, aborting kernel autodiscovery failed: Kernel version \"5.15.49-linuxkit\" BTF search failed kernel is not included in supported list. Please
+docs/content/en/docs/installation/faq.md:171 : Tetragon needs BTF ([BPF Type Format]([lien masqué]))
+docs/content/en/docs/installation/faq.md:174 : different kernel version than the target kernel. Indeed, kernel structures
+docs/content/en/docs/installation/faq.md:176 : CO-RE uses the [BTF file of the kernel]([lien masqué])
+docs/content/en/docs/installation/faq.md:179 : portability of the BPF programs but requires a kernel with BTF enabled.
+docs/content/en/docs/installation/faq.md:182 : now ship with BTF enabled and do not require any extra work, this is kernel
+docs/content/en/docs/installation/faq.md:183 : option `CONFIG_DEBUG_INFO_BTF=y`. To check if BTF is enabled on your Linux
+docs/content/en/docs/installation/faq.md:184 : system and see the BTF data file of your kernel, the standard location is
+docs/content/en/docs/installation/faq.md:185 : `/sys/kernel/btf/vmlinux`. By default, Tetragon will look for this file (this
+docs/content/en/docs/installation/faq.md:188 : If your kernel does not support BTF you can:
+docs/content/en/docs/installation/faq.md:189 : - Retrieve the BTF file for your kernel version from an external source.
+docs/content/en/docs/installation/faq.md:190 : - Build the BTF file from your kernel debug symbols. You will need pahole to
+docs/content/en/docs/installation/faq.md:191 :   add BTF metadata to the debugging symbols and LLVM minimize the medata size.
+docs/content/en/docs/installation/faq.md:192 : - Rebuild your kernel with `CONFIG_DEBUG_INFO_BTF` to `y`.
+docs/content/en/docs/installation/faq.md:194 : Tetragon will also look into `/var/lib/tetragon/btf` for the `vmlinux` file
+docs/content/en/docs/installation/faq.md:195 : (this is the third line in the log output above). Or you can use the `--btf`
+docs/content/en/docs/installation/faq.md:228 : that ships with BTF debug information support.
+docs/content/en/docs/installation/faq.md:231 : with Kernel `6.4.16-linuxkit`), because the Linux
+docs/content/en/docs/installation/faq.md:232 : virtual machine provided by older Docker Desktop versions lacked support for the BTF debug information.
+docs/content/en/docs/installation/faq.md:233 : The BTF debug information file is needed for [CO-RE]([lien masqué])
+docs/content/en/docs/installation/faq.md:237 : # The Kernel needs to be compiled with CONFIG_DEBUG_INFO_BTF and
+docs/content/en/docs/installation/faq.md:238 : # CONFIG_DEBUG_INFO_BTF_MODULES support:
+docs/content/en/docs/installation/faq.md:241 :     'cat /proc/config.gz | gunzip | grep CONFIG_DEBUG_INFO_BTF'
+docs/content/en/docs/installation/faq.md:242 : CONFIG_DEBUG_INFO_BTF=y
+docs/content/en/docs/installation/faq.md:243 : CONFIG_DEBUG_INFO_BTF_MODULES=y
+docs/content/en/docs/installation/faq.md:245 : # "/sys/kernel/btf/vmlinux" should be present:
+docs/content/en/docs/installation/faq.md:247 :     nsenter -t 1 -m -u -n -i sh -c 'ls -la /sys/kernel/btf/vmlinux'
+docs/content/en/docs/installation/faq.md:248 : -r--r--r--    1 root     root       4988627 Nov 21 20:33 /sys/kernel/btf/vmlinux
+docs/content/en/docs/installation/faq.md:251 : ### Why Tetragon fails with "operation not permitted" when loading BPF programs {#kernel-lockdown}
+docs/content/en/docs/installation/faq.md:253 : This error indicates that Linux Kernel Lockdown is preventing BPF programs from loading.
+docs/content/en/docs/installation/faq.md:254 : Kernel Lockdown is a security feature designed to prevent even the root user from modifying
+docs/content/en/docs/installation/faq.md:255 : the kernel or reading its internal secrets. It operates in two distinct modes:
+docs/content/en/docs/installation/faq.md:257 : - Integrity: Prevents the user from modifying the running kernel. For example, it blocks
+docs/content/en/docs/installation/faq.md:258 :   writing to `/dev/mem` or loading unsigned kernel modules.
+docs/content/en/docs/installation/faq.md:260 :   from reading information from the kernel that could reveal secrets.
+docs/content/en/docs/installation/faq.md:262 : On systems with Kernel Lockdown enabled in `confidentiality` mode, Tetragon will fail with `EPERM`.
+docs/content/en/docs/installation/faq.md:269 : level=warn msg="Kernel Lockdown is in 'confidentiality' mode; Tetragon will fail to load BPF programs. See [lien masqué] for details."
+docs/content/en/docs/installation/faq.md:273 : You can also check the status of the Kernel Lockdown by running:
+docs/content/en/docs/installation/faq.md:276 : cat /sys/kernel/security/lockdown
+docs/content/en/docs/installation/kubernetes.md:40 : If Tetragon does not to start due to BTF issues, please refer to the
+docs/content/en/docs/installation/kubernetes.md:41 : [corresponding question in the FAQ]({{< ref "/docs/installation/faq#tetragon-failed-to-start-complaining-about-a-missing-btf-file" >}})
+docs/content/en/docs/installation/kubernetes.md:68 :   - name: sys-kernel-tracing
+docs/content/en/docs/installation/kubernetes.md:69 :     mountPath: /sys/kernel/tracing
+docs/content/en/docs/installation/package.md:60 : If Tetragon does not to start due to BTF issues, please refer to the
+docs/content/en/docs/installation/package.md:61 : [corresponding question in the FAQ]({{< ref "/docs/installation/faq#tetragon-failed-to-start-complaining-about-a-missing-btf-file" >}})
+docs/content/en/docs/installation/runtime-hooks.md:44 :   plugin_config_path = "/etc/nri/conf.d"

@@ -1,0 +1,128 @@
+# j2-releve.sh tetragon, 2026-12-03T20:51:18Z
+arbre à v1.8.0 (commit a5a667837d4b) : 17776 fichiers ; tronqué : false
+pages de documentation (docs/) : 87
+lignes retenues (BTF, kernel, kprobe, CONFIG_, process_exec) : 1419
+## BTF : 239 lignes, dans 15 pages
+  pages :     152 docs/content/en/docs/reference/tracing-policy.md
+  pages :      36 docs/content/en/docs/installation/faq.md
+  pages :      24 docs/content/en/docs/concepts/tracing-policy/hooks.md
+  pages :       8 docs/content/en/docs/contribution-guide/development-setup.md
+  pages :       4 docs/content/en/docs/reference/grpc-api.md
+  pages :       4 docs/content/en/docs/installation/container.md
+  pages :       2 docs/content/en/docs/installation/package.md
+  pages :       2 docs/content/en/docs/installation/kubernetes.md
+  pages :       1 docs/content/en/docs/troubleshooting/bpf-progs-stats.md
+  pages :       1 docs/content/en/docs/reference/helm-chart.md
+  docs/content/en/docs/concepts/enforcement/persistent-grpc-policies.md:22 :   --btf /sys/kernel/btf/vmlinux \
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:95 : Fentry/fexit programs attach to kernel functions using BTF (BPF Type Format).
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:99 : Fentry in Tetragon requires a kernel >= 6.1 built with BTF enabled
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:100 : (`CONFIG_DEBUG_INFO_BTF=y`), which you can verify with:
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:103 : grep CONFIG_DEBUG_INFO_BTF /boot/config-$(uname -r)
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:875 : #### Initial BTF type
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:877 : By default, Tetragon starts `resolve` from the BTF type of the hook argument.
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:878 : For kprobes, tracepoints, and LSM hooks, this type comes from the kernel BTF
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:879 : prototype. For uprobes and USDT probes, it comes from the BTF file configured
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:880 : with `btfPath`.
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:882 : Use `btfType` when the hook argument type is too generic, or when you need to
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:884 : `btfType` value is the BTF struct name without the `struct` prefix.
+## version du noyau : 59 lignes, dans 7 pages
+  pages :      24 docs/content/en/docs/reference/tracing-policy.md
+  pages :      14 docs/content/en/docs/concepts/tracing-policy/selectors.md
+  pages :      10 docs/content/en/docs/installation/faq.md
+  pages :       5 docs/content/en/docs/concepts/tracing-policy/hooks.md
+  pages :       4 docs/content/en/docs/use-cases/filename-access.md
+  pages :       1 docs/content/en/docs/contribution-guide/submitting-a-pull-request.md
+  pages :       1 docs/content/en/docs/concepts/tracing-policy/argument_types.md
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:347 : Full path retrieval is available only on kernels `v5.3` and later.
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:99 : Fentry in Tetragon requires a kernel >= 6.1 built with BTF enabled
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:756 : the bpf program will fetch at most 4096 bytes.  In later kernels (>=5.4) tetragon
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:766 : - For kprobes, available only from kernel version 5.4.
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:767 : - For LSM, available only from kernel version 5.7.
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:1038 : - Kernel version: socket tracking is only available on kernels >=5.3.
+  docs/content/en/docs/concepts/tracing-policy/selectors.md:244 : available on Linux kernel version 5.3 and later.
+  docs/content/en/docs/concepts/tracing-policy/selectors.md:594 :    kernel < 5.3. In Linux >= 5.3 we can have up to 10 values (i.e. the maximum
+  docs/content/en/docs/concepts/tracing-policy/selectors.md:979 :    (kernel version >=6.12) is needed to match the immediate caller.
+  docs/content/en/docs/concepts/tracing-policy/selectors.md:985 : 5. Kernel version >=5.9 is needed to support binaries which don't have their
+  docs/content/en/docs/concepts/tracing-policy/selectors.md:1182 : Starting from kernel version `5.7` overriding `security_` hooks is also possible.
+  docs/content/en/docs/concepts/tracing-policy/selectors.md:1523 : For Linux kernels before 5.15 user stack traces may be incomplete (some stack
+## kprobes : 615 lignes, dans 27 pages
+  pages :     315 docs/content/en/docs/reference/tracing-policy.md
+  pages :      95 docs/content/en/docs/reference/grpc-api.md
+  pages :      49 docs/content/en/docs/concepts/tracing-policy/hooks.md
+  pages :      26 docs/content/en/docs/concepts/tracing-policy/selectors.md
+  pages :      21 docs/content/en/docs/use-cases/host-system-changes/linux-kernel-modules.md
+  pages :      18 docs/content/en/docs/reference/metrics.md
+  pages :       9 docs/content/en/docs/concepts/tracing-policy/options.md
+  pages :       7 docs/content/en/docs/use-cases/filename-access.md
+  pages :       7 docs/content/en/docs/troubleshooting/bpf-progs-stats.md
+  pages :       7 docs/content/en/docs/policy-library/observability/_index.md
+  docs/content/en/docs/concepts/enforcement/persistent-enforcement.md:38 :     kprobes:
+  docs/content/en/docs/concepts/events.md:132 : {"event_set": ["PROCESS_KPROBE"]}
+  docs/content/en/docs/concepts/events.md:138 : - The event type is `PROCESS_KPROBE`
+  docs/content/en/docs/concepts/events.md:165 : | `event_set` | Filter process events by event types. Supported types include: `PROCESS_EXEC`, `PROCESS_EXIT`, `PROCESS_KPROBE`, `PROCESS_UPROBE`, `PROCESS_TRACEPOINT`, `PROCESS_LOADER` |
+  docs/content/en/docs/concepts/events.md:200 : can apply a field filter to `PROCESS_KPROBE` and `PROCESS_TRACEPOINT` events
+  docs/content/en/docs/concepts/events.md:201 : by specifying `"event_set":["PROCESS_KPROBE","PROCESS_TRACEPOINT"]` in the
+  docs/content/en/docs/concepts/tracing-policy/_index.md:9 : actions to take on a match. Policies consist of a hook point (kprobes,
+  docs/content/en/docs/concepts/tracing-policy/example.md:23 :   kprobes:
+  docs/content/en/docs/concepts/tracing-policy/example.md:64 :   kprobes:
+  docs/content/en/docs/concepts/tracing-policy/example.md:75 : using a kprobe, hooking on the kernel function `fd_install`. That's the kernel
+  docs/content/en/docs/concepts/tracing-policy/example.md:118 :   kprobes:
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:7 : Tetragon can hook into the kernel using `kprobes`, `fentry/fexit`, and `tracepoints`, as well as in
+## process_exec : 45 lignes, dans 12 pages
+  pages :      12 docs/content/en/docs/concepts/events.md
+  pages :       7 docs/content/en/docs/concepts/tracing-policy/hooks.md
+  pages :       6 docs/content/en/docs/policy-library/observability/_index.md
+  pages :       5 docs/content/en/docs/use-cases/process-lifecycle/process-execution.md
+  pages :       3 docs/content/en/docs/use-cases/process-lifecycle/_index.md
+  pages :       3 docs/content/en/docs/reference/metrics.md
+  pages :       2 docs/content/en/docs/reference/grpc-api.md
+  pages :       2 docs/content/en/docs/concepts/tracing-policy/selectors.md
+  pages :       2 docs/content/en/docs/concepts/cgroup-rate.md
+  pages :       1 docs/content/en/docs/use-cases/host-system-changes/linux-kernel-modules.md
+  docs/content/en/docs/concepts/cgroup-rate.md:32 :   - `PROCESS_EXEC`
+  docs/content/en/docs/concepts/cgroup-rate.md:170 :   - `PROCESS_EXEC`
+  docs/content/en/docs/concepts/events.md:22 : time. A base Tetragon installation will produce `process_exec` and `process_exit`
+  docs/content/en/docs/concepts/events.md:30 :   "process_exec": {
+  docs/content/en/docs/concepts/events.md:109 : section. All events in Tetragon contain a `process_exec` block to identify the process generating the
+  docs/content/en/docs/concepts/events.md:111 : hook that generated the event will attach further data to this. The `process_exec` event provides
+  docs/content/en/docs/concepts/events.md:112 : a cluster wide unique id the `process_exec.exec_id` for this process along with the metadata expected
+  docs/content/en/docs/concepts/events.md:113 : in a Kubernetes cluster  `process_exec.process.pod`. The binary and args being executed are part of
+  docs/content/en/docs/concepts/events.md:114 : the event here `process_exec.process.binary` and `process_exec.process.args`. Finally, a `node_name`
+  docs/content/en/docs/concepts/events.md:131 : {"event_set": ["PROCESS_EXEC", "PROCESS_EXIT"], "namespace": ["foo"]}
+  docs/content/en/docs/concepts/events.md:137 : - The event type is `PROCESS_EXEC` or `PROCESS_EXIT` AND the pod namespace is "foo"; OR
+  docs/content/en/docs/concepts/events.md:165 : | `event_set` | Filter process events by event types. Supported types include: `PROCESS_EXEC`, `PROCESS_EXIT`, `PROCESS_KPROBE`, `PROCESS_UPROBE`, `PROCESS_TRACEPOINT`, `PROCESS_LOADER` |
+## options CONFIG_ citées (nom, nombre de lignes)
+        9 CONFIG_DEBUG_INFO_BTF
+        4 CONFIG_MODULE_SIG
+        4 CONFIG_DEBUG_INFO_BTF_MODULES
+        3 CONFIG_BPF_KPROBE_OVERRIDE
+        2 CONFIG_INTEGRITY
+        2 CONFIG_IMA
+        2 CONFIG_HAVE_EBPF_JIT
+        2 CONFIG_HAVE_BPF_JIT
+        2 CONFIG_FTRACE_SYSCALLS
+        2 CONFIG_CGROUPS
+        2 CONFIG_BPF_SYSCALL
+        2 CONFIG_BPF_JIT_DEFAULT_ON
+        2 CONFIG_BPF_JIT
+        2 CONFIG_BPF_EVENTS
+        2 CONFIG_BPF
+        1 CONFIG_SECURITY
+        1 CONFIG_PROC_PID_CPUSET
+        1 CONFIG_MEMCG_V1
+        1 CONFIG_MEMCG
+        1 CONFIG_FLAG_LOG_LEVEL
+        1 CONFIG_FLAG_DUMP_PROCESS_CACHE
+        1 CONFIG_CPUSETS_V1
+        1 CONFIG_CPUSETS
+        1 CONFIG_CGROUP_SCHED
+        1 CONFIG_CGROUP_PIDS
+        1 CONFIG_CGROUP_PERF
+        1 CONFIG_CGROUP_FREEZER
+        1 CONFIG_CGROUP_DEVICE
+        1 CONFIG_CGROUP_CPUACCT
+        1 CONFIG_CGROUP_BPF
+        1 CONFIG_BPF_LSM
+        1 CONFIG_BLK_CGROUP
+        1 CONFIG_AUDITSYSCALL
+# fin tetragon, 2026-12-03T20:51:54Z

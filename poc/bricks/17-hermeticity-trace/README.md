@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 fait, Tetragon « Sain » au doc 04, point 2 tranché)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 et J2 faits, Tetragon « Sain » au doc 04, point 2 tranché)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -105,6 +105,17 @@ Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`4cf62fd6`). P
 
 J1 ne ferme aucun des points 1 à 8. Le verdict de Tetragon au doc 04 attend le propriétaire.
 
+## J2 : prérequis noyau de Tetragon (« Lance J2 (Recommandé) », réponse du propriétaire à 2026-12-03T20:50:44Z)
+
+Prédictions écrites et commitées avant la question ; script [`j2-releve.sh`](j2-releve.sh) commité avant le passage (`c27eb165`). Passage d'un trait, de 20:51:18Z à 20:51:54Z, sous le compte GitHub du propriétaire, à l'étiquette v1.8.0 ([prédictions et résultats](resultats/j2-predictions.md)). Les 5 prédictions sont tenues, P5 sur les lignes lues.
+
+- **Tetragon exige BTF** (FAQ, ligne 171), avec trois moyens de s'en passer : un fichier BTF externe, un fichier construit à partir des symboles de débogage, ou un noyau reconstruit. Noyau 4.19 au moins.
+- **Options requises** (bloc de la FAQ, lignes 107 à 128) : dont `CONFIG_BPF_EVENTS`, `CONFIG_FTRACE_SYSCALLS`, `CONFIG_DEBUG_INFO_BTF`, `CONFIG_BPF_KPROBE_OVERRIDE`.
+- *Lecture de la session* : **le noyau invité posé ne remplit pas cette liste** (ni BTF, ni ftrace, donc pas `CONFIG_FTRACE_SYSCALLS`). Un fichier BTF externe ne comblerait que BTF. Le noyau `-debug` a BTF, kprobes, ftrace et `CONFIG_BPF_EVENTS` ; trois options requises n'y sont pas lues.
+- **Écarts** : complément local tiré du cache du passage, sans requête (lignes des pages `installation/`) ; URL masquées après coup dans les deux journaux (adresse électronique et domaine personnel de tiers).
+
+J2 ne mesure pas ce qu'un agent verrait dans l'invité. Les points 3 à 8 restent ouverts.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -113,3 +124,4 @@ J1 ne ferme aucun des points 1 à 8. Le verdict de Tetragon au doc 04 attend le 
 | 2026-12-03T20:15:54Z | « Lance J1 (Recommandé) » | Je lance J1 de la 17, le relevé à distance en lecture seule […] ? | J1 fait |
 | 2026-12-03T20:29:06Z | « Sain » | Quel verdict inscrit-on au doc 04 pour Tetragon (cilium/tetragon) ? […] | Point 1 tranché ; Tetragon « Sain » au doc 04 (ligne 130), chemin critique non tranché |
 | 2026-12-03T20:41:58Z | « Processus dans l'invité » | Point 2 de la 17 : pour les cinq tâches sous Kata, que doit voir la trace au minimum ? […] | Point 2 tranché, à sec ; faisabilité non établie |
+| 2026-12-03T20:50:44Z | « Lance J2 (Recommandé) » | Je lance J2 de la 17 ? C'est un relevé à distance en lecture seule des prérequis noyau de Tetragon […] | J2 fait |
