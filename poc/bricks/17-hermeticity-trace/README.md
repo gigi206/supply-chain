@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 et J2 faits, Tetragon « Sain » au doc 04, point 2 tranché)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -118,6 +118,16 @@ Prédictions écrites et commitées avant la question ; script [`j2-releve.sh`](
 
 J2 ne mesure pas ce qu'un agent verrait dans l'invité. Les points 3 à 8 restent ouverts.
 
+## J3 : avis de sécurité et vérification des images (« Lance J3 (Recommandé) », réponse du propriétaire à 2026-12-03T21:14:07Z)
+
+Prédictions écrites et commitées avant la question ; script [`j3-releve.sh`](j3-releve.sh) commité avant le passage (`9eb21697`). Passage d'un trait, de 21:14:41Z à 21:15:18Z, sous le compte GitHub du propriétaire ([prédictions et résultats](resultats/j3-predictions.md)). Les 5 prédictions sont tenues, P3 en partie et P5 pour le SBOM seulement.
+
+- **Avis** : 3 avis publiés, aucun ne touche la v1.8.0. Le plus grave, « high » (CVE-2026-65960), porte sur l'API gRPC d'administration sans authentification, joignable depuis les pods en `hostNetwork` ; il est corrigé en v1.7.0.
+- **Images** : signées par cosign depuis la 0.8.4, sans clé, par l'identité du workflow GitHub, avec un SBOM signé. Les arguments de la commande de vérification des images ne sont pas lus. Aucune provenance, SLSA ni in-toto n'est citée.
+- **Chart** : aucune signature décrite.
+
+Rien n'est téléchargé ni vérifié. La vérification des signatures joindrait les registres et Sigstore : elle vient avec l'étape d'installation, sur accord. Les points 3 à 8 restent ouverts.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -127,3 +137,4 @@ J2 ne mesure pas ce qu'un agent verrait dans l'invité. Les points 3 à 8 resten
 | 2026-12-03T20:29:06Z | « Sain » | Quel verdict inscrit-on au doc 04 pour Tetragon (cilium/tetragon) ? […] | Point 1 tranché ; Tetragon « Sain » au doc 04 (ligne 130), chemin critique non tranché |
 | 2026-12-03T20:41:58Z | « Processus dans l'invité » | Point 2 de la 17 : pour les cinq tâches sous Kata, que doit voir la trace au minimum ? […] | Point 2 tranché, à sec ; faisabilité non établie |
 | 2026-12-03T20:50:44Z | « Lance J2 (Recommandé) » | Je lance J2 de la 17 ? C'est un relevé à distance en lecture seule des prérequis noyau de Tetragon […] | J2 fait |
+| 2026-12-03T21:14:07Z | « Lance J3 (Recommandé) » | Je lance J3 de la 17 ? C'est un relevé à distance en lecture seule des 3 avis de sécurité de Tetragon […] | J3 fait |

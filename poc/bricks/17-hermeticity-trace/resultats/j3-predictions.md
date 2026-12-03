@@ -13,3 +13,21 @@ Accord : « Lance J3 (Recommandé) », réponse du propriétaire à 2026-12-03T2
 | P5 | Elle cite un SBOM ou une provenance (SLSA, in-toto) attachés aux images | basse | `j3-tetragon.log` |
 
 **P1 et P3 comptent le plus** : P1 pour la sûreté de la version à installer, P3 pour la façon de la vérifier, comme la règle du propriétaire le demande pour tout binaire ou image téléchargé.
+
+## Résultats (passage du 03/12/2026, 21:14:41Z à 21:15:18Z)
+
+Les journaux portent le nom des étapes, pas celui annoncé dans le tableau (`j3-tetragon.log`) : [`j3-avis.log`](j3-avis.log) et [`j3-docs.log`](j3-docs.log). Le passage s'est fait d'un trait, sans reprise ni complément, sous le compte GitHub du propriétaire, à l'étiquette v1.8.0 (commit `a5a667837d4b`). Aucune adresse électronique n'a été masquée (0 occurrence). Les URL restantes sont celles d'organisations : Sigstore, GitHub Actions, Chainguard. Le cache est effacé.
+
+| # | Tenue ? | Mesure |
+|---|---|---|
+| P1 | **Tenue** | 3 avis. Plages touchées, telles que publiées : « < v1.7.0 », « <= v1.7.0 » et « < v1.7.1 ». Versions corrigées : v1.7.0 et v1.7.1. Aucun ne touche v1.8.0 |
+| P2 | **Tenue** | `GHSA-6qqg-3qf7-p3v5` (CVE-2026-65960), gravité « high », publié le 27/07 : API d'administration gRPC sans authentification, joignable depuis les pods en `hostNetwork`. Corrigé en v1.7.0. Les deux autres avis sont « low » |
+| P3 | **Tenue en partie** | `installation/verify.md` : « Since version 0.8.4, all Tetragon container images are signed using cosign ». La seule commande lue en entier est celle du SBOM (ligne 63) : signature sans clé, `--certificate-github-workflow-repository cilium/tetragon`, émetteur OIDC de GitHub Actions. **Les arguments de la commande de vérification des images (lignes 23 à 30) ne sont pas lus**, car ils ne citent aucun motif |
+| P4 | **Tenue** | Aucune ligne ne décrit la vérification d'une signature du chart Helm. Les 2 lignes retenues par le motif parlent de gRPC et de mTLS |
+| P5 | **Tenue (SBOM seulement)** | Toutes les images ont un SBOM signé depuis la 0.8.4 (`cosign download sbom`). **Aucune ligne ne cite de provenance, SLSA ni in-toto** |
+
+*Lectures de la session* :
+
+- La v1.8.0 n'est touchée par aucun avis publié.
+- L'avis « high » rappelle que l'API gRPC de Tetragon ne doit pas être joignable depuis un pod en `hostNetwork`. Cela vaudrait pour un agent posé dans l'invité Kata, où le build est root.
+- Le chart n'a pas de signature décrite. Le vérifier demanderait une autre voie, par exemple une empreinte épinglée, comme pour le chart de kata-deploy à la 08.

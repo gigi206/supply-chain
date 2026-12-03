@@ -1,0 +1,61 @@
+# j3-releve.sh docs, 2026-12-03T21:14:42Z
+arbre à v1.8.0 (commit a5a667837d4b) : 17776 fichiers ; tronqué : false
+pages de documentation (docs/) : 87
+lignes retenues : 158
+## cosign ou Sigstore : 9 lignes, dans 1 pages
+  pages :       9 docs/content/en/docs/installation/verify.md
+  docs/content/en/docs/installation/verify.md:14 : You will need to [install cosign](https://docs.sigstore.dev/cosign/system_config/installation/).
+  docs/content/en/docs/installation/verify.md:18 : Since version 0.8.4, all Tetragon container images are signed using cosign.
+  docs/content/en/docs/installation/verify.md:20 : Let's verify a Tetragon image's signature using the `cosign verify` command:
+  docs/content/en/docs/installation/verify.md:23 : cosign verify
+  docs/content/en/docs/installation/verify.md:31 : [Sigstore documentation](https://docs.sigstore.dev/cosign/signing/overview/).
+  docs/content/en/docs/installation/verify.md:50 : The SBOM can be downloaded from the supplied Tetragon image using the `cosign
+  docs/content/en/docs/installation/verify.md:54 : cosign download sbom --output-file sbom.spdx <Image URL>
+  docs/content/en/docs/installation/verify.md:60 : `cosign verify` command.
+  docs/content/en/docs/installation/verify.md:63 : COSIGN_EXPERIMENTAL=1 cosign verify --certificate-github-workflow-repository cilium/tetragon --certificate-oidc-issuer https://token.actions.githubusercontent.com --attachment sbom <Image URL> | jq
+## signature ou signé : 101 lignes, dans 14 pages
+  pages :      28 docs/content/en/docs/reference/tracing-policy.md
+  pages :      16 docs/content/en/docs/use-cases/host-system-changes/linux-kernel-modules.md
+  pages :      12 docs/content/en/docs/installation/verify.md
+  pages :      10 docs/content/en/docs/concepts/tracing-policy/hooks.md
+  pages :       8 docs/content/en/docs/contribution-guide/submitting-a-pull-request.md
+  pages :       8 docs/content/en/docs/concepts/tracing-policy/argument_types.md
+  pages :       5 docs/content/en/docs/reference/grpc-api.md
+  pages :       5 docs/content/en/docs/concepts/tracing-policy/selectors.md
+  pages :       3 docs/content/en/docs/troubleshooting/grpc-tls.md
+  pages :       2 docs/content/en/docs/installation/faq.md
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:64 : The data type extracts 8-bit signed value.
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:68 : The data type extracts 8-bit unsigned value.
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:74 : The data type extracts 16-bit signed value.
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:78 : The data type extracts 16-bit unsigned value.
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:84 : The data type extracts 32-bit signed value.
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:88 : The data type extracts 32-bit unsigned value.
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:94 : The data type extracts 64-bit signed value.
+  docs/content/en/docs/concepts/tracing-policy/argument_types.md:100 : The data type extracts 64-bit unsigned value.
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:206 :         field:unsigned short common_type;       offset:0;       size:2; signed:0;
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:207 :         field:unsigned char common_flags;       offset:2;       size:1; signed:0;
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:208 :         field:unsigned char common_preempt_count;       offset:3;       size:1; signed:0;
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:209 :         field:int common_pid;   offset:4;       size:4; signed:1;
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:211 :         field:void * skbaddr;   offset:8;       size:8; signed:0;
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:212 :         field:unsigned int len; offset:16;      size:4; signed:0;
+  docs/content/en/docs/concepts/tracing-policy/hooks.md:213 :         field:__data_loc char[] name;   offset:20;      size:4; signed:0;
+## SBOM, provenance, SLSA ou attestation : 13 lignes, dans 1 pages
+  pages :      13 docs/content/en/docs/installation/verify.md
+  docs/content/en/docs/installation/verify.md:34 : ## Verify the SBOM signature
+  docs/content/en/docs/installation/verify.md:38 : A Software Bill of Materials (SBOM) is a complete, formally structured list of
+  docs/content/en/docs/installation/verify.md:39 : components that are required to build a given piece of software. SBOM provides
+  docs/content/en/docs/installation/verify.md:43 : Starting with version 0.8.4, all Tetragon images include an SBOM. The SBOM is
+  docs/content/en/docs/installation/verify.md:46 : concept of SBOM, see [what an SBOM can do for you](https://www.chainguard.dev/unchained/what-an-sbom-can-do-for-you).
+  docs/content/en/docs/installation/verify.md:48 : ### Download SBOM
+  docs/content/en/docs/installation/verify.md:50 : The SBOM can be downloaded from the supplied Tetragon image using the `cosign
+  docs/content/en/docs/installation/verify.md:51 : download sbom` command.
+  docs/content/en/docs/installation/verify.md:54 : cosign download sbom --output-file sbom.spdx <Image URL>
+  docs/content/en/docs/installation/verify.md:57 : ### Verify SBOM Image Signature
+  docs/content/en/docs/installation/verify.md:59 : To ensure the SBOM is tamper-proof, its signature can be verified using the
+  docs/content/en/docs/installation/verify.md:63 : COSIGN_EXPERIMENTAL=1 cosign verify --certificate-github-workflow-repository cilium/tetragon --certificate-oidc-issuer https://token.actions.githubusercontent.com --attachment sbom <Image URL> | jq
+  docs/content/en/docs/installation/verify.md:66 : It can be validated that the SBOM image was signed using Github Actions in the
+## Helm et signature ou vérification : 2 lignes, dans 1 pages
+  pages :       2 docs/content/en/docs/reference/helm-chart.md
+  docs/content/en/docs/reference/helm-chart.md:130 : | tetragon.grpc.address | string | `"unix:///var/run/tetragon/tetragon.sock"` | The address at which to expose gRPC. Examples: localhost:54321, unix:///var/run/tetragon/tetragon.sock WARNING: Exposing
+  docs/content/en/docs/reference/helm-chart.md:144 : | tetragon.grpc.tls.requireClientCert | bool | `false` | Require and verify client certificates (mTLS). When true, the agent rejects TCP gRPC connections that don't present a valid client cert signed 
+# fin docs, 2026-12-03T21:15:18Z

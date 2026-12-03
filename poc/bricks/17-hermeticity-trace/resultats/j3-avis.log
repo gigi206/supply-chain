@@ -1,0 +1,12 @@
+# j3-releve.sh avis, 2026-12-03T21:14:41Z
+avis publiés : 3
+- GHSA-8cw4-v8rm-5m8m ; CVE aucune ; gravité low ; publié 2026-10-20 ; état published
+  résumé : Sensitive information may remain unredacted in Tetragon process environment variables
+  paquet /Tetragon ; touchées « <= v1.7.0 » ; corrigées « v1.7.1 »
+- GHSA-6qqg-3qf7-p3v5 ; CVE CVE-2026-65960 ; gravité high ; publié 2026-07-27 ; état published
+  résumé : Unauthenticated Tetragon gRPC admin API accessible from hostNetwork pods
+  paquet / ; touchées « < v1.7.0 » ; corrigées « v1.7.0 »
+- GHSA-wpq3-pm3x-479v ; CVE aucune ; gravité low ; publié 2026-10-20 ; état published
+  résumé : Unsanitized argv control characters can lead to terminal output injection
+  paquet other/Tetragon ; touchées « < v1.7.1 » ; corrigées « v1.7.1 »
+# fin avis, 2026-12-03T21:14:42Z
