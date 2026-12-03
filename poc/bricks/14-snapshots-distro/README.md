@@ -270,7 +270,7 @@ Lecture faite sur « Lance la lecture Pulp », verbatim, réponse reçue à 2026
 **Vérifications locales** :
 - podman 5.7.0 est installé sur l'hôte, et le cgroup de l'utilisateur délègue `cpu` et `memory` : une limite à 2 CPU et 6 Gi tiendrait sans root.
 - La règle « pas d'image d'outils construite avec le réseau » (10/11/2026) vise les tâches privilégiées du cluster, pas un conteneur de banc sur l'hôte.
-- **Le doc 04 ne donne aucun verdict pour PostgreSQL, redis, nginx ni pulp-oci-images.** Les verdicts « À surveiller » de Pulp ne couvrent que pulpcore, pulp_rpm et pulp_deb. La licence du redis embarqué n'est pas lue (ADR 0000, §1, point 3). Ces manques valent pour les deux formes, puisque les services sont les mêmes.
+- **Le doc 04 ne donne aucun verdict pour PostgreSQL, redis, nginx ni pulp-oci-images.** Les verdicts « À surveiller » de Pulp ne couvrent que pulpcore, pulp_rpm et pulp_deb. La licence du redis embarqué n'est pas lue (ADR 0000, §1, point 3). La session ajoutait que ces manques valaient pour les deux formes, « puisque les services sont les mêmes » : c'était une supposition, corrigée dans la note du relevé complémentaire.
 
 **La question de la forme est donc reportée** après un relevé de santé complémentaire. L'étape `sante` de [`j2-pulp-forme.sh`](j2-pulp-forme.sh) le fera, sous accord nommé, par `api.github.com` et `api.securityscorecards.dev` :
 - dépôts relevés : pulp-oci-images, redis, valkey (en comparaison), nginx, et postgres, qui n'est qu'un miroir ;
@@ -278,3 +278,44 @@ Lecture faite sur « Lance la lecture Pulp », verbatim, réponse reçue à 2026
 - puis les fichiers de construction de pulp-oci-images, pour savoir quels redis, PostgreSQL et nginx l'image embarque.
 
 Le banc hors ligne de cette étape est tenu, avec des doublures de `gh` et de `curl` ([journal](resultats/j2-pulp-sante-banc.log)).
+
+## J2 : relevé de santé complémentaire (note de 2026-12-03T09:03:58Z, reprise à 2026-12-03T09:07:33Z après relecture du conseiller)
+
+Relevé fait sur « Lance le relevé », verbatim, réponse reçue à 2026-12-03T09:02:37Z, de 09:02:44Z à 09:03:09Z, par `api.github.com` et `api.securityscorecards.dev` ([journal](resultats/j2-pulp-sante.log), [relecture hors ligne](resultats/j2-pulp-sante-analyse.log)). Fenêtres : commits depuis le 04/09/2026, releases depuis le 03/12/2025.
+
+| Dépôt | Licence | Dernière release | Releases en un an | Auteurs humains (100 derniers commits sur 90 jours) | SECURITY.md | Scorecard |
+|---|---|---|---|---|---|---|
+| pulp/pulp-oci-images | **aucune** (pas de fichier de licence sur 256) | **aucune** (HTTP 404) | 0 | 4, dont 7 commits sur 11 par un seul | HTTP 404 aux deux emplacements | HTTP 404 |
+| redis/redis | NOASSERTION (non lue) | 8.12.0 du 22/11/2026 | 58 | 42 | HTTP 200 | 6,5 |
+| valkey-io/valkey | BSD-3-Clause | 9.2.1 du 26/11/2026 | 39 | 48 | HTTP 200 | 6,1 |
+| nginx/nginx | BSD-2-Clause | release-1.31.10 du 23/11/2026 | 28 | 24 | HTTP 200 | 7,9 |
+| postgres/postgres (miroir) | NOASSERTION (non lue) | sans portée (miroir) | sans portée | 17 | HTTP 200 dans `.github/` | 6,1 |
+
+**Ce que l'image embarque** (fichiers de construction, lus hors ligne) :
+- par défaut (arguments `ARG`, sans surcharge dans `release.yml`), `pulp` part de `pulp/pulp-ci-centos10:latest`, qui part de `pulp/base`, qui part de `quay.io/centos/centos:stream10` : une distribution continue ;
+- PostgreSQL 16 vient du dépôt PGDG, installé par l'URL de son paquet `-latest` ; nginx et **valkey** sont installés par dnf. L'image n'utilise pas redis : valkey le remplace, avec des liens de compatibilité ;
+- les étiquettes `latest` et l'image `docker.io/nginx:latest` (pour `pulp-web`) ne sont pas épinglées.
+
+**Critères du doc 04 (§1) non lus par ce relevé**, pour les cinq dépôts :
+- deux employeurs au moins parmi les contributeurs ;
+- avis publiés ;
+- releases signées avec provenance ;
+- délai de correction des CVE ;
+- CLA.
+
+Aucun verdict « Sain » ne peut donc être proposé sur ces seules mesures. Pour PostgreSQL s'ajoutent deux trous : la licence n'est pas lue, et les releases d'un miroir n'ont pas de portée. Les verdicts de valkey, nginx et PostgreSQL viendront après la question de l'image, sur une grille complète.
+
+**pulp-oci-images, deux lectures** ([relecture hors ligne](resultats/j2-pulp-sante-analyse.log)) :
+- **à la lettre, « Risqué »** : aucune release ni étiquette GitHub, jamais. S'y ajoutent l'absence de SECURITY.md et de Scorecard, et un auteur qui fait 7 des 11 commits sur 90 jours ;
+- **pondéré** : `release.yml` publie les images chaque nuit (le registre n'est pas lu), et ses trois auteurs du trimestre figurent tous parmi ceux de pulpcore relevés en J1. L'organisation Pulp le soutient, ce qui irait vers « À surveiller » ;
+- **motif distinct, lecture de la session** : le dépôt ne déclare aucune licence (aucun fichier sur 256, aucune ligne du README). Ce n'est pas un critère du doc 04. Appliquer à un dépôt d'empaquetage la licence exigée par l'ADR 0000 (§1, point 3) est une lecture de la session.
+
+**Services, s'il faut les installer soi-même** :
+- seul PostgreSQL est établi comme nécessaire, par la dépendance `psycopg` ; le besoin de valkey et de nginx pour un banc en venv n'est pas lu ;
+- Debian 13 (instantané `20261105T000000Z` de la 06) fournit `postgresql-17` 17.11, `valkey-server` 8.1.1, `redis-server` 8.0.2, `nginx` 1.26.3 et `python3` 3.13.5 (pulpcore demande au moins 3.11).
+
+**Question au propriétaire** (« Quel verdict inscrit-on au doc 04 pour pulp-oci-images ? ») :
+- **« Risqué »** (recommandé par la session) : l'image est écartée. Le banc de Pulp passe par un venv et des services installés par la session (au moins PostgreSQL), sur l'hôte ou sur `sc-stockage`. La forme rejoint celle de l'ADR 0001 pour le stockage. Prix : plus d'installations, et davantage de mise au point.
+- **« À surveiller »** : l'image est admise pour le banc seulement, par digest, sans signature établie, avec le défaut de licence consigné. Suivraient une lecture du registre et les verdicts de ce qu'elle embarque (CentOS Stream 10, PGDG).
+
+Les verdicts de valkey, nginx et PostgreSQL suivront, un par un. La question de la forme suivra aussi, et elle proposera de nouveau « reposync seul » : « Banc des deux » a été choisi avant que ce prix ne soit connu.

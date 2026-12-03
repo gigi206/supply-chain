@@ -1,0 +1,36 @@
+# j2-pulp-forme.sh analyse_sante, début 2026-12-03T09:07:15Z
+dossier lu : ~/.cache/supply-chain-poc/14/pulp-sante-20261203T090244Z
+fichiers de licence (LICENSE, LICENCE, COPYING) dans l'arbre de pulp-oci-images : 0 sur 256 fichiers
+images/pulp/stable/Containerfile, arguments de base :
+  1:ARG FROM_TAG="latest"
+  2:ARG BASE_IMAGE="pulp/pulp-ci-centos10"
+  3:FROM ${BASE_IMAGE}:${FROM_TAG}
+images/pulp_ci_centos/Containerfile (pulp-ci-centos10), base et services installés :
+  1:ARG FROM_TAG="latest"
+  2:FROM pulp/base:${FROM_TAG}
+  23:RUN dnf -y install "https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-$(arch)/pgdg-redhat-repo-latest.noarch.rpm" && \
+  26:      /etc/yum.repos.d/pgdg-redhat-all.repo && \
+  27:    dnf config-manager --set-disabled 'pgdg*' && \
+  28:    dnf config-manager --set-enabled pgdg-common pgdg16 && \
+  29:    dnf -y install postgresql16 \
+  32:      nginx \
+  33:      valkey && \
+  42:    install -d -m 0755 -o valkey -g valkey /run/valkey && \
+  43:    install -d -m 0750 -o valkey -g valkey /var/log/valkey && \
+  45:    install -d -m 0750 -o valkey -g valkey /var/lib/valkey && \
+images/Containerfile.core.base :
+  1:FROM quay.io/centos/centos:stream10
+auteurs de pulp-oci-images (90 jours) présents dans le bloc pulpcore de sante-j1.log :
+  gerrod3 : 2 ligne(s)
+  jobselko : 2 ligne(s)
+  mdellweg : 2 ligne(s)
+README de pulp-oci-images (lecture du matin), lignes citant « licen » : 0
+release.yml, lignes surchargeant BASE_IMAGE ou FROM_TAG : 0
+paquets de Debian trixie main amd64 (instantané 20261105T000000Z de la 06, Packages.xz vérifié par j2-lectures.sh) :
+  nginx 1.26.3-3+deb13u7
+  postgresql 17+278
+  postgresql-17 17.11-0+deb13u1
+  python3 3.13.5-1
+  redis-server 5:8.0.2-3+deb13u2
+  valkey-server 8.1.1+dfsg1-3+deb13u2
+# fin 2026-12-03T09:07:16Z

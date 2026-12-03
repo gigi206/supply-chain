@@ -243,6 +243,28 @@ etape_banc_sante() {
   [ "$ok" = 0 ] && echo "OK   banc tenu" || { echo "KO   banc non tenu"; exit 1; }
 }
 
+etape_analyse_sante() { # hors ligne : relit le dernier dossier pulp-sante (licence du dépôt d'images, image de base de pulp)
+  W=$(find "$C" -maxdepth 1 -type d -name 'pulp-sante-*' | sort | tail -1)
+  echo "dossier lu : $(court "$W")"
+  echo "fichiers de licence (LICENSE, LICENCE, COPYING) dans l'arbre de pulp-oci-images : $(grep -c -i -E '(^|/)(LICEN[CS]E|COPYING)' "$W/arbre.txt" || true) sur $(wc -l < "$W/arbre.txt") fichiers"
+  echo "images/pulp/stable/Containerfile, arguments de base :"
+  grep -n -E '^ARG (FROM_TAG|BASE_IMAGE)|^FROM' "$W/cf-images_pulp_stable_Containerfile" | sed 's/^/  /'
+  echo "images/pulp_ci_centos/Containerfile (pulp-ci-centos10), base et services installés :"
+  grep -n -E '^FROM|^ARG|pgdg|postgresql16 |nginx \\|valkey &&' "$W/cf-images_pulp_ci_centos_Containerfile" | sed 's/^/  /'
+  echo "images/Containerfile.core.base :"
+  grep -n -E '^FROM' "$W/cf-images_Containerfile.core.base" | sed 's/^/  /'
+  local L F a
+  L=$(cd "$(dirname "$0")" && pwd)/resultats/sante-j1.log
+  echo "auteurs de pulp-oci-images (90 jours) présents dans le bloc pulpcore de sante-j1.log :"
+  for a in gerrod3 jobselko mdellweg; do echo "  $a : $(sed -n '/^## pulp\/pulpcore/,/^## pulp\/pulp_rpm/p' "$L" | grep -c -w "$a" || true) ligne(s)"; done
+  F=$(find "$C" -maxdepth 1 -type d -name 'pulp-forme-*' | sort | tail -1)
+  echo "README de pulp-oci-images (lecture du matin), lignes citant « licen » : $(grep -ci licen "$F/oci-readme.md" || true)"
+  echo "release.yml, lignes surchargeant BASE_IMAGE ou FROM_TAG : $(grep -c -E 'BASE_IMAGE|FROM_TAG' "$F/wf-release.yml" || true)"
+  echo "paquets de Debian trixie main amd64 (instantané 20261105T000000Z de la 06, Packages.xz vérifié par j2-lectures.sh) :"
+  xz -dc "$HOME/.cache/supply-chain-poc/06/rejeu-entrees/s1-06/hote/Packages.xz" | awk '/^Package: /{p=$2} /^Version: /{if (p ~ /^(postgresql|postgresql-17|valkey-server|redis-server|nginx|python3)$/) print "  " p " " $2}' | sort -u
+}
+
+
 for e in "$@"; do
   echo "# j2-pulp-forme.sh $e, début $(date -u +%FT%TZ)"
   "etape_$e"

@@ -1,0 +1,134 @@
+# j2-pulp-forme.sh sante, début 2026-12-03T09:02:44Z
+accord : « Lance le relevé »
+dossier : ~/.cache/supply-chain-poc/14/pulp-sante-20261203T090244Z ; fenêtres : commits depuis 2026-09-04T00:00:00Z, releases depuis 2025-12-03
+## pulp/pulp-oci-images
+  archivé false ; licence null ; dernier push 2026-11-17 ; branche latest
+  dernière release : HTTP 404
+  releases depuis 2025-12-03 (100 dernières lues) : 0
+  cinq premières étiquettes listées : 
+  commits depuis 2026-09-04T00:00:00Z (100 premiers lus) : 11 ; auteurs humains distincts : 4 ; trois plus actifs :
+          7 gerrod3
+          2 jobselko
+          1 mdellweg
+  SECURITY.md : HTTP 404
+  .github/SECURITY.md : HTTP 404
+  Scorecard : HTTP 404
+## redis/redis
+  archivé false ; licence NOASSERTION ; dernier push 2026-12-03 ; branche unstable
+  dernière release : 8.12.0 du 2026-11-22
+  releases depuis 2025-12-03 (100 dernières lues) : 58
+  cinq premières étiquettes listées : with-deprecated-diskstore vm-playpen v2.1.1-watch v2.0.4-stable v2.0.3-stable 
+  commits depuis 2026-09-04T00:00:00Z (100 premiers lus) : 100 ; auteurs humains distincts : 42 ; trois plus actifs :
+         11 vitahlin
+         11 sggeorgiev
+          8 sundb
+  SECURITY.md : HTTP 200
+  .github/SECURITY.md : HTTP 404
+  Scorecard : HTTP 200, score 6.5 du 2026-11-30
+## valkey-io/valkey
+  archivé false ; licence BSD-3-Clause ; dernier push 2026-12-03 ; branche unstable
+  dernière release : 9.2.1 du 2026-11-26
+  releases depuis 2025-12-03 (100 dernières lues) : 39
+  cinq premières étiquettes listées : 9.2.1 9.2.0 9.2.0-rc2 9.2.0-rc1 9.1.4 
+  commits depuis 2026-09-04T00:00:00Z (100 premiers lus) : 100 ; auteurs humains distincts : 48 ; trois plus actifs :
+         19 Baraa-Hasheesh
+          7 madolson
+          5 sarthakaggarwal97
+  SECURITY.md : HTTP 200
+  .github/SECURITY.md : HTTP 404
+  Scorecard : HTTP 200, score 6.1 du 2026-12-03
+## nginx/nginx
+  archivé false ; licence BSD-2-Clause ; dernier push 2026-11-27 ; branche master
+  dernière release : release-1.31.10 du 2026-11-23
+  releases depuis 2025-12-03 (100 dernières lues) : 28
+  cinq premières étiquettes listées : release-1.31.10 release-1.31.9 release-1.31.8 release-1.31.7 release-1.31.6 
+  commits depuis 2026-09-04T00:00:00Z (100 premiers lus) : 100 ; auteurs humains distincts : 24 ; trois plus actifs :
+         23 VadimZhestikov
+         18 pluknet
+         15 arut
+  SECURITY.md : HTTP 200
+  .github/SECURITY.md : HTTP 404
+  Scorecard : HTTP 200, score 7.9 du 2026-11-16
+## postgres/postgres
+  archivé false ; licence NOASSERTION ; dernier push 2026-12-03 ; branche master
+  dernière release : HTTP 404
+  releases depuis 2025-12-03 (100 dernières lues) : 0
+  cinq premières étiquettes listées : release-6-3 Release_2_0_0 Release_2_0 Release_1_0_2 REL_19_0 
+  commits depuis 2026-09-04T00:00:00Z (100 premiers lus) : 100 ; auteurs humains distincts : 17 ; trois plus actifs :
+         15 michaelpq
+         13 MasaoFujii
+         11 tglsfdc
+  SECURITY.md : HTTP 404
+  .github/SECURITY.md : HTTP 200
+  Scorecard : HTTP 200, score 6.1 du 2026-11-23
+  (postgres/postgres est un miroir : le développement de PostgreSQL ne passe pas par GitHub ; releases et PR y sont sans portée)
+## pulp/pulp-oci-images : fichiers de construction
+  arbre : HTTP 200, 256 fichiers ; fichiers de construction : 9
+  images/Containerfile.core.base :
+    1:FROM quay.io/centos/centos:stream10
+    71:             /etc/nginx/pulp \
+    74:             /nginx \
+    88:COPY images/assets/wait_on_postgres.py /usr/bin/wait_on_postgres.py
+  images/pulp-minimal/nightly/Containerfile.core :
+    3:FROM ${BASE_IMAGE}:${FROM_TAG}
+  images/pulp-minimal/nightly/Containerfile.webserver :
+    2:FROM pulp/pulp-minimal:${FROM_TAG} as builder
+    4:RUN mkdir -p /etc/nginx/pulp \
+    6:  && ln $(pip show pulp_ansible | sed -n -e 's/Location: //p')/pulp_ansible/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_ansible.conf \
+    7:  && ln $(pip show pulp_container | sed -n -e 's/Location: //p')/pulp_container/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_container.conf \
+    8:  && ln $(pip show pulp_python | sed -n -e 's/Location: //p')/pulp_python/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_python.conf
+    11:FROM docker.io/nginx:latest
+    13:RUN mkdir -p /etc/nginx/pulp
+    14:COPY --from=builder /etc/nginx/pulp/*.conf /etc/nginx/pulp
+    16:RUN chmod 775 /var/cache/nginx /var/run
+    19:CMD nginx -g "daemon off;"
+  images/pulp-minimal/stable/Containerfile.core :
+    3:FROM ${BASE_IMAGE}:${FROM_TAG}
+  images/pulp-minimal/stable/Containerfile.webserver :
+    2:FROM pulp/pulp-minimal:${FROM_TAG} as builder
+    4:RUN mkdir -p /etc/nginx/pulp \
+    6:  && ln $(pip show pulp_ansible | sed -n -e 's/Location: //p')/pulp_ansible/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_ansible.conf \
+    7:  && ln $(pip show pulp_container | sed -n -e 's/Location: //p')/pulp_container/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_container.conf \
+    8:  && ln $(pip show pulp_python | sed -n -e 's/Location: //p')/pulp_python/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_python.conf
+    11:FROM docker.io/nginx:latest
+    13:RUN mkdir -p /etc/nginx/pulp
+    14:COPY --from=builder /etc/nginx/pulp/*.conf /etc/nginx/pulp
+    16:RUN chmod 775 /var/cache/nginx /var/run
+    19:CMD nginx -g "daemon off;"
+  images/pulp/nightly/Containerfile :
+    3:FROM ${BASE_IMAGE}:${FROM_TAG}
+    28:RUN ln $(pip show pulp_ansible | sed -n -e 's/Location: //p')/pulp_ansible/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_ansible.conf \
+    29:  && ln $(pip show pulp_container | sed -n -e 's/Location: //p')/pulp_container/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_container.conf \
+    30:  && ln $(pip show pulp_python | sed -n -e 's/Location: //p')/pulp_python/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_python.conf
+  images/pulp/stable/Containerfile :
+    3:FROM ${BASE_IMAGE}:${FROM_TAG}
+    44:RUN ln $(pip show pulp_ansible | sed -n -e 's/Location: //p')/pulp_ansible/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_ansible.conf \
+    45:  && ln $(pip show pulp_container | sed -n -e 's/Location: //p')/pulp_container/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_container.conf \
+    46:  && ln $(pip show pulp_python | sed -n -e 's/Location: //p')/pulp_python/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_python.conf
+  images/pulp_ci_centos/Containerfile :
+    2:FROM pulp/base:${FROM_TAG}
+    23:RUN dnf -y install "https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-$(arch)/pgdg-redhat-repo-latest.noarch.rpm" && \
+    29:    dnf -y install postgresql16 \
+    30:      postgresql16-server \
+    31:      postgresql16-contrib \
+    32:      nginx \
+    33:      valkey && \
+    36:# Valkey compatibility: s6 service scripts expect redis-server, redis user, and /etc/redis/redis.conf
+    38:RUN ln -s /usr/bin/valkey-server /usr/bin/redis-server && \
+    39:    ln -s /etc/valkey /etc/redis && \
+    40:    ln -s /etc/valkey/valkey.conf /etc/valkey/redis.conf && \
+    41:    useradd -o -u $(id -u valkey) -g $(id -g valkey) -M -N redis || true && \
+    42:    install -d -m 0755 -o valkey -g valkey /run/valkey && \
+    43:    install -d -m 0750 -o valkey -g valkey /var/log/valkey && \
+    44:    # Valkey defaults to writing dump files to ./ which fails if cwd is not writable
+    45:    install -d -m 0750 -o valkey -g valkey /var/lib/valkey && \
+    46:    sed -i 's|^[# ]*dir .*|dir /var/lib/valkey|' /etc/valkey/valkey.conf
+    48:RUN alternatives --install /usr/bin/postgres postgres /usr/pgsql-16/bin/postgres 160 \
+    66:COPY images/s6_assets/template_nginx.py /nginx/template_nginx.py
+    67:COPY images/s6_assets/nginx.conf.j2 /nginx/nginx.conf.j2
+  images/pulp_debuginfod/Containerfile :
+    2:FROM pulp/pulp-ci-centos10:${FROM_TAG}
+    33:RUN ln $(pip show pulp_ansible | sed -n -e 's/Location: //p')/pulp_ansible/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_ansible.conf \
+    34:  && ln $(pip show pulp_container | sed -n -e 's/Location: //p')/pulp_container/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_container.conf \
+    35:  && ln $(pip show pulp_python | sed -n -e 's/Location: //p')/pulp_python/app/webserver_snippets/nginx.conf /etc/nginx/pulp/pulp_python.conf
+# fin 2026-12-03T09:03:09Z
