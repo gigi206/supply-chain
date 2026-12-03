@@ -42,13 +42,33 @@ Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que 
 Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose aucun seuil.
 
 1. **Verdict de Tetragon au doc 04.** Il vient avant tout usage (doc 04, ligne 4). S'il entre dans la chaîne de preuve, il est sur le chemin critique, avec un plan de sortie. **Tranché le 03/12/2026 : « Sain »**, verbatim, réponse du propriétaire à 2026-12-03T20:29:06Z, contre la recommandation de la session (« À surveiller ») ; [grille](resultats/verdict-tetragon.md). Chemin critique non tranché.
-2. **Kata.** Pour les cinq tâches sous Kata, que doit voir la trace : les processus dans l'invité (un agent dans l'invité, si son noyau le permet), l'hyperviseur, ou seulement les flux réseau du pod ? Voir la lecture de la session plus haut.
+2. **Kata.** Pour les cinq tâches sous Kata, que doit voir la trace : les processus dans l'invité (un agent dans l'invité, si son noyau le permet), l'hyperviseur, ou seulement les flux réseau du pod ? Voir la lecture de la session plus haut, et la [préparation du point 2](#préparation-du-point-2-lectures-locales-sans-réseau-ni-ssh).
 3. **Contenu de la trace.** Événements retenus (exécutions, connexions, fichiers), filtre par tâche, sujet de l'attestation (artefact construit ou exécution de tâche), lien avec la provenance de Chains.
 4. **« Signée hors du build ».** Qui produit le prédicat `runtime-trace` (Tetragon, un outil tiers, ou un convertisseur à écrire), quel composant signe, avec quelle clé (une clé nouvelle dans OpenBao serait un changement de configuration), et où la trace est publiée.
 5. **Ce qu'une trace prouve.** Le doc 00 juge faible une trace « vide » seule. Il reste à dire ce qui la rend probante : un témoin positif, comme à J7 de la 19b, ou autre chose.
 6. **Couverture.** Toutes les tâches de `builds`, ou les constructions seulement. Les tâches de prefetch ont des sorties permises et tournent sous runc, comme la publication.
 7. **Grafana.** Le propriétaire veut tout consultable dans Grafana. Il reste à dire si la trace y va (Loki), et sous quelle forme.
 8. **Rejeu.** La pose de Tetragon et de sa trace entre-t-elle dans le rejeu de zéro ?
+
+## Préparation du point 2 (lectures locales, sans réseau ni ssh)
+
+Lectures faites le 03/12/2026 dans le dépôt seul, avant de poser la question. Rien n'est mesuré dans le cluster.
+
+| Lecture | Ce qu'elle dit | Source |
+|---|---|---|
+| Noyau de l'hôte `sc-build` | `6.12.113+deb13-amd64` (Debian 13), relevé le 01/12/2026 à 15:16:47Z par le pod runc des essais de Kata. **Non relu depuis.** Une autre VM, `sc-replay`, était en `6.12.118+deb13-amd64` dans un relevé suivant de la 07d : le noyau de `sc-build` peut donc avoir changé. **BTF et kprobes de `sc-build` : non lus.** L'inventaire qui teste BTF (`poc/infra/inventaire.sh`) n'a tourné que sur le laptop | [`kata-essais.log`](../08-trust-plane/resultats/kata-essais.log), lignes 3 et 11 ; [`e9-releve.log`](../07d-deb-go126/resultats/e9-releve.log), ligne 3 |
+| Noyau invité en service | Le shim pointe `vmlinux.container`. Le manifeste de l'installation en fait un lien vers `vmlinux-6.18.56-208`. **Aucun fichier `-debug` n'est copié sous `/opt/kata`** (0 ligne « debug » dans le manifeste). `uname -r` ne départage pas : les deux noyaux rendent 6.18.56 | [`kata-manifeste.txt`](../08-trust-plane/resultats/kata-manifeste.txt), lignes 7 et 25 ; [`kata-verifier.log`](../08-trust-plane/resultats/kata-verifier.log), ligne 25 |
+| Passer au noyau `-debug` | `enable_annotations` ne contient pas `kernel` : un pod ne peut pas choisir son noyau. Il faudrait copier le `-debug` sur `sc-build` et changer la configuration du shim, soit deux changements de configuration de la VM, chacun sur accord | [`kata-verifier.log`](../08-trust-plane/resultats/kata-verifier.log), ligne 30 ; [`kata.sh`](../08-trust-plane/kata.sh), lignes 48 à 59 (fichiers copiés) |
+| « Signée hors du build » | Le doc 00 écrit : « une trace **Tetragon** au format in-toto `runtime-trace`, signée hors du build ». Le texte autour ne dit pas où se place le moniteur | [doc 00](../../../docs/00-etude-existant.md), ligne 176 |
+| Prérequis noyau de Tetragon | **Non lus.** Le journal de J1 n'en a qu'une ligne, la FAQ sur le BTF absent des anciennes VM de Docker Desktop. Les lire serait une requête externe, à demander à part | [`j1-tetragon.log`](resultats/j1-tetragon.log), ligne 55 |
+
+*Lectures de la session, non mesurées :*
+
+- **Agent dans l'invité.** Il tournerait dans la VM où le build est root, sans seccomp. Cela tend contre « signée hors du build ». Il demande au moins le noyau `-debug` (deux changements de configuration) ; ce qu'il faudrait changer d'autre (image invitée, conteneur à part dans le pod) n'est pas établi. Cela pèse sur l'estimation de 1,5 pw.
+- **Hyperviseur, vu de l'hôte.** Rien ne change dans Kata. Tetragon sur `sc-build` verrait QEMU et `virtiofsd`, pas les processus du build. Ce que cela prouve pour les cinq tâches n'est pas mesuré, et le doc 00 juge faible une trace « vide » seule.
+- **Flux réseau du pod seulement.** Hubble les voit déjà (`builds/<pod>`, J7 de la 19b). Ce ne serait pas une trace Tetragon : le seuil, « Trace Tetragon `runtime-trace` signée », ne serait pas tenu à la lettre. L'export de Hubble est hors de `rejeu.sh` et son état dans le cluster n'est pas relu.
+
+Rien de cela ne départage les options : ce que chaque point d'observation voit réellement n'est pas mesuré. La question est posée sans recommandation.
 
 ## Accords nommés que la suite demandera
 
