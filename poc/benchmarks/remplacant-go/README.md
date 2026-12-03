@@ -17,7 +17,7 @@
 - `fermer.py` et `verrous/` au code gelé `2c396824` (empreinte recalculée le 03/12 sur les huit fichiers, dans l'ordre de la tâche `tache/fermer-gomod.yaml`, l. 94 : égale) ;
 - dépôts des bibliothèques Go, par `gh api`, en lecture seule (section 7).
 
-## 1. La demande, et deux contraintes déjà écrites
+## 1. La demande, et trois contraintes déjà écrites
 
 **But du propriétaire** : un outil en Go qui
 1. récupère les dépendances hors réseau, à partir des verrous, avec un contrôle d'intégrité paquet par paquet contre le verrou, sans empreinte prise au premier téléchargement ;
@@ -28,13 +28,19 @@
 
 **Contrainte B : les buts 1 et 3 se contredisent en partie.** Hermeto accepte avec un simple avertissement une entrée sans empreinte : npm, pnpm, uv, bundler, et pip sans `--hash` (échelle b, l. 2986 à 3005). Le mode `STRICT` ne rend fatale aucune de ces absences (l. 3201). Un outil qui refuse toute entrée sans empreinte refusera donc des projets que Hermeto passe. Le contrôle K2, qui refuse un composant marqué `missing_hash:in_file`, aurait refusé 2 SBOM gomod, 1 npm, 1 pip et 2 uv du corpus (l. 3136).
 
-**Lecture retenue pour ce cadrage** : « couvrir au moins Hermeto » veut dire **lire les mêmes types et les mêmes formats de verrou**, pas accepter les mêmes projets. Ce qu'un verrou ne porte pas est listé par type (section 3). Pour chaque cas, la politique revient au propriétaire : refus, ou complément relu. `fermer.py` a déjà un complément relu (`f.json`, `fermer.py` l. 245 à 247 et 856 à 878). Son option `--proposer` (l. 1101 à 1125) relève les empreintes publiées par les registres : c'est elle-même un premier relevé, son docstring le dit (« Confiance au premier relevé »).
+**Lecture de travail de ce cadrage, à confirmer par le propriétaire** (section 8) : « couvrir au moins Hermeto » veut dire **lire les mêmes types et les mêmes formats de verrou**, pas accepter les mêmes projets. Les versions de verrou qu'accepte Hermeto ne sont pas relevées ici (prédiction P16). Ce qu'un verrou ne porte pas est listé par type (section 3). Pour chaque cas, la politique revient au propriétaire : refus, ou complément relu. `fermer.py` a déjà un complément relu (`f.json`, `fermer.py` l. 245 à 247 et 856 à 878). Son option `--proposer` (l. 1101 à 1125) relève les empreintes publiées par les registres : c'est elle-même un premier relevé, son docstring le dit (« Confiance au premier relevé »).
 
 **rpm : deux lectures, une question.** La décision « Oui, elles comptent » (27/11, l. 2814 à 2818) dispense le remplaçant de porter deb et rpm : les chaînes de la 05 et de la 06 les prennent en charge. La liste du but 3 nomme rpm.
 - Lecture 1 : rpm est cité comme type de Hermeto, la décision du 27/11 tient. Le remplaçant ne le récupère pas ; seule la moitié SBOM pourrait le décrire.
 - Lecture 2 : la demande révise la décision du 27/11. Le remplaçant lit aussi `rpms.lock.yaml`.
 
 Ce cadrage décrit les deux, sans choisir.
+
+**Contrainte C : Nix.** La position provisoire du propriétaire tient : nixpkgs pour base, au plus nos recettes pour les logiciels livrés.
+- **Nix comme récupérateur** (la voie de la synthèse du 01/12) n'est pas une option de ce cadrage ni de l'ADR 0009. Il reste jugé dans le [README des fermetures](../fermetures/README.md) et sur la branche Nix.
+- **L'outil en Go ne touche pas cette position**, sauf par la provenance de sa chaîne d'outils et des générateurs de la moitié S (go, node et npm, pnpm, yarn, cargo, JDK et Maven, Python, Ruby). Dans les témoins du 30/11, ils venaient de nixpkgs (par exemple node 24.22.3 et npm 11.19.1, l. 4099).
+- **S'ils viennent de nixpkgs**, le constat M2 s'applique : les identifiants de `curlOptsList` partent aussi aux miroirs par empreinte (l. 5113 et 5114). DC1 aussi : le netrc du démon part vers un miroir que seul le réglage du démon nomme (l. 5798 et 5818). La parade `hashedMirrors = []` est mesurée le 03/12 (essais HM, banc hors git `~/.cache/supply-chain-argo-l3/mesure-hashedmirrors/`, non consigné dans le dépôt) ; ce n'est pas le défaut.
+- La provenance revient au propriétaire (section 8).
 
 ## 2. Deux moitiés, à ne pas confondre
 
@@ -66,7 +72,7 @@ Les deux moitiés se décident à part. L'ADR 0009 le permet.
 
 **Ce que la moitié R doit tenir, d'après les mesures** (bornes restantes, passes 2 à 11) :
 - **Go** : une ligne absente de `go.sum`, sous `GOSUMDB=off`, `GONOSUMDB` ou `GOPRIVATE` avec `GONOPROXY=none`, laisse passer un contenu altéré (T1B, GN, GV ; l. 6741 à 6746, 7051 à 7054). L'outil ne doit lire aucun de ces réglages comme un droit à se passer du contrôle.
-- **Go, `vendor/`** : go compare `modules.txt` à `go.mod`, jamais les contenus (l. 9000, 9071) ; un `vendor/` altéré, ajouté ou incohérent est exécuté (GD1 à GD4C, GDP ; l. 9701, 9734 à 9736). D'où la comparaison aux zips contrôlés.
+- **Go, `vendor/`** : go compare `modules.txt` à `go.mod`, jamais les contenus (l. 9000, 9071) ; un fichier modifié ou ajouté dans un `vendor/` resté cohérent avec `go.mod` est exécuté (GD1 à GD4C, GDP ; l. 9701, 9734 à 9736). D'où la comparaison aux zips contrôlés.
 - **Go, réparation par `go get`** : sans base de sommes, il recopie le h1 du contenu altéré (GT1, GT3, GT4 ; l. 9003, 9382). L'outil n'écrit jamais `go.sum`.
 - **Empreinte au premier téléchargement** : recopier un « got: » revient à croire le premier relevé (T1A, NV8 ; l. 6725, 7997). L'outil n'en accepte aucune hors du complément relu.
 - **npm, entrée git** : le verrou n'a pas d'intégrité pour elle, et rien ne contrôle l'archive hors de l'empreinte unique de la sortie (NA1, NA21 ; l. 9008 à 9012, 9361).
@@ -84,10 +90,10 @@ Ne sont **pas** des altérations acceptées, malgré leur place dans ces passes 
 
 | Type | Générateur mesuré | Environnement qu'il exige (mesuré) | Hors réseau, mesuré | Repli écrit par l'outil : arêtes | Repli : licences déclarées |
 |---|---|---|---|---|---|
-| `gomod` | `cyclonedx-gomod` 1.12.0, mode `app` | `GOPROXY=file://` sur un `cache/download`, `-mod=mod`, `GOSUMDB=off`, `GOTOOLCHAIN=local`, `GOENV=off`, caches neufs, **un `.git`** (l. 3596, 5835 à 5837) | identique au passage en ligne : 368/368 composants, 2697/2697 arêtes ; échec franc (code 1) sans son entrée (l. 5868 à 5873) | les `require` des `go.mod` du cache (N : le graphe de go n'est pas une bibliothèque exportée, à lire) | Go n'en déclare pas : 361/368 sont **détectées** (go-license-detector), donc du ressort de la 13b |
-| `npm` | `cyclonedx-npm` 7.0.1 | npm et un `node_modules` installé (l. 3790, 4099) | `--ignore-npm-errors` sans `node_modules` : **0 composant, code 0** (l. 4113) ; sous le crochet de Nix, 0 empreinte (l. 4340 à 4346) | `packages.*.dependencies` du verrou v2 et v3 (P5) | le verrou seul n'en porte que 6 sur 77 (l. 4112) : `package.json` de chaque archive contrôlée |
+| `gomod` | `cyclonedx-gomod` 1.12.0, mode `app` | `GOPROXY=file://` sur un `cache/download`, `-mod=mod`, `GOSUMDB=off`, `GOTOOLCHAIN=local`, `GOENV=off`, caches neufs, **un `.git`** (l. 3596, 5835 à 5837) | identique au passage en ligne : 368/368 composants, 2697/2697 arêtes ; échec franc (code 1) sans son entrée (l. 5868 à 5873) | les `require` des `go.mod` du cache (N : le graphe de go n'est pas une bibliothèque exportée, à lire) | Go n'en déclare pas : 361/368 sont **détectées** (go-license-detector), donc du ressort de la 13b. **Tant que la 13b est en attente (03/12), `gomod` n'a aucune licence** ; garder ou non celles de `cyclonedx-gomod` revient au propriétaire (section 8) |
+| `npm` | `cyclonedx-npm` 7.0.1 | npm et un `node_modules` installé (l. 3790, 4099) | `--ignore-npm-errors` sans `node_modules` : **0 composant, code 0** (l. 4113) ; sous le crochet de Nix, 0 empreinte (l. 4340 à 4346) | `packages.*.dependencies` du verrou v2 et v3 (P5) | dans le scénario du témoin, le verrou seul n'en porte que 6, pour 77 nom@version (l. 4112 et 4117) : `package.json` de chaque archive contrôlée |
 | `pnpm` | `pnpm sbom` (pnpm 11.27.0) | `node_modules` et le store de pnpm, `pnpm_config_pm_on_fail=ignore` (l. 4131 à 4137) | sans store : **0 licence, code 0** ; CycloneDX 1.7 par défaut (l. 4129, 4139) | `snapshots` du verrou v9 (P5) | `package.json` des archives |
-| yarn 1 | aucun générateur CycloneDX officiel ; `cdxgen` 13.7.0 | `node_modules` | **0 licence hors réseau**, même avec `node_modules` (l. 4388 à 4396) | `dependencies` de chaque entrée du verrou | `package.json` des archives |
+| yarn 1 | rien dans l'organisation CycloneDX pour yarn 1 (l. 3830, 3932) ; `cdxgen` 13.7.0, hors de l'organisation (l. 3788) | `node_modules` | **0 licence hors réseau**, même avec `node_modules` (l. 4388 à 4396) | `dependencies` de chaque entrée du verrou | `package.json` des archives |
 | yarn 4 | plugin `@cyclonedx/yarn-plugin-cyclonedx` 3.4.0 | yarn 4.19.0 et la sortie brute du récupérateur (661 zips) ; le cache après installation, comme celui de Hermeto, échoue (« Missing sources », l. 3627 à 3635) | identique au SBOM du propriétaire, **0 empreinte** (l. 3620 et suivantes) | `dependencies` du verrou berry | `package.json` des zips ou des archives |
 | `cargo` | `cargo-cyclonedx` 0.5.10 | cargo, `CARGO_HOME` neuf, `config.toml` réécrit en chemin absolu (l. 4065, 4077) | identique ; échec franc sans entrée ; 41/92 pour la cible de l'hôte, 89/92 avec `--target all` (l. 4080 à 4088) | `dependencies` de `Cargo.lock` | `license` du `Cargo.toml` de chaque `.crate` |
 | `pip` | `cyclonedx-py` 7.6.0 | `requirements` : le fichier seul ; `environment` : un environnement installé, en ligne (l. 4407 à 4413) | `requirements` : 0 licence, 0 arête ; `environment` vide : pip seul, code 0 | `Requires-Dist` des métadonnées, marqueurs évalués (N) | `License-Expression`, `License`, classifieurs (7 sur 11 n'en ont que des classifieurs, l. 4407 à 4413) |
@@ -95,19 +101,26 @@ Ne sont **pas** des altérations acceptées, malgré leur place dans ces passes 
 | `bundler` | `cyclonedx-ruby` 1.1.0 (2019) | le registre en ligne | **0 gem, code 0, sans avertissement** ; en ligne : 0 arête, CycloneDX 1.1 (l. 4162 à 4171) | indentation des `specs` de `Gemfile.lock` | `licenses` du `metadata.gz` de chaque `.gem` |
 | `x-maven` | `cyclonedx-maven-plugin` 2.9.3 | le dépôt local de la dérivation qui télécharge et construit ; refuse `-o`, passe sous `unshare -rn` (l. 4198 à 4211) | identique octet pour octet ; 40/636 face à Hermeto ; il construit le projet (classe 4) | structure de `lockfile.json` (N) | `<licenses>` des POM, parents compris : les POM parents sont hors verrou (R1) |
 | `generic` | aucun ; sbomnix sur une sortie Nix (l. 4598 à 4624) | — | 0 licence, PURL `pkg:nix` sans version | aucune arête : des fichiers isolés | posée dans le verrou, si le format est étendu |
-| rpm | non mesuré (l. 5807) ; Hermeto écrit `pkg:rpm` sans `distro=` (l. 2709) | — | — | `Requires` des en-têtes (N) | balise `License` de l'en-tête rpm (N) |
+| rpm | non mesuré (l. 5922) ; Hermeto écrit `pkg:rpm` sans `distro=` (l. 2709) | — | — | `Requires` des en-têtes (N) | balise `License` de l'en-tête rpm (N) |
 
 **Faits transverses à tenir** (l. 4446 à 4463, 5924 à 5934) :
 - **CycloneDX 1.6** : Grype 0.104.1 refuse le 1.7, défaut de `pnpm sbom`, `cyclonedx-npm` 7 et `cdxgen` 13.
 - **Portée** : le générateur décrit le produit, Hermeto liste ce qu'il télécharge (Go 366 contre 410, cargo 41/92 pour l'hôte, Maven 40/636).
 - **Empreintes** : absentes chez le plugin yarn 4 et pip en `environment` ; sur les références externes chez npm, pnpm, uv.
 
+**Classe 4 dans la moitié S** (critère c, appliqué au générateur). La moitié R n'exécute rien du projet ; le générateur, lui, lance l'outil de l'écosystème sur le projet :
+- `cyclonedx-maven-plugin` tourne dans une construction du projet (MV1, l. 4198) ;
+- `cyclonedx-gomod` lance `go list` (l. 5873) ; `cargo-cyclonedx` lance `cargo metadata` (l. 4065) ; `cyclonedx-npm` lance `npm ls` (l. 3790) ;
+- `pnpm sbom` lit la configuration du projet, et veut changer de pnpm d'après `packageManager` (l. 4131) ; le plugin yarn 4 tourne dans yarn.
+
+Lancer le générateur réintroduit donc ce que la moitié R écarte. Le repli, écrit depuis le verrou et les métadonnées, ne lance rien. Le choix revient au propriétaire, type par type : générateur isolé (hors réseau, bac à sable), ou repli seul (section 8).
+
 ## 5. « Non appauvri » : définition opératoire
 
-Le code de sortie d'un générateur ne prouve rien (section 4). Le SBOM final est jugé contre la fermeture contrôlée par la moitié R :
-1. **Composants** : tout fichier récupéré et contrôlé a son composant, même hors du produit. L'arbre du générateur décrit le produit ; ce qui est récupéré sans être lié reste listé, avec sa portée notée. Un composant du générateur absent de la fermeture est un refus.
-2. **Arêtes** : greffées depuis le générateur quand il a tourné, sinon depuis le repli. Chaque type a un plancher : au moins une arête par entrée du verrou qui déclare des dépendances.
-3. **Licences déclarées** : l'outil lit lui-même les métadonnées des paquets contrôlés ; le compte du générateur doit égaler le sien. Un écart (pnpm sans store : 0 contre 9) est un refus.
+Le code de sortie d'un générateur ne prouve rien (section 4). Le SBOM final est jugé contre la fermeture contrôlée par la moitié R. Le générateur décrit le produit, qui est plus étroit que le récupéré (Go 366 contre 410, cargo 41/92, Maven 40/636), et il écrit aussi des composants qui ne sont pas récupérés : la racine et les paquets locaux ou d'espace de travail (Go : 368 composants pour 366 modules). Les règles portent donc sur l'**intersection** du récupéré et du produit :
+1. **Composants** : le SBOM final est l'union. Tout fichier récupéré et contrôlé a son composant, même hors du produit, avec sa portée notée. Un composant du générateur qui n'est ni dans la fermeture, ni la racine, ni un paquet local nommé par le verrou, est un refus.
+2. **Arêtes** : sur l'intersection, celles du générateur ; hors du produit, celles du repli, tirées du verrou pour les types qui portent un graphe (npm, pnpm, yarn 1 et 4, cargo, uv, bundler) ; pour Go, pip et Maven, le repli est N. Aucun plancher n'est posé sur le générateur face au verrou.
+3. **Licences déclarées** : sur l'intersection, l'outil lit lui-même les métadonnées des paquets contrôlés, et le compte du générateur doit égaler le sien (pnpm sans store : 0 contre 9, refus). La règle ne s'applique pas à Go, qui ne déclare rien : ses licences détectées sont hors de cette moitié (section 4).
 4. **Empreintes** : celles que la moitié R a contrôlées sont posées sur chaque composant, quoi qu'écrive le générateur.
 5. **Format** : CycloneDX 1.6, PURL comparés à ceux du verrou.
 6. **Trace** : `metadata` dit, par type, si l'arbre vient du générateur (nom, version) ou du repli.
@@ -126,7 +139,7 @@ Le banc existant reste l'oracle pour tout candidat (décision du 27/11, l. 2379)
 
 **Négatifs**, tirés des altérations réellement acceptées et des dégradations mesurées. Chacun attend un refus nommé, jamais un code 0 :
 - **N-Go-1** (T1B, GN, GV) : ligne retirée de `go.sum`, zip altéré, sous chacun des trois réglages.
-- **N-Go-2** (GD1, GD2, GD3, GD4C, GDP) : `vendor/` modifié, fichier ajouté, `vendor/` incohérent avec `go.mod`.
+- **N-Go-2** (GD1, GD2, GD3, GD4C, GDP) : fichier modifié, puis fichier ajouté, dans un `vendor/` resté cohérent avec `go.mod`.
 - **N-Go-3** (GT1) : le `go.sum` n'est jamais réécrit par l'outil.
 - **N-npm-1** (NA1, NA21) : archive d'une entrée git altérée.
 - **N-npm-2** : `integrity` fausse d'un caractère, refusée à la récupération.
@@ -142,9 +155,9 @@ Le banc existant reste l'oracle pour tout candidat (décision du 27/11, l. 2379)
 | `golang.org/x/mod` | v0.43.0 (dernière étiquette) | BSD-3-Clause | `sumdb/dirhash` : `Hash1`, `HashDir`, `HashZip` (h1) ; `zip` ; `module` (chemins, échappement) ; `modfile` (`go.mod`) | paquets `zip`, `sumdb/dirhash` (et ses quatre fonctions), `sumdb/note`, `sumdb/tlog` présents ; `modfile` et `module` : N |
 | `github.com/CycloneDX/cyclonedx-go` | v0.12.0 (22/08/2026) | Apache-2.0 | modèle et encodeur CycloneDX | `SpecVersion1_6` existe (`cyclonedx.go`, l. 1412) ; **le défaut est 1.7** (l. 135 à 138) ; `EncodeVersion` (`encode.go`, l. 72) permet d'écrire en 1.6 |
 | `github.com/package-url/packageurl-go` | v0.1.7 (21/08/2026) | MIT | PURL | version et licence seules |
-| Trivy, `pkg/dependency/parser` | v0.77.0 (01/12/2026) | Apache-2.0 | lecteurs de verrous : `nodejs` (bun, npm, packagejson, pnpm, yarn), `python` (packaging, pip, pipenv, poetry, pylock, pyproject, uv), `ruby` (bundler, gemspec), `rust` (binary, cargo), `java` (jar, pom), `golang` (binary, mod, sum) | dossiers seulement ; empreintes, arêtes, poids des dépendances : N (P6 à P8) |
-| osv-scalibr, `extractor/filesystem/language` | v0.5.4 (26/11/2026) | Apache-2.0 | idem | dossiers seulement : N (P6 à P8) |
-| Syft, `syft/pkg/cataloger` | v1.57.2 (16/11/2026) | Apache-2.0 | idem ; Syft 1.38.0 est en service (scan) | dossiers seulement : N (P6 à P8) |
+| Trivy, `pkg/dependency/parser` | v0.77.0 (01/12/2026) | Apache-2.0 | lecteurs de verrous : `nodejs` (bun, npm, packagejson, pnpm, yarn), `python` (packaging, pip, pipenv, poetry, pylock, pyproject, uv), `ruby` (bundler, gemspec), `rust` (binary, cargo), `java` (jar, pom), `golang` (binary, mod, sum) | dossiers seulement ; empreintes, arêtes, poids des dépendances : N (P11, P12, P14, P15) |
+| osv-scalibr, `extractor/filesystem/language` | v0.5.4 (26/11/2026) | Apache-2.0 | idem | dossiers seulement : N (P13 à P15) |
+| Syft, `syft/pkg/cataloger` | v1.57.2 (16/11/2026) | Apache-2.0 | idem ; Syft 1.38.0 est en service (scan) | dossiers seulement : N (P14, P15) |
 | `cyclonedx-gomod` | v1.12.0 (22/08/2026) | Apache-2.0 | générateur Go, lancé comme binaire | mesuré en test2 (section 4) |
 | lecteurs TOML et YAML stricts | — | — | `Cargo.lock`, `uv.lock`, `pnpm-lock.yaml`, `artifacts.lock.yaml` ; refus des ancres, alias et clés en double, comme `yaml_strict.py` | N |
 
@@ -153,12 +166,16 @@ Le banc existant reste l'oracle pour tout candidat (décision du 27/11, l. 2379)
 ## 8. Ce qui revient au propriétaire
 
 1. **L'ADR 0009** : quelle option, pour quelle moitié.
-2. **La lecture de rpm** (section 1).
-3. **Ce que le verrou ne porte pas** (section 3, colonne 5) : refus, ou complément relu, type par type.
-4. **yarn 4** : contrôle par le registre, par yarn lancé, ou zip refait.
-5. **Le motif du choix de Go** : il n'est pas écrit dans la demande. Ce cadrage ne le suppose pas.
-6. **Le relevé à sec J1** (section suivante) : le lancer ou non.
+2. **La lecture de « couvrir au moins Hermeto »** (section 1) : mêmes types et formats de verrou, ou mêmes projets acceptés.
+3. **La lecture de rpm** (section 1).
+4. **Ce que le verrou ne porte pas** (section 3, colonne 5) : refus, ou complément relu, type par type.
+5. **yarn 4** : contrôle par le registre, par yarn lancé, ou zip refait.
+6. **Générateur ou repli**, type par type (classe 4 dans la moitié S, section 4).
+7. **Licences de Go** : garder celles que détecte `cyclonedx-gomod`, ou attendre la 13b (section 4).
+8. **Provenance de la chaîne d'outils et des générateurs** : nixpkgs (avec la parade `hashedMirrors = []`), ou une autre source (section 1, contrainte C).
+9. **Le motif du choix de Go** : il n'est pas écrit dans la demande. Ce cadrage ne le suppose pas.
+10. **Le relevé à sec J1** (section suivante) : le lancer ou non.
 
 ## 9. Suite proposée, à sec : J1
 
-Un relevé journalisé, en lecture seule, sans rien installer ni construire, sur le corpus local (`~/.cache/supply-chain-argo-l3/hermeto`, archive contrôlée par `corpus.py`) et sur les sources des bibliothèques à leur étiquette. Il répond aux prédictions de [predictions.md](predictions.md). Aucun code de l'outil n'est écrit en J1.
+Un relevé journalisé, en lecture seule, sans rien installer ni construire, sur le corpus local et le code des backends de la même archive (`~/.cache/supply-chain-argo-l3/hermeto`, archive contrôlée par `corpus.py`, rien d'exécuté), et sur les sources des bibliothèques à leur étiquette. Il répond aux prédictions de [predictions.md](predictions.md). Aucun code de l'outil n'est écrit en J1.

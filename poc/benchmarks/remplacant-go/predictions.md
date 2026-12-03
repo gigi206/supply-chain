@@ -3,7 +3,7 @@
 **Écrites** à partir de 2026-12-03T23:10:37Z (`date -u`), **avant toute mesure**. Elles sont commitées à part, avant toute mesure de J1. Aucune n'est vérifiée. Une prédiction démentie sera consignée telle quelle, sans réécriture.
 
 **Ce que J1 relèvera, s'il est accordé** : un script journalisé, en lecture seule, sans réseau sauf `gh api` pour les sources des bibliothèques, sans rien installer, construire ni exécuter du corpus.
-- le corpus de Hermeto 0.64.0, dans `~/.cache/supply-chain-argo-l3/hermeto`, après contrôle de l'archive par `corpus.py` ;
+- le corpus de Hermeto 0.64.0, dans `~/.cache/supply-chain-argo-l3/hermeto`, après contrôle de l'archive par `corpus.py` ; pour P16 (ajoutée par l'erratum), le code des backends de la même archive, sans rien en exécuter ;
 - les sources des bibliothèques Go à leurs étiquettes : `golang.org/x/mod` v0.43.0, `cyclonedx-go` v0.12.0, Trivy v0.77.0, osv-scalibr v0.5.4, Syft v1.57.2.
 
 **Déjà lu, donc hors des prédictions** : les dossiers des lecteurs de Trivy, scalibr et Syft ; `SpecVersion1_6` et `EncodeVersion` de cyclonedx-go ; les paquets `zip` et `sumdb/dirhash` de x/mod ; les comptes de `missing_hash:in_file` du corpus (l. 3123 du README des fermetures) ; les 6 licences sur 77 du verrou npm d'un scénario (l. 4112).
@@ -36,3 +36,13 @@
 | P15 | Aucun des trois ne range ses lecteurs dans un module Go à part : les importer tire le module entier | moyenne | un `go.mod` propre au dossier des lecteurs |
 
 **Bornes** : J1 lit des fichiers et des sources ; il ne dit rien du comportement d'un prototype, ni de l'effort d'entretien.
+
+## Erratum et ajout (2026-12-03T23:16:56Z), sur relecture du conseiller, toujours avant toute mesure
+
+- **P1 est retirée des prédictions.** Elle était déjà établie en grande partie par des lectures antérieures : 9 scénarios rpm (l. 2693 du README des fermetures) ; PURL golang, npm, cargo, pypi, gem, maven, rpm et generic dans les SBOM attendus du corpus (l. 2706 à 2710) ; témoins pnpm, yarn 1, uv et bundler sur des scénarios du corpus. Elle ne compte ni comme tenue ni comme démentie.
+- **P16, ajoutée** : elle porte sur la lecture de « couvrir » du cadrage (section 1), qui dépend des versions de verrou acceptées.
+
+| N° | Prédiction | Confiance | Ce qui la démentirait |
+|---|---|---|---|
+| P16a | Hermeto 0.64.0 refuse un `package-lock.json` de `lockfileVersion` 1 | moyenne | il l'accepte |
+| P16b | Pour au moins un des types npm, pnpm, yarn, cargo et uv, Hermeto 0.64.0 accepte une version de verrou que `fermer.py` refuse (versions de `fermer.py` : section 3 du cadrage) | basse | les versions acceptées par Hermeto sont incluses dans celles de `fermer.py`, pour les cinq types |

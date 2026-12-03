@@ -20,8 +20,10 @@ Le propriétaire demande d'évaluer un remplaçant de Hermeto écrit en Go. Il r
 **Faits établis qui pèsent** :
 - **Hermeto** écrit 0 licence et 0 arête pour chaque type mesuré (synthèse du 01/12, l. 5897). Il accepte avec un avertissement une entrée sans empreinte pour npm, pnpm, uv, bundler, et pip sans `--hash` (l. 2996 à 3003). Il est sous GPL-3.0-only (l. 2727). Le service est en 0.64.0, dans les plages de trois avis corrigés en 0.65.1 (l. 2743 à 2747).
 - **Les générateurs de chaque écosystème** donnent l'arbre et les licences déclarées. Plusieurs se dégradent en code 0 hors de leur environnement (cadrage, section 4).
-- **Le critère « au moins Hermeto »** et le refus de toute entrée sans empreinte se contredisent pour certains projets : K2 aurait refusé 2 SBOM gomod, 1 npm, 1 pip et 2 uv du corpus (l. 3136). Le cadrage lit « couvrir » comme « lire les mêmes types et formats de verrou ».
+- **Le critère « au moins Hermeto »** et le refus de toute entrée sans empreinte se contredisent pour certains projets : K2 aurait refusé 2 SBOM gomod, 1 npm, 1 pip et 2 uv du corpus (l. 3136). Le cadrage lit « couvrir » comme « lire les mêmes types et formats de verrou » ; cette lecture revient au propriétaire.
 - **Le motif du choix de Go** n'est pas écrit dans la demande. Cet ADR ne le suppose pas.
+- **Nix** : la position provisoire « nixpkgs pour base, au plus nos recettes pour les logiciels livrés » n'est pas touchée. Nix comme récupérateur n'est pas une option de cet ADR ; il reste jugé dans le README des fermetures et sur la branche Nix. Si la chaîne d'outils ou les générateurs viennent de nixpkgs, les constats M2 et DC1 s'appliquent, avec la parade `hashedMirrors = []` (cadrage, section 1, contrainte C).
+- **Classe 4 dans la moitié S** : lancer un générateur relance l'outil de l'écosystème sur le projet (Maven le construit). Le repli depuis le verrou ne lance rien (cadrage, section 4).
 
 ## Options
 
@@ -37,7 +39,7 @@ Les pièces sont comptées sur ce qui existe, jamais en heures (même règle que
 ### O2 : gel tenu pour la moitié R ; moitié S seule
 
 La moitié S est écrite autour d'un récupérateur existant (Hermeto aujourd'hui).
-- **Lève** : l'arbre et les licences déclarées, là où le générateur tourne sur la fermeture de ce récupérateur. Mesuré pour `gomod` : le `run.sh` du propriétaire prenait par défaut le cache de Hermeto, et le SBOM hors réseau est identique (l. 5911). **Démenti pour yarn 4** : le plugin échoue sur le cache de Hermeto (« Missing sources », C2, l. 3627 à 3635). Les autres types : N.
+- **Lève** : l'arbre et les licences déclarées, là où le générateur tourne sur la fermeture de ce récupérateur. Pour `gomod`, le `run.sh` du propriétaire a fait tourner `cyclonedx-gomod` sur le cache de Hermeto, et le SBOM hors réseau sur la sortie de Nix lui est identique (l. 5911). Que ce passage du propriétaire ait été hors réseau n'est pas écrit : sur le cache de Hermeto, le hors réseau est **déduit**. **Démenti pour yarn 4** : le plugin échoue sur le cache de Hermeto (« Missing sources », C2, l. 3627 à 3635). Les autres types : N.
 - **Ne lève pas** : tout ce que O1 ne lève pas pour la moitié R.
 - **Pièces** : par type, un générateur à épingler, l'environnement qu'il exige, le contrôle d'appauvrissement (cadrage, section 5) et un repli. 11 types de langage, plus rpm selon la lecture retenue.
 - **Critère du 27/11** : à juger par le propriétaire. La moitié S enveloppe des générateurs open source ; elle ne réécrit pas la récupération.
@@ -49,7 +51,7 @@ La moitié S est écrite autour d'un récupérateur existant (Hermeto aujourd'hu
 - **Pièces** :
   - **référence à porter** : 3 071 lignes de Python (`fermer.py` 1 434, `verrous/` 1 637), dont `au_dela.py` (250 lignes) sert des types hors de Hermeto ;
   - **177 refus** à reproduire ;
-  - **bancs** à rebrancher sur le binaire : 61 essais, 13 essais de lecteurs, 177 mutations, `hors_reseau*`, `vendor_go.py`, `reel.py` (13 projets réels), `sample_app.py` ;
+  - **bancs à réécrire** : `essai_fermer.py` (61 essais), `essai_lecteurs.py` (13), `reel.py` (13 projets réels), `hors_reseau.py`, `hors_reseau_git.py`, `vendor_go.py` et `sample_app.py` importent `fermer.py` comme module Python ; `mutations.py` modifie son code Python (relevé du 03/12). Aucun ne lance l'outil en boîte noire. Leurs cas, le corpus et les oracles se reprennent ;
   - **moitié S**, comme O2 ;
   - **place dans la plateforme** : analogue mesuré, 7 étapes, 7 scripts (2 336 lignes), 88 journaux (l. 3176, 3320).
 - **Bibliothèques** : `golang.org/x/mod` v0.43.0 (h1 par `sumdb/dirhash`), `cyclonedx-go` v0.12.0 (écriture en 1.6 explicite, défaut 1.7), `packageurl-go` v0.1.7. Lecteurs de verrous existants en Go : Trivy, osv-scalibr, Syft, tous Apache-2.0 ; leurs empreintes, leurs arêtes et le poids de leurs dépendances sont N (cadrage, section 7).
