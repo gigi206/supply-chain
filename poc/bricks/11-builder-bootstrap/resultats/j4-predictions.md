@@ -84,3 +84,32 @@ D'un trait, de 15:44:29Z à 15:45:53Z. Journaux : [officiel](j4-officiel.log), [
 | Z6 | `zui.tgz` (`commit-8e8457d`) se télécharge et s'extrait sous `pkg/extensions/build`, et l'arbre reste propre pour git. Sa sha256 est relevée. Aucune somme publiée n'est connue : son contenu n'est vérifié que par l'égalité finale du binaire, puisqu'il est embarqué |
 | Z7 | La construction hors réseau aboutit avec les 473 modules, sans réglage non appliqué. Si elle réclame d'autres fichiers `.mod` du graphe : repli `modules-graphe`, déjà accordé |
 | Z5 | Binaire **identique au bit près**, confiance moyenne : la recette et toutes les valeurs injectées sauf une sont maintenant lues |
+
+## Compléments du premier temps (après relecture du conseiller, qui a eu lieu après le commit `b9162f1e`)
+
+- **Recette mesurée** ([`j4-recette.log`](j4-recette.log) ; passages précédents archivés : `-passage1`, `-passage2`). Mesuré dans le clone, hors réseau :
+  - `MODULE_PATH` : `zotregistry.dev/zot/v2` ;
+  - `git describe --always --tags --long` : **`v2.1.22-0-g6bbc7e5`**, égal à l'officiel ;
+  - `git describe --tags --abbrev=0` : **`v2.1.22`**, donc `ReleaseTag` est mesuré, plus seulement prédit ;
+  - arbre suivi non modifié ;
+  - `.go-version` : `1.27.x`.
+
+  Le journal reprend aussi la règle `add-extensions` (ordre des étiquettes), `build-metadata` (`go list`, sans effet sur l'arbre), les étapes de `build.yaml` jusqu'à `make binary` (lignes `uses:` exclues : noms de comptes tiers) et le `.gitignore` entier.
+- **Entrées exclues de git.** Deux directives `//go:embed` dans tout le clone :
+  - `pkg/debug/gqlplayground` (`index.html.tmpl`, présent, et l'étiquette `debug` n'est pas posée) ;
+  - `pkg/extensions/extension_ui.go:20` (`build/*`, absent).
+
+  Neuf fichiers Go générés sont suivis par git. Aucune autre entrée manquante n'apparaît au chargement du graphe.
+- **Z7 jugée avant l'accord.** `go list -deps` de `./cmd/zot`, mêmes étiquettes, hors réseau : **17 erreurs de module manquant** avec la seule liste fermée.
+  - **Repli `modules-graphe` lancé**, sous l'accord « Lance J4 » qui le nommait ([journal](j4-modules-graphe.log), 15:50:40Z) : graphe entier, code 0, **565 modules, 4,1 Go**, arbre resté propre.
+  - Rechargement : 3 641 paquets, **0 module manquant**. Il ne reste qu'une erreur, le motif `build/*` sans fichier.
+- **Étape `zui` réécrite** :
+  - la redirection de GitHub est lue (`%{redirect_url}`, sans `-L`), puis suivie seulement si elle est en https vers `github.com` ou `*.githubusercontent.com`. Seul l'hôte est journalisé : l'adresse porte une signature temporaire ;
+  - l'archive doit être non vide et un gzip valide ;
+  - ses membres doivent tous être des fichiers ou dossiers ordinaires sous `build/`, sans chemin absolu, `..` ni lien. Ce contrôle a été **éprouvé à sec** sur trois archives fabriquées en local : la saine est acceptée, le lien et le fichier hors de `build/` sont refusés ;
+  - après extraction, chaque fichier est cherché tel quel dans le binaire officiel ;
+  - le garde-fou de `construire` teste la directive réelle (`build/*`), plus un nom deviné.
+
+| # | Prédiction ajoutée |
+|---|---|
+| Z8 | La redirection mène à un hôte `*.githubusercontent.com`. Tous les fichiers extraits se retrouvent tels quels dans le binaire officiel (Go embarque les fichiers sans les compresser). Si c'est le cas, un écart final ne pourra plus venir de l'archive |

@@ -1,117 +1,84 @@
-# j4-zot.sh recette, 2026-12-03T15:45:53Z
-## Makefile : variables (début de fichier) et règle binary entière
+# j4-zot.sh recette, 2026-12-03T15:51:04Z
+## Makefile : variables qui fondent la règle binary
   5:COMMIT_HASH=$(shell git describe --always --tags --long)
   6:RELEASE_TAG=$(shell git describe --tags --abbrev=0)
   7:GO_VERSION=$(shell go version | awk '{print $$3}')
   8:COMMIT ?= $(if $(shell git status --porcelain --untracked-files=no),$(COMMIT_HASH)-dirty,$(COMMIT_HASH))
-  11:TOOLSDIR := $(shell pwd)/hack/tools
-  12:PATH := bin:$(TOOLSDIR)/bin:$(PATH)
-  13:GOLINTER := $(TOOLSDIR)/bin/golangci-lint
-  14:GOLINTER_VERSION := v2.13.2
-  15:NOTATION := $(TOOLSDIR)/bin/notation
-  16:NOTATION_VERSION := 1.3.2
-  17:COSIGN := $(TOOLSDIR)/bin/cosign
-  18:COSIGN_VERSION := 3.0.6
-  19:HELM := $(TOOLSDIR)/bin/helm
-  20:ORAS := $(TOOLSDIR)/bin/oras
-  21:ORAS_VERSION := 1.2.1
-  22:HELM_VERSION := v3.9.1
-  23:REGCLIENT := $(TOOLSDIR)/bin/regctl
-  24:REGCLIENT_VERSION := v0.10.0
-  25:CRICTL := $(TOOLSDIR)/bin/crictl
-  26:CRICTL_VERSION := v1.26.1
-  27:ACTION_VALIDATOR := $(TOOLSDIR)/bin/action-validator
-  28:ACTION_VALIDATOR_VERSION := v0.5.3
-  29:ZUI_BUILD_PATH := ""
   30:ZUI_VERSION := commit-8e8457d
-  31:ZUI_REPO_OWNER := project-zot
-  32:ZUI_REPO_NAME := zui
-  33:SWAGGER_VERSION := v1.16.6
-  34:STACKER := $(TOOLSDIR)/bin/stacker
-  35:STACKER_VERSION := v1.1.0-rc3
-  36:KIND := $(TOOLSDIR)/bin/kind
-  37:KIND_VERSION := v0.31.0
-  38:BATS := $(TOOLSDIR)/bin/bats
-  39:SKOPEO := $(TOOLSDIR)/bin/skopeo
-  40:SKOPEO_VERSION ?= v1.12.0
-  42:OS ?= $(shell go env GOOS)
-  43:ARCH ?= $(shell go env GOARCH)
-  58:BLACKBOX_DOCKER_ENV = BUILDX_NO_DEFAULT_ATTESTATIONS=1 DOCKER_DEFAULT_PLATFORM=linux/amd64
+  60:MODULE_PATH := $(shell go list -m)
   61:BUILDINFO_PACKAGE := $(MODULE_PATH)/pkg/buildinfo
   62:BUILDINFO_RELEASE_TAG := $(BUILDINFO_PACKAGE).ReleaseTag
   63:BUILDINFO_COMMIT := $(BUILDINFO_PACKAGE).Commit
   64:BUILDINFO_BINARY_TYPE := $(BUILDINFO_PACKAGE).BinaryType
   65:BUILDINFO_GO_VERSION := $(BUILDINFO_PACKAGE).GoVersion
-  67:PROTOC := $(TOOLSDIR)/bin/protoc
-  68:PROTOC_VERSION := 24.4
-  69:GO_PROTOC_VERSION := 1.31.0
-  70:HOST_OS := $(shell go env GOOS)
-  71:HOST_ARCH := $(shell go env GOARCH)
-  84:ALL_EXTENSIONS = debug,imagetrust,lint,metrics,mgmt,profile,scrub,search,sync,ui,userprefs,events
   85:EXTENSIONS ?= sync,search,scrub,metrics,lint,ui,mgmt,profile,userprefs,imagetrust,events
   89:BUILDMODE_FLAGS := -buildmode=pie
-  90:BASE_IMAGE=gcr.io/distroless/base-nossl-debian13:latest-$(ARCH)
+  99:comma:= ,
+  100:space := $(null) #
+  101:hyphen:= -
   107:BUILD_LABELS = $(call add-extensions,$(space),$(comma))
+  108:extended-name = -$(subst $(comma),$(hyphen),$(BUILD_LABELS))
   109:GO_CMD_TAGS := $(if $(BUILD_LABELS),-tags $(BUILD_LABELS),)
   204: binary: $(if $(findstring ui,$(BUILD_LABELS)), ui)
   205: binary: build-metadata
   206: 	env CGO_ENABLED=0 GOEXPERIMENT=jsonv2 GOOS=$(OS) GOARCH=$(ARCH) go build -o bin/zot-$(OS)-$(ARCH)$(BIN_EXT) $(BUILDMODE_FLAGS) $(GO_CMD_TAGS) -v -trimpath -ldflags "-X $(BUILDINFO_RELEASE_TAG)=${RELEASE_TAG} -X $(BUILDINFO_COMMIT)=${COMMIT} -X $(BUILDINFO_BINARY_TYPE)=$(extended-name) -X $(BUILDINFO_GO_VERSION)=${GO_VERSION} -s -w" ./cmd/zot
   207: 
-## workflow de release (lignes qui appellent make ou fixent ses variables)
-  .github/workflows/publish.yaml:45:            RELEASE_TAG=${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:61:            RELEASE_TAG=${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:78:            RELEASE_TAG=${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:94:            RELEASE_TAG=${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:133:            --source-tag ${GITHUB_EVENT_RELEASE_TAG_NAME} \
-  .github/workflows/publish.yaml:134:            --destination-tags "${GITHUB_EVENT_RELEASE_TAG_NAME} latest" \
-  .github/workflows/publish.yaml:137:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:154:          docker run -d -p 5000:5000 ghcr.io/${GITHUB_REPOSITORY_OWNER}/zot:${GITHUB_EVENT_RELEASE_TAG_NAME}
-  .github/workflows/publish.yaml:164:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:167:          podman run -d -p 5000:5000 ghcr.io/${GITHUB_REPOSITORY_OWNER}/zot:${GITHUB_EVENT_RELEASE_TAG_NAME}
-  .github/workflows/publish.yaml:177:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:180:          docker run -d -p 5000:5000 ghcr.io/${GITHUB_REPOSITORY_OWNER}/zot-minimal:${GITHUB_EVENT_RELEASE_TAG_NAME}
-  .github/workflows/publish.yaml:190:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:193:          podman run -d -p 5000:5000 ghcr.io/${GITHUB_REPOSITORY_OWNER}/zot-minimal:${GITHUB_EVENT_RELEASE_TAG_NAME}
-  .github/workflows/publish.yaml:203:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:206:          docker run -d -p 5001:5001 ghcr.io/${GITHUB_REPOSITORY_OWNER}/zxp:${GITHUB_EVENT_RELEASE_TAG_NAME}
-  .github/workflows/publish.yaml:216:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:219:          podman run -d -p 5001:5001 ghcr.io/${GITHUB_REPOSITORY_OWNER}/zxp:${GITHUB_EVENT_RELEASE_TAG_NAME}
-  .github/workflows/publish.yaml:229:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:232:          docker run ghcr.io/${GITHUB_REPOSITORY_OWNER}/zb:${GITHUB_EVENT_RELEASE_TAG_NAME} --help
-  .github/workflows/publish.yaml:234:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:237:          podman run ghcr.io/${GITHUB_REPOSITORY_OWNER}/zb:${GITHUB_EVENT_RELEASE_TAG_NAME} --help
-  .github/workflows/publish.yaml:239:          GITHUB_EVENT_RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:331:          fetch-depth: '0'
-  .github/workflows/publish.yaml:348:          fetch-depth: '0'
-  .github/workflows/publish.yaml:356:          cmd: yq -i '.appVersion = strenv(RELEASE_TAG)' 'helm-charts/charts/zot/Chart.yaml'
-  .github/workflows/publish.yaml:358:          RELEASE_TAG: ${{ github.event.release.tag_name }}
-  .github/workflows/publish.yaml:363:            yq e '.image.tag = strenv(RELEASE_TAG)' 'helm-charts/charts/zot/values.yaml' > values-updated.yaml
-  .github/workflows/publish.yaml:365:          RELEASE_TAG: ${{ github.event.release.tag_name }}
-  .github/workflows/codeql-analysis.yml:42:      GOEXPERIMENT: jsonv2
-  .github/workflows/golangci-lint.yaml:49:          GOEXPERIMENT: jsonv2
-  .github/workflows/build.yaml:80:          make binary binary-minimal binary-debug cli bench exporter-minimal
-  .github/workflows/container-test.yaml:87:            RELEASE_TAG=ci
-## interface web (étiquette ui) : d'où viennent les fichiers embarqués ?
-  29:ZUI_BUILD_PATH := ""
-  30:ZUI_VERSION := commit-8e8457d
-  31:ZUI_REPO_OWNER := project-zot
-  32:ZUI_REPO_NAME := zui
-  688:# set ZUI_VERSION to empty string in order to clone zui locally and build default branch
-  690:ui:
-  692:	if [ -n "$(ZUI_BUILD_PATH)" ]; then\
-  694:		cp -R "$(ZUI_BUILD_PATH)" ./pkg/extensions/;\
-  697:	if [ -z "$(ZUI_VERSION)" ]; then\
-  701:		git clone https://github.com/$(ZUI_REPO_OWNER)/$(ZUI_REPO_NAME).git zui;\
-  702:		cd zui;\
-  707:		cp -R $$tdir/zui/build ./pkg/extensions/;\
-  709:		curl --fail --head https://github.com/$(ZUI_REPO_OWNER)/$(ZUI_REPO_NAME)/releases/download/$(ZUI_VERSION)/zui.tgz;\
-  714:			git clone --depth=1 --branch "$(ZUI_VERSION)" https://github.com/$(ZUI_REPO_OWNER)/$(ZUI_REPO_NAME).git zui;\
-  715:			cd zui;\
-  716:			git checkout "$(ZUI_VERSION)";\
-  721:			cp -R $$tdir/zui/build ./pkg/extensions/;\
-  723:			curl -fsSL https://github.com/$(ZUI_REPO_OWNER)/$(ZUI_REPO_NAME)/releases/download/$(ZUI_VERSION)/zui.tgz -o zui.tgz;\
-  724:			tar xvzf zui.tgz -C ./pkg/extensions/;\
-  725:			rm zui.tgz;\
-  embed : pkg/extensions/extension_ui.go
-fichiers présents sous pkg/extensions/build dans le clone : 0 ; règle d'exclusion git : .gitignore:15:pkg/extensions/build/	pkg/extensions/build/index.html
-# fin recette, 2026-12-03T15:45:53Z
+  147: build-metadata: $(if $(findstring ui,$(BUILD_LABELS)), ui)
+  148: 	echo "Imports: \n"
+  149: 	env GOEXPERIMENT=jsonv2 go list $(GO_CMD_TAGS) -f '{{ join .Imports "\n" }}' ./... | sort -u
+  150: 	echo "\n Files: \n"
+  151: 	env GOEXPERIMENT=jsonv2 go list $(GO_CMD_TAGS) -f '{{ join .GoFiles "\n" }}' ./... | sort -u
+  152: 
+## valeurs mesurées dans le clone (hors réseau)
+  MODULE_PATH (go list -m) : zotregistry.dev/zot/v2
+  COMMIT_HASH (git describe --always --tags --long) : v2.1.22-0-g6bbc7e5
+  RELEASE_TAG (git describe --tags --abbrev=0) : v2.1.22
+  arbre suivi modifié (git status --porcelain --untracked-files=no) : 0 ligne(s)
+  .go-version : 1.27.x
+## build.yaml : déclencheurs, matrice et étapes jusqu'à make binary (lignes uses: exclues)
+  1:on:
+  8:  release:
+  9:    types:
+  11:name: build
+  16:  build-arch:
+  17:    name: Build ZOT multiarch
+  21:    runs-on: ubuntu-latest
+  24:        os: [linux, darwin, freebsd, windows]
+  25:        arch: [amd64, arm64]
+  27:      - name: Check out source code
+  30:      - name: Install go
+  34:          go-version-file: .go-version
+  35:      - name: Cache go dependencies
+  43:      - name: Cache go build output
+  51:      - name: Install go dependencies
+  52:        if: steps.cache-go-dependencies.outputs.cache-hit != 'true'
+  53:        run: |
+  56:      - name: Install other dependencies
+  57:        run: |
+  60:          make install-swag
+  64:          make "${GITHUB_WORKSPACE}/hack/tools/bin/skopeo"
+  68:          make "${GITHUB_WORKSPACE}/hack/tools/bin/notation"
+  71:      - name: Run build
+  73:        run: |
+  74:          echo "Building for $OS:$ARCH"
+  76:          make binary binary-minimal binary-debug cli bench exporter-minimal
+  77:        env:
+  78:          OS: ${{ matrix.os }}
+  79:          ARCH: ${{ matrix.arch }}
+  81:      - name: Generate GraphQL Introspection JSON on Release
+  82:        if: github.event_name == 'release' && github.event.action == 'published' && matrix.os == 'linux' && matrix.arch == 'amd64'
+  83:        run: |
+  89:      - name: Generate zot config schema on Release
+  90:        if: github.event_name == 'release' && github.event.action == 'published' && matrix.os == 'linux' && matrix.arch == 'amd64'
+  91:        run: |
+  92:          make USE_PREBUILT=1 verify-config-schema
+  94:      - if: github.event_name == 'release' && github.event.action == 'published'
+  95:        name: Publish artifacts on releases
+## .gitignore (motifs actifs)
+  *.exe *.exe~ *.dll *.so *.dylib *.test *.out pkg/extensions/build/ hack/ .stacker/ oci/ !pkg/meta/proto/oci roots/ bin/ bazel-* coverage*.txt test/data/ *.orig .idea/ coverage.html tags vendor/ .vscode/ examples/config-sync-localhost.json node_modules zot-test .gotmp/ 
+## directives //go:embed de tout le clone, et présence de leurs cibles
+  pkg/debug/gqlplayground/gqlplayground.go:18 : index.html.tmpl ; fichiers présents : 1
+  pkg/extensions/extension_ui.go:20 : build/* ; fichiers présents : 0
+## graphe de paquets de ./cmd/zot, mêmes étiquettes, hors réseau (go list -deps)
+  code 1 ; paquets listés : 3641 ; lignes d'erreur : 1 (gardées hors git) ; dont module manquant : 0 ; dont motif embed sans fichier : 1
+# fin recette, 2026-12-03T15:51:05Z

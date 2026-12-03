@@ -95,37 +95,80 @@ etape_modules_graphe() { # REPLI, nommé dans le même accord : graphe entier du
   [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre resté propre" || echo "KO   arbre modifié"
 }
 
-etape_recette() {
+etape_recette() { # HÔTE SEUL. Passage 2 : tout ce qui fonde LDFLAGS_ZOT est mesuré ici (plus de lecture à la main) ; lignes
+  # « uses: » des workflows exclues du journal (noms de comptes tiers)
+  local g
   [ -d "$T/src" ] || { echo "NON JUGÉ : sources absentes"; return 3; }
-  echo "## Makefile : variables (début de fichier) et règle binary entière"
-  grep -nE '^[A-Z_]+ *[:?]?=' "$T/src/Makefile" | grep -E 'COMMIT|TAG|LDFLAGS|BUILD|LABEL|EXTENSION|GO|ZUI|BINARY|OS|ARCH|VERSION|TOOLS' | sed 's/^/  /'
+  g=$TOOLCHAINS/toolchain@v0.0.1-$("$GOLIRE" version "$T/officiel" | awk '{print $NF}').linux-amd64
+  echo "## Makefile : variables qui fondent la règle binary"
+  grep -nE '^(COMMIT_HASH|RELEASE_TAG|GO_VERSION|COMMIT|MODULE_PATH|BUILDINFO_[A-Z_]+|EXTENSIONS|BUILDMODE_FLAGS|BUILD_LABELS|GO_CMD_TAGS|ZUI_VERSION|comma|hyphen|space) *[:?]?=|^extended-name|^define add-extensions' "$T/src/Makefile" | sed 's/^/  /'
+  awk '/^define add-extensions/ {f=1} f {print "  " NR ": " $0} f && /^endef/ {exit}' "$T/src/Makefile"
   awk '/^binary:/ {f=1} f {print "  " NR ": " $0} f && /^$/ {exit}' "$T/src/Makefile"
-  echo "## workflow de release (lignes qui appellent make ou fixent ses variables)"
-  grep -rnE 'make (binary|binary-[a-z-]+)|RELEASE_TAG|GOEXPERIMENT|EXTENSIONS|BUILD_LABELS|fetch-depth' "$T/src/.github/workflows" 2>/dev/null | sed "s#$T/src/##" | cut -c1-220 | sed 's/^/  /'
-  echo "## interface web (étiquette ui) : d'où viennent les fichiers embarqués ?"
-  grep -nE 'ZUI|zui|^ui:' "$T/src/Makefile" | sed 's/^/  /'
-  grep -rlE '//go:embed' "$T/src/pkg/extensions" 2>/dev/null | sed "s#$T/src/#  embed : #"
-  echo "fichiers présents sous pkg/extensions/build dans le clone : $(find "$T/src/pkg/extensions/build" -type f 2>/dev/null | wc -l) ; règle d'exclusion git : $(git -C "$T/src" check-ignore -v pkg/extensions/build/index.html 2>/dev/null || echo aucune)"
+  awk '/^build-metadata:/ {f=1} f {print "  " NR ": " $0} f && /^$/ {exit}' "$T/src/Makefile"
+  echo "## valeurs mesurées dans le clone (hors réseau)"
+  echo "  MODULE_PATH (go list -m) : $(cd "$T/src" && unshare --map-root-user --net env -i HOME="$T" PATH="$g/bin:/usr/bin:/bin" GOROOT="$g" GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOMODCACHE="$T/gomodcache" GOPROXY=off GOENV=off GOTELEMETRY=off go list -m 2>&1)"
+  echo "  COMMIT_HASH (git describe --always --tags --long) : $(git -C "$T/src" describe --always --tags --long)"
+  echo "  RELEASE_TAG (git describe --tags --abbrev=0) : $(git -C "$T/src" describe --tags --abbrev=0)"
+  echo "  arbre suivi modifié (git status --porcelain --untracked-files=no) : $(git -C "$T/src" status --porcelain --untracked-files=no | wc -l) ligne(s)"
+  echo "  .go-version : $(cat "$T/src/.go-version")"
+  echo "## build.yaml : déclencheurs, matrice et étapes jusqu'à make binary (lignes uses: exclues)"
+  awk 'NR <= 100' "$T/src/.github/workflows/build.yaml" | grep -vE '^\s*-?\s*uses:' | grep -nE 'on:|release|types|os:|arch:|go-version|run:|make|env:|OS:|ARCH:|name:|if:' | sed 's/^/  /' | cut -c1-180
+  echo "## .gitignore (motifs actifs)"
+  grep -vE '^\s*(#|$)' "$T/src/.gitignore" | tr '\n' ' ' | sed 's/^/  /'; echo
+  echo "## directives //go:embed de tout le clone, et présence de leurs cibles"
+  grep -rn --include='*.go' '//go:embed' "$T/src" | while IFS=: read -r f l d; do
+    pat=${d#//go:embed }; dir=$(dirname "$f")
+    printf '  %s:%s : %s ; fichiers présents : %s\n' "${f#"$T/src/"}" "$l" "$pat" "$(cd "$dir" && compgen -G "$pat" | wc -l)"
+  done
+  echo "## graphe de paquets de ./cmd/zot, mêmes étiquettes, hors réseau (go list -deps)"
+  ( cd "$T/src" && unshare --map-root-user --net env -i HOME="$T" PATH="$g/bin:/usr/bin:/bin" GOROOT="$g" GOTOOLCHAIN=local GOFLAGS=-mod=readonly \
+      GOMODCACHE="$T/gomodcache" GOPROXY=off GOENV=off GOTELEMETRY=off GOCACHE="$T/gocache" GOEXPERIMENT="$(reglage GOEXPERIMENT)" \
+      go list -deps -tags "$(reglage -tags)" ./cmd/zot ) > "$T/graphe-liste.txt" 2> "$T/graphe-erreurs.txt"
+  echo "  code $? ; paquets listés : $(wc -l < "$T/graphe-liste.txt") ; lignes d'erreur : $(wc -l < "$T/graphe-erreurs.txt") (gardées hors git) ; dont module manquant : $(grep -c 'missing\|not found\|GOPROXY=off\|cannot find module' "$T/graphe-erreurs.txt") ; dont motif embed sans fichier : $(grep -c 'pattern .*no matching files' "$T/graphe-erreurs.txt")"
 }
 
-etape_zui() { # RÉSEAU (accord nommé à part) : fichiers de l'interface web, comme la cible ui du Makefile (ZUI_VERSION épinglé)
-  local v
+etape_zui() { # RÉSEAU (accord nommé à part) : fichiers de l'interface web, comme la cible ui du Makefile (ZUI_VERSION épinglé).
+  # Passage 2 : redirection lue puis suivie à la main (pas de -L), hôte contrôlé dans le domaine de GitHub, adresse signée jamais
+  # journalisée ; archive contrôlée avant extraction ; chaque fichier cherché tel quel dans le binaire officiel.
+  local v u h c
   v=$(awk -F':= *' '/^ZUI_VERSION *:=/ {print $2}' "$T/src/Makefile")
   [ -n "$v" ] || { echo "NON JUGÉ : ZUI_VERSION introuvable"; return 3; }
   [ -e "$T/src/pkg/extensions/build" ] && { echo "NON JUGÉ : pkg/extensions/build existe déjà"; return 3; }
-  ( cd "$T" && env -i PATH=/usr/bin:/bin HOME="$T" curl -fsS --proto '=https' --max-time 300 -o "$T/zui.tgz" "https://github.com/project-zot/zui/releases/download/$v/zui.tgz" ) \
-    || { echo "KO   téléchargement de zui.tgz ($v) : arrêt, aucune autre source"; return 1; }
-  echo "zui.tgz ($v) : $(stat -c %s "$T/zui.tgz") octets ; sha256 $(sha256sum < "$T/zui.tgz" | cut -c1-64) (aucune somme publiée relevée : vérifié seulement par l'égalité finale du binaire)"
-  echo "membres : $(tar -tzf "$T/zui.tgz" | wc -l) ; premier niveau : $(tar -tzf "$T/zui.tgz" | cut -d/ -f1 | sort -u | tr '\n' ' ')"
-  tar -xzf "$T/zui.tgz" -C "$T/src/pkg/extensions/" && echo "OK   extrait sous pkg/extensions/ (dossier exclu par .gitignore)"
+  u=$(cd "$T" && env -i PATH=/usr/bin:/bin HOME="$T" curl -sS --proto '=https' --max-time 60 -o /dev/null -w '%{http_code} %{redirect_url}' \
+    "https://github.com/project-zot/zui/releases/download/$v/zui.tgz") || { echo "KO   première requête ; arrêt"; return 1; }
+  c=${u%% *}; u=${u#* }; h=$(echo "$u" | sed -E 's#^https://([^/]+)/.*#\1#')
+  echo "github.com, release $v : HTTP $c, redirection vers l'hôte $h"
+  case "$c:$u" in 30[127]:https://*) ;; *) echo "KO   pas de redirection https ; arrêt"; return 1 ;; esac
+  case "$h" in github.com|*.github.com|*.githubusercontent.com) ;; *) echo "KO   hôte $h hors du domaine de GitHub ; arrêt"; return 1 ;; esac
+  ( cd "$T" && env -i PATH=/usr/bin:/bin HOME="$T" curl -fsS --proto '=https' --max-time 300 -o "$T/zui.tgz" "$u" ) || { echo "KO   téléchargement ; arrêt"; return 1; }
+  [ -s "$T/zui.tgz" ] && gzip -t "$T/zui.tgz" 2>/dev/null && echo "OK   zui.tgz reçu : $(stat -c %s "$T/zui.tgz") octets, gzip valide, sha256 $(sha256sum < "$T/zui.tgz" | cut -c1-64)" \
+    || { echo "KO   archive vide ou invalide ; arrêt"; return 1; }
+  # membres : fichiers ou dossiers ordinaires, tous sous build/, ni chemin absolu, ni .., ni lien
+  tar -tvzf "$T/zui.tgz" > "$T/zui-membres.txt"
+  c=$(awk '{t=substr($1,1,1); n=$NF; if ((t != "-" && t != "d") || n ~ /^\// || n ~ /(^|\/)\.\.(\/|$)/ || n !~ /^(\.\/)?build(\/|$)/) print}' "$T/zui-membres.txt" | wc -l)
+  [ "$c" = 0 ] && echo "OK   $(wc -l < "$T/zui-membres.txt") membres, tous fichiers ou dossiers ordinaires sous build/" || { echo "KO   $c membre(s) hors règle ; arrêt sans extraire"; return 1; }
+  tar -xzf "$T/zui.tgz" -C "$T/src/pkg/extensions/" --no-same-owner && echo "OK   extrait sous pkg/extensions/ (dossier exclu par .gitignore)"
   [ -z "$(git -C "$T/src" status --porcelain)" ] && echo "OK   arbre toujours propre pour git" || echo "KO   arbre modifié"
+  python3 -I - "$T/officiel" "$T/src/pkg/extensions/build" <<'PY'
+import os, sys
+data = open(sys.argv[1], 'rb').read()
+n = t = 0
+for r, _, fs in os.walk(sys.argv[2]):
+    for f in fs:
+        t += 1
+        c = open(os.path.join(r, f), 'rb').read()
+        if c and c in data:
+            n += 1
+print(f"fichiers extraits retrouvés tels quels dans le binaire officiel : {n} sur {t}")
+PY
 }
 
 etape_construire() {
   local g p h pkg tags bm exp
   [ -f "$HOME/.cache/supply-chain-poc/11/j4/reconstruit" ] && find "$HOME/.cache/supply-chain-poc/11/j4/reconstruit" -delete
   [ -n "${LDFLAGS_ZOT:-}" ] || { echo "NON JUGÉ : LDFLAGS_ZOT non fixé (à écrire d'après l'étape recette)"; return 3; }
-  [ -f "$T/src/pkg/extensions/build/index.html" ] || { echo "NON JUGÉ : fichiers de l'interface absents (étape zui)"; return 3; }
+  # directive //go:embed build/* (pkg/extensions/extension_ui.go:20, étape recette) : au moins un fichier sous build/
+  compgen -G "$T/src/pkg/extensions/build/*" > /dev/null || { echo "NON JUGÉ : build/* vide (étape zui)"; return 3; }
   g=$TOOLCHAINS/toolchain@v0.0.1-$("$GOLIRE" version "$T/officiel" | awk '{print $NF}').linux-amd64
   p=$(grep -P '^\tpath\t' "$T/officiel.bi" | cut -f3); h=$(grep -P '^\tmod\t' "$T/officiel.bi" | cut -f3); pkg=./${p#"$h"/}
   tags=$(reglage -tags); bm=$(reglage -buildmode); exp=$(reglage GOEXPERIMENT)

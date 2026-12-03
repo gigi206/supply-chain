@@ -1,0 +1,84 @@
+# j4-zot.sh recette, 2026-12-03T15:50:33Z
+## Makefile : variables qui fondent la règle binary
+  5:COMMIT_HASH=$(shell git describe --always --tags --long)
+  6:RELEASE_TAG=$(shell git describe --tags --abbrev=0)
+  7:GO_VERSION=$(shell go version | awk '{print $$3}')
+  8:COMMIT ?= $(if $(shell git status --porcelain --untracked-files=no),$(COMMIT_HASH)-dirty,$(COMMIT_HASH))
+  30:ZUI_VERSION := commit-8e8457d
+  60:MODULE_PATH := $(shell go list -m)
+  61:BUILDINFO_PACKAGE := $(MODULE_PATH)/pkg/buildinfo
+  62:BUILDINFO_RELEASE_TAG := $(BUILDINFO_PACKAGE).ReleaseTag
+  63:BUILDINFO_COMMIT := $(BUILDINFO_PACKAGE).Commit
+  64:BUILDINFO_BINARY_TYPE := $(BUILDINFO_PACKAGE).BinaryType
+  65:BUILDINFO_GO_VERSION := $(BUILDINFO_PACKAGE).GoVersion
+  85:EXTENSIONS ?= sync,search,scrub,metrics,lint,ui,mgmt,profile,userprefs,imagetrust,events
+  89:BUILDMODE_FLAGS := -buildmode=pie
+  99:comma:= ,
+  100:space := $(null) #
+  101:hyphen:= -
+  107:BUILD_LABELS = $(call add-extensions,$(space),$(comma))
+  108:extended-name = -$(subst $(comma),$(hyphen),$(BUILD_LABELS))
+  109:GO_CMD_TAGS := $(if $(BUILD_LABELS),-tags $(BUILD_LABELS),)
+  204: binary: $(if $(findstring ui,$(BUILD_LABELS)), ui)
+  205: binary: build-metadata
+  206: 	env CGO_ENABLED=0 GOEXPERIMENT=jsonv2 GOOS=$(OS) GOARCH=$(ARCH) go build -o bin/zot-$(OS)-$(ARCH)$(BIN_EXT) $(BUILDMODE_FLAGS) $(GO_CMD_TAGS) -v -trimpath -ldflags "-X $(BUILDINFO_RELEASE_TAG)=${RELEASE_TAG} -X $(BUILDINFO_COMMIT)=${COMMIT} -X $(BUILDINFO_BINARY_TYPE)=$(extended-name) -X $(BUILDINFO_GO_VERSION)=${GO_VERSION} -s -w" ./cmd/zot
+  207: 
+  147: build-metadata: $(if $(findstring ui,$(BUILD_LABELS)), ui)
+  148: 	echo "Imports: \n"
+  149: 	env GOEXPERIMENT=jsonv2 go list $(GO_CMD_TAGS) -f '{{ join .Imports "\n" }}' ./... | sort -u
+  150: 	echo "\n Files: \n"
+  151: 	env GOEXPERIMENT=jsonv2 go list $(GO_CMD_TAGS) -f '{{ join .GoFiles "\n" }}' ./... | sort -u
+  152: 
+## valeurs mesurées dans le clone (hors réseau)
+  MODULE_PATH (go list -m) : zotregistry.dev/zot/v2
+  COMMIT_HASH (git describe --always --tags --long) : v2.1.22-0-g6bbc7e5
+  RELEASE_TAG (git describe --tags --abbrev=0) : v2.1.22
+  arbre suivi modifié (git status --porcelain --untracked-files=no) : 0 ligne(s)
+  .go-version : 1.27.x
+## build.yaml : déclencheurs, matrice et étapes jusqu'à make binary (lignes uses: exclues)
+  1:on:
+  8:  release:
+  9:    types:
+  11:name: build
+  16:  build-arch:
+  17:    name: Build ZOT multiarch
+  21:    runs-on: ubuntu-latest
+  24:        os: [linux, darwin, freebsd, windows]
+  25:        arch: [amd64, arm64]
+  27:      - name: Check out source code
+  30:      - name: Install go
+  34:          go-version-file: .go-version
+  35:      - name: Cache go dependencies
+  43:      - name: Cache go build output
+  51:      - name: Install go dependencies
+  52:        if: steps.cache-go-dependencies.outputs.cache-hit != 'true'
+  53:        run: |
+  56:      - name: Install other dependencies
+  57:        run: |
+  60:          make install-swag
+  64:          make "${GITHUB_WORKSPACE}/hack/tools/bin/skopeo"
+  68:          make "${GITHUB_WORKSPACE}/hack/tools/bin/notation"
+  71:      - name: Run build
+  73:        run: |
+  74:          echo "Building for $OS:$ARCH"
+  76:          make binary binary-minimal binary-debug cli bench exporter-minimal
+  77:        env:
+  78:          OS: ${{ matrix.os }}
+  79:          ARCH: ${{ matrix.arch }}
+  81:      - name: Generate GraphQL Introspection JSON on Release
+  82:        if: github.event_name == 'release' && github.event.action == 'published' && matrix.os == 'linux' && matrix.arch == 'amd64'
+  83:        run: |
+  89:      - name: Generate zot config schema on Release
+  90:        if: github.event_name == 'release' && github.event.action == 'published' && matrix.os == 'linux' && matrix.arch == 'amd64'
+  91:        run: |
+  92:          make USE_PREBUILT=1 verify-config-schema
+  94:      - if: github.event_name == 'release' && github.event.action == 'published'
+  95:        name: Publish artifacts on releases
+## .gitignore (motifs actifs)
+  *.exe *.exe~ *.dll *.so *.dylib *.test *.out pkg/extensions/build/ hack/ .stacker/ oci/ !pkg/meta/proto/oci roots/ bin/ bazel-* coverage*.txt test/data/ *.orig .idea/ coverage.html tags vendor/ .vscode/ examples/config-sync-localhost.json node_modules zot-test .gotmp/ 
+## directives //go:embed de tout le clone, et présence de leurs cibles
+  pkg/debug/gqlplayground/gqlplayground.go:18 : index.html.tmpl ; fichiers présents : 1
+  pkg/extensions/extension_ui.go:20 : build/* ; fichiers présents : 0
+## graphe de paquets de ./cmd/zot, mêmes étiquettes, hors réseau (go list -deps)
+  code 1 ; paquets listés : 3556 ; lignes d'erreur : 20 (gardées hors git) ; dont module manquant : 17 ; dont motif embed sans fichier : 1
+# fin recette, 2026-12-03T15:50:34Z

@@ -371,3 +371,9 @@ Passage lancé sur « Lance J4 », verbatim, réponse reçue à 2026-12-03T15:44
 - **Défauts du script, corrigés** : `go mod verify` appelé avec des arguments, et une lecture décalée des sommes. Le contrôle a été refait en local, et le journal raté est archivé.
 - **Recette lue** : les `-ldflags` sont reconstitués d'après la règle `binary` du Makefile, et ils produisent les valeurs lues dans l'officiel.
 - **Z4 réalisée** : l'interface web embarquée vient de `zui.tgz` (release `commit-8e8457d` de `project-zot/zui`), téléchargée par le Makefile sans somme ni signature. **La construction attend un accord pour ce téléchargement.**
+
+**Compléments, après relecture du conseiller** :
+
+- les valeurs injectées sont mesurées dans le clone (`git describe`) et égales à l'officiel ;
+- le graphe de paquets chargé hors réseau réclamait 17 modules de plus : le repli « graphe entier », nommé dans l'accord, a été lancé (565 modules, 4,1 Go), et le graphe est maintenant complet ;
+- l'étape `zui` contrôle la redirection et l'archive (contrôle éprouvé à sec), puis compare chaque fichier extrait au binaire officiel.
