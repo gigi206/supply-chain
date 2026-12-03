@@ -574,3 +574,75 @@ Passage lancé sur « Lance le verrouillage », verbatim, réponse reçue à 202
 - **`pulp_go`** : l'exigence du 30/10/2026 vaut « si Pulp est retenu ». Pulp ne l'étant pas, elle ne s'applique pas à la 14 (lecture de la session).
 - **Restes sur l'hôte**, sous `~/.cache/supply-chain-poc/14/j3/` : le venv d'outil `pip-outil` et le cache de pip du verrou. Ils sont gardés, car `j3-verrou-cache.sh` relit ce cache. On les retire en effaçant ces dossiers. PostgreSQL n'a pas été installé.
 - **Restent pour la 14** : où tourne la synchronisation complète (74 Go) et qui sert la copie, le lieu de J4, puis l'ADR 0002 (J5).
+
+## J3 : synchronisation complète et service de la copie, préparés (note de 2026-12-03T10:41:35Z)
+
+Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseiller a relu avant la rédaction, puis après le premier commit. Cette seconde relecture a corrigé deux faits, ajouté le banc de `signature_ok` pour BaseOS et fait écrire les prédictions (reprise à 2026-12-03T10:45:04Z).
+
+**Ce qui n'est pas un choix** :
+- **reposync tourne sur l'hôte**, dans `b-all` : c'est là que sont le dnf de Rocky et la place.
+- **Le disque de données sur `/home`, attaché à `sc-stockage`, est déjà décidé** (« 1 : complet », 2026-12-03T08:47:39Z).
+
+**Place** (lue par `df` à 2026-12-03T10:32:21Z) :
+- `/home` a 143,09 Go libres. Deux copies (148,22 Go) n'y tiennent pas. Toute voie « synchroniser sur l'hôte, puis copier dans un disque de la VM » doit donc se faire par morceaux.
+- Après une copie de 74,11 Go, il resterait 68,98 Go, avant le surcoût de l'outil. Les « environ 72 Go » du prix de l'option 1 dataient du 03/12 à 08:47 (146,31 Go libres).
+
+**Pool de libvirt** (lu dans [`vm.sh`](../08-trust-plane/vm.sh), aucun pool créé) :
+- `vm.sh` crée son pool en `qemu:///system`, sans sudo : c'est libvirtd qui crée le dossier `/var/lib/libvirt/supply-chain-poc`. Ce dossier est sur `/`, trop petit.
+- Un pool sous le dossier personnel n'est pas mesuré. `libvirt-qemu` peut traverser le dossier personnel et `~/.cache` (ACL `--x` sur chacun). Il peut aussi lire `~/.cache/supply-chain-poc` et son dossier `14` (`r-x` pour les autres). Le prix « sudo » de l'option 1 ne vaut que pour un pool hors du dossier personnel. Pour un pool dans le dossier personnel, il n'est ni établi ni écarté.
+
+**Consommateurs de J4** (lus dans le dépôt, état en service non relu) :
+- `verrou_brut` et `verrou_derivee` de la [05](../05-rpm-mock/s1.sh) créent leur pod par `pod_spec`, qui pose le label `tekton.dev/task` à `$LABEL`. Ce label vaut `prefetch-rpm` (ligne 181). Seule une autre fonction le redéfinit en local (ligne 1665, pour M3).
+- Leur politique, [`prefetch-rpm-sortie`](../05-rpm-mock/politiques/prefetch-rpm-sortie.yaml), refuse tout par défaut. Elle ne laisse sortir que le DNS, le port 443 des adresses publiques et Zot (`192.168.161.13:5000`). [`prefetch-racine-rpm-sortie`](../05-rpm-mock/politiques/prefetch-racine-rpm-sortie.yaml) fait de même.
+- Les adresses de Rocky sont écrites dans les scripts signés de ces tâches. Toute voie demande donc de **nouvelles tâches signées**.
+
+**Comment la copie arrive sur `sc-stockage`, sans doublon** (rien n'est mesuré) :
+- **virtiofs** : la VM voit en lecture seule le dossier de l'hôte, et il n'y a qu'une copie.
+  - `virtiofsd` 1.13.2 d'Ubuntu est déjà présent sur l'hôte, et son README documente `--readonly`.
+  - Il change la définition de `sc-stockage` et impose son redémarrage. Les prérequis côté libvirt ne sont pas lus localement.
+  - `virtiofsd` n'a pas de verdict au doc 04.
+- **Disque attaché, copié dépôt par dépôt** : on synchronise un dépôt sur l'hôte, on le copie dans la VM, puis on l'efface de l'hôte.
+  - Le pic est atteint au dernier dépôt, CRB : 74,11 + 35,55 = 109,66 Go sur `/home`, puis 74,11 Go pour le volume.
+  - Le manifeste est revérifié dans la VM.
+
+**Qui sert la copie** :
+- **Un serveur HTTP sur `sc-stockage`** :
+  - aucun n'a de verdict au doc 04 ;
+  - il faut une épingle dans `mise.toml` et un port ouvert dans les deux politiques ci-dessus, ce qui est un changement de politique ;
+  - le repomd et les rpm sont signés par Rocky, donc dnf vérifie de bout en bout, même en HTTP simple.
+- **Zot** : il a un verdict, et son port est déjà ouvert à ces tâches.
+  - dnf ne lit pas l'OCI. Il faut donc une étape d'extraction (`oras pull` vers un dossier, puis `file://`).
+  - Écrire dans le vrai Zot demande un accord nommé.
+  - Le stockage de Zot est sur le disque de 30 Go (16,85 Go libres au 01/12). Les métadonnées des quatre dépôts y tiennent : environ 72 Mo mesurés (BaseOS 24,19 Mo, incomplet car tiré du cache de la 05 ; AppStream 38,36 Mo ; CRB 9,36 Mo ; extras 0,07 Mo). La copie complète n'y tient pas.
+
+**Banc hors ligne de la voie Zot** ([`j3-zot-banc.sh`](j3-zot-banc.sh), [journal](resultats/j3-zot-banc.log), de 10:38:40Z à 10:38:41Z) : Zot 2.1.22 et oras 1.3.6 de `mise.toml`, Zot jetable sur 127.0.0.1, espace de noms sans réseau. Ni le vrai Zot ni le cluster.
+- Les 66 fichiers de la copie d'extras sont poussés, un par couche, avec leurs chemins relatifs. Ils reviennent par `oras pull` **avec les mêmes chemins et les mêmes sha256**.
+- Le manifeste fait 17 469 octets, soit 265 octets par couche. Un dépôt entier en un seul artefact (13 579 couches pour les quatre) n'est pas mesuré, et la limite de taille de manifeste de Zot n'est pas lue.
+- Pour les métadonnées seules, `repomd.xml` et `repomd.xml.asc` reviennent à l'identique.
+- **Témoin** : un octet d'un blob de rpm est changé dans le stockage de Zot. `oras pull` refuse alors le fichier (« mismatched digest »).
+
+**Banc hors ligne de la reprise** ([`j3-reposync-reseau.sh`](j3-reposync-reseau.sh) `banc_reprise`, contre le dépôt local de M1b, 222 rpm, sans réseau) :
+- **Coupure à 1 s** ([journal](resultats/j3-reposync-banc-reprise-1s.log)) : la passe 1 est tuée en plein téléchargement, avec 108 rpm présents. La passe 2, sur la même sortie, garde 107 fichiers à l'identique (même inode, même date), en réécrit 5 et finit. Les 222 rpm sont à leur sha256.
+- **Coupure à 2 s** ([journal](resultats/j3-reposync-banc-reprise.log)) : les 222 rpm sont déjà présents à la coupure. La passe 2 les saute (« Already downloaded »).
+- Les deux passages donnent le même manifeste (`d897a6a2…`). Aucun processus ne reste après la coupure (`timeout`, puis `unshare --kill-child`).
+- Ce banc ne mesure pas la reprise sur le réseau, ni la durée à 74 Go.
+
+**Étape `baseos` préparée** (même script, non lancée) :
+- Premier passage réel de reposync sur BaseOS : 2 160 paquets, 12,86 Go annoncés par le primary signé. Seul hôte visé : `dl.rockylinux.org`.
+- Garde-fou : au moins 20 Go libres.
+- La passe 1 est coupée à 120 s, puis la passe 2 reprend sur la même sortie, avec un timeout de 6 h.
+- Verdicts ([prédictions](resultats/j3-predictions.md), écrites avant le lancement) :
+  - condition 1 : le `.asc` est comparé à celui du cache BaseOS de la 05, car la lecture de 08:35 ne l'a pas tiré. La fonction est jouée hors ligne sur ce cache, puis sur une copie altérée, refusée deux fois ([journal](resultats/j3-reposync-banc-signature-baseos.log)) ;
+  - condition 3 ;
+  - 2 160 rpm à leur sha256, i686 compris : si reposync en écarte, le KO le dira ;
+  - le manifeste.
+- Relevés : les durées, le débit moyen, les fichiers gardés ou réécrits par la reprise, et la place occupée.
+- La copie va sous `~/.cache/supply-chain-poc/14/j3/` (`/home`) et sert ensuite, quelle que soit la voie choisie. BaseOS n'est jamais passé par reposync jusqu'ici.
+- La durée n'est pas mesurée : elle est bornée à 6 h. Le passage sera lancé en arrière-plan, sans sondage.
+- **À mesurer avant AppStream et CRB** (sans objet pour BaseOS, qui n'a pas de fichier `modules`) : sur les métadonnées d'AppStream déjà copiées, le dnf de `b-all` voit-il autant de paquets que le primary, avec et sans `module_hotfixes` ? Si le filtrage des modules s'applique, reposync ne copiera pas les 13 579 rpm.
+
+**Temps de la 14** : 2 h 57 min 47 s de session active jusqu'à 10:41:00Z, d'après les heures du chrono (35 min 3 s le 02/12, puis de 08:18:16Z à 10:41:00Z le 03/12), face aux 4 pw de la règle des 2×.
+
+**Question au propriétaire** (« Lance-t-on le passage réel de reposync sur BaseOS ? ») :
+- **Lance BaseOS** (recommandé par la session, après relecture du conseiller) : téléchargement de 12,86 Go depuis `dl.rockylinux.org`, sous accord nommé. Durée non mesurée, bornée à 6 h. Il donne la durée, le débit et la reprise sur le réseau avant le choix de la voie. La copie est gardée.
+- **Choisir la voie d'abord** : la question « comment la copie arrive sur `sc-stockage`, et qui la sert » est posée sans cette mesure.

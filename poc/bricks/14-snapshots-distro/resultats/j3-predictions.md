@@ -51,3 +51,17 @@ Sinon, reposync est retenu, et Pulp est consigné comme mesuré et non retenu da
 ### Résultat du premier passage (2026-12-03T10:10:38Z)
 
 V1 : **cas d'échec**. La résolution s'arrête sur `drf-access-policy<1.5.1,>=1.1.2` : aucune version trouvée en roues seules (« from versions: none ») ; le paquet ne publie que des sources, la dernière déposée le 02/03/2023 ([relecture du cache](j3-verrou-cache.log)). Rien n'est installé. V2 à V4 ne sont pas jugées.
+
+## Prédictions du passage réel sur BaseOS (écrites le 2026-12-03T10:45:04Z, avant tout lancement)
+
+- **B1, passe 1** : code 124, coupée à 120 s, avec une partie des rpm présents. Si elle finit avant (code 0), la reprise n'est pas mesurée, et le journal le dira.
+- **B2, passe 2** : code 0. Les fichiers complets de la passe 1 sont gardés à l'identique (même inode, même date) ; seuls le rpm en cours à la coupure et les métadonnées sont réécrits, comme au banc hors ligne.
+- **B3, condition 1** : `repomd.xml` au sha256 `fa6d5054…` (relevé du 17/11), `.asc` valide (VALIDSIG 21CB256A…) et identique à celui du cache de la 05.
+- **B4, condition 3** : chaque type cité par le repomd est copié à son checksum. BaseOS n'a pas de fichier `modules`.
+- **B5, rpm** : 2 160 rpm, chacun au sha256 du primary, i686 compris. Si reposync écarte i686, le compte sera plus bas et le verdict KO. On lira alors combien, sans trancher ici.
+- **B6, durée** : pas de pari. Le débit est relevé.
+
+**Ce qu'un KO change pour « reposync retenu »** :
+- Un KO de B3, de B4 ou de B5 (hors écart d'architecture) sur ce premier passage à l'échelle rouvre la question de l'outil avant AppStream et CRB. Le plan de sortie (curl et gpgv, non mesuré) deviendrait alors la voie à mesurer.
+- Un écart d'architecture seul ne rouvre rien. Il change la taille à retenir (71,99 Go au lieu de 74,11 Go), et le témoin sera à rejouer.
+- Un échec réseau ou un timeout ne juge pas l'outil. Le passage est repris sur la même sortie.

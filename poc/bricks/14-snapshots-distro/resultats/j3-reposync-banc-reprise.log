@@ -1,0 +1,33 @@
+# j3-reposync-reseau.sh banc_reprise, début 2026-12-03T10:40:15Z
+sortie : ~/.cache/supply-chain-poc/14/j3/reseau-banc-reprise-20261203T104015Z
+## passe 1, coupée à 2 s
+src : options unshare : --map-auto --map-root-user --mount --pid --fork --kill-child --net ; interfaces de l'espace de noms : lo 
+src : reposync code 124 en 2 s ; réseau non ; métadonnées seules non ; repo_gpgcheck 0
+  (18/222): curl-7.76.1-35.el9_7.3.x86_64.rpm      15 MB/s | 292 kB     00:00    
+  (70/222): libcurl-7.76.1-35.el9_7.3.x86_64.rpm   46 MB/s | 283 kB     00:00    
+  (80/222): libgpg-error-1.42-5.el9.x86_64.rpm     24 MB/s | 211 kB     00:00    
+passe 1 : code 124 (124 = coupée par timeout) en 2,0 s
+passe 1 : 222 rpm présents, 220212165 octets
+## passe 2, sur la même sortie, jusqu'au bout
+src : options unshare : --map-auto --map-root-user --mount --pid --fork --kill-child --net ; interfaces de l'espace de noms : lo 
+src : reposync code 0 en 2 s ; réseau non ; métadonnées seules non ; repo_gpgcheck 0
+  (18/222): curl-7.76.1-35.el9_7.3.x86_64.rpm      15 MB/s | 292 kB     00:00    
+  (70/222): libcurl-7.76.1-35.el9_7.3.x86_64.rpm   46 MB/s | 283 kB     00:00    
+  (80/222): libgpg-error-1.42-5.el9.x86_64.rpm     24 MB/s | 211 kB     00:00    
+  [SKIPPED] curl-7.76.1-35.el9_7.3.x86_64.rpm: Already downloaded                
+  [SKIPPED] libcurl-7.76.1-35.el9_7.3.x86_64.rpm: Already downloaded             
+OK   src : passe 2, reposync code 0
+durées : passe 2 2,1 s ; total 4,1 s
+reprise : fichiers de la passe 1 gardés (même inode et même date) 222, réécrits 4, disparus 0
+copie finale : 226 fichiers, 220212165 octets ; débit moyen sur les deux passes : 53,5 Mo/s
+  types cités : 3 (primary filelists other) ; à leur checksum : 3
+OK   src : condition 3, chaque type cité par le repomd est copié à son checksum
+  rpm dans la copie : 222
+  rpm du primary présents à leur sha256 : 222
+OK   src : 222 rpm, chacun au sha256 du primary
+manifeste : 226 fichiers, sha256 d897a6a2a9e39edf768fd1196ba811e5f96c640d55531103f4849da046a93957
+place : copie 220212165 octets ; cache de dnf 682173 octets ; libre ensuite 142451281920 octets
+OK   passe 1 coupée par timeout
+processus restants de l'espace de noms : 0
+OK   étape banc_reprise tenue
+# fin 2026-12-03T10:40:20Z

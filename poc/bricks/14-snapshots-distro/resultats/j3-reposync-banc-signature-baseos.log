@@ -1,0 +1,10 @@
+# j3-reposync-reseau.sh banc_signature_baseos, début 2026-12-03T10:44:36Z
+OK   clé de Rocky de b-all : empreinte 21CB256AE16FC54C6E652949702D426D350D275D, celle vérifiée par la 05
+sortie : ~/.cache/supply-chain-poc/14/j3/reseau-banc-sig-20261203T104436Z
+OK   banc baseos (cache de la 05) : repomd.xml égal au relevé du 17/11 (fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258)
+OK   banc baseos (cache de la 05) : repomd.xml.asc valide (VALIDSIG 21CB256AE16FC54C6E652949702D426D350D275D)
+OK   banc baseos (cache de la 05) : repomd.xml.asc identique à la référence (~/.cache/supply-chain-poc/05/m1b-boot-langue-20261119T125140Z/cache-all/baseos97-1e2155c6704ce0dd/repodata/repomd.xml.asc)
+  lignes KO sur la copie altérée (attendu 2 : repomd et signature) : 2
+OK   témoin altéré refusé deux fois
+OK   étape banc_signature_baseos tenue
+# fin 2026-12-03T10:44:36Z

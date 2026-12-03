@@ -1,0 +1,21 @@
+# j3-zot-banc.sh, début 2026-12-03T10:38:40Z
+sortie : ~/.cache/supply-chain-poc/14/j3/zot-banc-20261203T103840Z ; interfaces : lo (lo monté)
+zot : 33b9b5bfe05d6788… ; oras : 2be7e2b668fc3232… ; Version: 1.3.6
+copie : ~/.cache/supply-chain-poc/14/j3/reseau-extras-20261203T093028Z/copie/extras ; 66 fichiers ; 3666121 octets
+zot : HTTP 200 sur /v2/
+## 1. push de la copie d'extras, un fichier par couche
+push : 0,41 s
+manifeste : 17469 octets ; 66 couches pour 66 fichiers ; 265 octets par couche
+titres avec sous-dossier : 66 ; exemple : Packages/a/anaconda-live-34.25.7.6-1.el9_7.rocky.0.5.x86_64.rpm
+## 2. pull dans un dossier neuf, comparé à la copie
+pull : 0,02 s
+OK   66 fichiers, mêmes chemins et mêmes sha256 (liste : 33047f51d4f3dfdb…)
+## 3. métadonnées seules
+OK   repodata/repomd.xml à l'identique
+OK   repodata/repomd.xml.asc à l'identique
+métadonnées : 8 fichiers, 72614 octets
+## 4. témoin : blob de rpm altéré dans le stockage de Zot
+blob visé : sha256:c220b85990123e66… (30889 octets, 1 emplacement(s))
+OK   pull refusé : Error: failed to copy content to ~/.cache/supply-chain-poc/14/j3/zot-banc-20261203T103840Z/pull-altere/Packages/a/anaconda-live-34.25.7.6-1.el9_7.rocky.0.5.x86_64.rpm: mismatched digest
+OK   banc tenu
+# fin 2026-12-03T10:38:41Z
