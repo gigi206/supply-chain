@@ -412,3 +412,22 @@ Choix du propriétaire : « Point d'étape à sec », verbatim, réponse reçue 
 - **Non faits** : la clause « Go StageX », les couches de base et les données de ko des images de Tekton, Conforma, la signature et la provenance des reconstructions, la mise en service.
 
 Temps : 3 h 5 min 11 s, pour un seuil de 3 pw à la règle des 2×.
+
+## Décision sur le point 1 (03/12/2026)
+
+**« Binaire = amont »**, verbatim : c'est la réponse du propriétaire, reçue à 2026-12-03T16:26:58Z, à la question « Que doit prouver « reconstruite » pour Tekton, Conforma et Zot ? ». L'option disait : binaire identique au bit près à celui de l'amont, aux digests épinglés.
+
+**Ce qui en découle, à la lettre de l'option** :
+
+- pour Tekton (13 binaires) et Zot, la clause « reconstruites depuis les sources » est **mesurée** (J2 à J4) ;
+- **Conforma (`ec`) ne l'est pas** ;
+- *lecture de la session, non tranchée* : les images épinglées restent en place, et rien n'est à signer ni à remplacer pour ces outils. L'action du doc 04 (§5, ligne 196 : « puis les signer avec notre clé et inscrire leur provenance ») n'est pas réécrite. Si elle doit changer, c'est au propriétaire de le dire.
+
+**Ce que la décision ne tranche pas** :
+
+- le point 2, où s'arrête la reconstruction (couches de base, données de ko, busybox) ;
+- le point 3, la clause « Go StageX » ;
+- le point 5, Conforma ;
+- les points 6 et 7, renvois hérités et mise en service.
+
+La décision vaut pour les outils amont ; les images mock et sbuild restent jugées sous les lectures 2 et 3.

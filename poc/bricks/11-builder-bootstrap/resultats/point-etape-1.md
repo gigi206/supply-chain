@@ -45,3 +45,22 @@ Seuil (README racine, ligne 133) : « Toolchain Go StageX reproduite ; images mo
 | « Lance la suite de J4 » | `zui.tgz` (`commit-8e8457d`, via release-assets.githubusercontent.com) |
 
 Les caches des bancs (j2 deux fois, j3, j4 : 16,6 Go au total) sont effacés. Seul le cache des réponses de J1 reste, dans `~/.cache/supply-chain-poc/11/j1`.
+
+## Décision sur le point 1 (03/12/2026)
+
+**« Binaire = amont »**, verbatim : c'est la réponse du propriétaire, reçue à 2026-12-03T16:26:58Z, à la question « Que doit prouver « reconstruite » pour Tekton, Conforma et Zot ? ». L'option disait : binaire identique au bit près à celui de l'amont, aux digests épinglés.
+
+**Ce qui en découle, à la lettre de l'option** :
+
+- pour Tekton (13 binaires) et Zot, la clause « reconstruites depuis les sources » est **mesurée** (J2 à J4) ;
+- **Conforma (`ec`) ne l'est pas** ;
+- *lecture de la session, non tranchée* : les images épinglées restent en place, et rien n'est à signer ni à remplacer pour ces outils. L'action du doc 04 (§5, ligne 196 : « puis les signer avec notre clé et inscrire leur provenance ») n'est pas réécrite. Si elle doit changer, c'est au propriétaire de le dire.
+
+**Ce que la décision ne tranche pas** :
+
+- le point 2, où s'arrête la reconstruction (couches de base, données de ko, busybox) ;
+- le point 3, la clause « Go StageX » ;
+- le point 5, Conforma ;
+- les points 6 et 7, renvois hérités et mise en service.
+
+La décision vaut pour les outils amont ; les images mock et sbuild restent jugées sous les lectures 2 et 3.
