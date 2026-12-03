@@ -135,6 +135,83 @@ etape_lecture() {
   awk -F'\t' '$1 == "MESURE" {k += $3; t += $4; s += $5} END {printf "cible complète (4 dépôts) : %d paquets, %d octets (%.2f Go) ; x86_64 et noarch : %d octets (%.2f Go)\n", k, t, t/1e9, s, s/1e9}' "$W/mesures.out"
 }
 
+etape_analyse() { # hors ligne : dossier meta97 le plus récent ; plus gros paquets par dépôt, part de la dernière version par nom et arch
+  local W
+  W=$(find "$C/14" -maxdepth 1 -type d -name 'meta97-*' | sort | tail -1)
+  [ -n "$W" ] || ko "aucun dossier meta97"
+  echo "dossier lu : $(court "$W")"
+  python3 -I - "$W" <<'PY'
+import glob, gzip, os, sys, xml.etree.ElementTree as ET
+nc = {'c': 'http://linux.duke.edu/metadata/common'}
+tot_d = tot_a = 0
+for n in ('baseos97', 'appstream97', 'crb97', 'extras97'):
+    f = glob.glob(os.path.join(sys.argv[1], n, '*-primary.xml.gz'))[0]
+    ps = []
+    for p in ET.fromstring(gzip.decompress(open(f, 'rb').read())).findall('c:package', nc):
+        a = p.find('c:arch', nc).text
+        if a not in ('x86_64', 'noarch'): continue
+        ps.append((int(p.find('c:size', nc).attrib['package']), p.find('c:name', nc).text, a, int(p.find('c:time', nc).attrib['build']), p.find('c:location', nc).attrib['href'].rsplit('/', 1)[-1]))
+    t = sum(x[0] for x in ps)
+    der = {}
+    for s, nom, a, b, fic in ps:
+        if (nom, a) not in der or b > der[(nom, a)][0]: der[(nom, a)] = (b, s)
+    d = sum(v[1] for v in der.values())
+    tot_d += d; tot_a += t
+    print(f"## {n} (x86_64 et noarch) : {len(ps)} paquets, {t / 1e9:.2f} Go ; {len(der)} couples nom et arch ; dernière construction de chacun : {d / 1e9:.2f} Go")
+    pre = {}
+    for s, nom, a, b, fic in ps:
+        k = nom.split('-')[0]
+        pre[k] = pre.get(k, 0) + s
+    print("  préfixes de nom les plus lourds : " + ", ".join(f"{k} {v / 1e9:.2f} Go" for k, v in sorted(pre.items(), key=lambda x: -x[1])[:6]))
+    for s, nom, a, b, fic in sorted(ps, reverse=True)[:3]:
+        print(f"  {fic} : {s / 1e6:.0f} Mo")
+print(f"cible (x86_64 et noarch) : {tot_a / 1e9:.2f} Go en entier ; {tot_d / 1e9:.2f} Go en ne gardant que la dernière construction par nom et arch (approximation par date de construction, pas par ordre de version rpm)")
+PY
+  echo "## fermeture rpm de la 05 face au filtre « dernière construction »"
+  python3 -I - "$W" "$repo/poc/bricks/05-rpm-mock/resultats/m4b-liste.txt" <<'PY'
+import glob, gzip, os, sys, xml.etree.ElementTree as ET
+nc = {'c': 'http://linux.duke.edu/metadata/common'}
+der, fic = {}, {}
+for n in ('baseos97', 'appstream97', 'crb97', 'extras97'):
+    f = glob.glob(os.path.join(sys.argv[1], n, '*-primary.xml.gz'))[0]
+    for p in ET.fromstring(gzip.decompress(open(f, 'rb').read())).findall('c:package', nc):
+        k = (n, p.find('c:name', nc).text, p.find('c:arch', nc).text); b = int(p.find('c:time', nc).attrib['build'])
+        h = p.find('c:location', nc).attrib['href'].rsplit('/', 1)[-1]
+        fic[(n, h)] = k
+        if k not in der or b > der[k][0]: der[k] = (b, h)
+dedans = absents = anciens = 0; ex = []
+for l in open(sys.argv[2]):
+    u = l.split()[0]; r = u.split('/vault/rocky/9.7/')[1].split('/')[0].lower() + '97'; h = u.rsplit('/', 1)[-1]
+    if (r, h) not in fic: absents += 1; continue
+    if der[fic[(r, h)]][1] == h: dedans += 1
+    else: anciens += 1; ex.append(f"{h} (dernière : {der[fic[(r, h)]][1]})")
+print(f"222 rpm : {dedans} sont la dernière construction de leur nom et arch, {anciens} ne le sont pas, {absents} absents des primary lus")
+for x in ex[:8]: print("  " + x)
+PY
+  echo "## témoin hors fermeture : dépôt des dépendances candidates"
+  python3 -I - "$W" "$repo/poc/bricks/05-rpm-mock/resultats/m4b-liste.txt" <<'PY'
+import glob, gzip, os, sys, xml.etree.ElementTree as ET
+nc = {'c': 'http://linux.duke.edu/metadata/common'}
+cands = ('protobuf-compiler', 'git', 'jq', 'help2man', 'asciidoc')
+ferm = open(sys.argv[2]).read()
+for n in ('baseos97', 'appstream97', 'crb97', 'extras97'):
+    f = glob.glob(os.path.join(sys.argv[1], n, '*-primary.xml.gz'))[0]
+    vu = {}
+    for p in ET.fromstring(gzip.decompress(open(f, 'rb').read())).findall('c:package', nc):
+        nm = p.find('c:name', nc).text
+        if nm in cands and p.find('c:arch', nc).text in ('x86_64', 'noarch'):
+            v = p.find('c:version', nc).attrib; vu.setdefault(nm, []).append(f"{v['ver']}-{v['rel']}")
+    for k, v in sorted(vu.items()):
+        print(f"  {n} : {k}, {len(v)} version(s) ; dans la fermeture de la 05 : {'oui' if '/' + k + '-' in ferm else 'non'}")
+PY
+  echo "## marge du disque des VM sur /"
+  echo "  dossier du pool : $(ls /var/lib/libvirt/supply-chain-poc/ >/dev/null 2>&1 && echo lisible || echo 'illisible sans sudo : tailles allouées des qcow2 non lues, marge non vérifiée')"
+  echo "  tailles virtuelles déclarées : $(grep -o -E '^declare -A TAILLE=\([^)]*\)' "$repo/poc/bricks/08-trust-plane/vm.sh")"
+  echo "## /home, pour un disque de données"
+  echo "  $(date -u +%FT%TZ) : /home libre $(df -B1 --output=avail /home | tail -1) octets ; droits $(stat -c '%a %U' /home) ; dossier personnel $(stat -c '%a %U' "$HOME")"
+  echo "  cache du PoC (~/.cache/supply-chain-poc, sur /home) : $(du -s -B1 --apparent-size "$C" 2>/dev/null | cut -f1) octets en taille apparente (quelques dossiers de bancs illisibles sans sudo non comptés)"
+}
+
 for e in "$@"; do
   echo "# j2-meta97.sh $e, début $(date -u +%FT%TZ)"
   "etape_$e"

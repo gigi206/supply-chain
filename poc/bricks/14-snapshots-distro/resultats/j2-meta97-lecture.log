@@ -1,0 +1,31 @@
+# j2-meta97.sh lecture, début 2026-12-03T08:35:37Z
+accord : « Lance la lecture »
+OK   clé de Rocky : sha256 3a66e521e7a4abac9768d889c7cd60a8250f59512b275cf576c8a10ff34624c1
+dossier : ~/.cache/supply-chain-poc/14/meta97-20261203T083537Z
+baseos97 : repomd.xml sha256 fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258 ; relevé du 17/11 fa6d50542ea30eff797235527b46f0d21b7ec4159980f64580b4797589055258 ; égal
+baseos97 : primary annoncé à 21469219 octets par le repomd signé
+baseos97 : repomd égal au 17/11, primary repris du cache (~/.cache/supply-chain-poc/05/m1b-boot-langue-20261119T125140Z/cache-all/baseos97-1e2155c6704ce0dd/repodata), rien téléchargé
+OK   baseos97 : repomd.xml signé par 21CB256AE16FC54C6E652949702D426D350D275D
+OK   baseos97 : 992a27c23b8d59070d247f034b8c646230cb24a07e95d7cdb189e56a56d56829-primary.xml.gz conforme au checksum du repomd (21469219 octets)
+baseos97 : 2160 paquets, 12861281974 octets (12.86 Go) ; x86_64 et noarch : 12621218160 octets (12.62 Go)
+MESURE	baseos97	2160	12861281974	12621218160
+appstream97 : repomd.xml sha256 06f01d405f2d4743dd3fea4a3bf4e2ffada91b652b94d9458468064db15287d6 ; relevé du 17/11 06f01d405f2d4743dd3fea4a3bf4e2ffada91b652b94d9458468064db15287d6 ; égal
+appstream97 : primary annoncé à 2315831 octets par le repomd signé
+OK   appstream97 : repomd.xml signé par 21CB256AE16FC54C6E652949702D426D350D275D
+OK   appstream97 : dec99744f47487c005ffc02acc95b323c0152abf25c394cf8c0dc646b43ff0b6-primary.xml.gz conforme au checksum du repomd (2315831 octets)
+appstream97 : 8708 paquets, 25696579931 octets (25.70 Go) ; x86_64 et noarch : 24374205312 octets (24.37 Go)
+MESURE	appstream97	8708	25696579931	24374205312
+crb97 : repomd.xml sha256 3936113ee8724d84af42f17f17ad50b67a1cb10e8db9bd246e8609deebdf134f ; relevé du 17/11 3936113ee8724d84af42f17f17ad50b67a1cb10e8db9bd246e8609deebdf134f ; égal
+crb97 : primary annoncé à 657804 octets par le repomd signé
+OK   crb97 : repomd.xml signé par 21CB256AE16FC54C6E652949702D426D350D275D
+OK   crb97 : e6eee4aeeb1479f2d62a35bfcfb0d86010f6306a58b6cb264fafbc31e6f9c200-primary.xml.gz conforme au checksum du repomd (657804 octets)
+crb97 : 2653 paquets, 35546231944 octets (35.55 Go) ; x86_64 et noarch : 34992860144 octets (34.99 Go)
+MESURE	crb97	2653	35546231944	34992860144
+extras97 : repomd.xml sha256 54ec0c5362c12097f0eb495aff9b4618171f6a67c458d8da4aaa69adc23c40c1 ; relevé du 17/11 54ec0c5362c12097f0eb495aff9b4618171f6a67c458d8da4aaa69adc23c40c1 ; égal
+extras97 : primary annoncé à 11763 octets par le repomd signé
+OK   extras97 : repomd.xml signé par 21CB256AE16FC54C6E652949702D426D350D275D
+OK   extras97 : 907a3d0bdea528ef0add6dfa8b2d85a12e02ca709c20fbd42a340b777dbaaf45-primary.xml.gz conforme au checksum du repomd (11763 octets)
+extras97 : 58 paquets, 3593507 octets (0.00 Go) ; x86_64 et noarch : 3593507 octets (0.00 Go)
+MESURE	extras97	58	3593507	3593507
+cible complète (4 dépôts) : 13579 paquets, 74107687356 octets (74.11 Go) ; x86_64 et noarch : 71991877123 octets (71.99 Go)
+# fin 2026-12-03T08:35:44Z

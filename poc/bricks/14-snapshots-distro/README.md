@@ -135,3 +135,51 @@ Le témoin commun est une dépendance de build ajoutée à sample-app, hors de l
 - Restent à trancher : l'outil (A n'implique pas Pulp), ce qu'on met au banc, la forme d'installation, l'emplacement et l'agrandissement du disque, le lieu de J4 (banc sur l'hôte, pod de `s1.sh` ou tâches signées) et `pulp_go`.
 - Étape suivante : mesurer la cible par les métadonnées de vault 9.7, ce qui demande une requête externe soumise à accord.
 - Lecture des métadonnées préparée à sec ([`j2-meta97.sh`](j2-meta97.sh)) : banc hors ligne tenu en `file://` sur le BaseOS 9.7 du cache, mesure égale à `j2-lectures.log`, primary repris du cache quand le repomd est égal au 17/11, refus avant tout téléchargement sur plafond et sur repomd altéré ([journal du banc](resultats/j2-meta97-banc.log)). L'étape `lecture` attend l'accord.
+
+## J2 : mesure de la cible rpm (note de 2026-12-03T08:37:01Z, retouchée à 2026-12-03T08:39:38Z après relecture du conseiller)
+
+Lecture externe faite sur « Lance la lecture », verbatim, réponse reçue à 2026-12-03T08:35:30Z, de 08:35:37Z à 08:35:44Z ([journal](resultats/j2-meta97-lecture.log)). Seul hôte joint : `dl.rockylinux.org`. Trois primary téléchargés (2,3 Mo, 0,66 Mo et 0,01 Mo) ; celui de BaseOS repris du cache ; aucun rpm téléchargé.
+- Les quatre repomd sont signés par la clé de Rocky et **égaux à ceux du 17/11** : vault 9.7 n'a pas bougé depuis.
+- Les quatre primary sont conformes à leur checksum.
+
+| Dépôt vault 9.7 | Paquets | Taille | x86_64 et noarch | Dernière construction par nom et arch (approximation) |
+|---|---|---|---|---|
+| BaseOS | 2 160 | 12,86 Go | 12,62 Go | 1,58 Go |
+| AppStream | 8 708 | 25,70 Go | 24,37 Go | 9,64 Go |
+| CRB | 2 653 | 35,55 Go | 34,99 Go | 13,54 Go |
+| extras | 58 | 3,6 Mo | 3,6 Mo | moins de 0,01 Go |
+| **Cible complète** | **13 579** | **74,11 Go** | **71,99 Go** | **24,77 Go** |
+
+- **CRB est le plus lourd**, à cause de dotnet (19,04 Go) et de java (12,84 Go). La fermeture en service n'en tire aucun rpm, mais mock l'active ([analyse](resultats/j2-meta97-analyse.log)).
+- **L'essentiel du poids vient des versions successives** : les noyaux et linux-firmware dans BaseOS, java, dotnet et mysql ailleurs.
+- **Filtre « dernière construction par nom et arch »**, mesuré naïvement par la date de construction : 24,77 Go. **C'est un plancher, pas la taille d'une variante utilisable**.
+  - Sur les 222 rpm de la fermeture, 220 y survivent. Les deux autres sont `nodejs` et `nodejs-libs` 16, le flux par défaut, que la construction modulaire 22 remplace.
+  - Un vrai filtre devrait donc respecter les flux de modules. Ce n'est pas mesuré.
+- Les hypothèses de la note précédente (31 ou 46 Go) ne comptaient ni CRB ni extras. La mesure les remplace.
+
+- La taille à retenir est **74,11 Go**. Les 71,99 Go ne valent que si l'outil écarte i686, ce qui n'est pas établi.
+
+**Conséquences (déduites)** :
+- La cible complète ne tient pas dans `sc-stockage` (30 Go de disque, 16,85 Go libres au 01/12).
+- Elle ne tient pas non plus sur le `/` de l'hôte : il a 49,42 Go libres, et la marge réelle y est plus faible encore, car il porte les disques minces des VM (au moins 85 Go virtuels pour les trois VM du cluster). Le dossier du pool n'est pas lisible sans sudo : la place déjà allouée n'est pas lue ([analyse](resultats/j2-meta97-analyse.log)).
+- `/home` a 146,42 Go libres. Un disque de données posé sur `/home` et attaché à `sc-stockage` garderait le service sur `sc-stockage` et en systemd. C'est la lecture de la session : l'ADR 0001 ne nomme que Forgejo et Zot. Ce serait un changement de configuration de la VM, soumis à accord.
+
+**Témoin hors fermeture, fixé avant le choix du périmètre** : `protobuf-compiler`, une dépendance de build courante pour un service Go. Il vient de CRB et n'est pas dans la fermeture de la 05. Sa fermeture complète sera calculée en J4. Le dépôt de quelques autres candidats est relevé pour comparaison : `git` vient d'AppStream, `jq` de BaseOS.
+
+**A est reposée au propriétaire** : la mesure (74,11 Go) dépasse de loin le prix annoncé quand A a été choisie (« environ 15 à 30 Go, plus CRB et extras »). Ce prix et le report de la lecture des métadonnées venaient de la session et du conseiller, pas d'une mesure.
+
+**Question reposée au propriétaire** (« Quel périmètre de A retient-on, maintenant que la cible pèse 74 Go ? »). Toutes les tailles sont sur la même base (toutes architectures) :
+
+| Option | Contenu | Où | Témoin prédit | Prix |
+|---|---|---|---|---|
+| **1. Complet** (recommandée par la session) | 74,11 Go, 13 579 rpm | disque de données sur `/home`, attaché à `sc-stockage` | `git` et `protobuf-compiler` résolus et construits | voir ci-dessous |
+| **2. CRB en métadonnées seules** | 38,56 Go (BaseOS, AppStream, extras) | dépasse aussi le disque de 30 Go : même disque de données | `git` résolu et construit ; `protobuf-compiler` résolu, puis échec au téléchargement | presque tout le prix de 1, pour un instantané incomplet |
+| **3. Dernière version par flux** | non mesuré, au moins 24,77 Go | probablement le même disque de données | prédit résolu et construit, sans garantie | lecture des métadonnées de modules (requête externe) et outil qui respecte les flux |
+| **4. Retour à B** | métadonnées et rpm tirés à la demande | `sc-stockage` | résolu, puis échec au téléchargement sauf rpm tirés d'avance | pas une archive (doc 00) |
+
+Prix de l'option 1 :
+- **Téléchargement** de 13 579 rpm (74 Go) depuis `dl.rockylinux.org`, signatures rpm vérifiées, en J3 et sous accord nommé. « Lance la lecture » ne couvrait que les métadonnées, environ 3 Mo.
+- **Disque** : `/home` appartient à root (755). Un pool hors du dossier personnel demande sudo ; l'attacher à `sc-stockage` change la configuration de la VM.
+- **Place** : `/home` a 146,31 Go libres et porte aussi `~/.cache/supply-chain-poc` (139 Go en taille apparente). Il resterait environ 72 Go.
+- **Surcoût de l'outil** : 74 Go, c'est le contenu seul. La base de données, l'espace de synchronisation et la mémoire de `sc-stockage` (6 Gi) ne sont pas mesurés.
+- **Rejeu de zéro** : il retéléchargerait les 74 Go, à moins que le disque reste hors du rejeu.

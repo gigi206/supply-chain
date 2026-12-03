@@ -1,0 +1,40 @@
+# j2-meta97.sh analyse, début 2026-12-03T08:41:51Z
+dossier lu : ~/.cache/supply-chain-poc/14/meta97-20261203T083537Z
+## baseos97 (x86_64 et noarch) : 1799 paquets, 12.62 Go ; 924 couples nom et arch ; dernière construction de chacun : 1.58 Go
+  préfixes de nom les plus lourds : kernel 7.49 Go, linux 3.90 Go, iwl7260 0.38 Go, glibc 0.24 Go, python3 0.08 Go, microcode_ctl 0.05 Go
+  linux-firmware-20251008-151.5.el9_6.noarch.rpm : 690 Mo
+  linux-firmware-20260411-155.5.el9_7.noarch.rpm : 662 Mo
+  linux-firmware-20260311-155.4.el9_7.noarch.rpm : 651 Mo
+## appstream97 (x86_64 et noarch) : 7434 paquets, 24.37 Go ; 5022 couples nom et arch ; dernière construction de chacun : 9.64 Go
+  préfixes de nom les plus lourds : java 6.85 Go, dotnet 3.09 Go, kernel 1.43 Go, mysql 1.34 Go, firefox 0.84 Go, thunderbird 0.82 Go
+  mysql-test-data-8.4.6-1.module+el9.7.0+40027+0df0d4e0.noarch.rpm : 398 Mo
+  mysql-test-data-8.4.8-1.module+el9.7.0+40140+a486b733.noarch.rpm : 393 Mo
+  mysql-test-data-8.4.7-1.module+el9.7.0+40041+63d6250e.noarch.rpm : 392 Mo
+## crb97 (x86_64 et noarch) : 1906 paquets, 34.99 Go ; 1479 couples nom et arch ; dernière construction de chacun : 13.54 Go
+  préfixes de nom les plus lourds : dotnet 19.04 Go, java 12.84 Go, mysql 1.22 Go, python3.12 0.17 Go, jmc 0.16 Go, kernel 0.16 Go
+  dotnet-sdk-6.0-source-built-artifacts-6.0.136-1.el9_5.x86_64.rpm : 3093 Mo
+  dotnet-sdk-10.0-source-built-artifacts-10.0.104-1.el9_7.x86_64.rpm : 1227 Mo
+  dotnet-sdk-10.0-source-built-artifacts-10.0.106-1.el9_7.x86_64.rpm : 1227 Mo
+## extras97 (x86_64 et noarch) : 58 paquets, 0.00 Go ; 57 couples nom et arch ; dernière construction de chacun : 0.00 Go
+  préfixes de nom les plus lourds : rpaste 0.00 Go, centos 0.00 Go, rocky 0.00 Go, epel 0.00 Go, anaconda 0.00 Go, livesys 0.00 Go
+  rpaste-0.4.1-1.el9.x86_64.rpm : 3 Mo
+  rocky-backgrounds-kde-90.16-1.el9.noarch.rpm : 0 Mo
+  anaconda-live-34.25.7.6-1.el9_7.rocky.0.5.x86_64.rpm : 0 Mo
+cible (x86_64 et noarch) : 71.99 Go en entier ; 24.77 Go en ne gardant que la dernière construction par nom et arch (approximation par date de construction, pas par ordre de version rpm)
+## fermeture rpm de la 05 face au filtre « dernière construction »
+222 rpm : 220 sont la dernière construction de leur nom et arch, 2 ne le sont pas, 0 absents des primary lus
+  nodejs-16.20.2-8.el9_4.x86_64.rpm (dernière : nodejs-22.22.2-1.module+el9.7.0+40165+d075e3f2.x86_64.rpm)
+  nodejs-libs-16.20.2-8.el9_4.x86_64.rpm (dernière : nodejs-libs-22.22.2-1.module+el9.7.0+40165+d075e3f2.x86_64.rpm)
+## témoin hors fermeture : dépôt des dépendances candidates
+  baseos97 : jq, 2 version(s) ; dans la fermeture de la 05 : non
+  appstream97 : asciidoc, 1 version(s) ; dans la fermeture de la 05 : non
+  appstream97 : git, 1 version(s) ; dans la fermeture de la 05 : non
+  crb97 : help2man, 1 version(s) ; dans la fermeture de la 05 : non
+  crb97 : protobuf-compiler, 2 version(s) ; dans la fermeture de la 05 : non
+## marge du disque des VM sur /
+  dossier du pool : illisible sans sudo : tailles allouées des qcow2 non lues, marge non vérifiée
+  tailles virtuelles déclarées : declare -A TAILLE=([sc-confiance]=15G [sc-build]=30G [sc-stockage]=30G)
+## /home, pour un disque de données
+  2026-12-03T08:42:04Z : /home libre 146309529600 octets ; droits 755 root ; dossier personnel 750 gigi
+  cache du PoC (~/.cache/supply-chain-poc, sur /home) : 139416399397 octets en taille apparente (quelques dossiers de bancs illisibles sans sudo non comptés)
+# fin 2026-12-03T08:42:10Z
