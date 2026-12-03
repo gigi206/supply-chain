@@ -326,4 +326,7 @@ Choix du propriétaire : « Triggers et Pipelines », verbatim, réponse reçue 
 - **Script** : [`j3-tekton.sh`](j3-tekton.sh), même méthode que J2.
 - **Prédictions** : [`j3-predictions.md`](resultats/j3-predictions.md).
 - **Étape `officiel`, faite sur l'hôte seul** : les 12 binaires officiels sont lus dans le cache OCI local, conformes à leurs digests. Arbres propres, aucun `-ldflags`, go1.27.3 pour Pipelines et go1.27.1 pour Triggers, deux Go déjà locaux.
+- **Banc de profondeur, hors réseau** : un clone de profondeur 1 de la source de Chains, aux options exactes de `sources`, redonne `c564579f…`. Le risque R4 est levé.
+- **Étape `sources` durcie** : git sans configuration de l'hôte ni identifiants, commit contrôlé contre `vcs.revision`, étiquette décrite sans vérification de signature.
+- **Images de base** : 6 couches autres que la dernière, distinctes sur les 12 images, non traitées.
 - **Passage** : il attend l'accord nommé pour les deux clones depuis github.com.

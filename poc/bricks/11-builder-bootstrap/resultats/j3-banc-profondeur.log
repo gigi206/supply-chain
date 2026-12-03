@@ -1,0 +1,12 @@
+# j3-banc-profondeur.sh, 2026-12-03T15:26:50Z (hôte seul, sans réseau)
+OK   copie locale de src29, étiquette v0.29.9 posée sur la copie
+OK   clone file:// de profondeur 1, étiquette v0.29.9
+tête : 89219ea5443fe3164715b9a93f7e6fd16d56b38a ; profondeur : 1 commit(s) ; étiquettes : v0.29.9 
+go version go1.27.1 linux/amd64
+OK   construit hors réseau
+~/.cache/supply-chain-poc/11/j3-banc/bin: go1.27.1
+	mod	github.com/tektoncd/chains	v0.29.9+dirty	
+	build	vcs.time=2026-10-22T07:19:25Z
+	build	vcs.modified=true
+OK   sha256 c564579fcb687a3daeeca8359fdaaf9d766c435acd96ab5b8f9f4b857ba4d85a = binaire officiel de J2 : la profondeur 1 ne change pas le binaire
+# fin, 2026-12-03T15:27:41Z
