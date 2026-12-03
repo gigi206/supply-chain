@@ -1,0 +1,57 @@
+# j1-releve.sh tetragon, 2026-12-03T20:16:45Z
+Relevé du 2026-12-03 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| tetragon | cilium/tetragon | isolation | non | n/d | — | — | — | — | — |
+
+nom final cilium/tetragon, archivé false, licence Apache-2.0, dernier push 2026-12-03
+releases publiées (hors brouillons) depuis 2025-12-03 : 4 ; dont préversions : 0
+releases stables depuis 2026-06-03 : 2
+cinq dernières releases (étiquette, date, préversion) :
+  v1.8.0	2026-10-30	false
+  v1.7.1	2026-08-25	false
+  v1.7.0	2026-04-29	false
+  v1.6.1	2026-03-31	false
+  v1.6.0	2025-10-23	false
+dernière release stable (releases/latest) : v1.8.0 du 2026-10-30
+pièces de la release v1.8.0 : 16 ; sommes : 8 ; .sig : 0 ; .asc : 0 ; .pem : 0 ; intoto : 0 ; bundle : 0 ; sbom : 0
+  tetra-darwin-amd64.tar.gz
+  tetra-darwin-amd64.tar.gz.sha256sum
+  tetra-darwin-arm64.tar.gz
+  tetra-darwin-arm64.tar.gz.sha256sum
+  tetra-linux-amd64.tar.gz
+  tetra-linux-amd64.tar.gz.sha256sum
+  tetra-linux-arm64.tar.gz
+  tetra-linux-arm64.tar.gz.sha256sum
+  tetra-windows-amd64.tar.gz
+  tetra-windows-amd64.tar.gz.sha256sum
+  tetra-windows-arm64.tar.gz
+  tetra-windows-arm64.tar.gz.sha256sum
+  tetragon-v1.8.0-amd64.tar.gz
+  tetragon-v1.8.0-amd64.tar.gz.sha256sum
+  tetragon-v1.8.0-arm64.tar.gz
+  tetragon-v1.8.0-arm64.tar.gz.sha256sum
+commits depuis 2026-09-04T00:00:00Z : 702 ; comptes humains distincts : 36
+part du compte humain le plus actif : 88 sur 599 (15 %)
+100 dernières PR fusionnées : comptes de fusion distincts 8 ; part du premier 34 sur 100
+SECURITY.md : SECURITY.md
+.github/SECURITY.md : absent
+docs/SECURITY.md : absent
+avis publiés : 3 ; depuis un an : 3
+## lectures à l'étiquette v1.8.0
+arbre à v1.8.0 (commit a5a667837d4b) : 17776 fichiers ; tronqué : false
+pages de documentation (docs/) : 87
+pages dont le chemin cite kata, gvisor, vm, runtime ou virtual :
+  docs/content/en/docs/concepts/runtime-hooks.md
+  docs/content/en/docs/installation/runtime-hooks.md
+lignes qui citent Kata, gVisor ou une machine virtuelle, dans toutes les pages de docs/ :
+  total : 6 lignes
+  docs/content/en/docs/getting-started/execution.md : virtual machines, and bare metal systems. This creates the foundation that allows
+  docs/content/en/docs/getting-started/install-docker.md : limitation of the Docker Desktop Linux virtual machine. Learn more about this issue
+  docs/content/en/docs/installation/faq.md : Yes! You can run Tetragon locally by running a Linux virtual machine on your
+  docs/content/en/docs/installation/faq.md : - [Lima: Linux virtual machines](https://github.com/lima-vm/lima): website
+  docs/content/en/docs/installation/faq.md : - [UTM: Virtual machines for iOS and macOS](https://github.com/utmapp/UTM):
+  docs/content/en/docs/installation/faq.md : virtual machine provided by older Docker Desktop versions lacked support for the BTF debug information.
+lignes qui citent in-toto, runtime-trace ou attestation : 0
+# fin tetragon, 2026-12-03T20:17:34Z

@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (cadrage à sec, ouverte le 03/12/2026)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 fait)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -63,7 +63,7 @@ Chaque étape fera l'objet d'une question à part :
 - écriture dans le vrai Zot ;
 - mise en service et entrée dans le rejeu.
 
-## J1 proposé (non lancé) : relevé à distance, en lecture seule
+## J1 : relevé à distance, en lecture seule (proposé au cadrage, fait le 03/12/2026)
 
 Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus.
 
@@ -73,3 +73,13 @@ Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus
 4. **Noyau invité de Kata 4.3.1** (`kata-containers/kata-containers`, à l'étiquette `4.3.1`) : sa configuration active-t-elle eBPF et BTF ? Sans cela, un agent dans l'invité ne peut pas être jugé (point 2).
 
 J1 ne mesure pas ce que Tetragon voit sous Kata : cela demande une installation, avec son accord. Hôtes : `api.securityscorecards.dev` et `api.github.com`. **`gh` sert les identifiants enregistrés du propriétaire** (trousseau) : les requêtes partent sous son compte GitHub, sans `GITHUB_TOKEN` dans l'environnement. Les points 1 à 8 restent ouverts ; ils se tranchent après J1, avec le propriétaire.
+
+### Passage de J1 (« Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-03T20:15:54Z)
+
+Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`4cf62fd6`). Passage d'un trait, de 20:16:45Z à 20:17:52Z, sous le compte GitHub du propriétaire ([prédictions et résultats](resultats/j1-predictions.md)). Les 8 prédictions : 7 tenues, P7 en partie.
+
+- **Tetragon** : v1.8.0 du 30/10, 4 releases en un an ; Scorecard « n/d » ; SECURITY.md présent, 3 avis en un an ; 36 comptes humains en 90 jours (le plus actif à 15 %), 8 comptes de fusion ; archives de release avec sommes `.sha256sum`, sans signature ni provenance parmi les pièces (images non lues) ; licence Apache-2.0. **Sa documentation ne cite ni Kata ni gVisor.**
+- **Prédicat `runtime-trace`** : v0.2 (0.2.0), sans champ `REQUIRED`. La spécification ne nomme pas de producteur ; son exemple prend Tetragon comme moniteur. Elle note qu'un moniteur eBPF ne peut pas suspendre le build avant qu'un fichier soit utilisé. *Lecture de la session* : le convertisseur reste à écrire.
+- **Noyau invité de Kata 4.3.1** (v6.18.56) : `CONFIG_BPF_SYSCALL=y` dans les fragments communs ; aucune ligne BTF dans les fragments `common/` et `x86_64/` (les autres dossiers ne sont pas lus).
+
+J1 ne ferme aucun des points 1 à 8. Le verdict de Tetragon au doc 04 attend le propriétaire.

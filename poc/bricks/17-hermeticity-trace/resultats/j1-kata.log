@@ -1,0 +1,24 @@
+# j1-releve.sh kata, 2026-12-03T20:17:36Z
+étiquette 03cf2ec06a5d du 2026-10-21
+versions.yaml : bloc kernel (lignes citant kernel ou version, 20 premières après « kernel: ») :
+    kernel:
+      description: "Linux kernel optimised for virtual machines"
+      url: "https://cdn.kernel.org/pub/linux/kernel/v6.x/"
+      version: "v6.18.56"
+      nvidia:
+        url: "https://cdn.kernel.org/pub/linux/kernel/v6.x/"
+        version: "v6.18.56"
+  
+    kernel-dragonball-experimental:
+      description: "Linux kernel with Dragonball VMM optimizations like upcall"
+      url: "https://cdn.kernel.org/pub/linux/kernel/v6.x/"
+      version: "v6.18.56"
+tools/packaging/kernel/configs/fragments : 11 entrées ; dossiers : arm64 build-type common debug gpu powerpc riscv s390 x86_64 
+## tools/packaging/kernel/configs/fragments/common : 27 fichiers ; lignes qui citent BPF ou BTF :
+  common/cgroup.conf : CONFIG_BPF_SYSCALL=y
+  common/cgroup.conf : CONFIG_CGROUP_BPF=y
+  common/netfilter.conf : CONFIG_NETFILTER_XT_MATCH_BPF=y
+  common/network.conf : CONFIG_HAVE_EBPF_JIT=y
+## tools/packaging/kernel/configs/fragments/x86_64 : 13 fichiers ; lignes qui citent BPF ou BTF :
+fichiers de fragments dont le nom cite bpf ou btf : 1
+# fin kata, 2026-12-03T20:17:52Z

@@ -16,3 +16,24 @@ Script : [`j1-releve.sh`](../j1-releve.sh), qui reprend la fonction `sante()` de
 | P8 | La configuration du noyau invité de Kata 4.3.1 active eBPF (`CONFIG_BPF_SYSCALL=y`) mais pas BTF (`CONFIG_DEBUG_INFO_BTF`) | basse | `j1-kata.log` |
 
 **P5, P7 et P8 comptent le plus** pour les points 2 et 4 du cadrage. Aucune ne mesure ce que Tetragon voit réellement : c'est l'objet d'un jalon suivant, avec installation, sur accord.
+
+## Résultats (passage du 03/12/2026, 20:16:45Z à 20:17:52Z)
+
+Journaux : [`j1-tetragon.log`](j1-tetragon.log), [`j1-intoto.log`](j1-intoto.log), [`j1-kata.log`](j1-kata.log). D'un trait, sans reprise ni complément. Requêtes parties sous le compte GitHub du propriétaire (identifiants enregistrés de `gh`).
+
+| # | Tenue ? | Mesure |
+|---|---|---|
+| P1 | **Tenue** | Tetragon v1.8.0 du 30/10/2026 ; 4 releases en un an, aucune préversion |
+| P2 | **Tenue** | Scorecard « n/d » |
+| P3 | **Tenue** | `SECURITY.md` à la racine ; 3 avis publiés en un an |
+| P4 | **Tenue** | 702 commits en 90 jours, 36 comptes humains, le plus actif à 15 % ; 8 comptes de fusion sur les 100 dernières PR, le premier à 34 |
+| P5 | **Tenue** | 87 pages sous `docs/` à v1.8.0 : aucune ne cite Kata ni gVisor. Les 6 lignes qui citent une machine virtuelle parlent de faire tourner Tetragon dans une VM locale (Lima, UTM, Docker Desktop), pas d'observer une VM invitée |
+| P6 | **Tenue** | `spec/predicates/runtime-trace.md` : « Type URI: https://in-toto.io/attestation/runtime-trace/v0.2 », « Version: 0.2.0 » ; aucun champ marqué `REQUIRED` |
+| P7 | **En partie** | Aucune ligne des docs de Tetragon ne cite in-toto, `runtime-trace` ni une attestation. La spécification ne nomme aucun outil producteur, mais **son exemple prend Tetragon comme moniteur** (ligne 241 : `"type": "https://github.com/cilium/tetragon/v0.8.4"`). Elle note aussi (ligne 211) qu'un moniteur à eBPF « cannot pause the build process before the file is actually used ». Lecture de la session : le convertisseur des événements de Tetragon vers le prédicat reste à écrire |
+| P8 | **Tenue, sur les fragments lus** | Kata 4.3.1 (étiquette `03cf2ec06a5d` du 21/10/2026), noyau invité v6.18.56. Fragments `common/` : `CONFIG_BPF_SYSCALL=y`, `CONFIG_CGROUP_BPF=y`, `CONFIG_HAVE_EBPF_JIT=y`. Aucune ligne BTF dans `common/` (27 fichiers) ni `x86_64/` (13 fichiers). Les dossiers `build-type/` et `debug/` ne sont pas lus |
+
+**Défaut du script** : la ligne « fichiers de fragments dont le nom cite bpf ou btf : 1 » compte aussi `kata-lignes.txt`, écrit par l'étape `tetragon` dans le même cache. Ce « 1 » ne désigne aucun fragment ; il vient de la ligne de la FAQ de Tetragon sur le BTF de Docker Desktop.
+
+**Santé, comptée (aucun nom)** : licence Apache-2.0 ; archives de release accompagnées de sommes `.sha256sum` (8), sans signature ni provenance parmi les pièces de release ; signatures des images non lues ; employeurs non établis.
+
+**Ce que J1 ne ferme pas** : aucun des 8 points du cadrage. Le verdict de Tetragon au doc 04 reste une décision du propriétaire. Ce que Tetragon voit sous Kata n'est pas mesuré.

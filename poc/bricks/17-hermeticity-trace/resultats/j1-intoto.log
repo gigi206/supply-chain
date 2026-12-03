@@ -1,0 +1,55 @@
+# j1-releve.sh intoto, 2026-12-03T20:17:34Z
+dépôt in-toto/attestation, archivé false, branche main, dernier push 2026-11-25
+arbre à main (commit 50bf01716982) : 202 fichiers ; tronqué : false
+prédicats (spec/predicates/) :
+  spec/predicates/README.md
+  spec/predicates/cyclonedx.md
+  spec/predicates/link.md
+  spec/predicates/provenance.md
+  spec/predicates/reference.md
+  spec/predicates/release.md
+  spec/predicates/runtime-trace.md
+  spec/predicates/scai.md
+  spec/predicates/spdx.md
+  spec/predicates/spdx2.md
+  spec/predicates/spdx3.md
+  spec/predicates/svr.md
+  spec/predicates/template/template.md
+  spec/predicates/test-result.md
+  spec/predicates/vsa.md
+  spec/predicates/vuln.md
+  spec/predicates/vulns_02.md
+## spec/predicates/runtime-trace.md : 342 lignes
+type et version :
+  Type URI: https://in-toto.io/attestation/runtime-trace/v0.2
+  Version: 0.2.0
+      "predicateType": "https://in-toto.io/attestation/runtime-trace/v0.2",
+  -   The `predicateType` URI includes the major version number and will always
+      changes do not update the `predicateType`.
+    "predicateType": "https://in-toto.io/attestation/runtime-trace/v0.2",
+titres :
+  # Predicate type: Runtime Trace
+  ## Purpose
+  ## Use Cases
+  ## Prerequisites
+  ## Model
+  ## Schema
+  ### Parsing Rules
+  ### Fields
+  ## Example
+  ## Changelog and Migrations
+  ### v0.2
+  ### v0.1
+champs marqués requis (REQUIRED) : 0
+lignes qui citent Tetragon, Falco, eBPF, un producteur ou un outil :
+  23:tool or technology. The schema can be used to express runtime traces of anything
+  36:Understanding of monitoring tools and the larger in-toto attestation framework.
+  40:`monitor` identifies the specific instance of a tool that’s observing the target
+  96:-   Producers MAY add extension fields using field names that are unlikely to
+  97:    collide with names used by other producers. Field names SHOULD avoid using
+  137:field records the build type. For builds on CI/CD platforms, producers SHOULD
+  166:across monitors. Producers MAY include additional, monitor-specific fields in
+  211:using eBPF cannot pause the build process before the file is actually used.
+  241:      "type": "https://github.com/cilium/tetragon/v0.8.4",
+  334:    the format was previously monitor-dependent, so producers SHOULD
+# fin intoto, 2026-12-03T20:17:36Z
