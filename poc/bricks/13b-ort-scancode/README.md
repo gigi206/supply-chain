@@ -23,8 +23,8 @@ Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que 
 
 | Seuil | État lu sur cette branche | Source |
 |---|---|---|
-| ORT et ScanCode (nom de la brique) | **Employés nulle part.** Aucun dossier, aucune tâche mise, aucune ligne dans `mise.toml` pour ORT, ScanCode ou un runtime Java. La chaîne de licences en place est celle de la 13a : SBOM de Syft hors réseau, puis verdict de [`licences.py`](../13a-licences/licences.py) avec [`policy.json`](../13a-licences/policy.json). Le doc 00 retient ORT « en tâche Tekton de confiance » et ScanCode « comme scanner d'ORT » | [doc 00](../../../docs/00-etude-existant.md), lignes 293 et 294 ; [`mise.toml`](../../../mise.toml) |
-| 0 egress hors plateforme | **Non mesuré, et la frontière n'est écrite nulle part.** La 13a tourne sans réseau sur banc : modules Go servis depuis la fermeture Hermeto en `GOPROXY`, Syft sur le cache local. Le doc 00 note que l'analyzer d'ORT « lance les gestionnaires de paquets (réseau) », et que ScanCode est « offline ». La méthode de mesure n'est pas fixée : banc sous `unshare --net` sur l'hôte, ou flux observés dans le cluster | [README de la 13a](../13a-licences/README.md), lignes 7 et 8 ; [doc 00](../../../docs/00-etude-existant.md), lignes 293 et 294 |
+| ORT et ScanCode (nom de la brique) | **Employés nulle part.** Aucun dossier, aucune tâche mise, aucune ligne dans `mise.toml` pour ORT, ScanCode ou un runtime Java ; hors de la 13a et de la 13b, seule la liste de santé `tools/health/projects.tsv` les nomme. La chaîne de licences en place est celle de la 13a : SBOM de Syft hors réseau, puis verdict de [`licences.py`](../13a-licences/licences.py) avec [`policy.json`](../13a-licences/policy.json). Le doc 00 retient ORT « en tâche Tekton de confiance » et ScanCode « comme scanner d'ORT » | [doc 00](../../../docs/00-etude-existant.md), lignes 293 et 294 ; [`mise.toml`](../../../mise.toml) |
+| 0 egress hors plateforme | **Non mesuré.** Aucun document ne définit la frontière pour la 13b. Deux documents en donnent une lecture, non tranchée : docs/01 (ligne 103, « Offline » : « Toutes les entrées viennent de Zot ou des snapshots internes ») et le schéma de docs/02 (lignes 48 et 74 : ORT dans la « Zone Analyse », alimenté par Zot). La 13a tourne sans réseau sur banc : modules Go servis depuis la fermeture Hermeto en `GOPROXY`, Syft sur le cache local. Le doc 00 note que l'analyzer d'ORT « lance les gestionnaires de paquets (réseau) », et que ScanCode est « offline ». La méthode de mesure n'est pas fixée : banc sous `unshare --net` sur l'hôte, ou flux observés dans le cluster | [README de la 13a](../13a-licences/README.md), lignes 7 et 8 ; [doc 00](../../../docs/00-etude-existant.md), lignes 293 et 294 ; [docs/01](../../../docs/01-exigences.md), ligne 103 ; [docs/02](../../../docs/02-architecture.md), lignes 48 et 74 |
 | Précision et rappel ≥ 95 % | **Aucune mesure.** Le seuil de la 13a (0 `NOASSERTION`, 100 % d'expressions SPDX valides, 0 erreur) ne mesure ni précision ni rappel. L'unité (composant, fichier, expression), le corpus et la vérité de référence ne sont écrits nulle part | README racine, ligne 132 ; [README de la 13a](../13a-licences/README.md), ligne 3 |
 | Avec un référent juridique | **Aucun référent nommé dans le dépôt.** Le mot n'apparaît qu'au seuil et dans la 13a (lignes 48 et 63, et C5, ligne 220), toujours comme un avis attendu | README racine, ligne 132 ; [README de la 13a](../13a-licences/README.md) |
 
@@ -37,8 +37,9 @@ Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que 
 | ScanCode.io | « Sain » (ligne 130) | Alternative au doc 00 (ligne 295), avec DejaCode sous AGPL |
 | ORT Server | « À surveiller, hors chemin critique » (ligne 135) | — |
 | FOSSology, SW360 | FOSSology « À surveiller, hors chemin critique » (ligne 135), SW360 « Sain » (ligne 130) | Alternatives au doc 00 (ligne 296) |
+| ClearlyDefined | Absent des verdicts lus | Écarté au doc 00 (ligne 300) : « Pas de dump offline » |
 
-Si ScanCode entre dans la porte ou dans une tâche dont dépend une release, il passe sur le chemin critique : **c'est un changement de verdict, donc une décision du propriétaire**, avec un plan de sortie. Le relevé date du 28/10. Le doc 04 demande de le régénérer chaque trimestre.
+*Lecture de la session* : si ScanCode entre dans la porte ou dans une tâche dont dépend une release, il passe sur le chemin critique. **Ce serait un changement de verdict, donc une décision du propriétaire**, avec un plan de sortie. Le relevé date du 28/10. Le doc 04 demande de le régénérer chaque trimestre.
 
 ## Ce que d'autres documents renvoient à la 13b (listé, non adopté)
 
@@ -46,12 +47,13 @@ Si ScanCode entre dans la porte ou dans une tâche dont dépend une release, il 
 - **13a**, [README](../13a-licences/README.md) :
   - ligne 47 : les 4 avertissements d'oras v1.3.6. Trois viennent de fichiers de licence que Syft ne reconnaît pas, et « c'est le rôle de ScanCode » de les trancher ;
   - ligne 48 et point C5 (ligne 220) : `opencontainers/go-digest` sous `Apache-2.0 AND CC-BY-SA-4.0`, embarqué par oras dans l'image de plateforme `outils-horodatage@c7bebae2`. Décision « Reporter à la 13b », avis juridique attendu ;
-  - ligne 49 : curations versionnées dans un dépôt `ort-config`. **Ce dépôt n'existe pas sur cette branche.** `licences.py` lit les curations dans un fichier passé en option ;
+  - ligne 49 : curations versionnées dans un dépôt `ort-config`. **Aucun fichier de ce nom sur cette branche** (`git ls-files`) ; un dépôt Forgejo de ce nom n'est pas relu. `licences.py` lit les curations dans un fichier passé en option ;
   - ligne 63 : « ORT + ScanCode pour les licences « concluded » et la précision mesurée avec un référent juridique ».
 - **13a, volet deb** ([prédictions](../13a-licences/resultats/paquets-predictions.md), lignes 60 et 85) : rien ne vérifie que les paragraphes DEP-5 du deb couvrent tous ses fichiers (licences conclues).
 - **docs/01** ([exigences](../../../docs/01-exigences.md)) :
   - ligne 20 (B11) : « NOTICE et SBOM « concluded » attestés. Sources GPL conservées 10 ans », pour la 13a et la 13b ;
   - ligne 106 : « Politique ORT et DT, curations revues, obligations GPL ».
+- **Doc 00, §14** ([licences](../../../docs/00-etude-existant.md), lignes 302 à 312) : métadonnées des distros (SPDX de Fedora, ancienne nomenclature d'EL9, DEP-5 non obligatoire) et obligations (sources GPL attachées et conservées 10 ans avec une offre écrite, règle LGPL des binaires Go statiques, alignement OpenChain ISO/IEC 5230 et 18974).
 
 **Renvoyés ailleurs, pas à la 13b** : C1 et C4 au volet rpm ; C2 à la tâche signée. La tâche de confiance signée qui produirait `licences/v1`, et les licences dans Grafana, sont des réserves de la 13a sans brique désignée.
 
@@ -61,8 +63,8 @@ Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose auc
 
 1. **Le référent juridique.** Qui il est, et ce qu'il valide. Sans lui, la clause « précision et rappel » ne peut pas être jugée.
 2. **Précision et rappel.** Unité de compte (composant, fichier, expression). Corpus (oras, sample-app, deb de la 07d, rpm de la 05, images d'outils de la plateforme). Vérité de référence, et qui l'établit.
-3. **« Hors plateforme ».** Ce qui compte comme plateforme (Zot, fermeture Hermeto, cluster), et comment on mesure l'egress.
-4. **Place d'ORT.** Il peut remplacer `licences.py`, l'alimenter, ou n'en reprendre qu'une partie (scanner, evaluator, reporter). L'analyzer d'ORT lance les gestionnaires de paquets, en réseau.
+3. **« Hors plateforme ».** Ce qui compte comme plateforme (Zot, fermeture Hermeto, cluster), et comment on mesure l'egress. docs/01 (ligne 103) et docs/02 (lignes 48 et 74) en donnent une lecture, pas une définition pour la 13b.
+4. **Place d'ORT.** Il peut remplacer `licences.py`, l'alimenter, ou n'en reprendre qu'une partie (scanner, evaluator, reporter). L'analyzer d'ORT lance les gestionnaires de paquets, en réseau. Le schéma de docs/02 le place dans la zone d'analyse, alimenté par Zot, sans dire ce qu'il y lit.
 5. **rpm et deb.** ORT ne les lit pas nativement. Il reste à dire si ScanCode doit lire leurs sources (licences conclues du deb, renvoi ci-dessus).
 6. **ScanCode sur le chemin critique.** Ce serait un changement de verdict (voir la santé).
 7. **ADR 0005.** Sa rédaction revient à la 13b. Dependency-Track en reste dehors (reporté en fin de projet).
@@ -86,7 +88,7 @@ Chaque étape fera l'objet d'une question à part :
 
 Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus.
 
-1. **Santé d'ORT et de ScanCode toolkit**, à rafraîchir (relevé du doc 04 au 28/10) : `tools/health/scorecard.sh` (`api.securityscorecards.dev`) et `gh api` (releases, dernier commit, SECURITY.md, signatures ou attestations de release).
+1. **Santé d'ORT et de ScanCode toolkit**, à rafraîchir (relevé du doc 04 au 28/10) : `tools/health/scorecard.sh` (`api.securityscorecards.dev`) et `gh api` (releases, dernier commit, SECURITY.md, signatures ou attestations de release). Pour ScanCode, le Scorecard est n/d par l'API (doc 00, ligne 378 : il faut le CLI et un jeton) ; la santé se lit alors par `gh api`, comme pour ko à la 11.
 2. **Forme de distribution**, par `gh api` (métadonnées des releases et contenu de fichiers aux tags) : fichiers publiés, sommes et signatures, runtime demandé (version de Java pour ORT, de Python pour ScanCode).
 3. **Fonctionnement hors réseau**, lu dans la documentation aux tags : ce que l'analyzer, le scanner et l'evaluator d'ORT appellent sur le réseau, et ce que ScanCode embarque.
 
