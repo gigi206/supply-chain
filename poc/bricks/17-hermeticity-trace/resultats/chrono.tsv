@@ -53,3 +53,4 @@
 17 sc-stockage confié au propriétaire	2026-12-03T22:42:47Z	« Je regarde la VM », heure du message dans le journal de la session
 17 sc-stockage confié à la session	2026-12-03T22:45:03Z	« non fait le toi », heure du message dans le journal de la session
 17 diagnostic de sc-stockage	2026-12-03T22:49:27Z	ssh refusé (No route to host), invité vivant mais muet sur vnet6, systemd ré-exécuté le 02/12 vers 06:37Z ; écarts : virsh en lecture, état des trois autres VM lu, ip neigh et capture non annoncés
+17 sc-stockage redémarrée	2026-12-03T22:49:37Z	virsh reboot (ACPI), ssh revenu à 22:50:24Z, nœud Ready, Zot et Grafana HTTP 200 ; piste : unattended-upgrade du 02/12 06:37Z (libc6), networkd redémarré, DHCP

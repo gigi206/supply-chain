@@ -18,3 +18,130 @@ dernière ligne : 57519 s (systemd-ssh-generator)
 systemd a été ré-exécuté le 02/12 vers 06:37Z, sans doute par une mise à jour de paquet (non vérifié) ; le dernier signal du
 kubelet est de 07:05:59Z, 29 min plus tard ; sc-build et sc-confiance répondent. Côté hôte, l'interface est en place :
 c'est l'invité qui n'émet plus. Un redémarrage propre de l'invité (ACPI) est la voie retenue, couverte par l'accord.
+## contrôles après le redémarrage, 2026-12-03T22:51:03Z
+démarré : 2026-12-03 22:50:08
+rke2-agent : active
+zot : active
+forgejo : active
+grafana-server : inactive
+loki : active
+alloy : active
+prometheus : active
+unités en échec : 
+/           47% /           47%
+nœud sc-stockage : Ready=True
+Zot depuis l'hôte (/v2/) : HTTP 200
+Grafana depuis l'hôte (/api/health) : HTTP 200
+## cause : journal du démarrage précédent et historique d'apt (lecture), 2026-12-03T22:51:14Z
+démarrages connus : 3
+### apt (02/12)
+Start-Date: 2026-12-02  06:36:57
+Commandline: /usr/bin/unattended-upgrade
+Upgrade: grub-pc-bin:amd64 (2.12-9+deb13u2, 2.12-9+deb13u4), grub-efi-amd64-unsigned:amd64 (2.12-9+deb13u2, 2.12-9+deb13u4), grub-efi-amd64-signed:amd64 (1+2.12+9+deb13u2, 1+2.12+9+deb13u4), grub-efi-amd64-bin:amd64 (2.12-9+deb13u2, 2.12-9+deb13u4), grub2-common:amd64 (2.12-9+deb13u2, 2.12-9+deb13u4
+Start-Date: 2026-12-02  06:37:00
+Commandline: /usr/bin/unattended-upgrade
+Upgrade: login.defs:amd64 (1:4.17.4-2, 1:4.17.4-2+deb13u1), passwd:amd64 (1:4.17.4-2, 1:4.17.4-2+deb13u1)
+Start-Date: 2026-12-02  06:37:01
+Commandline: /usr/bin/unattended-upgrade
+Upgrade: base-files:amd64 (13.8+deb13u7, 13.8+deb13u8)
+Start-Date: 2026-12-02  06:37:03
+Commandline: /usr/bin/unattended-upgrade
+Upgrade: zstd:amd64 (1.5.7+dfsg-1, 1.5.7+dfsg-1+deb13u1), libzstd1:amd64 (1.5.7+dfsg-1, 1.5.7+dfsg-1+deb13u1)
+Start-Date: 2026-12-02  06:37:04
+Commandline: /usr/bin/unattended-upgrade
+Upgrade: openssl-provider-legacy:amd64 (3.5.7-1~deb13u3, 3.5.9-1~deb13u1), libssl3t64:amd64 (3.5.7-1~deb13u3, 3.5.9-1~deb13u1), openssl:amd64 (3.5.7-1~deb13u3, 3.5.9-1~deb13u1)
+Start-Date: 2026-12-02  06:37:05
+Commandline: /usr/bin/unattended-upgrade
+Upgrade: apt:amd64 (3.0.3, 3.0.4), libapt-pkg7.0:amd64 (3.0.3, 3.0.4), apt-utils:amd64 (3.0.3, 3.0.4)
+Start-Date: 2026-12-02  06:37:08
+Commandline: /usr/bin/unattended-upgrade
+### journal -b -1, 02/12 06:25Z-07:15Z, réseau et mises à jour
+2026-12-02T06:36:50+00:00 sc-stockage systemd[1]: Starting apt-daily-upgrade.service - Daily apt upgrade and clean activities...
+2026-12-02T06:36:58+00:00 sc-stockage systemd[1]: Reload requested from client PID 54194 ('systemctl') (unit apt-daily-upgrade.service)...
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: Reload requested from client PID 54698 ('systemctl') (unit apt-daily-upgrade.service)...
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: apt-daily-upgrade.timer: Deactivated successfully.
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: Stopped apt-daily-upgrade.timer - Daily apt upgrade and clean activities.
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: Stopping apt-daily-upgrade.timer - Daily apt upgrade and clean activities...
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: Started apt-daily-upgrade.timer - Daily apt upgrade and clean activities.
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: apt-daily.timer: Deactivated successfully.
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: Stopped apt-daily.timer - Daily apt download activities.
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: Stopping apt-daily.timer - Daily apt download activities...
+2026-12-02T06:37:06+00:00 sc-stockage systemd[1]: Started apt-daily.timer - Daily apt download activities.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Reexecution requested from client PID 55603 ('systemctl') (unit apt-daily-upgrade.service)...
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Reexecuting.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Stopping systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd...
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: systemd-networkd-wait-online.service: Deactivated successfully.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Stopped systemd-networkd-wait-online.service - Wait for Network to be Configured.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Stopping systemd-networkd-wait-online.service - Wait for Network to be Configured...
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: systemd-networkd-persistent-storage.service: Deactivated successfully.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Stopped systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Stopping systemd-networkd.service - Network Configuration...
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: systemd-networkd.service: Deactivated successfully.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Stopped systemd-networkd.service - Network Configuration.
+2026-12-02T06:37:13+00:00 sc-stockage systemd[1]: Starting systemd-networkd.service - Network Configuration...
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lo: Link UP
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lo: Gained carrier
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: enp1s0: Link UP
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: enp1s0: Gained carrier
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: cilium_net: Link UP
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: cilium_net: Gained carrier
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: cilium_host: Link UP
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: cilium_host: Gained carrier
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lxc1086f48e3caf: Link UP
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lxc1086f48e3caf: Gained carrier
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lxc_health: Link UP
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lxc_health: Gained carrier
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: enp1s0: Gained IPv6LL
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: cilium_net: Gained IPv6LL
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: cilium_host: Gained IPv6LL
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lxc1086f48e3caf: Gained IPv6LL
+2026-12-02T06:37:13+00:00 sc-stockage systemd-networkd[55650]: lxc_health: Gained IPv6LL
+### fin du journal -b -1
+2026-12-03T22:49:55+00:00 sc-stockage systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+2026-12-03T22:49:55+00:00 sc-stockage systemd-journald[55660]: Received SIGTERM from PID 1 (systemd-shutdow).
+2026-12-03T22:49:55+00:00 sc-stockage systemd-journald[55660]: Journal stopped
+### journal -b -1, enp1s0, DHCP et adresses, 02/12 06:37Z-07:30Z
+2026-12-02T06:37:14+00:00 sc-stockage systemd[1]: Finished systemd-networkd-persistent-storage.service - Enable Persistent Storage in systemd-networkd.
+2026-12-02T06:37:25+00:00 sc-stockage systemd-ssh-generator[56201]: Failed to query local AF_VSOCK CID: Cannot assign requested address
+2026-12-02T06:37:27+00:00 sc-stockage loki[19914]: level=info ts=2026-12-02T06:37:27.663414082Z caller=flush.go:305 component=ingester msg="flushing stream" user=fake fp=e2d472b57469851c immediate=fal
+2026-12-02T06:39:14+00:00 sc-stockage systemd-networkd-wait-online[55656]: Timeout occurred while waiting for network connectivity.
+2026-12-02T06:39:14+00:00 sc-stockage systemd[1]: systemd-networkd-wait-online.service: Main process exited, code=exited, status=1/FAILURE
+2026-12-02T06:39:14+00:00 sc-stockage systemd[1]: systemd-networkd-wait-online.service: Failed with result 'exit-code'.
+2026-12-02T06:39:14+00:00 sc-stockage systemd[1]: Failed to start systemd-networkd-wait-online.service - Wait for Network to be Configured.
+2026-12-02T06:46:15+00:00 sc-stockage loki[19914]: level=info ts=2026-12-02T06:46:15.408311383Z caller=flush.go:305 component=ingester msg="flushing stream" user=fake fp=e13cb7c0f602cb49 immediate=fal
+2026-12-02T07:07:32+00:00 sc-stockage loki[19914]: level=info ts=2026-12-02T07:07:32.508598467Z caller=flush.go:305 component=ingester msg="flushing stream" user=fake fp=3549ff2e42aac1a2 immediate=fal
+2026-12-02T07:09:34+00:00 sc-stockage loki[19914]: level=info ts=2026-12-02T07:09:34.484215263Z caller=flush.go:305 component=ingester msg="flushing stream" user=fake fp=2e00123cdf71b0c1 immediate=fal
+2026-12-02T07:19:35+00:00 sc-stockage fraicheur-scan.py[60833]:         (self.host,self.port), self.timeout, self.source_address)
+2026-12-02T07:19:35+00:00 sc-stockage entrees-scan.py[60832]:         (self.host,self.port), self.timeout, self.source_address)
+### paquets systemd mis à jour le 02/12
+### configuration réseau de enp1s0
+### unattended-upgrades actif : enabled
+### paquets mis à jour le 02/12 (noms)
+apt apt-utils base-files dhcpcd-base grub-common grub-efi-amd64-bin grub-efi-amd64-signed grub-efi-amd64-unsigned grub-pc-bin grub2-common libapt-pkg7.0 libc-bin libc-l10n libc6 libefiboot1t64 libefivar1t64 libfreetype6 libgssapi-krb5-2 libk5crypto3 libkrb5-3 libkrb5support0 libnghttp2-14 libssl3t64 libzstd1 linux-image-amd64 locales login.defs openssl openssl-provider-legacy passwd sudo tzdata vim vim-common vim-runtime vim-tiny zlib1g zstd
+### source de la configuration de enp1s0
+
+/etc/netplan/: 50-cloud-init.yaml  /run/systemd/network/: 10-netplan-enp1s0.link 10-netplan-enp1s0.network
+[Network]
+#ManageForeignRoutingPolicyRules=yes
+#ManageForeignRoutes=yes
+#ManageForeignNextHops=yes
+[IPv6AcceptRA]
+[DHCPv4]
+[DHCPv6]
+[DHCPServer]
+### état actuel : enp1s0           UP             192.168.161.13/24 metric 100 fe80::5054:ff:fe5c:813/64 
+  2 enp1s0          ether    routable configured
+## lecture de la session après le redémarrage (piste, pas cause établie)
+- 02/12 06:36:50Z : apt-daily-upgrade (unattended-upgrade) met à jour 39 paquets, dont libc6, dhcpcd-base, linux-image-amd64,
+  openssl, sudo ; la mise à jour de libc6 fait ré-exécuter systemd (06:37:13Z), qui redémarre systemd-networkd.
+- 06:39:14Z : systemd-networkd-wait-online expire (« Timeout occurred while waiting for network connectivity ») : enp1s0
+  n'est plus déclarée configurée après le redémarrage de networkd.
+- enp1s0 est configurée par netplan (cloud-init, 50-cloud-init.yaml, rendu dans /run/systemd/network) ; l'adresse actuelle
+  porte « metric 100 », signe d'une adresse DHCP (non relu dans le fichier .network, illisible sans sudo).
+- Dernier signal du kubelet à 07:05:59Z, environ 29 min après : compatible avec un bail DHCP non renouvelé après le
+  redémarrage de networkd, qui aurait retiré l'adresse à son expiration. Non vérifié : durée du bail, rôle éventuel du
+  pare-feu d'hôte de Cilium sur le DHCP.
+- unattended-upgrades est actif sur sc-stockage (apt-daily-upgrade.timer enabled). L'état des deux autres VM n'est pas relu
+  (hors accord) : elles pourraient subir la même chose à une prochaine mise à jour de libc6 ou de systemd.
+- Le redémarrage a chargé le noyau mis à jour le 02/12 ; Loki n'a rien reçu de sc-stockage ni par sc-stockage du 02/12
+  07:06Z au 03/12 22:50Z (trou probable dans les journaux, non mesuré).
