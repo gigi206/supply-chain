@@ -1,6 +1,6 @@
 # ADR 0008 : Argo Workflows et un attesteur maison pour SLSA Build L3 (plan de bascule)
 
-- **Statut** : **Proposé**. Aucune décision d'adoption n'est prise ; rien n'est modifié ailleurs (ni les autres ADR, ni l'index, ni la plateforme en service). **Précision du propriétaire (24/11/2026)** : « on a prouvé que c'était possible, pas qu'on devait encore l'adopter ». Ce plan dit comment faire **si** Argo est retenu ; il ne recommande plus de le retenir.
+- **Statut** : **Proposé**. Aucune décision d'adoption n'est prise (D1 tranché le 04/12/2026 : évaluation jusqu'au jalon 2, sans adopter) ; rien n'est modifié ailleurs (ni les autres ADR, ni l'index, ni la plateforme en service). **Précision du propriétaire (24/11/2026)** : « on a prouvé que c'était possible, pas qu'on devait encore l'adopter ». Ce plan dit comment faire **si** Argo est retenu ; il ne recommande plus de le retenir.
 - **Date** : 2026-11-24 (demandé par le propriétaire : « Plan de bascule »)
 - **Décideurs** : propriétaire du projet
 
@@ -111,7 +111,7 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 
 | # | Question | Options |
 |---|---|---|
-| D1 | Direction | (a) poursuivre **l'évaluation** jusqu'au jalon 2, sans adopter ; (b) repli hybride, **non conçu et non mesuré** : Argo orchestre hors de la chaîne de confiance, Tekton et Chains construisent ; (c) rester sur Tekton, et évaluer Chains v0.30.0. **Pas de recommandation d'adoption** (corrigé le 24/11) : le choix dépend du motif. Red Hat : (a), au prix d'une racine de confiance maison et sans effet avant le jalon 8. Puissance : cela dépend de ce qui manque dans Tekton (question posée au propriétaire). Déjà dans Tekton mais pas utilisé : (c). Structure fixe dans Argo : (a), attesteur étendu. Dépend des sorties d'étapes ou d'`argo-server` : hors de la chaîne de confiance, donc (b). |
+| D1 | Direction | (a) poursuivre **l'évaluation** jusqu'au jalon 2, sans adopter ; (b) repli hybride, **non conçu et non mesuré** : Argo orchestre hors de la chaîne de confiance, Tekton et Chains construisent ; (c) rester sur Tekton, et évaluer Chains v0.30.0. **Pas de recommandation d'adoption** (corrigé le 24/11) : le choix dépend du motif. Red Hat : (a), au prix d'une racine de confiance maison et sans effet avant le jalon 8. Puissance : cela dépend de ce qui manque dans Tekton (question posée au propriétaire). Déjà dans Tekton mais pas utilisé : (c). Structure fixe dans Argo : (a), attesteur étendu. Dépend des sorties d'étapes ou d'`argo-server` : hors de la chaîne de confiance, donc (b). **Tranché le 04/12/2026 par le propriétaire : (a)**, « poursuivre l'évaluation jusqu'au jalon 2, sans adopter ». |
 | D2 | Où | **(a) coexistence dans le cluster en service** (recommandé : pas assez de mémoire pour un second cluster ; prix : les modifications ci-dessus, et un partage du cluster avec l'autre session) ; (b) rejeu de zéro avec Argo seul |
 | D3 | Admission | **(a) règles natives pour L3, Kyverno pour le reste** (recommandé : jugées telles quelles par l'API server, sans webhook ; prix : un second mécanisme, des refus à suivre par l'audit) ; (b) tout en Kyverno |
 | D8 | Replay (10) | **(a) gardé et adapté** (recommandé : seule parade à l'administrateur) ; (b) en pause |
