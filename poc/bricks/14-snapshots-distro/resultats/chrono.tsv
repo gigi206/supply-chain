@@ -80,3 +80,4 @@
 14 J3 mesure préalable BaseOS retirée	2026-12-03T10:49:41Z	message du propriétaire à 2026-12-03T10:47:29Z ; README
 14 J3 compte hors ligne par reposync --urls	2026-12-03T10:50:44Z	U1 tenue, 13 579 rpm ; README, prédictions
 14 J3 périmètre rouvert	2026-12-03T10:56:45Z	message du propriétaire à 2026-12-03T10:53:53Z ; archive de l'utilisé chiffrée (219,5 Mo de rpm, ~72 Mo de métadonnées) ; README
+14 J3 périmètre « archive de l'utilisé » retenu	2026-12-03T11:00:27Z	réponse du propriétaire à 2026-12-03T10:59:18Z ; lectures locales (222 rpm identiques sur l'hôte, métadonnées 88,96 Mo dont 17 Mo absents pour BaseOS) ; README, docs/03

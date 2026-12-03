@@ -677,3 +677,13 @@ Préparés à sec et par des bancs hors ligne, sans requête externe. Le conseil
 - **Question au propriétaire** (« Quel périmètre pour l'instantané rpm ? ») :
   - **Archive de l'utilisé** (recommandée par la session, après relecture du conseiller) ;
   - **Garder le complet** : 74,11 Go, comme décidé à 2026-12-03T08:47:39Z.
+
+**Périmètre retenu** (2026-12-03T11:00:27Z) : **archive de l'utilisé**, sur « Archive de l'utilisé », verbatim, réponse reçue à 2026-12-03T10:59:18Z à la question « Quel périmètre pour l'instantané rpm ? ».
+- **La lecture A du seuil (« rpm complet ») et le périmètre « 1 : complet » sont abandonnés.** Le complet reste chiffré (74,11 Go, 13 579 rpm, compte hors ligne) et sera consigné dans l'ADR 0002 comme non déployé.
+- **Le seuil se lit désormais ainsi** : une archive locale des métadonnées signées de Rocky (vault 9.7 : BaseOS, AppStream, CRB, extras) et des rpm de chaque verrou, gardée dans Zot. sample-app doit se résoudre et se construire sans réseau depuis cette archive. Le témoin `protobuf-compiler` doit se résoudre sans réseau, puis être refusé au téléchargement tant qu'il n'a pas été tiré en ligne.
+- **Abandonnés avec le complet** : le disque de données sur `/home`, sudo, le changement de configuration de `sc-stockage` et le téléchargement de 74 Go. L'étape `baseos` de [`j3-reposync-reseau.sh`](j3-reposync-reseau.sh) et les prédictions B1 à B6 restent dans le dépôt, sans usage prévu.
+- **Ce qui est déjà sur l'hôte** (lectures locales de 2026-12-03T11:00:27Z) :
+  - les 222 rpm de sample-app, sous `~/.cache/supply-chain-poc/05/m1b-repro3-20261118T201556Z/racine/m/depot`, **avec les mêmes noms et les mêmes sha256** que la liste signée [`m4b-liste.txt`](../05-rpm-mock/resultats/m4b-liste.txt) ;
+  - les métadonnées complètes et signées d'AppStream (10 fichiers cités par le repomd, 38,35 Mo), de CRB (10 fichiers, 9,35 Mo) et d'extras (6 fichiers, 0,07 Mo), chacune avec son `repomd.xml.asc`, copiées par le banc réseau de 09:30 ;
+  - pour BaseOS, le cache de la 05 (repomd `fa6d5054…` et son `.asc`), avec 4 des 9 fichiers cités : `primary`, `filelists`, `group`, `updateinfo`. Il manque 17,00 Mo sur 41,19 Mo : `other`, les trois bases sqlite et `group_xz`, dont dnf n'a pas besoin pour résoudre.
+- **Correction** : les métadonnées complètes des quatre dépôts pèsent **88,96 Mo**, et non environ 72 Mo. Le chiffre précédent comptait BaseOS incomplet (24,19 Mo).
