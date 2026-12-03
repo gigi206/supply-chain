@@ -51,3 +51,5 @@
 17 J4 résultats écrits	2026-12-03T22:29:51Z	j4-predictions.md, README, docs/03, statut ; cache effacé
 17 J4 retouches après relecture du conseiller	2026-12-03T22:32:43Z	sc-stockage Ready=Unknown depuis le 02/12 07:11:39Z, image prise du cache de sc-build, aucun PipelineRun créé, rattrapage repris, écarts déclarés
 17 sc-stockage confié au propriétaire	2026-12-03T22:42:47Z	« Je regarde la VM », heure du message dans le journal de la session
+17 sc-stockage confié à la session	2026-12-03T22:45:03Z	« non fait le toi », heure du message dans le journal de la session
+17 diagnostic de sc-stockage	2026-12-03T22:49:27Z	ssh refusé (No route to host), invité vivant mais muet sur vnet6, systemd ré-exécuté le 02/12 vers 06:37Z ; écarts : virsh en lecture, état des trois autres VM lu, ip neigh et capture non annoncés

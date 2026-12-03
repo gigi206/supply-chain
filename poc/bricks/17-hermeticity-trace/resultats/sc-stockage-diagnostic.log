@@ -1,0 +1,20 @@
+# diagnostic de sc-stockage en lecture par ssh, 2026-12-03T22:45:29Z (accord « non fait le toi », 2026-12-03T22:45:03Z)
+ssh: connect to host 192.168.161.13 port 22: No route to host
+code ssh : 255
+## lectures sur l'hôte (libvirt et réseau en lecture seule), 2026-12-03 vers 22:46Z-22:50Z
+virsh domstate --reason : sc-stockage « en cours d'exécution (démarré) » (sc-confiance et sc-build aussi ; sc-replay fermée)
+virsh dominfo : 2 vCPU, 6291456 KiB ; temps CPU consommé en 5 s : 1233 ms (l'invité tourne)
+ip neigh 192.168.161.13 : FAILED (l'invité ne répond pas à l'ARP)
+vnet6 : UP, LOWER_UP, rattachée au pont virbr-scpoc ; domif-getlink : up
+compteurs de vnet6 en 5 s : reçus de l'invité +0, envoyés vers l'invité +4 (l'invité n'émet plus)
+processus QEMU de sc-stockage démarré le 2026-12-01T14:38:45Z (arguments non affichés)
+## console de l'invité (virsh screenshot, transcription des lignes utiles ; image hors git)
+de nombreuses lignes « systemd-ssh-generator : Failed to query local AF_VSOCK CID » jusqu'à 22111 s
+57492 s : device-mapper initialisé (adresse de liste masquée)
+57507 s : « systemd 257.13-1~deb13u1 running in system mode » : systemd ré-exécuté ; 14:38:45Z + 57507 s = 2026-12-02T06:37:12Z
+57508 s : systemd-journald arrêté puis relancé ; systemd-networkd-persistent-storage relancé
+dernière ligne : 57519 s (systemd-ssh-generator)
+## lecture de la session (piste, pas cause)
+systemd a été ré-exécuté le 02/12 vers 06:37Z, sans doute par une mise à jour de paquet (non vérifié) ; le dernier signal du
+kubelet est de 07:05:59Z, 29 min plus tard ; sc-build et sc-confiance répondent. Côté hôte, l'interface est en place :
+c'est l'invité qui n'émet plus. Un redémarrage propre de l'invité (ACPI) est la voie retenue, couverte par l'accord.
