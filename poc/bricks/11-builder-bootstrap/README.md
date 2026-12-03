@@ -318,3 +318,12 @@ Script [`j2-inventaire.sh`](j2-inventaire.sh), [journal](resultats/j2-inventaire
 | ec v0.10.42 | **go1.26.7** | non | **non vendor** (347 `h1:` sur 348) | propre ; version en pseudo-version | clone, téléchargement de go1.26.7 et des modules |
 
 Les 13 binaires de Tekton portent la version de leur étiquette (`v1.15.5`, `v0.37.2`). `ec` porte `v0.10.42-0.20261023151807-5d22a0b51844` : la release n'a pas été construite depuis l'étiquette elle-même, ou sans qu'elle soit visible.
+
+## J3 : Triggers v0.37.2 et Pipelines v1.15.5, 12 binaires (préparé)
+
+Choix du propriétaire : « Triggers et Pipelines », verbatim, réponse reçue à 2026-12-03T15:22:13Z à la question « Quelle suite pour la brique 11 ? ».
+
+- **Script** : [`j3-tekton.sh`](j3-tekton.sh), même méthode que J2.
+- **Prédictions** : [`j3-predictions.md`](resultats/j3-predictions.md).
+- **Étape `officiel`, faite sur l'hôte seul** : les 12 binaires officiels sont lus dans le cache OCI local, conformes à leurs digests. Arbres propres, aucun `-ldflags`, go1.27.3 pour Pipelines et go1.27.1 pour Triggers, deux Go déjà locaux.
+- **Passage** : il attend l'accord nommé pour les deux clones depuis github.com.
