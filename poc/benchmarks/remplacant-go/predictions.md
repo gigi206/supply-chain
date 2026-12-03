@@ -1,0 +1,38 @@
+# Remplaçant de Hermeto en Go : prédictions du relevé à sec J1
+
+**Écrites** à partir de 2026-12-03T23:10:37Z (`date -u`), **avant toute mesure**. Elles sont commitées à part, avant toute mesure de J1. Aucune n'est vérifiée. Une prédiction démentie sera consignée telle quelle, sans réécriture.
+
+**Ce que J1 relèvera, s'il est accordé** : un script journalisé, en lecture seule, sans réseau sauf `gh api` pour les sources des bibliothèques, sans rien installer, construire ni exécuter du corpus.
+- le corpus de Hermeto 0.64.0, dans `~/.cache/supply-chain-argo-l3/hermeto`, après contrôle de l'archive par `corpus.py` ;
+- les sources des bibliothèques Go à leurs étiquettes : `golang.org/x/mod` v0.43.0, `cyclonedx-go` v0.12.0, Trivy v0.77.0, osv-scalibr v0.5.4, Syft v1.57.2.
+
+**Déjà lu, donc hors des prédictions** : les dossiers des lecteurs de Trivy, scalibr et Syft ; `SpecVersion1_6` et `EncodeVersion` de cyclonedx-go ; les paquets `zip` et `sumdb/dirhash` de x/mod ; les comptes de `missing_hash:in_file` du corpus (l. 3123 du README des fermetures) ; les 6 licences sur 77 du verrou npm d'un scénario (l. 4112).
+
+**Aucune prédiction du prototype** : elles seront écrites au dégel, si le propriétaire en décide un, avant la première mesure du prototype.
+
+## Corpus
+
+| N° | Prédiction | Confiance | Ce qui la démentirait |
+|---|---|---|---|
+| P1 | Chacun des 11 types de langage de la section 3 du cadrage a au moins un scénario dans le corpus, et rpm aussi | moyenne | un type sans aucun verrou dans le corpus |
+| P2 | Dans les `package-lock.json` v2 et v3, toute entrée de `packages` résolue sur registry.npmjs.org porte une `integrity` sha512 ; aucune entrée git n'en porte | haute | une entrée du registre sans `integrity`, ou une entrée git avec |
+| P3 | Sur l'ensemble des verrous npm, moins de 20 % des entrées de `packages` portent un champ `license` | moyenne | 20 % ou plus |
+| P4 | Au moins un `Gemfile.lock` du corpus n'a pas de section `CHECKSUMS` | moyenne | tous l'ont |
+| P5 | Pour npm (`packages.*.dependencies`), pnpm v9 (`snapshots`), yarn 1 et yarn berry (`dependencies`), `Cargo.lock` et `uv.lock` (`dependencies`), le graphe tiré du verrou seul atteint toutes les entrées depuis la racine, dans chaque scénario | moyenne | une entrée non atteinte, hors entrées optionnelles d'une autre plateforme |
+| P6 | Chaque `yarn.lock` berry du corpus a ses `checksum` préfixés par une clé de cache (forme `10c0/`), et au moins un a des entrées sans `checksum` (`workspace:`, `patch:` ou `link:`) | moyenne | une autre forme de préfixe, ou aucune entrée sans checksum |
+| P7 | Dans les `go.sum` du corpus, il y a plus de lignes `/go.mod h1:` que de lignes de zip : des modules du graphe ne sont jamais téléchargés | haute | autant ou moins |
+| P8 | Les `rpms.lock.yaml` du corpus portent, par paquet, une adresse, une empreinte, une taille et un dépôt ; aucun n'a de champ de licence ni de paquet source | moyenne | un champ de licence ou de paquet source |
+
+## Bibliothèques
+
+| N° | Prédiction | Confiance | Ce qui la démentirait |
+|---|---|---|---|
+| P9 | x/mod v0.43.0 a les paquets `modfile` et `module`, et aucun paquet qui exporte la sélection de versions minimales (MVS) | haute | un paquet `mvs` exporté, ou `modfile` absent |
+| P10 | Le `go.mod` de x/mod v0.43.0 a au plus 2 `require` ; celui de cyclonedx-go v0.12.0 au plus 5 | moyenne | davantage |
+| P11 | Les lecteurs de Trivy pour npm, pnpm, yarn, cargo et uv rendent des arêtes (champ de dépendances par paquet) | moyenne | un de ces lecteurs sans arêtes |
+| P12 | Ces mêmes lecteurs de Trivy ne rendent pas l'empreinte du verrou pour la plupart des types (au plus 2 sur 5) | basse | 3 types ou plus avec l'empreinte |
+| P13 | Les extracteurs de scalibr rendent l'empreinte ou les arêtes pour au plus la moitié des types de la section 3 | basse | plus de la moitié |
+| P14 | Les `go.mod` de Trivy, Syft et scalibr ont chacun plus de 80 `require` directs | moyenne | l'un d'eux en a 80 ou moins |
+| P15 | Aucun des trois ne range ses lecteurs dans un module Go à part : les importer tire le module entier | moyenne | un `go.mod` propre au dossier des lecteurs |
+
+**Bornes** : J1 lit des fichiers et des sources ; il ne dit rien du comportement d'un prototype, ni de l'effort d'entretien.
