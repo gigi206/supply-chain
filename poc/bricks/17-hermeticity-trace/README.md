@@ -186,6 +186,24 @@ Prédictions P1 à P9 écrites et commitées avant la question, retouchées apr�
 
 La suite de la voie « politiques » (Tetragon dans un pod privilégié, image dans le vrai Zot, `pods-isolation` et exemption Pod Security) reste à préparer, chaque étape sur accord nommé.
 
+## Préparation de l'étape Tetragon (lectures du dépôt, sans réseau ni ssh)
+
+Lectures faites le 03/12/2026 dans le dépôt seul, après J4, sur « continue ». Rien n'est mesuré dans le cluster ni dans les VM. La seule lecture du cluster est `kubectl get nodes` (23:15:19Z) : les trois nœuds sont `Ready`, `sc-stockage` en `6.12.118+deb13-amd64`, `sc-build` et `sc-confiance` en `6.12.113+deb13-amd64`.
+
+| Lecture | Ce qu'elle dit | Source |
+|---|---|---|
+| Pod Security exempte `kube-system` | L'exemption vise `runtimeClasses: [kata]` **et** `namespaces: [kube-system]`. État de kube-apiserver non relu | [`admission.yaml` de la 08c](../08c-durcissement/config/admission.yaml), lignes 19 à 22 |
+| Kyverno exclut `kube-system` | Les règles de la 08 sont écrites pour des espaces système exclus par la configuration de Kyverno (`kube-system`, `kyverno`), d'après le commentaire ; configuration de Kyverno non relue. `zone-build` ne vise que `builds`. Les règles de la 08c (`limites-obligatoires`, `images-zot-par-digest`) excluent `kube-system` par leur propre `namespaceSelector` | [`admission.yaml`](../08-trust-plane/politique/admission.yaml), lignes 2 et 142 à 170 ; [`durcissement.yaml`](../08c-durcissement/politiques/kyverno/durcissement.yaml), lignes 13 à 18 et 39 à 44 |
+| Origine des images des nœuds | `registries.yaml` ne déclare que la CA du PoC pour Zot, sans miroir. Les images système de RKE2, de Cilium et de local-path sont déposées en archives dans `agent/images` à l'installation. La sortie des nœuds vers un registre public n'est pas lue | [`registries.yaml`](../08-trust-plane/stockage/registries.yaml) ; [`rke2.sh`](../08b-rke2/rke2.sh), lignes 118 à 120 |
+| Comptes qui créent des pods dans `kube-system` | Les preuves comptent les **comptes de service** qui peuvent créer des pods dans `kube-system` (6 sous RKE2). Un pod créé par l'administrateur ne change pas ce compte | [`distro.sh`](../08-trust-plane/distro.sh), ligne 32 ; [`preuves.sh`](../08-trust-plane/preuves.sh), lignes 2406 et 2640 |
+| Politiques Cilium et `kube-system` | Les politiques lues ne citent `kube-system` que comme destination (DNS) ; aucune ne vise ses pods en sortie. Le dossier n'est pas relu en entier | [`espaces-sans-politique.yaml`](../08c-durcissement/politiques/cilium/espaces-sans-politique.yaml), ligne 27 ; [`hote-commun.yaml`](../08c-durcissement/politiques/cilium/hote-commun.yaml), ligne 35 |
+
+*Lectures de la session, non mesurées* :
+
+- **Tetragon doit être dans le même pod que ce qu'il observe.** Sous Kata, chaque pod a sa propre VM. Un pod Tetragon à part ne verrait que sa VM, pas celle d'un build. L'essai mettrait donc dans un même pod un conteneur Tetragon privilégié et un conteneur témoin, qui lance des processus et ouvre une connexion. En service, ce serait un `sidecar` des cinq tâches, sous `kata`, que `pods-isolation` et Pod Security admettent déjà : **les changements de politique de la voie « politiques » ne servent qu'à l'essai**, parce que son handler ne s'appelle pas `kata`. Que les kprobes voient les processus du conteneur voisin sans `hostPID` n'est pas lu dans la documentation de Tetragon.
+- **Variante `kube-system`** : le pod d'essai, sous `kata-essai`, serait créé dans `kube-system`. Pod Security et Kyverno l'admettraient sans changement de politique ni redémarrage de `rke2-server`, et la règle des images ne s'y applique pas. Il garde ce qui est mesuré (Tetragon dans l'invité, sous le `-debug`) et retire deux poses, deux retraits et deux redémarrages en zone de confiance. **Ce qu'elle coûte** : un pod privilégié d'un espace système sur le nœud hostile (dans la VM de Kata, sans jeton de compte de service, `automountServiceAccountToken: false`) ; aucune règle de `builds` (Cilium `builds-sans-internet`, `zone-build`) ne s'applique au témoin ; ce n'est plus la voie choisie à 22:17:08Z, d'où la question.
+- **Commun aux deux** : reposer le handler et la RuntimeClass `kata-essai` (deux redémarrages de `rke2-agent`, comme J4), télécharger l'image de Tetragon et vérifier sa signature (requête externe), puis la mettre à portée de `sc-build`. Dans `builds`, seule une image du vrai Zot passe la règle des images (en `Deny` après le rejeu). Dans `kube-system`, une archive déposée sur `sc-build` suffirait aussi. L'origine de l'image fera une question à part, après celle-ci.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
