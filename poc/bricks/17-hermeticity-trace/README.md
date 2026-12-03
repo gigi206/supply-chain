@@ -41,7 +41,7 @@ Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que 
 
 Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose aucun seuil.
 
-1. **Verdict de Tetragon au doc 04.** Il vient avant tout usage (08c). S'il entre dans la chaîne de preuve, il est sur le chemin critique, avec un plan de sortie.
+1. **Verdict de Tetragon au doc 04.** Il vient avant tout usage (08c). S'il entre dans la chaîne de preuve, il est sur le chemin critique, avec un plan de sortie. **Tranché le 03/12/2026 : « Sain »**, verbatim, réponse du propriétaire à 2026-12-03T20:29:06Z, contre la recommandation de la session (« À surveiller ») ; [grille](resultats/verdict-tetragon.md). Chemin critique non tranché.
 2. **Kata.** Pour les cinq tâches sous Kata, que doit voir la trace : les processus dans l'invité (un agent dans l'invité, si son noyau le permet), l'hyperviseur, ou seulement les flux réseau du pod ? Voir la lecture de la session plus haut.
 3. **Contenu de la trace.** Événements retenus (exécutions, connexions, fichiers), filtre par tâche, sujet de l'attestation (artefact construit ou exécution de tâche), lien avec la provenance de Chains.
 4. **« Signée hors du build ».** Qui produit le prédicat `runtime-trace` (Tetragon, un outil tiers, ou un convertisseur à écrire), quel composant signe, avec quelle clé (une clé nouvelle dans OpenBao serait un changement de configuration), et où la trace est publiée.
@@ -84,3 +84,11 @@ Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`4cf62fd6`). P
 - **Écart de périmètre** : signatures des images et du chart de Tetragon non lues (renvoyées à l'installation).
 
 J1 ne ferme aucun des points 1 à 8. Le verdict de Tetragon au doc 04 attend le propriétaire.
+
+## Décisions
+
+| Heure (UTC) | Réponse, verbatim | Question | Effet |
+|---|---|---|---|
+| 2026-12-03T20:08:18Z | « 17 (trace Tetragon) » | La 13b est en attente. Quelle est la priorité maintenant ? | Ouverture à sec |
+| 2026-12-03T20:15:54Z | « Lance J1 (Recommandé) » | Je lance J1 de la 17, le relevé à distance en lecture seule […] ? | J1 fait |
+| 2026-12-03T20:29:06Z | « Sain » | Quel verdict inscrit-on au doc 04 pour Tetragon (cilium/tetragon) ? […] | Point 1 tranché ; Tetragon « Sain » au doc 04 (ligne 130), chemin critique non tranché |
