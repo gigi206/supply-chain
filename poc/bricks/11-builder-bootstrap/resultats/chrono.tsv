@@ -26,3 +26,5 @@
 11 J3 passage	2026-12-03T15:29:34Z	sur « Lance J3 »
 11 J3 consigné	2026-12-03T15:31:53Z	12/12 identiques au bit près
 11 J3 compléments locaux	2026-12-03T15:36:47Z	-ldflags non inscrits avec -trimpath ; zot et ec strippés ; couches classées ; go1.27.3 de mise ; le cache j2 du rejeu a été effacé après le commit e380724d (heure non relevée)
+11 J4 choix Zot	2026-12-03T15:39:29Z	réponse « Zot » reçue à 2026-12-03T15:38:24Z ; préparation à sec, étape officiel (hôte seul)
+11 J4 préparé	2026-12-03T15:40:04Z	officiel fait sur l hôte ; prédictions Z1 à Z5

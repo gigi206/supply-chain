@@ -353,3 +353,12 @@ Avec Chains (J2), **le binaire `ko-app/*` de chacune des 13 images de Tekton est
 Détail dans [`j3-predictions.md`](resultats/j3-predictions.md).
 
 **Zot et ec, d'après les compléments** : tous deux sont strippés, donc construits avec des `-ldflags` que le buildinfo n'inscrit pas. zot porte en plus `-buildmode=pie`, onze `-tags` et `GOEXPERIMENT=jsonv2`. Leur recette est à lire dans leurs sources au tag.
+
+## J4 : Zot v2.1.22 (préparé)
+
+Choix du propriétaire : « Zot », verbatim, réponse reçue à 2026-12-03T15:38:24Z à la question « Quelle suite pour la brique 11 ? ».
+
+- **Script** : [`j4-zot.sh`](j4-zot.sh). **Prédictions** : [`j4-predictions.md`](resultats/j4-predictions.md).
+- **Étape `officiel`, faite sur l'hôte seul.** Le binaire de mise, celui de la release et de `sc-stockage`, est conforme à l'épinglage de la 08. Il est construit en go1.27.1, en `pie`, avec onze `-tags` et `GOEXPERIMENT=jsonv2`, et il est strippé. Ses 473 modules ne sont pas embarqués.
+- **Passage, en deux temps.** D'abord le clone et les modules (réseau, accord nommé), puis la lecture de la recette. Ensuite la construction et la comparaison, avec des `-ldflags` écrits d'après le Makefile.
+- **Risque fort** : l'interface web (`-tags ui`) peut demander un téléchargement de plus.

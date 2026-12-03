@@ -1,0 +1,16 @@
+officiel: go1.27.1
+	path	zotregistry.dev/zot/v2/cmd/zot
+	mod	zotregistry.dev/zot/v2	v2.1.22	
+	build	-buildmode=pie
+	build	-compiler=gc
+	build	-tags=events,imagetrust,lint,metrics,mgmt,profile,scrub,search,sync,ui,userprefs
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOEXPERIMENT=jsonv2
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=6bbc7e56db2b7a64eee589324efe5813245e3a28
+	build	vcs.time=2026-10-06T08:19:02Z
+	build	vcs.modified=false
