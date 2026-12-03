@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -207,6 +207,8 @@ Lectures faites le 03/12/2026 dans le dépôt seul, après J4, sur « continue �
 
 **Écart** : la lecture `kubectl get nodes` (23:15:19Z) n'était pas annoncée.
 
+**Choix du propriétaire : « Variante kube-system (Recommandé) »**, verbatim, réponse à 2026-12-03T23:25:09Z (heure du message dans le journal de la session, tronquée à la seconde). La question portait la recommandation du conseiller. Ce choix ne vaut que la préparation à sec : reposer `kata-essai`, télécharger et vérifier l'image, la mettre à portée de `sc-build`, créer le pod restent des accords nommés, après des prédictions commitées. La voie « politiques » n'est pas jouée : `pods-isolation` et l'exemption Pod Security restent intouchées.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -224,3 +226,4 @@ Lectures faites le 03/12/2026 dans le dépôt seul, après J4, sur « continue �
 | 2026-12-03T22:45:03Z | « non fait le toi » | (réponse au message de 22:42Z : le propriétaire confie l'examen de `sc-stockage` à la session) | Accord : examiner `sc-stockage` et la redémarrer proprement (l'option disait « tu vérifies ou redémarres toi-même ») ; ni arrêt forcé, ni sudo sur l'hôte, ni changement dans la VM ; [diagnostic](resultats/sc-stockage-diagnostic.log). Redémarrage propre (ACPI) à 22:49:37Z, ssh revenu à 22:50:24Z, nœud `Ready`, Zot et Grafana en HTTP 200 depuis l'hôte. Piste : mise à jour automatique du 02/12 à 06:37Z (libc6, systemd ré-exécuté, `systemd-networkd` redémarré), réseau non reconfiguré (`wait-online` expiré à 06:39:14Z), adresse DHCP perdue vers 07:05Z sans ligne DHCP lue au journal ; cause non établie |
 | 2026-12-03T22:55:23Z | « Lis les 2 VM (Recommandé) » | Je lis sc-build et sc-confiance par ssh, en lecture seule ? | Lecture faite ([journal](resultats/vm-mises-a-jour.log)) : même mise à jour le 02/12 sur les trois VM ; sc-build et sc-confiance ont aussitôt un bail DHCP après le redémarrage de `systemd-networkd`, sc-stockage aucun ; les trois minuteurs repassent le 04/12 entre 06:00Z et 06:48Z |
 | 2026-12-03T23:02:25Z | « Lis l'attente » | Pour les mises à jour du 04/12 : « Lis l'attente » (Recommandé), « Suspends les trois », ou « Laisse en l'état » ? | Lecture faite : aucun paquet en attente sur les trois VM (listes locales) ; condition de suspension non remplie, aucun minuteur touché |
+| 2026-12-03T23:25:09Z | « Variante kube-system (Recommandé) » | Brique 17 : dans quel espace fait-on l'essai de Tetragon dans l'invité Kata ? […] | Variante `kube-system` retenue, à sec, recommandée par le conseiller : pod d'essai sous `kata-essai` dans `kube-system`, aucune politique changée ; il porte les contraintes de `builds` et son jumeau est jugé en dry-run avant tout passage ; origine de l'image à poser à part |
