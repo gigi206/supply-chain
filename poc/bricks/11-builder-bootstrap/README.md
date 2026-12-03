@@ -180,7 +180,7 @@ Le chemin critique n'est pas tranché : ko n'y entrerait que si la reconstructio
 
 
 **Note du 03/12/2026** : les numéros de ligne du doc 04 cités dans ce README sont ceux d'après l'inscription de ko, qui a ajouté deux lignes au doc 04 (lignes 120 et 152).
-Les autres renvois du dépôt au doc 04 par numéro de ligne ne sont pas recalés : 09 (`A-REPORTER.md`, ligne 322), 14 (README, lignes 13 et 19 ; `verdict-j1.md`, lignes 39, 66 et 67). Ce sont des relevés de brique datés ; aucun n'est dans un ADR ni dans docs/03.
+Les autres renvois du dépôt au doc 04 par numéro de ligne ne sont pas recalés : 09 (`A-REPORTER.md`, ligne 322), 14 (README, lignes 13 et 19 ; `verdict-j1.md`, lignes 39, 66 et 67). Ce sont des relevés de brique datés. La recherche n'a porté que sur deux formes d'écriture (« `04-sante-projets.md`), ligne N » et « doc 04 … ligne N ») ; un renvoi écrit autrement n'est pas trouvé.
 
 ## Lectures locales après J1 (03/12/2026)
 
@@ -191,10 +191,10 @@ Les autres renvois du dépôt au doc 04 par numéro de ligne ne sont pas recalé
 | Chains v0.29.9 | 1.26.10 | oui (1.26.10, 1.26.11) |
 | Triggers v0.37.2 | 1.26.10 | oui (1.26.10, 1.26.11) |
 | conforma/cli v0.10.42 | 1.26.7 | oui |
-| Pipelines v1.15.5 | 1.27.3 | **non** |
-| Zot v2.1.22 | 1.27.0 | **non** |
+| Pipelines v1.15.5 | 1.27.3 | non par mise ; **go1.27.3 déjà local** (voir plus bas) |
+| Zot v2.1.22 | 1.27.0 | non par mise ; **go1.27.3 déjà local** |
 
-Le plancher 1.27 ne bloque donc que deux cibles sur cinq. Que le même Go suffise à reproduire les binaires officiels n'est pas mesuré : la version de Go des binaires officiels n'est pas lue.
+Le plancher 1.27 ne touche donc que deux cibles sur cinq, et un Go 1.27.3 est déjà sur l'hôte. Que le même Go suffise à reproduire les binaires officiels n'est pas mesuré : la version de Go des binaires officiels n'est pas lue.
 
 **Précédent Kyverno, relu.** Le binaire officiel de Kyverno v1.19.2 a été **reproduit au bit près**, le 09/11/2026 ([`kyverno-correctif-c-reproduction.log`](../08-trust-plane/resultats/kyverno-correctif-c-reproduction.log)) :
 
@@ -202,4 +202,17 @@ Le plancher 1.27 ne bloque donc que deux cibles sur cinq. Que le même Go suffis
 - clone du tag et modules du cache, hors ligne ;
 - sha256 `7913082b…` égal au binaire extrait de la couche de l'image officielle, avec l'arbre « sale » comme l'officiel. L'arbre propre donne `b36353ea…`.
 
-C'est la seule mesure archivée sur ce que « reconstruite » peut prouver : un binaire égal à l'officiel, posé en couche sur l'image officielle. L'image de base n'est pas reconstruite.
+C'est la seule mesure relue ici d'un **outil amont reproduit à l'identique** : un binaire égal à l'officiel, posé en couche sur l'image officielle, sans reconstruire l'image de base. Les deux autres lectures du point 1 ont aussi des précédents : les images mock de la 05, publiées deux fois au même digest avec une provenance signée par Chains (reproductibilité chez nous, construction par la pipeline signée).
+
+
+**Chains, déjà dans les caches de la 08 et de la 19 (lu en local, rien lancé).**
+
+- **Source au tag.** `~/.cache/supply-chain-poc/chains-v0300/src29` est un clone de Chains au commit `89219ea5443f`, celui de l'étiquette v0.29.9 relevé en J1. Il porte deux dossiers ajoutés par la 08 (`cmd/banc`, `cmd/banc-signature`).
+- **Modules.** Chains v0.29.9 embarque ses modules dans `vendor/` (188 Mo) : aucun téléchargement de modules n'est à prévoir pour cette cible.
+- **Go 1.27.3 déjà local.** `~/.cache/supply-chain-poc/chains-correctif/go-dl/go.tgz` a pour sha256 `65efbc80fdc1…`, relu le 03/12. Le 25/11, la 08 l'a déclaré égal à celui que publie go.dev ([`chains-v0300-predictions.md`](../08-trust-plane/resultats/chains-v0300-predictions.md), ligne 7). Le binaire de banc `banc29` est compilé en go1.27.3 (`go version`, lu le 03/12).
+- **Go de la release officielle.** La 19 écrit que « la release est construite avec 1.26.10 » ([README de la 19](../19-observabilite/README.md), ligne 323). go1.26.10 est la version de `outils:go-toolchain`.
+- **Reconstruction déjà faite, mais modifiée.** La 19 a construit le 02/11 une image d'essai du contrôleur :
+  - v0.29.9, plus #1834, plus son correctif, compilés en Go 1.27.3 avec les options de ko ;
+  - posés en couche sur l'image officielle (`8aa1200d…`, [`o4-correctif_image.log`](../19-observabilite/resultats/o4-correctif_image.log)).
+
+  Ce n'est pas une reproduction : le code et le Go diffèrent de la release. Le binaire officiel n'y est pas comparé à un binaire reconstruit au même code.
