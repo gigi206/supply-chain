@@ -9,7 +9,7 @@ Trois étapes, comme pour `lien`, toutes par `kubectl exec` dans `openbao-0` ave
 - `cle_trace` : création de la clé, relecture, export de la clé publique dans `resultats/trace-cle-publique.pem`, contrôle des autres clés ;
 - `acces_trace` : politique, secret de 72 h dans `~/.cache/supply-chain-poc/17/secrets`, essais acceptés et refusés, signature d'essai vérifiée sur l'hôte par `openssl`.
 
-Puis un comptage dans Loki, par Grafana (compte de l'auditeur), des lignes qui citent la clé et la politique. Le sort de la clé (gardée ou supprimée) ne joue qu'après J11.
+Puis deux comptages : dans le fichier d'audit du pod, et dans Loki, par Grafana (compte de l'auditeur), des lignes qui citent la clé et la politique, avec un témoin positif. Le sort de la clé (gardée ou supprimée) ne joue qu'après J11.
 
 ## Prédictions
 
@@ -23,7 +23,9 @@ Puis un comptage dans Loki, par Grafana (compte de l'auditeur), des lignes qui c
 | T6 | Avec le secret : lecture de `transit/keys/trace` et signature avec `trace` acceptées ; signature avec `chains`, `tsa`, `scanner`, `lien` et `vex` refusées ; lecture de `transit/keys/chains`, export de `trace`, `deletion_allowed=true` sur `trace`, lecture de `kv/horodatage/zot`, liste des politiques, création d'un secret enfant et consultation de soi refusées : 2 acceptés, 12 refusés | haute | étape `acces_trace` |
 | T7 | La signature d'essai est vérifiée par `openssl` avec `resultats/trace-cle-publique.pem` | haute | étape `acces_trace` |
 | T8 | Les cinq autres clés Transit sont inchangées après l'étape (type, version, exportable) | haute | étape `acces_trace` |
-| T9 | Dans Loki, par Grafana : zéro ligne qui cite `transit/keys/trace` ou `trace-signature`, comme pour `lien` le 26/11 et le 01/12. Si le compte est nul, la réserve d'audit de l'ADR 0003 s'étend à `trace` | moyenne | comptage |
+| T9a | Fichier d'audit du pod (`/openbao/data/audit.log`, lu comme `bao_chains` de [`preuves.sh`](../../08-trust-plane/preuves.sh), ligne 427) : au moins une ligne qui cite `transit/keys/trace` depuis le début de J10. Comptes seulement | haute | comptage |
+| T9b | Témoin positif : dans Loki, par Grafana, au moins une ligne du pod `openbao-0` dans la fenêtre de J10 | moyenne | comptage |
+| T9c | Dans Loki, par Grafana, requête du cadrage G2 de `lien` ([cadrage](../../08-trust-plane/resultats/rejeu-go-amont-09-cadrage.md), ligne 250) : zéro ligne qui cite `transit/keys/trace` ou `trace-signature`, comme pour `lien` le 26/11 et le 01/12. Si T9a tient et T9c donne zéro, l'audit existe dans le pod mais n'atteint pas Loki pour ces chemins : la réserve d'audit de l'ADR 0003 s'étend à `trace` | moyenne | comptage |
 | T10 | `tools/secrets-depot.sh` lit un motif de plus (le secret `trace`) et ne trouve rien dans le dépôt ; la clé publique commitée n'y déclenche rien | haute | contrôle avant le commit |
 
 ## Ce que J10 ne mesure pas
@@ -34,4 +36,4 @@ Puis un comptage dans Loki, par Grafana (compte de l'auditeur), des lignes qui c
 
 ## Accords nommés que la question demandera
 
-Additif accepté tel quel (sinon la réponse à J10 est caduque et reposée) ; `kubectl exec` dans `openbao-0` avec le jeton root : relevé, création de la clé `trace`, politique `trace-signature`, secret de 72 h ; essais ; comptage dans Grafana ; sort de la clé après J11 (gardée, ou `deletion_allowed=true` puis suppression par root après la vérification de J11).
+Additif accepté tel quel (sinon la réponse à J10 est caduque et reposée) ; `kubectl exec` dans `openbao-0` avec le jeton root : relevé, création de la clé `trace`, politique `trace-signature`, secret de 72 h ; signature d'essai avec `trace` (un texte fixe, pas le prédicat) ; douze essais refusés, dont cinq signatures visant les clés en service ; lecture du fichier d'audit du pod (comptes) ; comptage dans Grafana ; commit de la clé publique `trace-cle-publique.pem` ; sort de la clé après J11 (gardée, ou `deletion_allowed=true` puis suppression par root après la vérification de J11).
