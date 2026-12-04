@@ -950,3 +950,86 @@ Reste la passe C : trier les lectures à l'échelle du cluster dans les scripts 
 - **Précédents, plus exactement.**
   - DNS : scan, horodatage et porte joignent OpenBao ou Zot par leur nom ; le rattrapage de Tekton joint ainsi Forgejo.
   - Zot : la mesure de la 07a montre `builds/scan/**` qui remplace `builds/**`. Celle de la 07b montre `builds/vex/**` qui remplace à la fois `builds/**` et `**`, puisque `poc-ecriture` figure dans les deux. Pour `argo/**`, seul `**` est en concurrence : c'est la mesure de la 07b qui vaut.
+
+## Jalon 1c de l'ADR 0008, passe C : lectures à l'échelle du cluster des scripts de l'autre session, lues (04/12/2026, 13:05:01 UTC, à sec)
+
+Rien n'est posé ; aucun accès au cluster. Les scripts sont lus à `e91e91eb` par `git show`. La branche de service n'a touché ni la 08 ni la 08c depuis (relevé ce jour, jusqu'à `d4345a71`). L'arbre de cette branche-ci diffère sur la 08 (`fuites.sh`, `rejeu.sh`, `taches.yml`) : il n'est pas lu.
+
+**Recherche** ([`passe-c.py`](passe-c.py), tri dans [`passe-c-tri.tsv`](passe-c-tri.tsv)) :
+- fichiers `.sh`, `.jq` et `.py` de la 08 et de la 08c, hors `resultats/` et `essais/` : 59 ;
+- trois familles de motifs :
+  - API sur plusieurs espaces ou de portée cluster ;
+  - nœud entier : `crictl`, `ctr`, `hubble observe`, `cilium-dbg`, `tcpdump` ;
+  - journaux du cluster : audit de l'API, d'OpenBao et de Zot ; Loki ;
+- 231 lignes ([`passe-c-3.log`](resultats/passe-c-3.log), lignes dans [`passe-c-lignes-3.tsv`](resultats/passe-c-lignes-3.tsv), adresses masquées). Le script contrôle que chaque ligne est classée une fois et une seule dans le tri : 0 écart.
+- **Passages 1 et 2 : 220 lignes.** Il manquait le type `validatingadmissionpolicies`, qu'Argo pose pourtant ; la vérification de l'empreinte l'a fait ajouter. Il apporte 11 lignes, dont une seule ne vise pas une règle nommée : `politique.sh`, l. 445, qui imprime un décompte.
+- **Les « 52 lignes » de l'ADR (24/11/2026) ne sont pas reproduites.** Le commit `cbdea488` ne porte pas leur motif. La recherche « 52 lignes trouvées » dans les transcriptions des autres sessions ne rend que des copies de la phrase de l'ADR. Cette recherche-ci les remplace.
+- **Les YAML des deux briques n'ont aucun lecteur de l'API de Kubernetes.** `kubectl`, `/api/v1` et `/apis/` n'y paraissent que dans quatre commentaires et dans un chemin de la TSA. Les quatre Job et CronJob (`horodatage-cronjob`, `porte-job`, `rattrapage`, `horodatage-job`) n'en contiennent donc pas.
+
+**Empreinte d'Argo.** Elle est lue dans les fichiers du banc, et chaque ligne est jugée contre elle :
+- **dans ses espaces** : quatre espaces, quatre comptes de service, cinq `Role` et cinq `RoleBinding`. Aucun `ClusterRole`, aucun `ClusterRoleBinding` ;
+- **portée cluster** :
+  - huit CRD, absentes des manifestes du service : un commentaire d'`argo.yaml` les renvoie à `namespace-install.yaml` (`acf23714…`) ;
+  - six `ValidatingAdmissionPolicy` et leurs six liaisons. Ce sont des règles natives, hors des `ValidatingPolicy` de Kyverno ;
+- **règles de Kyverno** : `zone-confiance` élargie et `zone-build-argo`, toutes deux en `Deny` ;
+- **réseau** : quatre `CiliumNetworkPolicy`, dont aucune ne cite de Secret ni de TLS ;
+- **à l'exécution** :
+  - le contrôleur et l'attesteur sur sc-confiance ;
+  - les Jobs du rattrapage ;
+  - les pods de Workflow sur sc-build, et leurs endpoints de Cilium ;
+  - des lignes d'audit : dans l'API ; dans OpenBao (connexions et signatures de l'attesteur) ; dans Zot (comptes `poc-argo` et `poc-argo-attesteur`, sous `argo/**`).
+
+B1 a jugé les sept pods admis par toutes les politiques Kyverno du service, règles proposées comprises (PB3, PB4). En marche normale, Argo ne devrait donc émettre aucun événement `PolicyViolation` ni `FailedCreate`.
+
+**Tri des 231 lignes** :
+
+| Classe | Lignes | Sens |
+|---|---|---|
+| `nomme` | 108 | objet nommé, ou filtre qui écarte les objets d'Argo |
+| `info` | 51 | imprimé sans assertion : le journal change, pas le verdict |
+| `faux` | 27 | commentaire, `echo`, `ls -A`, `pkill tcpdump`, `git add -A`, sortie d'une capture |
+| `tenu` | 15 | assertion sur tout le cluster, qu'Argo atteint et tient d'après ses manifestes |
+| `hors-empreinte` | 14 | type ou motif de nom qu'Argo ne crée pas |
+| `fenetre` | 9 | décompte sur tout le cluster pendant un intervalle de temps |
+| `adaptatif` | 7 | lu pour choisir une adresse libre |
+
+Les lanceurs :
+- 113 lignes dans des étapes de `rejeu.sh` ;
+- 98 dans des étapes ponctuelles ;
+- 14 dans des fonctions communes ;
+- 6 dans des tâches de `mise` (`controles.sh`, `redemarrer.sh`).
+
+**Ce qui en ressort** :
+- **Aucune lecture ne casse à coup sûr.** Les 15 assertions de la classe `tenu` couvrent désormais les objets d'Argo, et ceux-ci les tiennent d'après les manifestes :
+  - **limites de chaque conteneur des contrôleurs** (`h5_sec`, l. 404) : `workflow-controller` 500m/512Mi, attesteur 250m/128Mi, rattrapage 100m/64Mi ;
+  - **règles de Kyverno en `Audit`** (`h5_sec`, l. 428 ; `h5_deny`, l. 512) : les deux règles d'Argo sont en `Deny`. Une règle d'Argo en `Audit` ferait échouer `h5_deny` rejoué en place. `h5_sec` échouerait d'ailleurs aujourd'hui sans Argo : c'est une étape à sec d'avant la bascule en `Deny`, que le rejeu ne joue pas ;
+  - **listes exactes de comptes** : créateurs de pods dans `kube-system`, lecteurs des Secrets de tout le cluster, liaisons à `cluster-admin`. Les comptes d'Argo n'ont que des `Role` ;
+  - **politiques de Cilium qui citent un Secret ou du TLS** : aucune des quatre d'Argo ;
+  - **écritures `.att` dans Zot** (`essais-h5-figees.sh`) : un `.att` est un tag, que la condition de B2 refuse à `poc-argo-attesteur`.
+- **Neuf décomptes de la classe `fenetre` peuvent bouger**, sans qu'un écart soit certain. Chacun attend 0, ou l'égalité avant et après, sur tout le cluster pendant un intervalle :
+  - événements `FailedCreate` : `h2_releve`, passage de `kyverno-admission.sh` ;
+  - événements `PolicyViolation` : `resolveurs_pod`, `scan_saut_suspendre`, `scan_saut_reprendre` ;
+  - pods en cours sur sc-build avant le redémarrage de son agent : `kata.sh`, l. 209, étape `installer` du rejeu, sautée si le fichier de containerd est inchangé ;
+  - conteneurs durables de sc-confiance (constat seulement) ;
+  - redémarrages de tous les conteneurs, et capture de tout `enp1s0` (H6).
+
+  Une action d'Argo pendant l'intervalle y compterait : un refus, un pod en cours, un redémarrage.
+- **Comportement, hors des lectures : les suspensions avant redémarrage ignorent Argo.** Les trois suspensions faites avant un redémarrage ne visent que le rattrapage de Tekton et les PipelineRun de `builds` :
+  - `kata.sh`, l. 201 ;
+  - `durcissement.sh`, l. 151 ;
+  - `j7.sh` de la 19b, l. 204, hors du tri.
+
+  Un Workflow d'Argo en cours, ou lancé par son rattrapage, traverserait donc ces redémarrages : kube-apiserver (`h1_api`, dans le rejeu), Cilium (`h5_cilium`, H6), l'agent de sc-build.
+- **Ces lectures ne voient Argo que sur un cluster où il est posé**, donc en place après le jalon 3. Un rejeu de zéro efface Argo avant elles (ADR, « Rejeu de zéro »).
+
+**Limites** :
+- **Seuls les scripts de la 08 et de la 08c sont triés.** `rejeu.sh` lance aussi, sur le même cluster, les lecteurs des briques 01, 05, 06, 07a, 07b, 07d, 09, 19, 19b et 20, et le CIS de la 08b : ils ne sont pas triés.
+- **Un motif ne prouve pas l'exhaustivité.** La lecture qui manquait aux passages 1 et 2 l'a montré. Restent hors du motif :
+  - une liste par `--raw` sur un autre chemin que `pods`, `namespaces` ou `nodes` ;
+  - une lecture faite par un autre programme que `kubectl`.
+- **Rien n'est exécuté.** « `tenu` » vaut pour les manifestes du banc à ce jour.
+
+**Seuil du jalon 1c** (« objets jugés au CLI ; liste des écarts attendus chez l'autre session ») : **atteint à sec, avec réserves**, pour l'évaluation seulement (D1 = (a)).
+- **Jugés au CLI** : les règles natives (passe A), et les manifestes face à Kyverno et à Pod Security (passe B1).
+- **Lus, non jugés** : les politiques de Cilium, Zot et OpenBao (passe B2), et le tri de cette passe.
+- **Liste des écarts** : dans l'ADR, au paragraphe du jalon 1c, complétée par cette passe.

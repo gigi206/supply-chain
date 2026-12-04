@@ -1,0 +1,109 @@
+# Jalon 1c de l'ADR 0008, passe C (04/12/2026, à sec) : tri des lectures à l'échelle du cluster des scripts de la 08 et de la 08c,
+# lus à e91e91eb. Une ligne par lecteur ; passe-c.py contrôle que chaque ligne trouvée par sa recherche y figure une fois et une seule.
+# Colonnes : fichier (sous poc/bricks), lignes, fonction ou étape, lanceur, classe, motif.
+# Lanceur : rejeu (étape listée par 08-trust-plane/rejeu.sh à e91e91eb) ; mise (tâche de mise.toml) ; ponctuel (aucune des deux) ;
+#   fonction (outil commun : vaut ce que valent ses appelants).
+# Classe :
+#   faux           le motif a pris un commentaire, un echo, une variable, un ls, un pkill, un git add ou la sortie d'une capture
+#   nomme          un objet nommé, ou un filtre (espace, nom, étiquette, compte, chemin, adresse) qui écarte les objets d'Argo
+#   hors-empreinte liste d'un type ou d'un motif de nom qu'Argo ne crée pas (HelmChart, helm-*, PipelineRun, ImageValidatingPolicy…)
+#   info           imprimé dans le journal, sans assertion : le journal change, le verdict non
+#   adaptatif      lu pour choisir (adresse libre) : une adresse d'Argo est évitée comme les autres
+#   tenu           assertion sur tout le cluster que les objets d'Argo atteignent et tiennent, d'après les manifestes ou B1
+#   fenetre        décompte sur tout le cluster dans une fenêtre de temps : une action d'Argo pendant la fenêtre (refus, pod en
+#                  cours, redémarrage) le déplacerait ; écart possible, jamais certain
+fichier	lignes	etape	lanceur	classe	motif
+08-trust-plane/cilium.sh	148,193	etape_verifier	rejeu	faux	echo
+08-trust-plane/cilium.sh	153	etape_verifier	rejeu	info	get nodes imprimé
+08-trust-plane/cilium.sh	158,184	etape_verifier	rejeu	nomme	CRD helmcharts, CiliumNode et Node nommés
+08-trust-plane/cilium.sh	159,163,164	etape_verifier	rejeu	hors-empreinte	HelmChart et noms helm-* : Argo n'en crée pas
+08-trust-plane/cilium.sh	186,194	etape_verifier	rejeu	info	adresses des pods (ip.txt, jamais relu) et trois flux Hubble imprimés
+08-trust-plane/commun.sh	130,131,178,188,196	définitions	fonction	faux	en-têtes et commentaires d'audit_api, hubble_refus, capture et syn : leurs appelants sont jugés à leur ligne
+08-trust-plane/commun.sh	183	hubble_refus	fonction	nomme	refus Hubble filtrés par l'appelant (adresse source ou cible, port) ; openbao.sh l. 285 ne filtre que le port 8200, puis exige la présence d'un refus venu des pods de sc-build : un refus d'Argo s'ajouterait sans le fausser
+08-trust-plane/commun.sh	190	capture	fonction	nomme	tcpdump de sc-build sous le filtre de l'appelant ; syn() compte une source et une cible nommées
+08-trust-plane/commun.sh	193	capture	fonction	faux	echo KO
+08-trust-plane/commun.sh	261,262	adresse_libre	fonction	adaptatif	adresses des pods et des endpoints de Cilium évitées, celles d'Argo comprises
+08-trust-plane/construction.sh	113,424,439	put, etape_construire	rejeu	nomme	audit de Zot filtré sur le compte poc-images ; Argo publie avec ses comptes (poc-argo, poc-argo-attesteur proposé, passe B2) : neutre tant que ces comptes restent distincts
+08-trust-plane/construction.sh	390	etape_construire	rejeu	nomme	audit de Zot filtré sur builds/sample-app ; Argo écrit sous argo/**
+08-trust-plane/controles.sh	36,37,38	s	mise	info	nœuds et pods de tout le cluster imprimés
+08c-durcissement/durcissement.sh	231	etape_h1_controle	ponctuel	nomme	configz d'un nœud nommé
+08c-durcissement/durcissement.sh	254	etape_h2_releve	ponctuel	tenu	tous les pods hors système, jugés au CLI par les quatre règles de la 08c, puis comparés à un décompte direct ; B1 (PB3) : les quatre règles rendent pass sur les sept pods d'Argo
+08c-durcissement/durcissement.sh	266,269,274	etape_h2_releve	ponctuel	info	rapports, Jobs et événements PolicyViolation imprimés
+08c-durcissement/durcissement.sh	271	etape_h2_releve	ponctuel	fenetre	événements FailedCreate de tout le cluster depuis H2, attendus à 0 : un pod refusé au CronJob rattrapage de declencheurs-argo y compterait
+08c-durcissement/durcissement.sh	404	etape_h5_sec	ponctuel	tenu	limites de CPU et de mémoire de chaque conteneur des Deployment, StatefulSet et CronJob hors système ; les trois contrôleurs d'Argo en ont (workflow-controller 500m/512Mi, attesteur 250m/128Mi, rattrapage 100m/64Mi), puis les mêmes pods sont jugés au CLI (l. 433-450 ; B1, PB3)
+08c-durcissement/durcissement.sh	428	etape_h5_sec	ponctuel	tenu	règles Kyverno en Audit, 4 attendues : zone-confiance élargie et zone-build-argo sont en Deny. h5_sec échouerait ici sans Argo depuis h5_deny : étape à sec d'avant la bascule, non rejouée
+08c-durcissement/durcissement.sh	468	etape_h5_limites	rejeu	hors-empreinte	PipelineRun en cours : Argo n'en crée pas
+08c-durcissement/durcissement.sh	512	etape_h5_deny	rejeu	tenu	règles Kyverno en Audit, 0 attendue : les deux règles proposées pour Argo sont en Deny ; une règle d'Argo en Audit ferait échouer h5_deny rejoué en place
+08c-durcissement/durcissement.sh	558	jeton_essai	rejeu	nomme	jeton demandé pour builds/build
+08c-durcissement/durcissement.sh	608,775,873	commentaires	ponctuel	faux	commentaires et pkill tcpdump
+08c-durcissement/durcissement.sh	619	etape_h5_roles	rejeu	info	get nodes imprimé
+08c-durcissement/durcissement.sh	721,861,919	etape_h5_cilium, etape_h6, etape_h6_retrait	ponctuel	info	get nodes imprimé
+08c-durcissement/durcissement.sh	656	droits_cilium	ponctuel	nomme	can-i au nom des deux comptes de Cilium
+08c-durcissement/durcissement.sh	676	etape_h5_cilium_sec	ponctuel	tenu	politiques de Cilium qui citent un Secret ou du TLS, 0 attendue : les quatre CiliumNetworkPolicy d'Argo n'en citent aucun (reseau.yaml hors commentaires : 0 occurrence)
+08c-durcissement/durcissement.sh	735,736	temoins_h6	ponctuel	nomme	CiliumNode nommés
+08c-durcissement/durcissement.sh	764	redemarrages	ponctuel	fenetre	somme des redémarrages de tous les conteneurs du cluster, comparée avant et après H6 et son retrait : un conteneur d'Argo qui redémarre pendant la fenêtre la déplacerait
+08c-durcissement/durcissement.sh	804,918	etape_h6_sec, etape_h6_retrait	ponctuel	nomme	CiliumClusterwideNetworkPolicy hote-wireguard nommée
+08c-durcissement/durcissement.sh	870	etape_h6_mesure	ponctuel	fenetre	capture de tout enp1s0 sur sc-build pendant une construction, 0 paquet de pod en clair attendu : les flux d'un Workflow d'Argo y entreraient ; ils sont chiffrés comme les autres si H6 tient
+08c-durcissement/essais-h4-relecture.sh	13	loki	ponctuel	info	décomptes Loki par nœud et par source imprimés
+08c-durcissement/essais-h5-controleurs.sh	71,81,124,143,146,150	refus_journal	ponctuel	nomme	liaison, comptes, espace et audit nommés (copie de preuves.sh controleurs)
+08c-durcissement/essais-h5-controleurs.sh	132	refus_journal	ponctuel	info	lecteurs des Secrets de kube-system imprimés ; l'assertion ne vise que les contrôleurs de Tekton
+08c-durcissement/essais-h5-droits.sh	14,15,97,101,111,112	-	ponctuel	info	rôles, liaisons, espaces, Secrets, CRD et addons relevés
+08c-durcissement/essais-h5-droits.sh	93,100	-	ponctuel	nomme	can-i de comptes nommés, ClusterRole cilium-operator
+08c-durcissement/essais-h5-figees.sh	93	referrers	ponctuel	tenu	comptes qui écrivent un .att depuis H5_DENY, poc-build seul attendu : le .att est un tag, que la condition de la passe B2 refuse à poc-argo-attesteur
+08c-durcissement/essais-h5-figees.sh	128	referrers	ponctuel	nomme	audit du compte declencheurs:rattrapage ; celui d'Argo est declencheurs-argo:rattrapage
+08c-durcissement/essais-h5-pics.sh	31,35	sonder	ponctuel	info	kubectl top et pods relevés
+08c-durcissement/essais-h5-releve.sh	24,29,44,50,52,53,54	-	ponctuel	info	rapports, pods, consommation et droits de tous les comptes imprimés
+08c-durcissement/essais-h5-resolveurs.sh	59,67,70,103,107	rr	ponctuel	nomme	ClusterRole, comptes, espace et audit des résolveurs
+08c-durcissement/essais-h5-resolveurs.sh	120,121	-	ponctuel	tenu	liste exacte des comptes qui lisent les Secrets de tout le cluster : ceux d'Argo n'ont que des Role
+08c-durcissement/essais-s1-relecture.sh	19	-	ponctuel	nomme	hubble observe --namespace d'un espace nommé
+08-trust-plane/k3s.sh	109	pret	ponctuel	nomme	nœud nommé (installation k3s)
+08-trust-plane/k3s.sh	154	kubeconfig	ponctuel	info	nœuds imprimés (installation k3s)
+08-trust-plane/kata.sh	209	suspendre_rattrapage	rejeu	fenetre	pods en cours hors DaemonSet sur sc-build, 0 attendu avant de redémarrer l'agent : un pod de Workflow d'Argo en cours arrête l'étape. La suspension ne vise que le rattrapage de Tekton ; celui d'Argo continue (installer ne redémarre que si le fichier de containerd change)
+08-trust-plane/kata.sh	258	etape_installer	rejeu	nomme	RuntimeClass kata
+08-trust-plane/kata.sh	363	etape_essais	rejeu	info	RuntimeClasses imprimées
+08-trust-plane/kata.sh	370	etape_essais	rejeu	tenu	comptes qui modifient une RuntimeClass, comparés à une liste (CONSTAT, jamais KO) : ceux d'Argo n'ont que des Role
+08-trust-plane/kata.sh	392	pods_durables	rejeu	fenetre	conteneurs des pods durables de sc-confiance, comparés avant et après le redémarrage du server (CONSTAT, jamais KO) : le contrôleur et l'attesteur d'Argo y entrent ; étape sautée si l'exemption est déjà posée
+08-trust-plane/kata.sh	642,643,815	reseau_cilium, reseau_kube_router	rejeu	adaptatif	adresse usurpée choisie libre juste avant, puis contrôlée inutilisée
+08-trust-plane/kata.sh	662,709,792,836	reseau_cilium, reseau_kube_router	rejeu	faux	grep de la sortie de tcpdump
+08-trust-plane/kyverno-admission.sh	115,348	etape_temoins, etape_passage	ponctuel	info	webhooks de Kyverno et ImageValidatingPolicy imprimés
+08-trust-plane/kyverno-admission.sh	118,355,383	etape_temoins, etape_passage	ponctuel	hors-empreinte	ImageValidatingPolicy : Argo n'en pose aucune
+08-trust-plane/kyverno-admission.sh	120,123,127,212,351,366,384	etape_temoins, charger, etape_passage	ponctuel	nomme	espaces et politique nommés
+08-trust-plane/kyverno-admission.sh	386	etape_passage	ponctuel	fenetre	événements FailedCreate de tout le cluster pendant le passage, 0 attendu : un pod refusé au rattrapage d'Argo y compterait
+08-trust-plane/kyverno-permanent.sh	85	etape_pose	rejeu	nomme	ImageValidatingPolicy nommée
+08-trust-plane/openbao.sh	234,236,242,249	etape_essais	rejeu	faux	commentaire et variables
+08-trust-plane/openbao.sh	237,241	etape_essais	rejeu	nomme	podCIDR de sc-build ; NFLOG filtré sur sa plage (kube-router seulement)
+08-trust-plane/openbao.sh	301,304,305	etape_essais	rejeu	info	audit d'OpenBao imprimé : les connexions et signatures de l'attesteur y apparaîtraient
+08-trust-plane/politique.sh	190,480	etape_installer, etape_admission	rejeu	info	webhooks de Kyverno, événements PolicyViolation par politique imprimés
+08-trust-plane/politique.sh	439,510,547,616,643,705,706,930,996,1391,1554,1581,1585,1594	étapes de J6	rejeu	nomme	RuntimeClass, règles, espace builds, comptes et chemins nommés ; l. 1391 exige porte dans zone-confiance, que la liste élargie garde
+08-trust-plane/politique.sh	445	etape_admission	rejeu	info	ValidatingAdmissionPolicy du cluster décomptées et imprimées : les six règles natives d'Argo s'y ajouteraient (lecture trouvée au passage 3, type ajouté au motif)
+08-trust-plane/preuves.sh	2540,2541,2542	etape_controleurs	rejeu	nomme	ValidatingAdmissionPolicy tekton-controleurs-builds et sa liaison (passage 3)
+08-trust-plane/tekton.sh	210,211,214,217	etape_installer	rejeu	nomme	ValidatingAdmissionPolicy tekton-controleurs-builds (passage 3)
+08c-durcissement/essais-h5-controleurs.sh	59,60,61	-	ponctuel	nomme	ValidatingAdmissionPolicy tekton-controleurs-builds et sa liaison (passage 3)
+08-trust-plane/politique.sh	580	etape_declencheurs	rejeu	hors-empreinte	liaisons vers tekton-triggers-eventlistener
+08-trust-plane/politique.sh	1566	etape_droits	rejeu	tenu	comptes qui modifient un PipelineRun de builds, comparés à une liste (CONSTAT, jamais KO) : ceux d'Argo n'ont que des Role
+08-trust-plane/politique.sh	1580	etape_droits	rejeu	faux	echo
+08-trust-plane/preparer.sh	51	echec	ponctuel	faux	liste de paquets de l'hôte
+08-trust-plane/preuves.sh	222,234,262,315,428,528,644,1883,2190,2390,2552,2563,2622,2641,2645,2652,2675,2678,2734,2742,2745,2773,2783	tests de J8, helm_cilium, controleurs, resolveurs	rejeu	nomme	événements imprimés puis cherchés par nom d'objet d'essai ; audits filtrés par nom, compte, adresse ou uid ; comptes, liaisons et espaces nommés ; l. 2675-2678 n'imposent rien qu'aux contrôleurs de Tekton
+08-trust-plane/preuves.sh	2815,2817,2822,2836,3203,3245,3250,3278	etape_intercepteurs, etape_resolveurs_pod, ss_audit	ponctuel	nomme	liaison et compte des intercepteurs, endpoint et audit nommés, audit du compte scan-sample-app
+08-trust-plane/preuves.sh	598,686,700	o, t6_passage	rejeu	faux	ls -A dans un pod, pkill tcpdump, grep de la capture
+08-trust-plane/preuves.sh	663,664	t6_inutilisee	rejeu	adaptatif	adresse usurpée contrôlée inutilisée (choisie libre par kata.sh)
+08-trust-plane/preuves.sh	1564,1577,2391,2395	ee_runs, ee_calme, etape_helm_cilium	rejeu	hors-empreinte	TaskRun et PipelineRun ; HelmChart et comptes helm-*
+08-trust-plane/preuves.sh	2380	etape_helm_cilium	rejeu	tenu	liaisons vers cluster-admin dont un sujet est un compte de service, 0 attendue : Argo n'a aucune ClusterRoleBinding
+08-trust-plane/preuves.sh	2405,2639	etape_helm_cilium, etape_controleurs	rejeu	tenu	nombre exact de comptes qui créent des pods dans kube-system : ceux d'Argo n'ont que des Role, dans leurs espaces
+08-trust-plane/preuves.sh	2408	etape_helm_cilium	rejeu	info	ClusterRoles relus pour nommer les liaisons des comptes déjà retenus
+08-trust-plane/preuves.sh	2693,2694	lecteurs_cluster	rejeu	tenu	liste exacte des lecteurs des Secrets de tout le cluster (étape resolveurs) : ceux d'Argo n'ont que des Role
+08-trust-plane/preuves.sh	3254,3310,3381	etape_resolveurs_pod, etape_scan_saut_suspendre, etape_scan_saut_reprendre	ponctuel	fenetre	événements PolicyViolation de tout le cluster depuis t0, 0 attendu (Loki, sinon kubectl) : un refus de Kyverno visant Argo pendant la fenêtre y compterait
+08-trust-plane/redemarrer.sh	34	boot	mise	hors-empreinte	bootID et état des nœuds
+08-trust-plane/redemarrer.sh	104,174	alloy_evenements	mise	info	nœuds et pods imprimés
+08-trust-plane/kyverno-correctif/regrouper-tests.sh	53	passes	ponctuel	faux	git add -A
+08c-durcissement/releve-secrets.sh	50,53,59,68,79,126	etape_usages, etape_zot	ponctuel	nomme	Secrets, comptes, pods et contrôleurs filtrés sur des noms de Secret ; règle et liaison nommées
+08c-durcissement/releve-secrets.sh	71	etape_usages	ponctuel	hors-empreinte	EventListeners
+08c-durcissement/releve-secrets.sh	102	etape_noeuds	ponctuel	info	pods de sc-stockage dont une image vient de Zot, décomptés et imprimés
+08c-durcissement/scan-saut-reprise-verif.sh	18	-	ponctuel	faux	commentaire
+08c-durcissement/scan-saut-reprise-verif.sh	42	-	ponctuel	info	événements PolicyViolation décomptés et imprimés
+08-trust-plane/stockage.sh	186	etape_registre	rejeu	info	cinq dernières lignes de l'audit de Zot
+08-trust-plane/stockage.sh	212,218	etape_containerd	rejeu	nomme	nœud et espace nommés
+08-trust-plane/stockage.sh	355	api	rejeu	faux	git add -A
+08-trust-plane/tekton.sh	131,192,201	builds_privilegie, etape_installer	rejeu	nomme	espace, CRD et liaison nommés
+08-trust-plane/tekton.sh	276	etape_verifier	rejeu	info	audit d'OpenBao imprimé
+08-trust-plane/tsa.sh	331,334,424,429	blob, temoins_identifiants	fonction	info	audit d'OpenBao imprimé ; l. 427 garde aussi toute lecture kv/, où l'attesteur lirait si son identifiant Zot venait d'OpenBao (non tranché, B2)

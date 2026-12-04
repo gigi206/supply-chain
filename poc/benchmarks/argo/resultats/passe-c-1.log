@@ -1,0 +1,44 @@
+# passe-c.py, e91e91eb ; fichiers lus : 59 ; lignes trouvées : 220 (passe-c-lignes-1.tsv)
+familles : F1 154, F2 25, F3 41
+lignes par fichier :
+   49 08-trust-plane/preuves.sh
+   26 08c-durcissement/durcissement.sh
+   19 08-trust-plane/politique.sh
+   13 08-trust-plane/kyverno-admission.sh
+   12 08-trust-plane/kata.sh
+   10 08-trust-plane/cilium.sh
+   10 08-trust-plane/commun.sh
+    9 08-trust-plane/openbao.sh
+    8 08c-durcissement/essais-h5-droits.sh
+    8 08c-durcissement/releve-secrets.sh
+    7 08c-durcissement/essais-h5-controleurs.sh
+    7 08c-durcissement/essais-h5-releve.sh
+    7 08c-durcissement/essais-h5-resolveurs.sh
+    4 08-trust-plane/construction.sh
+    4 08-trust-plane/stockage.sh
+    4 08-trust-plane/tekton.sh
+    4 08-trust-plane/tsa.sh
+    3 08-trust-plane/controles.sh
+    3 08-trust-plane/redemarrer.sh
+    2 08-trust-plane/k3s.sh
+    2 08c-durcissement/essais-h5-figees.sh
+    2 08c-durcissement/essais-h5-pics.sh
+    2 08c-durcissement/scan-saut-reprise-verif.sh
+    1 08-trust-plane/kyverno-correctif/regrouper-tests.sh
+    1 08-trust-plane/kyverno-permanent.sh
+    1 08-trust-plane/preparer.sh
+    1 08c-durcissement/essais-h4-relecture.sh
+    1 08c-durcissement/essais-s1-relecture.sh
+OK   couverture : 220 lignes triées, 0 écart(s)
+par classe : adaptatif 7, faux 27, fenetre 9, hors-empreinte 14, info 50, nomme 98, tenu 15
+par lanceur : fonction 14, mise 6, ponctuel 84, rejeu 81, rejeu (h5_roles), ponctuel 4, rejeu, ponctuel 31
+classe fenetre :
+  08c-durcissement/durcissement.sh:271 (ponctuel)
+  08c-durcissement/durcissement.sh:764 (ponctuel)
+  08c-durcissement/durcissement.sh:870 (ponctuel)
+  08-trust-plane/kata.sh:209 (rejeu)
+  08-trust-plane/kata.sh:392 (rejeu)
+  08-trust-plane/kyverno-admission.sh:386 (ponctuel)
+  08-trust-plane/preuves.sh:3254 (ponctuel)
+  08-trust-plane/preuves.sh:3310 (ponctuel)
+  08-trust-plane/preuves.sh:3381 (ponctuel)

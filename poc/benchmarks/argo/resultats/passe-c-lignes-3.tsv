@@ -1,0 +1,232 @@
+fichier	ligne	familles	texte
+08-trust-plane/cilium.sh	148	F2	echo "- binaire hubble présent dans l'agent, flux lisibles (hubble observe)"
+08-trust-plane/cilium.sh	153	F1	kubectl get nodes -o wide -L zone
+08-trust-plane/cilium.sh	158	F1	if kubectl get crd helmcharts.helm.cattle.io >/dev/null 2>&1; then
+08-trust-plane/cilium.sh	159	F1	attendu "HelmCharts du cluster (CRD présente)" "$(kubectl get helmcharts.helm.cattle.io -A -o name | grep -c . || true)" 0
+08-trust-plane/cilium.sh	163	F1	attendu "comptes de service helm-*" "$(kubectl get sa -A -o name | grep -c '/helm-' || true)" 0
+08-trust-plane/cilium.sh	164	F1	attendu "liaisons helm-*" "$(kubectl get clusterrolebinding,rolebinding -A -o name | grep -c '/helm-' || true)" 0
+08-trust-plane/cilium.sh	184	F1	attendu "podCIDRs de $n (CiliumNode / k3s)" "$(kubectl get ciliumnode "$n" -o jsonpath='{.spec.ipam.podCIDRs}')" "$(kubectl get node "$n" -o jsonpath='{.spec.podCIDRs}')"
+08-trust-plane/cilium.sh	186	F1	kubectl get pods -A -o json | jq -r '.items[] | select(.spec.hostNetwork != true and .status.podIP != null) | "\(.metadata.namespace)/\(.metadata.name) \(.spec.nodeName) \(.status.podIP)"' | tee "$T/ip.txt"
+08-trust-plane/cilium.sh	193	F2	echo "flux récents (hubble observe --last 3 dans $p) :"
+08-trust-plane/cilium.sh	194	F2	kubectl -n kube-system exec "$p" -c cilium-agent -- hubble observe --last 3 2>&1 | sed 's/^/  /'
+08-trust-plane/commun.sh	130	F3	audit_api() { # motif (chaîne fixe, sans espace ni guillemet) : lignes de l'audit de l'API qui la contiennent, fichiers tournés
+08-trust-plane/commun.sh	131	F3	# compris (audit-log-maxsize=100 : audit-<horodatage>.log par tranche de 100 Mo, puis audit.log), dans l'ordre chronologique
+08-trust-plane/commun.sh	178	F2	hubble_refus() { # nœud depuis [filtres de hubble observe…] : flux refusés (DROPPED) vus par l'agent Cilium du nœud depuis une date
+08-trust-plane/commun.sh	183	F2	kubectl -n kube-system exec "$p" -c cilium-agent -- hubble observe --since "$d" --verdict DROPPED -o json "$@" \
+08-trust-plane/commun.sh	188	F2	capture() { # fichier durée filtre… : tcpdump sur sc-build en arrière-plan (PID dans $CAPTURE), attend qu'il écoute
+08-trust-plane/commun.sh	190	F2	sur sc-build "sudo timeout $d tcpdump -nn -l $* 2>&1" > "$f" &
+08-trust-plane/commun.sh	193	F2	echo "KO   tcpdump ($*) n'écoute pas" >&2; cat "$f" >&2; exit 1
+08-trust-plane/commun.sh	196	F2	syn() { # fichier source destination.port : nombre de lignes SYN (sans ACK) de source vers destination dans une capture tcpdump
+08-trust-plane/commun.sh	261	F1	prises=$(kubectl get pods -A -o jsonpath='{range .items[*]}{.status.podIP}{"\n"}{end}'
+08-trust-plane/commun.sh	262	F1	kubectl get ciliumendpoints -A -o json | jq -r '.items[].status.networking.addressing[]?.ipv4')
+08-trust-plane/construction.sh	113	F3	sur sc-stockage "sudo cat /var/log/zot/audit.log" | jq -c 'select(.subject == "poc-images" and (.object | test("/manifests/")))
+08-trust-plane/construction.sh	390	F3	sur sc-stockage "sudo cat /var/log/zot/audit.log" | jq -c --arg t "$t0" 'select(.time[0:19] >= ($t[0:19]) and (.object | test("^/v2/builds/sample-app/manifests/"))
+08-trust-plane/construction.sh	424	F3	n=$(sur sc-stockage "sudo cat /var/log/zot/audit.log" | jq -c --arg t "$t0" 'select(.time[0:19] >= ($t[0:19]) and .subject == "poc-images")' | wc -l)
+08-trust-plane/construction.sh	439	F3	n=$(sur sc-stockage "sudo cat /var/log/zot/audit.log" | jq -c --arg t "$t0" 'select(.time[0:19] >= ($t[0:19]) and .subject == "poc-images")' | wc -l)
+08-trust-plane/controles.sh	36	F1	sudo $KC get nodes -o wide -L zone
+08-trust-plane/controles.sh	37	F1	sudo $KC get nodes -o custom-columns=NŒUD:.metadata.name,TAINTS:.spec.taints
+08-trust-plane/controles.sh	38	F1	sudo $KC get pods -A -o wide
+08-trust-plane/k3s.sh	109	F1	if sur sc-confiance "sudo k3s kubectl get node $n -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}'" 2>/dev/null | grep -x True >/dev/null; then
+08-trust-plane/k3s.sh	154	F1	sur sc-confiance "sudo k3s kubectl get nodes -o wide -L zone"
+08-trust-plane/kata.sh	209	F1	[ -z "${1:-}" ] || r=$(kubectl get pods -A --field-selector "spec.nodeName=$1,status.phase=Running" -o json \
+08-trust-plane/kata.sh	258	F1	kubectl get runtimeclass kata -o json | jq -c '{handler, overhead, scheduling}'
+08-trust-plane/kata.sh	363	F1	echo "RuntimeClasses : $(kubectl get runtimeclasses -o jsonpath='{range .items[*]}{.metadata.name}={.handler} {end}')"
+08-trust-plane/kata.sh	370	F1	kubectl get serviceaccounts -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}' > "$T/comptes"
+08-trust-plane/kata.sh	392	F1	kubectl get pods -A --field-selector spec.nodeName=sc-confiance,status.phase=Running -o json \
+08-trust-plane/kata.sh	642	F1	n=$(kubectl get pods -A -o jsonpath='{range .items[*]}{.status.podIP}{"\n"}{end}' | grep -cxF "$USURPEE" || true)
+08-trust-plane/kata.sh	643	F1	d=$(kubectl get ciliumendpoints -A -o json | jq --arg u "$USURPEE" '[.items[].status.networking.addressing[]?.ipv4 | select(. == $u)] | length')
+08-trust-plane/kata.sh	662	F2	grep -E 'packets (captured|received)' "$T/usurpation.txt" | sed 's/^/  tcpdump : /' || true
+08-trust-plane/kata.sh	709	F2	grep -E 'packets (captured|received)' "$T/enp1s0.txt" | sed 's/^/  tcpdump enp1s0 : /' || true
+08-trust-plane/kata.sh	792	F2	grep -E 'packets (captured|received)' "$T/nflog-trace.txt" | sed 's/^/  tcpdump : /' || true
+08-trust-plane/kata.sh	815	F1	n=$(kubectl get pods -A -o jsonpath='{range .items[*]}{.status.podIP}{"\n"}{end}' | grep -cxF "$USURPEE" || true)
+08-trust-plane/kata.sh	836	F2	grep -E 'packets (captured|received)' "$T/nflog-usurpation.txt" "$T/usurpation.txt" | sed 's/^/  tcpdump : /' || true
+08-trust-plane/kyverno-admission.sh	115	F1	kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations -o json \
+08-trust-plane/kyverno-admission.sh	118	F1	n=$(kubectl get imagevalidatingpolicies -o name 2>/dev/null | wc -l); echo "ImageValidatingPolicy : $n"
+08-trust-plane/kyverno-admission.sh	120	F1	if kubectl get ns "$NS" -o json > "$T/ns.json" 2>/dev/null; then
+08-trust-plane/kyverno-admission.sh	123	F1	kubectl get ns "$NS_HORS" -o json | jq -r '"\(.metadata.name) : étiquettes pod-security \(.metadata.labels | with_entries(select(.key | startswith("pod-security"))) | tojson)"'
+08-trust-plane/kyverno-admission.sh	127	F1	if kubectl get ns "$NS" >/dev/null 2>&1; then
+08-trust-plane/kyverno-admission.sh	212	F1	[ "$(kubectl get imagevalidatingpolicy "$2" -o jsonpath='{.status.conditionStatus.ready}' 2>/dev/null)" = true ] && break
+08-trust-plane/kyverno-admission.sh	348	F1	kubectl get imagevalidatingpolicies -o json < /dev/null | jq -r '.items[] | "\(.metadata.name) \(.metadata.creationTimestamp)"' > "$T/ivpols"
+08-trust-plane/kyverno-admission.sh	351	F1	kubectl get imagevalidatingpolicy bench-release -o json < /dev/null | jq 'del(.metadata.managedFields, .metadata.uid, .metadata.resourceVersion, .metadata.generation, .status)' \
+08-trust-plane/kyverno-admission.sh	355	F1	n=$(kubectl get imagevalidatingpolicies -o name < /dev/null | wc -l)
+08-trust-plane/kyverno-admission.sh	366	F1	kubectl get ns "$NS" >/dev/null 2>&1 || { kubectl create ns "$NS" >/dev/null && NS_CREE=oui && attendre_sa "$NS"; echo "$NS créé"; }
+08-trust-plane/kyverno-admission.sh	383	F1	n=$(kubectl get imagevalidatingpolicies -o name | wc -l); [ "$n" = 0 ] && echo "OK   aucune politique d'images" || { echo "KO   $n politique(s) restante(s)"; ko=1; }
+08-trust-plane/kyverno-admission.sh	384	F1	[ "$NS_CREE" = non ] || { kubectl get ns "$NS" >/dev/null 2>&1 && { echo "KO   $NS toujours présent"; ko=1; } || echo "OK   $NS retiré"; }
+08-trust-plane/kyverno-admission.sh	386	F1	n=$(kubectl get events -A --field-selector reason=FailedCreate -o json | jq --arg a "$t0" '[.items[] | select(((.lastTimestamp // .eventTime)[0:19]) >= ($a[0:19]))] | length')
+08-trust-plane/kyverno-correctif/regrouper-tests.sh	53	F1	git add -A -- "$PKG"
+08-trust-plane/kyverno-permanent.sh	85	F1	for i in $(seq 60); do [ "$(kubectl get imagevalidatingpolicy "$NOM" -o jsonpath='{.status.conditionStatus.ready}' 2>/dev/null)" = true ] && break; sleep 1; done
+08-trust-plane/openbao.sh	234	F2	# kube-router (NFLOG, groupe 100 ; tcpdump ne filtre pas sur NFLOG : on garde ensuite les sources de sc-build) ou, sous
+08-trust-plane/openbao.sh	236	F2	local cidr tcpdump="" r t0
+08-trust-plane/openbao.sh	237	F1	cidr=$(kubectl get node sc-build -o jsonpath='{.spec.podCIDR}')
+08-trust-plane/openbao.sh	241	F2	sur sc-confiance "sudo timeout 40 tcpdump -i nflog:100 -nn -l 2>&1" > "$B/nflog.txt" &
+08-trust-plane/openbao.sh	242	F2	tcpdump=$!
+08-trust-plane/openbao.sh	249	F2	[ -z "$tcpdump" ] || wait "$tcpdump" || true
+08-trust-plane/openbao.sh	301	F3	kubectl exec -n openbao openbao-0 -- cat /openbao/data/audit.log > "$B/audit.log"
+08-trust-plane/openbao.sh	304	F3	politiques: (.auth.policies // null), erreur: (.error // .response.data.error // null)}' "$B/audit.log"
+08-trust-plane/openbao.sh	305	F3	echo "valeurs sensibles en HMAC dans l'audit : $(jq -r --arg d "$debut" 'select(.type == "request" and .time[0:19] >= ($d[0:19]) and .request.path == "auth/jwt/login") | .request.data.jwt' "$B/audit.log" | head -1 | cut 
+08-trust-plane/politique.sh	190	F1	kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations -o json \
+08-trust-plane/politique.sh	439	F1	"$(kubectl get runtimeclass kata >/dev/null 2>&1 && echo oui || echo non)"   # avant J7, cas Kata en CLI seul
+08-trust-plane/politique.sh	445	F1	echo "ValidatingAdmissionPolicy natives générées par Kyverno : $(kubectl get validatingadmissionpolicies -o name 2>/dev/null | grep -c . || true)"
+08-trust-plane/politique.sh	480	F1	kubectl get events -A --field-selector reason=PolicyViolation -o json | jq -r --arg t "$t0" '.items[]
+08-trust-plane/politique.sh	510	F1	kubectl get validatingpolicy zone-build >/dev/null 2>&1 || { echo "KO   règles d'admission absentes (étape admission)" >&2; exit 1; }
+08-trust-plane/politique.sh	547	F3	sur sc-stockage "sudo cat /var/log/zot/audit.log" | jq -c --arg t "$t0" 'select(.time[0:19] >= ($t[0:19]) and (.object | test("/manifests/")) and .action != "GET" and .action != "HEAD")
+08-trust-plane/politique.sh	580	F1	kubectl get clusterrolebindings,rolebindings -A -o json | jq -r '.items[] | select(.roleRef.name | startswith("tekton-triggers-eventlistener")) | "\(.kind) \(.metadata.name)"' > "$T/liaisons-el"
+08-trust-plane/politique.sh	616	F3	audit_api "$2" | jq -r --arg t "$1" --arg p "$2" 'select(.stageTimestamp[0:19] >= ($t[0:19]) and .verb == "create" and .objectRef.resource == "pods"
+08-trust-plane/politique.sh	643	F1	kubectl get namespace builds -o json | jq -r '"labels de builds : \(.metadata.labels | to_entries | map(select(.key | startswith("pod-security"))) | map("\(.key)=\(.value)") | join(", ") | if . == "" then "aucun label po
+08-trust-plane/politique.sh	705	F1	kubectl get namespace builds -o json | jq -r '"labels de builds : \(.metadata.labels | to_entries | map(select(.key | startswith("pod-security"))) | map("\(.key)=\(.value)") | join(", "))"'
+08-trust-plane/politique.sh	706	F1	[ "$(kubectl get namespace builds -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}')" = restricted ] \
+08-trust-plane/politique.sh	930	F3	w=$(sur sc-stockage "sudo cat /var/log/zot/audit.log" | jq -r --arg t "$t" 'select(.time[0:19] >= ($t[0:19]) and .subject == "poc-build" and .status == 201
+08-trust-plane/politique.sh	996	F3	audit_api "$2" | jq -r --arg d "$1" --arg n "$2" 'select(.stageTimestamp[0:19] >= ($d[0:19])
+08-trust-plane/politique.sh	1391	F1	kubectl get validatingpolicy zone-confiance -o json | jq -e '.spec.matchConstraints.namespaceSelector.matchExpressions[0].values
+08-trust-plane/politique.sh	1554	F1	if [ "$ns" = '*' ]; then obtenu=$(kubectl auth can-i "$verbe" "$ressource" -A "${as[@]}" 2>/dev/null || true)
+08-trust-plane/politique.sh	1566	F1	kubectl get serviceaccounts -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}' > "$T/comptes"
+08-trust-plane/politique.sh	1580	F1	echo "## droits complets du compte build dans builds (kubectl auth can-i --list)"
+08-trust-plane/politique.sh	1581	F1	kubectl auth can-i --list -n builds --as=system:serviceaccount:builds:build | sed 's/^/  /'
+08-trust-plane/politique.sh	1585	F3	audit_api system:serviceaccount:declencheurs:el-forgejo \
+08-trust-plane/politique.sh	1594	F3	audit_api system:serviceaccount:declencheurs:rattrapage \
+08-trust-plane/preparer.sh	51	F2	| grep -E '^(linux-image-amd64|cloud-init|openssh-server|systemd|iptables|tcpdump|apparmor) '
+08-trust-plane/preuves.sh	222	F1	kubectl get events -A --field-selector reason=PolicyViolation -o json | jq -r --arg t "$t0" '.items[]
+08-trust-plane/preuves.sh	234	F3	{ audit_api preuve-t2-; audit_api el-forgejo | jq -c 'select(.verb == "create" and .objectRef.resource == "taskruns")'; } \
+08-trust-plane/preuves.sh	262	F1	kubectl get events -A --field-selector reason=PolicyViolation -o json | jq -r --arg t "$1" '.items[]
+08-trust-plane/preuves.sh	315	F3	audit_api preuve-t4- | jq -s -r --arg t "$t0" '[.[] | select(.stageTimestamp[0:19] >= ($t[0:19]) and .stage == "ResponseComplete"
+08-trust-plane/preuves.sh	428	F3	kubectl exec -n openbao openbao-0 -- cat /openbao/data/audit.log | jq -c --arg d "$1" 'select(.type == "response" and .time[0:19] >= ($d[0:19])
+08-trust-plane/preuves.sh	528	F3	audit_api "$tr" | jq -s -r --arg t "$t0" '[.[] | select(.stageTimestamp[0:19] >= ($t[0:19]) and .stage == "ResponseComplete" and .verb == "update"
+08-trust-plane/preuves.sh	598	F1	echo "SECRETS_MONTES|\$(ls -A /var/run/secrets 2>/dev/null | tr '\n' ' ')"
+08-trust-plane/preuves.sh	644	F3	kubectl exec -n openbao openbao-0 -- cat /openbao/data/audit.log | jq -c --arg d "$t0" 'select(.type == "response" and .time[0:19] >= ($d[0:19]))
+08-trust-plane/preuves.sh	663	F1	n=$(kubectl get pods -A -o jsonpath='{range .items[*]}{.status.podIP}{"\n"}{end}' | grep -cxF "$1" || true)
+08-trust-plane/preuves.sh	664	F1	d=$(kubectl get ciliumendpoints -A -o json | jq --arg u "$1" '[.items[].status.networking.addressing[]?.ipv4 | select(. == $u)] | length')
+08-trust-plane/preuves.sh	686	F2	sur sc-build "sudo pkill -INT -x tcpdump" || true
+08-trust-plane/preuves.sh	700	F2	grep -E 'packets (captured|received)' "$T/t6-$pa-enp1s0.txt" | sed 's/^/  tcpdump enp1s0 : /' || true
+08-trust-plane/preuves.sh	1564	F1	kubectl get "$k" -A -o json | jq -r --arg k "$k" --arg m "$ENV_SUJETS" '.items[] | (.status.results // []) as $r
+08-trust-plane/preuves.sh	1577	F1	n=$(for k in taskrun pipelinerun; do kubectl get "$k" -A -o json | jq -r '.items[] | select((([.status.conditions[]? | select(.type == "Succeeded")
+08-trust-plane/preuves.sh	1883	F1	kubectl get pipelinerun,taskrun -A -o json | jq -r --arg u "$inv" '.items[] | select(.metadata.uid == $u)
+08-trust-plane/preuves.sh	2190	F3	c=$(sur sc-stockage "sudo cat /var/log/zot/audit.log" | jq -c --arg t "$4" 'select(.time[0:19] >= ($t[0:19]) and .subject == "poc-images"
+08-trust-plane/preuves.sh	2380	F1	kubectl get clusterrolebinding,rolebinding -A -o json > "$T/hc-liaisons.json"
+08-trust-plane/preuves.sh	2390	F1	if kubectl get crd helmcharts.helm.cattle.io >/dev/null 2>&1; then
+08-trust-plane/preuves.sh	2391	F1	ba_attendu "HelmCharts du cluster (CRD présente)" "$(kubectl get helmcharts.helm.cattle.io -A -o name | grep -c . || true)" 0
+08-trust-plane/preuves.sh	2395	F1	ba_attendu "comptes de service helm-*" "$(kubectl get sa -A -o name | grep -c '/helm-' || true)" 0
+08-trust-plane/preuves.sh	2405	F1	done < <(kubectl get sa -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}')
+08-trust-plane/preuves.sh	2408	F1	kubectl get clusterrole -o json > "$T/hc-crs.json"
+08-trust-plane/preuves.sh	2540	F1	"$(kubectl get validatingadmissionpolicy "$REGLE_CTRL" -o json | jq -r '"\(.spec.failurePolicy) \(.status.observedGeneration == .metadata.generation) \((.status.typeChecking.expressionWarnings // []) | length)"')" "Fail 
+08-trust-plane/preuves.sh	2541	F1	ba_attendu "liaison $REGLE_CTRL" "$(kubectl get validatingadmissionpolicybinding "$REGLE_CTRL" -o json | jq -r '"\(.spec.policyName) \(.spec.validationActions | join(","))"')" "$REGLE_CTRL Deny"
+08-trust-plane/preuves.sh	2542	F1	t0=$(kubectl get validatingadmissionpolicy "$REGLE_CTRL" -o jsonpath='{.metadata.creationTimestamp}')
+08-trust-plane/preuves.sh	2552	F1	ba_attendu "ClusterRoleBinding $c introuvable (NotFound)" "$(kubectl get clusterrolebinding "$c" 2>&1 | grep -c NotFound || true)" 1
+08-trust-plane/preuves.sh	2563	F1	kubectl auth can-i list secrets -A --as "$u" 2>/dev/null || true; kubectl auth can-i list secrets -n builds --as "$u" 2>/dev/null || true
+08-trust-plane/preuves.sh	2622	F1	ba_attendu "espace preuve-controleurs et ses liaisons temporaires introuvables (NotFound)" "$(kubectl get namespace preuve-controleurs 2>&1 | grep -c NotFound || true)" 1
+08-trust-plane/preuves.sh	2639	F1	done < <(kubectl get sa -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}')
+08-trust-plane/preuves.sh	2641	F3	audit_api "$REGLE_CTRL" > "$T/ct-refus-audit.json"
+08-trust-plane/preuves.sh	2645	F3	n=$(audit_api "$CONTROLEUR" | jq -s --arg t "$t0" --arg u "$CONTROLEUR" '[.[] | select(.stage == "ResponseComplete" and .user.username == $u
+08-trust-plane/preuves.sh	2652	F3	{ audit_api tekton-pipelines-controller; audit_api tekton-chains-controller; } | jq -c 'select(.objectRef.resource == "secrets"
+08-trust-plane/preuves.sh	2675	F1	kubectl get sa -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}' > "$T/ct-comptes"
+08-trust-plane/preuves.sh	2678	F1	a=$(kubectl auth can-i list secrets -A --as "$u" 2>/dev/null || true)
+08-trust-plane/preuves.sh	2693	F1	if [ "$(kubectl auth can-i list secrets -A --as "system:serviceaccount:$ns:$sa" 2>/dev/null || true)" = yes ]; then echo "$ns:$sa"; fi
+08-trust-plane/preuves.sh	2694	F1	done < <(kubectl get sa -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}') | sort
+08-trust-plane/preuves.sh	2734	F1	ba_attendu "règles du ClusterRole des résolveurs sur secrets ou serviceaccounts" "$(kubectl get clusterrole tekton-pipelines-resolvers-resolution-request-updates -o json \
+08-trust-plane/preuves.sh	2742	F1	kubectl auth can-i list secrets -A --as "$RESOLVEURS" 2>/dev/null || true; kubectl auth can-i get secrets -n builds --as "$RESOLVEURS" 2>/dev/null || true
+08-trust-plane/preuves.sh	2745	F1	kubectl auth can-i list resolutionrequests.resolution.tekton.dev -A --as "$RESOLVEURS" 2>/dev/null || true
+08-trust-plane/preuves.sh	2773	F1	ba_attendu "espace preuve-resolveurs introuvable (NotFound)" "$(kubectl get namespace preuve-resolveurs 2>&1 | grep -c NotFound || true)" 1
+08-trust-plane/preuves.sh	2783	F3	audit_api tekton-pipelines-resolvers:tekton-pipelines-resolvers | jq -c --arg u "$RESOLVEURS" 'select(.user.username == $u and .impersonatedUser == null
+08-trust-plane/preuves.sh	2815	F1	kubectl get clusterrolebinding tekton-triggers-core-interceptors -o json \
+08-trust-plane/preuves.sh	2817	F1	ba_attendu "liaison et ClusterRole" "$(jq -r '"\(.roleRef.name) \(.subjects | map("\(.namespace):\(.name)") | join(","))"' "$T/ic-crb.json") $(kubectl get clusterrole tekton-triggers-core-interceptors -o json \
+08-trust-plane/preuves.sh	2822	F1	ba_attendu "can-i list secrets tout le cluster (liaison retirée)" "$(kubectl auth can-i list secrets -A --as "$INTERCEPTEURS" 2>/dev/null || true)" no
+08-trust-plane/preuves.sh	2836	F1	ba_attendu "can-i list secrets tout le cluster (liaison remise)" "$(kubectl auth can-i list secrets -A --as "$INTERCEPTEURS" 2>/dev/null || true)" yes
+08-trust-plane/preuves.sh	3203	F1	i0=$(kubectl get ciliumendpoint -n $ns "$p0" -o jsonpath='{.status.identity.id}')
+08-trust-plane/preuves.sh	3245	F1	ba_attendu "identité Cilium du nouveau pod" "$(kubectl get ciliumendpoint -n $ns "$p1" -o jsonpath='{.status.identity.id}')" "$i0"
+08-trust-plane/preuves.sh	3250	F3	audit_api replicaset-controller | jq -r --arg ns $ns --arg t "$t0" 'select(.verb == "create" and .objectRef.resource == "pods"
+08-trust-plane/preuves.sh	3254	F1	ev_k=$(kubectl get events -A --field-selector reason=PolicyViolation -o json \
+08-trust-plane/preuves.sh	3278	F3	audit_api scan-sample-app | jq -r --arg v "$1" --arg r "$2" --arg t "$3" 'select(.verb == $v and .objectRef.resource == $r
+08-trust-plane/preuves.sh	3310	F1	ev_k=$(kubectl get events -A --field-selector reason=PolicyViolation -o json \
+08-trust-plane/preuves.sh	3381	F1	ev_k=$(kubectl get events -A --field-selector reason=PolicyViolation -o json \
+08-trust-plane/redemarrer.sh	34	F1	boot() { kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}={.status.nodeInfo.bootID}={.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}' 2>/dev/null; }
+08-trust-plane/redemarrer.sh	104	F1	kubectl get nodes -o wide -L zone
+08-trust-plane/redemarrer.sh	174	F1	kubectl get pods -A -o wide
+08-trust-plane/stockage.sh	186	F3	sur sc-stockage "sudo tail -n 5 /var/log/zot/audit.log" | jq -c '{time, subject, action, object, status}'
+08-trust-plane/stockage.sh	212	F1	if kubectl get node "$vm" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null | grep -x True >/dev/null; then ok=1; break; fi
+08-trust-plane/stockage.sh	218	F1	kubectl get ns j2-essais >/dev/null 2>&1 || kubectl create ns j2-essais
+08-trust-plane/stockage.sh	355	F1	git init -q -b main && git add -A && git commit -qm "sample-app (brique 08, J2)"
+08-trust-plane/tekton.sh	131	F1	[ -n "$(kubectl get namespace builds -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}')" ] \
+08-trust-plane/tekton.sh	192	F1	for _ in $(seq 30); do kubectl get crd clusterinterceptors.triggers.tekton.dev >/dev/null 2>&1 && break; sleep 2; done
+08-trust-plane/tekton.sh	201	F1	[[ "$(kubectl get clusterrolebinding "$c" 2>&1 || true)" == *NotFound* ]] || { echo "KO   ClusterRoleBinding $c présente" >&2; exit 1; }
+08-trust-plane/tekton.sh	210	F1	[ "$(kubectl get validatingadmissionpolicy tekton-controleurs-builds -o jsonpath='{.status.observedGeneration}')" \
+08-trust-plane/tekton.sh	211	F1	= "$(kubectl get validatingadmissionpolicy tekton-controleurs-builds -o jsonpath='{.metadata.generation}')" ] && break
+08-trust-plane/tekton.sh	214	F1	kubectl get validatingadmissionpolicy tekton-controleurs-builds -o json | jq -e '.status.observedGeneration == .metadata.generation
+08-trust-plane/tekton.sh	217	F1	|| { kubectl get validatingadmissionpolicy tekton-controleurs-builds -o jsonpath='{.status}' >&2; echo "KO   tekton-controleurs-builds" >&2; exit 1; }
+08-trust-plane/tekton.sh	276	F3	kubectl exec -n openbao openbao-0 -- cat /openbao/data/audit.log \
+08-trust-plane/tsa.sh	331	F3	kubectl exec -n openbao openbao-0 -- cat /openbao/data/audit.log > "$T/audit.log"
+08-trust-plane/tsa.sh	334	F3	politiques: (.auth.policies // null), erreur: (.error // .response.data.error // null)}' "$T/audit.log" \
+08-trust-plane/tsa.sh	424	F3	kubectl exec -n openbao openbao-0 -- cat /openbao/data/audit.log > "$T/audit.log"
+08-trust-plane/tsa.sh	429	F3	erreur: (.error // null)}' "$T/audit.log" | sort | uniq -c | sed 's/^ */  /'
+08c-durcissement/durcissement.sh	231	F1	attendu "kubelet de $v : pids, événements" "$(kubectl get --raw "/api/v1/nodes/$v/proxy/configz" | jq -c '.kubeletconfig | [.podPidsLimit, .eventRecordQPS]')" "[4096,5]"
+08c-durcissement/durcissement.sh	254	F1	kubectl get pods -A -o json > "$d/pods.json"
+08c-durcissement/durcissement.sh	266	F1	kubectl get policyreports -A -o json | jq -r '[.items[].results[]? | select(.policy | IN("limites-obligatoires", "images-zot-par-digest", "espace-default-interdit", "jeton-compte-default"))]
+08c-durcissement/durcissement.sh	269	F1	kubectl get jobs -A -o json | jq -r --arg t "$t0" '[.items[] | select(.metadata.creationTimestamp > $t)] | group_by(.metadata.namespace)
+08c-durcissement/durcissement.sh	271	F1	ev_k=$(kubectl get events -A --field-selector reason=FailedCreate -o json | jq --arg t "$t0" '[.items[] | select((.lastTimestamp // .eventTime) > $t)] | length') || true
+08c-durcissement/durcissement.sh	274	F1	echo "événements PolicyViolation depuis H2 : $(kubectl get events -A --field-selector reason=PolicyViolation -o json | jq --arg t "$t0" '[.items[] | select((.lastTimestamp // .eventTime) > $t)] | length')"
+08c-durcissement/durcissement.sh	404	F1	kubectl get deploy,sts,cronjob -A -o json | jq '.items[]' > "$T/h5-vivants.json"
+08c-durcissement/durcissement.sh	428	F1	attendu "règles encore en Audit au cluster" "$(kubectl get validatingpolicies.policies.kyverno.io -o json | jq '[.items[] | select(.spec.validationActions == ["Audit"])] | length')" 4
+08c-durcissement/durcissement.sh	468	F1	attendu "PipelineRun en cours" "$(kubectl get pipelineruns -A -o json | jq '[.items[] | select(.status.completionTime == null)] | length')" 0
+08c-durcissement/durcissement.sh	512	F1	attendu "règles encore en Audit" "$(kubectl get validatingpolicies.policies.kyverno.io -o json | jq '[.items[] | select(.spec.validationActions == ["Audit"])] | length')" 0
+08c-durcissement/durcissement.sh	558	F1	if kubectl create --raw '/api/v1/namespaces/builds/serviceaccounts/build/token?dryRun=All' --as="$1" -f "$T/tr.json" </dev/null >/dev/null 2>"$T/tr.err"; then echo admis
+08c-durcissement/durcissement.sh	608	F1	# Témoins relevés le 06/11 : chaque démarrage d'agent fait un get nodes, chaque redémarrage du webhook met à jour ses configurations
+08c-durcissement/durcissement.sh	619	F1	kubectl get nodes --no-headers </dev/null
+08c-durcissement/durcissement.sh	656	F1	printf '%s cluster=%s cilium-secrets=%s ' "$c" "$(kubectl auth can-i list secrets -A --as="$s" </dev/null 2>/dev/null || true)" "$(kubectl auth can-i list secrets -n cilium-secrets --as="$s" </dev/null 2>/dev/null || tru
+08c-durcissement/durcissement.sh	676	F1	attendu "politiques de Cilium qui citent un Secret ou du TLS" "$(kubectl get cnp,ccnp -A -o json </dev/null | jq '[.items[] | tostring | select(test("terminatingTLS|originatingTLS|secret"; "i"))] | length')" 0
+08c-durcissement/durcissement.sh	721	F1	kubectl get nodes --no-headers </dev/null
+08c-durcissement/durcissement.sh	735	F1	s=$(kubectl get ciliumnode sc-stockage -o jsonpath='{.spec.health.ipv4}' </dev/null)
+08c-durcissement/durcissement.sh	736	F1	c=$(kubectl get ciliumnode sc-confiance -o jsonpath='{.spec.health.ipv4}' </dev/null)
+08c-durcissement/durcissement.sh	764	F1	redemarrages() { kubectl get pods -A -o json </dev/null | jq '[.items[].status.containerStatuses[]?.restartCount] | add'; }
+08c-durcissement/durcissement.sh	775	F2	classes_capture() { # lignes de tcpdump -q, en-têtes seuls, vues sur enp1s0 de sc-build : paquets par classe et par pair ; un fragment non initial n'a pas de port
+08c-durcissement/durcissement.sh	804	F1	attendu "hote-wireguard en service" "$(kubectl get ccnp hote-wireguard --ignore-not-found -o name </dev/null)" ""
+08c-durcissement/durcissement.sh	861	F1	kubectl get nodes --no-headers </dev/null
+08c-durcissement/durcissement.sh	870	F2	sur sc-build "sudo timeout -s INT 900 tcpdump -n -q -l -p -i enp1s0 'ip and not port 22' 2>/dev/null" </dev/null > "$k" &
+08c-durcissement/durcissement.sh	873	F2	sur sc-build 'sudo pkill -INT -x tcpdump' </dev/null || true
+08c-durcissement/durcissement.sh	918	F1	attendu "hote-wireguard en service" "$(kubectl get ccnp hote-wireguard --ignore-not-found -o name </dev/null)" ""
+08c-durcissement/durcissement.sh	919	F1	kubectl get nodes --no-headers </dev/null
+08c-durcissement/essais-h4-relecture.sh	13	F3	curl -sS --max-time 20 --cacert "$O/pki/ca-poc.crt" --cert "$O/pki/controle.crt" --key "$O/secrets/controle.key" -G "https://<IP>:3100/loki/api/v1/query" \
+08c-durcissement/essais-h5-controleurs.sh	59	F1	"$(kubectl get validatingadmissionpolicy "$REGLE_CTRL" -o json | jq -r '"\(.spec.failurePolicy) \(.status.observedGeneration == .metadata.generation) \((.status.typeChecking.expressionWarnings // []) | length)"')" "Fail 
+08c-durcissement/essais-h5-controleurs.sh	60	F1	attendu "liaison $REGLE_CTRL" "$(kubectl get validatingadmissionpolicybinding "$REGLE_CTRL" -o json | jq -r '"\(.spec.policyName) \(.spec.validationActions | join(","))"')" "$REGLE_CTRL Deny"
+08c-durcissement/essais-h5-controleurs.sh	61	F1	t0=$(kubectl get validatingadmissionpolicy "$REGLE_CTRL" -o jsonpath='{.metadata.creationTimestamp}')
+08c-durcissement/essais-h5-controleurs.sh	71	F1	attendu "ClusterRoleBinding $c introuvable (NotFound)" "$(kubectl get clusterrolebinding "$c" 2>&1 | grep -c NotFound || true)" 1
+08c-durcissement/essais-h5-controleurs.sh	81	F1	kubectl auth can-i list secrets -A --as "$u" 2>/dev/null || true; kubectl auth can-i list secrets -n builds --as "$u" 2>/dev/null || true
+08c-durcissement/essais-h5-controleurs.sh	124	F1	attendu "espace preuve-controleurs introuvable (NotFound)" "$(kubectl get namespace preuve-controleurs 2>&1 | grep -c NotFound || true)" 1
+08c-durcissement/essais-h5-controleurs.sh	132	F1	kubectl get sa -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}' > "$T/ct-comptes"
+08c-durcissement/essais-h5-controleurs.sh	143	F3	audit_api "$REGLE_CTRL" > "$T/ct-refus-audit.json"
+08c-durcissement/essais-h5-controleurs.sh	146	F3	n=$(audit_api "$CONTROLEUR" | jq -s --arg t "$t0" --arg u "$CONTROLEUR" '[.[] | select(.stage == "ResponseComplete" and .user.username == $u
+08c-durcissement/essais-h5-controleurs.sh	150	F3	{ audit_api tekton-pipelines-controller; audit_api tekton-chains-controller; } | jq -c 'select(.objectRef.resource == "secrets"
+08c-durcissement/essais-h5-droits.sh	14	F1	for k in clusterroles clusterrolebindings roles rolebindings; do kubectl get "$k" -A -o json </dev/null > "$D/$k.json"; done
+08c-durcissement/essais-h5-droits.sh	15	F1	kubectl get ns -o name </dev/null | sed 's#namespace/##' > "$D/ns"
+08c-durcissement/essais-h5-droits.sh	93	F1	echo "  $c get=$(kubectl auth can-i get secrets -A --as="$u" </dev/null 2>/dev/null) list=$(kubectl auth can-i list secrets -A --as="$u" </dev/null 2>/dev/null) watch=$(kubectl auth can-i watch secrets -A --as="$u" </dev
+08c-durcissement/essais-h5-droits.sh	97	F1	kubectl get secrets -A --no-headers -o custom-columns=E:.metadata.namespace,T:.type </dev/null | sort | uniq -c | awk '{printf "  %s %s %s\n", $1, $2, $3}'
+08c-durcissement/essais-h5-droits.sh	100	F1	kubectl get clusterrole cilium-operator -o json </dev/null | jq -c '.rules[] | select((.resources // []) | index("secrets"))'
+08c-durcissement/essais-h5-droits.sh	101	F1	kubectl get roles,rolebindings -A -o json </dev/null | jq -r '.items[] | select(.metadata.name | test("cilium")) | "  \(.kind) \(.metadata.namespace)/\(.metadata.name)"'
+08c-durcissement/essais-h5-droits.sh	111	F1	kubectl get crd -o name </dev/null | grep -c cattle || true
+08c-durcissement/essais-h5-droits.sh	112	F1	kubectl get addons.k3s.cattle.io -A --no-headers </dev/null 2>&1 | cut -c1-90 | head -20
+08c-durcissement/essais-h5-figees.sh	93	F3	sur sc-stockage 'sudo cat /var/log/zot/audit.log' </dev/null | jq -r --arg t "$H5_DENY" 'select(.time[0:19] >= ($t[0:19]) and .status == 201
+08c-durcissement/essais-h5-figees.sh	128	F3	audit_api serviceaccount:declencheurs:rattrapage </dev/null | jq -c --arg t "$H5_DENY" 'select(.stage == "ResponseComplete" and .verb == "create"
+08c-durcissement/essais-h5-pics.sh	31	F1	{ date -u '+T %H:%M:%S'; kubectl top pods -A --containers --no-headers </dev/null 2>/dev/null; } >> "$D/top.txt"
+08c-durcissement/essais-h5-pics.sh	35	F1	kubectl get pods -A -o json </dev/null > "$D/pods.json"
+08c-durcissement/essais-h5-releve.sh	24	F1	kubectl get policyreports -A -o json </dev/null \
+08c-durcissement/essais-h5-releve.sh	29	F1	kubectl get pods -A -o json </dev/null | jq -r '.items[]
+08c-durcissement/essais-h5-releve.sh	44	F1	kubectl top pods -A --no-headers </dev/null 2>&1 | grep -v -E '^(kube-system|kyverno|local-path-storage) ' | awk '{printf "  %s %s %s %s\n", $1, $2, $3, $4}' || true
+08c-durcissement/essais-h5-releve.sh	50	F1	kubectl get sa -A -o json </dev/null | jq -r '.items[] | "\(.metadata.namespace) \(.metadata.name)"' | while read -r n s; do
+08c-durcissement/essais-h5-releve.sh	52	F1	g=$(kubectl auth can-i get secrets -A --as="$u" </dev/null 2>/dev/null)
+08c-durcissement/essais-h5-releve.sh	53	F1	l=$(kubectl auth can-i list secrets -A --as="$u" </dev/null 2>/dev/null)
+08c-durcissement/essais-h5-releve.sh	54	F1	h=$(kubectl auth can-i create helmcharts.helm.cattle.io -A --as="$u" </dev/null 2>/dev/null)
+08c-durcissement/essais-h5-resolveurs.sh	59	F1	attendu "règles du ClusterRole des résolveurs sur secrets ou serviceaccounts" "$(kubectl get clusterrole tekton-pipelines-resolvers-resolution-request-updates -o json \
+08c-durcissement/essais-h5-resolveurs.sh	67	F1	kubectl auth can-i list secrets -A --as "$RESOLVEURS" 2>/dev/null || true; kubectl auth can-i get secrets -n builds --as "$RESOLVEURS" 2>/dev/null || true
+08c-durcissement/essais-h5-resolveurs.sh	70	F1	kubectl auth can-i list resolutionrequests.resolution.tekton.dev -A --as "$RESOLVEURS" 2>/dev/null || true
+08c-durcissement/essais-h5-resolveurs.sh	103	F1	attendu "espace preuve-resolveurs introuvable (NotFound)" "$(kubectl get namespace preuve-resolveurs 2>&1 | grep -c NotFound || true)" 1
+08c-durcissement/essais-h5-resolveurs.sh	107	F3	audit_api tekton-pipelines-resolvers:tekton-pipelines-resolvers | jq -c --arg u "$RESOLVEURS" 'select(.user.username == $u and .impersonatedUser == null
+08c-durcissement/essais-h5-resolveurs.sh	120	F1	if [ "$(kubectl auth can-i list secrets -A --as "system:serviceaccount:$ns:$sa" 2>/dev/null || true)" = yes ]; then echo "$ns:$sa"; fi
+08c-durcissement/essais-h5-resolveurs.sh	121	F1	done < <(kubectl get sa -A -o jsonpath='{range .items[*]}{.metadata.namespace}:{.metadata.name}{"\n"}{end}') | sort > "$T/lecteurs"
+08c-durcissement/essais-s1-relecture.sh	19	F2	r=$(kubectl exec -n kube-system "$a" -c cilium-agent -- hubble observe --namespace "$NS" --verdict DROPPED --since 5m --last 1000 -o compact </dev/null 2>/dev/null || true)
+08c-durcissement/releve-secrets.sh	50	F1	kubectl get secrets -A -o json | jq -r --arg c "$CIBLES|^signing-secrets$" '.items[] | select(.metadata.name | test($c))
+08c-durcissement/releve-secrets.sh	53	F1	kubectl get sa -A -o json | jq -r --arg c "$CIBLES" '.items[] | (.metadata.namespace + "/" + .metadata.name) as $n
+08c-durcissement/releve-secrets.sh	59	F1	kubectl get pods -A -o json | jq -r --arg c "$CIBLES" '
+08c-durcissement/releve-secrets.sh	68	F1	kubectl get deploy,ds,sts,job,cronjob -A -o json | jq -r '.items[] | (.spec.jobTemplate.spec.template.spec // .spec.template.spec) as $s
+08c-durcissement/releve-secrets.sh	71	F1	kubectl get eventlisteners.triggers.tekton.dev -A -o json | jq -r '.items[] | select(tostring | test("forgejo-webhook")) | "EventListener \(.metadata.namespace)/\(.metadata.name) sa=\(.spec.serviceAccountName)"'
+08c-durcissement/releve-secrets.sh	79	F1	kubectl get validatingpolicies.policies.kyverno.io zone-build -o json | jq -r '"zone-build : \(.spec.validationActions | join(",")) ; \(.spec.validations[] | select(.message | test("jeton")) | .message)"'
+08c-durcissement/releve-secrets.sh	102	F1	echo "pods de sc-stockage dont une image vient de Zot : $(kubectl get pods -A --field-selector spec.nodeName=sc-stockage -o json | jq '[.items[] | select([.spec.containers[].image] | any(startswith("sc-stockage.poc.test:
+08c-durcissement/releve-secrets.sh	126	F1	kubectl get clusterrolebinding -o json | jq -c '.items[] | select(.roleRef.name == "system:service-account-issuer-discovery") | {name: .metadata.name, subjects}'
+08c-durcissement/scan-saut-reprise-verif.sh	18	F3	DISTRO=rke2 . ./commun.sh   # sur, audit_api, D_ETAT ; P (PKI) et W (travail) sous ~/.cache/supply-chain-poc/08
+08c-durcissement/scan-saut-reprise-verif.sh	42	F1	| jq '[.items[] | select(.involvedObject.kind == "CronJob")] | length') ; PolicyViolation depuis $PASSAGE $(kubectl get events -A \
