@@ -226,3 +226,7 @@ absente ou altérée (mesuré), et Hermeto n'écrit pas d'empreinte pour ces com
 
 Détail : [cadrage-file-racine.md](../../poc/benchmarks/remplacant-go/cadrage-file-racine.md) et
 [verdicts-file-racine.md](../../poc/benchmarks/remplacant-go/verdicts-file-racine.md). Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-04 (relevé à 23:13:22Z)* : « Je valide », en réponse à « Tu valides les deux choix de session des
+entrées file ? ». Choix validés : un dossier qui porte une empreinte est refusé ; les empreintes faibles sont vérifiées, sans
+en exiger une forte. Statut inchangé : **Proposé**.

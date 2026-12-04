@@ -36,7 +36,8 @@ binaire d'avant, `8f2df7ab`.
   touché, car `closure read` appelle les lecteurs directement.
 - **Avec Hermeto 0.64.0** : plus strict. Hermeto ne contrôle ni existence ni empreinte, mais il n'écrit pas non plus
   d'empreinte pour ces composants.
-- **Choix de session, à valider par le propriétaire** :
+- **Choix de session, validés par le propriétaire** : « Je valide » (2026-12-04, relevé à 23:13:22Z), en réponse à « Tu
+  valides les deux choix de session des entrées file ? » :
   - un dossier avec une empreinte est refusé. Ce n'est pas mesuré sur yarn 1, faute de yarn 1.22 ;
   - les empreintes faibles sont vérifiées, sans exiger de forte.
 
