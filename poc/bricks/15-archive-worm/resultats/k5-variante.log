@@ -1,0 +1,9 @@
+# k5-pose.sh variante, 2026-12-04T20:18:22Z
+## variante de pods-isolation (sélecteur NotIn rook-ceph)
+  validatingpolicy.policies.kyverno.io/pods-isolation configured
+  politique prête après 1 s (+2 s)
+  sélecteur en service : {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"NotIn","values":["rook-ceph"]}]}
+## espace rook-ceph
+  namespace/rook-ceph created
+  étiquettes : {"pod-security.kubernetes.io/audit":"privileged","pod-security.kubernetes.io/enforce":"privileged","pod-security.kubernetes.io/warn":"privileged"}
+# fin variante, 2026-12-04T20:18:26Z, arrêts : 0

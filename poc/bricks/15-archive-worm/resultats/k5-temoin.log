@@ -1,0 +1,5 @@
+# k5-pose.sh temoin, 2026-12-04T20:18:26Z
+  rook-ceph : code 0 ; classe du motif : admis
+  bancc : code 1 ; classe du motif : pods-isolation
+OK   A2 : admis à blanc dans rook-ceph, refusé dans bancc par pods-isolation
+# fin temoin, 2026-12-04T20:18:26Z, arrêts : 0

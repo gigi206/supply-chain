@@ -1,0 +1,8 @@
+# k5-pose.sh avant, 2026-12-04T20:18:21Z
+kubectl : v1.35.10 ; yq : v4.54.3
+## A1 : pods-isolation en service face au fichier de la 08
+égal (0 écart(s) ; champs ajoutés par l'API, non comptés : 0)
+## Rook absent
+  espace rook-ceph : absent ; CRD ceph.rook.io : 0
+## sc-stockage : kubernetes.io/hostname = sc-stockage
+# fin avant, 2026-12-04T20:18:22Z, arrêts : 0

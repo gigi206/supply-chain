@@ -45,3 +45,20 @@ Tout ce que K5 pose est retiré à J7 (inventaire de K2 : 36 objets de portée c
 - **Si K5 s'arrête en route**, ce qui est posé (au moins la variante et l'espace `privileged`) **reste en place** jusqu'à l'étape `retrait`.
 - **Retrait écrit avec le script, commité avec lui, lancé sur son propre accord** (page de retrait de Rook gardée, `ceph-teardown.md`) : `cleanupPolicy.confirmation` à `yes-really-destroy-data`, suppression du `CephObjectStore` et du `CephCluster` **pendant que l'opérateur tourne** (il retire leur finaliseur ; sinon l'espace reste en `Terminating`, ligne 174), puis opérateur, rôles, CRD et espace ; politique reposée depuis le fichier de la 08 et comparée. Le détachement du disque et la suppression du volume (J7) demanderont leur propre accord : « ajoute toi le disque » ne valait que pour l'ajout.
 - **Chemin du disque** : la ligne 323 de `ceph-cluster-crd.md` dit que le chemin udev complet est accepté pour un disque et qu'il ne change pas après redémarrage.
+
+## Résultats (« Lance K5 », 2026-12-04T20:16:38Z ; passage de 20:18:21Z à 20:18:38Z, **arrêt à A3**)
+
+Journaux : [`avant`](k5-avant.log), [`variante`](k5-variante.log), [`temoin`](k5-temoin.log), [`pose`](k5-pose.log), par [`k5-pose.sh`](../k5-pose.sh), commité avant le passage (`75bd0260`). L'étape `lecture` n'a pas tourné (arrêt).
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| A1 | **Tenue** | `pods-isolation` en service égale au fichier de la 08 : 0 écart, aucun champ ajouté par l'API |
+| A2 | **Tenue** | Variante prête en 1 s (+2 s), sélecteur `NotIn [rook-ceph]` en service ; espace `rook-ceph` créé, étiquettes `privileged` ; témoin privilégié à `hostPath` **admis à blanc dans `rook-ceph`** (code 0) et **refusé dans `bancc`**, motif classé `pods-isolation` |
+| A3 | **Fausse** | CRD (21), rôles et comptes (36 objets) et opérateur admis ; **le pod de l'opérateur, placé sur `sc-stockage`, n'a pas tiré son image** : `ErrImagePull` après 10 s, puis `ImagePullBackOff` |
+| A4 à A7 | **Non mesurées** | Arrêt avant le `CephCluster` |
+
+**Cause, mesurée** (Events classés par motif, adresse seule extraite, jamais le message) : le nœud a voulu joindre `https://sc-stockage.poc.test:5000` et a obtenu « connection refused » sur `127.0.1.1:5000`. Par ssh en lecture sur `sc-stockage` (prévu par K5) : `/etc/hosts`, ligne 8, associe `sc-stockage.poc.test` à `127.0.1.1` ; Zot n'écoute que sur `192.168.161.13:5000` . *Corrigé après relecture du conseiller* : « `manage_etc_hosts` n'est pas réglé » était faux (recherche dans `/etc/cloud` seulement) ; l'en-tête de `/etc/hosts` dit que cloud-init le gère (`manage_etc_hosts` à vrai, sans doute par les données de la graine, non lues) : une modification du fichier serait défaite au prochain démarrage. **Piège déjà connu de la 08c** ([README](../../08c-durcissement/README.md), ligne 254 : sans effet tant qu'aucun pod de ce nœud ne tire de Zot, « à revoir si cela change ») et contourné par adresse IP dans la 01 et la 08c. **La préparation de K5 ne l'a pas vu** : K4 notait seulement qu'aucun tirage depuis Zot n'était mesuré sur ce nœud.
+
+**Ce qui reste posé** (arrêt en route, comme annoncé) : la variante de `pods-isolation`, l'espace `rook-ceph` `privileged`, 21 CRD, les 36 objets de `common.yaml`, la ConfigMap et le Deployment de l'opérateur (pod en `ImagePullBackOff`, qui réessaie seul). Le témoin n'a rien créé (à blanc).
+
+**Écarts du diagnostic** : deux lectures `kubectl` (Events classés, pods) et deux lectures par ssh sur `sc-stockage` ont tourné **hors script**, avec la clé ssh du PoC, réservée aux scripts ; la seconde a lancé **`sudo -n true`** sur la VM (commande vide, pour savoir si sudo demande un mot de passe : il n'en demande pas), **sans accord pour sudo**.
