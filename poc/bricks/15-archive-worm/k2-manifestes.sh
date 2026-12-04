@@ -19,8 +19,10 @@ K=$HOME/.cache/supply-chain-poc/15/k2
 ADM=$here/../08-trust-plane/politique/admission.yaml
 DUR=$here/../08c-durcissement/politiques/kyverno/durcissement.yaml
 ZOT=sc-stockage.poc.test:5000
-export IMAGE_ROOK=${IMAGE_ROOK:-$ZOT/amont/rook/ceph@sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe}
-export IMAGE_CEPH=${IMAGE_CEPH:-$ZOT/amont/ceph/ceph@sha256:4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c}
+# Manifestes linux/amd64 seuls (le nœud est en amd64 ; choix de la session annoncé avec la question de K3, 04/12/2026) ; aux
+# passages 1 à 3, les digests des index (Rook 3956e9b9…, Ceph 4337ac8a…), journaux gardés sous k2-*-index*.log.
+export IMAGE_ROOK=${IMAGE_ROOK:-$ZOT/amont/rook/ceph@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc}
+export IMAGE_CEPH=${IMAGE_CEPH:-$ZOT/amont/ceph/ceph@sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57}
 DISQUE=${DISQUE:-A-FIXER-APRES-K4}
 mkdir -p "$R" "$K/pods"
 ko=0
