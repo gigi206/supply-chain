@@ -1,6 +1,6 @@
 # Entrées `file` hors des sources : cadrage et prédictions
 
-Écrit le 2026-12-04 après 20:33Z, avant tout code. Décision du propriétaire : « Oui, corrige-le », en réponse à « Je corrige le
+Écrit le 2026-12-04, entre le commit `34ba5e5b` (20:33:07Z) et son propre commit `a04b4354` (20:40:37Z), avant tout code. Décision du propriétaire : « Oui, corrige-le », en réponse à « Je corrige le
 trou npm « file: hors projet » (refus, comme Hermeto) ? ». Constat : [verdicts-mandataire.md](verdicts-mandataire.md),
 section « Constat hors périmètre ».
 
@@ -23,7 +23,7 @@ section « Constat hors périmètre ».
 - **`closure read`** appelle les lecteurs directement (`cmd/closure/read.go`), pas `closure.Read`.
 - **Base des chemins** : toutes les entrées `file` sont relatives au dossier du verrou. C'est vrai pour npm (`resolved`),
   pour yarn 1 (déjà confiné à ce dossier) et pour Python (`uv` source `path`, `poetry` source `file`).
-- **Formes mesurées sur Hermeto 0.64.0** (avant 20:40Z), par un verrou d'une entrée dans `sub/` :
+- **Formes mesurées sur Hermeto 0.64.0** (avant 20:40:37Z), par un verrou d'une entrée dans `sub/` :
   - **admises** (code 0) : `file:x-1.0.0.tgz`, `file:../hors/…` (encore dans la racine), `file:~/…`,
     `file:%2e%2e/hors/…`, `file:..%2fhors/…`, `file:..\hors\…` ; Hermeto les prend au pied de la lettre, comme des noms dans
     la racine ;

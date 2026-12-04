@@ -152,4 +152,18 @@ func TestReadFileEntries(t *testing.T) {
 	if _, err := Read(src, []lockfiles.Package{{Type: "uv", Path: "p"}}); err == nil || !strings.Contains(err.Error(), "outside the sources") {
 		t.Errorf("uv path outside the root: %v", err)
 	}
+	// poetry (no corpus lockfile carries a file source): admitted in the root, refused outside
+	for url, admitted := range map[string]bool{"dist/a-1.0.tar.gz": true, "../../hors/a-1.0.tar.gz": false, "/etc/passwd": false} {
+		src := t.TempDir()
+		os.MkdirAll(filepath.Join(src, "p"), 0o755)
+		os.WriteFile(filepath.Join(src, "p", "poetry.lock"), []byte("[[package]]\nname = \"a\"\nversion = \"1.0\"\n"+
+			"files = []\n\n[package.source]\ntype = \"file\"\nurl = \""+url+"\"\n\n[metadata]\nlock-version = \"2.0\"\n"), 0o644)
+		_, err := Read(src, []lockfiles.Package{{Type: "poetry", Path: "p"}})
+		if admitted && err != nil {
+			t.Errorf("poetry %s refused: %v", url, err)
+		}
+		if !admitted && (err == nil || !(strings.Contains(err.Error(), "outside the sources") || strings.Contains(err.Error(), "plain relative form"))) {
+			t.Errorf("poetry %s: %v", url, err)
+		}
+	}
 }
