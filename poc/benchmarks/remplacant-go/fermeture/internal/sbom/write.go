@@ -54,9 +54,9 @@ func spdxLicense(l []string) (string, string) {
 	case len(l) == 1 && IsExpression(l[0]):
 		return l[0], ""
 	case len(l) == 1:
-		return "NOASSERTION", "licence déclarée hors de la forme SPDX : " + l[0]
+		return "NOASSERTION", "declared license not in SPDX form: " + l[0]
 	}
-	return "NOASSERTION", "licences déclarées, sens de la liste non établi : " + strings.Join(l, " ; ")
+	return "NOASSERTION", "declared licenses, meaning of the list not established: " + strings.Join(l, "; ")
 }
 
 // CycloneDX writes the SBOM as CycloneDX 1.6, byte for byte like the oracle for what it writes, plus the scope and
@@ -89,8 +89,8 @@ func (m *Model) CycloneDX() []byte {
 	if comps == nil {
 		comps = []any{}
 	}
-	meta := value.Of("component", value.Of("type", "application", "name", m.Name, "bom-ref", "racine"),
-		"tools", value.Of("components", []any{value.Of("type", "application", "name", "fermeture")}),
+	meta := value.Of("component", value.Of("type", "application", "name", m.Name, "bom-ref", "root"),
+		"tools", value.Of("components", []any{value.Of("type", "application", "name", "closure")}),
 		"properties", properties(m.Head))
 	b := value.Of("bomFormat", "CycloneDX", "specVersion", "1.6", "version", 1, "metadata", meta, "components", comps)
 	if len(m.Links) > 0 {
@@ -98,7 +98,7 @@ func (m *Model) CycloneDX() []byte {
 		for _, l := range m.Links {
 			from := l.From
 			if from == "" {
-				from = "racine"
+				from = "root"
 			}
 			if !common.A(dep[from], l.To) {
 				dep[from] = append(dep[from], l.To)
@@ -141,14 +141,14 @@ var spdxRelation = map[string]struct {
 // SPDX writes the SBOM as SPDX 2.3 (JSON). The scope of each edge is a relationship type there; the creation date
 // comes from SOURCE_DATE_EPOCH when it is given (date), otherwise from the clock.
 func (m *Model) SPDX(date time.Time) []byte {
-	ids := map[string]string{"": "SPDXRef-racine"}
+	ids := map[string]string{"": "SPDXRef-root"}
 	h := sha256.New()
 	for i, c := range m.Components {
-		ids[c.Ref] = "SPDXRef-Paquet-" + strconv.Itoa(i+1)
+		ids[c.Ref] = "SPDXRef-Package-" + strconv.Itoa(i+1)
 		h.Write([]byte(c.Ref + "\n"))
 	}
-	space := "https://spdx.invalid/fermeture/" + clean(m.Name) + "-" + hex.EncodeToString(h.Sum(nil))[:16]
-	packages := []any{value.Of("SPDXID", "SPDXRef-racine", "name", m.Name, "downloadLocation", "NOASSERTION", "filesAnalyzed", false,
+	space := "https://spdx.invalid/closure/" + clean(m.Name) + "-" + hex.EncodeToString(h.Sum(nil))[:16]
+	packages := []any{value.Of("SPDXID", "SPDXRef-root", "name", m.Name, "downloadLocation", "NOASSERTION", "filesAnalyzed", false,
 		"licenseConcluded", "NOASSERTION", "licenseDeclared", "NOASSERTION", "copyrightText", "NOASSERTION",
 		"primaryPackagePurpose", "APPLICATION")}
 	for _, c := range m.Components {
@@ -184,14 +184,14 @@ func (m *Model) SPDX(date time.Time) []byte {
 			notes = append(notes, p[0]+"="+p[1])
 		}
 		if c.Scope != "" {
-			notes = append(notes, "portee="+c.Scope)
+			notes = append(notes, "scope="+c.Scope)
 		}
 		if len(notes) > 0 {
 			o.Add("comment", strings.Join(notes, "\n"))
 		}
 		packages = append(packages, o)
 	}
-	rels := []any{value.Of("spdxElementId", "SPDXRef-DOCUMENT", "relationshipType", "DESCRIBES", "relatedSpdxElement", "SPDXRef-racine")}
+	rels := []any{value.Of("spdxElementId", "SPDXRef-DOCUMENT", "relationshipType", "DESCRIBES", "relatedSpdxElement", "SPDXRef-root")}
 	for _, l := range m.Links {
 		r := spdxRelation[l.Scope]
 		from, to := ids[l.From], ids[l.To]
@@ -204,7 +204,7 @@ func (m *Model) SPDX(date time.Time) []byte {
 			o = value.Of("spdxElementId", to, "relationshipType", r.kind, "relatedSpdxElement", from)
 		}
 		if l.Scope == lockfiles.Pair {
-			o.Add("comment", "dépendance de pair (peerDependencies)")
+			o.Add("comment", "peer dependency (peerDependencies)")
 		}
 		rels = append(rels, o)
 	}
@@ -213,12 +213,12 @@ func (m *Model) SPDX(date time.Time) []byte {
 		head = append(head, p[0]+"="+p[1])
 	}
 	if m.NoTarget > 0 {
-		head = append(head, "supply-chain:aretes-sans-composant="+strconv.Itoa(m.NoTarget))
+		head = append(head, "supply-chain:edges-without-component="+strconv.Itoa(m.NoTarget))
 	}
 	doc := value.Of("spdxVersion", "SPDX-2.3", "dataLicense", "CC0-1.0", "SPDXID", "SPDXRef-DOCUMENT", "name", m.Name,
 		"documentNamespace", space,
-		"creationInfo", value.Of("created", date.UTC().Format("2006-01-02T15:04:05Z"), "creators", []any{"Tool: fermeture"}, "comment", strings.Join(head, "\n")),
-		"documentDescribes", []any{"SPDXRef-racine"},
+		"creationInfo", value.Of("created", date.UTC().Format("2006-01-02T15:04:05Z"), "creators", []any{"Tool: closure"}, "comment", strings.Join(head, "\n")),
+		"documentDescribes", []any{"SPDXRef-root"},
 		"packages", packages, "relationships", rels)
 	return append(jsonstrict.Marshal(doc, jsonstrict.Options{Indent: 1}), '\n')
 }
@@ -228,7 +228,7 @@ var reNonID = regexp.MustCompile(`[^A-Za-z0-9.\-]`)
 func clean(s string) string {
 	s = reNonID.ReplaceAllString(s, "-")
 	if s == "" {
-		return "projet"
+		return "project"
 	}
 	return s
 }

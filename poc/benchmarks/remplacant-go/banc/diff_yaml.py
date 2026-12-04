@@ -95,6 +95,12 @@ def oracle(t):
         return {"autre": f"{type(e).__name__}: {e}"}
 
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import traduction  # noqa: E402
+
+CLES_SONDE = {"file": "fichier", "refusal": "refus", "value": "valeur", "default": "defaut", "other": "autre"}
+
+
 if __name__ == "__main__":
     sonde, travail = sys.argv[1], pathlib.Path(sys.argv[2])
     n_alt = int(sys.argv[3]) if len(sys.argv) > 3 else 100
@@ -126,13 +132,17 @@ if __name__ == "__main__":
     assert len(go) == len(textes)
     egaux = ecarts = refus_deux = msg_diff = 0
     for t, q, g in zip(textes, quoi, go):
-        g = {k: v for k, v in g["d"]}
+        g = {CLES_SONDE.get(k, k): v for k, v in g["d"]}  # clés de la sonde, passées en anglais
         g = {k: (v if k != "ok" else v) for k, v in g.items()}
         o = oracle(t)
         if "ok" in o and "ok" in g and o["ok"] == g["ok"]:
             egaux += 1
         elif "refus" in o and "refus" in g:
             refus_deux += 1
+            try:
+                o["refus"] = traduction.message(o["refus"])
+            except traduction.Intraduisible:
+                pass
             if o["refus"] != g["refus"]:
                 msg_diff += 1
                 if msg_diff <= 10:

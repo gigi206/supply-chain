@@ -2,14 +2,14 @@
 // checks each file against the lockfile, writes the SBOMs (CycloneDX 1.6, SPDX 2.3) with edges, scope and declared
 // licenses, and prepares the offline build environment.
 //
-// Subcommands (the usage text below is still French):
+// Subcommands:
 //
-//	fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]
-//	fermeture proposer <sources> '<paquets>' [--cache dossier]
-//	fermeture deballer <sortie> <dossier>
-//	fermeture env <sortie> <dossier-de-travail> [--format sh|json]
-//	fermeture injecter <sortie> <sources> '<paquets>'
-//	fermeture lire <sources> '<paquets>'
+//	closure fetch <sources> <output> '<packages>' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir]
+//	closure propose <sources> '<packages>' [--cache dir]
+//	closure unpack <output> <dir>
+//	closure env <output> <work-dir> [--format sh|json]
+//	closure inject <output> <sources> '<packages>'
+//	closure read <sources> '<packages>'
 package main
 
 import (
@@ -23,12 +23,12 @@ func main() {
 		os.Exit(64)
 	}
 	commands := map[string]func([]string) int{
-		"lire":     cmdRead,
-		"fermer":   cmdFetch,
-		"proposer": cmdPropose,
-		"deballer": cmdUnpack,
-		"env":      cmdEnv,
-		"injecter": cmdInject,
+		"read":    cmdRead,
+		"fetch":   cmdFetch,
+		"propose": cmdPropose,
+		"unpack":  cmdUnpack,
+		"env":     cmdEnv,
+		"inject":  cmdInject,
 	}
 	c, ok := commands[os.Args[1]]
 	if !ok {
@@ -39,11 +39,11 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, `usage :
-  fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]
-  fermeture proposer <sources> '<paquets>' [--cache dossier]
-  fermeture deballer <sortie> <dossier>
-  fermeture env <sortie> <dossier-de-travail> [--format sh|json]
-  fermeture injecter <sortie> <sources> '<paquets>'
-  fermeture lire <sources> '<paquets>'`)
+	fmt.Fprintln(os.Stderr, `usage:
+  closure fetch <sources> <output> '<packages>' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir]
+  closure propose <sources> '<packages>' [--cache dir]
+  closure unpack <output> <dir>
+  closure env <output> <work-dir> [--format sh|json]
+  closure inject <output> <sources> '<packages>'
+  closure read <sources> '<packages>'`)
 }

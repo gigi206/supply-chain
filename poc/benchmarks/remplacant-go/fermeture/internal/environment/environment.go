@@ -32,7 +32,7 @@ func (e *Environment) place(k, v string) { e.Variables = append(e.Variables, [2]
 
 // ReadClosure reads closure.json: files written, with address and sha256.
 func ReadClosure(output string) ([]File, error) {
-	t, err := common.Text(filepath.Join(output, "fermeture.json"))
+	t, err := common.Text(filepath.Join(output, "closure.json"))
 	if err != nil {
 		return nil, err
 	}
@@ -40,18 +40,18 @@ func ReadClosure(output string) ([]File, error) {
 	if err != nil {
 		return nil, err
 	}
-	d, err := common.IsDict(v, "fermeture.json")
+	d, err := common.IsDict(v, "closure.json")
 	if err != nil {
 		return nil, err
 	}
-	l, _ := d.Get("fichiers").([]any)
+	l, _ := d.Get("files").([]any)
 	var r []File
 	for _, x := range l {
 		o, ok := x.(*value.Object)
 		if !ok {
-			return nil, common.Refuse("fermeture.json : fichier illisible")
+			return nil, common.Refuse("closure.json: unreadable file")
 		}
-		c, _ := o.Get("chemin").(string)
+		c, _ := o.Get("path").(string)
 		u, _ := o.Get("url").(string)
 		s, _ := o.Get("sha256").(string)
 		if _, err := closure.SafeRel(c); err != nil {
@@ -66,10 +66,10 @@ func ReadClosure(output string) ([]File, error) {
 func recheck(output string, f File) ([]byte, error) {
 	b, err := os.ReadFile(filepath.Join(output, "deps", filepath.FromSlash(f.Path)))
 	if err != nil {
-		return nil, common.Refuse("%s : %v", f.Path, err)
+		return nil, common.Refuse("%s: %v", f.Path, err)
 	}
 	if digest.SHA256(b) != f.SHA256 {
-		return nil, common.Refuse("%s : sha256 différent de fermeture.json", f.Path)
+		return nil, common.Refuse("%s: sha256 differs from closure.json", f.Path)
 	}
 	return b, nil
 }
@@ -93,7 +93,7 @@ func Prepare(output, work string) (*Environment, error) {
 		return nil, err
 	}
 	if es, err := os.ReadDir(work); err == nil && len(es) > 0 {
-		return nil, common.Refuse("dossier de travail non vide")
+		return nil, common.Refuse("work directory not empty")
 	}
 	if err := os.MkdirAll(work, 0o755); err != nil {
 		return nil, err
@@ -118,14 +118,14 @@ func Prepare(output, work string) (*Environment, error) {
 		e.place("GOTOOLCHAIN", "local")
 		e.place("GOMODCACHE", filepath.Join(work, "go", "mod"))
 		e.place("GOCACHE", filepath.Join(work, "go", "cache"))
-		e.place("GOPATH", filepath.Join(work, "go", "chemin"))
+		e.place("GOPATH", filepath.Join(work, "go", "path"))
 	}
 	if famSet["npm"] || famSet["npm-url"] {
 		e.place("npm_config_offline", "true")
 		e.place("npm_config_audit", "false")
 		e.place("npm_config_fund", "false")
 		e.place("npm_config_cache", filepath.Join(work, "npm", "cache"))
-		e.Uncovered = append(e.Uncovered, "npm : les verrous sont à réécrire par « fermeture injecter » (package-lock et yarn 1) ; pnpm et yarn 2+ non couverts")
+		e.Uncovered = append(e.Uncovered, "npm: the lockfiles must be rewritten by \"closure inject\" (package-lock and yarn 1); pnpm and yarn 2+ not covered")
 	}
 	if famSet["pip"] {
 		e.place("PIP_NO_INDEX", "1")
@@ -141,7 +141,7 @@ func Prepare(output, work string) (*Environment, error) {
 		e.place("BUNDLE_CACHE_PATH", filepath.Join(deps, "gem"))
 		e.place("BUNDLE_FROZEN", "true")
 		e.place("BUNDLE_DISABLE_SHARED_GEMS", "true")
-		e.Uncovered = append(e.Uncovered, "bundler : variables écrites, construction hors réseau non mesurée")
+		e.Uncovered = append(e.Uncovered, "bundler: variables written, offline build not measured")
 	}
 	if famSet["maven"] {
 		if err := mavenSettings(output, work, e); err != nil {
@@ -162,9 +162,9 @@ func Prepare(output, work string) (*Environment, error) {
 		e.place("GIT_CONFIG_NOSYSTEM", "1")
 		e.Written = append(e.Written, filepath.Join(work, "git"))
 	}
-	for _, x := range []string{"composer", "conan", "conan-sources", "cmake", "meson", "fichiers", "rpm"} {
+	for _, x := range []string{"composer", "conan", "conan-sources", "cmake", "meson", "files", "rpm"} {
 		if famSet[x] {
-			e.Uncovered = append(e.Uncovered, x+" : fichiers contrôlés sous deps/"+x+", aucun réglage de gestionnaire écrit")
+			e.Uncovered = append(e.Uncovered, x+": verified files under deps/"+x+", no package-manager settings written")
 		}
 	}
 	sort.Strings(e.Uncovered)

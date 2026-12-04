@@ -37,12 +37,12 @@ type Result struct {
 var scopeTypes = map[string]bool{"npm": true, "yarn": true, "pnpm": true, "composer": true, "poetry": true, "pipfile": true}
 
 // Fetch follows fermer from fermer.py: reading, verified downloads, hidden crates, conan sources, go.mod files of the graph,
-// Go vendor/, git references; then bom.json (CycloneDX 1.6), bom.spdx.json (SPDX 2.3), fermeture.json and the
+// Go vendor/, git references; then bom.json (CycloneDX 1.6), bom.spdx.json (SPDX 2.3), closure.json and the
 // Maven checksums.
 func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result, error) {
 	src = common.Resolve(src)
 	if es, err := os.ReadDir(output); err == nil && len(es) > 0 {
-		return nil, common.Refuse("sortie non vide")
+		return nil, common.Refuse("output not empty")
 	}
 	if err := os.MkdirAll(output, 0o755); err != nil {
 		return nil, err
@@ -127,7 +127,7 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	sort.Strings(notes)
 	var missing []string
 	for _, rel := range notes {
-		missing = append(missing, rel+" : "+f.GitNotes[rel])
+		missing = append(missing, rel+": "+f.GitNotes[rel])
 	}
 	missing = append(missing, f.Missing...)
 	refusedEntries := append([]RefusedEntry(nil), f.RefusedEntries...)
@@ -165,44 +165,44 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		return nil, err
 	}
 	fj := f.report(nMods, refs, vendored, vendOrder)
-	if err := os.WriteFile(filepath.Join(output, "fermeture.json"), append(jsonstrict.Marshal(fj, jsonstrict.Options{Indent: 1}), '\n'), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(output, "closure.json"), append(jsonstrict.Marshal(fj, jsonstrict.Options{Indent: 1}), '\n'), 0o644); err != nil {
 		return nil, err
 	}
 	if s := MavenChecksums(f.sortedFiles()); s != "" {
-		if err := os.MkdirAll(filepath.Join(output, "maven-sommes"), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Join(output, "maven-checksums"), 0o755); err != nil {
 			return nil, err
 		}
-		if err := os.WriteFile(filepath.Join(output, "maven-sommes", "checksums.sha256"), []byte(s), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(output, "maven-checksums", "checksums.sha256"), []byte(s), 0o644); err != nil {
 			return nil, err
 		}
 	}
 	return &Result{F: f, Completed: doneSet, Model: m}, nil
 }
 
-// report writes fermeture.json: files (address, size, sha256, proof), refusals, go.mod, then git references,
+// report writes closure.json: files (address, size, sha256, proof), refusals, go.mod, then git references,
 // git notes, vendor/ and settings when they are not empty.
 func (f *Closure) report(nMods int, refs *value.Object, vendored map[string]VendorSummary, vendOrder []string) *value.Object {
 	var fs []any
 	for _, x := range f.sortedFiles() {
-		fs = append(fs, value.Of("chemin", x.Path, "url", x.URL, "taille", x.Size, "sha256", x.SHA256,
-			"preuve", value.List(x.Proof), "purls", value.List(x.Purls)))
+		fs = append(fs, value.Of("path", x.Path, "url", x.URL, "size", x.Size, "sha256", x.SHA256,
+			"proof", value.List(x.Proof), "purls", value.List(x.Purls)))
 	}
 	if fs == nil {
 		fs = []any{}
 	}
 	refusals := append([]RefusalPurl(nil), f.Refusal...)
 	key := func(r RefusalPurl) string {
-		return "{'purl': " + pyrepr.Str(r.Purl) + ", 'raison': " + pyrepr.Str(r.Reason) + "}"
+		return "{'purl': " + pyrepr.Str(r.Purl) + ", 'reason': " + pyrepr.Str(r.Reason) + "}"
 	}
 	sort.SliceStable(refusals, func(i, j int) bool { return key(refusals[i]) < key(refusals[j]) })
 	var rs []any
 	for _, r := range refusals {
-		rs = append(rs, value.Of("purl", r.Purl, "raison", r.Reason))
+		rs = append(rs, value.Of("purl", r.Purl, "reason", r.Reason))
 	}
 	if rs == nil {
 		rs = []any{}
 	}
-	o := value.Of("fichiers", fs, "refus", rs, "go.mod", nMods)
+	o := value.Of("files", fs, "refused", rs, "go.mod", nMods)
 	if refs.Len() > 0 {
 		o.Add("references", refs)
 	}
@@ -222,12 +222,12 @@ func (f *Closure) report(nMods int, refs *value.Object, vendored map[string]Vend
 		v := value.NewObject()
 		for _, k := range vendOrder {
 			r := vendored[k]
-			v.Add(k, value.Of("modules", r.Modules, "comparés", r.Compares, "identiques", r.Identical, "écarts", r.Diffs, "refusés", r.RefusedCount))
+			v.Add(k, value.Of("modules", r.Modules, "compared", r.Compares, "identical", r.Identical, "diffs", r.Diffs, "refused", r.RefusedCount))
 		}
 		o.Add("vendor", v)
 	}
 	if rj := f.Settings.JSON(); rj.Len() > 0 {
-		o.Add("reglage", rj)
+		o.Add("settings", rj)
 	}
 	return o
 }
@@ -237,7 +237,7 @@ func (f *Closure) report(nMods int, refs *value.Object, vendored map[string]Vend
 func goEdges(doneSet []common.Entry, mods map[lockfiles.ModVer][]byte) []lockfiles.Edge {
 	versions := map[string][]string{}
 	for _, e := range doneSet {
-		if e.Type == "golang" && e.Source == "registre" && e.Version != nil {
+		if e.Type == "golang" && e.Source == "registry" && e.Version != nil {
 			versions[e.Name] = append(versions[e.Name], *e.Version)
 		}
 	}

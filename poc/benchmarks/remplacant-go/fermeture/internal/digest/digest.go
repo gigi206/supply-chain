@@ -50,7 +50,7 @@ func New(alg string) (hash.Hash, error) {
 	case "sha3_512":
 		return sha3.New512(), nil
 	}
-	return nil, common.Refuse("algorithme non prévu : %s", alg)
+	return nil, common.Refuse("unexpected algorithm: %s", alg)
 }
 
 // Hex returns the hexadecimal digest of b.
@@ -82,7 +82,7 @@ func H1Zip(b []byte) (string, error) {
 			continue
 		}
 		if _, ok := seen[f.Name]; ok {
-			return "", common.Refuse("archive Go à noms en double")
+			return "", common.Refuse("Go archive with duplicate names")
 		}
 		seen[f.Name] = f
 		names = append(names, f.Name)
@@ -92,12 +92,12 @@ func H1Zip(b []byte) (string, error) {
 	for _, n := range names {
 		r, err := seen[n].Open()
 		if err != nil {
-			return "", common.Refuse("archive Go illisible : %v", err)
+			return "", common.Refuse("unreadable Go archive: %v", err)
 		}
 		c, err := io.ReadAll(r)
 		r.Close()
 		if err != nil {
-			return "", common.Refuse("archive Go illisible : %v", err)
+			return "", common.Refuse("unreadable Go archive: %v", err)
 		}
 		fmt.Fprintf(s, "%s  %s\n", SHA256(c), n)
 	}
@@ -127,17 +127,17 @@ func Verify(b []byte, hs common.Digests) ([]string, error) {
 			return nil, err
 		}
 		if calc != x.Hex {
-			return nil, common.Refuse("empreinte %s fausse : attendu %s…, reçu %s…", x.Alg, prefix(x.Hex, 24), prefix(calc, 24))
+			return nil, common.Refuse("%s digest mismatch: expected %s…, got %s…", x.Alg, prefix(x.Hex, 24), prefix(calc, 24))
 		}
 		ok = append(ok, x.Alg)
 		strong = strong || Strong[x.Alg]
 	}
 	if !strong {
-		l := "aucune"
+		l := "none"
 		if len(ok) > 0 {
 			l = "['" + strings.Join(ok, "', '") + "']"
 		}
-		return nil, common.Refuse("aucune empreinte forte vérifiée (%s)", l)
+		return nil, common.Refuse("no strong digest verified (%s)", l)
 	}
 	return ok, nil
 }
@@ -164,13 +164,13 @@ func VerifyAmong(b []byte, values map[string][]string) (map[string]string, error
 			return nil, err
 		}
 		if !common.A(values[a], calc) {
-			return nil, common.Refuse("empreinte %s fausse : reçu %s…, aucune des %d admises", a, prefix(calc, 24), len(values[a]))
+			return nil, common.Refuse("%s digest mismatch: got %s…, none of the %d allowed", a, prefix(calc, 24), len(values[a]))
 		}
 		ok[a] = calc
 		strong = strong || Strong[a]
 	}
 	if !strong {
-		return nil, common.Refuse("aucune empreinte forte vérifiée")
+		return nil, common.Refuse("no strong digest verified")
 	}
 	return ok, nil
 }
@@ -180,13 +180,13 @@ func VerifyAmong(b []byte, values map[string][]string) (map[string]string, error
 func NugetUnsigned(b []byte) ([]byte, error) {
 	e := bytes.LastIndex(b, []byte("PK\x05\x06"))
 	if e < 0 || len(b)-e < 22 {
-		return nil, common.Refuse("nupkg : fin de répertoire absente")
+		return nil, common.Refuse("nupkg: end of central directory missing")
 	}
 	le := binary.LittleEndian
 	disk, cdDisk, nHere, n := le.Uint16(b[e+4:]), le.Uint16(b[e+6:]), le.Uint16(b[e+8:]), le.Uint16(b[e+10:])
 	cdSize, cdStart, lcom := le.Uint32(b[e+12:]), le.Uint32(b[e+16:]), le.Uint16(b[e+20:])
 	if n == 0xFFFF || cdStart == 0xFFFFFFFF || disk != 0 || cdDisk != 0 || nHere != n || int(cdStart)+int(cdSize) != e {
-		return nil, common.Refuse("nupkg : forme non prévue (zip64, multidisque ou répertoire décalé)")
+		return nil, common.Refuse("nupkg: unexpected form (zip64, multi-disk or offset directory)")
 	}
 	type rec struct {
 		i, l int
@@ -197,11 +197,11 @@ func NugetUnsigned(b []byte) ([]byte, error) {
 	i := int(cdStart)
 	for k := 0; k < int(n); k++ {
 		if i+46 > len(b) || string(b[i:i+4]) != "PK\x01\x02" {
-			return nil, common.Refuse("nupkg : répertoire illisible")
+			return nil, common.Refuse("nupkg: unreadable central directory")
 		}
 		ln, lx, lc := int(le.Uint16(b[i+28:])), int(le.Uint16(b[i+30:])), int(le.Uint16(b[i+32:]))
 		if i+46+ln > len(b) {
-			return nil, common.Refuse("nupkg : zip tronqué")
+			return nil, common.Refuse("nupkg: truncated zip")
 		}
 		recs = append(recs, rec{i, 46 + ln + lx + lc, string(b[i+46 : i+46+ln]), int(le.Uint32(b[i+42:]))})
 		i += 46 + ln + lx + lc
@@ -216,16 +216,16 @@ func NugetUnsigned(b []byte) ([]byte, error) {
 		return b, nil
 	}
 	if len(sig) > 1 {
-		return nil, common.Refuse("nupkg : deux signatures")
+		return nil, common.Refuse("nupkg: two signatures")
 	}
 	lr, off := sig[0].l, sig[0].off
 	if off+30 > len(b) || string(b[off:off+4]) != "PK\x03\x04" {
-		return nil, common.Refuse("nupkg : en-tête local de la signature illisible")
+		return nil, common.Refuse("nupkg: unreadable local header of the signature")
 	}
 	sizeC := int(le.Uint32(b[off+18:]))
 	ln, lx := int(le.Uint16(b[off+26:])), int(le.Uint16(b[off+28:]))
 	if off+30+ln+lx+sizeC != int(cdStart) {
-		return nil, common.Refuse("nupkg : la signature n'est pas la dernière entrée")
+		return nil, common.Refuse("nupkg: the signature is not the last entry")
 	}
 	lg := int(cdStart) - off
 	r := append([]byte(nil), b[:off]...)
@@ -234,7 +234,7 @@ func NugetUnsigned(b []byte) ([]byte, error) {
 			continue
 		}
 		if x.off > off {
-			return nil, common.Refuse("nupkg : entrée après la signature")
+			return nil, common.Refuse("nupkg: entry after the signature")
 		}
 		r = append(r, b[x.i:x.i+x.l]...)
 	}

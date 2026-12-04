@@ -4,7 +4,7 @@ import "testing"
 
 func TestDuplicateKeyRefused(t *testing.T) {
 	if _, err := Unmarshal([]byte(`{"a": 1, "a": 2}`)); err == nil {
-		t.Fatal("clé en double acceptée")
+		t.Fatal("duplicate key accepted")
 	}
 }
 
@@ -16,6 +16,6 @@ func TestWriteLikePython(t *testing.T) {
 	}
 	expected := "{\n \"b\": [\n  1,\n  {\n   \"é\": \"x\\u0001\\\"<\"\n  }\n ],\n \"a\": {},\n \"c\": []\n}"
 	if s := string(Marshal(v, Options{Indent: 1})); s != expected {
-		t.Fatalf("écriture :\n%s", s)
+		t.Fatalf("write:\n%s", s)
 	}
 }

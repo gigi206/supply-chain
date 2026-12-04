@@ -19,7 +19,7 @@ import (
 // ErrDuplicate is returned for a duplicate key; the message is the oracle's.
 type ErrDuplicate struct{ Key string }
 
-func (e ErrDuplicate) Error() string { return "clé JSON en double : " + reprKey(e.Key) }
+func (e ErrDuplicate) Error() string { return "duplicate JSON key: " + reprKey(e.Key) }
 
 func reprKey(s string) string {
 	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
@@ -31,7 +31,7 @@ func reprKey(s string) string {
 // Unmarshal decodes b; any form error is returned (the caller turns it into a refusal).
 func Unmarshal(b []byte) (any, error) {
 	if !utf8.Valid(b) {
-		return nil, errors.New("JSON illisible : UTF-8 invalide")
+		return nil, errors.New("unreadable JSON: invalid UTF-8")
 	}
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.UseNumber()
@@ -40,7 +40,7 @@ func Unmarshal(b []byte) (any, error) {
 		return nil, err
 	}
 	if _, err := d.Token(); err != io.EOF {
-		return nil, errors.New("JSON illisible : données en trop")
+		return nil, errors.New("unreadable JSON: extra data")
 	}
 	return v, nil
 }
@@ -48,7 +48,7 @@ func Unmarshal(b []byte) (any, error) {
 func valueOf(d *json.Decoder) (any, error) {
 	t, err := d.Token()
 	if err != nil {
-		return nil, fmt.Errorf("JSON illisible : %v", err)
+		return nil, fmt.Errorf("unreadable JSON: %v", err)
 	}
 	switch x := t.(type) {
 	case json.Delim:
@@ -58,11 +58,11 @@ func valueOf(d *json.Decoder) (any, error) {
 			for d.More() {
 				k, err := d.Token()
 				if err != nil {
-					return nil, fmt.Errorf("JSON illisible : %v", err)
+					return nil, fmt.Errorf("unreadable JSON: %v", err)
 				}
 				ks, ok := k.(string)
 				if !ok {
-					return nil, errors.New("JSON illisible : clé non textuelle")
+					return nil, errors.New("unreadable JSON: non-string key")
 				}
 				v, err := valueOf(d)
 				if err != nil {
@@ -73,7 +73,7 @@ func valueOf(d *json.Decoder) (any, error) {
 				}
 			}
 			if _, err := d.Token(); err != nil {
-				return nil, fmt.Errorf("JSON illisible : %v", err)
+				return nil, fmt.Errorf("unreadable JSON: %v", err)
 			}
 			return o, nil
 		case '[':
@@ -86,18 +86,18 @@ func valueOf(d *json.Decoder) (any, error) {
 				l = append(l, v)
 			}
 			if _, err := d.Token(); err != nil {
-				return nil, fmt.Errorf("JSON illisible : %v", err)
+				return nil, fmt.Errorf("unreadable JSON: %v", err)
 			}
 			return l, nil
 		}
-		return nil, errors.New("JSON illisible : délimiteur inattendu")
+		return nil, errors.New("unreadable JSON: unexpected delimiter")
 	case json.Number:
 		s := string(x)
 		return value.Number{Text: s, Float: strings.ContainsAny(s, ".eE")}, nil
 	case string, bool, nil:
 		return x, nil
 	}
-	return nil, errors.New("JSON illisible : jeton inattendu")
+	return nil, errors.New("unreadable JSON: unexpected token")
 }
 
 // Options are the writing options: indent (0: one line, separators ", " and ": "), sorted keys.
@@ -195,7 +195,7 @@ func write(b *bytes.Buffer, v any, o Options, level int) {
 		ret(b, o, level)
 		b.WriteByte('}')
 	default:
-		panic(fmt.Sprintf("jsonstrict : type non prévu %T", v))
+		panic(fmt.Sprintf("jsonstrict: unexpected type %T", v))
 	}
 }
 

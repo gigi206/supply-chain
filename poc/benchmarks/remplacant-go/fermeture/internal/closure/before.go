@@ -18,7 +18,7 @@ import (
 // Gradle groups, flat npm names. Port of the functions of the same name in fermer.py.
 
 // DerivedPom is the reason given for a .pom missing from the maven-lockfile lockfile.
-const DerivedPom = ".pom absent du verrou (dérivé de l'artefact)"
+const DerivedPom = ".pom missing from the lockfile (derived from the artifact)"
 
 // hermetoRegistries: hosts whose package-lock archive takes Hermeto's flat name.
 var hermetoRegistries = map[string]bool{"registry.npmjs.org": true, "registry.yarnpkg.com": true}
@@ -80,7 +80,7 @@ func derivedPoms(es []common.Entry) ([]common.Entry, error) {
 	var r []common.Entry
 	for _, e := range es {
 		u := common.Val(e.URL)
-		if e.Type != "maven" || e.Source != "registre" || !strings.HasPrefix(u, "https://") || strings.HasSuffix(u, ".pom") {
+		if e.Type != "maven" || e.Source != "registry" || !strings.HasPrefix(u, "https://") || strings.HasSuffix(u, ".pom") {
 			continue
 		}
 		_, a, _ := strings.Cut(e.Name, "/")
@@ -93,7 +93,7 @@ func derivedPoms(es []common.Entry) ([]common.Entry, error) {
 			continue
 		}
 		urls[p] = true
-		x, err := common.NewEntry("maven", e.Name, e.Version, "registre", common.Opts{URL: common.S(p), Pattern: common.S(DerivedPom)})
+		x, err := common.NewEntry("maven", e.Name, e.Version, "registry", common.Opts{URL: common.S(p), Pattern: common.S(DerivedPom)})
 		if err != nil {
 			return nil, err
 		}
@@ -104,7 +104,7 @@ func derivedPoms(es []common.Entry) ([]common.Entry, error) {
 
 // NpmFlat follows npm_plat: flat path of a package-lock archive ("<name>-<version>.tgz", @ removed, / turned into -).
 func NpmFlat(e common.Entry) string {
-	if !e.Flat || e.Type != "npm" || e.Source != "registre" || !hermetoRegistries[common.URLSplit(common.Val(e.URL)).Host()] {
+	if !e.Flat || e.Type != "npm" || e.Source != "registry" || !hermetoRegistries[common.URLSplit(common.Val(e.URL)).Host()] {
 		return ""
 	}
 	v := "None"
@@ -138,7 +138,7 @@ func npmCollisions(es []common.Entry) map[string]string {
 			names = append(names, x[0]+" "+x[1])
 		}
 		sort.Strings(names)
-		r[p] = fmt.Sprintf("nom à plat de Hermeto partagé : %s (%s)", p, strings.Join(names, ", "))
+		r[p] = fmt.Sprintf("shared Hermeto flat name: %s (%s)", p, strings.Join(names, ", "))
 	}
 	return r
 }
@@ -194,12 +194,12 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 		u := common.Val(e.URL)
 		k := key{e.Name, common.Val(e.Version)}
 		switch {
-		case e.Type == "pypi" && e.Source == "registre" && !strings.HasPrefix(u, "https://files.pythonhosted.org/"):
+		case e.Type == "pypi" && e.Source == "registry" && !strings.HasPrefix(u, "https://files.pythonhosted.org/"):
 			if _, ok := by[k]; !ok {
 				order = append(order, k)
 			}
 			by[k] = append(by[k], e)
-		case e.Type == "pypi" && e.Source == "registre":
+		case e.Type == "pypi" && e.Source == "registry":
 			taken := retain(common.Unquote(u[strings.LastIndex(u, "/")+1:]), wheels, c)
 			if directs[k] == nil {
 				directs[k] = &direct{e: e}
@@ -214,7 +214,7 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 		}
 	}
 	pattern := func() *string {
-		return common.S(fmt.Sprintf("aucun fichier pour la cible %s %s", c.Python, c.Machine))
+		return common.S(fmt.Sprintf("no file for the target %s %s", c.Python, c.Machine))
 	}
 	if c != nil {
 		for _, k := range orderD {
@@ -232,7 +232,7 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 		l := by[k]
 		index := l[0].URL
 		if index != nil && *index != "https://pypi.org/simple" && *index != "https://pypi.org/simple/" {
-			return nil, common.Refuse("index non prévu : %s", *index)
+			return nil, common.Refuse("unexpected index: %s", *index)
 		}
 		wantedList := map[string]bool{}
 		for _, e := range l {
@@ -258,7 +258,7 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 		}
 		fs, ok := d.Get("files").([]any)
 		if !ok {
-			return nil, common.Refuse("index : files illisible")
+			return nil, common.Refuse("index: unreadable files")
 		}
 		type file struct{ name, url, sha string }
 		var with, taken []file
@@ -289,9 +289,9 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 		if len(taken) == 0 {
 			s := ""
 			if !wheels {
-				s = " (archives source seulement)"
+				s = " (source archives only)"
 			}
-			return nil, common.Refuse("%s %s : aucun fichier de l'index n'a une empreinte du verrou%s", k.name, k.ver, s)
+			return nil, common.Refuse("%s %s: no file of the index has a lockfile digest%s", k.name, k.ver, s)
 		}
 		for _, f := range taken {
 			x := l[0]
@@ -375,11 +375,11 @@ func moduleURL(b []byte, name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	j, err := common.IsDict(v, "module Gradle")
+	j, err := common.IsDict(v, "Gradle module")
 	if err != nil {
 		return "", err
 	}
-	unexpected := common.Refuse("module Gradle : forme non prévue (variants, files, name, url)")
+	unexpected := common.Refuse("Gradle module: unexpected form (variants, files, name, url)")
 	vs, ok := j.Get("variants").([]any)
 	if !ok {
 		return "", unexpected
@@ -412,7 +412,7 @@ func moduleURL(b []byte, name string) (string, error) {
 		}
 	}
 	if len(urls) != 1 {
-		return "", common.Refuse("module Gradle : %d adresses pour %s", len(urls), name)
+		return "", common.Refuse("Gradle module: %d URLs for %s", len(urls), name)
 	}
 	var u string
 	for x := range urls {
@@ -420,7 +420,7 @@ func moduleURL(b []byte, name string) (string, error) {
 	}
 	m := moduleForm.FindStringSubmatch(u)
 	if m == nil || m[1] == "." || m[1] == ".." || m[2] == "." || m[2] == ".." {
-		return "", common.Refuse("%s", truncRepr("module Gradle : adresse non prévue ", u, 200))
+		return "", common.Refuse("%s", truncRepr("Gradle module: unexpected URL ", u, 200))
 	}
 	return u, nil
 }

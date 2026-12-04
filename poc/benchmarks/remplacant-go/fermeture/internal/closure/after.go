@@ -31,14 +31,14 @@ import (
 // (no decoder in Go's standard library): stated refusal, known gap with the oracle.
 func locksIn(p string) ([]string, error) {
 	n := filepath.Base(p)
-	nonUTF8 := func() error { return common.Refuse("%s : Cargo.lock non UTF-8", n) }
+	nonUTF8 := func() error { return common.Refuse("%s: Cargo.lock not UTF-8", n) }
 	switch {
 	case strings.HasSuffix(n, ".tar.xz"):
-		return nil, common.Refuse("%s : xz non lu (aucun décodeur xz dans la bibliothèque standard de Go)", n)
+		return nil, common.Refuse("%s: xz not read (no xz decoder in the Go standard library)", n)
 	case strings.HasSuffix(n, ".tar.gz") || strings.HasSuffix(n, ".tgz") || strings.HasSuffix(n, ".tar.bz2"):
 		fh, err := os.Open(p)
 		if err != nil {
-			return nil, common.Refuse("%s : %v", n, err)
+			return nil, common.Refuse("%s: %v", n, err)
 		}
 		defer fh.Close()
 		var r io.Reader
@@ -47,7 +47,7 @@ func locksIn(p string) ([]string, error) {
 		} else {
 			z, err := gzip.NewReader(fh)
 			if err != nil {
-				return nil, common.Refuse("%s : %v", n, err)
+				return nil, common.Refuse("%s: %v", n, err)
 			}
 			r = z
 		}
@@ -59,12 +59,12 @@ func locksIn(p string) ([]string, error) {
 				return l, nil
 			}
 			if err != nil {
-				return nil, common.Refuse("%s : %v", n, err)
+				return nil, common.Refuse("%s: %v", n, err)
 			}
 			if h.Typeflag == tar.TypeReg && common.FinalName(h.Name) == "Cargo.lock" && h.Size < 1<<24 {
 				b, err := io.ReadAll(t)
 				if err != nil {
-					return nil, common.Refuse("%s : %v", n, err)
+					return nil, common.Refuse("%s: %v", n, err)
 				}
 				if !utf8.Valid(b) {
 					return nil, nonUTF8()
@@ -75,7 +75,7 @@ func locksIn(p string) ([]string, error) {
 	case strings.HasSuffix(n, ".zip"):
 		z, err := zip.OpenReader(p)
 		if err != nil {
-			return nil, common.Refuse("%s : %v", n, err)
+			return nil, common.Refuse("%s: %v", n, err)
 		}
 		defer z.Close()
 		var l []string
@@ -83,12 +83,12 @@ func locksIn(p string) ([]string, error) {
 			if common.FinalName(f.Name) == "Cargo.lock" && f.UncompressedSize64 < 1<<24 {
 				r, err := f.Open()
 				if err != nil {
-					return nil, common.Refuse("%s : %v", n, err)
+					return nil, common.Refuse("%s: %v", n, err)
 				}
 				b, err := io.ReadAll(r)
 				r.Close()
 				if err != nil {
-					return nil, common.Refuse("%s : %v", n, err)
+					return nil, common.Refuse("%s: %v", n, err)
 				}
 				if !utf8.Valid(b) {
 					return nil, nonUTF8()
@@ -123,10 +123,10 @@ func (f *Closure) hiddenCrates(doneSet []common.Entry) ([]common.Entry, error) {
 				if err != nil {
 					return nil, err
 				}
-				note := "crate du Cargo.lock de " + filepath.Base(p)
+				note := "crate from the Cargo.lock of " + filepath.Base(p)
 				for _, c := range l.Entries {
 					if c.Source == "local" {
-						c.Source, c.Pattern = "registre", common.S(common.Embedded)
+						c.Source, c.Pattern = "registry", common.S(common.Embedded)
 					}
 					c.Note = common.S(note)
 					r = append(r, c)
@@ -157,23 +157,23 @@ func (f *Closure) conanSources(doneSet []common.Entry) []common.Entry {
 		}
 		text, ok := tgzMember(b, "conandata.yml")
 		if !ok {
-			f.Missing = append(f.Missing, what+" : pas de conandata.yml, sources inconnues sans exécuter la recette")
+			f.Missing = append(f.Missing, what+": no conandata.yml, sources unknown without running the recipe")
 			continue
 		}
 		v, err := yamlstrict.Read(strings.ToValidUTF8(text, "�"))
 		if err != nil {
-			f.Missing = append(f.Missing, fmt.Sprintf("%s : conandata.yml illisible (%v), sources non fermées", what, err))
+			f.Missing = append(f.Missing, fmt.Sprintf("%s: unreadable conandata.yml (%v), sources not closed", what, err))
 			continue
 		}
 		d, _ := v.(*value.Object)
 		s, a := d.Lookup("sources")
 		if !a || s == nil {
-			f.Missing = append(f.Missing, what+" : conandata.yml sans sources, sources inconnues sans exécuter la recette")
+			f.Missing = append(f.Missing, what+": conandata.yml without sources, sources unknown without running the recipe")
 			continue
 		}
 		so, ok := s.(*value.Object)
 		if !ok || !so.A(version(e)) {
-			f.Missing = append(f.Missing, what+" : version absente des sources de conandata.yml, sources non fermées")
+			f.Missing = append(f.Missing, what+": version missing from the conandata.yml sources, sources not closed")
 			continue
 		}
 		var blocks []*value.Object
@@ -199,7 +199,7 @@ func (f *Closure) conanSources(doneSet []common.Entry) []common.Entry {
 			}
 		}
 		if len(blocks) == 0 {
-			f.Missing = append(f.Missing, what+" : aucune adresse de source lisible dans conandata.yml")
+			f.Missing = append(f.Missing, what+": no readable source URL in conandata.yml")
 		}
 		for _, x := range blocks {
 			var us []any
@@ -215,7 +215,7 @@ func (f *Closure) conanSources(doneSet []common.Entry) []common.Entry {
 				}
 			}
 			if !good {
-				f.Missing = append(f.Missing, what+" : adresse de source illisible")
+				f.Missing = append(f.Missing, what+": unreadable source URL")
 				continue
 			}
 			u := us[0].(string)
@@ -231,14 +231,14 @@ func (f *Closure) conanSources(doneSet []common.Entry) []common.Entry {
 			case string:
 				var err error
 				if h, err = common.HexDigest("sha256", strings.ToLower(sv)); err != nil {
-					pattern = common.S("sha256 illisible dans conandata.yml : " + common.ReprStr(pyrepr.Truncated(sv, 24)))
+					pattern = common.S("unreadable sha256 in conandata.yml: " + common.ReprStr(pyrepr.Truncated(sv, 24)))
 				}
 			case nil:
 				if x.A("commit") {
-					pattern = common.S("source git (commit) dans conandata.yml : non prévue")
+					pattern = common.S("git source (commit) in conandata.yml: unexpected")
 				}
 			default:
-				pattern = common.S("sha256 illisible dans conandata.yml")
+				pattern = common.S("unreadable sha256 in conandata.yml")
 			}
 			k := u + "\x00" + h.Key() + "\x00" + common.Val(pattern)
 			if seen[k] {
@@ -354,10 +354,10 @@ func (f *Closure) GoMods(src string, packages []lockfiles.Package) (int, map[loc
 					return
 				}
 				if digest.H1Mod(b) != mods[k] {
-					errs[i] = common.Refuse("go.mod de %s %s : empreinte fausse", k.Mod, k.Ver)
+					errs[i] = common.Refuse("go.mod of %s %s: digest mismatch", k.Mod, k.Ver)
 					return
 				}
-				if _, err := f.Write(GO+"/"+lockfiles.EscapePath(k.Mod)+"/@v/"+lockfiles.EscapePath(k.Ver)+".mod", b, u, []string{"h1", "métadonnées du graphe"}, nil); err != nil {
+				if _, err := f.Write(GO+"/"+lockfiles.EscapePath(k.Mod)+"/@v/"+lockfiles.EscapePath(k.Ver)+".mod", b, u, []string{"h1", "graph metadata"}, nil); err != nil {
 					errs[i] = err
 					return
 				}
@@ -485,11 +485,11 @@ func (f *Closure) GoVendor(src string, packages []lockfiles.Package) (map[string
 			if ver != "" {
 				v = ver
 			}
-			en, _ := common.NewEntry("golang", name, v, "fichier", common.Opts{Hashes: common.Digests{{Alg: "h1", Hex: "x"}}})
+			en, _ := common.NewEntry("golang", name, v, "file", common.Opts{Hashes: common.Digests{{Alg: "h1", Hex: "x"}}})
 			purl[x.m.pathname] = common.Purl(en)
 			if x.err != nil {
 				refusedList[x.m.pathname] = true
-				f.refuse(purl[x.m.pathname], "vendor/ : "+x.err.Error())
+				f.refuse(purl[x.m.pathname], "vendor/: "+x.err.Error())
 			} else {
 				arc[x.m.pathname] = x
 			}
@@ -537,14 +537,14 @@ func (f *Closure) GoVendor(src string, packages []lockfiles.Package) (map[string
 			}
 			li, _ := os.Lstat(p)
 			if !found || li.Mode()&os.ModeSymlink != 0 {
-				diffs[m] = append(diffs[m], "en trop : "+c)
+				diffs[m] = append(diffs[m], "extra: "+c)
 				continue
 			}
 			b, err := os.ReadFile(p)
 			if err == nil && digest.SHA256(b) == x.sha {
 				ident++
 			} else {
-				diffs[m] = append(diffs[m], "changé : "+c)
+				diffs[m] = append(diffs[m], "changed: "+c)
 			}
 		}
 		for _, m := range sortedKeys(arc) {
@@ -560,7 +560,7 @@ func (f *Closure) GoVendor(src string, packages []lockfiles.Package) (map[string
 						continue
 					}
 					if _, err := os.Stat(filepath.Join(vendored, filepath.FromSlash(m), filepath.FromSlash(c))); err != nil {
-						diffs[m] = append(diffs[m], "absent : "+m+"/"+c)
+						diffs[m] = append(diffs[m], "missing: "+m+"/"+c)
 					}
 				}
 			}
@@ -576,9 +576,9 @@ func (f *Closure) GoVendor(src string, packages []lockfiles.Package) (map[string
 			total += len(l)
 			p, ok := purl[m]
 			if !ok {
-				p = "vendor/ de " + key
+				p = "vendor/ of " + key
 			}
-			f.refuse(p, fmt.Sprintf("vendor/ ne suit pas l'archive contrôlée par go.sum : %d écarts (%s)", len(l), strings.Join(firsts(l, 3), " ; ")))
+			f.refuse(p, fmt.Sprintf("vendor/ does not match the verified archive from go.sum: %d diffs (%s)", len(l), strings.Join(firsts(l, 3), "; ")))
 		}
 		r[key] = VendorSummary{Modules: len(mods), Compares: len(arc), Identical: ident, Diffs: total, RefusedCount: len(diffs) + len(refusedList)}
 		order = append(order, key)
@@ -631,7 +631,7 @@ func (f *Closure) moduleContent(m vendorMod, root, src string, z map[lockfiles.M
 		d := common.Resolve(common.Join(root, m.target))
 		s := common.Resolve(src)
 		if d != s && !strings.HasPrefix(d, s+"/") {
-			return nil, common.Refuse("vendor/ : remplacement local hors des sources %s", m.target)
+			return nil, common.Refuse("vendor/: local replacement outside the sources %s", m.target)
 		}
 		err := filepath.Walk(d, func(p string, i os.FileInfo, err error) error {
 			if err != nil || !i.Mode().IsRegular() {
@@ -651,14 +651,14 @@ func (f *Closure) moduleContent(m vendorMod, root, src string, z map[lockfiles.M
 	}
 	h, ok := z[lockfiles.ModVer{Mod: name, Ver: ver}]
 	if !ok {
-		return nil, common.Refuse("sans empreinte d'archive dans go.sum")
+		return nil, common.Refuse("no archive digest in go.sum")
 	}
 	b, err := f.Net.Get("https://proxy.golang.org/"+lockfiles.EscapePath(name)+"/@v/"+lockfiles.EscapePath(ver)+".zip", "")
 	if err != nil {
 		return nil, err
 	}
 	if calc, err := digest.H1Zip(b); err != nil || calc != h {
-		return nil, common.Refuse("archive : empreinte h1 fausse")
+		return nil, common.Refuse("archive: h1 digest mismatch")
 	}
 	a, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
 	if err != nil {

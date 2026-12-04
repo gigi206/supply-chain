@@ -28,11 +28,11 @@ func TestUnpackCrate(t *testing.T) {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(filepath.Join(d, ".cargo-checksum.json")); !bytes.Contains(b, []byte(`"package": "abc"`)) || !bytes.Contains(b, []byte("src/lib.rs")) {
-		t.Fatalf("somme cargo : %s", b)
+		t.Fatalf("cargo checksum: %s", b)
 	}
-	for _, n := range []string{"x-1.0.0/../evade", "autre/fichier", "/abs"} {
+	for _, n := range []string{"x-1.0.0/../evade", "other/file", "/abs"} {
 		if err := unpackCrate(crate(n), "x-1.0.0", filepath.Join(t.TempDir(), "y"), "abc"); err == nil {
-			t.Errorf("membre %s accepté", n)
+			t.Errorf("member %s accepted", n)
 		}
 	}
 }

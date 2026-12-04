@@ -23,18 +23,18 @@ func main() {
 	output := json.NewEncoder(os.Stdout)
 	for _, f := range os.Args[1:] {
 		b, err := os.ReadFile(f)
-		line := map[string]any{"fichier": f}
+		line := map[string]any{"file": f}
 		switch {
 		case err != nil:
-			line["refus"] = err.Error()
+			line["refusal"] = err.Error()
 		case !utf8.Valid(b):
-			line["refus"] = "UTF-8 invalide"
+			line["refusal"] = "invalid UTF-8"
 		default:
 			v, err := tomlstrict.Read(string(b))
 			if err != nil {
-				line["refus"] = err.Error()
+				line["refusal"] = err.Error()
 			} else {
-				line["valeur"] = label(v)
+				line["value"] = label(v)
 			}
 		}
 		if err := output.Encode(line); err != nil {

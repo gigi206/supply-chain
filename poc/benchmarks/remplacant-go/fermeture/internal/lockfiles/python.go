@@ -38,7 +38,7 @@ var (
 func readTOML(t string) (*value.Object, error) {
 	d, err := tomlstrict.Read(t)
 	if err != nil {
-		return nil, refusals("TOML illisible : %v", err)
+		return nil, refusals("unreadable TOML: %v", err)
 	}
 	return d, nil
 }
@@ -65,7 +65,7 @@ func reqLines(t string) ([]string, error) {
 		cur = ""
 	}
 	if common.StripPy(cur) != "" {
-		return nil, refusals("requirements : continuation sans suite")
+		return nil, refusals("requirements: continuation without a following line")
 	}
 	return r, nil
 }
@@ -120,7 +120,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 			vs := append([]string(nil), p.vs...)
 			sort.Strings(vs)
 			for _, v := range vs {
-				e, err := common.NewEntry("pypi", common.PypiName(m[1]), m[2], "registre",
+				e, err := common.NewEntry("pypi", common.PypiName(m[1]), m[2], "registry",
 					common.Opts{Hashes: common.Digests{{Alg: p.alg, Hex: v}}, Props: props, URL: index})
 				if err != nil {
 					return nil, err
@@ -131,7 +131,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 		if len(r) > 0 {
 			return r, nil
 		}
-		e, err := common.NewEntry("pypi", common.PypiName(m[1]), m[2], "registre", common.Opts{Props: props, URL: index})
+		e, err := common.NewEntry("pypi", common.PypiName(m[1]), m[2], "registry", common.Opts{Props: props, URL: index})
 		if err != nil {
 			return nil, err
 		}
@@ -144,7 +144,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 	if strings.HasPrefix(u, "git+") {
 		m := reGitPy.FindStringSubmatch(u)
 		if m == nil {
-			return nil, refusals("dépendance git sans commit entier : %s", repr(u))
+			return nil, refusals("git dependency without a full commit: %s", repr(u))
 		}
 		if name == "" {
 			if e := reEgg.FindStringSubmatch(u); e != nil {
@@ -152,7 +152,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 			}
 		}
 		if name == "" {
-			return nil, refusals("dépendance git sans nom : %s", repr(u))
+			return nil, refusals("git dependency without a name: %s", repr(u))
 		}
 		e, err := common.NewEntry("pypi", common.PypiName(name), nil, "git", common.Opts{Commit: common.S(m[2]), Repo: common.S(m[1]), Props: props})
 		if err != nil {
@@ -172,7 +172,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 			name, _, _ = strings.Cut(frag.Get("egg").(string), "[")
 		}
 		if name == "" {
-			return nil, refusals("URL sans nom : %s", repr(u))
+			return nil, refusals("URL without a name: %s", repr(u))
 		}
 		for _, alg := range []string{"sha256", "sha512", "cachito_hash"} {
 			if frag.A(alg) {
@@ -192,7 +192,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 			several = several || len(x.vs) > 1
 		}
 		if total > 1 && several {
-			return nil, refusals("URL à plusieurs empreintes : %s", repr(u))
+			return nil, refusals("URL with several digests: %s", repr(u))
 		}
 		var digs common.Digests
 		for _, x := range h {
@@ -205,7 +205,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 		}
 		return []common.Entry{e}, nil
 	}
-	return nil, refusals("exigence non figée ou chemin local : %s", repr(pyrepr.Truncated(l, 120)))
+	return nil, refusals("unpinned requirement or local path: %s", repr(pyrepr.Truncated(l, 120)))
 }
 
 // requirements follows python.requirements: includes followed, loops refused.
@@ -215,7 +215,7 @@ func requirements(base, f string, props []string, seen map[string]bool) ([]commo
 		return nil, err
 	}
 	if seen[p] {
-		return nil, refusals("requirements : inclusion en boucle %s", f)
+		return nil, refusals("requirements: circular inclusion %s", f)
 	}
 	seen[p] = true
 	t, err := common.Text(p)
@@ -238,7 +238,7 @@ func requirements(base, f string, props []string, seen map[string]bool) ([]commo
 			// (p.parent / inclus).relative_to(base): lexical, ".." kept until dans()
 			joined, b := common.Join(filepath.Dir(p), m[1]), common.Resolve(base)
 			if !strings.HasPrefix(joined, b+"/") {
-				return nil, refusals("requirements : inclusion hors des sources %s", m[1])
+				return nil, refusals("requirements: inclusion outside the sources %s", m[1])
 			}
 			rel := joined[len(b)+1:]
 			x, err := requirements(base, rel, props, seen)
@@ -248,7 +248,7 @@ func requirements(base, f string, props []string, seen map[string]bool) ([]commo
 			r = append(r, x...)
 		} else if strings.HasPrefix(l, "-") {
 			if !inlineOptions[reOption.Split(l, 2)[0]] {
-				return nil, refusals("requirements : option non prévue %s", repr(l))
+				return nil, refusals("requirements: unexpected option %s", repr(l))
 			}
 		} else {
 			x, err := requirement(l, props, index)
@@ -277,14 +277,14 @@ func pyProject(base, sub string) ([]common.Entry, error) {
 	}
 	p, ok := orEmpty(d.Get("project")).(*value.Object)
 	if !ok {
-		return nil, refusals("pyproject.toml : project illisible")
+		return nil, refusals("pyproject.toml: unreadable project")
 	}
 	n, ok := p.Get("name").(string)
 	if !value.Truthy(p.Get("name")) {
 		return nil, nil
 	}
 	if !ok {
-		return nil, refusals("pyproject.toml : nom illisible")
+		return nil, refusals("pyproject.toml: unreadable name")
 	}
 	var v any
 	if s, ok := p.Get("version").(string); ok {
@@ -349,7 +349,7 @@ func uvDigest(x *value.Object) (common.Digests, error) {
 	s, ok := x.Get("hash").(string)
 	a, v, ok2 := strings.Cut(s, ":")
 	if !ok || !ok2 {
-		return nil, refusals("uv.lock : empreinte illisible %s", repr(x.Get("hash")))
+		return nil, refusals("uv.lock: unreadable digest %s", repr(x.Get("hash")))
 	}
 	return common.HexDigest(a, v)
 }
@@ -370,7 +370,7 @@ func uv(root, sub string, _ Options) (LockData, error) {
 		return LockData{}, err
 	}
 	if !value.EqualInt(d.Get("version"), 1) {
-		return LockData{}, refusals("uv.lock de version %s non prévue", repr(d.Get("version")))
+		return LockData{}, refusals("uv.lock of unexpected version %s", repr(d.Get("version")))
 	}
 	var r []common.Entry
 	var g graph
@@ -382,14 +382,14 @@ func uv(root, sub string, _ Options) (LockData, error) {
 	for _, pv := range packages {
 		p, ok := pv.(*value.Object)
 		if !ok {
-			return LockData{}, refusals("uv.lock : paquet illisible")
+			return LockData{}, refusals("uv.lock: unreadable package")
 		}
 		ns, ok := p.Get("name").(string)
 		if !ok {
-			return LockData{}, refusals("uv.lock : paquet sans nom")
+			return LockData{}, refusals("uv.lock: package without a name")
 		}
 		if !p.A("source") {
-			return LockData{}, refusals("source : dictionnaire attendu")
+			return LockData{}, refusals("source: dictionary expected")
 		}
 		name, ver := common.PypiName(ns), p.Get("version")
 		s, err := common.IsDict(p.Get("source"), "source")
@@ -400,7 +400,7 @@ func uv(root, sub string, _ Options) (LockData, error) {
 		if p.A("sdist") {
 			x, ok := p.Get("sdist").(*value.Object)
 			if !ok {
-				return LockData{}, refusals("uv.lock : sdist illisible")
+				return LockData{}, refusals("uv.lock: unreadable sdist")
 			}
 			fentry = append(fentry, x)
 		}
@@ -411,7 +411,7 @@ func uv(root, sub string, _ Options) (LockData, error) {
 		for _, w := range ws {
 			x, ok := w.(*value.Object)
 			if !ok {
-				return LockData{}, refusals("uv.lock : roue illisible")
+				return LockData{}, refusals("uv.lock: unreadable wheel")
 			}
 			fentry = append(fentry, x)
 		}
@@ -422,7 +422,7 @@ func uv(root, sub string, _ Options) (LockData, error) {
 			}
 		}
 		if len(kinds) != 1 {
-			return LockData{}, refusals("uv.lock : source non prévue %s", repr(s))
+			return LockData{}, refusals("uv.lock: unexpected source %s", repr(s))
 		}
 		gn := kinds[0]
 		before := len(r)
@@ -433,20 +433,20 @@ func uv(root, sub string, _ Options) (LockData, error) {
 				if err != nil {
 					return LockData{}, err
 				}
-				e, err := common.NewEntry("pypi", name, ver, "registre", common.Opts{URL: optStr(x.Get("url")), Hashes: h})
+				e, err := common.NewEntry("pypi", name, ver, "registry", common.Opts{URL: optStr(x.Get("url")), Hashes: h})
 				if err != nil {
 					return LockData{}, err
 				}
 				r = append(r, e)
 			}
 			if len(fentry) == 0 {
-				return LockData{}, refusals("uv.lock : %s sans fichier", name)
+				return LockData{}, refusals("uv.lock: %s without a file", name)
 			}
 		case "git":
 			gs, _ := s.Get("git").(string)
 			m := reGitUV.FindStringSubmatch(gs)
 			if m == nil {
-				return LockData{}, refusals("uv.lock : git sans commit %s", repr(s))
+				return LockData{}, refusals("uv.lock: git without commit %s", repr(s))
 			}
 			e, err := common.NewEntry("pypi", name, ver, "git", common.Opts{Commit: common.S(m[2]), Repo: common.S(m[1])})
 			if err != nil {
@@ -462,7 +462,7 @@ func uv(root, sub string, _ Options) (LockData, error) {
 				}
 				h = h.Merge(hx)
 			}
-			source := map[string]string{"url": "url", "path": "fichier"}[gn]
+			source := map[string]string{"url": "url", "path": "file"}[gn]
 			e, err := common.NewEntry("pypi", name, ver, source, common.Opts{URL: optStr(s.Get(gn)), Hashes: h})
 			if err != nil {
 				return LockData{}, err

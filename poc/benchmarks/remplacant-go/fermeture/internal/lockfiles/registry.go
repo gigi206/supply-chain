@@ -56,7 +56,7 @@ type Reader func(root, sub string, o Options) (LockData, error)
 var Readers = map[string]Reader{
 	"gomod": gomod, "npm": npm, "yarn": yarn, "pnpm": pnpm, "pip": pip, "uv": uv, "x-uv": uv, "bundler": bundler,
 	"cargo": cargo, "maven": maven, "x-maven": maven, "generic": files, "composer": composer, "conan": conan,
-	"meson": meson, "cmake": cmake, "sousmodules": submodules, "poetry": poetry, "pipfile": pipfile, "gradle": gradle,
+	"meson": meson, "cmake": cmake, "git-submodules": submodules, "poetry": poetry, "pipfile": pipfile, "gradle": gradle,
 	"nuget": nuget, "rpm": rpm,
 }
 
@@ -148,7 +148,7 @@ func iterPy(v any, what string) ([]any, error) {
 		}
 		return r, nil
 	}
-	return nil, refusals("%s : liste attendue", what)
+	return nil, refusals("%s: list expected", what)
 }
 
 // iterOr follows "for x in v or []".

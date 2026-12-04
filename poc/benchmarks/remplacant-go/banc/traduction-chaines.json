@@ -1,0 +1,2492 @@
+[
+[
+"fichier",
+"file",
+"bench/probe-ini/main.go"
+],
+[
+"refus",
+"refusal",
+"bench/probe-ini/main.go"
+],
+[
+"UTF-8 invalide",
+"invalid UTF-8",
+"bench/probe-ini/main.go"
+],
+[
+"defaut",
+"default",
+"bench/probe-ini/main.go"
+],
+[
+"valeur",
+"value",
+"bench/probe-toml/main.go"
+],
+[
+"autre",
+"other",
+"bench/probe-yaml/main.go"
+],
+[
+"usage : fermeture env <sortie> <dossier-de-travail> [--format sh|json]",
+"usage: closure env <output> <work-dir> [--format sh|json]",
+"cmd/closure/env.go"
+],
+[
+"# non couvert : ",
+"# not covered: ",
+"cmd/closure/env.go"
+],
+[
+"fermeture.env",
+"closure.env",
+"cmd/closure/env.go"
+],
+[
+"ecrits",
+"written",
+"cmd/closure/env.go"
+],
+[
+"non_couverts",
+"uncovered",
+"cmd/closure/env.go"
+],
+[
+"usage : fermeture injecter <sortie> <sources> '<paquets>'",
+"usage: closure inject <output> <sources> '<packages>'",
+"cmd/closure/env.go"
+],
+[
+"%s : %d adresses réécrites\n",
+"%s: %d URLs rewritten\n",
+"cmd/closure/env.go"
+],
+[
+"--roues",
+"--wheels",
+"cmd/closure/fetch.go"
+],
+[
+"--complement",
+"--supplement",
+"cmd/closure/fetch.go"
+],
+[
+"--reglage",
+"--settings",
+"cmd/closure/fetch.go"
+],
+[
+"%s sans fichier",
+"%s without a file",
+"cmd/closure/fetch.go"
+],
+[
+"REFUS :",
+"REFUSED:",
+"cmd/closure/fetch.go"
+],
+[
+"usage : fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]",
+"usage: closure fetch <sources> <output> '<packages>' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir]",
+"cmd/closure/fetch.go"
+],
+[
+"%d fichiers, %d octets, %d composants, %d arêtes, %d refusés\n",
+"%d files, %d bytes, %d components, %d edges, %d refused\n",
+"cmd/closure/fetch.go"
+],
+[
+"REFUS",
+"REFUSED",
+"cmd/closure/fetch.go"
+],
+[
+"usage : fermeture proposer <sources> '<paquets>' [--cache dossier]",
+"usage: closure propose <sources> '<packages>' [--cache dir]",
+"cmd/closure/fetch.go"
+],
+[
+"%d proposées, %d sans registre\n",
+"%d proposed, %d without registry\n",
+"cmd/closure/fetch.go"
+],
+[
+"usage : fermeture deballer <sortie> <dossier>",
+"usage: closure unpack <output> <dir>",
+"cmd/closure/fetch.go"
+],
+[
+"lire",
+"read",
+"cmd/closure/main.go"
+],
+[
+"fermer",
+"fetch",
+"cmd/closure/main.go"
+],
+[
+"proposer",
+"propose",
+"cmd/closure/main.go"
+],
+[
+"deballer",
+"unpack",
+"cmd/closure/main.go"
+],
+[
+"injecter",
+"inject",
+"cmd/closure/main.go"
+],
+[
+"usage :\n  fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]\n  fermeture proposer <sources> '<paquets>' [--cache dossier]\n  fermeture deballer <sortie> <dossier>\n  fermeture env <sortie> <dossier-de-travail> [--format sh|json]\n  fermeture injecter <sortie> <sources> '<paquets>'\n  fermeture lire <sources> '<paquets>'",
+"usage:\n  closure fetch <sources> <output> '<packages>' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir]\n  closure propose <sources> '<packages>' [--cache dir]\n  closure unpack <output> <dir>\n  closure env <output> <work-dir> [--format sh|json]\n  closure inject <output> <sources> '<packages>'\n  closure read <sources> '<packages>'",
+"cmd/closure/main.go"
+],
+[
+"usage : fermeture lire <sources> '<[{\"type\": …, \"path\": …}]>'",
+"usage: closure read <sources> '<[{\"type\": …, \"path\": …}]>'",
+"cmd/closure/read.go"
+],
+[
+"genre",
+"kind",
+"cmd/closure/read.go"
+],
+[
+"illisible",
+"unreadable",
+"cmd/closure/read.go"
+],
+[
+"entrees",
+"entries",
+"cmd/closure/read.go"
+],
+[
+"aretes",
+"edges",
+"cmd/closure/read.go"
+],
+[
+"racine",
+"root",
+"cmd/closure/read.go"
+],
+[
+"%s : Cargo.lock non UTF-8",
+"%s: Cargo.lock not UTF-8",
+"internal/closure/after.go"
+],
+[
+"%s : xz non lu (aucun décodeur xz dans la bibliothèque standard de Go)",
+"%s: xz not read (no xz decoder in the Go standard library)",
+"internal/closure/after.go"
+],
+[
+"%s : %v",
+"%s: %v",
+"internal/closure/after.go"
+],
+[
+"crate du Cargo.lock de ",
+"crate from the Cargo.lock of ",
+"internal/closure/after.go"
+],
+[
+"registre",
+"registry",
+"internal/closure/after.go"
+],
+[
+" : pas de conandata.yml, sources inconnues sans exécuter la recette",
+": no conandata.yml, sources unknown without running the recipe",
+"internal/closure/after.go"
+],
+[
+"%s : conandata.yml illisible (%v), sources non fermées",
+"%s: unreadable conandata.yml (%v), sources not closed",
+"internal/closure/after.go"
+],
+[
+" : conandata.yml sans sources, sources inconnues sans exécuter la recette",
+": conandata.yml without sources, sources unknown without running the recipe",
+"internal/closure/after.go"
+],
+[
+" : version absente des sources de conandata.yml, sources non fermées",
+": version missing from the conandata.yml sources, sources not closed",
+"internal/closure/after.go"
+],
+[
+" : aucune adresse de source lisible dans conandata.yml",
+": no readable source URL in conandata.yml",
+"internal/closure/after.go"
+],
+[
+" : adresse de source illisible",
+": unreadable source URL",
+"internal/closure/after.go"
+],
+[
+"sha256 illisible dans conandata.yml : ",
+"unreadable sha256 in conandata.yml: ",
+"internal/closure/after.go"
+],
+[
+"source git (commit) dans conandata.yml : non prévue",
+"git source (commit) in conandata.yml: unexpected",
+"internal/closure/after.go"
+],
+[
+"sha256 illisible dans conandata.yml",
+"unreadable sha256 in conandata.yml",
+"internal/closure/after.go"
+],
+[
+"go.mod de %s %s : empreinte fausse",
+"go.mod of %s %s: digest mismatch",
+"internal/closure/after.go"
+],
+[
+"métadonnées du graphe",
+"graph metadata",
+"internal/closure/after.go"
+],
+[
+"vendor/ : ",
+"vendor/: ",
+"internal/closure/after.go"
+],
+[
+"en trop : ",
+"extra: ",
+"internal/closure/after.go"
+],
+[
+"changé : ",
+"changed: ",
+"internal/closure/after.go"
+],
+[
+"absent : ",
+"missing: ",
+"internal/closure/after.go"
+],
+[
+"vendor/ de ",
+"vendor/ of ",
+"internal/closure/after.go"
+],
+[
+"vendor/ ne suit pas l'archive contrôlée par go.sum : %d écarts (%s)",
+"vendor/ does not match the verified archive from go.sum: %d diffs (%s)",
+"internal/closure/after.go"
+],
+[
+" ; ",
+"; ",
+"internal/closure/after.go"
+],
+[
+"vendor/ : remplacement local hors des sources %s",
+"vendor/: local replacement outside the sources %s",
+"internal/closure/after.go"
+],
+[
+"sans empreinte d'archive dans go.sum",
+"no archive digest in go.sum",
+"internal/closure/after.go"
+],
+[
+"archive : empreinte h1 fausse",
+"archive: h1 digest mismatch",
+"internal/closure/after.go"
+],
+[
+".pom absent du verrou (dérivé de l'artefact)",
+".pom missing from the lockfile (derived from the artifact)",
+"internal/closure/before.go"
+],
+[
+"nom à plat de Hermeto partagé : %s (%s)",
+"shared Hermeto flat name: %s (%s)",
+"internal/closure/before.go"
+],
+[
+"aucun fichier pour la cible %s %s",
+"no file for the target %s %s",
+"internal/closure/before.go"
+],
+[
+"index non prévu : %s",
+"unexpected index: %s",
+"internal/closure/before.go"
+],
+[
+"index : files illisible",
+"index: unreadable files",
+"internal/closure/before.go"
+],
+[
+" (archives source seulement)",
+" (source archives only)",
+"internal/closure/before.go"
+],
+[
+"%s %s : aucun fichier de l'index n'a une empreinte du verrou%s",
+"%s %s: no file of the index has a lockfile digest%s",
+"internal/closure/before.go"
+],
+[
+"module Gradle",
+"Gradle module",
+"internal/closure/before.go"
+],
+[
+"module Gradle : forme non prévue (variants, files, name, url)",
+"Gradle module: unexpected form (variants, files, name, url)",
+"internal/closure/before.go"
+],
+[
+"module Gradle : %d adresses pour %s",
+"Gradle module: %d URLs for %s",
+"internal/closure/before.go"
+],
+[
+"module Gradle : adresse non prévue ",
+"Gradle module: unexpected URL ",
+"internal/closure/before.go"
+],
+[
+"nom de fichier non prévu : %s",
+"unexpected file name: %s",
+"internal/closure/closure.go"
+],
+[
+"deux contenus pour %s",
+"two contents for %s",
+"internal/closure/closure.go"
+],
+[
+".partiel",
+".partial",
+"internal/closure/closure.go"
+],
+[
+"le complément contredit le verrou",
+"the supplement contradicts the lockfile",
+"internal/closure/closure.go"
+],
+[
+"type non prévu : %s",
+"unexpected type: %s",
+"internal/closure/closure.go"
+],
+[
+"erreur : ",
+"error: ",
+"internal/closure/closure.go"
+],
+[
+"%s : 404",
+"%s: 404",
+"internal/closure/closure_test.go"
+],
+[
+"sortie",
+"output",
+"internal/closure/closure_test.go"
+],
+[
+"archive saine non écrite : %v",
+"sound archive not written: %v",
+"internal/closure/closure_test.go"
+],
+[
+"archive altérée écrite",
+"tampered archive written",
+"internal/closure/closure_test.go"
+],
+[
+"empreinte sha512 fausse",
+"sha512 digest mismatch",
+"internal/closure/closure_test.go"
+],
+[
+"refus attendu sur b : %+v",
+"refusal expected on b: %+v",
+"internal/closure/closure_test.go"
+],
+[
+"\"supply-chain:fermeture-complete\",\n    \"value\": \"non\"",
+"\"supply-chain:closure-complete\",\n    \"value\": \"no\"",
+"internal/closure/closure_test.go"
+],
+[
+"\"supply-chain:non-ferme\"",
+"\"supply-chain:not-closed\"",
+"internal/closure/closure_test.go"
+],
+[
+"bom.json sans %s",
+"bom.json without %s",
+"internal/closure/closure_test.go"
+],
+[
+"SPDX sans arête typée ou sans date donnée",
+"SPDX without a typed edge or without the given date",
+"internal/closure/closure_test.go"
+],
+[
+"sortie non vide acceptée",
+"non-empty output accepted",
+"internal/closure/closure_test.go"
+],
+[
+"sortie non vide",
+"output not empty",
+"internal/closure/fetch.go"
+],
+[
+" : ",
+": ",
+"internal/closure/fetch.go"
+],
+[
+"fermeture.json",
+"closure.json",
+"internal/closure/fetch.go"
+],
+[
+"maven-sommes",
+"maven-checksums",
+"internal/closure/fetch.go"
+],
+[
+"chemin",
+"path",
+"internal/closure/fetch.go"
+],
+[
+"taille",
+"size",
+"internal/closure/fetch.go"
+],
+[
+"preuve",
+"proof",
+"internal/closure/fetch.go"
+],
+[
+", 'raison': ",
+", 'reason': ",
+"internal/closure/fetch.go"
+],
+[
+"raison",
+"reason",
+"internal/closure/fetch.go"
+],
+[
+"fichiers",
+"files",
+"internal/closure/fetch.go"
+],
+[
+"refus",
+"refused",
+"internal/closure/fetch.go"
+],
+[
+"comparés",
+"compared",
+"internal/closure/fetch.go"
+],
+[
+"identiques",
+"identical",
+"internal/closure/fetch.go"
+],
+[
+"écarts",
+"diffs",
+"internal/closure/fetch.go"
+],
+[
+"refusés",
+"refused",
+"internal/closure/fetch.go"
+],
+[
+"reglage",
+"settings",
+"internal/closure/fetch.go"
+],
+[
+"FERMETURE_GIT",
+"CLOSURE_GIT",
+"internal/closure/git.go"
+],
+[
+"dépendance git sans adresse",
+"git dependency without a URL",
+"internal/closure/git.go"
+],
+[
+"git : chemin non absolu : %s",
+"git: path not absolute: %s",
+"internal/closure/git.go"
+],
+[
+"git absent : %s",
+"git missing: %s",
+"internal/closure/git.go"
+],
+[
+"git %s : %s",
+"git %s: %s",
+"internal/closure/git.go"
+],
+[
+"git fetch : %s",
+"git fetch: %s",
+"internal/closure/git.go"
+],
+[
+"git : commit inattendu pour %s",
+"git: unexpected commit for %s",
+"internal/closure/git.go"
+],
+[
+"objets recalculés",
+"objects recomputed",
+"internal/closure/git.go"
+],
+[
+" sous-modules non rapatriés",
+" submodules not fetched",
+"internal/closure/git.go"
+],
+[
+"référence %s de %s vers deux commits",
+"reference %s of %s points to two commits",
+"internal/closure/git.go"
+],
+[
+"%s : sha256 différent de fermeture.json",
+"%s: sha256 differs from closure.json",
+"internal/closure/git.go"
+],
+[
+"pas de registre connu pour cette entrée",
+"no known registry for this entry",
+"internal/closure/propose.go"
+],
+[
+"aucune archive source",
+"no source archive",
+"internal/closure/propose.go"
+],
+[
+"complément",
+"supplement",
+"internal/closure/propose.go"
+],
+[
+"complément, ",
+"supplement, ",
+"internal/closure/propose.go"
+],
+[
+"hotes",
+"hosts",
+"internal/closure/settings.go"
+],
+[
+"depots_maven",
+"maven_repositories",
+"internal/closure/settings.go"
+],
+[
+"roues",
+"wheels",
+"internal/closure/settings.go"
+],
+[
+"réglage",
+"settings",
+"internal/closure/settings.go"
+],
+[
+"réglage : clés non prévues %s",
+"settings: unexpected keys %s",
+"internal/closure/settings.go"
+],
+[
+"réglage : hôte illisible ",
+"settings: unreadable host ",
+"internal/closure/settings.go"
+],
+[
+"réglage : depots_maven doit être une liste",
+"settings: maven_repositories must be a list",
+"internal/closure/settings.go"
+],
+[
+"réglage : dépôt Maven non prévu ",
+"settings: unexpected Maven repository ",
+"internal/closure/settings.go"
+],
+[
+"réglage, roues",
+"settings, wheels",
+"internal/closure/settings.go"
+],
+[
+"réglage : cible des roues illisible ",
+"settings: unreadable wheel target ",
+"internal/closure/settings.go"
+],
+[
+"réglage posé dans les sources du projet",
+"settings placed in the project sources",
+"internal/closure/settings.go"
+],
+[
+"archive npm illisible : %v",
+"unreadable npm archive: %v",
+"internal/closure/sources.go"
+],
+[
+"yarn 2+ : archive par URL, l'empreinte du verrou est celle du zip de yarn",
+"yarn 2+: archive by URL, the lockfile digest is that of yarn's zip",
+"internal/closure/sources.go"
+],
+[
+"registre : integrity absente pour %s %s",
+"registry: integrity missing for %s %s",
+"internal/closure/sources.go"
+],
+[
+"différée : checksum de yarn.lock",
+"deferred: yarn.lock checksum",
+"internal/closure/sources.go"
+],
+[
+"pypi : sans adresse",
+"pypi: no URL",
+"internal/closure/sources.go"
+],
+[
+"Gradle : le verrou ne dit pas le dépôt, et le réglage relu n'en donne aucun",
+"Gradle: the lockfile does not name the repository, and the reviewed settings give none",
+"internal/closure/sources.go"
+],
+[
+"Gradle : entrée sans empreinte",
+"Gradle: entry without a digest",
+"internal/closure/sources.go"
+],
+[
+"%s : %d",
+"%s: %d",
+"internal/closure/sources.go"
+],
+[
+"Gradle : %s non servi par les %d dépôts du réglage (%s)",
+"Gradle: %s not served by the %d settings repositories (%s)",
+"internal/closure/sources.go"
+],
+[
+"Gradle : %s absent des %d dépôts du réglage",
+"Gradle: %s missing from the %d settings repositories",
+"internal/closure/sources.go"
+],
+[
+"adresse lue dans %s vérifié : %s -> %s",
+"URL read in verified %s: %s -> %s",
+"internal/closure/sources.go"
+],
+[
+"adresse du .module",
+"URL from the .module",
+"internal/closure/sources.go"
+],
+[
+"Gradle : %s absent des %d dépôts du réglage, et %s aussi",
+"Gradle: %s missing from the %d settings repositories, and so is %s",
+"internal/closure/sources.go"
+],
+[
+"contentHash du verrou vérifié (sha512 du paquet sans sa signature de dépôt)",
+"lockfile contentHash verified (sha512 of the package without its repository signature)",
+"internal/closure/sources.go"
+],
+[
+"sans signature de dépôt",
+"without repository signature",
+"internal/closure/sources.go"
+],
+[
+"fichiers/",
+"files/",
+"internal/closure/sources.go"
+],
+[
+"sans-depot",
+"no-repository",
+"internal/closure/sources.go"
+],
+[
+"conan : archive illisible : %v",
+"conan: unreadable archive: %v",
+"internal/closure/sources.go"
+],
+[
+"conan : membre non ordinaire %s",
+"conan: non-regular member %s",
+"internal/closure/sources.go"
+],
+[
+"conan : membre en double %s",
+"conan: duplicate member %s",
+"internal/closure/sources.go"
+],
+[
+"conan : user/channel, recette hors de ConanCenter",
+"conan: user/channel, recipe outside ConanCenter",
+"internal/closure/sources.go"
+],
+[
+"conan : entrée sans révision de recette",
+"conan: entry without a recipe revision",
+"internal/closure/sources.go"
+],
+[
+"conan : liste des fichiers illisible",
+"conan: unreadable file list",
+"internal/closure/sources.go"
+],
+[
+"conan : fichiers de recette non prévus %s",
+"conan: unexpected recipe files %s",
+"internal/closure/sources.go"
+],
+[
+"conan : la révision n'est pas le md5 du manifeste",
+"conan: the revision is not the md5 of the manifest",
+"internal/closure/sources.go"
+],
+[
+"conan : manifeste illisible",
+"conan: unreadable manifest",
+"internal/closure/sources.go"
+],
+[
+"conan : %s en double",
+"conan: duplicate %s",
+"internal/closure/sources.go"
+],
+[
+"conan : fichiers et manifeste en désaccord (%d : %s)",
+"conan: files and manifest disagree (%d: %s)",
+"internal/closure/sources.go"
+],
+[
+"conan : sha256 relu absent du complément pour %d fichiers de la recette",
+"conan: reviewed sha256 missing from the supplement for %d recipe files",
+"internal/closure/sources.go"
+],
+[
+"révision et manifeste (md5)",
+"revision and manifest (md5)",
+"internal/closure/sources.go"
+],
+[
+"PURL : %s",
+"PURL: %s",
+"internal/common/common_test.go"
+],
+[
+"PURL git : %s",
+"PURL git: %s",
+"internal/common/common_test.go"
+],
+[
+"motif : %v",
+"pattern: %v",
+"internal/common/common_test.go"
+],
+[
+"une version non textuelle doit être refusée",
+"a non-text version must be refused",
+"internal/common/common_test.go"
+],
+[
+"SRI trop courte acceptée : %v",
+"too-short SRI accepted: %v",
+"internal/common/common_test.go"
+],
+[
+"SRI sha1 juste refusée : %v",
+"valid sha1 SRI refused: %v",
+"internal/common/common_test.go"
+],
+[
+"fusion : %+v",
+"merge: %+v",
+"internal/common/common_test.go"
+],
+[
+"remontée acceptée",
+"path traversal accepted",
+"internal/common/common_test.go"
+],
+[
+"chemin absolu hors des sources accepté",
+"absolute path outside the sources accepted",
+"internal/common/common_test.go"
+],
+[
+"chemin intérieur refusé : %v",
+"inner path refused: %v",
+"internal/common/common_test.go"
+],
+[
+"aucune empreinte dans le verrou",
+"no digest in the lockfile",
+"internal/common/entry.go"
+],
+[
+"zip de yarn",
+"yarn zip",
+"internal/common/entry.go"
+],
+[
+"paquet NuGet sans sa signature de dépôt",
+"NuGet package without its repository signature",
+"internal/common/entry.go"
+],
+[
+"embarqué dans l'archive de son parent",
+"embedded in its parent's archive",
+"internal/common/entry.go"
+],
+[
+"entrée sans nom ou de version illisible : %s %s %s",
+"entry without a name or with an unreadable version: %s %s %s",
+"internal/common/entry.go"
+],
+[
+"commit illisible : %s %s",
+"unreadable commit: %s %s",
+"internal/common/entry.go"
+],
+[
+"dépendance git sans commit",
+"git dependency without a commit",
+"internal/common/entry.go"
+],
+[
+"empreinte illisible : %s:%s",
+"unreadable digest: %s:%s",
+"internal/common/util.go"
+],
+[
+"empreinte SRI illisible : %s",
+"unreadable SRI digest: %s",
+"internal/common/util.go"
+],
+[
+"deux empreintes %s différentes : %s",
+"two different %s digests: %s",
+"internal/common/util.go"
+],
+[
+"longueur",
+"length",
+"internal/common/util.go"
+],
+[
+"fichier absent : %s",
+"missing file: %s",
+"internal/common/util.go"
+],
+[
+"fichier non UTF-8 : %s",
+"file not UTF-8: %s",
+"internal/common/util.go"
+],
+[
+"%s : dictionnaire attendu",
+"%s: dictionary expected",
+"internal/common/util.go"
+],
+[
+"chemin hors des sources : %s",
+"path outside the sources: %s",
+"internal/common/util.go"
+],
+[
+"archive illisible : %s : %v",
+"unreadable archive: %s: %v",
+"internal/common/util.go"
+],
+[
+"package.json non UTF-8",
+"package.json not UTF-8",
+"internal/common/util.go"
+],
+[
+"algorithme non prévu : %s",
+"unexpected algorithm: %s",
+"internal/digest/digest.go"
+],
+[
+"archive Go à noms en double",
+"Go archive with duplicate names",
+"internal/digest/digest.go"
+],
+[
+"archive Go illisible : %v",
+"unreadable Go archive: %v",
+"internal/digest/digest.go"
+],
+[
+"empreinte %s fausse : attendu %s…, reçu %s…",
+"%s digest mismatch: expected %s…, got %s…",
+"internal/digest/digest.go"
+],
+[
+"aucune",
+"none",
+"internal/digest/digest.go"
+],
+[
+"aucune empreinte forte vérifiée (%s)",
+"no strong digest verified (%s)",
+"internal/digest/digest.go"
+],
+[
+"empreinte %s fausse : reçu %s…, aucune des %d admises",
+"%s digest mismatch: got %s…, none of the %d allowed",
+"internal/digest/digest.go"
+],
+[
+"aucune empreinte forte vérifiée",
+"no strong digest verified",
+"internal/digest/digest.go"
+],
+[
+"nupkg : fin de répertoire absente",
+"nupkg: end of central directory missing",
+"internal/digest/digest.go"
+],
+[
+"nupkg : forme non prévue (zip64, multidisque ou répertoire décalé)",
+"nupkg: unexpected form (zip64, multi-disk or offset directory)",
+"internal/digest/digest.go"
+],
+[
+"nupkg : répertoire illisible",
+"nupkg: unreadable central directory",
+"internal/digest/digest.go"
+],
+[
+"nupkg : zip tronqué",
+"nupkg: truncated zip",
+"internal/digest/digest.go"
+],
+[
+"nupkg : deux signatures",
+"nupkg: two signatures",
+"internal/digest/digest.go"
+],
+[
+"nupkg : en-tête local de la signature illisible",
+"nupkg: unreadable local header of the signature",
+"internal/digest/digest.go"
+],
+[
+"nupkg : la signature n'est pas la dernière entrée",
+"nupkg: the signature is not the last entry",
+"internal/digest/digest.go"
+],
+[
+"nupkg : entrée après la signature",
+"nupkg: entry after the signature",
+"internal/digest/digest.go"
+],
+[
+"h1 : %s",
+"h1: %s",
+"internal/digest/digest_test.go"
+],
+[
+"sha1 seul accepté",
+"sha1 alone accepted",
+"internal/digest/digest_test.go"
+],
+[
+"fichier altéré accepté",
+"tampered file accepted",
+"internal/digest/digest_test.go"
+],
+[
+"fermeture.json : fichier illisible",
+"closure.json: unreadable file",
+"internal/environment/environment.go"
+],
+[
+"dossier de travail non vide",
+"work directory not empty",
+"internal/environment/environment.go"
+],
+[
+"npm : les verrous sont à réécrire par « fermeture injecter » (package-lock et yarn 1) ; pnpm et yarn 2+ non couverts",
+"npm: the lockfiles must be rewritten by \"closure inject\" (package-lock and yarn 1); pnpm and yarn 2+ not covered",
+"internal/environment/environment.go"
+],
+[
+"bundler : variables écrites, construction hors réseau non mesurée",
+"bundler: variables written, offline build not measured",
+"internal/environment/environment.go"
+],
+[
+" : fichiers contrôlés sous deps/",
+": verified files under deps/",
+"internal/environment/environment.go"
+],
+[
+", aucun réglage de gestionnaire écrit",
+", no package-manager settings written",
+"internal/environment/environment.go"
+],
+[
+"somme cargo : %s",
+"cargo checksum: %s",
+"internal/environment/environment_test.go"
+],
+[
+"autre/fichier",
+"other/file",
+"internal/environment/environment_test.go"
+],
+[
+"membre %s accepté",
+"member %s accepted",
+"internal/environment/environment_test.go"
+],
+[
+"yarn 2+ : injection non couverte (yarn vérifie le zip qu'il fabrique)",
+"yarn 2+: injection not covered (yarn verifies the zip it builds)",
+"internal/environment/inject.go"
+],
+[
+".avant-fermeture",
+".before-closure",
+"internal/environment/inject.go"
+],
+[
+"%s existe déjà : verrou déjà réécrit ?",
+"%s already exists: lockfile already rewritten?",
+"internal/environment/inject.go"
+],
+[
+"[source.crates-io]\nreplace-with = \"fermeture\"\n\n[source.fermeture]\ndirectory = ",
+"[source.crates-io]\nreplace-with = \"closure\"\n\n[source.closure]\ndirectory = ",
+"internal/environment/managers.go"
+],
+[
+"cargo : dépendances git non servies par le dossier vendor (seules les crates du registre le sont)",
+"cargo: git dependencies not served by the vendor directory (only the registry crates are)",
+"internal/environment/managers.go"
+],
+[
+"%s.crate : %v",
+"%s.crate: %v",
+"internal/environment/managers.go"
+],
+[
+"%s.crate : membre hors de %s/ : %s",
+"%s.crate: member outside %s/: %s",
+"internal/environment/managers.go"
+],
+[
+"depot",
+"repository",
+"internal/environment/managers.go"
+],
+[
+"</localRepository>\n  <mirrors>\n    <mirror>\n      <id>fermeture</id>\n      <mirrorOf>*</mirrorOf>\n      <url>file://",
+"</localRepository>\n  <mirrors>\n    <mirror>\n      <id>closure</id>\n      <mirrorOf>*</mirrorOf>\n      <url>file://",
+"internal/environment/managers.go"
+],
+[
+"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<configuration>\n  <packageSources>\n    <clear />\n    <add key=\"fermeture\" value=\"",
+"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<configuration>\n  <packageSources>\n    <clear />\n    <add key=\"closure\" value=\"",
+"internal/environment/managers.go"
+],
+[
+"paquets",
+"packages",
+"internal/environment/managers.go"
+],
+[
+"FERMETURE_NUGET_CONFIG",
+"CLOSURE_NUGET_CONFIG",
+"internal/environment/managers.go"
+],
+[
+"url : %q",
+"url: %q",
+"internal/format/inistrict/inistrict_test.go"
+],
+[
+"revision : %q",
+"revision: %q",
+"internal/format/inistrict/inistrict_test.go"
+],
+[
+"DEFAULT mal hérité",
+"DEFAULT wrongly inherited",
+"internal/format/inistrict/inistrict_test.go"
+],
+[
+"admis : %q",
+"accepted: %q",
+"internal/format/inistrict/inistrict_test.go"
+],
+[
+"clé JSON en double : ",
+"duplicate JSON key: ",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"JSON illisible : UTF-8 invalide",
+"unreadable JSON: invalid UTF-8",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"JSON illisible : données en trop",
+"unreadable JSON: extra data",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"JSON illisible : %v",
+"unreadable JSON: %v",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"JSON illisible : clé non textuelle",
+"unreadable JSON: non-string key",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"JSON illisible : délimiteur inattendu",
+"unreadable JSON: unexpected delimiter",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"JSON illisible : jeton inattendu",
+"unreadable JSON: unexpected token",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"jsonstrict : type non prévu %T",
+"jsonstrict: unexpected type %T",
+"internal/format/jsonstrict/jsonstrict.go"
+],
+[
+"clé en double acceptée",
+"duplicate key accepted",
+"internal/format/jsonstrict/jsonstrict_test.go"
+],
+[
+"écriture :\n%s",
+"write:\n%s",
+"internal/format/jsonstrict/jsonstrict_test.go"
+],
+[
+"version : %v",
+"version: %v",
+"internal/format/tomlstrict/tomlstrict_test.go"
+],
+[
+"package : %v",
+"package: %v",
+"internal/format/tomlstrict/tomlstrict_test.go"
+],
+[
+"plusieurs racines",
+"multiple roots",
+"internal/format/xmltree/xmltree.go"
+],
+[
+"DTD refusée",
+"DTD refused",
+"internal/format/xmltree/xmltree.go"
+],
+[
+"aucun élément",
+"no element",
+"internal/format/xmltree/xmltree.go"
+],
+[
+"ligne %d : tabulation",
+"line %d: tab",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"ligne %d : %s : %s",
+"line %d: %s: %s",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"guillemet non fermé",
+"unclosed quote",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"échappement non prévu",
+"unexpected escape",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"construction non prévue",
+"unexpected construct",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"chaîne nue non prévue",
+"unexpected plain scalar",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"dictionnaire en ligne",
+"flow mapping",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"clé en double ",
+"duplicate key ",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"liste en ligne",
+"flow sequence",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"valeur vide en ligne",
+"empty flow value",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"reste non lu",
+"unread remainder",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"ligne %d : marqueur de document",
+"line %d: document marker",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"ligne %d : indentation",
+"line %d: indentation",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"ligne %d : reste non lu %s",
+"line %d: unread remainder %s",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"bloc de texte : ligne de blancs",
+"block scalar: whitespace-only line",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"bloc de texte : indentation",
+"block scalar: indentation",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"bloc de texte : tabulation",
+"block scalar: tab",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"bloc de texte : fin de fichier sans retour à la ligne",
+"block scalar: end of file without a newline",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"ligne %d : %s",
+"line %d: %s",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"ligne %d : clé en double ou fusion %s",
+"line %d: duplicate key or merge %s",
+"internal/format/yamlstrict/yamlstrict.go"
+],
+[
+"ligne 1 : marqueur de document",
+"line 1: document marker",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"ligne 2 : clé en double ou fusion 'a'",
+"line 2: duplicate key or merge 'a'",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"ligne 1 : construction non prévue : '&x b'",
+"line 1: unexpected construct: '&x b'",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"ligne 1 : construction non prévue : '>'",
+"line 1: unexpected construct: '>'",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"ligne 1 : clé en double ou fusion '<<'",
+"line 1: duplicate key or merge '<<'",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"ligne 1 : tabulation",
+"line 1: tab",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"%q : refus attendu %q, reçu %v",
+"%q: refusal expected %q, got %v",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"%q : refus inattendu %v",
+"%q: unexpected refusal %v",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"%q : attendu %s, reçu %s",
+"%q: expected %s, got %s",
+"internal/format/yamlstrict/yamlstrict_test.go"
+],
+[
+"git : sortie de cat-file tronquée",
+"git: truncated cat-file output",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"git : objet absent %s",
+"git: missing object %s",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"git : objet %s ne suit pas son nom",
+"git: object %s does not match its name",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"git : commit absent",
+"git: missing commit",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"git : commit illisible",
+"git: unreadable commit",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"git : arbre absent %s",
+"git: missing tree %s",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"git : arbre illisible %s",
+"git: unreadable tree %s",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"git : blob absent %s",
+"git: missing blob %s",
+"internal/gitrepo/gitrepo.go"
+],
+[
+".git.tar illisible : %v",
+"unreadable .git.tar: %v",
+"internal/gitrepo/gitrepo.go"
+],
+[
+".git.tar : membre non prévu '%s'",
+".git.tar: unexpected member '%s'",
+"internal/gitrepo/gitrepo.go"
+],
+[
+".git.tar : objet illisible %s",
+".git.tar: unreadable object %s",
+"internal/gitrepo/gitrepo.go"
+],
+[
+".git.tar : objet %s ne suit pas son nom",
+".git.tar: object %s does not match its name",
+"internal/gitrepo/gitrepo.go"
+],
+[
+"tar différent de l'oracle : %d octets, %x",
+"tar differs from the oracle: %d bytes, %x",
+"internal/gitrepo/gitrepo_test.go"
+],
+[
+"deflate stocké différent de l'oracle : %x",
+"stored deflate differs from the oracle: %x",
+"internal/gitrepo/gitrepo_test.go"
+],
+[
+"relecture fausse",
+"wrong read-back",
+"internal/gitrepo/gitrepo_test.go"
+],
+[
+"relecture : %v",
+"read-back: %v",
+"internal/gitrepo/gitrepo_test.go"
+],
+[
+"un objet qui ne suit pas son nom doit être refusé",
+"an object that does not match its name must be refused",
+"internal/gitrepo/gitrepo_test.go"
+],
+[
+"LicenseRef-fichier:",
+"LicenseRef-file:",
+"internal/licenses/licenses.go"
+],
+[
+"LicenseRef-adresse:",
+"LicenseRef-url:",
+"internal/licenses/licenses.go"
+],
+[
+"composer.lock : forme non prévue",
+"composer.lock: unexpected form",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"composer.lock : paquet %s %s",
+"composer.lock: package %s %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"sha1 seulement",
+"sha1 only",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"composer.lock : %s sans source",
+"composer.lock: %s without source",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"conan.lock de version %s non prévue",
+"conan.lock of unexpected version %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"conan.lock : champs non prévus %s",
+"conan.lock: unexpected fields %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"conan.lock : %s",
+"conan.lock: %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"sans révision",
+"no revision",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"révision de recette (md5) seulement",
+"recipe revision (md5) only",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"%s : wrap non prévu %s",
+"%s: unexpected wrap %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"CMake : file(DOWNLOAD) sans adresse dans %s",
+"CMake: file(DOWNLOAD) without a URL in %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"valeur calculée par CMake, non évaluée",
+"value computed by CMake, not evaluated",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+".gitmodules : %v",
+".gitmodules: %v",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"sous-module",
+"submodule",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"poetry.lock de version %s non prévue",
+"poetry.lock of unexpected version %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"poetry.lock : paquet illisible",
+"poetry.lock: unreadable package",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"poetry.lock : fichier illisible",
+"poetry.lock: unreadable file",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"poetry.lock : source non prévue %s",
+"poetry.lock: unexpected source %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"Pipfile.lock : forme non prévue",
+"Pipfile.lock: unexpected form",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"Pipfile.lock : %s illisible",
+"Pipfile.lock: unreadable %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"Pipfile.lock : %s %s",
+"Pipfile.lock: %s %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"Pipfile.lock : empreinte illisible %s",
+"Pipfile.lock: unreadable digest %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"verification-metadata.xml : DTD refusée",
+"verification-metadata.xml: DTD refused",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"verification-metadata.xml : %v",
+"verification-metadata.xml: %v",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"signature PGP ou empreinte faible seulement",
+"PGP signature or weak digest only",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"packages.lock.json de version %s non prévue",
+"packages.lock.json of unexpected version %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"packages.lock.json : %s illisible",
+"packages.lock.json: unreadable %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"packages.lock.json : contentHash illisible %s",
+"packages.lock.json: unreadable contentHash %s",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"packages.lock.json : %s sans resolved",
+"packages.lock.json: %s without resolved",
+"internal/lockfiles/beyond_hermeto.go"
+],
+[
+"entrées : %d",
+"entries: %d",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"b sans dev : %v",
+"b without dev: %v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"arête %s -> %s : %q %v",
+"edge %s -> %s: %q %v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"non prévue",
+"unexpected",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"verrou v1 : %v",
+"lockfile v1: %v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"sous-dossier hors des sources accepté",
+"subdirectory outside the sources accepted",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"x : %+v",
+"x: %+v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"p -> x : %q",
+"p -> x: %q",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"x -> y absente",
+"x -> y missing",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"serde : %+v",
+"serde: %+v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"app -> serde absente",
+"app -> serde missing",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"module : %+v",
+"module: %+v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"arête du module principal absente",
+"main module edge missing",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"a : %+v",
+"a: %+v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"racine -> a absente",
+"root -> a missing",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"a -> b absente",
+"a -> b missing",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"entrées : %+v",
+"entries: %+v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"y : %+v",
+"y: %+v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"pip n'a pas de graphe : aucune arête attendue",
+"pip has no graph: no edge expected",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"exigence non figée acceptée",
+"unpinned requirement accepted",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"lib -> junit : %q %v",
+"lib -> junit: %q %v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"app -> lib : %q %v",
+"app -> lib: %q %v",
+"internal/lockfiles/lockfiles_test.go"
+],
+[
+"resolved illisible : %s",
+"unreadable resolved: %s",
+"internal/lockfiles/npm.go"
+],
+[
+"URL non prévue : %s",
+"unexpected URL: %s",
+"internal/lockfiles/npm.go"
+],
+[
+"nom npm illisible : %s",
+"unreadable npm name: %s",
+"internal/lockfiles/npm.go"
+],
+[
+"verrou npm de version %s non prévue",
+"npm lockfile of unexpected version %s",
+"internal/lockfiles/npm.go"
+],
+[
+"package-lock.json : %s sans package.json",
+"package-lock.json: %s without package.json",
+"internal/lockfiles/npm.go"
+],
+[
+"package-lock.json ne suit pas package.json : %s %s",
+"package-lock.json does not match package.json: %s %s",
+"internal/lockfiles/npm.go"
+],
+[
+"lien npm sans cible dans le verrou : %s -> %s",
+"npm link without a target in the lockfile: %s -> %s",
+"internal/lockfiles/npm.go"
+],
+[
+"integrity illisible : %s",
+"unreadable integrity: %s",
+"internal/lockfiles/npm.go"
+],
+[
+"paquet sans adresse : %s",
+"package without a URL: %s",
+"internal/lockfiles/npm.go"
+],
+[
+"Gemfile.lock ligne %d",
+"Gemfile.lock line %d",
+"internal/lockfiles/others.go"
+],
+[
+"Gemfile.lock : somme illisible %s",
+"Gemfile.lock: unreadable checksum %s",
+"internal/lockfiles/others.go"
+],
+[
+"Gemfile.lock : section non prévue %s",
+"Gemfile.lock: unexpected section %s",
+"internal/lockfiles/others.go"
+],
+[
+"Gemfile.lock : %s",
+"Gemfile.lock: %s",
+"internal/lockfiles/others.go"
+],
+[
+"binaire",
+"binary",
+"internal/lockfiles/others.go"
+],
+[
+"Cargo.lock de version %s non prévue",
+"Cargo.lock of unexpected version %s",
+"internal/lockfiles/others.go"
+],
+[
+"Cargo.lock : paquet illisible",
+"Cargo.lock: unreadable package",
+"internal/lockfiles/others.go"
+],
+[
+"Cargo.lock : source non prévue %s",
+"Cargo.lock: unexpected source %s",
+"internal/lockfiles/others.go"
+],
+[
+"Cargo.lock : git sans commit %s",
+"Cargo.lock: git without commit %s",
+"internal/lockfiles/others.go"
+],
+[
+"go.sum ligne %d",
+"go.sum line %d",
+"internal/lockfiles/others.go"
+],
+[
+"go.mod ligne %d",
+"go.mod line %d",
+"internal/lockfiles/others.go"
+],
+[
+"go.mod ligne %d : %s",
+"go.mod line %d: %s",
+"internal/lockfiles/others.go"
+],
+[
+"go.sum : deux empreintes pour ('%s', '%s')",
+"go.sum: two digests for ('%s', '%s')",
+"internal/lockfiles/others.go"
+],
+[
+"go.mod : remplacement de %s sans go.mod",
+"go.mod: replacement of %s without go.mod",
+"internal/lockfiles/others.go"
+],
+[
+"vendor/ sans modules.txt, alors que go.mod requiert des modules",
+"vendor/ without modules.txt, although go.mod requires modules",
+"internal/lockfiles/others.go"
+],
+[
+"vendor/modules.txt ne suit pas go.mod : %s %s",
+"vendor/modules.txt does not match go.mod: %s %s",
+"internal/lockfiles/others.go"
+],
+[
+"requis par go.mod, sans empreinte d'archive dans go.sum",
+"required by go.mod, no archive digest in go.sum",
+"internal/lockfiles/others.go"
+],
+[
+"lockfile.json de version %s non prévue",
+"lockfile.json of unexpected version %s",
+"internal/lockfiles/others.go"
+],
+[
+"artefact maven",
+"maven artifact",
+"internal/lockfiles/others.go"
+],
+[
+"artefact maven illisible : %s %s %s",
+"unreadable maven artifact: %s %s %s",
+"internal/lockfiles/others.go"
+],
+[
+"artefact maven sans adresse https : %s:%s:%s",
+"maven artifact without an https URL: %s:%s:%s",
+"internal/lockfiles/others.go"
+],
+[
+"deux empreintes pour %s",
+"two digests for %s",
+"internal/lockfiles/others.go"
+],
+[
+"artefact maven : %s illisible",
+"maven artifact: unreadable %s",
+"internal/lockfiles/others.go"
+],
+[
+"artifacts.lock.yaml de version non prévue",
+"artifacts.lock.yaml of unexpected version",
+"internal/lockfiles/others.go"
+],
+[
+"artefact",
+"artifact",
+"internal/lockfiles/others.go"
+],
+[
+"artifacts.lock.yaml : artefact maven illisible",
+"artifacts.lock.yaml: unreadable maven artifact",
+"internal/lockfiles/others.go"
+],
+[
+"adresse non prévue : %s",
+"unexpected URL: %s",
+"internal/lockfiles/others.go"
+],
+[
+"artefact de type non prévu : %s",
+"artifact of unexpected type: %s",
+"internal/lockfiles/others.go"
+],
+[
+"rpms.lock.yaml de version %s non prévue",
+"rpms.lock.yaml of unexpected version %s",
+"internal/lockfiles/others.go"
+],
+[
+"rpms.lock.yaml : arches illisible",
+"rpms.lock.yaml: unreadable arches",
+"internal/lockfiles/others.go"
+],
+[
+"arche",
+"arch",
+"internal/lockfiles/others.go"
+],
+[
+"rpms.lock.yaml : %s illisible",
+"rpms.lock.yaml: unreadable %s",
+"internal/lockfiles/others.go"
+],
+[
+"paquet rpm",
+"rpm package",
+"internal/lockfiles/others.go"
+],
+[
+"rpm sans adresse https : %s",
+"rpm without an https URL: %s",
+"internal/lockfiles/others.go"
+],
+[
+"paquets : liste attendue",
+"packages: list expected",
+"internal/lockfiles/packages.go"
+],
+[
+"paquet",
+"package",
+"internal/lockfiles/packages.go"
+],
+[
+"paquet sans type",
+"package without type",
+"internal/lockfiles/packages.go"
+],
+[
+"type de paquet inconnu : %s",
+"unknown package type: %s",
+"internal/lockfiles/packages.go"
+],
+[
+"paquet : %s doit être une liste",
+"package: %s must be a list",
+"internal/lockfiles/packages.go"
+],
+[
+"paquet : %s illisible",
+"package: unreadable %s",
+"internal/lockfiles/packages.go"
+],
+[
+"arbre",
+"tree",
+"internal/lockfiles/packages.go"
+],
+[
+"nom",
+"name",
+"internal/lockfiles/packages.go"
+],
+[
+"depot",
+"repo",
+"internal/lockfiles/packages.go"
+],
+[
+"motif",
+"pattern",
+"internal/lockfiles/packages.go"
+],
+[
+"forme",
+"form",
+"internal/lockfiles/packages.go"
+],
+[
+"qualif",
+"qualifiers",
+"internal/lockfiles/packages.go"
+],
+[
+"pnpm-lock.yaml : clé %s",
+"pnpm-lock.yaml: key %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml de version %s non prévue",
+"pnpm-lock.yaml of unexpected version %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml : version illisible %s %s",
+"pnpm-lock.yaml: unreadable version %s %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml : %s illisible",
+"pnpm-lock.yaml: unreadable %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml : %s %s sans specifier",
+"pnpm-lock.yaml: %s %s without specifier",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml ne suit pas package.json : %s %s",
+"pnpm-lock.yaml does not match package.json: %s %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml : %s %s sans version",
+"pnpm-lock.yaml: %s %s without version",
+"internal/lockfiles/pnpm.go"
+],
+[
+"résolution de ",
+"resolution of ",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml : résolution non prévue %s %s",
+"pnpm-lock.yaml: unexpected resolution %s %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml : integrity illisible %s",
+"pnpm-lock.yaml: unreadable integrity %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml : version %s",
+"pnpm-lock.yaml: version %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"pnpm-lock.yaml ne suit pas pnpm-workspace.yaml : catalogue %s, %s",
+"pnpm-lock.yaml does not match pnpm-workspace.yaml: catalog %s, %s",
+"internal/lockfiles/pnpm.go"
+],
+[
+"TOML illisible : %v",
+"unreadable TOML: %v",
+"internal/lockfiles/python.go"
+],
+[
+"requirements : continuation sans suite",
+"requirements: continuation without a following line",
+"internal/lockfiles/python.go"
+],
+[
+"dépendance git sans commit entier : %s",
+"git dependency without a full commit: %s",
+"internal/lockfiles/python.go"
+],
+[
+"dépendance git sans nom : %s",
+"git dependency without a name: %s",
+"internal/lockfiles/python.go"
+],
+[
+"URL sans nom : %s",
+"URL without a name: %s",
+"internal/lockfiles/python.go"
+],
+[
+"URL à plusieurs empreintes : %s",
+"URL with several digests: %s",
+"internal/lockfiles/python.go"
+],
+[
+"exigence non figée ou chemin local : %s",
+"unpinned requirement or local path: %s",
+"internal/lockfiles/python.go"
+],
+[
+"requirements : inclusion en boucle %s",
+"requirements: circular inclusion %s",
+"internal/lockfiles/python.go"
+],
+[
+"requirements : inclusion hors des sources %s",
+"requirements: inclusion outside the sources %s",
+"internal/lockfiles/python.go"
+],
+[
+"requirements : option non prévue %s",
+"requirements: unexpected option %s",
+"internal/lockfiles/python.go"
+],
+[
+"pyproject.toml : project illisible",
+"pyproject.toml: unreadable project",
+"internal/lockfiles/python.go"
+],
+[
+"pyproject.toml : nom illisible",
+"pyproject.toml: unreadable name",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : empreinte illisible %s",
+"uv.lock: unreadable digest %s",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock de version %s non prévue",
+"uv.lock of unexpected version %s",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : paquet illisible",
+"uv.lock: unreadable package",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : paquet sans nom",
+"uv.lock: package without a name",
+"internal/lockfiles/python.go"
+],
+[
+"source : dictionnaire attendu",
+"source: dictionary expected",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : sdist illisible",
+"uv.lock: unreadable sdist",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : roue illisible",
+"uv.lock: unreadable wheel",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : source non prévue %s",
+"uv.lock: unexpected source %s",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : %s sans fichier",
+"uv.lock: %s without a file",
+"internal/lockfiles/python.go"
+],
+[
+"uv.lock : git sans commit %s",
+"uv.lock: git without commit %s",
+"internal/lockfiles/python.go"
+],
+[
+"sousmodules",
+"git-submodules",
+"internal/lockfiles/registry.go"
+],
+[
+"%s : liste attendue",
+"%s: list expected",
+"internal/lockfiles/registry.go"
+],
+[
+"yarn.lock : %s",
+"yarn.lock: %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock : en-tête v1 absent",
+"yarn.lock: v1 header missing",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock ligne %d",
+"yarn.lock line %d",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock ligne %d : champ en double",
+"yarn.lock line %d: duplicate field",
+"internal/lockfiles/yarn.go"
+],
+[
+"espace de travail non prévu : %s",
+"unexpected workspace: %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock : descripteur en double %s",
+"yarn.lock: duplicate descriptor %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock ne suit pas package.json : %s@%s",
+"yarn.lock does not match package.json: %s@%s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock : entrée non prévue %s",
+"yarn.lock: unexpected entry %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock : integrity illisible",
+"yarn.lock: unreadable integrity",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock : checksum illisible %s",
+"yarn.lock: unreadable checksum %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"autre verrou déclaré dans .yarnrc.yml : %s",
+"other lockfile declared in .yarnrc.yml: %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock de version %s non prévue",
+"yarn.lock of unexpected version %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock ne suit pas package.json : %s %s",
+"yarn.lock does not match package.json: %s %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock ne suit pas package.json : %s %s@%s",
+"yarn.lock does not match package.json: %s %s@%s",
+"internal/lockfiles/yarn.go"
+],
+[
+"espace de travail inconnu : %s",
+"unknown workspace: %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock : résolution non prévue %s",
+"yarn.lock: unexpected resolution %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"sans empreinte, paquet à conditions",
+"no digest, conditional package",
+"internal/lockfiles/yarn.go"
+],
+[
+"yarn.lock : protocole non prévu %s",
+"yarn.lock: unexpected protocol %s",
+"internal/lockfiles/yarn.go"
+],
+[
+"trop de redirections",
+"too many redirects",
+"internal/network/network.go"
+],
+[
+"hors liste",
+"not listed",
+"internal/network/network.go"
+],
+[
+"adresse hors de la liste revue : %s",
+"URL outside the reviewed list: %s",
+"internal/network/network.go"
+],
+[
+"fermeture",
+"closure",
+"internal/network/network.go"
+],
+[
+"redirection hors de la liste revue depuis %s",
+"redirect outside the reviewed list from %s",
+"internal/network/network.go"
+],
+[
+"%s : trop gros",
+"%s: too large",
+"internal/network/network.go"
+],
+[
+"%s : échec",
+"%s: failed",
+"internal/network/network.go"
+],
+[
+"%s refusée : %v",
+"%s refused: %v",
+"internal/network/network_test.go"
+],
+[
+"%s acceptée",
+"%s accepted",
+"internal/network/network_test.go"
+],
+[
+"réseau",
+"network",
+"internal/network/network_test.go"
+],
+[
+"cache non lu : %s",
+"cache not read: %s",
+"internal/network/network_test.go"
+],
+[
+"« .. » servi par le cache : %s",
+"\"..\" served by the cache: %s",
+"internal/network/network_test.go"
+],
+[
+"hôte hors liste servi par le cache",
+"unlisted host served by the cache",
+"internal/network/network_test.go"
+],
+[
+"#non-ferme",
+"#not-closed",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:non-ferme",
+"supply-chain:not-closed",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:verrou:",
+"supply-chain:lockfile:",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:verrou-forme",
+"supply-chain:lockfile-form",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:interne",
+"supply-chain:internal",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:a-completer",
+"supply-chain:to-complete",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:vendor-refuse",
+"supply-chain:vendor-refused",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:refus-hors-composant",
+"supply-chain:refusal-without-component",
+"internal/sbom/model.go"
+],
+[
+"SBOM : %s à la fois fermé et refusé",
+"SBOM: %s both closed and refused",
+"internal/sbom/model.go"
+],
+[
+"oui",
+"yes",
+"internal/sbom/model.go"
+],
+[
+"non",
+"no",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:fermeture-complete",
+"supply-chain:closure-complete",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:refus",
+"supply-chain:refusal",
+"internal/sbom/model.go"
+],
+[
+"supply-chain:manque",
+"supply-chain:missing",
+"internal/sbom/model.go"
+],
+[
+"%s refusée",
+"%s refused",
+"internal/sbom/sbom_test.go"
+],
+[
+"LicenseRef-fichier:LICENSE",
+"LicenseRef-file:LICENSE",
+"internal/sbom/sbom_test.go"
+],
+[
+"CycloneDX : %v",
+"CycloneDX: %v",
+"internal/sbom/sbom_test.go"
+],
+[
+"SPDX : %s %s",
+"SPDX: %s %s",
+"internal/sbom/sbom_test.go"
+],
+[
+"SPDX expression seule : %s",
+"SPDX expression only: %s",
+"internal/sbom/sbom_test.go"
+],
+[
+"licence déclarée hors de la forme SPDX : ",
+"declared license not in SPDX form: ",
+"internal/sbom/write.go"
+],
+[
+"licences déclarées, sens de la liste non établi : ",
+"declared licenses, meaning of the list not established: ",
+"internal/sbom/write.go"
+],
+[
+"SPDXRef-racine",
+"SPDXRef-root",
+"internal/sbom/write.go"
+],
+[
+"SPDXRef-Paquet-",
+"SPDXRef-Package-",
+"internal/sbom/write.go"
+],
+[
+"https://spdx.invalid/fermeture/",
+"https://spdx.invalid/closure/",
+"internal/sbom/write.go"
+],
+[
+"portee=",
+"scope=",
+"internal/sbom/write.go"
+],
+[
+"dépendance de pair (peerDependencies)",
+"peer dependency (peerDependencies)",
+"internal/sbom/write.go"
+],
+[
+"supply-chain:aretes-sans-composant=",
+"supply-chain:edges-without-component=",
+"internal/sbom/write.go"
+],
+[
+"Tool: fermeture",
+"Tool: closure",
+"internal/sbom/write.go"
+],
+[
+"projet",
+"project",
+"internal/sbom/write.go"
+]
+]

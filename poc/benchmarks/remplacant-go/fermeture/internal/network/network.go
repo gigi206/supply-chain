@@ -50,7 +50,7 @@ func New(extraHosts []string) *Client {
 		ResponseHeaderTimeout: 60 * time.Second, MaxIdleConnsPerHost: 8}
 	c.http = &http.Client{Transport: t, CheckRedirect: func(r *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
-			return errors.New("trop de redirections")
+			return errors.New("too many redirects")
 		}
 		if err := c.Check(r.URL.String()); err != nil {
 			return errNotListed
@@ -60,7 +60,7 @@ func New(extraHosts []string) *Client {
 	return c
 }
 
-var errNotListed = errors.New("hors liste")
+var errNotListed = errors.New("not listed")
 
 // SortedHosts returns the accepted hosts (for the log).
 func (c *Client) SortedHosts() []string {
@@ -77,7 +77,7 @@ func (c *Client) Check(u string) error {
 	a := common.URLSplit(u)
 	p := a.Port()
 	if a.Scheme != "https" || a.AUser() || (p != -1 && p != 443) || !c.hosts[a.Host()] {
-		return common.Refuse("adresse hors de la liste revue : %s", pyrepr.Truncated(u, 160))
+		return common.Refuse("URL outside the reviewed list: %s", pyrepr.Truncated(u, 160))
 	}
 	return nil
 }
@@ -96,9 +96,9 @@ func (c *Client) Get(u, accept string) ([]byte, error) {
 	for attempt := 0; attempt < 3; attempt++ {
 		req, err := http.NewRequest("GET", u, nil)
 		if err != nil {
-			return nil, common.Refuse("%s : %v", short, err)
+			return nil, common.Refuse("%s: %v", short, err)
 		}
-		req.Header.Set("User-Agent", "fermeture")
+		req.Header.Set("User-Agent", "closure")
 		if accept != "" {
 			req.Header.Set("Accept", accept)
 		}
@@ -106,14 +106,14 @@ func (c *Client) Get(u, accept string) ([]byte, error) {
 		if err != nil {
 			var ue *url.Error
 			if errors.As(err, &ue) && errors.Is(ue.Err, errNotListed) {
-				return nil, common.Refuse("redirection hors de la liste revue depuis %s", short)
+				return nil, common.Refuse("redirect outside the reviewed list from %s", short)
 			}
-			last = common.Refuse("%s : %v", short, err)
+			last = common.Refuse("%s: %v", short, err)
 			continue
 		}
 		if resp.StatusCode >= 300 {
 			resp.Body.Close()
-			r := common.Refuse("%s : %d", short, resp.StatusCode)
+			r := common.Refuse("%s: %d", short, resp.StatusCode)
 			r.Code = resp.StatusCode
 			if resp.StatusCode < 500 && resp.StatusCode != 429 {
 				return nil, r
@@ -124,16 +124,16 @@ func (c *Client) Get(u, accept string) ([]byte, error) {
 		b, err := io.ReadAll(io.LimitReader(resp.Body, Size+1))
 		resp.Body.Close()
 		if err != nil {
-			last = common.Refuse("%s : %v", short, err)
+			last = common.Refuse("%s: %v", short, err)
 			continue
 		}
 		if len(b) > Size {
-			return nil, common.Refuse("%s : trop gros", short)
+			return nil, common.Refuse("%s: too large", short)
 		}
 		return b, nil
 	}
 	if last == nil {
-		last = fmt.Errorf("%s : échec", short)
+		last = fmt.Errorf("%s: failed", short)
 	}
 	return nil, last
 }

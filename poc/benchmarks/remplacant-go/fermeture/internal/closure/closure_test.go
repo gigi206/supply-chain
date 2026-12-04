@@ -31,7 +31,7 @@ func (f falsy) Get(u, accept string) ([]byte, error) {
 	if b, ok := f.files[u]; ok {
 		return b, nil
 	}
-	r := common.Refuse("%s : 404", u)
+	r := common.Refuse("%s: 404", u)
 	r.Code = 404
 	return nil, r
 }
@@ -75,30 +75,30 @@ func TestFetchNpmCleanAndTampered(t *testing.T) {
 		"https://registry.npmjs.org/a/-/a-1.0.0.tgz": a,
 		"https://registry.npmjs.org/b/-/b-1.0.0.tgz": tampered,
 	}}
-	output := filepath.Join(t.TempDir(), "sortie")
+	output := filepath.Join(t.TempDir(), "output")
 	r, err := Fetch(src, output, []lockfiles.Package{{Type: "npm", Path: "."}}, Options{Net: net, Date: time.Unix(0, 0)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(output, "deps", "npm", "a-1.0.0.tgz")); err != nil {
-		t.Fatalf("archive saine non écrite : %v", err)
+		t.Fatalf("sound archive not written: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(output, "deps", "npm", "b-1.0.0.tgz")); err == nil {
-		t.Fatal("archive altérée écrite")
+		t.Fatal("tampered archive written")
 	}
-	if len(r.F.Refusal) != 1 || !strings.Contains(r.F.Refusal[0].Reason, "empreinte sha512 fausse") {
-		t.Fatalf("refus attendu sur b : %+v", r.F.Refusal)
+	if len(r.F.Refusal) != 1 || !strings.Contains(r.F.Refusal[0].Reason, "sha512 digest mismatch") {
+		t.Fatalf("refusal expected on b: %+v", r.F.Refusal)
 	}
 	bom, _ := os.ReadFile(filepath.Join(output, "bom.json"))
-	for _, x := range []string{`"supply-chain:fermeture-complete",
-    "value": "non"`, `"scope": "required"`, `"expression": "MIT"`, `"supply-chain:non-ferme"`} {
+	for _, x := range []string{`"supply-chain:closure-complete",
+    "value": "no"`, `"scope": "required"`, `"expression": "MIT"`, `"supply-chain:not-closed"`} {
 		if !strings.Contains(string(bom), strings.ReplaceAll(x, "\n    ", "\n   ")) && !strings.Contains(string(bom), x) {
-			t.Errorf("bom.json sans %s", x)
+			t.Errorf("bom.json without %s", x)
 		}
 	}
 	spdx, _ := os.ReadFile(filepath.Join(output, "bom.spdx.json"))
 	if !strings.Contains(string(spdx), "RUNTIME_DEPENDENCY_OF") || !strings.Contains(string(spdx), `"created": "1970-01-01T00:00:00Z"`) {
-		t.Errorf("SPDX sans arête typée ou sans date donnée")
+		t.Errorf("SPDX without a typed edge or without the given date")
 	}
 }
 
@@ -107,6 +107,6 @@ func TestNonEmptyOutputRefused(t *testing.T) {
 	output := t.TempDir()
 	os.WriteFile(filepath.Join(output, "x"), nil, 0o644)
 	if _, err := Fetch(src, output, []lockfiles.Package{{Type: "npm", Path: "."}}, Options{Net: falsy{network.New(nil), nil}}); err == nil {
-		t.Fatal("sortie non vide acceptée")
+		t.Fatal("non-empty output accepted")
 	}
 }

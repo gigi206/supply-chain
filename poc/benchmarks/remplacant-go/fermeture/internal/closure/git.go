@@ -29,12 +29,9 @@ var (
 		`unexpected disconnect|remote end hung up|gnutls|ssl|tls|transfer closed|recv failure|empty reply|http/2 stream|returned error: (?:5\d\d|429)`)
 )
 
-// DefaultGit: /usr/bin/git, or FERMETURE_GIT (absolute path); never a lookup in the PATH.
+// DefaultGit: /usr/bin/git, or CLOSURE_GIT (absolute path); never a lookup in the PATH.
 func DefaultGit() string {
-	if g := os.Getenv("FERMETURE_GIT"); g != "" {
-		return g
-	}
-	if g := os.Getenv("FERMER_GIT"); g != "" {
+	if g := os.Getenv("CLOSURE_GIT"); g != "" {
 		return g
 	}
 	return "/usr/bin/git"
@@ -53,7 +50,7 @@ func HTTPSOf(repo string) string {
 
 func (f *Closure) git(e common.Entry) (common.Entry, error) {
 	if e.Repo == nil {
-		return common.Entry{}, common.Refuse("dépendance git sans adresse")
+		return common.Entry{}, common.Refuse("git dependency without a URL")
 	}
 	repo := HTTPSOf(*e.Repo)
 	if err := f.Net.Check(repo); err != nil {
@@ -98,7 +95,7 @@ func (f *Closure) gitOne(e common.Entry, repo string, archive bool) (common.Entr
 	}
 	f.mu.Unlock()
 	if !strings.HasPrefix(f.Git, "/") {
-		return common.Entry{}, common.Refuse("git : chemin non absolu : %s", f.Git)
+		return common.Entry{}, common.Refuse("git: path not absolute: %s", f.Git)
 	}
 	d := filepath.Join(f.Output, "tmp-git", digest.SHA256([]byte(repo + commit + map[bool]string{true: "True", false: "False"}[archive]))[:16])
 	if err := os.MkdirAll(d, 0o755); err != nil {
@@ -123,7 +120,7 @@ func (f *Closure) gitOne(e common.Entry, repo string, archive bool) (common.Entr
 			if x, ok := err.(*exec.ExitError); ok {
 				code = x.ExitCode()
 			} else {
-				return nil, nil, 0, common.Refuse("git absent : %s", f.Git)
+				return nil, nil, 0, common.Refuse("git missing: %s", f.Git)
 			}
 		}
 		return so.Bytes(), se.Bytes(), code, nil
@@ -134,7 +131,7 @@ func (f *Closure) gitOne(e common.Entry, repo string, archive bool) (common.Entr
 			return nil, err
 		}
 		if code != 0 {
-			return nil, common.Refuse("git %s : %s", args[0], strings.TrimSpace(end(strings.ToValidUTF8(string(se), "�"), 160)))
+			return nil, common.Refuse("git %s: %s", args[0], strings.TrimSpace(end(strings.ToValidUTF8(string(se), "�"), 160)))
 		}
 		return so, nil
 	}
@@ -152,7 +149,7 @@ func (f *Closure) gitOne(e common.Entry, repo string, archive bool) (common.Entr
 		}
 		s := strings.ToValidUTF8(string(se), "�")
 		if attempt == 2 || !reTransport.MatchString(s) {
-			return common.Entry{}, common.Refuse("git fetch : %s", strings.TrimSpace(end(s, 160)))
+			return common.Entry{}, common.Refuse("git fetch: %s", strings.TrimSpace(end(s, 160)))
 		}
 	}
 	h, err := git(nil, "rev-parse", "FETCH_HEAD")
@@ -160,7 +157,7 @@ func (f *Closure) gitOne(e common.Entry, repo string, archive bool) (common.Entr
 		return common.Entry{}, err
 	}
 	if strings.TrimSpace(string(h)) != commit {
-		return common.Entry{}, common.Refuse("git : commit inattendu pour %s", repo)
+		return common.Entry{}, common.Refuse("git: unexpected commit for %s", repo)
 	}
 	objects, links, err := gitrepo.Objects(func(entry []byte, args ...string) ([]byte, error) { return git(entry, args...) }, commit)
 	if err != nil {
@@ -174,12 +171,12 @@ func (f *Closure) gitOne(e common.Entry, repo string, archive bool) (common.Entr
 	} else {
 		b = gitrepo.Tar(objects, commit)
 	}
-	s, err := f.Write(rel, b, repo, []string{"commit", "objets recalculés"}, []string{purl})
+	s, err := f.Write(rel, b, repo, []string{"commit", "objects recomputed"}, []string{purl})
 	if err != nil {
 		return common.Entry{}, err
 	}
 	if links > 0 {
-		n := strconv.Itoa(links) + " sous-modules non rapatriés"
+		n := strconv.Itoa(links) + " submodules not fetched"
 		f.mu.Lock()
 		f.GitNotes[rel] = n
 		f.mu.Unlock()
@@ -261,7 +258,7 @@ func References(src string, doneSet []common.Entry) (*value.Object, error) {
 		}
 		o := r.Get(u).(*value.Object)
 		if c, ok := o.Lookup(name); ok && c != commit {
-			return common.Refuse("référence %s de %s vers deux commits", name, u)
+			return common.Refuse("reference %s of %s points to two commits", name, u)
 		} else if !ok {
 			o.Add(name, commit)
 		}
@@ -377,10 +374,10 @@ func gemfileBlocks(t string) []string {
 // ServedConfig is the configuration of a repository served at build time.
 const ServedConfig = gitrepo.RepoConfig + "[gc]\n\tauto = 0\n[uploadpack]\n\tallowAnySHA1InWant = true\n\tallowFilter = true\n"
 
-// Unpack follows deballer: at build time, one bare repository per address from the closure's .git.tar files (sha256 and
+// Unpack follows deballer() of fermer.py: at build time, one bare repository per address from the closure's .git.tar files (sha256 and
 // objects re-verified), references set, then the git settings (insteadOf, file only). Returns the path of the settings.
 func Unpack(output, dest string) (string, error) {
-	t, err := os.ReadFile(filepath.Join(output, "fermeture.json"))
+	t, err := os.ReadFile(filepath.Join(output, "closure.json"))
 	if err != nil {
 		return "", err
 	}
@@ -389,7 +386,7 @@ func Unpack(output, dest string) (string, error) {
 		return "", err
 	}
 	fj, _ := v.(*value.Object)
-	fs, _ := fj.Get("fichiers").([]any)
+	fs, _ := fj.Get("files").([]any)
 	type repo struct {
 		g       string
 		commits []string
@@ -400,7 +397,7 @@ func Unpack(output, dest string) (string, error) {
 	var all []jsonFile
 	for _, x := range fs {
 		o, _ := x.(*value.Object)
-		c, _ := o.Get("chemin").(string)
+		c, _ := o.Get("path").(string)
 		u, _ := o.Get("url").(string)
 		s, _ := o.Get("sha256").(string)
 		all = append(all, jsonFile{c, u, s})
@@ -416,7 +413,7 @@ func Unpack(output, dest string) (string, error) {
 			return "", err
 		}
 		if digest.SHA256(b) != x.sha {
-			return "", common.Refuse("%s : sha256 différent de fermeture.json", x.pathname)
+			return "", common.Refuse("%s: sha256 differs from closure.json", x.pathname)
 		}
 		d, ok := repos[x.url]
 		if !ok {

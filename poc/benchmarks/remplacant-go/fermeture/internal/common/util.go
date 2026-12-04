@@ -37,7 +37,7 @@ func HexDigest(alg, h string) (Digests, error) {
 	a := NormAlg(alg)
 	n, ok := Sizes[a]
 	if !ok || !reHex.MatchString(h) || len(h) != n {
-		return nil, Refuse("empreinte illisible : %s:%s", a, pyrepr.Str(h))
+		return nil, Refuse("unreadable digest: %s:%s", a, pyrepr.Str(h))
 	}
 	return Digests{{a, h}}, nil
 }
@@ -50,18 +50,18 @@ func SRI(v string) (Digests, error) {
 	for _, x := range strings.Fields(v) {
 		m := reSRI.FindStringSubmatch(x)
 		if m == nil {
-			return nil, Refuse("empreinte SRI illisible : %s", pyrepr.Str(v))
+			return nil, Refuse("unreadable SRI digest: %s", pyrepr.Str(v))
 		}
 		b, err := b64Strict(m[2])
 		if err != nil {
-			return nil, Refuse("empreinte SRI illisible : %s", pyrepr.Str(v))
+			return nil, Refuse("unreadable SRI digest: %s", pyrepr.Str(v))
 		}
 		d, err := HexDigest(m[1], hex.EncodeToString(b))
 		if err != nil {
 			return nil, err
 		}
 		if old, ok := r.Get(d[0].Alg); ok && old != d[0].Hex {
-			return nil, Refuse("deux empreintes %s différentes : %s", m[1], pyrepr.Str(v))
+			return nil, Refuse("two different %s digests: %s", m[1], pyrepr.Str(v))
 		}
 		r = r.Set(d[0].Alg, d[0].Hex)
 	}
@@ -71,7 +71,7 @@ func SRI(v string) (Digests, error) {
 // b64Strict follows base64.b64decode(validate=True): padding required according to the length.
 func b64Strict(s string) ([]byte, error) {
 	if len(s)%4 != 0 {
-		return nil, errors.New("longueur")
+		return nil, errors.New("length")
 	}
 	return base64.StdEncoding.Strict().DecodeString(s)
 }
@@ -84,15 +84,15 @@ func Text(f string) (string, error) {
 	b, err := os.ReadFile(f)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return "", Refuse("fichier absent : %s", filepath.Base(f))
+			return "", Refuse("missing file: %s", filepath.Base(f))
 		}
 		if pe, ok := err.(*os.PathError); ok && strings.Contains(pe.Err.Error(), "is a directory") {
-			return "", Refuse("fichier absent : %s", filepath.Base(f))
+			return "", Refuse("missing file: %s", filepath.Base(f))
 		}
-		return "", Refuse("%s : %v", filepath.Base(f), err)
+		return "", Refuse("%s: %v", filepath.Base(f), err)
 	}
 	if !utf8.Valid(b) {
-		return "", Refuse("fichier non UTF-8 : %s", filepath.Base(f))
+		return "", Refuse("file not UTF-8: %s", filepath.Base(f))
 	}
 	return string(b), nil
 }
@@ -114,7 +114,7 @@ func ReadJSON(t string) (any, error) {
 func IsDict(x any, what string) (*value.Object, error) {
 	o, ok := x.(*value.Object)
 	if !ok {
-		return nil, Refuse("%s : dictionnaire attendu", what)
+		return nil, Refuse("%s: dictionary expected", what)
 	}
 	return o, nil
 }
@@ -223,7 +223,7 @@ func Within(root, pathname string) (string, error) {
 	r := Resolve(root)
 	p := Resolve(Join(r, pathname))
 	if p != r && !strings.HasPrefix(p, r+"/") && r != "/" {
-		return "", Refuse("chemin hors des sources : %s", pyrepr.Str(pathname))
+		return "", Refuse("path outside the sources: %s", pyrepr.Str(pathname))
 	}
 	return p, nil
 }
@@ -244,7 +244,7 @@ func IsDirectory(p string) bool {
 func ArchiveName(f string) (*string, *string, error) {
 	b, err := os.ReadFile(f)
 	if err != nil {
-		return nil, nil, Refuse("archive illisible : %s : %v", filepath.Base(f), err)
+		return nil, nil, Refuse("unreadable archive: %s: %v", filepath.Base(f), err)
 	}
 	n, v, err := NpmName(b)
 	if err != nil {
@@ -252,7 +252,7 @@ func ArchiveName(f string) (*string, *string, error) {
 		if errors.As(err, &r) && strings.HasPrefix(r.Reason, "package.json") {
 			return nil, nil, err
 		}
-		return nil, nil, Refuse("archive illisible : %s : %v", filepath.Base(f), err)
+		return nil, nil, Refuse("unreadable archive: %s: %v", filepath.Base(f), err)
 	}
 	return n, v, nil
 }
@@ -278,7 +278,7 @@ func NpmName(b []byte) (*string, *string, error) {
 				return nil, nil, err
 			}
 			if !utf8.Valid(c) {
-				return nil, nil, errors.New("package.json non UTF-8")
+				return nil, nil, errors.New("package.json not UTF-8")
 			}
 			v, err := ReadJSON(string(c))
 			if err != nil {

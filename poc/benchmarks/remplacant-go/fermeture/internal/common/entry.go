@@ -12,10 +12,10 @@ import (
 
 // Known patterns and forms (same texts as the oracle: they end up in the SBOM).
 const (
-	NoDigest      = "aucune empreinte dans le verrou"
-	YarnZip       = "zip de yarn"
-	NugetUnsigned = "paquet NuGet sans sa signature de dépôt"
-	Embedded      = "embarqué dans l'archive de son parent"
+	NoDigest      = "no digest in the lockfile"
+	YarnZip       = "yarn zip"
+	NugetUnsigned = "NuGet package without its repository signature"
+	Embedded      = "embedded in its parent's archive"
 )
 
 // Refusal is a malformed lockfile, of an unexpected form, or a file that does not match its digest. We do not guess.
@@ -162,21 +162,21 @@ func NewEntry(typ string, name any, version any, source string, o Opts) (Entry, 
 		okv = false
 	}
 	if !okn || n == "" || !okv {
-		return Entry{}, Refuse("entrée sans nom ou de version illisible : %s %s %s", typ, pyrepr.Value(name), pyrepr.Value(version))
+		return Entry{}, Refuse("entry without a name or with an unreadable version: %s %s %s", typ, pyrepr.Value(name), pyrepr.Value(version))
 	}
 	return newOne(typ, n, v, source, o)
 }
 
 func newOne(typ, name string, version *string, source string, o Opts) (Entry, error) {
 	if o.Commit != nil && !IsCommit(*o.Commit) {
-		return Entry{}, Refuse("commit illisible : %s %s", name, pyrepr.Str(*o.Commit))
+		return Entry{}, Refuse("unreadable commit: %s %s", name, pyrepr.Str(*o.Commit))
 	}
 	pattern := o.Pattern
-	if pattern == nil && (source == "registre" || source == "url" || source == "fichier") && len(o.Hashes) == 0 {
+	if pattern == nil && (source == "registry" || source == "url" || source == "file") && len(o.Hashes) == 0 {
 		pattern = S(NoDigest)
 	}
 	if pattern == nil && source == "git" && o.Commit == nil {
-		pattern = S("dépendance git sans commit")
+		pattern = S("git dependency without a commit")
 	}
 	e := Entry{Type: typ, Name: name, Version: version, Source: source, URL: o.URL, Hashes: append(Digests(nil), o.Hashes...),
 		Commit: o.Commit, Repo: o.Repo, Props: SortedSet(o.Props), Pattern: pattern, Form: o.Form}

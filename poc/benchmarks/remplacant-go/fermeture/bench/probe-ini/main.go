@@ -14,17 +14,17 @@ import (
 func main() {
 	output := json.NewEncoder(os.Stdout)
 	for _, f := range os.Args[1:] {
-		line := map[string]any{"fichier": f}
+		line := map[string]any{"file": f}
 		b, err := os.ReadFile(f)
 		switch {
 		case err != nil:
-			line["refus"] = err.Error()
+			line["refusal"] = err.Error()
 		case !utf8.Valid(b):
-			line["refus"] = "UTF-8 invalide"
+			line["refusal"] = "invalid UTF-8"
 		default:
 			c, err := inistrict.Read(string(b))
 			if err != nil {
-				line["refus"] = err.Error()
+				line["refusal"] = err.Error()
 				break
 			}
 			sections := [][]any{}
@@ -41,7 +41,7 @@ func main() {
 				v, _ := c.Get("DEFAULT", k)
 				fallback = append(fallback, []string{k, v})
 			}
-			line["sections"], line["defaut"] = sections, fallback
+			line["sections"], line["default"] = sections, fallback
 		}
 		if err := output.Encode(line); err != nil {
 			fmt.Fprintln(os.Stderr, err)

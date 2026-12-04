@@ -21,7 +21,7 @@ var reGitCommitEnd = regexp.MustCompile(`\.git#[0-9a-f]{40}$`)
 func jsURL(u any) (string, string, *string, error) {
 	s, ok := u.(string)
 	if !ok {
-		return "", "", nil, refusals("resolved illisible : %s", repr(u))
+		return "", "", nil, refusals("unreadable resolved: %s", repr(u))
 	}
 	if strings.HasPrefix(s, "git+") || strings.HasPrefix(s, "git:") || strings.HasPrefix(s, "git@") || reGitCommitEnd.MatchString(s) {
 		repo, com, _ := strings.Cut(s, "#")
@@ -33,15 +33,15 @@ func jsURL(u any) (string, string, *string, error) {
 	}
 	if strings.HasPrefix(s, "file:") || strings.HasPrefix(s, "./") || strings.HasPrefix(s, "../") {
 		p, _, _ := strings.Cut(strings.TrimPrefix(s, "file:"), "#")
-		return "fichier", p, nil, nil
+		return "file", p, nil, nil
 	}
 	a := common.URLSplit(s)
 	if (a.Scheme != "https" && a.Scheme != "http") || a.Host() == "" || a.AUser() {
-		return "", "", nil, refusals("URL non prévue : %s", repr(s))
+		return "", "", nil, refusals("unexpected URL: %s", repr(s))
 	}
 	without, _, _ := strings.Cut(s, "#")
 	if jsRegistries[a.Host()] {
-		return "registre", without, nil, nil
+		return "registry", without, nil, nil
 	}
 	return "url", without, nil, nil
 }
@@ -49,7 +49,7 @@ func jsURL(u any) (string, string, *string, error) {
 func npmName(n any) (string, error) {
 	s, ok := n.(string)
 	if !ok || !reNpmName.MatchString(s) {
-		return "", refusals("nom npm illisible : %s", repr(n))
+		return "", refusals("unreadable npm name: %s", repr(n))
 	}
 	return s, nil
 }
@@ -118,7 +118,7 @@ func npm(root, sub string, _ Options) (LockData, error) {
 	packages, ok := d.Get("packages").(*value.Object)
 	lv := d.Get("lockfileVersion")
 	if !(value.EqualInt(lv, 2) || value.EqualInt(lv, 3)) || !ok {
-		return LockData{}, refusals("verrou npm de version %s non prévue", repr(lv))
+		return LockData{}, refusals("npm lockfile of unexpected version %s", repr(lv))
 	}
 	var r []common.Entry
 	nodes := map[string]Node{}
@@ -138,7 +138,7 @@ func npm(root, sub string, _ Options) (LockData, error) {
 			}
 			fp := filepath.Join(dd, "package.json")
 			if !common.IsRegularFile(fp) {
-				return LockData{}, refusals("package-lock.json : %s sans package.json", c)
+				return LockData{}, refusals("package-lock.json: %s without package.json", c)
 			}
 			pj, err := fileDict(fp, "package.json")
 			if err != nil {
@@ -146,7 +146,7 @@ func npm(root, sub string, _ Options) (LockData, error) {
 			}
 			for _, s := range depSections {
 				if !value.Equal(orEmpty(pj.Get(s)), orEmpty(p.Get(s))) {
-					return LockData{}, refusals("package-lock.json ne suit pas package.json : %s %s", c, s)
+					return LockData{}, refusals("package-lock.json does not match package.json: %s %s", c, s)
 				}
 			}
 		}
@@ -179,7 +179,7 @@ func npm(root, sub string, _ Options) (LockData, error) {
 			target := p.Get("resolved")
 			cs, ok := target.(string)
 			if !ok || !packages.A(cs) {
-				return LockData{}, refusals("lien npm sans cible dans le verrou : %s -> %s", pathname, repr(target))
+				return LockData{}, refusals("npm link without a target in the lockfile: %s -> %s", pathname, repr(target))
 			}
 			continue
 		}
@@ -197,7 +197,7 @@ func npm(root, sub string, _ Options) (LockData, error) {
 			props = []string{"dev"}
 		}
 		if b, _ := p.Get("inBundle").(bool); b && !p.A("resolved") {
-			e, err := common.NewEntry("npm", name, p.Get("version"), "registre",
+			e, err := common.NewEntry("npm", name, p.Get("version"), "registry",
 				common.Opts{Props: append(props, "bundled"), Pattern: common.S(common.Embedded)})
 			if err != nil {
 				return LockData{}, err
@@ -210,14 +210,14 @@ func npm(root, sub string, _ Options) (LockData, error) {
 		if p.A("integrity") {
 			s, ok := p.Get("integrity").(string)
 			if !ok {
-				return LockData{}, refusals("integrity illisible : %s", pathname)
+				return LockData{}, refusals("unreadable integrity: %s", pathname)
 			}
 			if h, err = common.SRI(s); err != nil {
 				return LockData{}, err
 			}
 		}
 		if !p.A("resolved") {
-			return LockData{}, refusals("paquet sans adresse : %s", pathname)
+			return LockData{}, refusals("package without a URL: %s", pathname)
 		}
 		source, url, com, err := jsURL(p.Get("resolved"))
 		if err != nil {

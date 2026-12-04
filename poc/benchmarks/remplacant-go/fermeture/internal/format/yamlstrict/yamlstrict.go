@@ -73,7 +73,7 @@ func cut(r []rune, a, b int) string {
 func line(s string, n int) (string, error) {
 	head := s[:len(s)-len(lstrip(s))]
 	if strings.Contains(head, "\t") {
-		return "", unreadable("ligne %d : tabulation", n)
+		return "", unreadable("line %d: tab", n)
 	}
 	r := []rune(s)
 	var q rune
@@ -127,7 +127,7 @@ type stream struct {
 }
 
 func (f *stream) fail(m string) error {
-	return unreadable("ligne %d : %s : %s", f.n, m, pyrepr.Str(cut(f.s, 0, 120)))
+	return unreadable("line %d: %s: %s", f.n, m, pyrepr.Str(cut(f.s, 0, 120)))
 }
 
 func (f *stream) char() string { return cut(f.s, f.i, f.i+1) }
@@ -154,7 +154,7 @@ func (f *stream) quotes() (string, error) {
 		for {
 			k := indexRune(f.s, '\'', j)
 			if k < 0 {
-				return "", f.fail("guillemet non fermé")
+				return "", f.fail("unclosed quote")
 			}
 			b.WriteString(string(f.s[j:k]))
 			if cut(f.s, k+1, k+2) == "'" {
@@ -174,13 +174,13 @@ func (f *stream) quotes() (string, error) {
 		}
 	}
 	if j >= len(f.s) {
-		return "", f.fail("guillemet non fermé")
+		return "", f.fail("unclosed quote")
 	}
 	raw := string(f.s[f.i : j+1])
 	f.i = j + 1
 	var r string
 	if err := json.Unmarshal([]byte(raw), &r); err != nil {
-		return "", f.fail("échappement non prévu")
+		return "", f.fail("unexpected escape")
 	}
 	return r, nil
 }
@@ -203,10 +203,10 @@ func (f *stream) nu(end string) (string, error) {
 	f.i = j
 	rr := []rune(r)
 	if (len(rr) > 0 && forbiddenHead[string(rr[0])]) || r == "<<" || r == "-" || r == ":" {
-		return "", f.fail("construction non prévue")
+		return "", f.fail("unexpected construct")
 	}
 	if reColonBlank.MatchString(r) || strings.HasPrefix(r, "- ") || reBlankHash.MatchString(r) || strings.Contains(r, "\t") || !printable(r) {
-		return "", f.fail("chaîne nue non prévue")
+		return "", f.fail("unexpected plain scalar")
 	}
 	return r, nil
 }
@@ -238,11 +238,11 @@ func (f *stream) value(inside bool) (any, error) {
 			}
 			f.blanks()
 			if cut(f.s, f.i, f.i+2) != ": " {
-				return nil, f.fail("dictionnaire en ligne")
+				return nil, f.fail("flow mapping")
 			}
 			f.i++
 			if r.A(k) {
-				return nil, f.fail("clé en double " + pyrepr.Str(k))
+				return nil, f.fail("duplicate key " + pyrepr.Str(k))
 			}
 			v, err := f.value(true)
 			if err != nil {
@@ -253,7 +253,7 @@ func (f *stream) value(inside bool) (any, error) {
 			if f.char() == "," {
 				f.i++
 			} else if f.char() != "}" {
-				return nil, f.fail("dictionnaire en ligne")
+				return nil, f.fail("flow mapping")
 			}
 		}
 	}
@@ -275,7 +275,7 @@ func (f *stream) value(inside bool) (any, error) {
 			if f.char() == "," {
 				f.i++
 			} else if f.char() != "]" {
-				return nil, f.fail("liste en ligne")
+				return nil, f.fail("flow sequence")
 			}
 		}
 	}
@@ -288,7 +288,7 @@ func (f *stream) value(inside bool) (any, error) {
 		return nil, err
 	}
 	if inside && r == "" {
-		return nil, f.fail("valeur vide en ligne")
+		return nil, f.fail("empty flow value")
 	}
 	if r == "" || r == "null" || r == "~" {
 		return nil, nil
@@ -303,7 +303,7 @@ func (f *stream) whole() (any, error) {
 	}
 	f.blanks()
 	if f.i != len(f.s) {
-		return nil, f.fail("reste non lu")
+		return nil, f.fail("unread remainder")
 	}
 	return v, nil
 }
@@ -376,7 +376,7 @@ func Read(text string) (any, error) {
 	}
 	for _, l := range lines {
 		if reMarker.MatchString(l.s) {
-			return nil, unreadable("ligne %d : marqueur de document", l.n)
+			return nil, unreadable("line %d: document marker", l.n)
 		}
 	}
 	l := &reader{lines: lines}
@@ -385,7 +385,7 @@ func Read(text string) (any, error) {
 		return nil, nil
 	}
 	if l.lines[l.pos].indent != 0 {
-		return nil, unreadable("ligne %d : indentation", l.lines[l.pos].n)
+		return nil, unreadable("line %d: indentation", l.lines[l.pos].n)
 	}
 	r, err := l.block(0)
 	if err != nil {
@@ -394,7 +394,7 @@ func Read(text string) (any, error) {
 	l.skip()
 	if l.pos < len(l.lines) {
 		x := l.lines[l.pos]
-		return nil, unreadable("ligne %d : reste non lu %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 80)))
+		return nil, unreadable("line %d: unread remainder %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 80)))
 	}
 	return r, nil
 }
@@ -413,7 +413,7 @@ func (l *reader) textBlock(kind string, indent int) (string, error) {
 		s := l.lines[l.pos].s
 		if strip(s) == "" {
 			if s != "" {
-				return "", unreadable("bloc de texte : ligne de blancs")
+				return "", unreadable("block scalar: whitespace-only line")
 			}
 			r = append(r, "")
 			l.pos++
@@ -427,7 +427,7 @@ func (l *reader) textBlock(kind string, indent int) (string, error) {
 			base = ind
 		}
 		if ind < base {
-			return "", unreadable("bloc de texte : indentation")
+			return "", unreadable("block scalar: indentation")
 		}
 		r = append(r, string([]rune(s)[base:]))
 		l.pos++
@@ -437,11 +437,11 @@ func (l *reader) textBlock(kind string, indent int) (string, error) {
 	}
 	for _, x := range r {
 		if strings.Contains(x, "\t") {
-			return "", unreadable("bloc de texte : tabulation")
+			return "", unreadable("block scalar: tab")
 		}
 	}
 	if l.pos == len(l.lines) && l.lines[len(l.lines)-1].s != "" {
-		return "", unreadable("bloc de texte : fin de fichier sans retour à la ligne")
+		return "", unreadable("block scalar: end of file without a newline")
 	}
 	v := strings.Join(r, "\n")
 	if kind == "|" && len(r) > 0 {
@@ -487,7 +487,7 @@ func (l *reader) list(indent int) (any, error) {
 			if x.indent == indent {
 				return r, nil
 			}
-			return nil, unreadable("ligne %d : indentation", x.n)
+			return nil, unreadable("line %d: indentation", x.n)
 		}
 		rest := lstrip(string([]rune(x.t)[1:]))
 		dec := x.indent + (runeCount(x.t) - runeCount(rest))
@@ -526,7 +526,7 @@ func (l *reader) dict(indent int) (any, error) {
 		}
 		x := l.lines[l.pos]
 		if x.indent != indent {
-			return nil, unreadable("ligne %d : indentation", x.n)
+			return nil, unreadable("line %d: indentation", x.n)
 		}
 		if strings.HasPrefix(x.t, "- ") {
 			return r, nil
@@ -536,10 +536,10 @@ func (l *reader) dict(indent int) (any, error) {
 			return nil, err
 		}
 		if !ok {
-			return nil, unreadable("ligne %d : %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 120)))
+			return nil, unreadable("line %d: %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 120)))
 		}
 		if r.A(k) || k == "<<" {
-			return nil, unreadable("ligne %d : clé en double ou fusion %s", x.n, pyrepr.Str(k))
+			return nil, unreadable("line %d: duplicate key or merge %s", x.n, pyrepr.Str(k))
 		}
 		l.pos++
 		v, err := l.value(rest, x.n, x.indent)

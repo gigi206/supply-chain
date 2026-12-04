@@ -29,7 +29,7 @@ func Propose(src string, packages []lockfiles.Package, net network.Downloader) (
 	f := NewClosure("", nil, false, Settings{}, net, "")
 	var es []common.Entry
 	for _, e := range wasRead.Entries {
-		if (e.Source == "registre" || e.Source == "url") && len(e.Hashes) == 0 && e.Pattern != nil && *e.Pattern != common.Embedded {
+		if (e.Source == "registry" || e.Source == "url") && len(e.Hashes) == 0 && e.Pattern != nil && *e.Pattern != common.Embedded {
 			es = append(es, e)
 		}
 	}
@@ -89,8 +89,8 @@ func (f *Closure) proposeOne(e common.Entry) ([][2]any, error) {
 		}
 		return [][2]any{{supplementKey(e), common.Digests{{Alg: "sha256", Hex: digest.SHA256(b)}}}}, nil
 	}
-	if e.Source != "registre" || (e.Type == "npm" && e.URL != nil && *e.URL != "") {
-		return nil, common.Refuse("pas de registre connu pour cette entrée")
+	if e.Source != "registry" || (e.Type == "npm" && e.URL != nil && *e.URL != "") {
+		return nil, common.Refuse("no known registry for this entry")
 	}
 	var u string
 	switch e.Type {
@@ -105,7 +105,7 @@ func (f *Closure) proposeOne(e common.Entry) ([][2]any, error) {
 	case "pypi":
 		u = "https://pypi.org/pypi/" + e.Name + "/" + version(e) + "/json"
 	default:
-		return nil, common.Refuse("pas de registre connu pour cette entrée")
+		return nil, common.Refuse("no known registry for this entry")
 	}
 	b, err := f.Net.Get(u, "")
 	if err != nil {
@@ -146,7 +146,7 @@ func (f *Closure) proposeOne(e common.Entry) ([][2]any, error) {
 			}
 		}
 		if h == nil {
-			return nil, common.Refuse("aucune archive source")
+			return nil, common.Refuse("no source archive")
 		}
 	}
 	return [][2]any{{supplementKey(e), h}}, nil
@@ -162,13 +162,13 @@ func ReadSupplement(f string) (map[string]common.Digests, error) {
 	if err != nil {
 		return nil, err
 	}
-	d, err := common.IsDict(v, "complément")
+	d, err := common.IsDict(v, "supplement")
 	if err != nil {
 		return nil, err
 	}
 	r := map[string]common.Digests{}
 	for _, k := range d.Keys() {
-		o, err := common.IsDict(d.Get(k), "complément, "+k)
+		o, err := common.IsDict(d.Get(k), "supplement, "+k)
 		if err != nil {
 			return nil, err
 		}

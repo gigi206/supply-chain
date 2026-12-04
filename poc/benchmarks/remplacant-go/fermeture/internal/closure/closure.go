@@ -73,7 +73,7 @@ var reOn = regexp.MustCompile(`^[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/\-]*$`)
 // SafeRel follows sur: expected relative file name, without "..".
 func SafeRel(name string) (string, error) {
 	if !reOn.MatchString(name) || common.A(common.PosixParts(name), "..") {
-		return "", common.Refuse("nom de fichier non prévu : %s", common.ReprStr(name))
+		return "", common.Refuse("unexpected file name: %s", common.ReprStr(name))
 	}
 	return name, nil
 }
@@ -88,7 +88,7 @@ func (f *Closure) Write(rel string, b []byte, url string, proof []string, purls 
 	if old, ok := f.seen[rel]; ok {
 		defer f.mu.Unlock()
 		if old != s {
-			return "", common.Refuse("deux contenus pour %s", rel)
+			return "", common.Refuse("two contents for %s", rel)
 		}
 		for _, x := range f.Files {
 			if x.Path == rel {
@@ -103,7 +103,7 @@ func (f *Closure) Write(rel string, b []byte, url string, proof []string, purls 
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return "", err
 	}
-	t := p + ".partiel"
+	t := p + ".partial"
 	if err := os.WriteFile(t, b, 0o644); err != nil {
 		return "", err
 	}
@@ -125,7 +125,7 @@ func (f *Closure) refuse(purl, reason string) {
 
 // one follows Fermeture.une: one entry into its completed entries, or a refusal.
 func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
-	if e.Source == "local" || common.A(e.Props, "vendor") || common.Val(e.Pattern) == common.Embedded || e.Source == "fichier" {
+	if e.Source == "local" || common.A(e.Props, "vendor") || common.Val(e.Pattern) == common.Embedded || e.Source == "file" {
 		e.SHA256 = nil
 		return []common.Entry{e}, nil
 	}
@@ -146,7 +146,7 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 			if common.Val(e.Form) != common.YarnZip {
 				for _, h := range c {
 					if v, ok := e.Hashes.Get(h.Alg); ok && v != h.Hex {
-						return nil, common.Refuse("le complément contredit le verrou")
+						return nil, common.Refuse("the supplement contradicts the lockfile")
 					}
 				}
 				e.Hashes = e.Hashes.Merge(c)
@@ -174,7 +174,7 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 		"nuget": f.nuget, "composer": f.composer, "generic": f.generic, "rpm": f.rpm,
 	}[e.Type]
 	if !ok {
-		return nil, common.Refuse("type non prévu : %s", e.Type)
+		return nil, common.Refuse("unexpected type: %s", e.Type)
 	}
 	x, err := m(e)
 	return single(x, err)
@@ -202,7 +202,7 @@ func (f *Closure) Launch(es []common.Entry) []common.Entry {
 				reason := err.Error()
 				var r *common.Refusal
 				if !errors.As(err, &r) {
-					reason = "erreur : " + reason
+					reason = "error: " + reason
 				}
 				f.mu.Lock()
 				f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(e), reason})

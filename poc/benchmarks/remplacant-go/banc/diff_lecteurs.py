@@ -1,4 +1,4 @@
-"""Banc différentiel des lecteurs de verrous : fermeture lire (Go) face à verrous.LECTEURS de fermer.py (gelé à 2c396824), hors réseau.
+"""Banc différentiel des lecteurs de verrous : closure read (Go) face à verrous.LECTEURS de fermer.py (gelé à 2c396824), hors réseau.
 
 Cas : chaque verrou des corpus du cache (hors node_modules), avec son type ; racine = dossier du verrou, sous-dossier « . » (Gradle :
 dossier parent de gradle/ ; meson : parent de subprojects/). Pour chaque cas : même liste d'entrées, dans le même ordre (empreintes
@@ -9,7 +9,10 @@ Altérations (--alterations N <dossier de travail>) : chaque cas est copié (hor
 travail, puis son verrou est altéré N fois (random.Random(1) : ligne ôtée, doublée ou échangée ; caractère ôté, ajouté ou changé ;
 retrait changé ; ligne coupée) ; chaque texte altéré est lu par les deux côtés. Elles exercent les chemins de refus.
 
-Usage : python3 -I diff_lecteurs.py <binaire fermeture> <journal> [--alterations N <dossier>] [type …]
+Sorties de l'oracle traduites par traduction.py (table du passage du code en anglais, stricte) avant comparaison ; une entrée
+intraduisible est un écart.
+
+Usage : python3 -I diff_lecteurs.py <binaire closure> <journal> [--alterations N <dossier>] [type …]
 """
 import collections
 import json
@@ -21,7 +24,9 @@ import sys
 
 ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parent.parent / "fermetures"))
+sys.path.insert(0, str(ICI))
 import verrous  # noqa: E402
+import traduction  # noqa: E402
 from verrous import commun as X  # noqa: E402
 from verrous import yaml_strict  # noqa: E402
 
@@ -66,13 +71,14 @@ def python(t, racine):
 
 
 def go(binaire, t, racine):
-    p = subprocess.run([binaire, "lire", str(racine), json.dumps([{"type": t, "path": "."}])], capture_output=True, timeout=300)
+    tg = {"sousmodules": "git-submodules"}.get(t, t)
+    p = subprocess.run([binaire, "read", str(racine), json.dumps([{"type": tg, "path": "."}])], capture_output=True, timeout=300)
     if p.returncode:
         return "erreur", p.stderr.decode(errors="replace")[-300:]
     x = json.loads(p.stdout)[0]
-    if "refus" in x:
-        return "refus", x["refus"]
-    return "ok", x["entrees"]
+    if "refusal" in x:
+        return "refus", x["refusal"]
+    return "ok", x["entries"]
 
 
 VERROU = {"npm": "package-lock.json", "yarn": "yarn.lock", "pnpm": "pnpm-lock.yaml", "cargo": "Cargo.lock", "uv": "uv.lock",
@@ -152,6 +158,14 @@ def comparer(binaire, t, racine, rel, tot, lignes):
     """Compare un cas ; renvoie 1 si les textes de refus diffèrent."""
     gp, vp = python(t, racine)
     gg, vg = go(binaire, t, racine)
+    try:
+        vp = traduction.objet(vp, traduction.CLES_ENTREE) if gp == "ok" else traduction.message(vp) if gp == "refus" else vp
+    except traduction.Intraduisible as e:
+        if gp == "ok":
+            tot[(t, "ÉCART")] += 1
+            lignes.append(f"ÉCART {t} {rel} : intraduisible {str(e)[:300]!r}")
+            return 0
+        tot[(t, "refus intraduisible")] += 1
     if gp == "absent":
         tot[(t, "go seul : " + gg)] += 1
         lignes.append(f"GO SEUL {t} {rel} : {gg} " + (f"{len(vg)} entrées" if gg == "ok" else vg[:200]))

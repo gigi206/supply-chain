@@ -56,6 +56,8 @@ CAS = {
 }
 
 
+CLES_SONDE = {"file": "fichier", "refusal": "refus", "value": "valeur", "default": "defaut", "other": "autre"}
+
 def etiqueter(v):
     if isinstance(v, dict):
         return {"$o": [[k, etiqueter(x)] for k, x in v.items()]}
@@ -113,7 +115,7 @@ def sonde(binaire, fs):
     for i in range(0, len(fs), 200):
         p = subprocess.run([binaire, *map(str, fs[i:i + 200])], capture_output=True, text=True, check=True)
         for l in p.stdout.splitlines():
-            d = json.loads(l)
+            d = {CLES_SONDE.get(k, k): v for k, v in json.loads(l).items()}  # clés de la sonde, passées en anglais
             r[d.pop("fichier")] = d
     return r
 

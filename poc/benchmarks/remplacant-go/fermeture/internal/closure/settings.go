@@ -24,13 +24,13 @@ type Settings struct {
 var (
 	reHost       = regexp.MustCompile(`^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$`)
 	rePy3        = regexp.MustCompile(`^3\.[0-9]{1,2}$`)
-	settingsKeys = map[string]bool{"hotes": true, "depots_maven": true, "roues": true}
+	settingsKeys = map[string]bool{"hosts": true, "maven_repositories": true, "wheels": true}
 )
 
 // ValidateSettings follows valider_reglage.
 func ValidateSettings(v any) (Settings, error) {
 	var r Settings
-	d, err := common.IsDict(v, "réglage")
+	d, err := common.IsDict(v, "settings")
 	if err != nil {
 		return r, err
 	}
@@ -42,9 +42,9 @@ func ValidateSettings(v any) (Settings, error) {
 	}
 	if len(outside) > 0 {
 		sort.Strings(outside)
-		return r, common.Refuse("réglage : clés non prévues %s", pyrepr.Value(outside))
+		return r, common.Refuse("settings: unexpected keys %s", pyrepr.Value(outside))
 	}
-	hv := d.Get("hotes")
+	hv := d.Get("hosts")
 	if !value.Truthy(hv) {
 		hv = []any{}
 	}
@@ -56,7 +56,7 @@ func ValidateSettings(v any) (Settings, error) {
 		set[s] = true
 	}
 	if !ok {
-		return r, common.Refuse("%s", pyrepr.Truncated("réglage : hôte illisible "+pyrepr.Value(hv), 200))
+		return r, common.Refuse("%s", pyrepr.Truncated("settings: unreadable host "+pyrepr.Value(hv), 200))
 	}
 	for h := range set {
 		r.Hosts = append(r.Hosts, h)
@@ -66,25 +66,25 @@ func ValidateSettings(v any) (Settings, error) {
 	for _, h := range append(append([]string(nil), network.Hosts...), r.Hosts...) {
 		allowed[h] = true
 	}
-	dv := d.Get("depots_maven")
+	dv := d.Get("maven_repositories")
 	if !value.Truthy(dv) {
 		dv = []any{}
 	}
 	dl, ok := dv.([]any)
 	if !ok {
-		return r, common.Refuse("réglage : depots_maven doit être une liste")
+		return r, common.Refuse("settings: maven_repositories must be a list")
 	}
 	for _, u := range dl {
 		s, ok := u.(string)
 		a := common.URLSplit(s)
 		p := a.Port()
 		if !ok || a.Scheme != "https" || a.AUser() || (p != -1 && p != 443) || a.Query != "" || a.Fragment != "" || !allowed[a.Host()] {
-			return r, common.Refuse("%s", pyrepr.Truncated("réglage : dépôt Maven non prévu "+pyrepr.Value(u), 200))
+			return r, common.Refuse("%s", pyrepr.Truncated("settings: unexpected Maven repository "+pyrepr.Value(u), 200))
 		}
 		r.MavenRepos = append(r.MavenRepos, strings.TrimRight(s, "/"))
 	}
-	if c, ok := d.Lookup("roues"); ok && c != nil {
-		o, err := common.IsDict(c, "réglage, roues")
+	if c, ok := d.Lookup("wheels"); ok && c != nil {
+		o, err := common.IsDict(c, "settings, wheels")
 		if err != nil {
 			return r, err
 		}
@@ -94,7 +94,7 @@ func ValidateSettings(v any) (Settings, error) {
 		}
 		m, _ := o.Get("machine").(string)
 		if o.Len() != 2 || !o.A("python") || !o.A("machine") || !rePy3.MatchString(py) || (m != "x86_64" && m != "aarch64") {
-			return r, common.Refuse("%s", pyrepr.Truncated("réglage : cible des roues illisible "+pyrepr.Value(c), 200))
+			return r, common.Refuse("%s", pyrepr.Truncated("settings: unreadable wheel target "+pyrepr.Value(c), 200))
 		}
 		r.Wheels = &Target{py, m}
 	}
@@ -105,7 +105,7 @@ func ValidateSettings(v any) (Settings, error) {
 func ReadSettings(f, src string) (Settings, error) {
 	p, s := common.Resolve(f), common.Resolve(src)
 	if p == s || strings.HasPrefix(p, s+"/") {
-		return Settings{}, common.Refuse("réglage posé dans les sources du projet")
+		return Settings{}, common.Refuse("settings placed in the project sources")
 	}
 	t, err := common.Text(p)
 	if err != nil {
@@ -118,20 +118,20 @@ func ReadSettings(f, src string) (Settings, error) {
 	return ValidateSettings(v)
 }
 
-// JSON returns the settings in the form written to fermeture.json (only the keys present).
+// JSON returns the settings in the form written to closure.json (only the keys present).
 func (r Settings) JSON() *value.Object {
 	o := value.NewObject()
 	if len(r.Hosts) > 0 {
-		o.Add("hotes", value.List(r.Hosts))
+		o.Add("hosts", value.List(r.Hosts))
 	}
 	if len(r.MavenRepos) > 0 {
-		o.Add("depots_maven", value.List(r.MavenRepos))
+		o.Add("maven_repositories", value.List(r.MavenRepos))
 	}
 	if r.Wheels != nil {
 		c := value.NewObject()
 		c.Add("python", r.Wheels.Python)
 		c.Add("machine", r.Wheels.Machine)
-		o.Add("roues", c)
+		o.Add("wheels", c)
 	}
 	return o
 }

@@ -8,20 +8,20 @@ func TestRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	if v, _ := f.Get("wrap-git", "url"); v != "https://x" {
-		t.Fatalf("url : %q", v)
+		t.Fatalf("url: %q", v)
 	}
 	if v, _ := f.Get("wrap-git", "revision"); v != "abc\nsuite" {
-		t.Fatalf("revision : %q", v)
+		t.Fatalf("revision: %q", v)
 	}
 	if v, _ := f.Get("wrap-git", "k"); v != "d" || f.ASection("DEFAULT") {
-		t.Fatalf("DEFAULT mal hérité")
+		t.Fatalf("DEFAULT wrongly inherited")
 	}
 }
 
 func TestRefusal(t *testing.T) {
 	for _, s := range []string{"[a]\n[a]\n", "[a]\nx=1\nx=2\n", "x = 1\n", "[a]\nmauvaise\n"} {
 		if _, err := Read(s); err == nil {
-			t.Errorf("admis : %q", s)
+			t.Errorf("accepted: %q", s)
 		}
 	}
 }

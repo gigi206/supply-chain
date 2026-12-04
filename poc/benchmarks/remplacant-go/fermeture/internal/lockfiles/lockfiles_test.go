@@ -29,7 +29,7 @@ func read(t *testing.T, typ string, files map[string]string) LockData {
 	t.Helper()
 	l, err := Readers[typ](project(t, files), ".", Options{})
 	if err != nil {
-		t.Fatalf("%s : %v", typ, err)
+		t.Fatalf("%s: %v", typ, err)
 	}
 	return l
 }
@@ -37,7 +37,7 @@ func read(t *testing.T, typ string, files map[string]string) LockData {
 // edge looks for an edge from name to name, and returns its scope.
 func edge(l LockData, from, to string) (string, bool) {
 	for _, a := range l.Edges {
-		if (a.From.Name == from || from == "racine" && a.From.Root) && a.To.Name == to {
+		if (a.From.Name == from || from == "root" && a.From.Root) && a.To.Name == to {
 			return a.Scope, true
 		}
 	}
@@ -65,25 +65,25 @@ func TestNpmEntriesAndEdges(t *testing.T) {
 			"node_modules/b": {"version": "1.0.0", "resolved": "https://registry.npmjs.org/b/-/b-1.0.0.tgz", "integrity": "` + sri + `", "dev": true}}}`,
 	})
 	if len(l.Entries) != 4 {
-		t.Fatalf("entrées : %d", len(l.Entries))
+		t.Fatalf("entries: %d", len(l.Entries))
 	}
 	if b, _ := entry(l, "b"); !common.A(b.Props, "dev") {
-		t.Errorf("b sans dev : %v", b.Props)
+		t.Errorf("b without dev: %v", b.Props)
 	}
 	for _, c := range [][3]string{{"p", "a", Runtime}, {"p", "b", Dev}, {"a", "c", Runtime}} {
 		if p, ok := edge(l, c[0], c[1]); !ok || p != c[2] {
-			t.Errorf("arête %s -> %s : %q %v", c[0], c[1], p, ok)
+			t.Errorf("edge %s -> %s: %q %v", c[0], c[1], p, ok)
 		}
 	}
 }
 
 func TestNpmLockfileVersionRefused(t *testing.T) {
 	d := project(t, map[string]string{"package-lock.json": `{"lockfileVersion": 1, "dependencies": {}}`})
-	if _, err := Readers["npm"](d, ".", Options{}); err == nil || !strings.Contains(err.Error(), "non prévue") {
-		t.Fatalf("verrou v1 : %v", err)
+	if _, err := Readers["npm"](d, ".", Options{}); err == nil || !strings.Contains(err.Error(), "unexpected") {
+		t.Fatalf("lockfile v1: %v", err)
 	}
 	if _, err := Readers["npm"](d, "../", Options{}); err == nil {
-		t.Fatal("sous-dossier hors des sources accepté")
+		t.Fatal("subdirectory outside the sources accepted")
 	}
 }
 
@@ -96,13 +96,13 @@ func TestYarn1(t *testing.T) {
 	})
 	x, ok := entry(l, "x")
 	if !ok || len(x.Hashes) != 2 || x.Hashes[0].Alg != "sha1" {
-		t.Fatalf("x : %+v", x)
+		t.Fatalf("x: %+v", x)
 	}
 	if p, ok := edge(l, "p", "x"); !ok || p != Runtime {
-		t.Errorf("p -> x : %q", p)
+		t.Errorf("p -> x: %q", p)
 	}
 	if _, ok := edge(l, "x", "y"); !ok {
-		t.Error("x -> y absente")
+		t.Error("x -> y missing")
 	}
 }
 
@@ -122,10 +122,10 @@ checksum = "` + strings.Repeat("a", 64) + `"
 `})
 	s, ok := entry(l, "serde")
 	if !ok || common.Val(s.URL) != "https://static.crates.io/crates/serde/serde-1.0.0.crate" {
-		t.Fatalf("serde : %+v", s)
+		t.Fatalf("serde: %+v", s)
 	}
 	if _, ok := edge(l, "app", "serde"); !ok {
-		t.Error("app -> serde absente")
+		t.Error("app -> serde missing")
 	}
 }
 
@@ -137,10 +137,10 @@ func TestGomodEscapingAndEdge(t *testing.T) {
 	})
 	x, ok := entry(l, "github.com/BurntSushi/toml")
 	if !ok || common.Val(x.URL) != "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.0.0.zip" {
-		t.Fatalf("module : %+v", x)
+		t.Fatalf("module: %+v", x)
 	}
 	if _, ok := edge(l, "exemple.org/m", "github.com/BurntSushi/toml"); !ok {
-		t.Error("arête du module principal absente")
+		t.Error("main module edge missing")
 	}
 }
 
@@ -152,13 +152,13 @@ func TestBundler(t *testing.T) {
 	})
 	a, ok := entry(l, "a")
 	if !ok || common.Val(a.URL) != "https://rubygems.org/downloads/a-1.0.gem" || len(a.Hashes) != 1 {
-		t.Fatalf("a : %+v", a)
+		t.Fatalf("a: %+v", a)
 	}
-	if _, ok := edge(l, "racine", "a"); !ok {
-		t.Error("racine -> a absente")
+	if _, ok := edge(l, "root", "a"); !ok {
+		t.Error("root -> a missing")
 	}
 	if _, ok := edge(l, "a", "b"); !ok {
-		t.Error("a -> b absente")
+		t.Error("a -> b missing")
 	}
 }
 
@@ -168,17 +168,17 @@ func TestPipRequirements(t *testing.T) {
 			"\ny @ git+https://github.com/o/y@" + strings.Repeat("1", 40) + "\n",
 	})
 	if len(l.Entries) != 3 {
-		t.Fatalf("entrées : %+v", l.Entries)
+		t.Fatalf("entries: %+v", l.Entries)
 	}
 	if y, _ := entry(l, "y"); y.Source != "git" || common.Val(y.Commit) != strings.Repeat("1", 40) {
-		t.Errorf("y : %+v", y)
+		t.Errorf("y: %+v", y)
 	}
 	if len(l.Edges) != 0 {
-		t.Error("pip n'a pas de graphe : aucune arête attendue")
+		t.Error("pip has no graph: no edge expected")
 	}
 	d := project(t, map[string]string{"requirements.txt": "x>=1.0\n"})
 	if _, err := Readers["pip"](d, ".", Options{}); err == nil {
-		t.Fatal("exigence non figée acceptée")
+		t.Fatal("unpinned requirement accepted")
 	}
 }
 
@@ -190,9 +190,9 @@ func TestMavenTestScope(t *testing.T) {
 	l := read(t, "maven", map[string]string{"lockfile.json": `{"lockFileVersion": 1, "pom": {"groupId": "g", "artifactId": "app", "version": "1"},
 		"dependencies": [` + art("lib", "compile") + `, "children": [` + art("junit", "test") + `}]}]}`})
 	if p, ok := edge(l, "g/lib", "g/junit"); !ok || p != Test {
-		t.Fatalf("lib -> junit : %q %v", p, ok)
+		t.Fatalf("lib -> junit: %q %v", p, ok)
 	}
 	if p, ok := edge(l, "g/app", "g/lib"); !ok || p != Runtime {
-		t.Fatalf("app -> lib : %q %v", p, ok)
+		t.Fatalf("app -> lib: %q %v", p, ok)
 	}
 }

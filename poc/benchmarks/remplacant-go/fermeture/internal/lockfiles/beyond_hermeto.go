@@ -34,7 +34,7 @@ func composer(root, sub string, _ Options) (LockData, error) {
 		return LockData{}, err
 	}
 	if _, ok := d.Get("packages").([]any); !ok {
-		return LockData{}, refusals("composer.lock : forme non prévue")
+		return LockData{}, refusals("composer.lock: unexpected form")
 	}
 	var r []common.Entry
 	var g graph
@@ -60,7 +60,7 @@ func composer(root, sub string, _ Options) (LockData, error) {
 			name, ver := p.Get("name"), p.Get("version")
 			ns, _ := name.(string)
 			if _, ok := ver.(string); !reComposerName.MatchString(ns) || !ok {
-				return LockData{}, refusals("composer.lock : paquet %s %s", repr(name), repr(ver))
+				return LockData{}, refusals("composer.lock: package %s %s", repr(name), repr(ver))
 			}
 			s, err := common.DictOrEmpty(p.Get("source"), "source")
 			if err != nil {
@@ -86,14 +86,14 @@ func composer(root, sub string, _ Options) (LockData, error) {
 				if s.Get("type") == "git" && common.IsCommit(ref) {
 					e, err = common.NewEntry("composer", name, ver, "git", common.Opts{Commit: common.S(ref), Repo: optStr(s.Get("url")), Hashes: h, Props: sec.props})
 				} else {
-					e, err = common.NewEntry("composer", name, ver, "url", common.Opts{URL: optStr(dist.Get("url")), Hashes: h, Props: sec.props, Pattern: common.S("sha1 seulement")})
+					e, err = common.NewEntry("composer", name, ver, "url", common.Opts{URL: optStr(dist.Get("url")), Hashes: h, Props: sec.props, Pattern: common.S("sha1 only")})
 				}
 			case s.Get("type") == "git":
 				var com *string
 				if c := s.Get("reference"); c != nil {
 					cs, ok := c.(string)
 					if !ok {
-						return LockData{}, refusals("commit illisible : %s %s", ns, repr(c))
+						return LockData{}, refusals("unreadable commit: %s %s", ns, repr(c))
 					}
 					com = &cs
 				}
@@ -101,7 +101,7 @@ func composer(root, sub string, _ Options) (LockData, error) {
 			case value.Truthy(dist.Get("url")):
 				e, err = common.NewEntry("composer", name, ver, "url", common.Opts{URL: optStr(dist.Get("url")), Props: sec.props})
 			default:
-				return LockData{}, refusals("composer.lock : %s sans source", ns)
+				return LockData{}, refusals("composer.lock: %s without source", ns)
 			}
 			if err != nil {
 				return LockData{}, err
@@ -177,13 +177,13 @@ func conan(root, sub string, _ Options) (LockData, error) {
 		return LockData{}, err
 	}
 	if d.Get("version") != "0.5" {
-		return LockData{}, refusals("conan.lock de version %s non prévue", repr(d.Get("version")))
+		return LockData{}, refusals("conan.lock of unexpected version %s", repr(d.Get("version")))
 	}
 	for _, k := range d.Keys() {
 		if !conanKeys[k] {
 			cs := d.Keys()
 			sort.Strings(cs)
-			return LockData{}, refusals("conan.lock : champs non prévus %s", repr(cs))
+			return LockData{}, refusals("conan.lock: unexpected fields %s", repr(cs))
 		}
 	}
 	var r []common.Entry
@@ -199,7 +199,7 @@ func conan(root, sub string, _ Options) (LockData, error) {
 			x, _ := xv.(string)
 			m := reConan.FindStringSubmatch(x)
 			if m == nil {
-				return LockData{}, refusals("conan.lock : %s", repr(xv))
+				return LockData{}, refusals("conan.lock: %s", repr(xv))
 			}
 			q := map[string]string{}
 			if m[4] != "" {
@@ -212,11 +212,11 @@ func conan(root, sub string, _ Options) (LockData, error) {
 					q["channel"] = ch
 				}
 			}
-			pattern := "sans révision"
+			pattern := "no revision"
 			if m[4] != "" {
-				pattern = "révision de recette (md5) seulement"
+				pattern = "recipe revision (md5) only"
 			}
-			e, err := common.NewEntry("conan", m[1], m[2], "registre", common.Opts{Props: sec.props, Qualif: q, Pattern: common.S(pattern)})
+			e, err := common.NewEntry("conan", m[1], m[2], "registry", common.Opts{Props: sec.props, Qualif: q, Pattern: common.S(pattern)})
 			if err != nil {
 				return LockData{}, err
 			}
@@ -243,7 +243,7 @@ func meson(root, sub string, _ Options) (LockData, error) {
 		}
 		c, err := inistrict.Read(t)
 		if err != nil {
-			return LockData{}, refusals("%s : %v", filepath.Base(f), err)
+			return LockData{}, refusals("%s: %v", filepath.Base(f), err)
 		}
 		switch {
 		case c.ASection("wrap-file"):
@@ -287,7 +287,7 @@ func meson(root, sub string, _ Options) (LockData, error) {
 			}
 			r = append(r, e)
 		case !c.ASection("wrap-redirect"):
-			return LockData{}, refusals("%s : wrap non prévu %s", filepath.Base(f), repr(c.Sections()))
+			return LockData{}, refusals("%s: unexpected wrap %s", filepath.Base(f), repr(c.Sections()))
 		}
 	}
 	return LockData{Entries: r}, nil
@@ -404,7 +404,7 @@ func cmake(root, sub string, _ Options) (LockData, error) {
 			var name string
 			if a.function == "file" {
 				if len(words) < 2 {
-					return LockData{}, refusals("CMake : file(DOWNLOAD) sans adresse dans %s", filepath.Base(f))
+					return LockData{}, refusals("CMake: file(DOWNLOAD) without a URL in %s", filepath.Base(f))
 				}
 				name = common.FinalName(words[1])
 				o["URL"] = words[1]
@@ -432,7 +432,7 @@ func cmake(root, sub string, _ Options) (LockData, error) {
 				if url != "" {
 					u = &url
 				}
-				e, err = common.NewEntry("generic", name, nil, "url", common.Opts{URL: u, Props: []string{"cmake"}, Pattern: common.S("valeur calculée par CMake, non évaluée")})
+				e, err = common.NewEntry("generic", name, nil, "url", common.Opts{URL: u, Props: []string{"cmake"}, Pattern: common.S("value computed by CMake, not evaluated")})
 			case hasKey(o, "GIT_REPOSITORY"):
 				tag := o["GIT_TAG"]
 				var ver any
@@ -513,7 +513,7 @@ func submodules(root, sub string, o Options) (LockData, error) {
 	}
 	c, err := inistrict.Read(strings.Join(ls, "\n"))
 	if err != nil {
-		return LockData{}, refusals(".gitmodules : %v", err)
+		return LockData{}, refusals(".gitmodules: %v", err)
 	}
 	var r []common.Entry
 	for _, s := range c.Sections() {
@@ -536,7 +536,7 @@ func submodules(root, sub string, o Options) (LockData, error) {
 		if oku {
 			repo = &url
 		}
-		e, err := common.NewEntry("generic", name, ver, "git", common.Opts{Commit: com, Repo: repo, Props: []string{"sous-module"}})
+		e, err := common.NewEntry("generic", name, ver, "git", common.Opts{Commit: com, Repo: repo, Props: []string{"submodule"}})
 		if err != nil {
 			return LockData{}, err
 		}
@@ -563,7 +563,7 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 	meta, _ := orEmpty(d.Get("metadata")).(*value.Object)
 	lv := meta.Get("lock-version")
 	if lvs := strPyNone(lv); strings.Split(lvs, ".")[0] != "2" {
-		return LockData{}, refusals("poetry.lock de version %s non prévue", repr(lv))
+		return LockData{}, refusals("poetry.lock of unexpected version %s", repr(lv))
 	}
 	var r []common.Entry
 	var g graph
@@ -580,7 +580,7 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 	for _, pv := range packages {
 		p, ok := pv.(*value.Object)
 		if !ok || !p.A("name") || !p.A("version") {
-			return LockData{}, refusals("poetry.lock : paquet illisible")
+			return LockData{}, refusals("poetry.lock: unreadable package")
 		}
 		ns, _ := p.Get("name").(string)
 		name, ver := common.PypiName(ns), p.Get("version")
@@ -607,7 +607,7 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 			}
 			r = append(r, e)
 		case typ == "directory" || typ == "file":
-			src := "fichier"
+			src := "file"
 			if typ == "directory" {
 				src = "local"
 			}
@@ -624,7 +624,7 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 			for _, fv := range fs {
 				f, ok := fv.(*value.Object)
 				if !ok {
-					return LockData{}, refusals("poetry.lock : fichier illisible")
+					return LockData{}, refusals("poetry.lock: unreadable file")
 				}
 				hs, _ := f.Get("hash").(string)
 				a, v, _ := strings.Cut(hs, ":")
@@ -632,7 +632,7 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 				if err != nil {
 					return LockData{}, err
 				}
-				src, url := "registre", (*string)(nil)
+				src, url := "registry", (*string)(nil)
 				if typ == "url" {
 					src, url = "url", optStr(s.Get("url"))
 				}
@@ -643,14 +643,14 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 				r = append(r, e)
 			}
 			if len(fs) == 0 {
-				e, err := common.NewEntry("pypi", name, ver, "registre", common.Opts{Props: props})
+				e, err := common.NewEntry("pypi", name, ver, "registry", common.Opts{Props: props})
 				if err != nil {
 					return LockData{}, err
 				}
 				r = append(r, e)
 			}
 		default:
-			return LockData{}, refusals("poetry.lock : source non prévue %s", repr(s))
+			return LockData{}, refusals("poetry.lock: unexpected source %s", repr(s))
 		}
 		if len(r) > before {
 			n := NodeOf(r[before])
@@ -717,7 +717,7 @@ func pipfile(root, sub string, _ Options) (LockData, error) {
 	}
 	meta, _ := orEmpty(d.Get("_meta")).(*value.Object)
 	if !value.EqualInt(meta.Get("pipfile-spec"), 6) {
-		return LockData{}, refusals("Pipfile.lock : forme non prévue")
+		return LockData{}, refusals("Pipfile.lock: unexpected form")
 	}
 	var r []common.Entry
 	for _, sec := range []struct {
@@ -726,12 +726,12 @@ func pipfile(root, sub string, _ Options) (LockData, error) {
 	}{{"default", nil}, {"develop", []string{"dev"}}} {
 		o, ok := orEmpty(d.Get(sec.key)).(*value.Object)
 		if !ok {
-			return LockData{}, refusals("Pipfile.lock : %s illisible", sec.key)
+			return LockData{}, refusals("Pipfile.lock: unreadable %s", sec.key)
 		}
 		for _, name := range o.Keys() {
 			p, ok := o.Get(name).(*value.Object)
 			if !ok {
-				return LockData{}, refusals("Pipfile.lock : %s illisible", name)
+				return LockData{}, refusals("Pipfile.lock: unreadable %s", name)
 			}
 			switch {
 			case p.A("git"):
@@ -749,7 +749,7 @@ func pipfile(root, sub string, _ Options) (LockData, error) {
 				vs, _ := p.Get("version").(string)
 				m := reVersionPipfile.FindStringSubmatch(vs)
 				if m == nil {
-					return LockData{}, refusals("Pipfile.lock : %s %s", name, repr(p.Get("version")))
+					return LockData{}, refusals("Pipfile.lock: %s %s", name, repr(p.Get("version")))
 				}
 				hs, _ := p.Get("hashes").([]any)
 				if len(hs) == 0 {
@@ -761,13 +761,13 @@ func pipfile(root, sub string, _ Options) (LockData, error) {
 						s, _ := hv.(string)
 						a, v, ok := strings.Cut(s, ":")
 						if !ok {
-							return LockData{}, refusals("Pipfile.lock : empreinte illisible %s", repr(hv))
+							return LockData{}, refusals("Pipfile.lock: unreadable digest %s", repr(hv))
 						}
 						if h, err = common.HexDigest(a, v); err != nil {
 							return LockData{}, err
 						}
 					}
-					e, err := common.NewEntry("pypi", common.PypiName(name), m[1], "registre", common.Opts{Hashes: h, Props: sec.props})
+					e, err := common.NewEntry("pypi", common.PypiName(name), m[1], "registry", common.Opts{Hashes: h, Props: sec.props})
 					if err != nil {
 						return LockData{}, err
 					}
@@ -797,11 +797,11 @@ func gradle(root, sub string, _ Options) (LockData, error) {
 		return LockData{}, err
 	}
 	if strings.Contains(t, "<!DOCTYPE") || strings.Contains(t, "<!ENTITY") {
-		return LockData{}, refusals("verification-metadata.xml : DTD refusée")
+		return LockData{}, refusals("verification-metadata.xml: DTD refused")
 	}
 	x, err := xmltree.Read([]byte(t))
 	if err != nil {
-		return LockData{}, refusals("verification-metadata.xml : %v", err)
+		return LockData{}, refusals("verification-metadata.xml: %v", err)
 	}
 	attr := func(e *xmltree.Element, k string) string {
 		if v, ok := e.Attr(k); ok {
@@ -829,7 +829,7 @@ func gradle(root, sub string, _ Options) (LockData, error) {
 						if err != nil {
 							return LockData{}, err
 						}
-						en, err := common.NewEntry("maven", name, ver, "registre", common.Opts{URL: url, Hashes: h})
+						en, err := common.NewEntry("maven", name, ver, "registry", common.Opts{URL: url, Hashes: h})
 						if err != nil {
 							return LockData{}, err
 						}
@@ -838,7 +838,7 @@ func gradle(root, sub string, _ Options) (LockData, error) {
 				}
 			}
 			if len(a.Find(nsGradle, "sha512")) == 0 && len(a.Find(nsGradle, "sha256")) == 0 {
-				en, err := common.NewEntry("maven", name, ver, "registre", common.Opts{URL: url, Pattern: common.S("signature PGP ou empreinte faible seulement")})
+				en, err := common.NewEntry("maven", name, ver, "registry", common.Opts{URL: url, Pattern: common.S("PGP signature or weak digest only")})
 				if err != nil {
 					return LockData{}, err
 				}
@@ -867,7 +867,7 @@ func nuget(root, sub string, _ Options) (LockData, error) {
 		return LockData{}, err
 	}
 	if !(value.EqualInt(d.Get("version"), 1) || value.EqualInt(d.Get("version"), 2)) {
-		return LockData{}, refusals("packages.lock.json de version %s non prévue", repr(d.Get("version")))
+		return LockData{}, refusals("packages.lock.json of unexpected version %s", repr(d.Get("version")))
 	}
 	var r []common.Entry
 	var g graph
@@ -875,13 +875,13 @@ func nuget(root, sub string, _ Options) (LockData, error) {
 	for _, frame := range frames.Keys() {
 		ps, ok := frames.Get(frame).(*value.Object)
 		if !ok {
-			return LockData{}, refusals("packages.lock.json : %s illisible", frame)
+			return LockData{}, refusals("packages.lock.json: unreadable %s", frame)
 		}
 		here := map[string]Node{}
 		for _, name := range ps.Keys() {
 			p, ok := ps.Get(name).(*value.Object)
 			if !ok {
-				return LockData{}, refusals("packages.lock.json : %s illisible", name)
+				return LockData{}, refusals("packages.lock.json: unreadable %s", name)
 			}
 			if p.Get("type") == "Project" {
 				e, err := common.NewEntry("nuget", name, nil, "local", common.Opts{})
@@ -897,7 +897,7 @@ func nuget(root, sub string, _ Options) (LockData, error) {
 				s, _ := p.Get("contentHash").(string)
 				b, err := common.B64Strict(s)
 				if err != nil {
-					return LockData{}, refusals("packages.lock.json : contentHash illisible %s", repr(s))
+					return LockData{}, refusals("packages.lock.json: unreadable contentHash %s", repr(s))
 				}
 				h = common.Digests{{Alg: "sha512", Hex: hex.EncodeToString(b)}}
 			}
@@ -906,9 +906,9 @@ func nuget(root, sub string, _ Options) (LockData, error) {
 				form = common.S(common.NugetUnsigned)
 			}
 			if !p.A("resolved") {
-				return LockData{}, refusals("packages.lock.json : %s sans resolved", name)
+				return LockData{}, refusals("packages.lock.json: %s without resolved", name)
 			}
-			e, err := common.NewEntry("nuget", name, p.Get("resolved"), "registre", common.Opts{Hashes: h, Form: form})
+			e, err := common.NewEntry("nuget", name, p.Get("resolved"), "registry", common.Opts{Hashes: h, Form: form})
 			if err != nil {
 				return LockData{}, err
 			}

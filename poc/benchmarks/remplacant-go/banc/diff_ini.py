@@ -41,6 +41,8 @@ CAS = {
 }
 
 
+CLES_SONDE = {"file": "fichier", "refusal": "refus", "value": "valeur", "default": "defaut", "other": "autre"}
+
 def fichiers():
     r = []
     for rac in RACINES:
@@ -86,7 +88,7 @@ if __name__ == "__main__":
         for i in range(0, len(ps), 200):
             out = subprocess.run([binaire, *ps[i:i + 200]], capture_output=True, text=True, check=True).stdout
             for l in out.splitlines():
-                d = json.loads(l)
+                d = {CLES_SONDE.get(k, k): v for k, v in json.loads(l).items()}  # clés de la sonde, passées en anglais
                 go[chemins[d.pop("fichier")]] = d
     ecarts, egaux, refus = [], 0, 0
     for k, x in textes.items():

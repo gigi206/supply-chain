@@ -64,7 +64,7 @@ func Objects(git Launcher, commit string) (map[string]Object, int, error) {
 	for i := 0; i < len(s); {
 		j := bytes.IndexByte(s[i:], '\n')
 		if j < 0 {
-			return nil, 0, common.Refuse("git : sortie de cat-file tronquée")
+			return nil, 0, common.Refuse("git: truncated cat-file output")
 		}
 		t := strings.Fields(string(s[i : i+j]))
 		if len(t) != 3 {
@@ -72,25 +72,25 @@ func Objects(git Launcher, commit string) (map[string]Object, int, error) {
 			if len(t) > 0 {
 				n = first(t[0], 12)
 			}
-			return nil, 0, common.Refuse("git : objet absent %s", n)
+			return nil, 0, common.Refuse("git: missing object %s", n)
 		}
 		size, err := strconv.Atoi(t[2])
 		if err != nil || i+j+1+size > len(s) {
-			return nil, 0, common.Refuse("git : objet absent %s", first(t[0], 12))
+			return nil, 0, common.Refuse("git: missing object %s", first(t[0], 12))
 		}
 		c := s[i+j+1 : i+j+1+size]
 		i += j + 2 + size
 		if ObjectName(t[1], c) != t[0] {
-			return nil, 0, common.Refuse("git : objet %s ne suit pas son nom", first(t[0], 12))
+			return nil, 0, common.Refuse("git: object %s does not match its name", first(t[0], 12))
 		}
 		wasRead[t[0]] = Object{t[1], c}
 	}
 	if wasRead[commit].Kind != "commit" {
-		return nil, 0, common.Refuse("git : commit absent")
+		return nil, 0, common.Refuse("git: missing commit")
 	}
 	m := reTree.FindSubmatch(wasRead[commit].Content)
 	if m == nil {
-		return nil, 0, common.Refuse("git : commit illisible")
+		return nil, 0, common.Refuse("git: unreadable commit")
 	}
 	stack, seen, links := []string{string(m[1])}, map[string]bool{commit: true}, 0
 	for len(stack) > 0 {
@@ -100,14 +100,14 @@ func Objects(git Launcher, commit string) (map[string]Object, int, error) {
 			continue
 		}
 		if wasRead[a].Kind != "tree" {
-			return nil, 0, common.Refuse("git : arbre absent %s", first(a, 12))
+			return nil, 0, common.Refuse("git: missing tree %s", first(a, 12))
 		}
 		seen[a] = true
 		x := wasRead[a].Content
 		for k := 0; k < len(x); {
 			sp, nul := bytes.IndexByte(x[k:], ' '), bytes.IndexByte(x[k:], 0)
 			if sp < 0 || nul < 0 || k+nul+21 > len(x) {
-				return nil, 0, common.Refuse("git : arbre illisible %s", first(a, 12))
+				return nil, 0, common.Refuse("git: unreadable tree %s", first(a, 12))
 			}
 			mode, name := string(x[k:k+sp]), hex.EncodeToString(x[k+nul+1:k+nul+21])
 			k += nul + 21
@@ -119,7 +119,7 @@ func Objects(git Launcher, commit string) (map[string]Object, int, error) {
 			case wasRead[name].Kind == "blob":
 				seen[name] = true
 			default:
-				return nil, 0, common.Refuse("git : blob absent %s", first(name, 12))
+				return nil, 0, common.Refuse("git: missing blob %s", first(name, 12))
 			}
 		}
 	}
@@ -243,7 +243,7 @@ func ReadTar(b []byte) (map[string]Object, error) {
 			return r, nil
 		}
 		if err != nil {
-			return nil, common.Refuse(".git.tar illisible : %v", err)
+			return nil, common.Refuse("unreadable .git.tar: %v", err)
 		}
 		name := h.Name
 		if h.Typeflag == tar.TypeDir {
@@ -253,29 +253,29 @@ func ReadTar(b []byte) (map[string]Object, error) {
 			}
 		}
 		if (h.Typeflag != tar.TypeReg && h.Typeflag != tar.TypeRegA) || !reObjMember.MatchString(name) {
-			return nil, common.Refuse(".git.tar : membre non prévu '%s'", name)
+			return nil, common.Refuse(".git.tar: unexpected member '%s'", name)
 		}
 		if !strings.HasPrefix(name, "objects/") {
 			continue
 		}
 		z, err := zlib.NewReader(t)
 		if err != nil {
-			return nil, common.Refuse(".git.tar : objet illisible %s", name)
+			return nil, common.Refuse(".git.tar: unreadable object %s", name)
 		}
 		x, err := io.ReadAll(z)
 		if err != nil {
-			return nil, common.Refuse(".git.tar : objet illisible %s", name)
+			return nil, common.Refuse(".git.tar: unreadable object %s", name)
 		}
 		head, c, ok := bytes.Cut(x, []byte{0})
 		words := strings.Fields(string(head))
 		n := name[8:10] + name[11:]
 		if !ok || len(words) != 2 {
-			return nil, common.Refuse(".git.tar : objet %s ne suit pas son nom", n[:12])
+			return nil, common.Refuse(".git.tar: object %s does not match its name", n[:12])
 		}
 		size, err := strconv.Atoi(words[1])
 		s := sha1.Sum(x)
 		if err != nil || size != len(c) || hex.EncodeToString(s[:]) != n {
-			return nil, common.Refuse(".git.tar : objet %s ne suit pas son nom", n[:12])
+			return nil, common.Refuse(".git.tar: object %s does not match its name", n[:12])
 		}
 		r[n] = Object{words[0], c}
 	}

@@ -45,7 +45,7 @@ func Read(b []byte) (*Element, error) {
 				p := stack[len(stack)-1]
 				p.Children = append(p.Children, e)
 			} else if root != nil {
-				return nil, errors.New("plusieurs racines")
+				return nil, errors.New("multiple roots")
 			} else {
 				root = e
 			}
@@ -58,12 +58,12 @@ func Read(b []byte) (*Element, error) {
 			}
 		case xml.Directive:
 			if strings.HasPrefix(strings.ToUpper(string(x)), "DOCTYPE") || strings.HasPrefix(strings.ToUpper(string(x)), "ENTITY") {
-				return nil, errors.New("DTD refusée")
+				return nil, errors.New("DTD refused")
 			}
 		}
 	}
 	if root == nil {
-		return nil, errors.New("aucun élément")
+		return nil, errors.New("no element")
 	}
 	return root, nil
 }

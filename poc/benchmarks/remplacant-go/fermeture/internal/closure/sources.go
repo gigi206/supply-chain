@@ -69,13 +69,13 @@ func (f *Closure) npm(e common.Entry) (common.Entry, error) {
 			return common.Entry{}, err
 		}
 		rel = flat
-	case e.Source == "registre":
+	case e.Source == "registry":
 		rel = "npm/" + e.Name + "/-/" + nf
 	default:
 		rel = "npm-url/" + digest.SHA256([]byte(url))[:16] + "/" + nf
 		n, v, err := common.NpmName(b)
 		if err != nil {
-			return common.Entry{}, common.Refuse("archive npm illisible : %v", err)
+			return common.Entry{}, common.Refuse("unreadable npm archive: %v", err)
 		}
 		if n != nil && *n != "" {
 			e.Name = *n
@@ -90,8 +90,8 @@ func (f *Closure) npm(e common.Entry) (common.Entry, error) {
 // yarn: the yarn 2+ lockfile gives the digest of the zip that yarn builds. The .tgz is verified here against the digest
 // the registry publishes (trust on first use), and at build time by yarn ("deferred" proof).
 func (f *Closure) yarn(e common.Entry) (common.Entry, error) {
-	if e.Source != "registre" || e.URL != nil && *e.URL != "" {
-		return common.Entry{}, common.Refuse("yarn 2+ : archive par URL, l'empreinte du verrou est celle du zip de yarn")
+	if e.Source != "registry" || e.URL != nil && *e.URL != "" {
+		return common.Entry{}, common.Refuse("yarn 2+: archive by URL, the lockfile digest is that of yarn's zip")
 	}
 	m, err := f.Net.Get("https://registry.npmjs.org/"+e.Name+"/"+version(e), "")
 	if err != nil {
@@ -105,7 +105,7 @@ func (f *Closure) yarn(e common.Entry) (common.Entry, error) {
 	dist, _ := d.Get("dist").(*value.Object)
 	integ, ok := dist.Get("integrity").(string)
 	if !ok {
-		return common.Entry{}, common.Refuse("registre : integrity absente pour %s %s", e.Name, version(e))
+		return common.Entry{}, common.Refuse("registry: integrity missing for %s %s", e.Name, version(e))
 	}
 	h, err := common.SRI(integ)
 	if err != nil {
@@ -123,7 +123,7 @@ func (f *Closure) yarn(e common.Entry) (common.Entry, error) {
 	}
 	purl := common.Purl(e)
 	e.Hashes = nil
-	s, err := f.Write("npm/"+e.Name+"/-/"+base+"-"+version(e)+".tgz", b, url, append(okv, "registre", "différée : checksum de yarn.lock"), []string{purl})
+	s, err := f.Write("npm/"+e.Name+"/-/"+base+"-"+version(e)+".tgz", b, url, append(okv, "registry", "deferred: yarn.lock checksum"), []string{purl})
 	if err != nil {
 		return common.Entry{}, err
 	}
@@ -140,7 +140,7 @@ func (f *Closure) pypi(e common.Entry) (common.Entry, error) {
 		}
 		return f.writeEntry(e, "pip/"+urlName(u), b, u, ok)
 	}
-	return common.Entry{}, common.Refuse("pypi : sans adresse")
+	return common.Entry{}, common.Refuse("pypi: no URL")
 }
 
 func (f *Closure) cargo(e common.Entry) (common.Entry, error) {
@@ -189,10 +189,10 @@ func (f *Closure) maven(e common.Entry) (common.Entry, error) {
 func (f *Closure) gradle(e common.Entry) (common.Entry, error) {
 	repos := f.Settings.MavenRepos
 	if len(repos) == 0 {
-		return common.Entry{}, common.Refuse("Gradle : le verrou ne dit pas le dépôt, et le réglage relu n'en donne aucun")
+		return common.Entry{}, common.Refuse("Gradle: the lockfile does not name the repository, and the reviewed settings give none")
 	}
 	if e.Values == nil {
-		return common.Entry{}, common.Refuse("Gradle : entrée sans empreinte")
+		return common.Entry{}, common.Refuse("Gradle: entry without a digest")
 	}
 	g, a, _ := strings.Cut(e.Name, "/")
 	folder := strings.ReplaceAll(g, ".", "/") + "/" + a + "/" + version(e)
@@ -240,15 +240,15 @@ func (f *Closure) gradle(e common.Entry) (common.Entry, error) {
 		sort.Strings(ks)
 		var parts []string
 		for _, k := range ks {
-			parts = append(parts, fmt.Sprintf("%s : %d", k, isSeen[k]))
+			parts = append(parts, fmt.Sprintf("%s: %d", k, isSeen[k]))
 		}
-		m := fmt.Sprintf("Gradle : %s non servi par les %d dépôts du réglage (%s)", common.Val(e.URL), len(repos), strings.Join(parts, " ; "))
+		m := fmt.Sprintf("Gradle: %s not served by the %d settings repositories (%s)", common.Val(e.URL), len(repos), strings.Join(parts, "; "))
 		return common.Entry{}, common.Refuse("%s", pyrepr.Truncated(m, 400))
 	}
 	if m, ok := f.modules[moduleKey{e.Name, common.Val(e.Version)}]; ok && common.Val(m.URL) != common.Val(e.URL) {
 		return f.gradleModule(e, m, repos, folder)
 	}
-	return common.Entry{}, common.Refuse("Gradle : %s absent des %d dépôts du réglage", common.Val(e.URL), len(repos))
+	return common.Entry{}, common.Refuse("Gradle: %s missing from the %d settings repositories", common.Val(e.URL), len(repos))
 }
 
 func (f *Closure) writeGradle(e common.Entry, rel string, b []byte, u string, ok map[string]string, extra []string, note string) (common.Entry, error) {
@@ -304,10 +304,10 @@ func (f *Closure) gradleModule(e, m common.Entry, repos []string, folder string)
 		if err != nil {
 			return common.Entry{}, err
 		}
-		note := fmt.Sprintf("adresse lue dans %s vérifié : %s -> %s", common.Val(m.URL), common.Val(e.URL), target)
-		return f.writeGradle(e, rel, b, u, ok, []string{"adresse du .module"}, note)
+		note := fmt.Sprintf("URL read in verified %s: %s -> %s", common.Val(m.URL), common.Val(e.URL), target)
+		return f.writeGradle(e, rel, b, u, ok, []string{"URL from the .module"}, note)
 	}
-	return common.Entry{}, common.Refuse("Gradle : %s absent des %d dépôts du réglage, et %s aussi", common.Val(e.URL), len(repos), common.Val(m.URL))
+	return common.Entry{}, common.Refuse("Gradle: %s missing from the %d settings repositories, and so is %s", common.Val(e.URL), len(repos), common.Val(m.URL))
 }
 
 func (f *Closure) nuget(e common.Entry) (common.Entry, error) {
@@ -332,8 +332,8 @@ func (f *Closure) nuget(e common.Entry) (common.Entry, error) {
 		}
 		purl := common.Purl(e)
 		e.Hashes = nil
-		e.Note = common.S("contentHash du verrou vérifié (sha512 du paquet sans sa signature de dépôt)")
-		s, err := f.Write(rel, b, url, append(ok, "sans signature de dépôt"), []string{purl})
+		e.Note = common.S("lockfile contentHash verified (sha512 of the package without its repository signature)")
+		s, err := f.Write(rel, b, url, append(ok, "without repository signature"), []string{purl})
 		if err != nil {
 			return common.Entry{}, err
 		}
@@ -383,7 +383,7 @@ func (f *Closure) generic(e common.Entry) (common.Entry, error) {
 	case common.A(e.Props, "meson"):
 		rel = "meson/" + e.Name
 	default:
-		rel = "fichiers/" + e.Name
+		rel = "files/" + e.Name
 	}
 	return f.writeEntry(e, rel, b, u, ok)
 }
@@ -398,7 +398,7 @@ func (f *Closure) rpm(e common.Entry) (common.Entry, error) {
 	arch, _ := e.Qualif.Get("arch")
 	repo, _ := e.Qualif.Get("repository_id")
 	if repo == "" {
-		repo = "sans-depot"
+		repo = "no-repository"
 	}
 	return f.writeEntry(e, "rpm/"+arch+"/"+repo+"/"+urlName(u), b, u, ok)
 }
@@ -413,7 +413,7 @@ var conanFiles = []string{"conanmanifest.txt", "conanfile.py", "conan_export.tgz
 func tgzMembers(b []byte) (map[string]string, error) {
 	z, err := gzip.NewReader(bytes.NewReader(b))
 	if err != nil {
-		return nil, common.Refuse("conan : archive illisible : %v", err)
+		return nil, common.Refuse("conan: unreadable archive: %v", err)
 	}
 	t := tar.NewReader(z)
 	r := map[string]string{}
@@ -423,21 +423,21 @@ func tgzMembers(b []byte) (map[string]string, error) {
 			return r, nil
 		}
 		if err != nil {
-			return nil, common.Refuse("conan : archive illisible : %v", err)
+			return nil, common.Refuse("conan: unreadable archive: %v", err)
 		}
 		if h.Typeflag == tar.TypeDir {
 			continue
 		}
 		name := strings.TrimRight(h.Name, "/")
 		if h.Typeflag != tar.TypeReg {
-			return nil, common.Refuse("conan : membre non ordinaire %s", common.ReprStr(pyrepr.Truncated(name, 80)))
+			return nil, common.Refuse("conan: non-regular member %s", common.ReprStr(pyrepr.Truncated(name, 80)))
 		}
 		if _, ok := r[name]; ok {
-			return nil, common.Refuse("conan : membre en double %s", common.ReprStr(pyrepr.Truncated(name, 80)))
+			return nil, common.Refuse("conan: duplicate member %s", common.ReprStr(pyrepr.Truncated(name, 80)))
 		}
 		c, err := io.ReadAll(t)
 		if err != nil {
-			return nil, common.Refuse("conan : archive illisible : %v", err)
+			return nil, common.Refuse("conan: unreadable archive: %v", err)
 		}
 		s := md5.Sum(c)
 		r[name] = hex.EncodeToString(s[:])
@@ -458,14 +458,14 @@ var (
 // manifest without its first line; each file and member against the manifest's md5; nothing extra and nothing missing).
 func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 	if _, ok := e.Qualif.Get("user"); ok {
-		return nil, common.Refuse("conan : user/channel, recette hors de ConanCenter")
+		return nil, common.Refuse("conan: user/channel, recipe outside ConanCenter")
 	}
 	if _, ok := e.Qualif.Get("channel"); ok {
-		return nil, common.Refuse("conan : user/channel, recette hors de ConanCenter")
+		return nil, common.Refuse("conan: user/channel, recipe outside ConanCenter")
 	}
 	rrev, ok := e.Qualif.Get("rrev")
 	if !ok {
-		return nil, common.Refuse("conan : entrée sans révision de recette")
+		return nil, common.Refuse("conan: entry without a recipe revision")
 	}
 	base := conanCenter + "/" + common.Quote(e.Name, "") + "/" + common.Quote(version(e), "") + "/_/_/revisions/" + rrev + "/files"
 	lb, err := f.Net.Get(base, "")
@@ -479,7 +479,7 @@ func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 	d, _ := v.(*value.Object)
 	fs, ok := d.Get("files").(*value.Object)
 	if d == nil || !ok {
-		return nil, common.Refuse("conan : liste des fichiers illisible")
+		return nil, common.Refuse("conan: unreadable file list")
 	}
 	var names []string
 	for _, n := range fs.Keys() {
@@ -490,12 +490,12 @@ func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 	sort.Strings(names)
 	for _, n := range names {
 		if !common.A(conanFiles, n) {
-			return nil, common.Refuse("conan : fichiers de recette non prévus %s", common.ReprList(firsts(names, 6)))
+			return nil, common.Refuse("conan: unexpected recipe files %s", common.ReprList(firsts(names, 6)))
 		}
 	}
 	for _, n := range conanFiles[:3] {
 		if !common.A(names, n) {
-			return nil, common.Refuse("conan : fichiers de recette non prévus %s", common.ReprList(firsts(names, 6)))
+			return nil, common.Refuse("conan: unexpected recipe files %s", common.ReprList(firsts(names, 6)))
 		}
 	}
 	bs := map[string]recipeFile{}
@@ -509,7 +509,7 @@ func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 	man := bs["conanmanifest.txt"].b
 	head, body, sep := bytes.Cut(man, []byte("\n"))
 	if !sep || !reDigits.Match(head) || hexMD5(body) != rrev {
-		return nil, common.Refuse("conan : la révision n'est pas le md5 du manifeste")
+		return nil, common.Refuse("conan: the revision is not the md5 of the manifest")
 	}
 	expected := map[string]string{}
 	var lines []string
@@ -522,10 +522,10 @@ func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 	for _, l := range lines {
 		m := reManifest.FindStringSubmatch(l)
 		if m == nil {
-			return nil, common.Refuse("conan : manifeste illisible")
+			return nil, common.Refuse("conan: unreadable manifest")
 		}
 		if _, ok := expected[m[1]]; ok {
-			return nil, common.Refuse("conan : manifeste illisible")
+			return nil, common.Refuse("conan: unreadable manifest")
 		}
 		expected[m[1]] = m[2]
 	}
@@ -546,7 +546,7 @@ func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 		sort.Strings(keys)
 		for _, n := range keys {
 			if _, ok := seen[x[1]+n]; ok {
-				return nil, common.Refuse("conan : %s en double", x[1]+n)
+				return nil, common.Refuse("conan: duplicate %s", x[1]+n)
 			}
 			seen[x[1]+n] = ms[n]
 		}
@@ -559,7 +559,7 @@ func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 	}
 	if len(diff) > 0 {
 		sort.Strings(diff)
-		return nil, common.Refuse("conan : fichiers et manifeste en désaccord (%d : %s)", len(diff), common.ReprList(firsts(diff, 3)))
+		return nil, common.Refuse("conan: files and manifest disagree (%d: %s)", len(diff), common.ReprList(firsts(diff, 3)))
 	}
 	return bs, nil
 }
@@ -606,7 +606,7 @@ func (f *Closure) conan(e common.Entry) ([]common.Entry, error) {
 		}
 	}
 	if without > 0 {
-		return nil, common.Refuse("conan : sha256 relu absent du complément pour %d fichiers de la recette", without)
+		return nil, common.Refuse("conan: reviewed sha256 missing from the supplement for %d recipe files", without)
 	}
 	oks := map[string][]string{}
 	for _, n := range names {
@@ -622,7 +622,7 @@ func (f *Closure) conan(e common.Entry) ([]common.Entry, error) {
 		done := e
 		u := bs[n].url
 		done.URL, done.Hashes, done.Pattern = &u, f.Supplement[u], nil
-		s, err := f.Write("conan/"+e.Name+"/"+version(e)+"/"+rrev+"/"+n, bs[n].b, u, append(oks[n], "révision et manifeste (md5)"), []string{common.Purl(done)})
+		s, err := f.Write("conan/"+e.Name+"/"+version(e)+"/"+rrev+"/"+n, bs[n].b, u, append(oks[n], "revision and manifest (md5)"), []string{common.Purl(done)})
 		if err != nil {
 			return nil, err
 		}

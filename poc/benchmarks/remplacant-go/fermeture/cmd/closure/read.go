@@ -15,12 +15,12 @@ import (
 // edges, or its refusal. Used by the differential bench against lockfiles.LECTEURS of fermer.py.
 func cmdRead(args []string) int {
 	if len(args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage : fermeture lire <sources> '<[{\"type\": …, \"path\": …}]>'")
+		fmt.Fprintln(os.Stderr, "usage: closure read <sources> '<[{\"type\": …, \"path\": …}]>'")
 		return 64
 	}
 	packages, err := lockfiles.ReadPackages(args[1])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "REFUS :", err)
+		fmt.Fprintln(os.Stderr, "REFUSED:", err)
 		return 1
 	}
 	output := []any{}
@@ -32,22 +32,22 @@ func cmdRead(args []string) int {
 		if err != nil {
 			var r *common.Refusal
 			if !errors.As(err, &r) {
-				o.Add("genre", "illisible")
+				o.Add("kind", "unreadable")
 			} else {
-				o.Add("genre", "refus")
+				o.Add("kind", "refusal")
 			}
-			o.Add("refus", err.Error())
+			o.Add("refusal", err.Error())
 		} else {
 			es := []any{}
 			for _, e := range l.Entries {
 				es = append(es, lockfiles.EntryJSON(e))
 			}
-			o.Add("entrees", es)
+			o.Add("entries", es)
 			as := []any{}
 			for _, a := range l.Edges {
 				as = append(as, []any{nodeText(a.From), nodeText(a.To), a.Scope})
 			}
-			o.Add("aretes", as)
+			o.Add("edges", as)
 		}
 		output = append(output, o)
 	}
@@ -58,7 +58,7 @@ func cmdRead(args []string) int {
 
 func nodeText(n lockfiles.Node) string {
 	if n.Root {
-		return "racine"
+		return "root"
 	}
 	return n.Type + ":" + n.Name + "@" + n.Version
 }

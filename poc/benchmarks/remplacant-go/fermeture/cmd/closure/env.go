@@ -26,7 +26,7 @@ func cmdEnv(args []string) int {
 		rest = append(rest, args[i])
 	}
 	if len(rest) != 2 || (format != "sh" && format != "json") {
-		fmt.Fprintln(os.Stderr, "usage : fermeture env <sortie> <dossier-de-travail> [--format sh|json]")
+		fmt.Fprintln(os.Stderr, "usage: closure env <output> <work-dir> [--format sh|json]")
 		return 64
 	}
 	e, err := environment.Prepare(rest[0], rest[1])
@@ -38,9 +38,9 @@ func cmdEnv(args []string) int {
 		sh.WriteString("export " + v[0] + "='" + strings.ReplaceAll(v[1], "'", `'\''`) + "'\n")
 	}
 	for _, n := range e.Uncovered {
-		sh.WriteString("# non couvert : " + n + "\n")
+		sh.WriteString("# not covered: " + n + "\n")
 	}
-	if err := os.WriteFile(filepath.Join(rest[1], "fermeture.env"), []byte(sh.String()), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(rest[1], "closure.env"), []byte(sh.String()), 0o644); err != nil {
 		return refusals(err)
 	}
 	if format == "sh" {
@@ -53,8 +53,8 @@ func cmdEnv(args []string) int {
 		vars.Set(v[0], v[1])
 	}
 	o.Add("variables", vars)
-	o.Add("ecrits", value.List(e.Written))
-	o.Add("non_couverts", value.List(e.Uncovered))
+	o.Add("written", value.List(e.Written))
+	o.Add("uncovered", value.List(e.Uncovered))
 	os.Stdout.Write(jsonstrict.Marshal(o, jsonstrict.Options{Indent: 1}))
 	fmt.Println()
 	return 0
@@ -63,7 +63,7 @@ func cmdEnv(args []string) int {
 // cmdInject rewrites in place the npm and yarn 1 lockfiles to the closure's archives (originals kept).
 func cmdInject(args []string) int {
 	if len(args) != 3 {
-		fmt.Fprintln(os.Stderr, "usage : fermeture injecter <sortie> <sources> '<paquets>'")
+		fmt.Fprintln(os.Stderr, "usage: closure inject <output> <sources> '<packages>'")
 		return 64
 	}
 	packages, err := lockfiles.ReadPackages(args[2])
@@ -75,7 +75,7 @@ func cmdInject(args []string) int {
 		return refusals(err)
 	}
 	for _, x := range r {
-		fmt.Printf("%s : %d adresses réécrites\n", x.File, x.Replaced)
+		fmt.Printf("%s: %d URLs rewritten\n", x.File, x.Replaced)
 	}
 	return 0
 }

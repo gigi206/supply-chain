@@ -20,20 +20,20 @@ func ReadPackages(t string) ([]Package, error) {
 	}
 	l, ok := v.([]any)
 	if !ok {
-		return nil, refusals("paquets : liste attendue")
+		return nil, refusals("packages: list expected")
 	}
 	var r []Package
 	for _, x := range l {
-		o, err := common.IsDict(x, "paquet")
+		o, err := common.IsDict(x, "package")
 		if err != nil {
 			return nil, err
 		}
 		t, ok := o.Get("type").(string)
 		if !ok {
-			return nil, refusals("paquet sans type")
+			return nil, refusals("package without type")
 		}
 		if _, ok := Readers[t]; !ok {
-			return nil, refusals("type de paquet inconnu : %s", repr(t))
+			return nil, refusals("unknown package type: %s", repr(t))
 		}
 		p := Package{Type: t, Path: "."}
 		if c, ok := o.Get("path").(string); ok {
@@ -45,13 +45,13 @@ func ReadPackages(t string) ([]Package, error) {
 			}
 			l, ok := o.Get(k).([]any)
 			if !ok {
-				return nil, true, refusals("paquet : %s doit être une liste", k)
+				return nil, true, refusals("package: %s must be a list", k)
 			}
 			r := []string{}
 			for _, y := range l {
 				s, ok := y.(string)
 				if !ok {
-					return nil, true, refusals("paquet : %s illisible", k)
+					return nil, true, refusals("package: unreadable %s", k)
 				}
 				r = append(r, s)
 			}
@@ -66,7 +66,7 @@ func ReadPackages(t string) ([]Package, error) {
 		if p.Options.Workspaces, p.Options.AWorkspaces, err = lst("workspaces"); err != nil {
 			return nil, err
 		}
-		if a, ok := o.Get("arbre").(*value.Object); ok {
+		if a, ok := o.Get("tree").(*value.Object); ok {
 			p.Options.Tree = map[string]string{}
 			for _, k := range a.Keys() {
 				if s, ok := a.Get(k).(string); ok {
@@ -97,22 +97,22 @@ func EntryJSON(e common.Entry) *value.Object {
 		props[i] = p
 	}
 	o.Add("type", e.Type)
-	o.Add("nom", e.Name)
+	o.Add("name", e.Name)
 	o.Add("version", opt(e.Version))
 	o.Add("source", e.Source)
 	o.Add("url", opt(e.URL))
 	o.Add("hashes", h)
 	o.Add("commit", opt(e.Commit))
-	o.Add("depot", opt(e.Repo))
+	o.Add("repo", opt(e.Repo))
 	o.Add("props", props)
-	o.Add("motif", opt(e.Pattern))
-	o.Add("forme", opt(e.Form))
+	o.Add("pattern", opt(e.Pattern))
+	o.Add("form", opt(e.Form))
 	if len(e.Qualif) > 0 {
 		q := value.NewObject()
 		for _, x := range e.Qualif {
 			q.Add(x[0], x[1])
 		}
-		o.Add("qualif", q)
+		o.Add("qualifiers", q)
 	}
 	return o
 }

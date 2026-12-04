@@ -29,9 +29,9 @@ func main() {
 		v, err := yamlstrict.Read(t)
 		if err != nil {
 			if _, ok := err.(*yamlstrict.Unreadable); !ok {
-				o.Add("autre", err.Error())
+				o.Add("other", err.Error())
 			} else {
-				o.Add("refus", err.Error())
+				o.Add("refusal", err.Error())
 			}
 		} else {
 			o.Add("ok", v)

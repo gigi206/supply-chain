@@ -30,7 +30,7 @@ func jsr(name string) string {
 // pnpmKey follows _pnpm_cle: (name, reference) of a packages key.
 func pnpmKey(key string) (string, string, error) {
 	if len(key) < 2 || strings.IndexByte(key[1:], '@') < 0 {
-		return "", "", refusals("pnpm-lock.yaml : clé %s", repr(key))
+		return "", "", refusals("pnpm-lock.yaml: key %s", repr(key))
 	}
 	i := strings.IndexByte(key[1:], '@') + 1
 	n, err := npmName(key[:i])
@@ -56,7 +56,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 		return LockData{}, err
 	}
 	if d.Get("lockfileVersion") != "9.0" {
-		return LockData{}, refusals("pnpm-lock.yaml de version %s non prévue", repr(d.Get("lockfileVersion")))
+		return LockData{}, refusals("pnpm-lock.yaml of unexpected version %s", repr(d.Get("lockfileVersion")))
 	}
 	if value.Truthy(d.Get("catalogs")) {
 		if err := catalogues(base, d); err != nil {
@@ -67,7 +67,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 	ref := func(n string, v any) (string, error) {
 		s, ok := v.(string)
 		if !ok {
-			return "", refusals("pnpm-lock.yaml : version illisible %s %s", n, repr(v))
+			return "", refusals("pnpm-lock.yaml: unreadable version %s %s", n, repr(v))
 		}
 		s = withoutPairs(s)
 		if packages != nil && packages.A(s) {
@@ -136,17 +136,17 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 			wasRead := value.NewObject()
 			sec, _ := orEmpty(imp.Get(s)).(*value.Object)
 			if sec == nil {
-				return LockData{}, refusals("pnpm-lock.yaml : %s illisible", s)
+				return LockData{}, refusals("pnpm-lock.yaml: unreadable %s", s)
 			}
 			for _, n := range sec.Keys() {
 				o, ok := sec.Get(n).(*value.Object)
 				if !ok || !o.A("specifier") {
-					return LockData{}, refusals("pnpm-lock.yaml : %s %s sans specifier", pathname, n)
+					return LockData{}, refusals("pnpm-lock.yaml: %s %s without specifier", pathname, n)
 				}
 				wasRead.Add(n, o.Get("specifier"))
 			}
 			if !value.Equal(wasRead, orEmpty(pj.Get(s))) {
-				return LockData{}, refusals("pnpm-lock.yaml ne suit pas package.json : %s %s", pathname, s)
+				return LockData{}, refusals("pnpm-lock.yaml does not match package.json: %s %s", pathname, s)
 			}
 		}
 		for _, sec := range [][2]string{{"dependencies", Runtime}, {"optionalDependencies", Option}, {"devDependencies", Dev}} {
@@ -163,7 +163,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 					if sec[0] == "devDependencies" {
 						continue
 					}
-					return LockData{}, refusals("pnpm-lock.yaml : %s %s sans version", pathname, n)
+					return LockData{}, refusals("pnpm-lock.yaml: %s %s without version", pathname, n)
 				}
 				if sec[0] != "devDependencies" {
 					y, err := ref(n, x.Get("version"))
@@ -203,7 +203,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 		if err != nil {
 			return LockData{}, err
 		}
-		res, err := common.IsDict(p.Get("resolution"), "résolution de "+k)
+		res, err := common.IsDict(p.Get("resolution"), "resolution of "+k)
 		if err != nil {
 			return LockData{}, err
 		}
@@ -211,7 +211,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 			if !pnpmResKeys[c] {
 				cs := res.Keys()
 				sort.Strings(cs)
-				return LockData{}, refusals("pnpm-lock.yaml : résolution non prévue %s %s", k, repr(cs))
+				return LockData{}, refusals("pnpm-lock.yaml: unexpected resolution %s %s", k, repr(cs))
 			}
 		}
 		var ver any = p.Get("version")
@@ -226,7 +226,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 		if res.A("integrity") {
 			s, ok := res.Get("integrity").(string)
 			if !ok {
-				return LockData{}, refusals("pnpm-lock.yaml : integrity illisible %s", k)
+				return LockData{}, refusals("pnpm-lock.yaml: unreadable integrity %s", k)
 			}
 			if h, err = common.SRI(s); err != nil {
 				return LockData{}, err
@@ -240,7 +240,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 			if c := res.Get("commit"); c != nil {
 				cs, ok := c.(string)
 				if !ok {
-					return LockData{}, refusals("commit illisible : %s %s", name, repr(c))
+					return LockData{}, refusals("unreadable commit: %s %s", name, repr(c))
 				}
 				com = &cs
 			}
@@ -257,7 +257,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 				e, err = common.NewEntry("npm", name, p.Get("version"), "local", common.Opts{URL: common.S(dir)})
 			}
 		case res.A("type"):
-			return LockData{}, refusals("pnpm-lock.yaml : résolution non prévue %s %s", k, repr(typ))
+			return LockData{}, refusals("pnpm-lock.yaml: unexpected resolution %s %s", k, repr(typ))
 		case res.A("tarball"):
 			source, url, com, err2 := jsURL(res.Get("tarball"))
 			if err2 != nil {
@@ -267,9 +267,9 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 		default:
 			vs, ok := ver.(string)
 			if !ok || !reVersionPn.MatchString(vs) {
-				return LockData{}, refusals("pnpm-lock.yaml : version %s", repr(ver))
+				return LockData{}, refusals("pnpm-lock.yaml: version %s", repr(ver))
 			}
-			e, err = common.NewEntry("npm", name, ver, "registre", common.Opts{Hashes: h, Props: props})
+			e, err = common.NewEntry("npm", name, ver, "registry", common.Opts{Hashes: h, Props: props})
 		}
 		if err != nil {
 			return LockData{}, err
@@ -356,7 +356,7 @@ func catalogues(base string, d *value.Object) error {
 				return err
 			}
 			if !value.Equal(vc.Get(n), vn.Get("specifier")) {
-				return refusals("pnpm-lock.yaml ne suit pas pnpm-workspace.yaml : catalogue %s, %s", c, n)
+				return refusals("pnpm-lock.yaml does not match pnpm-workspace.yaml: catalog %s, %s", c, n)
 			}
 		}
 	}

@@ -38,14 +38,14 @@ func cargoVendor(output, work string, fs []File, e *Environment) error {
 	if err := os.MkdirAll(home, 0o755); err != nil {
 		return err
 	}
-	cfg := "[source.crates-io]\nreplace-with = \"fermeture\"\n\n[source.fermeture]\ndirectory = " + tomlString(vendor) + "\n\n[net]\noffline = true\n"
+	cfg := "[source.crates-io]\nreplace-with = \"closure\"\n\n[source.closure]\ndirectory = " + tomlString(vendor) + "\n\n[net]\noffline = true\n"
 	if err := os.WriteFile(filepath.Join(home, "config.toml"), []byte(cfg), 0o644); err != nil {
 		return err
 	}
 	e.place("CARGO_HOME", home)
 	e.place("CARGO_NET_OFFLINE", "true")
 	e.Written = append(e.Written, vendor, filepath.Join(home, "config.toml"))
-	e.Uncovered = append(e.Uncovered, "cargo : dépendances git non servies par le dossier vendor (seules les crates du registre le sont)")
+	e.Uncovered = append(e.Uncovered, "cargo: git dependencies not served by the vendor directory (only the registry crates are)")
 	return nil
 }
 
@@ -57,7 +57,7 @@ func tomlString(s string) string {
 func unpackCrate(b []byte, base, dest, sha string) error {
 	z, err := gzip.NewReader(bytes.NewReader(b))
 	if err != nil {
-		return common.Refuse("%s.crate : %v", base, err)
+		return common.Refuse("%s.crate: %v", base, err)
 	}
 	t := tar.NewReader(z)
 	checksums := value.NewObject()
@@ -67,21 +67,21 @@ func unpackCrate(b []byte, base, dest, sha string) error {
 			break
 		}
 		if err != nil {
-			return common.Refuse("%s.crate : %v", base, err)
+			return common.Refuse("%s.crate: %v", base, err)
 		}
 		if h.Typeflag == tar.TypeDir {
 			continue
 		}
 		rel, ok := strings.CutPrefix(h.Name, base+"/")
 		if !ok || rel == "" || common.A(strings.Split(rel, "/"), "..") || strings.HasPrefix(rel, "/") {
-			return common.Refuse("%s.crate : membre hors de %s/ : %s", base, base, common.ReprStr(h.Name))
+			return common.Refuse("%s.crate: member outside %s/: %s", base, base, common.ReprStr(h.Name))
 		}
 		if h.Typeflag != tar.TypeReg {
 			continue // link or other: not served, like cargo vendor which keeps only files
 		}
 		c, err := io.ReadAll(t)
 		if err != nil {
-			return common.Refuse("%s.crate : %v", base, err)
+			return common.Refuse("%s.crate: %v", base, err)
 		}
 		p := filepath.Join(dest, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -112,10 +112,10 @@ func mavenSettings(output, work string, e *Environment) error {
 	}
 	s := `<?xml version="1.0" encoding="UTF-8"?>
 <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
-  <localRepository>` + esc(filepath.Join(d, "depot")) + `</localRepository>
+  <localRepository>` + esc(filepath.Join(d, "repository")) + `</localRepository>
   <mirrors>
     <mirror>
-      <id>fermeture</id>
+      <id>closure</id>
       <mirrorOf>*</mirrorOf>
       <url>file://` + esc(common.Quote(filepath.Join(output, "deps", "maven"), "/")) + `</url>
     </mirror>
@@ -127,14 +127,14 @@ func mavenSettings(output, work string, e *Environment) error {
 		return err
 	}
 	args := "-s " + p
-	if common.IsRegularFile(filepath.Join(output, "maven-sommes", "checksums.sha256")) {
+	if common.IsRegularFile(filepath.Join(output, "maven-checksums", "checksums.sha256")) {
 		// Maven Resolver properties measured by the bench hors_reseau_images.py (l. 194 to 196): "Loaded 1008 trusted
 		// checksums", then refusal of a modified jar (resultats/img-7-java.log)
 		args += " -Daether.artifactResolver.postProcessor.trustedChecksums=true" +
 			" -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-256" +
 			" -Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true" +
 			" -Daether.trustedChecksumsSource.summaryFile=true" +
-			" -Daether.trustedChecksumsSource.summaryFile.basedir=" + filepath.Join(output, "maven-sommes") +
+			" -Daether.trustedChecksumsSource.summaryFile.basedir=" + filepath.Join(output, "maven-checksums") +
 			" -Daether.trustedChecksumsSource.summaryFile.originAware=false"
 	}
 	e.place("MAVEN_ARGS", args)
@@ -154,7 +154,7 @@ func nugetConfig(deps, work string, e *Environment) error {
 <configuration>
   <packageSources>
     <clear />
-    <add key="fermeture" value="` + b.String() + `" />
+    <add key="closure" value="` + b.String() + `" />
   </packageSources>
 </configuration>
 `
@@ -162,8 +162,8 @@ func nugetConfig(deps, work string, e *Environment) error {
 	if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
 		return err
 	}
-	e.place("NUGET_PACKAGES", filepath.Join(d, "paquets"))
-	e.place("FERMETURE_NUGET_CONFIG", p)
+	e.place("NUGET_PACKAGES", filepath.Join(d, "packages"))
+	e.place("CLOSURE_NUGET_CONFIG", p)
 	e.Written = append(e.Written, p)
 	return nil
 }

@@ -154,7 +154,7 @@ func Assemble(d Data) (*Model, error) {
 		p, reason := ps[i], reasons[i]
 		ref := p
 		if reason != nil && closed[p] {
-			ref = p + "#non-ferme"
+			ref = p + "#not-closed"
 		}
 		a, ok := comps[ref]
 		if !ok {
@@ -184,17 +184,17 @@ func Assemble(d Data) (*Model, error) {
 				a.props[[2]string{"supply-chain:go:h1", h1}] = true
 			}
 		} else {
-			a.props[[2]string{"supply-chain:non-ferme", *reason}] = true
+			a.props[[2]string{"supply-chain:not-closed", *reason}] = true
 			for _, h := range e.Hashes {
-				a.props[[2]string{"supply-chain:verrou:" + h.Alg, h.Hex}] = true
+				a.props[[2]string{"supply-chain:lockfile:" + h.Alg, h.Hex}] = true
 			}
 			for al, vs := range e.Values {
 				for _, v := range vs {
-					a.props[[2]string{"supply-chain:verrou:" + al, v}] = true
+					a.props[[2]string{"supply-chain:lockfile:" + al, v}] = true
 				}
 			}
 			if e.Form != nil {
-				a.props[[2]string{"supply-chain:verrou-forme", *e.Form}] = true
+				a.props[[2]string{"supply-chain:lockfile-form", *e.Form}] = true
 			}
 		}
 		for _, l := range e.Licenses {
@@ -208,7 +208,7 @@ func Assemble(d Data) (*Model, error) {
 			a.props[[2]string{n, "true"}] = true
 		}
 		if e.Source == "local" {
-			a.props[[2]string{"supply-chain:interne", "true"}] = true
+			a.props[[2]string{"supply-chain:internal", "true"}] = true
 		}
 		if e.Note != nil {
 			a.props[[2]string{"supply-chain:note", *e.Note}] = true
@@ -217,7 +217,7 @@ func Assemble(d Data) (*Model, error) {
 			a.props[[2]string{"supply-chain:commit", *e.Commit}] = true
 		}
 		if e.Pattern != nil {
-			a.props[[2]string{"supply-chain:a-completer", *e.Pattern}] = true
+			a.props[[2]string{"supply-chain:to-complete", *e.Pattern}] = true
 		}
 		if common.A(e.Props, "dev") || common.A(e.Props, "build") {
 			a.dev = true
@@ -228,9 +228,9 @@ func Assemble(d Data) (*Model, error) {
 	var head [][2]string
 	for _, x := range d.Others {
 		if a, ok := comps[x.Purl]; ok && strings.HasPrefix(x.Reason, "vendor/") {
-			a.props[[2]string{"supply-chain:vendor-refuse", x.Reason}] = true
+			a.props[[2]string{"supply-chain:vendor-refused", x.Reason}] = true
 		} else {
-			head = append(head, [2]string{"supply-chain:refus-hors-composant", x.Purl + " : " + x.Reason})
+			head = append(head, [2]string{"supply-chain:refusal-without-component", x.Purl + ": " + x.Reason})
 		}
 	}
 	m := &Model{Name: d.Name}
@@ -243,12 +243,12 @@ func Assemble(d Data) (*Model, error) {
 		a := comps[k]
 		unclosed := false
 		for p := range a.props {
-			if p[0] == "supply-chain:non-ferme" {
+			if p[0] == "supply-chain:not-closed" {
 				unclosed = true
 			}
 		}
 		if len(a.hashes) > 0 && unclosed {
-			return nil, common.Refuse("SBOM : %s à la fois fermé et refusé", k)
+			return nil, common.Refuse("SBOM: %s both closed and refused", k)
 		}
 		a.c.Hashes = sortItems(a.hashes)
 		a.c.Props = sortItems(a.props)
@@ -265,12 +265,12 @@ func Assemble(d Data) (*Model, error) {
 		m.Components = append(m.Components, a.c)
 	}
 	complete := len(d.RefusedEntries) == 0 && len(d.Others) == 0 && len(d.Missing) == 0
-	yes := map[bool]string{true: "oui", false: "non"}[complete]
-	m.Head = [][2]string{{"supply-chain:fermeture-complete", yes}, {"supply-chain:refus", strconv.Itoa(len(d.RefusedEntries) + len(d.Others))}}
+	yes := map[bool]string{true: "yes", false: "no"}[complete]
+	m.Head = [][2]string{{"supply-chain:closure-complete", yes}, {"supply-chain:refusal", strconv.Itoa(len(d.RefusedEntries) + len(d.Others))}}
 	missing := append([]string(nil), d.Missing...)
 	sort.Strings(missing)
 	for _, x := range missing {
-		m.Head = append(m.Head, [2]string{"supply-chain:manque", x})
+		m.Head = append(m.Head, [2]string{"supply-chain:missing", x})
 	}
 	sort.Slice(head, func(i, j int) bool {
 		return head[i][0] < head[j][0] || head[i][0] == head[j][0] && head[i][1] < head[j][1]
@@ -294,7 +294,7 @@ func sortItems(s map[[2]string]bool) [][2]string {
 func (m *Model) connect(d Data) {
 	by := map[lockfiles.Node][]string{}
 	for _, c := range m.Components {
-		if strings.HasSuffix(c.Ref, "#non-ferme") {
+		if strings.HasSuffix(c.Ref, "#not-closed") {
 			continue
 		}
 		by[c.node] = append(by[c.node], c.Ref)

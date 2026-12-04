@@ -85,7 +85,7 @@ func v1Str(x string) (any, error) {
 		return common.ReadJSON(x)
 	}
 	if !reV1Bare.MatchString(x) {
-		return nil, refusals("yarn.lock : %s", repr(x))
+		return nil, refusals("yarn.lock: %s", repr(x))
 	}
 	return x, nil
 }
@@ -93,7 +93,7 @@ func v1Str(x string) (any, error) {
 // readYarn1 follows _yarn1: blocks (descriptors, fields).
 func readYarn1(t string) ([]yarn1Block, error) {
 	if !reV1Header.MatchString(t) {
-		return nil, refusals("yarn.lock : en-tête v1 absent")
+		return nil, refusals("yarn.lock: v1 header missing")
 	}
 	var r []yarn1Block
 	var cur, sub *value.Object
@@ -105,7 +105,7 @@ func readYarn1(t string) ([]yarn1Block, error) {
 		}
 		if !strings.HasPrefix(l, " ") {
 			if !strings.HasSuffix(l, ":") {
-				return nil, refusals("yarn.lock ligne %d", n)
+				return nil, refusals("yarn.lock line %d", n)
 			}
 			var descs []string
 			for _, x := range reV1Descs.FindAllString(l[:len(l)-1], -1) {
@@ -115,7 +115,7 @@ func readYarn1(t string) ([]yarn1Block, error) {
 				}
 				s, ok := v.(string)
 				if !ok {
-					return nil, refusals("yarn.lock ligne %d", n)
+					return nil, refusals("yarn.lock line %d", n)
 				}
 				descs = append(descs, s)
 			}
@@ -124,19 +124,19 @@ func readYarn1(t string) ([]yarn1Block, error) {
 			continue
 		}
 		if cur == nil {
-			return nil, refusals("yarn.lock ligne %d", n)
+			return nil, refusals("yarn.lock line %d", n)
 		}
 		if m := reV1Field.FindStringSubmatch(l); m != nil {
 			k := m[1]
 			if m[2] == "" { // (.+) cannot be empty: group absent
 				if !strings.HasSuffix(k, ":") || cur.A(k[:len(k)-1]) {
-					return nil, refusals("yarn.lock ligne %d", n)
+					return nil, refusals("yarn.lock line %d", n)
 				}
 				sub = value.NewObject()
 				cur.Add(k[:len(k)-1], sub)
 			} else {
 				if cur.A(k) {
-					return nil, refusals("yarn.lock ligne %d : champ en double", n)
+					return nil, refusals("yarn.lock line %d: duplicate field", n)
 				}
 				v, err := v1Str(m[2])
 				if err != nil {
@@ -149,7 +149,7 @@ func readYarn1(t string) ([]yarn1Block, error) {
 		}
 		m := reV1Sub.FindStringSubmatch(l)
 		if m == nil || sub == nil {
-			return nil, refusals("yarn.lock ligne %d", n)
+			return nil, refusals("yarn.lock line %d", n)
 		}
 		k, err := v1Str(m[1])
 		if err != nil {
@@ -157,7 +157,7 @@ func readYarn1(t string) ([]yarn1Block, error) {
 		}
 		ks, ok := k.(string)
 		if !ok || sub.A(ks) {
-			return nil, refusals("yarn.lock ligne %d", n)
+			return nil, refusals("yarn.lock line %d", n)
 		}
 		v, err := v1Str(m[2])
 		if err != nil {
@@ -187,13 +187,13 @@ func jsSpaces(base string, pj *value.Object) ([]jsSpace, error) {
 	}
 	l, ok := w.([]any)
 	if !ok {
-		return nil, refusals("espace de travail non prévu : %s", repr(w))
+		return nil, refusals("unexpected workspace: %s", repr(w))
 	}
 	var r []jsSpace
 	for _, mv := range l {
 		pattern, ok := mv.(string)
 		if !ok || common.A(common.PosixParts(pattern), "..") || strings.HasPrefix(pattern, "/") {
-			return nil, refusals("espace de travail non prévu : %s", repr(mv))
+			return nil, refusals("unexpected workspace: %s", repr(mv))
 		}
 		ds := common.Glob(base, pattern)
 		common.SortPaths(ds)
@@ -236,7 +236,7 @@ func yarn1(root, sub string, _ Options) (LockData, error) {
 	for i, b := range blocks {
 		for _, d := range b.descs {
 			if _, ok := byDesc[d]; ok {
-				return LockData{}, refusals("yarn.lock : descripteur en double %s", repr(d))
+				return LockData{}, refusals("yarn.lock: duplicate descriptor %s", repr(d))
 			}
 			byDesc[d] = i
 		}
@@ -290,7 +290,7 @@ func yarn1(root, sub string, _ Options) (LockData, error) {
 		}
 		for _, n := range ds.Keys() {
 			if _, ok := byDesc[n+"@"+strPy(ds.Get(n))]; !internals[n] && !ok {
-				return LockData{}, refusals("yarn.lock ne suit pas package.json : %s@%s", n, strPy(ds.Get(n)))
+				return LockData{}, refusals("yarn.lock does not match package.json: %s@%s", n, strPy(ds.Get(n)))
 			}
 		}
 	}
@@ -346,7 +346,7 @@ func yarn1(root, sub string, _ Options) (LockData, error) {
 			continue
 		}
 		if len(names) != 1 || !b.fields.A("version") || !b.fields.A("resolved") {
-			return LockData{}, refusals("yarn.lock : entrée non prévue %s", repr(b.descs))
+			return LockData{}, refusals("yarn.lock: unexpected entry %s", repr(b.descs))
 		}
 		var props []string
 		if !serving[i] {
@@ -360,7 +360,7 @@ func yarn1(root, sub string, _ Options) (LockData, error) {
 		if b.fields.A("integrity") {
 			s, ok := b.fields.Get("integrity").(string)
 			if !ok {
-				return LockData{}, refusals("yarn.lock : integrity illisible")
+				return LockData{}, refusals("yarn.lock: unreadable integrity")
 			}
 			if h, err = common.SRI(s); err != nil {
 				return LockData{}, err
@@ -385,7 +385,7 @@ func yarn1(root, sub string, _ Options) (LockData, error) {
 			e, err = common.NewEntry("npm", name, ver, "git", common.Opts{Commit: com, Repo: common.S(url), Props: props})
 		} else {
 			var nameF any = name
-			if source == "fichier" {
+			if source == "file" {
 				f, err := common.Within(base, url)
 				if err != nil {
 					return LockData{}, err
@@ -466,11 +466,11 @@ func yarnChecksum(c *value.Object) (common.Digests, error) {
 	}
 	s, ok := v.(string)
 	if !ok {
-		return nil, refusals("yarn.lock : checksum illisible %s", repr(v))
+		return nil, refusals("yarn.lock: unreadable checksum %s", repr(v))
 	}
 	m := reChecksum.FindStringSubmatch(s)
 	if m == nil {
-		return nil, refusals("yarn.lock : checksum illisible %s", repr(v))
+		return nil, refusals("yarn.lock: unreadable checksum %s", repr(v))
 	}
 	return common.Digests{{Alg: "sha512", Hex: m[1]}}, nil
 }
@@ -501,7 +501,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 			return LockData{}, err
 		}
 		if x := rc.Get("lockfileFilename"); x != nil && x != "yarn.lock" {
-			return LockData{}, refusals("autre verrou déclaré dans .yarnrc.yml : %s", repr(x))
+			return LockData{}, refusals("other lockfile declared in .yarnrc.yml: %s", repr(x))
 		}
 	}
 	t, err := common.Text(filepath.Join(base, "yarn.lock"))
@@ -524,7 +524,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 	switch meta.Get("version") {
 	case "6", "7", "8", "9", "10":
 	default:
-		return LockData{}, refusals("yarn.lock de version %s non prévue", repr(meta.Get("version")))
+		return LockData{}, refusals("yarn.lock of unexpected version %s", repr(meta.Get("version")))
 	}
 	fields := map[string]*value.Object{}
 	resolution := map[string]string{}
@@ -535,12 +535,12 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 	for _, key := range d.Keys() {
 		c, ok := d.Get(key).(*value.Object)
 		if !ok {
-			return LockData{}, refusals("yarn.lock : entrée non prévue %s", repr(key))
+			return LockData{}, refusals("yarn.lock: unexpected entry %s", repr(key))
 		}
 		fields[key] = c
 		for _, x := range strings.Split(key, ", ") {
 			if _, ok := byDesc[x]; ok {
-				return LockData{}, refusals("yarn.lock : descripteur en double %s", repr(x))
+				return LockData{}, refusals("yarn.lock: duplicate descriptor %s", repr(x))
 			}
 			byDesc[x] = key
 		}
@@ -634,16 +634,16 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 			if len(diff) > 3 {
 				diff = diff[:3]
 			}
-			return LockData{}, refusals("yarn.lock ne suit pas package.json : %s %s", e.pathname, repr(diff))
+			return LockData{}, refusals("yarn.lock does not match package.json: %s %s", e.pathname, repr(diff))
 		}
 		for _, n := range wanted.Keys() {
 			vs, ok := wanted.Get(n).(string)
 			if !ok {
-				return LockData{}, refusals("yarn.lock ne suit pas package.json : %s %s", e.pathname, n)
+				return LockData{}, refusals("yarn.lock does not match package.json: %s %s", e.pathname, n)
 			}
 			if reSemverPJ.MatchString(vs) {
 				if x := dep.Get(n); x != vs && x != "npm:"+vs {
-					return LockData{}, refusals("yarn.lock ne suit pas package.json : %s %s@%s", e.pathname, n, vs)
+					return LockData{}, refusals("yarn.lock does not match package.json: %s %s@%s", e.pathname, n, vs)
 				}
 			}
 		}
@@ -678,7 +678,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 			}
 		}
 		if len(kept) != len(picked) {
-			return LockData{}, refusals("espace de travail inconnu : %s", repr(o.Workspaces))
+			return LockData{}, refusals("unknown workspace: %s", repr(o.Workspaces))
 		}
 	} else {
 		for _, p := range perList {
@@ -699,7 +699,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 		res, ok1 := c.Get("resolution").(string)
 		ver, ok2 := c.Get("version").(string)
 		if !ok1 || !ok2 {
-			return LockData{}, refusals("yarn.lock : entrée non prévue %s", repr(key))
+			return LockData{}, refusals("yarn.lock: unexpected entry %s", repr(key))
 		}
 		if o.AWorkspaces && !whole[key] {
 			continue
@@ -785,7 +785,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 				if err != nil {
 					return LockData{}, err
 				}
-				e, err = common.NewEntry("npm", nn, vv, "fichier", common.Opts{URL: common.S(p), Hashes: h, Props: props, Form: common.S(common.YarnZip)})
+				e, err = common.NewEntry("npm", nn, vv, "file", common.Opts{URL: common.S(p), Hashes: h, Props: props, Form: common.S(common.YarnZip)})
 				if err != nil {
 					return LockData{}, err
 				}
@@ -793,11 +793,11 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 		case kind == "npm":
 			v, rest, _ := strings.Cut(ref[4:], "::")
 			if v != ver || (rest != "" && !strings.HasPrefix(rest, "__archiveUrl=")) {
-				return LockData{}, refusals("yarn.lock : résolution non prévue %s", repr(res))
+				return LockData{}, refusals("yarn.lock: unexpected resolution %s", repr(res))
 			}
 			var pattern *string
 			if !value.Truthy(c.Get("checksum")) && value.Truthy(c.Get("conditions")) {
-				pattern = common.S("sans empreinte, paquet à conditions")
+				pattern = common.S("no digest, conditional package")
 			}
 			n, err := npmName(name)
 			if err != nil {
@@ -813,7 +813,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 					url = &u
 				}
 			}
-			e, err = common.NewEntry("npm", n, ver, "registre", common.Opts{URL: url, Hashes: h, Props: props, Pattern: pattern, Form: common.S(common.YarnZip)})
+			e, err = common.NewEntry("npm", n, ver, "registry", common.Opts{URL: url, Hashes: h, Props: props, Pattern: pattern, Form: common.S(common.YarnZip)})
 			if err != nil {
 				return LockData{}, err
 			}
@@ -836,7 +836,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 				return LockData{}, err
 			}
 		default:
-			return LockData{}, refusals("yarn.lock : protocole non prévu %s", repr(res))
+			return LockData{}, refusals("yarn.lock: unexpected protocol %s", repr(res))
 		}
 		r = append(r, e)
 		node[key] = NodeOf(e)

@@ -14,7 +14,7 @@ import (
 	"closure/internal/value"
 )
 
-// options extracts --complement f, --reglage f and --roues from an argument list.
+// options extracts --supplement f, --settings f, --wheels and --cache d from an argument list.
 type options struct {
 	supplement, settings, cache string
 	wheels                      bool
@@ -25,16 +25,16 @@ func readOptions(args []string) (options, error) {
 	var o options
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
-		case "--roues":
+		case "--wheels":
 			o.wheels = true
-		case "--complement", "--reglage", "--cache":
+		case "--supplement", "--settings", "--cache":
 			if i+1 >= len(args) {
-				return o, fmt.Errorf("%s sans fichier", args[i])
+				return o, fmt.Errorf("%s without a file", args[i])
 			}
 			switch args[i] {
-			case "--complement":
+			case "--supplement":
 				o.supplement = args[i+1]
-			case "--reglage":
+			case "--settings":
 				o.settings = args[i+1]
 			default:
 				o.cache = args[i+1]
@@ -58,7 +58,7 @@ func spdxDate() time.Time {
 }
 
 func refusals(err error) int {
-	fmt.Fprintln(os.Stderr, "REFUS :", err)
+	fmt.Fprintln(os.Stderr, "REFUSED:", err)
 	return 1
 }
 
@@ -66,7 +66,7 @@ func refusals(err error) int {
 func cmdFetch(args []string) int {
 	o, err := readOptions(args)
 	if err != nil || len(o.rest) != 3 {
-		fmt.Fprintln(os.Stderr, "usage : fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]")
+		fmt.Fprintln(os.Stderr, "usage: closure fetch <sources> <output> '<packages>' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir]")
 		return 64
 	}
 	src, output := o.rest[0], o.rest[1]
@@ -94,14 +94,14 @@ func cmdFetch(args []string) int {
 	for _, x := range r.F.Files {
 		totalBytes += x.Size
 	}
-	fmt.Printf("%d fichiers, %d octets, %d composants, %d arêtes, %d refusés\n", len(r.F.Files), totalBytes, len(r.Model.Components), len(r.Model.Links), len(r.F.Refusal))
+	fmt.Printf("%d files, %d bytes, %d components, %d edges, %d refused\n", len(r.F.Files), totalBytes, len(r.Model.Components), len(r.Model.Links), len(r.F.Refusal))
 	rs := append([]closure.RefusalPurl(nil), r.F.Refusal...)
 	sort.Slice(rs, func(i, j int) bool { return rs[i].Purl+rs[i].Reason < rs[j].Purl+rs[j].Reason })
 	for i, x := range rs {
 		if i == 20 {
 			break
 		}
-		fmt.Println("REFUS", x.Purl, x.Reason)
+		fmt.Println("REFUSED", x.Purl, x.Reason)
 	}
 	if len(r.F.Refusal) > 0 {
 		return 2
@@ -122,7 +122,7 @@ func downloader(hosts []string, cache string) network.Downloader {
 func cmdPropose(args []string) int {
 	o, err := readOptions(args)
 	if err != nil || len(o.rest) != 2 {
-		fmt.Fprintln(os.Stderr, "usage : fermeture proposer <sources> '<paquets>' [--cache dossier]")
+		fmt.Fprintln(os.Stderr, "usage: closure propose <sources> '<packages>' [--cache dir]")
 		return 64
 	}
 	packages, err := lockfiles.ReadPackages(o.rest[1])
@@ -143,7 +143,7 @@ func cmdPropose(args []string) int {
 	}
 	os.Stdout.Write(jsonstrict.Marshal(output, jsonstrict.Options{Indent: 1, SortKeys: true}))
 	fmt.Println()
-	fmt.Fprintf(os.Stderr, "%d proposées, %d sans registre\n", len(p.Keys), len(p.Refusal))
+	fmt.Fprintf(os.Stderr, "%d proposed, %d without registry\n", len(p.Keys), len(p.Refusal))
 	for i, x := range p.Refusal {
 		if i == 10 {
 			break
@@ -156,7 +156,7 @@ func cmdPropose(args []string) int {
 // cmdUnpack, at build time, serves bare repositories from the closure; writes the path of the git setting.
 func cmdUnpack(args []string) int {
 	if len(args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage : fermeture deballer <sortie> <dossier>")
+		fmt.Fprintln(os.Stderr, "usage: closure unpack <output> <dir>")
 		return 64
 	}
 	p, err := closure.Unpack(args[0], args[1])

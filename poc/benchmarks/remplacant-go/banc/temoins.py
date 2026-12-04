@@ -1,10 +1,10 @@
 """Témoins négatifs de la pièce R sur sample-app : une altération à la fois, servie par le cache (qui passe avant le réseau) ou posée dans
-les sources ; fermer.py (oracle_cache.py) et « fermeture fermer --cache » doivent refuser pareil, et aucun fichier altéré ne doit
+les sources ; fermer.py (oracle_cache.py) et « closure fetch --cache » doivent refuser pareil, et aucun fichier altéré ne doit
 être écrit sous deps/.
 
-Comparé, pour chaque témoin : code de sortie ; PURL refusées (fermeture.json) ; présence sous deps/ d'un fichier au sha256 altéré.
+Comparé, pour chaque témoin : code de sortie ; PURL refusées (fermeture.json de l'oracle, closure.json de l'outil) ; présence sous deps/ d'un fichier au sha256 altéré.
 
-Usage : python3 -I temoins.py <binaire fermeture> <sources de sample-app> <fermeture saine> <dossier de travail> <journal>
+Usage : python3 -I temoins.py <binaire closure> <sources de sample-app> <fermeture saine> <dossier de travail> <journal>
 """
 import hashlib
 import io
@@ -20,14 +20,23 @@ ICI = pathlib.Path(__file__).resolve().parent
 PAQUETS = [{"type": "gomod", "path": "."}, {"type": "npm", "path": "web"}]
 
 
+def lire_journal(sortie):
+    """(fichiers [(chemin, url)], PURL refusées) du journal d'une fermeture, de l'oracle (français) ou de l'outil (anglais)."""
+    for nom, fichiers, chemin, refus in (("fermeture.json", "fichiers", "chemin", "refus"), ("closure.json", "files", "path", "refused")):
+        if (sortie / nom).exists():
+            j = json.loads((sortie / nom).read_text())
+            return [(x[chemin], x["url"]) for x in j[fichiers]], sorted(x["purl"] for x in j[refus])
+    return None, []
+
+
 def cache_sain(fermeture, d):
-    fj = json.loads((fermeture / "fermeture.json").read_text())
-    for x in fj["fichiers"]:
-        p = urllib.parse.urlsplit(x["url"])
+    fichiers, _ = lire_journal(fermeture)
+    for chemin, url in fichiers:
+        p = urllib.parse.urlsplit(url)
         f = d / p.hostname / p.path.lstrip("/")
         f.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(fermeture / "deps" / x["chemin"], f)
-    return fj
+        shutil.copyfile(fermeture / "deps" / chemin, f)
+    return fichiers
 
 
 def octet(b):
@@ -57,11 +66,9 @@ def lancer(binaire, cache, src, sortie, cote):
     if cote == "oracle":
         cmd = [sys.executable, "-I", str(ICI / "oracle_cache.py"), str(cache), str(src), str(sortie), json.dumps(PAQUETS)]
     else:
-        cmd = [str(binaire), "fermer", str(src), str(sortie), json.dumps(PAQUETS), "--cache", str(cache)]
+        cmd = [str(binaire), "fetch", str(src), str(sortie), json.dumps(PAQUETS), "--cache", str(cache)]
     p = subprocess.run(cmd, capture_output=True, text=True)
-    refus = []
-    if (sortie / "fermeture.json").exists():
-        refus = sorted(x["purl"] for x in json.loads((sortie / "fermeture.json").read_text())["refus"])
+    refus = lire_journal(sortie)[1]
     shas = {sha(f.read_bytes()) for f in (sortie / "deps").rglob("*") if f.is_file()} if (sortie / "deps").exists() else set()
     return p.returncode, refus, shas, (p.stderr.strip() or p.stdout.strip()).splitlines()[-1:] if (p.stderr.strip() or p.stdout.strip()) else []
 
@@ -71,8 +78,8 @@ if __name__ == "__main__":
     shutil.rmtree(travail, ignore_errors=True)
     travail.mkdir(parents=True)
     base = travail / "cache-sain"
-    fj = cache_sain(saine, base)
-    par_chemin = {x["chemin"]: urllib.parse.urlsplit(x["url"]) for x in fj["fichiers"]}
+    fichiers = cache_sain(saine, base)
+    par_chemin = {c: urllib.parse.urlsplit(u) for c, u in fichiers}
 
     def dans_cache(cache, motif):
         k = next(c for c in par_chemin if c.endswith(motif))

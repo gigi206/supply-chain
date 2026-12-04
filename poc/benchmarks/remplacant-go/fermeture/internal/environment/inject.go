@@ -23,7 +23,7 @@ type Injection struct {
 // of the closure becomes "file://<path>", integrity unchanged (npm checks it on the local file); unlike
 // Hermeto, the package.json files of the workspaces are not rewritten. yarn 1 (yarn.lock): same
 // rewrite, a choice of the tool (Hermeto serves yarn 1 through an offline mirror: yarn_classic/main.py, l. 92). The lockfiles are rewritten in place;
-// the original is kept alongside (".avant-fermeture").
+// the original is kept alongside (".before-closure").
 func Inject(output, src string, packages []lockfiles.Package) ([]Injection, error) {
 	output, err := filepath.Abs(output)
 	if err != nil {
@@ -70,7 +70,7 @@ func Inject(output, src string, packages []lockfiles.Package) ([]Injection, erro
 				return nil, err
 			}
 			if strings.Contains(t, "\n__metadata:") || strings.HasPrefix(t, "__metadata:") {
-				return nil, common.Refuse("yarn 2+ : injection non couverte (yarn vérifie le zip qu'il fabrique)")
+				return nil, common.Refuse("yarn 2+: injection not covered (yarn verifies the zip it builds)")
 			}
 			n, err := injectYarn1(f, t, locals)
 			if err != nil {
@@ -83,9 +83,9 @@ func Inject(output, src string, packages []lockfiles.Package) ([]Injection, erro
 }
 
 func retain(f string, b []byte) error {
-	a := f + ".avant-fermeture"
+	a := f + ".before-closure"
 	if _, err := os.Stat(a); err == nil {
-		return common.Refuse("%s existe déjà : verrou déjà réécrit ?", filepath.Base(a))
+		return common.Refuse("%s already exists: lockfile already rewritten?", filepath.Base(a))
 	}
 	return os.WriteFile(a, b, 0o644)
 }
@@ -93,7 +93,7 @@ func retain(f string, b []byte) error {
 func injectPackageLock(f string, locals map[string]string) (int, error) {
 	b, err := os.ReadFile(f)
 	if err != nil {
-		return 0, common.Refuse("%s : %v", filepath.Base(f), err)
+		return 0, common.Refuse("%s: %v", filepath.Base(f), err)
 	}
 	v, err := common.ReadJSON(string(b))
 	if err != nil {

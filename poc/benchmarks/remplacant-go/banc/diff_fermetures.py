@@ -1,4 +1,4 @@
-"""Banc différentiel de la pièce R : « fermeture fermer » (Go) face à fermer.py (gelé), sur les projets déjà fermés par les bancs de fermetures/.
+"""Banc différentiel de la pièce R : « closure fetch » (Go) face à fermer.py (gelé), sur les projets déjà fermés par les bancs de fermetures/.
 
 Familles : les 13 vrais projets de reel.py (npm, pnpm, pip, uv, cargo, gomod, yarn 4) ; bundler (hors_reseau_ruby.py) ; dépendances git
 cargo et npm (hors_reseau_git.py) ; pip à dépendance git et roues (hors_reseau_pip_git.py) ; vendor/ de Go (vendor_go.py) ; partie B
@@ -10,8 +10,11 @@ vendor_go.py relu par empreinte d'adresse). Partie B et corpus : l'oracle télé
 forment le cache du Go ; le Go les contrôle comme des fichiers reçus. Ce qui manque au cache vient du réseau.
 Comparé : code de sortie ; deps/ (chemin et sha256 de chaque fichier) ; fermeture.json octet pour octet ; bom.json octet pour octet une
 fois ôtés les ajouts de la pièce S (scope et licenses des composants, dependencies). Les ajouts sont comptés à part.
+Depuis le passage du code en anglais : les sorties de l'oracle sont traduites par traduction.py (table tirée du code, stricte) puis
+réécrites comme json.dumps ; closure.json de l'outil est comparé octet pour octet à fermeture.json ainsi traduit, la liste des refus
+retriée par la même règle (repr de {'purl', 'reason'}). Chemins de deps/ : fichiers/ devient files/. Réglages : clés traduites.
 
-Usage : python3 -I diff_fermetures.py <binaire fermeture> <dossier de travail> <journal> [famille ou cas …]
+Usage : python3 -I diff_fermetures.py <binaire closure> <dossier de travail> <journal> [famille ou cas …]
 """
 import hashlib
 import json
@@ -24,6 +27,9 @@ import time
 import urllib.parse
 
 ICI = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI))
+import traduction  # noqa: E402
+
 F = pathlib.Path.home() / ".cache/supply-chain-argo-l3/fermetures"
 REEL, PB = F / "reel", F / "partie-b"
 
@@ -76,12 +82,37 @@ def lier(url, fichier, d):
 def cache_de_sortie(sortie, d):
     """Cache fait des fichiers d'une fermeture déjà écrite (dépôts git exclus)."""
     d.mkdir(parents=True, exist_ok=True)
-    fj = sortie / "fermeture.json"
-    if fj.exists():
-        for x in json.loads(fj.read_text())["fichiers"]:
-            if not x["chemin"].startswith("git/"):
-                lier(x["url"], sortie / "deps" / x["chemin"], d)
+    for nom, fichiers, chemin in (("fermeture.json", "fichiers", "chemin"), ("closure.json", "files", "path")):
+        fj = sortie / nom
+        if fj.exists():
+            for x in json.loads(fj.read_text())[fichiers]:
+                if not x[chemin].startswith("git/"):
+                    lier(x["url"], sortie / "deps" / x[chemin], d)
     return d
+
+
+def bom_traduit(texte):
+    """bom.json de l'oracle, traduit ; les listes que l'outil trie sur du texte sont retriées par la même règle (model.go :
+    composants par bom-ref, propriétés par (nom, valeur), tête : deux premières fixes, puis « missing » par valeur, puis le reste)."""
+    b = traduction.objet(json.loads(texte))
+    cle = lambda p: (p["name"], p["value"])  # noqa: E731
+    for c in b.get("components", []):
+        if "properties" in c:
+            c["properties"].sort(key=cle)
+    b.get("components", []).sort(key=lambda c: c["bom-ref"])
+    t = b.get("metadata", {}).get("properties")
+    if t:
+        m = sorted((p for p in t[2:] if p["name"] == "supply-chain:missing"), key=lambda p: p["value"])
+        b["metadata"]["properties"] = t[:2] + m + sorted((p for p in t[2:] if p["name"] != "supply-chain:missing"), key=cle)
+    return json.dumps(b, indent=1, ensure_ascii=False) + "\n"
+
+
+def fermeture_traduite(a):
+    """fermeture.json de l'oracle, traduit et réécrit comme l'outil l'écrit."""
+    o = traduction.objet(json.loads(a.read_text()), traduction.CLES_FERMETURE)
+    if "refused" in o:
+        o["refused"].sort(key=lambda r: "{'purl': " + repr(r["purl"]) + ", 'reason': " + repr(r["reason"]) + "}")
+    return json.dumps(o, indent=1, ensure_ascii=False) + "\n"
 
 
 def cache_vendor(src, d):
@@ -123,16 +154,23 @@ def sans_ajouts(bom):
 def lancer(cote, binaire, src, sortie, paquets, cache, o):
     shutil.rmtree(sortie, ignore_errors=True)
     opt = []
+    anglais = {"--complement": "--supplement", "--reglage": "--settings", "--roues": "--wheels"}
     if o.get("complement") and o["complement"].exists():
         opt += ["--complement", str(o["complement"])]
     if o.get("reglage") and o["reglage"].exists():
-        opt += ["--reglage", str(o["reglage"])]
+        r = o["reglage"]
+        if cote == "go":  # clés du réglage traduites, copie à côté de la sortie
+            r = sortie.parent / (sortie.name + "-settings.json")
+            r.write_text(json.dumps(traduction.reglage(json.loads(o["reglage"].read_text())), ensure_ascii=False))
+        opt += ["--reglage", str(r)]
     if o.get("roues"):
         opt += ["--roues"]
     if cote == "oracle":
         cmd = [sys.executable, "-I", str(ICI / "oracle_cache.py"), str(cache), str(src), str(sortie), json.dumps(paquets)] + opt
     else:
-        cmd = [str(binaire), "fermer", str(src), str(sortie), json.dumps(paquets), "--cache", str(cache)] + opt
+        opt = [anglais.get(x, x) for x in opt]
+        paquets = [{("tree" if k == "arbre" else k): ("git-submodules" if v == "sousmodules" else v) for k, v in x.items()} for x in paquets]
+        cmd = [str(binaire), "fetch", str(src), str(sortie), json.dumps(paquets), "--cache", str(cache)] + opt
     t = time.time()
     p = subprocess.run(cmd, capture_output=True, text=True)
     sortie_txt = (p.stdout.strip() or p.stderr.strip()).splitlines()
@@ -168,22 +206,30 @@ if __name__ == "__main__":
         ok = ro[0] == rg[0]
         if not ok:
             r.append("  ÉCART code de sortie")
-        do, dg = deps(oc), deps(gc)
+        do, dg = {traduction.chemin(k): v for k, v in deps(oc).items()}, deps(gc)
         if do != dg:
             ok = False
             r.append(f"  ÉCART deps/ : {len(do)} oracle, {len(dg)} go ; en moins {sorted(set(do) - set(dg))[:3]} ; en plus {sorted(set(dg) - set(do))[:3]} ; "
                      f"différents {[k for k in do if k in dg and do[k] != dg[k]][:3]}")
         else:
             r.append(f"  deps/ égaux : {len(do)} fichiers")
-        a, b = oc / "fermeture.json", gc / "fermeture.json"
-        if a.exists() != b.exists() or a.exists() and a.read_bytes() != b.read_bytes():
+        a, b = oc / "fermeture.json", gc / "closure.json"
+        try:
+            ta = fermeture_traduite(a) if a.exists() else None
+        except traduction.Intraduisible as e:
+            ta = f"intraduisible : {e}"
+        if a.exists() != b.exists() or a.exists() and ta != b.read_text():
             ok = False
-            r.append("  ÉCART fermeture.json")
+            r.append(f"  ÉCART closure.json face à fermeture.json traduit{' (' + ta[:200] + ')' if ta and ta.startswith('intraduisible') else ''}")
         elif a.exists():
-            r.append("  fermeture.json égal octet pour octet")
+            r.append("  closure.json égal octet pour octet à fermeture.json traduit")
         if (oc / "bom.json").exists() and (gc / "bom.json").exists():
             sg, aj = sans_ajouts((gc / "bom.json").read_text())
-            if sg != (oc / "bom.json").read_text():
+            try:
+                so = bom_traduit((oc / "bom.json").read_text())
+            except traduction.Intraduisible as e:
+                so = f"intraduisible : {e}"
+            if sg != so:
                 ok = False
                 r.append("  ÉCART bom.json (hors ajouts)")
             else:

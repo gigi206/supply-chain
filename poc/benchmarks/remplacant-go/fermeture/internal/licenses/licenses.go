@@ -121,7 +121,7 @@ func cargo(b []byte) []string {
 		if l, ok := p.Get("license").(string); ok {
 			r = append(r, l)
 		} else if f, ok := p.Get("license-file").(string); ok {
-			r = append(r, "LicenseRef-fichier:"+f)
+			r = append(r, "LicenseRef-file:"+f)
 		}
 		return true
 	})
@@ -290,12 +290,12 @@ func nupkg(b []byte) []string {
 					if t, _ := l.Attr("type"); t == "expression" {
 						return owns([]string{strings.TrimSpace(l.Text)})
 					}
-					return owns([]string{"LicenseRef-fichier:" + strings.TrimSpace(l.Text)})
+					return owns([]string{"LicenseRef-file:" + strings.TrimSpace(l.Text)})
 				}
 			}
 			for _, l := range m.Children {
 				if l.Name == "licenseUrl" && strings.TrimSpace(l.Text) != "" {
-					return []string{"LicenseRef-adresse:" + strings.TrimSpace(l.Text)}
+					return []string{"LicenseRef-url:" + strings.TrimSpace(l.Text)}
 				}
 			}
 		}
