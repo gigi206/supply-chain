@@ -93,3 +93,7 @@ Sur « Préparer J2 à sec » (réponse à 2026-12-04T22:39:47Z), qui ne vaut qu
 - **Part A, locale** (Ubuntu avec le trousseau de l'hôte, témoin négatif) : **faite** le 04/12 à 22:44:38Z, sans réseau, code 0 ; Q1 et Q2 tenues : signature valide par `…871920D1991BC93C`, copie altérée refusée.
 - **Part B, réseau** : **faite**, variante réduite, sur « Réduite (Recommandé) » (réponse à 2026-12-04T22:51:56Z, cinq hôtes nommés), de 22:53:09Z à 22:53:11Z, code 0. Q3 à Q10 tenues : les trois signataires de bookworm ancrés ; AlmaLinux et CentOS Stream valides par une clé d'une seule source (limite) ; `noble-updates` honore l'horodatage à deux dates, sans `Valid-Until`. La couche d'image de Stream 10 est sortie de J2 (hôte de stockage de `quay.io` jamais relevé).
 - Deux des trois signataires de l'`InRelease` de bookworm sont déjà ancrés par le banc OBS ; le troisième, AlmaLinux et CentOS Stream ne le sont pas.
+
+## Base des images de build : question préparée à sec le 04/12/2026
+
+Après le « continue » du propriétaire, lu comme « préparer à sec la question suivante ». Options A, B et C dans [`q-base-options.md`](resultats/q-base-options.md), écrites avant la question ; la relecture du conseiller a eu lieu avant l'écriture. Les 05 et 06 suivent un modèle hybride : racine reconstruite depuis les dépôts signés, image amont épinglée en amorce ; côté rpm, `rockylinux:9.7` sert en plus de base au bootstrap de mock. Rien n'est téléchargé ni tranché.
