@@ -1,0 +1,13 @@
+# k4-disque.sh avant, 2026-12-04T20:09:28Z
+## disques de sc-stockage
+   Type     Device   Target   Source
+  ----------------------------------------------------
+   volume   disk     vda      sc-stockage.qcow2
+   volume   cdrom    sda      sc-stockage-graine.iso
+  
+## pool supply-chain-poc
+  Capacity:       172.08 GiB
+  Allocation:     80.82 GiB
+  Available:      91.26 GiB
+  volume sc-stockage-rook-osd.qcow2 : absent
+# fin avant, 2026-12-04T20:09:28Z, contrôles en échec : 0

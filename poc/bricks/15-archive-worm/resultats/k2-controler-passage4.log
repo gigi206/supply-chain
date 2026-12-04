@@ -1,0 +1,128 @@
+# k2-manifestes.sh controler, 2026-12-04T19:58:45Z
+## N1 : images des rendus
+  sc-stockage.poc.test:5000/amont/ceph/ceph@sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57
+  sc-stockage.poc.test:5000/amont/rook/ceph@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+OK   images hors de Zot ou sans digest : 0
+OK   noms d'autres registres dans operator.yaml rendu : 0
+## objets CSI
+OK   objets csi.ceph.io rendus : 0
+OK   ROOK_CREATE_CSI_OPERATOR_RESOURCES : false
+OK   ROOK_ENABLE_DISCOVERY_DAEMON : false
+OK   ROOK_CEPH_ALLOW_LOOP_DEVICES : false
+OK   ROOK_CURRENT_NAMESPACE_ONLY : true
+## placement
+OK   opérateur, nodeSelector : {"zone":"stockage"}
+OK   cluster, placement.all : [{"key":"zone","operator":"In","values":["stockage"]}]
+OK   passerelle, placement : [{"key":"zone","operator":"In","values":["stockage"]}]
+OK   stockage, useAllNodes et useAllDevices : false,false
+  stockage : [{"name":"sc-stockage","devices":[{"name":"A-FIXER-APRES-K4"}]}]
+## N2 : limites
+OK   conteneurs de l'opérateur sans limite de CPU ou de mémoire : 0
+OK   clés de ressources du cluster sans limite de CPU ou de mémoire : 0
+OK   passerelle sans limite de CPU ou de mémoire : 0
+## N3 : somme des limites de mémoire des pods permanents (opérateur, mon, mgr, osd, passerelle)
+  opérateur 384Mi
+  mon 512Mi
+  mgr 512Mi
+  osd 1280Mi
+  passerelle 512Mi
+  somme : 3200 Mio (3.12 Gio) ; disponible relevé par K1 : 4156 Mio
+OK   somme sous 4156 Mio
+## espace rook-ceph : étiquettes Pod Security du rendu (ajouté au passage 3)
+OK   étiquettes de l'espace : {"pod-security.kubernetes.io/enforce":"privileged","pod-security.kubernetes.io/audit":"privileged","pod-security.kubernetes.io/warn":"privileged"}
+## écarts de rook/cluster.yaml à cluster-test.yaml de Rook, CephCluster (feuilles : chemin = valeur ; < exemple, > nôtre ; ajouté au passage 3)
+  < spec.cephVersion.allowUnsupported = true
+  < spec.cephVersion.image = quay.io/ceph/ceph:v20
+  > spec.cephVersion.allowUnsupported = false
+  > spec.cephVersion.image = @IMAGE_CEPH@
+  < spec.dashboard.enabled = true
+  > spec.dashboard.enabled = false
+  < spec.disruptionManagement.managePodBudgets = true
+  > spec.disruptionManagement.managePodBudgets = false
+  > spec.logCollector.enabled = false
+  > spec.monitoring.metricsDisabled = true
+  < spec.priorityClassNames.all = system-node-critical
+  < spec.priorityClassNames.mgr = system-cluster-critical
+  > spec.placement.all.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.0.matchExpressions.0.key = zone
+  > spec.placement.all.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.0.matchExpressions.0.operator = In
+  > spec.placement.all.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms.0.matchExpressions.0.values.0 = stockage
+  > spec.resources.cleanup.limits.cpu = 200m
+  > spec.resources.cleanup.limits.memory = 256Mi
+  > spec.resources.cleanup.requests.cpu = 50m
+  > spec.resources.cleanup.requests.memory = 64Mi
+  > spec.resources.cmd-reporter.limits.cpu = 200m
+  > spec.resources.cmd-reporter.limits.memory = 128Mi
+  > spec.resources.cmd-reporter.requests.cpu = 50m
+  > spec.resources.cmd-reporter.requests.memory = 64Mi
+  > spec.resources.crashcollector.limits.cpu = 100m
+  > spec.resources.crashcollector.limits.memory = 64Mi
+  > spec.resources.crashcollector.requests.cpu = 50m
+  > spec.resources.crashcollector.requests.memory = 32Mi
+  > spec.resources.exporter.limits.cpu = 100m
+  > spec.resources.exporter.limits.memory = 128Mi
+  > spec.resources.exporter.requests.cpu = 50m
+  > spec.resources.exporter.requests.memory = 64Mi
+  > spec.resources.mgr.limits.cpu = 500m
+  > spec.resources.mgr.limits.memory = 512Mi
+  > spec.resources.mgr.requests.cpu = 100m
+  > spec.resources.mgr.requests.memory = 256Mi
+  > spec.resources.mon.limits.cpu = 500m
+  > spec.resources.mon.limits.memory = 512Mi
+  > spec.resources.mon.requests.cpu = 100m
+  > spec.resources.mon.requests.memory = 256Mi
+  > spec.resources.osd.limits.cpu = 1
+  > spec.resources.osd.limits.memory = 1280Mi
+  > spec.resources.osd.requests.cpu = 100m
+  > spec.resources.osd.requests.memory = 640Mi
+  > spec.resources.prepareosd.limits.cpu = 500m
+  > spec.resources.prepareosd.limits.memory = 512Mi
+  > spec.resources.prepareosd.requests.cpu = 50m
+  > spec.resources.prepareosd.requests.memory = 128Mi
+  < spec.storage.useAllDevices = true
+  < spec.storage.useAllNodes = true
+  > spec.storage.nodes.0.devices.0.name = @DISQUE@
+  > spec.storage.nodes.0.name = sc-stockage
+  > spec.storage.useAllDevices = false
+  > spec.storage.useAllNodes = false
+## N4 : espaces des objets à espace
+       28 rook-ceph 
+OK   objets hors de rook-ceph : 0
+## inventaire des objets de portée cluster (à retirer à J7, en plus de l'espace et de /var/lib/rook)
+  ClusterRole objectstorage-provisioner-role
+  ClusterRole rook-ceph-cluster-mgmt
+  ClusterRole rook-ceph-global
+  ClusterRole rook-ceph-mgr-cluster
+  ClusterRole rook-ceph-mgr-system
+  ClusterRole rook-ceph-object-bucket
+  ClusterRole rook-ceph-osd
+  ClusterRole rook-ceph-system
+  ClusterRoleBinding objectstorage-provisioner-role-binding
+  ClusterRoleBinding rook-ceph-global
+  ClusterRoleBinding rook-ceph-mgr-cluster
+  ClusterRoleBinding rook-ceph-object-bucket
+  ClusterRoleBinding rook-ceph-osd
+  ClusterRoleBinding rook-ceph-system
+  CustomResourceDefinition cephblockpoolradosnamespaces.ceph.rook.io
+  CustomResourceDefinition cephblockpools.ceph.rook.io
+  CustomResourceDefinition cephbucketnotifications.ceph.rook.io
+  CustomResourceDefinition cephbuckettopics.ceph.rook.io
+  CustomResourceDefinition cephclients.ceph.rook.io
+  CustomResourceDefinition cephclusters.ceph.rook.io
+  CustomResourceDefinition cephcosidrivers.ceph.rook.io
+  CustomResourceDefinition cephfilesystemmirrors.ceph.rook.io
+  CustomResourceDefinition cephfilesystems.ceph.rook.io
+  CustomResourceDefinition cephfilesystemsubvolumegroups.ceph.rook.io
+  CustomResourceDefinition cephnfses.ceph.rook.io
+  CustomResourceDefinition cephnvmeofgateways.ceph.rook.io
+  CustomResourceDefinition cephobjectrealms.ceph.rook.io
+  CustomResourceDefinition cephobjectstoreaccounts.ceph.rook.io
+  CustomResourceDefinition cephobjectstores.ceph.rook.io
+  CustomResourceDefinition cephobjectstoreusers.ceph.rook.io
+  CustomResourceDefinition cephobjectzonegroups.ceph.rook.io
+  CustomResourceDefinition cephobjectzones.ceph.rook.io
+  CustomResourceDefinition cephrbdmirrors.ceph.rook.io
+  CustomResourceDefinition objectbucketclaims.objectbucket.io
+  CustomResourceDefinition objectbuckets.objectbucket.io
+  Namespace rook-ceph
+  total : 36 ;       8 ClusterRole       6 ClusterRoleBinding      21 CustomResourceDefinition       1 Namespace 
+# fin controler, 2026-12-04T19:58:45Z, contrôles en échec : 0

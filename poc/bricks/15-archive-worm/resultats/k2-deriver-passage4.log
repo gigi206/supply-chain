@@ -1,0 +1,28 @@
+# k2-manifestes.sh deriver, 2026-12-04T19:58:44Z
+yq : yq (https://github.com/mikefarah/yq/) version v4.54.3 ; kyverno : Version: 1.19.2
+## blobs gardés de Rook
+OK   deploy/examples/crds.yaml, empreinte git du blob : 8c2ea26d726a55c42eef3bd4edd461cb5bedf3f2
+     sha256 a60aecde1f2ed6bf5add699c26cf6a468869367fda6cb55cfc97f5174fe32a96
+OK   deploy/examples/common.yaml, empreinte git du blob : 712b60561ab0b93c5b295e443b0470592728d36d
+     sha256 9b518fd1b05bd720a8fcf98a209b9b4ce551ad7b1ed811f0a9c200f74316df7d
+OK   deploy/examples/operator.yaml, empreinte git du blob : 477269bd31d1a953d8c92ae35509fce4e6753dcc
+     sha256 81553818792c1894cdbf1bfa0ed4d18aff0300a822846108b2893b7f0da1d9b3
+## rendus
+  crds.yaml : 21 objets, sha256 a60aecde1f2ed6bf…
+  common.yaml : 36 objets, sha256 e3f349c9807cf4ad…
+  operator.yaml : 2 objets, sha256 1abbe7ca76cf5495…
+  cluster.yaml : 2 objets, sha256 e636a3b3622488ca…
+  objectstore.yaml : 3 objets, sha256 49d632d6e37cad47…
+  pods-isolation-origine.yaml : 1 objets, sha256 202b34a89480d852…
+  pods-isolation-rook.yaml : 1 objets, sha256 460e9735113e8ef3…
+  durcissement-deny.yaml : 4 objets, sha256 a41dc5da1a7198e9…
+## variante de pods-isolation face à l'origine (diff des rendus yq)
+  17a18,23
+  >     namespaceSelector:
+  >       matchExpressions:
+  >         - key: kubernetes.io/metadata.name
+  >           operator: NotIn
+  >           values:
+  >             - rook-ceph
+## actions de durcissement-deny :       4 Deny 
+# fin deriver, 2026-12-04T19:58:45Z, contrôles en échec : 0

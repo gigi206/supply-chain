@@ -1,0 +1,27 @@
+# k4-disque.sh relire, 2026-12-04T20:09:29Z
+## hôte
+   Type     Device   Target   Source
+  --------------------------------------------------------
+   volume   disk     vda      sc-stockage.qcow2
+   volume   disk     vdb      sc-stockage-rook-osd.qcow2
+   volume   cdrom    sda      sc-stockage-graine.iso
+  
+  Name:           sc-stockage-rook-osd.qcow2
+  Type:           file
+  Capacity:       10737418240 bytes
+  Allocation:     204800 bytes
+  
+  série dans la configuration persistante : 1
+## sc-stockage, par ssh sans sudo
+  NAME     SIZE TYPE FSTYPE  SERIAL
+  sr0      366K rom  iso9660 QM00001
+  vda       30G disk         
+  |-vda1  29.9G part ext4    
+  |-vda14    3M part         
+  `-vda15  124M part vfat    
+  vdb       10G disk         rook-osd-1
+  /dev/disk/by-id :
+    virtio-rook-osd-1 -> ../../vdb
+  Mounted on   1B-blocks       Avail
+  /          31491104768 13326442496
+# fin relire, 2026-12-04T20:09:29Z, contrôles en échec : 0

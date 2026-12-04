@@ -48,3 +48,17 @@ Retrait à J7 : `detach-device --live --config` puis suppression du volume.
 | Z2 | L'attachement à chaud réussit sans redémarrage ; `domblklist` montre `vdb` | haute |
 
 Y1 à Y3 restent celles écrites plus haut.
+
+## Résultats (« ajoute toi le disque », 2026-12-04T20:08:29Z ; passage de 20:09:28Z à 20:09:29Z, 0 contrôle en échec)
+
+Journaux : [`avant`](k4-avant.log), [`creer`](k4-creer.log), [`attacher`](k4-attacher.log), [`relire`](k4-relire.log), par [`k4-disque.sh`](../k4-disque.sh), commité avant le passage (`fb1705f9`). D'un trait, sans reprise ; ni sudo, ni redémarrage.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| Z1 | **Tenue** | Volume `sc-stockage-rook-osd.qcow2` : capacité 10 737 418 240 octets, allocation 200 704 octets à la création |
+| Z2 | **Tenue** | « Device attached successfully », code 0 ; `domblklist` montre `vdb` ; numéro de série présent dans la configuration persistante |
+| Y1 | **Tenue** | Dans la VM : `vdb`, 10G, type `disk`, sans partition ni système de fichiers, série `rook-osd-1` |
+| Y2 | **Tenue** | `/dev/disk/by-id/virtio-rook-osd-1 -> ../../vdb` |
+| Y3 | **Tenue** | `vda` inchangé (`vda1` en ext4, `vda14`, `vda15`) ; place libre de `/` : 13 326 442 496 octets (13,3 Go) |
+
+**Suite** : le paramètre `DISQUE` de K2 vaut désormais `/dev/disk/by-id/virtio-rook-osd-1` (passage 5 de K2).

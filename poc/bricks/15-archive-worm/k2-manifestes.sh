@@ -23,7 +23,7 @@ ZOT=sc-stockage.poc.test:5000
 # passages 1 à 3, les digests des index (Rook 3956e9b9…, Ceph 4337ac8a…), journaux gardés sous k2-*-index*.log.
 export IMAGE_ROOK=${IMAGE_ROOK:-$ZOT/amont/rook/ceph@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc}
 export IMAGE_CEPH=${IMAGE_CEPH:-$ZOT/amont/ceph/ceph@sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57}
-DISQUE=${DISQUE:-A-FIXER-APRES-K4}
+DISQUE=${DISQUE:-/dev/disk/by-id/virtio-rook-osd-1}   # K4 (04/12/2026) : chemin stable du disque de série rook-osd-1
 mkdir -p "$R" "$K/pods"
 ko=0
 verdict() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; ko=1; fi; }
