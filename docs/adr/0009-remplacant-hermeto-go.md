@@ -132,3 +132,20 @@ Le propriétaire précise le but (mots tels quels dans l'additif du cadrage) : f
 - **« ou autre »** : sans bibliothèque tierce, l'outil n'a aucune dépendance et se construit sans lui-même ni Hermeto, mais TOML, YAML et h1 sont à écrire ; avec `x/mod`, un lecteur TOML ou YAML, il lui faut une fermeture pour se construire ;
 - **« comme le fait Hermeto »** : un binaire qui lance go, cargo ou yarn n'est plus seul ; même résultat, ou même méthode ;
 - **l'image** : un binaire n'entre pas par la ConfigMap de la tâche (`tache.py` la mesure face à un plafond de 1 Mio), et le levier (c) du 10/11 refuse une image d'outils construite avec le réseau. Qui la construit (chaîne de la plateforme ou Nix) est ouvert.
+
+## Additif du 2026-12-04T00:02:57Z : bibliothèques tierces admises
+
+**Mots du propriétaire**, tels quels : « donc go te semble plus pertinent ? oui tierces admises ».
+
+**Lecture** : « on utilise pas syft ou autre » vise les outils (lecteurs et générateurs tiers) ; les bibliothèques sont admises.
+
+**Effets** :
+- **Rust n'est plus écarté par sa bibliothèque standard** : HTTP, SHA, JSON et archives viennent de crates. La comparaison avec Go porte alors sur ce qui reste propre à chacun.
+- **Ce qui reste propre à Go**, relevé le 03/12 et le 04/12 :
+  - `golang.org/x/mod` v0.43.0, de l'équipe Go : h1 (`sumdb/dirhash`), règles des zips de modules (`zip`), `go.mod` (`modfile`), chemins (`module`). Côté Rust, aucun crate trouvé pour le h1 ou les règles des modules Go (crates.io, 4 recherches, 5 résultats chacune ; borne : recherche courte) ;
+  - `go/build` et `go/parser` en standard : la séparation test et exécution des modules Go (l. 3600 du README des fermetures) se lit sans lancer go ;
+  - le précédent de l'attesteur ; la préférence du propriétaire.
+- **Formats** : `spdx/tools-golang` v0.5.7 couvre SPDX 2.1 à 2.3 (`spdx/v2/v2_1`, `v2_2`, `v2_3`), qui portent le type d'arête ; SPDX 3 n'y est pas à l'étiquette ; `cyclonedx-go` v0.12.0 écrit le 1.6.
+- **Prix** : TOML, YAML et h1 ne sont plus à écrire. Reste le port de la pièce R (3 071 lignes, 19 lecteurs, 177 refus) et l'écriture de S et E.
+- **Nouvelle contrainte** : l'outil a ses propres dépendances. Il lui faut une fermeture contrôlée pour se construire hors réseau (`go.sum` et dossier `vendor/` relu, ou fermeture produite par la plateforme), sans dépendre de lui-même au premier passage.
+- **Toujours ouvert** : « comme le fait Hermeto » (résultat ou méthode) ; qui construit l'image ; « plus rapide » non mesuré.
