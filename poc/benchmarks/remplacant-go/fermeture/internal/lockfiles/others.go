@@ -323,7 +323,7 @@ var (
 // ModVer is (module, version).
 type ModVer struct{ Mod, Ver string }
 
-// GoSum follows _gosum: digests of the archives, and of the go.mod files alone.
+// GoSum mirrors the oracle go.sum step (verrous/autres.py): digests of the archives, and of the go.mod files alone.
 func GoSum(t string) (map[ModVer]string, map[ModVer]string, error) {
 	zips, mods := map[ModVer]string{}, map[ModVer]string{}
 	for n, l := range strings.Split(t, "\n") {
@@ -358,7 +358,7 @@ type goModFile struct {
 	}
 }
 
-// readGoMod follows _gomod.
+// readGoMod mirrors the oracle go.mod reading (verrous/autres.py).
 func readGoMod(t string) (goModFile, error) {
 	var r goModFile
 	block := ""
@@ -430,7 +430,7 @@ func readGoMod(t string) (goModFile, error) {
 	return r, nil
 }
 
-// GoWork follows _gowork: (go.work directory, used modules) of the workspace that contains base.
+// GoWork mirrors the oracle go.work step (verrous/autres.py): (go.work directory, used modules) of the workspace that contains base.
 func GoWork(base, root string) (string, []string, bool, error) {
 	d, root := base, common.Resolve(root)
 	for {
@@ -485,7 +485,7 @@ func ModuleTxtLine(l string) (ModuleTxt, bool) {
 	return x, true
 }
 
-// ModulesTxt follows _modules_txt: the modules of vendor/modules.txt.
+// ModulesTxt mirrors the oracle modules.txt step (verrous/autres.py): the modules of vendor/modules.txt.
 func ModulesTxt(t string) []ModuleTxt {
 	var r []ModuleTxt
 	for _, l := range strings.Split(t, "\n") {
@@ -650,14 +650,14 @@ func gomod(root, sub string, _ Options) (LockData, error) {
 			return LockData{}, err
 		}
 		mt := ModulesTxt(t)
-		la := map[ModVer]bool{}
+		listed := map[ModVer]bool{}
 		for _, x := range mt {
 			if x.AVer {
-				la[ModVer{x.Path, x.Ver}] = true
+				listed[ModVer{x.Path, x.Ver}] = true
 			}
 		}
 		for _, k := range sortModVers(req) {
-			if !la[k] {
+			if !listed[k] {
 				return LockData{}, refusals("vendor/modules.txt does not match go.mod: %s %s", k.Mod, k.Ver)
 			}
 		}

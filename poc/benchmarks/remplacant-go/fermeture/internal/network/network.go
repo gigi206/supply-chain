@@ -1,5 +1,5 @@
-// Package reseau downloads over https only, from reviewed hosts (the oracle's list and the settings read),
-// redirects included. Port of get() and controler_url() of fermer.py.
+// Package network downloads over https only, from reviewed hosts (the oracle's list and the settings read),
+// redirects included. Port of the download and URL-check functions of fermer.py.
 package network
 
 import (
@@ -16,7 +16,7 @@ import (
 	"closure/internal/pyrepr"
 )
 
-// Reviewed hosts (HOTES of fermer.py).
+// Reviewed hosts (the reviewed-host table of fermer.py).
 var Hosts = []string{"proxy.golang.org", "storage.googleapis.com", "registry.npmjs.org", "registry.yarnpkg.com", "npm.jsr.io", "pypi.org",
 	"files.pythonhosted.org", "static.crates.io", "rubygems.org", "repo.maven.apache.org", "repo1.maven.org",
 	"maven-central.storage-download.googleapis.com", "github.com", "codeload.github.com", "objects.githubusercontent.com",
@@ -72,7 +72,7 @@ func (c *Client) SortedHosts() []string {
 	return r
 }
 
-// Check follows controler_url: https, no user, port 443 or none, reviewed host.
+// Check mirrors the oracle URL check (fermer.py): https, no user, port 443 or none, reviewed host.
 func (c *Client) Check(u string) error {
 	a := common.URLSplit(u)
 	p := a.Port()

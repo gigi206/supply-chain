@@ -37,7 +37,7 @@ func DefaultGit() string {
 	return "/usr/bin/git"
 }
 
-// HTTPSOf follows https_de: ssh forms to https.
+// HTTPSOf mirrors the oracle https conversion (fermer.py): ssh forms to https.
 func HTTPSOf(repo string) string {
 	return reSSH.ReplaceAllStringFunc(repo, func(m string) string {
 		s := reSSH.FindStringSubmatch(m)
@@ -205,7 +205,7 @@ var (
 	reGemRef    = regexp.MustCompile(`(?m)^  (remote|revision|branch|tag|ref): ([^` + common.PyWhitespace + `]+)$`)
 )
 
-// NormRepo follows norm_depot: host/path, lowercase, without .git (including npm's short forms).
+// NormRepo mirrors the oracle repository normalisation (fermer.py): host/path, lowercase, without .git (including npm's short forms).
 func NormRepo(d string) string {
 	d = strings.ToLower(common.StripPy(d))
 	d = reGitPlus.ReplaceAllString(d, "")
@@ -234,7 +234,7 @@ func parseQSL(q string) [][2]string {
 	return r
 }
 
-// References follows references: {https address: {name: commit}} of the branch or tag names given for a
+// References mirrors the oracle references step (fermer.py): {https address: {name: commit}} of the branch or tag names given for a
 // commit fetched through Cargo.lock, Gemfile.lock and package.json. Nothing is guessed.
 func References(src string, doneSet []common.Entry) (*value.Object, error) {
 	wantedSet := map[string]map[string]string{}
@@ -374,7 +374,7 @@ func gemfileBlocks(t string) []string {
 // ServedConfig is the configuration of a repository served at build time.
 const ServedConfig = gitrepo.RepoConfig + "[gc]\n\tauto = 0\n[uploadpack]\n\tallowAnySHA1InWant = true\n\tallowFilter = true\n"
 
-// Unpack follows deballer() of fermer.py: at build time, one bare repository per address from the closure's .git.tar files (sha256 and
+// Unpack mirrors the oracle unpack step (fermer.py): at build time, one bare repository per address from the closure's .git.tar files (sha256 and
 // objects re-verified), references set, then the git settings (insteadOf, file only). Returns the path of the settings.
 func Unpack(output, dest string) (string, error) {
 	t, err := os.ReadFile(filepath.Join(output, "closure.json"))

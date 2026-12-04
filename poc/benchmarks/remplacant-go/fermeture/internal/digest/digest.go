@@ -69,7 +69,7 @@ func SHA256(b []byte) string {
 	return hex.EncodeToString(s[:])
 }
 
-// H1Zip follows h1_zip: "h1" dirhash of a Go module archive.
+// H1Zip mirrors the oracle zip dirhash (fermer.py): "h1" dirhash of a Go module archive.
 func H1Zip(b []byte) (string, error) {
 	z, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
 	if err != nil {
@@ -104,13 +104,13 @@ func H1Zip(b []byte) (string, error) {
 	return base64.StdEncoding.EncodeToString(s.Sum(nil)), nil
 }
 
-// H1Mod follows h1_mod: dirhash of a go.mod alone.
+// H1Mod mirrors the oracle go.mod dirhash (fermer.py): dirhash of a go.mod alone.
 func H1Mod(b []byte) string {
 	s := sha256.Sum256([]byte(SHA256(b) + "  go.mod\n"))
 	return base64.StdEncoding.EncodeToString(s[:])
 }
 
-// Verify follows verifier: all digests given must be correct, at least one strong. Returns the verified
+// Verify mirrors the oracle verification step (fermer.py): all digests given must be correct, at least one strong. Returns the verified
 // names, in the order of the digests.
 func Verify(b []byte, hs common.Digests) ([]string, error) {
 	var ok []string
@@ -149,7 +149,7 @@ func prefix(s string, n int) string {
 	return s[:n]
 }
 
-// VerifyAmong follows verifier_parmi (Gradle): for each algorithm, the computed value must be one of the allowed ones.
+// VerifyAmong mirrors the oracle verify-among step for Gradle (fermer.py): for each algorithm, the computed value must be one of the allowed ones.
 func VerifyAmong(b []byte, values map[string][]string) (map[string]string, error) {
 	algs := make([]string, 0, len(values))
 	for a := range values {
@@ -175,7 +175,7 @@ func VerifyAmong(b []byte, values map[string][]string) (map[string]string, error
 	return ok, nil
 }
 
-// NugetUnsigned follows nuget_sans_signature: the .nupkg without its .signature.p7s entry (the last one), headers
+// NugetUnsigned mirrors the oracle unsigned-nupkg step (fermer.py): the .nupkg without its .signature.p7s entry (the last one), headers
 // realigned; this is what contentHash measures. Without signature: unchanged.
 func NugetUnsigned(b []byte) ([]byte, error) {
 	e := bytes.LastIndex(b, []byte("PK\x05\x06"))

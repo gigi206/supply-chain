@@ -1,5 +1,5 @@
 // Probe of the bench bench/diff_ini.py: reads each INI file given and writes one JSON line per file,
-// {"fichier", "sections": [[name, [[key, value], …]], …], "defaut": [[key, value], …]} or {"fichier", "refus"}.
+// {"file", "sections": [[name, [[key, value], …]], …], "default": [[key, value], …]} or {"file", "refusal"}.
 package main
 
 import (

@@ -458,7 +458,7 @@ const conanCenter = "https://center2.conan.io/v2/conans"
 
 var conanFiles = []string{"conanmanifest.txt", "conanfile.py", "conan_export.tgz", "conan_sources.tgz"}
 
-// tgzMembers follows membres_tgz: {name: md5} of the regular files of a recipe .tgz.
+// tgzMembers mirrors the oracle tgz members step (fermer.py): {name: md5} of the regular files of a recipe .tgz.
 func tgzMembers(b []byte) (map[string]string, error) {
 	z, err := gzip.NewReader(bytes.NewReader(b))
 	if err != nil {
@@ -503,7 +503,7 @@ var (
 	reManifest = regexp.MustCompile(`^([^` + common.PyWhitespace + `]+): ([0-9a-f]{32})$`)
 )
 
-// conanRecipe follows recette_conan: recipe at the lockfile's revision, verified in full (revision = md5 of the
+// conanRecipe mirrors the oracle conan recipe step (fermer.py): recipe at the lockfile's revision, verified in full (revision = md5 of the
 // manifest without its first line; each file and member against the manifest's md5; nothing extra and nothing missing).
 func (f *Closure) conanRecipe(e common.Entry) (map[string]recipeFile, error) {
 	if _, ok := e.Qualif.Get("user"); ok {

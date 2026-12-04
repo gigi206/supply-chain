@@ -27,7 +27,7 @@ var (
 	settingsKeys = map[string]bool{"hosts": true, "maven_repositories": true, "wheels": true}
 )
 
-// ValidateSettings follows valider_reglage.
+// ValidateSettings mirrors the oracle settings validation (fermer.py).
 func ValidateSettings(v any) (Settings, error) {
 	var r Settings
 	d, err := common.IsDict(v, "settings")
@@ -101,7 +101,7 @@ func ValidateSettings(v any) (Settings, error) {
 	return r, nil
 }
 
-// ReadSettings follows lire_reglage: settings placed inside the project sources are refused.
+// ReadSettings mirrors the oracle settings reading (fermer.py): settings placed inside the project sources are refused.
 func ReadSettings(f, src string) (Settings, error) {
 	p, s := common.Resolve(f), common.Resolve(src)
 	if p == s || strings.HasPrefix(p, s+"/") {

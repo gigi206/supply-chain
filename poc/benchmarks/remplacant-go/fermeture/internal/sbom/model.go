@@ -66,14 +66,14 @@ var alg = map[string]string{"md5": "MD5", "sha1": "SHA-1", "sha256": "SHA-256", 
 // cdx holds the CycloneDX npm properties (CDX of the oracle).
 var cdx = map[string]string{"dev": "cdx:npm:package:development", "bundled": "cdx:npm:package:bundled"}
 
-// GemPlatform follows plateforme_gem.
+// GemPlatform mirrors the oracle gem platform step (fermer.py).
 func GemPlatform(e common.Entry) string {
 	u := common.Val(e.URL)
 	n := strings.TrimSuffix(u[strings.LastIndex(u, "/")+1:], ".gem")
 	return strings.TrimPrefix(strings.TrimPrefix(n, e.Name+"-"+common.Val(e.Version)), "-")
 }
 
-// Purls follows purls: the PURL of each entry, distinct per file; the .pom of a Maven artifact takes type=pom.
+// Purls mirrors the oracle PURL listing (fermer.py): the PURL of each entry, distinct per file; the .pom of a Maven artifact takes type=pom.
 func Purls(es []common.Entry) []string {
 	base := make([]string, len(es))
 	others := map[string]bool{}
@@ -125,7 +125,7 @@ func Purls(es []common.Entry) []string {
 	return r
 }
 
-// Assemble follows sbom of the oracle for the components and the head, then adds edges, scope and licenses.
+// Assemble mirrors the oracle SBOM assembly (fermer.py) for the components and the head, then adds edges, scope and licenses.
 func Assemble(d Data) (*Model, error) {
 	all := append([]common.Entry(nil), d.Completed...)
 	reasons := make([]*string, len(d.Completed))

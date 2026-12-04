@@ -25,7 +25,7 @@ var Sizes = map[string]int{"md5": 32, "sha1": 40, "sha224": 56, "sha256": 64, "s
 
 var reHex = regexp.MustCompile(`^[0-9a-f]+$`)
 
-// NormAlg follows hexa: lowercase, "sha3-" becomes "sha3_", "sha-" without hyphen.
+// NormAlg mirrors the oracle hex-algorithm normalisation (verrous/commun.py): lowercase, "sha3-" becomes "sha3_", "sha-" without hyphen.
 func NormAlg(alg string) string {
 	a := strings.ToLower(alg)
 	a = strings.ReplaceAll(a, "sha3-", "sha3_")

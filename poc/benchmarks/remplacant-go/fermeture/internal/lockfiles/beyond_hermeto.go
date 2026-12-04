@@ -338,7 +338,7 @@ type cmakeCall struct {
 	words    []string
 }
 
-// cmakeArgs follows _arguments.
+// cmakeArgs mirrors the oracle cmake arguments step (verrous/au_dela.py).
 func cmakeArgs(t string) []cmakeCall {
 	t = reCMakeComment.ReplaceAllString(withoutBrackets(t), "")
 	var r []cmakeCall

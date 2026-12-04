@@ -53,7 +53,7 @@ func hexVal(c byte) byte {
 	return c - 'A' + 10
 }
 
-// Purl follows commun.purl: commit and address as qualifiers, no digest.
+// Purl mirrors the oracle PURL function (verrous/commun.py): commit and address as qualifiers, no digest.
 func Purl(e Entry) string {
 	q := map[string]string{}
 	if e.Source == "git" && e.Repo != nil && *e.Repo != "" {
@@ -103,7 +103,7 @@ func optKey(p *string) string {
 	return "\x02" + *p
 }
 
-// Merge follows commun.fusion: one entry per (type, name, version, commit, qualif, source, address, digests);
+// Merge mirrors the oracle merge step (verrous/commun.py): one entry per (type, name, version, commit, qualif, source, address, digests);
 // "dev", "build" and "bundled" are kept only if all entries with the same coordinates carry them.
 func Merge(es []Entry) []Entry {
 	scopes := map[string]map[string]bool{}
@@ -148,7 +148,7 @@ func Merge(es []Entry) []Entry {
 	return r
 }
 
-// MergeKey follows cle_fusion of fermer.py.
+// MergeKey mirrors the oracle merge-key step (fermer.py).
 func MergeKey(e Entry) string {
 	return coordKey(e) + "\x00" + e.Source + "\x00" + optKey(e.URL) + "\x00" + e.Hashes.Key()
 }

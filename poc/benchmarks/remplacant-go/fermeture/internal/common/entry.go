@@ -114,8 +114,8 @@ type Entry struct {
 	Flat      bool                // npm archive of a package-lock, under Hermeto's flat name
 	Note      *string             // what the tool additionally observed
 	Values    map[string][]string // Gradle: values allowed per algorithm (also-trust)
-	Licenses  []string            // piece S: declared licenses (read, never guessed)
-	ReadScope bool                // piece S: the lockfile says whether the entry is for development
+	Licenses  []string            // part S: declared licenses (read, never guessed)
+	ReadScope bool                // part S: the lockfile says whether the entry is for development
 }
 
 // S returns a pointer to a copy of s (optional field).
@@ -146,7 +146,7 @@ type Opts struct {
 	Qualif  map[string]string
 }
 
-// NewEntry follows commun.entree: checks the name, version and commit, sets the pattern when the digest is missing.
+// NewEntry mirrors the oracle entry constructor (verrous/commun.py): checks the name, version and commit, sets the pattern when the digest is missing.
 // version is nil, a string or *string; any other value read is refused, as in the oracle.
 func NewEntry(typ string, name any, version any, source string, o Opts) (Entry, error) {
 	n, okn := name.(string)

@@ -17,7 +17,7 @@ var reNpmName = regexp.MustCompile(`^(?:@[a-z0-9~_.][a-z0-9\-~_.]*/)?[a-zA-Z0-9~
 
 var reGitCommitEnd = regexp.MustCompile(`\.git#[0-9a-f]{40}$`)
 
-// jsURL follows javascript._url: (source, address, commit).
+// jsURL mirrors the oracle JavaScript URL step (verrous/javascript.py): (source, address, commit).
 func jsURL(u any) (string, string, *string, error) {
 	s, ok := u.(string)
 	if !ok {
@@ -54,7 +54,7 @@ func npmName(n any) (string, error) {
 	return s, nil
 }
 
-// jsLocal follows _local: internal package according to its package.json (no name: nothing).
+// jsLocal mirrors the oracle local-package step (verrous/javascript.py): internal package according to its package.json (no name: nothing).
 func jsLocal(root, sub string) (*common.Entry, error) {
 	f, err := common.Within(root, common.Join(sub, "package.json"))
 	if err != nil {
@@ -77,7 +77,7 @@ func jsLocal(root, sub string) (*common.Entry, error) {
 	return &e, nil
 }
 
-// subPath follows str(PurePosixPath(sous) / chemin): "." removed, no trailing "/".
+// subPath follows str(PurePosixPath(sub) / path): "." removed, no trailing "/".
 func subPath(sub string, others ...string) string {
 	p := append(common.PosixParts(sub), []string{}...)
 	for _, a := range others {
@@ -101,7 +101,7 @@ func subPath(sub string, others ...string) string {
 
 var depSections = []string{"dependencies", "devDependencies", "optionalDependencies"}
 
-// npm follows javascript.npm (lockfile v2 and v3). Edges: node_modules resolution, as npm does it.
+// npm mirrors the npm reader of verrous/javascript.py (lockfile v2 and v3). Edges: node_modules resolution, as npm does it.
 func npm(root, sub string, _ Options) (LockData, error) {
 	base, err := common.Within(root, sub)
 	if err != nil {

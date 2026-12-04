@@ -1,5 +1,5 @@
 // Package closure downloads a project's closure from its lockfiles and verifies each file before writing it
-// (part R). Port of the Closure class and of fermer() from fermer.py (frozen at 2c396824): same paths,
+// (part R). Port of the Closure class and of the main closing function of fermer.py (frozen at 2c396824): same paths,
 // same proofs, same refusals.
 package closure
 
@@ -73,7 +73,7 @@ func NewClosure(output string, supplement map[string]common.Digests, wheels bool
 
 var reOn = regexp.MustCompile(`^[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/\-]*$`)
 
-// SafeRel follows sur: expected relative file name, without "..".
+// SafeRel mirrors the oracle safe-path check (fermer.py): expected relative file name, without "..".
 func SafeRel(name string) (string, error) {
 	if !reOn.MatchString(name) || common.A(common.PosixParts(name), "..") {
 		return "", common.Refuse("unexpected file name: %s", common.ReprStr(name))
@@ -81,7 +81,7 @@ func SafeRel(name string) (string, error) {
 	return name, nil
 }
 
-// Write follows Fermeture.ecrire: writes b under deps/rel (partial file, then renamed), only once per path.
+// Write mirrors the oracle write step (fermer.py): writes b under deps/rel (partial file, then renamed), only once per path.
 func (f *Closure) Write(rel string, b []byte, url string, proof []string, purls []string) (string, error) {
 	if _, err := SafeRel(rel); err != nil {
 		return "", err
@@ -126,7 +126,7 @@ func (f *Closure) refuse(purl, reason string) {
 	f.mu.Unlock()
 }
 
-// one follows Fermeture.une: one entry into its completed entries, or a refusal.
+// one mirrors the oracle single-entry step (fermer.py): one entry into its completed entries, or a refusal.
 func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 	if e.Source == "local" || common.A(e.Props, "vendor") || common.Val(e.Pattern) == common.Embedded || e.Source == "file" {
 		e.SHA256 = nil
@@ -190,7 +190,7 @@ func single(e common.Entry, err error) ([]common.Entry, error) {
 	return []common.Entry{e}, nil
 }
 
-// Launch follows Fermeture.lancer: eight downloads at a time; results keep the order of the entries.
+// Launch mirrors the oracle launch step (fermer.py): eight downloads at a time; results keep the order of the entries.
 func (f *Closure) Launch(es []common.Entry) []common.Entry {
 	res := make([][]common.Entry, len(es))
 	sem := make(chan struct{}, 8)
@@ -224,7 +224,7 @@ func (f *Closure) Launch(es []common.Entry) []common.Entry {
 	return r
 }
 
-// supplementKey follows cle_complement: the address when the lockfile gives it, otherwise the PURL.
+// supplementKey mirrors the oracle supplement-key step (fermer.py): the address when the lockfile gives it, otherwise the PURL.
 func supplementKey(e common.Entry) string {
 	if e.URL != nil && *e.URL != "" {
 		return *e.URL

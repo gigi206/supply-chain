@@ -15,7 +15,7 @@ import (
 )
 
 // What happens before any archive download: reading the lockfiles, derived .pom files, PyPI files,
-// Gradle groups, flat npm names. Port of the functions of the same name in fermer.py.
+// Gradle groups, flat npm names. Port of the matching functions of fermer.py.
 
 // DerivedPom is the reason given for a .pom missing from the maven-lockfile lockfile.
 const DerivedPom = ".pom missing from the lockfile (derived from the artifact)"
@@ -30,7 +30,7 @@ type Parsed struct {
 	Heads   []lockfiles.Node
 }
 
-// Read follows lire from fermer.py: one reader per package, derived .pom files for Maven, merge, "flat" mark on the archives
+// Read mirrors the oracle read step (fermer.py): one reader per package, derived .pom files for Maven, merge, "flat" mark on the archives
 // of a package-lock.
 func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 	var wasRead Parsed
@@ -69,7 +69,7 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 	return wasRead, nil
 }
 
-// derivedPoms follows poms_derives: one entry without a digest per missing .pom of a Maven artifact.
+// derivedPoms mirrors the oracle step for derived poms (fermer.py): one entry without a digest per missing .pom of a Maven artifact.
 func derivedPoms(es []common.Entry) ([]common.Entry, error) {
 	urls := map[string]bool{}
 	for _, e := range es {
@@ -102,7 +102,7 @@ func derivedPoms(es []common.Entry) ([]common.Entry, error) {
 	return r, nil
 }
 
-// NpmFlat follows npm_plat: flat path of a package-lock archive ("<name>-<version>.tgz", @ removed, / turned into -).
+// NpmFlat mirrors the oracle npm flat-name step (fermer.py): flat path of a package-lock archive ("<name>-<version>.tgz", @ removed, / turned into -).
 func NpmFlat(e common.Entry) string {
 	if !e.Flat || e.Type != "npm" || e.Source != "registry" || !hermetoRegistries[common.URLSplit(common.Val(e.URL)).Host()] {
 		return ""
@@ -114,7 +114,7 @@ func NpmFlat(e common.Entry) string {
 	return "npm/" + strings.ReplaceAll(strings.TrimPrefix(e.Name+"-"+v+".tgz", "@"), "/", "-")
 }
 
-// npmCollisions follows collisions_npm: a flat path shared by several archives makes all of them refused.
+// npmCollisions mirrors the oracle npm collision check (fermer.py): a flat path shared by several archives makes all of them refused.
 func npmCollisions(es []common.Entry) map[string]string {
 	by := map[string]map[string][2]string{}
 	for _, e := range es {
@@ -143,7 +143,7 @@ func npmCollisions(es []common.Entry) map[string]string {
 	return r
 }
 
-// WheelCompatible follows roue_compatible: superset of the wheels that can be used on the target.
+// WheelCompatible mirrors the oracle wheel compatibility check (fermer.py): superset of the wheels that can be used on the target.
 func WheelCompatible(name string, c Target) bool {
 	t := strings.Split(name[:len(name)-4], "-")
 	if len(t) < 5 {
@@ -177,7 +177,7 @@ func retain(name string, wheels bool, c *Target) bool {
 	return !strings.HasSuffix(name, ".whl") || (wheels && (c == nil || WheelCompatible(name, *c)))
 }
 
-// pypiFiles follows fichiers_pypi: requirements.txt only gives digests; the index says which file carries them.
+// pypiFiles mirrors the oracle PyPI file lookup (fermer.py): requirements.txt only gives digests; the index says which file carries them.
 // The index is not trusted, the digest is.
 func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader) ([]common.Entry, error) {
 	var r []common.Entry
@@ -302,7 +302,7 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 	return r, nil
 }
 
-// gradleGroups follows gradle_groupes: one entry per file, with the accepted values (also-trust included);
+// gradleGroups mirrors the oracle Gradle groups step (fermer.py): one entry per file, with the accepted values (also-trust included);
 // the digest kept per algorithm is the smallest of the accepted ones (min in the oracle).
 func gradleGroups(es []common.Entry) []common.Entry {
 	var r []common.Entry
@@ -345,7 +345,7 @@ func gradleGroups(es []common.Entry) []common.Entry {
 
 type moduleKey struct{ name, ver string }
 
-// gradleModules follows modules_gradle: the entry of each component's .module, if there is only one.
+// gradleModules mirrors the oracle Gradle modules step (fermer.py): the entry of each component's .module, if there is only one.
 func gradleModules(es []common.Entry) map[moduleKey]common.Entry {
 	by := map[moduleKey][]common.Entry{}
 	for _, e := range es {
@@ -369,7 +369,7 @@ func gradleModules(es []common.Entry) map[moduleKey]common.Entry {
 
 var moduleForm = regexp.MustCompile(`^(?:\.\./([A-Za-z0-9+._~\-]+)/)?([A-Za-z0-9@!+._~\-]+)$`)
 
-// moduleURL follows adresse_module: files[] of a Gradle module, a single address for the name, in two forms.
+// moduleURL mirrors the oracle Gradle module address step (fermer.py): files[] of a Gradle module, a single address for the name, in two forms.
 func moduleURL(b []byte, name string) (string, error) {
 	v, err := common.ReadJSON(string(b))
 	if err != nil {
@@ -425,7 +425,7 @@ func moduleURL(b []byte, name string) (string, error) {
 	return u, nil
 }
 
-// truncRepr follows f"{texte}{v!r}"[:n].
+// truncRepr mirrors the Python expression f"{text}{v!r}"[:n].
 func truncRepr(text, v string, n int) string {
 	return pyrepr.Truncated(text+pyrepr.Str(v), n)
 }

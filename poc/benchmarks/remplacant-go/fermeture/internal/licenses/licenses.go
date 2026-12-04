@@ -1,4 +1,4 @@
-// Package licences reads the licenses declared in the archives already checked (piece S): package.json (npm),
+// Package licenses reads the licenses declared in the archives already checked (part S): package.json (npm),
 // Cargo.toml (crates), METADATA or PKG-INFO (Python), gem metadata, POM (Maven), nuspec (NuGet), rpm header, Debian
 // machine-readable copyright (DEP-5) in the data of a .deb.
 // A license is read as declared, never detected in the text: Go rarely declares one, and so has none.

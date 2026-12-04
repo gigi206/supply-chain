@@ -30,7 +30,7 @@ func yarn(root, sub string, o Options) (LockData, error) {
 	return yarn1(root, sub, o)
 }
 
-// desc follows _desc: (name, scope) of a name@scope descriptor.
+// desc mirrors the oracle descriptor step (verrous/javascript.py): (name, scope) of a name@scope descriptor.
 func desc(d string) (string, string) {
 	if len(d) < 2 {
 		return d, ""
@@ -42,7 +42,7 @@ func desc(d string) (string, string) {
 	return d[:i+1], d[i+2:]
 }
 
-// depsOf follows _deps: union of the sections (each must be an object).
+// depsOf mirrors the oracle dependencies step (verrous/javascript.py): union of the sections (each must be an object).
 func depsOf(p *value.Object, sections ...string) (*value.Object, error) {
 	r := value.NewObject()
 	for _, s := range sections {
@@ -90,7 +90,7 @@ func v1Str(x string) (any, error) {
 	return x, nil
 }
 
-// readYarn1 follows _yarn1: blocks (descriptors, fields).
+// readYarn1 mirrors the oracle yarn 1 reader (verrous/javascript.py): blocks (descriptors, fields).
 func readYarn1(t string) ([]yarn1Block, error) {
 	if !reV1Header.MatchString(t) {
 		return nil, refusals("yarn.lock: v1 header missing")
@@ -173,7 +173,7 @@ type jsSpace struct {
 	pj       *value.Object
 }
 
-// jsSpaces follows _espaces: declared workspaces (path, package.json).
+// jsSpaces mirrors the oracle workspaces step (verrous/javascript.py): declared workspaces (path, package.json).
 func jsSpaces(base string, pj *value.Object) ([]jsSpace, error) {
 	w := pj.Get("workspaces")
 	if !value.Truthy(w) {

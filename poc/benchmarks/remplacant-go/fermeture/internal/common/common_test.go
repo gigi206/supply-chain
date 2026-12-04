@@ -2,7 +2,7 @@ package common
 
 import "testing"
 
-// PURLs taken from commun.purl of the oracle, on 2026-12-04.
+// PURLs taken from the PURL function of the oracle (verrous/commun.py), on 2026-12-04.
 func TestPurlEqualsOracle(t *testing.T) {
 	e, err := NewEntry("npm", "@a/b", "1.0.0+x", "url", Opts{URL: S("https://h/é f?x=1"), Hashes: Digests{{"sha256", "aaaa"}}})
 	if err != nil {

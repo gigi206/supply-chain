@@ -27,7 +27,7 @@ func jsr(name string) string {
 	return name
 }
 
-// pnpmKey follows _pnpm_cle: (name, reference) of a packages key.
+// pnpmKey mirrors the oracle pnpm key step (verrous/javascript.py): (name, reference) of a packages key.
 func pnpmKey(key string) (string, string, error) {
 	if len(key) < 2 || strings.IndexByte(key[1:], '@') < 0 {
 		return "", "", refusals("pnpm-lock.yaml: key %s", repr(key))
@@ -37,7 +37,7 @@ func pnpmKey(key string) (string, string, error) {
 	return n, key[i+1:], err
 }
 
-// pnpm follows javascript.pnpm (lockfile 9.0). Edges: importers and snapshots.
+// pnpm mirrors the pnpm reader of verrous/javascript.py (lockfile 9.0). Edges: importers and snapshots.
 func pnpm(root, sub string, _ Options) (LockData, error) {
 	base, err := common.Within(root, sub)
 	if err != nil {
@@ -314,7 +314,7 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 	return g.parsed(r), nil
 }
 
-// catalogues: the lockfile's catalogs must follow pnpm-workspace.yaml.
+// catalogues checks that the lockfile's catalogs follow pnpm-workspace.yaml.
 func catalogues(base string, d *value.Object) error {
 	t, err := common.Text(filepath.Join(base, "pnpm-workspace.yaml"))
 	if err != nil {

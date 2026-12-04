@@ -18,7 +18,7 @@ type Proposal struct {
 	Refusal []RefusalPurl
 }
 
-// Propose follows proposer: for each entry without a digest, the one the registry publishes (trust on first
+// Propose mirrors the oracle proposal step (fermer.py): for each entry without a digest, the one the registry publishes (trust on first
 // use, stated as such); Maven .pom files and conan recipes: the file is fetched and hashed.
 func Propose(src string, packages []lockfiles.Package, net network.Downloader) (Proposal, error) {
 	src = common.Resolve(src)

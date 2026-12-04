@@ -1,4 +1,4 @@
-// Package depotgit writes and reads back the shallow bare repository of a commit, as fermer.py writes it: loose objects in
+// Package gitrepo writes and reads back the shallow bare repository of a commit, as fermer.py writes it: loose objects in
 // "stored" deflate, sorted USTAR tar, dates and owners at 0, byte for byte equal to the oracle's.
 package gitrepo
 
@@ -39,7 +39,7 @@ var reTree = regexp.MustCompile(`^tree ([0-9a-f]{40})\n`)
 // Launcher runs git and returns its standard output (error if the exit code is not zero).
 type Launcher func(entry []byte, args ...string) ([]byte, error)
 
-// Objects follows objets_git: objects reached from the commit, each name recomputed, the closure (commit, trees,
+// Objects mirrors the oracle git-objects step (fermer.py): objects reached from the commit, each name recomputed, the closure (commit, trees,
 // blobs) walked by the tool without trusting rev-list. Also returns the number of submodules (160000 links).
 func Objects(git Launcher, commit string) (map[string]Object, int, error) {
 	l, err := git(nil, "rev-list", "--objects", "--no-walk", commit)
@@ -137,7 +137,7 @@ func first(s string, n int) string {
 	return s[:n]
 }
 
-// DeflateStored follows deflate_stocke: zlib without compression, byte for byte the same everywhere.
+// DeflateStored mirrors the oracle stored-deflate step (fermer.py): zlib without compression, byte for byte the same everywhere.
 func DeflateStored(x []byte) []byte {
 	r := []byte{0x78, 0x01}
 	var blocks [][]byte
@@ -167,7 +167,7 @@ func DeflateStored(x []byte) []byte {
 // RepoConfig is the configuration of the bare repository written.
 const RepoConfig = "[core]\n\trepositoryformatversion = 0\n\tbare = true\n"
 
-// Tar follows depot_tar: shallow bare repository, HEAD detached on the commit, no reference or workstation configuration.
+// Tar mirrors the oracle repository tar step (fermer.py): shallow bare repository, HEAD detached on the commit, no reference or workstation configuration.
 func Tar(objects map[string]Object, commit string) []byte {
 	f := map[string][]byte{"HEAD": []byte(commit + "\n"), "config": []byte(RepoConfig), "shallow": []byte(commit + "\n")}
 	folders := map[string]bool{"objects": true, "refs": true, "refs/heads": true, "refs/tags": true}
@@ -233,7 +233,7 @@ var (
 	reObjDir    = regexp.MustCompile(`^objects/[0-9a-f]{2}$`)
 )
 
-// ReadTar follows lire_depot_tar: objects of a .git.tar of the tool, each name recomputed, any unexpected member refused.
+// ReadTar mirrors the oracle repository tar reading (fermer.py): objects of a .git.tar of the tool, each name recomputed, any unexpected member refused.
 func ReadTar(b []byte) (map[string]Object, error) {
 	r := map[string]Object{}
 	t := tar.NewReader(bytes.NewReader(b))

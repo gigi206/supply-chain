@@ -25,9 +25,9 @@ import (
 )
 
 // What happens after the downloads: crates from Python source archives, sources of conan recipes,
-// go.mod files of the graph, Go vendor/, Maven checksums. Port of the functions of the same name in fermer.py.
+// go.mod files of the graph, Go vendor/, Maven checksums. Port of the matching functions of fermer.py.
 
-// locksIn follows locks_dans: the Cargo.lock files of a source archive (tar.gz, tgz, tar.bz2, zip). xz is not read
+// locksIn mirrors the oracle step that finds the Cargo.lock files of a source archive (tar.gz, tgz, tar.bz2, zip). xz is not read
 // (no decoder in Go's standard library): stated refusal, known gap with the oracle.
 func locksIn(p string) ([]string, error) {
 	n := filepath.Base(p)
@@ -101,7 +101,7 @@ func locksIn(p string) ([]string, error) {
 	return nil, nil
 }
 
-// hiddenCrates follows crates_cachees: the Cargo.lock files of Python source archives (Rust extensions) give
+// hiddenCrates mirrors the oracle step for hidden crates (fermer.py): the Cargo.lock files of Python source archives (Rust extensions) give
 // build dependencies; the internal crates are in the archive itself (in the SBOM, without a download).
 func (f *Closure) hiddenCrates(doneSet []common.Entry) ([]common.Entry, error) {
 	var r []common.Entry
@@ -137,7 +137,7 @@ func (f *Closure) hiddenCrates(doneSet []common.Entry) ([]common.Entry, error) {
 	return common.Merge(r), nil
 }
 
-// conanSources follows sources_conan: the conandata.yml sources of the closed recipes (one entry per url/sha256 block
+// conanSources mirrors the oracle step for conan sources (fermer.py): the conandata.yml sources of the closed recipes (one entry per url/sha256 block
 // of the lockfile's version); known gaps stated in the SBOM.
 func (f *Closure) conanSources(doneSet []common.Entry) []common.Entry {
 	var r []common.Entry
@@ -277,7 +277,7 @@ func tgzMember(b []byte, name string) (string, bool) {
 	}
 }
 
-// GoMods follows mods_go: the go.mod files of the graph ("/go.mod h1:" lines of go.sum), which Go reads before building.
+// GoMods mirrors the oracle step for the go.mod files (fermer.py): the go.mod files of the graph ("/go.mod h1:" lines of go.sum), which Go reads before building.
 // Returns their count, and the verified bytes of each (for the SBOM edges).
 func (f *Closure) GoMods(src string, packages []lockfiles.Package) (int, map[lockfiles.ModVer][]byte, error) {
 	n := 0
@@ -390,7 +390,7 @@ type archiveFile struct {
 	ignore bool
 }
 
-// GoVendor follows vendor_go: vendor/ against the archives that go.sum verifies (go mod vendor rule). A mismatch refuses
+// GoVendor mirrors the oracle step for Go vendor/ (fermer.py): vendor/ against the archives that go.sum verifies (go mod vendor rule). A mismatch refuses
 // the module; nothing is written. Returns {folder: summary}.
 func (f *Closure) GoVendor(src string, packages []lockfiles.Package) (map[string]VendorSummary, []string, error) {
 	r := map[string]VendorSummary{}
@@ -601,7 +601,7 @@ type vendorMod struct {
 	packages                            []string
 }
 
-// vendorPackages follows paquets_vendor: modules of vendor/modules.txt with their packages (those that have any).
+// vendorPackages mirrors the oracle step for vendored packages (fermer.py): modules of vendor/modules.txt with their packages (those that have any).
 func vendorPackages(t string) []vendorMod {
 	var r []vendorMod
 	for _, l := range strings.Split(t, "\n") {
@@ -691,7 +691,7 @@ func (f *Closure) moduleContent(m vendorMod, root, src string, z map[lockfiles.M
 	return r, nil
 }
 
-// MavenChecksums follows sommes_maven: "sha256  path" per Maven file (Maven's summaryFile).
+// MavenChecksums mirrors the oracle step for Maven checksums (fermer.py): "sha256  path" per Maven file (Maven's summaryFile).
 func MavenChecksums(fs []*File) string {
 	var b strings.Builder
 	for _, x := range fs {

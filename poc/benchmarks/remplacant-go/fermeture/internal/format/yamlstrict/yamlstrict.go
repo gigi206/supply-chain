@@ -193,8 +193,8 @@ var (
 var forbiddenHead = map[string]bool{"&": true, "*": true, "!": true, "|": true, ">": true, "%": true, "@": true, "`": true, "?": true,
 	"]": true, "}": true, "{": true, "[": true, ",": true, "#": true, "'": true, `"`: true, "=": true}
 
-// nu reads a bare string up to the first end character (everything else if end is empty).
-func (f *stream) nu(end string) (string, error) {
+// bareScalar reads a bare string up to the first end character (everything else if end is empty).
+func (f *stream) bareScalar(end string) (string, error) {
 	j := f.i
 	for j < len(f.s) && !strings.ContainsRune(end, f.s[j]) {
 		j++
@@ -231,7 +231,7 @@ func (f *stream) value(inside bool) (any, error) {
 			if x := f.char(); x == "'" || x == `"` {
 				k, err = f.quotes()
 			} else {
-				k, err = f.nu(":,}{")
+				k, err = f.bareScalar(":,}{")
 			}
 			if err != nil {
 				return nil, err
@@ -283,7 +283,7 @@ func (f *stream) value(inside bool) (any, error) {
 	if inside {
 		end = ",]}"
 	}
-	r, err := f.nu(end)
+	r, err := f.bareScalar(end)
 	if err != nil {
 		return nil, err
 	}

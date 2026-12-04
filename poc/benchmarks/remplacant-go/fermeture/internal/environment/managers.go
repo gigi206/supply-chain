@@ -114,7 +114,7 @@ func unpackCrate(b []byte, base, dest, sha string) error {
 }
 
 // mavenSettings writes a settings.xml: a single mirror to deps/maven, a fresh local repository; the trusted checksums of
-// the closure (maven-sommes) are given to Maven through MAVEN_ARGS.
+// the closure (maven-checksums) are given to Maven through MAVEN_ARGS.
 func mavenSettings(output, work string, e *Environment) error {
 	d := filepath.Join(work, "maven")
 	if err := os.MkdirAll(d, 0o755); err != nil {

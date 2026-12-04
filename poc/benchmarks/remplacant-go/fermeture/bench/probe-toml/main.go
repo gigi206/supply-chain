@@ -1,5 +1,5 @@
 // Probe of the bench bench/diff_toml.py: reads each TOML file given and writes one JSON line per file,
-// {"fichier", "valeur"} or {"fichier", "refus"}, in a tagged form that the bench compares with tomllib.
+// {"file", "value"} or {"file", "refusal"}, in a tagged form that the bench compares with tomllib.
 //
 // Tags: object {"$o": [[key, value], …]} (file order), integer {"$i": decimal}, float {"$f": text},
 // date {"$d": Python isoformat() form: "T" between date and time, Z written +00:00, fraction on 6 digits

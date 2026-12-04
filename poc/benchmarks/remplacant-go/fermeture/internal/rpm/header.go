@@ -217,15 +217,15 @@ func Read(b []byte) (Package, error) {
 		p.ArchiveSize, _ = h.int(tagArchiveSize)
 	}
 	deps := func(n, f, v uint32) []Dep {
-		names, flags, vers := h.strings(n), h.ints(f), h.strings(v)
+		names, flags, evrs := h.strings(n), h.ints(f), h.strings(v)
 		var r []Dep
 		for i, x := range names {
 			d := Dep{Name: x}
 			if i < len(flags) {
 				d.Flags = uint32(flags[i])
 			}
-			if i < len(vers) {
-				d.EVR = vers[i]
+			if i < len(evrs) {
+				d.EVR = evrs[i]
 			}
 			r = append(r, d)
 		}

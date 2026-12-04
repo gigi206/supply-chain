@@ -26,6 +26,14 @@ CLES_ENTREE = {"depot": "repo"}             # EntryJSON
 MARQUES = re.compile(r"[éèêëàâùûüôîïçœ«»]|\s:\s|\s;\s|\b(?:le|la|les|des|du|est|pour|dans|sans|avec|aucun|aucune|illisible|verrou|"
                      r"empreinte|refusée?s?|prévue?s?|fichier|chemin|dépôt|entrée|sortie|paquet|réglage|complément|roues?|fermeture|non-ferme|oui|"
                      r"registre|aretes|licences)\b", re.I)
+ADRESSE = re.compile(r"[a-z][a-z0-9+.-]*://\S+|pkg:\S+")
+
+
+def marque(s):
+    """Une marque du français hors des adresses et des PURL (données, pas texte : « …/le/… » n'en est pas une)."""
+    return MARQUES.search(ADRESSE.sub(" ", s))
+
+
 VERBE = re.compile(r"%(?:\[\d+\])?[-+# 0]*\d*(?:\.\d+)?[sdvqxXfgt%]")
 
 EXACT = {}
@@ -50,7 +58,7 @@ FORTS = [g for g in GABARITS if g[3]]    # texte fixe avec des lettres
 FAIBLES = [g for g in GABARITS if not g[3]]  # « %s : %s » : ponctuation seule, en dernier recours
 
 # fragments (littéraux sans verbe, concaténés à du texte variable) : du plus long au plus court
-FRAGMENTS = sorted(((fr, en) for fr, en in TABLE if "%" not in fr and len(fr) >= 3 and MARQUES.search(fr)), key=lambda p: -len(p[0]))
+FRAGMENTS = sorted(((fr, en) for fr, en in TABLE if "%" not in fr and len(fr) >= 3 and marque(fr)), key=lambda p: -len(p[0]))
 
 
 def message(s, profondeur=0):
@@ -61,9 +69,6 @@ def message(s, profondeur=0):
         return EXACT[s]
     if s.startswith("supply-chain:") and s[13:] in EXACT:  # propriété nommée d'après un drapeau d'entrée (binaire, interne…)
         return "supply-chain:" + EXACT[s[13:]]
-    if not MARQUES.search(s):
-        return s
-
     def gabarits(liste):
         if profondeur >= 4:
             return None
@@ -77,17 +82,19 @@ def message(s, profondeur=0):
                 r = en[0]
                 for g, suite in zip(groupes, en[1:]):
                     r += g + suite
-                if not MARQUES.search(r):
+                if not marque(r):
                     return r
         return None
 
-    r = gabarits(FORTS)
+    r = gabarits(FORTS)  # un gabarit à texte fixe s'applique même sans marque (« Gemfile.lock ligne %d »)
     if r is not None:
         return r
+    if not marque(s):
+        return s
     r = s
     for fr, en in FRAGMENTS:
         r = r.replace(fr, en)
-    if not MARQUES.search(r):
+    if not marque(r):
         return r
     r = gabarits(FAIBLES)
     if r is not None:
@@ -117,9 +124,9 @@ def objet(o, cles=None):
                 continue
             if k in cles:
                 k2 = cles[k]
-            elif k in EXACT and MARQUES.search(k) or k in EXACT and k.isalpha() and k.islower():
+            elif k in EXACT and marque(k) or k in EXACT and k.isalpha() and k.islower():
                 k2 = EXACT[k]
-            elif MARQUES.search(k):
+            elif marque(k):
                 raise Intraduisible("clé " + k)
             else:
                 k2 = k

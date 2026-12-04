@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Values taken from depot_tar and deflate_stocke of fermer.py (frozen at 2c396824), on 2026-12-04.
+// Values taken from the repository tar and stored-deflate steps of fermer.py (frozen at 2c396824), on 2026-12-04.
 func TestTarEqualsOracle(t *testing.T) {
 	o := map[string]Object{
 		"0123456789abcdef0123456789abcdef01234567": {"blob", []byte("bonjour\n")},

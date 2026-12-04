@@ -1,5 +1,5 @@
 // Probe of the yamlstrict differential bench: reads a JSON list of texts (file given as argument) and writes, for each,
-// {"ok": value} or {"refus": reason}, in order, as JSON on standard output.
+// {"ok": value} or {"refusal": reason}, in order, as JSON on standard output.
 package main
 
 import (

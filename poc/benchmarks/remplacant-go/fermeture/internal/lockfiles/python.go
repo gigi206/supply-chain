@@ -43,7 +43,7 @@ func readTOML(t string) (*value.Object, error) {
 	return d, nil
 }
 
-// reqLines follows _lignes: continuations joined, comments removed.
+// reqLines mirrors the oracle requirements lines step (verrous/python.py): continuations joined, comments removed.
 func reqLines(t string) ([]string, error) {
 	var r []string
 	cur := ""
@@ -93,7 +93,7 @@ func (h reqDigests) add(alg, v string) (reqDigests, error) {
 	return append(h, digestPair{alg, []string{v}}), nil
 }
 
-// requirement follows _exigence: one requirements line into its entries.
+// requirement mirrors the oracle requirement step (verrous/python.py): one requirements line into its entries.
 func requirement(l string, props []string, index *string) ([]common.Entry, error) {
 	var h reqDigests
 	var err error
@@ -208,7 +208,7 @@ func requirement(l string, props []string, index *string) ([]common.Entry, error
 	return nil, refusals("unpinned requirement or local path: %s", repr(pyrepr.Truncated(l, 120)))
 }
 
-// requirements follows python.requirements: includes followed, loops refused.
+// requirements mirrors the requirements reader of verrous/python.py: includes followed, loops refused.
 func requirements(base, f string, props []string, seen map[string]bool) ([]common.Entry, error) {
 	p, err := common.Within(base, f)
 	if err != nil {
@@ -235,7 +235,7 @@ func requirements(base, f string, props []string, seen map[string]bool) ([]commo
 	var r []common.Entry
 	for _, l := range lines {
 		if m := reIncluded.FindStringSubmatch(l); m != nil {
-			// (p.parent / inclus).relative_to(base): lexical, ".." kept until dans()
+			// (p.parent / included).relative_to(base): lexical, ".." kept until the in-base check
 			joined, b := common.Join(filepath.Dir(p), m[1]), common.Resolve(base)
 			if !strings.HasPrefix(joined, b+"/") {
 				return nil, refusals("requirements: inclusion outside the sources %s", m[1])
@@ -261,7 +261,7 @@ func requirements(base, f string, props []string, seen map[string]bool) ([]commo
 	return r, nil
 }
 
-// pyProject follows _projet: the project's package according to pyproject.toml.
+// pyProject mirrors the oracle pyproject step (verrous/python.py): the project's package according to pyproject.toml.
 func pyProject(base, sub string) ([]common.Entry, error) {
 	f := filepath.Join(base, "pyproject.toml")
 	if !common.IsRegularFile(f) {
@@ -341,7 +341,7 @@ func pip(root, sub string, o Options) (LockData, error) {
 	return g.parsed(r), nil
 }
 
-// uvDigest follows emp and uv's hex conversion.
+// uvDigest mirrors the oracle's uv digest lambda (verrous/python.py) and uv's hex conversion.
 func uvDigest(x *value.Object) (common.Digests, error) {
 	if !x.A("hash") {
 		return nil, nil

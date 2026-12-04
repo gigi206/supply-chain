@@ -12,7 +12,7 @@ import (
 )
 
 // cmdRead reads the lockfiles only, without network; writes for each package its entries (oracle form) and its
-// edges, or its refusal. Used by the differential bench against lockfiles.LECTEURS of fermer.py.
+// edges, or its refusal. Used by the differential bench against the lockfile readers table of fermer.py.
 func cmdRead(args []string) int {
 	if len(args) != 2 {
 		fmt.Fprintln(os.Stderr, "usage: closure read <sources> '<[{\"type\": …, \"path\": …}]>'")

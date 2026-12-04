@@ -38,7 +38,7 @@ type Result struct {
 // scopeTypes: the "dev" scope of these types is read from their lockfile (npm, yarn, pnpm, composer, poetry, Pipfile).
 var scopeTypes = map[string]bool{"npm": true, "yarn": true, "pnpm": true, "composer": true, "poetry": true, "pipfile": true}
 
-// Fetch follows fermer from fermer.py: reading, verified downloads, hidden crates, conan sources, go.mod files of the graph,
+// Fetch mirrors the main closing step of fermer.py: reading, verified downloads, hidden crates, conan sources, go.mod files of the graph,
 // Go vendor/, git references; then bom.json (CycloneDX 1.6), bom.spdx.json (SPDX 2.3), closure.json and the
 // Maven checksums.
 func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result, error) {
