@@ -34,6 +34,12 @@ for f in "$Z7"/openbao-proprietaire.password "$Z7"/zot-poc-vex.password; do
   grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-07a-${f##*/}" || true
 done
 [ ! -f "$Z7/zot-poc-vex.password" ] || { printf 'poc-vex:'; tr -d '\n' < "$Z7/zot-poc-vex.password"; } | base64 -w0 > "$M/motif-07a-zot-poc-vex-auth"
+# 17 (ajout du 04/12/2026, voie 1 de la brique 17, avant J10) : secret de la clé Transit trace, fichier nommé seulement ;
+# sans effet tant que le fichier n'existe pas.
+for f in "$HOME"/.cache/supply-chain-poc/17/secrets/openbao-trace.secret; do
+  [ -f "$f" ] || continue
+  grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-17-openbao-trace.secret" || true
+done
 mapfile -t fichiers < <({ git diff --name-only HEAD; git ls-files --others --exclude-standard; } | sort -u)
 n=$(find "$M" -name 'motif-*' | wc -l)
 echo "fichiers : ${#fichiers[@]} ; motifs : $n"
