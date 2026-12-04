@@ -1,6 +1,6 @@
 # Remplaçant de Hermeto : état en vigueur, à valider
 
-**Rédigé** à partir de 2026-12-04T00:05:08Z (`date -u`). **Statut** : proposé au propriétaire, **non validé**. Aucune ligne de code de l'outil avant sa validation.
+**Rédigé** à partir de 2026-12-04T00:05:08Z (`date -u`). **Statut** : **validé par le propriétaire le 2026-12-04, consigné à 00:07:24Z** (« je valide », réponse à « Retenez-vous O3 en Go et validez-vous cet état ? ») ; d'abord proposé, non validé. Aucune ligne de code de l'outil avant sa validation.
 
 Ce texte **remplace**, pour la suite, les sections du [cadrage](README.md) que les additifs ont contredites (sections 1 à 9 et additifs du 03/12 au 04/12). Il n'efface rien : le cadrage, ses additifs, l'[ADR 0009](../../../docs/adr/0009-remplacant-hermeto-go.md) et les [verdicts de J1](j1-verdicts.md) restent tels quels, comme historique.
 
@@ -85,7 +85,9 @@ Ce texte **remplace**, pour la suite, les sections du [cadrage](README.md) que l
 8. **Ce que le verrou ne porte pas** (entrées sans empreinte : 8 npm sans `integrity` et 71 en sha1 seul dans le corpus) : refus, ou complément relu, type par type.
 9. **Journaux qui recopient du code GPL de Hermeto** (`j1-hermeto-extraits-1`, section Hermeto de `j1-releve-*`) : les garder, les réduire ou les sortir avant toute poussée.
 
-## 8. Ensuite, si l'état est validé
+**Additif du 2026-12-04T00:07:24Z** : la question 1 est tranchée (« je valide ») : O3 en Go est retenue, cet état est en vigueur, et le critère du 27/11 est levé par écrit pour ce remplaçant. Les questions 2 à 9 restent ouvertes.
+
+## 8. Ensuite (état validé le 04/12)
 
 - prédictions du prototype, écrites avant sa première mesure ;
 - prototype sur les types du service (`gomod`, npm), comparé à `fermer.py` par les comparateurs existants, avec les témoins négatifs de la section 6 du cadrage ;

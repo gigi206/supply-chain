@@ -1,6 +1,6 @@
 # ADR 0009 : remplaçant de Hermeto écrit en Go, et gel de `fermer.py`
 
-- **Statut** : **Proposé**. Aucune décision n'est prise. Rien n'est modifié ailleurs : ni les autres ADR, ni l'index (`README.md` de ce dossier, comme pour l'ADR 0008), ni la plateforme en service. Faisable n'est pas adopté.
+- **Statut** : **Proposé** *(additif du 2026-12-04T00:07:24Z : option O3 en Go retenue par le propriétaire, « je valide », avec l'état en vigueur ; le passage à « Accepté » n'est pas demandé, voir l'additif en fin de texte)*. Aucune décision n'était prise à la rédaction. Rien n'est modifié ailleurs : ni les autres ADR, ni l'index (`README.md` de ce dossier, comme pour l'ADR 0008), ni la plateforme en service. Faisable n'est pas adopté.
 - **Date** : 2026-12-03, rédaction commencée à 23:09:23Z (`date -u`)
 - **Décideurs** : propriétaire du projet
 - **Cadrage** : [`poc/benchmarks/remplacant-go/README.md`](../../poc/benchmarks/remplacant-go/README.md) ; prédictions à part, [`predictions.md`](../../poc/benchmarks/remplacant-go/predictions.md)
@@ -149,3 +149,7 @@ Le propriétaire précise le but (mots tels quels dans l'additif du cadrage) : f
 - **Prix** : TOML, YAML et h1 ne sont plus à écrire *(corrigé à 00:05:08Z : aucune bibliothèque TOML ni YAML n'est choisie ni lue, N ; `encoding/json` accepte les clés en double, testé, donc ce refus reste à écrire ; licence de `spdx/tools-golang` lue : code sous Apache-2.0 ou GPL-2.0-or-later, au choix ; état consolidé : `poc/benchmarks/remplacant-go/etat-en-vigueur.md`)*. Reste le port de la pièce R (3 071 lignes, 19 lecteurs, 177 refus) et l'écriture de S et E.
 - **Nouvelle contrainte** : l'outil a ses propres dépendances. Il lui faut une fermeture contrôlée pour se construire hors réseau (`go.sum` et dossier `vendor/` relu, ou fermeture produite par la plateforme), sans dépendre de lui-même au premier passage.
 - **Toujours ouvert** : « comme le fait Hermeto » (résultat ou méthode) ; qui construit l'image ; « plus rapide » non mesuré.
+
+## Additif du 2026-12-04T00:07:24Z : option retenue
+
+**Décision du propriétaire** : « je valide », réponse à « Retenez-vous O3 en Go et validez-vous cet état ? ». Option **O3 en Go** retenue ; l'[état en vigueur](../../poc/benchmarks/remplacant-go/etat-en-vigueur.md) est validé ; le critère du 27/11 est levé par écrit pour ce remplaçant. `fermer.py` reste gelé et sert d'oracle ; Hermeto reste la référence et le repli en service. Le statut « Accepté » n'a pas été demandé : il reste à poser par le propriétaire. Questions 2 à 9 de l'état : ouvertes.
