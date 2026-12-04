@@ -153,3 +153,23 @@ Le propriétaire précise le but (mots tels quels dans l'additif du cadrage) : f
 ## Additif du 2026-12-04T00:07:24Z : option retenue
 
 **Décision du propriétaire** : « je valide », réponse à « Retenez-vous O3 en Go et validez-vous cet état ? ». Option **O3 en Go** retenue ; l'[état en vigueur](../../poc/benchmarks/remplacant-go/etat-en-vigueur.md) est validé ; le critère du 27/11 est levé par écrit pour ce remplaçant. `fermer.py` reste gelé et sert d'oracle ; Hermeto reste la référence et le repli en service. Le statut « Accepté » n'a pas été demandé : il reste à poser par le propriétaire. Questions 2 à 9 de l'état : ouvertes.
+
+## Additif du 2026-12-04T15:57:56Z : yarn 2+ exécuté au prefetch, sans commande tierce
+
+**Décisions du propriétaire** :
+- « Exécuter yarn », réponse à « Pour yarn 2+, on garde le refus ou on exécute yarn au prefetch comme Hermeto ? ». La
+  question faisait suite à deux mesures : yarn 4.18.0 refuse un registre `file:`, et un registre HTTP pendant la construction
+  est écarté.
+- « mais comme les autres gestionnaires de paquets il faut s'assurer de bloquer les commandes des paquets tiers ! »
+
+**Effet** : la règle « aucun gestionnaire de paquets exécuté » (règle de `fermer.py`, reprise par l'outil) cède pour ce seul
+type, au prefetch seulement. Ce qui l'encadre :
+- `fetch` reste inchangé : il vérifie les archives contre le registre, avec la somme du verrou « différée ».
+- yarn convertit ensuite lui-même ces archives en zips, et contrôle les sommes de `yarn.lock` (sha512 du zip : 619 sur 619,
+  mesuré à 15:5xZ).
+- yarn ne joint qu'un registre en boucle locale qui sert les fichiers recontrôlés, sur une copie jetable des sources.
+- Aucune commande de paquet tiers : refus avant yarn des protocoles `exec:`, git, http, `file:`, `portal:`, `link:`, des
+  greffons, de `yarnPath` et des clés de `.yarnrc.yml` hors liste blanche ; scripts, construction et contraintes coupés.
+- Des canaris établissent chaque protection, avec un témoin qui montre que le canari se déclenche quand elle est coupée.
+
+Statut inchangé : **Proposé**.
