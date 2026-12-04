@@ -50,7 +50,7 @@ Le relevé date du 28/10. Le doc 04 demande de le régénérer chaque trimestre.
 - **doc 02** ([architecture](../../../docs/02-architecture.md), ligne 171) : `sources/<projet>`, `git bundle` horodatés, « copie WORM en 2c ».
 - **Brique 01** ([README](../01-forgejo-sync/README.md)) :
   - ligne 57 : bundles et rapports doivent être archivés ensemble, car c'est le rapport qui fait foi pour l'état des refs ;
-  - ligne 93 : « [Ouvert] Signature des rapports et des bundles, puis archivage WORM (briques 09 et 15) ». Reste B de la 01 dans [docs/03](../../../docs/03-validation-briques.md), ligne 97.
+  - ligne 93 : « [Ouvert] Signature des rapports et des bundles, puis archivage WORM (briques 09 et 15) ». Reste B de la 01 dans [docs/03](../../../docs/03-validation-briques.md), ligne 98.
 
 ## Points qu'aucun document ne fixe
 

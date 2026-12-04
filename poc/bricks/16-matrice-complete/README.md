@@ -1,0 +1,83 @@
+# Brique 16 : matrice complète (cadrage à sec, ouverte le 04/12/2026)
+
+Seuil (README racine, ligne 136) : « debian-12, ubuntu-24.04, alma-9, centos-stream-10 ; EL8 documenté ». Estimation : 4 pw (règle des 2× : 8 pw).
+
+## Ouverture
+
+Ouverte le 04/12/2026 sur « Brique 16 (Recommandé) », verbatim. C'est la réponse du propriétaire, reçue à 2026-12-04T22:00:45Z (heure du message dans le journal de la session, tronquée à la seconde), à la question « Quel chantier ouvre-t-on après la brique 15 ? (Le choix ne vaut que la préparation à sec : aucun téléchargement, aucune VM touchée.) ».
+
+Choix proposés :
+- la 16, recommandée, avec une recommandation relue par le conseiller ;
+- le chantier « une seule VM », avec son prix (README de la 15, ligne 191).
+
+La 13b est restée hors des choix, car elle est en attente sur la parole du propriétaire.
+
+Cette réponse choisit la brique et un **cadrage à sec**, rien de plus. Elle ne vaut :
+
+- ni téléchargement, ni requête externe ;
+- ni installation ;
+- ni VM, ni action sur une VM ;
+- ni pod, ni Job dans le cluster ;
+- ni signature ;
+- ni écriture dans le vrai Zot ;
+- ni mise en service.
+
+Elle ne tranche aucun des points ouverts plus bas. Le chantier « une seule VM » n'est ni retenu ni abandonné ; s'il vient après la 16, il devra aussi réécrire les cibles de la 16.
+
+Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que la règle des 2× puisse être jugée.
+
+## Le seuil à la lettre, face à l'existant (lu, non mesuré ici)
+
+| Seuil | État lu sur cette branche | Source |
+|---|---|---|
+| Exigence B8 | « Bit-identique sur rocky-9 et debian-13 (2b-2), puis debian-12, ubuntu-24.04, alma-9 et centos-stream-10 (2c). Signés en OpenPGP avec attestation de lien ». Briques citées : 05, 06, 09, 16 | [docs/01](../../../docs/01-exigences.md), ligne 17 |
+| rocky-9 et debian-13 | **Faits en 2b-2.** rpm par mock dans un pod Kata (brique 05, close le 24/11) ; deb par sbuild et mmdebstrap (brique 06, close le 19/11) ; signature OpenPGP et attestation de lien (brique 09, close le 19/11) | [docs/03](../../../docs/03-validation-briques.md), lignes 29 à 31 |
+| debian-12, ubuntu-24.04, alma-9, centos-stream-10 | **Aucun build.** Aucun dossier, aucune image de base, aucune fermeture dans le dépôt | — |
+| « EL8 documenté » | **Non défini.** Le doc 00 conclut que « EL8 sera reproductible « au mieux » » (macros de reproductibilité de rpm absentes en 4.14) ; B1 dit « EL8 au mieux, avec les écarts documentés ». Ce que « documenté » demande (une lecture, ou un build avec ses écarts mesurés) n'est écrit nulle part | [doc 00](../../../docs/00-etude-existant.md), lignes 194 à 200 ; [docs/01](../../../docs/01-exigences.md), ligne 10 |
+| Porte | B6 : la porte bloque la « non-reproductibilité hors EL8 » ; le doc 02 dit qu'EL8 « n'est pas mis automatiquement à 0 » | [docs/01](../../../docs/01-exigences.md), ligne 15 ; [doc 02](../../../docs/02-architecture.md), ligne 208 |
+
+## Ce que les briques closes laissent à la 16 (lu, non adopté)
+
+- **Sources de paquets** : l'[ADR 0002](../../../docs/adr/0002-snapshots-distro.md) couvre **Rocky 9.7 seulement** (ligne 57) : « Alma, CentOS Stream, Debian et Ubuntu ne sont pas couverts ». Le deb se résout contre un instantané daté de `snapshot.debian.org`, puis seule la fermeture compte (ligne 17).
+- **AlmaLinux** : écartée de la brique 05 « faute de verdict dans docs/04 » ([ADR 0001](../../../docs/adr/0001-runtime-isolation.md), ligne 344).
+- **Signature** : la brique 09 note que les cibles 2c ont leurs propres vérificateurs (rpm-sequoia, gpgv, apt 2.x), non relevés ([README de la 09](../09-openpgp-signing/README.md), ligne 147).
+- **Images de base** : le doc 04 n'a d'entrée que pour les images Rocky et Debian (lignes 78, 194 et 195), toutes deux sans signature trouvée.
+- **Phase 4** : la matrice complète revient sur le projet réel, Traefik (README racine, ligne 105). La 16 porte sur sample-app, comme les 05 et 06 ; c'est une lecture de la session, non écrite.
+
+## Points qu'aucun document ne fixe
+
+Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose aucun seuil.
+
+1. **Ressources : la matrice tient-elle sur le laptop ?** Rien ne le montre encore. Lu sur l'hôte le 04/12 : 16 processeurs, 61 Go de mémoire, dont 11 Go disponibles. Lu à la fin de la 15 : 8,85 Go libres sur `/` de `sc-stockage`. Quatre cibles ajoutent quatre images de base, quatre fermetures et leurs archives dans Zot. Le premier déblocage à proposer, s'il en faut un, est la purge des images laissées par la 15 (environ 4,46 Go, sudo sur la VM), pas une refonte des VM.
+2. **Verdicts du doc 04** pour ce que la 16 introduit : distributions et images de base d'AlmaLinux, de CentOS Stream, d'Ubuntu et de Debian 12, et leurs outils s'ils diffèrent de ceux de la 05 et de la 06. Un projet sans entrée ne sert pas avant un verdict du propriétaire.
+3. **Sources de paquets par cible** : instantanés ou dépôts versionnés pour Debian 12, Ubuntu 24.04, AlmaLinux 9 et CentOS Stream 10. Leur forme, leur durée de conservation et leurs signatures ne sont pas lues. CentOS Stream est une distribution continue : ce qu'on y fige est à dire.
+4. **Ce qui est construit** : sample-app en rpm et en deb, sur le modèle des 05 et 06, et la chaîne Go de chaque cible (Go de la distribution, ou Go amont comme les 07c et 07d).
+5. **« Bit-identique »** : deux builds par cible, comme pour les 05 et 06, ou davantage (rejeu indépendant de la 10).
+6. **« EL8 documenté »** : une lecture des écarts, ou un build EL8 avec ses écarts mesurés. Quelle distribution EL8, et sous quel verdict du doc 04.
+7. **Signature et lien** : rpm, deb et dépôts signés comme à la 09, avec les vérificateurs propres à chaque cible.
+8. **Audit dans Grafana** : les builds de chaque cible doivent y être consultables (exigence du propriétaire).
+9. **ADR** : aucun ADR n'est attaché à la 16 dans l'index ; un additif à l'ADR 0002 (sources) ou à l'ADR 0001 (isolation des builds) sera peut-être nécessaire.
+
+**La porte reste hors de cette brique.**
+
+## Accords nommés que la suite demandera
+
+Chaque étape fera l'objet d'une question à part :
+
+- requêtes externes (relevés de santé, lectures aux tags, instantanés) ;
+- téléchargement des images de base et des paquets ;
+- toute installation, toute action sur une VM (purge comprise) ;
+- pods et Jobs dans le cluster ;
+- signature avec une clé du PoC ;
+- écriture dans le vrai Zot ;
+- mise en service.
+
+## J1 proposé (non lancé) : relevé à distance, en lecture seule
+
+Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus.
+
+1. **Santé** des projets sans entrée au doc 04 : images de base d'AlmaLinux, de CentOS Stream et d'Ubuntu, `tools/health/scorecard.sh` (`api.securityscorecards.dev`) et `gh api` (releases, dernier commit, SECURITY.md, signatures).
+2. **Sources** : forme des instantanés ou des dépôts versionnés de chaque cible, leurs signatures et leur durée de conservation, lues dans la documentation.
+3. **Images de base** : digests, signatures et attestations, par `cosign tree` comme au doc 04, lignes 194 et 195.
+
+Hôtes : `api.securityscorecards.dev` et `api.github.com`, et ceux de chaque distribution, à nommer un par un dans la question de J1. Les points 1 à 9 restent ouverts. Ils se tranchent après J1, avec le propriétaire, en commençant par le point 1.

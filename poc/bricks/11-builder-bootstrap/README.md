@@ -46,7 +46,7 @@ Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que 
   - ligne 1027 : Node hors de la chaîne ;
   - ligne 1724 : `ec`, binaire de release vérifié par son empreinte seulement.
 - **19**, [README](../19-observabilite/README.md), ligne 96 : Alertmanager v0.34.2, sans signature ni attestation.
-- **docs/03**, lignes 64 et 147 : renvois de la 03 et de la 04 (numéros recalés le 03/12/2026, après l'insertion des lignes de la 13b et de la 17 ; 61 et 144 avant ; puis le 04/12/2026, après celle de la 15 ; 63 et 146 avant).
+- **docs/03**, lignes 65 et 148 : renvois de la 03 et de la 04 (numéros recalés le 03/12/2026, après l'insertion des lignes de la 13b et de la 17 ; 61 et 144 avant ; puis le 04/12/2026, après celle de la 15 ; 63 et 146 avant ; puis le 04/12/2026, après celle de la 16 ; 64 et 147 avant).
 
 Aucun de ces renvois n'est dans le seuil écrit de la 11, sauf les images citées. Les inclure ou non est une décision du propriétaire.
 
