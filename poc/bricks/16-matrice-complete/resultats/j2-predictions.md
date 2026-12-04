@@ -107,3 +107,14 @@ Une empreinte ne vaut que si elle vient d'une autre source que la clé.
 - La vérification par les outils des cibles (`sqv`, rpm-sequoia).
 - Les poches de sécurité, et ce qui se fige pour AlmaLinux et CentOS Stream (point 3).
 - Les verdicts du doc 04 (point 2), et la question « image de base épinglée ou base reconstruite » (doc 04, ligne 223).
+
+## Résultats de la part A (passage du 04/12/2026, 22:44:38Z, code 0)
+
+Script [`j2-locale.sh`](../j2-locale.sh), commité avant le passage (`7d191efd`) ; journal : [`j2-locale.log`](j2-locale.log).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| Q1 | **Tenue** | `VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C`, du 25/04/2024, code 0. Le trousseau de l'hôte porte trois clés principales, dont celle-ci |
+| Q2 | **Tenue** | Une ligne changée (`Date`) : `BADSIG 871920D1991BC93C`, code 1 |
+
+Ce que cela établit : l'`InRelease` de noble gardé par J1 est signé par une clé que le trousseau de l'hôte connaît, et `gpgv` refuse une copie altérée. L'ancre reste le paquet `ubuntu-keyring` de l'hôte, pas une source indépendante. La part B n'est pas lancée.

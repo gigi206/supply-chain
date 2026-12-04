@@ -1,0 +1,14 @@
+# j2-locale.sh, 2026-12-04T22:44:38Z
+trousseau : ubuntu-keyring 2023.11.28.1build1, sha256 80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31
+empreintes du trousseau (champ fpr des clés principales) :
+  790BC7277767219C42C86F933B4FE6ACC0B21F32
+  843938DF228D22F7B3742BC0D94AA3F0EFE21092
+  F6ECB3762474EDA9D21B7022871920D1991BC93C
+## A1 : ubuntu2404-InRelease (sha256 cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0)
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2024-04-25 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+  code de gpgv : 0
+## A2 : copie altérée (ligne Date du message signé modifiée)
+  lignes différentes : 1
+  BADSIG 871920D1991BC93C
+  code de gpgv : 1
+# fin, 2026-12-04T22:44:38Z
