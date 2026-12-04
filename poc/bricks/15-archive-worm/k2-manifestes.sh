@@ -87,7 +87,8 @@ etape_controler() {
   echo "## N2 : limites"
   verdict "conteneurs de l'opérateur sans limite de CPU ou de mémoire" "$(yq -N 'select(.kind == "Deployment") | .spec.template.spec.containers[] | select((.resources.limits.cpu == null) or (.resources.limits.memory == null)) | .name' "$K/operator.yaml" | wc -l)" 0
   verdict "clés de ressources du cluster sans limite de CPU ou de mémoire" "$(yq -N 'select(.kind == "CephCluster") | .spec.resources | to_entries[] | select((.value.limits.cpu == null) or (.value.limits.memory == null)) | .key' "$K/cluster.yaml" | wc -l)" 0
-  verdict "passerelle sans limite de CPU ou de mémoire" "$(yq -N 'select(.kind == "CephObjectStore") | .spec.gateway.resources | select((.limits.cpu == null) or (.limits.memory == null)) | "x"' "$K/objectstore.yaml" | wc -l)" 0
+  verdict "passerelle sans limite de CPU ou de mémoire" "$(yq -N 'select(.kind == "CephObjectStore" and ((.spec.gateway.resources.limits.cpu == null) or (.spec.gateway.resources.limits.memory == null))) | .metadata.name' "$K/objectstore.yaml" | wc -l)" 0
+  # passage 1 : l'expression finissait par une chaîne littérale, imprimée par yq pour chacun des 3 documents (faux KO)
   echo "## N3 : somme des limites de mémoire des pods permanents (opérateur, mon, mgr, osd, passerelle)"
   { yq -N 'select(.kind == "Deployment") | "opérateur " + .spec.template.spec.containers[0].resources.limits.memory' "$K/operator.yaml"
     yq -N 'select(.kind == "CephCluster") | .spec.resources | to_entries[] | select(.key == "mon" or .key == "mgr" or .key == "osd") | .key + " " + .value.limits.memory' "$K/cluster.yaml"

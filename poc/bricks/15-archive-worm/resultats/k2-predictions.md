@@ -42,3 +42,23 @@ Paramètres par défaut : image de Rook `sc-stockage.poc.test:5000/amont/rook/ce
 - Pod Security (étiquette `privileged`) : non évaluée hors du cluster.
 - Le nom du disque, connu après K4 ; le nom d'hôte du nœud (`kubernetes.io/hostname`), supposé égal à `sc-stockage`, non relu.
 - Les 2 referrers de l'index de Rook (à lire avant K3, sur accord nommé).
+
+## Résultats (passage de 2026-12-04T19:39:19Z à 19:39:23Z ; étape `controler` repassée de 19:39:51Z à 19:39:52Z)
+
+Journaux : [`deriver`](k2-deriver.log), [`controler`](k2-controler.log) (premier passage gardé : [`k2-controler-passage1.log`](k2-controler-passage1.log)), [`kyverno`](k2-kyverno.log), par [`k2-manifestes.sh`](../k2-manifestes.sh), commité avant le passage (`529be1f0`). Rien n'est sorti de l'hôte. yq v4.54.3 (hors `mise.toml`, comme pour `m4a.sh` de la 05), Kyverno 1.19.2.
+
+**Faux KO au premier passage, défaut du script** : le contrôle des limites de la passerelle finissait par une chaîne littérale, que yq imprime pour chacun des trois documents d'`objectstore.yaml` (3 au lieu de 0) ; les limites sont bien posées (`500m`, `512Mi`). Expression corrigée, étape `controler` repassée seule : 0 contrôle en échec.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| N1 | **Tenue** | Deux images seulement, `…/amont/rook/ceph@sha256:3956e9b9…` et `…/amont/ceph/ceph@sha256:4337ac8a…` ; aucun autre nom de registre dans `operator.yaml` rendu ; objets `csi.ceph.io` : 0 |
+| N2 | **Tenue** (après correction du script) | Opérateur, 8 clés de ressources du cluster et passerelle : limites de CPU et de mémoire partout |
+| N3 | **Tenue** | Opérateur 384 Mio, moniteur 512, gestionnaire 512, OSD 1 280, passerelle 512 : **3 200 Mio (3,12 Gio)**, sous les 4 156 Mio disponibles de K1 (qui comptent le cache) |
+| N4 | **Tenue** | 28 objets à espace, tous dans `rook-ceph` |
+| N5 | **Tenue** | Pod de l'opérateur : `images-zot-par-digest`, `limites-obligatoires` et la règle du compte `default` passent ; la variante de `pods-isolation` ne s'applique pas à lui (espace exclu) |
+| N6 | **Tenue** | Témoin privilégié à `hostPath` dans `autre` : refusé par la politique d'origine et par la variante |
+| N7 | **Tenue** | Témoin dans `rook-ceph` : refusé par la politique d'origine ; **la variante ne s'applique pas** (« pass: 0, fail: 0, warn: 0, error: 0, skip: 0 »). Même résultat avec ou sans fichier de valeurs : le CLI lit l'espace depuis le pod |
+
+**Inventaire pour le retrait de J7** : 36 objets de portée cluster (21 CRD, dont 2 du groupe `objectbucket.io` ; 8 ClusterRole ; 6 ClusterRoleBinding ; l'espace), plus les finaliseurs des ressources de Rook, `/var/lib/rook` et le disque sur le nœud.
+
+**Ce que ces résultats ne disent pas** : le CLI n'est pas le webhook en service ; les pods créés par l'opérateur ne sont pas évalués ; Pod Security n'est pas évaluée. Le témoin d'admission du début de K5 reste le contrôle réel.

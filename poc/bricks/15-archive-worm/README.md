@@ -214,6 +214,18 @@ Après « Rook (Recommandé) » (2026-12-04T16:47:57Z). Chaque jalon demandera s
 - K2 : l'essai à blanc côté serveur admet l'espace, l'opérateur et les ressources, **pas les pods que l'opérateur créera** ; K5 s'arrêtera au premier refus. *Corrigé le 04/12 (« K2 recadré ») : il n'admettrait même pas les ressources de Rook, faute de CRD et d'espace.*
 - Les objets posés à K5 sont hors du rejeu de zéro.
 
+## K2 recadré, puis fait sur l'hôte (04/12/2026)
+
+Après « rook-ceph (Recommandé) » (2026-12-04T19:30:50Z), préparation à sec seulement. **Recadrage, sur relecture du conseiller** : l'essai à blanc côté serveur prévu à K2 ne testerait presque rien, puisque ni les CRD `ceph.rook.io` ni l'espace `rook-ceph` n'existent (K1) et qu'un Deployment à blanc ne fait pas passer ses pods par l'admission. K2 devient un jalon sur l'hôte seul ; **le vrai témoin d'admission passe au début de K5** (un pod privilégié à `hostPath` admis à blanc dans `rook-ceph`, refusé dans un autre espace, une fois l'espace et l'exclusion posés sous accord).
+
+**Lu en local avant K2** (fichiers du dépôt, pas les objets en service) : `limites-obligatoires` ne vise que `containers` (pas les conteneurs d'initialisation) ; `images-zot-par-digest` vise aussi les conteneurs d'initialisation ; les trois politiques natives visent les requêtes de jetons de comptes de service, les webhooks de Triggers et les contrôleurs de Tekton hors de `builds`, pas les pods de Rook. Code de Rook gardé : outre `privileged` et `hostPath`, capacité `MKNOD` (conteneur `blockdevmapper`), `hostIPC` pour un disque chiffré, `hostNetwork` si le réseau du cluster est l'hôte ; l'exclusion de `pods-isolation` ouvre donc toute la politique dans l'espace. *Lu, non proposé* : l'opérateur a un réglage `ROOK_CEPH_ALLOW_LOOP_DEVICES` (`false` dans l'exemple) qui accepterait un périphérique de boucle au lieu d'un disque ajouté à la VM.
+
+**Correction de la recommandation** : « le retrait est la suppression d'un espace » est trop court. Restent aussi 21 CRD, 8 ClusterRole, 6 ClusterRoleBinding (inventaire de K2), les finaliseurs des ressources de Rook, `/var/lib/rook` et le disque sur le nœud. Le choix n'en change pas : ce coût serait le même dans `kube-system`.
+
+**K2 fait** ([prédictions et résultats](resultats/k2-predictions.md), N1 à N7 tenues ; script [`k2-manifestes.sh`](k2-manifestes.sh) commité avant le passage, `529be1f0`) : `crds`, `common` et `operator` de Rook tirés des blobs gardés (empreintes conformes) et modifiés par `yq`, rendus hors git ; nos manifestes [`rook/cluster.yaml`](rook/cluster.yaml) et [`rook/objectstore.yaml`](rook/objectstore.yaml). Deux images seulement, dans Zot par digest ; objets CSI retirés ; tout épinglé sur `zone=stockage` ; limites partout ; **3 200 Mio de limites** pour les pods permanents, sous les 4 156 Mio disponibles de K1. Dans le CLI de Kyverno, la variante de `pods-isolation` (sélecteur `NotIn [rook-ceph]`, tirée d'`admission.yaml` sans le modifier) refuse le témoin privilégié ailleurs et ne s'applique pas dans `rook-ceph`. Un faux KO du script au premier passage (limites de la passerelle), corrigé et repassé, premier journal gardé. Paramètres restant à fixer : le disque (après K4), les digests dans Zot (à confirmer à K3), le nom d'hôte du nœud (non relu).
+
+**Suite** : lire les 2 referrers de l'index de Rook (accord nommé, `docker.io`), avant K3.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
