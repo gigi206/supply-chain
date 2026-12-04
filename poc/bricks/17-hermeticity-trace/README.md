@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec ; J8 fait : schéma du prédicat relevé ; J9 fait : événements et sujet de l'essai, parent juste après l'agent)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec ; J8 fait : schéma du prédicat relevé ; J9 fait : événements et sujet de l'essai, parent juste après l'agent ; convertisseur écrit et éprouvé, rien de signé)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -415,6 +415,25 @@ Passage le 04/12 de 11:14:03Z à 11:16:07Z, quatre étapes au code 0, par [`j9-p
 *Retouche après relecture du conseiller (après le commit `b6f7d581`)* : la lecture pour Tekton était à l'envers (la commande d'une étape aurait un parent faux, pas juste) ; « né avant l'agent » précisé en « avant que l'agent soit prêt », avec les heures de début des conteneurs lues dans le relevé gardé.
 
 **Suite de la voie 1** : le convertisseur, écrit sur les champs de J8 et éprouvé sur ces 52 événements (local, sans accord) ; puis J10 (additif « proposé » à l'ADR 0003, clé `trace`) et J11 (signature), chacun à son accord.
+
+## Convertisseur : événements de J9 vers `runtime-trace` v0.2 (local, sans accord, rien de signé)
+
+Passage le 04/12 à 11:21:14Z, au code 0 ([journal](resultats/conversion.log)), par [`conversion.sh`](conversion.sh) et [`trace_predicat.py`](trace_predicat.py). Les deux scripts et leurs [prédictions](resultats/conversion-predictions.md) ont été commités avant le passage (`c4a6ad3a`). **C1 à C9 tenues.**
+
+- **Forme** : le prédicat seul, comme le `scan.json` de l'étape `attester` de [`scanner.sh`](../07a-sbom-grype/politique/scanner.sh). `cosign attest-blob --predicate` construira l'énoncé, avec le sujet passé par digest.
+- **Contenu** ([`j9-predicat.json`](resultats/j9-predicat.json), 6 136 octets, sha256 `d54f082b…`) :
+  - les sept champs requis ;
+  - 17 exécutions (8 `date`, 6 `busybox`, 1 `sh`, 2 `sleep`) et 2 connexions (127.0.0.1, port 9, `tcp`), seulement celles du conteneur témoin : 19 événements gardés sur 52, comptes inscrits dans une extension de `metadata` ;
+  - les heures du témoin et la politique (`j9-connect`, `6671bafd…`).
+- **Parent** : il n'est gardé que si son exécution est observée dans le même conteneur. C'est le cas pour 8 entrées, toutes filles du shell fils. Les 9 autres portent « non observé », dont le marqueur A, le `nc` A et l'exécution du shell fils. Aucun parent connu pour faux n'est écrit.
+- **Déterminisme** : deux passages donnent les mêmes octets.
+- **Sujet archivé** : [`j9-sujet.txt`](resultats/j9-sujet.txt) (sha256 `3c1d9f28…`). La vérification de l'enveloppe restera rejouable une fois le cache effacé.
+- **Valeurs proposées, non décidées** (elles seront montrées dans la question de signature) :
+  - `hostID` : `https://supply-chain.example/poc/sc-build/kata-essai` ;
+  - `type` : `https://supply-chain.example/runtime-trace/essai/v1` ;
+  - `event` : `urn:uuid:` suivi de l'UID du pod.
+
+**Préalable de J10, relevé** : [`tools/secrets-depot.sh`](../../../tools/secrets-depot.sh) énumère nommément les dossiers de secrets (08, 10, 09, 07d, 07a). Un dossier `17/secrets` pour le secret de la clé `trace` devra y entrer avant la création du secret.
 
 ## Décisions
 

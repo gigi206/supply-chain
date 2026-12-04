@@ -1,0 +1,31 @@
+# conversion.sh, 2026-12-04T11:21:14Z
+entrées : événements sha256 c4fd71ef50bd6568f35396ad07ef1846f7d496162aa2a4784ba401a58b111dc9, sujet sha256 3c1d9f283e15e2b8bcc9759adb34523f412e2d8ca78e9c173d4bb514d95e6549
+OK   événements égaux à ceux de J9
+politique : sha256 6671bafd6bacac43706d98a1d48e807c37dcb3197aa0855df2a50d1e490c3a83 (journal de mesure de J9)
+prédicat : 6136 octets, sha256 d54f082b1228027f68432a0f78a738fc786a792744c20c67ca9b61fcf9236ff7
+OK   C7 deux passages, mêmes octets
+OK   C1 sept champs requis et deux listes non vides
+C2 exécutions gardées : 17 ; par binaire : /bin/busybox 6 ; /bin/date 8 ; /bin/sh 1 ; /bin/sleep 2 ; 
+   connexions gardées : 2 ; filtre : {"conteneur":"temoin","evenementsGardes":19,"evenementsVus":52,"prefixesDocker":["870dc528b1e33d48d491158e1e01c40"]}
+OK   C2 15 à 19 exécutions, 2 connexions
+C3 parents gardés : 8 ; non observés : 9
+    /bin/date -u +%H:%M:%S ← /bin/sh (PID 248)
+    /bin/date +%s ← /bin/sh (PID 248)
+    /bin/busybox echo J9B1796382896 ← /bin/sh (PID 248)
+    /bin/date -u +%H:%M:%S ← /bin/sh (PID 248)
+    /bin/busybox tee /travail/j9-sujet.tx ← /bin/sh (PID 248)
+    /bin/busybox sha256sum /travail/j9-su ← /bin/sh (PID 248)
+    /bin/busybox nc -w 1 127.0.0.1 9 ← /bin/sh (PID 248)
+    /bin/date -u +%H:%M:%S ← /bin/sh (PID 248)
+OK   C3 8 parents gardés, tous /bin/sh
+OK   C3 marqueur A, nc A et shell fils sans parent gardé
+C4 réseau : [{"ip":"127.0.0.1","port":9,"protocol":"tcp","binaire":"/bin/busybox","parent":"non observé"},{"ip":"127.0.0.1","port":9,"protocol":"tcp","binaire":"/bin/busybox","parent":"/bin/sh"}]
+OK   C4 deux entrées 127.0.0.1:9 tcp
+C5 métadonnées : {"buildStartedOn":"2026-12-04T11:14:51Z","buildFinishedOn":"2026-12-04T11:14:56Z"}
+OK   C5 heures du témoin et 52 événements vus
+C6 configSource : {"digest":{"sha256":"6671bafd6bacac43706d98a1d48e807c37dcb3197aa0855df2a50d1e490c3a83"},"name":"j9-connect"}
+OK   C6 nom j9-connect et sha256 du journal
+monitoredProcess : {"event":"urn:uuid:33eadf00-857a-472a-b782-2565b52da287","hostID":"https://supply-chain.example/poc/sc-build/kata-essai","type":"https://supply-chain.example/runtime-trace/essai/v1"}
+OK   C8 sujet archivé, sha256 de J9
+dossier de travail effacé : oui ; sorties : resultats/j9-predicat.json, resultats/j9-sujet.txt
+# fin (code 0), 2026-12-04T11:21:14Z

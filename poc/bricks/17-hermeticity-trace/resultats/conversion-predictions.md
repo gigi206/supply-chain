@@ -20,3 +20,7 @@
 | C7 | Deux passages donnent les mêmes octets | sortie triée |
 | C8 | Le sujet archivé (`resultats/j9-sujet.txt`) a le sha256 `3c1d9f28…` du relevé de J9 | J9, S8 |
 | C9 | `tools/secrets-depot.sh` ne trouve rien dans le prédicat ni dans le sujet | contenu anodin |
+
+## Résultats (passage du 04/12/2026, 11:21:14Z, code 0)
+
+C1 à C8 tenues au [journal](conversion.log) : 17 exécutions (dont 2 `sleep`), 2 connexions, 19 événements gardés sur 52, 8 parents gardés (tous `/bin/sh`, PID 248) et 9 « non observé », deux passages aux mêmes octets, sujet `3c1d9f28…`. C9 tenue : `tools/secrets-depot.sh` ne trouve rien (contrôle avant le commit des sorties).
