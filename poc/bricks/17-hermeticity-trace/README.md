@@ -476,7 +476,7 @@ Passage le 04/12 de 12:51:00Z à 12:51:47Z, quatre étapes au code 0, par [`j10-
 - **Audit** : le fichier d'audit du pod cite la clé (16 lignes), la signature (2) et la politique (33). Au premier passage, la requête de G2 (`{job=~".+"}`) rendait zéro dans Loki, et j'en avais conclu à une absence. Le [complément](resultats/j10-audit-2.log) montre que ce sélecteur ne voit aucune ligne du pod : sous `{espace="openbao", pod="openbao-0"}`, Loki compte 16, 2 et 33 lignes, les comptes du fichier. **L'audit de `trace` est consultable dans Grafana.** La réserve de `lien` (G2) vient de la même requête : elle pourrait être un effet du sélecteur (lu, non mesuré), et c'est à toi de dire si on la requalifie.
 - **Effort au 04/12 à 12:55:24Z** : 8 h 34 min 43 s au [chrono](resultats/chrono.tsv), pour 1,5 pw estimées, avec la règle de la section « Effort » (un seul écart exclu, la nuit du 04/12 de 00:06:06Z à 08:18:29Z). Ce total compte deux attentes de réponse de moins d'une heure. Aucune conversion des pw en heures n'est lue.
 - **Échéance du secret** : 2026-12-07T12:51:09Z. Passé cette date, J11 demanderait un nouveau secret, donc un nouvel accord.
-- **Suite** : J11, la signature du prédicat par `cosign attest-blob --key hashivault://trace`, puis la révocation du secret et la suppression de la clé, sur accord. Les prédictions de J11 seront écrites avant la question.
+- **Suite** : J11, la signature du prédicat par `cosign attest-blob --key hashivault://trace`, puis la révocation du secret et la suppression de la clé, sur accord. Les prédictions de J11 sont écrites avant la question ([`j11-predictions.md`](resultats/j11-predictions.md), U1 à U15, conditionnelles aux valeurs de `hostID`, `type` et `event`).
 
 ## Décisions
 
