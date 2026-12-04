@@ -1033,3 +1033,27 @@ Les lanceurs :
 - **Jugés au CLI** : les règles natives (passe A), et les manifestes face à Kyverno et à Pod Security (passe B1).
 - **Lus, non jugés** : les politiques de Cilium, Zot et OpenBao (passe B2), et le tri de cette passe.
 - **Liste des écarts** : dans l'ADR, au paragraphe du jalon 1c, complétée par cette passe.
+
+**Additif du 04/12/2026 (13:10:40 UTC), après la relecture du conseiller.** Le seuil et les neuf décomptes de la classe `fenetre` ne changent pas. Une fenêtre permanente s'y ajoute, hors des scripts.
+- **Passage 4 : relevés de flux de Cilium.** Le motif F2 ne prenait de `cilium-dbg` que cinq sous-commandes (`endpoint`, `policy`, `bpf`, `identity`, `service`), et non `cilium-dbg` entier comme le dit la section. `monitor`, `metrics` et `status` sont ajoutés. Cela donne 21 lignes de plus, soit 252 en tout, dans 28 des 59 fichiers cherchés ([`passe-c-4.log`](resultats/passe-c-4.log), [`passe-c-lignes-4.tsv`](resultats/passe-c-lignes-4.tsv) ; couverture : 0 écart). Aucune de ces lignes n'est une assertion sur les flux de tout le cluster :
+  - **verdicts et refus des trois agents** (`h3_releve`, `flux`, étapes ponctuelles) : résumés et imprimés. Les flux d'Argo y apparaîtraient ;
+  - **compteurs de refus par nœud** (`refus_agent`, H6) : imprimés ;
+  - **les autres lignes** lisent l'état, Hubble ou le chiffrement d'agents nommés. C'est le cas de `redemarrer.sh` (tâche de `mise`), qui attend l'état OK.
+
+  `h4_bloque`, étape du rejeu, est lu en entier (l. 340-355). Il ne fait aucune lecture de tout le cluster en propre : il rejoue le test 6 de `preuves.sh`, déjà trié.
+- **Une alerte compte les refus de tout le cluster, sans lanceur.** `KyvernoRefusAnormaux` (`alertes.yml` de la 19, A5) se déclenche au-delà de cinq refus d'admission de Kyverno en cinq minutes, tous espaces confondus.
+  - Les refus des règles Kyverno d'Argo (`zone-build-argo`, `zone-confiance` élargie) y comptent. Ceux de ses six règles natives n'y comptent pas, puisqu'elles ne passent pas par Kyverno.
+  - Des témoins négatifs de ces règles, joués dans le service au jalon 3, la déclencheraient donc au-delà de ce seuil.
+  - Des 18 alertes de ce fichier, lues par leur expression seulement, c'est la seule qui compte des refus ou des événements de tout le cluster. `EvenementsMuets` guette l'absence d'événements, qu'Argo ne peut que contredire. `DisqueStockagePlein` suit le disque de sc-stockage, que `argo/**` remplirait aussi.
+  - La 19 reste hors du tri : cette lecture s'y ajoute sans le compléter.
+- **`sortie-builds.sh`, `construction.sh` et `selecteurs.jq` ne lisent pas à l'échelle du cluster**, contrairement à ce que prévoyait la préparation de cette passe.
+  - Les deux scripts ne lisent les politiques que dans `builds` (`sortie-builds.sh`, l. 78 ; `construction.sh`, l. 318 et 326). `selecteurs.jq` évalue seulement ce qu'on lui donne.
+  - Conséquence pour D5 : leurs invariants d'union s'arrêtent à `builds`. Aucun ne verrait que la politique de `builds-argo` ouvre le DNS, Zot et Forgejo à `construire`.
+- **Fichiers sans occurrence (31 sur 59)** :
+  - lu en entier : `selecteurs.jq` ;
+  - lu pour ses appels à l'API : `sortie-builds.sh` (lectures de politiques, étape `rejeu`) ;
+  - cherchés (`kubectl`, `ssh`, `curl`), sans lecture du cluster trouvée : `sante-reseau.sh`, `sante-veille.sh` et `fuites.sh` ;
+  - les autres ne sont pas ouverts : le motif seul les écarte.
+- **Comptes d'Argo.** Les cinq `Role` sont dans `builds-argo` (quatre) et dans `argo` (un), aucun dans `kube-system` ni dans `builds`. Les cinq `RoleBinding` les lient aux comptes d'Argo. Six rangées du tri de la classe `tenu` (neuf lignes) reposent sur ce point.
+- **PB3 et PB4.** Leurs verdicts sont dans la table des verdicts de B1 (« Tenue », [`kyverno-service-1.log`](resultats/kyverno-service-1.log)), et non dans les lignes de prédiction.
+- **Chiffres de l'ADR.** « 231 lignes dans 59 scripts » y devient « 252 lignes dans 28 des 59 scripts cherchés ».

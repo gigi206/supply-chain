@@ -30,10 +30,12 @@ TYPES = (r"ns|namespaces?|nodes?|clusterroles?|clusterrolebindings?|crds?|custom
 F1 = re.compile(r"(\s-A(\s|$|\x27|\")|--all-namespaces|\bget\s+(-o\s+\S+\s+)?(" + TYPES + r")\b|can-i\s+--list|"
                 r"--raw\s+\S*/api/v1/(pods|namespaces|nodes)\b)")
 F2 = re.compile(r"(\bcrictl\s+(ps|pods|images|inspect)|\bctr\b.*\b(containers|images|tasks)\s+(ls|list)|hubble\s+observe|"
-                r"cilium(-dbg)?\s+(endpoint|policy|bpf|identity|service)\s|\btcpdump\b)")
+                r"cilium(-dbg)?\s+(endpoint|policy|bpf|identity|service|monitor|metrics|status)\b|\btcpdump\b)")
+# Passages 1 à 3 : cilium(-dbg) suivi des cinq premières sous-commandes seulement ; monitor, metrics et status ajoutés au passage 4.
 F3 = re.compile(r"(audit_api|audit\.log|logcli|loki/api|query_range|\{namespace=~)")
 TABLEAU = re.compile(r"^\s*(local\s+|declare\s+)-A\s")
 IPV4 = re.compile(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b")
+PRIVE = re.compile(r"(10|192\\?\.168|172\\?\.(1[6-9]|2\d|3[01]))\\?\.[0-9\\.\[\]+*]+")   # plages privées écrites en expression (points échappés)
 
 
 def git(*a):
@@ -49,7 +51,7 @@ def recherche():
         for n, t in enumerate(git("show", f"{REV}:{f}").splitlines(), 1):
             fam = "".join(k for k, r in (("F1", F1), ("F2", F2), ("F3", F3)) if r.search(t))
             if fam and not TABLEAU.match(t):
-                lignes.append((f.removeprefix("poc/bricks/"), n, fam, IPV4.sub("<IP>", t.strip())[:220]))
+                lignes.append((f.removeprefix("poc/bricks/"), n, fam, PRIVE.sub("<IP>", IPV4.sub("<IP>", t.strip()))[:220]))
     return fichiers, lignes
 
 

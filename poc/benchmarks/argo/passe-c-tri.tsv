@@ -107,3 +107,13 @@ fichier	lignes	etape	lanceur	classe	motif
 08-trust-plane/tekton.sh	131,192,201	builds_privilegie, etape_installer	rejeu	nomme	espace, CRD et liaison nommés
 08-trust-plane/tekton.sh	276	etape_verifier	rejeu	info	audit d'OpenBao imprimé
 08-trust-plane/tsa.sh	331,334,424,429	blob, temoins_identifiants	fonction	info	audit d'OpenBao imprimé ; l. 427 garde aussi toute lecture kv/, où l'attesteur lirait si son identifiant Zot venait d'OpenBao (non tranché, B2)
+08-trust-plane/cilium.sh	147	etape_verifier	rejeu	faux	echo (passage 4)
+08-trust-plane/cilium.sh	189,190	etape_verifier	rejeu	info	état de chaque agent et version de Hubble imprimés (passage 4)
+08-trust-plane/kata.sh	583	reseau	rejeu	info	état de l'agent imprimé (passage 4)
+08-trust-plane/redemarrer.sh	12,112	-	mise	faux	commentaire et echo (passage 4)
+08-trust-plane/redemarrer.sh	119,121,122	-	mise	nomme	état de l'agent de chaque nœud et mode de correspondance des CIDR, OK attendu : lecture des agents, pas des flux (passage 4)
+08c-durcissement/durcissement.sh	288,746	verdicts, etat_chiffrement	ponctuel	faux	en-têtes de fonctions (passage 4)
+08c-durcissement/durcissement.sh	298,311,312	etape_h3_releve, etape_flux	ponctuel	info	verdicts et refus des trois agents pendant 2 400 s ou 420 s, résumés et imprimés par h3_resume et flux_resume : les flux d'Argo y apparaîtraient, sans assertion (passage 4)
+08c-durcissement/durcissement.sh	712,713,747,856,857	etape_h5_cilium, etat_chiffrement, etape_h6	ponctuel	nomme	état, Hubble et chiffrement d'agents nommés (passage 4)
+08c-durcissement/durcissement.sh	760	refus_agent	ponctuel	info	compteurs de refus d'un agent par motif, imprimés par H6 (l. 860, 885) (passage 4)
+08c-durcissement/essais-h4-relecture.sh	32	-	ponctuel	info	refus de politique vus par chaque agent pendant deux minutes, décomptés et imprimés (passage 4)
