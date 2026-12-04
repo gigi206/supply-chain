@@ -1,0 +1,14 @@
+# j7-retrait.sh disque, 2026-12-04T21:18:28Z
+  Device detached successfully
+  
+   Target   Source
+  ----------------------------------
+   vda      sc-stockage.qcow2
+   sda      sc-stockage-graine.iso
+  
+OK   F7 vdb dans la configuration de la VM : 0
+OK   F7 vdb vu dans la VM : 0
+  Vol sc-stockage-rook-osd.qcow2 deleted
+  
+OK   F7 volume dans le pool : 0
+# fin disque, 2026-12-04T21:18:32Z, échecs : 0

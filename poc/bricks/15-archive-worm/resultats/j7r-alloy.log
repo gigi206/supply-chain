@@ -1,0 +1,8 @@
+# j7-retrait.sh alloy, 2026-12-04T21:18:32Z
+  témoin avant : lignes de pods de sc-stockage dans Loki sur 2 min : 1026
+  configuration valide
+  Alloy actif : active ; pods.alloy présent : non
+  attente de 150 s
+OK   F8 lignes de pods de sc-stockage dans Loki sur la dernière minute : 0
+  lignes perdues (ingester_error) depuis le redémarrage : 0
+# fin alloy, 2026-12-04T21:21:07Z, échecs : 0

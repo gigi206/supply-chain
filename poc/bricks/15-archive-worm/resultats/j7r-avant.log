@@ -1,0 +1,9 @@
+# j7-retrait.sh avant, 2026-12-04T21:16:20Z
+## F1 : lignes perdues (ingester_error) de l'Alloy de sc-stockage : 15933 (15 933 perdues relevées à 21:01:30Z)
+## F2 : empreintes des rendus de K2 (cache) face au passage 5 (k2-deriver.log)
+OK   F2 crds.yaml : a60aecde1f2ed6bf
+OK   F2 common.yaml : e3f349c9807cf4ad
+OK   F2 operator.yaml : 1abbe7ca76cf5495
+OK   F2 cluster.yaml : 58a2fe36973216f7
+OK   F2 objectstore.yaml : 49d632d6e37cad47
+# fin avant, 2026-12-04T21:16:20Z, échecs : 0

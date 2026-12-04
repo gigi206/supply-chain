@@ -30,3 +30,21 @@
 ## Ce qui reste ouvert sur « Pas maintenant »
 
 L'exclusion de `pods-isolation` pour `rook-ceph`, l'espace `privileged`, Rook en service sur `sc-stockage`, la correction temporaire de `/etc/hosts`, le disque, `pods.alloy`.
+
+## Résultats (« Complément puis retrait », 2026-12-04T21:10:37Z ; passage de 21:16:20Z à 21:21:07Z, 0 échec)
+
+Journaux : [`avant`](j7r-avant.log), [`rook`](j7r-rook.log), [`politique`](j7r-politique.log), [`hosts`](j7r-hosts.log), [`disque`](j7r-disque.log), [`alloy`](j7r-alloy.log), [`place`](j7r-place.log), par [`j7-retrait.sh`](../j7-retrait.sh), commité avant le passage (`b36a514e`). D'un trait, sans reprise.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| F1 | **Tenue** | Compteur `ingester_error` de l'Alloy de `sc-stockage` : 15 933, inchangé depuis 21:01:30Z : les pertes ont cessé |
+| F2 | **Tenue** | Empreintes des cinq rendus du cache égales à celles du passage 5 de K2 |
+| F3 | **Tenue** | Object store et comptes supprimés en 81 s, `CephCluster` en 10 s, jobs de nettoyage terminés en 20 s ; `/var/lib/rook` présent mais **vide** (0 entrée) |
+| F4 | **Tenue** | Espace `rook-ceph` absent en 10 s, sans rester en `Terminating` ; **0 objet restant** sur les 36 de l'inventaire de K2 |
+| F5 | **Tenue** | `pods-isolation` reposée : `spec` égale au fichier de la 08, aucun sélecteur d'espace |
+| F6 | **Tenue** | `/etc/hosts` de `sc-stockage` : empreinte `1f908d57…` retrouvée ; copie `/etc/hosts.avant-k5` retirée ; `sc-stockage.poc.test` de nouveau en `127.0.1.1` (état d'avant l'essai) |
+| F7 | **Tenue** | Disque détaché à chaud et de la configuration persistante ; `vdb` absent de la VM et de `domblklist` ; volume `sc-stockage-rook-osd.qcow2` supprimé du pool |
+| F8 | **Tenue** | Témoin avant : 1 026 lignes de pods de `sc-stockage` dans Loki sur 2 min ; `pods.alloy` retiré, validation acceptée, Alloy actif ; 150 s plus tard, **0 ligne** sur la dernière minute ; 0 ligne perdue depuis le redémarrage |
+| F9 | **Tenue** | Place libre de `/` sur `sc-stockage` : 8 853 774 336 octets (8,85 Go), comme après K5 : les images décompressées restent |
+
+**Restent après le retrait**, comme annoncé : les dépôts `amont/rook/ceph` et `amont/ceph/ceph` de Zot (1,11 Go, retirés seulement sur demande) ; les images décompressées et le dossier vide `/var/lib/rook` sur `sc-stockage` ; les lignes de l'essai dans Loki jusqu'à la fin de sa rétention (720 h). **Constat pour le propriétaire** : sans `pods.alloy`, les journaux des pods de `sc-stockage` ne vont pas à Loki (rôles de la 19b) ; un service posé sur ce nœud n'y serait pas audité. Prérequis à écrire dans l'ADR 0006.

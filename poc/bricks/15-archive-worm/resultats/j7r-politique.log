@@ -1,0 +1,6 @@
+# j7-retrait.sh politique, 2026-12-04T21:18:26Z
+  validatingpolicy.policies.kyverno.io/pods-isolation configured
+  égal (0 écart(s) ; champs ajoutés par l'API, non comptés : 0)
+OK   F5 spec égale au fichier de la 08 : égal
+OK   F5 sélecteur d'espace : null
+# fin politique, 2026-12-04T21:18:28Z, échecs : 0

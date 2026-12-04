@@ -1,0 +1,76 @@
+# j7-retrait.sh rook, 2026-12-04T21:16:20Z
+## cleanupPolicy, puis object store, comptes et CephCluster (opérateur en marche)
+  cephcluster.ceph.rook.io/archive patched
+  cephobjectstore.ceph.rook.io "archive" deleted from rook-ceph namespace
+  cephobjectstoreuser.ceph.rook.io "ecrivain" deleted from rook-ceph namespace
+  cephobjectstoreuser.ceph.rook.io "administrateur" deleted from rook-ceph namespace
+OK   object store supprimé après 81 s
+  cephcluster.ceph.rook.io "archive" deleted from rook-ceph namespace
+  cephblockpool.ceph.rook.io "builtin-mgr" deleted from rook-ceph namespace
+OK   CephCluster supprimé après 10 s
+OK   jobs de nettoyage terminés après 20 s
+  /var/lib/rook sur sc-stockage (sudo) : présent, 0 entrées
+## opérateur, rôles et comptes, CRD
+  configmap "rook-ceph-operator-config" deleted from rook-ceph namespace
+  deployment.apps "rook-ceph-operator" deleted from rook-ceph namespace
+  namespace "rook-ceph" deleted
+  clusterrole.rbac.authorization.k8s.io "objectstorage-provisioner-role" deleted
+  clusterrole.rbac.authorization.k8s.io "rook-ceph-cluster-mgmt" deleted
+  clusterrole.rbac.authorization.k8s.io "rook-ceph-global" deleted
+  clusterrole.rbac.authorization.k8s.io "rook-ceph-mgr-cluster" deleted
+  clusterrole.rbac.authorization.k8s.io "rook-ceph-mgr-system" deleted
+  clusterrole.rbac.authorization.k8s.io "rook-ceph-object-bucket" deleted
+  clusterrole.rbac.authorization.k8s.io "rook-ceph-osd" deleted
+  clusterrole.rbac.authorization.k8s.io "rook-ceph-system" deleted
+  clusterrolebinding.rbac.authorization.k8s.io "objectstorage-provisioner-role-binding" deleted
+  clusterrolebinding.rbac.authorization.k8s.io "rook-ceph-global" deleted
+  clusterrolebinding.rbac.authorization.k8s.io "rook-ceph-mgr-cluster" deleted
+  clusterrolebinding.rbac.authorization.k8s.io "rook-ceph-object-bucket" deleted
+  clusterrolebinding.rbac.authorization.k8s.io "rook-ceph-osd" deleted
+  clusterrolebinding.rbac.authorization.k8s.io "rook-ceph-system" deleted
+  role.rbac.authorization.k8s.io "rook-ceph-cmd-reporter" deleted from rook-ceph namespace
+  role.rbac.authorization.k8s.io "rook-ceph-mgr" deleted from rook-ceph namespace
+  role.rbac.authorization.k8s.io "rook-ceph-osd" deleted from rook-ceph namespace
+  role.rbac.authorization.k8s.io "rook-ceph-purge-osd" deleted from rook-ceph namespace
+  role.rbac.authorization.k8s.io "rook-ceph-system" deleted from rook-ceph namespace
+  rolebinding.rbac.authorization.k8s.io "rook-ceph-cluster-mgmt" deleted from rook-ceph namespace
+  rolebinding.rbac.authorization.k8s.io "rook-ceph-cmd-reporter" deleted from rook-ceph namespace
+  rolebinding.rbac.authorization.k8s.io "rook-ceph-mgr" deleted from rook-ceph namespace
+  rolebinding.rbac.authorization.k8s.io "rook-ceph-mgr-system" deleted from rook-ceph namespace
+  rolebinding.rbac.authorization.k8s.io "rook-ceph-osd" deleted from rook-ceph namespace
+  rolebinding.rbac.authorization.k8s.io "rook-ceph-purge-osd" deleted from rook-ceph namespace
+  rolebinding.rbac.authorization.k8s.io "rook-ceph-system" deleted from rook-ceph namespace
+  serviceaccount "objectstorage-provisioner" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-cmd-reporter" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-default" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-mgr" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-nvmeof" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-osd" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-purge-osd" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-rgw" deleted from rook-ceph namespace
+  serviceaccount "rook-ceph-system" deleted from rook-ceph namespace
+OK   espace rook-ceph absent après 10 s
+  customresourcedefinition.apiextensions.k8s.io "cephblockpoolradosnamespaces.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephblockpools.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephbucketnotifications.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephbuckettopics.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephclients.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephclusters.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephcosidrivers.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephfilesystemmirrors.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephfilesystems.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephfilesystemsubvolumegroups.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephnfses.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephnvmeofgateways.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephobjectrealms.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephobjectstoreaccounts.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephobjectstores.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephobjectstoreusers.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephobjectzonegroups.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephobjectzones.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "cephrbdmirrors.ceph.rook.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "objectbucketclaims.objectbucket.io" deleted
+  customresourcedefinition.apiextensions.k8s.io "objectbuckets.objectbucket.io" deleted
+## F4 : inventaire de K2 (36 objets de portée cluster)
+OK   F4 objets de l'inventaire restants : 0
+# fin rook, 2026-12-04T21:18:26Z, échecs : 0

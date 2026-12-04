@@ -1,0 +1,5 @@
+# j7-retrait.sh hosts, 2026-12-04T21:18:28Z
+  sha256 de /etc/hosts : 1f908d57837cb3ef86a22edf2c53e1ff9375571cb27b1538e6eb13e10fd9eb3d
+  copie retirée : oui ; getent sc-stockage.poc.test : 127.0.1.1       sc-stockage.poc.test sc-stockage
+OK   F6 empreinte de /etc/hosts : 1f908d57
+# fin hosts, 2026-12-04T21:18:28Z, échecs : 0

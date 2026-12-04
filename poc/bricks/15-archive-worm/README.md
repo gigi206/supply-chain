@@ -329,6 +329,22 @@ Accord : « Lis puis étends », réponse du propriétaire à 2026-12-04T20:58:0
 
 **Suite, préparée à sec** : un [complément court de J6](resultats/j6b-predictions.md) (E1 à E5 : suspension du versionnement, modification du verrou du bucket, règle de cycle de vie, par l'administrateur ; 3 minutes de rétention), puis le [retrait](resultats/j7r-predictions.md) (F1 à F9 : Rook, politique, `/etc/hosts`, disque, `pods.alloy` en dernier ; dépôts de Zot et images du nœud hors du retrait). Ensuite l'ADR 0006, l'effort et la clôture.
 
+## Complément de J6 et retrait faits (04/12/2026)
+
+Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04T21:10:37Z.
+
+**Complément de J6** ([`j6b-voies.sh`](j6b-voies.sh), commité avant, `ccde3d6c` ; de 21:11:28Z à 21:14:50Z, 0 échec ; [résultats](resultats/j6b-predictions.md)) : par l'administrateur, sur un objet en COMPLIANCE de 3 minutes, **suspension du versionnement refusée** (409 `InvalidBucketState`), **désactivation du verrou refusée** (400 `MalformedXML`, refus de forme), rétention par défaut GOVERNANCE et règle de cycle de vie **acceptées sans changer la rétention de l'objet** ; après chaque voie, effacement de la version toujours refusé (403). Effet réel du cycle de vie non mesuré.
+
+**Retrait** ([`j7-retrait.sh`](j7-retrait.sh), commité avant, `b36a514e` ; de 21:16:20Z à 21:21:07Z, 0 échec ; [résultats](resultats/j7r-predictions.md), F1 à F9 tenues) :
+- Rook : object store, cluster et nettoyage (`/var/lib/rook` vide), opérateur, rôles, CRD, espace ; **0 objet restant** sur les 36 de l'inventaire.
+- `pods-isolation` reposée, **`spec` égale au fichier de la 08**, sans sélecteur.
+- `/etc/hosts` de `sc-stockage` reposé (empreinte `1f908d57…`), copie retirée.
+- Disque détaché, volume supprimé.
+- `pods.alloy` retiré en dernier : plus de ligne de pod du nœud dans Loki.
+- **Restent** : dépôts `amont/` de Zot (sur demande), images décompressées et `/var/lib/rook` vide sur `sc-stockage` (8,85 Go libres), lignes de l'essai dans Loki (720 h).
+
+**Suite** : ADR 0006, effort, clôture.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -353,3 +369,4 @@ Accord : « Lis puis étends », réponse du propriétaire à 2026-12-04T20:58:0
 | 2026-12-04T20:25:28Z | « Corrige et reprends » | « Je corrige /etc/hosts de sc-stockage (sudo) et je reprends K5 ? » (choix : « Corrige et reprends », « Retire tout » ; recommandation relue par le conseiller) | `/etc/hosts` de `sc-stockage` corrigé pour la durée de l'essai, puis reprise de K5, voir « K5 fait après correction » |
 | 2026-12-04T20:35:56Z | « Lance J6 » | « Je lance J6, l'essai du seuil par l'API S3 (rétention de 10 minutes) ? » (choix : « Lance J6 », « Pas maintenant » ; durée d'essai annoncée comme paramètre, pas comme le point 5) | J6, voir « J6 fait » |
 | 2026-12-04T20:58:08Z | « Lis puis étends » | « Pour l'audit de J6 dans Grafana, je lis Loki puis j'étends la collecte à sc-stockage ? » (choix : « Lis puis étends », « Lis seulement » ; recommandation relue par le conseiller) | lecture de Loki, puis `pods.alloy` posé sur `sc-stockage`, voir « J7, audit fait » |
+| 2026-12-04T21:10:37Z | « Complément puis retrait » | « Je fais le complément S3 (3 voies de l'admin), puis le retrait complet ? » (choix : « Complément puis retrait », « Retire directement » ; recommandation relue par le conseiller) | complément de J6 puis retrait, `pods.alloy` retiré, voir « Complément de J6 et retrait faits » |
