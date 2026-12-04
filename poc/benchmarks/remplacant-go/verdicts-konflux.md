@@ -102,3 +102,7 @@ tests Go 16 paquets ; lecteurs 251 et 13 980 altérés sans écart ; sondes sans
 7 sur 7 ; sample-app aux mêmes empreintes ; deb et rpm inchangés ; arêtes 13 cas ; pièce E (anciens et nouveaux types) tenue ;
 SPDX 45 sans faute, CycloneDX 45 valides ; bancs Konflux : sample-app SPDX et CycloneDX, rpm SPDX et CycloneDX, Maven et 4
 témoins, tous comme mesuré ci-dessus. K7 conforme.
+
+Rejeu final sur `56153384` (x-uv refusé, `deps/generic`), de 14:51:22Z à 15:10:36Z, binaire `e14e30fc`
+([resultats/rejeu-final-6.log](resultats/rejeu-final-6.log)) : mêmes résultats que ci-dessus, plus le banc generic (somme du
+verrou retrouvée sous `/cachi2/output/deps/generic/`). Pièce R 43 sur 43 ; tous les bancs tenus.
