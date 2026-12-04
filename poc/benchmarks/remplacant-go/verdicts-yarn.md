@@ -88,3 +88,8 @@ canaris quand la protection est coupée ; C : 4 refus sans lancer yarn, 2 témoi
 - **Formulations bornées** : yarn est *dirigé* vers la boucle locale ; rien ne l'empêche d'aller ailleurs dans un pod, et
   corepack télécharge yarn lui-même. La preuve des 3 zips conditionnels remonte au complément (premier usage), et yarn ne les
   contrôle pas à la construction.
+
+Rejeu final sur `9d1621c6` (porte corrigée), de 16:46:43Z à 17:07:17Z, binaire `254c04b7`
+([resultats/rejeu-final-9.log](resultats/rejeu-final-9.log)) : pièce R 43 sur 43, tous les bancs tenus ; Y1 à Y3 et les canaris
+comme ci-dessus (A avec `enableScripts: true` dans le projet : 5 exécutions, 0 commande de paquet, 0 canari), scénario de
+Hermeto refusé avant yarn.
