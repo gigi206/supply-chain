@@ -1,0 +1,49 @@
+# j3-releve.sh quay, 2026-12-04T16:02:22Z
+étiquettes de quay.io/ceph/ceph : 424 (code d'erreur : 0 octets sur stderr)
+étiquettes v20*, v21* et v22* sans suffixe de date (toutes) :
+  v20
+  v20.1
+  v20.1.0
+  v20.1.1
+  v20.2
+  v20.2.0
+  v20.2.1
+  v20.2.2
+  v20.2.3
+  v20.2.4
+  v20.2.5
+  v21
+  v21.1
+  v21.1.0
+  v21.1.1
+  v21.1.2
+  v21.2
+  v21.2.0
+étiquettes datées de v20.2.5 et v21.2.0 : 2
+  v20.2.5-20261028
+  v21.2.0-20261027
+## quay.io/ceph/ceph:v20.2.5
+  descripteur : application/vnd.oci.image.index.v1+json, sha256:4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c, 491 octets
+  plateformes : linux/amd64, linux/arm64
+  objet de signature cosign attendu : sha256-4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c.sig
+  objet de signature : absent (Error: "Command \"triangulate\" is deprecated, triangulate will be removed in v4.0.0 (see https://github.com/sigstore/cosign/issues/4696). Instead, please use `)
+  referrers OCI : 0
+## quay.io/ceph/ceph:v20.2
+  descripteur : application/vnd.oci.image.index.v1+json, sha256:4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c, 491 octets
+  plateformes : linux/amd64, linux/arm64
+  objet de signature cosign attendu : sha256-4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c.sig
+  objet de signature : absent (Error: "Command \"triangulate\" is deprecated, triangulate will be removed in v4.0.0 (see https://github.com/sigstore/cosign/issues/4696). Instead, please use `)
+  referrers OCI : 0
+## quay.io/ceph/ceph:v21.2.0
+  descripteur : application/vnd.oci.image.index.v1+json, sha256:c9e6ed4ac3fcf67b28f38358bb9619dee4d1dfb96ddd4b9b583eee316a15f04d, 506 octets
+  plateformes : linux/amd64, linux/arm64
+  objet de signature cosign attendu : sha256-c9e6ed4ac3fcf67b28f38358bb9619dee4d1dfb96ddd4b9b583eee316a15f04d.sig
+  objet de signature : absent (Error: "Command \"triangulate\" is deprecated, triangulate will be removed in v4.0.0 (see https://github.com/sigstore/cosign/issues/4696). Instead, please use `)
+  referrers OCI : 0
+## quay.io/ceph/ceph:v21.2
+  descripteur : application/vnd.oci.image.index.v1+json, sha256:c9e6ed4ac3fcf67b28f38358bb9619dee4d1dfb96ddd4b9b583eee316a15f04d, 506 octets
+  plateformes : linux/amd64, linux/arm64
+  objet de signature cosign attendu : sha256-c9e6ed4ac3fcf67b28f38358bb9619dee4d1dfb96ddd4b9b583eee316a15f04d.sig
+  objet de signature : absent (Error: "Command \"triangulate\" is deprecated, triangulate will be removed in v4.0.0 (see https://github.com/sigstore/cosign/issues/4696). Instead, please use `)
+  referrers OCI : 0
+# fin quay, 2026-12-04T16:02:28Z

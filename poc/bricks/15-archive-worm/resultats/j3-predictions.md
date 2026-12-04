@@ -34,3 +34,28 @@ Un dossier de cache par lecture, sous `~/.cache/supply-chain-poc/15/j3` (hors gi
 - Aucun téléchargement d'image, de paquet ou de clé : aucune signature n'est vérifiée.
 - Aucun comportement : rien n'est installé, aucune suppression n'est tentée.
 - Ni la version à épingler ni l'emplacement : deux questions au propriétaire, après J3.
+
+## Résultats (« Lance J3 (Recommandé) », 2026-12-04T16:00:57Z ; passage de 16:02:22Z à 16:02:50Z, code 0)
+
+Journaux : [`quay`](j3-quay.log), [`depot`](j3-depot.log), [`code`](j3-code.log), par [`j3-releve.sh`](../j3-releve.sh), commité avant le passage (`2810f70e`). D'un trait, sans reprise. Aucune image, aucun paquet, aucune clé téléchargés.
+
+**Écart, défaut du script** : `cosign triangulate` 3.1.4 est déprécié et écrit un avertissement que le script, qui joint stderr à stdout, a pris dans la référence de l'objet de signature. Les lignes « objet de signature : absent » du journal `quay` **ne valent rien** (l'erreur citée est celle de l'avertissement). À la place, relu en local après le passage (2026-12-04T16:03:35Z, liste d'étiquettes gardée dans `~/.cache/supply-chain-poc/15/j3`, sans réseau) : sur les **424 étiquettes** de `quay.io/ceph/ceph`, **aucune** ne commence par `sha256-` ni ne finit par `.sig`, `.att` ou `.sbom`, forme des objets de cosign rangés par étiquette. Les referrers OCI, eux, sont mesurés par `oras discover` : **0** pour les quatre index.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| S1 | **Tenue** | `v20.2.5` et `v20.2` : même index, `sha256:4337ac8a…`, 491 octets |
+| S2 | **Tenue** | `v21.2.0` et `v21.2` : même index, `sha256:c9e6ed4a…`, 506 octets ; étiquettes `v21`, `v21.1.0` à `v21.1.2` aussi. D'après `containers.rst` (J2), `vRELNUM.2` désigne la dernière version stable de la série : **21.2.0 est publiée comme stable** sur Quay |
+| S3 | **Tenue, par la liste et les referrers** | 0 referrer OCI ; aucune étiquette d'objet cosign parmi les 424 (relecture locale, voir l'écart). Aucune signature d'image trouvée |
+| S4 | **Tenue** | Index OCI multi-architecture : `linux/amd64` et `linux/arm64` pour les quatre |
+| S5 | **Fausse pour Tentacle, tenue pour 21.2.0** | `debian-tentacle/dists/` et `debian-20.2.5/dists/` : `bookworm`, `jammy`, `noble`, **pas de `trixie`**. `debian-21.2.0/dists/` : `bookworm`, `jammy`, `noble` et **`trixie`** (26/10/2026). Les VM sont en Debian 13 (brique 08, README, ligne 23). Dossiers `debian-umbrella` et `rpm-umbrella` datés du 27/10/2026, comme `debian-21.2.0` |
+| S6 | **Tenue** | `debian-21.2.0/dists/trixie/` : `InRelease` (8 581 octets), `Release` (7 699), `Release.gpg` (833) ; contenu non lu, signature non vérifiée |
+| S7 | **Tenue pour ces deux corps** | `src/rgw/driver/rados/rgw_bucket.cc`, aux deux étiquettes : `rgw_remove_object` (14 lignes) **0** ligne de rétention, d'Object Lock ou de garde ; `RGWBucketAdminOp::remove_bucket` (47 lignes) : 3 lignes, toutes sur `bypass_gc`. *Réserve* : les fonctions qu'ils appellent ne sont pas lues ; le mot `really_mean` n'apparaît pas dans le corps de `rgw_remove_object`, la garde vue à J2 n'y est donc pas nommée ainsi. Seul l'essai tranche |
+| S8 | **Tenue** | Tableau « Minimum Hardware Recommendations » (`v21.2.0`, lignes 586 à 658) : `ceph-osd` « >= 4 GB per daemon », « 2-4 GB may function but will be slow », « Less than 2 GB is not recommended » ; `ceph-mon` « >= 5 GB per daemon (large / production » ; `ceph-mds` « >= 8 GiB ». Même tableau à `v20.2.5` |
+
+**Relecture à `v20.2.5`** des lignes de R1, R6 et R7 : `--single-host-defaults` (2 lignes), mêmes prérequis (lignes 18 à 22), `radosgw-admin.cc` (12 404 lignes) sans ligne de rétention ou d'Object Lock.
+
+**Constats**
+- **Forme et version** : pour des VM en Debian 13, parmi les trois dossiers deb lus, seul `debian-21.2.0` a des paquets `trixie` ; Tentacle (`debian-tentacle`, `debian-20.2.5`) n'en a pas. `debian-umbrella` n'est pas lu. Les images, elles, existent pour les deux versions, épinglables par digest, **sans signature trouvée**. Les paquets ont un dépôt signé (`Release.gpg`, `InRelease`), non vérifié.
+- **Mémoire**, d'après la documentation : un OSD (4 Go), un moniteur (5 Go en production), plus le gestionnaire et RGW (non chiffrés dans les lignes lues), face aux 14 Gio disponibles relevés le 04/12.
+- `cosign triangulate` est déprécié en 3.1.4 (« will be removed in v4.0.0 ») : à ne plus employer.
+

@@ -114,6 +114,16 @@ Accord : « Lance J2 (Recommandé) », réponse du propriétaire à 2026-12-04T1
 - **Version à épingler, non tranchée** : les versions nommées sont en `X.2.Z`, et la page des images nomme `vRELNUM.2` « latest stable ». À `v21.2.0`, `releases.yml` ne contient aucune version 21 et s'arrête à Tentacle 20.2.1, alors que l'étiquette `v20.2.5` existe : **la liste est en retard à cette étiquette, son silence ne dit rien du statut de 21.2.0**.
 - *Relu en local après le passage* (2026-12-04T15:56:46Z, fichiers gardés par J2, sans réseau ; écart déclaré, comme la relecture locale de `releases.yml`) : section « Single Host » de `install.rst` (lignes 423 à 437), `containers.rst` en entier, lignes de distribution de `get-packages.rst`. Autre ligne vue : cephadm active par défaut `osd_memory_target_autotune`, à 0,7 de la mémoire de l'hôte (`install.rst`, ligne 385).
 
+## J3 fait (04/12/2026) : distribution réelle de Ceph
+
+Accord : « Lance J3 (Recommandé) », réponse du propriétaire à 2026-12-04T16:00:57Z. Script [`j3-releve.sh`](j3-releve.sh) commité avant le passage (`2810f70e`) ; passage de 16:02:22Z à 16:02:50Z, code 0 ; listes et manifestes seulement, aucune image, aucun paquet, aucune clé téléchargés ; détail dans les [prédictions et résultats](resultats/j3-predictions.md) (S1 à S8 : 7 tenues, dont S3 par la liste des étiquettes et S7 pour deux corps de fonction ; S5 fausse pour Tentacle et tenue pour 21.2.0).
+
+- **Écart, défaut du script** : la vérification de l'objet de signature cosign a échoué à cause de l'avertissement de `cosign triangulate`, déprécié ; ses lignes « absent » ne valent rien. Remplacée par une relecture locale de la liste des 424 étiquettes (aucun objet cosign) ; referrers OCI mesurés : 0.
+- **Images** (`quay.io/ceph/ceph`) : `v20.2.5` = `v20.2` (`sha256:4337ac8a…`), `v21.2.0` = `v21.2` (`sha256:c9e6ed4a…`), index amd64 et arm64 ; **aucune signature trouvée**. `v21.2` désigne, d'après la documentation, la dernière stable de la série : 21.2.0 est publiée comme stable.
+- **Paquets** (`download.ceph.com`) : pour Debian 13 (`trixie`, celle des VM), parmi les dossiers lus, seul `debian-21.2.0` en a ; Tentacle (`debian-tentacle`, `debian-20.2.5`) s'arrête à `bookworm`, `jammy`, `noble`. Dépôt `trixie` de 21.2.0 avec `Release.gpg` et `InRelease` (contenu et signature non vérifiés). `rpm-tentacle` : `el9` et `el10`.
+- **Administrateur face à COMPLIANCE** : aux deux étiquettes, les corps de `rgw_remove_object` et de `RGWBucketAdminOp::remove_bucket` ne citent ni rétention ni Object Lock ; les fonctions qu'ils appellent ne sont pas lues : **seul l'essai tranche**.
+- **Mémoire**, d'après la documentation : `ceph-osd` 4 Go ou plus par démon (2 à 4 Go « will be slow »), `ceph-mon` 5 Go ou plus (production) ; face aux 14 Gio disponibles relevés le 04/12.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |

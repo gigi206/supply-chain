@@ -1,0 +1,93 @@
+# j3-releve.sh depot, 2026-12-04T16:02:28Z
+index racine :
+  https://download.ceph.com/ : HTTP 200, 25040 octets
+  entrées : 213 ; debian-* : 101 ; rpm-* : 98
+  debian-* et rpm-* datés de 2025 ou 2026 (toutes) :
+    debian-17.2.9/	21-May-2025 18:03 -
+    debian-18.2.5/	07-Apr-2025 21:38 -
+    debian-18.2.6/	17-Apr-2025 15:04 -
+    debian-18.2.7/	07-May-2025 14:54 -
+    debian-18.2.8/	12-Mar-2026 23:28 -
+    debian-19.2.1/	30-Jan-2025 23:19 -
+    debian-19.2.2/	09-Apr-2025 01:20 -
+    debian-19.2.3/	17-Jul-2025 15:15 -
+    debian-19.2.4/	28-May-2026 17:30 -
+    debian-19.2.5/	09-Jul-2026 21:26 -
+    debian-19.2.6/	18-Aug-2026 03:28 -
+    debian-19.2.7/	08-Oct-2026 20:37 -
+    debian-20.1.0/	13-Sep-2025 16:14 -
+    debian-20.1.1/	03-Oct-2025 17:28 -
+    debian-20.2.0/	20-Nov-2025 04:43 -
+    debian-20.2.1/	02-Apr-2026 17:36 -
+    debian-20.2.2/	10-Jun-2026 23:11 -
+    debian-20.2.3/	04-Aug-2026 13:39 -
+    debian-20.2.4/	01-Sep-2026 19:50 -
+    debian-20.2.5/	28-Oct-2026 15:11 -
+    debian-21.1.0/	17-Jul-2026 16:42 -
+    debian-21.1.1/	24-Sep-2026 16:18 -
+    debian-21.1.2/	08-Oct-2026 20:27 -
+    debian-21.2.0/	27-Oct-2026 16:50 -
+    debian-quincy/	21-May-2025 18:03 -
+    debian-reef/	12-Mar-2026 23:28 -
+    debian-squid/	08-Oct-2026 20:37 -
+    debian-tentacle/	28-Oct-2026 15:11 -
+    debian-umbrella/	27-Oct-2026 16:50 -
+    rpm-17.2.9/	21-May-2025 18:15 -
+    rpm-18.2.5/	07-Apr-2025 21:49 -
+    rpm-18.2.6/	17-Apr-2025 15:15 -
+    rpm-18.2.7/	07-May-2025 15:06 -
+    rpm-18.2.8/	12-Mar-2026 23:42 -
+    rpm-19.2.1/	30-Jan-2025 23:27 -
+    rpm-19.2.2/	09-Apr-2025 01:28 -
+    rpm-19.2.3/	17-Jul-2025 15:23 -
+    rpm-19.2.4/	28-May-2026 17:43 -
+    rpm-19.2.5/	09-Jul-2026 21:40 -
+    rpm-19.2.6/	18-Aug-2026 03:43 -
+    rpm-19.2.7/	08-Oct-2026 20:41 -
+    rpm-20.1.0/	13-Sep-2025 16:27 -
+    rpm-20.1.1/	03-Oct-2025 17:45 -
+    rpm-20.2.0/	19-Nov-2025 20:13 -
+    rpm-20.2.1/	02-Apr-2026 17:59 -
+    rpm-20.2.2/	10-Jun-2026 23:34 -
+    rpm-20.2.3/	04-Aug-2026 13:56 -
+    rpm-20.2.4/	18-Aug-2026 04:39 -
+    rpm-20.2.5/	28-Oct-2026 15:15 -
+    rpm-21.1.0/	17-Jul-2026 17:12 -
+    rpm-21.1.1/	24-Sep-2026 16:26 -
+    rpm-21.1.2/	08-Oct-2026 20:36 -
+    rpm-21.2.0/	27-Oct-2026 16:58 -
+    rpm-quincy/	21-May-2025 18:15 -
+    rpm-reef/	12-Mar-2026 23:42 -
+    rpm-squid/	08-Oct-2026 20:41 -
+    rpm-tentacle/	28-Oct-2026 15:15 -
+    rpm-umbrella/	27-Oct-2026 16:58 -
+## debian-tentacle/dists/
+  https://download.ceph.com/debian-tentacle/dists/ : HTTP 200, 515 octets
+    ../	
+    bookworm/	30-Oct-2026 01:01 -
+    jammy/	30-Oct-2026 01:01 -
+    noble/	30-Oct-2026 12:11 -
+## debian-20.2.5/dists/
+  https://download.ceph.com/debian-20.2.5/dists/ : HTTP 200, 511 octets
+    ../	
+    bookworm/	30-Oct-2026 01:01 -
+    jammy/	30-Oct-2026 01:01 -
+    noble/	30-Oct-2026 12:11 -
+## debian-21.2.0/dists/
+  https://download.ceph.com/debian-21.2.0/dists/ : HTTP 200, 623 octets
+    ../	
+    bookworm/	26-Oct-2026 23:31 -
+    jammy/	26-Oct-2026 23:32 -
+    noble/	26-Oct-2026 23:32 -
+    trixie/	26-Oct-2026 23:30 -
+  debian-21.2.0/dists/trixie/ :
+  https://download.ceph.com/debian-21.2.0/dists/trixie/ : HTTP 200, 1619 octets
+    InRelease	27-Oct-2026 16:28 8581
+    Release	26-Oct-2026 23:30 7699
+    Release.gpg	27-Oct-2026 16:28 833
+## rpm-tentacle/
+  https://download.ceph.com/rpm-tentacle/ : HTTP 200, 380 octets
+    ../	
+    el10/	28-Oct-2026 15:15 -
+    el9/	28-Oct-2026 15:14 -
+# fin depot, 2026-12-04T16:02:31Z

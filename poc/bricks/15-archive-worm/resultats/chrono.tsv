@@ -32,3 +32,6 @@
 15 J3 prédictions	2026-12-04T15:57:05Z	S1 à S8, avant la question
 15 J3 accord	2026-12-04T16:00:57Z	« Lance J3 (Recommandé) », heure du message dans le journal de la session
 15 J3 script	2026-12-04T16:02:15Z	j3-releve.sh, script frère
+15 J3 passage	2026-12-04T16:02:20Z	
+15 J3 passage fait	2026-12-04T16:02:50Z	fin du journal code, code 0
+15 J3 résultats écrits	2026-12-04T16:03:53Z	prédictions, README, docs/03 (ligne 40 en place), index des ADR, statut racine ; écart du script déclaré

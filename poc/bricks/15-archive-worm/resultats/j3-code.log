@@ -1,0 +1,149 @@
+# j3-releve.sh code, 2026-12-04T16:02:31Z
+## étiquette v20.2.5
+  commit ed27c6867708
+  src/rgw : 585 fichiers ; tronqué=false
+  fichiers *bucket*.cc lus : 12
+  rgw_remove_object : src/rgw/driver/rados/rgw_bucket.cc
+    définition ligne 149, corps jusqu'à la ligne 162 (14 lignes)
+    lignes de rétention, Object Lock ou garde (retention, object_lock, objectlock, bypass, compliance, governance, really_mean) : 0
+  RGWBucketAdminOp::remove_bucket : src/rgw/driver/rados/rgw_bucket.cc
+    définition ligne 1444, corps jusqu'à la ligne 1490 (47 lignes)
+    lignes de rétention, Object Lock ou garde (retention, object_lock, objectlock, bypass, compliance, governance, really_mean) : 3
+      1447:                                     bool bypass_gc, bool keep_index_consistent, bool forwarded_request)
+      1465:   if (bypass_gc)
+      1466:     ret = bucket->remove_bypass_gc(op_state.get_max_aio(), keep_index_consistent, y, dpp);
+  définitions trouvées : 2
+  doc/start/hardware-recommendations.rst, lignes minimum, osd_memory_target, GB, GiB (toutes) :
+    669 lignes ; 53 lignes du motif
+      61:might do fine with 64GB; for a larger cluster with hundreds of OSDs 128GB
+      74:There is an :confval:`osd_memory_target` setting for BlueStore OSDs that
+      75:defaults to 4 GiB. Factor in a prudent margin for the operating system and
+      78:is greater than (number of OSDs * ``osd_memory_target`` * 2), which
+      80:8-10 OSDs thus is well-provisioned with 128 GB of physical memory. Enabling
+      81::confval:`osd_memory_target_autotune` can help avoid OOMing under heavy load or when
+      82:non-OSD daemons migrate onto a node. An effective :confval:`osd_memory_target` of
+      83:at least 6 GiB can help mitigate slow requests on HDD OSDs.
+      92:for peak usage. For very small clusters, 32 GB suffices. For clusters of up to,
+      93:say, 300 OSDs go with 64GB. For clusters built with (or which will grow to)
+      94:even more OSDs you should provision 128GB. You may also want to consider
+      105:its cache. We recommend 1 GiB as a minimum for most systems.  See
+      114:that the OSD attempts to consume by changing the :confval:`osd_memory_target`
+      117:- Setting the :confval:`osd_memory_target` below 2GB is not
+      118:  recommended. Ceph may fail to keep the memory consumption under 2GB and
+      121:- Setting the memory target between 2GB and 4GB typically works but may result
+      125:- 4GB is the current default value for :confval:`osd_memory_target` This default
+      129:- Setting the :confval:`osd_memory_target` higher than 4GB can improve
+      130:  performance when there many (small) objects or when large (256GB/OSD
+      169:minimum OSD size of 1 tebibyte (TiB). OSD drives much smaller than this
+      171:than 100 GiB will not be effective at all.
+      174:minimum, hosts that run or may run Ceph Monitor and Ceph Manager daemons.
+      256:access times that are, at a minimum, 100 times faster than HDDs.
+      288:and Ceph Monitor / Manager purposes, a minimum capacity of 256 GB is advised
+      289:and at least 960 GB is recommended. A drive model rated at 1+ DWPD or the
+      503:Provision at least 10 Gb/s networking in your datacenter, both among Ceph
+      505:workload will do well to provision 25 Gb/s networking; dense nodes often
+      506:warrant 100 Gb/s links.
+      516:It takes three hours to replicate 1 TiB of data across a 1 Gb/s network and it
+      517:takes thirty hours to replicate 10 TiB across a 1 Gb/s network. But it takes only
+      518:twenty minutes to replicate 1 TiB across a 10 Gb/s network, and only
+      519:three hours to replicate 10 TiB across a 10 Gb/s network.
+      521:Note that a 40 Gb/s network link is effectively four 10 Gb/s channels in
+      522:parallel, and that a 100Gb/s network link is effectively four 25 Gb/s channels
+      524:packet on a 25 Gb/s network has slightly lower latency compared to a 40 Gb/s
+      544:etc.), there is additional value in using 10 Gb/s Ethernet or better; 40 Gb/s or
+      545:increasingly 25/50/100 Gb/s networking as of 2022 is common for production clusters.
+      548:core / spine network switches or routers, often at least 40 Gb/s.
+      564:Additionally, BMCs as of 2025 rarely offer network connections faster than 1 Gb/s,
+      565:so dedicated and inexpensive 1 Gb/s switches for BMC administrative traffic
+      581:Minimum Hardware Recommendations
+      592:minimum resources that suffice for one purpose will not necessarily suffice for
+      605:|  Process     | Criteria       | Bare Minimum and Recommended            |
+      624:|              | RAM            | - 4GB+ per daemon (more is better)      |
+      625:|              |                | - 2-4GB may function but will be slow   |
+      626:|              |                | - Less than 2GB is not recommended      |
+      637:|              | Network        |  1x 1Gb/s (bonded 25+ Gb/s recommended) |
+      639:| ``ceph-mon`` | Processor      | - 2 cores minimum                       |
+      641:|              | RAM            |  5GB+ per daemon (large / production    |
+      644:|              | Storage        |  100 GB per daemon, SSD strongly urged  |
+      646:|              | Network        |  1x 1Gb/s (10+ Gb/s recommended)        |
+      648:| ``ceph-mds`` | Processor      | - 2 cores minimum, higher freq is       |
+      653:|              | Network        |  1x 1Gb/s (10+ Gb/s recommended)        |
+## étiquette v21.2.0
+  commit b060042deb05
+  src/rgw : 606 fichiers ; tronqué=false
+  fichiers *bucket*.cc lus : 12
+  rgw_remove_object : src/rgw/driver/rados/rgw_bucket.cc
+    définition ligne 155, corps jusqu'à la ligne 168 (14 lignes)
+    lignes de rétention, Object Lock ou garde (retention, object_lock, objectlock, bypass, compliance, governance, really_mean) : 0
+  RGWBucketAdminOp::remove_bucket : src/rgw/driver/rados/rgw_bucket.cc
+    définition ligne 1464, corps jusqu'à la ligne 1510 (47 lignes)
+    lignes de rétention, Object Lock ou garde (retention, object_lock, objectlock, bypass, compliance, governance, really_mean) : 3
+      1467:                                     bool bypass_gc, bool keep_index_consistent, bool forwarded_request)
+      1485:   if (bypass_gc)
+      1486:     ret = bucket->remove_bypass_gc(op_state.get_max_aio(), keep_index_consistent, y, dpp);
+  définitions trouvées : 2
+  doc/start/hardware-recommendations.rst, lignes minimum, osd_memory_target, GB, GiB (toutes) :
+    672 lignes ; 53 lignes du motif
+      60:might do fine with 64 GB; for a larger cluster with hundreds of OSDs 128 GB
+      73:There is an :confval:`osd_memory_target` setting for BlueStore OSDs that
+      74:defaults to 4 GiB. Factor in a prudent margin for the operating system and
+      77:is greater than (number of OSDs * ``osd_memory_target`` * 2), which
+      79:8-10 OSDs thus is well-provisioned with 128 GB of physical memory. Enabling
+      80::confval:`osd_memory_target_autotune` can help avoid OOMing under heavy load or when
+      81:non-OSD daemons migrate onto a node. An effective :confval:`osd_memory_target` of
+      82:at least 6 GiB can help mitigate slow requests on HDD OSDs.
+      91:for peak usage. For very small clusters, 32 GB suffices. For clusters of up to,
+      92:say, 300 OSDs go with 64 GB. For clusters built with (or which will grow to)
+      93:even more OSDs you should provision 128 GB. You may also want to consider
+      104:its cache. We recommend 1 GiB as a minimum for most systems.  See
+      114:the :confval:`osd_memory_target` configuration option.
+      116:- Setting the :confval:`osd_memory_target` below 2 GB is not
+      117:  recommended. Ceph may fail to keep the memory consumption under 2 GB and
+      120:- Setting the memory target between 2 GB and 4 GB typically works but may
+      124:- 4 GB is the current default value for :confval:`osd_memory_target`. This
+      128:- Setting the :confval:`osd_memory_target` higher than 4 GB can improve
+      129:  performance when there are many (small) objects or when large (256 GB/OSD
+      168:minimum OSD size of 1 tebibyte (TiB). OSD drives much smaller than this
+      170:than 100 GiB will not be effective at all.
+      173:a minimum, hosts that run or may run Ceph Monitor and Ceph Manager daemons.
+      255:access times that are, at a minimum, 100 times faster than HDDs.
+      289:boot and Ceph Monitor / Manager purposes, a minimum capacity of 256 GB is
+      290:advised and at least 960 GB is recommended. A drive model rated at 1+ DWPD or
+      505:Provision at least 10 Gb/s networking in your datacenter, both among Ceph
+      507:workload will do well to provision 25 Gb/s networking; dense nodes often
+      508:warrant 100 Gb/s links.
+      518:It takes three hours to replicate 1 TiB of data across a 1 Gb/s network and it
+      519:takes thirty hours to replicate 10 TiB across a 1 Gb/s network. But it takes
+      520:only twenty minutes to replicate 1 TiB across a 10 Gb/s network, and only
+      521:three hours to replicate 10 TiB across a 10 Gb/s network.
+      523:Note that a 40 Gb/s network link is effectively four 10 Gb/s channels in
+      524:parallel, and that a 100 Gb/s network link is effectively four 25 Gb/s channels
+      526:packet on a 25 Gb/s network has slightly lower latency compared to a 40 Gb/s
+      546:etc.), there is additional value in using 10 Gb/s Ethernet or better; 40 Gb/s
+      547:or increasingly 25/50/100 Gb/s networking as of 2022 is common for
+      551:core / spine network switches or routers, often at least 40 Gb/s.
+      569:1 Gb/s, so dedicated and inexpensive 1 Gb/s switches for BMC administrative
+      586:Minimum Hardware Recommendations
+      597:minimum resources that suffice for one purpose will not necessarily suffice for
+      610:|  Process     | Criteria       | Bare Minimum and Recommended             |
+      629:|              | RAM            | - >= 4 GB per daemon (more is better)    |
+      630:|              |                | - 2-4 GB may function but will be slow   |
+      631:|              |                | - Less than 2 GB is not recommended      |
+      642:|              | Network        |  1x 1 Gb/s (bonded 25+ Gb/s recommended) |
+      644:| ``ceph-mon`` | Processor      | - 2 cores minimum                        |
+      646:|              | RAM            |  >= 5 GB per daemon (large / production  |
+      649:|              | Storage        |  100 GB per daemon, SSD strongly urged   |
+      651:|              | Network        |  1x 1 Gb/s (10+ Gb/s recommended)        |
+      653:| ``ceph-mds`` | Processor      | - 2 cores minimum, higher freq is        |
+      656:|              | RAM            |  >= 8 GiB per daemon                     |
+      658:|              | Network        |  1x 1 Gb/s (10+ Gb/s recommended)        |
+## relecture à v20.2.5 des lignes de R1, R6 et R7
+  install.rst : single host 2 lignes ; prérequis :
+    18:- Python 3
+    19:- Systemd
+    20:- Podman or Docker for running containers
+    21:- Time synchronization (such as Chrony or the legacy ``ntpd``)
+    22:- LVM2 for provisioning storage devices
+  source de radosgw-admin à v20.2.5 : src/rgw/radosgw-admin/radosgw-admin.cc
+    12404 lignes ; rétention ou Object Lock : 0 lignes
+# fin code, 2026-12-04T16:02:50Z
