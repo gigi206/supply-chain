@@ -98,3 +98,4 @@
 17 J7 résultats écrits	2026-12-04T09:24:36Z	R3-R6, R8, R9, R10b, R12 tenues ; R1, R2, R7 en partie ; R10 non tenue ; R11 tenue après complément ; écarts déclarés
 17 J7 additif	2026-12-04T09:27:45Z	relevé hors script des parents et avertissements, portée de horodatage-livraison lue, cache de J7 effacé, archive de J6 gardée
 17 voies vers le seuil préparées à sec	2026-12-04T09:36:59Z	lectures du dépôt seul ; tronc commun, trois voies, inconnues, effort ; question au tour suivant
+17 voies, retouches après relecture	2026-12-04T09:39:42Z	relecture du conseiller après f1a4e45f : lignes de kata.sh, consommateur vérifié sous poc/, sidecar non mesuré, destination de la trace, recoupement J3, falsification, deux inconnues ; recommandation voie 1
