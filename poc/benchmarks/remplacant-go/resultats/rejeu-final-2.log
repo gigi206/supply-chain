@@ -1,0 +1,29 @@
+début 2026-12-04T10:17:50Z ; commit 53ea7e13 ; dossier /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261204T101750Z
+tests go : paquets ok 15
+binaire : abbda6dad81b2ac00dc5aacf550194d778fa0401866e6d11430fd359ed03b857
+total : 251 cas avec oracle, 0 écarts, 3 messages de refus différents
+total : 13980 cas avec oracle, 0 écarts, 1168 messages de refus différents
+BILAN|157 fichiers, 11415 textes : 5651 valeurs égales, 5764 refusés des deux côtés (1 messages différents), 0 écarts
+432 fichiers : 432 valeurs égales, 0 refus communs, 0 écarts
+38 textes (19 cas) : 31 égaux, 7 refus communs, 0 écarts
+bilan : 43 cas égaux sur 43 ; écarts : []
+bilan : tous tenus
+bilan : 7 tenus sur 7
+3 files, 218905 bytes, 4 components, 4 edges, 0 refused
+go: downloading github.com/go-chi/chi/v5 v5.2.3
+99ddc97c9fa3ddb3e9e90e3330597e65ef6256b379bb37cd2f52d44bcf4c862b  sample-app
+4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9  web/dist/index.html
+aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097  web/dist/marked.umd.js
+167 files, 240140655 bytes, 162 components, 456 edges, 0 refused
+A4 : 162 ensembles égaux sur 162 ; 0 écarts
+A5 témoin : arête bsdextrautils -> libsmartcols1 retirée, 3 ensembles deviennent différents
+D2 : mmdebstrap installe les 162 paquets du verrou
+222 files, 219543349 bytes, 222 components, 895 edges, 0 refused
+bilan : 0 écarts
+PURL rpm face à Hermeto : égales 222 222
+arêtes rpm : 217 ensembles égaux sur 222 ; 5 écarts
+R1 : dnf installe les 222 paquets du verrou
+arêtes égales aux gestionnaires : cas 13
+bilan : 45 documents sans faute sur 45
+CycloneDX 1.6 (cyclonedx-cli 0.33.1) : 45 valides sur 45
+fin 2026-12-04T10:31:16Z

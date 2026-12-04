@@ -80,8 +80,8 @@ Corrections de l'outil faites par ces mesures :
 - **Contrôle SPDX 2.3** règle par règle (`banc/spdx_controle.py`) : champs obligatoires, identifiants, relations, sommes, références externes, expressions de licences contre la liste SPDX de l'image cdxgen locale. Il n'existe pas de schéma JSON officiel de SPDX 2.3 sur la machine.
   - Premier passage : 39 documents sans faute sur 45. Toutes les fautes sont des licences de forme correcte mais hors liste.
   - Correction : la liste des identifiants est embarquée dans l'outil (729 licences et 85 exceptions, CC0). Une licence hors liste devient `NOASSERTION`, et le texte lu va dans `licenseComments`.
-  - Rejeu : section 9.
-- **CycloneDX 1.6** : `cyclonedx-cli validate` (image locale 0.33.1) sur chaque `bom.json`, section 9.
+  - Rejeu final : 45 sur 45 sans faute (section 9).
+- **CycloneDX 1.6** : `cyclonedx-cli validate` (image locale 0.33.1) : 45 `bom.json` valides sur 45.
 - **Non fait** : lecture par grype. Il lui faut sa base de vulnérabilités, à télécharger, et je ne l'ai pas fait sans accord.
 
 ## 6. deb
@@ -127,7 +127,22 @@ Corrections de l'outil faites par ces mesures :
 
 ## 9. Rejeu final
 
-Voir l'additif plus bas, ajouté à la fin du rejeu (`banc/rejeu_final.sh`).
+`banc/rejeu_final.sh` sur le commit `53ea7e13` (2026-12-04T10:17:50Z à 10:31:16Z), binaire `abbda6da…` construit depuis ce commit, tests Go : 15 paquets ok. Journal : `resultats/rejeu-final-2.log` et `resultats/final-*.txt`.
+
+| Banc | Résultat |
+|---|---|
+| lecteurs face à `fermer.py` | 251 cas, 0 écart ; 13 980 textes altérés, 0 écart (1 168 messages différents, autant qu'avant le passage en anglais) |
+| sondes YAML, TOML, INI | 11 415, 432 et 38 textes, 0 écart |
+| pièce R face à `fermer.py` | 43 fermetures sur 43 égales (traduites) |
+| témoins | 6 sur 6, 7 sur 7 |
+| sample-app hors réseau | `99ddc97c`, `4edbd0c5`, `aced5612` |
+| deb | 162 paquets, 0 refus ; arêtes 162 sur 162 égales à apt ; mmdebstrap : les 162 du verrou |
+| rpm | 222 paquets, 0 refus ; repodata 0 écart avec createrepo_c ; PURL 222 sur 222 égales à Hermeto ; arêtes 217 sur 222 ; dnf : les 222 du verrou |
+| arêtes face aux gestionnaires | 13 cas égaux ; les autres comme en section 3 |
+| SPDX 2.3 | 45 documents sans faute sur 45 |
+| CycloneDX 1.6 | 45 valides sur 45 (`cyclonedx-cli` 0.33.1) |
+
+Une faute trouvée par le premier rejeu (`10:04:02Z`, 44 sur 45) : la liste SPDX embarquée avait été coupée aux traits d'union à sa génération (`GPL-1.0` devenu deux fragments, dont `GPL`). Régénérée, contrôlée identique à la source (729 et 85), et un test d'intégrité ajouté.
 
 ## 10. Choix à confirmer par le propriétaire
 

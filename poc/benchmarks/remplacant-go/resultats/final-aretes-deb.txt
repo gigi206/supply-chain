@@ -1,0 +1,4 @@
+apt update : Get:1 file:/mirror trixie InRelease [140 kB] | Get:1 file:/mirror trixie InRelease [140 kB] | Get:2 file:/mirror trixie/main amd64 Packages [9678 kB] | Reading package lists...
+code podman 0 ; 162 paquets lus par apt
+A4 : 162 ensembles égaux sur 162 ; 0 écarts
+A5 témoin : arête bsdextrautils -> libsmartcols1 retirée, 3 ensembles deviennent différents

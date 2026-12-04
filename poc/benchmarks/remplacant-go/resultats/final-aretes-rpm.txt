@@ -1,0 +1,10 @@
+code podman 0 Repository 'appstream' is missing name in configuration, using id.
+Repository 'baseos' is missing name in configuration, using id.
+222 paquets résolus par dnf
+arêtes rpm : 217 ensembles égaux sur 222 ; 5 écarts
+  ÉCART fonts-srpm-macros : dnf seul ['glibc-gconv-extra'] ; outil seul []
+  ÉCART go-srpm-macros : dnf seul ['glibc-gconv-extra'] ; outil seul []
+  ÉCART python-srpm-macros : dnf seul ['glibc-gconv-extra'] ; outil seul []
+  ÉCART redhat-rpm-config : dnf seul ['glibc-gconv-extra'] ; outil seul []
+  ÉCART rpm-build : dnf seul ['glibc-gconv-extra'] ; outil seul []
+témoin : arête glibc-devel -> kernel-headers retirée, 8 ensembles deviennent différents
