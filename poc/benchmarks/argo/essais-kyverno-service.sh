@@ -56,8 +56,11 @@ else
   echo "$(grep -c '^KO ' "$T/temoin") pods différents ; premier écart : $(grep -m1 '^KO ' "$T/temoin" | cut -c1-260)"
 fi
 
-echo "## cas"
 yq -o json modeles/sample-app-v1.yaml > "$T/modele.json"
+echo "## relevé (additif de B1) : pods formés face aux pods exportés du banc Go de la passe A, sur la forme réduite de l'attesteur"
+python3 -I pods-service.py exportes "$T/modele.json" "$T/exec-service.json" "$XS" rattrapage/testdata/workflow.json attesteur/testdata/sample-app-pods.json
+
+echo "## cas"
 yq -o json -I0 '.' deploiement-service/argo.yaml deploiement-service/attesteur.yaml deploiement-service/rattrapage.yaml > "$T/manifestes.jsonl"
 python3 -I pods-service.py cas "$T/cas" "$T/modele.json" "$T/exec-service.json" "$XS" "$T/manifestes.jsonl" rattrapage/testdata/workflow.json
 yq 'select(.kind == "CustomResourceDefinition")' "$1" > "$T/crds.yaml"

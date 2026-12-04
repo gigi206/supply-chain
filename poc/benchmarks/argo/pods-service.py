@@ -3,6 +3,8 @@
 
   pods-service.py oracle <modele.json> <executeur.json> <image de l'exécuteur> <pods capturés.json> <workflow>...
       forme les pods des Workflows nommés et les compare aux pods capturés, sur les champs que lisent les règles (forme())
+  pods-service.py exportes <modele.json> <executeur.json> <image de l'exécuteur> <corps du rattrapage.json> <sample-app-pods.json>
+      relevé : pods formés face aux pods exportés du banc Go (passe A), sur ce que porte la forme réduite de l'attesteur
   pods-service.py cas <dossier> <modele.json> <executeur.json> <image de l'exécuteur> <manifestes.jsonl> <corps du rattrapage.json>
       écrit un pod JSON par cas, plus cas.tsv : cas, jeu de règles, verdicts attendus (règle:verdict triés, ou aucun), description
 
@@ -160,6 +162,42 @@ def oracle(modele, executeur, image, captures, wfs):
     return 1 if ko or n != len(lus) else 0
 
 
+def reduite(pod):
+    """Ce que porte la forme réduite de l'attesteur (types Conteneur et Contexte) : images, privilège, montages, volumes."""
+    s = pod["spec"]
+
+    def ctr(c):
+        sc = c.get("securityContext") or {}
+        return {"image": c.get("image"), "privilege": [bool(sc.get("privileged")), sorted((sc.get("capabilities") or {}).get("add") or [])],
+                "montages": sorted([v["name"], v["mountPath"], v.get("subPath") or "", bool(v.get("readOnly"))] for v in c.get("volumeMounts") or [])}
+
+    def vol(v):
+        return {k: x for k, x in v.items() if k != "name" and x is not None}
+    return {"compte": [s.get("serviceAccountName"), s.get("automountServiceAccountToken"), s.get("runtimeClassName") or None],
+            "conteneurs": {c["name"]: ctr(c) for c in (s.get("initContainers") or []) + s["containers"]},
+            "volumes": {v["name"]: vol(v) for v in s.get("volumes") or []}}
+
+
+def exportes(modele, executeur, image, corps, fichier):
+    """Relevé (passe B1, additif) : pods formés face aux pods exportés du banc Go de la passe A, sur la forme réduite."""
+    wf = json.loads(pathlib.Path(corps).read_text())["metadata"]["name"]
+    formes = {p["metadata"]["annotations"]["workflows.argoproj.io/node-name"]: p
+              for p in former(json.loads(pathlib.Path(modele).read_text()), executeur, image, wf, "builds-argo")}
+    for p in json.loads(pathlib.Path(fichier).read_text()):
+        n = p["metadata"]["annotations"]["workflows.argoproj.io/node-name"]
+        a, b = reduite(formes[n]), reduite(p)
+        print(f"## {n.rsplit('.', 1)[1]}")
+        for k in ("compte", "volumes"):
+            print(f"  {k} : " + ("égal" if a[k] == b[k] else f"formé {json.dumps(a[k], ensure_ascii=False)} ; exporté {json.dumps(b[k], ensure_ascii=False)}"))
+        for c in sorted(set(a["conteneurs"]) | set(b["conteneurs"])):
+            x, y = a["conteneurs"].get(c, {}), b["conteneurs"].get(c, {})
+            for k in ("image", "privilege", "montages"):
+                if x.get(k) == y.get(k):
+                    print(f"  {c}.{k} : égal")
+                else:
+                    print(f"  {c}.{k} : formé {json.dumps(x.get(k), ensure_ascii=False)} ; exporté {json.dumps(y.get(k), ensure_ascii=False)}")
+
+
 def reduire(o):
     """Pod d'un Deployment ou d'un CronJob, comme h5_sec de la 08c : nom et espace de l'objet, spec du gabarit."""
     s = o["spec"]["template"]["spec"] if o["kind"] == "Deployment" else o["spec"]["jobTemplate"]["spec"]["template"]["spec"]
@@ -262,6 +300,13 @@ def cas(dossier, modele, executeur, image, manifestes, corps):
            exec_jeton(audience="openbao"))
     ecrire("sources-jeton-long", "propose", att_propose(("zone-build-argo", "fail")), etapes["sources"], "exec-sa-token de deux heures",
            exec_jeton(expirationSeconds=7200))
+    # Additif (relecture du conseiller, passage 2) : témoins des lignes ajoutées qui n'en avaient pas
+    ecrire("attesteur-sans-zone", "propose", att_propose(("zone-confiance", "fail")), att, "attesteur sans nodeSelector zone=confiance",
+           lambda o: o["spec"].pop("nodeSelector"))
+    ecrire("rattrapage-sans-zone", "propose", att_propose(("zone-confiance", "fail")), rat, "rattrapage sans nodeSelector zone=confiance",
+           lambda o: o["spec"].pop("nodeSelector"))
+    ecrire("rattrapage-sans-limites", "service", att_service(**{"limites-obligatoires": "fail"}), rat, "rattrapage sans resources",
+           lambda o: o["spec"]["containers"][0].pop("resources"))
     # PB2 : sélecteurs des ValidatingPolicy (In de zone-confiance, NotIn des règles de la 08c)
     ecrire("rattrapage-dans-declencheurs", "service", att_service() + ["zone-confiance:pass"], rat, "témoin : rattrapage dans declencheurs (In)",
            lambda o: o["metadata"].update(namespace="declencheurs"))
@@ -282,6 +327,9 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["oracle"] and len(a) >= 6:
         sys.exit(oracle(a[1], json.loads(pathlib.Path(a[2]).read_text()), a[3], a[4], a[5:]))
+    if a[:1] == ["exportes"] and len(a) == 6:
+        exportes(a[1], json.loads(pathlib.Path(a[2]).read_text()), a[3], a[4], a[5])
+        sys.exit(0)
     if a[:1] == ["cas"] and len(a) == 7:
         cas(a[1], a[2], json.loads(pathlib.Path(a[3]).read_text()), a[4], a[5], a[6])
         sys.exit(0)

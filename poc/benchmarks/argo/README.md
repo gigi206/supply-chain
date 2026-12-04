@@ -848,3 +848,31 @@ Aucune autre politique Kyverno ni Pod Security ne change. Restent en B2, en text
 - les images de l'attesteur et du rattrapage, jugées sur la forme d'une référence Zot avec un digest factice.
 
 Le constat lu sur `wait` reste à porter au modèle de menace du jalon 2 : il monte en écriture les entrées de `construire`, et monte le Secret `zot`.
+
+**Additif du 04/12/2026 (10:29:36 UTC), après la relecture du conseiller.** Aucun verdict de PB1 à PB7 ne change. [Passage 2](resultats/kyverno-service-2.log) : 54 cas conformes sur 54, de 10:28:12 à 10:28:41 UTC.
+- **Image de l'exécuteur, côté attesteur.** L'attesteur compare l'image d'`init` et de `wait` à sa configuration en référence complète (`evaluer.go`, l. 395 et 401). Il compare aussi le digest tiré par `wait` à celui de sa configuration (l. 489-491).
+  - Avec les manifestes de service, sa configuration doit donc nommer la copie Zot ; sinon chaque pod serait refusé (`pod-conteneurs`). C'est un écart de plus pour le jalon 3.
+  - La provenance n'inscrit que le digest (`builder.version.argoexec`), qui ne change pas.
+  - `sample-app-pods.json` garde quay.io, comme le banc kind ; `cas.py` le passe à la copie Zot en mode `service`.
+- **Pods formés face aux pods exportés de la passe A.** Le passage 2 les compare sur ce que porte la forme réduite de l'attesteur. Ce relevé n'est pas une prédiction.
+  - Égaux : comptes, RuntimeClass, privilège, et images et montages de `main`.
+  - Images d'`init` et `wait` : quay.io dans l'export, copie Zot ici, comme attendu.
+  - Volumes : mêmes noms et mêmes cibles. L'export porte en plus les valeurs par défaut de l'API (`defaultMode: 420`) et réduit les sources du volume projeté. Aucune règle jugée ne lit ces champs.
+  - **Montages de `wait`** : le pod formé porte ceux de `main` sous `/mainctrfs`, en écriture, ainsi que `tmp-dir-argo`, comme les pods réels de `captures-b`. Le pod exporté n'a que le jeton et `var-run-argo`.
+
+  L'attesteur ne lit de `wait` que son nom, son image et son privilège (`evaluer.go`, l. 395) : aucun de ses verdicts n'en dépend. Mais l'additif de la passe A disait que repasser ces pods par l'attesteur « montrerait seulement qu'il ignore ces champs ». Cette phrase date d'avant la lecture d'`addOutputArtifactsVolumes` : elle reste vraie pour les verdicts, pas pour la forme. **Le jalon 1a a jugé `sample-app-v1` sur une forme de `wait` que le contrôleur ne produit pas.**
+- **« Au même digest ».** La copie amont du service (`miroir`, dans `commun.sh` de la 08) copie par digest, de la source vers `<dépôt>@<digest>` dans Zot. Le digest est donc conservé par construction, que `28432d91…` et `a012a639…` désignent un index ou le manifeste d'une plateforme ; leur nature n'est pas relue. Les signatures restent à revérifier sur la copie au jalon 3 (ADR).
+- **Formulation.** Seules les quatre règles de la 08c sont passées en `Deny` le 06/11 ; `pods-isolation` et les règles de zone l'ont toujours été. Le rejeu du 01/12 a joué l'étape « 08c (H5, Deny) », avec un résultat conforme (`rejeu-go-amont-1-reprise-2.log` de la 08, l. 1232-1233). La phrase de l'ADR qui disait l'inverse est corrigée.
+- **Changements sans cas au CLI.**
+  - S2 (étiquettes de Pod Security des espaces) et S6 (verbes du rôle du rattrapage) ne se jugent pas au CLI : lus, non jugés.
+  - Trois témoins manquaient ; le passage 2 les ajoute. L'attesteur sans zone et le rattrapage sans zone sont refusés par `zone-confiance` proposée ; le rattrapage sans `resources` est refusé par `limites-obligatoires`.
+- **Limites de l'oracle.**
+  - Le `main` de `banc-v1` n'a ni montage en lecture seule ni `subPath`. La part de la recopie dans `wait` qui retire `readOnly` et garde `subPath` n'est donc pas confrontée à un pod réel.
+  - Le témoin de l'oracle ne prouve la discrimination que sur `resources`.
+- **Exemption `kata` : mesurée par le service, dans `builds`.** Le pod `preuve-t4-kata-privilegie` y est admis en dry-run serveur, avec « Pod Security : exempt runtimeClass » à l'audit (`rejeu-go-amont-1.log` de la 08, l. 3354, rejeu du 01/12). Elle n'est pas mesurée dans `builds-argo`. Mais `pod-security.yaml` de la 08b déclare l'exemption par RuntimeClass, sans espace.
+
+**Écarts attendus chez l'autre session, à la fin de B1** :
+- la liste de `zone-confiance` ;
+- la règle neuve `zone-build-argo` ;
+- les images d'Argo, copiées dans Zot ;
+- la configuration de l'attesteur, qui doit nommer la copie Zot de l'exécuteur.

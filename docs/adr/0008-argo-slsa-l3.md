@@ -164,10 +164,10 @@ Restent hors de 1a : la règle `argo-pods` (jalon 1c), la 10 (jalon 6, D8) et to
 
 **Jalon 1c, en cours : passes A et B1 faites à sec le 04/12/2026** ; seuil déclaré après la passe C ; détail dans le [README du banc](../../poc/benchmarks/argo/README.md). Jugé au CLI de Kyverno 1.19.2, en création, sur des pods synthétiques contrôlés par un oracle tiré de `captures-b` :
 - règles natives sous les noms du service : 104 cas sur 104, rejoués avec le déployeur de RKE2 (`system:admin`, lu dans l'audit de la 08) et la copie Zot d'`argoexec` ;
-- manifestes des quatre espaces, et sept pods (quatre étapes de `sample-app-v1`, contrôleur, attesteur, rattrapage), face aux politiques Kyverno du service : tous admis, et aucun tenu à une zone. Ces politiques sont en `Deny` depuis `h5_deny` (06/11/2026), et non en audit comme le dit leur fichier ;
-- deux règles proposées et Pod Security `restricted` par intermédiaire : 51 cas sur 51.
+- manifestes des quatre espaces, et sept pods (quatre étapes de `sample-app-v1`, contrôleur, attesteur, rattrapage), face aux politiques Kyverno du service : tous admis, et aucun tenu à une zone. Les quatre règles de la 08c y sont en `Deny` depuis `h5_deny` (06/11/2026, rejouée le 01/12), et non en audit comme le dit leur fichier ; `pods-isolation` et les règles de zone l'ont toujours été ;
+- deux règles proposées et Pod Security `restricted` par intermédiaire : 51 cas sur 51, puis 54 sur 54 avec trois témoins ajoutés après relecture ; l'exemption `kata` est mesurée par le service dans `builds` (rejeu du 01/12), pas dans `builds-argo`.
 
-Écarts attendus chez l'autre session, à ce stade : la liste de `zone-confiance` ; la règle neuve `zone-build-argo` ; les images d'Argo copiées dans Zot. Cilium, Zot, OpenBao et `limites.tsv` : passe B2, lus et non jugés.
+Écarts attendus chez l'autre session, à ce stade : la liste de `zone-confiance` ; la règle neuve `zone-build-argo` ; les images d'Argo copiées dans Zot ; la configuration de l'attesteur, qui doit nommer la copie Zot de l'exécuteur (additif du 04/12/2026). Le jalon 1a a jugé `sample-app-v1` sur une forme de `wait` que le contrôleur ne produit pas (montages de `main` recopiés) ; l'attesteur ne lit pas ces montages. Cilium, Zot, OpenBao et `limites.tsv` : passe B2, lus et non jugés.
 
 **Arrêt.** Jalon 2 en échec sur le volume projeté : un seul essai de plus, le mode sans `init` d'Argo (bêta, désactivé par défaut), qui change la forme des pods donc l'attesteur et les règles. S'il échoue aussi : repli hybride. Jalon 4 sans le même digest : arrêt et diagnostic avant le jalon 5.
 
