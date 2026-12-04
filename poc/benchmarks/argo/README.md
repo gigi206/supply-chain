@@ -643,3 +643,5 @@ Code : [`fermeture-native.sh`](fermeture-native.sh), [`rattrapage/`](rattrapage/
   - une sortie vers `proxy.golang.org` dans les politiques Cilium.
 
   Une étape avec réseau dans le Workflow de construction retirerait l'entrée épinglée que la passe B du jalon 1a vient d'inscrire. Rien de cela ne fait de `go mod download` un remplaçant de Hermeto : Go seul, un module, sans SBOM ; la piste de l'ADR 0009 recoupe la question.
+
+**D6, 04/12/2026 (09:30:47 UTC)** : **Reporté le 04/12/2026 (09:30 UTC) par le propriétaire** (« Reporter D6 »), sur la proposition relue par le conseiller : `sample-app-v1` garde la fermeture de Hermeto `74c265e7` ; aucun Workflow de préfetch au jalon 1c. La fermeture native mesurée ici n'est pas publiée ; `fermeture-native.sh` reste rejouable.
