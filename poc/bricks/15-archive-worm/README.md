@@ -299,6 +299,20 @@ Sur « Corrige et reprends » (2026-12-04T20:25:28Z) : script [`k5-hosts.sh`](k5
 
 **Suite** : J6, l'essai du seuil par l'API S3 (Object Lock). [Prédictions C1 à C12](resultats/j6-predictions.md) écrites avant la question : durée d'essai de 10 minutes (paramètre d'essai, pas le point 5 : Rook refuse de supprimer un object store qui contient des buckets, une durée longue bornerait J7), port-forward vers RGW, clés lues par le script et effacées après, bucket `archive-essai` avec Object Lock, quatre objets, essais par les deux comptes, contournements de B9 rejoués, vidage après l'échéance ; `radosgw-admin` retiré (il demanderait un `exec`).
 
+## J6 fait (04/12/2026) : seuil « Suppression refusée » tenu par l'API S3
+
+Accord : « Lance J6 », réponse du propriétaire à 2026-12-04T20:35:56Z. Script [`j6-seuil.sh`](j6-seuil.sh) commité avant le passage (`86dae0a6`) ; passage de 20:37:41Z à 20:48:14Z, code 0 ; détail dans les [prédictions et résultats](resultats/j6-predictions.md) (C1 à C12 tenues ; C4 et C5 non mesurées pour l'administrateur).
+
+- Bucket `archive-essai` avec Object Lock ; `verrouille` en COMPLIANCE pour 10 minutes (heure du serveur).
+- **Effacement par identifiant de version, rétention raccourcie, passage en GOVERNANCE, en-tête de contournement de gouvernance, clé à barre finale : tous refusés (403) pour `ecrivain` et pour `administrateur`.** `DeleteBucket` refusé (409 `BucketNotEmpty` pour l'administrateur). Témoin positif : `ecrivain` efface une version libre (204).
+- Effacement sans identifiant et écrasement acceptés, sans rien détruire (marqueur d'effacement, nouvelle version).
+- GOVERNANCE contourné par l'administrateur (204), refusé à `ecrivain` : la différence avec COMPLIANCE est mesurée.
+- Après l'échéance, la version s'efface (204) ; bucket vidé et supprimé.
+- **Deux contrôles en échec, défaut de conception de l'essai** : l'administrateur ne peut pas **lire** les objets déposés par `ecrivain` (propriété d'objet S3) ; sa vérification de lecture (C4, C5) n'a pas pu se faire. La survie de la version malgré ses essais est établie par ses refus et par les 132 lignes d'accès de RGW, qui recoupent le plan.
+- Clés jamais imprimées, fichiers d'accès effacés, port-forward arrêté.
+
+**Suite** : J7 (audit dans Grafana, puis retrait).
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -321,3 +335,4 @@ Sur « Corrige et reprends » (2026-12-04T20:25:28Z) : script [`k5-hosts.sh`](k5
 | 2026-12-04T20:08:29Z | « ajoute toi le disque » | « Ajoutes-tu le disque brut à sc-stockage (K4) ? » (choix : « Disque ajouté », « Pas maintenant ») | **la session ajoute le disque par `virsh`** (demande explicite pour cet outil, que la session n'employait pas), voir « K4 fait » |
 | 2026-12-04T20:16:38Z | « Lance K5 » | « Je lance K5 : exclusion de politique, espace privileged et pose de Rook ? » (choix : « Lance K5 », « Pas maintenant ») | K5, changement de politique du cluster et pods ; arrêt à A3, voir « K5 passé, arrêté à A3 » |
 | 2026-12-04T20:25:28Z | « Corrige et reprends » | « Je corrige /etc/hosts de sc-stockage (sudo) et je reprends K5 ? » (choix : « Corrige et reprends », « Retire tout » ; recommandation relue par le conseiller) | `/etc/hosts` de `sc-stockage` corrigé pour la durée de l'essai, puis reprise de K5, voir « K5 fait après correction » |
+| 2026-12-04T20:35:56Z | « Lance J6 » | « Je lance J6, l'essai du seuil par l'API S3 (rétention de 10 minutes) ? » (choix : « Lance J6 », « Pas maintenant » ; durée d'essai annoncée comme paramètre, pas comme le point 5) | J6, voir « J6 fait » |

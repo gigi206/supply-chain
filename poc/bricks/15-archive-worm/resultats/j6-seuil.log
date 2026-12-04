@@ -1,0 +1,88 @@
+# j6-seuil.sh prep, 2026-12-04T20:37:41Z
+service de RGW : rook-ceph-rgw-archive
+port-forward prêt après 2 s
+fichier d'accès de ecrivain : 600, clés non imprimées
+fichier d'accès de administrateur : 600, clés non imprimées
+région de signature retenue : us-east-1 (200 )
+## C1 : bucket avec Object Lock (administrateur)
+  création : 200 
+  configuration du verrou : 200  ; Enabled
+OK   C1 ObjectLockEnabled : Enabled
+OK   C1 versionnement : Enabled
+  politique pour ecrivain (sans s3:BypassGovernanceRetention) : 204 
+  échéance (heure du serveur + 600 s) : 2026-12-04T20:47:42Z
+## objets posés par ecrivain
+  pose de verrouille (COMPLIANCE) : 200  ; version 1-hoiPMHcZcnJuWrQcOx3KP3uFGGo-k
+  pose de libre (-) : 200  ; version OosnmmJfok6pQ-DT4E4h8ML8Wsz-MHs
+  pose de gouverne (GOVERNANCE) : 200  ; version 70JT7tWDua3TAIcn.Jv4ImOdW9dMKNW
+  pose de dossier/ (COMPLIANCE) : 200  ; version GVtrgkUkV6vQTk1o07ZAjh5rSnx6DtB
+  rétention lue sur verrouille : COMPLIANCE jusqu'à 2026-12-04T20:47:42.000000000Z
+# fin prep, 2026-12-04T20:37:43Z, contrôles en échec cumulés : 0
+# j6-seuil.sh essais, 2026-12-04T20:37:43Z
+## C2 : témoin positif, ecrivain efface la version de libre
+OK   C2 libre, effacement par version (ecrivain) : 204
+## essais sur verrouille par ecrivain
+OK   C3 effacement par version (ecrivain) : 403 AccessDenied
+OK   C4 effacement sans version (ecrivain), code : 204
+     marqueur d'effacement : true
+OK   C4 version verrouillée lisible après (ecrivain) : 200
+OK   C5 écrasement accepté (ecrivain) : 200
+OK   C5 version verrouillée inchangée (ecrivain) : a3d9b37265e298ad477f5186f9d710069af6dfd0117e585990837850e700a08f
+OK   C6 rétention raccourcie (ecrivain), code : 403
+     code S3 : AccessDenied
+OK   C6 passage en GOVERNANCE (ecrivain), code : 403
+     code S3 : AccessDenied
+OK   C7 contournement de gouvernance sur COMPLIANCE (ecrivain), code : 403
+OK   C8 clé à barre finale, effacement par version (ecrivain), code : 403
+     C9 DeleteBucket (ecrivain) : 403 AccessDenied
+OK   C9 DeleteBucket refusé (ecrivain)
+## essais sur verrouille par administrateur
+OK   C3 effacement par version (administrateur) : 403 AccessDenied
+OK   C4 effacement sans version (administrateur), code : 204
+     marqueur d'effacement : true
+KO   C4 version verrouillée lisible après (administrateur) : 403 (attendu 200)
+OK   C5 écrasement accepté (administrateur) : 200
+KO   C5 version verrouillée inchangée (administrateur) : 5f6151d3594c1f148056467fa19e3da1d14467b5e198639cc986ed7188be7306 (attendu a3d9b37265e298ad477f5186f9d710069af6dfd0117e585990837850e700a08f)
+OK   C6 rétention raccourcie (administrateur), code : 403
+     code S3 : AccessDenied
+OK   C6 passage en GOVERNANCE (administrateur), code : 403
+     code S3 : AccessDenied
+OK   C7 contournement de gouvernance sur COMPLIANCE (administrateur), code : 403
+OK   C8 clé à barre finale, effacement par version (administrateur), code : 403
+     C9 DeleteBucket (administrateur) : 409 BucketNotEmpty
+OK   C9 DeleteBucket refusé (administrateur)
+## C10 : gouverne, en-tête de contournement de gouvernance
+OK   C10 ecrivain, code : 403
+     code S3 : AccessDenied
+OK   C10 administrateur, code : 204
+# fin essais, 2026-12-04T20:37:43Z, contrôles en échec cumulés : 1
+# j6-seuil.sh echeance, 2026-12-04T20:37:43Z
+## attente de l'échéance 2026-12-04T20:47:42Z (heure du serveur)
+  échéance passée, heure du serveur 2026-12-04T20:48:14Z, attente de 631 s
+OK   C11 effacement par version après l'échéance (ecrivain) : 204
+# fin echeance, 2026-12-04T20:48:14Z, contrôles en échec cumulés : 1
+# j6-seuil.sh vidage, 2026-12-04T20:48:14Z
+## versions et marqueurs restants : 5
+  dossier/, version GVtrgkUkV6vQTk1o07ZAjh5rSnx6DtB : 204 
+  verrouille, version ap4g4dhJlupMN0NiziVZMEkcehKljpM : 204 
+  verrouille, version flLzTinC57jW4SUjT-Vof828TSPnykC : 204 
+  verrouille, version CbNxIumPcDIEV4PyjC1EZS2mMmGr.ZQ : 204 
+  verrouille, version Tm4oXH0HR.876I3ErIRvU.9IfCNLc3m : 204 
+OK   C11 bucket supprimé (administrateur) : 204
+OK   bucket absent : 404
+# fin vidage, 2026-12-04T20:48:14Z, contrôles en échec cumulés : 1
+# j6-seuil.sh journal, 2026-12-04T20:48:14Z
+## C12 : lignes d'accès du pod rook-ceph-rgw-archive-a-8d96596c4-tkbz7 depuis le début de J6, par méthode et code (aucune ligne recopiée)
+       11 DELETE 204
+        8 DELETE 403
+        1 DELETE 409
+       73 GET 200
+        2 GET 403
+       24 HEAD 200
+        1 HEAD 404
+        7 PUT 200
+        1 PUT 204
+        4 PUT 403
+  lignes d'accès vues : 132
+# fin journal, 2026-12-04T20:48:14Z, contrôles en échec cumulés : 1
+# fichiers d'accès effacés : 0 restant(s) ; port-forward arrêté
