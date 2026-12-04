@@ -1,0 +1,14 @@
+2026-12-04T09:17:47Z
+OK   testdata/banc-v1.json = modeles/banc-v1.yaml
+OK   testdata/sample-app-v1.json = modeles/sample-app-v1.yaml
+OK   testdata/captures-* = resultats/captures-*
+OK   attesteur/testdata/rattrapage-workflow.json = rattrapage/testdata/workflow.json
+go version go1.26.11 linux/amd64
+OK   gofmt
+OK   vet
+OK   bibliothèque standard seule
+ok  	supply-chain.example/argo-rattrapage	0.959s	coverage: 92.4% of statements
+OK   tests et sous-tests réussis : 42
+  rattrapage_test.go:392: sans TTL : créations [1:6391fd43 21:b47e1842] ; passage 41 : PRESENT
+  rattrapage_test.go:403: témoin TTL (10 passages) : 6 créations [1:6391fd43 11:6391fd43 21:b47e1842 31:b47e1842 41:6391fd43 51:6391fd43]
+2026-12-04T09:17:51Z

@@ -88,7 +88,7 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 | `zone-build` et `zone-confiance` (08) | Pas de `nodeSelector` ni de tolérance de zone ; espaces neufs hors des listes | Champs dans les modèles ; `argo` et `attesteur` ajoutés à `zone-confiance` ; règle propre pour `builds-argo` |
 | Cilium (08c) : espaces à liste fermée | `reseau.yaml` du banc (ipBlock) ne se transpose pas : l'API se désigne par `toEntities` | Politiques Cilium écrites pour les quatre espaces |
 | Identifiant d'écriture de Zot | `argo-pods` et `Relire` refusent tout volume `secret` | Compte `poc-argo` (création par digest dans `argo/**`), Secret admis par son nom dans la seule étape de publication, règle et attesteur adaptés. Attesteur et `Relire` faits au jalon 1a, passe B (04/12/2026) ; règle au jalon 1c |
-| Rattrapage « crée s'il manque » | Avec `ttlStrategy` d'un jour, la tête de `main` serait **reconstruite chaque jour** | Pas de TTL sur le Workflow ; purge explicite qui garde la tête et les exécutions non attestées |
+| Rattrapage « crée s'il manque » | Avec `ttlStrategy` d'un jour, la tête de `main` serait **reconstruite chaque jour** | Pas de TTL sur le Workflow ; purge explicite qui garde la tête et les exécutions non attestées. Rattrapage écrit et testé à sec au jalon 1b (04/12/2026) ; purge non écrite |
 | `argo-pods-entree` | Interdit `pods/exec` au contrôleur aussi : arrêt forcé non mesuré | Mesurer ; sinon exempter le contrôleur |
 | Brique 10 : `vsa.py`, `verifier_entrees.py`, politique | `builder.id`, `buildType` et les entrées exigées (fermeture, `web/dist`, image de build) sont ceux de Chains | L'attesteur inscrit les entrées épinglées du modèle revu dans `resolvedDependencies` ; la 10 accepte un second `builder.id`. Entrées faites au jalon 1a, passe B (04/12/2026), sauf `construire-image` : la recette est le modèle ; la 10 reste à adapter (jalon 6) |
 | Brique 19 : `ChainsEchecSignature`, `ChainsMarqueSansSignature` | Métriques de Chains | Deux alertes depuis Loki : refus ou panne de l'attesteur, et **Workflow réussi sans attestation** |
@@ -122,7 +122,7 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 |---|---|---|---|
 | D4 | 5 | Accepter « aucun jeton utile » à la place de « aucun jeton » | Oui, si T1c confirme T1b sous Kata |
 | D5 | 5 | Accepter une sortie vers l'API dans le pod de construction | Oui, avec le test 6 reformulé : aucune sortie pendant le `RUN` |
-| D6 | 1b | Dépendances sans Hermeto | `go mod download` dans une étape de préparation, au format que le Dockerfile lit déjà (`GOPROXY=file://…/pkg/mod/cache/download`) : garderait B4 et B5 pour Go. npm reste hors de la chaîne, comme aujourd'hui (ADR 0007) |
+| D6 | 1b | Dépendances sans Hermeto | `go mod download` dans une étape de préparation, au format que le Dockerfile lit déjà (`GOPROXY=file://…/pkg/mod/cache/download`) : garderait B4 et B5 pour Go. npm reste hors de la chaîne, comme aujourd'hui (ADR 0007). Mesuré au jalon 1b (04/12/2026) : `f5e6bcb0` reconstruite depuis la fermeture native ; lieu du téléchargement sous Argo non tranché |
 | D7 | 4 | Quelle provenance juger, et quoi d'autre | Pour commencer, garder `cosign --policy` et son refus par excès (PR12) : sûr, sans pièce maison de plus. Passer à « au moins une provenance conforme » (modèle SLSA, vérificateur maison) seulement si le refus gêne. Scan, VSA et horodatage repris ensuite, un par un |
 | D9 | 8 | rpm et deb | Figés sur Tekton jusqu'à un portage décidé à part : 41 fichiers sur 65 (05) et 39 sur 55 (06) citent Tekton |
 | D10 | 6 | Horodatage | Au jalon 6, où la 10 l'exige ; SLSA le recommande sans l'imposer. Dans l'attesteur, il demande ASN.1 et CMS : soit un client RFC 3161 à part (`timestamp-cli`, déjà dans l'image d'horodatage), soit la fin de « bibliothèque standard seule » |
@@ -153,6 +153,14 @@ Chaque jalon a un seuil, un retour arrière et une estimation **proposée**, à 
 - 245 tests, 136 mutations sur 136, captures a et b rejouées.
 
 Restent hors de 1a : la règle `argo-pods` (jalon 1c), la 10 (jalon 6, D8) et toute forme réelle de pod de `sample-app-v1` (jalons 2 à 4).
+
+**Jalon 1b : seuil atteint à sec le 04/12/2026 (09:21 UTC)**, pour l'évaluation seulement ; détail dans le [README du banc](../../poc/benchmarks/argo/README.md). Ce qui est mesuré :
+- `go mod download` rend les 6 fichiers Go de la fermeture de Hermeto, octet pour octet ; seul manque `.build-config.json` ;
+- `f5e6bcb0` reconstruite deux fois sur l'hôte, par `bench.sh` de la 04 inchangé, avec un démon BuildKit sans réseau (`rootlesskit --net=none`), depuis cette seule fermeture ;
+- rattrapage écrit pour Argo (Workflow `sample-app-<commit>`, sans TTL) : il ne recrée pas un Workflow présent, quelle que soit sa phase ; un effacement fait tomber la garantie (témoin) ;
+- 42 tests et 26 mutations sur 26 pour le rattrapage ; attesteur inchangé (0.3.0).
+
+D6 reste à trancher : la mesure ne dit pas où le téléchargement tournerait sous Argo, et une fermeture native demande un modèle révisé (digest `31553c4f…` au lieu de `74c265e7`). Restent hors de 1b : la purge, le lien entre le nom et le commit dans l'admission, le manifeste du rattrapage (jalon 1c).
 
 **Arrêt.** Jalon 2 en échec sur le volume projeté : un seul essai de plus, le mode sans `init` d'Argo (bêta, désactivé par défaut), qui change la forme des pods donc l'attesteur et les règles. S'il échoue aussi : repli hybride. Jalon 4 sans le même digest : arrêt et diagnostic avant le jalon 5.
 

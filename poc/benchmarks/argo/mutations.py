@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Banc Argo : chaque garde de l'attesteur, retirée seule, doit faire échouer au moins un test.
 
-Usage : mutations.py <go>. Une mutation qui survit est une garde non testée (ou redondante), listée en fin de journal.
+Usage : mutations.py <go> [attesteur|rattrapage]. Une mutation qui survit est une garde non testée (ou redondante), listée en
+fin de journal. La cible rattrapage (jalon 1b de l'ADR 0008) porte sur rattrapage/.
 """
 import os
 import pathlib
@@ -12,7 +13,10 @@ import tempfile
 
 go = sys.argv[1]
 os.environ["GOROOT"] = str(pathlib.Path(go).parent.parent)   # le lanceur python de mise remet GOROOT en 1.24.7
-ici = pathlib.Path(__file__).resolve().parent / "attesteur"
+cible = sys.argv[2] if len(sys.argv) > 2 else "attesteur"
+if cible not in ("attesteur", "rattrapage"):
+    sys.exit(f"cible inconnue : {cible}")
+ici = pathlib.Path(__file__).resolve().parent / cible
 E, D, C, M, F = "evaluer.go", "dsse.go", "clients.go", "main.go", "config.go"
 mutations = [
     (E, 'wf.APIVersion != "argoproj.io/v1alpha1" || wf.Kind != "Workflow"', "false"),
@@ -160,6 +164,39 @@ mutations = [
     (E, ' || m["readOnly"] != true)', ")"),
     (E, "!vues[ref] {", "true {"),
 ]
+# Jalon 1b : gardes du rattrapage (rattrapage/). La borne de la boucle JOINT n'est pas mutée : une boucle sans fin
+# bloquerait go test jusqu'à son délai.
+R, MR = "rattrapage.go", "main.go"
+mutations_rattrapage = [
+    (R, "!reDNS.MatchString(r.Prefixe) || ", ""),
+    (R, " || len(r.Prefixe)+1+40 > maxNom", ""),
+    (R, "maxNom  = 52 //", "maxNom  = 53 //"),
+    (R, "!reDNS.MatchString(r.Modele) || ", ""),
+    (R, " || !reDNS.MatchString(r.Espace)", ""),
+    (R, " || r.Essais < 1", ""),
+    (R, ' || strings.TrimSpace(string(jeton)) == ""', ""),
+    (R, "if !racines.AppendCertsFromPEM(pem) {", "if !racines.AppendCertsFromPEM(pem) && false {"),
+    (R, "CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },", ""),
+    (R, 'req.Header.Set("Authorization", "Bearer "+s.jeton)', "_ = s.jeton"),
+    (R, "if err != nil || code != http.StatusOK {", "if err != nil {"),
+    (R, "if e1 == nil && e2 == nil && a == http.StatusOK && b == http.StatusOK {", "if e1 == nil && e2 == nil {"),
+    (R, "d.FullName != r.Depot || ", ""),
+    (R, " || !reURL.MatchString(d.CloneURL)", ""),
+    (R, "br.Name != r.Branche || ", ""),
+    (R, " || !reCommit.MatchString(commit)", ""),
+    (R, "json.Unmarshal(b, &w) != nil || ", ""),
+    (R, " || !memeSpec(w.Spec, attendue(r.Modele, d.CloneURL, commit))", ""),
+    (R, "return reflect.DeepEqual(a, b)", "return reflect.DeepEqual(a, a)"),   # passage 1 : « return true » ne compilait pas (import)
+    (R, "case err != nil || code != http.StatusNotFound:", "case err != nil:"),
+    (R, "case err == nil && code == http.StatusCreated:", "case err == nil:"),
+    (R, "case err == nil && code == http.StatusConflict:", "case false:"),
+    (R, 'map[string]string{label: "rattrapage"}', "nil"),
+    (R, '[]parametre{{"depot", depot}, {"commit", commit}}', '[]parametre{{"commit", commit}, {"depot", depot}}'),
+    (MR, 'if *x.v = get(x.nom); *x.v == "" {', "if *x.v = get(x.nom); false {"),
+    (MR, 'if hote == "" || port == "" {', 'if hote == "" {'),
+]
+if cible == "rattrapage":
+    mutations = mutations_rattrapage
 survivantes, absentes = [], []
 # Témoin : la copie non modifiée doit passer. Sans lui, un fichier absent de la copie « tue » toutes les mutations (passages 6 et 7).
 with tempfile.TemporaryDirectory(dir=pathlib.Path.home() / ".cache/supply-chain-argo-l3") as t:

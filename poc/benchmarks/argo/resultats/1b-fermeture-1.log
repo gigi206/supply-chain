@@ -1,0 +1,90 @@
+# jalon 1b, fermeture native, 2026-12-04T09:17:46Z, c7ca02b7, go1.26.11, buildkit 0.25.2, rootlesskit version 2.3.5, oras 1.3.6
+## entrées lues
+OK   f-1 : digest publié par le service : sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+OK   f-1 : fichiers : 7
+  26085d4086d5e70bb89668f5614b53b404c1baf057dc120e3196d4c1919c8c5e  go.mod
+  4287858b5a26193e956121259679e31c96ae07eb3f2a486623641c22496bacce  go.sum
+## FN1 : téléchargement sans réseau (unshare -rn)
+OK   FN1 code non nul sans réseau : oui
+OK   FN1 aucun .zip : 0
+  erreur :  go: github.com/go-chi/chi/v5@v5.2.3: Get "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.2.3.mod": dial tcp: lookup proxy.golang.org on 127.0.0.53:53: 
+## FN2 : go mod download, réseau vers proxy.golang.org
+  début 2026-12-04T09:17:46Z
+  fin 2026-12-04T09:17:46Z, code 0 en 0 s ; stderr : 
+  {"Path":"github.com/go-chi/chi/v5","Version":"v5.2.3","Sum":"h1:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE=","GoModSum":"h1:L2yAIGWB3H+phAw1NxKwWM+7eUH/lU8pOMm5hHcoops=","Error":null}
+OK   FN2 code : 0
+OK   FN2 go.mod et go.sum inchangés : oui
+OK   FN2 Sum du zip = go.sum : h1:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE=
+OK   FN2 GoModSum = go.sum : h1:L2yAIGWB3H+phAw1NxKwWM+7eUH/lU8pOMm5hHcoops=
+  fichiers de cache/download : 6
+    github.com/go-chi/chi/v5/@v/list
+    github.com/go-chi/chi/v5/@v/v5.2.3.info
+    github.com/go-chi/chi/v5/@v/v5.2.3.lock
+    github.com/go-chi/chi/v5/@v/v5.2.3.mod
+    github.com/go-chi/chi/v5/@v/v5.2.3.zip
+    github.com/go-chi/chi/v5/@v/v5.2.3.ziphash
+OK   FN2 fichiers de chi v5.2.3 / fichiers : 6/6
+OK   FN2 sumdb/ : absent
+  fermeture native (sha256, octets, chemin) :
+  f55b521b30ea1133 7 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/list
+  bf888f335d726619 186 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info
+  e3b0c44298fc1c14 0 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.lock
+  a8921a2ecd771d34 149 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod
+  4d7cceff13549438 111305 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip
+  dc3399fcb9d6e23d 47 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.ziphash
+## FN3 : fichier par fichier face à f-1
+OK   FN3 v5.2.3.zip : égal
+OK   FN3 v5.2.3.mod : égal
+OK   FN3 v5.2.3.ziphash : égal
+OK   FN3 v5.2.3.lock : égal
+OK   FN3 v5.2.3.info : égal
+OK   FN3 list : égal
+OK   FN3 .build-config.json : 0
+OK   FN3 bom.json : 0
+  f-1 : 7 fichiers ; fermeture native : 6 fichiers
+## FN4 : compilation hors BuildKit, sans réseau
+  fermeture native : code 0 ; go: downloading github.com/go-chi/chi/v5 v5.2.3
+OK   FN4 binaire depuis la fermeture native : 56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+  zip b : octet 0 de github.com/go-chi/chi/v5@v5.2.3/tree_test.go changé ; 85 entrées réécrites
+OK   FN4 zip altéré (a) : refus sans binaire : oui
+  a : main.go:13:2: zip: checksum error
+OK   FN4 zip altéré (b) : refus sans binaire : oui
+  b : verifying github.com/go-chi/chi/v5@v5.2.3: checksum mismatch
+OK   FN4 zip réécrit (b) : checksum mismatch : oui
+## FN5 : démon BuildKit rootless sous rootlesskit --net=none
+OK   FN5 démon sous --net=none : prêt
+  réseau du démon : none
+OK   FN5 RUN sans --network=none : échec : oui
+  wget: bad address 'proxy.golang.org'
+## FN6 : bench.sh de la 04 inchangé, fermeture native seule dans canon/deps
+OK   FN6 liens dans le dossier : 0
+OK   FN6 .build-config.json dans le dossier : 0
+  contexte deps (sha256, octets, chemin) :
+  f55b521b30ea1133 7 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/list
+  bf888f335d726619 186 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info
+  e3b0c44298fc1c14 0 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.lock
+  a8921a2ecd771d34 149 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod
+  4d7cceff13549438 111305 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip
+  dc3399fcb9d6e23d 47 deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.ziphash
+  bench.sh : code 0 en 62 s
+  OK   image de build identique sur 2 builds (sha256:06359cd61741fd74fe06d2787a5ca6c5a70a353ae89aaee22b3866209ecd5d4a)
+  OK   image sample-app identique sur 2 builds sans cache, 2 chemins (sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7)
+  OK   binaire dans l'image = binaire de la brique 03, compilé hors BuildKit (56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2)
+  OK   négatif : build sans fermeture refusé (github.com/go-chi/chi/v5@v5.2.3: reading file:///deps/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2)
+  OK   négatif : sortie réseau refusée dans l'étape --network=none (wget: bad address 'proxy.golang.org')
+OK   FN6 bench.sh : code : 0
+OK   FN6 bench.sh : KO : 0
+OK   FN6 image de build : sha256:06359cd61741fd74fe06d2787a5ca6c5a70a353ae89aaee22b3866209ecd5d4a
+OK   FN6 IMAGE SAMPLE-APP = SERVICE : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   FN6 binaire de l'image : 56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+IMAGE|sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7|démon --net=none
+## FN7 : pas de témoin (FN6 rend f5e6bcb0)
+## FN8 : digest d'artefact, commande de publier-fermeture vers un layout OCI local
+OK   FN8 fermeture native : même digest deux fois : oui
+OK   FN8 fermeture native : couches : 6
+OK   FN8 fermeture native : digest différent de 74c265e7 : oui
+OK   FN8 témoin : f-1 par la même commande : sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+DIGEST NATIF|sha256:31553c4fc854dc955a6accee178d909d163b2dd741d64197f2eb239c248605f1
+  couches de la fermeture native : deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/list, deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info, deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.lock, deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod, deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip, deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.ziphash
+## bilan : 35 cas, 0 écart(s), 2026-12-04T09:19:02Z
+dossier de travail effacé

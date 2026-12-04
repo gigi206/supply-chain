@@ -1,0 +1,28 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Workflow",
+  "metadata": {
+    "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f",
+    "namespace": "builds-argo",
+    "labels": {
+      "poc.test/declencheur": "rattrapage"
+    }
+  },
+  "spec": {
+    "workflowTemplateRef": {
+      "name": "sample-app-v1"
+    },
+    "arguments": {
+      "parameters": [
+        {
+          "name": "depot",
+          "value": "https://sc-stockage.poc.test:3000/workspace/sample-app.git"
+        },
+        {
+          "name": "commit",
+          "value": "6391fd437f26696847041be3226bbbf633f55a2f"
+        }
+      ]
+    }
+  }
+}

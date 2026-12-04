@@ -585,3 +585,41 @@ Base : `ec9788cc` (245 tests et sous-tests, 136 mutations sur 136). Seuil de l'A
 - **Modèle et fermeture.** Une fermeture native ne peut pas avoir le digest `74c265e7`, qu'épingle `sample-app-v1`. Il faudrait un modèle révisé, sous un nouveau nom ; il n'est pas créé ici.
 - **Pas de SBOM.** La fermeture native n'a pas de SBOM : le `bom.json` de Hermeto disparaît. L'arbre des dépendances et les licences relèvent de la piste du remplaçant de Hermeto, pas de D6.
 - **Portée de la mesure.** Un seul module, sans dépendance transitive : la mesure ne dit rien d'un projet plus gros. Le téléchargement se fait depuis l'hôte, pas depuis le cluster.
+
+## Jalon 1b : résultats (04/12/2026, de 09:17:46 à 09:20:49 UTC, à sec)
+
+Code : [`fermeture-native.sh`](fermeture-native.sh), [`rattrapage/`](rattrapage/) (programme neuf ; celui de la 08 n'est pas touché), `bancSampleAppDe` et [`attesteur/rattrapage_test.go`](attesteur/rattrapage_test.go) côté tests. Le code de l'attesteur ne change pas : version 0.3.0, captures non rejouées. Réseau : `proxy.golang.org`, à l'étape FN2 seulement (un module, zip de 111 305 octets). Rien dans Zot ni dans le cluster ; dossier de travail effacé.
+
+| # | Verdict | Journal |
+|---|---|---|
+| FN1 | **Tenue.** Sous `unshare -rn`, le téléchargement échoue : `lookup proxy.golang.org`. Aucun `.zip` | [`1b-fermeture-1.log`](resultats/1b-fermeture-1.log) |
+| FN2 | **Tenue.** `go mod download` réussit (code 0). `go.mod` et `go.sum` sont inchangés, et `Sum` et `GoModSum` sont ceux de `go.sum`. `cache/download` porte exactement 6 fichiers, tous de chi v5.2.3 ; pas de `sumdb/` | idem |
+| FN3 | **Tenue**, `.info` et `list` compris. Les 6 fichiers sont égaux, octet pour octet, à ceux de `f-1`. Seul `.build-config.json`, le fichier de Hermeto, manque : la fermeture native a 6 fichiers, `f-1` en a 7. Aucun `bom.json` | idem |
+| FN4 | **Tenue.** Compilée hors BuildKit et sans réseau depuis la fermeture native, la source donne le binaire `56f3cd7d…b5c2`. Deux altérations sont refusées, sans binaire : un octet du zip inversé (`zip: checksum error`) ; un octet de `tree_test.go` changé dans un zip réécrit valide (`verifying github.com/go-chi/chi/v5@v5.2.3: checksum mismatch`). C'est donc bien `go.sum` qui refuse le second cas | idem |
+| FN5 | **Tenue.** BuildKit 0.25.2 rootless démarre sous `rootlesskit --net=none`. Une étape `RUN` sans `--network=none` y échoue : `wget: bad address 'proxy.golang.org'`. Le second passage sous `--net=host` n'a pas servi | idem |
+| FN6 | **Tenue.** `bench.sh` de la 04, inchangé, tourne sur le dossier neuf, sans lien ni `.build-config.json` : code 0, 0 KO, 62 s. L'image de build est identique deux fois (`06359cd6…`). L'image `sample-app` est identique sur 2 constructions et 2 chemins : **`sha256:f5e6bcb0…e7c7`, l'image du service**. Le binaire de l'image est celui de FN4. Les deux négatifs (fermeture vide, réseau) sont conformes | idem |
+| FN7 | Règle non déclenchée : FN6 rend `f5e6bcb0`, donc pas de témoin | idem |
+| FN8 | **Tenue.** La commande de `publier-fermeture`, vers un layout OCI local, rend deux fois `sha256:31553c4f…05f1` pour la fermeture native : 6 couches, digest différent de `74c265e7`. Sur `f-1`, la même commande rend `74c265e7`, le digest du service | idem |
+| RT1 | **Tenue.** Le corps créé est égal à [`rattrapage/testdata/workflow.json`](rattrapage/testdata/workflow.json) : nom `sample-app-<commit>` de 51 caractères, `builds-argo`, label du rattrapage, `workflowTemplateRef.name` et `arguments.parameters` (`depot`, `commit`), rien d'autre | [`rattrapage-1.log`](resultats/rattrapage-1.log) |
+| RT2 | **Tenue.** Un Workflow présent rend `PRESENT`, sans création, pour les cinq phases : `Succeeded`, `Failed`, `Error`, `Running`, et sans statut | idem |
+| RT3 | **Tenue.** 404 donne une création (`CREE`). Un 409 à la création rend `DEJA`, sans erreur | idem |
+| RT4 | **Tenue**, sur 31 cas : les cas prédits, plus une redirection 302 vers un dépôt valide, une CA absente ou illisible, un préfixe de 12 caractères (nom de 53), un modèle ou un espace invalides, et zéro essai. Chaque cas rend `KO` et rien n'est créé. Aucun POST n'est envoyé, sauf dans les deux échecs de création (500, 403), qui en envoient un, sans rien créer. Les refus de réglages (préfixe, modèle, espace, essais, CA, jeton) tombent avant toute requête | idem |
+| RT5 | **Tenue pour l'essentiel, compte du témoin démenti.** Sans TTL : 2 créations (A au passage 1, B au passage 21), et le retour sur A, au passage 41, rend `PRESENT`. Témoin, Workflows effacés 10 passages après leur création : A est bien recréé. Mais il y a **6 créations**, pas 3 : A aux passages 1, 11, 41 et 51, B aux passages 21 et 31. Mon compte oubliait qu'un TTL recrée aussi la tête tant qu'elle reste la tête. C'est exactement le conflit de l'ADR (« la tête de `main` serait reconstruite chaque jour ») | idem |
+| RT6 | **Tenue.** Le corps de référence, recopié dans [`attesteur/testdata/rattrapage-workflow.json`](attesteur/testdata/rattrapage-workflow.json) (égalité contrôlée par `essais.sh`), est attesté par le banc synthétique `sample-app-v1`, et `externalParameters` vaut `{"spec": …}` de ce corps. Nommé `sample-app-v1-<commit>` (54 caractères), le même corps est refusé (`identite`) | [`go-8.log`](resultats/go-8.log) |
+| RT7 | **Tenue, après une correction du banc de mutations.** Rattrapage : `gofmt`, `vet`, bibliothèque standard seule, 42 tests et sous-tests, couverture 92,4 %. Au [passage 1](resultats/mutations-rattrapage-1.log), une de mes 26 mutations ne compilait pas : `return true` laissait `reflect` inutilisé, la même faute qu'aux passes précédentes. Réécrite (`reflect.DeepEqual(a, a)`), elle est tuée au [passage 2](resultats/mutations-rattrapage-2.log) : **26 sur 26**. Attesteur : 246 tests et sous-tests (245 + `TestRattrapageCorps`), couverture inchangée (75,7 %) ; mutations : **136 sur 136** au passage 18, sans changement de code | idem, [`mutations-18.log`](resultats/mutations-18.log) |
+
+**Seuil du jalon 1b** (« même image que le service (`f5e6bcb0`) construite sur l'hôte, hors réseau, depuis la fermeture native ; le rattrapage ne reconstruit pas un commit attesté ») : **atteint à sec**, pour l'évaluation seulement (D1 = (a)).
+- L'image est `f5e6bcb0`, construite deux fois par un démon sans réseau, depuis une fermeture où Hermeto n'entre pas.
+- Le rattrapage ne recrée pas un Workflow présent, quelle que soit sa phase. Il ne voit pas « attesté » : il voit un Workflow par son nom. La garantie tient donc tant que le Workflow existe ; le témoin RT5 montre qu'un effacement la fait tomber.
+
+**Ce que la mesure dit pour D6** (faits ; la décision reste au propriétaire) :
+- Pour `sample-app`, `go mod download` rend les 6 fichiers Go de la fermeture de Hermeto, octet pour octet. Seul manque `.build-config.json`, que le Dockerfile ne lit pas.
+- La fermeture native, publiée par la commande du service, aurait le digest `31553c4f…` et non `74c265e7`. L'adopter demanderait un modèle révisé sous un nouveau nom, et une nouvelle entrée déclarée dans la configuration de l'attesteur. Publiée sous un chemin qui contient `/fermetures/`, elle resterait reconnue par `est_entree` de la 10.
+- La mesure ne dit pas où le téléchargement tournerait sous Argo : étape avec réseau du Workflow de construction, ou Workflow de préfetch séparé qui publie un artefact épinglé. Seule la seconde forme garde `resolvedDependencies`, la 10 et l'attesteur 0.3.0 tels quels.
+- Rien ne remplace le `bom.json` de Hermeto : l'arbre des dépendances et les licences relèvent de la piste du remplaçant de Hermeto.
+
+**Ce qui reste** :
+- Aucune purge n'est écrite. Une purge devra garder la tête. Si la tête revient sur un commit purgé, il est reconstruit et reçoit une seconde provenance.
+- Un Workflow en échec sur la tête n'est jamais relancé : il faut le supprimer à la main, comme sous Tekton.
+- Jalon 1c : lier le nom au commit dans l'admission ; ajouter le modèle à la liste de `argo-workflows` ; écrire le manifeste du rattrapage (CronJob, droits, Cilium).
+- Portée : un seul module sans dépendance transitive ; téléchargement depuis l'hôte, pas depuis le cluster.

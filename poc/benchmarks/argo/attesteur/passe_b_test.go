@@ -101,6 +101,13 @@ func configSampleApp(d string) ConfigModele {
 // retouche : appliquée au modèle avant tout le reste (digest, spec figée et pods en suivent).
 func bancSampleApp(t *testing.T, retouche func(*Modele)) *cas {
 	t.Helper()
+	return bancSampleAppDe(t, retouche, "sample-app-6391fd43", nil)
+}
+
+// bancSampleAppDe : le même banc, avec le nom du Workflow et, si spec n'est pas nil, la spec soumise (jalon 1b : corps du
+// rattrapage). Les paramètres de la spec figée suivent ceux de la spec soumise.
+func bancSampleAppDe(t *testing.T, retouche func(*Modele), wfn string, spec map[string]any) *cas {
+	t.Helper()
 	k := &cas{md: &Modele{}, wf: &Workflow{}}
 	if err := lireFichier("testdata/sample-app-v1.json", k.md); err != nil {
 		t.Fatal(err)
@@ -118,11 +125,15 @@ func bancSampleApp(t *testing.T, retouche func(*Modele)) *cas {
 	if err := k.c.preparer(); err != nil {
 		t.Fatal(err)
 	}
-	const wfn = "sample-app-6391fd43"
 	params := []any{map[string]any{"name": "depot", "value": depotSA}, map[string]any{"name": "commit", "value": comSA}}
+	if spec == nil {
+		spec = map[string]any{"workflowTemplateRef": map[string]any{"name": "sample-app-v1"}, "arguments": map[string]any{"parameters": params}}
+	} else if a, ok := spec["arguments"].(map[string]any); ok {
+		params, _ = a["parameters"].([]any)
+	}
 	k.wf.APIVersion, k.wf.Kind = "argoproj.io/v1alpha1", "Workflow"
 	k.wf.Metadata = Meta{Name: wfn, Namespace: "builds-argo", UID: uidV}
-	k.wf.Spec = map[string]any{"workflowTemplateRef": map[string]any{"name": "sample-app-v1"}, "arguments": map[string]any{"parameters": params}}
+	k.wf.Spec = spec
 	k.wf.Status.Phase, k.wf.Status.StartedAt, k.wf.Status.FinishedAt = "Succeeded", "2026-12-04T10:00:00Z", "2026-12-04T10:04:00Z"
 	k.wf.Status.Stocke = copie[map[string]any](t, k.md.Spec)
 	k.wf.Status.Stocke["arguments"] = map[string]any{"parameters": copie[[]any](t, params)}
