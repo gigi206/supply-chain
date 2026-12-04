@@ -343,7 +343,11 @@ Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04
 - `pods.alloy` retiré en dernier : plus de ligne de pod du nœud dans Loki.
 - **Restent** : dépôts `amont/` de Zot (sur demande), images décompressées et `/var/lib/rook` vide sur `sc-stockage` (8,85 Go libres), lignes de l'essai dans Loki (720 h).
 
-**Suite** : ADR 0006, effort, clôture.
+**ADR 0006 rédigé, Proposé** ([0006](../../docs/adr/0006-archive-worm.md)) : S3 Object Lock COMPLIANCE servi par Ceph RGW, emplacement de production non fixé ; mesures, réserves, prérequis de production, points 4 à 6 non fixés.
+
+**Effort au 04/12 à 21:21:07Z** : **4 h 28 min 07 s** au [chrono](resultats/chrono.tsv), pour **2 pw estimées** (règle des 2× : 4 pw), avec la règle de la 17 (écarts de plus d'une heure exclus ; un seul, de 17:31:53Z à 19:30:50Z). Aucune conversion des pw en heures n'est lue.
+
+**Suite** : acceptation de l'ADR 0006, puis clôture (questions séparées), sans la poussée.
 
 ## Décisions du propriétaire
 
