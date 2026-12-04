@@ -504,3 +504,84 @@ Les images des étapes (BuildKit et outils) sont aussi inscrites, par l'image ti
   La liste revue (`porte/taches.yml`) rattache la version à `8c11e856` au bundle `4dcbc4b7…`, celui du journal r3. L'égalité entre ce fichier et le bundle repose sur la règle de la liste (« même fichier, même digest ») ; elle n'est pas recalculée. `sample-app-v1` ne change pas.
 - **Champs du modèle absents des captures** : la limite s'élargit. En plus du Secret, des `resources` et du `podSpecPatch` de gabarit, aucune capture ne porte `nodeSelector`, `tolerations`, `spec.volumes` (ConfigMap `ca-poc`), des `volumes` de gabarit en `emptyDir` ni des montages à `subPath`. Les champs existent bien à v4.1.6 : `WorkflowSpec` porte `nodeSelector`, `tolerations` et `volumes`, et `Template` porte `nodeSelector`, `tolerations`, `volumes` et `podSpecPatch` (types lus au tag). Leur forme dans la spec figée n'est pas mesurée : un écart donnerait `fige`, jamais une attestation.
 - L'en-tête du tableau de la 10 précise d'où viennent les URI de la colonne Chains.
+
+## Jalon 1b de l'ADR 0008 : fermeture native (D6) et rattrapage sans TTL, prédictions (écrites le 04/12/2026 à 09:09:26 UTC, avant le code)
+
+Base : `ec9788cc` (245 tests et sous-tests, 136 mutations sur 136). Seuil de l'ADR : « **même image que le service** (`f5e6bcb0`) construite sur l'hôte, hors réseau, depuis la fermeture native ; le rattrapage ne reconstruit pas un commit attesté ». Retour arrière : rien n'est posé. Plan relu par le conseiller avant ces prédictions.
+
+**D6 reste à trancher par le propriétaire.** Cette mesure l'éclaire, sans le trancher. Elle ne dit pas non plus où le téléchargement tournerait sous Argo : dans une étape avec réseau du Workflow de construction, ou dans un Workflow de préfetch séparé qui publie un artefact épinglé. Seule la seconde forme garde `resolvedDependencies` et l'attesteur 0.3.0 tels quels.
+
+**Faits vérifiés avant d'écrire** :
+- **`f5e6bcb0` sur l'hôte.** C'est l'image prédite par la 07c ([`banc-hote.log`](../../bricks/07c-reconstruction-go/resultats/banc-hote.log), l. 13 et 22). Ses entrées :
+  - la source canon de la 03 (commit local `b47e1842`) ;
+  - le `web/dist` de la 03 ;
+  - la fermeture de Hermeto de la 03 ;
+  - Go 1.26.11.
+
+  Le binaire est `56f3cd7d…b5c2` (l. 23 et 38). L'image de build construite sur l'hôte est `06359cd6…` (l. 12), et non `8c11e856` comme dans le cluster : l'image finale part de `scratch`, et seul le binaire y entre.
+- **Dockerfile de la 04** : il lit `GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download` dans le contexte `deps`. `bench.sh` fixe ce contexte à `$B03/canon/deps`.
+- **Fermeture de Hermeto en service** (`f-1`, `74c265e7`) : 7 fichiers.
+  - `.build-config.json`, le fichier d'environnement de Hermeto ;
+  - les 6 fichiers Go de chi v5.2.3 : `list`, `.info`, `.lock`, `.mod`, `.zip` (111 305 octets), `.ziphash`.
+
+  Ces 6 fichiers sont égaux, octet pour octet, à ceux de la fermeture canon de la 03. `publier-fermeture` publie un fichier par couche, fichiers triés, date fixe, `bom.json` exclu.
+- **`sample-app`** : un seul module requis, chi v5.2.3 ; `go.sum` a 2 lignes.
+- **Rattrapage de la 08** : chaque minute, il lit la tête de `main` dans Forgejo. Si le PipelineRun `<gabarit>-<commit>` n'existe pas, il le crée. Issues : `PRESENT`, `CREE`, `DEJA`, `KO`.
+- **Nom du Workflow.**
+  - L'attesteur exige un nom de 52 caractères au plus (`reNom`). `sample-app-<commit>` en compte 51 ; `sample-app-v1-<commit>` en compte 54.
+  - Argo v4.1.6 nomme les pods `<workflow>-<gabarit>-<hash>`, jusqu'à 253 caractères (`workflow/util/pod_name.go`, lu au tag). Le label `workflows.argoproj.io/workflow` porte le nom du Workflow : 63 caractères au plus.
+- **Règle `argo-workflows`** : seul le déclencheur crée ; la spec ne contient que `workflowTemplateRef.name` et `arguments.parameters` (`depot`, `commit`). Le nom n'est pas lié au commit.
+
+**Ce qui sera fait** :
+- **Fermeture native**, par `fermeture-native.sh` dans ce banc. Tout se passe sous `~/.cache/supply-chain-argo-l3/1b`, effacé à la fin. Rien n'est écrit dans Zot ni dans le cluster.
+  1. Témoin : le téléchargement sous `unshare -rn`.
+  2. `go mod download -json` sur une copie de la source.
+     - Réglages : Go 1.26.11, `GOTOOLCHAIN=local`, `GOENV=off`, `GOFLAGS=-modcacherw`, `GOPROXY=https://proxy.golang.org`, `GOSUMDB=sum.golang.org`, `GOMODCACHE` neuf.
+     - Source : `proxy.golang.org`, un module, un zip de 111 305 octets.
+     - La fermeture est le seul arbre `cache/download`, rangé au chemin que lit le Dockerfile.
+  3. Comparaison fichier par fichier avec `f-1`.
+  4. Compilation hors BuildKit, sans réseau, depuis la fermeture native ; puis depuis une copie dont le zip est altéré d'un octet.
+  5. Un dossier neuf, à la forme de la 03 :
+     - source et `web/dist` copiés depuis la 03 ;
+     - le binaire de l'étape 4 ;
+     - `canon/deps` qui ne contient que la fermeture native.
+
+     `bench.sh` de la 04 y tourne tel quel, avec BuildKit rootless sous `rootlesskit --net=none`.
+  6. Témoin : une étape `RUN` sans `--network=none` sur ce démon.
+  7. Digest de l'artefact : la commande de `publier-fermeture`, vers un layout OCI local, deux fois, puis sur `f-1`.
+- **Rattrapage** : programme neuf, `rattrapage/`, dans ce banc ; celui de la 08 n'est pas touché. Bibliothèque standard seule.
+  - Il crée `sample-app-<commit>` dans `builds-argo`, avec `workflowTemplateRef` et `arguments` seulement.
+  - Il est testé contre un Forgejo et une API factices (`httptest`, TLS).
+  - Son corps de référence est recopié dans les données de test de l'attesteur, et jugé par le banc synthétique.
+  - Le code de l'attesteur ne change pas (0.3.0).
+
+**Prédictions** :
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| FN1 | Sous `unshare -rn`, le téléchargement échoue, faute de route vers `proxy.golang.org`, et ne laisse aucun `.zip` | haute |
+| FN2 | Avec le réseau, `go mod download` réussit. `go.mod` et `go.sum` restent inchangés (sha256 avant et après). `cache/download` porte exactement les 6 fichiers de chi v5.2.3 : ni `sumdb/`, ni autre module, puisque `go.sum` est complet | moyenne, pour l'absence de `sumdb/` |
+| FN3 | Face à `f-1`, fichier par fichier : `.zip`, `.mod` et `.ziphash` égaux (contenus fixés par `go.sum`) ; `.lock` vide, égal ; `.info` et `list` égaux ; `.build-config.json` absent, et aucun `bom.json` | haute, sauf `.info` et `list` : moyenne (écrits par Go d'après la réponse du proxy, non lus dans le code) |
+| FN4 | Compilée hors BuildKit et sans réseau depuis la fermeture native, la source donne le binaire `56f3cd7d…b5c2`. Avec le zip altéré d'un octet : refus `checksum mismatch` par `go.sum`, et aucun binaire | haute |
+| FN5 | Le démon BuildKit démarre sous `rootlesskit --net=none`. Une étape `RUN` sans `--network=none` y échoue (`wget: bad address`). S'il ne démarre pas, l'échec est consigné et un second passage tourne sous `--net=host`, comme à la 07c. Le seuil ne vaudrait alors que pour les étapes `RUN --network=none` | moyenne |
+| FN6 | `bench.sh` de la 04, inchangé, sur le dossier neuf : 0 KO. L'image de build est identique deux fois (`06359cd6…`). L'image `sample-app` est identique sur 2 constructions et 2 chemins : **`sha256:f5e6bcb0…e7c7`**. Le binaire de l'image est celui de FN4. Les deux négatifs (fermeture vide, réseau) sont conformes. Le dossier ne contient ni `.build-config.json` ni lien | haute |
+| FN7 | Règle fixée d'avance : si FN6 ne rend pas `f5e6bcb0`, un témoin tourne avec la fermeture de Hermeto de la 03 sur le même démon, pour départager le démon et la fermeture. Sinon, pas de témoin | règle |
+| FN8 | La commande de `publier-fermeture`, vers un layout OCI local, rend deux fois le même digest pour la fermeture native : 6 couches, digest différent de `74c265e7`, qui en a 7 avec `.build-config.json`. Sur `f-1`, la même commande rend `74c265e7` : c'est bien la commande du service | haute |
+| RT1 | Le corps créé porte exactement : `apiVersion`, `kind`, `metadata` (nom `sample-app-<commit>`, 51 caractères ; espace `builds-argo` ; label `poc.test/declencheur=rattrapage`) et `spec` (`workflowTemplateRef.name` = `sample-app-v1` ; `arguments.parameters` = `depot`, `commit`). Ni `ttlStrategy`, ni `generateName`, ni autre champ. Il est égal au fichier de référence | haute |
+| RT2 | Un Workflow présent, du même commit et du même modèle, rend `PRESENT`, sans création, quelle que soit sa phase : `Succeeded`, `Failed`, `Error`, `Running` ou sans statut | haute |
+| RT3 | Absent (404) : une création, `CREE`. Un 409 à la création rend `DEJA`, code 0 | haute |
+| RT4 | `KO`, code 1, aucune création dans chacun de ces cas : Forgejo injoignable après les essais, en 500, ou JSON illisible ; dépôt, `clone_url`, branche ou commit non conformes ; API en 403 ou en 500 à la lecture ; Workflow présent d'un autre commit ou d'un autre modèle ; nom de plus de 52 caractères | haute |
+| RT5 | 60 passages simulés, la tête valant A, puis B, puis de nouveau A, contre une API factice qui garde les objets : 2 créations, A et B ; le retour sur A rend `PRESENT`. Témoin : les mêmes passages, avec chaque Workflow effacé 10 passages après sa création, comme le ferait un TTL. A est alors recréé : 3 créations | haute |
+| RT6 | Le corps de référence, donné au banc synthétique `sample-app-v1` de l'attesteur (code inchangé, 0.3.0), est attesté, et `externalParameters` porte sa spec. Nommé `sample-app-v1-<commit>` (54 caractères), le même corps est refusé (`identite`) | haute |
+| RT7 | Rattrapage : `gofmt`, `vet`, bibliothèque standard seule, tests réussis. Chaque garde retirée seule fait échouer au moins un test ; le nombre de mutations sera fixé avec le code. Attesteur : tous les tests passent, plus de 245 ; ses 136 mutations restent tuées | moyenne |
+
+**Limites connues avant le passage** :
+- **« Commit attesté » n'est pas visible du rattrapage** : il voit un Workflow par son nom. La garantie tient tant que le Workflow existe, sans TTL ni purge. Aucune purge n'est écrite, et une purge devra garder la tête. Si la tête revient sur un commit purgé, celui-ci est reconstruit et reçoit une seconde provenance, d'une autre invocation.
+- Un Workflow en échec sur la tête n'est jamais relancé par le rattrapage : il rend `PRESENT`, comme sous Tekton. Il faut le supprimer à la main.
+- Restent pour le jalon 1c :
+  - le lien entre le nom et le commit, dans l'admission ;
+  - `sample-app-v1`, absent de la liste des modèles de `argo-workflows` ;
+  - le manifeste du rattrapage (CronJob, droits, Cilium).
+- **Modèle et fermeture.** Une fermeture native ne peut pas avoir le digest `74c265e7`, qu'épingle `sample-app-v1`. Il faudrait un modèle révisé, sous un nouveau nom ; il n'est pas créé ici.
+- **Pas de SBOM.** La fermeture native n'a pas de SBOM : le `bom.json` de Hermeto disparaît. L'arbre des dépendances et les licences relèvent de la piste du remplaçant de Hermeto, pas de D6.
+- **Portée de la mesure.** Un seul module, sans dépendance transitive : la mesure ne dit rien d'un projet plus gros. Le téléchargement se fait depuis l'hôte, pas depuis le cluster.
