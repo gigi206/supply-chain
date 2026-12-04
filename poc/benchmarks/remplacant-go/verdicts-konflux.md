@@ -1,0 +1,85 @@
+# closure à la place de la CLI hermeto dans Konflux : verdicts
+
+Mesures du 2026-12-04, de 14:14:40Z à 14:28Z (`date -u`). Cadrage et prédictions commités avant le code :
+[cadrage-konflux.md](cadrage-konflux.md) (`4cd9e68c`), choix du propriétaire notés au même fichier (`05c6b15f`). Code :
+`internal/hermeto`, `internal/sbom/hermeto.go`, `PrepareExcept` dans `internal/environment` (`5fafd8b1`). Les commandes
+par défaut (`fetch`, `env`, `inject`) ne changent pas.
+
+Consommateurs réels, installés par mise sur accord du propriétaire :
+- konflux-build-cli `5cc0980d`, compilé par Go 1.26.10 (tâche `outils:konflux-build-cli`), qui lance `hermeto` exactement
+  comme la tâche `prefetch-dependencies-oci-ta` 0.10.1 (mêmes variables `KBC_PD_*`, sortie `cachi2/output`, montage
+  `/cachi2/output`, fichiers `cachi2.env`, `prefetch.env`, `prefetch-env.json`) ;
+- mobster 2.6.0 (`4e1b13c1`, tâche `outils:mobster`), `generate oci-image --from-syft --from-hermeto`, avec syft 1.38.0 (déjà
+  dans `mise.toml`) comme dans le pipeline.
+
+L'étape de construction n'est pas `konflux-build-cli image build` (buildah) : elle est imitée. La copie de `cachi2` est
+montée sur `/cachi2/output` dans un conteneur sans réseau, `prefetch.env` est sourcé, et pour rpm `repos.d` est monté sur
+`/etc/yum.repos.d`.
+
+## Référence : le vrai Hermeto dans le même banc
+
+Hermeto 0.64.0 (tâche `outils:hermeto`, le binaire réel) dans [banc/konflux_e2e.sh](banc/konflux_e2e.sh), sample-app
+(gomod + npm) :
+- prefetch code 0 ;
+- construction hors réseau aux empreintes de référence (`99ddc97c…`, `4edbd0c5…`, `aced5612…`) ;
+- mobster code 0, en SPDX et en CycloneDX.
+
+Le banc est donc valide avant de remplacer Hermeto. Écarts de banc relevés en route : Hermeto exige une source en dépôt git
+et lit son origine (`git fetch origin`). La source est un dépôt d'un commit, l'origine un dépôt nu local.
+
+## Mesures avec closure appelé hermeto
+
+| Cas | Résultat |
+|---|---|
+| sample-app, SPDX | prefetch code 0 ; `prefetch-env.json` lisible (11 variables) ; `inject-files` réécrit `web/package-lock.json` ; construction hors réseau aux **mêmes empreintes** que la référence ; mobster code 0, 0 erreur |
+| sample-app, CycloneDX | même résultat ; mobster sort 8 composants, 8 entrées de dépendances |
+| Chemins | aucun fichier de la sortie ne garde le chemin d'écriture, ni en clair, ni dans un `.gz`, ni encodé (`%2F`). Seule exception : le champ `abspath` de `.build-config.json`, qui dit où `inject-files` écrit, comme chez Hermeto |
+| Marque pour mobster | `{"name": "hermeto:found_by", "value": "hermeto"}` présente sur nos 4 paquets dans la sortie de mobster (179 sur 179 chez Hermeto) ; créateurs `Tool: closure` |
+| rpm (222 paquets), SPDX et CycloneDX | prefetch code 0, avec `include_summary_in_sbom: true` injecté par konflux-build-cli et accepté (vu en debug) ; `hermeto.repo` **identique** à celui de Hermeto 0.65.1 à la racine près ; dnf installe les 222 paquets hors réseau depuis `repos.d` monté sur `/etc/yum.repos.d`, signatures contrôlées ; content-sets `appstream`, `baseos` ; 222 résumés `hermeto:rpm_summary` ; mobster garde 222 rpm (154 x86_64, 68 noarch) |
+| Maven (`maven_e2e`, `x-maven`) | complément lu depuis `closure-supplement.json` dans les sources ; sortie **déplacée** vers le point de montage annoncé ; « Loaded 1008 trusted checksums », BUILD SUCCESS ; témoin (jar embarqué changé après `generate-env`) refusé : « Checksum validation failed » |
+| Témoins | 4 sur 4 font échouer le prefetch **sans laisser de `bom.json`** : mandataire posé, type pnpm, clé inconnue, rpm altéré dans le cache |
+
+## Défauts trouvés et corrigés en route
+
+- Doublons d'entrée comparés en JSON brut : Hermeto juge `{"type": "gomod"}` et `{"type": "gomod", "path": "."}` égaux.
+  Trouvé par le test unitaire ; corrigé en comparant la forme normalisée.
+- Sur refus, le `bom.json` propre de l'outil restait dans la sortie. Trouvé par le témoin `rpm-alt` ; les SBOM de l'outil
+  sont maintenant renommés avant le contrôle des refus.
+- Banc : les noms rpm portent l'espace de noms (`rocky_enterprise_software_foundation/…`) ; `GOROOT` posé par mise
+  masquait la chaîne 1.26.10 de konflux-build-cli.
+
+## Prédictions face aux mesures
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| K1 | konflux-build-cli va au bout avec notre binaire (sample-app, puis rpm) | conforme |
+| K2 | fichiers d'environnement lisibles, construction hors réseau, sortie montée ailleurs | conforme (montage `/cachi2/output` en conteneur ; Maven : sortie déplacée sur l'hôte) |
+| K3 | aucun chemin d'origine dans la sortie | conforme, sauf `abspath` de `.build-config.json` (attendu, comme Hermeto) |
+| K4 | PURL de gomod : sous-ensemble de celles de Hermeto ; manquent paquets Go et module principal | **partiel** : il manque les 174 paquets Go et de la bibliothèque standard ; le module principal est présent chez les deux mais avec des PURL différentes (Hermeto : `pkg:golang/None/<chemin de l'origine>@v0.0.0-…`, issu de l'origine `file://` du banc ; closure : `pkg:golang/example.com/supply-chain/sample-app`) |
+| K5 | rpm : PURL égales, `hermeto.repo` de même forme, dnf installe | conforme |
+| K6 | mobster accepte notre `bom.json` en SPDX et en CycloneDX | conforme (code 0, 0 erreur, marques reprises) |
+| K7 | pièce R inchangée au rejeu entier | voir le rejeu final ci-dessous |
+
+## Ce qui n'est pas fait ou pas mesuré
+
+- **Mandataire de registres** : tu as choisi « Les honorer ». Ce n'est pas codé : une variable `HERMETO_*__PROXY_URL` ou un
+  `proxy_url` fait refuser le prefetch (témoin). Dans Konflux, il est actif par défaut (paramètre
+  `enable-package-registry-proxy`, `true` par défaut dans konflux-build-cli, lu). Conforma l'exige : règle « Prefetch task has
+  package registry proxy enabled » de `policy/release/prefetch_dependencies/prefetch_dependencies.rego`, `effective_on`
+  2026-05-13, lue dans la copie locale de la bibliothèque (`~/.cache/supply-chain-argo-l3/conforma-policy/x`, version non
+  relevée). Tant que le mandataire n'est pas codé, la tâche doit tourner sans lui, et Conforma refuse alors la release.
+- **Pas d'essai en cluster** : ni image de tâche, ni bundle, ni buildah, ni Conforma. La construction est imitée.
+- **Version** : contrat lu dans Hermeto 0.64.0 ; la tâche 0.10.1 embarque 0.61.0 ; écarts entre versions non relevés.
+- **Types non servis, refusés par nom** : pnpm, yarn 2+, rpm `options.ssl` (abonnement RHSM) et filtres d'architecture,
+  gems binaires, NuGet et les autres types sans pièce E.
+- **SBOM** : composants Go limités aux modules ; `package.json` de npm non réécrit (Hermeto le fait) ; pas de propriété
+  `hermeto:missing_hash:in_file`.
+- **`--mode permissive`** traité comme strict.
+
+## Rejeu final (K7)
+
+`rejeu_final.sh` sur `5fafd8b1`, de 14:28:08Z à 14:47:26Z, binaire `18a6075f` ([resultats/rejeu-final-5.log](resultats/rejeu-final-5.log)) :
+tests Go 16 paquets ; lecteurs 251 et 13 980 altérés sans écart ; sondes sans écart ; **pièce R 43 sur 43** ; témoins 6 sur 6 et
+7 sur 7 ; sample-app aux mêmes empreintes ; deb et rpm inchangés ; arêtes 13 cas ; pièce E (anciens et nouveaux types) tenue ;
+SPDX 45 sans faute, CycloneDX 45 valides ; bancs Konflux : sample-app SPDX et CycloneDX, rpm SPDX et CycloneDX, Maven et 4
+témoins, tous comme mesuré ci-dessus. K7 conforme.
