@@ -14,7 +14,7 @@ Tous les types de `fermer.py` sont tenus en Go, sans dépendance tierce, à une 
 | Lecteurs, 13 980 textes altérés (60 par verrou, tirage `random.Random(1)`) | `lecteurs-diff-alterations-1.txt` | **0 écart** ; 1 168 refus au texte différent (pas des écarts) |
 | YAML strict, 27 655 textes ; TOML, 800 fichiers ; INI, 38 textes | bancs des lecteurs stricts (commit `1c249c88`) | **0 écart** |
 | Pièce R, sample-app (gomod et npm) | — | `deps/` et `fermeture.json` identiques ; `bom.json` identique octet pour octet hors ajouts de S |
-| Pièce R, les 13 vrais projets de `reel.py` (npm, pnpm, pip, uv, cargo, gomod, yarn 4 ; 5 025 fichiers, 2,18 Go) | `fermetures-reelles-1.txt` | **13 sur 13** égaux sur trois points : `deps/` (chemin et sha256), `fermeture.json` octet pour octet, `bom.json` octet pour octet hors ajouts. Au premier passage, 10 sur 13, voir Q8 |
+| Pièce R, les 13 vrais projets de `reel.py` (npm, pnpm, pip, uv, cargo, gomod, yarn 4 ; 5 025 fichiers, 2,18 Go) | `fermetures-reelles-1.txt`, `fermetures-reelles-2.txt` (binaire final) | **13 sur 13** égaux sur trois points : `deps/` (chemin et sha256), `fermeture.json` octet pour octet, `bom.json` octet pour octet hors ajouts. Au premier passage, 10 sur 13, voir Q8 |
 | Témoins négatifs sur sample-app : archive npm altérée, zip Go altéré octet ou contenu, `go.mod` altéré, `go.sum` et `integrity` altérés dans les sources | `temoins-1.txt` | **6 sur 6** : mêmes PURL refusées, même code de sortie, aucun fichier altéré sous `deps/`, chez l'oracle comme chez le Go |
 | Tests unitaires Go : tar git, deflate, PURL, h1 (valeurs relevées sur l'oracle), réseau, cache, crate, JSON, fermeture de bout en bout avec un faux réseau | `go test ./...` | tous passent |
 
