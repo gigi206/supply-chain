@@ -23,3 +23,6 @@
 16 J3 rectification et additif	2026-12-04T23:18:14Z	Q4 CentOS non mesurée (digest tronqué dans le script, trouvé par le conseiller après d5fb2964) ; limite Ubuntu levée sans réseau ; reprise G2 prédite (R1-R5)
 16 J3 reprise G2	2026-12-04T23:19:35Z	fin 23:19:37Z, code 0, quay.io et cdn01.quay.io seulement ; R1-R5 tenues, Q5 tenue
 16 J3 reprise consignée	2026-12-04T23:19:55Z	j3-predictions.md, README
+16 J3 réponse du propriétaire	2026-12-04T23:11:23Z	« Lancer J3, 3 hôtes (Reco.) », heure du résultat de la question dans le journal de la session, tronquée à la seconde
+16 J3 reprise réponse du propriétaire	2026-12-04T23:18:41Z	« Reprendre G2 (Reco.) », même méthode
+16 J3 rectification finale	2026-12-04T23:22:36Z	écarts de la reprise, relecture après d8817cea, R4 ramenée à « non établi »

@@ -113,10 +113,14 @@ Journal : [`j3-releve-passage2.log`](j3-releve-passage2.log). Script : `00dadd34
 | R1 | **Tenue** | Config de CentOS Stream (digest lu dans `amd64.json`, 64 caractères) : 302 vers `cdn01.quay.io` |
 | R2 | **Tenue** | 200 sur `cdn01.quay.io` pour les deux blobs ; sha256 égal au digest pour chacun |
 | R3 | **Tenue** | CentOS Stream 10 : 6 étiquettes. `org.label-schema.name` = « CentOS Stream 10 Base Image », `vendor` = « CentOS », `license` = « GPLv2 », `build-date` = 20261130, `io.buildah.version` = 1.45.2. **Aucune ne nomme un dépôt source** |
-| R4 | **Tenue** | `quay.io/almalinuxorg/almalinux:9` : **0 étiquette** ; config créée le 2026-11-16T17:58:20Z, alors que `docker.io/library/almalinux:9` porte `created` 2026-11-16T21:44:12Z (J1) : deux constructions distinctes du même jour, d'après ces dates |
+| R4 | **Tenue** | `quay.io/almalinuxorg/almalinux:9` : **0 étiquette** ; champ `created` de la config : 2026-11-16T17:58:20Z. Pour `docker.io/library/almalinux:9`, J1 n'a lu que l'annotation `created` (2026-11-16T21:44:12Z), ni la config ni les couches : **champs non comparables ; même contenu ou non : non établi** |
 | R5 | **Tenue** | Hôtes joints : `quay.io`, `cdn01.quay.io` |
 
 Q5, non évaluable au premier passage, est tenue par la reprise : les étiquettes de CentOS Stream ne nomment aucun dépôt source.
+
+**Écarts et relecture de la reprise.**
+- **Gestes non annoncés**, sur `quay.io` (hôte accordé) : l'accord disait « deux blobs de config seulement ». Le script a aussi demandé deux autorisations anonymes, puis l'index et le manifeste d'AlmaLinux.
+- **Relecture** : le script `00dadd34` n'a pas été relu avant le passage. Le conseiller l'a relu après `d8817cea`. Il n'y a trouvé aucune faute de mesure, mais ces écarts et une conclusion trop forte en R4, rectifiée.
 
 **Bilan de J3 pour la grille (lecture, aucun verdict).**
 - **Debian 12** : l'image vient de `docker-debian-artifacts`, qui publie ; l'outil qui la produit, debuerreotype, passe en « Risqué » le 09/12/2026 sans nouvelle release.
