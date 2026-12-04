@@ -99,3 +99,7 @@ Sur « Préparer J2 à sec » (réponse à 2026-12-04T22:39:47Z), qui ne vaut qu
 Après le « continue » du propriétaire, lu comme « préparer à sec la question suivante ». Options A, B et C dans [`q-base-options.md`](resultats/q-base-options.md), écrites avant la question ; la relecture du conseiller a eu lieu avant l'écriture. Les 05 et 06 suivent un modèle hybride : racine reconstruite depuis les dépôts signés, image amont épinglée en amorce ; côté rpm, `rockylinux:9.7` sert en plus de base au bootstrap de mock. Rien n'est téléchargé.
 
 **A retenue à sec** sur « A, amorce native (Reco.) » (réponse à 2026-12-04T23:04:39Z) : racine reconstruite depuis les dépôts signés, une amorce native épinglée par cible. Elle ne vaut ni téléchargement ni verdict ; les quatre images demandent un verdict au doc 04 avant usage (point 2).
+
+## Point 2 : relevé J3 préparé à sec le 04/12/2026
+
+Après le « continue » du propriétaire. La relecture du conseiller a eu lieu avant l'écriture. La santé de deux images sur quatre n'est pas mesurée (Ubuntu, CentOS Stream), et J1 n'a pas lu `debuerreotype/debuerreotype`, sur lequel porte l'échéance du 09/12/2026 (doc 04, ligne 137). Les verdicts ne sont donc pas posés. J3 relève d'abord ce qui manque, sur trois hôtes à nommer dans l'accord : `api.github.com`, `quay.io` et `git.launchpad.net` ([prédictions](resultats/j3-predictions.md)). Les distributions et les outils propres aux cibles restent « non relevés ». Le choix entre `docker.io/library/almalinux` et `quay.io/almalinuxorg/almalinux` sera posé à part.
