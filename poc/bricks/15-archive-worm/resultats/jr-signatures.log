@@ -1,0 +1,9 @@
+# jr-releve.sh signatures, 2026-12-04T16:37:00Z
+V7, signatures et provenance dans la documentation :
+  Documentation/Storage-Configuration/Advanced/ceph-osd-mgmt.md : 1 lignes
+    268:    Pull the disk only **after** the `osd.rook.io/replace-ready-for-swap` annotation appears. Until the swap, the failed disk still carries its Ceph signature, which is both what reserves the OSD 
+  Documentation/Storage-Configuration/Object-Storage-RGW/ceph-object-multisite.md : 2 lignes
+    25:    Ceph v19.2.6 and v20.2.4 harden SigV4 signature validation
+    31:    forwarding signatures ([tracker 79698](https://tracker.ceph.com/issues/79698)), set both
+  fichiers du motif de chemins : 96 ; qui citent le motif de lignes : 2
+# fin signatures, 2026-12-04T16:37:00Z

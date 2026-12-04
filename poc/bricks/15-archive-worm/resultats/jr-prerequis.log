@@ -1,0 +1,43 @@
+# jr-releve.sh prerequis, 2026-12-04T16:36:58Z
+V3, prérequis (raw, partition, block, pvc, lvm, kernel, module, device) :
+  Documentation/Getting-Started/Prerequisites/prerequisites.md : 38 lignes
+    20:* Raw devices (no partitions or formatted filesystems)
+    21:* Raw partitions (no formatted filesystem)
+    22:* LVM Logical Volumes (no formatted filesystem)
+    25:When selecting devices on a node (`useAllDevices`, `deviceFilter`, `devicePathFilter`, or `devices`), Rook skips
+    26:rbd, nbd, drbd, and zram devices. OSDs on PVCs are not affected.
+    28:Confirm whether the partitions or devices are formatted with filesystems with the following command:
+    40:If the `FSTYPE` field is not empty, there is a filesystem on top of the corresponding device. In this example, `vdb` is available to Rook, while `vda` and its partitions have a filesystem and are n
+    42:## LVM package
+    44:Ceph OSDs have a dependency on LVM in the following scenarios:
+    46:* If encryption is enabled (`encryptedDevice: "true"` in the cluster CR)
+    47:* A `metadata` device is specified
+    48:* `osdsPerDevice` is greater than 1
+    50:LVM is not required for OSDs in these scenarios:
+    52:* OSDs are created on raw devices or partitions
+    55:If LVM is required, LVM needs to be available on the hosts where OSDs will be running.
+    58:running on the restarted node will **fail to start**. Please install LVM using your Linux distribution's package manager. For example:
+    74:* Since version [1.5.0](https://github.com/rancher/os/issues/2551) LVM is supported
+    84:A running udev daemon is required on all storage nodes. Rook mounts `/run/udev` from the host into OSD pods and `ceph-volume` depends on udev data for device identification.
+    88:## Kernel
+    92:Ceph requires a Linux kernel built with the RBD module. Many Linux distributions
+    93:have this module, but not all.
+    97:If the rbd module is 'not found', rebuild the kernel to include the `rbd` module,
+    98:install a newer kernel, or choose a different Linux distribution.
+    101:broad compatibility with older kernels. If your Kubernetes nodes run a 5.4
+    102:or later kernel, additional feature flags can be enabled in the
+    111:If creating RWX volumes from a Ceph shared file system (CephFS), the recommended minimum kernel version is **4.17**.
+    112:If the kernel version is less than 4.17, the requested PVC sizes will not be enforced. Storage quotas will only be
+    113:enforced on newer kernels.
+    121:For NixOS, the kernel modules will be found in the non-standard path `/run/current-system/kernel-modules/lib/modules/`,
+    124:Rook containers require read access to those locations to be able to load the required modules.
+    143:            name: lib-modules
+    144:            mountPath: /lib/modules
+    147:            name: lib-modules
+    149:              path: /run/current-system/kernel-modules/lib/modules
+    173:            name: lib-modules
+    174:            mountPath: /lib/modules
+    177:            name: lib-modules
+    179:              path: /run/current-system/kernel-modules/lib/modules
+  fichiers du motif de chemins : 2 ; qui citent le motif de lignes : 1
+# fin prerequis, 2026-12-04T16:36:58Z

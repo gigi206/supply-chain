@@ -1,0 +1,42 @@
+# jr-releve.sh versions, 2026-12-04T16:37:00Z
+V6, versions de Ceph citées (squid, tentacle, umbrella, v19 à v21) :
+  Documentation/Getting-Started/maintenance-and-support.md : 12 lignes
+    32:| 1.21 | v1.32 – v1.37 | Squid v19.2.0+, Tentacle v20.2.1+ |
+    33:| 1.20 | v1.31 – v1.37 | Squid v19.2.0+, Tentacle v20.2.1+ |
+    34:| 1.19 | v1.30 – v1.35 | Squid v19.2.0+, Tentacle v20.2.1+ |
+    35:| 1.18 | v1.29 – v1.34 | Reef v18.2.0+, Squid v19.2.0+, Tentacle v20.2.0+ |
+    36:| 1.17 | v1.28 – v1.33 | Reef v18.2.0+, Squid v19.2.0+ |
+    37:| 1.16 | v1.27 – v1.32 | Reef v18.2.0+, Squid v19.2.0+ |
+    38:| 1.15 | v1.26 – v1.31 | Quincy v17.2.0+, Reef v18.2.0+, Squid v19.2.0+ |
+    39:| 1.14 | v1.25 – v1.30 | Quincy v17.2.0+, Reef v18.2.0+ |
+    40:| 1.13 | v1.23 – v1.29 | Quincy v17.2.0+, Reef v18.2.0+ |
+    41:| 1.12 | v1.22 – v1.28 | Pacific v16.2.7+, Quincy v17.2.0+, Reef v18.2.0+ |
+    53:* Ceph Tentacle v20.2.0 is not recommended due to a known data-corruption issue
+    54:    when the "read affinity" feature is enabled. Use v20.2.1 or newer. See the
+  Documentation/Upgrade/ceph-upgrade.md : 16 lignes
+    29:* Ceph Squid v19.2.0 or newer
+    30:* Ceph Tentacle v20.2.1 or newer
+    31:    * Recommended: [Disable the rook mgr module](#disable-the-rook-mgr-module) before upgrading to Tentacle.
+    32:* Ceph Squid v19.2.6 and Tentacle v20.2.4: Multisite deployments need RGW settings applied **before** upgrading
+    37:* Ceph Tentacle v20.2.0: Not recommended
+    38:    * IMPORTANT: **There is a known data corruption issue in v20.2.0**, if the "read affinity" feature is enabled.
+    40:    If read affinity is enabled in your cluster, upgrade to v20.2.2+.
+    41:    If read affinity is enabled with v20.2.0, Rook automatically disables read affinity internally to help avoid this corruption.
+    55:* The most explicit form of tags are full-ceph-version-and-build tags (e.g., `v20.2.2-20260616`).
+    63:### Example Upgrade to Ceph Tentacle
+    72:NEW_CEPH_IMAGE='quay.io/ceph/ceph:v20.2.4-20260818'
+    84:kubectl -n rook-ceph set image deploy/rook-ceph-tools rook-ceph-tools=quay.io/ceph/ceph:v20.2.4-20260818
+    101:    ceph-version=v19.2.3-0
+    102:    ceph-version=v20.2.2-0
+    104:    ceph-version=v20.2.2-0
+    113:The Rook mgr module is recommended to be disabled before upgrading to Ceph Tentacle (v20).
+  deploy/examples/cluster-test.yaml : 1 lignes
+    18:    image: quay.io/ceph/ceph:v20
+  deploy/examples/cluster.yaml : 5 lignes
+    19:    # v19 is Squid, v20 is Tentacle, v21 is Umbrella
+    22:    # If you want to be more precise, you can always use a timestamp tag such as quay.io/ceph/ceph:v20.2.4-20260818
+    24:    image: quay.io/ceph/ceph:v20.2.4
+    25:    # Whether to allow unsupported versions of Ceph. Currently Squid, Tentacle, and Umbrella are supported.
+    97:    # metricsTLS enables native HTTPS on the Ceph mgr prometheus endpoint (Ceph v20.2+).
+  fichiers du motif de chemins : 16 ; qui citent le motif de lignes : 4
+# fin versions, 2026-12-04T16:37:00Z

@@ -1,0 +1,52 @@
+# jr-releve.sh exemples, 2026-12-04T16:36:59Z
+V2, exemples d'un seul nœud et d'object store (chemins) :
+  deploy/examples/cluster-test.yaml
+  deploy/examples/object-a.yaml
+  deploy/examples/object-account.yaml
+  deploy/examples/object-b.yaml
+  deploy/examples/object-bucket-claim-a.yaml
+  deploy/examples/object-bucket-claim-delete.yaml
+  deploy/examples/object-bucket-claim-notification.yaml
+  deploy/examples/object-bucket-claim-retain.yaml
+  deploy/examples/object-ec.yaml
+  deploy/examples/object-external.yaml
+  deploy/examples/object-multi-instance-test.yaml
+  deploy/examples/object-multisite-pull-realm-test.yaml
+  deploy/examples/object-multisite-pull-realm.yaml
+  deploy/examples/object-multisite-realm-test.yaml
+  deploy/examples/object-multisite-store-test.yaml
+  deploy/examples/object-multisite-test.yaml
+  deploy/examples/object-multisite.yaml
+  deploy/examples/object-openshift.yaml
+  deploy/examples/object-separate-pools-test.yaml
+  deploy/examples/object-shared-pools-test.yaml
+  deploy/examples/object-shared-pools.yaml
+  deploy/examples/object-test.yaml
+  deploy/examples/object-user.yaml
+  deploy/examples/object.yaml
+cluster-test : mons, OSD, disques, image, un seul nœud :
+  deploy/examples/cluster-test.yaml : 12 lignes
+    16:  dataDirHostPath: /var/lib/rook
+    18:    image: quay.io/ceph/ceph:v20
+    25:    count: 1
+    26:    allowMultiplePerNode: true
+    30:    count: 1
+    31:    allowMultiplePerNode: true
+    43:    useAllNodes: true
+    44:    useAllDevices: true
+    47:    #deviceFilter:
+    73:      osd_pool_default_size: "1"
+    93:    size: 1
+    94:    requireSafeReplicaSize: false
+  fichiers du motif de chemins : 1 ; qui citent le motif de lignes : 1
+object-test : pools, taille, passerelle :
+  deploy/examples/object-test.yaml : 7 lignes
+    13:    replicated:
+    14:      size: 1
+    16:    replicated:
+    17:      size: 1
+    20:    port: 80
+    21:    # securePort: 443
+    22:    instances: 1
+  fichiers du motif de chemins : 1 ; qui citent le motif de lignes : 1
+# fin exemples, 2026-12-04T16:36:59Z

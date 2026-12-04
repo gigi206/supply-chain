@@ -1,0 +1,12 @@
+# jr-releve.sh objectlock, 2026-12-04T16:36:59Z
+V5, Object Lock, rétention, versionnement (documentation de l'object store et exemples d'object) :
+  Documentation/CRDs/Object-Storage/ceph-object-store-crd.md : 1 lignes
+    181:* `versioningEnabled`: If set to `true`, enables the Object Versioning of OpenStack Object Storage API. This allows clients to put the X-Versions-Location attribute on containers that should be ve
+  Documentation/Storage-Configuration/Object-Storage-RGW/ceph-object-bucket-claim.md : 2 lignes
+    10:An OBC references a storage class which is created by an administrator. The storage class defines whether the bucket requested is a new bucket or an existing bucket. It also defines the bucket rete
+    91:5. `storageClassName` which defines the StorageClass which contains the names of the bucket provisioner, the object-store and specifies the bucket retention policy.
+  Documentation/Storage-Configuration/Object-Storage-RGW/object-storage.md : 1 lignes
+    346:The storage class defines the object storage system, the bucket retention policy, and other properties required by the administrator. Save the following as `storageclass-bucket-delete.yaml` (the e
+  fichiers du motif de chemins : 12 ; qui citent le motif de lignes : 3
+  fichiers du motif de chemins : 23 ; qui citent le motif de lignes : 0
+# fin objectlock, 2026-12-04T16:37:00Z

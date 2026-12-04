@@ -1,0 +1,138 @@
+# jr-releve.sh privileges, 2026-12-04T16:36:58Z
+V4, privilèges dans la documentation (privileged, hostNetwork, hostPath, pod security) :
+  Documentation/CRDs/Cluster/ceph-cluster-crd.md : 8 lignes, 6 montrées
+    27:    * `enable`: if `true`, the cluster will not be managed by Rook but via an external entity. This mode is intended to connect to an existing cluster. In this case, Rook will only consume the exte
+    36:* `dataDirHostPath`: The path on the host ([hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath)) where config and data should be stored for each of the services. If there are m
+    37:    * **WARNING**: For test scenarios, if you delete a cluster and start a new cluster on the same hosts, the path used by `dataDirHostPath` must be deleted. Otherwise, stale keys and other config 
+    143:    for monitor storage. This field is optional, and when not provided, HostPath
+    175:        for monitor storage. This field is optional, and when not provided, HostPath
+    198:            for monitor storage. This field is optional, and when not provided, HostPath
+  Documentation/CRDs/Cluster/external-cluster/consumer-import.md : 1 lignes
+    73:    NAME                 DATADIRHOSTPATH   MONCOUNT   AGE    STATE       HEALTH
+  Documentation/CRDs/Cluster/host-cluster.md : 4 lignes
+    5:A host storage cluster is one where Rook configures Ceph to store data directly on the host. The Ceph mons will store the metadata on the host (at a path defined by the `dataDirHostPath`), and the O
+    26:  dataDirHostPath: /var/lib/rook
+    53:  dataDirHostPath: /var/lib/rook
+    105:  dataDirHostPath: /var/lib/rook
+  Documentation/CRDs/Cluster/pvc-cluster.md : 4 lignes
+    22:  dataDirHostPath: /var/lib/rook
+    64:  dataDirHostPath: /var/lib/rook
+    80:    hostNetwork: false
+    132:  dataDirHostPath: /var/lib/rook
+  Documentation/CRDs/Cluster/stretch-cluster.md : 1 lignes
+    23:  dataDirHostPath: /var/lib/rook
+  Documentation/CRDs/Object-Storage/ceph-object-store-crd.md : 3 lignes
+    209:* `hostNetwork`: Whether host networking is enabled for the rgw daemon. If not set, the network settings from the cluster CR will be applied.
+    246:        `additionalVolumeMounts` accepts `hostPath`, `secret`, `configMap`, `projected`, `emptyDir`
+    247:        and `persistentVolumeClaim` sources, including a `hostPath` of any path on the node, which
+  Documentation/CRDs/ceph-nfs-crd.md : 9 lignes, 6 montrées
+    104:* `hostNetwork`: Whether host networking is enabled for the NFS server pod(s). If not set, the network
+    131:            or HostPath. The volume may contain multiple files, all of which will be loaded.
+    136:            what is normally used to configure Volumes for a Pod. For example, a Secret or HostPath.
+    142:                give it path `krb5.keytab`. A HostPath directory must have the `krb5.keytab` file.
+    155:            used to configure Volumes for a Pod. For example, a ConfigMap, Secret, or HostPath.
+    159:                give it path `sssd.conf`. A HostPath directory must have the `sssd.conf` file.
+  Documentation/CRDs/specification.md : 23 lignes, 6 montrées
+    833:<code>dataDirHostPath</code><br/>
+    2887:ConfigMap, Secret, or HostPath. Each VolumeSource adds one or more additional files to the
+    4224:<code>hostNetwork</code><br/>
+    4791:<code>hostNetwork</code><br/>
+    5439:<td><p>DeleteDataDirOnHostsConfirmation represents the validation to destroy dataDirHostPath</p>
+    6018:<code>dataDirHostPath</code><br/>
+  Documentation/Getting-Started/Prerequisites/prerequisites.md : 4 lignes
+    140:            hostPath:
+    148:            hostPath:
+    170:            hostPath:
+    178:            hostPath:
+  Documentation/Getting-Started/ceph-openshift.md : 6 lignes
+    32:* Create `hostPath` volumes, for persistence by the Ceph mon and osd pods
+    33:* Run pods in `privileged` mode, for access to `/dev` and `hostPath` volumes
+    46:To create the scc you will need a privileged account:
+    62:* `ROOK_HOSTPATH_REQUIRES_PRIVILEGED`: Must be set to `true`. Writing to the hostPath is required for the Ceph mon, osd pods and csi provisioners(if logrotation is on). Given the restricted permiss
+    65:- name: ROOK_HOSTPATH_REQUIRES_PRIVILEGED
+    79:* `dataDirHostPath`: Ensure that it points to a valid, writable path on the host systems.
+  Documentation/Getting-Started/quickstart.md : 1 lignes
+    93:    For the cluster to survive reboots, set the `dataDirHostPath` property that is valid for the hosts. For more settings, see the documentation on [configuring the cluster](../CRDs/Cluster/ceph-cl
+  Documentation/Helm-Charts/csi-drivers-chart.md : 2 lignes
+    130:            hostPath:
+    138:            hostPath:
+  Documentation/Helm-Charts/operator-chart.md : 3 lignes
+    89:| `enforceHostNetwork` | Whether to create all Rook pods to run on the host network, for example in environments where a CNI is not enabled | `false` |
+    90:| `hostpathRequiresPrivileged` | Runs Ceph Pods as privileged to be able to write to `hostPaths` in OpenShift with SELinux restrictions. | `false` |
+    111:| `useOperatorHostNetwork` | If true, run rook operator on the host network | `nil` |
+  Documentation/Storage-Configuration/Advanced/ceph-configuration.md : 2 lignes
+    422:### Use hostNetwork in the cluster configuration
+    424:Enable the `hostNetwork` setting in the [Ceph Cluster CRD configuration](../../CRDs/Cluster/ceph-cluster-crd.md).
+  Documentation/Storage-Configuration/Advanced/ceph-mon-health.md : 2 lignes
+    50:In order for a mon to support a pod/node restart, the mon metadata is persisted to disk, either under the `dataDirHostPath` specified
+    124:- `spec.network.hostNetwork`: When enabled or disabled, Rook fails over all monitors, configuring them to enable or disable host networking.
+  Documentation/Storage-Configuration/Advanced/cephx-key-rotation.md : 2 lignes
+    564:admin-privileged permissions over the Ceph cluster in linear time.
+    596:- Avoid deploying privileged pods whenever possible.
+  Documentation/Storage-Configuration/Block-Storage-RBD/nvme-of.md : 1 lignes
+    76:  hostNetwork: false
+  Documentation/Storage-Configuration/Ceph-CSI/csi-configuration.md : 2 lignes
+    169:            hostPath:
+    177:            hostPath:
+  Documentation/Storage-Configuration/Object-Storage-RGW/cosi.md : 1 lignes
+    43:# The Ceph-COSI driver needs a privileged user for each CephObjectStore
+  Documentation/Storage-Configuration/ceph-teardown.md : 7 lignes, 6 montrées
+    15:* All files under `dataDirHostPath` (default `/var/lib/rook`): Path on each host in the cluster where configuration is stored by ceph daemons.
+    18:If the default namespaces or paths such as `dataDirHostPath` are changed in the example yaml files, these namespaces and paths will need to be changed throughout these instructions.
+    71:    * Delete the all files under `dataDirHostPath` on all the nodes
+    104:    The final cleanup step requires deleting files on each host in the cluster. All files under the `dataDirHostPath` property specified in the cluster CRD will need to be deleted. Otherwise, inco
+    108:Connect to each machine and delete all files under `dataDirHostPath`.
+    163:* `<dataDirHostPath>` with `spec.dataDirHostPath` from your CephCluster CR (default `/var/lib/rook`)
+  Documentation/Troubleshooting/ceph-common-issues.md : 13 lignes, 6 montrées
+    140:What is happening here is that the MON pods are restarting and one or more of the Ceph daemons are not getting configured with the proper cluster information. This is commonly the result of not sp
+    142:The `dataDirHostPath` setting specifies a path on the local host for the Ceph daemons to store configuration and data. Setting this to a path like `/var/lib/rook`, reapplying your Cluster CRD and 
+    237:                    You may need to delete the contents of dataDirHostPath on the host from a previous deployment.
+    241:See the solution in the next section regarding cleaning up the `dataDirHostPath` on the nodes.
+    246:This directory is the `dataDirHostPath` setting in the cluster CRD and is typically set to `/var/lib/rook`.
+    247:To fix the issue you will need to delete all components of Rook and then delete the contents of `/var/lib/rook` (or the directory specified by `dataDirHostPath`) on each of the hosts in the cluste
+  Documentation/Troubleshooting/direct-tools.md : 1 lignes
+    45:# Map the rbd device. If the Direct Mount Pod was started with "hostNetwork: false" this hangs and you have to stop it with Ctrl-C,
+  Documentation/Troubleshooting/disaster-recovery.md : 6 lignes
+    172:Assuming `dataHostPathData` is `/var/lib/rook`, and the `CephCluster` trying to adopt is named `rook-ceph`.
+    273:When the rook-ceph namespace is accidentally deleted, the good news is that the cluster can be restored. With the content in the directory `dataDirHostPath` and the original OSD disks, the ceph cl
+    275:You need to manually create a ConfigMap and a Secret to make it work. The information required for the ConfigMap and Secret can be found in the `dataDirHostPath` directory.
+    297:The values for the secret can be found in `$dataDirHostPath/rook-ceph/client.admin.keyring` and `$dataDirHostPath/rook-ceph/rook-ceph.config`.
+    329:The Monitor's service IPs are kept in the monitor data store and you need to create them by original ones. After you create this configmap with the original service IPs, the rook operator will cre
+    339:The field `mapping` tells rook where to schedule monitor's pods. you could search in `dataDirHostPath` in all Ceph cluster hosts for `mon-m,mon-o,mon-k`. If you find `mon-m` in host `10.138.55.120
+  Documentation/Troubleshooting/performance-profiling.md : 1 lignes
+    17:* Edit the rook-ceph-operator deployment and set `ROOK_HOSTPATH_REQUIRES_PRIVILEGED` to `true`.
+  fichiers du motif de chemins : 96 ; qui citent le motif de lignes : 24
+V4, privilèges dans les exemples :
+  deploy/examples/cluster-test.yaml : 1 lignes
+    16:  dataDirHostPath: /var/lib/rook
+  deploy/examples/cluster.yaml : 1 lignes
+    40:  dataDirHostPath: /var/lib/rook
+  deploy/examples/common.yaml : 2 lignes
+    197:  # OwnerReferencesPermissionEnforcement is enabled so that Rook can set blockOwnerDeletion on
+    199:  # https://kubernetes.io/docs/reference/access-authn-authz/_print/#ownerreferencespermissionenforcement
+  deploy/examples/crds.yaml : 18 lignes
+    1531:          jsonPath: .spec.dataDirHostPath
+    1532:          name: DataDirHostPath
+    1773:                dataDirHostPath:
+    1778:                    - message: DataDirHostPath is immutable
+    2256:                    hostNetwork:
+    3047:                        hostNetwork:
+    3310:                    hostNetwork:
+    3312:                        HostNetwork to enable host network.
+    3384:                    - message: the legacy hostNetwork setting can only be set if the network.provider is set to the empty string
+    3385:                      rule: '!has(self.hostNetwork) || self.hostNetwork == false || !has(self.provider) || self.provider == ""'
+    10032:                                hostPath:
+    10344:                                hostPath:
+    10688:                                      hostPath:
+    11072:                                    hostPath:
+    11341:                    hostNetwork:
+    12272:                hostNetwork:
+    13787:                              hostPath:
+    14086:                    hostNetwork:
+  deploy/examples/operator.yaml : 4 lignes
+    89:  ROOK_ENFORCE_HOST_NETWORK: "false"
+    238:            # Whether to start pods as privileged that mount a host path, which includes the Ceph mon, osd pods and csi provisioners(if logrotation is on).
+    241:            - name: ROOK_HOSTPATH_REQUIRES_PRIVILEGED
+    298:      # hostNetwork: true
+  fichiers du motif de chemins : 5 ; qui citent le motif de lignes : 5
+# fin privileges, 2026-12-04T16:36:59Z

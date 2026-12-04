@@ -146,6 +146,16 @@ Accord : « Lance J3 (Recommandé) », réponse du propriétaire à 2026-12-04T1
 
 **Choix ouverts avant J4** : la version (voir J3 : parmi les dossiers lus, 21.2.0 seule a des paquets `trixie` ; pour 20.2.5, Tentacle, l'image et un `cephadm` autonome non lu ; **21.2.0 proposée par défaut** dans la question de J4), la durée de rétention de l'essai (point 5), et la façon d'amener l'image dans la VM (tirage par la VM depuis `quay.io`, ou archive vérifiée sur l'hôte puis importée, comme Tetragon à la brique 17).
 
+## Relevé Rook fait (04/12/2026)
+
+Accord : « Relevé Rook (Recommandé) », réponse du propriétaire à 2026-12-04T16:33:09Z. Script [`jr-releve.sh`](jr-releve.sh) commité avant le passage (`507fab0f`) ; passage de 16:34:24Z à 16:37:00Z, code 0 ; `api.github.com` seul ; détail dans les [prédictions et résultats](resultats/jr-predictions.md) (V1 à V7 : 4 tenues, V4 en partie, V6 fausse et contradictoire, V7 non établie).
+
+- **Santé** : Rook `v1.21.3` du 24/11/2026, 46 comptes humains en 90 jours (le plus actif à 32 %), 6 comptes de fusion, SECURITY.md ; signature des images non documentée.
+- **Un seul nœud prévu par Rook** : `cluster-test.yaml` (1 moniteur, 1 gestionnaire, pools de taille 1) et `object-test.yaml` (une passerelle RGW). Pas de paquet Debian : images de Ceph et de l'opérateur seulement.
+- **Ce qu'il demande au nœud** : un disque brut, une partition brute ou un volume LVM sans système de fichiers (donc un disque ajouté à une VM), le module RBD, udev, et des volumes `hostPath` (`/var/lib/rook`, `/run/udev`). Le niveau Pod Security n'est pas documenté ; *lecture de la session* : `hostPath` est refusé par `baseline`, donc une exemption dans le cluster durci.
+- **Object Lock** : aucun champ dans les ressources de Rook ; le verrou se pose par l'API S3 de RGW, comme prévu pour J6.
+- **Version de Ceph** : Rook 1.21 dit prendre en charge Squid et Tentacle (20.2.1 et plus) dans sa page de maintenance, mais Umbrella aussi dans un commentaire de `cluster.yaml` ; son exemple épingle `v20.2.4`.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
