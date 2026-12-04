@@ -1,0 +1,7 @@
+# kv-verifier.sh workflow, 2026-12-04T19:54:28Z
+OK   empreinte git de push-build.yaml : eb0e0f0b11646b2f8c59e0f021c801696b698bb0
+  109 lignes ; lignes du motif : 3
+[ligne masquée : motif jeton|token]
+    49:      - name: Install cosign
+    50:        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+# fin workflow, 2026-12-04T19:54:28Z, contrôles en échec : 0

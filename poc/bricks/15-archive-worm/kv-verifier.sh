@@ -35,17 +35,17 @@ unset COSIGN_REPOSITORY COSIGN_EXPERIMENTAL SIGSTORE_ROOT_FILE SIGSTORE_REKOR_PU
 ko=0
 egal() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; ko=1; fi; }
 
-verifier() { # libellé digest identité fichier ; code de retour de cosign
+# passage 1 : la sortie JSON de cosign 3.1.4 ne porte que les champs critical (ni émetteur ni sujet) ; le verdict d'égalité de
+# l'émetteur lisait des champs absents (faux KO). Remplacé par un témoin négatif d'émetteur (W1b) ; motif du refus imprimé.
+verifier() { # libellé digest identité fichier [émetteur] ; code de retour de cosign
   local rc=0
-  cosign verify --certificate-identity "$3" --certificate-oidc-issuer "$OIDC" "$DEPOT@$2" > "$D/cosign/$4.json" 2> "$D/cosign/$4.err" < /dev/null || rc=$?
+  cosign verify --certificate-identity "$3" --certificate-oidc-issuer "${5:-$OIDC}" "$DEPOT@$2" > "$D/cosign/$4.json" 2> "$D/cosign/$4.err" < /dev/null || rc=$?
   echo "$1 : cosign verify, code $rc"
   if [ "$rc" = 0 ]; then
     jq -r '"  signatures vérifiées : \(length)",
-           (.[] | "  type \(.critical.type) ; digest signé \(.critical.image."docker-manifest-digest") ; sujet \(.optional.Subject // "?") ; ref \(.optional.githubWorkflowRef // "?") ; sha \(.optional.githubWorkflowSha // "?") ; dépôt \(.optional.githubWorkflowRepository // "?")")' "$D/cosign/$4.json"
-    egal "  émetteur OIDC égal à celui de GitHub Actions" \
-      "$(jq -r --arg o "$OIDC" '[.[].optional.Issuer] | if length > 0 and all(. == $o) then "conforme" else "différent" end' "$D/cosign/$4.json")" conforme
+           (.[] | "  type \(.critical.type) ; digest signé \(.critical.image."docker-manifest-digest") ; référence \(.critical.identity."docker-reference" // "?")")' "$D/cosign/$4.json"
   else
-    echo "  dernière ligne d'erreur sans certificat : $(grep -v -i -E 'certificate|BEGIN|END' "$D/cosign/$4.err" | tail -1 | cut -c1-240)"
+    echo "  motif : $(grep -o -m1 -E 'expected SAN value "[^"]*", got "[^"]*"|expected issuer[^,]*|no matching signatures[^,]*|no signatures found[^,]*' "$D/cosign/$4.err" || echo non classé)"
   fi
   return "$rc"
 }
@@ -62,12 +62,22 @@ etape_signature() {
   if verifier "W2 amd64 $AMD64" "$AMD64" "$IDENTITE" amd64; then
     egal "W2 digest signé" "$(jq -r '[.[].critical.image."docker-manifest-digest"] | unique | join(",")' "$D/cosign/amd64.json")" "$AMD64"
   else ko=1; fi
+  echo "## W1b : témoin négatif d'émetteur (identité exacte, émetteur https://accounts.google.com)"
+  if verifier "W1b index, émetteur faux" "$INDEX" "$IDENTITE" emetteur https://accounts.google.com; then
+    echo "KO   W1b : émetteur faux accepté"; ko=1
+  elif [ "$w1" != 0 ]; then
+    echo "--   W1b : refus non compté, W1 a échoué dans ce passage"
+  elif grep -q -i 'issuer' "$D/cosign/emetteur.err"; then
+    echo "OK   W1b : refusé pour l'émetteur (l'émetteur exigé à W1 est donc contrôlé par cosign)"
+  else
+    echo "KO   W1b : refusé pour une autre cause"; ko=1
+  fi
   echo "## W3 : témoin négatif, identité à refs/tags/v1.21.2"
   if verifier "W3 index, identité fausse" "$INDEX" "$FAUSSE" negatif; then
     echo "KO   W3 : identité fausse acceptée"; ko=1
   elif [ "$w1" != 0 ]; then
     echo "--   W3 : refus non compté, W1 a échoué dans ce passage"
-  elif grep -q -i -E 'expected SAN|none of the expected identities|identit' "$D/cosign/negatif.err"; then
+  elif grep -q 'expected SAN value' "$D/cosign/negatif.err"; then
     echo "OK   W3 : refusé pour l'identité"
   else
     echo "KO   W3 : refusé pour une autre cause"; ko=1
