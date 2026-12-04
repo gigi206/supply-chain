@@ -720,3 +720,19 @@ Code : [`admission/regles-service.yaml`](admission/regles-service.yaml) (dériv�
 - les politiques Kyverno du service, Pod Security, et les champs que le service imposera aux pods : c'est la passe B.
 
 Le libellé du témoin dans `essais-admission-vap.sh` n'est pas corrigé ici ; il le sera avec la passe B.
+
+**Additif du 04/12/2026 (09:52:23 UTC), après la relecture du conseiller** (aucun verdict de règle changé) :
+- **CA5, conséquence corrigée.** Ma phrase « le CLI ne juge ni les critères de ressource ni les sélecteurs d'espace » allait au-delà de la mesure : le témoin du 24/11 ne montrait que les critères de ressource. Deux témoins ont été ajoutés : le pod `construire` dans `builds` face à la liaison de service, et dans `builds-argo` face à celle du banc.
+  - Au [passage 2](resultats/admission-natives-2.log), j'attendais un verdict (`pass`) ; les deux rendent **aucun résultat** (`0 0 0 0`). Le CLI applique donc le sélecteur d'espace des liaisons. Il n'ignore que les critères de ressource.
+  - Au [passage 3](resultats/admission-natives-3.log), avec l'attendu fixé à « aucun » : 104 cas conformes sur 104 en mode `service`, 73 sur 73 en mode kind, de 09:49:44 à 09:52:16 UTC.
+
+  Le passage de `builds` à `builds-argo` dans les deux liaisons à sélecteur est donc **mesuré au CLI**, en création.
+- **Libellé du témoin** dans `essais-admission-vap.sh` : il annonçait « attendu : sans verdict » depuis le 24/11, alors que le CLI rend `fail`. Il dit maintenant ce qui est observé.
+- **Les pods exportés sont la forme réduite de l'attesteur.** Ils passent par ses types `Conteneur` et `Contexte`.
+  - `wait` et `init` n'ont pas de `securityContext`.
+  - `main` n'a que `privileged` et `capabilities.add`.
+  - Aucun pod n'a `seccompProfile`, `drop`, `resources`, `nodeSelector`, tolérances ni contexte de pod.
+
+  Pour la passe A, aucun verdict n'en dépend : `argo-pods` ne fait qu'interdire. Mais la phrase des prédictions selon laquelle « le même fichier » irait à Kyverno en passe B est fausse : il ne porte pas ce que jugent Pod Security et `limites-obligatoires`. La passe B prendra une autre source, à fixer dans ses prédictions : un JSON générique tiré des gabarits du modèle, plus la forme capturée de `wait` et `init` (`captures-b`). Repasser ces pods par l'attesteur montrerait seulement qu'il ignore ces champs.
+- **`argo-resultats` est mesurée avec le nom de 51 caractères.** En mode `service`, `tr-integre` et ses refus exécutent la dérivation sur `sample-app-<commit>` : 9 cas conformes (les 8 du banc, plus `tr-ancien-compte`), en création. L'additif du jalon 1b disait « lu, rien d'exécuté » ; c'est désormais mesuré au CLI.
+- **Sortie du script en mode kind** : le format a changé (largeur des colonnes, ligne de mode, total). Aucun script du banc ne la lit ; les autres scripts n'écrivent que leur propre total.

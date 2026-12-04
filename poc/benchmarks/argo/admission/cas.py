@@ -208,5 +208,11 @@ if SERVICE:
     sur("publier", "label du Workflow d'un autre nom", lambda o: o["metadata"]["labels"].update({"workflows.argoproj.io/workflow": "autre"}), "po-secret-autre-label")
     sur("entrees", "ConfigMap d'un autre nom", lambda o: o["spec"]["volumes"].append({"name": "autre", "configMap": {"name": "autre"}}), "po-cm-autre-nom")
     sur("entrees", "ca-poc vise une autre ConfigMap", lambda o: volume("ca-poc")(o)["configMap"].update(name="autre"), "po-cm-autre-cible")
+    # Témoins de sélecteur (additif de la passe A) : le pod construire hors de l'espace que la liaison sélectionne. Mesuré
+    # au passage 2 (admission-natives-2.log) : aucun résultat (0 0 0 0), le CLI applique le sélecteur d'espace.
+    q = copy.deepcopy(PODS["construire"])
+    q["metadata"]["namespace"] = "builds"
+    cas("po-selecteur-service", "aucun", "argo-pods", q, CTRL, "témoin : pod dans builds face à la liaison de service (builds-argo)")
+    cas("po-selecteur-banc", "aucun", "argo-pods-banc", PODS["construire"], CTRL, "témoin : pod dans builds-argo face à la liaison du banc (builds)")
 (out / "cas.tsv").write_text("\n".join(lignes) + "\n")
 print(f"{len(lignes)} cas")

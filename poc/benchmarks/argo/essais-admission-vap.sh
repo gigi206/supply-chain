@@ -53,12 +53,12 @@ while IFS=$'\t' read -r cas attendu regle desc; do
   "$KY" apply "$T/r-$regle.yaml" --crd-paths "$T/crds.yaml" --resource "$T/$cas.json" --userinfo "$T/$cas.user.json" -f "$T/valeurs.yaml" \
     > "$T/sortie" 2>&1 < /dev/null || true
   r=$(sed -n 's/^pass: \([0-9]*\), fail: \([0-9]*\), warn: [0-9]*, error: \([0-9]*\), skip: \([0-9]*\).*/\1 \2 \3 \4/p' "$T/sortie")
-  case $r in "1 0 0 0") v=pass ;; "0 1 0 0") v=fail ;; *) v="autre (${r:-$(tail -1 "$T/sortie" | cut -c1-120)})" ;; esac
+  case $r in "1 0 0 0") v=pass ;; "0 1 0 0") v=fail ;; "0 0 0 1") v=sans ;; "0 0 0 0") v=aucun ;; *) v="autre (${r:-$(tail -1 "$T/sortie" | cut -c1-120)})" ;; esac
   m=$(sed -n "s/^1 - ${regle%-banc} //p" "$T/sortie" | head -1)
   if [ "$v" = "$attendu" ]; then ok=$((ok + 1)); e=OK; else ko=$((ko + 1)); e=KO; fi
   printf '%-4s %-26s %-5s %s%s\n' "$e" "$cas" "$v" "$desc" "${m:+ → $m}"
 done < "$T/cas.tsv"
-echo "## témoin : une règle d'Argo face à un objet que ses critères n'incluent pas (attendu : sans verdict)"
+echo "## témoin : argo-workflows face à un Pod, que ses critères de ressource n'incluent pas (rend fail depuis le 24/11 : le CLI ignore ces critères)"
 "$KY" apply "$T/r-argo-workflows.yaml" --crd-paths "$T/crds.yaml" --resource "$T/po-integre.json" --userinfo "$T/po-integre.user.json" 2>&1 | tail -1 || true
 date -u +%Y-%m-%dT%H:%M:%SZ
 echo "cas : $((ok + ko)) ; conformes : $ok ; écarts : $ko"
