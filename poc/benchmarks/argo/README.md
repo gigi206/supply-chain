@@ -367,3 +367,69 @@ La passe B (entrées épinglées, Secret de publication, ressources, modèle `sa
 **Corrections de la passe A** :
 - **PA2** : sa règle « même invocation, énoncé différent hors versions → `divergent` » est remplacée. Devient `divergent` la même invocation, à la même version, avec d'autres octets ; une autre version vaut « déjà attesté ». Le cas de test correspondant est renommé.
 - **Limites** : la règle repose sur une discipline, changer `version` à chaque changement de forme de l'énoncé. Si une forme change sans que la version change, le résultat est un refus `divergent`, jamais une seconde provenance.
+
+## Jalon 1a, passe B : entrées épinglées, Secret de publication, ressources, modèle `sample-app`, prédictions (écrites le 04/12/2026 à 08:29:51 UTC, avant le code)
+
+Base : `d052e2aa` (199 tests et sous-tests, 107 mutations sur 107). À sec : ni cluster, ni réseau, ni poussée. Plan relu par le conseiller avant ces prédictions.
+
+**Faits vérifiés avant d'écrire** :
+- Les valeurs épinglées sont celles de `e91e91eb`, qui est le dernier commit lu de la branche de service. Le journal r3 de la 10 pour `f5e6bcb0`, `verifier_entrees.py`, `commun.sh`, `construction.sh`, les tâches `preparer-entrees`, `construire-image`, `publier-image` et `sample-app`, et le Dockerfile de la 04 y sont identiques à ceux de cette branche (comparaison par `git show`). Les valeurs retenues :
+  - fermeture `sha256:74c265e7…`, égale à `fermeture-1.digest` de la 03 (réécrit le 01/12 à 15:32:00 UTC) ;
+  - web/dist `sha256:47f72275…` ;
+  - image de build `sha256:8c11e856…` ;
+  - Dockerfile `sha256:d56985c1…`.
+- Code d'Argo v4.1.6, lu au tag :
+  - `Template.volumes` existe, et `createVolumes` ajoute ces volumes au pod sans condition ;
+  - un volume de `spec.volumes` n'entre dans un pod que s'il est monté par un conteneur du gabarit ;
+  - ni `Template` ni `WorkflowSpec` n'ont de `runtimeClassName`. Kata passe donc par le `podSpecPatch` du gabarit, appliqué après celui de la spec. La façon dont `util.ApplyPodSpecPatch` combine les deux n'est pas lue.
+- Captures a et b : dans chaque `main`, toutes les variables du gabarit sont présentes, et aucun nom n'apparaît deux fois. `wait` remonte les montages de `main` sous `/mainctrfs` (le PVC `travail`).
+- La brique 10 reconnaît une entrée par la fin de son URI (`est_entree`). Elle exige `construire-image`, `fermeture` (ou `/fermetures/`), `web-dist`, `builder-go-voie-d` et `sample-app.git`, plus le `builder.id` et le `buildType` de Chains.
+
+**Ce qui change** :
+- **Entrées épinglées.** Une étape de la configuration déclare `entrees`, la liste des variables d'environnement qui portent une référence épinglée. Pour chaque variable déclarée, le gabarit de l'étape doit porter une seule occurrence de la variable, avec une valeur littérale `dépôt@sha256:…`, sans `{{`. Sinon, refus `entree`. L'énoncé inscrit `oci://dépôt` avec son `sha256`. La forme est « déclarée et passée à l'étape », et non « consommée ».
+- **Règle générale de l'environnement de `main`.** Chaque variable du gabarit est présente dans `main`, et aucun nom n'y figure deux fois. Sinon, refus `pod-env`. Aujourd'hui, seule l'inclusion de `main` dans le gabarit est contrôlée.
+- **Configuration refusée au chargement** dans les cas suivants :
+  - entrée sur une étape inconnue ;
+  - variable vide ou réservée (`ARGO_*`, `TRACEPARENT`, `TRACESTATE`) ;
+  - entrée déclarée en double ;
+  - Secret incomplet ;
+  - Secret sur une étape de publication privilégiée.
+- **Secret de publication (D11).**
+  - La configuration du modèle nomme un volume et un `secretName`, pour la seule étape de publication.
+  - `Relire` garde `secret` interdit, sauf à un seul endroit : `templates[publication].volumes[j].secret`, valant exactement `{secretName}`, et monté en lecture seule par ce seul gabarit. Ailleurs, et dans `spec.volumes`, le refus reste.
+  - Garde neuve `pod-secret` dans `jugerPod`. Elle lit tous les volumes du pod, y compris les sources `secret` d'un volume `projected`, parce que `Relire` ne lit pas les `podSpecPatch`, qui sont des chaînes. Un volume `secret` n'est admis que dans le pod de publication, sous le nom et le `secretName` configurés. Elle compare ces deux champs, et non le volume entier : l'API ajoute probablement `defaultMode`.
+- **Ordre de l'énoncé.** Les dépendances sont écrites dans un ordre stable : git, modèle, entrées (par étape triée, puis dans l'ordre de la liste), puis images des étapes. Un doublon exact n'est écrit qu'une fois. Sinon `Deja` verrait un `divergent` au hasard.
+- **Version 0.3.0.** La forme de l'énoncé change, d'où la règle de la passe A. Un énoncé 0.2.0 encore au registre vaut « déjà attesté ».
+- **Modèle `sample-app-v1`** (`modeles/sample-app-v1.yaml`), dérivé de `banc-v1` et des trois tâches de la 08, en quatre étapes à un conteneur. Ses entrées passent par le PVC.
+
+  | Étape | Image | Contenu |
+  |---|---|---|
+  | `sources` | BuildKit | clone et archive du commit |
+  | `entrees` | outils | fermeture, web/dist et image de build tirées par digest, déclarées en entrées |
+  | `construire` | BuildKit | privilégiée, sous Kata par le `podSpecPatch` du gabarit, sans sortie réseau ; entrées en lecture seule ; digest écrit dans un fichier du PVC |
+  | `publier` | outils | Secret `zot-argo` ; pousse dans `argo/sample-app`, jamais `builds/**` ; digest dans le message de fin |
+
+  Le modèle n'a pas de `ttlStrategy` (ADR 0008). Il porte des `resources` sur les quatre conteneurs : celles de la tâche signée pour `construire`, des valeurs proposées et non mesurées pour les autres. `script` est interdit par `Relire` : les scripts passent par `command` et `args`.
+
+**Prédictions** :
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| PB1 | Tests écrits avant le code, sur le code de `d052e2aa` : ils échouent, parce que trois pods sont attestés. Le premier n'a pas, dans `main`, une variable que son gabarit déclare. Le deuxième est hors publication et porte un volume `secret` monté par `wait` seul. Le troisième porte une source `secret` dans un volume `projected` | haute |
+| PB2 | Après le code, les trois cas de PB1 sont refusés (`pod-env`, `pod-secret`, `pod-secret`). Le pod de publication est admis avec le Secret configuré, `defaultMode` compris. Il est refusé (`pod-secret`) avec un autre `secretName`, un autre nom de volume, ou un Secret alors que la configuration n'en déclare pas | haute |
+| PB3 | Avec `sample-app-v1` sur un banc synthétique, l'énoncé porte, dans cet ordre : le dépôt git, le modèle, `oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app` (`74c265e7…`), `…/entrees/sample-app/web-dist` (`47f72275…`), `…/plateforme/builder-go-voie-d` (`8c11e856…`), puis les images des étapes. L'ordre des entrées suit la liste déclarée de l'étape (`FERMETURE`, `WEB_DIST`, `BUILDER`, comme dans la tâche de la 08). Refus `entree` quand la variable déclarée manque au gabarit, y est en double, ou porte un tag ou une expression `{{…}}`. Une variable absente de `main` ou différente donne `pod-env` | haute |
+| PB4 | La fonction `est_entree` de la 10, reproduite en test sur cet énoncé, trouve exactement une entrée pour `fermeture`, `web-dist`, `builder-go-voie-d` et `sample-app.git`, et aucune pour `construire-image` : la recette est le modèle, pas un bundle OCI. Le `builder.id` et le `buildType` restent ceux de l'attesteur. La 10 n'est pas modifiée ; l'écart est consigné dans un tableau (jalon 6, D8) | haute |
+| PB5 | `Evaluer` rejoué 20 fois, pods dans l'ordre puis dans l'ordre inverse : les 40 énoncés sont identiques octet pour octet | haute |
+| PB6 | `Relire` ne rend aucun message pour `sample-app-v1`. Il en rend un dans chacun des cas suivants : Secret dans un autre gabarit ; Secret dans `spec.volumes` ; `secretName` différent ou clé en plus ; volume du Secret monté par un autre gabarit ; montage non en lecture seule ; variable d'entrée absente du gabarit | haute |
+| PB7 | Ressources : `sample-app-v1` est attesté, et sa spec figée porte les quantités telles quelles. Une quantité non canonique dans le modèle (`6144Mi`) face à sa forme canonique figée (`6Gi`) donne `fige`. C'est une limite écrite, pas corrigée | moyenne |
+| PB8 | Les captures a et b restent acceptées. Rejouées par la CLI en version 0.3.0, dans des fichiers neufs, elles ne diffèrent des énoncés 0.2.0 que par la version : `banc-v1` ne déclare aucune entrée | moyenne |
+| PB9 | Tous les tests passent, et leur nombre dépasse 199. Les 107 mutations restent tuées, et les mutations des gardes neuves aussi. Leur nombre sera fixé avec le code et donné dans les verdicts. `TestZot` reste conforme | moyenne |
+| PB10 | Un script contrôle trois points, journalisés : le Dockerfile inscrit dans `construire` est celui de la 04 (`d56985c1…`) ; aucun `{{` ne figure dans les scripts ; `testdata/sample-app-v1.json` est la conversion du YAML par `yq` | haute |
+
+**Limites connues avant le passage** :
+- La règle d'admission `argo-pods` du banc refuse encore le pod de publication, à cause de son volume `secret`. À adapter au jalon 1c.
+- Aucune capture ne porte de Secret, de `resources` ni de `podSpecPatch` de gabarit. Trois formes réelles sont donc à mesurer au jalon 2 ou 3 : celle du volume (`defaultMode`), celle des quantités, et la combinaison des deux `podSpecPatch`.
+- `wait` verrait probablement le Secret sous `/mainctrfs` (lu pour le PVC, non mesuré pour un Secret).
+- Les images BuildKit et outils viennent de `construction.sh` et de `commun.sh`. Leur égalité avec celles des tâches signées de `f5e6bcb0` (bundle `4dcbc4b7…`) n'est pas relue.
+- Les statuts des conteneurs d'initialisation ne sont toujours pas lus.
+- Le modèle ne tourne nulle part avant le jalon 4.
