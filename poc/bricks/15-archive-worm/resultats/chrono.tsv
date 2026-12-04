@@ -71,3 +71,6 @@
 15 K2 controler passage 3	2026-12-04T19:44:10Z	conseiller : étiquettes contrôlées, 13 feuilles rétablies, 0 échec ; écarts déclarés
 15 referrers : accord	2026-12-04T19:45:13Z	« Lis les referrers »
 15 referrers : script écrit	2026-12-04T19:46:05Z	kr-referrers.sh, commité avant le passage
+15 referrers : passage fait	2026-12-04T19:46:19Z	liste, manifestes (erreur jq), contenu
+15 referrers : manifestes repassé	2026-12-04T19:46:39Z	M1, M2, M4 tenues, M3 fausse
+15 vérification : prédictions écrites	2026-12-04T19:47:40Z	W1 à W5, avant la question

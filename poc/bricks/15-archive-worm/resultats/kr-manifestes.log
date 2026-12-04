@@ -1,11 +1,23 @@
-# kr-referrers.sh manifestes, 2026-12-04T19:46:13Z
+# kr-referrers.sh manifestes, 2026-12-04T19:46:37Z
 ## referrer sha256:caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf (sha256 du fichier lu : caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf)
-jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf.json:0): Cannot index string with string "annotations"
+  type de média : application/vnd.oci.image.manifest.v1+json ; type d'artefact : application/vnd.dev.sigstore.bundle.v0.3+json ; configuration : application/vnd.oci.empty.v1+json
+  sujet : sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe (application/vnd.docker.distribution.manifest.list.v2+json)
+  clés d'annotations : dev.sigstore.bundle.content, dev.sigstore.bundle.predicateType, org.opencontainers.image.created
+  couche : application/vnd.dev.sigstore.bundle.v0.3+json ; 10463 octets ; sha256:f1788eed6a14d5d4d277d3ee94ec8883352493de4d97d5b8646aacaff499f096 ; clés d'annotations : 
 ## referrer sha256:ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d (sha256 du fichier lu : ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d)
-jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d.json:0): Cannot index string with string "annotations"
+  type de média : application/vnd.oci.image.manifest.v1+json ; type d'artefact : application/vnd.dev.sigstore.bundle.v0.3+json ; configuration : application/vnd.oci.empty.v1+json
+  sujet : sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe (application/vnd.docker.distribution.manifest.list.v2+json)
+  clés d'annotations : dev.sigstore.bundle.content, dev.sigstore.bundle.predicateType, org.opencontainers.image.created
+  couche : application/vnd.dev.sigstore.bundle.v0.3+json ; 10179 octets ; sha256:d798de429b80caa7b5d1a817349b78a490d84df0481a60f36a6b870755b332b7 ; clés d'annotations : 
 ## referrer sha256:0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e (sha256 du fichier lu : 0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e)
-jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e.json:0): Cannot index string with string "annotations"
+  type de média : application/vnd.oci.image.manifest.v1+json ; type d'artefact : application/vnd.dev.sigstore.bundle.v0.3+json ; configuration : application/vnd.oci.empty.v1+json
+  sujet : sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc (application/vnd.docker.distribution.manifest.v2+json)
+  clés d'annotations : dev.sigstore.bundle.content, dev.sigstore.bundle.predicateType, org.opencontainers.image.created
+  couche : application/vnd.dev.sigstore.bundle.v0.3+json ; 10415 octets ; sha256:407bcd6cc9e5db09df7bebf2913f277c1e2c691fb1e4cd74189ea6ed4a45bc97 ; clés d'annotations : 
 ## referrer sha256:dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3 (sha256 du fichier lu : dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3)
-jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3.json:0): Cannot index string with string "annotations"
+  type de média : application/vnd.oci.image.manifest.v1+json ; type d'artefact : application/vnd.dev.sigstore.bundle.v0.3+json ; configuration : application/vnd.oci.empty.v1+json
+  sujet : sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc (application/vnd.docker.distribution.manifest.v2+json)
+  clés d'annotations : dev.sigstore.bundle.content, dev.sigstore.bundle.predicateType, org.opencontainers.image.created
+  couche : application/vnd.dev.sigstore.bundle.v0.3+json ; 10363 octets ; sha256:f9ae3309b467c713087a69f344ed3d9d791662bb8d681dcaa23c2b13abcd0a60 ; clés d'annotations : 
 manifestes lus : 4
-# fin manifestes, 2026-12-04T19:46:15Z
+# fin manifestes, 2026-12-04T19:46:39Z

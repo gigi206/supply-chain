@@ -230,6 +230,14 @@ Après « rook-ceph (Recommandé) » (2026-12-04T19:30:50Z), préparation à sec
 
 **Suite** : lire les 2 referrers de l'index de Rook (accord nommé, `docker.io`), avant K3.
 
+## Referrers de Rook lus (04/12/2026)
+
+Accord : « Lis les referrers », réponse du propriétaire à 2026-12-04T19:45:13Z. Script [`kr-referrers.sh`](kr-referrers.sh) commité avant le passage (`0c8fb8a3`) ; passage de 19:46:11Z à 19:46:19Z, étape `manifestes` repassée à 19:46:37Z après une erreur de `jq` dans le script (corrigée en `5dc281f5`, premier journal gardé) ; `docker.io` seul ; détail dans les [prédictions et résultats](resultats/kr-predictions.md) (M1, M2 et M4 tenues, M3 fausse).
+
+- Les 2 referrers de l'index, et 2 autres sur le manifeste amd64 (M3 fausse), sont des **bundles Sigstore v0.3 de signature cosign** (DSSE, prédicat `https://sigstore.dev/cosign/sign/v1`), chacun avec son certificat, une entrée du journal de transparence et un horodatage.
+- Identité des 4 certificats : le workflow `push-build.yaml` de `rook/rook` à l'étiquette `v1.21.3`, signé le 24/11/2026 ; ce workflow est dans l'arbre gardé par le relevé Rook (lu en local).
+- **Aucune vérification cryptographique faite.** La prochaine étape proposée est `cosign verify` par digest, avec un témoin négatif, et la lecture du workflow ([prédictions W1 à W5](resultats/kv-predictions.md), écrites avant la question).
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
