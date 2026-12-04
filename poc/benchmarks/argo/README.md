@@ -468,7 +468,7 @@ Base : `d052e2aa` (199 tests et sous-tests, 107 mutations sur 107). À sec : ni 
 
 **Correspondance avec la brique 10** : la brique 10 n'est pas modifiée. Ce tableau la confronte à l'énoncé de `sample-app-v1` (banc synthétique, PB4) et à la provenance de Chains pour `f5e6bcb0` (journal r3 de la 10).
 
-| La 10 exige | Chains, `f5e6bcb0` | Attesteur, `sample-app-v1` | Pour la 10 |
+| La 10 exige | Chains, `f5e6bcb0` (digests : journal r3 ; URI : déduites de `construction.sh` et de `preparer-entrees`, pas lues dans l'énoncé de Chains) | Attesteur, `sample-app-v1` | Pour la 10 |
 |---|---|---|---|
 | `sample-app.git` | URI terminée par `sample-app.git`, digest `sha1` | `git+https://sc-stockage.poc.test:3000/workspace/sample-app.git`, digest `gitCommit` | reconnue (la 10 lit la première valeur du digest, quelle que soit sa clé) |
 | `fermeture` | `…/builds/fermetures/sample-app`, `74c265e7…` | `oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app`, même digest (variable `FERMETURE` de l'étape `entrees`) | reconnue |
@@ -492,3 +492,15 @@ Les images des étapes (BuildKit et outils) sont aussi inscrites, par l'image ti
 - Le modèle ne tourne nulle part avant le jalon 4 : la seule preuve est à sec.
 
 **Seuil du jalon 1a** (« tests et mutations sans écart ; captures rejouées ») : **atteint à sec** pour les passes A et B. Les trois points tiennent : 245 tests et 136 mutations sur 136 sans écart, captures a et b rejouées par la CLI (PB8), Zot local conforme. Le seuil vaut pour l'évaluation (D1 = (a)), sans adoption. Suite : jalon 1b (fermeture native, D6, et rattrapage sans TTL), prédictions d'abord.
+
+**Additif du 04/12/2026 (08:46:33 UTC), après la relecture du conseiller** :
+- **Images du modèle face aux tâches signées : égales.** La limite « non relue » est levée pour les valeurs. Les tâches signées versionnées à `e91e91eb` (`preparer-entrees.signee.yaml`, `construire-image.signee.yaml`, `publier-image.signee.yaml`, lues par `git show`, sans gabarit `@…@` restant) portent :
+  - BuildKit `ace6811c…` ;
+  - outils `c7bebae2…` ;
+  - l'image de build `8c11e856…` ;
+  - le Dockerfile `d56985c1…` ;
+  - les options de `buildctl`, égales à celles du modèle une fois `$(workspaces.sortie.path)` remplacé par `/sortie`.
+
+  La liste revue (`porte/taches.yml`) rattache la version à `8c11e856` au bundle `4dcbc4b7…`, celui du journal r3. L'égalité entre ce fichier et le bundle repose sur la règle de la liste (« même fichier, même digest ») ; elle n'est pas recalculée. `sample-app-v1` ne change pas.
+- **Champs du modèle absents des captures** : la limite s'élargit. En plus du Secret, des `resources` et du `podSpecPatch` de gabarit, aucune capture ne porte `nodeSelector`, `tolerations`, `spec.volumes` (ConfigMap `ca-poc`), des `volumes` de gabarit en `emptyDir` ni des montages à `subPath`. Les champs existent bien à v4.1.6 : `WorkflowSpec` porte `nodeSelector`, `tolerations` et `volumes`, et `Template` porte `nodeSelector`, `tolerations`, `volumes` et `podSpecPatch` (types lus au tag). Leur forme dans la spec figée n'est pas mesurée : un écart donnerait `fige`, jamais une attestation.
+- L'en-tête du tableau de la 10 précise d'où viennent les URI de la colonne Chains.
