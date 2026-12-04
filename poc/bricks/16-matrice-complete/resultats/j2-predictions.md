@@ -151,3 +151,32 @@ La variante réduite, plus le second canal d'AlmaLinux (geste B3) par `docker.io
 ### Ce que l'accord ne couvrira pas, dans les deux variantes
 
 Ni `gh`, ni VM, ni pod, ni Zot, ni signature, ni installation, ni la couche de Stream 10.
+
+## Résultats de la part B, variante réduite (passage du 04/12/2026, de 22:53:09Z à 22:53:11Z, code 0)
+
+Accord : « Réduite (Recommandé) », réponse du propriétaire à 2026-12-04T22:51:56Z (heure du message dans le journal de la session, tronquée à la seconde), à la question qui nommait les cinq hôtes ; recommandation relue par le conseiller. Script [`j2-reseau.sh`](../j2-reseau.sh), commité avant le passage (`78ae1333`) ; journal : [`j2-reseau.log`](j2-reseau.log).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| Q3 | **Tenue** | `archive-key-12.asc` : `B8B80B5B…0947F8`, sous-clé `4CB50190…2643E131` ; `archive-key-13.asc` : `04B54C3C…B188BD`, sous-clé `B8E5F131…47EF2265`. Égales aux empreintes du banc OBS |
+| Q4 | **Tenue** | `release-12.asc` (ftp-master) et `add-bookworm-stable` (salsa) : même clé principale `4D64FEC119C2029067D6E791F8D2585B8783D481`, qui se termine bien par `F8D2585B8783D481`. Les deux noms déduits existaient (200) |
+| Q5 | **Tenue** | Trois `VALIDSIG` sur `debian12-InRelease`, signatures du 11/07/2026 ; code 0 |
+| Q6r | **Tenue** | Clé d'AlmaLinux 9 : `BF18AC2876178908D6E71267D36CB86CB86B3716` ; `repomd.xml` gardé valide (signature du 03/12/2026). **Limite** : une seule source, même hôte que le `repomd.xml` |
+| Q7r | **Tenue** | Clé de CentOS : `99DB70FAE1D7CE227FB6488205B555B38483C65D` ; `repomd.xml` gardé valide (signature du 30/11/2026). **Limite** : une seule source |
+| Q8 | **Tenue** | `noble-updates` à `20240601T000000Z` : `Date` du 31/05/2024 23:05:48Z ; à `20261105T000000Z` : `Date` du 04/11/2026 22:21:27Z. Chacune antérieure à l'horodatage demandé, les deux différentes ; deux `VALIDSIG` par `…871920D1991BC93C`. L'instantané d'Ubuntu honore l'horodatage pour cette poche mobile, sur ces deux points |
+| Q9 | Relevé | **Aucun champ `Valid-Until`** dans les deux `InRelease` de `noble-updates` |
+| Q10r | **Tenue** | Hôtes joints par curl : les cinq accordés, aucun autre ; aucune redirection ; aucune erreur de curl |
+
+**Relevés non prédits** :
+
+- Les deux `InRelease` de `noble-updates` font **la même taille** (126 125 octets) avec des sha256 différents. Ce n'est pas expliqué ; le contenu n'est pas comparé.
+- `archive-key-12.asc` et `archive-key-13.asc` font aussi la même taille (11 861 octets), avec des sha256 différents.
+
+**Ce que cela établit** : les quatre sources de la matrice, telles que J1 les a lues, sont signées par des clés connues.
+
+- **Debian 12** : les trois signataires sont ancrés, deux par les empreintes du banc OBS (deux canaux, 29/10) et le troisième par deux canaux le 04/12. Les deux canaux sont des hôtes du projet Debian ; ce ne sont pas des organisations distinctes.
+- **Ubuntu** : ancrée par le trousseau de l'hôte seulement.
+- **AlmaLinux et CentOS Stream** : la clé ne vient que d'une source chacune. Elle prouve la cohérence de la source avec elle-même, pas plus. Le second canal (couches d'image) reste à une question ultérieure : la couche de Stream 10 demanderait de nommer l'hôte de stockage de `quay.io`.
+- Les fichiers de clés gardés sont dans `~/.cache/supply-chain-poc/16/j2/reseau`, hors git.
+
+Ce qui reste ouvert est listé plus haut (vérificateurs des cibles, poches de sécurité, point 3, verdicts du doc 04).

@@ -1,0 +1,67 @@
+# j2-reseau.sh, 2026-12-04T22:53:09Z
+## B1 : clés Debian
+  https://ftp-master.debian.org/keys/archive-key-12.asc : 200
+  taille : 11861 octets ; sha256 c2a9a16fde95e037bafd0fa6b7e31f41b4ff1e85851de5558f19a2a2f0e955e2
+  pub B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+  sub 4CB50190207B4758A3F73A796ED0E7B82643E131
+  OK   archive 12, face au banc OBS : B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+  https://ftp-master.debian.org/keys/archive-key-13.asc : 200
+  taille : 11861 octets ; sha256 6f1d277429dd7ffedcc6f8688a7ad9a458859b1139ffa026d1eeaadcbffb0da7
+  pub 04B54C3CDCA79751B16BC6B5225629DF75B188BD
+  sub B8E5F13176D2A7A75220028078DBA3BC47EF2265
+  OK   archive 13, face au banc OBS : 04B54C3CDCA79751B16BC6B5225629DF75B188BD
+  https://ftp-master.debian.org/keys/release-12.asc : 200
+  taille : 461 octets ; sha256 521e9f6a9f9b92ee8d5ce74345e8cfd04028dae9db6f571259d584b293549824
+  pub 4D64FEC119C2029067D6E791F8D2585B8783D481
+  https://salsa.debian.org/release-team/debian-archive-keyring/-/raw/master/active-keys/add-bookworm-stable : 200
+  taille : 575 octets ; sha256 5956ef3f5947b76744eeb1914f5f68f15b5c9c157bb4bed0ce40bcc8838837df
+  pub 4D64FEC119C2029067D6E791F8D2585B8783D481
+  OK   release 12, ftp-master face à salsa : 4D64FEC119C2029067D6E791F8D2585B8783D481
+## B2 : debian12-InRelease (gardé par J1, sha256 77737fa4b34f2693…)
+  VALIDSIG 4CB50190207B4758A3F73A796ED0E7B82643E131 2026-07-11 clé principale B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+  VALIDSIG B8E5F13176D2A7A75220028078DBA3BC47EF2265 2026-07-11 clé principale 04B54C3CDCA79751B16BC6B5225629DF75B188BD
+  VALIDSIG 4D64FEC119C2029067D6E791F8D2585B8783D481 2026-07-11 clé principale 4D64FEC119C2029067D6E791F8D2585B8783D481
+  code de gpgv : 0
+## B3 : AlmaLinux 9 (une seule source, même hôte que le repomd)
+  https://repo.almalinux.org/almalinux/RPM-GPG-KEY-AlmaLinux-9 : 200
+  taille : 3139 octets ; sha256 387a8be6b70ecff4949d28778bf8abd06231654283b6e9515afc9305a1391458
+  pub BF18AC2876178908D6E71267D36CB86CB86B3716
+  sub C96ED6211012570AB3836457B7BB94F0C9BA6CAA
+  VALIDSIG BF18AC2876178908D6E71267D36CB86CB86B3716 2026-12-03 clé principale BF18AC2876178908D6E71267D36CB86CB86B3716
+  code de gpgv : 0
+## B4 : CentOS Stream 10 (une seule source)
+  https://www.centos.org/keys/RPM-GPG-KEY-CentOS-Official-SHA256 : 200
+  taille : 1683 octets ; sha256 5af55449d6c9bc594e2e2fb7222374cb25a8ad2d8ea6ce3de894a3201944daa2
+  pub 99DB70FAE1D7CE227FB6488205B555B38483C65D
+  VALIDSIG 99DB70FAE1D7CE227FB6488205B555B38483C65D 2026-11-30 clé principale 99DB70FAE1D7CE227FB6488205B555B38483C65D
+  code de gpgv : 0
+## B5 : noble-updates à deux horodatages (trousseau : copie de la part A, sha256 80a36b0a6de2f69f…)
+### 20240601T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20240601T000000Z/dists/noble-updates/InRelease : 200
+  taille : 126125 octets ; sha256 185ea3ff93663efe055a015adb7ef91063b1d3d2e3b367909638adcfea6a608e
+  Origin: Ubuntu
+  Suite: noble-updates
+  Codename: noble
+  Date: Fri, 31 May 2024 23:05:48 UTC
+  OK   Date antérieure ou égale à l'horodatage demandé (écart 0 h)
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2024-05-31 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+  code de gpgv : 0
+### 20261105T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261105T000000Z/dists/noble-updates/InRelease : 200
+  taille : 126125 octets ; sha256 b82fcb2734d8a7a04efe6a7a19f8eb16692d3c64a5884fb2755ba6fd647aaa78
+  Origin: Ubuntu
+  Suite: noble-updates
+  Codename: noble
+  Date: Wed, 04 Nov 2026 22:21:27 UTC
+  OK   Date antérieure ou égale à l'horodatage demandé (écart 1 h)
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-11-04 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+  code de gpgv : 0
+les deux Date diffèrent
+## hôtes joints par curl, face à la liste accordée
+  OK   ftp-master.debian.org
+  OK   repo.almalinux.org
+  OK   salsa.debian.org
+  OK   snapshot.ubuntu.com
+  OK   www.centos.org
+## erreurs de curl : 0 ligne(s)
+# fin, 2026-12-04T22:53:11Z
