@@ -85,3 +85,11 @@ Rien n'est installé ni exécuté depuis l'extérieur. Prédictions, gestes et h
 3. **Sources** : forme des instantanés ou des dépôts de chaque cible, lue sur leurs fichiers d'index (`InRelease`, `repomd.xml` et leur signature), gardés en cache hors de git ; vérification des signatures laissée à J2.
 
 Les points 1 à 9 restent ouverts. Ils se tranchent après J1, avec le propriétaire, en commençant par le point 1.
+
+## J2 préparé à sec le 04/12/2026 : signatures des sources et `noble-updates` à deux dates
+
+Sur « Préparer J2 à sec » (réponse à 2026-12-04T22:39:47Z), qui ne vaut que la préparation. Prédictions Q1 à Q10, ancres et hôtes nommés un par un : [`j2-predictions.md`](resultats/j2-predictions.md), écrites avant la question, relecture du conseiller faite avant l'écriture.
+
+- **Part A, locale** (Ubuntu avec le trousseau de l'hôte, témoin négatif) : lancée après le commit des prédictions, sans réseau.
+- **Part B, réseau** (clés de Debian, d'AlmaLinux et de CentOS Stream par deux canaux, `noble-updates` à deux dates) : attend un accord nommé.
+- Deux des trois signataires de l'`InRelease` de bookworm sont déjà ancrés par le banc OBS ; le troisième, AlmaLinux et CentOS Stream ne le sont pas.
