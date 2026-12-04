@@ -246,6 +246,12 @@ Prédictions écrites et commitées avant la question ; script [`j6-releve.sh`](
 - **Archive** : `~/.cache/supply-chain-poc/17/j6/tetragon-amd64.tar`, tar aux options de reproductibilité, 97 679 360 octets, sha256 `bf5fbd96…`, nommée par étiquette et par digest comme les archives de la 08b. Le pod d'essai citera `quay.io/cilium/tetragon@sha256:ecd2dc7d…` avec `imagePullPolicy: Never`.
 - **Ce qui n'est pas fait** : ni ssh, ni import, ni pod ; reproductibilité de l'archive non mesurée ; liste des contrôles de cosign (journal de transparence, chaîne du certificat) non archivée, seuls le code 0 et les champs de la signature le sont. L'étape suivante (repose du handler `kata-essai`, import de l'archive sur `sc-build`, pod d'essai dans `kube-system`) demande sa propre question.
 
+## J7 préparé : Tetragon dans l'invité Kata (lectures locales, sans réseau ni ssh)
+
+Prédictions R1 à R12 écrites le 04/12 et commitées avant la question ([prédictions](resultats/j7-predictions.md)). Lectures locales annoncées : l'archive de J6 (configuration, fichiers des couches, noms d'options par `strings`, rien exécuté, extraction effacée) et la configuration du noyau `-debug` relevée à J2 (kprobes et tracepoints présents). Un pod de trois conteneurs dans `kube-system`, sous `kata-essai` : Tetragon privilégié, sans aucun champ `host*`, image importée par `ctr` et citée par digest ; un témoin qui exécute un marqueur bâti à l'exécution et tente une connexion sur la boucle locale ; un lecteur qui recopie les événements sur sa sortie, donc dans Loki. Deux pods, sans puis avec `shareProcessNamespace`. Trois niveaux jugés à part : l'agent démarre, l'exécution est vue, la connexion est vue ; le rattachement (PID, parent, pod) est relevé à part. Rien n'est lancé avant l'accord nommé.
+
+**Écart sur J6** : `shellcheck` a tourné sur `j6-releve.sh` avant son commit sans être annoncé (déclaré dans les [résultats de J6](resultats/j6-predictions.md)).
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |

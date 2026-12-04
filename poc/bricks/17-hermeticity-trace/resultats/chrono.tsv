@@ -81,3 +81,4 @@
 17 J6 script écrit	2026-12-04T08:18:29Z	j6-releve.sh, écrit après l'accord, commité avant le passage
 17 J6 passage	2026-12-04T08:18:44Z	code 0, fin 08:18:56Z ; Q1 à Q5 tenues, Q6 en Mo décimaux seulement ; archive bf5fbd96 gardée dans ~/.cache, cache TUF et fichiers bruts effacés
 17 J6 résultats écrits	2026-12-04T08:19:48Z	j6-predictions.md, README, docs/03, statut
+17 J7 prédictions écrites	2026-12-04T09:05:45Z	lectures locales (archive de J6, noyau -debug, pods.alloy) ; R1 à R12 ; écart shellcheck de J6 déclaré ; question à poser

@@ -50,3 +50,5 @@ Script [`j6-releve.sh`](../j6-releve.sh) commité avant le passage (`cf4d8d33`).
 **Limite** : le journal garde le code de retour de cosign et les champs de la signature (type, digest, sujet, émetteur, ref, commit), pas la liste des contrôles que cosign affiche (journal de transparence, chaîne du certificat). Cette liste est partie avec les fichiers bruts effacés ; la relire demanderait une nouvelle requête externe, non faite.
 
 **Ce qui reste** : l'archive est gardée dans `~/.cache/supply-chain-poc/17/j6/tetragon-amd64.tar` jusqu'à l'import sur `sc-build`. Le layout, l'index, les sorties de cosign et la configuration vide sont effacés. La reproductibilité de l'archive n'est pas mesurée (un seul tar).
+
+**Écart** (relevé le 04/12 en préparant J7) : `shellcheck` a tourné sur `j6-releve.sh` avant le commit du script, sans avoir été annoncé (binaire installé, lecture locale, deux avertissements SC2088 sur un libellé voulu).
