@@ -1,4 +1,4 @@
-# k2-manifestes.sh kyverno, 2026-12-04T19:39:20Z
+# k2-manifestes.sh kyverno, 2026-12-04T19:58:45Z
 ## N5 : pod de l'opérateur (variante de pods-isolation et règles de la 08c en Deny)
   sans valeurs : images-zot-par-digest=pass regle-compte-default=pass limites-obligatoires=pass
   avec valeurs : images-zot-par-digest=pass regle-compte-default=pass limites-obligatoires=pass
@@ -11,4 +11,4 @@
   rook-ceph, variante, sans valeurs : aucun résultat ; erreur : 
   rook-ceph, origine, avec valeurs : pods-isolation=fail
   rook-ceph, variante, avec valeurs : aucun résultat ; erreur : 
-# fin kyverno, 2026-12-04T19:39:23Z, contrôles en échec : 0
+# fin kyverno, 2026-12-04T19:58:48Z, contrôles en échec : 0

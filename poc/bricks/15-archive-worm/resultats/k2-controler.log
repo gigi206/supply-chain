@@ -1,7 +1,7 @@
-# k2-manifestes.sh controler, 2026-12-04T19:44:10Z
+# k2-manifestes.sh controler, 2026-12-04T19:58:45Z
 ## N1 : images des rendus
-  sc-stockage.poc.test:5000/amont/ceph/ceph@sha256:4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c
-  sc-stockage.poc.test:5000/amont/rook/ceph@sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe
+  sc-stockage.poc.test:5000/amont/ceph/ceph@sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57
+  sc-stockage.poc.test:5000/amont/rook/ceph@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
 OK   images hors de Zot ou sans digest : 0
 OK   noms d'autres registres dans operator.yaml rendu : 0
 ## objets CSI
@@ -125,4 +125,4 @@ OK   objets hors de rook-ceph : 0
   CustomResourceDefinition objectbuckets.objectbucket.io
   Namespace rook-ceph
   total : 36 ;       8 ClusterRole       6 ClusterRoleBinding      21 CustomResourceDefinition       1 Namespace 
-# fin controler, 2026-12-04T19:44:10Z, contrôles en échec : 0
+# fin controler, 2026-12-04T19:58:45Z, contrôles en échec : 0

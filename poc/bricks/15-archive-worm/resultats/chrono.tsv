@@ -78,3 +78,5 @@
 15 vérification : script écrit	2026-12-04T19:54:11Z	kv-verifier.sh, commité avant le passage
 15 vérification : passage fait	2026-12-04T19:54:28Z	faux KO de l émetteur (champs absents)
 15 vérification : signature repassée	2026-12-04T19:55:28Z	W1-W3, W5 tenues, W4 en partie, W1b refus pour l émetteur, 0 échec
+15 K2 passage 4 (amd64)	2026-12-04T19:58:48Z	digests amd64, 0 échec, journaux des index gardés
+15 K3 : prédictions écrites	2026-12-04T19:59:23Z	X1 à X6, avant la question

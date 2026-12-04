@@ -67,3 +67,5 @@ Journaux : [`deriver`](k2-deriver.log), [`controler`](k2-controler.log) (premier
 **Inventaire pour le retrait de J7** : 36 objets de portée cluster (21 CRD, dont 2 du groupe `objectbucket.io` ; 8 ClusterRole ; 6 ClusterRoleBinding ; l'espace), plus les finaliseurs des ressources de Rook, `/var/lib/rook` et le disque sur le nœud.
 
 **Ce que ces résultats ne disent pas** : le CLI n'est pas le webhook en service ; les pods créés par l'opérateur ne sont pas évalués ; Pod Security n'est pas évaluée. Le témoin d'admission du début de K5 reste le contrôle réel.
+
+**Passage 4 (2026-12-04T19:58:44Z à 19:58:48Z, `48c0ad6a`, 0 échec)** : digests des manifestes linux/amd64 par défaut (Rook `bf09f463…`, Ceph `b2f0255d…`) au lieu des index, choix de la session pour K3 ; mêmes verdicts. Journaux des passages sur les index gardés : `k2-deriver-index.log`, `k2-controler-index.log`, `k2-kyverno-index.log`.
