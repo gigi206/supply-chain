@@ -2,7 +2,7 @@
 
 Écrite le 04/12/2026, à partir de 23:28:44Z, après le « continue » du propriétaire, lu comme « préparer à sec la grille ». **Lecture locale seulement** : dépôt et journaux archivés. Aucune requête externe, aucune lecture dans Zot, sur une VM ou dans le cluster. Le conseiller a relu le cadrage **avant l'écriture**.
 
-**Statut** : question 1 répondue, « Risqué au 09/12 (Reco.) », verbatim, réponse reçue à 2026-12-04T23:32:16Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde) ; inscrit en place au doc 04, ligne 137, à 2026-12-04T23:32:22Z. Question 2 pas encore posée. Cette grille prépare deux questions, posées en deux envois : le verdict de debuerreotype au doc 04 d'abord, puis l'amorce de bookworm (à sec), après la réponse, car sa recommandation dépend du verdict. Les trois autres images viennent ensuite, chacune sous sa question.
+**Statut** : question 1 répondue, « Risqué au 09/12 (Reco.) », verbatim, réponse reçue à 2026-12-04T23:32:16Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde) ; inscrit en place au doc 04, ligne 137, à 2026-12-04T23:32:22Z. Question 2 répondue : « sbuild-debian13 (Reco.) », verbatim, réponse reçue à 2026-12-04T23:33:16Z (même méthode), sur la question « Brique 16 : quelle amorce pour la cible Debian 12 (bookworm) sous A ? (Préparation à sec seulement […]) ». Cette grille prépare deux questions, posées en deux envois : le verdict de debuerreotype au doc 04 d'abord, puis l'amorce de bookworm (à sec), après la réponse, car sa recommandation dépend du verdict. Les trois autres images viennent ensuite, chacune sous sa question.
 
 ## debuerreotype : grille du doc 04 (§1), à la lettre
 
@@ -82,3 +82,8 @@ Cadrage relu par le conseiller **avant l'écriture** ; grille relue **après `3e
 - question 2, si la question 1 donne « Risqué » : `sbuild-debian13` est la seule voie qui ne tire aucune image de debuerreotype pour bookworm ; sa limite (debuerreotype en amont, par la 06) est dite, non levée.
 
 Portée des réponses : la préparation à sec seulement. Ni téléchargement, ni pod, ni écriture dans Zot, ni modification des 06 et 07d. L'inscription au doc 04 suit la réponse à la question 1.
+
+## Réponses du propriétaire
+
+- **Question 1** : « Risqué au 09/12 (Reco.) », 2026-12-04T23:32:16Z ; inscrit au doc 04, ligne 137.
+- **Question 2** : « sbuild-debian13 (Reco.) », 2026-12-04T23:33:16Z. Pour la préparation à sec seulement, l'amorce de la cible Debian 12 sous A est l'image `sbuild-debian13` de la 06, et non `debian:bookworm-slim`. C'est un écart à « amorce native » pour Debian. Restent non mesurés : mmdebstrap 1.5.7 qui installe une racine bookworm, et le choix du digest de `sbuild-debian13` à employer. debuerreotype reste en amont, par l'amorce trixie de la 06. Aucun téléchargement, pod, écriture dans Zot ni modification des 06 et 07d.
