@@ -468,6 +468,14 @@ Passage le 04/12 à 11:21:14Z, au code 0 ([journal](resultats/conversion.log)), 
 
 **Recommandation du conseiller, relecture faite après le commit `bbc2530c`** : clé **supprimée** après J11. Ce sort suit le choix « rien en service » ; il mesure pour la première fois une suppression, sur une clé dont rien ne dépend ; la clé publique commitée vérifie toujours l'enveloppe ; si la suppression échoue, on retombe sur « gardée », dans un état connu. Conditions : la suppression vient seulement après l'enveloppe vérifiée et commitée ; ses prédictions sont écrites avant la question de J11 ; le script s'arrête sans réessai au moindre écart ; les cinq autres clés sont relues après. Elle cède à « gardée » si le propriétaire refuse un changement de configuration de plus par root. À l'acceptation, le texte entre dans l'ADR avec le sort choisi, pas l'alternative ouverte. Aucune décision n'est inscrite. Le script de J10 sera écrit après l'accord et commité avant le passage.
 
+## J10 : clé Transit `trace` (« Supprimée (Recommandé) », réponse du propriétaire à 2026-12-04T12:48:20Z)
+
+Passage le 04/12 de 12:51:00Z à 12:51:47Z, quatre étapes au code 0, par [`j10-cle.sh`](j10-cle.sh) (commité avant le passage, `2f1e24ac`) et la politique [`trace-signature.hcl`](politique/trace-signature.hcl). **T1 à T9c tenues, T10 tenue en partie** ([prédictions et résultats](resultats/j10-predictions.md)).
+- **Clé** : `transit/keys/trace`, ecdsa-p256, non exportable, version 1 ; [clé publique](resultats/trace-cle-publique.pem) commitée (SPKI `5dc687f8…`). Les cinq autres clés sont inchangées.
+- **Accès** : politique `trace-signature`, secret de service orphelin de 72 h (fin au plus tard le 2026-12-07T12:51:09Z), dans `17/secrets`. 2 essais acceptés, 12 refusés, dont les signatures avec les cinq clés en service. Une signature d'essai d'un texte fixe est vérifiée par `openssl`.
+- **Audit** : le fichier d'audit du pod cite la clé (16 lignes) et la politique (33). Loki reçoit 542 lignes du pod en une heure, mais aucune ne cite la clé ni la politique. La réserve d'audit de l'ADR 0003 s'étend donc à `trace`. Elle est mieux située que pour `lien` : l'audit existe dans le pod et n'atteint pas Loki. La cause n'est pas relevée.
+- **Suite** : J11, la signature du prédicat par `cosign attest-blob --key hashivault://trace`, puis la révocation du secret et la suppression de la clé, sur accord. Les prédictions de J11 seront écrites avant la question.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |

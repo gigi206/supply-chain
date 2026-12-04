@@ -1,0 +1,59 @@
+étape acces_trace commencée : 2026-12-04T12:51:06Z ; 2f1e24ac ; j10-cle.sh 93621788d0f92947… ; accord du propriétaire, recopié : « Accepter l'additif ; Supprimée (Recommandé) »
+OpenBao : version 2.7.2, initialisé true, scellé false
+OK   OpenBao initialisé et descellé
+OK   secret trace et accesseur absents de 17/secrets
+OK   clé trace toujours conforme : ecdsa-p256,false,false,false,1,true
+OK   clé publique de trace égale à resultats/trace-cle-publique.pem
+clés Transit avant : chains ecdsa-p256 1 false;lien ecdsa-p256 1 false;scanner ecdsa-p256 1 false;trace ecdsa-p256 1 false;tsa ecdsa-p256 1 false;vex ecdsa-p256 1 false
+politiques avant : chains-signature chains-zot default horodatage-zot lien-signature root scan-zot scanner-signature tsa-signature vex-signature
+### écriture 1 : politique trace-signature
+     | Success! Uploaded policy: trace-signature
+OK   politique trace-signature relue = politique/trace-signature.hcl (hors commentaires et lignes vides : d1f154fccd4f7743)
+### écriture 2 : secret trace (service, trace-signature seule, orphelin, 72 h, non renouvelable)
+     réponse : politiques ["trace-signature"], durée 259200 s, renouvelable false, orphelin true
+OK   secret trace écrit dans 17/secrets/openbao-trace.secret : mode 600, 26 octets, préfixe « s. » : oui ; accesseur à côté (mode 600)
+### relecture par root (accesseur)
+OK   secret trace (politiques, type, orphelin, renouvelable, durée maximale, durée restante, nom, usages) : trace-signature,service,true,false,259200,true,true,0
+fin du secret trace (au plus tard) : 2026-12-07T12:51:09Z
+### essais avec le secret trace
+     | ACCEPTE|lecture de transit/keys/trace
+     | ACCEPTE|signature avec la clé trace
+     | REFUSE|signature avec la clé chains|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|signature avec la clé tsa|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|signature avec la clé scanner|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|signature avec la clé lien|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|signature avec la clé vex|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|lecture de transit/keys/chains|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|export de la clé trace|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|suppression autorisée sur trace|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|lecture de kv/horodatage/zot|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|liste des politiques|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|création d'un secret enfant|Code: 403. Errors: * 1 error occurred: * permission denied 
+     | REFUSE|consultation de soi|Code: 403. Errors: * 1 error occurred: * permission denied 
+OK   essai lecture de transit/keys/trace : ACCEPTE
+OK   essai signature avec la clé trace : ACCEPTE
+OK   essai signature avec la clé chains : REFUSE
+OK   essai signature avec la clé tsa : REFUSE
+OK   essai signature avec la clé scanner : REFUSE
+OK   essai signature avec la clé lien : REFUSE
+OK   essai signature avec la clé vex : REFUSE
+OK   essai lecture de transit/keys/chains : REFUSE
+OK   essai export de la clé trace : REFUSE
+OK   essai suppression autorisée sur trace : REFUSE
+OK   essai lecture de kv/horodatage/zot : REFUSE
+OK   essai liste des politiques : REFUSE
+OK   essai création d'un secret enfant : REFUSE
+OK   essai consultation de soi : REFUSE
+### signature vérifiée sur l'hôte avec la clé publique archivée
+     signature Transit : préfixe vault:v1, 71 octets DER
+     OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+OK   openssl : signature de la clé trace vérifiée par resultats/trace-cle-publique.pem (Verified OK)
+OK   témoin : même signature sur une autre entrée refusée (Verification failure)
+à effacer après archivage (chemin littéral) : ~/.cache/supply-chain-poc/17/j10-essai
+OK   seule politique ajoutée : trace-signature
+clés Transit après : chains ecdsa-p256 1 false;lien ecdsa-p256 1 false;scanner ecdsa-p256 1 false;trace ecdsa-p256 1 false;tsa ecdsa-p256 1 false;vex ecdsa-p256 1 false
+OK   clés Transit inchangées pendant l'étape (trace comprise)
+étape acces_trace finie : 2026-12-04T12:51:15Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal
+OK   K5 : valeur du secret trace absente du journal

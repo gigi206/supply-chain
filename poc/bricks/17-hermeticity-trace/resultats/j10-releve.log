@@ -1,0 +1,14 @@
+étape releve commencée : 2026-12-04T12:51:00Z ; 2f1e24ac ; j10-cle.sh 93621788d0f92947… ; accord du propriétaire, recopié : « Accepter l'additif ; Supprimée (Recommandé) »
+OpenBao : version 2.7.2, initialisé true, scellé false
+OK   OpenBao initialisé et descellé
+clés Transit (nom type dernière_version exportable) :
+     chains ecdsa-p256 1 false
+     lien ecdsa-p256 1 false
+     scanner ecdsa-p256 1 false
+     tsa ecdsa-p256 1 false
+     vex ecdsa-p256 1 false
+OK   transit/keys/trace absente
+OK   resultats/trace-cle-publique.pem absent
+étape releve finie : 2026-12-04T12:51:02Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal

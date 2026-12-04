@@ -121,3 +121,12 @@
 17 additif ADR 0003 proposé et prédictions de J10	2026-12-04T12:03:18Z	à sec
 17 additif et J10, retouches après relecture	2026-12-04T12:06:04Z	relecture du conseiller après bbc2530c : énumération des clés vérifiée (08, 19, 20), témoin positif de l'audit (T9a-T9c), accords nommés
 17 additif accepté, J10 accordé	2026-12-04T12:48:55Z	réponses à 2026-12-04T12:48:20Z
+17 J10 releve	2026-12-04T12:51:00Z	
+17 J10 releve fait	2026-12-04T12:51:02Z	code 0
+17 J10 cle_trace	2026-12-04T12:51:02Z	
+17 J10 cle_trace fait	2026-12-04T12:51:06Z	code 0
+17 J10 acces_trace	2026-12-04T12:51:06Z	
+17 J10 acces_trace fait	2026-12-04T12:51:15Z	code 0
+17 J10 audit	2026-12-04T12:51:15Z	
+17 J10 audit fait	2026-12-04T12:51:47Z	code 0
+17 J10, résultats inscrits	2026-12-04T12:52:28Z	T1 à T9c tenues, T10 en partie
