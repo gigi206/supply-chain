@@ -1,0 +1,31 @@
+# j6-releve.sh, 2026-12-04T08:18:44Z
+## recoupement, 2026-12-04T08:18:44Z
+cosign : v3.1.4 ; crane : 0.20.6
+~/.sigstore avant : présent, modifié 2026-02-09T21:38:30Z
+OK   Q1 digest de l'en-tête du registre : sha256:5ed9088a1582131d71b06c98e0d549a37a71ae63ab13aabefc7a47553c822a9d
+## signature, 2026-12-04T08:18:44Z
+Q2 index quay.io/cilium/tetragon@sha256:5ed9088a1582131d71b06c98e0d549a37a71ae63ab13aabefc7a47553c822a9d : cosign verify, code 0
+  signatures vérifiées : 1
+  type cosign container image signature ; digest sha256:5ed9088a1582131d71b06c98e0d549a37a71ae63ab13aabefc7a47553c822a9d ; sujet https://github.com/cilium/tetragon/.github/workflows/build-images-releases.yml@refs/tags/v1.8.0 ; émetteur https://token.actions.githubusercontent.com ; ref refs/tags/v1.8.0 ; sha a5a667837d4b1ecd9018797994bb4e39b98702e1
+OK   Q2 digest signé : sha256:5ed9088a1582131d71b06c98e0d549a37a71ae63ab13aabefc7a47553c822a9d
+## chaine, 2026-12-04T08:18:47Z
+OK   Q4 sha256 recalculé de l'index : sha256:5ed9088a1582131d71b06c98e0d549a37a71ae63ab13aabefc7a47553c822a9d
+  mediaType application/vnd.oci.image.index.v1+json ; entrées : 2
+  entrée linux/amd64 sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f 2772 octets 
+  entrée linux/arm64 sha256:616ca090f812513508eb1b91e7867a01642ea61ac8a0071536455c0b550ac3eb 2772 octets 
+OK   Q4 variante linux/amd64 citée par l'index : sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+Q3 variante amd64 quay.io/cilium/tetragon@sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f (pour information) : cosign verify, code 10
+  motif : error during command execution: no signatures found
+  (pour information : n'arrête rien)
+## tirage, 2026-12-04T08:18:49Z
+OK   manifeste du layout : sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+OK   Q5 blobs : 15, chacun de sha256 égal à son nom
+OK   Q5 couches : 13
+OK   Q5 somme des couches (octets compressés) : 97657124
+OK   configuration : sha256:189763672677480d714c762aeb693e129d186597e7d84319c66615c1725ec297
+OK   chaque blob cité par le manifeste est présent ; octets du layout : 97664097
+## archive, 2026-12-04T08:18:56Z
+noms : quay.io/cilium/tetragon:v1.8.0 et quay.io/cilium/tetragon@sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+Q6 archive : 97679360 octets ; sha256 bf5fbd966c0addf04e35d247674eef0ce2b164607fec6943734d8601fbe73cba
+~/.sigstore après : présent, modifié 2026-02-09T21:38:30Z
+## fin, 2026-12-04T08:18:56Z

@@ -79,3 +79,5 @@
 17 J6 prédictions écrites	2026-12-04T00:04:23Z	vérification par cosign avant téléchargement, chaîne index -> amd64, archive comme rke2.sh ; retouches de J5 (compte six) ; question à poser
 17 J6 accordé	2026-12-04T00:06:06Z	« j6 mais on peut compact avant ? », message libre, heure de mise en file dans le journal de la session ; passage après /compact
 17 J6 script écrit	2026-12-04T08:18:29Z	j6-releve.sh, écrit après l'accord, commité avant le passage
+17 J6 passage	2026-12-04T08:18:44Z	code 0, fin 08:18:56Z ; Q1 à Q6 tenues ; archive bf5fbd96 gardée dans ~/.cache, cache TUF et fichiers bruts effacés
+17 J6 résultats écrits	2026-12-04T08:19:48Z	j6-predictions.md, README, docs/03, statut
