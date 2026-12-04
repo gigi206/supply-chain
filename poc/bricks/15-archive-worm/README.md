@@ -166,7 +166,7 @@ Accord : « Relevé Rook (Recommandé) », réponse du propriétaire à 2026-12-
 
 **Rook dans le cluster existant maintenant ; une seule VM comme chantier à part, après la brique 15.**
 
-- **Rook maintenant** : aucune VM de plus (`sc-worm` abandonnée), même essai J6. Empreinte compatible avec les règles en place : un espace étiqueté `privileged` (exception au test négatif 4 de docs/01, bornée à cet espace et retirée avec l'essai), limites posées dans la ressource du cluster (champ `resources`, `cluster.yaml`, ligne 253), **images copiées dans Zot par digest** plutôt qu'une exclusion d'`images-zot-par-digest`, un disque brut. *Relu en local* : un cluster object seul peut se passer de l'opérateur CSI (`ROOK_CREATE_CSI_OPERATOR_RESOURCES: "false"`, `operator.yaml`, lignes 91 à 94). Nœud à fixer après lecture de sa mémoire réelle : `sc-stockage` par défaut (zone Stockage), 6 Gi probablement juste ; repli : plus de mémoire pour elle, ou le nœud qui a de la place.
+- **Rook maintenant** : aucune VM de plus (`sc-worm` abandonnée), même essai J6. Empreinte compatible avec les règles en place : un espace étiqueté `privileged` (exception au test négatif 4 de docs/01, bornée à cet espace et retirée avec l'essai), limites posées dans la ressource du cluster (champ `resources`, `cluster.yaml`, ligne 253), **images copiées dans Zot par digest** plutôt qu'une exclusion d'`images-zot-par-digest`, un disque brut. *Relu en local* : un cluster object seul peut se passer de l'opérateur CSI (`ROOK_CREATE_CSI_OPERATOR_RESOURCES: "false"`, `operator.yaml`, lignes 91 à 94). Nœud à fixer après lecture de sa mémoire réelle : `sc-stockage` par défaut (zone Stockage), 6 Gi probablement juste ; seul repli : plus de mémoire pour elle. *Incomplète, voir la correction de l'essai par Rook : `pods-isolation` refuse aussi `hostPath`.*
 - **Une seule VM ensuite** : gain réel, la mémoire mise en commun au lieu de trois parts fixes (non mesuré). Coût lu dans le dépôt : un nœud ne porte qu'une valeur de l'étiquette `zone`, donc 83 placements et les deux politiques de zone à réécrire, 126 scripts nommant les trois VM, un rejeu complet, les tests négatifs rejoués, un additif à l'ADR 0001.
 
 ## Essai par Rook dans le cluster, préparé à sec (proposé le 2026-12-04T16:48:41Z, rien de lancé)
@@ -183,7 +183,15 @@ Après « Rook (Recommandé) » (2026-12-04T16:47:57Z). Chaque jalon demandera s
 | J6 | Essai du seuil (inchangé) | essai |
 | J7 | Audit dans Grafana, puis retrait : ressources, espace, `/var/lib/rook` et disque effacés sur le nœud, images retirées de Zot si demandé | écriture dans Loki, action sur la VM, retrait |
 
-**Choix ouverts** : le nœud (après K1 ; `sc-stockage` par défaut), la durée de rétention de l'essai (point 5).
+**Choix ouverts** : le nœud (après K1 ; `sc-stockage` par défaut, seul repli : plus de mémoire pour elle, puisque `sc-confiance` porte l'API et les pods de confiance et que `sc-build` est la zone hostile), la durée de rétention de l'essai (point 5), l'espace de Rook (voir la correction).
+
+**Correction (2026-12-04T16:52:20Z, après relecture du conseiller), à dire au propriétaire avant K1** : la recommandation disait « une exception, l'étiquette `privileged` de l'espace ». C'est incomplet. La politique `pods-isolation` ([`admission.yaml`](../08-trust-plane/politique/admission.yaml), lignes 70 à 105, sans `namespaceSelector`) refuse `hostNetwork`, **les volumes `hostPath`** et les conteneurs privilégiés hors Kata « hors des espaces système » (le mécanisme qui exclut les espaces système n'est pas lu). Rook, qui monte `/var/lib/rook` et `/run/udev`, y serait refusé. Il faut donc **soit exclure son espace de `pods-isolation` (changement de politique du cluster), soit le poser dans `kube-system`**, exempté de Pod Security et, d'après les messages de la politique, de ses règles, comme Tetragon à la brique 17. Que les OSD de Rook soient privilégiés n'est pas documenté : à lire dans son code (K1).
+
+**Autres points relus en local** :
+- Réseau : les politiques Cilium du dépôt sont par espace (OpenBao, TSA, constructions, porte…) plus une politique d'hôte (`cilium-h6`) ; aucune politique de refus pour tout le cluster n'a été trouvée par nom ; non relu en détail.
+- Client S3 de J6 : le `curl` de l'hôte signe en AWS SigV4 (`--aws-sigv4`), aucun outil neuf ; les en-têtes Object Lock se passent par `-H`. D'où il parle à RGW (hôte ou pod) reste à fixer.
+- K2 : l'essai à blanc côté serveur admet l'espace, l'opérateur et les ressources, **pas les pods que l'opérateur créera** ; K5 s'arrêtera au premier refus.
+- Les objets posés à K5 sont hors du rejeu de zéro.
 
 ## Décisions du propriétaire
 
