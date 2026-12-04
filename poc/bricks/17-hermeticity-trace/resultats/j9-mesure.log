@@ -1,0 +1,67 @@
+# j9-pod.sh mesure, 2026-12-04T11:14:46Z
+## pod d'essai, sans shareProcessNamespace
+### j9-tetragon (shareProcessNamespace false), créé à 11:14:46
+tetragon démarré (8 s)
+tetra status (11:14:53, essai 1) : Health Status: running
+politique tcp_connect chargée puis sentinelle posée, commande lancée à 11:14:53 : code 0 ; tracing policy "/tmp/j9-connect.yaml" added
+fenêtre close à 11:15:03, 17 s après la création
+  lecteur : running - code - ; redémarrages 0
+  temoin : terminated Completed code 0 ; redémarrages 0
+  tetragon : running - code - ; redémarrages 0
+## relevé du pod (S10)
+UID du pod : 33eadf00-857a-472a-b782-2565b52da287 (36 caractères)
+  conteneur lecteur : containerd://3f4a941e49a7d3ae8f20cebc1e83bcbc3ca16a8f980d4d0098d263eac8b81fe9
+  conteneur temoin : containerd://870dc528b1e33d48d491158e1e01c4004496b5d344db8ff98150ab131f103557
+  conteneur tetragon : containerd://c74828f0ebf865792ff5cea924d18f2f433a949bbcde7e447414d5d9854157f1
+témoin : début 2026-12-04T11:14:51Z, fin 2026-12-04T11:14:56Z ; durée 5 s
+sha256 du texte de la politique : 6671bafd6bacac43706d98a1d48e807c37dcb3197aa0855df2a50d1e490c3a83
+## témoin (hors marqueurs, nc et sujet) :
+    sentinelle vue 11:14:55
+    fils debut 11:14:56
+    tee code 0
+    somme 3c1d9f283e15e2b8bcc9759adb34523f412e2d8ca78e9c173d4bb514d95e6549  /travail/j9-sujet.txt
+    fils fin
+    shell fils code 0
+    temoin fin
+## journal de tetragon : 56 lignes ; niveaux : level=error 1 ; level=info 47 ; level=warn 8 ; 
+    level=error msg="detect modify return syscall" error="failed to load: load program: invalid argument: __x64_sys_getcpu() is not modifiable (1 line(s) omitted)"
+événements JSON recopiés : 52 ; sha256 du fichier d'événements : c4fd71ef50bd6568f35396ad07ef1846f7d496162aa2a4784ba401a58b111dc9
+types : process_exec 27 ; process_exit 23 ; process_kprobe 2 ; 
+binaires des exec (10 premiers) :
+          8 /bin/date
+          6 /bin/busybox
+          2 /usr/bin/tetra
+          2 /usr/bin/kata-agent
+          2 /bin/sleep
+          2 /bin/sh
+          1 <kernel>
+          1 /usr/bin/tetragon
+          1 /bin/touch
+          1 /bin/tail
+## chemins de clés (sans valeurs) du premier événement de chaque type
+jq: error: writing output failed: Broken pipe
+  process_exec : node_name process_exec process_exec.parent process_exec.parent.auid process_exec.parent.binary process_exec.parent.exec_id process_exec.parent.flags process_exec.parent.in_init_tree process_exec.parent.parent_exec_id process_exec.parent.pid process_exec.parent.start_time process_exec.parent.tid process_exec.parent.uid process_exec.process process_exec.process.auid process_exec.process.binary process_exec.process.exec_id process_exec.process.flags process_exec.process.in_init_tree process_exec.process.parent_exec_id process_exec.process.pid process_exec.process.start_time process_exec.process.tid process_exec.process.uid time
+jq: error: writing output failed: Broken pipe
+  process_exit : node_name process_exit process_exit.parent process_exit.parent.arguments process_exit.parent.auid process_exit.parent.binary process_exit.parent.cwd process_exit.parent.exec_id process_exit.parent.flags process_exit.parent.in_init_tree process_exit.parent.parent_exec_id process_exit.parent.pid process_exit.parent.refcnt process_exit.parent.start_time process_exit.parent.tid process_exit.parent.uid process_exit.process process_exit.process.arguments process_exit.process.auid process_exit.process.binary process_exit.process.cwd process_exit.process.exec_id process_exit.process.flags process_exit.process.in_init_tree process_exit.process.parent_exec_id process_exit.process.pid process_exit.process.refcnt process_exit.process.start_time process_exit.process.tid process_exit.process.uid process_exit.time time
+  process_kprobe : node_name process_kprobe process_kprobe.action process_kprobe.args process_kprobe.args.[] process_kprobe.args.[].sock_arg process_kprobe.args.[].sock_arg.cookie process_kprobe.args.[].sock_arg.daddr process_kprobe.args.[].sock_arg.dport process_kprobe.args.[].sock_arg.family process_kprobe.args.[].sock_arg.protocol process_kprobe.args.[].sock_arg.saddr process_kprobe.args.[].sock_arg.sport process_kprobe.args.[].sock_arg.state process_kprobe.args.[].sock_arg.type process_kprobe.function_name process_kprobe.parent process_kprobe.parent.arguments process_kprobe.parent.auid process_kprobe.parent.binary process_kprobe.parent.cwd process_kprobe.parent.exec_id process_kprobe.parent.flags process_kprobe.parent.in_init_tree process_kprobe.parent.parent_exec_id process_kprobe.parent.pid process_kprobe.parent.refcnt process_kprobe.parent.start_time process_kprobe.parent.tid process_kprobe.parent.uid process_kprobe.policy_name process_kprobe.process process_kprobe.process.arguments process_kprobe.process.auid process_kprobe.process.binary process_kprobe.process.cwd process_kprobe.process.docker process_kprobe.process.exec_id process_kprobe.process.flags process_kprobe.process.in_init_tree process_kprobe.process.parent_exec_id process_kprobe.process.pid process_kprobe.process.refcnt process_kprobe.process.start_time process_kprobe.process.tid process_kprobe.process.uid process_kprobe.return_action time
+## S5 : marqueurs et parents
+  marqueur A (shell principal, né avant l'agent) : 1 événement(s) ; rattachement : {"pid":244,"binaire":"/bin/busybox","parent":"/usr/bin/tetragon","pid_parent":165,"docker":"870dc528b1e33d48d491158e1e01c40","uid":65532}
+  exécution du shell fils : 1 événement(s) ; rattachement : {"pid":248,"binaire":"/bin/sh","parent":"/usr/bin/tetragon","pid_parent":165,"docker":"870dc528b1e33d48d491158e1e01c40","uid":65532} ; longueur des arguments : 566
+  marqueur B (shell fils, né après l'agent) : 1 événement(s) ; rattachement : {"pid":251,"binaire":"/bin/busybox","parent":"/bin/sh","pid_parent":248,"docker":"870dc528b1e33d48d491158e1e01c40","uid":65532}
+  parent de B = exécution du shell fils (PID 248) : oui
+  tee du sujet : 1 événement(s) ; rattachement : {"pid":254,"binaire":"/bin/busybox","parent":"/bin/sh","pid_parent":248,"docker":"870dc528b1e33d48d491158e1e01c40","uid":65532} ; parent = shell fils : oui
+## S6 : connexions (kprobe tcp_connect, /bin/busybox « nc -w 1 127.0.0.1 9 »)
+  codes de nc : A=1 B=1 
+  événements tcp_connect : 2 ; dont nc vers la boucle : 2
+    nc : PID 246, parent /usr/bin/tetragon (PID 165), heure 11:14:55
+    nc : PID 256, parent /bin/sh (PID 248), heure 11:14:56
+## S9 : champ docker et identifiant du conteneur témoin
+  docker : 31 caractères ; identifiant Kubernetes : 64 caractères ; préfixe : oui
+## S8 : sujet
+  sujet reconstruit sur l'hôte : 2 lignes, 65 octets, sha256 3c1d9f283e15e2b8bcc9759adb34523f412e2d8ca78e9c173d4bb514d95e6549
+  somme écrite dans le pod : 3c1d9f283e15e2b8bcc9759adb34523f412e2d8ca78e9c173d4bb514d95e6549 ; égales : oui
+## Loki (30 s après la suppression)
+lignes de j9-tetragon/temoin dans Loki (1 h) : 13
+lignes de j9-tetragon/lecteur dans Loki (1 h) : 52
+lignes de j9-tetragon/tetragon dans Loki (1 h) : 65
+# fin mesure (code 0), 2026-12-04T11:15:35Z

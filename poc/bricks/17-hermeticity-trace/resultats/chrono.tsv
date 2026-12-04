@@ -105,3 +105,12 @@
 17 J8 relevé fait	2026-12-04T10:48:42Z	code 0
 17 J8 consigné	2026-12-04T10:50:02Z	P1 à P9 tenues ; sept champs requis (correction de J1) ; conséquences pour J9 ; complément local
 17 J9 prédictions écrites	2026-12-04T10:54:28Z	S1 à S14 ; sentinelle, deux shells, relevé large, troisième nom au retrait ; statut racine et J1 corrigés (champs requis)
+17 J9 avant	2026-12-04T11:14:03Z	
+17 J9 avant fait	2026-12-04T11:14:10Z	code 0
+17 J9 pose	2026-12-04T11:14:10Z	
+17 J9 pose fait	2026-12-04T11:14:46Z	code 0
+17 J9 mesure	2026-12-04T11:14:46Z	
+17 J9 mesure fait	2026-12-04T11:15:35Z	code 0
+17 J9 retrait	2026-12-04T11:15:35Z	
+17 J9 retrait fait	2026-12-04T11:16:07Z	code 0
+17 J9 consigné	2026-12-04T11:16:43Z	S1 à S9 et S11 à S14 tenues, S10 non tenue (témoin 5 s) ; parent juste après l'agent ; sock_arg daddr dport ; sujet 3c1d9f28 ; retrait complet au premier passage

@@ -1,0 +1,31 @@
+# j9-pod.sh retrait, 2026-12-04T11:15:35Z
+## pods d'essai supprimés (avant la suspension)
+pods j9 restants dans kube-system : 0 (0 attendu)
+## rattrapage
+rattrapage suspendu ; aucun PipelineRun actif, aucun pod hors DaemonSet sur sc-build
+## image retirée
+  ctr : quay.io/cilium/tetragon:v1.8.0
+  ctr : quay.io/cilium/tetragon@sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+  ctr : sha256:189763672677480d714c762aeb693e129d186597e7d84319c66615c1725ec297
+apres-retrait : 79 noms, 221 contenus, 341 instantanés
+  ajouts de l'import encore présents (images) : 0 (0 attendu)
+  ajouts de l'import encore présents (contenus) : 0 (0 attendu)
+  ajouts de l'import encore présents (instantanes) : 0 (0 attendu)
+  noms tetragon ou sha256:189763672677480d714c762aeb693e129d186597e7d84319c66615c1725ec297 restants : 0 (0 attendu)
+## fichier d'appoint et dossier d'essai supprimés
+dossier d essai restant (0 attendu) puis fichiers d appoint : 0 kata.toml
+## redémarrage de rke2-agent
+rke2-agent : active ; kata chargé : oui ; kata-essai chargé : non ; sc-build Ready 22 s après le redémarrage
+rattrapage repris
+## RuntimeClass kata-essai
+RuntimeClass kata-essai : 0 (0 attendu)
+## état après le retrait
+kata-essai dans crictl info : absent
+OK   section kata identique à celle d'avant la pose
+/opt/kata conforme au manifeste : oui
+## pod de contrôle sous kata
+### j9-9-kata-apres (kata) :
+     noyau : 6.18.56
+     btf : absent
+## S14 : sorties gardées dans ~/.cache/supply-chain-poc/17/j9 : 48 fichiers ; événements présents ; sujet présent
+# fin retrait (code 0), 2026-12-04T11:16:07Z

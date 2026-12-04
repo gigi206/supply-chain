@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec ; J8 fait : schéma du prédicat relevé)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec ; J8 fait : schéma du prédicat relevé ; J9 fait : événements et sujet de l'essai, parent juste après l'agent)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -400,6 +400,19 @@ Tout le reste est optionnel, dont `monitor.configSource`, `monitor.tracePolicy` 
 - `monitoredProcess.hostID` et `type` : il n'existe aucune URI de plateforme ni aucun `buildType` SLSA pour un pod d'essai. Le modèle serait l'URI propre du prédicat de scan de la 07a (`https://supply-chain.example/scan/v1`). Le choix reste à faire à l'écriture du convertisseur.
 
 **J9 préparé** : [prédictions](resultats/j9-predictions.md), écrites et commitées avant la question, après relecture du conseiller (après le commit `e251c960`). Un seul pod, celui du pod 1 de J7. Une sentinelle, posée après le chargement de la politique, fait attendre le témoin. Un marqueur est lancé par le shell né avant l'agent, un autre par un shell fils né après lui. Le sujet est produit par `tee` dans le shell fils, et son digest est recalculé sur l'hôte. Le relevé couvre l'UID, les conteneurs, les heures, la politique et les chemins de clés. Le troisième nom est retiré, et les sorties sont gardées dans `~/.cache`. Le script sera écrit après l'accord.
+
+## J9 : pod d'essai de la voie 1 (« Lance J9 (Recommandé) », réponse du propriétaire à 2026-12-04T11:10:30Z)
+
+Passage le 04/12 de 11:14:03Z à 11:16:07Z, quatre étapes au code 0, par [`j9-pod.sh`](j9-pod.sh) (commité avant le passage, `33a1c453`). Treize prédictions sur quatorze sont tenues ; S10 ne l'est pas (le témoin a duré 5 s, pas 20 à 120 s) ([résultats](resultats/j9-predictions.md#résultats--lance-j9-recommandé--2026-12-04t111030z)).
+
+- **Parent juste après l'agent (mesuré).** Les processus dont le parent est né après Tetragon ont le bon parent : le marqueur B, le `tee` du sujet et le `nc` B ont pour parent le shell fils (`/bin/sh`, PID 248). Ceux dont le parent est né avant ont un parent faux (`/usr/bin/tetragon`) : le marqueur A, le `nc` A et l'exécution du shell fils elle-même. L'inconnue « parent faux » de la voie 2 est donc levée en partie : **un sidecar prêt avant les étapes donnerait le bon parent aux commandes des étapes, mais pas à l'entrypoint de Tekton** (*lecture de la session*, non mesurée sous Tekton).
+- **Connexions** : l'argument `sock_arg` de `tcp_connect` porte `daddr` et `dport` (avec `saddr`, `sport`, `family`, `protocol`, `type`, `state`, `cookie`). `monitorLog.network` peut donc être rempli à partir de noms lus.
+- **Sujet** : un fichier de 65 octets (sha256 `3c1d9f28…`), reconstruit sur l'hôte et égal à la somme du pod ; sa production (`tee`) est dans la trace, avec le bon parent.
+- **Relevé** : UID du pod (`monitoredProcess.event` possible), début et fin du témoin (`metadata`), sha256 de la politique (`6671bafd…`), identifiants des conteneurs (le champ `docker` en est un préfixe de 31 caractères). 52 événements (sha256 `c4fd71ef…`), gardés dans `~/.cache/supply-chain-poc/17/j9` avec le sujet, jusqu'à l'enveloppe vérifiée.
+- **Retrait complet au premier passage**, troisième nom compris : l'état de containerd revient sans aucun ajout de l'import ; `kata-essai` absent, section `kata` identique, pod de contrôle sans BTF.
+- **Grafana** : témoin, lecteur et tetragon comptés dans Loki (13, 52 et 65 lignes).
+
+**Suite de la voie 1** : le convertisseur, écrit sur les champs de J8 et éprouvé sur ces 52 événements (local, sans accord) ; puis J10 (additif « proposé » à l'ADR 0003, clé `trace`) et J11 (signature), chacun à son accord.
 
 ## Décisions
 

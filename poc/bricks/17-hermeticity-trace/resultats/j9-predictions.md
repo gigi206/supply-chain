@@ -48,3 +48,30 @@ Changements dans le pod et dans la mesure :
 ## Accords nommés que la question demandera
 
 ssh et sudo sur `sc-build` ; repose du noyau `-debug` et du handler `kata-essai` (fichier d'appoint, deux redémarrages de `rke2-agent`, rattrapage suspendu) ; import de l'archive de J6 dans containerd ; RuntimeClass `kata-essai` ; un pod privilégié dans `kube-system` sous `kata-essai` ; `kubectl exec` dans le conteneur `tetragon` (`tetra status`, chargement de la politique, sentinelle) ; deux pods de contrôle dans `builds` sous `kata` (étapes `avant` et `retrait`) ; lectures préalables (`kubectl get nodes`, comptage dans Grafana, politiques en service) ; retrait, troisième nom compris.
+
+## Résultats (« Lance J9 (Recommandé) », 2026-12-04T11:10:30Z)
+
+Passage le 04/12 de 11:14:03Z à 11:16:07Z, les quatre étapes au code 0 (journaux [`avant`](j9-avant.log), [`pose`](j9-pose.log), [`mesure`](j9-mesure.log), [`retrait`](j9-retrait.log)), par [`j9-pod.sh`](../j9-pod.sh), commité avant le passage (`33a1c453`).
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| S1 | **Tenue** | Les deux dry-runs sont admis ; le pod de contrôle sous `kata` rend 6.18.56, sans BTF |
+| S2 | **Tenue** | Trois noms ajoutés par l'import, dont `sha256:18976367…` ; 14 contenus et 12 instantanés ajoutés |
+| S3 | **Tenue** | `tetragon` démarré en 8 s, sans tirage ; `tetra status` : « running » au premier essai |
+| S4 | **Tenue** | Chargement de la politique et sentinelle lancés à 11:14:53 (code 0) ; le témoin voit la sentinelle à 11:14:55 et n'écrit rien avant |
+| S5 | **Tenue** | Marqueur A : parent `/usr/bin/tetragon` (faux). Exécution du shell fils (PID 248) : parent `/usr/bin/tetragon` (faux). Marqueur B (PID 251) et `tee` (PID 254) : parent `/bin/sh`, PID 248, celui du shell fils. **Le parent est juste pour tout processus dont le parent est né après l'agent** |
+| S6 | **Tenue** | Deux `tcp_connect`, un par `nc`, codes 1 ; le `nc` A a pour parent `/usr/bin/tetragon` (faux), le `nc` B `/bin/sh` (PID 248) |
+| S7 | **Tenue** | Argument `sock_arg` avec `daddr` et `dport`, plus `saddr`, `sport`, `family`, `protocol`, `type`, `state` et `cookie` (chemins de clés seulement) |
+| S8 | **Tenue** | Sujet reconstruit sur l'hôte : 2 lignes, 65 octets, sha256 `3c1d9f28…`, égal à la somme écrite dans le pod ; un événement `tee` dont le parent est le shell fils |
+| S9 | **Tenue** | Champ `docker` de 31 caractères, préfixe de l'identifiant de 64 caractères du conteneur témoin |
+| S10 | **Non tenue** | UID relevé (36 caractères), mais le témoin a duré **5 s** (11:14:51Z à 11:14:56Z), pas 20 à 120 s : il ne fait plus que deux marqueurs et deux `nc`, sans les attentes de J7 |
+| S11 | **Tenue** | Dans Loki, par Grafana : témoin 13 lignes, lecteur 52, tetragon 65 |
+| S12 | **Tenue** au premier passage | Aucun nom, contenu ni instantané ajouté par l'import ne reste, troisième nom compris ; handler et RuntimeClass `kata-essai` absents ; section `kata` identique ; `/opt/kata` conforme ; pod de contrôle sans BTF |
+| S13 | **Tenue** | Rattrapage suspendu sans attente ; `sc-build` `Ready` 21 s puis 22 s après les redémarrages |
+| S14 | **Tenue** | 48 fichiers gardés dans `~/.cache/supply-chain-poc/17/j9`, dont les événements (52 lignes, sha256 `c4fd71ef…`) et le sujet |
+
+**Écarts et constats**
+- Le journal de mesure porte deux lignes « jq: error: writing output failed: Broken pipe ». Elles viennent du `jq … | head -1` des chemins de clés : sans effet sur les comptes, c'est un défaut cosmétique du script.
+- Le premier événement `process_exec` n'a ni `arguments` ni `docker` dans ses clés. C'est sans doute un processus de l'invité vu au démarrage de l'agent (non vérifié). Les événements du témoin portent ces champs (rattachements ci-dessus). Le convertisseur lira les chemins sur les événements eux-mêmes.
+- Les instantanés comptent 343 avant l'import et 341 après le retrait. Les deux de moins ne sont pas des ajouts de l'import (0 restant). Cause non relevée ; le pod de contrôle d'avant, supprimé entre-temps, est une piste non vérifiée.
+- `/proc/config.gz`, `nproc` et `MemTotal` ne sont plus relevés : le témoin de J9 ne les lit pas.
