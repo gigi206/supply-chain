@@ -162,6 +162,11 @@ func Prepare(output, work string) (*Environment, error) {
 		e.place("GIT_CONFIG_NOSYSTEM", "1")
 		e.Written = append(e.Written, filepath.Join(work, "git"))
 	}
+	if famSet["deb"] {
+		if err := aptSources(output, work, e); err != nil {
+			return nil, err
+		}
+	}
 	for _, x := range []string{"composer", "conan", "conan-sources", "cmake", "meson", "files", "rpm"} {
 		if famSet[x] {
 			e.Uncovered = append(e.Uncovered, x+": verified files under deps/"+x+", no package-manager settings written")

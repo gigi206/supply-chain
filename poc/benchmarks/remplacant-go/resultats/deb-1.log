@@ -1,0 +1,7 @@
+# deb, fermeture du verrou de la 06 (poc/packaging/verrou-deb.txt), instantané 20261105T000000Z, InRelease 0584fba3 ; relevé 2026-12-04T09:33:48Z
+## fetch (binaire closure-c, puis depuis le cache)
+167 files, 240140655 bytes, 162 components, 456 edges, 0 refused ; licences déclarées : 117 sur 162 (16 copyright en texte libre, 29 liens /usr/share/doc vers un tel paquet)
+## D2 : mmdebstrap 1.5.7 (racine Debian 13 locale, podman --network none), --variant=essential --include=build-essential,debhelper,golang-go,nodejs, source = CLOSURE_APT_SOURCES de closure env
+ensemble installé = verrou : oui (162 paquets : nom, version, architecture)
+## témoin E : make_4.4.1-2_amd64.deb remplacé par un .deb valide (Description modifiée, dpkg-deb -b) : apt « Hash Sum mismatch », mmdebstrap échoue
+## X1 : décodeur xz de l'outil face à xz -dc : 324 fichiers (data.tar.xz et control.tar.xz des 162 .deb), 324 égaux, 0 erreur

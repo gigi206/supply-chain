@@ -57,7 +57,7 @@ var Readers = map[string]Reader{
 	"gomod": gomod, "npm": npm, "yarn": yarn, "pnpm": pnpm, "pip": pip, "uv": uv, "x-uv": uv, "bundler": bundler,
 	"cargo": cargo, "maven": maven, "x-maven": maven, "generic": files, "composer": composer, "conan": conan,
 	"meson": meson, "cmake": cmake, "git-submodules": submodules, "poetry": poetry, "pipfile": pipfile, "gradle": gradle,
-	"nuget": nuget, "rpm": rpm,
+	"nuget": nuget, "rpm": rpm, "deb": deb,
 }
 
 // NodeOf returns the node of an entry.

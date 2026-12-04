@@ -2,8 +2,10 @@ package closure
 
 import (
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"closure/internal/common"
@@ -68,6 +70,15 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	f := NewClosure(output, o.Supplement, o.Wheels, o.Settings, o.Net, o.Git)
 	f.modules = gradleModules(es)
 	f.collisions = npmCollisions(es)
+	for _, p := range packages {
+		if p.Type == "deb" {
+			repos, err := lockfiles.DebRepositories(src, p.Path)
+			if err != nil {
+				return nil, err
+			}
+			f.prepareDeb(repos)
+		}
+	}
 	doneSet := f.Launch(es)
 	for i := 0; i < 3; i++ {
 		c, err := f.hiddenCrates(doneSet)
@@ -130,6 +141,8 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		missing = append(missing, rel+": "+f.GitNotes[rel])
 	}
 	missing = append(missing, f.Missing...)
+	debEdges, debMissing := f.debEdges(doneSet)
+	missing = append(missing, debMissing...)
 	refusedEntries := append([]RefusedEntry(nil), f.RefusedEntries...)
 	sort.SliceStable(refusedEntries, func(i, j int) bool {
 		pi, pj := common.Purl(refusedEntries[i].Entry), common.Purl(refusedEntries[j].Entry)
@@ -144,15 +157,47 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		rs = append(rs, sbom.Refusal{Entry: &e, Purl: common.Purl(e), Reason: refusedEntries[i].Reason})
 	}
 	lic := map[string][]string{}
+	debByName := map[string][]string{} // Debian package name -> its declared licenses
+	debLinks := map[string]string{}    // file sha256 -> package whose copyright it shares (/usr/share/doc link)
 	for _, x := range f.Files {
 		b, err := os.ReadFile(filepath.Join(output, "deps", filepath.FromSlash(x.Path)))
-		if err == nil {
-			if l := licenses.Declared(x.Path, b); len(l) > 0 {
-				lic[x.SHA256] = l
+		if err != nil {
+			continue
+		}
+		if strings.HasPrefix(x.Path, "deb/") && strings.HasSuffix(x.Path, ".deb") {
+			l, pkg, link := licenses.Deb(b)
+			if len(l) > 0 {
+				lic[x.SHA256], debByName[pkg] = l, l
+			} else if link != "" {
+				debLinks[x.SHA256] = path.Base(link)
 			}
+			continue
+		}
+		if l := licenses.Declared(x.Path, b); len(l) > 0 {
+			lic[x.SHA256] = l
 		}
 	}
-	edges := append(append([]lockfiles.Edge(nil), wasRead.Edges...), goEdges(doneSet, readMods)...)
+	// a link may lead to a package that itself shares another one's copyright: follow, at most 8 steps
+	linkOf := map[string]string{} // package name -> link target
+	for _, x := range f.Files {
+		if t, ok := debLinks[x.SHA256]; ok {
+			linkOf[strings.SplitN(path.Base(x.Path), "_", 2)[0]] = t
+		}
+	}
+	for s, target := range debLinks {
+		for i := 0; i < 8; i++ {
+			if l, ok := debByName[target]; ok {
+				lic[s] = l
+				break
+			}
+			next, ok := linkOf[target]
+			if !ok {
+				break
+			}
+			target = next
+		}
+	}
+	edges := append(append(append([]lockfiles.Edge(nil), wasRead.Edges...), goEdges(doneSet, readMods)...), debEdges...)
 	m, err := sbom.Assemble(sbom.Data{Name: filepath.Base(src), Completed: doneSet, RefusedEntries: rs, Others: others, Missing: missing,
 		Edges: edges, Heads: wasRead.Heads, Licenses: lic})
 	if err != nil {

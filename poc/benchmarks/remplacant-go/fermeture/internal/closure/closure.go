@@ -57,6 +57,7 @@ type Closure struct {
 	gitDone        map[string]*sync.Mutex
 	modules        map[moduleKey]common.Entry
 	collisions     map[string]string
+	debRepos       map[string]*debRepo
 }
 
 // NewClosure prepares a closure targeting output.
@@ -171,7 +172,7 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 	}
 	m, ok := map[string]func(common.Entry) (common.Entry, error){
 		"npm": f.npm, "pypi": f.pypi, "cargo": f.cargo, "golang": f.golang, "gem": f.gem, "maven": f.maven,
-		"nuget": f.nuget, "composer": f.composer, "generic": f.generic, "rpm": f.rpm,
+		"nuget": f.nuget, "composer": f.composer, "generic": f.generic, "rpm": f.rpm, "deb": f.deb,
 	}[e.Type]
 	if !ok {
 		return nil, common.Refuse("unexpected type: %s", e.Type)

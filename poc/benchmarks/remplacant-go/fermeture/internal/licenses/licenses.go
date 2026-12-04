@@ -1,5 +1,6 @@
 // Package licences reads the licenses declared in the archives already checked (piece S): package.json (npm),
-// Cargo.toml (crates), METADATA or PKG-INFO (Python), gem metadata, POM (Maven), nuspec (NuGet), rpm header.
+// Cargo.toml (crates), METADATA or PKG-INFO (Python), gem metadata, POM (Maven), nuspec (NuGet), rpm header, Debian
+// machine-readable copyright (DEP-5) in the data of a .deb.
 // A license is read as declared, never detected in the text: Go rarely declares one, and so has none.
 package licenses
 
@@ -15,6 +16,7 @@ import (
 	"strings"
 
 	"closure/internal/common"
+	"closure/internal/debian"
 	"closure/internal/format/tomlstrict"
 	"closure/internal/format/xmltree"
 	"closure/internal/value"
@@ -42,8 +44,24 @@ func Declared(pathname string, b []byte) []string {
 		return nupkg(b)
 	case strings.HasSuffix(pathname, ".rpm"):
 		return rpm(b)
+	case strings.HasSuffix(pathname, ".deb"):
+		l, _, _ := Deb(b)
+		return l
 	}
 	return nil
+}
+
+// Deb returns the licenses of the machine-readable copyright file (DEP-5) of a .deb, the package name, and the
+// target of /usr/share/doc/<package> when the package shares another package's copyright through a link.
+func Deb(b []byte) (licenses []string, pkg, docLink string) {
+	d, err := debian.ReadDeb(b)
+	if err != nil {
+		return nil, "", ""
+	}
+	if d.Copyright != nil {
+		licenses, _ = debian.CopyrightLicenses(d.Copyright)
+	}
+	return licenses, d.Control.Get("Package"), d.DocLink
 }
 
 // tarMembers calls f for each regular file of a tar (gzip if gz).
