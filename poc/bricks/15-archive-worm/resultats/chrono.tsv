@@ -22,3 +22,4 @@
 15 point 3 tranché	2026-12-04T15:46:49Z	« Ceph (Recommandé) », heure du message dans le journal de la session
 15 point 3 inscrit	2026-12-04T15:47:08Z	README (décisions), docs/03 (ligne 40 en place), index des ADR, statut racine
 15 J2 prédictions	2026-12-04T15:47:29Z	R1 à R7, avant la question
+15 J2 prédictions resserrées	2026-12-04T15:49:12Z	avant la question : item 5 et R8, R6 réécrite, méthode (cache par fichier, lignes entières, blob)
