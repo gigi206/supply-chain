@@ -64,16 +64,16 @@ Journal : [`j3-releve.log`](j3-releve.log). Script : [`j3-releve.sh`](../j3-rele
 | Q1 | **Tenue** | Dernière release de `debuerreotype/debuerreotype` : **0.17, publiée le 2025-12-08T22:14:17Z**. La précédente est la 0.16 du 02/09/2025, et avant elle la 0.15 du 01/07/2022. Les dix étiquettes lues donnent le même ordre |
 | Q2 | **Tenue** | 2 commits depuis le 05/09/2026, d'un seul auteur ; dernier commit et dernière fusion le 08/09/2026. **100 des 100 dernières fusions par un même compte**. SECURITY.md absent ou illisible ; 0 avis |
 | Q3 | **Tenue** | `docker-debian-artifacts` : 9 branches. Les 8 branches `dist-*` ont leur dernier commit le 2026-11-23T00:00:00Z ; `master`, branche par défaut, le 27/11/2024. Le « 0 commit » de J1 tient à la branche lue. La révision annotée sur `debian:bookworm-slim` (`865e49bb…`) est un commit du 23/11/2026 |
-| Q4 | **Tenue pour AlmaLinux, fausse pour CentOS** | `almalinuxorg/almalinux` : index et manifeste amd64 égaux à ceux de J1, sha256 vérifiés ; le blob de config répond **302 vers `cdn01.quay.io`**, non suivie. `centos/centos` : manifeste gardé par J1 égal à son digest, mais le blob de config `702e8d07…` répond **404**. Cause non cherchée : pas de nouveau geste sans accord |
+| Q4 | **Tenue pour AlmaLinux ; non mesurée pour CentOS** | `almalinuxorg/almalinux` : index et manifeste amd64 égaux à ceux de J1, sha256 vérifiés ; le blob de config répond **302 vers `cdn01.quay.io`**, non suivie. `centos/centos` : le manifeste gardé par J1 est égal à son digest, mais **le script demandait un digest de config tronqué** (`702e8d07bed650…` au lieu de `702e8d07f7bed650…`, deux caractères perdus à la recopie). Le 404 répond donc à un blob qui n'existe pas : **il ne mesure rien**, et le geste CentOS de G2 n'a pas été fait (rectifié après la relecture du conseiller, voir plus bas) |
 | Q5 | **Non évaluable** | Aucune étiquette lue |
 | Q6 | **Tenue** | Page des références d'`ubuntu-base` : 200, sans redirection ; 44 branches citées (40 écrites au journal) |
 | Q7 | **Tenue** | Branche `noble-24.04` : 14 commits sur la première page, du 30/08/2022 au 02/12/2026, dont 3 depuis le 05/09/2026 ; 5 auteurs distincts sur la page (comptés par analyse du HTML, non nommés) |
 | Q8 | **Tenue** | Hôtes joints : `api.github.com`, `git.launchpad.net`, `quay.io`. `cdn01.quay.io` n'est que nommé par la redirection ; il n'est pas joint |
 
 **Limites.**
-- **Ubuntu** : le script a lu la première branche qui nomme noble (`noble-24.04`). Une branche `oci-noble-24.04` existe aussi. Laquelle porte la révision annotée sur `ubuntu:24.04` (`0816ddea…`) n'est pas vérifié.
+- **Ubuntu** : le script a lu la première branche qui nomme noble (`noble-24.04`) ; une branche `oci-noble-24.04` existe aussi. Lu ensuite sans réseau dans `library/ubuntu`, gardé par J1 : l'image amd64 de `24.04` vient de l'étiquette `refs/tags/dist-noble-amd64-20261120.1-0816ddea`, commit `0816ddea…`, égal à l'annotation. Le lien entre cette étiquette et la branche lue n'est pas établi.
 - **Ubuntu** : les auteurs sont comptés sur une page HTML, sans domaine d'adresse. Le soutien (Canonical) n'est pas mesuré.
-- **CentOS Stream** : le 404 sur un blob que le manifeste désigne n'est pas expliqué. L'amont de l'image reste inconnu.
+- **CentOS Stream** : le geste n'a pas été fait (digest tronqué, voir Q4). L'amont de l'image reste inconnu.
 - **AlmaLinux sur quay.io** : les étiquettes sont derrière `cdn01.quay.io`, un hôte non accordé.
 
 **Ce que la mesure dit de l'échéance (lecture, aucun verdict posé).**
@@ -82,3 +82,24 @@ Journal : [`j3-releve.log`](j3-releve.log). Script : [`j3-releve.sh`](../j3-rele
 - La mesure ne dit pas si une release sortira d'ici là. Elle montre un seul auteur et un seul fusionneur, et aucun commit depuis le 08/09/2026.
 - `docker-debian-artifacts`, lui, publie toujours : 8 branches au 23/11/2026, mais sans release ni étiquette.
 - Ce qui en découle pour l'amorce bookworm de A, et pour l'amorce trixie des 06 et 07d, est une décision du propriétaire. Précédent : la pondération de dnf 4 (doc 04, ligne 220).
+
+## Écarts et relecture (ajoutés après d5fb2964)
+
+- **Faute du script** : le digest de config de CentOS Stream était recopié à la main, et tronqué (Q4). La relecture du conseiller l'a trouvée **après** d5fb2964 ; le script `7b8e876c` n'avait pas été relu avant le passage.
+- **Gestes non annoncés**, tous sur `api.github.com` (hôte accordé) : la liste des cinq dernières releases, la date du dernier commit de la branche par défaut et celle de la dernière PR fusionnée de debuerreotype, et la date du commit de la révision annotée sur `debian:bookworm-slim`.
+- **Lecture locale ajoutée** : les lignes `GitFetch` et `GitCommit` de `library/ubuntu` (limite Ubuntu ci-dessus).
+
+## Additif : reprise de G2 (prédictions, écrites avant la question)
+
+Le geste CentOS n'a pas été fait, et les étiquettes d'AlmaLinux sont derrière `cdn01.quay.io`. La reprise demande un **accord nommé** pour `quay.io` et `cdn01.quay.io`, et pour ces deux blobs de config seulement.
+- Le digest de CentOS sera lu dans `amd64.json`, et sa longueur vérifiée (64 caractères), au lieu d'être recopié.
+- Une seule redirection sera suivie, vers `cdn01.quay.io` seulement. L'URL signée de la redirection passera par un fichier de config curl 0600, jamais en argument, et sera effacée à la sortie.
+- Le premier journal sera gardé en `j3-releve-passage1.log`.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| R1 | Pour le blob de config de CentOS (digest complet), `quay.io` répond 3xx vers `cdn01.quay.io`. Vers un autre hôte, le geste s'arrête, et le nom de l'hôte est noté | moyenne |
+| R2 | `cdn01.quay.io` sert les deux blobs (200), et leur sha256 égale leur digest | haute |
+| R3 | Les étiquettes de l'image de CentOS Stream ne nomment aucun dépôt source | basse |
+| R4 | Les étiquettes de `quay.io/almalinuxorg/almalinux:9` ne nomment aucun dépôt source | basse |
+| R5 | Aucun hôte hors de `quay.io` et `cdn01.quay.io` n'est joint | haute |

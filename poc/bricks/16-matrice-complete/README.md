@@ -107,8 +107,8 @@ Après le « continue » du propriétaire. La relecture du conseiller a eu lieu 
 **J3 fait** le 04/12/2026 (« Lancer J3, 3 hôtes (Reco.) », réponse à 2026-12-04T23:11:23Z ; passage de 23:13:18Z à 23:14:08Z, code 0 ; [résultats](resultats/j3-predictions.md)). Seuls les trois hôtes accordés ont été joints.
 - **debuerreotype** : la dernière release est toujours la 0.17 du 08/12/2025. Un seul auteur, 100 fusions sur 100 par un même compte, aucun commit depuis le 08/09/2026. Sans nouvelle release, il passe en « Risqué » le 09/12/2026, comme annoncé par le doc 04.
 - **`docker-debian-artifacts`** : il publie toujours (8 branches `dist-*` au 23/11/2026). Le « 0 commit » de J1 tenait à la branche lue.
-- **Ubuntu** : la branche `noble-24.04` d'`ubuntu-base` compte 3 commits depuis le 05/09/2026, et 5 auteurs sur sa page. La branche qui porte l'image n'est pas vérifiée.
-- **CentOS Stream** : le blob de config répond 404, et l'amont reste inconnu.
+- **Ubuntu** : la branche `noble-24.04` d'`ubuntu-base` compte 3 commits depuis le 05/09/2026, et 5 auteurs sur sa page. L'image vient de l'étiquette `dist-noble-amd64-20261120.1-0816ddea` (lu sans réseau dans `library/ubuntu`), dont le lien avec cette branche n'est pas établi.
+- **CentOS Stream** : le geste n'a pas été fait. Le script demandait un digest de config tronqué (faute de recopie, trouvée par la relecture du conseiller après d5fb2964), et son 404 ne mesure rien. L'amont reste inconnu ; une reprise de G2 est préparée ([additif](resultats/j3-predictions.md)).
 - **AlmaLinux sur quay.io** : les étiquettes sont derrière `cdn01.quay.io`, un hôte non accordé.
 
 Aucun verdict n'est posé. La suite est une grille, puis une question par verdict.
