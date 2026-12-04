@@ -114,3 +114,12 @@ git en tar, et le premier banc servait composer par un mandataire de rejeu et de
 - Réseau : `fetch` (Maven, NuGet, meson, CMake, conan) et `propose` (conan) ; clone de `bitwarden/server` au commit
   `0db6e880`.
 - Dossiers : `~/.cache/supply-chain-argo-l3/remplacant-go/e-types-2/`.
+
+## Rejeu final sur le commit de l'outil modifié
+
+`rejeu_final.sh` sur `397f1bf8`, de 13:37:46Z à 13:56:39Z, binaire `d3fff632` ([resultats/rejeu-final-4.log](resultats/rejeu-final-4.log)) :
+tests Go 15 paquets ; lecteurs 251 cas et 13 980 altérés sans écart (messages différents : 3 et 1 168, comme avant) ; sondes
+YAML, TOML, INI sans écart ; pièce R 43 sur 43 ; témoins 6 sur 6 et 7 sur 7 ; sample-app aux mêmes empreintes ; deb et rpm
+inchangés (162 et 222 paquets installés, repodata sans écart, PURL rpm égales à Hermeto) ; arêtes 13 cas égaux aux
+gestionnaires ; témoins deb/rpm 6 sur 6 ; pièce E précédente (pip, Bundler, cargo, yarn 1) tenue ; nouveau banc 18 lignes sur
+18 ; SPDX 45 sans faute, CycloneDX 45 valides.
