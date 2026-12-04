@@ -1,0 +1,97 @@
+# jalon2-kata.sh essai, 2026-12-04T14:09:37Z
+KUBECONFIG=/home/gigi/.kube/supply-chain-poc.yaml ; contexte supply-chain-poc
+## changements nommés (banc-b-construire de captures-b vers les pods de l'essai)
+  1 métadonnées : nom j2-*, espace essai-kata-argo, étiquette essai=jalon2 ; annotations, étiquettes d'Argo, propriétaire, uid, versions retirés
+  2 image : busybox de Zot par digest pour init, wait et main (argoexec et l'image de l'étape)
+  3 commandes : sondes (init copie busybox dans /var/run/argo/busybox, que main exécute, comme argoexec) à la place d'argoexec init, wait et emissary ; variables ARGO_* et TRACE* retirées
+  4 runtimeClassName: kata
+  5 main privilégié, en root (privileged, runAsUser 0, runAsNonRoot false), à la place de drop ALL et sans escalade
+  6 limites et requêtes sur les trois conteneurs (aucune dans la capture)
+  7 volume travail (PVC) retiré, avec ses montages dans wait et main
+  8 compte essai au lieu de build (serviceAccountName ; serviceAccount, alias posé par l'API, retiré)
+  9 champs posés après la création retirés : nodeName, tolérances par défaut, priority, preemptionPolicy, schedulerName ; status
+## gardés tels quels : volume projeté {"name": "exec-sa-token", "projected": {"defaultMode": 292, "sources": [{"serviceAccountToken": {"expirationSeconds": 3600, "path": "token"}}, {"configMap": {"items": [{"key": "ca.crt", "path": "ca.crt"}], "name": "kube-root-ca.crt"}}, {"downwardAPI": {"items": [{"fieldRef": {"apiVersion": "v1", "fieldPath": "metadata.namespace"}, "path": "namespace"}]}}]}}
+## securityContext du pod gardé : {"fsGroup": 65532, "runAsNonRoot": true, "runAsUser": 65532, "seccompProfile": {"type": "RuntimeDefault"}}
+j2-01.json sha256 52dbe422089564e9…
+j2-02.json sha256 cc66f271c9a7fbbc…
+j2-03.json sha256 b90215c34c540014…
+j2-04.json sha256 fea588b001ff16e0…
+j2-05.json sha256 85e5eab04bba17b5…
+j2-06.json sha256 af9941926a146ce4…
+j2-07.json sha256 60ba47f7b2030769…
+j2-08.json sha256 910423f72332bf04…
+j2-09.json sha256 e932562e27780b6b…
+j2-10.json sha256 4fdded7557fb3bf6…
+j2-t1c.json sha256 97401d38c2aaeebe… (T1c)
+message de fin attendu de main : main outil=ok empreinte=egal jeton=absent
+### j2-01 : phase Succeeded ; codes init=0 main=0 wait=0
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+OK   j2-01
+### j2-02 : phase Failed ; codes init=137 main=- wait=-
+  wait : Error from server (BadRequest): container "wait" in pod "j2-02" is waiting to start: PodInitializing
+  main : Error from server (BadRequest): container "main" in pod "j2-02" is waiting to start: PodInitializing
+  message de fin de main : (aucun)
+KO   j2-02
+### j2-03 : phase Succeeded ; codes init=0 main=0 wait=0
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+OK   j2-03
+### j2-04 : phase Succeeded ; codes init=0 main=0 wait=0
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+OK   j2-04
+### j2-05 : phase Succeeded ; codes init=0 main=0 wait=0
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+OK   j2-05
+### j2-06 : phase Failed ; codes init=0 main=0 wait=1
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : Killed
+  wait : APRES jeton=present empreinte= ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2-06
+### j2-07 : phase Succeeded ; codes init=0 main=0 wait=0
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+OK   j2-07
+### j2-08 : phase Succeeded ; codes init=0 main=0 wait=0
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+OK   j2-08
+### j2-09 : phase Succeeded ; codes init=0 main=0 wait=0
+  init : init : jeton present, taille 1142, outil copié
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+OK   j2-09
+### j2-10 : phase Failed ; codes init=0 main=0 wait=128
+  init : init : jeton present, taille 1142, outil copié
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2-10
+## noyaux de l'invité relevés par main :       9 6.18.56
+## événements de l'espace, par motif : Created=28 Failed=1 Pulled=28 Scheduled=10 Started=27
+KO   seuil : pods réussis, jeton et emptyDir tenus aux deux instants, message de fin rendu : 7 (attendu : 10)
+KO   essai
