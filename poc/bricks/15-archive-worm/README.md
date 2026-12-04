@@ -65,8 +65,8 @@ Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose auc
 4. **Ce qui est archivé.** Artefacts et referrers de Zot, bundles et rapports de la 01, bases de vulnérabilités datées, sources GPL. Et sous quelle forme : copie OCI (`oras cp -r`) ou objets.
 5. **Durée de rétention du PoC.** Les 10 ans de docs/01 ne se mesurent pas. Qu'une rétention compliance ne puisse pas être raccourcie n'est pas lu ici : à relever en J1 (point 2). La durée choisie fixerait alors ce qui reste indestructible sur la machine.
 6. **Chemin critique.** Si la copie WORM devient une condition de release, le candidat passe sur le chemin critique : c'est un changement de verdict, donc une décision du propriétaire.
-7. **Audit dans Grafana.** Les écritures et les refus de l'archive doivent être consultables dans Grafana (exigence du propriétaire).
-8. **ADR 0006.** Sa rédaction revient à la 15 ; la restauration reste à la brique 12, sauf décision contraire.
+7. **Audit dans Grafana.** Les écritures et les refus de l'archive doivent être consultables dans Grafana (exigence du propriétaire). *Fait pour J6 le 04/12/2026, avec réserve : voir « J7, audit fait » (collecte des pods de `sc-stockage` posée puis retirée).*
+8. **ADR 0006.** Sa rédaction revient à la 15 ; la restauration reste à la brique 12, sauf décision contraire. *Rédigé et accepté le 04/12/2026 (« Accepter l'ADR 0006 », 21:42:41Z).*
 
 **La porte reste hors de cette brique.**
 
@@ -345,9 +345,33 @@ Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04
 
 **ADR 0006 rédigé, Proposé** ([0006](../../docs/adr/0006-archive-worm.md)) : S3 Object Lock COMPLIANCE servi par Ceph RGW, emplacement de production non fixé ; mesures, réserves, prérequis de production, points 4 à 6 non fixés.
 
-**Effort au 04/12 à 21:21:07Z** : **4 h 28 min 07 s** au [chrono](resultats/chrono.tsv), pour **2 pw estimées** (règle des 2× : 4 pw), avec la règle de la 17 (écarts de plus d'une heure exclus ; un seul, de 17:31:53Z à 19:30:50Z). Aucune conversion des pw en heures n'est lue.
+**Effort au 04/12 à 21:21:07Z** : 4 h 28 min 07 s ; **au 04/12 à 21:42:41Z (acceptation de l'ADR) : 4 h 49 min 41 s**, même règle ; premier chiffre au [chrono](resultats/chrono.tsv), pour **2 pw estimées** (règle des 2× : 4 pw), avec la règle de la 17 (écarts de plus d'une heure exclus ; un seul, de 17:31:53Z à 19:30:50Z). Aucune conversion des pw en heures n'est lue.
 
 **ADR 0006 accepté** le 04/12/2026 (« Accepter l'ADR 0006 », 2026-12-04T21:42:41Z). **Suite** : clôture (question séparée), sans la poussée.
+
+## Préparation de la clôture (04/12/2026, relue par le conseiller)
+
+**Seuil** « Suppression refusée ; ADR 0006 » : les deux moitiés tenues dans leurs bornes. Refus mesuré par l'API S3 de RGW, en COMPLIANCE, pour le compte d'écriture et pour le propriétaire du bucket (J6 et son complément) ; ADR 0006 accepté.
+
+**Réserves** :
+- **Aucune archive en service** : la conservation de 10 ans de docs/01 (ligne 104) n'est pas tenue par le PoC ; emplacement et durée de production non fixés (points 4 à 6, ADR 0006).
+- **API d'administration de RGW** (`purge-objects`) non essayée ; effet d'une règle de cycle de vie non mesuré ; root de l'hôte et des VM hors du PoC.
+- **Audit** : les lignes de J6 restent consultables dans Grafana jusqu'à la fin de la rétention de Loki (720 h, lue dans le dépôt : vers le 03/01/2027), puis par leurs seuls comptes dans git ; les pods de `sc-stockage` sont de nouveau hors de Loki.
+- **Alerte `LignesPerdues` non relue** : son extinction est une **déduction** (compteur inchangé entre 21:01:30Z et 21:16:20Z, règle sur 10 minutes, sans délai).
+- Contournements de SeaweedFS essayés d'après leur seul intitulé ; lecture des objets d'`ecrivain` par le propriétaire du bucket non mesurée.
+
+**Fenêtres d'exposition** (heures des journaux) :
+- exclusion de `rook-ceph` de `pods-isolation` et espace `privileged` : de 20:18:22Z (étape `variante` de K5) à 21:18:28Z (politique reposée ; espace absent dans l'étape `rook` close à 21:18:26Z) ;
+- `/etc/hosts` corrigé sur `sc-stockage` : de 20:26:12Z à 21:18:28Z ;
+- disque de l'OSD : attaché à 20:09:29Z, détaché dans l'étape `disque` (21:18:28Z à 21:18:32Z) ;
+- `pods.alloy` sur `sc-stockage` : posé dans l'étape `etendre` (20:59:23Z à 20:59:30Z), retiré dans l'étape `alloy` (commencée à 21:18:32Z, avant son attente de 150 s) ;
+- dépôts `amont/rook/ceph` et `amont/ceph/ceph` de Zot : écrits à 20:04:14Z, **toujours présents**.
+
+**État laissé** : deux dépôts `amont/` dans Zot (1,11 Go, retirés seulement sur demande) ; `sc-stockage` à 8,3 Go libres au lieu de 14 Go, partagés avec Zot et Forgejo (images de Rook et de Ceph décompressées ; leur purge demanderait sudo sur la VM, geste possible, non lancé) ; `/var/lib/rook` vide sur le nœud.
+
+**Écarts de la brique** (chacun déclaré à son jalon) : `sudo -n true` lancé sur la VM sans accord ; clé ssh du PoC employée hors script (diagnostic de K5, journal d'Alloy, empreinte de `pods.alloy`) ; lectures `kubectl` non annoncées (`pods-isolation` avant K5) ; hôte `production.cloudfront.docker.com` joint sans être nommé ; `yq` non épinglé dans `mise.toml` ; passage 2 de `controler` de K2 sur un script non commité ; K2 passé sans question ; REUSE lancé après un commit (début de la brique).
+
+**Recommandation (conseiller)** : « Clore avec réserves ». Plus rien ne se mesure à bas prix : Rook est retiré, et ce qui reste ouvert relève de décisions de production. « Garder ouverte » achèterait une nouvelle pose de Rook pour essayer l'API d'administration de RGW.
 
 ## Décisions du propriétaire
 
