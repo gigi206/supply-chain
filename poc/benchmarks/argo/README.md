@@ -1263,3 +1263,7 @@ Le constat de l'ADR 0001 (une ConfigMap qui disparaît à la sortie d'un contene
 - **Invité mesuré.**
   - Kata 4.3.1, runtime-rs. Ce runtime se lit dans la trace de `j2-10` (`virt_container`, `runtimes::manager`). La version vient de l'ADR 0001 et de la brique 17.
   - Noyau `vmlinux-6.18.56-208` de l'installation. Le README de la brique 17, à la tête de la branche de service, le dit pointé par le shim, et `uname -r` rend 6.18.56 dans tous les pods. Le noyau `-debug` de la brique 17 était sous un autre handler, et il est retiré.
+
+## Clôture de la piste (04/12/2026)
+
+Piste close par le propriétaire, choix « Clore la piste ici » (heure relevée après la réponse : 15:00:16 UTC). L'ADR 0008 reste « Proposé » et la branche reste à part ; aucun jalon suivant n'est prévu. Rien de ce banc n'est resté dans le cluster en service : l'espace du jalon 2 est retiré ([`retrait-3`](resultats/jalon2-retrait-3.log)). Options écartées et ce qui reste pour D1 (c) : ADR 0008, fin de la section du jalon 2.
