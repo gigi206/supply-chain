@@ -1,0 +1,35 @@
+# Mesure avant code (cadrage-file-racine.md) : banc/file_racine.sh, première version (sans verdicts), binaire closure 8f2df7ab
+# compilé depuis f6d85158 (go build ./cmd/closure), Hermeto 0.64.0 ; fin à 2026-12-04T22:32:10Z (date -u ; le journal de Hermeto est en heure locale).
+closure npm ok : code 0 ; 
+hermeto npm ok : code 0 ; bom.json écrit 
+closure npm absent : code 0 ; 
+hermeto npm absent : code 0 ; bom.json écrit 
+closure npm altere : code 0 ; 
+hermeto npm altere : code 0 ; bom.json écrit 
+closure npm dossier : code 0 ; 
+hermeto npm dossier : code 0 ; bom.json écrit 
+closure pnpm ok : code 0 ; 
+hermeto pnpm ok : code 0 ; bom.json écrit 
+closure pnpm absent : code 0 ; 
+hermeto pnpm absent : code 0 ; bom.json écrit 
+closure pnpm altere : code 0 ; 
+hermeto pnpm altere : code 0 ; bom.json écrit 
+closure pnpm dossier : code 0 ; 
+hermeto pnpm dossier : code 0 ; bom.json écrit 
+closure yarn1 ok : code 0 ; 
+closure yarn1 absent : code 0 ; 
+closure yarn1 altere : code 0 ; 
+closure yarn1 dossier : code 0 ; 
+closure uv ok : code 0 ; 
+hermeto uv ok : code 0 ; bom.json écrit 
+closure uv absent : code 0 ; 
+hermeto uv absent : code 0 ; bom.json écrit 
+closure uv altere : code 0 ; 
+hermeto uv altere : code 0 ; bom.json écrit 
+closure uv dossier : code 0 ; 
+hermeto uv dossier : code 0 ; bom.json écrit 
+closure poetry ok : code 0 ; 
+closure poetry absent : code 0 ; 
+closure poetry altere : code 0 ; 
+closure poetry dossier : code 0 ; 
+# façade (closure-avant hermeto fetch-deps), à la main : npm-absent code 0, bom.json écrit, is-number avec SHA-512 e350a27e… du verrou ; uv-altere (x-uv) code 8, « not served by closure »

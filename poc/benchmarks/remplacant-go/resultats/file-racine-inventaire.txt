@@ -1,0 +1,11 @@
+# Inventaire avant code (cadrage-file-racine.md) : tous les verrous npm, pnpm, yarn, uv et poetry sous ~/.cache/supply-chain-argo-l3/fermetures
+# et hermeto/src/tests/integration (106 trouvés, 106 lus par closure read, binaire 8f2df7ab), entrées file hors vendor/ et zips de yarn 2+ ;
+# chemin pris relativement au dossier du verrou ; « LIEN HORS DU DOSSIER DU VERROU » : lien vers un scénario voisin.
+hermeto/src/tests/integration/npm/scenarios/npm_multiple_packages/in/third_pkg [npm] is-number is-number-7.0.0.tgz : fichier sha512:ok ; LIEN HORS DU DOSSIER DU VERROU
+hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile2/in [npm] is-number is-number-7.0.0.tgz : fichier sha512:ok
+hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile3/in [npm] is-number is-number-7.0.0.tgz : fichier sha512:ok ; LIEN HORS DU DOSSIER DU VERROU
+hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in [pnpm] is-number is-number-7.0.0.tgz : fichier sha512:ok
+hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v11/in [pnpm] is-number is-number-7.0.0.tgz : fichier sha512:ok ; LIEN HORS DU DOSSIER DU VERROU
+hermeto/src/tests/integration/uv/scenarios/uv_sdist_only_sources/in [uv] localpkg vendor/localpkg-0.1.0.tar.gz : fichier sha256:ok
+hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_e2e/in [yarn] boxen external-packages/boxen-5.1.2.tgz : fichier sha1:ok
+hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_e2e/in [yarn] is-buffer ./external-packages/is-buffer-1.1.6.tgz : fichier sha1:ok
