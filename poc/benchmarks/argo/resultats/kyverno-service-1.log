@@ -1,0 +1,337 @@
+2026-12-04T10:17:11Z
+Version: 1.19.2
+## politiques du service
+OK   poc/bricks/08-trust-plane/politique/admission.yaml à e91e91eb (sha256 2bd1fa03807feb70…)
+OK   poc/bricks/08c-durcissement/politiques/kyverno/durcissement.yaml à e91e91eb (sha256 476ab94d84eaeb5f…)
+durcissement.yaml : 4 règles en Deny sur 4
+jeu service : espace-default-interdit images-zot-par-digest jeton-compte-default limites-obligatoires pods-isolation stepactions-interdites tekton-references zone-build zone-confiance 
+jeu propose : espace-default-interdit images-zot-par-digest jeton-compte-default limites-obligatoires pods-isolation stepactions-interdites tekton-references zone-build zone-build-argo zone-confiance 
+## diff de zone-confiance, de e91e91eb à la règle proposée (commentaires retirés)
+@@ -12,7 +12,7 @@
+       matchExpressions:
+         - key: kubernetes.io/metadata.name
+           operator: In
+-          values: [openbao, tekton-chains, tekton-pipelines, tekton-pipelines-resolvers, tsa, horodatage, declencheurs, porte, scan]
++          values: [openbao, tekton-chains, tekton-pipelines, tekton-pipelines-resolvers, tsa, horodatage, declencheurs, porte, scan, argo, attesteur, declencheurs-argo]
+     resourceRules:
+       - apiGroups: [""]
+         apiVersions: [v1]
+## diff des manifestes du banc kind (deploiement/) à ceux du service (deploiement-service/)
+#### argo.yaml
+@@ -1,6 +1,15 @@
++# Jalon 1c de l'ADR 0008, passe B1 (04/12/2026, à sec, jamais appliqué) : variante de service de deploiement/argo.yaml (banc
++# kind, inchangé), par six changements nommés, diff journalisé par essais-kyverno-service.sh :
++#   S1 espaces et comptes : builds-argo, declencheurs-argo, compte rattrapage, --managed-namespace=builds-argo ;
++#   S2 Pod Security : restricted, version latest, comme les espaces de confiance du service ;
++#   S3 images : copies dans Zot au même digest (amont/argoproj/…, copie au jalon 3) ;
++#   S4 limites : executor.resources (wait et init, newExecContainer d'Argo v4.1.6) et CPU du contrôleur ; valeurs proposées,
++#      non mesurées (images-zot-par-digest et limites-obligatoires de la 08c sont en Deny en service) ;
++#   S5 zone : contrôleur sur le nœud de confiance (zone-confiance proposée, admission/kyverno-service.yaml) ;
++#   S6 rôle du rattrapage : get et create (rattrapage.go lit le Workflow par son nom avant de le créer).
+ # Banc Argo (kind) : contrôleur d'Argo Workflows v4.1.6, hors de l'espace de build, sans argo-server. Écrit à sec le
+ # 24/11/2026, jamais appliqué. Les huit CRD viennent de namespace-install.yaml (release), dont rien d'autre n'est repris.
+-# - contrôleur dans l'espace argo, qui ne gère que builds (--namespaced --managed-namespace, options lues dans
++# - contrôleur dans l'espace argo, qui ne gère que builds-argo (--namespaced --managed-namespace, options lues dans
+ #   cmd/workflow-controller/main.go) ;
+ # - templateReferencing Secure, sans workflowDefaults (PR10), sans dépôt d'artefacts, sans base d'archive ;
+ # - droits : ceux de argo-role (release) moins pods/exec, cronworkflows, workflowtasksets et workflowartifactgctasks en
+@@ -9,19 +18,25 @@
+ kind: Namespace
+ metadata:
+   name: argo
++  labels:
++    pod-security.kubernetes.io/enforce: restricted
++    pod-security.kubernetes.io/enforce-version: latest
+ ---
+ apiVersion: v1
+ kind: Namespace
+ metadata:
+-  name: builds
++  name: builds-argo
+   labels:
+-    pod-security.kubernetes.io/enforce: baseline   # restricted : à essayer en kind (contextes d'init et de wait)
+-    pod-security.kubernetes.io/warn: restricted
++    pod-security.kubernetes.io/enforce: restricted
++    pod-security.kubernetes.io/enforce-version: latest
+ ---
+ apiVersion: v1
+ kind: Namespace
+ metadata:
+-  name: declencheurs
++  name: declencheurs-argo
++  labels:
++    pod-security.kubernetes.io/enforce: restricted
++    pod-security.kubernetes.io/enforce-version: latest
+ ---
+ apiVersion: v1
+ kind: ServiceAccount
+@@ -34,14 +49,14 @@
+ kind: ServiceAccount
+ metadata:
+   name: build
+-  namespace: builds
++  namespace: builds-argo
+ automountServiceAccountToken: false
+ ---
+ apiVersion: v1
+ kind: ServiceAccount
+ metadata:
+-  name: declencheur
+-  namespace: declencheurs
++  name: rattrapage
++  namespace: declencheurs-argo
+ automountServiceAccountToken: false
+ ---
+ # T1b : tout ce que donne un jeton d'exécuteur volé. Minimum de la documentation (workflow-rbac).
+@@ -49,7 +64,7 @@
+ kind: Role
+ metadata:
+   name: executeur
+-  namespace: builds
++  namespace: builds-argo
+ rules:
+ - apiGroups: [argoproj.io]
+   resources: [workflowtaskresults]
+@@ -59,7 +74,7 @@
+ kind: RoleBinding
+ metadata:
+   name: executeur
+-  namespace: builds
++  namespace: builds-argo
+ roleRef:
+   apiGroup: rbac.authorization.k8s.io
+   kind: Role
+@@ -67,37 +82,37 @@
+ subjects:
+ - kind: ServiceAccount
+   name: build
+-  namespace: builds
++  namespace: builds-argo
+ ---
+ apiVersion: rbac.authorization.k8s.io/v1
+ kind: Role
+ metadata:
+-  name: declencheur
+-  namespace: builds
++  name: rattrapage
++  namespace: builds-argo
+ rules:
+ - apiGroups: [argoproj.io]
+   resources: [workflows]
+-  verbs: [create]
++  verbs: [get, create]
+ ---
+ apiVersion: rbac.authorization.k8s.io/v1
+ kind: RoleBinding
+ metadata:
+-  name: declencheur
+-  namespace: builds
++  name: rattrapage
++  namespace: builds-argo
+ roleRef:
+   apiGroup: rbac.authorization.k8s.io
+   kind: Role
+-  name: declencheur
++  name: rattrapage
+ subjects:
+ - kind: ServiceAccount
+-  name: declencheur
+-  namespace: declencheurs
++  name: rattrapage
++  namespace: declencheurs-argo
+ ---
+ apiVersion: rbac.authorization.k8s.io/v1
+ kind: Role
+ metadata:
+   name: argo-controleur
+-  namespace: builds
++  namespace: builds-argo
+ rules:
+ - apiGroups: [""]
+   resources: [pods]
+@@ -128,7 +143,7 @@
+ kind: RoleBinding
+ metadata:
+   name: argo-controleur
+-  namespace: builds
++  namespace: builds-argo
+ roleRef:
+   apiGroup: rbac.authorization.k8s.io
+   kind: Role
+@@ -174,6 +189,13 @@
+   workflowRestrictions: |
+     templateReferencing: Secure
+   executor: |
++    resources:
++      requests:
++        cpu: 10m
++        memory: 64Mi
++      limits:
++        cpu: 500m
++        memory: 256Mi
+     securityContext:
+       allowPrivilegeEscalation: false
+       runAsNonRoot: true
+@@ -198,19 +220,21 @@
+         app: workflow-controller
+     spec:
+       serviceAccountName: argo
++      nodeSelector:
++        zone: confiance
+       securityContext:
+         runAsNonRoot: true
+         seccompProfile:
+           type: RuntimeDefault
+       containers:
+       - name: workflow-controller
+-        image: quay.io/argoproj/workflow-controller@sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
++        image: sc-stockage.poc.test:5000/amont/argoproj/workflow-controller@sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
+         command: [workflow-controller]
+         args:
+         - --namespaced
+-        - --managed-namespace=builds
++        - --managed-namespace=builds-argo
+         - --configmap=workflow-controller-configmap
+-        - --executor-image=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
++        - --executor-image=sc-stockage.poc.test:5000/amont/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+         env:
+         - name: LEADER_ELECTION_IDENTITY
+           valueFrom:
+@@ -221,6 +245,7 @@
+             cpu: 100m
+             memory: 128Mi
+           limits:
++            cpu: 500m
+             memory: 512Mi
+         securityContext:
+           allowPrivilegeEscalation: false
+#### attesteur.yaml
+@@ -1,5 +1,9 @@
++# Jalon 1c de l'ADR 0008, passe B1 (04/12/2026, à sec, jamais appliqué) : variante de service de deploiement/attesteur.yaml
++# (banc kind, inchangé), par les changements nommés S1 (builds-argo), S2 (version de Pod Security), S3 (image @ATTESTEUR@,
++# dans Zot par digest), S4 (limite de CPU, proposée, non mesurée) et S5 (nœud de confiance) ; diff journalisé par
++# essais-kyverno-service.sh. Arguments d'exécution (registre en HTTP, période, @BAO@) : ceux du banc, jalon 3, non jugés.
+ # Banc Argo (kind) : attesteur, hors de l'espace de build. Écrit à sec le 24/11/2026.
+-# Il lit (get, list) trois types dans builds et n'écrit rien dans l'API. Deux jetons projetés : l'API, et OpenBao (audience
++# Il lit (get, list) trois types dans builds-argo et n'écrit rien dans l'API. Deux jetons projetés : l'API, et OpenBao (audience
+ # propre, 10 min). @IMAGE@ : binaire statique sur base vide, construit localement (construire-images.sh), servi par le
+ # Zot du nœud ; @BAO@ : au banc. NetworkPolicy : reseau.yaml.
+ apiVersion: v1
+@@ -8,6 +12,7 @@
+   name: attesteur
+   labels:
+     pod-security.kubernetes.io/enforce: restricted
++    pod-security.kubernetes.io/enforce-version: latest
+ ---
+ apiVersion: v1
+ kind: ServiceAccount
+@@ -20,7 +25,7 @@
+ kind: Role
+ metadata:
+   name: attesteur
+-  namespace: builds
++  namespace: builds-argo
+ rules:
+ - apiGroups: [argoproj.io]
+   resources: [workflows]
+@@ -36,7 +41,7 @@
+ kind: RoleBinding
+ metadata:
+   name: attesteur
+-  namespace: builds
++  namespace: builds-argo
+ roleRef:
+   apiGroup: rbac.authorization.k8s.io
+   kind: Role
+@@ -65,6 +70,8 @@
+     spec:
+       serviceAccountName: attesteur
+       automountServiceAccountToken: false
++      nodeSelector:
++        zone: confiance
+       securityContext:
+         runAsNonRoot: true
+         runAsUser: 65532
+@@ -74,7 +81,7 @@
+           type: RuntimeDefault
+       containers:
+       - name: attesteur
+-        image: "@IMAGE@"
++        image: "@ATTESTEUR@"
+         imagePullPolicy: IfNotPresent
+         args:
+         - boucle
+@@ -91,6 +98,7 @@
+             cpu: 20m
+             memory: 32Mi
+           limits:
++            cpu: 250m
+             memory: 128Mi
+         securityContext:
+           allowPrivilegeEscalation: false
+## PB1 : oracle, banc-v1 et la ConfigMap du banc face aux six pods de captures-b
+OK   exécuteur du service : copie Zot au digest du banc
+OK   banc-a-preparer-3867999366 : forme jugée égale au pod capturé
+OK   banc-a-construire-1184227209 : forme jugée égale au pod capturé
+OK   banc-a-publier-2972598828 : forme jugée égale au pod capturé
+OK   banc-b-preparer-3596263109 : forme jugée égale au pod capturé
+OK   banc-b-construire-1807433234 : forme jugée égale au pod capturé
+OK   banc-b-publier-1969418513 : forme jugée égale au pod capturé
+oracle : 6 pods formés, 6 capturés, 6 égaux
+## témoin de l'oracle : la ConfigMap du service (resources de wait et init) doit rendre six pods différents
+6 pods différents ; premier écart : KO   banc-a-preparer-3867999366 : init formé {"init": {"image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00", "securityContext": {"allowPrivilegeEscalation": false, "runAsNonRoot": true, "capabilities": {"
+## cas
+51 cas
+OK   sources-service                service  sources : politiques du service telles qu'à e91e91eb
+OK   sources-propose                propose  sources : avec zone-confiance élargie et zone-build-argo
+OK   sources-psa                    psa      sources : Pod Security restricted
+OK   entrees-service                service  entrees : politiques du service telles qu'à e91e91eb
+OK   entrees-propose                propose  entrees : avec zone-confiance élargie et zone-build-argo
+OK   entrees-psa                    psa      entrees : Pod Security restricted
+OK   construire-service             service  construire : politiques du service telles qu'à e91e91eb
+OK   construire-propose             propose  construire : avec zone-confiance élargie et zone-build-argo
+OK   construire-psa                 psa      construire : Pod Security restricted (privilégié, root : admis en service par la seule exemption kata) → pod-security-restricted : Validation rule 'restricted' failed. It violates PodSecurity "restricted:latest": (Forbidden reason: allowPrivilegeEscalation != false, field error list: [spec.containers[1].securityContext.allo
+OK   publier-service                service  publier : politiques du service telles qu'à e91e91eb
+OK   publier-propose                propose  publier : avec zone-confiance élargie et zone-build-argo
+OK   publier-psa                    psa      publier : Pod Security restricted
+OK   controleur-service             service  controleur : politiques du service telles qu'à e91e91eb
+OK   controleur-propose             propose  controleur : avec zone-confiance élargie et zone-build-argo
+OK   controleur-psa                 psa      controleur : Pod Security restricted
+OK   attesteur-service              service  attesteur : politiques du service telles qu'à e91e91eb
+OK   attesteur-propose              propose  attesteur : avec zone-confiance élargie et zone-build-argo
+OK   attesteur-psa                  psa      attesteur : Pod Security restricted
+OK   rattrapage-service             service  rattrapage : politiques du service telles qu'à e91e91eb
+OK   rattrapage-propose             propose  rattrapage : avec zone-confiance élargie et zone-build-argo
+OK   rattrapage-psa                 psa      rattrapage : Pod Security restricted
+OK   sources-natif                  natif    sources : argo-pods de regles-service.yaml
+OK   entrees-natif                  natif    entrees : argo-pods de regles-service.yaml
+OK   construire-natif               natif    construire : argo-pods de regles-service.yaml
+OK   publier-natif                  natif    publier : argo-pods de regles-service.yaml
+OK   sources-sans-limites-exec      service  sources : executor sans resources (ConfigMap du banc) → limites-obligatoires : durcissement : limites de mémoire et de CPU obligatoires
+OK   entrees-sans-limites-exec      service  entrees : executor sans resources (ConfigMap du banc) → limites-obligatoires : durcissement : limites de mémoire et de CPU obligatoires
+OK   construire-sans-limites-exec   service  construire : executor sans resources (ConfigMap du banc) → limites-obligatoires : durcissement : limites de mémoire et de CPU obligatoires
+OK   publier-sans-limites-exec      service  publier : executor sans resources (ConfigMap du banc) → limites-obligatoires : durcissement : limites de mémoire et de CPU obligatoires
+OK   controleur-sans-cpu            service  contrôleur sans limite de CPU (banc) → limites-obligatoires : durcissement : limites de mémoire et de CPU obligatoires
+OK   attesteur-sans-cpu             service  attesteur sans limite de CPU (banc) → limites-obligatoires : durcissement : limites de mémoire et de CPU obligatoires
+OK   sources-exec-quay              service  sources : argoexec pris sur quay.io → images-zot-par-digest : durcissement : image du Zot du PoC, par digest
+OK   sources-exec-quay-natif        natif    sources : argoexec pris sur quay.io, face à argo-pods → argo-pods : conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   entrees-exec-quay              service  entrees : argoexec pris sur quay.io → images-zot-par-digest : durcissement : image du Zot du PoC, par digest
+OK   entrees-exec-quay-natif        natif    entrees : argoexec pris sur quay.io, face à argo-pods → argo-pods : conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   construire-exec-quay           service  construire : argoexec pris sur quay.io → images-zot-par-digest : durcissement : image du Zot du PoC, par digest
+OK   construire-exec-quay-natif     natif    construire : argoexec pris sur quay.io, face à argo-pods → argo-pods : conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   publier-exec-quay              service  publier : argoexec pris sur quay.io → images-zot-par-digest : durcissement : image du Zot du PoC, par digest
+OK   publier-exec-quay-natif        natif    publier : argoexec pris sur quay.io, face à argo-pods → argo-pods : conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   controleur-quay                service  contrôleur pris sur quay.io → images-zot-par-digest : durcissement : image du Zot du PoC, par digest
+OK   construire-sans-kata           service  construire sans RuntimeClass kata → pods-isolation : test 4 : conteneur privilégié interdit hors Kata
+OK   controleur-sans-zone           propose  contrôleur sans nodeSelector zone=confiance → zone-confiance : zone confiance : nodeSelector zone=confiance obligatoire
+OK   rattrapage-tolere-zone         propose  rattrapage avec une tolérance de zone=build → zone-confiance : zone confiance : aucune tolérance du taint de zone (ni tolérance universelle)
+OK   sources-sans-zone              propose  sources sans nodeSelector zone=build → zone-build-argo : zone build d'Argo : nodeSelector zone=build obligatoire
+OK   sources-jeton-autre            propose  jeton projeté hors d'exec-sa-token → zone-build-argo : zone build d'Argo : jeton de compte de service seulement dans exec-sa-token, sans audience, une heure au plus
+OK   sources-jeton-audience         propose  exec-sa-token avec une audience → zone-build-argo : zone build d'Argo : jeton de compte de service seulement dans exec-sa-token, sans audience, une heure au plus
+OK   sources-jeton-long             propose  exec-sa-token de deux heures → zone-build-argo : zone build d'Argo : jeton de compte de service seulement dans exec-sa-token, sans audience, une heure au plus
+OK   rattrapage-dans-declencheurs   service  témoin : rattrapage dans declencheurs (In)
+OK   controleur-dans-kube-system    service  témoin : contrôleur dans kube-system (NotIn)
+OK   sources-privilegie-psa         psa      témoin : main privilégié hors Kata → pod-security-restricted : Validation rule 'restricted' failed. It violates PodSecurity "restricted:latest": (Forbidden reason: privileged, field error list: [spec.containers[1].securityContext.privileged is forbidden, fo
+OK   sources-sans-seccomp-psa       psa      témoin : sans seccompProfile du pod (main n'en a pas) → pod-security-restricted : Validation rule 'restricted' failed. It violates PodSecurity "restricted:latest": (Forbidden reason: seccompProfile, field error list: [spec.containers[1].securityContext.seccompProfile.type: Re
+2026-12-04T10:17:35Z
+cas : 51 ; conformes : 51 ; écarts : 0

@@ -1,0 +1,97 @@
+# Jalon 1c de l'ADR 0008, passe B1 (04/12/2026, à sec, jamais appliqué) : rattrapage d'Argo (rattrapage/, jalon 1b), seul
+# déclencheur. Chaque minute, un job lit la tête de main dans Forgejo (lecture anonyme) et crée sample-app-<commit> dans
+# builds-argo s'il n'existe pas. Aucun équivalent au banc kind ; forme du CronJob de la 08 (politique/rattrapage.yaml) :
+# jeton projeté de 10 min envoyé à l'API seulement, ni secret ni jeton Forgejo, nœud de confiance.
+# - suspend: true : posé suspendu au jalon 3, relâché sur accord ;
+# - compte, rôle (get, create sur workflows de builds-argo) et espace : deploiement-service/argo.yaml ;
+# - ConfigMap rattrapage (ca-poc.crt, autorité du PoC) : posée au jalon 3, comme celle de la 08 ;
+# - @RATTRAPAGE@ : image du rattrapage dans Zot, par digest (jalon 3) ;
+# - limites : celles de la ligne rattrapage de limites.tsv (08c) ;
+# - NetworkPolicy : passe B2.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: rattrapage
+  namespace: declencheurs-argo
+spec:
+  schedule: "* * * * *"
+  timeZone: Etc/UTC
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels:
+            app: rattrapage
+        spec:
+          serviceAccountName: rattrapage
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          restartPolicy: Never
+          nodeSelector:
+            zone: confiance
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: rattrapage
+            image: "@RATTRAPAGE@"
+            command: [/rattrapage]
+            env:
+            - name: FORGEJO
+              value: https://sc-stockage.poc.test:3000
+            - name: CA_FORGEJO
+              value: /etc/rattrapage/ca-poc.crt
+            - name: DEPOT
+              value: workspace/sample-app
+            - name: BRANCHE
+              value: main
+            - name: MODELE
+              value: sample-app-v1
+            - name: ESPACE
+              value: builds-argo
+            - name: PREFIXE
+              value: sample-app
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+              limits:
+                cpu: 100m
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            volumeMounts:
+            - name: config
+              mountPath: /etc/rattrapage
+              readOnly: true
+            - name: jeton
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+          volumes:
+          - name: config
+            configMap:
+              name: rattrapage
+          - name: jeton
+            projected:
+              sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                  - key: ca.crt
+                    path: ca.crt

@@ -1,0 +1,75 @@
+# Jalon 1c de l'ADR 0008, passe B1 (04/12/2026, à sec, jamais appliqué) : règles Kyverno proposées au service, jugées au CLI
+# par essais-kyverno-service.sh. Les autres règles du service (08 politique/admission.yaml, 08c durcissement.yaml) restent
+# telles quelles.
+# - zone-confiance : texte de la 08 à e91e91eb, liste élargie à argo, attesteur et declencheurs-argo (diff journalisé). L'ADR
+#   n'ajoutait que argo et attesteur ; declencheurs-argo s'y ajoute comme declencheurs : le rattrapage détient un jeton qui crée
+#   des Workflows.
+# - zone-build-argo : neuve. zone-build (08) refuse tout jeton projeté et ne vise que builds ; les pods d'Argo ont besoin du
+#   jeton de l'exécuteur (volume exec-sa-token, posé par le podSpecPatch du modèle). Ce qu'il peut faire est borné par le rôle
+#   executeur et par argo-resultats (règles natives) ; argo-pods interdit qu'il soit monté dans main.
+#
+# Zone confiance (J3 : bound_subject seul ; J5 : TSA ; J6 : declencheurs, porte) : les pods des espaces de confiance ne tournent
+# que sur le nœud de confiance, sans tolérer le taint de la zone build. Un pod placé sur sc-build y exposerait le jeton de
+# son compte (Chains, OpenBao, TSA, EventListener) à la zone hostile.
+# Brique 07a, G3 : espace scan (job de scan, rôles JWT scanner et scan-zot d'OpenBao).
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: zone-confiance
+spec:
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: In
+        values: [openbao, tekton-chains, tekton-pipelines, tekton-pipelines-resolvers, tsa, horodatage, declencheurs, porte, scan, argo, attesteur, declencheurs-argo]
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE]
+      resources: [pods]
+  validations:
+  - expression: "has(object.spec.nodeSelector) && 'zone' in object.spec.nodeSelector && object.spec.nodeSelector['zone'] == 'confiance'"
+    message: "zone confiance : nodeSelector zone=confiance obligatoire"
+  - expression: "!has(object.spec.tolerations) || object.spec.tolerations.all(t, has(t.key) && t.key != 'zone')"
+    message: "zone confiance : aucune tolérance du taint de zone (ni tolérance universelle)"
+  - expression: "!has(object.spec.nodeName) || object.spec.nodeName == 'sc-confiance'"
+    message: "zone confiance : nodeName hors du nœud de confiance"
+---
+# Zone build d'Argo : les pods de builds-argo ne tournent que sur sc-build. Seul jeton admis : celui de l'exécuteur, dans le
+# volume exec-sa-token, sans audience (celle de l'API) et d'une heure au plus.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: zone-build-argo
+spec:
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: In
+        values: [builds-argo]
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE]
+      resources: [pods]
+  validations:
+  - expression: "has(object.spec.nodeSelector) && 'zone' in object.spec.nodeSelector && object.spec.nodeSelector['zone'] == 'build'"
+    message: "zone build d'Argo : nodeSelector zone=build obligatoire"
+  - expression: "!has(object.spec.nodeName) || object.spec.nodeName == 'sc-build'"
+    message: "zone build d'Argo : nodeName hors du nœud de build"
+  - expression: >-
+      !has(object.spec.volumes) || object.spec.volumes.all(v, !has(v.projected) || !has(v.projected.sources)
+        || v.projected.sources.all(s, !has(s.serviceAccountToken)
+             || (v.name == 'exec-sa-token' && !has(s.serviceAccountToken.audience)
+                 && has(s.serviceAccountToken.expirationSeconds) && s.serviceAccountToken.expirationSeconds <= 3600)))
+    message: "zone build d'Argo : jeton de compte de service seulement dans exec-sa-token, sans audience, une heure au plus"

@@ -807,3 +807,44 @@ Rien n'est posé ; aucun accès au cluster.
 - Pod Security est jugé par la bibliothèque qu'embarque Kyverno, pas par l'API server de RKE2 `v1.35.9`. L'exemption `kata` est lue, pas mesurée.
 - Les images d'Argo ne sont pas encore dans Zot (jalon 3). Celles de l'attesteur et du rattrapage n'existent pas encore : elles sont jugées sur la forme d'une référence Zot par digest, avec un digest factice.
 - Les mutations de l'API server autres que les tolérances par défaut ne sont pas émulées (jeton du compte `argo` monté d'office, par exemple). Aucune règle jugée ici ne les lit, sauf `zone-build`, qui ne vise pas ces pods.
+
+## Jalon 1c, passe B1 : résultats (04/12/2026, de 10:17:11 à 10:20:26 UTC, à sec)
+
+Code :
+- manifestes [`deploiement-service/argo.yaml`](deploiement-service/argo.yaml), [`attesteur.yaml`](deploiement-service/attesteur.yaml) et [`rattrapage.yaml`](deploiement-service/rattrapage.yaml) ;
+- règles proposées [`admission/kyverno-service.yaml`](admission/kyverno-service.yaml), et intermédiaire de Pod Security [`admission/psa-restricted.yaml`](admission/psa-restricted.yaml) ;
+- générateur [`pods-service.py`](pods-service.py), script [`essais-kyverno-service.sh`](essais-kyverno-service.sh) et mode `essais.sh kyverno-service` ;
+- en mode `service` seulement, `essais-admission-vap.sh` et `cas.py` prennent le déployeur `system:admin` et la copie Zot d'`argoexec`.
+
+Code de l'attesteur et du rattrapage inchangé. Réseau : `workflowpod.go` d'Argo v4.1.6, lu avant les prédictions ; rien d'autre.
+
+**Avant le passage journalisé**, deux essais à blanc, hors journal, ont fixé le format de sortie : l'oracle (six pods égaux sur six, comme au passage), puis trois cas (`sources-service`, `rattrapage-dans-declencheurs`, `construire-psa`), dont les verdicts sont ceux du passage. Ils ont montré qu'une ligne d'avertissement d'obsolescence de la ClusterPolicy précède le JSON du CLI : le script la filtre.
+
+| # | Verdict | Journal |
+|---|---|---|
+| PB1 | **Tenue.** Les six pods formés depuis `banc-v1` et la ConfigMap du banc égalent ceux de `captures-b`, noms compris, sur les champs listés. Témoin : avec la ConfigMap du service, qui ne diffère que par `resources`, les six pods diffèrent. La comparaison lit donc bien les `resources` de `wait` et `init` | [`kyverno-service-1.log`](resultats/kyverno-service-1.log) |
+| PB2 | **Tenue.** `In` : le rattrapage placé dans `declencheurs` reçoit `zone-confiance: pass`, et rien de cette règle dans `declencheurs-argo`. `NotIn` : le contrôleur placé dans `kube-system` ne reçoit que `pods-isolation`, sans `limites-obligatoires`, `images-zot-par-digest` ni `jeton-compte-default`, qu'il reçoit dans `argo`. Le CLI applique donc aussi les `matchExpressions` des ValidatingPolicy | idem |
+| PB3 | **Tenue.** Sur les sept pods, `pods-isolation`, `limites-obligatoires`, `images-zot-par-digest` et `jeton-compte-default` rendent `pass`. Aucune règle de zone ne rend de verdict : l'écart attendu est confirmé, le service tel qu'il est ne tient aucun des sept pods à une zone | idem |
+| PB4 | **Tenue.** Avec les règles proposées : `zone-confiance: pass` pour le contrôleur, l'attesteur et le rattrapage ; `zone-build-argo: pass` pour les quatre étapes. Les autres verdicts ne changent pas | idem |
+| PB5 | **Tenue.** Les seize témoins prédits sont refusés par la règle nommée, et par elle seule : l'attendu est l'ensemble exact des verdicts, et tout autre refus aurait compté comme écart. Deux témoins ajoutés avec le code, hors des prédictions (`exec-sa-token` avec une audience, ou de deux heures), sont refusés par `zone-build-argo` | idem |
+| PB6 | **Tenue.** Les deux témoins (privilégié hors Kata, sans `seccompProfile`) sont refusés par l'intermédiaire. Les six pods prédits passent `restricted`. `construire` échoue ; parmi les motifs lus (message tronqué) : `allowPrivilegeEscalation`, capacités non retirées, `privileged`, `runAsNonRoot` et `runAsUser=0`. Il n'est admis en service que par l'exemption `kata`, lue, non mesurée | idem |
+| PB7 | **Tenue.** Le mode kind de `cas.py` reste identique à celui de `c17490f4` (73 cas), et les règles du banc donnent 73 cas conformes sur 73. En mode `service`, avec `system:admin` et la copie Zot : 104 cas conformes sur 104. `md-integre` passe avec `system:admin`, qui vient de deux sources indépendantes : la substitution dans la règle et l'utilisateur du cas. Les quatre pods d'étape de la passe B sont admis par `argo-pods`, et refusés avec `argoexec` de quay.io | [`admission-natives-4.log`](resultats/admission-natives-4.log), [`kyverno-service-1.log`](resultats/kyverno-service-1.log) |
+
+Le `diff` journalisé des manifestes ne contient que les six changements nommés et les commentaires d'en-tête. Celui de `zone-confiance` ne porte que sur la liste. Total : 51 cas conformes sur 51 au passage 1.
+
+**Bilan de la passe B1**, à sec, au CLI, en création, sur des pods synthétiques contrôlés par l'oracle. Les manifestes de service des quatre espaces et les sept pods passent les politiques Kyverno du service à `e91e91eb`, en `Deny` comme en service, et les règles natives de service. Pod Security `restricted` les admet aussi, sauf `construire`, qui dépend de l'exemption `kata`. Il reste à poser au jalon 3, comme écarts attendus chez l'autre session :
+- la liste de `zone-confiance`, élargie à `argo`, `attesteur` et `declencheurs-argo` ;
+- la règle neuve `zone-build-argo` ;
+- les images d'Argo, copiées dans Zot au même digest.
+
+Aucune autre politique Kyverno ni Pod Security ne change. Restent en B2, en texte « lu, non jugé » : Cilium, Zot, OpenBao et `limites.tsv`.
+
+**Ce qui reste hors de la mesure** :
+- les pods réels d'Argo sous RKE2 : l'oracle ne couvre ni le zonage, ni le `podSpecPatch` du gabarit, ni les volumes `configMap` et `secret` ;
+- la bibliothèque de Pod Security de RKE2 `v1.35.9` et son exemption `kata` ;
+- les mutations de l'API server autres que les tolérances par défaut ;
+- `UPDATE` et `CONNECT` ;
+- le binaire de Kyverno corrigé en service ;
+- les images de l'attesteur et du rattrapage, jugées sur la forme d'une référence Zot avec un digest factice.
+
+Le constat lu sur `wait` reste à porter au modèle de menace du jalon 2 : il monte en écriture les entrées de `construire`, et monte le Secret `zot`.

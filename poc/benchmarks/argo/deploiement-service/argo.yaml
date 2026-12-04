@@ -1,0 +1,254 @@
+# Jalon 1c de l'ADR 0008, passe B1 (04/12/2026, à sec, jamais appliqué) : variante de service de deploiement/argo.yaml (banc
+# kind, inchangé), par six changements nommés, diff journalisé par essais-kyverno-service.sh :
+#   S1 espaces et comptes : builds-argo, declencheurs-argo, compte rattrapage, --managed-namespace=builds-argo ;
+#   S2 Pod Security : restricted, version latest, comme les espaces de confiance du service ;
+#   S3 images : copies dans Zot au même digest (amont/argoproj/…, copie au jalon 3) ;
+#   S4 limites : executor.resources (wait et init, newExecContainer d'Argo v4.1.6) et CPU du contrôleur ; valeurs proposées,
+#      non mesurées (images-zot-par-digest et limites-obligatoires de la 08c sont en Deny en service) ;
+#   S5 zone : contrôleur sur le nœud de confiance (zone-confiance proposée, admission/kyverno-service.yaml) ;
+#   S6 rôle du rattrapage : get et create (rattrapage.go lit le Workflow par son nom avant de le créer).
+# Banc Argo (kind) : contrôleur d'Argo Workflows v4.1.6, hors de l'espace de build, sans argo-server. Écrit à sec le
+# 24/11/2026, jamais appliqué. Les huit CRD viennent de namespace-install.yaml (release), dont rien d'autre n'est repris.
+# - contrôleur dans l'espace argo, qui ne gère que builds-argo (--namespaced --managed-namespace, options lues dans
+#   cmd/workflow-controller/main.go) ;
+# - templateReferencing Secure, sans workflowDefaults (PR10), sans dépôt d'artefacts, sans base d'archive ;
+# - droits : ceux de argo-role (release) moins pods/exec, cronworkflows, workflowtasksets et workflowartifactgctasks en
+#   écriture, création de Workflows, ServiceAccounts en liste et Secrets. Un droit manquant se verra au premier Workflow.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argo
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: builds-argo
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: declencheurs-argo
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: argo
+  namespace: argo
+---
+# Compte des étapes : pod.spec.serviceAccountName, jamais monté d'office. L'exécuteur (wait, init) reçoit un jeton projeté.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: build
+  namespace: builds-argo
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rattrapage
+  namespace: declencheurs-argo
+automountServiceAccountToken: false
+---
+# T1b : tout ce que donne un jeton d'exécuteur volé. Minimum de la documentation (workflow-rbac).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: executeur
+  namespace: builds-argo
+rules:
+- apiGroups: [argoproj.io]
+  resources: [workflowtaskresults]
+  verbs: [create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: executeur
+  namespace: builds-argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: executeur
+subjects:
+- kind: ServiceAccount
+  name: build
+  namespace: builds-argo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rattrapage
+  namespace: builds-argo
+rules:
+- apiGroups: [argoproj.io]
+  resources: [workflows]
+  verbs: [get, create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rattrapage
+  namespace: builds-argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: rattrapage
+subjects:
+- kind: ServiceAccount
+  name: rattrapage
+  namespace: declencheurs-argo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argo-controleur
+  namespace: builds-argo
+rules:
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [create, get, list, watch, update, patch, delete]
+- apiGroups: [""]
+  resources: [configmaps]
+  verbs: [get, list, watch]
+- apiGroups: [""]
+  resources: [persistentvolumeclaims, persistentvolumeclaims/finalizers]
+  verbs: [create, get, update, delete]
+- apiGroups: [""]
+  resources: [serviceaccounts]
+  verbs: [get]
+- apiGroups: [""]
+  resources: [events]
+  verbs: [create, patch]
+- apiGroups: [argoproj.io]
+  resources: [workflows, workflows/finalizers]
+  verbs: [get, list, watch, update, patch, delete]
+- apiGroups: [argoproj.io]
+  resources: [workflowtemplates, workflowtasksets, workflowartifactgctasks, cronworkflows]
+  verbs: [get, list, watch]
+- apiGroups: [argoproj.io]
+  resources: [workflowtaskresults]
+  verbs: [list, watch, deletecollection]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argo-controleur
+  namespace: builds-argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: argo-controleur
+subjects:
+- kind: ServiceAccount
+  name: argo
+  namespace: argo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argo-controleur
+  namespace: argo
+rules:
+- apiGroups: [coordination.k8s.io]
+  resources: [leases]
+  verbs: [create, get, update]
+- apiGroups: [""]
+  resources: [configmaps]
+  verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argo-controleur
+  namespace: argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: argo-controleur
+subjects:
+- kind: ServiceAccount
+  name: argo
+  namespace: argo
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workflow-controller-configmap
+  namespace: argo
+data:
+  workflowRestrictions: |
+    templateReferencing: Secure
+  executor: |
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    securityContext:
+      allowPrivilegeEscalation: false
+      runAsNonRoot: true
+      capabilities:
+        drop: [ALL]
+      seccompProfile:
+        type: RuntimeDefault
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workflow-controller
+  namespace: argo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workflow-controller
+  template:
+    metadata:
+      labels:
+        app: workflow-controller
+    spec:
+      serviceAccountName: argo
+      nodeSelector:
+        zone: confiance
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: workflow-controller
+        image: sc-stockage.poc.test:5000/amont/argoproj/workflow-controller@sha256:a012a639ead374a4a9306093d6b29dfdc7e6c4c1a85c684582cb961a6cc8bcf3
+        command: [workflow-controller]
+        args:
+        - --namespaced
+        - --managed-namespace=builds-argo
+        - --configmap=workflow-controller-configmap
+        - --executor-image=sc-stockage.poc.test:5000/amont/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+        env:
+        - name: LEADER_ELECTION_IDENTITY
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]

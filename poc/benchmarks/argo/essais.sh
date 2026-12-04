@@ -7,6 +7,7 @@
 #   essais.sh rattrapage            format, vet, tests du rattrapage (jalon 1b), contre un Forgejo et une API factices
 #   essais.sh mutations-rattrapage  chaque garde du rattrapage retirée une à une doit faire échouer au moins un test
 #   essais.sh admission-natives     règles natives du banc et variante de service (jalon 1c), par le CLI de Kyverno
+#   essais.sh kyverno-service       manifestes et pods de service face aux politiques Kyverno du service (jalon 1c, passe B1)
 # Lecture seule du cache de Go de la plateforme (chaîne 1.26.11) ; tout le reste sous ~/.cache/supply-chain-argo-l3.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -22,6 +23,15 @@ modele() { # le JSON des tests est bien celui du modèle relu par un humain
   cmp "$C/sample-app-v1.json" attesteur/testdata/sample-app-v1.json && echo "OK   testdata/sample-app-v1.json = modeles/sample-app-v1.yaml"
   for p in a b; do for f in workflow modele pods; do cmp "resultats/captures-$p/$f.json" "attesteur/testdata/captures-$p/$f.json"; done; done && echo "OK   testdata/captures-* = resultats/captures-*"
   cmp rattrapage/testdata/workflow.json attesteur/testdata/rattrapage-workflow.json && echo "OK   attesteur/testdata/rattrapage-workflow.json = rattrapage/testdata/workflow.json"   # jalon 1b
+}
+installation() { # namespace-install.yaml d'Argo v4.1.6 (CRD), téléchargé s'il manque ; empreinte contrôlée par les scripts appelés
+  local i=$C/argo-v4.1.6/namespace-install.yaml
+  if [ ! -e "$i" ]; then
+    mkdir -p "$(dirname "$i")"
+    curl -fsSL --proto '=https' -o "$i" https://github.com/argoproj/argo-workflows/releases/download/v4.1.6/namespace-install.yaml
+    echo "téléchargé : namespace-install.yaml d'Argo v4.1.6, $(stat -c %s "$i") octets, sha256 $(sha256sum < "$i" | cut -c1-16)" >&2
+  fi
+  echo "$i"
 }
 verifier() { # $1 = dossier du module : format, vet, bibliothèque standard seule, tests
   (cd "$1"
@@ -56,12 +66,7 @@ case ${1:-} in
   mutations-rattrapage) exec python3 -I mutations.py "$GO" rattrapage ;;
   admission-natives) # jalon 1c, passe A : témoin du mode kind de cas.py, puis règles du banc et variante de service (CLI)
     date -u +%Y-%m-%dT%H:%M:%SZ
-    I=$C/argo-v4.1.6/namespace-install.yaml
-    if [ ! -e "$I" ]; then
-      mkdir -p "$(dirname "$I")"
-      curl -fsSL --proto '=https' -o "$I" https://github.com/argoproj/argo-workflows/releases/download/v4.1.6/namespace-install.yaml
-      echo "téléchargé : namespace-install.yaml d'Argo v4.1.6, $(stat -c %s "$I") octets, sha256 $(sha256sum < "$I" | cut -c1-16)"
-    fi
+    I=$(installation)
     X=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
     t=$(mktemp -d "$C/cas-temoin.XXXXXX")
     git show c17490f4:poc/benchmarks/argo/admission/cas.py > "$t/cas-avant.py"
@@ -76,7 +81,8 @@ case ${1:-} in
     echo "######## variante de service"
     bash essais-admission-vap.sh "$I" service || c=1
     exit $c ;;
+  kyverno-service) exec bash essais-kyverno-service.sh "$(installation)" ;;   # jalon 1c, passe B1
   cosign) exec bash essais-cosign.sh "$GO" ;;
   admission) exec bash essais-admission.sh ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac

@@ -5,6 +5,8 @@
 Les modifications (UPDATE, oldObject) et les entrées (CONNECT) ne sont pas ici : le CLI n'évalue que des créations.
 Mode service (jalon 1c de l'ADR 0008, passe A) : les mêmes cas sous les noms du service (regles-service.yaml), plus ceux des
 cinq changements nommés, les quatre pods exportés du banc Go et le corps du rattrapage. Sans le mode, la sortie est inchangée.
+Depuis la passe B1, en mode service : déployeur system:admin (RKE2), et init et wait des pods exportés portent l'image passée
+(copie Zot d'argoexec, même digest que quay.io).
 """
 import copy
 import json
@@ -16,8 +18,9 @@ SERVICE = len(sys.argv) > 3 and sys.argv[3] == "service"
 ICI = pathlib.Path(__file__).resolve().parent.parent
 out.mkdir(parents=True, exist_ok=True)
 ESPACE = "builds-argo" if SERVICE else "builds"
+# Déployeur : kubernetes-admin (kind) ; system:admin en service (RKE2, lu dans l'audit de la 08 ; passe B1).
 DECL, CTRL, BUILD, DEPL = ("system:serviceaccount:" + ("declencheurs-argo:rattrapage" if SERVICE else "declencheurs:declencheur"),
-                           "system:serviceaccount:argo:argo", f"system:serviceaccount:{ESPACE}:build", "kubernetes-admin")
+                           "system:serviceaccount:argo:argo", f"system:serviceaccount:{ESPACE}:build", "system:admin" if SERVICE else "kubernetes-admin")
 lignes = []
 D64 = "@sha256:" + "1" * 64
 WF = {"apiVersion": "argoproj.io/v1alpha1", "kind": "Workflow", "metadata": {"name": "banc-abcde", "namespace": "builds"},
@@ -182,6 +185,10 @@ if SERVICE:
         p.pop("status", None)
         p["metadata"].pop("uid", None)
         p["spec"].pop("nodeName", None)
+        for c in p["spec"]["initContainers"] + p["spec"]["containers"]:  # passe B1 : l'exécuteur du service, copie Zot au même digest
+            if c["name"] in ("init", "wait"):
+                assert c["image"] == "quay.io/argoproj/argoexec@" + execu.split("@", 1)[1], c["image"]
+                c["image"] = execu
         PODS[p["metadata"]["annotations"]["workflows.argoproj.io/node-name"].rsplit(".", 1)[1]] = p
     assert sorted(PODS) == ["construire", "entrees", "publier", "sources"], sorted(PODS)
     banc = {"sources": "fail", "entrees": "fail", "construire": "pass", "publier": "fail"}

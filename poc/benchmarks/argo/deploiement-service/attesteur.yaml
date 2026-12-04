@@ -1,0 +1,129 @@
+# Jalon 1c de l'ADR 0008, passe B1 (04/12/2026, à sec, jamais appliqué) : variante de service de deploiement/attesteur.yaml
+# (banc kind, inchangé), par les changements nommés S1 (builds-argo), S2 (version de Pod Security), S3 (image @ATTESTEUR@,
+# dans Zot par digest), S4 (limite de CPU, proposée, non mesurée) et S5 (nœud de confiance) ; diff journalisé par
+# essais-kyverno-service.sh. Arguments d'exécution (registre en HTTP, période, @BAO@) : ceux du banc, jalon 3, non jugés.
+# Banc Argo (kind) : attesteur, hors de l'espace de build. Écrit à sec le 24/11/2026.
+# Il lit (get, list) trois types dans builds-argo et n'écrit rien dans l'API. Deux jetons projetés : l'API, et OpenBao (audience
+# propre, 10 min). @IMAGE@ : binaire statique sur base vide, construit localement (construire-images.sh), servi par le
+# Zot du nœud ; @BAO@ : au banc. NetworkPolicy : reseau.yaml.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: attesteur
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: attesteur
+  namespace: attesteur
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: attesteur
+  namespace: builds-argo
+rules:
+- apiGroups: [argoproj.io]
+  resources: [workflows]
+  verbs: [list]
+- apiGroups: [argoproj.io]
+  resources: [workflowtemplates]
+  verbs: [get]
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: attesteur
+  namespace: builds-argo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: attesteur
+subjects:
+- kind: ServiceAccount
+  name: attesteur
+  namespace: attesteur
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: attesteur
+  namespace: attesteur
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: attesteur
+  template:
+    metadata:
+      labels:
+        app: attesteur
+    spec:
+      serviceAccountName: attesteur
+      automountServiceAccountToken: false
+      nodeSelector:
+        zone: confiance
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: attesteur
+        image: "@ATTESTEUR@"
+        imagePullPolicy: IfNotPresent
+        args:
+        - boucle
+        - -config=/etc/attesteur/config.json
+        - -cle=/etc/attesteur/cle.pub
+        - -api-ca=/var/run/api/ca.crt
+        - -api-jeton=/var/run/api/token
+        - -bao=@BAO@
+        - -bao-jwt=/var/run/openbao/token
+        - -registre-http
+        - -periode=5s   # banc : 30 s par défaut
+        resources:
+          requests:
+            cpu: 20m
+            memory: 32Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        volumeMounts:
+        - {name: config, mountPath: /etc/attesteur, readOnly: true}
+        - {name: api, mountPath: /var/run/api, readOnly: true}
+        - {name: openbao, mountPath: /var/run/openbao, readOnly: true}
+      volumes:
+      - name: config
+        configMap:
+          name: attesteur
+      - name: api
+        projected:
+          defaultMode: 0440
+          sources:
+          - serviceAccountToken: {path: token, expirationSeconds: 3600}
+          - configMap:
+              name: kube-root-ca.crt
+              items:
+              - {key: ca.crt, path: ca.crt}
+      - name: openbao
+        projected:
+          defaultMode: 0440
+          sources:
+          - serviceAccountToken: {path: token, audience: openbao, expirationSeconds: 600}

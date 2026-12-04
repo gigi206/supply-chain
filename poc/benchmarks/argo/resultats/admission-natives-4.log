@@ -1,0 +1,335 @@
+2026-12-04T10:17:48Z
+OK   cas.py, mode kind : sortie identique à celle de c17490f4 (73 cas)
+######## règles du banc (kind)
+2026-12-04T10:17:48Z
+Version: 1.19.2
+mode : banc (admission/regles.yaml)
+73 cas
+## cas
+OK   wf-integre                 pass  modèle revu, paramètres nommés, par le déclencheur
+OK   wf-sans-arguments          pass  sans arguments (refusé ensuite par l'attesteur)
+OK   wf-createur                fail  créé par l'administrateur → seul le déclencheur crée un Workflow
+OK   wf-createur-build          fail  créé par le compte des étapes → seul le déclencheur crée un Workflow
+OK   wf-createur-ctrl           fail  créé par le contrôleur → seul le déclencheur crée un Workflow
+OK   wf-espace                  fail  hors de builds → Workflow seulement dans l'espace builds
+OK   wf-en-ligne                fail  templates en ligne → spec : workflowTemplateRef et arguments seulement
+OK   wf-sans-ref                fail  sans workflowTemplateRef → modèle absent de la liste revue, ou autre champ que name
+OK   wf-entrypoint              fail  entrypoint → spec : workflowTemplateRef et arguments seulement
+OK   wf-podspecpatch            fail  podSpecPatch (GHSA-3wf5-g532-rcrr) → spec : workflowTemplateRef et arguments seulement
+OK   wf-hostnetwork             fail  hostNetwork (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-compte                  fail  serviceAccountName (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-contexte                fail  securityContext (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-artifactgc              fail  artifactGC.podSpecPatch (GHSA-48p8-g2fx-3wwm) → spec : workflowTemplateRef et arguments seulement
+OK   wf-podgc                   fail  podGC → spec : workflowTemplateRef et arguments seulement
+OK   wf-ttlstrategy             fail  ttlStrategy → spec : workflowTemplateRef et arguments seulement
+OK   wf-shutdown                fail  shutdown → spec : workflowTemplateRef et arguments seulement
+OK   wf-suspend                 fail  suspend → spec : workflowTemplateRef et arguments seulement
+OK   wf-onexit                  fail  onExit → spec : workflowTemplateRef et arguments seulement
+OK   wf-hooks                   fail  hooks → spec : workflowTemplateRef et arguments seulement
+OK   wf-workflowmetadata        fail  workflowMetadata → spec : workflowTemplateRef et arguments seulement
+OK   wf-volumes                 fail  volumes → spec : workflowTemplateRef et arguments seulement
+OK   wf-metrics                 fail  metrics → spec : workflowTemplateRef et arguments seulement
+OK   wf-archivelogs             fail  archiveLogs → spec : workflowTemplateRef et arguments seulement
+OK   wf-priority                fail  priority → spec : workflowTemplateRef et arguments seulement
+OK   wf-executor                fail  executor → spec : workflowTemplateRef et arguments seulement
+OK   wf-cluster                 fail  clusterScope → modèle absent de la liste revue, ou autre champ que name
+OK   wf-autre-modele            fail  modèle absent de la liste → modèle absent de la liste revue, ou autre champ que name
+OK   wf-artefacts               fail  arguments.artifacts → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-parametre               fail  paramètre inconnu → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-valuefrom               fail  paramètre par valueFrom → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-expression              fail  expression dans une valeur → arguments : paramètres depot et commit, nom et valeur, sans expression
+OK   wf-statut                  fail  statut posé à la création → seul le contrôleur écrit le statut
+OK   md-integre                 pass  modèle posé par le déployeur
+OK   md-build                   fail  modèle posé par le compte des étapes → seul le déployeur pose un modèle, dans l'espace builds
+OK   md-ctrl                    fail  modèle posé par le contrôleur → seul le déployeur pose un modèle, dans l'espace builds
+OK   md-espace                  fail  modèle hors de builds → seul le déployeur pose un modèle, dans l'espace builds
+OK   ty-cronworkflow            fail  CronWorkflow, par le déployeur → type d'Argo inutilisé
+OK   ty-clusterworkflowtemplate fail  ClusterWorkflowTemplate, par le déployeur → type d'Argo inutilisé
+OK   ty-workfloweventbinding    fail  WorkflowEventBinding, par le déployeur → type d'Argo inutilisé
+OK   ty-workflowtaskset         fail  WorkflowTaskSet, par le déployeur → type d'Argo inutilisé
+OK   ty-workflowartifactgctask  fail  WorkflowArtifactGCTask, par le déployeur → type d'Argo inutilisé
+OK   tr-integre                 pass  résultat de son propre pod
+OK   tr-autre-noeud             fail  résultat d'un autre nœud du même Workflow → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-wf                fail  résultat d'un autre Workflow (T2a) → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-label             fail  son nom, label d'un autre Workflow → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-sans-label              fail  sans label → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-sans-pod                fail  jeton permanent, sans nom de pod → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-compte            fail  par l'administrateur → seul l'exécuteur écrit un résultat, dans l'espace builds
+OK   tr-espace                  fail  hors de builds → seul l'exécuteur écrit un résultat, dans l'espace builds
+OK   po-integre                 pass  pod de l'étape, par le contrôleur
+OK   po-kata                    pass  main privilégié sous Kata
+OK   po-createur                fail  créé par l'administrateur → seul le contrôleur d'Argo crée un pod dans builds
+OK   po-createur-build          fail  créé par le compte des étapes → seul le contrôleur d'Argo crée un pod dans builds
+OK   po-compte                  fail  autre compte → compte build, sans jeton monté d'office
+OK   po-jeton                   fail  jeton monté d'office → compte build, sans jeton monté d'office
+OK   po-jeton-absent            fail  automountServiceAccountToken absent → compte build, sans jeton monté d'office
+OK   po-hote                    fail  hostNetwork → aucun espace de l'hôte, aucun partage de processus
+OK   po-pid                     fail  hostPID → aucun espace de l'hôte, aucun partage de processus
+OK   po-processus               fail  shareProcessNamespace → aucun espace de l'hôte, aucun partage de processus
+OK   po-hostpath                fail  hostPath → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-secret                  fail  volume secret (jeton permanent d'Argo) → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-projete                 fail  jeton projeté sous un autre nom → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-jeton-main              fail  jeton d'exécuteur dans main → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-tag                     fail  image de main par tag → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-executeur               fail  autre image d'exécuteur → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-init                    fail  autre image d'init → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-annexe                  fail  conteneur annexe → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-privilege               fail  main privilégié hors Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-capacite                fail  capacité ajoutée hors Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-wait-privilege          fail  wait privilégié sous Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-envfrom                 fail  envFrom → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-env-secret              fail  variable lue d'un Secret → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+## témoin : argo-workflows face à un Pod, que ses critères de ressource n'incluent pas (rend fail depuis le 24/11 : le CLI ignore ces critères)
+pass: 0, fail: 1, warn: 0, error: 0, skip: 0 
+2026-12-04T10:18:52Z
+cas : 73 ; conformes : 73 ; écarts : 0
+######## variante de service
+2026-12-04T10:18:52Z
+Version: 1.19.2
+mode : service (admission/regles-service.yaml)
+104 cas
+## diff de regles.yaml à regles-service.yaml
+@@ -1,6 +1,8 @@
+-# Règles d'admission natives du banc (ValidatingAdmissionPolicy, admissionregistration.k8s.io/v1), sans webhook.
++# Règles d'admission natives, variante de service (jalon 1c de l'ADR 0008, passe A, à sec, jamais appliquée), dérivée de
++# regles.yaml (le texte jugé par kind, inchangé) par cinq changements nommés : 1 espaces et comptes, 2 liste des modèles,
++# 3 nom lié au commit, 4 ConfigMap ca-poc, 5 Secret de publication. ValidatingAdmissionPolicy, sans webhook.
+ # Elles rendent vrai ce que l'attesteur suppose : qui crée les Workflows et les pods, et qui peut les modifier.
+-# Comptes : déclencheur declencheurs/declencheur ; contrôleur argo/argo ; étapes builds/build ; déployeur @DEPLOYEUR@.
++# Comptes : déclencheur declencheurs-argo/rattrapage ; contrôleur argo/argo ; étapes builds-argo/build ; déployeur @DEPLOYEUR@.
+ # @EXECUTEUR@ : image argoexec épinglée par digest, la même que dans la configuration de l'attesteur.
+ apiVersion: admissionregistration.k8s.io/v1
+ kind: ValidatingAdmissionPolicy
+@@ -18,19 +20,27 @@
+   - name: controleur
+     expression: "request.userInfo.username == 'system:serviceaccount:argo:argo'"
+   validations:
+-  - expression: "object.metadata.namespace == 'builds'"
+-    message: "Workflow seulement dans l'espace builds"
+-  - expression: "request.operation != 'CREATE' || request.userInfo.username == 'system:serviceaccount:declencheurs:declencheur'"
++  - expression: "object.metadata.namespace == 'builds-argo'"
++    message: "Workflow seulement dans l'espace builds-argo"
++  - expression: "request.operation != 'CREATE' || request.userInfo.username == 'system:serviceaccount:declencheurs-argo:rattrapage'"
+     message: "seul le déclencheur crée un Workflow"
+   - expression: "object.spec.all(k, k in ['workflowTemplateRef', 'arguments'])"
+     message: "spec : workflowTemplateRef et arguments seulement"
+-  - expression: "has(object.spec.workflowTemplateRef) && object.spec.workflowTemplateRef.all(k, k == 'name') && object.spec.workflowTemplateRef.name in ['banc-v1', 'banc-sonde-v1', 'banc-long-v1']"
++  - expression: "has(object.spec.workflowTemplateRef) && object.spec.workflowTemplateRef.all(k, k == 'name') && object.spec.workflowTemplateRef.name in ['sample-app-v1']"
+     message: "modèle absent de la liste revue, ou autre champ que name"
+   - expression: >-
+-      !has(object.spec.arguments) || (object.spec.arguments.all(k, k == 'parameters')
+-        && (!has(object.spec.arguments.parameters) || object.spec.arguments.parameters.all(p,
+-             p.all(k, k in ['name', 'value']) && p.name in ['depot', 'commit'] && has(p.value) && !p.value.contains('{{'))))
+-    message: "arguments : paramètres depot et commit, nom et valeur, sans expression"
++      has(object.spec.arguments) && object.spec.arguments.all(k, k == 'parameters')
++        && has(object.spec.arguments.parameters) && object.spec.arguments.parameters.size() == 2
++        && object.spec.arguments.parameters.all(p,
++             p.all(k, k in ['name', 'value']) && p.name in ['depot', 'commit'] && has(p.value) && !p.value.contains('{{'))
++        && object.spec.arguments.parameters.exists_one(p, p.name == 'depot')
++        && object.spec.arguments.parameters.exists_one(p, p.name == 'commit')
++    message: "arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression"
++  - expression: >-
++      has(object.spec.arguments) && has(object.spec.arguments.parameters)
++        && object.spec.arguments.parameters.exists(p, p.name == 'commit' && has(p.value)
++             && p.value.matches('^[0-9a-f]{40}$') && object.metadata.name == 'sample-app-' + p.value)
++    message: "nom : sample-app- suivi du commit, 40 caractères hexadécimaux en minuscules"
+   - expression: "request.operation == 'CREATE' || object.spec == oldObject.spec"
+     message: "la spec d'un Workflow ne change pas"
+   - expression: >-
+@@ -64,8 +74,8 @@
+       operations: [CREATE, UPDATE]
+       resources: [workflowtemplates]
+   validations:
+-  - expression: "object.metadata.namespace == 'builds' && request.userInfo.username == '@DEPLOYEUR@'"
+-    message: "seul le déployeur pose un modèle, dans l'espace builds"
++  - expression: "object.metadata.namespace == 'builds-argo' && request.userInfo.username == '@DEPLOYEUR@'"
++    message: "seul le déployeur pose un modèle, dans l'espace builds-argo"
+   - expression: "request.operation == 'CREATE' || object.spec == oldObject.spec"
+     message: "un modèle revu ne change pas"
+ ---
+@@ -124,8 +134,8 @@
+   - name: wf
+     expression: "has(object.metadata.labels) && 'workflows.argoproj.io/workflow' in object.metadata.labels ? object.metadata.labels['workflows.argoproj.io/workflow'] : ''"
+   validations:
+-  - expression: "object.metadata.namespace == 'builds' && request.userInfo.username == 'system:serviceaccount:builds:build'"
+-    message: "seul l'exécuteur écrit un résultat, dans l'espace builds"
++  - expression: "object.metadata.namespace == 'builds-argo' && request.userInfo.username == 'system:serviceaccount:builds-argo:build'"
++    message: "seul l'exécuteur écrit un résultat, dans l'espace builds-argo"
+   - expression: >-
+       variables.wf != '' && variables.pod.startsWith(variables.wf + '-')
+         && object.metadata.name == variables.wf + '-' + variables.pod.split('-')[variables.pod.split('-').size() - 1]
+@@ -139,7 +149,7 @@
+   policyName: argo-resultats
+   validationActions: [Deny]
+ ---
+-# Pods de builds : créés par le contrôleur d'Argo seul, et de la forme que l'attesteur sait juger.
++# Pods de builds-argo : créés par le contrôleur d'Argo seul, et de la forme que l'attesteur sait juger.
+ apiVersion: admissionregistration.k8s.io/v1
+ kind: ValidatingAdmissionPolicy
+ metadata:
+@@ -157,9 +167,14 @@
+     expression: "object.spec.containers + (has(object.spec.initContainers) ? object.spec.initContainers : [])"
+   - name: kata
+     expression: "has(object.spec.runtimeClassName) && object.spec.runtimeClassName == 'kata'"
++  - name: publication
++    expression: >-
++      has(object.metadata.labels) && 'workflows.argoproj.io/workflow' in object.metadata.labels
++        && has(object.metadata.annotations) && 'workflows.argoproj.io/node-name' in object.metadata.annotations
++        && object.metadata.annotations['workflows.argoproj.io/node-name'] == object.metadata.labels['workflows.argoproj.io/workflow'] + '.publier'
+   validations:
+   - expression: "request.userInfo.username == 'system:serviceaccount:argo:argo'"
+-    message: "seul le contrôleur d'Argo crée un pod dans builds"
++    message: "seul le contrôleur d'Argo crée un pod dans builds-argo"
+   - expression: "object.spec.serviceAccountName == 'build' && has(object.spec.automountServiceAccountToken) && !object.spec.automountServiceAccountToken"
+     message: "compte build, sans jeton monté d'office"
+   - expression: >-
+@@ -168,8 +183,11 @@
+     message: "aucun espace de l'hôte, aucun partage de processus"
+   - expression: >-
+       !has(object.spec.volumes) || object.spec.volumes.all(v, has(v.emptyDir) || has(v.persistentVolumeClaim)
+-        || (has(v.projected) && v.name == 'exec-sa-token'))
+-    message: "volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur"
++        || (has(v.projected) && v.name == 'exec-sa-token')
++        || (has(v.configMap) && v.name == 'ca-poc' && v.configMap.name == 'ca-poc')
++        || (has(v.secret) && v.name == 'zot' && variables.publication && has(v.secret.secretName)
++            && v.secret.secretName == 'zot-argo' && !has(v.secret.items)))
++    message: "volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication"
+   - expression: >-
+       variables.tous.all(c, c.name in ['wait', 'init'] ? c.image == '@EXECUTEUR@'
+         : c.name == 'main' && c.image.matches('^[a-z0-9.:/_-]+@sha256:[0-9a-f]{64}$')
+@@ -192,9 +210,9 @@
+   matchResources:
+     namespaceSelector:
+       matchLabels:
+-        kubernetes.io/metadata.name: builds
++        kubernetes.io/metadata.name: builds-argo
+ ---
+-# Aucune entrée dans un pod de builds après sa création. Le contrôleur d'Argo se sert de pods/exec pour arrêter un pod :
++# Aucune entrée dans un pod de builds-argo après sa création. Le contrôleur d'Argo se sert de pods/exec pour arrêter un pod :
+ # effet à mesurer en kind (un arrêt forcé doit rester possible par suppression).
+ apiVersion: admissionregistration.k8s.io/v1
+ kind: ValidatingAdmissionPolicy
+@@ -210,7 +228,7 @@
+       resources: [pods/exec, pods/attach, pods/portforward, pods/proxy, pods/ephemeralcontainers]
+   validations:
+   - expression: "false"
+-    message: "aucune entrée dans un pod de builds"
++    message: "aucune entrée dans un pod de builds-argo"
+ ---
+ apiVersion: admissionregistration.k8s.io/v1
+ kind: ValidatingAdmissionPolicyBinding
+@@ -222,4 +240,4 @@
+   matchResources:
+     namespaceSelector:
+       matchLabels:
+-        kubernetes.io/metadata.name: builds
++        kubernetes.io/metadata.name: builds-argo
+## cas
+OK   wf-integre                 pass  modèle revu, paramètres nommés, par le déclencheur
+OK   wf-sans-arguments          fail  sans arguments (refusé ensuite par l'attesteur) → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-createur                fail  créé par l'administrateur → seul le déclencheur crée un Workflow
+OK   wf-createur-build          fail  créé par le compte des étapes → seul le déclencheur crée un Workflow
+OK   wf-createur-ctrl           fail  créé par le contrôleur → seul le déclencheur crée un Workflow
+OK   wf-espace                  fail  hors de builds-argo → Workflow seulement dans l'espace builds-argo
+OK   wf-en-ligne                fail  templates en ligne → spec : workflowTemplateRef et arguments seulement
+OK   wf-sans-ref                fail  sans workflowTemplateRef → modèle absent de la liste revue, ou autre champ que name
+OK   wf-entrypoint              fail  entrypoint → spec : workflowTemplateRef et arguments seulement
+OK   wf-podspecpatch            fail  podSpecPatch (GHSA-3wf5-g532-rcrr) → spec : workflowTemplateRef et arguments seulement
+OK   wf-hostnetwork             fail  hostNetwork (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-compte                  fail  serviceAccountName (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-contexte                fail  securityContext (GHSA-3775-99mw-8rp4) → spec : workflowTemplateRef et arguments seulement
+OK   wf-artifactgc              fail  artifactGC.podSpecPatch (GHSA-48p8-g2fx-3wwm) → spec : workflowTemplateRef et arguments seulement
+OK   wf-podgc                   fail  podGC → spec : workflowTemplateRef et arguments seulement
+OK   wf-ttlstrategy             fail  ttlStrategy → spec : workflowTemplateRef et arguments seulement
+OK   wf-shutdown                fail  shutdown → spec : workflowTemplateRef et arguments seulement
+OK   wf-suspend                 fail  suspend → spec : workflowTemplateRef et arguments seulement
+OK   wf-onexit                  fail  onExit → spec : workflowTemplateRef et arguments seulement
+OK   wf-hooks                   fail  hooks → spec : workflowTemplateRef et arguments seulement
+OK   wf-workflowmetadata        fail  workflowMetadata → spec : workflowTemplateRef et arguments seulement
+OK   wf-volumes                 fail  volumes → spec : workflowTemplateRef et arguments seulement
+OK   wf-metrics                 fail  metrics → spec : workflowTemplateRef et arguments seulement
+OK   wf-archivelogs             fail  archiveLogs → spec : workflowTemplateRef et arguments seulement
+OK   wf-priority                fail  priority → spec : workflowTemplateRef et arguments seulement
+OK   wf-executor                fail  executor → spec : workflowTemplateRef et arguments seulement
+OK   wf-cluster                 fail  clusterScope → modèle absent de la liste revue, ou autre champ que name
+OK   wf-autre-modele            fail  modèle absent de la liste → modèle absent de la liste revue, ou autre champ que name
+OK   wf-artefacts               fail  arguments.artifacts → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-parametre               fail  paramètre inconnu → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-valuefrom               fail  paramètre par valueFrom → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-expression              fail  expression dans une valeur → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-statut                  fail  statut posé à la création → seul le contrôleur écrit le statut
+OK   md-integre                 pass  modèle posé par le déployeur
+OK   md-build                   fail  modèle posé par le compte des étapes → seul le déployeur pose un modèle, dans l'espace builds-argo
+OK   md-ctrl                    fail  modèle posé par le contrôleur → seul le déployeur pose un modèle, dans l'espace builds-argo
+OK   md-espace                  fail  modèle hors de builds-argo → seul le déployeur pose un modèle, dans l'espace builds-argo
+OK   ty-cronworkflow            fail  CronWorkflow, par le déployeur → type d'Argo inutilisé
+OK   ty-clusterworkflowtemplate fail  ClusterWorkflowTemplate, par le déployeur → type d'Argo inutilisé
+OK   ty-workfloweventbinding    fail  WorkflowEventBinding, par le déployeur → type d'Argo inutilisé
+OK   ty-workflowtaskset         fail  WorkflowTaskSet, par le déployeur → type d'Argo inutilisé
+OK   ty-workflowartifactgctask  fail  WorkflowArtifactGCTask, par le déployeur → type d'Argo inutilisé
+OK   tr-integre                 pass  résultat de son propre pod
+OK   tr-autre-noeud             fail  résultat d'un autre nœud du même Workflow → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-wf                fail  résultat d'un autre Workflow (T2a) → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-label             fail  son nom, label d'un autre Workflow → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-sans-label              fail  sans label → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-sans-pod                fail  jeton permanent, sans nom de pod → un exécuteur n'écrit que le résultat de son propre pod
+OK   tr-autre-compte            fail  par l'administrateur → seul l'exécuteur écrit un résultat, dans l'espace builds-argo
+OK   tr-espace                  fail  hors de builds-argo → seul l'exécuteur écrit un résultat, dans l'espace builds-argo
+OK   po-integre                 pass  pod de l'étape, par le contrôleur
+OK   po-kata                    pass  main privilégié sous Kata
+OK   po-createur                fail  créé par l'administrateur → seul le contrôleur d'Argo crée un pod dans builds-argo
+OK   po-createur-build          fail  créé par le compte des étapes → seul le contrôleur d'Argo crée un pod dans builds-argo
+OK   po-compte                  fail  autre compte → compte build, sans jeton monté d'office
+OK   po-jeton                   fail  jeton monté d'office → compte build, sans jeton monté d'office
+OK   po-jeton-absent            fail  automountServiceAccountToken absent → compte build, sans jeton monté d'office
+OK   po-hote                    fail  hostNetwork → aucun espace de l'hôte, aucun partage de processus
+OK   po-pid                     fail  hostPID → aucun espace de l'hôte, aucun partage de processus
+OK   po-processus               fail  shareProcessNamespace → aucun espace de l'hôte, aucun partage de processus
+OK   po-hostpath                fail  hostPath → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-secret                  fail  volume secret (jeton permanent d'Argo) → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-projete                 fail  jeton projeté sous un autre nom → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-jeton-main              fail  jeton d'exécuteur dans main → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-tag                     fail  image de main par tag → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-executeur               fail  autre image d'exécuteur → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-init                    fail  autre image d'init → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-annexe                  fail  conteneur annexe → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-privilege               fail  main privilégié hors Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-capacite                fail  capacité ajoutée hors Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-wait-privilege          fail  wait privilégié sous Kata → ni privilège ni capacité ajoutée, sauf main sous Kata
+OK   po-envfrom                 fail  envFrom → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   po-env-secret              fail  variable lue d'un Secret → conteneurs main, wait et init ; images par digest ; jeton d'exécuteur jamais dans main
+OK   wf-nom-autre-commit        fail  nom d'un autre commit → nom : sample-app- suivi du commit, 40 caractères hexadécimaux en minuscules
+OK   wf-nom-sans-prefixe        fail  nom = commit seul → nom : sample-app- suivi du commit, 40 caractères hexadécimaux en minuscules
+OK   wf-commit-majuscules       fail  commit en majuscules, nom en minuscules → nom : sample-app- suivi du commit, 40 caractères hexadécimaux en minuscules
+OK   wf-commit-39               fail  commit de 39 caractères, nom accordé → nom : sample-app- suivi du commit, 40 caractères hexadécimaux en minuscules
+OK   wf-commit-double           fail  commit en double → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-depot-absent            fail  depot absent → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-parametres-vides        fail  parameters vide → arguments : exactement depot et commit, une fois chacun, nom et valeur, sans expression
+OK   wf-modele-banc             fail  modèle du banc kind → modèle absent de la liste revue, ou autre champ que name
+OK   wf-ancien-declencheur      fail  créé par le déclencheur du banc kind → seul le déclencheur crée un Workflow
+OK   wf-espace-builds           fail  dans l'espace builds de Tekton → Workflow seulement dans l'espace builds-argo
+OK   md-espace-builds           fail  modèle dans builds → seul le déployeur pose un modèle, dans l'espace builds-argo
+OK   tr-ancien-compte           fail  par le compte des étapes du banc kind → seul l'exécuteur écrit un résultat, dans l'espace builds-argo
+OK   po-sa-sources              pass  pod sources de sample-app-v1 (banc Go)
+OK   po-sa-sources-banc         fail  pod sources face à la règle du banc kind, dans builds → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-sa-entrees              pass  pod entrees de sample-app-v1 (banc Go)
+OK   po-sa-entrees-banc         fail  pod entrees face à la règle du banc kind, dans builds → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-sa-construire           pass  pod construire de sample-app-v1 (banc Go)
+OK   po-sa-construire-banc      pass  pod construire face à la règle du banc kind, dans builds
+OK   po-sa-publier              pass  pod publier de sample-app-v1 (banc Go)
+OK   po-sa-publier-banc         fail  pod publier face à la règle du banc kind, dans builds → volumes : emptyDir, PVC, et le jeton projeté de l'exécuteur
+OK   po-secret-entrees          fail  Secret zot dans le pod entrees → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-secret-autre-cle        fail  autre secretName → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-secret-items            fail  Secret avec items → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-secret-autre-volume     fail  volume du Secret sous un autre nom → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-secret-sans-note        fail  annotation node-name absente → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-secret-note-construire  fail  annotation node-name de construire → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-secret-autre-label      fail  label du Workflow d'un autre nom → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-cm-autre-nom            fail  ConfigMap d'un autre nom → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-cm-autre-cible          fail  ca-poc vise une autre ConfigMap → volumes : emptyDir, PVC, le jeton projeté de l'exécuteur, la ConfigMap ca-poc, et le Secret zot-argo dans le seul pod de publication
+OK   po-selecteur-service       aucun témoin : pod dans builds face à la liaison de service (builds-argo)
+OK   po-selecteur-banc          aucun témoin : pod dans builds-argo face à la liaison du banc (builds)
+## témoin : argo-workflows face à un Pod, que ses critères de ressource n'incluent pas (rend fail depuis le 24/11 : le CLI ignore ces critères)
+pass: 0, fail: 1, warn: 0, error: 0, skip: 0 
+2026-12-04T10:20:26Z
+cas : 104 ; conformes : 104 ; écarts : 0

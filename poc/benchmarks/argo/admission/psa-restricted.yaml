@@ -1,0 +1,21 @@
+# Jalon 1c de l'ADR 0008, passe B1 (04/12/2026, à sec) : intermédiaire de Pod Security pour le CLI de Kyverno. La règle
+# podSecurity applique la bibliothèque pod-security-admission qu'embarque Kyverno, au niveau restricted, version latest,
+# comme le défaut de RKE2 en service (08b, config/pod-security.yaml). Les exemptions (RuntimeClass kata, kube-system) sont
+# de la configuration de l'API server : elles ne sont pas jugées ici. Jamais appliquée au cluster.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: pod-security-restricted
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+  - name: restricted
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+    validate:
+      podSecurity:
+        level: restricted
+        version: latest
