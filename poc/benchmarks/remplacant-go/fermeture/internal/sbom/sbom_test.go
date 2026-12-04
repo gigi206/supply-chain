@@ -28,3 +28,9 @@ func TestMultipleLicensesNeverCombined(t *testing.T) {
 		t.Fatalf("SPDX expression only: %s", d)
 	}
 }
+
+func TestLicenseListIntact(t *testing.T) {
+	if len(spdxLicenseIDs) != 729 || len(spdxExceptionIDs) != 85 || spdxLicenseIDs["GPL"] || !spdxLicenseIDs["GPL-1.0-or-later"] || !spdxLicenseIDs["ANTLR-PD"] {
+		t.Fatalf("list damaged: %d licenses, %d exceptions", len(spdxLicenseIDs), len(spdxExceptionIDs))
+	}
+}

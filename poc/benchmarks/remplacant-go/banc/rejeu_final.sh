@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Rejeu final de la seconde passe : binaire construit depuis le commit courant, puis tous les bancs, dans un dossier neuf daté
+# sous ~/.cache (rien n'est effacé). Journaux : <dossier>/*.txt ; résumé sur la sortie.
+# Usage : bash rejeu_final.sh   (depuis la racine du worktree)
+set -u
+W=$(pwd)
+BANC=$W/poc/benchmarks/remplacant-go/banc
+M=$W/poc/benchmarks/remplacant-go/fermeture
+R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
+D=$R/rejeu-$(date -u +%Y%m%dT%H%M%SZ)
+GO=$HOME/.local/share/mise/installs/go/1.24.7/bin/go
+SPDX_LISTE=$R/spdx-license-list.json
+mkdir -p "$D/bin"
+echo "début $(date -u +%FT%TZ) ; commit $(git rev-parse --short HEAD) ; dossier $D"
+(cd "$M" && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$D/bin/closure" ./cmd/closure \
+  && for p in yaml toml ini xz; do CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -buildvcs=false -o "$D/bin/probe-$p" ./bench/probe-$p; done \
+  && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" test ./... 2>&1 | grep -c '^ok' | sed 's/^/tests go : paquets ok /')
+B=$D/bin/closure
+sha256sum "$B" | cut -c1-64 | sed 's/^/binaire : /'
+python3 -I "$BANC/diff_lecteurs.py" "$B" "$D/lecteurs.txt" | tail -1
+python3 -I "$BANC/diff_lecteurs.py" "$B" "$D/lecteurs-alt.txt" --alterations 60 "$D/alt" | tail -1
+python3 -I "$BANC/diff_yaml.py" "$D/bin/probe-yaml" "$D/yaml" | tail -1
+python3 -I "$BANC/diff_toml.py" "$D/bin/probe-toml" | tail -1
+python3 -I "$BANC/diff_ini.py" "$D/bin/probe-ini" | tail -1
+python3 -I "$BANC/diff_fermetures.py" "$B" "$D/f" "$D/fermetures.txt" | tail -1
+python3 -I "$BANC/temoins.py" "$B" "$W/poc/sample-app" "$R/e2e-1/sortie" "$D/temoins" "$D/temoins.txt" | tail -1
+python3 -I "$BANC/temoins_suite.py" "$B" "$W/poc/sample-app" "$D/temoins-suite" "$D/temoins-suite.txt" | tail -1
+# sample-app hors réseau
+E=$D/e2e; mkdir -p "$E/maison"
+rsync -a --exclude node_modules --exclude dist --exclude /sample-app "$W/poc/sample-app/" "$E/src/"
+P='[{"type": "gomod", "path": "."}, {"type": "npm", "path": "web"}]'
+"$B" fetch "$E/src" "$E/sortie" "$P" | tail -1 && "$B" env "$E/sortie" "$E/travail" >/dev/null && "$B" inject "$E/sortie" "$E/src" "$P" >/dev/null
+unshare -rn bash -c ". $E/travail/closure.env; export PATH=$HOME/.local/share/mise/installs/node/22.22.0/bin:$HOME/.local/share/mise/installs/go/1.24.7/bin:/usr/bin:/bin HOME=$E/maison CGO_ENABLED=0 npm_config_update_notifier=false; cd $E/src/web && npm ci --offline --no-audit --no-fund --ignore-scripts >/dev/null && npm run -s build && cd $E/src && go build -trimpath -buildvcs=false -ldflags '-s -w -buildid= -X main.Version=1.0.0' -o sample-app ." 2>&1 | tail -2
+(cd "$E/src" && sha256sum sample-app web/dist/index.html web/dist/marked.umd.js) | tee "$D/e2e.txt"
+# deb : fermeture depuis le cache du premier passage (chaque fichier recontrôlé), arêtes face à apt, mmdebstrap hors réseau
+"$B" fetch "$R/deb/src" "$D/deb" '[{"type": "deb"}]' --settings "$R/deb/settings.json" --cache "$R/deb/cache" | tail -1
+python3 -I "$BANC/aretes_deb.py" "$D/deb" localhost/debian-amorce:o2 "$D/aretes-deb.txt" | sed -n 3,4p
+"$B" env "$D/deb" "$D/deb-env" >/dev/null && . "$D/deb-env/closure.env" && mkdir -p "$D/deb-d2" \
+  && podman run --rm --privileged --network none -v "$D/deb:$D/deb:ro" -v "$D/deb-d2:/out" -e SRC="$CLOSURE_APT_SOURCES" localhost/debian-amorce:o2 bash -c \
+  'mmdebstrap --mode=root --variant=essential --include=build-essential,debhelper,golang-go,nodejs --hook-dir=/usr/share/mmdebstrap/hooks/file-mirror-automount --format=directory trixie /tmp/root "$SRC" > /out/mmdebstrap.log 2>&1 && chroot /tmp/root dpkg-query -W -f "\${Package} \${Version} \${Architecture}\n" | LC_ALL=C sort > /out/installes.txt'
+awk '{print $1, $2, $3}' "$W/poc/packaging/verrou-deb.txt" | LC_ALL=C sort | diff -q - "$D/deb-d2/installes.txt" >/dev/null && echo "D2 : mmdebstrap installe les $(wc -l < "$D/deb-d2/installes.txt") paquets du verrou" || echo "D2 : ÉCART"
+# rpm : fermeture depuis le cache, repodata face à createrepo_c (Hermeto), arêtes face à dnf, installation dnf
+"$B" fetch "$R/rpm/src" "$D/rpm" '[{"type": "rpm"}]' --settings "$R/rpm/settings.json" --cache "$R/rpm/cache" | tail -1
+"$B" env "$D/rpm" "$D/rpm-env" >/dev/null
+python3 -I "$BANC/repodata_rpm.py" "$R/rpm/hermeto/out/deps/rpm/x86_64" "$D/rpm-env/rpm/x86_64" baseos appstream > "$D/repodata-rpm.txt"; tail -1 "$D/repodata-rpm.txt"
+python3 -c "
+import json; h=sorted(c['purl'] for c in json.load(open('$R/rpm/hermeto/out/bom.json'))['components']); g=sorted(c['purl'] for c in json.load(open('$D/rpm/bom.json'))['components'])
+print('PURL rpm face à Hermeto :', 'égales' if h == g else 'DIFFÉRENTES', len(h), len(g))"
+python3 -I "$BANC/aretes_rpm.py" "$D/rpm" "$D/rpm-env" localhost/rocky98:o2 "$D/aretes-rpm.txt" | sed -n 4p
+P=$(python3 -c "import json; print(' '.join(sorted(set(c['name'].split('/')[-1] for c in json.load(open('$D/rpm/bom.json'))['components']))))")
+mkdir -p "$D/rpm-r1" && podman run --rm --network none -v "$D/rpm:$D/rpm:ro" -v "$D/rpm-env:$D/rpm-env:ro" -v "$D/rpm-r1:/out" -e R="$D/rpm-env/rpm/x86_64/repos.d" -e P="$P" localhost/rocky98:o2 bash -c \
+  'rpm --root /tmp/r --initdb && rpm --root /tmp/r --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9 && dnf -y --installroot=/tmp/r --releasever=9 --setopt=reposdir=$R --setopt=install_weak_deps=False install $P > /out/dnf.log 2>&1 && rpm --root /tmp/r -qa --qf "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n" | grep -v "^gpg-pubkey" | LC_ALL=C sort > /out/installes.txt'
+awk '{print $1}' "$W/poc/bricks/05-rpm-mock/resultats/m4b-liste.txt" | sed -E 's#.*/##; s#\.rpm$##' | LC_ALL=C sort | diff -q - "$D/rpm-r1/installes.txt" >/dev/null && echo "R1 : dnf installe les $(wc -l < "$D/rpm-r1/installes.txt") paquets du verrou" || echo "R1 : ÉCART"
+# arêtes face aux gestionnaires, sur les fermetures du rejeu
+python3 -I "$BANC/aretes_gestionnaires.py" "$D/f" "$D/aretes-gest" "$D/aretes-gestionnaires.txt" > /dev/null; grep -c 'référence seule 0 \[\] ; outil seul 0' "$D/aretes-gestionnaires.txt" | sed 's/^/arêtes égales aux gestionnaires : cas /'
+# SPDX et CycloneDX de toutes les sorties
+python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
+n=0; k=0
+for b in "$D"/f/go-*/bom.json "$D/deb/bom.json" "$D/rpm/bom.json"; do
+  n=$((n + 1))
+  docker run --rm --network none -v "$(dirname "$b"):/b:ro" cyclonedx/cyclonedx-cli:latest validate --input-file /b/bom.json --input-format json --input-version v1_6 --fail-on-errors > /dev/null 2>&1 && k=$((k + 1)) || echo "CycloneDX invalide : $b"
+done
+echo "CycloneDX 1.6 (cyclonedx-cli 0.33.1) : $k valides sur $n" | tee "$D/cyclonedx.txt"
+echo "fin $(date -u +%FT%TZ)"
