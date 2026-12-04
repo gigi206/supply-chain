@@ -33,3 +33,15 @@ Tout ce que K5 pose est retiré à J7 (inventaire de K2 : 36 objets de portée c
 - Object Lock et l'essai du seuil (J6).
 - La tenue dans la durée : K5 s'arrête une fois l'object store prêt.
 - Le réseau entre l'hôte et la passerelle RGW (point de J6).
+
+## Plan précisé après relecture du conseiller (toujours avant la question)
+
+- **Écart** : la session a lu la politique `pods-isolation` en service par `kubectl get` (version de ressource et sélecteur, sans sélecteur d'espace aujourd'hui) **sans l'avoir annoncé** ; lecture seule.
+- **A1 sans faux arrêt** : l'API ajoute des valeurs par défaut ; la comparaison reprendra `comparer()` de [`m4a.sh`](../../05-rpm-mock/m4a.sh) (document du dépôt rendu en JSON par `yq`, champs comparés), pas une égalité brute.
+- **Mode d'application** : comme la 08 ([`politique.sh`](../../08-trust-plane/politique.sh), `charger()`, lignes 223 à 232) : `kubectl apply -f`, attente de `status.conditionStatus.ready`, puis 2 secondes pour la configuration du webhook de Kyverno. Même mode pour la variante et pour la repose : l'application côté client retire le sélecteur à la repose. **Preuve du retrait : égalité de la `spec` en service et du fichier de la 08**, pas le code de retour.
+- **Témoin** : compte `default` avec `automountServiceAccountToken: false` (le témoin de K2 nommait un compte `temoin` inexistant, qui ferait refuser à blanc dans les deux espaces avant toute politique) ; témoin lancé seulement après la politique prête ; refus de `bancc` classé par son motif (« test 4 »).
+- **A4** : un pod refusé à un contrôleur ne laisse qu'un Event `FailedCreate` sur le ReplicaSet ou le Job ; classé par motif (politique en cause), seul le verdict est imprimé, jamais le message.
+- **En cas d'échec** : journal de l'opérateur lu par motifs choisis (erreurs, refus), filtré « jeton|token » et adresses masquées, jamais en entier.
+- **Si K5 s'arrête en route**, ce qui est posé (au moins la variante et l'espace `privileged`) **reste en place** jusqu'à l'étape `retrait`.
+- **Retrait écrit avec le script, commité avec lui, lancé sur son propre accord** (page de retrait de Rook gardée, `ceph-teardown.md`) : `cleanupPolicy.confirmation` à `yes-really-destroy-data`, suppression du `CephObjectStore` et du `CephCluster` **pendant que l'opérateur tourne** (il retire leur finaliseur ; sinon l'espace reste en `Terminating`, ligne 174), puis opérateur, rôles, CRD et espace ; politique reposée depuis le fichier de la 08 et comparée. Le détachement du disque et la suppression du volume (J7) demanderont leur propre accord : « ajoute toi le disque » ne valait que pour l'ajout.
+- **Chemin du disque** : la ligne 323 de `ceph-cluster-crd.md` dit que le chemin udev complet est accepté pour un disque et qu'il ne change pas après redémarrage.

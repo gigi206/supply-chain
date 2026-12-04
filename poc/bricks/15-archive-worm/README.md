@@ -275,6 +275,8 @@ Sur la demande du propriétaire « ajoute toi le disque » (2026-12-04T20:08:29Z
 - K2 repassé avec ce chemin (passage 5, de 20:09:47Z à 20:09:51Z, 0 échec ; journaux du passage 4 gardés).
 - Retrait à J7 : `detach-device --live --config`, puis suppression du volume.
 
+**K5 préparé à sec** ([prédictions A1 à A7 et plan précisé](resultats/k5-predictions.md), écrites avant la question) : contrôle de `pods-isolation` en service face au fichier de la 08, variante et espace `privileged` posés comme la 08 pose ses politiques, témoin d'admission à blanc (`rook-ceph` admis, `bancc` refusé), pose de Rook avec arrêt au premier refus ou échec de tirage, lecture par champs choisis ; étape de retrait écrite avec le script. **Écart** : une lecture `kubectl` de `pods-isolation` en service faite sans annonce.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
